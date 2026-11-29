@@ -1,0 +1,93 @@
+---
+// 動作原理と式
+const rf = (i: number) => `<a class="rf" href="#thy-r${i}">[${i}]</a>`;
+const mi = (s: string) => `<mi>${s}</mi>`;
+/** 上線（否定）。同梱の数式の書体では上線の文字が伸びないので、行の上に罫線を引く（style.css の .sm-ov） */
+const ov = (inner: string) => `<mrow class="sm-ov">${inner}</mrow>`;
+const sub = (b: string, s: string) => `<msub>${b}<mn>${s}</mn></msub>`;
+const nx = (s: string) => `<msubsup><mi>Q</mi><mn>${s}</mn><mo>+</mo></msubsup>`;
+const Q0 = sub(mi('Q'), '0'),
+  Q1 = sub(mi('Q'), '1'),
+  S = mi('S'),
+  Rr = mi('R'),
+  dot = '<mo>·</mo>',
+  plus = '<mo>+</mo>',
+  eq = '<mo>=</mo>';
+/** ストップウォッチの状態遷移表: [今の状態, 入力, 次の状態] */
+const TABLE: readonly (readonly [string, string, string])[] = [
+  ['ゼロ', 'スタート・ストップ', '計測'],
+  ['計測', 'スタート・ストップ', '停止'],
+  ['停止', 'スタート・ストップ', '計測'],
+  ['停止', 'リセット', 'ゼロ'],
+  ['ゼロ・計測', 'リセット', '変化なし'],
+];
+type Ref = { for: string; src: string };
+const REFS: readonly Ref[] = [
+  {
+    for: 'ミーリ型（出力が状態と入力で決まる）',
+    src: 'G. H. Mealy, A method for synthesizing sequential circuits, Bell System Technical Journal, 34(5), 1045–1079, 1955',
+  },
+  {
+    for: 'ムーア型（出力が状態だけで決まる）',
+    src: 'E. F. Moore, Gedanken-experiments on sequential machines, Automata Studies (Annals of Mathematics Studies 34), Princeton University Press, 129–153, 1956',
+  },
+  {
+    for: '状態遷移図・状態遷移表・状態の割り当てと次の状態の論理式',
+    src: 'D. M. Harris, S. L. Harris, Digital Design and Computer Architecture, 2nd ed., Morgan Kaufmann, 2013（3.4 節 Finite State Machines）',
+  },
+];
+---
+<h3>状態と遷移</h3>
+<p>ステートマシン（有限状態機械）は、決まった数の状態のどれか 1 つにいて、入力を受けると決まった次の状態へ移る機械です<Fragment set:html={rf(3)} />。状態遷移図では状態を円、遷移を矢印で描き、矢印に移るきっかけを書きます。</p>
+<ul class="tl">
+  <li>状態の集合 <math><mi>S</mi></math>、入力の集合 <math><mi>Σ</mi></math>、初めの状態 <math set:html={sub(mi('s'), '0')} /> を決める</li>
+  <li>遷移は今の状態と入力から次の状態を決める関数 <math><mi>δ</mi><mo>:</mo><mi>S</mi><mo>×</mo><mi>Σ</mi><mo>→</mo><mi>S</mi></math></li>
+  <li>矢印のない入力では状態を変えない。このページの「変化なし」</li>
+</ul>
+
+<h3>ムーア型とミーリ型</h3>
+<div class="eqs">
+  <math display="block"><mi>λ</mi><mo>:</mo><mi>S</mi><mo>→</mo><mi>Λ</mi></math>
+  <math display="block"><mi>λ</mi><mo>:</mo><mi>S</mi><mo>×</mo><mi>Σ</mi><mo>→</mo><mi>Λ</mi></math>
+</div>
+<p>出力 <math><mi>λ</mi></math> が状態だけで決まるものをムーア型<Fragment set:html={rf(2)} />、状態と入力で決まるものをミーリ型<Fragment set:html={rf(1)} />と呼びます。信号機の灯火は今の状態だけで決まるのでムーア型です。自動販売機の缶とおつりは「100 円の状態で 100 円を入れた」ときにだけ出るので、ミーリ型として書くこともできます。</p>
+
+<h3>時間で移る遷移</h3>
+<p>「2.5 秒」のような矢印は、状態に入ったときにタイマを動かし、時間になったことを入力として受け取る遷移です。タイマはクロックを数えるカウンタで作ります<Fragment set:html={rf(3)} />。</p>
+
+<h3>状態遷移表</h3>
+<p>状態遷移図と同じことを表にしたものです。ストップウォッチの場合は次のようになります。</p>
+<div class="tt-w"><table class="tt">
+  <thead><tr><th>今の状態</th><th>入力</th><th>次の状態</th></tr></thead>
+  <tbody>
+    {TABLE.map(([a, b, c]) => <tr><td>{a}</td><td>{b}</td><td>{c}</td></tr>)}
+  </tbody>
+</table></div>
+
+<h3>回路にする</h3>
+<p>状態に 2 進数の番号を割り当て、番号の各桁を D フリップフロップに覚えさせます。状態が <math><mi>n</mi></math> 個なら、フリップフロップは <math><mo stretchy="false">⌈</mo><msub><mi>log</mi><mn>2</mn></msub><mi>n</mi><mo stretchy="false">⌉</mo></math> 個で足ります。今の番号と入力から次の番号を求めるのは組み合わせ回路で、クロックが来るたびにフリップフロップが次の番号を取り込みます<Fragment set:html={rf(3)} />。</p>
+<p>ストップウォッチの 3 つの状態を ゼロ = 00、計測 = 01、停止 = 10 とし、スタート・ストップを <math><mi>S</mi></math>、リセットを <math><mi>R</mi></math>（押した 1 クロックだけ 1）とすると、次の番号の各桁は次の式になります。11 は使わない番号として簡単にしています。</p>
+<div class="eqs">
+  <math display="block" set:html={`${nx('0')}${eq}${Q0}<mo>⊕</mo>${S}`} />
+  <math display="block" set:html={`${nx('1')}${eq}${Q0}${dot}${S}${plus}${Q1}${dot}${ov(S)}${dot}${ov(Rr)}`} />
+</div>
+<p>ゲートの式の簡単にし方はカルノー図のページ、フリップフロップの動きは論理ゲートのページで確かめられます。</p>
+
+<h3>出典</h3>
+<ol class="refs">
+  {REFS.map((r, i) => (
+    <li id={`thy-r${i + 1}`}>
+      <span class="rf-for">{r.for}</span>
+      <span class="rf-src">{r.src}</span>
+    </li>
+  ))}
+</ol>
+
+<h3>このツールで決めたこと</h3>
+<ul class="tl">
+  <li>場面の動きは実物を簡単にした。時間は見やすいように実物より短くしている</li>
+  <li>踏切は警報の 0.8 秒後から遮断機が下り始め、3 秒で閉じきる</li>
+  <li>エレベータは 2 階建て、自動販売機は 150 円の 1 品だけで 50 円玉と 100 円玉を受け付ける</li>
+  <li>受け付けない入力では状態を変えない。自動販売機で受け付けない硬貨は、おつりの口へ戻す</li>
+  <li>「自動」は場面ごとに決めた順で入力を押し続ける。受け付けない入力もわざと混ぜている</li>
+</ul>
