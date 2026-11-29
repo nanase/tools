@@ -1,0 +1,1148 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>潮汐ロックと砂場のデザイン案</title>
+<style>html,body{margin:0;background:var(--background,#e9ebe7)}
+.ro{--bg:#e9ebe7;--surface:#fafbf8;--inset:#f0f2ed;--line:#d5d9d3;--line-2:#abb2aa;--ink:#15191c;--ink-2:#48505a;--ink-3:#687078;--accent:#bf4308;--ch1:#9a6c00;--ch2:#0a6e8a;--warn:#b3123f;--led-off:#b3b9b2;--screen:#f6f7f2;--grid:#dde1d8;--focus:#2a64b0;
+  --on:#d9480f;--on-soft:#fbe3d3;--off:#8d959c;--sky:#cfe3ef;--night:#26324a;--glass:#d7e6ee;--gap:#3a4248;
+  --mono:"Fira Mono",ui-monospace,"Cascadia Mono",Consolas,Menlo,monospace;
+  --sans:system-ui,-apple-system,"Segoe UI","Hiragino Sans","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;
+  color-scheme:light;background:var(--bg);color:var(--ink);font:14px/1.5 var(--sans);padding:12px 16px 24px;-webkit-tap-highlight-color:transparent}
+.ro[data-theme="dark"]{--bg:#121517;--surface:#1a1e21;--inset:#14171a;--line:#2b3237;--line-2:#48525a;--ink:#e6e8e4;--ink-2:#a7afb5;--ink-3:#838c93;--accent:#ff8a4c;--ch1:#f2c230;--ch2:#52c4dd;--warn:#ff6f8c;--led-off:#3e454a;--screen:#08090a;--grid:#1c2428;--focus:#80acee;
+  --on:#ff8a4c;--on-soft:#4a2a18;--off:#5d666d;--sky:#3c5a6e;--night:#0b1020;--glass:#2c3d47;--gap:#050607;color-scheme:dark}
+.ro *{box-sizing:border-box}
+.ro button{font:inherit;color:inherit}
+.ro :focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.ov{text-decoration:overline}
+
+/* 案の切り替え */
+.ro-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:6px}
+.ro-top h1{margin:0;font-size:18px;letter-spacing:.02em}
+.ro-top .seg{margin-left:auto}
+.ro-plan{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 4px}
+.ro-plan button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:150px;padding:6px 10px;border:1px solid var(--line-2);border-radius:5px;background:none;color:var(--ink-3);cursor:pointer;text-align:left}
+.ro-plan button b{font-size:13.5px;color:var(--ink-2)}
+.ro-plan button span{font-size:11.5px}
+.ro-plan button[aria-pressed="true"]{border-color:var(--ink);background:var(--surface);color:var(--ink-2)}
+.ro-plan button[aria-pressed="true"] b{color:var(--ink)}
+.ro-pts{margin:6px 0 18px;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:4px 18px;font-size:12.5px;color:var(--ink-2)}
+.ro-pts li::before{content:"・";color:var(--ink-3)}
+
+/* 共通部品（サイトの見た目に寄せる） */
+.pnl{position:relative;border:1px solid var(--line-2);border-radius:3px;padding:22px 14px 14px;min-width:0}
+.pnl>h2{position:absolute;top:0;left:10px;transform:translateY(-50%);margin:0;padding:0 6px;background:var(--bg);font-size:13.5px;font-weight:700;line-height:1.3}
+.pnl>.aux{position:absolute;top:0;right:10px;transform:translateY(-50%);padding:0 6px;background:var(--bg);display:flex;gap:6px;align-items:center}
+.ax{font-size:12px;color:var(--ink-3);white-space:nowrap}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:4px;overflow:hidden;background:var(--surface)}
+.seg button{height:28px;padding:0 9px;border:0;background:none;color:var(--ink-3);font:500 12px/1 var(--sans);cursor:pointer;white-space:nowrap}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+.tg{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:0 10px;border:1px solid var(--line-2);border-radius:4px;background:var(--surface);color:var(--ink);font:500 12px/1 var(--sans);cursor:pointer;white-space:nowrap}
+.tg:hover{border-color:var(--ink-3)}
+.tg[aria-pressed="false"]{border-color:var(--line);background:none;color:var(--ink-3)}
+.tg:disabled{opacity:.45;cursor:default}
+.led{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--led-off);flex:none}
+.led.on{background:var(--accent);box-shadow:0 0 5px var(--accent)}
+.chip{min-height:28px;padding:0 10px;border:1px solid var(--line);border-radius:14px;background:none;color:var(--ink-2);font:500 12.5px/1 var(--sans);cursor:pointer;white-space:nowrap}
+.chip:hover{border-color:var(--ink-3);color:var(--ink)}
+.chip[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--surface)}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:8px 0 0}
+.row>.lb{min-width:40px;font-size:12px;color:var(--ink-3)}
+.cap{margin:6px 0 0;font-size:12px;color:var(--ink-3)}
+.sh{margin:18px 0 6px;font-size:13px}
+
+/* しくみ */
+#how{margin-top:30px}
+.hows{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));gap:10px}
+.how{display:flex;flex-direction:column;gap:3px;padding:8px 10px 10px;border:1px solid var(--line);border-radius:5px}
+.how svg{width:100%;height:auto;max-height:70px;margin-bottom:4px}
+.how b{font-size:13.5px}
+.how span{font-size:12.5px;color:var(--ink-2);line-height:1.55}
+.how .hw{fill:none;stroke:var(--ink-3);stroke-width:2;stroke-linejoin:round}
+.how .hw.on{stroke:var(--on)}
+.how .hg{fill:none;stroke:var(--line-2);stroke-width:1.2}
+.how .ht{font:600 11px var(--mono);fill:var(--ink-2)}
+.how .hb{font:600 16px var(--mono);fill:var(--ink)}
+.how .hb2{fill:var(--surface);stroke:var(--ink-2);stroke-width:1.4}
+.how .gb{fill:var(--surface);stroke:var(--ink);stroke-width:1.6}
+.how .gb2{fill:none;stroke:var(--ink);stroke-width:1.6}
+.how .gl{font:700 13px var(--sans);fill:var(--ink)}
+
+
+/* ロッシュ限界の案だけのスタイル */
+.ro{display:flow-root}
+.ro-top .seg{margin-left:auto}
+.pnl{margin:0}
+.lay{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(260px,1fr);gap:26px 16px;align-items:start}
+.lay .side{display:flex;flex-direction:column;gap:26px;min-width:0}
+.lay.full{grid-template-columns:minmax(0,1fr)}
+@media (max-width:820px){.lay{grid-template-columns:minmax(0,1fr)}}
+
+/* 図（テーマに依らず暗い空） */
+.sky{position:relative;overflow:hidden;border-radius:4px;background:#05070b;line-height:0}
+.sky canvas{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:pan-y}
+.sq{aspect-ratio:1/1}
+.wd{aspect-ratio:16/10}
+@media (max-width:560px){.wd{aspect-ratio:1/1}}
+.tag{position:absolute;left:10px;top:8px;padding:3px 8px;border-radius:3px;background:rgb(13 16 22 / .66);color:#ece9e0;font:600 15px/1.35 var(--sans);white-space:nowrap;max-width:calc(100% - 20px);overflow:hidden;text-overflow:ellipsis}
+.tag small{font:500 13px var(--sans);color:#b9bec4;margin-left:6px}
+.tag.r{left:auto;right:10px}
+.tag.b{top:auto;bottom:8px}
+
+/* 再生の LED 付きトグル */
+.aux .tg{min-height:24px}
+
+/* 数値の行（ドラッグする欄） */
+.nrow{display:flex;align-items:center;gap:8px;min-height:38px}
+.nrow .nl{flex:1;min-width:0;font-size:13px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nf{position:relative;display:flex;align-items:stretch;width:150px;height:30px;border:1px solid var(--line-2);border-radius:4px;background:var(--inset);cursor:ew-resize;touch-action:pan-y;user-select:none;overflow:hidden}
+.nf .fill{position:absolute;left:0;top:0;bottom:0;background:var(--on-soft);pointer-events:none}
+.nf .tick{position:absolute;bottom:0;width:1px;height:5px;background:var(--ink-3);pointer-events:none}
+.nf .v{position:relative;flex:1;display:flex;align-items:center;justify-content:center;font:600 14px var(--mono);color:var(--ink)}
+.nf button{position:relative;width:22px;border:0;background:none;color:var(--ink-3);cursor:pointer;font-size:15px;padding:0}
+.nf button:hover{color:var(--ink)}
+.nrow .un{width:22px;font-size:12.5px;color:var(--ink-3)}
+.crow{display:flex;align-items:center;gap:8px;min-height:38px;flex-wrap:wrap}
+.crow .nl{flex:1;min-width:60px;font-size:13px;color:var(--ink-2)}
+.chip small{font-size:11.5px;opacity:.75;margin-left:4px}
+.btns{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+
+/* 計算結果（B 型） */
+.res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.res>div{padding:8px 4px 9px;border-bottom:1px solid var(--line);min-width:0}
+.res>div:nth-last-child(-n+2){border-bottom:0}
+.res .big{grid-column:1/-1}
+.res .k{display:block;font-size:12px;color:var(--ink-3)}
+.res .v{display:block;font:600 17px/1.3 var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.res .big .v{font-size:26px}
+.res .v small{font:500 12.5px var(--sans);color:var(--ink-3);margin-left:4px}
+
+/* 案 B の小さな図の並び */
+.minis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+@media (max-width:1000px){.minis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:560px){.minis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mini .tag{font-size:13.5px;left:6px;top:5px;padding:2px 6px}
+.mini .tag.b{bottom:5px;top:auto}
+.mini .tag.on{background:#f2c230;color:#1a1600}
+.ruler svg{display:block;width:100%;height:110px;color:var(--ink-2)}
+.ruler text{font:500 13px var(--sans);fill:var(--ink-2)}
+.ruler .big{font:600 15px var(--sans);fill:var(--ink)}
+
+/* 案 D の時間の帯 */
+.tl{position:relative;margin-top:12px;height:58px;user-select:none;touch-action:pan-y;cursor:pointer}
+.tl .tr{position:absolute;left:0;right:0;top:14px;height:8px;border-radius:4px;background:var(--inset);border:1px solid var(--line)}
+.tl .fi{position:absolute;left:0;top:14px;height:8px;border-radius:4px;background:var(--on)}
+.tl .kn{position:absolute;top:9px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:var(--surface);border:2px solid var(--on)}
+.tl .mk{position:absolute;top:30px;transform:translateX(-50%);font-size:13px;color:var(--ink-2);white-space:nowrap}
+.tl .mk::before{content:"";position:absolute;left:50%;top:-8px;width:1px;height:6px;background:var(--ink-3)}
+.tl .mk.l{transform:none}.tl .mk.l::before{left:0}
+.tl .mk.r{transform:translateX(-100%)}.tl .mk.r::before{left:auto;right:0}
+.tl .sep{position:absolute;top:8px;width:2px;height:20px;background:var(--warn)}
+
+/* しくみ */
+#how{margin-top:30px}
+.hows{grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr))}
+.how svg{max-height:96px}
+.how .n{font-weight:700;margin-right:4px}
+.how .pl{fill:#c9a86a}
+.how .sat{fill:var(--ink-2)}
+.how .ar{fill:none;stroke:var(--on);stroke-width:2}
+.how .arh{fill:var(--on)}
+.how .lim{fill:none;stroke:#c99a00;stroke-width:1.4;stroke-dasharray:4 3}
+.how .orb{fill:none;stroke:var(--line-2);stroke-width:1}
+.how .t13{font:500 12px var(--sans);fill:var(--ink-3)}
+
+/* 2 回目で足した部品 */
+.pairs{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:8px;align-items:start}
+@media (max-width:560px){.pairs{grid-template-columns:minmax(0,1fr)}}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:820px){.trio{grid-template-columns:minmax(0,1fr)}}
+.trio .sky{max-width:520px}
+.sub{margin:6px 2px 0;display:flex;flex-direction:column;gap:1px}
+.sub b{font-size:14px}
+.sub span{font-size:13px;color:var(--ink-3)}
+.tag.sm{font:500 12.5px/1.35 var(--sans);color:#b9bec4}
+.throw canvas{touch-action:none;cursor:crosshair}
+.lgd{font:500 13px/1.35 var(--sans)}
+.lgd .ao,.lgd .ai{display:inline-block;margin:0 3px 0 0;font-size:13px}
+.lgd .ao{color:#9cc4ff;transform:rotate(-90deg)}
+.lgd .ai{color:#ff8a4c;transform:rotate(90deg);margin-left:10px}
+.how .ax{stroke:var(--ink-3);stroke-width:1;stroke-dasharray:3 3}
+.how .br{stroke:var(--warn)}
+.how .arh.br{fill:var(--warn);stroke:none}
+.how .mk{stroke:var(--on);stroke-width:3;stroke-linecap:round}
+.how .mkd{fill:var(--on)}
+</style></head>
+<body><div class="ro" id="ro" data-theme="light">
+  <div class="ro-top"><h1>ロッシュ限界改め潮汐 · デザイン案 2 回目</h1>
+    <div class="seg" id="theme" role="group" aria-label="テーマ"><button type="button" data-th="light">明るい</button><button type="button" data-th="dark">暗い</button></div></div>
+  <div class="ro-plan" id="plan" role="group" aria-label="案"></div>
+  <div id="view" style="margin-top:22px"></div>
+  <div id="how"></div>
+</div>
+<script>// 自己重力のある瓦礫の塊（球の粒子）を惑星のまわりで計算する。単位は G = 1・惑星の質量 1・惑星の半径 1
+// 粒子どうしは重力（Plummer の軟化）とばね・ダッシュポットの接触で押し合う。3 次元で解き、上から見て描く
+const RO = (() => {
+  const RHO_P = 3 / (4 * Math.PI); // 惑星の密度（この単位）
+  /** 流体のロッシュ限界（惑星の半径を 1 とした距離）。ρp・ρs は g/cm³ */
+  const rocheFluid = (rhoP, rhoS) => 2.44 * Math.cbrt(rhoP / rhoS);
+
+  // 六方最密の格子点を球の中に取る
+  function lattice(a, r) {
+    const pts = [];
+    const s = 2 * r, n = Math.ceil(a / s) + 2;
+    for (let k = -n; k <= n; k++) for (let j = -n; j <= n; j++) for (let i = -n; i <= n; i++) {
+      const x = (2 * i + ((j + k) & 1)) * r;
+      const y = Math.sqrt(3) * (j + ((k & 1) / 3)) * r;
+      const z = (2 * Math.sqrt(6) / 3) * k * r;
+      if (x * x + y * y + z * z <= (a - r) * (a - r)) pts.push([x, y, z]);
+    }
+    return pts;
+  }
+
+  function rng(seed) { let s = seed >>> 0 || 1; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+
+  /**
+   * opt: a 塊の半径, r 粒子の半径, rhoRatio 塊の密度 / 惑星の密度,
+   *      pos [x,y,z] 塊の中心, vel [vx,vy,vz], spin 塊の自転の角速度（z 軸）, seed
+   */
+  function make(opt) {
+    const r = opt.r, sp = opt.loose ?? 1.12, R = rng(opt.seed || 7);
+    // 格子を少し広げて揺らし、重なりのない点だけを残す。並びが崩れて流れやすい瓦礫になる
+    const pts = [];
+    for (const p of lattice(opt.a / sp, r)) {
+      for (let tr = 0; tr < 6; tr++) {
+        const q = [p[0] * sp + (R() - 0.5) * 0.5 * r, p[1] * sp + (R() - 0.5) * 0.5 * r, p[2] * sp + (R() - 0.5) * 0.5 * r];
+        if (pts.every((o) => (o[0] - q[0]) ** 2 + (o[1] - q[1]) ** 2 + (o[2] - q[2]) ** 2 > 4.05 * r * r)) { pts.push(q); break; }
+      }
+    }
+    const N = pts.length;
+    const rhoS = opt.rhoRatio * RHO_P; // 崩れて詰まったあとの充填率は 0.70 ほど（計算で確かめた）
+    const m = (rhoS / 0.70) * (4 / 3) * Math.PI * r * r * r;
+    const s = {
+      N, r, m, M: 1, t: 0,
+      x: new Float64Array(N), y: new Float64Array(N), z: new Float64Array(N),
+      vx: new Float64Array(N), vy: new Float64Array(N), vz: new Float64Array(N),
+      ax: new Float64Array(N), ay: new Float64Array(N), az: new Float64Array(N),
+      alive: new Uint8Array(N), hit: 0,
+      // 接触のばね（単位質量あたり）と減衰。周期が刻みの 10 倍ほどになるように取る
+      k: opt.k || 2500, cn: opt.cn || 18, ct: opt.ct ?? 0,
+      eps2: (opt.eps || r) ** 2,
+      tag: new Float32Array(N),
+    };
+    const [cx, cy, cz] = opt.pos, [ux, uy, uz] = opt.vel, w = opt.spin || 0;
+    for (let i = 0; i < N; i++) {
+      const p = pts[i];
+      const jx = 0, jy = 0;
+      s.x[i] = cx + p[0] + jx; s.y[i] = cy + p[1] + jy; s.z[i] = cz + p[2];
+      s.vx[i] = ux - w * p[1]; s.vy[i] = uy + w * p[0]; s.vz[i] = uz;
+      s.alive[i] = 1;
+      s.tag[i] = Math.atan2(p[1], p[0]);
+    }
+    return s;
+  }
+
+  function accel(s) {
+    const { N, x, y, z, vx, vy, vz, ax, ay, az, alive, m, M, eps2, k, cn, ct } = s;
+    const d2c = 4 * s.r * s.r, d0 = 2 * s.r;
+    for (let i = 0; i < N; i++) {
+      if (!alive[i]) { ax[i] = ay[i] = az[i] = 0; continue; }
+      const rr = x[i] * x[i] + y[i] * y[i] + z[i] * z[i];
+      const f = -M / (rr * Math.sqrt(rr));
+      ax[i] = f * x[i]; ay[i] = f * y[i]; az[i] = f * z[i];
+    }
+    for (let i = 0; i < N; i++) {
+      if (!alive[i]) continue;
+      const xi = x[i], yi = y[i], zi = z[i];
+      let axi = 0, ayi = 0, azi = 0;
+      for (let j = i + 1; j < N; j++) {
+        if (!alive[j]) continue;
+        const dx = x[j] - xi, dy = y[j] - yi, dz = z[j] - zi;
+        const q = dx * dx + dy * dy + dz * dz;
+        const e = q + eps2;
+        const g = m / (e * Math.sqrt(e));
+        let fx = g * dx, fy = g * dy, fz = g * dz;
+        if (q < d2c) {
+          const d = Math.sqrt(q) || 1e-9, nx = dx / d, ny = dy / d, nz = dz / d;
+          const rvx = vx[j] - vx[i], rvy = vy[j] - vy[i], rvz = vz[j] - vz[i];
+          const vn = rvx * nx + rvy * ny + rvz * nz;
+          let fn = k * (d0 - d) - cn * vn;
+          if (fn < 0) fn = 0;
+          // 接線の減衰（滑りにくさ）
+          const tx = rvx - vn * nx, ty = rvy - vn * ny, tz = rvz - vn * nz;
+          fx -= fn * nx - ct * tx; fy -= fn * ny - ct * ty; fz -= fn * nz - ct * tz;
+          // 上の符号: i は −n 向きに押される。接線は j の動きに引かれる
+          axi += fx; ayi += fy; azi += fz;
+          ax[j] -= fx; ay[j] -= fy; az[j] -= fz;
+          continue;
+        }
+        axi += fx; ayi += fy; azi += fz;
+        ax[j] -= fx; ay[j] -= fy; az[j] -= fz;
+      }
+      ax[i] += axi; ay[i] += ayi; az[i] += azi;
+    }
+  }
+
+  // 接触の項は質量あたりで書いたので、重力の項（m を掛けた）と合わせて加速度になる
+  function step(s, dt) {
+    accel(s);
+    const { N, x, y, z, vx, vy, vz, ax, ay, az, alive } = s;
+    for (let i = 0; i < N; i++) {
+      if (!alive[i]) continue;
+      vx[i] += ax[i] * dt; vy[i] += ay[i] * dt; vz[i] += az[i] * dt;
+      x[i] += vx[i] * dt; y[i] += vy[i] * dt; z[i] += vz[i] * dt;
+      if (x[i] * x[i] + y[i] * y[i] + z[i] * z[i] < 1) { alive[i] = 0; s.hit++; }
+    }
+    s.t += dt;
+  }
+
+  /** 塊に分ける（友だちの友だち）。戻り値は塊ごとの粒子数（多い順）と粒子ごとの塊の番号 */
+  function clumps(s, link = 2.3) {
+    const { N, x, y, z, alive } = s, L2 = (link * s.r) ** 2;
+    const p = new Int32Array(N); for (let i = 0; i < N; i++) p[i] = i;
+    const f = (i) => { while (p[i] !== i) { p[i] = p[p[i]]; i = p[i]; } return i; };
+    for (let i = 0; i < N; i++) {
+      if (!alive[i]) continue;
+      for (let j = i + 1; j < N; j++) {
+        if (!alive[j]) continue;
+        const dx = x[j] - x[i], dy = y[j] - y[i], dz = z[j] - z[i];
+        if (dx * dx + dy * dy + dz * dz < L2) { const a = f(i), b = f(j); if (a !== b) p[a] = b; }
+      }
+    }
+    const cnt = new Map(), id = new Int32Array(N).fill(-1);
+    for (let i = 0; i < N; i++) if (alive[i]) { const q = f(i); cnt.set(q, (cnt.get(q) || 0) + 1); id[i] = q; }
+    const sizes = [...cnt.entries()].sort((a, b) => b[1] - a[1]);
+    return { sizes, id };
+  }
+
+  /** 円軌道の衛星（同期自転）を作る */
+  function satellite(d, rhoRatio, a, r, seed) {
+    const w = Math.sqrt(1 / (d * d * d));
+    return make({ a, r, rhoRatio, pos: [d, 0, 0], vel: [0, w * d, 0], spin: w, seed });
+  }
+
+  return { RHO_P, rocheFluid, make, step, clumps, satellite };
+})();
+if (typeof module !== 'undefined') module.exports = RO;
+
+// 描画の共通部品。図は空を描くのでテーマに依らず暗い色で描く
+const PL = {
+  saturn: { n: '土星', rho: 0.687, GM: 3.7931e16, R: 6.0268e7 },
+  jupiter: { n: '木星', rho: 1.326, GM: 1.26687e17, R: 7.1492e7 },
+  earth: { n: '地球', rho: 5.514, GM: 3.986e14, R: 6.371e6 },
+  mars: { n: '火星', rho: 3.933, GM: 4.2828e13, R: 3.3895e6 },
+};
+for (const k in PL) PL[k].unit = Math.sqrt(PL[k].R ** 3 / PL[k].GM); // 時間の単位 [s]
+const MAT = {
+  comet: { n: '彗星', rho: 0.5, col: '#c8d2d8' },
+  ice: { n: '氷', rho: 0.92, col: '#e4eef8' },
+  rock: { n: '岩', rho: 3.0, col: '#d6a676' },
+  phobos: { n: 'フォボス', rho: 1.876, col: '#c4ae94' },
+};
+const YEL = '#f2c230';
+
+function fmtDur(sec) {
+  const h = sec / 3600;
+  if (h < 1) return `${Math.round(sec / 60)} 分`;
+  if (h < 48) return `${h < 10 ? h.toFixed(1) : Math.round(h)} 時間`;
+  const d = h / 24;
+  return `${d < 10 ? d.toFixed(1) : Math.round(d)} 日`;
+}
+const f2 = (x) => x.toFixed(2);
+
+function canvasOf(c) {
+  const ctx = c.getContext('2d');
+  return {
+    c, ctx,
+    fit() {
+      const r = c.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+      const w = Math.max(1, Math.round(r.width * d)), hh = Math.max(1, Math.round(r.height * d));
+      if (c.width !== w || c.height !== hh) { c.width = w; c.height = hh; }
+      ctx.setTransform(d, 0, 0, d, 0, 0);
+      return { w: r.width, h: r.height };
+    },
+  };
+}
+
+const STARS = (() => { let s = 99; const R = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); return Array.from({ length: 160 }, () => [R(), R(), R()]); })();
+function drawSky(ctx, w, h) {
+  ctx.fillStyle = '#05070b'; ctx.fillRect(0, 0, w, h);
+  for (const [x, y, b] of STARS) { ctx.fillStyle = `rgba(220,226,240,${0.15 + b * 0.45})`; ctx.fillRect(x * w, y * h, b > 0.85 ? 1.6 : 1, b > 0.85 ? 1.6 : 1); }
+}
+
+function drawPlanet(ctx, x, y, rad, kind) {
+  const g = ctx.createRadialGradient(x - rad * 0.15, y - rad * 0.15, rad * 0.05, x, y, rad);
+  const C = {
+    saturn: ['#f3e4bb', '#d8b97c', '#9c7a45'],
+    jupiter: ['#f1e6cf', '#d9b48a', '#9a6e47'],
+    earth: ['#4f86c8', '#285aa0', '#173766'],
+    mars: ['#e08a5a', '#bf5a34', '#7e3219'],
+  }[kind];
+  g.addColorStop(0, C[0]); g.addColorStop(0.6, C[1]); g.addColorStop(1, C[2]);
+  ctx.save();
+  ctx.beginPath(); ctx.arc(x, y, rad, 0, 7); ctx.fillStyle = g; ctx.fill(); ctx.clip();
+  if (kind === 'saturn' || kind === 'jupiter') {
+    // 極の上から見ると帯は同心円になる
+    const bands = kind === 'jupiter' ? [[0.28, 0.36], [0.5, 0.6], [0.72, 0.8], [0.88, 0.93]] : [[0.4, 0.46], [0.62, 0.7], [0.84, 0.9]];
+    ctx.fillStyle = kind === 'jupiter' ? 'rgba(140,80,40,.28)' : 'rgba(150,110,60,.22)';
+    for (const [a, b] of bands) { ctx.beginPath(); ctx.arc(x, y, rad * b, 0, 7); ctx.moveTo(x + rad * a, y); ctx.arc(x, y, rad * a, 0, 7, true); ctx.fill('evenodd'); }
+    if (kind === 'saturn') {
+      ctx.strokeStyle = 'rgba(120,90,50,.16)'; ctx.lineWidth = Math.max(1, rad * 0.02); ctx.beginPath();
+      for (let i = 0; i <= 6; i++) { const a = i * Math.PI / 3 + 0.3; const px = x + Math.cos(a) * rad * 0.3, py = y + Math.sin(a) * rad * 0.3; i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }
+      ctx.stroke();
+    }
+  } else if (kind === 'earth') {
+    ctx.fillStyle = 'rgba(90,140,70,.85)';
+    for (const [a, d, s] of [[0.4, 0.55, 0.22], [2.2, 0.6, 0.26], [4.1, 0.5, 0.2], [5.4, 0.7, 0.14]]) { ctx.beginPath(); ctx.ellipse(x + Math.cos(a) * rad * d, y + Math.sin(a) * rad * d, rad * s, rad * s * 0.6, a, 0, 7); ctx.fill(); }
+    ctx.fillStyle = 'rgba(245,248,252,.92)'; ctx.beginPath(); ctx.arc(x, y, rad * 0.22, 0, 7); ctx.fill();
+  } else if (kind === 'mars') {
+    ctx.fillStyle = 'rgba(80,30,15,.35)';
+    for (const [a, d, s] of [[0.3, 0.62, 0.1], [1.2, 0.45, 0.16], [2.1, 0.78, 0.09], [2.9, 0.58, 0.13], [3.8, 0.7, 0.07], [4.6, 0.4, 0.11], [5.5, 0.8, 0.1]]) { ctx.beginPath(); ctx.ellipse(x + Math.cos(a) * rad * d, y + Math.sin(a) * rad * d, rad * s, rad * s * 0.55, a, 0, 7); ctx.fill(); }
+    ctx.fillStyle = 'rgba(250,246,240,.9)'; ctx.beginPath(); ctx.arc(x, y, rad * 0.16, 0, 7); ctx.fill();
+  }
+  const l = ctx.createRadialGradient(x, y, rad * 0.55, x, y, rad);
+  l.addColorStop(0, 'rgba(0,0,0,0)'); l.addColorStop(1, 'rgba(0,0,0,.4)');
+  ctx.fillStyle = l; ctx.fillRect(x - rad, y - rad, 2 * rad, 2 * rad);
+  ctx.restore();
+}
+
+function pill(ctx, text, x, y, opt = {}) {
+  ctx.font = `${opt.w || 600} ${opt.size || 13}px system-ui,"Segoe UI","Hiragino Sans","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif`;
+  const tw = ctx.measureText(text).width, ph = (opt.size || 13) + 7;
+  let bx = opt.align === 'right' ? x - tw - 10 : opt.align === 'center' ? x - tw / 2 - 5 : x;
+  const cw = ctx.canvas.width / (window.devicePixelRatio || 1);
+  bx = Math.max(4, Math.min(cw - tw - 14, bx));
+  const by = y - ph / 2;
+  ctx.fillStyle = opt.bg || 'rgba(8,10,14,.72)';
+  ctx.beginPath(); ctx.roundRect ? ctx.roundRect(bx, by, tw + 10, ph, 3) : ctx.rect(bx, by, tw + 10, ph); ctx.fill();
+  ctx.fillStyle = opt.col || '#ece9e0'; ctx.textBaseline = 'middle'; ctx.fillText(text, bx + 5, y + 0.5);
+}
+
+/** ロッシュ限界の破線と札。札は角度 ang（ラジアン、画面の向き）に置く */
+function drawRoche(ctx, x, y, rad, label, ang = -2.25, w = 9999) {
+  ctx.save();
+  ctx.strokeStyle = YEL; ctx.lineWidth = 1.5; ctx.setLineDash([6, 5]);
+  ctx.beginPath(); ctx.arc(x, y, rad, 0, 7); ctx.stroke(); ctx.restore();
+  if (label) {
+    const lx = x + Math.cos(ang) * (rad + 10), ly = y + Math.sin(ang) * (rad + 10);
+    pill(ctx, label, Math.min(Math.max(lx, 6), w - 6), ly, { col: YEL, align: Math.cos(ang) < 0 ? 'right' : 'left' });
+  }
+}
+
+/** 弧の矢印（画面で反時計回り＝公転の向き）。a0 から a1 へ（a1 < a0） */
+function arcArrow(ctx, x, y, rad, a0, a1, col, lw = 2) {
+  ctx.save(); ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = lw;
+  ctx.beginPath(); ctx.arc(x, y, rad, a0, a1, true); ctx.stroke();
+  const px = x + Math.cos(a1) * rad, py = y + Math.sin(a1) * rad;
+  const tx = Math.sin(a1), ty = -Math.cos(a1), nx = -ty, ny = tx, L = 6 + lw * 2, W = 3 + lw;
+  ctx.beginPath(); ctx.moveTo(px + tx * L * 0.6, py + ty * L * 0.6); ctx.lineTo(px - tx * L * 0.4 + nx * W, py - ty * L * 0.4 + ny * W); ctx.lineTo(px - tx * L * 0.4 - nx * W, py - ty * L * 0.4 - ny * W); ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+
+/** 粒子を描く。map は (x, y) → [sx, sy] */
+function drawParticles(ctx, s, map, col, pr, streak = 0) {
+  if (streak) {
+    // 少し前の位置からの短い線。公転の向きと速さが見える
+    ctx.save(); ctx.strokeStyle = col; ctx.globalAlpha = 0.35; ctx.lineWidth = Math.max(1, pr * 0.9); ctx.beginPath();
+    for (let i = 0; i < s.N; i++) {
+      if (!s.alive[i]) continue;
+      const [ax, ay] = map(s.x[i], s.y[i]), [bx, by] = map(s.x[i] - s.vx[i] * streak, s.y[i] - s.vy[i] * streak);
+      ctx.moveTo(ax, ay); ctx.lineTo(bx, by);
+    }
+    ctx.stroke(); ctx.restore();
+  }
+  ctx.fillStyle = col;
+  ctx.beginPath();
+  for (let i = 0; i < s.N; i++) {
+    if (!s.alive[i]) continue;
+    const [sx, sy] = map(s.x[i], s.y[i]);
+    ctx.moveTo(sx + pr, sy); ctx.arc(sx, sy, pr, 0, 6.2832);
+  }
+  ctx.fill();
+}
+
+/** 塊の様子を数える。粒子の経度の埋まり具合（48 区分）と、一番大きな塊の伸び */
+function analyze(s, minClump = 5) {
+  const c = RO.clumps(s);
+  let alive = 0; for (let i = 0; i < s.N; i++) alive += s.alive[i];
+  const big = c.sizes.length ? c.sizes[0][1] : 0, bigId = c.sizes.length ? c.sizes[0][0] : -1;
+  const bins = new Uint8Array(48);
+  let mx = 0, my = 0, n = 0;
+  for (let i = 0; i < s.N; i++) {
+    if (!s.alive[i]) continue;
+    const a = Math.atan2(s.y[i], s.x[i]);
+    bins[Math.floor(((a + Math.PI) / (2 * Math.PI)) * 48) % 48] = 1;
+    if (c.id[i] === bigId) { mx += s.x[i]; my += s.y[i]; n++; }
+  }
+  mx /= n || 1; my /= n || 1;
+  let sxx = 0, syy = 0, sxy = 0;
+  for (let i = 0; i < s.N; i++) if (s.alive[i] && c.id[i] === bigId) { const dx = s.x[i] - mx, dy = s.y[i] - my; sxx += dx * dx; syy += dy * dy; sxy += dx * dy; }
+  const tr = sxx + syy, det = sxx * syy - sxy * sxy, disc = Math.sqrt(Math.max(0, tr * tr / 4 - det));
+  const l1 = tr / 2 + disc, l2 = Math.max(1e-12, tr / 2 - disc);
+  let cover = 0; for (const b of bins) cover += b;
+  return {
+    alive, frac: alive ? big / alive : 0, big,
+    clumps: c.sizes.filter((e) => e[1] >= minClump).length,
+    pieces: c.sizes.length, cover: cover / 48, elong: Math.sqrt(l1 / l2), cx: mx, cy: my,
+  };
+}
+
+/** 段階の名前。しくみの番号と合わせる */
+function phaseOf(a) {
+  if (a.frac > 0.9) return a.elong > 1.3 ? '② 伸びる' : '塊のまま';
+  if (a.cover < 0.35) return '③ 砕ける';
+  if (a.cover < 0.96) return '④ 広がる';
+  return '⑤ 環';
+}
+
+/** 予算の中で刻みを進める。1 刻みの時間を覚えて次の回の数を決める */
+function runSteps(sim, want, dt, budget) {
+  const t0 = performance.now();
+  let n = 0;
+  const est = sim._ms || 0.3;
+  const cap = Math.max(1, Math.floor(budget / est));
+  const k = Math.min(want, cap);
+  for (; n < k; n++) RO.step(sim, dt);
+  const el = performance.now() - t0;
+  sim._ms = 0.7 * est + 0.3 * (el / Math.max(1, n));
+  return n;
+}
+
+// 画面の部品（数値の行・選択肢・再生のトグル・計算結果）
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+/** 数値の欄。左右にドラッグすると並び vals を移る */
+function numRow(host, o) {
+  host.className = 'nrow';
+  host.innerHTML = `<span class="nl">${o.label}</span><div class="nf" tabindex="0" role="slider" aria-label="${o.label}"><div class="fill"></div><button type="button" class="pv" tabindex="-1">‹</button><span class="v"></span><button type="button" class="nx" tabindex="-1">›</button></div><span class="un">${o.unit || ''}</span>`;
+  const nf = $('.nf', host), fill = $('.fill', nf), v = $('.v', nf);
+  const vals = o.vals, n = vals.length;
+  for (const p of o.presets || []) {
+    const t = document.createElement('i'); t.className = 'tick';
+    t.style.left = `${(vals.indexOf(p) / (n - 1)) * 100}%`; nf.appendChild(t);
+  }
+  let idx = 0;
+  const near = (x) => { let b = 0; for (let i = 1; i < n; i++) if (Math.abs(vals[i] - x) < Math.abs(vals[b] - x)) b = i; return b; };
+  const show = () => { fill.style.width = `${(idx / (n - 1)) * 100}%`; v.textContent = o.fmt(vals[idx]); nf.setAttribute('aria-valuetext', o.fmt(vals[idx])); };
+  const go = (i, fire = true) => { i = Math.max(0, Math.min(n - 1, i)); if (i === idx && fire) return; idx = i; show(); if (fire) o.onChange(vals[idx]); };
+  $('.pv', nf).onclick = (e) => { e.stopPropagation(); go(idx - 1); };
+  $('.nx', nf).onclick = (e) => { e.stopPropagation(); go(idx + 1); };
+  const stepPx = Math.max(2, Math.min(14, 300 / n));
+  let drag = null;
+  nf.addEventListener('pointerdown', (e) => { if (e.target.tagName === 'BUTTON') return; drag = { x: e.clientX, i: idx, on: false }; try { nf.setPointerCapture(e.pointerId); } catch {} });
+  nf.addEventListener('pointermove', (e) => { if (!drag) return; const dx = e.clientX - drag.x; if (!drag.on && Math.abs(dx) < 4) return; drag.on = true; go(drag.i + Math.round(dx / stepPx)); });
+  nf.addEventListener('pointerup', () => { drag = null; });
+  nf.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { go(idx - 1); e.preventDefault(); } if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { go(idx + 1); e.preventDefault(); } });
+  go(near(o.value), false); show();
+  return { set: (x) => go(near(x), false), get: () => vals[idx] };
+}
+const range = (a, b, s) => { const r = []; for (let x = a; x <= b + 1e-9; x += s) r.push(+x.toFixed(4)); return r; };
+
+/** 選択肢（チップ） */
+function chipRow(host, o) {
+  host.className = 'crow';
+  host.innerHTML = `<span class="nl">${o.label}</span><div class="chips">${o.items.map(([k, t, sub]) => `<button type="button" class="chip" data-k="${k}">${t}${sub ? `<small>${sub}</small>` : ''}</button>`).join('')}</div>`;
+  const set = (k) => $$('.chip', host).forEach((b) => b.setAttribute('aria-pressed', b.dataset.k === k));
+  $$('.chip', host).forEach((b) => (b.onclick = () => { set(b.dataset.k); o.onChange(b.dataset.k); }));
+  set(o.value);
+  return { set };
+}
+
+/** 枠の右上の再生トグル */
+function playToggle(host, get, set) {
+  host.innerHTML = '<span class="led"></span>再生';
+  host.className = 'tg'; host.type = 'button';
+  const show = () => { host.setAttribute('aria-pressed', get()); $('.led', host).classList.toggle('on', get()); };
+  host.onclick = () => { set(!get()); show(); };
+  show();
+  return show;
+}
+
+function segRow(host, items, value, onChange) {
+  host.className = 'seg'; host.setAttribute('role', 'group');
+  host.innerHTML = items.map(([k, t]) => `<button type="button" data-k="${k}">${t}</button>`).join('');
+  const set = (k) => $$('button', host).forEach((b) => b.setAttribute('aria-pressed', b.dataset.k === k));
+  $$('button', host).forEach((b) => (b.onclick = () => { set(b.dataset.k); onChange(b.dataset.k); }));
+  set(value);
+}
+
+/** 計算結果の枠。cells は [キー, 名前, big?] */
+function resBox(host, cells) {
+  host.className = 'res';
+  host.innerHTML = cells.map(([k, t, big]) => `<div class="${big ? 'big' : ''}"><span class="k">${t}</span><span class="v" data-r="${k}">—</span></div>`).join('');
+  const el = Object.fromEntries(cells.map(([k]) => [k, $(`[data-r="${k}"]`, host)]));
+  return (k, html) => { if (el[k]._h !== html) { el[k].innerHTML = html; el[k]._h = html; } };
+}
+
+// 潮汐ロックの案（A・B）
+const DT = 0.01;
+const SPEEDS = { s: 6, m: 14, f: 36 };
+const BUDGET = 11;
+const TAU = 2 * Math.PI;
+
+/* ---------- 月の地図（経度・緯度の円で海を置く。値は 0〜1 の暗さ） ---------- */
+const MARIA = [
+  // 表側
+  [-57, 18, 22, 0.8], [-16, 33, 10, 1], [17, 28, 7, 1], [31, 8, 9, 1], [59, 17, 5, 1], [51, -8, 7, 0.9], [-17, -21, 7, 0.9],
+  [35, -15, 4, 0.9], [-39, -24, 4, 0.9], [1, 56, 6, 0.7], [-30, 50, 5, 0.6], [-42, -2, 9, 0.7],
+  // 裏側（海は少ない）
+  [147, 27, 3, 0.9], [-95, -20, 4, 0.6], [128, -20, 3, 0.7], [-170, -53, 26, 0.22],
+];
+const MOONMAP = (() => {
+  const W = 360, H = 180, d = new Float32Array(W * H);
+  const rad = Math.PI / 180;
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+    const lon = (i - 180 + 0.5) * rad, lat = (90 - j - 0.5) * rad;
+    let v = 0;
+    for (const [lo, la, r, k] of MARIA) {
+      const c = Math.sin(lat) * Math.sin(la * rad) + Math.cos(lat) * Math.cos(la * rad) * Math.cos(lon - lo * rad);
+      const ang = Math.acos(Math.max(-1, Math.min(1, c))) / rad;
+      if (ang < r) v = Math.max(v, k * Math.min(1, (r - ang) / 1.6));
+    }
+    const n = (Math.sin(lon * 3 + 1) * Math.cos(lat * 2 - 0.5) + Math.sin(lon * 5 - 2 + lat * 3)) * 0.04;
+    d[j * W + i] = Math.max(0, Math.min(1, v + n));
+  }
+  // 小さなクレーター（縁が明るく中が少し暗い）
+  let sd = 31; const R = () => ((sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296);
+  for (let c = 0; c < 520; c++) {
+    const lo = R() * 360 - 180, la = Math.asin(R() * 2 - 1) / rad, r = 0.6 + R() ** 3 * 4.5;
+    const cl = Math.cos(la * rad);
+    for (let j = Math.max(0, Math.floor(90 - la - r - 1)); j <= Math.min(H - 1, Math.ceil(90 - la + r + 1)); j++) {
+      const lat = (90 - j - 0.5);
+      for (let di = -Math.ceil((r + 1) / Math.max(0.2, cl)); di <= Math.ceil((r + 1) / Math.max(0.2, cl)); di++) {
+        const i = ((Math.round(lo + 180 + di) % W) + W) % W, lon = i - 180 + 0.5;
+        let dl = lon - lo; dl = ((dl + 540) % 360) - 180;
+        const q = Math.hypot(dl * Math.cos(lat * rad), lat - la) / r;
+        if (q < 1) d[j * W + i] = Math.max(0, Math.min(1, d[j * W + i] + (q < 0.75 ? 0.1 : -0.12)));
+      }
+    }
+  }
+  return { W, H, d };
+})();
+
+/** 地球から見た月。lon0 は円盤の中心の経度（度）。満ち欠けは省く */
+function drawMoonFace(view, lon0) {
+  const { c } = view, s = Math.max(40, Math.round(Math.min(c.width, c.height)));
+  if (!view._img || view._img.width !== s) view._img = view.ctx.createImageData(s, s);
+  const img = view._img, px = img.data, R = s / 2 - 2, l0 = lon0 * Math.PI / 180;
+  for (let y = 0; y < s; y++) for (let x = 0; x < s; x++) {
+    const u = (x + 0.5 - s / 2) / R, v = (s / 2 - y - 0.5) / R, q = u * u + v * v, o = (y * s + x) * 4;
+    if (q > 1) { px[o] = 5; px[o + 1] = 7; px[o + 2] = 11; px[o + 3] = 255; continue; }
+    const zz = Math.sqrt(1 - q), lat = Math.asin(v), lon = l0 + Math.atan2(u, zz);
+    let i = Math.floor(((lon / Math.PI * 180 + 180) % 360 + 360) % 360), j = Math.floor(90 - lat / Math.PI * 180);
+    j = Math.max(0, Math.min(179, j));
+    const dk = MOONMAP.d[j * 360 + i], sh = 0.78 + 0.22 * zz;
+    const g = (205 - dk * 120) * sh;
+    px[o] = g; px[o + 1] = g * 0.985; px[o + 2] = g * 0.95; px[o + 3] = 255;
+    if (q > 0.985) { const e = (1 - q) / 0.015; px[o] = px[o] * e + 5 * (1 - e); px[o + 1] = px[o + 1] * e + 7 * (1 - e); px[o + 2] = px[o + 2] * e + 11 * (1 - e); }
+  }
+  view.ctx.setTransform(1, 0, 0, 1, 0, 0);
+  view.ctx.fillStyle = '#05070b'; view.ctx.fillRect(0, 0, c.width, c.height);
+  view.ctx.putImageData(img, Math.round((c.width - s) / 2), Math.round((c.height - s) / 2));
+}
+
+/** 丸い天体（色の組で塗る） */
+function drawBall(ctx, x, y, rad, C) {
+  const g = ctx.createRadialGradient(x - rad * 0.2, y - rad * 0.2, rad * 0.05, x, y, rad);
+  g.addColorStop(0, C[0]); g.addColorStop(0.65, C[1]); g.addColorStop(1, C[2]);
+  ctx.beginPath(); ctx.arc(x, y, rad, 0, TAU); ctx.fillStyle = g; ctx.fill();
+}
+const BODY = {
+  moon: ['#e4e2dc', '#b9b6ae', '#77746e'],
+  mercury: ['#d6cfc6', '#a49b90', '#6a625a'],
+  sun: ['#fff6d0', '#ffd25a', '#f08a1c'],
+  pluto: ['#f1dcc4', '#c9a27e', '#8a6648'],
+  charon: ['#d8d6d2', '#a8a5a0', '#6d6a66'],
+};
+
+/** 目印（中心から表面の 1 点へ）。ang は画面の角度 */
+function marker(ctx, x, y, rad, ang, col = '#ff8a4c') {
+  const ex = x + Math.cos(ang) * rad, ey = y + Math.sin(ang) * rad;
+  ctx.save(); ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = Math.max(2, rad * 0.14); ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(ex, ey); ctx.stroke();
+  ctx.beginPath(); ctx.arc(ex, ey, Math.max(2.6, rad * 0.2), 0, TAU); ctx.fill(); ctx.restore();
+}
+
+/** ケプラー方程式。戻り値は [真近点角, 半径（長半径 1）] */
+function kepler(M, e) {
+  let E = M;
+  for (let k = 0; k < 8; k++) E -= (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E));
+  const f = 2 * Math.atan2(Math.sqrt(1 + e) * Math.sin(E / 2), Math.sqrt(1 - e) * Math.cos(E / 2));
+  return [f, 1 - e * Math.cos(E)];
+}
+
+/** 時間の帯。marks は [位置 0〜1, 文字, 'l' | 'r' | ''] */
+function timeBar(host, marks, onScrub) {
+  host.className = 'tl';
+  host.innerHTML = `<div class="tr"></div><div class="fi"></div><div class="kn"></div>${marks.map(([u, t, c]) => `<span class="mk ${c || ''}" style="left:${u * 100}%">${t}</span>`).join('')}`;
+  const fi = $('.fi', host), kn = $('.kn', host);
+  let drag = false;
+  const at = (e) => { const r = host.getBoundingClientRect(); onScrub(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width))); };
+  host.addEventListener('pointerdown', (e) => { drag = true; try { host.setPointerCapture(e.pointerId); } catch {} at(e); });
+  host.addEventListener('pointermove', (e) => drag && at(e));
+  host.addEventListener('pointerup', () => (drag = false));
+  return { set(u) { fi.style.width = `${u * 100}%`; kn.style.left = `${u * 100}%`; }, get drag() { return drag; } };
+}
+
+const fmtYears = (y) => {
+  if (y < 1) return `${Math.max(1, Math.round(y * 365))} 日`;
+  if (y < 1e4) return `${Math.round(y).toLocaleString('ja-JP')} 年`;
+  if (y < 1e8) return `${+(y / 1e4).toPrecision(3)} 万年`.replace(/(\.\d*?)0+ /, '$1 ').replace('. ', ' ');
+  return `${+(y / 1e8).toPrecision(3)} 億年`;
+};
+const fmtHours = (h) => (h < 48 ? `${h < 10 ? h.toFixed(1) : Math.round(h)} <small>時間</small>` : `${(h / 24).toFixed(1)} <small>日</small>`);
+
+/* ---------------- 案 A: 月の自転が止まるまで ---------------- */
+// 自転の減り方は一定のトルクで近似する（k2 = 0.024・Q = 27・I = 0.394 mR²）
+const MOON = { GM: 3.986e14, RE: 6.371e6, R: 1.7374e6, m: 7.342e22, k2: 0.024, Q: 27, I: 0.394 };
+const YR = 3.15576e7;
+function lockModel(dRE, p0h) {
+  const a = dRE * MOON.RE, n = Math.sqrt(MOON.GM / a ** 3), w0 = TAU / (p0h * 3600);
+  const G = 6.674e-11, Me = MOON.GM / G;
+  const N = 1.5 * (MOON.k2 / MOON.Q) * G * Me * Me * MOON.R ** 5 / a ** 6;
+  const wd = N / (MOON.I * MOON.m * MOON.R ** 2);
+  const tl = (w0 - n) / wd / YR; // 年
+  return { n, w0, wd, tl, Porb: TAU / n / 86400 };
+}
+
+function planA(root) {
+  root.innerHTML = `<div class="lay"><section class="pnl"><h2>月の自転</h2><div class="aux"><div data-sp></div><button data-play></button></div>
+      <div class="pairs"><div class="sky sq"><canvas data-top></canvas><div class="tag">上から見た図</div><div class="tag b" data-tg1></div></div>
+      <div class="sky sq"><canvas data-face></canvas><div class="tag">地球から見た月</div><div class="tag b" data-tg2></div></div></div>
+      <div data-tl></div></section>
+    <div class="side"><section class="pnl"><h2>条件</h2><div data-d></div><div data-p></div><div class="btns"><button type="button" class="tg" data-re>最初から</button></div></section>
+    <section class="pnl"><h2>計算結果</h2><div data-res></div></section></div></div>`;
+  const st = { d: 30, p: 10, play: true, sp: 'm', u: 0, orb: 0, rel: 0 };
+  let mdl = lockModel(st.d, st.p);
+  const reset = () => { mdl = lockModel(st.d, st.p); st.u = 0; st.rel = 0; st.play = true; };
+  chipRow($('[data-d]', root), { label: '地球からの距離', items: [['15', '15 R'], ['30', '30 R'], ['60', '60 R', '今']], value: String(st.d), onChange: (k) => { st.d = +k; reset(); } });
+  chipRow($('[data-p]', root), { label: '最初の自転', items: [['5', '5 時間'], ['10', '10 時間'], ['24', '1 日']], value: String(st.p), onChange: (k) => { st.p = +k; reset(); } });
+  $('[data-re]', root).onclick = reset;
+  const showPlay = playToggle($('[data-play]', root), () => st.play, (v) => { st.play = v; if (v && st.u >= 1) reset(); });
+  segRow($('[data-sp]', root), [['s', 'ゆっくり'], ['m', 'ふつう'], ['f', '速く']], st.sp, (k) => (st.sp = k));
+  const res = resBox($('[data-res]', root), [['k', '1 公転のあいだの自転', 1], ['p', '自転の周期'], ['o', '公転の周期'], ['t', '経過'], ['tl', 'ロックまで']]);
+  // 帯の 0〜0.85 がロックまで、残りはロックの後
+  const UL = 0.85;
+  const bar = timeBar($('[data-tl]', root), [[0, '誕生', 'l'], [UL, 'ロック']], (u) => { st.u = u; st.play = false; });
+  const top = canvasOf($('[data-top]', root)), face = canvasOf($('[data-face]', root));
+  const tg1 = $('[data-tg1]', root), tg2 = $('[data-tg2]', root);
+  let last = performance.now();
+  return {
+    tick() {
+      const now = performance.now(), dw = Math.min(0.05, (now - last) / 1000); last = now;
+      const k = { s: 0.5, m: 1, f: 2 }[st.sp];
+      if (st.play && !bar.drag) { st.u = Math.min(1, st.u + dw * k / 14); if (st.u >= 1) st.play = false; }
+      const tYr = Math.min(st.u / UL, 1 + (st.u - UL) / UL) * mdl.tl;
+      const w = Math.max(mdl.n, mdl.w0 - mdl.wd * tYr * YR);
+      const spinsPerOrb = w / mdl.n, relPer = spinsPerOrb - 1; // 地球の向きに対する回転（1 公転あたり）
+      // 見せる速さ: 公転は毎秒 0.25 周まで、地球に対する回転は毎秒 1 周まで
+      const orbRate = Math.min(0.25, relPer > 0 ? 1 / relPer : 0.25) * k;
+      st.orb += dw * orbRate * TAU;
+      st.rel += dw * orbRate * relPer * TAU;
+      const locked = relPer < 1e-6;
+      if (locked) st.rel = Math.round(st.rel / TAU) * TAU;
+      // 上から見た図
+      const { ctx } = top, { w: W, h: H } = top.fit();
+      drawSky(ctx, W, H);
+      const cx = W / 2, cy = H / 2, ro = Math.min(W, H) * 0.36;
+      ctx.save(); ctx.strokeStyle = 'rgba(220,226,240,.3)'; ctx.setLineDash([2, 5]); ctx.beginPath(); ctx.arc(cx, cy, ro, 0, TAU); ctx.stroke(); ctx.restore();
+      drawPlanet(ctx, cx, cy, Math.min(W, H) * 0.075, 'earth');
+      const mx = cx + Math.cos(-st.orb) * ro, my = cy + Math.sin(-st.orb) * ro, mr = Math.min(W, H) * 0.06;
+      drawBall(ctx, mx, my, mr, BODY.moon);
+      // 表側の中心: 地球の向き（-orb + π）から rel だけ回る
+      const toEarth = Math.atan2(cy - my, cx - mx);
+      marker(ctx, mx, my, mr, toEarth - st.rel);
+      arcArrow(ctx, cx, cy, ro + mr + 12, -st.orb - 0.25, -st.orb - 0.75, 'rgba(236,233,224,.55)', 1.6);
+      pill(ctx, '表側の中心', 10, H - 54, { size: 13, w: 500, col: '#ff8a4c' });
+      // 地球から見た月（円盤の中心の経度）
+      const lon = ((((st.rel / TAU) * 360) % 360) + 540) % 360 - 180;
+      face.fit(); drawMoonFace(face, lon);
+      const side = Math.abs(lon) < 45 ? '表側' : Math.abs(lon) > 135 ? '裏側' : lon > 0 ? '東の横顔' : '西の横顔';
+      tg1.innerHTML = locked ? 'いつも同じ面<small>ロック</small>' : `1 公転で自転 ${spinsPerOrb >= 10 ? Math.round(spinsPerOrb) : spinsPerOrb.toFixed(1)} 回`;
+      tg2.innerHTML = `${side}${locked ? '<small>動かない</small>' : ''}`;
+      res('k', `${spinsPerOrb >= 10 ? Math.round(spinsPerOrb) : spinsPerOrb.toFixed(2)} <small>回</small>`);
+      res('p', fmtHours(TAU / w / 3600));
+      res('o', `${mdl.Porb.toFixed(1)} <small>日</small>`);
+      res('t', fmtYears(tYr));
+      res('tl', `${fmtYears(mdl.tl)} <small>目安</small>`);
+      bar.set(st.u);
+      showPlay();
+    },
+  };
+}
+
+/* ---------------- 案 B: 3 つのロック ---------------- */
+const TRIO = [
+  { k: 'moon', n: '月と地球', sub: '自転 1 回で公転 1 回', e: 0.0549, spin: 1, Torb: '27.3 日', Tspin: '27.3 日', scale: '大きさは拡大' },
+  { k: 'mercury', n: '水星と太陽', sub: '自転 3 回で公転 2 回', e: 0.2056, spin: 1.5, Torb: '88.0 日', Tspin: '58.6 日', scale: '大きさは拡大' },
+  { k: 'pluto', n: '冥王星とカロン', sub: '互いに同じ面', e: 0, spin: 1, Torb: '6.39 日', Tspin: '6.39 日', scale: '大きさは 2 倍' },
+];
+function planB(root) {
+  root.innerHTML = `<section class="pnl"><h2>3 つの天体</h2><div class="aux"><div data-sp></div><button data-play></button></div>
+    <div class="trio">${TRIO.map((b, i) => `<div><div class="sky sq"><canvas data-i="${i}"></canvas><div class="tag">${b.n}</div><div class="tag b" data-c="${i}"></div><div class="tag r b sm">${b.scale}</div></div><p class="sub"><b>${b.sub}</b><span>公転 ${b.Torb} · 自転 ${b.Tspin}</span></p></div>`).join('')}</div></section>`;
+  const st = { play: true, sp: 'm', t: 0 };
+  const showPlay = playToggle($('[data-play]', root), () => st.play, (v) => (st.play = v));
+  segRow($('[data-sp]', root), [['s', 'ゆっくり'], ['m', 'ふつう'], ['f', '速く']], st.sp, (k) => (st.sp = k));
+  const views = $$('canvas', root).map(canvasOf), cnt = $$('[data-c]', root);
+  let last = performance.now();
+  return {
+    tick() {
+      const now = performance.now(), dw = Math.min(0.05, (now - last) / 1000); last = now;
+      if (st.play) st.t += dw * { s: 0.5, m: 1, f: 2.2 }[st.sp] / 6; // 公転 1 周 = 6 秒
+      TRIO.forEach((b, i) => {
+        const { ctx } = views[i], { w, h } = views[i].fit();
+        drawSky(ctx, w, h);
+        const M = st.t * TAU, cx = w / 2, cy = h / 2;
+        const orbits = Math.floor(st.t), spinAng = M * b.spin; // 自転の角（慣性系）
+        if (b.k === 'pluto') {
+          // 共通重心のまわりを回る。距離 19,596 km・半径 1,188 km と 606 km・質量比 0.122
+          const sep = Math.min(w, h) * 0.44, q = 0.122 / 1.122, rp = sep * 2 * 1188 / 19596, rc = sep * 2 * 606 / 19596;
+          const px = cx - Math.cos(-M) * sep * q, py = cy - Math.sin(-M) * sep * q, qx = cx + Math.cos(-M) * sep * (1 - q), qy = cy + Math.sin(-M) * sep * (1 - q);
+          ctx.save(); ctx.strokeStyle = 'rgba(220,226,240,.25)'; ctx.setLineDash([2, 5]);
+          ctx.beginPath(); ctx.arc(cx, cy, sep * (1 - q), 0, TAU); ctx.stroke(); ctx.beginPath(); ctx.arc(cx, cy, sep * q, 0, TAU); ctx.stroke(); ctx.restore();
+          drawBall(ctx, px, py, rp, BODY.pluto); drawBall(ctx, qx, qy, rc, BODY.charon);
+          marker(ctx, px, py, rp, -spinAng); marker(ctx, qx, qy, rc, -spinAng + Math.PI);
+          ctx.strokeStyle = '#ece9e0'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(cx - 5, cy); ctx.lineTo(cx + 5, cy); ctx.moveTo(cx, cy - 5); ctx.lineTo(cx, cy + 5); ctx.stroke();
+          pill(ctx, '共通重心', cx + 8, cy + 18, { size: 13, w: 500 });
+          arcArrow(ctx, cx, cy, sep * (1 - q) + rc + 10, -M - 0.2, -M - 0.7, 'rgba(236,233,224,.55)', 1.6);
+        } else {
+          const A = Math.min(w, h) * (b.k === 'mercury' ? 0.34 : 0.38);
+          const [f, rr] = kepler(M % TAU, b.e);
+          // 楕円の焦点を中心に置く。近日点は右
+          const fx = b.k === 'mercury' ? cx - A * b.e * 0.5 : cx;
+          ctx.save(); ctx.strokeStyle = 'rgba(220,226,240,.28)'; ctx.setLineDash([2, 5]); ctx.beginPath();
+          for (let j = 0; j <= 96; j++) { const [ff, r2] = kepler((j / 96) * TAU, b.e); const x = fx + Math.cos(ff) * r2 * A, y = cy - Math.sin(ff) * r2 * A; j ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+          ctx.stroke(); ctx.restore();
+          if (b.k === 'mercury') drawBall(ctx, fx, cy, Math.min(w, h) * 0.07, BODY.sun); else drawPlanet(ctx, fx, cy, Math.min(w, h) * 0.065, 'earth');
+          const bx = fx + Math.cos(f) * rr * A, by = cy - Math.sin(f) * rr * A, br = Math.min(w, h) * (b.k === 'mercury' ? 0.045 : 0.05);
+          drawBall(ctx, bx, by, br, BODY[b.k]);
+          // 近点で目印が中心天体を向く向きから始める
+          marker(ctx, bx, by, br, Math.PI - spinAng);
+          arcArrow(ctx, fx, cy, A * (1 + b.e) * 0.98 + br + 10, -f - 0.2, -f - 0.7, 'rgba(236,233,224,.55)', 1.6);
+          if (b.k === 'mercury') {
+            const px = fx + A * (1 - b.e);
+            ctx.fillStyle = '#ece9e0'; ctx.beginPath(); ctx.arc(px, cy, 2.5, 0, TAU); ctx.fill();
+            pill(ctx, '近日点', px - 4, cy + 22, { size: 13, w: 500, align: 'center' });
+          }
+        }
+        const spins = st.t * b.spin;
+        cnt[i].innerHTML = `公転 ${orbits} 回 · 自転 ${Math.floor(spins + 1e-9)} 回`;
+      });
+      showPlay();
+    },
+  };
+}
+
+// 砂場の案（C・D）
+
+/* ---------------- 案 C: 投げて砕く ---------------- */
+const VK = 0.42; // ドラッグの長さ（惑星の半径の何倍）を速さに直す係数
+
+/** 質点の通り道（惑星の重力だけ）。戻り値は点の並びと、惑星に当たったか */
+function pathOf(p, v, ext) {
+  let [x, y] = p, [vx, vy] = v;
+  const pts = [[x, y]], dt = 0.02;
+  for (let k = 0; k < 3000; k++) {
+    const r2 = x * x + y * y, r = Math.sqrt(r2);
+    vx -= (x / (r2 * r)) * dt * 0.5; vy -= (y / (r2 * r)) * dt * 0.5;
+    x += vx * dt; y += vy * dt;
+    const q2 = x * x + y * y, q = Math.sqrt(q2);
+    vx -= (x / (q2 * q)) * dt * 0.5; vy -= (y / (q2 * q)) * dt * 0.5;
+    if (k % 3 === 0) pts.push([x, y]);
+    if (q < 1) return { pts, hit: true };
+    if (q > ext * 1.6) return { pts, hit: false };
+    // 1 周したら止める
+    if (k > 60 && Math.hypot(x - p[0], y - p[1]) < 0.04) break;
+  }
+  return { pts, hit: false };
+}
+
+function planC(root) {
+  root.innerHTML = `<div class="lay"><section class="pnl"><h2>上から見た図</h2><div class="aux"><div data-sp></div><button data-play></button></div>
+      <div class="sky sq throw"><canvas></canvas><div class="tag" data-tag></div><div class="tag b" data-tag2>ドラッグで投げる<small>タップで円軌道</small></div></div></section>
+    <div class="side"><section class="pnl"><h2>条件</h2><div data-pl></div><div data-mt></div>
+      <div class="crow"><span class="nl">投げ方の例</span><div class="chips" data-ex></div></div></section>
+    <section class="pnl"><h2>計算結果</h2><div data-res></div></section></div></div>`;
+  const EX = [['graze', 'かすめる'], ['circ', '円軌道'], ['far', '外の円軌道'], ['drop', '落とす']];
+  $('[data-ex]', root).innerHTML = EX.map(([k, t]) => `<button type="button" class="chip" data-k="${k}">${t}</button>`).join('');
+  const st = { pl: 'saturn', mt: 'comet', play: true, sp: 'm', ex: 'circ' };
+  let sim = null, an = null, frame = 0, drag = null, shot = null, qmin = 99, rlast = 0;
+  const roche = () => RO.rocheFluid(PL[st.pl].rho, MAT[st.mt].rho);
+  const ext = () => Math.max(3.4, roche() * 1.35);
+  const throwAt = (p, v, spin = 0) => {
+    sim = RO.make({ a: 0.14, r: 0.016, rhoRatio: MAT[st.mt].rho / PL[st.pl].rho, pos: [p[0], p[1], 0], vel: [v[0], v[1], 0], spin, seed: 9 });
+    an = analyze(sim); shot = { p, v, path: pathOf(p, v, ext()) }; qmin = Math.hypot(p[0], p[1]); st.play = true;
+  };
+  const circ = (r, ang = 0.4) => { const w = Math.sqrt(1 / r ** 3); throwAt([r * Math.cos(ang), r * Math.sin(ang)], [-w * r * Math.sin(ang), w * r * Math.cos(ang)], w); };
+  const example = (k) => {
+    st.ex = k; $$('[data-ex] .chip', root).forEach((b) => b.setAttribute('aria-pressed', b.dataset.k === k));
+    const E = ext(), rl = roche();
+    if (k === 'circ') circ(rl * 0.78);
+    else if (k === 'far') circ(Math.min(E * 0.85, rl * 1.3));
+    else if (k === 'drop') throwAt([E * 0.8, E * 0.35], [-0.18, -0.04]);
+    else {
+      // 遠い点から 1.2 R まで寄る細長い楕円（何度も戻ってくる）
+      const q = 1.2, Q = E * 0.85, aa = (q + Q) / 2, v = Math.sqrt(2 / Q - 1 / aa);
+      throwAt([-Q * 0.8, Q * 0.6], [-v * 0.6, -v * 0.8]);
+    }
+  };
+  chipRow($('[data-pl]', root), { label: '惑星', items: [['saturn', '土星', '0.69'], ['jupiter', '木星', '1.33'], ['earth', '地球', '5.51']], value: st.pl, onChange: (k) => { st.pl = k; example(st.ex || 'circ'); } });
+  chipRow($('[data-mt]', root), { label: '衛星', items: [['comet', '彗星', '0.5'], ['ice', '氷', '0.92'], ['rock', '岩', '3.0']], value: st.mt, onChange: (k) => { st.mt = k; example(st.ex || 'circ'); } });
+  $$('[data-ex] .chip', root).forEach((b) => (b.onclick = () => example(b.dataset.k)));
+  const showPlay = playToggle($('[data-play]', root), () => st.play, (v) => (st.play = v));
+  segRow($('[data-sp]', root), [['s', 'ゆっくり'], ['m', 'ふつう'], ['f', '速く']], st.sp, (k) => (st.sp = k));
+  const res = resBox($('[data-res]', root), [['big', '一番大きな塊', 1], ['n', '塊の数（5 粒以上）'], ['q', '一番近づいた距離'], ['hit', '惑星に落ちた粒'], ['rl', 'ロッシュ限界']]);
+  const view = canvasOf($('canvas', root)), tag = $('[data-tag]', root), tag2 = $('[data-tag2]', root);
+  // 画面と計算の座標
+  let M = { cx: 0, cy: 0, sc: 1 };
+  const toSim = (e) => { const r = view.c.getBoundingClientRect(); return [(e.clientX - r.left - M.cx) / M.sc, -(e.clientY - r.top - M.cy) / M.sc]; };
+  view.c.addEventListener('pointerdown', (e) => {
+    const p = toSim(e); if (Math.hypot(p[0], p[1]) < 1.2) return;
+    drag = { p, q: p }; try { view.c.setPointerCapture(e.pointerId); } catch {}
+    e.preventDefault();
+  });
+  view.c.addEventListener('pointermove', (e) => { if (drag) drag.q = toSim(e); });
+  const up = () => {
+    if (!drag) return;
+    const { p, q } = drag, dx = q[0] - p[0], dy = q[1] - p[1];
+    drag = null; st.ex = null; $$('[data-ex] .chip', root).forEach((b) => b.setAttribute('aria-pressed', 'false'));
+    if (Math.hypot(dx, dy) < 0.08) { circ(Math.hypot(p[0], p[1]), Math.atan2(p[1], p[0])); return; }
+    throwAt(p, [dx * VK, dy * VK]);
+  };
+  view.c.addEventListener('pointerup', up); view.c.addEventListener('pointercancel', () => (drag = null));
+  example('circ');
+  return {
+    tick() {
+      if (st.play && sim) runSteps(sim, SPEEDS[st.sp], DT, BUDGET);
+      if (sim && (++frame % 6 === 0)) {
+        an = analyze(sim);
+        rlast = Math.hypot(an.cx, an.cy); if (an.frac > 0.3) qmin = Math.min(qmin, rlast);
+      }
+      const { ctx } = view, { w, h } = view.fit();
+      drawSky(ctx, w, h);
+      const E = ext(); M = { cx: w / 2, cy: h / 2, sc: Math.min(w, h) / 2 / E };
+      const map = (x, y) => [M.cx + x * M.sc, M.cy - y * M.sc];
+      drawPlanet(ctx, M.cx, M.cy, M.sc, st.pl);
+      drawRoche(ctx, M.cx, M.cy, roche() * M.sc, 'ロッシュ限界', -2.35, w);
+      // 投げた通り道（質点なら）
+      const path = drag ? pathOf(drag.p, [(drag.q[0] - drag.p[0]) * VK, (drag.q[1] - drag.p[1]) * VK], E) : shot && shot.path;
+      if (path && path.pts.length > 2) {
+        ctx.save(); ctx.strokeStyle = drag ? 'rgba(236,233,224,.75)' : 'rgba(236,233,224,.22)'; ctx.setLineDash([3, 5]); ctx.lineWidth = 1.4; ctx.beginPath();
+        path.pts.forEach(([x, y], j) => { const [sx, sy] = map(x, y); j ? ctx.lineTo(sx, sy) : ctx.moveTo(sx, sy); });
+        ctx.stroke(); ctx.restore();
+      }
+      if (drag) {
+        const [ax, ay] = map(...drag.p), [bx, by] = map(...drag.q), L = Math.hypot(bx - ax, by - ay);
+        ctx.fillStyle = '#ece9e0'; ctx.beginPath(); ctx.arc(ax, ay, 4, 0, TAU); ctx.fill();
+        if (L > 6) {
+          const ux = (bx - ax) / L, uy = (by - ay) / L;
+          ctx.strokeStyle = ctx.fillStyle = '#ff8a4c'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx - ux * 8, by - uy * 8); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx - ux * 12 - uy * 6, by - uy * 12 + ux * 6); ctx.lineTo(bx - ux * 12 + uy * 6, by - uy * 12 - ux * 6); ctx.fill();
+          pill(ctx, `速さ ${(Math.hypot(drag.q[0] - drag.p[0], drag.q[1] - drag.p[1]) * VK / Math.sqrt(1 / Math.hypot(...drag.p))).toFixed(2)} 倍`, bx + 10, by - 14, { size: 13, w: 500 });
+        }
+      }
+      if (sim) drawParticles(ctx, sim, map, MAT[st.mt].col, Math.max(1.7, 0.016 * M.sc), 0.25);
+      if (sim && an) {
+        const gone = an.alive === 0 ? 1 : 0, fell = sim.hit / sim.N;
+        const ph = gone || fell > 0.6 ? '惑星に落ちた' : rlast > E * 1.5 && an.frac > 0.9 ? '飛び去る' : phaseOf(an);
+        tag.innerHTML = `${ph}<small>${fmtDur(sim.t * PL[st.pl].unit)}</small>`;
+        res('big', `${Math.round(an.frac * 100)} <small>%</small>`);
+        res('n', `${an.clumps} <small>個</small>`);
+        res('q', qmin < 98 ? `${f2(qmin)} <small>R</small>` : '—');
+        res('hit', `${sim.hit} <small>粒</small>`);
+      }
+      res('rl', `${f2(roche())} <small>R</small>`);
+      showPlay();
+    },
+  };
+}
+
+/* ---------------- 案 D: 静止軌道の内と外 ---------------- */
+// 地球（半径 R）と、月と同じ重さの岩の衛星。今の月の遠ざかる速さ（60.3 R で年 3.82 cm）から決める
+// da/dt ∝ a^(-11/2) なので a^(13/2) が時間に比例して増える（内側では減る）
+const C65 = 6.5 * (0.0382 / 6.371e6) * 60.27 ** 5.5; // R^6.5 / 年
+const SYNC = (Ph) => Math.cbrt(PL.earth.GM * (Ph * 3600) ** 2 / (4 * Math.PI ** 2)) / PL.earth.R;
+const L0 = -1, L1 = 10; // 時間の帯は 10^L0〜10^L1 年
+
+function planD(root) {
+  root.innerHTML = `<div class="lay"><section class="pnl"><h2>地球と衛星</h2><div class="aux"><div data-sp></div><button data-play></button></div>
+      <div class="sky sq"><canvas></canvas><div class="tag" data-tag></div><div class="tag b lgd"><span class="ao">➜</span>遠ざかる<span class="ai">➜</span>近づく<small>タップで衛星を足す</small></div></div>
+      <div data-tl></div></section>
+    <div class="side"><section class="pnl"><h2>条件</h2><div data-p></div><div class="btns"><button type="button" class="tg" data-re>最初から</button><button type="button" class="tg" data-cl>衛星を消す</button></div></section>
+    <section class="pnl"><h2>計算結果</h2><div data-res></div></section></div></div>`;
+  const st = { P: 24, play: true, sp: 'm', u: 0, tv: 0 };
+  const rl = RO.rocheFluid(PL.earth.rho, MAT.rock.rho), EXT = 16;
+  let moons = [];
+  let seed = 5; const R = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+  const add = (a, th) => { if (moons.length >= 6) moons.shift(); moons.push({ a0: a, th, frag: null, tb: null }); };
+  const preset = () => { const as = SYNC(st.P); moons = []; add((as + rl) / 2, 0.3); add(as * 1.4, 2.4); add(Math.min(EXT * 0.8, as * 2), 4.2); };
+  const reset = () => { st.u = 0; st.play = true; preset(); };
+  chipRow($('[data-p]', root), { label: '地球の自転', items: [['12', '12 時間'], ['24', '24 時間', '今'], ['48', '48 時間']], value: String(st.P), onChange: (k) => { st.P = +k; reset(); } });
+  $('[data-re]', root).onclick = reset;
+  $('[data-cl]', root).onclick = () => (moons = []);
+  const showPlay = playToggle($('[data-play]', root), () => st.play, (v) => { st.play = v; if (v && st.u >= 1) st.u = 0; });
+  segRow($('[data-sp]', root), [['s', 'ゆっくり'], ['m', 'ふつう'], ['f', '速く']], st.sp, (k) => (st.sp = k));
+  const res = resBox($('[data-res]', root), [['t', '経過', 1], ['s', '静止軌道'], ['rl', 'ロッシュ限界'], ['out', '遠ざかる衛星'], ['in', '砕けた衛星']]);
+  const uOf = (L) => (L - L0) / (L1 - L0);
+  const bar = timeBar($('[data-tl]', root), [[uOf(0), '1 年', ''], [uOf(4), '1 万年'], [uOf(8), '1 億年']], (u) => { st.u = u; st.play = false; });
+  const view = canvasOf($('canvas', root)), tag = $('[data-tag]', root);
+  let M = { cx: 0, cy: 0, sc: 1 };
+  view.c.addEventListener('pointerdown', (e) => {
+    const r = view.c.getBoundingClientRect(), x = (e.clientX - r.left - M.cx) / M.sc, y = -(e.clientY - r.top - M.cy) / M.sc, a = Math.hypot(x, y);
+    if (a < 1.3 || a > EXT) return;
+    // 今の時刻でこの距離になるように、最初の距離を逆算する
+    const t = tNow(), as = SYNC(st.P), s = Math.sign(a - as);
+    let a0 = (a ** 6.5 - s * C65 * t); a0 = a0 > 0 ? a0 ** (1 / 6.5) : a;
+    if (s < 0 && a < rl) return;
+    if ((s > 0 && a0 < as) || (s < 0 && a0 > as)) a0 = a;
+    add(a0, Math.atan2(y, x) - st.tv * nVis(a));
+    moons[moons.length - 1].born = t;
+  });
+  const tNow = () => Math.max(0, 10 ** (L0 + (L1 - L0) * st.u) - 10 ** L0);
+  const nVis = (a) => Math.min(7, 0.55 * (SYNC(24) / a) ** 1.5);
+  preset();
+  let last = performance.now();
+  return {
+    tick() {
+      const now = performance.now(), dw = Math.min(0.05, (now - last) / 1000); last = now;
+      const k = { s: 0.5, m: 1, f: 2 }[st.sp];
+      if (st.play && !bar.drag) { st.u = Math.min(1, st.u + dw * k / 26); if (st.u >= 1) st.play = false; }
+      st.tv += dw;
+      const t = tNow(), as = SYNC(st.P);
+      const { ctx } = view, { w, h } = view.fit();
+      drawSky(ctx, w, h);
+      M = { cx: w / 2, cy: h / 2, sc: Math.min(w, h) / 2 / EXT };
+      const map = (r, a) => [M.cx + Math.cos(a) * r * M.sc, M.cy - Math.sin(a) * r * M.sc];
+      // 静止軌道とロッシュ限界
+      ctx.save(); ctx.strokeStyle = 'rgba(127,179,255,.8)'; ctx.lineWidth = 1.5; ctx.setLineDash([7, 5]);
+      ctx.beginPath(); ctx.arc(M.cx, M.cy, as * M.sc, 0, TAU); ctx.stroke(); ctx.restore();
+      pill(ctx, '静止軌道', M.cx, M.cy - as * M.sc - 12, { col: '#9cc4ff', align: 'center', size: 13 });
+      drawRoche(ctx, M.cx, M.cy, rl * M.sc, null);
+      pill(ctx, 'ロッシュ限界', M.cx, M.cy + rl * M.sc + 13, { col: YEL, align: 'center', size: 13 });
+      // 地球（自転の向きと速さが見えるよう回す）
+      ctx.save(); ctx.translate(M.cx, M.cy); ctx.rotate(-st.tv * nVis(as)); drawPlanet(ctx, 0, 0, M.sc, 'earth'); ctx.restore();
+      arcArrow(ctx, M.cx, M.cy, M.sc + 9, -st.tv * nVis(as) - 0.2, -st.tv * nVis(as) - 1.2, 'rgba(236,233,224,.75)', 1.6);
+      let nOut = 0, nIn = 0;
+      for (const m of moons) {
+        const tt = Math.max(0, t - (m.born || 0));
+        const s = Math.abs(m.a0 - as) < 1e-3 ? 0 : Math.sign(m.a0 - as);
+        const q = m.a0 ** 6.5 + s * C65 * tt;
+        const a = q > 0 ? q ** (1 / 6.5) : 0;
+        if (t < (m.born || 0)) continue;
+        if (s < 0 && a <= rl) {
+          // ロッシュ限界で砕け、かけらは自分の速さで公転して環に広がる
+          if (!m.frag) { m.frag = Array.from({ length: 90 }, () => [rl * (0.9 + R() * 0.16), (R() - 0.5) * 0.25]); m.tb = st.tv; m.thb = m.th + m.tb * nVis(rl); }
+          const dtv = st.tv - m.tb;
+          ctx.fillStyle = '#d9dce0';
+          ctx.beginPath();
+          for (const [ra, d] of m.frag) { const [x, y] = map(ra, m.thb + d + dtv * nVis(ra)); ctx.moveTo(x + 1.6, y); ctx.arc(x, y, 1.6, 0, TAU); }
+          ctx.fill(); nIn++;
+          continue;
+        }
+        if (m.frag) { m.frag = null; }
+        const th = m.th + st.tv * nVis(a);
+        if (a > EXT * 0.96) {
+          // 画面の外: 縁に矢印と距離
+          const [x, y] = map(EXT * 0.9, th);
+          radialArrow(ctx, x, y, th, 1, '#9cc4ff');
+          pill(ctx, `${Math.round(a)} R`, x + 8, y + 12, { size: 13, w: 500 });
+          nOut++; continue;
+        }
+        const [x, y] = map(a, th);
+        ctx.save(); ctx.strokeStyle = 'rgba(220,226,240,.22)'; ctx.setLineDash([2, 5]); ctx.beginPath(); ctx.arc(M.cx, M.cy, a * M.sc, 0, TAU); ctx.stroke(); ctx.restore();
+        drawBall(ctx, x, y, Math.max(6, M.sc * 0.27), BODY.moon);
+        if (s) radialArrow(ctx, x, y, th, s, s > 0 ? '#9cc4ff' : '#ff8a4c', Math.max(6, M.sc * 0.27) + 4);
+        if (s > 0) nOut++;
+      }
+      tag.innerHTML = `${fmtYears(t)}<small>経過</small>`;
+      res('t', fmtYears(t));
+      res('s', `${f2(as)} <small>R</small>`);
+      res('rl', `${f2(rl)} <small>R</small>`);
+      res('out', `${nOut} <small>個</small>`);
+      res('in', `${nIn} <small>個</small>`);
+      bar.set(st.u);
+      showPlay();
+    },
+  };
+}
+
+/** 動径の向きの矢印。s = 1 は外向き、-1 は内向き */
+function radialArrow(ctx, x, y, th, s, col, off = 0) {
+  const ux = Math.cos(th) * s, uy = -Math.sin(th) * s;
+  const x0 = x + ux * off, y0 = y + uy * off;
+  const L = 16, ex = x0 + ux * L, ey = y0 + uy * L;
+  ctx.save(); ctx.strokeStyle = ctx.fillStyle = col; ctx.lineWidth = 2.2;
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(ex - ux * 5, ey - uy * 5); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(ex - ux * 8 - uy * 5, ey - uy * 8 + ux * 5); ctx.lineTo(ex - ux * 8 + uy * 5, ey - uy * 8 - ux * 5); ctx.fill();
+  ctx.restore();
+}
+
+// 案の切り替え・テーマ・しくみ・描画のループ
+const AR = (x1, y1, x2, y2) => { const L = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / L, uy = (y2 - y1) / L; return `<path class="ar" d="M${x1} ${y1} L${x2 - ux * 6} ${y2 - uy * 6}"/><path class="arh" d="M${x2} ${y2} l${-ux * 8 - uy * 4.5} ${-uy * 8 + ux * 4.5} l${uy * 9} ${-ux * 9}z"/>`; };
+const HOW_LOCK = [
+  ['伸び', '地球の向きに伸びる月', `<circle class="pl" cx="18" cy="48" r="16"/><ellipse class="sat" cx="128" cy="48" rx="30" ry="22"/><line class="ax" x1="34" y1="48" x2="170" y2="48"/>`],
+  ['ずれ', '自転に運ばれて先へ出る膨らみ', `<circle class="pl" cx="18" cy="48" r="16"/><ellipse class="sat" cx="128" cy="48" rx="30" ry="22" transform="rotate(-24 128 48)"/><line class="ax" x1="34" y1="48" x2="170" y2="48"/>
+    <path class="ar" d="M150 18 A 34 34 0 0 0 112 16"/><path class="arh" d="M104 19 l9 -7 l2 9z"/><text class="t13" x="150" y="12">自転</text>`],
+  ['ブレーキ', '膨らみを引き戻す地球の引力', `<circle class="pl" cx="18" cy="48" r="16"/><ellipse class="sat" cx="128" cy="48" rx="30" ry="22" transform="rotate(-24 128 48)"/>
+    ${AR(101, 61, 62, 56)}<path class="ar br" d="M112 84 A 36 36 0 0 0 152 76"/><path class="arh br" d="M158 71 l-2 10 l-8 -5z"/>`],
+  ['ロック', '自転と公転がそろう', `<circle class="pl" cx="18" cy="48" r="16"/><ellipse class="sat" cx="128" cy="48" rx="30" ry="22"/><line class="mk" x1="128" y1="48" x2="98" y2="48"/><circle class="mkd" cx="98" cy="48" r="4"/>
+    <text class="t13" x="112" y="88">いつも同じ面</text>`],
+];
+const HOW_ROCHE = [
+  ['伸び', '惑星の向きに伸びる塊', `<circle class="pl" cx="14" cy="48" r="30"/><ellipse class="sat" cx="120" cy="48" rx="27" ry="14"/>${AR(92, 48, 72, 48)}${AR(148, 48, 168, 48)}`],
+  ['崩れ', 'ロッシュ限界の内側で自分の重力に勝つ潮汐力', `<circle class="pl" cx="14" cy="48" r="30"/><path class="lim" d="M92 0 A 90 90 0 0 1 92 96"/>
+    <ellipse class="sat" cx="125" cy="48" rx="18" ry="11"/><g class="sat"><circle cx="99" cy="45" r="3.5"/><circle cx="91" cy="52" r="3"/><circle cx="84" cy="47" r="2.5"/><circle cx="151" cy="51" r="3.5"/><circle cx="159" cy="44" r="3"/><circle cx="167" cy="49" r="2.5"/></g>`],
+  ['広がり', '内側ほど速い公転', `<circle class="pl" cx="90" cy="98" r="34"/><path class="orb" d="M30 98 A 60 60 0 0 1 150 98"/><path class="orb" d="M16 98 A 74 74 0 0 1 164 98"/>
+    <g class="sat"><circle cx="66" cy="43" r="3"/><circle cx="80" cy="39" r="3"/><circle cx="94" cy="38" r="3"/><circle cx="58" cy="32" r="3"/><circle cx="70" cy="27" r="3"/><circle cx="82" cy="25" r="3"/></g>
+    ${AR(100, 39, 134, 54)}${AR(88, 25, 110, 26)}<text class="t13" x="138" y="46">速い</text><text class="t13" x="114" y="18">遅い</text>`],
+  ['環', '一周につながったかけら', `<circle class="pl" cx="90" cy="48" r="22"/><ellipse cx="90" cy="48" rx="56" ry="38" fill="none" stroke="var(--ink-2)" stroke-width="5" stroke-dasharray="2 3"/>`],
+];
+const HOW_SYNC = [
+  ['膨らみ', '衛星の向きに伸びる地球', `<ellipse class="pl" cx="50" cy="48" rx="30" ry="22"/><circle class="sat" cx="160" cy="48" r="9"/><line class="ax" x1="50" y1="48" x2="150" y2="48"/>`],
+  ['外側', '自転に運ばれて先へ出る膨らみ', `<ellipse class="pl" cx="50" cy="48" rx="30" ry="22" transform="rotate(-24 50 48)"/><circle class="sat" cx="160" cy="48" r="9"/>${AR(160, 36, 160, 12)}
+    <path class="ar" d="M78 14 A 40 40 0 0 0 34 12"/><path class="arh" d="M26 16 l9 -7 l2 9z"/><text class="t13" x="176" y="88" text-anchor="end">前へ引かれて遠ざかる</text>`],
+  ['内側', '衛星に追い越されて遅れる膨らみ', `<ellipse class="pl" cx="50" cy="48" rx="30" ry="22" transform="rotate(24 50 48)"/><circle class="sat" cx="130" cy="48" r="9"/>${AR(130, 60, 130, 84)}
+    <text class="t13" x="176" y="16" text-anchor="end">後ろへ引かれて近づく</text>`],
+  ['ロッシュ限界', '近づいた衛星が砕けて環に', `<circle class="pl" cx="40" cy="48" r="26"/><path class="lim" d="M100 0 A 90 90 0 0 1 100 96"/><g class="sat"><circle cx="104" cy="40" r="3.5"/><circle cx="112" cy="50" r="3"/><circle cx="98" cy="58" r="2.5"/><circle cx="118" cy="36" r="2.5"/></g>`],
+];
+
+function buildHow(host, how) {
+  host.innerHTML = `<section class="pnl"><h2>しくみ</h2><div class="hows">${how.map(([t, d, svg], i) => `<div class="how"><svg viewBox="0 0 180 96">${svg}</svg><b><span class="n">${'①②③④⑤'[i]}</span>${t}</b><span>${d}</span></div>`).join('')}</div></section>`;
+}
+
+const PLANS = [
+  { k: 'A', n: '月の自転が止まるまで', s: '自転が遅くなりロックするまで', b: planA, how: HOW_LOCK },
+  { k: 'B', n: '3 つのロック', s: '月・水星・冥王星とカロン', b: planB, how: HOW_LOCK },
+  { k: 'C', n: '投げて砕く砂場', s: 'ドラッグで衛星を投げる', b: planC, how: HOW_ROCHE },
+  { k: 'D', n: '静止軌道の内と外', s: '落ちる衛星と遠ざかる衛星', b: planD, how: HOW_SYNC },
+];
+
+(function main() {
+  const root = $('#ro'), bar = $('#plan'), view = $('#view'), how = $('#how');
+  bar.innerHTML = PLANS.map((p) => `<button type="button" data-p="${p.k}"><b>案 ${p.k} ${p.n}</b><span>${p.s}</span></button>`).join('');
+  const built = {};
+  let cur = null;
+  const pick = (k) => {
+    for (const b of $$('button', bar)) b.setAttribute('aria-pressed', b.dataset.p === k);
+    for (const el of $$('.plan', view)) el.hidden = el.dataset.p !== k;
+    const P = PLANS.find((p) => p.k === k);
+    if (!built[k]) {
+      const el = document.createElement('div'); el.className = 'plan'; el.dataset.p = k; view.appendChild(el);
+      built[k] = P.b(el);
+    }
+    buildHow(how, P.how);
+    cur = built[k];
+    try { history.replaceState(null, '', '#' + k); } catch {}
+  };
+  $$('button', bar).forEach((b) => (b.onclick = () => pick(b.dataset.p)));
+  const th = $('#theme');
+  const setTh = (t) => { root.dataset.theme = t; $$('button', th).forEach((b) => b.setAttribute('aria-pressed', b.dataset.th === t)); };
+  $$('button', th).forEach((b) => (b.onclick = () => setTh(b.dataset.th)));
+  setTh(matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  pick(PLANS.some((p) => p.k === location.hash.slice(1)) ? location.hash.slice(1) : 'A');
+  window.__ro = { pick };
+  const loop = () => { try { cur && cur.tick(); } catch (e) { console.error(e); } requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+})();
+</script></body></html>

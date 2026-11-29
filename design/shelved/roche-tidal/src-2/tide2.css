@@ -1,0 +1,20 @@
+/* 2 回目で足した部品 */
+.pairs{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:8px;align-items:start}
+@media (max-width:560px){.pairs{grid-template-columns:minmax(0,1fr)}}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:820px){.trio{grid-template-columns:minmax(0,1fr)}}
+.trio .sky{max-width:520px}
+.sub{margin:6px 2px 0;display:flex;flex-direction:column;gap:1px}
+.sub b{font-size:14px}
+.sub span{font-size:13px;color:var(--ink-3)}
+.tag.sm{font:500 12.5px/1.35 var(--sans);color:#b9bec4}
+.throw canvas{touch-action:none;cursor:crosshair}
+.lgd{font:500 13px/1.35 var(--sans)}
+.lgd .ao,.lgd .ai{display:inline-block;margin:0 3px 0 0;font-size:13px}
+.lgd .ao{color:#9cc4ff;transform:rotate(-90deg)}
+.lgd .ai{color:#ff8a4c;transform:rotate(90deg);margin-left:10px}
+.how .ax{stroke:var(--ink-3);stroke-width:1;stroke-dasharray:3 3}
+.how .br{stroke:var(--warn)}
+.how .arh.br{fill:var(--warn);stroke:none}
+.how .mk{stroke:var(--on);stroke-width:3;stroke-linecap:round}
+.how .mkd{fill:var(--on)}
