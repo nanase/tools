@@ -1,0 +1,6 @@
+[["","(function(){const nf=document.querySelector('#view .plan[data-p=A] .nf');const r=nf.getBoundingClientRect();const o={bubbles:true,pointerId:1,clientY:r.top+10};nf.dispatchEvent(new PointerEvent('pointerdown',{...o,clientX:r.left+60}));nf.dispatchEvent(new PointerEvent('pointermove',{...o,clientX:r.left+100}));nf.dispatchEvent(new PointerEvent('pointerup',{...o,clientX:r.left+100}));console.log('A dist',nf.textContent)})()",300],
+ ["f-a-drag","",8000],
+ ["f-a-pause","document.querySelector('#view .plan[data-p=A] [data-play]').click()",1500],
+ ["","__ro.pick('D');(function(){const tl=document.querySelector('#view .plan[data-p=D] [data-tl]');const r=tl.getBoundingClientRect();const o={bubbles:true,pointerId:2,clientY:r.top+18,clientX:r.left+r.width*0.5};tl.dispatchEvent(new PointerEvent('pointerdown',o));tl.dispatchEvent(new PointerEvent('pointerup',o));})();document.querySelector('#view .plan[data-p=D] [data-play]').click()",600],
+ ["f-d-scrub","",500],
+ ["","for(const k of ['A','B','C','D']){__ro.pick(k);console.log(k,'overflow',document.documentElement.scrollWidth>document.documentElement.clientWidth)}",500]]

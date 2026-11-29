@@ -1,0 +1,20 @@
+import { dirname, join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { open } from './cdp.mjs';
+const here = dirname(fileURLToPath(import.meta.url));
+const B = await open(pathToFileURL(join(here, '..', process.argv[2] || 'geyser-design-1.html')).href, join(here, 'shots'), 9451);
+const { ev, shot, shotEl, size, sleep, errors } = B;
+const out = {};
+if (process.argv[3] === 'light') await ev(`document.documentElement.dataset.theme='light'`);
+out.t0 = await ev('__gy.gm.st.t'); await sleep(2500); out.t1 = await ev('__gy.gm.st.t + " " + __gy.gm.st.phase');
+await shotEl('a-pre', '.gy-main');
+await sleep(9000); out.t2 = await ev('__gy.gm.st.t + " " + __gy.gm.st.phase + " H " + document.querySelector("#m-h").textContent');
+await shotEl('a-erupt', '.gy-main');
+for (const v of ['b', 'c', 'd']) { await ev(`__gy.setV('${v}')`); await sleep(800); await shotEl(v, v === 'c' ? '#gy' : '.gy-main'); }
+await ev(`__gy.setV('a')`); await sleep(300);
+await shotEl('log', '#gy > section:nth-of-type(3)');
+await shot('full');
+await size(390, 800); await sleep(800); await shot('narrow');
+out.overflow = await ev('document.documentElement.scrollWidth');
+console.log(JSON.stringify({ out, errors }));
+await B.close(); process.exit(0);

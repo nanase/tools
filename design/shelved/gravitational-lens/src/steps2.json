@@ -1,0 +1,8 @@
+[["A1","",2500],
+ ["A-ring","var s=document.getElementById('view').__st; document.querySelector('[data-play]').click(); s.lx=0.03; s.ly=0.02; s.dirty=true;",600],
+ ["A-cross","document.querySelector('[data-key=lens] [data-v=sie]').click(); document.querySelector('[data-key=src] [data-v=qso]').click(); var s=document.getElementById('view').__st; s.lx=0.05; s.ly=0.03; s.dirty=true;",900],
+ ["A-star","document.querySelector('[data-key=lens] [data-v=point]').click(); document.querySelector('[data-key=src] [data-v=gal]').click(); var s=document.getElementById('view').__st; s.lx=0.5; s.ly=-0.3; s.dirty=true;",900],
+ ["B1","__lens.goPlan('B')",2500],
+ ["C1","__lens.goPlan('C')",4500],
+ ["D1","__lens.goPlan('D')",9000],
+ ["E1","__lens.goPlan('E')",1500]]

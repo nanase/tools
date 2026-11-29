@@ -1,0 +1,9 @@
+[["m-A","",1500],
+ ["m-A-drag","var c=document.getElementById('aCv'),r=c.getBoundingClientRect(); c.dispatchEvent(new PointerEvent('pointerdown',{clientX:r.left+r.width/2+4,clientY:r.top+r.height/2+3,pointerId:1,bubbles:true})); c.dispatchEvent(new PointerEvent('pointerup',{clientX:r.left+r.width/2+4,clientY:r.top+r.height/2+3,pointerId:1,bubbles:true}));",700],
+ ["m-B","__lens.goPlan('B')",2000],
+ ["m-C","__lens.goPlan('C')",4000],
+ ["m-C-pick","var c=document.getElementById('cCv'),r=c.getBoundingClientRect(); document.querySelector('[data-play]').click(); var s=document.getElementById('view').__st; s.m=1; s.dirty=true;",500],
+ ["m-D","__lens.goPlan('D')",5000],
+ ["m-D-off","document.querySelector('[data-key=planet] [data-v=\"0\"]').click()",800],
+ ["m-E","__lens.goPlan('E')",1500],
+ ["m-E-nw","document.querySelector('[data-key=th] [data-v=nw]').click(); document.querySelector('[data-play]').click();",600]]

@@ -1,0 +1,1458 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>送電 デザイン案</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Mono:wght@500;700&display=swap">
+<style>/*
+ * 全ページ共通のスタイル（SiteLayout が読み込む）。
+ * 2 つ以上のツールで使うものだけをここに置く。1 つのツールだけで使うもの（枠の並び、
+ * ツール固有の部品、共通部品の上書き）は src/tools/<id>/style.css に書き、
+ * ページ（src/pages/<id>.astro）の frontmatter で SiteLayout の import の後に import する。
+ * 例: src/tools/timer555/style.css・src/pages/timer555.astro
+ */
+
+/* ===== tokens (light) ===== */
+:root{
+  color-scheme:light;
+  --bg:#e9ebe7;        /* 作業台 */
+  --surface:#fafbf8;   /* パネル */
+  --inset:#f0f2ed;     /* 入力欄・読み取り窓 */
+  --line:#d5d9d3;
+  --line-2:#abb2aa;
+  --ink:#15191c;
+  --ink-2:#48505a;
+  --ink-3:#687078;
+  --accent:#bf4308;    /* 状態の点だけ: メニューの LED・現在地の印 */
+  --ch1:#9a6c00;       /* 出力（3 番ピン） */
+  --ch2:#0a6e8a;       /* C1 電圧（2・6 番ピン） */
+  --warn:#b3123f;      /* 警告・エラー専用 */
+  --led-off:#b3b9b2;
+  --screen:#f6f7f2;
+  --grid:#dde1d8;
+  --grid-2:#b3baad;
+  --screen-ink:#4a535a;
+  --ic-red:#d0342c;  /* カードの図柄の赤（赤黒木） */
+  --rail:#23292e;
+  --rail-2:#343c42;
+  --rail-ink:#eef0eb;
+  --rail-ink-2:#a6aeb4;
+  --rail-focus:#9cc0f0;
+  --focus:#2a64b0;
+  --r:6px;
+  --rail-h:52px;
+  --mono:"Fira Mono",ui-monospace,"Cascadia Mono",Consolas,Menlo,monospace;
+  --sans:system-ui,-apple-system,"Segoe UI","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;
+  --math:"LM Math Web","Cambria Math","STIX Two Math","Latin Modern Math","Times New Roman",serif;
+}
+/* ===== tokens (dark) ===== */
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#121517;--surface:#1a1e21;--inset:#14171a;--line:#2b3237;--line-2:#48525a;
+    --ink:#e6e8e4;--ink-2:#a7afb5;--ink-3:#838c93;
+    --accent:#ff8a4c;
+    --ch1:#f2c230;--ch2:#52c4dd;--warn:#ff6f8c;--led-off:#3e454a;
+    --screen:#08090a;--grid:#1c2428;--grid-2:#3b474e;--screen-ink:#aab3b8;
+    --ic-red:#e5483f;
+    --rail:#0a0c0d;--rail-2:#20262a;--focus:#80acee;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#121517;--surface:#1a1e21;--inset:#14171a;--line:#2b3237;--line-2:#48525a;
+  --ink:#e6e8e4;--ink-2:#a7afb5;--ink-3:#838c93;
+  --accent:#ff8a4c;
+  --ch1:#f2c230;--ch2:#52c4dd;--warn:#ff6f8c;--led-off:#3e454a;
+  --screen:#08090a;--grid:#1c2428;--grid-2:#3b474e;--screen-ink:#aab3b8;
+  --ic-red:#e5483f;
+  --rail:#0a0c0d;--rail-2:#20262a;--focus:#80acee;
+}
+
+/* ===== base ===== */
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--bg);-webkit-text-size-adjust:100%}
+/* 中身が画面より短いとき（トップの絞り込みなど）も、main を伸ばしてフッタを画面の下端に置く */
+body{display:flex;flex-direction:column;min-height:100dvh;margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 var(--sans);overflow-x:hidden}
+body>main{flex:1 0 auto;width:100%}
+/* 図はスクロールの位置の基準にしない。SVG の text は箱として扱われ、動く文字が基準に選ばれると、ブラウザが文字の動きに合わせてページを上下に送ってしまう */
+svg{overflow-anchor:none}
+a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:3px}
+a:hover{text-decoration-color:currentColor}
+button{font:inherit;color:inherit}
+h1,h2,h3,p{margin:0}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+[tabindex="-1"]:focus{outline:none}
+.c-sym i,dt i,.mini i{font-family:var(--math);font-style:italic;font-size:1.08em}
+math{font-family:var(--math)}
+.bo{font:400 1.12em/1 var(--math);font-variant-numeric:normal;letter-spacing:0}
+sub{font-size:.7em;line-height:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+.ic-s{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.led{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--led-off);flex:none}
+.led.on{background:var(--accent);box-shadow:0 0 5px var(--accent)}
+
+/* ===== rail ===== */
+.rail{position:sticky;top:0;z-index:30;background:var(--rail);color:var(--rail-ink)}
+.rail .wrap{display:flex;align-items:center;gap:8px;height:var(--rail-h)}
+.rail :focus-visible{outline-color:var(--rail-focus)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0;margin-right:auto;color:inherit;text-decoration:none}
+.brand svg{flex:none}
+.brand span{min-width:0}
+.brand b{display:block;font:700 15px/1.2 var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand small{display:block;font:500 11px/1.3 var(--mono);color:var(--rail-ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand.page b{font-family:var(--sans)}
+@media (prefers-reduced-motion:no-preference){.brand span{animation:none}.brand.swap span{animation:bfade .18s ease-out}@keyframes bfade{from{opacity:0;transform:translateY(3px)}}}
+.rnav{display:flex;align-items:center;gap:2px}
+.rb{display:inline-flex;align-items:center;gap:6px;height:40px;min-width:40px;justify-content:center;padding:0 10px;border:0;border-radius:4px;background:none;color:var(--rail-ink-2);font-size:14px;text-decoration:none;cursor:pointer}
+.rb:hover{color:var(--rail-ink);background:var(--rail-2)}
+.rb[aria-expanded="true"]{background:var(--rail-2);color:var(--rail-ink)}
+.rb{padding:0}
+/* 配色の切り替え。土台のカプセルの右端にスイッチの溝が一段浮いて重なり、左に伸びた所が「端末の設定に合わせる」ボタン。
+   つまみの位置と色は、描画前に head のインラインスクリプトが当てる data-theme と prefers-color-scheme だけで決める（スクリプトを待つと位置が一瞬ずれる） */
+.thm{--ext:28px;--sw:48px;position:relative;flex:none;width:calc(var(--ext) + var(--sw));height:30px;margin:0 6px 0 2px;border-radius:15px;background:rgb(0 0 0 / .3);box-shadow:inset 0 1px 2px rgb(0 0 0 / .45),0 1px 0 rgb(255 255 255 / .05)}
+/* 端末に合わせている間は、画面アイコンの部分を明るくし、アイコンの画面を塗りつぶす */
+:root:not([data-theme]) .thm{background:rgb(255 255 255 / .24)}
+:root:not([data-theme]) .thm-scr{fill:currentColor}
+.thm button{position:absolute;top:0;display:grid;place-items:center;height:30px;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+/* 押せる範囲だけ上下に広げる（見た目は 30px のまま） */
+.thm button::before{content:"";position:absolute;inset:-5px 0}
+.thm .thm-sys{left:0;width:calc(var(--ext) + 8px);padding-right:8px;border-radius:15px 0 0 15px;color:rgb(255 255 255 / .45)}
+.thm .thm-sys:hover,:root:not([data-theme]) .thm .thm-sys{color:var(--rail-ink)}
+.thm .thm-sys svg{width:16px;height:16px}
+.thm .thm-sw{right:0;width:var(--sw);border-radius:15px;background:linear-gradient(rgb(255 255 255 / .16),rgb(255 255 255 / .1));box-shadow:inset 0 1px 0 rgb(255 255 255 / .1),-2px 0 6px rgb(0 0 0 / .45)}
+.thm-k{position:absolute;top:3px;left:3px;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#f4f5f2;color:#23292e;box-shadow:0 1px 3px rgb(0 0 0 / .45)}
+.thm-k svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.thm-moon{display:none}
+:root[data-theme="dark"] .thm-k{transform:translateX(calc(var(--sw) - 30px));background:#0b0d0e;color:#f4f5f2;box-shadow:0 0 0 1px rgb(255 255 255 / .16),0 1px 3px rgb(0 0 0 / .6)}
+:root[data-theme="dark"] .thm-sun{display:none}
+:root[data-theme="dark"] .thm-moon{display:block}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme]) .thm-k{transform:translateX(calc(var(--sw) - 30px));background:#0b0d0e;color:#f4f5f2;box-shadow:0 0 0 1px rgb(255 255 255 / .16),0 1px 3px rgb(0 0 0 / .6)}
+  :root:not([data-theme]) .thm-sun{display:none}
+  :root:not([data-theme]) .thm-moon{display:block}
+}
+
+/* ===== tool menu ===== */
+.scrim{position:fixed;left:0;right:0;bottom:0;top:var(--rail-h);z-index:25;background:rgb(8 10 12 / .42)}
+/* スマホでは上部バーの下を埋め、左にカテゴリ・右にツールの行。PC では右に寄せた枠で、右はツールの図柄を 3 列に並べる */
+.menu{position:fixed;top:var(--rail-h);left:0;right:0;bottom:0;z-index:26;display:flex;flex-direction:column;overscroll-behavior:contain;background:var(--surface);border-bottom:1px solid var(--line)}
+.menu:focus{outline:none}
+@media (min-width:720px){.menu{bottom:auto;left:auto;right:max(16px,calc((100vw - 1180px) / 2 + 16px));width:min(780px,calc(100vw - 32px));max-height:calc(100dvh - var(--rail-h) - 24px);border:1px solid var(--line);border-top:0;border-radius:0 0 8px 8px;box-shadow:0 14px 36px rgb(0 0 0 / .22);overflow:hidden}}
+.menu-q{display:flex;align-items:center;gap:8px;padding:10px 16px;background:var(--surface);border-bottom:1px solid var(--line);color:var(--ink-3)}
+.menu-q input{flex:1;min-width:0;height:36px;border:0;background:none;color:var(--ink);font:inherit;font-size:16px;outline:none}
+.menu-q input::placeholder,.qf input::placeholder{color:var(--ink-3)}
+.menu-q:focus-within{box-shadow:inset 0 -2px 0 var(--focus)}
+.menu-kbd{font:500 11px/1 var(--mono);color:var(--ink-3);border:1px solid var(--line);border-radius:3px;padding:4px 6px;white-space:nowrap}
+@media (max-width:719.98px),(hover:none){.menu-kbd{display:none}}
+.menu-body{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:128px minmax(0,1fr)}
+@media (min-width:720px){.menu-body{flex-basis:486px;grid-template-columns:200px minmax(0,1fr)}}
+.menu-cats{display:flex;flex-direction:column;gap:2px;padding:8px 6px;border-right:1px solid var(--line);overflow:auto;overscroll-behavior:contain}
+.menu-cat{display:flex;align-items:center;gap:6px;flex:none;min-height:44px;padding:4px 8px;border:0;border-radius:4px;background:none;color:var(--ink);font:inherit;font-size:13px;line-height:1.25;text-align:left;cursor:pointer}
+.menu-cat:hover{background:var(--inset)}
+.menu-n{margin-left:auto;font:500 11.5px/1 var(--mono);color:var(--ink-3)}
+.menu .menu-cat[aria-selected="true"]{background:var(--ink);color:var(--surface)}
+.menu-cat[aria-selected="true"] .menu-n{color:inherit;opacity:.7}
+.menu-cat.dim{opacity:.45}
+/* 絞り込み中は全カテゴリから出すので、選んだ印は消す */
+.menu.filtering .menu-cat[aria-selected="true"]{background:none;color:var(--ink)}
+.menu.filtering .menu-cat[aria-selected="true"]:hover{background:var(--inset)}
+@media (min-width:720px){.menu-cats{padding:10px 8px}.menu-cat{min-height:38px;padding:0 10px;font-size:14px}}
+.menu-pane{position:relative;overflow:auto;overscroll-behavior:contain;padding:4px 8px 16px}
+@media (min-width:720px){.menu-pane{padding:4px 16px 16px}}
+.menu-sec h2{display:flex;align-items:baseline;gap:8px;margin:0;padding:10px 0 8px;font-size:12px;font-weight:700;color:var(--ink-3)}
+.menu-sec h2 .menu-n{margin-left:0}
+.menu-sec ul{list-style:none;margin:0;padding:0}
+.menu-tile{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 8px;border-radius:4px;color:var(--ink);text-decoration:none;font-size:14px;line-height:1.35}
+a.menu-tile:hover{background:var(--inset)}
+a.menu-tile[aria-current="page"]{background:var(--inset);font-weight:700;box-shadow:inset 3px 0 var(--accent)}
+.menu-tn{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;min-width:0}
+.menu-scr{flex:none;display:block;width:80px;aspect-ratio:5/2;border:1px solid var(--line);border-radius:3px;
+  background-color:var(--screen);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:14px 14px;background-position:center}
+.menu-tile.soon{color:var(--ink-3)}
+.menu-tile.soon .menu-scr{border-style:dashed}
+@media (min-width:720px){
+  .menu-sec ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .menu-tile{flex-direction:column;align-items:stretch;gap:7px;min-height:0;padding:8px;border:1px solid var(--line);border-radius:6px;font-size:13.5px}
+  a.menu-tile:hover{background:none;border-color:var(--ink-3)}
+  a.menu-tile[aria-current="page"]{background:none;border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+  .menu-tile.soon{border-style:dashed}
+  .menu-scr{width:auto;box-shadow:inset 0 1px 2px rgb(0 0 0 / .12)}
+}
+.tag{margin-left:auto;font-size:11px;line-height:18px;padding:0 6px;border:1px dashed var(--line-2);border-radius:3px;color:var(--ink-3);white-space:nowrap}
+.none{padding:14px 8px;color:var(--ink-3);font-size:14px}
+
+/* ===== shared panels ===== */
+/* 枠（C 案の計測器パネルの枠: 細い線、見出しは枠線の上に載せる） */
+.pnl{position:relative;border:1px solid var(--line-2);border-radius:3px;padding:22px 14px 14px;min-width:0}
+.ph{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:6px 12px;min-height:0}
+/* 枠線の上の右端（Panel.astro の .pha に aux と「↺ n」を並べる。.ph に直接置いた .seg・.aux も同じ所に載る） */
+.ph>.pha,.clps>.pha,.ph>.seg,.ph>.aux{position:absolute;top:0;right:10px;transform:translateY(-50%);background:var(--bg);line-height:1.3}
+.pha{display:flex;align-items:center;gap:6px;padding-left:6px}
+.pha:not(:has(> :not([hidden],.gone))){display:none}
+.ph>.aux,.pha>.aux:last-child{padding-right:6px}
+.ph>.aux{padding-left:6px}
+.prst{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 8px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink-2);font:500 12px/1 var(--mono);white-space:nowrap;cursor:pointer}
+.prst:hover{border-color:var(--line-2);color:var(--ink)}
+.prst svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* 見出しと重なるときは「↺ n」に詰め、それでも重なれば出さない（lib/reset.ts） */
+.prst.gone{display:none}
+.ph h2,.clps>summary{position:absolute;top:0;left:10px;transform:translateY(-50%);padding:0 6px;background:var(--bg);font-size:13.5px;font-weight:700;line-height:1.3;color:var(--ink)}
+.aux{font-size:12.5px;color:var(--ink-3)}
+a.aux{color:var(--ink-2)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.seg button{height:28px;padding:0 9px;border:0;background:none;color:var(--ink-3);font:500 12px/1 var(--mono);cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+.seg button:focus-visible{outline-offset:-2px}
+
+/* ===== home ===== */
+.filter{display:flex;align-items:center;gap:10px;margin-top:30px}
+.qf{flex:0 1 340px;display:flex;align-items:center;gap:8px;height:40px;padding:0 10px;border:1px solid var(--line-2);border-radius:var(--r);background:var(--inset);color:var(--ink-3);min-width:0}
+.qf:focus-within{border-color:var(--focus);box-shadow:0 0 0 1px var(--focus)}
+.qf input{flex:1;min-width:0;border:0;background:none;color:var(--ink);font:inherit;font-size:16px;outline:none}
+.count{flex:none;font:500 12px/1 var(--mono);color:var(--ink-3)}
+/* 一覧とカードの切り替え（アイコンだけ） */
+.views{flex:none;display:inline-flex;margin-left:auto;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.views button{display:grid;place-items:center;width:42px;height:38px;padding:0;border:0;background:none;color:var(--ink-3);cursor:pointer}
+.views button+button{border-left:1px solid var(--line)}
+.views button:hover{color:var(--ink)}
+.views button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+.views button:focus-visible{outline-offset:-2px}
+@media (max-width:559px){.qf{flex:1}}
+.shelf-h{display:flex;align-items:center;gap:10px;margin:28px 0 10px;font-size:15px;font-weight:700}
+.shelf-h::after{content:"";flex:1;height:1px;background:var(--line-2)}
+.shelf-h .n{font:500 12px/1 var(--mono);color:var(--ink-3)}
+.units{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr));gap:12px}
+.unit{position:relative;display:flex;flex-direction:column;gap:7px;padding:10px 10px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);text-decoration:none}
+.unit::before,.unit::after{content:"";position:absolute;top:5px;width:5px;height:5px;border-radius:50%;background:var(--line-2)}
+.unit::before{left:5px}.unit::after{right:5px}
+a.unit:hover{border-color:var(--ink-3)}
+a.unit:hover h3{text-decoration:underline;text-decoration-color:var(--ink-3);text-underline-offset:3px}
+.unit .scr{height:64px;margin:6px 6px 0;border:1px solid var(--line);border-radius:4px;box-shadow:inset 0 1px 2px rgb(0 0 0 / .12);
+  background-color:var(--screen);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:14px 14px;background-position:center}
+.ic{display:block;width:100%;height:100%}
+.ic *{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.ic .a{stroke:var(--ch1)}.ic .b{stroke:var(--ch2)}.ic .c{stroke:var(--screen-ink)}.ic .d{stroke-dasharray:3 3;opacity:.7}
+.ic .t{stroke-width:1}.ic .w{stroke-width:3.5;stroke-linecap:butt}.ic .g{opacity:.45}
+.ic .fa{fill:var(--ch1);stroke:none}.ic .fb{fill:var(--ch2);stroke:none}.ic .fc{fill:var(--screen-ink);stroke:none;opacity:.75}
+.ic .fr{fill:var(--ic-red);stroke:none}
+/* SVG テーマのページの図柄は、サイトのテーマによらず明るい地と暗い地を並べる */
+.ic .pl{fill:#f4f5f1}.ic .pd{fill:#121517}.ic .il{stroke:#15191c}.ic .ih{stroke:#e6e8e4}
+.ic .sn{fill:#e8a020;stroke:none}.ic .sr{stroke:#e8a020}.ic .ml{fill:#dde2da;stroke:#15191c}.ic .md{fill:#283035;stroke:#e6e8e4}
+.ic .mn{fill:#f3d77c;stroke:none}.ic .mn.g0{opacity:.13}.ic .sk{fill:#e6e8e4;stroke:none}
+.soon .ic *{stroke:var(--screen-ink);opacity:.4;stroke-dasharray:4 3}
+.u-meta{display:flex;align-items:center;gap:7px;margin:0 6px;font-size:12px;color:var(--ink-3)}
+.unit h3{margin:0 6px;font-size:15.5px;line-height:1.4}
+.unit p{margin:0 6px;font-size:13px;line-height:1.65;color:var(--ink-2)}
+.unit.soon{border-style:dashed;background:transparent}
+.unit.soon h3{color:var(--ink-2)}
+.empty{margin-top:24px;color:var(--ink-2)}
+/*
+ * トップの一覧（#shelves[data-view="list"]）: カテゴリごとの箱を段組みに詰め、カードを小さな図柄と名前の行にする。
+ * 説明文は出さず、PC では行に乗せたときだけカード（.peek）を浮かべる。スマホでは箱の中を 2 列にする
+ */
+[data-view="list"]{columns:4 250px;column-gap:14px;margin-top:20px}
+[data-view="list"] .empty{column-span:all;margin-top:4px}
+[data-view="list"] section{display:inline-block;width:100%;margin:0 0 14px;padding:0 6px 5px;border:1px solid var(--line);border-radius:8px;background:var(--surface);break-inside:avoid;vertical-align:top}
+[data-view="list"] .shelf-h{gap:8px;height:30px;margin:0 0 3px;padding:0 6px;border-bottom:1px solid var(--line);font-size:13.5px}
+[data-view="list"] .shelf-h::after{content:none}
+[data-view="list"] .shelf-h .n{font-size:11.5px}
+[data-view="list"] .units{display:block}
+[data-view="list"] .unit{flex-direction:row;align-items:center;gap:10px;min-height:40px;padding:2px 6px;border:0;border-radius:5px;background:none}
+[data-view="list"] .unit::before,[data-view="list"] .unit::after{content:none}
+[data-view="list"] a.unit:hover{background:var(--inset)}
+[data-view="list"] .unit .scr{flex:none;width:80px;height:32px;margin:0;border-radius:3px;background-size:7px 7px}
+[data-view="list"] .unit h3{margin:0;font-size:14px;font-weight:400;line-height:1.35}
+[data-view="list"] .unit p,[data-view="list"] .u-meta{display:none}
+/* 小さな図柄では線を細くする（.ic の太さは画面上の px で決まるため） */
+[data-view="list"] .ic *{stroke-width:1.4}
+[data-view="list"] .ic .t{stroke-width:.8}
+[data-view="list"] .ic .w{stroke-width:2.4}
+@media (max-width:559px){
+  [data-view="list"] section{padding:0 4px 4px}
+  [data-view="list"] .units{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 4px}
+  [data-view="list"] .unit{gap:7px;padding:2px 4px}
+  [data-view="list"] .unit .scr{width:50px;height:20px;background-size:5px 5px}
+  [data-view="list"] .unit h3{font-size:13px;line-height:1.3}
+  [data-view="list"] .ic *{stroke-width:1.1}
+  [data-view="list"] .ic .t{stroke-width:.7}
+  [data-view="list"] .ic .w{stroke-width:1.8}
+}
+.peek{position:absolute;z-index:14;width:280px;pointer-events:none}
+.peek .unit{border-color:var(--ink-3);box-shadow:0 8px 24px rgb(0 0 0 / .18)}
+
+/* ===== tool page ===== */
+.ttl{position:relative;padding:24px 0 16px}
+.ttl-h{display:flex;align-items:center;gap:8px}
+.ttl h1{font-size:clamp(23px,4.4vw,32px);line-height:1.25}
+.qbtn{position:relative;flex:none;display:grid;place-items:center;width:18px;height:18px;padding:0;border:1px solid var(--line-2);border-radius:50%;background:none;color:var(--ink-3);font:700 11px/1 var(--mono);cursor:pointer}
+.qbtn::before{content:"";position:absolute;inset:-12px}
+.qbtn:hover{border-color:var(--ink-3);color:var(--ink)}
+.qbtn[aria-expanded="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+/* 設定をもとに戻す（見出しの右端） */
+.rst{flex:none;display:inline-grid;place-items:center;width:34px;height:34px;margin-left:auto;padding:0;border:1px solid var(--line);border-radius:4px;background:none;color:var(--ink-3);cursor:pointer}
+.rst:hover{border-color:var(--line-2);color:var(--ink)}
+.rst svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.desc{position:absolute;z-index:25;top:calc(100% - 8px);left:var(--bx,0px);width:min(340px,100%);margin:0;padding:10px 12px;border-radius:var(--r);background:var(--ink);color:var(--surface);font-size:13.5px;line-height:1.7;box-shadow:0 6px 20px rgb(0 0 0 / .18)}
+.desc::before{content:"";position:absolute;top:-6px;left:var(--ax,12px);width:12px;height:12px;background:inherit;transform:translateX(-50%) rotate(45deg);border-radius:2px}
+/* 行のメッセージと、… で省いた文字の全文の吹き出し（lib/bubble.ts）。ページに重ねるので、開いても下の行は動かない */
+.desc.fl{position:absolute;top:0;left:0;width:max-content;max-width:min(340px,calc(100vw - 32px));font-size:13px;font-weight:400;line-height:1.6;overflow-wrap:anywhere;pointer-events:none}
+.desc.fl.er{background:var(--warn)}
+.mini{position:sticky;top:var(--rail-h);z-index:20;display:flex;gap:24px;margin:0 -16px 14px;padding:6px 16px;background:var(--rail-2);color:var(--rail-ink-2);font:500 12.5px/1.5 var(--mono);white-space:nowrap;overflow:hidden}
+.mini b{color:var(--rail-ink);font-weight:700;font-size:14px;margin-left:.6em}
+.mini>b{margin-left:0}
+@media (max-width:480px){.mini{gap:16px}}
+/* 操作中だけ出す要約（data-mini="op"）。スマホでは場所を空けず、上の帯の裏から下りてくる */
+@media (max-width:999.98px){
+  .mini[data-mini="op"]{position:fixed;left:0;right:0;margin:0;transform:translateY(-100%);visibility:hidden;transition:transform .2s ease,visibility .2s}
+  .mini[data-mini="op"].show{transform:none;visibility:visible}
+}
+.tgrid{display:grid;gap:26px 16px;padding-top:10px;grid-template-columns:minmax(0,1fr)}
+/* 枠の並び（grid-template-areas など）は各ツールの style.css で決める。
+   .col は PC で縦に積む列、スマホでは中の枠を .tgrid に直接並べる（order で順を変えられる） */
+.col{display:contents}
+/* PC では画面の下に留め、計算結果（.a-out の大きい値）が画面にない間だけ出す（lib/tool-page.ts が .show を付ける）。
+   出ている間はフッタの下に同じ高さの余白を足し、フッタを隠さない */
+@media (min-width:1000px){
+  :root{--mini-h:36px}
+  .mini{position:fixed;top:auto;bottom:0;left:0;right:0;align-items:center;height:var(--mini-h);margin:0;padding:0 max(16px,calc((100% - 1180px) / 2 + 16px));box-shadow:0 -4px 14px rgb(0 0 0 / .14);transform:translateY(100%);visibility:hidden;transition:transform .2s ease,visibility .2s}
+  .mini.show{transform:none;visibility:visible}
+  html.mini-on .foot{padding-bottom:var(--mini-h)}
+  .col{display:flex;flex-direction:column;gap:26px;min-width:0}
+}
+.rel{margin-top:26px}
+
+/* parameters（記号 | 項目名 | 値 | 単位 | ↺）。1 行に並べ、メッセージとチップは下の段に出す。補足は項目名の吹き出し（.tip）に出す。
+   既定値と違う行（.mod）は左端に線を引き、行末の ↺ を出す（lib/reset.ts。↺ の場所は空けておき、行がずれない） */
+.ptab{container-type:inline-size}
+.prow{--sw:26px;--fw:176px;--uw:30px;position:relative;display:grid;grid-template-columns:var(--sw) minmax(0,1fr) var(--fw) var(--uw) 24px;grid-template-areas:"sym name val unit rst" ". sub sub sub sub";column-gap:8px;align-items:center;min-height:38px;padding:4px 8px;border-bottom:1px solid var(--line);min-width:0}
+.prow:last-child{border-bottom:0}
+.c-sym{grid-area:sym;font-size:16px;line-height:1.35;white-space:nowrap}
+.c-name{grid-area:name;display:flex;flex-wrap:wrap;align-items:center;column-gap:6px;min-width:0;font-size:13.5px;font-weight:700;line-height:1.3}
+.c-name small{flex-basis:100%;margin-top:1px;font-size:12px;font-weight:400;color:var(--ink-3)}
+.c-name .pn{min-width:0}
+.c-name:has(.tip:not(:empty)) .pn{cursor:help;text-decoration:underline dotted var(--ink-3);text-underline-offset:4px;text-decoration-thickness:1px}
+.c-name .tip{width:max-content;max-width:min(340px,100%);font-size:13px;font-weight:400}
+.c-name .qbtn{display:inline-grid}
+.c-val{grid-area:val;position:relative;min-width:0}
+.c-unit{grid-area:unit;font:500 13.5px/1 var(--mono);color:var(--ink-2);white-space:nowrap}
+.c-rst{grid-area:rst;display:flex;justify-content:center}
+.c-sub{grid-area:sub;min-width:0;padding:2px 0}
+/* 行のメッセージ（Choice.note・ParamGroup.note）は印（.nt）と吹き出しに出し、行の下の .msg は読み上げだけに使う。
+   印は値の欄の左上の角に重ね（チップの行は項目名の横）、出ても消えても行の高さと項目名の折り返しを変えない */
+.prow:has(.nt)>.c-sub>.msg{position:absolute;width:1px;height:1px;min-height:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.prow:has(.nt)>.c-sub:has(> .msg:only-child){display:block;padding:0}
+/* 印のない手作りの行では、今までどおり行の下に出す */
+.c-sub:has(> .msg:only-child:empty){display:none}
+.c-sub>.msg:empty{min-height:0}
+.nt{flex:none;display:inline-grid;place-items:center;width:15px;height:15px;border:1.5px solid var(--ink-3);border-radius:50%;background:var(--bg);color:var(--ink-3);font:700 10px/1 var(--mono);visibility:hidden;cursor:help}
+.c-val>.nt{position:absolute;z-index:2;top:-6px;left:-6px}
+.nt::before{content:"i"}
+.nt.on{visibility:visible}
+.nt.er{border-color:var(--warn);color:var(--warn)}
+.nt.er::before{content:"!"}
+@container (max-width:400px){.prow{--sw:22px;--fw:150px;--uw:28px;column-gap:6px;padding:4px 6px}}
+/* 選択肢の行（ChoiceRow）: 区切りボタンは項目名の右（値と単位の幅。長い選択肢は広げる）、チップは下の段 */
+.prow.segr{grid-template-columns:var(--sw) minmax(4.5em,1fr) minmax(calc(var(--fw) + var(--uw) + 8px),max-content) 24px;grid-template-areas:"sym name val rst" ". sub sub sub"}
+.prow.wide{grid-template-columns:var(--sw) minmax(0,1fr) 24px;grid-template-areas:"sym name rst" ". sub sub"}
+.c-val .seg{display:flex;width:100%}
+.c-val .seg button{flex:1 1 auto;min-width:0;white-space:nowrap;height:30px;padding:0 8px;font:500 12.5px/1.2 var(--sans)}
+/* 既定値と違う行の印と、行末の ↺ */
+.prow.mod::before{content:"";position:absolute;left:0;top:9px;bottom:9px;width:2px;border-radius:1px;background:var(--ink-2)}
+.rrst{display:inline-grid;place-items:center;width:24px;height:24px;padding:0;border:0;border-radius:4px;background:none;color:var(--ink-3);cursor:pointer;visibility:hidden}
+.prow.mod .rrst{visibility:visible}
+.rrst:hover{color:var(--ink);background:var(--inset)}
+.rrst svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* 数値欄（ParamRow）: 欄そのものがスライダ。地の濃い部分が範囲の中の位置（± の量は 0 から）、縦線が今の値、
+   （値の文字に重ならないよう上下の端だけ）、下端の刻みがプリセット。左右にドラッグして値を変え、押すと入力欄（.sc-in）と吹き出し（.sc-pop）に変わる */
+.sc{position:relative;display:grid;grid-template-columns:20px minmax(0,1fr) 20px;align-items:center;height:30px;border:1px solid var(--line-2);border-radius:4px;background:var(--inset);overflow:hidden;cursor:ew-resize;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.sc:hover,.prow.drag .sc{border-color:var(--ink-3)}
+.sc:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.sc-f{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--ink-2) 22%,transparent);pointer-events:none}
+.sc-c{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:linear-gradient(var(--ink-2) 0 7px,transparent 7px calc(100% - 7px),var(--ink-2) calc(100% - 7px));pointer-events:none}
+.sc-p{position:absolute;inset:0;pointer-events:none}
+.sc-p i{position:absolute;bottom:0;width:1px;height:5px;background:var(--ink-3);pointer-events:none}
+.sc-v{position:relative;min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:center;font:700 14px/1 var(--mono);font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap;pointer-events:none}
+.sc-a{position:relative;z-index:1;display:grid;place-items:center;height:100%;padding:0;border:0;background:none;color:var(--ink-3);cursor:pointer;touch-action:manipulation}
+.sc-a:hover{color:var(--ink);background:color-mix(in srgb,var(--surface) 70%,transparent)}
+.sc-a svg{width:6px;height:10px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.sc-a[aria-disabled="true"]{opacity:.3;cursor:default;background:none}
+.sc-in{display:none;width:100%;height:30px;padding:0 6px;border:1px solid var(--focus);border-radius:4px;box-shadow:0 0 0 1px var(--focus);background:var(--inset);color:var(--ink);font:700 14px/1 var(--mono);font-variant-numeric:tabular-nums;text-align:center;outline:none}
+.sc-in::placeholder{color:var(--ink-3);font-weight:500;font-size:13px}
+.prow.ed{z-index:24}
+.prow.ed .sc{display:none}
+.prow.ed .sc-in{display:block}
+.prow.dirty .sc-in{border-style:dashed}
+.prow.bad .sc-in{border-color:var(--warn);box-shadow:0 0 0 1px var(--warn)}
+.sc-pop{position:absolute;z-index:20;top:calc(100% + 6px);right:calc(-1 * (var(--uw) + 40px));display:grid;gap:8px;width:262px;max-width:calc(100vw - 32px);padding:10px 12px 12px;border:1px solid var(--line-2);border-radius:6px;background:var(--surface);box-shadow:0 10px 28px rgb(0 0 0 / .3)}
+.prow:not(.ed) .sc-pop{display:none}
+.sc-rg{font:500 11.5px/1.4 var(--mono);color:var(--ink-3)}
+.sc-m:empty{display:none}
+.sc-pop .chips{margin:0}
+.sc-df{justify-self:start;display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 8px;border:1px dashed var(--line-2);border-radius:4px;background:none;color:var(--ink-2);font:500 12px/1 var(--mono);cursor:pointer}
+.sc-df:hover{color:var(--ink);border-color:var(--ink-3)}
+.sc-df svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* 無効にした行（ParamGroup.setOff・Choice.setOff）: 数値欄は破線にして理由を出す */
+.prow.off .c-unit,.prow.off .seg,.prow.off .chip{opacity:.4}
+.prow.off .seg,.prow.off .chips{pointer-events:none}
+.prow.off .sc{grid-template-columns:minmax(0,1fr);padding:0 6px;border-style:dashed;border-color:var(--line-2);background:none;cursor:default}
+.prow.off .sc-a,.prow.off .sc-f,.prow.off .sc-c,.prow.off .sc-p{display:none}
+.prow.off .sc-v{font:12px/14px var(--sans);color:var(--ink-3);text-align:center}
+/* 選択肢の行（区切りボタン）も、無効の間は区切りボタンの代わりに同じ高さの破線の枠で理由を 1 行に出す */
+.c-off{display:none;margin:0}
+.prow.off .c-off:not(:empty){display:block;height:30px;padding:0 8px;border:1px dashed var(--line-2);border-radius:4px;font:12px/28px var(--sans);color:var(--ink-3);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prow.off .c-val:has(.c-off:not(:empty)) .seg{display:none}
+.msg{min-height:18px;margin:0;font:500 12px/18px var(--mono);color:var(--ink-3);overflow-wrap:anywhere}
+.msg.pv{color:var(--ink)}
+.msg.er{color:var(--warn)}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
+.chip{min-height:28px;min-width:38px;padding:0 7px;border:1px solid var(--line);border-radius:4px;background:none;color:var(--ink-2);font:500 12.5px/1 var(--mono);cursor:pointer}
+.chip:hover{border-color:var(--line-2);color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.chip:disabled{opacity:.35;cursor:default}
+.chip:disabled:hover{border-color:var(--line);color:var(--ink-2)}
+/* 「その他」のまとまり（More.astro）と、図の下の表示の設定。見出しと開閉の印を左、要約を右端に置き、開閉で見出しは動かない。
+   中が 700 px 以上の広い枠では 2 列に並べる（.ana2 の中に .ptab を 2 つ。狭い列では項目名が詰まるので 1 列） */
+.more{margin-top:10px;border-top:1px solid var(--line)}
+.ptab+.more{margin-top:0}
+.more-h{display:flex;align-items:center;gap:8px;width:100%;min-height:38px;padding:0 8px;border:0;background:none;color:var(--ink);font-size:13.5px;font-weight:700;line-height:1.3;text-align:left;cursor:pointer}
+.more-h:focus-visible{outline-offset:-2px}
+.more-t{flex:none;white-space:nowrap}
+.more-h svg{flex:none;width:10px;height:6px;fill:none;stroke:var(--ink-2);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.more-h[aria-expanded="true"] svg{transform:rotate(180deg)}
+.more-s{min-width:0;margin-left:auto;padding-left:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 12.5px/1.2 var(--mono);color:var(--ink-3)}
+.more-b{border-top:1px solid var(--line);container-type:inline-size}
+@media (prefers-reduced-motion:no-preference){.more-h svg{transition:transform .2s ease}}
+.ana2{display:grid;grid-template-columns:minmax(0,1fr);column-gap:24px;align-items:start}
+.ana2 .ptab+.ptab{border-top:1px solid var(--line)}
+@container (min-width:700px){.ana2{grid-template-columns:repeat(2,minmax(0,1fr))}.ana2 .ptab+.ptab{border-top:0}}
+/* 楽器のページの演奏の操作（components/Transport.astro）: 頭へ戻す・演奏と一時停止・位置の欄（小節の目盛り）・楽器ごとの音の操作 */
+.tp{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;align-items:center;gap:10px;padding:12px 8px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.tp button:disabled{opacity:.5;cursor:default}
+.tp-ib{display:inline-grid;place-items:center;width:34px;height:34px;padding:0;border:1px solid var(--line-2);border-radius:50%;background:var(--surface);color:var(--ink-2);cursor:pointer}
+.tp-ib:not(:disabled):hover{border-color:var(--ink-3);color:var(--ink)}
+.tp-ib svg{width:13px;height:13px;fill:currentColor}
+.tp-pp{display:inline-grid;place-items:center;width:46px;height:46px;padding:0;border:0;border-radius:50%;background:var(--ink);color:var(--surface);cursor:pointer}
+.tp-pp svg{width:16px;height:16px;fill:currentColor}
+.tp-pp .i-pause,.tp-pp.on .i-play{display:none}
+.tp-pp.on .i-pause{display:block}
+.tp-pp.on{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 35%,transparent)}
+.tp-tl{min-width:0;container-type:inline-size}
+.tp-trk{position:relative;height:24px;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.tp-trk[aria-disabled="true"]{cursor:default}
+.tp-trk:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:3px}
+.tp-rail{position:absolute;left:0;right:0;top:9px;height:6px;border-radius:3px;background:var(--inset);box-shadow:inset 0 0 0 1px var(--line-2)}
+.tp-fill{position:absolute;left:0;top:9px;width:0;height:6px;border-radius:3px;background:var(--ink-2)}
+.tp-tk{position:absolute;left:0;top:17px;width:100%;height:7px;overflow:visible;pointer-events:none}
+.tp-tk path{fill:none;stroke:var(--ink-3);stroke-width:1;opacity:.6}
+.tp-th{position:absolute;top:5px;left:0;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--surface);box-shadow:inset 0 0 0 2px var(--ink);pointer-events:none}
+.tp-trk[aria-disabled="true"] .tp-th{display:none}
+/* 小節と時刻。中身の長さで行数を変えないよう、折り返すかどうかは枠の幅だけで決める（狭い枠ではいつも 2 行） */
+.tp-tm{display:flex;justify-content:space-between;column-gap:10px;margin-top:2px;font:500 12px/1.4 var(--mono);color:var(--ink-3);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tp-tm>*{min-width:0;overflow:hidden;text-overflow:ellipsis}
+@container (max-width:300px){.tp-tm{flex-direction:column}}
+/* 隠した時刻・空の時刻も場所を残す（出し入れで行数を変えない） */
+.tp-tm>[hidden]{display:block!important;visibility:hidden}
+.tp-tm>:empty::before{content:"\a0"}
+/* 小節の数字は小節の数の桁の幅を取り（lib/transport.ts）、数字が変わっても「/ 35 小節」を動かさない */
+.tp-tm b{display:inline-block;text-align:right;color:var(--ink);font-weight:700}
+.tp-side{display:flex;gap:4px;padding-left:10px;border-left:1px solid var(--line)}
+.tp-side:empty{display:none}
+.tp-sq{display:inline-grid;place-items:center;width:30px;height:30px;padding:0;border:1px solid var(--line);border-radius:4px;background:none;color:var(--ink-2);cursor:pointer}
+.tp-sq:not(:disabled):hover{border-color:var(--line-2);color:var(--ink)}
+.tp-sq svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tp-st{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:12px}
+.led.half{background:none;box-shadow:inset 0 0 0 1.5px var(--accent)}
+@media (pointer:coarse){
+  .tp{gap:8px}
+  .tp-ib{width:40px;height:40px}
+  .tp-pp{width:48px;height:48px}
+  .tp-trk{height:32px}
+  .tp-rail,.tp-fill{top:13px}
+  .tp-tk{top:21px}
+  .tp-th{top:8px;width:18px;height:18px;margin-left:-9px}
+  .tp-sq{width:36px;height:36px}
+}
+
+/* MIDI の枠（MidiPanel.astro）: 入力の行は、最後に弾いた音・ベロシティのバー・値・ペダルの灯りを 1 行に並べる */
+#midiBtn{display:inline-flex;align-items:center;gap:7px}
+.prow.mi-in{grid-template-columns:var(--sw) auto minmax(0,1fr);grid-template-areas:"sym name sub"}
+.mi-mon{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:0;font:500 12.5px/1.3 var(--mono);color:var(--ink-2)}
+.mi-mon b{min-width:2.6em;color:var(--ink);font-weight:700}
+.mi-bar{position:relative;flex:1 1 60px;min-width:40px;height:8px;border:1px solid var(--line);border-radius:2px;background:var(--inset);overflow:hidden}
+.mi-bar i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--ink-2)}
+.mi-v{min-width:8.5em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mi-pd{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.midi-msg{margin:8px 8px 0}
+.midi-msg:empty{display:none}
+
+/* 数値欄の外に置くスライダ（ファイルの再生位置など） */
+.sl{position:relative}
+.sl input{-webkit-appearance:none;appearance:none;display:block;width:100%;height:28px;margin:0;background:transparent;cursor:pointer;--p:.5}
+.sl input::-webkit-slider-runnable-track{height:3px;border-radius:2px;background:linear-gradient(90deg,var(--ink-2) calc(7px + (100% - 14px) * var(--p)),var(--line-2) 0)}
+.sl input::-moz-range-track{height:3px;border-radius:2px;background:var(--line-2)}
+.sl input::-moz-range-progress{height:3px;border-radius:2px;background:var(--ink-2)}
+.sl input::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:22px;margin-top:-10px;border:2px solid var(--ink);border-radius:4px;background:var(--surface)}
+.sl input::-moz-range-thumb{width:10px;height:18px;border:2px solid var(--ink);border-radius:4px;background:var(--surface)}
+.sl input:focus-visible{outline-offset:0}
+.sl input:disabled{cursor:default}
+@media (pointer:coarse){
+  .prow{min-height:44px}
+  .sc,.sc-in{height:36px}
+  .sc{grid-template-columns:28px minmax(0,1fr) 28px}
+  .prow.off .sc{grid-template-columns:minmax(0,1fr)}
+  .prow.off .c-off:not(:empty){height:36px;line-height:34px}
+  .chip{min-height:36px}
+  .seg button{height:36px}
+  .c-val .seg button{height:36px}
+  .sl input{height:40px}
+}
+
+/* results */
+.a-out{container-type:inline-size}
+.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px;margin:0}
+.m{min-width:0;margin:0;padding:10px 0 8px;border-top:1px solid var(--line)}
+.m-main{grid-column:1/-1;padding:0 0 10px;border-top:0}
+.m dt{font-size:12.5px;color:var(--ink-2)}
+.m dd{margin:0;font:500 19px/1.35 var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m .u{margin-left:.28em;font-size:.74em;color:var(--ink-2)}
+.m-wide{grid-column:1/-1}
+.m-main dd{font-size:clamp(30px,9cqi,46px);font-weight:700;line-height:1.15;letter-spacing:-.01em}
+/* 値の下の補足（.m-sub）と注意（.m-note）は 1 行。はみ出す分は … で省き、指すか押すと全文（lib/bubble.ts）。
+   空の間も 1 行を取っておく。中身が変わらない文は .static を付けて折り返す */
+.m-sub{display:block;min-height:1lh;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m-note{display:block;min-height:1lh;margin-top:2px;font:12px/1.5 var(--sans);color:var(--warn);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m dd.static,.m-sub.static,.m-note.static{white-space:normal;overflow-wrap:anywhere}
+/* 枠の幅に合わせて 2・3・4 列。.c3 は 3 列まで（補足の行が長い結果） */
+@container (min-width:360px){.metrics{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@container (min-width:560px){.metrics:not(.c3){grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* scope（表示窓） */
+/* 図の上下の表示の行。動いても高さを変えないよう 1 行に収め、はみ出す分は … で省く（指すか押すと全文。lib/bubble.ts）。
+   縮めるのは最後の表示だけ（前の表示は読めるまま）。大事な表示から順に並べる。中身の変わらない行（凡例の .lg と .static）は折り返す */
+.sbar{display:flex;flex-wrap:nowrap;align-items:center;gap:6px 14px;min-width:0;overflow:hidden;margin-bottom:8px;font:500 12px/1.3 var(--mono);color:var(--ink-2)}
+.sbar>*{flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sbar>:last-child{flex:0 1 auto;min-width:0}
+.sbar>.stag{display:block}
+.sbar>.stag>.sw{vertical-align:middle;margin-right:6px}
+/* 折り返す行は前の形のまま（表示の中も折り返す） */
+.sbar.lg,.sbar.static{flex-wrap:wrap;overflow:visible}
+.sbar.lg>*,.sbar.static>*{flex:0 1 auto;min-width:auto;white-space:normal;overflow:visible}
+.sbar.lg>.stag,.sbar.static>.stag{display:inline-flex}
+.sbar.lg>.stag>.sw,.sbar.static>.stag>.sw{margin-right:0}
+.sbar b{color:var(--ink);font-weight:700}
+.stag{display:inline-flex;align-items:center;gap:6px}
+/* カーソル位置の読み値: 表示窓の下に右寄せ（<div class="sbar rdbar" data-ph="…"><span class="rd">）。
+   data-ph に最も長い読み値の例を書き、見えない文字として同じ升に置いて、読み値が空でも高さを保つ */
+.rdbar{display:grid;justify-content:end;min-height:1.3em;margin:8px 0 0}
+.rdbar::before,.rdbar>.rd{grid-area:1/1;white-space:pre-wrap;text-align:right}
+.rdbar::before{content:attr(data-ph);visibility:hidden}
+.rdbar .rd{font-variant-numeric:tabular-nums}
+/* 動いている間に変わる文字の幅・高さを保つ。data-ph に最も長い文字の例を書き、見えない文字として重ねる。
+   .hw は幅（1 行の値。右寄せ）、.hh は高さ（折り返す文。重ねる文字を幅 0 の float にする） */
+.hw{display:inline-block;text-align:right}
+.hw::after{content:attr(data-ph);display:block;height:0;overflow:hidden;visibility:hidden}
+/* 空のときも 1 行の高さを持たせる（幅 0 の箱で行を作る。U+200B は字体によって幅を持つので使わない） */
+.hw::before{content:'';display:inline-block}
+/* .m-sub.hh: ページごとの .m-sub{display:block} より強くする。高さを取ってあるので 1 行に収めず折り返す */
+.hh,.m-sub.hh{display:flow-root}
+.m-sub.hh{white-space:normal}
+.hh::before{content:attr(data-ph);float:left;width:100%;margin-right:-100%;visibility:hidden}
+.sw{display:inline-block;width:14px;height:3px;border-radius:1px;background:var(--ch1)}
+.sw.c2{background:var(--ch2)}
+.tg{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:0 10px;border:1px solid var(--line-2);border-radius:4px;background:var(--surface);color:var(--ink);font:500 12px/1 var(--mono);cursor:pointer}
+.tg:hover{border-color:var(--ink-3)}
+.tg[aria-pressed="false"]{border-color:var(--line);background:none;color:var(--ink-3)}
+.tg[aria-pressed="false"] .sw{background:none;box-shadow:inset 0 0 0 1px var(--ch2)}
+.scope{padding:6px 4px 2px;border:1px solid var(--line);border-radius:var(--r);background:var(--screen);box-shadow:inset 0 1px 3px rgb(0 0 0 / .19)}
+.scope svg{display:block;width:100%;height:auto;overflow:visible}
+.scope text{fill:var(--screen-ink);font:11px var(--mono)}
+.gl{stroke:var(--grid);stroke-width:1}
+.gb{stroke:var(--grid-2);stroke-width:1;fill:none}
+.t1,.t2{fill:none;stroke-linejoin:round}
+.t1{stroke:var(--ch1);stroke-width:2.2}
+.t2{stroke:var(--ch2);stroke-width:1.8}
+.th{stroke:var(--ch2);stroke-width:1;stroke-dasharray:3 4;opacity:.7}
+.scope text.tl{fill:var(--ch2);paint-order:stroke;stroke:var(--screen);stroke-width:4px;stroke-linejoin:round}
+.mk1{fill:var(--ch1)}
+.mk2{fill:var(--ch2)}
+.hide2 .c2x{display:none}
+@media (max-width:559px){.scope text{font-size:14px}}
+
+/* schematic */
+.sch{display:block;width:100%;max-width:380px;height:auto;margin:0 auto}
+.s-w{fill:none;stroke:var(--ink-2);stroke-width:1.5;stroke-linecap:round}
+.s-w.n1{stroke:var(--ch1);stroke-width:2}
+.s-w.n2{stroke:var(--ch2);stroke-width:2}
+.s-p{fill:var(--surface);stroke:var(--ink);stroke-width:1.6}
+.s-pl{stroke:var(--ink);stroke-width:3}
+.s-ic{fill:var(--inset);stroke:var(--ink);stroke-width:1.6}
+.s-j{fill:var(--ink-2)}
+.s-j.n2{fill:var(--ch2)}
+.s-o{fill:var(--surface);stroke:var(--ink);stroke-width:1.5}
+.s-o.n1{stroke:var(--ch1)}
+.s-t{fill:var(--ink-2);font:10.5px var(--mono)}
+.s-n{fill:var(--ink-3);font:9.5px var(--mono)}
+.s-v{fill:var(--ink);font:600 11.5px var(--mono)}
+.s-l{fill:var(--ink);font:italic 13px var(--math)}
+.s-ic-t{fill:var(--ink);font:700 15px var(--mono)}
+
+/* theory */
+.a-thy{font-size:14.5px}
+.a-thy math{font-family:var(--math);font-size:1.1em;color:var(--ink)}
+.clps>summary,.fold{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;border-radius:2px}
+.clps:not([open]),.pnl.shut{padding-bottom:0;padding-top:10px;border-color:var(--line-2) transparent transparent;border-radius:0}
+.clps>summary::-webkit-details-marker{display:none}
+.clps>summary::after,.fold::after{content:"";flex:none;width:7px;height:7px;margin-right:2px;border-right:2px solid var(--ink-2);border-bottom:2px solid var(--ink-2);transform:rotate(45deg) translateY(-3px)}
+.clps[open]>summary::after,.pnl:not(.shut) .fold::after{transform:rotate(-135deg) translateY(-2px)}
+/* 開閉できる枠（Panel.astro）の見出しのボタン。閉じると見出しと右端の補足・ボタンだけを残す */
+.fold{padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left}
+.pnl.shut>:not(.ph){display:none!important}
+.thy-body{padding-top:0}
+.thy-body.anim{overflow:hidden}
+@media (prefers-reduced-motion:no-preference){
+  .clps>summary::after,.fold::after{transition:transform .22s ease}
+  .clps,.pnl[data-fold]{transition:border-color .25s ease,border-radius .25s ease}
+  html.theming,html.theming *,html.theming *::before,html.theming *::after{transition:background-color .3s ease,color .3s ease,border-color .3s ease,fill .3s ease,stroke .3s ease,box-shadow .3s ease!important}
+  /* 配色のつまみは少し弾ませて滑らせる。上の一括の指定より強くして transform を残す。端末の配色が変わったときも滑る */
+  .thm-k,html.theming .thm-k{transition:transform .28s cubic-bezier(.3,1.3,.5,1),background-color .2s ease,color .2s ease,box-shadow .2s ease!important}
+  .thm .thm-sys{transition:color .2s ease}
+}
+.thy-body>p:not(.cite){color:var(--ink-2);line-height:1.9}
+.thy-body>p+p:not(.cite){margin-top:10px}
+.eqs{display:flex;flex-wrap:wrap;align-items:center;gap:20px 56px;margin:14px 0 0;padding:18px 16px;background:var(--inset);border-radius:var(--r);overflow-x:auto}
+.eqs math{margin:0}
+/* 短い式は横に並べて枠の幅を使う。式でない子（代入した式・式のまとまり・表）は 1 行を占める */
+.eqs>:not(math){flex:1 0 100%;min-width:0}
+.subst{display:grid;gap:10px 0;justify-items:start;margin-top:2px;padding-top:18px;border-top:1px dashed var(--line-2)}
+.cite{margin-top:12px;font-size:12.5px;color:var(--ink-3)}
+.cite a{color:var(--ink-2)}
+.subst math{color:var(--ink-2)}
+/* 代入した式だけの箱は、上の区切り線を引かない */
+.eqs>.subst:first-child{margin-top:0;padding-top:0;border-top:0}
+@media (max-width:479px){.eqs{padding:12px 10px}}
+/*
+ * 動作原理と式の本文の部品。段落・式の箱（.eqs）のほかに、節の見出し（h3）、箇条書き（.tl）、記号の説明（.syms）、
+ * 表（.tt）、処理の流れ（.flow）、図（.fig）、本文の出典番号（.rf）と出典の一覧（.refs）を使う
+ */
+.thy-body>h3{margin:30px 0 8px;font-size:15.5px;font-weight:700;line-height:1.5;color:var(--ink)}
+.thy-body>h3:first-child{margin-top:6px}
+.thy-body>h4{margin:18px 0 4px;font-size:14.5px;font-weight:700;line-height:1.5;color:var(--ink)}
+.thy-body>:is(h3,h4)+:is(p,.tl,.syms,.flow){margin-top:0}
+.thy-body>:is(.eqs,.tl,.syms,.flow,.fig,.tt-w)+p{margin-top:14px}
+.thy-body>p+:is(.tl,.syms){margin-top:6px}
+.tl{margin:10px 0 0;padding-left:1.4em;color:var(--ink-2);line-height:1.8}
+.tl li+li{margin-top:3px}
+.tl li::marker{color:var(--ink-3)}
+.tl .tl{margin-top:3px}
+.tl b,.syms dt{font-weight:600;color:var(--ink)}
+.syms{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 18px;margin:10px 0 0;line-height:1.7}
+.syms dt{white-space:nowrap}
+.syms dd{margin:0;color:var(--ink-2)}
+.tt-w{margin-top:12px;overflow-x:auto}
+.tt{border-collapse:collapse;font-size:13.5px;line-height:1.5}
+.tt th,.tt td{padding:6px 18px 6px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.tt thead th{font-weight:600;color:var(--ink-3);border-bottom-color:var(--line-2)}
+.tt tbody th{font-weight:600;color:var(--ink);white-space:nowrap}
+.tt td{color:var(--ink-2)}
+.tt .num{font-family:var(--mono);text-align:right}
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:10px 30px;margin:14px 0 0;padding:0 0 0 30px;list-style:none}
+.flow>li{position:relative;display:grid;align-content:center;min-height:44px;padding:6px 12px;border:1px solid var(--line-2);border-radius:4px;background:var(--surface);line-height:1.45}
+.flow>li:first-child{margin-left:-30px}
+.flow>li::before{content:"";position:absolute;top:50%;left:-24px;width:16px;border-top:1.5px solid var(--ink-3)}
+.flow>li::after{content:"";position:absolute;top:50%;left:-13px;width:6px;height:6px;border-top:1.5px solid var(--ink-3);border-right:1.5px solid var(--ink-3);transform:translateY(-50%) rotate(45deg)}
+.flow>li:first-child::before,.flow>li:first-child::after{content:none}
+.flow b{font-size:14px;font-weight:600;color:var(--ink)}
+.flow span{font-size:12.5px;color:var(--ink-3)}
+.fig{margin:14px 0 0;overflow-x:auto}
+.fig svg{display:block;max-width:100%;height:auto}
+.fig figcaption{margin-top:6px;font-size:12.5px;color:var(--ink-3)}
+.fig .b{fill:var(--surface);stroke:var(--line-2);stroke-width:1.2}
+.fig .w{fill:none;stroke:var(--ink-3);stroke-width:1.4}
+.fig .ah{fill:var(--ink-3)}
+.fig .t{fill:var(--ink);font:13px var(--sans)}
+.fig .tm{fill:var(--ink);font:italic 14px var(--math)}
+.fig .n{fill:var(--ink-3);font:11.5px var(--sans)}
+.rf{margin-left:1px;font:11px var(--mono);vertical-align:super;line-height:0;color:var(--ink-3);text-decoration:none;white-space:nowrap}
+.rf:hover{color:var(--ink);text-decoration:underline}
+.refs{display:grid;margin:4px 0 0;padding:0;list-style:none;font-size:13px;line-height:1.7}
+.refs>li{display:grid;grid-template-columns:2.6em minmax(10em,16em) minmax(0,1fr);gap:2px 18px;padding:9px 0;border-top:1px solid var(--line);scroll-margin-top:calc(var(--rail-h) + 16px)}
+.refs>li:last-child{border-bottom:1px solid var(--line)}
+ul.refs>li{grid-template-columns:minmax(10em,16em) minmax(0,1fr)}
+ol.refs{counter-reset:rf}
+ol.refs>li{counter-increment:rf}
+ol.refs>li::before{content:"[" counter(rf) "]";font:12px/1.95 var(--mono);color:var(--ink-3)}
+.refs>li:target{background:var(--inset)}
+.rf-for{color:var(--ink)}
+.rf-src{color:var(--ink-2);overflow-wrap:anywhere}
+.rf-src a{color:var(--ink-2)}
+@media (max-width:639px){
+  .refs>li{grid-template-columns:2.6em minmax(0,1fr)}
+  ul.refs>li{grid-template-columns:minmax(0,1fr)}
+  ol.refs>li>.rf-src{grid-column:2}
+}
+/* 楽器のページの「楽譜の出典」 */
+.srcs{display:grid;margin:0;padding:0;list-style:none}
+.srcs>li{padding:12px 0;border-top:1px solid var(--line);color:var(--ink-2);line-height:1.8}
+.srcs>li:first-child{padding-top:4px;border-top:0}
+.srcs h3{font-size:14.5px;font-weight:600;line-height:1.6;color:var(--ink)}
+.srcs h3 small{margin-left:8px;font-size:12.5px;font-weight:400;color:var(--ink-3)}
+.srcs p{margin-top:4px}
+.srcs a{color:var(--ink-2)}
+/* 曲の枠（li）の中の箇条書きも、1 段目を黒丸にする */
+.srcs>li>.tl{list-style:disc}
+.srcs .tl .tl{list-style:circle}
+.srcs .tl+p{margin-top:10px}
+
+/* 待っている間の表示（Busy.astro）: 図の右上か中央に回る輪。すぐ終わるときはちらつかないよう少し待ってから出す */
+.busy-mark{position:absolute;right:8px;top:7px;z-index:3;display:inline-flex;align-items:center;gap:6px;padding:2px 7px;border-radius:3px;background:var(--surface);font:12px/1.5 var(--sans);color:var(--ink-2);pointer-events:none;animation:busy-in .15s .12s both}
+.busy-mark[hidden]{display:none}
+.busy-mark.start{animation-delay:.3s}
+.busy-mark.center{left:50%;right:auto;top:50%;translate:-50% -50%;padding:5px 10px;font-size:13px}
+.busy-mark i{flex:none;width:12px;height:12px;border:2px solid var(--grid-2);border-top-color:var(--accent);border-radius:50%;animation:busy-spin .8s linear infinite}
+@keyframes busy-spin{to{transform:rotate(1turn)}}
+@keyframes busy-in{from{opacity:0}to{opacity:1}}
+
+/* footer */
+.foot{margin-top:40px;background:var(--rail);color:var(--rail-ink-2)}
+.foot .wrap{display:flex;align-items:center;justify-content:space-between;gap:8px 20px;padding-top:12px;padding-bottom:12px;font-size:12.5px}
+.foot .wrap>span{flex:1;min-width:0}
+.foot a{color:var(--rail-ink)}
+.gh{flex:none;display:inline-grid;place-items:center;width:40px;height:40px;border-radius:4px;color:var(--rail-ink-2)}
+.gh:hover{color:var(--rail-ink);background:var(--rail-2)}
+.gh svg{width:22px;height:22px;fill:currentColor}
+.foot :focus-visible{outline-color:var(--rail-focus)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+
+:root{--tx-hot:#d4471a;--tx-lit:#f5b800;--tx-dark:#3a4046;--tx-wire:#59626a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--tx-hot:#ff7a3d;--tx-lit:#ffd84a;--tx-dark:#2a3034;--tx-wire:#8a949b}}
+:root[data-theme="dark"]{--tx-hot:#ff7a3d;--tx-lit:#ffd84a;--tx-dark:#2a3034;--tx-wire:#8a949b}
+.tx-rv{display:flex;flex-wrap:wrap;gap:6px;padding:10px 16px;background:var(--rail);color:var(--rail-ink)}
+.tx-rv button{height:32px;padding:0 12px;border:1px solid var(--rail-2);border-radius:4px;background:none;color:var(--rail-ink-2);font:500 13px/1 var(--sans);cursor:pointer}
+.tx-rv button b{color:var(--rail-ink);margin-right:6px}
+.tx-rv button[aria-pressed="true"]{background:var(--rail-ink);color:var(--rail)}
+.tx-rv button[aria-pressed="true"] b{color:var(--rail)}
+.tx-grid{display:grid;gap:26px 16px}
+.tx-main,.tx-side{display:flex;flex-direction:column;gap:26px;min-width:0}
+@media (min-width:1000px){.tx-grid{grid-template-columns:minmax(0,1.9fr) minmax(330px,1fr);align-items:start}.tx-howp{grid-column:1/-1}}
+.tx-cv{display:block;width:100%;border-radius:var(--r);background:var(--screen)}
+.tx-hRows{height:420px}.tx-hG{height:230px}.tx-hMap{height:auto;aspect-ratio:1.55}.tx-hOne{height:230px}.tx-hCirc{height:230px}.tx-hWave{height:250px}.tx-hTr{height:200px}.tx-hScat{height:200px}
+.tx-click{cursor:pointer}
+.tx-c2{display:grid;gap:16px}
+@media (min-width:760px){.tx-c2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.tx-say{margin:10px 2px 2px;min-height:1.5em;font:700 15px/1.45 var(--sans);color:var(--ink)}
+.tx-say[data-w=x]{color:var(--warn)}
+.tx-note{margin:8px 2px 0;font-size:12.5px;color:var(--ink-3)}
+.tx-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
+.tx-sub{display:block;font:400 11.5px/1.3 var(--mono);color:var(--ink-3)}
+.tx-tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.tx-tbl th,.tx-tbl td{padding:7px 4px;border-top:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tx-tbl thead th{border-top:0;font-size:12px;font-weight:500;color:var(--ink-3)}
+.tx-tbl th:first-child,.tx-tbl td:first-child{text-align:left;white-space:normal}
+.tx-tbl td{font-family:var(--mono);font-size:13.5px}
+.tx-tbl td:first-child{font-family:var(--sans);font-size:13px}
+.tx-tbl .ng{color:var(--warn)}
+.tx-tbl i.sw{display:inline-block;width:16px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.tx-tbl i.sw.d{border-top-style:dashed}
+.tx-res .ng{color:var(--warn)}
+.tx-res dd small{display:block;font:400 12px/1.3 var(--sans);color:var(--ink-3)}
+.tx-how{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.tx-how li{border:1px solid var(--line);border-radius:var(--r);padding:10px 12px}
+.tx-how h3{display:flex;gap:8px;align-items:center;margin:0 0 8px;font-size:14px}
+.tx-how h3 b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--ink);color:var(--surface);font-size:12px;flex:none}
+.tx-how p{margin:6px 0 0;font-size:13px;line-height:1.5;color:var(--ink-2)}
+.tx-mini{display:block;width:100%;max-width:220px;height:66px;background:var(--screen);border-radius:4px}
+.tx-mini *{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.tx-mini .k{stroke:var(--screen-ink)}.tx-mini .h{stroke:var(--tx-hot)}.tx-mini .a{stroke:var(--ch1)}.tx-mini .d{stroke:var(--ch2)}.tx-mini .t{stroke-width:1.2}.tx-mini .dd{stroke-dasharray:3 3}
+.tx-mini .fk{fill:var(--screen-ink);stroke:none}.tx-mini .fh{fill:var(--tx-hot);stroke:none}.tx-mini .fa{fill:var(--ch1);stroke:none}.tx-mini .fd{fill:var(--ch2);stroke:none}
+.tx-mini text{fill:var(--screen-ink);stroke:none;font:500 11px var(--mono);text-anchor:middle}
+.tx-vchips .chip{font-family:var(--mono)}
+
+body{min-height:0!important}</style></head>
+<body>
+<div class="tx-rv" id="rv"></div>
+<main class="wrap">
+  <div class="ttl"><div class="ttl-h"><h1>送電</h1><button type="button" class="qbtn" aria-label="このツールについて" title="直流と交流で電気を遠くへ送るときの電圧・電流・損失を比べます。">?</button></div></div>
+  <div style="padding-top:18px" id="main"></div>
+  <div style="height:30px"></div>
+</main>
+<script>/* 送電のデザイン案の計算。負荷は定格の電圧で P を使う抵抗（定インピーダンス）とする */
+const RHO = { al: 2.83e-8, cu: 1.72e-8 }; // 20 °C の抵抗率 Ω·m
+const MU0 = 4e-7 * Math.PI;
+const ETA_TR = 0.997; // 変圧器 1 台の効率
+const ETA_CV = 0.993; // 変換所 1 か所の効率
+/* 1 相・1 km あたりのインダクタンスと静電容量 */
+const LINE = { oh: { l: 1.0e-3, c: 11e-9 }, cable: { l: 0.45e-3, c: 0.25e-6 } };
+
+/** 電線 1 本の 1 km あたりの直流抵抗 Ω/km（A は mm²） */
+const rKm = (A, mat = 'al') => (RHO[mat] / (A * 1e-6)) * 1e3;
+/** 表皮効果による抵抗の増え方（丸い単線の近似） */
+function skinK(A, f, mat = 'al') {
+  if (!f) return 1;
+  const a = Math.sqrt((A * 1e-6) / Math.PI), d = Math.sqrt(RHO[mat] / (Math.PI * f * MU0)), x = a / d;
+  return x < 1.6 ? 1 + x ** 4 / 48 : x / 2 + 0.25 + 3 / (64 * x);
+}
+/** 表皮の深さ m */
+const skinDepth = (f, mat = 'al') => Math.sqrt(RHO[mat] / (Math.PI * f * MU0));
+/** 電線の許容電流の目安 A（1 本、裸のアルミより線） */
+const ampacity = (A) => 9.5 * A ** 0.8;
+
+/**
+ * 電線 2 本の送電。step は電圧を変える装置（none・tr 変圧器・cv 変換所）
+ * V は電線の間の電圧（交流は実効値）。L は km、P は W
+ */
+function twoWire({ P, L, A, V, ac, f = 50, step = 'none', mat = 'al' }) {
+  /* 線のリアクタンスは案 D の三相だけで扱い、ここでは抵抗だけ */
+  const k = ac ? skinK(A, f, mat) : 1, R = 2 * rKm(A, mat) * L * k, X = 0;
+  const RL = (V * V) / P, I = V / Math.hypot(R + RL, X);
+  const pLoad = I * I * RL, pLine = I * I * R;
+  const eta = step === 'tr' ? ETA_TR : step === 'cv' ? ETA_CV : 1;
+  const pIn = (pLoad + pLine) / eta, pOut = pLoad * eta;
+  return { I, R, Rk: k, Vend: I * RL, pIn, pOut, pLoad, pLine, pStep: pIn - pOut - pLine, loss: pIn - pOut, lossFrac: (pIn - pOut) / pIn, bright: pOut / P, amp: ampacity(A) };
+}
+
+/**
+ * 教科書の近似: 電流は 送る電力 ÷ 電圧、損失は 電流² × 抵抗（案 C）
+ * 損失が送る電力に届くなら送れない
+ */
+function simpleLine({ P, L, A, V, ac, f = 50 }) {
+  const R = 2 * rKm(A) * L * (ac ? skinK(A, f) : 1), I = P / V, pl = I * I * R, frac = pl / P;
+  return { I, R, Vend: Math.max(0, V - I * R), pIn: P, pLoad: Math.max(0, P - pl), pLine: Math.min(P, pl), pOut: Math.max(0, P - pl), loss: Math.min(P, pl), lossFrac: Math.min(1, frac), bright: Math.max(0, 1 - frac), amp: ampacity(A), short: frac >= 1 };
+}
+
+/* ===== 複素数（三相の計算） ===== */
+const cx = (re, im = 0) => ({ re, im });
+const cadd = (a, b) => cx(a.re + b.re, a.im + b.im);
+const cmul = (a, b) => cx(a.re * b.re - a.im * b.im, a.re * b.im + a.im * b.re);
+const cabs = (a) => Math.hypot(a.re, a.im);
+
+/** 負荷の抵抗 RL を変えて、届く電力が P になる所を探す（電圧の高い側の解）。届かなければ最大の点 */
+function fitLoad(run, P, RL0) {
+  let a = Math.log(RL0) - 12, b = Math.log(RL0) + 4;
+  /* 届く電力が最大になる RL（log RL に対して山が 1 つ） */
+  for (let k = 0; k < 80; k++) { const m1 = a + (b - a) * 0.382, m2 = a + (b - a) * 0.618; if (run(Math.exp(m1)).pLoad > run(Math.exp(m2)).pLoad) b = m2; else a = m1; }
+  const top = Math.exp((a + b) / 2), best = run(top);
+  if (best.pLoad < P) return { ...best, short: true, pMax: best.pLoad };
+  let lo = Math.log(top), hi = Math.log(RL0) + 6;
+  for (let k = 0; k < 80; k++) { const m = (lo + hi) / 2; if (run(Math.exp(m)).pLoad > P) lo = m; else hi = m; }
+  return { ...run(Math.exp(hi)), short: false, pMax: best.pLoad };
+}
+
+/**
+ * 三相 3 本（1 相を nb 本の束）の送電。区間に分けた π 形の梯子で解く
+ * V は線間電圧の実効値。kind は oh 架空線・cable ケーブル。届く電力が P になるよう負荷を合わせる
+ */
+function threePhase({ P, L, A, nb = 4, V, f = 50, kind = 'oh' }) {
+  const w = 2 * Math.PI * f, ln = LINE[kind], r = (rKm(A) / nb) * skinK(A, f), x = w * ln.l * (kind === 'oh' ? 1 - 0.12 * Math.log(nb) : 1), b = w * ln.c * (kind === 'oh' ? 1 + 0.12 * Math.log(nb) : 1);
+  const N = Math.max(12, Math.min(160, Math.ceil(L / 5))), dl = L / N, dz = cx(r * dl, x * dl), dy = b * dl, Vph = V / Math.sqrt(3);
+  const run = (RL) => {
+    let Vn = cx(1), I = cx(1 / RL), loss = 0, Imax = 0;
+    for (let k = 0; k < N; k++) {
+      I = cadd(I, cmul(Vn, cx(0, dy / 2)));
+      loss += cabs(I) ** 2 * r * dl; Imax = Math.max(Imax, cabs(I));
+      Vn = cadd(Vn, cmul(I, dz));
+      I = cadd(I, cmul(Vn, cx(0, dy / 2)));
+    }
+    const s = Vph / cabs(Vn);
+    return { pLoad: (3 * s * s) / RL, pLine: 3 * loss * s * s, Is: cabs(I) * s, Imax: Math.max(Imax, cabs(I)) * s, Vr: s * Math.sqrt(3) };
+  };
+  const o = fitLoad(run, P / ETA_TR, (V * V) / P);
+  const pIn = (o.pLoad + o.pLine) / ETA_TR, pOut = o.pLoad * ETA_TR;
+  const amp = (kind === 'cable' ? 3.4 : 9.5) * A ** 0.8 * nb;
+  return { I: o.Is, Imax: o.Imax, Ic: Vph * b * L, Vr: o.Vr, pIn, pOut, pLine: o.pLine, loss: pIn - pOut, lossFrac: (pIn - pOut) / pIn, amp, short: o.short || o.Imax > amp || Math.abs(o.Vr / V - 1) > 0.1, volt: o.short || Math.abs(o.Vr / V - 1) > 0.1, hot: o.Imax > amp, pMax: o.pMax * ETA_TR };
+}
+
+/** 直流の双極（±V、電線 2 本・1 極を nb 本の束）。両端に変換所。届く電力が P になるよう負荷を合わせる */
+function bipole({ P, L, A, nb = 4, V, kind = 'oh' }) {
+  const Rp = (rKm(A) / nb) * L;
+  const run = (RLp) => { const I = V / (Rp + RLp); return { pLoad: 2 * I * I * RLp, pLine: 2 * I * I * Rp, I, Vr: I * RLp }; };
+  const o = fitLoad(run, P / ETA_CV, (2 * V * V) / P);
+  const pIn = (o.pLoad + o.pLine) / ETA_CV, pOut = o.pLoad * ETA_CV, amp = (kind === 'cable' ? 3.4 : 9.5) * A ** 0.8 * nb;
+  return { I: o.I, Vr: o.Vr, pIn, pOut, pLine: o.pLine, pStep: pIn - pOut - o.pLine, loss: pIn - pOut, lossFrac: (pIn - pOut) / pIn, amp, short: o.short || o.I > amp, hot: o.I > amp, pMax: o.pMax * ETA_CV };
+}
+
+/* ===== 町の配電（案 B） ===== */
+/** 乱数（種つき） */
+function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+/**
+ * 格子の道に家を並べる。道の升は 0.2 km
+ * 戻り値: 交点 nodes（x, y km）・道 edges・家 houses（x, y, 近い交点）
+ */
+function makeTown(nx = 17, ny = 11, step = 0.2, seed = 7) {
+  const R = rng(seed), nodes = [], edges = [], houses = [], id = (i, j) => j * nx + i;
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) nodes.push({ i, j, x: i * step, y: j * step, adj: [] });
+  const link = (a, b) => { const e = edges.length; edges.push({ a, b, len: step }); nodes[a].adj.push([b, e]); nodes[b].adj.push([a, e]); };
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { if (i < nx - 1) link(id(i, j), id(i + 1, j)); if (j < ny - 1) link(id(i, j), id(i, j + 1)); }
+  /* 中心から離れるほど家がまばら */
+  const cxk = ((nx - 1) * step) / 2, cyk = ((ny - 1) * step) / 2;
+  for (const e of edges) {
+    const A = nodes[e.a], B = nodes[e.b], mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2, d = Math.hypot(mx - cxk, my - cyk);
+    const n = Math.round((1.6 - d * 0.5) * (0.6 + R() * 0.8));
+    for (let k = 0; k < n; k++) {
+      const u = 0.15 + 0.7 * R(), side = R() < 0.5 ? -1 : 1, off = 0.035 * side;
+      const x = A.x + (B.x - A.x) * u + (A.y === B.y ? 0 : off), y = A.y + (B.y - A.y) * u + (A.y === B.y ? off : 0);
+      houses.push({ x, y, node: u < 0.5 ? e.a : e.b, edge: e, u });
+    }
+  }
+  return { nx, ny, step, nodes, edges, houses, id };
+}
+/**
+ * 発電所（交点の番号の配列）から最短の木を作り、電圧を解く
+ * mode: dc 直流 110 V・ac 交流 6.6 kV と柱上変圧器・ac0 交流 110 V（変圧なし）
+ * 家は定格 110 V（交流は 100 V に変圧）で Ph W の抵抗
+ */
+function solveTown(T, plants, { mode, A, Ph }) {
+  const N = T.nodes.length, par = new Array(N).fill(-1), pe = new Array(N).fill(-1), dist = new Array(N).fill(Infinity), order = [];
+  const q = [];
+  for (const p of plants) { dist[p] = 0; q.push(p); }
+  for (let h = 0; h < q.length; h++) { const n = q[h]; order.push(n); for (const [m, e] of T.nodes[n].adj) if (dist[m] === Infinity) { dist[m] = dist[n] + 1; par[m] = n; pe[m] = e; q.push(m); } }
+  const Vs = mode === 'ac' ? 6600 : 110, Vn = Vs;
+  const gN = new Array(N).fill(0);
+  for (const h of T.houses) gN[h.node] += Ph / (Vn * Vn);
+  const rE = 2 * rKm(A, 'cu') * T.step * (mode === 'dc' ? 1 : skinK(A, 50, 'cu'));
+  /* 部分木の合成コンダクタンス */
+  const G = gN.slice();
+  for (let k = order.length - 1; k >= 0; k--) { const n = order[k], p = par[n]; if (p < 0) continue; if (G[n] > 0) G[p] += 1 / (rE + 1 / G[n]); }
+  const V = new Array(N).fill(Vs), I = new Array(T.edges.length).fill(0);
+  for (const n of order) { const p = par[n]; if (p < 0) continue; if (G[n] > 0) { const z = 1 / G[n]; V[n] = V[p] * (z / (rE + z)); I[pe[n]] = V[n] * G[n]; } else V[n] = V[p]; }
+  let pLine = 0, pLoad = 0;
+  for (let e = 0; e < I.length; e++) pLine += I[e] * I[e] * rE;
+  for (let n = 0; n < N; n++) pLoad += V[n] * V[n] * gN[n];
+  const trEta = mode === 'ac' ? ETA_TR * 0.985 : 1; // 柱上変圧器と引き込み線
+  const hv = T.houses.map((h) => (V[h.node] / Vs) * (mode === 'ac' ? 100 * Math.sqrt(trEta) : 110));
+  const pIn = pLoad + pLine, pOut = pLoad * trEta;
+  return { V, I, rE, hv, Vs, par, pe, pIn, pOut, pLine, loss: pIn - pOut, lossFrac: (pIn - pOut) / pIn, nom: mode === 'ac' ? 100 : 110 };
+}
+
+/* 送電のデザイン案。engine.js の内容がこの前に入る */
+const $ = (q, r = document) => r.querySelector(q);
+const $$ = (q, r = document) => [...r.querySelectorAll(q)];
+const OPTS = { A: '4 つの方式を並べる', B: '町の地図', C: '電圧を上げると', D: '交流と直流の得失' };
+const LISTS = {
+  P: [1e3, 1e4, 1e5, 3e5, 1e6, 3e6, 1e7, 3e7, 1e8, 3e8, 5e8, 1e9, 2e9, 3e9],
+  L: [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 300, 500, 700, 1000, 1500, 2000],
+  A: [8, 14, 22, 38, 60, 100, 160, 240, 410, 610, 810, 1000, 1500, 2000, 2500],
+  Vlo: [100, 200, 400, 1000, 6600, 22000],
+  Vhi: [6600, 22000, 66000, 154000, 275000, 500000],
+  V: [100, 200, 400, 1000, 6600, 22000, 66000, 154000, 275000, 500000, 1000000],
+  Vd: [6600, 22000, 66000, 154000, 275000, 500000, 800000],
+  nb: [1, 2, 4, 6, 8],
+  Ab: [8, 14, 22, 38, 60, 100, 160, 240, 410],
+  Ph: [100, 200, 500, 1000, 2000],
+};
+const DEF = {
+  A: { P: 1e6, L: 50, A: 160, Vlo: 6600, Vhi: 66000 },
+  B: { mode: 'dc', Ab: 100, Ph: 500 },
+  C: { P: 1e6, L: 20, A: 160, V: 6600, ac: 'ac' },
+  D: { scen: 'trunk' },
+};
+const SCEN = {
+  town: { n: '町への配電', P: 5e6, L: 5, Vd: 6600, A: 100, nb: 1, kind: 'oh' },
+  trunk: { n: '幹線', P: 1e9, L: 300, Vd: 500000, A: 410, nb: 4, kind: 'oh' },
+  far: { n: '長距離', P: 1e9, L: 1000, Vd: 500000, A: 410, nb: 4, kind: 'oh' },
+  sea: { n: '海底ケーブル', P: 5e8, L: 100, Vd: 275000, A: 2000, nb: 1, kind: 'cable' },
+};
+const S = {
+  opt: 'A', P: 1e6, L: 50, A: 160, Vlo: 6600, Vhi: 66000, V: 6600, ac: 'ac', Vd: 500000, nb: 4, kind: 'oh', scen: 'trunk', mode: 'dc', Ab: 100, Ph: 500,
+  trAc: 'ac', prevV: null, plants: null, t: 0, last: 0,
+};
+window.__tx = S;
+
+/* ===== 数の書き方 ===== */
+const sig = (v, n = 3) => String(+v.toPrecision(n));
+const fmtV = (v) => (v >= 1e6 ? `${sig(v / 1e6)} MV` : v >= 1e3 ? `${sig(v / 1e3)} kV` : `${sig(v)} V`);
+const fmtA = (a) => (a >= 1e3 ? `${sig(a / 1e3)} kA` : a < 1 ? `${sig(a * 1e3)} mA` : `${sig(a)} A`);
+const fmtP = (p) => (p >= 1e9 ? `${sig(p / 1e9)} GW` : p >= 1e6 ? `${sig(p / 1e6)} MW` : p >= 1e3 ? `${sig(p / 1e3)} kW` : `${sig(p)} W`);
+const fmtL = (km) => (km < 1 ? `${sig(km * 1e3)} m` : `${sig(km)} km`);
+const pct = (x) => (x < 1e-3 ? `${sig(x * 100, 2)} %` : x < 0.1 ? `${(x * 100).toFixed(2)} %` : `${(x * 100).toFixed(1)} %`);
+const ratio = (r) => (r >= 1 ? `×${sig(r)}` : `×1/${sig(1 / r)}`);
+
+/* ===== 色 ===== */
+let C = {};
+function readColors() {
+  const g = getComputedStyle(document.documentElement), v = (n, f) => g.getPropertyValue(n).trim() || f;
+  C = { ac: v('--ch1', '#f2c230'), dc: v('--ch2', '#52c4dd'), ink: v('--ink', '#e6e8e4'), ink2: v('--ink-2', '#a7afb5'), ink3: v('--ink-3', '#838c93'), screen: v('--screen', '#08090a'), grid: v('--grid', '#1c2428'), grid2: v('--grid-2', '#3b474e'), sink: v('--screen-ink', '#aab3b8'), warn: v('--warn', '#ff6f8c'), hot: v('--tx-hot', '#ff7a3d'), lit: v('--tx-lit', '#ffd84a'), dark: v('--tx-dark', '#2a3034'), wire: v('--tx-wire', '#8a949b') };
+}
+const hex3 = (h) => { const x = h.replace('#', ''); return x.length === 3 ? [...x].map((c) => parseInt(c + c, 16)) : [0, 2, 4].map((i) => parseInt(x.slice(i, i + 2), 16)); };
+const mix = (a, b, u) => { const A = hex3(a), B = hex3(b); u = Math.max(0, Math.min(1, u)); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * u)).join(',')})`; };
+
+/* ===== 部品の HTML（サイトの Panel・ChoiceRow・ParamRow と同じ形） ===== */
+const ARW = ['<svg viewBox="0 0 6 10" aria-hidden="true"><path d="M5 1L1 5L5 9"></path></svg>', '<svg viewBox="0 0 6 10" aria-hidden="true"><path d="M1 1L5 5L1 9"></path></svg>'];
+const pnl = (title, inner, aux = '', cls = '') => `<section class="pnl ${cls}"><div class="ph"><h2>${title}</h2><div class="pha">${aux}</div></div>${inner}</section>`;
+const segRow = (k, name, opts) => `<div class="prow chr segr"><div class="c-sym" aria-hidden="true"></div><div class="c-name"><span class="pn">${name}</span></div><div class="c-val"><div class="seg" role="group" aria-label="${name}">${opts.map(([v, t]) => `<button type="button" data-set="${k}" data-v="${v}">${t}</button>`).join('')}</div></div><div class="c-rst"></div></div>`;
+const scRow = (k, name, unit, sym = '') => `<div class="prow num"><div class="c-sym" aria-hidden="true">${sym}</div><div class="c-name"><span class="pn">${name}</span><small class="tx-sub" data-sub="${k}"></small></div><div class="c-val"><div class="sc" data-sc="${k}" tabindex="0" role="slider" aria-label="${name}"><span class="sc-f" aria-hidden="true"></span><span class="sc-p" aria-hidden="true"></span><button type="button" class="sc-a" data-d="-1" tabindex="-1">${ARW[0]}</button><span class="sc-v"></span><button type="button" class="sc-a" data-d="1" tabindex="-1">${ARW[1]}</button></div></div><div class="c-unit">${unit}</div><div class="c-rst"></div></div>`;
+const cv = (kind, cls, label) => `<div class="scope"><canvas class="tx-cv ${cls}" data-cv="${kind}" role="img" aria-label="${label}"></canvas></div>`;
+const say = '<p class="tx-say" data-say aria-live="off"></p>';
+const legend = (rows) => `<div class="sbar" style="margin-top:8px">${rows.map(([c, t, dash]) => `<span class="stag"><i class="sw" style="${dash ? `background:none;border-top:2px dashed ${c};height:0` : `background:${c}`}"></i>${t}</span>`).join('')}</div>`;
+const chips = (k, opts, cls = '') => `<div class="chips ${cls}" role="group">${opts.map(([v, t]) => `<button type="button" class="chip" data-set="${k}" data-v="${v}">${t}</button>`).join('')}</div>`;
+
+/* つまみの値の書き方 */
+const SC = {};
+for (const k of Object.keys(LISTS)) SC[k] = { list: LISTS[k], get: () => S[k], set: (v) => (S[k] = v) };
+const scFmt = {
+  P: (v) => (v >= 1e9 ? `${v / 1e9} G` : v >= 1e6 ? `${v / 1e6} M` : `${v / 1e3} k`),
+  Vlo: (v) => (v >= 1e3 ? `${v / 1e3} k` : String(v)), Vhi: (v) => `${v / 1e3} k`, V: (v) => (v >= 1e6 ? `${v / 1e6} M` : v >= 1e3 ? `${v / 1e3} k` : String(v)), Vd: (v) => `${v / 1e3} k`,
+};
+const unitOf = { P: 'W', Vlo: 'V', Vhi: 'V', V: 'V', Vd: 'V' };
+function scStep(k, dir) {
+  const s = SC[k], i = s.list.reduce((b, x, j) => (Math.abs(Math.log(x) - Math.log(s.get())) < Math.abs(Math.log(s.list[b]) - Math.log(s.get())) ? j : b), 0);
+  s.set(s.list[Math.max(0, Math.min(s.list.length - 1, i + dir))]);
+}
+
+/* ===== 計算 ===== */
+let R = {};
+function rowsA(L = S.L) {
+  const b = { P: S.P, L, A: S.A };
+  return [
+    { key: 'd0', tag: '直流', sub: `そのまま ${fmtV(S.Vlo)}`, kind: 'dc', step: 'none', dash: true, V: S.Vlo, r: twoWire({ ...b, V: S.Vlo, ac: false }) },
+    { key: 'a0', tag: '交流', sub: `そのまま ${fmtV(S.Vlo)}`, kind: 'ac', step: 'none', dash: true, V: S.Vlo, r: twoWire({ ...b, V: S.Vlo, ac: true }) },
+    { key: 'a1', tag: '交流', sub: `変圧器で ${fmtV(S.Vhi)}`, kind: 'ac', step: 'tr', dash: false, V: S.Vhi, r: twoWire({ ...b, V: S.Vhi, ac: true, step: 'tr' }) },
+    { key: 'd1', tag: '直流', sub: `変換所で ${fmtV(S.Vhi)}`, kind: 'dc', step: 'cv', dash: false, V: S.Vhi, r: twoWire({ ...b, V: S.Vhi, ac: false, step: 'cv' }) },
+  ];
+}
+const LGRID = (() => { const a = []; for (let k = 0; k <= 60; k++) a.push(10 ** (-1 + (k / 60) * Math.log10(20000))); return a; })();
+function recompute() {
+  R = {};
+  if (S.opt === 'A') {
+    R.rows = rowsA();
+    R.curves = LGRID.map((L) => rowsA(L).map((o) => o.r.lossFrac));
+  } else if (S.opt === 'B') {
+    if (!R.town) R.town = TOWN;
+    R.sol = solveTown(TOWN, S.plants, { mode: S.mode, A: S.Ab, Ph: S.Ph });
+  } else if (S.opt === 'C') {
+    const o = { P: S.P, L: S.L, A: S.A, ac: S.ac === 'ac', step: 'none' };
+    R.one = simpleLine({ ...o, V: S.V });
+    R.vgrid = []; for (let k = 0; k <= 80; k++) R.vgrid.push(10 ** (2 + (k / 80) * 4));
+    R.vcurve = [S.L / 10, S.L, S.L * 10].map((L) => R.vgrid.map((V) => simpleLine({ ...o, L, V }).lossFrac));
+  } else {
+    const o = { P: S.P, L: S.L, A: S.A, nb: S.nb, V: S.Vd, kind: S.kind };
+    R.ac = threePhase(o); R.dc = bipole(o);
+    const Lmax = Math.max(500, Math.min(2000, S.L * 2.2));
+    R.lmax = Lmax; R.dgrid = [];
+    for (let k = 1; k <= 56; k++) { const L = (k / 56) * Lmax; R.dgrid.push({ L, ac: threePhase({ ...o, L }), dc: bipole({ ...o, L }) }); }
+  }
+}
+
+/* ===== 描画の道具 ===== */
+const SANS = 'system-ui,"Segoe UI","Hiragino Sans","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif', MONO = '"Fira Mono",ui-monospace,Consolas,monospace';
+const font = (g, px, w = 500, mono = false) => { g.font = `${w} ${px}px ${mono ? MONO : SANS}`; };
+function fit(cv) {
+  const r = devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+  if (cv.width !== Math.round(w * r) || cv.height !== Math.round(h * r)) { cv.width = Math.round(w * r); cv.height = Math.round(h * r); }
+  const g = cv.getContext('2d'); g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, w, h);
+  return { g, w, h };
+}
+const text = (g, s, x, y, { px = 13, w = 500, mono = false, col = C.sink, al = 'left', bl = 'alphabetic' } = {}) => { font(g, px, w, mono); g.fillStyle = col; g.textAlign = al; g.textBaseline = bl; g.fillText(s, x, y); };
+/** 両対数・片対数のグラフの枠。lx・ly が true の軸は対数 */
+function axes(g, box, [xa, xb, lx], [ya, yb, ly], fx, fy, xu, yu) {
+  const tx = (v) => (lx ? Math.log10(v) : v), ty = (v) => (ly ? Math.log10(v) : v);
+  const X = (v) => box.x + ((tx(v) - tx(xa)) / (tx(xb) - tx(xa))) * box.w, Y = (v) => box.y + box.h - ((ty(v) - ty(ya)) / (ty(yb) - ty(ya))) * box.h;
+  const ticks = (a, b, lg, n) => {
+    if (lg) { const r = []; for (let e = Math.ceil(Math.log10(a) - 1e-9); e <= Math.log10(b) + 1e-9; e++) r.push(10 ** e); return r; }
+    const st = 10 ** Math.floor(Math.log10((b - a) / n)), m = [1, 2, 5, 10].find((q) => (b - a) / (q * st) <= n) * st, r = []; for (let v = Math.ceil(a / m) * m; v <= b + 1e-9; v += m) r.push(+v.toPrecision(6)); return r;
+  };
+  g.strokeStyle = C.grid; g.lineWidth = 1;
+  for (const v of ticks(ya, yb, ly, 4)) { g.beginPath(); g.moveTo(box.x, Y(v)); g.lineTo(box.x + box.w, Y(v)); g.stroke(); text(g, fy(v), box.x - 5, Y(v), { mono: true, al: 'right', bl: 'middle' }); }
+  let xt = ticks(xa, xb, lx, Math.max(2, Math.floor(box.w / 80)));
+  if (xt.length > box.w / 46) xt = xt.filter((_, i) => i % 2 === 0);
+  for (const v of xt) { g.beginPath(); g.moveTo(X(v), box.y); g.lineTo(X(v), box.y + box.h); g.stroke(); text(g, fx(v), X(v), box.y + box.h + 4, { mono: true, al: 'center', bl: 'top' }); }
+  g.strokeStyle = C.grid2; g.strokeRect(box.x + 0.5, box.y + 0.5, box.w, box.h);
+  text(g, xu, box.x + box.w, box.y + box.h + 34, { px: 12, col: C.ink3, al: 'right', bl: 'bottom' });
+  text(g, yu, box.x + 6, box.y + 4, { px: 12, col: C.ink3, bl: 'top' });
+  return { X, Y };
+}
+function curve(g, pts, col, dash, wd = 2, dOff = 0) { g.strokeStyle = col; g.lineWidth = wd; g.setLineDash(dash ? [6, 6] : []); g.lineDashOffset = dOff; g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke(); g.setLineDash([]); }
+const fmtPct = (v) => (v >= 1 ? `${v * 100}` : `${+(v * 100).toPrecision(1)}`);
+const fmtKm = (v) => (v >= 1 ? String(v) : String(v));
+
+/* ===== 送電線の図（案 A の 1 行・案 C） ===== */
+/** 発電機（丸の中に ～ か ⎓） */
+function gen(g, x, y, r, kind) {
+  g.strokeStyle = C.sink; g.lineWidth = 2; g.fillStyle = C.screen;
+  g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); g.stroke();
+  g.strokeStyle = kind === 'ac' ? C.ac : C.dc; g.lineWidth = 2; g.beginPath();
+  if (kind === 'ac') { for (let k = 0; k <= 20; k++) { const u = k / 20, px = x - r * 0.6 + u * r * 1.2, py = y - Math.sin(u * Math.PI * 2) * r * 0.32; k ? g.lineTo(px, py) : g.moveTo(px, py); } g.stroke(); }
+  else { g.moveTo(x - r * 0.55, y - r * 0.18); g.lineTo(x + r * 0.55, y - r * 0.18); g.stroke(); g.setLineDash([3, 3]); g.beginPath(); g.moveTo(x - r * 0.55, y + r * 0.22); g.lineTo(x + r * 0.55, y + r * 0.22); g.stroke(); g.setLineDash([]); }
+}
+/** 変圧器（重なる 2 つの丸）・変換所（斜線の箱） */
+function stepDev(g, x, y, kind, s = 1) {
+  g.lineWidth = 2; g.strokeStyle = C.sink; g.fillStyle = C.screen;
+  if (kind === 'tr') { for (const dx of [-6 * s, 6 * s]) { g.beginPath(); g.arc(x + dx, y, 10 * s, 0, Math.PI * 2); g.stroke(); } }
+  else { const a = 13 * s; g.fillRect(x - a, y - a, a * 2, a * 2); g.strokeRect(x - a, y - a, a * 2, a * 2); g.beginPath(); g.moveTo(x - a, y + a); g.lineTo(x + a, y - a); g.stroke(); text(g, '～', x - a * 0.45, y - a * 0.35, { px: 10 * s, col: C.ac, al: 'center', bl: 'middle' }); text(g, '⎓', x + a * 0.45, y + a * 0.4, { px: 11 * s, col: C.dc, al: 'center', bl: 'middle' }); }
+}
+/** 家（窓の明るさ 0〜1） */
+function house(g, x, y, s, lit) {
+  g.fillStyle = C.dark; g.strokeStyle = C.sink; g.lineWidth = 1.2;
+  g.beginPath(); g.moveTo(x - s, y); g.lineTo(x - s, y - s * 1.1); g.lineTo(x, y - s * 1.9); g.lineTo(x + s, y - s * 1.1); g.lineTo(x + s, y); g.closePath(); g.fill(); g.stroke();
+  g.fillStyle = mix(C.dark, C.lit, lit); g.fillRect(x - s * 0.5, y - s * 1.05, s, s * 0.7);
+  if (lit > 0.55) { g.save(); g.globalAlpha = (lit - 0.55) * 0.9; g.shadowColor = C.lit; g.shadowBlur = 10; g.fillRect(x - s * 0.5, y - s * 1.05, s, s * 0.7); g.restore(); }
+}
+/** 電球の明るさ（白熱電球の光は電力の 1.7 乗ほど） */
+const litOf = (b) => Math.max(0, Math.min(1, b)) ** 1.7;
+/** 電線（損失の割合で赤く光る）と電流の粒 */
+function wires(g, x1, x2, yA, yB, o, sp, t) {
+  const u = Math.max(0, Math.min(1, (Math.log10(Math.max(o.r.pLine / o.r.pIn, 1e-6)) + 2) / 2));
+  const col = mix(C.wire, C.hot, u);
+  g.save(); g.strokeStyle = col; g.lineWidth = 3; if (u > 0.2) { g.shadowColor = C.hot; g.shadowBlur = 12 * u; }
+  for (const y of [yA, yB]) { g.beginPath(); g.moveTo(x1, y); g.lineTo(x2, y); g.stroke(); }
+  g.restore();
+  /* 熱のゆらぎ */
+  const n = Math.round(u * 14);
+  g.strokeStyle = mix(C.screen, C.hot, 0.75); g.lineWidth = 1.3;
+  for (let k = 0; k < n; k++) {
+    const px = x1 + ((k + 0.5) / n) * (x2 - x1), ph = (t * 0.6 + k * 0.37) % 1, py = yA - 6 - ph * 16;
+    g.globalAlpha = 1 - ph; g.beginPath(); for (let j = 0; j <= 6; j++) { const yy = py - j * 1.6, xx = px + Math.sin(j * 1.4 + t * 5 + k) * 2; j ? g.lineTo(xx, yy) : g.moveTo(xx, yy); } g.stroke();
+  }
+  g.globalAlpha = 1;
+  /* 電流の粒。直流は一方向、交流は行き来する。速さは電流の 0.5 乗 */
+  const gap = 16, off = o.kind === 'ac' ? (sp / (2 * Math.PI * 0.7)) * Math.sin(2 * Math.PI * 0.7 * t) : (sp * t) % gap;
+  g.fillStyle = o.kind === 'ac' ? C.ac : C.dc;
+  for (let x = x1 + (((off % gap) + gap) % gap); x < x2; x += gap) { g.beginPath(); g.arc(x, yA, 2.4, 0, 7); g.fill(); }
+  for (let x = x2 - (((off % gap) + gap) % gap); x > x1; x -= gap) { g.beginPath(); g.arc(x, yB, 2.4, 0, 7); g.fill(); }
+}
+/** 1 本の送電の絵。box の中に発電機・装置・電線・町 */
+function lineFig(g, box, o, sp, t, big = false) {
+  const cy = box.y + box.h * (big ? 0.34 : 0.6), gap = big ? 11 : 7, rG = big ? 18 : 13;
+  const gx = box.x + rG + 4; gen(g, gx, cy, rG, o.kind === 'dc' && o.step === 'cv' ? 'ac' : o.kind);
+  let x1 = gx + rG, x2 = box.x + box.w - (big ? 86 : 70);
+  g.strokeStyle = C.sink; g.lineWidth = 2;
+  if (o.step !== 'none') {
+    const s = big ? 1.25 : 1; stepDev(g, x1 + 22 * s, cy, o.step, s); stepDev(g, x2 - 22 * s, cy, o.step, s);
+    g.beginPath(); g.moveTo(x1, cy); g.lineTo(x1 + 8 * s, cy); g.moveTo(x2 - 8 * s, cy); g.lineTo(x2, cy); g.stroke();
+    x1 += 36 * s; x2 -= 36 * s;
+  }
+  wires(g, x1, x2, cy - gap, cy + gap, o, sp, t);
+  /* 町 */
+  const hx = box.x + box.w - (big ? 64 : 50), s = big ? 10 : 8, lit = litOf(o.r.bright);
+  g.strokeStyle = C.sink; g.lineWidth = 2; g.beginPath(); g.moveTo(x2, cy); g.lineTo(hx - s * 2, cy); g.stroke();
+  for (const [dx, dy] of [[-s * 1.2, 0], [s * 1.3, -s * 0.2], [s * 3.6, 0]]) house(g, hx + dx, cy + s + dy + 4, s, lit);
+  /* 値 */
+  const px = big ? 15 : 13;
+  text(g, fmtV(o.V), x1 + 2, cy - gap - 8, { px, mono: true, col: C.ink, bl: 'bottom' });
+  const vEnd = o.step === 'none' ? o.r.Vend : o.r.Vend;
+  text(g, fmtV(vEnd), x2 - 2, cy - gap - 8, { px, mono: true, col: o.r.Vend < o.V * 0.9 ? C.warn : C.ink, al: 'right', bl: 'bottom' });
+  text(g, fmtA(o.r.I), (x1 + x2) / 2, cy + gap + 7, { px, mono: true, col: o.kind === 'ac' ? C.ac : C.dc, al: 'center', bl: 'top' });
+  if (big) powerBand(g, x1, x2, box.y + box.h - 6, 30, o);
+}
+/** 電力の帯。左の太さが送る電力、電線の損失の分だけ細り、削れた分は熱 */
+function powerBand(g, x1, x2, yb, H, o) {
+  const keep = 1 - o.r.pLine / (o.r.pLoad + o.r.pLine), col = o.kind === 'ac' ? C.ac : C.dc;
+  g.fillStyle = mix(C.screen, C.hot, 0.55); g.beginPath(); g.moveTo(x1, yb - H); g.lineTo(x2, yb - H * keep); g.lineTo(x2, yb - H); g.closePath(); g.fill();
+  g.fillStyle = mix(C.screen, col, 0.7); g.beginPath(); g.moveTo(x1, yb); g.lineTo(x1, yb - H); g.lineTo(x2, yb - H * keep); g.lineTo(x2, yb); g.closePath(); g.fill();
+  text(g, `送る ${fmtP(o.r.pLoad + o.r.pLine)}`, x1 + 6, yb - H / 2, { px: 13, w: 700, mono: true, col: C.screen, bl: 'middle' });
+  text(g, `届く ${fmtP(o.r.pLoad)}`, x2 + 6, yb - (H * keep) / 2, { px: 13, w: 700, mono: true, col: C.ink, bl: 'middle' });
+  if (keep < 0.97) text(g, `熱 ${fmtP(o.r.pLine)}`, x2 - 6, yb - H - 4, { px: 13, w: 700, mono: true, col: C.hot, al: 'right', bl: 'bottom' });
+}
+
+/* ===== 案 A ===== */
+function drawRows(g, w, h, t) {
+  const rows = R.rows, n = rows.length, top = 4, rh = (h - top) / n, Imax = Math.max(...rows.map((o) => o.r.I));
+  rows.forEach((o, k) => {
+    const y = top + k * rh;
+    if (k) { g.strokeStyle = C.grid; g.lineWidth = 1; g.beginPath(); g.moveTo(10, y); g.lineTo(w - 10, y); g.stroke(); }
+    text(g, o.tag, 12, y + 10, { px: 14, w: 700, col: o.kind === 'ac' ? C.ac : C.dc, bl: 'top' });
+    font(g, 14, 700); const tw = g.measureText(o.tag).width;
+    text(g, o.sub, 20 + tw, y + 10, { px: 13, col: C.ink2, bl: 'top' });
+    text(g, `損失 ${pct(o.r.lossFrac)}`, w - 12, y + 9, { px: 15, w: 700, mono: true, col: o.r.lossFrac > 0.1 ? C.warn : C.ink, al: 'right', bl: 'top' });
+    lineFig(g, { x: 8, y: y + 18, w: w - 16, h: rh - 18 }, o, 14 + 66 * Math.sqrt(o.r.I / Imax), t);
+  });
+}
+function drawLossDist(g, w, h) {
+  const box = { x: 54, y: 12, w: w - 70, h: h - 50 };
+  const { X, Y } = axes(g, box, [0.1, 2000, true], [1e-3, 1, true], (v) => (v < 1 ? String(v) : String(v)), fmtPct, '距離 km', '損失 %');
+  const ya = (v) => Y(Math.max(1e-3, Math.min(1, v)));
+  /* そのままの 2 本は重なるので、破線を互い違いに */
+  R.rows.forEach((o, i) => curve(g, LGRID.map((L, k) => [X(Math.min(L, 2000)), ya(R.curves[k][i])]).filter(([x]) => x <= box.x + box.w + 1), o.kind === 'ac' ? C.ac : C.dc, o.dash, 2, o.key === 'a0' ? 6 : 0));
+  g.strokeStyle = C.ink2; g.setLineDash([2, 3]); g.lineWidth = 1; g.beginPath(); g.moveTo(X(S.L), box.y); g.lineTo(X(S.L), box.y + box.h); g.stroke(); g.setLineDash([]);
+  for (const o of R.rows) { g.fillStyle = o.kind === 'ac' ? C.ac : C.dc; g.beginPath(); g.arc(X(S.L), ya(o.r.lossFrac), 4, 0, 7); g.fill(); }
+  text(g, fmtL(S.L), X(S.L) + 5, box.y + 4, { mono: true, col: C.ink2, bl: 'top' });
+}
+function tableA() {
+  return `<table class="tx-tbl"><thead><tr><th>方式</th><th>電流</th><th>損失</th><th>届く電力</th></tr></thead><tbody>${R.rows.map((o) => `<tr><td><i class="sw${o.dash ? ' d' : ''}" style="color:${o.kind === 'ac' ? C.ac : C.dc}"></i>${o.tag}・${o.sub.split(' ')[0]}</td><td>${fmtA(o.r.I)}</td><td class="${o.r.lossFrac > 0.1 ? 'ng' : ''}">${pct(o.r.lossFrac)}</td><td>${fmtP(o.r.pOut)}</td></tr>`).join('')}</tbody></table>`;
+}
+
+/* ===== 案 B ===== */
+const TOWN = makeTown();
+function mapGeom(w, h) {
+  const T = TOWN, kw = (T.nx - 1) * T.step, kh = (T.ny - 1) * T.step, s = Math.min((w - 40) / kw, (h - 46) / kh);
+  return { s, x0: (w - kw * s) / 2, y0: 14 + (h - 46 - kh * s) / 2 };
+}
+function drawMap(g, w, h, t) {
+  const T = TOWN, sol = R.sol, G = mapGeom(w, h), P = (x, y) => [G.x0 + x * G.s, G.y0 + y * G.s];
+  drawMap.geom = G;
+  /* 道 */
+  g.strokeStyle = mix(C.screen, C.grid2, 0.45); g.lineWidth = Math.max(3, G.s * 0.045); g.lineCap = 'round';
+  for (const e of T.edges) { const [ax, ay] = P(T.nodes[e.a].x, T.nodes[e.a].y), [bx, by] = P(T.nodes[e.b].x, T.nodes[e.b].y); g.beginPath(); g.moveTo(ax, ay); g.lineTo(bx, by); g.stroke(); }
+  /* 電線。太さは電流、色は 1 km あたりの損失 */
+  const Imax = Math.max(...sol.I), lossKm = sol.I.map((I) => (I * I * sol.rE) / T.step), lmax = Math.max(...lossKm);
+  for (let n = 0; n < T.nodes.length; n++) {
+    const p = sol.par[n]; if (p < 0) continue; const e = sol.pe[n], I = sol.I[e]; if (I <= 0) continue;
+    const [ax, ay] = P(T.nodes[p].x, T.nodes[p].y), [bx, by] = P(T.nodes[n].x, T.nodes[n].y), u = Math.sqrt(lossKm[e] / lmax) * Math.min(1, sol.lossFrac * 6);
+    g.strokeStyle = mix(mix(C.screen, C.wire, 0.75), C.hot, u); g.lineWidth = 1 + 3 * Math.sqrt(I / Imax);
+    g.beginPath(); g.moveTo(ax, ay); g.lineTo(bx, by); g.stroke();
+  }
+  g.lineCap = 'butt';
+  /* 柱上変圧器 */
+  if (S.mode === 'ac') { const has = new Set(T.houses.map((hh) => hh.node)); g.strokeStyle = C.ac; g.lineWidth = 1.2; for (const n of has) { if (S.plants.includes(n)) continue; const [x, y] = P(T.nodes[n].x, T.nodes[n].y); g.beginPath(); g.arc(x - 2, y, 3, 0, 7); g.arc(x + 2, y, 3, 0, 7); g.stroke(); } }
+  /* 家 */
+  const hs = Math.max(1.5, Math.min(3, G.s * 0.015));
+  T.houses.forEach((hh, k) => { const [x, y] = P(hh.x, hh.y), lit = litOf((sol.hv[k] / sol.nom) ** 2); g.fillStyle = mix(C.dark, C.lit, lit); g.fillRect(x - hs, y - hs, hs * 2, hs * 2); g.strokeStyle = C.grid2; g.lineWidth = 1; g.strokeRect(x - hs - 0.5, y - hs - 0.5, hs * 2 + 1, hs * 2 + 1); if (lit > 0.7) { g.save(); g.globalAlpha = 0.35 * (lit - 0.7) / 0.3; g.fillStyle = C.lit; g.beginPath(); g.arc(x, y, 7, 0, 7); g.fill(); g.restore(); } });
+  /* 発電所 */
+  for (const n of S.plants) { const [x, y] = P(T.nodes[n].x, T.nodes[n].y); gen(g, x, y, 11, S.mode === 'dc' ? 'dc' : 'ac'); }
+  /* 縮尺 */
+  const bx = G.x0, by = h - 16; g.strokeStyle = C.sink; g.lineWidth = 2; g.beginPath(); g.moveTo(bx, by - 4); g.lineTo(bx, by); g.lineTo(bx + 0.5 * G.s, by); g.lineTo(bx + 0.5 * G.s, by - 4); g.stroke();
+  text(g, '500 m', bx + 0.5 * G.s + 6, by, { mono: true, bl: 'middle' });
+  if (w > 600) text(g, '交点を押して発電所を追加・削除', w - G.x0, by, { px: 12, col: C.ink3, al: 'right', bl: 'middle' });
+}
+/** 発電所からの道のりと家の電圧 */
+function drawScatter(g, w, h) {
+  const T = TOWN, sol = R.sol, box = { x: 54, y: 12, w: w - 70, h: h - 50 };
+  const dist = new Array(T.nodes.length).fill(0);
+  for (let n = 0; n < T.nodes.length; n++) { let m = n, d = 0; while (sol.par[m] >= 0) { d += T.step; m = sol.par[m]; } dist[n] = d; }
+  const dmax = Math.max(1, ...dist);
+  const { X, Y } = axes(g, box, [0, dmax, false], [0, 110, false], (v) => String(v), (v) => String(v), '発電所からの道のり km', '家の電圧 %');
+  g.strokeStyle = C.ink3; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(box.x, Y(90)); g.lineTo(box.x + box.w, Y(90)); g.stroke(); g.setLineDash([]);
+  text(g, '90 %', box.x + box.w - 4, Y(90) - 3, { mono: true, col: C.ink3, al: 'right', bl: 'bottom' });
+  T.houses.forEach((hh, k) => { const v = (sol.hv[k] / sol.nom) * 100; g.fillStyle = mix(C.dark, C.lit, litOf((v / 100) ** 2) * 0.85 + 0.15); g.beginPath(); g.arc(X(dist[hh.node] + hh.u * 0), Y(Math.min(110, v)), 3, 0, 7); g.fill(); });
+}
+function resultsB() {
+  const sol = R.sol, ok = sol.hv.filter((v) => v >= sol.nom * 0.9).length, mn = Math.min(...sol.hv);
+  const m = (dt, dd) => `<div class="m"><dt>${dt}</dt><dd>${dd}</dd></div>`;
+  return m('明るい家', `${ok} / ${sol.hv.length} 軒<small>電圧 90 % 以上</small>`) + m('最も暗い家', `<span class="${mn < sol.nom * 0.9 ? 'ng' : ''}">${sig(mn)} V</span><small>定格 ${sol.nom} V</small>`)
+    + m('損失', `<span class="${sol.lossFrac > 0.1 ? 'ng' : ''}">${pct(sol.lossFrac)}</span><small>${fmtP(sol.loss)}</small>`) + m('発電所', `${S.plants.length} か所<small>送り出し ${fmtV(sol.Vs)}</small>`);
+}
+
+/* ===== 案 C ===== */
+function drawOne(g, w, h, t) {
+  const o = { kind: S.ac === 'ac' ? 'ac' : 'dc', step: 'none', V: S.V, r: R.one };
+  lineFig(g, { x: 10, y: 8, w: w - 20, h: h - 16 }, o, 10 + 70 * Math.min(1, Math.sqrt(R.one.I / Math.max(R.one.I, S.P / 6600))), t, true);
+}
+function drawLossV(g, w, h) {
+  const box = { x: 54, y: 12, w: w - 70, h: h - 50 };
+  const { X, Y } = axes(g, box, [100, 1e6, true], [1e-5, 1, true], (v) => fmtV(v).replace(' ', ''), fmtPct, '送電の電圧', '損失 %');
+  const col = S.ac === 'ac' ? C.ac : C.dc, ya = (v) => Y(Math.max(1e-5, Math.min(1, v)));
+  [0, 1, 2].forEach((i) => { curve(g, R.vgrid.map((V, k) => [X(V), ya(R.vcurve[i][k])]), i === 1 ? col : mix(C.screen, col, 0.45), false, i === 1 ? 2.4 : 1.4); });
+  const lab = [`${fmtL(S.L / 10)}`, null, `${fmtL(S.L * 10)}`];
+  [0, 2].forEach((i) => { const k = R.vcurve[i].findIndex((v) => v < 1e-3); if (k > 0) text(g, lab[i], X(R.vgrid[k]) + 6, ya(R.vcurve[i][k]), { px: 12, mono: true, col: C.ink3, bl: 'middle' }); });
+  g.fillStyle = col; g.beginPath(); g.arc(X(S.V), ya(R.one.lossFrac), 5, 0, 7); g.fill();
+  text(g, `${fmtL(S.L)}・${pct(R.one.lossFrac)}`, X(S.V) + 8, ya(R.one.lossFrac) - 6, { mono: true, col: C.ink, bl: 'bottom' });
+}
+/** 今の損失のまま電圧だけ変えたら要る電線の太さ（損失は電圧の 2 乗に反比例）。3 つとも同じ縮尺 */
+function drawCircles(g, w, h) {
+  const col = S.ac === 'ac' ? C.ac : C.dc, list = [[S.V / 10, '電圧 1/10'], [S.V, '今'], [S.V * 10, '電圧 ×10']], area = h - 84, cw = (w - 20) / 3, cy = 10 + area / 2;
+  list.forEach(([V, tag], k) => {
+    const A = S.A * (S.V / V) ** 2, d = area * Math.sqrt(A / (S.A * 100)), x = 10 + cw * (k + 0.5), cur = k === 1;
+    g.fillStyle = cur ? col : C.wire; g.beginPath(); g.arc(x, cy, Math.max(1.2, d / 2), 0, 7); g.fill();
+    const dm = 2 * Math.sqrt(A / Math.PI), ds = dm < 10 ? `${sig(dm, 2)} mm` : dm < 1000 ? `${sig(dm / 10, 2)} cm` : `${sig(dm / 1000, 2)} m`, t = A * 2.7e-3;
+    text(g, tag, x, h - 70, { px: 12, col: cur ? col : C.ink3, al: 'center', bl: 'top' });
+    text(g, fmtV(V), x, h - 54, { px: 15, w: 700, mono: true, col: cur ? C.ink : C.ink2, al: 'center', bl: 'top' });
+    text(g, `直径 ${ds}`, x, h - 34, { mono: true, col: C.ink2, al: 'center', bl: 'top' });
+    text(g, `${t >= 1000 ? `${sig(t / 1000)} 千 t` : t >= 1 ? `${sig(t)} t` : `${sig(t * 1000)} kg`}/km`, x, h - 17, { px: 12, mono: true, col: C.ink3, al: 'center', bl: 'top' });
+  });
+}
+function resultsC() {
+  const o = R.one, m = (dt, dd) => `<div class="m"><dt>${dt}</dt><dd>${dd}</dd></div>`;
+  return m('電流', `<span class="${o.I > o.amp ? 'ng' : ''}">${fmtA(o.I)}</span><small>電力 ÷ 電圧・上限 ${fmtA(o.amp)}</small>`) + m('損失', o.short ? '<span class="ng">送れない</span><small>損失が送る電力以上</small>' : `<span class="${o.lossFrac > 0.1 ? 'ng' : ''}">${pct(o.lossFrac)}</span><small>${fmtP(o.loss)}</small>`)
+    + m('町の電圧', `<span class="${o.Vend < S.V * 0.9 ? 'ng' : ''}">${fmtV(o.Vend)}</span><small>送り出し ${fmtV(S.V)}</small>`) + m('電線の抵抗', `${sig(o.R)} Ω<small>往復 ${fmtL(S.L * 2)}</small>`);
+}
+
+/* ===== 案 D ===== */
+function drawWave(g, w, h, t) {
+  const half = (w - 30) / 2, rowsH = (h - 30) / 3, f = 0.5, sp = 1.6; // 見せる周波数（1 秒に 0.5 回）と窓の長さ（秒）
+  [['dc', '直流'], ['ac', '交流']].forEach(([kind, name], c) => {
+    const x0 = 10 + c * (half + 10), col = kind === 'ac' ? C.ac : C.dc;
+    text(g, name, x0 + 4, 6, { px: 14, w: 700, col, bl: 'top' });
+    const rows = [['電圧', (u) => (kind === 'ac' ? Math.SQRT2 * Math.sin(u) : 1), 1.6, '100 V', kind === 'ac' ? '山 141 V' : ''], ['電流', (u) => (kind === 'ac' ? Math.SQRT2 * Math.sin(u) : 1), 1.6, '10 A', ''], ['発熱', (u) => (kind === 'ac' ? 2 * Math.sin(u) ** 2 : 1), 2.2, '平均 1 kW', '']];
+    rows.forEach(([lab, fn, top, note, peak], r) => {
+      const y0 = 26 + r * rowsH, mid = r === 2 ? y0 + rowsH - 8 : y0 + rowsH / 2, amp = r === 2 ? (rowsH - 14) / top : (rowsH / 2 - 6) / top;
+      g.strokeStyle = C.grid; g.lineWidth = 1; g.beginPath(); g.moveTo(x0 + 40, mid); g.lineTo(x0 + half, mid); g.stroke();
+      text(g, lab, x0 + 4, mid, { px: 12, col: C.ink3, bl: 'middle' });
+      /* 実効値・平均の破線 */
+      g.strokeStyle = C.ink3; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(x0 + 40, mid - amp); g.lineTo(x0 + half, mid - amp); g.stroke(); g.setLineDash([]);
+      g.strokeStyle = col; g.lineWidth = 2; g.beginPath();
+      for (let k = 0; k <= 120; k++) { const u = k / 120, px = x0 + 40 + u * (half - 40), ph = 2 * Math.PI * f * (t - (1 - u) * sp / f); const py = mid - fn(ph) * amp; k ? g.lineTo(px, py) : g.moveTo(px, py); }
+      g.stroke();
+      if (kind === 'dc') text(g, note, x0 + half - 2, mid - amp + 3, { px: 12, mono: true, col: C.ink2, al: 'right', bl: 'top' });
+      if (peak) { g.strokeStyle = C.warn; g.setLineDash([2, 3]); g.beginPath(); g.moveTo(x0 + 40, mid - Math.SQRT2 * amp); g.lineTo(x0 + half, mid - Math.SQRT2 * amp); g.stroke(); g.setLineDash([]); text(g, peak, x0 + 44, mid - Math.SQRT2 * amp - 2, { px: 12, mono: true, col: C.warn, bl: 'bottom' }); }
+    });
+  });
+}
+function drawTrans(g, w, h, t) {
+  const ac = S.trAc === 'ac', cx0 = w / 2, cy = h / 2 - 8, cw = Math.min(200, w * 0.34), ch = h - 66, f = 0.5;
+  const lx = cx0 - cw / 2, rx = cx0 + cw / 2, ty = cy - ch / 2, by = cy + ch / 2;
+  /* 鉄心 */
+  g.strokeStyle = C.wire; g.lineWidth = 14; g.strokeRect(lx, ty, cw, ch);
+  /* 磁束の矢印（交流は向きが変わり、直流は流し始めの後は一定で何も起きない） */
+  const ph = Math.sin(2 * Math.PI * f * t), flux = ac ? ph : 1;
+  g.fillStyle = C.screen; const n = 10;
+  for (let k = 0; k < n; k++) {
+    const u = (((k / n) + (ac ? 0 : 0)) % 1), per = 2 * (cw + ch); let d = u * per, x, y, dx, dy;
+    if (d < cw) { x = lx + d; y = ty; dx = 1; dy = 0; } else if ((d -= cw) < ch) { x = rx; y = ty + d; dx = 0; dy = 1; } else if ((d -= ch) < cw) { x = rx - d; y = by; dx = -1; dy = 0; } else { d -= cw; x = lx; y = by - d; dx = 0; dy = -1; }
+    const s = 5 * Math.abs(flux), sg = Math.sign(flux) || 1;
+    g.save(); g.globalAlpha = ac ? 0.35 + 0.65 * Math.abs(flux) : 0.35; g.fillStyle = C.screen; g.beginPath(); g.moveTo(x + dx * s * sg, y + dy * s * sg); g.lineTo(x - dx * s * sg - dy * 4, y - dy * s * sg + dx * 4); g.lineTo(x - dx * s * sg + dy * 4, y - dy * s * sg - dx * 4); g.closePath(); g.fill(); g.restore();
+  }
+  /* 巻線 */
+  const coil = (x, turns, col, i) => { g.strokeStyle = col; g.lineWidth = 2.2; const top = cy - ch * 0.32, bot = cy + ch * 0.32; for (let k = 0; k < turns; k++) { const y = top + ((k + 0.5) / turns) * (bot - top); g.beginPath(); g.ellipse(x, y, 13, 3.2, 0, 0, Math.PI * 2); g.stroke(); } };
+  coil(lx, 5, ac ? C.ac : C.dc); coil(rx, 12, ac ? C.ac : C.dc);
+  /* 両側の波形 */
+  const mini = (x0, y0, ww, hh, fn, col, lab) => { g.strokeStyle = C.grid; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x0 + ww, y0); g.stroke(); g.strokeStyle = col; g.lineWidth = 2; g.beginPath(); for (let k = 0; k <= 60; k++) { const u = k / 60, p = 2 * Math.PI * f * (t - (1 - u) * 3), py = y0 - fn(p) * hh; k ? g.lineTo(x0 + u * ww, py) : g.moveTo(x0 + u * ww, py); } g.stroke(); text(g, lab, x0 + ww / 2, y0 + hh + 8, { mono: true, col: C.ink, al: 'center', bl: 'top' }); };
+  const ww = Math.min(140, lx - 40);
+  mini(lx - 26 - ww, cy, ww, 22, (p) => (ac ? Math.sin(p) : 0.7), ac ? C.ac : C.dc, ac ? '6.6 kV' : '6.6 kV');
+  mini(rx + 26, cy, ww, 22, (p) => (ac ? Math.sin(p) : 0), ac ? C.ac : C.dc, ac ? '66 kV' : '0 V');
+  text(g, '巻数 1 : 10', cx0, cy, { px: 13, col: C.ink2, al: 'center', bl: 'middle' });
+  text(g, '1 次', lx, by + 12, { px: 12, col: C.ink3, al: 'center', bl: 'top' }); text(g, '2 次', rx, by + 12, { px: 12, col: C.ink3, al: 'center', bl: 'top' });
+}
+function drawDist(g, w, h) {
+  const box = { x: 54, y: 12, w: w - 70, h: h - 50 }, pts = R.dgrid, top = Math.min(0.3, Math.max(0.05, ...pts.filter((p) => !p.dc.short).map((p) => p.dc.lossFrac)) * 1.8);
+  const { X, Y } = axes(g, box, [0, R.lmax, false], [0, top, false], (v) => String(v), (v) => `${+(v * 100).toPrecision(2)}`, '距離 km', '損失 %');
+  const yc = (v) => Y(Math.min(top, v));
+  /* 交流が送れない範囲 */
+  const bad = pts.filter((p) => p.ac.short);
+  if (bad.length) { const i0 = pts.indexOf(bad[0]), x = X(i0 > 0 ? pts[i0 - 1].L : 0); g.fillStyle = mix(C.screen, C.warn, 0.1); g.fillRect(x, box.y, box.x + box.w - x, box.h); text(g, '交流は送れない', x + 6, box.y + box.h - 6, { px: 13, w: 700, col: C.warn, bl: 'bottom' }); }
+  curve(g, pts.filter((p) => !p.ac.short).map((p) => [X(p.L), yc(p.ac.lossFrac)]), C.ac, false, 2.4);
+  curve(g, pts.map((p) => [X(p.L), yc(p.dc.lossFrac)]), C.dc, false, 2.4);
+  /* 逆転する距離 */
+  const cross = pts.find((p) => p.dc.lossFrac < p.ac.lossFrac && !p.ac.short);
+  if (cross && cross !== pts[0]) { g.strokeStyle = C.ink3; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(X(cross.L), box.y); g.lineTo(X(cross.L), box.y + box.h); g.stroke(); g.setLineDash([]); text(g, `逆転 ${Math.round(cross.L)} km`, X(cross.L) + 5, box.y + 20, { mono: true, col: C.ink2, bl: 'top' }); }
+  g.strokeStyle = C.ink2; g.setLineDash([2, 3]); g.lineWidth = 1; g.beginPath(); g.moveTo(X(S.L), box.y); g.lineTo(X(S.L), box.y + box.h); g.stroke(); g.setLineDash([]);
+  for (const [r, col] of [[R.ac, C.ac], [R.dc, C.dc]]) if (!r.short) { g.fillStyle = col; g.beginPath(); g.arc(X(S.L), yc(r.lossFrac), 4.5, 0, 7); g.fill(); }
+}
+function tableD() {
+  const a = R.ac, d = R.dc, ng = (b) => (b ? ' class="ng"' : '');
+  const why = a.hot ? '電流が上限超え' : a.volt ? '電圧を保てない' : '';
+  return `<table class="tx-tbl"><thead><tr><th></th><th>交流・三相</th><th>直流・±</th></tr></thead><tbody>
+  <tr><td>電線</td><td>${3 * S.nb} 本</td><td>${2 * S.nb} 本</td></tr>
+  <tr><td>損失</td><td${ng(a.short)}>${a.short ? '送れない' : pct(a.lossFrac)}</td><td${ng(d.short)}>${d.short ? '送れない' : pct(d.lossFrac)}</td></tr>
+  <tr><td>うち電線</td><td>${a.short ? '—' : pct(a.pLine / a.pIn)}</td><td>${pct(d.pLine / d.pIn)}</td></tr>
+  <tr><td>うち変圧器・変換所</td><td>${a.short ? '—' : pct(1 - ETA_TR ** 2)}</td><td>${pct(1 - ETA_CV ** 2)}</td></tr>
+  <tr><td>電流（1 本）</td><td${ng(a.hot)}>${fmtA(a.Imax / S.nb)}</td><td${ng(d.hot)}>${fmtA(d.I / S.nb)}</td></tr>
+  <tr><td>うち充電電流</td><td>${fmtA(a.Ic / S.nb)}</td><td>0 A</td></tr>
+  <tr><td>町の電圧</td><td${ng(a.volt)}>${fmtV(a.Vr)}</td><td>±${fmtV(d.Vr)}</td></tr>
+  </tbody></table>${why ? `<p class="tx-say" data-w="x">交流: ${why}</p>` : ''}`;
+}
+
+/* ===== しくみ（共通） ===== */
+function howto() {
+  const s = (inner) => `<svg class="tx-mini" viewBox="0 0 150 66" aria-hidden="true">${inner}</svg>`;
+  const L = [
+    ['電力 ＝ 電圧 × 電流', s('<rect class="a" x="18" y="8" width="18" height="48"/><rect class="a" x="62" y="38" width="72" height="18"/><text x="27" y="64">高い電圧</text><text x="98" y="32">低い電圧</text>'), '同じ電力なら電圧が高いほど小さな電流'],
+    ['損失 ＝ 電流² × 抵抗', s('<rect class="fh" x="14" y="27" width="122" height="12" rx="2"/><path class="k t" d="M60 20l8-6 8 6M76 20l8-6 8 6"/><text x="75" y="58">I² R</text>'), '電流が半分なら損失は 1/4'],
+    ['抵抗は長さに比例', s('<path class="k" d="M14 20H74"/><path class="k" d="M14 44H136"/><text x="96" y="24">R</text><text x="140" y="36" style="text-anchor:end">2R</text>'), '直流も交流も同じ'],
+    ['電圧 10 倍で損失 1/100', s('<path class="k t" d="M16 8V58H140"/><path class="h" d="M20 12L136 54"/><text x="110" y="24">傾き −2</text>'), '損失は電圧の 2 乗に反比例'],
+    ['変圧器', s('<circle class="a" cx="66" cy="33" r="18"/><circle class="a" cx="84" cy="33" r="18"/><path class="k" d="M8 33h40M102 33h40"/>'), '交流だけ。巻数の比で電圧を変更'],
+    ['変換所', s('<rect class="k" x="56" y="12" width="40" height="40"/><path class="k" d="M56 52L96 12"/><path class="a t" d="M60 24c3-4 6 4 9 0"/><path class="d t" d="M80 42h10"/><path class="k" d="M8 32h48M96 32h46"/>'), '直流の電圧を変える設備。1 か所で 0.7 % ほどの損失'],
+    ['実効値', s('<path class="k t" d="M10 33H140"/><path class="a" d="M10 33C25 0 40 0 47 33S70 66 84 33 107 0 121 33"/><path class="k dd t" d="M10 17H140"/><path class="h dd t" d="M10 11H140"/><text x="135" y="64" style="text-anchor:end">100 V と山 141 V</text>'), '発熱は同じ値の直流と等しく、絶縁は山に合わせる'],
+    ['充電電流', s('<circle class="k" cx="40" cy="33" r="22"/><circle class="fa" cx="40" cy="33" r="8"/><path class="k t" d="M78 33h62M96 22v22M104 22v22"/><text x="118" y="60">C</text>'), 'ケーブルは静電容量が大きく、交流では充電のための電流が流れ続ける'],
+  ];
+  return pnl('送電のしくみ', `<ol class="tx-how">${L.map(([hh, fig, d], k) => `<li><h3><b>${k + 1}</b>${hh}</h3>${fig}<p>${d}</p></li>`).join('')}</ol>`, '', 'tx-howp');
+}
+
+/* ===== 画面の案 ===== */
+const resP = (inner) => pnl('結果', inner);
+const LAYOUT = {
+  A: () => `<div class="tx-grid"><div class="tx-main">${pnl('送電線', `${cv('rows', 'tx-hRows', '4 つの方式の送電線。電流の粒・電線の熱・町の明かり')}${legend([[C.dc, '直流'], [C.ac, '交流'], [C.hot, '電線の熱']])}`)}${pnl('距離と損失', `${cv('ldist', 'tx-hG', '距離と損失の割合のグラフ')}${legend([[C.dc, '直流・そのまま', true], [C.ac, '交流・そのまま', true], [C.ac, '交流・変圧器'], [C.dc, '直流・変換所']])}`)}</div>
+    <div class="tx-side">${resP('<div data-res></div>')}${pnl('送電', `<div class="ptab">${scRow('P', '送る電力', 'W', '<i>P</i>')}${scRow('L', '距離', 'km', '<i>L</i>')}${scRow('A', '電線の太さ', 'mm²', '<i>A</i>')}</div>`)}${pnl('電圧', `<div class="ptab">${scRow('Vlo', '発電の電圧', 'V')}${scRow('Vhi', '送電の電圧', 'V')}</div>`)}</div>${howto()}</div>`,
+  B: () => `<div class="tx-grid"><div class="tx-main">${pnl('町', `<div class="tx-tools"><div class="seg" role="group" aria-label="方式"><button type="button" data-set="mode" data-v="dc">直流 110 V</button><button type="button" data-set="mode" data-v="ac0">交流 110 V</button><button type="button" data-set="mode" data-v="ac">交流 6.6 kV と変圧器</button></div><button type="button" class="chip" data-act="plants">発電所を 1 か所に</button></div>${cv('map', 'tx-hMap tx-click', '町の地図。家の明かりと電線の熱')}${legend([[C.lit, '明るい家'], [C.dark, '暗い家'], [C.hot, '電線の熱'], [C.ac, '柱上変圧器']])}`)}${pnl('道のりと電圧', cv('scat', 'tx-hScat', '発電所からの道のりと家の電圧'))}</div>
+    <div class="tx-side">${resP('<dl class="metrics tx-res" data-res></dl>')}${pnl('配電', `<div class="ptab">${scRow('Ab', '電線の太さ', 'mm²', '<i>A</i>')}${scRow('Ph', '1 軒の電力', 'W')}</div>`)}</div>${howto()}</div>`,
+  C: () => `<div class="tx-grid"><div class="tx-main">${pnl('送電線', `<div class="tx-tools">${chips('V', LISTS.V.map((v) => [v, fmtV(v)]), 'tx-vchips')}</div>${cv('one', 'tx-hOne', '送電線の電流の粒と電線の熱')}${say}`)}${pnl('電圧と損失', `${cv('lossv', 'tx-hG', '送電の電圧と損失の割合のグラフ')}`)}${pnl('同じ損失にする電線の太さ', cv('circ', 'tx-hCirc', '電圧ごとの同じ損失になる電線の断面'))}</div>
+    <div class="tx-side">${resP('<dl class="metrics tx-res" data-res></dl>')}${pnl('送電', `<div class="ptab">${segRow('ac', '方式', [['dc', '直流'], ['ac', '交流']])}${scRow('P', '送る電力', 'W', '<i>P</i>')}${scRow('L', '距離', 'km', '<i>L</i>')}${scRow('A', '電線の太さ', 'mm²', '<i>A</i>')}</div>`)}</div>${howto()}</div>`,
+  D: () => `<div class="tx-grid"><div class="tx-main"><div class="tx-tools">${chips('scen', Object.entries(SCEN).map(([k, s]) => [k, s.n]))}</div>${pnl('距離と損失', `${cv('dist', 'tx-hG', '三相の交流と直流の距離と損失')}${legend([[C.ac, '交流・三相'], [C.dc, '直流・±']])}`)}<div class="tx-c2">${pnl('同じ実効値の波形', cv('wave', 'tx-hWave', '直流と交流の電圧・電流・発熱の波形'))}${pnl('変圧器', cv('trans', 'tx-hTr', '変圧器の鉄心の磁束と両側の電圧'), '<div class="seg" role="group" aria-label="流す電気"><button type="button" data-set="trAc" data-v="ac">交流</button><button type="button" data-set="trAc" data-v="dc">直流</button></div>')}</div></div>
+    <div class="tx-side">${resP('<div data-res></div>')}${pnl('送電', `<div class="ptab">${segRow('kind', '線', [['oh', '架空線'], ['cable', 'ケーブル']])}${scRow('P', '送る電力', 'W', '<i>P</i>')}${scRow('L', '距離', 'km', '<i>L</i>')}${scRow('Vd', '電圧', 'V', '<i>V</i>')}${scRow('A', '電線の太さ', 'mm²', '<i>A</i>')}${scRow('nb', '1 相の電線', '本')}</div>`)}</div>${howto()}</div>`,
+};
+
+/* ===== 同期 ===== */
+function sync() {
+  for (const b of $$('[data-set]')) b.setAttribute('aria-pressed', String(S[b.dataset.set]) === b.dataset.v);
+  for (const e of $$('[data-sc]')) {
+    const k = e.dataset.sc, s = SC[k], v = s.get();
+    e.querySelector('.sc-v').textContent = (scFmt[k] ?? String)(v);
+    e.querySelector('.sc-f').style.cssText = `left:0;width:${(Math.max(0, s.list.indexOf(v)) / (s.list.length - 1)) * 100}%`;
+  }
+  const subs = {};
+  subs.A = `${sig(rKm(S.A))} Ω/km`;
+  subs.Ab = `銅・${sig(rKm(S.Ab, 'cu'))} Ω/km`;
+  subs.Vd = '直流は ±';
+  subs.P = S.opt === 'A' || S.opt === 'C' ? `${sig(S.P / 3e3)} 軒ほど` : '';
+  for (const e of $$('[data-sub]')) e.textContent = subs[e.dataset.sub] ?? '';
+  const el = $('[data-res]');
+  if (el) el.innerHTML = S.opt === 'A' ? tableA() : S.opt === 'B' ? resultsB() : S.opt === 'C' ? resultsC() : tableD();
+  const sy = $('[data-say]');
+  if (sy && S.opt === 'C') {
+    if (R.prev && R.prev.V !== S.V) { const r = S.V / R.prev.V; sy.textContent = `電圧 ${ratio(r)} → 電流 ${ratio(R.one.I / R.prev.I)} → 損失 ${ratio(R.one.loss / R.prev.loss)}`; }
+    else sy.textContent = '電圧を選んで比較';
+  }
+}
+/* ===== 描画 ===== */
+function draw() {
+  const t = S.t;
+  for (const c of $$('canvas[data-cv]')) {
+    if (!c.clientWidth) continue;
+    const { g, w, h } = fit(c), k = c.dataset.cv;
+    if (k === 'rows') drawRows(g, w, h, t); else if (k === 'ldist') drawLossDist(g, w, h);
+    else if (k === 'map') drawMap(g, w, h, t); else if (k === 'scat') drawScatter(g, w, h);
+    else if (k === 'one') drawOne(g, w, h, t); else if (k === 'lossv') drawLossV(g, w, h); else if (k === 'circ') drawCircles(g, w, h);
+    else if (k === 'wave') drawWave(g, w, h, t); else if (k === 'trans') drawTrans(g, w, h, t); else if (k === 'dist') drawDist(g, w, h);
+  }
+}
+const ANIM = new Set(['rows', 'one', 'wave', 'trans']);
+function tick(now) {
+  const dt = Math.min(0.1, (now - (S.last || now)) / 1000); S.last = now; S.t += dt;
+  for (const c of $$('canvas[data-cv]')) { if (!ANIM.has(c.dataset.cv) || !c.clientWidth) continue; const { g, w, h } = fit(c), k = c.dataset.cv; if (k === 'rows') drawRows(g, w, h, S.t); else if (k === 'one') drawOne(g, w, h, S.t); else if (k === 'wave') drawWave(g, w, h, S.t); else drawTrans(g, w, h, S.t); }
+  requestAnimationFrame(tick);
+}
+
+/* ===== 組み立てと操作 ===== */
+function applyScen(k) { const s = SCEN[k]; Object.assign(S, { scen: k, P: s.P, L: s.L, Vd: s.Vd, A: s.A, nb: s.nb, kind: s.kind }); }
+function build() {
+  Object.assign(S, DEF[S.opt]);
+  if (S.opt === 'D') applyScen(S.scen);
+  if (S.opt === 'B') S.plants = [TOWN.id(8, 5)];
+  R.prev = null; recompute();
+  $('#main').innerHTML = LAYOUT[S.opt]();
+  for (const b of $$('[data-opt]')) b.setAttribute('aria-pressed', b.dataset.opt === S.opt);
+  sync(); draw();
+}
+function change(fn) {
+  const prev = S.opt === 'C' && R.one ? { V: S.V, I: R.one.I, loss: R.one.loss } : null;
+  fn(); recompute(); if (prev) R.prev = prev; sync(); draw();
+}
+document.addEventListener('click', (e) => {
+  const o = e.target.closest('[data-opt]'); if (o) { S.opt = o.dataset.opt; build(); return; }
+  const b = e.target.closest('[data-set]');
+  if (b) {
+    const k = b.dataset.set, v = b.dataset.v;
+    if (k === 'trAc') { S.trAc = v; sync(); return; }
+    if (k === 'scen') { change(() => applyScen(v)); return; }
+    change(() => { S[k] = Object.hasOwn(LISTS, k) ? +v : v; if (S.opt === 'D' && ['kind'].includes(k)) S.scen = ''; }); return;
+  }
+  const a = e.target.closest('.sc-a'); if (a) { const k = a.closest('[data-sc]').dataset.sc; change(() => { scStep(k, +a.dataset.d); if (S.opt === 'D') S.scen = ''; }); return; }
+  const act = e.target.closest('[data-act]'); if (act && act.dataset.act === 'plants') { change(() => { S.plants = [TOWN.id(8, 5)]; }); return; }
+  const mp = e.target.closest('[data-cv=map]');
+  if (mp && drawMap.geom) {
+    const r = mp.getBoundingClientRect(), G = drawMap.geom, x = (e.clientX - r.left - G.x0) / G.s, y = (e.clientY - r.top - G.y0) / G.s;
+    const i = Math.round(x / TOWN.step), j = Math.round(y / TOWN.step);
+    if (i < 0 || j < 0 || i >= TOWN.nx || j >= TOWN.ny) return;
+    const n = TOWN.id(i, j);
+    change(() => { if (S.plants.includes(n)) { if (S.plants.length > 1) S.plants = S.plants.filter((p) => p !== n); } else if (S.plants.length < 8) S.plants = [...S.plants, n]; });
+  }
+});
+document.addEventListener('keydown', (e) => {
+  const sc = e.target.closest?.('[data-sc]'); if (!sc || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+  e.preventDefault(); change(() => scStep(sc.dataset.sc, e.key === 'ArrowRight' ? 1 : -1));
+});
+document.addEventListener('pointerdown', (e) => {
+  const sc = e.target.closest('.sc'); if (!sc || e.target.closest('.sc-a')) return;
+  const k = sc.dataset.sc, s = SC[k], r = sc.getBoundingClientRect();
+  const mv = (ev) => { const i = Math.round(Math.max(0, Math.min(1, (ev.clientX - r.left - 20) / (r.width - 40))) * (s.list.length - 1)); if (s.list[i] !== s.get()) change(() => { s.set(s.list[i]); if (S.opt === 'D') S.scen = ''; }); };
+  const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); };
+  addEventListener('pointermove', mv); addEventListener('pointerup', up);
+});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { readColors(); sync(); draw(); });
+addEventListener('resize', () => draw());
+
+/* ===== 起動 ===== */
+$('#rv').innerHTML = Object.entries(OPTS).map(([k, t]) => `<button type="button" data-opt="${k}"><b>案 ${k}</b>${t}</button>`).join('');
+readColors(); build(); requestAnimationFrame(tick);
+</script>
+</body></html>
