@@ -392,7 +392,7 @@ export const TOOLS: Tool[] = [
     t: '論理ゲート',
     d: 'ゲートと回路の入力を切り替えて真理値表と見比べます。',
     ic: 'lg',
-    r: ['karnaugh', 'relay-logic', 'cpu', 'spi'],
+    r: ['karnaugh', 'state-machine', 'relay-logic', 'spi'],
     k: 'logic gate ロジック 論理回路 デジタル回路 digital and or not nand nor xor xnor 論理積 論理和 否定 排他的論理和 真理値表 truth table 論理式 ブール代数 boolean ド・モルガン de morgan 万能ゲート 半加算器 全加算器 加算器 adder マルチプレクサ multiplexer デコーダ decoder 比較器 comparator パリティ parity 多数決 majority ラッチ latch sr ラッチ d ラッチ フリップフロップ flip-flop リングオシレータ ring oscillator タイミングチャート timing chart 伝搬遅延 propagation delay ハザード hazard グリッチ glitch mil 記号 jis 記号 ieee 91',
   },
   {
@@ -410,7 +410,7 @@ export const TOOLS: Tool[] = [
     t: 'カルノー図',
     d: '真理値表から最小の論理式と回路を求めます。',
     ic: 'km',
-    r: ['logic-gates', 'relay-logic', 'cpu', 'regex'],
+    r: ['logic-gates', 'state-machine', 'cpu', 'regex'],
     k: 'karnaugh map k-map カルノーマップ ベイチ図 veitch 真理値表 truth table 論理式 簡単化 最小化 minimization 論理圧縮 ブール代数 boolean 論理回路 デジタル回路 積和形 和積形 sop pos 主加法標準形 主乗法標準形 最小項 最大項 minterm maxterm 主項 必須主項 prime implicant クワイン・マクラスキー quine-mccluskey ペトリック petrick ドントケア dont care 不定 グレイコード gray code nand nor ハザード hazard 7 セグメント 全加算器',
   },
   {
@@ -430,6 +430,15 @@ export const TOOLS: Tool[] = [
     ic: 'ct',
     r: ['logic-gates', 'pendulum-clock', 'jjy', 'crystal-oscillator'],
     k: 'counter カウンター 分周 分周器 frequency divider 2 分周 プリスケーラ prescaler リプルカウンタ ripple counter 非同期カウンタ asynchronous counter 2 進カウンタ binary counter 10 進カウンタ decade counter bcd 6 進 24 進 t フリップフロップ t flip-flop トグル toggle 水晶 水晶振動子 クオーツ quartz crystal 32768 32.768 khz 音叉 腕時計 デジタル時計 clock 7 セグメント seven segment 桁上げ carry 74hc4060 74hc390 4060',
+  },
+  {
+    id: 'state-machine',
+    c: '論理回路',
+    t: 'ステートマシン',
+    d: '機械の状態が入力と時間で移るようすを見ます。',
+    ic: 'sm',
+    r: ['logic-gates', 'cpu', 'relay-logic', 'regex'],
+    k: 'state machine finite state machine fsm 有限状態機械 有限オートマトン automaton 状態遷移図 state diagram 状態遷移表 state table 順序回路 sequential circuit ムーア型 ミーリ型 moore mealy フリップフロップ flip-flop 押しボタン式信号機 歩行者信号 踏切 改札 自動ドア 駐車場 ゲート エレベータ 自動販売機 自販機 洗濯機 電子レンジ 扇風機 ウインカー ハザード ストップウォッチ カメラ シャッター 半押し タイマ',
   },
 
   {

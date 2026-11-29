@@ -99,6 +99,8 @@ const ctPress = (e: number, ks: number[]) =>
   return 1; })()`;
 put(['counter'], { js: ctPress(6, [12]), dur: 15 });
 put(['counter-tick'], { page: 'counter', js: ctPress(0, [13, 14, 15]), dur: 15 });
+/* 音は初めから入で、最初の操作（図を押す）で鳴り始める。全体の大きさは 場面の通しで決めたので、既定の場面（押しボタン式信号機）だけでは小さめに出る */
+put(['state-machine'], { click: ['#sm-sd'], dur: 30 });
 
 /* ---------- ページへ入れる計測 ---------- */
 const PROC = `${kWeight.toString()}

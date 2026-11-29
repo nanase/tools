@@ -1,0 +1,113 @@
+/* ステートマシンのページ。--sm-on 今の状態とたどった矢印（論理ゲートの 1 の色）・--sm-on-soft その地・--sm-tbg 状態遷移図の地 */
+:root{--sm-on:#d9480f;--sm-on-soft:#fbe3d3;--sm-tbg:#fff;}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--sm-on:#ff8a4c;--sm-on-soft:#4a2a18;--sm-tbg:var(--screen);}}
+:root[data-theme="dark"]{--sm-on:#ff8a4c;--sm-on-soft:#4a2a18;--sm-tbg:var(--screen);}
+
+/* 並び: PC は左に場面、右に状態遷移図。スマートフォンは場面 → 状態遷移図 */
+.sm-grid{grid-template-areas:"scn" "sd" "how" "thy"}
+.sm-a-scn{grid-area:scn}.sm-a-sd{grid-area:sd}.sm-a-how{grid-area:how}
+.sm-grid>.a-thy{grid-area:thy}
+@media (min-width:860px){
+  .sm-grid{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-areas:"scn sd" "how how" "thy thy";align-items:start}
+}
+
+/* 右上の「自動」と「音」 */
+.sm-tgs{display:inline-flex;gap:6px}
+
+/* 場面の選択: 今の場面の 1 ボタンと、押すと重なって出るカードの一覧 */
+.sm-pk{position:relative;margin:0 0 10px}
+.sm-pkb{display:inline-flex;align-items:center;gap:10px;max-width:100%;min-height:44px;padding:4px 12px 4px 8px;border:1px solid var(--line-2);border-radius:4px;background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.sm-pkb:hover{border-color:var(--ink-3)}
+.sm-pkb[aria-expanded="true"]{border-color:var(--ink)}
+.sm-pkt{display:flex;flex-direction:column;min-width:0;line-height:1.25}
+.sm-pkt small{font-size:12px;color:var(--ink-3)}
+.sm-pkt b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sm-pkv{flex:none;width:12px;height:12px;margin-left:4px;fill:none;stroke:var(--ink-3);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.sm-sic{flex:none;width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.sm-menu{position:absolute;z-index:20;left:0;top:calc(100% + 6px);width:min(560px,calc(100vw - 32px));padding:10px 12px 12px;border:1px solid var(--line-2);border-radius:6px;background:var(--surface);box-shadow:0 8px 24px rgb(0 0 0 / .18)}
+.sm-menu[hidden]{display:none}
+.sm-mg+.sm-mg{margin-top:8px}
+.sm-mh{margin:0 0 4px;font-size:12px;font-weight:700;color:var(--ink-3)}
+.sm-mc{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px}
+.sm-card{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px 6px;border:1px solid var(--line);border-radius:4px;background:none;color:var(--ink-2);font:inherit;font-size:12.5px;line-height:1.3;text-align:center;cursor:pointer}
+.sm-card:hover{border-color:var(--ink-3);color:var(--ink)}
+.sm-card[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);color:var(--ink)}
+@media (max-width:560px){.sm-mc{grid-template-columns:repeat(3,minmax(0,1fr))}.sm-menu{width:calc(100vw - 52px)}}
+
+/* 入力のボタン */
+.sm-evs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.sm-evs .tg{font-family:var(--sans);font-size:13px}
+.sm-evs .tg.fl{animation:sm-fl .5s}
+.sm-evs .tg.nc{animation:sm-nc .5s}
+@keyframes sm-fl{0%{background:var(--sm-on-soft);border-color:var(--sm-on)}100%{background:var(--surface)}}
+@keyframes sm-nc{0%{border-color:var(--warn);color:var(--warn)}20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}100%{transform:none}}
+
+/* 状態遷移図 */
+.sm-lgd{display:inline-flex;align-items:center;gap:4px}
+.sm-lgd svg{width:22px;height:8px;margin-left:6px}
+.sm-lgd svg path{fill:none;stroke:var(--ink-3);stroke-width:1.6}
+.sm-lgd svg path+path{fill:var(--ink-3);stroke:none}
+.sm-lgd svg path.d{stroke-dasharray:4 3}
+.sm-sdw{background:var(--sm-tbg);border:1px solid var(--line);border-radius:3px;user-select:none;-webkit-user-select:none}
+.sm-sd{display:block;width:100%;height:auto;overflow:visible}
+.sm-sd .se{fill:none;stroke:var(--ink-3);stroke-width:1.8}
+.sm-sd .se.tm{stroke-dasharray:6 4}
+.sm-sd .se.go{stroke:var(--sm-on);stroke-width:3}
+.sm-sd .ahp{fill:var(--ink-3)}
+.sm-sd .ahg{fill:var(--sm-on)}
+.sm-sd .sel{font:500 13px var(--sans);fill:var(--ink-2);paint-order:stroke;stroke:var(--sm-tbg);stroke-width:5px;stroke-linejoin:round}
+.sm-sd .sel.go{fill:var(--sm-on);font-weight:700}
+.sm-sd .ssc{fill:var(--surface);stroke:var(--ink-2);stroke-width:2}
+.sm-sd .ssr{fill:none;stroke:none}
+.sm-sd .ssn{font:700 15px var(--sans);fill:var(--ink)}
+.sm-sd .ss.now .ssc{fill:var(--sm-on);stroke:var(--sm-on)}
+.sm-sd .ss.now .ssn{fill:#fff}
+.sm-sd .ss.now .ssr{stroke:var(--sm-on);stroke-width:3;opacity:.3}
+.sm-sd .tmr{fill:none;stroke:var(--sm-on);stroke-width:4;stroke-linecap:round;visibility:hidden}
+.sm-sd .ncl{font:700 13px var(--sans);fill:var(--warn);paint-order:stroke;stroke:var(--sm-tbg);stroke-width:5px;visibility:hidden}
+:root[data-theme="dark"] .sm-sd .ss.now .ssn{fill:#121517}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sm-sd .ss.now .ssn{fill:#121517}}
+:root:not([data-theme="dark"]) .sm-sd .ss:not(.now) .ssc{fill:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sm-sd .ss:not(.now) .ssc{fill:var(--surface)}}
+.sm-sbar{margin:10px 0 0}
+.sm-sbar .hw{text-align:left}
+.sm-sbar .sm-now{font:700 15px var(--sans);color:var(--ink)}
+.sm-sbar .sm-ev{font:600 13px var(--sans);color:var(--sm-on)}
+.sm-sbar .sm-nc{font:700 13px var(--sans);color:var(--warn);visibility:hidden}
+@media (max-width:560px){
+  .sm-sd .ssn{font-size:17px}
+  .sm-sd .sel{font-size:17px}
+}
+
+/* 場面の絵。絵の中身の CSS は場面が持ち（art-*.ts の css）、選んだ場面の分だけ #sm-scss に入れる */
+.sm-scn svg{display:block;width:100%;height:auto;border-radius:3px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.sm-scn .hit{cursor:pointer}
+.sm-scn .hit:focus{outline:none}
+/* サイト共通の短い class（.ic カードの図柄・.led ランプ・.sw 凡例の線・.gl 罫線・.rb 上部バーのボタン）が場面の絵の同じ名前の部品に効き、
+   四角が広がったり線が付いたりしないよう打ち消す。:where で詳細度を 0 にし、場面の絵の CSS（.sc-<id> …）が勝つようにする */
+.sm-scn :where(.ic,.led,.sw,.rb){width:auto;height:auto;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:inherit;cursor:inherit}
+.sm-scn :where(.gl){stroke:none}
+
+/* しくみの小さな図 */
+.sm-mini{display:block;width:100%;height:auto;max-height:96px}
+.sm-mini .hs{fill:var(--surface);stroke:var(--ink-2);stroke-width:1.6}
+.sm-mini .hs.on{fill:var(--sm-on);stroke:var(--sm-on)}
+.sm-mini .ha{fill:none;stroke:var(--ink-3);stroke-width:1.5}
+.sm-mini .ha.hd{stroke-dasharray:5 3}
+.sm-mini .hah{fill:var(--ink-3)}
+.sm-mini .ht{font:600 13px var(--sans);fill:var(--ink-2)}
+.sm-mini .ht.on{fill:#fff}
+.sm-mini .ht.nc{fill:var(--warn)}
+.sm-mini .hring{fill:none;stroke:var(--sm-on);stroke-width:3}
+.sm-mini .hx{stroke:var(--warn);stroke-width:2.5}
+.sm-mini .gb{fill:var(--surface);stroke:var(--ink);stroke-width:1.4}
+.sm-mini .hw2{fill:none;stroke:var(--ink-3);stroke-width:1.5}
+.sm-mini .hw2.on{stroke:var(--sm-on)}
+:root[data-theme="dark"] .sm-mini .ht.on{fill:#121517}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sm-mini .ht.on{fill:#121517}}
+
+/* 動作原理と式の否定の上線 */
+math .sm-ov{border-top:.065em solid currentColor;padding-top:.1em;margin-inline:.05em}
+
+/* しくみはスマートフォンでも 2 列 */
+#sm-how{--how-min:140px}
