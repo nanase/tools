@@ -1,0 +1,10 @@
+const {Sim}=require('./sim4.js');
+function corners(v){const L=v.ty.len,W=v.ty.wid,hx=v.hx,hy=v.hy,lx=hy,ly=-hx; const f={x:v.fx,y:v.fy}; return [[0,W/2],[0,-W/2],[-L,-W/2],[-L,W/2]].map(([a,b])=>({x:f.x+hx*a+lx*b,y:f.y+hy*a+ly*b}));}
+function sat(A,B){ for(const P of [A,B]) for(let i=0;i<4;i++){const p=P[i],q=P[(i+1)%4]; const nx=-(q.y-p.y), ny=q.x-p.x; let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9; for(const c of A){const d=c.x*nx+c.y*ny; a0=Math.min(a0,d);a1=Math.max(a1,d);} for(const c of B){const d=c.x*nx+c.y*ny; b0=Math.min(b0,d);b1=Math.max(b1,d);} const n=Math.hypot(nx,ny); if(a1<b0+0.15*n||b1<a0+0.15*n) return false;} return true; }
+const cases=process.argv[2]?[[process.argv[2],JSON.parse(process.argv[3]||'{}')]]:[['cross',{ctrl:'major'}],['cross',{ctrl:'equal'}],['cross',{ctrl:'sig'}],['cross',{ctrl:'sig',lanes:'1b'}],['cross',{ctrl:'sig',lanes:'2'}],['cross',{ctrl:'arrow',lanes:'2b'}],['cross',{ctrl:'major',lanes:'2b'}],['tee',{ctrl:'major',lanes:'2'}],['tee',{ctrl:'sig'}],['five',{ctrl:'sig'}],['five',{ctrl:'major'}],['round',{}],['round',{ringPri:false}],['ic',{}],['ic',{term:'sig'}],['ic',{term:'round'}],['cross',{ctrl:'major',lanes:'1b'}]];
+for(const [id,o] of cases){ const s=new Sim(id,{bus:0.15,...o},+(process.env.SEED||11)); let col=0, ex=[], maxw=0;
+ for(let i=0;i<6000;i++){ s.step(0.1); if(i%5) continue;
+  const cs=s.vs.map(v=>({v,c:corners(v)}));
+  for(let a=0;a<cs.length;a++) for(let b=a+1;b<cs.length;b++){ const A=cs[a],B=cs[b]; if(A.v.link.lv!==B.v.link.lv) continue; if(Math.abs(A.v.fx-B.v.fx)>15||Math.abs(A.v.fy-B.v.fy)>15) continue; if(sat(A.c,B.c)){col++; if(ex.length<4) ex.push(`t${s.t.toFixed(1)} ${A.v.id}${A.v.type[0]}@${A.v.link.id}${A.v.link.box?'b':''} ${B.v.id}${B.v.type[0]}@${B.v.link.id}${B.v.link.box?'b':''}`);} }
+  for(const v of s.vs) maxw=Math.max(maxw,v.wt); }
+ const st=s.stats(); let lc=0; console.log(id,JSON.stringify(o),'flow',st.flow.toFixed(0),'/',st.demand,'delay',st.delay.toFixed(1),'maxWait',maxw.toFixed(0),'collisions',col, ex.join(' | ')); }
