@@ -19,6 +19,12 @@ const YH = 0.3,
   HZ_DAMP = 0.3;
 /** ハンマーの当たり方のむら（弦ごとの振幅のばらつきの幅） */
 const IRREG = 0.1;
+/**
+ * ユニゾンの弦ごとの非調和性係数のばらつきの幅（比）。弦の寸法がわずかに違うとする。すべての弦の非調和性が
+ * 同じだと、調律のずれで生じるうなりの速さが部分音の周波数に比例してそろい、フランジャーのように動く
+ * うねりに聞こえる。ばらつかせると部分音ごとのうなりの速さがそろわなくなる（強打の聴き比べで選んだ値）
+ */
+const B_VAR = 0.02;
 /** 共鳴する弦を探す幅 [Hz]、部分音ごとの数の上限、ほかの鍵の弦との結合の弱まり（転送アドミタンスの比） */
 const SYM_BW = 2.5,
   SYM_N = 3,
@@ -131,11 +137,13 @@ export function makePiano(spec: PianoSpec, fs: number): Piano {
       sg: Float64Array[] = [];
     for (let j = 0; j < s.ns; j++) {
       const r = 2 ** (cents[j] / 1200),
+        /* 弦ごとの非調和性（第 1 部分音の高さは変えない） */
+        Bj = s.ns > 1 ? B * (1 + B_VAR * (2 * hash(k + 500, j) - 1)) : B,
         wj = new Float64Array(N),
         sj = new Float64Array(N);
       for (let i = 0; i < N; i++) {
         const n = i + 1,
-          f = n * f0 * r * Math.sqrt(1 + B * n * n);
+          f = n * f0 * r * Math.sqrt(((1 + Bj * n * n) / (1 + Bj)) * (1 + B));
         wj[i] = 2 * Math.PI * f;
         sj[i] = (etaOf(s, n, f) * wj[i]) / 2;
       }
@@ -212,29 +220,36 @@ const SOFT_LOG: readonly [number, number][] = [
   [96, 0],
   [108, 0],
 ];
+/**
+ * 強く打つとき、SOFT_LOG の柔らかくする補正を戻す速さの範囲 [m/s]。mf（2.5 m/s）までは補正のまま、
+ * ff（6 m/s）で補正をなくす。補正のままの ff の低音は、録音より硬さの足りない音だった（強打の聴き比べで選んだ）
+ */
+const HARD_V0 = 2.5,
+  HARD_V1 = 6;
 /** [鍵, log10 の倍率] の表を、鍵の間で直線でつないだ倍率 */
-const keyScale = (tab: readonly [number, number][], key: number): number => {
+const keyScale = (tab: readonly [number, number][], key: number, k = 1): number => {
   let i = 0;
   while (i < tab.length - 2 && key > tab[i + 1][0]) i++;
   const [k0, a0] = tab[i],
     [k1, a1] = tab[i + 1],
     u = Math.min(1, Math.max(0, (key - k0) / (k1 - k0)));
-  return 10 ** (a0 + (a1 - a0) * u);
+  return 10 ** (k * (a0 + (a1 - a0) * u));
 };
 
 /**
  * 鍵ごとのハンマー（Stulov の鍵盤全体の近似式。n は鍵の番号 1〜88）: 質量 m = 11.074 − 0.074n + 0.0001n² [g]、
  * 指数 p = 3.7 + 0.015n、硬さ Q₀ = 183 e^{0.045n} [N/mm^p]（弦に当たるときの補正 FELT_LOG と、録音に合わせる補正 SOFT_LOG を掛ける）、
  * ヒステリシス α = 248 + 1.83n − 0.055n² [µs]（高音で負になるので 30 µs を下限とする）。hard は硬さに掛ける
- * 倍率（整音）。幅は概数
+ * 倍率（整音）。v は打つ速さ [m/s] で、HARD_V0 より速いと SOFT_LOG の補正を弱める。幅は概数
  */
-export function hammerOf(key: number, hard = 1): Omit<HammerSpec, 'v'> {
+export function hammerOf(key: number, hard = 1, v = 0): Omit<HammerSpec, 'v'> {
   const n = key - KEY_LO + 1,
-    p = 3.7 + 0.015 * n;
+    p = 3.7 + 0.015 * n,
+    soft = 1 - Math.min(1, Math.max(0, (v - HARD_V0) / (HARD_V1 - HARD_V0)));
   return {
     m: (11.074 - 0.074 * n + 0.0001 * n * n) * 1e-3,
     p,
-    K: 183 * Math.exp(0.045 * n) * keyScale(FELT_LOG, key) * keyScale(SOFT_LOG, key) * hard * 1000 ** p,
+    K: 183 * Math.exp(0.045 * n) * keyScale(FELT_LOG, key) * keyScale(SOFT_LOG, key, soft) * hard * 1000 ** p,
     alpha: Math.max(30, 248 + 1.83 * n - 0.055 * n * n) * 1e-6,
     w: (10 - (6 * (n - 1)) / 87) * 1e-3,
   };
@@ -325,7 +340,7 @@ export function strikeKey(P: Piano, sp: StrikeSpec, fs: number, known?: Contact)
     km = P.keys[ki],
     s = km.s,
     N = km.N,
-    hs: HammerSpec = { ...hammerOf(sp.key, P.spec.hard * (sp.soft ? 0.75 : 1)), v: sp.v },
+    hs: HammerSpec = { ...hammerOf(sp.key, P.spec.hard * (sp.soft ? 0.75 : 1), sp.v), v: sp.v },
     /* 打つ弦（ソフトペダルなら 3 本弦は 2 本、2 本弦は 1 本） */
     struck = Array.from({ length: s.ns }, (_, j) => !(sp.soft && s.ns > 1 && j === s.ns - 1)),
     nStruck = struck.filter(Boolean).length,
