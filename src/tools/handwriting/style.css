@@ -1,0 +1,90 @@
+/* 手書き文字認識。散布図の文字の 12 色（--hw-0〜11）はこのページだけの色で、0〜7 はクラスタリングの 8 色と同じ並び */
+:root{--hw-0:#0a6e8a;--hw-1:#c0640a;--hw-2:#a03c8c;--hw-3:#2e8b2e;--hw-4:#5a55d0;--hw-5:#b3123f;--hw-6:#00907a;--hw-7:#9a6c00;--hw-8:#7a4e24;--hw-9:#1f5fa8;--hw-10:#6a7a10;--hw-11:#c2416e}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--hw-0:#52c4dd;--hw-1:#ff9d5c;--hw-2:#e58ad6;--hw-3:#6fd46f;--hw-4:#a9a4ff;--hw-5:#ff6f8c;--hw-6:#d8c23a;--hw-7:#3fd0a8;--hw-8:#d9a46a;--hw-9:#7fb2ff;--hw-10:#c4d65a;--hw-11:#ff9ec0}}
+:root[data-theme="dark"]{--hw-0:#52c4dd;--hw-1:#ff9d5c;--hw-2:#e58ad6;--hw-3:#6fd46f;--hw-4:#a9a4ff;--hw-5:#ff6f8c;--hw-6:#d8c23a;--hw-7:#3fd0a8;--hw-8:#d9a46a;--hw-9:#7fb2ff;--hw-10:#c4d65a;--hw-11:#ff9ec0}
+
+/* PC は 手書き | 認識結果 の下に学習データ・しくみ・動作原理と式 */
+.hw-grid{align-content:start;grid-template-areas:"pad" "res" "data" "how" "thy"}
+.hw-a-pad{grid-area:pad}.hw-a-res{grid-area:res}.hw-a-data{grid-area:data}.hw-a-how{grid-area:how}.hw-grid .a-thy{grid-area:thy}
+@media (min-width:720px){.hw-grid{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"pad res" "data data" "how how" "thy thy"}}
+
+/* 手書きの升目（16 px のマスが 16×16。縮めた絵のマスと同じ） */
+.hw-pad{width:256px;height:256px;margin:0 auto;border:1px solid var(--line-2);border-radius:3px;touch-action:none;
+  background-color:var(--screen);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:16px 16px;background-position:-1px -1px}
+.hw-pad canvas{display:block;width:256px;height:256px;cursor:crosshair}
+.hw-teach{display:flex;gap:8px;align-items:flex-start;width:256px;margin:12px auto 0}
+.hw-rl{flex:none;padding-top:6px;font-size:12.5px;color:var(--ink-3)}
+.hw-chips{margin-top:0}
+.hw-chips .chip{min-width:30px;color:var(--ink);font-size:14px;font-weight:700}
+.hw-chips .hw-add{color:var(--ink-3);font-weight:400}
+.hw-new{display:inline-flex;gap:4px}
+.hw-new input{width:46px;height:28px;box-sizing:border-box;border:1px solid var(--line-2);border-radius:4px;background:var(--inset);color:var(--ink);font:700 14px/1 var(--mono);text-align:center}
+
+/* 認識結果 */
+.hw-res{display:flex;align-items:center;gap:16px}
+.hw-big{width:84px;height:84px;display:grid;place-items:center;border:1px solid var(--line);border-radius:4px;background:var(--screen);font:700 54px/1 var(--sans)}
+.hw-seen{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--ink-3)}
+.hw-px{display:block;image-rendering:pixelated;border:1px solid var(--line);border-radius:2px}
+.hw-seen .hw-px{width:64px;height:64px}
+.hw-mths{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px;border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.hw-mths button{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:42px;padding:0 10px;border:0;background:none;color:var(--ink-2);font:500 13px/1.2 var(--sans);text-align:left;cursor:pointer}
+.hw-mths button+button{border-left:1px solid var(--line)}
+.hw-mths button:hover{color:var(--ink)}
+.hw-mths button:focus-visible{outline-offset:-2px}
+.hw-mths b{font:700 20px/1 var(--mono);color:var(--ink)}
+.hw-mths button.diff b{color:var(--warn)}
+.hw-mths button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+.hw-mths button[aria-pressed="true"] b{color:var(--surface)}
+.hw-cands{margin-top:14px}
+.hw-cap{display:flex;justify-content:space-between;margin-bottom:2px;font-size:12px;color:var(--ink-3)}
+.hw-cd{display:grid;grid-template-columns:30px minmax(0,1fr) 56px;align-items:center;gap:8px;height:26px}
+.hw-cd b{font:700 15px/1 var(--mono);text-align:center;overflow:hidden}
+.hw-cd .bar{height:10px;border-radius:2px;background:var(--inset);overflow:hidden}
+.hw-cd .bar i{display:block;height:100%;background:var(--screen-ink)}
+.hw-cd:first-child .bar i{background:var(--ink)}
+.hw-cd .v{font:500 12.5px/1 var(--mono);font-variant-numeric:tabular-nums;text-align:right;color:var(--ink-2)}
+.hw-cd.blank{visibility:hidden}
+
+/* 学習データ */
+.hw-learn{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start}
+@media (min-width:720px){.hw-learn{grid-template-columns:minmax(0,1fr) 220px}}
+.hw-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px}
+.hw-tile{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px 5px;border:1px solid var(--line);border-radius:4px;background:var(--surface);transition:background .3s}
+.hw-tile.top{padding:5px 1px 4px;border:2px solid var(--ink)}
+.hw-tile.nodata{border-style:dashed;background:none}
+.hw-tile.flash{background:var(--inset)}
+.hw-tile .hw-px{width:56px;height:56px}
+.hw-tl{display:flex;gap:6px;align-items:baseline;font:700 14px/1 var(--mono)}
+.hw-tn{font:500 11.5px/1 var(--mono);color:var(--ink-3)}
+.hw-detail{display:flex;flex-direction:column;align-items:center;gap:8px}
+.hw-dh{font-size:13px;font-weight:700;color:var(--ink-2)}
+.hw-detail>.hw-px{width:144px;height:144px}
+.hw-lg{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;font-size:12px;color:var(--ink-2)}
+.hw-lg i{display:inline-block;width:10px;height:10px;margin-right:4px;border-radius:2px;vertical-align:-1px}
+.hw-k-ink{background:var(--ink)}.hw-k-a{background:var(--ch1)}.hw-k-b{background:var(--ch2)}.hw-k-acc{background:var(--accent)}
+.hw-mapbox{min-width:0}
+.hw-map{display:block;width:100%;height:300px;border:1px solid var(--line);border-radius:3px;background:var(--screen)}
+@media (max-width:559px){.hw-map{height:260px}}
+.hw-nl{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;width:100%;min-height:62px}
+.hw-nn{display:flex;flex-direction:column;align-items:center;gap:2px;font:500 11px/1.2 var(--mono);color:var(--ink-3)}
+.hw-nn b{font-size:14px;color:var(--ink)}
+.hw-nn .hw-px{width:34px;height:34px}
+.hw-cnt{display:grid;grid-template-columns:repeat(auto-fill,minmax(50px,1fr));gap:6px;margin-top:10px}
+.hw-cnt>span{display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 2px 4px;border:1px solid var(--line);border-radius:4px;background:var(--surface)}
+.hw-cnt b{display:flex;align-items:center;gap:5px;max-width:100%;overflow:hidden;font:700 15px/1 var(--mono);color:var(--ink)}
+.hw-cnt i{flex:none;display:inline-block;width:10px;height:10px;border-radius:2px}
+.hw-cnt small{font:500 11.5px/1 var(--mono);font-variant-numeric:tabular-nums;color:var(--ink-2)}
+
+/* しくみの小さな図 */
+.hw-mini{display:block;width:100%;max-width:220px;height:auto;margin:0 auto}
+.hw-mini .c{fill:var(--ink)}
+.hw-mini .a{fill:var(--ch1)}
+.hw-mini .b{fill:var(--ch2)}
+.hw-mini .g{fill:none;stroke:var(--line-2);stroke-width:1}
+.hw-mini .ar{fill:none;stroke:var(--ink-3);stroke-width:1.5}
+.hw-mini .ah{fill:var(--ink-3)}
+.hw-mini .k{fill:var(--accent)}
+.hw-mini .kl{fill:none;stroke:var(--accent);stroke-width:1.5}
+.hw-mini .p{fill:var(--screen-ink)}
+.hw-mini text{fill:var(--ink-2);font:600 13px var(--mono)}
+.hw-mini text.on{fill:var(--accent)}
