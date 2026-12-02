@@ -1,0 +1,86 @@
+---
+import Collapsible from '../components/Collapsible.astro';
+import HowSteps from '../components/HowSteps.astro';
+import PageTitle from '../components/PageTitle.astro';
+import Panel from '../components/Panel.astro';
+import RelatedTools from '../components/RelatedTools.astro';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import '../tools/handwriting/style.css';
+import { HOW } from '../tools/handwriting/how';
+import Theory from '../tools/handwriting/Theory.astro';
+
+const name = '手書き文字認識';
+const note =
+  '初期データ: E. Alpaydin, C. Kaynak, Optical Recognition of Handwritten Digits, UCI Machine Learning Repository, 1998（DOI 10.24432/C50P49, CC BY 4.0）を 16×16 に縮小';
+---
+<SiteLayout title={name} tool={{ id: 'handwriting', name }} note={note}>
+  <PageTitle title={name}>手書きの文字を学習させて見分けるようすを見ます。平均・重み・近傍の 3 方式が同じ学習データから学びます。</PageTitle>
+
+  <div class="tgrid hw-grid" id="hw">
+    <Panel hid="hd-pad" title="手書き" class="hw-a-pad">
+      <button slot="aux" type="button" class="tg" id="hw-undo" disabled>取り消し</button>
+      <button slot="aux" type="button" class="tg" id="hw-clear">クリア</button>
+      <div class="hw-pad"><canvas id="hw-cv" width="512" height="512" aria-label="手書きの升目"></canvas></div>
+      <div class="hw-teach">
+        <span class="hw-rl">正解</span>
+        {/* 文字を足すと増える（利用者が足した数で行数が決まる） */}
+        <div class="chips hw-chips" id="hw-chips" data-shift="ok"></div>
+      </div>
+    </Panel>
+
+    <Panel hid="hd-res" title="認識結果" class="hw-a-res">
+      <div class="hw-res">
+        <div class="hw-big" id="hw-big" aria-live="polite">—</div>
+        <div class="hw-seen"><canvas class="hw-px" id="hw-seen" width="16" height="16"></canvas><span>16×16 に縮小</span></div>
+      </div>
+      <div class="hw-mths" id="hw-mths" role="group" aria-label="方式">
+        <button type="button" data-m="mean" aria-pressed="true"><span>平均</span><b>—</b></button>
+        <button type="button" data-m="weight" aria-pressed="false"><span>重み</span><b>—</b></button>
+        <button type="button" data-m="knn" aria-pressed="false"><span>近傍</span><b>—</b></button>
+      </div>
+      <div class="hw-cands">
+        <div class="hw-cap"><span>候補</span><span id="hw-vh">類似度</span></div>
+        <div id="hw-cl">{[0, 1, 2, 3, 4].map(() => <div class="hw-cd blank"><b></b><span class="bar"><i></i></span><span class="v"></span></div>)}</div>
+      </div>
+    </Panel>
+
+    <Panel hid="hd-data" title="学習データ" class="hw-a-data">
+      <button slot="aux" type="button" class="tg" id="hw-wipe">すべて消去</button>
+      <button slot="aux" type="button" class="tg" id="hw-preset" disabled>初期データに戻す</button>
+      <div class="hw-learn" id="hw-lt">
+        {/* 文字を足すと増える */}
+        <div class="hw-tiles" id="hw-tiles" data-shift="ok"></div>
+        <div class="hw-detail">
+          <div class="hw-dh" id="hw-dh">入力と平均の重なり</div>
+          <canvas class="hw-px" id="hw-ov" width="16" height="16"></canvas>
+          <div class="hw-lg" id="hw-lg"></div>
+        </div>
+      </div>
+      <div class="hw-learn" id="hw-lm" hidden>
+        <div class="hw-mapbox">
+          <canvas class="hw-map" id="hw-map" role="img" aria-label="学習データの散布図"></canvas>
+          {/* 文字を足すと増える */}
+          <div class="hw-cnt" id="hw-cnt" data-shift="ok"></div>
+        </div>
+        <div class="hw-detail">
+          <div class="hw-dh">近い 5 件</div>
+          <div class="hw-nl" id="hw-nl"></div>
+          <div class="hw-lg"><span><i class="hw-k-acc"></i>入力と近い 5 件</span></div>
+        </div>
+      </div>
+    </Panel>
+
+    <Panel hid="hd-how" title="しくみ" class="hw-a-how">
+      <HowSteps steps={HOW} />
+    </Panel>
+
+    <Collapsible hid="hd-thy" title="動作原理と式">
+      <Theory />
+    </Collapsible>
+  </div>
+
+  <RelatedTools current="handwriting" />
+  <script>
+    import '../tools/handwriting/client';
+  </script>
+</SiteLayout>

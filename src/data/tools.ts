@@ -582,7 +582,7 @@ export const TOOLS: Tool[] = [
     t: '画像の拡大縮小',
     d: '拡大と縮小の結果を 11 の手法で見比べます。',
     ic: 'rz',
-    r: ['image-convolution', 'demosaic', 'sampling-theorem', 'texture-filter'],
+    r: ['image-convolution', 'demosaic', 'texture-filter', 'handwriting'],
     k: 'image resize resizing scaling rescale 画像 拡大 縮小 リサイズ リサンプリング resampling 解像度 補間 interpolation 最近傍 nearest neighbor 平均画素法 box area バイリニア bilinear バイキュービック bicubic cubic B スプライン b-spline mitchell netravali catmull-rom lanczos ランチョス sinc カーネル kernel ドット絵 ピクセルアート pixel art scale2x scale3x epx eagle ジャギー jaggies ぼけ blur リンギング ringing モアレ moire エイリアシング aliasing アンチエイリアス anti-aliasing ナイキスト nyquist 折り返し ガンマ gamma リニア linear srgb psnr',
   },
   {
@@ -865,8 +865,17 @@ export const TOOLS: Tool[] = [
     t: 'クラスタリング',
     d: '点のまとまりを見つける手法を動かして比べます。',
     ic: 'gm',
-    r: ['sort', 'gif', 'image-convolution', 'kalman'],
+    r: ['sort', 'handwriting', 'gif', 'image-convolution'],
     k: 'clustering cluster クラスタ 分類 教師なし学習 unsupervised 機械学習 machine learning k-means kmeans k平均 k-means++ ミニバッチ mini-batch k-medoids pam メドイド k-medians fuzzy c-means ファジィ 二分 bisecting x-means bic カーネル kernel 階層 hierarchical 凝集 agglomerative デンドログラム 樹形図 dendrogram ウォード ward 最短距離 single linkage 最長距離 complete 群平均 average diana birch cf cure dbscan optics hdbscan 密度 density mean shift ミーンシフト quick shift density peaks denclue 混合ガウス gmm gaussian mixture em 変分ベイズ variational bayes スペクトラル spectral 固有ベクトル affinity propagation 最小全域木 mst ラベル伝播 label propagation markov mcl louvain ルーバン モジュラリティ 自己組織化マップ som kohonen neural gas growing neural gas gng clique 調整ランド指数 ari 散布図',
+  },
+  {
+    id: 'handwriting',
+    c: 'アルゴリズム',
+    t: '手書き文字認識',
+    d: '手書きの文字を学習させて見分けるようすを見ます。',
+    ic: 'hw',
+    r: ['clustering', 'image-resize', 'image-convolution', 'qr-code'],
+    k: 'handwriting recognition 手書き 文字認識 数字 digits ocr 光学文字認識 mnist optdigits uci 機械学習 machine learning 教師あり学習 supervised 分類 classification 学習データ training data テンプレートマッチング template matching 平均 mean 余弦類似度 cosine similarity パーセプトロン perceptron 単層 ニューラルネットワーク neural network 重み weight 線形分類器 linear classifier k近傍法 k-nearest neighbors knn 近傍 多数決 主成分分析 pca 散布図 べき乗法 power iteration',
   },
   {
     id: 'expression-parsing',

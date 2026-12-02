@@ -1,0 +1,99 @@
+---
+// 動作原理と式
+import { BOX, K, MARGIN, N } from './model';
+
+const rf = (i: number) => `<a class="rf" href="#thy-r${i}">[${i}]</a>`;
+const b = (s: string) => `<mi mathvariant="bold">${s}</mi>`;
+const sub = (x: string, s: string) => `<msub>${x}<mi>${s}</mi></msub>`;
+const x = b('x'),
+  w = (s: string) => sub(b('w'), s),
+  m = (s: string) => sub(b('m'), s),
+  u = (s: string) => sub(b('u'), s),
+  mu = '<mi mathvariant="bold">μ</mi>';
+type Ref = { for: string; src: string };
+const REFS: readonly Ref[] = [
+  {
+    for: '文字を枠に合わせて縮め、中央に置く（MNIST の 20 × 20 と 28 × 28）',
+    src: 'Y. LeCun, L. Bottou, Y. Bengio, P. Haffner, Gradient-based learning applied to document recognition, Proceedings of the IEEE, 86(11), 2278–2324, 1998',
+  },
+  {
+    for: 'テンプレートマッチング・パーセプトロン・k 近傍法・主成分分析のまとめ',
+    src: 'R. O. Duda, P. E. Hart, D. G. Stork, Pattern Classification, 2nd ed., Wiley, 2001',
+  },
+  {
+    for: 'パーセプトロン',
+    src: 'F. Rosenblatt, The perceptron: A probabilistic model for information storage and organization in the brain, Psychological Review, 65(6), 386–408, 1958',
+  },
+  {
+    for: '多クラスのパーセプトロン（得点の最も高い誤りの文字から引く）',
+    src: 'K. Crammer, Y. Singer, Ultraconservative online algorithms for multiclass problems, Journal of Machine Learning Research, 3, 951–991, 2003',
+  },
+  {
+    for: 'k 近傍法',
+    src: 'T. M. Cover, P. E. Hart, Nearest neighbor pattern classification, IEEE Transactions on Information Theory, 13(1), 21–27, 1967',
+  },
+  {
+    for: '主成分分析',
+    src: 'K. Pearson, On lines and planes of closest fit to systems of points in space, Philosophical Magazine, 2(11), 559–572, 1901',
+  },
+  {
+    for: '初期データ（43 人が書いた数字。32 × 32 の白黒の画像）',
+    src: 'E. Alpaydin, C. Kaynak, Optical Recognition of Handwritten Digits, UCI Machine Learning Repository, 1998, DOI 10.24432/C50P49（CC BY 4.0）',
+  },
+];
+---
+<h3>16 × 16 に縮小</h3>
+<p>描いた絵の墨のある範囲を囲む長方形を求め、長い辺が {BOX} マスになるように縮めて {N} × {N} マスの中央に置きます。字の大きさと位置の違いを消すためで、MNIST が 20 × 20 の枠に合わせて 28 × 28 の中央に置くのにならっています<Fragment set:html={rf(1)} />。各マスの値は墨が占める割合です。</p>
+<p>こうして作った 256 個の値を並べたものを入力 <math set:html={x} /> とします。比べる前に長さを 1 にそろえ、濃く描いても薄く描いても同じ字になるようにします。</p>
+
+<h3>平均（テンプレートマッチング）</h3>
+<p>文字 <math><mi>c</mi></math> の学習データの平均 <math set:html={m('c')} /> を、その文字のひな形とします。入力とひな形のなす角の余弦を類似度とし、類似度が最も大きい文字を答えにします<Fragment set:html={rf(2)} />。</p>
+<div class="eqs">
+  <math display="block" set:html={`<mtext>類似度</mtext><mo>=</mo><mfrac><mrow>${x}<mo>·</mo>${m('c')}</mrow><mrow><mo>‖</mo>${x}<mo>‖</mo><mo>‖</mo>${m('c')}<mo>‖</mo></mrow></mfrac>`} />
+</div>
+<p>学習は平均に 1 件を足すだけです。書き方が 2 通りある字は、平均が 2 つの形の中間になってぼやけます。</p>
+
+<h3>重み（パーセプトロン）</h3>
+<p>文字ごとに 256 マスの重み <math set:html={w('c')} /> を持ち、入力との内積を得点とします。得点が最も高い文字が答えです<Fragment set:html={rf(3)} />。</p>
+<div class="eqs">
+  <math display="block" set:html={`${sub('<mi>s</mi>', 'c')}<mo>=</mo>${w('c')}<mo>·</mo>${x}`} />
+</div>
+<p>正解 <math><mi>y</mi></math> の得点が、ほかの文字の最高点 <math><msub><mi>s</mi><mover><mi>c</mi><mo>^</mo></mover></msub></math> より {MARGIN} 以上高くなければ重みを直します<Fragment set:html={rf(4)} />。</p>
+<div class="eqs">
+  <math display="block" set:html={`${w('y')}<mo>←</mo>${w('y')}<mo>+</mo>${x}`} />
+  <math display="block" set:html={`<msub>${b('w')}<mover><mi>c</mi><mo>^</mo></mover></msub><mo>←</mo><msub>${b('w')}<mover><mi>c</mi><mo>^</mo></mover></msub><mo>−</mo>${x}`} />
+</div>
+<p>正解の重みは入力の墨のあるマスで増え（加点）、間違えた先の重みは同じマスで減ります（減点）。ほかの字と区別に使うマスほど、加点と減点がはっきり分かれます。</p>
+
+<h3>近傍（k 近傍法）</h3>
+<p>学習データをそのまま覚え、入力との距離が近い {K} 件の多数決で答えを決めます<Fragment set:html={rf(5)} />。票が同じときは、より近い学習データの文字を上にします。</p>
+<div class="eqs">
+  <math display="block" set:html={`<mi>d</mi><mo>=</mo><mo>‖</mo>${x}<mo>−</mo>${sub(x, 'i')}<mo>‖</mo>`} />
+</div>
+
+<h3>散布図</h3>
+<p>256 次元の学習データを平面に置くため、ばらつきが最も大きい向き <math set:html={u('1')} /> と、それに直交して次に大きい向き <math set:html={u('2')} /> を軸にします（主成分分析<Fragment set:html={rf(6)} />）。向きは共分散行列 <math><mi>C</mi></math> を繰り返し掛けて求めます（べき乗法）。</p>
+<div class="eqs">
+  <math display="block" set:html={`<mi>C</mi><mo>=</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><munder><mo>∑</mo><mi>i</mi></munder><mo stretchy="false">(</mo>${sub(x, 'i')}<mo>−</mo>${mu}<mo stretchy="false">)</mo><msup><mrow><mo stretchy="false">(</mo>${sub(x, 'i')}<mo>−</mo>${mu}<mo stretchy="false">)</mo></mrow><mi mathvariant="normal">T</mi></msup>`} />
+  <math display="block" set:html={`<mo stretchy="false">(</mo>${u('1')}<mo>·</mo><mo stretchy="false">(</mo>${x}<mo>−</mo>${mu}<mo stretchy="false">)</mo><mo>,</mo>${u('2')}<mo>·</mo><mo stretchy="false">(</mo>${x}<mo>−</mo>${mu}<mo stretchy="false">)</mo><mo stretchy="false">)</mo>`} />
+</div>
+<p>平面に映すと距離が縮むので、散布図で近く見えても実際には離れていることがあります。近い {K} 件は 256 次元の距離で選んでいます。</p>
+
+<h3>出典</h3>
+<ol class="refs">
+  {REFS.map((r, i) => (
+    <li id={`thy-r${i + 1}`}>
+      <span class="rf-for">{r.for}</span>
+      <span class="rf-src">{r.src}</span>
+    </li>
+  ))}
+</ol>
+
+<h3>このツールで決めたこと</h3>
+<ul class="tl">
+  <li>初期データは文献 [7] の学習用のファイルから数字ごとに 30 件を等間隔に選び、上と同じ方法で 16 × 16 に縮めた</li>
+  <li>重みは初期データを決まった順で 8 周学習させて作る</li>
+  <li>重みを直す得点の差は {MARGIN}、近傍の件数は {K}</li>
+  <li>散布図の向きはべき乗法を 40 回繰り返して求める</li>
+  <li>学習データはブラウザに保存しない。ページを開き直すと初期データに戻る</li>
+</ul>
