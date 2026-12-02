@@ -19,7 +19,7 @@ import {
   tempoOf,
   voicing,
 } from '../src/tools/piano/score';
-import { admittance, hfPressure, makeBoard, pressure, sigma } from '../src/tools/piano/soundboard';
+import { admittance, hfPressure, makeBoard, pressure, radLo, sigma } from '../src/tools/piano/soundboard';
 import {
   etaOf,
   f0Of,
@@ -829,5 +829,61 @@ describe('鍵盤と弦の図', () => {
     expect(Math.max(...[0, 0.3, 0.6, 0.9].map((dt) => amp(2 + dt / 261.6, 2, cut)))).toBeGreaterThan(10 * a0);
     /* ダンパーの下りた弦は共鳴しない */
     expect(strikeKey(P, { key: 48, v: 2.5, soft: false, free: () => false }, FS).view.sym).toEqual([]);
+  });
+});
+
+describe('強打の低音（録音との聴き比べで選んだ調整）', () => {
+  it('巻弦の曲げ剛性は芯線だけの値の A0 で 2 倍、G2 から上は 1 倍', () => {
+    const t = pianoTypeOf('concert'),
+      core = (k: number) => {
+        const s = keyString(k, t, noteHz(k));
+        return s.B / ((2e11 * Math.PI * s.dc ** 4) / 64);
+      };
+    expect(core(21)).toBeCloseTo(2, 6);
+    expect(core(32)).toBeGreaterThan(1.4);
+    expect(core(32)).toBeLessThan(1.6);
+    expect(core(43)).toBeCloseTo(1, 6);
+    expect(core(45)).toBeCloseTo(1, 6);
+    /* 録音から求めた非調和性係数（A0 約 2.8 × 10⁻⁴、E1〜C2 約 1.3〜1.6 × 10⁻⁴）に近い */
+    const B = (k: number) => inharm(P.keys[k - KEY_LO].s);
+    expect(B(21)).toBeGreaterThan(1.7e-4);
+    expect(B(21)).toBeLessThan(3e-4);
+    expect(B(36)).toBeGreaterThan(1.2e-4);
+    expect(B(36)).toBeLessThan(1.7e-4);
+  });
+  it('ユニゾンの弦ごとに非調和性が少し違い、第 1 部分音の高さは変えない', () => {
+    const Pu = piano('concert', 0),
+      km = Pu.keys[60 - KEY_LO];
+    expect(km.w[1][0] / km.w[0][0]).toBeCloseTo(1, 12);
+    const r = [10, 20, 30].map((n) => km.w[1][n - 1] / km.w[0][n - 1]);
+    expect(Math.abs(r[0] - 1)).toBeGreaterThan(1e-6);
+    /* 高い部分音ほどずれが大きい（うなりの速さが周波数に比例しない） */
+    expect(Math.abs(r[2] - 1)).toBeGreaterThan(Math.abs(r[0] - 1) * 4);
+    /* 1 本弦の鍵はそのまま */
+    const k0 = Pu.keys[0],
+      s = k0.s,
+      B = inharm(s);
+    expect(k0.w[0][9] / (2 * Math.PI)).toBeCloseTo(partialHz(s, 10), 6);
+    expect(B).toBeGreaterThan(0);
+  });
+  it('mf（2.5 m/s）まではフェルトの硬さを変えず、ff（6 m/s）で録音に合わせて柔らかくした補正をなくす', () => {
+    expect(hammerOf(36, 1, 2.5).K).toBe(hammerOf(36).K);
+    expect(hammerOf(36, 1, 6).K / hammerOf(36).K).toBeCloseTo(10, 6);
+    expect(hammerOf(36, 1, 7).K).toBe(hammerOf(36, 1, 6).K);
+    expect(hammerOf(36, 1, 4.25).K / hammerOf(36).K).toBeCloseTo(Math.sqrt(10), 6);
+    /* C7 より上はもともと柔らかくしていない */
+    expect(hammerOf(100, 1, 6).K).toBe(hammerOf(100).K);
+    /* 打鍵ではハンマーの速さで硬さが決まる */
+    const st = strikeKey(P, { key: 36, v: 6, soft: false, free: () => false }, FS);
+    expect(st.hammer.K).toBe(hammerOf(36, 1, 6).K);
+  });
+  it('響板の低い周波数の放射は 110 Hz より下で −10 dB、1 kHz では弱めない', () => {
+    const db = (f: number) => {
+      const z = radLo(f);
+      return 20 * Math.log10(Math.hypot(z.re, z.im));
+    };
+    expect(db(20)).toBeCloseTo(-10, 0);
+    expect(db(110)).toBeCloseTo(-5, 0);
+    expect(Math.abs(db(1000))).toBeLessThan(0.3);
   });
 });
