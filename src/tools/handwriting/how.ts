@@ -1,7 +1,7 @@
 /** 手書き文字認識のしくみの工程。図は初期データから作る（ビルド時） */
 import type { HowStep } from '../../lib/how';
 import { PRESET, PRESET_LABELS } from './data';
-import { D, decode, Learner, N, type Vec } from './model';
+import { D, decode, Learner, N, normalize, type Vec } from './model';
 
 const S = decode(PRESET, PRESET_LABELS),
   L = new Learner();
@@ -26,6 +26,41 @@ const arrow = (x0: number, x1: number, y: number): string =>
   `<path class="ar" d="M${x0} ${y}H${x1 - 6}"/><path class="ah" d="M${x1} ${y}l-7 -4v8Z"/>`;
 const fig = (s: string): string => `<svg class="hw-mini" viewBox="0 0 220 90" aria-hidden="true">${s}</svg>`;
 const pick = (l: string, k: number): Vec => S.filter((s) => s.l === l)[k].v;
+
+/* 縮小の図: 左に描いた 7 の線を画素に塗り、ページと同じ normalize で 16×16 にする */
+const SEVEN: readonly (readonly [number, number])[] = [
+  [18, 22],
+  [66, 22],
+  [40, 76],
+];
+const SEVEN_W = 7;
+function segDist(px: number, py: number, [ax, ay]: readonly number[], [bx, by]: readonly number[]): number {
+  const dx = bx - ax,
+    dy = by - ay,
+    t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy)));
+  return Math.hypot(px - ax - t * dx, py - ay - t * dy);
+}
+/** 線の太さの範囲を塗った濃さの格子（一辺 sz、1 単位 1 画素、4×4 の副標本で縁をなめらかに） */
+function stroke(pts: readonly (readonly [number, number])[], w: number, sz: number): Float32Array {
+  const g = new Float32Array(sz * sz);
+  for (let y = 0; y < sz; y++)
+    for (let x = 0; x < sz; x++) {
+      let n = 0;
+      for (let j = 0; j < 4; j++)
+        for (let i = 0; i < 4; i++) {
+          const px = x + (i + 0.5) / 4,
+            py = y + (j + 0.5) / 4;
+          for (let k = 1; k < pts.length; k++)
+            if (segDist(px, py, pts[k - 1], pts[k]) <= w / 2) {
+              n++;
+              break;
+            }
+        }
+      g[y * sz + x] = n / 16;
+    }
+  return g;
+}
+const SEVEN_PX = normalize(stroke(SEVEN, SEVEN_W, 90), 90, 90) as Vec;
 
 /* 近傍の図: 3 つのまとまりと、入力から近い 5 件への線 */
 const NEAR_PTS: readonly (readonly [string, number, number])[] = [
@@ -59,9 +94,9 @@ export const HOW: readonly HowStep[] = [
   {
     h: '16×16 に縮小',
     fig: fig(
-      '<path d="M18 22H66L40 76" fill="none" stroke="var(--ink)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>' +
+      `<path d="M${SEVEN.map(([x, y]) => `${x} ${y}`).join('L')}" fill="none" stroke="var(--ink)" stroke-width="${SEVEN_W}" stroke-linecap="round" stroke-linejoin="round"/>` +
         arrow(84, 120, 45) +
-        cells(pick('7', 2), 130, 5, 5),
+        cells(SEVEN_PX, 130, 5, 5),
     ),
     p: '外枠を 12 マスに合わせて中央へ',
   },
