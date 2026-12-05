@@ -118,6 +118,8 @@ const rf = (i: number) => `<a class="rf" href="#thy-r${i}">[${i}]</a>`;
   <li>編成は東急 5000系と E233系が 10 両、東急 9000系・京急 新1000形・阪急 8300系が 8 両、207系が 7 両、名古屋市営 6000形が 5 両、阪神 5500系が 4 両<Fragment set:html={`${rf(8)}${rf(10)}${rf(11)}${rf(17)}${rf(18)}${rf(19)}${rf(20)}${rf(21)}`} /></li>
   <li>車体の長さは 20 m（京急 新1000形は 18 m、阪急 8300系と阪神 5500系は 19 m）で、台車の中心の間隔 13.8 m（同 12 m、12.6 m）と車軸の間隔 2.1 m は仮定する。録音の打音の間隔はこの値に合うが、秩父鉄道の車両での話で、各車種の値の確認にはならない</li>
   <li>阪急 8300系の推定値は装置を日立としているが、諸元の出典では東洋電機製造なので、東洋電機製造と書く</li>
+  <li>車内の機器の音は、電源装置の 120 Hz と 60 Hz のうなりに空調の送風を足して作る。停車中の新幹線の車内の録音の山と帯域に合わせたもので、通勤電車の装置とは違う可能性がある<Fragment set:html={rf(22)} /></li>
+  <li>機器の音の大きさは、東京の地下鉄の車内の録音で停車中の音が電気ブレーキ中より 11〜13 dB 小さかったのに合わせる。運転を始めると鳴り、緊急停止で消える<Fragment set:html={rf(23)} /></li>
   <li>反響の値は実測ではない。地上は残響時間 0.45 秒、トンネルは 2.4 秒で、トンネルでは走行音を 1.35 倍にする</li>
   <li>VVVF の反響はスイッチの音だけに付け、残響時間 0.5 秒。音が急に出たり消えたりせず聞こえるのは反響のためという考えを試すもので、実測ではない。強いは直接音 0.6 倍・反響 0.9 倍、弱いは 0.85 倍・0.5 倍</li>
   <li>ステレオは 2 台のインバータを左右へ振り、継ぎ目の音を席より前（左）から後ろ（右）へ移す。遠い音ほど中央へ寄せる</li>
@@ -150,4 +152,6 @@ const rf = (i: number) => `<a class="rf" href="#thy-r${i}">[${i}]</a>`;
   <li id="thy-r19"><span class="rf-for">阪急 8300系の装置と諸元</span><span class="rf-src">「阪急8300系電車」、Wikipedia、<a href="https://ja.wikipedia.org/wiki/阪急8300系電車">ja.wikipedia.org</a></span></li>
   <li id="thy-r20"><span class="rf-for">阪神 5500系の装置と諸元</span><span class="rf-src">「阪神5500系電車」、Wikipedia、<a href="https://ja.wikipedia.org/wiki/阪神5500系電車">ja.wikipedia.org</a></span></li>
   <li id="thy-r21"><span class="rf-for">名古屋市営 6000形の装置と諸元</span><span class="rf-src">「名古屋市交通局6000形電車」、Wikipedia、<a href="https://ja.wikipedia.org/wiki/名古屋市交通局6000形電車">ja.wikipedia.org</a></span></li>
+  <li id="thy-r22"><span class="rf-for">車内の機器の音の解析に使った録音</span><span class="rf-src">KoimeMatsuchiya, “Shinkansen Hikari Green Car Interior Ambience Stopped”, Freesound（CC0）, <a href="https://freesound.org/s/872230/">freesound.org/s/872230</a>。解析にだけ使い、音は含めていない</span></li>
+  <li id="thy-r23"><span class="rf-for">停車中の音の大きさの解析に使った録音</span><span class="rf-src">florianreichelt, “ambience noises of a metro train in tokyo while driving”, Freesound（CC0）, <a href="https://freesound.org/s/440602/">freesound.org/s/440602</a>。解析にだけ使い、音は含めていない</span></li>
 </ol>

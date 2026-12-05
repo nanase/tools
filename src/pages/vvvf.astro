@@ -11,7 +11,18 @@ import '../styles/how.css';
 import '../tools/pcm/style.css';
 import '../tools/vvvf/style.css';
 import { CARS } from '../tools/vvvf/cars';
-import { CAR_IDS, ECHO_OPT, LEVERS, MOTOR_OPT, PARAMS, RAIL_OPT, ROAD, SEAT_OPT, ST_OPT } from '../tools/vvvf/params';
+import {
+  CAR_IDS,
+  ECHO_OPT,
+  EQUIP_OPT,
+  LEVERS,
+  MOTOR_OPT,
+  PARAMS,
+  RAIL_OPT,
+  ROAD,
+  SEAT_OPT,
+  ST_OPT,
+} from '../tools/vvvf/params';
 import { STEPS } from '../tools/vvvf/story';
 import Theory from '../tools/vvvf/Theory.astro';
 
@@ -73,6 +84,7 @@ const playIcon =
         <div class="ptab" id="vv-snd" data-road="1" data-rail="25">
           <ChoiceRow k="road" name="走行音" sub="歯車と転がりの音" choices={ROAD} value="1" />
           <ParamRow d={P.roadDb} />
+          <ChoiceRow k="equip" name="車内の機器" sub="電源装置のうなりと空調の送風。止まっても鳴り続ける" choices={EQUIP_OPT} value="1" />
           <ChoiceRow k="motorEcho" name="VVVF の反響" sub="スイッチの音だけに付く短い反響" choices={MOTOR_OPT} value="strong" />
           <ChoiceRow k="echo" name="反響" sub="車両のまわりの壁や地面の反射" choices={ECHO_OPT} value="ground" />
           <ChoiceRow k="rail" name="レールの音" sub="継ぎ目の間隔。速度と車軸の間隔で鳴る時刻が決まる" choices={RAIL_OPT} value="25" />

@@ -168,6 +168,11 @@ const JOINT_SD = 2;
 const HIT_SD = 2;
 /** 線間電圧の音の大きさ */
 const VOLT_GAIN = 0.24;
+/** 車内の機器の音の大きさ。停車中の録音で、電気ブレーキ中の音より 11〜13 dB 小さかったのに、ページの反響を含めて合わせる */
+const EQUIP_GAIN = 0.09;
+/** 機器の音を入れたり切ったりするときの時間 [s]。緊急停止では速く消す */
+const EQUIP_FADE = 0.3,
+  EQUIP_HUSH = 0.02;
 /** トンネルで走行音が大きくなる倍率 */
 const TUNNEL_ROAD = 1.35;
 /** 音源の割合の変更: 止めていた音の計算を先に動かしておく時間と、割合を端から端まで動かす時間 [s] */
@@ -358,6 +363,41 @@ class Thumps {
 }
 
 /** 転がりの音（1 チャンネル分）: 中域のざらつきと低いうなり */
+/**
+ * 車内の機器の音: 電源装置の 120 Hz と 60 Hz のうなり、空調の送風。停車中の車内の録音の山と帯域に合わせた（Theory の出典）。
+ * 走っている間も同じ大きさで鳴り、止まると聞こえてくる
+ */
+class Hum {
+  private readonly bp: Biquad;
+  private readonly lp: Biquad;
+  private t = 0;
+  constructor(
+    private readonly fs: number,
+    private seed: number,
+  ) {
+    this.bp = Biquad.make('bp', 120, fs, 0.5);
+    this.lp = Biquad.make('lp', 450, fs, 0.7);
+  }
+  /** 送風だけ（左右で別の雑音にする） */
+  air(): number {
+    this.seed = (this.seed * 1664525 + 1013904223) >>> 0;
+    return this.lp.p(this.bp.p((this.seed / 4294967296) * 2 - 1)) * 1.6;
+  }
+  /** うなり（左右で同じ） */
+  tone(): number {
+    const w = (TAU * this.t++) / this.fs;
+    if (this.t >= this.fs * 100) this.t = 0;
+    return (
+      0.25 *
+      (Math.sin(120 * w) +
+        0.45 * Math.sin(60 * w) +
+        0.18 * Math.sin(524 * w) +
+        0.025 * Math.sin(1919 * w) +
+        0.03 * Math.sin(3202 * w))
+    );
+  }
+}
+
 class Roll {
   private readonly bpR: Biquad;
   private readonly lpR: Biquad;
@@ -390,6 +430,15 @@ export class Inverter {
   seatEnd = true;
   stereo = true;
   tunnel = false;
+  /** 車内の機器の音を鳴らすか */
+  equip = true;
+  /** 運転を始めてから緊急停止するまでの間か。機器の音はこの間だけ鳴る */
+  awake = false;
+  private eqG = 0;
+  private readonly eqUp: number;
+  private readonly eqHush: number;
+  private readonly hum: Hum;
+  private readonly humR: Hum;
   private readonly units: Unit[];
   private readonly bufVa = new Float32Array(1024);
   private readonly bufVb = new Float32Array(1024);
@@ -429,6 +478,10 @@ export class Inverter {
     this.rl = new Roll(fs, 12345);
     this.rr = new Roll(fs, 54321);
     this.th = new Thumps(fs);
+    this.hum = new Hum(fs, 2468);
+    this.humR = new Hum(fs, 8642);
+    this.eqUp = 1 - Math.exp(-1 / (EQUIP_FADE * fs));
+    this.eqHush = 1 - Math.exp(-1 / (EQUIP_HUSH * fs));
     this.dryK = 1 - Math.exp(-1 / (DRY_TIME * fs));
   }
   /**
@@ -476,9 +529,12 @@ export class Inverter {
     this.runV = v;
     this.runF = f;
   }
-  /** 音を出すものがないか（止まっていて、スイッチの音が消え切った） */
+  /** 音を出すものがないか（止まっていて、スイッチの音と機器の音が消え切った） */
   idle(r: Run): boolean {
-    return r.v <= 0 && !gateOn(this.car, r) && this.units.every((u) => u.silent);
+    return r.v <= 0 && !gateOn(this.car, r) && this.units.every((u) => u.silent) && !this.equipOn && this.eqG < 1e-4;
+  }
+  private get equipOn(): boolean {
+    return this.equip && this.awake;
   }
   /** 緊急停止で、鳴っている継ぎ目の音を消す */
   hush(): void {
@@ -557,8 +613,14 @@ export class Inverter {
       load = 0.35 + (0.65 * Math.abs(r.a)) / car.a0,
       roadG = this.road ? this.roadLevel * (this.tunnel ? TUNNEL_ROAD : 1) : 0,
       rollG = nv * nv * ROAD_GAIN,
-      lowG = nv * ROAD_LOW;
+      lowG = nv * ROAD_LOW,
+      eqT = this.equipOn ? EQUIP_GAIN : 0,
+      eqK = this.awake ? this.eqUp : this.eqHush;
     for (let i = 0; i < n; i++) {
+      this.eqG += (eqT - this.eqG) * eqK;
+      const eg = this.eqG,
+        hum = eg > 1e-6 ? this.hum.tone() * eg : 0,
+        airL = eg > 1e-6 ? this.hum.air() * eg : 0;
       this.gear += (TAU * teeth * rps) / fs;
       if (this.gear > TAU) this.gear -= TAU;
       const tone = (Math.sin(this.gear) + 0.35 * Math.sin(2 * this.gear)) * nv ** 1.5 * load * 0.035 * 0.75,
@@ -569,15 +631,16 @@ export class Inverter {
       const dry = this.dryNow;
       if (st && R) {
         const b = this.rr.next(rollG, lowG),
+          airR = eg > 1e-6 ? this.humR.air() * eg : 0,
           x = this.motor(this.chL, Va[i] * 0.85 + Vb[i] * 0.5, Fa[i] * 0.85 + Fb[i] * 0.5),
           y = this.motor(this.chR, Va[i] * 0.52 + Vb[i] * 0.86, Fa[i] * 0.52 + Fb[i] * 0.86);
-        L[off + i] = soft(x * dry + (a + tone) * roadG + this.th.L);
-        R[off + i] = soft(y * dry + (b + tone) * roadG + this.th.Rv);
+        L[off + i] = soft(x * dry + (a + tone) * roadG + this.th.L + hum + airL);
+        R[off + i] = soft(y * dry + (b + tone) * roadG + this.th.Rv + hum + airR);
         if (ML) ML[off + i] = x;
         if (MR) MR[off + i] = y;
       } else {
         const x = this.motor(this.chL, Va[i] + Vb[i], Fa[i] + Fb[i]),
-          v = soft(x * dry + (a + tone) * roadG + this.th.L);
+          v = soft(x * dry + (a + tone) * roadG + this.th.L + hum + airL);
         L[off + i] = v;
         if (R) R[off + i] = v;
         if (ML) ML[off + i] = x;

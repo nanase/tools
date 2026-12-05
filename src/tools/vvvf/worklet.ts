@@ -1,7 +1,7 @@
 /**
  * VVVF の音を作る AudioWorklet。audio.ts が ?worker&url で読み込み、'vvvf-model' として使う。
  * 運転（Drive）を進めながらインバータの音（Inverter）を作り、今の速度などを 1 秒に 60 回まで送る。
- * 止まっていて音が消え切った間は計算しない
+ * 止まっていて音が消え切った間は計算しない。機器の音は運転を始めてから緊急停止までの間、止まっていても鳴らす
  */
 import { CARS, type CarId } from './cars';
 import { Drive, type DriveKind } from './drive';
@@ -31,6 +31,8 @@ export type VvMsg =
   | { type: 'seat'; end: boolean }
   | { type: 'stereo'; on: boolean }
   | { type: 'tunnel'; on: boolean }
+  /** 車内の機器の音 */
+  | { type: 'equip'; on: boolean }
   /** VVVF の直接音の倍率 */
   | { type: 'motorDry'; dry: number };
 
@@ -63,12 +65,18 @@ registerProcessor(
         if (m.type === 'car') {
           this.drive.car = CARS[m.id];
           this.inv.car = CARS[m.id];
-        } else if (m.type === 'auto') this.drive.auto();
-        else if (m.type === 'hand') this.drive.hand(m.lever);
-        else if (m.type === 'halt') {
+        } else if (m.type === 'auto') {
+          this.drive.auto();
+          this.inv.awake = true;
+        } else if (m.type === 'hand') {
+          this.drive.hand(m.lever);
+          this.inv.awake = true;
+        } else if (m.type === 'halt') {
           this.drive.halt();
           this.inv.hush();
-        } else if (m.type === 'forceMix') this.inv.forceMix = m.q;
+          this.inv.awake = false;
+        } else if (m.type === 'equip') this.inv.equip = m.on;
+        else if (m.type === 'forceMix') this.inv.forceMix = m.q;
         else if (m.type === 'road') this.inv.road = m.on;
         else if (m.type === 'roadDb') this.inv.roadLevel = 10 ** (m.db / 20);
         else if (m.type === 'rail') this.inv.rail = m.len;
