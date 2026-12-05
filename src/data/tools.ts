@@ -655,7 +655,7 @@ export const TOOLS: Tool[] = [
     id: 'antialias',
     c: 'CG',
     t: 'アンチエイリアス',
-    d: '縁のギザギザを消す 6 つの手法を見比べます。',
+    d: '縁のギザギザを消す 6 つの手法を見比べます',
     ic: 'aa',
     r: ['texture-filter', 'sampling-theorem', 'image-resize', 'raytracing'],
     k: 'antialias antialiasing anti-aliasing アンチエイリアス アンチエイリアシング アンチエリアス ジャギー ジャギ jaggies ギザギザ エイリアシング aliasing 標本化 サンプリング sampling 標本点 サブピクセル subpixel ssaa スーパーサンプリング supersampling msaa マルチサンプリング multisampling fxaa fast approximate smaa mlaa morphological モルフォロジカル taa temporal テンポラル 時間方向 ハルトン halton モーションベクトル motion vector 残像 ゴースト ghosting ちらつき シマー shimmer ポストプロセス post process ディファード deferred shading ゲーム 画質設定 gpu cg コンピュータグラフィックス 風車 電線 地図 文字 金属 反射',
