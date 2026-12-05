@@ -34,6 +34,7 @@
 .os-tp .tp-tl{display:flex;gap:6px;align-items:center}
 
 /* しくみ */
+#os-how{--how-min:230px}
 .os-mini{display:block;width:100%;max-width:220px;height:66px;background:var(--screen);border-radius:4px}
 .os-mini path{fill:none;stroke-width:2;stroke-linejoin:round}
 .os-mini .os-out{fill:var(--grid)}
