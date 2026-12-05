@@ -1,0 +1,86 @@
+---
+import ChoiceRow from '../components/ChoiceRow.astro';
+import Collapsible from '../components/Collapsible.astro';
+import FsButton from '../components/FsButton.astro';
+import PageTitle from '../components/PageTitle.astro';
+import Panel from '../components/Panel.astro';
+import RelatedTools from '../components/RelatedTools.astro';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import '../styles/how.css';
+import '../tools/antialias/style.css';
+import { LONGEST, METHODS, NAME, steps } from '../tools/antialias/data';
+import Theory from '../tools/antialias/Theory.astro';
+
+const name = 'アンチエイリアス';
+const CHOICES = METHODS.map((m) => [m, NAME[m]] as const);
+/** 左右の手法。初めは左がなし、右が FXAA */
+const SETS = [
+  { i: 0, h: '左', m: 'none' },
+  { i: 1, h: '右', m: 'fxaa' },
+];
+const first = steps('none', 4);
+---
+<SiteLayout title={name} tool={{ id: 'antialias', name }}>
+  <PageTitle title={name}>縁のギザギザを消す 6 つの手法を見比べます。</PageTitle>
+
+  <div class="tgrid" id="aa" data-mode="one">
+    <Panel hid="hd-fl" title="映像" class="a-fl" fixed>
+      <div slot="aux" class="aa-aux" id="aa-aux">
+        <div class="seg" id="aa-mode" role="group" aria-label="表示">
+          <button type="button" data-v="one" aria-pressed="true">単独</button><button type="button" data-v="cmp" aria-pressed="false">比較</button>
+        </div>
+      </div>
+      <div class="aa-stage" id="aa-stage">
+        <p class="aa-cap hh" id="aa-cap" data-ph={LONGEST}>{first[0][2]}</p>
+        <div class="aa-view" id="aa-view">
+          <canvas id="aa-cv" tabindex="0" role="img" aria-label="夕方の丘の景色"></canvas>
+          <span class="aa-tag" id="aa-tl">なし</span><span class="aa-tag r" id="aa-tr" hidden></span>
+          <div class="aa-split" id="aa-sp" hidden></div>
+          <div class="aa-lpw" id="aa-lpw" hidden><canvas id="aa-lp"></canvas></div>
+          <span class="aa-hint" id="aa-hint" hidden>ドラッグで拡大する所を移動</span>
+          <FsButton id="aa-fs" />
+        </div>
+        <div class="how-pl aa-steps" id="aa-steps" role="group" aria-label="工程">
+          {first.map(([h, s], i) => (
+            <button type="button" class="how-c" data-i={i} aria-pressed={i === 0 ? 'true' : 'false'}><span class="how-h"><b class:list={['how-n', { 'aa-n0': i === 0 }]}>{i === 0 ? '▶' : i}</b><span>{h}</span></span><small>{s}</small></button>
+          ))}
+        </div>
+      </div>
+    </Panel>
+
+    <Panel hid="hd-set" title="設定" class="a-set">
+      <div class="aa-sets" id="aa-sets">
+        {SETS.map((s) => (
+          <div class="aa-set" id={`aa-s${s.i}`} hidden={s.i === 1}>
+            <h3 class="aa-sh">{s.h}</h3>
+            <div class="ptab">
+              <ChoiceRow k={`m${s.i}`} name="手法" sub="縁のギザギザを消す方法" layout="chips" value={s.m} choices={CHOICES} />
+            </div>
+          </div>
+        ))}
+      </div>
+      <div class="ptab">
+        <ChoiceRow k="sc" name="場面" sub="映像の題材" value="hill" choices={[['hill', '丘と風車'], ['map', '文字と線'], ['metal', '光る金属']]} />
+        <ChoiceRow k="n" name="サンプル数" sub="1 画素の標本点の数（SSAA・MSAA）" value="4" choices={[['2', '2x'], ['4', '4x'], ['8', '8x']]} />
+        <ChoiceRow k="px" name="画素の大きさ" sub="映像の 1 画素の幅。大きいほどギザギザが目立つ" value="3" choices={[['2', '2 倍'], ['3', '3 倍'], ['4', '4 倍']]} />
+        <ChoiceRow k="mv" name="動き" sub="カメラと風車・地図・灯りの動き" value="1" choices={[['1', 'あり'], ['0', 'なし']]} />
+      </div>
+    </Panel>
+
+    <Panel hid="hd-out" title="計算結果" class="a-out">
+      <dl class="metrics c3">
+        <div class="m m-main"><dt>1 画素で色を計算する回数</dt><dd><span class="hw" id="o-sh" data-ph="0.00 / 0.00">1</span><span class="m-sub hh" id="o-shs" data-ph="描いた後に縁の形を見る">画素の中心の 1 点だけ</span></dd></div>
+        <div class="m m-wide"><dt>使うメモリ</dt><dd><span class="hw" id="o-mem" data-ph="1.5 / 1.5">1</span><span class="u">倍</span><span class="m-sub">なしとの比</span></dd></div>
+      </dl>
+    </Panel>
+
+    <Collapsible hid="hd-thy" title="動作原理と式">
+      <Theory />
+    </Collapsible>
+  </div>
+
+  <RelatedTools current="antialias" />
+  <script>
+    import '../tools/antialias/client';
+  </script>
+</SiteLayout>
