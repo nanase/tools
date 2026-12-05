@@ -3101,6 +3101,19 @@ export const ART: Record<string, Art> = {
     }
     return P('b t', fx(fast, 4, 116, 240)) + P('a', fx(slow, 4, 116, 120)) + st;
   },
+  /* オーバーサンプリング: 音が上がると倍音（青）は右へ進み、右端を越えた倍音は折り返して左へ戻る（赤）。1 秒に 12 コマ */
+  ovs(t) {
+    const u = mod(Math.floor(t * 12 + 1e-9) / 12, 4) / 4,
+      p = 13 + 6 * (u < 0.5 ? u * 2 : 2 - u * 2);
+    let s = P('c t', 'M4 44H116');
+    for (let h = 1; h <= 23; h += 2) {
+      const f = h * p,
+        x = f <= 112 ? f : 112 - Math.abs(mod(f, 224) - 112),
+        H = 38 / h ** 0.45;
+      s += P(f <= 112 ? 'b' : 's0', `M${r1(4 + x)} 44V${r1(44 - H)}`);
+    }
+    return s;
+  },
   pcm(t) {
     const w = (x: number) => Math.sin(TAU * (x / 56 - t / 3)),
       y = (v: number) => r1(24 - 18 * v);
@@ -4177,6 +4190,7 @@ export const LOOP: Record<string, number> = {
   rx: RX_PTS.length / RX_FPS,
   pcm: 3,
   smp: 4,
+  ovs: 4,
   lap: 4,
   adp: 26 / 8,
   mp3: 4,
