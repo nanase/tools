@@ -244,6 +244,8 @@ a.unit:hover h3{text-decoration:underline;text-decoration-color:var(--ink-3);tex
 .ic .t{stroke-width:1}.ic .w{stroke-width:3.5;stroke-linecap:butt}.ic .g{opacity:.45}
 .ic .fa{fill:var(--ch1);stroke:none}.ic .fb{fill:var(--ch2);stroke:none}.ic .fc{fill:var(--screen-ink);stroke:none;opacity:.75}
 .ic .fr{fill:var(--ic-red);stroke:none}
+/* 線と点の縁取り（地の色）。塗りの上でも線と点を見分けられるようにする（アンチエイリアス） */
+.ic .hl{stroke:var(--screen);stroke-width:5}.ic .hd{fill:var(--screen);stroke:none}
 /* 虹の 6 色の線（s0 赤〜s5 紫）・地で塗る面（fs）・回すつまみ（ka 塗り・kr 線）。プリズムとレンズ */
 .ic .s0{stroke:var(--sp0)}.ic .s1{stroke:var(--sp1)}.ic .s2{stroke:var(--sp2)}.ic .s3{stroke:var(--sp3)}.ic .s4{stroke:var(--sp4)}.ic .s5{stroke:var(--sp5)}
 .ic .fs{fill:var(--screen);stroke:var(--screen-ink)}.ic .ka{fill:var(--accent);stroke:none}.ic .kr{stroke:var(--accent)}

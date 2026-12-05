@@ -1,0 +1,62 @@
+/* アンチエイリアスのページ。並びはテクスチャのフィルタと同じ。映像は暗い地の図で、上に重ねる部品もテーマに依らない暗い地にする */
+@media (min-width:900px){
+  #aa{grid-template-columns:minmax(0,3fr) minmax(0,2fr);align-items:start}
+  #aa>*{grid-column:1/-1}
+  #aa>.a-set{grid-column:1;grid-row:2}
+  #aa>.a-out{grid-column:2;grid-row:2}
+}
+/* 広い画面では映像を左に、設定と計算結果を右の列に置き、映像を見ながら手法を替えられるようにする */
+@media (min-width:1100px){
+  #aa{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+  #aa>.a-fl{grid-column:1;grid-row:1/span 2}
+  #aa>.a-set{grid-column:2;grid-row:1}
+  #aa>.a-out{grid-column:2;grid-row:2}
+}
+.aa-aux{display:flex;gap:6px;align-items:center}
+
+.aa-cap{margin:0 2px 6px;font-size:14px;font-weight:700;line-height:1.5}
+.aa-view{position:relative;aspect-ratio:16/9;border-radius:var(--r);overflow:hidden;background:#0c0e10;user-select:none;-webkit-user-select:none}
+.aa-view canvas{display:block}
+#aa-cv{width:100%;height:100%;object-fit:contain;image-rendering:pixelated;touch-action:pan-y;outline:none}
+.aa-view.split #aa-cv{cursor:ew-resize}
+.aa-view.loupe #aa-cv{cursor:crosshair}
+#aa-cv:focus-visible{box-shadow:inset 0 0 0 2px var(--focus)}
+.aa-tag{position:absolute;left:8px;top:8px;padding:2px 7px;border-radius:3px;background:rgb(0 0 0 / .72);color:#f2f2ee;font:500 13px/1.5 var(--mono);pointer-events:none;white-space:nowrap}
+.aa-tag.r{left:auto;right:48px}
+.aa-split{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 0 1px rgb(0 0 0 / .5);pointer-events:none}
+.aa-tag[hidden],.aa-split[hidden],.aa-lpw[hidden],.aa-hint[hidden]{display:none}
+
+/* 拡大鏡: 映像の左下に重ねる。黄色の枠が映像の中の拡大している所 */
+.aa-lpw{position:absolute;left:8px;bottom:8px;width:34%;padding:4px;border-radius:4px;background:rgb(0 0 0 / .7);pointer-events:none}
+.aa-lpw canvas{width:100%;aspect-ratio:4/3}
+@media (max-width:560px){.aa-lpw{width:50%}}
+.aa-hint{position:absolute;right:8px;bottom:8px;padding:2px 8px;border-radius:3px;background:rgb(0 0 0 / .6);color:#f2f2ee;font:500 13px/1.6 var(--sans);pointer-events:none}
+@media (max-width:560px){.aa-hint{display:none}}
+
+/* 工程のボタン。初めの「映像」は工程ではないので番号の代わりに ▶ を白抜きで */
+.aa-steps{margin:8px 0 0}
+.aa-steps .how-c{gap:2px}
+.aa-n0{background:none;box-shadow:inset 0 0 0 1.5px var(--ink);color:var(--ink);font-size:8px}
+
+/* 設定: 比較では左右 2 組 */
+.aa-sets{display:grid;grid-template-columns:minmax(0,1fr);gap:4px 16px}
+#aa[data-mode="cmp"] .aa-sets{grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}
+.aa-sh{margin:4px 0 0;padding-bottom:2px;border-bottom:1px solid var(--line);font-size:12px;font-weight:700}
+#aa[data-mode="one"] .aa-sh{display:none}
+.aa-set[hidden]{display:none}
+.a-set .aa-sets+.ptab{margin-top:6px}
+
+/* 計算結果 */
+.a-out .m-sub{margin-top:2px;font:12px/1.5 var(--sans);color:var(--ink-3);letter-spacing:0}
+
+/* 年表: 選んでいる手法の行に地の色 */
+#aa-hist tr.sel td,#aa-hist tr.sel th{background:var(--inset)}
+#aa-hist td.y{font:500 13px var(--mono);white-space:nowrap}
+
+/* 全画面: 説明・映像・工程のボタンを縦に並べ、映像を残りの高さいっぱいに広げる。設定は浮かぶ枠（lib/fullscreen.ts） */
+.aa-stage.fs-on{display:flex;flex-direction:column;padding:8px 8px 4px;background:var(--bg)}
+.aa-stage.fs-on .aa-view{flex:1;min-height:0;aspect-ratio:auto}
+.aa-stage.fs-on .fs-pop .aa-aux{flex-wrap:wrap}
+.aa-stage.fs-on .fs-pop{top:84px;max-height:calc(100% - 92px)}
+@media (max-width:559px),(max-aspect-ratio:4/5){.aa-stage.fs-on .fs-pop{top:auto}}
+.a-set .prow,.fs-pop .prow{--sw:0px}
