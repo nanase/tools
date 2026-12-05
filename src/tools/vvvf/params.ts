@@ -122,6 +122,10 @@ export const SEAT_OPT: Opt = [
   ['end', '連結部寄り', '近くの 2 つの台車がはっきり聞こえる'],
   ['mid', '車両の中央', '前後の台車を同じくらいに聞く'],
 ];
+export const EQUIP_OPT: Opt = [
+  ['1', 'あり'],
+  ['0', 'なし'],
+];
 export const ST_OPT: Opt = [
   ['1', 'あり'],
   ['0', 'なし'],

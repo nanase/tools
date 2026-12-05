@@ -113,6 +113,7 @@ new Choice<string>($('#p-rail'), (v) => {
   /* レールの音がなしの間は席の行を隠す */
   snd.dataset.rail = v;
 });
+new Choice<string>($('#p-equip'), (v) => audio.post({ type: 'equip', on: v === '1' }));
 new Choice<string>($('#p-seat'), (v) => audio.post({ type: 'seat', end: v === 'end' }));
 new Choice<string>($('#p-st'), (v) => {
   Snd.stereo = v === '1';

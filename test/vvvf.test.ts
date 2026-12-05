@@ -899,4 +899,38 @@ describe('インバータの音', () => {
     for (let i = 0; i < 20; i++) inv.render(r, x, 0, 1024);
     expect(inv.idle(r)).toBe(true);
   });
+  describe('車内の機器の音', () => {
+    const rms = (x: Float32Array) => Math.sqrt(x.reduce((e, v) => e + v * v, 0) / x.length);
+    const stopped: Run = { v: 0, a: 0, power: false, brake: false };
+    /** 止まったまま t 秒鳴らし、最後の 1024 標本の RMS を返す */
+    const hold = (inv: Inverter, t: number) => {
+      const x = new Float32Array(1024);
+      for (let i = 0; i < (t * FS) / 1024; i++) inv.render(stopped, x, 0, 1024);
+      return rms(x);
+    };
+    it('運転を始めたあとは止まっていても鳴り、idle にならない', () => {
+      const inv = new Inverter(CARS.tokyu9000, FS);
+      inv.awake = true;
+      const q = hold(inv, 2);
+      /* 電気ブレーキ中の VVVF の音（反響なしで −22〜−27 dB）より 8〜10 dB ほど小さい。反響を含めると 11〜13 dB */
+      expect(20 * Math.log10(q)).toBeGreaterThan(-37);
+      expect(20 * Math.log10(q)).toBeLessThan(-31);
+      expect(inv.idle(stopped)).toBe(false);
+    });
+    it('緊急停止で 0.2 秒のうちに消え、idle に戻る', () => {
+      const inv = new Inverter(CARS.tokyu9000, FS);
+      inv.awake = true;
+      const q = hold(inv, 2);
+      inv.awake = false;
+      expect(hold(inv, 0.2)).toBeLessThan(q * 1e-3);
+      expect(inv.idle(stopped)).toBe(true);
+    });
+    it('なしにすると鳴らない', () => {
+      const inv = new Inverter(CARS.tokyu9000, FS);
+      inv.equip = false;
+      inv.awake = true;
+      expect(hold(inv, 1)).toBe(0);
+      expect(inv.idle(stopped)).toBe(true);
+    });
+  });
 });
