@@ -37,6 +37,7 @@ GitHub Actions（[.github/workflows/ci.yml](.github/workflows/ci.yml)）が、PR
   - 上限はテストで確かめる
 - 中身
   - ページで何ができるかを 1 文で書く
+  - 読点と句点を付けない
   - 手法名の列挙と操作の説明を入れない
   - 検索に効かせたい語は `k` へ入れる
 - ページの「?」の説明文
@@ -44,8 +45,8 @@ GitHub Actions（[.github/workflows/ci.yml](.github/workflows/ci.yml)）が、PR
 
 | | 例 |
 | --- | --- |
-| 目安 | 過去と未来の日食を地上の空と月の影で再現します。 |
-| 上限 | ロジスティック写像が周期倍分岐をくり返してカオスに至る様子を見ます。 |
+| 目安 | 過去と未来の日食を地上の空と月の影で再現します |
+| 上限 | ロジスティック写像が周期倍分岐をくり返してカオスに至る様子を見ます |
 
 ## 音の大きさ
 
@@ -114,6 +115,9 @@ bun run reap -DryRun          # 止めずに一覧だけ出す
 - 止めるのは、使い手の終わったヘッドレスブラウザと、コマンドラインに worktree のパスを含む node・bun・deno
   - ブラウザは、プロファイルが一時フォルダにあるものだけを見る。ふだん使うブラウザには触れない
   - 詳しい判定は [scripts/reap.ps1](scripts/reap.ps1) にある
+- 開発サーバ（`bun run dev`）は次のときに自分で終わる。仕組みは [scripts/dev-lifetime.ts](scripts/dev-lifetime.ts) にある
+  - 起動した端末やコマンドが終わったとき。Windows では親を止めても子が残るので、起動したときの親をたどったプロセスを 5 秒ごとに見る
+  - ページの要求も HMR の接続もないまま 60 分が過ぎたとき。分は環境変数 `TOOLS_DEV_IDLE_MIN` で変え、0 なら見ない
 - スクリプトからブラウザを動かすときは [scripts/headless.ts](scripts/headless.ts) の `launchHeadless` を使う
   - 例外や Ctrl+C で終わっても、ブラウザを止めてプロファイルを消す
 

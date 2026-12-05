@@ -1,0 +1,231 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>DCT と DFT の下調べ</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* 本番の site.css の色と字。文書なので 1 段組・幅 760px、表は横に流す */
+/* ===== tokens (light) ===== */
+:root{
+  color-scheme:light;
+  --bg:#e9ebe7;        /* 作業台 */
+  --surface:#fafbf8;   /* パネル */
+  --inset:#f0f2ed;     /* 入力欄・読み取り窓 */
+  --line:#d5d9d3;
+  --line-2:#abb2aa;
+  --ink:#15191c;
+  --ink-2:#48505a;
+  --ink-3:#687078;
+  --accent:#bf4308;    /* 状態の点だけ: メニューの LED・現在地の印 */
+  --ch1:#9a6c00;       /* 出力（3 番ピン） */
+  --ch2:#0a6e8a;       /* C1 電圧（2・6 番ピン） */
+  --warn:#b3123f;      /* 警告・エラー専用 */
+  --led-off:#b3b9b2;
+  --screen:#f6f7f2;
+  --grid:#dde1d8;
+  --grid-2:#b3baad;
+  --screen-ink:#4a535a;
+  --rail:#23292e;
+  --rail-2:#343c42;
+  --rail-ink:#eef0eb;
+  --rail-ink-2:#a6aeb4;
+  --rail-focus:#9cc0f0;
+  --focus:#2a64b0;
+  --r:6px;
+  --rail-h:52px;
+  --mono:"Fira Mono",ui-monospace,"Cascadia Mono",Consolas,Menlo,monospace;
+  --sans:system-ui,-apple-system,"Segoe UI","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;
+  --math:"Cambria Math","STIX Two Math","Latin Modern Math","Times New Roman",serif;
+}
+/* ===== tokens (dark) ===== */
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#121517;--surface:#1a1e21;--inset:#14171a;--line:#2b3237;--line-2:#48525a;
+    --ink:#e6e8e4;--ink-2:#a7afb5;--ink-3:#838c93;
+    --accent:#ff8a4c;
+    --ch1:#f2c230;--ch2:#52c4dd;--warn:#ff6f8c;--led-off:#3e454a;
+    --screen:#08090a;--grid:#1c2428;--grid-2:#3b474e;--screen-ink:#aab3b8;
+    --rail:#0a0c0d;--rail-2:#20262a;--focus:#80acee;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#121517;--surface:#1a1e21;--inset:#14171a;--line:#2b3237;--line-2:#48525a;
+  --ink:#e6e8e4;--ink-2:#a7afb5;--ink-3:#838c93;
+  --accent:#ff8a4c;
+  --ch1:#f2c230;--ch2:#52c4dd;--warn:#ff6f8c;--led-off:#3e454a;
+  --screen:#08090a;--grid:#1c2428;--grid-2:#3b474e;--screen-ink:#aab3b8;
+  --rail:#0a0c0d;--rail-2:#20262a;--focus:#80acee;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.75 var(--sans);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 56px}
+.wrap{max-width:820px;margin:0 auto;display:grid;gap:30px}
+h1{font-size:clamp(22px,4vw,30px);line-height:1.25;margin:0;text-wrap:balance}
+h2{font-size:17px;margin:0 0 10px;text-wrap:balance}
+p{margin:0}
+.lead{color:var(--ink-2);margin-top:6px}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.links a{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid var(--line-2);border-radius:4px;background:var(--surface);color:var(--ink);text-decoration:none;font:600 13px/1.3 var(--mono)}
+.links a:hover{border-color:var(--ink)}
+.verdict{display:flex;gap:14px;align-items:flex-start;padding:14px 16px;border:1px solid var(--line-2);border-radius:3px;background:var(--surface)}
+.verdict b.ok{flex:none;font:700 13px/1 var(--mono);color:var(--surface);background:var(--ch2);padding:6px 8px;border-radius:3px}
+.verdict ul{margin:0;padding-left:18px}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:3px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;line-height:1.5}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:12px;color:var(--ink-3);font-weight:700;background:var(--inset)}
+tr:last-child td{border-bottom:0}
+td.n{font-family:var(--mono);color:var(--ink-3);width:2.5em}
+.st{display:inline-block;font:600 11.5px/1.5 var(--mono);padding:0 6px;border-radius:3px;white-space:nowrap;border:1px solid}
+.st.y{color:var(--ch2);border-color:var(--ch2)}
+.st.p{color:var(--ch1);border-color:var(--ch1)}
+.st.x{color:var(--warn);border-color:var(--warn)}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.qs{display:grid;gap:12px}
+.q{border:1px solid var(--line-2);border-radius:3px;padding:12px 14px;background:var(--surface)}
+.q h3{margin:0 0 8px;font-size:14.5px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.q h3 .id{font:700 13px/1 var(--mono);color:var(--ink-3)}
+.q ol{margin:0;padding-left:0;list-style:none;display:grid;gap:4px}
+.q li{display:flex;gap:8px;align-items:baseline;font-size:14px}
+.q li::before{content:attr(data-o);flex:none;font:600 12px/1.6 var(--mono);color:var(--ink-3);width:1.6em}
+.q li.rec{font-weight:700}
+.q li.rec::after{content:"おすすめ・仮に採用";flex:none;margin-left:auto;font:600 11px/1.6 var(--mono);color:var(--accent);white-space:nowrap}
+.q li small{color:var(--ink-3);font-weight:400}
+.card{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.card .art{width:240px;max-width:100%;aspect-ratio:120/48;border:1px solid var(--line);border-radius:6px;background:var(--screen);padding:6px}
+.ic{display:block;width:100%;height:100%}
+.ic *{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.ic .a{stroke:var(--ch1)}.ic .b{stroke:var(--ch2)}.ic .c{stroke:var(--screen-ink)}.ic .d{stroke-dasharray:3 3;opacity:.7}.ic .t{stroke-width:1}
+ul.plain{margin:0;padding-left:18px;display:grid;gap:3px}
+code{font-family:var(--mono);font-size:.92em;background:var(--inset);padding:0 4px;border-radius:3px}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+</style>
+<div class="wrap">
+  <header>
+    <h1>DCT と DFT の下調べ</h1>
+    <p class="lead">id <code>dct-dft</code>・カテゴリ 数学。決めてほしいこと 11 件と、仮に進めた内容。</p>
+    <div class="links"><a href="dct-dft-design-2.html">デザイン案（動く）→</a></div>
+  </header>
+
+  <section>
+    <h2>作れるか</h2>
+    <div class="verdict"><b class="ok">作れる</b>
+      <ul>
+        <li>N ≤ 64 なので定義どおりの和で即座に計算できる（FFT は使わない）</li>
+        <li>DFT と DCT を正規直交の N 本の実の基底にそろえ、同じ個数で比べられる</li>
+        <li>標本の間・範囲の外の曲線は基底の式から描ける。DFT の周期と DCT の鏡が自然に出る</li>
+        <li>計算部とテスト 29 件はコミット済み（文献の式・数値と照合）</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2>出典と照合</h2>
+    <div class="tw"><table>
+      <thead><tr><th>#</th><th>資料</th><th>使う所</th><th>本文</th></tr></thead>
+      <tbody>
+        <tr><td class="n">1</td><td>Smith, DSP Guide 8・10・27 章</td><td>実の DFT、1 周期とみなす（図 10-8）、JPEG</td><td><span class="st y">確認</span></td></tr>
+        <tr><td class="n">2</td><td>J. O. Smith, MDFT</td><td>周期の延長（7.1.2 節）、漏れ（図 8.2・8.3）</td><td><span class="st y">確認</span></td></tr>
+        <tr><td class="n">3</td><td>Strang, SIAM Review 41 (1999)</td><td>端の条件と 8 種類の DCT、段差とギブス</td><td><span class="st y">確認</span></td></tr>
+        <tr><td class="n">4</td><td>FFTW 3.3.11 manual</td><td>REDFT10・01 の式、abcddcba</td><td><span class="st y">確認</span>テスト</td></tr>
+        <tr><td class="n">5</td><td>Makhoul, IEEE ASSP 28 (1980)</td><td>鏡の 2N 点の DFT ＝ DCT（式 (9)）</td><td><span class="st y">確認</span>テスト</td></tr>
+        <tr><td class="n">6</td><td>Harris, Proc. IEEE 66 (1978)</td><td>矩形 −13 dB・6 dB/oct、ハン 18 dB/oct</td><td><span class="st p">本文の文だけ</span>表 I は未読</td></tr>
+        <tr><td class="n">7</td><td>Boyd, Spectral Methods (2001)</td><td>段差 1/k・傾きの折れ 1/k²（式 2.51・2.53）</td><td><span class="st y">確認</span></td></tr>
+        <tr><td class="n">8</td><td>Ahmed ほか (1974)・Ahmed (1991)</td><td>DCT の提案、KLT にごく近い</td><td><span class="st p">1991 の回想だけ</span></td></tr>
+        <tr><td class="n">9</td><td>Clarke, IEE Proc. F 128 (1981)</td><td>ρ → 1 で KLT が DCT-II に</td><td><span class="st x">二次資料だけ</span></td></tr>
+        <tr><td class="n">10</td><td>Ray・Driver, IEEE IT 16 (1970)</td><td>1 次マルコフの固有値の式</td><td><span class="st p">二次資料 2 件＋数値</span>テスト</td></tr>
+        <tr><td class="n">11</td><td>ITU-T T.81 A.3.3</td><td>8 × 8 の FDCT（N = 8 で同じ行列）</td><td><span class="st y">確認</span>テスト</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <h2>テストで照らした値</h2>
+    <div class="tw"><table>
+      <thead><tr><th>項目</th><th>値</th><th>照合先</th></tr></thead>
+      <tbody>
+        <tr><td>矩形窓の最初のサイドローブ</td><td class="num">−13.26 dB</td><td>Harris「約 13 dB」</td></tr>
+        <tr><td>ハン窓の最初のサイドローブ・減り</td><td class="num">−31.5 dB・約 18 dB/oct</td><td>Harris 60 頁</td></tr>
+        <tr><td>坂 x[n] = n の DFT</td><td class="num">|X[m]| = N / (2 sin(πm/N))</td><td>閉じた形（1/k）</td></tr>
+        <tr><td>坂の DCT（REDFT10）</td><td class="num">−cos(πk/2N) / sin²(πk/2N)</td><td>閉じた形（1/k²）</td></tr>
+        <tr><td>N = 8 の DCT 行列</td><td class="num">差 &lt; 1e−15</td><td>本番の JPEG の COS（T.81）</td></tr>
+        <tr><td>N = 8・ρ = 0.9 の分散（KLT）</td><td class="num">6.2030 1.0072 0.3297 …</td><td>別に書いた Python の計算</td></tr>
+        <tr><td>N = 8・ρ = 0.9 の分散（DCT）</td><td class="num">6.1855 1.0059 0.3461 …</td><td>同上</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <h2>決めてほしいこと</h2>
+    <div class="qs">
+      <div class="q"><h3><span class="id">Q1</span>デザイン</h3><ol>
+        <li data-o="a" class="rec">案 B 左右に並べる</li>
+        <li data-o="b">案 B ＋ 案 C の輪を上に足す</li>
+        <li data-o="c">案 A 縦 3 段</li>
+        <li data-o="d">案 C 輪と鏡 / 案 D 係数の鍵盤</li></ol></div>
+      <div class="q"><h3><span class="id">Q2</span>DCT の型</h3><ol>
+        <li data-o="a" class="rec">DCT-II だけ <small>JPEG と同じ</small></li>
+        <li data-o="b">DCT-II と DCT-IV を切り替え</li>
+        <li data-o="c">8 種類すべて <small>Strang の端の条件</small></li></ol></div>
+      <div class="q"><h3><span class="id">Q3</span>点数 N</h3><ol>
+        <li data-o="a" class="rec">8・16・32、初めは 16</li>
+        <li data-o="b">8・16・32・64</li>
+        <li data-o="c">8 だけ <small>JPEG に合わせる</small></li></ol></div>
+      <div class="q"><h3><span class="id">Q4</span>信号</h3><ol>
+        <li data-o="a" class="rec">見本 6 種 ＋ なぞって描く</li>
+        <li data-o="b">＋ 写真の 1 行</li>
+        <li data-o="c">見本だけ</li></ol></div>
+      <div class="q"><h3><span class="id">Q5</span>残す順</h3><ol>
+        <li data-o="a" class="rec">低い方から（初め）と大きい順を切り替え</li>
+        <li data-o="b">低い方からだけ</li>
+        <li data-o="c">大きい順だけ</li></ol></div>
+      <div class="q"><h3><span class="id">Q6</span>DFT の個数の数え方</h3><ol>
+        <li data-o="a" class="rec">実数の個数 <small>1 つの周波数は余弦と正弦で 2 個</small></li>
+        <li data-o="b">周波数の個数 <small>DFT は同じ K で 2 倍の実数を使う</small></li></ol></div>
+      <div class="q"><h3><span class="id">Q7</span>KLT（1 次マルコフ）との比べ</h3><ol>
+        <li data-o="a" class="rec">動作原理と式の表だけ</li>
+        <li data-o="b">ρ を動かせる分散のグラフをページに</li>
+        <li data-o="c">入れない</li></ol></div>
+      <div class="q"><h3><span class="id">Q8</span>音</h3><ol>
+        <li data-o="a" class="rec">出さない</li>
+        <li data-o="b">ブロックを繰り返して鳴らす <small>DFT の段差がプツプツ聞こえる</small></li></ol></div>
+      <div class="q"><h3><span class="id">Q9</span>2 次元</h3><ol>
+        <li data-o="a" class="rec">JPEG のページへのリンクだけ</li>
+        <li data-o="b">8 × 8 の基底の表を小さく添える</li></ol></div>
+      <div class="q"><h3><span class="id">Q10</span>漏れの図</h3><ol>
+        <li data-o="a" class="rec">入れない <small>窓はスペクトラムアナライザへリンク</small></li>
+        <li data-o="b">係数の図に連続のスペクトルを重ねる</li></ol></div>
+      <div class="q"><h3><span class="id">Q11</span>カードの図柄</h3>
+        <div class="card"><div class="art"><svg class="ic" viewBox="0 0 120 48" aria-label="カードの図柄の案"><path class="c d t" d="M42 4V46M78 4V46"/><path class="a" d="M4 15.3L5 20L6 26L7 32L8 36.7L9 39.2L10 39.5L11 37.9L12 35.6L13 33.6L14 32.3L15 31.9L16 32.1L17 32.2L18 31.8L19 30.7L20 29.2L21 27.6L22 26.6L23 26.1L24 26L25 25.9L26 25.4L27 24.4L28 22.8L29 21.3L30 20.2L31 19.8L32 19.9L33 20.1L34 19.7L35 18.4L36 16.4L37 14.1L38 12.5L39 12.8L40 15.3L41 20L42 26L43 32L44 36.7L45 39.2L46 39.5L47 37.9L48 35.6L49 33.6L50 32.3L51 31.9L52 32.1L53 32.2L54 31.8L55 30.7L56 29.2L57 27.6L58 26.6L59 26.1L60 26L61 25.9L62 25.4L63 24.4L64 22.8L65 21.3L66 20.2L67 19.8L68 19.9L69 20.1L70 19.7L71 18.4L72 16.4L73 14.1L74 12.5L75 12.8L76 15.3L77 20L78 26L79 32L80 36.7L81 39.2L82 39.5L83 37.9L84 35.6L85 33.6L86 32.3L87 31.9L88 32.1L89 32.2L90 31.8L91 30.7L92 29.2L93 27.6L94 26.6L95 26.1L96 26L97 25.9L98 25.4L99 24.4L100 22.8L101 21.3L102 20.2L103 19.8L104 19.9L105 20.1L106 19.7L107 18.4L108 16.4L109 14.1L110 12.5L111 12.8L112 15.3L113 20L114 26L115 32L116 36.7"/><path class="b" d="M4 13.4L5 12.9L6 12.7L7 12.9L8 13.4L9 14.1L10 15L11 15.9L12 16.8L13 17.6L14 18.3L15 19L16 19.7L17 20.5L18 21.2L19 22.1L20 22.9L21 23.7L22 24.5L23 25.3L24 26L25 26.7L26 27.5L27 28.3L28 29.1L29 29.9L30 30.8L31 31.5L32 32.3L33 33L34 33.7L35 34.4L36 35.2L37 36.1L38 37L39 37.9L40 38.6L41 39.1L42 39.3L43 39.1L44 38.6L45 37.9L46 37L47 36.1L48 35.2L49 34.4L50 33.7L51 33L52 32.3L53 31.5L54 30.8L55 29.9L56 29.1L57 28.3L58 27.5L59 26.7L60 26L61 25.3L62 24.5L63 23.7L64 22.9L65 22.1L66 21.2L67 20.5L68 19.7L69 19L70 18.3L71 17.6L72 16.8L73 15.9L74 15L75 14.1L76 13.4L77 12.9L78 12.7L79 12.9L80 13.4L81 14.1L82 15L83 15.9L84 16.8L85 17.6L86 18.3L87 19L88 19.7L89 20.5L90 21.2L91 22.1L92 22.9L93 23.7L94 24.5L95 25.3L96 26L97 26.7L98 27.5L99 28.3L100 29.1L101 29.9L102 30.8L103 31.5L104 32.3L105 33L106 33.7L107 34.4L108 35.2L109 36.1L110 37L111 37.9L112 38.6L113 39.1L114 39.3L115 39.1L116 38.6"/><path class="c" d="M42 40L78 12"/></svg></div>
+        <ol style="flex:1;min-width:220px">
+          <li data-o="a" class="rec">坂の区間を のこぎり（DFT）と 三角（DCT）で <small>項が 1〜6 本と増える</small></li>
+          <li data-o="b">DCT の基底の縞</li></ol></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>仮に決めたこと</h2>
+    <ul class="plain">
+      <li>上の問いはすべておすすめで仮に進めた</li>
+      <li>色は DFT が ch1（黄）、DCT が ch2（青緑）、段差は warn</li>
+      <li>誤差は標本の上の RMS（信号は 0〜1）</li>
+      <li>▶ は 1 秒に約 1.6 本ずつ重ねる。動きを減らす設定では 0.6 秒ごとに 1 本</li>
+      <li>見本: 坂・なだらか・正弦 3 周・正弦 2.5 周・段・ゆらぎ（ρ = 0.95）</li>
+      <li>DFT の (−1)ⁿ の基底は cos(πn) で描く</li>
+      <li>tools.ts の登録とカテゴリ「数学」はページを組むときに足す</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>重なる所はリンクで</h2>
+    <ul class="plain">
+      <li>速い計算 → FFT（<code>../fft/</code>）</li>
+      <li>DFT の積と円状畳み込み → 畳み込み（<code>../convolution/</code>）。畳み込みのページは DFT の周期性をこのページへリンク済み</li>
+      <li>窓関数 → スペクトラムアナライザ（<code>../spectrum/</code>）</li>
+      <li>8 × 8 の 2 次元 DCT と量子化 → JPEG（<code>../jpeg/</code>）</li>
+      <li>位置も分かる基底 → ウェーブレット変換（<code>../wavelet/</code>）</li>
+    </ul>
+  </section>
+</div>
+
+</body></html>

@@ -3,9 +3,13 @@
  *
  * - fm-groove.mid: このサイトのために作った曲（打楽器入りの 7 パート、ニ短調、♩ = 108、29 小節）。
  *   パッドの 8 つ（キック・スネア・タム・ハイハット・オープン・シンバル・ラテン・小物）がどれも鳴るように打楽器を書く
+ * - jazz.mid ほか: このサイトのために作った曲。1 曲ずつ scripts/fm-songs/<id>.ts にあり、SONG_IDS の順に書き出す
  * - kv525.mid: FM音源のページの MIDI（Mutopia の弦楽四重奏、パートごとにチャンネルとプログラムが分かれている）をそのまま写す
  */
 import { copyFileSync, writeFileSync } from 'node:fs';
+
+/** scripts/fm-songs/ の曲 */
+const SONG_IDS = ['jazz', 'bossa', 'baroque', 'rock', 'funk', 'techno', 'ballad', 'celtic'];
 
 const DIR = new URL('../src/tools/fm-synthesizer/songs/', import.meta.url);
 const PPQ = 480;
@@ -343,6 +347,10 @@ async function get(path: string): Promise<Uint8Array> {
 }
 
 writeFileSync(new URL('fm-groove.mid', DIR), groove());
+for (const id of SONG_IDS) {
+  const m = (await import(`./fm-songs/${id}.ts`)) as { default: () => Uint8Array };
+  writeFileSync(new URL(`${id}.mid`, DIR), m.default());
+}
 copyFileSync(new URL('../src/tools/fm-synth/scores/kv525.mid', import.meta.url), new URL('kv525.mid', DIR));
 /* ベートーヴェン「行進曲 WoO 29」（Mutopia 991）: 音色はもとの MIDI のまま（イングリッシュホルン・ファゴット・クラリネット） */
 writeFileSync(new URL('woo29.mid', DIR), await get('BeethovenLv/WoO29/marsch_woo29/marsch_woo29.mid'));

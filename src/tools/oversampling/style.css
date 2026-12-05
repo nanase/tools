@@ -1,0 +1,46 @@
+/*
+ * オーバーサンプリングのページだけのスタイル（共通は src/styles/site.css）。
+ * 図の色: g 本来の倍音（青）、r 標本（橙）、a 折り返した成分（濃い桃）、i 本来の波形（灰）、k ローパスフィルタの特性（破線）。
+ * 青・橙・桃は標本化定理のページと同じ組（明暗それぞれの地で確かめた色）
+ */
+:root{--os-g:#1f63c9;--os-r:#c96a00;--os-a:#c2185b;--os-i:#8d968f;--os-k:#48505a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--os-g:#4a93e6;--os-r:#cc7a0c;--os-a:#e2558e;--os-i:#6c7a82;--os-k:#c9cfd3}}
+:root[data-theme="dark"]{--os-g:#4a93e6;--os-r:#cc7a0c;--os-a:#e2558e;--os-i:#6c7a82;--os-k:#c9cfd3}
+
+/* 枠の並び: PC は左に図、右に設定と試聴。右の列は図を見ながら操作できるよう画面に留める */
+.os-main{display:contents}
+@media (min-width:1000px){
+  .os-main{display:grid;gap:26px 16px;grid-template-columns:minmax(0,1.9fr) minmax(320px,1fr);align-items:start}
+  .os-side{position:sticky;top:calc(var(--rail-h) + 10px)}
+}
+
+/* 図 */
+.os-scr{position:relative;padding:0;overflow:hidden}
+.os-cv{display:block;width:100%}
+.os-hs{height:440px;cursor:ew-resize;touch-action:pan-y}
+.os-hs:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.os-hw{height:260px}
+@media (max-width:620px){.os-hs{height:400px}.os-hw{height:230px}}
+.os-lg{justify-content:flex-start;margin:6px 2px;font-family:var(--sans)}
+#os .sw.os-g{background:var(--os-g)}
+#os .sw.os-a{background:var(--os-a)}
+#os .sw.os-i{background:var(--os-i)}
+#os .sw.os-k{background:none;border-top:2px dashed var(--os-k);height:0}
+.os-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--os-r)}
+.os-band{display:inline-block;width:14px;height:10px;border-radius:1px;background:var(--grid)}
+
+/* 試聴 */
+.os-tp{grid-template-columns:auto minmax(0,1fr);padding:12px 2px 8px;border-top:0;border-bottom:0}
+.os-tp .tp-tl{display:flex;gap:6px;align-items:center}
+
+/* しくみ */
+#os-how{--how-min:230px}
+.os-mini{display:block;width:100%;max-width:220px;height:66px;background:var(--screen);border-radius:4px}
+.os-mini path{fill:none;stroke-width:2;stroke-linejoin:round}
+.os-mini .os-out{fill:var(--grid)}
+.os-l0{stroke:var(--screen-ink)}.os-sg{stroke:var(--os-g)}.os-sa{stroke:var(--os-a)}.os-sr{stroke:var(--os-r)}.os-si{stroke:var(--os-i)}
+.os-mini .os-sk{stroke:var(--os-k);stroke-dasharray:4 3}
+.os-mini .os-faint{stroke:var(--grid-2)}
+.os-mini .os-dsh{stroke-dasharray:3 3;stroke-width:1.2}
+.os-fd{fill:var(--os-r)}.os-mini .os-ah{fill:var(--screen-ink);stroke:none}
+.os-mt{font:700 10px/1 var(--mono);fill:var(--screen-ink);text-anchor:middle}

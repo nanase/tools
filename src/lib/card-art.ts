@@ -59,6 +59,33 @@ function tfRoad(x: number, z: number): 0 | 1 | 2 {
   return 0;
 }
 
+/** 手書き文字認識の図柄: 9×9 の升目に 3 を描く順のマス・候補のバー（文字と長さ）・3×5 の数字 */
+const HW_SEQ: readonly (readonly [number, number])[] = [
+  [2, 1],
+  [3, 0],
+  [4, 0],
+  [5, 0],
+  [6, 1],
+  [6, 2],
+  [5, 3],
+  [4, 4],
+  [3, 4],
+  [5, 4],
+  [6, 5],
+  [6, 6],
+  [5, 7],
+  [4, 8],
+  [3, 8],
+  [2, 8],
+  [1, 7],
+];
+const HW_BARS: readonly (readonly [string, number])[] = [
+  ['3', 48],
+  ['8', 22],
+  ['5', 12],
+];
+const HW_G3: Record<string, string> = { 3: '111001111001111', 5: '111100111001111', 8: '111101111101111' };
+
 /** ソートの図柄のコマ: 配列・比べている位置・交換したか */
 const SO_FRAMES: { a: readonly number[]; i: number; sw: boolean }[] = [];
 function soFrames(): void {
@@ -1240,6 +1267,146 @@ function pmFrames(): [number, number][][] {
   return PM_FR;
 }
 
+/** 4 ビット CPU の図柄の ROM: 既定のプログラム「LED を流す」の 6 行（種類 3 ビット・A か B の 1 ビット・数 4 ビット） */
+const CPU_ROM: readonly string[] = ['00000001', '01100000', '10010000', '00100000', '11100001', '11000000'];
+/**
+ * 図柄の 1 命令: 実行した行・種類・値の出どころと行き先（n 数・alu 加算・A・B・out 出力・pc。動かさないときは ''）・
+ * 実行後の A・B・C（桁上げ）・出力
+ */
+interface CpuStep {
+  pc: number;
+  k: string;
+  s: string;
+  d: string;
+  A: number;
+  B: number;
+  C: number;
+  o: number;
+}
+const CPU_TR: CpuStep[] = [];
+/** 「LED を流す」を最初から 36 命令動かし、後半の 18 命令（1 周。1 命令目は 0 行目の転送）を返す */
+function cpuTr(): CpuStep[] {
+  if (CPU_TR.length) return CPU_TR;
+  const K = ['ldi', 'add', 'in', 'out', 'mov', 'hlt', 'jmp', 'jnc'],
+    m = { A: 0, B: 0, C: 0, o: 0 };
+  let pc = 0;
+  for (let i = 0; i < 36; i++) {
+    const w = parseInt(CPU_ROM[pc], 2),
+      k = K[w >> 5],
+      R: 'A' | 'B' = w & 16 ? 'B' : 'A',
+      n = w & 15,
+      at = pc;
+    let s = '',
+      d = '';
+    pc = (pc + 1) & 15;
+    if (k === 'ldi') {
+      s = 'n';
+      d = R;
+      m[R] = n;
+    } else if (k === 'add') {
+      const v = m.A + m.B;
+      s = 'alu';
+      d = R;
+      m.C = v > 15 ? 1 : 0;
+      m[R] = v & 15;
+    } else if (k === 'out') {
+      s = R;
+      d = 'out';
+      m.o = m[R];
+    } else if (k === 'mov') {
+      const src = R === 'A' ? 'B' : 'A';
+      s = src;
+      d = R;
+      m[R] = m[src];
+    } else if (k === 'jmp' || (k === 'jnc' && !m.C)) {
+      s = 'n';
+      d = 'pc';
+      pc = n;
+    }
+    if (i >= 18) CPU_TR.push({ pc: at, k, s, d, ...m });
+  }
+  return CPU_TR;
+}
+/** 4 ビット CPU の図柄のブロック: 左・上・幅・高さ・バスへつなぐ x（alu は台形） */
+const CPU_BLK: Record<string, readonly [number, number, number, number, number]> = {
+  n: [6, 4, 24, 11, 18],
+  out: [76, 4, 38, 11, 95],
+  pc: [6, 33, 16, 11, 14],
+  A: [30, 33, 20, 11, 40],
+  B: [56, 33, 20, 11, 66],
+  alu: [86, 33, 26, 11, 99],
+};
+/* ---------- ステートマシンの図柄の補助 ---------- */
+type SmNode = readonly [number, number, number];
+/** 円（中心 x, y、半径 r） */
+const smO = (x: number, y: number, r: number): string =>
+  `M${r1(x - r)} ${r1(y)}a${r} ${r} 0 1 0 ${r1(2 * r)} 0a${r} ${r} 0 1 0 ${r1(-2 * r)} 0Z`;
+/** 折れ線を破線（線 2.6・間 2.4）の切れ端に分ける。class d は半透明なので使わない */
+function smDash(pts: readonly (readonly [number, number])[], on = 2.6, off = 2.4): string {
+  let [px, py] = pts[0],
+    d = `M${r1(px)} ${r1(py)}`,
+    draw = true,
+    rem = on;
+  for (let i = 1; i < pts.length; i++) {
+    const [qx, qy] = pts[i];
+    let seg = Math.hypot(qx - px, qy - py);
+    while (seg > rem) {
+      const k = rem / seg;
+      px += (qx - px) * k;
+      py += (qy - py) * k;
+      seg -= rem;
+      d += `${draw ? 'L' : 'M'}${r1(px)} ${r1(py)}`;
+      draw = !draw;
+      rem = draw ? on : off;
+    }
+    rem -= seg;
+    px = qx;
+    py = qy;
+    if (draw) d += `L${r1(px)} ${r1(py)}`;
+  }
+  return d;
+}
+/** 状態 a から b への矢印。bend は弦の左手側へのふくらみ、dash は時間で移る矢印（破線）。返すのは [線, 矢じり] */
+function smEdge(a: SmNode, b: SmNode, bend: number, dash: boolean): [string, string] {
+  const [ax, ay, ar] = a,
+    [bx, by, br] = b,
+    L = Math.hypot(bx - ax, by - ay),
+    cx = (ax + bx) / 2 - ((by - ay) / L) * bend,
+    cy = (ay + by) / 2 + ((bx - ax) / L) * bend;
+  const ua = Math.hypot(cx - ax, cy - ay),
+    sx = ax + ((cx - ax) / ua) * (ar + 1.2),
+    sy = ay + ((cy - ay) / ua) * (ar + 1.2);
+  const ub = Math.hypot(cx - bx, cy - by),
+    tx = bx + ((cx - bx) / ub) * (br + 1.2),
+    ty = by + ((cy - by) / ub) * (br + 1.2);
+  const ul = Math.hypot(tx - cx, ty - cy),
+    ux = (tx - cx) / ul,
+    uy = (ty - cy) / ul,
+    ex = tx - ux * 3.4,
+    ey = ty - uy * 3.4;
+  let line: string;
+  if (dash) {
+    const pts: [number, number][] = [];
+    for (let i = 0; i <= 32; i++) {
+      const s = i / 32;
+      pts.push([
+        (1 - s) ** 2 * sx + 2 * (1 - s) * s * cx + s * s * ex,
+        (1 - s) ** 2 * sy + 2 * (1 - s) * s * cy + s * s * ey,
+      ]);
+    }
+    line = smDash(pts);
+  } else line = `M${r1(sx)} ${r1(sy)}Q${r1(cx)} ${r1(cy)} ${r1(ex)} ${r1(ey)}`;
+  const head = `M${r1(tx)} ${r1(ty)}L${r1(ex - uy * 1.8)} ${r1(ey + ux * 1.8)}L${r1(ex + uy * 1.8)} ${r1(ey - ux * 1.8)}Z`;
+  return [line, head];
+}
+/** 矢印を描く。たどった矢印（lit）は橙、ほかは細線 */
+const smE = (a: SmNode, b: SmNode, bend: number, dash: boolean, lit: boolean): string => {
+  const [l, h] = smEdge(a, b, bend, dash);
+  return lit ? P('kr', l) + P('ka kr', h) : P('c t', l) + P('c', h);
+};
+/** 状態の円。今の状態は橙で塗る */
+const smN = (x: number, y: number, r: number, on: boolean): string => P(on ? 'ka' : 'fs', smO(x, y, r));
+
 export const ART: Record<string, Art> = {
   /* タイマIC 555: 出力（周期 36、High 24）と C1 の電圧。時間が流れる */
   sq(t) {
@@ -2247,6 +2414,31 @@ export const ART: Record<string, Art> = {
     });
     return P('a', gmEllipse(f.mu[0], f.S[0])) + P('b', gmEllipse(f.mu[1], f.S[1])) + P('fa', a) + P('fb', b);
   },
+  /* 手書き文字認識: 升目に 3 をコマ送りで描き、右の候補のバー（3・8・5）を伸ばす。止まっている絵は描き終えた最後のコマ */
+  hw(t) {
+    const f = t ? Math.floor(mod(t, 4) * 12) : 999,
+      n = Math.min(HW_SEQ.length, f),
+      p = Math.min(1, Math.max(0, Math.floor((f - HW_SEQ.length) / 1.5) / 4)),
+      c = 4.2,
+      x0 = 10,
+      y0 = 5;
+    let ink = '',
+      gl = '',
+      top = '',
+      rest = '';
+    for (let i = 0; i < n; i++) ink += `M${r1(x0 + HW_SEQ[i][0] * c)} ${r1(y0 + HW_SEQ[i][1] * c)}h${c}v${c}h-${c}Z`;
+    HW_BARS.forEach(([l, w], i) => {
+      const y = 6 + i * 13;
+      for (let r = 0; r < 5; r++)
+        for (let k = 0; k < 3; k++)
+          if (HW_G3[l][r * 3 + k] === '1') gl += `M${r1(58 + k * 1.8)} ${r1(y + r * 1.8)}h1.8v1.8h-1.8Z`;
+      if (!p) return;
+      const d = `M68 ${y + 2}h${r1(w * p)}v5h-${r1(w * p)}Z`;
+      if (i) rest += d;
+      else top += d;
+    });
+    return P('c t', `M${x0} ${y0}h${9 * c}v${9 * c}h-${9 * c}Z`) + P('fc', ink + gl) + P('fa', top) + P('fc', rest);
+  },
   /* リスト・キュー・スタック: 左はバーを積むスタック、右はバーが流れるキュー */
   ls(t) {
     const u = mod(t, 3) / 3,
@@ -2798,34 +2990,87 @@ export const ART: Record<string, Art> = {
     );
   },
   /* SVG テーマ: 明るい地と暗い地に、テーマで配色と構図が変わる絵を並べる。
-     昼は左上の太陽と山（光がゆっくり回る）、夜は右上の三日月と明るい線の山、またたく星 */
+     昼は左上の太陽と山、夜は右上の三日月と明るい線の山と星。
+     動かすと 0.5 s 後に消して、地平線 → 山 → 太陽と月 → 光と星の順に線から描き直す（12 コマ/s） */
   svg(t) {
     const L = 31.5,
       D = 88.5,
-      mt = (c: string, x: number): string =>
-        P(c, `M${x - 21} 34L${x - 11} 26L${x - 1} 34`) + P(c, `M${x - 7} 34L${x + 5} 16L${x + 18} 34Z`),
-      /* 太陽の光は 8 本なので 1/8 回転で同じ絵（角度はその余りを使う）。星の 1 周（2π/2.4 s）で 1/4 回転する */
       sx = L - 13,
-      a0 = -Math.PI / 8 + mod(t * 0.6, TAU / 8);
+      mx = D + 15,
+      s = mod(Math.floor(t * 12 + 1e-6) / 12, 4),
+      /* 描き直しの各段の進み（0〜1）。s < 0.5 は描き終えた絵 */
+      f = (a: number, b: number): number => (s < 0.5 ? 1 : Math.min(1, Math.max(0, (s - a) / (b - a)))),
+      hz = f(0.6, 0.9),
+      ms = f(0.9, 1.3),
+      mb = f(1.3, 1.9),
+      sm = f(1.9, 2.2),
+      nr = Math.floor(8 * f(2.2, 2.8) + 1e-6),
+      ns = Math.floor(5 * f(2.2, 2.8) + 1e-6);
+    /* 折れ線の先頭から k（0〜1）の長さまで */
+    const part = (p: number[][], k: number): number[][] => {
+      const seg = p.slice(1).map((q, i) => Math.hypot(q[0] - p[i][0], q[1] - p[i][1]));
+      let rest = k * seg.reduce((a, b) => a + b, 0);
+      const o = [p[0]];
+      for (const [i, d] of seg.entries()) {
+        const u = Math.min(1, rest / d);
+        o.push([p[i][0] + (p[i + 1][0] - p[i][0]) * u, p[i][1] + (p[i + 1][1] - p[i][1]) * u]);
+        rest -= d;
+        if (rest <= 0) break;
+      }
+      return o;
+    };
+    const line = (p: number[][]): string => `M${p.map(([x, y]) => `${r1(x)} ${r1(y)}`).join('L')}`;
+    /* 山 2 つ。描いている途中は線だけ、描き終えたら塗る */
+    const mt = (c: string, ink: string, x: number): string => {
+      const a = [
+          [x - 21, 34],
+          [x - 11, 26],
+          [x - 1, 34],
+        ],
+        b = [
+          [x - 7, 34],
+          [x + 5, 16],
+          [x + 18, 34],
+          [x - 7, 34],
+        ];
+      return (
+        (ms <= 0 ? '' : ms < 1 ? P(ink, line(part(a, ms))) : P(c, line(a))) +
+        (mb <= 0 ? '' : mb < 1 ? P(ink, line(part(b, mb))) : P(c, `${line(b.slice(0, 3))}Z`))
+      );
+    };
+    const hor = (c: string, x: number): string => (hz > 0 ? P(c, `M${x - 25} 34H${r1(x - 25 + 50 * hz)}`) : '');
+    /* 太陽の光は 8 本 */
     let ray = '';
-    for (let i = 0; i < 8; i++) {
-      const q = a0 + (i / 8) * TAU;
+    for (let i = 0; i < nr; i++) {
+      const q = -Math.PI / 8 + (i / 8) * TAU;
       ray += `M${r1(sx + 6 * Math.cos(q))} ${r1(16 + 6 * Math.sin(q))}L${r1(sx + 8 * Math.cos(q))} ${r1(16 + 8 * Math.sin(q))}`;
     }
-    const star = (x: number, y: number, ph: number, r = 0.9): string =>
-      `<circle class="sk" cx="${x}" cy="${y}" r="${r}" opacity="${r1(55 + 45 * Math.cos(2.4 * t + ph)) / 100}"/>`;
-    /* 三日月は右側が光る。暗い部分も薄く描いて丸さを見せる */
-    const mx = D + 15,
-      R = 4.8,
+    const STARS: [number, number, number][] = [
+      [D - 18, 12, 0.9],
+      [D - 8, 9, 0.7],
+      [D - 13, 20, 0.7],
+      [D + 3, 10, 0.9],
+      [D + 21, 24, 0.7],
+    ];
+    const stars = STARS.slice(0, ns)
+      .map(([x, y, r]) => `<circle class="sk" cx="${x}" cy="${y}" r="${r}"/>`)
+      .join('');
+    /* 三日月は右側が光る。暗い部分も薄く描いて丸さを見せる。太陽と月は中心から大きくなる */
+    const R = r1(4.8 * sm),
+      sun = sm > 0 ? `<circle class="sn" cx="${sx}" cy="16" r="${r1(4.2 * sm)}"/>` : '',
       moon =
-        `<circle class="mn g0" cx="${mx}" cy="14" r="${R}"/>` +
-        P('mn', `M${mx} ${14 - R}A${R} ${R} 0 0 1 ${mx} ${14 + R}A${r1(R * 0.55)} ${R} 0 0 0 ${mx} ${14 - R}Z`);
+        sm > 0
+          ? `<circle class="mn g0" cx="${mx}" cy="14" r="${R}"/>` +
+            P(
+              'mn',
+              `M${mx} ${r1(14 - R)}A${R} ${R} 0 0 1 ${mx} ${r1(14 + R)}A${r1(R * 0.55)} ${R} 0 0 0 ${mx} ${r1(14 - R)}Z`,
+            )
+          : '';
     return (
       '<clipPath id="ca-svg-l"><rect x="6" y="7" width="51" height="34"/></clipPath><clipPath id="ca-svg-r"><rect x="63" y="7" width="51" height="34"/></clipPath>' +
       '<rect class="pl c" x="6" y="7" width="51" height="34" rx="1.5"/><rect class="pd c" x="63" y="7" width="51" height="34" rx="1.5"/>' +
-      `<g clip-path="url(#ca-svg-l)"><circle class="sn" cx="${sx}" cy="16" r="4.2"/>${P('sr', ray)}${mt('ml', L)}${P('il', `M${L - 25} 34H${L + 25}`)}</g>` +
-      `<g clip-path="url(#ca-svg-r)">${star(D - 18, 12, 0)}${star(D - 8, 9, 2.1, 0.7)}${star(D - 13, 20, 4, 0.7)}${star(D + 3, 10, 1)}${star(D + 21, 24, 3, 0.7)}` +
-      `${moon}${mt('md', D)}${P('ih', `M${D - 25} 34H${D + 25}`)}</g>`
+      `<g clip-path="url(#ca-svg-l)">${sun}${ray ? P('sr', ray) : ''}${mt('ml', 'il', L)}${hor('il', L)}</g>` +
+      `<g clip-path="url(#ca-svg-r)">${stars}${moon}${mt('md', 'ih', D)}${hor('ih', D)}</g>`
     );
   },
   /* チューナー: 針のメータ（±50 セント、合格の帯、純正律の ▼）。3 秒ごとに弾き直し、低めから振れて 0 に落ち着く */
@@ -2908,6 +3153,19 @@ export const ART: Record<string, Art> = {
       st += `${P('c t', `M${x} 24V${r1(v)}`)}<circle class="c" cx="${x}" cy="${r1(v)}" r="0.9"/>`;
     }
     return P('b t', fx(fast, 4, 116, 240)) + P('a', fx(slow, 4, 116, 120)) + st;
+  },
+  /* オーバーサンプリング: 音が上がると倍音（青）は右へ進み、右端を越えた倍音は折り返して左へ戻る（赤）。1 秒に 12 コマ */
+  ovs(t) {
+    const u = mod(Math.floor(t * 12 + 1e-9) / 12, 4) / 4,
+      p = 13 + 6 * (u < 0.5 ? u * 2 : 2 - u * 2);
+    let s = P('c t', 'M4 44H116');
+    for (let h = 1; h <= 23; h += 2) {
+      const f = h * p,
+        x = f <= 112 ? f : 112 - Math.abs(mod(f, 224) - 112),
+        H = 38 / h ** 0.45;
+      s += P(f <= 112 ? 'b' : 's0', `M${r1(4 + x)} 44V${r1(44 - H)}`);
+    }
+    return s;
   },
   pcm(t) {
     const w = (x: number) => Math.sin(TAU * (x / 56 - t / 3)),
@@ -3458,6 +3716,24 @@ export const ART: Record<string, Art> = {
   },
   /* カルノー図: 4×4 の図の中央の 4 マス（ch1）と四隅の 4 マス（ch2）の囲みと、同じ色の AND 2 個・OR・ランプ。
      押したマスの太い枠が動き、そのマスを覆う囲みの AND の出力とランプが光る（2 コマ/s、8 コマで 1 周） */
+  /* ステートマシン: 自動ドアの 4 状態の環。入力で移る 1 本は実線、時間で移る 3 本は破線。
+     今の状態の橙が矢印をたどって 1 周する。移った直後の 1 コマだけ、たどった矢印も橙（2 コマ/s、8 コマで 1 周） */
+  sm(t) {
+    const f = mod(Math.floor(t * 2 + 1e-9) + 2, 8),
+      k = f >> 1,
+      S: readonly SmNode[] = [
+        [16, 24, 6],
+        [60, 8.5, 6],
+        [104, 24, 6],
+        [60, 39.5, 6],
+      ];
+    let s = '';
+    for (let i = 0; i < 4; i++) s += smE(S[i], S[(i + 1) % 4], -5, i > 0, f % 2 === 0 && (i + 1) % 4 === k);
+    S.forEach(([x, y, r], i) => {
+      s += smN(x, y, r, i === k);
+    });
+    return s;
+  },
   km(t) {
     const x0 = 4,
       y0 = 4,
@@ -3494,6 +3770,120 @@ export const ART: Record<string, Art> = {
     s += P(inA ? 'a' : 'c t', 'M77 13H82V21H88') + P(inB ? 'b' : 'c t', 'M77 35H82V27H88');
     s += P('c', 'M88 18Q97 18 103.6 24Q97 30 88 30Q91 24 88 18Z') + P(y ? 'a' : 'c t', 'M103.6 24H108.5');
     return s + P(y ? 'fa' : 'c', 'M109.4 24a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0 -7.2 0Z');
+  },
+  /* リレー回路: リレー 1 個の 2 つの回路。左の回路のスイッチでコイルに電流が流れ、少し遅れて右の回路の a 接点が閉じて
+     ランプが点く。コイルと接点のあいだの破線は機械のつながり。電流の線とランプは ch1（4 コマ/s、16 コマで 1 周） */
+  rl(t) {
+    const f = mod(Math.floor(t * 4 + 1e-9), 16),
+      sw = f >= 2 && f < 10,
+      ct = f >= 3 && f < 11;
+    const dot = (x: number) => P('fc', `M${x - 1.6} 10a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0Z`);
+    /* 接点（左の端子 x、長さ 16）。閉じていれば横、開いていれば跳ね上がる */
+    const blade = (x: number, c: boolean) => P(c ? 'a' : 'c', c ? `M${x} 10H${x + 16}` : `M${x} 10L${x + 15} 3`);
+    return (
+      P(sw ? 'a' : 'c t', 'M6 10H14M30 10H45V16M45 34V42H6V10') +
+      dot(14) +
+      dot(30) +
+      blade(14, sw) +
+      (sw ? '<rect class="fa" x="40" y="16" width="10" height="18"/>' : P('c', 'M40 16h10v18h-10Z')) +
+      P('c d', 'M50 25H72') +
+      P(ct ? 'a' : 'c t', 'M66 10H72M88 10H114V42H66V10') +
+      dot(72) +
+      dot(88) +
+      blade(72, ct) +
+      P(ct ? 'fa' : 'c', 'M98 26a6 6 0 1 0 12 0a6 6 0 1 0 -12 0Z') +
+      P(ct ? 'c' : 'c t', 'M100.2 21.8l7.6 8.4M107.8 21.8l-7.6 8.4')
+    );
+  },
+  /* 4 ビット CPU: 上に命令（青の枠）と出力の LED、下に PC・A・B・ALU。1 命令を 4 コマで、値の四角が
+     出どころ → バスの上 → 行き先の上 → 行き先と跳び、行き先の枠が光る（12 コマ/s、72 コマで 1 周） */
+  cpu(t) {
+    const f = mod(Math.floor(t * 12 + 1e-9) + 9, 72),
+      tr = cpuTr(),
+      e = tr[f >> 2],
+      u = f & 3,
+      o = u < 3 ? tr[mod((f >> 2) - 1, 18)].o : e.o,
+      hot = (k: string) => (u === 0 && e.s === k) || (u === 3 && e.d === k);
+    let s = P('c', 'M4 24H116') + P('c t', 'M18 15V24M95 15V24M14 33V24M40 33V24M66 33V24M99 33V24');
+    for (const k of ['n', 'out', 'pc', 'A', 'B']) {
+      const [x, y, w, h] = CPU_BLK[k];
+      s += P(hot(k) ? 'a' : k === 'n' ? 'b' : 'c', `M${x} ${y}h${w}v${h}h${-w}Z`);
+    }
+    s += P(hot('alu') ? 'a' : 'c', 'M86 33H112L106 44H92Z');
+    [83, 91, 99, 107].forEach((x, i) => {
+      s += gbDot((o >> (3 - i)) & 1 ? 'fa' : 'c t', x, 9.5, 2.6);
+    });
+    if (e.s && !(u === 3 && e.d === 'out')) {
+      const a = CPU_BLK[e.s],
+        b = CPU_BLK[e.d],
+        [x, y] =
+          u === 0 ? [a[4], a[1] + a[3] / 2] : u === 1 ? [a[4], 24] : u === 2 ? [b[4], 24] : [b[4], b[1] + b[3] / 2];
+      s += `<rect class="fa" x="${x - 3}" y="${y - 3}" width="6" height="6"/>`;
+    }
+    return s;
+  },
+  /* 水晶発振回路: インバータ・水晶・C1・C2 のピアス型の回路。水晶の両端が逆向きに揺れるので、XIN 側と右端の色が
+     4 コマ/s で入れ替わる。右は出力の矩形波で、左へ流れる（12 コマ/s、2 秒で 1 周） */
+  xo(t) {
+    const f = Math.floor(t * 12 + 1e-9) / 12,
+      k = Math.floor(f * 4) % 2,
+      L = k ? 'c' : 'a',
+      R = k ? 'a' : 'c';
+    let s = P(L, 'M26 10H44M26 10V30H45') + P(R, 'M62 10H74V30H55');
+    s += P('c', 'M44 3V17L58 10Z') + P('c t', 'M59.5 10a1.5 1.5 0 1 0 0.01 0');
+    /* 水晶の記号 */
+    s += P('c', 'M45 24V36M55 24V36') + P('c', 'M47.5 26h5v8h-5Z');
+    s += P(L, 'M26 30V36M20 36H32') + P(R, 'M74 30V36M68 36H80');
+    s += P('c', 'M20 40H32M68 40H80M26 40V44H74V40');
+    let d = '';
+    for (let x = 86; x <= 116; x += 0.25) {
+      const v = mod(Math.floor((x - 86) / 9 + f * 4 + 1e-9), 2) ? 28 : 14;
+      d += `${x === 86 ? 'M' : 'L'}${x} ${v}`;
+    }
+    return s + P('b', d);
+  },
+  /* カウンタと分周: 水晶と 5 個のランプが 2 進で数え、最後のランプから秒の 7 セグメント 2 桁へ。
+     59 → 00 で桁上げの矢印が光る（8 コマ/s、32 コマで 1 周）。止まっている絵は 13（01101）で、乗せて 3 コマで 00 になる */
+  ct(t) {
+    const n = mod(Math.floor(t * 8 + 1e-9) + 13, 32),
+      bit = (i: number): boolean => Math.floor(n / 2 ** i) % 2 === 1;
+    const lamp = (x: number, on: boolean): string => P(on ? 'fa' : 'c', `M${x - 4} 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0Z`);
+    /* 7 セグメントの 1 桁（左上 x, y、幅 9、高さ 18）。消えている区画は細い残像 */
+    const SEG = ['abcdef', 'bc', 'abdeg', 'abcdg', 'bcfg', 'acdfg', 'acdefg', 'abc', 'abcdefg', 'abcdfg'];
+    const d7 = (x: number, y: number, d: number): string => {
+      const w = 9,
+        h = 18,
+        m = y + h / 2,
+        g = 1.5;
+      const seg: Record<string, string> = {
+        a: `M${x + g} ${y}H${x + w - g}`,
+        g: `M${x + g} ${m}H${x + w - g}`,
+        d: `M${x + g} ${y + h}H${x + w - g}`,
+        f: `M${x} ${y + g}V${m - g}`,
+        b: `M${x + w} ${y + g}V${m - g}`,
+        e: `M${x} ${m + g}V${y + h - g}`,
+        c: `M${x + w} ${m + g}V${y + h - g}`,
+      };
+      let on = '',
+        off = '';
+      for (const k of 'abcdefg') {
+        if (SEG[d].includes(k)) on += seg[k];
+        else off += seg[k];
+      }
+      return P('c t g', off) + P('a w', on);
+    };
+    /* 水晶 */
+    let s = P('c', 'M4 5V19M14 5V19') + P('c', 'M6.5 7h5v10h-5Z') + P('c t', 'M14 12H24.5');
+    const xs = [30, 48, 66, 84, 102];
+    xs.forEach((x, i) => {
+      if (i < 4) s += P('c t', `M${x + 5.5} 12H${xs[i + 1] - 5.5}`);
+      s += lamp(x, bit(i));
+    });
+    /* 最後のランプから秒の 2 桁へ */
+    s += P(bit(4) ? 'a' : 'c t', 'M102 17.5V24H76');
+    const sec = n < 16 ? 59 : 0;
+    s += d7(48, 24, Math.floor(sec / 10)) + d7(62, 24, sec % 10);
+    return s + P(n >= 16 && n < 20 ? 'a' : 'c t', 'M60 46H46');
   },
   /* SPI: 左のマスタから 3 本の線（SCK・MOSI・MISO）と 3 本の CS。選ぶ機器が順に替わり、選んだ機器を塗る。
      MOSI のビットは右へ、MISO のビットは左へ、4 コマで 1 ビット進む（8 コマ/s、1 台に 16 コマ） */
@@ -3703,6 +4093,59 @@ export const ART: Record<string, Art> = {
     for (const p of f.slice(0, 7)) s += `<circle class="fc" cx="${p[0]}" cy="${p[1]}" r="1.9"/>`;
     return `${s}${P('c t', 'M12 41H108M60 38V44')}${k ? P('a', `M60 41H${xk}`) : ''}<circle class="fa" cx="${xk}" cy="41" r="3"/>`;
   },
+  /* アンチエイリアス: 傾きが揺れる線と 6 × 2 の画素。画素ごとに 4 つの標本点（D3D の 4x）のうち線より下の点を光らせ、
+     その数だけ画素を下から塗る。線と光る点は地の色で縁取り、塗りの上でも見えるようにする（4 秒で 1 周、12 コマ/秒） */
+  aa(t) {
+    const q = Math.floor(t * 12) / 12,
+      a = -0.42 + 0.28 * Math.sin((q * TAU) / 4),
+      c = Math.cos(a),
+      s = Math.sin(a),
+      below = (x: number, y: number) => (x - 60) * s - (y - 24) * c < 0,
+      cw = 18,
+      x0 = 60 - cw * 3,
+      y0 = 24 - cw;
+    let grid = '',
+      on = '',
+      off = '',
+      fill = '',
+      halo = '';
+    const dot = (x: number, y: number, r: number) =>
+      `M${r1(x - r)} ${r1(y)}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 -${2 * r} 0Z`;
+    for (let j = 0; j < 2; j++)
+      for (let i = 0; i < 6; i++) {
+        const bx = x0 + i * cw,
+          by = y0 + j * cw;
+        grid += `M${bx} ${by}h${cw}v${cw}h-${cw}Z`;
+        let n = 0;
+        for (const [ox, oy] of [
+          [-2, -6],
+          [6, -2],
+          [-6, 2],
+          [2, 6],
+        ]) {
+          const px = bx + (0.5 + ox / 16) * cw,
+            py = by + (0.5 + oy / 16) * cw;
+          if (below(px, py)) {
+            on += dot(px, py, 1.6);
+            halo += dot(px, py, 2.8);
+            n++;
+          } else off += dot(px, py, 1.6);
+        }
+        if (n) fill += `M${bx + 1} ${by + cw - 1}h${cw - 2}v-${r1(((cw - 2) * n) / 4)}h-${cw - 2}Z`;
+      }
+    const ex = c * 70,
+      ey = s * 70,
+      ln = `M${r1(60 - ex)} ${r1(24 - ey)}L${r1(60 + ex)} ${r1(24 + ey)}`;
+    return (
+      P('fc', fill, ' shape-rendering="crispEdges"') +
+      P('c t', grid) +
+      P('hl', ln) +
+      P('a', ln) +
+      P('hd', halo) +
+      P('fa', on) +
+      P('c t', off)
+    );
+  },
   tf(t) {
     const { y0, px, k, s, v, fps, lane } = TF,
       go = (Math.floor(t * fps) / fps) * v,
@@ -3825,7 +4268,7 @@ export const LOOP: Record<string, number> = {
   jv: 12.8,
   st: 12.8,
   sun: 6,
-  svg: TAU / 2.4,
+  svg: 4,
   tu: 3,
   tm: Math.PI / 1.2,
   wv: 6,
@@ -3843,6 +4286,7 @@ export const LOOP: Record<string, number> = {
   wd: 4,
   so: 3,
   gm: 3.6,
+  hw: 4,
   ls: 3,
   hp: 50 / HP_FPS,
   bt: 52 / BT_FPS,
@@ -3852,6 +4296,7 @@ export const LOOP: Record<string, number> = {
   rx: RX_PTS.length / RX_FPS,
   pcm: 3,
   smp: 4,
+  ovs: 4,
   lap: 4,
   adp: 26 / 8,
   mp3: 4,
@@ -3864,6 +4309,11 @@ export const LOOP: Record<string, number> = {
   spi: 6,
   lg: 4,
   km: 4,
+  rl: 4,
+  cpu: 72 / 12,
+  ct: 4,
+  xo: 2,
+  sm: 4,
   gb: 2,
   sf: 4,
   wh: 3,
@@ -3872,6 +4322,7 @@ export const LOOP: Record<string, number> = {
   prl: TAU / 1.4,
   wb: 3.6,
   nm: 4,
+  aa: 4,
   tf: 3,
   pm: 4,
   ss: 24,

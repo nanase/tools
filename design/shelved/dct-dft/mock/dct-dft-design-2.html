@@ -1,0 +1,300 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>DCT と DFT のデザイン案</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* 本番の site.css の色と字（作業台の地・細い線の枠・画面の格子）。DFT は ch1、DCT は ch2 */
+/* ===== tokens (light) ===== */
+:root{
+  color-scheme:light;
+  --bg:#e9ebe7;        /* 作業台 */
+  --surface:#fafbf8;   /* パネル */
+  --inset:#f0f2ed;     /* 入力欄・読み取り窓 */
+  --line:#d5d9d3;
+  --line-2:#abb2aa;
+  --ink:#15191c;
+  --ink-2:#48505a;
+  --ink-3:#687078;
+  --accent:#bf4308;    /* 状態の点だけ: メニューの LED・現在地の印 */
+  --ch1:#9a6c00;       /* 出力（3 番ピン） */
+  --ch2:#0a6e8a;       /* C1 電圧（2・6 番ピン） */
+  --warn:#b3123f;      /* 警告・エラー専用 */
+  --led-off:#b3b9b2;
+  --screen:#f6f7f2;
+  --grid:#dde1d8;
+  --grid-2:#b3baad;
+  --screen-ink:#4a535a;
+  --rail:#23292e;
+  --rail-2:#343c42;
+  --rail-ink:#eef0eb;
+  --rail-ink-2:#a6aeb4;
+  --rail-focus:#9cc0f0;
+  --focus:#2a64b0;
+  --r:6px;
+  --rail-h:52px;
+  --mono:"Fira Mono",ui-monospace,"Cascadia Mono",Consolas,Menlo,monospace;
+  --sans:system-ui,-apple-system,"Segoe UI","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;
+  --math:"Cambria Math","STIX Two Math","Latin Modern Math","Times New Roman",serif;
+}
+/* ===== tokens (dark) ===== */
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#121517;--surface:#1a1e21;--inset:#14171a;--line:#2b3237;--line-2:#48525a;
+    --ink:#e6e8e4;--ink-2:#a7afb5;--ink-3:#838c93;
+    --accent:#ff8a4c;
+    --ch1:#f2c230;--ch2:#52c4dd;--warn:#ff6f8c;--led-off:#3e454a;
+    --screen:#08090a;--grid:#1c2428;--grid-2:#3b474e;--screen-ink:#aab3b8;
+    --rail:#0a0c0d;--rail-2:#20262a;--focus:#80acee;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#121517;--surface:#1a1e21;--inset:#14171a;--line:#2b3237;--line-2:#48525a;
+  --ink:#e6e8e4;--ink-2:#a7afb5;--ink-3:#838c93;
+  --accent:#ff8a4c;
+  --ch1:#f2c230;--ch2:#52c4dd;--warn:#ff6f8c;--led-off:#3e454a;
+  --screen:#08090a;--grid:#1c2428;--grid-2:#3b474e;--screen-ink:#aab3b8;
+  --rail:#0a0c0d;--rail-2:#20262a;--focus:#80acee;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 var(--sans);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-size:clamp(22px,4vw,30px);line-height:1.25;margin:0 0 4px;text-wrap:balance}
+.sub{color:var(--ink-2);font-size:14px;margin:0 0 14px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 22px}
+.tabs button{display:flex;flex-direction:column;align-items:flex-start;gap:0;min-width:150px;padding:8px 12px;border:1px solid var(--line-2);border-radius:4px;background:var(--surface);color:var(--ink-2);cursor:pointer;text-align:left;font:inherit}
+.tabs button b{font:700 15px/1.3 var(--mono);color:var(--ink)}
+.tabs button span{font-size:12.5px;line-height:1.4}
+.tabs button[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.tabs button[aria-selected="true"] b{color:var(--surface)}
+.rec{font:600 11px/1 var(--mono);color:var(--accent);margin-left:4px}
+.tabs button[aria-selected="true"] .rec{color:var(--surface)}
+.pros{display:flex;flex-wrap:wrap;gap:6px 14px;margin:-6px 0 22px;font-size:13px;color:var(--ink-2)}
+.pros span::before{content:"＋ ";color:var(--ch2);font-weight:700}
+.pros span.m::before{content:"－ ";color:var(--warn)}
+.stack{display:grid;gap:26px}
+.pnl{position:relative;border:1px solid var(--line-2);border-radius:3px;padding:22px 14px 14px;min-width:0}
+.pnl>h2{position:absolute;top:0;left:10px;transform:translateY(-50%);margin:0;padding:0 6px;background:var(--bg);font-size:13.5px;font-weight:700;line-height:1.3}
+.pnl>.aux{position:absolute;top:0;right:10px;transform:translateY(-50%);display:flex;gap:4px;padding:0 6px;background:var(--bg)}
+.scope{padding:6px 4px 2px;border:1px solid var(--line);border-radius:var(--r);background:var(--screen);box-shadow:inset 0 1px 3px rgb(0 0 0 / .19)}
+.scope svg{display:block;width:100%;height:auto;overflow:visible}
+.vh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:10px 0 4px;font-size:13px;font-weight:700}
+.vh:first-child{margin-top:0}
+.vh small{font:500 12px/1.4 var(--mono);color:var(--ink-3)}
+.vh .val{margin-left:auto;font:500 12.5px/1.4 var(--mono);color:var(--ink-2);font-variant-numeric:tabular-nums}
+.vh .val b{color:var(--ink)}
+.two{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:860px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.three{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:860px){.three{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}}
+.kind{font:700 14px/1 var(--mono)}
+.kind.dft{color:var(--ch1)}.kind.dct{color:var(--ch2)}
+.ctl{display:grid;gap:8px;margin-top:12px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.rl{font-size:12.5px;color:var(--ink-3);min-width:3em}
+.rl.sp{margin-left:12px;min-width:0}
+.chip{min-height:30px;min-width:38px;padding:0 8px;border:1px solid var(--line);border-radius:4px;background:none;color:var(--ink-2);font:500 12.5px/1 var(--mono);cursor:pointer}
+.chip:hover{border-color:var(--line-2);color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.chip:disabled{opacity:.35;cursor:default}
+.chip:disabled[aria-pressed="true"]{opacity:1}
+.tp{gap:10px}
+.pp{width:40px;height:40px;border-radius:50%;border:1px solid var(--line-2);background:var(--surface);color:var(--ink);font-size:14px;cursor:pointer}
+.kk{display:flex;align-items:center;gap:8px;flex:1;min-width:200px;font:600 13px/1 var(--mono)}
+.kk input{flex:1;min-width:0;accent-color:var(--ink)}
+.kv{min-width:2em;text-align:right;font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.key{display:flex;flex-wrap:wrap;gap:4px 14px;font:500 12px/1.4 var(--mono);color:var(--ink-2)}
+.sw{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:5px;border-radius:2px}
+.sw.dot{width:7px;height:7px;border-radius:50%;background:var(--ink)}
+.sw.seam{background:var(--warn)}
+.sw.out{height:10px;background:var(--inset);border:1px solid var(--line)}
+/* 図の中 */
+.out{fill:var(--inset);opacity:.75}
+.g{stroke:var(--grid);stroke-width:1}
+.g2{stroke:var(--grid-2);stroke-width:1;stroke-dasharray:3 4}
+.stem{stroke:var(--ink-3);stroke-width:1}
+.stem.o{stroke-dasharray:2 3;opacity:.7}
+.pt{fill:var(--ink);stroke:var(--ink);stroke-width:1.2}
+.pt.o{fill:var(--screen);stroke-width:1.5}
+.rc{fill:none;stroke-width:2.4;stroke-linejoin:round}
+.tm{fill:none;stroke-width:1.4;stroke-dasharray:5 4;opacity:.85}
+.tm2{fill:none;stroke-width:1.6}
+.mir{fill:none;stroke:var(--grid-2);stroke-width:8;opacity:.35;stroke-linecap:round}
+.seam{stroke:var(--warn);stroke-width:3;stroke-linecap:round;fill:none}
+.bar{fill:none;stroke:var(--c);stroke-width:1;opacity:.55;cursor:default}
+.bar.on{fill:var(--c);opacity:1}
+.ax{fill:var(--ink-3);font:10.5px var(--mono)}
+.ec{fill:none;stroke-width:2.2}
+.kl{stroke:var(--ink-3);stroke-dasharray:3 3}
+.d-bars svg .bar{cursor:pointer}
+.rings{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.rings .scope svg{max-width:360px;margin:0 auto}
+.bend{display:flex;align-items:center;gap:10px;margin-top:10px;font:600 13px/1 var(--mono)}
+.bend input{flex:1;min-width:0;accent-color:var(--ink)}
+.bend .lab{font-weight:500;color:var(--ink-3)}
+.rms{display:flex;gap:16px;font:600 13px/1.4 var(--mono);font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<style>
+.grab svg{cursor:ns-resize}
+.cbar svg{cursor:pointer}
+.kdrag svg{cursor:ew-resize}
+.src-w svg{cursor:grab}
+.hib{fill:var(--grid);opacity:.9}
+.tm.hl{stroke-width:2;opacity:1}
+.pk{fill:var(--screen);stroke:var(--c);stroke-width:2}
+.cur{stroke:var(--ink);stroke-width:1.5}
+.knob{fill:var(--ink);stroke:var(--screen);stroke-width:2}
+.win{fill:var(--inset);stroke:none}
+.edge{stroke:var(--ink);stroke-width:1.5}
+.grip{fill:var(--ink)}
+.hint{font:500 12px/1.4 var(--mono);color:var(--ink-3)}
+.vv{font:500 12.5px/1.4 var(--mono);color:var(--ink-2);font-variant-numeric:tabular-nums}
+.vv b{color:var(--ink)}
+.qs{margin:34px 0 0;border-top:1px solid var(--line-2);padding-top:18px}
+.qs h2{font-size:16px;margin:0 0 10px}
+.qs ol{margin:0;padding-left:1.4em;display:grid;gap:10px}
+.qs li b{font-weight:700}
+.qs .op{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:4px;font-size:13px;color:var(--ink-2)}
+.qs .op span{border:1px solid var(--line);border-radius:4px;padding:1px 8px;background:var(--surface)}
+.qs .op span.r{border-color:var(--ch2);color:var(--ink)}
+</style>
+<div class="wrap">
+  <h1>DCT と DFT のデザイン案 2</h1>
+  <p class="sub">案 B を土台に、図をつかんで動かす 3 案。どれも本番の計算部で動きます。</p>
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-d="d0"><b>B 前回</b><span>左右に並べる</span></button>
+    <button type="button" role="tab" data-d="d1"><b>B1<span class="rec">土台</span></b><span>点と係数をつかむ</span></button>
+    <button type="button" role="tab" data-d="d2"><b>B2</b><span>周波数をつまむ</span></button>
+    <button type="button" role="tab" data-d="d3"><b>B3</b><span>長い信号から切り出す</span></button>
+  </div>
+  <div class="key" style="margin:-10px 0 18px">
+    <span><i class="sw dot"></i>標本</span><span><i class="sw" style="background:var(--ch1)"></i>DFT</span><span><i class="sw" style="background:var(--ch2)"></i>DCT</span><span><i class="sw seam"></i>段差</span><span><i class="sw out"></i>範囲の外</span>
+  </div>
+
+  <!-- B 前回 -->
+  <section class="design" id="d0" hidden>
+    <div class="pros"><span>前回の案 B のまま</span><span class="m">見るだけ</span></div>
+    <div class="stack">
+      <div class="pnl"><h2>信号と残す個数</h2><div class="ctl" style="margin-top:0"></div></div>
+      <div class="two">
+        <div class="pnl"><h2><span class="kind dft">DFT</span> 周期でつなぐ</h2>
+          <h3 class="vh">重ねた和<span class="val">段差 <b class="b-seam-dft"></b>　誤差 <b class="b-rms-dft"></b></span></h3>
+          <div class="scope"><svg class="b-ext-dft"></svg></div>
+          <h3 class="vh">|係数|</h3>
+          <div class="scope"><svg class="b-bar-dft"></svg></div>
+        </div>
+        <div class="pnl"><h2><span class="kind dct">DCT</span> 鏡でつなぐ</h2>
+          <h3 class="vh">重ねた和<span class="val">段差 <b class="b-seam-dct"></b>　誤差 <b class="b-rms-dct"></b></span></h3>
+          <div class="scope"><svg class="b-ext-dct"></svg></div>
+          <h3 class="vh">|係数|</h3>
+          <div class="scope"><svg class="b-bar-dct"></svg></div>
+        </div>
+      </div>
+      <div class="pnl"><h2>係数を捨てたときの誤差</h2><div class="scope"><svg class="b-err"></svg></div></div>
+    </div>
+  </section>
+
+  <!-- B1 -->
+  <section class="design" id="d1" hidden>
+    <div class="pros"><span>点を上下に引く</span><span>外の白い点も引ける</span><span>係数の棒を上下に引く</span><span>棒を押す → 残す / 捨てる</span><span>誤差の図を横に引く → K</span><span class="m">操作が多い</span></div>
+    <div class="stack">
+      <div class="pnl"><h2>信号と残す個数</h2><div class="ctl" style="margin-top:0"></div></div>
+      <div class="two">
+        <div class="pnl"><h2><span class="kind dft">DFT</span> 周期でつなぐ</h2>
+          <h3 class="vh">重ねた和<small>↕ 点</small><span class="val">段差 <b class="s-dft"></b>　誤差 <b class="r-dft"></b></span></h3>
+          <div class="scope grab"><svg class="e-dft" role="img" aria-label="DFT の延長と重ねた和"></svg></div>
+          <h3 class="vh">係数<small>↕ 引く・押す</small><span class="val h-dft"></span></h3>
+          <div class="scope cbar"><svg class="c-dft" role="img" aria-label="DFT の係数"></svg></div>
+        </div>
+        <div class="pnl"><h2><span class="kind dct">DCT</span> 鏡でつなぐ</h2>
+          <h3 class="vh">重ねた和<small>↕ 点</small><span class="val">段差 <b class="s-dct"></b>　誤差 <b class="r-dct"></b></span></h3>
+          <div class="scope grab"><svg class="e-dct" role="img" aria-label="DCT の延長と重ねた和"></svg></div>
+          <h3 class="vh">係数<small>↕ 引く・押す</small><span class="val h-dct"></span></h3>
+          <div class="scope cbar"><svg class="c-dct" role="img" aria-label="DCT の係数"></svg></div>
+        </div>
+      </div>
+      <div class="pnl"><h2>係数を捨てたときの誤差</h2><div class="scope kdrag"><svg class="err" role="img" aria-label="誤差と残す個数"></svg></div>
+        <p class="hint" style="margin:6px 0 0">↔ K　◆ 押して選んだとき</p></div>
+    </div>
+  </section>
+
+  <!-- B2 -->
+  <section class="design" id="d2" hidden>
+    <div class="pros"><span>周波数を横に引く</span><span>係数 ＝ 積の和</span><span>DFT は 1 周きざみ・DCT は半周きざみ</span><span>▶ で端から端まで</span><span class="m">捨てる話は別の段</span></div>
+    <div class="stack">
+      <div class="pnl"><h2>信号</h2><div class="ctl" style="margin-top:0"></div></div>
+      <div class="pnl"><h2>周波数をつまむ</h2>
+        <div class="scope kdrag"><svg class="sp" role="img" aria-label="周波数と積の和"></svg></div>
+        <div class="row tp" style="margin-top:10px"><button type="button" class="pp swp" aria-label="周波数を動かす">▶</button>
+          <label class="kk">f <input class="fr" type="range" min="0" max="8" step="0.01" value="2.5"><b class="kv fv" style="min-width:3.2em">2.50</b></label><span class="hint">周 / N 点　● DFT　■ DCT</span></div>
+      </div>
+      <div class="two">
+        <div class="pnl"><h2><span class="kind dft">DFT</span> cos と sin</h2>
+          <h3 class="vh">信号と基底<small>— cos　‐‐ sin</small></h3>
+          <div class="scope grab"><svg class="b-dft"></svg></div>
+          <h3 class="vh">積<span class="val v-dft"></span></h3>
+          <div class="scope"><svg class="p-dft"></svg></div>
+        </div>
+        <div class="pnl"><h2><span class="kind dct">DCT</span> cos だけ・半標本ずらす</h2>
+          <h3 class="vh">信号と基底<small>— cos</small></h3>
+          <div class="scope grab"><svg class="b-dct"></svg></div>
+          <h3 class="vh">積<span class="val v-dct"></span></h3>
+          <div class="scope"><svg class="p-dct"></svg></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- B3 -->
+  <section class="design" id="d3" hidden>
+    <div class="pros"><span>窓をずらす</span><span>窓の端を引く → N</span><span>周期を変える</span><span>▶ で窓が流れる</span><span class="m">信号を手で描けない</span></div>
+    <div class="stack">
+      <div class="pnl"><h2>長い信号と窓</h2>
+        <div class="scope src-w"><svg class="src" role="img" aria-label="長い信号と切り出す窓"></svg></div>
+        <div class="row tp" style="margin-top:10px"><button type="button" class="pp run" aria-label="窓を流す">▶</button><span class="vv wn"></span><span class="hint">↔ 窓　▮ 端</span></div>
+        <div class="ctl"></div>
+      </div>
+      <div class="two">
+        <div class="pnl"><h2><span class="kind dft">DFT</span> 周期でつなぐ</h2>
+          <h3 class="vh">重ねた和<span class="val">段差 <b class="s3-dft"></b>　誤差 <b class="r3-dft"></b></span></h3>
+          <div class="scope"><svg class="e3-dft"></svg></div>
+          <h3 class="vh">|係数|</h3>
+          <div class="scope"><svg class="c3-dft"></svg></div>
+        </div>
+        <div class="pnl"><h2><span class="kind dct">DCT</span> 鏡でつなぐ</h2>
+          <h3 class="vh">重ねた和<span class="val">段差 <b class="s3-dct"></b>　誤差 <b class="r3-dct"></b></span></h3>
+          <div class="scope"><svg class="e3-dct"></svg></div>
+          <h3 class="vh">|係数|</h3>
+          <div class="scope"><svg class="c3-dct"></svg></div>
+        </div>
+      </div>
+      <div class="pnl"><h2>係数を捨てたときの誤差</h2><div class="scope kdrag"><svg class="err3"></svg></div></div>
+    </div>
+  </section>
+
+  <section class="qs">
+    <h2>決めてほしいこと</h2>
+    <ol>
+      <li><b>組み合わせ</b><div class="op"><span class="r">B2 → B1 → B3 を縦に（おすすめ）</span><span>B1 ＋ B2</span><span>B1 ＋ B3</span><span>B1 だけ</span></div></li>
+      <li><b>係数の棒の目盛り</b><div class="op"><span class="r">符号つき・平方根（引ける）</span><span>対数の絶対値（小さい係数が見える）</span><span>切り替え</span></div></li>
+      <li><b>係数を引いたとき</b><div class="op"><span class="r">信号ごと変わる</span><span>復元だけ変わる</span></div></li>
+      <li><b>端のつなぎ方</b><div class="op"><span class="r">DFT と DCT-II だけ</span><span>DCT-I・DST-II も選べる</span></div></li>
+    </ol>
+  </section>
+</div>
+<script>(()=>{var z=[{v:"ramp",name:"坂"},{v:"smooth",name:"なだらか"},{v:"sin3",name:"正弦 3 周"},{v:"sin25",name:"正弦 2.5 周"},{v:"step",name:"段"},{v:"markov",name:"ゆらぎ"}];function At(e){let t=e>>>0;return()=>{t=t+1831565813|0;let n=Math.imul(t^t>>>15,1|t);return n=n+Math.imul(n^n>>>7,61|n)^n,((n^n>>>14)>>>0)/4294967296}}function W(e,t,n){let s=At(n),r=new Float64Array(e),o=()=>{let l=0;while(l===0)l=s();return Math.sqrt(-2*Math.log(l))*Math.cos(2*Math.PI*s())},a=Math.sqrt(1-t*t);r[0]=o();for(let l=1;l<e;l++)r[l]=t*r[l-1]+a*o();return r}function j(e,t,n=1){let s=new Float64Array(t);for(let r=0;r<t;r++){let o=(r+0.5)/t;s[r]=e==="ramp"?0.1+0.8*o:e==="smooth"?0.25+0.5*o+0.15*Math.sin(2*Math.PI*0.8*o):e==="sin3"?0.5+0.4*Math.sin(2*Math.PI*3*r/t):e==="sin25"?0.5+0.4*Math.sin(2*Math.PI*2.5*r/t):e==="step"?o<0.4?0.25:0.75:0.5}if(e==="markov"){let r=W(t,0.95,n);for(let o=0;o<t;o++)s[o]=Math.min(1,Math.max(0,0.5+0.15*r[o]))}return s}function Z(e,t){let n=[];if(e==="dct"){for(let s=0;s<t;s++)n.push({fn:"cos",m:s,s:Math.sqrt((s?2:1)/t)});return n}n.push({fn:"cos",m:0,s:Math.sqrt(1/t)});for(let s=1;2*s<t;s++)n.push({fn:"cos",m:s,s:Math.sqrt(2/t)}),n.push({fn:"sin",m:s,s:Math.sqrt(2/t)});if(t%2===0)n.push({fn:"cos",m:t/2,s:Math.sqrt(1/t)});return n}function P(e,t,n,s){let r=e==="dct"?Math.PI*n.m*(s+0.5)/t:2*Math.PI*n.m*s/t;return n.s*(n.fn==="cos"?Math.cos(r):Math.sin(r))}function J(e,t){let n=Z(e,t),s=new Float64Array(t*t);for(let r=0;r<t;r++)for(let o=0;o<t;o++)s[r*t+o]=P(e,t,n[r],o);return s}function ct(e,t){let n=t.length,s=new Float64Array(n);for(let r=0;r<n;r++){let o=0;for(let a=0;a<n;a++)o+=e[r*n+a]*t[a];s[r]=o}return s}function ut(e,t){let n=Array.from({length:e.length},(s,r)=>r);if(t==="big")n.sort((s,r)=>Math.abs(e[r])-Math.abs(e[s])||s-r);return n}function dt(e,t,n){let s=t.length;if(e==="dft")return t[(n%s+s)%s];let r=2*s,o=(n%r+r)%r;return t[o<s?o:r-1-o]}var V=["dft","dct"],w={dft:"var(--ch1)",dct:"var(--ch2)"};var I=matchMedia("(prefers-reduced-motion: reduce)").matches;class Y{N=16;sig="ramp";x=j("ramp",16);K=3;order="low";custom=!1;t={dft:null,dct:null};constructor(e=3){this.K=e,this.calc()}setSig(e){this.sig=e,this.x=j(e,this.N,4),this.calc()}setN(e){let t=this.K/this.N;if(this.N=e,this.K=Math.round(t*e),this.sig==="draw"){let n=this.x;this.x=Float64Array.from({length:e},(s,r)=>n[Math.min(n.length-1,Math.floor((r+0.5)*n.length/e))])}else this.x=j(this.sig,e,4);this.calc()}calc(){for(let e of V){let t=Z(e,this.N),n=ct(J(e,this.N),this.x),s=ut(n,this.order);this.t[e]={A:t,c:n,ix:s,keep:[]}}this.mask()}mask(){this.custom=!1;for(let e of V){let t=this.t[e];t.keep=Array(this.N).fill(!1);for(let n=0;n<Math.floor(this.K+0.000000001)&&n<this.N;n++)t.keep[t.ix[n]]=!0}}at(e,t){let n=this.t[e],s=Math.floor(this.K+0.000000001),r=this.K-s,o=0;for(let a=0;a<this.N;a++)if(n.keep[a])o+=n.c[a]*P(e,this.N,n.A[a],t);if(!this.custom&&r>0.000001&&s<this.N){let a=n.ix[s];o+=r*n.c[a]*P(e,this.N,n.A[a],t)}return o}term(e,t,n){let s=this.t[e];return s.c[t]*P(e,this.N,s.A[t],n)}rms(e){let t=0;for(let n=0;n<this.N;n++)t+=(this.at(e,n)-this.x[n])**2;return Math.sqrt(t/this.N)}curve(e){let t=this.t[e],n=[],s=0;for(let r=this.N-1;r>=0;r--)s+=t.c[t.ix[r]]**2,n[r]=Math.sqrt(s/this.N);return n[this.N]=0,n}}var i=(e)=>e.toFixed(1);function Q(e,t,n,s,r=-0.25,o=1.25,a=6){return{X:(l)=>a+(l-n)/(s-n)*(e-2*a),Y:(l)=>t-4-(l-r)/(o-r)*(t-8),T:(l)=>n+(l-a)/(e-2*a)*(s-n),V:(l)=>r+(t-4-l)/(t-8)*(o-r),y0:r,y1:o,t0:n,t1:s,w:e,h:t}}function q(e,t,n=e.t0,s=e.t1,r=360){let o="";for(let a=0;a<=r;a++){let l=n+(s-n)*a/r;o+=`${a?"L":"M"}${i(e.X(l))} ${i(e.Y(Math.max(e.y0-0.35,Math.min(e.y1+0.35,t(l)))))}`}return o}function kt(e,t){let n=e.X(-0.5),s=e.X(t-0.5),r="";if(n>e.X(e.t0))r+=`<rect x="${i(e.X(e.t0))}" y="0" width="${i(n-e.X(e.t0))}" height="${e.h}" class="out"/>`;if(s<e.X(e.t1))r+=`<rect x="${i(s)}" y="0" width="${i(e.X(e.t1)-s)}" height="${e.h}" class="out"/>`;for(let o of[0,0.5,1])r+=`<line x1="0" x2="${e.w}" y1="${i(e.Y(o))}" y2="${i(e.Y(o))}" class="${o===0.5?"g2":"g"}"/>`;return r}function Et(e,t,n){let s="";for(let r=Math.ceil(e.t0);r<=Math.floor(e.t1);r++){let o=r>=0&&r<t.N;if(!o&&!n)continue;let a=o?t.x[r]:dt(n,t.x,r);s+=`<line x1="${i(e.X(r))}" x2="${i(e.X(r))}" y1="${i(e.Y(0))}" y2="${i(e.Y(a))}" class="${o?"stem":"stem o"}"/>`,s+=`<circle cx="${i(e.X(r))}" cy="${i(e.Y(a))}" r="${t.N>24?2.3:3.2}" class="${o?"pt":"pt o"}" ${o?"":`style="stroke:${w[n]}"`}/>`}return s}function St(e,t,n){if(n!=="dft")return"";let s="",r=t.x[t.N-1],o=t.x[0];for(let a of[-0.5,t.N-0.5]){if(a<e.t0||a>e.t1)continue;s+=`<line x1="${i(e.X(a))}" x2="${i(e.X(a))}" y1="${i(e.Y(r))}" y2="${i(e.Y(o))}" class="seam"/>`}return s}function U(e,t,n,s,r,o={}){let a=o.w??600,l=o.h??190,m=Q(a,l,s,r);e.setAttribute("viewBox",`0 0 ${a} ${l}`);let u=kt(m,t.N)+Et(m,t,n)+St(m,t,n);if(o.term){let c=Math.floor(t.K+0.000000001);if(c<t.N&&t.K-c>0.000001){let M=t.t[n].ix[c];u+=`<path d="${q(m,(y)=>0.5+t.term(n,M,y))}" class="tm" style="stroke:${w[n]}"/>`}}if(o.hi!==void 0&&o.hi>=0)u+=`<path d="${q(m,(c)=>0.5+t.term(n,o.hi,c))}" class="tm hl" style="stroke:${w[n]}"/>`;u+=`<path d="${q(m,(c)=>t.at(n,c))}" class="rc" style="stroke:${w[n]}"/>`,e.innerHTML=u,e._F=m}function ft(e,t,n,s,r=600,o=120){let a=t.N,l=t.t[n],c=(r-30)/a,M=(f)=>o-14-(Math.max(-4,Math.log10(Math.abs(f)+0.000000000001))- -4)/5*(o-22);e.setAttribute("viewBox",`0 0 ${r} ${o}`);let y="";for(let f=-4;f<=1;f++)y+=`<line x1="28" x2="${r}" y1="${i(M(10**f))}" y2="${i(M(10**f))}" class="g"/><text x="24" y="${i(M(10**f)+3.5)}" class="ax" text-anchor="end">10${f<0?"⁻":""}${"⁰¹²³⁴"[Math.abs(f)]}</text>`;for(let f=0;f<a;f++){let h=30+f*c,d=M(l.c[f]),v=l.keep[f];y+=`<rect x="${i(h+c*0.15)}" y="${i(d)}" width="${i(c*0.7)}" height="${i(Math.max(0,o-14-d))}" class="bar${v?" on":""}" style="--c:${w[n]}" data-i="${f}"/>`}let p=n==="dft"?(f)=>f===0?"0":String(Math.ceil(f/2))+(f%2||f===a-1?"c":"s"):(f)=>String(f),L=a>16?4:a>8?2:1;for(let f=0;f<a;f+=L)y+=`<text x="${i(30+(f+0.5)*c)}" y="${o-2}" class="ax" text-anchor="middle">${p(f)}</text>`;if(e.innerHTML=y,s)e.onclick=(f)=>{let h=f.target.closest("[data-i]");if(h)s(Number(h.getAttribute("data-i")))}}function tt(e,t,n=600,s=170){let a=(c)=>34+c/t.N*(n-44),l=(c)=>8+(0-Math.max(-4,Math.log10(c+0.000000000001)))/4*(s-30);e.setAttribute("viewBox",`0 0 ${n} ${s}`);let m="";for(let c=-4;c<=0;c++)m+=`<line x1="34" x2="${n-10}" y1="${i(l(10**c))}" y2="${i(l(10**c))}" class="g"/><text x="30" y="${i(l(10**c)+3.5)}" class="ax" text-anchor="end">${c===0?"1":`10⁻${"⁰¹²³⁴"[-c]}`}</text>`;let u=t.N>16?8:4;for(let c=0;c<=t.N;c+=u)m+=`<text x="${i(a(c))}" y="${s-6}" class="ax" text-anchor="middle">${c}</text>`;if(!t.custom)m+=`<line x1="${i(a(t.K))}" x2="${i(a(t.K))}" y1="4" y2="${s-20}" class="kl"/>`;for(let c of V){let M=t.curve(c);if(m+=`<path d="${M.map((y,p)=>`${p?"L":"M"}${i(a(p))} ${i(l(y))}`).join("")}" class="ec" style="stroke:${w[c]}"/>`,t.custom){let y=t.t[c].keep.filter(Boolean).length,p=a(y),L=l(t.rms(c));m+=`<path d="M${i(p)} ${i(L-6)}L${i(p+6)} ${i(L)}L${i(p)} ${i(L+6)}L${i(p-6)} ${i(L)}Z" style="fill:${w[c]}"/>`}else{let y=Math.min(t.N,Math.round(t.K));m+=`<circle cx="${i(a(y))}" cy="${i(l(M[y]))}" r="4" style="fill:${w[c]}"/>`}}m+=`<text x="${n-10}" y="16" class="ax" text-anchor="end">横: 残す個数 K</text>`,e.innerHTML=m}function Lt(e,t,n){let s=!1,r=(o)=>{let a=e._F;if(!a)return;let l=e.getBoundingClientRect(),m=(o.clientX-l.left)/l.width*a.w,u=(o.clientY-l.top)/l.height*a.h,{t0:c,t1:M}=a;for(let f=0;f<40;f++){let h=(c+M)/2;if(a.X(h)<m)c=h;else M=h}let y=Math.round(c),p=-1,L=2;for(let f=0;f<40;f++){let h=(p+L)/2;if(a.Y(h)>u)p=h;else L=h}if(y<0||y>=t.N)return;t.x[y]=Math.max(0,Math.min(1,p)),t.sig="draw",t.calc(),n()};e.style.touchAction="none",e.addEventListener("pointerdown",(o)=>{s=!0,e.setPointerCapture(o.pointerId),r(o)}),e.addEventListener("pointermove",(o)=>s&&r(o)),e.addEventListener("pointerup",()=>{s=!1})}var b=(e,t)=>e.querySelector(t);function bt(e,t,n,s){let r=b(e,".ctl");r.innerHTML=`
+  <div class="row"><span class="rl">信号</span>${z.map((a)=>`<button type="button" class="chip" data-sig="${a.v}">${a.name}</button>`).join("")}<button type="button" class="chip" data-sig="draw" disabled>描いた</button></div>
+  <div class="row"><span class="rl">N</span>${[8,16,32].map((a)=>`<button type="button" class="chip" data-n="${a}">${a}</button>`).join("")}<span class="rl sp">残す順</span><button type="button" class="chip" data-o="low">低い方から</button><button type="button" class="chip" data-o="big">大きい順</button></div>
+  <div class="row tp"><button type="button" class="pp" aria-label="1 本ずつ重ねる">▶</button><button type="button" class="chip st" aria-label="1 本進める">+1</button><label class="kk">K <input type="range" min="0" max="16" step="1" value="3"><b class="kv">3</b></label></div>`;let o=()=>{r.querySelectorAll("[data-sig]").forEach((l)=>l.setAttribute("aria-pressed",String(l.dataset.sig===t.sig))),r.querySelectorAll("[data-n]").forEach((l)=>l.setAttribute("aria-pressed",String(Number(l.dataset.n)===t.N))),r.querySelectorAll("[data-o]").forEach((l)=>l.setAttribute("aria-pressed",String(l.dataset.o===t.order)));let a=b(r,"input");a.max=String(t.N),a.value=String(Math.round(t.K)),b(r,".kv").textContent=t.custom?"—":String(Math.floor(t.K+0.000000001)),b(r,".pp").textContent=s.on?"❚❚":"▶"};return r.addEventListener("click",(a)=>{let l=a.target.closest("button");if(!l)return;if(l.dataset.sig)t.setSig(l.dataset.sig);else if(l.dataset.n)t.setN(Number(l.dataset.n));else if(l.dataset.o)t.order=l.dataset.o,t.calc();else if(l.classList.contains("pp"))s.toggle();else if(l.classList.contains("st"))s.stop(),t.K=Math.min(t.N,Math.floor(t.K+0.000000001)+1),t.mask();n()}),b(r,"input").addEventListener("input",(a)=>{s.stop(),t.K=Number(a.target.value),t.mask(),n()}),o}class et{m;redo;rate;on=!1;last=0;constructor(e,t,n=1.6){this.m=e;this.redo=t;this.rate=n}toggle(){if(this.on)return this.stop();if(this.m.K>=this.m.N-0.000000001)this.m.K=0;this.m.mask(),this.on=!0,this.last=performance.now(),requestAnimationFrame(this.tick)}stop(){this.on=!1}tick=(e)=>{if(!this.on)return;let t=Math.min(0.1,(e-this.last)/1000);this.last=e;let n=Math.floor(this.m.K+0.000000001);if(this.m.K=I?n+1:Math.min(this.m.N,this.m.K+t*this.rate),Math.floor(this.m.K+0.000000001)!==n)this.m.mask();if(this.m.K>=this.m.N)this.m.K=this.m.N,this.m.mask(),this.on=!1;if(this.redo(),this.on)I?setTimeout(()=>requestAnimationFrame(this.tick),600):requestAnimationFrame(this.tick)}}var nt=(e)=>e<0.0005?"0.000":e.toFixed(3);function wt(e){let t=new Y(3),n=()=>{let o=t.N;for(let a of V)U(b(e,`.b-ext-${a}`),t,a,-o/2-0.5,3*o/2-0.5,{term:!0}),ft(b(e,`.b-bar-${a}`),t,a),b(e,`.b-rms-${a}`).textContent=nt(t.rms(a)),b(e,`.b-seam-${a}`).textContent=a==="dft"?(t.x[0]-t.x[o-1]).toFixed(2):"0";tt(b(e,".b-err"),t,1100,220),r()},s=new et(t,()=>n()),r=bt(e,t,n,s);for(let o of V)Lt(b(e,`.b-ext-${o}`),t,n);n()}var T=(e,t,n)=>Math.max(t,Math.min(n,e)),Kt=(e,t,n)=>{if(e==="dft")return(n%t+t)%t;let s=2*t,r=(n%s+s)%s;return r<t?r:s-1-r};function pt(e){if(!e.custom)return e.calc();let t={dft:e.t.dft.keep,dct:e.t.dct.keep};e.calc(),e.custom=!0;for(let n of V)e.t[n].keep=t[n]}function Tt(e,t,n,s){let r=e.N,o=J(t,r),a=-1/0,l=1/0;for(let u=0;u<r;u++){let c=o[n*r+u];if(Math.abs(c)<0.000000001)continue;let M=(-0.2-e.x[u])/c,y=(1.2-e.x[u])/c;a=Math.max(a,Math.min(M,y)),l=Math.min(l,Math.max(M,y))}let m=T(s-e.t[t].c[n],a,l);for(let u=0;u<r;u++)e.x[u]+=m*o[n*r+u];e.sig="draw",pt(e)}function Vt(e,t){e.N=t.length,e.x=t,e.K=Math.min(e.K,e.N),e.sig="win",e.calc()}function _(e,t){let n=e.getBoundingClientRect(),s=e.viewBox.baseVal;return[(t.clientX-n.left)/n.width*s.width,(t.clientY-n.top)/n.height*s.height]}function C(e,t){let n=!1;e.style.touchAction="none",e.addEventListener("pointerdown",(r)=>{if(t.down?.(_(e,r),r)===!1)return;n=!0;try{e.setPointerCapture(r.pointerId)}catch{}}),e.addEventListener("pointermove",(r)=>{if(n)t.move?.(_(e,r));else if(r.pointerType==="mouse")t.hover?.(_(e,r))});let s=(r)=>{if(!n)return;n=!1,t.up?.(_(e,r))};e.addEventListener("pointerup",s),e.addEventListener("pointercancel",s),e.addEventListener("pointerleave",()=>!n&&t.hover?.(null))}function $t(e,t,n,s,r){let o=([a,l])=>{let m=e._F;if(!m)return;let u=Math.round(m.T(a)),c=u>=0&&u<t.N?u:n?Kt(n,t.N,u):-1;if(c<0)return;t.x[c]=T(m.V(l),0,1),t.sig="draw",pt(t),s()};C(e,{down:(a)=>{r(),o(a)},move:o})}function Gt(e,t,n,s,r=600,o=150){let a=t.N,l=t.t[n],m=Math.sqrt(a),u=o/2-6,c=u-6,M=(r-30)/a,y=(h)=>u-Math.sign(h)*Math.sqrt(Math.min(1,Math.abs(h)/m))*c;e.setAttribute("viewBox",`0 0 ${r} ${o}`);let p=`<line x1="28" x2="${r}" y1="${i(u)}" y2="${i(u)}" class="g2"/><text x="24" y="${i(u+3.5)}" class="ax" text-anchor="end">0</text>`;for(let h of[-1,-0.25,0.25,1])p+=`<line x1="28" x2="${r}" y1="${i(y(h*m))}" y2="${i(y(h*m))}" class="g"/>`;for(let h=0;h<a;h++){let d=30+h*M,v=y(l.c[h]);if(h===s)p+=`<rect x="${i(d)}" y="2" width="${i(M)}" height="${o-18}" class="hib"/>`;p+=`<rect x="${i(d+M*0.15)}" y="${i(Math.min(v,u))}" width="${i(M*0.7)}" height="${i(Math.max(1,Math.abs(v-u)))}" class="bar${l.keep[h]?" on":""}" style="--c:${w[n]}"/>`}let L=n==="dft"?(h)=>h===0?"0":String(Math.ceil(h/2))+(h%2||h===a-1?"c":"s"):(h)=>String(h),f=a>16?4:a>8?2:1;for(let h=0;h<a;h+=f)p+=`<text x="${i(30+(h+0.5)*M)}" y="${o-2}" class="ax" text-anchor="middle">${L(h)}</text>`;return e.innerHTML=p,{at:(h)=>Math.floor((h-30)/M),inv:(h)=>{let d=T((u-h)/c,-1,1);return Math.sign(d)*d*d*m},lab:L}}function xt(e,t,n,s){let r=([o])=>{let a=e.viewBox.baseVal.width;s(),t.K=T(Math.round((o-34)/(a-44)*t.N),0,t.N),t.mask(),n()};C(e,{down:r,move:r})}function Ht(e){let t=new Y(3),n={dft:-1,dct:-1},s={dft:null,dct:null},r=()=>{let m=t.N;for(let u of V){U(b(e,`.e-${u}`),t,u,-m/2-0.5,3*m/2-0.5,{term:!0,hi:n[u]}),s[u]=Gt(b(e,`.c-${u}`),t,u,n[u]),b(e,`.r-${u}`).textContent=nt(t.rms(u)),b(e,`.s-${u}`).textContent=u==="dft"?(t.x[0]-t.x[m-1]).toFixed(2):"0";let c=n[u],M=s[u];b(e,`.h-${u}`).innerHTML=c>=0&&M?`<b>${M.lab(c)}</b> ${t.t[u].c[c].toFixed(3)} ${t.t[u].keep[c]?"残す":"捨てる"}`:""}tt(b(e,".err"),t,1100,220),a()},o=new et(t,()=>r()),a=bt(e,t,r,o),l=()=>o.stop();for(let m of V){let u=b(e,`.c-${m}`);$t(b(e,`.e-${m}`),t,m,r,l);let c=null;C(u,{down:([M,y])=>{let p=s[m]?.at(M)??-1;if(p<0||p>=t.N)return!1;l(),c={i:p,y,moved:!1},n[m]=p,r()},move:([,M])=>{if(!c)return;if(!c.moved&&Math.abs(M-c.y)<4)return;c.moved=!0,Tt(t,m,c.i,s[m]?.inv(M)??0),r()},up:()=>{if(c&&!c.moved){if(!t.custom)t.custom=!0,t.K=Math.floor(t.K+0.000000001);t.t[m].keep[c.i]=!t.t[m].keep[c.i]}c=null,r()},hover:(M)=>{let y=M?s[m]?.at(M[0])??-1:-1,p=y>=0&&y<t.N?y:-1;if(p!==n[m])n[m]=p,r()}})}xt(b(e,".err"),t,r,l),r()}function mt(e,t,n){let s=e.length,r=0,o=0;for(let a=0;a<s;a++){let l=2*Math.PI*t*(a+(n?0.5:0))/s;r+=e[a]*Math.cos(l),o+=e[a]*Math.sin(l)}return[2*r/s,2*o/s]}function Ft(e){let t=new Y(16);t.setSig("sin25");let n=2.5,s=!1,r=0,o=b(e,".ctl");o.innerHTML=`
+  <div class="row"><span class="rl">信号</span>${z.map((d)=>`<button type="button" class="chip" data-sig="${d.v}">${d.name}</button>`).join("")}<button type="button" class="chip" data-sig="draw" disabled>描いた</button></div>
+  <div class="row"><span class="rl">N</span>${[8,16,32].map((d)=>`<button type="button" class="chip" data-n="${d}">${d}</button>`).join("")}</div>`;let a=(d,v)=>{let[K,H]=mt(t.x,v,d==="dct");return d==="dft"?Math.hypot(K,H):Math.abs(K)},l=-2.5,m=0.5,u=b(e,".sp"),c=1100,M=230,y=(d)=>44+d/(t.N/2)*(c-64),p=(d)=>10+(m-T(Math.log10(d+0.000000000001),l,m))/(m-l)*(M-36),L=()=>{let d=t.N;n=T(n,0,d/2),u.setAttribute("viewBox",`0 0 ${c} ${M}`);let v="";for(let x=Math.ceil(l);x<=m;x++)v+=`<line x1="40" x2="${c-16}" y1="${i(p(10**x))}" y2="${i(p(10**x))}" class="g"/><text x="36" y="${i(p(10**x)+3.5)}" class="ax" text-anchor="end">${x===0?"1":`10⁻${"⁰¹²³⁴"[-x]}`}</text>`;let K=d>16?2:1;for(let x=0;x<=d/2;x+=K)v+=`<text x="${i(y(x))}" y="${M-6}" class="ax" text-anchor="middle">${x}</text>`;v+=`<text x="${c-16}" y="${M-6}" class="ax" text-anchor="end">N 点で何周</text>`;for(let x of V){let g="";for(let A=0;A<=600;A++){let k=A/600*(d/2);g+=`${A?"L":"M"}${i(y(k))} ${i(p(a(x,k)))}`}v+=`<path d="${g}" class="ec" style="stroke:${w[x]};opacity:.55;stroke-width:1.6"/>`}for(let x=0;x<=d/2+0.000000001;x+=0.5){if(Number.isInteger(x))v+=`<circle cx="${i(y(x))}" cy="${i(p(a("dft",x)))}" r="4.2" class="pk" style="--c:${w.dft}"/>`;if(x<d/2-0.000000001)v+=`<rect x="${i(y(x)-3.4)}" y="${i(p(a("dct",x))-3.4)}" width="6.8" height="6.8" class="pk" style="--c:${w.dct}"/>`}let H=y(n);v+=`<line x1="${i(H)}" x2="${i(H)}" y1="4" y2="${M-22}" class="cur"/><circle cx="${i(H)}" cy="12" r="8" class="knob"/>`,u.innerHTML=v,b(e,".fv").textContent=n.toFixed(2);let F=b(e,".fr");F.max=String(d/2),F.value=String(n),b(e,".swp").textContent=s?"❚❚":"▶";for(let x of V){let g=x==="dct",A=(S)=>2*Math.PI*n*(S+(g?0.5:0))/d,k=Q(600,170,-0.5,d-0.5,-1.15,1.15),G=b(e,`.b-${x}`);G.setAttribute("viewBox","0 0 600 170");let E="";for(let S of[-1,0,1])E+=`<line x1="0" x2="600" y1="${i(k.Y(S))}" y2="${i(k.Y(S))}" class="${S?"g":"g2"}"/>`;if(E+=`<path d="${q(k,(S)=>Math.cos(A(S)))}" class="tm2" style="stroke:${w[x]}"/>`,x==="dft")E+=`<path d="${q(k,(S)=>Math.sin(A(S)))}" class="tm" style="stroke:${w[x]}"/>`;for(let S=0;S<d;S++)E+=`<line x1="${i(k.X(S))}" x2="${i(k.X(S))}" y1="${i(k.Y(0))}" y2="${i(k.Y(t.x[S]))}" class="stem"/><circle cx="${i(k.X(S))}" cy="${i(k.Y(t.x[S]))}" r="${d>24?2.3:3.2}" class="pt"/>`;G.innerHTML=E,G._F=k;let rt=x==="dft"?[["cos",(S)=>Math.cos(A(S))],["sin",(S)=>Math.sin(A(S))]]:[["cos",(S)=>Math.cos(A(S))]],N=64,st=b(e,`.p-${x}`);st.setAttribute("viewBox",`0 0 600 ${rt.length*N}`);let R="",O=560/d;rt.forEach(([S,vt],ot)=>{let B=ot*N+N/2,it=0;R+=`<line x1="36" x2="600" y1="${B}" y2="${B}" class="g2"/><text x="2" y="${B+4}" class="ax">x·${S}</text>`;for(let X=0;X<d;X++){let D=t.x[X]*vt(X),lt=D*(N/2-6);it+=D,R+=`<rect x="${i(40+X*O+O*0.18)}" y="${i(Math.min(B,B-lt))}" width="${i(O*0.64)}" height="${i(Math.max(0.8,Math.abs(lt)))}" style="fill:${w[x]};opacity:${D>=0?0.9:0.45}"/>`}R+=`<text x="598" y="${ot*N+12}" class="ax" text-anchor="end">Σ×2/N = ${(2*it/d).toFixed(3)}</text>`}),st.innerHTML=R;let[at,gt]=mt(t.x,n,g);b(e,`.v-${x}`).innerHTML=x==="dft"?`√(cos² + sin²) = <b>${Math.hypot(at,gt).toFixed(3)}</b>`:`|cos| = <b>${Math.abs(at).toFixed(3)}</b>`}o.querySelectorAll("[data-sig]").forEach((x)=>x.setAttribute("aria-pressed",String(x.dataset.sig===t.sig))),o.querySelectorAll("[data-n]").forEach((x)=>x.setAttribute("aria-pressed",String(Number(x.dataset.n)===t.N)))},f=([d])=>{s=!1;let v=T((d-44)/(c-64)*(t.N/2),0,t.N/2),K=Math.round(v*2)/2;if(Math.abs(v-K)<0.12)v=K;n=v,L()};C(u,{down:f,move:f}),b(e,".fr").addEventListener("input",(d)=>{s=!1,n=Number(d.target.value),L()});let h=(d)=>{if(!s)return;let v=Math.min(0.1,(d-r)/1000);if(r=d,n+=I?0.5:v*0.5,n>=t.N/2)n=t.N/2,s=!1;if(L(),s)I?setTimeout(()=>requestAnimationFrame(h),600):requestAnimationFrame(h)};b(e,".swp").addEventListener("click",()=>{if(s=!s,s){if(n>=t.N/2-0.000000001)n=0;r=performance.now(),requestAnimationFrame(h)}L()}),o.addEventListener("click",(d)=>{let v=d.target.closest("button");if(!v)return;if(v.dataset.sig)t.setSig(v.dataset.sig);else if(v.dataset.n)t.setN(Number(v.dataset.n));L()});for(let d of V)$t(b(e,`.b-${d}`),t,null,L,()=>{});L()}function qt(e){let n=new Y(4),s="sin",r=6.4,o=24,a=16,l=!1,m=0,u=0,c=(()=>{let g=W(160,0.97,7);return Array.from(g,(A)=>T(0.5+0.17*A,0,1))})(),M=(g)=>s==="sin"?0.5+0.4*Math.sin(2*Math.PI*g/r):s==="two"?0.5+0.26*Math.sin(2*Math.PI*g/r)+0.16*Math.sin(2*Math.PI*g*2.7/r+1):c[T(Math.round(g),0,159)],y=()=>{o=T(Math.round(o),0,160-a),Vt(n,Float64Array.from({length:a},(g,A)=>M(o+A)))},p=b(e,".ctl");p.innerHTML=`
+  <div class="row"><span class="rl">元</span><button type="button" class="chip" data-src="sin">正弦</button><button type="button" class="chip" data-src="two">正弦 2 つ</button><button type="button" class="chip" data-src="noise">ゆらぎ</button>
+    <label class="kk pr">周期 <input type="range" min="3" max="40" step="0.1" value="6.4"><b class="kv pv">6.4</b></label></div>
+  <div class="row"><span class="rl">残す順</span><button type="button" class="chip" data-o="low">低い方から</button><button type="button" class="chip" data-o="big">大きい順</button>
+    <label class="kk">K <input class="kr" type="range" min="0" max="16" step="1" value="4"><b class="kv kvv">4</b></label></div>`;let L=1100,f=150,h=b(e,".src"),d=Q(L,f,-0.5,159.5,-0.1,1.1,8),v=()=>{h.setAttribute("viewBox",`0 0 ${L} ${f}`);let g=d.X(o-0.5),A=d.X(o+a-0.5),k=`<rect x="${i(g)}" y="1" width="${i(A-g)}" height="${f-2}" class="win"/>`;for(let E of[0,0.5,1])k+=`<line x1="0" x2="${L}" y1="${i(d.Y(E))}" y2="${i(d.Y(E))}" class="${E===0.5?"g2":"g"}"/>`;k+=`<path d="${q(d,M,d.t0,d.t1,900)}" class="tm2" style="stroke:var(--ink-3)"/>`;for(let E=0;E<a;E++)k+=`<circle cx="${i(d.X(o+E))}" cy="${i(d.Y(M(o+E)))}" r="2.6" class="pt"/>`;k+=`<line x1="${i(g)}" x2="${i(g)}" y1="1" y2="${f-1}" class="edge"/><line x1="${i(A)}" x2="${i(A)}" y1="1" y2="${f-1}" class="edge"/>`;for(let E of[g,A])k+=`<rect x="${i(E-5)}" y="${f/2-16}" width="10" height="32" rx="3" class="grip"/>`;h.innerHTML=k;for(let E of V)U(b(e,`.e3-${E}`),n,E,-a/2-0.5,3*a/2-0.5,{term:!0}),ft(b(e,`.c3-${E}`),n,E),b(e,`.r3-${E}`).textContent=nt(n.rms(E)),b(e,`.s3-${E}`).textContent=E==="dft"?(n.x[0]-n.x[a-1]).toFixed(2):"0";tt(b(e,".err3"),n,1100,220),b(e,".wn").innerHTML=`N = <b>${a}</b>`+(s==="noise"?"":`　窓の中 <b>${(a/r).toFixed(2)}</b> 周`),p.querySelectorAll("[data-src]").forEach((E)=>E.setAttribute("aria-pressed",String(E.dataset.src===s))),p.querySelectorAll("[data-o]").forEach((E)=>E.setAttribute("aria-pressed",String(E.dataset.o===n.order))),b(p,".pr").style.visibility=s==="noise"?"hidden":"";let G=b(p,".kr");G.max=String(a),G.value=String(Math.round(n.K)),b(p,".kvv").textContent=String(Math.floor(n.K+0.000000001)),b(e,".run").textContent=l?"❚❚":"▶"},K="move",H=0,F=(g)=>d.T(g);C(h,{down:([g])=>{l=!1;let A=d.X(o-0.5),k=d.X(o+a-0.5);if(K=Math.abs(g-A)<12?"l":Math.abs(g-k)<12?"r":"move",K==="move"&&(g<A||g>k))o=F(g)-a/2;H=F(g)-o,y(),v()},move:([g])=>{let A=F(g);if(K==="move")o=A-H;else if(K==="r")a=T(Math.round(A-o+0.5),4,48);else{let k=o+a,G=T(Math.round(A+0.5),Math.max(0,k-48),k-4);o=G,a=k-G}a=Math.min(a,160-o),y(),v()}}),p.addEventListener("click",(g)=>{let A=g.target.closest("button");if(!A)return;if(A.dataset.src)s=A.dataset.src;else if(A.dataset.o)n.order=A.dataset.o;y(),v()}),b(p,".pr input").addEventListener("input",(g)=>{r=Number(g.target.value),b(p,".pv").textContent=r.toFixed(1),y(),v()}),b(p,".kr").addEventListener("input",(g)=>{n.K=Number(g.target.value),n.mask(),v()}),xt(b(e,".err3"),n,v,()=>{});let x=(g)=>{if(!l)return;let A=Math.min(0.1,(g-u)/1000);if(u=g,m+=I?1:A*3,m>=1){let k=Math.floor(m);m-=k,o=o+k>160-a?0:o+k,y(),v()}if(l)I?setTimeout(()=>requestAnimationFrame(x),600):requestAnimationFrame(x)};b(e,".run").addEventListener("click",()=>{if(l=!l,l)u=performance.now(),requestAnimationFrame(x);v()}),y(),v()}wt(document.getElementById("d0"));Ht(document.getElementById("d1"));Ft(document.getElementById("d2"));qt(document.getElementById("d3"));var Mt=document.querySelectorAll(".tabs button"),yt=(e)=>{Mt.forEach((t)=>t.setAttribute("aria-selected",String(t.dataset.d===e))),document.querySelectorAll(".design").forEach((t)=>{t.hidden=t.id!==e})};Mt.forEach((e)=>e.addEventListener("click",()=>yt(e.dataset.d)));var ht=`d${location.hash.slice(1)}`;yt(["d0","d1","d2","d3"].includes(ht)?ht:"d1");})();
+</script>
+
+</body></html>

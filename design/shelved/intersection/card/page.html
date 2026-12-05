@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>交差点のカードの図柄</title>
+<style>
+/*TOKENS*/
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 var(--sans)}
+.wrap{max-width:1120px;margin:0 auto;padding:16px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-bottom:6px}
+.top h1{margin:0;font-size:19px}
+.top .sp{flex:1}
+.seg{display:inline-flex;border:1px solid var(--line-2);border-radius:5px;overflow:hidden}
+.seg button{border:0;background:var(--surface);color:var(--ink-2);padding:5px 12px;font:600 13px var(--sans);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+.note{margin:0 0 18px;color:var(--ink-3);font-size:13px}
+section.op{margin:0 0 22px;padding:12px 14px 16px;border:1px solid var(--line);border-radius:8px}
+section.op h2{margin:0 0 2px;font-size:16px}
+section.op p.dsc{margin:0 0 10px;font-size:13px;color:var(--ink-2)}
+.row{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(200px,100%),1fr));gap:12px;align-items:start}
+.unit.me{border-color:var(--ink-2);box-shadow:0 0 0 1px var(--ink-2)}
+.big{max-width:480px}
+.big .scr{height:192px !important}
+.cap{margin:6px 2px 0;font-size:12px;color:var(--ink-3)}
+</style></head>
+<body><div class="wrap">
+<div class="top"><h1>交差点 · カードの図柄の案 1 回目</h1><span class="sp"></span>
+  <div class="seg" id="run"><button type="button" data-v="hover" aria-pressed="true">乗せた間だけ動かす</button><button type="button" data-v="all" aria-pressed="false">すべて動かす</button></div>
+  <div class="seg" id="theme"><button type="button" data-v="light">明るい</button><button type="button" data-v="dark">暗い</button></div>
+</div>
+<p class="note">カードに乗せると動く · 並びは関連ツールの欄と同じ大きさ · 下の大きな図は 4 倍</p>
+<div id="ops"></div>
+</div>
+<script>
+/*ARTS*/
+/*NB*/
+const ME = { name: '交差点', d: '交差点の形と交通量から車の流れを計算します。' };
+const $ = (q, r = document) => r.querySelector(q);
+const card = (k, name, d, me) =>
+  `<a class="unit${me ? ' me' : ''}" data-k="${k}"><div class="scr"><svg class="ic" viewBox="0 0 120 48" aria-hidden="true"></svg></div><h3>${name}</h3><p>${d}</p></a>`;
+const ops = $('#ops');
+for (const [k, o] of Object.entries(ARTS)) {
+  const s = document.createElement('section');
+  s.className = 'op';
+  s.innerHTML = `<h2>${k} 案 ${o.name}</h2><p class="dsc">${DESC[k]}</p><div class="row">${card(k, ME.name, ME.d, true)}${NB.map((n) => card(n.id, n.name, n.d)).join('')}</div><div class="unit big" data-k="${k}" style="margin-top:12px"><div class="scr"><svg class="ic" viewBox="0 0 120 48" aria-hidden="true"></svg></div></div><p class="cap">4 倍の大きさ</p>`;
+  ops.appendChild(s);
+}
+const draw = (k, t) => {
+  if (ARTS[k]) return ARTS[k].art(t);
+  const n = NB.find((x) => x.id === k);
+  return n.frames[Math.floor((t % n.loop) * 24) % n.frames.length];
+};
+const els = [...document.querySelectorAll('[data-k]')].map((el) => ({ el, k: el.dataset.k, svg: $('svg', el), t0: null }));
+let all = false;
+for (const e of els) {
+  e.svg.innerHTML = draw(e.k, 0);
+  e.el.addEventListener('pointerenter', () => (e.t0 = performance.now()));
+  e.el.addEventListener('pointerleave', () => {
+    e.t0 = null;
+    e.svg.innerHTML = draw(e.k, 0);
+  });
+}
+const T0 = performance.now();
+(function loop(now) {
+  for (const e of els) {
+    if (all) e.svg.innerHTML = draw(e.k, (now - T0) / 1000);
+    else if (e.t0 != null) e.svg.innerHTML = draw(e.k, (now - e.t0) / 1000);
+  }
+  requestAnimationFrame(loop);
+})(T0);
+$('#run').addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-v]');
+  if (!b) return;
+  all = b.dataset.v === 'all';
+  for (const x of $('#run').children) x.setAttribute('aria-pressed', String(x === b));
+  if (!all) for (const e of els) e.svg.innerHTML = draw(e.k, 0);
+});
+function theme(v) {
+  document.documentElement.dataset.theme = v;
+  for (const x of $('#theme').children) x.setAttribute('aria-pressed', String(x.dataset.v === v));
+}
+$('#theme').addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-v]');
+  if (b) theme(b.dataset.v);
+});
+theme(matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+</script></body></html>

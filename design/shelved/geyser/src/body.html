@@ -1,0 +1,86 @@
+<div class="rv"><div class="wrap">
+  <div class="seg" id="rv-case" role="group" aria-label="案">
+    <button type="button" data-v="a" aria-pressed="true">案 A 断面と沸点の図</button>
+    <button type="button" data-v="b" aria-pressed="false">案 B 沸点の図が主役</button>
+    <button type="button" data-v="c" aria-pressed="false">案 C 段階のコマ送り</button>
+    <button type="button" data-v="d" aria-pressed="false">案 D 全体と拡大</button>
+  </div>
+  <div class="rv-t" id="rv-t"></div>
+  <button type="button" class="rv-th" id="rv-th" title="明暗の切り替え" aria-label="明暗の切り替え"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
+</div></div>
+<main class="wrap">
+  <div class="ttl"><div class="ttl-h"><h1 tabindex="-1">間欠泉</h1><button type="button" class="qbtn" aria-label="このツールについて" title="このツールについて">?</button></div></div>
+  <div class="tgrid" id="gy" data-v="a">
+    <section class="pnl gy-main" aria-labelledby="hd-sec">
+      <div class="ph"><h2 id="hd-sec">間欠泉の断面</h2><div class="pha"><span class="led on" id="gy-led" aria-hidden="true"></span><span class="aux" id="gy-clock">—</span></div></div>
+      <div class="gy-cmd">
+        <button type="button" id="gy-play" class="on"><svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.2l7.6 4.8L3 10.8z"/></svg><svg class="i-stop" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="2" width="8" height="8"/></svg><span id="gy-playT">一時停止</span></button>
+        <button type="button" id="gy-reset"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.2 6a3.8 3.8 0 1 0 1.2-2.8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M1.6 1.4v3.2h3.2z"/></svg>最初から</button>
+        <div class="gy-sp"><span>速さ</span><div class="seg" id="gy-speed" role="group" aria-label="再生の速さ">
+          <button type="button" data-v="0" aria-pressed="true">自動</button><button type="button" data-v="1" aria-pressed="false">実際</button><button type="button" data-v="10" aria-pressed="false">10 倍</button><button type="button" data-v="100" aria-pressed="false">100 倍</button>
+        </div><span class="gy-x" id="gy-x"></span></div>
+      </div>
+      <dl class="gy-mt">
+        <div><dt>噴出の高さ</dt><dd id="m-h">—</dd></div>
+        <div><dt>底の水温</dt><dd id="m-tb">—</dd></div>
+        <div><dt>底の沸点</dt><dd id="m-ts">—</dd></div>
+        <div><dt>前回の間隔</dt><dd id="m-iv">—</dd></div>
+      </dl>
+      <ol class="gy-ph" id="gy-ph">
+        <li data-p="fill">水が溜まる</li><li data-p="heat">温まる</li><li data-p="over">溢れ出す</li><li data-p="erupt">噴出</li><li data-p="steam">蒸気の噴出</li>
+      </ol>
+      <div class="gy-figs">
+        <canvas class="gy-sec" id="gy-sec" role="img" aria-label="地面の下の導管と中の水、地表から噴き上がる水"></canvas>
+        <canvas class="gy-bc" id="gy-bc" role="img" aria-label="深さごとの水温と沸点"></canvas>
+      </div>
+      <div class="sbar gy-lg">
+        <span class="stag"><i class="gy-sw" aria-hidden="true"></i>沸点まで遠い〜沸点</span>
+        <span class="stag"><i class="gy-bub" aria-hidden="true"></i>泡</span>
+        <span class="stag"><i class="gy-gw" aria-hidden="true"></i>地下水</span>
+        <span class="stag"><i class="gy-jt" aria-hidden="true"></i>噴き上がる水</span>
+      </div>
+    </section>
+
+    <section class="pnl gy-step" aria-labelledby="hd-step" id="gy-stepP">
+      <div class="ph"><h2 id="hd-step">段階のコマ送り</h2><div class="pha"><span class="aux">押すとその段階へ</span></div></div>
+      <div class="gy-sb" id="gy-sb">
+        <button type="button" data-p="fill"><b>1</b>水が溜まる</button><button type="button" data-p="heat"><b>2</b>温まる</button><button type="button" data-p="over"><b>3</b>溢れ出す</button><button type="button" data-p="erupt"><b>4</b>噴出</button><button type="button" data-p="steam"><b>5</b>蒸気の噴出</button>
+      </div>
+      <div class="gy-cap" id="gy-cap"></div>
+    </section>
+
+    <section class="pnl" aria-labelledby="hd-log">
+      <div class="ph"><h2><button type="button" class="fold" id="hd-log" aria-expanded="true">噴出の記録</button></h2><div class="pha"><span class="aux">直近 3 時間</span></div></div>
+      <canvas class="gy-tl" id="gy-tl" role="img" aria-label="噴出の高さと水面の深さの時間変化"></canvas>
+      <table class="gy-tb"><thead><tr><th>始まり</th><th>継続</th><th>水の量</th><th>前との間隔</th></tr></thead><tbody id="gy-log"></tbody></table>
+    </section>
+
+    <div class="gy-2">
+      <section class="pnl" aria-labelledby="hd-heat">
+        <div class="ph"><h2><button type="button" class="fold" id="hd-heat" aria-expanded="true">熱と水</button></h2></div>
+        <div class="ptab">
+          <div class="prow chr wide"><div class="c-sym"></div><div class="c-name"><span class="pn">地下の熱</span></div><div class="c-rst"></div><div class="c-sub"><div class="chips" data-k="heat"><button type="button" class="chip" data-v="200000">0.2 MW</button><button type="button" class="chip" data-v="300000" aria-pressed="true">0.3 MW</button><button type="button" class="chip" data-v="500000">0.5 MW</button></div></div></div>
+          <div class="prow chr wide"><div class="c-sym"></div><div class="c-name"><span class="pn">流れ込む水の温度</span></div><div class="c-rst"></div><div class="c-sub"><div class="chips" data-k="tin"><button type="button" class="chip" data-v="60">60 °C</button><button type="button" class="chip" data-v="85" aria-pressed="true">85 °C</button><button type="button" class="chip" data-v="95">95 °C</button></div></div></div>
+          <div class="prow chr wide"><div class="c-sym"></div><div class="c-name"><span class="pn">流れ込む水の量</span></div><div class="c-rst"></div><div class="c-sub"><div class="chips" data-k="kin"><button type="button" class="chip" data-v="2">少ない</button><button type="button" class="chip" data-v="4" aria-pressed="true">普通</button><button type="button" class="chip" data-v="8">多い</button></div></div></div>
+        </div>
+      </section>
+      <section class="pnl" aria-labelledby="hd-geo">
+        <div class="ph"><h2><button type="button" class="fold" id="hd-geo" aria-expanded="true">地形</button></h2></div>
+        <div class="ptab">
+          <div class="prow chr wide"><div class="c-sym"></div><div class="c-name"><span class="pn">狭窄部</span></div><div class="c-rst"></div><div class="c-sub"><div class="chips" data-k="neck"><button type="button" class="chip" data-v="0.012" aria-pressed="true">あり（径 約 10 cm）</button><button type="button" class="chip" data-v="0.35">なし</button></div></div></div>
+          <div class="prow chr wide"><div class="c-sym"></div><div class="c-name"><span class="pn">標高</span></div><div class="c-rst"></div><div class="c-sub"><div class="chips" data-k="patm"><button type="button" class="chip" data-v="101325">0 m（沸点 100 °C）</button><button type="button" class="chip" data-v="77000" aria-pressed="true">2,240 m（沸点 93 °C）</button></div></div></div>
+          <div class="prow chr wide"><div class="c-sym"></div><div class="c-name"><span class="pn">横の空洞</span></div><div class="c-rst"></div><div class="c-sub"><div class="chips" data-k="trap"><button type="button" class="chip" data-v="0" aria-pressed="true">なし</button><button type="button" class="chip" data-v="1">あり（準備中）</button></div></div></div>
+        </div>
+      </section>
+    </div>
+
+    <section class="pnl" aria-labelledby="hd-how">
+      <div class="ph"><h2><button type="button" class="fold" id="hd-how" aria-expanded="true">しくみ</button></h2></div>
+      <ol class="gy-st" id="gy-st"></ol>
+    </section>
+
+    <details class="pnl clps a-thy"><summary><h2 style="font:inherit">動作原理と式</h2></summary><div class="thy-body">
+      <p>（本実装で書く節）深さと沸点・沸騰と凝縮・泡の上昇・狭窄部での流れの詰まり・水の流れ込み・噴出の高さの見積もり・オールド・フェイスフルの実測との比較・出典</p>
+    </div></details>
+  </div>
+</main>

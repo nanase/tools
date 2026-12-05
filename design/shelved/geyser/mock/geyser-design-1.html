@@ -1,0 +1,1464 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>間欠泉 デザイン案</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Mono:wght@500;700&display=swap">
+<style>/*
+ * 全ページ共通のスタイル（SiteLayout が読み込む）。
+ * 2 つ以上のツールで使うものだけをここに置く。1 つのツールだけで使うもの（枠の並び、
+ * ツール固有の部品、共通部品の上書き）は src/tools/<id>/style.css に書き、
+ * ページ（src/pages/<id>.astro）の frontmatter で SiteLayout の import の後に import する。
+ * 例: src/tools/timer555/style.css・src/pages/timer555.astro
+ */
+
+/* ===== tokens (light) ===== */
+:root{
+  color-scheme:light;
+  --bg:#e9ebe7;        /* 作業台 */
+  --surface:#fafbf8;   /* パネル */
+  --inset:#f0f2ed;     /* 入力欄・読み取り窓 */
+  --line:#d5d9d3;
+  --line-2:#abb2aa;
+  --ink:#15191c;
+  --ink-2:#48505a;
+  --ink-3:#687078;
+  --accent:#bf4308;    /* 状態の点だけ: メニューの LED・現在地の印 */
+  --ch1:#9a6c00;       /* 出力（3 番ピン） */
+  --ch2:#0a6e8a;       /* C1 電圧（2・6 番ピン） */
+  --warn:#b3123f;      /* 警告・エラー専用 */
+  --led-off:#b3b9b2;
+  --screen:#f6f7f2;
+  --grid:#dde1d8;
+  --grid-2:#b3baad;
+  --screen-ink:#4a535a;
+  --ic-red:#d0342c;--ic-blk:#1c2226;--ic-blk-line:#1c2226;  /* カードの図柄の赤と黒（赤黒木） */
+  --rail:#23292e;
+  --rail-2:#343c42;
+  --rail-ink:#eef0eb;
+  --rail-ink-2:#a6aeb4;
+  --rail-focus:#9cc0f0;
+  --focus:#2a64b0;
+  --r:6px;
+  --rail-h:52px;
+  --mono:"Fira Mono",ui-monospace,"Cascadia Mono",Consolas,Menlo,monospace;
+  --sans:system-ui,-apple-system,"Segoe UI","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;
+  --math:"LM Math Web","Cambria Math","STIX Two Math","Latin Modern Math","Times New Roman",serif;
+}
+/* ===== tokens (dark) ===== */
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#121517;--surface:#1a1e21;--inset:#14171a;--line:#2b3237;--line-2:#48525a;
+    --ink:#e6e8e4;--ink-2:#a7afb5;--ink-3:#838c93;
+    --accent:#ff8a4c;
+    --ch1:#f2c230;--ch2:#52c4dd;--warn:#ff6f8c;--led-off:#3e454a;
+    --screen:#08090a;--grid:#1c2428;--grid-2:#3b474e;--screen-ink:#aab3b8;
+    --ic-red:#e5483f;--ic-blk:#2a3236;--ic-blk-line:#aab3b8;
+    --rail:#0a0c0d;--rail-2:#20262a;--focus:#80acee;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#121517;--surface:#1a1e21;--inset:#14171a;--line:#2b3237;--line-2:#48525a;
+  --ink:#e6e8e4;--ink-2:#a7afb5;--ink-3:#838c93;
+  --accent:#ff8a4c;
+  --ch1:#f2c230;--ch2:#52c4dd;--warn:#ff6f8c;--led-off:#3e454a;
+  --screen:#08090a;--grid:#1c2428;--grid-2:#3b474e;--screen-ink:#aab3b8;
+  --ic-red:#e5483f;--ic-blk:#2a3236;--ic-blk-line:#aab3b8;
+  --rail:#0a0c0d;--rail-2:#20262a;--focus:#80acee;
+}
+
+/* ===== base ===== */
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--bg);-webkit-text-size-adjust:100%}
+/* 中身が画面より短いとき（トップの絞り込みなど）も、main を伸ばしてフッターを画面の下端に置く */
+body{display:flex;flex-direction:column;min-height:100dvh;margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 var(--sans);overflow-x:hidden}
+body>main{flex:1 0 auto;width:100%}
+/* 図はスクロールの位置の基準にしない。SVG の text は箱として扱われ、動く文字が基準に選ばれると、ブラウザが文字の動きに合わせてページを上下に送ってしまう */
+svg{overflow-anchor:none}
+a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:3px}
+a:hover{text-decoration-color:currentColor}
+button{font:inherit;color:inherit}
+h1,h2,h3,p{margin:0}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+[tabindex="-1"]:focus{outline:none}
+.c-sym i,dt i,.mini i{font-family:var(--math);font-style:italic;font-size:1.08em}
+math{font-family:var(--math)}
+.bo{font:400 1.12em/1 var(--math);font-variant-numeric:normal;letter-spacing:0}
+sub{font-size:.7em;line-height:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+.ic-s{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.led{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--led-off);flex:none}
+.led.on{background:var(--accent);box-shadow:0 0 5px var(--accent)}
+
+/* ===== rail ===== */
+.rail{position:sticky;top:0;z-index:30;background:var(--rail);color:var(--rail-ink)}
+.rail .wrap{display:flex;align-items:center;gap:8px;height:var(--rail-h)}
+.rail :focus-visible{outline-color:var(--rail-focus)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0;margin-right:auto;color:inherit;text-decoration:none}
+.brand svg{flex:none}
+.brand span{min-width:0}
+.brand b{display:block;font:700 15px/1.2 var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand small{display:block;font:500 11px/1.3 var(--mono);color:var(--rail-ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand.page b{font-family:var(--sans)}
+@media (prefers-reduced-motion:no-preference){.brand span{animation:none}.brand.swap span{animation:bfade .18s ease-out}@keyframes bfade{from{opacity:0;transform:translateY(3px)}}}
+.rnav{display:flex;align-items:center;gap:2px}
+.rb{display:inline-flex;align-items:center;gap:6px;height:40px;min-width:40px;justify-content:center;padding:0 10px;border:0;border-radius:4px;background:none;color:var(--rail-ink-2);font-size:14px;text-decoration:none;cursor:pointer}
+.rb:hover{color:var(--rail-ink);background:var(--rail-2)}
+.rb[aria-expanded="true"]{background:var(--rail-2);color:var(--rail-ink)}
+#themeBtn svg{display:none}
+/* アイコンは描画前に head のインラインスクリプトが当てる data-theme で選ぶ（スクリプトを待つと自動のアイコンが一瞬出る） */
+:root:not([data-theme]) #themeBtn .t-sys,:root[data-theme="light"] #themeBtn .t-sun,:root[data-theme="dark"] #themeBtn .t-moon{display:block}
+.rb{padding:0}
+
+/* ===== tool menu ===== */
+.scrim{position:fixed;left:0;right:0;bottom:0;top:var(--rail-h);z-index:25;background:rgb(8 10 12 / .42)}
+/* スマホでは上部バーの下を埋め、左にカテゴリ・右にツールの行。PC では右に寄せた枠で、右はツールの図柄を 3 列に並べる */
+.menu{position:fixed;top:var(--rail-h);left:0;right:0;bottom:0;z-index:26;display:flex;flex-direction:column;overscroll-behavior:contain;background:var(--surface);border-bottom:1px solid var(--line)}
+.menu:focus{outline:none}
+@media (min-width:720px){.menu{bottom:auto;left:auto;right:max(16px,calc((100vw - 1180px) / 2 + 16px));width:min(780px,calc(100vw - 32px));max-height:calc(100dvh - var(--rail-h) - 24px);border:1px solid var(--line);border-top:0;border-radius:0 0 8px 8px;box-shadow:0 14px 36px rgb(0 0 0 / .22);overflow:hidden}}
+.menu-q{display:flex;align-items:center;gap:8px;padding:10px 16px;background:var(--surface);border-bottom:1px solid var(--line);color:var(--ink-3)}
+.menu-q input{flex:1;min-width:0;height:36px;border:0;background:none;color:var(--ink);font:inherit;font-size:16px;outline:none}
+.menu-q input::placeholder,.qf input::placeholder{color:var(--ink-3)}
+.menu-q:focus-within{box-shadow:inset 0 -2px 0 var(--focus)}
+.menu-kbd{font:500 11px/1 var(--mono);color:var(--ink-3);border:1px solid var(--line);border-radius:3px;padding:4px 6px;white-space:nowrap}
+@media (max-width:719.98px),(hover:none){.menu-kbd{display:none}}
+.menu-body{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:128px minmax(0,1fr)}
+@media (min-width:720px){.menu-body{flex-basis:486px;grid-template-columns:200px minmax(0,1fr)}}
+.menu-cats{display:flex;flex-direction:column;gap:2px;padding:8px 6px;border-right:1px solid var(--line);overflow:auto;overscroll-behavior:contain}
+.menu-cat{display:flex;align-items:center;gap:6px;flex:none;min-height:44px;padding:4px 8px;border:0;border-radius:4px;background:none;color:var(--ink);font:inherit;font-size:13px;line-height:1.25;text-align:left;cursor:pointer}
+.menu-cat:hover{background:var(--inset)}
+.menu-n{margin-left:auto;font:500 11.5px/1 var(--mono);color:var(--ink-3)}
+.menu .menu-cat[aria-selected="true"]{background:var(--ink);color:var(--surface)}
+.menu-cat[aria-selected="true"] .menu-n{color:inherit;opacity:.7}
+.menu-cat.dim{opacity:.45}
+/* 絞り込み中は全カテゴリから出すので、選んだ印は消す */
+.menu.filtering .menu-cat[aria-selected="true"]{background:none;color:var(--ink)}
+.menu.filtering .menu-cat[aria-selected="true"]:hover{background:var(--inset)}
+@media (min-width:720px){.menu-cats{padding:10px 8px}.menu-cat{min-height:38px;padding:0 10px;font-size:14px}}
+.menu-pane{position:relative;overflow:auto;overscroll-behavior:contain;padding:4px 8px 16px}
+@media (min-width:720px){.menu-pane{padding:4px 16px 16px}}
+.menu-sec h2{display:flex;align-items:baseline;gap:8px;margin:0;padding:10px 0 8px;font-size:12px;font-weight:700;color:var(--ink-3)}
+.menu-sec h2 .menu-n{margin-left:0}
+.menu-sec ul{list-style:none;margin:0;padding:0}
+.menu-tile{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 8px;border-radius:4px;color:var(--ink);text-decoration:none;font-size:14px;line-height:1.35}
+a.menu-tile:hover{background:var(--inset)}
+a.menu-tile[aria-current="page"]{background:var(--inset);font-weight:700;box-shadow:inset 3px 0 var(--accent)}
+.menu-tn{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;min-width:0}
+.menu-scr{flex:none;display:block;width:80px;aspect-ratio:5/2;border:1px solid var(--line);border-radius:3px;
+  background-color:var(--screen);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:14px 14px;background-position:center}
+.menu-tile.soon{color:var(--ink-3)}
+.menu-tile.soon .menu-scr{border-style:dashed}
+@media (min-width:720px){
+  .menu-sec ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .menu-tile{flex-direction:column;align-items:stretch;gap:7px;min-height:0;padding:8px;border:1px solid var(--line);border-radius:6px;font-size:13.5px}
+  a.menu-tile:hover{background:none;border-color:var(--ink-3)}
+  a.menu-tile[aria-current="page"]{background:none;border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+  .menu-tile.soon{border-style:dashed}
+  .menu-scr{width:auto;box-shadow:inset 0 1px 2px rgb(0 0 0 / .12)}
+}
+.tag{margin-left:auto;font-size:11px;line-height:18px;padding:0 6px;border:1px dashed var(--line-2);border-radius:3px;color:var(--ink-3);white-space:nowrap}
+.none{padding:14px 8px;color:var(--ink-3);font-size:14px}
+
+/* ===== shared panels ===== */
+/* 枠（C 案の計測器パネルの枠: 細い線、見出しは枠線の上に載せる） */
+.pnl{position:relative;border:1px solid var(--line-2);border-radius:3px;padding:22px 14px 14px;min-width:0}
+.ph{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:6px 12px;min-height:0}
+/* 枠線の上の右端（Panel.astro の .pha に aux と「↺ n」を並べる。.ph に直接置いた .seg・.aux も同じ所に載る） */
+.ph>.pha,.clps>.pha,.ph>.seg,.ph>.aux{position:absolute;top:0;right:10px;transform:translateY(-50%);background:var(--bg);line-height:1.3}
+.pha{display:flex;align-items:center;gap:6px;padding-left:6px}
+.pha:not(:has(> :not([hidden],.gone))){display:none}
+.ph>.aux,.pha>.aux:last-child{padding-right:6px}
+.ph>.aux{padding-left:6px}
+.prst{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 8px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink-2);font:500 12px/1 var(--mono);white-space:nowrap;cursor:pointer}
+.prst:hover{border-color:var(--line-2);color:var(--ink)}
+.prst svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* 見出しと重なるときは「↺ n」に詰め、それでも重なれば出さない（lib/reset.ts） */
+.prst.gone{display:none}
+.ph h2,.clps>summary{position:absolute;top:0;left:10px;transform:translateY(-50%);padding:0 6px;background:var(--bg);font-size:13.5px;font-weight:700;line-height:1.3;color:var(--ink)}
+.aux{font-size:12.5px;color:var(--ink-3)}
+a.aux{color:var(--ink-2)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.seg button{height:28px;padding:0 9px;border:0;background:none;color:var(--ink-3);font:500 12px/1 var(--mono);cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+.seg button:focus-visible{outline-offset:-2px}
+
+/* ===== home ===== */
+.filter{display:grid;gap:10px;margin-top:30px}
+@media (min-width:880px){.filter{grid-template-columns:minmax(240px,320px) minmax(0,1fr);align-items:center}}
+.qf{display:flex;align-items:center;gap:8px;height:40px;padding:0 10px;border:1px solid var(--line-2);border-radius:var(--r);background:var(--inset);color:var(--ink-3);min-width:0}
+.qf:focus-within{border-color:var(--focus);box-shadow:0 0 0 1px var(--focus)}
+.qf input{flex:1;min-width:0;border:0;background:none;color:var(--ink);font:inherit;font-size:16px;outline:none}
+.cats{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0}
+.cat{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 10px;border:1px solid var(--line);border-radius:var(--r);background:none;color:var(--ink-2);font-size:13.5px;cursor:pointer}
+.cat:hover{border-color:var(--line-2);color:var(--ink)}
+.cat .n{font:500 11.5px/1 var(--mono);color:var(--ink-3)}
+.cat[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.cat[aria-pressed="true"] .n{color:inherit;opacity:.8}
+.count{margin-left:auto;font:500 12px/1 var(--mono);color:var(--ink-3)}
+.shelf-h{display:flex;align-items:center;gap:10px;margin:28px 0 10px;font-size:15px;font-weight:700}
+.shelf-h::after{content:"";flex:1;height:1px;background:var(--line-2)}
+.shelf-h .n{font:500 12px/1 var(--mono);color:var(--ink-3)}
+.units{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr));gap:12px}
+.unit{position:relative;display:flex;flex-direction:column;gap:7px;padding:10px 10px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);text-decoration:none}
+.unit::before,.unit::after{content:"";position:absolute;top:5px;width:5px;height:5px;border-radius:50%;background:var(--line-2)}
+.unit::before{left:5px}.unit::after{right:5px}
+a.unit:hover{border-color:var(--ink-3)}
+a.unit:hover h3{text-decoration:underline;text-decoration-color:var(--ink-3);text-underline-offset:3px}
+.unit .scr{height:64px;margin:6px 6px 0;border:1px solid var(--line);border-radius:4px;box-shadow:inset 0 1px 2px rgb(0 0 0 / .12);
+  background-color:var(--screen);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:14px 14px;background-position:center}
+.ic{display:block;width:100%;height:100%}
+.ic *{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.ic .a{stroke:var(--ch1)}.ic .b{stroke:var(--ch2)}.ic .c{stroke:var(--screen-ink)}.ic .d{stroke-dasharray:3 3;opacity:.7}
+.ic .t{stroke-width:1}.ic .w{stroke-width:3.5;stroke-linecap:butt}.ic .g{opacity:.45}
+.ic .fa{fill:var(--ch1);stroke:none}.ic .fb{fill:var(--ch2);stroke:none}.ic .fc{fill:var(--screen-ink);stroke:none;opacity:.75}
+.ic .fr{fill:var(--ic-red);stroke:none}.ic .fk{fill:var(--ic-blk);stroke:var(--ic-blk-line);stroke-width:1}
+/* SVG テーマスキーマチェッカーの図柄は、サイトのテーマによらず明るい地と暗い地を並べる */
+.ic .pl{fill:#f4f5f1}.ic .pd{fill:#121517}.ic .il{stroke:#15191c}.ic .ih{stroke:#e6e8e4}
+.ic .sn{fill:#e8a020;stroke:none}.ic .sr{stroke:#e8a020}.ic .ml{fill:#dde2da;stroke:#15191c}.ic .md{fill:#283035;stroke:#e6e8e4}
+.ic .mn{fill:#f3d77c;stroke:none}.ic .mn.g0{opacity:.13}.ic .sk{fill:#e6e8e4;stroke:none}
+.soon .ic *{stroke:var(--screen-ink);opacity:.4;stroke-dasharray:4 3}
+.u-meta{display:flex;align-items:center;gap:7px;margin:0 6px;font-size:12px;color:var(--ink-3)}
+.unit h3{margin:0 6px;font-size:15.5px;line-height:1.4}
+.unit p{margin:0 6px;font-size:13px;line-height:1.65;color:var(--ink-2)}
+.unit.soon{border-style:dashed;background:transparent}
+.unit.soon h3{color:var(--ink-2)}
+.empty{margin-top:24px;color:var(--ink-2)}
+
+/* ===== tool page ===== */
+.ttl{position:relative;padding:24px 0 16px}
+.ttl-h{display:flex;align-items:center;gap:8px}
+.ttl h1{font-size:clamp(23px,4.4vw,32px);line-height:1.25}
+.qbtn{position:relative;flex:none;display:grid;place-items:center;width:18px;height:18px;padding:0;border:1px solid var(--line-2);border-radius:50%;background:none;color:var(--ink-3);font:700 11px/1 var(--mono);cursor:pointer}
+.qbtn::before{content:"";position:absolute;inset:-12px}
+.qbtn:hover{border-color:var(--ink-3);color:var(--ink)}
+.qbtn[aria-expanded="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+/* 設定をもとに戻す（見出しの右端） */
+.rst{flex:none;display:inline-grid;place-items:center;width:34px;height:34px;margin-left:auto;padding:0;border:1px solid var(--line);border-radius:4px;background:none;color:var(--ink-3);cursor:pointer}
+.rst:hover{border-color:var(--line-2);color:var(--ink)}
+.rst svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.desc{position:absolute;z-index:25;top:calc(100% - 8px);left:var(--bx,0px);width:min(340px,100%);margin:0;padding:10px 12px;border-radius:var(--r);background:var(--ink);color:var(--surface);font-size:13.5px;line-height:1.7;box-shadow:0 6px 20px rgb(0 0 0 / .18)}
+.desc::before{content:"";position:absolute;top:-6px;left:var(--ax,12px);width:12px;height:12px;background:inherit;transform:translateX(-50%) rotate(45deg);border-radius:2px}
+.mini{position:sticky;top:var(--rail-h);z-index:20;display:flex;gap:24px;margin:0 -16px 14px;padding:6px 16px;background:var(--rail-2);color:var(--rail-ink-2);font:500 12.5px/1.5 var(--mono);white-space:nowrap;overflow:hidden}
+.mini b{color:var(--rail-ink);font-weight:700;font-size:14px;margin-left:.6em}
+.mini>b{margin-left:0}
+@media (max-width:480px){.mini{gap:16px}}
+/* 操作中だけ出す要約（data-mini="op"）。スマホでは場所を空けず、上の帯の裏から下りてくる */
+@media (max-width:999.98px){
+  .mini[data-mini="op"]{position:fixed;left:0;right:0;margin:0;transform:translateY(-100%);visibility:hidden;transition:transform .2s ease,visibility .2s}
+  .mini[data-mini="op"].show{transform:none;visibility:visible}
+}
+.tgrid{display:grid;gap:26px 16px;padding-top:10px;grid-template-columns:minmax(0,1fr)}
+/* 枠の並び（grid-template-areas など）は各ツールの style.css で決める。
+   .col は PC で縦に積む列、スマホでは中の枠を .tgrid に直接並べる（order で順を変えられる） */
+.col{display:contents}
+/* PC では画面の下に留め、計算結果（.a-out の大きい値）が画面にない間だけ出す（lib/tool-page.ts が .show を付ける）。
+   出ている間はフッターの下に同じ高さの余白を足し、フッターを隠さない */
+@media (min-width:1000px){
+  :root{--mini-h:36px}
+  .mini{position:fixed;top:auto;bottom:0;left:0;right:0;align-items:center;height:var(--mini-h);margin:0;padding:0 max(16px,calc((100% - 1180px) / 2 + 16px));box-shadow:0 -4px 14px rgb(0 0 0 / .14);transform:translateY(100%);visibility:hidden;transition:transform .2s ease,visibility .2s}
+  .mini.show{transform:none;visibility:visible}
+  html.mini-on .foot{padding-bottom:var(--mini-h)}
+  .col{display:flex;flex-direction:column;gap:26px;min-width:0}
+}
+.rel{margin-top:26px}
+
+/* parameters（記号 | 項目名 | 値 | 単位 | ↺）。1 行に並べ、メッセージとチップは下の段に出す。補足は項目名の吹き出し（.tip）に出す。
+   既定値と違う行（.mod）は左端に線を引き、行末の ↺ を出す（lib/reset.ts。↺ の場所は空けておき、行がずれない） */
+.ptab{container-type:inline-size}
+.prow{--sw:26px;--fw:176px;--uw:30px;position:relative;display:grid;grid-template-columns:var(--sw) minmax(0,1fr) var(--fw) var(--uw) 24px;grid-template-areas:"sym name val unit rst" ". sub sub sub sub";column-gap:8px;align-items:center;min-height:38px;padding:4px 8px;border-bottom:1px solid var(--line);min-width:0}
+.prow:last-child{border-bottom:0}
+.c-sym{grid-area:sym;font-size:16px;line-height:1.35;white-space:nowrap}
+.c-name{grid-area:name;display:flex;flex-wrap:wrap;align-items:center;column-gap:6px;min-width:0;font-size:13.5px;font-weight:700;line-height:1.3}
+.c-name small{flex-basis:100%;margin-top:1px;font-size:12px;font-weight:400;color:var(--ink-3)}
+.c-name .pn{min-width:0}
+.c-name:has(.tip:not(:empty)) .pn{cursor:help;text-decoration:underline dotted var(--ink-3);text-underline-offset:4px;text-decoration-thickness:1px}
+.c-name .tip{width:max-content;max-width:min(340px,100%);font-size:13px;font-weight:400}
+.c-name .qbtn{display:inline-grid}
+.c-val{grid-area:val;position:relative;min-width:0}
+.c-unit{grid-area:unit;font:500 13.5px/1 var(--mono);color:var(--ink-2);white-space:nowrap}
+.c-rst{grid-area:rst;display:flex;justify-content:center}
+.c-sub{grid-area:sub;min-width:0;padding:2px 0}
+.c-sub:has(> .msg:only-child:empty){display:none}
+.c-sub>.msg:empty{min-height:0}
+@container (max-width:400px){.prow{--sw:22px;--fw:150px;--uw:28px;column-gap:6px;padding:4px 6px}}
+/* 選択肢の行（ChoiceRow）: 区切りボタンは項目名の右（値と単位の幅。長い選択肢は広げる）、チップは下の段 */
+.prow.segr{grid-template-columns:var(--sw) minmax(4.5em,1fr) minmax(calc(var(--fw) + var(--uw) + 8px),max-content) 24px;grid-template-areas:"sym name val rst" ". sub sub sub"}
+.prow.wide{grid-template-columns:var(--sw) minmax(0,1fr) 24px;grid-template-areas:"sym name rst" ". sub sub"}
+.c-val .seg{display:flex;width:100%}
+.c-val .seg button{flex:1 1 auto;min-width:0;white-space:nowrap;height:30px;padding:0 8px;font:500 12.5px/1.2 var(--sans)}
+/* 既定値と違う行の印と、行末の ↺ */
+.prow.mod::before{content:"";position:absolute;left:0;top:9px;bottom:9px;width:2px;border-radius:1px;background:var(--ink-2)}
+.rrst{display:inline-grid;place-items:center;width:24px;height:24px;padding:0;border:0;border-radius:4px;background:none;color:var(--ink-3);cursor:pointer;visibility:hidden}
+.prow.mod .rrst{visibility:visible}
+.rrst:hover{color:var(--ink);background:var(--inset)}
+.rrst svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* 数値欄（ParamRow）: 欄そのものがスライダー。地の濃い部分が範囲の中の位置（± の量は 0 から）、縦線が今の値、
+   （値の文字に重ならないよう上下の端だけ）、下端の刻みがプリセット。左右にドラッグして値を変え、押すと入力欄（.sc-in）と吹き出し（.sc-pop）に変わる */
+.sc{position:relative;display:grid;grid-template-columns:20px minmax(0,1fr) 20px;align-items:center;height:30px;border:1px solid var(--line-2);border-radius:4px;background:var(--inset);overflow:hidden;cursor:ew-resize;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.sc:hover,.prow.drag .sc{border-color:var(--ink-3)}
+.sc:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.sc-f{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--ink-2) 22%,transparent);pointer-events:none}
+.sc-c{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:linear-gradient(var(--ink-2) 0 7px,transparent 7px calc(100% - 7px),var(--ink-2) calc(100% - 7px));pointer-events:none}
+.sc-p{position:absolute;inset:0;pointer-events:none}
+.sc-p i{position:absolute;bottom:0;width:1px;height:5px;background:var(--ink-3);pointer-events:none}
+.sc-v{position:relative;min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:center;font:700 14px/1 var(--mono);font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap;pointer-events:none}
+.sc-a{position:relative;z-index:1;display:grid;place-items:center;height:100%;padding:0;border:0;background:none;color:var(--ink-3);cursor:pointer;touch-action:manipulation}
+.sc-a:hover{color:var(--ink);background:color-mix(in srgb,var(--surface) 70%,transparent)}
+.sc-a svg{width:6px;height:10px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.sc-a[aria-disabled="true"]{opacity:.3;cursor:default;background:none}
+.sc-in{display:none;width:100%;height:30px;padding:0 6px;border:1px solid var(--focus);border-radius:4px;box-shadow:0 0 0 1px var(--focus);background:var(--inset);color:var(--ink);font:700 14px/1 var(--mono);font-variant-numeric:tabular-nums;text-align:center;outline:none}
+.sc-in::placeholder{color:var(--ink-3);font-weight:500;font-size:13px}
+.prow.ed{z-index:24}
+.prow.ed .sc{display:none}
+.prow.ed .sc-in{display:block}
+.prow.dirty .sc-in{border-style:dashed}
+.prow.bad .sc-in{border-color:var(--warn);box-shadow:0 0 0 1px var(--warn)}
+.sc-pop{position:absolute;z-index:20;top:calc(100% + 6px);right:calc(-1 * (var(--uw) + 40px));display:grid;gap:8px;width:262px;max-width:calc(100vw - 32px);padding:10px 12px 12px;border:1px solid var(--line-2);border-radius:6px;background:var(--surface);box-shadow:0 10px 28px rgb(0 0 0 / .3)}
+.prow:not(.ed) .sc-pop{display:none}
+.sc-rg{font:500 11.5px/1.4 var(--mono);color:var(--ink-3)}
+.sc-m:empty{display:none}
+.sc-pop .chips{margin:0}
+.sc-df{justify-self:start;display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 8px;border:1px dashed var(--line-2);border-radius:4px;background:none;color:var(--ink-2);font:500 12px/1 var(--mono);cursor:pointer}
+.sc-df:hover{color:var(--ink);border-color:var(--ink-3)}
+.sc-df svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* 無効にした行（ParamGroup.setOff・Choice.setOff）: 数値欄は破線にして理由を出す */
+.prow.off .c-unit,.prow.off .seg,.prow.off .chip{opacity:.4}
+.prow.off .seg,.prow.off .chips{pointer-events:none}
+.prow.off .sc{grid-template-columns:minmax(0,1fr);height:auto;min-height:30px;padding:3px 6px;border-style:dashed;border-color:var(--line-2);background:none;cursor:default}
+.prow.off .sc-a,.prow.off .sc-f,.prow.off .sc-c,.prow.off .sc-p{display:none}
+.prow.off .sc-v{font:12px/1.3 var(--sans);color:var(--ink-3);white-space:normal;text-align:center}
+/* 選択肢の行（ChoiceRow の offIn）も、無効の間は区切りボタンの代わりに破線の枠で理由を出す */
+.c-off{display:none;margin:0}
+.prow.off .c-off:not(:empty){display:flex;align-items:center;justify-content:center;text-align:center;min-height:30px;padding:3px 8px;border:1px dashed var(--line-2);border-radius:4px;font:12px/1.3 var(--sans);color:var(--ink-3)}
+.prow.off .c-val:has(.c-off:not(:empty)) .seg{display:none}
+.msg{min-height:18px;margin:0;font:500 12px/18px var(--mono);color:var(--ink-3);overflow-wrap:anywhere}
+.msg.pv{color:var(--ink)}
+.msg.er{color:var(--warn)}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
+.chip{min-height:28px;min-width:38px;padding:0 7px;border:1px solid var(--line);border-radius:4px;background:none;color:var(--ink-2);font:500 12.5px/1 var(--mono);cursor:pointer}
+.chip:hover{border-color:var(--line-2);color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.chip:disabled{opacity:.35;cursor:default}
+.chip:disabled:hover{border-color:var(--line);color:var(--ink-2)}
+/* 「その他」のまとまり（More.astro）と、図の下の表示の設定。見出しと開閉の印を左、要約を右端に置き、開閉で見出しは動かない。
+   中が 700 px 以上の広い枠では 2 列に並べる（.ana2 の中に .ptab を 2 つ。狭い列では項目名が詰まるので 1 列） */
+.more{margin-top:10px;border-top:1px solid var(--line)}
+.ptab+.more{margin-top:0}
+.more-h{display:flex;align-items:center;gap:8px;width:100%;min-height:38px;padding:0 8px;border:0;background:none;color:var(--ink);font-size:13.5px;font-weight:700;line-height:1.3;text-align:left;cursor:pointer}
+.more-h:focus-visible{outline-offset:-2px}
+.more-t{flex:none;white-space:nowrap}
+.more-h svg{flex:none;width:10px;height:6px;fill:none;stroke:var(--ink-2);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.more-h[aria-expanded="true"] svg{transform:rotate(180deg)}
+.more-s{min-width:0;margin-left:auto;padding-left:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 12.5px/1.2 var(--mono);color:var(--ink-3)}
+.more-b{border-top:1px solid var(--line);container-type:inline-size}
+@media (prefers-reduced-motion:no-preference){.more-h svg{transition:transform .2s ease}}
+.ana2{display:grid;grid-template-columns:minmax(0,1fr);column-gap:24px;align-items:start}
+.ana2 .ptab+.ptab{border-top:1px solid var(--line)}
+@container (min-width:700px){.ana2{grid-template-columns:repeat(2,minmax(0,1fr))}.ana2 .ptab+.ptab{border-top:0}}
+/* 楽器のページの演奏の操作（components/Transport.astro）: 頭へ戻す・演奏と一時停止・位置の欄（小節の目盛り）・楽器ごとの音の操作 */
+.tp{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;align-items:center;gap:10px;padding:12px 8px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.tp button:disabled{opacity:.5;cursor:default}
+.tp-ib{display:inline-grid;place-items:center;width:34px;height:34px;padding:0;border:1px solid var(--line-2);border-radius:50%;background:var(--surface);color:var(--ink-2);cursor:pointer}
+.tp-ib:not(:disabled):hover{border-color:var(--ink-3);color:var(--ink)}
+.tp-ib svg{width:13px;height:13px;fill:currentColor}
+.tp-pp{display:inline-grid;place-items:center;width:46px;height:46px;padding:0;border:0;border-radius:50%;background:var(--ink);color:var(--surface);cursor:pointer}
+.tp-pp svg{width:16px;height:16px;fill:currentColor}
+.tp-pp .i-pause,.tp-pp.on .i-play{display:none}
+.tp-pp.on .i-pause{display:block}
+.tp-pp.on{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 35%,transparent)}
+.tp-tl{min-width:0}
+.tp-trk{position:relative;height:24px;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.tp-trk[aria-disabled="true"]{cursor:default}
+.tp-trk:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:3px}
+.tp-rail{position:absolute;left:0;right:0;top:9px;height:6px;border-radius:3px;background:var(--inset);box-shadow:inset 0 0 0 1px var(--line-2)}
+.tp-fill{position:absolute;left:0;top:9px;width:0;height:6px;border-radius:3px;background:var(--ink-2)}
+.tp-tk{position:absolute;left:0;top:17px;width:100%;height:7px;overflow:visible;pointer-events:none}
+.tp-tk path{fill:none;stroke:var(--ink-3);stroke-width:1;opacity:.6}
+.tp-th{position:absolute;top:5px;left:0;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--surface);box-shadow:inset 0 0 0 2px var(--ink);pointer-events:none}
+.tp-trk[aria-disabled="true"] .tp-th{display:none}
+.tp-tm{display:flex;flex-wrap:wrap;justify-content:space-between;column-gap:10px;margin-top:2px;font:500 12px/1.4 var(--mono);color:var(--ink-3);font-variant-numeric:tabular-nums;white-space:nowrap}
+/* 小節の数字は小節の数の桁の幅を取り（lib/transport.ts）、数字が変わっても「/ 35 小節」を動かさない */
+.tp-tm b{display:inline-block;text-align:right;color:var(--ink);font-weight:700}
+.tp-side{display:flex;gap:4px;padding-left:10px;border-left:1px solid var(--line)}
+.tp-side:empty{display:none}
+.tp-sq{display:inline-grid;place-items:center;width:30px;height:30px;padding:0;border:1px solid var(--line);border-radius:4px;background:none;color:var(--ink-2);cursor:pointer}
+.tp-sq:not(:disabled):hover{border-color:var(--line-2);color:var(--ink)}
+.tp-sq svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tp-st{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:12px}
+.led.half{background:none;box-shadow:inset 0 0 0 1.5px var(--accent)}
+@media (pointer:coarse){
+  .tp{gap:8px}
+  .tp-ib{width:40px;height:40px}
+  .tp-pp{width:48px;height:48px}
+  .tp-trk{height:32px}
+  .tp-rail,.tp-fill{top:13px}
+  .tp-tk{top:21px}
+  .tp-th{top:8px;width:18px;height:18px;margin-left:-9px}
+  .tp-sq{width:36px;height:36px}
+}
+
+/* MIDI の枠（MidiPanel.astro）: 入力の行は、最後に弾いた音・ベロシティのバー・値・ペダルの灯りを 1 行に並べる */
+#midiBtn{display:inline-flex;align-items:center;gap:7px}
+.prow.mi-in{grid-template-columns:var(--sw) auto minmax(0,1fr);grid-template-areas:"sym name sub"}
+.mi-mon{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:0;font:500 12.5px/1.3 var(--mono);color:var(--ink-2)}
+.mi-mon b{min-width:2.6em;color:var(--ink);font-weight:700}
+.mi-bar{position:relative;flex:1 1 60px;min-width:40px;height:8px;border:1px solid var(--line);border-radius:2px;background:var(--inset);overflow:hidden}
+.mi-bar i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--ink-2)}
+.mi-v{min-width:8.5em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mi-pd{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.midi-msg{margin:8px 8px 0}
+.midi-msg:empty{display:none}
+
+/* 数値欄の外に置くスライダー（ファイルの再生位置など） */
+.sl{position:relative}
+.sl input{-webkit-appearance:none;appearance:none;display:block;width:100%;height:28px;margin:0;background:transparent;cursor:pointer;--p:.5}
+.sl input::-webkit-slider-runnable-track{height:3px;border-radius:2px;background:linear-gradient(90deg,var(--ink-2) calc(7px + (100% - 14px) * var(--p)),var(--line-2) 0)}
+.sl input::-moz-range-track{height:3px;border-radius:2px;background:var(--line-2)}
+.sl input::-moz-range-progress{height:3px;border-radius:2px;background:var(--ink-2)}
+.sl input::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:22px;margin-top:-10px;border:2px solid var(--ink);border-radius:4px;background:var(--surface)}
+.sl input::-moz-range-thumb{width:10px;height:18px;border:2px solid var(--ink);border-radius:4px;background:var(--surface)}
+.sl input:focus-visible{outline-offset:0}
+.sl input:disabled{cursor:default}
+@media (pointer:coarse){
+  .prow{min-height:44px}
+  .sc,.sc-in{height:36px}
+  .sc{grid-template-columns:28px minmax(0,1fr) 28px}
+  .prow.off .sc{grid-template-columns:minmax(0,1fr)}
+  .chip{min-height:36px}
+  .seg button{height:36px}
+  .c-val .seg button{height:36px}
+  .sl input{height:40px}
+}
+
+/* results */
+.a-out{container-type:inline-size}
+.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px;margin:0}
+.m{min-width:0;margin:0;padding:10px 0 8px;border-top:1px solid var(--line)}
+.m-main{grid-column:1/-1;padding:0 0 10px;border-top:0}
+.m dt{font-size:12.5px;color:var(--ink-2)}
+.m dd{margin:0;font:500 19px/1.35 var(--mono);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.m .u{margin-left:.28em;font-size:.74em;color:var(--ink-2)}
+.m-wide{grid-column:1/-1}
+.m-main dd{font-size:clamp(30px,9cqi,46px);font-weight:700;line-height:1.15;letter-spacing:-.01em}
+.m-note{display:block;margin-top:2px;font:12px/1.5 var(--sans);color:var(--warn)}
+/* 枠の幅に合わせて 2・3・4 列。.c3 は 3 列まで（補足の行が長い結果） */
+@container (min-width:360px){.metrics{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@container (min-width:560px){.metrics:not(.c3){grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* scope（表示窓） */
+.sbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-bottom:8px;font:500 12px/1.3 var(--mono);color:var(--ink-2)}
+.sbar b{color:var(--ink);font-weight:700}
+.stag{display:inline-flex;align-items:center;gap:6px}
+/* カーソル位置の読み値: 表示窓の下に右寄せ（<div class="sbar rdbar" data-ph="…"><span class="rd">）。
+   data-ph に最も長い読み値の例を書き、見えない文字として同じ升に置いて、読み値が空でも高さを保つ */
+.rdbar{display:grid;justify-content:end;min-height:1.3em;margin:8px 0 0}
+.rdbar::before,.rdbar>.rd{grid-area:1/1;white-space:pre-wrap;text-align:right}
+.rdbar::before{content:attr(data-ph);visibility:hidden}
+.rdbar .rd{font-variant-numeric:tabular-nums}
+/* 動いている間に変わる文字の幅・高さを保つ。data-ph に最も長い文字の例を書き、見えない文字として重ねる。
+   .hw は幅（1 行の値。右寄せ）、.hh は高さ（折り返す文。重ねる文字を幅 0 の float にする） */
+.hw{display:inline-block;text-align:right}
+.hw::after{content:attr(data-ph);display:block;height:0;overflow:hidden;visibility:hidden}
+/* 空のときも 1 行の高さを持たせる（幅 0 の箱で行を作る。U+200B は字体によって幅を持つので使わない） */
+.hw::before{content:'';display:inline-block}
+/* .m-sub.hh: ページごとの .m-sub{display:block} より強くする */
+.hh,.m-sub.hh{display:flow-root}
+.hh::before{content:attr(data-ph);float:left;width:100%;margin-right:-100%;visibility:hidden}
+.sw{display:inline-block;width:14px;height:3px;border-radius:1px;background:var(--ch1)}
+.sw.c2{background:var(--ch2)}
+.tg{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:0 10px;border:1px solid var(--line-2);border-radius:4px;background:var(--surface);color:var(--ink);font:500 12px/1 var(--mono);cursor:pointer}
+.tg:hover{border-color:var(--ink-3)}
+.tg[aria-pressed="false"]{border-color:var(--line);background:none;color:var(--ink-3)}
+.tg[aria-pressed="false"] .sw{background:none;box-shadow:inset 0 0 0 1px var(--ch2)}
+.scope{padding:6px 4px 2px;border:1px solid var(--line);border-radius:var(--r);background:var(--screen);box-shadow:inset 0 1px 3px rgb(0 0 0 / .19)}
+.scope svg{display:block;width:100%;height:auto;overflow:visible}
+.scope text{fill:var(--screen-ink);font:11px var(--mono)}
+.gl{stroke:var(--grid);stroke-width:1}
+.gb{stroke:var(--grid-2);stroke-width:1;fill:none}
+.t1,.t2{fill:none;stroke-linejoin:round}
+.t1{stroke:var(--ch1);stroke-width:2.2}
+.t2{stroke:var(--ch2);stroke-width:1.8}
+.th{stroke:var(--ch2);stroke-width:1;stroke-dasharray:3 4;opacity:.7}
+.scope text.tl{fill:var(--ch2);paint-order:stroke;stroke:var(--screen);stroke-width:4px;stroke-linejoin:round}
+.mk1{fill:var(--ch1)}
+.mk2{fill:var(--ch2)}
+.hide2 .c2x{display:none}
+@media (max-width:559px){.scope text{font-size:14px}}
+
+/* schematic */
+.sch{display:block;width:100%;max-width:380px;height:auto;margin:0 auto}
+.s-w{fill:none;stroke:var(--ink-2);stroke-width:1.5;stroke-linecap:round}
+.s-w.n1{stroke:var(--ch1);stroke-width:2}
+.s-w.n2{stroke:var(--ch2);stroke-width:2}
+.s-p{fill:var(--surface);stroke:var(--ink);stroke-width:1.6}
+.s-pl{stroke:var(--ink);stroke-width:3}
+.s-ic{fill:var(--inset);stroke:var(--ink);stroke-width:1.6}
+.s-j{fill:var(--ink-2)}
+.s-j.n2{fill:var(--ch2)}
+.s-o{fill:var(--surface);stroke:var(--ink);stroke-width:1.5}
+.s-o.n1{stroke:var(--ch1)}
+.s-t{fill:var(--ink-2);font:10.5px var(--mono)}
+.s-n{fill:var(--ink-3);font:9.5px var(--mono)}
+.s-v{fill:var(--ink);font:600 11.5px var(--mono)}
+.s-l{fill:var(--ink);font:italic 13px var(--math)}
+.s-ic-t{fill:var(--ink);font:700 15px var(--mono)}
+
+/* theory */
+.a-thy{font-size:14.5px}
+.a-thy math{font-family:var(--math);font-size:1.1em;color:var(--ink)}
+.clps>summary,.fold{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;border-radius:2px}
+.clps:not([open]),.pnl.shut{padding-bottom:0;padding-top:10px;border-color:var(--line-2) transparent transparent;border-radius:0}
+.clps>summary::-webkit-details-marker{display:none}
+.clps>summary::after,.fold::after{content:"";flex:none;width:7px;height:7px;margin-right:2px;border-right:2px solid var(--ink-2);border-bottom:2px solid var(--ink-2);transform:rotate(45deg) translateY(-3px)}
+.clps[open]>summary::after,.pnl:not(.shut) .fold::after{transform:rotate(-135deg) translateY(-2px)}
+/* 開閉できる枠（Panel.astro）の見出しのボタン。閉じると見出しと右端の補足・ボタンだけを残す */
+.fold{padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left}
+.pnl.shut>:not(.ph){display:none!important}
+.thy-body{padding-top:0}
+.thy-body.anim{overflow:hidden}
+@media (prefers-reduced-motion:no-preference){
+  .clps>summary::after,.fold::after{transition:transform .22s ease}
+  .clps,.pnl[data-fold]{transition:border-color .25s ease,border-radius .25s ease}
+  html.theming,html.theming *,html.theming *::before,html.theming *::after{transition:background-color .3s ease,color .3s ease,border-color .3s ease,fill .3s ease,stroke .3s ease,box-shadow .3s ease!important}
+}
+.thy-body>p:not(.cite){color:var(--ink-2);line-height:1.9}
+.thy-body>p+p:not(.cite){margin-top:10px}
+.eqs{display:flex;flex-wrap:wrap;align-items:center;gap:20px 56px;margin:14px 0 0;padding:18px 16px;background:var(--inset);border-radius:var(--r);overflow-x:auto}
+.eqs math{margin:0}
+/* 短い式は横に並べて枠の幅を使う。式でない子（代入した式・式のまとまり・表）は 1 行を占める */
+.eqs>:not(math){flex:1 0 100%;min-width:0}
+.subst{display:grid;gap:10px 0;justify-items:start;margin-top:2px;padding-top:18px;border-top:1px dashed var(--line-2)}
+.cite{margin-top:12px;font-size:12.5px;color:var(--ink-3)}
+.cite a{color:var(--ink-2)}
+.subst math{color:var(--ink-2)}
+/* 代入した式だけの箱は、上の区切り線を引かない */
+.eqs>.subst:first-child{margin-top:0;padding-top:0;border-top:0}
+@media (max-width:479px){.eqs{padding:12px 10px}}
+/*
+ * 動作原理と式の本文の部品。段落・式の箱（.eqs）のほかに、節の見出し（h3）、箇条書き（.tl）、記号の説明（.syms）、
+ * 表（.tt）、処理の流れ（.flow）、図（.fig）、本文の出典番号（.rf）と出典の一覧（.refs）を使う
+ */
+.thy-body>h3{margin:30px 0 8px;font-size:15.5px;font-weight:700;line-height:1.5;color:var(--ink)}
+.thy-body>h3:first-child{margin-top:6px}
+.thy-body>h4{margin:18px 0 4px;font-size:14.5px;font-weight:700;line-height:1.5;color:var(--ink)}
+.thy-body>:is(h3,h4)+:is(p,.tl,.syms,.flow){margin-top:0}
+.thy-body>:is(.eqs,.tl,.syms,.flow,.fig,.tt-w)+p{margin-top:14px}
+.thy-body>p+:is(.tl,.syms){margin-top:6px}
+.tl{margin:10px 0 0;padding-left:1.4em;color:var(--ink-2);line-height:1.8}
+.tl li+li{margin-top:3px}
+.tl li::marker{color:var(--ink-3)}
+.tl .tl{margin-top:3px}
+.tl b,.syms dt{font-weight:600;color:var(--ink)}
+.syms{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 18px;margin:10px 0 0;line-height:1.7}
+.syms dt{white-space:nowrap}
+.syms dd{margin:0;color:var(--ink-2)}
+.tt-w{margin-top:12px;overflow-x:auto}
+.tt{border-collapse:collapse;font-size:13.5px;line-height:1.5}
+.tt th,.tt td{padding:6px 18px 6px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.tt thead th{font-weight:600;color:var(--ink-3);border-bottom-color:var(--line-2)}
+.tt tbody th{font-weight:600;color:var(--ink);white-space:nowrap}
+.tt td{color:var(--ink-2)}
+.tt .num{font-family:var(--mono);text-align:right}
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:10px 30px;margin:14px 0 0;padding:0 0 0 30px;list-style:none}
+.flow>li{position:relative;display:grid;align-content:center;min-height:44px;padding:6px 12px;border:1px solid var(--line-2);border-radius:4px;background:var(--surface);line-height:1.45}
+.flow>li:first-child{margin-left:-30px}
+.flow>li::before{content:"";position:absolute;top:50%;left:-24px;width:16px;border-top:1.5px solid var(--ink-3)}
+.flow>li::after{content:"";position:absolute;top:50%;left:-13px;width:6px;height:6px;border-top:1.5px solid var(--ink-3);border-right:1.5px solid var(--ink-3);transform:translateY(-50%) rotate(45deg)}
+.flow>li:first-child::before,.flow>li:first-child::after{content:none}
+.flow b{font-size:14px;font-weight:600;color:var(--ink)}
+.flow span{font-size:12.5px;color:var(--ink-3)}
+.fig{margin:14px 0 0;overflow-x:auto}
+.fig svg{display:block;max-width:100%;height:auto}
+.fig figcaption{margin-top:6px;font-size:12.5px;color:var(--ink-3)}
+.fig .b{fill:var(--surface);stroke:var(--line-2);stroke-width:1.2}
+.fig .w{fill:none;stroke:var(--ink-3);stroke-width:1.4}
+.fig .ah{fill:var(--ink-3)}
+.fig .t{fill:var(--ink);font:13px var(--sans)}
+.fig .tm{fill:var(--ink);font:italic 14px var(--math)}
+.fig .n{fill:var(--ink-3);font:11.5px var(--sans)}
+.rf{margin-left:1px;font:11px var(--mono);vertical-align:super;line-height:0;color:var(--ink-3);text-decoration:none;white-space:nowrap}
+.rf:hover{color:var(--ink);text-decoration:underline}
+.refs{display:grid;margin:4px 0 0;padding:0;list-style:none;font-size:13px;line-height:1.7}
+.refs>li{display:grid;grid-template-columns:2.6em minmax(10em,16em) minmax(0,1fr);gap:2px 18px;padding:9px 0;border-top:1px solid var(--line);scroll-margin-top:calc(var(--rail-h) + 16px)}
+.refs>li:last-child{border-bottom:1px solid var(--line)}
+ul.refs>li{grid-template-columns:minmax(10em,16em) minmax(0,1fr)}
+ol.refs{counter-reset:rf}
+ol.refs>li{counter-increment:rf}
+ol.refs>li::before{content:"[" counter(rf) "]";font:12px/1.95 var(--mono);color:var(--ink-3)}
+.refs>li:target{background:var(--inset)}
+.rf-for{color:var(--ink)}
+.rf-src{color:var(--ink-2);overflow-wrap:anywhere}
+.rf-src a{color:var(--ink-2)}
+@media (max-width:639px){
+  .refs>li{grid-template-columns:2.6em minmax(0,1fr)}
+  ul.refs>li{grid-template-columns:minmax(0,1fr)}
+  ol.refs>li>.rf-src{grid-column:2}
+}
+/* 楽器のページの「楽譜の出典」 */
+.srcs{display:grid;margin:0;padding:0;list-style:none}
+.srcs>li{padding:12px 0;border-top:1px solid var(--line);color:var(--ink-2);line-height:1.8}
+.srcs>li:first-child{padding-top:4px;border-top:0}
+.srcs h3{font-size:14.5px;font-weight:600;line-height:1.6;color:var(--ink)}
+.srcs h3 small{margin-left:8px;font-size:12.5px;font-weight:400;color:var(--ink-3)}
+.srcs p{margin-top:4px}
+.srcs a{color:var(--ink-2)}
+/* 曲の枠（li）の中の箇条書きも、1 段目を黒丸にする */
+.srcs>li>.tl{list-style:disc}
+.srcs .tl .tl{list-style:circle}
+.srcs .tl+p{margin-top:10px}
+
+/* 待っている間の表示（Busy.astro）: 図の右上か中央に回る輪。すぐ終わるときはちらつかないよう少し待ってから出す */
+.busy-mark{position:absolute;right:8px;top:7px;z-index:3;display:inline-flex;align-items:center;gap:6px;padding:2px 7px;border-radius:3px;background:var(--surface);font:12px/1.5 var(--sans);color:var(--ink-2);pointer-events:none;animation:busy-in .15s .12s both}
+.busy-mark[hidden]{display:none}
+.busy-mark.start{animation-delay:.3s}
+.busy-mark.center{left:50%;right:auto;top:50%;translate:-50% -50%;padding:5px 10px;font-size:13px}
+.busy-mark i{flex:none;width:12px;height:12px;border:2px solid var(--grid-2);border-top-color:var(--accent);border-radius:50%;animation:busy-spin .8s linear infinite}
+@keyframes busy-spin{to{transform:rotate(1turn)}}
+@keyframes busy-in{from{opacity:0}to{opacity:1}}
+
+/* footer */
+.foot{margin-top:40px;background:var(--rail);color:var(--rail-ink-2)}
+.foot .wrap{display:flex;align-items:center;justify-content:space-between;gap:8px 20px;padding-top:12px;padding-bottom:12px;font-size:12.5px}
+.foot .wrap>span{flex:1;min-width:0}
+.foot a{color:var(--rail-ink)}
+.gh{flex:none;display:inline-grid;place-items:center;width:40px;height:40px;border-radius:4px;color:var(--rail-ink-2)}
+.gh:hover{color:var(--rail-ink);background:var(--rail-2)}
+.gh svg{width:22px;height:22px;fill:currentColor}
+.foot :focus-visible{outline-color:var(--rail-focus)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+
+body{min-height:0}
+.rv{background:var(--surface);border-bottom:1px solid var(--line-2)}
+.rv .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding-top:8px;padding-bottom:8px}
+.rv .seg button{height:32px;padding:0 12px;font:500 12.5px/1 var(--sans);white-space:nowrap}
+.rv-t{flex:1 1 200px;font-size:12.5px;color:var(--ink-2)}
+.rv-th{flex:none;display:inline-grid;place-items:center;width:32px;height:32px;padding:0;border:1px solid var(--line);border-radius:4px;background:none;color:var(--ink-2);cursor:pointer}
+.rv-th svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7}
+main{padding-bottom:30px}
+
+/* 間欠泉の色 */
+:root{--gy-cold:#2f6fb0;--gy-hot:#d4481a;--gy-air:#f2f4f0;--gy-void:#dfe6ea;--gy-sky0:#bcd8ec;--gy-sky1:#eef5fa;--gy-sinter:#ece7da;--gy-sinter2:#c9c0a8;--gy-gravel:#d3c4a2;--gy-gravel2:#b4a27c;--gy-rock:#ab9c8b;--gy-rock2:#8d7e6f;--gy-tree:#5f7a63;--gy-jet:#ffffff;--gy-jet2:#a8cde2;--gy-stm:255,255,255;--gy-wall:#5a4e43;--gy-heat:#c94a14;--gy-gw:#2f78bd}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--gy-cold:#4a8fd6;--gy-hot:#ff6a3a;--gy-air:#101315;--gy-void:#56626a;--gy-sky0:#0f1a24;--gy-sky1:#1f2d38;--gy-sinter:#4a463d;--gy-sinter2:#605a4e;--gy-gravel:#3a3429;--gy-gravel2:#4d4536;--gy-rock:#2b2622;--gy-rock2:#3d3631;--gy-tree:#2c3b2f;--gy-jet:#dce8ef;--gy-jet2:#6d9bb6;--gy-stm:210,222,230;--gy-wall:#9a8d80;--gy-heat:#ff7a40;--gy-gw:#5aa2e6}}
+:root[data-theme="dark"]{--gy-cold:#4a8fd6;--gy-hot:#ff6a3a;--gy-air:#101315;--gy-void:#56626a;--gy-sky0:#0f1a24;--gy-sky1:#1f2d38;--gy-sinter:#4a463d;--gy-sinter2:#605a4e;--gy-gravel:#3a3429;--gy-gravel2:#4d4536;--gy-rock:#2b2622;--gy-rock2:#3d3631;--gy-tree:#2c3b2f;--gy-jet:#dce8ef;--gy-jet2:#6d9bb6;--gy-stm:210,222,230;--gy-wall:#9a8d80;--gy-heat:#ff7a40;--gy-gw:#5aa2e6}
+
+/* 再生と速さ */
+.gy-cmd{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.gy-cmd>button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;min-width:130px;padding:4px 14px;border:1px solid var(--line-2);border-radius:4px;background:var(--surface);color:var(--ink);font:700 14px/1.2 var(--sans);cursor:pointer}
+.gy-cmd>button:hover{border-color:var(--ink-3)}
+.gy-cmd svg{width:13px;height:13px;fill:currentColor;flex:none}
+.gy-cmd .i-stop,.gy-cmd .on .i-play{display:none}
+.gy-cmd .on .i-stop{display:block}
+#gy-play{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+#gy-play.on{background:var(--surface);color:var(--ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 35%,transparent)}
+.gy-sp{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-3)}
+.gy-sp .seg button{height:32px;padding:0 11px;font:500 12.5px/1 var(--sans)}
+.gy-x{font:500 13px var(--mono);color:var(--ink-2);min-width:48px}
+
+/* 値 */
+.gy-mt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0 4px}
+.gy-mt dt{font-size:12px;color:var(--ink-3)}
+.gy-mt dd{margin:0;font:600 17px/1.25 var(--mono);white-space:nowrap;font-variant-numeric:tabular-nums}
+.gy-mt small{font:500 12.5px/1 var(--sans);margin-left:3px}
+
+/* 段階の帯 */
+.gy-ph{list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin:10px 0 12px;padding:0;counter-reset:p}
+.gy-ph li{position:relative;padding:7px 4px 7px 14px;font-size:13px;color:var(--ink-3);background:var(--inset);border:1px solid var(--line);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gy-ph li+li{border-left:0}
+.gy-ph li.on{background:var(--ink);border-color:var(--ink);color:var(--surface);font-weight:700}
+.gy-ph li:first-child{border-radius:4px 0 0 4px}.gy-ph li:last-child{border-radius:0 4px 4px 0}
+
+/* 図 */
+.gy-figs{display:grid;gap:10px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+.gy-sec,.gy-bc{display:block;width:100%;height:640px;border:1px solid var(--line);border-radius:4px}
+.gy-tl{display:block;width:100%;height:230px}
+#gy[data-v="b"] .gy-figs{grid-template-columns:220px minmax(0,1fr)}
+#gy[data-v="d"] .gy-figs{grid-template-columns:minmax(0,1.9fr) minmax(220px,1fr)}
+.gy-lg{margin:8px 0 0;font-family:var(--sans)}
+.gy-sw{display:inline-block;width:34px;height:10px;border-radius:2px;background:linear-gradient(90deg,var(--gy-cold),var(--gy-hot))}
+.gy-bub{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--gy-stm);border:1px solid var(--ink-3)}
+.gy-jt{display:inline-block;width:12px;height:12px;border-radius:2px;background:var(--gy-jet2)}
+.gy-gw{display:inline-block;width:16px;height:0;border-top:2px dashed var(--gy-gw)}
+
+/* 段階のコマ送り（案 C だけ） */
+.gy-step{display:none}
+#gy[data-v="c"] .gy-step{display:block}
+.gy-sb{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.gy-sb button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px;padding:6px 4px;border:1px solid var(--line-2);border-radius:4px;background:var(--surface);color:var(--ink);font:600 13px/1.25 var(--sans);cursor:pointer}
+.gy-sb button b{font:700 15px var(--mono);color:var(--ink-3)}
+.gy-sb button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.gy-sb button[aria-pressed="true"] b{color:var(--surface)}
+.gy-cap{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:4px;background:var(--inset);font-size:14px;color:var(--ink-2)}
+.gy-cap b{font-size:15px;color:var(--ink)}
+
+/* 噴出の記録 */
+.gy-tb{width:100%;margin-top:8px;border-collapse:collapse;font:500 13px var(--mono);font-variant-numeric:tabular-nums}
+.gy-tb th{font:500 12px var(--sans);color:var(--ink-3);text-align:left;padding:4px 6px;border-bottom:1px solid var(--line)}
+.gy-tb td{padding:4px 6px;border-bottom:1px solid var(--line)}
+
+.gy-2{display:grid;gap:26px 16px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:900px){.gy-2{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
+
+/* しくみ */
+.gy-st{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.gy-st li{display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid var(--line);border-radius:4px;background:var(--surface)}
+.gy-st svg{flex:none;width:60px;height:54px;overflow:visible}
+.gy-st svg *{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.gy-st .bx{stroke:var(--screen-ink);stroke-width:1.5}
+.gy-st .ax{stroke:var(--ink-3);stroke-width:1.5}
+.gy-st .ht{stroke:var(--gy-hot)}.gy-st .tm{stroke:var(--gy-cold)}
+.gy-st .ar,.gy-st .fl{stroke:var(--ink-2)}
+.gy-st .g0{stroke:var(--ink-3);stroke-width:1.5}
+.gy-st .fb{fill:var(--gy-cold);stroke:none}.gy-st .fc{fill:color-mix(in srgb,var(--gy-cold) 55%,var(--gy-hot));stroke:none}.gy-st .fh{fill:var(--gy-hot);stroke:none}
+.gy-st .fj{fill:var(--gy-jet);stroke:none}
+.gy-st .bb{fill:var(--gy-stm);stroke:var(--ink-3);stroke-width:1}
+.gy-st h3{margin:0 0 4px;font-size:13.5px}
+.gy-st p{margin:0;font-size:13px;line-height:1.55;color:var(--ink-2)}
+
+@media (max-width:620px){
+  .gy-mt{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .gy-ph li{font-size:11px;padding:6px 2px;white-space:normal;line-height:1.25}
+  .gy-sb button{font-size:11.5px}
+  .gy-figs,#gy[data-v="d"] .gy-figs{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  #gy[data-v="b"] .gy-figs{grid-template-columns:96px minmax(0,1fr)}
+  .gy-sec,.gy-bc{height:520px}
+}
+</style></head>
+<body><div class="rv"><div class="wrap">
+  <div class="seg" id="rv-case" role="group" aria-label="案">
+    <button type="button" data-v="a" aria-pressed="true">案 A 断面と沸点の図</button>
+    <button type="button" data-v="b" aria-pressed="false">案 B 沸点の図が主役</button>
+    <button type="button" data-v="c" aria-pressed="false">案 C 段階のコマ送り</button>
+    <button type="button" data-v="d" aria-pressed="false">案 D 全体と拡大</button>
+  </div>
+  <div class="rv-t" id="rv-t"></div>
+  <button type="button" class="rv-th" id="rv-th" title="明暗の切り替え" aria-label="明暗の切り替え"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
+</div></div>
+<main class="wrap">
+  <div class="ttl"><div class="ttl-h"><h1 tabindex="-1">間欠泉</h1><button type="button" class="qbtn" aria-label="このツールについて" title="このツールについて">?</button></div></div>
+  <div class="tgrid" id="gy" data-v="a">
+    <section class="pnl gy-main" aria-labelledby="hd-sec">
+      <div class="ph"><h2 id="hd-sec">間欠泉の断面</h2><div class="pha"><span class="led on" id="gy-led" aria-hidden="true"></span><span class="aux" id="gy-clock">—</span></div></div>
+      <div class="gy-cmd">
+        <button type="button" id="gy-play" class="on"><svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.2l7.6 4.8L3 10.8z"/></svg><svg class="i-stop" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="2" width="8" height="8"/></svg><span id="gy-playT">一時停止</span></button>
+        <button type="button" id="gy-reset"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.2 6a3.8 3.8 0 1 0 1.2-2.8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M1.6 1.4v3.2h3.2z"/></svg>最初から</button>
+        <div class="gy-sp"><span>速さ</span><div class="seg" id="gy-speed" role="group" aria-label="再生の速さ">
+          <button type="button" data-v="0" aria-pressed="true">自動</button><button type="button" data-v="1" aria-pressed="false">実際</button><button type="button" data-v="10" aria-pressed="false">10 倍</button><button type="button" data-v="100" aria-pressed="false">100 倍</button>
+        </div><span class="gy-x" id="gy-x"></span></div>
+      </div>
+      <dl class="gy-mt">
+        <div><dt>噴出の高さ</dt><dd id="m-h">—</dd></div>
+        <div><dt>底の水温</dt><dd id="m-tb">—</dd></div>
+        <div><dt>底の沸点</dt><dd id="m-ts">—</dd></div>
+        <div><dt>前回の間隔</dt><dd id="m-iv">—</dd></div>
+      </dl>
+      <ol class="gy-ph" id="gy-ph">
+        <li data-p="fill">水が溜まる</li><li data-p="heat">温まる</li><li data-p="over">溢れ出す</li><li data-p="erupt">噴出</li><li data-p="steam">蒸気の噴出</li>
+      </ol>
+      <div class="gy-figs">
+        <canvas class="gy-sec" id="gy-sec" role="img" aria-label="地面の下の導管と中の水、地表から噴き上がる水"></canvas>
+        <canvas class="gy-bc" id="gy-bc" role="img" aria-label="深さごとの水温と沸点"></canvas>
+      </div>
+      <div class="sbar gy-lg">
+        <span class="stag"><i class="gy-sw" aria-hidden="true"></i>水温　冷たい〜沸点</span>
+        <span class="stag"><i class="gy-bub" aria-hidden="true"></i>泡</span>
+        <span class="stag"><i class="gy-gw" aria-hidden="true"></i>地下水</span>
+        <span class="stag"><i class="gy-jt" aria-hidden="true"></i>噴き上がる水</span>
+      </div>
+    </section>
+
+    <section class="pnl gy-step" aria-labelledby="hd-step" id="gy-stepP">
+      <div class="ph"><h2 id="hd-step">段階のコマ送り</h2><div class="pha"><span class="aux">押すとその段階へ</span></div></div>
+      <div class="gy-sb" id="gy-sb">
+        <button type="button" data-p="fill"><b>1</b>水が溜まる</button><button type="button" data-p="heat"><b>2</b>温まる</button><button type="button" data-p="over"><b>3</b>溢れ出す</button><button type="button" data-p="erupt"><b>4</b>噴出</button><button type="button" data-p="steam"><b>5</b>蒸気の噴出</button>
+      </div>
+      <div class="gy-cap" id="gy-cap"></div>
+    </section>
+
+    <section class="pnl" aria-labelledby="hd-log">
+      <div class="ph"><h2><button type="button" class="fold" id="hd-log" aria-expanded="true">噴出の記録</button></h2><div class="pha"><span class="aux">直近 3 時間</span></div></div>
+      <canvas class="gy-tl" id="gy-tl" role="img" aria-label="噴出の高さと水面の深さの時間変化"></canvas>
+      <table class="gy-tb"><thead><tr><th>始まり</th><th>継続</th><th>水の量</th><th>前との間隔</th></tr></thead><tbody id="gy-log"></tbody></table>
+    </section>
+
+    <div class="gy-2">
+      <section class="pnl" aria-labelledby="hd-heat">
+        <div class="ph"><h2><button type="button" class="fold" id="hd-heat" aria-expanded="true">熱と水</button></h2></div>
+        <div class="ptab">
+          <div class="prow chr wide"><div class="c-sym"></div><div class="c-name"><span class="pn">地下の熱</span></div><div class="c-rst"></div><div class="c-sub"><div class="chips" data-k="heat"><button type="button" class="chip" data-v="200000">0.2 MW</button><button type="button" class="chip" data-v="300000" aria-pressed="true">0.3 MW</button><button type="button" class="chip" data-v="500000">0.5 MW</button></div></div></div>
+          <div class="prow chr wide"><div class="c-sym"></div><div class="c-name"><span class="pn">流れ込む水の温度</span></div><div class="c-rst"></div><div class="c-sub"><div class="chips" data-k="tin"><button type="button" class="chip" data-v="60">60 °C</button><button type="button" class="chip" data-v="85" aria-pressed="true">85 °C</button><button type="button" class="chip" data-v="95">95 °C</button></div></div></div>
+          <div class="prow chr wide"><div class="c-sym"></div><div class="c-name"><span class="pn">流れ込む水の量</span></div><div class="c-rst"></div><div class="c-sub"><div class="chips" data-k="kin"><button type="button" class="chip" data-v="2">少ない</button><button type="button" class="chip" data-v="4" aria-pressed="true">普通</button><button type="button" class="chip" data-v="8">多い</button></div></div></div>
+        </div>
+      </section>
+      <section class="pnl" aria-labelledby="hd-geo">
+        <div class="ph"><h2><button type="button" class="fold" id="hd-geo" aria-expanded="true">地形</button></h2></div>
+        <div class="ptab">
+          <div class="prow chr wide"><div class="c-sym"></div><div class="c-name"><span class="pn">狭窄部</span></div><div class="c-rst"></div><div class="c-sub"><div class="chips" data-k="neck"><button type="button" class="chip" data-v="0.012" aria-pressed="true">あり（径 約 10 cm）</button><button type="button" class="chip" data-v="0.35">なし</button></div></div></div>
+          <div class="prow chr wide"><div class="c-sym"></div><div class="c-name"><span class="pn">標高</span></div><div class="c-rst"></div><div class="c-sub"><div class="chips" data-k="patm"><button type="button" class="chip" data-v="101325">0 m（沸点 100 °C）</button><button type="button" class="chip" data-v="77000" aria-pressed="true">2,240 m（沸点 93 °C）</button></div></div></div>
+          <div class="prow chr wide"><div class="c-sym"></div><div class="c-name"><span class="pn">横の空洞</span></div><div class="c-rst"></div><div class="c-sub"><div class="chips" data-k="trap"><button type="button" class="chip" data-v="0" aria-pressed="true">なし</button><button type="button" class="chip" data-v="1">あり（準備中）</button></div></div></div>
+        </div>
+      </section>
+    </div>
+
+    <section class="pnl" aria-labelledby="hd-how">
+      <div class="ph"><h2><button type="button" class="fold" id="hd-how" aria-expanded="true">しくみ</button></h2></div>
+      <ol class="gy-st" id="gy-st"></ol>
+    </section>
+
+    <details class="pnl clps a-thy"><summary><h2 style="font:inherit">動作原理と式</h2></summary><div class="thy-body">
+      <p>（本実装で書く節）深さと沸点・沸騰と凝縮・泡の上昇・狭窄部での流れの詰まり・水の流れ込み・噴出の高さの見積もり・オールド・フェイスフルの実測との比較・出典</p>
+    </div></details>
+  </div>
+</main>
+<script>const REC={"t0":16797.649999895082,"ev":[[6479,91,11289],[11671,86,10612]],"hist":[[10,22,0],[20,22,0],[30,22,0],[40,22,0],[50,22,0],[60,22,0],[70,22,0],[80,22,0],[90,22,0],[100,22,0],[110,22,0],[120,22,0],[130,22,0],[140,22,0],[150,22,0],[160,22,0],[170,22,0],[180,22,0],[190,22,0],[200,22,0],[210,22,0],[220,22,0],[230,22,0],[240,22,0],[250,22,0],[260,22,0],[270,22,0],[280,22,0],[290,22,0],[300,22,0],[310,22,0],[320,22,0],[330,22,0],[340,22,0],[350,22,0],[360,22,0],[370,22,0],[380,22,0],[390,22,0],[400,22,0],[410,22,0],[420,22,0],[430,22,0],[440,22,0],[450,22,0],[460,22,0],[470,22,0],[480,22,0],[490,22,0],[500,22,0],[510,22,0],[520,22,0],[530,22,0],[540,22,0],[550,22,0],[560,22,0],[570,22,0],[580,22,0],[590,22,0],[600,22,0],[610,22,0],[620,22,0],[630,22,0],[640,22,0],[650,22,0],[660,22,0],[670,22,0],[680,22,0],[690,22,0],[700,22,0],[710,22,0],[720,22,0],[730,22,0],[740,22,0],[750,22,0],[760,22,0],[770,22,0],[780,22,0],[790,22,0],[800,22,0],[810,22,0],[820,22,0],[830,22,0],[840,22,0],[850,22,0],[860,22,0],[870,22,0],[880,22,0],[890,22,0],[900,22,0],[910,22,0],[920,22,0],[930,22,0],[940,22,0],[950,22,0],[960,22,0],[970,22,0],[980,22,0],[990,22,0],[1000,22,0],[1010,22,0],[1020,22,0],[1030,22,0],[1040,22,0],[1050,22,0],[1060,22,0],[1070,22,0],[1080,22,0],[1090,22,0],[1100,22,0],[1110,22,0],[1120,22,0],[1130,22,0],[1140,22,0],[1150,22,0],[1160,22,0],[1170,22,0],[1180,22,0],[1190,22,0],[1200,22,0],[1210,22,0],[1220,22,0],[1230,22,0],[1240,22,0],[1250,22,0],[1260,22,0],[1270,22,0],[1280,22,0],[1290,22,0],[1300,22,0],[1310,22,0],[1320,22,0],[1330,22,0],[1340,22,0],[1350,22,0],[1360,22,0],[1370,22,0],[1380,22,0],[1390,22,0],[1400,22,0],[1410,22,0],[1420,22,0],[1430,22,0],[1440,22,0],[1450,22,0],[1460,22,0],[1470,22,0],[1480,22,0],[1490,22,0],[1500,22,0],[1510,22,0],[1520,22,0],[1530,22,0],[1540,22,0],[1550,22,0],[1560,22,0],[1570,22,0],[1580,22,0],[1590,22,0],[1600,22,0],[1610,22,0],[1620,22,0],[1630,22,0],[1640,22,0],[1650,22,0],[1660,22,0],[1670,22,0],[1680,22,0],[1690,22,0],[1700,22,0],[1710,22,0],[1720,22,0],[1730,22,0],[1740,22,0],[1750,22,0],[1760,22,0],[1770,22,0],[1780,22,0],[1790,22,0],[1800,22,0],[1810,22,0],[1820,22,0],[1830,22,0],[1840,22,0],[1850,22,0],[1860,22,0],[1870,22,0],[1880,22,0],[1890,22,0],[1900,22,0],[1910,22,0],[1920,22,0],[1930,22,0],[1940,22,0],[1950,22,0],[1960,22,0],[1970,22,0],[1980,22,0],[1990,22,0],[2000,22,0],[2010,22,0],[2020,22,0],[2030,22,0],[2040,22,0],[2050,22,0],[2060,22,0],[2070,22,0],[2080,22,0],[2090,22,0],[2100,22,0],[2110,22,0],[2120,22,0],[2130,22,0],[2140,22,0],[2150,22,0],[2160,22,0],[2170,22,0],[2180,22,0],[2190,22,0],[2200,22,0],[2210,22,0],[2220,22,0],[2230,22,0],[2240,22,0],[2250,22,0],[2260,22,0],[2270,22,0],[2280,22,0],[2290,22,0],[2300,22,0],[2310,22,0],[2320,22,0],[2330,22,0],[2340,22,0],[2350,22,0],[2360,22,0],[2370,22,0],[2380,22,0],[2390,22,0],[2400,22,0],[2410,22,0],[2420,22,0],[2430,22,0],[2440,22,0],[2450,22,0],[2460,22,0],[2470,22,0],[2480,22,0],[2490,22,0],[2500,22,0],[2510,22,0],[2520,22,0],[2530,22,0],[2540,22,0],[2550,22,0],[2560,22,0],[2570,22,0],[2580,22,0],[2590,22,0],[2600,22,0],[2610,22,0],[2620,22,0],[2630,22,0],[2640,22,0],[2650,22,0],[2660,22,0],[2670,22,0],[2680,22,0],[2690,22,0],[2700,22,0],[2710,22,0],[2720,22,0],[2730,22,0],[2740,22,0],[2750,22,0],[2760,22,0],[2770,22,0],[2780,22,0],[2790,22,0],[2800,22,0],[2810,22,0],[2820,22,0],[2830,22,0],[2840,22,0],[2850,22,0],[2860,22,0],[2870,22,0],[2880,22,0],[2890,22,0],[2900,22,0],[2910,22,0],[2920,22,0],[2930,22,0],[2940,22,0],[2950,22,0],[2960,22,0],[2970,22,0],[2980,22,0],[2990,22,0],[3000,22,0],[3010,22,0],[3020,22,0],[3030,22,0],[3040,22,0],[3050,22,0],[3060,22,0],[3070,22,0],[3080,22,0],[3090,22,0],[3100,22,0],[3110,22,0],[3120,22,0],[3130,22,0],[3140,22,0],[3150,22,0],[3160,22,0],[3170,22,0],[3180,22,0],[3190,22,0],[3200,22,0],[3210,22,0],[3220,22,0],[3230,22,0],[3240,22,0],[3250,22,0],[3260,22,0],[3270,22,0],[3280,22,0],[3290,22,0],[3300,22,0],[3310,22,0],[3320,22,0],[3330,22,0],[3340,22,0],[3350,22,0],[3360,22,0],[3370,22,0],[3380,22,0],[3390,22,0],[3400,22,0],[3410,22,0],[3420,22,0],[3430,22,0],[3440,22,0],[3450,22,0],[3460,22,0],[3470,22,0],[3480,22,0],[3490,22,0],[3500,22,0],[3510,22,0],[3520,22,0],[3530,22,0],[3540,22,0],[3550,22,0],[3560,22,0],[3570,22,0],[3580,22,0],[3590,22,0],[3600,22,0],[3610,22,0],[3620,22,0],[3630,22,0],[3640,22,0],[3650,22,0],[3660,22,0],[3670,22,0],[3680,22,0],[3690,22,0],[3700,22,0],[3710,22,0],[3720,22,0],[3730,22,0],[3740,22,0],[3750,22,0],[3760,22,0],[3770,22,0],[3780,22,0],[3790,22,0],[3800,22,0],[3810,22,0],[3820,22,0],[3830,22,0],[3840,22,0],[3850,22,0],[3860,22,0],[3870,22,0],[3880,22,0],[3890,22,0],[3900,22,0],[3910,22,0],[3920,22,0],[3930,22,0],[3940,22,0],[3950,22,0],[3960,22,0],[3970,22,0],[3980,22,0],[3990,22,0],[4000,22,0],[4010,22,0],[4020,22,0],[4030,22,0],[4040,22,0],[4050,22,0],[4060,22,0],[4070,22,0],[4080,22,0],[4090,22,0],[4100,22,0],[4110,22,0],[4120,22,0],[4130,22,0],[4140,22,0],[4150,22,0],[4160,22,0],[4170,22,0],[4180,22,0],[4190,22,0],[4200,22,0],[4210,22,0],[4220,22,0],[4230,22,0],[4240,22,0],[4250,22,0],[4260,22,0],[4270,22,0],[4280,22,0],[4290,22,0],[4300,22,0],[4310,22,0],[4320,22,0],[4330,22,0],[4340,22,0],[4350,22,0],[4360,22,0],[4370,22,0],[4380,22,0],[4390,22,0],[4400,22,0],[4410,22,0],[4420,22,0],[4430,22,0],[4440,22,0],[4450,22,0],[4460,22,0],[4470,22,0],[4480,22,0],[4490,22,0],[4500,22,0],[4510,22,0],[4520,22,0],[4530,22,0],[4540,22,0],[4550,22,0],[4560,22,0],[4570,22,0],[4580,22,0],[4590,22,0],[4600,22,0],[4610,22,0],[4620,22,0],[4630,22,0],[4640,22,0],[4650,22,0],[4660,22,0],[4670,22,0],[4680,21.96,0],[4690,21.95,0],[4700,21.95,0],[4710,21.95,0],[4720,21.95,0],[4730,21.95,0],[4740,21.95,0],[4750,21.95,0],[4760,21.95,0],[4770,21.95,0],[4780,21.95,0],[4790,21.95,0],[4800,21.95,0],[4810,21.95,0],[4820,21.95,0],[4830,21.95,0],[4840,21.95,0],[4850,21.95,0],[4860,21.95,0],[4870,21.95,0],[4880,21.95,0],[4890,21.95,0],[4900,21.95,0],[4910,21.95,0],[4920,21.95,0],[4930,21.95,0],[4940,21.95,0],[4950,21.95,0],[4960,21.95,0],[4970,21.95,0],[4980,21.95,0],[4990,21.95,0],[5000,21.95,0],[5010,21.95,0],[5020,21.95,0],[5030,21.95,0],[5040,21.95,0],[5050,21.95,0],[5060,21.95,0],[5070,21.95,0],[5080,21.95,0],[5090,21.95,0],[5100,21.95,0],[5110,21.95,0],[5120,21.95,0],[5130,21.95,0],[5140,21.95,0],[5150,21.95,0],[5160,21.95,0],[5170,21.95,0],[5180,21.95,0],[5190,21.95,0],[5200,21.95,0],[5210,21.95,0],[5220,21.95,0],[5230,21.95,0],[5240,21.95,0],[5250,21.95,0],[5260,21.95,0],[5270,21.95,0],[5280,21.95,0],[5290,21.95,0],[5300,21.95,0],[5310,21.95,0],[5320,21.95,0],[5330,21.95,0],[5340,21.95,0],[5350,21.95,0],[5360,21.95,0],[5370,21.95,0],[5380,21.95,0],[5390,21.95,0],[5400,21.95,0],[5410,21.95,0],[5420,21.95,0],[5430,21.95,0],[5440,21.95,0],[5450,21.95,0],[5460,21.95,0],[5470,21.95,0],[5480,21.95,0],[5490,21.95,0],[5500,21.95,0],[5510,21.95,0],[5520,21.95,0],[5530,21.95,0],[5540,21.95,0],[5550,21.95,0],[5560,21.95,0],[5570,21.95,0],[5580,21.95,0],[5590,21.95,0],[5600,21.95,0],[5610,21.95,0],[5620,21.95,0],[5630,21.95,0],[5640,21.95,0],[5650,21.95,0],[5660,21.95,0],[5670,21.95,0],[5680,21.95,0],[5690,21.95,0],[5700,21.95,0],[5710,21.95,0],[5720,21.95,0],[5730,21.95,0],[5740,21.95,0],[5750,21.95,0],[5760,21.95,0],[5770,21.95,0],[5780,21.95,0],[5790,21.95,0],[5800,21.95,0],[5810,21.95,0],[5820,21.95,0],[5830,21.95,0],[5840,21.95,0],[5850,21.95,0],[5860,21.95,0],[5870,21.95,0],[5880,21.95,0],[5890,21.95,0],[5900,21.95,0],[5910,21.95,0],[5920,21.95,0],[5930,21.95,0],[5940,21.95,0],[5950,21.95,0],[5960,21.95,0],[5970,21.95,0],[5980,21.95,0],[5990,21.95,0],[6000,21.95,0],[6010,21.95,0],[6020,21.95,0],[6030,21.95,0],[6040,21.95,0],[6050,21.95,0],[6060,21.95,0],[6070,21.95,0],[6080,21.95,0],[6090,21.95,0],[6100,21.95,0],[6110,21.95,0],[6120,21.95,0],[6130,21.95,0],[6140,21.95,0],[6150,21.95,0],[6160,21.95,0],[6170,21.95,0],[6180,21.95,0],[6190,21.95,0],[6200,21.95,0],[6210,21.95,0],[6220,21.95,0],[6230,21.95,0],[6240,21.95,0],[6250,21.95,0],[6260,21.95,0],[6270,21.95,0],[6280,21.95,0],[6290,21.95,0],[6300,21.95,0],[6310,21.95,0],[6320,21.95,0],[6330,21.95,0],[6340,21.95,0],[6350,21.95,0],[6360,21.95,0],[6370,21.95,0],[6380,21.95,0],[6390,21.95,0],[6400,21.95,0],[6410,21.95,0],[6420,21.95,0],[6430,21.95,0],[6440,21.95,0],[6450,21.95,0],[6460,21.95,0],[6470,28.64,29],[6480,139.5,143],[6490,202.29,139],[6500,177.83,138],[6510,176.11,139],[6520,219.7,139],[6530,238.31,138],[6540,229.16,137],[6550,209.35,136],[6560,122.8,132],[6570,20.61,8],[6580,17.15,0],[6590,16.83,0],[6600,16.66,0],[6610,12.31,0],[6620,10.91,0],[6630,11.26,0],[6640,11.49,0],[6650,11.69,0],[6660,11.88,0],[6670,12.06,0],[6680,12.24,0],[6690,12.41,0],[6700,12.58,0],[6710,12.74,0],[6720,12.9,0],[6730,13.06,0],[6740,13.22,0],[6750,13.37,0],[6760,13.52,0],[6770,13.66,0],[6780,13.8,0],[6790,13.94,0],[6800,14.08,0],[6810,14.23,0],[6820,14.41,0],[6830,14.67,0],[6840,16.48,0],[6850,17.39,0],[6860,17.93,0],[6870,18.33,0],[6880,18.64,0],[6890,18.89,0],[6900,19.1,0],[6910,19.27,0],[6920,19.42,0],[6930,19.55,0],[6940,19.66,0],[6950,19.75,0],[6960,19.83,0],[6970,19.91,0],[6980,19.98,0],[6990,20.03,0],[7000,20.09,0],[7010,20.14,0],[7020,20.17,0],[7030,20.21,0],[7040,20.25,0],[7050,20.28,0],[7060,20.3,0],[7070,20.34,0],[7080,20.35,0],[7090,20.37,0],[7100,20.4,0],[7110,20.4,0],[7120,20.41,0],[7130,20.45,0],[7140,20.45,0],[7150,20.45,0],[7160,20.48,0],[7170,20.5,0],[7180,20.5,0],[7190,20.5,0],[7200,20.5,0],[7210,20.5,0],[7220,20.5,0],[7230,20.52,0],[7240,20.55,0],[7250,20.55,0],[7260,20.55,0],[7270,20.55,0],[7280,20.55,0],[7290,20.55,0],[7300,20.55,0],[7310,20.55,0],[7320,20.55,0],[7330,20.55,0],[7340,20.55,0],[7350,20.55,0],[7360,20.55,0],[7370,20.55,0],[7380,20.55,0],[7390,20.55,0],[7400,20.55,0],[7410,20.55,0],[7420,20.55,0],[7430,20.55,0],[7440,20.55,0],[7450,20.55,0],[7460,20.55,0],[7470,20.55,0],[7480,20.55,0],[7490,20.55,0],[7500,20.55,0],[7510,20.55,0],[7520,20.55,0],[7530,20.55,0],[7540,20.55,0],[7550,20.55,0],[7560,20.55,0],[7570,20.55,0],[7580,20.55,0],[7590,20.55,0],[7600,20.55,0],[7610,20.55,0],[7620,20.55,0],[7630,20.55,0],[7640,20.55,0],[7650,20.55,0],[7660,20.55,0],[7670,20.55,0],[7680,20.55,0],[7690,20.55,0],[7700,20.55,0],[7710,20.55,0],[7720,20.55,0],[7730,20.55,0],[7740,20.55,0],[7750,20.55,0],[7760,20.55,0],[7770,20.55,0],[7780,20.55,0],[7790,20.55,0],[7800,20.55,0],[7810,20.55,0],[7820,20.55,0],[7830,20.55,0],[7840,20.55,0],[7850,20.55,0],[7860,20.55,0],[7870,20.55,0],[7880,20.55,0],[7890,20.55,0],[7900,20.55,0],[7910,20.55,0],[7920,20.55,0],[7930,20.55,0],[7940,20.55,0],[7950,20.55,0],[7960,20.55,0],[7970,20.55,0],[7980,20.55,0],[7990,20.55,0],[8000,20.55,0],[8010,20.55,0],[8020,20.55,0],[8030,20.55,0],[8040,20.55,0],[8050,20.55,0],[8060,20.55,0],[8070,20.55,0],[8080,20.55,0],[8090,20.55,0],[8100,20.55,0],[8110,20.55,0],[8120,20.55,0],[8130,20.55,0],[8140,20.55,0],[8150,20.55,0],[8160,20.55,0],[8170,20.55,0],[8180,20.55,0],[8190,20.55,0],[8200,20.55,0],[8210,20.55,0],[8220,20.55,0],[8230,20.55,0],[8240,20.55,0],[8250,20.55,0],[8260,20.55,0],[8270,20.55,0],[8280,20.55,0],[8290,20.55,0],[8300,20.55,0],[8310,20.55,0],[8320,20.55,0],[8330,20.55,0],[8340,20.55,0],[8350,20.55,0],[8360,20.55,0],[8370,20.55,0],[8380,20.55,0],[8390,20.55,0],[8400,20.55,0],[8410,20.55,0],[8420,20.55,0],[8430,20.55,0],[8440,20.55,0],[8450,20.55,0],[8460,20.55,0],[8470,20.55,0],[8480,20.55,0],[8490,20.55,0],[8500,20.55,0],[8510,20.55,0],[8520,20.55,0],[8530,20.55,0],[8540,20.55,0],[8550,20.55,0],[8560,20.55,0],[8570,20.55,0],[8580,20.55,0],[8590,20.55,0],[8600,20.55,0],[8610,20.55,0],[8620,20.55,0],[8630,20.55,0],[8640,20.55,0],[8650,20.55,0],[8660,20.55,0],[8670,20.55,0],[8680,20.55,0],[8690,20.55,0],[8700,20.55,0],[8710,20.55,0],[8720,20.55,0],[8730,20.55,0],[8740,20.55,0],[8750,20.55,0],[8760,20.55,0],[8770,20.55,0],[8780,20.55,0],[8790,20.55,0],[8800,20.55,0],[8810,20.55,0],[8820,20.55,0],[8830,20.55,0],[8840,20.55,0],[8850,20.55,0],[8860,20.55,0],[8870,20.55,0],[8880,20.55,0],[8890,20.55,0],[8900,20.55,0],[8910,20.55,0],[8920,20.55,0],[8930,20.55,0],[8940,20.55,0],[8950,20.55,0],[8960,20.55,0],[8970,20.55,0],[8980,20.55,0],[8990,20.55,0],[9000,20.55,0],[9010,20.55,0],[9020,20.55,0],[9030,20.55,0],[9040,20.55,0],[9050,20.55,0],[9060,20.55,0],[9070,20.55,0],[9080,20.55,0],[9090,20.55,0],[9100,20.55,0],[9110,20.55,0],[9120,20.55,0],[9130,20.55,0],[9140,20.55,0],[9150,20.55,0],[9160,20.55,0],[9170,20.55,0],[9180,20.55,0],[9190,20.55,0],[9200,20.55,0],[9210,20.55,0],[9220,20.55,0],[9230,20.55,0],[9240,20.55,0],[9250,20.55,0],[9260,20.55,0],[9270,20.55,0],[9280,20.55,0],[9290,20.55,0],[9300,20.55,0],[9310,20.55,0],[9320,20.55,0],[9330,20.55,0],[9340,20.55,0],[9350,20.55,0],[9360,20.55,0],[9370,20.55,0],[9380,20.55,0],[9390,20.57,0],[9400,20.58,0],[9410,20.59,0],[9420,20.6,0],[9430,20.6,0],[9440,20.6,0],[9450,20.6,0],[9460,20.6,0],[9470,20.6,0],[9480,20.6,0],[9490,20.6,0],[9500,20.6,0],[9510,20.6,0],[9520,20.6,0],[9530,20.6,0],[9540,20.6,0],[9550,20.6,0],[9560,20.6,0],[9570,20.6,0],[9580,20.6,0],[9590,20.6,0],[9600,20.6,0],[9610,20.6,0],[9620,20.6,0],[9630,20.6,0],[9640,20.6,0],[9650,20.6,0],[9660,20.6,0],[9670,20.6,0],[9680,20.6,0],[9690,20.6,0],[9700,20.6,0],[9710,20.6,0],[9720,20.6,0],[9730,20.6,0],[9740,20.6,0],[9750,20.6,0],[9760,20.6,0],[9770,20.6,0],[9780,20.6,0],[9790,20.6,0],[9800,20.6,0],[9810,20.6,0],[9820,20.6,0],[9830,20.6,0],[9840,20.6,0],[9850,20.6,0],[9860,20.6,0],[9870,20.6,0],[9880,20.6,0],[9890,20.6,0],[9900,20.6,0],[9910,20.6,0],[9920,20.6,0],[9930,20.6,0],[9940,20.58,0],[9950,20.58,0],[9960,20.59,0],[9970,20.6,0],[9980,20.6,0],[9990,20.6,0],[10000,20.6,0],[10010,20.6,0],[10020,20.6,0],[10030,20.6,0],[10040,20.6,0],[10050,20.6,0],[10060,20.6,0],[10070,20.6,0],[10080,20.6,0],[10090,20.6,0],[10100,20.58,0],[10110,20.59,0],[10120,20.6,0],[10130,20.6,0],[10140,20.6,0],[10150,20.6,0],[10160,20.6,0],[10170,20.6,0],[10180,20.6,0],[10190,20.6,0],[10200,20.6,0],[10210,20.6,0],[10220,20.6,0],[10230,20.58,0],[10240,20.59,0],[10250,20.6,0],[10260,20.6,0],[10270,20.6,0],[10280,20.6,0],[10290,20.6,0],[10300,20.6,0],[10310,20.6,0],[10320,20.6,0],[10330,20.6,0],[10340,20.6,0],[10350,20.58,0],[10360,20.59,0],[10370,20.6,0],[10380,20.6,0],[10390,20.6,0],[10400,20.6,0],[10410,20.6,0],[10420,20.6,0],[10430,20.6,0],[10440,20.6,0],[10450,20.6,0],[10460,20.6,0],[10470,20.58,0],[10480,20.59,0],[10490,20.6,0],[10500,20.6,0],[10510,20.6,0],[10520,20.6,0],[10530,20.6,0],[10540,20.6,0],[10550,20.6,0],[10560,20.6,0],[10570,20.6,0],[10580,20.58,0],[10590,20.59,0],[10600,20.6,0],[10610,20.6,0],[10620,20.6,0],[10630,20.6,0],[10640,20.6,0],[10650,20.6,0],[10660,20.6,0],[10670,20.6,0],[10680,20.58,0],[10690,20.58,0],[10700,20.6,0],[10710,20.6,0],[10720,20.6,0],[10730,20.6,0],[10740,20.6,0],[10750,20.6,0],[10760,20.6,0],[10770,20.6,0],[10780,20.59,0],[10790,20.55,0],[10800,20.55,0],[10810,20.59,0],[10820,20.6,0],[10830,20.6,0],[10840,20.6,0],[10850,20.6,0],[10860,20.6,0],[10870,20.6,0],[10880,20.6,0],[10890,20.6,0],[10900,20.6,0],[10910,20.6,0],[10920,20.56,0],[10930,20.59,0],[10940,20.6,0],[10950,20.6,0],[10960,20.6,0],[10970,20.6,0],[10980,20.6,0],[10990,20.6,0],[11000,20.6,0],[11010,20.6,0],[11020,20.6,0],[11030,20.56,0],[11040,20.6,0],[11050,20.6,0],[11060,20.6,0],[11070,20.6,0],[11080,20.6,0],[11090,20.6,0],[11100,20.6,0],[11110,20.6,0],[11120,20.59,0],[11130,20.56,0],[11140,20.6,0],[11150,20.6,0],[11160,20.6,0],[11170,20.6,0],[11180,20.6,0],[11190,20.6,0],[11200,20.6,0],[11210,20.6,0],[11220,20.6,0],[11230,20.56,0],[11240,20.59,0],[11250,20.6,0],[11260,20.6,0],[11270,20.6,0],[11280,20.6,0],[11290,20.6,0],[11300,20.6,0],[11310,20.6,0],[11320,20.6,0],[11330,20.57,0],[11340,20.58,0],[11350,20.6,0],[11360,20.6,0],[11370,20.6,0],[11380,20.6,0],[11390,20.6,0],[11400,20.6,0],[11410,20.6,0],[11420,20.58,0],[11430,20.57,0],[11440,20.6,0],[11450,20.6,0],[11460,20.6,0],[11470,20.6,0],[11480,20.6,0],[11490,20.6,0],[11500,20.6,0],[11510,20.55,0],[11520,20.6,0],[11530,20.6,0],[11540,20.6,0],[11550,20.6,0],[11560,20.6,0],[11570,20.6,0],[11580,20.59,0],[11590,20.55,0],[11600,20.55,0],[11610,20.58,0],[11620,20.6,0],[11630,20.6,0],[11640,20.6,0],[11650,20.6,0],[11660,20.6,0],[11670,105.58,132],[11680,150.61,139],[11690,132.32,139],[11700,124.59,140],[11710,130.16,140],[11720,154.59,139],[11730,193.88,139],[11740,169.01,136],[11750,57.7,107],[11760,17.33,0],[11770,16.45,0],[11780,10.03,0],[11790,10.25,0],[11800,10.72,0],[11810,11.13,0],[11820,11.4,0],[11830,11.61,0],[11840,11.79,0],[11850,11.98,0],[11860,12.16,0],[11870,12.33,0],[11880,12.49,0],[11890,12.66,0],[11900,12.82,0],[11910,12.98,0],[11920,13.14,0],[11930,13.29,0],[11940,13.45,0],[11950,13.59,0],[11960,13.74,0],[11970,13.88,0],[11980,14.02,0],[11990,14.17,0],[12000,14.34,0],[12010,14.54,0],[12020,15.64,0],[12030,17.09,0],[12040,17.73,0],[12050,18.18,0],[12060,18.52,0],[12070,18.8,0],[12080,19.02,0],[12090,19.2,0],[12100,19.36,0],[12110,19.5,0],[12120,19.61,0],[12130,19.71,0],[12140,19.8,0],[12150,19.88,0],[12160,19.95,0],[12170,20.01,0],[12180,20.07,0],[12190,20.11,0],[12200,20.16,0],[12210,20.2,0],[12220,20.24,0],[12230,20.26,0],[12240,20.3,0],[12250,20.31,0],[12260,20.35,0],[12270,20.35,0],[12280,20.4,0],[12290,20.4,0],[12300,20.42,0],[12310,20.45,0],[12320,20.45,0],[12330,20.45,0],[12340,20.45,0],[12350,20.46,0],[12360,20.5,0],[12370,20.5,0],[12380,20.5,0],[12390,20.5,0],[12400,20.5,0],[12410,20.5,0],[12420,20.5,0],[12430,20.55,0],[12440,20.55,0],[12450,20.55,0],[12460,20.55,0],[12470,20.55,0],[12480,20.55,0],[12490,20.55,0],[12500,20.55,0],[12510,20.55,0],[12520,20.55,0],[12530,20.55,0],[12540,20.55,0],[12550,20.55,0],[12560,20.55,0],[12570,20.55,0],[12580,20.57,0],[12590,20.6,0],[12600,20.6,0],[12610,20.6,0],[12620,20.6,0],[12630,20.6,0],[12640,20.6,0],[12650,20.6,0],[12660,20.6,0],[12670,20.6,0],[12680,20.6,0],[12690,20.6,0],[12700,20.6,0],[12710,20.6,0],[12720,20.6,0],[12730,20.6,0],[12740,20.6,0],[12750,20.6,0],[12760,20.6,0],[12770,20.6,0],[12780,20.6,0],[12790,20.6,0],[12800,20.6,0],[12810,20.6,0],[12820,20.6,0],[12830,20.6,0],[12840,20.6,0],[12850,20.6,0],[12860,20.6,0],[12870,20.6,0],[12880,20.6,0],[12890,20.6,0],[12900,20.6,0],[12910,20.6,0],[12920,20.6,0],[12930,20.6,0],[12940,20.6,0],[12950,20.6,0],[12960,20.6,0],[12970,20.6,0],[12980,20.6,0],[12990,20.6,0],[13000,20.6,0],[13010,20.6,0],[13020,20.6,0],[13030,20.6,0],[13040,20.6,0],[13050,20.6,0],[13060,20.6,0],[13070,20.6,0],[13080,20.6,0],[13090,20.6,0],[13100,20.6,0],[13110,20.6,0],[13120,20.6,0],[13130,20.6,0],[13140,20.6,0],[13150,20.6,0],[13160,20.6,0],[13170,20.6,0],[13180,20.6,0],[13190,20.6,0],[13200,20.6,0],[13210,20.6,0],[13220,20.6,0],[13230,20.6,0],[13240,20.6,0],[13250,20.6,0],[13260,20.6,0],[13270,20.6,0],[13280,20.6,0],[13290,20.6,0],[13300,20.6,0],[13310,20.6,0],[13320,20.6,0],[13330,20.6,0],[13340,20.6,0],[13350,20.6,0],[13360,20.6,0],[13370,20.6,0],[13380,20.6,0],[13390,20.6,0],[13400,20.6,0],[13410,20.6,0],[13420,20.6,0],[13430,20.6,0],[13440,20.6,0],[13450,20.6,0],[13460,20.6,0],[13470,20.6,0],[13480,20.6,0],[13490,20.6,0],[13500,20.6,0],[13510,20.6,0],[13520,20.6,0],[13530,20.6,0],[13540,20.6,0],[13550,20.6,0],[13560,20.6,0],[13570,20.6,0],[13580,20.6,0],[13590,20.6,0],[13600,20.6,0],[13610,20.6,0],[13620,20.6,0],[13630,20.6,0],[13640,20.6,0],[13650,20.6,0],[13660,20.6,0],[13670,20.6,0],[13680,20.6,0],[13690,20.6,0],[13700,20.6,0],[13710,20.6,0],[13720,20.6,0],[13730,20.6,0],[13740,20.6,0],[13750,20.6,0],[13760,20.6,0],[13770,20.6,0],[13780,20.6,0],[13790,20.6,0],[13800,20.6,0],[13810,20.6,0],[13820,20.6,0],[13830,20.6,0],[13840,20.6,0],[13850,20.6,0],[13860,20.6,0],[13870,20.6,0],[13880,20.6,0],[13890,20.6,0],[13900,20.6,0],[13910,20.6,0],[13920,20.6,0],[13930,20.6,0],[13940,20.6,0],[13950,20.6,0],[13960,20.6,0],[13970,20.6,0],[13980,20.6,0],[13990,20.6,0],[14000,20.6,0],[14010,20.6,0],[14020,20.6,0],[14030,20.6,0],[14040,20.6,0],[14050,20.6,0],[14060,20.6,0],[14070,20.6,0],[14080,20.6,0],[14090,20.6,0],[14100,20.6,0],[14110,20.6,0],[14120,20.6,0],[14130,20.6,0],[14140,20.6,0],[14150,20.6,0],[14160,20.6,0],[14170,20.6,0],[14180,20.6,0],[14190,20.6,0],[14200,20.6,0],[14210,20.6,0],[14220,20.6,0],[14230,20.6,0],[14240,20.6,0],[14250,20.6,0],[14260,20.6,0],[14270,20.6,0],[14280,20.6,0],[14290,20.6,0],[14300,20.6,0],[14310,20.6,0],[14320,20.6,0],[14330,20.6,0],[14340,20.6,0],[14350,20.6,0],[14360,20.6,0],[14370,20.6,0],[14380,20.6,0],[14390,20.6,0],[14400,20.6,0],[14410,20.6,0],[14420,20.6,0],[14430,20.6,0],[14440,20.6,0],[14450,20.6,0],[14460,20.6,0],[14470,20.6,0],[14480,20.6,0],[14490,20.6,0],[14500,20.6,0],[14510,20.6,0],[14520,20.6,0],[14530,20.6,0],[14540,20.6,0],[14550,20.6,0],[14560,20.6,0],[14570,20.6,0],[14580,20.6,0],[14590,20.6,0],[14600,20.6,0],[14610,20.6,0],[14620,20.6,0],[14630,20.6,0],[14640,20.6,0],[14650,20.6,0],[14660,20.6,0],[14670,20.6,0],[14680,20.6,0],[14690,20.6,0],[14700,20.6,0],[14710,20.6,0],[14720,20.6,0],[14730,20.6,0],[14740,20.6,0],[14750,20.6,0],[14760,20.6,0],[14770,20.6,0],[14780,20.6,0],[14790,20.6,0],[14800,20.6,0],[14810,20.6,0],[14820,20.6,0],[14830,20.6,0],[14840,20.6,0],[14850,20.6,0],[14860,20.6,0],[14870,20.6,0],[14880,20.6,0],[14890,20.6,0],[14900,20.6,0],[14910,20.6,0],[14920,20.6,0],[14930,20.6,0],[14940,20.6,0],[14950,20.6,0],[14960,20.6,0],[14970,20.6,0],[14980,20.6,0],[14990,20.6,0],[15000,20.6,0],[15010,20.6,0],[15020,20.6,0],[15030,20.6,0],[15040,20.6,0],[15050,20.6,0],[15060,20.6,0],[15070,20.6,0],[15080,20.6,0],[15090,20.6,0],[15100,20.6,0],[15110,20.6,0],[15120,20.6,0],[15130,20.6,0],[15140,20.6,0],[15150,20.6,0],[15160,20.6,0],[15170,20.6,0],[15180,20.6,0],[15190,20.6,0],[15200,20.6,0],[15210,20.6,0],[15220,20.6,0],[15230,20.6,0],[15240,20.6,0],[15250,20.6,0],[15260,20.6,0],[15270,20.6,0],[15280,20.6,0],[15290,20.6,0],[15300,20.6,0],[15310,20.6,0],[15320,20.6,0],[15330,20.6,0],[15340,20.6,0],[15350,20.6,0],[15360,20.6,0],[15370,20.6,0],[15380,20.6,0],[15390,20.6,0],[15400,20.6,0],[15410,20.6,0],[15420,20.6,0],[15430,20.6,0],[15440,20.6,0],[15450,20.6,0],[15460,20.6,0],[15470,20.6,0],[15480,20.6,0],[15490,20.6,0],[15500,20.6,0],[15510,20.6,0],[15520,20.6,0],[15530,20.6,0],[15540,20.6,0],[15550,20.6,0],[15560,20.6,0],[15570,20.6,0],[15580,20.6,0],[15590,20.6,0],[15600,20.6,0],[15610,20.6,0],[15620,20.6,0],[15630,20.6,0],[15640,20.6,0],[15650,20.6,0],[15660,20.6,0],[15670,20.6,0],[15680,20.6,0],[15690,20.6,0],[15700,20.6,0],[15710,20.6,0],[15720,20.6,0],[15730,20.6,0],[15740,20.6,0],[15750,20.6,0],[15760,20.6,0],[15770,20.6,0],[15780,20.6,0],[15790,20.6,0],[15800,20.6,0],[15810,20.6,0],[15820,20.6,0],[15830,20.6,0],[15840,20.6,0],[15850,20.6,0],[15860,20.6,0],[15870,20.6,0],[15880,20.6,0],[15890,20.6,0],[15900,20.6,0],[15910,20.6,0],[15920,20.6,0],[15930,20.6,0],[15940,20.6,0],[15950,20.6,0],[15960,20.6,0],[15970,20.6,0],[15980,20.6,0],[15990,20.6,0],[16000,20.6,0],[16010,20.6,0],[16020,20.6,0],[16030,20.6,0],[16040,20.6,0],[16050,20.6,0],[16060,20.6,0],[16070,20.6,0],[16080,20.6,0],[16090,20.6,0],[16100,20.6,0],[16110,20.6,0],[16120,20.6,0],[16130,20.6,0],[16140,20.6,0],[16150,20.6,0],[16160,20.6,0],[16170,20.6,0],[16180,20.6,0],[16190,20.6,0],[16200,20.6,0],[16210,20.6,0],[16220,20.6,0],[16230,20.6,0],[16240,20.6,0],[16250,20.6,0],[16260,20.6,0],[16270,20.6,0],[16280,20.6,0],[16290,20.6,0],[16300,20.6,0],[16310,20.6,0],[16320,20.6,0],[16330,20.6,0],[16340,20.6,0],[16350,20.6,0],[16360,20.6,0],[16370,20.6,0],[16380,20.6,0],[16390,20.6,0],[16400,20.6,0],[16410,20.6,0],[16420,20.6,0],[16430,20.6,0],[16440,20.6,0],[16450,20.6,0],[16460,20.6,0],[16470,20.6,0],[16480,20.6,0],[16490,20.6,0],[16500,20.6,0],[16510,20.6,0],[16520,20.6,0],[16530,20.6,0],[16540,20.6,0],[16550,20.6,0],[16560,20.6,0],[16570,20.6,0],[16580,20.6,0],[16590,20.6,0],[16600,20.6,0],[16610,20.6,0],[16620,20.6,0],[16630,20.6,0],[16640,20.6,0],[16650,20.6,0],[16660,20.6,0],[16670,20.6,0],[16680,20.6,0],[16690,20.6,0],[16700,20.6,0],[16710,20.6,0],[16720,20.6,0],[16730,20.6,0],[16740,20.6,0],[16750,20.6,0],[16760,20.6,0],[16770,20.6,0],[16780,20.6,0],[16790,20.6,0]],"start":"{\"m\":[83.3956,83.3956,83.4099,83.4084,83.4251,83.4177,83.4941,83.4259,83.5392,83.4283,83.5802,83.4606,83.4247,83.6154,83.4688,83.7447,83.9097,83.5649,83.5572,83.5927,83.9459,83.6667,83.5513,83.815,83.6218,83.8207,83.5769,83.7682,83.5546,83.886,84.0019,83.6874,83.8539,83.6267,83.9322,84.0128,83.6395,83.7576,83.4695,83.7893,83.9085,83.6273,83.9177,84.0051,83.668,83.951,84.0233,83.6668,83.9524,84.0296,83.65,83.8998,83.9259,83.4976,83.7578,83.8118,83.4533,83.8222,84.0498,84.0529,83.5967,83.8299,83.8408,83.4168,83.7529,83.9749,83.9539,83.4951,83.807,84.0156,84.0113,83.5588,83.8739,84.0622,84.0195,83.514,83.8138,83.9909,83.942,83.4068,83.6553,83.7396,83.4522,84.2624,83.6865,83.9121,83.9132,83.4407,83.833,84.1456,84.2104,167.581,167.7238,84.3173,167.9502,167.905,252.0629,167.526,167.7936,168.2693,419.5038,168.9812,419.4957,421.0873,252.4951,251.9275,252.3178,168.1888,335.3218,334.3065,334.6074,334.22,332.8081,329.4957,325.9312,404.642,218.998,212.5388,106.2694,34.6313,2.4737,2.4737,2.8408,7.2599,5.2671,8.1362,16.6194,10.22,18.5455,20.6583,27.8994,13.6937,33.5972,18.1187,33.598,20.1937,35.3506,17.3482,40.9275,37.5728,54.0636,58.7645,34.5788,38.6367,34.0933,71.0305,44.1166,60.2565,36.666,54.5238,43.8781,59.4703,60.025,61.7616,71.9038,68.188,4.1076],\"T\":[117.9638,117.9573,117.9454,117.9347,117.9119,117.8837,117.85,117.8109,117.7664,117.7164,117.6611,117.6003,117.5609,117.4893,117.4123,117.3299,117.2424,117.187,117.0885,116.9846,116.8753,116.7607,116.6895,116.5641,116.4333,116.3527,116.2111,116.0642,115.974,115.8163,115.6538,115.5543,115.4518,115.2726,115.0895,114.9829,114.802,114.6225,114.5174,114.4131,114.2374,114.0624,113.9604,113.8595,113.7588,113.5887,113.4203,113.3216,113.2239,113.1271,112.9626,112.7995,112.7047,112.6101,112.5163,112.4235,112.2656,112.1091,112.0184,111.9285,111.8388,111.7499,111.6619,111.5121,111.3635,111.2775,111.1923,111.1072,111.023,110.9397,110.8572,110.7749,110.6934,110.6129,110.4766,110.3406,110.2618,110.1838,110.1067,110.0296,109.9533,109.8779,109.8029,109.7287,109.6551,109.5824,109.5105,109.4387,109.3678,109.2978,109.2287,109.046,108.8772,108.6907,108.5168,108.3564,108.1977,108.0794,108.0276,107.9984,107.9217,107.8444,107.747,107.6832,107.623,107.5968,107.5717,107.5342,107.4993,107.4643,107.4316,107.4013,107.3731,107.347,107.3231,107.294,107.2554,107.2289,107.1784,107.0678,104.2901,100.956,99.5462,98.3218,97.6464,97.2222,96.632,96.2794,96.0576,95.8716,95.6393,95.3768,95.1294,94.9312,94.7456,94.5713,94.406,94.2664,94.1385,94.0126,93.8468,93.6989,93.5588,93.4955,93.4302,93.2937,93.1843,93.0802,92.9864,92.9272,92.8757,92.8015,92.7249,92.6702,92.6166,92.5532,92.47],\"s\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.0031,0.0005],\"st\":{\"t\":16797.64999989581,\"out\":24897.163847357544,\"outRate\":0,\"steamOut\":1105.03649326471,\"steamRate\":0.014657519638406273,\"inRate\":0,\"top\":20.600658227896147,\"vol\":16.868737975131555,\"phase\":\"heat\"},\"lastErupt\":11757.349999969154,\"steamPrev\":1105.03649326471,\"lastOver\":11671.249999970407,\"lastSteam\":11776.699999968872,\"acc\":0,\"lastHigh\":11749.34999996927,\"since\":16797.64999989581,\"srS\":0.014657519638406273}","states":{"fill":"{\"m\":[146.1761,83.4099,83.4084,83.4251,83.4177,83.4941,83.4259,83.5392,83.4283,83.5802,83.4606,83.4247,83.6154,83.4688,83.7447,83.9097,83.5649,83.5572,83.5927,83.9459,83.6667,83.5513,83.815,83.6218,83.8207,83.5769,83.7682,83.5546,83.886,84.0019,83.6874,83.8539,83.6267,83.9322,84.0128,83.6395,83.7576,83.4695,83.7893,83.9085,83.6273,83.9177,84.0051,83.668,83.951,84.0233,83.6668,83.9524,84.0296,83.65,83.8998,83.9259,83.4976,83.7578,83.8118,83.4533,83.8222,84.0498,84.0529,83.5967,83.8299,83.8408,83.4168,83.7529,83.9749,83.9539,83.4951,83.807,84.0156,84.0113,83.5588,83.8739,84.0622,84.0195,83.514,83.8138,83.9909,83.942,83.4068,83.6553,83.7396,83.4522,84.2624,83.6865,83.9121,83.9132,83.4407,83.833,84.1456,84.2104,167.581,167.7238,84.3173,167.9502,167.905,84.3199,167.743,167.526,167.7936,168.2693,419.5038,168.9812,419.4957,421.0873,252.4951,251.9275,252.3178,168.1888,335.3218,334.3065,334.6074,334.22,332.8081,329.4957,325.9312,404.642,218.998,212.5388,106.2694,52.7715,4.35,1.45,1.9334,2.5778,7.2793,9.3401,10.22,9.7055,8.8399,20.6583,27.8994,13.6937,33.5972,18.1187,33.598,20.1937,35.3506,17.3482,40.9275,37.5728,54.0636,58.7645,34.5788,38.6367,34.0933,71.0305,44.1166,60.2565,36.666,54.5238,43.8781,59.4703,60.025,61.7616,71.9038,75.1787,19.5655],\"T\":[95.8731,95.8617,95.8506,95.8357,95.817,95.7945,95.7683,95.7382,95.7043,95.6666,95.6418,95.5965,95.5473,95.4943,95.4374,95.4014,95.3368,95.2683,95.196,95.1198,95.0723,94.9881,94.9001,94.8455,94.7496,94.6495,94.588,94.4799,94.3678,94.2993,94.1792,94.055,93.979,93.902,93.7737,93.6472,93.5744,93.5029,93.3834,93.2666,93.1993,93.1334,93.0236,92.9157,92.8537,92.7933,92.6918,92.5926,92.5358,92.4801,92.4256,92.3725,92.2832,92.1961,92.1463,92.0975,92.0498,92.0035,91.9263,91.8504,91.8072,91.7651,91.7237,91.6834,91.6443,91.6062,91.5688,91.5066,91.4462,91.4119,91.3782,91.3455,91.3138,91.2829,91.2527,91.2233,91.1948,91.1672,91.1401,91.1139,91.0884,91.0636,91.0396,91.0162,90.9936,90.9561,90.9194,90.8987,90.8787,90.8593,90.8088,90.764,90.7311,90.7018,90.6629,90.6213,90.5964,90.5782,90.5669,90.5607,90.5448,90.5298,90.5165,90.5053,90.4955,90.4914,90.4858,90.4826,90.4779,90.4721,90.4683,90.4652,90.4626,90.4605,90.459,90.4577,90.4569,90.4569,90.4584,90.4633,90.5905,90.8848,91.0283,91.1355,91.2538,91.329,91.3618,91.3833,91.3978,91.4215,91.448,91.4704,91.4999,91.5222,91.538,91.5521,91.5655,91.5762,91.5863,91.5952,91.6061,91.6168,91.6241,91.6273,91.6302,91.6354,91.6392,91.6413,91.6423,91.6426,91.6425,91.6423,91.6417,91.6408,91.6399,91.6386,91.6355],\"s\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"st\":{\"t\":12657.399999956056,\"out\":24897.163847357544,\"outRate\":0,\"steamOut\":1082.5916045072233,\"steamRate\":6.9249340681219376e-102,\"inRate\":0.0018485763038427194,\"top\":20.600017415671886,\"vol\":16.862762401140284,\"phase\":\"heat\"},\"lastErupt\":11757.349999969154,\"steamPrev\":1082.5916045072233,\"lastOver\":11671.249999970407,\"lastSteam\":11776.699999968872,\"acc\":0,\"lastHigh\":11749.34999996927,\"since\":12657.399999956056,\"srS\":6.9249340681219376e-102}","heat":"{\"m\":[164.9716,83.4099,83.4084,83.4251,83.4177,83.4941,83.4259,83.5392,83.4283,83.5802,83.4606,83.4247,83.6154,83.4688,83.7447,83.9097,83.5649,83.5572,83.5927,83.9459,83.6667,83.5513,83.815,83.6218,83.8207,83.5769,83.7682,83.5546,83.886,84.0019,83.6874,83.8539,83.6267,83.9322,84.0128,83.6395,83.7576,83.4695,83.7893,83.9085,83.6273,83.9177,84.0051,83.668,83.951,84.0233,83.6668,83.9524,84.0296,83.65,83.8998,83.9259,83.4976,83.7578,83.8118,83.4533,83.8222,84.0498,84.0529,83.5967,83.8299,83.8408,83.4168,83.7529,83.9749,83.9539,83.4951,83.807,84.0156,84.0113,83.5588,83.8739,84.0622,84.0195,83.514,83.8138,83.9909,83.942,83.4068,83.6553,83.7396,83.4522,84.2624,83.6865,83.9121,83.9132,83.4407,83.833,84.1456,84.2104,167.581,167.7238,84.3173,167.9502,167.905,252.0629,167.526,167.7936,168.2693,419.5038,168.9812,419.4957,421.0873,252.4951,251.9275,252.3178,168.1888,335.3218,334.3065,334.6074,334.22,332.8081,329.4957,325.9312,404.642,218.998,212.5388,106.2694,34.6313,2.4737,2.4737,2.8408,2.8408,4.4191,5.2671,8.1362,7.2793,9.3401,10.22,18.5455,20.6583,27.8994,13.6937,33.5972,18.1187,33.598,20.1937,35.3506,17.3482,40.9275,37.5728,54.0636,58.7645,34.5788,38.6367,34.0933,71.0305,44.1166,60.2565,36.666,54.5238,43.8781,59.4703,60.025,61.7616,71.9038,74.6296,8.8246],\"T\":[114.1456,114.1282,114.1144,114.0951,114.0703,114.0401,114.0044,113.9633,113.9166,113.8644,113.8068,113.7692,113.7006,113.6265,113.5469,113.4622,113.4083,113.3124,113.211,113.1042,112.9919,112.922,112.7987,112.67,112.5907,112.451,112.3061,112.217,112.1249,111.9643,111.7979,111.6964,111.5192,111.3379,111.2325,111.1272,110.9497,110.7729,110.6698,110.5678,110.395,110.2235,110.1238,110.0245,109.8567,109.6907,109.5935,109.4972,109.402,109.2401,109.0796,108.9864,108.8934,108.8012,108.7099,108.5549,108.4011,108.312,108.2238,108.1356,108.0483,107.9619,107.8148,107.6689,107.5844,107.5007,107.4171,107.3343,107.2525,107.1715,107.0907,107.0106,106.9315,106.7977,106.6641,106.5867,106.5102,106.4345,106.3589,106.2841,106.2102,106.1368,106.0641,105.9921,105.921,105.8507,105.7806,105.7114,105.6431,105.5757,105.3978,105.2336,105.0524,104.8836,104.7282,104.5745,104.4602,104.4102,104.3821,104.3083,104.2341,104.1408,104.08,104.0226,103.9977,103.974,103.9385,103.9056,103.8726,103.842,103.8137,103.7877,103.7638,103.742,103.7161,103.6824,103.6597,103.6172,103.5541,102.9714,101.3463,98.5689,97.5507,97.1608,96.7328,96.3698,96.2093,96.0555,95.8492,95.5591,95.3955,95.191,94.9605,94.7438,94.5714,94.4106,94.2604,94.1652,94.0459,93.883,93.7758,93.6687,93.5431,93.4244,93.3707,93.2885,93.1727,93.0796,92.991,92.9109,92.8603,92.816,92.7731,92.7068,92.6411,92.5945,92.5403,92.4655],\"s\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.0019,0.0002],\"st\":{\"t\":15947.649999908177,\"out\":24897.163847357544,\"outRate\":0,\"steamOut\":1093.879470690966,\"steamRate\":0.012910279275896873,\"inRate\":0.03842889126042337,\"top\":20.601354622065994,\"vol\":16.875231850765353,\"phase\":\"heat\"},\"lastErupt\":11757.349999969154,\"steamPrev\":1093.879470690966,\"lastOver\":11671.249999970407,\"lastSteam\":11776.699999968872,\"acc\":0,\"lastHigh\":11749.34999996927,\"since\":15947.649999908177,\"srS\":0.012910279275896873}","over":"{\"m\":[127.9562,83.3956,83.4099,83.4084,83.4251,83.4177,83.4941,83.4259,83.5392,83.4283,83.5802,83.4606,83.4247,83.6154,83.4688,83.7447,83.9097,83.5649,83.5572,83.5927,83.9459,83.6667,83.5513,83.815,83.6218,83.8207,83.5769,83.7682,83.5546,83.886,84.0019,83.6874,83.8539,83.6267,83.9322,84.0128,83.6395,83.7576,83.4695,83.7893,83.9085,83.6273,83.9177,84.0051,83.668,83.951,84.0233,83.6668,83.9524,84.0296,83.65,83.8998,83.9259,83.4976,83.7578,83.8118,83.4533,83.8222,84.0498,84.0529,83.5967,83.8299,83.8408,83.4168,83.7529,83.9749,83.9539,83.4951,83.807,84.0156,84.0113,83.5588,83.8739,84.0622,84.0195,83.514,83.8138,83.9909,83.942,83.4068,83.6553,83.7396,83.4522,84.2624,83.6865,83.9121,83.9132,83.4407,83.833,84.1456,84.2104,167.581,167.7238,84.3173,167.9502,167.905,252.0629,167.526,167.7936,168.2693,419.4984,168.9664,209.6762,209.6762,210.3983,210.3346,252.123,251.3894,251.604,167.6926,167.0726,166.7288,166.5587,166.5471,166.3637,166.2867,166.2656,166.0054,123.8695,61.9253,7.2239,7.2239,7.2239,0.4423,0.4423,0.4423,0.4423,0.4423,0.4423,0.4423,1.5479,1.5479,0.2419,0.2419,0.4837,0.9674,0.4837,0.9674,0.5159,0.0322,0.0322,0.0322,0.258,1.1608,6.9643,3.1088,0.0415,0.0276,0.0276,0.0276,0.0276,1.3817,3.0949,1.5474,3.0947,3.0946,0.1547,4.487,1.8979,2.2797,3.5072,0.8768,0.2338,1.6368,3.7412,1.8707,1.8707,7.9498,3.0394,4.5979,0.7793,7.598,4.0907,4.9551,0.8416,0.2806,0.7014,0.7014,2.3006,3.2404,1.557,0.2525,1.4307,0.5891,0.7574,0.1683,0.505,4.2084,6.8179,6.8177,2.9517,5.7812,2.2671,4.5341,3.4004,3.4599,0.8966,1.8065,0.1063,1.5941,0.3188,2.8693,0.2125,0.1063,12.4934,0.3036,0.6073,2.915,5.8297,3.9382,3.938,0.7286,0.4164,1.2492,9.1598,0.9715,11.3228,0.6375,1.9126,2.4792,2.8334,2.2099,1.02,1.2022,4.4932,1.7002,5.7382,5.7378,7.6479,2.9315,1.6936,0.0364,0.4372,1.8216,0.5829,0.5829,2.453,1.87,1.8699,3.0597,0.595,1.785,2.414,2.4482,2.3455,2.3455,4.6911,9.3808,0.8282,0.1912,2.0394,2.1303,0.1366,0.091,0.3187,1.5934,0.3187,13.7662,2.0392,4.5887,7.6466,2.5493,16.5702,16.5625,11.0356,0.4246,2.548,2.5478,1.2739,3.0572,0.1274,1.911,1.2739,1.4437,0.1698,0.1699,0.1699,0.1699,0.1699,4.4845,1.6308,9.1724,3.0576,10.7005,5.3499,5.3499,10.187,15.6937,0.8392,0.4197,1.6793,5.0375,1.6793,7.5569,7.5559,5.037,10.0731,10.0713,5.0355,7.553,7.5528,5.0326,5.0326,0.7549,0.2517,1.5105,1.2587,3.7762,2.5176,5.0357,7.5523,7.5521,10.0672,10.0658,5.0323,5.0323,10.0637,10.0625,10.7305,5.3654,5.3655,5.3652,5.3644,0.5365,0.5366,3.7563,3.2194,3.2196,8.0494,9.6569,9.6557,6.4355,6.4355,6.4352,6.4354,6.4345,3.2173,3.2173,3.2173,3.2173,3.8872,1.9436,1.9436,3.8871,3.8871,4.0204,4.0203,5.3609,4.0208,4.0208,4.0207,4.0207,6.2379,6.2377,6.237,6.2369,6.2361,6.2359,6.2356,6.2357,6.2352,6.2352,6.2343,6.2342,6.2335,6.233,3.1165,3.1167,6.2335,4.9857,2.4929,2.493,4.9861,2.4929,2.4929,4.9852,2.4924,2.4924,2.4923,2.4923,2.4924,2.4925,4.9847,2.4922,2.4922,4.9839,2.492,2.4921,4.9839,2.4919,2.4919,9.9667,4.9822,4.9821,4.9818,4.9812,1.0377,1.0379,1.038,3.1142,6.2277,3.1136,3.1136,3.1136,3.1136,3.1133,1.5567,1.5567,1.5567,1.5567,1.5567,1.5567,3.1128,3.1128,3.1128,3.1129,3.1128,3.1128,3.1126,3.1126,6.2238,6.2236,6.2228,3.1115,3.1115,3.1113,3.1112,3.111,3.1109,1.5554,1.5554,1.5554,1.5554,3.1107,1.5554,1.5555,3.111,1.5555,1.5555,3.1108,3.1108,6.2207,3.1102,3.1103,6.2202,3.11,3.1102,6.2199,6.2194,6.2186,6.2184,6.2176,6.217,3.1086,3.1089,6.218,5.3831,5.383,5.3828,5.3827,5.3823,5.3822,5.3819,5.3818,5.3813,5.3812,5.3808,5.3807,2.6901,2.6901,2.6901,2.6901,5.3798,5.3796,5.3789,2.6895,2.6895,2.6895,2.6895,5.3788,4.4814,2.2408,2.2409,2.2409,2.2409,4.4818,2.2406,2.2406,4.4811,4.4807,2.2404,2.2404,2.2401,2.2402,2.2402,2.2402,2.24,2.24,2.24,2.24,4.4796,4.4798,4.4797,2.2398,2.2398,4.4788,4.4787,4.4782,4.4781,4.4778,2.239,2.239,4.4776,2.2387,2.2387,2.6067,1.3035,1.3037,2.6074,2.6074,5.2145,5.2139,5.2134,5.2133,5.2129,5.2126,3.4747,3.4747,1.7373,1.7374,1.7374,1.7374,1.7373,1.7373,1.7373,0.8687,0.8687,0.8686,0.8687,0.8687,0.8686,0.8686,0.8686,0.8686,0.4343,0.4343,0.4343,0.4343,0.8686,0.8686,0.8685,0.8685,0.8685,0.8685,0.8685,1.737,0.8685,0.8685,1.7369,0.8685,0.8685,1.3026,1.3026,1.3025,1.3025,1.3025,1.3025,1.3025,0.6513,0.6513,1.3025,1.3025,1.3026,0.6513,0.6513,1.3025,0.6513,0.6513,2.6051,1.3024,1.3024,2.6048,2.6046,1.3023,1.3023,2.6045,1.3023,1.3023,2.6046,2.6047,2.6042,1.3021,1.3021,5.2084,5.2071,2.6036,2.6035,1.3018,1.3019,2.6038,1.3019,1.3019,2.6039,2.6037,2.6036,1.3018,1.3019,2.604,10.4127,5.2056,5.2055,5.2049,5.2043,1.3011,1.3013,2.6027,2.6026,2.6025,2.6019,1.301,1.301,2.6022,2.6022,2.6021,2.6021,2.602,2.602,2.6017,2.6017,5.203,2.6013,2.6014,2.6014,2.6013,1.3007,1.3007,1.626,1.626,1.626,1.626,6.5034,1.9505,1.9507,3.9014,3.9011,3.9008,2.6004,2.6006,5.2014,5.1998,2.6,2.6001,2.6001,2.6001,2.6002,2.6002,4.9422,2.4717,2.4723,4.9474,2.4747,2.4748,3.7192,3.7191,4.6013,4.6012,6.2412,3.1242,3.1242,3.7391,3.7391,3.7408,3.7409,3.7428,3.7428,3.7428,3.7429,3.5877,3.5878,3.5879,3.5878,3.5887,3.5887,7.1773,6.0605,3.0303,3.0304,6.0622,6.0626,6.0648,6.0647,6.0644,6.0642,5.907,2.9535,2.9536,5.9077,5.9082,23.6344,12.9217,12.9222,12.9225,12.9219,13.8775,13.8781,13.8776,6.9386,6.9385,7.2785,7.2784,14.5574,14.5577,14.5578,18.7711,18.7699,13.5033,13.5033,13.5028,13.5021,7.3361,7.336,7.3357,7.3356,7.3353,7.3352,7.3351,7.3349,4.569,4.569,4.5689,4.5688,4.5685,4.5685,3.6717],\"T\":[112.4761,114.8344,115.9606,116.7497,117.2754,117.5954,117.7703,117.8403,117.8463,117.8358,117.8055,117.7628,117.7105,117.6541,117.5926,117.5096,117.452,117.3533,117.2524,117.1893,117.0774,116.968,116.8807,116.746,116.6479,116.5415,116.3902,116.2704,116.1733,116.0161,115.858,115.7611,115.5889,115.406,115.2969,115.1883,115.0047,114.8241,114.7193,114.6153,114.4399,114.2665,114.1687,114.0735,113.909,113.7356,113.6336,113.5344,113.4389,113.2773,113.1087,113.0088,112.9116,112.8179,112.727,112.5723,112.4104,112.3129,112.2166,112.125,112.0402,111.9622,111.8297,111.6785,111.5816,111.4838,111.3876,111.2927,111.2006,111.1125,111.0303,110.9624,110.8769,110.7522,110.6498,110.5631,110.4795,110.397,110.3153,110.2342,110.1543,110.0758,109.9981,109.9215,109.846,109.7717,109.6986,109.6259,109.5542,109.4838,109.4144,109.2315,109.0628,108.8757,108.6995,108.5316,108.3598,108.2666,108.2084,108.1638,108.0216,107.7642,107.5283,107.5283,107.1995,107.0197,106.7756,106.5136,106.2325,105.9623,105.779,105.5654,105.4073,105.2236,105.0436,104.8339,104.6592,104.5088,104.3026,104.1727,104.1047,104.1047,104.1047,104.0544,104.0544,104.0544,104.0544,104.0544,104.0544,104.0544,104.0424,104.0424,104.0077,104.0077,104.004,104.0019,104.0004,103.9992,103.9971,103.9803,103.9801,103.9797,103.9778,103.9503,103.9051,103.883,103.8265,103.8256,103.8253,103.825,103.8242,103.816,103.7987,103.7861,103.7717,103.7621,103.7419,103.7085,103.6795,103.6562,103.6248,103.6122,103.5952,103.5813,103.5692,103.5435,103.5258,103.5028,103.484,103.4642,103.4291,103.3946,103.3716,103.3537,103.3339,103.314,103.2999,103.2926,103.2835,103.2787,103.2737,103.2629,103.2559,103.2521,103.2488,103.238,103.2241,103.2083,103.1927,103.1783,103.1523,103.1308,103.1073,103.0896,103.0787,103.0695,103.0555,103.0488,103.0385,103.0305,103.0254,103.0202,103.0139,103.0036,102.9836,102.9597,102.9452,102.9331,102.9217,102.9092,102.9011,102.888,102.8741,102.8597,102.8486,102.8227,102.8032,102.7808,102.7649,102.758,102.75,102.7416,102.7302,102.7208,102.7087,102.691,102.6711,102.6562,102.639,102.6201,102.6096,102.597,102.5881,102.5848,102.5798,102.5749,102.5672,102.5603,102.5528,102.5452,102.5331,102.5215,102.5116,102.4963,102.475,102.475,102.471,102.4593,102.4416,102.4243,102.411,102.4081,102.4027,102.3986,102.3941,102.3908,102.3772,102.3543,102.3256,102.3018,102.284,102.2488,102.1959,102.1572,102.1203,102.0778,102.0539,102.0476,102.0384,102.0306,102.0209,102.013,102.0087,102.0053,102.0007,101.9981,101.9959,101.9933,101.9883,101.9787,101.964,101.9414,101.9133,101.883,101.8529,101.8259,101.7891,101.7586,101.7258,101.7066,101.6897,101.6787,101.6594,101.6324,101.6115,101.5805,101.5433,101.5141,101.4739,101.4418,101.4179,101.3955,101.3839,101.3678,101.3519,101.3379,101.3295,101.318,101.3029,101.2806,101.2546,101.2236,101.1858,101.1545,101.117,101.0887,101.0499,101.0146,100.978,100.9376,100.9102,100.8876,100.8732,100.8519,100.8393,100.8225,100.8096,100.7902,100.7595,100.7291,100.6973,100.6603,100.6278,100.5973,100.5701,100.547,100.5208,100.5022,100.486,100.4706,100.4563,100.4418,100.4295,100.4135,100.3983,100.3809,100.3626,100.3425,100.3212,100.3016,100.2819,100.2601,100.2345,100.2116,100.184,100.1551,100.1264,100.0976,100.0687,100.0398,100.0108,99.9817,99.953,99.9247,99.8981,99.8764,99.85,99.8292,99.8061,99.7884,99.7676,99.7522,99.7351,99.7183,99.7025,99.683,99.6686,99.6686,99.6508,99.6362,99.6227,99.6085,99.5885,99.5725,99.5658,99.5522,99.5318,99.514,99.4945,99.4766,99.4618,99.4371,99.4086,99.3854,99.365,99.3491,99.3289,99.3171,99.3067,99.2919,99.2769,99.2575,99.2418,99.2274,99.2131,99.2011,99.1874,99.1777,99.169,99.1606,99.152,99.1426,99.1301,99.1195,99.1044,99.0881,99.0727,99.0572,99.0417,99.0251,99.0007,98.9805,98.9608,98.9343,98.9157,98.8994,98.8845,98.8706,98.8588,98.8451,98.8355,98.8262,98.8201,98.8111,98.7981,98.7878,98.7763,98.7653,98.7548,98.7406,98.7274,98.7096,98.689,98.6707,98.6502,98.6287,98.6085,98.5818,98.5571,98.5284,98.4993,98.471,98.447,98.4199,98.3985,98.3728,98.3487,98.3232,98.2971,98.2708,98.2445,98.2182,98.1919,98.1656,98.1392,98.1129,98.0867,98.0621,98.0375,98.0257,98.0116,98,97.9782,97.9575,97.9338,97.9102,97.8942,97.8794,97.864,97.8441,97.8266,97.8077,97.7944,97.782,97.7682,97.7491,97.7308,97.7308,97.7109,97.6925,97.6732,97.6598,97.6474,97.6334,97.6189,97.6126,97.6015,97.5899,97.5704,97.5704,97.5507,97.5302,97.5134,97.4925,97.477,97.4574,97.4383,97.4171,97.3961,97.378,97.358,97.343,97.3271,97.3121,97.3003,97.2899,97.2768,97.2652,97.2512,97.2387,97.2182,97.1987,97.1734,97.1475,97.1231,97.1014,97.0787,97.0636,97.0468,97.0358,97.0256,97.0163,97.0072,96.9987,96.9918,96.9837,96.9776,96.9723,96.9676,96.9632,96.9587,96.9543,96.95,96.9465,96.9422,96.9391,96.936,96.9326,96.9283,96.9247,96.9206,96.9163,96.9117,96.9069,96.9017,96.8958,96.8893,96.8836,96.8778,96.8714,96.8655,96.8589,96.8533,96.8471,96.8407,96.8344,96.8284,96.8233,96.8164,96.8106,96.8041,96.7995,96.7951,96.7888,96.7838,96.7786,96.7729,96.767,96.759,96.7506,96.7421,96.7315,96.7245,96.7134,96.7042,96.6946,96.6842,96.6742,96.6619,96.6528,96.6438,96.63,96.6168,96.5978,96.5862,96.5682,96.5564,96.542,96.5312,96.5207,96.5101,96.5002,96.4882,96.4791,96.4701,96.4558,96.4417,96.4212,96.3963,96.3669,96.3414,96.3179,96.3002,96.2764,96.2616,96.2467,96.2359,96.2244,96.2142,96.2012,96.1905,96.1777,96.1668,96.1542,96.1409,96.1274,96.1136,96.0994,96.0842,96.0663,96.048,96.0333,96.02,96.0089,95.9964,95.9872,95.9782,95.9698,95.9603,95.9487,95.9309,95.9118,95.8969,95.8785,95.8623,95.8455,95.8262,95.8085,95.7862,95.7685,95.7466,95.7304,95.7157,95.7014,95.6869,95.6716,95.6538,95.6351,95.6191,95.6009,95.5822,95.5657,95.5467,95.5285,95.5062,95.4839,95.4605,95.4353,95.4155,95.3954,95.3756,95.3548,95.3338,95.3136,95.2961,95.2764,95.2559,95.2346,95.2122,95.1931,95.1777,95.1593,95.1368,95.1075,95.0819,95.0525,95.029,94.9993,94.9721,94.9415,94.9097,94.8781,94.848,94.8221,94.7919,94.7662,94.7321,94.695,94.6206,94.5384,94.4653,94.3941,94.3268,94.2517,94.1711,94.0929,94.0403,94.0092,93.9648,93.9296,93.8602,93.789,93.7057,93.6091,93.5223,93.4267,93.3445,93.2674,93.2004,93.1335,93.0872,93.0447,93.003,92.9609,92.9188,92.8774,92.8398,92.8004,92.7667,92.7322,92.7182,92.6992,92.6825,92.6521],\"s\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.0047,0.0068,0.0241,0.0241,0.0262,0.0435,0.0432,0.0579,0.0865,0.0304,0.0418,0.0871,0.0655,0.0106,0.1283,0.0107,0.1583,0.0063,0.1662,0.1246,0.0379,0.0379,0.0379,0.0126,0.0126,0.0126,0.0126,0.0126,0.0126,0.0126,0.0282,0.0282,0.0282,0.0282,0.0134,0.0268,0.0134,0.0268,0.0268,0.0267,0.0267,0.0267,0.0267,0.0247,0.0124,0.0292,0.0407,0.0227,0.0227,0.0227,0.0227,0.0607,0.0458,0.0321,0.0336,0.0344,0.0343,0.0208,0.0433,0.0395,0.0209,0.0633,0.048,0.0235,0.0622,0.05,0.0754,0.0558,0.0345,0.0348,0.0742,0.0452,0.0383,0.074,0.0712,0.0572,0.0659,0.0718,0.0808,0.0652,0.033,0.0629,0.0325,0.0389,0.0387,0.0489,0.0462,0.0562,0.0843,0.0832,0.0366,0.0712,0.0484,0.0735,0.0267,0.0511,0.0483,0.0479,0.0365,0.043,0.0497,0.0267,0.0554,0.0319,0.0318,0.0663,0.0735,0.0437,0.0496,0.0715,0.0449,0.0568,0.0379,0.0725,0.052,0.0668,0.0364,0.0306,0.0535,0.0375,0.0376,0.0578,0.086,0.0346,0.0547,0.0548,0.0347,0.0424,0.0417,0.044,0.0633,0.0445,0.0579,0.0715,0.0633,0.0548,0.0551,0.0642,0.062,0.0658,0.0709,0.0621,0.0517,0.0626,0.0466,0.0466,0.0463,0.0464,0.0476,0.0474,0.0514,0.0521,0.0708,0.0503,0.0513,0.051,0.0369,0.058,0.0498,0.0491,0.0464,0.0446,0.0646,0.0669,0.0711,0.0546,0.0703,0.0684,0.0556,0.0553,0.0775,0.0435,0.0566,0.0705,0.0537,0.0532,0.0587,0.0585,0.0631,0.0682,0.0353,0.0718,0.084,0.0609,0.0682,0.0545,0.0483,0.0639,0.0655,0.0508,0.0509,0.0703,0.0648,0.0455,0.0787,0.0636,0.0475,0.0647,0.0787,0.0471,0.0476,0.0805,0.0486,0.0655,0.051,0.0507,0.0815,0.044,0.0439,0.0449,0.0447,0.0649,0.083,0.0663,0.067,0.0441,0.0542,0.0543,0.0678,0.0789,0.0802,0.0611,0.0816,0.0557,0.0463,0.046,0.0561,0.0564,0.0691,0.0473,0.0701,0.0511,0.051,0.0688,0.0696,0.0504,0.0591,0.0577,0.0695,0.0647,0.0765,0.0676,0.0536,0.0811,0.0781,0.0753,0.0606,0.0604,0.0532,0.0825,0.0571,0.0809,0.0681,0.0465,0.0468,0.0611,0.0609,0.0638,0.0646,0.0656,0.0666,0.0727,0.0735,0.0744,0.0752,0.0654,0.052,0.052,0.053,0.0531,0.0702,0.0528,0.0527,0.0548,0.0545,0.0807,0.0417,0.0417,0.0528,0.0527,0.0828,0.0546,0.0545,0.0797,0.0624,0.0421,0.0423,0.0699,0.0538,0.0539,0.0724,0.0741,0.0558,0.0559,0.0434,0.0435,0.0467,0.0466,0.0655,0.059,0.0588,0.064,0.076,0.0495,0.0495,0.0522,0.052,0.0562,0.0559,0.0648,0.0644,0.0777,0.0798,0.0568,0.0567,0.0769,0.0595,0.0594,0.0812,0.0426,0.0426,0.0445,0.0448,0.0454,0.0455,0.0437,0.0437,0.0433,0.0433,0.0469,0.0469,0.0648,0.0644,0.0783,0.0768,0.042,0.042,0.0425,0.0425,0.043,0.043,0.0437,0.0439,0.0446,0.0446,0.0433,0.0434,0.0453,0.0453,0.0652,0.0652,0.069,0.069,0.0586,0.0587,0.0612,0.0614,0.0645,0.0646,0.0682,0.0685,0.0678,0.0682,0.0655,0.0655,0.0639,0.0639,0.0574,0.0575,0.0736,0.0736,0.0401,0.0401,0.0403,0.0405,0.0786,0.0785,0.0782,0.0772,0.0624,0.0625,0.0765,0.0764,0.0683,0.068,0.0785,0.0393,0.0393,0.0628,0.0629,0.0772,0.0771,0.0625,0.0623,0.0645,0.0643,0.04,0.04,0.0391,0.0391,0.0768,0.0766,0.0406,0.0407,0.0783,0.0764,0.077,0.0761,0.0767,0.077,0.077,0.0643,0.0643,0.0641,0.0641,0.0635,0.0635,0.0625,0.0625,0.0429,0.0429,0.0425,0.0425,0.0716,0.0723,0.0651,0.0651,0.0769,0.0773,0.0432,0.0432,0.0429,0.0428,0.0495,0.0495,0.0495,0.0494,0.0682,0.0677,0.0452,0.0451,0.0451,0.0448,0.0496,0.0494,0.0508,0.0506,0.055,0.0549,0.0554,0.0553,0.0467,0.0465,0.047,0.0468,0.0544,0.0544,0.0547,0.0545,0.0414,0.0414,0.041,0.0411,0.0409,0.0409,0.0415,0.0416,0.0449,0.0447,0.0433,0.0432,0.0429,0.0429,0.0428,0.0428,0.0432,0.0432,0.0427,0.0427,0.0427,0.0428,0.0426,0.0428,0.0429,0.0429,0.0428,0.0429,0.0426,0.0427,0.0427,0.0428,0.0428,0.0428,0.0426,0.0429,0.0428,0.0429,0.0429,0.0429,0.0429,0.043,0.0428,0.0428,0.0424,0.0425,0.0424,0.0424,0.0425,0.0425,0.0426,0.0428,0.0428,0.043,0.044,0.0438,0.0475,0.0476,0.0482,0.0483,0.0506,0.0505,0.0491,0.0492,0.0499,0.0499,0.0505,0.0506,0.0528,0.053,0.0518,0.0521,0.0527,0.0526,0.0534,0.0535,0.0566,0.0567,0.0549,0.0548,0.0558,0.0559,0.057,0.0572,0.0626,0.0622,0.0597,0.0601,0.0616,0.0616,0.0606,0.0608,0.0577,0.0579,0.0583,0.0584,0.065,0.0643,0.061,0.0611,0.0571,0.0573,0.0605,0.0606,0.0532,0.0535,0.0538,0.054,0.0481,0.0482,0.049,0.0491,0.0687,0.0691,0.068,0.0676,0.0591,0.0593,0.061,0.0614,0.0717,0.0722,0.0378,0.0378,0.0372,0.0375,0.0664,0.0667,0.0666,0.0665,0.0598,0.0596,0.0591,0.0595,0.0589,0.0591,0.0562,0.0564,0.0464,0.0466,0.0491,0.0497,0.0519,0.0525,0.0545,0.0553,0.0645,0.0654,0.0655,0.0659,0.0341,0.0341,0.035,0.0356,0.0389,0.0394,0.0435,0.0436,0.0604,0.0611,0.061,0.0613,0.0583,0.0586,0.0597,0.0598,0.0616,0.0616,0.0628,0.0626,0.0643,0.064,0.0328,0.0328,0.0264],\"st\":{\"t\":16842.049999895164,\"out\":25608.12866654177,\"outRate\":142.43776991003168,\"steamOut\":1108.8073854148909,\"steamRate\":0.7223699448417965,\"inRate\":11.127442122979076,\"top\":120.29206119918193,\"vol\":76.49860757368843,\"phase\":\"over\"},\"lastErupt\":11757.349999969154,\"steamPrev\":1108.8073854148909,\"lastOver\":16842.049999895164,\"lastSteam\":11776.699999968872,\"acc\":710.9648191842324,\"lastHigh\":16842.049999895164,\"since\":16837.099999895236,\"srS\":0.7223699448417965}","erupt":"{\"m\":[115.5705,83.4252,83.9762,83.616,83.8153,83.4695,83.7283,83.6734,83.4916,83.3956,83.4099,83.4084,83.4251,83.4177,83.4941,83.4259,83.5392,83.4283,83.5802,83.4603,83.4204,83.6075,83.4526,83.7157,83.8846,83.5326,83.5046,83.5257,83.8709,83.5668,83.4394,83.6652,83.4667,83.6548,83.3734,83.5636,83.3415,83.6534,83.7498,83.4266,83.568,83.3305,83.6168,83.7045,41.6585,41.6581,41.7134,83.2711,41.5576,83.4228,41.775,41.7734,41.6257,41.625,41.7548,41.7537,41.795,41.7936,41.6226,41.6226,41.7599,41.7583,41.7903,41.7898,41.6063,20.8027,20.8025,41.731,41.7294,41.7533,41.7527,62.4221,62.4187,41.7046,41.7043,67.5703,33.7831,72.8028,78.0427,121.9565,83.2742,83.4976,83.4918,207.9322,95.1563,181.888,216.8732,117.0738,186.9886,139.8362,146.0029,114.2536,133.2982,133.2972,285.9294,177.2586,177.2586,184.9892,162.3942,166.136,322.009,175.1709,73.7824,49.1275,14.422,13.52,8.3401,7.6667,11.4996,29.5328,14.1698,4.7229,4.7229,4.7229,5.9498,5.9498,5.9498,0.1386,0.0416,0.0378,0.015,0.015,0.0115,0.0123,0.0162,0.0531,0.0185,0.0144,0.0144,0.0144,0.0144,0.0288,0.0144,0.0144,0.0144,0.0144,0.0144,0.0144,0.0192,0.0192,0.0192,0.0192,0.0192,0.0192,0.0192,0.0154,0.0154,0.0154,0.0154,0.0154,0.0154,0.0154,0.0154,0.0154,0.0154,0.6461,0.0151,0.0075,0.0151,0.0339,0.0339,0.1055,0.0527,0.211,0.211,0.422,2.3384,4.7375,4.7373,0.1885,0.1885,0.7542,1.1314,5.6615,0.0206,0.1805,0.0825,0.6806,0.6806,0.33,0.396,0.396,1.1879,0.7424,0.2475,1.4849,1.4849,0.099,0.297,0.396,0.396,0.396,3.1679,3.4149,0.4949,3.7122,2.9695,5.3443,0.2969,0.2969,2.9696,2.9693,5.0894,1.0602,0.8482,1.6965,2.5448,3.3928,3.5336,0.1413,0.1414,1.6964,1.6962,0.4241,0.4241,2.2011,0.0808,0.3231,0.3232,4.6865,4.6863,8.4798,8.4776,1.7805,2.9679,2.3743,2.3744,2.3745,4.749,4.1833,3.1656,3.1656,5.4258,2.7129,3.9788,2.5319,2.5317,0.4521,1.3566,1.8088,3.6175,3.6172,2.3359,2.336,5.7261,2.8629,2.8629,2.8628,3.3898,1.0545,0.5273,0.3516,0.7033,2.1103,7.418,3.7084,3.7084,2.1787,8.718,9.8025,4.901,4.901,6.5334,6.5341,6.5351,6.7756,6.7755,10.1579,10.1573,10.1538,10.1524,0.9587,1.9179,0.9591,1.9184,2.2823,1.8198,1.4558,0.7281,6.5527,6.5523,5.823,5.823,5.8232,4.4105,4.4104,10.2799,10.2786,5.7821,5.782,3.5023,9.1959,9.1951,9.0261,4.513,4.513,9.8393,9.839,9.8376,9.8359,4.9194,10.6323,10.6299,5.3142,5.3144,10.6279,5.3136,5.3138,5.3137,5.3136,6.9239,6.9241,6.9239,6.9239,6.9227,3.4613,3.4614,6.9217,6.9215,10.1491,10.1497,9.6356,9.636,4.6659,4.666,4.6666,4.6666,4.6671,4.667,4.6669,4.6669,2.9705,2.9705,5.941,11.8806,5.9395,5.9396,5.9398,5.94,4.824,4.824,2.4119,2.4119,2.4119,2.4119,4.8232,4.8231,4.8229,4.8228,4.3357,4.3356,4.3357,4.3358,4.3357,4.3357,8.671,4.4074,4.4075,5.9036,5.9034,7.4638,7.4626,2.6908,1.5085,3.8292,3.8291,0.4584,7.5649,6.1875,5.7277,5.7272,2.0615,2.0619,4.3913,2.1956,2.1956,4.3906,4.3907,3.5633,1.7816,1.7816,2.4935,2.4935,2.4934,1.2467,1.2467,1.0685,1.0685,2.1371,2.1371,1.0687,1.0688,1.0688,3.2066,2.137,2.137,0.089,0.0891,0.3563,1.0687,0.2672,1.8702,0.5343,0.3562,0.1781,1.0688,1.0687,0.5343,0.687,0.687,0.6107,1.5268,1.2214,1.2213,0.9325,0.9325,1.8649,0.1335,0.0668,0.8015,0.5344,0.5344,1.069,1.069,1.069,1.069,4.275,4.2746,3.2055,3.2055,4.272,4.2719,4.2699,0.0231,0.0463,0.0347,0.0347,0.1388,0.2776,0.8329,0.2776,0.6663,0.3887,1.7213,0.5552,1.1105,0.5552,1.4991,0.3887,3.1096,0.9717,1.9434,0.9717,1.9435,1.9434,1.9427,1.9426,0.054,0.2699,0.1619,0.1619,1.2955,1.2954,1.6192,1.619,0.6477,3.2383,1.2952,1.9426,1.9424,0.1214,0.0607,0.3036,0.2429,0.4857,0.7286,0.7772,2.3312,0.777,0.1821,0.0607,0.2428,0.4857,0.4857,0.4857,0.6476,1.3058,0.0108,0.0108,0.0324,0.0648,0.0648,0.0324,0.0694,0.037,0.074,0.074,0.222,0.4533,0.4533,0.5551,1.388,4.1632,1.3879,3.807,3.2817,3.2817,5.6116,5.6108,4.6609,5.4507,5.4499,2.2166,0.6337,6.3376,0.6338,1.2679,8.027,0.4225,2.5357,1.6905,3.3812,3.381,5.9724,4.2817,2.1404,2.1404,4.2808,2.14,2.14,4.2798,3.7162,4.0249,0.3097,0.3097,0.9294,0.9295,3.7181,2.8298,2.8297,2.365,2.3652,3.1535,1.5767,1.5767,3.9409,1.97,1.9699,0.4222,0.4222,0.4223,1.267,1.267,2.5337,1.2668,1.2667,1.2667,0.8235,0.8235,0.4118,0.5148,0.5148,1.0297,4.1183,2.059,2.0592,2.2065,2.2065,2.2065,1.1033,1.1033,1.1768,1.1768,2.3536,2.9422,2.9422,5.2952,5.2955,5.2953,5.2951,2.6451,2.6451,2.6451,2.6451,2.6446,2.6446,5.2892,5.2892,3.8056,3.8058,5.8026,2.9014,2.9014,3.4817,3.4816,3.4812,3.4812,4.6416,4.6417,4.641,4.6409,2.887,2.887,2.8868,2.8868,4.5375,4.5372,3.0247,1.5126,0.7565,0.7568,5.2985,4.5405,4.5399,2.2698,2.2698,2.2283,2.2284,2.2283,2.2283,2.1877,1.0938,1.0939,2.1881,2.1882,2.1882,2.1882,2.1881,2.1881,2.1868,2.1868,4.373,1.3607,1.3612,2.7234,4.6521,4.6516,3.4031,3.4031,3.9696,3.9697,3.969,3.9689,4.7298,4.7297,4.3033,2.8805,2.8806,2.161,2.1611,2.1611,2.1611,1.6205,1.6205,0.8102,0.8102,1.6205,3.2409,1.6205,1.6205,3.2409,3.2408,3.2406,3.2405,2.0481,2.0481,2.0481,2.0481,2.0482,1.0241,1.0241,2.0484,2.0484,4.0967,4.0968,4.0968,2.0484,2.0486,8.1912,8.1894,0.65],\"T\":[92.5281,94.1771,95.7955,97.4293,99.0397,100.6332,102.164,103.679,105.0648,106.5056,107.6355,108.9616,109.9535,111.0081,111.9618,112.679,113.4819,114.0225,114.5783,115.0699,115.3393,115.6298,115.8336,115.9393,116.0272,116.0029,115.9591,115.8893,115.7935,115.6673,115.5197,115.37,115.1891,115.0083,114.8264,114.64,114.4492,114.2556,114.0679,113.8688,113.6889,113.4946,113.3028,113.1295,112.9381,112.8145,112.715,112.5873,112.4478,112.3114,112.1477,112.046,111.9701,111.8868,111.7799,111.6665,111.5637,111.4562,111.3612,111.2685,111.1625,111.0733,110.9731,110.8618,110.7702,110.6805,110.6404,110.5618,110.4798,110.3771,110.2714,110.1432,110.0246,109.8912,109.7786,109.6443,109.4905,109.3102,109.1566,108.988,108.8145,108.6956,108.5825,108.345,108.0732,107.8183,107.5918,107.3248,107.1013,106.8392,106.6445,106.4061,106.1911,106.0888,105.6672,104.9834,104.9834,104.317,103.9701,103.7007,103.1758,102.6874,102.2003,101.7499,101.5761,101.5202,101.4094,101.2889,101.2407,101.0658,100.9363,100.861,100.861,100.861,100.7627,100.7627,100.7627,100.6629,100.6003,100.5649,100.5521,100.5499,100.5481,100.547,100.5463,100.5456,100.5449,100.5443,100.5437,100.5432,100.5427,100.5422,100.5415,100.541,100.5404,100.5397,100.5391,100.5385,100.5378,100.537,100.5363,100.5354,100.5346,100.5338,100.533,100.5321,100.5314,100.5307,100.5301,100.5296,100.5287,100.5287,100.5286,100.5286,100.5285,100.5273,100.526,100.5251,100.5244,100.5239,100.5233,100.5224,100.5208,100.5186,100.5169,100.5128,100.5041,100.4921,100.4816,100.4678,100.4615,100.4549,100.4488,100.4405,100.4299,100.4247,100.423,100.4206,100.4188,100.416,100.4135,100.4109,100.4075,100.4048,100.3998,100.3946,100.3926,100.3876,100.3838,100.3818,100.3791,100.3747,100.3654,100.359,100.3447,100.3302,100.3195,100.3074,100.2927,100.2837,100.2712,100.2624,100.2513,100.2378,100.2278,100.2173,100.2077,100.1982,100.1902,100.1781,100.172,100.1652,100.1623,100.1564,100.1524,100.1474,100.1403,100.1339,100.1268,100.1115,100.0953,100.0686,100.0486,100.0194,100.0011,99.988,99.975,99.9604,99.9429,99.9281,99.9108,99.896,99.8797,99.8607,99.8454,99.8315,99.8232,99.8089,99.797,99.7886,99.777,99.7672,99.7524,99.7384,99.721,99.7035,99.6898,99.6768,99.666,99.6561,99.6486,99.6415,99.6334,99.6222,99.6058,99.5864,99.5696,99.5429,99.5079,99.4832,99.4527,99.4285,99.3983,99.368,99.3338,99.3008,99.2717,99.2287,99.1871,99.148,99.1213,99.0824,99.0628,99.0519,99.0411,99.0331,99.0247,99.0163,99.0018,98.9774,98.9571,98.931,98.903,98.8754,98.8476,98.8218,98.7847,98.7545,98.716,98.6874,98.6516,98.6103,98.5765,98.5432,98.5053,98.4805,98.4398,98.4014,98.3612,98.3213,98.2712,98.2235,98.1907,98.1485,98.1155,98.0778,98.0406,98.0111,97.984,97.958,97.9261,97.8948,97.8622,97.8293,97.801,97.7694,97.7439,97.7119,97.6815,97.6416,97.599,97.5528,97.5134,97.4716,97.443,97.4178,97.3937,97.3699,97.3462,97.3224,97.2974,97.2719,97.266,97.2378,97.2001,97.1598,97.1285,97.098,97.0696,97.0395,97.0148,96.9922,96.9791,96.9605,96.9557,96.9369,96.9156,96.8921,96.8692,96.846,96.824,96.8015,96.7785,96.7547,96.7297,96.6991,96.6672,96.6404,96.611,96.5831,96.5521,96.53,96.5043,96.4809,96.461,96.4523,96.4271,96.3964,96.3748,96.3494,96.3284,96.3021,96.2842,96.2668,96.2509,96.2368,96.2185,96.202,96.1848,96.1676,96.1553,96.1425,96.1306,96.1202,96.1092,96.1022,96.0948,96.0891,96.0819,96.0759,96.0656,96.0568,96.0477,96.0363,96.0277,96.0223,96.0129,96.0082,96.0039,96.0013,95.9969,95.9916,95.9873,95.9843,95.9803,95.9754,95.9726,95.9676,95.9634,95.96,95.9553,95.949,95.9437,95.9386,95.9325,95.9269,95.9216,95.9164,95.9124,95.9083,95.9052,95.901,95.8947,95.8873,95.8781,95.8726,95.8578,95.8416,95.8223,95.8084,95.7897,95.7728,95.7599,95.7414,95.7344,95.7324,95.7309,95.7292,95.7276,95.7256,95.7225,95.7194,95.7157,95.7107,95.7051,95.7003,95.6952,95.6904,95.6829,95.674,95.6651,95.6569,95.6483,95.6385,95.6303,95.6214,95.6144,95.6065,95.6026,95.6007,95.5982,95.5928,95.5875,95.5803,95.5738,95.5646,95.554,95.5437,95.5348,95.5292,95.5227,95.5187,95.5154,95.5133,95.5102,95.5066,95.5022,95.4971,95.4932,95.4895,95.4854,95.4819,95.4799,95.4778,95.4751,95.4719,95.4696,95.4662,95.4643,95.4629,95.4624,95.4621,95.4615,95.4609,95.4601,95.459,95.4577,95.4555,95.4535,95.4508,95.4457,95.4374,95.4288,95.4129,95.3949,95.3792,95.3598,95.3356,95.3139,95.2866,95.2598,95.2404,95.2207,95.2011,95.182,95.1644,95.1505,95.134,95.1127,95.0974,95.0856,95.0695,95.0536,95.0298,95.007,94.9866,94.9779,94.9627,94.9443,94.9297,94.9114,94.8952,94.8829,94.8659,94.8575,94.8494,94.8427,94.8294,94.8163,94.803,94.7888,94.775,94.7619,94.748,94.7365,94.7226,94.7101,94.7024,94.693,94.6874,94.6824,94.6756,94.6698,94.6616,94.6525,94.6452,94.6393,94.633,94.6288,94.6236,94.6192,94.6147,94.6069,94.5955,94.5821,94.5698,94.5573,94.5452,94.533,94.5216,94.5179,94.5084,94.5049,94.4923,94.4772,94.4602,94.4359,94.4125,94.3864,94.3629,94.3372,94.3187,94.3017,94.2832,94.2648,94.2555,94.2361,94.2146,94.1872,94.1641,94.1391,94.115,94.0964,94.0774,94.0593,94.0393,94.0178,93.994,93.9728,93.9491,93.9278,93.9043,93.8852,93.8669,93.8488,93.8284,93.8107,93.7925,93.7781,93.7653,93.7533,93.7324,93.7139,93.696,93.6753,93.6607,93.6476,93.6341,93.6212,93.6095,93.5993,93.5873,93.5777,93.5657,93.5551,93.5428,93.5301,93.5178,93.5055,93.4933,93.4832,93.4707,93.4522,93.4375,93.4199,93.4016,93.3844,93.3599,93.338,93.3161,93.2956,93.2726,93.2488,93.2238,93.2016,93.1809,93.1581,93.141,93.1241,93.11,93.0975,93.0867,93.075,93.0669,93.0582,93.0508,93.0408,93.0307,93.0175,93.0048,92.9878,92.9733,92.9582,92.9433,92.9263,92.9117,92.899,92.8875,92.8775,92.8655,92.8545,92.8412,92.8316,92.8147,92.7971,92.7799,92.7563,92.7354,92.7001,92.675,92.6375],\"s\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.0033,0.0082,0.0102,0.0172,0.013,0.0295,0.023,0.0257,0.0239,0.0378,0.0442,0.0243,0.0536,0.0327,0.0603,0.0347,0.0749,0.0464,0.065,0.0354,0.0571,0.0939,0.0818,0.0607,0.0603,0.0673,0.1043,0.0503,0.0536,0.0466,0.0811,0.12,0.0809,0.0807,0.072,0.0725,0.1105,0.0543,0.0931,0.113,0.0786,0.0756,0.0566,0.0757,0.0797,0.1052,0.1005,0.0844,0.0889,0.0923,0.0887,0.0776,0.1048,0.0962,0.1004,0.0915,0.179,0.076,0.1616,0.0551,0.1022,0.1599,0.1671,0.0537,0.0983,0.1575,0.0478,0.0028,0.103,0.1283,0.0708,0.0708,0.006,0.1004,0,0,0.0015,0.007,0.048,0.0334,0.0081,0.0037,0.0016,0.0029,0.0061,0.0096,0.0033,0.0033,0.0033,0.0052,0.0052,0.0052,0.0158,0.0154,0.0196,0.0242,0.0263,0.0333,0.0329,0.0329,0.0347,0.0415,0.0376,0.0256,0.0737,0.0301,0.0301,0.0367,0.0313,0.0366,0.0366,0.0419,0.0628,0.0314,0.0484,0.0508,0.0338,0.0612,0.0821,0.064,0.2065,0.2264,0.2096,0.3638,0.3634,0.3626,0.0726,0.0726,0.0726,0.0726,0.0726,0.0731,0.0731,0.0731,0.0731,0.0731,0.074,0.074,0.0741,0.0741,0.0679,0.0679,0.068,0.0793,0.0796,0.0796,0.075,0.0751,0.0744,0.0747,0.0461,0.0461,0.0461,0.0461,0.0711,0.0711,0.0718,0.0718,0.0623,0.0624,0.0749,0.075,0.0439,0.0436,0.0454,0.0454,0.048,0.048,0.0699,0.0701,0.0496,0.0498,0.0712,0.0715,0.0665,0.0582,0.0583,0.0602,0.0605,0.0558,0.0559,0.053,0.0531,0.0345,0.0649,0.0771,0.0612,0.056,0.0433,0.0754,0.0241,0.0829,0.0746,0.0746,0.0422,0.0425,0.0743,0.0702,0.0667,0.0673,0.0665,0.0466,0.0667,0.0454,0.0456,0.0518,0.0519,0.0481,0.0522,0.0592,0.0371,0.0831,0.0575,0.0575,0.0437,0.0436,0.0466,0.0468,0.0453,0.0455,0.0458,0.0686,0.0324,0.0777,0.0554,0.0489,0.0487,0.0689,0.0421,0.0751,0.0676,0.0426,0.0743,0.0772,0.0559,0.0566,0.0576,0.0585,0.0476,0.0481,0.0485,0.0427,0.0428,0.0774,0.0702,0.0476,0.0439,0.0436,0.045,0.0445,0.0785,0.0561,0.0732,0.0635,0.0454,0.0732,0.0503,0.0505,0.0626,0.0761,0.0476,0.0764,0.0567,0.0573,0.0518,0.0712,0.0756,0.077,0.0496,0.0452,0.0452,0.0594,0.0602,0.0411,0.0414,0.054,0.067,0.067,0.0555,0.0513,0.0513,0.0652,0.0617,0.0624,0.0496,0.0496,0.0634,0.0551,0.0549,0.0683,0.0668,0.0687,0.0694,0.0743,0.0429,0.0432,0.0625,0.0626,0.0692,0.0691,0.0623,0.0625,0.0627,0.0713,0.0718,0.0725,0.0581,0.0389,0.0389,0.0588,0.059,0.0452,0.0452,0.0488,0.049,0.0647,0.0617,0.0613,0.0762,0.0385,0.0385,0.0394,0.0395,0.0452,0.0452,0.0463,0.0463,0.0464,0.0464,0.0533,0.0531,0.0724,0.0682,0.067,0.0601,0.0602,0.0728,0.043,0.0429,0.0439,0.0438,0.045,0.0448,0.0462,0.0463,0.0508,0.0508,0.0548,0.0546,0.0488,0.0486,0.0404,0.0405,0.062,0.0618,0.068,0.0461,0.046,0.0651,0.0649,0.04,0.0399,0.0707,0.0524,0.0521,0.0394,0.0393,0.0387,0.0387,0.0391,0.0391,0.0396,0.0395,0.0398,0.0396,0.0493,0.0491,0.0736,0.0731,0.0469,0.0465,0.0475,0.0473,0.0491,0.0486,0.0407,0.0406,0.0419,0.0417,0.0385,0.0385,0.0395,0.0395,0.0502,0.0497,0.0513,0.0508,0.0669,0.0665,0.0548,0.0544,0.0378,0.038,0.06,0.0597,0.0435,0.0436,0.0375,0.0376,0.0737,0.0579,0.0572,0.0458,0.0455,0.0442,0.0439,0.0417,0.0417,0.0512,0.0508,0.0738,0.056,0.0553,0.0427,0.0426,0.0421,0.0421,0.0423,0.0422,0.0499,0.0495,0.0664,0.0663,0.0665,0.066,0.0528,0.0516,0.0647,0.0648,0.0721,0.0715,0.0711,0.0701,0.0698,0.0682,0.0575,0.056,0.0585,0.0564,0.0678,0.0674,0.0688,0.0666,0.0399,0.0398,0.0401,0.04,0.0426,0.0423,0.0435,0.046,0.046,0.0338,0.0333,0.0468,0.0616,0.0414,0.0413,0.0516,0.0388,0.0375,0.0372,0.0466,0.0315,0.034,0.0339,0.038,0.0364,0.0364,0.0382,0.0384,0.0479,0.0386,0.0352,0.0443,0.0445,0.0577,0.0352,0.0648,0.0379,0.0685,0.0468,0.0497,0.0558,0.0687,0.0612,0.0568,0.0415,0.0489,0.0641,0.0433,0.0529,0.0362,0.0364,0.0463,0.0629,0.0611,0.0501,0.0506,0.0596,0.0373,0.0373,0.0462,0.0517,0.0549,0.0494,0.0457,0.0692,0.0686,0.0448,0.0497,0.0499,0.0597,0.0437,0.0532,0.0531,0.053,0.0421,0.0476,0.0476,0.0516,0.0516,0.0475,0.0413,0.0411,0.0472,0.0472,0.047,0.0507,0.0506,0.0503,0.0677,0.0678,0.0676,0.0454,0.036,0.036,0.036,0.036,0.0406,0.0407,0.0514,0.0516,0.0517,0.0625,0.0629,0.0631,0.0653,0.0655,0.0502,0.05,0.0355,0.0357,0.0491,0.0402,0.0403,0.059,0.0592,0.0595,0.0492,0.0493,0.0623,0.0623,0.0397,0.0399,0.0506,0.0444,0.0445,0.0532,0.0633,0.0387,0.0388,0.0506,0.057,0.0571,0.0572,0.0574,0.0579,0.0581,0.0582,0.0584,0.041,0.0409,0.0507,0.0458,0.0458,0.0582,0.0451,0.0448,0.0546,0.0545,0.0492,0.0368,0.0368,0.0426,0.0425,0.0483,0.0482,0.0567,0.0355,0.0355,0.0361,0.0363,0.0672,0.0674,0.0437,0.0438,0.0619,0.0622,0.0612,0.0409,0.0412,0.0463,0.0463,0.0565,0.0565,0.0413,0.0413,0.0557,0.0431,0.0429,0.0558,0.0434,0.0435,0.0442,0.0442,0.0566,0.0359,0.036,0.0363,0.0363,0.0648,0.065,0.0619,0.062,0.0622,0.0622,0.057,0.0545,0.0545,0.0641,0.0642,0.0354,0.0354,0.0421,0.0067],\"st\":{\"t\":16877.699999894645,\"out\":30588.165754981823,\"outRate\":142.00171009418588,\"steamOut\":1279.774027506739,\"steamRate\":4.910339382284964,\"inRate\":28.40496447899592,\"top\":119.99021730916276,\"vol\":76.29933750289389,\"phase\":\"erupt\"},\"lastErupt\":16877.699999894645,\"steamPrev\":1279.774027506739,\"lastOver\":16847.599999895083,\"lastSteam\":11776.699999968872,\"acc\":5691.001907624307,\"lastHigh\":16877.699999894645,\"since\":16837.099999895236,\"srS\":4.910339382284964}","steam":"{\"m\":[150.2936,84.0323,83.6088,83.9487,84.1732,84.1767,83.7419,84.0456,84.2229,84.1447,83.5575,83.6544,83.4266,84.2569,83.7722,84.0741,84.2539,84.1904,83.6601,83.948,84.1134,84.0702,83.5523,83.8712,84.0878,84.0577,83.5303,83.818,83.9018,83.4558,83.8802,84.0365,83.623,83.89,83.5799,84.086,84.2576,83.7602,83.9731,83.5858,84.0689,84.2518,83.8183,84.2727,84.4208,83.9324,84.3743,84.4857,83.9553,84.3616,84.4268,83.8314,84.229,84.3022,83.7306,84.2477,84.5844,84.5567,83.7658,84.1593,84.3023,83.7548,84.2059,83.5454,84.0462,84.2113,84.2305,83.5508,83.6761,83.9076,83.8469,83.8678,84.2173,83.7995,83.9403,83.4127,83.7585,83.4391,84.0823,83.9046,83.7689,84.0809,83.4252,83.9762,83.616,83.8153,83.4695,83.7283,83.6734,83.4916,166.7976,166.4921,165.7941,164.9805,82.0687,204.2378,249.7197,195.9423,213.6589,277.3277,317.0089,442.2917,185.2711,296.623,228.7329],\"T\":[85.2771,85.3705,85.4317,85.494,85.5573,85.6202,85.6811,85.7438,85.8059,85.8695,85.9276,85.996,86.0467,86.1135,86.1774,86.2356,86.3034,86.3569,86.4254,86.4872,86.5447,86.6155,86.6713,86.7333,86.8053,86.8581,86.9188,86.9872,87.037,87.09,87.1472,87.1905,87.2213,87.2513,87.2896,87.3196,87.3555,87.405,87.4566,87.5045,87.5553,87.6253,87.7036,87.7742,87.8406,87.9301,88.0403,88.1361,88.2332,88.3329,88.4561,88.5912,88.7211,88.8548,88.9812,89.1207,89.2883,89.4519,89.6136,89.779,89.9467,90.1046,90.2781,90.4757,90.6592,90.8415,91.027,91.2129,91.3977,91.5823,91.7658,91.94,92.1181,92.2978,92.4732,92.6437,92.8062,92.9638,93.1126,93.2536,93.3871,93.5112,93.6252,93.7284,93.8199,93.8983,93.9627,94.0122,94.0461,94.0633,94.0649,94.0305,93.9621,93.8595,93.7076,93.5472,93.4113,93.2988,93.2256,93.1537,93.0672,92.9238,92.7215,92.6339,92.5473],\"s\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.0131],\"st\":{\"t\":17053.449999892087,\"out\":37003.906612867955,\"outRate\":0,\"steamOut\":1575.7324545861838,\"steamRate\":0.1283000247481417,\"inRate\":32.26388276885776,\"top\":12.550353071606356,\"vol\":11.584122864254223,\"phase\":\"fill\"},\"lastErupt\":16933.399999893834,\"steamPrev\":1575.7324545861838,\"lastOver\":16847.599999895083,\"lastSteam\":16946.599999893642,\"acc\":0,\"lastHigh\":16925.39999989395,\"since\":17053.449999892087,\"srS\":0.1283000247481417}"}};
+// 加熱型の間欠泉の 1 次元模型（試作 4）。導管の水を下から積んだ塊で表す。
+// 塊ごとに液体の水 m [kg]・水温 T [°C]・蒸気 s [kg]。塊の位置は下から体積を積んで決め、高さ hmin〜hmax に分け直す。
+// 圧力は上の塊の重さ（密度 × g × 高さ）。沸点を超えた水は沸騰し、蒸気は上の塊へ移り、冷たい水に触れると凝縮する。
+// 積んだ体積が導管に入りきらない分は、時定数 tauOut で上から噴き出す（質量は閉塞の上限まで）。
+
+const G = 9.81, CP = 4200, RHO = 950, MW = 0.018, RGAS = 8.314;
+const latent = (T) => (2501 - 2.36 * T) * 1000;
+// Antoine（水、99〜374 °C）。P [Pa]。本実装では IF97 に替える
+const psat = (T) => 133.322 * 10 ** (8.14019 - 1810.94 / (244.485 + T));
+const tsat = (P) => 1810.94 / (8.14019 - Math.log10(P / 133.322)) - 244.485;
+const rhoV = (P, T) => (P * MW) / (RGAS * (T + 273.15));
+/** オールド・フェイスフルに寄せた導管の形 [深さ m, 断面積 m²]。口 0.6×1 m、深さ約 7 m で径約 10 cm、7〜11 m に空洞 */
+const OF_SHAPE = [[0, 0.6], [1, 0.5], [3, 0.32], [5.5, 0.14], [6.4, 0.04], [6.7, 0.012], [7.1, 0.012], [7.4, 1.1], [8, 2.0], [10.4, 2.0], [11, 0.9], [22, 0.7]];
+const shapeArea = (tab, neck = 0.012) => (d) => {
+  let i = 0;
+  while (i < tab.length - 2 && d > tab[i + 1][0]) i++;
+  const [d0, a0] = tab[i], [d1, a1] = tab[i + 1], u = Math.max(0, Math.min(1, (d - d0) / (d1 - d0)));
+  return Math.max(neck, a0 + (a1 - a0) * u);
+};
+
+function makeGeyser(o = {}) {
+  const c = {
+    depth: 22, patm: 77000, // 標高 2240 m
+    neck: 0.012,
+    tin: 85, // 流れ込む水の温度
+    pres: 1.5, // 帯水層の水位（地表から下へ m）
+    kin: 4, // 流れ込みやすさ [kg/s/m]
+    heat: 0.3e6, heatDepth: 4, // 底の加熱 [W] と入る範囲 [m]
+    ub: 0.4, uv: 20, // 泡の上がる速さ [m/s]、蒸気が多いときの上乗せ
+    mix: 0.02, mixU: 0.05, // 熱の混ざりやすさ [m²/s]（安定・不安定）
+    tauC: 2, tauF: 0.5, // 凝縮・沸騰の時定数 [s]
+    tauOut: 1, // 入りきらない分が噴き出す時定数 [s]
+    cool: 25, // 水面の冷え [W/m²/K]
+    Gc: 12000, // 閉塞の質量流束 [kg/m²/s]
+    hmin: 0.06, hmax: 0.25, // 塊の高さ [m]
+    nz: 440, // 導管の体積表の分割
+    ...o,
+  };
+  if (!c.area) c.area = shapeArea(OF_SHAPE, c.neck);
+  const nz = c.nz, hz = c.depth / nz;
+  const Az = Array.from({ length: nz }, (_, k) => c.area(c.depth - (k + 0.5) * hz));
+  const Vc = [0];
+  for (let k = 0; k < nz; k++) Vc.push(Vc[k] + Az[k] * hz);
+  const Vtot = Vc[nz], Amin = Math.min(...Az);
+  const zOf = (v) => {
+    if (v >= Vtot) return c.depth + (v - Vtot) / Az[nz - 1];
+    let lo = 0, hi = nz;
+    while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (Vc[mid] <= v) lo = mid; else hi = mid; }
+    return (lo + (v - Vc[lo]) / Az[lo]) * hz;
+  };
+  const vOf = (z) => { if (z >= c.depth) return Vtot + (z - c.depth) * Az[nz - 1]; const k = Math.max(0, Math.min(nz - 1, Math.floor(z / hz))); return Vc[k] + (z - k * hz) * Az[k]; };
+  let m = [], T = [], s = [], P = [], z0 = [], z1 = [];
+  // 初め: 満水、高さ 0.15 m ごとの塊
+  for (let z = 0; z < c.depth - 1e-9; z += 0.15) { const v = vOf(Math.min(c.depth, z + 0.15)) - vOf(z); m.push(v * RHO); T.push(0); s.push(0); }
+  const st = { t: 0, out: 0, outRate: 0, steamOut: 0, steamRate: 0, inRate: 0, top: 0, vol: 0, phase: 'heat' };
+  const volOf = (j, p) => m[j] / RHO + (s[j] > 0 ? s[j] / rhoV(p, T[j]) : 0);
+  function layout() {
+    const n = m.length;
+    P.length = z0.length = z1.length = n;
+    for (let it = 0; it < 2; it++) {
+      let v = 0;
+      for (let j = 0; j < n; j++) { z0[j] = zOf(v); v += volOf(j, P[j] || c.patm + RHO * G * Math.max(0, c.depth - z0[j])); z1[j] = zOf(v); }
+      st.vol = v;
+      let p = c.patm;
+      for (let j = n - 1; j >= 0; j--) {
+        const h = z1[j] - z0[j], rho = (m[j] + s[j]) / Math.max(volOf(j, P[j] || p), 1e-9), half = (G * rho * h) / 2;
+        P[j] = p + half; p = P[j] + half;
+      }
+    }
+  }
+  /** 高すぎる塊を分け、低すぎる塊を上とまとめる */
+  function regrid() {
+    for (let j = 0; j < m.length; j++) {
+      const h = z1[j] - z0[j];
+      if (h > c.hmax && m[j] > 0.02) {
+        const k = Math.min(8, Math.ceil(h / c.hmax));
+        const mm = m[j] / k, ss = s[j] / k;
+        m.splice(j, 1, ...Array(k).fill(mm)); s.splice(j, 1, ...Array(k).fill(ss)); T.splice(j, 1, ...Array(k).fill(T[j]));
+        P.splice(j, 1, ...Array(k).fill(P[j])); z0.splice(j, 1, ...Array(k).fill(z0[j])); z1.splice(j, 1, ...Array(k).fill(z1[j]));
+        j += k - 1;
+      } else if (h < c.hmin && j + 1 < m.length && z1[j + 1] - z0[j] < c.hmax) {
+        const mm = m[j] + m[j + 1];
+        T[j] = mm > 0 ? (T[j] * m[j] + T[j + 1] * m[j + 1]) / mm : T[j]; m[j] = mm; s[j] += s[j + 1]; z1[j] = z1[j + 1];
+        m.splice(j + 1, 1); T.splice(j + 1, 1); s.splice(j + 1, 1); P.splice(j + 1, 1); z0.splice(j + 1, 1); z1.splice(j + 1, 1);
+      }
+    }
+  }
+  layout();
+  for (let j = 0; j < m.length; j++) T[j] = Math.min(c.tin, tsat(P[j]) - 8);
+
+  let step = function (dt) {
+    layout();
+    let n = m.length;
+    // 流れ込み: 帯水層の水位と底の圧力の差
+    const drive = c.depth - c.pres - (n ? (P[0] - c.patm) / (RHO * G) : 0);
+    const qin = drive > 0 ? c.kin * drive : 0;
+    st.inRate = qin;
+    if (qin > 0) {
+      const dm = qin * dt;
+      if (!n) { m.push(0); T.push(c.tin); s.push(0); P.push(c.patm); z0.push(0); z1.push(0); n = 1; }
+      T[0] = (T[0] * m[0] + c.tin * dm) / (m[0] + dm); m[0] += dm;
+    }
+    // 加熱（底から heatDepth の範囲。濡れている割合を掛ける）
+    if (c.heat && n) {
+      let mt = 0; for (let j = 0; j < n && z0[j] < c.heatDepth; j++) mt += m[j];
+      const q = c.heat * Math.min(1, mt / (vOf(c.heatDepth) * RHO));
+      if (mt > 1) for (let j = 0; j < n && z0[j] < c.heatDepth; j++) T[j] += (q * dt) / (mt * CP);
+    }
+    // 沸騰と凝縮
+    for (let j = 0; j < n; j++) {
+      if (m[j] < 1e-6) continue;
+      const ts = tsat(P[j]), L = latent(ts);
+      if (T[j] > ts) {
+        const dm = Math.min(m[j], (m[j] * CP * (T[j] - ts)) / L) * (1 - Math.exp(-dt / c.tauF));
+        T[j] -= (dm * L) / (m[j] * CP); m[j] -= dm; s[j] += dm;
+      } else if (s[j] > 0) {
+        const cap = (m[j] * CP * (ts - T[j])) / L, dm = Math.min(s[j], cap * (1 - Math.exp(-dt / c.tauC)));
+        s[j] -= dm; T[j] = (T[j] * m[j] + ts * dm) / (m[j] + dm) + (dm * L) / ((m[j] + dm) * CP); m[j] += dm;
+      }
+    }
+    // 泡が上がる
+    for (let j = n - 1; j >= 0; j--) {
+      if (s[j] <= 0) continue;
+      const h = Math.max(z1[j] - z0[j], 1e-3), vs = s[j] / rhoV(P[j], T[j]), al = vs / (vs + m[j] / RHO);
+      const ds = s[j] * Math.min(1, ((c.ub + c.uv * al * al) * dt) / h);
+      s[j] -= ds;
+      if (j === n - 1) st.steamOut += ds; else s[j + 1] += ds;
+    }
+    // 熱の混ざり
+    for (let j = 0; j < n - 1; j++) {
+      if (m[j] < 1e-3 || m[j + 1] < 1e-3) continue;
+      const D = T[j] > T[j + 1] ? c.mixU : c.mix, h = Math.max(0.05, (z1[j + 1] - z0[j]) / 2);
+      const k = Math.min(0.25, (D * dt) / (h * h)), q = k * Math.min(m[j], m[j + 1]) * (T[j] - T[j + 1]);
+      T[j] -= q / m[j]; T[j + 1] += q / m[j + 1];
+    }
+    // 水面の冷え
+    if (n) { const j = n - 1, a = Az[Math.max(0, Math.min(nz - 1, Math.floor(Math.min(z1[j], c.depth - 1e-3) / hz)))]; if (m[j] > 0.5) T[j] -= (c.cool * a * (T[j] - 15) * dt) / (m[j] * CP); }
+    // 噴き出し: 入りきらない体積を時定数 tauOut で上から出す
+    layout();
+    n = m.length;
+    let over = (st.vol - Vtot) * Math.min(1, dt / c.tauOut), lim = c.Gc * Amin * dt, outW = 0, outS = 0;
+    while (over > 1e-9 && n && lim > 1e-9) {
+      const j = n - 1, vj = volOf(j, P[j]);
+      let f = Math.min(1, over / Math.max(vj, 1e-12));
+      if ((m[j] + s[j]) * f > lim) f = lim / (m[j] + s[j]);
+      const dw = m[j] * f, ds = s[j] * f;
+      m[j] -= dw; s[j] -= ds; outW += dw; outS += ds; lim -= dw + ds; over -= vj * f;
+      if (m[j] + s[j] < 1e-6) { m.pop(); T.pop(); s.pop(); P.pop(); z0.pop(); z1.pop(); n--; }
+      if (f < 1) break;
+    }
+    regrid();
+    st.outRate = outW / dt; st.out += outW; st.steamOut += outS;
+    st.top = m.length ? z1[m.length - 1] : 0;
+    st.t += dt;
+  };
+  // 段階: fill 溜まる・heat 温まる・over 溢れる・erupt 噴出・steam 蒸気
+  let lastErupt = -1e9, steamPrev = 0, lastOver = -1e9, lastSteam = -1e9, acc = 0, lastHigh = -1e9, since = 0, srS = 0;
+  const phaseOf = (dt) => {
+    const sr = (st.steamOut - steamPrev) / dt; steamPrev = st.steamOut;
+    srS += (sr - srS) * Math.min(1, dt / 3); st.steamRate = srS;
+    if (st.outRate > 30) { acc += st.outRate * dt; lastHigh = st.t; } else if (st.t - lastHigh > 20) acc = 0;
+    if ((st.outRate > 30 && acc > 1500) || (st.phase === 'erupt' && st.t - lastHigh < 8)) { lastErupt = st.t; return 'erupt'; }
+    if (st.t - lastErupt < 900 && srS > 0.3) lastSteam = st.t;
+    if (st.t - lastErupt < 900 && st.t - lastSteam < 20) return 'steam';
+    if (st.outRate > 0.2) { lastOver = st.t; return 'over'; }
+    if (st.t - lastOver < 30) return 'over';
+    const full = c.depth - c.pres;
+    const want = st.top < full - 1.5 ? 'fill' : st.top > full - 1 ? 'heat' : st.phase === 'fill' ? 'fill' : 'heat';
+    if (st.phase !== 'fill' && st.phase !== 'heat') return want;
+    if (want === st.phase) { since = st.t; return want; }
+    return st.t - since > 30 ? want : st.phase;
+  };
+  const step0 = step;
+  step = (dt) => { step0(dt); st.phase = phaseOf(dt); };
+  const r4 = (a) => a.map((v) => Math.round(v * 1e4) / 1e4);
+  const getState = () => JSON.stringify({ m: r4(m), T: r4(T), s: r4(s), st, lastErupt, steamPrev, lastOver, lastSteam, acc, lastHigh, since, srS });
+  const setState = (j) => { const q = JSON.parse(j); m = q.m; T = q.T; s = q.s; Object.assign(st, q.st); ({ lastErupt, steamPrev, lastOver, lastSteam, acc, lastHigh } = q); since = q.since ?? 0; srS = q.srS ?? 0; P = []; z0 = []; z1 = []; layout(); };
+  /** 深さの格子（dz ごと）へ均した値: 水の割合・水温・沸点・泡の割合 */
+  function profile(dz = 0.25) {
+    const nd = Math.round(c.depth / dz), fw = new Float64Array(nd), tw = new Float64Array(nd), ts = new Float64Array(nd), al = new Float64Array(nd);
+    for (let j = 0; j < m.length; j++) {
+      const da = c.depth - Math.min(z1[j], c.depth), db = c.depth - z0[j];
+      if (db <= da) continue;
+      const vs = s[j] > 0 ? s[j] / rhoV(P[j], T[j]) : 0, a = vs / (vs + m[j] / RHO + 1e-12), t1 = tsat(P[j]);
+      for (let k = Math.max(0, Math.floor(da / dz)); k < Math.min(nd, Math.ceil(db / dz)); k++) {
+        const w = Math.min(db, (k + 1) * dz) - Math.max(da, k * dz);
+        if (w <= 0) continue;
+        fw[k] += w; tw[k] += w * T[j]; ts[k] += w * t1; al[k] += w * a;
+      }
+    }
+    for (let k = 0; k < nd; k++) if (fw[k] > 0) { tw[k] /= fw[k]; ts[k] /= fw[k]; al[k] /= fw[k]; fw[k] /= dz; }
+    return { dz, nd, fw, tw, ts, al };
+  }
+  return { c, st, step: (dt) => step(dt), getState, setState, profile, tsat, Vtot, Amin, get m() { return m; }, get T() { return T; }, get s() { return s; }, get P() { return P; }, get z0() { return z0; }, get z1() { return z1; } };
+}
+
+/* 間欠泉のデザイン案の描画（2 回目）。断面・沸点の図・記録。
+ * 模型の塊は直接描かず、0.25 m ごとに均して時間でもならした分布（D.p）を描く。泡・水しぶき・湯気は表示だけの粒 */
+const VW = (() => {
+  const cssv = (n, d) => getComputedStyle(document.documentElement).getPropertyValue(n).trim() || d;
+  let C = {};
+  const pal = () => {
+    const k = (n, d) => cssv(n, d);
+    C = {
+      ink: k('--ink', '#15191c'), ink2: k('--ink-2', '#48505a'), ink3: k('--ink-3', '#687078'), line: k('--line', '#d5d9d3'), line2: k('--line-2', '#abb2aa'),
+      grid: k('--grid', '#dde1d8'), grid2: k('--grid-2', '#b3baad'), scr: k('--screen', '#f6f7f2'), surf: k('--surface', '#fafbf8'),
+      cold: k('--gy-cold', '#2f6fb0'), hot: k('--gy-hot', '#d4481a'), air: k('--gy-air', '#eef1ec'), vd: k('--gy-void', '#dfe6ea'),
+      sky0: k('--gy-sky0', '#cfe3f1'), sky1: k('--gy-sky1', '#f4f8fb'), sinter: k('--gy-sinter', '#e6e1d2'), sinter2: k('--gy-sinter2', '#c9c1ab'),
+      gravel: k('--gy-gravel', '#cdbf9f'), gravel2: k('--gy-gravel2', '#ad9d7b'), rock: k('--gy-rock', '#a99a8a'), rock2: k('--gy-rock2', '#8c7d6e'),
+      tree: k('--gy-tree', '#58705a'), jet: k('--gy-jet', '#ffffff'), jet2: k('--gy-jet2', '#9fc6dd'), stm: k('--gy-stm', '255,255,255'), wall: k('--gy-wall', '#5d5248'),
+      heat: k('--gy-heat', '#e8622a'), gw: k('--gy-gw', '#3d86c6'),
+    };
+  };
+  const hex = (h) => { const s = h.replace('#', ''); const n = parseInt(s.length === 3 ? s.replace(/./g, '$&$&') : s, 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+  const mixA = (a, b, u) => { const x = typeof a === 'string' ? hex(a) : a, y = typeof b === 'string' ? hex(b) : b; return x.map((v, i) => v + (y[i] - v) * u); };
+  const rgb = (a, al = 1) => `rgba(${a.map(Math.round).join(',')},${al})`;
+  const cl = (v, a, b) => Math.max(a, Math.min(b, v));
+  const hash = (k) => { const x = Math.sin(k * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+  const noise = (x, seed = 0) => { const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f); return hash(i + seed * 101) * (1 - u) + hash(i + 1 + seed * 101) * u; };
+  const fit = (cv) => {
+    const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1, w = Math.max(1, Math.round(r.width)), h = Math.max(1, Math.round(r.height));
+    if (cv.width !== w * d || cv.height !== h * d) { cv.width = w * d; cv.height = h * d; }
+    const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
+    return { g, w, h };
+  };
+  const font = (g, px, w = 500, mono = false) => { g.font = `${w} ${px}px ${mono ? '"Fira Mono",ui-monospace,Consolas,monospace' : 'system-ui,"Segoe UI","Hiragino Sans","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif'}`; };
+  function tag(g, x, y, t, al = 'left', col = C.ink2, px = 13, w = 500) {
+    font(g, px, w); g.textAlign = al; g.textBaseline = 'middle';
+    g.lineWidth = 4; g.strokeStyle = C.surf; g.lineJoin = 'round'; g.strokeText(t, x, y);
+    g.fillStyle = col; g.fillText(t, x, y);
+  }
+  /** 噴出の高さ [m]（推定）。閉塞の流量に対する割合から */
+  const jetH = (out, gm) => 48 * Math.sqrt(cl(out / (gm.c.Gc * gm.Amin), 0, 1));
+  /** 水の色: 沸点との差で青から赤へ */
+  const wcolA = (sub) => mixA(C.cold, C.hot, cl((sub + 24) / 24, 0, 1) ** 1.5);
+  /** 縦の位置: 地表 yG、深さ d [m] → y */
+  const vmap = (h, sky) => { const yG = Math.round(h * sky), ky = (h - yG - 34) / gmDepth; return { yG, ky, y: (d) => yG + d * ky }; };
+  let gmDepth = 22;
+
+  /* ===== 表示用の状態（app から毎コマ渡す D） =====
+   * D.p: 均した分布 { dz, nd, fw, tw, ts, al }、D.topD: 水面の深さ、D.H: 噴出の高さ、D.steam: 湯気の強さ、D.inRate
+   * D.bub: 泡の粒 [{ d, u, r }]、D.drops: 水しぶき [{ x, y, vx, vy }]（m）、D.puffs: 湯気 [{ x, y, r, a }]（m） */
+
+  /** 導管の半幅 [m]（丸い断面とみなし、壁に少し凹凸） */
+  const halfW = (gm, d) => Math.sqrt(gm.c.area(d) / Math.PI) * (1 + 0.1 * (noise(d * 1.7, 3) - 0.5));
+  function conduitPath(g, gm, X0, Y, kx, d0, d1, side) {
+    for (let d = d0; d <= d1 + 1e-6; d += 0.05) g.lineTo(X0 + side * Math.max(2.2, halfW(gm, d) * kx), Y(d));
+  }
+  function conduit(g, gm, D, X0, Y, kx, d0, d1, zoom = 1) {
+    const c = gm.c, p = D.p;
+    g.save();
+    g.beginPath(); conduitPath(g, gm, X0, Y, kx, d0, d1, -1);
+    for (let d = d1; d >= d0 - 1e-6; d -= 0.05) g.lineTo(X0 + Math.max(2.2, halfW(gm, d) * kx), Y(d));
+    g.closePath();
+    g.fillStyle = C.air; g.fill();
+    g.save(); g.clip();
+    // 水: 均した分布をなめらかな縦のグラデーションで
+    const ya = Y(Math.max(d0, D.topD)), yb = Y(d1);
+    if (yb > ya) {
+      const gr = g.createLinearGradient(0, Y(0), 0, Y(c.depth));
+      for (let k = 0; k < p.nd; k++) {
+        if (p.fw[k] < 0.05) continue;
+        let col = wcolA(p.tw[k] - p.ts[k]);
+        if (p.al[k] > 0.35) col = mixA(col, C.vd, cl((p.al[k] - 0.35) / 0.5, 0, 0.85));
+        gr.addColorStop(cl(((k + 0.5) * p.dz) / c.depth, 0, 1), rgb(col));
+      }
+      g.fillStyle = gr; g.fillRect(X0 - 4 * kx, ya, 8 * kx, yb - ya);
+      // 水面のさざ波
+      const t = performance.now() / 1000;
+      g.fillStyle = C.air; g.beginPath(); g.moveTo(X0 - 4 * kx, ya - 1);
+      for (let x = -4 * kx; x <= 4 * kx; x += 3) g.lineTo(X0 + x, ya + Math.sin(x * 0.25 + t * 3) * 0.9 * zoom);
+      g.lineTo(X0 + 4 * kx, ya - 3); g.closePath(); g.fill();
+    }
+    // 泡
+    for (const b of D.bub) {
+      if (b.d < d0 || b.d > d1) continue;
+      const hw = Math.max(2.2, halfW(gm, b.d) * kx) - b.r * zoom - 0.5;
+      if (hw <= 0) continue;
+      const x = X0 + b.u * hw, y = Y(b.d);
+      g.beginPath(); g.arc(x, y, b.r * zoom, 0, 2 * Math.PI);
+      g.fillStyle = 'rgba(255,255,255,.85)'; g.fill();
+      g.lineWidth = 0.8; g.strokeStyle = 'rgba(30,50,70,.35)'; g.stroke();
+    }
+    g.restore();
+    // 壁
+    g.lineJoin = 'round'; g.lineWidth = 2; g.strokeStyle = C.wall;
+    g.beginPath(); conduitPath(g, gm, X0, Y, kx, d0, d1, -1); g.stroke();
+    g.beginPath(); conduitPath(g, gm, X0, Y, kx, d0, d1, 1); g.stroke();
+    if (d1 >= c.depth - 1e-6) { g.beginPath(); g.moveTo(X0 - halfW(gm, d1) * kx, Y(d1)); g.lineTo(X0 + halfW(gm, d1) * kx, Y(d1)); g.stroke(); }
+    g.restore();
+  }
+
+  /** 地層。上から湯の花（シンター）・砂礫・流紋岩 */
+  function ground(g, w, h, yG, y, X0) {
+    const lay = (dTop, seed, amp) => (x) => y(dTop) + (noise(x / 70, seed) - 0.5) * amp;
+    const b1 = lay(1.6, 1, 10), b2 = lay(9, 2, 22);
+    const band = (top, bot, col) => { g.beginPath(); g.moveTo(0, top(0)); for (let x = 0; x <= w; x += 8) g.lineTo(x, top(x)); for (let x = w; x >= 0; x -= 8) g.lineTo(x, bot(x)); g.closePath(); g.fillStyle = col; g.fill(); };
+    band(() => yG, b1, C.sinter);
+    band(b1, b2, C.gravel);
+    band(b2, () => h, C.rock);
+    // 模様: 砂礫は粒、岩は割れ目
+    g.fillStyle = C.gravel2;
+    for (let i = 0; i < 260; i++) { const x = hash(i) * w, yy = b1(x) + 4 + hash(i + 500) * (b2(x) - b1(x) - 8); g.beginPath(); g.ellipse(x, yy, 1.4 + hash(i + 9) * 2.2, 1 + hash(i + 3) * 1.4, hash(i + 7) * 3, 0, 2 * Math.PI); g.fill(); }
+    g.strokeStyle = C.rock2; g.lineWidth = 1;
+    for (let i = 0; i < 40; i++) { const x = hash(i + 900) * w, yy = b2(x) + 10 + hash(i + 950) * (h - b2(x) - 14); g.beginPath(); g.moveTo(x, yy); g.lineTo(x + 6 + hash(i) * 10, yy + 3 + hash(i + 1) * 6); g.lineTo(x + 10 + hash(i + 2) * 14, yy + 1); g.stroke(); }
+    g.strokeStyle = C.sinter2; g.lineWidth = 1;
+    for (let k = 1; k < 4; k++) { g.beginPath(); for (let x = 0; x <= w; x += 8) g.lineTo(x, yG + (b1(x) - yG) * (k / 4) + Math.sin(x / 23 + k) * 1.2); g.stroke(); }
+    return { b1, b2 };
+  }
+
+  /** 断面: 空・地表・地層・導管・噴出。o.sky は地表の高さの割合、o.kx、o.mag は拡大鏡 */
+  function sec(cv, gm, D, o = {}) {
+    gmDepth = gm.c.depth;
+    const { g, w, h } = fit(cv), { yG, ky, y } = vmap(h, o.sky ?? 0.4), c = gm.c, now = performance.now() / 1000;
+    const kx = o.kx ?? 40, X0 = Math.round(w * (o.cx ?? 0.5));
+    const kS = (yG - 14) / 62, sy = (m) => yG - m * kS, sx = (m) => X0 + m * kS; // 地上は 1 m = kS px
+    // 空
+    const sk = g.createLinearGradient(0, 0, 0, yG); sk.addColorStop(0, C.sky0); sk.addColorStop(1, C.sky1);
+    g.fillStyle = sk; g.fillRect(0, 0, w, yG);
+    // 遠くの木（高さ 15〜25 m の目安）
+    g.fillStyle = C.tree;
+    for (let i = 0; i < 26; i++) {
+      const x = hash(i + 40) * w; if (Math.abs(x - X0) < 70) continue;
+      const th = (15 + hash(i + 70) * 10) * kS, tw = th * 0.22;
+      g.beginPath(); g.moveTo(x, yG - th); g.lineTo(x - tw, yG); g.lineTo(x + tw, yG); g.closePath(); g.fill();
+    }
+    // 地層
+    ground(g, w, h, yG, y, X0);
+    // 地下の熱
+    const yb = y(c.depth), hg = g.createLinearGradient(0, yb - 10, 0, h);
+    hg.addColorStop(0, 'rgba(232,98,42,0)'); hg.addColorStop(1, 'rgba(232,98,42,.55)');
+    g.fillStyle = hg; g.fillRect(X0 - 70, yb - 10, 140, h - yb + 10);
+    // 湯の花の丘（地表から盛り上がる）
+    const vent = Math.sqrt(c.area(0) / Math.PI) * kx;
+    g.fillStyle = C.sinter; g.strokeStyle = C.sinter2; g.lineWidth = 1.2;
+    g.beginPath(); g.moveTo(X0 - vent - 60, yG); g.bezierCurveTo(X0 - vent - 30, yG, X0 - vent - 16, yG - 9, X0 - vent, yG - 9); g.lineTo(X0 + vent, yG - 9); g.bezierCurveTo(X0 + vent + 16, yG - 9, X0 + vent + 30, yG, X0 + vent + 60, yG); g.closePath(); g.fill(); g.stroke();
+    // 導管（丘の上端から）
+    conduit(g, gm, D, X0, y, kx, 0, c.depth);
+    g.fillStyle = C.air; g.fillRect(X0 - vent, yG - 9, 2 * vent, 9);
+    // 地下水
+    if (D.inRate > 0.5) {
+      const dd = c.depth - 1.4, xx = X0 - halfW(gm, dd) * kx, yy = y(dd), a = cl(D.inRate / 30, 0.25, 1), off = (now * 18) % 12;
+      g.strokeStyle = C.gw; g.lineWidth = 2; g.globalAlpha = a; g.setLineDash([6, 6]); g.lineDashOffset = -off;
+      for (const dy of [-8, 0, 8]) { g.beginPath(); g.moveTo(xx - 70, yy + dy * 1.4); g.quadraticCurveTo(xx - 30, yy + dy, xx - 4, yy + dy * 0.4); g.stroke(); }
+      g.setLineDash([]); g.globalAlpha = 1;
+    }
+    // 湯気（地上、やわらかい丸）
+    for (const q of D.puffs) {
+      const r = q.r * kS, x = sx(q.x), yy = sy(q.y), gr = g.createRadialGradient(x, yy, 0, x, yy, r);
+      gr.addColorStop(0, `rgba(${C.stm},${0.55 * q.a})`); gr.addColorStop(1, `rgba(${C.stm},0)`);
+      g.fillStyle = gr; g.beginPath(); g.arc(x, yy, r, 0, 2 * Math.PI); g.fill();
+    }
+    // 噴き上がる水: 芯の柱としぶき
+    if (D.H > 0.4) {
+      const top = sy(D.H), wb = vent * 0.9, wt = wb + D.H * kS * 0.06;
+      const jg = g.createLinearGradient(X0 - wt, 0, X0 + wt, 0); jg.addColorStop(0, C.jet2); jg.addColorStop(0.5, C.jet); jg.addColorStop(1, C.jet2);
+      g.fillStyle = jg; g.beginPath(); g.moveTo(X0 - wb, yG - 9);
+      g.bezierCurveTo(X0 - wb, yG - (yG - top) * 0.6, X0 - wt, top + (yG - top) * 0.15, X0 - wt * 0.5, top + 2);
+      g.quadraticCurveTo(X0, top - 4, X0 + wt * 0.5, top + 2);
+      g.bezierCurveTo(X0 + wt, top + (yG - top) * 0.15, X0 + wb, yG - (yG - top) * 0.6, X0 + wb, yG - 9); g.closePath(); g.fill();
+    }
+    g.fillStyle = C.jet; g.strokeStyle = C.jet2; g.lineWidth = 0.6;
+    for (const q of D.drops) { g.beginPath(); g.arc(sx(q.x), sy(q.y), 1.3, 0, 2 * Math.PI); g.fill(); g.stroke(); }
+    // 地表の線
+    g.strokeStyle = C.ink2; g.lineWidth = 1.2; g.beginPath(); g.moveTo(0, yG); g.lineTo(X0 - vent - 60, yG); g.moveTo(X0 + vent + 60, yG); g.lineTo(w, yG); g.stroke();
+    // 目盛り: 右に高さ、左に深さ
+    font(g, 13, 500, true); g.textBaseline = 'middle';
+    g.strokeStyle = C.ink3; g.lineWidth = 1;
+    for (const m of [0, 20, 40, 60]) { const yy = sy(m); g.beginPath(); g.moveTo(w - 10, yy); g.lineTo(w - 4, yy); g.stroke(); }
+    for (const m of [20, 40, 60]) tag(g, w - 14, sy(m), `${m} m`, 'right', C.ink2);
+    tag(g, w - 6, 10, '高さ', 'right', C.ink3, 12);
+    for (const m of [5, 10, 15, 20]) { const yy = y(m); g.beginPath(); g.moveTo(4, yy); g.lineTo(10, yy); g.stroke(); tag(g, 14, yy, `${m} m`, 'left', C.ink2); }
+    tag(g, 6, yG + 12, '深さ', 'left', C.ink3, 12);
+    // 札
+    if (!o.compact) {
+      const lab = (d, t, dx = 12) => { const xx = X0 + halfW(gm, d) * kx; g.strokeStyle = C.ink2; g.lineWidth = 1; g.beginPath(); g.moveTo(xx + 3, y(d)); g.lineTo(xx + dx, y(d)); g.stroke(); tag(g, xx + dx + 3, y(d), t, 'left', C.ink); };
+      lab(6.9, '狭窄部（径 約 10 cm）', 16);
+      lab(9.2, '空洞', 16);
+      tag(g, X0 + vent + 64, yG - 10, '湯の花の丘', 'left', C.ink2);
+      tag(g, X0 + 74, yb + 14, '地下の熱', 'left', C.heat, 13, 700);
+      if (D.inRate > 0.5) tag(g, X0 - halfW(gm, c.depth - 1.4) * kx - 76, y(c.depth - 1.4) - 18, '地下水', 'left', C.gw, 13, 700);
+      font(g, 12); g.fillStyle = C.ink3; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+      g.fillText('砂礫', 46, y(4.6)); g.fillText('流紋岩', 46, y(16));
+    }
+    // 拡大鏡（案 D）
+    if (o.mag) {
+      const R = Math.min(130, w * 0.22), mx = Math.min(w - R - 12, X0 + 90 + R), dm = 7.6, my = y(dm), zd = 3, kk = ky * zd;
+      g.save(); g.beginPath(); g.arc(mx, my, R, 0, 2 * Math.PI); g.fillStyle = C.gravel; g.fill(); g.clip();
+      conduit(g, gm, D, mx, (d) => my + (d - dm) * kk, kx * zd, Math.max(0, dm - R / kk), Math.min(c.depth, dm + R / kk), zd);
+      g.restore();
+      g.strokeStyle = C.ink2; g.lineWidth = 1.5; g.beginPath(); g.arc(mx, my, R, 0, 2 * Math.PI); g.stroke();
+      const r0 = (R / kk) * ky;
+      g.setLineDash([3, 3]); g.strokeStyle = C.ink3; g.lineWidth = 1;
+      g.strokeRect(X0 - 50, my - r0, 100, 2 * r0);
+      g.beginPath(); g.moveTo(X0 + 50, my - r0); g.lineTo(mx - R * 0.7, my - R * 0.7); g.moveTo(X0 + 50, my + r0); g.lineTo(mx - R * 0.7, my + R * 0.7); g.stroke(); g.setLineDash([]);
+      const sub = D.subNeck ?? -10;
+      tag(g, mx, my + R - 16, sub > -0.6 ? '膨らむ泡' : sub > -6 ? '上がる泡' : '冷えて消える泡', 'center', C.ink, 13, 700);
+      tag(g, mx, my - R + 16, `狭窄部の沸点まで ${Math.max(0, -sub).toFixed(1)} °C`, 'center', C.ink);
+    }
+  }
+
+  /** 沸点の図: 縦が深さ（断面と同じ位置）、横が温度 */
+  function bc(cv, gm, D, o = {}) {
+    const { g, w, h } = fit(cv), { yG, y } = vmap(h, o.sky ?? 0.4), c = gm.c, p = D.p;
+    const L = 48, R = w - 16, T0 = 80, T1 = 140, x = (T) => L + ((T - T0) / (T1 - T0)) * (R - L), nar = R - L < 260;
+    g.fillStyle = C.scr; g.fillRect(L, yG, R - L, y(c.depth) - yG);
+    g.strokeStyle = C.grid; g.lineWidth = 1;
+    font(g, 13, 500, true); g.fillStyle = C.ink3; g.textBaseline = 'top'; g.textAlign = 'center';
+    const stp = nar ? 20 : 10;
+    for (let T = T0; T <= T1; T += stp) { g.beginPath(); g.moveTo(x(T), yG); g.lineTo(x(T), y(c.depth)); g.stroke(); if (T + stp > T1) { g.textAlign = 'right'; g.fillText(`${T} °C`, R, y(c.depth) + 6); } else g.fillText(`${T}`, x(T), y(c.depth) + 6); }
+    g.textAlign = 'right'; g.textBaseline = 'middle';
+    for (const m of [0, 5, 10, 15, 20]) { g.beginPath(); g.moveTo(L, y(m)); g.lineTo(R, y(m)); g.stroke(); g.fillText(`${m} m`, L - 6, y(m)); }
+    g.strokeStyle = C.line2; g.strokeRect(L, yG, R - L, y(c.depth) - yG);
+    // 満水のときの沸点（点線）
+    g.setLineDash([5, 4]); g.strokeStyle = C.grid2; g.lineWidth = 1.5; g.beginPath();
+    for (let d = 0; d <= c.depth; d += 0.25) g.lineTo(x(gm.tsat(c.patm + 950 * 9.81 * d)), y(d)); g.stroke(); g.setLineDash([]);
+    // 水のある所だけ
+    const ks = []; for (let k = 0; k < p.nd; k++) if (p.fw[k] > 0.5) ks.push(k);
+    if (ks.length > 1) {
+      const dy = (k) => y((k + 0.5) * p.dz);
+      // 水温と沸点のあいだを塗る（沸点に近いほど赤）
+      for (let i = 0; i < ks.length - 1; i++) {
+        const k = ks[i], k2 = ks[i + 1]; if (k2 !== k + 1) continue;
+        const sub = p.tw[k] - p.ts[k];
+        g.fillStyle = rgb(wcolA(sub), 0.22);
+        g.beginPath(); g.moveTo(x(p.tw[k]), dy(k)); g.lineTo(x(p.ts[k]), dy(k)); g.lineTo(x(p.ts[k2]), dy(k2)); g.lineTo(x(p.tw[k2]), dy(k2)); g.closePath(); g.fill();
+      }
+      // 沸騰している帯
+      g.fillStyle = rgb(hex(C.hot), 0.16);
+      for (const k of ks) if (p.tw[k] > p.ts[k] - 0.4) g.fillRect(L, dy(k) - (p.dz / 2) * (y(1) - y(0)), R - L, p.dz * (y(1) - y(0)));
+      const line = (arr, col) => { g.strokeStyle = col; g.lineWidth = 2.4; g.lineJoin = 'round'; g.beginPath(); for (const k of ks) g.lineTo(x(arr[k]), dy(k)); g.stroke(); };
+      line(p.ts, C.hot); line(p.tw, C.cold);
+      const kb = ks[ks.length - 1];
+      tag(g, x(p.ts[kb]) + 8, dy(kb) - 12, '沸点', 'left', C.hot, 15, 700);
+      tag(g, x(p.tw[kb]) - 8, dy(kb) - 12, '水温', 'right', C.cold, 15, 700);
+      const boil = ks.filter((k) => p.tw[k] > p.ts[k] - 0.4);
+      if (boil.length) tag(g, R - 8, dy(boil[0]) + 2, '沸騰', 'right', C.hot, 13, 700);
+    }
+    // 水面
+    g.strokeStyle = C.ink3; g.lineWidth = 1; g.setLineDash([2, 3]); g.beginPath(); g.moveTo(L, y(D.topD)); g.lineTo(R, y(D.topD)); g.stroke(); g.setLineDash([]);
+    tag(g, L + 6, y(D.topD) - 9, '水面', 'left', C.ink3, 12);
+    // 凡例（地表より上）
+    font(g, 13); g.textBaseline = 'middle'; g.textAlign = 'left';
+    const ly = Math.max(16, yG - 64), leg = [[C.hot, nar ? '沸点' : '沸点（今の圧力）', 0], [C.cold, '水温', 0], [C.grid2, nar ? '満水の沸点' : '満水のときの沸点', 1]];
+    leg.forEach(([col, t, dash], i) => { const yy = ly + i * 19; g.strokeStyle = col; g.lineWidth = 2.4; g.setLineDash(dash ? [5, 4] : []); g.beginPath(); g.moveTo(L, yy); g.lineTo(L + 24, yy); g.stroke(); g.setLineDash([]); g.fillStyle = C.ink2; g.fillText(t, L + 30, yy); });
+  }
+
+  /** 記録: 直近 3 時間の噴出の高さと水面の深さ（10 秒ごとの平均） */
+  function tl(cv, hist, evs, now, gm) {
+    const { g, w, h } = fit(cv), L = 54, R = w - 12, span = 3 * 3600, x = (t) => R - ((now - t) / span) * (R - L);
+    const a0 = 30, a1 = Math.round(h * 0.48), b0 = a1 + 20, b1 = h - 24;
+    g.fillStyle = C.scr; g.fillRect(L, a0, R - L, a1 - a0); g.fillRect(L, b0, R - L, b1 - b0);
+    g.strokeStyle = C.grid; g.lineWidth = 1; font(g, 13, 500, true); g.fillStyle = C.ink3; g.textBaseline = 'top';
+    for (let k = 0; k <= 3; k++) { const xx = R - (k / 3) * (R - L); g.beginPath(); g.moveTo(xx, a0); g.lineTo(xx, a1); g.moveTo(xx, b0); g.lineTo(xx, b1); g.stroke(); g.textAlign = k === 3 ? 'left' : k ? 'center' : 'right'; g.fillText(k ? `−${k} 時間` : '今', xx, b1 + 5); }
+    g.textAlign = 'right'; g.textBaseline = 'middle';
+    g.fillText('60 m', L - 6, a0); g.fillText('0', L - 6, a1); g.fillText('0 m', L - 6, b0); g.fillText('22', L - 6, b1 - 4);
+    g.strokeStyle = C.line2; g.strokeRect(L, a0, R - L, a1 - a0); g.strokeRect(L, b0, R - L, b1 - b0);
+    // 噴出の高さ（塗り）
+    g.fillStyle = C.jet2; g.strokeStyle = C.cold; g.lineWidth = 1.2; g.beginPath(); g.moveTo(Math.max(L, x(now - span)), a1);
+    for (const r of hist) if (r[0] > now - span) g.lineTo(x(r[0]), a1 - (jetH(r[2], gm) / 60) * (a1 - a0));
+    g.lineTo(R, a1); g.closePath(); g.fill(); g.stroke();
+    // 水面の深さ
+    g.strokeStyle = C.ch1 || '#9a6c00'; g.strokeStyle = cssv('--ch1', '#9a6c00'); g.lineWidth = 2; g.lineJoin = 'round'; g.beginPath();
+    for (const r of hist) if (r[0] > now - span) g.lineTo(x(r[0]), b0 + (cl(gm.c.depth - r[1], 0, 22) / 22) * (b1 - b0));
+    g.stroke();
+    tag(g, L + 6, a0 + 12, '噴出の高さ', 'left', C.ink3, 12); tag(g, L + 6, b1 - 12, '水面の深さ', 'left', C.ink3, 12);
+    // 間隔
+    font(g, 13);
+    for (let i = 1; i < evs.length; i++) {
+      const xa = x(evs[i - 1][0]), xb = x(evs[i][0]);
+      if (xb < L) continue;
+      g.strokeStyle = C.ink3; g.lineWidth = 1; g.beginPath(); g.moveTo(Math.max(L, xa), 14); g.lineTo(xb, 14); g.moveTo(xb, 8); g.lineTo(xb, 20); if (xa >= L) { g.moveTo(xa, 8); g.lineTo(xa, 20); } g.stroke();
+      tag(g, (Math.max(L, xa) + xb) / 2, 14, `${Math.round((evs[i][0] - evs[i - 1][0]) / 60)} 分`, 'center', C.ink, 13, 700);
+    }
+  }
+  return { pal, sec, bc, tl, jetH, halfW, C: () => C };
+})();
+
+/* 間欠泉のデザイン案の操作（2 回目） */
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const PH = { fill: '水が溜まる', heat: '温まる', over: '溢れ出す', erupt: '噴出', steam: '蒸気の噴出' };
+  const CAP = {
+    fill: ['噴出で空になった導管', '周りの地層から流れ込む地下水'],
+    heat: ['地下の熱で底から上がる水温', '上の冷たい水で消える泡'],
+    over: ['沸点に届いた水から出る泡', '泡に押されて口から溢れる水'],
+    erupt: ['溢れた分だけ軽くなった水柱', '圧力が下がり一気に沸騰する下の水'],
+    steam: ['水を出し切った後の蒸気', '再び流れ込み始める地下水'],
+  };
+  const opt = { heat: 0.3e6, tin: 85, kin: 4, neck: 0.012, patm: 77000, trap: 0 };
+  let gm, hist, evs, cur, acc;
+  const build = (state) => { gm = makeGeyser({ ...opt }); if (state) gm.setState(state); };
+  // 表示用の状態（なめらかにした値と粒）
+  const D = { p: null, topD: 0, H: 0, steam: 0, inRate: 0, subNeck: -10, bub: [], drops: [], puffs: [] };
+  const reset = () => { build(REC.start); hist = REC.hist.map((r) => r.slice()); evs = REC.ev.map((e) => e.slice()); cur = null; acc = { n: 0, top: 0, out: 0 }; D.p = null; D.H = 0; D.bub.length = D.drops.length = D.puffs.length = 0; };
+  reset();
+  let play = true, speed = 0, v = 'a', mult = 1;
+  // 自動の速さ: 噴出の前後は実際の速さ、待つ間は 60 倍。段で切り替えず 1 秒ほどでなめらかに変える
+  const target = () => (speed ? speed : { erupt: 1, over: 2, steam: 3, fill: 60, heat: 60 }[gm.st.phase] ?? 60);
+  const DT = 0.05;
+  function advance(sec) {
+    let n = Math.min(1200, Math.round(sec / DT));
+    while (n-- > 0) {
+      gm.step(DT);
+      const t = gm.st.t;
+      acc.n++; acc.top += gm.st.top; acc.out += gm.st.outRate;
+      if (acc.n >= 10 / DT) { hist.push([Math.round(t), +(acc.top / acc.n).toFixed(2), Math.round(acc.out / acc.n)]); if (hist.length > 1200) hist.shift(); acc = { n: 0, top: 0, out: 0 }; }
+      if (gm.st.phase === 'erupt') { if (!cur) cur = { t, m: 0 }; cur.m += gm.st.outRate * DT; cur.end = t; }
+      else if (cur && t - cur.end > 30) { evs.push([Math.round(cur.t), Math.round(cur.end - cur.t), Math.round(cur.m)]); cur = null; }
+    }
+  }
+  /** 均した分布を時間でもならす（τ 0.4 秒） */
+  function smooth(rdt) {
+    const p = gm.profile(0.25), a = 1 - Math.exp(-rdt / 0.4);
+    if (!D.p) D.p = { dz: p.dz, nd: p.nd, fw: Float64Array.from(p.fw), tw: Float64Array.from(p.tw), ts: Float64Array.from(p.ts), al: Float64Array.from(p.al) };
+    for (const k of ['fw', 'tw', 'ts', 'al']) for (let i = 0; i < p.nd; i++) {
+      if (k !== 'fw' && p.fw[i] < 0.05) continue;
+      if (k !== 'fw' && D.p.fw[i] < 0.05) { D.p[k][i] = p[k][i]; continue; }
+      D.p[k][i] += (p[k][i] - D.p[k][i]) * a;
+    }
+    const c = gm.c, topD = Math.max(0, c.depth - gm.st.top);
+    D.topD += (topD - D.topD) * a;
+    const Ht = VW.jetH(gm.st.outRate, gm);
+    D.H += (Ht - D.H) * (1 - Math.exp(-rdt / (Ht > D.H ? 0.6 : 1.5)));
+    const sw = gm.st.phase === 'steam' ? 1 : gm.st.phase === 'erupt' ? 0.7 : cl(gm.st.steamRate * 0.3, 0, 0.4);
+    D.steam += (sw - D.steam) * (1 - Math.exp(-rdt / 1.2));
+    D.inRate += (gm.st.inRate - D.inRate) * a;
+    const k7 = Math.round(7 / 0.25); D.subNeck = D.p.fw[k7] > 0.3 ? D.p.tw[k7] - D.p.ts[k7] : -10;
+  }
+  const cl = (x, a, b) => Math.max(a, Math.min(b, x));
+  const rnd = Math.random;
+  /** 粒を進める（表示の時間 rdt 秒） */
+  function particles(rdt) {
+    const p = D.p, c = gm.c;
+    // 泡: 泡の割合が多い所に生まれ、毎秒 2.2 m で上がる。沸点に届いた所で膨らみ、冷たい所で縮んで消える
+    for (let k = 0; k < p.nd; k++) {
+      if (p.fw[k] < 0.5 || p.al[k] < 0.004) continue;
+      const d = (k + 0.5) * p.dz, wdt = VW.halfW(gm, d) * 2, rate = Math.min(40, p.al[k] * wdt * 60);
+      if (rnd() < rate * rdt) D.bub.push({ d: d + (rnd() - 0.5) * p.dz, u: rnd() * 2 - 1, r: 1.6 + rnd() * 1.4 });
+    }
+    for (const b of D.bub) {
+      b.d -= 2.2 * rdt;
+      const k = Math.floor(b.d / p.dz);
+      if (k >= 0 && k < p.nd) { const sub = p.tw[k] - p.ts[k]; b.r *= Math.exp(rdt * (sub > -0.6 ? 0.25 : sub < -4 ? -1.6 : -0.3)); }
+      b.u += (rnd() - 0.5) * 0.6 * rdt;
+      b.u = cl(b.u, -1, 1);
+    }
+    D.bub = D.bub.filter((b) => b.d > D.topD + 0.05 && b.r > 0.5 && b.r < 5).slice(-500);
+    // 水しぶき: 高さ H に届く速さで口から打ち上げる（重力 9.8 m/s²）
+    if (D.H > 0.6) {
+      const vy0 = Math.sqrt(2 * 9.8 * D.H), nEm = Math.min(30, 4 + D.H * 0.6) * rdt * 30;
+      for (let i = 0; i < nEm; i++) D.drops.push({ x: (rnd() - 0.5) * 0.8, y: 0.5, vx: (rnd() - 0.5) * vy0 * 0.22, vy: vy0 * (0.75 + rnd() * 0.3) });
+    }
+    for (const q of D.drops) { q.vy -= 9.8 * rdt; q.x += q.vx * rdt + 0.8 * rdt; q.y += q.vy * rdt; }
+    D.drops = D.drops.filter((q) => q.y > 0).slice(-700);
+    // 湯気: 口と水柱から出て、上がりながら広がり薄れる
+    const em = D.steam * 6 + (D.H > 1 ? 2 : 0) + (gm.st.phase === 'heat' || gm.st.phase === 'fill' ? 0.4 : 0);
+    for (let i = 0; i < em * rdt * 4; i++) D.puffs.push({ x: (rnd() - 0.5) * 2, y: Math.max(1, D.H * (0.5 + rnd() * 0.5)), r: 2 + rnd() * 3, a: 1, vy: 2 + D.steam * 6 + rnd() * 2 });
+    for (const q of D.puffs) { q.y += q.vy * rdt; q.x += 1.6 * rdt; q.r += 2.2 * rdt; q.a -= 0.16 * rdt; q.vy *= 1 - 0.3 * rdt; }
+    D.puffs = D.puffs.filter((q) => q.a > 0.02).slice(-260);
+  }
+  const hms = (t) => { const s = Math.floor(t), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60); return `${h}:${String(m).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
+  let lastMeter = 0;
+  function meters(now) {
+    if (now - lastMeter < 250) return;
+    lastMeter = now;
+    const st = gm.st, p = D.p, kb = p.nd - 1;
+    $('#gy-clock').textContent = `経過 ${hms(st.t)}`;
+    $('#gy-x').textContent = `× ${mult < 9.5 ? mult.toFixed(1) : Math.round(mult)}`;
+    $('#m-h').innerHTML = `${D.H.toFixed(0)}<small>m</small>`;
+    $('#m-tb').innerHTML = p.fw[kb] > 0.3 ? `${p.tw[kb].toFixed(1)}<small>°C</small>` : '—';
+    $('#m-ts').innerHTML = p.fw[kb] > 0.3 ? `${p.ts[kb].toFixed(1)}<small>°C</small>` : '—';
+    const n = evs.length;
+    $('#m-iv').innerHTML = n > 1 ? `${Math.round((evs[n - 1][0] - evs[n - 2][0]) / 60)}<small>分</small>` : '—';
+    for (const li of document.querySelectorAll('#gy-ph li')) li.classList.toggle('on', li.dataset.p === st.phase);
+    for (const bt of document.querySelectorAll('#gy-sb button')) bt.setAttribute('aria-pressed', String(bt.dataset.p === st.phase));
+    $('#gy-cap').innerHTML = `<b>${PH[st.phase]}</b>${CAP[st.phase].map((s) => `<span>${s}</span>`).join('')}`;
+    const rows = evs.slice(-5).reverse().map((e, i, a) => `<tr><td>${hms(e[0])}</td><td>${Math.floor(e[1] / 60)} 分 ${String(e[1] % 60).padStart(2, '0')} 秒</td><td>${(e[2] / 950).toFixed(1)} m³</td><td>${a[i + 1] ? `${Math.round((e[0] - a[i + 1][0]) / 60)} 分` : '—'}</td></tr>`);
+    $('#gy-log').innerHTML = rows.join('');
+    $('#gy-led').className = `led${play ? ' on' : ''}`;
+  }
+  function draw(now) {
+    const o = { a: {}, b: { kx: 22, compact: true, cx: 0.55 }, c: {}, d: { mag: true, cx: 0.3 } }[v];
+    VW.sec($('#gy-sec'), gm, D, o);
+    VW.bc($('#gy-bc'), gm, D, {});
+    VW.tl($('#gy-tl'), hist, evs, gm.st.t, gm);
+    meters(now);
+  }
+  let last = performance.now();
+  function loop(now) {
+    const rdt = Math.min(0.1, (now - last) / 1000); last = now;
+    if (play) {
+      mult = Math.exp(Math.log(mult) + (Math.log(target()) - Math.log(mult)) * (1 - Math.exp(-rdt / 0.8)));
+      advance(rdt * mult);
+    }
+    smooth(play ? rdt : 1);
+    particles(play ? rdt : 0);
+    draw(now);
+    requestAnimationFrame(loop);
+  }
+  VW.pal(); smooth(1); requestAnimationFrame(loop);
+  // 操作
+  const setPlay = (p) => { play = p; $('#gy-play').classList.toggle('on', p); $('#gy-playT').textContent = p ? '一時停止' : '再生'; };
+  $('#gy-play').onclick = () => setPlay(!play);
+  $('#gy-reset').onclick = () => { reset(); smooth(1); setPlay(true); };
+  $('#gy-speed').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; speed = +b.dataset.v; for (const q of $('#gy-speed').children) q.setAttribute('aria-pressed', String(q === b)); };
+  $('#gy-sb').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; build(REC.states[b.dataset.p]); D.p = null; smooth(1); setPlay(false); };
+  for (const ch of document.querySelectorAll('.chips[data-k]')) ch.onclick = (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    for (const q of ch.children) q.setAttribute('aria-pressed', String(q === b));
+    opt[ch.dataset.k] = +b.dataset.v;
+    build(gm.getState());
+  };
+  const TXT = {
+    a: '左に断面、右に同じ深さの目盛りで水温と沸点を並べる案',
+    b: '水温と沸点の図を大きくし、断面は細い帯にする案',
+    c: '案 A に段階のボタンと説明を足し、押した段階の状態で止める案',
+    d: '断面の狭窄部を拡大鏡で見せ、泡が膨らむか消えるかを大きく描く案',
+  };
+  const setV = (x) => { v = x; $('#gy').dataset.v = x; $('#rv-t').textContent = TXT[x]; for (const q of $('#rv-case').children) q.setAttribute('aria-pressed', String(q.dataset.v === x)); };
+  $('#rv-case').onclick = (e) => { const b = e.target.closest('button'); if (b) setV(b.dataset.v); };
+  setV('a');
+  $('#rv-th').onclick = () => { const c = document.documentElement, dark = c.dataset.theme ? c.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches; c.dataset.theme = dark ? 'light' : 'dark'; };
+  matchMedia('(prefers-color-scheme:dark)').addEventListener('change', () => VW.pal());
+  new MutationObserver(() => VW.pal()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  // しくみ
+  const STEPS = [
+    ['深いほど高い沸点', ['上の水の重さで上がる圧力', '地表 93 °C、深さ 20 m で約 130 °C'], 'curve'],
+    ['底から温まる水', ['地下の熱い岩からの熱', '上の冷たい水で消える泡'], 'heat'],
+    ['溢れ出す', ['沸点に届いた水から出る泡', '泡に押されて口から溢れる水'], 'over'],
+    ['沸騰の連鎖', ['溢れた分だけ軽くなる水柱', '圧力が下がり沸点を超える下の水'], 'chain'],
+    ['噴出', ['水と蒸気が狭窄部を一気に通過', '高さ 30〜55 m（オールド・フェイスフル）'], 'erupt'],
+    ['再び溜まる', ['水を出し切った後の蒸気', '周りの地層から流れ込む地下水'], 'fill'],
+  ];
+  const ic = {
+    curve: '<path class="ax" d="M8 6V50H56"/><path class="ht" d="M14 10Q28 26 46 46"/><path class="tm" d="M14 10Q20 30 26 46"/>',
+    heat: '<path class="bx" d="M24 4V50H36V4"/><rect class="fc" x="25" y="30" width="10" height="19"/><rect class="fb" x="25" y="14" width="10" height="16"/><path class="ht" d="M22 52q2-2 0-4M30 52q2-2 0-4M38 52q2-2 0-4"/><circle class="bb" cx="30" cy="26" r="2"/>',
+    over: '<path class="bx" d="M24 10V50H36V10"/><rect class="fh" x="25" y="10" width="10" height="39"/><circle class="bb" cx="28" cy="20" r="2"/><circle class="bb" cx="32" cy="32" r="2.4"/><path class="fl" d="M24 10q-6 0-10 6M36 10q6 0 10 6"/>',
+    chain: '<path class="bx" d="M24 10V50H36V10"/><rect class="fh" x="25" y="22" width="10" height="27"/><path class="ar" d="M48 20V44M44 40l4 4 4-4"/><circle class="bb" cx="28" cy="30" r="2.4"/><circle class="bb" cx="32" cy="40" r="2.4"/><circle class="bb" cx="29" cy="46" r="2"/>',
+    erupt: '<path class="bx" d="M24 30V52H36V30"/><path class="fj" d="M26 30L22 4H38L34 30Z"/><path class="g0" d="M8 30H52"/>',
+    fill: '<path class="bx" d="M24 4V50H36V4"/><rect class="fb" x="25" y="36" width="10" height="13"/><path class="ar" d="M8 44H22M18 40l4 4-4 4"/>',
+  };
+  $('#gy-st').innerHTML = STEPS.map(([t, ps, k], i) => `<li><svg viewBox="0 0 60 54" aria-hidden="true">${ic[k]}</svg><div><h3>${i + 1} ${t}</h3>${ps.map((p) => `<p>${p}</p>`).join('')}</div></li>`).join('');
+  globalThis.__gy = { get gm() { return gm; }, D, setV, setPlay, advance, get mult() { return mult; } };
+})();
+</script></body></html>

@@ -1,0 +1,74 @@
+---
+import ChoiceRow from '../components/ChoiceRow.astro';
+import Collapsible from '../components/Collapsible.astro';
+import HowSteps from '../components/HowSteps.astro';
+import LedToggle from '../components/LedToggle.astro';
+import PageTitle from '../components/PageTitle.astro';
+import Panel from '../components/Panel.astro';
+import ParamRow from '../components/ParamRow.astro';
+import RelatedTools from '../components/RelatedTools.astro';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import '../tools/oversampling/style.css';
+import { HOW } from '../tools/oversampling/how';
+import { LPF_CH, PARAMS, RATE_CH, STAGE_CH, WAVE_CH } from '../tools/oversampling/params';
+import Theory from '../tools/oversampling/Theory.astro';
+
+const name = 'オーバーサンプリング';
+const P = Object.fromEntries(PARAMS.map((d) => [d.k, d]));
+const playIcon =
+  '<svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.2l7.6 4.8L3 10.8z"/></svg><svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.8" height="9"/><rect x="7.2" y="1.5" width="2.8" height="9"/></svg>';
+---
+<SiteLayout title={name} tool={{ id: 'oversampling', name }}>
+  <PageTitle title={name}>倍率を上げると折り返し雑音が減る様子を聴きます。</PageTitle>
+
+  <div class="tgrid" id="os">
+    <div class="os-main">
+      <div class="col">
+        <Panel hid="hd-s" title="工程ごとのスペクトル" class="a-s" fixed>
+          <div class="scope os-scr"><canvas class="os-cv os-hs" id="os-s" role="slider" tabindex="0" aria-label="工程ごとのスペクトル。横に動かすと周波数" aria-valuemin="50" aria-valuemax="20000" aria-valuenow="1760"></canvas></div>
+          <div class="sbar lg os-lg"><span class="stag"><i class="sw os-g"></i>本来の倍音</span><span class="stag"><i class="sw os-a"></i>折り返した成分</span><span class="stag"><i class="sw os-k"></i>ローパスフィルタの特性</span><span class="stag"><i class="os-band"></i>表せない周波数</span></div>
+        </Panel>
+        <Panel hid="hd-w" title="波形" class="a-w" fixed>
+          <Fragment slot="aux"><div class="seg" id="os-stage" role="group" aria-label="表示する工程">{STAGE_CH.map(([v, l]) => <button type="button" data-v={v} aria-pressed={v === 'out' ? 'true' : 'false'}>{l}</button>)}</div></Fragment>
+          <div class="scope os-scr"><canvas class="os-cv os-hw" id="os-w" role="img" aria-label="本来の波形と標本"></canvas></div>
+          <div class="sbar lg os-lg"><span class="stag"><i class="sw os-i"></i>本来の波形</span><span class="stag"><i class="os-dot"></i>標本</span></div>
+        </Panel>
+      </div>
+
+      <div class="col os-side">
+        <Panel hid="hd-set" title="設定" class="a-set">
+          <div class="ptab">
+            <ChoiceRow k="wave" name="入力" choices={WAVE_CH} value="square" layout="chips" />
+            <ParamRow d={P.f} />
+            <ChoiceRow k="n" name="倍率" sub="波形を作るサンプリング周波数の倍率" choices={RATE_CH} value={1} layout="chips" />
+            <ChoiceRow k="lpf" name="ローパスフィルタ" sub="間引く前に、出力で表せない成分を除去" choices={LPF_CH} value="1" layout="chips" />
+          </div>
+        </Panel>
+
+        <Panel hid="hd-ls" title="試聴" class="a-ls">
+          <Fragment slot="aux"><span class="aux tp-st"><span class="led" id="os-led"></span><span id="os-st">停止中</span></span></Fragment>
+          <div class="tp os-tp">
+            <button type="button" class="tp-pp" id="os-pp" title="再生" aria-label="再生" set:html={playIcon} />
+            <div class="tp-tl">
+              <LedToggle id="os-sweep" label="スイープ" title="100 Hz から 20 kHz まで上昇、くり返し" />
+            </div>
+          </div>
+          <div class="ptab"><ParamRow d={P.swd} /><ParamRow d={P.vol} /></div>
+        </Panel>
+      </div>
+    </div>
+
+    <Panel hid="hd-how" title="しくみ" class="a-how">
+      <HowSteps id="os-how" steps={HOW.map((s) => ({ h: s.t, fig: s.svg, p: s.p }))} />
+    </Panel>
+
+    <Collapsible hid="hd-thy" title="動作原理と式">
+      <Theory />
+    </Collapsible>
+  </div>
+
+  <RelatedTools current="oversampling" />
+  <script>
+    import '../tools/oversampling/client';
+  </script>
+</SiteLayout>

@@ -2,9 +2,18 @@
  * 同梱の曲（MIDI ファイル。DOM に依存しない）。曲を選んだときに読み込む。
  * .mid は scripts/fm-synthesizer-songs.ts で作る（直接編集しない）
  */
+
+import ballad from './ballad.mid?url';
+import baroque from './baroque.mid?url';
+import bossa from './bossa.mid?url';
+import celtic from './celtic.mid?url';
 import groove from './fm-groove.mid?url';
+import funk from './funk.mid?url';
+import jazz from './jazz.mid?url';
 import kv525 from './kv525.mid?url';
 import pezel24 from './pezel24.mid?url';
+import rock from './rock.mid?url';
+import techno from './techno.mid?url';
 import woo29 from './woo29.mid?url';
 
 export interface Song {
@@ -61,6 +70,77 @@ export const SONGS: readonly Song[] = [
       '音符は Mutopia Project の金管合奏の楽譜（U. Weigelt 作成、底本 Frommann, Leipzig 1670、Mutopia-2013/03/23-1648、パブリックドメイン）の MIDI です。もとの MIDI には音色がないので、上の声部からトランペット・トロンボーン・チューバを当てました。',
     url: 'https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1648',
     load: get(pezel24),
+  },
+  {
+    v: 'jazz',
+    name: '夜更けの階段',
+    by: 'このサイトのために作った曲（ジャズ）',
+    credit: 'このページのために作った曲です（テナーサックス・トランペット・ピアノ・ウッドベース・ドラム）。',
+    url: '',
+    load: get(jazz),
+  },
+  {
+    v: 'bossa',
+    name: '夕凪の窓辺',
+    by: 'このサイトのために作った曲（ボサノヴァ）',
+    credit:
+      'このページのために作った曲です（ナイロンギター・フルート・ビブラフォン・エレクトリックピアノ・ストリングス・アコースティックベース・打楽器）。',
+    url: '',
+    load: get(bossa),
+  },
+  {
+    v: 'baroque',
+    name: '鍵盤と弦の協奏曲',
+    by: 'このサイトのために作った曲（バロック）',
+    credit:
+      'このページのために作った 8 パートの曲です（ハープシコードの独奏・ハープシコードの通奏低音・ヴァイオリン 1・ヴァイオリン 2・ヴィオラ・チェロ・コントラバス・ピッツィカートストリングス）。',
+    url: '',
+    load: get(baroque),
+  },
+  {
+    v: 'rock',
+    name: '鉄の稜線',
+    by: 'このサイトのために作った曲（ロック）',
+    credit:
+      'このページのために作った曲です（ディストーションギター 2 本・リードギター・クリーンギター・ロックオルガン・ピックベース・ドラム）。',
+    url: '',
+    load: get(rock),
+  },
+  {
+    v: 'funk',
+    name: '九番街ストラット',
+    by: 'このサイトのために作った曲（ファンク）',
+    credit:
+      'このページのために作った 8 パートの曲です（スラップベース・クラビネット・ミュートギター・ブラスセクション・アルトサックス・シンセリード・エレクトリックピアノ・ドラム）。',
+    url: '',
+    load: get(funk),
+  },
+  {
+    v: 'techno',
+    name: 'ネオンの回路',
+    by: 'このサイトのために作った曲（エレクトロ）',
+    credit:
+      'このページのために作った曲です（のこぎり波リード・矩形波リード・シンセベース・シンセパッド・アルペジオ・効果音・ドラム）。',
+    url: '',
+    load: get(techno),
+  },
+  {
+    v: 'ballad',
+    name: 'ともしびの窓',
+    by: 'このサイトのために作った曲（バラード）',
+    credit:
+      'このページのために作った曲です（エレクトリックピアノ・オーボエ・フレットレスベース・ストリングス・スローストリングス・フルート・ソプラノサックス・ハープ・チェレスタ・打楽器）。',
+    url: '',
+    load: get(ballad),
+  },
+  {
+    v: 'celtic',
+    name: '霧の丘',
+    by: 'このサイトのために作った曲（ケルト）',
+    credit:
+      'このページのために作った 8 パートの曲です（ヴァイオリンとフィドル・フルートとピッコロ・バグパイプ・スチールギター・バンジョー・ハープ・アコースティックベース・打楽器）。',
+    url: '',
+    load: get(celtic),
   },
 ];
 

@@ -1,0 +1,63 @@
+---
+import Collapsible from '../components/Collapsible.astro';
+import HowSteps from '../components/HowSteps.astro';
+import LedToggle from '../components/LedToggle.astro';
+import PageTitle from '../components/PageTitle.astro';
+import Panel from '../components/Panel.astro';
+import RelatedTools from '../components/RelatedTools.astro';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import '../tools/state-machine/style.css';
+import { diagramSvg } from '../tools/state-machine/diagram';
+import { HOW } from '../tools/state-machine/how';
+import { DEF_ID, SCENE, stateName } from '../tools/state-machine/scenes';
+import Theory from '../tools/state-machine/Theory.astro';
+import { evButtons, LONGEST_EVENT, LONGEST_STATE, menuHtml, pickerFace, sceneSvg } from '../tools/state-machine/view';
+
+const name = 'ステートマシン';
+const DEF = SCENE[DEF_ID];
+---
+<SiteLayout title={name} tool={{ id: 'state-machine', name }}>
+  <PageTitle title={name}>信号機・踏切・自動販売機など身の回りの機械を、状態と遷移で表します。入力のボタンか絵の中の部品を押すと、場面が動き、状態遷移図の今の状態とたどった矢印が光ります。</PageTitle>
+
+  <div class="tgrid sm-grid" id="sm">
+    <Panel hid="hd-scn" title="場面" class="sm-a-scn" fixed>
+      <div slot="aux" class="sm-tgs">
+        <LedToggle id="sm-auto" label="自動" on title="入力を自動で押す（手で押すと切れる）" />
+        <LedToggle id="sm-snd" label="音" on title="ページで最初に操作したときから鳴る" />
+      </div>
+      <div class="sm-pk">
+        <button type="button" class="sm-pkb" id="sm-pick" aria-expanded="false" aria-controls="sm-menu" aria-label="場面を選ぶ" set:html={pickerFace(DEF)} />
+        <div class="sm-menu" id="sm-menu" role="group" aria-label="場面" hidden set:html={menuHtml(DEF)} />
+      </div>
+      {/* 場面を選び直すと絵が替わる（どの場面も同じ大きさ） */}
+      <div class={`sm-scn sc-${DEF.id}`} id="sm-scn" set:html={sceneSvg(DEF)} />
+      <style id="sm-scss" is:inline set:html={DEF.css ?? ''}></style>
+      {/* 入力のボタンの数は場面で変わる（中身ごと入れ替わる） */}
+      <div class="sm-evs" id="sm-evs" data-shift="ok" set:html={evButtons(DEF)} />
+    </Panel>
+
+    <Panel hid="hd-sd" title="状態遷移図" class="sm-a-sd" fixed>
+      <span slot="aux" class="aux sm-lgd"><svg viewBox="0 0 26 8" aria-hidden="true"><path d="M1 4H20"/><path d="M19 1L25 4L19 7Z"/></svg>入力<svg viewBox="0 0 26 8" aria-hidden="true"><path class="d" d="M1 4H20"/><path d="M19 1L25 4L19 7Z"/></svg>時間</span>
+      {/* 図の縦横比は場面で少し違う（図そのものの大きさ） */}
+      <div class="sm-sdw" id="sm-sd" data-shift="ok" set:html={diagramSvg(DEF)} />
+      <div class="sbar sm-sbar" aria-live="polite">
+        <span>今の状態</span><b class="sm-now hw" id="sm-now" data-ph={LONGEST_STATE}>{stateName(DEF, DEF.states[0].id)}</b>
+        <span>入力</span><span class="sm-ev hw" id="sm-ev" data-ph={LONGEST_EVENT}>—</span>
+        <span class="sm-nc" id="sm-nc">変化なし</span>
+      </div>
+    </Panel>
+
+    <Panel hid="hd-how" title="しくみ" class="sm-a-how">
+      <HowSteps id="sm-how" steps={HOW.map(([h, fig, p]) => ({ h, fig, p }))} />
+    </Panel>
+
+    <Collapsible hid="hd-thy" title="動作原理と式">
+      <Theory />
+    </Collapsible>
+  </div>
+
+  <RelatedTools current="state-machine" />
+  <script>
+    import '../tools/state-machine/client';
+  </script>
+</SiteLayout>

@@ -30,6 +30,7 @@
   /* 虹の 6 色（赤から紫。プリズムとレンズのカードとしくみの絵） */
   --sp0:#d0342c;--sp1:#e0751a;--sp2:#c9a000;--sp3:#2f9e44;--sp4:#2f6fd0;--sp5:#7a4cc2;
   --wbw:#f2c48c;--wbn:#fbfcf8;--wbc:#a8c3ea;  /* 紙の色: 橙寄り・白・青寄り（ホワイトバランス） */
+  --svn:#4a535a;--svm:#5f6a71;  /* SVG テーマの図柄の夜の地と山（明るいテーマではほかのカードの線と同じ濃さ） */
   --rail:#23292e;
   --rail-2:#343c42;
   --rail-ink:#eef0eb;
@@ -54,6 +55,7 @@
     --ic-red:#e5483f;
     --sp0:#ff5a4f;--sp1:#ff9a3c;--sp2:#f2d030;--sp3:#5fd06a;--sp4:#4f9bff;--sp5:#a77bff;
     --wbw:#d9a66a;--wbn:#d6d9d3;--wbc:#8eaedc;
+    --svn:#121517;--svm:#283035;
     --rail:#0a0c0d;--rail-2:#20262a;--focus:#80acee;
   }
 }
@@ -67,6 +69,7 @@
   --ic-red:#e5483f;
   --sp0:#ff5a4f;--sp1:#ff9a3c;--sp2:#f2d030;--sp3:#5fd06a;--sp4:#4f9bff;--sp5:#a77bff;
   --wbw:#d9a66a;--wbn:#d6d9d3;--wbc:#8eaedc;
+  --svn:#121517;--svm:#283035;
   --rail:#0a0c0d;--rail-2:#20262a;--focus:#80acee;
 }
 
@@ -241,14 +244,16 @@ a.unit:hover h3{text-decoration:underline;text-decoration-color:var(--ink-3);tex
 .ic .t{stroke-width:1}.ic .w{stroke-width:3.5;stroke-linecap:butt}.ic .g{opacity:.45}
 .ic .fa{fill:var(--ch1);stroke:none}.ic .fb{fill:var(--ch2);stroke:none}.ic .fc{fill:var(--screen-ink);stroke:none;opacity:.75}
 .ic .fr{fill:var(--ic-red);stroke:none}
+/* 線と点の縁取り（地の色）。塗りの上でも線と点を見分けられるようにする（アンチエイリアス） */
+.ic .hl{stroke:var(--screen);stroke-width:5}.ic .hd{fill:var(--screen);stroke:none}
 /* 虹の 6 色の線（s0 赤〜s5 紫）・地で塗る面（fs）・回すつまみ（ka 塗り・kr 線）。プリズムとレンズ */
 .ic .s0{stroke:var(--sp0)}.ic .s1{stroke:var(--sp1)}.ic .s2{stroke:var(--sp2)}.ic .s3{stroke:var(--sp3)}.ic .s4{stroke:var(--sp4)}.ic .s5{stroke:var(--sp5)}
 .ic .fs{fill:var(--screen);stroke:var(--screen-ink)}.ic .ka{fill:var(--accent);stroke:none}.ic .kr{stroke:var(--accent)}
 /* 紙の色の塗り（w0 橙に転んだ・w1 橙寄り・w2 白・w3 青寄り・w4 青に転んだ）。ホワイトバランス */
 .ic .w0{fill:var(--sp1);stroke:none}.ic .w1{fill:var(--wbw);stroke:none}.ic .w2{fill:var(--wbn);stroke:none}.ic .w3{fill:var(--wbc);stroke:none}.ic .w4{fill:var(--sp4);stroke:none}
-/* SVG テーマのページの図柄は、サイトのテーマによらず明るい地と暗い地を並べる */
-.ic .pl{fill:#f4f5f1}.ic .pd{fill:#121517}.ic .il{stroke:#15191c}.ic .ih{stroke:#e6e8e4}
-.ic .sn{fill:#e8a020;stroke:none}.ic .sr{stroke:#e8a020}.ic .ml{fill:#dde2da;stroke:#15191c}.ic .md{fill:#283035;stroke:#e6e8e4}
+/* SVG テーマのページの図柄は、サイトのテーマによらず明るい地と暗い地を並べる。暗い地の濃さだけテーマで変える */
+.ic .pl{fill:#f4f5f1}.ic .pd{fill:var(--svn)}.ic .il{stroke:#15191c}.ic .ih{stroke:#e6e8e4}
+.ic .sn{fill:#e8a020;stroke:none}.ic .sr{stroke:#e8a020}.ic .ml{fill:#dde2da;stroke:#15191c}.ic .md{fill:var(--svm);stroke:#e6e8e4}
 .ic .mn{fill:#f3d77c;stroke:none}.ic .mn.g0{opacity:.13}.ic .sk{fill:#e6e8e4;stroke:none}
 .soon .ic *{stroke:var(--screen-ink);opacity:.4;stroke-dasharray:4 3}
 .u-meta{display:flex;align-items:center;gap:7px;margin:0 6px;font-size:12px;color:var(--ink-3)}

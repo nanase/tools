@@ -10,7 +10,7 @@
 import { rng } from '../guitar/body';
 import { panGains } from '../guitar/engine';
 import type { StrikeMsg } from './model';
-import { type Board, directPressure, F_TOP, hfPressure } from './soundboard';
+import { type Board, directPressure, F_TOP, hfPressure, RAD_LO_DB, RAD_LO_F } from './soundboard';
 import { KEY_HI, KEY_LO, KEYS } from './strings';
 
 /** 響板（AudioWorklet へ送れる形） */
@@ -252,6 +252,22 @@ function hp2(f: number, fs: number): number[] {
   return [n, -2 * n, n, 2 * (K * K - 1) * n, (1 - Math.SQRT2 * K + K * K) * n];
 }
 
+/** 低域の棚（RBJ の式、傾き S = 1。f より下を dB だけ増減する） */
+function lowShelf(f: number, dB: number, fs: number): number[] {
+  const A = 10 ** (dB / 40),
+    w = (2 * Math.PI * f) / fs,
+    cs = Math.cos(w),
+    sa = 2 * Math.sqrt(A) * (Math.sin(w) / Math.SQRT2),
+    a0 = A + 1 + (A - 1) * cs + sa;
+  return [
+    (A * (A + 1 - (A - 1) * cs + sa)) / a0,
+    (2 * A * (A - 1 - (A + 1) * cs)) / a0,
+    (A * (A + 1 - (A - 1) * cs - sa)) / a0,
+    (-2 * (A - 1 + (A + 1) * cs)) / a0,
+    (A + 1 + (A - 1) * cs - sa) / a0,
+  ];
+}
+
 /** 出力の 1 チャンネルぶんの、駒の力と響板の状態 */
 class Chan {
   sQr = new Float64Array(0);
@@ -263,6 +279,8 @@ class Chan {
   lp: Biquad[] = [];
   /** 直接の放射の経路の高域通過 */
   hp = new Biquad([0, 0, 0, 0, 0]);
+  /** 低い周波数の放射の弱まり */
+  lo = new Biquad([1, 0, 0, 0, 0]);
   readonly f = new Float64Array(128);
 }
 
@@ -343,6 +361,7 @@ export class Engine {
       c.hx = new Float64Array(L - 1 + 128);
       c.lp = [new Biquad(lp2(F_TOP, this.fs)), new Biquad(lp2(F_TOP, this.fs))];
       c.hp = new Biquad(hp2(d.dir[1], this.fs));
+      c.lo = new Biquad(lowShelf(RAD_LO_F, RAD_LO_DB, this.fs));
     });
   }
 
@@ -562,8 +581,9 @@ export class Engine {
     const { hp } = c,
       dg = this.dirG;
     for (let i = 0; i < len; i++) y[i] += dg * hp.step(f[i]);
-    const [l1, l2] = c.lp;
-    for (let i = 0; i < len; i++) out[off + i] += l2.step(l1.step(y[i]));
+    const [l1, l2] = c.lp,
+      { lo } = c;
+    for (let i = 0; i < len; i++) out[off + i] += lo.step(l2.step(l1.step(y[i])));
     if (P_REF !== 1) for (let i = 0; i < len; i++) out[off + i] /= P_REF;
   }
 }

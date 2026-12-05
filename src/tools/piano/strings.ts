@@ -82,6 +82,17 @@ export function lengthOf(key: number, t: PianoType): number {
 /** プレーン弦の外径 [m]（C8 の 0.775 mm から A♯2 の 1.125 mm へ太くする。Engelbrecht ら 1999 の表の範囲） */
 const plainD = (key: number) => (0.775 + ((1.125 - 0.775) * Math.min(62, KEY_HI - key)) / 62) * 1e-3;
 
+/**
+ * 巻弦の曲げ剛性の、芯線だけの値に対する倍率。巻線も曲げ剛性を少し受け持つ。ピアノの録音（Iowa 大学の
+ * Musical Instrument Samples）の部分音から求めた非調和性係数は、A0 で約 2.8 × 10⁻⁴、E1〜C2 で約 1.3〜1.6 × 10⁻⁴、
+ * G2 で約 1.3 × 10⁻⁴ と、芯線だけの値より低い弦ほど大きかった。強打の聴き比べで選んだ倍率は A0 で 2 倍で、
+ * G2 で 1 倍へ直線で戻す
+ */
+const WRAP_STIFF = 2,
+  WRAP_STIFF_KEY = 43;
+const wrapStiff = (key: number) =>
+  1 + (WRAP_STIFF - 1) * Math.min(1, Math.max(0, (WRAP_STIFF_KEY - key) / (WRAP_STIFF_KEY - KEY_LO)));
+
 /** 巻弦の芯線 [m] と張力の目安 [N]（低い弦ほど太く強く張る） */
 function woundDesign(key: number): { dc: number; T: number } {
   const u = (WOUND_HI - key) / (WOUND_HI - KEY_LO);
@@ -104,7 +115,7 @@ export function keyString(key: number, t: PianoType, f: number): KeyString {
     return { key, ns, L, d, dc: d, wound: false, mu, B, T: 4 * L * L * mu * f * f - (Math.PI ** 2 * B) / (L * L) };
   }
   const { dc, T } = woundDesign(key),
-    B = (STEEL.E * Math.PI * dc ** 4) / 64,
+    B = ((STEEL.E * Math.PI * dc ** 4) / 64) * wrapStiff(key),
     mu = (T + (Math.PI ** 2 * B) / (L * L)) / (4 * L * L * f * f),
     d = Math.sqrt(dc * dc + (mu / q - STEEL.rho * dc * dc) / (WRAP_FILL * COPPER.rho));
   return { key, ns, L, d, dc, wound: true, mu, B, T };

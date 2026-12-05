@@ -51,6 +51,23 @@ const KAPPA = 0.15;
 const FB = 1500;
 /** モードの損失係数（Ege・Boutillon・Rébillat 2013: 数 kHz まで 2 % ± 1 %、周波数による系統的な変化はない） */
 const ETA = 0.02;
+/**
+ * 低い周波数の放射の弱まり: 低域の棚の境目の周波数 [Hz] と、それより下の増減 [dB]。グランドピアノの響板は
+ * 囲いのない板なので、低い周波数では表と裏の音が縁を回り込んで打ち消し合い、Maidanik の式（板の周りを
+ * 無限の壁で囲った板）より音が弱い。量はピアノの録音との聴き比べで選んだ（強打の低音は 80 Hz・−8 dB、
+ * mf と中音は 150 Hz・−12 dB が録音に近く、その間を取った）
+ */
+export const RAD_LO_F = 110,
+  RAD_LO_DB = -10;
+/** 低い周波数の放射の弱まりの応答（低域の棚のアナログの式。音を作る部分は双 1 次変換した同じ棚を使う） */
+export function radLo(f: number): Cx {
+  const A = 10 ** (RAD_LO_DB / 40),
+    x = f / RAD_LO_F,
+    q = Math.SQRT2 * Math.sqrt(A),
+    num = C.cx(A - x * x, q * x),
+    den = C.cx(1 - A * x * x, q * x);
+  return C.scl(C.div(num, den), A);
+}
 /** 統計的なモードの上限 [Hz] */
 export const F_TOP = 1600;
 /** 音圧を求める距離 [m] */
@@ -283,5 +300,5 @@ export function pressure(b: Board, f: number): Cx {
   let p = C.cx(0);
   for (const m of b.modes) p = C.add(p, C.scl(yMode(m, w), m.G));
   p = C.add(p, C.scl(directWeight(b, f), directPressure(b)));
-  return C.add(C.scl(p, lrLow(f)), C.cx(hfPressure(b, f)));
+  return C.add(C.scl(C.mul(p, radLo(f)), lrLow(f)), C.cx(hfPressure(b, f)));
 }
