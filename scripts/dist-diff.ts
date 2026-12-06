@@ -10,7 +10,17 @@
  * 終了コードは、差がなければ 0、あれば 1、使い方の誤りは 2。
  */
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -22,6 +32,11 @@ function usage(msg?: string): never {
   if (msg) console.error(msg);
   console.error('使い方:\n  bun run dist-diff save <保存先>\n  bun run dist-diff <前> [後=dist] [--lines N]');
   process.exit(2);
+}
+
+/** dir がフォルダでなければ使い方の誤りとして止める（想定外の例外が終了コード 1 になるのを避ける） */
+function needDir(label: string, dir: string): void {
+  if (!statSync(dir).isDirectory()) usage(`${label}がフォルダではありません: ${dir}`);
 }
 
 /** root の下の .html の相対パス（/ 区切り・並べ替え済み） */
@@ -41,27 +56,42 @@ function listHtml(root: string): string[] {
 function save(dest: string) {
   const files = listHtml(DIST);
   if (files.length === 0) usage('dist に HTML がありません。先に bun run build を打ってください');
-  if (existsSync(dest) && readdirSync(dest).length > 0) usage(`保存先が空ではありません: ${dest}`);
+  if (existsSync(dest)) {
+    needDir('保存先', dest);
+    if (readdirSync(dest).length > 0) usage(`保存先が空ではありません: ${dest}`);
+  }
   for (const f of files) {
     const to = join(dest, f);
     mkdirSync(dirname(to), { recursive: true });
-    writeFileSync(to, readFileSync(join(DIST, f)));
+    copyFileSync(join(DIST, f), to);
   }
   console.log(`HTML ${files.length} 枚を ${dest} へ写しました`);
 }
 
 /** 整形した 2 つの文章の差分（git diff --no-index）の本体部分。@@ から先 */
-function diffBody(tmp: string, rel: string, a: string, b: string): string[] {
-  const pa = join(tmp, 'a'),
-    pb = join(tmp, 'b');
-  writeFileSync(pa, foldForDiff(a));
-  writeFileSync(pb, foldForDiff(b));
-  const r = spawnSync('git', ['diff', '--no-index', '--no-color', '-U1', 'a', 'b'], {
+function diffBody(tmp: string, a: string, b: string): string[] {
+  const fa = foldForDiff(a),
+    fb = foldForDiff(b);
+  if (fa === fb) return ['(タグの間の空白だけの差)'];
+  /* 末尾の改行がないと git が「No newline at end of file」を足す */
+  writeFileSync(
+    join(tmp, 'a'),
+    `${fa}
+`,
+  );
+  writeFileSync(
+    join(tmp, 'b'),
+    `${fb}
+`,
+  );
+  const r = spawnSync('git', ['diff', '--no-index', '--no-ext-diff', '--no-color', '-U1', 'a', 'b'], {
     cwd: tmp,
     encoding: 'utf8',
     maxBuffer: 1 << 28,
   });
-  if (r.error) return [`(git が使えないため差分を出せません: ${rel})`];
+  if (r.error) return [`(git で差分を出せません: ${r.error.message})`];
+  if (r.status !== 0 && r.status !== 1)
+    return [`(git が失敗しました: 終了コード ${r.status} ${(r.stderr ?? '').trim()})`];
   const lines = (r.stdout ?? '').split(/\r?\n/);
   const at = lines.findIndex((l) => l.startsWith('@@'));
   return at < 0 ? lines : lines.slice(at).filter((l) => l !== '');
@@ -73,6 +103,7 @@ function compare(before: string, after: string, maxLines: number): number {
     ['後', after],
   ] as const) {
     if (!existsSync(dir)) usage(`${name}のフォルダがありません: ${dir}`);
+    needDir(name, dir);
   }
   const fb = new Set(listHtml(before)),
     fa = new Set(listHtml(after));
@@ -97,7 +128,7 @@ function compare(before: string, after: string, maxLines: number): number {
           continue;
         }
         changed++;
-        const body = diffBody(tmp, f, a, b);
+        const body = diffBody(tmp, a, b);
         console.log(`── 差分 ${f}`);
         for (const l of body.slice(0, maxLines)) console.log(l.length > 400 ? `${l.slice(0, 400)} …` : l);
         if (body.length > maxLines) console.log(`… 残り ${body.length - maxLines} 行（--lines で増やせます）`);

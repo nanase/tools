@@ -120,7 +120,7 @@ bun run dist-diff ../before         # 保存先と dist を比べる
 ```
 
 - 差がなければ終了コード 0、あれば 1
-- 差のある HTML ごとに、変わった行を 40 行まで出す。`--lines 100` で増やす
+- 差のある HTML ごとに、差分を 40 行まで出す（前後 1 行の文脈を含む）。`--lines 100` で増やす
 - 前と後の両方に、`save` で写したフォルダを渡してもよい（`bun run dist-diff <前> <後>`）
 - 仕組みは [scripts/dist-normalize.ts](scripts/dist-normalize.ts) と [scripts/dist-diff.ts](scripts/dist-diff.ts) にある
 
