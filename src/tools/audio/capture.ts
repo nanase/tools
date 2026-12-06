@@ -189,7 +189,7 @@ export class AudioIn {
     this.run = false;
     if (v === 'mic') this.monOn = false;
     this.last = perfNow();
-    this.syncMon();
+    void this.syncMon();
     this.onChange();
   }
 
@@ -208,7 +208,7 @@ export class AudioIn {
     } else {
       this.run = !this.run;
       this.last = perfNow();
-      this.syncMon();
+      void this.syncMon();
     }
     this.onChange();
   }
@@ -244,7 +244,7 @@ export class AudioIn {
     this.mic = { st, node };
     this.run = true;
     this.micMsg = '';
-    this.syncMon();
+    void this.syncMon();
   }
   private micStop(): void {
     if (!this.mic) return;
@@ -298,7 +298,7 @@ export class AudioIn {
     n.start(0, off);
     this.t0 = g.ac.currentTime - off;
     Object.assign(this, { node: n, playing: true, run: true });
-    this.syncMon();
+    void this.syncMon();
   }
   private pause(): void {
     if (!this.node) return;
@@ -317,7 +317,7 @@ export class AudioIn {
   }
   setVol(db: number): void {
     this.vol = db;
-    this.syncMon();
+    void this.syncMon();
   }
   /** テスト信号の条件が変わった */
   testChanged(): void {

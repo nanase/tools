@@ -200,7 +200,7 @@ async function selectEclipse(id: string, keepT = false): Promise<void> {
   corona = makeCorona(e.entry.year * 400 + e.entry.month * 31 + e.entry.day + 7, sunAxisPA(e.entry.jd), activityOf(yr));
   local(keepT);
   dirty.list = true;
-  loadSaros();
+  void loadSaros();
   later();
 }
 
