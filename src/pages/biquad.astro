@@ -21,7 +21,7 @@ import Credits from '../tools/spatial-audio/Credits.astro';
 const name = '双2次フィルタ';
 const row = (ks: string[]) => PARAMS.filter((d) => ks.includes(d.k));
 const t0 = TYPES[0];
-/* 同じカテゴリ（準備中を含む）の後ろに、ほかのカテゴリの公開中のツールを並べる */
+/* 同じカテゴリの後ろに、ほかのカテゴリのツールを並べる */
 ---
 <SiteLayout title={name} tool={{ id: 'biquad', name }} note="係数と特性は倍精度の数値計算による参考値です。">
   <PageTitle title={name}>双2次フィルタ（バイクアッドフィルタ）の係数を、フィルタの種類・カットオフ周波数・Q・増幅量・サンプリング周波数から求めます。周波数特性とインパルス応答を描き、ノイズ・楽器・自然の音・声や手持ちの音のファイルに掛けた音も聞けます。</PageTitle>

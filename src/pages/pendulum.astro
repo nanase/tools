@@ -29,7 +29,7 @@ import {
 import Theory from '../tools/pendulum/Theory.astro';
 
 const name = '倒立振子';
-/* 同じカテゴリ（準備中を含む）の後ろに、ほかのカテゴリの公開中のツールを並べる */
+/* 同じカテゴリの後ろに、ほかのカテゴリのツールを並べる */
 /** 定義の一覧から、キーの順に行を取り出す */
 const pick = (L: readonly ParamDef[], ks: readonly string[]) =>
   ks.map((k) => {

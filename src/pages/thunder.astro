@@ -26,7 +26,7 @@ import Theory from '../tools/thunder/Theory.astro';
 import { TERRAINS } from '../tools/thunder/terrain';
 
 const name = '雷鳴';
-/* 同じカテゴリ（準備中を含む）の後ろに、ほかのカテゴリの公開中のツールを並べる */
+/* 同じカテゴリの後ろに、ほかのカテゴリのツールを並べる */
 ---
 <SiteLayout title={name} tool={{ id: 'thunder', name }} note="放電路は乱数で作った模型で、エネルギーと音になる割合は文献の値の 1 つです。大きさは同じ雷を 1 km 先で聞いたときとの差だけを出します。">
   <PageTitle title={name}>稲妻の放電路の衝撃波を再現し、雷鳴として試聴できます。</PageTitle>

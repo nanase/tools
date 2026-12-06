@@ -18,7 +18,7 @@ import Theory from '../tools/pid/Theory.astro';
 const name = 'PID制御';
 const GRID = gridSvg(ROWS);
 const SVB = `-66 -14 482 ${ROWS * 40 + 40}`;
-/* 同じカテゴリ（準備中を含む）の後ろに、ほかのカテゴリの公開中のツールを並べる */
+/* 同じカテゴリの後ろに、ほかのカテゴリのツールを並べる */
 ---
 <SiteLayout title={name} tool={{ id: 'pid', name }} note="シミュレーション結果は簡略化したモデルによる参考値です。">
   <PageTitle title={name}>流れのある川で、ボートを目標のブイへ動かして留める PID 制御のシミュレーションです。計算のモードでは 100 秒のステップ応答をすぐ見比べられ、ライブのモードではブイを動かしたりボートを押したりして、PID が立て直す様子を見られます。</PageTitle>
