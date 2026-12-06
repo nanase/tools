@@ -12,6 +12,8 @@ Astro と TypeScript で作っています。UI のフレームワークは使�
 | `bun run check` | 型を検査する（astro check） |
 | `bun run lint` | Biome で検査する。`lint:fix` で直す |
 | `bun run test` | Vitest でテストする |
+| `bun run coverage` | テストの網羅率を測る |
+| `bun run dist-diff` | ビルドした HTML を前後で比べる |
 
 Astro と Vitest は mise が入れた Node で動きます。版は `.mise.toml` で決まります。PATH にほかの版の Node があっても使わず、版が違えば止まります。仕組みは [scripts/node.ts](scripts/node.ts) にあります。
 
@@ -92,6 +94,35 @@ bun run layout-shift --width 360 pcm # 幅を 1 つにする（既定は 360 と
   - `data-shift="ok"` を付けた要素の中。付けるときは理由をコメントに書く
     - 入力した文字の長さで決まる欄や、絞り込みなどの切り替えで中身ごと入れ替わる表に付ける
 - 仕組みは [scripts/layout-shift.ts](scripts/layout-shift.ts) にある
+
+## 網羅率
+
+テストが `src/**/*.ts` のどの行を通ったかを測ります。`bun run test` は測らないので、速さは変わりません。
+
+```sh
+bun run coverage
+```
+
+- 3 分ほどかかる。計算の重い試験が遅くなるので、並列の数を半分にして、試験の制限時間を延ばしてある
+- 画面に出るのは全体の割合
+- 1 ファイルずつの割合は `coverage/index.html` を開いて見る。`coverage/coverage-summary.json` にも出る
+- `.astro` の中のスクリプトは数えない
+
+## 出力 HTML の比較
+
+リファクタリングでページの出力が変わっていないことを、ビルドした HTML で確かめます。`_astro/` のファイル名のハッシュは現れた順の番号に直してから比べるので、同じソースなら差は 0 になります。見るのは HTML だけで、JS・CSS・画像は比べません。
+
+```sh
+git switch main && bun run build
+bun run dist-diff save ../before    # 変更前の HTML を写す。保存先は空か、まだないフォルダ
+git switch <作業のブランチ> && bun run build
+bun run dist-diff ../before         # 保存先と dist を比べる
+```
+
+- 差がなければ終了コード 0、あれば 1
+- 差のある HTML ごとに、差分を 40 行まで出す（前後 1 行の文脈を含む）。`--lines 100` で増やす
+- 前と後の両方に、`save` で写したフォルダを渡してもよい（`bun run dist-diff <前> <後>`）
+- 仕組みは [scripts/dist-normalize.ts](scripts/dist-normalize.ts) と [scripts/dist-diff.ts](scripts/dist-diff.ts) にある
 
 ## 共有の画像
 
