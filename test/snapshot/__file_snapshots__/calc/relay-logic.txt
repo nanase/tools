@@ -1,0 +1,1177 @@
+## circuits/定義と札
+{
+  defs: [
+    "and basic AND／直列 ins[A/A/rel// B/B/rel//] rungs1 loads[lamp:ランプ] speed- delay- init{\"A\":1} net3dd049f7b3",
+    "or basic OR／並列 ins[A/A/rel// B/B/rel//] rungs1 loads[lamp:ランプ] speed- delay- init{} net09a4e96d49",
+    "not basic NOT／動作で開く接点 ins[A/A/rel//] rungs1 loads[lamp:ランプ] speed- delay- init{} net6997093e86",
+    "nand basic NAND／動作で開く接点の並列 ins[A/A/rel// B/B/rel//] rungs1 loads[lamp:ランプ] speed- delay- init{} net4a0518fa29",
+    "nor basic NOR／動作で開く接点の直列 ins[A/A/rel// B/B/rel//] rungs1 loads[lamp:ランプ] speed- delay- init{} nete63d1f59f1",
+    "xor basic XOR／切り替えの接点 2 組 ins[A/A/rel// B/B/rel//] rungs1 loads[lamp:ランプ] speed- delay- init{} netcd322408a0",
+    "xnor basic XNOR／切り替えの接点 2 組 ins[A/A/rel// B/B/rel//] rungs1 loads[lamp:ランプ] speed- delay- init{} net79e2d2a216",
+    "and3 basic 3 入力 AND／3 個の直列 ins[A/A/rel// B/B/rel// C/C/rel//] rungs1 loads[lamp:ランプ] speed- delay- init{} net600d125bdf",
+    "or3 basic 3 入力 OR／3 個の並列 ins[A/A/rel// B/B/rel// C/C/rel//] rungs1 loads[lamp:ランプ] speed- delay- init{} netce0930f9a9",
+    "maj comb 多数決／2 個以上で点灯 ins[A/A/rel// B/B/rel// C/C/rel//] rungs1 loads[lamp:ランプ] speed- delay- init{} nete1015b66f8",
+    "stairs comb 階段の照明／3 路スイッチの代わりに切り替えの接点 2 個 ins[F1/1 階/rel/F1/ F2/2 階/rel/F2/] rungs1 loads[lamp:照明] speed- delay- init{} net11e6b405ff",
+    "half comb 半加算器／和と繰り上がり ins[A/A/rel// B/B/rel//] rungs2 loads[lamp:和 lamp:繰り上がり] speed- delay- init{} net2f19e3f0d8",
+    "full comb 全加算器／C は下の桁からの繰り上がり ins[A/A/rel// B/B/rel// C/C/rel//] rungs2 loads[lamp:和 lamp:繰り上がり] speed- delay- init{} net5b77c8044f",
+    "mux comb マルチプレクサ／S の切り替えの接点で D0 か D1 ins[D0/D0/rel// D1/D1/rel// S/S/rel//] rungs1 loads[lamp:出力] speed- delay- init{} net081b888365",
+    "deco comb デコーダ／切り替えの接点 3 個で 4 本に ins[A/A/rel// B/B/rel//] rungs1 loads[lamp:AB 00 lamp:AB 01 lamp:AB 10 lamp:AB 11] speed- delay- init{} netba7ba64860",
+    "eq comb 一致／2 桁の A と B が同じで点灯 ins[A1/A1/rel// A0/A0/rel// B1/B1/rel// B0/B0/rel//] rungs1 loads[lamp:一致] speed- delay- init{} neta7988027ce",
+    "parity comb パリティ／1 の数が奇数で点灯 ins[A/A/rel// B/B/rel// C/C/rel//] rungs1 loads[lamp:奇数] speed- delay- init{} net0f5a6ff020",
+    "rst seq 自己保持／リセット優先 ins[SET/セット/push//g RST/リセット/push//r] rungs2 loads[coil:R1 lamp:ランプ] speed- delay- init{} net0b31c2ad16",
+    "setp seq セット優先の自己保持／セット優先 ins[SET/セット/push//g RST/リセット/push//r] rungs2 loads[coil:R1 lamp:ランプ] speed- delay- init{} netd20aa698c5",
+    "il seq インターロック／正転と逆転は同時に入らない ins[FW/正転/push//g RV/逆転/push//b STP/停止/push//r] rungs4 loads[coil:R1 coil:R2 lamp:正転中 lamp:逆転中] speed- delay- init{} net89b78432a7",
+    "buzz seq ブザー／動作で開く自分の接点で発振 ins[RUN/動作/sw//] rungs2 loads[coil:R1 lamp:ランプ] speed0.05 delay- init{\"RUN\":1} nete573cdd8a7",
+    "tff seq T フリップフロップ／押すたびに入り切り ins[PB/押す/push//g] rungs3 loads[coil:R1 coil:R2 lamp:ランプ] speed- delay- init{} netd7f5dcd148",
+    "offd seq 遅れて切れる回路／コンデンサで電流が続く ins[PB/ボタン/push//g] rungs2 loads[coilC:R1 lamp:ランプ] speed- delay1500 init{} net1096c3214c"
+  ],
+  groups: [
+    ["basic", "基本ゲート"],
+    ["comb", "組み合わせ回路"],
+    ["seq", "順序回路"]
+  ]
+}
+
+## circuits/lbOf
+["F1", "F2", "A", "?"]
+
+## circuits/hint
+{
+  buzz: [
+    {
+      hint: "接点が閉じてコイルに電流",
+      inp: {
+        RUN: 1
+      }
+    },
+    {
+      hint: "",
+      inp: {
+        RUN: 0
+      }
+    }
+  ],
+  il: [
+    {
+      hint: "",
+      inp: {
+        FW: 1
+      }
+    },
+    {
+      hint: "R1 が動作中のため R2 は入らない",
+      inp: {
+        FW: 0,
+        RV: 1
+      }
+    },
+    {
+      hint: "",
+      inp: {
+        RV: 0,
+        STP: 1
+      }
+    }
+  ],
+  offd: [
+    {
+      hint: "コンデンサを充電する電流",
+      inp: {
+        PB: 1
+      }
+    },
+    {
+      hint: "コンデンサからコイルに電流",
+      inp: {
+        PB: 0
+      }
+    }
+  ],
+  rst: [
+    {
+      hint: "",
+      inp: {
+        SET: 1
+      }
+    },
+    {
+      hint: "R1 自身の接点を通る電流",
+      inp: {
+        SET: 0
+      }
+    },
+    {
+      hint: "両方押すとリセットが優先",
+      inp: {
+        RST: 1,
+        SET: 1
+      }
+    },
+    {
+      hint: "",
+      inp: {
+        RST: 0,
+        SET: 0
+      }
+    }
+  ],
+  setp: [
+    {
+      hint: "両方押すとセットが優先",
+      inp: {
+        RST: 1,
+        SET: 1
+      }
+    },
+    {
+      hint: "R1 自身の接点を通る電流",
+      inp: {
+        RST: 0,
+        SET: 0
+      }
+    }
+  ],
+  tff: [
+    {
+      hint: "押している間 R1 は変わらない",
+      inp: {
+        PB: 1
+      }
+    },
+    {
+      hint: "R1 は次に押したときの R2",
+      inp: {
+        PB: 0
+      }
+    }
+  ]
+}
+
+## net/buildCircuit 全回路の形
+{
+  and: "E11:ed4ecc21c9 D11:2186151c64 W324 H230 top128 cols2 94,190→104,190 bat94,190 J0 O0 L0:097cc295cf",
+  and3: "E13:036fa8a428 D13:39b24083de W474 H230 top128 cols3 94,190→104,190 bat94,190 J0 O0 L0:097cc295cf",
+  buzz: "E18:666bdfa02c D18:83053659d1 W316 H326 top164 cols1 94,286→104,286 bat94,286 J2 O0 L0:66a40c59c0",
+  deco: "E32:dd6a42d942 D29:bbd7c383da W348 H432 top128 cols2 94,392→104,392 bat94,392 J3 O0 L1:4782efbe49",
+  eq: "E39:123f14a673 D33:bdd2d6fc48 W664 H312 top128 cols4 94,272→104,272 bat94,272 J2 O2 L2:2902493e97",
+  full: "E58:ae62fe2358 D53:52daf601f8 W532 H514 top128 cols3 94,474→104,474 bat94,474 J9 O1 L4:711c1ce5b5",
+  half: "E32:65387a4707 D29:6baf968db7 W418 H372 top128 cols2 94,332→104,332 bat94,332 J3 O1 L1:81d3787421",
+  il: "E52:4761ebf973 D52:3176cf7cd0 W474 H610 top164 cols3 94,570→104,570 bat94,570 J10 O0 L1:3f8db649bc",
+  maj: "E27:3b6bf4eda4 D27:1e5cde6a31 W474 H372 top128 cols3 94,332→104,332 bat94,332 J4 O0 L2:f10862046d",
+  mux: "E17:bea71f87f8 D16:dd8bfb8c38 W474 H312 top128 cols3 94,272→104,272 bat94,272 J1 O0 L0:bb62143cfd",
+  nand: "E16:cb4bff7b31 D16:627d997db3 W324 H312 top128 cols2 94,272→104,272 bat94,272 J2 O0 L0:2c3fb2aaec",
+  nor: "E11:02947a3282 D11:fd7b6963ea W324 H230 top128 cols2 94,190→104,190 bat94,190 J0 O0 L0:097cc295cf",
+  not: "E9:ea97d405a3 D9:8ba7a1bd06 W244 H230 top128 cols1 94,190→104,190 bat94,190 J0 O0 L0:097cc295cf",
+  offd: "E16:be471b5a8a D16:f719af4b3a W244 H386 top164 cols1 94,346→104,346 bat94,346 J2 O0 L0:9ebe563cda",
+  or: "E16:63b4911ca2 D16:511ac5009d W324 H312 top128 cols2 94,272→104,272 bat94,272 J2 O0 L0:2c3fb2aaec",
+  or3: "E21:08ed044c72 D21:675a634516 W474 H372 top128 cols3 94,332→104,332 bat94,332 J4 O0 L0:dcf3aa2e9f",
+  parity: "E33:83d1785378 D28:a10ec73b91 W532 H312 top128 cols3 94,272→104,272 bat94,272 J3 O1 L2:792b8c64fd",
+  rst: "E25:8f513f6160 D25:001a383142 W348 H408 top164 cols2 94,368→104,368 bat94,368 J4 O0 L0:73b90b64c2",
+  setp: "E25:493f8def3f D25:b770badf43 W348 H408 top164 cols2 94,368→104,368 bat94,368 J4 O0 L0:43230c3a09",
+  stairs: "E14:b9347d9ed7 D13:5e29812863 W408 H312 top128 cols2 94,272→104,272 bat94,272 J0 O0 L0:097cc295cf",
+  tff: "E45:a413b22a51 D45:397c755f15 W348 H550 top164 cols1 94,510→104,510 bat94,510 J8 O0 L4:0f4315a45e",
+  xnor: "E23:20bb0f15af D20:347927fb3b W418 H312 top128 cols2 94,272→104,272 bat94,272 J1 O1 L1:a95b58c02e",
+  xor: "E23:cd351d38b4 D20:ee29760165 W418 H312 top128 cols2 94,272→104,272 bat94,272 J1 O1 L1:2ae1005ea4"
+}
+
+## net/buildCircuit 入力なし・段なしの境目
+{
+  E: 11,
+  H: 142,
+  W: 316,
+  cols: 0,
+  top: 40
+}
+
+## net/定数
+{
+  IN_COL: 150,
+  IN_ROW: 96,
+  RELAY_BOX: [0, -59, 56, 44]
+}
+
+## net/loadsOn 真理値表 基本と組み合わせ
+{
+  and: ["00:0", "01:0", "10:0", "11:1"],
+  and3: ["000:0", "001:0", "010:0", "011:0", "100:0", "101:0", "110:0", "111:1"],
+  deco: ["00:1000", "01:0100", "10:0010", "11:0001"],
+  eq: [
+    "0000:1",
+    "0001:0",
+    "0010:0",
+    "0011:0",
+    "0100:0",
+    "0101:1",
+    "0110:0",
+    "0111:0",
+    "1000:0",
+    "1001:0",
+    "1010:1",
+    "1011:0",
+    "1100:0",
+    "1101:0",
+    "1110:0",
+    "1111:1"
+  ],
+  full: ["000:00", "001:10", "010:10", "011:01", "100:10", "101:01", "110:01", "111:11"],
+  half: ["00:00", "01:10", "10:10", "11:01"],
+  maj: ["000:0", "001:0", "010:0", "011:1", "100:0", "101:1", "110:1", "111:1"],
+  mux: ["000:0", "001:0", "010:0", "011:1", "100:1", "101:0", "110:1", "111:1"],
+  nand: ["00:1", "01:1", "10:1", "11:0"],
+  nor: ["00:1", "01:0", "10:0", "11:0"],
+  not: ["0:1", "1:0"],
+  or: ["00:0", "01:1", "10:1", "11:1"],
+  or3: ["000:0", "001:1", "010:1", "011:1", "100:1", "101:1", "110:1", "111:1"],
+  parity: ["000:0", "001:1", "010:1", "011:0", "100:1", "101:0", "110:0", "111:1"],
+  stairs: ["00:0", "01:1", "10:1", "11:0"],
+  xnor: ["00:1", "01:0", "10:0", "11:1"],
+  xor: ["00:0", "01:1", "10:1", "11:0"]
+}
+
+## net/loadsOn 順序回路の段の入力に理想の接点
+{
+  buzz: ["0:00", "1:10"],
+  il: ["000:0000", "001:0000", "010:0100", "011:0000", "100:1000", "101:0000", "110:1100", "111:0000"],
+  offd: ["0:00", "1:10"],
+  rst: ["00:00", "01:00", "10:10", "11:00"],
+  setp: ["00:00", "01:00", "10:10", "11:10"],
+  tff: ["0:100", "1:000"]
+}
+
+## net/conduct 通る辺と向き
+[
+  {
+    back: [],
+    fwd: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+    id: "and",
+    n: 11,
+    v: {
+      A: 1,
+      B: 1
+    }
+  },
+  {
+    back: [],
+    fwd: [],
+    id: "and",
+    n: 0,
+    v: {
+      A: 1,
+      B: 0
+    }
+  },
+  {
+    back: [],
+    fwd: [0, 2, 4, 6, 9, 12, 15, 16, 17, 18, 19, 20, 21, 22],
+    id: "xor",
+    n: 14,
+    v: {
+      A: 1,
+      B: 0
+    }
+  },
+  {
+    back: [],
+    fwd: [],
+    id: "xor",
+    n: 0,
+    v: {
+      A: 1,
+      B: 1
+    }
+  },
+  {
+    back: [],
+    fwd: [29, 30, 31, 32, 33, 34, 49, 50, 51, 52, 55, 56, 57],
+    id: "full",
+    n: 13,
+    v: {
+      A: 1,
+      B: 1,
+      C: 0
+    }
+  },
+  {
+    back: [9],
+    fwd: [0, 1, 4, 5, 7, 10, 11, 12, 13, 14, 15, 16],
+    id: "mux",
+    n: 13,
+    v: {
+      D0: 0,
+      D1: 1,
+      S: 1
+    }
+  },
+  {
+    back: [],
+    fwd: [0, 2, 4, 9, 11, 19, 20, 21, 25, 28, 29, 30, 31],
+    id: "deco",
+    n: 13,
+    v: {
+      A: 1,
+      B: 0
+    }
+  },
+  {
+    back: [6],
+    fwd: [0, 1, 3, 7, 8, 9, 10, 11, 12, 13],
+    id: "stairs",
+    n: 11,
+    v: {
+      F1: 0,
+      F2: 1
+    }
+  },
+  {
+    back: [],
+    fwd: [0, 2, 4, 6, 10, 14, 15, 16, 17, 19, 21, 23, 27, 31, 32, 33, 34, 35, 36, 37, 38],
+    id: "eq",
+    n: 21,
+    v: {
+      A0: 0,
+      A1: 1,
+      B0: 0,
+      B1: 1
+    }
+  }
+]
+
+## net/conduct 電池につながらない
+[]
+
+## net/ideal
+[
+  {
+    a: true,
+    b: false,
+    x: 1
+  },
+  {
+    a: false,
+    b: true,
+    x: 0
+  },
+  {
+    a: false,
+    b: true,
+    x: 0
+  }
+]
+
+## sim/基本回路を全部の入力で
+{
+  and: {
+    events: 18,
+    final: "t181 in[A1 B1] A:r1a x1 B:r1a x1 lit[ランプ] idle",
+    log: 38
+  },
+  and3: {
+    events: 27,
+    final: "t271 in[A1 B1 C1] A:r1a x1 B:r1a x1 C:r1a x1 lit[ランプ] idle",
+    log: 53
+  },
+  deco: {
+    events: 18,
+    final: "t181 in[A1 B1] A:r1a x1 B:r1a x1 lit[AB 11] idle",
+    log: 65
+  },
+  eq: {
+    events: 36,
+    final: "t361 in[A11 A01 B11 B01] A1:r1a x1 A0:r1a x1 B1:r1a x1 B0:r1a x1 lit[一致] idle",
+    log: 75
+  },
+  full: {
+    events: 27,
+    final: "t271 in[A1 B1 C1] A:r1a x1 B:r1a x1 C:r1a x1 lit[和,繰り上がり] idle",
+    log: 82
+  },
+  half: {
+    events: 18,
+    final: "t181 in[A1 B1] A:r1a x1 B:r1a x1 lit[繰り上がり] idle",
+    log: 57
+  },
+  maj: {
+    events: 27,
+    final: "t271 in[A1 B1 C1] A:r1a x1 B:r1a x1 C:r1a x1 lit[ランプ] idle",
+    log: 53
+  },
+  mux: {
+    events: 27,
+    final: "t271 in[D01 D11 S1] D0:r1a x1 D1:r1a x1 S:r1a x1 lit[出力] idle",
+    log: 71
+  },
+  nand: {
+    events: 18,
+    final: "t181 in[A1 B1] A:r1a x1 B:r1a x1 lit[] idle",
+    log: 36
+  },
+  nor: {
+    events: 18,
+    final: "t181 in[A1 B1] A:r1a x1 B:r1a x1 lit[] idle",
+    log: 36
+  },
+  not: {
+    events: 9,
+    final: "t91 in[A1] A:r1a x1 lit[] idle",
+    log: 22
+  },
+  or: {
+    events: 18,
+    final: "t181 in[A1 B1] A:r1a x1 B:r1a x1 lit[ランプ] idle",
+    log: 39
+  },
+  or3: {
+    events: 27,
+    final: "t271 in[A1 B1 C1] A:r1a x1 B:r1a x1 C:r1a x1 lit[ランプ] idle",
+    log: 53
+  },
+  parity: {
+    events: 27,
+    final: "t271 in[A1 B1 C1] A:r1a x1 B:r1a x1 C:r1a x1 lit[奇数] idle",
+    log: 71
+  },
+  stairs: {
+    events: 18,
+    final: "t181 in[F11 F21] F1:r1a x1 F2:r1a x1 lit[] idle",
+    log: 46
+  },
+  xnor: {
+    events: 18,
+    final: "t181 in[A1 B1] A:r1a x1 B:r1a x1 lit[ランプ] idle",
+    log: 47
+  },
+  xor: {
+    events: 18,
+    final: "t181 in[A1 B1] A:r1a x1 B:r1a x1 lit[] idle",
+    log: 46
+  }
+}
+
+## sim/AND の細かい動き
+{
+  events: 9,
+  final: "t52 in[A0 B1] A:r0b x0 B:r1a x1 lit[] idle",
+  kinds: ["A:on", "A:tick", "A:tick", "B:on", "B:tick", "B:tick", "A:off", "A:tick2", "A:tick2"],
+  log: [
+    "i:B@3=1",
+    "r:A@8.24=1",
+    "r:A@8.64=0",
+    "r:A@8.92=1",
+    "r:A@9.24=0",
+    "r:A@9.4=1",
+    "r:B@11.56=1",
+    "l:ランプ@11.56=1",
+    "r:B@11.96=0",
+    "l:ランプ@11.96=0",
+    "r:B@12.2=1",
+    "l:ランプ@12.2=1",
+    "r:B@12.48=0",
+    "l:ランプ@12.48=0",
+    "r:B@12.64=1",
+    "l:ランプ@12.64=1",
+    "i:A@32=0",
+    "r:A@33.6=0",
+    "l:ランプ@33.6=0"
+  ],
+  steps: ["t0 in[A1 B0] A:r0b x0 B:r0b x0 lit[]", "t3 in[A1 B0] A:d1b x0 B:r0b x0 lit[]", "t6 in[A1 B1] A:m1b x0.1013 B:d1b x0 lit[]", "t9 in[A1 B1] A:c1a x1 B:m1b x0.0611 lit[]", "t12 in[A1 B1] A:r1a x1 B:c1 x0.93 lit[]", "t32 in[A1 B1] A:r1a x1 B:r1a x1 lit[ランプ] idle", "t52 in[A0 B1] A:r0b x0 B:r1a x1 lit[] idle"]
+}
+
+## sim/XOR のリレーの音の出来事
+{
+  events: 12,
+  final: "t80 in[A0 B0] A:r0b x0 B:r0b x0 lit[] idle",
+  kinds: ["A:on", "A:tick", "A:tick", "B:on", "B:tick", "B:tick", "A:off", "A:tick2", "A:tick2", "B:off", "B:tick2", "B:tick2"],
+  log: [
+    "i:A@0=1",
+    "r:A@8.24=1",
+    "l:ランプ@8.24=1",
+    "r:A@8.64=0",
+    "l:ランプ@8.64=0",
+    "r:A@8.92=1",
+    "l:ランプ@8.92=1",
+    "r:A@9.24=0",
+    "l:ランプ@9.24=0",
+    "r:A@9.4=1",
+    "l:ランプ@9.4=1",
+    "i:B@20=1",
+    "l:ランプ@26.76=0",
+    "r:B@28.56=1",
+    "r:B@28.96=0",
+    "r:B@29.2=1",
+    "r:B@29.48=0",
+    "r:B@29.64=1",
+    "i:A@40=0",
+    "r:A@41.6=0",
+    "l:ランプ@43.84=1",
+    "l:ランプ@44.12=0",
+    "l:ランプ@44.32=1",
+    "l:ランプ@44.56=0",
+    "l:ランプ@44.68=1",
+    "i:B@60=0",
+    "r:B@61.6=0",
+    "l:ランプ@61.6=0"
+  ],
+  steps: ["t0 in[A0 B0] A:r0b x0 B:r0b x0 lit[]", "t20 in[A1 B0] A:r1a x1 B:r0b x0 lit[ランプ] idle", "t40 in[A1 B1] A:r1a x1 B:r1a x1 lit[] idle", "t60 in[A0 B1] A:r0b x0 B:r1a x1 lit[ランプ] idle", "t80 in[A0 B0] A:r0b x0 B:r0b x0 lit[] idle"]
+}
+
+## sim/自己保持 リセット優先
+{
+  events: 12,
+  final: "t240 in[SET0 RST0] R1:r0b x0 lit[] idle",
+  kinds: ["R1:on", "R1:tick", "R1:tick", "R1:off", "R1:tick2", "R1:tick2", "R1:on", "R1:tick", "R1:tick", "R1:off", "R1:tick2", "R1:tick2"],
+  log: [
+    "i:SET@0=1",
+    "r:R1@8.24=1",
+    "l:ランプ@8.24=1",
+    "r:R1@8.64=0",
+    "l:ランプ@8.64=0",
+    "r:R1@8.92=1",
+    "l:ランプ@8.92=1",
+    "r:R1@9.24=0",
+    "l:ランプ@9.24=0",
+    "r:R1@9.4=1",
+    "l:ランプ@9.4=1",
+    "i:SET@30=0",
+    "i:RST@60=1",
+    "r:R1@61.6=0",
+    "l:ランプ@61.6=0",
+    "i:RST@90=0",
+    "i:SET@120=1",
+    "r:R1@128.24=1",
+    "l:ランプ@128.24=1",
+    "r:R1@128.64=0",
+    "l:ランプ@128.64=0",
+    "r:R1@128.92=1",
+    "l:ランプ@128.92=1",
+    "r:R1@129.24=0",
+    "l:ランプ@129.24=0",
+    "r:R1@129.4=1",
+    "l:ランプ@129.4=1",
+    "i:RST@150=1",
+    "r:R1@151.6=0",
+    "l:ランプ@151.6=0",
+    "i:SET@180=0",
+    "i:RST@210=0"
+  ],
+  steps: ["t0 in[SET0 RST0] R1:r0b x0 lit[]", "t30 in[SET1 RST0] R1:r1a x1 lit[ランプ] idle", "t60 in[SET0 RST0] R1:r1a x1 lit[ランプ] idle", "t90 in[SET0 RST1] R1:r0b x0 lit[] idle", "t120 in[SET0 RST0] R1:r0b x0 lit[] idle", "t150 in[SET1 RST0] R1:r1a x1 lit[ランプ] idle", "t180 in[SET1 RST1] R1:r0b x0 lit[] idle", "t210 in[SET0 RST1] R1:r0b x0 lit[] idle", "t240 in[SET0 RST0] R1:r0b x0 lit[] idle"]
+}
+
+## sim/自己保持 セット優先
+{
+  events: 12,
+  final: "t210 in[SET0 RST1] R1:r0b x0 lit[] idle",
+  kinds: ["R1:on", "R1:tick", "R1:tick", "R1:off", "R1:tick2", "R1:tick2", "R1:on", "R1:tick", "R1:tick", "R1:off", "R1:tick2", "R1:tick2"],
+  log: [
+    "i:SET@0=1",
+    "r:R1@8.24=1",
+    "l:ランプ@8.24=1",
+    "r:R1@8.64=0",
+    "l:ランプ@8.64=0",
+    "r:R1@8.92=1",
+    "l:ランプ@8.92=1",
+    "r:R1@9.24=0",
+    "l:ランプ@9.24=0",
+    "r:R1@9.4=1",
+    "l:ランプ@9.4=1",
+    "i:SET@30=0",
+    "i:RST@60=1",
+    "r:R1@61.6=0",
+    "l:ランプ@61.6=0",
+    "i:RST@90=0",
+    "i:SET@120=1",
+    "r:R1@128.24=1",
+    "l:ランプ@128.24=1",
+    "r:R1@128.64=0",
+    "l:ランプ@128.64=0",
+    "r:R1@128.92=1",
+    "l:ランプ@128.92=1",
+    "r:R1@129.24=0",
+    "l:ランプ@129.24=0",
+    "r:R1@129.4=1",
+    "l:ランプ@129.4=1",
+    "i:RST@150=1",
+    "i:SET@180=0",
+    "r:R1@181.6=0",
+    "l:ランプ@181.6=0"
+  ],
+  steps: ["t0 in[SET0 RST0] R1:r0b x0 lit[]", "t30 in[SET1 RST0] R1:r1a x1 lit[ランプ] idle", "t60 in[SET0 RST0] R1:r1a x1 lit[ランプ] idle", "t90 in[SET0 RST1] R1:r0b x0 lit[] idle", "t120 in[SET0 RST0] R1:r0b x0 lit[] idle", "t150 in[SET1 RST0] R1:r1a x1 lit[ランプ] idle", "t180 in[SET1 RST1] R1:r1a x1 lit[ランプ] idle", "t210 in[SET0 RST1] R1:r0b x0 lit[] idle"]
+}
+
+## sim/インターロック
+{
+  events: 9,
+  final: "t245 in[FW0 RV1 STP0] R1:r1a x1 R2:r0b x0 lit[正転中] idle",
+  kinds: ["R1:on", "R1:tick", "R1:tick", "R1:off", "R1:tick2", "R1:tick2", "R1:on", "R1:tick", "R1:tick"],
+  log: [
+    "i:FW@0=1",
+    "r:R1@8.24=1",
+    "l:正転中@8.24=1",
+    "r:R1@8.64=0",
+    "l:正転中@8.64=0",
+    "r:R1@8.92=1",
+    "l:正転中@8.92=1",
+    "r:R1@9.24=0",
+    "l:正転中@9.24=0",
+    "r:R1@9.4=1",
+    "l:正転中@9.4=1",
+    "i:FW@30=0",
+    "i:RV@60=1",
+    "i:RV@90=0",
+    "i:STP@120=1",
+    "r:R1@121.6=0",
+    "l:正転中@121.6=0",
+    "i:STP@150=0",
+    "i:FW@180=1",
+    "r:R1@188.24=1",
+    "l:正転中@188.24=1",
+    "r:R1@188.64=0",
+    "l:正転中@188.64=0",
+    "r:R1@188.92=1",
+    "l:正転中@188.92=1",
+    "r:R1@189.24=0",
+    "l:正転中@189.24=0",
+    "r:R1@189.4=1",
+    "l:正転中@189.4=1",
+    "i:FW@210=0",
+    "i:RV@215=1"
+  ],
+  steps: ["t0 in[FW0 RV0 STP0] R1:r0b x0 R2:r0b x0 lit[]", "t30 in[FW1 RV0 STP0] R1:r1a x1 R2:r0b x0 lit[正転中] idle", "t60 in[FW0 RV0 STP0] R1:r1a x1 R2:r0b x0 lit[正転中] idle", "t90 in[FW0 RV1 STP0] R1:r1a x1 R2:r0b x0 lit[正転中] idle", "t120 in[FW0 RV0 STP0] R1:r1a x1 R2:r0b x0 lit[正転中] idle", "t150 in[FW0 RV0 STP1] R1:r0b x0 R2:r0b x0 lit[] idle", "t180 in[FW0 RV0 STP0] R1:r0b x0 R2:r0b x0 lit[] idle", "t210 in[FW1 RV0 STP0] R1:r1a x1 R2:r0b x0 lit[正転中] idle", "t215 in[FW0 RV0 STP0] R1:r1a x1 R2:r0b x0 lit[正転中] idle", "t245 in[FW0 RV1 STP0] R1:r1a x1 R2:r0b x0 lit[正転中] idle"]
+}
+
+## sim/T フリップフロップ 4 回押す
+{
+  events: 21,
+  final: "t240 in[PB0] R1:r0b x0 R2:r1a x1 lit[ランプ] idle",
+  kinds: [
+    "R1:on",
+    "R1:tick",
+    "R1:tick",
+    "R2:on",
+    "R2:tick",
+    "R2:tick",
+    "R1:off",
+    "R1:tick2",
+    "R1:tick2",
+    "R2:off",
+    "R2:tick2",
+    "R2:tick2",
+    "R1:on",
+    "R1:tick",
+    "R1:tick",
+    "R2:on",
+    "R2:tick",
+    "R2:tick",
+    "R1:off",
+    "R1:tick2",
+    "R1:tick2"
+  ],
+  log: [
+    "i:PB@0=1",
+    "i:PB@30=0",
+    "r:R1@38.24=1",
+    "r:R1@38.64=0",
+    "r:R1@38.92=1",
+    "r:R1@39.24=0",
+    "r:R1@39.4=1",
+    "i:PB@60=1",
+    "r:R2@68.56=1",
+    "l:ランプ@68.56=1",
+    "r:R2@68.96=0",
+    "l:ランプ@68.96=0",
+    "r:R2@69.2=1",
+    "l:ランプ@69.2=1",
+    "r:R2@69.48=0",
+    "l:ランプ@69.48=0",
+    "r:R2@69.64=1",
+    "l:ランプ@69.64=1",
+    "i:PB@90=0",
+    "r:R1@91.6=0",
+    "i:PB@120=1",
+    "r:R2@121.6=0",
+    "l:ランプ@121.6=0",
+    "i:PB@150=0",
+    "r:R1@158.24=1",
+    "r:R1@158.64=0",
+    "r:R1@158.92=1",
+    "r:R1@159.24=0",
+    "r:R1@159.4=1",
+    "i:PB@180=1",
+    "r:R2@188.56=1",
+    "l:ランプ@188.56=1",
+    "r:R2@188.96=0",
+    "l:ランプ@188.96=0",
+    "r:R2@189.2=1",
+    "l:ランプ@189.2=1",
+    "r:R2@189.48=0",
+    "l:ランプ@189.48=0",
+    "r:R2@189.64=1",
+    "l:ランプ@189.64=1",
+    "i:PB@210=0",
+    "r:R1@211.6=0"
+  ],
+  steps: ["t0 in[PB0] R1:r0b x0 R2:r0b x0 lit[]", "t30 in[PB1] R1:r0b x0 R2:r0b x0 lit[] idle", "t60 in[PB0] R1:r1a x1 R2:r0b x0 lit[] idle", "t90 in[PB1] R1:r1a x1 R2:r1a x1 lit[ランプ] idle", "t120 in[PB0] R1:r0b x0 R2:r1a x1 lit[ランプ] idle", "t150 in[PB1] R1:r0b x0 R2:r0b x0 lit[] idle", "t180 in[PB0] R1:r1a x1 R2:r0b x0 lit[] idle", "t210 in[PB1] R1:r1a x1 R2:r1a x1 lit[ランプ] idle", "t240 in[PB0] R1:r0b x0 R2:r1a x1 lit[ランプ] idle"]
+}
+
+## sim/ブザーの発振
+{
+  events: 207,
+  kinds: [
+    "R1:on",
+    "R1:tick",
+    "R1:tick",
+    "R1:off",
+    "R1:tick2",
+    "R1:tick2",
+    "R1:on",
+    "R1:tick",
+    "R1:tick",
+    "R1:off",
+    "R1:tick2",
+    "R1:tick2",
+    "R1:on",
+    "R1:tick",
+    "R1:tick",
+    "R1:off"
+  ],
+  log: [
+    "r:R1@8.24=1",
+    "l:ランプ@8.24=1",
+    "r:R1@8.64=0",
+    "l:ランプ@8.64=0",
+    "r:R1@8.92=1",
+    "l:ランプ@8.92=1",
+    "r:R1@9.24=0",
+    "l:ランプ@9.24=0",
+    "r:R1@9.4=1",
+    "l:ランプ@9.4=1",
+    "r:R1@11.28=0",
+    "l:ランプ@11.28=0",
+    "r:R1@22.76=1",
+    "l:ランプ@22.76=1",
+    "r:R1@23.16=0",
+    "l:ランプ@23.16=0"
+  ],
+  n: 207,
+  nLog: 422,
+  steps: ["t0 in[RUN1] R1:r0b x0 lit[]", "t400 in[RUN1] R1:m1 x0.8432 lit[]", "t500 in[RUN0] R1:r0b x0 lit[] idle", "t600 in[RUN1] R1:m0 x0.4794 lit[]"]
+}
+
+## sim/遅れて切れる回路
+{
+  events: 9,
+  final: "t2390 in[PB1] R1:r1a x1 q0.5794 ic0.4206 lit[ランプ]",
+  kinds: ["R1:on", "R1:tick", "R1:tick", "R1:off", "R1:tick2", "R1:tick2", "R1:on", "R1:tick", "R1:tick"],
+  log: [
+    "i:PB@0=1",
+    "r:R1@8.24=1",
+    "l:ランプ@8.24=1",
+    "r:R1@8.64=0",
+    "l:ランプ@8.64=0",
+    "r:R1@8.92=1",
+    "l:ランプ@8.92=1",
+    "r:R1@9.24=0",
+    "l:ランプ@9.24=0",
+    "r:R1@9.4=1",
+    "l:ランプ@9.4=1",
+    "i:PB@500=0",
+    "r:R1@2001.6=0",
+    "l:ランプ@2001.6=0",
+    "i:PB@2300=1",
+    "r:R1@2308.24=1",
+    "l:ランプ@2308.24=1",
+    "r:R1@2308.64=0",
+    "l:ランプ@2308.64=0",
+    "r:R1@2308.92=1",
+    "l:ランプ@2308.92=1",
+    "r:R1@2309.24=0",
+    "l:ランプ@2309.24=0",
+    "r:R1@2309.4=1",
+    "l:ランプ@2309.4=1",
+    "i:PB@2350=0",
+    "i:PB@2360=1"
+  ],
+  steps: ["t0 in[PB0] R1:r0b x0 q0 ic0 lit[]", "t100 in[PB1] R1:r1a x1 q0.4866 ic0.5134 lit[ランプ]", "t500 in[PB1] R1:r1a x1 q0.9643 ic0.0357 lit[ランプ]", "t700 in[PB0] R1:d0a x1 q0.8214 ic-0.8214 lit[ランプ]", "t1500 in[PB0] R1:d0a x1 q0.4325 ic-0.4325 lit[ランプ]", "t2300 in[PB0] R1:r0b x0 q0.2885 ic0 lit[] idle", "t2350 in[PB1] R1:r1a x1 q0.4902 ic0.5098 lit[ランプ]", "t2360 in[PB0] R1:d0a x1 q0.4863 ic-0.4863 lit[ランプ]", "t2390 in[PB1] R1:r1a x1 q0.5794 ic0.4206 lit[ランプ]"]
+}
+
+## sim/settle と idle
+{
+  a: false,
+  b: false,
+  c: {
+    idle: false,
+    t: 5
+  },
+  d: {
+    idle: true,
+    lit: 1,
+    t: 10
+  }
+}
+
+## sim/set 同じ値と初期値
+{
+  inp: {
+    A: 1,
+    B: 0
+  },
+  log: []
+}
+
+## svg/circuitSvg 全回路
+{
+  and: "3566 chars sha dc831944957e \"<svg viewBox=\\\"0 0 324 230\\\" class=\\\"ry-ckt\\\" role=\\\"group\\\" aria-label=\\\"ANDの回路\\\" style\"",
+  and3: "4920 chars sha 3bbc8831968c \"<svg viewBox=\\\"0 0 474 230\\\" class=\\\"ry-ckt\\\" role=\\\"group\\\" aria-label=\\\"3 入力 ANDの回路\\\" \"",
+  buzz: "3287 chars sha 82187a8270a7 \"<svg viewBox=\\\"0 0 316 326\\\" class=\\\"ry-ckt\\\" role=\\\"group\\\" aria-label=\\\"ブザーの回路\\\" style\"",
+  deco: "5857 chars sha be91101eceb8 \"<svg viewBox=\\\"0 0 348 432\\\" class=\\\"ry-ckt\\\" role=\\\"group\\\" aria-label=\\\"デコーダの回路\\\" styl\"",
+  eq: "8521 chars sha 7bd53720459e \"<svg viewBox=\\\"0 0 664 312\\\" class=\\\"ry-ckt\\\" role=\\\"group\\\" aria-label=\\\"一致の回路\\\" style=\"",
+  full: "10206 chars sha b414f9225e41 \"<svg viewBox=\\\"0 0 532 514\\\" class=\\\"ry-ckt\\\" role=\\\"group\\\" aria-label=\\\"全加算器の回路\\\" styl\"",
+  half: "5920 chars sha e379cce4e560 \"<svg viewBox=\\\"0 0 418 372\\\" class=\\\"ry-ckt\\\" role=\\\"group\\\" aria-label=\\\"半加算器の回路\\\" styl\"",
+  il: "8747 chars sha ea09508c4b7b \"<svg viewBox=\\\"0 0 474 610\\\" class=\\\"ry-ckt\\\" role=\\\"group\\\" aria-label=\\\"インターロックの回路\\\" s\"",
+  maj: "6636 chars sha 6cc642fc0a26 \"<svg viewBox=\\\"0 0 474 372\\\" class=\\\"ry-ckt\\\" role=\\\"group\\\" aria-label=\\\"多数決の回路\\\" style\"",
+  mux: "5201 chars sha 011fca38cce4 \"<svg viewBox=\\\"0 0 474 312\\\" class=\\\"ry-ckt\\\" role=\\\"group\\\" aria-label=\\\"マルチプレクサの回路\\\" s\"",
+  nand: "3906 chars sha a16cd445dd7f \"<svg viewBox=\\\"0 0 324 312\\\" class=\\\"ry-ckt\\\" role=\\\"group\\\" aria-label=\\\"NANDの回路\\\" styl\"",
+  nor: "3572 chars sha 1973f6fd3db1 \"<svg viewBox=\\\"0 0 324 230\\\" class=\\\"ry-ckt\\\" role=\\\"group\\\" aria-label=\\\"NORの回路\\\" style\"",
+  not: "2221 chars sha 6eff60b84f84 \"<svg viewBox=\\\"0 0 244 230\\\" class=\\\"ry-ckt\\\" role=\\\"group\\\" aria-label=\\\"NOTの回路\\\" style\"",
+  offd: "3258 chars sha 1b13b587c20d \"<svg viewBox=\\\"0 0 244 386\\\" class=\\\"ry-ckt\\\" role=\\\"group\\\" aria-label=\\\"遅れて切れる回路の回路\\\" \"",
+  or: "3898 chars sha 34fe23c51269 \"<svg viewBox=\\\"0 0 324 312\\\" class=\\\"ry-ckt\\\" role=\\\"group\\\" aria-label=\\\"ORの回路\\\" style=\"",
+  or3: "5484 chars sha 29d82b3f2834 \"<svg viewBox=\\\"0 0 474 372\\\" class=\\\"ry-ckt\\\" role=\\\"group\\\" aria-label=\\\"3 入力 ORの回路\\\" s\"",
+  parity: "6911 chars sha 3772a51c1102 \"<svg viewBox=\\\"0 0 532 312\\\" class=\\\"ry-ckt\\\" role=\\\"group\\\" aria-label=\\\"パリティの回路\\\" styl\"",
+  rst: "4335 chars sha 036b8e95d98f \"<svg viewBox=\\\"0 0 348 408\\\" class=\\\"ry-ckt\\\" role=\\\"group\\\" aria-label=\\\"自己保持の回路\\\" styl\"",
+  setp: "4341 chars sha 111e9ffd44ab \"<svg viewBox=\\\"0 0 348 408\\\" class=\\\"ry-ckt\\\" role=\\\"group\\\" aria-label=\\\"セット優先の自己保持の回路\"",
+  stairs: "3835 chars sha fd2dcef5ea3a \"<svg viewBox=\\\"0 0 408 312\\\" class=\\\"ry-ckt\\\" role=\\\"group\\\" aria-label=\\\"階段の照明の回路\\\" sty\"",
+  tff: "7360 chars sha f658d9bc9ddc \"<svg viewBox=\\\"0 0 348 550\\\" class=\\\"ry-ckt\\\" role=\\\"group\\\" aria-label=\\\"T フリップフロップの回路\"",
+  xnor: "4677 chars sha 8c9c0ebfffde \"<svg viewBox=\\\"0 0 418 312\\\" class=\\\"ry-ckt\\\" role=\\\"group\\\" aria-label=\\\"XNORの回路\\\" styl\"",
+  xor: "4684 chars sha 011250f86d18 \"<svg viewBox=\\\"0 0 418 312\\\" class=\\\"ry-ckt\\\" role=\\\"group\\\" aria-label=\\\"XORの回路\\\" style\""
+}
+
+## svg/circuitSvg 1 回路の先頭
+"<svg viewBox=\"0 0 348 408\" class=\"ry-ckt\" role=\"group\" aria-label=\"自己保持の回路\" style=\"max-width:376px\"><g transform=\"translate(18 0)\"><g class=\"pkey k-g\" data-key=\"SET\" tabindex=\"0\" role=\"button\" aria-pressed=\"false\" aria-label=\"セット（押している間だけ閉じる）\"><circle cx=\"34\" cy=\"38\" r=\"30\" class=\"hitc\"/><circle cx=\"34\" cy=\"38\" r=\"25\" class=\"pring\"/><circle cx=\"34\" cy=\"38\" r=\"19\" class=\"pcap\"/></g><text x=\"34\" y=\"86\" class=\"kn2\" text-anchor=\"middle\">セット</text></g><g transform=\"translate(168 0)\"><g class=\"pkey k-r\" data-key=\"RST\" tabindex=\"0\" role=\"button\" aria-pressed=\"false\" aria-label=\"リセット（押している間だけ閉じる）\"><circle cx=\"34\" cy=\"38\" r=\"30\" class=\"hitc\"/><circle cx=\"34\" cy=\"38\" r=\"25\" class=\"pring\"/><circle cx=\""
+
+## svg/flowRuns
+{
+  and: {
+    all: "427 chars sha 7116fa52da6c \"[{\\\"e\\\":0,\\\"pts\\\":[[30,128],[50,128]]},{\\\"e\\\":1,\\\"pts\\\":[[50,128],[106,128]]},{\\\"e\\\":2,\\\"pt\"",
+    caps: 0,
+    coils: 0,
+    n: 12
+  },
+  deco: {
+    all: "1371 chars sha fddd930aae88 \"[{\\\"e\\\":0,\\\"pts\\\":[[30,128],[50,128]]},{\\\"e\\\":1,\\\"pts\\\":[[50,128],[94,128]]},{\\\"e\\\":2,\\\"pts\"",
+    caps: 0,
+    coils: 0,
+    n: 36
+  },
+  offd: {
+    all: "783 chars sha 7754bbc04dd3 \"[{\\\"e\\\":0,\\\"pts\\\":[[30,164],[50,164]]},{\\\"e\\\":1,\\\"pts\\\":[[50,164],[106,164]]},{\\\"e\\\":2,\\\"pt\"",
+    caps: 2,
+    coils: 2,
+    n: 20
+  },
+  rst: {
+    all: "971 chars sha 1892d32667f8 \"[{\\\"e\\\":0,\\\"pts\\\":[[30,164],[50,164]]},{\\\"e\\\":1,\\\"pts\\\":[[50,164],[66,164]]},{\\\"e\\\":2,\\\"pts\"",
+    caps: 0,
+    coils: 0,
+    n: 27
+  },
+  xor: {
+    all: "957 chars sha 63e30e39c1b0 \"[{\\\"e\\\":0,\\\"pts\\\":[[30,128],[50,128]]},{\\\"e\\\":1,\\\"pts\\\":[[50,128],[94,128]]},{\\\"e\\\":2,\\\"pts\"",
+    caps: 0,
+    coils: 0,
+    n: 24
+  }
+}
+
+## svg/legendHtml
+{
+  and: "94 chars sha 5ced9859a9b9 \"<span class=\\\"stag\\\"><b>A</b>動作で閉じる接点</span><span class=\\\"stag\\\"><i class=\\\"sw ry-sw\\\"\"",
+  and3: "94 chars sha 5ced9859a9b9 \"<span class=\\\"stag\\\"><b>A</b>動作で閉じる接点</span><span class=\\\"stag\\\"><i class=\\\"sw ry-sw\\\"\"",
+  buzz: "148 chars sha 051bfacd1dc0 \"<span class=\\\"stag\\\"><b>動作</b>動作で閉じる接点</span><span class=\\\"stag\\\"><b class=\\\"ov\\\">R1</\"",
+  deco: "203 chars sha aec73bd6e505 \"<span class=\\\"stag\\\"><b>A</b>動作で閉じる接点</span><span class=\\\"stag\\\"><b class=\\\"ov\\\">A</b>\"",
+  eq: "263 chars sha 21f42058f5f5 \"<span class=\\\"stag\\\"><b>A1</b>動作で閉じる接点</span><span class=\\\"stag\\\"><b class=\\\"ov\\\">A1</\"",
+  full: "261 chars sha 2ca4841e55bf \"<span class=\\\"stag\\\"><b>A</b>動作で閉じる接点</span><span class=\\\"stag\\\"><b class=\\\"ov\\\">A</b>\"",
+  half: "261 chars sha 2ca4841e55bf \"<span class=\\\"stag\\\"><b>A</b>動作で閉じる接点</span><span class=\\\"stag\\\"><b class=\\\"ov\\\">A</b>\"",
+  il: "205 chars sha 83c5e2f8a065 \"<span class=\\\"stag\\\"><b>正転</b>動作で閉じる接点</span><span class=\\\"stag\\\"><b class=\\\"ov\\\">停止</\"",
+  maj: "151 chars sha e8c402183d18 \"<span class=\\\"stag\\\"><b>A</b>動作で閉じる接点</span><span class=\\\"stag\\\"><i class=\\\"sw ry-lk\\\"\"",
+  mux: "147 chars sha c503ba0af0e2 \"<span class=\\\"stag\\\"><b>D0</b>動作で閉じる接点</span><span class=\\\"stag\\\"><b class=\\\"ov\\\">S</b\"",
+  nand: "104 chars sha 7e7b5a9f3f76 \"<span class=\\\"stag\\\"><b class=\\\"ov\\\">A</b>動作で開く接点</span><span class=\\\"stag\\\"><i class=\"",
+  nor: "104 chars sha 7e7b5a9f3f76 \"<span class=\\\"stag\\\"><b class=\\\"ov\\\">A</b>動作で開く接点</span><span class=\\\"stag\\\"><i class=\"",
+  not: "104 chars sha 7e7b5a9f3f76 \"<span class=\\\"stag\\\"><b class=\\\"ov\\\">A</b>動作で開く接点</span><span class=\\\"stag\\\"><i class=\"",
+  offd: "96 chars sha 613192faf0db \"<span class=\\\"stag\\\"><b>ボタン</b>動作で閉じる接点</span><span class=\\\"stag\\\"><i class=\\\"sw ry-s\"",
+  or: "94 chars sha 5ced9859a9b9 \"<span class=\\\"stag\\\"><b>A</b>動作で閉じる接点</span><span class=\\\"stag\\\"><i class=\\\"sw ry-sw\\\"\"",
+  or3: "94 chars sha 5ced9859a9b9 \"<span class=\\\"stag\\\"><b>A</b>動作で閉じる接点</span><span class=\\\"stag\\\"><i class=\\\"sw ry-sw\\\"\"",
+  parity: "261 chars sha 2ca4841e55bf \"<span class=\\\"stag\\\"><b>A</b>動作で閉じる接点</span><span class=\\\"stag\\\"><b class=\\\"ov\\\">A</b>\"",
+  rst: "151 chars sha 96f2df77378f \"<span class=\\\"stag\\\"><b>セット</b>動作で閉じる接点</span><span class=\\\"stag\\\"><b class=\\\"ov\\\">リセッ\"",
+  setp: "151 chars sha 96f2df77378f \"<span class=\\\"stag\\\"><b>セット</b>動作で閉じる接点</span><span class=\\\"stag\\\"><b class=\\\"ov\\\">リセッ\"",
+  stairs: "148 chars sha 7e17d8a40f0f \"<span class=\\\"stag\\\"><b>F1</b>動作で閉じる接点</span><span class=\\\"stag\\\"><b class=\\\"ov\\\">F1</\"",
+  tff: "205 chars sha 32076988345f \"<span class=\\\"stag\\\"><b>押す</b>動作で閉じる接点</span><span class=\\\"stag\\\"><b class=\\\"ov\\\">押す</\"",
+  xnor: "261 chars sha 2ca4841e55bf \"<span class=\\\"stag\\\"><b>A</b>動作で閉じる接点</span><span class=\\\"stag\\\"><b class=\\\"ov\\\">A</b>\"",
+  xor: "261 chars sha 2ca4841e55bf \"<span class=\\\"stag\\\"><b>A</b>動作で閉じる接点</span><span class=\\\"stag\\\"><b class=\\\"ov\\\">A</b>\""
+}
+
+## svg/lamp miniRelay armAngle
+{
+  arm: ["rotate(13 50 9)", "rotate(9.8 50 9)", "rotate(6.5 50 9)", "rotate(0 50 9)"],
+  lamp: ["<g class=\"lamp\"><circle cx=\"10\" cy=\"20\" r=\"12\" class=\"lc\"/><path d=\"M1.6 11.6L18.4 28.4M18.4 11.6L1.6 28.4\" class=\"lx\"/></g>", "<g class=\"lamp\"><circle cx=\"10.123456\" cy=\"20.987654\" r=\"8\" class=\"lc\"/><path d=\"M4.5 15.4L15.7 26.6M15.7 15.4L4.5 26.6\" class=\"lx\"/></g>"],
+  mini: "<g class=\"mr\" data-mr=\"R1\" transform=\"translate(5 7)\"><path class=\"iron\" d=\"M3 40H53V13H48V36H3Z\"/><rect x=\"6\" y=\"17\" width=\"26\" height=\"20\" rx=\"2\" class=\"mcoil\"/><line x1=\"7\" y1=\"20\" x2=\"31\" y2=\"20\" class=\"mw\"/><line x1=\"7\" y1=\"25\" x2=\"31\" y2=\"25\" class=\"mw\"/><line x1=\"7\" y1=\"30\" x2=\"31\" y2=\"30\" class=\"mw\"/><line x1=\"7\" y1=\"35\" x2=\"31\" y2=\"35\" class=\"mw\"/><rect x=\"15\" y=\"12\" width=\"8\" height=\"5\" class=\"iron\"/><g class=\"marm\" transform=\"rotate(13 50 9)\"><rect x=\"9\" y=\"6.5\" width=\"43\" height=\"5\" rx=\"1\" class=\"arm\"/><circle cx=\"50\" cy=\"9\" r=\"2\" class=\"piv\"/></g></g>"
+}
+
+## svg/linkEnds
+[
+  {
+    e: [
+      [186, 128],
+      [186, 188]
+    ],
+    id: "xor",
+    on: [
+      [186, 137],
+      [186, 179]
+    ]
+  },
+  {
+    e: [
+      [186, 128],
+      [186, 188]
+    ],
+    id: "xnor",
+    on: [
+      [186, 137],
+      [186, 179]
+    ]
+  },
+  {
+    e: [
+      [93.5, 121.7],
+      [93.5, 153]
+    ],
+    id: "maj",
+    on: [
+      [94.5, 128],
+      [94.5, 153]
+    ]
+  },
+  {
+    e: [
+      [165.5, 181.7],
+      [165.5, 213]
+    ],
+    id: "maj",
+    on: [
+      [166.5, 188],
+      [166.5, 213]
+    ]
+  },
+  {
+    e: [
+      [186, 128],
+      [186, 188]
+    ],
+    id: "half",
+    on: [
+      [186, 137],
+      [186, 179]
+    ]
+  },
+  {
+    e: [
+      [186, 128],
+      [186, 188]
+    ],
+    id: "full",
+    on: [
+      [186, 137],
+      [186, 179]
+    ]
+  },
+  {
+    e: [
+      [300, 128],
+      [300, 188]
+    ],
+    id: "full",
+    on: [
+      [300, 137],
+      [300, 179]
+    ]
+  },
+  {
+    e: [
+      [172, 128],
+      [172, 248]
+    ],
+    id: "deco",
+    on: [
+      [172, 137],
+      [172, 257]
+    ]
+  },
+  {
+    e: [
+      [186, 128],
+      [186, 188]
+    ],
+    id: "eq",
+    on: [
+      [186, 137],
+      [186, 179]
+    ]
+  },
+  {
+    e: [
+      [432, 128],
+      [432, 188]
+    ],
+    id: "eq",
+    on: [
+      [432, 137],
+      [432, 179]
+    ]
+  },
+  {
+    e: [
+      [186, 128],
+      [186, 188]
+    ],
+    id: "parity",
+    on: [
+      [186, 137],
+      [186, 179]
+    ]
+  },
+  {
+    e: [
+      [300, 128],
+      [300, 188]
+    ],
+    id: "parity",
+    on: [
+      [300, 137],
+      [300, 179]
+    ]
+  },
+  {
+    e: [
+      [182.5, 164],
+      [182.5, 271]
+    ],
+    id: "il",
+    on: [
+      [181.5, 157.7],
+      [181.5, 271]
+    ]
+  },
+  {
+    e: [
+      [94.5, 164],
+      [94.5, 189]
+    ],
+    id: "tff",
+    on: [
+      [93.5, 157.7],
+      [93.5, 189]
+    ]
+  },
+  {
+    e: [
+      [93.5, 217.7],
+      [93.5, 271]
+    ],
+    id: "tff",
+    on: [
+      [94.5, 224],
+      [94.5, 271]
+    ]
+  }
+]
+
+## svg/ccTip bladeAngle
+{
+  blade: [
+    {
+      ang: 0,
+      c: true,
+      t: "a",
+      x: 0
+    },
+    {
+      ang: 0,
+      c: true,
+      t: "a",
+      x: 0.3
+    },
+    {
+      ang: 0,
+      c: true,
+      t: "a",
+      x: 1
+    },
+    {
+      ang: -18,
+      c: false,
+      t: "a",
+      x: 0
+    },
+    {
+      ang: -12.6,
+      c: false,
+      t: "a",
+      x: 0.3
+    },
+    {
+      ang: -5,
+      c: false,
+      t: "a",
+      x: 1
+    },
+    {
+      ang: 0,
+      c: true,
+      t: "b",
+      x: 0
+    },
+    {
+      ang: 0,
+      c: true,
+      t: "b",
+      x: 0.3
+    },
+    {
+      ang: 0,
+      c: true,
+      t: "b",
+      x: 1
+    },
+    {
+      ang: -5,
+      c: false,
+      t: "b",
+      x: 0
+    },
+    {
+      ang: -5.4,
+      c: false,
+      t: "b",
+      x: 0.3
+    },
+    {
+      ang: -18,
+      c: false,
+      t: "b",
+      x: 1
+    }
+  ],
+  tip: [
+    [44, 18],
+    [44, 0],
+    [35.2, 7.2],
+    [35.2, 2.2],
+    [35.2, 12.2]
+  ]
+}
+
+## svg/chartSvg
+{
+  a: "<svg viewBox=\"0 0 480 120\" width=\"480\" height=\"120\" aria-hidden=\"true\"><path class=\"cg\" d=\"M56 0V102\"/><text class=\"ca\" x=\"56\" y=\"116\" text-anchor=\"middle\">−10</text><path class=\"cg\" d=\"M133.6 0V102\"/><text class=\"ca\" x=\"133.6\" y=\"116\" text-anchor=\"middle\">−8</text><path class=\"cg\" d=\"M211.2 0V102\"/><text class=\"ca\" x=\"211.2\" y=\"116\" text-anchor=\"middle\">−6</text><path class=\"cg\" d=\"M288.8 0V102\"/><text class=\"ca\" x=\"288.8\" y=\"116\" text-anchor=\"middle\">−4</text><path class=\"cg\" d=\"M366.4 0V102\"/><text class=\"ca\" x=\"366.4\" y=\"116\" text-anchor=\"middle\">−2</text><path class=\"cg\" d=\"M444 0V102\"/><text class=\"ca\" x=\"444\" y=\"116\" text-anchor=\"middle\">今</text><text class=\"ca\" x=\"49\" y=\"116\" text-anchor=\"end\">秒</text><text class=\"cl in\" x=\"49\" y=\"20\" text-anchor=\"end\">A</text><path class=\"cw in\" d=\"M56 23H59.9V7H153V23H219V7H405.2V23H444\"/><text class=\"cv in\" x=\"462\" y=\"20\" text-anchor=\"middle\">0</text><text class=\"cl rel\" x=\"49\" y=\"44\" text-anchor=\"end\">R1</text><path class=\"cw rel\" d=\"M56 47H60.2V31H153.3V47H219.3V31H444\"/><text class=\"cv rel\" x=\"462\" y=\"44\" text-anchor=\"middle\">1</text><text class=\"cl out\" x=\"49\" y=\"68\" text-anchor=\"end\">ランプ</text><path class=\"cw out\" d=\"M56 71H60.3V55H219.3V71H444\"/><text class=\"cv out\" x=\"462\" y=\"68\" text-anchor=\"middle\">0</text><text class=\"cl out\" x=\"49\" y=\"92\" text-anchor=\"end\">空</text><path class=\"cw out\" d=\"M56 95H444\"/><text class=\"cv out\" x=\"462\" y=\"92\" text-anchor=\"middle\">0</text><path class=\"cs\" d=\"M444 0V102\"/></svg>",
+  b: "1372 chars sha e9d6515c618e \"<svg viewBox=\\\"0 0 240 120\\\" width=\\\"240\\\" height=\\\"120\\\" aria-hidden=\\\"true\\\"><path cla\"",
+  c: "439 chars sha 59803aed43c0 \"<svg viewBox=\\\"0 0 300 24\\\" width=\\\"300\\\" height=\\\"24\\\" aria-hidden=\\\"true\\\"><path class\""
+}

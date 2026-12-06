@@ -1,0 +1,1142 @@
+## bus/定数
+{
+  ABSENT: 60,
+  DEVS: [
+    {
+      a: 72,
+      k: "tmp",
+      mem: [25, 128],
+      name: "温度センサ"
+    },
+    {
+      a: 80,
+      k: "mem",
+      mem: [165, 60],
+      name: "EEPROM"
+    },
+    {
+      a: 104,
+      k: "rtc",
+      mem: [48, 18],
+      name: "時計"
+    }
+  ],
+  MODES: {
+    fm: {
+      cmax: 4e-10,
+      f: 400000,
+      iol: 0.003,
+      name: "ファスト",
+      tr: 3e-7
+    },
+    fp: {
+      cmax: 5.5e-10,
+      f: 1000000,
+      iol: 0.02,
+      name: "ファストプラス",
+      tr: 1.2e-7
+    },
+    sm: {
+      cmax: 4e-10,
+      f: 100000,
+      iol: 0.003,
+      name: "標準",
+      tr: 0.000001
+    }
+  },
+  RISE_K: 0.84729786,
+  SLAVE0: 2,
+  bin: ["00000101", "101", "11111111", "0"],
+  hex: ["0x00", "0x05", "0x48", "0xFF"]
+}
+
+## bus/electrical
+{
+  fm 1.8 V: {
+    mode: {
+      cmax: 4e-10,
+      f: 400000,
+      iol: 0.003,
+      name: "ファスト",
+      tr: 3e-7
+    },
+    ron: 133.333333,
+    rpMax: 3540.6675,
+    rpMin: 466.666667,
+    tr: 3.98229994e-7,
+    vih: 1.26,
+    vil: 0.54,
+    vol: 0.0496551724
+  },
+  fm 3.3 V: {
+    mode: {
+      cmax: 4e-10,
+      f: 400000,
+      iol: 0.003,
+      name: "ファスト",
+      tr: 3e-7
+    },
+    ron: 133.333333,
+    rpMax: 3540.6675,
+    rpMin: 966.666667,
+    tr: 3.98229994e-7,
+    vih: 2.31,
+    vil: 0.99,
+    vol: 0.0910344828
+  },
+  fm 5 V: {
+    mode: {
+      cmax: 4e-10,
+      f: 400000,
+      iol: 0.003,
+      name: "ファスト",
+      tr: 3e-7
+    },
+    ron: 133.333333,
+    rpMax: 3540.6675,
+    rpMin: 1533.33333,
+    tr: 3.98229994e-7,
+    vih: 3.5,
+    vil: 1.5,
+    vol: 0.137931034
+  },
+  fp 1.8 V: {
+    mode: {
+      cmax: 5.5e-10,
+      f: 1000000,
+      iol: 0.02,
+      name: "ファストプラス",
+      tr: 1.2e-7
+    },
+    ron: 20,
+    rpMax: 1416.267,
+    rpMin: 70,
+    tr: 3.98229994e-7,
+    vih: 1.26,
+    vil: 0.54,
+    vol: 0.00762711864
+  },
+  fp 3.3 V: {
+    mode: {
+      cmax: 5.5e-10,
+      f: 1000000,
+      iol: 0.02,
+      name: "ファストプラス",
+      tr: 1.2e-7
+    },
+    ron: 20,
+    rpMax: 1416.267,
+    rpMin: 145,
+    tr: 3.98229994e-7,
+    vih: 2.31,
+    vil: 0.99,
+    vol: 0.0139830508
+  },
+  fp 5 V: {
+    mode: {
+      cmax: 5.5e-10,
+      f: 1000000,
+      iol: 0.02,
+      name: "ファストプラス",
+      tr: 1.2e-7
+    },
+    ron: 20,
+    rpMax: 1416.267,
+    rpMin: 230,
+    tr: 3.98229994e-7,
+    vih: 3.5,
+    vil: 1.5,
+    vol: 0.0211864407
+  },
+  sm 1.8 V: {
+    mode: {
+      cmax: 4e-10,
+      f: 100000,
+      iol: 0.003,
+      name: "標準",
+      tr: 0.000001
+    },
+    ron: 133.333333,
+    rpMax: 11802.225,
+    rpMin: 466.666667,
+    tr: 3.98229994e-7,
+    vih: 1.26,
+    vil: 0.54,
+    vol: 0.0496551724
+  },
+  sm 3.3 V: {
+    mode: {
+      cmax: 4e-10,
+      f: 100000,
+      iol: 0.003,
+      name: "標準",
+      tr: 0.000001
+    },
+    ron: 133.333333,
+    rpMax: 11802.225,
+    rpMin: 966.666667,
+    tr: 3.98229994e-7,
+    vih: 2.31,
+    vil: 0.99,
+    vol: 0.0910344828
+  },
+  sm 5 V: {
+    mode: {
+      cmax: 4e-10,
+      f: 100000,
+      iol: 0.003,
+      name: "標準",
+      tr: 0.000001
+    },
+    ron: 133.333333,
+    rpMax: 11802.225,
+    rpMin: 1533.33333,
+    tr: 3.98229994e-7,
+    vih: 3.5,
+    vil: 1.5,
+    vol: 0.137931034
+  }
+}
+
+## bus/electrical 抵抗と容量
+{
+  large: {
+    mode: {
+      cmax: 4e-10,
+      f: 100000,
+      iol: 0.003,
+      name: "標準",
+      tr: 0.000001
+    },
+    ron: 133.333333,
+    rpMax: 2950.55625,
+    rpMin: 966.666667,
+    tr: 0.000338919144,
+    vih: 2.31,
+    vil: 0.99,
+    vol: 0.000439941341
+  },
+  small: {
+    mode: {
+      cmax: 4e-10,
+      f: 400000,
+      iol: 0.003,
+      name: "ファスト",
+      tr: 3e-7
+    },
+    ron: 133.333333,
+    rpMax: 35406.675,
+    rpMin: 966.666667,
+    tr: 8.4729786e-11,
+    vih: 2.31,
+    vil: 0.99,
+    vol: 3.06976744
+  },
+  zero: {
+    mode: {
+      cmax: 4e-10,
+      f: 100000,
+      iol: 0.003,
+      name: "標準",
+      tr: 0.000001
+    },
+    ron: 133.333333,
+    rpMax: Infinity,
+    rpMin: 966.666667,
+    tr: 0,
+    vih: 2.31,
+    vil: 0.99,
+    vol: 0.0910344828
+  }
+}
+
+## bus/simulate 標準 書き込み
+{
+  T: 0.00001,
+  dScl: Uint8Array(6056) {min 0 max 1 mean 0.49009247 rms 0.700066047 sha 9806a89a9744 head [0 0 0 0 0 0 0 0] spread [0 0 1 1 1 0 0 1]},
+  dSda: Uint8Array(6056) {min 0 max 5 mean 1.00627477 rms 1.48695339 sha e318f91351bc head [0 0 0 0 0 0 0 0] spread [0 1 1 1 1 4 0 1]},
+  dt: 5e-8,
+  dur: 0.0003028,
+  frames: ["S 6.0000e-6-6.0000e-6 v - by - of - role - bits -", "addr 1.0700e-5-9.0700e-5 v 144 by 1 of - role m bits 1001011001010101", "A 9.0700e-5-1.0070e-4 v - by 4 of addr role s bits -", "data 1.0070e-4-1.8070e-4 v 18 by 1 of - role m bits 0101011001011001", "A 1.8070e-4-1.9070e-4 v - by 4 of data role s bits -", "data 1.9070e-4-2.7070e-4 v 52 by 1 of - role m bits 0101101001100101", "A 2.7070e-4-2.8070e-4 v - by 4 of data role s bits -", "P 2.9125e-4-2.9125e-4 v - by - of - role - bits -"],
+  got: [],
+  len: 6056,
+  masters: [
+    {
+      addr: 72,
+      data: [18, 52],
+      got: [],
+      i: 0,
+      op: "w",
+      res: "ok"
+    }
+  ],
+  mem: {
+    104: [48, 18],
+    72: [18, 52],
+    80: [165, 60]
+  },
+  notes: ["start@0 6.0000e-6", "match@2 9.0700e-5", "skip@3 9.0700e-5", "skip@4 9.0700e-5", "stop@-1 2.9125e-4"],
+  okData: true,
+  period: 0.00001,
+  res: "ok",
+  vScl: Float32Array(6056) {min 0.0910344794 max 3.29999995 mean 1.59545831 rms 2.21031767 sha e96b575c5ffd head [3.29999995 3.29999995 3.29999995 3.29999995 3.29999995 3.29999995 3.29999995 3.29999995] spread [3.29999995 3.24367428 0.0910344794 0.0910344794 0.0910344794 3.29713535 3.02220178 0.0910344794]},
+  vSda: Float32Array(6056) {min 0.0910344794 max 3.29999995 mean 0.993184461 rms 1.73434744 sha 1b7112189281 head [3.29999995 3.29999995 3.29999995 3.29999995 3.29999995 3.29999995 3.29999995 3.29999995] spread [3.29999995 0.0910344794 0.0910344794 0.0910344794 0.0910344794 0.0910344794 3.29999995 0.0910344794]}
+}
+
+## bus/simulate 標準 読み出し
+{
+  T: 0.00001,
+  dScl: Uint8Array(6056) {min 0 max 1 mean 0.49009247 rms 0.700066047 sha 9806a89a9744 head [0 0 0 0 0 0 0 0] spread [0 0 1 1 1 0 0 1]},
+  dSda: Uint8Array(6056) {min 0 max 4 mean 1.96400264 rms 2.66756782 sha 30cbe21b3026 head [0 0 0 0 0 0 0 0] spread [0 1 1 4 0 1 4 4]},
+  dt: 5e-8,
+  dur: 0.0003028,
+  frames: ["S 6.0000e-6-6.0000e-6 v - by - of - role - bits -", "addr 1.0700e-5-9.0700e-5 v 145 by 1 of - role m bits 1001011001010110", "A 9.0700e-5-1.0070e-4 v - by 4 of addr role s bits -", "data 1.0070e-4-1.8070e-4 v 25 by 4 of - role s bits 0404041010040410", "A 1.8070e-4-1.9070e-4 v - by 1 of data role m bits -", "data 1.9070e-4-2.7070e-4 v 128 by 4 of - role s bits 1004040404040404", "N 2.7070e-4-2.8070e-4 v - by 0 of data role - bits -", "P 2.9125e-4-2.9125e-4 v - by - of - role - bits -"],
+  got: [25, 128],
+  len: 6056,
+  masters: [
+    {
+      addr: 72,
+      data: [18, 52],
+      got: [25, 128],
+      i: 0,
+      op: "r",
+      res: "ok"
+    }
+  ],
+  mem: {
+    104: [48, 18],
+    72: [25, 128],
+    80: [165, 60]
+  },
+  notes: ["start@0 6.0000e-6", "match@2 9.0700e-5", "skip@3 9.0700e-5", "skip@4 9.0700e-5", "stop@-1 2.9125e-4"],
+  okData: true,
+  period: 0.00001,
+  res: "ok",
+  vScl: Float32Array(6056) {min 0.0910344794 max 3.29999995 mean 1.59545831 rms 2.21031767 sha e96b575c5ffd head [3.29999995 3.29999995 3.29999995 3.29999995 3.29999995 3.29999995 3.29999995 3.29999995] spread [3.29999995 3.24367428 0.0910344794 0.0910344794 0.0910344794 3.29713535 3.02220178 0.0910344794]},
+  vSda: Float32Array(6056) {min 0.0910344794 max 3.29999995 mean 1.09298939 rms 1.82807264 sha f805a827e473 head [3.29999995 3.29999995 3.29999995 3.29999995 3.29999995 3.29999995 3.29999995 3.29999995] spread [3.29999995 0.0910344794 0.0910344794 0.0910344794 3.29999995 0.0910344794 0.0910344794 0.0910344794]}
+}
+
+## bus/simulate ファストプラス 読み出し
+{
+  T: 0.000001,
+  dScl: Uint8Array(6055) {min 0 max 1 mean 0.49017341 rms 0.700123854 sha 837cf2c160b2 head [0 0 0 0 0 0 0 0] spread [0 0 1 1 1 0 0 1]},
+  dSda: Uint8Array(6055) {min 0 max 17 mean 7.08406276 rms 10.4957386 sha 34aacafcb94a head [0 0 0 0 0 0 0 0] spread [0 1 1 16 16 1 0 16]},
+  dt: 5e-9,
+  dur: 0.000030275,
+  frames: ["S 6.0000e-7-6.0000e-7 v - by - of - role - bits -", "addr 1.0700e-6-9.0700e-6 v 209 by 1 of - role m bits 1010011001010110", "A 9.0700e-6-1.0070e-5 v - by 16 of addr role s bits -", "data 1.0070e-5-1.8070e-5 v 48 by 16 of - role s bits 0160161010016016016016", "A 1.8070e-5-1.9070e-5 v - by 1 of data role m bits -", "data 1.9070e-5-2.7070e-5 v 18 by 16 of - role s bits 0160160161001601610016", "N 2.7070e-5-2.8070e-5 v - by 0 of data role - bits -", "P 2.9125e-5-2.9125e-5 v - by - of - role - bits -"],
+  got: [48, 18],
+  len: 6055,
+  masters: [
+    {
+      addr: 104,
+      data: [18, 52],
+      got: [48, 18],
+      i: 0,
+      op: "r",
+      res: "ok"
+    }
+  ],
+  mem: {
+    104: [48, 18],
+    72: [25, 128],
+    80: [165, 60]
+  },
+  notes: ["start@0 6.0000e-7", "skip@2 9.0700e-6", "skip@3 9.0700e-6", "match@4 9.0700e-6", "stop@-1 2.9125e-5"],
+  okData: true,
+  period: 0.000001,
+  res: "ok",
+  vScl: Float32Array(6055) {min 0.0647058859 max 3.29999995 mean 1.57199478 rms 2.19861335 sha 942c78d74bcb head [3.29999995 3.29999995 3.29999995 3.29999995 3.29999995 3.29999995 3.29999995 3.29999995] spread [3.29999995 3.22001219 0.0647058859 0.0647058859 0.0647058859 3.29274368 2.70896506 0.0647058859]},
+  vSda: Float32Array(6055) {min 0.0647058859 max 3.29999995 mean 1.17921247 rms 1.91935787 sha c2624aa7eb00 head [3.29999995 3.29999995 3.29999995 3.29999995 3.29999995 3.29999995 3.29999995 3.29999995] spread [3.29999995 0.0647058859 0.0647058859 0.0647058859 0.0647058859 0.0647058859 3.29989123 0.0647058859]}
+}
+
+## bus/simulate EEPROM 読み出し
+{
+  T: 0.00001,
+  dScl: Uint8Array(6056) {min 0 max 1 mean 0.49009247 rms 0.700066047 sha 9806a89a9744 head [0 0 0 0 0 0 0 0] spread [0 0 1 1 1 0 0 1]},
+  dSda: Uint8Array(6056) {min 0 max 9 mean 2.62450462 rms 4.39086809 sha 4235648751c5 head [0 0 0 0 0 0 0 0] spread [0 0 1 8 8 1 0 8]},
+  dt: 5e-8,
+  dur: 0.0003028,
+  frames: ["S 6.0000e-6-6.0000e-6 v - by - of - role - bits -", "addr 1.0700e-5-9.0700e-5 v 161 by 1 of - role m bits 1001100101010110", "A 9.0700e-5-1.0070e-4 v - by 8 of addr role s bits -", "data 1.0070e-4-1.8070e-4 v 165 by 8 of - role s bits 1008100808100810", "A 1.8070e-4-1.9070e-4 v - by 1 of data role m bits -", "data 1.9070e-4-2.7070e-4 v 60 by 8 of - role s bits 0808101010100808", "N 2.7070e-4-2.8070e-4 v - by 0 of data role - bits -", "P 2.9125e-4-2.9125e-4 v - by - of - role - bits -"],
+  got: [165, 60],
+  len: 6056,
+  masters: [
+    {
+      addr: 80,
+      data: [18, 52],
+      got: [165, 60],
+      i: 0,
+      op: "r",
+      res: "ok"
+    }
+  ],
+  mem: {
+    104: [48, 18],
+    72: [25, 128],
+    80: [165, 60]
+  },
+  notes: ["start@0 6.0000e-6", "skip@2 9.0700e-5", "match@3 9.0700e-5", "skip@4 9.0700e-5", "stop@-1 2.9125e-4"],
+  okData: true,
+  period: 0.00001,
+  res: "ok",
+  vScl: Float32Array(6056) {min 0.0910344794 max 3.29999995 mean 1.59545831 rms 2.21031767 sha e96b575c5ffd head [3.29999995 3.29999995 3.29999995 3.29999995 3.29999995 3.29999995 3.29999995 3.29999995] spread [3.29999995 3.24367428 0.0910344794 0.0910344794 0.0910344794 3.29713535 3.02220178 0.0910344794]},
+  vSda: Float32Array(6056) {min 0.0910344794 max 3.29999995 mean 1.50959613 rms 2.17682155 sha d7f106545c69 head [3.29999995 3.29999995 3.29999995 3.29999995 3.29999995 3.29999995 3.29999995 3.29999995] spread [3.29999995 3.29999089 0.0910344794 0.0910344794 0.0910344794 0.0910344794 3.29999995 0.0910344794]}
+}
+
+## bus/simulate アドレスなし
+{
+  T: 0.00001,
+  dScl: Uint8Array(2455) {min 0 max 1 mean 0.431771894 rms 0.65709352 sha 66fb9163a1b2 head [0 0 0 0 0 0 0 0] spread [0 1 0 1 1 0 1 0]},
+  dSda: Uint8Array(2455) {min 0 max 1 mean 0.445621181 rms 0.667548636 sha f40bdbfeedfa head [0 0 0 0 0 0 0 0] spread [0 1 0 0 0 1 1 1]},
+  dt: 5e-8,
+  dur: 0.00012275,
+  frames: ["S 6.0000e-6-6.0000e-6 v - by - of - role - bits -", "addr 1.0700e-5-9.0700e-5 v 120 by 1 of - role m bits 0110101010010101", "N 9.0700e-5-1.0070e-4 v - by 0 of addr role - bits -", "P 1.1125e-4-1.1125e-4 v - by - of - role - bits -"],
+  got: [],
+  len: 2455,
+  masters: [
+    {
+      addr: 60,
+      data: [18, 52],
+      got: [],
+      i: 0,
+      op: "w",
+      res: "nack"
+    }
+  ],
+  mem: {
+    104: [48, 18],
+    72: [25, 128],
+    80: [165, 60]
+  },
+  notes: ["start@0 6.0000e-6", "skip@2 9.0700e-5", "skip@3 9.0700e-5", "skip@4 9.0700e-5", "stop@-1 1.1125e-4"],
+  okData: false,
+  period: 0.00001,
+  res: "nack",
+  vScl: Float32Array(2455) {min 0.0910344794 max 3.29999995 mean 1.79829694 rms 2.36643861 sha 4d922df27864 head [3.29999995 3.29999995 3.29999995 3.29999995 3.29999995 3.29999995 3.29999995 3.29999995] spread [3.29999995 0.0910344794 3.29983807 0.0910344794 0.0910344794 2.30425501 0.0910344794 3.02220178]},
+  vSda: Float32Array(2455) {min 0.0910344794 max 3.29999995 mean 1.83516697 rms 2.4214466 sha f3ee004d8690 head [3.29999995 3.29999995 3.29999995 3.29999995 3.29999995 3.29999995 3.29999995 3.29999995] spread [3.29999995 0.0910344794 3.29999995 3.29999995 3.29999995 0.0910344794 0.0910344794 0.0910344794]}
+}
+
+## bus/simulate ストレッチ 読み出し
+{
+  T: 0.00001,
+  dScl: Uint8Array(6056) {min 0 max 5 mean 0.912153236 rms 1.62786177 sha a2a7357d02d7 head [0 0 0 0 0 0 0 0] spread [0 0 1 5 1 0 0 1]},
+  dSda: Uint8Array(6056) {min 0 max 5 mean 1.43560106 rms 2.29488835 sha 8b32012c8220 head [0 0 0 0 0 0 0 0] spread [0 1 1 4 4 5 0 0]},
+  dt: 5e-8,
+  dur: 0.0003028,
+  frames: ["S 6.0000e-6-6.0000e-6 v - by - of - role - bits -", "addr 1.0700e-5-9.0700e-5 v 145 by 1 of - role m bits 1001011001010110", "A 9.0700e-5-1.0070e-4 v - by 4 of addr role s bits -", "data 1.0070e-4-2.1070e-4 v 25 by 5 of - role m bits 0404041010050410", "N 2.1070e-4-2.2070e-4 v - by 0 of data role - bits -", "junk 2.2070e-4-2.9125e-4 v - by - of - role - bits 10101010101001", "P 2.9125e-4-2.9125e-4 v - by - of - role - bits -"],
+  got: [3, 127],
+  len: 6056,
+  masters: [
+    {
+      addr: 72,
+      data: [18, 52],
+      got: [3, 127],
+      i: 0,
+      op: "r",
+      res: "ok"
+    }
+  ],
+  mem: {
+    104: [48, 18],
+    72: [25, 128],
+    80: [165, 60]
+  },
+  notes: ["start@0 6.0000e-6", "match@2 9.0700e-5", "skip@3 9.0700e-5", "skip@4 9.0700e-5", "stretch@2 1.0070e-4", "unstretch@2 1.3270e-4", "stop@-1 2.9125e-4"],
+  okData: false,
+  period: 0.00001,
+  res: "ok",
+  vScl: Float32Array(6056) {min 0.0910344794 max 3.29999995 mean 1.46015854 rms 2.10967627 sha e6d09ef2c7e3 head [3.29999995 3.29999995 3.29999995 3.29999995 3.29999995 3.29999995 3.29999995 3.29999995] spread [3.29999995 3.24367428 0.0910344794 0.0910344794 0.0910344794 3.29713535 3.02220178 0.0910344794]},
+  vSda: Float32Array(6056) {min 0.0910344794 max 3.29999995 mean 1.63228981 rms 2.27742424 sha f482bf9e6c3d head [3.29999995 3.29999995 3.29999995 3.29999995 3.29999995 3.29999995 3.29999995 3.29999995] spread [3.29999995 0.0910344794 0.0910344794 0.0910344794 0.0910344794 0.0910344794 3.29999995 3.29999995]}
+}
+
+## bus/simulate 2 台目のマスタ
+{
+  T: 0.00001,
+  dScl: Uint8Array(11867) {min 0 max 3 mean 0.786045336 rms 1.18044229 sha 1ae11c217dd5 head [0 0 0 0 0 0 0 0] spread [0 1 0 1 0 0 2 0]},
+  dSda: Uint8Array(11867) {min 0 max 18 mean 2.20089323 rms 4.23580265 sha d1d7fa9c3e3d head [0 0 0 0 0 0 0 0] spread [0 1 1 0 2 2 2 2]},
+  dt: 5e-8,
+  dur: 0.00059335,
+  frames: [
+    "S 6.0000e-6-6.0000e-6 v - by - of - role - bits -",
+    "addr 1.0700e-5-9.0700e-5 v 160 by 1 of - role m bits 1001100101010101",
+    "A 9.0700e-5-1.0070e-4 v - by 8 of addr role s bits -",
+    "data 1.0070e-4-1.8070e-4 v 18 by 1 of - role m bits 0101011001011001",
+    "A 1.8070e-4-1.9070e-4 v - by 8 of data role s bits -",
+    "data 1.9070e-4-2.7070e-4 v 52 by 1 of - role m bits 0101101001100101",
+    "A 2.7070e-4-2.8070e-4 v - by 8 of data role s bits -",
+    "P 2.9125e-4-2.9125e-4 v - by - of - role - bits -",
+    "S 2.9660e-4-2.9660e-4 v - by - of - role - bits -",
+    "addr 3.0130e-4-3.8130e-4 v 208 by 2 of - role m2 bits 1010021002020202",
+    "A 3.8130e-4-3.9130e-4 v - by 16 of addr role s bits -",
+    "data 3.9130e-4-4.7130e-4 v 0 by 2 of - role m2 bits 0202020202020202",
+    "A 4.7130e-4-4.8130e-4 v - by 16 of data role s bits -",
+    "data 4.8130e-4-5.6130e-4 v 7 by 2 of - role m2 bits 0202020202101010",
+    "A 5.6130e-4-5.7130e-4 v - by 16 of data role s bits -",
+    "P 5.8185e-4-5.8185e-4 v - by - of - role - bits -"
+  ],
+  got: [],
+  len: 11867,
+  masters: [
+    {
+      addr: 80,
+      data: [18, 52],
+      got: [],
+      i: 0,
+      op: "w",
+      res: "ok"
+    },
+    {
+      addr: 104,
+      data: [0, 7],
+      got: [],
+      i: 1,
+      op: "w",
+      res: "ok"
+    }
+  ],
+  mem: {
+    104: [0, 7],
+    72: [25, 128],
+    80: [18, 52]
+  },
+  notes: [
+    "start@0 6.0000e-6",
+    "start@1 6.0000e-6",
+    "lost@1 2.8350e-5",
+    "skip@2 9.0700e-5",
+    "match@3 9.0700e-5",
+    "skip@4 9.0700e-5",
+    "stop@-1 2.9125e-4",
+    "retry@1 2.9660e-4",
+    "start@1 2.9660e-4",
+    "skip@2 3.8130e-4",
+    "skip@3 3.8130e-4",
+    "match@4 3.8130e-4",
+    "stop@-1 5.8185e-4"
+  ],
+  okData: true,
+  period: 0.00001,
+  res: "ok",
+  vScl: Float32Array(11867) {min 0.0910344794 max 3.29999995 mean 1.56026722 rms 2.18209498 sha d661da489422 head [3.29999995 3.29999995 3.29999995 3.29999995 3.29999995 3.29999995 3.29999995 3.29999995] spread [3.29999995 0.0910344794 3.27837825 0.0910344794 3.29999995 3.29957795 0.0910344794 3.28428602]},
+  vSda: Float32Array(11867) {min 0.0910344794 max 3.29999995 mean 0.897604962 rms 1.64161063 sha 21d2073ddff6 head [3.29999995 3.29999995 3.29999995 3.29999995 3.29999995 3.29999995 3.29999995 3.29999995] spread [3.29999995 0.0910344794 0.0910344794 3.29999995 0.158885702 0.0910344794 0.0910344794 0.0910344794]}
+}
+
+## bus/simulate 2 台目のマスタ 読み出し
+{
+  T: 0.00001,
+  dScl: Uint8Array(11867) {min 0 max 3 mean 0.768180669 rms 1.1575189 sha c87a630c0c90 head [0 0 0 0 0 0 0 0] spread [0 2 0 2 0 0 1 0]},
+  dSda: Uint8Array(11867) {min 0 max 17 mean 4.71896857 rms 7.80354123 sha d5d7395104da head [0 0 0 0 0 0 0 0] spread [0 2 2 2 1 1 16 0]},
+  dt: 5e-8,
+  dur: 0.00059335,
+  frames: [
+    "S 6.0000e-6-6.0000e-6 v - by - of - role - bits -",
+    "addr 1.0700e-5-9.0700e-5 v 160 by 2 of - role m2 bits 1002100202020202",
+    "A 9.0700e-5-1.0070e-4 v - by 8 of addr role s bits -",
+    "data 1.0070e-4-1.8070e-4 v 0 by 2 of - role m2 bits 0202020202020202",
+    "A 1.8070e-4-1.9070e-4 v - by 8 of data role s bits -",
+    "data 1.9070e-4-2.7070e-4 v 7 by 2 of - role m2 bits 0202020202101010",
+    "A 2.7070e-4-2.8070e-4 v - by 8 of data role s bits -",
+    "P 2.9125e-4-2.9125e-4 v - by - of - role - bits -",
+    "S 2.9660e-4-2.9660e-4 v - by - of - role - bits -",
+    "addr 3.0130e-4-3.8130e-4 v 209 by 1 of - role m bits 1010011001010110",
+    "A 3.8130e-4-3.9130e-4 v - by 16 of addr role s bits -",
+    "data 3.9130e-4-4.7130e-4 v 48 by 16 of - role s bits 0160161010016016016016",
+    "A 4.7130e-4-4.8130e-4 v - by 1 of data role m bits -",
+    "data 4.8130e-4-5.6130e-4 v 18 by 16 of - role s bits 0160160161001601610016",
+    "N 5.6130e-4-5.7130e-4 v - by 0 of data role - bits -",
+    "P 5.8185e-4-5.8185e-4 v - by - of - role - bits -"
+  ],
+  got: [48, 18],
+  len: 11867,
+  masters: [
+    {
+      addr: 104,
+      data: [18, 52],
+      got: [48, 18],
+      i: 0,
+      op: "r",
+      res: "ok"
+    },
+    {
+      addr: 80,
+      data: [0, 7],
+      got: [],
+      i: 1,
+      op: "w",
+      res: "ok"
+    }
+  ],
+  mem: {
+    104: [48, 18],
+    72: [25, 128],
+    80: [0, 7]
+  },
+  notes: [
+    "start@0 6.0000e-6",
+    "start@1 6.0000e-6",
+    "lost@0 2.8350e-5",
+    "skip@2 9.0700e-5",
+    "match@3 9.0700e-5",
+    "skip@4 9.0700e-5",
+    "stop@-1 2.9125e-4",
+    "retry@0 2.9660e-4",
+    "start@0 2.9660e-4",
+    "skip@2 3.8130e-4",
+    "skip@3 3.8130e-4",
+    "match@4 3.8130e-4",
+    "stop@-1 5.8185e-4"
+  ],
+  okData: true,
+  period: 0.00001,
+  res: "ok",
+  vScl: Float32Array(11867) {min 0.0910344794 max 3.29999995 mean 1.56026722 rms 2.18209498 sha d661da489422 head [3.29999995 3.29999995 3.29999995 3.29999995 3.29999995 3.29999995 3.29999995 3.29999995] spread [3.29999995 0.0910344794 3.27837825 0.0910344794 3.29999995 3.29957795 0.0910344794 3.28428602]},
+  vSda: Float32Array(11867) {min 0.0910344794 max 3.29999995 mean 0.948786432 rms 1.69278806 sha a7a85c815be6 head [3.29999995 3.29999995 3.29999995 3.29999995 3.29999995 3.29999995 3.29999995 3.29999995] spread [3.29999995 0.0910344794 0.0910344794 0.0910344794 0.158885702 0.0910344794 0.0910344794 3.29999828]}
+}
+
+## bus/simulate クロックの同期
+{
+  T: 0.00001,
+  dScl: Uint8Array(13793) {min 0 max 3 mean 0.691655187 rms 1.12265286 sha f751d90267a1 head [0 0 0 0 0 0 0 0] spread [0 0 0 1 0 0 2 0]},
+  dSda: Uint8Array(13793) {min 0 max 10 mean 1.6662075 rms 2.44907533 sha f20f9121ac95 head [0 0 0 0 0 0 0 0] spread [0 1 1 0 0 2 2 2]},
+  dt: 5e-8,
+  dur: 0.00068965,
+  frames: [
+    "S 6.0000e-6-6.0000e-6 v - by - of - role - bits -",
+    "addr 1.0700e-5-1.0430e-4 v 144 by 3 of - role m bits 1003011001010101",
+    "A 1.0430e-4-1.1600e-4 v - by 4 of addr role s bits -",
+    "data 1.1600e-4-2.0960e-4 v 18 by 1 of - role m bits 0101011001011001",
+    "A 2.0960e-4-2.2130e-4 v - by 4 of data role s bits -",
+    "data 2.2130e-4-3.1490e-4 v 52 by 1 of - role m bits 0101101001100101",
+    "A 3.1490e-4-3.2660e-4 v - by 4 of data role s bits -",
+    "P 3.3995e-4-3.3995e-4 v - by - of - role - bits -",
+    "S 3.4530e-4-3.4530e-4 v - by - of - role - bits -",
+    "addr 3.5000e-4-4.4360e-4 v 160 by 2 of - role m2 bits 1002100202020202",
+    "A 4.4360e-4-4.5530e-4 v - by 8 of addr role s bits -",
+    "data 4.5530e-4-5.4890e-4 v 0 by 2 of - role m2 bits 0202020202020202",
+    "A 5.4890e-4-5.6060e-4 v - by 8 of data role s bits -",
+    "data 5.6060e-4-6.5420e-4 v 7 by 2 of - role m2 bits 0202020202101010",
+    "A 6.5420e-4-6.6590e-4 v - by 8 of data role s bits -",
+    "P 6.7925e-4-6.7925e-4 v - by - of - role - bits -"
+  ],
+  got: [],
+  len: 13793,
+  masters: [
+    {
+      addr: 72,
+      data: [18, 52],
+      got: [],
+      i: 0,
+      op: "w",
+      res: "ok"
+    },
+    {
+      addr: 80,
+      data: [0, 7],
+      got: [],
+      i: 1,
+      op: "w",
+      res: "ok"
+    }
+  ],
+  mem: {
+    104: [48, 18],
+    72: [18, 52],
+    80: [0, 7]
+  },
+  notes: [
+    "start@0 6.0000e-6",
+    "start@1 6.0000e-6",
+    "lost@1 4.3450e-5",
+    "match@2 1.0430e-4",
+    "skip@3 1.0430e-4",
+    "skip@4 1.0430e-4",
+    "stop@-1 3.3995e-4",
+    "retry@1 3.4530e-4",
+    "start@1 3.4530e-4",
+    "skip@2 4.4360e-4",
+    "match@3 4.4360e-4",
+    "skip@4 4.4360e-4",
+    "stop@-1 6.7925e-4"
+  ],
+  okData: true,
+  period: 0.0000117,
+  res: "ok",
+  vScl: Float32Array(13793) {min 0.0910344794 max 3.29999995 mean 1.56669819 rms 2.10294792 sha ac5502b92cdb head [3.29999995 3.29999995 3.29999995 3.29999995 3.29999995 3.29999995 3.29999995 3.29999995] spread [3.29999995 0.202833623 3.15326953 0.0910344794 3.2996707 3.23735189 0.0910344794 2.73540139]},
+  vSda: Float32Array(13793) {min 0.0910344794 max 3.29999995 mean 0.79062704 rms 1.5036657 sha 006673f984ec head [3.29999995 3.29999995 3.29999995 3.29999995 3.29999995 3.29999995 3.29999995 3.29999995] spread [3.29999995 0.0910344794 0.0910344794 3.29962039 3.26917529 0.0910344794 0.0910344794 0.0910344794]}
+}
+
+## bus/simulate 抵抗が大きすぎる
+{
+  T: 0.00001,
+  dScl: Uint8Array(8216) {min 0 max 1 mean 0.361246349 rms 0.601037726 sha 63becd2f684a head [0 0 0 0 0 0 0 0] spread [0 1 1 1 1 0 0 0]},
+  dSda: Uint8Array(8216) {min 0 max 1 mean 0.449610516 rms 0.670530026 sha f4b4c8946dce head [0 0 0 0 0 0 0 0] spread [0 0 1 1 1 1 0 0]},
+  dt: 5e-8,
+  dur: 0.0004108,
+  frames: ["S 6.0500e-6-6.0500e-6 v - by - of - role - bits -", "P 3.3880e-4-3.3880e-4 v - by - of - role - bits -"],
+  got: [],
+  len: 8216,
+  masters: [
+    {
+      addr: 72,
+      data: [18, 52],
+      got: [],
+      i: 0,
+      op: "w",
+      res: "ok"
+    }
+  ],
+  mem: {
+    104: [48, 18],
+    72: [25, 128],
+    80: [165, 60]
+  },
+  notes: ["start@0 6.0000e-6", "stop@-1 3.3880e-4"],
+  okData: false,
+  period: 0.00001,
+  res: "ok",
+  vScl: Float32Array(8216) {min 0.00439414103 max 3.29999995 mean 0.844059614 rms 1.45298972 sha 71fa8392a612 head [3.29999995 3.29999995 3.29999995 3.29999995 3.29999995 3.29999995 3.29999995 3.29999995] spread [3.29999995 0.00439485721 0.00439414103 0.00439414103 0.00439414103 0.0696515068 1.40571773 2.77529025]},
+  vSda: Float32Array(8216) {min 0.00439414103 max 3.29999995 mean 0.820621334 rms 1.38828645 sha 49a1aca7c660 head [3.29999995 3.29999995 3.29999995 3.29999995 3.29999995 3.29999995 3.29999995 3.29999995] spread [3.29999995 0.701095462 0.00439422671 0.00439414103 0.00439414103 0.00439414103 1.16953552 2.70986867]}
+}
+
+## bus/simulate 抵抗が小さすぎる
+{
+  T: 0.0000025,
+  dScl: Uint8Array(2455) {min 0 max 1 mean 0.431771894 rms 0.65709352 sha 66fb9163a1b2 head [0 0 0 0 0 0 0 0] spread [0 1 0 1 1 0 1 0]},
+  dSda: Uint8Array(2455) {min 0 max 1 mean 0.608553971 rms 0.780098693 sha 44bfaafa8a84 head [0 0 0 0 0 0 0 0] spread [0 0 1 0 1 1 1 1]},
+  dt: 1.25e-8,
+  dur: 0.0000306875,
+  frames: [],
+  got: [],
+  len: 2455,
+  masters: [
+    {
+      addr: 72,
+      data: [18, 52],
+      got: [],
+      i: 0,
+      op: "w",
+      res: "nack"
+    }
+  ],
+  mem: {
+    104: [48, 18],
+    72: [25, 128],
+    80: [165, 60]
+  },
+  notes: ["start@0 1.5000e-6"],
+  okData: false,
+  period: 0.0000025,
+  res: "nack",
+  vScl: Float32Array(2455) {min 1.88571429 max 3.29999995 mean 2.68776592 rms 2.7769876 sha 182adde5a409 head [3.29999995 3.29999995 3.29999995 3.29999995 3.29999995 3.29999995 3.29999995 3.29999995] spread [3.29999995 1.88571429 3.29999995 1.88571429 1.88571429 3.29999852 1.88571429 3.29999995]},
+  vSda: Float32Array(2455) {min 1.88571429 max 3.29999995 mean 2.4386967 rms 2.53419408 sha ef428e182d88 head [3.29999995 3.29999995 3.29999995 3.29999995 3.29999995 3.29999995 3.29999995 3.29999995] spread [3.29999995 3.29999995 1.88571429 3.29999995 1.88571429 1.88571429 1.88571429 1.88571429]}
+}
+
+## bus/simulate 電圧 5 V ファスト
+{
+  T: 0.0000025,
+  dScl: Uint8Array(6056) {min 0 max 5 mean 0.912153236 rms 1.62786177 sha 5cabe4cec172 head [0 0 0 0 0 0 0 0] spread [0 0 1 5 1 0 0 1]},
+  dSda: Uint8Array(6056) {min 0 max 5 mean 1.43560106 rms 2.29488835 sha 6c9192c5de03 head [0 0 0 0 0 0 0 0] spread [0 1 1 4 4 5 0 0]},
+  dt: 1.25e-8,
+  dur: 0.0000757,
+  frames: ["S 1.5125e-6-1.5125e-6 v - by - of - role - bits -", "addr 2.6875e-6-2.2688e-5 v 145 by 1 of - role m bits 1001011001010110", "A 2.2688e-5-2.5188e-5 v - by 4 of addr role s bits -", "data 2.5188e-5-5.2688e-5 v 25 by 5 of - role m bits 0404041010050410", "N 5.2688e-5-5.5188e-5 v - by 0 of data role - bits -", "junk 5.5188e-5-7.2837e-5 v - by - of - role - bits 10101010101001", "P 7.2837e-5-7.2837e-5 v - by - of - role - bits -"],
+  got: [3, 127],
+  len: 6056,
+  masters: [
+    {
+      addr: 72,
+      data: [18, 52],
+      got: [3, 127],
+      i: 0,
+      op: "r",
+      res: "ok"
+    }
+  ],
+  mem: {
+    104: [48, 18],
+    72: [25, 128],
+    80: [165, 60]
+  },
+  notes: ["start@0 1.5000e-6", "match@2 2.2688e-5", "skip@3 2.2688e-5", "skip@4 2.2688e-5", "stretch@2 2.5188e-5", "unstretch@2 3.3188e-5", "stop@-1 7.2837e-5"],
+  okData: false,
+  period: 0.0000025,
+  res: "ok",
+  vScl: Float32Array(6056) {min 0.408163279 max 5 mean 2.32838734 rms 3.1613585 sha 3d7873f4057e head [5 5 5 5 5 5 5 5] spread [5 4.80648232 0.408163279 0.408163279 0.408164293 4.98123407 4.32455683 0.408163279]},
+  vSda: Float32Array(6056) {min 0.408163279 max 5 mean 2.60425139 rms 3.45102247 sha 4803624b451a head [5 5 5 5 5 5 5 5] spread [5 0.408163279 0.408163279 0.408163279 0.408163279 0.408163279 5 5]}
+}
+
+## bus/simulate 初めの記憶
+{
+  read: [
+    [1, 2],
+    true,
+    {
+      104: [48, 18],
+      72: [1, 2],
+      80: [165, 60]
+    }
+  ],
+  write: [
+    [],
+    true,
+    {
+      104: [48, 18],
+      72: [18, 52],
+      80: [7, 6]
+    }
+  ]
+}
+
+## bus/roleOf
+[
+  [0, null],
+  [1, "m"],
+  [2, "m2"],
+  [3, "m"],
+  [4, "s"],
+  [5, "m"],
+  [6, "m2"],
+  [7, "m"],
+  [8, "s"],
+  [12, "s"],
+  [16, "s"],
+  [31, "m"]
+]
+
+## bus/devState・frameAt・idxAt
+{
+  2 台目のマスタ: [
+    "-4.945e-5 i0 - idle/idle/idle/idle/idle",
+    "0.000e+0 i0 - idle/idle/idle/idle/idle",
+    "4.945e-5 i989 addr busy/lost/idle/idle/idle",
+    "9.889e-5 i1978 A busy/lost/skip/match/skip",
+    "1.483e-4 i2967 data busy/lost/skip/match/skip",
+    "1.978e-4 i3956 data busy/lost/skip/match/skip",
+    "2.472e-4 i4945 data busy/lost/skip/match/skip",
+    "2.967e-4 i5934 S done/busy/idle/idle/idle",
+    "3.461e-4 i6922 addr done/busy/idle/idle/idle",
+    "3.956e-4 i7911 data done/busy/skip/skip/match",
+    "4.450e-4 i8900 data done/busy/skip/skip/match",
+    "4.945e-4 i9889 data done/busy/skip/skip/match",
+    "5.439e-4 i10878 data done/busy/skip/skip/match",
+    "5.934e-4 i11866 P done/done/idle/idle/idle"
+  ],
+  アドレスなし: [
+    "-1.023e-5 i0 - idle/idle/idle/idle/idle",
+    "0.000e+0 i0 - idle/idle/idle/idle/idle",
+    "1.023e-5 i205 S busy/idle/idle/idle/idle",
+    "2.046e-5 i409 addr busy/idle/idle/idle/idle",
+    "3.069e-5 i614 addr busy/idle/idle/idle/idle",
+    "4.092e-5 i818 addr busy/idle/idle/idle/idle",
+    "5.115e-5 i1023 addr busy/idle/idle/idle/idle",
+    "6.138e-5 i1228 addr busy/idle/idle/idle/idle",
+    "7.160e-5 i1432 addr busy/idle/idle/idle/idle",
+    "8.183e-5 i1637 addr busy/idle/idle/idle/idle",
+    "9.206e-5 i1841 N busy/idle/skip/skip/skip",
+    "1.023e-4 i2046 N busy/idle/skip/skip/skip",
+    "1.125e-4 i2250 P done/idle/idle/idle/idle",
+    "1.228e-4 i2454 P done/idle/idle/idle/idle"
+  ],
+  クロックの同期: [
+    "-5.747e-5 i0 - idle/idle/idle/idle/idle",
+    "0.000e+0 i0 - idle/idle/idle/idle/idle",
+    "5.747e-5 i1149 addr busy/lost/idle/idle/idle",
+    "1.149e-4 i2299 A busy/lost/match/skip/skip",
+    "1.724e-4 i3448 data busy/lost/match/skip/skip",
+    "2.299e-4 i4598 data busy/lost/match/skip/skip",
+    "2.874e-4 i5747 data busy/lost/match/skip/skip",
+    "3.448e-4 i6897 P done/lost/idle/idle/idle",
+    "4.023e-4 i8046 addr done/busy/idle/idle/idle",
+    "4.598e-4 i9195 data done/busy/skip/match/skip",
+    "5.172e-4 i10345 data done/busy/skip/match/skip",
+    "5.747e-4 i11494 data done/busy/skip/match/skip",
+    "6.322e-4 i12644 data done/busy/skip/match/skip",
+    "6.897e-4 i13792 P done/done/idle/idle/idle"
+  ],
+  ストレッチ 読み出し: [
+    "-2.523e-5 i0 - idle/idle/idle/idle/idle",
+    "0.000e+0 i0 - idle/idle/idle/idle/idle",
+    "2.523e-5 i505 addr busy/idle/idle/idle/idle",
+    "5.047e-5 i1009 addr busy/idle/idle/idle/idle",
+    "7.570e-5 i1514 addr busy/idle/idle/idle/idle",
+    "1.009e-4 i2019 data busy/idle/hold/skip/skip",
+    "1.262e-4 i2523 data busy/idle/hold/skip/skip",
+    "1.514e-4 i3028 data busy/idle/match/skip/skip",
+    "1.766e-4 i3533 data busy/idle/match/skip/skip",
+    "2.019e-4 i4037 data busy/idle/match/skip/skip",
+    "2.271e-4 i4542 junk busy/idle/match/skip/skip",
+    "2.523e-4 i5047 junk busy/idle/match/skip/skip",
+    "2.776e-4 i5551 junk busy/idle/match/skip/skip",
+    "3.028e-4 i6055 P done/idle/idle/idle/idle"
+  ],
+  ファストプラス 読み出し: [
+    "-2.523e-6 i0 - idle/idle/idle/idle/idle",
+    "0.000e+0 i0 - idle/idle/idle/idle/idle",
+    "2.523e-6 i505 addr busy/idle/idle/idle/idle",
+    "5.046e-6 i1009 addr busy/idle/idle/idle/idle",
+    "7.569e-6 i1514 addr busy/idle/idle/idle/idle",
+    "1.009e-5 i2018 data busy/idle/skip/skip/match",
+    "1.261e-5 i2523 data busy/idle/skip/skip/match",
+    "1.514e-5 i3028 data busy/idle/skip/skip/match",
+    "1.766e-5 i3532 data busy/idle/skip/skip/match",
+    "2.018e-5 i4037 data busy/idle/skip/skip/match",
+    "2.271e-5 i4541 data busy/idle/skip/skip/match",
+    "2.523e-5 i5046 data busy/idle/skip/skip/match",
+    "2.775e-5 i5550 N busy/idle/skip/skip/match",
+    "3.028e-5 i6054 P done/idle/idle/idle/idle"
+  ],
+  抵抗が大きすぎる: [
+    "-3.423e-5 i0 - idle/idle/idle/idle/idle",
+    "0.000e+0 i0 - idle/idle/idle/idle/idle",
+    "3.423e-5 i685 S busy/idle/idle/idle/idle",
+    "6.847e-5 i1369 S busy/idle/idle/idle/idle",
+    "1.027e-4 i2054 S busy/idle/idle/idle/idle",
+    "1.369e-4 i2739 S busy/idle/idle/idle/idle",
+    "1.712e-4 i3423 S busy/idle/idle/idle/idle",
+    "2.054e-4 i4108 S busy/idle/idle/idle/idle",
+    "2.396e-4 i4793 S busy/idle/idle/idle/idle",
+    "2.739e-4 i5477 S busy/idle/idle/idle/idle",
+    "3.081e-4 i6162 S busy/idle/idle/idle/idle",
+    "3.423e-4 i6847 P done/idle/idle/idle/idle",
+    "3.766e-4 i7531 P done/idle/idle/idle/idle",
+    "4.108e-4 i8215 P done/idle/idle/idle/idle"
+  ],
+  抵抗が小さすぎる: [
+    "-2.557e-6 i0 - idle/idle/idle/idle/idle",
+    "0.000e+0 i0 - idle/idle/idle/idle/idle",
+    "2.557e-6 i205 - busy/idle/idle/idle/idle",
+    "5.115e-6 i409 - busy/idle/idle/idle/idle",
+    "7.672e-6 i614 - busy/idle/idle/idle/idle",
+    "1.023e-5 i818 - busy/idle/idle/idle/idle",
+    "1.279e-5 i1023 - busy/idle/idle/idle/idle",
+    "1.534e-5 i1228 - busy/idle/idle/idle/idle",
+    "1.790e-5 i1432 - busy/idle/idle/idle/idle",
+    "2.046e-5 i1637 - busy/idle/idle/idle/idle",
+    "2.302e-5 i1841 - busy/idle/idle/idle/idle",
+    "2.557e-5 i2046 - busy/idle/idle/idle/idle",
+    "2.813e-5 i2250 - busy/idle/idle/idle/idle",
+    "3.069e-5 i2454 - busy/idle/idle/idle/idle"
+  ],
+  標準 書き込み: [
+    "-2.523e-5 i0 - idle/idle/idle/idle/idle",
+    "0.000e+0 i0 - idle/idle/idle/idle/idle",
+    "2.523e-5 i505 addr busy/idle/idle/idle/idle",
+    "5.047e-5 i1009 addr busy/idle/idle/idle/idle",
+    "7.570e-5 i1514 addr busy/idle/idle/idle/idle",
+    "1.009e-4 i2019 data busy/idle/match/skip/skip",
+    "1.262e-4 i2523 data busy/idle/match/skip/skip",
+    "1.514e-4 i3028 data busy/idle/match/skip/skip",
+    "1.766e-4 i3533 data busy/idle/match/skip/skip",
+    "2.019e-4 i4037 data busy/idle/match/skip/skip",
+    "2.271e-4 i4542 data busy/idle/match/skip/skip",
+    "2.523e-4 i5047 data busy/idle/match/skip/skip",
+    "2.776e-4 i5551 A busy/idle/match/skip/skip",
+    "3.028e-4 i6055 P done/idle/idle/idle/idle"
+  ]
+}
+
+## story/say
+{
+  2 台目のマスタ: [
+    "- 待機 ― 2 本とも High",
+    "m アドレス ·······",
+    "m2 調停 ― マスタ 2の負け、送信を中止",
+    "m アドレス 1010···",
+    "m アドレス 10100··",
+    "m アドレス 1010000 ＝ 0x50",
+    "s ACK ― EEPROMが SDA ↓",
+    "m データ 0·······",
+    "m データ 000·····",
+    "m データ 0001····",
+    "m データ 000100··",
+    "m データ 0001001·",
+    "m データ ········",
+    "m データ 00······",
+    "m データ 001·····",
+    "m データ 00110···",
+    "m データ 0011010·",
+    "s ACK ― EEPROMが SDA ↓",
+    "m2 アドレス ·······",
+    "m2 アドレス 11·····",
+    "m2 アドレス 110····",
+    "m2 アドレス 11010··",
+    "m2 アドレス 1101000 ＝ 0x68",
+    "s ACK ― 時計が SDA ↓",
+    "m2 データ 0·······",
+    "m2 データ 00······",
+    "m2 データ 0000····",
+    "m2 データ 000000··",
+    "m2 データ 0000000·",
+    "s ACK ― 時計が SDA ↓",
+    "m2 データ 0·······",
+    "m2 データ 000·····",
+    "m2 データ 00000···",
+    "m2 データ 000001··",
+    "m2 データ 00000111 ＝ 0x07",
+    "s ACK ― 時計が SDA ↓",
+    "m 終了 ― SCL が High のまま SDA ↑",
+    "- 待機 ― 2 本とも High"
+  ],
+  アドレスなし: [
+    "- 待機 ― 2 本とも High",
+    "m 開始 ― SCL が High のまま SDA ↓",
+    "m アドレス ·······",
+    "m アドレス 0······",
+    "m アドレス 01·····",
+    "m アドレス 011····",
+    "m アドレス 0111···",
+    "m アドレス 01111··",
+    "m アドレス 011110·",
+    "m アドレス 0111100 ＝ 0x3C",
+    "m 読み書き 0 ＝ 書き込み",
+    "x NACK ― 応答なし",
+    "m 終了 ― SCL が High のまま SDA ↑"
+  ],
+  クロックの同期: [
+    "- 待機 ― 2 本とも High",
+    "m アドレス 1······",
+    "m アドレス 10·····",
+    "m2 調停 ― マスタ 2の負け、送信を中止",
+    "m アドレス 10010··",
+    "m アドレス 1001000 ＝ 0x48",
+    "s ACK ― 温度センサが SDA ↓",
+    "m データ 0·······",
+    "m データ 000·····",
+    "m データ 0001····",
+    "m データ 000100··",
+    "m データ 00010010 ＝ 0x12",
+    "m データ ········",
+    "m データ 00······",
+    "m データ 001·····",
+    "m データ 00110···",
+    "m データ 001101··",
+    "s ACK ― 温度センサが SDA ↓",
+    "m2 アドレス ·······",
+    "m2 アドレス 10·····",
+    "m2 アドレス 101····",
+    "m2 アドレス 10100··",
+    "m2 アドレス 1010000 ＝ 0x50",
+    "s ACK ― EEPROMが SDA ↓",
+    "m2 データ 0·······",
+    "m2 データ 00······",
+    "m2 データ 0000····",
+    "m2 データ 000000··",
+    "m2 データ 0000000·",
+    "s ACK ― EEPROMが SDA ↓",
+    "m2 データ 0·······",
+    "m2 データ 000·····",
+    "m2 データ 00000···",
+    "m2 データ 000001··",
+    "m2 データ 00000111 ＝ 0x07",
+    "s ACK ― EEPROMが SDA ↓",
+    "m 終了 ― SCL が High のまま SDA ↑",
+    "- 待機 ― 2 本とも High"
+  ],
+  ストレッチ 読み出し: [
+    "- 待機 ― 2 本とも High",
+    "m 開始 ― SCL が High のまま SDA ↓",
+    "m アドレス ·······",
+    "m アドレス 1······",
+    "m アドレス 10·····",
+    "m アドレス 100····",
+    "m アドレス 1001···",
+    "m アドレス 10010··",
+    "m アドレス 100100·",
+    "m アドレス 1001000 ＝ 0x48",
+    "m 読み書き 1 ＝ 読み出し",
+    "s ACK ― 温度センサが SDA ↓",
+    "s クロックストレッチ ― 温度センサが SCL を Low に保持",
+    "m データ 0·······",
+    "m データ 00······",
+    "m データ 000·····",
+    "m データ 0001····",
+    "m データ 00011···",
+    "m データ 000110··",
+    "m データ 0001100·",
+    "m NACK ― 読み出しの終わり",
+    "x 途中のビット ········",
+    "x 途中のビット 1·······",
+    "x 途中のビット 11······",
+    "x 途中のビット 111·····",
+    "x 途中のビット 1111····",
+    "x 途中のビット 11111···",
+    "x 途中のビット 111111··",
+    "m 終了 ― SCL が High のまま SDA ↑",
+    "- 待機 ― 2 本とも High"
+  ],
+  ファストプラス 読み出し: [
+    "- 待機 ― 2 本とも High",
+    "m 開始 ― SCL が High のまま SDA ↓",
+    "m アドレス ·······",
+    "m アドレス 1······",
+    "m アドレス 11·····",
+    "m アドレス 110····",
+    "m アドレス 1101···",
+    "m アドレス 11010··",
+    "m アドレス 110100·",
+    "m アドレス 1101000 ＝ 0x68",
+    "m 読み書き 1 ＝ 読み出し",
+    "s ACK ― 時計が SDA ↓",
+    "s データ ········",
+    "s データ 0·······",
+    "s データ 00······",
+    "s データ 001·····",
+    "s データ 0011····",
+    "s データ 00110···",
+    "s データ 001100··",
+    "s データ 0011000·",
+    "s データ 00110000 ＝ 0x30",
+    "m ACK ― マスタが SDA ↓",
+    "s データ ········",
+    "s データ 0·······",
+    "s データ 00······",
+    "s データ 000·····",
+    "s データ 0001····",
+    "s データ 00010···",
+    "s データ 000100··",
+    "s データ 0001001·",
+    "s データ 00010010 ＝ 0x12",
+    "m NACK ― 読み出しの終わり",
+    "m 終了 ― SCL が High のまま SDA ↑",
+    "- 待機 ― 2 本とも High"
+  ],
+  抵抗が大きすぎる: ["- 待機 ― 2 本とも High", "m 開始 ― SCL が High のまま SDA ↓", "x SCL が VIH に届かない ― ビットを読めない"],
+  抵抗が小さすぎる: ["x Low にならない ― 1.89 V は VIL 0.99 V より上"],
+  標準 書き込み: [
+    "- 待機 ― 2 本とも High",
+    "m 開始 ― SCL が High のまま SDA ↓",
+    "m アドレス ·······",
+    "m アドレス 1······",
+    "m アドレス 10·····",
+    "m アドレス 100····",
+    "m アドレス 1001···",
+    "m アドレス 10010··",
+    "m アドレス 100100·",
+    "m アドレス 1001000 ＝ 0x48",
+    "m 読み書き 0 ＝ 書き込み",
+    "s ACK ― 温度センサが SDA ↓",
+    "m データ ········",
+    "m データ 0·······",
+    "m データ 00······",
+    "m データ 000·····",
+    "m データ 0001····",
+    "m データ 00010···",
+    "m データ 000100··",
+    "m データ 0001001·",
+    "m データ 00010010 ＝ 0x12",
+    "s ACK ― 温度センサが SDA ↓",
+    "m データ ········",
+    "m データ 0·······",
+    "m データ 00······",
+    "m データ 001·····",
+    "m データ 0011····",
+    "m データ 00110···",
+    "m データ 001101··",
+    "m データ 0011010·",
+    "m データ 00110100 ＝ 0x34",
+    "s ACK ― 温度センサが SDA ↓",
+    "m 終了 ― SCL が High のまま SDA ↑",
+    "- 待機 ― 2 本とも High"
+  ]
+}
+
+## story/say 区切りごと
+["S: 開始 ― SCL が High のまま SDA ↓ | 待機 ― 2 本とも High", "addr: アドレス ······· | アドレス 1······ | アドレス 10····· | アドレス 100···· | アドレス 1001··· | アドレス 10010·· | アドレス 100100· | アドレス 1001000 ＝ 0x48 | 読み書き 1 ＝ 読み出し", "A: ACK ― 温度センサが SDA ↓", "data: データ ········ | データ 0······· | データ 00······ | データ 000····· | データ 0001···· | データ 00011··· | データ 000110·· | データ 0001100· | データ 00011001 ＝ 0x19", "A: ACK ― マスタが SDA ↓", "data: データ ········ | データ 1······· | データ 10······ | データ 100····· | データ 1000···· | データ 10000··· | データ 100000·· | データ 1000000· | データ 10000000 ＝ 0x80", "N: NACK ― 読み出しの終わり", "P: 終了 ― SCL が High のまま SDA ↑ | NACK ― 読み出しの終わり"]

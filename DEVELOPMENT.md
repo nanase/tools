@@ -124,6 +124,45 @@ bun run dist-diff ../before         # 保存先と dist を比べる
 - 前と後の両方に、`save` で写したフォルダを渡してもよい（`bun run dist-diff <前> <後>`）
 - 仕組みは [scripts/dist-normalize.ts](scripts/dist-normalize.ts) と [scripts/dist-diff.ts](scripts/dist-diff.ts) にある
 
+## 出力の固定
+
+リファクタリングで計算結果が変わっていないことを、`bun run test` で確かめます。書き出した結果は `test/snapshot/__file_snapshots__/` に置き、前と違えばテストが落ちます。
+
+| 対象 | テスト | 固定するもの |
+| --- | --- | --- |
+| 計算（`fig.ts`・`params.ts`・音を除く各モジュール） | `test/snapshot/calc-1〜4.test.ts` | 公開している関数の戻り値と、クラスを動かした後の状態 |
+
+### 計算
+
+- 場面は `test/snapshot/calcs/<ツール>.ts` に書く（`lib` の分は `calcs/lib.ts`）
+  - 場面の名前は `<モジュール>/<何を見るか>`
+  - 4 つのテストが、ツールを順に分け合って並列に動く（本体は `calc-suite.ts`）
+  - 1 ツールだけ動かすときは `bun run test -- test/snapshot/calc- -t "calc > <ツール>:" --fsModuleCache=false`
+- 何を固定するか
+  - 公開している関数・クラスを、代表の入力と境目の入力（空・最小・最大・範囲外・特殊な値）で呼ぶ
+  - クラスは作って数手進め、状態の読み出しを返す
+  - 重い計算は入力を減らす。画像は 16×16 程度、信号は数百標本、反復は数十回
+  - 担当のモジュールは、対象外にしたものを除いて、どれか 1 つの場面から通す。対象外のモジュールと理由は、各ファイルの先頭に書く
+- 対象外
+  - `fig.ts`・`params.ts`・`client.ts`・DOM・Canvas・WebGL・`.astro`
+  - 音を作るクラス（Engine・Player）・ワークレット・`audio.ts`・曲のデータ
+- 場面は互いに独立にする
+  - 入力は場面の中で作る。モジュールの定数を書き換える関数には、写してから渡す
+  - `CALC_REVERSE=1 bun run test -- test/snapshot/calc-` で場面を逆の順に動かして確かめる
+- 乱数と時刻は、`lib/rng.ts` の `setRandomSource` と `lib/clock.ts` の `setPerfSource`・`setEpochSource` で固定する（場面の前に自動で固定される）
+  - 地方時は日本にそろえる
+  - 場面の中で乱数を何度も使うなら、種付きの乱数を引数で渡す
+- 数値は有効 9 桁に丸めて書き出す。長い数の列は、長さ・最小・最大・平均・ハッシュ・先頭と等間隔の値に要約する
+  - 0 になるはずの値が 1e-16 になる誤差は、固定する前に 0 へ丸めるか、真偽や大きさに直す
+  - 数字で始まるキーや空白を含むキーは、オブジェクトリテラルで書けない。空白のない名前にする
+- 大きさの目安は、1 ツールあたりスナップショット 40 KB、実行 1 秒
+
+意図して出力を変えたときは、差分を確かめてからスナップショットを更新します。
+
+```sh
+bun run test -- test/snapshot -u
+```
+
 ## 共有の画像
 
 次の 2 つはカードの図柄から作ります。図柄か副題を変えたら `bun run og-image` で作り直します。

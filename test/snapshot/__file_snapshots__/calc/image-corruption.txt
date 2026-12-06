@@ -1,0 +1,1627 @@
+## corrupt/applyOps
+{
+  cut: [0, 3, 6, 9, 12],
+  del: [3, 6, 9, 12, 15, 18, 21, 24, 27, 30, 33],
+  flip: [0, 3, 14, 9, 12, 15, 18, 21, 24, 27, 30, 33],
+  ins: [0, 3, 6, 9, 99, 12, 15, 18, 21, 24, 27, 30, 33],
+  set: [0, 3, 6, 9, 12, 255, 18, 21, 24, 27, 30, 33],
+  ビット番号は下位 3 ビット: [0, 3, 14, 9, 12, 15, 18, 21, 24, 27, 30, 33],
+  元は変わらない: [0, 3, 6, 9, 12, 15, 18, 21, 24, 27, 30, 33],
+  末尾に ins: [0, 3, 6, 9, 12, 15, 18, 21, 24, 27, 30, 33, 7],
+  範囲外は無視: [0, 3, 6, 9, 12, 15, 18, 21, 24, 27, 30, 33],
+  順に当てる: [1, 0, 200, 9, 12, 15, 18, 21]
+}
+
+## corrupt/randomFlips と rng
+{
+  flips: [
+    {
+      bit: 0,
+      kind: "flip",
+      pos: 38
+    },
+    {
+      bit: 0,
+      kind: "flip",
+      pos: 28
+    },
+    {
+      bit: 3,
+      kind: "flip",
+      pos: 40
+    },
+    {
+      bit: 1,
+      kind: "flip",
+      pos: 29
+    },
+    {
+      bit: 4,
+      kind: "flip",
+      pos: 20
+    },
+    {
+      bit: 0,
+      kind: "flip",
+      pos: 17
+    }
+  ],
+  rng: [0.198728918, 0.851210796, 0.141766107, 0.821671717],
+  種が違う: [
+    {
+      bit: 2,
+      kind: "flip",
+      pos: 46
+    },
+    {
+      bit: 0,
+      kind: "flip",
+      pos: 18
+    },
+    {
+      bit: 4,
+      kind: "flip",
+      pos: 19
+    },
+    {
+      bit: 7,
+      kind: "flip",
+      pos: 13
+    },
+    {
+      bit: 5,
+      kind: "flip",
+      pos: 34
+    },
+    {
+      bit: 2,
+      kind: "flip",
+      pos: 40
+    }
+  ],
+  空: []
+}
+
+## codec/encodeAs 3 形式
+{
+  gif: {
+    bytes: Uint8Array(1095) {min 0 max 255 mean 124.178995 rms 146.53713 sha 690a5ba78df3 head [71 73 70 56 57 97 16 0] spread [71 142 48 40 161 226 65 33]},
+    parts: [
+      {
+        data: false,
+        end: 6,
+        name: "ヘッダ",
+        start: 0
+      },
+      {
+        data: false,
+        end: 13,
+        name: "画面",
+        start: 6
+      },
+      {
+        data: false,
+        end: 781,
+        name: "色表",
+        start: 13
+      },
+      {
+        data: false,
+        end: 789,
+        name: "制御",
+        start: 781
+      },
+      {
+        data: false,
+        end: 799,
+        name: "画像",
+        start: 789
+      },
+      {
+        data: false,
+        end: 800,
+        name: "符号長",
+        start: 799
+      },
+      {
+        data: true,
+        end: 1094,
+        name: "LZW",
+        start: 800
+      },
+      {
+        data: false,
+        end: 1095,
+        name: "終端",
+        start: 1094
+      }
+    ]
+  },
+  jpeg: {
+    bytes: Uint8Array(701) {min 0 max 255 mean 92.2025678 rms 124.08147 sha 9b7e5ca910ba head [255 216 255 224 0 16 74 70] spread [255 52 196 10 195 17 131 241]},
+    parts: [
+      {
+        data: false,
+        end: 2,
+        name: "SOI",
+        start: 0
+      },
+      {
+        data: false,
+        end: 20,
+        name: "APP0",
+        start: 2
+      },
+      {
+        data: false,
+        end: 154,
+        name: "DQT",
+        start: 20
+      },
+      {
+        data: false,
+        end: 173,
+        name: "SOF0",
+        start: 154
+      },
+      {
+        data: false,
+        end: 593,
+        name: "DHT",
+        start: 173
+      },
+      {
+        data: false,
+        end: 607,
+        name: "SOS",
+        start: 593
+      },
+      {
+        data: true,
+        end: 699,
+        name: "ECS",
+        start: 607
+      },
+      {
+        data: false,
+        end: 701,
+        name: "EOI",
+        start: 699
+      }
+    ]
+  },
+  png: {
+    bytes: Uint8Array(183) {min 0 max 240 mean 99.0655738 rms 123.153265 sha a6d6b26a4b8d head [137 80 78 71 13 10 26 10] spread [137 0 207 218 204 193 132 228]},
+    parts: [
+      {
+        data: false,
+        end: 8,
+        name: "署名",
+        start: 0
+      },
+      {
+        data: false,
+        end: 33,
+        name: "IHDR",
+        start: 8
+      },
+      {
+        data: true,
+        end: 171,
+        name: "IDAT",
+        start: 33
+      },
+      {
+        data: false,
+        end: 183,
+        name: "IEND",
+        start: 171
+      }
+    ]
+  }
+}
+
+## codec/encodeAs 設定
+{
+  gif インターレース: {
+    bytes: Uint8Array(1095) {min 0 max 255 mean 124.237443 rms 146.549893 sha 72dbf29262a8 head [71 73 70 56 57 97 16 0] spread [71 142 48 40 161 226 65 5]},
+    parts: ["ヘッダ 0-6 false", "画面 6-13 false", "色表 13-781 false", "制御 781-789 false", "画像 789-799 false", "符号長 799-800 false", "LZW 800-1094 true", "終端 1094-1095 false"]
+  },
+  jpeg q20 リスタート: {
+    bytes: Uint8Array(648) {min 0 max 255 mean 112.515432 rms 144.926109 sha 7996b49c1a08 head [255 216 255 224 0 16 74 70] spread [255 255 16 129 150 3 56 211]},
+    parts: ["SOI 0-2 false", "APP0 2-20 false", "DQT 20-154 false", "SOF0 154-173 false", "DHT 173-593 false", "DRI 593-599 false", "SOS 599-613 false", "ECS 613-646 true", "EOI 646-648 false"]
+  },
+  png sub 9: {
+    bytes: Uint8Array(224) {min 0 max 255 mean 103 rms 128.285118 sha 15681c76ce26 head [137 80 78 71 13 10 26 10] spread [137 0 117 217 218 229 130 180]},
+    parts: ["署名 0-8 false", "IHDR 8-33 false", "IDAT 33-212 true", "IEND 212-224 false"]
+  },
+  png フィルタなし 圧縮なし: {
+    bytes: Uint8Array(852) {min 0 max 252 mean 128.274648 rms 151.862629 sha fc6ba3503cdc head [137 80 78 71 13 10 26 10] spread [137 40 135 174 220 107 0 203]},
+    parts: ["署名 0-8 false", "IHDR 8-33 false", "IDAT 33-840 true", "IEND 840-852 false"]
+  },
+  定数: {
+    DIFF_MIN: 16,
+    ENCODE_DEFAULTS: {
+      dri: 0,
+      filter: "adaptive",
+      interlace: false,
+      level: 6,
+      q: 75
+    },
+    FMTS: ["png", "jpeg", "gif"],
+    MAX_PIXELS: 4194304
+  }
+}
+
+## codec/parts
+{
+  gif: [
+    {
+      data: false,
+      end: 6,
+      name: "ヘッダ",
+      start: 0
+    },
+    {
+      data: false,
+      end: 13,
+      name: "画面",
+      start: 6
+    },
+    {
+      data: false,
+      end: 781,
+      name: "色表",
+      start: 13
+    },
+    {
+      data: false,
+      end: 789,
+      name: "制御",
+      start: 781
+    },
+    {
+      data: false,
+      end: 799,
+      name: "画像",
+      start: 789
+    },
+    {
+      data: false,
+      end: 800,
+      name: "符号長",
+      start: 799
+    },
+    {
+      data: true,
+      end: 1094,
+      name: "LZW",
+      start: 800
+    },
+    {
+      data: false,
+      end: 1095,
+      name: "終端",
+      start: 1094
+    }
+  ],
+  jpeg: [
+    {
+      data: false,
+      end: 2,
+      name: "SOI",
+      start: 0
+    },
+    {
+      data: true,
+      end: 12,
+      name: "ECS",
+      start: 2
+    }
+  ],
+  png: [
+    {
+      data: false,
+      end: 8,
+      name: "署名",
+      start: 0
+    },
+    {
+      data: false,
+      end: 33,
+      name: "IHDR",
+      start: 8
+    },
+    {
+      data: true,
+      end: 171,
+      name: "IDAT",
+      start: 33
+    },
+    {
+      data: false,
+      end: 183,
+      name: "IEND",
+      start: 171
+    }
+  ],
+  壊れたGIF: [
+    {
+      data: false,
+      end: 6,
+      name: "ヘッダ",
+      start: 0
+    },
+    {
+      data: false,
+      end: 13,
+      name: "画面",
+      start: 6
+    }
+  ]
+}
+
+## codec/decodeLax 壊れていない
+{
+  gif: {
+    coverage: 1,
+    h: 16,
+    issues: [],
+    rgba: Uint8ClampedArray(1024) {min 28 max 255 mean 166.75 rms 187.021556 sha f41157df821c head [128 228 220 255 161 228 220 255] spread [128 128 128 128 128 128 128 128]},
+    sumBad: false,
+    w: 16
+  },
+  jpeg: {
+    coverage: 1,
+    h: 16,
+    issues: [],
+    rgba: Uint8ClampedArray(1024) {min 12 max 255 mean 167.118164 rms 181.914303 sha b948bfbc9be2 head [157 222 168 255 168 225 153 255] spread [157 135 163 126 150 127 172 133]},
+    sumBad: false,
+    w: 16
+  },
+  png: {
+    coverage: 1,
+    h: 16,
+    issues: [],
+    rgba: Uint8ClampedArray(1024) {min 28 max 255 mean 166.75 rms 187.021556 sha f41157df821c head [128 228 220 255 161 228 220 255] spread [128 128 128 128 128 128 128 128]},
+    sumBad: false,
+    w: 16
+  }
+}
+
+## codec/decodeLax 壊れたバイト列
+{
+  gif ランダムなビット反転: {
+    coverage: 1,
+    h: 16,
+    issues: [],
+    rgba: Uint8ClampedArray(1024) {min 28 max 255 mean 166.550781 rms 186.882713 sha 7056bbc53fa6 head [128 228 220 255 161 228 220 255] spread [128 128 128 128 128 128 128 128]},
+    sumBad: false,
+    w: 16
+  },
+  gif 先頭だけ: {
+    coverage: 0,
+    h: 0,
+    issues: ["長さ不足"],
+    rgba: [],
+    sumBad: false,
+    w: 0
+  },
+  gif 別の形式のバイト列: {
+    coverage: 0,
+    h: 0,
+    issues: ["署名の不一致", "区画の並びの乱れ", "画像の区画なし"],
+    rgba: [],
+    sumBad: false,
+    w: 0
+  },
+  gif 空: {
+    coverage: 0,
+    h: 0,
+    issues: ["長さ不足"],
+    rgba: [],
+    sumBad: false,
+    w: 0
+  },
+  gif 途中で切れる: {
+    coverage: 0,
+    h: 0,
+    issues: ["区画の並びの乱れ", "画像の区画なし"],
+    rgba: [],
+    sumBad: false,
+    w: 0
+  },
+  jpeg ランダムなビット反転: {
+    coverage: 1,
+    h: 16,
+    issues: [],
+    rgba: Uint8ClampedArray(1024) {min 13 max 255 mean 166.921875 rms 181.499462 sha 8a9d046486ef head [84 149 95 255 110 167 95 255] spread [84 107 197 210 150 127 172 133]},
+    sumBad: false,
+    w: 16
+  },
+  jpeg 先頭だけ: {
+    coverage: 0,
+    h: 0,
+    issues: ["SOF なし"],
+    rgba: [],
+    sumBad: false,
+    w: 0
+  },
+  jpeg 別の形式のバイト列: {
+    coverage: 0,
+    h: 0,
+    issues: ["SOI なし", "SOF なし"],
+    rgba: [],
+    sumBad: false,
+    w: 0
+  },
+  jpeg 空: {
+    coverage: 0,
+    h: 0,
+    issues: ["SOI なし", "SOF なし"],
+    rgba: [],
+    sumBad: false,
+    w: 0
+  },
+  jpeg 途中で切れる: {
+    coverage: 0,
+    h: 16,
+    issues: ["SOS なし"],
+    rgba: Uint8ClampedArray(1024) {min 0 max 128 mean 96 rms 110.851252 sha 64d6b37e9481 head [128 128 128 0 128 128 128 0] spread [128 128 128 128 128 128 128 128]},
+    sumBad: false,
+    w: 16
+  },
+  png ランダムなビット反転: {
+    coverage: 0,
+    h: 16,
+    issues: ["チャンクの途切れ", "IEND なし", "Deflate の破損"],
+    rgba: Uint8ClampedArray(1024) {min 0 max 0 mean 0 rms 0 sha f2bd09372b06 head [0 0 0 0 0 0 0 0] spread [0 0 0 0 0 0 0 0]},
+    sumBad: false,
+    w: 16
+  },
+  png 先頭だけ: {
+    coverage: 0,
+    h: 0,
+    issues: ["チャンクの途切れ", "IEND なし", "IHDR なし"],
+    rgba: [],
+    sumBad: false,
+    w: 0
+  },
+  png 別の形式のバイト列: {
+    coverage: 0,
+    h: 0,
+    issues: ["署名の不一致", "チャンクの途切れ", "チャンクの種類の不正", "IEND なし", "IHDR なし"],
+    rgba: [],
+    sumBad: false,
+    w: 0
+  },
+  png 空: {
+    coverage: 0,
+    h: 0,
+    issues: ["署名の不一致", "IEND なし", "IHDR なし"],
+    rgba: [],
+    sumBad: false,
+    w: 0
+  },
+  png 途中で切れる: {
+    coverage: 0.04296875,
+    h: 16,
+    issues: ["チャンクの途切れ", "IEND なし", "Deflate の破損"],
+    rgba: Uint8ClampedArray(1024) {min 0 max 255 mean 8.61425781 rms 43.7694042 sha af02f6b164dd head [128 228 220 255 161 228 220 255] spread [128 0 0 0 0 0 0 0]},
+    sumBad: false,
+    w: 16
+  }
+}
+
+## codec/damage
+{
+  gif 同じ: {
+    firstRow: -1,
+    ratio: 0
+  },
+  gif 後半が切れる: {
+    firstRow: 0,
+    ratio: 1
+  },
+  gif 空との比較: {
+    firstRow: 0,
+    ratio: 1
+  },
+  jpeg 同じ: {
+    firstRow: -1,
+    ratio: 0
+  },
+  jpeg 後半が切れる: {
+    firstRow: 0,
+    ratio: 1
+  },
+  jpeg 空との比較: {
+    firstRow: 0,
+    ratio: 1
+  },
+  png 同じ: {
+    firstRow: -1,
+    ratio: 0
+  },
+  png 後半が切れる: {
+    firstRow: 3,
+    ratio: 0.8125
+  },
+  png 空との比較: {
+    firstRow: 0,
+    ratio: 1
+  }
+}
+
+## model/locate
+{
+  SPREAD: 0.05,
+  gif: {
+    color: {
+      data: false,
+      end: 781,
+      name: "色表",
+      start: 13
+    },
+    data: {
+      data: true,
+      end: 1094,
+      name: "LZW",
+      start: 800
+    },
+    height: {
+      end: 798,
+      start: 796
+    },
+    table: {
+      data: false,
+      end: 800,
+      name: "符号長",
+      start: 799
+    },
+    width: {
+      end: 796,
+      start: 794
+    }
+  },
+  jpeg: {
+    color: {
+      end: 154,
+      start: 24
+    },
+    data: {
+      data: true,
+      end: 699,
+      name: "ECS",
+      start: 607
+    },
+    height: {
+      end: 161,
+      start: 159
+    },
+    table: {
+      end: 593,
+      start: 177
+    },
+    width: {
+      end: 163,
+      start: 161
+    }
+  },
+  png: {
+    color: {
+      end: 26,
+      start: 25
+    },
+    data: {
+      data: true,
+      end: 171,
+      name: "IDAT",
+      start: 33
+    },
+    height: {
+      end: 24,
+      start: 20
+    },
+    table: {
+      end: 107,
+      start: 43
+    },
+    width: {
+      end: 20,
+      start: 16
+    }
+  }
+}
+
+## model/planOps
+{
+  gif color flip: [
+    {
+      bit: 4,
+      kind: "flip",
+      pos: 243
+    },
+    {
+      bit: 4,
+      kind: "flip",
+      pos: 464
+    },
+    {
+      bit: 1,
+      kind: "flip",
+      pos: 350
+    },
+    {
+      bit: 5,
+      kind: "flip",
+      pos: 70
+    }
+  ],
+  gif data cut: [
+    {
+      kind: "cut",
+      pos: 1035
+    }
+  ],
+  gif data del: [
+    {
+      kind: "del",
+      pos: 1035
+    },
+    {
+      kind: "del",
+      pos: 1045
+    },
+    {
+      kind: "del",
+      pos: 1042
+    }
+  ],
+  gif data flip: [
+    {
+      bit: 4,
+      kind: "flip",
+      pos: 888
+    },
+    {
+      bit: 4,
+      kind: "flip",
+      pos: 896
+    },
+    {
+      bit: 1,
+      kind: "flip",
+      pos: 894
+    },
+    {
+      bit: 5,
+      kind: "flip",
+      pos: 889
+    }
+  ],
+  gif data ins: [
+    {
+      kind: "ins",
+      pos: 1035,
+      value: 170
+    },
+    {
+      kind: "ins",
+      pos: 1045,
+      value: 82
+    },
+    {
+      kind: "ins",
+      pos: 1042,
+      value: 45
+    }
+  ],
+  gif data set: [
+    {
+      kind: "set",
+      pos: 1035,
+      value: 170
+    },
+    {
+      kind: "set",
+      pos: 1045,
+      value: 82
+    },
+    {
+      kind: "set",
+      pos: 1042,
+      value: 45
+    }
+  ],
+  gif height flip: [
+    {
+      kind: "set",
+      pos: 8,
+      value: 8
+    },
+    {
+      kind: "set",
+      pos: 9,
+      value: 0
+    },
+    {
+      kind: "set",
+      pos: 796,
+      value: 8
+    },
+    {
+      kind: "set",
+      pos: 797,
+      value: 0
+    }
+  ],
+  gif table flip: [
+    {
+      bit: 4,
+      kind: "flip",
+      pos: 799
+    }
+  ],
+  gif width flip: [
+    {
+      kind: "set",
+      pos: 6,
+      value: 24
+    },
+    {
+      kind: "set",
+      pos: 7,
+      value: 0
+    },
+    {
+      kind: "set",
+      pos: 794,
+      value: 24
+    },
+    {
+      kind: "set",
+      pos: 795,
+      value: 0
+    }
+  ],
+  gif 短い範囲: [
+    {
+      kind: "set",
+      pos: 243,
+      value: 119
+    },
+    {
+      kind: "set",
+      pos: 715,
+      value: 158
+    },
+    {
+      kind: "set",
+      pos: 165,
+      value: 11
+    },
+    {
+      kind: "set",
+      pos: 84,
+      value: 230
+    },
+    {
+      kind: "set",
+      pos: 131,
+      value: 97
+    },
+    {
+      kind: "set",
+      pos: 479,
+      value: 194
+    },
+    {
+      kind: "set",
+      pos: 342,
+      value: 154
+    },
+    {
+      kind: "set",
+      pos: 148,
+      value: 183
+    },
+    {
+      kind: "set",
+      pos: 499,
+      value: 179
+    }
+  ],
+  jpeg color flip: [
+    {
+      bit: 4,
+      kind: "flip",
+      pos: 63
+    },
+    {
+      bit: 4,
+      kind: "flip",
+      pos: 100
+    },
+    {
+      bit: 1,
+      kind: "flip",
+      pos: 81
+    },
+    {
+      bit: 5,
+      kind: "flip",
+      pos: 33
+    }
+  ],
+  jpeg data cut: [
+    {
+      kind: "cut",
+      pos: 680
+    }
+  ],
+  jpeg data del: [
+    {
+      kind: "del",
+      pos: 680
+    },
+    {
+      kind: "del",
+      pos: 683
+    },
+    {
+      kind: "del",
+      pos: 682
+    }
+  ],
+  jpeg data flip: [
+    {
+      bit: 4,
+      kind: "flip",
+      pos: 634
+    },
+    {
+      bit: 4,
+      kind: "flip",
+      pos: 636
+    },
+    {
+      bit: 1,
+      kind: "flip",
+      pos: 636
+    },
+    {
+      bit: 5,
+      kind: "flip",
+      pos: 634
+    }
+  ],
+  jpeg data ins: [
+    {
+      kind: "ins",
+      pos: 680,
+      value: 170
+    },
+    {
+      kind: "ins",
+      pos: 683,
+      value: 82
+    },
+    {
+      kind: "ins",
+      pos: 682,
+      value: 45
+    }
+  ],
+  jpeg data set: [
+    {
+      kind: "set",
+      pos: 680,
+      value: 170
+    },
+    {
+      kind: "set",
+      pos: 683,
+      value: 82
+    },
+    {
+      kind: "set",
+      pos: 682,
+      value: 45
+    }
+  ],
+  jpeg height flip: [
+    {
+      kind: "set",
+      pos: 159,
+      value: 0
+    },
+    {
+      kind: "set",
+      pos: 160,
+      value: 8
+    }
+  ],
+  jpeg table flip: [
+    {
+      bit: 4,
+      kind: "flip",
+      pos: 301
+    },
+    {
+      bit: 4,
+      kind: "flip",
+      pos: 421
+    },
+    {
+      bit: 1,
+      kind: "flip",
+      pos: 359
+    },
+    {
+      bit: 5,
+      kind: "flip",
+      pos: 208
+    }
+  ],
+  jpeg width flip: [
+    {
+      kind: "set",
+      pos: 161,
+      value: 0
+    },
+    {
+      kind: "set",
+      pos: 162,
+      value: 24
+    }
+  ],
+  jpeg 短い範囲: [
+    {
+      kind: "set",
+      pos: 63,
+      value: 119
+    },
+    {
+      kind: "set",
+      pos: 142,
+      value: 158
+    },
+    {
+      kind: "set",
+      pos: 49,
+      value: 11
+    },
+    {
+      kind: "set",
+      pos: 36,
+      value: 230
+    },
+    {
+      kind: "set",
+      pos: 43,
+      value: 97
+    },
+    {
+      kind: "set",
+      pos: 102,
+      value: 194
+    },
+    {
+      kind: "set",
+      pos: 79,
+      value: 154
+    },
+    {
+      kind: "set",
+      pos: 46,
+      value: 183
+    },
+    {
+      kind: "set",
+      pos: 106,
+      value: 179
+    }
+  ],
+  png color flip: [
+    {
+      bit: 1,
+      kind: "flip",
+      pos: 25
+    }
+  ],
+  png data cut: [
+    {
+      kind: "cut",
+      pos: 143
+    }
+  ],
+  png data del: [
+    {
+      kind: "del",
+      pos: 143
+    },
+    {
+      kind: "del",
+      pos: 147
+    },
+    {
+      kind: "del",
+      pos: 146
+    }
+  ],
+  png data flip: [
+    {
+      bit: 4,
+      kind: "flip",
+      pos: 74
+    },
+    {
+      bit: 4,
+      kind: "flip",
+      pos: 78
+    },
+    {
+      bit: 1,
+      kind: "flip",
+      pos: 77
+    },
+    {
+      bit: 5,
+      kind: "flip",
+      pos: 74
+    }
+  ],
+  png data ins: [
+    {
+      kind: "ins",
+      pos: 143,
+      value: 170
+    },
+    {
+      kind: "ins",
+      pos: 147,
+      value: 82
+    },
+    {
+      kind: "ins",
+      pos: 146,
+      value: 45
+    }
+  ],
+  png data set: [
+    {
+      kind: "set",
+      pos: 143,
+      value: 170
+    },
+    {
+      kind: "set",
+      pos: 147,
+      value: 82
+    },
+    {
+      kind: "set",
+      pos: 146,
+      value: 45
+    }
+  ],
+  png height flip: [
+    {
+      kind: "set",
+      pos: 20,
+      value: 0
+    },
+    {
+      kind: "set",
+      pos: 21,
+      value: 0
+    },
+    {
+      kind: "set",
+      pos: 22,
+      value: 0
+    },
+    {
+      kind: "set",
+      pos: 23,
+      value: 8
+    }
+  ],
+  png table flip: [
+    {
+      bit: 4,
+      kind: "flip",
+      pos: 62
+    },
+    {
+      bit: 4,
+      kind: "flip",
+      pos: 80
+    },
+    {
+      bit: 1,
+      kind: "flip",
+      pos: 71
+    },
+    {
+      bit: 5,
+      kind: "flip",
+      pos: 47
+    }
+  ],
+  png width flip: [
+    {
+      kind: "set",
+      pos: 16,
+      value: 0
+    },
+    {
+      kind: "set",
+      pos: 17,
+      value: 0
+    },
+    {
+      kind: "set",
+      pos: 18,
+      value: 0
+    },
+    {
+      kind: "set",
+      pos: 19,
+      value: 24
+    }
+  ],
+  png 短い範囲: [
+    {
+      kind: "set",
+      pos: 25,
+      value: 119
+    }
+  ]
+}
+
+## model/outcome
+{
+  gif base: {
+    clean: {
+      coverage: 1,
+      h: 16,
+      issues: [],
+      rgba: Uint8ClampedArray(1024) {min 28 max 255 mean 166.75 rms 187.021556 sha f41157df821c head [128 228 220 255 161 228 220 255] spread [128 128 128 128 128 128 128 128]},
+      sumBad: false,
+      w: 16
+    },
+    size: 1095
+  },
+  gif データを 1 ビット: {
+    bytes: null,
+    d: {
+      coverage: 1,
+      h: 16,
+      issues: [],
+      rgba: Uint8ClampedArray(1024) {min 28 max 255 mean 166.766602 rms 187.025418 sha 4918ba00fe30 head [128 228 220 255 161 228 220 255] spread [128 128 128 128 128 128 128 128]},
+      sumBad: false,
+      w: 16
+    },
+    dataEnd: 1094,
+    dataStart: 800,
+    hit: 888,
+    part: "LZW",
+    ratio: 0.00390625,
+    size: 1095
+  },
+  gif データを 5 か所: {
+    bytes: null,
+    d: {
+      coverage: 1,
+      h: 16,
+      issues: ["辞書にない符号"],
+      rgba: Uint8ClampedArray(1024) {min 28 max 255 mean 166.519531 rms 186.844181 sha e5c48cfde079 head [128 228 220 255 161 228 220 255] spread [128 128 128 35 35 35 35 35]},
+      sumBad: false,
+      w: 16
+    },
+    dataEnd: 1094,
+    dataStart: 800,
+    hit: 888,
+    part: "LZW",
+    ratio: 0.67578125,
+    size: 1095
+  },
+  gif データを消す: {
+    bytes: null,
+    d: {
+      coverage: 1,
+      h: 16,
+      issues: ["区画の並びの乱れ", "辞書にない符号"],
+      rgba: Uint8ClampedArray(1024) {min 28 max 255 mean 175.220703 rms 190.976121 sha 9a4e9950ed54 head [128 228 220 255 161 228 220 255] spread [128 128 128 142 212 142 161 225]},
+      sumBad: false,
+      w: 16
+    },
+    dataEnd: 1094,
+    dataStart: 800,
+    hit: 888,
+    part: "LZW",
+    ratio: 0.69140625,
+    size: 1095
+  },
+  gif 切る: {
+    bytes: Uint8Array(947) {min 0 max 255 mean 125.973601 rms 149.087294 sha 375c008c5a59 head [71 73 70 56 57 97 16 0] spread [71 212 86 220 142 224 220 5]},
+    d: {
+      coverage: 0.5,
+      h: 16,
+      issues: ["区画の並びの乱れ", "データ不足"],
+      rgba: Uint8ClampedArray(1024) {min 0 max 255 mean 80.3828125 rms 129.657994 sha bcc580ab580e head [128 228 220 255 161 228 220 255] spread [128 128 128 128 0 0 0 0]},
+      sumBad: false,
+      w: 16
+    },
+    dataEnd: 1094,
+    dataStart: 800,
+    hit: 947,
+    part: "LZW",
+    ratio: 0.5,
+    size: 1095
+  },
+  gif 幅を変える: {
+    bytes: null,
+    d: {
+      coverage: 0.80625,
+      h: 16,
+      issues: ["辞書にない符号", "データ不足"],
+      rgba: Uint8ClampedArray(1280) {min 0 max 255 mean 134.165625 rms 167.716623 sha 87d7a918df92 head [128 228 220 255 161 228 220 255] spread [128 174 128 174 128 174 128 0]},
+      sumBad: false,
+      w: 20
+    },
+    dataEnd: 1094,
+    dataStart: 800,
+    hit: 6,
+    part: "画面",
+    ratio: 0.946875,
+    size: 1095
+  },
+  gif 符号の表: {
+    bytes: null,
+    d: {
+      coverage: 0,
+      h: 16,
+      issues: ["最小符号長の不正"],
+      rgba: Uint8ClampedArray(1024) {min 0 max 0 mean 0 rms 0 sha f2bd09372b06 head [0 0 0 0 0 0 0 0] spread [0 0 0 0 0 0 0 0]},
+      sumBad: false,
+      w: 16
+    },
+    dataEnd: 1094,
+    dataStart: 800,
+    hit: 799,
+    part: "符号長",
+    ratio: 1,
+    size: 1095
+  },
+  gif 色: {
+    bytes: null,
+    d: {
+      coverage: 1,
+      h: 16,
+      issues: [],
+      rgba: Uint8ClampedArray(1024) {min 28 max 255 mean 166.650391 rms 186.968444 sha 012acd41a114 head [128 228 220 255 161 228 220 255] spread [128 128 128 128 128 128 128 128]},
+      sumBad: false,
+      w: 16
+    },
+    dataEnd: 1094,
+    dataStart: 800,
+    hit: 243,
+    part: "色表",
+    ratio: 0.00390625,
+    size: 1095
+  },
+  gif 高さを変える: {
+    bytes: null,
+    d: {
+      coverage: 1,
+      h: 12,
+      issues: [],
+      rgba: Uint8ClampedArray(768) {min 28 max 255 mean 161.723958 rms 183.279542 sha f3b2d4d53edb head [128 228 220 255 161 228 220 255] spread [128 174 128 174 128 174 128 174]},
+      sumBad: false,
+      w: 16
+    },
+    dataEnd: 1094,
+    dataStart: 800,
+    hit: 8,
+    part: "画面",
+    ratio: 0.25,
+    size: 1095
+  },
+  jpeg base: {
+    clean: {
+      coverage: 1,
+      h: 16,
+      issues: [],
+      rgba: Uint8ClampedArray(1024) {min 12 max 255 mean 167.118164 rms 181.914303 sha b948bfbc9be2 head [157 222 168 255 168 225 153 255] spread [157 135 163 126 150 127 172 133]},
+      sumBad: false,
+      w: 16
+    },
+    size: 701
+  },
+  jpeg データを 1 ビット: {
+    bytes: null,
+    d: {
+      coverage: 1,
+      h: 16,
+      issues: [],
+      rgba: Uint8ClampedArray(1024) {min 0 max 255 mean 167.097656 rms 182.342441 sha 0b863af243c2 head [157 222 168 255 168 225 153 255] spread [157 135 163 126 150 127 172 133]},
+      sumBad: false,
+      w: 16
+    },
+    dataEnd: 699,
+    dataStart: 607,
+    hit: 634,
+    part: "ECS",
+    ratio: 0.1953125,
+    size: 701
+  },
+  jpeg データを 5 か所: {
+    bytes: null,
+    d: {
+      coverage: 1,
+      h: 16,
+      issues: [],
+      rgba: Uint8ClampedArray(1024) {min 0 max 255 mean 168.845703 rms 185.144992 sha 99dbb05ac1bf head [157 222 168 255 168 225 153 255] spread [157 135 163 126 150 127 172 133]},
+      sumBad: false,
+      w: 16
+    },
+    dataEnd: 699,
+    dataStart: 607,
+    hit: 634,
+    part: "ECS",
+    ratio: 0.234375,
+    size: 701
+  },
+  jpeg データを消す: {
+    bytes: null,
+    d: {
+      coverage: 1,
+      h: 16,
+      issues: [],
+      rgba: Uint8ClampedArray(1024) {min 16 max 255 mean 149.702148 rms 165.392428 sha e4fec37a232f head [203 192 196 255 207 196 200 255] spread [203 154 131 60 129 110 124 104]},
+      sumBad: false,
+      w: 16
+    },
+    dataEnd: 699,
+    dataStart: 607,
+    hit: 634,
+    part: "ECS",
+    ratio: 1,
+    size: 701
+  },
+  jpeg 切る: {
+    bytes: Uint8Array(653) {min 0 max 255 mean 87.3966309 rms 119.47609 sha b5a9ba9ceda3 head [255 216 255 224 0 16 74 70] spread [255 61 16 129 150 3 56 211]},
+    d: {
+      coverage: 1,
+      h: 16,
+      issues: ["読めない符号"],
+      rgba: Uint8ClampedArray(1024) {min 32 max 255 mean 175.705078 rms 185.842139 sha 8216b04905c8 head [196 196 196 255 200 200 200 255] spread [196 147 124 53 104 140 190 166]},
+      sumBad: false,
+      w: 16
+    },
+    dataEnd: 699,
+    dataStart: 607,
+    hit: 653,
+    part: "ECS",
+    ratio: 1,
+    size: 701
+  },
+  jpeg 幅を変える: {
+    bytes: null,
+    d: {
+      coverage: 1,
+      h: 16,
+      issues: ["読めない符号"],
+      rgba: Uint8ClampedArray(1280) {min 12 max 255 mean 166.694531 rms 180.05131 sha 21113bd7491d head [157 222 168 255 168 225 153 255] spread [157 135 163 126 150 127 172 133]},
+      sumBad: false,
+      w: 20
+    },
+    dataEnd: 699,
+    dataStart: 607,
+    hit: 161,
+    part: "SOF0",
+    ratio: 0.2375,
+    size: 701
+  },
+  jpeg 符号の表: {
+    bytes: null,
+    d: {
+      coverage: 1,
+      h: 16,
+      issues: [],
+      rgba: Uint8ClampedArray(1024) {min 12 max 255 mean 167.118164 rms 181.914303 sha b948bfbc9be2 head [157 222 168 255 168 225 153 255] spread [157 135 163 126 150 127 172 133]},
+      sumBad: false,
+      w: 16
+    },
+    dataEnd: 699,
+    dataStart: 607,
+    hit: 301,
+    part: "DHT",
+    ratio: 0,
+    size: 701
+  },
+  jpeg 色: {
+    bytes: null,
+    d: {
+      coverage: 1,
+      h: 16,
+      issues: [],
+      rgba: Uint8ClampedArray(1024) {min 0 max 255 mean 167.105469 rms 183.198279 sha dae6210ce958 head [137 202 148 255 173 230 158 255] spread [137 127 194 90 130 120 203 96]},
+      sumBad: false,
+      w: 16
+    },
+    dataEnd: 699,
+    dataStart: 607,
+    hit: 63,
+    part: "DQT",
+    ratio: 0.5,
+    size: 701
+  },
+  jpeg 高さを変える: {
+    bytes: null,
+    d: {
+      coverage: 1,
+      h: 12,
+      issues: [],
+      rgba: Uint8ClampedArray(768) {min 12 max 255 mean 161.61849 rms 177.743337 sha b9ad6df0a0f4 head [157 222 168 255 168 225 153 255] spread [157 191 127 192 126 164 156 156]},
+      sumBad: false,
+      w: 16
+    },
+    dataEnd: 699,
+    dataStart: 607,
+    hit: 159,
+    part: "SOF0",
+    ratio: 0.25,
+    size: 701
+  },
+  png base: {
+    clean: {
+      coverage: 1,
+      h: 16,
+      issues: [],
+      rgba: Uint8ClampedArray(1024) {min 28 max 255 mean 166.75 rms 187.021556 sha f41157df821c head [128 228 220 255 161 228 220 255] spread [128 128 128 128 128 128 128 128]},
+      sumBad: false,
+      w: 16
+    },
+    size: 183
+  },
+  png データを 1 ビット: {
+    bytes: null,
+    d: {
+      coverage: 0,
+      h: 16,
+      issues: ["CRC の不一致", "Deflate の破損"],
+      rgba: Uint8ClampedArray(1024) {min 0 max 0 mean 0 rms 0 sha f2bd09372b06 head [0 0 0 0 0 0 0 0] spread [0 0 0 0 0 0 0 0]},
+      sumBad: true,
+      w: 16
+    },
+    dataEnd: 171,
+    dataStart: 33,
+    hit: 74,
+    part: "IDAT",
+    ratio: 1,
+    size: 183
+  },
+  png データを 5 か所: {
+    bytes: null,
+    d: {
+      coverage: 0,
+      h: 16,
+      issues: ["CRC の不一致", "Deflate の破損"],
+      rgba: Uint8ClampedArray(1024) {min 0 max 0 mean 0 rms 0 sha f2bd09372b06 head [0 0 0 0 0 0 0 0] spread [0 0 0 0 0 0 0 0]},
+      sumBad: true,
+      w: 16
+    },
+    dataEnd: 171,
+    dataStart: 33,
+    hit: 74,
+    part: "IDAT",
+    ratio: 1,
+    size: 183
+  },
+  png データを消す: {
+    bytes: null,
+    d: {
+      coverage: 0,
+      h: 16,
+      issues: ["CRC の不一致", "チャンクの途切れ", "チャンクの種類の不正", "IEND なし", "Deflate の破損"],
+      rgba: Uint8ClampedArray(1024) {min 0 max 0 mean 0 rms 0 sha f2bd09372b06 head [0 0 0 0 0 0 0 0] spread [0 0 0 0 0 0 0 0]},
+      sumBad: true,
+      w: 16
+    },
+    dataEnd: 171,
+    dataStart: 33,
+    hit: 74,
+    part: "IDAT",
+    ratio: 1,
+    size: 183
+  },
+  png 切る: {
+    bytes: Uint8Array(102) {min 0 max 240 mean 83.6666667 rms 108.047375 sha 502bcd6617b7 head [137 80 78 71 13 10 26 10] spread [137 73 8 126 64 109 129 87]},
+    d: {
+      coverage: 0.02734375,
+      h: 16,
+      issues: ["チャンクの途切れ", "IEND なし", "Deflate の破損"],
+      rgba: Uint8ClampedArray(1024) {min 0 max 255 mean 5.609375 rms 35.5121843 sha 54563e087a1a head [128 228 220 255 161 228 220 255] spread [128 0 0 0 0 0 0 0]},
+      sumBad: false,
+      w: 16
+    },
+    dataEnd: 171,
+    dataStart: 33,
+    hit: 102,
+    part: "IDAT",
+    ratio: 0.97265625,
+    size: 183
+  },
+  png 幅を変える: {
+    bytes: null,
+    d: {
+      coverage: 0.803125,
+      h: 16,
+      issues: ["CRC の不一致", "データ不足", "フィルタ番号の不正"],
+      rgba: Uint8ClampedArray(1280) {min 0 max 255 mean 71.5773437 rms 128.588937 sha a667e30eb8ca head [128 228 220 255 161 228 220 255] spread [128 0 4 76 180 0 0 0]},
+      sumBad: true,
+      w: 20
+    },
+    dataEnd: 171,
+    dataStart: 33,
+    hit: 16,
+    part: "IHDR",
+    ratio: 0.95,
+    size: 183
+  },
+  png 符号の表: {
+    bytes: null,
+    d: {
+      coverage: 0,
+      h: 16,
+      issues: ["CRC の不一致", "Deflate の破損"],
+      rgba: Uint8ClampedArray(1024) {min 0 max 0 mean 0 rms 0 sha f2bd09372b06 head [0 0 0 0 0 0 0 0] spread [0 0 0 0 0 0 0 0]},
+      sumBad: true,
+      w: 16
+    },
+    dataEnd: 171,
+    dataStart: 33,
+    hit: 62,
+    part: "IDAT",
+    ratio: 1,
+    size: 183
+  },
+  png 色: {
+    bytes: null,
+    d: {
+      coverage: 0,
+      h: 0,
+      issues: ["CRC の不一致", "IHDR の値の不正"],
+      rgba: [],
+      sumBad: true,
+      w: 0
+    },
+    dataEnd: 171,
+    dataStart: 33,
+    hit: 25,
+    part: "IHDR",
+    ratio: 1,
+    size: 183
+  },
+  png 高さを変える: {
+    bytes: null,
+    d: {
+      coverage: 1,
+      h: 12,
+      issues: ["CRC の不一致"],
+      rgba: Uint8ClampedArray(768) {min 28 max 255 mean 161.723958 rms 183.279542 sha f3b2d4d53edb head [128 228 220 255 161 228 220 255] spread [128 174 128 174 128 174 128 174]},
+      sumBad: true,
+      w: 16
+    },
+    dataEnd: 171,
+    dataStart: 33,
+    hit: 20,
+    part: "IHDR",
+    ratio: 0.25,
+    size: 183
+  }
+}

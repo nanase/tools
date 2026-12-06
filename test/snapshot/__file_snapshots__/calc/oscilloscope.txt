@@ -1,0 +1,117 @@
+## measure/findTrig 向き
+{
+  both: [456, 452, 476],
+  down: [456, 452, 460],
+  up: [432, 436, 476]
+}
+
+## measure/findTrig 範囲
+{
+  both: -1,
+  empty: -1,
+  hi: 96,
+  lo: 432,
+  noLevel: -1,
+  none: 432,
+  overrun: 432,
+  short: -1
+}
+
+## measure/findTrig ヒステリシス
+{
+  0: [432.461526, 454.798412, 454.798412],
+  0.1: [432.461526, 454.798412, 454.798412],
+  0.3: [430.867227, 454.798412, 454.798412],
+  0.8: [430.867227, 454.798412, 454.798412]
+}
+
+## measure/stats
+{
+  dc: {
+    mean: 0.3,
+    pk: 0.800000012,
+    rms: 0.463680925
+  },
+  empty: {
+    mean: NaN,
+    pk: 0,
+    rms: NaN
+  },
+  one: {
+    mean: -3,
+    pk: 3,
+    rms: 3
+  },
+  sine: {
+    mean: -1.48029737e-18,
+    pk: 1,
+    rms: 0.70710678
+  },
+  square: {
+    mean: 0,
+    pk: 0.800000012,
+    rms: 0.800000012
+  },
+  zero: {
+    mean: 0,
+    pk: 0,
+    rms: 0
+  }
+}
+
+## measure/freqOf
+{
+  dc: 1000,
+  given: 1000,
+  noisy: [1000.01494, 1030.31174, 1810.52346],
+  short: NaN,
+  silent: NaN,
+  sine: [50, 440.000004, 1000, 4999.99639, 12000],
+  square: 1000,
+  threeCycles: 1000,
+  tiny: NaN,
+  twoCycles: NaN
+}
+
+## measure/tone
+{
+  dc: [0.399999995, -1.57079633],
+  offFreq: true,
+  partial: [0.399999996, -0.870796323],
+  sine: [0.399999996, -0.870796323],
+  zero: [0, 0]
+}
+
+## measure/phaseDiff
+{
+  lowAmp: NaN,
+  noSignal: NaN,
+  noisy: 57.1128073,
+  otherFreq: NaN,
+  shift: [0, 28.6478899, 57.2957796, 114.591559, 171.887339, -28.6478899, -114.591559, 180, -16.2253228],
+  shortWindow: 57.2957796,
+  zeroFreq: NaN
+}
+
+## measure/corr
+{
+  inverted: -1,
+  noise: 0.861725086,
+  partial: 0.877582561,
+  quad: true,
+  same: 1,
+  silent: NaN
+}
+
+## measure/dbfs
+[
+  [0, -240],
+  [0, -233.9794],
+  [0.000001, -119.999991],
+  [0.001, -60],
+  [0.1, -20],
+  [0.5, -6.02059991],
+  [1, 8.68666182e-12],
+  [2, 6.02059991],
+  [-1, NaN]
+]
