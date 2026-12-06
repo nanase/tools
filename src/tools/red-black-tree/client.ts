@@ -7,6 +7,7 @@
 
 import { bigO } from '../../lib/big-o';
 import { Choice } from '../../lib/choice';
+import { perfNow } from '../../lib/clock';
 import { $, $$ } from '../../lib/dom';
 import { RM } from '../../lib/motion';
 import { ParamGroup } from '../../lib/param';
@@ -162,7 +163,7 @@ function setPlay(on: boolean): void {
   b.setAttribute('aria-label', t);
   if (on) {
     audio.ready();
-    last = performance.now();
+    last = perfNow();
     kick();
   }
   syncStatus();

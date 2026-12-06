@@ -2,6 +2,7 @@
  * マンデルブロ集合のページの入口。図の上の操作（拡大・移動・2 本指・ジュリア集合の c）、浮かぶ枠、
  * 描画の段取り（動く間は粗い絵、止まったら帯に分けた細かい絵）、設定の保存をつなぐ
  */
+import { perfNow } from '../../lib/clock';
 import { $, $$ } from '../../lib/dom';
 import { initFullscreen } from '../../lib/fullscreen';
 import { store, stored } from '../../lib/store';
@@ -129,16 +130,16 @@ function resize(): void {
 function moved(): void {
   dirty = true;
   jdirty = true;
-  lastMove = performance.now();
+  lastMove = perfNow();
 }
 
 function jobStep(): void {
   if (!R || !job) return;
-  const t0 = performance.now(),
+  const t0 = perfNow(),
     y1 = Math.min(R.H, job.y + stripH);
   R.strip(job.P, job.y, y1);
   R.finish();
-  const el = performance.now() - t0;
+  const el = perfNow() - t0;
   job.y = y1;
   stripH = clamp(Math.round(stripH * clamp(STRIP_MS / Math.max(1, el), 0.5, 2)), 8, R.H);
   if (job.y >= R.H) {
@@ -249,8 +250,8 @@ function setF(nf: Formula, save = true): void {
 }
 
 function morphTo(to: Partial<Formula>, dur = MORPH_MS): void {
-  const base = morph ? morphAt(morph, performance.now()).f : f;
-  morph = { from: base, to: { ...f, ...(morph?.to ?? {}), ...to }, t0: performance.now(), dur, deep: deep() };
+  const base = morph ? morphAt(morph, perfNow()).f : f;
+  morph = { from: base, to: { ...f, ...(morph?.to ?? {}), ...to }, t0: perfNow(), dur, deep: deep() };
 }
 
 famSel.addEventListener('change', () => {
@@ -442,9 +443,7 @@ cv.addEventListener('pointerdown', (e) => {
   cv.classList.add('drag');
   pinch = null;
   down =
-    ptrs.size === 1
-      ? { x: e.clientX, y: e.clientY, t: performance.now(), far: false, touch: e.pointerType === 'touch' }
-      : null;
+    ptrs.size === 1 ? { x: e.clientX, y: e.clientY, t: perfNow(), far: false, touch: e.pointerType === 'touch' } : null;
 });
 cv.addEventListener('pointermove', (e) => {
   const prev = ptrs.get(e.pointerId);
@@ -472,7 +471,7 @@ cv.addEventListener('pointermove', (e) => {
   moved();
 });
 const up = (e: PointerEvent): void => {
-  if (down && !down.far && performance.now() - down.t < TAP_MS && open.ju) {
+  if (down && !down.far && perfNow() - down.t < TAP_MS && open.ju) {
     const { x, y, touch } = down;
     clearTimeout(pinTimer);
     /* ダブルクリックの 1 回目なら固定を変えない */

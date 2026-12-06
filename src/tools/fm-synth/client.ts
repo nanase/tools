@@ -3,7 +3,9 @@
  * 波形とスペクトラムは入力が変わるたびに 32 周期ぶんを計算し直す（エンベロープは掛けない）。
  * 時間変化は鍵を押して離す音をエンベロープ込みで計算する。曲の演奏は、すべての音を今の音色で弾く
  */
+
 import { Choice } from '../../lib/choice';
+import { perfNow } from '../../lib/clock';
 import { $, $$ } from '../../lib/dom';
 import { same } from '../../lib/eseries';
 import { fmt, fmtR, minus, plain } from '../../lib/format';
@@ -949,7 +951,7 @@ function pausePiece(): number {
   stopPiece();
   return beat;
 }
-const nowS = () => performance.now() / 1000;
+const nowS = () => perfNow() / 1000;
 const later = (t: number, fn: () => void) => setTimeout(fn, Math.max(0, (t - nowS()) * 1000));
 /** トランスポーズした高さ（0〜127） */
 const shifted = (n: number) => Math.max(0, Math.min(127, n + S.tr));

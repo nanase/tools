@@ -1,5 +1,7 @@
 /** 双2次フィルタのページの入口: 入力 → 係数・特性の計算 → 結果・グラフ・係数・代入式、精密計算（Worker）、試聴（Web Audio。入力の音は source.ts） */
+
 import { Choice } from '../../lib/choice';
+import { epochNow } from '../../lib/clock';
 import { $, $$ } from '../../lib/dom';
 import { prevOf } from '../../lib/eseries';
 import { fmt, fmtR, ro } from '../../lib/format';
@@ -271,7 +273,7 @@ function done(j: Job & { ver: number }, r: Summary | null): void {
 precBtn.addEventListener('click', () => {
   const N = val('np');
   if (job || N === lastN) return;
-  const j = { id: Date.now(), ver, p: prm(), N };
+  const j = { id: epochNow(), ver, p: prm(), N };
   job = j;
   syncPrec();
   try {

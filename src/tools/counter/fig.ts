@@ -351,7 +351,7 @@ export class FigView {
     }
   }
 
-  /** 時刻 t の値で塗る。now は performance.now() */
+  /** 時刻 t の値で塗る。now は perfNow() */
   paint(t: number, now: number): void {
     const g = this.geo;
     if (!g) return;

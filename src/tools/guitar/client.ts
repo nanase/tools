@@ -2,7 +2,9 @@
  * ギターのページの入口: 弦・弾き方・胴・部屋の入力 → 弦と胴の模型 → 指板の図・計算結果・胴の応答・音の波形・音。
  * 弦を押すと、そのフレットを押さえて弾く。曲の演奏は先の音を少しずつ AudioWorklet へ予約する
  */
+
 import { Choice } from '../../lib/choice';
+import { perfNow } from '../../lib/clock';
 import { $, $$, esc } from '../../lib/dom';
 import { fmt, fmtR, minus, plain, ro } from '../../lib/format';
 import { logMap, MidiBox, touchOf } from '../../lib/midi';
@@ -264,7 +266,7 @@ const V = {
   tempo: 100,
 };
 const audio = new GuitarAudio();
-const nowS = () => performance.now() / 1000;
+const nowS = () => perfNow() / 1000;
 
 /* ---------- 指板 ---------- */
 const neck = new Neck($<SVGSVGElement>('#neck'), {

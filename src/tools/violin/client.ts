@@ -2,7 +2,9 @@
  * ヴァイオリンのページの入口: 弓・左手・胴・部屋の入力 → 弓と弦と胴の模型（Worker）→ 図・弓の状態・胴の応答・
  * 音の波形・計算結果・音。弦を押すと、その位置を押さえて弓で弾き続ける（「弓を離す」まで）。曲は Worker が演奏する
  */
+
 import { Choice } from '../../lib/choice';
+import { perfNow } from '../../lib/clock';
 import { $ } from '../../lib/dom';
 import { fmt, fmtR, minus, plain, ro } from '../../lib/format';
 import { logMap, MidiBox, touchOf } from '../../lib/midi';
@@ -747,7 +749,7 @@ function noteBar(f: Frame | null): void {
 /** 計算結果（いちばん高い弦） */
 let lastOut = 0;
 function results(f: Frame | null, v: View): void {
-  const now = performance.now();
+  const now = perfNow();
   if (now - lastOut < 200) return;
   lastOut = now;
   const q = leadOf(f),
@@ -786,7 +788,7 @@ function tick(): void {
     if (on.length) lastTouch = on;
   }
   const v = viewOf(f);
-  fig.draw(v, performance.now() / 1000, view.value === 'top');
+  fig.draw(v, perfNow() / 1000, view.value === 'top');
   meters(f, v);
   noteBar(f && (P || M.bowing || f.c.some((c) => c > 0)) ? f : null);
   results(f, v);

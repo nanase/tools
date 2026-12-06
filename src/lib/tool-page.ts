@@ -3,7 +3,9 @@
  * 行のメッセージと … で省いた文字の吹き出し（lib/bubble.ts）。
  * 各ツールの入口スクリプトから initToolPage() を 1 度だけ呼ぶ。見出し以外の「?」は addTip で足す
  */
+
 import { initClip } from './bubble';
+import { perfNow } from './clock';
 import { $, $$ } from './dom';
 import { FADE_IN, fx, POP_IN, POP_OUT, RM } from './motion';
 import { initSite } from './site';
@@ -320,7 +322,7 @@ function initMini(): void {
     addEventListener(
       n,
       () => {
-        if (down) last = performance.now();
+        if (down) last = perfNow();
         down = false;
       },
       true,
@@ -330,7 +332,7 @@ function initMini(): void {
     document.addEventListener(
       n,
       (e) => {
-        if (inside(e)) last = performance.now();
+        if (inside(e)) last = perfNow();
       },
       true,
     );
@@ -338,7 +340,7 @@ function initMini(): void {
   new MutationObserver(() => {
     if (mini.textContent === text) return;
     text = mini.textContent;
-    if (!down && performance.now() - last > 500) return;
+    if (!down && perfNow() - last > 500) return;
     busy = true;
     show();
     clearTimeout(timer);

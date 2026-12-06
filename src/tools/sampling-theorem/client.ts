@@ -3,7 +3,9 @@
  * スペクトルを横に動かすと標本化周波数が変わる。スイープ・音楽・「自動」は再生中だけ時刻が進む。
  * 音楽の音源はワーカーで作り、主スレッドとワークレットの両方に置く
  */
+
 import { Choice } from '../../lib/choice';
+import { perfNow } from '../../lib/clock';
 import { $ } from '../../lib/dom';
 import { onPick, pickAct } from '../../lib/gesture';
 import { ParamGroup } from '../../lib/param';
@@ -146,7 +148,7 @@ function start(): void {
     }
     audio.play(true, S.t);
     S.posT = S.t;
-    S.posAt = performance.now();
+    S.posAt = perfNow();
   });
 }
 function stop(): void {
@@ -159,13 +161,13 @@ pp.addEventListener('click', () => (S.playing ? stop() : start()));
 audio.onPos = (m) => {
   S.posT = m.t;
   S.posFs = m.fs;
-  S.posAt = performance.now();
+  S.posAt = perfNow();
 };
 /** 時刻を移す（鳴っていれば、そこから鳴らし直す） */
 function seek(t: number): void {
   S.t = t;
   S.posT = t;
-  S.posAt = performance.now();
+  S.posAt = perfNow();
   if (S.playing) audio.play(true, t);
   dirty = true;
 }

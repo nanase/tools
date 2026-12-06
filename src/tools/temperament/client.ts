@@ -2,7 +2,9 @@
  * 音律とうなりの入口: 入力（音律・和音・音色）→ 和音の音と部分音・うなり（tem.ts）→ 純正の目盛り・拡大図・うなりの表・
  * 全体の音の揺れ・鍵盤・調ごとの 3 度・音律の表、和音の音（audio.ts）。入力が変わるたびに描き直して鳴らし直し、うなりの灯りとグラフの今の位置は毎フレーム動かす
  */
+
 import { Choice } from '../../lib/choice';
+import { perfNow } from '../../lib/clock';
 import { $, $$ } from '../../lib/dom';
 import { fmtR } from '../../lib/format';
 import { ParamGroup } from '../../lib/param';
@@ -145,7 +147,7 @@ function setPlay(on: boolean): void {
   S.play = on;
   if (on) {
     sideB = false;
-    abT = performance.now();
+    abT = perfNow();
   }
   update();
 }
@@ -153,7 +155,7 @@ playBtn.addEventListener('click', () => setPlay(!S.play));
 abBtn.addEventListener('click', () => {
   S.ab = !S.ab;
   sideB = false;
-  abT = performance.now();
+  abT = perfNow();
   if (S.ab && !S.play) S.play = true;
   update();
 });
@@ -210,7 +212,7 @@ function sound(): void {
   }
   const r = analyze(setup(), rootMidi(), chordOf(S.chord).iv);
   t0 = synth.start(r.notes, S.tb, S.vol);
-  hitT = performance.now();
+  hitT = perfNow();
 }
 
 /** うなりの速さ [回/秒]（一致する部分音を持たない組は —） */
@@ -353,7 +355,7 @@ function draw(): void {
   /* ピアノだけの行 */
   for (const el of $$('.pno')) el.hidden = S.tb !== 'piano';
 
-  frame(performance.now());
+  frame(perfNow());
 }
 
 /** 毎フレーム: 灯りとグラフの今の位置 */

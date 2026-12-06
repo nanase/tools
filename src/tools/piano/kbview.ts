@@ -5,6 +5,7 @@
  * - 楽譜: 曲の音符を上から鍵盤へ落とす（白鍵も黒鍵も同じ幅）。左端の帯がダンパーペダルを踏んでいる区間
  * 横位置と高さは鍵盤の図（keys.ts）と同じ単位で、図の幅に合わせて拡大する
  */
+import { perfNow } from '../../lib/clock';
 import { FIG_KY, FIG_W, type KbView, keyMid, type StringVel } from './keys';
 import { isBlack, KEY_HI, KEY_LO } from './strings';
 
@@ -225,7 +226,7 @@ export class KbCanvas {
   }
 
   private colors(): Colors {
-    const now = performance.now();
+    const now = perfNow();
     if (this.col && now - this.colAt < 2000) return this.col;
     const cs = getComputedStyle(this.cv),
       v = (n: string) => cs.getPropertyValue(n).trim(),
@@ -252,7 +253,7 @@ export class KbCanvas {
 
   private kick(): void {
     if (!this.raf && this.mode !== 'str') {
-      this.last = performance.now();
+      this.last = perfNow();
       this.raf = requestAnimationFrame((t) => this.frame(t));
     }
   }

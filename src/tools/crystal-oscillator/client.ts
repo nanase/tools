@@ -1,4 +1,5 @@
 /** 水晶発振回路のページの入口: 水晶の選択 → 入力 → 計算 → 回路図の動き・地点の札・波形・発振する範囲・計算結果・共振の鋭さ */
+import { perfNow } from '../../lib/clock';
 import { $, $$ } from '../../lib/dom';
 import { fmt, fmtR, ro } from '../../lib/format';
 import { RM } from '../../lib/motion';
@@ -539,7 +540,7 @@ function drawWave(a: number, ph: number, on: boolean): void {
 }
 
 /* ---------- フレーム ---------- */
-let last = performance.now(),
+let last = perfNow(),
   colorAt = 0;
 function frame(now: number): void {
   const dt = Math.min(0.05, (now - last) / 1000);

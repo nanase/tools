@@ -1,9 +1,11 @@
 /**
  * 太陽系のページの動作: 地球から見た 7 惑星の姿・日時・大きさの年表・上から見た位置
  */
+
 import { jdOfDate, jdToCal } from '../../lib/astro/time';
 import type { Vec3 } from '../../lib/astro/vec';
 import { Choice } from '../../lib/choice';
+import { nowDate, perfNow } from '../../lib/clock';
 import { DatePicker } from '../../lib/date-picker';
 import { addMonths, dateTimeToJd, toDateTime } from '../../lib/date-picker-core';
 import { $, $$ } from '../../lib/dom';
@@ -56,7 +58,7 @@ const JUP_MAP = MAPS[MAPS.length - 1];
 initToolPage();
 
 /* ---------- 状態 ---------- */
-let jd = jdOfDate(new Date());
+let jd = jdOfDate(nowDate());
 let play = !RM.matches;
 let dirty = true;
 let looks: Look[] = [];
@@ -366,7 +368,7 @@ function orbit(id: Id | 'ea'): Vec3[] {
   let o = orbits.get(id);
   if (!o) {
     o = [];
-    const j = jdOfDate(new Date());
+    const j = jdOfDate(nowDate());
     for (let i = 0; i <= 240; i++) o.push(helio(id, j + (PERIOD[id] * i) / 240));
     orbits.set(id, o);
   }
@@ -531,20 +533,20 @@ function syncPlay(): void {
 }
 playBtn.addEventListener('click', () => {
   play = !play;
-  if (play && jd >= JD_MAX) jd = jdOfDate(new Date());
+  if (play && jd >= JD_MAX) jd = jdOfDate(nowDate());
   syncPlay();
 });
 const datePicker = new DatePicker($('#dp'), {
   get: () => toDateTime(local(jd)),
   set: (v) => setJd(dateTimeToJd(v, TZ)),
-  today: () => local(jdOfDate(new Date())),
+  today: () => local(jdOfDate(nowDate())),
 });
 for (const [id, n] of [
   ['#mprev', -1],
   ['#mnext', 1],
 ] as const)
   $(id).addEventListener('click', () => setJd(dateTimeToJd(addMonths(toDateTime(local(jd)), n), TZ)));
-$('#today').addEventListener('click', () => setJd(jdOfDate(new Date())));
+$('#today').addEventListener('click', () => setJd(jdOfDate(nowDate())));
 $('#near').addEventListener('click', () => {
   pause();
   setJd(nextClosest(sel$.value, jd + 0.5));
@@ -572,7 +574,7 @@ function render(): void {
   drawTop();
   drawSize();
 }
-let last = performance.now();
+let last = perfNow();
 function frame(now: number): void {
   const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
   last = now;

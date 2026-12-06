@@ -2,7 +2,9 @@
  * 分岐図のページの入口: 入力（写像・r・初めの値）→ クモの巣図・分岐図・時系列・リアプノフ指数・計算結果・Feigenbaum の表。
  * r は分岐図とリアプノフ指数の上のドラッグ、数値の行、掃引の再生のどれからでも変わり、4 面と音が同じ r を使う
  */
+
 import { Choice } from '../../lib/choice';
+import { perfNow } from '../../lib/clock';
 import { $, $$ } from '../../lib/dom';
 import { minus } from '../../lib/format';
 import { ParamGroup } from '../../lib/param';
@@ -308,7 +310,7 @@ function refine(): void {
   if (rf || !bif.busy) return;
   const step = () => {
     rf = 0;
-    if (bif.refine(performance.now() + 8)) bif.draw(state(), col);
+    if (bif.refine(perfNow() + 8)) bif.draw(state(), col);
     if (bif.busy) rf = requestAnimationFrame(step);
   };
   rf = requestAnimationFrame(step);
@@ -482,7 +484,7 @@ pp.addEventListener('click', () => {
   const v = curView();
   if (S.r >= v.r1 - 1e-12) setR(v.r0);
   playing = true;
-  last = performance.now();
+  last = perfNow();
   S.rev = S.r;
   setSt();
   requestAnimationFrame(tick);

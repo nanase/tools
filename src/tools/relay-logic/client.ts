@@ -3,7 +3,9 @@
  * 時間は実際の速さか 1/20 で進め、リレーが動くたびに音を鳴らす。電流の通る線は橙で塗り、黄色い粒を + から − へ流す。
  * 組み合わせ回路は真理値表、順序回路は直近 10 秒のタイミングチャートを右に出す
  */
+
 import { Choice } from '../../lib/choice';
+import { perfNow } from '../../lib/clock';
 import { $, $$ } from '../../lib/dom';
 import { forget, store, stored } from '../../lib/store';
 import { initToolPage } from '../../lib/tool-page';
@@ -244,7 +246,7 @@ function drawTable(): void {
   chart.hidden = !seq;
   if (seq) {
     $('#ry-ttn').textContent = '直近 10 秒';
-    drawChart(performance.now());
+    drawChart(perfNow());
     return;
   }
   const lds = G.E.flatMap((e, i) => (e.k === 'load' && e.ld.kind === 'lamp' ? [[e.ld.lb, i] as const] : []));
@@ -288,7 +290,7 @@ function record(id: string, t: number, v: number): void {
   }
   l.push([wallOf(t), v]);
   /* 窓より古い記録を捨てる（最後の 1 つは窓の左端の値に使う） */
-  const lim = performance.now() - WIN - 1000;
+  const lim = perfNow() - WIN - 1000;
   let k = 0;
   while (k < l.length - 1 && l[k + 1][0] < lim) k++;
   if (k) l.splice(0, k);
@@ -315,7 +317,7 @@ function load(id: string): void {
   st.hist = new Map();
   st.sim = new Sim(def, buildCircuit(def.rungs, def.ins.length));
   st.sim.settle();
-  const now = performance.now();
+  const now = perfNow();
   st.wall0 = now;
   st.sim0 = st.sim.t;
   /* 落ち着いた状態を記録の始まりにする */
@@ -401,7 +403,7 @@ sndBtn.addEventListener('click', () => {
 });
 
 new ResizeObserver(() => {
-  if (st.def.g === 'seq') drawChart(performance.now());
+  if (st.def.g === 'seq') drawChart(perfNow());
 }).observe(chart);
 
 const saved = stored('sid');

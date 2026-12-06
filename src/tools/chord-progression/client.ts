@@ -3,7 +3,9 @@
  * 地図の三角形を押すと選んだ和音の後ろ（なければ最後）に足し、マウスでなぞると続けて足す。道の番号か駅を押すと選ぶ。
  * 曲は開き直しても戻るようにブラウザに保存し、名前を付けた保存は別のキーに持つ（設定をもとに戻しても消さない）
  */
+
 import { Choice } from '../../lib/choice';
+import { epochNow } from '../../lib/clock';
 import { $, esc } from '../../lib/dom';
 import { type FNote, partsOf } from '../../lib/midi-file';
 import { ParamGroup } from '../../lib/param';
@@ -1091,7 +1093,7 @@ $('#cp-save').addEventListener('click', () => {
   const name = nameIn.value.trim() || '無題の進行',
     list = readSaved().filter((x) => x.name !== name);
   S.song.name = name;
-  list.unshift({ name, at: Date.now(), file: toFile(S.song) });
+  list.unshift({ name, at: epochNow(), file: toFile(S.song) });
   if (!writeSaved(list.slice(0, 50))) return say('このブラウザでは保存できません');
   nameIn.value = name;
   S.dirty = false;

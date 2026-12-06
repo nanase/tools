@@ -2,7 +2,9 @@
  * ホワイトバランスのページの入口。場面を画素の表にし（重いので少しずつ）、光を当てて RAW を作り、
  * 選んだホワイトバランスのゲインで現像して描く。光を変えたときだけ RAW を作り直し、設定を変えたときは現像だけする
  */
+
 import { Choice } from '../../lib/choice';
+import { perfNow } from '../../lib/clock';
 import { $, $$ } from '../../lib/dom';
 import { ParamGroup } from '../../lib/param';
 import { forget, store, stored } from '../../lib/store';
@@ -258,7 +260,7 @@ function setScene(id: string, save = true): void {
   busy.hidden = false;
   const step = (): void => {
     if (my !== job) return;
-    const t0 = performance.now();
+    const t0 = perfNow();
     for (;;) {
       const r = g.next();
       if (r.done) {
@@ -269,7 +271,7 @@ function setScene(id: string, save = true): void {
         draw();
         return;
       }
-      if (performance.now() - t0 > 12) break;
+      if (perfNow() - t0 > 12) break;
     }
     requestAnimationFrame(step);
   };

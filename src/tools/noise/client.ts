@@ -4,7 +4,9 @@
  * 表示は RUN の間ずっと動かし（音を止めていても、同じ生成器で作る）、STOP で止める。
  * LFSR は、音のクロックとは別に、レジスタの図をゆっくり動かす
  */
+
 import { Choice } from '../../lib/choice';
+import { perfNow } from '../../lib/clock';
 import { $, $$ } from '../../lib/dom';
 import { fmt, fmtR, minus, plain, ro } from '../../lib/format';
 import { onPick, pickAct } from '../../lib/gesture';
@@ -904,7 +906,7 @@ svg.addEventListener('keydown', (e) => {
 });
 
 /* ---------- 毎フレーム ---------- */
-let prev = performance.now(),
+let prev = perfNow(),
   frame = 0;
 function loop(now: number): void {
   const dt = Math.min(250, now - prev);

@@ -2,7 +2,9 @@
  * レイトレーシングのページの入口: 入力 → サンプルをためて画像を描く（WebGL2）→ 計算結果。
  * 区画は大きな画像 1 つと反射の回数ごとの小さな画像 6 つ。入力を動かしている間は大きな画像だけ粗く描く
  */
+
 import { Choice } from '../../lib/choice';
+import { perfNow } from '../../lib/clock';
 import { $, $$ } from '../../lib/dom';
 import { ParamGroup } from '../../lib/param';
 import { initToolPage } from '../../lib/tool-page';
@@ -153,7 +155,7 @@ function restartMain(): void {
   main.w = M;
   main.h = M;
   main.samples = 0;
-  t0 = performance.now();
+  t0 = perfNow();
   elapsed = 0;
   rmse = Number.NaN;
   nextErr = 2;
@@ -170,7 +172,7 @@ function change(drag = false): void {
   syncRows();
   if (!M) return;
   if (drag) {
-    touched = performance.now();
+    touched = perfNow();
     if (!busy) {
       busy = true;
       main.w = main.h = Math.max(64, Math.round(M * LOW));
@@ -205,7 +207,7 @@ function syncRows(): void {
 function tick(ts: number): void {
   raf = 0;
   if (!R || !visible || document.hidden) return;
-  const now = performance.now(),
+  const now = perfNow(),
     dt = ts - lastT;
   lastT = ts;
   if (busy && now - touched > IDLE_MS) {

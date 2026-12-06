@@ -2,7 +2,9 @@
  * JJY デコーダの入口: 入力（マイク・ファイル・テスト信号）→ 包絡線（AudioWorklet・Worker）→ 復号 →
  * 受信の表示窓・タイムコード・復号した時刻・フラグ・代入した式
  */
+
 import { Choice } from '../../lib/choice';
+import { epochNow, perfNow } from '../../lib/clock';
 import { $, $$ } from '../../lib/dom';
 import { fmt, fmtR, minus, ro } from '../../lib/format';
 import { ParamGroup } from '../../lib/param';
@@ -326,7 +328,7 @@ function onProc(d: ProcOut): void {
     if (ui.fm === 'auto') autoF(d.raw, d.fs);
     return;
   }
-  const now = Date.now();
+  const now = epochNow();
   for (let i = 0; i < d.a.length; i++) dec.push(d.a[i], d.p[i]);
   live.lag = d.lag;
   const kEnd = d.k0 + d.a.length - 1,
@@ -380,7 +382,7 @@ function genStart(ac: AudioContext): GainNode {
   Object.assign(gen, {
     out,
     mon: m,
-    w0: Date.now(),
+    w0: epochNow(),
     c0: ac.currentTime,
     end: ac.currentTime + 0.1,
     st: { g: null, i: 0 },
@@ -431,7 +433,7 @@ setInterval(genFill, 1000);
 
 /* テスト信号を WAV にする（8 kHz・16 bit・3 分。今の時刻から） */
 $('#wavBtn').addEventListener('click', () => {
-  const t0 = Date.now(),
+  const t0 = epochNow(),
     t = jst(t0),
     a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([testWav(tsig, t0, 180)], { type: 'audio/wav' }));
@@ -920,7 +922,7 @@ function renderTime(v: View): void {
       }
     }
     if (a) {
-      const now = Date.now();
+      const now = epochNow();
       if (a.off != null) {
         const t = jst(now + a.off);
         fanT = now + a.off;
@@ -1010,7 +1012,7 @@ function frame(): void {
     drawScope(v);
   }
   renderTime(v);
-  const now = performance.now();
+  const now = perfNow();
   if (now - lastStat > 200) {
     lastStat = now;
     renderStats(v);

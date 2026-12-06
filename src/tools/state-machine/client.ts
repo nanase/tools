@@ -3,6 +3,7 @@
  * 状態遷移図の今の状態と、たどった矢印が光る。時間で移る状態は円の周りの輪が減り、なくなると次の状態へ移る。
  * 「自動」の間は場面ごとに決めた順で入力を押し続ける。手で押すと「自動」を切る
  */
+import { perfNow } from '../../lib/clock';
 import { $, $$ } from '../../lib/dom';
 import { RM } from '../../lib/motion';
 import { forget, store, stored } from '../../lib/store';
@@ -63,14 +64,14 @@ function fire(ev: string, manual: boolean): void {
   }
   if (k >= 0) go(k);
   else {
-    A.nc = performance.now();
+    A.nc = perfNow();
     status(true);
   }
 }
 function go(k: number): void {
   const t = A.sc.tr[k];
   A.s = t[2];
-  A.t0 = performance.now();
+  A.t0 = perfNow();
   A.nc = 0;
   if (A.sd) lightDiagram(A.sd, A.s, shownEdge(A.sc, k));
   A.sc.enter?.(A.s, t, kit());
@@ -134,7 +135,7 @@ function setScene(sc: Scene, save: boolean): void {
   A.ai = -1;
   A.nc = 0;
   A.s = sc.states[0].id;
-  A.t0 = performance.now();
+  A.t0 = perfNow();
   scn.className = `sm-scn sc-${sc.id}`;
   scss.textContent = sc.css ?? '';
   scn.innerHTML = sceneSvg(sc);
@@ -146,7 +147,7 @@ function setScene(sc: Scene, save: boolean): void {
   A.svg = $<SVGSVGElement>('svg', scn);
   lightDiagram(A.sd, A.s, -1);
   status(false);
-  A.nextAuto = performance.now() + sc.auto[0][1];
+  A.nextAuto = perfNow() + sc.auto[0][1];
   sc.enter?.(A.s, null, kit());
   if (!save) return;
   if (sc.id === DEF_ID) forget('sid');
@@ -154,7 +155,7 @@ function setScene(sc: Scene, save: boolean): void {
 }
 function setAuto(v: boolean): void {
   A.auto = v;
-  A.nextAuto = performance.now() + 600;
+  A.nextAuto = perfNow() + 600;
   autoBtn.setAttribute('aria-pressed', String(v));
 }
 

@@ -2,7 +2,9 @@
  * 潮の満ち引きのページの入口。開いたときは今の日時で止め、海は毎フレーム計算して描き直す。
  * 早送りは港の潮位のグラフの期間（1 日・1 週間・1 か月）に合わせた速さで日時を進める。グラフを押すとその時刻へ移る
  */
+
 import { Choice } from '../../lib/choice';
+import { epochNow, perfNow } from '../../lib/clock';
 import { $ } from '../../lib/dom';
 import { RM } from '../../lib/motion';
 import { initToolPage } from '../../lib/tool-page';
@@ -40,7 +42,7 @@ const S = {
   sun: true,
   arrows: 'diff' as 'pull' | 'diff',
   span: 'day' as Span,
-  t: Date.now(),
+  t: epochNow(),
   /** 月の距離（地球の半径の倍数）。太陽ありでは 4 に固定 */
   moonD: 4,
   /** 矢印の切り替えの途中（0 月の引力 → 1 中心との差） */
@@ -72,7 +74,7 @@ const txt = (id: string, s: string): void => {
 
 /* ---------- 今日の潮 ---------- */
 function today(): void {
-  const now = Date.now(),
+  const now = epochNow(),
     age = ageNoon(now),
     nm = shioAt(now);
   txt('#td-tdate', fmtD(now));
@@ -116,7 +118,7 @@ playBtn.addEventListener('click', () => {
   syncPlay();
 });
 $('#td-now').addEventListener('click', () => {
-  S.t = Date.now();
+  S.t = epochNow();
   gDirty = true;
 });
 syncPlay();
@@ -283,7 +285,7 @@ function draw(): void {
   if (gDirty || t !== lastT) {
     gDirty = false;
     lastT = t;
-    gx = drawGraph(cvG, { ...graphData(t), t, now: Date.now(), v });
+    gx = drawGraph(cvG, { ...graphData(t), t, now: epochNow(), v });
     const n = nextHiLo(t);
     txt('#td-when', `${fmtD(t)} ${fmtHM(t)}`);
     txt('#s-shio', shioAt(t));
@@ -293,7 +295,7 @@ function draw(): void {
   }
 }
 
-let last = performance.now();
+let last = perfNow();
 function tick(now: number): void {
   const dt = Math.min(0.1, (now - last) / 1000);
   last = now;

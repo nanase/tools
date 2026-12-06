@@ -2,7 +2,9 @@
  * 画像の拡大縮小のページの入口。単独は結果の画像と拡大鏡、比較は同じ範囲を手法ごとに並べ、一覧は手法 × 画像の表にする。
  * 画面の 1 画素に出力の 1 画素が対応するよう、キャンバスは端末の画素の大きさで描く
  */
+
 import { Choice } from '../../lib/choice';
+import { perfNow } from '../../lib/clock';
 import { $, $$, esc } from '../../lib/dom';
 import { store, stored } from '../../lib/store';
 import { initToolPage } from '../../lib/tool-page';
@@ -200,8 +202,8 @@ function dualRect(c: CanvasRenderingContext2D, x: number, y: number, w: number, 
 let jobs: (() => void)[] = [],
   jobRun = false;
 function runJobs(): void {
-  const t0 = performance.now();
-  while (jobs.length && performance.now() - t0 < 14) (jobs.shift() as () => void)();
+  const t0 = perfNow();
+  while (jobs.length && perfNow() - t0 < 14) (jobs.shift() as () => void)();
   if (jobs.length) setTimeout(runJobs, 0);
   else jobRun = false;
 }
@@ -576,7 +578,7 @@ pp.addEventListener('click', () => {
   pp.classList.add('on');
   pp.title = '一時停止';
   pp.setAttribute('aria-label', '一時停止');
-  bar.last = performance.now();
+  bar.last = perfNow();
   if (S.s >= MAX_S) bar.dir = -1;
   if (S.s <= MIN_S) bar.dir = 1;
   bar.raf = requestAnimationFrame(barStep);

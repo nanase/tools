@@ -1,5 +1,7 @@
 /** JJY のページの入口: 時刻の進行 → 1 分ぶんの符号 → 時刻・タイムコード・式・音 */
+
 import { Choice } from '../../lib/choice';
+import { epochNow } from '../../lib/clock';
 import { $, $$ } from '../../lib/dom';
 import { fmt } from '../../lib/format';
 import { onPick, pickAct } from '../../lib/gesture';
@@ -23,7 +25,7 @@ const sig = new Signal(opt);
 /** diff: 実時刻 − 表示時刻（ms）、frozen: 停止中の表示時刻 */
 let diff = 0,
   frozen: number | null = null;
-const simNow = () => frozen ?? Date.now() - diff;
+const simNow = () => frozen ?? epochNow() - diff;
 
 const audio = new JjyAudio(sig, { now: simNow, frozen: () => frozen !== null });
 
@@ -140,7 +142,7 @@ function clock(ms: number): void {
 
 const run = new Choice($('#run'), (v) => {
   if (v === '1' && frozen !== null) {
-    diff = Date.now() - frozen;
+    diff = epochNow() - frozen;
     frozen = null;
   } else if (v === '0' && frozen === null) frozen = simNow();
   syncRun();
@@ -149,7 +151,7 @@ const run = new Choice($('#run'), (v) => {
 const nowBtn = $<HTMLButtonElement>('#nowBtn');
 let lastDiff = '';
 function syncRun(): void {
-  const h = diffHtml(simNow() - Date.now());
+  const h = diffHtml(simNow() - epochNow());
   if (h !== lastDiff) {
     html('#o-diff', h);
     lastDiff = h;

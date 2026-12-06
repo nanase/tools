@@ -3,7 +3,9 @@
  * 表示は 単独（大きな図 1 枚）・比較（最大 9 個を同時に）・一覧（手法 × データの格子）の 3 つ。
  * データの「描画」では、描いた色を正解として同じ 3 つの表示で調べられる
  */
+
 import { Choice } from '../../lib/choice';
+import { perfNow } from '../../lib/clock';
 import { $, $$ } from '../../lib/dom';
 import { RM } from '../../lib/motion';
 import { ParamGroup } from '../../lib/param';
@@ -210,7 +212,7 @@ function setPlay(on: boolean): void {
   b.setAttribute('aria-label', t);
   if (on) {
     if (T.ms >= total()) T.ms = 0;
-    last = performance.now();
+    last = perfNow();
     kick();
   }
   syncStatus();

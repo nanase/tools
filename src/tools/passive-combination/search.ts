@@ -5,6 +5,8 @@
  * n 本の組は k 本と n−k 本の組の S か P なので、k 本（1・2 本）の側を列挙し、n−k 本の側は必要な値を逆算して
  * 「その値以下で最大・以上で最小」を再帰で求める。1・2 本の組は値を並べた表を二分探索する。
  */
+import { perfNow } from '../../lib/clock';
+
 export type Op = 'S' | 'P';
 /** 組: 数値は 1 本、[演算, 左, 右] は 2 つの組をつないだもの */
 export type Tree = number | readonly [Op, Tree, Tree];
@@ -66,7 +68,7 @@ function lb(A: Float64Array, x: number): number {
  * 探索の準備（値の表を作る）。run(n) で n 本の候補を誤差の小さい順に返す。
  * now は時刻の取得（テストで差し替える）
  */
-export function createSearch(inp: SearchInput, now: () => number = () => performance.now()) {
+export function createSearch(inp: SearchInput, now: () => number = () => perfNow()) {
   const T = inp.t,
     STOP = inp.stop,
     K = inp.K;

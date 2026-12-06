@@ -6,6 +6,7 @@ import type { Obs } from '../../lib/astro/observer';
 import { calToJd, jdToCal } from '../../lib/astro/time';
 import type { Vec3 } from '../../lib/astro/vec';
 import { Choice } from '../../lib/choice';
+import { epochNow, perfNow } from '../../lib/clock';
 import { DatePicker } from '../../lib/date-picker';
 import { dateTimeToJd, secOfDay, toDateTime } from '../../lib/date-picker-core';
 import { $, esc, norm } from '../../lib/dom';
@@ -37,7 +38,7 @@ const txt = (id: string, s: string) => {
   if (e) e.textContent = s;
 };
 const minus = (s: string) => s.replace(/-/g, '−');
-const nowJd = () => Date.now() / 86400000 + 2440587.5;
+const nowJd = () => epochNow() / 86400000 + 2440587.5;
 /** 拡大の倍率 */
 const ZOOM = 2.8;
 
@@ -205,7 +206,7 @@ function slideTo(target: 0 | 1): void {
     later();
     return;
   }
-  const t0 = performance.now(),
+  const t0 = perfNow(),
     from = lt;
   const step = (now: number) => {
     const u = Math.min(1, (now - t0) / 260);
@@ -733,7 +734,7 @@ $('#play').addEventListener('click', () => {
   if (playing) return stop();
   setLive(false);
   playing = true;
-  last = performance.now();
+  last = perfNow();
   $('#play').setAttribute('aria-pressed', 'true');
   later();
 });

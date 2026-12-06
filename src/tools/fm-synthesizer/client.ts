@@ -3,7 +3,9 @@
  * 同梱の曲と MIDI ファイルの演奏、MIDI 機器の入力。音は audio.ts → worklet.ts（engine.ts の Synth）で鳴らす。
  * 一覧の図は、鳴らした出来事を画面の側でも覚えておき、engine.ts と同じ式（envAt・snapshot）で描く
  */
+
 import { Choice } from '../../lib/choice';
+import { perfNow } from '../../lib/clock';
 import { $, $$ } from '../../lib/dom';
 import { MidiBox } from '../../lib/midi';
 import { ParamGroup } from '../../lib/param';
@@ -42,7 +44,7 @@ initToolPage();
 
 const audio = new SynthAudio();
 const NO_SOUND = '音を出せませんでした';
-const nowS = () => performance.now() / 1000;
+const nowS = () => perfNow() / 1000;
 const css = (el: Element, k: string) => getComputedStyle(el).getPropertyValue(k).trim();
 const minus = (s: string) => s.replace(/^-/, '−');
 
@@ -94,7 +96,7 @@ interface Part {
   pend: Set<number>;
   /** 押している音の、受けたノート → 鳴らしている（移調した）ノート。down・pend・last は鳴らしているノートで持つ */
   shown: Map<number, number>;
-  /** 最後に鳴り始めた音（t0 は鳴り始めた時刻、off は離した時刻 [s]、performance.now の秒） */
+  /** 最後に鳴り始めた音（t0 は鳴り始めた時刻、off は離した時刻 [s]、perfNow の秒） */
   last: { note: number; vel: number; t0: number; off: number } | null;
   /** パッドごとに最後に鳴った時刻 */
   hits: Float64Array;

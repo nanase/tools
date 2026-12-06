@@ -3,7 +3,9 @@
  * 表示は 単独（1 方式のコマ）・比較（全方式を比較の回数で同時に進める）・一覧（方式と例の表）の 3 つ。
  * 図の描き方（状態図・対応の線・表）は比較の枠としくみの小さな図にも使う
  */
+
 import { Choice } from '../../lib/choice';
+import { perfNow } from '../../lib/clock';
 import { $, $$, esc } from '../../lib/dom';
 import { RM } from '../../lib/motion';
 import { ParamGroup } from '../../lib/param';
@@ -239,7 +241,7 @@ function setPlay(on: boolean): void {
   b.title = t;
   b.setAttribute('aria-label', t);
   if (on) {
-    last = performance.now();
+    last = perfNow();
     acc = 0;
     kick();
   }

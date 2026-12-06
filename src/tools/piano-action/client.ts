@@ -4,7 +4,9 @@
  * 再生は段階ごとに進め、自動ではどの段階も 1.5〜4 秒で見せる。打弦の瞬間に、ピアノのページの弦を鳴らす。
  * 鍵盤を押すとその場で計算して動かし（live.ts）、弾き終えた動きを段階の絵と再生に渡す
  */
+
 import { Choice } from '../../lib/choice';
+import { perfNow } from '../../lib/clock';
 import { $, $$, esc } from '../../lib/dom';
 import { ParamGroup } from '../../lib/param';
 import { outVol } from '../../lib/play';
@@ -368,7 +370,7 @@ function addRipple(R: Run, s: Strike): void {
   const P = pose(qAt(R, Math.round(s.t / FRAME)));
   rips.push({
     x: gp(P, 'hammer', [-0.1321, 0.0356])[0] * 1000,
-    t0: performance.now(),
+    t0: perfNow(),
     a: Math.min(6, 1 + 1.6 * s.v),
     tau: s.blocked ? 0.2 : 1.6,
   });
@@ -382,7 +384,7 @@ function ripplesAt(t: number): Ripple[] {
   return ripplesNow();
 }
 function ripplesNow(): Ripple[] {
-  const now = performance.now();
+  const now = perfNow();
   rips = rips.filter((r) => now - r.t0 < RIP_S * 1000);
   if (rips.length && !ripRaf && !S.playing && !live)
     ripRaf = requestAnimationFrame(() => {
@@ -511,7 +513,7 @@ let raf = 0,
   last: number | null = null;
 function loop(): void {
   cancelAnimationFrame(raf);
-  prevNow = performance.now();
+  prevNow = perfNow();
   const tick = (now: number) => {
     if (!S.playing || !run) return;
     const dt = Math.min(0.05, (now - prevNow) / 1000);
@@ -704,13 +706,13 @@ function startLive(base: Run): void {
   $('#tp-fill').style.width = '0';
   $('#tp-th').style.left = '0';
   cancelAnimationFrame(liveRaf);
-  let prev = performance.now();
+  let prev = perfNow();
   const tick = (now: number) => {
     if (live !== a) return;
     const dt = Math.max(0, Math.min(0.05, (now - prev) / 1000));
     prev = now;
     /* 1 コマの計算は 10 ms まで。重い端末では実時間より遅く動く */
-    a.advance(dt / Number(keySpd.value), performance.now() + 10);
+    a.advance(dt / Number(keySpd.value), perfNow() + 10);
     if (a.done) {
       endLive(a);
       return;

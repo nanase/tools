@@ -2,7 +2,9 @@
  * 変速機のページの入口。運転の模型を毎フレーム進めて描く。場面の枠を開くと、場面の記録の再生に切り替え、
  * 運転の操作に触れると運転の表示へ戻る。運転の模型は場面の再生中は止めておき、戻ったときに続きから動かす
  */
+
 import { Choice } from '../../lib/choice';
+import { perfNow } from '../../lib/clock';
 import { $, $$, esc } from '../../lib/dom';
 import { initFullscreen } from '../../lib/fullscreen';
 import { activates } from '../../lib/gesture';
@@ -542,7 +544,7 @@ function showStage(sc: { rec: Rec; map: StageMap }, f: Snap): void {
   for (const b of $$<HTMLButtonElement>('button[data-i]', list))
     b.setAttribute('aria-current', String(Number(b.dataset.i) === i));
 }
-let last = performance.now();
+let last = perfNow();
 function frame(now: number): void {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;

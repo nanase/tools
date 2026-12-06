@@ -4,6 +4,7 @@
  * マイクとファイルは AnalyserNode から、テスト信号はこの端末の中で作って輪のバッファから取り出す。
  * 初めはマイクを止めた状態で開く
  */
+import { perfNow } from '../../lib/clock';
 import { advance } from './advance';
 import { genTest, type TestParams } from './signal';
 import type { TestMsg } from './worklet';
@@ -85,7 +86,7 @@ export class AudioIn {
   constructor() {
     genTest(this.test, TFS, 0, NB, this.rL, this.rR, true);
     this.w = NB;
-    this.last = performance.now();
+    this.last = perfNow();
   }
 
   get micOn(): boolean {
@@ -187,7 +188,7 @@ export class AudioIn {
     this.clear();
     this.run = false;
     if (v === 'mic') this.monOn = false;
-    this.last = performance.now();
+    this.last = perfNow();
     this.syncMon();
     this.onChange();
   }
@@ -206,7 +207,7 @@ export class AudioIn {
       }
     } else {
       this.run = !this.run;
-      this.last = performance.now();
+      this.last = perfNow();
       this.syncMon();
     }
     this.onChange();

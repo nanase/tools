@@ -2,7 +2,9 @@
  * 倒立振子のページの入口: 入力 → 模型と制御器の設計 → シミュレーション（requestAnimationFrame で実時間に合わせて進める）
  * → 台車と振子の図・時間波形・極の配置図・計算結果
  */
+
 import { Choice } from '../../lib/choice';
+import { perfNow } from '../../lib/clock';
 import { $, $$ } from '../../lib/dom';
 import { fmt, fmtR, minus, plain, ro } from '../../lib/format';
 import { RM } from '../../lib/motion';
@@ -166,13 +168,13 @@ function applyPlant(): void {
   fig.setGeo(geo());
   syncPreset();
   designOut();
-  frame(performance.now());
+  frame(perfNow());
 }
 function applyCtrl(): void {
   if (!sim) return;
   sim.setCtrl(ctrl());
   designOut();
-  frame(performance.now());
+  frame(perfNow());
 }
 function applySense(): void {
   sim?.setSense(sense());
@@ -369,9 +371,9 @@ function status(): void {
   txt('#st-t', `${sim.t.toFixed(2)} s${spd < 1 ? `（1/${Math.round(1 / spd)}）` : ''}`);
   txt('#st-th', `${signed(th / D2R, 1)}°`);
   txt('#st-x', `${signed(s[0] * 1000, 1)} mm`);
-  if (sim.hit) lastHit = performance.now();
+  if (sim.hit) lastHit = perfNow();
   /* 隠しても幅を残す（ほかの値の位置を動かさない） */
-  $('#st-hit').style.visibility = performance.now() - lastHit > 300 ? 'hidden' : '';
+  $('#st-hit').style.visibility = perfNow() - lastHit > 300 ? 'hidden' : '';
   if (sim.mode !== lastMode) {
     if (lastMode)
       txt(
@@ -447,7 +449,7 @@ function loop(now: number): void {
 }
 function kick(): void {
   if (raf) return;
-  last = performance.now();
+  last = perfNow();
   raf = requestAnimationFrame(loop);
 }
 function setRun(on: boolean): void {
@@ -456,7 +458,7 @@ function setRun(on: boolean): void {
   if (on) kick();
   else {
     measureOut();
-    frame(performance.now());
+    frame(perfNow());
   }
 }
 $('#runBtn').addEventListener('click', () => setRun(!running));
@@ -467,7 +469,7 @@ function reset(): void {
   clearScopes();
   lastMode = '';
   measureOut();
-  frame(performance.now());
+  frame(perfNow());
 }
 $('#resetSim').addEventListener('click', reset);
 
@@ -475,7 +477,7 @@ $('#resetSim').addEventListener('click', reset);
 function push(t: Target, dir: 1 | -1, at?: [number, number]): void {
   if (!sim) return;
   sim.push(dir * V.push, t.cart ? null : t.r);
-  fig.showPush(at ?? fig.pushPoint(t, dir), dir, performance.now());
+  fig.showPush(at ?? fig.pushPoint(t, dir), dir, perfNow());
   txt('#pf-live', `${t.cart ? '台車' : '振子'}を${dir > 0 ? '右' : '左'}へ押しました`);
   measureOut();
   if (!running) setRun(true);
