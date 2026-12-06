@@ -3,6 +3,7 @@
  * 分子は平面の剛体円板で、質量 m = 1。kT = 1 を 300 K とし、速さ 1 は √(kT/m)（窒素・300 K で 298 m/s）にあたる。
  * 分子どうしと壁の衝突は弾性で、全体の運動エネルギーは変わらない
  */
+import { gaussRetry, xorshift32 } from '../../lib/rng';
 
 /** kT = 1 にあたる温度 [K] */
 export const K0 = 300;
@@ -13,22 +14,8 @@ export const LN2 = Math.LN2;
 export type Mode = 'temp' | 'press' | 'none' | 'hand';
 
 /** xorshift の乱数（0 以上 1 未満） */
-export function rng(seed: number): () => number {
-  let s = seed >>> 0 || 1;
-  return () => {
-    s ^= s << 13;
-    s >>>= 0;
-    s ^= s >>> 17;
-    s ^= s << 5;
-    s >>>= 0;
-    return s / 4294967296;
-  };
-}
-function gauss(r: () => number): number {
-  let u = 0;
-  while (u === 0) u = r();
-  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * r());
-}
+export const rng = xorshift32;
+const gauss = gaussRetry;
 /** ln n! */
 export function lnFact(n: number): number {
   let s = 0;

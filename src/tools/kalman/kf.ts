@@ -2,6 +2,7 @@
  * カルマンフィルタのページの計算: 本当の台車と距離計（World）、位置と速度のカルマンフィルタ（KF）、
  * 1 次元の正規分布の積、定常の共分散、整合性の検査（NIS）の範囲
  */
+import { gaussRetry, mulberry32 } from '../../lib/rng';
 
 /** 2 × 2 の対称行列 [[a, b], [b, c]] を [a, b, c] で持つ */
 export type Sym = [number, number, number];
@@ -15,21 +16,9 @@ export interface State {
 export const K95 = Math.sqrt(-2 * Math.log(0.05));
 
 /* ---------- 乱数（種から決まる。同じ種なら同じ動きと観測） ---------- */
-export function mulberry(seed: number): () => number {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
+export const mulberry = mulberry32;
 /** 標準正規分布（ボックス＝ミュラー法） */
-export function normal(r: () => number): number {
-  let u = 0;
-  while (u === 0) u = r();
-  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * r());
-}
+export const normal = gaussRetry;
 
 /**
  * 1 次元の正規分布の積 N(m1, s1²)·N(m2, s2²) ∝ N(m, s²)。

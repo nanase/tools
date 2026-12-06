@@ -12,6 +12,7 @@
  *  - 強弱: 予定の折れ線に、楽句の弧・長い音の中のふくらみ・高い音ほど大きく（High loud）を足す
  *  - 弓を返す音の出だしを少しばらつかせる（Noise の規則）
  */
+import { gaussEps12, lcgNr } from '../../lib/rng';
 import type { ScoreNote } from './scores/types';
 
 /** 開放弦の音の高さ（0 = E 線 … 3 = G 線） */
@@ -200,12 +201,8 @@ export function performPoly(voices: readonly (readonly ScoreNote[])[], o: PolyOp
     jitter = o.jitter ?? 0.006,
     chordGap = o.chordGap ?? 0.11,
     Q = (x: number) => Math.round(x * 960) / 960;
-  let rs = (o.seed ?? 11) >>> 0;
-  const rnd = () => {
-    rs = (rs * 1664525 + 1013904223) >>> 0;
-    return rs / 4294967296;
-  };
-  const gauss = () => Math.sqrt(-2 * Math.log(rnd() + 1e-12)) * Math.cos(2 * Math.PI * rnd());
+  const rnd = lcgNr(o.seed ?? 11);
+  const gauss = () => gaussEps12(rnd);
 
   /* 声部の音（拍は 1/960 に丸める。三連符の足し算の誤差を消す） */
   interface VN {

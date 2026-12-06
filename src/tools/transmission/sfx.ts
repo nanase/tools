@@ -4,6 +4,7 @@
  * ペダルの 2 つの表は、実車（CT125）の録音から読んだ値。録音そのものは入れていない。
  * 表は 2 ms ごと・100 Hz から 1/3 オクターブ刻みの 22 帯域。値は最大を 0 とした dB で、1 文字が 1 値（'0' が 0 dB、1 つ進むごとに −1 dB）
  */
+import { lcgNr } from '../../lib/rng';
 
 export type SfxKind = 'press' | 'release' | 'gear';
 
@@ -87,13 +88,7 @@ function fft(re: Float64Array, im: Float64Array, inv: boolean): void {
   }
 }
 /** 決まった種から作る乱数（同じ音が毎回同じ形になるように） */
-function rng(seed: number): () => number {
-  let s = seed >>> 0;
-  return () => {
-    s = (s * 1664525 + 1013904223) >>> 0;
-    return s / 4294967296;
-  };
-}
+const rng = lcgNr;
 
 /** 音の波形（最大の振幅が 1）を作る */
 export function makeSfx(kind: SfxKind, fs: number): Float32Array {

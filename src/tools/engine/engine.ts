@@ -8,6 +8,7 @@
  *   機械音（弁の打音と燃焼の圧力の立ち上がりを、本体の固有振動で鳴らす）
  * サイクルの角度 φ は 0 が吸気の上死点（弁が重なるところ）、2π が燃焼の上死点、4π で 1 サイクル
  */
+import { xorshift32Step } from '../../lib/rng';
 import { Duct } from './duct';
 import { type EndState, gammaOf, Orifice, P_ATM, R_GAS, RHO_ATM, solveEnd, T_ATM } from './gas';
 import type { EngineSpec, ValveSpec } from './spec';
@@ -315,11 +316,7 @@ export class EngineSim {
 
   /** 一様乱数（−1〜1） */
   private rand(): number {
-    let x = this.seed;
-    x ^= x << 13;
-    x ^= x >>> 17;
-    x ^= x << 5;
-    this.seed = x >>> 0;
+    this.seed = xorshift32Step(this.seed) >>> 0;
     return (this.seed / 4294967296) * 2 - 1;
   }
   /** 正規乱数（近似: 一様乱数 4 つの和） */

@@ -13,6 +13,7 @@
  *    なくなったら）弓圧を少し緩める
  *  - 弓速・弓圧・β には、ゆっくりした揺らぎ（時定数 0.05・0.3・1.5 s の和）を足す
  */
+import { gaussEps12 } from '../../lib/rng';
 import { type BodySpec, makeBody, R_MIC, rng, stringDir } from './body';
 import { BodyBank, BowedString } from './engine';
 import { OPEN, type PolyPerf, type RNote } from './perform';
@@ -69,7 +70,7 @@ const RAUC = 0.12,
   RING = 4096;
 
 const smooth = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : 0.5 - 0.5 * Math.cos(Math.PI * x));
-const gauss = (r: () => number) => Math.sqrt(-2 * Math.log(r() + 1e-12)) * Math.cos(2 * Math.PI * r());
+const gauss = gaussEps12;
 
 /** 時定数 0.05・0.3・1.5 s の OU 過程の和（分散 1）を、続きから作る */
 class Fluct {

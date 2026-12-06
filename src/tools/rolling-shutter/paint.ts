@@ -1,17 +1,10 @@
 /**
  * 背景と部品の絵を Canvas 2D で描くための道具。単位は m で、y は上向き（mctx が変換を入れる）
  */
+import { mulberry32 } from '../../lib/rng';
 
 /** 種から決まる乱数（mulberry32） */
-export function rng(seed: number): () => number {
-  let s = seed | 0;
-  return () => {
-    s = (s + 0x6d2b79f5) | 0;
-    let t = Math.imul(s ^ (s >>> 15), 1 | s);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
+export const rng = mulberry32;
 
 export function canvas(w: number, h: number): HTMLCanvasElement {
   const c = document.createElement('canvas');

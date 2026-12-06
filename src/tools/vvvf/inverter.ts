@@ -5,6 +5,7 @@
  * 2 つは割合を決めて同時に鳴らせる。走行音（歯車と転がり）とレールの継ぎ目の音は別に足す。ステレオでは 2 台のインバータを左右へ振り、
  * 継ぎ目の音は聞く席より前の車軸（左）から後ろの車軸（右）へ移る。切り替えの折り返しを減らすため 8 倍の標本化周波数で計算して落とす
  */
+import { lcgNrStep } from '../../lib/rng';
 import { axleOffsets, type Car, f1Of, gateOn, pick, type Run, seatAt, WHEEL } from './cars';
 import { V_TOP } from './drive';
 
@@ -308,7 +309,7 @@ class Thumps {
   }
   /** −1 より大きく 1 より小さい雑音 */
   private noise(): number {
-    this.seed = (this.seed * 1664525 + 1013904223) >>> 0;
+    this.seed = lcgNrStep(this.seed);
     return (this.seed / 4294967296) * 2 - 1;
   }
   /** 平均 0・標準偏差 1 の乱数 */
@@ -380,7 +381,7 @@ class Hum {
   }
   /** 送風だけ（左右で別の雑音にする） */
   air(): number {
-    this.seed = (this.seed * 1664525 + 1013904223) >>> 0;
+    this.seed = lcgNrStep(this.seed);
     return this.lp.p(this.bp.p((this.seed / 4294967296) * 2 - 1)) * 1.6;
   }
   /** うなり（左右で同じ） */
@@ -411,7 +412,7 @@ class Roll {
     this.lpLow = Biquad.make('lp', 110, fs, 0.8);
   }
   next(midG: number, lowG: number): number {
-    this.seed = (this.seed * 1664525 + 1013904223) >>> 0;
+    this.seed = lcgNrStep(this.seed);
     const noise = (this.seed / 4294967296) * 2 - 1;
     return this.lpR.p(this.bpR.p(noise)) * midG + this.lpLow.p(noise) * lowG;
   }
