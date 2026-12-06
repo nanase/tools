@@ -1,7 +1,7 @@
 /** ツール一覧（ビルド時だけ使い、ブラウザへは送らない）。公開中のツールの id はページのパス（/tools/<id>/）を兼ねる */
 
-import type { ArtKey } from '../lib/card-art';
-import { foldKey } from '../lib/dom';
+import type { ArtKey } from '@lib/card-art';
+import { foldKey } from '@lib/dom';
 
 export const CATS = [
   '電子回路',

@@ -4,7 +4,7 @@
  * ペダルの 2 つの表は、実車（CT125）の録音から読んだ値。録音そのものは入れていない。
  * 表は 2 ms ごと・100 Hz から 1/3 オクターブ刻みの 22 帯域。値は最大を 0 とした dB で、1 文字が 1 値（'0' が 0 dB、1 つ進むごとに −1 dB）
  */
-import { lcgNr } from '../../lib/rng';
+import { lcgNr } from '@lib/rng';
 
 export type SfxKind = 'press' | 'release' | 'gear';
 

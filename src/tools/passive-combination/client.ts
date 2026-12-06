@@ -1,14 +1,14 @@
 /** 受動素子の組み合わせのページの入口: 入力 → 探索（Worker）→ 結果・回路・候補・代入式 */
-import { Choice } from '../../lib/choice';
-import { $, esc } from '../../lib/dom';
-import { eList, inSeries, type Series, same } from '../../lib/eseries';
-import { fmt, fmtR, parts, ro } from '../../lib/format';
-import { ParamGroup } from '../../lib/param';
-import { parse } from '../../lib/parse';
-import { reserveHeight } from '../../lib/reserve';
-import { addRow, mark } from '../../lib/reset';
-import { store, stored } from '../../lib/store';
-import { initToolPage } from '../../lib/tool-page';
+import { Choice } from '@lib/choice';
+import { $, esc } from '@lib/dom';
+import { eList, inSeries, type Series, same } from '@lib/eseries';
+import { fmt, fmtR, parts, ro } from '@lib/format';
+import { ParamGroup } from '@lib/param';
+import { parse } from '@lib/parse';
+import { reserveHeight } from '@lib/reserve';
+import { addRow, mark } from '@lib/reset';
+import { store, stored } from '@lib/store';
+import { initToolPage } from '@lib/tool-page';
 import { BOX_H, BOX_W, circuitSvg } from './circuit';
 import { type Cand, cand, errTxt, type TyState, usable } from './model';
 import { K, type N, NS, NUM_KEYS, type NumKey, numDef, numPatch, STOPS, TY, TYPES, type Ty } from './params';

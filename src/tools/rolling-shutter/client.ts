@@ -2,12 +2,12 @@
  * ローリングシャッターのページの入口: 入力 → 走査をゆっくり再生しながら描く（WebGL2）→ 計算結果。
  * 再生中は走査線より上に撮れた像、下に今の様子を暗く描く。1 回の走査が終わると少し止めて、次のコマへ進む
  */
-import { Choice } from '../../lib/choice';
-import { $, $$ } from '../../lib/dom';
-import { RM } from '../../lib/motion';
-import { ParamGroup } from '../../lib/param';
-import { storeToggle } from '../../lib/store';
-import { initToolPage } from '../../lib/tool-page';
+import { Choice } from '@lib/choice';
+import { $, $$ } from '@lib/dom';
+import { RM } from '@lib/motion';
+import { ParamGroup } from '@lib/param';
+import { storeToggle } from '@lib/store';
+import { initToolPage } from '@lib/tool-page';
 import { fastest, flicker, type Inputs, metrics, type Subject, T_RANGE } from './motion';
 import { CAMS, type Key, PARAMS, SUBJECT_ROWS, sig3 } from './params';
 import { type Frame, RsRenderer } from './render';

@@ -2,7 +2,7 @@
  * 模様の高さ（R × R、0〜1）と、そこから作る法線マップ（RGBA8）。
  * 行 j は奥行き z、列 i は横 x（どちらも −1〜1）。行 0 が奥（画像の上）
  */
-import { lcgNr } from '../../lib/rng';
+import { lcgNr } from '@lib/rng';
 
 /** 高さの画像の 1 辺の画素数 */
 export const HR = 512;

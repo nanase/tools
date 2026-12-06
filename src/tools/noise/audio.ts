@@ -3,7 +3,7 @@
  * 標本化周波数は、生成の条件を作った 48 kHz に合わせる（できない環境では既定の値）。
  * AudioWorklet が送り返す音を onData に渡す
  */
-import { random } from '../../lib/rng';
+import { random } from '@lib/rng';
 import type { Spec } from './gen';
 import type { NoiseMsg, NoiseOut } from './worklet';
 import workletUrl from './worklet.ts?worker&url';

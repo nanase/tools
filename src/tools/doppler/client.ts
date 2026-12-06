@@ -3,16 +3,16 @@
  * 波面はストロボで照らしたように、決まった間隔で出た波面だけを描く（本数を保ち、見かけだけゆっくり広げる）。
  * 円の中心と半径はその波面が出た時刻の音源の位置と経過時間で決めるので、ある瞬間の図は実時間のまま正しい
  */
-import { absorption, soundSpeed } from '../../lib/air';
-import { Choice } from '../../lib/choice';
-import { perfNow } from '../../lib/clock';
-import { $ } from '../../lib/dom';
-import { minus } from '../../lib/format';
-import { onPick, pickAct } from '../../lib/gesture';
-import { ParamGroup } from '../../lib/param';
-import { handheld } from '../../lib/pause';
-import { DV, nice } from '../../lib/scope';
-import { initToolPage } from '../../lib/tool-page';
+import { absorption, soundSpeed } from '@lib/air';
+import { Choice } from '@lib/choice';
+import { perfNow } from '@lib/clock';
+import { $ } from '@lib/dom';
+import { minus } from '@lib/format';
+import { onPick, pickAct } from '@lib/gesture';
+import { ParamGroup } from '@lib/param';
+import { handheld } from '@lib/pause';
+import { DV, nice } from '@lib/scope';
+import { initToolPage } from '@lib/tool-page';
 import { DopplerAudio } from './audio';
 import { ampFactor, type Emission, emissions, type Pass, passAt, vec } from './kin';
 import { DIST, LSPEED, type MoreKey, RH, SPEED, type SrcKey, TEMP, TONE, VOL } from './params';

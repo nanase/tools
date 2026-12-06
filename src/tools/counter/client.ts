@@ -3,11 +3,11 @@
  * 速さを変えると、点滅を目で追える最も速い段から下の 6 段へ波形を移す。ランプの列の段を押すと、その段が 6 段に入る速さにする。
  * スピーカーのボタンで段ごとの音を鳴らす
  */
-import { nowDate, perfNow } from '../../lib/clock';
-import { $ } from '../../lib/dom';
-import { ParamGroup } from '../../lib/param';
-import { autoPause, handheld } from '../../lib/pause';
-import { initToolPage } from '../../lib/tool-page';
+import { nowDate, perfNow } from '@lib/clock';
+import { $ } from '@lib/dom';
+import { ParamGroup } from '@lib/param';
+import { autoPause, handheld } from '@lib/pause';
+import { initToolPage } from '@lib/tool-page';
 import { StageAudio } from './audio';
 import { AUDIBLE_HZ, audible, FigView } from './fig';
 import { beforeMidnight, F32, fromDate, ROWS, SEE_HZ, STAGES, stF, winTop, wrapDay } from './model';

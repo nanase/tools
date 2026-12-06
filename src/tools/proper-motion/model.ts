@@ -2,8 +2,8 @@
  * 星の動きの計算（DOM に依存しない）。星は太陽から見て等速の直線で動くとし、年 y の向きと等級を出す。
  * 位置は J2000 の平均赤道と分点の直交座標 [pc]、速度は [pc/千年]
  */
-import { ltpPole } from '../../lib/astro/ltp';
-import type { Vec3 } from '../../lib/astro/vec';
+import { ltpPole } from '@lib/astro/ltp';
+import type { Vec3 } from '@lib/astro/vec';
 import { BV_Q, FAR, MAG_Q, MAG0, REC, V_Q } from './format';
 
 export const NOW = 2026;

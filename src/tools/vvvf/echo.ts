@@ -3,7 +3,7 @@
  * スイッチの音（1〜3 kHz）も響くよう、高い音を残す。
  * 値は聞いて決めたもので、実測ではない
  */
-import { lcgNr } from '../../lib/rng';
+import { lcgNr } from '@lib/rng';
 export type EchoKind = 'off' | 'ground' | 'tunnel';
 
 interface EchoSpec {

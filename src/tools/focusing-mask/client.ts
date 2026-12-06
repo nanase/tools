@@ -2,14 +2,14 @@
  * フォーカシングマスクのページの入口: 入力 → 星の像（Worker で回折を計算）→ カメラの映像・光条の解析・
  * グラフ・横から見た光の通り道・計算結果
  */
-import { Choice } from '../../lib/choice';
-import { $ } from '../../lib/dom';
-import { initFullscreen } from '../../lib/fullscreen';
-import { ParamGroup } from '../../lib/param';
-import { reserveHeight } from '../../lib/reserve';
-import { mark } from '../../lib/reset';
-import { forget, store, stored } from '../../lib/store';
-import { initToolPage } from '../../lib/tool-page';
+import { Choice } from '@lib/choice';
+import { $ } from '@lib/dom';
+import { initFullscreen } from '@lib/fullscreen';
+import { ParamGroup } from '@lib/param';
+import { reserveHeight } from '@lib/reserve';
+import { mark } from '@lib/reset';
+import { forget, store, stored } from '@lib/store';
+import { initToolPage } from '@lib/tool-page';
 import { toRgba } from './camera';
 import { starBands } from './color';
 import { type Cam, expose, type Scene } from './engine';

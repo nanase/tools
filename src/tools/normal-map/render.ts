@@ -2,7 +2,7 @@
  * 板の描画（WebGL2）。キャンバスごとに 1 つ作る。
  * 模様は高さ（R16F）と法線マップ（RGBA8）の 2 枚のテクスチャで渡し、模様を変えたときだけ送り直す
  */
-import { programReady, startProgram } from '../../lib/gl-program';
+import { programReady, startProgram } from '@lib/gl-program';
 import { HR } from './heights';
 import { FRAG, VERT } from './shader';
 

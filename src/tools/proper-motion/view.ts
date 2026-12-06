@@ -2,7 +2,7 @@
  * 星図の図法（DOM に依存しない）。ステレオ図法で、上が天の北（J2000）、左が東。
  * 見る向きは中心の赤経・赤緯 [°] と、横の視野 fov [°] で決める
  */
-import { cross, unit, type Vec3 } from '../../lib/astro/vec';
+import { cross, unit, type Vec3 } from '@lib/astro/vec';
 
 const D = Math.PI / 180;
 export const FOV_MIN = 4;

@@ -4,9 +4,9 @@
  * 図はすべて canvas。見えている章だけ描き、時間で動く図は動きを減らす設定では描き終えた絵にする。
  * 色は z 変換にそろえる: 点 s と極は ch1、波は ch2、式の項を指した所は warn
  */
-import { bindEq, initChapterNav } from '../../lib/chapter-page';
-import { perfNow } from '../../lib/clock';
-import { initToolPage } from '../../lib/tool-page';
+import { bindEq, initChapterNav } from '@lib/chapter-page';
+import { perfNow } from '@lib/clock';
+import { initToolPage } from '@lib/tool-page';
 import { areaAll, areaCum, C, type Cx, H, h, RANGE, reWave, snap } from './math';
 
 initToolPage();

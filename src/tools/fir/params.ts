@@ -1,7 +1,7 @@
 /** FIR フィルタの入力の定義（応答の種類・設計法・窓と数値の行） */
-import { linList } from '../../lib/eseries';
-import { minus, parts, plain } from '../../lib/format';
-import type { ParamDef, ParamFormat } from '../../lib/param-def';
+import { linList } from '@lib/eseries';
+import { minus, parts, plain } from '@lib/format';
+import type { ParamDef, ParamFormat } from '@lib/param-def';
 import { fcList, hzIn, hzT } from '../biquad/params';
 import { type Method, N_MAX, N_MIN } from './design';
 import type { Resp } from './spec';

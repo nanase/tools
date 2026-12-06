@@ -1,6 +1,6 @@
 /** しくみの枠: 工程ごとの小さいアニメーション。文言は体言止めで句点を付けない */
-import { perfNow } from '../../lib/clock';
-import { RM } from '../../lib/motion';
+import { perfNow } from '@lib/clock';
+import { RM } from '@lib/motion';
 import { type Img, methodOf, mkImg, type Px, resample } from './resample';
 
 type G = CanvasRenderingContext2D;

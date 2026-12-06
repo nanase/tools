@@ -1,6 +1,6 @@
 /** 畳み込みのページの入力の定義（形の選択肢・幅の行・格子） */
-import type { ParamDef } from '../../lib/param-def';
-import type { Unit } from '../../lib/parse';
+import type { ParamDef } from '@lib/param-def';
+import type { Unit } from '@lib/parse';
 import type { Shape } from './conv';
 
 export type Kind = Shape | 'hand';

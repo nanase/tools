@@ -5,7 +5,7 @@
  * ケースでこもった音にするため高い音を落とす。
  * 出来事は 4 つ: on 接極子が鉄心に当たる・off ばねで戻って止まる・tick と tick2 は跳ねた接点が当たり直す
  */
-import { xorshift32 } from '../../lib/rng';
+import { xorshift32 } from '@lib/rng';
 import type { ClickKind } from './relay';
 import { hs } from './relay';
 

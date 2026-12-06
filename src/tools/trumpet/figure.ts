@@ -5,7 +5,7 @@
  * スローでは受け取った 1 周期を遅くして繰り返し、圧力を 65 段（負は青、正は朱）で塗る。管の中の値は読む点の間を
  * 線形に補う。唇の断面はどちらでもスローで動かす
  */
-import { $ } from '../../lib/dom';
+import { $ } from '@lib/dom';
 import { lipShapes } from './shapes';
 import { AIR_LAYERS, AIR_STEPS, type AirLayer, type AirQuad, airQuads, airSpan, keyShapes } from './side';
 

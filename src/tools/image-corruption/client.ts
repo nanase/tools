@@ -2,10 +2,10 @@
  * 画像の破損のページの入口: 見本かファイル → 3 形式に符号化（Worker）→
  * 同じ操作で壊して自前の復号器で描く。ブラウザの表示は img で切り替える
  */
-import { Choice } from '../../lib/choice';
-import { $ } from '../../lib/dom';
-import { bindFileInput, loadImage } from '../../lib/imgfmt/file';
-import { initToolPage } from '../../lib/tool-page';
+import { Choice } from '@lib/choice';
+import { $ } from '@lib/dom';
+import { bindFileInput, loadImage } from '@lib/imgfmt/file';
+import { initToolPage } from '@lib/tool-page';
 import { drawSample, SAMPLE_H, SAMPLE_W } from '../jpeg/sample';
 import type { FilterMode } from '../png/filter';
 import {

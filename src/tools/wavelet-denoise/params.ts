@@ -1,6 +1,6 @@
 /** 雑音除去と圧縮のページの入力の定義（数値の行と選択肢） */
-import { linList } from '../../lib/eseries';
-import type { ParamDef } from '../../lib/param-def';
+import { linList } from '@lib/eseries';
+import type { ParamDef } from '@lib/param-def';
 
 const sig = (v: number, s: number) => String(Number(v.toPrecision(s)));
 const fac = (v: number) => `×${sig(v, 3)}`;

@@ -6,8 +6,8 @@
  * 帯域ごとの列は、和が 1 になる周波数の重みで分けて足す（帯域がすべて同じなら、元のインパルス列そのもの）。
  * 解析: Schroeder の逆向き積分で減衰曲線を出し、EDT・T20・T30・C80・D50 を求める（ISO 3382-1 の定義）
  */
-import { Reverb } from '../../lib/reverb';
-import { gaussEps300, mulberry32 } from '../../lib/rng';
+import { Reverb } from '@lib/reverb';
+import { gaussEps300, mulberry32 } from '@lib/rng';
 import { fft, type Plan, plan } from '../spectrum/fft';
 import { type Images, images } from './image';
 import { acoustics, BANDS, C0, dist, NB, type Room } from './room';

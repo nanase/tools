@@ -6,7 +6,7 @@
  * μ2 は正典のすべてで 0、tmin・tmax はすべて ∓3 なので送らない
  */
 
-import { calToJd } from '../../lib/astro/time';
+import { calToJd } from '@lib/astro/time';
 import type { EclipseType, Entry } from './catalog';
 import type { Elements } from './elements';
 

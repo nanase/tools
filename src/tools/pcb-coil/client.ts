@@ -1,11 +1,11 @@
 /** PCB コイルのページの入口: 形と寸法 → インダクタンス・抵抗・Q・共振 → 結果・形の図・周波数特性・代入式 */
-import { Choice } from '../../lib/choice';
-import { $, $$, esc } from '../../lib/dom';
-import { fmt, fmtR, ro } from '../../lib/format';
-import { RM } from '../../lib/motion';
-import { ParamGroup } from '../../lib/param';
-import { SH, SW } from '../../lib/scope';
-import { initToolPage } from '../../lib/tool-page';
+import { Choice } from '@lib/choice';
+import { $, $$, esc } from '@lib/dom';
+import { fmt, fmtR, ro } from '@lib/format';
+import { RM } from '@lib/motion';
+import { ParamGroup } from '@lib/param';
+import { SH, SW } from '@lib/scope';
+import { initToolPage } from '@lib/tool-page';
 import { C0, fRes, nearE24, nMax, type Shape, shapeOf } from './coil';
 import { type Cand, search } from './design';
 import { type Conn, calcStack, gapsText, type Stack, type Stacked, stackFor, stackOf } from './layers';

@@ -4,7 +4,7 @@
  * 狭い画面（narrow）はバスを縦にして ROM を図の下に幅いっぱいで置く。
  * 図はビルド時に両方を HTML に出し（figSvg）、見えている方をブラウザで動かす（bindFig）
  */
-import { perfNow } from '../../lib/clock';
+import { perfNow } from '@lib/clock';
 import { b4, chip, dec, type Port } from './model';
 
 export type Kind = 'wide' | 'narrow';

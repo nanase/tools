@@ -1,5 +1,5 @@
 /** 手書き文字認識のしくみの工程。図は初期データから作る（ビルド時） */
-import type { HowStep } from '../../lib/how';
+import type { HowStep } from '@lib/how';
 import { PRESET, PRESET_LABELS } from './data';
 import { D, decode, Learner, N, normalize, type Vec } from './model';
 

@@ -4,7 +4,7 @@
  * 部屋の残響を足す（残響は再生だけで、表示用の計算には使わない）。
  * 受け取った量と残っている量を Worker へ、いま鳴らしている標本の番号を主スレッドへ知らせる
  */
-import { Reverb, type ReverbSpec } from '../../lib/reverb';
+import { Reverb, type ReverbSpec } from '@lib/reverb';
 import type { UsedMsg } from './synth';
 
 /* AudioWorkletGlobalScope の名前（TypeScript の DOM の型にはない） */

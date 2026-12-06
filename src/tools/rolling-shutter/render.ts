@@ -1,7 +1,7 @@
 /**
  * WebGL2 の描画: 題材の絵（背景・車体・車輪など）を初めて使うときにテクスチャにし、シェーダで 1 枚を描く
  */
-import { programReady, startProgram } from '../../lib/gl-program';
+import { programReady, startProgram } from '@lib/gl-program';
 import {
   BIKE_MID,
   CAR_MID,

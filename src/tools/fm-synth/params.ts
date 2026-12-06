@@ -1,7 +1,7 @@
 /** FM 音源の入力の定義: オペレータの値の範囲と初期値、鍵盤、音量、表示の設定 */
-import { linList } from '../../lib/eseries';
-import { minus, plain } from '../../lib/format';
-import type { ParamDef, ParamFormat, ParamPatch } from '../../lib/param-def';
+import { linList } from '@lib/eseries';
+import { minus, plain } from '@lib/format';
+import type { ParamDef, ParamFormat, ParamPatch } from '@lib/param-def';
 import { TRANSPOSE } from '../fm-synthesizer/params';
 
 export type Op = 1 | 2 | 3 | 4;

@@ -11,8 +11,8 @@
  *
  * 計算の範囲の外へ出た衝撃波は、粗い格子の線形の波で追う（圧力の表示だけに使い、岩は動かさない）
  */
-import { perfNow } from '../../lib/clock';
-import { lcgNr } from '../../lib/rng';
+import { perfNow } from '@lib/clock';
+import { lcgNr } from '@lib/rng';
 import { type EjectaLaw, ejectaSpeed, type ImpactorKey, type TargetKey } from './model';
 
 interface Mat {

@@ -1,7 +1,7 @@
 /** ノイズジェネレータの入力の定義: ベルベットの密度、LFSR、表示（時間軸・FFT・強度の範囲）と選択肢の並び */
-import { pow2List } from '../../lib/eseries';
-import { fmt, minus, plain } from '../../lib/format';
-import type { ParamDef, ParamFormat } from '../../lib/param-def';
+import { pow2List } from '@lib/eseries';
+import { fmt, minus, plain } from '@lib/format';
+import type { ParamDef, ParamFormat } from '@lib/param-def';
 import { full, NES_CPU, NES_DIV, NMAX, NMIN } from './lfsr';
 
 export type Key = 'den' | 'n' | 'init' | 'clk' | 'hd' | 'fft' | 'top' | 'bot';

@@ -1,7 +1,7 @@
 /** ローリングシャッターのページの入力の定義 */
-import { linList } from '../../lib/eseries';
-import { fmt, minus } from '../../lib/format';
-import type { ParamDef, ParamFormat } from '../../lib/param-def';
+import { linList } from '@lib/eseries';
+import { fmt, minus } from '@lib/format';
+import type { ParamDef, ParamFormat } from '@lib/param-def';
 import { MOTO } from './motion';
 
 /** 有効数字 s 桁、負はマイナス記号 */

@@ -4,7 +4,7 @@
  *
  * 座標: 世界は z が天頂、太陽は方位 0（+x）。結晶は c 軸が z、側面の法線が 0°・60°・…・300°
  */
-import { Xorshift128Const } from '../../lib/rng';
+import { Xorshift128Const } from '@lib/rng';
 
 /** 姿勢の種類: ランダム・板（c 軸が鉛直）・柱（c 軸が水平）・Parry（柱で、側面 2 枚が水平）・Lowitz（板が長い対角線のまわりに傾く） */
 export type Orient = 'random' | 'plate' | 'column' | 'parry' | 'lowitz';

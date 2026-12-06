@@ -2,12 +2,12 @@
  * オーバーサンプリングのページの入口。音はワークレットで作り、図は設定と今の周波数が変わったときだけ描き直す。
  * スペクトルを横に動かすと周波数が変わる。スイープは再生中だけ進み、図はワークレットから届く周波数で描く
  */
-import { Choice } from '../../lib/choice';
-import { $ } from '../../lib/dom';
-import { onPick, pickAct } from '../../lib/gesture';
-import { ParamGroup } from '../../lib/param';
-import { handheld } from '../../lib/pause';
-import { initToolPage } from '../../lib/tool-page';
+import { Choice } from '@lib/choice';
+import { $ } from '@lib/dom';
+import { onPick, pickAct } from '@lib/gesture';
+import { ParamGroup } from '@lib/param';
+import { handheld } from '@lib/pause';
+import { initToolPage } from '@lib/tool-page';
 import { OsAudio } from './audio';
 import type { Setting, WaveId } from './dsp';
 import { drawSpec, drawWave, fAtX, hz, readCols } from './fig';

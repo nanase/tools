@@ -5,8 +5,8 @@
  * System I・II の自転角は Meeus『Astronomical Algorithms』43 章。明るさは Mallama & Hilton (2018)。
  * 衛星の半径は JPL SSD の Planetary Satellite Physical Parameters、衛星の明るさは JPL Horizons の値に合わせた
  */
-import type { Vec3 } from '../../lib/astro/vec';
-import type { PlanetModel } from '../../lib/planet/ephem';
+import type { Vec3 } from '@lib/astro/vec';
+import type { PlanetModel } from '@lib/planet/ephem';
 import { galilean } from './galilean';
 import { JUPITER } from './vsop';
 

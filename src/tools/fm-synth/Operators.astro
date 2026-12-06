@@ -4,7 +4,7 @@
  * 上の段は 波形 | 周波数比 | 変調指数（キャリアなら出力レベル）、下の段は ADSR の小さな図 | A・D・S・R | デチューン。
  * 波形はボタン、数値は数値の行（ParamRow。項目名は読み上げだけ）。動作は client.ts
  */
-import ParamRow from '../../components/ParamRow.astro';
+import ParamRow from '@components/ParamRow.astro';
 import { ALG0, ampDef, detDef, envDef, OPS, ratioDef, SEGS, W0 } from './params';
 import { ENV0, isCarrier, WAVES, waveAt } from './synth';
 

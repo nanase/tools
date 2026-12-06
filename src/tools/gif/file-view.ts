@@ -1,7 +1,7 @@
 /** ファイルの項目: 区画の帯・16 進ダンプ・LZW のバイトの中の符号の境 */
-import { $ } from '../../lib/dom';
-import { byteCells } from '../../lib/imgfmt/bits';
-import { HexView } from '../../lib/imgfmt/hexdump';
+import { $ } from '@lib/dom';
+import { byteCells } from '@lib/imgfmt/bits';
+import { HexView } from '@lib/imgfmt/hexdump';
 import { BLOCK_NAME, BLOCK_SHORT, blockAt, blockInfo, dataIndex, fileRanges, frameView, type Model } from './model';
 
 const cnt = (v: number): string => v.toLocaleString('en');

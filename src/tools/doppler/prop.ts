@@ -7,7 +7,7 @@
  * 道の端で戻るなどの瞬間移動は記録を区切り、区切りをまたぐ解は探さない。
  * 道（経路）は直接音と地面で反射した音の 2 つ。地面の反射は鏡像の音源（高さ −h）からの音とする
  */
-import { AIR0, type Air, AirFilter, airPole } from '../../lib/air';
+import { AIR0, type Air, AirFilter, airPole } from '@lib/air';
 import { ampFactor } from './kin';
 
 /** 制御の刻み [標本] */

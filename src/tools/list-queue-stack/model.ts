@@ -2,7 +2,7 @@
  * データ構造の模型。バーの追加と取り出しを 1 手ずつ記録する。
  * 新しいデータ構造は DEFS に足す。図の入れ物は shape で選ぶ（fig.ts）
  */
-import { mulberry32 } from '../../lib/rng';
+import { mulberry32 } from '@lib/rng';
 
 /** バーの高さの上限。値は 1〜VM の整数 */
 export const VM = 1000;

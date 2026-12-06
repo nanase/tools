@@ -2,12 +2,12 @@
  * 固有運動のページ: 星図（ステレオ図法）を動かしながら、年のバーで星の位置を進める。
  * 星の表と星座は public/proper-motion/ から読む（scripts/proper-motion.ts が作る）
  */
-import type { Vec3 } from '../../lib/astro/vec';
-import { perfNow } from '../../lib/clock';
-import { $, $$, esc } from '../../lib/dom';
-import { initFullscreen } from '../../lib/fullscreen';
-import { store, stored } from '../../lib/store';
-import { initToolPage } from '../../lib/tool-page';
+import type { Vec3 } from '@lib/astro/vec';
+import { perfNow } from '@lib/clock';
+import { $, $$, esc } from '@lib/dom';
+import { initFullscreen } from '@lib/fullscreen';
+import { store, stored } from '@lib/store';
+import { initToolPage } from '@lib/tool-page';
 import { GAL, MW_H, MW_STEP, MW_W, type SkyJson } from './format';
 import { mountHow } from './how';
 import { angDeg, decode, dirAt, fillAt, LY, NOW, poleAt, posAt, type Stars, YMAX, YMIN } from './model';

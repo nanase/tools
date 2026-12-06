@@ -3,21 +3,21 @@
  * 波形とスペクトラムは入力が変わるたびに 32 周期ぶんを計算し直す（エンベロープは掛けない）。
  * 時間変化は鍵を押して離す音をエンベロープ込みで計算する。曲の演奏は、すべての音を今の音色で弾く
  */
-import { Choice } from '../../lib/choice';
-import { perfNow } from '../../lib/clock';
-import { $, $$ } from '../../lib/dom';
-import { same } from '../../lib/eseries';
-import { fmt, fmtR, minus, plain } from '../../lib/format';
-import { MidiBox } from '../../lib/midi';
-import { MidiFileBox, NO_PART } from '../../lib/midi-file-box';
-import { ParamGroup } from '../../lib/param';
-import { autoPause, lookahead } from '../../lib/pause';
-import { type PlayKey, TEMPO } from '../../lib/play';
-import { DV } from '../../lib/scope';
-import { forget, store, stored } from '../../lib/store';
-import { TempoMap } from '../../lib/tempo';
-import { initToolPage } from '../../lib/tool-page';
-import { evenLine, type Line, Transport, tableLine } from '../../lib/transport';
+import { Choice } from '@lib/choice';
+import { perfNow } from '@lib/clock';
+import { $, $$ } from '@lib/dom';
+import { same } from '@lib/eseries';
+import { fmt, fmtR, minus, plain } from '@lib/format';
+import { MidiBox } from '@lib/midi';
+import { MidiFileBox, NO_PART } from '@lib/midi-file-box';
+import { ParamGroup } from '@lib/param';
+import { autoPause, lookahead } from '@lib/pause';
+import { type PlayKey, TEMPO } from '@lib/play';
+import { DV } from '@lib/scope';
+import { forget, store, stored } from '@lib/store';
+import { TempoMap } from '@lib/tempo';
+import { initToolPage } from '@lib/tool-page';
+import { evenLine, type Line, Transport, tableLine } from '@lib/transport';
 import { spectra, toDb } from '../spectrum/fft';
 import { FmAudio } from './audio';
 import { algH, algSvg, algText, BOX_H, DW, fillOf, modW } from './diagram';

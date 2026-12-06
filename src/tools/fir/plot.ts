@@ -2,8 +2,8 @@
  * 表示窓に描く SVG の組み立て（DOM に依存しない）: 周波数特性（線形の周波数軸と仕様の枠）、
  * インパルス応答（係数の棒・理想の応答・窓）、z 平面の零点
  */
-import { parts } from '../../lib/format';
-import { DV, nice, SH, SW } from '../../lib/scope';
+import { parts } from '@lib/format';
+import { DV, nice, SH, SW } from '@lib/scope';
 import { sig, trace } from '../biquad/plot';
 import type { Freq, Zeros } from './analysis';
 import type { Band } from './spec';

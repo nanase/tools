@@ -1,5 +1,5 @@
 /* z 変換のページの章（ビルド時に HTML にする） */
-import { finishChapters, makeChapters, type Part, refsBox, rf } from '../../lib/chapter-html';
+import { finishChapters, makeChapters, type Part, refsBox, rf } from '@lib/chapter-html';
 
 export const TOC: Part[] = [
   [

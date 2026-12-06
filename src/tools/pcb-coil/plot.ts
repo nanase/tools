@@ -2,8 +2,8 @@
  * 表示窓（10 × 6 div）に描く SVG の組み立て（DOM に依存しない）:
  * コイルの形（縮尺どおり）と、Q・交流抵抗の周波数特性（1 kHz – 100 MHz の対数）
  */
-import { fmt, fmtR, parts } from '../../lib/format';
-import { DV, SH, SW } from '../../lib/scope';
+import { fmt, fmtR, parts } from '@lib/format';
+import { DV, SH, SW } from '@lib/scope';
 import { type Ac, ac, type Coil, fSkin, fTenth, type Shape, spiral } from './coil';
 import type { Conn, Stack } from './layers';
 import { hzT, mmT, sig } from './params';

@@ -3,8 +3,8 @@
  * 図の数値は fixed.ts の星（HYG の位置と速度）から計算する
  */
 
-import { cross, unit, type Vec3 } from '../../lib/astro/vec';
-import { type HowFig, mountHowAnim } from '../../lib/how-anim';
+import { cross, unit, type Vec3 } from '@lib/astro/vec';
+import { type HowFig, mountHowAnim } from '@lib/how-anim';
 import { FIXED } from './fixed';
 import { GAL } from './format';
 import { NOW, poleAt, speeds } from './model';

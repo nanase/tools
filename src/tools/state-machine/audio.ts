@@ -3,7 +3,7 @@
  * 「音」は初めから入で、ページで最初に何か操作した時点（unlockSound）で AudioContext を作って鳴り始める。
  * それまでと、「音」を切っている間は何もしない
  */
-import { random } from '../../lib/rng';
+import { random } from '@lib/rng';
 
 let ctx: AudioContext | null = null;
 let out: GainNode | null = null;

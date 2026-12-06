@@ -2,13 +2,13 @@
  * スペクトラムアナライザの入口: 入力（マイク・ファイル・テスト信号）→ FFT → スペクトラム・スペクトログラム・測定。
  * 毎フレーム直近 N 点を変換する。スペクトログラムは 600 列 × 240 行の dB を輪にして持ち、右端に今を足していく
  */
-import { Choice } from '../../lib/choice';
-import { perfNow } from '../../lib/clock';
-import { $ } from '../../lib/dom';
-import { fmtR, minus, ro } from '../../lib/format';
-import { ParamGroup } from '../../lib/param';
-import { storeToggle } from '../../lib/store';
-import { initToolPage } from '../../lib/tool-page';
+import { Choice } from '@lib/choice';
+import { perfNow } from '@lib/clock';
+import { $ } from '@lib/dom';
+import { fmtR, minus, ro } from '@lib/format';
+import { ParamGroup } from '@lib/param';
+import { storeToggle } from '@lib/store';
+import { initToolPage } from '@lib/tool-page';
 import { initInput } from '../audio/input';
 import {
   type Axis,

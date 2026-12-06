@@ -3,7 +3,7 @@
  * 散らばった反射体の間を音が行き来する拡散音場とみなし、部屋の残響と同じフィードバック遅延網（lib/reverb）で作る。
  * 残響時間・反射体の間隔・響きの大きさは仮の値
  */
-import type { ReverbSpec } from '../../lib/reverb';
+import type { ReverbSpec } from '@lib/reverb';
 
 const C_AIR = 343;
 

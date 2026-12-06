@@ -2,12 +2,12 @@
  * 法線マップのページの入口: 入力 → 模様の用意（Worker）→ 板を描く（WebGL2）。
  * 光は図に触れている間は指やカーソルに付いてくる。離すとその位置から回り続ける（「光を回す」は切らない）
  */
-import { Choice } from '../../lib/choice';
-import { $ } from '../../lib/dom';
-import { initFullscreen } from '../../lib/fullscreen';
-import { RM } from '../../lib/motion';
-import { ParamGroup } from '../../lib/param';
-import { initToolPage } from '../../lib/tool-page';
+import { Choice } from '@lib/choice';
+import { $ } from '@lib/dom';
+import { initFullscreen } from '@lib/fullscreen';
+import { RM } from '@lib/motion';
+import { ParamGroup } from '@lib/param';
+import { initToolPage } from '@lib/tool-page';
 import { HR, normalize, normalMap, type PatId } from './heights';
 import { mountHow } from './how';
 import { imagePattern, materialMap } from './materials';

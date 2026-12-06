@@ -2,7 +2,7 @@
  * 反射モデル: Lambert・Phong・Blinn-Phong・GGX。シェーダ（shader.ts）と同じ式を CPU でも持ち、ローブと反射率に使う。
  * GGX の部品は lib/brdf.ts を使う。ベクトルは局所座標（z が法線、V・L は面から外向き）
  */
-import { dGGX, dot3, fSchlick, g1Smith, g2Smith, lum, norm3, sampleVndf, type Vec3 } from '../../lib/brdf';
+import { dGGX, dot3, fSchlick, g1Smith, g2Smith, lum, norm3, sampleVndf, type Vec3 } from '@lib/brdf';
 
 export const MODELS = [
   { id: 'lambert', name: 'Lambert', color: '--sh-l' },

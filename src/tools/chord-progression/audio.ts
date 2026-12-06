@@ -4,10 +4,10 @@
  * すべての音を部屋の残響（lib/reverb.ts）に通す。予約の順と時刻は band.ts が決める
  */
 
-import { wakeOnRelease } from '../../lib/gesture';
-import { lookahead } from '../../lib/pause';
-import { Reverb, reverbSpec, roomOf } from '../../lib/reverb';
-import { parkMiller } from '../../lib/rng';
+import { wakeOnRelease } from '@lib/gesture';
+import { lookahead } from '@lib/pause';
+import { Reverb, reverbSpec, roomOf } from '@lib/reverb';
+import { parkMiller } from '@lib/rng';
 import { type GtKind, GtrVoices } from './gtr';
 import type { VoiceId } from './theory';
 

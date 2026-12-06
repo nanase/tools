@@ -4,10 +4,10 @@
  * 月は Meeus 47 章、太陽は VSOP87、章動と恒星時は Meeus 22・12 章（lib/astro）。
  * 平衡潮は地形も海の動きもない海が、月と太陽の引力の差に釣り合った高さ。港の潮位は赤道の東経 135° で数える
  */
-import { eclToEqu, gast, nutation } from '../../lib/astro/frame';
-import { sunEcl } from '../../lib/astro/sun';
-import { deltaT } from '../../lib/astro/time';
-import { dot, len, type Vec3 } from '../../lib/astro/vec';
+import { eclToEqu, gast, nutation } from '@lib/astro/frame';
+import { sunEcl } from '@lib/astro/sun';
+import { deltaT } from '@lib/astro/time';
+import { dot, len, type Vec3 } from '@lib/astro/vec';
 import { ageAt, phaseTimes } from '../moon/ephem';
 import { moonEcl } from '../moon/meeus';
 

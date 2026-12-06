@@ -5,13 +5,13 @@
  * 一時停止すると今の時刻で止まり、次はそこから鳴らす。最初からのボタンで光る前へ戻す。
  * 放電路の形はメインスレッドでもすぐ作り、計算が届く前に灰で描く（図の大きさと地面・家・聞き手を先に出す）
  */
-import { AIR0, soundSpeed } from '../../lib/air';
-import { Choice } from '../../lib/choice';
-import { $ } from '../../lib/dom';
-import { pickAct } from '../../lib/gesture';
-import { ParamGroup } from '../../lib/param';
-import { handheld } from '../../lib/pause';
-import { initToolPage } from '../../lib/tool-page';
+import { AIR0, soundSpeed } from '@lib/air';
+import { Choice } from '@lib/choice';
+import { $ } from '@lib/dom';
+import { pickAct } from '@lib/gesture';
+import { ParamGroup } from '@lib/param';
+import { handheld } from '@lib/pause';
+import { initToolPage } from '@lib/tool-page';
 import { ThunderAudio } from './audio';
 import { type Branch, CH0, type ChannelSet, makeChannel, type Shape, shape, strikeCount } from './channel';
 import {

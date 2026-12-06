@@ -1,7 +1,7 @@
 /** 探索の入力と結果の組み立て（DOM に依存しない）: 使う値、組の平坦化と式、誤差の表記、カラーコード */
-import { COLORS, type ColorKey, DIGIT_KEYS } from '../../lib/colorcode';
-import { eList, type Series, same } from '../../lib/eseries';
-import { parts } from '../../lib/format';
+import { COLORS, type ColorKey, DIGIT_KEYS } from '@lib/colorcode';
+import { eList, type Series, same } from '@lib/eseries';
+import { parts } from '@lib/format';
 import type { Ty } from './params';
 import type { Found, Op, Tree } from './search';
 

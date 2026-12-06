@@ -2,7 +2,7 @@
  * シェーダ。頂点と画素の両方で同じ shade() を使い、補間の違い（フラット・グーロー・フォン）を描き分ける。
  * uMode は全体のほか、項（D・F・G など）を 1 つずつ描くのに使う
  */
-import { BRDF_GLSL } from '../../lib/brdf';
+import { BRDF_GLSL } from '@lib/brdf';
 import { MIN_NOL, MIN_ROUGH } from './models';
 
 export const MODE = {

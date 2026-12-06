@@ -2,8 +2,8 @@
  * ファイルの構成: チャンクの帯と表、16 進ダンプ。IDAT の中は Deflate の記号ごとに塗る。
  * バイトに指を乗せると、そのバイトの意味と、記号ならビット（下位ビットから詰める）を右に出す。押すとその行を選ぶ
  */
-import { bitStr, byteCells } from '../../lib/imgfmt/bits';
-import { type HexRange, HexView } from '../../lib/imgfmt/hexdump';
+import { bitStr, byteCells } from '@lib/imgfmt/bits';
+import { type HexRange, HexView } from '@lib/imgfmt/hexdump';
 import { distLabel } from './ladder';
 import { filterName, type Model, posRow, rowPixelXY } from './model';
 import type { ChunkInfo } from './png';

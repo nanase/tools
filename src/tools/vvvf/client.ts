@@ -2,13 +2,13 @@
  * VVVF のページの入口。上は運転しながら波形・モード図・スペクトログラムと音を確かめる。
  * 下は「VVVF のしくみ」（固定の値で 8 つの工程を順に動かす）。音と運転はワークレットで計算し、図は送られた値で描く
  */
-import { Choice } from '../../lib/choice';
-import { $, $$ } from '../../lib/dom';
-import { RM } from '../../lib/motion';
-import { ParamGroup } from '../../lib/param';
-import { handheld } from '../../lib/pause';
-import { reserveHeight } from '../../lib/reserve';
-import { initToolPage } from '../../lib/tool-page';
+import { Choice } from '@lib/choice';
+import { $, $$ } from '@lib/dom';
+import { RM } from '@lib/motion';
+import { ParamGroup } from '@lib/param';
+import { handheld } from '@lib/pause';
+import { reserveHeight } from '@lib/reserve';
+import { initToolPage } from '@lib/tool-page';
 import { readCols } from '../pcm/fig';
 import { VvvfAudio } from './audio';
 import { CARS, type CarId, modeOf } from './cars';

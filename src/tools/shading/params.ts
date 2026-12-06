@@ -1,7 +1,7 @@
 /** シェーディングのページの入力の定義 */
-import { linList } from '../../lib/eseries';
-import { minus } from '../../lib/format';
-import type { ParamDef, ParamFormat } from '../../lib/param-def';
+import { linList } from '@lib/eseries';
+import { minus } from '@lib/format';
+import type { ParamDef, ParamFormat } from '@lib/param-def';
 
 const sig = (v: number, s = 3): string => minus(String(Number(v.toPrecision(s))));
 

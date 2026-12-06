@@ -2,13 +2,13 @@
  * 天体衝突のページの入口。条件を変えるとワーカーで計算し直す。再生は押したときだけ始める。
  * 計算の途中で再生すると、できたコマまで進んで続きを待つ
  */
-import { Choice } from '../../lib/choice';
-import { perfNow } from '../../lib/clock';
-import { $, $$ } from '../../lib/dom';
-import { initFullscreen } from '../../lib/fullscreen';
-import { RM } from '../../lib/motion';
-import { ParamGroup } from '../../lib/param';
-import { initToolPage } from '../../lib/tool-page';
+import { Choice } from '@lib/choice';
+import { perfNow } from '@lib/clock';
+import { $, $$ } from '@lib/dom';
+import { initFullscreen } from '@lib/fullscreen';
+import { RM } from '@lib/motion';
+import { ParamGroup } from '@lib/param';
+import { initToolPage } from '@lib/tool-page';
 import { bodyView, CrossFig, craterView, defaultView, PRE_N, RATIO, type View, zoomLimits } from './fig';
 import { BODIES, type BodyKey, type Condition, EJECTA, type ImpactorKey, plan, type TargetKey } from './model';
 import { fmtLen, fmtMt, fmtT, PARAMS, type PKey, PRESETS, sci } from './params';
