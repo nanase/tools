@@ -30,6 +30,7 @@ import Panel from '@components/Panel.astro';
 
 - 別名は `tsconfig.json` の `paths` に定義している。Astro・`astro check`・Vitest は、ここから解決する
 - 同じフォルダの `./` と、`src/lib/` の中同士の相対パスはそのまま使う
+- `src/` で相対パスの `lib/`・`components/` を読むと、`bun run lint` が止める（`noRestrictedImports`）
 - `test/` と `scripts/` は、別名ではなく `../src/lib/…` のような相対パスで読む
 
 ## CI と公開
