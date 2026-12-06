@@ -9,6 +9,7 @@ import { EngineSim } from '../../../src/tools/engine/engine';
 import { type EndState, gammaOf, Orifice, P_ATM, R_GAS, RHO_ATM, solveEnd, T_ATM } from '../../../src/tools/engine/gas';
 import { type EngineId, JA55, JA65, liftAt, MUFFLERS, type MufflerId, specOf } from '../../../src/tools/engine/spec';
 import { torqueAt } from '../../../src/tools/engine/worker';
+import { coarsened } from '../calc-util';
 import type { Scenes } from '../support';
 
 const scenes: Scenes = {};
@@ -268,4 +269,5 @@ scenes['worker/torqueAt'] = () => ({
   ja55社外: torqueAt('ja55', 'delta', 4500),
 });
 
+coarsened(scenes, ['engine/アイドリング 数サイクル', 'engine/全開 台上で保つ', 'engine/回転の上限と燃料カット']);
 export default scenes;

@@ -54,6 +54,7 @@ import {
   type Room,
   sabine,
 } from '../../../src/tools/reverb/room';
+import { coarsened } from '../calc-util';
 import { r9, type Scenes } from '../support';
 
 const scenes: Scenes = {};
@@ -333,4 +334,5 @@ scenes['ir/fdnIR 楽器のページの残響'] = () => {
   return out;
 };
 
+coarsened(scenes, ['ir/synth 後部残響のモデル']);
 export default scenes;

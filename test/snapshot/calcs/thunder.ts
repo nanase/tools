@@ -56,6 +56,7 @@ import {
 import { SURROUNDS, surroundSpec } from '../../../src/tools/thunder/surround';
 import { envelope, render, spectrum, spl } from '../../../src/tools/thunder/synth';
 import { BANDS, TERRAINS, terrainIR, terrainTail } from '../../../src/tools/thunder/terrain';
+import { coarsened } from '../calc-util';
 import type { Scenes } from '../support';
 
 /** 小さい放電路の設定（雲を小さく・放電を 3 回にして軽くする） */
@@ -531,4 +532,5 @@ scenes['surround/SURROUNDS と surroundSpec'] = () => ({
   spec: SURROUNDS.map(([v]) => surroundSpec(v)),
   unknown: surroundSpec('bogus'),
 });
+coarsened(scenes, ['synth/render 経路の選択', 'terrain/terrainTail', 'terrain/terrainTail 地形と標本化周波数']);
 export default scenes;
