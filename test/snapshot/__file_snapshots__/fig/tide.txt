@@ -1,0 +1,101 @@
+## sky-sun
+ops 1354  steps 90c3a8bbe0cb  all bcaf556523c7
+  lineTo×442 beginPath×170 fill×134 arc×112 fillRect×65 fillStyle=×61 moveTo×58 lineWidth=×54 strokeStyle=×54 stroke×38 closePath×32 lineCap=×28 fillText×14 font=×14 lineJoin=×14 strokeText×14 textAlign=×14 textBaseline=×14 setLineDash×12 clearRect×2 height=×2 roundRect×2 setTransform×2 width=×2
+return {
+  R: 62.4,
+  cx: 291.2,
+  cy: 180,
+  h: 360,
+  w: 520
+}
+
+## sky-sun-new
+ops 1354  steps 90c3a8bbe0cb  all af0377aea904
+  lineTo×442 beginPath×170 fill×134 arc×112 fillRect×65 fillStyle=×61 moveTo×58 lineWidth=×54 strokeStyle=×54 stroke×38 closePath×32 lineCap=×28 fillText×14 font=×14 lineJoin=×14 strokeText×14 textAlign=×14 textBaseline=×14 setLineDash×12 clearRect×2 height=×2 roundRect×2 setTransform×2 width=×2
+return {
+  R: 62.4,
+  cx: 291.2,
+  cy: 180,
+  h: 360,
+  w: 520
+}
+
+## sky-pull
+ops 1308  steps 52bf89e0efc1  all 602219f899a5
+  lineTo×448 beginPath×164 fill×128 arc×102 fillRect×65 moveTo×62 fillStyle=×53 lineWidth=×50 strokeStyle=×50 stroke×38 closePath×30 lineCap=×28 fillText×12 font=×12 lineJoin=×12 strokeText×12 textAlign=×12 textBaseline=×12 setLineDash×8 clearRect×2 height=×2 roundRect×2 setTransform×2 width=×2
+return {
+  R: 62.4,
+  cx: 260,
+  cy: 180,
+  h: 360,
+  w: 520
+}
+
+## sky-diff
+ops 1294  steps 35300db25695  all 3bf7b94d2185
+  lineTo×442 beginPath×162 fill×128 arc×104 fillRect×65 moveTo×58 fillStyle=×53 lineWidth=×50 strokeStyle=×50 stroke×36 closePath×28 lineCap=×28 fillText×12 font=×12 lineJoin=×12 strokeText×12 textAlign=×12 textBaseline=×12 setLineDash×8 clearRect×2 height=×2 roundRect×2 setTransform×2 width=×2
+return {
+  R: 62.4,
+  cx: 260,
+  cy: 180,
+  h: 360,
+  w: 520
+}
+
+## sky-mid
+ops 1294  steps 35300db25695  all d1c7f945ffbe
+  lineTo×442 beginPath×162 fill×128 arc×104 fillRect×65 moveTo×58 fillStyle=×53 lineWidth=×50 strokeStyle=×50 stroke×36 closePath×28 lineCap=×28 fillText×12 font=×12 lineJoin=×12 strokeText×12 textAlign=×12 textBaseline=×12 setLineDash×8 clearRect×2 height=×2 roundRect×2 setTransform×2 width=×2
+return {
+  R: 62.4,
+  cx: 260,
+  cy: 180,
+  h: 360,
+  w: 520
+}
+
+## graph-day
+ops 1590  steps 48de95fc898f  all ed7a9c3d778c
+  lineTo×1184 fillStyle=×50 beginPath×48 fillText×38 font=×38 textAlign=×38 textBaseline=×38 moveTo×36 stroke×36 strokeStyle=×36 arc×10 fill×10 lineWidth=×8 setLineDash×4 clearRect×2 clip×2 fillRect×2 rect×2 restore×2 save×2 setTransform×2 height=×1 width=×1
+return [
+  {
+    left: 42,
+    right: 592
+  },
+  {
+    left: 42,
+    right: 592
+  }
+]
+
+## graph-week
+ops 3268  steps 5654193e6a08  all 926b525769c8
+  lineTo×2716 beginPath×96 fillStyle=×90 arc×62 fill×60 stroke×34 strokeStyle=×34 moveTo×32 fillText×28 font=×28 textAlign=×28 textBaseline=×28 lineWidth=×10 setLineDash×4 clearRect×2 clip×2 ellipse×2 fillRect×2 rect×2 restore×2 save×2 setTransform×2 height=×1 width=×1
+return [
+  {
+    left: 42,
+    right: 412
+  },
+  {
+    left: 42,
+    right: 412
+  }
+]
+
+## graph-month
+ops 6138  steps f22550823812  all 4901af410c76
+  lineTo×5774 fillStyle=×48 beginPath×46 fillText×28 font=×28 textAlign=×28 textBaseline=×28 arc×26 stroke×26 strokeStyle=×26 fill×18 moveTo×18 lineWidth=×16 ellipse×8 setLineDash×4 clearRect×2 clip×2 fillRect×2 rect×2 restore×2 save×2 setTransform×2 height=×1 width=×1
+return [
+  {
+    left: 42,
+    right: 412
+  },
+  {
+    left: 42,
+    right: 412
+  }
+]
+
+## moon
+ops 158  steps 4e29fdac6016  all d01170bdcbcd
+  arc×27 beginPath×27 fill×18 fillStyle=×18 ellipse×9 lineWidth=×9 stroke×9 strokeStyle=×9 clearRect×8 height=×8 setTransform×8 width=×8
+return 0.121580508

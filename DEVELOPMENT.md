@@ -21,7 +21,7 @@ Astro と Vitest は mise が入れた Node で動きます。版は `.mise.toml
 
 ## CI と公開
 
-GitHub Actions（[.github/workflows/ci.yml](.github/workflows/ci.yml)）が、PR と main への push のたびに lint・型検査・テスト・ビルドを走らせます。main へ push すると、ビルド結果を GitHub Pages へ公開します。
+GitHub Actions（[.github/workflows/ci.yml](.github/workflows/ci.yml)）が、PR と main への push のたびに lint・型検査・テスト・ビルドを別々のジョブで並べて走らせます。必須のチェック名 `check` は、4 ジョブの結果をまとめるジョブの名前です。main へ push すると、ビルド結果を GitHub Pages へ公開します。
 
 依存の更新は [Renovate](https://docs.renovatebot.com/) が PR にします。
 
@@ -126,11 +126,32 @@ bun run dist-diff ../before         # 保存先と dist を比べる
 
 ## 出力の固定
 
-リファクタリングで計算結果が変わっていないことを、`bun run test` で確かめます。書き出した結果は `test/snapshot/__file_snapshots__/` に置き、前と違えばテストが落ちます。
+リファクタリングで入力の定義・図の描画・計算の結果が変わっていないことを、`bun run test` で確かめます。書き出した結果は `test/snapshot/__file_snapshots__/` に置き、前と違えばテストが落ちます。
 
 | 対象 | テスト | 固定するもの |
 | --- | --- | --- |
+| 入力の定義（`params.ts`） | `test/snapshot/params.test.ts` | 値の並び・表記（format）・確定する値（fix・snap・範囲への丸め） |
+| 図の描画（`fig.ts`） | `test/snapshot/fig-1〜4.test.ts` | Canvas 2D の呼び出しの件数・手順・ハッシュと、関数の戻り値 |
 | 計算（`fig.ts`・`params.ts`・音を除く各モジュール） | `test/snapshot/calc-1〜4.test.ts` | 公開している関数の戻り値と、クラスを動かした後の状態 |
+
+### 入力の定義と図の描画
+
+- 描画の場面は `test/snapshot/figs/<id>.ts` に書く
+  - 入力は、そのページの `client.ts` と同じ作り方で組む
+  - 4 つのテストが、ツールを順に分け合って並列に動く（本体は `fig-suite.ts`）
+- 乱数と時刻は、`lib/rng.ts` の `setRandomSource` と `lib/clock.ts` の `setPerfSource`・`setEpochSource` で固定する
+  - 地方時は日本にそろえる
+- 数値は有効 9 桁に丸めて書き出す。座標は 0.001 px まで
+  - 足す順や式の組み替えで出る誤差（相対 1e-13 程度）は吸収し、計算の変更は見逃さない桁にした
+- 偽の DOM と記録の仕組みは [test/snapshot/support.ts](test/snapshot/support.ts) にある
+- 固定していないもの
+  - `fig.ts` 以外にある描画（`figure.ts`・`figs.ts`・`client.ts` の中）
+  - イベントの処理・音・要素の取得だけの初期化
+  - 画素比 2・時間の経過・暗い配色。いずれも既定の 1 つだけを通す
+  - 環境で値が変わる場面の描画の全体のハッシュ
+    - `x ** n`（n が 2 以外）は Windows と Linux で最終桁が違い、カオスの軌道や溶ける境目で画素の位置まで広がる
+    - 呼び出しの数・手順・メソッドごとの回数と戻り値だけを固定する。一覧は `fig-suite.ts` の `ENV_DEPENDENT`
+  - 駆動できなかった関数は、各 `figs/<id>.ts` の先頭のコメントに書いてある
 
 ### 計算
 
@@ -166,6 +187,15 @@ bun run dist-diff ../before         # 保存先と dist を比べる
 ```sh
 bun run test -- test/snapshot -u
 ```
+
+描画が落ちたときは、場面ごとの全記録を書き出して、前後で比べます。
+
+```sh
+SNAPSHOT_DUMP=../after bun run test -- test/snapshot -t pcm
+```
+
+- 保存先はリポジトリの直下からの相対パス。変更の前と後で保存先を変えて 2 回走らせ、できた `.log` を diff する
+- 新しい `figs/<id>.ts` を足した直後は、テストが古い一覧を使うことがある。`--fsModuleCache=false` を付ける
 
 ## 共有の画像
 

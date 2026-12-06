@@ -1,0 +1,437 @@
+## n4-dit-imp
+ops 0  steps da39a3ee5e6b  all da39a3ee5e6b
+  
+return {
+  frames: [
+    {
+      bars: "92 chars sha d29721d1fbb6 \"<rect width=\\\"0\\\"></rect><rect width=\\\"0\\\"></rect><rect width=\\\"0\\\"></rect><rect width\"",
+      dots: "199 chars sha 03ddca579444 \"<circle class=\\\"ff-dot\\\" cx=\\\"118\\\" cy=\\\"72\\\" r=\\\"2.6\\\"/><circle class=\\\"ff-dot\\\" cx=\\\"118\\\"\"",
+      fx: "449 chars sha c761e2c4971a \"<div class=\\\"fx-h\\\">並べ替え<small>行の番号を 2 進数で逆から読む。掛け算なし</small></div><div class=\\\"fx-\"",
+      lines: "556 chars sha ba1f20706181 \"<path class=\\\"ff-ln act\\\"></path><path class=\\\"ff-ln act\\\"></path><path class=\\\"ff-ln\"",
+      nodes: "926 chars sha 937518b8fa9d \"<g class=\\\"ff-nd\\\"></g><line x2=\\\"115.5\\\" y2=\\\"72\\\"></line><g class=\\\"ff-nd\\\"></g><line \"",
+      zoom: "301 chars sha 27e26e34cc92 \"<line class=\\\"ax\\\" x1=\\\"8\\\" x2=\\\"292\\\" y1=\\\"150\\\" y2=\\\"150\\\"/><line class=\\\"ax\\\" x1=\\\"150\\\" x2\"",
+      zt: ""
+    },
+    {
+      bars: "92 chars sha d29721d1fbb6 \"<rect width=\\\"0\\\"></rect><rect width=\\\"0\\\"></rect><rect width=\\\"0\\\"></rect><rect width\"",
+      dots: "214 chars sha 7c5ac3ab3884 \"<circle class=\\\"ff-dot\\\" cx=\\\"395.68\\\" cy=\\\"72\\\" r=\\\"4\\\"/><circle class=\\\"ff-dot\\\" cx=\\\"395\"",
+      fx: "643 chars sha f527ad16a960 \"<div class=\\\"fx-h\\\">段 1・行 0 と 1<small><span class=\\\"ea\\\">a</span> = 1　<span class=\\\"e\"",
+      lines: "574 chars sha ab746f4113cb \"<path class=\\\"ff-ln on\\\"></path><path class=\\\"ff-ln on\\\"></path><path class=\\\"ff-ln o\"",
+      nodes: "902 chars sha 7da884b5161a \"<g class=\\\"ff-nd\\\"></g><line x2=\\\"115.5\\\" y2=\\\"72\\\"></line><g class=\\\"ff-nd\\\"></g><line \"",
+      zoom: "1528 chars sha 175549f2954a \"<line class=\\\"ax\\\" x1=\\\"8\\\" x2=\\\"292\\\" y1=\\\"150\\\" y2=\\\"150\\\"/><line class=\\\"ax\\\" x1=\\\"150\\\" x2\"",
+      zt: "段 1・行 0 と 1"
+    },
+    {
+      bars: "92 chars sha d29721d1fbb6 \"<rect width=\\\"0\\\"></rect><rect width=\\\"0\\\"></rect><rect width=\\\"0\\\"></rect><rect width\"",
+      dots: "218 chars sha c0d1fb9c2f7b \"<circle class=\\\"ff-dot\\\" cx=\\\"491.013\\\" cy=\\\"184\\\" r=\\\"4\\\"/><circle class=\\\"ff-dot\\\" cx=\\\"4\"",
+      fx: "643 chars sha 2e49f8a704b0 \"<div class=\\\"fx-h\\\">段 1・行 2 と 3<small><span class=\\\"ea\\\">a</span> = 0　<span class=\\\"e\"",
+      lines: "586 chars sha 086d8d72140f \"<path class=\\\"ff-ln on\\\"></path><path class=\\\"ff-ln on\\\"></path><path class=\\\"ff-ln o\"",
+      nodes: "894 chars sha 6570ca4f097b \"<g class=\\\"ff-nd\\\"></g><line x2=\\\"115.5\\\" y2=\\\"72\\\"></line><g class=\\\"ff-nd\\\"></g><line \"",
+      zoom: "1635 chars sha 70afb5d39553 \"<line class=\\\"ax\\\" x1=\\\"8\\\" x2=\\\"292\\\" y1=\\\"150\\\" y2=\\\"150\\\"/><line class=\\\"ax\\\" x1=\\\"150\\\" x2\"",
+      zt: "段 1・行 2 と 3"
+    },
+    {
+      bars: "92 chars sha d29721d1fbb6 \"<rect width=\\\"0\\\"></rect><rect width=\\\"0\\\"></rect><rect width=\\\"0\\\"></rect><rect width\"",
+      dots: "212 chars sha 23d9794be3f3 \"<circle class=\\\"ff-dot\\\" cx=\\\"334.667\\\" cy=\\\"184\\\" r=\\\"4\\\"/><circle class=\\\"ff-dot\\\" cx=\\\"3\"",
+      fx: "646 chars sha 254ac57ccdc3 \"<div class=\\\"fx-h\\\">段 1・行 0 と 1<small><span class=\\\"ea\\\">a</span> = 1　<span class=\\\"e\"",
+      lines: "598 chars sha 7d7bc110e6d1 \"<path class=\\\"ff-ln on\\\"></path><path class=\\\"ff-ln on\\\"></path><path class=\\\"ff-ln o\"",
+      nodes: "898 chars sha feff49b98486 \"<g class=\\\"ff-nd\\\"></g><line x2=\\\"115.5\\\" y2=\\\"72\\\"></line><g class=\\\"ff-nd\\\"></g><line \"",
+      zoom: "2025 chars sha d28357ed8643 \"<line class=\\\"ax\\\" x1=\\\"8\\\" x2=\\\"292\\\" y1=\\\"150\\\" y2=\\\"150\\\"/><line class=\\\"ax\\\" x1=\\\"150\\\" x2\"",
+      zt: "段 1・行 0 と 1"
+    },
+    {
+      bars: "92 chars sha d29721d1fbb6 \"<rect width=\\\"0\\\"></rect><rect width=\\\"0\\\"></rect><rect width=\\\"0\\\"></rect><rect width\"",
+      dots: "218 chars sha 87abc8f614a7 \"<circle class=\\\"ff-dot\\\" cx=\\\"482.963\\\" cy=\\\"72\\\" r=\\\"4\\\"/><circle class=\\\"ff-dot\\\" cx=\\\"48\"",
+      fx: "253 chars sha 12a8d6a30c20 \"<div class=\\\"fx-h\\\">入力 x[3]<small><span class=\\\"ff-bits\\\"><span style=\\\"color:var(--c\"",
+      lines: "574 chars sha ab746f4113cb \"<path class=\\\"ff-ln on\\\"></path><path class=\\\"ff-ln on\\\"></path><path class=\\\"ff-ln o\"",
+      nodes: "906 chars sha c17b0bb91df2 \"<g class=\\\"ff-nd\\\"></g><line x2=\\\"115.5\\\" y2=\\\"72\\\"></line><g class=\\\"ff-nd\\\"></g><line \"",
+      zoom: "1728 chars sha 96d025e2be64 \"<line class=\\\"ax\\\" x1=\\\"8\\\" x2=\\\"292\\\" y1=\\\"150\\\" y2=\\\"150\\\"/><line class=\\\"ax\\\" x1=\\\"150\\\" x2\"",
+      zt: "段 1・行 0 と 1"
+    },
+    {
+      bars: "96 chars sha 935ab94d4352 \"<rect width=\\\"72\\\"></rect><rect width=\\\"72\\\"></rect><rect width=\\\"72\\\"></rect><rect wi\"",
+      dots: "0 chars sha da39a3ee5e6b \"\"",
+      fx: "248 chars sha 913a81d1a637 \"<div class=\\\"fx-h\\\">完了<small>2 段 × 2 個のバタフライ</small></div><div class=\\\"fx-r\\\"><span \"",
+      lines: "600 chars sha ae2b650a862b \"<path class=\\\"ff-ln on\\\"></path><path class=\\\"ff-ln on\\\"></path><path class=\\\"ff-ln o\"",
+      nodes: "870 chars sha a30c5f9b3b7b \"<g class=\\\"ff-nd\\\"></g><line x2=\\\"115.5\\\" y2=\\\"72\\\"></line><g class=\\\"ff-nd\\\"></g><line \"",
+      zoom: "1970 chars sha 2feef3739f51 \"<line class=\\\"ax\\\" x1=\\\"8\\\" x2=\\\"292\\\" y1=\\\"150\\\" y2=\\\"150\\\"/><line class=\\\"ax\\\" x1=\\\"150\\\" x2\"",
+      zt: "段 2・行 1 と 3"
+    }
+  ],
+  geo: {
+    H: 278,
+    W: 900,
+    narrow: false
+  },
+  input: "1244 chars sha 5c4e9cfd5e4d \"<line class=\\\"gr\\\" x1=\\\"24\\\" x2=\\\"414\\\" y1=\\\"16\\\" y2=\\\"16\\\"/><line class=\\\"gr\\\" x1=\\\"24\\\" x2=\\\"\"",
+  ops: 5,
+  skeleton: "6683 chars sha 8a50c87b2788 \"<text class=\\\"hd\\\" x=\\\"105\\\" y=\\\"17\\\" text-anchor=\\\"middle\\\">入力</text><text class=\\\"hs\\\" x\"",
+  view: [
+    ["viewBox", "0 0 900 278"]
+  ]
+}
+
+## n8-dit-rand
+ops 0  steps da39a3ee5e6b  all da39a3ee5e6b
+  
+return {
+  frames: [
+    {
+      bars: "184 chars sha af696c99a769 \"<rect width=\\\"0\\\"></rect><rect width=\\\"0\\\"></rect><rect width=\\\"0\\\"></rect><rect width\"",
+      dots: "399 chars sha da73013fbbe0 \"<circle class=\\\"ff-dot\\\" cx=\\\"118\\\" cy=\\\"65\\\" r=\\\"2.6\\\"/><circle class=\\\"ff-dot\\\" cx=\\\"118\\\"\"",
+      fx: "827 chars sha 44c43dda7f7b \"<div class=\\\"fx-h\\\">並べ替え<small>行の番号を 2 進数で逆から読む。掛け算なし</small></div><div class=\\\"fx-\"",
+      lines: "1544 chars sha 169494c4d9db \"<path class=\\\"ff-ln act\\\"></path><path class=\\\"ff-ln act\\\"></path><path class=\\\"ff-ln\"",
+      nodes: "2294 chars sha 1aa721329d4d \"<g class=\\\"ff-nd\\\"></g><line x2=\\\"110.022\\\" y2=\\\"65\\\"></line><g class=\\\"ff-nd\\\"></g><lin\"",
+      zoom: "301 chars sha 27e26e34cc92 \"<line class=\\\"ax\\\" x1=\\\"8\\\" x2=\\\"292\\\" y1=\\\"150\\\" y2=\\\"150\\\"/><line class=\\\"ax\\\" x1=\\\"150\\\" x2\"",
+      zt: ""
+    },
+    {
+      bars: "184 chars sha af696c99a769 \"<rect width=\\\"0\\\"></rect><rect width=\\\"0\\\"></rect><rect width=\\\"0\\\"></rect><rect width\"",
+      dots: "211 chars sha ffd0f3a42dbf \"<circle class=\\\"ff-dot\\\" cx=\\\"324.18\\\" cy=\\\"65\\\" r=\\\"4\\\"/><circle class=\\\"ff-dot\\\" cx=\\\"324\"",
+      fx: "668 chars sha aea00a5b9095 \"<div class=\\\"fx-h\\\">段 1・行 0 と 1<small><span class=\\\"ea\\\">a</span> = 0.44　<span class\"",
+      lines: "1558 chars sha 112f79642ce4 \"<path class=\\\"ff-ln on\\\"></path><path class=\\\"ff-ln on\\\"></path><path class=\\\"ff-ln o\"",
+      nodes: "2250 chars sha 1b4029f22fcd \"<g class=\\\"ff-nd\\\"></g><line x2=\\\"110.022\\\" y2=\\\"65\\\"></line><g class=\\\"ff-nd\\\"></g><lin\"",
+      zoom: "1866 chars sha 54d070cd2bbe \"<line class=\\\"ax\\\" x1=\\\"8\\\" x2=\\\"292\\\" y1=\\\"150\\\" y2=\\\"150\\\"/><line class=\\\"ax\\\" x1=\\\"150\\\" x2\"",
+      zt: "段 1・行 0 と 1"
+    },
+    {
+      bars: "184 chars sha af696c99a769 \"<rect width=\\\"0\\\"></rect><rect width=\\\"0\\\"></rect><rect width=\\\"0\\\"></rect><rect width\"",
+      dots: "216 chars sha a08be8c47763 \"<circle class=\\\"ff-dot\\\" cx=\\\"554.93\\\" cy=\\\"107\\\" r=\\\"4\\\"/><circle class=\\\"ff-dot\\\" cx=\\\"55\"",
+      fx: "700 chars sha 936bff435d4b \"<div class=\\\"fx-h\\\">段 2・行 1 と 3<small><span class=\\\"ea\\\">a</span> = −0.09　<span clas\"",
+      lines: "1618 chars sha 09125b3649e0 \"<path class=\\\"ff-ln on\\\"></path><path class=\\\"ff-ln on\\\"></path><path class=\\\"ff-ln o\"",
+      nodes: "2244 chars sha 92cd9746adec \"<g class=\\\"ff-nd\\\"></g><line x2=\\\"110.022\\\" y2=\\\"65\\\"></line><g class=\\\"ff-nd\\\"></g><lin\"",
+      zoom: "2104 chars sha c490293fc82c \"<line class=\\\"ax\\\" x1=\\\"8\\\" x2=\\\"292\\\" y1=\\\"150\\\" y2=\\\"150\\\"/><line class=\\\"ax\\\" x1=\\\"150\\\" x2\"",
+      zt: "段 2・行 1 と 3"
+    },
+    {
+      bars: "184 chars sha af696c99a769 \"<rect width=\\\"0\\\"></rect><rect width=\\\"0\\\"></rect><rect width=\\\"0\\\"></rect><rect width\"",
+      dots: "196 chars sha 675a5d517aeb \"<circle class=\\\"ff-dot\\\" cx=\\\"443\\\" cy=\\\"107\\\" r=\\\"4\\\"/><circle class=\\\"ff-dot\\\" cx=\\\"443\\\" \"",
+      fx: "671 chars sha 8a8248a2efb7 \"<div class=\\\"fx-h\\\">段 1・行 0 と 1<small><span class=\\\"ea\\\">a</span> = 0.44　<span class\"",
+      lines: "1630 chars sha 29ad7881ca69 \"<path class=\\\"ff-ln on\\\"></path><path class=\\\"ff-ln on\\\"></path><path class=\\\"ff-ln o\"",
+      nodes: "2248 chars sha b3f21582d5ca \"<g class=\\\"ff-nd\\\"></g><line x2=\\\"110.022\\\" y2=\\\"65\\\"></line><g class=\\\"ff-nd\\\"></g><lin\"",
+      zoom: "2360 chars sha febe7e231342 \"<line class=\\\"ax\\\" x1=\\\"8\\\" x2=\\\"292\\\" y1=\\\"150\\\" y2=\\\"150\\\"/><line class=\\\"ax\\\" x1=\\\"150\\\" x2\"",
+      zt: "段 1・行 0 と 1"
+    },
+    {
+      bars: "184 chars sha af696c99a769 \"<rect width=\\\"0\\\"></rect><rect width=\\\"0\\\"></rect><rect width=\\\"0\\\"></rect><rect width\"",
+      dots: "216 chars sha 1fb73d86ab21 \"<circle class=\\\"ff-dot\\\" cx=\\\"310.833\\\" cy=\\\"317\\\" r=\\\"4\\\"/><circle class=\\\"ff-dot\\\" cx=\\\"3\"",
+      fx: "296 chars sha a8f1efcfeeca \"<div class=\\\"fx-h\\\">入力 x[7]<small><span class=\\\"ff-bits\\\"><span style=\\\"color:var(--c\"",
+      lines: "1594 chars sha cfe95dd3532d \"<path class=\\\"ff-ln on\\\"></path><path class=\\\"ff-ln on\\\"></path><path class=\\\"ff-ln o\"",
+      nodes: "2254 chars sha 1fb92fd5a9bf \"<g class=\\\"ff-nd\\\"></g><line x2=\\\"110.022\\\" y2=\\\"65\\\"></line><g class=\\\"ff-nd\\\"></g><lin\"",
+      zoom: "1533 chars sha 84340d55a00e \"<line class=\\\"ax\\\" x1=\\\"8\\\" x2=\\\"292\\\" y1=\\\"150\\\" y2=\\\"150\\\"/><line class=\\\"ax\\\" x1=\\\"150\\\" x2\"",
+      zt: "段 1・行 6 と 7"
+    },
+    {
+      bars: "220 chars sha b6a3242b36bf \"<rect width=\\\"35.353\\\"></rect><rect width=\\\"21.497\\\"></rect><rect width=\\\"26.516\\\"></r\"",
+      dots: "0 chars sha da39a3ee5e6b \"\"",
+      fx: "270 chars sha 3b3c5be1511f \"<div class=\\\"fx-h\\\">完了<small>3 段 × 4 個のバタフライ</small></div><div class=\\\"fx-r\\\"><span \"",
+      lines: "1680 chars sha 40954b496550 \"<path class=\\\"ff-ln on\\\"></path><path class=\\\"ff-ln on\\\"></path><path class=\\\"ff-ln o\"",
+      nodes: "2256 chars sha dbb5a05d69c8 \"<g class=\\\"ff-nd\\\"></g><line x2=\\\"110.022\\\" y2=\\\"65\\\"></line><g class=\\\"ff-nd\\\"></g><lin\"",
+      zoom: "2361 chars sha d3439fc7ef2f \"<line class=\\\"ax\\\" x1=\\\"8\\\" x2=\\\"292\\\" y1=\\\"150\\\" y2=\\\"150\\\"/><line class=\\\"ax\\\" x1=\\\"150\\\" x2\"",
+      zt: "段 3・行 3 と 7"
+    }
+  ],
+  geo: {
+    H: 390,
+    W: 900,
+    narrow: false
+  },
+  input: "2385 chars sha a20bb68329eb \"<line class=\\\"gr\\\" x1=\\\"24\\\" x2=\\\"414\\\" y1=\\\"16\\\" y2=\\\"16\\\"/><line class=\\\"gr\\\" x1=\\\"24\\\" x2=\\\"\"",
+  ops: 13,
+  skeleton: "16436 chars sha 5a0f6b8498cd \"<text class=\\\"hd\\\" x=\\\"105\\\" y=\\\"17\\\" text-anchor=\\\"middle\\\">入力</text><text class=\\\"hs\\\" x\"",
+  view: [
+    ["viewBox", "0 0 900 390"]
+  ]
+}
+
+## n8-dif-cos
+ops 0  steps da39a3ee5e6b  all da39a3ee5e6b
+  
+return {
+  frames: [
+    {
+      bars: "184 chars sha af696c99a769 \"<rect width=\\\"0\\\"></rect><rect width=\\\"0\\\"></rect><rect width=\\\"0\\\"></rect><rect width\"",
+      dots: "194 chars sha 964dfb6bb2c7 \"<circle class=\\\"ff-dot\\\" cx=\\\"118\\\" cy=\\\"65\\\" r=\\\"4\\\"/><circle class=\\\"ff-dot\\\" cx=\\\"118\\\" c\"",
+      fx: "592 chars sha c29ec5311723 \"<div class=\\\"fx-h\\\">段 1・行 0 と 4<small><span class=\\\"ea\\\">a</span> = 1　<span class=\\\"e\"",
+      lines: "1534 chars sha 5f8706989d00 \"<path class=\\\"ff-ln act\\\"></path><path class=\\\"ff-ln act\\\"></path><path class=\\\"ff-ln\"",
+      nodes: "2260 chars sha 1cbd472f582b \"<g class=\\\"ff-nd\\\"></g><line x2=\\\"115.5\\\" y2=\\\"65\\\"></line><g class=\\\"ff-nd\\\"></g><line \"",
+      zoom: "1527 chars sha 08bb2d408f14 \"<line class=\\\"ax\\\" x1=\\\"8\\\" x2=\\\"292\\\" y1=\\\"150\\\" y2=\\\"150\\\"/><line class=\\\"ax\\\" x1=\\\"150\\\" x2\"",
+      zt: "段 1・行 0 と 4"
+    },
+    {
+      bars: "184 chars sha af696c99a769 \"<rect width=\\\"0\\\"></rect><rect width=\\\"0\\\"></rect><rect width=\\\"0\\\"></rect><rect width\"",
+      dots: "212 chars sha a1963bdddbd0 \"<circle class=\\\"ff-dot\\\" cx=\\\"161.68\\\" cy=\\\"107\\\" r=\\\"4\\\"/><circle class=\\\"ff-dot\\\" cx=\\\"16\"",
+      fx: "640 chars sha b4c1f28892fa \"<div class=\\\"fx-h\\\">段 1・行 1 と 5<small><span class=\\\"ea\\\">a</span> = 0.71　<span class\"",
+      lines: "1546 chars sha 62c0b118e7bc \"<path class=\\\"ff-ln on\\\"></path><path class=\\\"ff-ln on\\\"></path><path class=\\\"ff-ln o\"",
+      nodes: "2250 chars sha 4b0ed10790dd \"<g class=\\\"ff-nd\\\"></g><line x2=\\\"115.5\\\" y2=\\\"65\\\"></line><g class=\\\"ff-nd\\\"></g><line \"",
+      zoom: "1800 chars sha 69f98c9b0242 \"<line class=\\\"ax\\\" x1=\\\"8\\\" x2=\\\"292\\\" y1=\\\"150\\\" y2=\\\"150\\\"/><line class=\\\"ax\\\" x1=\\\"150\\\" x2\"",
+      zt: "段 1・行 1 と 5"
+    },
+    {
+      bars: "184 chars sha af696c99a769 \"<rect width=\\\"0\\\"></rect><rect width=\\\"0\\\"></rect><rect width=\\\"0\\\"></rect><rect width\"",
+      dots: "216 chars sha 0a5b1eebccf8 \"<circle class=\\\"ff-dot\\\" cx=\\\"392.43\\\" cy=\\\"233\\\" r=\\\"4\\\"/><circle class=\\\"ff-dot\\\" cx=\\\"39\"",
+      fx: "588 chars sha fd6364dc00f4 \"<div class=\\\"fx-h\\\">段 2・行 4 と 6<small><span class=\\\"ea\\\">a</span> = 2　<span class=\\\"e\"",
+      lines: "1606 chars sha 59877e224f37 \"<path class=\\\"ff-ln on\\\"></path><path class=\\\"ff-ln on\\\"></path><path class=\\\"ff-ln o\"",
+      nodes: "2218 chars sha 0eab57e8f622 \"<g class=\\\"ff-nd\\\"></g><line x2=\\\"115.5\\\" y2=\\\"65\\\"></line><g class=\\\"ff-nd\\\"></g><line \"",
+      zoom: "1840 chars sha c3bdca9a8738 \"<line class=\\\"ax\\\" x1=\\\"8\\\" x2=\\\"292\\\" y1=\\\"150\\\" y2=\\\"150\\\"/><line class=\\\"ax\\\" x1=\\\"150\\\" x2\"",
+      zt: "段 2・行 4 と 6"
+    },
+    {
+      bars: "184 chars sha af696c99a769 \"<rect width=\\\"0\\\"></rect><rect width=\\\"0\\\"></rect><rect width=\\\"0\\\"></rect><rect width\"",
+      dots: "204 chars sha 2305c9b48887 \"<circle class=\\\"ff-dot\\\" cx=\\\"280.5\\\" cy=\\\"233\\\" r=\\\"4\\\"/><circle class=\\\"ff-dot\\\" cx=\\\"280\"",
+      fx: "603 chars sha 3e9068a27c07 \"<div class=\\\"fx-h\\\">段 2・行 1 と 3<small><span class=\\\"ea\\\">a</span> = 0　<span class=\\\"e\"",
+      lines: "1618 chars sha 4963c1b67948 \"<path class=\\\"ff-ln on\\\"></path><path class=\\\"ff-ln on\\\"></path><path class=\\\"ff-ln o\"",
+      nodes: "2222 chars sha 20c1d623f82a \"<g class=\\\"ff-nd\\\"></g><line x2=\\\"115.5\\\" y2=\\\"65\\\"></line><g class=\\\"ff-nd\\\"></g><line \"",
+      zoom: "1847 chars sha 898a00afc7e6 \"<line class=\\\"ax\\\" x1=\\\"8\\\" x2=\\\"292\\\" y1=\\\"150\\\" y2=\\\"150\\\"/><line class=\\\"ax\\\" x1=\\\"150\\\" x2\"",
+      zt: "段 2・行 1 と 3"
+    },
+    {
+      bars: "184 chars sha af696c99a769 \"<rect width=\\\"0\\\"></rect><rect width=\\\"0\\\"></rect><rect width=\\\"0\\\"></rect><rect width\"",
+      dots: "218 chars sha 6f2ae8fc71cb \"<circle class=\\\"ff-dot\\\" cx=\\\"310.833\\\" cy=\\\"65\\\" r=\\\"4\\\"/><circle class=\\\"ff-dot\\\" cx=\\\"31\"",
+      fx: "295 chars sha 9884cef44e31 \"<div class=\\\"fx-h\\\">入力 x[7]<small><span class=\\\"ff-bits\\\"><span style=\\\"color:var(--c\"",
+      lines: "1582 chars sha 7ef56a29b300 \"<path class=\\\"ff-ln on\\\"></path><path class=\\\"ff-ln on\\\"></path><path class=\\\"ff-ln o\"",
+      nodes: "2238 chars sha d608a15f7239 \"<g class=\\\"ff-nd\\\"></g><line x2=\\\"115.5\\\" y2=\\\"65\\\"></line><g class=\\\"ff-nd\\\"></g><line \"",
+      zoom: "1426 chars sha f396a61852ed \"<line class=\\\"ax\\\" x1=\\\"8\\\" x2=\\\"292\\\" y1=\\\"150\\\" y2=\\\"150\\\"/><line class=\\\"ax\\\" x1=\\\"150\\\" x2\"",
+      zt: "段 2・行 0 と 2"
+    },
+    {
+      bars: "198 chars sha a92ffb2f12a6 \"<rect width=\\\"0.5\\\"></rect><rect width=\\\"72\\\"></rect><rect width=\\\"0.5\\\"></rect><rect \"",
+      dots: "0 chars sha da39a3ee5e6b \"\"",
+      fx: "270 chars sha 22932604d5ce \"<div class=\\\"fx-h\\\">完了<small>3 段 × 4 個のバタフライ</small></div><div class=\\\"fx-r\\\"><span \"",
+      lines: "1680 chars sha 40954b496550 \"<path class=\\\"ff-ln on\\\"></path><path class=\\\"ff-ln on\\\"></path><path class=\\\"ff-ln o\"",
+      nodes: "2138 chars sha 0bc3c7225df7 \"<g class=\\\"ff-nd\\\"></g><line x2=\\\"115.5\\\" y2=\\\"65\\\"></line><g class=\\\"ff-nd\\\"></g><line \"",
+      zoom: "301 chars sha 27e26e34cc92 \"<line class=\\\"ax\\\" x1=\\\"8\\\" x2=\\\"292\\\" y1=\\\"150\\\" y2=\\\"150\\\"/><line class=\\\"ax\\\" x1=\\\"150\\\" x2\"",
+      zt: ""
+    }
+  ],
+  geo: {
+    H: 390,
+    W: 900,
+    narrow: false
+  },
+  input: "2371 chars sha bd0cafccf350 \"<line class=\\\"gr\\\" x1=\\\"24\\\" x2=\\\"414\\\" y1=\\\"16\\\" y2=\\\"16\\\"/><line class=\\\"gr\\\" x1=\\\"24\\\" x2=\\\"\"",
+  ops: 13,
+  skeleton: "16791 chars sha f8335b215c7e \"<text class=\\\"hd\\\" x=\\\"105\\\" y=\\\"17\\\" text-anchor=\\\"middle\\\">入力</text><text class=\\\"hs\\\" x\"",
+  view: [
+    ["viewBox", "0 0 900 390"]
+  ]
+}
+
+## n8-dif-narrow
+ops 0  steps da39a3ee5e6b  all da39a3ee5e6b
+  
+return {
+  frames: [
+    {
+      bars: "0 chars sha da39a3ee5e6b \"\"",
+      dots: "198 chars sha 900e038db105 \"<circle class=\\\"ff-dot\\\" cx=\\\"60\\\" cy=\\\"65\\\" r=\\\"3.2\\\"/><circle class=\\\"ff-dot\\\" cx=\\\"60\\\" c\"",
+      fx: "592 chars sha c29ec5311723 \"<div class=\\\"fx-h\\\">段 1・行 0 と 4<small><span class=\\\"ea\\\">a</span> = 1　<span class=\\\"e\"",
+      lines: "1534 chars sha 5f8706989d00 \"<path class=\\\"ff-ln act\\\"></path><path class=\\\"ff-ln act\\\"></path><path class=\\\"ff-ln\"",
+      nodes: "2207 chars sha 9b60337c213a \"<g class=\\\"ff-nd\\\"></g><line x2=\\\"57.5\\\" y2=\\\"65\\\"></line><g class=\\\"ff-nd\\\"></g><line x\"",
+      zoom: "1527 chars sha 08bb2d408f14 \"<line class=\\\"ax\\\" x1=\\\"8\\\" x2=\\\"292\\\" y1=\\\"150\\\" y2=\\\"150\\\"/><line class=\\\"ax\\\" x1=\\\"150\\\" x2\"",
+      zt: "段 1・行 0 と 4"
+    },
+    {
+      bars: "0 chars sha da39a3ee5e6b \"\"",
+      dots: "216 chars sha e2739d0d7b3d \"<circle class=\\\"ff-dot\\\" cx=\\\"76.32\\\" cy=\\\"107\\\" r=\\\"3.2\\\"/><circle class=\\\"ff-dot\\\" cx=\\\"7\"",
+      fx: "617 chars sha 143bfb36396f \"<div class=\\\"fx-h\\\">段 1・行 1 と 5<small><span class=\\\"ea\\\">a</span> = 0　<span class=\\\"e\"",
+      lines: "1546 chars sha 62c0b118e7bc \"<path class=\\\"ff-ln on\\\"></path><path class=\\\"ff-ln on\\\"></path><path class=\\\"ff-ln o\"",
+      nodes: "2201 chars sha 2ca76ddda888 \"<g class=\\\"ff-nd\\\"></g><line x2=\\\"57.5\\\" y2=\\\"65\\\"></line><g class=\\\"ff-nd\\\"></g><line x\"",
+      zoom: "1656 chars sha a80fc7fb95ea \"<line class=\\\"ax\\\" x1=\\\"8\\\" x2=\\\"292\\\" y1=\\\"150\\\" y2=\\\"150\\\"/><line class=\\\"ax\\\" x1=\\\"150\\\" x2\"",
+      zt: "段 1・行 1 と 5"
+    },
+    {
+      bars: "0 chars sha da39a3ee5e6b \"\"",
+      dots: "224 chars sha 79e30c8e8d29 \"<circle class=\\\"ff-dot\\\" cx=\\\"172.82\\\" cy=\\\"233\\\" r=\\\"3.2\\\"/><circle class=\\\"ff-dot\\\" cx=\\\"\"",
+      fx: "588 chars sha fd6364dc00f4 \"<div class=\\\"fx-h\\\">段 2・行 4 と 6<small><span class=\\\"ea\\\">a</span> = 2　<span class=\\\"e\"",
+      lines: "1606 chars sha 59877e224f37 \"<path class=\\\"ff-ln on\\\"></path><path class=\\\"ff-ln on\\\"></path><path class=\\\"ff-ln o\"",
+      nodes: "2161 chars sha b3351b787188 \"<g class=\\\"ff-nd\\\"></g><line x2=\\\"57.5\\\" y2=\\\"65\\\"></line><g class=\\\"ff-nd\\\"></g><line x\"",
+      zoom: "1840 chars sha c3bdca9a8738 \"<line class=\\\"ax\\\" x1=\\\"8\\\" x2=\\\"292\\\" y1=\\\"150\\\" y2=\\\"150\\\"/><line class=\\\"ax\\\" x1=\\\"150\\\" x2\"",
+      zt: "段 2・行 4 と 6"
+    },
+    {
+      bars: "0 chars sha da39a3ee5e6b \"\"",
+      dots: "204 chars sha 7945233e6552 \"<circle class=\\\"ff-dot\\\" cx=\\\"131\\\" cy=\\\"233\\\" r=\\\"3.2\\\"/><circle class=\\\"ff-dot\\\" cx=\\\"131\"",
+      fx: "603 chars sha 3e9068a27c07 \"<div class=\\\"fx-h\\\">段 2・行 1 と 3<small><span class=\\\"ea\\\">a</span> = 0　<span class=\\\"e\"",
+      lines: "1618 chars sha 4963c1b67948 \"<path class=\\\"ff-ln on\\\"></path><path class=\\\"ff-ln on\\\"></path><path class=\\\"ff-ln o\"",
+      nodes: "2165 chars sha aacc0d4ca805 \"<g class=\\\"ff-nd\\\"></g><line x2=\\\"57.5\\\" y2=\\\"65\\\"></line><g class=\\\"ff-nd\\\"></g><line x\"",
+      zoom: "1847 chars sha 2769fc410e21 \"<line class=\\\"ax\\\" x1=\\\"8\\\" x2=\\\"292\\\" y1=\\\"150\\\" y2=\\\"150\\\"/><line class=\\\"ax\\\" x1=\\\"150\\\" x2\"",
+      zt: "段 2・行 1 と 3"
+    },
+    {
+      bars: "0 chars sha da39a3ee5e6b \"\"",
+      dots: "226 chars sha 673002faa37b \"<circle class=\\\"ff-dot\\\" cx=\\\"142.333\\\" cy=\\\"65\\\" r=\\\"3.2\\\"/><circle class=\\\"ff-dot\\\" cx=\\\"\"",
+      fx: "292 chars sha 8b56fe99bd19 \"<div class=\\\"fx-h\\\">入力 x[7]<small><span class=\\\"ff-bits\\\"><span style=\\\"color:var(--c\"",
+      lines: "1582 chars sha 7ef56a29b300 \"<path class=\\\"ff-ln on\\\"></path><path class=\\\"ff-ln on\\\"></path><path class=\\\"ff-ln o\"",
+      nodes: "2181 chars sha 0d7931651e3e \"<g class=\\\"ff-nd\\\"></g><line x2=\\\"57.5\\\" y2=\\\"65\\\"></line><g class=\\\"ff-nd\\\"></g><line x\"",
+      zoom: "1428 chars sha bad79976caf4 \"<line class=\\\"ax\\\" x1=\\\"8\\\" x2=\\\"292\\\" y1=\\\"150\\\" y2=\\\"150\\\"/><line class=\\\"ax\\\" x1=\\\"150\\\" x2\"",
+      zt: "段 2・行 0 と 2"
+    },
+    {
+      bars: "0 chars sha da39a3ee5e6b \"\"",
+      dots: "0 chars sha da39a3ee5e6b \"\"",
+      fx: "270 chars sha 7afafe5e216d \"<div class=\\\"fx-h\\\">完了<small>3 段 × 4 個のバタフライ</small></div><div class=\\\"fx-r\\\"><span \"",
+      lines: "1680 chars sha 40954b496550 \"<path class=\\\"ff-ln on\\\"></path><path class=\\\"ff-ln on\\\"></path><path class=\\\"ff-ln o\"",
+      nodes: "2093 chars sha f22b941193d2 \"<g class=\\\"ff-nd\\\"></g><line x2=\\\"57.5\\\" y2=\\\"65\\\"></line><g class=\\\"ff-nd\\\"></g><line x\"",
+      zoom: "301 chars sha 27e26e34cc92 \"<line class=\\\"ax\\\" x1=\\\"8\\\" x2=\\\"292\\\" y1=\\\"150\\\" y2=\\\"150\\\"/><line class=\\\"ax\\\" x1=\\\"150\\\" x2\"",
+      zt: ""
+    }
+  ],
+  geo: {
+    H: 390,
+    W: 400,
+    narrow: true
+  },
+  input: "2335 chars sha 27ad61df6d02 \"<line class=\\\"gr\\\" x1=\\\"24\\\" x2=\\\"414\\\" y1=\\\"16\\\" y2=\\\"16\\\"/><line class=\\\"gr\\\" x1=\\\"24\\\" x2=\\\"\"",
+  ops: 13,
+  skeleton: "12969 chars sha d8c90f7cb65e \"<text class=\\\"hd\\\" x=\\\"50\\\" y=\\\"17\\\" text-anchor=\\\"middle\\\">入力</text><text class=\\\"hs\\\" x=\"",
+  view: [
+    ["viewBox", "0 0 400 390"]
+  ]
+}
+
+## n16-dit-rand
+ops 0  steps da39a3ee5e6b  all da39a3ee5e6b
+  
+return {
+  frames: [
+    {
+      bars: "368 chars sha 22e247d80093 \"<rect width=\\\"0\\\"></rect><rect width=\\\"0\\\"></rect><rect width=\\\"0\\\"></rect><rect width\"",
+      dots: "798 chars sha a77ee4425d66 \"<circle class=\\\"ff-dot\\\" cx=\\\"112\\\" cy=\\\"59\\\" r=\\\"2.6\\\"/><circle class=\\\"ff-dot\\\" cx=\\\"112\\\"\"",
+      fx: "2531 chars sha fad69220f992 \"<div class=\\\"fx-h\\\">並べ替え<small>行の番号を 2 進数で逆から読む。掛け算なし</small></div><div class=\\\"fx-\"",
+      lines: "3952 chars sha d57c26a4d966 \"<path class=\\\"ff-ln act\\\"></path><path class=\\\"ff-ln act\\\"></path><path class=\\\"ff-ln\"",
+      nodes: "5547 chars sha 4cce1fc31a22 \"<g class=\\\"ff-nd\\\"></g><line x2=\\\"105.587\\\" y2=\\\"59\\\"></line><g class=\\\"ff-nd\\\"></g><lin\"",
+      zoom: "301 chars sha 27e26e34cc92 \"<line class=\\\"ax\\\" x1=\\\"8\\\" x2=\\\"292\\\" y1=\\\"150\\\" y2=\\\"150\\\"/><line class=\\\"ax\\\" x1=\\\"150\\\" x2\"",
+      zt: ""
+    },
+    {
+      bars: "368 chars sha 22e247d80093 \"<rect width=\\\"0\\\"></rect><rect width=\\\"0\\\"></rect><rect width=\\\"0\\\"></rect><rect width\"",
+      dots: "222 chars sha f76d62dc6ba9 \"<circle class=\\\"ff-dot\\\" cx=\\\"278.784\\\" cy=\\\"59\\\" r=\\\"3.2\\\"/><circle class=\\\"ff-dot\\\" cx=\\\"\"",
+      fx: "678 chars sha b5e3093f9cc0 \"<div class=\\\"fx-h\\\">段 1・行 0 と 1<small><span class=\\\"ea\\\">a</span> = 0.44　<span class\"",
+      lines: "3958 chars sha 8031135ab650 \"<path class=\\\"ff-ln on\\\"></path><path class=\\\"ff-ln on\\\"></path><path class=\\\"ff-ln o\"",
+      nodes: "5456 chars sha 0d87da6ad2e9 \"<g class=\\\"ff-nd\\\"></g><line x2=\\\"105.587\\\" y2=\\\"59\\\"></line><g class=\\\"ff-nd\\\"></g><lin\"",
+      zoom: "2284 chars sha eb595e42f071 \"<line class=\\\"ax\\\" x1=\\\"8\\\" x2=\\\"292\\\" y1=\\\"150\\\" y2=\\\"150\\\"/><line class=\\\"ax\\\" x1=\\\"150\\\" x2\"",
+      zt: "段 1・行 0 と 1"
+    },
+    {
+      bars: "368 chars sha 22e247d80093 \"<rect width=\\\"0\\\"></rect><rect width=\\\"0\\\"></rect><rect width=\\\"0\\\"></rect><rect width\"",
+      dots: "228 chars sha dc99fa71c5e7 \"<circle class=\\\"ff-dot\\\" cx=\\\"465.584\\\" cy=\\\"449\\\" r=\\\"3.2\\\"/><circle class=\\\"ff-dot\\\" cx=\"",
+      fx: "707 chars sha 3ce5bb035bf1 \"<div class=\\\"fx-h\\\">段 2・行 13 と 15<small><span class=\\\"ea\\\">a</span> = −0.02　<span cl\"",
+      lines: "4138 chars sha e28ecbbbd7c6 \"<path class=\\\"ff-ln on\\\"></path><path class=\\\"ff-ln on\\\"></path><path class=\\\"ff-ln o\"",
+      nodes: "5414 chars sha 65e9d9d748da \"<g class=\\\"ff-nd\\\"></g><line x2=\\\"105.587\\\" y2=\\\"59\\\"></line><g class=\\\"ff-nd\\\"></g><lin\"",
+      zoom: "2549 chars sha ae4a24ec4c2e \"<line class=\\\"ax\\\" x1=\\\"8\\\" x2=\\\"292\\\" y1=\\\"150\\\" y2=\\\"150\\\"/><line class=\\\"ax\\\" x1=\\\"150\\\" x2\"",
+      zt: "段 2・行 13 と 15"
+    },
+    {
+      bars: "368 chars sha 22e247d80093 \"<rect width=\\\"0\\\"></rect><rect width=\\\"0\\\"></rect><rect width=\\\"0\\\"></rect><rect width\"",
+      dots: "212 chars sha fdbc86addfd9 \"<circle class=\\\"ff-dot\\\" cx=\\\"374.4\\\" cy=\\\"449\\\" r=\\\"3.2\\\"/><circle class=\\\"ff-dot\\\" cx=\\\"3\"",
+      fx: "681 chars sha 2a598d94efac \"<div class=\\\"fx-h\\\">段 1・行 0 と 1<small><span class=\\\"ea\\\">a</span> = 0.44　<span class\"",
+      lines: "4150 chars sha 9ed12a3cae67 \"<path class=\\\"ff-ln on\\\"></path><path class=\\\"ff-ln on\\\"></path><path class=\\\"ff-ln o\"",
+      nodes: "5418 chars sha c9bdefca4190 \"<g class=\\\"ff-nd\\\"></g><line x2=\\\"105.587\\\" y2=\\\"59\\\"></line><g class=\\\"ff-nd\\\"></g><lin\"",
+      zoom: "2742 chars sha 081e3374cc20 \"<line class=\\\"ax\\\" x1=\\\"8\\\" x2=\\\"292\\\" y1=\\\"150\\\" y2=\\\"150\\\"/><line class=\\\"ax\\\" x1=\\\"150\\\" x2\"",
+      zt: "段 1・行 0 と 1"
+    },
+    {
+      bars: "368 chars sha 22e247d80093 \"<rect width=\\\"0\\\"></rect><rect width=\\\"0\\\"></rect><rect width=\\\"0\\\"></rect><rect width\"",
+      dots: "212 chars sha 5e6b955bbfc8 \"<circle class=\\\"ff-dot\\\" cx=\\\"374.4\\\" cy=\\\"179\\\" r=\\\"3.2\\\"/><circle class=\\\"ff-dot\\\" cx=\\\"3\"",
+      fx: "338 chars sha e82b1dd85d01 \"<div class=\\\"fx-h\\\">入力 x[15]<small><span class=\\\"ff-bits\\\"><span style=\\\"color:var(--\"",
+      lines: "4078 chars sha cc9c207b5c9d \"<path class=\\\"ff-ln on\\\"></path><path class=\\\"ff-ln on\\\"></path><path class=\\\"ff-ln o\"",
+      nodes: "5424 chars sha 47f88aa1b75b \"<g class=\\\"ff-nd\\\"></g><line x2=\\\"105.587\\\" y2=\\\"59\\\"></line><g class=\\\"ff-nd\\\"></g><lin\"",
+      zoom: "1977 chars sha aff8162bfb35 \"<line class=\\\"ax\\\" x1=\\\"8\\\" x2=\\\"292\\\" y1=\\\"150\\\" y2=\\\"150\\\"/><line class=\\\"ax\\\" x1=\\\"150\\\" x2\"",
+      zt: "段 2・行 4 と 6"
+    },
+    {
+      bars: "444 chars sha 5d054b4525e0 \"<rect width=\\\"37.422\\\"></rect><rect width=\\\"49.888\\\"></rect><rect width=\\\"66.187\\\"></r\"",
+      dots: "0 chars sha da39a3ee5e6b \"\"",
+      fx: "270 chars sha 7dc87ebc6952 \"<div class=\\\"fx-h\\\">完了<small>4 段 × 8 個のバタフライ</small></div><div class=\\\"fx-r\\\"><span \"",
+      lines: "4320 chars sha 691794cf3c3e \"<path class=\\\"ff-ln on\\\"></path><path class=\\\"ff-ln on\\\"></path><path class=\\\"ff-ln o\"",
+      nodes: "5462 chars sha 6a56802912ba \"<g class=\\\"ff-nd\\\"></g><line x2=\\\"105.587\\\" y2=\\\"59\\\"></line><g class=\\\"ff-nd\\\"></g><lin\"",
+      zoom: "2738 chars sha a354282aa9f0 \"<line class=\\\"ax\\\" x1=\\\"8\\\" x2=\\\"292\\\" y1=\\\"150\\\" y2=\\\"150\\\"/><line class=\\\"ax\\\" x1=\\\"150\\\" x2\"",
+      zt: "段 4・行 7 と 15"
+    }
+  ],
+  geo: {
+    H: 534,
+    W: 900,
+    narrow: false
+  },
+  input: "4570 chars sha ae2cc94af65b \"<line class=\\\"gr\\\" x1=\\\"24\\\" x2=\\\"414\\\" y1=\\\"16\\\" y2=\\\"16\\\"/><line class=\\\"gr\\\" x1=\\\"24\\\" x2=\\\"\"",
+  ops: 33,
+  skeleton: "40130 chars sha 753f0eda22ac \"<text class=\\\"hd\\\" x=\\\"102\\\" y=\\\"17\\\" text-anchor=\\\"middle\\\">入力</text><text class=\\\"hs\\\" x\"",
+  view: [
+    ["viewBox", "0 0 900 534"]
+  ]
+}
+
+## n16-dif-shift-narrow
+ops 0  steps da39a3ee5e6b  all da39a3ee5e6b
+  
+return {
+  frames: [
+    {
+      bars: "0 chars sha da39a3ee5e6b \"\"",
+      dots: "198 chars sha 0e4a1800565f \"<circle class=\\\"ff-dot\\\" cx=\\\"56\\\" cy=\\\"57\\\" r=\\\"3.2\\\"/><circle class=\\\"ff-dot\\\" cx=\\\"56\\\" c\"",
+      fx: "590 chars sha f40ee191dd0a \"<div class=\\\"fx-h\\\">段 1・行 0 と 8<small><span class=\\\"ea\\\">a</span> = 0　<span class=\\\"e\"",
+      lines: "3910 chars sha dbe542c0ad37 \"<path class=\\\"ff-ln act\\\"></path><path class=\\\"ff-ln act\\\"></path><path class=\\\"ff-ln\"",
+      nodes: "5422 chars sha 1e05dbaf6a51 \"<g class=\\\"ff-nd\\\"></g><line x2=\\\"48\\\" y2=\\\"57\\\"></line><g class=\\\"ff-nd\\\"></g><line x2=\"",
+      zoom: "1850 chars sha fe126291f264 \"<line class=\\\"ax\\\" x1=\\\"8\\\" x2=\\\"292\\\" y1=\\\"150\\\" y2=\\\"150\\\"/><line class=\\\"ax\\\" x1=\\\"150\\\" x2\"",
+      zt: "段 1・行 0 と 8"
+    },
+    {
+      bars: "0 chars sha da39a3ee5e6b \"\"",
+      dots: "223 chars sha 12e3be1cb9dc \"<circle class=\\\"ff-dot\\\" cx=\\\"73.152\\\" cy=\\\"83\\\" r=\\\"3.2\\\"/><circle class=\\\"ff-dot\\\" cx=\\\"7\"",
+      fx: "618 chars sha 140436529b89 \"<div class=\\\"fx-h\\\">段 1・行 1 と 9<small><span class=\\\"ea\\\">a</span> = 1　<span class=\\\"e\"",
+      lines: "3922 chars sha 70be0f7b633b \"<path class=\\\"ff-ln on\\\"></path><path class=\\\"ff-ln on\\\"></path><path class=\\\"ff-ln o\"",
+      nodes: "5414 chars sha 2f863af30ada \"<g class=\\\"ff-nd\\\"></g><line x2=\\\"48\\\" y2=\\\"57\\\"></line><g class=\\\"ff-nd\\\"></g><line x2=\"",
+      zoom: "2117 chars sha 7c3dbc8a37e1 \"<line class=\\\"ax\\\" x1=\\\"8\\\" x2=\\\"292\\\" y1=\\\"150\\\" y2=\\\"150\\\"/><line class=\\\"ax\\\" x1=\\\"150\\\" x2\"",
+      zt: "段 1・行 1 と 9"
+    },
+    {
+      bars: "0 chars sha da39a3ee5e6b \"\"",
+      dots: "226 chars sha 0d4850f844ae \"<circle class=\\\"ff-dot\\\" cx=\\\"239.152\\\" cy=\\\"57\\\" r=\\\"3.2\\\"/><circle class=\\\"ff-dot\\\" cx=\\\"\"",
+      fx: "590 chars sha 7c2e9c678d30 \"<div class=\\\"fx-h\\\">段 3・行 0 と 2<small><span class=\\\"ea\\\">a</span> = 0　<span class=\\\"e\"",
+      lines: "4102 chars sha 14be5ceb4797 \"<path class=\\\"ff-ln on\\\"></path><path class=\\\"ff-ln on\\\"></path><path class=\\\"ff-ln o\"",
+      nodes: "5318 chars sha 153cbd4f9c0c \"<g class=\\\"ff-nd\\\"></g><line x2=\\\"48\\\" y2=\\\"57\\\"></line><g class=\\\"ff-nd\\\"></g><line x2=\"",
+      zoom: "2147 chars sha e7c04807c75e \"<line class=\\\"ax\\\" x1=\\\"8\\\" x2=\\\"292\\\" y1=\\\"150\\\" y2=\\\"150\\\"/><line class=\\\"ax\\\" x1=\\\"150\\\" x2\"",
+      zt: "段 3・行 0 と 2"
+    },
+    {
+      bars: "0 chars sha da39a3ee5e6b \"\"",
+      dots: "210 chars sha 05bad1bbaee1 \"<circle class=\\\"ff-dot\\\" cx=\\\"195.2\\\" cy=\\\"57\\\" r=\\\"3.2\\\"/><circle class=\\\"ff-dot\\\" cx=\\\"19\"",
+      fx: "633 chars sha 4e0770f336da \"<div class=\\\"fx-h\\\">段 2・行 1 と 5<small><span class=\\\"ea\\\">a</span> = 1　<span class=\\\"e\"",
+      lines: "4114 chars sha d75ef494ff0c \"<path class=\\\"ff-ln on\\\"></path><path class=\\\"ff-ln on\\\"></path><path class=\\\"ff-ln o\"",
+      nodes: "5322 chars sha 0c6576bb0811 \"<g class=\\\"ff-nd\\\"></g><line x2=\\\"48\\\" y2=\\\"57\\\"></line><g class=\\\"ff-nd\\\"></g><line x2=\"",
+      zoom: "2494 chars sha fc4144d54353 \"<line class=\\\"ax\\\" x1=\\\"8\\\" x2=\\\"292\\\" y1=\\\"150\\\" y2=\\\"150\\\"/><line class=\\\"ax\\\" x1=\\\"150\\\" x2\"",
+      zt: "段 2・行 1 と 5"
+    },
+    {
+      bars: "0 chars sha da39a3ee5e6b \"\"",
+      dots: "212 chars sha ccf90f662cc7 \"<circle class=\\\"ff-dot\\\" cx=\\\"125.6\\\" cy=\\\"135\\\" r=\\\"3.2\\\"/><circle class=\\\"ff-dot\\\" cx=\\\"1\"",
+      fx: "335 chars sha 5c47e45c0364 \"<div class=\\\"fx-h\\\">入力 x[15]<small><span class=\\\"ff-bits\\\"><span style=\\\"color:var(--\"",
+      lines: "4042 chars sha d9c03e0e1de6 \"<path class=\\\"ff-ln on\\\"></path><path class=\\\"ff-ln on\\\"></path><path class=\\\"ff-ln o\"",
+      nodes: "5350 chars sha d9e3904e1b54 \"<g class=\\\"ff-nd\\\"></g><line x2=\\\"48\\\" y2=\\\"57\\\"></line><g class=\\\"ff-nd\\\"></g><line x2=\"",
+      zoom: "1854 chars sha 9364b4f10513 \"<line class=\\\"ax\\\" x1=\\\"8\\\" x2=\\\"292\\\" y1=\\\"150\\\" y2=\\\"150\\\"/><line class=\\\"ax\\\" x1=\\\"150\\\" x2\"",
+      zt: "段 2・行 3 と 7"
+    },
+    {
+      bars: "0 chars sha da39a3ee5e6b \"\"",
+      dots: "0 chars sha da39a3ee5e6b \"\"",
+      fx: "270 chars sha 1f1109774b3e \"<div class=\\\"fx-h\\\">完了<small>4 段 × 8 個のバタフライ</small></div><div class=\\\"fx-r\\\"><span \"",
+      lines: "4320 chars sha 691794cf3c3e \"<path class=\\\"ff-ln on\\\"></path><path class=\\\"ff-ln on\\\"></path><path class=\\\"ff-ln o\"",
+      nodes: "5336 chars sha 74705ddb9cf5 \"<g class=\\\"ff-nd\\\"></g><line x2=\\\"48\\\" y2=\\\"57\\\"></line><g class=\\\"ff-nd\\\"></g><line x2=\"",
+      zoom: "301 chars sha 27e26e34cc92 \"<line class=\\\"ax\\\" x1=\\\"8\\\" x2=\\\"292\\\" y1=\\\"150\\\" y2=\\\"150\\\"/><line class=\\\"ax\\\" x1=\\\"150\\\" x2\"",
+      zt: ""
+    }
+  ],
+  geo: {
+    H: 470,
+    W: 460,
+    narrow: true
+  },
+  input: "4468 chars sha 6fbde00b0276 \"<line class=\\\"gr\\\" x1=\\\"24\\\" x2=\\\"414\\\" y1=\\\"16\\\" y2=\\\"16\\\"/><line class=\\\"gr\\\" x1=\\\"24\\\" x2=\\\"\"",
+  ops: 33,
+  skeleton: "32751 chars sha 864c2a43e009 \"<text class=\\\"hd\\\" x=\\\"48\\\" y=\\\"17\\\" text-anchor=\\\"middle\\\">入力</text><text class=\\\"hs\\\" x=\"",
+  view: [
+    ["viewBox", "0 0 460 470"]
+  ]
+}

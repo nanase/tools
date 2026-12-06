@@ -1,0 +1,43 @@
+## mix128
+ops 259  steps f625df76ae18  all c8a55c44688f
+  lineWidth=×20 strokeStyle=×20 beginPath×15 fillStyle=×15 lineTo×15 moveTo×15 stroke×15 fillText×14 font=×14 lineJoin=×14 strokeText×14 textAlign=×14 textBaseline=×14 clearRect×9 drawImage×9 height=×9 setTransform×9 width=×9 createImageData×3 fillRect×3 imageSmoothingEnabled=×3 imageSmoothingQuality=×3 putImageData×3
+return {
+  T: 24,
+  bytes: 10031,
+  nmr: -1.31269264,
+  over: 0.183333333,
+  short: 3
+}
+
+## mix64lp
+ops 300  steps bd6a6d4f4315  all 460e4bf41c7e
+  lineWidth=×24 strokeStyle=×24 beginPath×19 fillStyle=×19 lineTo×17 moveTo×17 stroke×17 fillText×16 font=×16 lineJoin=×16 strokeText×16 textAlign=×16 textBaseline=×16 clearRect×9 drawImage×9 height=×9 setTransform×9 width=×9 setLineDash×4 createImageData×3 imageSmoothingEnabled=×3 imageSmoothingQuality=×3 putImageData×3 arc×2 fill×2 fillRect×2
+return {
+  T: 24,
+  bytes: 5015,
+  nmr: -1.31269264,
+  over: 0.203703704,
+  short: 2
+}
+
+## drums
+ops 301  steps 007432476baa  all b557929c850c
+  lineWidth=×24 strokeStyle=×24 beginPath×19 fillStyle=×19 lineTo×17 moveTo×17 stroke×17 fillText×16 font=×16 lineJoin=×16 strokeText×16 textAlign=×16 textBaseline=×16 clearRect×9 drawImage×9 height=×9 setTransform×9 width=×9 setLineDash×4 createImageData×3 fillRect×3 imageSmoothingEnabled=×3 imageSmoothingQuality=×3 putImageData×3 arc×2 fill×2
+return {
+  T: 24,
+  bytes: 7523,
+  nmr: 28.3749116,
+  over: 0.675595238,
+  short: 3
+}
+
+## coords
+ops 0  steps da39a3ee5e6b  all da39a3ee5e6b
+  
+return {
+  bottom: [144, 144, 130],
+  col: "#e25227",
+  f: [13421.7391, 13421.7391, 12447.5806],
+  time: [0, 0.483050847, 1],
+  y: [93.9319728, 93.9319728, 85.0113379]
+}
