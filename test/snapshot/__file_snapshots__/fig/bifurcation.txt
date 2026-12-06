@@ -20,7 +20,7 @@ return {
 }
 
 ## quartic
-ops 2179  steps 98968daf7969  all 706581791671
+ops 2179  steps 98968daf7969  all （環境で変わる）
   lineTo×1018 beginPath×294 fill×191 arc×190 moveTo×132 strokeStyle=×106 stroke×101 fillText×42 fillStyle=×17 textAlign=×16 textBaseline=×16 lineWidth=×12 font=×8 height=×5 setTransform×5 strokeRect×5 width=×5 fillRect×4 clip×2 rect×2 restore×2 save×2 setLineDash×2 drawImage×1 putImageData×1
 return {
   lam: -0.0505715291

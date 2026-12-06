@@ -9,6 +9,16 @@ import { dumpLog, installDom, log, logSummary, pin, resetLog, type Scenes, show,
 
 const loaders = import.meta.glob<{ default: () => Scenes }>('./figs/*.ts');
 
+/**
+ * 描く値が環境（OS）で変わる場面。V8 の `x ** n`（n が 2 以外）は Windows と Linux で最終桁が違い（x ** 2 と exp・sin・log などは同じ）、
+ * その差が、カオスの軌道（分岐図の quartic）や、溶ける境目のある反復計算（配線の発熱の line-melt）で画素の位置まで広がる。
+ * この場面は全体のハッシュを固定せず、呼び出しの数・手順・メソッドごとの回数と戻り値で固定する
+ */
+const ENV_DEPENDENT: Record<string, string[]> = {
+  bifurcation: ['quartic'],
+  'wire-heating': ['line-melt'],
+};
+
 /** 並べた順の shard 番目（0 始まり）から shards 個おきのツールを動かす */
 export function figSuite(shard: number, shards: number): void {
   installDom();
@@ -33,14 +43,8 @@ export function figSuite(shard: number, shards: number): void {
           pin();
           const ret = run();
           dumpLog(`${tool}-${name}`);
-          if ((tool === 'wire-heating' && name === 'line-melt') || (tool === 'bifurcation' && name === 'quartic'))
-            console.log(
-              log()
-                .lines.map((l, k) => `DUMP|${tool}|${name}|${k}|${l}`)
-                .join('\n'),
-            );
           const extra = ret === undefined ? '' : `\nreturn ${show(ret)}`;
-          parts.push(`## ${name}\n${logSummary(log().lines)}${extra}\n`);
+          parts.push(`## ${name}\n${logSummary(log().lines, ENV_DEPENDENT[tool]?.includes(name))}${extra}\n`);
         }
         await expect(parts.join('\n')).toMatchFileSnapshot(snapPath('fig', tool));
       });

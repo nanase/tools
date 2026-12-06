@@ -454,8 +454,11 @@ export function resetLog(): void {
 /** 大きさ（CSS の px）を持つ偽のキャンバス */
 export const canvas = (w: number, h: number): HTMLCanvasElement => new FakeCanvas(w, h) as unknown as HTMLCanvasElement;
 
-/** 記録の要約: 呼び出し数・手順だけのハッシュ・全体のハッシュ・メソッドごとの回数 */
-export function logSummary(lines = LOG.lines): string {
+/**
+ * 記録の要約: 呼び出し数・手順だけのハッシュ・全体のハッシュ・メソッドごとの回数。
+ * envDependent を true にすると、全体のハッシュを出さない（環境で値が変わる場面。fig-suite.ts の ENV_DEPENDENT）
+ */
+export function logSummary(lines = LOG.lines, envDependent = false): string {
   const count = new Map<string, number>();
   const names: string[] = [];
   for (const l of lines) {
@@ -468,7 +471,7 @@ export function logSummary(lines = LOG.lines): string {
     .sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))
     .map(([k, v]) => `${k}×${v}`)
     .join(' ');
-  return `ops ${lines.length}  steps ${sha(names.join(','))}  all ${sha(lines.join('\n'))}\n  ${hist}`;
+  return `ops ${lines.length}  steps ${sha(names.join(','))}  all ${envDependent ? '（環境で変わる）' : sha(lines.join('\n'))}\n  ${hist}`;
 }
 
 /**

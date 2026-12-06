@@ -23,7 +23,7 @@ return {
 }
 
 ## line-melt
-ops 7587  steps 3b0d8a1b2087  all 2982fab6d33f
+ops 7587  steps 3b0d8a1b2087  all （環境で変わる）
   fillStyle=×1576 fillRect×1292 lineTo×1016 beginPath×795 fill×690 arc×669 globalAlpha=×486 fillText×135 moveTo×128 strokeStyle=×110 stroke×108 lineWidth=×104 textAlign=×99 font=×65 textBaseline=×65 setLineDash×36 lineJoin=×30 strokeText×30 closePath×24 height=×24 width=×24 strokeRect×21 clearRect×18 setTransform×18 createImageData×6 drawImage×6 imageSmoothingEnabled=×6 putImageData×6
 return {
   I30: 5.65765554,
