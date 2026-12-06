@@ -1,7 +1,9 @@
 /**
- * 極と零点の試聴の出力を固定する。ワークレットを土台（worklet-scope.ts）で動かす
+ * 極と零点の試聴の出力を固定する。ワークレットを土台（worklet-scope.ts）で動かしたものと、
+ * 音を作る部分（filter.ts）を直接動かしたものが、ワークレットから切り出す前の出力と同じであること
  */
 import { beforeAll, describe, expect, it } from 'vitest';
+import { PzFilter, type PzMsg } from '../../src/tools/pole-zero/filter';
 import { pcmHash, rms } from './pcm';
 import { Worklet } from './worklet-scope';
 
@@ -19,7 +21,7 @@ const pole = (id: number, r: number, f: number) => ({
 const zeros = (id: number) => ({ id, c: [1, 0, -1, 0, 0] as [number, number, number, number, number] });
 
 /** 音源を替え、点を動かし、点を消し、発散させ、止める（メッセージは標本の番号ごと） */
-const SCRIPT: [number, unknown][] = [
+const SCRIPT: [number, PzMsg][] = [
   [0, { t: 'set', u: [pole(1, 0.98, 1000), zeros(2)], g: 0.05, on: true }],
   [128 * 60, { t: 'set', u: [pole(1, 0.95, 2500), zeros(2), pole(3, 0.9, 300)], g: 0.04, on: true }],
   [128 * 120, { t: 'src', s: 'saw', f: 220 }],
@@ -31,6 +33,7 @@ const SCRIPT: [number, unknown][] = [
   [128 * 280, { t: 'set', u: [], g: 1, on: true }],
 ];
 const N = 128 * 320;
+/** filter.ts へ切り出す前のワークレットの出力 */
 const HASH = 'bf4d8e38f52779c3';
 
 describe('極と零点', () => {
@@ -40,6 +43,15 @@ describe('極と零点', () => {
         for (const [at, m] of SCRIPT) if (at === f) w.send(m);
       });
     expect(rms(y)).toBeGreaterThan(1e-3);
+    expect(pcmHash(y)).toBe(HASH);
+  });
+  it('音を作る部分', () => {
+    const f = new PzFilter(FS),
+      y = new Float32Array(N);
+    for (let i = 0; i < N; i += 128) {
+      for (const [at, m] of SCRIPT) if (at === i) f.recv(m);
+      f.process(y.subarray(i, i + 128));
+    }
     expect(pcmHash(y)).toBe(HASH);
   });
 });
