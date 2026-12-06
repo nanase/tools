@@ -1,11 +1,11 @@
 ## earth
-ops 432  steps 86ec3903585c  all 07a9780e1d8b
-  lineTo×123 beginPath×34 moveTo×27 addColorStop×24 fill×22 closePath×20 fillText×15 textAlign=×15 fillStyle=×13 drawImage×12 putImageData×12 globalCompositeOperation=×10 stroke×9 font=×8 imageSmoothingEnabled=×8 lineWidth=×8 restore×8 save×8 arc×7 createImageData×7 strokeStyle=×7 fillStyle×6 createLinearGradient×5 imageSmoothingQuality=×5 height=×4 width=×4 clip×3 createRadialGradient×2 globalAlpha=×2 setLineDash×2 fillRect×1 strokeStyle×1
+ops 432  steps d4cc877e1816  all 07a9780e1d8b
+  lineTo×123 beginPath×34 moveTo×27 addColorStop×24 fill×22 closePath×20 fillStyle=×19 fillText×15 textAlign=×15 drawImage×12 putImageData×12 globalCompositeOperation=×10 stroke×9 font=×8 imageSmoothingEnabled=×8 lineWidth=×8 restore×8 save×8 strokeStyle=×8 arc×7 createImageData×7 createLinearGradient×5 imageSmoothingQuality=×5 height=×4 width=×4 clip×3 createRadialGradient×2 globalAlpha=×2 setLineDash×2 fillRect×1
 return {
   frames: 26,
   hi: 2548400000,
   kind: "breakup",
-  st: [0, 0, Infinity, Infinity, Infinity],
+  st: [0, 0.0121884108, Infinity, Infinity, Infinity],
   t: 0.598650506,
   views: [
     {
@@ -27,13 +27,13 @@ return {
 }
 
 ## moon
-ops 245  steps 3ceced5b1a02  all 0eb99be24975
-  lineTo×63 fillText×14 textAlign=×14 beginPath×12 drawImage×12 putImageData×12 globalCompositeOperation=×10 imageSmoothingEnabled=×8 restore×8 save×8 stroke×8 createImageData×7 fillStyle=×7 font=×7 lineWidth=×7 moveTo×7 strokeStyle=×7 arc×5 fillStyle×5 imageSmoothingQuality=×5 height=×4 width=×4 addColorStop×3 clip×3 globalAlpha=×2 createRadialGradient×1 fill×1 fillRect×1
+ops 245  steps 994bdd024585  all 0eb99be24975
+  lineTo×63 fillText×14 textAlign=×14 beginPath×12 drawImage×12 fillStyle=×12 putImageData×12 globalCompositeOperation=×10 imageSmoothingEnabled=×8 restore×8 save×8 stroke×8 createImageData×7 font=×7 lineWidth=×7 moveTo×7 strokeStyle=×7 arc×5 imageSmoothingQuality=×5 height=×4 width=×4 addColorStop×3 clip×3 globalAlpha=×2 createRadialGradient×1 fill×1 fillRect×1
 return {
   frames: 33,
   hi: 694800000,
   kind: "none",
-  st: [0, 0, Infinity, Infinity, Infinity],
+  st: [0, 0.685053874, Infinity, Infinity, Infinity],
   t: 22.3742203,
   views: [
     {
@@ -55,13 +55,13 @@ return {
 }
 
 ## water
-ops 345  steps 4f49ab1f6150  all beb564a31ef6
-  lineTo×66 beginPath×33 moveTo×26 addColorStop×24 fill×22 closePath×20 fillStyle=×13 drawImage×11 putImageData×11 font=×8 globalCompositeOperation=×8 imageSmoothingEnabled=×8 restore×8 save×8 stroke×8 arc×7 fillText×7 lineWidth=×7 textAlign=×7 createImageData×6 strokeStyle=×6 createLinearGradient×5 imageSmoothingQuality=×5 height=×4 width=×4 clip×3 createRadialGradient×2 fillStyle×2 globalAlpha=×2 setLineDash×2 fillRect×1 strokeStyle×1
+ops 345  steps eb588c035519  all beb564a31ef6
+  lineTo×66 beginPath×33 moveTo×26 addColorStop×24 fill×22 closePath×20 fillStyle=×15 drawImage×11 putImageData×11 font=×8 globalCompositeOperation=×8 imageSmoothingEnabled=×8 restore×8 save×8 stroke×8 arc×7 fillText×7 lineWidth=×7 strokeStyle=×7 textAlign=×7 createImageData×6 createLinearGradient×5 imageSmoothingQuality=×5 height=×4 width=×4 clip×3 createRadialGradient×2 globalAlpha=×2 setLineDash×2 fillRect×1
 return {
   frames: 41,
   hi: 2548400000,
   kind: "breakup",
-  st: [0, 0, Infinity, Infinity, Infinity],
+  st: [0, 0.0679579848, Infinity, Infinity, Infinity],
   t: 4.8667948,
   views: [
     {
@@ -83,8 +83,8 @@ return {
 }
 
 ## airburst
-ops 4  steps c1610a457b80  all 54874e5f457e
-  fillRect×1 fillStyle×1 height=×1 width=×1
+ops 4  steps b4224f7ed938  all 54874e5f457e
+  fillRect×1 fillStyle=×1 height=×1 width=×1
 return {
   frames: 0,
   kind: "airburst"

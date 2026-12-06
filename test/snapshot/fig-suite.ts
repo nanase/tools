@@ -12,7 +12,8 @@ const loaders = import.meta.glob<{ default: () => Scenes }>('./figs/*.ts');
 /** 並べた順の shard 番目（0 始まり）から shards 個おきのツールを動かす */
 export function figSuite(shard: number, shards: number): void {
   installDom();
-  /* 時計の図は getHours() など地方時で描く。時刻の固定（pin）は UTC の 03:00 なので、地方時を日本にそろえる */
+  /* 時計の図は getHours() など地方時で描く。時刻の固定（pin）は UTC の 03:00 なので、地方時を日本にそろえる。
+     process.env は forks のワーカー（vitest の既定）でだけ、ファイルごとに分かれる。threads にすると他のファイルへ漏れる */
   const tz = process.env.TZ;
   process.env.TZ = 'Asia/Tokyo';
   afterAll(() => {

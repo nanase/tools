@@ -1,6 +1,6 @@
 ## major-sine
-ops 1990  steps 99b1333e1fc8  all 1810868ee6f8
-  putImageData×1275 lineTo×220 beginPath×73 fillStyle=×67 strokeStyle=×51 stroke×42 moveTo×41 fillText×36 arc×32 fill×31 lineWidth=×25 strokeText×20 fillRect×17 fillStyle×16 font=×7 textAlign=×6 textBaseline=×6 drawImage×5 height=×4 setTransform×4 width=×4 clearRect×2 imageSmoothingEnabled=×2 lineJoin=×2 closePath×1 createImageData×1
+ops 1990  steps 18ee7a85e7a1  all 1810868ee6f8
+  putImageData×1275 lineTo×220 fillStyle=×83 beginPath×73 strokeStyle=×51 stroke×42 moveTo×41 fillText×36 arc×32 fill×31 lineWidth=×25 strokeText×20 fillRect×17 font=×7 textAlign=×6 textBaseline=×6 drawImage×5 height=×4 setTransform×4 width=×4 clearRect×2 imageSmoothingEnabled=×2 lineJoin=×2 closePath×1 createImageData×1
 return {
   cent: "−25",
   name: "A♯",
@@ -19,8 +19,8 @@ return {
 }
 
 ## seventh-strings-stepped
-ops 4056  steps 1db6e5d07151  all e676ee8de68b
-  putImageData×1275 lineTo×770 beginPath×596 stroke×591 moveTo×590 fillStyle=×41 fillText×36 lineWidth=×25 strokeStyle=×24 strokeText×20 fillRect×17 fillStyle×16 font=×7 arc×6 textAlign=×6 textBaseline=×6 drawImage×5 fill×5 height=×4 setTransform×4 width=×4 clearRect×2 imageSmoothingEnabled=×2 lineJoin=×2 closePath×1 createImageData×1
+ops 4056  steps 99560f5a385b  all e676ee8de68b
+  putImageData×1275 lineTo×770 beginPath×596 stroke×591 moveTo×590 fillStyle=×57 fillText×36 lineWidth=×25 strokeStyle=×24 strokeText×20 fillRect×17 font=×7 arc×6 textAlign=×6 textBaseline=×6 drawImage×5 fill×5 height=×4 setTransform×4 width=×4 clearRect×2 imageSmoothingEnabled=×2 lineJoin=×2 closePath×1 createImageData×1
 return {
   cent: "0",
   name: "D♯7",

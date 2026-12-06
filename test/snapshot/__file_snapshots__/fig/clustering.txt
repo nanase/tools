@@ -1,6 +1,6 @@
 ## 代表点ベース
-ops 11385  steps b11da6366967  all 1ceb0294e814
-  lineTo×3434 moveTo×3040 arc×2121 beginPath×640 fill×502 stroke×347 fillStyle×300 lineWidth=×263 strokeStyle=×263 fillStyle=×207 globalAlpha=×87 clearRect×48 setTransform×48 height=×19 width=×19 fillText×4 font=×4 lineJoin=×4 strokeText×4 textAlign=×4 textBaseline=×4 createImageData×3 drawImage×3 lineCap=×3 putImageData×3 restore×3 save×3 setLineDash×3 fillRect×1 strokeRect×1
+ops 11385  steps 9934b18f8b34  all 1ceb0294e814
+  lineTo×3434 moveTo×3040 arc×2121 beginPath×640 fillStyle=×507 fill×502 stroke×347 lineWidth=×263 strokeStyle=×263 globalAlpha=×87 clearRect×48 setTransform×48 height=×19 width=×19 fillText×4 font=×4 lineJoin=×4 strokeText×4 textAlign=×4 textBaseline=×4 createImageData×3 drawImage×3 lineCap=×3 putImageData×3 restore×3 save×3 setLineDash×3 fillRect×1 strokeRect×1
 return {
   bisect: {
     ari: 1,
@@ -171,8 +171,8 @@ return {
 }
 
 ## 分布ベース
-ops 3213  steps 408df539e06b  all 1b69354ada97
-  arc×720 beginPath×692 fill×602 fillStyle×600 moveTo×120 lineWidth=×94 ellipse×90 setLineDash×90 stroke×90 strokeStyle=×49 clearRect×12 setTransform×12 fillStyle=×6 fillText×4 font=×4 globalAlpha=×4 height=×4 lineJoin=×4 strokeText×4 textAlign=×4 textBaseline=×4 width=×4
+ops 3213  steps 7304f0da5674  all 1b69354ada97
+  arc×720 beginPath×692 fillStyle=×606 fill×602 moveTo×120 lineWidth=×94 ellipse×90 setLineDash×90 stroke×90 strokeStyle=×49 clearRect×12 setTransform×12 fillText×4 font=×4 globalAlpha=×4 height=×4 lineJoin=×4 strokeText×4 textAlign=×4 textBaseline=×4 width=×4
 return {
   gmm: {
     ari: 1,
@@ -266,8 +266,8 @@ return {
 }
 
 ## グリッドベース
-ops 1665  steps b432b7311713  all e901bef45cd7
-  moveTo×484 lineTo×438 arc×255 lineWidth=×97 strokeStyle=×97 strokeRect×77 fillRect×50 fillStyle×50 beginPath×23 stroke×20 fill×16 fillStyle=×16 globalAlpha=×10 clearRect×6 setTransform×6 lineCap=×4 restore×4 save×4 setLineDash×4 height=×2 width=×2
+ops 1665  steps c8d29f0398a8  all e901bef45cd7
+  moveTo×484 lineTo×438 arc×255 lineWidth=×97 strokeStyle=×97 strokeRect×77 fillStyle=×66 fillRect×50 beginPath×23 stroke×20 fill×16 globalAlpha=×10 clearRect×6 setTransform×6 lineCap=×4 restore×4 save×4 setLineDash×4 height=×2 width=×2
 return {
   clique: {
     ari: 0.798966044,

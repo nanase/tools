@@ -87,5 +87,5 @@ return [
 ]
 
 ## spec
-ops 55  steps 12a354002c71  all fc619ec6f1bb
-  fillRect×10 fillText×10 drawImage×6 font=×4 textAlign=×4 fillStyle×3 imageSmoothingEnabled=×3 putImageData×3 setTransform×3 textBaseline=×3 height=×2 width=×2 createImageData×1 fillStyle=×1
+ops 55  steps 273e947b5cc2  all fc619ec6f1bb
+  fillRect×10 fillText×10 drawImage×6 fillStyle=×4 font=×4 textAlign=×4 imageSmoothingEnabled=×3 putImageData×3 setTransform×3 textBaseline=×3 height=×2 width=×2 createImageData×1

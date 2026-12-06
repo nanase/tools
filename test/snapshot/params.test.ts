@@ -54,17 +54,16 @@ const S = (x: unknown): string => (typeof x === 'string' ? x : show(x));
 function rows(d: ParamDef): string {
   const list = attempt(() => valueList(d, 12)),
     L = Array.isArray(list) ? list : [];
-  const probes = [
-    d.min,
-    d.v,
-    d.max,
-    ...d.pre.map((p) => p[0]),
-    ...pick(L, 4),
-    (d.min + d.max) / 2,
-    d.min - Math.abs(d.max - d.min) * 0.1 || -1,
-    d.max + Math.abs(d.max - d.min) * 0.5 || 1,
-  ];
-  const values = [...new Set(probes.map((x) => Number(x.toPrecision(12))))].sort((a, b) => a - b).slice(0, 12);
+  /* 下限・上限・範囲外の上下の値は必ず入れる（確定する値の丸めを固定するため）。残りは 12 個に収まるよう間引く */
+  const span = Math.abs(d.max - d.min);
+  const must = [d.min, d.max, d.v, d.min - span * 0.1 || -1, d.max + span * 0.5 || 1];
+  const extra = [...d.pre.map((p) => p[0]), ...pick(L, 4), (d.min + d.max) / 2];
+  const uniq = (xs: number[]) => [...new Set(xs.map((x) => Number(x.toPrecision(12))))];
+  const need = uniq(must),
+    rest = uniq(extra).filter((x) => !need.includes(x));
+  const values = [...need, ...pick(rest, Math.max(0, 12 - need.length))]
+    .filter((x, i, a) => a.indexOf(x) === i)
+    .sort((a, b) => a - b);
   const f = formatter(d);
   const head = [
     `kind ${kindOf(d)}  range ${show([d.min, d.max, d.v])}  unit ${JSON.stringify(d.unit)}`,
@@ -95,12 +94,30 @@ function rows(d: ParamDef): string {
   return [...head, '  v | input | view | step | text | preview | fix | resolve', ...lines].join('\n');
 }
 
+/** ParamDef を 1 つも持たない params.ts。ここにない params.ts で定義が見つからなければ落ちる */
+const NO_DEFS = new Set([
+  'demosaic',
+  'fft',
+  'gif',
+  'image-corruption',
+  'jupiter',
+  'passive-combination',
+  'png',
+  'saturn',
+  'sunrise',
+  'wavelet',
+]);
+
 describe('params.ts の表記と確定する値', () => {
   for (const [path, load] of Object.entries(loaders)) {
     const tool = path.split('/')[4];
     it(tool, async () => {
       const defs = defsOf((await load()) as Record<string, unknown>);
-      if (!defs.length) return;
+      if (!defs.length) {
+        expect(NO_DEFS.has(tool), `${tool}: 定義が見つからない（ParamDef の形が変わった？）`).toBe(true);
+        return;
+      }
+      expect(NO_DEFS.has(tool), `${tool}: 定義があるので NO_DEFS から外す`).toBe(false);
       const text = defs.map(([p, d]) => `## ${p} (${d.k})\n${rows(d)}\n`).join('\n');
       await expect(text).toMatchFileSnapshot(snapPath('params', tool));
     });

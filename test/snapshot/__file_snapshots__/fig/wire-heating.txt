@@ -1,6 +1,6 @@
 ## line-dc
-ops 8019  steps 46b18ab21dab  all 8fef49b9b243
-  lineTo×1647 fillStyle×1449 fillRect×1290 beginPath×774 fill×687 arc×663 globalAlpha=×486 fillText×120 moveTo×111 fillStyle=×102 stroke×90 textAlign=×90 strokeStyle=×87 lineWidth=×81 font=×60 textBaseline=×60 lineJoin=×30 strokeText×30 closePath×24 height=×24 width=×24 clearRect×18 setTransform×18 strokeRect×18 setLineDash×12 createImageData×6 drawImage×6 imageSmoothingEnabled=×6 putImageData×6
+ops 8019  steps 387f2557662e  all 8fef49b9b243
+  lineTo×1647 fillStyle=×1551 fillRect×1290 beginPath×774 fill×687 arc×663 globalAlpha=×486 fillText×120 moveTo×111 stroke×90 textAlign=×90 strokeStyle=×87 lineWidth=×81 font=×60 textBaseline=×60 lineJoin=×30 strokeText×30 closePath×24 height=×24 width=×24 clearRect×18 setTransform×18 strokeRect×18 setLineDash×12 createImageData×6 drawImage×6 imageSmoothingEnabled=×6 putImageData×6
 return {
   I30: 4.64255233,
   Tss: 171.766113,
@@ -11,8 +11,8 @@ return {
 }
 
 ## line-ac-rect
-ops 9672  steps c409ef78c2af  all a72e0e415135
-  fillRect×2255 fillStyle×2229 lineTo×2015 beginPath×597 fill×504 globalAlpha=×486 arc×480 fillText×126 moveTo×119 fillStyle=×115 strokeStyle=×98 textAlign=×96 stroke×93 lineWidth=×92 font=×65 textBaseline=×65 lineJoin=×30 strokeText×30 closePath×24 height=×24 setLineDash×24 width=×24 strokeRect×21 clearRect×18 setTransform×18 createImageData×6 drawImage×6 imageSmoothingEnabled=×6 putImageData×6
+ops 9672  steps b5d261e4992f  all a72e0e415135
+  fillStyle=×2344 fillRect×2255 lineTo×2015 beginPath×597 fill×504 globalAlpha=×486 arc×480 fillText×126 moveTo×119 strokeStyle=×98 textAlign=×96 stroke×93 lineWidth=×92 font=×65 textBaseline=×65 lineJoin=×30 strokeText×30 closePath×24 height=×24 setLineDash×24 width=×24 strokeRect×21 clearRect×18 setTransform×18 createImageData×6 drawImage×6 imageSmoothingEnabled=×6 putImageData×6
 return {
   I30: 1.96121084,
   Tss: null,
@@ -23,8 +23,8 @@ return {
 }
 
 ## line-melt
-ops 7587  steps 0236658b6b1a  all 2982fab6d33f
-  fillStyle×1452 fillRect×1292 lineTo×1016 beginPath×795 fill×690 arc×669 globalAlpha=×486 fillText×135 moveTo×128 fillStyle=×124 strokeStyle=×110 stroke×108 lineWidth=×104 textAlign=×99 font=×65 textBaseline=×65 setLineDash×36 lineJoin=×30 strokeText×30 closePath×24 height=×24 width=×24 strokeRect×21 clearRect×18 setTransform×18 createImageData×6 drawImage×6 imageSmoothingEnabled=×6 putImageData×6
+ops 7587  steps 3b0d8a1b2087  all 2982fab6d33f
+  fillStyle=×1576 fillRect×1292 lineTo×1016 beginPath×795 fill×690 arc×669 globalAlpha=×486 fillText×135 moveTo×128 strokeStyle=×110 stroke×108 lineWidth=×104 textAlign=×99 font=×65 textBaseline=×65 setLineDash×36 lineJoin=×30 strokeText×30 closePath×24 height=×24 width=×24 strokeRect×21 clearRect×18 setTransform×18 createImageData×6 drawImage×6 imageSmoothingEnabled=×6 putImageData×6
 return {
   I30: 5.65765554,
   Tss: null,
@@ -35,8 +35,8 @@ return {
 }
 
 ## path
-ops 7145  steps 8d56fabecc1c  all d295da0f38b5
-  fillRect×1010 fillStyle×1000 beginPath×884 lineWidth=×690 stroke×664 lineTo×595 moveTo×595 strokeStyle×476 arc×289 fill×285 globalAlpha=×222 strokeStyle=×214 fillStyle=×84 strokeRect×19 fillText×16 font=×12 lineJoin=×12 strokeText×12 textAlign=×12 textBaseline=×12 lineCap=×10 height=×7 width=×7 clearRect×5 setTransform×5 createImageData×2 drawImage×2 imageSmoothingEnabled=×2 putImageData×2
+ops 7145  steps c01e4b4bef51  all d295da0f38b5
+  fillStyle=×1084 fillRect×1010 beginPath×884 lineWidth=×690 strokeStyle=×690 stroke×664 lineTo×595 moveTo×595 arc×289 fill×285 globalAlpha=×222 strokeRect×19 fillText×16 font=×12 lineJoin=×12 strokeText×12 textAlign=×12 textBaseline=×12 lineCap=×10 height=×7 width=×7 clearRect×5 setTransform×5 createImageData×2 drawImage×2 imageSmoothingEnabled=×2 putImageData×2
 return {
   box: {
     s: 380,
@@ -49,8 +49,8 @@ return {
 }
 
 ## board-neck
-ops 4258  steps 411916bb2af8  all acf53986c621
-  lineTo×1378 moveTo×1214 fillRect×618 fillStyle×618 fillText×50 textAlign=×50 beginPath×44 stroke×44 strokeStyle=×40 lineWidth=×38 textBaseline=×32 font=×24 fillStyle=×20 lineJoin=×14 strokeText×14 height=×9 width=×9 clearRect×8 setTransform×8 strokeRect×6 createImageData×4 drawImage×4 imageSmoothingEnabled=×4 putImageData×4 arc×2 strokeStyle×2
+ops 4258  steps 6b60a96beb10  all acf53986c621
+  lineTo×1378 moveTo×1214 fillStyle=×638 fillRect×618 fillText×50 textAlign=×50 beginPath×44 stroke×44 strokeStyle=×42 lineWidth=×38 textBaseline=×32 font=×24 lineJoin=×14 strokeText×14 height=×9 width=×9 clearRect×8 setTransform×8 strokeRect×6 createImageData×4 drawImage×4 imageSmoothingEnabled=×4 putImageData×4 arc×2
 return {
   cell: [23, 18],
   frames: 20,
@@ -61,8 +61,8 @@ return {
 }
 
 ## board-meander
-ops 8074  steps 7a807a06c80f  all 75e2ddde086a
-  lineTo×3298 moveTo×3110 fillRect×618 fillStyle×618 fillText×50 textAlign=×50 beginPath×44 stroke×44 strokeStyle=×40 lineWidth=×38 textBaseline=×32 font=×24 fillStyle=×20 lineJoin=×14 strokeText×14 height=×9 width=×9 clearRect×8 setTransform×8 strokeRect×6 createImageData×4 drawImage×4 imageSmoothingEnabled=×4 putImageData×4 arc×2 strokeStyle×2
+ops 8074  steps 48b6a7d6b022  all 75e2ddde086a
+  lineTo×3298 moveTo×3110 fillStyle=×638 fillRect×618 fillText×50 textAlign=×50 beginPath×44 stroke×44 strokeStyle=×42 lineWidth=×38 textBaseline=×32 font=×24 lineJoin=×14 strokeText×14 height=×9 width=×9 clearRect×8 setTransform×8 strokeRect×6 createImageData×4 drawImage×4 imageSmoothingEnabled=×4 putImageData×4 arc×2
 return {
   cell: [23, 18],
   frames: 20,

@@ -60,7 +60,7 @@ function summary(a: ArrayLike<number>, name: string): string {
     s = 0,
     s2 = 0,
     am = 0;
-  for (let i = 0; i < n; i++) am = Math.max(am, Math.abs(a[i]) || 0);
+  for (let i = 0; i < n; i++) if (Number.isFinite(a[i])) am = Math.max(am, Math.abs(a[i]));
   const floor = am * REL_FLOOR;
   const vals: number[] = new Array(n);
   for (let i = 0; i < n; i++) {
@@ -98,7 +98,7 @@ export function show(v: unknown, indent = 0, seen = new Set<unknown>()): string 
     const name = Array.isArray(v) ? 'Array' : (v as object).constructor.name;
     if (v.length <= 24) {
       let am = 0;
-      for (let i = 0; i < v.length; i++) am = Math.max(am, Math.abs(v[i]) || 0);
+      for (let i = 0; i < v.length; i++) if (Number.isFinite(v[i])) am = Math.max(am, Math.abs(v[i]));
       const f = am * REL_FLOOR;
       return `[${Array.from(v as ArrayLike<number>, (x) => numStr(x, f)).join(', ')}]`;
     }
@@ -459,8 +459,8 @@ export function logSummary(lines = LOG.lines): string {
   const count = new Map<string, number>();
   const names: string[] = [];
   for (const l of lines) {
-    const m = /^(?:c\d+\.|canvas#\d+\.|gradient#\d+\.)([A-Za-z]+)/.exec(l);
-    const nm = m ? (l.includes('=') && !l.includes('(') ? `${m[1]}=` : m[1]) : l.slice(0, 12);
+    const m = /^(?:c\d+\.|canvas#\d+\.|gradient#\d+\.)([A-Za-z]+)([=(])/.exec(l);
+    const nm = m ? (m[2] === '=' ? `${m[1]}=` : m[1]) : l.slice(0, 12);
     names.push(nm);
     count.set(nm, (count.get(nm) ?? 0) + 1);
   }
