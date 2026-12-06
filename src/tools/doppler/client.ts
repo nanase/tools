@@ -5,6 +5,7 @@
  */
 import { absorption, soundSpeed } from '../../lib/air';
 import { Choice } from '../../lib/choice';
+import { perfNow } from '../../lib/clock';
 import { $ } from '../../lib/dom';
 import { minus } from '../../lib/format';
 import { onPick, pickAct } from '../../lib/gesture';
@@ -73,7 +74,7 @@ let xs = 0,
   lx = 0,
   ly = dist,
   drag: 's' | 'l' | null = null,
-  /** 図の時刻 [s]（performance の時計） */
+  /** 図の時刻 [s]（perfNow の時計） */
   simT = 0,
   /** 図の左右の端 [m]、音源が右の端で折り返す所と左で現れる所 [m]（どちらも図の外） */
   half = 160,
@@ -99,9 +100,9 @@ let sLaw: Law = { x0: -160, t0: 0, v: 0 },
   /** 音へ送った折り返しの節目の時刻（同じ節目を 2 度送らない） */
   sentS = 0,
   sentL = 0,
-  /** performance の時計と AudioContext の時計の差 [s] */
+  /** perfNow の時計と AudioContext の時計の差 [s] */
   off = 0;
-const clock = () => performance.now() / 1000;
+const clock = () => perfNow() / 1000;
 /** x を a〜b に折り返す */
 const wrapX = (x: number, a: number, b: number) => a + ((((x - a) % (b - a)) + (b - a)) % (b - a));
 const sAt = (t: number) => (sLaw.v ? wrapX(sLaw.x0 + sLaw.v * (t - sLaw.t0), L0, L) : sLaw.x0);

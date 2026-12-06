@@ -5,6 +5,7 @@
  * 速さから決めた回転数で鳴らす。全画面では設定を図の隅の浮かぶ枠へ移す
  */
 import { Choice } from '../../lib/choice';
+import { perfNow } from '../../lib/clock';
 import { $, $$ } from '../../lib/dom';
 import { initFullscreen } from '../../lib/fullscreen';
 import { RM } from '../../lib/motion';
@@ -106,7 +107,7 @@ function fitTo(c: HTMLCanvasElement, k: number): void {
 /* ---------- 描画のループ ---------- */
 let dirty = true,
   visible = true,
-  last = performance.now();
+  last = perfNow();
 new IntersectionObserver(([e]) => {
   visible = e.isIntersecting;
 }).observe(view);

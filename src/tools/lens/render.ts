@@ -2,6 +2,7 @@
  * WebGL2 の描画: 浮動小数点のテクスチャ 2 枚を交互に使って光線の和をためていき、表示の画面に平均を出す。
  * 設定が変わったらやり直す。操作している間は解像度を下げ、止まったら全解像度で目標の本数までためる
  */
+import { perfNow } from '../../lib/clock';
 import { programReady, startProgram } from '../../lib/gl-program';
 import { DISPLAY_FRAG, traceFrag, VERT } from './shader';
 import { placeholder, type Raw, type Sky } from './sky-tex';
@@ -220,7 +221,7 @@ export class Renderer {
     this.lens = lens;
     this.vw = vw;
     this.samples = 0;
-    this.lastChange = performance.now();
+    this.lastChange = perfNow();
     this.kick();
   }
 
@@ -241,7 +242,7 @@ export class Renderer {
     const wait = !this.traceProg(this.lens.ns) || !this.disp;
     this.onWait?.(wait);
     if (wait) return;
-    const busy = performance.now() - this.lastChange < IDLE_MS;
+    const busy = perfNow() - this.lastChange < IDLE_MS;
     const sc = busy ? LOW : 1;
     if (sc !== this.scale) {
       /* 画素の数が変わるぶん、1 回の本数も変える */

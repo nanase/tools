@@ -3,6 +3,7 @@
  * 星の表と星座は public/proper-motion/ から読む（scripts/proper-motion.ts が作る）
  */
 import type { Vec3 } from '../../lib/astro/vec';
+import { perfNow } from '../../lib/clock';
 import { $, $$, esc } from '../../lib/dom';
 import { initFullscreen } from '../../lib/fullscreen';
 import { store, stored } from '../../lib/store';
@@ -484,7 +485,7 @@ function syncTexts(): void {
 let fly: { t0: number; a: Look; b: Look } | null = null;
 function flyTo(b: Look): void {
   const d = ((((b.ra - st.look.ra) % 360) + 540) % 360) - 180;
-  fly = { t0: performance.now(), a: { ...st.look }, b: { ...b, ra: st.look.ra + d } };
+  fly = { t0: perfNow(), a: { ...st.look }, b: { ...b, ra: st.look.ra + d } };
   dirty = true;
 }
 function groupLook(key: string): Look | null {
@@ -711,7 +712,7 @@ cv.addEventListener('pointerleave', () => {
 });
 
 /* ---------- 毎コマ ---------- */
-let last = performance.now();
+let last = perfNow();
 function frame(t: number): void {
   const dt = Math.min(0.1, (t - last) / 1000);
   last = t;

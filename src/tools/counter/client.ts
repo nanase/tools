@@ -3,6 +3,7 @@
  * 速さを変えると、点滅を目で追える最も速い段から下の 6 段へ波形を移す。ランプの列の段を押すと、その段が 6 段に入る速さにする。
  * スピーカーのボタンで段ごとの音を鳴らす
  */
+import { nowDate, perfNow } from '../../lib/clock';
 import { $ } from '../../lib/dom';
 import { ParamGroup } from '../../lib/param';
 import { autoPause, handheld } from '../../lib/pause';
@@ -18,14 +19,14 @@ const host = $('#ct-fig'),
   mute = $<HTMLButtonElement>('#ct-mute');
 const view = new FigView(host),
   snd = new StageAudio();
-const st = { t: fromDate(new Date()), sp: 1, W: 0 };
+const st = { t: fromDate(nowDate()), sp: 1, W: 0 };
 
 /* ---------- 図 ---------- */
 function build(): void {
   const W = Math.max(300, Math.floor(host.clientWidth));
   st.W = W;
   view.build(W, st.sp, snd.on);
-  view.paint(st.t, performance.now());
+  view.paint(st.t, perfNow());
 }
 function sndChanged(): void {
   view.setSnd(snd.on);
@@ -49,11 +50,11 @@ const pg = new ParamGroup<Key>([SPEED, VOL], (v, k) => {
 
 $('#ct-jump').addEventListener('click', () => {
   st.t = beforeMidnight(st.sp);
-  view.paint(st.t, performance.now());
+  view.paint(st.t, perfNow());
 });
 $('#ct-now').addEventListener('click', () => {
-  st.t = fromDate(new Date());
-  view.paint(st.t, performance.now());
+  st.t = fromDate(nowDate());
+  view.paint(st.t, perfNow());
 });
 mute.addEventListener('click', () => {
   snd.stop();
@@ -109,7 +110,7 @@ autoPause(
 );
 
 /* ---------- 時計を進める ---------- */
-let last = performance.now();
+let last = perfNow();
 function tick(now: number): void {
   const dt = Math.max(0, (now - last) / 1000);
   last = now;

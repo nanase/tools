@@ -4,6 +4,7 @@
  * 表示は 単独・比較（決まりか手法を並べる）・一覧（1 つの図と、式ごとの表）の 3 つ
  */
 import { Choice } from '../../lib/choice';
+import { perfNow } from '../../lib/clock';
 import { $, $$ } from '../../lib/dom';
 import { RM } from '../../lib/motion';
 import { ParamGroup } from '../../lib/param';
@@ -131,7 +132,7 @@ function setPlay(on: boolean): void {
   b.setAttribute('aria-label', t);
   if (on) {
     audio.ready();
-    last = performance.now();
+    last = perfNow();
     kick();
   }
   syncStatus();

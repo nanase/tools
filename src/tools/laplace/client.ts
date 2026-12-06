@@ -5,6 +5,7 @@
  * 色は z 変換にそろえる: 点 s と極は ch1、波は ch2、式の項を指した所は warn
  */
 import { bindEq, initChapterNav } from '../../lib/chapter-page';
+import { perfNow } from '../../lib/clock';
 import { initToolPage } from '../../lib/tool-page';
 import { areaAll, areaCum, C, type Cx, H, h, RANGE, reWave, snap } from './math';
 
@@ -1158,7 +1159,7 @@ initChapterNav(root, { key: 'lap:view' });
 new MutationObserver(recolor).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolor);
 if (document.fonts) document.fonts.ready.then(recolor);
-let last = performance.now();
+let last = perfNow();
 function loop(now: number): void {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;

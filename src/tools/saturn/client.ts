@@ -5,6 +5,7 @@
 import { calToJd, jdToCal } from '../../lib/astro/time';
 import { dot, len, mul, sub, unit, type Vec3 } from '../../lib/astro/vec';
 import { Choice } from '../../lib/choice';
+import { epochNow, perfNow } from '../../lib/clock';
 import { DatePicker } from '../../lib/date-picker';
 import { dateTimeToJd, secOfDay, toDateTime } from '../../lib/date-picker-core';
 import { $, esc } from '../../lib/dom';
@@ -54,7 +55,7 @@ const txt = (id: string, s: string) => {
 };
 const minus = (s: string) => s.replace(/-/g, '−');
 const signed = (v: number, d = 1) => `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(d)}`;
-const nowJd = () => Date.now() / 86400000 + 2440587.5;
+const nowJd = () => epochNow() / 86400000 + 2440587.5;
 const wrap = (v: number) => ((v % 360) + 360) % 360;
 const wrap180 = (v: number) => wrap(v + 180) - 180;
 
@@ -694,8 +695,8 @@ async function loadTilt(): Promise<void> {
   const pts: TiltPoint[] = [];
   let t = TILT_J0;
   while (t <= TILT_J1) {
-    const stop1 = performance.now() + 8;
-    while (t <= TILT_J1 && performance.now() < stop1) {
+    const stop1 = perfNow() + 8;
+    while (t <= TILT_J1 && perfNow() < stop1) {
       pts.push(tiltAt(t));
       t += 15;
     }
@@ -834,7 +835,7 @@ $('#play').addEventListener('click', () => {
   if (playing) return stop();
   setLive(false);
   playing = true;
-  last = performance.now();
+  last = perfNow();
   $('#play').setAttribute('aria-pressed', 'true');
   later();
 });

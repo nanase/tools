@@ -5,6 +5,7 @@
 import { calToJd, jdToCal } from '../../lib/astro/time';
 import { dot, len, mul, sub, unit, type Vec3 } from '../../lib/astro/vec';
 import { Choice } from '../../lib/choice';
+import { epochNow, perfNow } from '../../lib/clock';
 import { DatePicker } from '../../lib/date-picker';
 import { dateTimeToJd, secOfDay, toDateTime } from '../../lib/date-picker-core';
 import { $, esc } from '../../lib/dom';
@@ -70,7 +71,7 @@ const txt = (id: string, s: string) => {
   if (e && e.textContent !== s) e.textContent = s;
 };
 const minus = (s: string) => s.replace(/-/g, '−');
-const nowJd = () => Date.now() / 86400000 + 2440587.5;
+const nowJd = () => epochNow() / 86400000 + 2440587.5;
 const wrap = (v: number) => ((v % 360) + 360) % 360;
 const wrap180 = (v: number) => wrap(v + 180) - 180;
 
@@ -823,7 +824,7 @@ $('#play').addEventListener('click', () => {
   if (playing) return stop();
   setLive(false);
   playing = true;
-  last = performance.now();
+  last = perfNow();
   $('#play').setAttribute('aria-pressed', 'true');
   later();
 });

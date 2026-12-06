@@ -5,6 +5,7 @@
  * 濃さは回数 n を 1 − exp(−n/s) にした値で、周期の点は濃く、カオスの帯は薄い。軌道ごとに濃さにしてから平均するので、
  * 周期の点の線は太らず、画素にかかる割合の濃さになる
  */
+import { perfNow } from '../../lib/clock';
 import { type MapDef, Walker } from './map';
 import type { View } from './params';
 
@@ -52,7 +53,7 @@ export class Density {
     return this.passes >= PASSES;
   }
 
-  /** 時刻 until [ms]（performance.now()）まで列を計算する。回が 1 つ終わったら true */
+  /** 時刻 until [ms]（perfNow()）まで列を計算する。回が 1 つ終わったら true */
   work(until: number): boolean {
     const { W, v } = this,
       u = offset(this.passes);
@@ -63,7 +64,7 @@ export class Density {
         this.passes++;
         return true;
       }
-      if ((this.col & 7) === 0 && performance.now() >= until) return false;
+      if ((this.col & 7) === 0 && perfNow() >= until) return false;
     }
     return false;
   }

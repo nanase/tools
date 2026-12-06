@@ -3,6 +3,7 @@
  * 計算の途中で再生すると、できたコマまで進んで続きを待つ
  */
 import { Choice } from '../../lib/choice';
+import { perfNow } from '../../lib/clock';
 import { $, $$ } from '../../lib/dom';
 import { initFullscreen } from '../../lib/fullscreen';
 import { RM } from '../../lib/motion';
@@ -79,7 +80,7 @@ function start(): void {
   dirty = true;
   showOut();
   if (pl.e.kind === 'airburst') return;
-  t0 = performance.now();
+  t0 = perfNow();
   const r = run,
     w = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
   worker = w;
@@ -94,7 +95,7 @@ function start(): void {
       analyze(r);
     } else {
       r.res = m.r;
-      r.secs = (performance.now() - t0) / 1000;
+      r.secs = (perfNow() - t0) / 1000;
       analyze(r);
       w.terminate();
       worker = null;

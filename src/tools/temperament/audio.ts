@@ -2,6 +2,7 @@
  * 和音の音: 部分音ごとの正弦波を足す（Web Audio の OscillatorNode）。すべての部分音を同じ時刻に位相 0 で始めるので、
  * うなりの包絡は鳴り始め（start の戻り値）で最大になる。オルガンと正弦波は鳴らし続け、ピアノは部分音ごとに減衰する
  */
+import { perfNow } from '../../lib/clock';
 import { type Note, type Timbre, tauOf } from './tem';
 
 /** 鳴らし直すときに前の音を消す時間 [s] */
@@ -45,7 +46,7 @@ export class Synth {
 
   /**
    * notes の部分音を鳴らす。音量 vol [dB] は、全部分音の振幅の和（波形の最大）を 0 dB にした大きさ。
-   * 戻り値は鳴り始めの時刻（performance.now() の目盛り [ms]）
+   * 戻り値は鳴り始めの時刻（perfNow() の目盛り [ms]）
    */
   start(notes: readonly Note[], tb: Timbre, vol: number): number {
     const c = this.context(),
@@ -75,6 +76,6 @@ export class Synth {
       }
       this.vs.push({ g, o: os });
     }
-    return performance.now() + (t - c.currentTime) * 1000;
+    return perfNow() + (t - c.currentTime) * 1000;
   }
 }

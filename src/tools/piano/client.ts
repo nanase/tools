@@ -3,6 +3,7 @@
  * 音の波形・音。鍵や弦を押すとその鍵を打ち、離すとダンパーが下りる。曲の演奏は先の音を少しずつ予約する
  */
 import { Choice } from '../../lib/choice';
+import { perfNow } from '../../lib/clock';
 import { $ } from '../../lib/dom';
 import { fmt, fmtR, minus, plain, ro } from '../../lib/format';
 import { logMap, MidiBox, pedalOn, type Touch, touchOf } from '../../lib/midi';
@@ -154,7 +155,7 @@ piece.addEventListener('change', (e) => {
 /** 数値の入力（保存する） */
 const V = { vel: VEL.v, uni: UNI.v, h: THICK.v, dist: DIST.v, tempo: 100 };
 const audio = new PianoAudio();
-const nowS = () => performance.now() / 1000;
+const nowS = () => perfNow() / 1000;
 
 /* ---------- 鍵盤と弦 ---------- */
 const keys = new Keys($<SVGSVGElement>('#kbd'), {

@@ -3,6 +3,7 @@
  * 離すと時刻を逆に戻して止まっている絵へ帰る。1 周より長く動かしたときは、1 周で割った余りの分だけ戻す。
  * 図柄の式（lib/card-art.ts）は、初めて乗せたときに読み込む。動きを減らす設定では動かさない
  */
+import { perfNow } from '../lib/clock';
 import { $$ } from '../lib/dom';
 import { RM } from '../lib/motion';
 
@@ -37,7 +38,7 @@ function timeOf(m: Live, now: number): number | null {
 }
 
 function step(now: number, A: Arts['ART']): void {
-  tick = performance.now();
+  tick = perfNow();
   for (const [svg, m] of live) {
     const t = timeOf(m, now);
     if (t === null) {
@@ -50,9 +51,9 @@ function step(now: number, A: Arts['ART']): void {
 
 /** 描画を予約する。予約したまま描画が届かなくなっていたら（画面が隠れた間に落ちたなど）予約し直す */
 function kick(A: Arts['ART']): void {
-  if (!live.size || (raf && performance.now() - tick < 250)) return;
+  if (!live.size || (raf && perfNow() - tick < 250)) return;
   if (raf) cancelAnimationFrame(raf);
-  tick = performance.now();
+  tick = perfNow();
   raf = requestAnimationFrame((n) => step(n, A));
 }
 
@@ -60,7 +61,7 @@ export function play(svg: SVGSVGElement): void {
   if (RM.matches) return;
   if (!still.has(svg)) still.set(svg, svg.innerHTML);
   const m = live.get(svg),
-    now = performance.now();
+    now = perfNow();
   /* 戻している途中なら、その時刻から進め直す */
   live.set(svg, { at: now, t1: m ? (timeOf(m, now) ?? 0) : 0, back: 0 });
   arts ??= import('../lib/card-art');
@@ -73,7 +74,7 @@ export function play(svg: SVGSVGElement): void {
 export function stop(svg: SVGSVGElement): void {
   const m = live.get(svg);
   if (!m || m.back) return;
-  const now = performance.now(),
+  const now = perfNow(),
     t = timeOf(m, now) ?? 0,
     /* t と t + 1 周は同じ絵なので、余りへ移しても見た目は変わらない */
     loop = lib?.LOOP[svg.dataset.art ?? ''],

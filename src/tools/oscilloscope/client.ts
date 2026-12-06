@@ -3,6 +3,7 @@
  * 毎フレーム直近 NB 点を受け取り、トリガの位置を探して表示窓に描く
  */
 import { Choice } from '../../lib/choice';
+import { perfNow } from '../../lib/clock';
 import { $ } from '../../lib/dom';
 import { fmt, fmtR, minus, ro } from '../../lib/format';
 import { ParamGroup } from '../../lib/param';
@@ -48,7 +49,7 @@ const O = {
   ch2: true,
   /** トリガの状態（表示窓の右上） */
   st: 'AUTO',
-  /** トリガレベルの線を出しておく時刻（performance.now） */
+  /** トリガレベルの線を出しておく時刻（perfNow） */
   lvT: 0,
   drag: false,
   /** カーソルの位置（表示窓の x）。外なら null */
@@ -70,7 +71,7 @@ const g = new ParamGroup<Key>(PARAMS, (v, k) => {
   O.hd = v.hd;
   O.vd = v.vd;
   O.lv = v.tl;
-  if (k === 'tl') O.lvT = performance.now() + 1500;
+  if (k === 'tl') O.lvT = perfNow() + 1500;
   labels();
 });
 const choice = <V extends string>(k: string, fn: (v: V) => void) => new Choice<V>($(`#p-${k}`), fn);

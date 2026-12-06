@@ -5,6 +5,7 @@
  * 押したときに弁を開いた管を覚えておいて、その管の弁を閉じる
  */
 import { Choice } from '../../lib/choice';
+import { perfNow } from '../../lib/clock';
 import { $, $$ } from '../../lib/dom';
 import { fmt, fmtR, minus, plain, ro } from '../../lib/format';
 import { MidiBox } from '../../lib/midi';
@@ -153,7 +154,7 @@ piece.addEventListener('change', (e) => {
 
 const V = { wind: WIND.v, dist: DIST.v, tempo: 100 };
 const audio = new OrganAudio();
-const nowS = () => performance.now() / 1000;
+const nowS = () => perfNow() / 1000;
 
 /* ---------- ストップとカプラー ---------- */
 const stopBtns = $$<HTMLButtonElement>('button.stop');

@@ -3,6 +3,7 @@
  * 進み具合 pos（バタフライの数）は再生（requestAnimationFrame）・帯のドラッグ・キーで動かす
  */
 import { Choice } from '../../lib/choice';
+import { perfNow } from '../../lib/clock';
 import { $ } from '../../lib/dom';
 import { RM } from '../../lib/motion';
 import { reserveHeight } from '../../lib/reserve';
@@ -217,7 +218,7 @@ function setRun(on: boolean): void {
   pp.title = on ? '一時停止' : '再生';
   pp.setAttribute('aria-label', on ? '一時停止' : '再生');
   if (on && !raf) {
-    last = performance.now();
+    last = perfNow();
     raf = requestAnimationFrame(loop);
   }
 }

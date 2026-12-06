@@ -4,6 +4,7 @@
  * 離すと完成した絵へ戻す。タッチでは押すと 1 周だけ動かす。動きを減らす設定では動かさない。
  * コマ送り（1 秒に 12 回）で描き、カードの図柄と動きの手触りをそろえる
  */
+import { perfNow } from './clock';
 import { RM } from './motion';
 
 /** k は 0〜1 の進み。1 が完成した絵 */
@@ -65,7 +66,7 @@ export function mountHowAnim(host: HTMLElement, figs: readonly HowFig[], o: HowA
   };
   const start = (s: Card, loop: boolean): void => {
     if (RM.matches) return;
-    s.t0 = performance.now();
+    s.t0 = perfNow();
     s.loop = loop;
     paint(s, 0);
     if (!raf) raf = requestAnimationFrame(tick);

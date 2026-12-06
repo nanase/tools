@@ -3,6 +3,7 @@
  * 部品を動かすと足し込みをやり直す。部品の並びはブラウザに保存する
  */
 import { Choice } from '../../lib/choice';
+import { perfNow } from '../../lib/clock';
 import { $, $$ } from '../../lib/dom';
 import { initFullscreen } from '../../lib/fullscreen';
 import { ParamGroup } from '../../lib/param';
@@ -133,7 +134,7 @@ function pass(budget: number): void {
   }
   const srcs = parts.filter((o) => isSource(o.t));
   if (!srcs.length || light.passes >= 600) return;
-  const t0 = performance.now(),
+  const t0 = perfNow(),
     k = view.S * view.dpr,
     hw = 0.6 * view.dpr,
     X = (x: number) => (x * view.S + view.cssW / 2) * view.dpr,
@@ -149,7 +150,7 @@ function pass(budget: number): void {
     light.passes++;
     light.rays += N * srcs.length;
     redraw = true;
-  } while (performance.now() - t0 < budget && light.passes < 600);
+  } while (perfNow() - t0 < budget && light.passes < 600);
 }
 
 const nEl = $('#pl-n');

@@ -5,6 +5,7 @@
  * 波形と指板は、音を出すまで空のままにする（演奏を始める前に動いて見えないように）
  */
 import { Choice } from '../../lib/choice';
+import { perfNow } from '../../lib/clock';
 import { $, $$ } from '../../lib/dom';
 import { MidiBox, touchOf } from '../../lib/midi';
 import { ParamGroup } from '../../lib/param';
@@ -560,7 +561,7 @@ audio.onSnap = (s) => {
 /** 写しを受ける。弾いた弦には指板に輪を出す */
 function took(s: Snap): void {
   S.snap = s;
-  const now = performance.now();
+  const now = perfNow();
   for (const p of s.plucks) flash.push({ si: p.si, fr: p.fret, at: now });
 }
 

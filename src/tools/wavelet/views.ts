@@ -2,6 +2,7 @@
  * 5 同じことを 256 点で: 分解を段ごとに（Mallat の算法を動かす）
  */
 import { Choice } from '../../lib/choice';
+import { perfNow } from '../../lib/clock';
 import { $ } from '../../lib/dom';
 import { RM } from '../../lib/motion';
 import { analyze, bank, type Wav } from './dwt';
@@ -129,7 +130,7 @@ export function initSteps(): void {
       S.k = 0;
     }
     S.run = !S.run;
-    last = performance.now();
+    last = perfNow();
     if (S.run && S.k === 0) S.k = 1e-6;
     draw();
     if (S.run) requestAnimationFrame(tick);

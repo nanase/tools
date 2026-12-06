@@ -2,6 +2,7 @@
  * 鍵盤を押している間だけ進める、その場の計算。押す・離すを力の曲線（Hirschkorn の実験の力）に写して、
  * 計算した動きを Run と同じ形で記録する。弾き終えたら toRun() を段階の絵と再生に渡せる
  */
+import { perfNow } from '../../lib/clock';
 import { CONTACTS } from './geom';
 import { Action } from './model';
 import { at, DT, EVERY, FF, FP, FRAME, fnAt, gapAt, type Run } from './sim';
@@ -131,7 +132,7 @@ export class LiveAction {
   }
 
   /**
-   * 計算を t [s] 進める。until（performance.now の時刻）を過ぎたら残りは捨てる（重い端末では実時間より遅くなるだけ）
+   * 計算を t [s] 進める。until（perfNow の時刻）を過ぎたら残りは捨てる（重い端末では実時間より遅くなるだけ）
    */
   advance(t: number, until = Infinity): void {
     if (this.done || this.held) return;
@@ -140,7 +141,7 @@ export class LiveAction {
     this.carry -= steps * DT;
     for (; steps > 0 && !this.done && !this.held; steps--) {
       this.stepOnce();
-      if (steps % 64 === 0 && performance.now() > until) {
+      if (steps % 64 === 0 && perfNow() > until) {
         this.carry = 0;
         break;
       }

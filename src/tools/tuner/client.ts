@@ -4,6 +4,7 @@
  * 推定と描画は毎フレーム（推定が重い端末では間引く）
  */
 import { Choice } from '../../lib/choice';
+import { perfNow } from '../../lib/clock';
 import { $, $$, esc } from '../../lib/dom';
 import { fmtR } from '../../lib/format';
 import { ParamGroup } from '../../lib/param';
@@ -480,7 +481,7 @@ function render(now: number, dt: number): void {
 
 /* 測定と入力の行（数値の文字は 10 回/s） */
 function measure(): void {
-  const hold = !!rd && performance.now() - seen < 1500;
+  const hold = !!rd && perfNow() - seen < 1500;
   txt($('#o-f'), hold && rd ? hz(rd.f) : '—');
   txt($('#o-fn'), hold && rd ? `${noteText(rd.tgt + S.tr, nameOpts())} ${sg(cs)} セント` : '');
   txt($('#o-ft'), hold && rd ? hz(rd.ft) : '—');
@@ -507,7 +508,7 @@ function measure(): void {
 }
 
 /* ---------- 毎フレーム ---------- */
-let prev = performance.now(),
+let prev = perfNow(),
   lastMeas = 0;
 function loop(now: number): void {
   const dt = Math.min(0.1, (now - prev) / 1000);
@@ -522,9 +523,9 @@ function loop(now: number): void {
     strobeFeed();
     /* 推定は毎フレーム。1 回が重い端末では、かかった時間の 3 倍は空ける */
     if (now - lastAna >= Math.max(12, 3 * cost)) {
-      const t0 = performance.now();
+      const t0 = perfNow();
       analyze(now);
-      cost = performance.now() - t0;
+      cost = perfNow() - t0;
       lastAna = now;
     }
   }

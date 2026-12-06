@@ -4,6 +4,7 @@
  * 狭い画面（narrow）はバスを縦にして ROM を図の下に幅いっぱいで置く。
  * 図はビルド時に両方を HTML に出し（figSvg）、見えている方をブラウザで動かす（bindFig）
  */
+import { perfNow } from '../../lib/clock';
 import { b4, chip, dec, type Port } from './model';
 
 export type Kind = 'wide' | 'narrow';
@@ -328,7 +329,7 @@ export interface FigVals {
   rom: readonly number[];
   /** 今の行（青で塗る） */
   row: number;
-  /** 書き換えた行と、書き換えた時刻（performance.now） */
+  /** 書き換えた行と、書き換えた時刻（perfNow） */
   edited: ReadonlyMap<number, number>;
   /** 押して選んだ行（狭い図だけ黒の枠。下の大きなスイッチで書く行） */
   sel: number;
@@ -422,7 +423,7 @@ export function bindFig(svg: SVGSVGElement): Fig {
       g.setAttribute('aria-checked', String(!!on));
       setText(g.querySelector('.cp-swv') as Element, String(on));
     });
-    const now = performance.now();
+    const now = perfNow();
     el.rows.forEach((r, i) => {
       r.classList.toggle('cur', i === v.row);
       r.classList.toggle('sel', kind === 'narrow' && i === v.sel);

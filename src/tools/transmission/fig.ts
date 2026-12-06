@@ -3,6 +3,7 @@
  * o: path は伝達経路の色、flow は伝達経路の点線、blur はモーションブラー、cut は遠心クラッチの拡大図、hl は強調する部品。
  * 描くたびに部品の当たり判定（画面の座標）を作り直し、hitsOf で引ける
  */
+import { perfNow } from '../../lib/clock';
 import { clamp, FC, FM, groove, POS, type Snap, SPEC } from './model';
 
 const TAU = Math.PI * 2;
@@ -251,7 +252,7 @@ function spun(
     smear();
     /* 実際の回転は速すぎて止まって見えるので、回る向きへ 1 秒に模様 4 つ分だけ流れる模様を重ねる */
     ctx.globalAlpha = 0.55;
-    draw(Math.sign(dphi) * (performance.now() / 1000) * per * 4);
+    draw(Math.sign(dphi) * (perfNow() / 1000) * per * 4);
     ctx.globalAlpha = 1;
     return;
   }
@@ -895,7 +896,7 @@ export function drawSection(cv: HTMLCanvasElement, f: Snap, prev: Snap | null, C
     ctx.strokeStyle = PW ? C.pow : C.ink;
     ctx.lineWidth = 2.2;
     ctx.setLineDash([7, 6]);
-    ctx.lineDashOffset = -((performance.now() / 40) % 13);
+    ctx.lineDashOffset = -((perfNow() / 40) % 13);
     ctx.beginPath();
     seq.forEach(([x, y], i) => {
       if (i) ctx.lineTo(X(x), Y(y));

@@ -3,6 +3,7 @@
  * 開いた直後は自動で音を出せないので、計算で描いたスペクトログラムを音なしで流し、再生を押すと実際の音の分析に替える
  */
 import { Choice } from '../../lib/choice';
+import { perfNow } from '../../lib/clock';
 import { $, $$ } from '../../lib/dom';
 import { onPick, pickAct } from '../../lib/gesture';
 import { RM } from '../../lib/motion';
@@ -60,7 +61,7 @@ function syncUi(): void {
 function stop(): void {
   if (!S.playing) return;
   S.playing = false;
-  S.tailEnd = performance.now() + (REVERBS[S.reverb].t60 * 1.15 + 0.6) * 1000;
+  S.tailEnd = perfNow() + (REVERBS[S.reverb].t60 * 1.15 + 0.6) * 1000;
   model.on = false;
   audio.post({ type: 'play', on: false, pos: model.pos });
   syncUi();

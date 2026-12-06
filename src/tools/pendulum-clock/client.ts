@@ -4,6 +4,7 @@
  * 1/10・早送りから実際の速さに戻しても、進めた結果（時刻とゼンマイ）のまま続ける
  */
 import { Choice } from '../../lib/choice';
+import { epochNow, perfNow } from '../../lib/clock';
 import { $, $$, esc } from '../../lib/dom';
 import { initFullscreen } from '../../lib/fullscreen';
 import { activates } from '../../lib/gesture';
@@ -84,7 +85,7 @@ function setSpeed(v: number): void {
   const was = S.speed;
   S.speed = v;
   /* 早送りした分だけ時計は先へ進んでいる。実際の時刻へは「実際の時刻に合わせる」で戻す */
-  if (v === 1 && was !== 1) clock.real = Date.now();
+  if (v === 1 && was !== 1) clock.real = epochNow();
   clock.setMode(v <= 1 ? 'live' : 'avg');
 }
 function save(): void {
@@ -183,7 +184,7 @@ $('#pc-pre').addEventListener('click', () => {
   save();
 });
 $('#pc-now').addEventListener('click', () => {
-  clock.setNow(S.speed === 1 ? Date.now() : clock.real);
+  clock.setNow(S.speed === 1 ? epochNow() : clock.real);
   save();
 });
 
@@ -723,7 +724,7 @@ function render(): void {
       bar.setAttribute('aria-valuetext', `残り ${d.toFixed(1)} 日`);
     }
   }
-  const realMs = S.speed === 1 ? Date.now() : clock.real,
+  const realMs = S.speed === 1 ? epochNow() : clock.real,
     err = (f.clockMs - realMs) / 1000,
     ae = Math.abs(err),
     sg = err >= 0 ? '+' : '−';
@@ -776,7 +777,7 @@ function render(): void {
   );
 }
 
-let last = performance.now(),
+let last = perfNow(),
   saveT = 0;
 function frame(now: number): void {
   const gap = (now - last) / 1000;

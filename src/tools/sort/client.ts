@@ -4,6 +4,7 @@
  */
 import { bigO } from '../../lib/big-o';
 import { Choice } from '../../lib/choice';
+import { perfNow } from '../../lib/clock';
 import { $, $$ } from '../../lib/dom';
 import { RM } from '../../lib/motion';
 import { ParamGroup } from '../../lib/param';
@@ -125,7 +126,7 @@ function setPlay(on: boolean): void {
   b.setAttribute('aria-label', t);
   if (on) {
     audio.ready();
-    last = performance.now();
+    last = perfNow();
     kick();
   }
   syncStatus();
@@ -579,8 +580,8 @@ function fillTable(): void {
   let i = 0;
   const work = () => {
     if (tok !== fillTok) return;
-    const t0 = performance.now();
-    while (i < cells.length && performance.now() - t0 < 12) {
+    const t0 = perfNow();
+    while (i < cells.length && perfNow() - t0 < 12) {
       const b = cells[i++];
       paintCell(b, resultOf(b.dataset.a as string, b.dataset.d as Dist));
     }

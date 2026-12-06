@@ -4,6 +4,7 @@
  * 時打ちの輪列: 香箱 → 中間車 → ピン車（ハンマー）→ 止め車 → 予告車 → 風切り。数取り車は裏板の外。
  * 実際の速さ以下では歯と爪の接触まで解き（live）、早送りでは表の振り角と周期で進める（avg）
  */
+import { epochNow } from '../../lib/clock';
 import { lcgAnsiC32Step } from '../../lib/rng';
 import { DEG, D as ED, R as ER, ESC_DT, EscSim, type EscType, PEND, PITCH, TAU, TYPES } from './esc';
 import { RAW, type RawTable, type Row } from './tables';
@@ -569,7 +570,7 @@ export class Clock {
   private ampHold = 0;
   /** 持ち上げレバーを決めた最後の時刻（12 時間の中の分） */
   private liftMin = -1;
-  constructor(type: EscType = 'recoil', now = Date.now()) {
+  constructor(type: EscType = 'recoil', now = epochNow()) {
     this.type = type;
     this.clock0 = now;
     this.real = now;
@@ -641,7 +642,7 @@ export class Clock {
    * 台を振り子の振れる向きに揺らす。a は最大の加速度 [m/s²]。
    * push: 0.3 s の 1 往復。quake: 20 s の地震（0.5〜5 Hz の正弦 14 本、立ち上がり 2 s・強い揺れ 6 s・減衰）
    */
-  shake(kind: 'push' | 'quake', a: number, seed = Date.now()): void {
+  shake(kind: 'push' | 'quake', a: number, seed = epochNow()): void {
     if (!this.live) return;
     const t0 = this.live.t;
     if (kind === 'push') {
@@ -918,11 +919,11 @@ export class Clock {
       stopped: this.stopped,
       s: this.s,
       sst: this.sst === 'run' || this.sst === 'warn0' ? 'lock' : this.sst,
-      wall: Date.now(),
+      wall: epochNow(),
     };
   }
   /** 保存した状態から、閉じていた間を表で進めて戻す */
-  static load(o: Saved, now = Date.now()): Clock {
+  static load(o: Saved, now = epochNow()): Clock {
     const c = new Clock(o.type, now);
     Object.assign(c, {
       adv: o.adv,

@@ -5,6 +5,7 @@
 import { observerXYZ } from '../../lib/astro/earth';
 import { deltaTSigma, jdToCal } from '../../lib/astro/time';
 import { Choice } from '../../lib/choice';
+import { perfNow } from '../../lib/clock';
 import { $, esc, norm } from '../../lib/dom';
 import { ParamGroup } from '../../lib/param';
 import { store, stored } from '../../lib/store';
@@ -264,7 +265,7 @@ function update(): void {
   if (dirty.out) drawOut();
   if (dirty.list) void drawList();
   // 地図と地球儀は重いので、再生中は 0.12 秒に 1 度にする
-  const now = performance.now();
+  const now = perfNow();
   if (!playing || now - lastMap > 120) {
     lastMap = now;
     drawRegion();
@@ -523,7 +524,7 @@ $('#play').addEventListener('click', () => {
   if (t >= span[1] - 1e-6) t = span[0];
   playing = true;
   $('#play').setAttribute('aria-pressed', 'true');
-  last = performance.now();
+  last = perfNow();
   requestAnimationFrame(tick);
 });
 

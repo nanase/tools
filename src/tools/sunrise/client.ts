@@ -4,6 +4,7 @@
  * 夏時間を使わないときは、現地をその年の標準時で数える
  */
 import { Choice } from '../../lib/choice';
+import { epochNow, perfNow } from '../../lib/clock';
 import { DatePicker } from '../../lib/date-picker';
 import { $ } from '../../lib/dom';
 import { type Place, SitePicker, TOKYO } from '../../lib/planet/site';
@@ -135,7 +136,7 @@ function zoneLabel(): string {
 }
 
 /* ---------- 時刻 ---------- */
-let T = Date.now();
+let T = epochNow();
 let live = true;
 let raf = 0;
 /** 操作や地点・表示の変化で描き直しが要る */
@@ -158,11 +159,11 @@ function setLive(on: boolean): void {
 }
 setInterval(() => {
   if (document.hidden) return;
-  if (live && !playing) setT(Date.now(), true);
+  if (live && !playing) setT(epochNow(), true);
 }, 1000);
 function goNow(): void {
   if (playing) stop();
-  setT(Date.now(), true);
+  setT(epochNow(), true);
   setLive(true);
 }
 $('#nowbtn').addEventListener('click', goNow);
@@ -170,7 +171,7 @@ $('#sr-fl-now').addEventListener('click', goNow);
 const datePicker = new DatePicker($('#dp'), {
   get: () => wallOf(T),
   set: (v) => setT(fromWall(wallMs(v), offDisp)),
-  today: () => wallOf(Date.now()),
+  today: () => wallOf(epochNow()),
 });
 
 /* ---------- 再生 ---------- */
@@ -193,7 +194,7 @@ function togglePlay(): void {
   }
   setLive(false);
   playing = true;
-  last = performance.now();
+  last = perfNow();
   acc = 0;
   showPlay(true);
   later();

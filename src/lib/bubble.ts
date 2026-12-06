@@ -5,6 +5,7 @@
  * - 省いた文字（initClip）: 1 行に収めて … で省く要素（CLIP）を指すか押すと、省いているときだけ全文を出す
  * 揺れの決まりは design/page.md の「動いても場所を変えない」
  */
+import { perfNow } from './clock';
 import type { MsgKind } from './param';
 
 /** 1 行に収めて … で省く要素。指すか押すと全文を出す */
@@ -92,8 +93,7 @@ export function rowNote(row: HTMLElement, text: string, kind: MsgKind = ''): voi
     if (anchor === nt) hide();
     return;
   }
-  if (text !== was && performance.now() - lastInput < AFTER_INPUT && row.getClientRects().length)
-    show(nt, text, kind, AUTO);
+  if (text !== was && perfNow() - lastInput < AFTER_INPUT && row.getClientRects().length) show(nt, text, kind, AUTO);
 }
 
 /** 省いた要素の全文（省いていなければ空） */
@@ -125,14 +125,14 @@ export function initClip(): void {
     'pointerdown',
     (e) => {
       touch = e.pointerType !== 'mouse';
-      lastInput = performance.now();
+      lastInput = perfNow();
     },
     true,
   );
   document.addEventListener(
     'keydown',
     () => {
-      lastInput = performance.now();
+      lastInput = perfNow();
     },
     true,
   );

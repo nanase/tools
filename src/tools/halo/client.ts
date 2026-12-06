@@ -2,6 +2,7 @@
  * ハロのページの入口: 入力 → 光線の追跡（WebGL2、少しずつためる）→ 空の映像・名前・光路の図・計算結果
  */
 import { Choice } from '../../lib/choice';
+import { perfNow } from '../../lib/clock';
 import { $, $$, esc } from '../../lib/dom';
 import { minus } from '../../lib/format';
 import { initFullscreen } from '../../lib/fullscreen';
@@ -369,10 +370,10 @@ function frame(): void {
   const resized = fitCanvas();
   if (R && visible && !document.hidden) {
     if (R.rays < R.maxRays) {
-      const t0 = performance.now();
+      const t0 = perfNow();
       R.traceRays(batch);
       R.finish();
-      const dt = performance.now() - t0;
+      const dt = perfNow() - t0;
       if (dt > 0.5) {
         const r = batch / dt;
         rate = rate ? 0.85 * rate + 0.15 * r : r;

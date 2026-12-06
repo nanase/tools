@@ -2,6 +2,7 @@
  * 基板の銅箔の発熱（2 次元の格子）。銅箔の電位を解いて電流の分布と発熱を求め、
  * 銅箔と基材（FR-4）の面内の熱伝導と両面からの放熱で温度を進める。どちらも Gauss–Seidel（SOR）
  */
+import { perfNow } from '../../lib/clock';
 import { K0, MAT, rhoAt, SIG, skinDepth } from './wire';
 
 /** 格子は 30 × 18 mm を 0.25 mm 角に分ける。kF・dcF は基材の熱伝導率と体積比熱、e は両面の放射率、tg はガラス転移温度 */
@@ -264,7 +265,7 @@ export function boardSim(o: BoardIn): BoardSim {
     sq,
     dl,
     tEff,
-    step(budget, now = () => performance.now()) {
+    step(budget, now = () => perfNow()) {
       const t0 = now();
       while (!st.done && now() - t0 < budget) advance();
       return st.done;

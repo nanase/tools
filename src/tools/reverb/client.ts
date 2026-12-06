@@ -3,6 +3,7 @@
  * → 上から見た部屋の波面と反射の経路・インパルス応答のグラフ・残響時間と指標 → 乾いた音に畳み込んで聞く
  */
 import { Choice } from '../../lib/choice';
+import { perfNow } from '../../lib/clock';
 import { $ } from '../../lib/dom';
 import { onPick, pickAct } from '../../lib/gesture';
 import { RM } from '../../lib/motion';
@@ -310,7 +311,7 @@ function info(): void {
 }
 
 /* ---------- 動き ---------- */
-let last = performance.now(),
+let last = perfNow(),
   seen = true;
 new IntersectionObserver((es) => {
   seen = es.some((e) => e.isIntersecting);

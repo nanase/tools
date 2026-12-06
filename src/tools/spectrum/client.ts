@@ -3,6 +3,7 @@
  * 毎フレーム直近 N 点を変換する。スペクトログラムは 600 列 × 240 行の dB を輪にして持ち、右端に今を足していく
  */
 import { Choice } from '../../lib/choice';
+import { perfNow } from '../../lib/clock';
 import { $ } from '../../lib/dom';
 import { fmtR, minus, ro } from '../../lib/format';
 import { ParamGroup } from '../../lib/param';
@@ -398,7 +399,7 @@ function measure(): void {
 }
 
 /* ---------- 毎フレーム ---------- */
-let prev = performance.now(),
+let prev = perfNow(),
   frame = 0,
   lastFs = a.fs;
 let epoch = a.epoch;

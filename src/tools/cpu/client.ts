@@ -3,6 +3,7 @@
  * 図の中の ROM のビットを押すと、動かしたまま命令を書き換えられる。次にその行を読むと値の流れが変わる
  */
 import { Choice } from '../../lib/choice';
+import { perfNow } from '../../lib/clock';
 import { $, $$ } from '../../lib/dom';
 import { ParamGroup } from '../../lib/param';
 import { autoPause } from '../../lib/pause';
@@ -85,11 +86,11 @@ function advance(to: number): void {
 }
 function editBit(r: number, j: number): void {
   M.rom[r] ^= 1 << (7 - j);
-  EDIT.set(r, performance.now());
+  EDIT.set(r, perfNow());
   draw();
 }
 function clearRom(): void {
-  const now = performance.now();
+  const now = perfNow();
   for (let i = 0; i < 16; i++) {
     if (M.rom[i] !== HLT) EDIT.set(i, now);
     M.rom[i] = HLT;

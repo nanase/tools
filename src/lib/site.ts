@@ -2,6 +2,7 @@
  * 全ページ共通の動き: 配色、ツールメニュー、上部バーのページ名。
  * 各ページの入口スクリプトから initSite() を 1 度だけ呼ぶ
  */
+import { perfNow } from './clock';
 import { $, $$, foldKey } from './dom';
 import { wavePath } from './logo';
 import { FADE_IN, FADE_OUT, fx, POP_IN, POP_OUT, RM } from './motion';
@@ -294,7 +295,7 @@ function initLogo(): void {
     /* 戻る途中で乗せ直したら、その倍率から続ける */
     if (on) th = Math.asin(-u / A);
     if (!raf) {
-      last = performance.now();
+      last = perfNow();
       raf = requestAnimationFrame(step);
     }
   };

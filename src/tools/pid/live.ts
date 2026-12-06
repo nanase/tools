@@ -3,6 +3,7 @@
  * 川の図・2 枚の表示窓・計算結果に出す。ブイの位置は入力の目標位置 r と同じ値（onTarget で入力へ戻す）
  */
 import { Choice } from '../../lib/choice';
+import { perfNow } from '../../lib/clock';
 import { $ } from '../../lib/dom';
 import { fmt, fmtR, plain, ro } from '../../lib/format';
 import { RM } from '../../lib/motion';
@@ -359,7 +360,7 @@ export class Live {
 
   private kick(): void {
     if (this.raf || !this.running || !this.shown) return;
-    this.last = performance.now();
+    this.last = perfNow();
     this.raf = requestAnimationFrame((t) => this.loop(t));
   }
 
@@ -506,7 +507,7 @@ export class Live {
 
   /** 計算結果。計算のモードは 100 s のステップ応答、ライブは最後の出来事から。ライブで動いている間は 150 ms ごと */
   private output(force = false): void {
-    const now = performance.now();
+    const now = perfNow();
     if (!force && now - this.lastOut < 150) return;
     this.lastOut = now;
     if (this.plan) {
