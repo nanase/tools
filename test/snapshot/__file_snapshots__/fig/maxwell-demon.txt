@@ -1,0 +1,47 @@
+## temp
+ops 2513  steps b22c6de911c5  all 5b1b5a18bdd9
+  fillStyle=×901 fillRect×783 beginPath×109 lineTo×105 fillText×76 arc×70 fill×66 font=×54 moveTo×48 strokeStyle=×48 stroke×46 textAlign=×46 lineWidth=×33 textBaseline=×33 clearRect×12 globalAlpha=×12 setTransform×12 strokeRect×11 setLineDash×10 lineCap=×9 measureText×6 height=×4 width=×4 lineJoin=×3 quadraticCurveTo×3 restore×3 save×3 translate×3
+return {
+  N: [11, 9],
+  T: [240, 373],
+  meas: 7,
+  tape: 7
+}
+
+## press
+ops 2522  steps 836f073f5589  all ae0263a61109
+  fillStyle=×901 fillRect×782 beginPath×110 lineTo×105 fillText×77 arc×71 fill×66 font=×54 strokeStyle=×50 moveTo×48 stroke×47 textAlign=×47 lineWidth=×35 textBaseline=×33 clearRect×12 globalAlpha=×12 setTransform×12 strokeRect×12 setLineDash×10 lineCap=×9 measureText×6 height=×4 width=×4 lineJoin=×3 quadraticCurveTo×3 restore×3 save×3 translate×3
+return {
+  N: [8, 12],
+  T: [254, 331],
+  meas: 7,
+  tape: 7
+}
+
+## none
+ops 2501  steps d863bf637fa9  all 6bb10bb74ccb
+  fillStyle=×909 fillRect×789 beginPath×109 lineTo×106 fillText×79 arc×69 fill×66 font=×54 moveTo×49 stroke×46 textAlign=×45 strokeStyle=×40 textBaseline=×33 lineWidth=×24 clearRect×12 globalAlpha=×12 setTransform×12 lineCap=×9 measureText×6 setLineDash×6 height=×4 width=×4 lineJoin=×3 quadraticCurveTo×3 restore×3 save×3 strokeRect×3 translate×3
+return {
+  N: [13, 7],
+  T: [247, 398],
+  meas: 0,
+  tape: 0
+}
+
+## hand
+ops 3336  steps cb305cf5eb1d  all dc98cb60f6d4
+  fillStyle=×1212 fillRect×1052 beginPath×144 lineTo×142 fillText×104 arc×92 fill×88 font=×72 moveTo×64 stroke×60 textAlign=×60 strokeStyle=×54 textBaseline=×44 lineWidth=×34 clearRect×16 globalAlpha=×16 setTransform×16 lineCap=×12 setLineDash×12 measureText×8 strokeRect×6 height=×4 lineJoin=×4 quadraticCurveTo×4 restore×4 save×4 translate×4 width=×4
+return {
+  N: [14, 6],
+  T: [287, 331],
+  meas: 1,
+  tape: 1
+}
+
+## erase
+ops 212  steps 63323dffc44f  all d7e14b6a8c50
+  fillStyle=×54 fillRect×34 fillText×20 font=×20 textAlign=×18 strokeStyle=×10 textBaseline=×10 lineWidth=×8 strokeRect×6 beginPath×4 clearRect×4 lineTo×4 moveTo×4 setTransform×4 stroke×4 globalAlpha=×2 height=×2 setLineDash×2 width=×2
+return {
+  erased: 8,
+  tape: 0
+}

@@ -1,0 +1,70 @@
+## trace-doppler
+ops 0  steps da39a3ee5e6b  all da39a3ee5e6b
+  
+return {
+  line: "2647 chars sha 6bb873548e90 \"M10.7 60L12.2 59.9L13.7 59.4L15.2 59.9L16.7 60L18.2 59.3L19.6 58.8L21.1 60.6L22.\"",
+  max: 0.497363733,
+  step: "653 chars sha fe40ccd6d238 \"M10 58L21.9 58L21.9 60.6L33.8 60.6L33.8 62.2L45.6 62.2L45.6 60.1L57.5 60.1L57.5 \""
+}
+
+## trace-blocks
+ops 0  steps da39a3ee5e6b  all da39a3ee5e6b
+  
+return {
+  line: "2405 chars sha f71831458d6a \"M10.7 60L12.2 60L13.7 60L15.2 60L16.7 60L18.2 60L19.6 60L21.1 60L22.6 60L24.1 60\"",
+  max: 5.2,
+  step: "545 chars sha bd4561e284c6 \"M10 60L21.9 60L21.9 60L33.8 60L33.8 60L45.6 60L45.6 60L57.5 60L57.5 60L69.4 60L6\""
+}
+
+## trace-bumps
+ops 0  steps da39a3ee5e6b  all da39a3ee5e6b
+  
+return {
+  line: "2483 chars sha f959752b1842 \"M10.7 60L12.2 60L13.7 60L15.2 60L16.7 60L18.2 60L19.6 60L21.1 60L22.6 60L24.1 60\"",
+  max: 5.05268633,
+  step: "661 chars sha 6706c88ab6c9 \"M10 60L21.9 60L21.9 59.9L33.8 59.9L33.8 59.8L45.6 59.8L45.6 59.6L57.5 59.6L57.5 \""
+}
+
+## trace-heavisine
+ops 0  steps da39a3ee5e6b  all da39a3ee5e6b
+  
+return {
+  line: "2688 chars sha e6218f73d8cc \"M10.7 60L12.2 58.4L13.7 56.9L15.2 55.3L16.7 53.8L18.2 52.2L19.6 50.7L21.1 49.2L2\"",
+  max: 6,
+  step: "653 chars sha e678111eb587 \"M10 33.4L21.9 33.4L21.9 32.6L33.8 32.6L33.8 31.8L45.6 31.8L45.6 31.1L57.5 31.1L5\""
+}
+
+## trace-chirp
+ops 0  steps da39a3ee5e6b  all da39a3ee5e6b
+  
+return {
+  line: "2633 chars sha c9d55b83b7b1 \"M10.7 60L12.2 59.2L13.7 58.4L15.2 57.6L16.7 56.9L18.2 56.1L19.6 55.4L21.1 54.7L2\"",
+  max: 0.999995958,
+  step: "661 chars sha 3449da92f501 \"M10 53.8L21.9 53.8L21.9 54.5L33.8 54.5L33.8 55.3L45.6 55.3L45.6 56.2L57.5 56.2L5\""
+}
+
+## trace-click
+ops 0  steps da39a3ee5e6b  all da39a3ee5e6b
+  
+return {
+  line: "2641 chars sha 7450e73ab0fa \"M10.7 60L12.2 57.7L13.7 55.6L15.2 53.8L16.7 52.6L18.2 52L19.6 52.2L21.1 52.9L22.\"",
+  max: 2.51480214,
+  step: "657 chars sha 2d493dd368ae \"M10 63.1L21.9 63.1L21.9 60.8L33.8 60.8L33.8 58.4L45.6 58.4L45.6 56.2L57.5 56.2L5\""
+}
+
+## lut
+ops 0  steps da39a3ee5e6b  all da39a3ee5e6b
+  
+return {
+  css: ["rgb(120,17,70)", "rgb(162,99,136)", "rgb(155,68,121)", "rgb(183,146,34)", "rgb(250,122,11)", "rgb(250,122,11)"],
+  lut: Uint8Array(768) {min 11 max 250 mean 127.153646 rms 137.286245 sha e416dc27c495 head [120 17 70 122 20 73 123 23] spread [120 172 205 208 155 105 111 167]},
+  px: [78, 34, 60, 255, 250, 122, 11, 255, 120, 17, 70, 255, 203, 178, 199, 255]
+}
+
+## svg
+ops 0  steps da39a3ee5e6b  all da39a3ee5e6b
+  
+return {
+  fx: ["−2.3", "0.04", "12"],
+  svg: "<g class=\"gl\"><line x1=\"0\" y1=\"1.235\" x2=\"10\" y2=\"20\"></line><text x=\"3\" y=\"4\" text-anchor=\"end\">ラベル</text></g>"
+}

@@ -1,0 +1,21 @@
+## waves
+ops 1335  steps 957b2c24c78b  all e97321a9e376
+  fillRect×1320 clearRect×3 fillStyle=×3 height=×3 setTransform×3 width=×3
+return {
+  n: 8000
+}
+
+## scalogram
+ops 6  steps 6f3058cbd230  all ff223c9f69df
+  height=×2 width=×2 createImageData×1 putImageData×1
+return {
+  rows: 64
+}
+
+## svg
+ops 0  steps da39a3ee5e6b  all da39a3ee5e6b
+  
+return {
+  fx: ["−2.3", "—", "12"],
+  svg: "<g class=\"gl\"><text x=\"-6\" y=\"4\" text-anchor=\"end\">1k</text><rect class=\"gb\" x=\"0\" y=\"0\" width=\"400\" height=\"200\"></rect></g>"
+}

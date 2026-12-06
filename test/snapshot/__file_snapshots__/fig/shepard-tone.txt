@@ -1,0 +1,59 @@
+## major-sine
+ops 1990  steps 18ee7a85e7a1  all 1810868ee6f8
+  putImageData×1275 lineTo×220 fillStyle=×83 beginPath×73 strokeStyle=×51 stroke×42 moveTo×41 fillText×36 arc×32 fill×31 lineWidth=×25 strokeText×20 fillRect×17 font=×7 textAlign=×6 textBaseline=×6 drawImage×5 height=×4 setTransform×4 width=×4 clearRect×2 imageSmoothingEnabled=×2 lineJoin=×2 closePath×1 createImageData×1
+return {
+  cent: "−25",
+  name: "A♯",
+  oct: "+0.06",
+  timbre: "正弦波"
+}
+
+## minor-saw-down
+ops 1527  steps 877aae027f51  all 3b4405efc64b
+  lineTo×463 beginPath×316 stroke×285 moveTo×284 fillStyle=×46 arc×32 fill×31 strokeStyle=×31 fillText×16 font=×5 lineWidth=×5 clearRect×2 height=×2 setTransform×2 textAlign=×2 textBaseline=×2 width=×2 closePath×1
+return {
+  cent: "+30",
+  name: "Bm",
+  oct: "+1.19",
+  timbre: "のこぎり波"
+}
+
+## seventh-strings-stepped
+ops 4056  steps 99560f5a385b  all e676ee8de68b
+  putImageData×1275 lineTo×770 beginPath×596 stroke×591 moveTo×590 fillStyle=×57 fillText×36 lineWidth=×25 strokeStyle=×24 strokeText×20 fillRect×17 font=×7 arc×6 textAlign=×6 textBaseline=×6 drawImage×5 fill×5 height=×4 setTransform×4 width=×4 clearRect×2 imageSmoothingEnabled=×2 lineJoin=×2 closePath×1 createImageData×1
+return {
+  cent: "0",
+  name: "D♯7",
+  oct: "+0.51",
+  timbre: "弦楽"
+}
+
+## single-bell-held
+ops 521  steps 5b0dec01dd8b  all 44a9ced8bc21
+  lineTo×236 beginPath×70 stroke×59 moveTo×58 fillStyle=×26 fillText×16 arc×12 strokeStyle=×12 fill×11 font=×5 lineWidth=×4 clearRect×2 height=×2 setTransform×2 textAlign=×2 textBaseline=×2 width=×2
+return {
+  cent: "+20",
+  name: "C",
+  oct: "+0.27",
+  timbre: "鐘"
+}
+
+## dim7-organ-narrow
+ops 817  steps 612b5dff41cd  all bb07f1faf3c1
+  lineTo×234 beginPath×160 stroke×135 moveTo×134 fillStyle=×40 arc×26 fill×25 strokeStyle=×24 fillText×16 font=×5 lineWidth=×5 clearRect×2 height=×2 setTransform×2 textAlign=×2 textBaseline=×2 width=×2 closePath×1
+return {
+  cent: "−20",
+  name: "F♯dim7",
+  oct: "+1.73",
+  timbre: "オルガン"
+}
+
+## aug-tri
+ops 879  steps 28f37e073599  all 4fbad0d6aed4
+  lineTo×301 beginPath×154 stroke×123 moveTo×122 fillStyle=×46 arc×32 fill×31 strokeStyle=×31 fillText×16 font=×5 lineWidth=×5 clearRect×2 height=×2 setTransform×2 textAlign=×2 textBaseline=×2 width=×2 closePath×1
+return {
+  cent: "−40",
+  name: "F♯aug",
+  oct: "+0.72",
+  timbre: "三角波"
+}

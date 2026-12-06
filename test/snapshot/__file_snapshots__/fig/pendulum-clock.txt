@@ -1,0 +1,80 @@
+## recoil
+ops 64520  steps d4eed041aa77  all 1657a9b49d9a
+  lineTo×59565 moveTo×815 beginPath×726 stroke×497 strokeStyle=×453 fillStyle=×405 lineWidth=×371 closePath×362 fill×316 arc×233 restore×110 save×110 lineJoin=×64 setLineDash×56 fillText×52 font=×52 textAlign=×52 textBaseline=×52 strokeText×40 fillRect×35 lineCap=×34 strokeRect×30 globalAlpha=×26 rect×14 roundRect×12 clip×10 clearRect×6 setTransform×6 height=×5 width=×5 ellipse×4 rotate×1 translate×1
+return {
+  A: 3.99013307,
+  hit: ["hw", "hw", null],
+  hits: 34,
+  min: 720.016733,
+  type: "recoil",
+  view: {
+    ox: 275.590909,
+    oy: 151.5,
+    s: 2.20454545
+  }
+}
+
+## graham
+ops 65024  steps cafd91fe32e0  all a666791aa876
+  lineTo×60033 moveTo×831 beginPath×726 stroke×497 strokeStyle=×453 fillStyle=×405 closePath×374 lineWidth=×371 fill×316 arc×237 restore×110 save×110 lineJoin=×64 setLineDash×60 fillText×52 font=×52 textAlign=×52 textBaseline=×52 strokeText×40 fillRect×35 lineCap=×34 strokeRect×30 globalAlpha=×26 rect×14 roundRect×12 clip×10 clearRect×6 setTransform×6 height=×5 width=×5 ellipse×4 rotate×1 translate×1
+return {
+  A: 3.75878361,
+  hit: ["hw", "hw", null],
+  hits: 34,
+  min: 720.008333,
+  type: "graham",
+  view: {
+    ox: 275.590909,
+    oy: 151.5,
+    s: 2.20454545
+  }
+}
+
+## brocot
+ops 66740  steps 8d4a9ebd87c9  all a168e76b324c
+  lineTo×61781 moveTo×815 beginPath×726 stroke×497 strokeStyle=×453 fillStyle=×405 lineWidth=×371 closePath×362 fill×316 arc×233 restore×110 save×110 lineJoin=×64 setLineDash×60 fillText×52 font=×52 textAlign=×52 textBaseline=×52 strokeText×40 fillRect×35 lineCap=×34 strokeRect×30 globalAlpha=×26 rect×14 roundRect×12 clip×10 clearRect×6 setTransform×6 height=×5 width=×5 ellipse×4 rotate×1 translate×1
+return {
+  A: 2.38829033,
+  hit: ["hw", "hw", null],
+  hits: 34,
+  min: 720.011183,
+  type: "brocot",
+  view: {
+    ox: 275.590909,
+    oy: 151.5,
+    s: 2.20454545
+  }
+}
+
+## strike
+ops 61592  steps 736e6b5304db  all c215d2438a6a
+  lineTo×55251 moveTo×957 beginPath×885 strokeStyle=×612 stroke×605 fillStyle=×528 lineWidth=×524 closePath×392 fill×360 arc×292 restore×120 save×120 fillText×104 font=×104 lineJoin=×104 textAlign=×104 textBaseline=×104 strokeText×80 fillRect×66 strokeRect×60 setLineDash×56 lineCap=×36 globalAlpha=×32 rect×24 clip×20 roundRect×12 clearRect×8 height=×8 setTransform×8 width=×8 ellipse×4 rotate×2 translate×2
+return {
+  s: 1,
+  sst: ["run", "lock"]
+}
+
+## wind
+ops 30802  steps d55d58bd928c  all 4939c58e22e3
+  lineTo×27623 moveTo×479 beginPath×444 strokeStyle=×307 stroke×303 fillStyle=×265 lineWidth=×263 closePath×196 fill×180 arc×147 restore×60 save×60 fillText×52 font=×52 lineJoin=×52 textAlign=×52 textBaseline=×52 strokeText×40 fillRect×33 setLineDash×30 strokeRect×30 lineCap=×18 globalAlpha=×16 rect×12 clip×10 roundRect×6 clearRect×4 height=×4 setTransform×4 width=×4 ellipse×2 rotate×1 translate×1
+return {
+  events: 89,
+  nS: 2.82443939,
+  nT: 3.82997095
+}
+
+## quake
+ops 30790  steps 842ffcbc733a  all 4897a054c58c
+  lineTo×27628 moveTo×478 beginPath×441 strokeStyle=×305 stroke×302 fillStyle=×263 lineWidth=×261 closePath×196 fill×180 arc×145 restore×60 save×60 fillText×52 font=×52 lineJoin=×52 textAlign=×52 textBaseline=×52 strokeText×40 fillRect×33 strokeRect×30 setLineDash×26 lineCap=×18 globalAlpha=×16 rect×12 clip×10 roundRect×6 clearRect×4 height=×4 setTransform×4 width=×4 ellipse×2 rotate×1 translate×1
+return {
+  A: 3.78211708,
+  gx: -3.04073459
+}
+
+## stopped
+ops 30794  steps d9c5a53ac2fa  all b469903e4a0b
+  lineTo×27629 moveTo×479 beginPath×442 strokeStyle=×305 stroke×303 fillStyle=×263 lineWidth=×261 closePath×196 fill×180 arc×145 restore×60 save×60 fillText×52 font=×52 lineJoin=×52 textAlign=×52 textBaseline=×52 strokeText×40 fillRect×33 strokeRect×30 setLineDash×26 lineCap=×18 globalAlpha=×16 rect×12 clip×10 roundRect×6 clearRect×4 height=×4 setTransform×4 width=×4 ellipse×2 rotate×1 translate×1
+return {
+  min: 719.991667,
+  nT: 8.4
+}

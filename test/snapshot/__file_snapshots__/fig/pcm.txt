@@ -1,0 +1,93 @@
+## mix
+ops 9847  steps 7e6fb0c9892a  all 1a37f39e6960
+  lineTo×8468 fillRect×645 moveTo×318 beginPath×99 stroke×57 fill×42 fillText×42 arc×40 fillStyle=×19 strokeStyle=×18 textAlign=×18 lineWidth=×17 textBaseline=×16 font=×12 height=×5 setTransform×5 width=×5 globalAlpha=×4 restore×4 save×4 closePath×2 rotate×2 setLineDash×2 translate×2 clearRect×1
+return {
+  t: 0.0565306122
+}
+
+## sine
+ops 9820  steps 90045aabfddf  all e65c257a6e72
+  lineTo×8460 fillRect×645 moveTo×310 beginPath×92 stroke×49 fillText×47 fill×43 arc×41 fillStyle=×19 strokeStyle=×18 lineWidth=×17 textAlign=×17 textBaseline=×15 font=×11 height=×5 setTransform×5 width=×5 globalAlpha=×4 restore×4 save×4 closePath×2 rotate×2 setLineDash×2 translate×2 clearRect×1
+return {
+  t: 0.05
+}
+
+## stair
+ops 8679  steps 3199b4d979fc  all e82dafb75701
+  lineTo×7329 fillRect×645 moveTo×314 beginPath×96 stroke×73 fillText×42 fill×23 arc×21 fillStyle=×19 strokeStyle=×18 textAlign=×18 lineWidth=×17 textBaseline=×16 font=×12 height=×5 setTransform×5 width=×5 globalAlpha=×4 restore×4 save×4 closePath×2 rotate×2 setLineDash×2 translate×2 clearRect×1
+return {
+  t: 0.05
+}
+
+## alias
+ops 9927  steps e3e68e2cfc2d  all d1eccc311394
+  lineTo×8488 fillRect×645 moveTo×338 beginPath×119 stroke×77 fill×42 fillText×42 arc×40 fillStyle=×19 strokeStyle=×18 textAlign=×18 lineWidth=×17 textBaseline=×16 font=×12 height=×5 setTransform×5 width=×5 globalAlpha=×4 restore×4 save×4 closePath×2 rotate×2 setLineDash×2 translate×2 clearRect×1
+return {
+  t: 0.0538548753
+}
+
+## dither
+ops 10167  steps d38ef7425bbb  all 7fbf1d9ad1a6
+  lineTo×8530 fillRect×645 moveTo×380 beginPath×161 fill×112 arc×110 stroke×49 fillText×47 fillStyle=×19 strokeStyle=×18 lineWidth=×17 textAlign=×17 textBaseline=×15 font=×11 height=×5 setTransform×5 width=×5 globalAlpha=×4 restore×4 save×4 closePath×2 rotate×2 setLineDash×2 translate×2 clearRect×1
+return {
+  t: 0.0522675737
+}
+
+## mu
+ops 9919  steps 8755accc5012  all 3d8c0b00a35c
+  lineTo×8486 fillRect×645 moveTo×336 beginPath×117 stroke×75 fill×42 fillText×42 arc×40 fillStyle=×19 strokeStyle=×18 textAlign=×18 lineWidth=×17 textBaseline=×16 font=×12 height=×5 setTransform×5 width=×5 globalAlpha=×4 restore×4 save×4 closePath×2 rotate×2 setLineDash×2 translate×2 clearRect×1
+return {
+  t: 0.0522675737
+}
+
+## a
+ops 9919  steps 8755accc5012  all 7679b86287c8
+  lineTo×8486 fillRect×645 moveTo×336 beginPath×117 stroke×75 fill×42 fillText×42 arc×40 fillStyle=×19 strokeStyle=×18 textAlign=×18 lineWidth=×17 textBaseline=×16 font=×12 height=×5 setTransform×5 width=×5 globalAlpha=×4 restore×4 save×4 closePath×2 rotate×2 setLineDash×2 translate×2 clearRect×1
+return {
+  t: 0.0522675737
+}
+
+## full
+ops 8827  steps 89d380355c4a  all efb7ca9c64a9
+  lineTo×7678 fillRect×644 moveTo×261 beginPath×41 fillText×41 stroke×39 textAlign=×17 fillStyle=×16 lineWidth=×15 strokeStyle=×15 textBaseline=×15 font=×11 height=×5 setTransform×5 width=×5 restore×4 save×4 closePath×2 fill×2 globalAlpha=×2 rotate×2 translate×2 clearRect×1
+return {
+  t: 0.0522675737
+}
+
+## utils
+ops 0  steps da39a3ee5e6b  all da39a3ee5e6b
+  
+return {
+  a: [
+    [251, 0.859375],
+    [252, 0.890625],
+    [253, 0.921875],
+    [254, 0.953125],
+    [255, 0.984375]
+  ],
+  bits: ["0101", "1101", "00000000"],
+  lin1: [
+    [-1, -0.5],
+    [0, 0.5]
+  ],
+  lin16: null,
+  lin3: [
+    [-4, -1],
+    [-3, -0.75],
+    [-2, -0.5],
+    [-1, -0.25],
+    [0, 0],
+    [1, 0.25],
+    [2, 0.5],
+    [3, 0.75]
+  ],
+  mu: [
+    [0, -0.98034668],
+    [1, -0.94909668],
+    [2, -0.91784668],
+    [3, -0.88659668],
+    [4, -0.85534668]
+  ],
+  read: [0.677114964, 0.0569486916],
+  trig: 0.01075
+}

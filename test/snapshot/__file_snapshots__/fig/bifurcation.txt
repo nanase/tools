@@ -1,0 +1,83 @@
+## logistic
+ops 2167  steps 22f5e53c4fed  all 6a7cbc2821fa
+  lineTo×1014 beginPath×294 fill×191 arc×190 moveTo×128 strokeStyle=×106 stroke×101 fillText×38 fillStyle=×17 textAlign=×16 textBaseline=×16 lineWidth=×12 font=×8 height=×5 setTransform×5 strokeRect×5 width=×5 fillRect×4 clip×2 rect×2 restore×2 save×2 setLineDash×2 drawImage×1 putImageData×1
+return {
+  lam: -0.872507346
+}
+
+## sine
+ops 2173  steps 64293c1cf06a  all 0288618206a9
+  lineTo×1016 beginPath×294 fill×191 arc×190 moveTo×130 strokeStyle=×106 stroke×101 fillText×40 fillStyle=×17 textAlign=×16 textBaseline=×16 lineWidth=×12 font=×8 height=×5 setTransform×5 strokeRect×5 width=×5 fillRect×4 clip×2 rect×2 restore×2 save×2 setLineDash×2 drawImage×1 putImageData×1
+return {
+  lam: -0.310457834
+}
+
+## tent
+ops 2188  steps ea8bdaf2a2f4  all ad5056b387a2
+  lineTo×1021 beginPath×294 fill×191 arc×190 moveTo×135 strokeStyle=×106 stroke×101 fillText×45 fillStyle=×17 textAlign=×16 textBaseline=×16 lineWidth=×12 font=×8 height=×5 setTransform×5 strokeRect×5 width=×5 fillRect×4 clip×2 rect×2 restore×2 save×2 setLineDash×2 drawImage×1 putImageData×1
+return {
+  lam: 0.405465108
+}
+
+## quartic
+ops 2179  steps 98968daf7969  all （環境で変わる）
+  lineTo×1018 beginPath×294 fill×191 arc×190 moveTo×132 strokeStyle=×106 stroke×101 fillText×42 fillStyle=×17 textAlign=×16 textBaseline=×16 lineWidth=×12 font=×8 height=×5 setTransform×5 strokeRect×5 width=×5 fillRect×4 clip×2 rect×2 restore×2 save×2 setLineDash×2 drawImage×1 putImageData×1
+return {
+  lam: -0.0505715291
+}
+
+## cubic
+ops 2161  steps 7976b6b4c33e  all c2cd30ed66e3
+  lineTo×1012 beginPath×294 fill×191 arc×190 moveTo×126 strokeStyle=×106 stroke×101 fillText×36 fillStyle=×17 textAlign=×16 textBaseline=×16 lineWidth=×12 font=×8 height=×5 setTransform×5 strokeRect×5 width=×5 fillRect×4 clip×2 rect×2 restore×2 save×2 setLineDash×2 drawImage×1 putImageData×1
+return {
+  lam: -0.19283124
+}
+
+## gauss
+ops 2161  steps 2c1c597f3af6  all 3cf129e5d145
+  lineTo×1012 beginPath×294 fill×191 arc×190 moveTo×126 strokeStyle=×106 stroke×101 fillText×36 fillStyle=×17 textAlign=×16 textBaseline=×16 lineWidth=×12 font=×8 height=×5 setTransform×5 strokeRect×5 width=×5 fillRect×4 clip×2 rect×2 restore×2 save×2 setLineDash×2 drawImage×1 putImageData×1
+return {
+  lam: -0.00527895526
+}
+
+## ricker
+ops 2161  steps 2c1c597f3af6  all f75a087375e6
+  lineTo×1012 beginPath×294 fill×191 arc×190 moveTo×126 strokeStyle=×106 stroke×101 fillText×36 fillStyle=×17 textAlign=×16 textBaseline=×16 lineWidth=×12 font=×8 height=×5 setTransform×5 strokeRect×5 width=×5 fillRect×4 clip×2 rect×2 restore×2 save×2 setLineDash×2 drawImage×1 putImageData×1
+return {
+  lam: -0.0503077631
+}
+
+## neuron
+ops 2179  steps 00d4ed0a1821  all a1a929b91aa7
+  lineTo×1018 beginPath×294 fill×191 arc×190 moveTo×132 strokeStyle=×106 stroke×101 fillText×42 fillStyle=×17 textAlign=×16 textBaseline=×16 lineWidth=×12 font=×8 height=×5 setTransform×5 strokeRect×5 width=×5 fillRect×4 clip×2 rect×2 restore×2 save×2 setLineDash×2 drawImage×1 putImageData×1
+return {
+  lam: 0.348606948
+}
+
+## henon
+ops 5887  steps d99e0782a848  all 0f4678282550
+  fillRect×4004 lineTo×762 beginPath×293 fill×191 arc×190 moveTo×115 strokeStyle=×105 stroke×100 fillText×26 fillStyle=×18 textAlign=×16 textBaseline=×16 lineWidth=×11 font=×8 height=×5 setTransform×5 strokeRect×5 width=×5 clip×2 rect×2 restore×2 save×2 setLineDash×2 drawImage×1 putImageData×1
+return {
+  lam: 0.294327364
+}
+
+## logistic-chaos-sweep
+ops 2048  steps f74797a251e9  all 94ed1b28f83c
+  lineTo×890 beginPath×294 fill×191 arc×190 moveTo×128 strokeStyle=×107 stroke×101 fillText×38 fillStyle=×17 textAlign=×16 textBaseline=×16 lineWidth=×13 font=×8 strokeRect×6 height=×5 setTransform×5 width=×5 fillRect×4 setLineDash×4 clip×2 rect×2 restore×2 save×2 drawImage×1 putImageData×1
+return {
+  lam: 0.494626019
+}
+
+## logistic-zoom
+ops 2031  steps 766355bac502  all e0bf1122f762
+  lineTo×1011 beginPath×251 fill×148 arc×147 moveTo×125 strokeStyle=×106 stroke×101 fillText×35 fillStyle=×18 textAlign=×16 textBaseline=×16 lineWidth=×12 font=×8 fillRect×5 height=×5 setTransform×5 strokeRect×5 width=×5 clip×2 rect×2 restore×2 save×2 setLineDash×2 drawImage×1 putImageData×1
+return {
+  lam: 0.00648217651
+}
+
+## logistic-flip
+ops 2172  steps f2ea816bc5f6  all 0fb4140b53d2
+  lineTo×1015 beginPath×294 fill×191 arc×190 moveTo×129 strokeStyle=×106 stroke×101 fillText×39 fillStyle=×18 textAlign=×16 textBaseline=×16 lineWidth=×12 font=×8 fillRect×5 height=×5 setTransform×5 strokeRect×5 width=×5 clip×2 rect×2 restore×2 save×2 setLineDash×2 drawImage×1 putImageData×1
+return {
+  lam: -0.872507346
+}

@@ -1,0 +1,55 @@
+## sine-n1
+ops 5128  steps 0a31c4451052  all cfafc598e8e6
+  lineTo×3678 beginPath×251 fill×204 arc×201 moveTo×130 strokeStyle=×90 lineWidth=×84 font=×69 fillStyle=×60 fillText×49 lineJoin=×49 strokeText×49 textAlign=×49 textBaseline=×49 stroke×44 measureText×20 setLineDash×12 strokeRect×6 clearRect×4 height=×4 setTransform×4 width=×4 clip×3 closePath×3 fillRect×3 rect×3 restore×3 save×3
+return {
+  f: 1188
+}
+
+## saw-n4-nolpf
+ops 5845  steps 6987566ccae9  all ec11a0b41d1f
+  lineTo×3984 moveTo×367 beginPath×320 fill×273 arc×270 strokeStyle=×87 lineWidth=×81 font=×63 fillStyle=×57 fillText×46 lineJoin=×46 strokeText×46 textAlign=×46 textBaseline=×46 stroke×44 measureText×17 setLineDash×12 strokeRect×6 clearRect×4 height=×4 setTransform×4 width=×4 clip×3 closePath×3 fillRect×3 rect×3 restore×3 save×3
+return {
+  f: 1188
+}
+
+## saw-n4-lpf-dragged
+ops 6068  steps 600acb0efb4d  all 5b8b9257b322
+  lineTo×4300 beginPath×319 moveTo×286 fill×271 arc×270 strokeStyle=×87 lineWidth=×81 font=×61 fillStyle=×55 fillText×45 lineJoin=×45 stroke×45 strokeText×45 textAlign=×45 textBaseline=×45 measureText×16 setLineDash×14 strokeRect×6 clearRect×4 height=×4 setTransform×4 width=×4 clip×3 fillRect×3 rect×3 restore×3 save×3 closePath×1
+return {
+  f: 1188
+}
+
+## square-n8-lpf
+ops 7285  steps 5e2882a440b9  all 5eb8c2ee1227
+  lineTo×5364 moveTo×513 beginPath×280 fill×232 arc×229 strokeStyle=×91 lineWidth=×85 font=×69 fillStyle=×58 fillText×49 lineJoin=×49 strokeText×49 textAlign=×49 textBaseline=×49 stroke×45 measureText×20 setLineDash×14 strokeRect×6 clearRect×4 height=×4 setTransform×4 width=×4 clip×3 closePath×3 fillRect×3 rect×3 restore×3 save×3
+return {
+  f: 1188
+}
+
+## tri-n2-lpf
+ops 6519  steps 5b570ce59304  all a5d965653ca2
+  lineTo×5284 moveTo×389 beginPath×104 strokeStyle=×88 lineWidth=×82 font=×63 fill×56 fillStyle=×54 arc×53 fillText×46 lineJoin=×46 strokeText×46 textAlign=×46 textBaseline=×46 stroke×45 measureText×17 setLineDash×14 strokeRect×6 clearRect×4 height=×4 setTransform×4 width=×4 clip×3 closePath×3 fillRect×3 rect×3 restore×3 save×3
+return {
+  f: 1188
+}
+
+## pulse-n16-lpf
+ops 7155  steps c3bd94b8c7da  all 8ec0f467e245
+  lineTo×4522 beginPath×651 fill×603 arc×600 moveTo×176 strokeStyle=×85 lineWidth=×79 font=×57 fillStyle=×54 stroke×45 fillText×43 lineJoin=×43 strokeText×43 textAlign=×43 textBaseline=×43 measureText×14 setLineDash×14 strokeRect×6 clearRect×4 height=×4 setTransform×4 width=×4 clip×3 closePath×3 fillRect×3 rect×3 restore×3 save×3
+return {
+  f: 1188
+}
+
+## clip-n4-nolpf
+ops 7752  steps 63460eedf5fe  all 5226645606ed
+  lineTo×6100 moveTo×692 beginPath×143 fill×96 arc×93 strokeStyle=×87 lineWidth=×81 font=×63 fillStyle=×54 fillText×46 lineJoin=×46 strokeText×46 textAlign=×46 textBaseline=×46 stroke×44 measureText×17 setLineDash×12 strokeRect×6 clearRect×4 height=×4 setTransform×4 width=×4 clip×3 closePath×3 fillRect×3 rect×3 restore×3 save×3
+return {
+  f: 1188
+}
+
+## saw-n4-narrow
+ops 4476  steps 3029b9853af4  all 1355d0e6a51b
+  lineTo×3565 beginPath×112 moveTo×97 fill×78 arc×75 lineWidth=×68 strokeStyle=×68 font=×57 fillStyle=×51 fillText×43 lineJoin=×43 strokeText×43 textAlign=×43 textBaseline=×43 stroke×31 measureText×14 setLineDash×8 clearRect×4 height=×4 setTransform×4 width=×4 clip×3 closePath×3 fillRect×3 rect×3 restore×3 save×3 strokeRect×3
+return {
+  f: 4366
+}

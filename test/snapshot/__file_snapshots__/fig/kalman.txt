@@ -1,0 +1,343 @@
+## initial-run
+ops 0  steps da39a3ee5e6b  all da39a3ee5e6b
+  
+return {
+  frames: [
+    {
+      err: "667 chars sha 484d67a4ffe0 \"<text x=\\\"-8\\\" y=\\\"244\\\" text-anchor=\\\"end\\\">−0.6</text><text x=\\\"-8\\\" y=\\\"204\\\" text-anch\"",
+      gauss: "9377 chars sha c9ce1e03c969 \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      phase: "upd",
+      phaseSvg: "4429 chars sha 922e4b9aed7d \"<defs><clipPath id=\\\"k-phc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      track: "1138 chars sha 374ddb3b80b0 \"<path class=\\\"k-rail\\\" d=\\\"M0 66H800\\\"/><path class=\\\"k-tick\\\" d=\\\"M-66.7 66v5\\\"/><path \""
+    },
+    {
+      err: "667 chars sha 484d67a4ffe0 \"<text x=\\\"-8\\\" y=\\\"244\\\" text-anchor=\\\"end\\\">−0.6</text><text x=\\\"-8\\\" y=\\\"204\\\" text-anch\"",
+      gauss: "6610 chars sha 967f0d8dad3b \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      phase: "pred",
+      phaseSvg: "2667 chars sha a0618805ba15 \"<defs><clipPath id=\\\"k-phc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      track: "1146 chars sha 852e13c90b69 \"<path class=\\\"k-rail\\\" d=\\\"M0 66H800\\\"/><path class=\\\"k-tick\\\" d=\\\"M-66.7 66v5\\\"/><path \""
+    },
+    {
+      err: "667 chars sha 484d67a4ffe0 \"<text x=\\\"-8\\\" y=\\\"244\\\" text-anchor=\\\"end\\\">−0.6</text><text x=\\\"-8\\\" y=\\\"204\\\" text-anch\"",
+      gauss: "9332 chars sha 4538db926089 \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      phase: "obs",
+      phaseSvg: "2775 chars sha fac4346cdac1 \"<defs><clipPath id=\\\"k-phc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      track: "1203 chars sha ddd6f8fd37d2 \"<path class=\\\"k-rail\\\" d=\\\"M0 66H800\\\"/><path class=\\\"k-tick\\\" d=\\\"M-66.7 66v5\\\"/><path \""
+    },
+    {
+      err: "667 chars sha 484d67a4ffe0 \"<text x=\\\"-8\\\" y=\\\"244\\\" text-anchor=\\\"end\\\">−0.6</text><text x=\\\"-8\\\" y=\\\"204\\\" text-anch\"",
+      gauss: "12503 chars sha 730479cdc1dc \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      phase: "upd",
+      phaseSvg: "4702 chars sha 0059876acb6c \"<defs><clipPath id=\\\"k-phc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      track: "1257 chars sha 558136a0a577 \"<path class=\\\"k-rail\\\" d=\\\"M0 66H800\\\"/><path class=\\\"k-tick\\\" d=\\\"M-111.7 66v5\\\"/><path\""
+    }
+  ],
+  stats: {
+    band: [-0.00312225793, 4.92787248],
+    n: 1,
+    nis: 0.80707422,
+    orms: 0.0560772637,
+    rms: 0.108820298
+  }
+}
+
+## still
+ops 0  steps da39a3ee5e6b  all da39a3ee5e6b
+  
+return {
+  frames: [
+    {
+      err: "974 chars sha aa1a1ca9afaf \"<text x=\\\"-8\\\" y=\\\"244\\\" text-anchor=\\\"end\\\">−0.6</text><text x=\\\"-8\\\" y=\\\"204\\\" text-anch\"",
+      gauss: "12279 chars sha 686521f440e5 \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      phase: "upd",
+      phaseSvg: "4151 chars sha 29968984eb20 \"<defs><clipPath id=\\\"k-phc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      track: "1375 chars sha 68bb5ede95e3 \"<path class=\\\"k-rail\\\" d=\\\"M0 66H800\\\"/><path class=\\\"k-tick\\\" d=\\\"M-105.4 66v5\\\"/><path\""
+    },
+    {
+      err: "974 chars sha 850bcf0e45fd \"<text x=\\\"-8\\\" y=\\\"244\\\" text-anchor=\\\"end\\\">−0.6</text><text x=\\\"-8\\\" y=\\\"204\\\" text-anch\"",
+      gauss: "6579 chars sha 1c27adaa0056 \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      phase: "pred",
+      phaseSvg: "2585 chars sha 65b9a9ca7abe \"<defs><clipPath id=\\\"k-phc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      track: "1375 chars sha 68bb5ede95e3 \"<path class=\\\"k-rail\\\" d=\\\"M0 66H800\\\"/><path class=\\\"k-tick\\\" d=\\\"M-105.4 66v5\\\"/><path\""
+    },
+    {
+      err: "974 chars sha 850bcf0e45fd \"<text x=\\\"-8\\\" y=\\\"244\\\" text-anchor=\\\"end\\\">−0.6</text><text x=\\\"-8\\\" y=\\\"204\\\" text-anch\"",
+      gauss: "9360 chars sha 44bc2db1ef78 \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      phase: "obs",
+      phaseSvg: "2695 chars sha 174dddf64e63 \"<defs><clipPath id=\\\"k-phc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      track: "1432 chars sha 0e085cbd40a7 \"<path class=\\\"k-rail\\\" d=\\\"M0 66H800\\\"/><path class=\\\"k-tick\\\" d=\\\"M-105.4 66v5\\\"/><path\""
+    },
+    {
+      err: "1055 chars sha ae61e0170053 \"<text x=\\\"-8\\\" y=\\\"244\\\" text-anchor=\\\"end\\\">−0.6</text><text x=\\\"-8\\\" y=\\\"204\\\" text-anch\"",
+      gauss: "12307 chars sha 64bc97a45ef6 \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      phase: "upd",
+      phaseSvg: "4316 chars sha 466ca69c4aa0 \"<defs><clipPath id=\\\"k-phc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      track: "1448 chars sha 52f3752e192f \"<path class=\\\"k-rail\\\" d=\\\"M0 66H800\\\"/><path class=\\\"k-tick\\\" d=\\\"M-106.8 66v5\\\"/><path\""
+    }
+  ],
+  stats: {
+    band: [0.112312603, 2.78187781],
+    n: 4,
+    nis: 0.26015755,
+    orms: 0.102100068,
+    rms: 0.0870523847
+  }
+}
+
+## run
+ops 0  steps da39a3ee5e6b  all da39a3ee5e6b
+  
+return {
+  frames: [
+    {
+      err: "2011 chars sha 1d5eab20b99b \"<text x=\\\"-8\\\" y=\\\"244\\\" text-anchor=\\\"end\\\">−0.6</text><text x=\\\"-8\\\" y=\\\"204\\\" text-anch\"",
+      gauss: "12336 chars sha f16a20b9eadb \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      phase: "upd",
+      phaseSvg: "5466 chars sha 32e425818878 \"<defs><clipPath id=\\\"k-phc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      track: "1681 chars sha c685c3bf99d4 \"<path class=\\\"k-rail\\\" d=\\\"M0 66H800\\\"/><path class=\\\"k-tick\\\" d=\\\"M-68.2 66v5\\\"/><path \""
+    },
+    {
+      err: "2011 chars sha dfe7c3aff64c \"<text x=\\\"-8\\\" y=\\\"244\\\" text-anchor=\\\"end\\\">−0.6</text><text x=\\\"-8\\\" y=\\\"204\\\" text-anch\"",
+      gauss: "6624 chars sha 9dd885589bab \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      phase: "pred",
+      phaseSvg: "3738 chars sha 40830b230835 \"<defs><clipPath id=\\\"k-phc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      track: "1667 chars sha f94f1e3c65bd \"<path class=\\\"k-rail\\\" d=\\\"M0 66H800\\\"/><path class=\\\"k-tick\\\" d=\\\"M-69.7 66v5\\\"/><path \""
+    },
+    {
+      err: "2011 chars sha dfe7c3aff64c \"<text x=\\\"-8\\\" y=\\\"244\\\" text-anchor=\\\"end\\\">−0.6</text><text x=\\\"-8\\\" y=\\\"204\\\" text-anch\"",
+      gauss: "9429 chars sha 8ddcf3399c6c \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      phase: "obs",
+      phaseSvg: "3848 chars sha 6ca8e64809a6 \"<defs><clipPath id=\\\"k-phc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      track: "1667 chars sha 539db8e9e587 \"<path class=\\\"k-rail\\\" d=\\\"M0 66H800\\\"/><path class=\\\"k-tick\\\" d=\\\"M-69.7 66v5\\\"/><path \""
+    },
+    {
+      err: "2093 chars sha a9e77202c675 \"<text x=\\\"-8\\\" y=\\\"244\\\" text-anchor=\\\"end\\\">−0.6</text><text x=\\\"-8\\\" y=\\\"204\\\" text-anch\"",
+      gauss: "12329 chars sha d7fe86f52a39 \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      phase: "upd",
+      phaseSvg: "5556 chars sha 3dc9397740e4 \"<defs><clipPath id=\\\"k-phc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      track: "1671 chars sha 0b594459ade2 \"<path class=\\\"k-rail\\\" d=\\\"M0 66H800\\\"/><path class=\\\"k-tick\\\" d=\\\"M-70.3 66v5\\\"/><path \""
+    }
+  ],
+  stats: {
+    band: [0.430586328, 1.80290783],
+    n: 16,
+    nis: 0.328101535,
+    orms: 0.219097862,
+    rms: 0.174672253
+  }
+}
+
+## qlow
+ops 0  steps da39a3ee5e6b  all da39a3ee5e6b
+  
+return {
+  frames: [
+    {
+      err: "4167 chars sha f9a819efc4c5 \"<text x=\\\"-8\\\" y=\\\"244\\\" text-anchor=\\\"end\\\">−0.6</text><text x=\\\"-8\\\" y=\\\"204\\\" text-anch\"",
+      gauss: "12423 chars sha b7e7d77426b4 \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      phase: "upd",
+      phaseSvg: "5587 chars sha 829d5ae2f8a2 \"<defs><clipPath id=\\\"k-phc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      track: "1678 chars sha cf9b55bfe2f4 \"<path class=\\\"k-rail\\\" d=\\\"M0 66H800\\\"/><path class=\\\"k-tick\\\" d=\\\"M-73.5 66v5\\\"/><path \""
+    },
+    {
+      err: "4175 chars sha c4db1e352d98 \"<text x=\\\"-8\\\" y=\\\"244\\\" text-anchor=\\\"end\\\">−0.6</text><text x=\\\"-8\\\" y=\\\"204\\\" text-anch\"",
+      gauss: "6691 chars sha 14a18b3e1ed6 \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      phase: "pred",
+      phaseSvg: "3710 chars sha 635efc45ac7d \"<defs><clipPath id=\\\"k-phc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      track: "1683 chars sha e0ca56ed5d55 \"<path class=\\\"k-rail\\\" d=\\\"M0 66H800\\\"/><path class=\\\"k-tick\\\" d=\\\"M-78.2 66v5\\\"/><path \""
+    },
+    {
+      err: "4175 chars sha c4db1e352d98 \"<text x=\\\"-8\\\" y=\\\"244\\\" text-anchor=\\\"end\\\">−0.6</text><text x=\\\"-8\\\" y=\\\"204\\\" text-anch\"",
+      gauss: "9462 chars sha 10ad87b33374 \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      phase: "obs",
+      phaseSvg: "3819 chars sha 735ee9b25a97 \"<defs><clipPath id=\\\"k-phc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      track: "1683 chars sha f7a3c4540af1 \"<path class=\\\"k-rail\\\" d=\\\"M0 66H800\\\"/><path class=\\\"k-tick\\\" d=\\\"M-78.2 66v5\\\"/><path \""
+    },
+    {
+      err: "4255 chars sha 4ce09c506a39 \"<text x=\\\"-8\\\" y=\\\"244\\\" text-anchor=\\\"end\\\">−0.6</text><text x=\\\"-8\\\" y=\\\"204\\\" text-anch\"",
+      gauss: "12442 chars sha bb38a95125b5 \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      phase: "upd",
+      phaseSvg: "5506 chars sha 731969dec718 \"<defs><clipPath id=\\\"k-phc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      track: "1665 chars sha 46920248d4d4 \"<path class=\\\"k-rail\\\" d=\\\"M0 66H800\\\"/><path class=\\\"k-tick\\\" d=\\\"M-79.7 66v5\\\"/><path \""
+    }
+  ],
+  stats: {
+    band: [0.614743817, 1.47716019],
+    n: 41,
+    nis: 0.952124564,
+    orms: 0.268188578,
+    rms: 0.157131111
+  }
+}
+
+## rlow
+ops 0  steps da39a3ee5e6b  all da39a3ee5e6b
+  
+return {
+  frames: [
+    {
+      err: "4201 chars sha e2aa055539a8 \"<text x=\\\"-8\\\" y=\\\"244\\\" text-anchor=\\\"end\\\">−0.6</text><text x=\\\"-8\\\" y=\\\"204\\\" text-anch\"",
+      gauss: "12622 chars sha 5786f8accc48 \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      phase: "upd",
+      phaseSvg: "5647 chars sha 104ba748f881 \"<defs><clipPath id=\\\"k-phc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      track: "1681 chars sha ca4e7970e633 \"<path class=\\\"k-rail\\\" d=\\\"M0 66H800\\\"/><path class=\\\"k-tick\\\" d=\\\"M-83.9 66v5\\\"/><path \""
+    },
+    {
+      err: "4209 chars sha a30c045fc67c \"<text x=\\\"-8\\\" y=\\\"244\\\" text-anchor=\\\"end\\\">−0.6</text><text x=\\\"-8\\\" y=\\\"204\\\" text-anch\"",
+      gauss: "6560 chars sha 565e3d9b2e72 \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      phase: "pred",
+      phaseSvg: "3753 chars sha 19945cd35e32 \"<defs><clipPath id=\\\"k-phc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      track: "1675 chars sha ae627b77f2f9 \"<path class=\\\"k-rail\\\" d=\\\"M0 66H800\\\"/><path class=\\\"k-tick\\\" d=\\\"M-90.3 66v5\\\"/><path \""
+    },
+    {
+      err: "4209 chars sha a30c045fc67c \"<text x=\\\"-8\\\" y=\\\"244\\\" text-anchor=\\\"end\\\">−0.6</text><text x=\\\"-8\\\" y=\\\"204\\\" text-anch\"",
+      gauss: "9271 chars sha 8b1604b6102e \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      phase: "obs",
+      phaseSvg: "3863 chars sha b48f3c6e32e7 \"<defs><clipPath id=\\\"k-phc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      track: "1675 chars sha 978810cccc03 \"<path class=\\\"k-rail\\\" d=\\\"M0 66H800\\\"/><path class=\\\"k-tick\\\" d=\\\"M-90.3 66v5\\\"/><path \""
+    },
+    {
+      err: "4290 chars sha 0b0ea4e185b6 \"<text x=\\\"-8\\\" y=\\\"244\\\" text-anchor=\\\"end\\\">−0.6</text><text x=\\\"-8\\\" y=\\\"204\\\" text-anch\"",
+      gauss: "12622 chars sha e754aa8e6127 \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      phase: "upd",
+      phaseSvg: "5629 chars sha 30172e7c0509 \"<defs><clipPath id=\\\"k-phc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      track: "1667 chars sha 88dfe7144990 \"<path class=\\\"k-rail\\\" d=\\\"M0 66H800\\\"/><path class=\\\"k-tick\\\" d=\\\"M-91.6 66v5\\\"/><path \""
+    }
+  ],
+  stats: {
+    band: [0.614743817, 1.47716019],
+    n: 41,
+    nis: 75.0079212,
+    orms: 0.268188578,
+    rms: 0.137644235
+  }
+}
+
+## rhigh
+ops 0  steps da39a3ee5e6b  all da39a3ee5e6b
+  
+return {
+  frames: [
+    {
+      err: "3999 chars sha d5ebd967212e \"<text x=\\\"-8\\\" y=\\\"244\\\" text-anchor=\\\"end\\\">−0.6</text><text x=\\\"-8\\\" y=\\\"204\\\" text-anch\"",
+      gauss: "12227 chars sha 5861ac90d4fe \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      phase: "upd",
+      phaseSvg: "5383 chars sha 4cc745f887a3 \"<defs><clipPath id=\\\"k-phc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      track: "1683 chars sha 1b3485d880b9 \"<path class=\\\"k-rail\\\" d=\\\"M0 66H800\\\"/><path class=\\\"k-tick\\\" d=\\\"M-116.8 66v5\\\"/><path\""
+    },
+    {
+      err: "4007 chars sha 6ad087443c17 \"<text x=\\\"-8\\\" y=\\\"244\\\" text-anchor=\\\"end\\\">−0.6</text><text x=\\\"-8\\\" y=\\\"204\\\" text-anch\"",
+      gauss: "6503 chars sha 7cd85d69d621 \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      phase: "pred",
+      phaseSvg: "3677 chars sha b08256bad711 \"<defs><clipPath id=\\\"k-phc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      track: "1675 chars sha 97156140ae93 \"<path class=\\\"k-rail\\\" d=\\\"M0 66H800\\\"/><path class=\\\"k-tick\\\" d=\\\"M-119.9 66v5\\\"/><path\""
+    },
+    {
+      err: "4007 chars sha 6ad087443c17 \"<text x=\\\"-8\\\" y=\\\"244\\\" text-anchor=\\\"end\\\">−0.6</text><text x=\\\"-8\\\" y=\\\"204\\\" text-anch\"",
+      gauss: "9300 chars sha 29e1991496eb \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      phase: "obs",
+      phaseSvg: "3789 chars sha bb801816bb8f \"<defs><clipPath id=\\\"k-phc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      track: "1675 chars sha e815d14b6b17 \"<path class=\\\"k-rail\\\" d=\\\"M0 66H800\\\"/><path class=\\\"k-tick\\\" d=\\\"M-119.9 66v5\\\"/><path\""
+    },
+    {
+      err: "4083 chars sha 8e23297edd94 \"<text x=\\\"-8\\\" y=\\\"244\\\" text-anchor=\\\"end\\\">−0.6</text><text x=\\\"-8\\\" y=\\\"204\\\" text-anch\"",
+      gauss: "12285 chars sha 2b4b34420626 \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      phase: "upd",
+      phaseSvg: "5361 chars sha 1fb2355f4372 \"<defs><clipPath id=\\\"k-phc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      track: "1673 chars sha 4350bb3ba1bf \"<path class=\\\"k-rail\\\" d=\\\"M0 66H800\\\"/><path class=\\\"k-tick\\\" d=\\\"M-123.2 66v5\\\"/><path\""
+    }
+  ],
+  stats: {
+    band: [0.614743817, 1.47716019],
+    n: 41,
+    nis: 0.0370309128,
+    orms: 0.268188578,
+    rms: 0.500599764
+  }
+}
+
+## run-T1
+ops 0  steps da39a3ee5e6b  all da39a3ee5e6b
+  
+return {
+  frames: [
+    {
+      err: "1738 chars sha 0c6540791998 \"<text x=\\\"-8\\\" y=\\\"244\\\" text-anchor=\\\"end\\\">−0.6</text><text x=\\\"-8\\\" y=\\\"204\\\" text-anch\"",
+      gauss: "11992 chars sha 5a4eb7a8c4b1 \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      phase: "upd",
+      phaseSvg: "5302 chars sha 811617784d96 \"<defs><clipPath id=\\\"k-phc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      track: "1627 chars sha fc9f45e8acca \"<path class=\\\"k-rail\\\" d=\\\"M0 66H800\\\"/><path class=\\\"k-tick\\\" d=\\\"M-69.7 66v5\\\"/><path \""
+    },
+    {
+      err: "1730 chars sha 072d6c5d2d00 \"<text x=\\\"-8\\\" y=\\\"244\\\" text-anchor=\\\"end\\\">−0.6</text><text x=\\\"-8\\\" y=\\\"204\\\" text-anch\"",
+      gauss: "6475 chars sha 733380eee203 \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      phase: "pred",
+      phaseSvg: "3441 chars sha 25716bd29f85 \"<defs><clipPath id=\\\"k-phc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      track: "1617 chars sha 8c20472473b7 \"<path class=\\\"k-rail\\\" d=\\\"M0 66H800\\\"/><path class=\\\"k-tick\\\" d=\\\"M-124.7 66v5\\\"/><path\""
+    },
+    {
+      err: "1730 chars sha 072d6c5d2d00 \"<text x=\\\"-8\\\" y=\\\"244\\\" text-anchor=\\\"end\\\">−0.6</text><text x=\\\"-8\\\" y=\\\"204\\\" text-anch\"",
+      gauss: "9299 chars sha 44323430e686 \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      phase: "obs",
+      phaseSvg: "3552 chars sha 7f7645b1728c \"<defs><clipPath id=\\\"k-phc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      track: "1617 chars sha f7b4943aa0ff \"<path class=\\\"k-rail\\\" d=\\\"M0 66H800\\\"/><path class=\\\"k-tick\\\" d=\\\"M-124.7 66v5\\\"/><path\""
+    },
+    {
+      err: "1811 chars sha cf11d347b3e6 \"<text x=\\\"-8\\\" y=\\\"244\\\" text-anchor=\\\"end\\\">−0.6</text><text x=\\\"-8\\\" y=\\\"204\\\" text-anch\"",
+      gauss: "11876 chars sha 77c342a6026d \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      phase: "upd",
+      phaseSvg: "5327 chars sha 8a196d6d98e2 \"<defs><clipPath id=\\\"k-phc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      track: "1685 chars sha c299557cf704 \"<path class=\\\"k-rail\\\" d=\\\"M0 66H800\\\"/><path class=\\\"k-tick\\\" d=\\\"M-109.4 66v5\\\"/><path\""
+    }
+  ],
+  stats: {
+    band: [0.383689495, 1.90275046],
+    n: 13,
+    nis: 0.564698638,
+    orms: 0.198893769,
+    rms: 0.224505948
+  }
+}
+
+## run-T005
+ops 0  steps da39a3ee5e6b  all da39a3ee5e6b
+  
+return {
+  frames: [
+    {
+      err: "3301 chars sha a93801a327a2 \"<text x=\\\"-8\\\" y=\\\"244\\\" text-anchor=\\\"end\\\">−0.6</text><text x=\\\"-8\\\" y=\\\"204\\\" text-anch\"",
+      gauss: "12423 chars sha 763580e234e1 \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      phase: "upd",
+      phaseSvg: "5374 chars sha 730a8bde2da8 \"<defs><clipPath id=\\\"k-phc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      track: "1676 chars sha 208ab7c52753 \"<path class=\\\"k-rail\\\" d=\\\"M0 66H800\\\"/><path class=\\\"k-tick\\\" d=\\\"M-92.5 66v5\\\"/><path \""
+    },
+    {
+      err: "3301 chars sha a02c8c7a547f \"<text x=\\\"-8\\\" y=\\\"244\\\" text-anchor=\\\"end\\\">−0.6</text><text x=\\\"-8\\\" y=\\\"204\\\" text-anch\"",
+      gauss: "6719 chars sha ed2a1ecd58e4 \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      phase: "pred",
+      phaseSvg: "3541 chars sha 8c9d220ce1af \"<defs><clipPath id=\\\"k-phc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      track: "1676 chars sha c4b130dc1664 \"<path class=\\\"k-rail\\\" d=\\\"M0 66H800\\\"/><path class=\\\"k-tick\\\" d=\\\"M-94.6 66v5\\\"/><path \""
+    },
+    {
+      err: "3301 chars sha a02c8c7a547f \"<text x=\\\"-8\\\" y=\\\"244\\\" text-anchor=\\\"end\\\">−0.6</text><text x=\\\"-8\\\" y=\\\"204\\\" text-anch\"",
+      gauss: "9492 chars sha 9f80fbb5fee0 \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      phase: "obs",
+      phaseSvg: "3651 chars sha 7d3829c10dae \"<defs><clipPath id=\\\"k-phc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      track: "1676 chars sha 0e08a41119ce \"<path class=\\\"k-rail\\\" d=\\\"M0 66H800\\\"/><path class=\\\"k-tick\\\" d=\\\"M-94.6 66v5\\\"/><path \""
+    },
+    {
+      err: "3383 chars sha 28b620a78083 \"<text x=\\\"-8\\\" y=\\\"244\\\" text-anchor=\\\"end\\\">−0.6</text><text x=\\\"-8\\\" y=\\\"204\\\" text-anch\"",
+      gauss: "12509 chars sha b67047cc2686 \"<defs><clipPath id=\\\"k-mgc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      phase: "upd",
+      phaseSvg: "5429 chars sha 90b3a6175321 \"<defs><clipPath id=\\\"k-phc\\\"><rect x=\\\"0\\\" y=\\\"0\\\" width=\\\"400\\\" height=\\\"240\\\"/></clipPat\"",
+      track: "1660 chars sha 60f46b6a0774 \"<path class=\\\"k-rail\\\" d=\\\"M0 66H800\\\"/><path class=\\\"k-tick\\\" d=\\\"M-92 66v5\\\"/><path cl\""
+    }
+  ],
+  stats: {
+    band: [0.565379015, 1.55595745],
+    n: 31,
+    nis: 0.664635898,
+    orms: 0.237459114,
+    rms: 0.137380863
+  }
+}
