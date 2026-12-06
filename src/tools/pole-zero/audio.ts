@@ -2,8 +2,9 @@
  * 試聴: AudioWorklet（worklet.ts、音源とフィルタ）→ 音量 → レベル計測 → 出力。
  * 点の並びからフィルタの因子と、最大の利得を 0 dB にそろえる値を作って送る
  */
+
+import type { PzMsg, UnitMsg } from './filter';
 import { factor, type Pt } from './pz';
-import type { PzMsg, UnitMsg } from './worklet';
 import workletUrl from './worklet.ts?worker&url';
 
 type Ctor = typeof AudioContext;
