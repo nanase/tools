@@ -24,6 +24,8 @@ Astro と Vitest は mise が入れた Node で動きます。版は `.mise.toml
 
 GitHub Actions（[.github/workflows/ci.yml](.github/workflows/ci.yml)）が、PR と main への push のたびに lint・型検査・テスト・ビルドを別々のジョブで並べて走らせます。必須のチェック名 `check` は、4 ジョブの結果をまとめるジョブの名前です。main へ push すると、ビルド結果を GitHub Pages へ公開します。
 
+テストは `--shard` で 2 つのジョブに分かれ、ファイル単位で振り分けられます。1 つのファイルが全体の時間を決めないよう、重いテストは describe の単位で `<名前>-<部分>.test.ts` に分け、共通の準備は `<名前>-helpers.ts` に置きます。
+
 依存の更新は [Renovate](https://docs.renovatebot.com/) が PR にします。
 
 - 設定は [renovate.json](renovate.json)
