@@ -12,7 +12,7 @@ import { DICE, SHAPES, WIDTHS } from '../tools/convolution/params';
 import Theory from '../tools/convolution/Theory.astro';
 
 const name = '畳み込み';
-/* 同じカテゴリ（準備中を含む）の後ろに、ほかのカテゴリの公開中のツールを並べる */
+/* 同じカテゴリの後ろに、ほかのカテゴリのツールを並べる */
 const W = (k: string) => {
   const d = WIDTHS.find((x) => x.k === k);
   if (!d) throw new Error(k);

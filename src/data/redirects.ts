@@ -1,3 +1,5 @@
+import type { ToolId } from './tools';
+
 /**
  * 旧 URL から新 URL への対応表。ここから次の 2 つを作る
  * - 旧パスに置く転送ページ（src/pages/[...legacy].ts、GitHub Pages 用の予備）
@@ -10,8 +12,8 @@ export const BASE = '/tools/';
 export type Redirect = {
   /** 旧パス（拡張子なし）。GitHub Pages では <from>.html と <from> の両方で届く */
   from: string;
-  /** 新パス */
-  to: string;
+  /** 新パス（ツールのページ） */
+  to: `${ToolId}/`;
 };
 
 export const REDIRECTS: Redirect[] = [

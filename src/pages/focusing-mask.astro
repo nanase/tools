@@ -40,7 +40,7 @@ import { FSC, GP, RAY } from '../tools/focusing-mask/plot';
 import Theory from '../tools/focusing-mask/Theory.astro';
 
 const name = 'フォーカシングマスク';
-/* 同じカテゴリ（準備中を含む）の後ろに、ほかのカテゴリの公開中のツールを並べる */
+/* 同じカテゴリの後ろに、ほかのカテゴリのツールを並べる */
 ---
 <SiteLayout title={name} tool={{ id: 'focusing-mask', name }} note="星の像は、フラウンホーファー回折を波長ごとに計算して足し合わせたものです（大気のゆらぎは近似）。">
   <PageTitle title={name}>望遠鏡の前にピント合わせのマスク（バーティノフマスクなど）を付けたときの星の像を、開口とマスクの形のとおりに波長ごとの回折で計算します。ピントをずらすと、光条や穴の像がどれだけずれるかを、カメラの映像・グラフ・横から見た光の通り道で確かめられます。二重星・星団・好きな画像も光源にできます。</PageTitle>

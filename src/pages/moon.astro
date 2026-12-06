@@ -16,7 +16,7 @@ import { ELEV, LAT, LON, SPEEDS } from '../tools/moon/params';
 import Theory from '../tools/moon/Theory.astro';
 
 const name = '月';
-/* 同じカテゴリ（準備中を含む）の後ろに、ほかのカテゴリの公開中のツールを並べる */
+/* 同じカテゴリの後ろに、ほかのカテゴリのツールを並べる */
 const WD = ['日', '月', '火', '水', '木', '金', '土'];
 ---
 <SiteLayout title={name} tool={{ id: 'moon', name }} note="月の位置は Meeus の式、標高は NASA LRO LOLA（PDS、NASA's Scientific Visualization Studio の CGI Moon Kit）、色は NASA's Scientific Visualization Studio の CGI Moon Kit、地名は IAU/USGS の惑星地名辞典と Wikipedia（CC BY-SA 4.0）、月食は Eclipse Predictions by Fred Espenak (NASA's GSFC)、本影の色は Mallama (2022) を加工して作成。地球照の明るさは推定です。">

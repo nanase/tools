@@ -1,6 +1,6 @@
 ---
 // 動作原理と式
-import { TOOLS } from '../../data/tools';
+import type { ToolId } from '../../data/tools';
 
 const fr = (a: string, b: string) => `<mfrac><mrow>${a}</mrow><mrow>${b}</mrow></mfrac>`;
 const sub = (b: string, s: string) => `<msub>${b}<mrow>${s}</mrow></msub>`;
@@ -15,8 +15,8 @@ const sj = sub('<mi>σ</mi>', '<mi>j</mi>');
 const lj = sub('<mi>λ</mi>', '<mi>j</mi>');
 /* 本文の出典番号 */
 const rf = (n: number) => `<a class="rf" href="#thy-r${n}">[${n}]</a>`;
-/** ほかのページへのリンク（まだ公開していないページは名前だけ） */
-const to = (id: string, t: string) => (TOOLS.some((x) => x.id === id && !x.s) ? `<a href="../${id}/">${t}</a>` : t);
+/** ほかのページへのリンク */
+const to = (id: ToolId, t: string) => `<a href="../${id}/">${t}</a>`;
 ---
 <h3>雑音と閾値</h3>
 <div class="eqs">

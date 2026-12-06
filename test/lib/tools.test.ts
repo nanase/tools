@@ -1,5 +1,7 @@
+import { readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { CATS, keys, TOOLS } from '../../src/data/tools';
+import { REDIRECTS } from '../../src/data/redirects';
+import { CATS, keys, TOOLS, type ToolId } from '../../src/data/tools';
 import { foldKey } from '../../src/lib/dom';
 import { RELATED_MAX } from '../../src/lib/related';
 
@@ -26,6 +28,30 @@ describe('絞り込み', () => {
   });
 });
 
+describe('ページ', () => {
+  const pages = readdirSync(new URL('../../src/pages/', import.meta.url))
+    .filter((f) => f.endsWith('.astro') && f !== 'index.astro')
+    .map((f) => f.slice(0, -'.astro'.length));
+
+  it('id は重ならない', () => {
+    expect(new Set(TOOLS.map((t) => t.id)).size).toBe(TOOLS.length);
+  });
+
+  it('どのツールにもページがある', () => {
+    for (const t of TOOLS) expect(pages, t.id).toContain(t.id);
+  });
+
+  it('どのページ（トップを除く）もツールにある', () => {
+    const ids = new Set<string>(TOOLS.map((t) => t.id));
+    for (const p of pages) expect(ids.has(p), p).toBe(true);
+  });
+
+  it('旧 URL の転送先はツールのページ', () => {
+    const ids = new Set<string>(TOOLS.map((t) => t.id));
+    for (const { from, to } of REDIRECTS) expect(ids.has(to.slice(0, -1)), from).toBe(true);
+  });
+});
+
 describe('関連ツール', () => {
   const ids = new Set(TOOLS.map((t) => t.id));
 
@@ -36,7 +62,6 @@ describe('関連ツール', () => {
       for (const id of t.r) {
         expect(ids.has(id), `${t.id} → ${id}`).toBe(true);
         expect(id, t.id).not.toBe(t.id);
-        expect(TOOLS.find((x) => x.id === id)?.s, `${t.id} → ${id}`).toBeUndefined();
       }
     }
   });
@@ -46,7 +71,7 @@ describe('関連ツール', () => {
   });
 
   /** ほかのツールの r に入っている数 */
-  const inbound = (id: string) => TOOLS.filter((t) => t.r.includes(id)).length;
+  const inbound = (id: ToolId) => TOOLS.filter((t) => t.r.includes(id)).length;
 
   it('どのツールもほかの 2 件以上から関連される', () => {
     for (const t of TOOLS) expect(inbound(t.id), t.id).toBeGreaterThanOrEqual(2);

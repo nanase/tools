@@ -1,26 +1,7 @@
 /** ツール一覧（ビルド時だけ使い、ブラウザへは送らない）。公開中のツールの id はページのパス（/tools/<id>/）を兼ねる */
-import { foldKey } from '../lib/dom';
 
-export interface Tool {
-  id: string;
-  /** カテゴリ */
-  c: string;
-  t: string;
-  /**
-   * カードの説明。検索結果と共有の説明にも使う。
-   * 24 字前後の 1 文で、ページで何ができるかだけを書く。上限は 34 字で、半角は 0.5 字に数える。
-   * 手法名の列挙と操作の説明は入れない。検索に効かせたい語は k へ入れる
-   */
-  d: string;
-  /** カードの図柄（lib/card-art.ts の ART のキー） */
-  ic: string;
-  /** 関連ツールの id（関連の強い順。ページの下に PC で 4 件、スマホで 3 件出る） */
-  r: string[];
-  /** 絞り込み用の追加語 */
-  k: string;
-  /** 準備中 */
-  s?: 1;
-}
+import type { ArtKey } from '../lib/card-art';
+import { foldKey } from '../lib/dom';
 
 export const CATS = [
   '電子回路',
@@ -42,8 +23,30 @@ export const CATS = [
   '機械',
   'アルゴリズム',
   'データ構造',
-];
-export const TOOLS: Tool[] = [
+] as const;
+export type Cat = (typeof CATS)[number];
+
+/** TOOLS の 1 件。id と r の綴りは、下の ToolId と BadRef で型検査する */
+interface ToolDef {
+  id: string;
+  /** カテゴリ */
+  c: Cat;
+  t: string;
+  /**
+   * カードの説明。検索結果と共有の説明にも使う。
+   * 24 字前後の 1 文で、ページで何ができるかだけを書く。上限は 34 字で、半角は 0.5 字に数える。
+   * 手法名の列挙と操作の説明は入れない。検索に効かせたい語は k へ入れる
+   */
+  d: string;
+  /** カードの図柄（lib/card-art.ts の ART のキー） */
+  ic: ArtKey;
+  /** 関連ツールの id（関連の強い順。ページの下に PC で 4 件、スマホで 3 件出る） */
+  r: readonly string[];
+  /** 絞り込み用の追加語 */
+  k: string;
+}
+
+const LIST = [
   {
     id: 'timer555',
     c: '電子回路',
@@ -959,9 +962,19 @@ export const TOOLS: Tool[] = [
     r: ['red-black-tree', 'b-tree', 'list-queue-stack', 'sort'],
     k: 'dictionary dict ディクショナリ 辞書 連想配列 associative array map マップ hash table hashtable hashmap ハッシュテーブル ハッシュ表 ハッシュマップ hash function ハッシュ関数 fnv fnv-1a 衝突 collision バケット bucket スロット slot チェイン法 連鎖法 separate chaining 開番地法 オープンアドレス法 open addressing 線形探査 linear probing 二次探査 quadratic probing ダブルハッシュ double hashing ロビンフッド robin hood カッコウ cuckoo hashing 負荷率 load factor 再ハッシュ rehash 拡張 削除済み tombstone クラスタ clustering python dict java hashmap unordered_map 計算量 オーダー',
   },
-];
-/** 準備中を後ろへ */
-export const order = (L: Tool[]): Tool[] => L.slice().sort((a, b) => (a.s || 0) - (b.s || 0));
+] as const satisfies readonly ToolDef[];
+
+/** ツールの id（ページのファイル名と同じ） */
+export type ToolId = (typeof LIST)[number]['id'];
+/** r に TOOLS にない id があると、この型の指定がその id を挙げて失敗する */
+type BadRef = Exclude<(typeof LIST)[number]['r'][number], ToolId>;
+export type NoBadRef<T extends never = BadRef> = T;
+
+export interface Tool extends ToolDef {
+  id: ToolId;
+  r: readonly ToolId[];
+}
+export const TOOLS: readonly Tool[] = LIST;
 /** ツールのページの URL */
 export const href = (t: Tool): string => `${import.meta.env.BASE_URL}${t.id}/`;
 /** 絞り込み用の検索文字列 */
