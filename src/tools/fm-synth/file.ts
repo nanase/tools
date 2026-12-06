@@ -2,8 +2,8 @@
  * 手持ちの MIDI ファイルを、このページの曲（Piece・PieceData）に直す（DOM に依存しない）。
  * どのパートも今の音色で弾くので、音域で移さない。音・長さ・ベロシティはそのまま使う
  */
-import type { FilePart } from '../../lib/midi-file';
-import type { Smf } from '../../lib/smf';
+import type { FilePart } from '@lib/midi-file';
+import type { Smf } from '@lib/smf';
 import type { Piece, PieceData } from './score';
 
 /** 選んだパート parts を曲にする。name は曲の欄に出すファイル名 */

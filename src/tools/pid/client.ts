@@ -1,8 +1,8 @@
 /** PID 制御のページの入口: 入力 → 川の枠（live.ts）・ブロック図・代入式 */
-import { $ } from '../../lib/dom';
-import { fmt, plain } from '../../lib/format';
-import { ParamGroup } from '../../lib/param';
-import { initToolPage } from '../../lib/tool-page';
+import { $ } from '@lib/dom';
+import { fmt, plain } from '@lib/format';
+import { ParamGroup } from '@lib/param';
+import { initToolPage } from '@lib/tool-page';
 import { Live } from './live';
 import { DT, type In, TUNE_OS, TUNE_VMAX, tune } from './model';
 import { type Key, PARAMS } from './params';

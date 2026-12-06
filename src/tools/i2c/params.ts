@@ -1,5 +1,5 @@
 /** I2C のページの入力の定義 */
-import type { ParamDef } from '../../lib/param-def';
+import type { ParamDef } from '@lib/param-def';
 import { ABSENT, DEVS, hex, MODES, type ModeId } from './bus';
 import type { IconId } from './icons';
 

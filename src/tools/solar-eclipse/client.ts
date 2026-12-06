@@ -2,14 +2,14 @@
  * 日食のページの入口: 日食（NASA のベッセル要素）と観測地 → 地方食 → 空・太陽・地図・地球・予報・一覧・サロス系列
  */
 
-import { observerXYZ } from '../../lib/astro/earth';
-import { deltaTSigma, jdToCal } from '../../lib/astro/time';
-import { Choice } from '../../lib/choice';
-import { perfNow } from '../../lib/clock';
-import { $, esc, norm } from '../../lib/dom';
-import { ParamGroup } from '../../lib/param';
-import { store, stored } from '../../lib/store';
-import { initToolPage } from '../../lib/tool-page';
+import { observerXYZ } from '@lib/astro/earth';
+import { deltaTSigma, jdToCal } from '@lib/astro/time';
+import { Choice } from '@lib/choice';
+import { perfNow } from '@lib/clock';
+import { $, esc, norm } from '@lib/dom';
+import { ParamGroup } from '@lib/param';
+import { store, stored } from '@lib/store';
+import { initToolPage } from '@lib/tool-page';
 import type { Entry } from './catalog';
 import * as data from './data';
 import { drawGlobe, viewDir } from './draw-globe';

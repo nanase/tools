@@ -1,18 +1,18 @@
 /**
  * 太陽系のページの動作: 地球から見た 7 惑星の姿・日時・大きさの年表・上から見た位置
  */
-import { jdOfDate, jdToCal } from '../../lib/astro/time';
-import type { Vec3 } from '../../lib/astro/vec';
-import { Choice } from '../../lib/choice';
-import { nowDate, perfNow } from '../../lib/clock';
-import { DatePicker } from '../../lib/date-picker';
-import { addMonths, dateTimeToJd, toDateTime } from '../../lib/date-picker-core';
-import { $, $$ } from '../../lib/dom';
-import { RM } from '../../lib/motion';
-import { cmFromNodeOfDate, subPoint } from '../../lib/planet/ephem';
-import { PlanetRenderer, type PlanetU } from '../../lib/planet/render';
-import { planetUniforms } from '../../lib/planet/view';
-import { initToolPage } from '../../lib/tool-page';
+import { jdOfDate, jdToCal } from '@lib/astro/time';
+import type { Vec3 } from '@lib/astro/vec';
+import { Choice } from '@lib/choice';
+import { nowDate, perfNow } from '@lib/clock';
+import { DatePicker } from '@lib/date-picker';
+import { addMonths, dateTimeToJd, toDateTime } from '@lib/date-picker-core';
+import { $, $$ } from '@lib/dom';
+import { RM } from '@lib/motion';
+import { cmFromNodeOfDate, subPoint } from '@lib/planet/ephem';
+import { PlanetRenderer, type PlanetU } from '@lib/planet/render';
+import { planetUniforms } from '@lib/planet/view';
+import { initToolPage } from '@lib/tool-page';
 import { grsL2, MAPS } from '../jupiter/grs';
 import { w2 } from '../jupiter/model';
 import { R0, R1, RING_N, ringSurge } from '../saturn/rings';

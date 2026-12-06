@@ -2,7 +2,7 @@
  * 「MP3 のしくみ」の 7 工程。今の音と設定の実データ（1 グラニュールの途中経過）を描く。
  * 文は使わず、図の札と短い見出しで伝える
  */
-import { minus } from '../../lib/format';
+import { minus } from '@lib/format';
 import { surface } from '../pcm/fig';
 import type { Capture, Stats } from './encoder';
 import { FS, SFB_L } from './encoder';

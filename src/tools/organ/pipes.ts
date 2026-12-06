@@ -4,7 +4,7 @@
  * 自励振動させる。出力は 1 m 先の音圧 [Pa]（out に足す）。
  * 風箱の圧力は区分（風箱）ごとに外から標本ごとに与え、管は弁（パレット）と足の穴を通して受ける
  */
-import { xorshift32Step } from '../../lib/rng';
+import { xorshift32Step } from '@lib/rng';
 
 /** 空気の密度 [kg/m³]・音速 [m/s] */
 export const AIR = { rho: 1.2, c: 343 } as const;

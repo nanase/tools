@@ -3,7 +3,7 @@
  * 受け取った撥弦・指を離す・こすれる音を、指定の時刻（AudioContext の時刻）に標本の単位で始める。
  * 出力はステレオ（pan で弦ごとの定位を少しずらす）で、部屋の残響を足す（どちらも再生だけで、表示用の計算には使わない）
  */
-import { Reverb, type ReverbSpec } from '../../lib/reverb';
+import { Reverb, type ReverbSpec } from '@lib/reverb';
 import { type BodyDesc, Engine, type PluckMsg } from './engine';
 
 /* AudioWorkletGlobalScope の名前（TypeScript の DOM の型にはない） */

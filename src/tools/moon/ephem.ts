@@ -6,12 +6,12 @@
  * （Archinal et al. 2011、係数は NAIF の pck00011.tpc）で、これは ICRF の値なので歳差と章動で of date へ回す。
  * 秤動は観測地への向きを月固定の座標で表したもので、光学的・物理的・日周の秤動をまとめて含む
  */
-import { AU, deg360, type Ecl, eclToEqu, type Nut, nutation, POLE, posAngle, precNut } from '../../lib/astro/frame';
-import { altAz, eastward, H_REFR, type Obs, R_EARTH, riseTransitSet, site } from '../../lib/astro/observer';
-import { bisect, golden } from '../../lib/astro/solve';
-import { sunEcl } from '../../lib/astro/sun';
-import { deltaT } from '../../lib/astro/time';
-import { angle, cross, dot, len, mul, sub, unit, type Vec3 } from '../../lib/astro/vec';
+import { AU, deg360, type Ecl, eclToEqu, type Nut, nutation, POLE, posAngle, precNut } from '@lib/astro/frame';
+import { altAz, eastward, H_REFR, type Obs, R_EARTH, riseTransitSet, site } from '@lib/astro/observer';
+import { bisect, golden } from '@lib/astro/solve';
+import { sunEcl } from '@lib/astro/sun';
+import { deltaT } from '@lib/astro/time';
+import { angle, cross, dot, len, mul, sub, unit, type Vec3 } from '@lib/astro/vec';
 import { moonEcl } from './meeus';
 
 const D = Math.PI / 180;

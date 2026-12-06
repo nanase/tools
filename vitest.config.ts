@@ -1,6 +1,8 @@
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
+  /* @lib/・@components/ は tsconfig.json の paths から解決する */
+  resolve: { tsconfigPaths: true },
   test: {
     include: ['test/**/*.test.ts'],
     /* 計算の重い試験は、全体を並列に動かすと既定の 5 秒を超えることがある */

@@ -2,12 +2,12 @@
  * 畳み込みのページの入口: 入力と核の形 → 畳み込み → 2 つの見方の図・出力・周波数・計算結果。
  * 滑らせる位置 t は再生（requestAnimationFrame）・帯のドラッグ・キーで動かす。入力と核の小さい図はなぞって描ける
  */
-import { Choice } from '../../lib/choice';
-import { perfNow } from '../../lib/clock';
-import { $, $$ } from '../../lib/dom';
-import { RM } from '../../lib/motion';
-import { ParamGroup } from '../../lib/param';
-import { initToolPage } from '../../lib/tool-page';
+import { Choice } from '@lib/choice';
+import { perfNow } from '@lib/clock';
+import { $, $$ } from '@lib/dom';
+import { RM } from '@lib/motion';
+import { ParamGroup } from '@lib/param';
+import { initToolPage } from '@lib/tool-page';
 import { area, at, conv, flip, moments, type Sig, shape, slide, sumOf } from './conv';
 import { type Fig, fmt3, frameOf, inputSide, mini, nice, output, overlay, spec } from './fig';
 import { GRID, type Kind, type Mode, SPEED, STEP, T0, type Which, WIDTHS, type WKey } from './params';

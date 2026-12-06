@@ -2,8 +2,8 @@
  * 手持ちの MIDI ファイルを、ピアノの曲（Piece・PieceData）に直す（DOM に依存しない）。
  * 音・長さ・ベロシティはそのまま使い、CC 64 があればペダルの記録にする。右手と左手は C4 で分ける
  */
-import { type FilePart, fold, meterOf } from '../../lib/midi-file';
-import { CC, type Smf } from '../../lib/smf';
+import { type FilePart, fold, meterOf } from '@lib/midi-file';
+import { CC, type Smf } from '@lib/smf';
 import type { Piece, PieceData, ScoreNote } from './score';
 
 /** ピアノの音域（A0〜C8） */

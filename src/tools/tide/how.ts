@@ -2,7 +2,7 @@
  * しくみの枠の工程。絵は viewBox 0 0 160 86 の SVG の中身で、線と塗りの class は style.css の .td-how にある:
  * se 海、ld 陸、mo 月、ar 矢印の線、ah 矢じり、c1・c2 月の分・太陽の分の輪郭、pt 港、tx 文字
  */
-import type { HowStep } from '../../lib/how';
+import type { HowStep } from '@lib/how';
 
 /** (x0, y0) から (x1, y1) への矢印 */
 function ah(x0: number, y0: number, x1: number, y1: number): string {

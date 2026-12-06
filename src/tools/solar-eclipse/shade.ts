@@ -3,7 +3,7 @@
  *
  * 周辺減光は Hestroffer & Magnan (1998) のべき乗則 I(μ)/I(1) = μ^α、α = −0.023 + 0.292/λ[µm]
  */
-import type { Vec3 } from '../../lib/astro/vec';
+import type { Vec3 } from '@lib/astro/vec';
 import { frameAt } from './earth';
 import { type Elements, stateAt } from './elements';
 

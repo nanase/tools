@@ -2,7 +2,7 @@
  * QR コードの構造の右側（符号語の表の下）に出す説明の HTML。段ごとに、選んだ符号語のビットの中身・置いた場所・
  * マスク・形式情報を組む。値の計算は encode.ts・decode.ts、ここは見せ方だけ
  */
-import { esc } from '../../lib/dom';
+import { esc } from '@lib/dom';
 import type { Decoded } from './decode';
 import { type Cat, catOf, STAGE } from './draw';
 import { badChar, ccBits, type Encoded, MODE_NAME, needBits, type Span, units } from './encode';

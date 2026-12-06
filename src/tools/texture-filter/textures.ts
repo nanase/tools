@@ -2,7 +2,7 @@
  * 映像のテクスチャ: 道路（256 × 256）と 2 種の木（64 × 64、透明の地）。画素を式で決め、ミップマップの組にする。
  * DOM に依存しない
  */
-import { lcgAnsiC31Step } from '../../lib/rng';
+import { lcgAnsiC31Step } from '@lib/rng';
 import { ROAD_L, ROAD_W } from './drive';
 import { mipChain, TS } from './filter';
 

@@ -3,7 +3,7 @@
  * 和音の音を標準の調弦の弦とフレットに割り当て、ギターのページの AudioWorklet へ撥弦を送る。
  * スチール弦（ドレッドノートの胴・ピック）とナイロン弦（クラシックの胴・指）の 2 つ
  */
-import { reverbSpec, roomOf } from '../../lib/reverb';
+import { reverbSpec, roomOf } from '@lib/reverb';
 import { makeBody } from '../guitar/body';
 import { bodyDesc, type PluckMsg } from '../guitar/engine';
 import { type Guitar, type Modes, modesOf, pluckOf, toolOf, tuneCoupled } from '../guitar/model';

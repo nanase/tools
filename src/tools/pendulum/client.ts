@@ -2,15 +2,15 @@
  * 倒立振子のページの入口: 入力 → 模型と制御器の設計 → シミュレーション（requestAnimationFrame で実時間に合わせて進める）
  * → 台車と振子の図・時間波形・極の配置図・計算結果
  */
-import { Choice } from '../../lib/choice';
-import { perfNow } from '../../lib/clock';
-import { $, $$ } from '../../lib/dom';
-import { fmt, fmtR, minus, plain, ro } from '../../lib/format';
-import { RM } from '../../lib/motion';
-import { ParamGroup } from '../../lib/param';
-import { DV, ScopeView, SH, SW } from '../../lib/scope';
-import { forget, store } from '../../lib/store';
-import { initToolPage } from '../../lib/tool-page';
+import { Choice } from '@lib/choice';
+import { perfNow } from '@lib/clock';
+import { $, $$ } from '@lib/dom';
+import { fmt, fmtR, minus, plain, ro } from '@lib/format';
+import { RM } from '@lib/motion';
+import { ParamGroup } from '@lib/param';
+import { DV, ScopeView, SH, SW } from '@lib/scope';
+import { forget, store } from '@lib/store';
+import { initToolPage } from '@lib/tool-page';
 import { BAND_HOLD, BAND_TH, BAND_X, type Ctrl, type EvKind, type Kind, REC_N, type Sense, Sim } from './control';
 import { Figure, type Target } from './fig';
 import type { C } from './linalg';

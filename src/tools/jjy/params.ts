@@ -1,6 +1,6 @@
-import { linList } from '../../lib/eseries';
-import { minus } from '../../lib/format';
-import type { ParamDef, ParamFormat } from '../../lib/param-def';
+import { linList } from '@lib/eseries';
+import { minus } from '@lib/format';
+import type { ParamDef, ParamFormat } from '@lib/param-def';
 
 /** dB: 小数 2 桁まで */
 const dbIn = (v: number): string => minus(String(Number(v.toFixed(2))));

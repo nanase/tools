@@ -395,4 +395,4 @@ export function eventsFrom(ev: readonly PlayEv[], b0: number): { ev: PlayEv[]; p
   return { ev: out.sort(byBeat), pedal };
 }
 
-export { TempoMap } from '../../lib/tempo';
+export { TempoMap } from '@lib/tempo';

@@ -5,7 +5,7 @@
  * 2 つは割合を決めて同時に鳴らせる。走行音（歯車と転がり）とレールの継ぎ目の音は別に足す。ステレオでは 2 台のインバータを左右へ振り、
  * 継ぎ目の音は聞く席より前の車軸（左）から後ろの車軸（右）へ移る。切り替えの折り返しを減らすため 8 倍の標本化周波数で計算して落とす
  */
-import { lcgNrStep } from '../../lib/rng';
+import { lcgNrStep } from '@lib/rng';
 import { axleOffsets, type Car, f1Of, gateOn, pick, type Run, seatAt, WHEEL } from './cars';
 import { V_TOP } from './drive';
 

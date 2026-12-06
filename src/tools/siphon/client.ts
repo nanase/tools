@@ -2,12 +2,12 @@
  * サイフォンのページの入口。開いた直後から選んだ例が動き、毎フレーム模型を進めて断面図とグラフを描き直す。
  * 動きを減らす設定のときは停止した状態で開く
  */
-import { Choice } from '../../lib/choice';
-import { $, $$ } from '../../lib/dom';
-import { RM } from '../../lib/motion';
-import { ParamGroup } from '../../lib/param';
-import { reserveHeight } from '../../lib/reserve';
-import { initToolPage } from '../../lib/tool-page';
+import { Choice } from '@lib/choice';
+import { $, $$ } from '@lib/dom';
+import { RM } from '@lib/motion';
+import { ParamGroup } from '@lib/param';
+import { reserveHeight } from '@lib/reserve';
+import { initToolPage } from '@lib/tool-page';
 import { drawScene, drawTime, dur, len, qConv, readCols, status } from './fig';
 import type { Siphon } from './model';
 import { PARAMS } from './params';

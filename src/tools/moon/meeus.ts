@@ -6,7 +6,7 @@
  * 218.31665436° を使うが、ここでは Meeus の 218.3164477°（光差込み）に戻している。
  * 章動・恒星時・歳差は lib/astro/frame.ts、太陽は lib/astro/sun.ts
  */
-import { type Ecl, rev } from '../../lib/astro/frame';
+import { type Ecl, rev } from '@lib/astro/frame';
 
 const D = Math.PI / 180;
 

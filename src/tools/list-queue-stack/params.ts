@@ -1,7 +1,7 @@
 /** リスト・キュー・スタックのページの入力の定義（速さ・要素数・音量） */
-import { linList } from '../../lib/eseries';
-import { minus } from '../../lib/format';
-import type { ParamDef } from '../../lib/param-def';
+import { linList } from '@lib/eseries';
+import { minus } from '@lib/format';
+import type { ParamDef } from '@lib/param-def';
 
 export type Key = 'sp' | 'n' | 'vol';
 

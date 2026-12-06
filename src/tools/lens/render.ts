@@ -2,8 +2,8 @@
  * WebGL2 の描画: 浮動小数点のテクスチャ 2 枚を交互に使って光線の和をためていき、表示の画面に平均を出す。
  * 設定が変わったらやり直す。操作している間は解像度を下げ、止まったら全解像度で目標の本数までためる
  */
-import { perfNow } from '../../lib/clock';
-import { programReady, startProgram } from '../../lib/gl-program';
+import { perfNow } from '@lib/clock';
+import { programReady, startProgram } from '@lib/gl-program';
 import { DISPLAY_FRAG, traceFrag, VERT } from './shader';
 import { placeholder, type Raw, type Sky } from './sky-tex';
 

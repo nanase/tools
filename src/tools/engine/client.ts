@@ -2,12 +2,12 @@
  * エンジンのページ。音は AudioWorklet（worklet.ts）の EngineSim、図は主スレッドのもう 1 つの EngineSim
  * （音と同じ回転数とスロットルで回転数を保ち、スローのときはゆっくり進める）で描く。全開のトルクの曲線は Worker で求める
  */
-import { Choice } from '../../lib/choice';
-import { $ } from '../../lib/dom';
-import { activates } from '../../lib/gesture';
-import { ParamGroup } from '../../lib/param';
-import { DV, SW } from '../../lib/scope';
-import { initToolPage } from '../../lib/tool-page';
+import { Choice } from '@lib/choice';
+import { $ } from '@lib/dom';
+import { activates } from '@lib/gesture';
+import { ParamGroup } from '@lib/param';
+import { DV, SW } from '@lib/scope';
+import { initToolPage } from '@lib/tool-page';
 import { EngineAudio } from './audio';
 import { EngineSim } from './engine';
 import { EngineFigure, PIPE_N } from './figure';

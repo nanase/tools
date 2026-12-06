@@ -3,20 +3,20 @@
  * 同梱の曲と MIDI ファイルの演奏、MIDI 機器の入力。音は audio.ts → worklet.ts（engine.ts の Synth）で鳴らす。
  * 一覧の図は、鳴らした出来事を画面の側でも覚えておき、engine.ts と同じ式（envAt・snapshot）で描く
  */
-import { Choice } from '../../lib/choice';
-import { perfNow } from '../../lib/clock';
-import { $, $$ } from '../../lib/dom';
-import { MidiBox } from '../../lib/midi';
-import { ParamGroup } from '../../lib/param';
-import { autoPause, lookahead } from '../../lib/pause';
-import { outVol, type PlayKey, TEMPO } from '../../lib/play';
-import { addRow, mark } from '../../lib/reset';
-import { reverbSpec, roomOf } from '../../lib/reverb';
-import { BEND, CC, OFF, ON, PC, parseSmf, type Smf, type SmfEv } from '../../lib/smf';
-import { forget, store, stored } from '../../lib/store';
-import { TempoMap } from '../../lib/tempo';
-import { initToolPage } from '../../lib/tool-page';
-import { type Line, Transport, tableLine } from '../../lib/transport';
+import { Choice } from '@lib/choice';
+import { perfNow } from '@lib/clock';
+import { $, $$ } from '@lib/dom';
+import { MidiBox } from '@lib/midi';
+import { ParamGroup } from '@lib/param';
+import { autoPause, lookahead } from '@lib/pause';
+import { outVol, type PlayKey, TEMPO } from '@lib/play';
+import { addRow, mark } from '@lib/reset';
+import { reverbSpec, roomOf } from '@lib/reverb';
+import { BEND, CC, OFF, ON, PC, parseSmf, type Smf, type SmfEv } from '@lib/smf';
+import { forget, store, stored } from '@lib/store';
+import { TempoMap } from '@lib/tempo';
+import { initToolPage } from '@lib/tool-page';
+import { type Line, Transport, tableLine } from '@lib/transport';
 import { SCOPE_N, SynthAudio } from './audio';
 import {
   type AlgLive,

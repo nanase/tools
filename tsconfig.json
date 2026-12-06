@@ -5,7 +5,11 @@
     "noFallthroughCasesInSwitch": true,
     "noImplicitReturns": true,
     "noUnusedLocals": true,
-    "noUnusedParameters": true
+    "noUnusedParameters": true,
+    "paths": {
+      "@lib/*": ["./src/lib/*"],
+      "@components/*": ["./src/components/*"]
+    }
   },
   "include": [".astro/types.d.ts", "src/**/*", "test/**/*", "scripts/**/*"]
 }

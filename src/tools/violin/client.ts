@@ -2,21 +2,21 @@
  * ヴァイオリンのページの入口: 弓・左手・胴・部屋の入力 → 弓と弦と胴の模型（Worker）→ 図・弓の状態・胴の応答・
  * 音の波形・計算結果・音。弦を押すと、その位置を押さえて弓で弾き続ける（「弓を離す」まで）。曲は Worker が演奏する
  */
-import { Choice } from '../../lib/choice';
-import { perfNow } from '../../lib/clock';
-import { $ } from '../../lib/dom';
-import { fmt, fmtR, minus, plain, ro } from '../../lib/format';
-import { logMap, MidiBox, touchOf } from '../../lib/midi';
-import { pickSingle } from '../../lib/midi-file';
-import { MidiFileBox, NO_PART } from '../../lib/midi-file-box';
-import { ParamGroup } from '../../lib/param';
-import { autoPause } from '../../lib/pause';
-import { movePlayStore, outVol, type PlayKey, TEMPO } from '../../lib/play';
-import { acoustics, ROOM_OFF_NOTE, reverbSpec, roomOf } from '../../lib/reverb';
-import { SW } from '../../lib/scope';
-import { store, stored } from '../../lib/store';
-import { initToolPage } from '../../lib/tool-page';
-import { type Line, Transport, tableLine } from '../../lib/transport';
+import { Choice } from '@lib/choice';
+import { perfNow } from '@lib/clock';
+import { $ } from '@lib/dom';
+import { fmt, fmtR, minus, plain, ro } from '@lib/format';
+import { logMap, MidiBox, touchOf } from '@lib/midi';
+import { pickSingle } from '@lib/midi-file';
+import { MidiFileBox, NO_PART } from '@lib/midi-file-box';
+import { ParamGroup } from '@lib/param';
+import { autoPause } from '@lib/pause';
+import { movePlayStore, outVol, type PlayKey, TEMPO } from '@lib/play';
+import { acoustics, ROOM_OFF_NOTE, reverbSpec, roomOf } from '@lib/reverb';
+import { SW } from '@lib/scope';
+import { store, stored } from '@lib/store';
+import { initToolPage } from '@lib/tool-page';
+import { type Line, Transport, tableLine } from '@lib/transport';
 import { specPlot, wavePlot } from '../guitar/plot';
 import { spectra } from '../spectrum/fft';
 import { ViolinAudio } from './audio';

@@ -1,5 +1,5 @@
 /** 555 非安定マルチバイブレータの計算と波形（理想素子モデル） */
-import { mapper, nice, SW } from '../../lib/scope';
+import { mapper, nice, SW } from '@lib/scope';
 
 export interface In {
   r1: number;

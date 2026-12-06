@@ -6,8 +6,8 @@
  *  - 強弱: ベロシティを最も近い強弱記号にし、記号の変わる音にだけ付ける
  * スラー（slurs）と強弱記号（dynOf）はトランペット（trumpet/file.ts）も使う
  */
-import { type FNote, fold } from '../../lib/midi-file';
-import type { Smf } from '../../lib/smf';
+import { type FNote, fold } from '@lib/midi-file';
+import type { Smf } from '@lib/smf';
 import type { Piece, PieceData } from './score';
 import type { ScoreNote } from './scores/types';
 

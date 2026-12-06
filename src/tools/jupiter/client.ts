@@ -2,15 +2,15 @@
  * 木星のページ: 日時と観測地から木星と衛星の状態を計算し、望遠の図・衛星の並び・時刻の帯・すべての衛星・
  * 軌道・衛星の動き・相互食を描く
  */
-import { calToJd, jdToCal } from '../../lib/astro/time';
-import { dot, len, mul, sub, unit, type Vec3 } from '../../lib/astro/vec';
-import { Choice } from '../../lib/choice';
-import { epochNow, perfNow } from '../../lib/clock';
-import { DatePicker } from '../../lib/date-picker';
-import { dateTimeToJd, secOfDay, toDateTime } from '../../lib/date-picker-core';
-import { $, esc } from '../../lib/dom';
-import { initFullscreen } from '../../lib/fullscreen';
-import { cmFromNodeOfDate, Ephem, type Geo, type PlanetState, planetState } from '../../lib/planet/ephem';
+import { calToJd, jdToCal } from '@lib/astro/time';
+import { dot, len, mul, sub, unit, type Vec3 } from '@lib/astro/vec';
+import { Choice } from '@lib/choice';
+import { epochNow, perfNow } from '@lib/clock';
+import { DatePicker } from '@lib/date-picker';
+import { dateTimeToJd, secOfDay, toDateTime } from '@lib/date-picker-core';
+import { $, esc } from '@lib/dom';
+import { initFullscreen } from '@lib/fullscreen';
+import { cmFromNodeOfDate, Ephem, type Geo, type PlanetState, planetState } from '@lib/planet/ephem';
 import {
   findMutual,
   findPhen,
@@ -21,7 +21,7 @@ import {
   skyOffset,
   sunHidden,
   toEarth,
-} from '../../lib/planet/events';
+} from '@lib/planet/events';
 import {
   BAND_W,
   bandAxisY,
@@ -33,23 +33,15 @@ import {
   WIG,
   wiggle,
   wiggleTime,
-} from '../../lib/planet/figs';
-import { type MoonTable, tablePos } from '../../lib/planet/moons';
-import { PlanetRenderer } from '../../lib/planet/render';
-import { SitePicker } from '../../lib/planet/site';
-import { altFast, SUN_DARK, SUN_SET, sunAlt } from '../../lib/planet/sky';
-import {
-  edgeDir,
-  facing,
-  type MoonLook,
-  type Orient,
-  planetUniforms,
-  screenOf,
-  shadowPoint,
-} from '../../lib/planet/view';
-import { PanZoom } from '../../lib/planet/zoom';
-import { store, stored } from '../../lib/store';
-import { initToolPage } from '../../lib/tool-page';
+} from '@lib/planet/figs';
+import { type MoonTable, tablePos } from '@lib/planet/moons';
+import { PlanetRenderer } from '@lib/planet/render';
+import { SitePicker } from '@lib/planet/site';
+import { altFast, SUN_DARK, SUN_SET, sunAlt } from '@lib/planet/sky';
+import { edgeDir, facing, type MoonLook, type Orient, planetUniforms, screenOf, shadowPoint } from '@lib/planet/view';
+import { PanZoom } from '@lib/planet/zoom';
+import { store, stored } from '@lib/store';
+import { initToolPage } from '@lib/tool-page';
 import { GRS_LAST, GRS_LAST_JD, grsL2, MAPS, type MapInfo, nearestMap } from './grs';
 import { GM_JUP, INNER, innerPos, JUPITER_MODEL as M, MOONS, w1, w2 } from './model';
 

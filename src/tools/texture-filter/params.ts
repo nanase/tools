@@ -1,5 +1,5 @@
 /** テクスチャのフィルタのページの数値入力の定義 */
-import type { ParamDef } from '../../lib/param-def';
+import type { ParamDef } from '@lib/param-def';
 import { VOL as ENGINE_VOL } from '../engine/params';
 
 const int = (v: number) => String(Math.round(v));

@@ -1,6 +1,6 @@
 /** 図の共通の部品: SVG の要素、黒い地の表示窓の色、波形、数の表記（ウェーブレット変換のページの fig.ts から写した） */
-import { $ } from '../../lib/dom';
-import { minus } from '../../lib/format';
+import { $ } from '@lib/dom';
+import { minus } from '@lib/format';
 
 const NS = 'http://www.w3.org/2000/svg';
 export function el(tag: string, at: Record<string, string | number> = {}, txt?: string): SVGElement {

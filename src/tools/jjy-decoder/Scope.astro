@@ -3,7 +3,7 @@
  * 受信の表示窓: 選んだ秒の包絡線（10 × 6 div、100 ms/div、高出力 = 100 %）としきい値。
  * 目盛り・区切り・軸はビルド時に出し、包絡線としきい値は client.ts が描く
  */
-import { DV, GY, gridSvg, SH } from '../../lib/scope';
+import { DV, GY, gridSvg, SH } from '@lib/scope';
 
 /** 時刻（ms、秒の始まりから）の横位置。0 を左から 1 div に置く */
 const X = (t: number) => DV + (t / 100) * DV;

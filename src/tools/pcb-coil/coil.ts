@@ -2,7 +2,7 @@
  * プリント基板のうずまきコイルの計算（DOM に依存しない）: 形と係数、内径・充填率、うずまきの中心線と長さ、
  * インダクタンスの 3 式、直流・交流抵抗、Q、共振容量、E24 の近い値
  */
-import { eList, nearIdx } from '../../lib/eseries';
+import { eList, nearIdx } from '@lib/eseries';
 
 export type ShapeId = 'sq' | 'hex' | 'oct' | 'cir';
 

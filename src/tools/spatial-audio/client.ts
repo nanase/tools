@@ -3,13 +3,13 @@
  * 変えるたびに場面を worklet へ送り、図を描き直す。場面はブラウザに保存する。
  * 開発者ツールのコンソールで saScene() を呼ぶと今の場面を場面の定義の形で返し、saLoad() で読み込める
  */
-import { Choice } from '../../lib/choice';
-import { $, $$ } from '../../lib/dom';
-import { onPick, pickAct } from '../../lib/gesture';
-import { ParamGroup } from '../../lib/param';
-import { autoPause } from '../../lib/pause';
-import { store, stored } from '../../lib/store';
-import { initToolPage } from '../../lib/tool-page';
+import { Choice } from '@lib/choice';
+import { $, $$ } from '@lib/dom';
+import { onPick, pickAct } from '@lib/gesture';
+import { ParamGroup } from '@lib/param';
+import { autoPause } from '@lib/pause';
+import { store, stored } from '@lib/store';
+import { initToolPage } from '@lib/tool-page';
 import { SpatialAudio } from './audio';
 import { SceneView } from './fig';
 import {

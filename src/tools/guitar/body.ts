@@ -4,7 +4,7 @@
  * Woodhouse (2004) の「統計的なギター」にならい、板の理論のモード密度と平均の駆動点アドミタンスに合う
  * 乱数のモードで表す。駒の位置での力 → 速度（アドミタンス）と、1 m 先の音圧を返す
  */
-import { gaussEps12, mulberry32 } from '../../lib/rng';
+import { gaussEps12, mulberry32 } from '@lib/rng';
 import { AIR } from './strings';
 
 /** 複素数 */

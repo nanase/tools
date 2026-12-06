@@ -2,8 +2,8 @@
  * 表示窓に描く SVG の組み立て（DOM に依存しない）: 管の入力インピーダンス（対数の周波数軸、60 Hz – 2 kHz）。
  * 音の波形とスペクトラムは、ギターのページと同じもの（guitar/plot.ts）を使う
  */
-import { fmt } from '../../lib/format';
-import { DV, SW } from '../../lib/scope';
+import { fmt } from '@lib/format';
+import { DV, SW } from '@lib/scope';
 import { type Air, air, profile, SPEC, VALVE_LEN } from './bore';
 import { CYL_EXTRA } from './instrument';
 import { boreSteps, inputImpedance, type Peak, peaksOf, type Steps } from './tmm';

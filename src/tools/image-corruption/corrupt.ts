@@ -1,7 +1,7 @@
 /**
  * バイト列を壊す操作。元の列は変えず、新しい列を返す
  */
-import { mulberry32 } from '../../lib/rng';
+import { mulberry32 } from '@lib/rng';
 
 export type Op =
   /** 1 ビットを反転する */

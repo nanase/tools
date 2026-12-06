@@ -5,11 +5,11 @@
  * 地球から見た向き・光行時間・自転軸は lib/planet/ephem.ts（木星・土星のページと同じ手順）。
  * 形と自転軸は IAU WGCCRE 2015（Archinal et al. 2018）
  */
-import { AU } from '../../lib/astro/frame';
-import { golden } from '../../lib/astro/solve';
-import { deltaT } from '../../lib/astro/time';
-import { len, sub, type Vec3 } from '../../lib/astro/vec';
-import { earthRect, type PlanetModel, type PlanetState, planetRect, planetState } from '../../lib/planet/ephem';
+import { AU } from '@lib/astro/frame';
+import { golden } from '@lib/astro/solve';
+import { deltaT } from '@lib/astro/time';
+import { len, sub, type Vec3 } from '@lib/astro/vec';
+import { earthRect, type PlanetModel, type PlanetState, planetRect, planetState } from '@lib/planet/ephem';
 import { JUPITER_MODEL } from '../jupiter/model';
 import { SATURN_MODEL } from '../saturn/model';
 import { MARS, MERCURY, NEPTUNE, URANUS, VENUS } from './vsop';

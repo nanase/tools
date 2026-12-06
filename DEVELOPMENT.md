@@ -19,6 +19,19 @@ Astro と Vitest は mise が入れた Node で動きます。版は `.mise.toml
 
 曲・地図・衛星などのデータを作り直すコマンドは、各ページの `src/tools/<id>/SOURCES.md` にあります。曲を直す手順は [docs/scores.md](docs/scores.md) にあります。
 
+## import の書き方
+
+`src/lib/` と `src/components/` の中身は、別の階層から読むときに別名で書きます。`../../lib/` のような相対パスは使いません。
+
+```ts
+import { clamp } from '@lib/math';
+import Panel from '@components/Panel.astro';
+```
+
+- 別名は `tsconfig.json` の `paths` に定義している。Astro・`astro check`・Vitest は、ここから解決する
+- 同じフォルダの `./` と、`src/lib/` の中同士の相対パスはそのまま使う
+- `test/` と `scripts/` は、別名ではなく `../src/lib/…` のような相対パスで読む
+
 ## CI と公開
 
 GitHub Actions（[.github/workflows/ci.yml](.github/workflows/ci.yml)）が、PR と main への push のたびに lint・型検査・テスト・ビルドを別々のジョブで並べて走らせます。必須のチェック名 `check` は、4 ジョブの結果をまとめるジョブの名前です。main へ push すると、ビルド結果を GitHub Pages へ公開します。

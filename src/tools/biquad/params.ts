@@ -1,7 +1,7 @@
 /** 双2次フィルタの入力の定義（フィルタの種類と数値の行） */
-import { linList, pow2List, prevOf } from '../../lib/eseries';
-import { fmt, minus, parts } from '../../lib/format';
-import type { ParamDef, ParamFormat, ParamPatch } from '../../lib/param-def';
+import { linList, pow2List, prevOf } from '@lib/eseries';
+import { fmt, minus, parts } from '@lib/format';
+import type { ParamDef, ParamFormat, ParamPatch } from '@lib/param-def';
 import type { FilterType } from './filter';
 
 export interface TypeDef {

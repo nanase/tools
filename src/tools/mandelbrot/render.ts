@@ -3,7 +3,7 @@
  * もう 1 枚へ細かい絵を横の帯に分けて描き、できたら差し替える。1 回の描画で全部を作ると、
  * 深い所では GPU の監視に止められることがある
  */
-import { programReady, startProgram } from '../../lib/gl-program';
+import { programReady, startProgram } from '@lib/gl-program';
 import type { Formula } from './formula';
 import { BAIL, isInt } from './formula';
 import type { Orbit } from './orbit';

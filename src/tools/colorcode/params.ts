@@ -1,6 +1,6 @@
-import type { Series } from '../../lib/eseries';
-import { fmt } from '../../lib/format';
-import type { ParamDef, ParamPatch } from '../../lib/param-def';
+import type { Series } from '@lib/eseries';
+import { fmt } from '@lib/format';
+import type { ParamDef, ParamPatch } from '@lib/param-def';
 import { HI, INIT, LO, ohmsOf, short } from './model';
 
 /** ドラッグと ‹ › の刻みに選べる E 系列 */

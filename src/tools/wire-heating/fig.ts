@@ -1,7 +1,7 @@
 /**
  * 配線の発熱の図。基板の温度と電流密度、線を横から見た図、周りの空気、経路、温度のグラフ、断面と熱の行き先
  */
-import { random } from '../../lib/rng';
+import { random } from '@lib/rng';
 import { BD } from './board';
 import { PATH_H } from './params';
 import { airField, type LinePlume, linePlume, type Outline, type Src } from './plume';

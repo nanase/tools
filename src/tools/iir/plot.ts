@@ -2,8 +2,8 @@
  * 表示窓に描く SVG の組み立て（DOM に依存しない）:
  * 周波数特性（振幅・位相・群遅延と仕様の枠）、s 平面・z 平面の極と零点、時間応答
  */
-import { minus, parts } from '../../lib/format';
-import { DV, nice, SH, SW } from '../../lib/scope';
+import { minus, parts } from '@lib/format';
+import { DV, nice, SH, SW } from '@lib/scope';
 import type { C } from './complex';
 import type { Mask } from './design';
 import type { Curve } from './digital';

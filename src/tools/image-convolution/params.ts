@@ -1,6 +1,6 @@
 /** 画像の畳み込みのページの入力の定義（カーネルの例・画像・端の処理・速さ・数値の行） */
-import type { ParamDef, ParamFormat } from '../../lib/param-def';
-import type { Unit } from '../../lib/parse';
+import type { ParamDef, ParamFormat } from '@lib/param-def';
+import type { Unit } from '@lib/parse';
 import type { Edge, KernelName } from './image';
 
 /** 画像の大きさと、入力の周りに見せる端の外の幅（画素） */

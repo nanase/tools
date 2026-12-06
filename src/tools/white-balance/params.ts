@@ -1,5 +1,5 @@
 /** ホワイトバランスのページの数値入力の定義 */
-import type { ParamDef } from '../../lib/param-def';
+import type { ParamDef } from '@lib/param-def';
 
 const int = (v: number) => String(Math.round(v));
 const signed = (v: number) => (v > 0 ? `+${Math.round(v)}` : v < 0 ? `−${Math.round(-v)}` : '0');

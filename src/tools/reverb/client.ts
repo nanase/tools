@@ -2,14 +2,14 @@
  * 残響のページの入口: 部屋（寸法・面の材料・音源と聞き手）→ 鏡像（図はメインスレッド、応答と指標は Worker）
  * → 上から見た部屋の波面と反射の経路・インパルス応答のグラフ・残響時間と指標 → 乾いた音に畳み込んで聞く
  */
-import { Choice } from '../../lib/choice';
-import { perfNow } from '../../lib/clock';
-import { $ } from '../../lib/dom';
-import { onPick, pickAct } from '../../lib/gesture';
-import { RM } from '../../lib/motion';
-import { ParamGroup } from '../../lib/param';
-import { autoPause } from '../../lib/pause';
-import { initToolPage } from '../../lib/tool-page';
+import { Choice } from '@lib/choice';
+import { perfNow } from '@lib/clock';
+import { $ } from '@lib/dom';
+import { onPick, pickAct } from '@lib/gesture';
+import { RM } from '@lib/motion';
+import { ParamGroup } from '@lib/param';
+import { autoPause } from '@lib/pause';
+import { initToolPage } from '@lib/tool-page';
 import { RoomAudio } from './audio';
 import { DRY } from './dry';
 import { type Images, images } from './image';

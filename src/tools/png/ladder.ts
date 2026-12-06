@@ -2,8 +2,8 @@
  * 行の符号化: 選んだ行の N バイトを、画素 → 上の行・この行 → フィルタ 5 種の差 → バイト → 記号 → ビット数の順に、
  * バイトの位置をそろえて縦に積む。バイトに指を乗せると、予測に使う a・b・c と、そのバイトを含む記号の符号を下に出す
  */
-import { bitStr } from '../../lib/imgfmt/bits';
-import { reserveHeight } from '../../lib/reserve';
+import { bitStr } from '@lib/imgfmt/bits';
+import { reserveHeight } from '@lib/reserve';
 import { paeth } from './filter';
 import {
   bytePixels,

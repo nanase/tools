@@ -2,8 +2,8 @@
  * 表示窓に描く SVG の組み立て（DOM に依存しない）: 響板の応答（対数の周波数軸）と、ハンマーの力。
  * 音の波形とスペクトラムはギターと同じもの（guitar/plot.ts）を使う
  */
-import { fmt, minus } from '../../lib/format';
-import { DV, SW } from '../../lib/scope';
+import { fmt, minus } from '@lib/format';
+import { DV, SW } from '@lib/scope';
 import { C, cabs } from '../guitar/body';
 import { admittance, type Board, pressure } from './soundboard';
 

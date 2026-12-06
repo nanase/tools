@@ -3,13 +3,13 @@
  * 音源（サンプル音源・ファイル・マイク）を計算のワーカーへ渡し、返ってきた音を同じ位置で切り替えて鳴らす。
  * 前後のスカログラム・段ごとの σ と λ・基底ごとの SN 比とビット数を描く
  */
-import { Choice } from '../../lib/choice';
-import { $, $$ } from '../../lib/dom';
-import { onPick, pickAct } from '../../lib/gesture';
-import { ParamGroup } from '../../lib/param';
-import { handheld } from '../../lib/pause';
-import { reserveHeight } from '../../lib/reserve';
-import { initToolPage } from '../../lib/tool-page';
+import { Choice } from '@lib/choice';
+import { $, $$ } from '@lib/dom';
+import { onPick, pickAct } from '@lib/gesture';
+import { ParamGroup } from '@lib/param';
+import { handheld } from '@lib/pause';
+import { reserveHeight } from '@lib/reserve';
+import { initToolPage } from '@lib/tool-page';
 import type { Wav } from '../wavelet/dwt';
 import { type Clip, clip, type Noise, quietest, rms } from './clips';
 import { Deck } from './deck';

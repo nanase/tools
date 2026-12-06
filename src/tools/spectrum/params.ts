@@ -1,7 +1,7 @@
 /** スペクトラムアナライザの入力の定義: 解析（FFT の長さ）と表示（周波数の範囲・強度の範囲） */
-import { pow2List } from '../../lib/eseries';
-import { fmt, minus } from '../../lib/format';
-import type { ParamDef, ParamFormat } from '../../lib/param-def';
+import { pow2List } from '@lib/eseries';
+import { fmt, minus } from '@lib/format';
+import type { ParamDef, ParamFormat } from '@lib/param-def';
 
 export type Key = 'n' | 'fl' | 'fh' | 'top' | 'bot';
 

@@ -5,7 +5,7 @@
  * 3483 項のうち、振幅 A × 0.1^p ≥ 3×10⁻⁷（p は τ の次数。1900〜2100 年で |τ| ≤ 0.1）の 329 項だけを残した。
  * 全項との差は 1900〜2100 年で黄経 0.6″・動径 520 km 以下、地心の向きで 0.8″ 以下。表の形は lib/astro/vsop.ts
  */
-import type { VsopTable } from '../../lib/astro/vsop';
+import type { VsopTable } from '@lib/astro/vsop';
 
 // biome-ignore format: 表
 export const JUPITER: VsopTable = {

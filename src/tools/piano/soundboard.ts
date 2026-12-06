@@ -8,7 +8,7 @@
  * 一様な板なら一致周波数（約 2 kHz）より上で効率よく放射するはずの音が、縁の近くからしか出ない。
  * モードの和には、駒の近くの板が共鳴によらずに直接放射する音（directPressure）を足す
  */
-import { gaussEps12 } from '../../lib/rng';
+import { gaussEps12 } from '@lib/rng';
 import { C, type Cx, rng } from '../guitar/body';
 import { AIR } from './strings';
 

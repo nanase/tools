@@ -30,8 +30,8 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-import { AU } from '../../lib/astro/frame';
-import type { Vec3 } from '../../lib/astro/vec';
+import { AU } from '@lib/astro/frame';
+import type { Vec3 } from '@lib/astro/vec';
 
 type Term = [number, number, number];
 interface Model {

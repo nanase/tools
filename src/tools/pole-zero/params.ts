@@ -1,7 +1,7 @@
 /** 極と零点のページの入力の定義（数値の行・選択肢・プリセット） */
-import { linList, pow2List } from '../../lib/eseries';
-import { fmt, minus, parts } from '../../lib/format';
-import type { ParamDef, ParamFormat } from '../../lib/param-def';
+import { linList, pow2List } from '@lib/eseries';
+import { fmt, minus, parts } from '@lib/format';
+import type { ParamDef, ParamFormat } from '@lib/param-def';
 import { type GainMode, polar, type Spot } from './pz';
 
 /* ---------- 表記 ---------- */

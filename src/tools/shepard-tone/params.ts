@@ -1,6 +1,6 @@
 /** 無限音階のページの入力の定義 */
-import { linList } from '../../lib/eseries';
-import type { ParamDef } from '../../lib/param-def';
+import { linList } from '@lib/eseries';
+import type { ParamDef } from '@lib/param-def';
 import { CHORDS, TIMBRES } from './shepard';
 
 const sig = (v: number, s: number) => String(Number(v.toPrecision(s)));

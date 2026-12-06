@@ -6,7 +6,7 @@
  * コロナの明るさは対数で表示する（10⁻⁹·¹〜10⁻⁵·¹ を 0〜1 に。太陽面の中心 = 1）。
  * 太陽面・コロナ・彩層は日食ごとに 1 度だけ画像にし、毎回は回して重ねるだけにする
  */
-import { xorshift32 } from '../../lib/rng';
+import { xorshift32 } from '@lib/rng';
 import type { Disks } from './local';
 import { limbAlpha } from './shade';
 

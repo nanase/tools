@@ -2,7 +2,7 @@
  * 断面の図。天体は実際の円で描き、計算の範囲の中は岩の粒子をつないでなめらかに描く。飛ぶ物は粒で描く。
  * 引いていくと天体全体が見え、さらに引くと飛び去る物まで追える。テーマに依らず同じ色で描く
  */
-import { lcgNr } from '../../lib/rng';
+import { lcgNr } from '@lib/rng';
 import { BODIES, type BodyKey, type TargetKey } from './model';
 import { fmtLen } from './params';
 import { type Run, smooth } from './run';

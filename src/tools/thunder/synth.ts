@@ -4,7 +4,7 @@
  * 要素の N 波は、隣の要素との届く時刻の差の幅にならして足す（放電路を点の列でなく、つながった線として聞く）。
  * 区間の中の N 波はどれも同じ長さなので、届く時刻の密度を作ってから N 波とたたみ込む（要素ごとに N 波を足すより速い）
  */
-import { AIR_N, type Air, AirFilter, airPole } from '../../lib/air';
+import { AIR_N, type Air, AirFilter, airPole } from '@lib/air';
 import { fft } from '../biquad/filter';
 import type { Elements } from './path';
 import { addBox, convolveNWave } from './shock';
