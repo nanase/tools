@@ -5,20 +5,14 @@
  * ケースでこもった音にするため高い音を落とす。
  * 出来事は 4 つ: on 接極子が鉄心に当たる・off ばねで戻って止まる・tick と tick2 は跳ねた接点が当たり直す
  */
+import { xorshift32 } from '../../lib/rng';
 import type { ClickKind } from './relay';
 import { hs } from './relay';
 
 /** 決まった種から −1〜1 の雑音を出す（xorshift） */
 function rng(seed: number): () => number {
-  let s = (seed * 2654435761) >>> 0 || 1;
-  return () => {
-    s ^= s << 13;
-    s >>>= 0;
-    s ^= s >>> 17;
-    s ^= s << 5;
-    s >>>= 0;
-    return (s / 4294967296) * 2 - 1;
-  };
+  const r = xorshift32(seed * 2654435761);
+  return () => r() * 2 - 1;
 }
 
 /** 1 次の低域通過 */

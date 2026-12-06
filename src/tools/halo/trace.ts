@@ -4,6 +4,7 @@
  *
  * 座標: 世界は z が天頂、太陽は方位 0（+x）。結晶は c 軸が z、側面の法線が 0°・60°・…・300°
  */
+import { Xorshift128Const } from '../../lib/rng';
 
 /** 姿勢の種類: ランダム・板（c 軸が鉛直）・柱（c 軸が水平）・Parry（柱で、側面 2 枚が水平）・Lowitz（板が長い対角線のまわりに傾く） */
 export type Orient = 'random' | 'plate' | 'column' | 'parry' | 'lowitz';
@@ -42,36 +43,8 @@ export function fresnel(cosI: number, eta: number): number {
 }
 
 /** 乱数（xorshift128+ の 32 bit 版。再現できるように種を与える） */
-export class Rng {
-  private a: number;
-  private b: number;
-  private c: number;
-  private d: number;
-  constructor(seed = 1) {
-    this.a = seed | 0 || 1;
-    this.b = 0x9e3779b9;
-    this.c = 0x243f6a88;
-    this.d = 0xb7e15162;
-    for (let i = 0; i < 16; i++) this.next();
-  }
-  /** [0, 1) */
-  next(): number {
-    let t = this.d;
-    const s = this.a;
-    this.d = this.c;
-    this.c = this.b;
-    this.b = s;
-    t ^= t << 11;
-    t ^= t >>> 8;
-    this.a = t ^ s ^ (s >>> 19);
-    return (this.a >>> 0) / 4294967296;
-  }
-  /** 標準正規分布 */
-  gauss(): number {
-    const u = 1 - this.next();
-    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * this.next());
-  }
-}
+export const Rng = Xorshift128Const;
+export type Rng = Xorshift128Const;
 
 /** 結晶の形: 凸多面体を平面（外向きの単位法線と原点からの距離）の集まりで表す。面番号は atoptics の流儀 */
 export interface Crystal {

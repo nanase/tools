@@ -5,6 +5,7 @@
  */
 import { Choice } from '../../lib/choice';
 import { $, $$ } from '../../lib/dom';
+import { random } from '../../lib/rng';
 import { forget, store, stored } from '../../lib/store';
 import { initToolPage } from '../../lib/tool-page';
 import { type Bit, type GateType, GNAME, hazards, makeSim, SAMPLE, SAMPLES, type Sample, truthTable } from './circuits';
@@ -134,7 +135,7 @@ function settle(): void {
     /* 実際の回路では、わずかな差でどちらかに落ち着く */
     if (!c.osc && ++st.oscN > 7) {
       const g = st.sim.p.gates.find((x) => x.id.endsWith('g1'));
-      if (g) st.sim.v[g.id] = Math.random() < 0.5 ? 0 : 1;
+      if (g) st.sim.v[g.id] = random() < 0.5 ? 0 : 1;
       if (st.sim.settle() >= 0) {
         push(snap());
         stopOsc();

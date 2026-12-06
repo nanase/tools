@@ -3,6 +3,7 @@
  * 胴は、駒と結合したモードを減衰する複素指数で回し、駒の上端の力から 2 点の音圧 [Pa] を出す。
  * 弦は、モードを同じく複素指数で回し、弓の位置の摩擦を 1 標本ごとに解いて、駒の力 [N] を出す
  */
+import { xorshift32Step } from '../../lib/rng';
 import type { Body } from './body';
 import { type Contact, muT, type Slip, solveCurve, solveThermal, Thermal } from './bow';
 import type { StringModes } from './strings';
@@ -306,9 +307,7 @@ export class BowedString {
       let fe = fn[ib];
       if (rough > 0 && fe > 0) {
         /* 1 次の低域通過に通した一様乱数（分散が 1 になるよう √3 倍） */
-        seed ^= seed << 13;
-        seed ^= seed >>> 17;
-        seed ^= seed << 5;
+        seed = xorshift32Step(seed);
         const a = Math.exp((-Math.abs(vb[ib]) * dt) / this.roughLen),
           u = ((seed >>> 0) / 4294967296 - 0.5) * 2 * Math.sqrt(3);
         nz = a * nz + Math.sqrt(1 - a * a) * u;
@@ -388,9 +387,7 @@ export class BowedString {
       }
       let fe = 0.5 * fn[ib];
       if (rough > 0 && fe > 0) {
-        seed ^= seed << 13;
-        seed ^= seed >>> 17;
-        seed ^= seed << 5;
+        seed = xorshift32Step(seed);
         const a = Math.exp((-Math.abs(vb[ib]) * dt) / this.roughLen),
           u = ((seed >>> 0) / 4294967296 - 0.5) * 2 * Math.sqrt(3);
         nz = a * nz + Math.sqrt(1 - a * a) * u;

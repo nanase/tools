@@ -2,6 +2,7 @@
  * 手書き文字認識の計算部。描いた絵を 16×16 に縮め、平均（テンプレートマッチング）・重み（多クラスのパーセプトロン）・
  * 近傍（k 近傍法）の 3 方式で学習と認識をする。3 方式は同じ学習データ（Learner）を共有する
  */
+import { mulberry32 } from '../../lib/rng';
 
 /** 縮めた絵の一辺のマス数 */
 export const N = 16;
@@ -105,14 +106,7 @@ function add(a: Vec, b: ArrayLike<number>, k = 1): void {
 }
 
 /** 決まった種から作る乱数（0〜1） */
-export function rng(seed: number): () => number {
-  return () => {
-    seed = (seed + 0x6d2b79f5) | 0;
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
+export const rng = mulberry32;
 
 /** 取り消し用の写し */
 export interface Snapshot {

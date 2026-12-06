@@ -8,6 +8,7 @@ import { $, $$ } from '../../lib/dom';
 import { RM } from '../../lib/motion';
 import { ParamGroup } from '../../lib/param';
 import { reserveHeight } from '../../lib/reserve';
+import { lcgNr } from '../../lib/rng';
 import { store, stored, storeToggle } from '../../lib/store';
 import { initToolPage } from '../../lib/tool-page';
 import { type Data, frameAt, type Params, type Run, range, rng, shuffle } from './core';
@@ -914,13 +915,7 @@ const toolCh = new Choice<'draw' | 'play'>($('#cl-tool'), (v) => {
     keepDraw();
     paint();
   });
-  const rnd = (() => {
-    let a = 99;
-    return () => {
-      a = (a * 1664525 + 1013904223) >>> 0;
-      return a / 4294967296;
-    };
-  })();
+  const rnd = lcgNr(99);
   const box = (e: PointerEvent): [number, number] => {
     const b = mainCv.getBoundingClientRect();
     return toBox(b.width, b.height, e.clientX - b.left, e.clientY - b.top);

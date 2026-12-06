@@ -1,4 +1,5 @@
 /** 並べ替えるデータの生成。値は 1〜n の整数で、バーの高さになる */
+import { gaussOneMinus, mulberry32 } from '../../lib/rng';
 
 export const DISTS = [
   ['random', 'ランダム'],
@@ -18,22 +19,11 @@ export type DataKind = Dist | 'draw';
 
 export const distName = (k: DataKind): string => DISTS.find((d) => d[0] === k)?.[1] ?? '手描き';
 
-function rng(seed: number): () => number {
-  let s = seed >>> 0;
-  return () => {
-    s = (s + 0x6d2b79f5) >>> 0;
-    let t = s;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
 /** 種類 kind・n 個のデータ。同じ引数なら同じ値になる */
 export function gen(kind: Dist, n: number, seed: number): number[] {
   const h = [...kind].reduce((p, c) => (p * 31 + c.charCodeAt(0)) >>> 0, 7),
-    R = rng(Math.imul(seed, 2654435761) + h + n),
-    gauss = () => Math.sqrt(-2 * Math.log(1 - R())) * Math.cos(2 * Math.PI * R()),
+    R = mulberry32(Math.imul(seed, 2654435761) + h + n),
+    gauss = () => gaussOneMinus(R),
     clamp = (v: number) => Math.min(n, Math.max(1, Math.round(v))),
     shuffle = (a: number[]) => {
       for (let i = a.length - 1; i > 0; i--) {

@@ -9,6 +9,7 @@
  * 押す揺れ（rocking）と、質量とばねで 2 つの足を同じ向きに押す上下の動き（bouncing）。
  * 駒と胴をつないだ系の固有モードを先に求めておき、音を作る側は独立な共振器の和として回す
  */
+import { gaussEps12, mulberry32 } from '../../lib/rng';
 
 /** 空気: 密度 [kg/m³]・音速 [m/s] */
 export const AIR = { rho: 1.2, c: 343 } as const;
@@ -130,18 +131,9 @@ export interface Body {
 }
 
 /** 決まった乱数（mulberry32） */
-export function rng(seed: number): () => number {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
+export const rng = mulberry32;
 /** 標準正規分布（Box–Muller） */
-const gauss = (r: () => number) => Math.sqrt(-2 * Math.log(r() + 1e-12)) * Math.cos(2 * Math.PI * r());
+const gauss = gaussEps12;
 
 const TAU = 2 * Math.PI;
 

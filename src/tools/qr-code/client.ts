@@ -6,6 +6,7 @@ import { Choice } from '../../lib/choice';
 import { $, $$, esc } from '../../lib/dom';
 import { ParamGroup } from '../../lib/param';
 import { addRow, mark } from '../../lib/reset';
+import { random } from '../../lib/rng';
 import { forget, store, stored } from '../../lib/store';
 import { initToolPage } from '../../lib/tool-page';
 import { type Decoded, decode } from './decode';
@@ -169,7 +170,7 @@ for (const b of $$<HTMLButtonElement>('#q-tools [data-t]'))
 $('#q-rand').addEventListener('click', () => {
   if (!q || !soil) return;
   for (let i = 0; i < 8; i++) {
-    const k = Math.floor(Math.random() * q.n * q.n);
+    const k = Math.floor(random() * q.n * q.n);
     soil[k] ^= 1;
   }
   soiled();

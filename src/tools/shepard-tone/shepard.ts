@@ -3,6 +3,7 @@
  * 音の高さはすべて A0（27.5 Hz）からのオクターブ数 x で表す。
  * 倍音の音量も倍音自身の高さで決めるので、どの音色でも山の両端で音量 0 のまま出入りする
  */
+import { lcgNr } from '../../lib/rng';
 
 /** 図と音の高さの基準 [Hz] */
 export const F_MIN = 27.5;
@@ -332,13 +333,12 @@ export function roomIr(fs: number, t60: number, seed: number): Float32Array {
   const n = Math.ceil(t60 * 1.15 * fs),
     x = new Float32Array(n),
     decay = 6.91 / t60;
-  let s = seed >>> 0,
-    lp = 0;
+  const rnd = lcgNr(seed);
+  let lp = 0;
   for (let i = 0; i < n; i++) {
-    s = (s * 1664525 + 1013904223) >>> 0;
     const t = i / fs,
       b = 0.72 / (1 + (1.6 / t60) * t);
-    lp += ((s / 4294967296) * 2 - 1 - lp) * b;
+    lp += (rnd() * 2 - 1 - lp) * b;
     x[i] = lp * Math.exp(-decay * t) * Math.min(1, i / (0.012 * fs));
   }
   let e = 0;

@@ -8,6 +8,7 @@ import { same } from '../../lib/eseries';
 import { fmt, fmtR, parts, ro } from '../../lib/format';
 import { onPick, pickAct } from '../../lib/gesture';
 import { ParamGroup } from '../../lib/param';
+import { random } from '../../lib/rng';
 import { DV, SW } from '../../lib/scope';
 import { storeToggle } from '../../lib/store';
 import { initToolPage } from '../../lib/tool-page';
@@ -789,7 +790,7 @@ function open(): Sound | null {
     n = c.sampleRate * 2,
     b = c.createBuffer(1, n, c.sampleRate),
     d = b.getChannelData(0);
-  for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+  for (let i = 0; i < n; i++) d[i] = random() * 2 - 1;
   const src = c.createBufferSource();
   src.buffer = b;
   src.loop = true;

@@ -7,6 +7,7 @@
 import { wakeOnRelease } from '../../lib/gesture';
 import { lookahead } from '../../lib/pause';
 import { Reverb, reverbSpec, roomOf } from '../../lib/reverb';
+import { parkMiller } from '../../lib/rng';
 import { type GtKind, GtrVoices } from './gtr';
 import type { VoiceId } from './theory';
 
@@ -238,10 +239,9 @@ export class CpAudio {
     /* 弾く音: 雑音を 2 段の 1 次低域通過で丸め、弾く位置（弦の 18 % の所）で消える倍音を引く。尖った音を和らげる */
     let a1 = 0,
       a2 = 0,
-      seed = m * 7919 + 1;
+      rnd = parkMiller(m * 7919 + 1);
     for (let i = 0; i < N; i++) {
-      seed = (seed * 16807) % 2147483647;
-      a1 += 0.45 * ((seed / 2147483647) * 2 - 1 - a1);
+      a1 += 0.45 * (rnd() * 2 - 1 - a1);
       a2 += 0.45 * (a1 - a2);
       ex[i] = a2;
     }
@@ -280,11 +280,8 @@ export class CpAudio {
     const ac = this.ac as BaseAudioContext,
       b = ac.createBuffer(1, Math.floor(ac.sampleRate * 0.5), ac.sampleRate),
       d = b.getChannelData(0);
-    let seed = 12345;
-    for (let i = 0; i < d.length; i++) {
-      seed = (seed * 16807) % 2147483647;
-      d[i] = (seed / 2147483647) * 2 - 1;
-    }
+    const rnd = parkMiller(12345);
+    for (let i = 0; i < d.length; i++) d[i] = rnd() * 2 - 1;
     this.nz = b;
     return b;
   }

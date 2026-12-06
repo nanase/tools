@@ -2,6 +2,7 @@
  * 模様の高さ（R × R、0〜1）と、そこから作る法線マップ（RGBA8）。
  * 行 j は奥行き z、列 i は横 x（どちらも −1〜1）。行 0 が奥（画像の上）
  */
+import { lcgNr } from '../../lib/rng';
 
 /** 高さの画像の 1 辺の画素数 */
 export const HR = 512;
@@ -44,13 +45,7 @@ const len = (a: number, b: number): number => Math.sqrt(a * a + b * b);
 /** 整数の格子点ごとに決まる 0〜1 の擬似乱数 */
 const hash2 = (i: number, j: number): number => fr(Math.sin(i * 127.1 + j * 311.7) * 43758.5453);
 /** 線形合同法の乱数（同じ種なら同じ並び） */
-function rnd(seed: number): () => number {
-  let s = seed >>> 0;
-  return () => {
-    s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
-    return s / 4294967296;
-  };
-}
+const rnd = lcgNr;
 /** 値のノイズ（格子点の乱数を滑らかにつなぐ。0〜1） */
 function noise(x: number, z: number): number {
   const ix = Math.floor(x),

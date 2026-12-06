@@ -5,19 +5,9 @@
  * - 画面: 平らな色と同じ部品の繰り返し。色が少なくパレットにでき、一致が長くなる
  * - イラスト: 平らな塗りと透明・半透明の所。16 色で深度 4 のパレットにできる
  */
+import { xorshift32 as rng } from '../../lib/rng';
 
 /** 決まった種から作る疑似乱数（xorshift、0〜1） */
-function rng(seed: number): () => number {
-  let s = seed >>> 0 || 1;
-  return () => {
-    s ^= s << 13;
-    s >>>= 0;
-    s ^= s >>> 17;
-    s ^= s << 5;
-    s >>>= 0;
-    return s / 2 ** 32;
-  };
-}
 const clamp8 = (v: number): number => Math.max(0, Math.min(255, Math.round(v)));
 /** 2 次元の滑らかな雑音（格子点の乱数を smoothstep でつなぐ。0〜1） */
 function valueNoise(seed: number): (x: number, y: number) => number {
