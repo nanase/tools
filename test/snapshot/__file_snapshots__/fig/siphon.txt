@@ -1,0 +1,98 @@
+## kerosene
+ops 3781  steps 66ffef7e2b40  all b51bb1c2f318
+  lineTo×2058 moveTo×257 beginPath×235 lineWidth=×153 strokeStyle=×153 fill×152 stroke×123 fillStyle=×115 arc×87 setLineDash×86 fillText×66 roundRect×60 textAlign=×42 lineJoin=×40 font=×36 textBaseline=×36 strokeText×30 closePath×20 lineCap=×16 fillRect×8 ellipse×5 quadraticCurveTo×3
+return {
+  dur: "90 秒",
+  len: "22 cm",
+  msgs: [null, null, null],
+  out: 0.00538973316,
+  q: 0.0000557917001,
+  qc: [60000, "L/min"],
+  t: 90
+}
+
+## aquarium
+ops 4199  steps 1b520c3987c0  all 46ad9f08bb53
+  lineTo×1395 beginPath×636 stroke×580 ellipse×484 moveTo×228 lineWidth=×136 strokeStyle=×136 setLineDash×98 fillStyle=×93 fill×61 fillText×53 textAlign=×44 lineJoin=×42 font=×38 roundRect×38 textBaseline=×38 strokeText×32 arc×23 fillRect×18 closePath×13 lineCap=×12 quadraticCurveTo×1
+return {
+  dur: "90 秒",
+  len: "70 cm",
+  msgs: [
+    null,
+    null,
+    ["入口から空気が入り停止", false]
+  ],
+  out: 0.0137200352,
+  q: 0,
+  qc: [60000, "L/min"],
+  t: 90
+}
+
+## cup
+ops 3376  steps c37018f1c8ae  all 695272c44881
+  lineTo×1954 moveTo×295 beginPath×143 fillStyle=×127 lineWidth=×122 strokeStyle=×122 stroke×96 fill×87 setLineDash×80 closePath×53 fillText×47 textAlign=×38 font=×32 textBaseline=×32 lineJoin=×31 strokeText×26 fillRect×20 quadraticCurveTo×16 arc×14 ellipse×10 restore×5 rotate×5 roundRect×5 save×5 translate×5 lineCap=×4 bezierCurveTo×2
+return {
+  dur: "90 秒",
+  len: "8.2 cm",
+  msgs: [null, null, null],
+  out: 0.000321306077,
+  q: 0,
+  qc: [1000000, "mL/s"],
+  t: 90
+}
+
+## toilet
+ops 4951  steps 2f0d0fed9b2b  all dcee0643f55d
+  lineTo×3169 moveTo×277 beginPath×205 lineWidth=×176 strokeStyle=×176 stroke×144 setLineDash×142 fillStyle=×132 fill×111 fillText×71 roundRect×50 textAlign=×44 lineJoin=×42 arc×41 font=×38 textBaseline=×38 strokeText×32 closePath×20 fillRect×13 lineCap=×10 restore×5 rotate×5 save×5 translate×5
+return {
+  dur: "38 秒",
+  len: "25 cm",
+  msgs: [
+    null,
+    null,
+    ["入口から空気が入り停止", false]
+  ],
+  out: 0.0155605608,
+  q: 0,
+  qc: [1000, "L/s"],
+  t: 38.4
+}
+
+## kusama
+ops 11620  steps 2ef0c348eddc  all bd4d1e899d04
+  lineTo×8643 moveTo×867 beginPath×524 stroke×450 lineWidth=×180 setLineDash×180 strokeStyle=×180 fillStyle=×81 fillText×79 fill×70 closePath×62 lineJoin=×54 textAlign=×46 arc×45 font=×40 textBaseline=×40 strokeText×34 lineCap=×15 quadraticCurveTo×10 fillRect×8 clip×4 restore×4 save×4
+return {
+  dur: "3.0 時間",
+  len: "1.60 m",
+  msgs: [null, null, null],
+  out: 0,
+  q: 0,
+  qc: [1000, "L/s"],
+  t: 10890
+}
+
+## periodic
+ops 10367  steps 10bd59e43bee  all 8398c55c4c75
+  lineTo×7402 moveTo×861 beginPath×524 stroke×450 lineWidth=×180 setLineDash×180 strokeStyle=×180 fillStyle=×81 fillText×73 fill×70 closePath×62 lineJoin=×54 textAlign=×46 arc×45 font=×40 textBaseline=×40 strokeText×34 lineCap=×15 quadraticCurveTo×10 fillRect×8 clip×4 restore×4 save×4
+return {
+  dur: "19 分",
+  len: "3.25 m",
+  msgs: [null, null, null],
+  out: 0,
+  q: 0,
+  qc: [1, "m³/s"],
+  t: 1170
+}
+
+## height
+ops 2763  steps 8f4cb2714923  all fc0970f2aa9c
+  lineTo×1342 moveTo×262 beginPath×186 lineWidth=×111 strokeStyle=×111 fill×101 stroke×90 setLineDash×86 arc×81 fillStyle=×78 fillText×77 textAlign=×50 font=×44 textBaseline=×44 lineJoin=×36 strokeText×26 closePath×15 lineCap=×10 fillRect×8 roundRect×5
+return {
+  dur: "36 秒",
+  len: "2.19 m",
+  msgs: [null, null, null],
+  out: 0.0162908837,
+  q: 0.000464609048,
+  qc: [1000, "L/s"],
+  t: 36
+}

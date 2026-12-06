@@ -1,0 +1,55 @@
+## c-rect-exp
+ops 0  steps da39a3ee5e6b  all da39a3ee5e6b
+  
+return {
+  area: 0.456365032,
+  svgs: ["20482 chars sha 5883d9582fc3 \"<svg viewBox=\\\"0 0 800 250\\\"><line class=\\\"cv-gl\\\" x1=\\\"38\\\" x2=\\\"38\\\" y1=\\\"8\\\" y2=\\\"226\\\"><\"", "86052 chars sha a54f68093891 \"<svg viewBox=\\\"0 0 800 330\\\"><line class=\\\"cv-gl\\\" x1=\\\"38\\\" x2=\\\"38\\\" y1=\\\"8\\\" y2=\\\"306\\\"><\"", "22058 chars sha 4d50d01767fa \"<svg viewBox=\\\"0 0 800 170\\\"><line class=\\\"cv-gl\\\" x1=\\\"38\\\" x2=\\\"38\\\" y1=\\\"8\\\" y2=\\\"146\\\"><\"", "9989 chars sha 49ea7fa41721 \"<svg viewBox=\\\"0 0 440 120\\\"><line class=\\\"cv-gl\\\" x1=\\\"38\\\" x2=\\\"38\\\" y1=\\\"8\\\" y2=\\\"96\\\"></\"", "7626 chars sha 321e3a5a5634 \"<svg viewBox=\\\"0 0 440 120\\\"><line class=\\\"cv-gl\\\" x1=\\\"38\\\" x2=\\\"38\\\" y1=\\\"8\\\" y2=\\\"96\\\"></\"", "1629 chars sha 49cdb74510f6 \"<svg viewBox=\\\"0 0 420 80\\\"><line class=\\\"cv-gl\\\" x1=\\\"38\\\" x2=\\\"38\\\" y1=\\\"8\\\" y2=\\\"72\\\"></l\"", "1640 chars sha e29599561e2c \"<svg viewBox=\\\"0 0 420 80\\\"><line class=\\\"cv-gl\\\" x1=\\\"38\\\" x2=\\\"38\\\" y1=\\\"8\\\" y2=\\\"72\\\"></l\"", "1911 chars sha dd69300613a5 \"<svg viewBox=\\\"0 0 420 100\\\"><line class=\\\"cv-gl\\\" x1=\\\"38\\\" x2=\\\"38\\\" y1=\\\"8\\\" y2=\\\"76\\\"></\""]
+}
+
+## c-gauss-echo-corr
+ops 0  steps da39a3ee5e6b  all da39a3ee5e6b
+  
+return {
+  area: 0.00695814732,
+  svgs: ["11754 chars sha 712b10fdf67e \"<svg viewBox=\\\"0 0 800 250\\\"><line class=\\\"cv-gl\\\" x1=\\\"38\\\" x2=\\\"38\\\" y1=\\\"8\\\" y2=\\\"226\\\"><\"", "95568 chars sha 1b562c62e344 \"<svg viewBox=\\\"0 0 800 330\\\"><line class=\\\"cv-gl\\\" x1=\\\"38\\\" x2=\\\"38\\\" y1=\\\"8\\\" y2=\\\"306\\\"><\"", "21110 chars sha 3067fdf0395c \"<svg viewBox=\\\"0 0 800 170\\\"><line class=\\\"cv-gl\\\" x1=\\\"38\\\" x2=\\\"38\\\" y1=\\\"8\\\" y2=\\\"146\\\"><\"", "9908 chars sha 15be28c3acb6 \"<svg viewBox=\\\"0 0 440 120\\\"><line class=\\\"cv-gl\\\" x1=\\\"38\\\" x2=\\\"38\\\" y1=\\\"8\\\" y2=\\\"96\\\"></\"", "1571 chars sha 5ae90aac7718 \"<svg viewBox=\\\"0 0 440 120\\\"><line class=\\\"cv-gl\\\" x1=\\\"38\\\" x2=\\\"38\\\" y1=\\\"8\\\" y2=\\\"96\\\"></\"", "1646 chars sha 726232488e8e \"<svg viewBox=\\\"0 0 420 80\\\"><line class=\\\"cv-gl\\\" x1=\\\"38\\\" x2=\\\"38\\\" y1=\\\"8\\\" y2=\\\"72\\\"></l\"", "1636 chars sha 0069f0a9ea42 \"<svg viewBox=\\\"0 0 420 80\\\"><line class=\\\"cv-gl\\\" x1=\\\"38\\\" x2=\\\"38\\\" y1=\\\"8\\\" y2=\\\"72\\\"></l\"", "1924 chars sha 120b514a632b \"<svg viewBox=\\\"0 0 420 100\\\"><line class=\\\"cv-gl\\\" x1=\\\"38\\\" x2=\\\"38\\\" y1=\\\"8\\\" y2=\\\"76\\\"></\""]
+}
+
+## c-delta-comb
+ops 0  steps da39a3ee5e6b  all da39a3ee5e6b
+  
+return {
+  area: 25,
+  svgs: ["3013 chars sha 05a44e391a08 \"<svg viewBox=\\\"0 0 800 250\\\"><line class=\\\"cv-gl\\\" x1=\\\"38\\\" x2=\\\"38\\\" y1=\\\"8\\\" y2=\\\"226\\\"><\"", "30370 chars sha c73e28211e7a \"<svg viewBox=\\\"0 0 800 330\\\"><line class=\\\"cv-gl\\\" x1=\\\"38\\\" x2=\\\"38\\\" y1=\\\"8\\\" y2=\\\"306\\\"><\"", "22140 chars sha dfdca2a8c0f5 \"<svg viewBox=\\\"0 0 800 170\\\"><line class=\\\"cv-gl\\\" x1=\\\"38\\\" x2=\\\"38\\\" y1=\\\"8\\\" y2=\\\"146\\\"><\"", "1570 chars sha 9ae99b41aadb \"<svg viewBox=\\\"0 0 440 120\\\"><line class=\\\"cv-gl\\\" x1=\\\"38\\\" x2=\\\"38\\\" y1=\\\"8\\\" y2=\\\"96\\\"></\"", "1855 chars sha 9a424c62598c \"<svg viewBox=\\\"0 0 440 120\\\"><line class=\\\"cv-gl\\\" x1=\\\"38\\\" x2=\\\"38\\\" y1=\\\"8\\\" y2=\\\"96\\\"></\"", "1484 chars sha 39e4b1825f45 \"<svg viewBox=\\\"0 0 420 80\\\"><line class=\\\"cv-gl\\\" x1=\\\"38\\\" x2=\\\"38\\\" y1=\\\"8\\\" y2=\\\"72\\\"></l\"", "1618 chars sha ff2aa03c8759 \"<svg viewBox=\\\"0 0 420 80\\\"><line class=\\\"cv-gl\\\" x1=\\\"38\\\" x2=\\\"38\\\" y1=\\\"8\\\" y2=\\\"72\\\"></l\"", "1910 chars sha ea1dc0a623eb \"<svg viewBox=\\\"0 0 420 100\\\"><line class=\\\"cv-gl\\\" x1=\\\"38\\\" x2=\\\"38\\\" y1=\\\"8\\\" y2=\\\"76\\\"></\""]
+}
+
+## c-step-burst
+ops 0  steps da39a3ee5e6b  all da39a3ee5e6b
+  
+return {
+  area: 0.114692461,
+  svgs: ["19491 chars sha 2406459c1e09 \"<svg viewBox=\\\"0 0 800 250\\\"><line class=\\\"cv-gl\\\" x1=\\\"38\\\" x2=\\\"38\\\" y1=\\\"8\\\" y2=\\\"226\\\"><\"", "64897 chars sha 10855eaefda4 \"<svg viewBox=\\\"0 0 800 330\\\"><line class=\\\"cv-gl\\\" x1=\\\"38\\\" x2=\\\"38\\\" y1=\\\"8\\\" y2=\\\"306\\\"><\"", "17730 chars sha 70d5b2d00f11 \"<svg viewBox=\\\"0 0 800 170\\\"><line class=\\\"cv-gl\\\" x1=\\\"38\\\" x2=\\\"38\\\" y1=\\\"8\\\" y2=\\\"146\\\"><\"", "9988 chars sha fe87b77f47cf \"<svg viewBox=\\\"0 0 440 120\\\"><line class=\\\"cv-gl\\\" x1=\\\"38\\\" x2=\\\"38\\\" y1=\\\"8\\\" y2=\\\"96\\\"></\"", "6986 chars sha 981456d765e8 \"<svg viewBox=\\\"0 0 440 120\\\"><line class=\\\"cv-gl\\\" x1=\\\"38\\\" x2=\\\"38\\\" y1=\\\"8\\\" y2=\\\"96\\\"></\"", "1633 chars sha 342b829a3858 \"<svg viewBox=\\\"0 0 420 80\\\"><line class=\\\"cv-gl\\\" x1=\\\"38\\\" x2=\\\"38\\\" y1=\\\"8\\\" y2=\\\"72\\\"></l\"", "1627 chars sha 58bf963e4098 \"<svg viewBox=\\\"0 0 420 80\\\"><line class=\\\"cv-gl\\\" x1=\\\"38\\\" x2=\\\"38\\\" y1=\\\"8\\\" y2=\\\"72\\\"></l\"", "1890 chars sha db6859551122 \"<svg viewBox=\\\"0 0 420 100\\\"><line class=\\\"cv-gl\\\" x1=\\\"38\\\" x2=\\\"38\\\" y1=\\\"8\\\" y2=\\\"76\\\"></\""]
+}
+
+## c-tri-noise
+ops 0  steps da39a3ee5e6b  all da39a3ee5e6b
+  
+return {
+  area: 0.0271994275,
+  svgs: ["20454 chars sha 2a3347545adc \"<svg viewBox=\\\"0 0 800 250\\\"><line class=\\\"cv-gl\\\" x1=\\\"38\\\" x2=\\\"38\\\" y1=\\\"8\\\" y2=\\\"226\\\"><\"", "132413 chars sha d8c4fa2634ba \"<svg viewBox=\\\"0 0 800 330\\\"><line class=\\\"cv-gl\\\" x1=\\\"38\\\" x2=\\\"38\\\" y1=\\\"8\\\" y2=\\\"306\\\"><\"", "18218 chars sha bb49deca0c1d \"<svg viewBox=\\\"0 0 800 170\\\"><line class=\\\"cv-gl\\\" x1=\\\"38\\\" x2=\\\"38\\\" y1=\\\"8\\\" y2=\\\"146\\\"><\"", "9936 chars sha 80b48926d392 \"<svg viewBox=\\\"0 0 440 120\\\"><line class=\\\"cv-gl\\\" x1=\\\"38\\\" x2=\\\"38\\\" y1=\\\"8\\\" y2=\\\"96\\\"></\"", "6660 chars sha 9e0d66841d5a \"<svg viewBox=\\\"0 0 440 120\\\"><line class=\\\"cv-gl\\\" x1=\\\"38\\\" x2=\\\"38\\\" y1=\\\"8\\\" y2=\\\"96\\\"></\"", "1599 chars sha ef5dac4e4b50 \"<svg viewBox=\\\"0 0 420 80\\\"><line class=\\\"cv-gl\\\" x1=\\\"38\\\" x2=\\\"38\\\" y1=\\\"8\\\" y2=\\\"72\\\"></l\"", "1636 chars sha 7a1d1ce2a362 \"<svg viewBox=\\\"0 0 420 80\\\"><line class=\\\"cv-gl\\\" x1=\\\"38\\\" x2=\\\"38\\\" y1=\\\"8\\\" y2=\\\"72\\\"></l\"", "1887 chars sha 0019853e1808 \"<svg viewBox=\\\"0 0 420 100\\\"><line class=\\\"cv-gl\\\" x1=\\\"38\\\" x2=\\\"38\\\" y1=\\\"8\\\" y2=\\\"76\\\"></\""]
+}
+
+## d-rect-tri
+ops 0  steps da39a3ee5e6b  all da39a3ee5e6b
+  
+return {
+  area: 0.333333333,
+  svgs: ["4361 chars sha b3fba27fb9e4 \"<svg viewBox=\\\"0 0 800 250\\\"><line class=\\\"cv-gl\\\" x1=\\\"56.8\\\" x2=\\\"56.8\\\" y1=\\\"8\\\" y2=\\\"22\"", "6735 chars sha ec0e06a26b98 \"<svg viewBox=\\\"0 0 800 330\\\"><line class=\\\"cv-gl\\\" x1=\\\"56.8\\\" x2=\\\"56.8\\\" y1=\\\"8\\\" y2=\\\"30\"", "4054 chars sha 7588c2f01180 \"<svg viewBox=\\\"0 0 800 170\\\"><line class=\\\"cv-gl\\\" x1=\\\"56.8\\\" x2=\\\"56.8\\\" y1=\\\"8\\\" y2=\\\"14\"", "2856 chars sha 869668d94d82 \"<svg viewBox=\\\"0 0 440 120\\\"><line class=\\\"cv-gl\\\" x1=\\\"38\\\" x2=\\\"38\\\" y1=\\\"8\\\" y2=\\\"96\\\"></\"", "1943 chars sha 11663379789c \"<svg viewBox=\\\"0 0 440 120\\\"><line class=\\\"cv-gl\\\" x1=\\\"38\\\" x2=\\\"38\\\" y1=\\\"8\\\" y2=\\\"96\\\"></\"", "11551 chars sha 01c551b0fe1e \"<svg viewBox=\\\"0 0 420 80\\\"><line class=\\\"cv-gl\\\" x1=\\\"38\\\" x2=\\\"38\\\" y1=\\\"8\\\" y2=\\\"72\\\"></l\"", "11506 chars sha 67dd48a35063 \"<svg viewBox=\\\"0 0 420 80\\\"><line class=\\\"cv-gl\\\" x1=\\\"38\\\" x2=\\\"38\\\" y1=\\\"8\\\" y2=\\\"72\\\"></l\"", "11852 chars sha bdea482b6177 \"<svg viewBox=\\\"0 0 420 100\\\"><line class=\\\"cv-gl\\\" x1=\\\"38\\\" x2=\\\"38\\\" y1=\\\"8\\\" y2=\\\"76\\\"></\""]
+}
+
+## d-dice
+ops 0  steps da39a3ee5e6b  all da39a3ee5e6b
+  
+return {
+  area: 0.0617283951,
+  svgs: ["6409 chars sha 6818dc5fb07b \"<svg viewBox=\\\"0 0 800 250\\\"><line class=\\\"cv-gl\\\" x1=\\\"56.8\\\" x2=\\\"56.8\\\" y1=\\\"8\\\" y2=\\\"22\"", "11252 chars sha c654cd6a8ece \"<svg viewBox=\\\"0 0 800 330\\\"><line class=\\\"cv-gl\\\" x1=\\\"56.8\\\" x2=\\\"56.8\\\" y1=\\\"8\\\" y2=\\\"30\"", "5794 chars sha 60dd66405fef \"<svg viewBox=\\\"0 0 800 170\\\"><line class=\\\"cv-gl\\\" x1=\\\"56.8\\\" x2=\\\"56.8\\\" y1=\\\"8\\\" y2=\\\"14\"", "4499 chars sha aefb2b7e8f33 \"<svg viewBox=\\\"0 0 440 120\\\"><line class=\\\"cv-gl\\\" x1=\\\"38\\\" x2=\\\"38\\\" y1=\\\"8\\\" y2=\\\"96\\\"></\"", "2084 chars sha 5d7f4a09e07b \"<svg viewBox=\\\"0 0 440 120\\\"><line class=\\\"cv-gl\\\" x1=\\\"38\\\" x2=\\\"38\\\" y1=\\\"8\\\" y2=\\\"96\\\"></\"", "11224 chars sha ad9660208f13 \"<svg viewBox=\\\"0 0 420 80\\\"><line class=\\\"cv-gl\\\" x1=\\\"38\\\" x2=\\\"38\\\" y1=\\\"8\\\" y2=\\\"72\\\"></l\"", "11562 chars sha 463d3196e852 \"<svg viewBox=\\\"0 0 420 80\\\"><line class=\\\"cv-gl\\\" x1=\\\"38\\\" x2=\\\"38\\\" y1=\\\"8\\\" y2=\\\"72\\\"></l\"", "11075 chars sha 314f3f837cff \"<svg viewBox=\\\"0 0 420 100\\\"><line class=\\\"cv-gl\\\" x1=\\\"38\\\" x2=\\\"38\\\" y1=\\\"8\\\" y2=\\\"76\\\"></\""]
+}

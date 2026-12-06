@@ -1,0 +1,122 @@
+## bt
+ops 4280  steps 944ebdec85a2  all a13e1bb180c1
+  fillStyle=×588 font=×417 fillText×402 textAlign=×402 textBaseline=×402 beginPath×383 roundRect×258 stroke×245 strokeStyle=×245 lineWidth=×243 fill×156 lineTo×139 fillRect×117 moveTo×103 arcTo×36 closePath×36 setLineDash×33 arc×24 measureText×15 clearRect×9 setTransform×9 height=×3 restore×3 save×3 scale×3 translate×3 width=×3
+return {
+  frames: 49,
+  say: ["開始位置 0", "開始位置 12 で見つからず", "開始位置 26 で見つからず"],
+  steps: 28,
+  unsup: null
+}
+
+## memo
+ops 4280  steps 944ebdec85a2  all a13e1bb180c1
+  fillStyle=×588 font=×417 fillText×402 textAlign=×402 textBaseline=×402 beginPath×383 roundRect×258 stroke×245 strokeStyle=×245 lineWidth=×243 fill×156 lineTo×139 fillRect×117 moveTo×103 arcTo×36 closePath×36 setLineDash×33 arc×24 measureText×15 clearRect×9 setTransform×9 height=×3 restore×3 save×3 scale×3 translate×3 width=×3
+return {
+  frames: 49,
+  say: ["開始位置 0", "開始位置 12 で見つからず", "開始位置 26 で見つからず"],
+  steps: 28,
+  unsup: null
+}
+
+## nfa
+ops 4313  steps df816af51a88  all 26ddaba99c77
+  fillStyle=×601 font=×420 fillText×405 textAlign=×405 textBaseline=×405 beginPath×384 roundRect×258 stroke×243 strokeStyle=×243 lineWidth=×240 fill×162 lineTo×135 fillRect×121 moveTo×102 setLineDash×39 arcTo×36 closePath×36 arc×24 measureText×15 clearRect×9 setTransform×9 bezierCurveTo×3 height=×3 restore×3 save×3 scale×3 translate×3 width=×3
+return {
+  frames: 31,
+  say: ["位置 0 「提」 状態 1 個", "位置 13 「締」 状態 1 個", "位置 26 終わり 状態 1 個"],
+  steps: 64,
+  unsup: null
+}
+
+## ldfa
+ops 4328  steps 7bc3d45b3fd9  all ff852db30694
+  fillStyle=×604 font=×423 fillText×408 textAlign=×408 textBaseline=×408 beginPath×384 roundRect×258 stroke×243 strokeStyle=×243 lineWidth=×240 fill×162 lineTo×135 fillRect×121 moveTo×102 setLineDash×39 arcTo×36 closePath×36 arc×24 measureText×15 clearRect×9 setTransform×9 bezierCurveTo×3 height=×3 restore×3 save×3 scale×3 translate×3 width=×3
+return {
+  frames: 31,
+  say: ["位置 0 「提」 状態 1 個（新しい状態）", "位置 13 「締」 状態 1 個", "位置 26 終わり 状態 1 個"],
+  steps: 50,
+  unsup: null
+}
+
+## dfa
+ops 3301  steps 19faa5f8723d  all c6c0f0bf445e
+  fillStyle=×482 font=×311 fillText×296 textAlign=×296 textBaseline=×296 beginPath×283 strokeStyle=×173 stroke×171 lineWidth=×170 roundRect×154 lineTo×135 fill×133 moveTo×105 fillRect×96 setLineDash×45 arcTo×36 closePath×36 arc×24 measureText×15 clearRect×9 setTransform×9 bezierCurveTo×6 height=×3 restore×3 save×3 scale×3 translate×3 width=×3 strokeRect×2
+return {
+  frames: 174,
+  say: ["DFA の作成 S0 に「提」 → S0", "DFA の作成 S6 に「8」 → S7", "位置 26 終わり 状態 1 個（表を参照）"],
+  steps: 393,
+  unsup: null
+}
+
+## preset-最長一致
+ops 1961  steps c9fb18aa2f49  all c3bcebad09ce
+  fillStyle=×287 beginPath×199 font=×162 fillText×153 textAlign=×153 textBaseline=×153 roundRect×114 fill×113 stroke×98 strokeStyle=×98 fillRect×87 lineWidth=×84 lineTo×72 moveTo×54 setLineDash×35 arc×32 closePath×18 arcTo×12 measureText×9 clearRect×6 setTransform×6 restore×3 save×3 scale×3 translate×3 height=×2 width=×2
+return {
+  frames: 29,
+  say: ["開始位置 0", ". と 「斜」 一致", "開始位置 19 で見つからず"],
+  steps: 23,
+  unsup: null
+}
+
+## preset-選択
+ops 1796  steps ab95e6c73980  all ee28406f529d
+  fillStyle=×235 beginPath×167 font=×150 fillText×135 textAlign=×135 textBaseline=×135 stroke×111 strokeStyle=×111 lineWidth=×109 roundRect×87 lineTo×79 fillRect×77 fill×74 moveTo×58 arc×24 arcTo×24 closePath×21 setLineDash×21 measureText×15 clearRect×6 setTransform×6 restore×3 save×3 scale×3 translate×3 height=×2 width=×2
+return {
+  frames: 39,
+  say: ["開始位置 0", "開始位置 9 で見つからず", "開始位置 14 で見つからず"],
+  steps: 19,
+  unsup: null
+}
+
+## preset-メールアドレス
+ops 3219  steps 5166b99f115f  all fc219ba44f13
+  fillStyle=×437 beginPath×309 font=×285 fillText×270 textAlign=×270 textBaseline=×270 roundRect×205 stroke×182 strokeStyle=×182 lineWidth=×180 fill×145 fillRect×127 lineTo×121 moveTo×85 arcTo×36 closePath×36 arc×21 measureText×15 setLineDash×15 clearRect×6 setTransform×6 restore×3 save×3 scale×3 translate×3 height=×2 width=×2
+return {
+  frames: 78,
+  say: ["開始位置 0", "開始位置 20 で見つからず", "開始位置 41 で見つからず"],
+  steps: 48,
+  unsup: null
+}
+
+## preset-状態の増加
+ops 2512  steps fed7cc38fbd4  all 4acc9d4019dd
+  beginPath×276 fillStyle=×273 lineTo×217 moveTo×178 stroke×177 strokeStyle=×177 font=×144 fillText×129 textAlign=×129 textBaseline=×129 lineWidth=×126 fill×117 setLineDash×91 arcTo×78 roundRect×78 fillRect×72 arc×39 closePath×39 measureText×15 clearRect×6 setTransform×6 restore×3 save×3 scale×3 translate×3 height=×2 width=×2
+return {
+  frames: 96,
+  say: ["開始位置 0", "b と 「b」 一致", "開始位置 12 で見つからず"],
+  steps: 58,
+  unsup: null
+}
+
+## ref
+ops 928  steps 8a16d26c8190  all ef69928d203d
+  fillStyle=×139 fillText×106 font=×106 textAlign=×106 textBaseline=×106 beginPath×79 roundRect×75 lineWidth=×50 stroke×50 strokeStyle=×50 fill×29 setLineDash×8 bezierCurveTo×4 clearRect×4 fillRect×4 moveTo×4 setTransform×4 height=×2 width=×2
+return {
+  bt: {
+    frames: 71,
+    say: ["開始位置 0", "後戻り → 位置 7", "開始位置 20 で見つからず"],
+    steps: 45,
+    unsup: null
+  },
+  nfa: {
+    frames: 0,
+    say: [],
+    steps: 0,
+    unsup: "後方参照には対応していません。"
+  }
+}
+
+## catastrophic
+ops 31691  steps 9f335fcba59a  all 172cc3e51df8
+  lineTo×5604 moveTo×5604 beginPath×4834 setLineDash×4796 stroke×4029 strokeStyle=×4029 fillStyle=×867 fill×805 arc×797 fillRect×59 fillText×48 font=×48 textAlign=×48 textBaseline=×48 roundRect×36 lineWidth=×31 clearRect×3 setTransform×3 height=×1 width=×1
+return {
+  frames: 40929,
+  say: ["開始位置 0", "b と 「a」 不一致", "開始位置 12 で見つからず"],
+  steps: 24547,
+  unsup: null
+}
+
+## mini
+ops 8543  steps 9634fc01fab5  all 15c4423f60c7
+  beginPath×954 fillStyle=×908 lineTo×675 stroke×637 strokeStyle=×637 lineWidth=×622 font=×566 moveTo×495 fillText×491 textAlign=×491 textBaseline=×491 fill×407 roundRect×339 arcTo×180 closePath×180 setLineDash×165 arc×120 measureText×75 clearRect×15 restore×15 save×15 scale×15 setTransform×15 translate×15 fillRect×10 height=×5 width=×5
+return [3, 3, 3, 3, 3]

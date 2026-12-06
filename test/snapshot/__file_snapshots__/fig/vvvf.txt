@@ -1,0 +1,91 @@
+## tokyu5000
+ops 12458  steps fe75bc8d8ce0  all 5849ebcac917
+  lineTo×11582 moveTo×153 fillText×116 beginPath×102 stroke×99 lineWidth=×84 strokeStyle=×68 setLineDash×52 textAlign=×36 fillStyle=×34 font=×21 textBaseline=×21 lineJoin=×15 strokeText×15 clearRect×10 setTransform×10 shadowBlur=×6 restore×5 rotate×5 save×5 translate×5 arc×4 fill×3 shadowColor=×3 height=×2 width=×2
+return [
+  ["停止中: 「自動」か「加速」で発車", "停止"],
+  ["非同期: キャリア 740 Hz ÷ 基本波 8.1 Hz = 91.23 倍", "非同期"],
+  ["同期: キャリア 177 Hz ÷ 基本波 59.0 Hz = ちょうど 3 倍", "同期 3 倍"],
+  ["惰行: スイッチ停止", "惰行"],
+  ["1 パルス: 基本波 108 Hz の 1 周期に 1 回のオン・オフ", "1 パルス"]
+]
+
+## tokyu9000
+ops 11651  steps 81620fa23bb2  all 76b3b22e9892
+  lineTo×10580 moveTo×190 beginPath×139 stroke×136 lineWidth=×120 fillText×115 setLineDash×90 strokeStyle=×85 textAlign=×35 fillStyle=×33 font=×20 textBaseline=×20 lineJoin=×14 strokeText×14 clearRect×10 setTransform×10 shadowBlur=×6 restore×5 rotate×5 save×5 translate×5 arc×4 fill×3 shadowColor=×3 height=×2 width=×2
+return [
+  ["停止中: 「自動」か「加速」で発車", "停止"],
+  ["同期: キャリア 216 Hz ÷ 基本波 8.0 Hz = ちょうど 27 倍", "同期 27 倍"],
+  ["1 パルス: 基本波 57.7 Hz の 1 周期に 1 回のオン・オフ", "1 パルス"],
+  ["惰行: スイッチ停止", "惰行"],
+  ["1 パルス: 基本波 105 Hz の 1 周期に 1 回のオン・オフ", "1 パルス"]
+]
+
+## keikyu
+ops 13134  steps 38c41dfb43a0  all 6f27d2cb6639
+  lineTo×11686 moveTo×257 beginPath×206 stroke×203 lineWidth=×188 setLineDash×156 strokeStyle=×120 fillText×116 textAlign=×36 fillStyle=×34 font=×21 textBaseline=×21 lineJoin=×15 strokeText×15 clearRect×10 setTransform×10 shadowBlur=×6 restore×5 rotate×5 save×5 translate×5 arc×4 fill×3 shadowColor=×3 height=×2 width=×2
+return [
+  ["停止中: 「自動」か「加速」で発車", "停止"],
+  ["非同期: キャリア 400 Hz ÷ 基本波 7.9 Hz = 50.79 倍", "非同期"],
+  ["同期: キャリア 395 Hz ÷ 基本波 56.4 Hz = ちょうど 7 倍", "同期 7 倍"],
+  ["惰行: スイッチ停止", "惰行"],
+  ["1 パルス: 基本波 103 Hz の 1 周期に 1 回のオン・オフ", "1 パルス"]
+]
+
+## e233
+ops 11261  steps 5892c4fb56aa  all 95b466b5a661
+  lineTo×10520 moveTo×130 fillText×115 beginPath×79 stroke×76 lineWidth=×60 strokeStyle=×55 textAlign=×35 fillStyle=×33 setLineDash×30 font=×20 textBaseline=×20 lineJoin=×14 strokeText×14 clearRect×10 setTransform×10 shadowBlur=×6 restore×5 rotate×5 save×5 translate×5 arc×4 fill×3 shadowColor=×3 height=×2 width=×2
+return [
+  ["停止中: 「自動」か「加速」で発車", "停止"],
+  ["非同期: キャリア 750 Hz ÷ 基本波 8.0 Hz = 93.93 倍", "非同期"],
+  ["1 パルス: 基本波 57.6 Hz の 1 周期に 1 回のオン・オフ", "1 パルス"],
+  ["惰行: スイッチ停止", "惰行"],
+  ["1 パルス: 基本波 105 Hz の 1 周期に 1 回のオン・オフ", "1 パルス"]
+]
+
+## jrw207
+ops 11469  steps 827b7634318c  all 1a0f59ab3538
+  lineTo×10552 moveTo×162 fillText×115 beginPath×111 stroke×108 lineWidth=×92 strokeStyle=×71 setLineDash×62 textAlign=×35 fillStyle=×33 font=×20 textBaseline=×20 lineJoin=×14 strokeText×14 clearRect×10 setTransform×10 shadowBlur=×6 restore×5 rotate×5 save×5 translate×5 arc×4 fill×3 shadowColor=×3 height=×2 width=×2
+return [
+  ["停止中: 「自動」か「加速」で発車", "停止"],
+  ["非同期: キャリア 365 Hz ÷ 基本波 8.8 Hz = 41.40 倍", "非同期"],
+  ["1 パルス: 基本波 66.9 Hz の 1 周期に 1 回のオン・オフ", "1 パルス"],
+  ["惰行: スイッチ停止", "惰行"],
+  ["1 パルス: 基本波 123 Hz の 1 周期に 1 回のオン・オフ", "1 パルス"]
+]
+
+## hankyu8300
+ops 12575  steps 3098e6de9452  all f55005b36134
+  lineTo×11600 moveTo×171 beginPath×120 stroke×117 fillText×116 lineWidth=×102 strokeStyle=×77 setLineDash×70 textAlign=×36 fillStyle=×34 font=×21 textBaseline=×21 lineJoin=×15 strokeText×15 clearRect×10 setTransform×10 shadowBlur=×6 restore×5 rotate×5 save×5 translate×5 arc×4 fill×3 shadowColor=×3 height=×2 width=×2
+return [
+  ["停止中: 「自動」か「加速」で発車", "停止"],
+  ["非同期: キャリア 180 Hz ÷ 基本波 7.3 Hz = 24.60 倍", "非同期"],
+  ["同期: キャリア 150 Hz ÷ 基本波 50.1 Hz = ちょうど 3 倍", "同期 3 倍"],
+  ["惰行: スイッチ停止", "惰行"],
+  ["1 パルス: 基本波 90.8 Hz の 1 周期に 1 回のオン・オフ", "1 パルス"]
+]
+
+## hanshin5500
+ops 11521  steps 1cade536ebb6  all 4031f11450a5
+  lineTo×10560 moveTo×170 beginPath×119 stroke×116 fillText×115 lineWidth=×100 strokeStyle=×75 setLineDash×70 textAlign=×35 fillStyle=×33 font=×20 textBaseline=×20 lineJoin=×14 strokeText×14 clearRect×10 setTransform×10 shadowBlur=×6 restore×5 rotate×5 save×5 translate×5 arc×4 fill×3 shadowColor=×3 height=×2 width=×2
+return [
+  ["停止中: 「自動」か「加速」で発車", "停止"],
+  ["非同期: キャリア 314 Hz ÷ 基本波 8.8 Hz = 35.66 倍", "非同期"],
+  ["1 パルス: 基本波 66.9 Hz の 1 周期に 1 回のオン・オフ", "1 パルス"],
+  ["惰行: スイッチ停止", "惰行"],
+  ["1 パルス: 基本波 123 Hz の 1 周期に 1 回のオン・オフ", "1 パルス"]
+]
+
+## nagoya6000
+ops 11521  steps 1cade536ebb6  all 5d034081a442
+  lineTo×10560 moveTo×170 beginPath×119 stroke×116 fillText×115 lineWidth=×100 strokeStyle=×75 setLineDash×70 textAlign=×35 fillStyle=×33 font=×20 textBaseline=×20 lineJoin=×14 strokeText×14 clearRect×10 setTransform×10 shadowBlur=×6 restore×5 rotate×5 save×5 translate×5 arc×4 fill×3 shadowColor=×3 height=×2 width=×2
+return [
+  ["停止中: 「自動」か「加速」で発車", "停止"],
+  ["同期: キャリア 364 Hz ÷ 基本波 8.1 Hz = ちょうど 45 倍", "同期 45 倍"],
+  ["1 パルス: 基本波 58.8 Hz の 1 周期に 1 回のオン・オフ", "1 パルス"],
+  ["惰行: スイッチ停止", "惰行"],
+  ["1 パルス: 基本波 107 Hz の 1 周期に 1 回のオン・オフ", "1 パルス"]
+]
+
+## spec
+ops 55  steps 273e947b5cc2  all fc619ec6f1bb
+  fillRect×10 fillText×10 drawImage×6 fillStyle=×4 font=×4 textAlign=×4 imageSmoothingEnabled=×3 putImageData×3 setTransform×3 textBaseline=×3 height=×2 width=×2 createImageData×1

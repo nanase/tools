@@ -1,0 +1,67 @@
+## start
+ops 40716  steps 9a3148fa1622  all eac8f65b33bf
+  lineTo×23367 beginPath×3613 stroke×3042 moveTo×2898 fillRect×1031 fill×926 strokeStyle=×912 fillStyle=×889 lineWidth=×789 arc×684 globalAlpha=×412 closePath×245 font=×238 fillText×218 textAlign=×218 textBaseline=×218 lineJoin=×210 strokeText×198 rect×164 restore×82 save×82 rotate×67 translate×67 setLineDash×64 measureText×20 lineCap=×16 clearRect×13 setTransform×13 clip×7 height=×4 width=×4 roundRect×3 lineDashOffset=×2
+return {
+  bounds: [0, 0.5, 0.624, 2.656],
+  hits: 33,
+  labels: ["接触（滑走）", "接触（伝達）"],
+  n: 2101
+}
+
+## up
+ops 47063  steps 6d3af26ad83f  all 1823896857d6
+  lineTo×26486 beginPath×4768 stroke×4082 moveTo×3915 fill×1105 strokeStyle=×997 fillStyle=×971 lineWidth=×853 arc×820 globalAlpha=×595 closePath×297 fillRect×240 font=×237 fillText×217 textAlign=×217 textBaseline=×217 lineJoin=×210 strokeText×198 rect×166 restore×89 save×89 rotate×73 translate×73 setLineDash×65 measureText×20 lineCap=×16 clearRect×13 setTransform×13 clip×7 height=×4 width=×4 lineDashOffset=×3 roundRect×3
+return {
+  bounds: [0, 0.1, 0.164, 0.192, 0.236, 0.482, 0.624],
+  hits: 33,
+  labels: ["接触（滑走）", "接触（伝達）"],
+  n: 751
+}
+
+## down
+ops 45657  steps 603c04aa7a0d  all 86f6e47ac9af
+  lineTo×24922 beginPath×4915 stroke×4198 moveTo×4027 fill×1126 strokeStyle=×987 fillStyle=×963 arc×861 lineWidth=×845 globalAlpha=×598 closePath×288 font=×237 fillText×217 textAlign=×217 textBaseline=×217 lineJoin=×210 strokeText×198 rect×164 restore×85 save×85 rotate×73 translate×73 setLineDash×65 measureText×20 lineCap=×16 clearRect×13 setTransform×13 fillRect×7 height=×4 width=×4 clip×3 lineDashOffset=×3 roundRect×3
+return {
+  bounds: [0, 0.2, 0.246, null, 0.738, 0.75],
+  hits: 33,
+  labels: ["接触（伝達）", "接触（伝達）"],
+  n: 801
+}
+
+## down21
+ops 45460  steps beaa5167e757  all 6e6b923c060d
+  lineTo×29885 beginPath×3500 stroke×3113 moveTo×2960 strokeStyle=×849 fillStyle=×792 fill×744 lineWidth=×723 arc×539 globalAlpha=×371 font=×236 fillText×216 textAlign=×216 textBaseline=×216 lineJoin=×210 closePath×203 strokeText×198 rect×154 setLineDash×62 restore×52 save×52 rotate×43 translate×43 measureText×20 lineCap=×16 clearRect×13 setTransform×13 fillRect×7 height=×4 width=×4 clip×3 roundRect×3
+return {
+  bounds: [0, 0.2, 0.246, 0.286, 0.742],
+  hits: 33,
+  labels: ["切断", "接触（伝達）"],
+  n: 1701
+}
+
+## brake
+ops 37952  steps 04ba684a9460  all 085cb3123025
+  lineTo×22523 beginPath×3409 stroke×2977 moveTo×2798 strokeStyle=×882 fillStyle=×832 fill×801 lineWidth=×729 arc×580 globalAlpha=×387 font=×236 fillText×216 textAlign=×216 textBaseline=×216 closePath×215 lineJoin=×210 strokeText×198 rect×156 setLineDash×65 restore×61 save×61 rotate×49 translate×49 measureText×20 lineCap=×16 clearRect×13 setTransform×13 fillRect×7 height=×4 width=×4 clip×3 lineDashOffset=×3 roundRect×3
+return {
+  bounds: [0, 1.082, 1.93],
+  hits: 33,
+  labels: ["ワンウェイ（伝達）", "接触（伝達）"],
+  n: 1601
+}
+
+## rotary
+ops 29571  steps ecefeb2441f0  all 8bc1d388de41
+  lineTo×16784 beginPath×2685 stroke×2259 moveTo×2079 strokeStyle=×816 fillStyle=×756 fill×745 lineWidth=×685 arc×557 globalAlpha=×257 font=×235 fillText×215 textAlign=×215 textBaseline=×215 lineJoin=×210 strokeText×198 closePath×167 rect×154 setLineDash×63 restore×53 save×53 rotate×43 translate×43 measureText×20 lineCap=×16 clearRect×13 setTransform×13 fillRect×7 height=×4 width=×4 clip×3 roundRect×3 lineDashOffset=×1
+return {
+  bounds: [0, 0.2, 0.276, 1.302, 1.502],
+  hits: 33,
+  labels: ["切断", "接触（伝達）"],
+  n: 1301
+}
+
+## live
+ops 2300  steps 8818d3cee01e  all 944cec12201a
+  lineTo×711 beginPath×288 stroke×258 moveTo×249 fillRect×142 strokeStyle=×91 lineWidth=×89 fillStyle=×83 fill×57 font=×42 fillText×39 textAlign=×39 textBaseline=×39 rect×36 lineJoin=×24 strokeText×24 arc×21 closePath×20 setLineDash×15 globalAlpha=×7 lineCap=×4 restore×4 save×4 measureText×3 clearRect×2 clip×2 height=×2 setTransform×2 width=×2 lineDashOffset=×1
+return {
+  rpm: 3038.42999,
+  v: 2.96547686
+}

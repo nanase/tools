@@ -1,0 +1,109 @@
+## sine-ok
+ops 3448  steps 4b827d42b7cc  all b9af804bafb7
+  lineTo×2757 beginPath×123 moveTo×78 fillStyle=×74 stroke×73 strokeStyle=×73 lineWidth=×60 fill×50 arc×49 font=×25 fillText×20 textAlign=×20 textBaseline=×20 setLineDash×8 measureText×5 fillRect×4 clearRect×2 height=×2 setTransform×2 width=×2 closePath×1
+return {
+  cut: 0,
+  fa: 1000,
+  main: 1000,
+  over: 0
+}
+
+## sine-alias
+ops 3191  steps 984d943defe2  all d238fd0d9b96
+  lineTo×2732 beginPath×59 moveTo×53 stroke×48 strokeStyle=×48 fillStyle=×42 font=×33 lineWidth=×30 fillText×26 setLineDash×26 textAlign=×26 textBaseline=×26 fill×11 arc×10 measureText×7 fillRect×5 clearRect×2 height=×2 setTransform×2 width=×2 closePath×1
+return {
+  cut: 0,
+  fa: 3000,
+  main: 5000,
+  over: 1
+}
+
+## sine-near-fs
+ops 3146  steps edb23c394bab  all 5356ce53bb42
+  lineTo×2724 beginPath×58 fillStyle=×46 moveTo×45 stroke×44 strokeStyle=×44 font=×33 fillText×30 textAlign=×30 textBaseline=×30 lineWidth=×19 fill×14 arc×13 measureText×3 clearRect×2 fillRect×2 height=×2 setLineDash×2 setTransform×2 width=×2 closePath×1
+return {
+  cut: 1,
+  fa: 500,
+  main: 7500,
+  over: 0
+}
+
+## square-3000
+ops 4789  steps 917bdb0e3925  all e6fef2450d90
+  lineTo×2930 setLineDash×402 beginPath×275 moveTo×251 stroke×246 strokeStyle=×246 lineWidth=×236 fillStyle=×51 fill×29 arc×28 font=×23 fillText×18 textAlign=×18 textBaseline=×18 measureText×5 fillRect×4 clearRect×2 height=×2 setTransform×2 width=×2 closePath×1
+return {
+  cut: 0,
+  fa: 440,
+  main: 440,
+  over: 93
+}
+
+## saw-aa
+ops 4826  steps 1901ed453076  all e2e3e58f2216
+  lineTo×2894 beginPath×393 moveTo×216 stroke×216 strokeStyle=×216 lineWidth=×201 fillStyle=×199 arc×177 fill×177 setLineDash×40 font=×23 fillText×21 textAlign=×21 textBaseline=×21 clearRect×2 height=×2 measureText×2 setTransform×2 width=×2 fillRect×1
+return {
+  cut: 74,
+  fa: 1000,
+  main: 1000,
+  over: 0
+}
+
+## tri-low-fs
+ops 3068  steps ad9ad01607d9  all 9f77a8d8773d
+  lineTo×2717 beginPath×51 moveTo×38 stroke×37 strokeStyle=×37 fillStyle=×35 lineWidth=×23 font=×22 fillText×19 textAlign=×19 textBaseline=×19 fill×14 arc×13 setLineDash×10 measureText×3 clearRect×2 fillRect×2 height=×2 setTransform×2 width=×2 closePath×1
+return {
+  cut: 7,
+  fa: 500,
+  main: 2000,
+  over: 0
+}
+
+## chord-6000
+ops 4288  steps 26b086d75fb9  all 593fcb2467af
+  lineTo×2845 beginPath×277 moveTo×167 stroke×167 strokeStyle=×167 lineWidth=×158 fillStyle=×126 arc×110 fill×110 setLineDash×88 font=×17 fillText×15 textAlign=×15 textBaseline=×15 clearRect×2 height=×2 measureText×2 setTransform×2 width=×2 fillRect×1
+return {
+  cut: 0,
+  fa: 220,
+  main: 220,
+  over: 0
+}
+
+## sweep-t3
+ops 3496  steps 9ef3645b69d7  all 73ca7106e6b7
+  lineTo×2762 beginPath×128 moveTo×82 fillStyle=×79 stroke×76 strokeStyle=×76 lineWidth=×62 fill×52 arc×50 font=×29 fillText×22 textAlign=×22 textBaseline=×22 setLineDash×12 measureText×7 fillRect×5 clearRect×2 closePath×2 height=×2 setTransform×2 width=×2
+return {
+  cut: 0,
+  fa: 5968.75,
+  main: 6031.25,
+  over: 1
+}
+
+## sine-narrow
+ops 1877  steps fa50ac0f46f2  all b2057cb5af73
+  lineTo×1464 beginPath×62 moveTo×49 stroke×44 strokeStyle=×44 fillStyle=×39 lineWidth=×33 font=×21 fill×18 setLineDash×18 arc×17 fillText×17 textAlign=×17 textBaseline=×17 fillRect×4 measureText×4 clearRect×2 height=×2 setTransform×2 width=×2 closePath×1
+return {
+  cut: 0,
+  fa: 3000,
+  main: 3000,
+  over: 0
+}
+
+## music-loading
+ops 3267  steps c5183d336896  all 4adf50cc9bca
+  lineTo×2738 beginPath×100 moveTo×59 fillStyle=×58 stroke×58 strokeStyle=×53 lineWidth=×46 fill×42 arc×41 font=×16 fillText×15 textAlign=×15 textBaseline=×15 clearRect×2 height=×2 setTransform×2 width=×2 closePath×1 fillRect×1 measureText×1
+return {
+  cut: 0,
+  fa: 0,
+  main: 0,
+  over: 0
+}
+
+## music-pluck
+ops 4757  steps 3ac2d593f4a9  all 5940cacb6c55
+  lineTo×4194 beginPath×105 moveTo×63 stroke×63 fillStyle=×58 strokeStyle=×58 lineWidth=×51 fill×42 arc×41 font=×16 fillText×15 textAlign=×15 textBaseline=×15 setLineDash×10 clearRect×2 height=×2 setTransform×2 width=×2 closePath×1 fillRect×1 measureText×1
+return {
+  cut: 0,
+  fa: 0,
+  main: 0,
+  over: 0
+}

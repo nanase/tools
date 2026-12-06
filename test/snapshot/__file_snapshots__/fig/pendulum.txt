@@ -1,0 +1,35 @@
+## ip02w
+ops 0  steps da39a3ee5e6b  all da39a3ee5e6b
+  
+return {
+  point: [-0.0950020831, 0.099875026],
+  pushing: [true, false],
+  svg: ["1154 chars sha c29d31bdf6ec \"<svg viewBox=\\\"0 0 800 500.1\\\"><path class=\\\"pf-grid\\\" d=\\\"M31.6 0V500.1M68.4 0V500.1\"", "1519 chars sha 3a95d219277d \"<svg viewBox=\\\"0 0 800 500.1\\\"><path class=\\\"pf-grid\\\" d=\\\"M31.6 0V500.1M68.4 0V500.1\"", "1523 chars sha 9cd1b2f5ff79 \"<svg viewBox=\\\"0 0 800 500.1\\\"><path class=\\\"pf-grid\\\" d=\\\"M31.6 0V500.1M68.4 0V500.1\"", "1473 chars sha 6f466c00667f \"<svg viewBox=\\\"0 0 800 500.1\\\"><path class=\\\"pf-grid\\\" d=\\\"M31.6 0V500.1M68.4 0V500.1\"", "1521 chars sha cdaf831da41e \"<svg viewBox=\\\"0 0 800 500.1\\\"><path class=\\\"pf-grid\\\" d=\\\"M31.6 0V500.1M68.4 0V500.1\""]
+}
+
+## ip02
+ops 0  steps da39a3ee5e6b  all da39a3ee5e6b
+  
+return {
+  point: [-0.0950020831, 0.099875026],
+  pushing: [true, false],
+  svg: ["1154 chars sha c29d31bdf6ec \"<svg viewBox=\\\"0 0 800 500.1\\\"><path class=\\\"pf-grid\\\" d=\\\"M31.6 0V500.1M68.4 0V500.1\"", "1519 chars sha 3a95d219277d \"<svg viewBox=\\\"0 0 800 500.1\\\"><path class=\\\"pf-grid\\\" d=\\\"M31.6 0V500.1M68.4 0V500.1\"", "1523 chars sha 9cd1b2f5ff79 \"<svg viewBox=\\\"0 0 800 500.1\\\"><path class=\\\"pf-grid\\\" d=\\\"M31.6 0V500.1M68.4 0V500.1\"", "1473 chars sha 6f466c00667f \"<svg viewBox=\\\"0 0 800 500.1\\\"><path class=\\\"pf-grid\\\" d=\\\"M31.6 0V500.1M68.4 0V500.1\"", "1521 chars sha cdaf831da41e \"<svg viewBox=\\\"0 0 800 500.1\\\"><path class=\\\"pf-grid\\\" d=\\\"M31.6 0V500.1M68.4 0V500.1\""]
+}
+
+## ip02m
+ops 0  steps da39a3ee5e6b  all da39a3ee5e6b
+  
+return {
+  point: [-0.0950020831, 0.099875026],
+  pushing: [true, false],
+  svg: ["1003 chars sha cd87fab5f528 \"<svg viewBox=\\\"0 0 800 377.7\\\"><path class=\\\"pf-grid\\\" d=\\\"M36.9 0V377.7M88.7 0V377.7\"", "1366 chars sha 18d0c0c9bd37 \"<svg viewBox=\\\"0 0 800 377.7\\\"><path class=\\\"pf-grid\\\" d=\\\"M36.9 0V377.7M88.7 0V377.7\"", "1376 chars sha f924c364a5c1 \"<svg viewBox=\\\"0 0 800 377.7\\\"><path class=\\\"pf-grid\\\" d=\\\"M36.9 0V377.7M88.7 0V377.7\"", "1316 chars sha ad8c066258a1 \"<svg viewBox=\\\"0 0 800 377.7\\\"><path class=\\\"pf-grid\\\" d=\\\"M36.9 0V377.7M88.7 0V377.7\"", "1372 chars sha 2061bde90cd2 \"<svg viewBox=\\\"0 0 800 377.7\\\"><path class=\\\"pf-grid\\\" d=\\\"M36.9 0V377.7M88.7 0V377.7\""]
+}
+
+## ctms
+ops 0  steps da39a3ee5e6b  all da39a3ee5e6b
+  
+return {
+  point: [-0.0950020831, 0.099875026],
+  pushing: [true, false],
+  svg: ["1148 chars sha 02205c5ea86e \"<svg viewBox=\\\"0 0 800 484.7\\\"><path class=\\\"pf-grid\\\" d=\\\"M12.7 0V484.7M51.4 0V484.7\"", "1496 chars sha 2558086ab20b \"<svg viewBox=\\\"0 0 800 484.7\\\"><path class=\\\"pf-grid\\\" d=\\\"M12.7 0V484.7M51.4 0V484.7\"", "1498 chars sha ec23353c0f72 \"<svg viewBox=\\\"0 0 800 484.7\\\"><path class=\\\"pf-grid\\\" d=\\\"M12.7 0V484.7M51.4 0V484.7\"", "1450 chars sha 769a63530fd6 \"<svg viewBox=\\\"0 0 800 484.7\\\"><path class=\\\"pf-grid\\\" d=\\\"M12.7 0V484.7M51.4 0V484.7\"", "1498 chars sha 82748c0f1bc0 \"<svg viewBox=\\\"0 0 800 484.7\\\"><path class=\\\"pf-grid\\\" d=\\\"M12.7 0V484.7M51.4 0V484.7\""]
+}
