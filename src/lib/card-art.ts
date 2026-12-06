@@ -1407,7 +1407,7 @@ const smE = (a: SmNode, b: SmNode, bend: number, dash: boolean, lit: boolean): s
 /** 状態の円。今の状態は橙で塗る */
 const smN = (x: number, y: number, r: number, on: boolean): string => P(on ? 'ka' : 'fs', smO(x, y, r));
 
-export const ART: Record<string, Art> = {
+const ARTS = {
   /* タイマIC 555: 出力（周期 36、High 24）と C1 の電圧。時間が流れる */
   sq(t) {
     const s = t * 30,
@@ -4218,7 +4218,12 @@ export const ART: Record<string, Art> = {
     });
     return o;
   },
-};
+} satisfies Record<string, Art>;
+
+/** 図柄のキー（data/tools.ts の ic） */
+export type ArtKey = keyof typeof ARTS;
+/** キーを文字列で引くとき（ブラウザ側の data-art など）用。ビルド時にキーを確かめるときは ArtKey */
+export const ART: Record<string, Art> = ARTS;
 
 /**
  * 図柄の 1 周 [s]。t > 0 で、t と t + 1 周は同じ絵になる。離したときは 1 周で割った余りから戻す（scripts/card-motion.ts）。
@@ -4329,4 +4334,4 @@ export const LOOP: Record<string, number> = {
 };
 
 /** 止まっているときの図柄（ビルド時に HTML へ出す） */
-export const artAt = (key: string): string => ART[key]?.(0) ?? '';
+export const artAt = (key: ArtKey): string => ARTS[key](0);

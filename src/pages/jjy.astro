@@ -19,7 +19,7 @@ import Timecode from '../tools/jjy/Timecode.astro';
 const name = 'JJY';
 const off = offRows(DEFAULTS);
 const rows = (tab: OptRow['tab']) => OPT_ROWS.filter((r) => r.tab === tab);
-/* 同じカテゴリ（準備中を含む）の後ろに、ほかのカテゴリの公開中のツールを並べる */
+/* 同じカテゴリの後ろに、ほかのカテゴリのツールを並べる */
 ---
 <SiteLayout title={name} tool={{ id: 'jjy', name }} note="時刻はこの端末の時計をもとにしています。">
   <PageTitle title={name}>電波時計などで利用されている標準電波 JJY の信号をシミュレートします。日本標準時から 1 分ごとのタイムコードを作り、符号の種類で色分けして表示します。音で鳴らして、電波時計の時刻合わせにも使えます。</PageTitle>

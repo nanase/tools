@@ -13,7 +13,7 @@ import { MAP_CHOICES, R, SCALES, SND_MODES, SPEEDS, VOL, X0, ZOOMS } from '../to
 import Theory from '../tools/bifurcation/Theory.astro';
 
 const name = '分岐図';
-/* 同じカテゴリ（準備中を含む）の後ろに、ほかのカテゴリの公開中のツールを並べる */
+/* 同じカテゴリの後ろに、ほかのカテゴリのツールを並べる */
 ---
 <SiteLayout title={name} tool={{ id: 'bifurcation', name }} note="倍精度の浮動小数点で計算した参考値です。音はこの端末の中で作り、送信しません。">
   <PageTitle title={name}>ロジスティック写像など 9 つの写像のパラメータを動かし、周期倍分岐からカオスへ至る様子をクモの巣図・時系列・分岐図・リアプノフ指数で見ます。</PageTitle>

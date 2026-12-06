@@ -8,14 +8,11 @@ interface Props {
   filterable?: boolean;
 }
 const { t, filterable } = Astro.props;
-const soon = !!t.s;
-const Tag = soon ? 'div' : 'a';
 ---
-<Tag class:list={['unit', { soon }]} href={soon ? undefined : href(t)} data-k={filterable ? keys(t) : undefined}>
-  <div class="scr"><svg class="ic" viewBox="0 0 120 48" aria-hidden="true" data-art={soon ? undefined : t.ic} set:html={artAt(t.ic)} /></div>
-  {soon && <div class="u-meta">準備中</div>}
+<a href={href(t)} data-k={filterable ? keys(t) : undefined} class="unit">
+  <div class="scr"><svg class="ic" viewBox="0 0 120 48" aria-hidden="true" data-art={t.ic} set:html={artAt(t.ic)} /></div>
   <h3>{t.t}</h3><p>{t.d}</p>
-</Tag>
+</a>
 <script>
   import '../scripts/card-motion';
 </script>

@@ -1,5 +1,5 @@
 ---
-import { TOOLS } from '../../data/tools';
+import type { ToolId } from '../../data/tools';
 
 // 動作原理と式
 const it = (s: string) => `<mi>${s}</mi>`;
@@ -17,9 +17,8 @@ const tm = '<mi>t</mi><mo>−</mo><mi>τ</mi>';
 const nk = '<mi>n</mi><mo>−</mo><mi>k</mi>';
 /* 本文の出典番号 */
 const rf = (n: number) => `<a class="rf" href="#thy-r${n}">[${n}]</a>`;
-/** ほかのページへのリンク（まだ公開していないページは名前だけ。公開すると一覧に載り、リンクになる） */
-const ln = (id: string, label: string) =>
-  TOOLS.some((t) => t.id === id && !t.s) ? `<a href="../${id}/">${label}</a>` : label;
+/** ほかのページへのリンク */
+const ln = (id: ToolId, label: string) => `<a href="../${id}/">${label}</a>`;
 ---
 <h3>定義</h3>
 <div class="eqs">

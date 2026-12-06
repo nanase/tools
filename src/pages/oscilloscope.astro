@@ -17,7 +17,7 @@ import { HY, MODES, P, POS, XL, XR } from '../tools/oscilloscope/params';
 import Theory from '../tools/oscilloscope/Theory.astro';
 
 const name = 'オシロスコープ';
-/* 同じカテゴリ（準備中を含む）の後ろに、ほかのカテゴリの公開中のツールを並べる */
+/* 同じカテゴリの後ろに、ほかのカテゴリのツールを並べる */
 const pct = (v: number) => `${v * 100} %`;
 ---
 <SiteLayout title={name} tool={{ id: 'oscilloscope', name }} note="音声はこの端末の中だけで処理し、送信しません。">
