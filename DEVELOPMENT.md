@@ -14,6 +14,7 @@ Astro と TypeScript で作っています。UI のフレームワークは使�
 | `bun run test` | Vitest でテストする |
 | `bun run coverage` | テストの網羅率を測る |
 | `bun run dist-diff` | ビルドした HTML を前後で比べる |
+| `bun run behavior` | ページを開いた振る舞いを前後で比べる |
 
 Astro と Vitest は mise が入れた Node で動きます。版は `.mise.toml` で決まります。PATH にほかの版の Node があっても使わず、版が違えば止まります。仕組みは [scripts/node.ts](scripts/node.ts) にあります。
 
@@ -197,6 +198,49 @@ SNAPSHOT_DUMP=../after bun run test -- test/snapshot -t pcm
 
 - 保存先はリポジトリの直下からの相対パス。変更の前と後で保存先を変えて 2 回走らせ、できた `.log` を diff する
 - 新しい `figs/<id>.ts` を足した直後は、テストが古い一覧を使うことがある。`--fsModuleCache=false` を付ける
+
+## 振る舞いの記録
+
+画面を動かすコード（`client.ts` など）を組み直すときは、組み直す前にページの振る舞いを記録し、組み直した後に比べます。ヘッドレスの Edge で dist の全ページを開き、開いた直後と設定を変えた状態を記録します。
+
+```sh
+git switch main && bun run build
+bun run behavior save ../behavior-before     # 変更前を記録する。保存先は空か、まだないフォルダ
+git switch <作業のブランチ> && bun run build
+bun run behavior ../behavior-before          # もう一度記録して比べる
+bun run behavior ../behavior-before piano    # ページを絞る
+```
+
+- 差がなければ終了コード 0、差があるか記録できないページがあれば 1、引数の誤りは 2
+- 基準の記録はリポジトリに入れず、作業ツリーの外に置く
+- 全ページで 12 分ほどかかる
+  - `--par` で同時に開くページの数を変える（既定は 4）
+- 差のあるページごとに、差分を 40 行まで出す。`--lines 100` で増やす
+- 比べたときの記録を残すには `--out <フォルダ>` を渡す。基準と同じフォルダは渡せない
+- 基準の記録にないページ（後から足したページなど）は比べず、名前だけを出す
+- 記録するもの
+  - main の本文、入力欄と選択の値、svg、canvas の画素のハッシュ
+  - 例外とコンソールのエラー
+  - 楽器の 5 ページ（ピアノ・オルガン・ギター・FM音源・FMシンセサイザ）では、AudioContext と Worker へ送った音の指示
+- 記録する状態
+  - 開いた直後
+  - 数値の行と選択肢を動かした 2 つ。そのときの設定を保存先の `states.json` に控え、比べるときも同じ設定で開く
+  - 楽器のページでは、演奏のボタンを押して 4 秒後
+- 揺れを除く仕組み
+  - ページの時計を自前で進める。読み込みが終わるまでは止め、その後はタイマーの期限へ順に進める
+    - 日時は 2026-01-01 から始まる
+  - 乱数を種付きにする
+  - requestAnimationFrame と ResizeObserver・IntersectionObserver は、ページの時計で 16 ms ごとに呼ぶ
+  - AudioContext は偽物に替える。時計は実時間で進まない
+  - CSS の transition を切り、animation を止める
+  - フォントは時計を進める前に全部読む
+  - WebGL は合成する前の絵を読む（preserveDrawingBuffer）
+  - 2D の canvas は GPU を使わずに描く。GPU のメモリが足りないときに描き方が変わり、縁のなめらかさが揺れるため
+  - Worker のあるページは 1 コマずつ進め、Worker の計算が終わるまで待つ
+- 2 回続けて記録しても一致しないページは、ページ名を省いたときに記録しない。名前を渡せば記録する
+  - impact: Worker が計算を実時間で進めてコマを送る。届いたコマの数が canvas に出る
+  - 一覧は [scripts/behavior.ts](scripts/behavior.ts) の `UNSTABLE`
+- 仕組みは [scripts/behavior.ts](scripts/behavior.ts) と [scripts/behavior-page.ts](scripts/behavior-page.ts) にある
 
 ## 共有の画像
 
