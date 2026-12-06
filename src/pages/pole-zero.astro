@@ -17,7 +17,6 @@ import Theory from '../tools/pole-zero/Theory.astro';
 
 const name = '極と零点';
 const id = 'pole-zero';
-const desc = 'z 平面に極と零点を置いて動かし、デジタルフィルタの周波数特性・インパルス応答・係数を求めます。';
 const prm = (k: string) => {
   const d = PARAMS.find((x) => x.k === k);
   if (!d) throw new Error(k);

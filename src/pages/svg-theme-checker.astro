@@ -3,7 +3,6 @@ import Collapsible from '../components/Collapsible.astro';
 import PageTitle from '../components/PageTitle.astro';
 import Panel from '../components/Panel.astro';
 import RelatedTools from '../components/RelatedTools.astro';
-import { TOOLS } from '../data/tools';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import '../tools/svg-theme-checker/style.css';
 import { gutterHtml, hlHtml, lineCount } from '../tools/svg-theme-checker/code';
@@ -12,8 +11,6 @@ import Theory from '../tools/svg-theme-checker/Theory.astro';
 
 const id = 'svg-theme-checker';
 const name = 'SVG テーマ';
-/* SVG のカテゴリはこのツールだけなので、関連ツールにはほかの公開中のツールを並べる */
-const self = TOOLS.find((t) => t.id === id);
 const view = 'ドラッグで移動、ホイールで拡大縮小';
 /* 初期表示の例 */
 const first = SAMPLES[0]?.svg ?? '';
