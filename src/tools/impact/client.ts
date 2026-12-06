@@ -2,7 +2,6 @@
  * 天体衝突のページの入口。条件を変えるとワーカーで計算し直す。再生は押したときだけ始める。
  * 計算の途中で再生すると、できたコマまで進んで続きを待つ
  */
-
 import { Choice } from '../../lib/choice';
 import { perfNow } from '../../lib/clock';
 import { $, $$ } from '../../lib/dom';

@@ -2,7 +2,6 @@
  * 木星のページ: 日時と観測地から木星と衛星の状態を計算し、望遠の図・衛星の並び・時刻の帯・すべての衛星・
  * 軌道・衛星の動き・相互食を描く
  */
-
 import { calToJd, jdToCal } from '../../lib/astro/time';
 import { dot, len, mul, sub, unit, type Vec3 } from '../../lib/astro/vec';
 import { Choice } from '../../lib/choice';

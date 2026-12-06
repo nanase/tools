@@ -3,7 +3,6 @@
  * 波面はストロボで照らしたように、決まった間隔で出た波面だけを描く（本数を保ち、見かけだけゆっくり広げる）。
  * 円の中心と半径はその波面が出た時刻の音源の位置と経過時間で決めるので、ある瞬間の図は実時間のまま正しい
  */
-
 import { absorption, soundSpeed } from '../../lib/air';
 import { Choice } from '../../lib/choice';
 import { perfNow } from '../../lib/clock';

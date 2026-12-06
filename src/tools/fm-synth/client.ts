@@ -3,7 +3,6 @@
  * 波形とスペクトラムは入力が変わるたびに 32 周期ぶんを計算し直す（エンベロープは掛けない）。
  * 時間変化は鍵を押して離す音をエンベロープ込みで計算する。曲の演奏は、すべての音を今の音色で弾く
  */
-
 import { Choice } from '../../lib/choice';
 import { perfNow } from '../../lib/clock';
 import { $, $$ } from '../../lib/dom';

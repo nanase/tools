@@ -2,7 +2,6 @@
  * オシロスコープの入口: 入力（マイク・ファイル・テスト信号）→ トリガ → 波形・リサジュー・測定。
  * 毎フレーム直近 NB 点を受け取り、トリガの位置を探して表示窓に描く
  */
-
 import { Choice } from '../../lib/choice';
 import { perfNow } from '../../lib/clock';
 import { $ } from '../../lib/dom';

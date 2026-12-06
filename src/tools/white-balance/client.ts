@@ -2,7 +2,6 @@
  * ホワイトバランスのページの入口。場面を画素の表にし（重いので少しずつ）、光を当てて RAW を作り、
  * 選んだホワイトバランスのゲインで現像して描く。光を変えたときだけ RAW を作り直し、設定を変えたときは現像だけする
  */
-
 import { Choice } from '../../lib/choice';
 import { perfNow } from '../../lib/clock';
 import { $, $$ } from '../../lib/dom';

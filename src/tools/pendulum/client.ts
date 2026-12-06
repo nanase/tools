@@ -2,7 +2,6 @@
  * 倒立振子のページの入口: 入力 → 模型と制御器の設計 → シミュレーション（requestAnimationFrame で実時間に合わせて進める）
  * → 台車と振子の図・時間波形・極の配置図・計算結果
  */
-
 import { Choice } from '../../lib/choice';
 import { perfNow } from '../../lib/clock';
 import { $, $$ } from '../../lib/dom';

@@ -2,7 +2,6 @@
  * 分岐図のページの入口: 入力（写像・r・初めの値）→ クモの巣図・分岐図・時系列・リアプノフ指数・計算結果・Feigenbaum の表。
  * r は分岐図とリアプノフ指数の上のドラッグ、数値の行、掃引の再生のどれからでも変わり、4 面と音が同じ r を使う
  */
-
 import { Choice } from '../../lib/choice';
 import { perfNow } from '../../lib/clock';
 import { $, $$ } from '../../lib/dom';

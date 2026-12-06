@@ -4,7 +4,6 @@
  * 曲の演奏は先の音を少しずつ予約する。手で押した鍵と曲の鍵は、鍵ごとに押している数を数え、
  * 押したときに弁を開いた管を覚えておいて、その管の弁を閉じる
  */
-
 import { Choice } from '../../lib/choice';
 import { perfNow } from '../../lib/clock';
 import { $, $$ } from '../../lib/dom';

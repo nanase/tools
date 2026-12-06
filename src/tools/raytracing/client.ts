@@ -2,7 +2,6 @@
  * レイトレーシングのページの入口: 入力 → サンプルをためて画像を描く（WebGL2）→ 計算結果。
  * 区画は大きな画像 1 つと反射の回数ごとの小さな画像 6 つ。入力を動かしている間は大きな画像だけ粗く描く
  */
-
 import { Choice } from '../../lib/choice';
 import { perfNow } from '../../lib/clock';
 import { $, $$ } from '../../lib/dom';

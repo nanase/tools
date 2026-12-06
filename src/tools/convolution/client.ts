@@ -2,7 +2,6 @@
  * 畳み込みのページの入口: 入力と核の形 → 畳み込み → 2 つの見方の図・出力・周波数・計算結果。
  * 滑らせる位置 t は再生（requestAnimationFrame）・帯のドラッグ・キーで動かす。入力と核の小さい図はなぞって描ける
  */
-
 import { Choice } from '../../lib/choice';
 import { perfNow } from '../../lib/clock';
 import { $, $$ } from '../../lib/dom';

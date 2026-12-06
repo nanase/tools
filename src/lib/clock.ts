@@ -2,6 +2,7 @@
  * 時刻の入口。performance.now・Date.now・new Date() は直接呼ばず、ここを通す。
  * テストやヘッドレスの検査では、setPerfSource()・setEpochSource() で固定できる（乱数の setRandomSource() と同じ形）。
  * 日時で中身が変わるページ（月・日の出・潮など）も、epoch を固定すれば表示が決まる。
+ * 読み込んだ後に performance.now や Date を上書きしても届かない（vi.useFakeTimers など）。固定には setPerfSource・setEpochSource を使う。
  *
  * AudioWorklet は別の実行環境で、主スレッドでの差し替えが届かず、performance もない。
  * organ/worklet.ts の負荷の測定は Date.now のまま残してあり、この入口を取り込まない

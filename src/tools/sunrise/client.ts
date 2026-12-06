@@ -3,7 +3,6 @@
  * 1 日の区切りはいつも地点の現地。時刻の表示だけを現地・日本時間・世界時で切り替える。
  * 夏時間を使わないときは、現地をその年の標準時で数える
  */
-
 import { Choice } from '../../lib/choice';
 import { epochNow, perfNow } from '../../lib/clock';
 import { DatePicker } from '../../lib/date-picker';

@@ -2,7 +2,6 @@
  * JJY デコーダの入口: 入力（マイク・ファイル・テスト信号）→ 包絡線（AudioWorklet・Worker）→ 復号 →
  * 受信の表示窓・タイムコード・復号した時刻・フラグ・代入した式
  */
-
 import { Choice } from '../../lib/choice';
 import { epochNow, perfNow } from '../../lib/clock';
 import { $, $$ } from '../../lib/dom';

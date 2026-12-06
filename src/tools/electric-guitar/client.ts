@@ -4,7 +4,6 @@
  * 全体図と一覧を切り替える。機材を押すと隣に設定の窓を開き、選んだ機材を通った音の波形を出して試聴できる。
  * 波形と指板は、音を出すまで空のままにする（演奏を始める前に動いて見えないように）
  */
-
 import { Choice } from '../../lib/choice';
 import { perfNow } from '../../lib/clock';
 import { $, $$ } from '../../lib/dom';

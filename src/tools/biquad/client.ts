@@ -1,5 +1,4 @@
 /** 双2次フィルタのページの入口: 入力 → 係数・特性の計算 → 結果・グラフ・係数・代入式、精密計算（Worker）、試聴（Web Audio。入力の音は source.ts） */
-
 import { Choice } from '../../lib/choice';
 import { epochNow } from '../../lib/clock';
 import { $, $$ } from '../../lib/dom';

@@ -2,7 +2,6 @@
  * 固有運動のページ: 星図（ステレオ図法）を動かしながら、年のバーで星の位置を進める。
  * 星の表と星座は public/proper-motion/ から読む（scripts/proper-motion.ts が作る）
  */
-
 import type { Vec3 } from '../../lib/astro/vec';
 import { perfNow } from '../../lib/clock';
 import { $, $$, esc } from '../../lib/dom';

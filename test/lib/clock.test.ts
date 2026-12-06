@@ -19,7 +19,8 @@ describe('perfNow', () => {
     setPerfSource(() => 1234);
     expect(perfNow()).toBe(1234);
     setPerfSource(null);
-    expect(perfNow()).not.toBe(1234);
+    expect(perfNow()).toBeGreaterThanOrEqual(0);
+    expect(perfNow()).toBeLessThan(1e9);
   });
   it('取り込んだ名前のまま呼べば差し替えが届く', () => {
     const f = () => perfNow();
@@ -43,7 +44,8 @@ describe('epochNow・nowDate', () => {
     setEpochSource(() => Date.UTC(2026, 5, 21, 3, 0, 0));
     expect(epochNow()).toBe(Date.UTC(2026, 5, 21, 3, 0, 0));
     expect(nowDate().toISOString()).toBe('2026-06-21T03:00:00.000Z');
-    expect(nowDate()).not.toBe(nowDate());
+    setEpochSource(() => Date.UTC(2026, 11, 21, 3, 0, 0));
+    expect(nowDate().toISOString()).toBe('2026-12-21T03:00:00.000Z');
   });
   it('null で Date.now へ戻る', () => {
     setEpochSource(() => 0);

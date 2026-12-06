@@ -2,7 +2,6 @@
  * ソートのページの入口。データとアルゴリズムの手順を先に記録し、再生で 1 回ずつ棒グラフと音へ出す。
  * 表示は 単独（棒グラフ 1 枚）・比較（最大 9 個を同時に）・一覧（棒グラフと組み合わせの表）の 3 つ
  */
-
 import { bigO } from '../../lib/big-o';
 import { Choice } from '../../lib/choice';
 import { perfNow } from '../../lib/clock';

@@ -4,7 +4,6 @@
  * 工程ごとに同じ映像へ載せるもの（段の絵・段の色・左右の比較）を変える。音はエンジンのページのバイクの音を、
  * 速さから決めた回転数で鳴らす。全画面では設定を図の隅の浮かぶ枠へ移す
  */
-
 import { Choice } from '../../lib/choice';
 import { perfNow } from '../../lib/clock';
 import { $, $$ } from '../../lib/dom';

@@ -3,7 +3,6 @@
  * 針のメータ、読み値、弦の並び、測定。12 音のストロボは推定を待たず、入力をそのまま帯ごとに復調する（view.ts の Strobe）。
  * 推定と描画は毎フレーム（推定が重い端末では間引く）
  */
-
 import { Choice } from '../../lib/choice';
 import { perfNow } from '../../lib/clock';
 import { $, $$, esc } from '../../lib/dom';

@@ -1,7 +1,6 @@
 /**
  * 太陽系のページの動作: 地球から見た 7 惑星の姿・日時・大きさの年表・上から見た位置
  */
-
 import { jdOfDate, jdToCal } from '../../lib/astro/time';
 import type { Vec3 } from '../../lib/astro/vec';
 import { Choice } from '../../lib/choice';

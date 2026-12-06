@@ -1,5 +1,4 @@
 /** JJY のページの入口: 時刻の進行 → 1 分ぶんの符号 → 時刻・タイムコード・式・音 */
-
 import { Choice } from '../../lib/choice';
 import { epochNow } from '../../lib/clock';
 import { $, $$ } from '../../lib/dom';

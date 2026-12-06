@@ -3,7 +3,6 @@
  * 時間は実際の速さか 1/20 で進め、リレーが動くたびに音を鳴らす。電流の通る線は橙で塗り、黄色い粒を + から − へ流す。
  * 組み合わせ回路は真理値表、順序回路は直近 10 秒のタイミングチャートを右に出す
  */
-
 import { Choice } from '../../lib/choice';
 import { perfNow } from '../../lib/clock';
 import { $, $$ } from '../../lib/dom';

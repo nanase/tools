@@ -3,7 +3,6 @@
  * 行のメッセージと … で省いた文字の吹き出し（lib/bubble.ts）。
  * 各ツールの入口スクリプトから initToolPage() を 1 度だけ呼ぶ。見出し以外の「?」は addTip で足す
  */
-
 import { initClip } from './bubble';
 import { perfNow } from './clock';
 import { $, $$ } from './dom';

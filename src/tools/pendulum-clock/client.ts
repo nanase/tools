@@ -3,7 +3,6 @@
  * 状態をブラウザに保存し、開き直すと閉じていた間を表で進めて戻す。
  * 1/10・早送りから実際の速さに戻しても、進めた結果（時刻とゼンマイ）のまま続ける
  */
-
 import { Choice } from '../../lib/choice';
 import { epochNow, perfNow } from '../../lib/clock';
 import { $, $$, esc } from '../../lib/dom';

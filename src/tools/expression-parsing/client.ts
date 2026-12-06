@@ -3,7 +3,6 @@
  * 字句解析・構文解析・計算は別の工程で、切り替えるとその工程を初めから再生する。
  * 表示は 単独・比較（決まりか手法を並べる）・一覧（1 つの図と、式ごとの表）の 3 つ
  */
-
 import { Choice } from '../../lib/choice';
 import { perfNow } from '../../lib/clock';
 import { $, $$ } from '../../lib/dom';
