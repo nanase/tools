@@ -12,10 +12,10 @@ import { loadScore } from '../src/tools/trumpet/scores/load';
 import type { ScoreNote } from '../src/tools/trumpet/scores/types';
 import { AIR_N, airPoints, airQuads } from '../src/tools/trumpet/side';
 import { boreSteps, inputImpedance, peaksOf } from '../src/tools/trumpet/tmm';
+import { cents } from './helpers/audio';
 
 const FS = 48000;
 const B2 = mtof(46);
-const cents = (f: number, g: number) => 1200 * Math.log2(f / g);
 
 /** 管の入力インピーダンスの大きさ（伝達行列）の、周波数 f の列での値 */
 function tmmZ(f: Float64Array): Float64Array {

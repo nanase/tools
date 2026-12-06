@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { gaussEps12, lcgNr } from '../src/lib/rng';
 import { advance } from '../src/tools/audio/advance';
 import { BODY_TYPES, makeBody } from '../src/tools/guitar/body';
 import { bodyDesc, Engine } from '../src/tools/guitar/engine';
@@ -21,12 +22,8 @@ import { type Est, estimate, HighPass, mpmWin, OneEuro, Onset, refWin, Tracker }
 import { bandHz, meterTicks, needlePath, Strobe, stripes } from '../src/tools/tuner/view';
 
 const FS = 48000;
-let seed = 1;
-const rnd = () => {
-  seed = (seed * 1664525 + 1013904223) >>> 0;
-  return seed / 2 ** 32;
-};
-const gauss = () => Math.sqrt(-2 * Math.log(rnd() + 1e-12)) * Math.cos(2 * Math.PI * rnd());
+const rnd = lcgNr(1);
+const gauss = () => gaussEps12(rnd);
 /**
  * 部分音 amps（k 番目が k 倍音の振幅）の音。B は弦の非調和性（第 k 部分音 = k·f·√(1+Bk²)/√(1+B)。第 1 部分音が f）、
  * snr は全帯域の白色雑音に対する比 [dB]

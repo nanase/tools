@@ -3,7 +3,7 @@ import { BODY_DEFAULT } from '../src/tools/violin/body';
 import { HAIR, ViolinPlayer } from '../src/tools/violin/player';
 import { PIECES, performPiece } from '../src/tools/violin/score';
 import { loadScore } from '../src/tools/violin/scores/load';
-import { FS, rms } from './violin-helpers';
+import { FS, rms } from './helpers/audio';
 
 describe('音', () => {
   it('手で弾くと鳴り、弓を離すと弦は鳴り残ってから小さくなる', () => {

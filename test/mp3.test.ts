@@ -6,11 +6,12 @@ import { followLp, LAME_LP, LP_NONE, lpView, PARAMS } from '../src/tools/mp3/par
 import { makeSource, SOURCES } from '../src/tools/mp3/sources';
 import { caption, type LpPair, STEPS, type StoryData } from '../src/tools/mp3/story';
 import { HUFF } from '../src/tools/mp3/tables';
+import { rms, sine as sineWave } from './helpers/audio';
 import { decode, frames } from './mp3-decoder';
 
 const DELAY = 1057;
-const sine = (f: number, dur: number, a = 0.5) =>
-  Float32Array.from({ length: Math.round(FS * dur) }, (_, i) => a * Math.sin((2 * Math.PI * f * i) / FS));
+/** 長さを秒で渡す正弦波（この試験の FS は 44100） */
+const sine = (f: number, dur: number, a = 0.5) => sineWave(f, Math.round(FS * dur), a, 0, FS);
 const snr = (a: Float32Array, b: Float32Array) => {
   let s = 0,
     e = 0;
@@ -138,8 +139,7 @@ describe('音質とビット', () => {
 
 describe('ローパス', () => {
   it('通過域は変えず、阻止域を落とす', () => {
-    const rms = (x: Float32Array) => Math.sqrt(x.reduce((s, v) => s + v * v, 0) / x.length),
-      low = lowpass(sine(4000, 1), FS, 10000),
+    const low = lowpass(sine(4000, 1), FS, 10000),
       high = lowpass(sine(14000, 1), FS, 10000);
     expect(rms(low.subarray(2000, -2000)) / rms(sine(4000, 1).subarray(2000, -2000))).toBeCloseTo(1, 2);
     expect(rms(high.subarray(2000, -2000))).toBeLessThan(0.002);

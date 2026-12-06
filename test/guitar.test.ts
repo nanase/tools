@@ -41,8 +41,8 @@ import {
   tuningOf,
 } from '../src/tools/guitar/strings';
 import { fft, plan } from '../src/tools/spectrum/fft';
+import { cents, FS, rms } from './helpers/audio';
 
-const FS = 48000;
 const bodyOf = (v: 'classical' | 'dread') => {
   const t = BODY_TYPES.find((b) => b.v === v);
   if (!t) throw new Error(v);
@@ -64,7 +64,6 @@ function guitar(v: 'nylon' | 'steel'): Guitar {
   g.str = g.str.map((p, i) => ({ ...p, T: tuneCoupled(g, i, noteHz(notes[i])) }));
   return g;
 }
-const cents = (a: number, b: number) => 1200 * Math.log2(a / b);
 
 describe('弦', () => {
   it('クラシックの線密度は Woodhouse の表（0.38〜6.24 g/m）に 2% で合う', () => {
@@ -424,18 +423,13 @@ describe('音', () => {
     e.pluck({ si: 4, N: m.N, w: m.w, s: m.s, f: pl.f });
     const y = new Float32Array(FS);
     for (let i = 0; i < y.length; i += 128) e.render(y, i, 128);
-    const rms = (a: number, b: number) => {
-      let s = 0;
-      for (let i = a; i < b; i++) s += y[i] * y[i];
-      return Math.sqrt(s / (b - a));
-    };
     expect(y.every(Number.isFinite)).toBe(true);
-    expect(rms(0, 4800)).toBeGreaterThan(1e-3);
-    expect(rms(0, 4800)).toBeLessThan(1);
-    expect(rms(43200, 48000)).toBeLessThan(rms(0, 4800));
+    expect(rms(y, 0, 4800)).toBeGreaterThan(1e-3);
+    expect(rms(y, 0, 4800)).toBeLessThan(1);
+    expect(rms(y, 43200, 48000)).toBeLessThan(rms(y, 0, 4800));
     e.dampAll(0.005);
     for (let i = 0; i < y.length; i += 128) e.render(y, i, 128);
-    expect(rms(24000, 48000)).toBeLessThan(1e-5);
+    expect(rms(y, 24000, 48000)).toBeLessThan(1e-5);
   });
   it('指を離すのは、その撥弦だけ（先に同じ弦を弾き直した音は止めない）', () => {
     const g = guitar('nylon'),
@@ -493,7 +487,6 @@ describe('音', () => {
   });
   it('すべる音は距離に比例して大きく、すべらなければ 0', () => {
     const sp = { wound: true, pw: 0.3e-3, fL: 500, dur: 0.1, level: 1, seed: 1 };
-    const rms = (a: Float32Array) => Math.sqrt(a.reduce((s, v) => s + v * v, 0) / a.length);
     const a = slideNoise({ ...sp, dist: 0.03 }, FS),
       b = slideNoise({ ...sp, dist: 0.09 }, FS),
       z = slideNoise({ ...sp, dist: 0 }, FS);

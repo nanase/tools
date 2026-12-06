@@ -4,10 +4,9 @@
  */
 import { beforeAll, describe, expect, it } from 'vitest';
 import { PzFilter, type PzMsg } from '../../src/tools/pole-zero/filter';
-import { pcmHash, rms } from './pcm';
+import { FS, rms } from '../helpers/audio';
+import { pcmHash } from './pcm';
 import { Worklet } from './worklet-scope';
-
-const FS = 48000;
 
 beforeAll(async () => {
   await import('../../src/tools/pole-zero/worklet');

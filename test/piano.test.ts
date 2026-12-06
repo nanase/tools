@@ -20,7 +20,8 @@ import {
   pianoTypeOf,
   tuning,
 } from '../src/tools/piano/strings';
-import { cents, FS, P, piano, play, rms } from './piano-helpers';
+import { cents, FS, rmsSec as rms } from './helpers/audio';
+import { P, piano, play } from './piano-helpers';
 
 describe('弦', () => {
   it('張力は、硬い弦の第 1 部分音が調律の周波数になる値', () => {

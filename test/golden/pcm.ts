@@ -21,10 +21,3 @@ export function pcmHash(...ch: Pcm[]): string {
 
 /** 文字列（JSON など）の SHA-256 の先頭 16 桁 */
 export const textHash = (s: string): string => createHash('sha256').update(s).digest('hex').slice(0, 16);
-
-/** 実効値。音が出ていない筋書きを固定してしまわないよう、ハッシュと一緒に確かめる */
-export function rms(y: Pcm): number {
-  let s = 0;
-  for (const v of y) s += v * v;
-  return Math.sqrt(s / y.length);
-}

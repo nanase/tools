@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CARS, hzPerKmh, modeOf, type Run } from '../src/tools/vvvf/cars';
 import { Inverter, tri } from '../src/tools/vvvf/inverter';
+import { rms } from './helpers/audio';
 import { amp, FS, ids, peak, power, sound } from './vvvf-helpers';
 
 describe('インバータの音', () => {
@@ -176,7 +177,6 @@ describe('インバータの音', () => {
     expect(inv.idle(r)).toBe(true);
   });
   describe('車内の機器の音', () => {
-    const rms = (x: Float32Array) => Math.sqrt(x.reduce((e, v) => e + v * v, 0) / x.length);
     const stopped: Run = { v: 0, a: 0, power: false, brake: false };
     /** 止まったまま t 秒鳴らし、最後の 1024 標本の RMS を返す */
     const hold = (inv: Inverter, t: number) => {

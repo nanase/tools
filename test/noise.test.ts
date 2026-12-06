@@ -31,8 +31,8 @@ import {
   tapBits,
 } from '../src/tools/noise/lfsr';
 import { Rng } from '../src/tools/noise/rng';
+import { dbPower, FS } from './helpers/audio';
 
-const FS = 48000;
 const OCT = 10 * Math.log10(2);
 const L = (n: number, exps: number, o: Partial<LfsrCfg> = {}): LfsrCfg => ({
   n,
@@ -68,7 +68,6 @@ function ripple(fn: (f: number) => number, slope: number, f0 = 20, f1 = 20000): 
   }
   return (mx - mn) / 2;
 }
-const db = (v: number) => 10 * Math.log10(v);
 
 describe('乱数', () => {
   it('種が同じなら同じ並び、一様分布と正規分布の平均と分散', () => {
@@ -192,16 +191,18 @@ describe('LFSR', () => {
 
 describe('色のフィルタ', () => {
   it('Kellett のピンクは 20 Hz〜20 kHz で 1/f から ±0.05 dB 以内（48 kHz）', () => {
-    expect(ripple((f) => db(resp('pink', f, FS)), -OCT)).toBeLessThan(0.05);
+    expect(ripple((f) => dbPower(resp('pink', f, FS)), -OCT)).toBeLessThan(0.05);
   });
   it('ブラウン・ブルー・バイオレットは 20 Hz〜20 kHz で理想の傾きから ±0.2 dB 以内', () => {
-    expect(ripple((f) => db(resp('brown', f, FS)), -2 * OCT)).toBeLessThan(0.2);
-    expect(ripple((f) => db(resp('blue', f, FS)), OCT)).toBeLessThan(0.2);
-    expect(ripple((f) => db(resp('violet', f, FS)), 2 * OCT)).toBeLessThan(0.2);
+    expect(ripple((f) => dbPower(resp('brown', f, FS)), -2 * OCT)).toBeLessThan(0.2);
+    expect(ripple((f) => dbPower(resp('blue', f, FS)), OCT)).toBeLessThan(0.2);
+    expect(ripple((f) => dbPower(resp('violet', f, FS)), 2 * OCT)).toBeLessThan(0.2);
   });
   it('グレーは 20 Hz〜20 kHz で、A 特性の逆数 × 20 Hz の 4 次の高域通過から ±0.05 dB 以内（48 kHz・44.1 kHz）', () => {
     for (const fs of [48000, 44100])
-      expect(ripple((f) => db(resp('gray', f, fs)) - 20 * Math.log10(grayTarget(f)), 0, 20, 20000)).toBeLessThan(0.05);
+      expect(ripple((f) => dbPower(resp('gray', f, fs)) - 20 * Math.log10(grayTarget(f)), 0, 20, 20000)).toBeLessThan(
+        0.05,
+      );
   });
   it('グレーの目標は 1 kHz に対して 20 Hz で +47 dB、10 kHz で +2.5 dB', () => {
     const r = (f: number) => 20 * Math.log10(grayTarget(f) / grayTarget(1000));
@@ -216,7 +217,7 @@ describe('色のフィルタ', () => {
       let s2 = 0;
       for (let i = 0; i < 40000; i++) f.step(r.gauss());
       for (let i = 0; i < n; i++) s2 += f.step(r.gauss()) ** 2;
-      expect(db(s2 / n / energy(k, FS)), k).toBeCloseTo(0, 0);
+      expect(dbPower(s2 / n / energy(k, FS)), k).toBeCloseTo(0, 0);
     }
   });
 });
@@ -268,7 +269,7 @@ describe('生成器', () => {
           s += w.P[i];
           t += 10 ** (psdDb(sp, (i * FS) / 4096) / 10);
         }
-        expect(Math.abs(db(s) + off - db(t)), `${k} ${f} Hz`).toBeLessThan(1);
+        expect(Math.abs(dbPower(s) + off - dbPower(t)), `${k} ${f} Hz`).toBeLessThan(1);
       }
     }
   });
@@ -307,7 +308,7 @@ describe('生成器', () => {
     for (let e = 8192; e <= N; e += 4096) w.add(x, e);
     const at = (f: number) => {
       const k = Math.round((f * 8192) / FS);
-      return db((w.P[k - 1] + w.P[k] + w.P[k + 1]) / 3);
+      return dbPower((w.P[k - 1] + w.P[k] + w.P[k + 1]) / 3);
     };
     expect(at(1000) - at(6000)).toBeGreaterThan(25);
     expect(at(1000) - at(12000)).toBeGreaterThan(25);
@@ -326,7 +327,7 @@ describe('生成器', () => {
       if (k % 64 === 0) on += w.P[k];
       else if (k % 64 > 3 && k % 64 < 61) off += w.P[k];
     }
-    expect(db(on / 39) - db(off / (39 * 57))).toBeGreaterThan(30);
+    expect(dbPower(on / 39) - dbPower(off / (39 * 57))).toBeGreaterThan(30);
   });
   it('LFSR: 止まった状態からは無音', () => {
     const c = cfg('lfsr', { lfsr: L(8, tableExps(8), { init: 0 }), clk: 1000 }),

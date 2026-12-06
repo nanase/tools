@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ampFactor, emissions, machAngle, passAt, passLimits, ratioHeadOn, vec } from '../src/tools/doppler/kin';
 import { PROP0, Propagator, type PropSet, TICK } from '../src/tools/doppler/prop';
 import { Engine, engineRpm, HORN, Horn, paOf, SIREN, Siren, Tone } from '../src/tools/doppler/sources';
+import { rms } from './helpers/audio';
 
 const C = 343.2,
   FS = 48000,
@@ -91,11 +92,6 @@ function render(
   return { y, p };
 }
 
-const rms = (y: Float32Array, a: number, b: number) => {
-  let e = 0;
-  for (let i = a; i < b; i++) e += y[i] * y[i];
-  return Math.sqrt(e / (b - a));
-};
 /** 区間の中の上向きのゼロ交差から周波数 [Hz] を測る */
 function freq(y: Float32Array, a: number, b: number): number {
   let first = -1,

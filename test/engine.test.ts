@@ -4,8 +4,7 @@ import { EngineSim } from '../src/tools/engine/engine';
 import { type EndState, Orifice, P_ATM, R_GAS, solveEnd } from '../src/tools/engine/gas';
 import { JA55, JA65, liftAt, MUFFLERS, specOf } from '../src/tools/engine/spec';
 import { torqueAt } from '../src/tools/engine/worker';
-
-const FS = 48000;
+import { FS } from './helpers/audio';
 
 describe('絞りの流れ', () => {
   it('チョークすると下流によらず、差圧がなければ 0、逆向きは負', () => {

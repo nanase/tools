@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { foldForDiff, normalizeHtml } from '../scripts/dist-normalize';
+import { foldForDiff, normalizeHtml } from '../../scripts/dist-normalize';
 
 describe('normalizeHtml', () => {
   it('ハッシュだけが違う HTML は同じになる', () => {

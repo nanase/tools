@@ -16,8 +16,8 @@ import {
   XFADE,
 } from '../src/tools/biquad/source';
 import { makeMusic } from '../src/tools/pcm/music';
+import { FS } from './helpers/audio';
 
-const FS = 48000;
 function src(v: string) {
   const s = sourceOf(v);
   if (!s) throw new Error(v);

@@ -14,10 +14,8 @@ import {
   valAt,
 } from '../src/tools/spectrum/axis';
 import { spectra, toDb, WINS, winData } from '../src/tools/spectrum/fft';
+import { FS, sine } from './helpers/audio';
 
-const FS = 48000;
-const sine = (f: number, n: number, amp = 1) =>
-  Float32Array.from({ length: n }, (_, i) => amp * Math.sin((2 * Math.PI * f * i) / FS));
 function spec(x: Float32Array, y: Float32Array, N: number, win: (typeof WINS)[number][0] = 'hann') {
   const px = new Float32Array(N / 2 + 1),
     py = new Float32Array(N / 2 + 1);

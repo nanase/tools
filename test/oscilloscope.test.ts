@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { genTest, type TestParams } from '../src/tools/audio/signal';
 import { corr, dbfs, findTrig, freqOf, phaseDiff, stats } from '../src/tools/oscilloscope/measure';
+import { FS, sine } from './helpers/audio';
 
-const FS = 48000;
 /** テスト信号を n 点作る */
 function sig(p: Partial<TestParams>, n = 32768): [Float32Array, Float32Array] {
   const L = new Float32Array(n),
@@ -10,8 +10,6 @@ function sig(p: Partial<TestParams>, n = 32768): [Float32Array, Float32Array] {
   genTest({ wave: 'sine', f: 1000, ra: [1, 1], ph: 0, ...p }, FS, 0, n, L, R);
   return [L, R];
 }
-const sine = (f: number, n: number, ph = 0, amp = 1) =>
-  Float32Array.from({ length: n }, (_, i) => amp * Math.sin((2 * Math.PI * f * i) / FS + ph));
 
 describe('トリガ', () => {
   it('立ち上がりでレベルを横切る最も新しい点を、小数で補間して返す', () => {
@@ -36,7 +34,7 @@ describe('トリガ', () => {
     expect(a[i] + (a[i + 1] - a[i]) * (c - i)).toBeCloseTo(0.5, 6);
   });
   it('範囲（lo〜hi）の外は使わない。レベルに届かなければ −1', () => {
-    const a = sine(1000, 4800, 0, 0.5);
+    const a = sine(1000, 4800, 0.5);
     expect(findTrig(a, 0, 'up', 0, 100, 140)).toBeLessThan(0);
     expect(findTrig(a, 0.6, 'up', 0, 0, 4799)).toBe(-1);
     const c = findTrig(a, 0.25, 'up', 0, 0, 4799),
@@ -79,7 +77,7 @@ describe('測定', () => {
     const [L1, R1] = sig({ f: 1000, ph: 180 });
     expect(Math.abs(phaseDiff(L1, R1, 1000, FS))).toBeCloseTo(180, 0);
     const L = sine(1000, 9600),
-      R = sine(1000, 9600, (-60 * Math.PI) / 180);
+      R = sine(1000, 9600, 1, (-60 * Math.PI) / 180);
     expect(phaseDiff(L, R, 1000, FS)).toBeCloseTo(-60, 0);
   });
   it('周波数が違えば位相差は出さない', () => {
@@ -96,7 +94,7 @@ describe('測定', () => {
         4800,
       ),
     ).toBeCloseTo(-1, 6);
-    expect(corr(L, sine(1000, 4800, Math.PI / 2), 4800)).toBeCloseTo(0, 3);
+    expect(corr(L, sine(1000, 4800, 1, Math.PI / 2), 4800)).toBeCloseTo(0, 3);
     expect(corr(L, new Float32Array(4800), 4800)).toBeNaN();
   });
 });

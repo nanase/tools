@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { lcgAnsiC31Step } from '../src/lib/rng';
 import { buildCircuit, type Kind } from '../src/tools/karnaugh/circuit';
 import { kmapSvg } from '../src/tools/karnaugh/kmap';
 import {
@@ -24,7 +25,7 @@ function agrees(f: readonly Val[], n: number, form: Form, lits: ReturnType<typeo
 function rng(seed: number): () => number {
   let s = seed;
   return () => {
-    s = (s * 1103515245 + 12345) & 0x7fffffff;
+    s = lcgAnsiC31Step(s);
     return s / 0x7fffffff;
   };
 }

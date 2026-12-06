@@ -1,24 +1,13 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { xorshift32 } from '../src/lib/rng';
 import { decode, parse, readFormat } from '../src/tools/qr-code/decode';
 import { type Encoded, encode, type Mode, penalty, sjisMap, units } from '../src/tools/qr-code/encode';
 import { div, EXP, LOG, mul } from '../src/tools/qr-code/gf';
 import { generator, rsDecode, rsEncode } from '../src/tools/qr-code/rs';
 import { alignPos, blocks, type Ecc, formatBits, frame, Role, size, versionBits } from '../src/tools/qr-code/spec';
 
-/** 決まった種から作る疑似乱数（xorshift） */
-function rng(seed: number): () => number {
-  let s = seed >>> 0 || 1;
-  return () => {
-    s ^= s << 13;
-    s >>>= 0;
-    s ^= s >>> 17;
-    s ^= s << 5;
-    s >>>= 0;
-    return s / 4294967296;
-  };
-}
 const ok = (r: ReturnType<typeof encode>): Encoded => {
   if ('err' in r) throw new Error(r.err);
   return r;
@@ -51,7 +40,7 @@ describe('リード・ソロモン符号', () => {
     }
   });
   it('n/2 語までの誤りを直し、途中の値も返す', () => {
-    const r = rng(7);
+    const r = xorshift32(7);
     for (let t = 0; t < 200; t++) {
       const k = 5 + Math.floor(r() * 40),
         n = 2 * (1 + Math.floor(r() * 15)),
@@ -70,7 +59,7 @@ describe('リード・ソロモン符号', () => {
     }
   });
   it('n/2 語を超えると直せないか、別の符号語になる', () => {
-    const r = rng(9),
+    const r = xorshift32(9),
       data = Array.from({ length: 20 }, () => Math.floor(r() * 256)),
       cw = [...data, ...rsEncode(data, 10)];
     let fail = 0;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { activeRatio, integrated, kWeight } from '../scripts/loudness-meter';
+import { activeRatio, integrated, kWeight } from '../../scripts/loudness-meter';
 
 /** 1 kHz 付近の正弦波を K 特性に通し、100 ms ごとの二乗平均（左右の和）にする */
 function sineBlocks(amp: number, sec: number, fs = 48000): number[] {

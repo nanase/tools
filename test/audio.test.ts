@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { AMP, genTest, PERIODIC, periodic, type TestParams, WAVES } from '../src/tools/audio/signal';
+import { FS } from './helpers/audio';
 
-const FS = 48000;
 const P: TestParams = { wave: 'sine', f: 1000, ra: [2, 3], ph: 0 };
 
 describe('テスト信号', () => {

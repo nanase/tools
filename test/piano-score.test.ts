@@ -17,7 +17,8 @@ import {
   voicing,
 } from '../src/tools/piano/score';
 import { KEY_HI, KEY_LO } from '../src/tools/piano/strings';
-import { FS, P } from './piano-helpers';
+import { FS } from './helpers/audio';
+import { P } from './piano-helpers';
 
 describe('曲のベロシティとペダル', () => {
   it('和音の最も高い右手の音を強く、間の音を弱くする', () => {
