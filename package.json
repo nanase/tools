@@ -12,6 +12,8 @@
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
     "test": "bun scripts/node.ts vitest run",
+    "coverage": "bun scripts/node.ts vitest run --coverage --maxWorkers=50% --testTimeout=120000",
+    "dist-diff": "bun scripts/dist-diff.ts",
     "organ-scores": "bun scripts/organ-scores.ts",
     "fm-scores": "bun scripts/fm-scores.ts",
     "handwriting-data": "bun scripts/handwriting-data.ts",
@@ -41,6 +43,7 @@
     "@fontsource/fira-mono": "^5.3.0",
     "@photostructure/tz-lookup": "^11.8.0",
     "@types/node": "^26.6.3",
+    "@vitest/coverage-v8": "^5.0.5",
     "astro": "^7.3.5",
     "typescript": "6",
     "vitest": "^5.0.5"
