@@ -1,0 +1,1183 @@
+## adam7/パス
+{
+  ADAM7: [
+    {
+      dx: 8,
+      dy: 8,
+      x0: 0,
+      y0: 0
+    },
+    {
+      dx: 8,
+      dy: 8,
+      x0: 4,
+      y0: 0
+    },
+    {
+      dx: 4,
+      dy: 8,
+      x0: 0,
+      y0: 4
+    },
+    {
+      dx: 4,
+      dy: 4,
+      x0: 2,
+      y0: 0
+    },
+    {
+      dx: 2,
+      dy: 4,
+      x0: 0,
+      y0: 2
+    },
+    {
+      dx: 2,
+      dy: 2,
+      x0: 1,
+      y0: 0
+    },
+    {
+      dx: 1,
+      dy: 2,
+      x0: 0,
+      y0: 1
+    }
+  ],
+  single: {
+    dx: 1,
+    dy: 1,
+    h: 5,
+    pass: 0,
+    w: 7,
+    x0: 0,
+    y0: 0
+  },
+  sizes: [
+    ["1 1 1", "2 0 1", "3 1 0", "4 0 1", "5 1 0", "6 0 1", "7 1 0"],
+    ["1 1 1", "2 0 1", "3 1 0", "4 0 1", "5 1 0", "6 1 1", "7 2 1"],
+    ["1 1 1", "2 1 1", "3 2 0", "4 1 1", "5 3 1", "6 2 2", "7 5 1"],
+    ["1 1 1", "2 1 1", "3 2 1", "4 2 2", "5 4 2", "6 4 4", "7 8 4"],
+    ["1 2 2", "2 1 2", "3 3 1", "4 2 3", "5 5 2", "6 4 5", "7 9 4"],
+    ["1 2 2", "2 2 2", "3 4 1", "4 4 3", "5 8 3", "6 8 6", "7 16 6"],
+    ["1 0 1", "2 0 1", "3 0 0", "4 0 1", "5 0 1", "6 0 2", "7 0 2"]
+  ],
+  toImage: [
+    [0, 2],
+    [6, 10],
+    [20, 6]
+  ]
+}
+
+## adam7/画素のパス
+{
+  block: ["16462646", "77777777", "56565656", "77777777", "36463646", "77777777", "56565656", "77777777"],
+  wrap: [7, 6, 7, 6, 6, 7]
+}
+
+## adler32/値
+{
+  array: 1572875,
+  empty: 1,
+  ff: 2761382380,
+  one: 16777472,
+  range: [2166689860, 1, 43254082],
+  seeded: 2289205690,
+  wiki: 300286872,
+  zeros: 293535745
+}
+
+## adler32/続けて計算
+{
+  same: true,
+  split: 3897518820,
+  start: 396166310,
+  whole: 3897518820
+}
+
+## bits/書き手
+{
+  log: [0, 4, 20, 4, 24, 48, 75],
+  out: [219, 188, 10, 2, 3, 4, 255, 255, 255, 7],
+  size: 10
+}
+
+## bits/大きく書く
+{
+  bits: 820000,
+  n: 102500,
+  sha: "e087d0ab7d"
+}
+
+## bits/読み手
+[
+  24,
+  0,
+  1,
+  4,
+  8,
+  255,
+  15,
+  4,
+  false,
+  30,
+  true,
+  -6,
+  0,
+  0,
+  85,
+  12,
+  16,
+  0
+]
+
+## filter/paeth
+{
+  names: ["None", "Sub", "Up", "Average", "Paeth"],
+  p: [0, 10, 30, 20, 255, 0, 100, 50, 128]
+}
+
+## filter/filterRow と unfilterRow
+{
+  Average 上あり: "67 0,254,3,249,16,6,4,3,3,1,6,3,0,7,3,0,255,254 true",
+  Average 上なし: "531 6,3,13,5,29,25,26,22,32,25,37,38,37,46,48,46,46,47 true",
+  None 上あり: "811 6,3,13,8,30,31,30,37,47,40,55,61,57,73,78,74,82,86 true",
+  None 上なし: "811 6,3,13,8,30,31,30,37,47,40,55,61,57,73,78,74,82,86 true",
+  Paeth 上あり: "127 249,249,248,251,5,250,5,254,245,10,249,3,238,252,244,255,244,252 true",
+  Paeth 上なし: "242 6,3,13,2,27,18,22,7,16,10,18,14,17,18,17,17,9,8 true",
+  Sub 上あり: "242 6,3,13,2,27,18,22,7,16,10,18,14,17,18,17,17,9,8 true",
+  Sub 上なし: "242 6,3,13,2,27,18,22,7,16,10,18,14,17,18,17,17,9,8 true",
+  Up 上あり: "179 249,249,248,239,5,250,241,254,245,247,249,248,238,252,244,238,244,243 true",
+  Up 上なし: "811 6,3,13,8,30,31,30,37,47,40,55,61,57,73,78,74,82,86 true",
+  offset: [8, 255, 255, 255, 255]
+}
+
+## filter/filterImage
+{
+  RGB 0: "0808184159 00000 811,242,811,531,242",
+  RGB 1: "8367d77346 11111 811,242,811,531,242",
+  RGB 2: "994adbbb07 22222 811,242,811,531,242",
+  RGB 3: "3e7b4983f5 33333 811,242,811,531,242",
+  RGB 4: "0a40d25bb6 44444 811,242,811,531,242",
+  RGB adaptive: "a5157e98bc 14444 811,242,811,531,242",
+  グレー 0: "0de73d9b00 0000 121,48,121,77,48",
+  グレー 1: "e342c1f5ae 1111 121,48,121,77,48",
+  グレー 2: "4ad9812de7 2222 121,48,121,77,48",
+  グレー 3: "2697f9e1db 3333 121,48,121,77,48",
+  グレー 4: "35b4b7bfd1 4444 121,48,121,77,48",
+  グレー adaptive: "20a5b25a19 1314 121,48,121,77,48",
+  半バイト 0: "98d5d6d9dc 0000 9,9,9,6,9",
+  半バイト 1: "3d424da34a 1111 9,9,9,6,9",
+  半バイト 2: "94a955409e 2222 9,9,9,6,9",
+  半バイト 3: "b35f5bffb5 3333 9,9,9,6,9",
+  半バイト 4: "5336bc5375 4444 9,9,9,6,9",
+  半バイト adaptive: "231acaa61c 3342 9,9,9,6,9"
+}
+
+## filter/unfilterImage
+{
+  不正な種類: "1 0 1 1,255,255,255 7e2633faf9 false",
+  不正な種類を続ける: "4 0 1 1,9,4,4 c0586b2f98 false",
+  往復 0: "4 0 -1 0,0,0,0 c731515e8d true",
+  往復 1: "4 0 -1 1,1,1,1 c731515e8d true",
+  往復 2: "4 0 -1 2,2,2,2 c731515e8d true",
+  往復 3: "4 0 -1 3,3,3,3 c731515e8d true",
+  往復 4: "4 0 -1 4,4,4,4 c731515e8d true",
+  往復 adaptive: "4 0 -1 1,2,4,4 c731515e8d true",
+  空: "0 0 -1 255,255,255,255 2484ae5096 false",
+  行の頭で切れる: "2 0 -1 1,2,255,255 d7e856205d false",
+  途中で切れる: "2 6 -1 1,2,4,255 c7264acd43 false"
+}
+
+## huffman/codeLengths
+{
+  1 種 15: "1,1,0,0",
+  1 種 4: "1,1,0,0",
+  1 種 7: "1,1,0,0",
+  2 種 15: "1,0,1,0",
+  2 種 4: "1,0,1,0",
+  2 種 7: "1,0,1,0",
+  なし 15: "1,1,0,0",
+  なし 4: "1,1,0,0",
+  なし 7: "1,1,0,0",
+  フィボナッチ 15: "15,15,15,15,15,15,15,15,12,11,10,9,8,7,6,5,4,3,2,1",
+  フィボナッチ 4: "6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,4,4,3,1",
+  フィボナッチ 7: "7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,4,4,2,1",
+  偏り 15: "1,2,3,4,5,6,7,7",
+  偏り 4: "1,3,4,4,4,4,4,4",
+  偏り 7: "1,2,3,4,5,6,7,7",
+  同じ 15: "3,3,3,3,3,3,3,3",
+  同じ 4: "3,3,3,3,3,3,3,3",
+  同じ 7: "3,3,3,3,3,3,3,3",
+  長い 15: "8,7,6,1,6,6,5,8,7,7,6,6,6,5,8,7,7,6,6,6,5,8,7,7,6,6,6,6,8,7,7,6,6,6,6,8,7,7,6,6",
+  長い 4: "6,6,6,2,6,6,3,6,6,6,6,6,6,5,6,6,6,6,6,6,5,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6",
+  長い 7: "7,7,7,1,6,6,5,7,7,7,6,6,6,5,7,7,7,6,6,6,5,7,7,7,6,6,6,6,7,7,7,7,6,6,6,7,7,7,7,6"
+}
+
+## huffman/正準符号
+{
+  lens: [0, 2, 6, 14, 30, 62, 126, 127],
+  max: 15,
+  reverse: [1, 3, 13, 11336, 0],
+  rfc: [2, 3, 4, 5, 6, 0, 14, 15],
+  zero: [0, 0, 0]
+}
+
+## huffman/復号表
+{
+  1 つ: "16384 2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0 1,0,0",
+  不完全: "12288 0,0,2,1,0,0,0,0,0,0,0,0,0,0,0,0 0,1,2",
+  多すぎ: "-1 0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0 0,0,0",
+  完全: "0 0,1,1,2,0,0,0,0,0,0,0,0,0,0,0,0 1,0,2,3",
+  空: "0 3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 0,0,0"
+}
+
+## deflate/レベル表と stored
+{
+  LEVELS: [
+    {
+      chain: 0,
+      good: 0,
+      lazy: 0,
+      nice: 0,
+      slow: false
+    },
+    {
+      chain: 4,
+      good: 4,
+      lazy: 4,
+      nice: 8,
+      slow: false
+    },
+    {
+      chain: 8,
+      good: 4,
+      lazy: 5,
+      nice: 16,
+      slow: false
+    },
+    {
+      chain: 32,
+      good: 4,
+      lazy: 6,
+      nice: 32,
+      slow: false
+    },
+    {
+      chain: 16,
+      good: 4,
+      lazy: 4,
+      nice: 16,
+      slow: true
+    },
+    {
+      chain: 32,
+      good: 8,
+      lazy: 16,
+      nice: 32,
+      slow: true
+    },
+    {
+      chain: 128,
+      good: 8,
+      lazy: 16,
+      nice: 128,
+      slow: true
+    },
+    {
+      chain: 256,
+      good: 8,
+      lazy: 32,
+      nice: 128,
+      slow: true
+    },
+    {
+      chain: 1024,
+      good: 32,
+      lazy: 128,
+      nice: 258,
+      slow: true
+    },
+    {
+      chain: 4096,
+      good: 32,
+      lazy: 258,
+      nice: 258,
+      slow: true
+    }
+  ],
+  stored: [40, 48, 837, 524320, 524363, 1600161]
+}
+
+## deflate/データごと
+{
+  1 バイト: ["3 c35c66257a 18 2 1/0/1/0", "3 c35c66257a 18 2 1/0/1/0"],
+  abc: ["5 fd2c19a312 34 4 3/0/1/0", "5 fd2c19a312 34 4 3/0/1/0"],
+  乱数: ["305 ddcdae3c22 2440 1 0/0/0/1", "305 ddcdae3c22 2440 1 0/0/0/1"],
+  傾き: ["275 0d5ccce038 2194 258 256/1/1/0", "275 0d5ccce038 2194 258 256/1/1/0"],
+  文章: ["48 f9eea8e925 381 44 40/3/1/0", "47 3c0b60ae7e 375 44 41/2/1/0"],
+  混在: ["517 59bd42af0f 4129 472 451/20/1/0", "508 86b3f8076f 4060 468 451/16/1/0"],
+  空: ["2 69f1c11e2d 10 1 0/0/1/0", "2 69f1c11e2d 10 1 0/0/1/0"],
+  繰り返し: ["9 1510d52404 69 6 3/2/1/0", "8 33aa7ff74f 62 6 3/2/1/0"],
+  零: ["12 27b7e62d9d 92 6 1/4/1/0", "9 92377434dc 71 6 1/4/1/0"]
+}
+
+## deflate/レベルごと
+{
+  0: "1505 10d5369001 12040 1 0/0/0/1",
+  1: "517 59bd42af0f 4129 472 451/20/1/0",
+  2: "517 698a2d6820 4129 472 451/20/1/0",
+  3: "511 8f0791d112 4083 469 450/18/1/0",
+  4: "545 3f89048397 4353 486 448/37/1/0",
+  5: "508 ff80e0d8a7 4059 468 451/16/1/0",
+  6: "508 86b3f8076f 4060 468 451/16/1/0",
+  7: "506 f2fec4d953 4047 468 451/16/1/0",
+  8: "504 99110a9e10 4028 467 451/15/1/0",
+  9: "504 99110a9e10 4028 467 451/15/1/0"
+}
+
+## deflate/ブロックの分け
+{
+  100000: ["fixed true 0 4060 3 0 1500 0 468 -1 -1 -1 12040/4060/4425"],
+  200: ["fixed false 0 1703 3 0 427 0 201 -1 -1 -1 3456/1703/2044", "stored false 1703 3344 41 427 627 201 202 -1 -1 -1 1641/1685/2013", "fixed true 3344 4036 3 627 1500 202 270 -1 -1 -1 7024/692/899"],
+  700: ["fixed true 0 4060 3 0 1500 0 468 -1 -1 -1 12040/4060/4425"]
+}
+
+## deflate/ブロックの種類
+{
+  1 バイト: ["fixed true 0 18 3 0 1 0 2 -1 -1 -1 48/18/101"],
+  abc: ["fixed true 0 34 3 0 3 0 4 -1 -1 -1 64/34/114"],
+  乱数: ["stored false 0 1000 40 0 120 0 1 -1 -1 -1 1000/1031/1273", "stored false 1000 2000 40 120 240 1 2 -1 -1 -1 1000/1022/1299", "fixed true 2000 2517 3 240 300 2 63 -1 -1 -1 520/517/750"],
+  傾き: ["fixed false 0 970 3 0 120 0 121 -1 -1 -1 1000/970/996", "stored false 970 1968 38 120 240 121 122 -1 -1 -1 998/1066/1006", "fixed true 1968 2146 3 240 400 122 140 -1 -1 -1 1320/178/223"],
+  文章: ["fixed true 0 375 3 0 270 0 44 -1 -1 -1 2200/375/422"],
+  混在: ["fixed false 0 1028 3 0 347 0 121 -1 -1 -1 2816/1028/1280", "stored false 1028 2024 36 347 467 121 122 -1 -1 -1 996/1019/1300", "stored false 2024 3024 40 467 587 122 123 -1 -1 -1 1000/1015/1275", "fixed true 3024 4052 3 587 1500 123 231 -1 -1 -1 7344/1028/1316"],
+  空: ["fixed true 0 10 3 0 0 0 1 -1 -1 -1 40/10/92"],
+  繰り返し: ["fixed true 0 62 3 0 300 0 6 -1 -1 -1 2440/62/158"],
+  零: ["fixed true 0 71 3 0 800 0 6 -1 -1 -1 6440/71/135"]
+}
+
+## deflate/記録の中身
+{
+  dsum: "10 4af994b7b0 75 8 5/2/1/0",
+  tokens: {
+    bit: [3, 11, 19, 27, 39, 47, 55, 68],
+    block: [0, 0, 0, 0, 0, 0, 0, 0],
+    code: [145, 146, 147, 4, 136, 137, 1, 0],
+    codeLen: [8, 8, 8, 7, 8, 8, 7, 7],
+    count: 8,
+    dcode: [0, 0, 0, 2, 0, 0, 4, 0],
+    dcodeLen: [0, 0, 0, 5, 0, 0, 5, 0],
+    dist: [0, 0, 0, 3, 0, 0, 5, 0],
+    distExtra: [0, 0, 0, 0, 0, 0, 0, 0],
+    distExtraBits: [0, 0, 0, 0, 0, 0, 1, 0],
+    dsym: [0, 0, 0, 2, 0, 0, 4, 0],
+    kind: [0, 0, 0, 1, 0, 0, 1, 2],
+    len: [0, 0, 0, 6, 0, 0, 3, 0],
+    lenExtra: [0, 0, 0, 0, 0, 0, 0, 0],
+    lenExtraBits: [0, 0, 0, 0, 0, 0, 0, 0],
+    nbits: [8, 8, 8, 12, 8, 8, 13, 7],
+    pos: [0, 1, 2, 3, 9, 10, 11, 14],
+    sym: [97, 98, 99, 260, 88, 89, 257, 256]
+  }
+}
+
+## deflate/stored の記録
+{
+  blocks: [
+    {
+      clExtra: null,
+      clLens: null,
+      clSyms: null,
+      distLens: null,
+      end: 80,
+      final: true,
+      hclen: -1,
+      hdist: -1,
+      headerBits: 40,
+      hlit: -1,
+      litLens: null,
+      sizes: null,
+      srcEnd: 5,
+      srcStart: 0,
+      start: 0,
+      tokenEnd: 1,
+      tokenStart: 0,
+      type: "stored"
+    }
+  ],
+  dsum: "10 06790fce16 80 1 0/0/0/1",
+  tokens: {
+    bit: [40],
+    block: [0],
+    code: [0],
+    codeLen: [0],
+    count: 1,
+    dcode: [0],
+    dcodeLen: [0],
+    dist: [0],
+    distExtra: [0],
+    distExtraBits: [0],
+    dsym: [0],
+    kind: [3],
+    len: [5],
+    lenExtra: [0],
+    lenExtraBits: [0],
+    nbits: [40],
+    pos: [0],
+    sym: [0]
+  }
+}
+
+## deflate/記録なしと範囲外
+{
+  high: "504 99110a9e10 4028 467 451/15/1/0",
+  low: "1505 10d5369001 12040 1 0/0/0/1",
+  noTrace: "508 86b3f8076f 4060 記録なし",
+  round: "545 3f89048397 4353 486 448/37/1/0",
+  syms0: "100 0b4138267f 795 86 41/2/43/0"
+}
+
+## deflate/大きなデータ
+{
+  blocks: ["stored false 0 524320 40 0 65535 0 1 -1 -1 -1 -", "stored true 524320 560080 40 65535 70000 1 2 -1 -1 -1 -"],
+  fast: "18644 2bffc69c4f 149149 12434 6790/5643/1/0",
+  stored: "70010 de7adc0933 560080 2 0/0/0/2"
+}
+
+## inflate/往復
+{
+  1 バイト: ["true true true true 0/0/0/1", "true true true true 1/0/1/0", "true true true true 1/0/1/0", "true true true true 1/0/1/0"],
+  abc: ["true true true true 0/0/0/1", "true true true true 3/0/1/0", "true true true true 3/0/1/0", "true true true true 3/0/1/0"],
+  乱数: ["true true true true 0/0/0/1", "true true true true 0/0/0/1", "true true true true 0/0/0/1", "true true true true 0/0/0/1"],
+  傾き: ["true true true true 0/0/0/1", "true true true true 256/1/1/0", "true true true true 256/1/1/0", "true true true true 256/1/1/0"],
+  文章: ["true true true true 0/0/0/1", "true true true true 40/3/1/0", "true true true true 41/2/1/0", "true true true true 41/2/1/0"],
+  混在: ["true true true true 0/0/0/1", "true true true true 451/20/1/0", "true true true true 451/16/1/0", "true true true true 451/15/1/0"],
+  空: ["true true true true 0/0/0/1", "true true true true 0/0/1/0", "true true true true 0/0/1/0", "true true true true 0/0/1/0"],
+  繰り返し: ["true true true true 0/0/0/1", "true true true true 3/2/1/0", "true true true true 3/2/1/0", "true true true true 3/2/1/0"],
+  零: ["true true true true 0/0/0/1", "true true true true 1/4/1/0", "true true true true 1/4/1/0", "true true true true 1/4/1/0"]
+}
+
+## inflate/記録
+{
+  bits: 75,
+  blocks: ["fixed true 0 75 3 0 14 0 8 -1 -1 -1 -"],
+  done: true,
+  error: null,
+  tokens: {
+    bit: [3, 11, 19, 27, 39, 47, 55, 68],
+    block: [0, 0, 0, 0, 0, 0, 0, 0],
+    code: [145, 146, 147, 4, 136, 137, 1, 0],
+    codeLen: [8, 8, 8, 7, 8, 8, 7, 7],
+    count: 8,
+    dcode: [0, 0, 0, 2, 0, 0, 4, 0],
+    dcodeLen: [0, 0, 0, 5, 0, 0, 5, 0],
+    dist: [0, 0, 0, 3, 0, 0, 5, 0],
+    distExtra: [0, 0, 0, 0, 0, 0, 0, 0],
+    distExtraBits: [0, 0, 0, 0, 0, 0, 1, 0],
+    dsym: [0, 0, 0, 2, 0, 0, 4, 0],
+    kind: [0, 0, 0, 1, 0, 0, 1, 2],
+    len: [0, 0, 0, 6, 0, 0, 3, 0],
+    lenExtra: [0, 0, 0, 0, 0, 0, 0, 0],
+    lenExtraBits: [0, 0, 0, 0, 0, 0, 0, 0],
+    nbits: [8, 8, 8, 12, 8, 8, 13, 7],
+    pos: [0, 1, 2, 3, 9, 10, 11, 14],
+    sym: [97, 98, 99, 260, 88, 89, 257, 256]
+  }
+}
+
+## inflate/壊れた流れ
+{
+  stored の不一致: {
+    strict: "stored-len 8 stored の LEN と NLEN の不一致（8 ビット目）",
+    tolerant: "false 40 0 stored-len 8 97d170e155"
+  },
+  stored の途切れ: {
+    strict: "eof 64 入力の途切れ（64 ビット目）",
+    tolerant: "false 64 3 eof 64 9ef50cc82a"
+  },
+  使えない距離: {
+    strict: "bad-dist 18 使えない距離の記号（18 ビット目）",
+    tolerant: "false 23 1 bad-dist 18 bc6192fd03"
+  },
+  使えない長さ: {
+    strict: "bad-length 11 使えない長さの記号（11 ビット目）",
+    tolerant: "false 19 1 bad-length 11 bc6192fd03"
+  },
+  正しい固定: {
+    strict: "-",
+    tolerant: "true 18 1 - - bc6192fd03"
+  },
+  種類 3: {
+    strict: "block-type 0 ブロックの種類が 3（使えない値）（0 ビット目）",
+    tolerant: "false 3 0 block-type 0 97d170e155"
+  },
+  空: {
+    strict: "eof 0 入力の途切れ（0 ビット目）",
+    tolerant: "false 0 0 eof 0 97d170e155"
+  },
+  符号の数: {
+    strict: "counts 3 多すぎる符号の数（3 ビット目）",
+    tolerant: "false 17 0 counts 3 97d170e155"
+  },
+  符号長の符号: {
+    strict: "cl-code 17 不完全な符号長の符号（17 ビット目）",
+    tolerant: "false 29 0 cl-code 17 97d170e155"
+  },
+  終わりなし: {
+    strict: "no-eob 45 終わりの記号の符号なし（45 ビット目）",
+    tolerant: "false 45 0 no-eob 45 97d170e155"
+  },
+  繰り返しの前なし: {
+    strict: "cl-repeat 29 繰り返す前の符号長なし（29 ビット目）",
+    tolerant: "false 31 0 cl-repeat 29 97d170e155"
+  },
+  途中で切れる: {
+    strict: "eof 19 入力の途切れ（19 ビット目）",
+    tolerant: "false 24 2 eof 19 96a16f7ac8"
+  },
+  遠すぎる距離: {
+    strict: "dist-too-far 3 出力の先頭より前を指す距離（3 ビット目）",
+    tolerant: "false 15 0 dist-too-far 3 97d170e155"
+  }
+}
+
+## inflate/1 か所ずつ壊す
+[
+  "20 false 180 20 dist-too-far 163 af9e6b70dc",
+  "13 false 128 13 dist-too-far 107 68d5843b4c",
+  "22 true 375 270 - - 396186827d",
+  "40 false 339 42 dist-too-far 322 275361100d",
+  "20 true 375 270 - - 120cb90cdb",
+  "8 true 375 270 - - ef9ad30f6f",
+  "28 true 375 270 - - 29daefd2ad",
+  "4 true 375 270 - - e1d0f733a1",
+  "9 false 90 9 dist-too-far 75 7dfe4064fd",
+  "38 true 375 270 - - 009623b248",
+  "22 true 375 270 - - def73c0d8d",
+  "25 false 319 115 dist-too-far 295 6507548138",
+  "4 true 375 270 - - bced05376a",
+  "37 true 375 270 - - 684e546391",
+  "切る 1 false 8 0 eof 3 97d170e155",
+  "切る 5 false 40 4 eof 35 0a771cd5b0",
+  "切る 20 false 160 19 eof 155 18eb8517a0",
+  "切る 45 false 360 45 eof 346 b3f9fc5560"
+]
+
+## inflate/動的ブロックの壊れ
+[
+  "3 true 4028 1500 - - 3afb339e95",
+  "6 true 4028 1500 - - dcf7850c2f",
+  "11 false 112 11 dist-too-far 91 69f4a39c12",
+  "15 true 4028 1500 - - 159d61b319",
+  "10 true 4028 1500 - - 841a9776ae",
+  "10 true 4028 1500 - - 841a9776ae",
+  "11 true 4028 1500 - - d53dadef5f",
+  "3 true 4028 1500 - - 300732a1a2",
+  "13 true 4028 1500 - - 914af206f9",
+  "3 true 4028 1500 - - 818a10d30a",
+  "11 false 112 11 dist-too-far 91 69f4a39c12",
+  "14 true 4028 1500 - - 1ed74a1086",
+  "1 false 32 1 dist-too-far 11 9b2ee12959",
+  "7 true 4028 1546 - - f8ade2f51c",
+  "6 false 87 7 dist-too-far 60 64ff8e16ee",
+  "3 true 4028 1500 - - e9102515a1",
+  "6 true 4028 1500 - - dcf7850c2f",
+  "17 false 319 115 dist-too-far 295 252e6e65e8",
+  "13 true 4028 1500 - - 457e22c1fe",
+  "12 true 4028 1500 - - b5d34d1cca",
+  "5 true 4028 1500 - - e7ad68bd96",
+  "6 true 4028 1500 - - c437738468",
+  "11 false 112 11 dist-too-far 91 69f4a39c12",
+  "1 false 32 1 dist-too-far 11 9b2ee12959"
+]
+
+## inflate/オプション
+{
+  maxOut: ["false 91 10 out-limit 83 e67cf71c69", "false 2314 500 out-limit 2306 614ad089f4", "true 4060 1500 - - e5834eddef", "true 4060 1500 - - e5834eddef"],
+  noTrace: [null, true],
+  startBit: "false 56 0 cl-code 20 97d170e155",
+  startBitWrong: "true 4060 1500 - - e5834eddef",
+  strictMaxOut: "out-limit"
+}
+
+## zlib/頭
+{
+  flevel: [0, 0, 1, 1, 1, 1, 2, 3, 3, 3],
+  headers: [
+    {
+      checkOk: true,
+      cinfo: 7,
+      cm: 8,
+      cmf: 120,
+      fdict: false,
+      flevel: 2,
+      flg: 156
+    },
+    {
+      checkOk: true,
+      cinfo: 7,
+      cm: 8,
+      cmf: 120,
+      fdict: false,
+      flevel: 3,
+      flg: 218
+    },
+    {
+      checkOk: false,
+      cinfo: 7,
+      cm: 8,
+      cmf: 120,
+      fdict: false,
+      flevel: 0,
+      flg: 0
+    },
+    {
+      checkOk: true,
+      cinfo: 8,
+      cm: 8,
+      cmf: 136,
+      fdict: false,
+      flevel: 0,
+      flg: 28
+    },
+    {
+      checkOk: true,
+      cinfo: 7,
+      cm: 8,
+      cmf: 120,
+      fdict: true,
+      flevel: 2,
+      flg: 187
+    }
+  ]
+}
+
+## zlib/符号化
+{
+  abc: ["14 43994564a9 120 1 0 true 38601000 64", "11 e7f9b1e3b0 120 156 2 true 38601000 34", "11 35938ebbc7 120 218 3 true 38601000 34"],
+  文章: ["281 d732b46557 120 1 0 true 4158680000 2200", "53 2d685dd209 120 156 2 true 4158680000 375", "53 af6b30214b 120 218 3 true 4158680000 375"],
+  混在: ["1511 ca64f1ed13 120 1 0 true 1708750000 12040", "514 7f6d4fd9f7 120 156 2 true 1708750000 4060", "510 02cf8f5b7b 120 218 3 true 1708750000 4028"],
+  空: ["11 5aba8925c0 120 1 0 true 1 40", "8 1f8b9d2578 120 156 2 true 1 10", "8 3139a80282 120 218 3 true 1 10"]
+}
+
+## zlib/復号
+{
+  1 バイト: "0 97d170e155 なし なし 1 false 1 false eof -16",
+  Adler が足りない: "1500 e5834eddef 8/7/false/true なし 1708750000 false 512 true eof 4060",
+  Adler が足りない 厳しく: "例外 eof 4060",
+  Adler の違い: "1500 e5834eddef 8/7/false/true 1708750000 1708750000 false 514 true -",
+  FCHECK 厳しく: "例外 zlib-check -16",
+  FCHECK 寛容: "1500 e5834eddef 8/7/false/false 1708750000 1708750000 true 514 true zlib-check -16",
+  後ろに余り: "1500 e5834eddef 8/7/false/true 1708750000 1708750000 true 514 true -",
+  方式 7 厳しく: "例外 zlib-check -16",
+  方式 7 寛容: "1500 e5834eddef 7/7/false/false 1708750000 1708750000 true 514 true zlib-check -16",
+  正しい: "1500 e5834eddef 8/7/false/true 1708750000 1708750000 true 514 true -",
+  空: "例外 eof -16",
+  窓 8 厳しく: "例外 zlib-window -16",
+  窓 8 寛容: "1500 e5834eddef 8/8/false/true 1708750000 1708750000 true 514 true zlib-window -16",
+  辞書 厳しく: "例外 zlib-dict -16",
+  辞書 寛容: "0 97d170e155 8/7/true/true なし 1 false 15 false zlib-dict -16",
+  途中で切れる: "17 24ab3cc143 8/7/false/true なし 966658000 false 20 false eof 139",
+  途中で切れる 厳しく: "例外 eof 139"
+}
+
+## trace/記録の入れ物
+{
+  at: [
+    {
+      bit: 320,
+      block: 0,
+      code: 3,
+      codeLen: 7,
+      dcode: 9,
+      dcodeLen: 5,
+      dist: 100,
+      distExtra: 2,
+      distExtraBits: 1,
+      dsym: 5,
+      kind: "match",
+      len: 12,
+      lenExtra: 3,
+      lenExtraBits: 2,
+      nbits: 15,
+      pos: 40,
+      sym: 260
+    },
+    {
+      bit: 347,
+      block: 1,
+      code: 0,
+      codeLen: 0,
+      dcode: 0,
+      dcodeLen: 0,
+      dist: 0,
+      distExtra: 0,
+      distExtraBits: 0,
+      dsym: 0,
+      kind: "stored",
+      len: 9,
+      lenExtra: 0,
+      lenExtraBits: 0,
+      nbits: 72,
+      pos: 52,
+      sym: 0
+    }
+  ],
+  atBit: [0, 0, 1, 39, 40, 40, 41, 42, 42, -1],
+  atPos: [0, 10, 39, 40, 40, 42, 42, -1, -1, -1],
+  bytes: [1, 12, 0, 9],
+  count: 43,
+  empty: [0, -1, -1],
+  kinds: [0, 1, 2, 3],
+  m: 40,
+  sizes: [43, 43]
+}
+
+## trace/符号化の記録を引く
+{
+  bitHit: [0, 0, 1],
+  count: 44,
+  end: {
+    bit: 368,
+    block: 0,
+    code: 0,
+    codeLen: 7,
+    dcode: 0,
+    dcodeLen: 0,
+    dist: 0,
+    distExtra: 0,
+    distExtraBits: 0,
+    dsym: 0,
+    kind: "end",
+    len: 0,
+    lenExtra: 0,
+    lenExtraBits: 0,
+    nbits: 7,
+    pos: 270,
+    sym: 256
+  },
+  first: {
+    bit: 3,
+    block: 0,
+    code: 164,
+    codeLen: 8,
+    dcode: 0,
+    dcodeLen: 0,
+    dist: 0,
+    distExtra: 0,
+    distExtraBits: 0,
+    dsym: 0,
+    kind: "lit",
+    len: 0,
+    lenExtra: 0,
+    lenExtraBits: 0,
+    nbits: 8,
+    pos: 0,
+    sym: 116
+  },
+  mid: {
+    bit: 179,
+    block: 0,
+    code: 157,
+    codeLen: 8,
+    dcode: 0,
+    dcodeLen: 0,
+    dist: 0,
+    distExtra: 0,
+    distExtraBits: 0,
+    dsym: 0,
+    kind: "lit",
+    len: 0,
+    lenExtra: 0,
+    lenExtraBits: 0,
+    nbits: 8,
+    pos: 22,
+    sym: 109
+  },
+  posHit: [22, 22, 42, -1]
+}
+
+## png/定数と並べ方
+{
+  CHANNELS: {
+    0: 1,
+    2: 3,
+    3: 1,
+    4: 2,
+    6: 4
+  },
+  DEPTHS: {
+    0: [1, 2, 4, 8, 16],
+    2: [8, 16],
+    3: [1, 2, 4, 8],
+    4: [8, 16],
+    6: [8, 16]
+  },
+  layouts: [
+    {
+      L: "1 1 1 1 1 2",
+      passes: ["0 1 1 1 0 0 0"]
+    },
+    {
+      L: "3 24 3 3 45 48",
+      passes: ["0 5 3 15 0 0 0"]
+    },
+    {
+      L: "3 24 3 7 45 52",
+      passes: ["1 1 1 3 0 0 0", "2 1 1 3 1 3 4", "4 1 1 3 2 6 8", "5 3 1 9 3 9 12", "6 2 2 6 4 18 22", "7 5 1 15 6 30 36"]
+    },
+    {
+      L: "1 4 1 14 35 49",
+      passes: ["1 2 1 1 0 0 0", "2 1 1 1 1 1 2", "3 3 1 2 2 2 4", "4 2 2 1 3 4 7", "5 5 2 3 5 6 11", "6 4 4 2 7 12 19", "7 9 3 5 11 20 31"]
+    },
+    {
+      L: "2 32 4 12 240 252",
+      passes: ["1 2 1 8 0 0 0", "2 1 1 4 1 8 9", "3 3 1 12 2 12 14", "4 2 2 8 3 24 27", "5 5 1 20 5 40 45", "6 5 3 20 6 60 66", "7 10 3 40 9 120 129"]
+    },
+    {
+      L: "1 2 1 3 3 6",
+      passes: ["1 1 1 1 0 0 0", "6 1 1 1 1 1 2", "7 2 1 1 2 2 4"]
+    }
+  ],
+  sig: [137, 80, 78, 71, 13, 10, 26, 10]
+}
+
+## png/符号化
+{
+  IDAT を分ける: "211 b5a8455c98 IHDR,IDAT,IDAT,IDAT,IEND - - 6 144444 0 0 130",
+  tRNS なし: "149 7505b8adab IHDR,IDAT,IEND - - 6 144444 0 25 92",
+  グレー深度 1: "80 e210f7f029 IHDR,IDAT,IEND - - 6 002223 54 25 23",
+  グレー深度 4: "115 32b81e7c10 IHDR,tRNS,IDAT,IEND - 0,0 6 144221 43 14 44",
+  パレット 深度 8: "296 a24a5d6fc8 IHDR,PLTE,tRNS,IDAT,IEND 132 0,128,128,128,128,128,128,128,128,128,128,128,128,128,128 6 124224 0 0 68",
+  フィルタ 0: "225 c1cf511bcb IHDR,IDAT,IEND - - 6 000000 0 0 168",
+  フィルタ 4: "188 bc6112ea7e IHDR,IDAT,IEND - - 6 444444 0 0 131",
+  フィルタ adaptive: "187 1135d3441c IHDR,IDAT,IEND - - 6 144444 0 0 130",
+  レベル 0: "290 9c95eb2f11 IHDR,IDAT,IEND - - 6 144444 0 0 233",
+  レベル 9: "187 fcf2d16123 IHDR,IDAT,IEND - - 6 144444 0 0 130",
+  型 0: "137 c718ad2395 IHDR,tRNS,IDAT,IEND - 0,1 6 144441 43 14 66",
+  型 0 順次でない: "146 734906d3a8 IHDR,tRNS,IDAT,IEND - 0,1 12 101101041111 43 14 75",
+  型 2: "217 8b8b4abaf6 IHDR,tRNS,IDAT,IEND - 0,0,0,0,0,5 6 144444 0 14 142",
+  型 2 順次でない: "237 66b0bc545c IHDR,tRNS,IDAT,IEND - 0,0,0,0,0,5 12 000001034141 0 14 162",
+  型 4: "141 ede6085bd4 IHDR,IDAT,IEND - - 6 144444 43 0 84",
+  型 4 順次でない: "175 6973094954 IHDR,IDAT,IEND - - 12 100301314144 43 0 118",
+  型 6: "187 1135d3441c IHDR,IDAT,IEND - - 6 144444 0 0 130",
+  型 6 順次でない: "232 73c85475af IHDR,IDAT,IEND - - 12 000341044144 0 0 175",
+  既定: "187 1135d3441c IHDR,IDAT,IEND - - 6 144444 0 0 130",
+  記録なし: "187 1135d3441c IHDR,IDAT,IEND - - 6 144444 0 0 130"
+}
+
+## png/パレット
+{
+  16 色 深度 1: "失敗 depth-too-small 16",
+  16 色 深度 2: "失敗 depth-too-small 16",
+  16 色 深度 4: "255 a7ab90efc4 48 0,128",
+  16 色 深度 8: "263 36a5a1fdac 48 0,128",
+  17 色 深度 1: "失敗 depth-too-small 17",
+  17 色 深度 2: "失敗 depth-too-small 17",
+  17 色 深度 4: "失敗 depth-too-small 17",
+  17 色 深度 8: "260 baf025d5fd 51 0,128",
+  2 色 深度 1: "95 bcb9814acb 6 -",
+  2 色 深度 2: "99 c1d3e271f2 6 -",
+  2 色 深度 4: "98 f4819a9bb5 6 -",
+  2 色 深度 8: "100 c64f9dcf91 6 -",
+  3 色 深度 1: "失敗 depth-too-small 3",
+  3 色 深度 2: "111 141a7e1496 9 -",
+  3 色 深度 4: "112 a7763b23f5 9 -",
+  3 色 深度 8: "109 ca472a5773 9 -",
+  4 色 深度 1: "失敗 depth-too-small 4",
+  4 色 深度 2: "121 bf8a1c2f8a 12 128",
+  4 色 深度 4: "145 9ae2591371 12 128",
+  4 色 深度 8: "145 fa610cc942 12 128",
+  40 色 深度 1: "失敗 too-many-colors 257",
+  40 色 深度 2: "失敗 too-many-colors 257",
+  40 色 深度 4: "失敗 too-many-colors 257",
+  40 色 深度 8: "失敗 too-many-colors 257",
+  5 色 深度 1: "失敗 depth-too-small 5",
+  5 色 深度 2: "失敗 depth-too-small 5",
+  5 色 深度 4: "123 47e659ec1f 15 0,128",
+  5 色 深度 8: "130 e6d4e2aad2 15 0,128"
+}
+
+## png/透明
+{
+  同じ色が不透明にも 型 0: "0,255 32 12 78c0422326",
+  同じ色が不透明にも 型 2: "0,255,0,255,0,255 0 12 197e9e1256",
+  透明あり 型 0: "0,1 32 12 57fc1300f8",
+  透明あり 型 2: "0,0,0,0,0,13 0 12 74c301434c"
+}
+
+## png/符号化の例外
+["RangeError: 画像の大きさが正しくない", "RangeError: 画像の大きさが正しくない", "RangeError: 画素が足りない", "RangeError: 色の型 2 に深度 4 は使えない", "RangeError: 色の型 6 に深度 1 は使えない", "RangeError: 色の型 5 に深度 8 は使えない"]
+
+## png/復号 すべての型と深度
+{
+  型 0 深度 1: "5 3 1 0 false 8dcbda0c04 3 true - - - 2",
+  型 0 深度 16: "5 3 16 0 false 1677e10924 3 true - - - 2",
+  型 0 深度 16 順次でない: "5 3 16 0 true bfb5870ea0 7 true - - - 2",
+  型 0 深度 2: "5 3 2 0 false ee1e7348b3 3 true - - - 2",
+  型 0 深度 4: "5 3 4 0 false 6a9022e737 3 true - - - 2",
+  型 0 深度 8: "5 3 8 0 false 67a8b00acc 3 true - - - 2",
+  型 0 深度 8 順次でない: "5 3 8 0 true 360652ab0b 7 true - - - 2",
+  型 2 深度 16: "5 3 16 2 false 3463575b2a 3 true - - - 6",
+  型 2 深度 16 順次でない: "5 3 16 2 true 9dd2202642 7 true - - - 6",
+  型 2 深度 8: "5 3 8 2 false 4e11720718 3 true - - - 6",
+  型 2 深度 8 順次でない: "5 3 8 2 true 941b5a9003 7 true - - - 6",
+  型 3 深度 1: "5 3 1 3 false 235a41ea16 3 true - - 6 2",
+  型 3 深度 2: "5 3 2 3 false 4708033816 3 true - - 12 2",
+  型 3 深度 4: "5 3 4 3 false 2bed83d5fe 3 true - - 48 2",
+  型 3 深度 8: "5 3 8 3 false d85a69f480 3 true - - 768 2",
+  型 3 深度 8 順次でない: "5 3 8 3 true 5c05779513 7 true - - 768 2",
+  型 4 深度 16: "5 3 16 4 false 4fedf2254c 3 true - - - -",
+  型 4 深度 16 順次でない: "5 3 16 4 true 03f5a53a11 7 true - - - -",
+  型 4 深度 8: "5 3 8 4 false 57d72e98fe 3 true - - - -",
+  型 4 深度 8 順次でない: "5 3 8 4 true 82b013a3d2 7 true - - - -",
+  型 6 深度 16: "5 3 16 6 false 2d1ab348a7 3 true - - - -",
+  型 6 深度 16 順次でない: "5 3 16 6 true 5d6dbe2efa 7 true - - - -",
+  型 6 深度 8: "5 3 8 6 false 2ea45219b9 3 true - - - -",
+  型 6 深度 8 順次でない: "5 3 8 6 true 9cb458836f 7 true - - - -"
+}
+
+## png/復号 符号化の往復
+{
+  型 0: "acfb386fa3 c919ad251d true 7 0 true 4",
+  型 0 順次でない: "acfb386fa3 c919ad251d true 14 0 true 4",
+  型 2: "429bf3f165 c919ad251d true 7 0 true 4",
+  型 2 順次でない: "429bf3f165 c919ad251d true 14 0 true 4",
+  型 4: "951ff994f6 c919ad251d true 7 0 true 3",
+  型 4 順次でない: "951ff994f6 c919ad251d true 14 0 true 3",
+  型 6: "c919ad251d c919ad251d true 7 0 true 3",
+  型 6 順次でない: "c919ad251d c919ad251d true 14 0 true 3"
+}
+
+## png/復号 壊れたファイル
+{
+  CRC を見ない: "7 5 8 2 false d990793525 5 true crc+adler - - -",
+  IDAT なし: "厳しく 例外 no-idat -1 IDAT なし / 寛容 7 5 8 2 false 97d170e155 0 false no-idat no-idat - -",
+  IDAT の中身: "厳しく 例外 crc 33 CRC の不一致（33 バイト目） / 寛容 7 5 8 2 false d990793525 5 false crc+adler crc - -",
+  IDAT を分ける: "7 5 8 2 false d990793525 5 true - - - -",
+  IEND なし: "7 5 8 2 false d990793525 5 true no-iend - - -",
+  IEND の後: "7 5 8 2 false d990793525 5 true after-iend - - -",
+  IHDR が最初でない: "厳しく 例外 no-ihdr 8 IHDR 以外の最初のチャンク（8 バイト目） / 寛容 0 0 0 0 false 97d170e155 0 false no-ihdr+no-ihdr no-ihdr - -",
+  IHDR 幅 0: "厳しく 例外 ihdr 8 IHDR の値の不正（8 バイト目） / 寛容 0 0 0 0 false 97d170e155 0 false ihdr ihdr - -",
+  IHDR 深度: "厳しく 例外 ihdr 8 IHDR の値の不正（8 バイト目） / 寛容 0 0 0 0 false 97d170e155 0 false ihdr ihdr - -",
+  tRNS が合わない: "7 5 8 2 false d990793525 5 true trns - - -",
+  データが余る: "7 3 8 2 false 8d0429b9c5 3 true extra-data - - -",
+  データが短い: "厳しく 例外 short-data -1 画像に足りない、圧縮データを戻した長さ / 寛容 7 9 8 2 false 114d91fc1f 5 false short-data short-data - -",
+  パレットが多い: "厳しく 例外 plte 33 PLTE の不正（33 バイト目） / 寛容 7 5 2 3 false c3ebf70f26 5 false plte plte 27 -",
+  パレットが短い: "厳しく 例外 palette-index -1 パレットにない番号 / 寛容 7 5 8 3 false cfdffd623c 5 false palette-index palette-index 9 -",
+  パレットなし: "厳しく 例外 no-plte -1 パレットの画像に PLTE なし / 寛容 7 5 8 3 false cfdffd623c 5 false no-plte+palette-index no-plte - -",
+  フィルタ 7: "厳しく 例外 filter -1 フィルタの種類が 5 以上 / 寛容 7 5 8 2 false 6dc0156946 1 false filter filter - -",
+  フィルタ 7 を続ける: "厳しく 例外 filter -1 フィルタの種類が 5 以上 / 寛容 7 5 8 2 false 0c0a6b01fe 5 false filter filter - -",
+  切る 12: "厳しく 例外 truncated 8 チャンクの途切れ（8 バイト目） / 寛容 0 0 0 0 false 97d170e155 0 false truncated+no-iend+no-ihdr truncated - -",
+  切る 45: "厳しく 例外 truncated 33 チャンクの途切れ（33 バイト目） / 寛容 7 5 8 2 false 7781e1893a 0 false truncated+no-iend+zlib truncated - -",
+  切る 88: "厳しく 例外 truncated 33 チャンクの途切れ（33 バイト目） / 寛容 7 5 8 2 false d990793525 5 false truncated+no-iend+zlib truncated - -",
+  正しい: "7 5 8 2 false d990793525 5 true - - - -",
+  画素の上限: "厳しく 例外 too-large 8 画素の数の上限超え（8 バイト目） / 寛容 7 5 8 2 false 97d170e155 0 false too-large too-large - -",
+  知らない必須: "厳しく 例外 unknown-critical 33 知らない必須チャンク（33 バイト目） / 寛容 7 5 8 2 false d990793525 5 false unknown-critical unknown-critical - -",
+  空: "厳しく 例外 signature 0 PNG の署名との不一致（0 バイト目） / 寛容 0 0 0 0 false 97d170e155 0 false signature+no-iend+no-ihdr signature - -",
+  署名: "厳しく 例外 signature 1 PNG の署名との不一致（1 バイト目） / 寛容 7 5 8 2 false d990793525 5 false signature signature - -",
+  順次でない 壊れ: "厳しく 例外 filter -1 フィルタの種類が 5 以上 / 寛容 9 9 8 6 true 65860ebe4b 5 false filter filter - -"
+}
+
+## png/idatToFile
+{
+  chunks: ["IHDR 8 13 true true true", "IDAT 33 100 true true true", "IDAT 145 100 true true true", "IDAT 257 100 true true true", "IDAT 369 100 true true true", "IDAT 481 20 true true true", "IEND 513 0 true true true"],
+  n: 5,
+  pos: [-1, 41, 42, 140, 153, 154, 315, 508, -1, -1]
+}
+
+## model/encodeModel
+{
+  パレット 20 色: "enc 10x6/3/8/false 1 6 206 1df7f75f11 IHDR,PLTE,tRNS,IDAT,IEND 60 2 ff69b118d9 78b3e61869 22f46a658e 133133 34c57d197f 63 1 64 true true 6 0/0 -",
+  パレット 4 色: "enc 10x6/3/2/false 1 6 127 12383cbf81 IHDR,PLTE,tRNS,IDAT,IEND 12 1 374713c568 4eacf307d1 64636759cb 020222 a1460062a0 33 1 25 true true 6 0/0 -",
+  パレット 多すぎ: "失敗 too-many-colors 257",
+  フィルタ 4: "enc 10x6/6/8/false 1 6 196 fb38e3c16e IHDR,IDAT,IEND - - 0a2a0e3ad0 0a2a0e3ad0 ff89cff845 444444 0b4fd96c6e 139 1 108 true true 6 0/0 -",
+  レベル 0: "enc 10x6/6/8/false 1 6 314 2125b073d4 IHDR,IDAT,IEND - - 0a2a0e3ad0 0a2a0e3ad0 d9e8963d10 144444 0b4fd96c6e 257 1 1 true true 0 0/0 -",
+  型 0: "enc 10x6/0/8/false 1 6 146 68ffb1d819 IHDR,tRNS,IDAT,IEND - 2 2f7a2f5565 d5f4b10baf 7d6e9c6a95 144441 2c61f628f3 75 1 67 true true 6 48/19 -",
+  型 2: "enc 10x6/2/8/false 1 6 233 9dd39d50e0 IHDR,tRNS,IDAT,IEND - 6 0e3eb1611e c854535dd4 7ae152720d 144444 80d7e8ffa1 158 1 134 true true 6 0/19 -",
+  型 2 順次でない: "enc 10x6/2/8/true 7 12 254 5509651580 IHDR,tRNS,IDAT,IEND - 6 0e3eb1611e 1fd0f95629 6c51286818 000001044141 7a3408382c 179 1 158 true true 6 0/19 -",
+  型 4: "enc 10x6/4/8/false 1 6 150 545de4d442 IHDR,IDAT,IEND - - 8fc1ea75a4 ee854c2e11 d91ed7962f 144444 bb3109db7a 93 1 94 true true 6 48/0 -",
+  型 6: "enc 10x6/6/8/false 1 6 196 75542941fb IHDR,IDAT,IEND - - 0a2a0e3ad0 0a2a0e3ad0 d9e8963d10 144444 0b4fd96c6e 139 1 106 true true 6 0/0 -",
+  型 6 順次でない: "enc 10x6/6/8/true 7 12 250 70f799fe9b IHDR,IDAT,IEND - - 0a2a0e3ad0 908fab092f 7152d70aab 000341344144 2cb84b3984 193 1 173 true true 6 0/0 -"
+}
+
+## model/fileModel
+{
+  CRC の違い: "失敗 not-png -",
+  PNG でない: "失敗 not-png -",
+  パレット 深度 2: "file 5x4/3/2/false 1 4 110 637dc2ace3 IHDR,PLTE,tRNS,IDAT,IEND 12 2 24ed5c13e4 6938a6cfeb 8cee1799a9 1010 9da35f2583 15 1 8 true true -1 - -",
+  上限: "1048576",
+  切れたファイル: "file 10x6/6/8/true 7 12 210 642bed1340 IHDR,IDAT - - 1f3dd61c10 298f721434 f37ad91672 00034134414255 4ec80d3523 169 1 151 false false -1 - チャンクの途切れ|IEND なし|圧縮データの破損: 入力の途切れ（1335 ビット目）",
+  大きすぎる: "失敗 too-large -",
+  深度 16: "file 5x4/4/16/false 1 4 102 1112b4a799 IHDR,IDAT,IEND - - 345fb94277 5925202ffc 9dd0f3843b 3222 dda154fc10 45 1 32 true true -1 - -",
+  空: "失敗 not-png -",
+  符号化したファイル: "file 10x6/6/8/true 7 12 250 70f799fe9b IHDR,IDAT,IEND - - 0a2a0e3ad0 908fab092f 7152d70aab 000341344144 2cb84b3984 193 1 173 true true -1 - -",
+  順次でない: "file 9x9/2/8/true 7 19 224 8696ffc1ec IHDR,IDAT,IEND - - 4893d3c3db 67b2098596 7ef0e1eaae 0203302200022220222 be20addc86 167 1 142 true true -1 - -"
+}
+
+## model/フィルタをまとめる
+{
+  0 0: "18fd365e2b 000000 0b4fd96c6e",
+  0 1: "5e70cb2c5b 111111 0b4fd96c6e",
+  0 4: "ff89cff845 444444 0b4fd96c6e",
+  0 adaptive: "d9e8963d10 144444 0b4fd96c6e",
+  0 比べる: "0,1,2,3,4,adaptive 183,161,147,189,139,139 18fd365e2b,5e70cb2c5b,71ef3d2d8f,813b62c690,ff89cff845,d9e8963d10 000000|111111|222222|333333|444444|144444",
+  1 0: "095cb8b02f 000000000000 2cb84b3984",
+  1 1: "3af8397111 111111111111 2cb84b3984",
+  1 4: "07f84f421f 444444444444 2cb84b3984",
+  1 adaptive: "7152d70aab 000341344144 2cb84b3984",
+  1 比べる: "0,1,2,3,4,adaptive 192,190,185,230,183,193 095cb8b02f,3af8397111,21e46aba2f,b541fa2781,07f84f421f,7152d70aab 000000000000|111111111111|222222222222|333333333333|444444444444|000341344144",
+  2 0: "306c4022a6 000000000000 8a14ae8f3f",
+  2 1: "ed13f3555c 111111111111 8a14ae8f3f",
+  2 4: "837422bda8 444444444444 8a14ae8f3f",
+  2 adaptive: "74d6f3a11a 003031144121 8a14ae8f3f",
+  2 比べる: "0,1,2,3,4,adaptive 54,54,54,54,54,54 306c4022a6,ed13f3555c,a996ae5cef,0aa37b75c0,837422bda8,74d6f3a11a 000000000000|111111111111|222222222222|333333333333|444444444444|003031144121"
+}
+
+## model/行と画素の対応
+{
+  0: {
+    bytePixels: [
+      [0, 0],
+      [0, 0],
+      [0, 0],
+      [1, 1],
+      [1, 1],
+      [1, 1]
+    ],
+    channel: ["R", "G", "B", "A", "R", "G"],
+    pixelByte: [0, 4, 8, 28],
+    pixelRow: [
+      [0, 0],
+      [6, 0],
+      [10, 4],
+      [11, 9],
+      [9, 3],
+      [14, 25]
+    ],
+    posRow: [
+      [0, -1],
+      [0, 0],
+      [0, 6],
+      [8, 17],
+      [11, 39]
+    ],
+    rawRowPos: [0, 8, 60, 200],
+    rowPass: ["1 0", "2 0", "6 0", "7 2"],
+    rowPixelXY: [
+      [1, 0],
+      [3, 0],
+      [7, 0]
+    ],
+    rowStartPos: [0, 9, 66, 211]
+  },
+  1: {
+    bytePixels: [
+      [0, 1],
+      [1, 1],
+      [1, 1],
+      [1, 1],
+      [1, 1],
+      [1, 1]
+    ],
+    channel: [null, null, null, null, null, null],
+    pixelByte: [0, 0, 1, 3],
+    pixelRow: [
+      [0, 0],
+      [6, 0],
+      [10, 4],
+      [11, 9],
+      [9, 3],
+      [14, 25]
+    ],
+    posRow: [
+      [0, -1],
+      [0, 0],
+      [3, -1],
+      [7, 2],
+      [11, 4]
+    ],
+    rawRowPos: [0, 1, 9, 28],
+    rowPass: ["1 0", "2 0", "6 0", "7 2"],
+    rowPixelXY: [
+      [1, 0],
+      [3, 0],
+      [7, 0]
+    ],
+    rowStartPos: [0, 2, 15, 39]
+  }
+}
+
+## model/チャンネルの名前
+{
+  0/4: [null, null, null, null, null, null, null, null, null],
+  0/8: ["Y", "Y", "Y", "Y", "Y", "Y", "Y", "Y", "Y"],
+  2/16: ["R", "R", "G", "G", "B", "B", "R", "R", "G"],
+  2/8: ["R", "G", "B", "R", "G", "B", "R", "G", "B"],
+  3/8: ["I", "I", "I", "I", "I", "I", "I", "I", "I"],
+  4/8: ["Y", "A", "Y", "A", "Y", "A", "Y", "A", "Y"],
+  6/16: ["R", "R", "G", "G", "B", "B", "A", "A", "R"],
+  6/8: ["R", "G", "B", "A", "R", "G", "B", "A", "R"]
+}
+
+## model/画像にする
+{
+  0: {
+    bits: Float32Array(60) {min 4 max 28 mean 11.9166667 rms 12.985514 sha cca92144688c head [20 21 17 15 18 19 20 8] spread [20 8 13.666666 12.666667 9.36363602 13.416667 14.000001 6.4000001]},
+    passMap: "9820285d97",
+    residual: Uint8ClampedArray(240) {min 0 max 255 mean 164.066667 rms 173.776916 sha 91b97661e3d5 head [128 128 154 255 184 128 104 255] spread [128 128 128 100 128 128 128 128]}
+  },
+  1: {
+    bits: Float32Array(60) {min 6 max 26 mean 16.4333334 rms 17.3374041 sha 9adc91362f1f head [15 22 24 21 20 23 23 20] spread [15 20 18 23 13.000001 15.166666 25.333334 6.875]},
+    passMap: "9820285d97",
+    residual: Uint8ClampedArray(240) {min 0 max 255 mean 165.291667 rms 180.008842 sha a22f68e34ca2 head [0 0 13 255 184 128 130 255] spread [0 0 186 108 128 128 128 152]}
+  },
+  2: {
+    bits: Float32Array(60) {min 4 max 16 mean 6.2 rms 7.06045324 sha 84956675dd29 head [12 12 12 4 16 4.5 4 4.5] spread [12 4.5 4 12 8 4 12.5 9]},
+    passMap: "9820285d97",
+    residual: Uint8ClampedArray(240) {min 0 max 255 mean 174.75 rms 196.092325 sha e469d3a95885 head [39 39 39 255 234 234 234 255] spread [39 94 255 0 255 34 76 186]}
+  }
+}
+
+## model/パスの地図と名前
+{
+  map: ["1646264677777777565656567777777736463646777777775656565677777777", "164627777756565", "1", "16462646164626467777777777777777"],
+  names: ["None", "Sub", "Up", "Average", "Paeth", "?", "?", "?"],
+  sgn: [0, 1, 127, -128, -127, -1]
+}
+
+## ladder/距離の言い換え
+{
+  0: ["↑ 1 行上", "↑ 2 行上", "↑ 3 行上", "← 1 画素", "← 4 画素", "距離 1", "距離 7", "距離 42", "距離 100000", "距離 400"],
+  1: ["↑ 1 行上", "↑ 2 行上", "↑ 3 行上", "← 1 画素", "距離 16", "距離 1", "距離 7", "距離 10", "距離 100000", "距離 400"],
+  2: ["↑ 1 行上", "↑ 2 行上", "↑ 3 行上", "距離 0.5", "↑ 1 行上", "距離 1", "距離 7", "距離 3", "↑ 50000 行上", "↑ 25 行上"]
+}
+
+## samples/見本の画素
+{
+  dims: {
+    CHART_BAND: 48,
+    CHART_FILTERS: [1, 2, 4, 3, 0],
+    CHART_H: 288,
+    CHART_W: 384,
+    ILLUST_H: 192,
+    ILLUST_W: 256,
+    PHOTO_H: 256,
+    PHOTO_W: 384,
+    SCREEN_H: 256,
+    SCREEN_W: 384
+  },
+  draws: {
+    chart: "772b61a775 34100 0,4,2,255,0,4,2,255 244,242,236,255,244,242,236,255",
+    illust: "ef81b277a0 16 0,0,0,0,0,0,0,0 58,128,64,255,58,128,64,255",
+    photo: "86ac824424 46237 68,88,168,255,73,89,169,255 107,94,108,255,109,93,108,255",
+    screen: "4995bffdf8 15 38,44,56,255,38,44,56,255 246,247,249,255,246,247,249,255"
+  },
+  list: ["chart 384 288 100,120 true", "photo 384 256 150,230 true", "screen 384 256 80,30 true", "illust 256 192 44,30 true"]
+}
+
+## samples/見本を符号化
+{
+  3: "enc 40x24/3/2/true 7 45 276 0c05132b0e IHDR,PLTE,tRNS,IDAT,IEND 12 1 8ef7927ab3 ae2e34f4f1 ce31f0f611 122133122122220122224122222222223122232222230 f3a3987eef 182 1 153 true true 6 0/0 -",
+  6: "enc 40x24/6/8/true 7 45 353 a129c0b072 IHDR,IDAT,IEND - - 8ef7927ab3 c5868a2f63 366b197a96 122121121121221121111122222222111122212111111 7522fb5868 296 1 150 true true 6 0/0 -"
+}

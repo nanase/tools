@@ -1,0 +1,994 @@
+## data/DATA 一覧と箱
+{
+  BOX: {
+    h: 1,
+    w: 1.6
+  },
+  DATA: [
+    {
+      eps: 0.07,
+      h: 0.13,
+      id: "blobs",
+      k: 3,
+      name: "塊",
+      nn: 8
+    },
+    {
+      eps: 0.055,
+      h: 0.1,
+      id: "aniso",
+      k: 3,
+      name: "細長い塊",
+      nn: 8
+    },
+    {
+      eps: 0.06,
+      h: 0.12,
+      id: "varied",
+      k: 3,
+      name: "大小の塊",
+      nn: 8
+    },
+    {
+      eps: 0.06,
+      h: 0.11,
+      id: "moons",
+      k: 2,
+      name: "三日月",
+      nn: 7
+    },
+    {
+      eps: 0.07,
+      h: 0.075,
+      id: "circles",
+      k: 2,
+      name: "同心円",
+      nn: 7
+    },
+    {
+      eps: 0.05,
+      h: 0.05,
+      id: "spiral",
+      k: 2,
+      name: "渦巻き",
+      nn: 5
+    },
+    {
+      eps: 0.09,
+      h: 0.16,
+      id: "uniform",
+      k: 3,
+      name: "一様分布",
+      nn: 8
+    }
+  ],
+  bisector: {
+    eps: 0.06,
+    h: 0.11,
+    id: "moons",
+    k: 2,
+    name: "三日月",
+    nn: 7
+  },
+  none: null
+}
+
+## data/makeData blobs
+{
+  id: "blobs",
+  k: 3,
+  n: 90,
+  none: false,
+  t: Int16Array(90) {min 0 max 2 mean 1 rms 1.29099445 sha 1afead2d8da4 head [2 1 0 0 1 2 2 0] spread [2 0 2 1 2 2 0 0]},
+  x: Float64Array(90) {min 0.213968526 max 1.42989902 mean 0.79524312 rms 0.876707249 sha 21f3181c6af0 head [0.738961437 1.36790114 0.331958757 0.316426443 1.28109089 0.860054963 0.84781301 0.385865364] spread [0.738961437 0.411633903 0.89821136 1.13099595 0.90890641 0.806257704 0.28712477 0.343573609]},
+  y: Float64Array(90) {min 0.0910730355 max 0.924865481 mean 0.459990342 rms 0.514307527 sha 26f23c54b5ca head [0.874473777 0.218824797 0.247636624 0.308689893 0.249578026 0.747156966 0.793496336 0.268947673] spread [0.874473777 0.437793346 0.758777647 0.343001673 0.881130309 0.711361203 0.36260601 0.21505264]}
+}
+
+## data/makeData aniso
+{
+  id: "aniso",
+  k: 3,
+  n: 90,
+  none: false,
+  t: Int16Array(90) {min 0 max 2 mean 1 rms 1.29099445 sha 1afead2d8da4 head [2 1 0 0 1 2 2 0] spread [2 0 2 1 2 2 0 0]},
+  x: Float64Array(90) {min 0.0203574189 max 1.53896492 mean 0.801365369 rms 0.911695663 sha c0869b338e19 head [1.10942779 1.13118269 0.283363274 0.230148963 0.947261983 1.3968422 1.35555162 0.382801395] spread [1.10942779 0.372336966 1.4684931 0.614549098 1.44504085 1.30291651 0.15215431 0.318378137]},
+  y: Float64Array(90) {min 0.01 max 0.99 mean 0.507132054 rms 0.541323165 sha 990fcee471e9 head [0.386006701 0.841386451 0.414520715 0.393297317 0.632704896 0.652612665 0.635368761 0.55582751] spread [0.386006701 0.669399657 0.751628232 0.283570768 0.813929567 0.507378175 0.33548863 0.434182925]}
+}
+
+## data/makeData varied
+{
+  id: "varied",
+  k: 3,
+  n: 90,
+  none: false,
+  t: Int16Array(90) {min 0 max 2 mean 1.3 rms 1.51657509 sha dee4b06b1701 head [1 2 1 2 2 0 1 0] spread [1 2 2 2 0 0 0 0]},
+  x: Float64Array(90) {min 0.260767512 max 1.46677968 mean 0.855829895 rms 0.923376662 sha 722f93002b5d head [0.68209667 1.12118449 0.769324924 1.11581678 1.19712381 0.322528514 0.74516362 0.332813482] spread [0.68209667 1.17600453 1.022157 1.01556962 0.290044836 0.260767512 0.337721949 0.344253869]},
+  y: Float64Array(90) {min 0.0929298674 max 0.91483438 mean 0.50118485 rms 0.545938014 sha 42635129cbfc head [0.142667298 0.460291464 0.191834392 0.462272515 0.670977961 0.699723708 0.205918859 0.76278937] spread [0.142667298 0.91483438 0.298352188 0.570294385 0.701661522 0.753942612 0.701696237 0.712312519]}
+}
+
+## data/makeData moons
+{
+  id: "moons",
+  k: 2,
+  n: 90,
+  none: false,
+  t: Int16Array(90) {min 0 max 1 mean 0.5 rms 0.707106781 sha 1e2be6e3c2e3 head [0 1 1 1 0 1 0 1] spread [0 0 1 0 1 0 0 1]},
+  x: Float64Array(90) {min 0.157638105 max 1.44553169 mean 0.799788089 rms 0.878861016 sha d1ccc23fea42 head [0.467284952 1.40590005 1.37120375 0.594932332 0.574044835 0.851197069 0.263798589 0.783938425] spread [0.467284952 0.49777635 0.571947668 0.971686672 1.03662658 0.373738378 0.997882979 1.11728125]},
+  y: Float64Array(90) {min 0.113538646 max 0.89505509 mean 0.505179788 rms 0.559742422 sha aabc0237cc00 head [0.183387226 0.5155589 0.615301359 0.617279432 0.182492915 0.838155862 0.365248482 0.817500646] spread [0.183387226 0.179991242 0.558276453 0.385919771 0.848174927 0.213765989 0.555934781 0.807036633]}
+}
+
+## data/makeData circles
+{
+  id: "circles",
+  k: 2,
+  n: 90,
+  none: false,
+  t: Int16Array(90) {min 0 max 1 mean 0.333333333 rms 0.577350269 sha e3f3155f930c head [1 0 1 0 1 0 0 0] spread [1 1 1 0 0 1 1 0]},
+  x: Float64Array(90) {min 0.386404998 max 1.23177003 mean 0.799232877 rms 0.838957632 sha 60aa8f445ad3 head [0.73638002 0.885510074 0.926780913 1.1918752 0.76526417 1.16059428 0.52103701 0.392286409] spread [0.73638002 0.715562857 0.888380075 0.776204319 1.21028771 0.950282479 0.746466521 0.970780492]},
+  y: Float64Array(90) {min 0.0459768504 max 0.946576002 mean 0.495714003 rms 0.55449578 sha fa0ffb4c2a03 head [0.297728566 0.118609693 0.394430202 0.417939194 0.658814102 0.263138845 0.17700705 0.598743092] spread [0.297728566 0.654898791 0.301283249 0.872333277 0.655207191 0.592996133 0.671856815 0.879902542]}
+}
+
+## data/makeData spiral
+{
+  id: "spiral",
+  k: 2,
+  n: 90,
+  none: false,
+  t: Int16Array(90) {min 0 max 1 mean 0.5 rms 0.707106781 sha 237ee40d818e head [1 1 1 0 0 0 1 1] spread [1 1 1 1 1 0 0 0]},
+  x: Float64Array(90) {min 0.42755561 max 1.1803191 mean 0.799021475 rms 0.829379918 sha 455d278bc9d8 head [0.597708932 0.809453696 0.931385213 0.584485139 1.15056221 0.998082741 0.533889189 0.657014686] spread [0.597708932 0.980983972 0.928438382 1.00924565 0.4291561 1.1588458 0.869627467 1.06960038]},
+  y: Float64Array(90) {min 0.0458905766 max 0.963775948 mean 0.502613679 rms 0.566907841 sha 8af73ef2caea head [0.105784198 0.358421781 0.712282143 0.484358256 0.4249503 0.25477748 0.711769497 0.0888304647] spread [0.105784198 0.454177186 0.38610593 0.622736013 0.396387001 0.690496788 0.193100482 0.28382768]}
+}
+
+## data/makeData uniform
+{
+  id: "uniform",
+  k: 3,
+  n: 90,
+  none: true,
+  t: Int16Array(90) {min 0 max 0 mean 0 rms 0 sha 422e69efacc8 head [0 0 0 0 0 0 0 0] spread [0 0 0 0 0 0 0 0]},
+  x: Float64Array(90) {min 0.0640706614 max 1.54951045 mean 0.802685937 rms 0.909329339 sha 501df6f67a60 head [1.38607443 0.109513014 0.663637694 0.701673418 0.0818520716 0.208645586 0.0878358006 1.39023692] spread [1.38607443 1.33389678 0.754055967 1.35079456 0.334780582 1.29615556 1.54124996 0.427733667]},
+  y: Float64Array(90) {min 0.0570388761 max 0.946743999 mean 0.505250391 rms 0.578712121 sha ce7c88b3a75c head [0.232668549 0.946743999 0.808884036 0.931144286 0.913279839 0.915483682 0.246652598 0.849714988] spread [0.232668549 0.695159768 0.165135123 0.142080497 0.425290899 0.364886921 0.0789399773 0.613564997]}
+}
+
+## data/makeData 外れ値と種
+{
+  a: {
+    out: 6,
+    t: Int16Array(60) {min -1 max 2 mean 0.8 rms 1.26491106 sha 526629b56a01 head [0 1 0 0 2 2 2 1] spread [0 1 2 2 0 1 2 1]},
+    x: Float64Array(60) {min 0.0426399092 max 1.39070228 mean 0.790886499 rms 0.873869695 sha 16fd33556a37 head [0.360284229 1.12108458 0.402495582 0.405303107 0.794118633 0.834587639 0.869188738 1.23069399] spread [0.360284229 1.23069399 0.749214561 0.710533619 0.234002793 1.20912972 0.820819783 1.23085911]}
+  },
+  bの違い: true,
+  再現: true
+}
+
+## data/makeData 箱への切り詰め
+{
+  n: 200,
+  xMax: 1.59,
+  xMin: 0.252243324,
+  yMax: 0.87946067,
+  yMin: 0.0619367872
+}
+
+## data/drawnData
+{
+  一群: {
+    id: "draw",
+    k: 1,
+    n: 2,
+    none: true,
+    t: [0, 0],
+    x: [0.3, 0.4],
+    y: [0.3, 0.5]
+  },
+  三群: {
+    id: "draw",
+    k: 3,
+    n: 7,
+    none: false,
+    t: [0, 0, 1, 1, 2, 2, 2],
+    x: [0.1, 0.2, 0.9, 1, 1.5, 1.59, 0.01],
+    y: [0.1, 0.2, 0.5, 0.6, 0.9, 0.99, 0.01]
+  },
+  空: {
+    id: "draw",
+    k: 1,
+    n: 0,
+    none: true,
+    t: [],
+    x: [],
+    y: []
+  }
+}
+
+## data/ctxOf 基準
+{
+  aniso 1200: {
+    eps: 0.028,
+    h: 0.1,
+    k: 3,
+    n: 1200,
+    nn: 16
+  },
+  aniso 30: {
+    eps: 0.174,
+    h: 0.1,
+    k: 3,
+    n: 30,
+    nn: 4
+  },
+  aniso 300: {
+    eps: 0.055,
+    h: 0.1,
+    k: 3,
+    n: 300,
+    nn: 8
+  },
+  blobs 1200: {
+    eps: 0.035,
+    h: 0.13,
+    k: 3,
+    n: 1200,
+    nn: 16
+  },
+  blobs 30: {
+    eps: 0.221,
+    h: 0.13,
+    k: 3,
+    n: 30,
+    nn: 4
+  },
+  blobs 300: {
+    eps: 0.07,
+    h: 0.13,
+    k: 3,
+    n: 300,
+    nn: 8
+  },
+  circles 1200: {
+    eps: 0.035,
+    h: 0.075,
+    k: 2,
+    n: 1200,
+    nn: 14
+  },
+  circles 30: {
+    eps: 0.221,
+    h: 0.075,
+    k: 2,
+    n: 30,
+    nn: 4
+  },
+  circles 300: {
+    eps: 0.07,
+    h: 0.075,
+    k: 2,
+    n: 300,
+    nn: 7
+  },
+  moons 1200: {
+    eps: 0.03,
+    h: 0.11,
+    k: 2,
+    n: 1200,
+    nn: 14
+  },
+  moons 30: {
+    eps: 0.19,
+    h: 0.11,
+    k: 2,
+    n: 30,
+    nn: 4
+  },
+  moons 300: {
+    eps: 0.06,
+    h: 0.11,
+    k: 2,
+    n: 300,
+    nn: 7
+  },
+  spiral 1200: {
+    eps: 0.025,
+    h: 0.05,
+    k: 2,
+    n: 1200,
+    nn: 10
+  },
+  spiral 30: {
+    eps: 0.158,
+    h: 0.05,
+    k: 2,
+    n: 30,
+    nn: 4
+  },
+  spiral 300: {
+    eps: 0.05,
+    h: 0.05,
+    k: 2,
+    n: 300,
+    nn: 5
+  },
+  uniform 1200: {
+    eps: 0.045,
+    h: 0.16,
+    k: 3,
+    n: 1200,
+    nn: 16
+  },
+  uniform 30: {
+    eps: 0.285,
+    h: 0.16,
+    k: 3,
+    n: 30,
+    nn: 4
+  },
+  uniform 300: {
+    eps: 0.09,
+    h: 0.16,
+    k: 3,
+    n: 300,
+    nn: 8
+  },
+  varied 1200: {
+    eps: 0.03,
+    h: 0.12,
+    k: 3,
+    n: 1200,
+    nn: 16
+  },
+  varied 30: {
+    eps: 0.19,
+    h: 0.12,
+    k: 3,
+    n: 30,
+    nn: 4
+  },
+  varied 300: {
+    eps: 0.06,
+    h: 0.12,
+    k: 3,
+    n: 300,
+    nn: 8
+  },
+  キャッシュ: true,
+  描いたデータ: {
+    eps: 0.133,
+    h: 0.126,
+    k: 3,
+    n: 80,
+    nn: 5
+  }
+}
+
+## core/定数
+{
+  ACC: -9,
+  BIG: 1,
+  INK: -1,
+  NOISE: 3,
+  SMALL: 2
+}
+
+## core/rng・gauss・shuffle・range
+{
+  gauss: [0.217894619, -0.503821705, -0.353077021, -1.54085371, 0.280051322, -0.102558285],
+  r: [0.689774911, 0.772743273, 0.21976301, 0.623178822, 0.0851372012, 0.59216494],
+  range: [
+    [],
+    [0, 1, 2, 3, 4]
+  ],
+  shuffle: [9, 5, 6, 1, 2, 4, 8, 3, 0, 7],
+  空: []
+}
+
+## core/距離と割り当て
+{
+  assignAll: Int16Array(60) {min 0 max 2 mean 1 rms 1.29099445 sha ae14745878f4 head [1 0 1 2 2 1 0 1] spread [1 1 0 2 0 0 1 2]},
+  cens: [
+    [
+      {
+        c: 0,
+        t: undefined,
+        x: 0.3,
+        y: 0.3
+      },
+      {
+        c: 1,
+        t: undefined,
+        x: 1.2,
+        y: 0.3
+      },
+      {
+        c: 2,
+        t: undefined,
+        x: 0.8,
+        y: 0.7
+      }
+    ],
+    [
+      {
+        c: 0,
+        t: "ring",
+        x: 1,
+        y: 2
+      }
+    ]
+  ],
+  d2: [0.560435933, 0, 0.0157986216],
+  flat: [1.17409413, 0.451609712, 0.432479451, 0.349415786, 1.23646709, 0.433864188, 0.724121446, 0.776300778],
+  nearest: [1, 0, 1, 2, 0],
+  newLabels: [-1, -1, -1, -1, -1],
+  trails: [
+    {
+      big: true,
+      c: -1,
+      d: [0, 0, 1, 1, 1, 1, 2, 1],
+      w: 1.4
+    },
+    {
+      big: true,
+      c: -1,
+      d: [],
+      w: 1.4
+    }
+  ]
+}
+
+## core/initCenters
+{
+  k1: [
+    [0.920888291],
+    [0.797001801]
+  ],
+  pp: [
+    [1.29084087, 0.403476051, 0.829193359],
+    [0.361039154, 0.387653441, 0.841203683]
+  ],
+  random: [
+    [1.29084087, 0.825214678, 1.23078443],
+    [0.361039154, 0.730217933, 0.442438104]
+  ],
+  点より多いk: 3
+}
+
+## core/knnGraph・edgesSeg・compLabels
+{
+  adj: [
+    [2, 8, 13, 26, 29],
+    [12, 22, 23, 36, 38, 43],
+    [0, 8, 13, 57],
+    [10, 15, 33, 40, 46, 47],
+    [10, 15, 24, 33],
+    [41, 55, 57, 58]
+  ],
+  comp: [0, 0, 0, 1, 2, 2, 3, 4],
+  comp空: [0, 1, 2],
+  degree: Array(60) {min 4 max 8 mean 5.03333333 rms 5.18330654 sha 710c3682da33 head [5 6 4 6 4 4 6 7] spread [5 7 7 7 7 6 5 5]},
+  kが大きい: [
+    [1, 2, 3],
+    [0, 2, 3],
+    [0, 1, 3],
+    [0, 1, 2]
+  ],
+  seg: {
+    c: -1,
+    d: Array(604) {min 0.157160113 max 1.35606796 mean 0.627183376 rms 0.715793907 sha 7e1a7965ee9d head [1.17409413 0.451609712 1.23078443 0.442438104 1.17409413 0.451609712 1.23646709 0.433864188] spread [1.17409413 0.900747468 1.21095977 0.736237392 1.13386429 0.695619979 0.277477304 0.425763069]},
+    w: 0.7
+  }
+}
+
+## core/wardWeighted・argmaxSoft
+{
+  argmax: [1, 0, 2],
+  ward: [0, 0, 1, 2, 2],
+  ward1: [0, 0],
+  ward全部: [0, 1]
+}
+
+## core/ari と aligner
+{
+  align: [1, 0, 2, 3, -1],
+  ばらばら: -0.363636364,
+  ノイズ: 0,
+  一致: 1,
+  入れ替え: 1,
+  全部同じ: 1,
+  消えたクラスタ: 99
+}
+
+## core/finish・frameAt・thin・fitTime
+{
+  cen色: 2,
+  fit: {
+    T: 500,
+    t: [26.8817204, 56.4516129, 88.7096774, 123.655914, 161.290323, 201.612903, 244.623656, 290.322581, 338.709677, 389.784946, 443.548387, 500]
+  },
+  fit不要: true,
+  frameAt: [0, 0, 1, 2, 7, 11],
+  r: "cl 3 noise 0 ari 1 it 3 dist 7 sse undefined ll undefined | T 1860 frames 12 sizes 0:2,1:2,2:2 | L d585c5713a30 F 07f264434989 t d5dc051b6feb S - st 73d3ac39aebf | \"s11\"",
+  thin: {
+    T: 1860,
+    frames: 7,
+    ms: [100, 360, 140, 310, 170, 180, 600],
+    st: [0, 0, 1, 1, 1, 2, 2],
+    t: [100, 460, 600, 910, 1080, 1260, 1860]
+  },
+  thin不要: true,
+  ノイズ: {
+    T: 5,
+    ari: null,
+    d: {
+      id: "blobs",
+      k: 3,
+      n: 6,
+      none: true,
+      t: [0, 0, 1, 1, 2, 2],
+      x: Float64Array(60) {min 0.210360988 max 1.35606796 mean 0.794681739 rms 0.875570713 sha c13b7d00a8c9 head [1.17409413 0.432479451 1.23646709 0.724121446 0.64003163 1.29216683 0.398943586 1.26272808] spread [1.17409413 1.26272808 0.348244366 0.917114223 0.310200902 0.327619758 1.23284946 0.829778357]},
+      y: Float64Array(60) {min 0.157160113 max 0.900747468 mean 0.462176169 rms 0.509535514 sha 6247db2c06e6 head [0.451609712 0.349415786 0.433864188 0.776300778 0.717998773 0.386943577 0.257088084 0.257659803] spread [0.451609712 0.257659803 0.295955944 0.684020707 0.295329435 0.292423802 0.278425787 0.716886102]}
+    },
+    dist: 0,
+    frames: [
+      {
+        ms: 5,
+        say: "",
+        st: 0
+      }
+    ],
+    iters: 0,
+    labels: [0, -1, 0, 1, 1, -1],
+    nc: 2,
+    noise: 2,
+    softC: undefined,
+    t: [5]
+  }
+}
+
+## core/bisectors
+{
+  一つ: [],
+  三つ: [0.75, 0, 0.75, 0.35, 0.75, 0.35, 0.1, 1, 1.5625, 1, 0.75, 0.35],
+  二つ: [0.8, 0, 0.8, 1],
+  同じ位置: [],
+  箱の外: []
+}
+
+## methods/一覧
+{
+  DEF_SEL: ["kmeans", "single", "dbscan", "gmm", "spectral", "hdbscan"],
+  FAMILIES: ["代表点ベース", "階層", "密度ベース", "分布ベース", "グラフベース", "ニューラルネットワーク", "グリッドベース"],
+  methods: [
+    "kmeans k-means 代表点ベース [k,init] nki lim - refs 3 steps 4 leg 2",
+    "minibatch ミニバッチ k-means 代表点ベース [k,batch,miter] bki lim - refs 1 steps 4 leg 3",
+    "kmedoids k-medoids 代表点ベース [k] k(n−k)²i lim 1000 refs 1 steps 4 leg 2",
+    "kmedians k-medians 代表点ベース [k] nki lim - refs 1 steps 4 leg 2",
+    "fcm Fuzzy c-means 代表点ベース [k,fz] nk²i lim - refs 1 steps 4 leg 1",
+    "bisect 二分 k-means 代表点ベース [k] nki lim - refs 1 steps 4 leg 1",
+    "xmeans X-means 代表点ベース [kmax] auto nki lim - refs 1 steps 4 leg 2",
+    "kernel カーネル k-means 代表点ベース [k,ksig] n²i lim 1000 refs 1 steps 3 leg 0",
+    "ward ウォード法 階層 [k] n³ lim 1000 refs 2 steps 4 leg 3",
+    "complete 最長距離法 階層 [k] n³ lim 1000 refs 1 steps 4 leg 3",
+    "average 群平均法 階層 [k] n³ lim 1000 refs 1 steps 4 leg 3",
+    "single 最短距離法 階層 [k] n³ lim 1000 refs 1 steps 4 leg 3",
+    "diana DIANA 階層 [k] n²k lim 500 refs 1 steps 4 leg 1",
+    "birch BIRCH 階層 [k,T] n log n lim - refs 1 steps 3 leg 1",
+    "cure CURE 階層 [k,reps,alpha] n² log n lim 500 refs 1 steps 3 leg 1",
+    "dbscan DBSCAN 密度ベース [eps,minPts] auto n² lim - refs 1 steps 5 leg 4",
+    "optics OPTICS 密度ベース [minPts,cut] auto n² lim - refs 1 steps 3 leg 3",
+    "hdbscan HDBSCAN 密度ベース [minPts,mcs] auto n² lim - refs 1 steps 4 leg 4",
+    "meanshift Mean Shift 密度ベース [h] auto n²i lim 1500 refs 1 steps 4 leg 2",
+    "quickshift Quick Shift 密度ベース [qsig,tau] auto n² lim - refs 1 steps 3 leg 1",
+    "dpeaks Density Peaks 密度ベース [k,dc] n² lim - refs 1 steps 4 leg 2",
+    "denclue DENCLUE 密度ベース [h,xi] auto n²i lim 1500 refs 1 steps 4 leg 2",
+    "gmm 混合ガウス分布 分布ベース [k,cov] nki lim - refs 1 steps 4 leg 2",
+    "vbgmm 変分ベイズ混合ガウス分布 分布ベース [K,a0,viter] auto nKi lim - refs 1 steps 4 leg 2",
+    "spectral スペクトラル グラフベース [k,nn] n³ lim 800 refs 2 steps 4 leg 1",
+    "affinity Affinity Propagation グラフベース [pref,aiter] auto n²i lim 1000 refs 1 steps 3 leg 2",
+    "mst 最小全域木 グラフベース [k] n² lim - refs 1 steps 4 leg 2",
+    "labelprop ラベル伝播 グラフベース [lnn] auto n² lim - refs 1 steps 3 leg 1",
+    "mcl Markov Clustering グラフベース [mnn,infl] auto n³i lim 1000 refs 1 steps 3 leg 1",
+    "louvain Louvain グラフベース [nn,res] auto n log n lim - refs 1 steps 4 leg 1",
+    "som 自己組織化マップ ニューラルネットワーク [k,gx,ep] nM·エポック lim - refs 1 steps 4 leg 2",
+    "ng Neural Gas ニューラルネットワーク [k,m,ep] nM log M·エポック lim - refs 1 steps 4 leg 1",
+    "gng Growing Neural Gas ニューラルネットワーク [gmax] auto nM lim - refs 1 steps 4 leg 2",
+    "clique CLIQUE グリッドベース [cell,ctau] auto n lim - refs 1 steps 4 leg 2"
+  ],
+  なし: null,
+  既定: "k-means"
+}
+
+## methods/def 既定のパラメータ
+{
+  affinity: {
+    aiter: 200,
+    pref: 12
+  },
+  average: {
+    k: 2
+  },
+  birch: {
+    T: 0.038,
+    k: 2
+  },
+  bisect: {
+    k: 2
+  },
+  clique: {
+    cell: 0.095,
+    ctau: 2
+  },
+  complete: {
+    k: 2
+  },
+  cure: {
+    alpha: 0.2,
+    k: 2,
+    reps: 6
+  },
+  dbscan: {
+    eps: 0.095,
+    minPts: 5
+  },
+  denclue: {
+    h: 0.11,
+    xi: 0.15
+  },
+  diana: {
+    k: 2
+  },
+  dpeaks: {
+    dc: 0.055,
+    k: 2
+  },
+  fcm: {
+    fz: 2,
+    k: 2
+  },
+  gmm: {
+    cov: 0,
+    k: 2
+  },
+  gng: {
+    gmax: 34
+  },
+  hdbscan: {
+    mcs: 7,
+    minPts: 5
+  },
+  kernel: {
+    k: 2,
+    ksig: 0.04
+  },
+  kmeans: {
+    init: 0,
+    k: 2
+  },
+  kmedians: {
+    k: 2
+  },
+  kmedoids: {
+    k: 2
+  },
+  labelprop: {
+    lnn: 8
+  },
+  louvain: {
+    nn: 4,
+    res: 0.1
+  },
+  mcl: {
+    infl: 1.25,
+    mnn: 8
+  },
+  meanshift: {
+    h: 0.11
+  },
+  minibatch: {
+    batch: 0.1,
+    k: 2,
+    miter: 25
+  },
+  mst: {
+    k: 2
+  },
+  ng: {
+    ep: 6,
+    k: 2,
+    m: 24
+  },
+  optics: {
+    cut: 0.095,
+    minPts: 5
+  },
+  quickshift: {
+    qsig: 0.066,
+    tau: 0.28
+  },
+  single: {
+    k: 2
+  },
+  som: {
+    ep: 8,
+    gx: 8,
+    k: 2
+  },
+  spectral: {
+    k: 2,
+    nn: 4
+  },
+  vbgmm: {
+    K: 8,
+    a0: 0.01,
+    viter: 80
+  },
+  ward: {
+    k: 2
+  },
+  xmeans: {
+    kmax: 12
+  }
+}
+
+## methods/methodOf 未知
+"unknown method: nothing"
+
+## algos/ALGOS の一覧と手法の一覧の対応
+{
+  algos: [
+    "kmeans",
+    "minibatch",
+    "kmedoids",
+    "kmedians",
+    "fcm",
+    "bisect",
+    "xmeans",
+    "kernel",
+    "ward",
+    "complete",
+    "average",
+    "single",
+    "diana",
+    "birch",
+    "cure",
+    "dbscan",
+    "optics",
+    "hdbscan",
+    "meanshift",
+    "quickshift",
+    "dpeaks",
+    "denclue",
+    "gmm",
+    "vbgmm",
+    "spectral",
+    "affinity",
+    "mst",
+    "labelprop",
+    "mcl",
+    "louvain",
+    "som",
+    "ng",
+    "gng",
+    "clique"
+  ],
+  実装にない: [],
+  手法にない: []
+}
+
+## algos/kmeans 塊
+"cl 3 noise 0 ari 0.428223844 it 3 dist 432 sse 3.35541509 ll undefined | T 4560 frames 16 sizes 0:8,1:32,2:8 | L 9faf68f33def F cb23fa8d9f10 t 3fed892f9fc9 S - st 7e2e3e6a4c6a | \"3 回で完了\""
+
+## algos/minibatch 塊
+"cl 3 noise 0 ari 1 it 25 dist 594 sse undefined ll undefined | T 10800 frames 52 sizes 0:16,1:16,2:16 | L 9365ef6f4b67 F ab7e7b420f4e t 78c4d41c901f S - st 74a9feeca11a | \"全点を割り当てて完了\""
+
+## algos/kmedoids 塊
+"cl 3 noise 0 ari 1 it 2 dist 1128 sse undefined ll undefined | T 4200 frames 7 sizes 0:16,1:16,2:16 | L 9365ef6f4b67 F 5ad24d1c090f t 7cd214b77c7f S - st 921facea92ba | \"2 回の交換で完了\""
+
+## algos/kmedians 塊
+"cl 3 noise 0 ari 1 it 2 dist 288 sse undefined ll undefined | T 2840 frames 4 sizes 0:16,1:16,2:16 | L 9365ef6f4b67 F b46878c8124b t 02e73824b087 S - st 77ad8ff5f629 | \"2 回で完了\""
+
+## algos/fcm 塊
+"cl 3 noise 0 ari 1 it 6 dist 864 sse undefined ll undefined | T 4680 frames 14 sizes 0:16,1:16,2:16 | L 9365ef6f4b67 F 86a66e73c75d t f2f92f81ae57 S - st cf7e5af6e2d6 soft 0,2,1 | \"6 回で完了\""
+
+## algos/bisect 塊
+"cl 3 noise 0 ari 1 it 2 dist 7680 sse undefined ll undefined | T 4200 frames 6 sizes 0:16,1:16,2:16 | L 9365ef6f4b67 F 7a8338df5373 t f718fe0ac73d S - st 8acf22384939 | \"クラスタ 3 個で完了\""
+
+## algos/xmeans 塊
+"cl 3 noise 0 ari 1 it 2 dist 2880 sse undefined ll undefined | T 4800 frames 6 sizes 0:16,1:16,2:16 | L 9365ef6f4b67 F cd8749a93e1a t 1c3923921a2a S - st 8acf22384939 | \"クラスタ 3 個で完了\""
+
+## algos/kernel 塊
+"cl 3 noise 0 ari 1 it 2 dist 2304 sse undefined ll undefined | T 2640 frames 4 sizes 0:16,1:16,2:16 | L 9365ef6f4b67 F 965f2987614a t b0ffad2c9e2f S - st a2ff0cef3148 | \"2 回で完了\""
+
+## algos/ward 塊
+"cl 3 noise 0 ari 1 it 47 dist 1128 sse undefined ll undefined | T 3192 frames 49 sizes 0:16,1:16,2:16 | L 9365ef6f4b67 F 1c91cc55e2d9 t cdb3f2c3e6bd S e65de4b0a339 st 22a94f0f32a2 | \"樹形図を切断　3 個のクラスタ\""
+
+## algos/complete 塊
+"cl 3 noise 0 ari 1 it 47 dist 1128 sse undefined ll undefined | T 3192 frames 49 sizes 0:16,1:16,2:16 | L 9365ef6f4b67 F 1c91cc55e2d9 t cdb3f2c3e6bd S 669af8a84fbc st 22a94f0f32a2 | \"樹形図を切断　3 個のクラスタ\""
+
+## algos/average 塊
+"cl 3 noise 0 ari 1 it 47 dist 1128 sse undefined ll undefined | T 3192 frames 49 sizes 0:16,1:16,2:16 | L 9365ef6f4b67 F 1c91cc55e2d9 t cdb3f2c3e6bd S 4064527b0d43 st 22a94f0f32a2 | \"樹形図を切断　3 個のクラスタ\""
+
+## algos/single 塊
+"cl 3 noise 0 ari 1 it 47 dist 1128 sse undefined ll undefined | T 3192 frames 49 sizes 0:16,1:16,2:16 | L 9365ef6f4b67 F 1c91cc55e2d9 t cdb3f2c3e6bd S 3eb9a974bdcd st 22a94f0f32a2 | \"樹形図を切断　3 個のクラスタ\""
+
+## algos/diana 塊
+"cl 3 noise 0 ari 1 it 2 dist 1128 sse undefined ll undefined | T 3880 frames 36 sizes 0:16,1:16,2:16 | L 9365ef6f4b67 F ac9ed12e57b0 t 0a115ae55a90 S - st d11880d1ed32 | \"クラスタ 3 個で完了\""
+
+## algos/birch 塊
+"cl 3 noise 0 ari 1 it 19 dist 354 sse undefined ll undefined | T 4800 frames 51 sizes 0:16,1:16,2:16 | L 9365ef6f4b67 F 1d4a8012cddc t 524032baf39c S - st 215ddb487446 | \"クラスタ 3 個で完了\""
+
+## algos/cure 塊
+"cl 3 noise 0 ari 1 it 45 dist 7308 sse undefined ll undefined | T 5840 frames 47 sizes 0:16,1:16,2:16 | L 9365ef6f4b67 F 9d1ad3d54b07 t 611fbb27bc4b S - st 6503d5bc4f20 | \"代表点 18 個　クラスタ 3 個で完了\""
+
+## algos/dbscan 塊
+"cl 3 noise 0 ari 1 it 48 dist 2256 sse undefined ll undefined | T 3590 frames 50 sizes 0:16,1:16,2:16 | L 9365ef6f4b67 F 303cf952b063 t 092fbd32dd3c S - st de8edd6c323d | \"クラスタ 3 個　ノイズ 0 点\""
+
+## algos/optics 塊
+"cl 3 noise 0 ari 1 it 48 dist 2304 sse undefined ll undefined | T 3820 frames 50 sizes 0:16,1:16,2:16 | L 9365ef6f4b67 F 68ffdd3d6677 t 9acb27d5d0a6 S bf81bd341f7c st e79daeb50781 | \"閾値 0.175 で切断　クラスタ 3 個\""
+
+## algos/hdbscan 塊
+"cl 3 noise 0 ari 1 it 47 dist 2304 sse undefined ll undefined | T 5290 frames 87 sizes 0:16,1:16,2:16 | L 9365ef6f4b67 F c6e17abb1e7b t bb3e7c31e75c S - st cb2f5a3d1a63 | \"安定なクラスタ 3 個を選択\""
+
+## algos/meanshift 塊
+"cl 3 noise 0 ari 1 it 8 dist 18432 sse undefined ll undefined | T 4270 frames 24 sizes 0:16,1:16,2:16 | L 9365ef6f4b67 F b41519a2ba0c t b79d0a3b2eb8 S - st 088201d9b4f1 | \"完了　クラスタ 3 個\""
+
+## algos/quickshift 塊
+"cl 3 noise 0 ari 1 it 48 dist 2304 sse undefined ll undefined | T 3720 frames 50 sizes 0:16,1:16,2:16 | L 9365ef6f4b67 F 7cf5611437c5 t 1cf23dfbb523 S - st e79daeb50781 | \"木 3 本で完了\""
+
+## algos/dpeaks 塊
+"cl 3 noise 0 ari 1 it 1 dist 2304 sse undefined ll undefined | T 4832 frames 51 sizes 0:16,1:16,2:16 | L 9365ef6f4b67 F 74a2fe8a718d t a98e94fc144a S 5b916782d277 st 1827e1f2b3ec | \"クラスタ 3 個で完了\""
+
+## algos/denclue 塊
+"cl 3 noise 0 ari 1 it 8 dist 18432 sse undefined ll undefined | T 4170 frames 24 sizes 0:16,1:16,2:16 | L 9365ef6f4b67 F b64d7605f3b9 t 62dfdecf2eea S - st 088201d9b4f1 | \"完了　クラスタ 3 個\""
+
+## algos/gmm 塊
+"cl 3 noise 0 ari 1 it 4 dist 576 sse undefined ll 1.257348 | T 3580 frames 9 sizes 0:16,1:16,2:16 | L 9365ef6f4b67 F d04b73d4590c t cf2663d18bc8 S - st 160e7acb8464 soft 1,2,0 | \"4 回で完了\""
+
+## algos/vbgmm 塊
+"cl 3 noise 0 ari 1 it 11 dist 4224 sse undefined ll undefined | T 5860 frames 24 sizes 0:16,1:16,2:16 | L 9365ef6f4b67 F 0b1d3b3912c5 t c9aa8cdca96a S - st 4f0ceade5dbf soft 99,99,1,0,99,2,99,99 | \"3 成分で完了\""
+
+## algos/spectral 塊
+"cl 3 noise 0 ari 1 it 2 dist 4032 sse undefined ll undefined | T 6960 frames 57 sizes 0:16,1:16,2:16 | L 9365ef6f4b67 F 6dcac4428bc2 t 24689bee90d2 S - st 55ef3eef3bf7 | \"完了　クラスタ 3 個\""
+
+## algos/affinity 塊
+"cl 2 noise 0 ari 0.447518615 it 30 dist 2304 sse undefined ll undefined | T 3150 frames 17 sizes 0:27,1:21 | L 96d50538dede F 4d5764f1390c t 9ebfa029f37d S - st 6d2ebce44d84 | \"代表点 2 個で完了\""
+
+## algos/mst 塊
+"cl 3 noise 0 ari 1 it 2 dist 1128 sse undefined ll undefined | T 4122 frames 51 sizes 0:16,1:16,2:16 | L 9365ef6f4b67 F 6a89161d1efc t 95239b35ae94 S - st 1b069a2bcbe5 | \"クラスタ 3 個で完了\""
+
+## algos/labelprop 塊
+"cl 3 noise 0 ari 1 it 3 dist 2304 sse undefined ll undefined | T 3060 frames 5 sizes 0:16,1:16,2:16 | L 9365ef6f4b67 F 62785a9a1207 t c33a5194aac1 S - st f3f98a585782 | \"ラベル 3 種で完了\""
+
+## algos/mcl 塊
+"cl 4 noise 0 ari 0.941677008 it 22 dist 2304 sse undefined ll undefined | T 12800 frames 24 sizes 0:16,1:14,2:16,3:2 | L 69789dd1e5a9 F ddf5f645504e t 806ac1677327 S - st 6f06879c7777 | \"流れが集まる点ごとに分割　4 個\""
+
+## algos/louvain 塊
+"cl 3 noise 0 ari 1 it 6 dist 2304 sse undefined ll undefined | T 5360 frames 10 sizes 0:16,1:16,2:16 | L 9365ef6f4b67 F cf790b41cfa1 t 75232ce92dbd S - st f70d4bcd744f | \"コミュニティ 3 個で完了\""
+
+## algos/som 塊
+"cl 3 noise 0 ari 1 it 384 dist 15360 sse undefined ll undefined | T 6840 frames 67 sizes 0:16,1:16,2:16 | L 9365ef6f4b67 F 3a8733b055bc t 5785d57a4b95 S - st 35efa6416b8e | \"クラスタ 3 個で完了\""
+
+## algos/ng 塊
+"cl 3 noise 0 ari 1 it 288 dist 6912 sse undefined ll undefined | T 6480 frames 61 sizes 0:16,1:16,2:16 | L 9365ef6f4b67 F 0975bd1fafe5 t 849606145274 S - st 4b981f469c3f | \"クラスタ 3 個で完了\""
+
+## algos/gng 塊
+"cl 7 noise 0 ari 0.632541673 it 2088 dist 55152 sse undefined ll undefined | T 8800 frames 113 sizes 0:16,1:9,2:6,3:6,4:4,5:4,6:3 | L a31f81722aeb F 20ea90cf1250 t a870a7a06e24 S - st c17b1bebe769 | \"つながりごとに分割　7 個\""
+
+## algos/clique 塊
+"cl 3 noise 3 ari 0.907231294 it 1 dist 48 sse undefined ll undefined | T 4200 frames 14 sizes -1:3,0:16,1:15,2:14 | L e739df41840f F ce33bf87b57d t 72d630fa40fb S - st cc572baef9d1 | \"クラスタ 3 個で完了\""
+
+## algos/形のあるデータ moons
+{
+  dbscan: "cl 3 noise 1 ari 0.734201237 it 48 dist 2256 sse undefined ll undefined | T 3608 frames 50 sizes -1:1,0:14,1:24,2:9 | L 3909c8c65c0a F 28d0f5dc4b0c t 07a2c48e311b S - st 5401ef0f1321 | \"クラスタ 3 個　ノイズ 1 点\"",
+  gmm: "cl 2 noise 0 ari 0.618981185 it 23 dist 2208 sse undefined ll -0.111327184 | T 8790 frames 47 sizes 0:19,1:29 | L d590d723aaee F be874b0d5046 t 8111d627267d S - st 22ff22dc565a soft 0,1 | \"23 回で完了\"",
+  hdbscan: "cl 2 noise 2 ari 0.83830479 it 47 dist 2304 sse undefined ll undefined | T 5290 frames 87 sizes -1:2,0:22,1:24 | L 956b89c5dcfd F a8a50f607063 t bb3e7c31e75c S - st cb2f5a3d1a63 | \"安定なクラスタ 2 個を選択\"",
+  kmeans: "cl 2 noise 0 ari 0.278069215 it 6 dist 576 sse 3.78913982 ll undefined | T 8550 frames 37 sizes 0:25,1:23 | L 82d85097b508 F 505a56168946 t ff2e309e83fc S - st be9623933d59 | \"6 回で完了\"",
+  louvain: "cl 3 noise 0 ari 0.759303517 it 8 dist 2304 sse undefined ll undefined | T 6080 frames 12 sizes 0:15,1:24,2:9 | L 261bc9249ca8 F 734d5b8ae683 t 40061aee18d7 S - st fd2a789a469b | \"コミュニティ 3 個で完了\"",
+  single: "cl 2 noise 0 ari 1 it 47 dist 1128 sse undefined ll undefined | T 3202 frames 49 sizes 0:24,1:24 | L 63ad101a120c F e33a75eecb97 t 452d2e3d6cce S 0275c86a2e5d st 1e06c29285fb | \"樹形図を切断　2 個のクラスタ\"",
+  spectral: "cl 2 noise 0 ari 1 it 2 dist 3456 sse undefined ll undefined | T 6960 frames 57 sizes 0:24,1:24 | L 63ad101a120c F 6efad03a8f73 t 24689bee90d2 S - st 55ef3eef3bf7 | \"完了　クラスタ 2 個\""
+}
+
+## algos/形のあるデータ circles
+{
+  dbscan: "cl 4 noise 5 ari 0.358945597 it 48 dist 2256 sse undefined ll undefined | T 4012 frames 50 sizes -1:5,0:11,1:16,2:10,3:6 | L 0cea8f1dafa9 F 7ed265c121a5 t 420ac7cae497 S - st 8d7ced116e10 | \"クラスタ 4 個　ノイズ 5 点\"",
+  gmm: "cl 2 noise 0 ari -0.0176735662 it 6 dist 576 sse undefined ll -0.0437773933 | T 4540 frames 13 sizes 0:25,1:23 | L 23fad522361a F 837c4dfe093b t b4f0a5f9e807 S - st f15d04d619fe soft 0,1 | \"6 回で完了\"",
+  hdbscan: "cl 2 noise 37 ari 0.0369809664 it 47 dist 2304 sse undefined ll undefined | T 5290 frames 87 sizes -1:37,0:5,1:6 | L 441d39235d25 F fb7b9e8a852e t bb3e7c31e75c S - st cb2f5a3d1a63 | \"安定なクラスタ 2 個を選択\"",
+  kmeans: "cl 2 noise 0 ari -0.0199427337 it 3 dist 288 sse 3.53762673 ll undefined | T 4560 frames 16 sizes 0:26,1:22 | L e4743e2ea796 F 74a90231632a t 3fed892f9fc9 S - st 7e2e3e6a4c6a | \"3 回で完了\"",
+  louvain: "cl 2 noise 0 ari -0.031800524 it 9 dist 2304 sse undefined ll undefined | T 7140 frames 14 sizes 0:37,1:11 | L 50c184087929 F 3eec4a63524b t 9b3c42dbc2c5 S - st 1cb386f1f95b | \"コミュニティ 2 個で完了\"",
+  single: "cl 2 noise 0 ari 0.327121113 it 47 dist 1128 sse undefined ll undefined | T 3202 frames 49 sizes 0:22,1:26 | L a8c33461b1ea F e33a75eecb97 t 452d2e3d6cce S eae64c482385 st 1e06c29285fb | \"樹形図を切断　2 個のクラスタ\"",
+  spectral: "cl 2 noise 0 ari 0.0549429585 it 3 dist 3840 sse undefined ll undefined | T 7440 frames 58 sizes 0:33,1:15 | L 273351913d6a F a25e3c2cd934 t bc32c4750955 S - st e073621a075d | \"完了　クラスタ 2 個\""
+}
+
+## algos/形のあるデータ varied 外れ値
+{
+  dbscan: "cl 3 noise 1 ari 1 it 48 dist 2256 sse undefined ll undefined | T 3608 frames 50 sizes -1:1,0:12,1:13,2:22 | L aead2dc3bdc3 F 22a99bddabd4 t 92f3a52cda44 S - st 3eeec5f1e865 | \"クラスタ 3 個　ノイズ 1 点\"",
+  gmm: "cl 3 noise 0 ari 1 it 7 dist 1008 sse undefined ll 1.07552993 | T 5020 frames 15 sizes 0:12,1:14,2:22 | L d2ae9f05bc02 F 52d32169e777 t 8806a0b15ea7 S - st fd14b46344be soft 1,2,0 | \"7 回で完了\"",
+  hdbscan: "cl 3 noise 0 ari 1 it 47 dist 2304 sse undefined ll undefined | T 5290 frames 87 sizes 0:13,1:13,2:22 | L 04d506e9aeaa F e4b13b19b583 t bb3e7c31e75c S - st cb2f5a3d1a63 | \"安定なクラスタ 3 個を選択\"",
+  kmeans: "cl 3 noise 0 ari 1 it 6 dist 864 sse 0.968733117 ll undefined | T 8550 frames 37 sizes 0:13,1:13,2:22 | L 04d506e9aeaa F 06b7dd4a1f5c t ff2e309e83fc S - st be9623933d59 | \"6 回で完了\"",
+  louvain: "cl 2 noise 0 ari 0.739150723 it 8 dist 2304 sse undefined ll undefined | T 6780 frames 13 sizes 1:26,2:22 | L 3d189a833708 F 85be6e92a9f3 t 97de5f0079b0 S - st 6a73ca3418f8 | \"コミュニティ 2 個で完了\"",
+  single: "cl 3 noise 0 ari 1 it 47 dist 1128 sse undefined ll undefined | T 3192 frames 49 sizes 0:13,1:13,2:22 | L 04d506e9aeaa F 1c91cc55e2d9 t cdb3f2c3e6bd S 41ebda158b6b st 22a94f0f32a2 | \"樹形図を切断　3 個のクラスタ\"",
+  spectral: "cl 3 noise 0 ari 1 it 2 dist 4032 sse undefined ll undefined | T 6960 frames 57 sizes 0:12,1:14,2:22 | L d2ae9f05bc02 F 3a5748cf87f7 t 24689bee90d2 S - st 55ef3eef3bf7 | \"完了　クラスタ 3 個\""
+}
+
+## algos/seed を変える
+{
+  1: "cl 3 noise 0 ari 1 it 6 dist 1080 sse 0.729187121 ll undefined | T 8550 frames 37 sizes 0:20,1:20,2:20 | L f84fea8e5311 F 6a5d92fc2d96 t ff2e309e83fc S - st be9623933d59 | \"6 回で完了\"",
+  2: "cl 3 noise 0 ari 0.431599229 it 3 dist 540 sse 4.01549843 ll undefined | T 4560 frames 16 sizes 0:10,1:10,2:40 | L e1496942c3c1 F adc6b9162d7c t 3fed892f9fc9 S - st 7e2e3e6a4c6a | \"3 回で完了\"",
+  7: "cl 3 noise 0 ari 1 it 2 dist 360 sse 0.729187121 ll undefined | T 3230 frames 9 sizes 0:20,1:20,2:20 | L f84fea8e5311 F 413d91746cd2 t aecae24d9ee2 S - st cda619876dd2 | \"2 回で完了\""
+}
+
+## algos/runLimited 点の抽出
+{
+  kmeans: {
+    d: 30,
+    full: 90,
+    最後のコマ: true,
+    要約: "cl 2 noise 0 ari 0.380199887 it 2 dist 1920 sse 2.21530564 ll undefined | T 4430 frames 10 sizes 0:44,1:46 | L 84d86e7c3711 F 261c759688b6 t 3b74323c9d35 S - st 5cab161184a8 sub 30 | \"残り 60 点を最も近い点のクラスタへ\""
+  },
+  single: {
+    d: 40,
+    要約: "cl 2 noise 0 ari 1 it 39 dist 2780 sse undefined ll undefined | T 4194 frames 42 sizes 0:45,1:45 | L f84c6ae4e17d F dd4b6175d846 t 3387c67500c1 S d81ecb0cd020 st 139ee8f742fa sub 40 | \"残り 50 点を最も近い点のクラスタへ\""
+  },
+  上限内: null
+}
+
+## algos/runLimited 手法の上限
+"cl 3 noise 0 ari 1 it 2 dist 990 sse undefined ll undefined | T 4200 frames 7 sizes 0:15,1:15,2:15 | L 240144de33ee F 1f858f4027e5 t 7cd214b77c7f S - st 921facea92ba | \"2 回の交換で完了\""
+
+## algos/描いたデータ
+{
+  dbscan: "cl 3 noise 1 ari 0.975199664 it 60 dist 3540 sse undefined ll undefined | T 3872 frames 62 sizes -1:1,0:20,1:20,2:19 | L 6986ef7509a4 F 15949d558747 t 13d5b8fc7d6e S - st 6c048add85a9 | \"クラスタ 3 個　ノイズ 1 点\"",
+  gmm: "cl 3 noise 0 ari 0.949562701 it 7 dist 1260 sse undefined ll 1.3392378 | T 5020 frames 15 sizes 0:21,1:20,2:19 | L 4f18889750bd F 00128428d6e6 t 8806a0b15ea7 S - st fd14b46344be soft 0,1,2 | \"7 回で完了\"",
+  kmeans: "cl 3 noise 0 ari 1 it 2 dist 360 sse 0.63315713 ll undefined | T 3230 frames 9 sizes 0:20,1:20,2:20 | L da2664102d6d F d2619bb2c4c6 t aecae24d9ee2 S - st cda619876dd2 | \"2 回で完了\"",
+  ward: "cl 3 noise 0 ari 1 it 59 dist 1770 sse undefined ll undefined | T 3504 frames 61 sizes 0:20,1:20,2:20 | L da2664102d6d F 859b7f89d011 t 3339c79019de S d031fb9c24cb st c4b968075c0c | \"樹形図を切断　3 個のクラスタ\""
+}
+
+## prototype/bic
+{
+  一つ: 52.3548833,
+  二つ: 66.0474098,
+  空の群: 45.6877004
+}
+
+## distribution/digamma
+[
+  [0.1, -10.4237549],
+  [0.5, -1.96351003],
+  [1, -0.577215667],
+  [2, 0.422784333],
+  [5, 1.50611767],
+  [10, 2.25175259],
+  [100, 4.60016185]
+]
+
+## graph/eigh
+{
+  sq: Array(25) {min 0.000292189256 max 0.936308839 mean 0.2 rms 0.359210955 sha 4f8fc882028f head [0.694403878 0.208003001 0.065389316 0.0218906254 0.01031318 0.297021922 0.595941676 0.0766497631] spread [0.694403878 0.0218906254 0.595941676 0.00932762864 0.75773563 0.00108815867 0.86518729 0.00297412199]},
+  val: [0.625065485, 1.45021, 2.30332328, 3.22040396, 4.18829885],
+  対角: [3, 1],
+  残差が小さい: [true, true, true, true, true]
+}
+
+## graph/prim
+{
+  一点: [],
+  二点: [
+    [0, 1, 0.5]
+  ],
+  木: [
+    [0, 8, 0.0274961358],
+    [8, 7, 0.0261252234],
+    [7, 10, 0.00243536228],
+    [8, 9, 0.232249232],
+    [9, 11, 0.00377269004],
+    [11, 5, 0.0129490339],
+    [9, 6, 0.0147089077],
+    [6, 1, 0.190950784],
+    [1, 3, 0.0189805975],
+    [3, 2, 0.0143271592],
+    [3, 4, 0.038215735]
+  ]
+}
+
+## hierarchy/定数
+{
+  BRANCH: 8
+}

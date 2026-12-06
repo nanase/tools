@@ -1,0 +1,752 @@
+## samples/例の一覧
+{
+  SAMPLE_GROUPS: ["良い書き方", "よくある失敗", "無害化の確認"],
+  例: [
+    {
+      group: "良い書き方",
+      id: "logo",
+      name: "ロゴ（CSS 変数）",
+      本体: "1572 chars sha 123c2b99d0ee \"<svg xmlns=\\\"http://www.w3.org/2000/svg\\\" xmlns:xlink=\\\"http://www.w3.org/1999/xlin\"",
+      行数: 28
+    },
+    {
+      group: "良い書き方",
+      id: "scenery",
+      name: "昼と夜の景色（light-dark）",
+      本体: "2827 chars sha 34a5df7b8e83 \"<svg xmlns=\\\"http://www.w3.org/2000/svg\\\" width=\\\"320\\\" height=\\\"200\\\" viewBox=\\\"0 0 32\"",
+      行数: 62
+    },
+    {
+      group: "良い書き方",
+      id: "calendar",
+      name: "カレンダー（media 属性）",
+      本体: "3105 chars sha f0ae18cd3473 \"<svg xmlns=\\\"http://www.w3.org/2000/svg\\\" width=\\\"280\\\" height=\\\"240\\\" viewBox=\\\"0 0 28\"",
+      行数: 50
+    },
+    {
+      group: "良い書き方",
+      id: "badges",
+      name: "バッジ",
+      本体: "2797 chars sha d1d2becb5c66 \"<svg xmlns=\\\"http://www.w3.org/2000/svg\\\" width=\\\"240\\\" height=\\\"160\\\" viewBox=\\\"0 0 24\"",
+      行数: 77
+    },
+    {
+      group: "良い書き方",
+      id: "diagram",
+      name: "構成図",
+      本体: "3587 chars sha cc24781c46e9 \"<svg xmlns=\\\"http://www.w3.org/2000/svg\\\" width=\\\"360\\\" height=\\\"230\\\" viewBox=\\\"0 0 36\"",
+      行数: 86
+    },
+    {
+      group: "よくある失敗",
+      id: "ng-lineart",
+      name: "色を決めていない線画",
+      本体: "1404 chars sha 2661b5944aed \"<svg xmlns=\\\"http://www.w3.org/2000/svg\\\" width=\\\"280\\\" height=\\\"240\\\" viewBox=\\\"0 0 28\"",
+      行数: 21
+    },
+    {
+      group: "よくある失敗",
+      id: "ng-white-bg",
+      name: "白い背景を敷いたグラフ",
+      本体: "2365 chars sha ee4b220a7aac \"<svg xmlns=\\\"http://www.w3.org/2000/svg\\\" width=\\\"340\\\" height=\\\"220\\\" viewBox=\\\"0 0 34\"",
+      行数: 41
+    },
+    {
+      group: "よくある失敗",
+      id: "ng-partial",
+      name: "背景だけ対応したカード",
+      本体: "2064 chars sha 7804c7b0d3a6 \"<svg xmlns=\\\"http://www.w3.org/2000/svg\\\" width=\\\"320\\\" height=\\\"170\\\" viewBox=\\\"0 0 32\"",
+      行数: 42
+    },
+    {
+      group: "無害化の確認",
+      id: "sanitize",
+      name: "script を含む絵はがき",
+      本体: "2614 chars sha b79ba5bb6efb \"<svg xmlns=\\\"http://www.w3.org/2000/svg\\\" xmlns:xlink=\\\"http://www.w3.org/1999/xlin\"",
+      行数: 49
+    }
+  ]
+}
+
+## code/hl 例の全部
+{
+  badges: "19488 chars sha a39853aa4bcc \"<span class=\\\"x-p\\\">&lt;</span><span class=\\\"x-t\\\">svg</span> <span class=\\\"x-a\\\">xmln\"",
+  calendar: "29476 chars sha 5b9f57fdecff \"<span class=\\\"x-p\\\">&lt;</span><span class=\\\"x-t\\\">svg</span> <span class=\\\"x-a\\\">xmln\"",
+  diagram: "26037 chars sha 242090357eae \"<span class=\\\"x-p\\\">&lt;</span><span class=\\\"x-t\\\">svg</span> <span class=\\\"x-a\\\">xmln\"",
+  logo: "6786 chars sha e6f2b0fac280 \"<span class=\\\"x-p\\\">&lt;</span><span class=\\\"x-t\\\">svg</span> <span class=\\\"x-a\\\">xmln\"",
+  ng-lineart: "8787 chars sha e29de727431e \"<span class=\\\"x-p\\\">&lt;</span><span class=\\\"x-t\\\">svg</span> <span class=\\\"x-a\\\">xmln\"",
+  ng-partial: "15680 chars sha 389443fd8895 \"<span class=\\\"x-p\\\">&lt;</span><span class=\\\"x-t\\\">svg</span> <span class=\\\"x-a\\\">xmln\"",
+  ng-white-bg: "20707 chars sha a72ae0422881 \"<span class=\\\"x-p\\\">&lt;</span><span class=\\\"x-t\\\">svg</span> <span class=\\\"x-a\\\">xmln\"",
+  sanitize: "17493 chars sha b3eda7585216 \"<span class=\\\"x-p\\\">&lt;</span><span class=\\\"x-t\\\">svg</span> <span class=\\\"x-a\\\">xmln\"",
+  scenery: "19299 chars sha 0521daace551 \"<span class=\\\"x-p\\\">&lt;</span><span class=\\\"x-t\\\">svg</span> <span class=\\\"x-a\\\">xmln\""
+}
+
+## code/hl 場合別
+{
+  CDATA: "<span class=\"x-p\">&lt;</span><span class=\"x-t\">style</span><span class=\"x-p\">&gt;</span><span class=\"x-p\">&lt;![CDATA[</span><span class=\"x-t\"> .a </span><span class=\"x-p\">{</span><span class=\"x-a\"> fill</span><span class=\"x-p\">:</span><span class=\"x-v\"> red</span><span class=\"x-p\">;</span><span class=\"x-a\"> </span><span class=\"x-p\">}</span><span class=\"x-a\"> </span><span class=\"x-p\">]]&gt;</span><span class=\"x-p\">&lt;/</span><span class=\"x-t\">style</span><span class=\"x-p\">&gt;</span><span class=\"x-p\">&lt;</span><span class=\"x-t\">text</span><span class=\"x-p\">&gt;</span><span class=\"x-tx\">a</span><span class=\"x-p\">&lt;![CDATA[</span><span class=\"x-tx\">&lt;b&gt;</span><span class=\"x-p\">]]&gt;</span><span class=\"x-p\">&lt;/</span><span class=\"x-t\">text</span><span class=\"x-p\">&gt;</span>",
+  style の中の CSS: "<span class=\"x-p\">&lt;</span><span class=\"x-t\">style</span><span class=\"x-p\">&gt;</span><span class=\"x-k\">@media</span><span class=\"x-v\"> (prefers-color-scheme: dark) </span><span class=\"x-p\">{</span><span class=\"x-t\"> :root </span><span class=\"x-p\">{</span><span class=\"x-a\"> --a</span><span class=\"x-p\">:</span><span class=\"x-v\"> #fff</span><span class=\"x-p\">;</span><span class=\"x-a\"> </span><span class=\"x-p\">}</span><span class=\"x-t\"> </span><span class=\"x-cm\">/* c */</span><span class=\"x-t\"> .b </span><span class=\"x-p\">{</span><span class=\"x-a\"> fill</span><span class=\"x-p\">:</span><span class=\"x-v\"> var(--a) </span><span class=\"x-p\">}</span><span class=\"x-a\"> </span><span class=\"x-p\">}</span><span class=\"x-p\">&lt;/</span><span class=\"x-t\">style</span><span class=\"x-p\">&gt;</span>",
+  コメントが閉じない: "<span class=\"x-p\">&lt;</span><span class=\"x-t\">svg</span><span class=\"x-p\">&gt;</span><span class=\"x-cm\">&lt;!-- x</span>",
+  コメントと処理命令: "<span class=\"x-cm\">&lt;?xml version=&quot;1.0&quot;?&gt;</span><span class=\"x-cm\">&lt;!-- a --&gt;</span><span class=\"x-cm\">&lt;!DOCTYPE svg&gt;</span><span class=\"x-p\">&lt;</span><span class=\"x-t\">svg</span><span class=\"x-p\">/&gt;</span>",
+  単純な要素: "<span class=\"x-p\">&lt;</span><span class=\"x-t\">svg</span> <span class=\"x-a\">width</span><span class=\"x-p\">=</span><span class=\"x-v\">&quot;10&quot;</span> <span class=\"x-a\">height</span><span class=\"x-p\">=</span><span class=\"x-v\">&quot;20&quot;</span><span class=\"x-p\">&gt;</span><span class=\"x-p\">&lt;</span><span class=\"x-t\">rect</span> <span class=\"x-a\">x</span><span class=\"x-p\">=</span><span class=\"x-v\">&quot;1&quot;</span> <span class=\"x-a\">y</span><span class=\"x-p\">=</span><span class=\"x-v\">&quot;2&quot;</span><span class=\"x-p\">/&gt;</span><span class=\"x-p\">&lt;/</span><span class=\"x-t\">svg</span><span class=\"x-p\">&gt;</span>",
+  大文字の style: "<span class=\"x-p\">&lt;</span><span class=\"x-t\">STYLE</span><span class=\"x-p\">&gt;</span><span class=\"x-t\">a</span><span class=\"x-p\">{</span><span class=\"x-a\">b</span><span class=\"x-p\">:</span><span class=\"x-v\">c</span><span class=\"x-p\">}</span><span class=\"x-p\">&lt;/</span><span class=\"x-t\">STYLE</span><span class=\"x-p\">&gt;</span>",
+  空: "",
+  記号だけ: "<span class=\"x-tx\">&lt;</span><span class=\"x-tx\"> &gt; &amp; &quot;</span>",
+  閉じていない: "<span class=\"x-p\">&lt;</span><span class=\"x-t\">svg</span> <span class=\"x-a\">a</span><span class=\"x-p\">=</span><span class=\"x-v\">&quot;1&quot;</span> <span class=\"x-a\">b</span><span class=\"x-p\">=</span><span class=\"x-v\">'2'</span> <span class=\"x-a\">c</span><span class=\"x-p\">=</span><span class=\"x-v\">3</span> <span class=\"x-p\">&lt;</span><span class=\"x-t\">g</span>",
+  閉じていない属性値: "<span class=\"x-p\">&lt;</span><span class=\"x-t\">svg</span> <span class=\"x-a\">a</span><span class=\"x-p\">=</span><span class=\"x-v\">&quot;1</span>"
+}
+
+## code/hl 長すぎる
+{
+  本体: "750033 chars sha 460c08898c46 \"&lt;svg&gt;&lt;g/&gt;&lt;g/&gt;&lt;g/&gt;&lt;g/&gt;&lt;g/&gt;&lt;g/&gt;&lt;g/&gt\"",
+  長さ: 300015
+}
+
+## code/hlCss
+{
+  CDATA: "<span class=\"x-p\">&lt;![CDATA[</span><span class=\"x-t\"> a </span><span class=\"x-p\">{</span><span class=\"x-a\"> b</span><span class=\"x-p\">:</span><span class=\"x-v\"> c </span><span class=\"x-p\">}</span><span class=\"x-a\"> </span><span class=\"x-p\">]]&gt;</span>",
+  コメントと文字列: "<span class=\"x-t\">a </span><span class=\"x-p\">{</span><span class=\"x-a\"> content</span><span class=\"x-p\">:</span><span class=\"x-v\"> &quot;{;}&quot; </span><span class=\"x-cm\">/* { } */</span><span class=\"x-v\"> </span><span class=\"x-p\">;</span><span class=\"x-a\"> b</span><span class=\"x-p\">:</span><span class=\"x-v\"> c </span><span class=\"x-p\">}</span>",
+  空: "",
+  通常: "<span class=\"x-t\">a, b &gt; c </span><span class=\"x-p\">{</span><span class=\"x-a\"> fill</span><span class=\"x-p\">:</span><span class=\"x-v\"> #fff</span><span class=\"x-p\">;</span><span class=\"x-a\"> stroke</span><span class=\"x-p\">:</span><span class=\"x-v\"> url(#a) </span><span class=\"x-p\">}</span> <span class=\"x-k\">@media</span><span class=\"x-v\"> (x) </span><span class=\"x-p\">{</span><span class=\"x-t\"> y </span><span class=\"x-p\">{</span><span class=\"x-a\"> z</span><span class=\"x-p\">:</span><span class=\"x-v\"> 1 </span><span class=\"x-p\">}</span><span class=\"x-a\"> </span><span class=\"x-p\">}</span>",
+  閉じない: "<span class=\"x-t\">a </span><span class=\"x-p\">{</span><span class=\"x-a\"> b</span><span class=\"x-p\">:</span><span class=\"x-v\"> &quot;c</span>"
+}
+
+## code/hlHtml と行
+{
+  gutter: ["1\n2\n3\n", "1\n<span class=\"er\">2</span>\n3\n4\n5\n", "", "1\n2\n"],
+  lineCount: [1, 1, 2, 4],
+  末尾の改行: ["<span class=\"x-p\">&lt;</span><span class=\"x-t\">a</span><span class=\"x-p\">/&gt;</span><span class=\"x-tx\">\n</span> ", "<span class=\"x-p\">&lt;</span><span class=\"x-t\">a</span><span class=\"x-p\">/&gt;</span>", " "]
+}
+
+## code/字下げ
+{
+  enter: [
+    {
+      from: 1,
+      text: "\n",
+      to: 1
+    },
+    {
+      from: 4,
+      text: "\n  ",
+      to: 4
+    },
+    {
+      from: 7,
+      text: "\n\t",
+      to: 7
+    },
+    {
+      from: 3,
+      text: "\n ",
+      to: 5
+    }
+  ],
+  shiftTab: [
+    {
+      from: 0,
+      sel: [0, 1],
+      text: "a",
+      to: 1
+    },
+    {
+      from: 2,
+      sel: [2, 3],
+      text: "b",
+      to: 5
+    },
+    {
+      from: 0,
+      sel: [0, 3],
+      text: "a\nb",
+      to: 5
+    },
+    {
+      from: 2,
+      sel: [2, 5],
+      text: "b\nc",
+      to: 8
+    },
+    {
+      from: 0,
+      sel: [0, 7],
+      text: "a\nb\nc\nd",
+      to: 10
+    }
+  ],
+  tab: [
+    {
+      from: 0,
+      text: "  ",
+      to: 0
+    },
+    {
+      from: 1,
+      text: "  ",
+      to: 1
+    },
+    {
+      from: 0,
+      sel: [0, 9],
+      text: "  a\n    b",
+      to: 5
+    },
+    {
+      from: 2,
+      sel: [2, 12],
+      text: "    b\n  \tc",
+      to: 8
+    },
+    {
+      from: 0,
+      sel: [0, 18],
+      text: "  a\n    b\n  \tc\n  d",
+      to: 10
+    }
+  ],
+  末尾改行の選択: {
+    from: 0,
+    sel: [0, 7],
+    text: "  a\n  b",
+    to: 3
+  }
+}
+
+## policy/定数
+{
+  AT: "accumulate additive alignment-baseline amplitude attributeName attributeType azimuth baseFrequency baseline-shift begin bias by calcMode class clip clip-path clip-rule clipPathUnits color color-interpolation color-interpolation-filters cx cy d diffuseConstant direction display divisor dominant-baseline dur dx dy edgeMode elevation end exponent fill fill-opacity fill-rule filter filterUnits flood-color flood-opacity font font-family font-size font-size-adjust font-stretch font-style font-variant font-weight fr from fx fy gradientTransform gradientUnits height href id image-rendering in in2 intercept isolation k1 k2 k3 k4 kernelMatrix kernelUnitLength keyPoints keySplines keyTimes lang lengthAdjust letter-spacing lighting-color limitingConeAngle marker marker-end marker-mid marker-start markerHeight markerUnits markerWidth mask mask-type maskContentUnits maskUnits max media method min mix-blend-mode mode numOctaves offset opacity operator order orient overflow paint-order path pathLength patternContentUnits patternTransform patternUnits pointer-events points pointsAtX pointsAtY pointsAtZ preserveAlpha preserveAspectRatio primitiveUnits r radius refX refY repeatCount repeatDur requiredExtensions restart result rotate rx ry scale seed shape-rendering side slope spacing specularConstant specularExponent spreadMethod startOffset stdDeviation stitchTiles stop-color stop-opacity stroke stroke-dasharray stroke-dashoffset stroke-linecap stroke-linejoin stroke-miterlimit stroke-opacity stroke-width style surfaceScale systemLanguage tabindex tableValues targetX targetY text-anchor text-decoration text-rendering textLength to transform transform-origin type unicode-bidi values vector-effect version viewBox visibility width word-spacing writing-mode x x1 x2 xChannelSelector y y1 y2 yChannelSelector z",
+  DANGER: ["audio", "canvas", "embed", "foreignObject", "handler", "iframe", "listener", "object", "script", "video"],
+  EL: [
+    "animate",
+    "animateMotion",
+    "animateTransform",
+    "circle",
+    "clipPath",
+    "defs",
+    "desc",
+    "ellipse",
+    "feBlend",
+    "feColorMatrix",
+    "feComponentTransfer",
+    "feComposite",
+    "feConvolveMatrix",
+    "feDiffuseLighting",
+    "feDisplacementMap",
+    "feDistantLight",
+    "feDropShadow",
+    "feFlood",
+    "feFuncA",
+    "feFuncB",
+    "feFuncG",
+    "feFuncR",
+    "feGaussianBlur",
+    "feImage",
+    "feMerge",
+    "feMergeNode",
+    "feMorphology",
+    "feOffset",
+    "fePointLight",
+    "feSpecularLighting",
+    "feSpotLight",
+    "feTile",
+    "feTurbulence",
+    "filter",
+    "g",
+    "image",
+    "line",
+    "linearGradient",
+    "marker",
+    "mask",
+    "mpath",
+    "path",
+    "pattern",
+    "polygon",
+    "polyline",
+    "radialGradient",
+    "rect",
+    "set",
+    "stop",
+    "style",
+    "svg",
+    "switch",
+    "symbol",
+    "text",
+    "textPath",
+    "title",
+    "tspan",
+    "use",
+    "view"
+  ],
+  SMIL: ["animate", "animateMotion", "animateTransform", "set"],
+  名前空間: {
+    NSNS: "http://www.w3.org/2000/xmlns/",
+    SVGNS: "http://www.w3.org/2000/svg",
+    XHTML: "http://www.w3.org/1999/xhtml",
+    XLNS: "http://www.w3.org/1999/xlink",
+    XMLNS: "http://www.w3.org/XML/1998/namespace"
+  }
+}
+
+## policy/squash と bump と newReport
+{
+  rep: {
+    d: [
+      ["a", 2]
+    ],
+    o: [
+      ["b", 1]
+    ]
+  },
+  squash: ["javascript:", "#", "　x"],
+  空: {
+    d: [],
+    o: []
+  }
+}
+
+## policy/cssScan
+[
+  {
+    c: "fill: red; stroke: #fff",
+    css: "fill: red; stroke: #fff",
+    iss: []
+  },
+  {
+    c: "@import url(http://x/a.css);",
+    css: "@blocked-import blocked-url(http://x/a.css);",
+    iss: ["@import", "外部参照"]
+  },
+  {
+    c: "@IMPORT \"a.css\"",
+    css: "@blocked-import \"a.css\"",
+    iss: ["@import"]
+  },
+  {
+    c: "fill: url(#grad)",
+    css: "fill: url(#grad)",
+    iss: []
+  },
+  {
+    c: "fill: url( \"#a\" )",
+    css: "fill: url( \"#a\" )",
+    iss: []
+  },
+  {
+    c: "fill: url(http://example.com/a.png)",
+    css: "fill: blocked-url(http://example.com/a.png)",
+    iss: ["外部参照"]
+  },
+  {
+    c: "fill: url( javascript:alert(1) )",
+    css: "fill: blocked-url(blockedalert(1) )",
+    iss: ["javascript: URL", "javascript: URL"]
+  },
+  {
+    c: "background: image-set(\"a.png\" 1x)",
+    css: "background: blocked-image-set(\"a.png\" 1x)",
+    iss: ["外部参照"]
+  },
+  {
+    c: "a: expression(alert(1))",
+    css: "a: blocked-expression(alert(1))",
+    iss: ["外部参照"]
+  },
+  {
+    c: "-moz-binding: url(x)",
+    css: "blocked: blocked-url(x)",
+    iss: ["外部参照", "javascript: URL"]
+  },
+  {
+    c: "behavior : url(x)",
+    css: "blocked blocked-url(x)",
+    iss: ["外部参照", "javascript: URL"]
+  },
+  {
+    c: "b: j\\61 vascript:x",
+    css: "b: blockedx",
+    iss: ["javascript: URL"]
+  },
+  {
+    c: "c: u\\72l(http://x)",
+    css: "c: blocked-url(http://x)",
+    iss: ["外部参照"]
+  },
+  {
+    c: "/* url(http://x) */ fill: red",
+    css: "/* url(http://x) */ fill: red",
+    iss: []
+  },
+  {
+    c: "content: \"\\110000\"",
+    css: "content: \"\\110000\"",
+    iss: []
+  },
+  {
+    c: "width: calc(1px + 2px); x: element(#a); y: cross-fade(a, b)",
+    css: "width: calc(1px + 2px); x: blocked-element(#a); y: blocked-cross-fade(a, b)",
+    iss: ["外部参照", "外部参照"]
+  },
+  {
+    c: "",
+    css: "",
+    iss: []
+  }
+]
+
+## policy/refIssue
+[
+  ["#a", "use", ""],
+  [" # a ", "use", ""],
+  ["http://x/a.svg", "use", "外部参照"],
+  ["javascript:alert(1)", "a", "javascript: URL"],
+  ["java\nscript:alert(1)", "a", "javascript: URL"],
+  ["data:text/html;base64,AAAA", "a", "data: URL"],
+  ["data:image/png;base64,AAAA", "image", ""],
+  ["data:image/png;base64,AAAA", "feImage", ""],
+  ["data:image/png;base64,AAAA", "use", "data: URL"],
+  ["data:image/svg+xml;base64,AAAA", "image", "data: URL"],
+  ["data:image/gif;base64,AA$AA", "image", "data: URL"],
+  ["", "use", "外部参照"],
+  ["a.png", "image", "外部参照"]
+]
+
+## policy/checkAttr
+{
+  報告: {
+    d: [
+      ["onclick 属性", 1],
+      ["ONLOAD 属性", 1],
+      ["外部参照", 3],
+      ["javascript: URL", 2]
+    ],
+    o: [
+      ["xml:base 属性", 1],
+      ["data-x 属性", 1],
+      ["x:fill 属性", 1]
+    ]
+  },
+  報告文: {
+    kind: "pv",
+    text: "取り除いたもの: onclick 属性、ONLOAD 属性、外部参照 ×3、javascript: URL ×2　許可リスト外: xml:base 属性、data-x 属性、x:fill 属性"
+  },
+  結果: [
+    [
+      "属性 fill",
+      {
+        key: "fill",
+        val: "red"
+      }
+    ],
+    ["onclick", null],
+    ["ONLOAD", null],
+    ["xmlns", null],
+    ["xmlns:xlink", null],
+    [
+      "xlink:href 内部",
+      {
+        key: "xlink:href",
+        val: "#a"
+      }
+    ],
+    ["xlink:href 外部", null],
+    ["href javascript", null],
+    [
+      "href data 画像",
+      {
+        key: "href",
+        val: "data:image/png;base64,AA"
+      }
+    ],
+    [
+      "xml:space",
+      {
+        key: "xml:space",
+        val: "preserve"
+      }
+    ],
+    [
+      "xml:lang",
+      {
+        key: "xml:lang",
+        val: "ja"
+      }
+    ],
+    ["xml:base", null],
+    ["許可リスト外", null],
+    ["名前空間つき", null],
+    [
+      "style 外部参照",
+      {
+        key: "style",
+        val: "fill: blocked-url(http://x); stroke: red"
+      }
+    ],
+    ["fill 外部参照", null],
+    ["値の javascript", null],
+    [
+      "値の url(#a)",
+      {
+        key: "fill",
+        val: "url(#a)"
+      }
+    ]
+  ]
+}
+
+## policy/checkEl
+{
+  報告: {
+    d: [
+      ["<script>", 1],
+      ["<foreignObject>", 1],
+      ["<animate> で href・イベントを書き換えるもの", 1],
+      ["<set> で href・イベントを書き換えるもの", 2],
+      ["<xhtml:div>", 1]
+    ],
+    o: [
+      ["<metadata>", 1],
+      ["<x:foo>", 1],
+      ["<bar>", 1]
+    ]
+  },
+  報告文: {
+    kind: "pv",
+    text: "取り除いたもの: <script>、<foreignObject>、<animate> で href・イベントを書き換えるもの、<set> で href・イベントを書き換えるもの ×2、<xhtml:div>　許可リスト外: <metadata>、<x:foo>、<bar>"
+  },
+  結果: [
+    ["rect", null, true],
+    ["a", null, true],
+    ["script", null, false],
+    ["foreignObject", null, false],
+    ["metadata", null, false],
+    ["animate", "fill", true],
+    ["animate", "href", false],
+    ["set", " xlink:href ", false],
+    ["set", "onbegin", false],
+    ["animateTransform", "transform", true],
+    ["div", null, false],
+    ["foo", null, false],
+    ["bar", null, false]
+  ]
+}
+
+## policy/報告文と cssType と parseErr
+{
+  cssType: [true, true, true, true, false, false],
+  parseErr: [
+    {
+      col: 7,
+      line: 3,
+      msg: "Opening and ending tag mismatch"
+    },
+    {
+      col: 5,
+      line: 2,
+      msg: "not well-formed"
+    },
+    {
+      msg: "Unexpected end"
+    },
+    {
+      msg: ""
+    }
+  ],
+  報告文: [
+    {
+      kind: "",
+      text: ""
+    },
+    {
+      kind: "",
+      text: "許可リスト外: <x0> ×2、<x1>、<x2>、<x3> ほか 2 種"
+    },
+    {
+      kind: "",
+      text: "許可リスト外: a 属性"
+    },
+    {
+      kind: "pv",
+      text: "取り除いたもの: <script> ×2、onclick 属性"
+    }
+  ]
+}
+
+## view/テーマの再現
+{
+  color_scheme: [":root{color-scheme: dark}", ":root{color-scheme: light}", ":root{color-scheme: light}", "a{x-color-scheme: light dark}"],
+  themeCss: [
+    {
+      dark: "211 chars sha 74025df18cd0 \"\\n    :root {\\n      --color-primary: #69c5ff;\\n      --color-secondary: #425beb;\\n \"",
+      id: "logo",
+      light: "217 chars sha d3b61976816e \"\\n    :root {\\n      --color-primary: #69c5ff;\\n      --color-secondary: #425beb;\\n \""
+    },
+    {
+      dark: "793 chars sha 774f677a85f1 \"\\n    :root { color-scheme: dark; }\\n    .sky-top { stop-color: light-dark(#4fa3e0\"",
+      id: "scenery",
+      light: "794 chars sha 41e23c450225 \"\\n    :root { color-scheme: light; }\\n    .sky-top { stop-color: light-dark(#4fa3e\""
+    },
+    {
+      dark: "843 chars sha dc928c58b245 \"\\n    .shadow { fill: #1b2a4a; opacity: .14; }\\n    .page { fill: #ffffff; stroke:\"",
+      id: "calendar",
+      light: "843 chars sha dc928c58b245 \"\\n    .shadow { fill: #1b2a4a; opacity: .14; }\\n    .page { fill: #ffffff; stroke:\""
+    },
+    {
+      dark: "999 chars sha 49e0d6185dcc \"\\n    :root {\\n      --label-bg: #39414f;\\n      --label-fg: #ffffff;\\n      --value\"",
+      id: "badges",
+      light: "1005 chars sha 26ab6e723bfb \"\\n    :root {\\n      --label-bg: #39414f;\\n      --label-fg: #ffffff;\\n      --value\""
+    },
+    {
+      dark: "1430 chars sha decaa0340dae \"\\n    :root {\\n      --text: #1d2433;\\n      --sub: #6a7385;\\n      --line: #5a6478;\"",
+      id: "diagram",
+      light: "1436 chars sha d0d168984924 \"\\n    :root {\\n      --text: #1d2433;\\n      --sub: #6a7385;\\n      --line: #5a6478;\""
+    },
+    {
+      dark: "0 chars sha da39a3ee5e6b \"\"",
+      id: "ng-lineart",
+      light: "0 chars sha da39a3ee5e6b \"\""
+    },
+    {
+      dark: "0 chars sha da39a3ee5e6b \"\"",
+      id: "ng-white-bg",
+      light: "0 chars sha da39a3ee5e6b \"\""
+    },
+    {
+      dark: "252 chars sha e044431da1c2 \"\\n    .card { fill: #ffffff; stroke: #e2e6ee; }\\n    .band { fill: #ffe7d6; }\\n    \"",
+      id: "ng-partial",
+      light: "258 chars sha 7e6c33964ef6 \"\\n    .card { fill: #ffffff; stroke: #e2e6ee; }\\n    .band { fill: #ffe7d6; }\\n    \""
+    },
+    {
+      dark: "1055 chars sha 7fa021f790a5 \"\\n    :root {\\n      --paper: #fffaf0; --edge: #e4d8c3; --ink: #3d3326; --sub: #8a\"",
+      id: "sanitize",
+      light: "1061 chars sha 9299ec1a6006 \"\\n    :root {\\n      --paper: #fffaf0; --edge: #e4d8c3; --ink: #3d3326; --sub: #8a\""
+    }
+  ],
+  themeMq: ["(not (min-width:0px))", "(min-width:0px)", "(min-width:0px)", "(not (min-width:0px))", "(min-width:0px)", "(min-width:0px)", "(min-width: 100px) and (not (min-width:0px))", "(min-width: 100px) and (min-width:0px)", "screen", "screen"]
+}
+
+## view/大きさ
+{
+  len: [10, 10, 96, 96, 96, 16, 16, 0.5, 100, NaN, NaN, NaN, NaN, 5, NaN, 7],
+  n4: ["0", "1", "1234.6", "0.00012346", "100000", "-3.1405", "30000000000"],
+  sizeOf: [
+    {
+      auto: true,
+      h: 150,
+      vb: null,
+      w: 300
+    },
+    {
+      auto: true,
+      h: 150,
+      vb: [0, 0, 100, 50],
+      w: 300
+    },
+    {
+      auto: false,
+      h: 100,
+      vb: [0, 0, 100, 50],
+      w: 200
+    },
+    {
+      auto: false,
+      h: 10,
+      vb: [0, 0, 100, 50],
+      w: 20
+    },
+    {
+      auto: false,
+      h: 40,
+      vb: [0, 0, 100, 50],
+      w: 40
+    },
+    {
+      auto: false,
+      h: 75.5905512,
+      vb: [0, 0, 100, 50],
+      w: 151.181102
+    },
+    {
+      auto: true,
+      h: 300,
+      vb: [0, 0, 10, 40],
+      w: 75
+    },
+    {
+      auto: true,
+      h: 150,
+      vb: null,
+      w: 300
+    },
+    {
+      auto: false,
+      h: 80,
+      vb: null,
+      w: 120
+    },
+    {
+      auto: true,
+      h: 150,
+      vb: null,
+      w: 300
+    },
+    {
+      auto: true,
+      h: 150,
+      vb: null,
+      w: 300
+    }
+  ]
+}
+
+## view/表示の位置と倍率
+{
+  actual: {
+    s: 1,
+    x: 150,
+    y: 125
+  },
+  fit: [
+    {
+      s: 1,
+      x: 150,
+      y: 125
+    },
+    {
+      s: 0.45,
+      x: 20,
+      y: 60
+    },
+    {
+      s: 1,
+      x: 0,
+      y: 0
+    },
+    {
+      s: 0.3,
+      x: 185,
+      y: 15
+    }
+  ],
+  zoom: [
+    {
+      s: 2,
+      x: -80,
+      y: -60
+    },
+    {
+      s: 0.5,
+      x: 5,
+      y: 10
+    },
+    {
+      s: 64,
+      x: -30,
+      y: -30
+    },
+    {
+      s: 0.02,
+      x: 16.6666667,
+      y: 16.6666667
+    }
+  ],
+  zoomText: ["2 %", "3.3 %", "50 %", "100 %", "100 %", "150 %", "1234 %", "6400 %"]
+}

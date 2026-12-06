@@ -1,0 +1,575 @@
+## model/rolesOf roleName roleLong
+[
+  {
+    n: 4,
+    names: [
+      ["1 桁目", "1 桁目の数字"],
+      ["2 桁目", "2 桁目の数字"],
+      ["乗数", "乗数"],
+      ["許容差", "許容差"]
+    ],
+    roles: ["d0", "d1", "m", "t"]
+  },
+  {
+    n: 5,
+    names: [
+      ["1 桁目", "1 桁目の数字"],
+      ["2 桁目", "2 桁目の数字"],
+      ["3 桁目", "3 桁目の数字"],
+      ["乗数", "乗数"],
+      ["許容差", "許容差"]
+    ],
+    roles: ["d0", "d1", "d2", "m", "t"]
+  },
+  {
+    n: 6,
+    names: [
+      ["1 桁目", "1 桁目の数字"],
+      ["2 桁目", "2 桁目の数字"],
+      ["3 桁目", "3 桁目の数字"],
+      ["乗数", "乗数"],
+      ["許容差", "許容差"],
+      ["温度係数", "温度係数"]
+    ],
+    roles: ["d0", "d1", "d2", "m", "t", "tc"]
+  }
+]
+
+## model/keyOf meaning optsOf
+{
+  4 本帯 初期: {
+    keys: ["y", "v", "r", "gd"],
+    meaning: [
+      ["4", "4", "4"],
+      ["7", "7", "7"],
+      ["×100", "×100", "×100"],
+      ["±5 %", "±5 %", "±5 %"]
+    ],
+    opts: [
+      ["k", "br", "r", "o", "y", "g", "b", "v", "gy", "w"],
+      ["k", "br", "r", "o", "y", "g", "b", "v", "gy", "w"],
+      [
+        "pk",
+        "sv",
+        "gd",
+        "k",
+        "br",
+        "r",
+        "o",
+        "y",
+        "g",
+        "b",
+        "v",
+        "gy",
+        "w"
+      ],
+      ["gy", "y", "o", "v", "b", "g", "br", "r", "gd", "sv", "no"]
+    ]
+  },
+  4 本帯 帯なし: {
+    keys: ["br", "k", "o", "no"],
+    meaning: [
+      ["1", "1", "1"],
+      ["0", "0", "0"],
+      ["×1k", "×1k", "×1k"],
+      ["±20 %", "±20 %", "±20 %"]
+    ],
+    opts: [
+      ["k", "br", "r", "o", "y", "g", "b", "v", "gy", "w"],
+      ["k", "br", "r", "o", "y", "g", "b", "v", "gy", "w"],
+      [
+        "pk",
+        "sv",
+        "gd",
+        "k",
+        "br",
+        "r",
+        "o",
+        "y",
+        "g",
+        "b",
+        "v",
+        "gy",
+        "w"
+      ],
+      ["gy", "y", "o", "v", "b", "g", "br", "r", "gd", "sv", "no"]
+    ]
+  },
+  5 本帯: {
+    keys: ["r", "r", "br", "k", "br"],
+    meaning: [
+      ["2", "2", "2"],
+      ["2", "2", "2"],
+      ["1", "1", "1"],
+      ["×1", "×1", "×1"],
+      ["±1 %", "±1 %", "±1 %"]
+    ],
+    opts: [
+      ["k", "br", "r", "o", "y", "g", "b", "v", "gy", "w"],
+      ["k", "br", "r", "o", "y", "g", "b", "v", "gy", "w"],
+      ["k", "br", "r", "o", "y", "g", "b", "v", "gy", "w"],
+      [
+        "pk",
+        "sv",
+        "gd",
+        "k",
+        "br",
+        "r",
+        "o",
+        "y",
+        "g",
+        "b",
+        "v",
+        "gy",
+        "w"
+      ],
+      ["gy", "y", "o", "v", "b", "g", "br", "r", "gd", "sv"]
+    ]
+  },
+  6 本帯: {
+    keys: ["w", "br", "k", "sv", "r", "b"],
+    meaning: [
+      ["9", "9", "9"],
+      ["1", "1", "1"],
+      ["0", "0", "0"],
+      ["×0.01", "×0.01", "×0.01"],
+      ["±2 %", "±2 %", "±2 %"],
+      ["10", "10 ppm", "10 ppm/K"]
+    ],
+    opts: [
+      ["k", "br", "r", "o", "y", "g", "b", "v", "gy", "w"],
+      ["k", "br", "r", "o", "y", "g", "b", "v", "gy", "w"],
+      ["k", "br", "r", "o", "y", "g", "b", "v", "gy", "w"],
+      [
+        "pk",
+        "sv",
+        "gd",
+        "k",
+        "br",
+        "r",
+        "o",
+        "y",
+        "g",
+        "b",
+        "v",
+        "gy",
+        "w"
+      ],
+      ["gy", "y", "o", "v", "b", "g", "br", "r", "gd", "sv"],
+      ["gy", "v", "b", "o", "g", "y", "r", "br", "k"]
+    ]
+  }
+}
+
+## model/表記 short pct mulTxt tolSig
+{
+  mul: ["0.001", "0.01", "0.1", "1", "10", "1k", "1M", "1G"],
+  pct: ["±0.05 %", "±0.1 %", "±1 %", "±2 %", "±5 %", "±20 %"],
+  short: ["10m", "470m", "4.7", "4.7k", "1M", "2.2G", "999G"],
+  tolSig: [6, 5, 5, 5, 4, 4, 4, 4, 4]
+}
+
+## model/ohmsOf tolOf digitsOf
+{
+  4 本帯 初期: {
+    digits: 2,
+    ohms: 4700,
+    tol: 5
+  },
+  4 本帯 帯なし: {
+    digits: 2,
+    ohms: 10000,
+    tol: 20
+  },
+  5 本帯: {
+    digits: 3,
+    ohms: 221,
+    tol: 1
+  },
+  6 本帯: {
+    digits: 3,
+    ohms: 9.1,
+    tol: 2
+  }
+}
+
+## model/isCode
+[true, false, false, false, false, false, false, false, true, false]
+
+## model/pick
+{
+  base: "6本 910e-2 r b",
+  picked: ["d0=r: 6本 210e-2 r b", "d1=k: 6本 900e-2 r b", "d2=w: 6本 919e-2 r b", "m=sv: 6本 910e-2 r b", "m=k: 6本 910e0 r b", "t=gd: 6本 910e-2 gd b", "tc=o: 6本 910e-2 r o"]
+}
+
+## model/fitBands
+{
+  4 本帯: ["4.7 -> 4本 47e-1 v=4.7", "4700 -> 4本 47e2 v=4700", "4.75 -> 5本 475e-2 v=4.75", "0.47 -> 4本 47e-2 v=0.47", "0.475 -> 5本 475e-3 v=0.475", "0.1 -> 4本 10e-2 v=0.1", "0.12 -> 4本 12e-2 v=0.12", "0.123 -> 5本 123e-3 v=0.123", "100 -> 4本 10e1 v=100", "123 -> 5本 123e0 v=123", "99900000000 -> 5本 999e8 v=99900000000"],
+  5 本帯: ["4.7 -> 5本 470e-2 v=4.7", "4700 -> 5本 470e1 v=4700", "4.75 -> 5本 475e-2 v=4.75", "0.47 -> 5本 470e-3 v=0.47", "0.475 -> 5本 475e-3 v=0.475", "0.1 -> 5本 100e-3 v=0.1", "0.12 -> 5本 120e-3 v=0.12", "0.123 -> 5本 123e-3 v=0.123", "100 -> 5本 100e0 v=100", "123 -> 5本 123e0 v=123", "99900000000 -> 5本 999e8 v=99900000000"],
+  6 本帯: ["4.7 -> 6本 470e-2 v=4.7", "4700 -> 6本 470e1 v=4700", "4.75 -> 6本 475e-2 v=4.75", "0.47 -> 6本 470e-3 v=0.47", "0.475 -> 6本 475e-3 v=0.475", "0.1 -> 6本 100e-3 v=0.1", "0.12 -> 6本 120e-3 v=0.12", "0.123 -> 6本 123e-3 v=0.123", "100 -> 6本 100e0 v=100", "123 -> 6本 123e0 v=123", "99900000000 -> 6本 999e8 v=99900000000"]
+}
+
+## model/fromValue
+{
+  4 本帯 初期: ["4700 -> 4本 47e2 gd br er=false ", "4750 -> 5本 475e1 gd br er=false 有効数字 3 桁の値なので 5 本帯にしました", "4753 -> 5本 475e1 gd br er=true 色帯で表せるのは有効数字 3 桁までなので 4.75 kΩ にしました。有効数字 3 桁の値なので 5 本帯にしました", "0.47 -> 4本 47e-2 gd br er=false ", "0.473 -> 5本 473e-3 gd br er=false 有効数字 3 桁の値なので 5 本帯にしました", "0.0123 -> 4本 12e-3 gd br er=true 0.1 Ω 未満は有効数字 2 桁までなので 12 mΩ にしました", "0.005 -> 4本 10e-3 gd br er=true 5 mΩ は範囲外のため下限 10 mΩ にしました", "1000000000000 -> 5本 999e9 gd br er=true 1000 GΩ は範囲外のため上限 999 GΩ にしました。有効数字 3 桁の値なので 5 本帯にしました", "999000000000 -> 5本 999e9 gd br er=false 有効数字 3 桁の値なので 5 本帯にしました", "1000 -> 4本 10e2 gd br er=false ", "12345 -> 5本 123e2 gd br er=true 色帯で表せるのは有効数字 3 桁までなので 12.3 kΩ にしました。有効数字 3 桁の値なので 5 本帯にしました"],
+  4 本帯 帯なし: ["4700 -> 4本 47e2 no br er=false ", "4750 -> 5本 475e1 br br er=false 有効数字 3 桁の値なので 5 本帯にしました", "4753 -> 5本 475e1 br br er=true 色帯で表せるのは有効数字 3 桁までなので 4.75 kΩ にしました。有効数字 3 桁の値なので 5 本帯にしました", "0.47 -> 4本 47e-2 no br er=false ", "0.473 -> 5本 473e-3 br br er=false 有効数字 3 桁の値なので 5 本帯にしました", "0.0123 -> 4本 12e-3 no br er=true 0.1 Ω 未満は有効数字 2 桁までなので 12 mΩ にしました", "0.005 -> 4本 10e-3 no br er=true 5 mΩ は範囲外のため下限 10 mΩ にしました", "1000000000000 -> 5本 999e9 br br er=true 1000 GΩ は範囲外のため上限 999 GΩ にしました。有効数字 3 桁の値なので 5 本帯にしました", "999000000000 -> 5本 999e9 br br er=false 有効数字 3 桁の値なので 5 本帯にしました", "1000 -> 4本 10e2 no br er=false ", "12345 -> 5本 123e2 br br er=true 色帯で表せるのは有効数字 3 桁までなので 12.3 kΩ にしました。有効数字 3 桁の値なので 5 本帯にしました"],
+  5 本帯: ["4700 -> 5本 470e1 br br er=false ", "4750 -> 5本 475e1 br br er=false ", "4753 -> 5本 475e1 br br er=true 色帯で表せるのは有効数字 3 桁までなので 4.75 kΩ にしました", "0.47 -> 5本 470e-3 br br er=false ", "0.473 -> 5本 473e-3 br br er=false ", "0.0123 -> 4本 12e-3 br br er=true 0.1 Ω 未満は有効数字 2 桁までなので 12 mΩ にしました。5 本帯では表せないので 4 本帯にしました", "0.005 -> 4本 10e-3 br br er=true 5 mΩ は範囲外のため下限 10 mΩ にしました。5 本帯では表せないので 4 本帯にしました", "1000000000000 -> 5本 999e9 br br er=true 1000 GΩ は範囲外のため上限 999 GΩ にしました", "999000000000 -> 5本 999e9 br br er=false ", "1000 -> 5本 100e1 br br er=false ", "12345 -> 5本 123e2 br br er=true 色帯で表せるのは有効数字 3 桁までなので 12.3 kΩ にしました"],
+  6 本帯: ["4700 -> 6本 470e1 r b er=false ", "4750 -> 6本 475e1 r b er=false ", "4753 -> 6本 475e1 r b er=true 色帯で表せるのは有効数字 3 桁までなので 4.75 kΩ にしました", "0.47 -> 6本 470e-3 r b er=false ", "0.473 -> 6本 473e-3 r b er=false ", "0.0123 -> 4本 12e-3 r b er=true 0.1 Ω 未満は有効数字 2 桁までなので 12 mΩ にしました。6 本帯では表せないので 4 本帯にしました", "0.005 -> 4本 10e-3 r b er=true 5 mΩ は範囲外のため下限 10 mΩ にしました。6 本帯では表せないので 4 本帯にしました", "1000000000000 -> 6本 999e9 r b er=true 1000 GΩ は範囲外のため上限 999 GΩ にしました", "999000000000 -> 6本 999e9 r b er=false ", "1000 -> 6本 100e1 r b er=false ", "12345 -> 6本 123e2 r b er=true 色帯で表せるのは有効数字 3 桁までなので 12.3 kΩ にしました"]
+}
+
+## model/範囲
+{
+  BAND_COUNTS: [4, 5, 6],
+  HI: 999000000000,
+  LO: 0.01,
+  from: [
+    {
+      code: {
+        d: [1, 0],
+        m: -3,
+        n: 4,
+        tc: "br",
+        tol: "gd"
+      },
+      er: true,
+      note: "0 Ω は範囲外のため下限 10 mΩ にしました"
+    },
+    {
+      code: {
+        d: [1, 0],
+        m: -3,
+        n: 4,
+        tc: "br",
+        tol: "gd"
+      },
+      er: true,
+      note: "−5 Ω は範囲外のため下限 10 mΩ にしました"
+    },
+    {
+      code: {
+        d: [9, 9, 9],
+        m: 9,
+        n: 5,
+        tc: "br",
+        tol: "gd"
+      },
+      er: false,
+      note: "有効数字 3 桁の値なので 5 本帯にしました"
+    }
+  ]
+}
+
+## model/withBands
+{
+  4 本帯 初期: ["4本: 4本 47e2 gd br ", "5本: 5本 470e1 gd br ", "6本: 6本 470e1 gd br "],
+  4 本帯 帯なし: ["4本: 4本 10e3 no br ", "5本: 5本 100e2 br br 許容差を ±1 %（茶）にしました", "6本: 6本 100e2 br br 許容差を ±1 %（茶）にしました"],
+  5 本帯: ["4本: 4本 22e1 br br 4 本帯は数字 2 桁なので 221 Ω を 220 Ω にしました", "5本: 5本 221e0 br br ", "6本: 6本 221e0 br br "],
+  6 本帯: ["4本: 4本 91e-1 r b ", "5本: 5本 910e-2 r b ", "6本: 6本 910e-2 r b "]
+}
+
+## model/withBands 表せない
+{
+  five: {
+    error: "12 mΩ は 5 本帯では表せません（5・6 本帯は 0.1 Ω 以上）"
+  },
+  four: {
+    code: {
+      d: [1, 2],
+      m: -3,
+      n: 4,
+      tc: "br",
+      tol: "gd"
+    },
+    note: ""
+  },
+  six: {
+    error: "12 mΩ は 6 本帯では表せません（5・6 本帯は 0.1 Ω 以上）"
+  }
+}
+
+## model/E_ROWS seriesOf
+{
+  rows: [
+    [6, 20],
+    [12, 10],
+    [24, 5],
+    [48, 2],
+    [96, 1],
+    [192, 0.5]
+  ],
+  series: [
+    {
+      r: 1,
+      s: [6, 12, 24, 48, 96, 192]
+    },
+    {
+      r: 2.2,
+      s: [6, 12, 24]
+    },
+    {
+      r: 4.7,
+      s: [6, 12, 24, 192]
+    },
+    {
+      r: 4.75,
+      s: [96, 192]
+    },
+    {
+      r: 10,
+      s: [6, 12, 24, 48, 96, 192]
+    },
+    {
+      r: 100,
+      s: [6, 12, 24, 48, 96, 192]
+    },
+    {
+      r: 1500,
+      s: [6, 12, 24, 96, 192]
+    },
+    {
+      r: 1.05,
+      s: [48, 96, 192]
+    },
+    {
+      r: 1.07,
+      s: [96, 192]
+    },
+    {
+      r: 3.01,
+      s: [48, 96, 192]
+    },
+    {
+      r: 4.99,
+      s: [96, 192]
+    },
+    {
+      r: 1234,
+      s: []
+    }
+  ]
+}
+
+## model/eRows devTxt
+{
+  dev: ["−0.00 %", "−8.51 %", "+8.51 %", "−99.98 %"],
+  edgeHigh: [
+    {
+      hit: false,
+      near: [680000000000],
+      s: 6,
+      tol: 20
+    },
+    {
+      hit: false,
+      near: [820000000000],
+      s: 12,
+      tol: 10
+    },
+    {
+      hit: false,
+      near: [910000000000],
+      s: 24,
+      tol: 5
+    },
+    {
+      hit: false,
+      near: [953000000000],
+      s: 48,
+      tol: 2
+    },
+    {
+      hit: false,
+      near: [976000000000],
+      s: 96,
+      tol: 1
+    },
+    {
+      hit: false,
+      near: [988000000000],
+      s: 192,
+      tol: 0.5
+    }
+  ],
+  edgeLow: [
+    {
+      hit: true,
+      near: [],
+      s: 6,
+      tol: 20
+    },
+    {
+      hit: true,
+      near: [],
+      s: 12,
+      tol: 10
+    },
+    {
+      hit: true,
+      near: [],
+      s: 24,
+      tol: 5
+    },
+    {
+      hit: true,
+      near: [],
+      s: 48,
+      tol: 2
+    },
+    {
+      hit: true,
+      near: [],
+      s: 96,
+      tol: 1
+    },
+    {
+      hit: true,
+      near: [],
+      s: 192,
+      tol: 0.5
+    }
+  ],
+  hit: [
+    {
+      hit: true,
+      near: [],
+      s: 6,
+      tol: 20
+    },
+    {
+      hit: true,
+      near: [],
+      s: 12,
+      tol: 10
+    },
+    {
+      hit: true,
+      near: [],
+      s: 24,
+      tol: 5
+    },
+    {
+      hit: false,
+      near: [4640, 4870],
+      s: 48,
+      tol: 2
+    },
+    {
+      hit: false,
+      near: [4640, 4750],
+      s: 96,
+      tol: 1
+    },
+    {
+      hit: true,
+      near: [],
+      s: 192,
+      tol: 0.5
+    }
+  ],
+  miss: [
+    {
+      hit: false,
+      near: [4700, 6800],
+      s: 6,
+      tol: 20
+    },
+    {
+      hit: false,
+      near: [4700, 5600],
+      s: 12,
+      tol: 10
+    },
+    {
+      hit: false,
+      near: [4700, 5100],
+      s: 24,
+      tol: 5
+    },
+    {
+      hit: false,
+      near: [4640, 4870],
+      s: 48,
+      tol: 2
+    },
+    {
+      hit: true,
+      near: [],
+      s: 96,
+      tol: 1
+    },
+    {
+      hit: true,
+      near: [],
+      s: 192,
+      tol: 0.5
+    }
+  ]
+}
+
+## view/sw ccChip
+{
+  chip: [
+    ["<button type=\"button\" class=\"chip cc\" data-k=\"k\" aria-pressed=\"true\" aria-label=\"黒、0\"><i class=\"csw\" style=\"--c:#0b0000\" aria-hidden=\"true\"></i><b>黒</b>0</button>", "<button type=\"button\" class=\"chip cc\" data-k=\"br\" aria-pressed=\"false\" disabled title=\"使えない\" aria-label=\"茶、1\"><i class=\"csw\" style=\"--c:#643234\" aria-hidden=\"true\"></i><b>茶</b>1</button>"],
+    ["<button type=\"button\" class=\"chip cc\" data-k=\"k\" aria-pressed=\"true\" aria-label=\"黒、0\"><i class=\"csw\" style=\"--c:#0b0000\" aria-hidden=\"true\"></i><b>黒</b>0</button>", "<button type=\"button\" class=\"chip cc\" data-k=\"br\" aria-pressed=\"false\" disabled title=\"使えない\" aria-label=\"茶、1\"><i class=\"csw\" style=\"--c:#643234\" aria-hidden=\"true\"></i><b>茶</b>1</button>"],
+    ["<button type=\"button\" class=\"chip cc\" data-k=\"k\" aria-pressed=\"true\" aria-label=\"黒、0\"><i class=\"csw\" style=\"--c:#0b0000\" aria-hidden=\"true\"></i><b>黒</b>0</button>", "<button type=\"button\" class=\"chip cc\" data-k=\"br\" aria-pressed=\"false\" disabled title=\"使えない\" aria-label=\"茶、1\"><i class=\"csw\" style=\"--c:#643234\" aria-hidden=\"true\"></i><b>茶</b>1</button>"],
+    ["<button type=\"button\" class=\"chip cc\" data-k=\"pk\" aria-pressed=\"true\" aria-label=\"桃、×0.001\"><i class=\"csw\" style=\"--c:#fc96c4\" aria-hidden=\"true\"></i><b>桃</b>×0.001</button>", "<button type=\"button\" class=\"chip cc\" data-k=\"sv\" aria-pressed=\"false\" disabled title=\"使えない\" aria-label=\"銀、×0.01\"><i class=\"csw\" style=\"--c:linear-gradient(0deg,#cccecc,#f5f5f5 66%,#cccecc)\" aria-hidden=\"true\"></i><b>銀</b>×0.01</button>"],
+    ["<button type=\"button\" class=\"chip cc\" data-k=\"gy\" aria-pressed=\"true\" aria-label=\"灰、±0.01 %\"><i class=\"csw\" style=\"--c:#949294\" aria-hidden=\"true\"></i><b>灰</b>±0.01 %</button>", "<button type=\"button\" class=\"chip cc\" data-k=\"y\" aria-pressed=\"false\" disabled title=\"使えない\" aria-label=\"黄、±0.02 %\"><i class=\"csw\" style=\"--c:#fcfe04\" aria-hidden=\"true\"></i><b>黄</b>±0.02 %</button>"],
+    ["<button type=\"button\" class=\"chip cc\" data-k=\"gy\" aria-pressed=\"true\" aria-label=\"灰、1 ppm/K\"><i class=\"csw\" style=\"--c:#949294\" aria-hidden=\"true\"></i><b>灰</b>1 ppm</button>", "<button type=\"button\" class=\"chip cc\" data-k=\"v\" aria-pressed=\"false\" disabled title=\"使えない\" aria-label=\"紫、5 ppm/K\"><i class=\"csw\" style=\"--c:#cc66fc\" aria-hidden=\"true\"></i><b>紫</b>5 ppm</button>"]
+  ],
+  names: 14,
+  sw: ["<i class=\"csw\" style=\"--c:#0b0000\" aria-hidden=\"true\"></i>", "<i class=\"csw\" style=\"--c:#643234\" aria-hidden=\"true\"></i>", "<i class=\"csw\" style=\"--c:linear-gradient(0deg,#cc9a34,#f5ebd6 66%,#cc9a34)\" aria-hidden=\"true\"></i>", "<i class=\"csw no\" aria-hidden=\"true\"></i>"]
+}
+
+## view/bandsSvg figLabel
+{
+  4 本帯 初期: {
+    bands: "<rect x=\"90\" y=\"16.5\" width=\"20\" height=\"75\" fill=\"#fcfe04\"/><rect x=\"120\" y=\"16.5\" width=\"20\" height=\"75\" fill=\"#cc66fc\"/><rect x=\"150\" y=\"16.5\" width=\"20\" height=\"75\" fill=\"#ff0000\"/><rect x=\"215\" y=\"16.5\" width=\"20\" height=\"75\" fill=\"url(#lu-g)\"/>",
+    label: "4 本の色帯の抵抗器: 黄、紫、赤、金（4.7 kΩ ±5 %）"
+  },
+  4 本帯 帯なし: {
+    bands: "<rect x=\"90\" y=\"16.5\" width=\"20\" height=\"75\" fill=\"#643234\"/><rect x=\"120\" y=\"16.5\" width=\"20\" height=\"75\" fill=\"#0b0000\"/><rect x=\"150\" y=\"16.5\" width=\"20\" height=\"75\" fill=\"#fc6604\"/><rect class=\"r-no\" x=\"216\" y=\"18\" width=\"18\" height=\"72\" rx=\"2\"/>",
+    label: "3 本の色帯の抵抗器: 茶、黒、橙（10 kΩ ±20 %）"
+  },
+  5 本帯: {
+    bands: "<rect x=\"80\" y=\"16.5\" width=\"20\" height=\"75\" fill=\"#ff0000\"/><rect x=\"105\" y=\"16.5\" width=\"20\" height=\"75\" fill=\"#ff0000\"/><rect x=\"130\" y=\"16.5\" width=\"20\" height=\"75\" fill=\"#643234\"/><rect x=\"155\" y=\"16.5\" width=\"20\" height=\"75\" fill=\"#0b0000\"/><rect x=\"220\" y=\"16.5\" width=\"20\" height=\"75\" fill=\"#643234\"/>",
+    label: "5 本の色帯の抵抗器: 赤、赤、茶、黒、茶（221 Ω ±1 %）"
+  },
+  6 本帯: {
+    bands: "<rect x=\"75\" y=\"16.5\" width=\"20\" height=\"75\" fill=\"#ffffff\"/><rect x=\"100\" y=\"16.5\" width=\"20\" height=\"75\" fill=\"#643234\"/><rect x=\"125\" y=\"16.5\" width=\"20\" height=\"75\" fill=\"#0b0000\"/><rect x=\"150\" y=\"16.5\" width=\"20\" height=\"75\" fill=\"url(#lu-s)\"/><rect x=\"190\" y=\"16.5\" width=\"20\" height=\"75\" fill=\"#ff0000\"/><rect x=\"220\" y=\"16.5\" width=\"20\" height=\"75\" fill=\"#6466fc\"/>",
+    label: "6 本の色帯の抵抗器: 白、茶、黒、銀、赤、青（9.1 Ω ±2 %）"
+  }
+}
+
+## view/figFrame
+"<svg class=\"rsvg\" id=\"rsvg\" viewBox=\"0 0 320 106\" role=\"img\"><defs><linearGradient id=\"lu-g\" x1=\"0\" y1=\"1\" x2=\"0\" y2=\"0\"><stop offset=\"0\" stop-color=\"#cc9a34\"/><stop offset=\".66\" stop-color=\"#f5ebd6\"/><stop offset=\"1\" stop-color=\"#cc9a34\"/></linearGradient><linearGradient id=\"lu-s\" x1=\"0\" y1=\"1\" x2=\"0\" y2=\"0\"><stop offset=\"0\" stop-color=\"#cccecc\"/><stop offset=\".66\" stop-color=\"#f5f5f5\"/><stop offset=\"1\" stop-color=\"#cccecc\"/></linearGradient><linearGradient id=\"bdsh\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#fff\" stop-opacity=\".45\"/><stop offset=\".45\" stop-color=\"#fff\" stop-opacity=\"0\"/><stop offset=\"1\" stop-color=\"#000\" stop-opacity=\".18\"/></linearGradient><clipPath id=\"rclip\"><rect x=\"50\" y=\"14\" width=\"220\" height=\"80\" rx=\"30\"/></clipPath></defs><path class=\"r-ld\" d=\"M4 38.879999999999995H80.8M239.2 38.879999999999995H316\"/><g transform=\"translate(44.800000000000004 0) scale(0.72)\"><rect class=\"r-bd\" x=\"50\" y=\"14\" width=\"220\" height=\"80\" rx=\"30\" fill=\"#fbddc9\" style=\"stroke:color-mix(in srgb,#fbddc9,#000 45%)\"/><g id=\"r-bands\" clip-path=\"url(#rclip)\"></g><rect class=\"s-sh\" x=\"50\" y=\"14\" width=\"220\" height=\"80\" rx=\"30\"/></g><g id=\"r-ov\"></g></svg>"
+
+## view/overlaySvg bandButtons colorSeq
+{
+  4 本帯 初期: {
+    buttons: "<button type=\"button\" class=\"bt\" data-r=\"d0\" aria-pressed=\"false\" aria-label=\"1 本目、1 桁目の数字: 黄、4\"><small>1 桁目</small><b>黄</b><span>4</span></button><button type=\"button\" class=\"bt\" data-r=\"d1\" aria-pressed=\"false\" aria-label=\"2 本目、2 桁目の数字: 紫、7\"><small>2 桁目</small><b>紫</b><span>7</span></button><button type=\"button\" class=\"bt\" data-r=\"m\" aria-pressed=\"true\" aria-label=\"3 本目、乗数: 赤、×100\"><small>乗数</small><b>赤</b><span>×100</span></button><button type=\"button\" class=\"bt\" data-r=\"t\" aria-pressed=\"false\" aria-label=\"4 本目、許容差: 金、±5 %\"><small>許容差</small><b>金</b><span>±5 %</span></button>",
+    overlay: "<path class=\"r-ln\" d=\"M116.8 70.7V76.7L40.0 98V106\"/><path class=\"r-ln\" d=\"M138.4 70.7V76.7L120.0 98V106\"/><path class=\"r-ln on\" d=\"M160.0 70.7V76.7L200.0 98V106\"/><path class=\"r-ln\" d=\"M206.8 70.7V76.7L280.0 98V106\"/><g transform=\"translate(44.800000000000004 0) scale(0.72)\"><path class=\"r-mk\" d=\"M153 1H167L160 10Z\"/><rect class=\"r-hit\" data-b=\"0\" x=\"87\" y=\"0\" width=\"26\" height=\"104\"/><rect class=\"r-hit\" data-b=\"1\" x=\"117\" y=\"0\" width=\"26\" height=\"104\"/><rect class=\"r-hit\" data-b=\"2\" x=\"147\" y=\"0\" width=\"26\" height=\"104\"/><rect class=\"r-hit\" data-b=\"3\" x=\"212\" y=\"0\" width=\"26\" height=\"104\"/></g>",
+    seq: "<span><i class=\"csw\" style=\"--c:#fcfe04\" aria-hidden=\"true\"></i>黄<small>4</small></span><span><i class=\"csw\" style=\"--c:#cc66fc\" aria-hidden=\"true\"></i>紫<small>7</small></span><span><i class=\"csw\" style=\"--c:#ff0000\" aria-hidden=\"true\"></i>赤<small>×100</small></span><span><i class=\"csw\" style=\"--c:linear-gradient(0deg,#cc9a34,#f5ebd6 66%,#cc9a34)\" aria-hidden=\"true\"></i>金<small>±5 %</small></span>"
+  },
+  4 本帯 帯なし: {
+    buttons: "<button type=\"button\" class=\"bt\" data-r=\"d0\" aria-pressed=\"false\" aria-label=\"1 本目、1 桁目の数字: 茶、1\"><small>1 桁目</small><b>茶</b><span>1</span></button><button type=\"button\" class=\"bt\" data-r=\"d1\" aria-pressed=\"false\" aria-label=\"2 本目、2 桁目の数字: 黒、0\"><small>2 桁目</small><b>黒</b><span>0</span></button><button type=\"button\" class=\"bt\" data-r=\"m\" aria-pressed=\"true\" aria-label=\"3 本目、乗数: 橙、×1k\"><small>乗数</small><b>橙</b><span>×1k</span></button><button type=\"button\" class=\"bt\" data-r=\"t\" aria-pressed=\"false\" aria-label=\"4 本目、許容差: なし、±20 %\"><small>許容差</small><b>なし</b><span>±20 %</span></button>",
+    overlay: "<path class=\"r-ln\" d=\"M116.8 70.7V76.7L40.0 98V106\"/><path class=\"r-ln\" d=\"M138.4 70.7V76.7L120.0 98V106\"/><path class=\"r-ln on\" d=\"M160.0 70.7V76.7L200.0 98V106\"/><path class=\"r-ln\" d=\"M206.8 70.7V76.7L280.0 98V106\"/><g transform=\"translate(44.800000000000004 0) scale(0.72)\"><path class=\"r-mk\" d=\"M153 1H167L160 10Z\"/><rect class=\"r-hit\" data-b=\"0\" x=\"87\" y=\"0\" width=\"26\" height=\"104\"/><rect class=\"r-hit\" data-b=\"1\" x=\"117\" y=\"0\" width=\"26\" height=\"104\"/><rect class=\"r-hit\" data-b=\"2\" x=\"147\" y=\"0\" width=\"26\" height=\"104\"/><rect class=\"r-hit\" data-b=\"3\" x=\"212\" y=\"0\" width=\"26\" height=\"104\"/></g>",
+    seq: "<span><i class=\"csw\" style=\"--c:#643234\" aria-hidden=\"true\"></i>茶<small>1</small></span><span><i class=\"csw\" style=\"--c:#0b0000\" aria-hidden=\"true\"></i>黒<small>0</small></span><span><i class=\"csw\" style=\"--c:#fc6604\" aria-hidden=\"true\"></i>橙<small>×1k</small></span>"
+  },
+  5 本帯: {
+    buttons: "<button type=\"button\" class=\"bt\" data-r=\"d0\" aria-pressed=\"false\" aria-label=\"1 本目、1 桁目の数字: 赤、2\"><small>1 桁目</small><b>赤</b><span>2</span></button><button type=\"button\" class=\"bt\" data-r=\"d1\" aria-pressed=\"false\" aria-label=\"2 本目、2 桁目の数字: 赤、2\"><small>2 桁目</small><b>赤</b><span>2</span></button><button type=\"button\" class=\"bt\" data-r=\"d2\" aria-pressed=\"false\" aria-label=\"3 本目、3 桁目の数字: 茶、1\"><small>3 桁目</small><b>茶</b><span>1</span></button><button type=\"button\" class=\"bt\" data-r=\"m\" aria-pressed=\"true\" aria-label=\"4 本目、乗数: 黒、×1\"><small>乗数</small><b>黒</b><span>×1</span></button><button type=\"button\" class=\"bt\" data-r=\"t\" aria-pressed=\"false\" aria-label=\"5 本目、許容差: 茶、±1 %\"><small>許容差</small><b>茶</b><span>±1 %</span></button>",
+    overlay: "<path class=\"r-ln\" d=\"M109.6 70.7V76.7L32.0 98V106\"/><path class=\"r-ln\" d=\"M127.6 70.7V76.7L96.0 98V106\"/><path class=\"r-ln\" d=\"M145.6 70.7V76.7L160.0 98V106\"/><path class=\"r-ln on\" d=\"M163.6 70.7V76.7L224.0 98V106\"/><path class=\"r-ln\" d=\"M210.4 70.7V76.7L288.0 98V106\"/><g transform=\"translate(44.800000000000004 0) scale(0.72)\"><path class=\"r-mk\" d=\"M158 1H172L165 10Z\"/><rect class=\"r-hit\" data-b=\"0\" x=\"77\" y=\"0\" width=\"26\" height=\"104\"/><rect class=\"r-hit\" data-b=\"1\" x=\"102\" y=\"0\" width=\"26\" height=\"104\"/><rect class=\"r-hit\" data-b=\"2\" x=\"127\" y=\"0\" width=\"26\" height=\"104\"/><rect class=\"r-hit\" data-b=\"3\" x=\"152\" y=\"0\" width=\"26\" height=\"104\"/><rect class=\"r-hit\" data-b=\"4\" x=\"217\" y=\"0\" width=\"26\" height=\"104\"/></g>",
+    seq: "<span><i class=\"csw\" style=\"--c:#ff0000\" aria-hidden=\"true\"></i>赤<small>2</small></span><span><i class=\"csw\" style=\"--c:#ff0000\" aria-hidden=\"true\"></i>赤<small>2</small></span><span><i class=\"csw\" style=\"--c:#643234\" aria-hidden=\"true\"></i>茶<small>1</small></span><span><i class=\"csw\" style=\"--c:#0b0000\" aria-hidden=\"true\"></i>黒<small>×1</small></span><span><i class=\"csw\" style=\"--c:#643234\" aria-hidden=\"true\"></i>茶<small>±1 %</small></span>"
+  },
+  6 本帯: {
+    buttons: "<button type=\"button\" class=\"bt\" data-r=\"d0\" aria-pressed=\"false\" aria-label=\"1 本目、1 桁目の数字: 白、9\"><small>1 桁目</small><b>白</b><span>9</span></button><button type=\"button\" class=\"bt\" data-r=\"d1\" aria-pressed=\"false\" aria-label=\"2 本目、2 桁目の数字: 茶、1\"><small>2 桁目</small><b>茶</b><span>1</span></button><button type=\"button\" class=\"bt\" data-r=\"d2\" aria-pressed=\"false\" aria-label=\"3 本目、3 桁目の数字: 黒、0\"><small>3 桁目</small><b>黒</b><span>0</span></button><button type=\"button\" class=\"bt\" data-r=\"m\" aria-pressed=\"true\" aria-label=\"4 本目、乗数: 銀、×0.01\"><small>乗数</small><b>銀</b><span>×0.01</span></button><button type=\"button\" class=\"bt\" data-r=\"t\" aria-pressed=\"false\" aria-label=\"5 本目、許容差: 赤、±2 %\"><small>許容差</small><b>赤</b><span>±2 %</span></button><button type=\"button\" class=\"bt\" data-r=\"tc\" aria-pressed=\"false\" aria-label=\"6 本目、温度係数: 青、10 ppm/K\"><small>温度係数</small><b>青</b><span>10</span></button>",
+    overlay: "<path class=\"r-ln\" d=\"M106.0 70.7V76.7L26.7 98V106\"/><path class=\"r-ln\" d=\"M124.0 70.7V76.7L80.0 98V106\"/><path class=\"r-ln\" d=\"M142.0 70.7V76.7L133.3 98V106\"/><path class=\"r-ln on\" d=\"M160.0 70.7V76.7L186.7 98V106\"/><path class=\"r-ln\" d=\"M188.8 70.7V76.7L240.0 98V106\"/><path class=\"r-ln\" d=\"M210.4 70.7V76.7L293.3 98V106\"/><g transform=\"translate(44.800000000000004 0) scale(0.72)\"><path class=\"r-mk\" d=\"M153 1H167L160 10Z\"/><rect class=\"r-hit\" data-b=\"0\" x=\"72\" y=\"0\" width=\"26\" height=\"104\"/><rect class=\"r-hit\" data-b=\"1\" x=\"97\" y=\"0\" width=\"26\" height=\"104\"/><rect class=\"r-hit\" data-b=\"2\" x=\"122\" y=\"0\" width=\"26\" height=\"104\"/><rect class=\"r-hit\" data-b=\"3\" x=\"147\" y=\"0\" width=\"26\" height=\"104\"/><rect class=\"r-hit\" data-b=\"4\" x=\"187\" y=\"0\" width=\"26\" height=\"104\"/><rect class=\"r-hit\" data-b=\"5\" x=\"217\" y=\"0\" width=\"26\" height=\"104\"/></g>",
+    seq: "<span><i class=\"csw\" style=\"--c:#ffffff\" aria-hidden=\"true\"></i>白<small>9</small></span><span><i class=\"csw\" style=\"--c:#643234\" aria-hidden=\"true\"></i>茶<small>1</small></span><span><i class=\"csw\" style=\"--c:#0b0000\" aria-hidden=\"true\"></i>黒<small>0</small></span><span><i class=\"csw\" style=\"--c:linear-gradient(0deg,#cccecc,#f5f5f5 66%,#cccecc)\" aria-hidden=\"true\"></i>銀<small>×0.01</small></span><span><i class=\"csw\" style=\"--c:#ff0000\" aria-hidden=\"true\"></i>赤<small>±2 %</small></span><span><i class=\"csw\" style=\"--c:#6466fc\" aria-hidden=\"true\"></i>青<small>10 ppm/K</small></span>"
+  }
+}
+
+## view/eRowsHtml substHtml
+{
+  hit: "<div class=\"erow\"><span class=\"en\">E6<small>±20 %</small></span><span class=\"ev\"><span class=\"ok\"><svg viewBox=\"0 0 14 14\" aria-hidden=\"true\"><path d=\"M2 7.5L5.5 11L12 3.5\"/></svg>掲載あり</span></span></div><div class=\"erow\"><span class=\"en\">E12<small>±10 %</small></span><span class=\"ev\"><span class=\"ok\"><svg viewBox=\"0 0 14 14\" aria-hidden=\"true\"><path d=\"M2 7.5L5.5 11L12 3.5\"/></svg>掲載あり</span></span></div><div class=\"erow\"><span class=\"en\">E24<small>±5 %</small></span><span class=\"ev\"><span class=\"ok\"><svg viewBox=\"0 0 14 14\" aria-hidden=\"true\"><path d=\"M2 7.5L5.5 11L12 3.5\"/></svg>掲載あり</span></span></div><div class=\"erow\"><span class=\"en\">E48<small>±2 %</small></span><span class=\"ev\"><span class=\"nx\">掲載なし · 近い値</span><button type=\"button\" class=\"chip nb\" data-v=\"4640\" aria-label=\"4.64 kΩ（−1.28 %）にする\"><b>4.64 kΩ</b><small>−1.28 %</small></button><button type=\"button\" class=\"chip nb\" data-v=\"4870\" aria-label=\"4.87 kΩ（+3.62 %）にする\"><b>4.87 kΩ</b><small>+3.62 %</small></button></span></div><div class=\"erow\"><span class=\"en\">E96<small>±1 %</small></span><span class=\"ev\"><span class=\"nx\">掲載なし · 近い値</span><button type=\"button\" class=\"chip nb\" data-v=\"4640\" aria-label=\"4.64 kΩ（−1.28 %）にする\"><b>4.64 kΩ</b><small>−1.28 %</small></button><button type=\"button\" class=\"chip nb\" data-v=\"4750\" aria-label=\"4.75 kΩ（+1.06 %）にする\"><b>4.75 kΩ</b><small>+1.06 %</small></button></span></div><div class=\"erow\"><span class=\"en\">E192<small>±0.5 %</small></span><span class=\"ev\"><span class=\"ok\"><svg viewBox=\"0 0 14 14\" aria-hidden=\"true\"><path d=\"M2 7.5L5.5 11L12 3.5\"/></svg>掲載あり</span></span></div>",
+  miss: "<div class=\"erow\"><span class=\"en\">E6<small>±20 %</small></span><span class=\"ev\"><span class=\"nx\">掲載なし · 近い値</span><button type=\"button\" class=\"chip nb\" data-v=\"4700\" aria-label=\"4.7 kΩ（−1.05 %）にする\"><b>4.7 kΩ</b><small>−1.05 %</small></button><button type=\"button\" class=\"chip nb\" data-v=\"6800\" aria-label=\"6.8 kΩ（+43.16 %）にする\"><b>6.8 kΩ</b><small>+43.16 %</small></button></span></div><div class=\"erow\"><span class=\"en\">E12<small>±10 %</small></span><span class=\"ev\"><span class=\"nx\">掲載なし · 近い値</span><button type=\"button\" class=\"chip nb\" data-v=\"4700\" aria-label=\"4.7 kΩ（−1.05 %）にする\"><b>4.7 kΩ</b><small>−1.05 %</small></button><button type=\"button\" class=\"chip nb\" data-v=\"5600\" aria-label=\"5.6 kΩ（+17.89 %）にする\"><b>5.6 kΩ</b><small>+17.89 %</small></button></span></div><div class=\"erow\"><span class=\"en\">E24<small>±5 %</small></span><span class=\"ev\"><span class=\"nx\">掲載なし · 近い値</span><button type=\"button\" class=\"chip nb\" data-v=\"4700\" aria-label=\"4.7 kΩ（−1.05 %）にする\"><b>4.7 kΩ</b><small>−1.05 %</small></button><button type=\"button\" class=\"chip nb\" data-v=\"5100\" aria-label=\"5.1 kΩ（+7.37 %）にする\"><b>5.1 kΩ</b><small>+7.37 %</small></button></span></div><div class=\"erow\"><span class=\"en\">E48<small>±2 %</small></span><span class=\"ev\"><span class=\"nx\">掲載なし · 近い値</span><button type=\"button\" class=\"chip nb\" data-v=\"4640\" aria-label=\"4.64 kΩ（−2.32 %）にする\"><b>4.64 kΩ</b><small>−2.32 %</small></button><button type=\"button\" class=\"chip nb\" data-v=\"4870\" aria-label=\"4.87 kΩ（+2.53 %）にする\"><b>4.87 kΩ</b><small>+2.53 %</small></button></span></div><div class=\"erow\"><span class=\"en\">E96<small>±1 %</small></span><span class=\"ev\"><span class=\"ok\"><svg viewBox=\"0 0 14 14\" aria-hidden=\"true\"><path d=\"M2 7.5L5.5 11L12 3.5\"/></svg>掲載あり</span></span></div><div class=\"erow\"><span class=\"en\">E192<small>±0.5 %</small></span><span class=\"ev\"><span class=\"ok\"><svg viewBox=\"0 0 14 14\" aria-hidden=\"true\"><path d=\"M2 7.5L5.5 11L12 3.5\"/></svg>掲載あり</span></span></div>",
+  subst: ["<math display=\"block\"><mi>R</mi><mo>=</mo><mo stretchy=\"false\">(</mo><mn>10</mn><mo>&#xD7;</mo><mn>4</mn><mo>+</mo><mn>7</mn><mo stretchy=\"false\">)</mo><mo>&#xD7;</mo><msup><mn>10</mn><mn>2</mn></msup><mspace width=\"0.17em\"/><mi mathvariant=\"normal\">Ω</mi><mo>=</mo><mn>4.7</mn><mspace width=\"0.17em\"/><mi mathvariant=\"normal\">kΩ</mi></math><math display=\"block\"><msub><mi>R</mi><mi>min</mi></msub><mo>=</mo><mn>4.7</mn><mspace width=\"0.17em\"/><mi mathvariant=\"normal\">kΩ</mi><mo>&#xD7;</mo><mo stretchy=\"false\">(</mo><mn>1</mn><mo>&#x2212;</mo><mn>0.05</mn><mo stretchy=\"false\">)</mo><mo>=</mo><mn>4.465</mn><mspace width=\"0.17em\"/><mi mathvariant=\"normal\">kΩ</mi></math><math display=\"block\"><msub><mi>R</mi><mi>max</mi></msub><mo>=</mo><mn>4.7</mn><mspace width=\"0.17em\"/><mi mathvariant=\"normal\">kΩ</mi><mo>&#xD7;</mo><mo stretchy=\"false\">(</mo><mn>1</mn><mo>+</mo><mn>0.05</mn><mo stretchy=\"false\">)</mo><mo>=</mo><mn>4.935</mn><mspace width=\"0.17em\"/><mi mathvariant=\"normal\">kΩ</mi></math>", "<math display=\"block\"><mi>R</mi><mo>=</mo><mo stretchy=\"false\">(</mo><mn>100</mn><mo>&#xD7;</mo><mn>9</mn><mo>+</mo><mn>10</mn><mo>&#xD7;</mo><mn>1</mn><mo>+</mo><mn>0</mn><mo stretchy=\"false\">)</mo><mo>&#xD7;</mo><msup><mn>10</mn><mrow><mo>&#x2212;</mo><mn>2</mn></mrow></msup><mspace width=\"0.17em\"/><mi mathvariant=\"normal\">Ω</mi><mo>=</mo><mn>9.10</mn><mspace width=\"0.17em\"/><mi mathvariant=\"normal\">Ω</mi></math><math display=\"block\"><msub><mi>R</mi><mi>min</mi></msub><mo>=</mo><mn>9.10</mn><mspace width=\"0.17em\"/><mi mathvariant=\"normal\">Ω</mi><mo>&#xD7;</mo><mo stretchy=\"false\">(</mo><mn>1</mn><mo>&#x2212;</mo><mn>0.02</mn><mo stretchy=\"false\">)</mo><mo>=</mo><mn>8.918</mn><mspace width=\"0.17em\"/><mi mathvariant=\"normal\">Ω</mi></math><math display=\"block\"><msub><mi>R</mi><mi>max</mi></msub><mo>=</mo><mn>9.10</mn><mspace width=\"0.17em\"/><mi mathvariant=\"normal\">Ω</mi><mo>&#xD7;</mo><mo stretchy=\"false\">(</mo><mn>1</mn><mo>+</mo><mn>0.02</mn><mo stretchy=\"false\">)</mo><mo>=</mo><mn>9.282</mn><mspace width=\"0.17em\"/><mi mathvariant=\"normal\">Ω</mi></math><math display=\"block\"><mfrac><mrow><mi mathvariant=\"normal\">&#x394;</mi><mi>R</mi></mrow><mrow><mi mathvariant=\"normal\">&#x394;</mi><mi>T</mi></mrow></mfrac><mo>=</mo><mi>R</mi><mi>&#x3B1;</mi><mo>=</mo><mn>9.10</mn><mspace width=\"0.17em\"/><mi mathvariant=\"normal\">Ω</mi><mo>&#xD7;</mo><mn>10</mn><mo>&#xD7;</mo><msup><mn>10</mn><mrow><mo>&#x2212;</mo><mn>6</mn></mrow></msup><mspace width=\"0.17em\"/><mi mathvariant=\"normal\">/K</mi><mo>=</mo><mn>91.0</mn><mspace width=\"0.17em\"/><mi mathvariant=\"normal\">μΩ/K</mi></math>"]
+}
