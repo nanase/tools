@@ -10,14 +10,16 @@ const U32 = 4294967296;
 
 /* ---------- 種のない乱数 ---------- */
 
-let source: () => number = Math.random;
+/**
+ * 差し替えられる Math.random。[0, 1)。
+ * 内側のループから呼ばれても遅くならないよう、関数で包まず束縛そのものを差し替える（ES モジュールの生きた束縛）。
+ * 呼ぶ側は、取り込んだ名前をそのまま呼ぶか渡す。値を別の変数へ控えると、差し替えが届かなくなる
+ */
+export let random: () => number = Math.random;
 
-/** 差し替えられる Math.random。[0, 1) */
-export const random = (): number => source();
-
-/** random() の元を差し替える。null で Math.random へ戻す */
+/** random の元を差し替える。null で Math.random へ戻す */
 export function setRandomSource(f: (() => number) | null): void {
-  source = f ?? Math.random;
+  random = f ?? Math.random;
 }
 
 /* ---------- mulberry32 ---------- */
