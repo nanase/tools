@@ -1,0 +1,427 @@
+## scenes/場面の一覧
+{
+  DEF_ID: "xwalk",
+  GROUPS: [
+    ["town", "街・駅"],
+    ["home", "家"],
+    ["ride", "乗り物・道具"]
+  ],
+  ids: [
+    "xwalk",
+    "rail",
+    "gate",
+    "door",
+    "park",
+    "elev",
+    "vend",
+    "wash",
+    "oven",
+    "fan",
+    "turn",
+    "sw",
+    "cam"
+  ],
+  辞書の鍵: [
+    "xwalk",
+    "rail",
+    "gate",
+    "door",
+    "park",
+    "elev",
+    "vend",
+    "wash",
+    "oven",
+    "fan",
+    "turn",
+    "sw",
+    "cam"
+  ]
+}
+
+## scenes/xwalk の定義
+{
+  auto: "[[\"push\",2600],[\"push\",1500],[\"push\",13000]]",
+  css: "6789 chars sha 4c1c284a74d4 \".sc-xwalk{--sw-t:#dfdbd1;--sw-x:#cfcabe;--sw-y:#b7b0a2;--hg-t:#8fb86b;--hg-x:#74\"",
+  evs: "[{\"id\":\"push\",\"lb\":\"ボタンを押す\"}]",
+  head: {
+    g: "town",
+    ic: "168 chars sha 7bfc3fba35cd \"<rect x=\\\"6\\\" y=\\\"9\\\" width=\\\"20\\\" height=\\\"9\\\" rx=\\\"3\\\"/><circle cx=\\\"11\\\" cy=\\\"13.5\\\" r=\\\"2\\\"/\"",
+    name: "押しボタン式信号機",
+    vb: "0 0 460 300"
+  },
+  states: ["{\"id\":\"cg\",\"nm\":\"車 青\",\"x\":80,\"y\":122}", "{\"id\":\"cw\",\"nm\":\"待ち\",\"x\":230,\"y\":52}", "{\"id\":\"cy\",\"nm\":\"車 黄\",\"x\":380,\"y\":122}", "{\"id\":\"pg\",\"nm\":\"歩行者\\n青\",\"x\":330,\"y\":250}", "{\"id\":\"pf\",\"nm\":\"歩行者\\n点滅\",\"x\":130,\"y\":250}"],
+  tr: ["[\"cg\",{\"ev\":\"push\"},\"cw\",{\"lb\":\"押す\",\"b\":-18}]", "[\"cw\",{\"after\":2500},\"cy\",{\"lb\":\"2.5 秒\",\"b\":-18}]", "[\"cy\",{\"after\":2000},\"pg\",{\"lb\":\"2 秒\",\"b\":-14}]", "[\"pg\",{\"after\":5000},\"pf\",{\"lb\":\"5 秒\",\"b\":-14}]", "[\"pf\",{\"after\":3000},\"cg\",{\"lb\":\"3 秒\",\"b\":-14}]"],
+  動き: "undefined function function"
+}
+
+## scenes/rail の定義
+{
+  auto: "[[\"come\",1500],[\"come\",1200],[\"pass\",6200],[\"come\",1000],[\"pass\",7600],[\"pass\",1500],[\"come\",3500]]",
+  css: "5833 chars sha 2f4d8cb8535d \".sc-rail{--hg-t:#8fb86b;--hg-x:#74a052;--hg-y:#5c8541;--wl-t:#efe9dc;--wl-x:#ddd\"",
+  evs: "[{\"id\":\"come\",\"lb\":\"電車が近づく\"},{\"id\":\"pass\",\"lb\":\"電車が通り過ぎる\"}]",
+  head: {
+    g: "town",
+    ic: "103 chars sha f865fc313d3a \"<path d=\\\"M8 6L24 18M24 6L8 18M16 12v16\\\"/><circle cx=\\\"11\\\" cy=\\\"22\\\" r=\\\"2\\\"/><circle \"",
+    name: "踏切",
+    vb: "0 0 460 300"
+  },
+  states: ["{\"id\":\"op\",\"nm\":\"開\",\"x\":90,\"y\":80}", "{\"id\":\"al\",\"nm\":\"警報\",\"x\":370,\"y\":80}", "{\"id\":\"cl\",\"nm\":\"閉\",\"x\":370,\"y\":225}", "{\"id\":\"up\",\"nm\":\"遮断機\\n上昇\",\"x\":90,\"y\":225}"],
+  tr: ["[\"op\",{\"ev\":\"come\"},\"al\",{\"lb\":\"電車が近づく\"}]", "[\"al\",{\"after\":3000},\"cl\",{\"lb\":\"3 秒\",\"side\":1}]", "[\"cl\",{\"ev\":\"pass\"},\"up\",{\"lb\":\"電車が通り過ぎる\"}]", "[\"up\",{\"after\":2000},\"op\",{\"lb\":\"2 秒\",\"side\":1}]", "[\"up\",{\"ev\":\"come\"},\"al\",{\"lb\":\"次の電車が近づく\",\"b\":-10}]"],
+  動き: "function undefined function"
+}
+
+## scenes/gate の定義
+{
+  auto: "[[\"touch\",1000],[\"touch\",900],[\"pass\",1500],[\"back\",2400],[\"pass\",1200],[\"back\",2400],[\"touch\",1100],[\"pass\",2600],[\"touch\",2600],[\"pass\",7600]]",
+  css: "4929 chars sha 0a070b671b23 \".sc-gate{--cb-t:#eceae4;--cb-x:#d6d3cb;--cb-y:#bdb9af;--ct-t:#59636d;--ct-x:#4a5\"",
+  evs: "[{\"id\":\"touch\",\"lb\":\"タッチ\"},{\"id\":\"pass\",\"lb\":\"通る\"},{\"id\":\"back\",\"lb\":\"戻る\"}]",
+  head: {
+    g: "town",
+    ic: "126 chars sha 0e80d04c6847 \"<rect x=\\\"4\\\" y=\\\"8\\\" width=\\\"8\\\" height=\\\"18\\\" rx=\\\"2\\\"/><rect x=\\\"20\\\" y=\\\"8\\\" width=\\\"8\\\" hei\"",
+    name: "駅の改札",
+    vb: "0 0 450 300"
+  },
+  states: ["{\"id\":\"g0\",\"nm\":\"待機\",\"x\":85,\"y\":150}", "{\"id\":\"g1\",\"nm\":\"通行可\",\"x\":310,\"y\":62}", "{\"id\":\"g2\",\"nm\":\"通行\\n止め\",\"x\":310,\"y\":238}"],
+  tr: ["[\"g0\",{\"ev\":\"touch\"},\"g1\",{\"lb\":\"タッチ\",\"b\":-16}]", "[\"g1\",{\"ev\":\"pass\"},\"g0\",{\"lb\":\"通る\",\"b\":-12,\"ly\":-8}]", "[\"g0\",{\"ev\":\"pass\"},\"g2\",{\"lb\":\"タッチせずに通る\",\"b\":40}]", "[\"g2\",{\"ev\":\"back\"},\"g0\",{\"lb\":\"戻る\",\"b\":12,\"ly\":8}]", "[\"g1\",{\"after\":6000},\"g0\",{\"lb\":\"6 秒\",\"b\":80}]"],
+  動き: "function function function"
+}
+
+## scenes/door の定義
+{
+  auto: "[[\"sense\",1500],[\"sense\",500],[\"sense\",2000],[\"sense\",4200],[\"sense\",7000]]",
+  css: "3244 chars sha a6b119687e07 \".sc-door{--bd-t:#d6d0c3;--bd-x:#c9c2b3;--bd-y:#bcb4a3;--mt-t:#c3c8cc;--mt-x:#a9a\"",
+  evs: "[{\"id\":\"sense\",\"lb\":\"人が来る\"}]",
+  head: {
+    g: "town",
+    ic: "127 chars sha 934e6926aec5 \"<rect x=\\\"5\\\" y=\\\"5\\\" width=\\\"22\\\" height=\\\"23\\\" rx=\\\"1\\\"/><path d=\\\"M16 5v23M9 16h4M23 16h\"",
+    name: "自動ドア",
+    vb: "0 0 470 300"
+  },
+  states: ["{\"id\":\"cl\",\"nm\":\"閉\",\"x\":70,\"y\":150}", "{\"id\":\"op\",\"nm\":\"開く\\n途中\",\"x\":205,\"y\":58}", "{\"id\":\"on\",\"nm\":\"開\",\"x\":340,\"y\":150}", "{\"id\":\"cs\",\"nm\":\"閉まる\\n途中\",\"x\":205,\"y\":242}"],
+  tr: ["[\"cl\",{\"ev\":\"sense\"},\"op\",{\"lb\":\"人が来る\",\"b\":-18}]", "[\"op\",{\"after\":1000},\"on\",{\"lb\":\"1 秒\",\"b\":-18}]", "[\"on\",{\"ev\":\"sense\"},\"on\",{\"lb\":\"人が来る\",\"la\":-50}]", "[\"on\",{\"after\":3000},\"cs\",{\"lb\":\"3 秒\",\"b\":-18}]", "[\"cs\",{\"after\":1000},\"cl\",{\"lb\":\"1 秒\",\"b\":-18}]", "[\"cs\",{\"ev\":\"sense\"},\"op\",{\"lb\":\"人が来る\",\"side\":1}]"],
+  動き: "function function function"
+}
+
+## scenes/park の定義
+{
+  auto: "[[\"car\",1500],[\"pass\",1600],[\"take\",1200],[\"pass\",2000],[\"take\",1500],[\"car\",2500],[\"take\",1500],[\"pass\",1800],[\"car\",5000]]",
+  css: "5599 chars sha 2561316d9c83 \".sc-park{--sw-t:#dfdbd1;--sw-x:#cfcabe;--sw-y:#b7b0a2;--hg-t:#8fb86b;--hg-x:#74a\"",
+  evs: "[{\"id\":\"car\",\"lb\":\"車が来る\"},{\"id\":\"take\",\"lb\":\"券を取る\"},{\"id\":\"pass\",\"lb\":\"車が通る\"}]",
+  head: {
+    g: "town",
+    ic: "89 chars sha b62d96bee2d6 \"<rect x=\\\"4\\\" y=\\\"12\\\" width=\\\"7\\\" height=\\\"15\\\" rx=\\\"1\\\"/><path d=\\\"M11 18h17\\\"/><path d=\\\"M\"",
+    name: "駐車場のゲート",
+    vb: "0 0 460 300"
+  },
+  states: ["{\"id\":\"wt\",\"nm\":\"待機\",\"x\":80,\"y\":150}", "{\"id\":\"tk\",\"nm\":\"発券\",\"x\":230,\"y\":58}", "{\"id\":\"op\",\"nm\":\"開\",\"x\":380,\"y\":150}", "{\"id\":\"dn\",\"nm\":\"閉まる\\n途中\",\"x\":230,\"y\":242}"],
+  tr: ["[\"wt\",{\"ev\":\"car\"},\"tk\",{\"lb\":\"車が来る\",\"b\":-18}]", "[\"tk\",{\"ev\":\"take\"},\"op\",{\"lb\":\"券を取る\",\"b\":-18}]", "[\"op\",{\"ev\":\"pass\"},\"dn\",{\"lb\":\"車が通る\",\"b\":-18}]", "[\"dn\",{\"after\":2000},\"wt\",{\"lb\":\"2 秒\",\"b\":-18}]"],
+  動き: "function function function"
+}
+
+## scenes/elev の定義
+{
+  auto: "[[\"b2\",1800],[\"b1\",1000],[\"b2\",900],[\"b1\",3200],[\"b1\",3500],[\"b2\",1400],[\"b2\",3600]]",
+  css: "4409 chars sha 458c05a4fdd2 \".sc-elev{--sh-t:#c9c4ba;--sh-x:#b5afa3;--sh-y:#a39d90;--ct-t:#efe9dc;--ct-x:#e2d\"",
+  evs: "[{\"id\":\"b1\",\"lb\":\"1 階を押す\"},{\"id\":\"b2\",\"lb\":\"2 階を押す\"}]",
+  head: {
+    g: "town",
+    ic: "91 chars sha 2b3bb34b0e68 \"<rect x=\\\"7\\\" y=\\\"4\\\" width=\\\"18\\\" height=\\\"24\\\" rx=\\\"2\\\"/><path d=\\\"M12 13l4-5l4 5zM12 19l\"",
+    name: "エレベータ",
+    vb: "0 0 460 300"
+  },
+  states: ["{\"id\":\"f1\",\"nm\":\"1 階\",\"x\":80,\"y\":150}", "{\"id\":\"up\",\"nm\":\"上昇\",\"x\":230,\"y\":58}", "{\"id\":\"f2\",\"nm\":\"2 階\",\"x\":380,\"y\":150}", "{\"id\":\"dn\",\"nm\":\"下降\",\"x\":230,\"y\":242}"],
+  tr: ["[\"f1\",{\"ev\":\"b2\"},\"up\",{\"lb\":\"2 階を押す\",\"b\":-18}]", "[\"up\",{\"after\":2500},\"f2\",{\"lb\":\"2.5 秒\",\"b\":-18}]", "[\"f2\",{\"ev\":\"b1\"},\"dn\",{\"lb\":\"1 階を押す\",\"b\":-18}]", "[\"dn\",{\"after\":2500},\"f1\",{\"lb\":\"2.5 秒\",\"b\":-18}]"],
+  動き: "function function function"
+}
+
+## scenes/vend の定義
+{
+  auto: "[[\"ret\",1300],[\"c100\",1300],[\"c50\",1500],[\"c50\",2600],[\"c50\",1200],[\"c50\",1200],[\"c100\",2600],[\"c100\",1200],[\"c50\",2800],[\"ret\",1500]]",
+  css: "4882 chars sha 9da1a6d73d14 \".sc-vend{--sw-t:#dfdbd1;--sw-x:#cfcabe;--sw-y:#b7b0a2;--wl-t:#d9dad5;--wl-x:#c4c\"",
+  evs: "[{\"id\":\"c50\",\"lb\":\"50 円を入れる\"},{\"id\":\"c100\",\"lb\":\"100 円を入れる\"},{\"id\":\"ret\",\"lb\":\"返却\"}]",
+  head: {
+    g: "town",
+    ic: "119 chars sha 1b05a3f15157 \"<rect x=\\\"7\\\" y=\\\"4\\\" width=\\\"18\\\" height=\\\"24\\\" rx=\\\"2\\\"/><rect x=\\\"10\\\" y=\\\"7\\\" width=\\\"12\\\" h\"",
+    name: "自動販売機",
+    vb: "0 0 478 300"
+  },
+  states: ["{\"id\":\"v0\",\"nm\":\"0 円\",\"x\":48,\"y\":135}", "{\"id\":\"v1\",\"nm\":\"50 円\",\"x\":175,\"y\":135}", "{\"id\":\"v2\",\"nm\":\"100 円\",\"x\":302,\"y\":135}", "{\"id\":\"vo\",\"nm\":\"缶を\\n出す\",\"x\":429,\"y\":135}"],
+  tr: ["[\"v0\",{\"ev\":\"c50\"},\"v1\",{\"lb\":\"50 円\"}]", "[\"v1\",{\"ev\":\"c50\"},\"v2\",{\"lb\":\"50 円\"}]", "[\"v2\",{\"ev\":\"c50\"},\"vo\",{\"lb\":\"50/100\",\"ly\":-4}]", "[\"v2\",{\"ev\":\"c100\"},\"vo\",{\"hide\":1,\"as\":2,\"change\":1}]", "[\"v0\",{\"ev\":\"c100\"},\"v2\",{\"lb\":\"100 円\",\"b\":-100}]", "[\"v1\",{\"ev\":\"c100\"},\"vo\",{\"lb\":\"100 円\",\"b\":-170}]", "[\"v1\",{\"ev\":\"ret\"},\"v0\",{\"lb\":\"返却\",\"b\":-76}]", "[\"v2\",{\"ev\":\"ret\"},\"v0\",{\"lb\":\"返却\",\"b\":-150}]", "[\"vo\",{\"after\":1600},\"v0\",{\"lb\":\"1.6 秒\",\"b\":-236}]"],
+  動き: "undefined function function"
+}
+
+## scenes/wash の定義
+{
+  auto: "[[\"lid\",1200],[\"start\",1200],[\"start\",1500],[\"lid\",2500],[\"lid\",10000],[\"start\",2500]]",
+  css: "4136 chars sha 06df5128ac5a \".sc-wash{--ap-t:#f7f7f4;--ap-x:#e2e2dd;--ap-y:#c7c8c3;--pn-t:#dfe2e2;--pn-x:#c9c\"",
+  evs: "[{\"id\":\"start\",\"lb\":\"スタート\"},{\"id\":\"lid\",\"lb\":\"ふたを開ける\"}]",
+  head: {
+    g: "home",
+    ic: "98 chars sha a631878ee8de \"<rect x=\\\"5\\\" y=\\\"4\\\" width=\\\"22\\\" height=\\\"24\\\" rx=\\\"2\\\"/><circle cx=\\\"16\\\" cy=\\\"18\\\" r=\\\"6\\\"/>\"",
+    name: "洗濯機",
+    vb: "0 0 460 300"
+  },
+  states: ["{\"id\":\"w0\",\"nm\":\"待機\",\"x\":80,\"y\":85}", "{\"id\":\"w1\",\"nm\":\"給水\",\"x\":230,\"y\":50}", "{\"id\":\"w2\",\"nm\":\"洗い\",\"x\":380,\"y\":85}", "{\"id\":\"w3\",\"nm\":\"すすぎ\",\"x\":380,\"y\":215}", "{\"id\":\"w4\",\"nm\":\"脱水\",\"x\":230,\"y\":250}", "{\"id\":\"w5\",\"nm\":\"終了\",\"x\":80,\"y\":215}"],
+  tr: ["[\"w0\",{\"ev\":\"start\"},\"w1\",{\"lb\":\"スタート\",\"b\":-14}]", "[\"w1\",{\"after\":2000},\"w2\",{\"lb\":\"2 秒\",\"b\":-14}]", "[\"w2\",{\"after\":3000},\"w3\",{\"lb\":\"3 秒\",\"b\":-14}]", "[\"w3\",{\"after\":3000},\"w4\",{\"lb\":\"3 秒\",\"b\":-14}]", "[\"w4\",{\"after\":3000},\"w5\",{\"lb\":\"3 秒\",\"b\":-14}]", "[\"w5\",{\"ev\":\"lid\"},\"w0\",{\"lb\":\"ふたを開ける\",\"b\":14}]"],
+  動き: "function function function"
+}
+
+## scenes/oven の定義
+{
+  auto: "[[\"start\",1200],[\"open\",1800],[\"start\",1200],[\"close\",1300],[\"start\",1000],[\"close\",5800],[\"open\",1200],[\"close\",2000],[\"open\",2200]]",
+  css: "4414 chars sha 939add018680 \".sc-oven{--mw-t:#f4f4f0;--mw-x:#dfdfd9;--mw-y:#c4c5bf;--ct-t:#d9c19a;--ct-x:#c9a\"",
+  evs: "[{\"id\":\"open\",\"lb\":\"扉を開ける\"},{\"id\":\"close\",\"lb\":\"扉を閉める\"},{\"id\":\"start\",\"lb\":\"スタート\"}]",
+  head: {
+    g: "home",
+    ic: "165 chars sha ef075b5baa3a \"<rect x=\\\"3\\\" y=\\\"8\\\" width=\\\"26\\\" height=\\\"17\\\" rx=\\\"2\\\"/><rect x=\\\"6\\\" y=\\\"11\\\" width=\\\"15\\\" h\"",
+    name: "電子レンジ",
+    vb: "0 0 460 300"
+  },
+  states: ["{\"id\":\"cl\",\"nm\":\"待機\",\"x\":90,\"y\":80}", "{\"id\":\"op\",\"nm\":\"扉 開\",\"x\":90,\"y\":228}", "{\"id\":\"ht\",\"nm\":\"加熱\",\"x\":370,\"y\":80}", "{\"id\":\"dn\",\"nm\":\"終了\",\"x\":370,\"y\":228}"],
+  tr: ["[\"cl\",{\"ev\":\"open\"},\"op\",{\"lb\":\"開ける\",\"b\":22}]", "[\"op\",{\"ev\":\"close\"},\"cl\",{\"lb\":\"閉める\",\"b\":22}]", "[\"cl\",{\"ev\":\"start\"},\"ht\",{\"lb\":\"スタート\"}]", "[\"ht\",{\"after\":4000},\"dn\",{\"lb\":\"4 秒\",\"side\":1}]", "[\"ht\",{\"ev\":\"open\"},\"op\",{\"lb\":\"開ける\",\"b\":0,\"lx\":-30,\"ly\":-14}]", "[\"dn\",{\"ev\":\"open\"},\"op\",{\"lb\":\"開ける\",\"side\":1}]"],
+  動き: "function function function"
+}
+
+## scenes/fan の定義
+{
+  auto: "[[\"off\",1200],[\"spd\",1200],[\"spd\",2200],[\"spd\",2200],[\"spd\",2200],[\"off\",2200],[\"off\",1400]]",
+  css: "3683 chars sha 6517efbb896d \".sc-fan{--fl-t:#dcc6a2;--fl-x:#c9b08a;--fl-y:#b39a74;--wl-t:#ece8df;--wl-x:#dfd9\"",
+  evs: "[{\"id\":\"spd\",\"lb\":\"風量\"},{\"id\":\"off\",\"lb\":\"切\"}]",
+  head: {
+    g: "home",
+    ic: "93 chars sha 48ecb1292325 \"<circle cx=\\\"16\\\" cy=\\\"13\\\" r=\\\"10\\\"/><path d=\\\"M16 13l-4-7M16 13l7 3M16 13l-3 8M16 23v\"",
+    name: "扇風機",
+    vb: "0 0 460 320"
+  },
+  states: ["{\"id\":\"off\",\"nm\":\"切\",\"x\":230,\"y\":165}", "{\"id\":\"lo\",\"nm\":\"弱\",\"x\":80,\"y\":65}", "{\"id\":\"md\",\"nm\":\"中\",\"x\":380,\"y\":65}", "{\"id\":\"hi\",\"nm\":\"強\",\"x\":230,\"y\":268}"],
+  tr: ["[\"off\",{\"ev\":\"spd\"},\"lo\",{\"lb\":\"風量\",\"b\":16}]", "[\"lo\",{\"ev\":\"spd\"},\"md\",{\"lb\":\"風量\",\"b\":-30}]", "[\"md\",{\"ev\":\"spd\"},\"hi\",{\"lb\":\"風量\",\"b\":-40}]", "[\"hi\",{\"ev\":\"spd\"},\"lo\",{\"lb\":\"風量\",\"b\":-40}]", "[\"lo\",{\"ev\":\"off\"},\"off\",{\"lb\":\"切\",\"b\":16}]", "[\"md\",{\"ev\":\"off\"},\"off\",{\"lb\":\"切\",\"b\":0,\"side\":1}]", "[\"hi\",{\"ev\":\"off\"},\"off\",{\"lb\":\"切\",\"b\":0,\"side\":-1}]"],
+  動き: "undefined function function"
+}
+
+## scenes/turn の定義
+{
+  auto: "[[\"left\",1200],[\"back\",2600],[\"back\",1200],[\"right\",1000],[\"left\",2500],[\"haz\",1500],[\"left\",2600],[\"haz\",1500],[\"haz\",1800],[\"back\",2400]]",
+  css: "5657 chars sha ec772b26e9c6 \".sc-turn{--sw-t:#dfdbd1;--sw-x:#cfcabe;--sw-y:#b7b0a2;--hg-t:#8fb86b;--hg-x:#74a\"",
+  evs: "[{\"id\":\"left\",\"lb\":\"レバー 左\"},{\"id\":\"right\",\"lb\":\"レバー 右\"},{\"id\":\"back\",\"lb\":\"戻す\"},{\"id\":\"haz\",\"lb\":\"ハザード\"}]",
+  head: {
+    g: "ride",
+    ic: "56 chars sha e481ca21ec41 \"<path d=\\\"M4 16l7-7v4h4v6h-4v4zM28 16l-7-7v4h-4v6h4v4z\\\"/>\"",
+    name: "ウインカーとハザード",
+    vb: "0 0 460 290"
+  },
+  states: ["{\"id\":\"off\",\"nm\":\"消灯\",\"x\":230,\"y\":175}", "{\"id\":\"L\",\"nm\":\"左\",\"x\":70,\"y\":175}", "{\"id\":\"R\",\"nm\":\"右\",\"x\":390,\"y\":175}", "{\"id\":\"hz\",\"nm\":\"ハザード\",\"x\":230,\"y\":50}"],
+  tr: ["[\"off\",{\"ev\":\"left\"},\"L\",{\"lb\":\"レバー 左\",\"b\":18}]", "[\"L\",{\"ev\":\"back\"},\"off\",{\"lb\":\"戻す\",\"b\":18}]", "[\"off\",{\"ev\":\"right\"},\"R\",{\"lb\":\"レバー 右\",\"b\":-18}]", "[\"R\",{\"ev\":\"back\"},\"off\",{\"lb\":\"戻す\",\"b\":-18}]", "[\"off\",{\"ev\":\"haz\"},\"hz\",{\"lb\":\"ハザード\",\"b\":18}]", "[\"hz\",{\"ev\":\"haz\"},\"off\",{\"lb\":\"ハザード\",\"b\":18}]", "[\"L\",{\"ev\":\"haz\"},\"hz\",{\"lb\":\"ハザード\",\"b\":-14}]", "[\"R\",{\"ev\":\"haz\"},\"hz\",{\"lb\":\"ハザード\",\"b\":14}]"],
+  動き: "undefined undefined function"
+}
+
+## scenes/sw の定義
+{
+  auto: "[[\"reset\",1200],[\"ss\",1200],[\"reset\",2400],[\"ss\",1400],[\"ss\",1500],[\"ss\",1500],[\"reset\",1600],[\"ss\",2000]]",
+  css: "2450 chars sha 37581b150867 \".sc-sw{--bd-t:#46505c;--bd-x:#363e48;--bd-y:#2a3139;--bt-t:#e3e6e8;--bt-x:#c0c6c\"",
+  evs: "[{\"id\":\"ss\",\"lb\":\"スタート・ストップ\"},{\"id\":\"reset\",\"lb\":\"リセット\"}]",
+  head: {
+    g: "ride",
+    ic: "67 chars sha 393d28e6436b \"<circle cx=\\\"16\\\" cy=\\\"18\\\" r=\\\"10\\\"/><path d=\\\"M16 18V12M13 4h6M16 4v4\\\"/>\"",
+    name: "ストップウォッチ",
+    vb: "0 0 450 300"
+  },
+  states: ["{\"id\":\"z0\",\"nm\":\"ゼロ\",\"x\":85,\"y\":150}", "{\"id\":\"run\",\"nm\":\"計測\",\"x\":360,\"y\":70}", "{\"id\":\"st\",\"nm\":\"停止\",\"x\":360,\"y\":230}"],
+  tr: ["[\"z0\",{\"ev\":\"ss\"},\"run\",{\"lb\":\"スタート\",\"b\":-20}]", "[\"run\",{\"ev\":\"ss\"},\"st\",{\"lb\":\"ストップ\",\"b\":-20}]", "[\"st\",{\"ev\":\"ss\"},\"run\",{\"lb\":\"スタート\",\"b\":-20}]", "[\"st\",{\"ev\":\"reset\"},\"z0\",{\"lb\":\"リセット\",\"b\":-20}]"],
+  動き: "undefined function function"
+}
+
+## scenes/cam の定義
+{
+  auto: "[[\"full\",1200],[\"half\",1200],[\"full\",1500],[\"half\",1800],[\"full\",300],[\"rel\",900],[\"half\",1500],[\"rel\",1600]]",
+  css: "3776 chars sha 7be1a3b57f35 \".sc-cam{--cb-t:#4b5157;--cb-x:#3a3f44;--cb-y:#2c3034;--cr-t:#3a3f44;--cr-x:#2c30\"",
+  evs: "[{\"id\":\"half\",\"lb\":\"半押し\"},{\"id\":\"full\",\"lb\":\"押し込む\"},{\"id\":\"rel\",\"lb\":\"離す\"}]",
+  head: {
+    g: "ride",
+    ic: "108 chars sha 9a19edbf1531 \"<rect x=\\\"3\\\" y=\\\"9\\\" width=\\\"26\\\" height=\\\"17\\\" rx=\\\"3\\\"/><circle cx=\\\"16\\\" cy=\\\"17.5\\\" r=\\\"5\\\"\"",
+    name: "カメラのシャッター",
+    vb: "0 0 460 300"
+  },
+  states: ["{\"id\":\"id\",\"nm\":\"待機\",\"x\":80,\"y\":150}", "{\"id\":\"af\",\"nm\":\"ピント\\n合わせ\",\"x\":230,\"y\":56}", "{\"id\":\"ok\",\"nm\":\"ピント\\n合った\",\"x\":380,\"y\":150}", "{\"id\":\"sh\",\"nm\":\"撮影\",\"x\":230,\"y\":244}"],
+  tr: ["[\"id\",{\"ev\":\"half\"},\"af\",{\"lb\":\"半押し\",\"b\":-22}]", "[\"af\",{\"after\":800},\"ok\",{\"lb\":\"0.8 秒\",\"b\":-22}]", "[\"af\",{\"ev\":\"rel\"},\"id\",{\"lb\":\"離す\",\"b\":-22}]", "[\"ok\",{\"ev\":\"rel\"},\"id\",{\"lb\":\"離す\",\"b\":0,\"side\":-1}]", "[\"ok\",{\"ev\":\"full\"},\"sh\",{\"lb\":\"押し込む\",\"b\":-22}]", "[\"sh\",{\"after\":600},\"id\",{\"lb\":\"0.6 秒\",\"b\":-22}]"],
+  動き: "function undefined function"
+}
+
+## scenes/onInput 全部の組
+{
+  cam: ["id 待機: 入力 [0 -1 -1] 時間 -1", "af ピント合わせ: 入力 [-1 -1 2] 時間 1", "ok ピント合った: 入力 [-1 4 3] 時間 -1", "sh 撮影: 入力 [-1 -1 -1] 時間 5"],
+  door: ["cl 閉: 入力 [0] 時間 -1", "op 開く途中: 入力 [-1] 時間 1", "on 開: 入力 [2] 時間 3", "cs 閉まる途中: 入力 [5] 時間 4"],
+  elev: ["f1 1 階: 入力 [-1 0] 時間 -1", "up 上昇: 入力 [-1 -1] 時間 1", "f2 2 階: 入力 [2 -1] 時間 -1", "dn 下降: 入力 [-1 -1] 時間 3"],
+  fan: ["off 切: 入力 [0 -1] 時間 -1", "lo 弱: 入力 [1 4] 時間 -1", "md 中: 入力 [2 5] 時間 -1", "hi 強: 入力 [3 6] 時間 -1"],
+  gate: ["g0 待機: 入力 [0 2 -1] 時間 -1", "g1 通行可: 入力 [-1 1 -1] 時間 4", "g2 通行止め: 入力 [-1 -1 3] 時間 -1"],
+  oven: ["cl 待機: 入力 [0 -1 2] 時間 -1", "op 扉 開: 入力 [-1 1 -1] 時間 -1", "ht 加熱: 入力 [4 -1 -1] 時間 3", "dn 終了: 入力 [5 -1 -1] 時間 -1"],
+  park: ["wt 待機: 入力 [0 -1 -1] 時間 -1", "tk 発券: 入力 [-1 1 -1] 時間 -1", "op 開: 入力 [-1 -1 2] 時間 -1", "dn 閉まる途中: 入力 [-1 -1 -1] 時間 3"],
+  rail: ["op 開: 入力 [0 -1] 時間 -1", "al 警報: 入力 [-1 -1] 時間 1", "cl 閉: 入力 [-1 2] 時間 -1", "up 遮断機上昇: 入力 [4 -1] 時間 3"],
+  sw: ["z0 ゼロ: 入力 [0 -1] 時間 -1", "run 計測: 入力 [1 -1] 時間 -1", "st 停止: 入力 [2 3] 時間 -1"],
+  turn: ["off 消灯: 入力 [0 2 -1 4] 時間 -1", "L 左: 入力 [-1 -1 1 6] 時間 -1", "R 右: 入力 [-1 -1 3 7] 時間 -1", "hz ハザード: 入力 [-1 -1 -1 5] 時間 -1"],
+  vend: ["v0 0 円: 入力 [0 4 -1] 時間 -1", "v1 50 円: 入力 [1 5 6] 時間 -1", "v2 100 円: 入力 [2 3 7] 時間 -1", "vo 缶を出す: 入力 [-1 -1 -1] 時間 8"],
+  wash: ["w0 待機: 入力 [0 -1] 時間 -1", "w1 給水: 入力 [-1 -1] 時間 1", "w2 洗い: 入力 [-1 -1] 時間 2", "w3 すすぎ: 入力 [-1 -1] 時間 3", "w4 脱水: 入力 [-1 -1] 時間 4", "w5 終了: 入力 [-1 5] 時間 -1"],
+  xwalk: ["cg 車 青: 入力 [0] 時間 -1", "cw 待ち: 入力 [-1] 時間 1", "cy 車 黄: 入力 [-1] 時間 2", "pg 歩行者青: 入力 [-1] 時間 3", "pf 歩行者点滅: 入力 [-1] 時間 4"]
+}
+
+## scenes/onInput 存在しない入力と状態
+{
+  入力: -1,
+  名前: "",
+  時間: -1,
+  状態: -1
+}
+
+## scenes/shownEdge
+{
+  cam: [0, 1, 2, 3, 4, 5],
+  door: [0, 1, 2, 3, 4, 5],
+  elev: [0, 1, 2, 3],
+  fan: [0, 1, 2, 3, 4, 5, 6],
+  gate: [0, 1, 2, 3, 4],
+  oven: [0, 1, 2, 3, 4, 5],
+  park: [0, 1, 2, 3],
+  rail: [0, 1, 2, 3, 4],
+  sw: [0, 1, 2, 3],
+  turn: [0, 1, 2, 3, 4, 5, 6, 7],
+  vend: [0, 1, 2, 2, 4, 5, 6, 7, 8],
+  wash: [0, 1, 2, 3, 4, 5],
+  xwalk: [0, 1, 2, 3, 4]
+}
+
+## scenes/svg 場面の絵
+{
+  cam: "15933 chars sha 5f1c94bb8b92 \"<defs><filter id=\\\"cam-bl\\\" x=\\\"-5%\\\" y=\\\"-5%\\\" width=\\\"110%\\\" height=\\\"110%\\\"><feGaussian\"",
+  door: "6901 chars sha 0ca531f8dd91 \"<rect class=\\\"bg\\\" width=\\\"480\\\" height=\\\"300\\\"/><path class=\\\"sw ft\\\" d=\\\"M720.8 -56L-27\"",
+  elev: "8368 chars sha a4dbb7a15e86 \"<rect class=\\\"cut\\\" width=\\\"480\\\" height=\\\"300\\\"/><g data-bld><path class=\\\"f1 ft\\\" d=\\\"M\"",
+  fan: "17853 chars sha 6400e2b46fd5 \"<rect class=\\\"fl ft\\\" width=\\\"480\\\" height=\\\"300\\\"/><line class=\\\"jt\\\" x1=\\\"-27\\\" y1=\\\"-21.\"",
+  gate: "21681 chars sha 6761b9a0cec9 \"<g data-st=\\\"g0\\\"><rect class=\\\"bg\\\" width=\\\"480\\\" height=\\\"300\\\"/><path class=\\\"fl\\\" d=\\\"M\"",
+  oven: "5672 chars sha 014720ce86c9 \"<defs><pattern id=\\\"oven-mesh\\\" width=\\\"0.009\\\" height=\\\"0.009\\\" patternUnits=\\\"userSpa\"",
+  park: "17606 chars sha 83ff78fa93fd \"<rect class=\\\"gr\\\" x=\\\"-20\\\" y=\\\"-20\\\" width=\\\"520\\\" height=\\\"340\\\"/><path class=\\\"rd\\\" d=\\\"M\"",
+  rail: "107505 chars sha e5572af3bd45 \"<rect class=\\\"gr\\\" x=\\\"-20\\\" y=\\\"-20\\\" width=\\\"520\\\" height=\\\"340\\\"/><path class=\\\"rd\\\" d=\\\"M\"",
+  sw: "12171 chars sha 9b071d4e5c2f \"<rect class=\\\"desk\\\" width=\\\"480\\\" height=\\\"300\\\"/><path class=\\\"grain\\\" d=\\\"M-328 300L-1\"",
+  turn: "15844 chars sha e137be3fc3a6 \"<rect class=\\\"gr\\\" width=\\\"480\\\" height=\\\"300\\\"/><path class=\\\"bd fy\\\" d=\\\"M2434.4 326L18\"",
+  vend: "17010 chars sha a1d4dd47c426 \"<rect class=\\\"gr\\\" width=\\\"480\\\" height=\\\"300\\\"/><path class=\\\"bd fy\\\" d=\\\"M1096.7 368L84\"",
+  wash: "10335 chars sha 5c98c36eb677 \"<rect class=\\\"wl fx\\\" width=\\\"480\\\" height=\\\"300\\\"/><path class=\\\"wl fy\\\" d=\\\"M0 0H190.9V\"",
+  xwalk: "29092 chars sha 38840affc44e \"<rect class=\\\"gr\\\" width=\\\"480\\\" height=\\\"300\\\"/><path class=\\\"bd fy\\\" d=\\\"M857.3 -358.5L\""
+}
+
+## diagram/R
+36
+
+## diagram/diagramSvg 場面ごと
+{
+  cam: "2372 chars sha d065a43d8d16 \"<svg class=\\\"sm-sd\\\" viewBox=\\\"0 0 460 300\\\" role=\\\"img\\\" aria-label=\\\"カメラのシャッターの状態遷移図\\\"\"",
+  door: "2377 chars sha ba625dd24a5c \"<svg class=\\\"sm-sd\\\" viewBox=\\\"0 0 470 300\\\" role=\\\"img\\\" aria-label=\\\"自動ドアの状態遷移図\\\"><def\"",
+  elev: "1924 chars sha ff564a5867b2 \"<svg class=\\\"sm-sd\\\" viewBox=\\\"0 0 460 300\\\" role=\\\"img\\\" aria-label=\\\"エレベータの状態遷移図\\\"><de\"",
+  fan: "2387 chars sha 45a8367dd7f2 \"<svg class=\\\"sm-sd\\\" viewBox=\\\"0 0 460 320\\\" role=\\\"img\\\" aria-label=\\\"扇風機の状態遷移図\\\"><defs\"",
+  gate: "1974 chars sha ee39eac4aa86 \"<svg class=\\\"sm-sd\\\" viewBox=\\\"0 0 450 300\\\" role=\\\"img\\\" aria-label=\\\"駅の改札の状態遷移図\\\"><def\"",
+  oven: "2212 chars sha 2ee2c7fa0f83 \"<svg class=\\\"sm-sd\\\" viewBox=\\\"0 0 460 300\\\" role=\\\"img\\\" aria-label=\\\"電子レンジの状態遷移図\\\"><de\"",
+  park: "1970 chars sha 00952f555aa4 \"<svg class=\\\"sm-sd\\\" viewBox=\\\"0 0 460 300\\\" role=\\\"img\\\" aria-label=\\\"駐車場のゲートの状態遷移図\\\"><\"",
+  rail: "2104 chars sha 60e900218c74 \"<svg class=\\\"sm-sd\\\" viewBox=\\\"0 0 460 300\\\" role=\\\"img\\\" aria-label=\\\"踏切の状態遷移図\\\"><defs>\"",
+  sw: "1745 chars sha 19be05fc91a0 \"<svg class=\\\"sm-sd\\\" viewBox=\\\"0 0 450 300\\\" role=\\\"img\\\" aria-label=\\\"ストップウォッチの状態遷移図\\\">\"",
+  turn: "2595 chars sha 871b98390ac3 \"<svg class=\\\"sm-sd\\\" viewBox=\\\"0 0 460 290\\\" role=\\\"img\\\" aria-label=\\\"ウインカーとハザードの状態遷移図\"",
+  vend: "2625 chars sha 0cfa7ac17b64 \"<svg class=\\\"sm-sd\\\" viewBox=\\\"0 0 478 300\\\" role=\\\"img\\\" aria-label=\\\"自動販売機の状態遷移図\\\"><de\"",
+  wash: "2585 chars sha 1f7b49f4ce86 \"<svg class=\\\"sm-sd\\\" viewBox=\\\"0 0 460 300\\\" role=\\\"img\\\" aria-label=\\\"洗濯機の状態遷移図\\\"><defs\"",
+  xwalk: "2377 chars sha 06d9828ff40b \"<svg class=\\\"sm-sd\\\" viewBox=\\\"0 0 460 300\\\" role=\\\"img\\\" aria-label=\\\"押しボタン式信号機の状態遷移図\\\"\""
+}
+
+## diagram/diagramSvg 洗濯機の全文
+[
+  "<svg class=\"sm-sd\" viewBox=\"0 0 460 300\" role=\"img\" aria-label=\"洗濯機の状態遷移図\">",
+  "<defs>",
+  "<marker id=\"sm-ah\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\">",
+  "<path d=\"M0 0L10 5L0 10Z\" class=\"ahp\"/>",
+  "</marker>",
+  "<marker id=\"sm-ahg\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\">",
+  "<path d=\"M0 0L10 5L0 10Z\" class=\"ahg\"/>",
+  "</marker>",
+  "</defs>",
+  "<g>",
+  "<path class=\"se\" data-e=\"0\" d=\"M113 70.7Q151.8 53.9 192 51.9\" marker-end=\"url(#sm-ah)\"/>",
+  "<path class=\"se tm\" data-e=\"1\" d=\"M266 51.8Q308.2 53.9 345.1 69.9\" marker-end=\"url(#sm-ah)\"/>",
+  "<path class=\"se tm\" data-e=\"2\" d=\"M387.6 120.2Q394 150 388 177.9\" marker-end=\"url(#sm-ah)\"/>",
+  "<path class=\"se tm\" data-e=\"3\" d=\"M347 229.3Q308.2 246.1 268 248.1\" marker-end=\"url(#sm-ah)\"/>",
+  "<path class=\"se tm\" data-e=\"4\" d=\"M194 248.2Q151.8 246.1 114.9 230.1\" marker-end=\"url(#sm-ah)\"/>",
+  "<path class=\"se\" data-e=\"5\" d=\"M87.6 179.8Q94 150 88 122.1\" marker-end=\"url(#sm-ah)\"/>",
+  "</g>",
+  "<g>",
+  "<text class=\"sel\" data-e=\"0\" x=\"147.4\" y=\"42.2\" text-anchor=\"middle\">スタート",
+  "</text>",
+  "<text class=\"sel\" data-e=\"1\" x=\"311\" y=\"44.8\" text-anchor=\"middle\">2 秒",
+  "</text>",
+  "<text class=\"sel\" data-e=\"2\" x=\"412.1\" y=\"154.5\" text-anchor=\"middle\">3 秒",
+  "</text>",
+  "<text class=\"sel\" data-e=\"3\" x=\"311.9\" y=\"265\" text-anchor=\"middle\">3 秒",
+  "</text>",
+  "<text class=\"sel\" data-e=\"4\" x=\"149\" y=\"265.2\" text-anchor=\"middle\">3 秒",
+  "</text>",
+  "<text class=\"sel\" data-e=\"5\" x=\"138.4\" y=\"155.5\" text-anchor=\"middle\">ふたを開ける",
+  "</text>",
+  "</g>",
+  "<g class=\"ss\" data-st=\"w0\" transform=\"translate(80 85)\">",
+  "<circle class=\"ssr\" r=\"41\"/>",
+  "<circle class=\"ssc\" r=\"36\"/>",
+  "<text class=\"ssn\" y=\"5\" text-anchor=\"middle\">待機",
+  "</text>",
+  "</g>",
+  "<g class=\"ss\" data-st=\"w1\" transform=\"translate(230 50)\">",
+  "<circle class=\"ssr\" r=\"41\"/>",
+  "<circle class=\"ssc\" r=\"36\"/>",
+  "<text class=\"ssn\" y=\"5\" text-anchor=\"middle\">給水",
+  "</text>",
+  "</g>",
+  "<g class=\"ss\" data-st=\"w2\" transform=\"translate(380 85)\">",
+  "<circle class=\"ssr\" r=\"41\"/>",
+  "<circle class=\"ssc\" r=\"36\"/>",
+  "<text class=\"ssn\" y=\"5\" text-anchor=\"middle\">洗い",
+  "</text>",
+  "</g>",
+  "<g class=\"ss\" data-st=\"w3\" transform=\"translate(380 215)\">",
+  "<circle class=\"ssr\" r=\"41\"/>",
+  "<circle class=\"ssc\" r=\"36\"/>",
+  "<text class=\"ssn\" y=\"5\" text-anchor=\"middle\">すすぎ",
+  "</text>",
+  "</g>",
+  "<g class=\"ss\" data-st=\"w4\" transform=\"translate(230 250)\">",
+  "<circle class=\"ssr\" r=\"41\"/>",
+  "<circle class=\"ssc\" r=\"36\"/>",
+  "<text class=\"ssn\" y=\"5\" text-anchor=\"middle\">脱水",
+  "</text>",
+  "</g>",
+  "<g class=\"ss\" data-st=\"w5\" transform=\"translate(80 215)\">",
+  "<circle class=\"ssr\" r=\"41\"/>",
+  "<circle class=\"ssc\" r=\"36\"/>",
+  "<text class=\"ssn\" y=\"5\" text-anchor=\"middle\">終了",
+  "</text>",
+  "</g>",
+  "<path class=\"tmr\" data-tmr d=\"\"/>",
+  "<text class=\"ncl\" data-nc text-anchor=\"middle\">変化なし",
+  "</text>",
+  "</svg>"
+]
+
+## diagram/diagramSvg 自分へ戻る矢印と描かない遷移
+"<svg class=\"sm-sd\" viewBox=\"0 0 460 300\" role=\"img\" aria-label=\"押しボタン式信号機の状態遷移図\"><defs><marker id=\"sm-ah\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0 0L10 5L0 10Z\" class=\"ahp\"/></marker><marker id=\"sm-ahg\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0 0L10 5L0 10Z\" class=\"ahg\"/></marker></defs><g><path class=\"se\" data-e=\"0\" d=\"M115.8 125.7C167.7 101.8 106.4 208.1 102.3 152.8\" marker-end=\"url(#sm-ah)\"/><path class=\"se\" data-e=\"1\" d=\"M65.3 89.1C18.7 56.1 141.3 56.1 95.5 87.3\" marker-end=\"url(#sm-ah)\"/><path class=\"se tm\" data-e=\"3\" d=\"M197.4 67.2Q155 87 114.4 105.9\" marker-end=\"url(#sm-ah)\"/><path class=\"se\" data-e=\"4\" d=\"M204.5 77.4Q167.7 114.2 117.8 118.6\" marker-end=\"url(#sm-ah)\"/></g><g><text class=\"sel\" data-e=\"0\" x=\"153.4\" y=\"165.6\" text-anchor=\"middle\">戻る</text><text class=\"sel\" data-e=\"3\" x=\"147\" y=\"73.7\" text-anchor=\"middle\">時間</text><text class=\"sel\" data-e=\"4\" x=\"172.9\" y=\"129.2\" text-anchor=\"middle\">曲げ</text></g><g class=\"ss\" data-st=\"cg\" transform=\"translate(80 122)\"><circle class=\"ssr\" r=\"41\"/><circle class=\"ssc\" r=\"36\"/><text class=\"ssn\" y=\"5\" text-anchor=\"middle\">車 青</text></g><g class=\"ss\" data-st=\"cw\" transform=\"translate(230 52)\"><circle class=\"ssr\" r=\"41\"/><circle class=\"ssc\" r=\"36\"/><text class=\"ssn\" y=\"5\" text-anchor=\"middle\">待ち</text></g><path class=\"tmr\" data-tmr d=\"\"/><text class=\"ncl\" data-nc text-anchor=\"middle\">変化なし</text></svg>"
+
+## diagram/ringPath
+["M100 35A45 45 0 1 1 100 35", "M100 35A45 45 0 1 1 55 80", "M100 35A45 45 0 0 1 100 125", "M100 35A45 45 0 0 1 145 80", "M100 35A45 45 0 0 1 100.3 35", "M100 35A45 45 0 0 1 100.3 35"]
+
+## view/部品 先頭と末尾の場面
+{
+  evButtons: ["<button type=\"button\" class=\"tg\" data-ev=\"push\">ボタンを押す</button>", "<button type=\"button\" class=\"tg\" data-ev=\"half\">半押し</button><button type=\"button\" class=\"tg\" data-ev=\"full\">押し込む</button><button type=\"button\" class=\"tg\" data-ev=\"rel\">離す</button>"],
+  icon: ["<svg class=\"sm-sic\" viewBox=\"0 0 32 32\" aria-hidden=\"true\"><rect x=\"6\" y=\"9\" width=\"20\" height=\"9\" rx=\"3\"/><circle cx=\"11\" cy=\"13.5\" r=\"2\"/><circle cx=\"16\" cy=\"13.5\" r=\"2\"/><circle cx=\"21\" cy=\"13.5\" r=\"2\"/><path d=\"M16 18v10\"/></svg>", "<svg class=\"sm-sic\" viewBox=\"0 0 32 32\" aria-hidden=\"true\"><rect x=\"3\" y=\"9\" width=\"26\" height=\"17\" rx=\"3\"/><circle cx=\"16\" cy=\"17.5\" r=\"5\"/><path d=\"M8 9l2-3h5l2 3\"/></svg>"],
+  pickerFace: ["<svg class=\"sm-sic\" viewBox=\"0 0 32 32\" aria-hidden=\"true\"><rect x=\"6\" y=\"9\" width=\"20\" height=\"9\" rx=\"3\"/><circle cx=\"11\" cy=\"13.5\" r=\"2\"/><circle cx=\"16\" cy=\"13.5\" r=\"2\"/><circle cx=\"21\" cy=\"13.5\" r=\"2\"/><path d=\"M16 18v10\"/></svg><span class=\"sm-pkt\"><small>街・駅</small><b>押しボタン式信号機</b></span><svg class=\"sm-pkv\" viewBox=\"0 0 12 12\" aria-hidden=\"true\"><path d=\"M2.5 4.5L6 8l3.5-3.5\"/></svg>", "<svg class=\"sm-sic\" viewBox=\"0 0 32 32\" aria-hidden=\"true\"><rect x=\"3\" y=\"9\" width=\"26\" height=\"17\" rx=\"3\"/><circle cx=\"16\" cy=\"17.5\" r=\"5\"/><path d=\"M8 9l2-3h5l2 3\"/></svg><span class=\"sm-pkt\"><small>乗り物・道具</small><b>カメラのシャッター</b></span><svg class=\"sm-pkv\" viewBox=\"0 0 12 12\" aria-hidden=\"true\"><path d=\"M2.5 4.5L6 8l3.5-3.5\"/></svg>"],
+  sceneSvg: ["29162 chars sha a9b79d60b186 \"<svg viewBox=\\\"0 0 480 300\\\" role=\\\"img\\\" aria-label=\\\"押しボタン式信号機の場面\\\"><rect class=\\\"gr\\\"\"", "16003 chars sha db96f45c92f5 \"<svg viewBox=\\\"0 0 480 300\\\" role=\\\"img\\\" aria-label=\\\"カメラのシャッターの場面\\\"><defs><filter id\""]
+}
+
+## view/menuHtml
+{
+  先頭が選択: "3808 chars sha 7f56f94d769b \"<div class=\\\"sm-mg\\\"><div class=\\\"sm-mh\\\">街・駅</div><div class=\\\"sm-mc\\\"><button type=\\\"\"",
+  末尾が選択: "3808 chars sha f5a4b43ffe07 \"<div class=\\\"sm-mg\\\"><div class=\\\"sm-mh\\\">街・駅</div><div class=\\\"sm-mc\\\"><button type=\\\"\""
+}
+
+## view/最長の名前
+{
+  LONGEST_EVENT: "100 円を入れる",
+  LONGEST_STATE: "ピント合わせ"
+}

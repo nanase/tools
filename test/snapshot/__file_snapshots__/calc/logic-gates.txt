@@ -1,0 +1,893 @@
+## circuits/GF 全ゲート
+{
+  and: "000->0 001->0 010->0 011->0 100->0 101->0 110->0 111->1",
+  nand: "000->1 001->1 010->1 011->1 100->1 101->1 110->1 111->0",
+  nor: "000->1 001->0 010->0 011->0 100->0 101->0 110->0 111->0",
+  not: "0->1 1->0",
+  or: "000->0 001->1 010->1 011->1 100->1 101->1 110->1 111->1",
+  xnor: "000->1 001->0 010->0 011->1 100->0 101->1 110->1 111->0",
+  xor: "000->0 001->1 010->1 011->0 100->1 101->0 110->0 111->1"
+}
+
+## circuits/GF 2 入力
+{
+  and: [0, 0, 0, 1],
+  nand: [1, 1, 1, 0],
+  nor: [1, 0, 0, 0],
+  or: [0, 1, 1, 1],
+  xnor: [1, 0, 0, 1],
+  xor: [0, 1, 1, 0]
+}
+
+## circuits/寸法 gh gw textW
+{
+  consts: {
+    BACK: 9,
+    PITCH: 16
+  },
+  gh: [28, 28, 32, 48, 64, 80],
+  gw: [
+    ["not", 32, true, false, false, true],
+    ["and", 44, false, false, false, true],
+    ["or", 44, false, true, false, true],
+    ["nand", 44, true, false, false, true],
+    ["nor", 44, true, true, false, true],
+    ["xor", 50, false, true, true, true],
+    ["xnor", 50, true, true, true, true]
+  ],
+  names: {
+    and: "AND",
+    nand: "NAND",
+    nor: "NOR",
+    not: "NOT",
+    or: "OR",
+    xnor: "XNOR",
+    xor: "XOR"
+  },
+  nodeTypes: [false, false, false],
+  textW: [
+    [0, 0],
+    [8, 10],
+    [80.5, 90.5],
+    [16, 20]
+  ]
+}
+
+## circuits/SAMPLES 一覧
+{
+  groups: [
+    ["basic", "基本ゲート"],
+    ["comb", "組み合わせ回路"],
+    ["seq", "順序回路"]
+  ],
+  same: true,
+  samples: [
+    ["not", "basic", "NOT", 3, "78380b872d", "false false - 0"],
+    ["and", "basic", "AND", 4, "efc36b9066", "false false - 0"],
+    ["or", "basic", "OR", 4, "4c20c377c7", "false false - 0"],
+    ["nand", "basic", "NAND", 4, "85808217be", "false false - 0"],
+    ["nor", "basic", "NOR", 4, "f514189001", "false false - 0"],
+    ["xor", "basic", "XOR", 4, "f9f09e4112", "false false - 0"],
+    ["xnor", "basic", "XNOR", 4, "f3f471a117", "false false - 0"],
+    ["ha", "comb", "半加算器", 6, "c159243ea0", "true false - 0"],
+    ["fa", "comb", "全加算器", 10, "355026d08a", "true false - 0"],
+    ["add2", "comb", "2 ビット加算器", 14, "1cf5a43c8d", "true false - 0"],
+    ["mux", "comb", "マルチプレクサ", 8, "a9f876043b", "false false - 0"],
+    ["dec", "comb", "デコーダ", 16, "e891e099f0", "true false - 0"],
+    ["cmp", "comb", "比較器", 14, "c27eb71d42", "false false - 0"],
+    ["par", "comb", "パリティ", 8, "0abb207639", "true false - 0"],
+    ["maj", "comb", "多数決回路", 8, "4d768bd9b7", "false false - 0"],
+    ["nandb", "comb", "NAND で作る基本ゲート", 10, "af46add1f8", "false false - 0"],
+    ["nandx", "comb", "NAND で作る XOR", 7, "1efc64519a", "false false - 0"],
+    ["xaon", "comb", "基本ゲートで作る XOR", 12, "167c0f1ae9", "false false - 0"],
+    ["norx", "comb", "NOR で作る XOR", 8, "5cf25870e3", "false false - 0"],
+    ["dem", "comb", "ド・モルガンの法則", 8, "ccfb508491", "false false - 0"],
+    ["haz", "comb", "ハザード", 8, "737e30b885", "false false - 0"],
+    ["sr", "seq", "SR ラッチ", 6, "bf871e7532", "false false - 4"],
+    ["srn", "seq", "SR ラッチ（NAND）", 6, "c1c3226f27", "false false - 4"],
+    ["gsr", "seq", "ゲート付き SR ラッチ", 9, "00cc5888bc", "false false - 5"],
+    ["dl", "seq", "D ラッチ", 9, "d7349abce3", "false false - 3"],
+    ["dff", "seq", "D フリップフロップ", 15, "388f66f6a1", "false false CLK 3"],
+    ["jk", "seq", "JK フリップフロップ", 20, "786fe28423", "false false CLK 5"],
+    ["tff", "seq", "T フリップフロップ", 16, "0841da5d22", "false false CLK 3"],
+    ["ring", "seq", "リングオシレータ", 5, "e8e3145013", "false true - 2"]
+  ]
+}
+
+## circuits/prep 全サンプル
+{
+  add2: "box -40,-4,496,258 depth 3 gates 7 io 4/3 segs 29 7a7ec08bd4 dots 6 7ff2e6154d",
+  and: "box -40,-4,298,80 depth 1 gates 1 io 2/1 segs 3 3f818663f3 dots 0 da39a3ee5e",
+  cmp: "box -40,-4,394,270 depth 2 gates 5 io 2/3 segs 23 eb8265c5b2 dots 4 f0f6871c77",
+  dec: "box -40,-4,376,320 depth 2 gates 6 io 2/4 segs 26 3cf4b61181 dots 6 7cb6131f7d",
+  dem: "box -40,-4,416,178 depth 2 gates 4 io 2/2 segs 12 db57a28f75 dots 2 32c33d35c3",
+  dff: "box -40,-4,736,232 depth null gates 10 io 2/2 segs 24 4fa6974e65 dots 8 0e06827968",
+  dl: "box -40,-4,516,150 depth null gates 5 io 2/2 segs 13 34480e1919 dots 4 eca5dbfac1",
+  fa: "box -40,-4,520.5,168 depth 3 gates 5 io 3/2 segs 20 6ef6bf4e55 dots 4 6c80fb8515",
+  gsr: "box -40,-4,516,150 depth null gates 4 io 3/2 segs 12 83b520c1e2 dots 3 22d0a46f5d",
+  ha: "box -40,-4,336.5,106 depth 1 gates 2 io 2/2 segs 10 d721e40923 dots 2 441b7a9331",
+  haz: "box -40,-4,428,148 depth 3 gates 4 io 3/1 segs 10 498cf1c018 dots 1 2e276ecf25",
+  jk: "box -40,-54,966,294 depth null gates 14 io 3/2 segs 31 c49cbbf6a6 dots 10 57860b4437",
+  maj: "box -40,-4,438,162 depth 2 gates 4 io 3/1 segs 16 253b94c269 dots 3 113666fd11",
+  mux: "box -40,-4,418,148 depth 3 gates 4 io 3/1 segs 10 578048b54a dots 1 e4783d27cd",
+  nand: "box -40,-4,298,80 depth 1 gates 1 io 2/1 segs 3 6d97284990 dots 0 da39a3ee5e",
+  nandb: "box -40,-4,444,170 depth 2 gates 5 io 2/3 segs 21 c5b7ec0e63 dots 6 7bb9b463ac",
+  nandx: "box -40,-4,478,128 depth 3 gates 4 io 2/1 segs 15 b1f3f0b079 dots 3 8d2d5f9c84",
+  nor: "box -40,-4,298,80 depth 1 gates 1 io 2/1 segs 3 bacbe133df dots 0 da39a3ee5e",
+  norx: "box -40,-4,568,128 depth 4 gates 5 io 2/1 segs 19 11fbecc3d4 dots 4 29a2ca5ce2",
+  not: "box -40,12,288,48 depth 1 gates 1 io 1/1 segs 2 3ef9dd1a21 dots 0 da39a3ee5e",
+  or: "box -40,-4,298,80 depth 1 gates 1 io 2/1 segs 3 adb096e836 dots 0 da39a3ee5e",
+  par: "box -40,-4,368,160 depth 2 gates 3 io 4/1 segs 7 282a637243 dots 0 da39a3ee5e",
+  ring: "box -40,-6,478,82 depth null gates 3 io 1/1 segs 5 97acc47dbc dots 1 bb62d768a3",
+  sr: "box -40,-4,356,148 depth null gates 2 io 2/2 segs 6 8f78150e80 dots 2 6f95f3176c",
+  srn: "box -40,-4,356,148 depth null gates 2 io 2/2 segs 6 d7d1027b8e dots 2 6f95f3176c",
+  tff: "box -40,-40,896,268 depth null gates 11 io 2/2 segs 26 87b2a0062b dots 9 5fad86c716",
+  xaon: "box -40,-4,448,230 depth 3 gates 5 io 2/1 segs 21 00af18cd9d dots 2 62df02f7ae",
+  xnor: "box -40,-4,298,80 depth 1 gates 1 io 2/1 segs 3 b39247cc79 dots 0 da39a3ee5e",
+  xor: "box -40,-4,298,80 depth 1 gates 1 io 2/1 segs 3 9ae3429208 dots 0 da39a3ee5e"
+}
+
+## circuits/prep 配線の道筋
+{
+  ha: {
+    box: [-40, -4, 336.5, 106],
+    dots: [
+      {
+        s: "A",
+        x: 60,
+        y: 20
+      },
+      {
+        s: "B",
+        x: 74,
+        y: 60
+      }
+    ],
+    segs: [
+      {
+        d: "M40 20H60",
+        s: "A"
+      },
+      {
+        d: "M60 20V68",
+        s: "A"
+      },
+      {
+        d: "M60 20H113.375",
+        s: "A"
+      },
+      {
+        d: "M60 68H110",
+        s: "A"
+      },
+      {
+        d: "M40 60H74",
+        s: "B"
+      },
+      {
+        d: "M74 36V84",
+        s: "B"
+      },
+      {
+        d: "M74 36H113.375",
+        s: "B"
+      },
+      {
+        d: "M74 84H110",
+        s: "B"
+      },
+      {
+        d: "M160 28H200",
+        s: "x"
+      },
+      {
+        d: "M154 76H200",
+        s: "a"
+      }
+    ]
+  },
+  sr: {
+    box: [-40, -4, 356, 148],
+    dots: [
+      {
+        s: "g2",
+        x: 200,
+        y: 112
+      },
+      {
+        s: "g1",
+        x: 190,
+        y: 28
+      }
+    ],
+    segs: [
+      {
+        d: "M40 20H123.375",
+        s: "R"
+      },
+      {
+        d: "M171 112H260",
+        s: "g2"
+      },
+      {
+        d: "M171 112L200 112L200 72L90 72L90 36L123.375 36",
+        s: "g2"
+      },
+      {
+        d: "M171 28H260",
+        s: "g1"
+      },
+      {
+        d: "M171 28L190 28L190 56L100 56L100 104L123.375 104",
+        s: "g1"
+      },
+      {
+        d: "M40 120H123.375",
+        s: "S"
+      }
+    ]
+  }
+}
+
+## circuits/outPin inPin
+[
+  {
+    id: "ha",
+    pins: [
+      {
+        ins: [],
+        n: "A",
+        out: [40, 20]
+      },
+      {
+        ins: [],
+        n: "B",
+        out: [40, 60]
+      },
+      {
+        ins: [
+          [113.375, 20],
+          [113.375, 36]
+        ],
+        n: "x",
+        out: [160, 28]
+      },
+      {
+        ins: [
+          [110, 68],
+          [110, 84]
+        ],
+        n: "a",
+        out: [154, 76]
+      },
+      {
+        ins: [
+          [200, 28]
+        ],
+        n: "S",
+        out: [200, 28]
+      },
+      {
+        ins: [
+          [200, 76]
+        ],
+        n: "C",
+        out: [200, 76]
+      }
+    ]
+  },
+  {
+    id: "sr",
+    pins: [
+      {
+        ins: [],
+        n: "R",
+        out: [40, 20]
+      },
+      {
+        ins: [],
+        n: "S",
+        out: [40, 120]
+      },
+      {
+        ins: [
+          [123.375, 20],
+          [123.375, 36]
+        ],
+        n: "g1",
+        out: [171, 28]
+      },
+      {
+        ins: [
+          [123.375, 104],
+          [123.375, 120]
+        ],
+        n: "g2",
+        out: [171, 112]
+      },
+      {
+        ins: [
+          [260, 28]
+        ],
+        n: "Q",
+        out: [260, 28]
+      },
+      {
+        ins: [
+          [260, 112]
+        ],
+        n: "¬Q",
+        out: [260, 112]
+      }
+    ]
+  },
+  {
+    id: "fa",
+    pins: [
+      {
+        ins: [],
+        n: "A",
+        out: [40, 20]
+      },
+      {
+        ins: [],
+        n: "B",
+        out: [40, 52]
+      },
+      {
+        ins: [],
+        n: "Cin",
+        out: [40, 140]
+      },
+      {
+        ins: [
+          [103.375, 20],
+          [103.375, 36]
+        ],
+        n: "x1",
+        out: [150, 28]
+      },
+      {
+        ins: [
+          [100, 76],
+          [100, 92]
+        ],
+        n: "a1",
+        out: [144, 84]
+      },
+      {
+        ins: [
+          [203.375, 36],
+          [203.375, 52]
+        ],
+        n: "x2",
+        out: [250, 44]
+      },
+      {
+        ins: [
+          [200, 108],
+          [200, 124]
+        ],
+        n: "a2",
+        out: [244, 116]
+      },
+      {
+        ins: [
+          [293.375, 92],
+          [293.375, 108]
+        ],
+        n: "r",
+        out: [334, 100]
+      },
+      {
+        ins: [
+          [360, 44]
+        ],
+        n: "S",
+        out: [360, 44]
+      },
+      {
+        ins: [
+          [360, 100]
+        ],
+        n: "Cout",
+        out: [360, 100]
+      }
+    ]
+  }
+]
+
+## circuits/prep 同じ結果を返す
+{
+  gates: ["x1", "a1", "x2", "a2", "r"],
+  same: true
+}
+
+## circuits/truthTable 基本ゲートと組み合わせ回路
+{
+  add2: {
+    ins: ["A0", "B0", "A1", "B1"],
+    outs: ["S0", "S1", "S2"],
+    rows: [
+      "0000->000 0 + 0 = 0",
+      "0001->010 0 + 2 = 2",
+      "0010->010 2 + 0 = 2",
+      "0011->001 2 + 2 = 4",
+      "0100->100 0 + 1 = 1",
+      "0101->110 0 + 3 = 3",
+      "0110->110 2 + 1 = 3",
+      "0111->101 2 + 3 = 5",
+      "1000->100 1 + 0 = 1",
+      "1001->110 1 + 2 = 3",
+      "1010->110 3 + 0 = 3",
+      "1011->101 3 + 2 = 5",
+      "1100->010 1 + 1 = 2",
+      "1101->001 1 + 3 = 4",
+      "1110->001 3 + 1 = 4",
+      "1111->011 3 + 3 = 6"
+    ]
+  },
+  and: {
+    ins: ["A", "B"],
+    outs: ["Y"],
+    rows: ["00->0", "01->0", "10->0", "11->1"]
+  },
+  cmp: {
+    ins: ["A", "B"],
+    outs: ["A>B", "A=B", "A<B"],
+    rows: ["00->010", "01->001", "10->100", "11->010"]
+  },
+  dec: {
+    ins: ["A1", "A0"],
+    outs: ["Y0", "Y1", "Y2", "Y3"],
+    rows: ["00->1000 番号 0 → Y0", "01->0100 番号 1 → Y1", "10->0010 番号 2 → Y2", "11->0001 番号 3 → Y3"]
+  },
+  dem: {
+    ins: ["A", "B"],
+    outs: ["Y1", "Y2"],
+    rows: ["00->11", "01->11", "10->11", "11->00"]
+  },
+  fa: {
+    ins: ["A", "B", "Cin"],
+    outs: ["S", "Cout"],
+    rows: ["000->00 0 + 0 + 0 = 00", "001->10 0 + 0 + 1 = 01", "010->10 0 + 1 + 0 = 01", "011->01 0 + 1 + 1 = 10", "100->10 1 + 0 + 0 = 01", "101->01 1 + 0 + 1 = 10", "110->01 1 + 1 + 0 = 10", "111->11 1 + 1 + 1 = 11"]
+  },
+  ha: {
+    ins: ["A", "B"],
+    outs: ["S", "C"],
+    rows: ["00->00 0 + 0 = 00", "01->10 0 + 1 = 01", "10->10 1 + 0 = 01", "11->01 1 + 1 = 10"]
+  },
+  haz: {
+    ins: ["A", "B", "C"],
+    outs: ["Y"],
+    rows: ["000->0", "001->1", "010->0", "011->1", "100->0", "101->0", "110->1", "111->1"]
+  },
+  maj: {
+    ins: ["A", "B", "C"],
+    outs: ["Y"],
+    rows: ["000->0", "001->0", "010->0", "011->1", "100->0", "101->1", "110->1", "111->1"]
+  },
+  mux: {
+    ins: ["A", "B", "S"],
+    outs: ["Y"],
+    rows: ["000->0", "001->0", "010->0", "011->1", "100->1", "101->0", "110->1", "111->1"]
+  },
+  nand: {
+    ins: ["A", "B"],
+    outs: ["Y"],
+    rows: ["00->1", "01->1", "10->1", "11->0"]
+  },
+  nandb: {
+    ins: ["A", "B"],
+    outs: ["¬A", "A+B", "A·B"],
+    rows: ["00->100", "01->110", "10->010", "11->011"]
+  },
+  nandx: {
+    ins: ["A", "B"],
+    outs: ["Y"],
+    rows: ["00->0", "01->1", "10->1", "11->0"]
+  },
+  nor: {
+    ins: ["A", "B"],
+    outs: ["Y"],
+    rows: ["00->1", "01->0", "10->0", "11->0"]
+  },
+  norx: {
+    ins: ["A", "B"],
+    outs: ["Y"],
+    rows: ["00->0", "01->1", "10->1", "11->0"]
+  },
+  not: {
+    ins: ["A"],
+    outs: ["Y"],
+    rows: ["0->1", "1->0"]
+  },
+  or: {
+    ins: ["A", "B"],
+    outs: ["Y"],
+    rows: ["00->0", "01->1", "10->1", "11->1"]
+  },
+  par: {
+    ins: ["D0", "D1", "D2", "D3"],
+    outs: ["P"],
+    rows: [
+      "0000->0 1 の数 0",
+      "0001->1 1 の数 1",
+      "0010->1 1 の数 1",
+      "0011->0 1 の数 2",
+      "0100->1 1 の数 1",
+      "0101->0 1 の数 2",
+      "0110->0 1 の数 2",
+      "0111->1 1 の数 3",
+      "1000->1 1 の数 1",
+      "1001->0 1 の数 2",
+      "1010->0 1 の数 2",
+      "1011->1 1 の数 3",
+      "1100->0 1 の数 2",
+      "1101->1 1 の数 3",
+      "1110->1 1 の数 3",
+      "1111->0 1 の数 4"
+    ]
+  },
+  xaon: {
+    ins: ["A", "B"],
+    outs: ["Y"],
+    rows: ["00->0", "01->1", "10->1", "11->0"]
+  },
+  xnor: {
+    ins: ["A", "B"],
+    outs: ["Y"],
+    rows: ["00->1", "01->0", "10->0", "11->1"]
+  },
+  xor: {
+    ins: ["A", "B"],
+    outs: ["Y"],
+    rows: ["00->0", "01->1", "10->1", "11->0"]
+  }
+}
+
+## circuits/makeSim 入力を順に切り替える
+{
+  add2: ["A0=1 100 100 100", "B1=1 100 110 110", "A1=1 110 101 101", "B0=1 001 011 011", "B0=0 111 101 101", "A0=0 001 001 001", "B1=0 001 010 010", "A1=0 010 000 000", "A1=1 000 010 010", "B0=1 110 110 110"],
+  and: ["A=1 0 0 0", "B=1 1 1 1", "A=0 0 0 0", "B=0 0 0 0", "B=1 0 0 0", "A=1 1 1 1", "B=0 0 0 0", "A=0 0 0 0", "A=1 0 0 0", "B=1 1 1 1"],
+  cmp: ["A=1 100 100 100", "B=1 110 010 010", "A=0 000 001 001", "B=0 010 010 010", "B=1 001 001 001", "A=1 011 010 010", "B=0 000 100 100", "A=0 010 010 010", "A=1 100 100 100", "B=1 110 010 010"],
+  dec: ["A1=1 1010 0010 0010", "A0=1 0011 0001 0001", "A1=0 0000 0100 0100", "A0=0 0000 1000 1000", "A0=1 1100 0100 0100", "A1=1 0101 0001 0001", "A0=0 0000 0010 0010", "A1=0 0000 1000 1000", "A1=1 1010 0010 0010", "A0=1 0011 0001 0001"],
+  dem: ["A=1 11 11 11", "B=1 01 00 00", "A=0 10 11 11", "B=0 11 11 11", "B=1 11 11 11", "A=1 01 00 00", "B=0 10 11 11", "A=0 11 11 11", "A=1 11 11 11", "B=1 01 00 00"],
+  dff: ["D=1 01 01 01", "CLK=1 01 00 10", "D=0 10 10 10", "CLK=0 10 10 10", "CLK=1 10 10 00", "D=1 01 01 01", "CLK=0 01 01 01", "D=0 01 01 01", "D=1 01 01 01", "CLK=1 01 00 10"],
+  dl: ["D=1 01 01 01", "E=1 01 00 10", "D=0 10 10 00", "E=0 01 01 01", "E=1 01 01 01", "D=1 01 00 10", "E=0 10 10 10", "D=0 10 10 10", "D=1 10 10 10", "E=1 10 10 10"],
+  fa: ["A=1 00 10 10", "A=0 10 00 00", "A=1 00 10 10", "A=0 10 00 00", "B=1 00 10 10", "B=0 10 00 00", "B=1 00 10 10", "B=0 10 00 00", "Cin=1 10 10 10", "Cin=0 00 00 00"],
+  gsr: ["R=1 01 01 01", "R=0 01 01 01", "R=1 01 01 01", "R=0 01 01 01", "E=1 01 01 01", "E=0 01 01 01", "E=1 01 01 01", "E=0 01 01 01", "S=1 01 01 01", "S=0 01 01 01"],
+  ha: ["A=1 10 10 10", "B=1 01 01 01", "A=0 10 10 10", "B=0 00 00 00", "B=1 10 10 10", "A=1 01 01 01", "B=0 10 10 10", "A=0 00 00 00", "A=1 10 10 10", "B=1 01 01 01"],
+  haz: ["A=1 0 0 0", "A=0 0 0 0", "A=1 0 0 0", "A=0 0 0 0", "B=1 0 0 0", "B=0 0 0 0", "B=1 0 0 0", "B=0 0 0 0", "C=1 0 1 1", "C=0 1 0 0"],
+  jk: ["J=1 01 01 01", "J=0 01 01 01", "J=1 01 01 01", "J=0 01 01 01", "K=1 01 01 01", "K=0 01 01 01", "K=1 01 01 01", "K=0 01 01 01", "CLK=1 01 01 01", "CLK=0 01 01 01"],
+  maj: ["A=1 0 0 0", "A=0 0 0 0", "A=1 0 0 0", "A=0 0 0 0", "B=1 0 0 0", "B=0 0 0 0", "B=1 0 0 0", "B=0 0 0 0", "C=1 0 0 0", "C=0 0 0 0"],
+  mux: ["A=1 0 1 1", "A=0 1 0 0", "A=1 0 1 1", "A=0 1 0 0", "B=1 0 0 0", "B=0 0 0 0", "B=1 0 0 0", "B=0 0 0 0", "S=1 0 0 0", "S=0 0 0 0"],
+  nand: ["A=1 1 1 1", "B=1 0 0 0", "A=0 1 1 1", "B=0 1 1 1", "B=1 1 1 1", "A=1 0 0 0", "B=0 1 1 1", "A=0 1 1 1", "A=1 1 1 1", "B=1 0 0 0"],
+  nandb: ["A=1 000 010 010", "B=1 010 011 011", "A=0 111 110 110", "B=0 110 100 100", "B=1 100 110 110", "A=1 010 011 011", "B=0 011 010 010", "A=0 110 100 100", "A=1 000 010 010", "B=1 010 011 011"],
+  nandx: ["A=1 0 1 1", "B=1 1 1 0", "A=0 0 0 1", "B=0 1 0 0", "B=1 0 1 1", "A=1 1 1 0", "B=0 0 0 1", "A=0 1 0 0", "A=1 0 1 1", "B=1 1 1 0"],
+  nor: ["A=1 0 0 0", "B=1 0 0 0", "A=0 0 0 0", "B=0 1 1 1", "B=1 0 0 0", "A=1 0 0 0", "B=0 0 0 0", "A=0 1 1 1", "A=1 0 0 0", "B=1 0 0 0"],
+  norx: ["A=1 0 0 0", "B=1 1 1 0", "A=0 0 0 1", "B=0 1 1 1", "B=1 0 0 0", "A=1 1 1 0", "B=0 0 0 1", "A=0 1 1 1", "A=1 0 0 0", "B=1 1 1 0"],
+  not: ["A=1 0 0 0", "A=0 1 1 1", "A=1 0 0 0", "A=0 1 1 1", "A=1 0 0 0", "A=0 1 1 1", "A=1 0 0 0", "A=0 1 1 1", "A=1 0 0 0", "A=0 1 1 1"],
+  or: ["A=1 1 1 1", "B=1 1 1 1", "A=0 1 1 1", "B=0 0 0 0", "B=1 1 1 1", "A=1 1 1 1", "B=0 1 1 1", "A=0 0 0 0", "A=1 1 1 1", "B=1 1 1 1"],
+  par: ["D0=1 0 1 1", "D3=1 1 0 0", "D2=1 0 1 1", "D1=1 1 0 0", "D1=0 0 1 1", "D0=0 1 0 0", "D3=0 0 1 1", "D2=0 1 0 0", "D2=1 0 1 1", "D1=1 1 0 0"],
+  ring: ["EN=1 1 1 0", "EN=0 0 0 1", "EN=1 1 1 0", "EN=0 0 0 1", "EN=1 1 1 0", "EN=0 0 0 1", "EN=1 1 1 0", "EN=0 0 0 1", "EN=1 1 1 0", "EN=0 0 0 1"],
+  sr: ["R=1 01 01 01", "S=1 00 00 00", "R=0 10 10 10", "S=0 10 10 10", "S=1 10 10 10", "R=1 00 00 00", "S=0 01 01 01", "R=0 01 01 01", "R=1 01 01 01", "S=1 00 00 00"],
+  srn: ["¬S=0 11 10 10", "¬R=0 11 11 11", "¬S=1 01 01 01", "¬R=1 01 01 01", "¬R=0 01 01 01", "¬S=0 11 11 11", "¬R=1 10 10 10", "¬S=1 10 10 10", "¬S=0 10 10 10", "¬R=0 11 11 11"],
+  tff: ["T=1 01 01 01", "CLK=1 01 01 00", "T=0 10 10 10", "CLK=0 10 10 10", "CLK=1 10 10 10", "T=1 10 10 10", "CLK=0 10 10 10", "T=0 10 10 10", "T=1 10 10 10", "CLK=1 10 10 10"],
+  xaon: ["A=1 0 1 1", "B=1 1 1 0", "A=0 0 0 1", "B=0 1 0 0", "B=1 0 1 1", "A=1 1 1 0", "B=0 0 0 1", "A=0 1 0 0", "A=1 0 1 1", "B=1 1 1 0"],
+  xnor: ["A=1 0 0 0", "B=1 1 1 1", "A=0 0 0 0", "B=0 1 1 1", "B=1 0 0 0", "A=1 1 1 1", "B=0 0 0 0", "A=0 1 1 1", "A=1 0 0 0", "B=1 1 1 1"],
+  xor: ["A=1 1 1 1", "B=1 0 0 0", "A=0 1 1 1", "B=0 0 0 0", "B=1 1 1 1", "A=1 0 0 0", "B=0 1 1 1", "A=0 0 0 0", "A=1 1 1 1", "B=1 0 0 0"]
+}
+
+## circuits/makeSim 初期状態と settle
+{
+  add2: "init 1b30f122de settle 0 out 000 after 1b30f122de",
+  and: "init e1655a13e1 settle 0 out 0 after e1655a13e1",
+  cmp: "init 540df92b64 settle 1 out 010 after 74033a89b0",
+  dec: "init 54d3ffb6d1 settle 2 out 1000 after 95080b5f97",
+  dem: "init 1bb97bb230 settle 2 out 11 after a1c41ca21f",
+  dff: "init c5a7e1b2c7 settle 1 out 01 after 948e79ebd9",
+  dl: "init 409a71cc4b settle 0 out 01 after 409a71cc4b",
+  fa: "init 194cf89a62 settle 0 out 00 after 194cf89a62",
+  gsr: "init beaceafc3a settle 0 out 01 after beaceafc3a",
+  ha: "init c5356fb4f7 settle 0 out 00 after c5356fb4f7",
+  haz: "init 08a5fcfa30 settle 1 out 0 after d5eaf804e4",
+  jk: "init 0a765743fd settle 1 out 01 after 8b1fdace27",
+  maj: "init a2c2ae1dec settle 0 out 0 after a2c2ae1dec",
+  mux: "init 84344bae73 settle 1 out 0 after b4c885f72e",
+  nand: "init e1655a13e1 settle 1 out 1 after afd7f220e0",
+  nandb: "init ac0a0c3eda settle 2 out 100 after b411093e0a",
+  nandx: "init 5a016358d1 settle 2 out 0 after 8a290b4ec8",
+  nor: "init e1655a13e1 settle 1 out 1 after afd7f220e0",
+  norx: "init 772edb6797 settle 4 out 0 after 284b0f3777",
+  not: "init 493860d59f settle 1 out 1 after 5f5d045e64",
+  or: "init e1655a13e1 settle 0 out 0 after e1655a13e1",
+  par: "init 90df9abf3c settle 0 out 0 after 90df9abf3c",
+  ring: "init 67a9feb6f9 settle 0 out 1 after 67a9feb6f9",
+  sr: "init 0a8d32466d settle 0 out 01 after 0a8d32466d",
+  srn: "init 16890e42eb settle 1 out 11 after 85d5b8ab52",
+  tff: "init 86c362dae7 settle 1 out 01 after 5f43670413",
+  xaon: "init ce53383ddc settle 1 out 0 after 38363a9a8e",
+  xnor: "init e1655a13e1 settle 1 out 1 after afd7f220e0",
+  xor: "init e1655a13e1 settle 0 out 0 after e1655a13e1"
+}
+
+## circuits/makeSim 発振
+{
+  ins: ["EN"],
+  outs: "1",
+  settle: 0,
+  ticks: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+}
+
+## circuits/makeSim SR ラッチの保持と禁止
+["初め: S=0 R=0 settle=0 Q¬Q=01", "セット: S=1 R=0 settle=2 Q¬Q=10", "保持: S=0 R=0 settle=0 Q¬Q=10", "リセット: S=0 R=1 settle=2 Q¬Q=01", "保持: S=0 R=0 settle=0 Q¬Q=01", "禁止: S=1 R=1 settle=1 Q¬Q=00", "禁止から戻す: S=0 R=0 settle=-1 Q¬Q=00"]
+
+## circuits/makeSim 順序回路の手順
+{
+  dff: ["{\"D\":1} settle=3 Q¬Q=01", "{\"CLK\":1} settle=3 Q¬Q=10", "{\"D\":0} settle=1 Q¬Q=10", "{\"CLK\":0} settle=4 Q¬Q=10", "{\"CLK\":1} settle=3 Q¬Q=01", "{\"CLK\":0} settle=2 Q¬Q=01", "{\"D\":1} settle=3 Q¬Q=01", "{\"CLK\":1} settle=3 Q¬Q=10", "{\"CLK\":0} settle=2 Q¬Q=10"],
+  dl: ["{\"D\":1,\"E\":1} settle=3 Q¬Q=10", "{\"E\":0} settle=1 Q¬Q=10", "{\"D\":0} settle=1 Q¬Q=10", "{\"E\":1} settle=3 Q¬Q=01", "{\"D\":1} settle=3 Q¬Q=10", "{\"E\":0} settle=1 Q¬Q=10"],
+  gsr: ["{\"E\":1,\"S\":1} settle=3 Q¬Q=10", "{\"S\":0} settle=1 Q¬Q=10", "{\"E\":0,\"R\":1} settle=0 Q¬Q=10", "{\"E\":1} settle=3 Q¬Q=01", "{\"R\":0} settle=1 Q¬Q=01", "{\"E\":0} settle=0 Q¬Q=01"],
+  jk: ["{\"J\":1} settle=5 Q¬Q=01", "{\"CLK\":1} settle=6 Q¬Q=10", "{\"CLK\":0} settle=2 Q¬Q=10", "{\"K\":1} settle=7 Q¬Q=10", "{\"CLK\":1} settle=6 Q¬Q=01", "{\"CLK\":0} settle=4 Q¬Q=01", "{\"J\":0} settle=6 Q¬Q=01", "{\"CLK\":1} settle=2 Q¬Q=01", "{\"CLK\":0} settle=2 Q¬Q=01", "{\"CLK\":1} settle=2 Q¬Q=01"],
+  srn: ["{} settle=0 Q¬Q=01", "{\"¬S\":0} settle=2 Q¬Q=10", "{\"¬S\":1} settle=0 Q¬Q=10", "{\"¬R\":0} settle=2 Q¬Q=01", "{\"¬R\":1} settle=0 Q¬Q=01", "{\"¬S\":0,\"¬R\":0} settle=1 Q¬Q=11", "{\"¬S\":1,\"¬R\":1} settle=-1 Q¬Q=11"],
+  tff: ["{\"T\":1} settle=4 Q¬Q=01", "{\"CLK\":1} settle=5 Q¬Q=10", "{\"CLK\":0} settle=4 Q¬Q=10", "{\"CLK\":1} settle=4 Q¬Q=01", "{\"CLK\":0} settle=4 Q¬Q=01", "{\"T\":0} settle=5 Q¬Q=01", "{\"CLK\":1} settle=2 Q¬Q=01", "{\"CLK\":0} settle=2 Q¬Q=01"]
+}
+
+## circuits/hazards
+{
+  empty: [],
+  haz: [
+    ["Y", 5, 1]
+  ],
+  none: [],
+  other: [],
+  short: [],
+  y: "011110111111"
+}
+
+## svg/esc fmtBit htmlLabel svgLabel
+{
+  esc: ["a&amp;b", "&lt;x&gt;", "ok", "&amp;amp;"],
+  fmt: ["0", "L", "1", "H"],
+  html: ["A", "<span class=\"ov\">Q</span>", "S 和", "a&lt;b"],
+  svg: ["<text class=\"lb\" x=\"1\" y=\"2\" text-anchor=\"start\">A</text>", "<text class=\"lb\" x=\"3\" y=\"4\" text-anchor=\"end\"><tspan text-decoration=\"overline\">Q</tspan></text>", "<text class=\"x\" x=\"5\" y=\"6\" text-anchor=\"start\">Cout <tspan class=\"lb-s\">桁上げ</tspan></text>", "<text class=\"lb\" x=\"0\" y=\"0\" text-anchor=\"start\">a&amp;b</text>"]
+}
+
+## svg/gateShape 全ゲート
+{
+  jis: {
+    and: ["<rect class=\"gb\" x=\"0\" y=\"-16\" width=\"44\" height=\"32\"/><text class=\"lg-gl\" x=\"22\" y=\"5\" text-anchor=\"middle\">&amp;</text>", "d6e69a0aed"],
+    nand: ["<rect class=\"gb\" x=\"0\" y=\"-16\" width=\"44\" height=\"32\"/><text class=\"lg-gl\" x=\"22\" y=\"5\" text-anchor=\"middle\">&amp;</text><circle class=\"gb\" cx=\"47.5\" cy=\"0\" r=\"3.5\"/>", "e1d28681db"],
+    nor: ["<rect class=\"gb\" x=\"0\" y=\"-16\" width=\"44\" height=\"32\"/><text class=\"lg-gl\" x=\"22\" y=\"5\" text-anchor=\"middle\">≥1</text><circle class=\"gb\" cx=\"47.5\" cy=\"0\" r=\"3.5\"/>", "59bf88459a"],
+    not: ["<rect class=\"gb\" x=\"0\" y=\"-14\" width=\"32\" height=\"28\"/><text class=\"lg-gl\" x=\"16\" y=\"5\" text-anchor=\"middle\">1</text><circle class=\"gb\" cx=\"35.5\" cy=\"0\" r=\"3.5\"/>", "8c6713c02e"],
+    or: ["<rect class=\"gb\" x=\"0\" y=\"-16\" width=\"44\" height=\"32\"/><text class=\"lg-gl\" x=\"22\" y=\"5\" text-anchor=\"middle\">≥1</text>", "4c6b51fc97"],
+    xnor: ["<rect class=\"gb\" x=\"0\" y=\"-16\" width=\"50\" height=\"32\"/><text class=\"lg-gl\" x=\"25\" y=\"5\" text-anchor=\"middle\">=1</text><circle class=\"gb\" cx=\"53.5\" cy=\"0\" r=\"3.5\"/>", "f19229bf22"],
+    xor: ["<rect class=\"gb\" x=\"0\" y=\"-16\" width=\"50\" height=\"32\"/><text class=\"lg-gl\" x=\"25\" y=\"5\" text-anchor=\"middle\">=1</text>", "9b11f8201f"]
+  },
+  mil: {
+    and: ["<path class=\"gb\" d=\"M0 -16H28A16 16 0 0 1 28 16H0Z\"/>", "9f361d1dc4"],
+    nand: ["<path class=\"gb\" d=\"M0 -16H28A16 16 0 0 1 28 16H0Z\"/><circle class=\"gb\" cx=\"47.5\" cy=\"0\" r=\"3.5\"/>", "b84f9e06b3"],
+    nor: ["<path class=\"gb\" d=\"M0 -16Q25.5 -16 44 0Q25.5 16 0 16Q9 0 0 -16Z\"/><circle class=\"gb\" cx=\"47.5\" cy=\"0\" r=\"3.5\"/>", "0654aeed46"],
+    not: ["<path class=\"gb\" d=\"M0 -14L32 0L0 14Z\"/><circle class=\"gb\" cx=\"35.5\" cy=\"0\" r=\"3.5\"/>", "8d0a7f2dea"],
+    or: ["<path class=\"gb\" d=\"M0 -16Q25.5 -16 44 0Q25.5 16 0 16Q9 0 0 -16Z\"/>", "98ef3bcd6e"],
+    xnor: ["<path class=\"gb\" d=\"M6 -16Q31.5 -16 50 0Q31.5 16 6 16Q15 0 6 -16Z\"/><path class=\"gb2\" d=\"M0 -16Q9 0 0 16\"/><circle class=\"gb\" cx=\"53.5\" cy=\"0\" r=\"3.5\"/>", "69f0538607"],
+    xor: ["<path class=\"gb\" d=\"M6 -16Q31.5 -16 50 0Q31.5 16 6 16Q15 0 6 -16Z\"/><path class=\"gb2\" d=\"M0 -16Q9 0 0 16\"/>", "03a4d2d212"]
+  }
+}
+
+## svg/miniGate
+["<g transform=\"translate(1 2)\"><path class=\"gb\" d=\"M0 -16H28A16 16 0 0 1 28 16H0Z\"/></g>", "<g transform=\"translate(3 4)\"><rect class=\"gb\" x=\"0\" y=\"-16\" width=\"50\" height=\"32\"/><text class=\"lg-gl\" x=\"25\" y=\"5\" text-anchor=\"middle\">=1</text><circle class=\"gb\" cx=\"53.5\" cy=\"0\" r=\"3.5\"/></g>", "<g transform=\"translate(5 6)\"><path class=\"gb\" d=\"M0 -14L32 0L0 14Z\"/><circle class=\"gb\" cx=\"35.5\" cy=\"0\" r=\"3.5\"/></g>", "<g transform=\"translate(7 8)\"><path class=\"gb\" d=\"M0 -24Q25.5 -24 44 0Q25.5 24 0 24Q9 0 0 -24Z\"/></g>"]
+
+## svg/circuitSvg 小さい回路
+{
+  ha: "<svg class=\"lg-ckt\" viewBox=\"-40 -4 336.5 106\" width=\"454\" height=\"143\" role=\"img\" aria-label=\"半加算器の回路図\"><g class=\"lg-w\"><path class=\"w\" data-s=\"A\" d=\"M40 20H60\"/><path class=\"w\" data-s=\"A\" d=\"M60 20V68\"/><path class=\"w\" data-s=\"A\" d=\"M60 20H113.375\"/><path class=\"w\" data-s=\"A\" d=\"M60 68H110\"/><path class=\"w\" data-s=\"B\" d=\"M40 60H74\"/><path class=\"w\" data-s=\"B\" d=\"M74 36V84\"/><path class=\"w\" data-s=\"B\" d=\"M74 36H113.375\"/><path class=\"w\" data-s=\"B\" d=\"M74 84H110\"/><path class=\"w\" data-s=\"x\" d=\"M160 28H200\"/><path class=\"w\" data-s=\"a\" d=\"M154 76H200\"/></g><circle class=\"dot\" data-s=\"A\" cx=\"60\" cy=\"20\" r=\"3\"/><circle class=\"dot\" data-s=\"B\" cx=\"74\" cy=\"60\" r=\"3\"/><g class=\"lg-sw\" data-in=\"A\" tabindex=\"0\" role=\"switch\" aria-checked=\"false\" aria-label=\"入力 A\"><rect class=\"swb\" x=\"0\" y=\"8\" width=\"34\" height=\"24\" rx=\"5\"/><text class=\"swv\" x=\"17\" y=\"25.5\" text-anchor=\"middle\">0</text><path class=\"w\" data-s=\"A\" d=\"M34 20H40\"/><text class=\"lb\" x=\"-8\" y=\"25\" text-anchor=\"end\">A</text></g><g class=\"lg-sw\" data-in=\"B\" tabindex=\"0\" role=\"switch\" aria-checked=\"false\" aria-label=\"入力 B\"><rect class=\"swb\" x=\"0\" y=\"48\" width=\"34\" height=\"24\" rx=\"5\"/><text class=\"swv\" x=\"17\" y=\"65.5\" text-anchor=\"middle\">0</text><path class=\"w\" data-s=\"B\" d=\"M34 60H40\"/><text class=\"lb\" x=\"-8\" y=\"65\" text-anchor=\"end\">B</text></g><g class=\"gate\" data-g=\"x\" role=\"img\" aria-label=\"XOR\" transform=\"translate(110 28)\"><rect class=\"lg-ghit\" x=\"-4\" y=\"-20\" width=\"65\" height=\"40\"/><path class=\"gb\" d=\"M6 -16Q31.5 -16 50 0Q31.5 16 6 16Q15 0 6 -16Z\"/><path class=\"gb2\" d=\"M0 -16Q9 0 0 16\"/></g><g class=\"gate\" data-g=\"a\" role=\"img\" aria-label=\"AND\" transform=\"translate(110 76)\"><rect class=\"lg-ghit\" x=\"-4\" y=\"-20\" width=\"59\" height=\"40\"/><path class=\"gb\" d=\"M0 -16H28A16 16 0 0 1 28 16H0Z\"/></g><g class=\"lg-led\" data-out=\"S\"><path class=\"w\" data-s=\"x\" d=\"M200 28H204\"/><circle class=\"hzr\" cx=\"214\" cy=\"28\" r=\"13.5\"/><circle class=\"ledc\" cx=\"214\" cy=\"28\" r=\"10\"/><text class=\"lb\" x=\"230\" y=\"33\" text-anchor=\"start\">S <tspan class=\"lb-s\">和</tspan></text></g><g class=\"lg-led\" data-out=\"C\"><path class=\"w\" data-s=\"a\" d=\"M200 76H204\"/><circle class=\"hzr\" cx=\"214\" cy=\"76\" r=\"13.5\"/><circle class=\"ledc\" cx=\"214\" cy=\"76\" r=\"10\"/><text class=\"lb\" x=\"230\" y=\"81\" text-anchor=\"start\">C <tspan class=\"lb-s\">桁上げ</tspan></text></g></svg>",
+  not: "<svg class=\"lg-ckt\" viewBox=\"-40 12 288 48\" width=\"389\" height=\"65\" role=\"img\" aria-label=\"NOTの回路図\"><g class=\"lg-w\"><path class=\"w\" data-s=\"A\" d=\"M40 36H100\"/><path class=\"w\" data-s=\"g\" d=\"M139 36H200\"/></g><g class=\"lg-sw\" data-in=\"A\" tabindex=\"0\" role=\"switch\" aria-checked=\"false\" aria-label=\"入力 A\"><rect class=\"swb\" x=\"0\" y=\"24\" width=\"34\" height=\"24\" rx=\"5\"/><text class=\"swv\" x=\"17\" y=\"41.5\" text-anchor=\"middle\">0</text><path class=\"w\" data-s=\"A\" d=\"M34 36H40\"/><text class=\"lb\" x=\"-8\" y=\"41\" text-anchor=\"end\">A</text></g><g class=\"gate\" data-g=\"g\" role=\"img\" aria-label=\"NOT\" transform=\"translate(100 36)\"><rect class=\"lg-ghit\" x=\"-4\" y=\"-18\" width=\"47\" height=\"36\"/><path class=\"gb\" d=\"M0 -14L32 0L0 14Z\"/><circle class=\"gb\" cx=\"35.5\" cy=\"0\" r=\"3.5\"/></g><g class=\"lg-led\" data-out=\"Y\"><path class=\"w\" data-s=\"g\" d=\"M200 36H204\"/><circle class=\"hzr\" cx=\"214\" cy=\"36\" r=\"13.5\"/><circle class=\"ledc\" cx=\"214\" cy=\"36\" r=\"10\"/><text class=\"lb\" x=\"230\" y=\"41\" text-anchor=\"start\">Y</text></g></svg>"
+}
+
+## svg/circuitSvg 全サンプル
+{
+  add2: "5451 6c1b0c93f5 5739 9e8acb4def",
+  and: "1349 cb11b8f0d4 1417 bd6f967821",
+  cmp: "3943 f2c566f1a5 4244 05ac7d5b5e",
+  dec: "4562 8fd11565ee 4988 00b9e36a11",
+  dem: "2851 ce88e7d3cb 3124 018c47cd99",
+  dff: "5416 cf66448952 6046 1bb07d6317",
+  dl: "3348 c11adc9802 3663 37f66a36c0",
+  fa: "3938 acc844dd5c 4147 34aab345fb",
+  gsr: "3343 ed9b8c0fa7 3581 534a39934a",
+  ha: "2306 eb73555adc 2385 9d65b1f44a",
+  haz: "2720 35e56a6636 2984 6abea33b99",
+  jk: "7132 ff6aa73bd7 8026 58a0a23fc5",
+  maj: "3055 b2e5f5ffe4 3310 bde67bf2eb",
+  mux: "2725 c4048eb64b 2989 ffae753744",
+  nand: "1396 b71067faa7 1464 5e30cd824b",
+  nandb: "4066 633305e5bb 4406 7bd918b3eb",
+  nandx: "2854 d3f5fabfde 3126 84d4c8f7c6",
+  nor: "1424 d998302282 1475 b21204bd98",
+  norx: "3443 2cfe08fa8d 3698 2944860dda",
+  not: "1003 6d82a2d068 1080 2aaccc64d6",
+  or: "1377 f01c0817ea 1428 0ab8e2631f",
+  par: "2853 00c002d70e 2886 7e9d3930a5",
+  ring: "1718 073c0ac905 1940 937366f1f8",
+  sr: "2281 cd11972868 2383 9ab1692d52",
+  srn: "2343 0b6e54637d 2479 7fb78140b7",
+  tff: "5871 d628703f92 6512 d3f33cc5d3",
+  xaon: "3180 b5891c6ad4 3521 eacba60372",
+  xnor: "1466 0388e5eadc 1477 eeac060507",
+  xor: "1419 6d094ba085 1430 90726f79a5"
+}
+
+## svg/chartRows
+{
+  dff: {
+    mid: [
+      {
+        id: "D",
+        k: "in",
+        lb: "D"
+      },
+      {
+        id: "CLK",
+        k: "in",
+        lb: "CLK"
+      },
+      {
+        id: "nc",
+        k: "mid",
+        lb: "¬CLK"
+      },
+      {
+        id: "Q",
+        k: "out",
+        lb: "Q"
+      },
+      {
+        id: "¬Q",
+        k: "out",
+        lb: "¬Q"
+      }
+    ],
+    plain: [
+      {
+        id: "D",
+        k: "in",
+        lb: "D"
+      },
+      {
+        id: "CLK",
+        k: "in",
+        lb: "CLK"
+      },
+      {
+        id: "Q",
+        k: "out",
+        lb: "Q"
+      },
+      {
+        id: "¬Q",
+        k: "out",
+        lb: "¬Q"
+      }
+    ]
+  },
+  haz: {
+    mid: [
+      {
+        id: "A",
+        k: "in",
+        lb: "A"
+      },
+      {
+        id: "B",
+        k: "in",
+        lb: "B"
+      },
+      {
+        id: "C",
+        k: "in",
+        lb: "C"
+      },
+      {
+        id: "na",
+        k: "mid",
+        lb: "¬A"
+      },
+      {
+        id: "a1",
+        k: "mid",
+        lb: "A·B"
+      },
+      {
+        id: "a2",
+        k: "mid",
+        lb: "¬A·C"
+      },
+      {
+        id: "Y",
+        k: "out",
+        lb: "Y"
+      }
+    ],
+    plain: [
+      {
+        id: "A",
+        k: "in",
+        lb: "A"
+      },
+      {
+        id: "B",
+        k: "in",
+        lb: "B"
+      },
+      {
+        id: "C",
+        k: "in",
+        lb: "C"
+      },
+      {
+        id: "Y",
+        k: "out",
+        lb: "Y"
+      }
+    ]
+  }
+}
+
+## svg/chartSvg 波形
+{
+  full: "<svg viewBox=\"0 0 240 178\" width=\"240\" height=\"178\" aria-hidden=\"true\"><rect class=\"hov\" x=\"117.7\" y=\"0\" width=\"12.3\" height=\"160\"/><rect class=\"sel\" x=\"93\" y=\"0\" width=\"12.3\" height=\"160\"/><path class=\"cg\" d=\"M80.7 0V160\"/><text class=\"ca\" x=\"80.7\" y=\"174\" text-anchor=\"middle\">−10</text><path class=\"cg\" d=\"M142.3 0V160\"/><text class=\"ca\" x=\"142.3\" y=\"174\" text-anchor=\"middle\">−5</text><path class=\"cg\" d=\"M204 0V160\"/><text class=\"ca\" x=\"204\" y=\"174\" text-anchor=\"middle\">今</text><path class=\"cs\" d=\"M204 0V160\"/><text class=\"cl in\" x=\"49\" y=\"19\" text-anchor=\"end\">A</text><path class=\"bus in\" d=\"M56 14L60.9 6H199.1L204 14L199.1 22H60.9Z\"/><text class=\"bv in\" x=\"130\" y=\"18\" text-anchor=\"middle\">L</text><text class=\"cv in\" x=\"222\" y=\"19\" text-anchor=\"middle\">L</text><text class=\"cl in\" x=\"49\" y=\"41\" text-anchor=\"end\">B</text><path class=\"bus in hi\" d=\"M56 36L60.9 28H88.1L93 36L88.1 44H60.9Z\"/><text class=\"bv in hi\" x=\"74.5\" y=\"40\" text-anchor=\"middle\">H</text><path class=\"bus in\" d=\"M93 36L97.9 28H125.1L130 36L125.1 44H97.9Z\"/><text class=\"bv in\" x=\"111.5\" y=\"40\" text-anchor=\"middle\">L</text><path class=\"bus in hi\" d=\"M130 36L134.9 28H162.1L167 36L162.1 44H134.9Z\"/><text class=\"bv in hi\" x=\"148.5\" y=\"40\" text-anchor=\"middle\">H</text><path class=\"bus in\" d=\"M167 36L171.9 28H199.1L204 36L199.1 44H171.9Z\"/><text class=\"bv in\" x=\"185.5\" y=\"40\" text-anchor=\"middle\">L</text><text class=\"cv in\" x=\"222\" y=\"41\" text-anchor=\"middle\">L</text><text class=\"cl in\" x=\"49\" y=\"63\" text-anchor=\"end\">C</text><path class=\"bus in\" d=\"M56 58L60.9 50H199.1L204 58L199.1 66H60.9Z\"/><text class=\"bv in\" x=\"130\" y=\"62\" text-anchor=\"middle\">L</text><text class=\"cv in\" x=\"222\" y=\"63\" text-anchor=\"middle\">L</text><text class=\"cl mid\" x=\"49\" y=\"85\" text-anchor=\"end\"><tspan text-decoration=\"overline\">A</tspan></text><path class=\"bus mid hi\" d=\"M56 80L60.9 72H199.1L204 80L199.1 88H60.9Z\"/><text class=\"bv mid hi\" x=\"130\" y=\"84\" text-anchor=\"middle\">H</text><text class=\"cv mid\" x=\"222\" y=\"85\" text-anchor=\"middle\">H</text><text class=\"cl mid\" x=\"49\" y=\"107\" text-anchor=\"end\">A·B</text><path class=\"bus mid\" d=\"M56 102L60.9 94H199.1L204 102L199.1 110H60.9Z\"/><text class=\"bv mid\" x=\"130\" y=\"106\" text-anchor=\"middle\">L</text><text class=\"cv mid\" x=\"222\" y=\"107\" text-anchor=\"middle\">L</text><text class=\"cl mid\" x=\"49\" y=\"129\" text-anchor=\"end\"><tspan text-decoration=\"overline\">A·C</tspan></text><path class=\"bus mid\" d=\"M56 124L60.9 116H199.1L204 124L199.1 132H60.9Z\"/><text class=\"bv mid\" x=\"130\" y=\"128\" text-anchor=\"middle\">L</text><text class=\"cv mid\" x=\"222\" y=\"129\" text-anchor=\"middle\">L</text><text class=\"cl out\" x=\"49\" y=\"151\" text-anchor=\"end\">Y</text><path class=\"bus out\" d=\"M56 146L60.9 138H199.1L204 146L199.1 154H60.9Z\"/><text class=\"bv out\" x=\"130\" y=\"150\" text-anchor=\"middle\">L</text><text class=\"cv out\" x=\"222\" y=\"151\" text-anchor=\"middle\">L</text></svg>",
+  geo: {
+    dx: 12.3333333,
+    lw: 56,
+    n: 12
+  },
+  out: {
+    fill: {
+      geo: {
+        dx: 11.1666667,
+        lw: 56,
+        n: 24
+      },
+      len: 3137,
+      sha: "e9de1b2477"
+    },
+    num: {
+      geo: {
+        dx: 11.1666667,
+        lw: 56,
+        n: 24
+      },
+      len: 3915,
+      sha: "fe7d31ff12"
+    },
+    sq: {
+      geo: {
+        dx: 11.1666667,
+        lw: 56,
+        n: 24
+      },
+      len: 2768,
+      sha: "690b337542"
+    },
+    tr: {
+      geo: {
+        dx: 11.1666667,
+        lw: 56,
+        n: 24
+      },
+      len: 2814,
+      sha: "22c0383a7a"
+    }
+  }
+}
+
+## svg/chartSvg 小さい記録
+{
+  geo: {
+    dx: 49.3333333,
+    lw: 56,
+    n: 3
+  },
+  n: 3,
+  svg: "<svg viewBox=\"0 0 240 112\" width=\"240\" height=\"112\" aria-hidden=\"true\"><rect class=\"sel\" x=\"105.3\" y=\"0\" width=\"49.3\" height=\"94\"/><path class=\"cg\" d=\"M204 0V94\"/><text class=\"ca\" x=\"204\" y=\"108\" text-anchor=\"middle\">今</text><path class=\"cs\" d=\"M204 0V94\"/><text class=\"cl in\" x=\"49\" y=\"19\" text-anchor=\"end\">A</text><rect class=\"cf in\" x=\"56\" y=\"7\" width=\"98.7\" height=\"14\"/><path class=\"cw in\" d=\"M56 7H105.3H154.7V21H204\"/><text class=\"cv in\" x=\"222\" y=\"19\" text-anchor=\"middle\">0</text><text class=\"cl in\" x=\"49\" y=\"41\" text-anchor=\"end\">B</text><rect class=\"cf in\" x=\"105.3\" y=\"29\" width=\"98.7\" height=\"14\"/><path class=\"cw in\" d=\"M56 43H105.3V29H154.7H204\"/><text class=\"cv in\" x=\"222\" y=\"41\" text-anchor=\"middle\">1</text><text class=\"cl out\" x=\"49\" y=\"63\" text-anchor=\"end\">S</text><rect class=\"cf out\" x=\"56\" y=\"51\" width=\"49.3\" height=\"14\"/><rect class=\"cf out\" x=\"154.7\" y=\"51\" width=\"49.3\" height=\"14\"/><path class=\"cw out\" d=\"M56 51H105.3V65H154.7V51H204\"/><rect class=\"hz\" x=\"103.3\" y=\"47\" width=\"53.3\" height=\"20\" rx=\"3\"/><text class=\"cv out\" x=\"222\" y=\"63\" text-anchor=\"middle\">1</text><text class=\"cl out\" x=\"49\" y=\"85\" text-anchor=\"end\">C</text><rect class=\"cf out\" x=\"105.3\" y=\"73\" width=\"49.4\" height=\"14\"/><path class=\"cw out\" d=\"M56 87H105.3V73H154.7V87H204\"/><rect class=\"hz\" x=\"103.3\" y=\"69\" width=\"53.3\" height=\"20\" rx=\"3\"/><text class=\"cv out\" x=\"222\" y=\"85\" text-anchor=\"middle\">0</text></svg>"
+}

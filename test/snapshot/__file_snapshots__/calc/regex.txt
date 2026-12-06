@@ -1,0 +1,1119 @@
+## model/定数
+{
+  DFA_MAX: 3000,
+  OTHER: 65535,
+  PAT_MAX: 60,
+  STEP_MAX: 120000,
+  TEXT_MAX: 400
+}
+
+## model/parseRe 正しいパターン
+{
+   /: {
+    P: "0 save  0     | 1 save  1     | 2 match      ",
+    atoms: "",
+    meta: "src=\"\" ng0 ref0 as0 ml0 ic0 ncap2 rowOf[-1,-1,0]",
+    木: "cat0-0()"
+  },
+  () /: {
+    P: "0 save  0     | 1 save  2     | 2 save  3     | 3 save  1     | 4 match      ",
+    atoms: "",
+    meta: "src=\"()\" ng1 ref0 as0 ml0 ic0 ncap4 rowOf[-1,-1,-1,-1,0]",
+    木: "grp0-2#1(cat1-1())"
+  },
+  (?:ab)+ /: {
+    P: "0 save  0     | 1 ch      ch3-4 | 2 ch      ch4-5 | 3 split    4 7 rep0-7 | 4 ch      ch3-4 | 5 ch      ch4-5 | 6 jmp    3   | 7 save  1     | 8 match      ",
+    atoms: "ch:3-4 100000000000 | ch:4-5 001000000000",
+    meta: "src=\"(?:ab)+\" ng0 ref0 as0 ml0 ic0 ncap2 rowOf[-1,0,1,-1,0,1,-1,-1,2]",
+    木: "rep0-7{1,Infinity}(grp0-6#0(cat3-5(ch3-4() ch4-5())))"
+  },
+  (a)(b)(c) /: {
+    P: "0 save  0     | 1 save  2     | 2 ch      ch1-2 | 3 save  3     | 4 save  4     | 5 ch      ch4-5 | 6 save  5     | 7 save  6     | 8 ch      ch7-8 | 9 save  7     | 10 save  1     | 11 match      ",
+    atoms: "ch:1-2 100000000000 | ch:4-5 001000000000 | ch:7-8 000000000000",
+    meta: "src=\"(a)(b)(c)\" ng3 ref0 as0 ml0 ic0 ncap8 rowOf[-1,-1,0,-1,-1,1,-1,-1,2,-1,-1,3]",
+    木: "cat0-9(grp0-3#1(ch1-2()) grp3-6#2(ch4-5()) grp6-9#3(ch7-8()))"
+  },
+  (a)\1 /: {
+    P: "0 save  0     | 1 save  2     | 2 ch      ch1-2 | 3 save  3     | 4 ref   1   ref3-5 | 5 save  1     | 6 match      ",
+    atoms: "ch:1-2 100000000000 | ref:3-5#1 ",
+    meta: "src=\"(a)\\\\1\" ng1 ref1 as0 ml0 ic0 ncap4 rowOf[-1,-1,0,-1,1,-1,2]",
+    木: "cat0-5(grp0-3#1(ch1-2()) ref3-5#1())"
+  },
+  (a*)* /: {
+    P: "0 save  0     | 1 split    2 10 rep0-5 | 2 mark  0     | 3 save  2     | 4 split    5 7 rep1-3 | 5 ch      ch1-2 | 6 jmp    4   | 7 save  3     | 8 chk  0     | 9 jmp    1   | 10 save  1     | 11 match      ",
+    atoms: "ch:1-2 100000000000",
+    meta: "src=\"(a*)*\" ng1 ref0 as0 ml0 ic0 ncap4 rowOf[-1,-1,-1,-1,-1,0,-1,-1,-1,-1,-1,1]",
+    木: "rep0-5{0,Infinity}(grp0-4#1(rep1-3{0,Infinity}(ch1-2())))"
+  },
+  (a|)*b /: {
+    P: "0 save  0     | 1 split    2 10 rep0-5 | 2 mark  0     | 3 save  2     | 4 split    5 7 alt1-3 | 5 ch      ch1-2 | 6 jmp    7   | 7 save  3     | 8 chk  0     | 9 jmp    1   | 10 ch      ch5-6 | 11 save  1     | 12 match      ",
+    atoms: "ch:1-2 100000000000 | ch:5-6 001000000000",
+    meta: "src=\"(a|)*b\" ng1 ref0 as0 ml0 ic0 ncap4 rowOf[-1,-1,-1,-1,-1,0,-1,-1,-1,-1,1,-1,2]",
+    木: "cat0-6(rep0-5{0,Infinity}(grp0-4#1(alt1-3(ch1-2() cat3-3()))) ch5-6())"
+  },
+  (a|b)*abb /: {
+    P: "0 save  0     | 1 split    2 9 rep0-6 | 2 save  2     | 3 split    4 6 alt1-4 | 4 ch      ch1-2 | 5 jmp    7   | 6 ch      ch3-4 | 7 save  3     | 8 jmp    1   | 9 ch      ch6-7 | 10 ch      ch7-8 | 11 ch      ch8-9 | 12 save  1     | 13 match      ",
+    atoms: "ch:1-2 100000000000 | ch:3-4 001000000000 | ch:6-7 100000000000 | ch:7-8 001000000000 | ch:8-9 001000000000",
+    meta: "src=\"(a|b)*abb\" ng1 ref0 as0 ml0 ic0 ncap4 rowOf[-1,-1,-1,-1,0,-1,1,-1,-1,2,3,4,-1,5]",
+    木: "cat0-9(rep0-6{0,Infinity}(grp0-5#1(alt1-4(ch1-2() ch3-4()))) ch6-7() ch7-8() ch8-9())"
+  },
+  .+ /: {
+    P: "0 save  0     | 1 ch      ch0-1 | 2 split    3 5 rep0-2 | 3 ch      ch0-1 | 4 jmp    2   | 5 save  1     | 6 match      ",
+    atoms: "ch:0-1 111111110110",
+    meta: "src=\".+\" ng0 ref0 as0 ml0 ic0 ncap2 rowOf[-1,0,-1,0,-1,-1,1]",
+    木: "rep0-2{1,Infinity}(ch0-1())"
+  },
+  Abc /i: {
+    P: "0 save  0     | 1 ch      ch0-1 | 2 ch      ch1-2 | 3 ch      ch2-3 | 4 save  1     | 5 match      ",
+    atoms: "ch:0-1 110000000000 | ch:1-2 001000000000 | ch:2-3 000000000000",
+    meta: "src=\"Abc\" ng0 ref0 as0 ml0 ic1 ncap2 rowOf[-1,0,1,2,-1,3]",
+    木: "cat0-3(ch0-1() ch1-2() ch2-3())"
+  },
+  [\d_-] /: {
+    P: "0 save  0     | 1 ch      ch0-6 | 2 save  1     | 3 match      ",
+    atoms: "ch:0-6 000110100000",
+    meta: "src=\"[\\\\d_-]\" ng0 ref0 as0 ml0 ic0 ncap2 rowOf[-1,0,-1,1]",
+    木: "ch0-6()"
+  },
+  [\w.]+@\w+\.\w+ /: {
+    P: "0 save  0     | 1 ch      ch0-5 | 2 split    3 5 rep0-6 | 3 ch      ch0-5 | 4 jmp    2   | 5 ch      ch6-7 | 6 ch      ch7-9 | 7 split    8 10 rep7-10 | 8 ch      ch7-9 | 9 jmp    7   | 10 ch      ch10-12 | 11 ch      ch12-14 | 12 split    13 15 rep12-15 | 13 ch      ch12-14 | 14 jmp    12   | 15 save  1     | 16 match      ",
+    atoms: "ch:0-5 111110010000 | ch:6-7 000000000000 | ch:7-9 111110000000 | ch:10-12 000000010000 | ch:12-14 111110000000",
+    meta: "src=\"[\\\\w.]+@\\\\w+\\\\.\\\\w+\" ng0 ref0 as0 ml0 ic0 ncap2 rowOf[-1,0,-1,0,-1,1,2,-1,2,-1,3,4,-1,4,-1,-1,5]",
+    木: "cat0-15(rep0-6{1,Infinity}(ch0-5()) ch6-7() rep7-10{1,Infinity}(ch7-9()) ch10-12() rep12-15{1,Infinity}(ch12-14()))"
+  },
+  [^a-c] /: {
+    P: "0 save  0     | 1 ch      ch0-6 | 2 save  1     | 3 match      ",
+    atoms: "ch:0-6 010111111110",
+    meta: "src=\"[^a-c]\" ng0 ref0 as0 ml0 ic0 ncap2 rowOf[-1,0,-1,1]",
+    木: "ch0-6()"
+  },
+  [a-c] /i: {
+    P: "0 save  0     | 1 ch      ch0-5 | 2 save  1     | 3 match      ",
+    atoms: "ch:0-5 111000000000",
+    meta: "src=\"[a-c]\" ng0 ref0 as0 ml0 ic1 ncap2 rowOf[-1,0,-1,1]",
+    木: "ch0-5()"
+  },
+  [a-c]+ /: {
+    P: "0 save  0     | 1 ch      ch0-5 | 2 split    3 5 rep0-6 | 3 ch      ch0-5 | 4 jmp    2   | 5 save  1     | 6 match      ",
+    atoms: "ch:0-5 101000000000",
+    meta: "src=\"[a-c]+\" ng0 ref0 as0 ml0 ic0 ncap2 rowOf[-1,0,-1,0,-1,-1,1]",
+    木: "rep0-6{1,Infinity}(ch0-5())"
+  },
+  \(\)\[\] /: {
+    P: "0 save  0     | 1 ch      ch0-2 | 2 ch      ch2-4 | 3 ch      ch4-6 | 4 ch      ch6-8 | 5 save  1     | 6 match      ",
+    atoms: "ch:0-2 000000000000 | ch:2-4 000000000000 | ch:4-6 000000000000 | ch:6-8 000000000000",
+    meta: "src=\"\\\\(\\\\)\\\\[\\\\]\" ng0 ref0 as0 ml0 ic0 ncap2 rowOf[-1,0,1,2,3,-1,4]",
+    木: "cat0-8(ch0-2() ch2-4() ch4-6() ch6-8())"
+  },
+  \Bx /: {
+    P: "0 save  0     | 1 as nwb     nwb0-2 | 2 ch      ch2-3 | 3 save  1     | 4 match      ",
+    atoms: "nwb:0-2  | ch:2-3 000000000000",
+    meta: "src=\"\\\\Bx\" ng0 ref0 as1 ml0 ic0 ncap2 rowOf[-1,0,1,-1,2]",
+    木: "cat0-3(nwb0-2() ch2-3())"
+  },
+  \bfoo\b /: {
+    P: "0 save  0     | 1 as wb     wb0-2 | 2 ch      ch2-3 | 3 ch      ch3-4 | 4 ch      ch4-5 | 5 as wb     wb5-7 | 6 save  1     | 7 match      ",
+    atoms: "wb:0-2  | ch:2-3 000000000000 | ch:3-4 000000000000 | ch:4-5 000000000000 | wb:5-7 ",
+    meta: "src=\"\\\\bfoo\\\\b\" ng0 ref0 as1 ml0 ic0 ncap2 rowOf[-1,0,1,2,3,4,-1,5]",
+    木: "cat0-7(wb0-2() ch2-3() ch3-4() ch4-5() wb5-7())"
+  },
+  \d{3}-\d{4} /: {
+    P: "0 save  0     | 1 ch      ch0-2 | 2 ch      ch0-2 | 3 ch      ch0-2 | 4 ch      ch5-6 | 5 ch      ch6-8 | 6 ch      ch6-8 | 7 ch      ch6-8 | 8 ch      ch6-8 | 9 save  1     | 10 match      ",
+    atoms: "ch:0-2 000100000000 | ch:5-6 000000100000 | ch:6-8 000100000000",
+    meta: "src=\"\\\\d{3}-\\\\d{4}\" ng0 ref0 as0 ml0 ic0 ncap2 rowOf[-1,0,0,0,1,2,2,2,2,-1,3]",
+    木: "cat0-11(rep0-5{3,3}(ch0-2()) ch5-6() rep6-11{4,4}(ch6-8()))"
+  },
+  \n\t\r /: {
+    P: "0 save  0     | 1 ch      ch0-2 | 2 ch      ch2-4 | 3 ch      ch4-6 | 4 save  1     | 5 match      ",
+    atoms: "ch:0-2 000000001000 | ch:2-4 000000000000 | ch:4-6 000000000000",
+    meta: "src=\"\\\\n\\\\t\\\\r\" ng0 ref0 as0 ml0 ic0 ncap2 rowOf[-1,0,1,2,-1,3]",
+    木: "cat0-6(ch0-2() ch2-4() ch4-6())"
+  },
+  ^a$ /: {
+    P: "0 save  0     | 1 as bol     bol0-1 | 2 ch      ch1-2 | 3 as eol     eol2-3 | 4 save  1     | 5 match      ",
+    atoms: "bol:0-1  | ch:1-2 100000000000 | eol:2-3 ",
+    meta: "src=\"^a$\" ng0 ref0 as1 ml0 ic0 ncap2 rowOf[-1,0,1,2,-1,3]",
+    木: "cat0-3(bol0-1() ch1-2() eol2-3())"
+  },
+  ^a$ /m: {
+    P: "0 save  0     | 1 as bol     bol0-1 | 2 ch      ch1-2 | 3 as eol     eol2-3 | 4 save  1     | 5 match      ",
+    atoms: "bol:0-1  | ch:1-2 100000000000 | eol:2-3 ",
+    meta: "src=\"^a$\" ng0 ref0 as1 ml1 ic0 ncap2 rowOf[-1,0,1,2,-1,3]",
+    木: "cat0-3(bol0-1() ch1-2() eol2-3())"
+  },
+  a* /: {
+    P: "0 save  0     | 1 split    2 4 rep0-2 | 2 ch      ch0-1 | 3 jmp    1   | 4 save  1     | 5 match      ",
+    atoms: "ch:0-1 100000000000",
+    meta: "src=\"a*\" ng0 ref0 as0 ml0 ic0 ncap2 rowOf[-1,-1,0,-1,-1,1]",
+    木: "rep0-2{0,Infinity}(ch0-1())"
+  },
+  a+? /: {
+    P: "0 save  0     | 1 ch      ch0-1 | 2 split    5 3 rep0-3 | 3 ch      ch0-1 | 4 jmp    2   | 5 save  1     | 6 match      ",
+    atoms: "ch:0-1 100000000000",
+    meta: "src=\"a+?\" ng0 ref0 as0 ml0 ic0 ncap2 rowOf[-1,0,-1,0,-1,-1,1]",
+    木: "rep0-3{1,Infinity?}(ch0-1())"
+  },
+  abc /: {
+    P: "0 save  0     | 1 ch      ch0-1 | 2 ch      ch1-2 | 3 ch      ch2-3 | 4 save  1     | 5 match      ",
+    atoms: "ch:0-1 100000000000 | ch:1-2 001000000000 | ch:2-3 000000000000",
+    meta: "src=\"abc\" ng0 ref0 as0 ml0 ic0 ncap2 rowOf[-1,0,1,2,-1,3]",
+    木: "cat0-3(ch0-1() ch1-2() ch2-3())"
+  },
+  a{0} /: {
+    P: "0 save  0     | 1 save  1     | 2 match      ",
+    atoms: "ch:0-1 100000000000",
+    meta: "src=\"a{0}\" ng0 ref0 as0 ml0 ic0 ncap2 rowOf[-1,-1,1]",
+    木: "rep0-4{0,0}(ch0-1())"
+  },
+  a{2,4} /: {
+    P: "0 save  0     | 1 ch      ch0-1 | 2 ch      ch0-1 | 3 split    4 7 rep0-6 | 4 ch      ch0-1 | 5 split    6 7 rep0-6 | 6 ch      ch0-1 | 7 save  1     | 8 match      ",
+    atoms: "ch:0-1 100000000000",
+    meta: "src=\"a{2,4}\" ng0 ref0 as0 ml0 ic0 ncap2 rowOf[-1,0,0,-1,0,-1,0,-1,1]",
+    木: "rep0-6{2,4}(ch0-1())"
+  },
+  a{2,} /: {
+    P: "0 save  0     | 1 ch      ch0-1 | 2 ch      ch0-1 | 3 split    4 6 rep0-5 | 4 ch      ch0-1 | 5 jmp    3   | 6 save  1     | 7 match      ",
+    atoms: "ch:0-1 100000000000",
+    meta: "src=\"a{2,}\" ng0 ref0 as0 ml0 ic0 ncap2 rowOf[-1,0,0,-1,0,-1,-1,1]",
+    木: "rep0-5{2,Infinity}(ch0-1())"
+  },
+  a{3} /: {
+    P: "0 save  0     | 1 ch      ch0-1 | 2 ch      ch0-1 | 3 ch      ch0-1 | 4 save  1     | 5 match      ",
+    atoms: "ch:0-1 100000000000",
+    meta: "src=\"a{3}\" ng0 ref0 as0 ml0 ic0 ncap2 rowOf[-1,0,0,0,-1,1]",
+    木: "rep0-4{3,3}(ch0-1())"
+  },
+  a|b|c /: {
+    P: "0 save  0     | 1 split    2 4 alt0-5 | 2 ch      ch0-1 | 3 jmp    8   | 4 split    5 7 alt0-5 | 5 ch      ch2-3 | 6 jmp    8   | 7 ch      ch4-5 | 8 save  1     | 9 match      ",
+    atoms: "ch:0-1 100000000000 | ch:2-3 001000000000 | ch:4-5 000000000000",
+    meta: "src=\"a|b|c\" ng0 ref0 as0 ml0 ic0 ncap2 rowOf[-1,-1,0,-1,-1,1,-1,2,-1,3]",
+    木: "alt0-5(ch0-1() ch2-3() ch4-5())"
+  },
+  x{30} /: {
+    P: "0 save  0     | 1 ch      ch0-1 | 2 ch      ch0-1 | 3 ch      ch0-1 | 4 ch      ch0-1 | 5 ch      ch0-1 | 6 ch      ch0-1 | 7 ch      ch0-1 | 8 ch      ch0-1 | 9 ch      ch0-1 | 10 ch      ch0-1 | 11 ch      ch0-1 | 12 ch      ch0-1 | 13 ch      ch0-1 | 14 ch      ch0-1 | 15 ch      ch0-1 | 16 ch      ch0-1 | 17 ch      ch0-1 | 18 ch      ch0-1 | 19 ch      ch0-1 | 20 ch      ch0-1 | 21 ch      ch0-1 | 22 ch      ch0-1 | 23 ch      ch0-1 | 24 ch      ch0-1 | 25 ch      ch0-1 | 26 ch      ch0-1 | 27 ch      ch0-1 | 28 ch      ch0-1 | 29 ch      ch0-1 | 30 ch      ch0-1 | 31 save  1     | 32 match      ",
+    atoms: "ch:0-1 000000000000",
+    meta: "src=\"x{30}\" ng0 ref0 as0 ml0 ic0 ncap2 rowOf[-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,-1,1]",
+    木: "rep0-5{30,30}(ch0-1())"
+  }
+}
+
+## model/parseRe エラー
+{
+  (?<n>a) /: {
+    at: 1,
+    err: "この記法には対応していません。"
+  },
+  (?=a) /: {
+    at: 1,
+    err: "この記法には対応していません。"
+  },
+  (a /: {
+    at: 2,
+    err: "「)」がありません。"
+  },
+  (a)\2 /: {
+    at: 3,
+    err: "グループ 2 がありません。"
+  },
+  *a /: {
+    at: 0,
+    err: "繰り返す対象がありません。"
+  },
+  + /: {
+    at: 0,
+    err: "繰り返す対象がありません。"
+  },
+  ? /: {
+    at: 0,
+    err: "繰り返す対象がありません。"
+  },
+  [\ /: {
+    at: 3,
+    err: "「]」がありません。"
+  },
+  [\d-z] /: "ok 4",
+  [a /: {
+    at: 2,
+    err: "「]」がありません。"
+  },
+  [a- /: {
+    at: 3,
+    err: "「]」がありません。"
+  },
+  [z-a] /: {
+    at: 4,
+    err: "範囲の順序が逆です。"
+  },
+  \ /: {
+    at: 1,
+    err: "「\\」で終わっています。"
+  },
+  \1 /: {
+    at: 0,
+    err: "グループ 1 がありません。"
+  },
+  \b+ /: {
+    at: 3,
+    err: "この記号は繰り返せません。"
+  },
+  ^* /: {
+    at: 2,
+    err: "この記号は繰り返せません。"
+  },
+  a) /: {
+    at: 1,
+    err: "「(」がありません。"
+  },
+  aaaaaaaaaaaa…(60) /: "ok 63",
+  aaaaaaaaaaaa…(61) /: {
+    at: 0,
+    err: "パターンは 60 文字までにしてください。"
+  },
+  a{1,31} /: {
+    at: 1,
+    err: "回数は 30 までにしてください。"
+  },
+  a{3,2} /: {
+    at: 1,
+    err: "{m,n} の m が n より大きくなっています。"
+  },
+  a{31} /: {
+    at: 1,
+    err: "回数は 30 までにしてください。"
+  }
+}
+
+## model/parseRe の探り文字
+{
+  . /: "111111110110",
+  [.-] /: "000000110000",
+  [A-Z] /i: "111000000000",
+  [\n] /: "000000001000",
+  [^\w ] /: "000000111110",
+  [a-z] /i: "111000000000",
+  [a\-z] /: "100000100000",
+  \D /: "111011111110",
+  \S /: "111110110110",
+  \W /: "000001111110",
+  \d /: "000100000000",
+  \s /: "000001001000",
+  \w /: "111110000000",
+  a /i: "110000000000"
+}
+
+## model/照合 普通
+{
+  bt: {
+    先頭: ["start 0 0 -1 0 0 0 0         ", "ng 0 0 1 0 1 0 0         ", "fail 0 0 -1 0 1 0 0         "],
+    数列: Array(126) {min -1 max 7 mean 1.1984127 rms 2.41522946 sha 5605ae4382a1 head [0 0 0 -1 0 0 0 0] spread [0 0 -1 1 0 -1 6 0]},
+    末尾: ["ng 5 5 1 0 6 0 1         ", "fail 5 5 -1 0 6 0 1         "],
+    概要: "steps6 back0  深さ0 スレッド1     一致[1-4(1,4)] コマ14 start4,ok3,ng3,fail3,match1"
+  },
+  dfa: {
+    先頭: ["build -1 0 -1 0 1 0 0  1.0 0 false  1 0 0 0", "build -1 0 -1 0 2 0 0  1.0 1 true  2 1 0 1", "build -1 0 -1 0 3 0 0  1.0 0 false  2 2 0 0"],
+    数列: Array(252) {min -1 max 32 mean 3.19047619 rms 7.78480408 sha a0d4f79187aa head [9 -1 0 -1 0 1 0 0] spread [9 0 2 -1 0 0 0 4]},
+    末尾: ["nfa 4 4 -1 0 31 0 1  1.4 0 false true 4   ", "nfa 5 4 -1 0 32 0 1  1.5 0 false true 4   "],
+    概要: "steps32 back0  深さ0 スレッド2 状態4  文字xabc￿ 集合4 一致[1-4(1,4)] コマ28 match1,nfa6,build20,found1"
+  },
+  ldfa: {
+    先頭: ["nfa 0 0 -1 0 1 0 0  1.0 0 true false 1   ", "nfa 1 0 -1 0 2 0 0  1.1 1 false false 1   ", "nfa 2 0 -1 0 4 0 0  2.1,1.2 10 true false 2   "],
+    数列: Array(72) {min -1 max 10 mean 1.95833333 rms 3.57265852 sha cc5ecc466ad4 head [8 0 0 -1 0 1 0 0] spread [8 8 8 8 7 10 8 8]},
+    末尾: ["nfa 4 4 -1 0 7 0 1  1.4 0 false true 4   ", "nfa 5 4 -1 0 8 0 1  1.5 0 false false 4   "],
+    概要: "steps8 back0  深さ0 スレッド2 状態4    一致[1-4(1,4)] コマ8 match1,nfa6,found1"
+  },
+  memo: {
+    先頭: ["start 0 0 -1 0 0 0 0         ", "ng 0 0 1 0 1 0 0         ", "fail 0 0 -1 0 1 0 0         "],
+    数列: Array(126) {min -1 max 7 mean 1.1984127 rms 2.41522946 sha 5605ae4382a1 head [0 0 0 -1 0 0 0 0] spread [0 0 -1 1 0 -1 6 0]},
+    末尾: ["ng 5 5 1 0 6 0 1         ", "fail 5 5 -1 0 6 0 1         "],
+    概要: "steps6 back0  深さ0 スレッド1     一致[1-4(1,4)] コマ14 start4,ok3,ng3,fail3,match1"
+  },
+  nfa: {
+    先頭: ["nfa 0 0 -1 0 1 0 0  1.0 0 false false 0   ", "nfa 1 0 -1 0 2 0 0  1.1 1 false false 0   ", "nfa 2 0 -1 0 4 0 0  2.1,1.2 10 false false 0   "],
+    数列: Array(72) {min -1 max 10 mean 1.95833333 rms 3.57265852 sha cc5ecc466ad4 head [8 0 0 -1 0 1 0 0] spread [8 8 8 8 7 10 8 8]},
+    末尾: ["nfa 4 4 -1 0 7 0 1  1.4 0 false false 0   ", "nfa 5 4 -1 0 8 0 1  1.5 0 false false 0   "],
+    概要: "steps8 back0  深さ0 スレッド2     一致[1-4(1,4)] コマ8 match1,nfa6,found1"
+  }
+}
+
+## model/照合 選択
+{
+  bt: {
+    数列: Array(162) {min -1 max 7 mean 1.51234568 rms 2.51538476 sha 311855f1eb11 head [0 0 0 -1 0 0 0 0] spread [0 0 0 1 -1 2 -1 6]},
+    概要: "steps7 back3  深さ1 スレッド1     一致[1-2(1,2) 2-3(2,3)] コマ18 start4,ok2,ng5,back3,fail2,match2"
+  },
+  dfa: {
+    数列: Array(144) {min -1 max 14 mean 2.18055556 rms 4.42059574 sha 5a9515b23408 head [9 -1 0 -1 0 2 0 0] spread [9 9 9 9 8 7 8 10]},
+    概要: "steps14 back0  深さ0 スレッド3 状態2  文字cab￿ 集合2 一致[1-2(1,2) 2-3(2,3)] コマ16 match2,nfa4,build8,found2"
+  },
+  ldfa: {
+    数列: Array(72) {min -1 max 10 mean 1.95833333 rms 3.49006527 sha 00337398dd82 head [8 0 0 -1 0 2 0 0] spread [8 8 7 10 8 7 10 8]},
+    概要: "steps8 back0  深さ0 スレッド3 状態2    一致[1-2(1,2) 2-3(2,3)] コマ8 match2,nfa4,found2"
+  },
+  memo: {
+    数列: Array(162) {min -1 max 7 mean 1.51234568 rms 2.51538476 sha 311855f1eb11 head [0 0 0 -1 0 0 0 0] spread [0 0 0 1 -1 2 -1 6]},
+    概要: "steps7 back3  深さ1 スレッド1     一致[1-2(1,2) 2-3(2,3)] コマ18 start4,ok2,ng5,back3,fail2,match2"
+  },
+  nfa: {
+    数列: Array(72) {min -1 max 10 mean 1.95833333 rms 3.49006527 sha 00337398dd82 head [8 0 0 -1 0 2 0 0] spread [8 8 7 10 8 7 10 8]},
+    概要: "steps8 back0  深さ0 スレッド3     一致[1-2(1,2) 2-3(2,3)] コマ8 match2,nfa4,found2"
+  }
+}
+
+## model/照合 繰り返し
+{
+  bt: {
+    数列: Array(225) {min -1 max 11 mean 2.15111111 rms 3.66120806 sha 4afcf98ecaec head [0 0 0 -1 0 0 0 0] spread [0 1 1 6 0 7 1 2]},
+    概要: "steps11 back2  深さ3 スレッド1     一致[1-4(1,4) 6-8(6,8)] コマ25 start6,ok5,ng6,back2,fail4,match2"
+  },
+  dfa: {
+    数列: Array(252) {min -1 max 26 mean 2.92460317 rms 6.28142891 sha 7e97aa9677b0 head [9 -1 0 -1 0 1 0 0] spread [9 0 2 -1 0 0 0 7]},
+    概要: "steps26 back0  深さ0 スレッド3 状態3  文字bac ￿ 集合3 一致[1-4(1,4) 6-8(6,8)] コマ28 match5,nfa6,build15,found2"
+  },
+  ldfa: {
+    数列: Array(117) {min -1 max 11 mean 2.4957265 rms 4.19401283 sha cd6a7b40688b head [8 0 0 -1 0 1 0 0] spread [8 2 3 0 4 1 -1 2]},
+    概要: "steps11 back0  深さ0 スレッド3 状態3    一致[1-4(1,4) 6-8(6,8)] コマ13 match5,nfa6,found2"
+  },
+  memo: {
+    数列: Array(225) {min -1 max 11 mean 2.15111111 rms 3.66120806 sha 4afcf98ecaec head [0 0 0 -1 0 0 0 0] spread [0 1 1 6 0 7 1 2]},
+    概要: "steps11 back2  深さ3 スレッド1     一致[1-4(1,4) 6-8(6,8)] コマ25 start6,ok5,ng6,back2,fail4,match2"
+  },
+  nfa: {
+    数列: Array(117) {min -1 max 11 mean 2.4957265 rms 4.19401283 sha cd6a7b40688b head [8 0 0 -1 0 1 0 0] spread [8 2 3 0 4 1 -1 2]},
+    概要: "steps11 back0  深さ0 スレッド3     一致[1-4(1,4) 6-8(6,8)] コマ13 match5,nfa6,found2"
+  }
+}
+
+## model/照合 最長
+{
+  bt: {
+    数列: Array(243) {min -1 max 21 mean 4.09876543 rms 7.36133822 sha d19cb1b143af head [0 0 0 -1 0 0 0 0] spread [0 4 0 1 4 0 2 8]},
+    概要: "steps21 back2  深さ16 スレッド1     一致[0-17(0,17)] コマ27 start2,ok18,ng3,back2,fail1,match1"
+  },
+  dfa: {
+    数列: Array(747) {min -1 max 163 mean 11.5167336 rms 35.6532272 sha 7945f8bfa031 head [9 -1 0 -1 0 1 0 0] spread [9 -1 0 9 -1 0 9 -1]},
+    概要: "steps163 back0  深さ0 スレッド4 状態7  文字<b>x/とiy￿ 集合7 一致[0-17(0,17)] コマ83 match4,nfa15,build63,found1"
+  },
+  ldfa: {
+    数列: Array(180) {min -1 max 31 mean 4.2 rms 8.36394378 sha db077307d61c head [8 0 0 -1 0 1 0 0] spread [8 0 2 -1 0 0 0 17]},
+    概要: "steps31 back0  深さ0 スレッド4 状態6    一致[0-17(0,17)] コマ20 match4,nfa15,found1"
+  },
+  memo: {
+    数列: Array(243) {min -1 max 21 mean 4.09876543 rms 7.36133822 sha d19cb1b143af head [0 0 0 -1 0 0 0 0] spread [0 4 0 1 4 0 2 8]},
+    概要: "steps21 back2  深さ16 スレッド1     一致[0-17(0,17)] コマ27 start2,ok18,ng3,back2,fail1,match1"
+  },
+  nfa: {
+    数列: Array(180) {min -1 max 37 mean 4.43333333 rms 9.16393899 sha fa5831d7412d head [8 0 0 -1 0 1 0 0] spread [8 0 2 -1 0 0 0 17]},
+    概要: "steps37 back0  深さ0 スレッド4     一致[0-17(0,17)] コマ20 match4,nfa15,found1"
+  }
+}
+
+## model/照合 最短
+{
+  bt: {
+    数列: Array(342) {min -1 max 20 mean 3.78070175 rms 6.45791595 sha f5e1067fdb61 head [0 0 0 -1 0 0 0 0] spread [0 0 1 1 1 8 1 2]},
+    概要: "steps20 back2  深さ1 スレッド1     一致[0-3(0,3) 4-8(4,8) 9-12(9,12) 13-17(13,17)] コマ38 start8,ok14,ng6,back2,fail4,match4"
+  },
+  dfa: {
+    数列: Array(639) {min -1 max 112 mean 9.21126761 rms 26.0345864 sha cbf428ff1f6e head [9 -1 0 -1 0 1 0 0] spread [9 0 27 -1 -1 1 0 0]},
+    概要: "steps112 back0  深さ0 スレッド4 状態5  文字<b>x/とiy￿ 集合5 一致[0-3(0,3) 4-8(4,8) 9-12(9,12) 13-17(13,17)] コマ71 match4,nfa18,build45,found4"
+  },
+  ldfa: {
+    数列: Array(234) {min -1 max 27 mean 4.61111111 rms 7.80504987 sha 8205ac68cff6 head [8 0 0 -1 0 1 0 0] spread [8 0 0 0 1 12 -1 26]},
+    概要: "steps27 back0  深さ0 スレッド4 状態4    一致[0-3(0,3) 4-8(4,8) 9-12(9,12) 13-17(13,17)] コマ26 match4,nfa18,found4"
+  },
+  memo: {
+    数列: Array(342) {min -1 max 20 mean 3.78070175 rms 6.45791595 sha f5e1067fdb61 head [0 0 0 -1 0 0 0 0] spread [0 0 1 1 1 8 1 2]},
+    概要: "steps20 back2  深さ1 スレッド1     一致[0-3(0,3) 4-8(4,8) 9-12(9,12) 13-17(13,17)] コマ38 start8,ok14,ng6,back2,fail4,match4"
+  },
+  nfa: {
+    数列: Array(234) {min -1 max 34 mean 4.91025641 rms 8.69546497 sha d250fcd29a84 head [8 0 0 -1 0 1 0 0] spread [8 0 0 0 1 12 -1 33]},
+    概要: "steps34 back0  深さ0 スレッド4     一致[0-3(0,3) 4-8(4,8) 9-12(9,12) 13-17(13,17)] コマ26 match4,nfa18,found4"
+  }
+}
+
+## model/照合 グループ
+{
+  bt: {
+    数列: Array(135) {min -1 max 9 mean 1.57037037 rms 2.77555467 sha dcf271262597 head [0 0 0 -1 0 0 0 0] spread [0 0 2 2 3 -1 1 0]},
+    概要: "steps6 back1  深さ1 スレッド1     一致[0-2(0,2,0,1,1,2) 3-4(3,4,3,4,-1,-1)] コマ15 start4,ok3,ng3,back1,fail2,match2"
+  },
+  dfa: {
+    数列: Array(189) {min -1 max 15 mean 2.07936508 rms 4.35039377 sha d739fdc8e99a head [9 -1 0 -1 0 1 0 0] spread [9 3 -1 0 0 0 -1 1]},
+    概要: "steps15 back0  深さ0 スレッド3 状態3  文字ab ￿ 集合3 一致[0-2(0,2,0,1,1,2) 3-4(3,4,3,4,-1,-1)] コマ21 match3,nfa4,build12,found2"
+  },
+  ldfa: {
+    数列: Array(81) {min -1 max 10 mean 1.80246914 rms 3.27353775 sha 8c7cc607ea24 head [8 0 0 -1 0 1 0 0] spread [8 1 0 -1 0 4 0 2]},
+    概要: "steps6 back0  深さ0 スレッド3 状態3    一致[0-2(0,2,0,1,1,2) 3-4(3,4,3,4,-1,-1)] コマ9 match3,nfa4,found2"
+  },
+  memo: {
+    数列: Array(135) {min -1 max 9 mean 1.57037037 rms 2.77555467 sha dcf271262597 head [0 0 0 -1 0 0 0 0] spread [0 0 2 2 3 -1 1 0]},
+    概要: "steps6 back1  深さ1 スレッド1     一致[0-2(0,2,0,1,1,2) 3-4(3,4,3,4,-1,-1)] コマ15 start4,ok3,ng3,back1,fail2,match2"
+  },
+  nfa: {
+    数列: Array(81) {min -1 max 10 mean 1.80246914 rms 3.27353775 sha 8c7cc607ea24 head [8 0 0 -1 0 1 0 0] spread [8 1 0 -1 0 4 0 2]},
+    概要: "steps6 back0  深さ0 スレッド3     一致[0-2(0,2,0,1,1,2) 3-4(3,4,3,4,-1,-1)] コマ9 match3,nfa4,found2"
+  }
+}
+
+## model/照合 後方参照
+{
+  bt: {
+    数列: Array(297) {min -1 max 21 mean 3.50505051 rms 5.88240543 sha 250cc7204368 head [0 0 0 -1 0 0 0 0] spread [0 2 5 2 0 12 2 1]},
+    概要: "steps21 back3  深さ3 スレッド1     一致[0-5(0,5,0,2) 8-15(8,15,8,11)] コマ33 start6,ok11,ng7,back3,fail4,match2"
+  },
+  dfa: {
+    数列: [],
+    概要: "steps0 back0  深さ0 スレッド0  非対応:後方参照には対応していません。   一致[] コマ0 "
+  },
+  ldfa: {
+    数列: [],
+    概要: "steps0 back0  深さ0 スレッド0  非対応:後方参照には対応していません。   一致[] コマ0 "
+  },
+  memo: {
+    数列: Array(297) {min -1 max 21 mean 3.50505051 rms 5.88240543 sha 250cc7204368 head [0 0 0 -1 0 0 0 0] spread [0 2 5 2 0 12 2 1]},
+    概要: "steps21 back3  深さ3 スレッド1     一致[0-5(0,5,0,2) 8-15(8,15,8,11)] コマ33 start6,ok11,ng7,back3,fail4,match2"
+  },
+  nfa: {
+    数列: [],
+    概要: "steps0 back0  深さ0 スレッド0  非対応:後方参照には対応していません。   一致[] コマ0 "
+  }
+}
+
+## model/照合 境界
+{
+  bt: {
+    数列: Array(243) {min -1 max 13 mean 1.73662551 rms 3.43307562 sha e6aaf4c735ba head [0 0 0 -1 0 0 0 0] spread [0 -1 0 0 -1 0 1 -1]},
+    概要: "steps13 back0  深さ0 スレッド1     一致[5-7(5,7)] コマ27 start7,ok2,ng6,aok5,fail6,match1"
+  },
+  dfa: {
+    数列: [],
+    概要: "steps0 back0  深さ0 スレッド0  非対応:^ $ \\b には対応していません。   一致[] コマ0 "
+  },
+  ldfa: {
+    数列: Array(63) {min -1 max 10 mean 2.04761905 rms 3.71398045 sha a7a16a486266 head [8 0 0 -1 0 1 0 0] spread [8 0 2 -1 6 1 0 0]},
+    概要: "steps5 back0  深さ0 スレッド2 状態6    一致[5-7(5,7)] コマ7 match1,nfa5,found1"
+  },
+  memo: {
+    数列: Array(243) {min -1 max 13 mean 1.73662551 rms 3.43307562 sha e6aaf4c735ba head [0 0 0 -1 0 0 0 0] spread [0 -1 0 0 -1 0 1 -1]},
+    概要: "steps13 back0  深さ0 スレッド1     一致[5-7(5,7)] コマ27 start7,ok2,ng6,aok5,fail6,match1"
+  },
+  nfa: {
+    数列: Array(63) {min -1 max 12 mean 2.52380952 rms 4.47745676 sha 527dac93e434 head [8 0 0 -1 0 2 0 0] spread [8 0 4 -1 6 1 0 0]},
+    概要: "steps12 back0  深さ0 スレッド2     一致[5-7(5,7)] コマ7 match1,nfa5,found1"
+  }
+}
+
+## model/照合 行頭
+{
+  bt: {
+    数列: Array(117) {min -1 max 7 mean 0.94017094 rms 1.97419247 sha b0a9791b1c7c head [0 0 0 -1 0 0 0 0] spread [0 1 1 0 1 1 -1 -1]},
+    概要: "steps5 back0  深さ0 スレッド1     一致[0-1(0,1)] コマ13 start4,ok1,ng3,aok1,fail3,match1"
+  },
+  dfa: {
+    数列: [],
+    概要: "steps0 back0  深さ0 スレッド0  非対応:^ $ \\b には対応していません。   一致[] コマ0 "
+  },
+  ldfa: {
+    数列: Array(27) {min -1 max 10 mean 1.11111111 rms 2.8803292 sha 7f69742d1280 head [8 0 0 -1 0 1 0 0] spread [8 -1 0 7 -1 0 10 -1]},
+    概要: "steps1 back0  深さ0 スレッド1 状態2    一致[0-1(0,1)] コマ3 match1,nfa1,found1"
+  },
+  memo: {
+    数列: Array(117) {min -1 max 7 mean 0.94017094 rms 1.97419247 sha b0a9791b1c7c head [0 0 0 -1 0 0 0 0] spread [0 1 1 0 1 1 -1 -1]},
+    概要: "steps5 back0  深さ0 スレッド1     一致[0-1(0,1)] コマ13 start4,ok1,ng3,aok1,fail3,match1"
+  },
+  nfa: {
+    数列: Array(27) {min -1 max 10 mean 1.2962963 rms 3 sha f833cede3979 head [8 0 0 -1 0 2 0 0] spread [8 -1 0 7 -1 0 10 -1]},
+    概要: "steps3 back0  深さ0 スレッド1     一致[0-1(0,1)] コマ3 match1,nfa1,found1"
+  }
+}
+
+## model/照合 空に一致
+{
+  bt: {
+    数列: Array(126) {min -1 max 7 mean 1.53968254 rms 2.44624753 sha 6778b16f2c46 head [0 0 0 -1 0 0 0 0] spread [0 0 5 1 1 4 0 2]},
+    概要: "steps5 back3  深さ3 スレッド1     一致[0-0(0,0) 1-3(1,3) 3-3(3,3)] コマ14 start3,ok2,ng3,back3,match3"
+  },
+  dfa: {
+    数列: Array(126) {min -1 max 11 mean 1.99206349 rms 3.9390193 sha b3c95d214e9a head [9 -1 0 -1 0 1 0 0] spread [9 0 -1 9 0 -1 7 0]},
+    概要: "steps11 back0  深さ0 スレッド2 状態2  文字ba￿ 集合2 一致[0-0(0,0) 1-3(1,3) 3-3(3,3)] コマ14 match5,build6,found3"
+  },
+  ldfa: {
+    数列: Array(72) {min -1 max 10 mean 1.77777778 rms 3.23608131 sha 8b1d58569703 head [7 0 0 -1 0 1 0 0] spread [7 10 7 7 7 10 7 10]},
+    概要: "steps5 back0  深さ0 スレッド2 状態2    一致[0-0(0,0) 1-3(1,3) 3-3(3,3)] コマ8 match5,found3"
+  },
+  memo: {
+    数列: Array(126) {min -1 max 7 mean 1.53968254 rms 2.44624753 sha 6778b16f2c46 head [0 0 0 -1 0 0 0 0] spread [0 0 5 1 1 4 0 2]},
+    概要: "steps5 back3  深さ3 スレッド1     一致[0-0(0,0) 1-3(1,3) 3-3(3,3)] コマ14 start3,ok2,ng3,back3,match3"
+  },
+  nfa: {
+    数列: Array(72) {min -1 max 10 mean 1.77777778 rms 3.23608131 sha 8b1d58569703 head [7 0 0 -1 0 1 0 0] spread [7 10 7 7 7 10 7 10]},
+    概要: "steps5 back0  深さ0 スレッド2     一致[0-0(0,0) 1-3(1,3) 3-3(3,3)] コマ8 match5,found3"
+  }
+}
+
+## model/照合 空の繰り返し
+{
+  bt: {
+    数列: Array(144) {min -1 max 12 mean 2.24305556 rms 3.54436172 sha 38ec3b21a466 head [0 0 0 -1 0 0 0 0] spread [0 1 5 5 1 0 5 2]},
+    概要: "steps7 back5  深さ5 スレッド1     一致[0-3(0,3,0,2)] コマ16 start2,ok3,ng4,back5,fail1,match1"
+  },
+  dfa: {
+    数列: Array(108) {min -1 max 11 mean 1.89814815 rms 3.92404742 sha 0a309d0673f6 head [9 -1 0 -1 0 2 0 0] spread [9 0 2 -1 0 0 0 3]},
+    概要: "steps11 back0  深さ0 スレッド3 状態2  文字ab￿ 集合2 一致[0-3(0,3,0,2)] コマ12 match1,nfa4,build6,found1"
+  },
+  ldfa: {
+    数列: Array(54) {min -1 max 10 mean 1.77777778 rms 3.35548197 sha 01f30a735c64 head [8 0 0 -1 0 2 0 0] spread [8 0 -1 8 0 -1 10 0]},
+    概要: "steps7 back0  深さ0 スレッド3 状態2    一致[0-3(0,3,0,2)] コマ6 match1,nfa4,found1"
+  },
+  memo: {
+    数列: Array(135) {min -1 max 12 mean 2.08148148 rms 3.3654013 sha 6a1a29456666 head [0 0 0 -1 0 0 0 0] spread [0 0 3 4 2 -1 2 0]},
+    概要: "steps6 back4  深さ4 スレッド1     一致[0-3(0,3,0,2)] コマ15 start2,ok3,ng3,memo1,back4,fail1,match1"
+  },
+  nfa: {
+    数列: Array(54) {min -1 max 10 mean 1.87037037 rms 3.50396601 sha 3d7b36dda0d4 head [8 0 0 -1 0 2 0 0] spread [8 0 -1 8 0 -1 10 0]},
+    概要: "steps8 back0  深さ0 スレッド3     一致[0-3(0,3,0,2)] コマ6 match1,nfa4,found1"
+  }
+}
+
+## model/照合 一致なし
+{
+  bt: {
+    数列: Array(108) {min -1 max 6 mean 0.722222222 rms 1.77951304 sha c767f2a8dbc0 head [0 0 0 -1 0 0 0 0] spread [0 0 -1 1 0 2 0 3]},
+    概要: "steps4 back0  深さ0 スレッド1     一致[] コマ12 start4,ng4,fail4"
+  },
+  dfa: {
+    数列: Array(72) {min -1 max 9 mean 1.47222222 rms 3.37062474 sha c7379c18a972 head [9 -1 0 -1 0 1 0 0] spread [9 9 9 9 8 8 8 8]},
+    概要: "steps8 back0  深さ0 スレッド1 状態1  文字abc￿ 集合1 一致[] コマ8 nfa4,build4"
+  },
+  ldfa: {
+    数列: Array(36) {min -1 max 8 mean 1.33333333 rms 2.92498813 sha abed1be3bc35 head [8 0 0 -1 0 1 0 0] spread [8 0 1 -1 0 0 0 3]},
+    概要: "steps4 back0  深さ0 スレッド1 状態1    一致[] コマ4 nfa4"
+  },
+  memo: {
+    数列: Array(108) {min -1 max 6 mean 0.722222222 rms 1.77951304 sha c767f2a8dbc0 head [0 0 0 -1 0 0 0 0] spread [0 0 -1 1 0 2 0 3]},
+    概要: "steps4 back0  深さ0 スレッド1     一致[] コマ12 start4,ng4,fail4"
+  },
+  nfa: {
+    数列: Array(36) {min -1 max 8 mean 1.33333333 rms 2.92498813 sha abed1be3bc35 head [8 0 0 -1 0 1 0 0] spread [8 0 1 -1 0 0 0 3]},
+    概要: "steps4 back0  深さ0 スレッド1     一致[] コマ4 nfa4"
+  }
+}
+
+## model/照合 行頭 m フラグ
+{
+  bt: {
+    数列: Array(243) {min -1 max 13 mean 1.81481481 rms 3.46707025 sha 68034ce52645 head [0 0 0 -1 0 0 0 0] spread [0 3 0 1 -1 0 3 5]},
+    概要: "steps13 back0  深さ0 スレッド1     一致[0-1(0,1) 5-6(5,6)] コマ27 start7,ok3,ng5,aok5,fail5,match2"
+  },
+  dfa: {
+    数列: [],
+    概要: "steps0 back0  深さ0 スレッド0  非対応:^ $ \\b には対応していません。   一致[] コマ0 "
+  },
+  ldfa: {
+    数列: Array(63) {min -1 max 10 mean 1.66666667 rms 3.27326835 sha e3671727cab6 head [8 0 0 -1 0 1 0 0] spread [8 0 1 -1 2 1 0 0]},
+    概要: "steps3 back0  深さ0 スレッド1 状態4    一致[0-1(0,1) 5-6(5,6)] コマ7 match2,nfa3,found2"
+  },
+  memo: {
+    数列: Array(243) {min -1 max 13 mean 1.81481481 rms 3.46707025 sha 68034ce52645 head [0 0 0 -1 0 0 0 0] spread [0 3 0 1 -1 0 3 5]},
+    概要: "steps13 back0  深さ0 スレッド1     一致[0-1(0,1) 5-6(5,6)] コマ27 start7,ok3,ng5,aok5,fail5,match2"
+  },
+  nfa: {
+    数列: Array(63) {min -1 max 11 mean 2.23809524 rms 4.1269536 sha d11735be3db4 head [8 0 0 -1 0 3 0 0] spread [8 0 4 -1 2 1 0 0]},
+    概要: "steps11 back0  深さ0 スレッド1     一致[0-1(0,1) 5-6(5,6)] コマ7 match2,nfa3,found2"
+  }
+}
+
+## model/照合 大文字と小文字
+{
+  bt: {
+    数列: Array(198) {min -1 max 10 mean 1.86868687 rms 3.49747384 sha 085883bbb894 head [0 0 0 -1 0 0 0 0] spread [0 0 2 0 0 -1 1 0]},
+    概要: "steps10 back0  深さ0 スレッド1     一致[1-4(1,4) 6-9(6,9)] コマ22 start6,ok6,ng4,fail4,match2"
+  },
+  dfa: {
+    数列: Array(450) {min -1 max 57 mean 4.93777778 rms 13.0748274 sha 3d3f0939eeba head [9 -1 0 -1 0 1 0 0] spread [9 0 0 0 2 -1 -1 52]},
+    概要: "steps57 back0  深さ0 スレッド2 状態4  文字xABC abc￿ 集合4 一致[1-4(1,4) 6-9(6,9)] コマ50 match2,nfa10,build36,found2"
+  },
+  ldfa: {
+    数列: Array(126) {min -1 max 14 mean 2.78571429 rms 4.74006898 sha 16d1058ae151 head [8 0 0 -1 0 1 0 0] spread [8 0 -1 10 0 -1 8 0]},
+    概要: "steps14 back0  深さ0 スレッド2 状態4    一致[1-4(1,4) 6-9(6,9)] コマ14 match2,nfa10,found2"
+  },
+  memo: {
+    数列: Array(198) {min -1 max 10 mean 1.86868687 rms 3.49747384 sha 085883bbb894 head [0 0 0 -1 0 0 0 0] spread [0 0 2 0 0 -1 1 0]},
+    概要: "steps10 back0  深さ0 スレッド1     一致[1-4(1,4) 6-9(6,9)] コマ22 start6,ok6,ng4,fail4,match2"
+  },
+  nfa: {
+    数列: Array(126) {min -1 max 14 mean 2.78571429 rms 4.74006898 sha 16d1058ae151 head [8 0 0 -1 0 1 0 0] spread [8 0 -1 10 0 -1 8 0]},
+    概要: "steps14 back0  深さ0 スレッド2     一致[1-4(1,4) 6-9(6,9)] コマ14 match2,nfa10,found2"
+  }
+}
+
+## model/照合 空の文章
+{
+  bt: {
+    先頭: ["start 0 0 -1 0 0 0 0         ", "ng 0 0 2 1 1 0 0         ", "back 0 0 4 0 1 1 0         "],
+    数列: Array(36) {min -1 max 7 mean 0.75 rms 1.93649167 sha 85135eff00e4 head [0 0 0 -1 0 0 0 0] spread [0 0 -1 2 0 0 1 0]},
+    末尾: ["back 0 0 4 0 1 1 0         ", "match 0 0 5 0 1 1 1         "],
+    概要: "steps1 back1  深さ1 スレッド1     一致[0-0(0,0)] コマ4 start1,ng1,back1,match1"
+  },
+  dfa: {
+    先頭: ["build -1 0 -1 0 1 0 0  2.0,5.0 02 false  1 0 0 -1", "match 0 0 -1 0 2 0 0  2.0,5.0 02 false true 1   ", "found 0 0 -1 0 2 0 1      1   "],
+    数列: Array(27) {min -1 max 10 mean 1.18518519 rms 3.05505046 sha 0457dff2b0ea head [9 -1 0 -1 0 1 0 0] spread [9 -1 0 7 -1 0 10 -1]},
+    末尾: ["match 0 0 -1 0 2 0 0  2.0,5.0 02 false true 1   ", "found 0 0 -1 0 2 0 1      1   "],
+    概要: "steps2 back0  深さ0 スレッド2 状態1  文字￿ 集合1 一致[0-0(0,0)] コマ3 match1,build1,found1"
+  },
+  ldfa: {
+    先頭: ["match 0 0 -1 0 1 0 0  2.0,5.0 02 true false 1   ", "found 0 0 -1 0 1 0 1      1   "],
+    数列: [7, 0, 0, -1, 0, 1, 0, 0, 2, 10, 0, 0, -1, 0, 1, 0, 1, 0],
+    末尾: ["match 0 0 -1 0 1 0 0  2.0,5.0 02 true false 1   ", "found 0 0 -1 0 1 0 1      1   "],
+    概要: "steps1 back0  深さ0 スレッド2 状態1    一致[0-0(0,0)] コマ2 match1,found1"
+  },
+  memo: {
+    先頭: ["start 0 0 -1 0 0 0 0         ", "ng 0 0 2 1 1 0 0         ", "back 0 0 4 0 1 1 0         "],
+    数列: Array(36) {min -1 max 7 mean 0.75 rms 1.93649167 sha 85135eff00e4 head [0 0 0 -1 0 0 0 0] spread [0 0 -1 2 0 0 1 0]},
+    末尾: ["back 0 0 4 0 1 1 0         ", "match 0 0 5 0 1 1 1         "],
+    概要: "steps1 back1  深さ1 スレッド1     一致[0-0(0,0)] コマ4 start1,ng1,back1,match1"
+  },
+  nfa: {
+    先頭: ["match 0 0 -1 0 1 0 0  2.0,5.0 02 false false 0   ", "found 0 0 -1 0 1 0 1      0   "],
+    数列: [7, 0, 0, -1, 0, 1, 0, 0, 2, 10, 0, 0, -1, 0, 1, 0, 1, 0],
+    末尾: ["match 0 0 -1 0 1 0 0  2.0,5.0 02 false false 0   ", "found 0 0 -1 0 1 0 1      0   "],
+    概要: "steps1 back0  深さ0 スレッド2     一致[0-0(0,0)] コマ2 match1,found1"
+  },
+  空パターン: {
+    bt: {
+      数列: Array(54) {min -1 max 7 mean 0.722222222 rms 1.95789002 sha 5fdaa40c40d1 head [0 0 0 -1 0 0 0 0] spread [0 0 2 0 0 2 0 0]},
+      概要: "steps0 back0  深さ0 スレッド1     一致[0-0(0,0) 1-1(1,1) 2-2(2,2)] コマ6 start3,match3"
+    },
+    dfa: {
+      数列: Array(81) {min -1 max 10 mean 1.2962963 rms 3.09320242 sha 22de057f5147 head [9 -1 0 -1 0 0 0 0] spread [9 -1 0 -1 0 2 0 2]},
+      概要: "steps3 back0  深さ0 スレッド1 状態1  文字ab￿ 集合1 一致[0-0(0,0) 1-1(1,1) 2-2(2,2)] コマ9 match3,build3,found3"
+    },
+    ldfa: {
+      数列: Array(54) {min -1 max 10 mean 1.27777778 rms 3.02765035 sha adf69ee0e19b head [7 0 0 -1 0 0 0 0] spread [7 0 -1 7 0 -1 7 0]},
+      概要: "steps0 back0  深さ0 スレッド1 状態1    一致[0-0(0,0) 1-1(1,1) 2-2(2,2)] コマ6 match3,found3"
+    },
+    memo: {
+      数列: Array(54) {min -1 max 7 mean 0.722222222 rms 1.95789002 sha 5fdaa40c40d1 head [0 0 0 -1 0 0 0 0] spread [0 0 2 0 0 2 0 0]},
+      概要: "steps0 back0  深さ0 スレッド1     一致[0-0(0,0) 1-1(1,1) 2-2(2,2)] コマ6 start3,match3"
+    },
+    nfa: {
+      数列: Array(54) {min -1 max 10 mean 1.27777778 rms 3.02765035 sha adf69ee0e19b head [7 0 0 -1 0 0 0 0] spread [7 0 -1 7 0 -1 7 0]},
+      概要: "steps0 back0  深さ0 スレッド1     一致[0-0(0,0) 1-1(1,1) 2-2(2,2)] コマ6 match3,found3"
+    }
+  }
+}
+
+## model/メモ化の差
+{
+  メモ化: {
+    aborted: false,
+    back: 29,
+    steps: 50,
+    コマ: 127,
+    一致: 0
+  },
+  後方参照つきでメモ化: {
+    back: 3,
+    steps: 11,
+    一致: 1
+  },
+  素: {
+    aborted: false,
+    back: 4072,
+    steps: 6119,
+    コマ: 10213,
+    一致: 0
+  }
+}
+
+## model/破滅的バックトラック
+{
+  NFA: {
+    maxTh: 5,
+    steps: 150
+  },
+  成長: [
+    {
+      aborted: false,
+      back: 240,
+      maxDepth: 6,
+      n: 6,
+      steps: 367,
+      コマ: 621
+    },
+    {
+      aborted: false,
+      back: 1004,
+      maxDepth: 8,
+      n: 8,
+      steps: 1515,
+      コマ: 2537
+    },
+    {
+      aborted: false,
+      back: 4072,
+      maxDepth: 10,
+      n: 10,
+      steps: 6119,
+      コマ: 10213
+    },
+    {
+      aborted: false,
+      back: 16356,
+      maxDepth: 12,
+      n: 12,
+      steps: 24547,
+      コマ: 40929
+    }
+  ],
+  打ち切り: {
+    aborted: true,
+    back: 79984,
+    maxDepth: 30,
+    n: 30,
+    steps: 120000,
+    コマ: 60000
+  }
+}
+
+## model/DFA の状態の増加
+{
+  k1: {
+    dfa: [8, null, 112, 41, 1],
+    ldfa: [7, null, 52, 17, 1]
+  },
+  k10: {
+    dfa: [3001, "状態が 3,000 個を超えました。", 60383, 0, 0],
+    ldfa: [13, null, 119, 16, 1]
+  },
+  k12: {
+    dfa: [3001, "状態が 3,000 個を超えました。", 63241, 0, 0],
+    ldfa: [13, null, 117, 13, 0]
+  },
+  k3: {
+    dfa: [32, null, 590, 111, 1],
+    ldfa: [13, null, 74, 15, 1]
+  },
+  k5: {
+    dfa: [128, null, 3086, 399, 1],
+    ldfa: [13, null, 92, 15, 1]
+  },
+  k8: {
+    dfa: [1024, null, 33806, 3087, 1],
+    ldfa: [13, null, 110, 15, 1]
+  }
+}
+
+## model/DFA の非対応
+{
+  境界: {
+    dfa: {
+      matches: 0,
+      steps: 0,
+      unsup: "^ $ \\b には対応していません。",
+      コマ: 0
+    },
+    ldfa: {
+      matches: 1,
+      steps: 5,
+      unsup: null,
+      コマ: 7
+    },
+    nfa: {
+      matches: 1,
+      steps: 12,
+      unsup: null,
+      コマ: 7
+    }
+  },
+  後方参照: {
+    dfa: {
+      matches: 0,
+      steps: 0,
+      unsup: "後方参照には対応していません。",
+      コマ: 0
+    },
+    ldfa: {
+      matches: 0,
+      steps: 0,
+      unsup: "後方参照には対応していません。",
+      コマ: 0
+    },
+    nfa: {
+      matches: 0,
+      steps: 0,
+      unsup: "後方参照には対応していません。",
+      コマ: 0
+    }
+  }
+}
+
+## model/NFA の詳細
+{
+  dfaの文字: ["a", "b", "￿"],
+  dfaの集合: [
+    [4, 6, 9],
+    [4, 6, 9, 10],
+    [4, 6, 9, 11],
+    [4, 6, 9, 13],
+    [4, 6, 9, 10],
+    [4, 6, 9],
+    [4, 6, 9, 11],
+    [4, 6, 9, 13]
+  ],
+  dfa全コマ: [
+    "build -1 0 -1 0 3 0 0  4.0,6.0,9.0 101 true  2 0 0 1",
+    "build -1 0 -1 0 6 0 0  4.0,6.0,9.0 010 false  2 1 0 0",
+    "build -1 0 -1 0 9 0 0  4.0,6.0,9.0 000 false  2 2 0 0",
+    "build -1 0 -1 0 13 0 0  4.0,6.0,9.0,10.0 1010 false  2 0 1 1",
+    "build -1 0 -1 0 17 0 0  4.0,6.0,9.0,10.0 0101 true  3 1 1 2",
+    "build -1 0 -1 0 21 0 0  4.0,6.0,9.0,10.0 0000 false  3 2 1 0",
+    "build -1 0 -1 0 25 0 0  4.0,6.0,9.0,11.0 1010 false  3 0 2 1",
+    "build -1 0 -1 0 29 0 0  4.0,6.0,9.0,11.0 0101 true  4 1 2 3",
+    "build -1 0 -1 0 33 0 0  4.0,6.0,9.0,11.0 0000 false  4 2 2 0",
+    "build -1 0 -1 0 36 0 0  4.0,6.0,9.0,13.0 1012 true  5 0 3 4",
+    "build -1 0 -1 0 39 0 0  4.0,6.0,9.0,13.0 0102 true  6 1 3 5",
+    "build -1 0 -1 0 42 0 0  4.0,6.0,9.0,13.0 0002 false  6 2 3 -1",
+    "build -1 0 -1 0 46 0 0  4.0,6.0,9.0,10.0 1010 false  6 0 4 4",
+    "build -1 0 -1 0 50 0 0  4.0,6.0,9.0,10.0 0101 true  7 1 4 6"
+  ],
+  nfa: {
+    先頭: ["nfa 0 0 -1 0 3 0 0  4.0,6.0,9.0 101 false false 0   ", "nfa 1 0 -1 0 7 0 0  4.0,6.0,9.0,10.0 1010 false false 0   ", "nfa 2 0 -1 0 11 0 0  4.0,6.0,9.0,10.0 0101 false false 0   "],
+    数列: Array(90) {min -1 max 32 mean 3.85555556 rms 7.93655397 sha 694ea17667eb head [8 0 0 -1 0 3 0 0] spread [8 0 0 0 4 6 -1 29]},
+    末尾: ["found 7 0 -1 0 29 0 1      0   ", "nfa 7 7 -1 0 32 0 1  4.7,6.7,9.7 000 false false 0   "],
+    概要: "steps32 back0  深さ0 スレッド4     一致[0-7(0,7,3,4)] コマ10 match2,nfa7,found1"
+  },
+  nfa全コマ: ["nfa 0 0 -1 0 3 0 0  4.0,6.0,9.0 101 false false 0   ", "nfa 1 0 -1 0 7 0 0  4.0,6.0,9.0,10.0 1010 false false 0   ", "nfa 2 0 -1 0 11 0 0  4.0,6.0,9.0,10.0 0101 false false 0   ", "nfa 3 0 -1 0 15 0 0  4.0,6.0,9.0,11.0 0101 false false 0   ", "match 4 0 -1 0 18 0 0  4.0,6.0,9.0,13.0 1012 false false 0   ", "nfa 5 0 -1 0 22 0 0  4.0,6.0,9.0,10.0 0101 false false 0   ", "nfa 6 0 -1 0 26 0 0  4.0,6.0,9.0,11.0 0101 false false 0   ", "match 7 0 -1 0 29 0 0  4.0,6.0,9.0,13.0 0002 false false 0   ", "found 7 0 -1 0 29 0 1      0   ", "nfa 7 7 -1 0 32 0 1  4.7,6.7,9.7 000 false false 0   "]
+}
+
+## model/BT の詳細
+{
+  matches: [
+    {
+      caps: [0, 4, 0, 1, 1, 4, 4, 4],
+      e: 4,
+      s: 0
+    }
+  ],
+  全コマ: [
+    "start 0 0 -1 0 0 0 0         ",
+    "ok 0 0 3 1 1 0 0         ",
+    "ng 1 0 10 2 2 0 0         ",
+    "back 1 0 12 1 2 1 0         ",
+    "ok 1 0 12 1 3 1 0         ",
+    "ok 2 0 13 1 4 1 0         ",
+    "ok 3 0 14 1 5 1 0         ",
+    "ng 4 0 18 2 6 1 0         ",
+    "back 4 0 20 1 6 2 0         ",
+    "match 4 0 22 0 6 2 1         ",
+    "start 4 4 -1 0 6 2 1         ",
+    "ng 4 4 3 1 7 2 1         ",
+    "back 4 4 5 0 7 3 1         ",
+    "ng 4 4 5 0 8 3 1         ",
+    "fail 4 4 -1 0 8 3 1         "
+  ]
+}
+
+## model/ENGINES
+{
+  engineOf: ["bt", "memo", "nfa", "ldfa", "dfa", null],
+  表: ["bt / バックトラック / JavaScript・Python・Perl・Java・PCRE", "memo / バックトラック＋メモ化 / Ruby 3.2 以降", "nfa / NFA シミュレーション / Thompson 1968・Pike VM（RE2・Go）", "ldfa / 遅延 DFA / RE2・Rust の regex・GNU grep", "dfa / DFA / lex・flex"]
+}
+
+## model/PRESETS
+{
+  結果: {
+    メールアドレス: {
+      一致: ["4-20", "23-39"],
+      方式: {
+        bt: [48, 6, false, "", 78],
+        dfa: [418, 0, false, "", 200],
+        ldfa: [95, 0, false, "", 46],
+        memo: [48, 6, false, "", 78],
+        nfa: [126, 0, false, "", 46]
+      },
+      置換: "連絡は *** か *** へ"
+    },
+    単語の重複: {
+      一致: ["5-10", "13-20"],
+      方式: {
+        bt: [45, 7, false, "", 71],
+        dfa: [0, 0, false, "後方参照には対応していません。", 0],
+        ldfa: [0, 0, false, "後方参照には対応していません。", 0],
+        memo: [45, 7, false, "", 71],
+        nfa: [0, 0, false, "後方参照には対応していません。", 0]
+      },
+      置換: "this is a pen"
+    },
+    日付: {
+      一致: ["3-12", "16-26"],
+      方式: {
+        bt: [28, 1, false, "", 49],
+        dfa: [393, 0, false, "", 174],
+        ldfa: [50, 0, false, "", 31],
+        memo: [28, 1, false, "", 49],
+        nfa: [64, 0, false, "", 31]
+      },
+      置換: "提出 2026年11月8日 締切 2026年12月25日"
+    },
+    最短一致: {
+      一致: ["0-3", "5-9", "10-13", "15-19"],
+      方式: {
+        bt: [22, 2, false, "", 44],
+        dfa: [134, 0, false, "", 83],
+        ldfa: [29, 0, false, "", 28],
+        memo: [22, 2, false, "", 44],
+        nfa: [36, 0, false, "", 28]
+      },
+      置換: "太字と斜体"
+    },
+    最長一致: {
+      一致: ["0-19"],
+      方式: {
+        bt: [23, 2, false, "", 29],
+        dfa: [197, 0, false, "", 99],
+        ldfa: [35, 0, false, "", 22],
+        memo: [23, 2, false, "", 29],
+        nfa: [41, 0, false, "", 22]
+      },
+      置換: ""
+    },
+    状態の増加: {
+      一致: ["0-11"],
+      方式: {
+        bt: [58, 32, false, "", 96],
+        dfa: [1359, 0, false, "", 208],
+        ldfa: [87, 0, false, "", 16],
+        memo: [55, 30, false, "", 92],
+        nfa: [89, 0, false, "", 16]
+      },
+      置換: "a"
+    },
+    破滅的バックトラック: {
+      一致: [],
+      方式: {
+        bt: [24547, 16356, false, "", 40929],
+        dfa: [33, 0, false, "", 19],
+        ldfa: [24, 0, false, "", 13],
+        memo: [60, 35, false, "", 153],
+        nfa: [60, 0, false, "", 13]
+      },
+      置換: "aaaaaaaaaaaa"
+    },
+    選択: {
+      一致: ["0-4", "5-9"],
+      方式: {
+        bt: [19, 2, false, "", 39],
+        dfa: [81, 0, false, "", 59],
+        ldfa: [24, 0, false, "", 19],
+        memo: [19, 2, false, "", 39],
+        nfa: [26, 0, false, "", 19]
+      },
+      置換: "grai grei groy"
+    },
+    郵便番号: {
+      一致: ["1-9", "16-24"],
+      方式: {
+        bt: [31, 0, false, "", 65],
+        dfa: [441, 0, false, "", 188],
+        ldfa: [49, 0, false, "", 35],
+        memo: [31, 0, false, "", 65],
+        nfa: [63, 0, false, "", 35]
+      },
+      置換: "〒[100-0001] 千代田区\n〒[530-0001] 大阪市北区"
+    }
+  },
+  表: ["郵便番号 / \\d{3}-\\d{4} / 30 / [$&]", "日付 / (\\d{4})/(\\d{1,2})/(\\d{1,2}) / 26 / $1年$2月$3日", "最長一致 / <.+> / 19 / ", "最短一致 / <.+?> / 19 / ", "選択 / gr(a|e)y / 14 / gr$1i", "メールアドレス / [\\w.]+@\\w+\\.\\w+ / 41 / ***", "単語の重複 / \\b(\\w+) \\1\\b / 20 / $1", "破滅的バックトラック / (a+)+b / 12 / ", "状態の増加 / (a|b)*a(a|b){4} / 12 / "]
+}
+
+## model/analyze
+{
+  エラー: {
+    at: 1,
+    err: "「)」がありません。"
+  },
+  フラグ: {
+    一致: ["0-2[0,2]", "3-5[3,5]"],
+    方式の数: 5
+  },
+  正常: {
+    一致: ["4-11[4,11,4,6,7,11]", "12-19[12,19,12,14,15,19]"],
+    方式の数: 5
+  },
+  空の文章: {
+    一致: [],
+    方式の数: 5
+  }
+}
+
+## model/replaceAll
+{
+  グループが使われない: {
+    out: "[]",
+    parts: [
+      [0, 2]
+    ]
+  },
+  ドルだけ: {
+    out: "tel $$ $ $$ $ end",
+    parts: [
+      [4, 8],
+      [9, 13]
+    ]
+  },
+  一致: [
+    {
+      caps: [4, 11, 4, 6, 7, 11],
+      e: 11,
+      s: 4
+    },
+    {
+      caps: [12, 19, 12, 14, 15, 19],
+      e: 19,
+      s: 12
+    }
+  ],
+  一致なし: {
+    out: "abc",
+    parts: []
+  },
+  全体: {
+    out: "tel [03-1234] [04-5678] end",
+    parts: [
+      [4, 13],
+      [14, 23]
+    ]
+  },
+  番号: {
+    out: "tel 1234/03 5678/04 end",
+    parts: [
+      [4, 11],
+      [12, 19]
+    ]
+  },
+  空: {
+    out: "tel   end",
+    parts: [
+      [4, 4],
+      [5, 5]
+    ]
+  },
+  空の一致: {
+    out: "-a-b-",
+    parts: [
+      [0, 1],
+      [2, 3],
+      [4, 5]
+    ]
+  },
+  範囲外の番号: {
+    out: "tel <> <> end",
+    parts: [
+      [4, 6],
+      [7, 9]
+    ]
+  }
+}
+
+## model/コマの全文
+"249 chars sha 2f82fc02690f \"start 0 0 -1 0 0 0 0         /ok 0 0 2 1 1 0 0         /ok 1 0 3 1 2 0 0        \""
