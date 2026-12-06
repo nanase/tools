@@ -28,6 +28,7 @@ import {
   sky,
   stepRing,
 } from '../../../src/tools/tide/model';
+import { cleaned } from '../calc-util';
 import type { Scenes } from '../support';
 
 /** 見る瞬間（UTC）: 2026 年の新月・上弦・満月の前後と、年のはじめ・終わり */
@@ -134,5 +135,8 @@ const scenes: Scenes = {
     return [0, 0.1, 1, Math.PI, 2 * Math.PI, 7, -1, -2 * Math.PI].map((t) => ringEta(R, t));
   },
 };
+
+/* 理論上 0 の誤差（sin π の 1e-16 など）は、固定する前に 0 へ寄せる */
+cleaned(scenes, ['model/Ring 月だけ', 'model/Ring 月と太陽 抵抗なし', 'model/Ring 力なし']);
 
 export default scenes;

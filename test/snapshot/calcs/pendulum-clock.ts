@@ -70,6 +70,7 @@ import {
   whirOf,
 } from '../../../src/tools/pendulum-clock/sfx';
 import { RAW } from '../../../src/tools/pendulum-clock/tables';
+import { cleaned } from '../calc-util';
 import { type Scenes, str } from '../support';
 
 const TYPES_: EscType[] = ['recoil', 'graham', 'brocot'];
@@ -433,5 +434,8 @@ scenes['sfx/makeSfx'] = () => {
   const kinds: SfxKind[] = ['tickL', 'h-recoil-0-0', 'h-graham-1-1', 'r-brocot-0', 'bank', 'clickT', 'lock', 'gong'];
   return Object.fromEntries(kinds.map((k) => [k, makeSfx(k, k === 'gong' ? 4000 : 8000)]));
 };
+
+/* 理論上 0 の誤差（sin π の 1e-16 など）は、固定する前に 0 へ寄せる */
+cleaned(scenes, ['model/Clock 止まる', 'model/Clock つかむと揺れ']);
 
 export default scenes;

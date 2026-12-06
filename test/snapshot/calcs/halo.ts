@@ -54,6 +54,7 @@ import {
   sunRay,
   traceRay,
 } from '../../../src/tools/halo/trace';
+import { cleaned } from '../calc-util';
 import { r9, roundNums, type Scenes, str } from '../support';
 
 const pop = (o: Partial<Population>): Population => ({
@@ -350,5 +351,8 @@ scenes['figure/figureSvg・caption'] = () =>
     }),
   );
 scenes['figure/findRay 見つからない'] = () => findRay(figOf('cza'), 70, 200, 1);
+
+/* 理論上 0 の誤差（sin π の 1e-16 など）は、固定する前に 0 へ寄せる */
+cleaned(scenes, ['labels/labelsFor']);
 
 export default scenes;

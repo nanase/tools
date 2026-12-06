@@ -6,7 +6,7 @@
  * client・data（ネットワーク）・draw-globe・draw-map・draw-sky（Canvas 描画）・geo・land・params・places は対象外
  */
 import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { observerXYZ } from '../../../src/lib/astro/earth';
 import type { Vec3 } from '../../../src/lib/astro/vec';
 import { parseRow, sarosNumber, splitCsv } from '../../../src/tools/solar-eclipse/catalog';
@@ -59,7 +59,7 @@ import { allPacked, byCentury, bySaros, centuries, sarosList } from '../../../sr
 import { r9, type Scenes } from '../support';
 
 const DEG = Math.PI / 180;
-const CSV = join(process.cwd(), 'src/tools/solar-eclipse/data/5mcse-besselian.csv');
+const CSV = fileURLToPath(new URL('../../../src/tools/solar-eclipse/data/5mcse-besselian.csv', import.meta.url));
 
 /** 取り出す日食（年-月-日）。皆既・金環・混成・部分・南極の金環・紀元前・日付をまたぐ金環 */
 const PICK = [

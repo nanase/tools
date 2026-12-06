@@ -1,6 +1,7 @@
 /**
  * adpcm の計算の固定。adpcm（符号化・復号・段階の距離・移動先の印）と story（工程の表と説明）。
- * 信号は小さい音から急に大きくなる 300 標本の正弦波。story の描画（drawStory・drawThumb）は別の固定の対象
+ * 信号は小さい音から急に大きくなる 300 標本の正弦波。
+ * 対象外: story の描画（drawStory・drawThumb）・worker・client・fig・params
  */
 import { type AdpSet, decode, delta, encode, INDEX, marks, STEP } from '../../../src/tools/adpcm/adpcm';
 import { CAPTIONS, STEPS } from '../../../src/tools/adpcm/story';

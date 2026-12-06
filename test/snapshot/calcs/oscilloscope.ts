@@ -13,6 +13,7 @@ import {
   stats,
   tone,
 } from '../../../src/tools/oscilloscope/measure';
+import { cleaned } from '../calc-util';
 import type { Scenes } from '../support';
 
 const FS = 48000;
@@ -106,5 +107,8 @@ scenes['measure/corr'] = () => {
   };
 };
 scenes['measure/dbfs'] = () => [0, 1e-12, 1e-6, 0.001, 0.1, 0.5, 1, 2, -1].map((x) => [x, dbfs(x)]);
+
+/* 理論上 0 の誤差（sin π の 1e-16 など）は、固定する前に 0 へ寄せる */
+cleaned(scenes, ['measure/stats']);
 
 export default scenes;

@@ -81,6 +81,7 @@ import { TUNED } from '../../../src/tools/organ/tuned';
 import { tuneStop } from '../../../src/tools/organ/tuner';
 import { deviations, isBlack, noteName, pitchHz, TEMPERAMENTS, temperamentOf } from '../../../src/tools/organ/tuning';
 import { analyze, applyRow, HARM, measure, rowOf, type TunedRow, voice, windOf } from '../../../src/tools/organ/voice';
+import { cleaned } from '../calc-util';
 import type { Scenes } from '../support';
 
 const FS = 48000;
@@ -819,5 +820,8 @@ scenes['score/TempoMap'] = () => {
     空: [t.tau(0), new TempoMap([]).tau(5), new TempoMap([]).beat(5)],
   };
 };
+
+/* 理論上 0 の誤差（sin π の 1e-16 など）は、固定する前に 0 へ寄せる */
+cleaned(scenes, ['tune/measureF0 正弦波']);
 
 export default scenes;

@@ -30,6 +30,7 @@ import {
   wave,
 } from '../../../src/tools/focusing-mask/optics';
 import { cluster, convolve, doubleStar, type Plane, rng, sample } from '../../../src/tools/focusing-mask/source';
+import { cleaned } from '../calc-util';
 import type { Scenes } from '../support';
 
 const scenes: Scenes = {};
@@ -264,4 +265,7 @@ scenes['measure/光条と HFD'] = () => {
     hfd: [hfd(none, 32), hfd(makePsf('none', 200).g, 32), hfd(new Float64Array(64), 8)],
   };
 };
+/* 理論上 0 の誤差（sin π の 1e-16 など）は、固定する前に 0 へ寄せる */
+cleaned(scenes, ['geometry/sections']);
+
 export default scenes;

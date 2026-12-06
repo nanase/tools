@@ -29,6 +29,7 @@ import {
 } from '../../../src/tools/bifurcation/map';
 import type { View } from '../../../src/tools/bifurcation/params';
 import { MapVoice, pitchOf, SOUND0, type SoundParams } from '../../../src/tools/bifurcation/sound';
+import { cleaned } from '../calc-util';
 import type { Scenes } from '../support';
 
 const IDS = Object.keys(MAPS) as MapId[];
@@ -240,5 +241,8 @@ scenes['sound/MapVoice 逃げた値の始め直し'] = () => {
   v.render(out, 2000, 8000);
   return { out, value: v.value };
 };
+
+/* 理論上 0 の誤差（sin π の 1e-16 など）は、固定する前に 0 へ寄せる */
+cleaned(scenes, ['map/f・dx・dr']);
 
 export default scenes;

@@ -29,6 +29,7 @@ import {
 } from '../../../src/tools/pcm/pcm';
 import { hasFreq, makeSource, SOURCES, type SrcName, TEST_DUR, TEST_FS } from '../../../src/tools/pcm/sources';
 import { CAPTIONS, ease, STEPS } from '../../../src/tools/pcm/story';
+import { cleaned } from '../calc-util';
 import type { Scenes } from '../support';
 
 const scenes: Scenes = {};
@@ -187,5 +188,8 @@ scenes['story/表'] = () => ({
   CAPTIONS,
   ease: [-1, 0, 0.1, 0.25, 0.5, 0.75, 0.9, 1, 2].map(ease),
 });
+
+/* 理論上 0 の誤差（sin π の 1e-16 など）は、固定する前に 0 へ寄せる */
+cleaned(scenes, ['pcm/fft・specAt']);
 
 export default scenes;

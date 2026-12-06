@@ -32,6 +32,7 @@ import {
   toBody,
   unproject,
 } from '../../../src/tools/moon/view';
+import { cleaned } from '../calc-util';
 import type { Scenes } from '../support';
 
 const jdOf = (y: number, mo: number, d: number, h = 0, mi = 0): number =>
@@ -203,5 +204,8 @@ const scenes: Scenes = {
   'render/malV 影の位置': () =>
     [0, 0.2, 0.5, 0.7, 0.9, 1.0, 1.25, 1.3].map((th) => ({ th, v: malV(th, 0.7, 1.25), pos: POS_U })),
 };
+
+/* 理論上 0 の誤差（sin π の 1e-16 など）は、固定する前に 0 へ寄せる */
+cleaned(scenes, ['view/akimov 位相角と緯度経度']);
 
 export default scenes;

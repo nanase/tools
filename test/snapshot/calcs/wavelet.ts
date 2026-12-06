@@ -67,6 +67,7 @@ import {
 import { gauss, noisy, rng, SIGS, type Sig, sample, sigAt } from '../../../src/tools/wavelet/signals';
 import { AUDIO_TESTS, type AudioTest, type Proc, processAudio, testClip } from '../../../src/tools/wavelet/sound';
 import { gaborSpread, HEISENBERG, morletSpread, stft, stftColumn, stftWindow } from '../../../src/tools/wavelet/tf';
+import { cleaned } from '../calc-util';
 import { type Scenes, str } from '../support';
 
 const scenes: Scenes = {};
@@ -675,5 +676,8 @@ scenes['tf/stft'] = () => {
     空: stft([], 16, 8).length,
   };
 };
+
+/* 理論上 0 の誤差（sin π の 1e-16 など）は、固定する前に 0 へ寄せる */
+cleaned(scenes, ['live/ScaloBank 行']);
 
 export default scenes;

@@ -42,6 +42,7 @@ import {
 } from '../../../src/tools/sampling-theorem/signal';
 import { Stream, type StreamSet } from '../../../src/tools/sampling-theorem/stream';
 import { fft, plan } from '../../../src/tools/spectrum/fft';
+import { cleaned } from '../calc-util';
 import type { Scenes } from '../support';
 
 /** 成分の列は、周波数と振幅を別の列にして要約で固定する */
@@ -337,5 +338,8 @@ const scenes: Scenes = {
     return { t: s.t, fs: s.fs };
   },
 };
+
+/* 理論上 0 の誤差（sin π の 1e-16 など）は、固定する前に 0 へ寄せる */
+cleaned(scenes, ['signal/source 位相の境目', 'music/musicAt']);
 
 export default scenes;

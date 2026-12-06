@@ -40,6 +40,7 @@ import {
   tauOf,
   temperamentOf,
 } from '../../../src/tools/temperament/tem';
+import { cleaned } from '../calc-util';
 import type { Scenes } from '../support';
 
 const scenes: Scenes = {};
@@ -203,5 +204,18 @@ scenes['keyStats/調ごとの主和音'] = () => ({
   短調ヴァロッティ: keyStats(setup({ tem: 'val', tb: 'organ' }), 3, true),
   ピアノ平均律: keyStats(setup({ tb: 'piano', st: true }), 4, false),
 });
+
+/* 理論上 0 の誤差（sin π の 1e-16 など）は、固定する前に 0 へ寄せる */
+cleaned(
+  scenes,
+  [
+    'coins/長三和音 純正律 ピアノ',
+    'coins/開いた長三和音 ミーントーン ピアノ ストレッチ',
+    'analyze/完全 5 度 ピタゴラス オルガン',
+    'coins/完全 5 度 ピタゴラス オルガン',
+    'keyStats/調ごとの主和音',
+  ],
+  1e-11,
+);
 
 export default scenes;

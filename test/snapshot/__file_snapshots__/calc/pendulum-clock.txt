@@ -984,7 +984,7 @@
   avg: [false],
   grab: [true, 0.05],
   held: [0.0537507075, false],
-  push: [12.0231598, 2.54263957e-13, true],
+  push: [12.0231598, 0, true],
   quake: [23.2892388, 87.157633, true, -0.00666725068],
   release: false
 }

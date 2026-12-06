@@ -33,7 +33,12 @@ export function calcSuite(shard: number, shards: number): void {
         /* CALC_REVERSE=1 なら場面を逆の順に動かす（場面どうしが独立かを確かめる）。書き出す順は変えない */
         for (const name of process.env.CALC_REVERSE ? [...names].reverse() : names) {
           pin();
-          got.set(name, scenes[name]());
+          /* 例外は場面の名前とメッセージの文字にして残す。1 つの場面が落ちても、ほかの場面の差分は見える */
+          try {
+            got.set(name, scenes[name]());
+          } catch (e) {
+            got.set(name, `throws ${String((e as Error).message).slice(0, 120)}`);
+          }
           unpin();
         }
         await expect(doc(names.map((n): [string, unknown] => [n, got.get(n)]))).toMatchFileSnapshot(

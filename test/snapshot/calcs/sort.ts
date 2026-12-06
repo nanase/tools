@@ -1,6 +1,6 @@
 /**
  * sort の計算の固定。algorithms（全アルゴリズムの操作の回数）・data（並びの生成と標本化）・recorder（記録と印）・run（再生の状態）。
- * fig・params・audio は別の固定の対象
+ * 対象外: fig・params・audio（別の固定）・client
  */
 import { ALGS } from '../../../src/tools/sort/algorithms';
 import { DISTS, gen, resample } from '../../../src/tools/sort/data';

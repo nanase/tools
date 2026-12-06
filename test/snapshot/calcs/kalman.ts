@@ -15,6 +15,7 @@ import {
   World,
 } from '../../../src/tools/kalman/kf';
 import { type Setup, SPAN, Tracker } from '../../../src/tools/kalman/sim';
+import { cleaned } from '../calc-util';
 import type { Scenes } from '../support';
 
 const SETUP: Setup = { T: 0.5, sa: 0.8, sz: 2, v0: 3, fq: 1, fr: 1, sp0: 5, sv0: 2 };
@@ -166,5 +167,8 @@ scenes['sim/Tracker 倍率とずれ'] = () => {
     刻み小: r({ T: 0.05 }),
   };
 };
+
+/* 理論上 0 の誤差（sin π の 1e-16 など）は、固定する前に 0 へ寄せる */
+cleaned(scenes, ['kf/ellipse']);
 
 export default scenes;
