@@ -9,22 +9,12 @@
  * _astro/ のファイル名のハッシュは、現れた順の番号に直してから比べる（scripts/dist-normalize.ts）。
  * 終了コードは、差がなければ 0、あれば 1、使い方の誤りは 2。
  */
-import { spawnSync } from 'node:child_process';
-import {
-  copyFileSync,
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readdirSync,
-  readFileSync,
-  rmSync,
-  statSync,
-  writeFileSync,
-} from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { foldForDiff, normalizeHtml } from './dist-normalize';
+import { gitDiff } from './text-diff';
 
 const DIST = fileURLToPath(new URL('../dist', import.meta.url));
 
@@ -73,28 +63,7 @@ function diffBody(tmp: string, a: string, b: string): string[] {
   const fa = foldForDiff(a),
     fb = foldForDiff(b);
   if (fa === fb) return ['(タグの間の空白だけの差)'];
-  /* 末尾の改行がないと git が「No newline at end of file」を足す */
-  writeFileSync(
-    join(tmp, 'a'),
-    `${fa}
-`,
-  );
-  writeFileSync(
-    join(tmp, 'b'),
-    `${fb}
-`,
-  );
-  const r = spawnSync('git', ['diff', '--no-index', '--no-ext-diff', '--no-color', '-U1', 'a', 'b'], {
-    cwd: tmp,
-    encoding: 'utf8',
-    maxBuffer: 1 << 28,
-  });
-  if (r.error) return [`(git で差分を出せません: ${r.error.message})`];
-  if (r.status !== 0 && r.status !== 1)
-    return [`(git が失敗しました: 終了コード ${r.status} ${(r.stderr ?? '').trim()})`];
-  const lines = (r.stdout ?? '').split(/\r?\n/);
-  const at = lines.findIndex((l) => l.startsWith('@@'));
-  return at < 0 ? lines : lines.slice(at).filter((l) => l !== '');
+  return gitDiff(tmp, fa, fb);
 }
 
 function compare(before: string, after: string, maxLines: number): number {
