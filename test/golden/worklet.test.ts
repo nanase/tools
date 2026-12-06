@@ -186,16 +186,19 @@ describe('FM音源', () => {
 });
 
 describe('ヴァイオリン', () => {
-  it('作った音を順に鳴らし、区切りを変えたら前の音を消して入れ替える', () => {
+  it('作った音を順に鳴らし、区切りを変えたら前の音を消して入れ替える、届くのが遅れたら途切れる', () => {
     const pl = new ViolinPlayer(FS, BODY_DEFAULT),
       w = new Worklet('violin-model', FS);
     pl.setVib({ on: true, cent: 50, hz: 5.9 });
     pl.setManual({ strings: [2], stop: [0, 0, 3, 0], v: 0.3, F: 0.8, beta: 0.1, dir: 1 });
     w.send({ type: 'room', r: ROOM });
     let epoch = 0,
-      made = 0;
+      made = 0,
+      /** この標本の番号まで送らない（Worker が区切りの変更を受けて作り直すまでの遅れ） */
+      hold = 0;
     /** 計算用の Worker の代わり: 0.15 s 先まで 512 標本ずつ作って送る */
     const pump = (frame: number) => {
+      if (frame < hold) return;
       while (made < frame + 0.15 * FS) {
         const L = new Float32Array(512),
           R = new Float32Array(512),
@@ -210,15 +213,16 @@ describe('ヴァイオリン', () => {
         epoch = 1;
         w.send({ type: 'flush', epoch });
         pl.setManual({ strings: [0], stop: [4, 0, 0, 0], v: 0.4, F: 1, beta: 0.12, dir: -1 });
-        /* 作り直すまでの間は鳴らさない（Worker の返事の遅れ） */
-        made = f + 0.02 * FS;
+        /* 作り直すまでの間は届かず、ワークレットの手持ちが尽きて途切れる */
+        hold = f + 0.02 * FS;
+        made = hold;
       }
       if (f >= 128 * 300) return;
       pump(f);
     });
     expect(rms(L)).toBeGreaterThan(1e-3);
-    expect.soft(pcmHash(L, R)).toBe('cd90f1b424bfa55b');
-    expect.soft(sentHash(w)).toBe('1abc2d6081984656');
+    expect.soft(pcmHash(L, R)).toBe('d10e7470b494198a');
+    expect.soft(sentHash(w)).toBe('1cb377668e910ef0');
   });
 });
 

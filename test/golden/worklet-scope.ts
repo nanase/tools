@@ -7,12 +7,12 @@
  * 呼ぶたびに currentFrame を進める。主スレッドからの予約は、届ける標本の番号を決めて run() に渡す
  */
 
-/** MessagePort の代わり。送ったものは sent に残す */
+/** MessagePort の代わり。送ったものは複製して sent に残す（送った後に元を書き換えても、送った時点の値が残る） */
 export class FakePort {
   onmessage: ((e: { data: unknown }) => void) | null = null;
   readonly sent: unknown[] = [];
   postMessage(m: unknown): void {
-    this.sent.push(m);
+    this.sent.push(structuredClone(m));
   }
   start(): void {}
   close(): void {}
@@ -38,9 +38,6 @@ g.AudioWorkletProcessor = class {
 g.registerProcessor = (name: string, ctor: ProcCtor) => {
   registry.set(name, ctor);
 };
-
-/** 時刻 at [s] を、処理の標本の番号に直す（ワークレットと同じ丸め） */
-export const frameOf = (at: number, fs: number): number => Math.round(at * fs);
 
 /** 登録されたワークレットの処理 1 つ。作ったときの sampleRate で動く */
 export class Worklet {
