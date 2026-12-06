@@ -6,6 +6,7 @@
  * コロナの明るさは対数で表示する（10⁻⁹·¹〜10⁻⁵·¹ を 0〜1 に。太陽面の中心 = 1）。
  * 太陽面・コロナ・彩層は日食ごとに 1 度だけ画像にし、毎回は回して重ねるだけにする
  */
+import { xorshift32 } from '../../lib/rng';
 import type { Disks } from './local';
 import { limbAlpha } from './shade';
 
@@ -15,15 +16,7 @@ const ALPHA_RGB = [limbAlpha(0.61), limbAlpha(0.55), limbAlpha(0.465)];
 export const baumbach = (r: number) => 1e-6 * (0.0532 * r ** -2.5 + 1.425 * r ** -7 + 2.565 * r ** -17);
 
 /** 決まった種から作る擬似乱数（日食ごとに同じコロナにするため） */
-export function rng(seed: number) {
-  let s = seed >>> 0 || 1;
-  return () => {
-    s ^= s << 13;
-    s ^= s >>> 17;
-    s ^= s << 5;
-    return (s >>> 0) / 4294967296;
-  };
-}
+export const rng = xorshift32;
 
 export interface Corona {
   /** 作った種（同じ種なら同じ画像を使い回す） */

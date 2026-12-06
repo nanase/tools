@@ -11,6 +11,7 @@
  *
  * 計算の範囲の外へ出た衝撃波は、粗い格子の線形の波で追う（圧力の表示だけに使い、岩は動かさない）
  */
+import { lcgNr } from '../../lib/rng';
 import { type EjectaLaw, ejectaSpeed, type ImpactorKey, type TargetKey } from './model';
 
 interface Mat {
@@ -346,11 +347,7 @@ export function createSim(p: SimParams): Sim {
     bvy = f64(),
     ballHeat = new Uint8Array(est),
     bandH = Math.max(Math.min(D, 2 * R) * 0.045, dx * 1.5);
-  let seed = 12345;
-  const rnd = () => {
-    seed = (seed * 1664525 + 1013904223) >>> 0;
-    return seed / 4294967296;
-  };
+  const rnd = lcgNr(12345);
 
   /* 天体と衝突体の粒子 */
   let n = 0;

@@ -2,6 +2,7 @@
  * 試しの信号（DOM に依存しない）。区間 [0, 1) を n 点で標本化する。
  * Blocks・Bumps・HeaviSine・Doppler は Donoho・Johnstone（1994）の 4 つ（WaveLab の MakeSignal と同じ値）
  */
+import { gaussRetry, mulberry32 } from '../../lib/rng';
 
 export type Sig = 'doppler' | 'blocks' | 'bumps' | 'heavisine' | 'chirp' | 'click';
 export const SIGS: readonly (readonly [Sig, string])[] = [
@@ -50,22 +51,9 @@ export function sigAt(s: Sig, t: number): number {
 export const sample = (s: Sig, n: number): Float64Array => Float64Array.from({ length: n }, (_, i) => sigAt(s, i / n));
 
 /** 標準正規の乱数（Box-Muller）。rnd は [0, 1) の一様乱数 */
-export function gauss(rnd: () => number): number {
-  let u = 0;
-  while (u === 0) u = rnd();
-  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rnd());
-}
+export const gauss = gaussRetry;
 /** 再現できる一様乱数（mulberry32） */
-export function rng(seed: number): () => number {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
+export const rng = mulberry32;
 
 /**
  * 信号の標準偏差を 1 にそろえ、SN 比 snr（標準偏差の比）になる雑音を足す。

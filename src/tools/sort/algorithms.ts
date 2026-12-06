@@ -1,4 +1,5 @@
 /** ソートのアルゴリズムと、その名前・計算量。手順は Rec を通して記録する */
+import { lcgNr } from '../../lib/rng';
 import type { Rec } from './recorder';
 
 type Fn = (r: Rec) => void;
@@ -1047,13 +1048,7 @@ const slow: Fn = (r) => {
   r.range(-1, -1);
 };
 /** 再現できるよう、種を固定した乱数 */
-const lcg = (): (() => number) => {
-  let s = 12345;
-  return () => {
-    s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
-    return s / 4294967296;
-  };
-};
+const lcg = (): (() => number) => lcgNr(12345);
 const inOrder = (r: Rec): boolean => {
   for (let i = 0; i + 1 < r.n; i++) if (r.cmp(i, i + 1) > 0) return false;
   return true;

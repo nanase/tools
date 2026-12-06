@@ -2,6 +2,7 @@
  * テスト信号（この端末の中で作る音）。表示（capture.ts）とモニタの AudioWorklet（worklet.ts）で同じ式を使う。
  * CH1 = L、CH2 = R。標本の番号 n から直接求めるので、どこから書き始めても波形はつながる
  */
+import { random } from '../../lib/rng';
 export type Wave = 'sine' | 'square' | 'tri' | 'saw' | 'sweep' | 'melody' | 'noise';
 
 export interface TestParams {
@@ -88,8 +89,8 @@ export function genTest(
       t = n / fs;
     let l: number, r: number;
     if (p.wave === 'noise') {
-      l = (Math.random() * 2 - 1) * 0.5;
-      r = (Math.random() * 2 - 1) * 0.5;
+      l = (random() * 2 - 1) * 0.5;
+      r = (random() * 2 - 1) * 0.5;
     } else if (p.wave === 'sweep') {
       const { f0, k, T } = SWEEP,
         tau = t % T;
@@ -110,7 +111,7 @@ export function genTest(
       r = AMP * periodic(p.wave, frac(f2 * t + ph), f2 / fs);
     }
     const k = ring ? n % N : i;
-    L[k] = l + (Math.random() - 0.5) * FLOOR;
-    R[k] = r + (Math.random() - 0.5) * FLOOR;
+    L[k] = l + (random() - 0.5) * FLOOR;
+    R[k] = r + (random() - 0.5) * FLOOR;
   }
 }

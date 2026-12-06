@@ -4,6 +4,7 @@
  * Woodhouse (2004) の「統計的なギター」にならい、板の理論のモード密度と平均の駆動点アドミタンスに合う
  * 乱数のモードで表す。駒の位置での力 → 速度（アドミタンス）と、1 m 先の音圧を返す
  */
+import { gaussEps12, mulberry32 } from '../../lib/rng';
 import { AIR } from './strings';
 
 /** 複素数 */
@@ -167,18 +168,9 @@ export interface Body {
 }
 
 /** 決まった乱数（mulberry32） */
-export function rng(seed: number): () => number {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
+export const rng = mulberry32;
 /** 標準正規分布（Box–Muller） */
-const gauss = (r: () => number) => Math.sqrt(-2 * Math.log(r() + 1e-12)) * Math.cos(2 * Math.PI * r());
+const gauss = gaussEps12;
 
 /** 4 次式 D(s) = a(s) b(s) − ω_c⁴ と、その微分 */
 function dpoly(b: Body, s: Cx): [Cx, Cx] {

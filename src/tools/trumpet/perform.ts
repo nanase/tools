@@ -10,6 +10,7 @@
  *  - トリル: 調号に合わせた上の隣の音から、1 秒に 8 音で音の 3/4 まで交互に吹き、残りを元の音で延ばす
  *  - 舌で吹き始める音の出だしを少しばらつかせる（Noise の規則）
  */
+import { lcgNr } from '../../lib/rng';
 import { DYN_DB, keyAlt, upperNeighbor } from '../violin/perform';
 import { HIGH, LOW } from './notes';
 import type { PNote } from './player';
@@ -198,11 +199,8 @@ export function performPiece(pc: Piece, data: PieceData, tempo: number, expr: Ex
     out: PNote[] = [],
     slow = qpm < 80;
   let inSlur = false,
-    seed = 7;
-  const rnd = () => {
-    seed = (seed * 1664525 + 1013904223) >>> 0;
-    return seed / 4294967296 - 0.5;
-  };
+    next = lcgNr(7);
+  const rnd = () => next() - 0.5;
   /** 楽句の境目（拍） */
   const crosses = (a: number, b: number): boolean => {
     const k = Math.floor((b - pOff + 1e-6) / pLen);

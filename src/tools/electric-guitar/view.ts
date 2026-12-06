@@ -2,6 +2,7 @@
  * エレキギターのページの描画: 全体図（SVG）、段を通った音の波形とスペクトル、機材の特性、指板（canvas）。
  * 波形は最初の段（ピックアップ）が負から正へ変わる点で切り出し、どの段も同じ時刻を並べる
  */
+import { parkMiller } from '../../lib/rng';
 import { smag, TAU, zmag } from './filters';
 import { COMP_RATIO, compThr, driveCurve, driveGain, modHz, revT60, WAH_Q, wahHz } from './fx';
 import type { Any } from './params';
@@ -418,11 +419,7 @@ export function drawChar(cv: HTMLCanvasElement, a: Any, v: Vals, fs: number, off
     const T60 = revT60(a === 'spring' ? 'spring' : 'room', n(v, 'decay')),
       T = 4,
       yc = (top + y1) / 2;
-    let seed = 7;
-    const rnd = () => {
-      seed = (seed * 16807) % 2147483647;
-      return seed / 2147483647;
-    };
+    const rnd = parkMiller(7);
     g.strokeStyle = C.ch2;
     g.lineWidth = 1;
     g.beginPath();

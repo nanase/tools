@@ -2,6 +2,7 @@
  * データ構造の模型。バーの追加と取り出しを 1 手ずつ記録する。
  * 新しいデータ構造は DEFS に足す。図の入れ物は shape で選ぶ（fig.ts）
  */
+import { mulberry32 } from '../../lib/rng';
 
 /** バーの高さの上限。値は 1〜VM の整数 */
 export const VM = 1000;
@@ -79,16 +80,7 @@ export interface Def {
   flow: { in(s: Sim): void; out(s: Sim): void };
 }
 
-export const rng = (seed: number): (() => number) => {
-  let s = seed >>> 0;
-  return () => {
-    s = (s + 0x6d2b79f5) >>> 0;
-    let t = s;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-};
+export const rng = mulberry32;
 
 const nextPow2 = (v: number): number => 2 ** Math.ceil(Math.log2(Math.max(4, v)));
 /** 配列の大きさの初期値 */

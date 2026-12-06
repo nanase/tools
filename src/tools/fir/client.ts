@@ -6,6 +6,7 @@ import { fmt, fmtR, plain, ro } from '../../lib/format';
 import { onPick, pickAct } from '../../lib/gesture';
 import { ParamGroup } from '../../lib/param';
 import { reserveHeight } from '../../lib/reserve';
+import { random } from '../../lib/rng';
 import { SW } from '../../lib/scope';
 import { forget, store, stored, storeToggle } from '../../lib/store';
 import { initToolPage } from '../../lib/tool-page';
@@ -531,7 +532,7 @@ function open(): Sound | null {
   const len = c.sampleRate * 2,
     b = c.createBuffer(1, len, c.sampleRate),
     d = b.getChannelData(0);
-  for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  for (let i = 0; i < len; i++) d[i] = random() * 2 - 1;
   const src = c.createBufferSource();
   src.buffer = b;
   src.loop = true;

@@ -1,6 +1,7 @@
 /**
  * 配線の発熱の図。基板の温度と電流密度、線を横から見た図、周りの空気、経路、温度のグラフ、断面と熱の行き先
  */
+import { random } from '../../lib/rng';
 import { BD } from './board';
 import { PATH_H } from './params';
 import { airField, type LinePlume, linePlume, type Outline, type Src } from './plume';
@@ -360,7 +361,7 @@ function particles(
   alive: (p: Particle) => boolean,
   dt: number,
 ): void {
-  while (list.length < n) list.push({ ...spawn(), a: Math.random() * 2 });
+  while (list.length < n) list.push({ ...spawn(), a: random() * 2 });
   g.fillStyle = COL.ch2;
   for (let k = list.length - 1; k >= 0; k--) {
     const p = list[k],
@@ -410,7 +411,7 @@ export function drawWire(cv: HTMLCanvasElement, s: WireSim, c: Ctx, o: WireOpt, 
     g,
     parts,
     70,
-    () => ({ x: Math.random() * s.len, y: Math.random() * 0.004 }),
+    () => ({ x: random() * s.len, y: random() * 0.004 }),
     (x, yy) => [0, Math.max(0.01, plAt(x).at(0, yy)[1])],
     (x, yy) => [x0 + (x / s.len) * (x1 - x0), yTop - (yy / H) * hp],
     (p) => p.y < H,
@@ -567,9 +568,9 @@ export function drawAir(cv: HTMLCanvasElement, s: WireSim, c: Ctx, o: WireOpt, p
     parts,
     90,
     () =>
-      Math.random() < 0.5
-        ? { x: (Math.random() - 0.5) * 0.006, y: (Math.random() - 0.3) * 0.004 }
-        : { x: (Math.random() - 0.5) * W, y: yLo + Math.random() * 0.02 },
+      random() < 0.5
+        ? { x: (random() - 0.5) * 0.006, y: (random() - 0.3) * 0.004 }
+        : { x: (random() - 0.5) * W, y: yLo + random() * 0.02 },
     vel,
     toPx,
     (p) => p.y < yHi && Math.abs(p.x) < W / 2,
@@ -947,8 +948,8 @@ export function drawPath(
       parts,
       110,
       () => {
-        const p = path.pts[Math.floor(Math.random() * path.pts.length)];
-        return { x: p[0] + (Math.random() - 0.5) * 0.002, y: -p[1] };
+        const p = path.pts[Math.floor(random() * path.pts.length)];
+        return { x: p[0] + (random() - 0.5) * 0.002, y: -p[1] };
       },
       (x, y) => [0, Math.max(0.01, airField(A.pl, x, -y)[1])],
       (x, y) => P(x / sc, -y / sc),

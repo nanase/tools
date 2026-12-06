@@ -5,6 +5,7 @@
  * 左側通行なので +X へ進む電車は手前の線路（Y +1.9）、−X へ進む電車は奥の線路（Y −1.9）を通る。
  * +Y へ進む車は X < 0 の車線、−Y へ進む車は X > 0 の車線を通る
  */
+import { parkMillerStep } from '../../lib/rng';
 import { f1, f3, isoAt, type Pt, palette, seg, type Vec3 } from './iso';
 import { type Kit, q, qa, type Scene } from './kit';
 
@@ -352,7 +353,7 @@ function bind(svg: SVGSVGElement): Refs {
   return R;
 }
 const rnd = (W: RailState): number => {
-  W.seed = (W.seed * 16807) % 2147483647;
+  W.seed = parkMillerStep(W.seed);
   return (W.seed - 1) / 2147483646;
 };
 const st = (k: Kit): RailState => {
