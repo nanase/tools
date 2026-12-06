@@ -696,7 +696,7 @@ async function press(k: number, vel?: number): Promise<void> {
   S.lastV = midi ? v : null;
   txt('#kb-live', noteName(k));
   /* ダンパーは図が鍵とペダルの状態から決める（表示が届く前に離していても、離した時刻から止める） */
-  view.then((vw) => keys.set(k, { view: vw, t0: t, v, damp: Infinity, sd: sdOf(k) }));
+  void view.then((vw) => keys.set(k, { view: vw, t0: t, v, damp: Infinity, sd: sdOf(k) }));
   S.last = k;
   showLastSoon();
 }

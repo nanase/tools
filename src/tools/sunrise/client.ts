@@ -82,7 +82,7 @@ function findZone(): void {
   }
   zone = null;
   zonePending = true;
-  lookupZone(lat, lon).then((z) => {
+  void lookupZone(lat, lon).then((z) => {
     if (zoneKey !== key) return;
     zone = z;
     zonePending = false;
