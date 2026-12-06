@@ -455,7 +455,7 @@ const fileIn = $<HTMLInputElement>('#fileIn');
 $('#fileBtn').addEventListener('click', () => fileIn.click());
 fileIn.addEventListener('change', () => {
   const f = fileIn.files?.[0];
-  if (f) loadFile(f);
+  if (f) void loadFile(f);
   fileIn.value = '';
 });
 const inPnl = $('.a-in');
@@ -478,7 +478,7 @@ inPnl.addEventListener('drop', (e) => {
     ui.src = 'file';
     syncIn();
   }
-  loadFile(f);
+  void loadFile(f);
 });
 type OCtor = typeof OfflineAudioContext;
 const OAC: OCtor | undefined =
