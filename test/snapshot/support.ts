@@ -76,7 +76,7 @@ function summary(a: ArrayLike<number>, name: string): string {
   const head = vals.slice(0, 8).join(' '),
     stride = Math.max(1, Math.floor(n / 8)),
     spread = Array.from({ length: 8 }, (_, i) => vals[Math.min(n - 1, i * stride)]).join(' ');
-  return `${name}(${n}) {min ${numStr(mn)} max ${numStr(mx)} mean ${numStr(s / n)} rms ${numStr(Math.sqrt(s2 / n))} sha ${sha(vals.join(','))} head [${head}] spread [${spread}]}`;
+  return `${name}(${n}) {min ${numStr(mn)} max ${numStr(mx)} mean ${numStr(s / n, floor)} rms ${numStr(Math.sqrt(s2 / n))} sha ${sha(vals.join(','))} head [${head}] spread [${spread}]}`;
 }
 
 /**
