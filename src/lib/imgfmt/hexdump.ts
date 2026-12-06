@@ -82,10 +82,7 @@ export class HexView {
   private drawn = '';
   private raf = 0;
 
-  constructor(
-    root: HTMLElement,
-    private readonly o: HexOpts = {},
-  ) {
+  constructor(root: HTMLElement, o: HexOpts = {}) {
     this.cols = o.cols ?? 16;
     this.rowH = o.rowH ?? 20;
     root.classList.add('hx');
