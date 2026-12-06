@@ -33,6 +33,8 @@ export function figSuite(shard: number, shards: number): void {
           pin();
           const ret = run();
           dumpLog(`${tool}-${name}`);
+          if ((tool === 'wire-heating' && name === 'line-melt') || (tool === 'bifurcation' && name === 'quartic'))
+            console.log(log().lines.map((l, k) => `DUMP|${tool}|${name}|${k}|${l}`).join('\n'));
           const extra = ret === undefined ? '' : `\nreturn ${show(ret)}`;
           parts.push(`## ${name}\n${logSummary(log().lines)}${extra}\n`);
         }
