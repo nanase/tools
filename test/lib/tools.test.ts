@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CATS, keys, TOOLS } from '../../src/data/tools';
 import { foldKey } from '../../src/lib/dom';
+import { RELATED_MAX } from '../../src/lib/related';
 
 describe('カードの説明', () => {
   /** 半角を 0.5 字に数える（カードでの幅に近づける） */
@@ -30,7 +31,7 @@ describe('関連ツール', () => {
 
   it('どのツールにも、ほかの公開中のツールが 4 件ある', () => {
     for (const t of TOOLS) {
-      expect(t.r, t.id).toHaveLength(4);
+      expect(t.r, t.id).toHaveLength(RELATED_MAX);
       expect(new Set(t.r).size, t.id).toBe(t.r.length);
       for (const id of t.r) {
         expect(ids.has(id), `${t.id} → ${id}`).toBe(true);

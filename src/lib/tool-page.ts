@@ -6,6 +6,7 @@
 import { initClip } from './bubble';
 import { $, $$ } from './dom';
 import { FADE_IN, fx, POP_IN, POP_OUT, RM } from './motion';
+import { RELATED_MAX } from './related';
 import { initSite } from './site';
 import { forget, resetAll, store, stored } from './store';
 
@@ -267,14 +268,14 @@ function initFold(): void {
   }
 }
 
-/* 関連ツール（RelatedTools.astro）。スマホで 3 件、それ以外は 1 行に収まる件数だけ */
+/* 関連ツール（RelatedTools.astro）。出力は RELATED_MAX 件まで。スマホで 3 件、それ以外は 1 行に収まる件数だけ */
 function initRelated(): void {
   const box = document.getElementById('related');
   if (!box) return;
   const fit = () => {
     const w = box.clientWidth;
     if (!w) return;
-    const n = w < 480 ? 3 : Math.max(1, Math.floor((w + 12) / (240 + 12)));
+    const n = Math.min(RELATED_MAX, w < 480 ? 3 : Math.max(1, Math.floor((w + 12) / (240 + 12))));
     /* 子には ToolCard の script も混ざるので、カードだけを数える */
     $$('.unit', box).forEach((c, i) => {
       c.hidden = i >= n;
