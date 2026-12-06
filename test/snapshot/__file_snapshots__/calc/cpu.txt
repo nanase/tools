@@ -1,0 +1,671 @@
+## model/表
+{
+  DEF_PROG: "flow",
+  HLT: 160,
+  OPS: [
+    {
+      g: "数 → A・B",
+      k: "ldi",
+      nm: "転送"
+    },
+    {
+      g: "A+B → A・B",
+      k: "add",
+      nm: "加算"
+    },
+    {
+      g: "入力 → A・B",
+      k: "in",
+      nm: "入力"
+    },
+    {
+      g: "A・B → 出力",
+      k: "out",
+      nm: "出力"
+    },
+    {
+      g: "B → A・A → B",
+      k: "mov",
+      nm: "転送"
+    },
+    {
+      g: "PC はそのまま",
+      k: "hlt",
+      nm: "停止"
+    },
+    {
+      g: "数 → PC",
+      k: "jmp",
+      nm: "ジャンプ"
+    },
+    {
+      g: "C=0 で数 → PC",
+      k: "jnc",
+      nm: "条件ジャンプ"
+    }
+  ],
+  PROG: {
+    code: [
+      ["ldi", "A", 0],
+      ["ldi", "B", 1],
+      ["out", "B"],
+      ["add", "A"],
+      ["jnc", 0, 6],
+      ["jmp", 0, 0],
+      ["out", "A"],
+      ["add", "B"],
+      ["jnc", 0, 2],
+      ["jmp", 0, 0]
+    ],
+    id: "fib",
+    inp: 0,
+    nm: "フィボナッチ数"
+  },
+  USES_N: ["ldi", "jmp", "jnc"],
+  USES_R: ["ldi", "add", "in", "out", "mov"],
+  ids: ["flow", "count", "timer", "add", "mul", "fib"]
+}
+
+## model/enc・dec 全命令
+[
+  {
+    b: 9,
+    chip: "9 → A",
+    d: {
+      R: "A",
+      b: 9,
+      dst: "A",
+      k: "ldi",
+      n: 9,
+      nm: "転送",
+      op: 0,
+      r: 0,
+      src: "n"
+    },
+    k: "ldi",
+    r: "A"
+  },
+  {
+    b: 25,
+    chip: "9 → B",
+    d: {
+      R: "B",
+      b: 25,
+      dst: "B",
+      k: "ldi",
+      n: 9,
+      nm: "転送",
+      op: 0,
+      r: 1,
+      src: "n"
+    },
+    k: "ldi",
+    r: "B"
+  },
+  {
+    b: 41,
+    chip: "A+B → A",
+    d: {
+      R: "A",
+      b: 41,
+      dst: "A",
+      k: "add",
+      n: 9,
+      nm: "加算",
+      op: 1,
+      r: 0,
+      src: "alu"
+    },
+    k: "add",
+    r: "A"
+  },
+  {
+    b: 57,
+    chip: "A+B → B",
+    d: {
+      R: "B",
+      b: 57,
+      dst: "B",
+      k: "add",
+      n: 9,
+      nm: "加算",
+      op: 1,
+      r: 1,
+      src: "alu"
+    },
+    k: "add",
+    r: "B"
+  },
+  {
+    b: 73,
+    chip: "入力 → A",
+    d: {
+      R: "A",
+      b: 73,
+      dst: "A",
+      k: "in",
+      n: 9,
+      nm: "入力",
+      op: 2,
+      r: 0,
+      src: "in"
+    },
+    k: "in",
+    r: "A"
+  },
+  {
+    b: 89,
+    chip: "入力 → B",
+    d: {
+      R: "B",
+      b: 89,
+      dst: "B",
+      k: "in",
+      n: 9,
+      nm: "入力",
+      op: 2,
+      r: 1,
+      src: "in"
+    },
+    k: "in",
+    r: "B"
+  },
+  {
+    b: 105,
+    chip: "A → 出力",
+    d: {
+      R: "A",
+      b: 105,
+      dst: "out",
+      k: "out",
+      n: 9,
+      nm: "出力",
+      op: 3,
+      r: 0,
+      src: "A"
+    },
+    k: "out",
+    r: "A"
+  },
+  {
+    b: 121,
+    chip: "B → 出力",
+    d: {
+      R: "B",
+      b: 121,
+      dst: "out",
+      k: "out",
+      n: 9,
+      nm: "出力",
+      op: 3,
+      r: 1,
+      src: "B"
+    },
+    k: "out",
+    r: "B"
+  },
+  {
+    b: 137,
+    chip: "B → A",
+    d: {
+      R: "A",
+      b: 137,
+      dst: "A",
+      k: "mov",
+      n: 9,
+      nm: "転送",
+      op: 4,
+      r: 0,
+      src: "B"
+    },
+    k: "mov",
+    r: "A"
+  },
+  {
+    b: 153,
+    chip: "A → B",
+    d: {
+      R: "B",
+      b: 153,
+      dst: "B",
+      k: "mov",
+      n: 9,
+      nm: "転送",
+      op: 4,
+      r: 1,
+      src: "A"
+    },
+    k: "mov",
+    r: "B"
+  },
+  {
+    b: 169,
+    chip: "",
+    d: {
+      R: "A",
+      b: 169,
+      dst: null,
+      k: "hlt",
+      n: 9,
+      nm: "停止",
+      op: 5,
+      r: 0,
+      src: null
+    },
+    k: "hlt",
+    r: "A"
+  },
+  {
+    b: 185,
+    chip: "",
+    d: {
+      R: "B",
+      b: 185,
+      dst: null,
+      k: "hlt",
+      n: 9,
+      nm: "停止",
+      op: 5,
+      r: 1,
+      src: null
+    },
+    k: "hlt",
+    r: "B"
+  },
+  {
+    b: 201,
+    chip: "9 → PC",
+    d: {
+      R: "A",
+      b: 201,
+      dst: "pc",
+      k: "jmp",
+      n: 9,
+      nm: "ジャンプ",
+      op: 6,
+      r: 0,
+      src: "n"
+    },
+    k: "jmp",
+    r: "A"
+  },
+  {
+    b: 217,
+    chip: "9 → PC",
+    d: {
+      R: "B",
+      b: 217,
+      dst: "pc",
+      k: "jmp",
+      n: 9,
+      nm: "ジャンプ",
+      op: 6,
+      r: 1,
+      src: "n"
+    },
+    k: "jmp",
+    r: "B"
+  },
+  {
+    b: 233,
+    chip: "C=0 で 9 → PC",
+    d: {
+      R: "A",
+      b: 233,
+      dst: "pc",
+      k: "jnc",
+      n: 9,
+      nm: "条件ジャンプ",
+      op: 7,
+      r: 0,
+      src: "n"
+    },
+    k: "jnc",
+    r: "A"
+  },
+  {
+    b: 249,
+    chip: "C=0 で 9 → PC",
+    d: {
+      R: "B",
+      b: 249,
+      dst: "pc",
+      k: "jnc",
+      n: 9,
+      nm: "条件ジャンプ",
+      op: 7,
+      r: 1,
+      src: "n"
+    },
+    k: "jnc",
+    r: "B"
+  }
+]
+
+## model/enc 範囲外の数
+[0, 31, 207, 176]
+
+## model/dec 全バイト
+"ldiA0 ldiA1 ldiA2 ldiA3 ldiA4 ldiA5 ldiA6 ldiA7 ldiA8 ldiA9 ldiA10 ldiA11 ldiA12 ldiA13 ldiA14 ldiA15 ldiB0 ldiB1 ldiB2 ldiB3 ldiB4 ldiB5 ldiB6 ldiB7 ldiB8 ldiB9 ldiB10 ldiB11 ldiB12 ldiB13 ldiB14 ldiB15 addA0 addA1 addA2 addA3 addA4 addA5 addA6 addA7 addA8 addA9 addA10 addA11 addA12 addA13 addA14 addA15 addB0 addB1 addB2 addB3 addB4 addB5 addB6 addB7 addB8 addB9 addB10 addB11 addB12 addB13 addB14 addB15 inA0 inA1 inA2 inA3 inA4 inA5 inA6 inA7 inA8 inA9 inA10 inA11 inA12 inA13 inA14 inA15 inB0 inB1 inB2 inB3 inB4 inB5 inB6 inB7 inB8 inB9 inB10 inB11 inB12 inB13 inB14 inB15 outA0 outA1 outA2 outA3 outA4 outA5 outA6 outA7 outA8 outA9 outA10 outA11 outA12 outA13 outA14 outA15 outB0 outB1 outB2 outB3 outB4 outB5 outB6 outB7 outB8 outB9 outB10 outB11 outB12 outB13 outB14 outB15 movA0 movA1 movA2 movA3 movA4 movA5 movA6 movA7 movA8 movA9 movA10 movA11 movA12 movA13 movA14 movA15 movB0 movB1 movB2 movB3 movB4 movB5 movB6 movB7 movB8 movB9 movB10 movB11 movB12 movB13 movB14 movB15 hltA0 hltA1 hltA2 hltA3 hltA4 hltA5 hltA6 hltA7 hltA8 hltA9 hltA10 hltA11 hltA12 hltA13 hltA14 hltA15 hltB0 hltB1 hltB2 hltB3 hltB4 hltB5 hltB6 hltB7 hltB8 hltB9 hltB10 hltB11 hltB12 hltB13 hltB14 hltB15 jmpA0 jmpA1 jmpA2 jmpA3 jmpA4 jmpA5 jmpA6 jmpA7 jmpA8 jmpA9 jmpA10 jmpA11 jmpA12 jmpA13 jmpA14 jmpA15 jmpB0 jmpB1 jmpB2 jmpB3 jmpB4 jmpB5 jmpB6 jmpB7 jmpB8 jmpB9 jmpB10 jmpB11 jmpB12 jmpB13 jmpB14 jmpB15 jncA0 jncA1 jncA2 jncA3 jncA4 jncA5 jncA6 jncA7 jncA8 jncA9 jncA10 jncA11 jncA12 jncA13 jncA14 jncA15 jncB0 jncB1 jncB2 jncB3 jncB4 jncB5 jncB6 jncB7 jncB8 jncB9 jncB10 jncB11 jncB12 jncB13 jncB14 jncB15"
+
+## model/bits・b4
+{
+  b4: ["0000", "0011", "1001", "1111", "0100"],
+  bits: [
+    [0, 0, 0, 0],
+    [0, 0, 0, 1],
+    [0, 1, 0, 1],
+    [1, 1, 1, 1],
+    [0, 0, 0, 0],
+    [1, 1, 1, 1]
+  ],
+  bits8: [1, 0, 1, 0, 0, 1, 0, 1]
+}
+
+## model/romOf
+{
+  add: [19, 64, 32, 96, 193, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160],
+  count: [17, 0, 96, 32, 226, 193, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160],
+  fib: [0, 17, 112, 32, 230, 192, 96, 48, 226, 192, 160, 160, 160, 160, 160, 160],
+  flow: [1, 96, 144, 32, 225, 192, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160],
+  mul: [0, 80, 32, 96, 32, 96, 32, 96, 32, 96, 160, 160, 160, 160, 160, 160],
+  timer: [31, 64, 96, 32, 230, 194, 15, 96, 160, 160, 160, 160, 160, 160, 160, 160]
+}
+
+## model/step 1 手ずつ
+{
+  add: {
+    clk: 12,
+    halt: false,
+    rows: ["0 ldi n>B val 3 taken true next 1 sum 0 {\"pc\":1,\"A\":0,\"B\":3,\"C\":0,\"out\":0,\"ir\":64}", "1 in in>A val 5 taken true next 2 sum 3 {\"pc\":2,\"A\":5,\"B\":3,\"C\":0,\"out\":0,\"ir\":32}", "2 add alu>A val 8 taken true next 3 sum 8 {\"pc\":3,\"A\":8,\"B\":3,\"C\":0,\"out\":0,\"ir\":96}", "3 out A>out val 8 taken true next 4 sum 11 {\"pc\":4,\"A\":8,\"B\":3,\"C\":0,\"out\":8,\"ir\":193}", "4 jmp n>pc val 1 taken true next 1 sum 11 {\"pc\":1,\"A\":8,\"B\":3,\"C\":0,\"out\":8,\"ir\":64}", "1 in in>A val 5 taken true next 2 sum 11 {\"pc\":2,\"A\":5,\"B\":3,\"C\":0,\"out\":8,\"ir\":32}", "2 add alu>A val 8 taken true next 3 sum 8 {\"pc\":3,\"A\":8,\"B\":3,\"C\":0,\"out\":8,\"ir\":96}", "3 out A>out val 8 taken true next 4 sum 11 {\"pc\":4,\"A\":8,\"B\":3,\"C\":0,\"out\":8,\"ir\":193}", "4 jmp n>pc val 1 taken true next 1 sum 11 {\"pc\":1,\"A\":8,\"B\":3,\"C\":0,\"out\":8,\"ir\":64}", "1 in in>A val 5 taken true next 2 sum 11 {\"pc\":2,\"A\":5,\"B\":3,\"C\":0,\"out\":8,\"ir\":32}", "2 add alu>A val 8 taken true next 3 sum 8 {\"pc\":3,\"A\":8,\"B\":3,\"C\":0,\"out\":8,\"ir\":96}", "3 out A>out val 8 taken true next 4 sum 11 {\"pc\":4,\"A\":8,\"B\":3,\"C\":0,\"out\":8,\"ir\":193}"]
+  },
+  count: {
+    clk: 12,
+    halt: false,
+    rows: ["0 ldi n>B val 1 taken true next 1 sum 0 {\"pc\":1,\"A\":0,\"B\":1,\"C\":0,\"out\":0,\"ir\":0}", "1 ldi n>A val 0 taken true next 2 sum 1 {\"pc\":2,\"A\":0,\"B\":1,\"C\":0,\"out\":0,\"ir\":96}", "2 out A>out val 0 taken true next 3 sum 1 {\"pc\":3,\"A\":0,\"B\":1,\"C\":0,\"out\":0,\"ir\":32}", "3 add alu>A val 1 taken true next 4 sum 1 {\"pc\":4,\"A\":1,\"B\":1,\"C\":0,\"out\":0,\"ir\":226}", "4 jnc n>pc val 2 taken true next 2 sum 2 {\"pc\":2,\"A\":1,\"B\":1,\"C\":0,\"out\":0,\"ir\":96}", "2 out A>out val 1 taken true next 3 sum 2 {\"pc\":3,\"A\":1,\"B\":1,\"C\":0,\"out\":1,\"ir\":32}", "3 add alu>A val 2 taken true next 4 sum 2 {\"pc\":4,\"A\":2,\"B\":1,\"C\":0,\"out\":1,\"ir\":226}", "4 jnc n>pc val 2 taken true next 2 sum 3 {\"pc\":2,\"A\":2,\"B\":1,\"C\":0,\"out\":1,\"ir\":96}", "2 out A>out val 2 taken true next 3 sum 3 {\"pc\":3,\"A\":2,\"B\":1,\"C\":0,\"out\":2,\"ir\":32}", "3 add alu>A val 3 taken true next 4 sum 3 {\"pc\":4,\"A\":3,\"B\":1,\"C\":0,\"out\":2,\"ir\":226}", "4 jnc n>pc val 2 taken true next 2 sum 4 {\"pc\":2,\"A\":3,\"B\":1,\"C\":0,\"out\":2,\"ir\":96}", "2 out A>out val 3 taken true next 3 sum 4 {\"pc\":3,\"A\":3,\"B\":1,\"C\":0,\"out\":3,\"ir\":32}"]
+  },
+  fib: {
+    clk: 12,
+    halt: false,
+    rows: ["0 ldi n>A val 0 taken true next 1 sum 0 {\"pc\":1,\"A\":0,\"B\":0,\"C\":0,\"out\":0,\"ir\":17}", "1 ldi n>B val 1 taken true next 2 sum 0 {\"pc\":2,\"A\":0,\"B\":1,\"C\":0,\"out\":0,\"ir\":112}", "2 out B>out val 1 taken true next 3 sum 1 {\"pc\":3,\"A\":0,\"B\":1,\"C\":0,\"out\":1,\"ir\":32}", "3 add alu>A val 1 taken true next 4 sum 1 {\"pc\":4,\"A\":1,\"B\":1,\"C\":0,\"out\":1,\"ir\":230}", "4 jnc n>pc val 6 taken true next 6 sum 2 {\"pc\":6,\"A\":1,\"B\":1,\"C\":0,\"out\":1,\"ir\":96}", "6 out A>out val 1 taken true next 7 sum 2 {\"pc\":7,\"A\":1,\"B\":1,\"C\":0,\"out\":1,\"ir\":48}", "7 add alu>B val 2 taken true next 8 sum 2 {\"pc\":8,\"A\":1,\"B\":2,\"C\":0,\"out\":1,\"ir\":226}", "8 jnc n>pc val 2 taken true next 2 sum 3 {\"pc\":2,\"A\":1,\"B\":2,\"C\":0,\"out\":1,\"ir\":112}", "2 out B>out val 2 taken true next 3 sum 3 {\"pc\":3,\"A\":1,\"B\":2,\"C\":0,\"out\":2,\"ir\":32}", "3 add alu>A val 3 taken true next 4 sum 3 {\"pc\":4,\"A\":3,\"B\":2,\"C\":0,\"out\":2,\"ir\":230}", "4 jnc n>pc val 6 taken true next 6 sum 5 {\"pc\":6,\"A\":3,\"B\":2,\"C\":0,\"out\":2,\"ir\":96}", "6 out A>out val 3 taken true next 7 sum 5 {\"pc\":7,\"A\":3,\"B\":2,\"C\":0,\"out\":3,\"ir\":48}"]
+  },
+  flow: {
+    clk: 12,
+    halt: false,
+    rows: ["0 ldi n>A val 1 taken true next 1 sum 0 {\"pc\":1,\"A\":1,\"B\":0,\"C\":0,\"out\":0,\"ir\":96}", "1 out A>out val 1 taken true next 2 sum 1 {\"pc\":2,\"A\":1,\"B\":0,\"C\":0,\"out\":1,\"ir\":144}", "2 mov A>B val 1 taken true next 3 sum 1 {\"pc\":3,\"A\":1,\"B\":1,\"C\":0,\"out\":1,\"ir\":32}", "3 add alu>A val 2 taken true next 4 sum 2 {\"pc\":4,\"A\":2,\"B\":1,\"C\":0,\"out\":1,\"ir\":225}", "4 jnc n>pc val 1 taken true next 1 sum 3 {\"pc\":1,\"A\":2,\"B\":1,\"C\":0,\"out\":1,\"ir\":96}", "1 out A>out val 2 taken true next 2 sum 3 {\"pc\":2,\"A\":2,\"B\":1,\"C\":0,\"out\":2,\"ir\":144}", "2 mov A>B val 2 taken true next 3 sum 3 {\"pc\":3,\"A\":2,\"B\":2,\"C\":0,\"out\":2,\"ir\":32}", "3 add alu>A val 4 taken true next 4 sum 4 {\"pc\":4,\"A\":4,\"B\":2,\"C\":0,\"out\":2,\"ir\":225}", "4 jnc n>pc val 1 taken true next 1 sum 6 {\"pc\":1,\"A\":4,\"B\":2,\"C\":0,\"out\":2,\"ir\":96}", "1 out A>out val 4 taken true next 2 sum 6 {\"pc\":2,\"A\":4,\"B\":2,\"C\":0,\"out\":4,\"ir\":144}", "2 mov A>B val 4 taken true next 3 sum 6 {\"pc\":3,\"A\":4,\"B\":4,\"C\":0,\"out\":4,\"ir\":32}", "3 add alu>A val 8 taken true next 4 sum 8 {\"pc\":4,\"A\":8,\"B\":4,\"C\":0,\"out\":4,\"ir\":225}"]
+  },
+  mul: {
+    clk: 11,
+    halt: true,
+    rows: ["0 ldi n>A val 0 taken true next 1 sum 0 {\"pc\":1,\"A\":0,\"B\":0,\"C\":0,\"out\":0,\"ir\":80}", "1 in in>B val 3 taken true next 2 sum 0 {\"pc\":2,\"A\":0,\"B\":3,\"C\":0,\"out\":0,\"ir\":32}", "2 add alu>A val 3 taken true next 3 sum 3 {\"pc\":3,\"A\":3,\"B\":3,\"C\":0,\"out\":0,\"ir\":96}", "3 out A>out val 3 taken true next 4 sum 6 {\"pc\":4,\"A\":3,\"B\":3,\"C\":0,\"out\":3,\"ir\":32}", "4 add alu>A val 6 taken true next 5 sum 6 {\"pc\":5,\"A\":6,\"B\":3,\"C\":0,\"out\":3,\"ir\":96}", "5 out A>out val 6 taken true next 6 sum 9 {\"pc\":6,\"A\":6,\"B\":3,\"C\":0,\"out\":6,\"ir\":32}", "6 add alu>A val 9 taken true next 7 sum 9 {\"pc\":7,\"A\":9,\"B\":3,\"C\":0,\"out\":6,\"ir\":96}", "7 out A>out val 9 taken true next 8 sum 12 {\"pc\":8,\"A\":9,\"B\":3,\"C\":0,\"out\":9,\"ir\":32}", "8 add alu>A val 12 taken true next 9 sum 12 {\"pc\":9,\"A\":12,\"B\":3,\"C\":0,\"out\":9,\"ir\":96}", "9 out A>out val 12 taken true next 10 sum 15 {\"pc\":10,\"A\":12,\"B\":3,\"C\":0,\"out\":12,\"ir\":160}", "10 hlt null>null val 0 taken true next 10 sum 15 {\"pc\":10,\"A\":12,\"B\":3,\"C\":0,\"out\":12,\"ir\":160}"]
+  },
+  timer: {
+    clk: 12,
+    halt: false,
+    rows: ["0 ldi n>B val 15 taken true next 1 sum 0 {\"pc\":1,\"A\":0,\"B\":15,\"C\":0,\"out\":0,\"ir\":64}", "1 in in>A val 6 taken true next 2 sum 15 {\"pc\":2,\"A\":6,\"B\":15,\"C\":0,\"out\":0,\"ir\":96}", "2 out A>out val 6 taken true next 3 sum 21 {\"pc\":3,\"A\":6,\"B\":15,\"C\":0,\"out\":6,\"ir\":32}", "3 add alu>A val 5 taken true next 4 sum 21 {\"pc\":4,\"A\":5,\"B\":15,\"C\":1,\"out\":6,\"ir\":230}", "4 jnc null>null val 0 taken false next 5 sum 20 {\"pc\":5,\"A\":5,\"B\":15,\"C\":1,\"out\":6,\"ir\":194}", "5 jmp n>pc val 2 taken true next 2 sum 20 {\"pc\":2,\"A\":5,\"B\":15,\"C\":1,\"out\":6,\"ir\":96}", "2 out A>out val 5 taken true next 3 sum 20 {\"pc\":3,\"A\":5,\"B\":15,\"C\":1,\"out\":5,\"ir\":32}", "3 add alu>A val 4 taken true next 4 sum 20 {\"pc\":4,\"A\":4,\"B\":15,\"C\":1,\"out\":5,\"ir\":230}", "4 jnc null>null val 0 taken false next 5 sum 19 {\"pc\":5,\"A\":4,\"B\":15,\"C\":1,\"out\":5,\"ir\":194}", "5 jmp n>pc val 2 taken true next 2 sum 19 {\"pc\":2,\"A\":4,\"B\":15,\"C\":1,\"out\":5,\"ir\":96}", "2 out A>out val 4 taken true next 3 sum 19 {\"pc\":3,\"A\":4,\"B\":15,\"C\":1,\"out\":4,\"ir\":32}", "3 add alu>A val 3 taken true next 4 sum 19 {\"pc\":4,\"A\":3,\"B\":15,\"C\":1,\"out\":4,\"ir\":230}"]
+  }
+}
+
+## model/outputs
+{
+  add: [
+    [8, 8],
+    Array(75) {min 8 max 8 mean 8 rms 8 sha 0f86c3d6a7ee head [8 8 8 8 8 8 8 8] spread [8 8 8 8 8 8 8 8]}
+  ],
+  count: [
+    [0, 1],
+    Array(96) {min 0 max 15 mean 7.5 rms 8.80340843 sha 9a0d991fcd7d head [0 1 2 3 4 5 6 7] spread [0 12 8 4 0 12 8 4]}
+  ],
+  fib: [
+    [1, 1],
+    Array(88) {min 1 max 13 mean 4.57954545 rms 6.11536812 sha 9784b5747b28 head [1 1 2 3 5 8 13 1] spread [1 5 1 8 2 13 3 1]}
+  ],
+  flow: [
+    [1, 2],
+    Array(67) {min 1 max 8 mean 3.68656716 rms 4.54003748 sha 600b490bf63a head [1 2 4 8 1 2 4 8] spread [1 1 1 1 1 1 1 1]}
+  ],
+  mul: [
+    [3, 6, 9],
+    [3, 6, 9, 12]
+  ],
+  timer: [
+    [6, 5],
+    [6, 5, 4, 3, 2, 1, 0, 15]
+  ]
+}
+
+## model/outputs 入力を変える
+{
+  add: [
+    [3, 3, 3, 3, 3],
+    [4, 4, 4, 4, 4],
+    [10, 10, 10, 10, 10],
+    [0, 0, 0, 0, 0],
+    [2, 2, 2, 2, 2]
+  ],
+  mul: [
+    [0, 0, 0, 0],
+    [1, 2, 3, 4],
+    [3, 6, 9, 12],
+    [4, 8, 12, 0],
+    [8, 0, 8, 0]
+  ],
+  timer: [
+    [0, 15],
+    [3, 2, 1, 0, 15],
+    [15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0, 15]
+  ],
+  zero: []
+}
+
+## model/桁上げと条件ジャンプ
+[
+  {
+    e: {
+      A0: 0,
+      B0: 0,
+      d: {
+        R: "A",
+        b: 12,
+        dst: "A",
+        k: "ldi",
+        n: 12,
+        nm: "転送",
+        op: 0,
+        r: 0,
+        src: "n"
+      },
+      dst: "A",
+      next: 1,
+      pc: 0,
+      src: "n",
+      sum: 0,
+      taken: true,
+      val: 12
+    },
+    s: {
+      A: 12,
+      B: 0,
+      C: 0,
+      ir: 25,
+      out: 0,
+      pc: 1
+    }
+  },
+  {
+    e: {
+      A0: 12,
+      B0: 0,
+      d: {
+        R: "B",
+        b: 25,
+        dst: "B",
+        k: "ldi",
+        n: 9,
+        nm: "転送",
+        op: 0,
+        r: 1,
+        src: "n"
+      },
+      dst: "B",
+      next: 2,
+      pc: 1,
+      src: "n",
+      sum: 12,
+      taken: true,
+      val: 9
+    },
+    s: {
+      A: 12,
+      B: 9,
+      C: 0,
+      ir: 32,
+      out: 0,
+      pc: 2
+    }
+  },
+  {
+    e: {
+      A0: 12,
+      B0: 9,
+      d: {
+        R: "A",
+        b: 32,
+        dst: "A",
+        k: "add",
+        n: 0,
+        nm: "加算",
+        op: 1,
+        r: 0,
+        src: "alu"
+      },
+      dst: "A",
+      next: 3,
+      pc: 2,
+      src: "alu",
+      sum: 21,
+      taken: true,
+      val: 5
+    },
+    s: {
+      A: 5,
+      B: 9,
+      C: 1,
+      ir: 230,
+      out: 0,
+      pc: 3
+    }
+  },
+  {
+    e: {
+      A0: 5,
+      B0: 9,
+      d: {
+        R: "A",
+        b: 230,
+        dst: "pc",
+        k: "jnc",
+        n: 6,
+        nm: "条件ジャンプ",
+        op: 7,
+        r: 0,
+        src: "n"
+      },
+      dst: null,
+      next: 4,
+      pc: 3,
+      src: null,
+      sum: 14,
+      taken: false,
+      val: 0
+    },
+    s: {
+      A: 5,
+      B: 9,
+      C: 1,
+      ir: 48,
+      out: 0,
+      pc: 4
+    }
+  },
+  {
+    e: {
+      A0: 5,
+      B0: 9,
+      d: {
+        R: "B",
+        b: 48,
+        dst: "B",
+        k: "add",
+        n: 0,
+        nm: "加算",
+        op: 1,
+        r: 1,
+        src: "alu"
+      },
+      dst: "B",
+      next: 5,
+      pc: 4,
+      src: "alu",
+      sum: 14,
+      taken: true,
+      val: 14
+    },
+    s: {
+      A: 5,
+      B: 14,
+      C: 0,
+      ir: 160,
+      out: 0,
+      pc: 5
+    }
+  },
+  {
+    e: {
+      A0: 5,
+      B0: 14,
+      d: {
+        R: "A",
+        b: 160,
+        dst: null,
+        k: "hlt",
+        n: 0,
+        nm: "停止",
+        op: 5,
+        r: 0,
+        src: null
+      },
+      dst: null,
+      next: 5,
+      pc: 5,
+      src: null,
+      sum: 19,
+      taken: true,
+      val: 0
+    },
+    s: {
+      A: 5,
+      B: 14,
+      C: 0,
+      ir: 160,
+      out: 0,
+      pc: 5
+    }
+  }
+]
+
+## model/makeCpu は ROM を写す
+{
+  m: {
+    A: 0,
+    B: 0,
+    C: 0,
+    clk: 0,
+    halt: false,
+    inp: 4,
+    out: 0,
+    pc: 0,
+    rom: [99, 2, 3]
+  },
+  rom: [1, 2, 3]
+}

@@ -26,7 +26,7 @@ import { ALGS, FB_LABEL, isCarrier } from '../tools/fm-synth/synth';
 import Theory from '../tools/fm-synth/Theory.astro';
 
 const name = 'FM音源';
-/* 同じカテゴリ（準備中を含む）の後ろに、ほかのカテゴリの公開中のツールを並べる */
+/* 同じカテゴリの後ろに、ほかのカテゴリのツールを並べる */
 /** 初期の出力の大きさ（結線図の線の太さと塗り） */
 const A0 = [0, 1, 2, 3].map((k) => (isCarrier(ALG0, k) ? 10 ** (L0[k] / 20) : I0[k]));
 const chain = (a: number) =>

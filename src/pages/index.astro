@@ -1,9 +1,9 @@
 ---
 import ToolCard from '../components/ToolCard.astro';
-import { CATS, order, TOOLS } from '../data/tools';
+import { CATS, TOOLS } from '../data/tools';
 import SiteLayout from '../layouts/SiteLayout.astro';
 
-const shelves = CATS.map((c) => [c, order(TOOLS.filter((t) => t.c === c))] as const);
+const shelves = CATS.map((c) => [c, TOOLS.filter((t) => t.c === c)] as const);
 ---
 <SiteLayout description="電子回路やフィルタの計算と楽器・光学・天文のシミュレーションができるツール集">
   <h1 class="sr">Tools + Simulators</h1>

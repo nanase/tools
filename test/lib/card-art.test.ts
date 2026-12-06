@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { TOOLS } from '../../src/data/tools';
-import { ART, artAt, LOOP } from '../../src/lib/card-art';
+import { ART, type ArtKey, artAt, LOOP } from '../../src/lib/card-art';
 
 describe('カードの図柄', () => {
   it('どのツールにも図柄がある', () => {
@@ -37,7 +37,7 @@ describe('カードの図柄', () => {
   });
 
   it('止まっているときの図柄は毎回同じ', () => {
-    for (const k of Object.keys(ART)) expect(artAt(k)).toBe(ART[k](0));
+    for (const k of Object.keys(ART)) expect(artAt(k as ArtKey)).toBe(ART[k](0));
   });
 
   it('PNG は全行を差にすると 0 でない値の横線が短くなる', () => {

@@ -175,17 +175,13 @@ a.menu-tile[aria-current="page"]{background:var(--inset);font-weight:700;box-sha
 .menu-tn{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;min-width:0}
 .menu-scr{flex:none;display:block;width:80px;aspect-ratio:5/2;border:1px solid var(--line);border-radius:3px;
   background-color:var(--screen);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:14px 14px;background-position:center}
-.menu-tile.soon{color:var(--ink-3)}
-.menu-tile.soon .menu-scr{border-style:dashed}
 @media (min-width:720px){
   .menu-sec ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
   .menu-tile{flex-direction:column;align-items:stretch;gap:7px;min-height:0;padding:8px;border:1px solid var(--line);border-radius:6px;font-size:13.5px}
   a.menu-tile:hover{background:none;border-color:var(--ink-3)}
   a.menu-tile[aria-current="page"]{background:none;border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
-  .menu-tile.soon{border-style:dashed}
   .menu-scr{width:auto;box-shadow:inset 0 1px 2px rgb(0 0 0 / .12)}
 }
-.tag{margin-left:auto;font-size:11px;line-height:18px;padding:0 6px;border:1px dashed var(--line-2);border-radius:3px;color:var(--ink-3);white-space:nowrap}
 .none{padding:14px 8px;color:var(--ink-3);font-size:14px}
 
 /* ===== shared panels ===== */
@@ -255,12 +251,8 @@ a.unit:hover h3{text-decoration:underline;text-decoration-color:var(--ink-3);tex
 .ic .pl{fill:#f4f5f1}.ic .pd{fill:var(--svn)}.ic .il{stroke:#15191c}.ic .ih{stroke:#e6e8e4}
 .ic .sn{fill:#e8a020;stroke:none}.ic .sr{stroke:#e8a020}.ic .ml{fill:#dde2da;stroke:#15191c}.ic .md{fill:var(--svm);stroke:#e6e8e4}
 .ic .mn{fill:#f3d77c;stroke:none}.ic .mn.g0{opacity:.13}.ic .sk{fill:#e6e8e4;stroke:none}
-.soon .ic *{stroke:var(--screen-ink);opacity:.4;stroke-dasharray:4 3}
-.u-meta{display:flex;align-items:center;gap:7px;margin:0 6px;font-size:12px;color:var(--ink-3)}
 .unit h3{margin:0 6px;font-size:15.5px;line-height:1.4}
 .unit p{margin:0 6px;font-size:13px;line-height:1.65;color:var(--ink-2)}
-.unit.soon{border-style:dashed;background:transparent}
-.unit.soon h3{color:var(--ink-2)}
 .empty{margin-top:24px;color:var(--ink-2)}
 /*
  * トップの一覧（#shelves[data-view="list"]）: カテゴリごとの箱を段組みに詰め、カードを小さな図柄と名前の行にする。
@@ -278,7 +270,7 @@ a.unit:hover h3{text-decoration:underline;text-decoration-color:var(--ink-3);tex
 [data-view="list"] a.unit:hover{background:var(--inset)}
 [data-view="list"] .unit .scr{flex:none;width:80px;height:32px;margin:0;border-radius:3px;background-size:7px 7px}
 [data-view="list"] .unit h3{margin:0;font-size:14px;font-weight:400;line-height:1.35}
-[data-view="list"] .unit p,[data-view="list"] .u-meta{display:none}
+[data-view="list"] .unit p{display:none}
 /* 小さな図柄では線を細くする（.ic の太さは画面上の px で決まるため） */
 [data-view="list"] .ic *{stroke-width:1.4}
 [data-view="list"] .ic .t{stroke-width:.8}

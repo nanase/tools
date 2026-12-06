@@ -1,11 +1,11 @@
 ---
-import { TOOLS } from '../../data/tools';
+import type { ToolId } from '../../data/tools';
 import { HR, PATS } from './heights';
 
 /* 本文の出典番号 */
 const rf = (n: number) => `<a class="rf" href="#thy-r${n}">[${n}]</a>`;
-/** ほかのページへのリンク（まだ公開していないページは名前だけ） */
-const to = (id: string, t: string) => (TOOLS.some((x) => x.id === id && !x.s) ? `<a href="../${id}/">${t}</a>` : t);
+/** ほかのページへのリンク */
+const to = (id: ToolId, t: string) => `<a href="../${id}/">${t}</a>`;
 const sub = (b: string, s: string) => `<msub><mi>${b}</mi><mrow>${s}</mrow></msub>`;
 const frac = (a: string, b: string) => `<mfrac><mrow>${a}</mrow><mrow>${b}</mrow></mfrac>`;
 const P = (s: string) => `<mo stretchy="false">(</mo>${s}<mo stretchy="false">)</mo>`;

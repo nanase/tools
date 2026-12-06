@@ -1,5 +1,5 @@
 ---
-import { TOOLS } from '../../data/tools';
+import type { ToolId } from '../../data/tools';
 
 /** f[arg] */
 const sq = (f: string, arg: string) => `<mi>${f}</mi><mo stretchy="false">[</mo>${arg}<mo stretchy="false">]</mo>`;
@@ -8,8 +8,8 @@ const rc = '<mi>r</mi><mo>,</mo><mi>c</mi>';
 const uv = '<mi>u</mi><mo>,</mo><mi>v</mi>';
 /* 本文の出典番号 */
 const rf = (n: number) => `<a class="rf" href="#thy-r${n}">[${n}]</a>`;
-/** ほかのページへのリンク（まだ公開していないページは名前だけ） */
-const to = (id: string, t: string) => (TOOLS.some((x) => x.id === id && !x.s) ? `<a href="../${id}/">${t}</a>` : t);
+/** ほかのページへのリンク */
+const to = (id: ToolId, t: string) => `<a href="../${id}/">${t}</a>`;
 ---
 <h3>2 次元の畳み込み</h3>
 <div class="eqs">

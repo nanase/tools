@@ -1,0 +1,1569 @@
+## model/定義と表
+{
+  bigO: {
+    chain: {
+      add: ["O(1)", "O(n)"],
+      del: ["O(1)", "O(n)"],
+      find: ["O(1)", "O(n)"],
+      ord: "なし"
+    },
+    compact: {
+      add: ["O(1)", "O(n)"],
+      del: ["O(1)", "O(n)"],
+      find: ["O(1)", "O(n)"],
+      ord: "あり"
+    },
+    cuckoo: {
+      add: ["O(1)*", "O(n)"],
+      del: ["O(1)", "O(1)"],
+      find: ["O(1)", "O(1)"],
+      ord: "なし"
+    },
+    list: {
+      add: ["O(1)", "O(1)"],
+      del: ["O(n)", "O(n)"],
+      find: ["O(n)", "O(n)"],
+      ord: "あり"
+    },
+    open: {
+      add: ["O(1)", "O(n)"],
+      del: ["O(1)", "O(n)"],
+      find: ["O(1)", "O(n)"],
+      ord: "なし"
+    },
+    robin: {
+      add: ["O(1)", "O(n)"],
+      del: ["O(1)", "O(n)"],
+      find: ["O(1)", "O(n)"],
+      ord: "なし"
+    }
+  },
+  defs: ["chain チェイン法 chain lin 0.75 0.75 Java の HashMap・C++ の unordered_map", "lin 線形探査法 open lin 0.75 0.75 Java の IdentityHashMap", "quad 二次探査法 open quad 0.75 0.75 LLVM の DenseMap", "dbl ダブルハッシュ法 open dbl 0.75 0.75 .NET の Hashtable", "robin ロビンフッド・ハッシュ法 robin lin 0.875 0.875 Rust の HashMap（1.35 まで）", "cuckoo カッコウ・ハッシュ法 cuckoo lin 0.5 0.5 MemC3（memcached の改良）", "compact 入れた順を保つ辞書 compact py 0.6666666666666666 2/3 Python の dict（3.6 から）", "list 配列を順に探す（参考） list lin 0 – Lisp の連想リスト"],
+  hashes: [
+    ["fnv", "FNV-1a"],
+    ["sum", "文字コードの和"]
+  ],
+  how: [
+    ["番号の列の最後へつなぐ", "番号の列を前から比べる", "列から外す"],
+    ["埋まっていれば隣へ", "空きまで隣へ進む", "削除済みの印を置く"],
+    ["1・2・3 … と間を広げて進む", "空きまで同じ順に進む", "削除済みの印を置く"],
+    ["2 つ目のハッシュの歩幅で進む", "空きまで同じ歩幅で進む", "削除済みの印を置く"],
+    ["距離の短いキーと入れ替えて進む", "距離が逆転したら打ち切り", "後ろのキーを詰める"],
+    ["埋まっていれば前のキーを追い出す", "2 か所だけ見る", "2 か所のどちらかを消す"],
+    ["項目は最後へ、番号を表へ", "番号の表から項目へ", "番号に印、項目を空ける"],
+    ["最後へつなぐ", "前から全部比べる", "消して後ろを詰める"]
+  ],
+  none: undefined,
+  sets: [
+    ["word", "英単語"],
+    ["seq", "連番"]
+  ],
+  stages: [
+    ["add", "追加", "全部を入れる"],
+    ["find", "検索", "8 個を探す"],
+    ["del", "削除", "3 分の 1 を消す"]
+  ],
+  words: 72
+}
+
+## model/meaningOf keyOk
+{
+  meaning: ["ねこ", "月", "7", "123", "", "", ""],
+  ok: [true, true, false, false, false, false, false, true]
+}
+
+## model/ハッシュ関数
+[
+  {
+    fnv: 2166136260,
+    fnvKey: 2166136260,
+    h2: 1243704370,
+    k: "",
+    sum: 0,
+    sumKey: 0
+  },
+  {
+    fnv: 3826002220,
+    fnvKey: 3826002220,
+    h2: 290897201,
+    k: "a",
+    sum: 97,
+    sumKey: 97
+  },
+  {
+    fnv: 3214735720,
+    fnvKey: 3214735720,
+    h2: 2993682140,
+    k: "foobar",
+    sum: 633,
+    sumKey: 633
+  },
+  {
+    fnv: 108289031,
+    fnvKey: 108289031,
+    h2: 2388646400,
+    k: "cat",
+    sum: 312,
+    sumKey: 312
+  },
+  {
+    fnv: 3865623820,
+    fnvKey: 3865623820,
+    h2: 1429842150,
+    k: "dog",
+    sum: 314,
+    sumKey: 314
+  },
+  {
+    fnv: 885988813,
+    fnvKey: 885988813,
+    h2: 3095440330,
+    k: "k01",
+    sum: 204,
+    sumKey: 204
+  },
+  {
+    fnv: 734696052,
+    fnvKey: 734696052,
+    h2: 1133498700,
+    k: "k24",
+    sum: 209,
+    sumKey: 209
+  },
+  {
+    fnv: 4276226690,
+    fnvKey: 4276226690,
+    h2: 1451673230,
+    k: "zzzzzzzz",
+    sum: 976,
+    sumKey: 976
+  }
+]
+
+## model/probeSeq 探す順番
+{
+  dbl: [
+    [7, 4, 1, 6, 3, 0, 5, 2, 7, 4, 1, 6],
+    [9, 14, 3, 8, 13, 2, 7, 12, 1, 6, 11, 0],
+    [3, 2, 1, 0, 7, 6, 5, 4, 3, 2, 1, 0],
+    [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+  ],
+  lin: [
+    [7, 0, 1, 2, 3, 4, 5, 6, 7, 0, 1, 2],
+    [9, 10, 11, 12, 13, 14, 15, 0, 1, 2, 3, 4],
+    [3, 4, 5, 6, 7, 0, 1, 2, 3, 4, 5, 6],
+    [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+  ],
+  py: [
+    [7, 4, 4, 5, 1, 1, 6, 7, 4, 5, 2, 3],
+    [9, 6, 14, 8, 15, 15, 15, 12, 13, 2, 11, 8],
+    [3, 2, 0, 7, 0, 0, 1, 6, 7, 4, 5, 2],
+    [1, 1, 21, 6, 3, 0, 4, 21, 10, 19, 0, 1]
+  ],
+  quad: [
+    [7, 0, 2, 5, 1, 6, 4, 3, 3, 4, 6, 1],
+    [9, 10, 12, 15, 3, 8, 14, 5, 13, 6, 0, 11],
+    [3, 4, 6, 1, 5, 2, 0, 7, 7, 0, 2, 5],
+    [1, 2, 4, 7, 11, 16, 22, 29, 5, 14, 24, 3]
+  ]
+}
+
+## model/probeSeq 全部の場所を回る
+[
+  {
+    again: 10,
+    seen: 16,
+    seq: "lin"
+  },
+  {
+    again: 13,
+    seen: 16,
+    seq: "quad"
+  },
+  {
+    again: 14,
+    seen: 16,
+    seq: "dbl"
+  },
+  {
+    again: 5,
+    seen: 16,
+    seq: "py"
+  }
+]
+
+## model/makeKeys
+{
+  seed: ["fish sea coin song hill fire sand ice", "tea hat town leaf cat crab home hill", "home sea bed bread lily deer rain owl"],
+  seq: [
+    [0, ""],
+    [1, "k01"],
+    [5, "k01 k02 k03 k04 k05"],
+    [12, "k01 k02 k03 k04 k05 k06 k07 k08 k09 k10 k11 k12"],
+    [100, "k01 k02 k03 k04 k05 k06 k07 k08 k09 k10 k11 k12 k13 k14 k15 k16 k17 k18 k19 k20 k21 k22 k23 k24 k25 k26 k27 k28 k29 k30 k31 k32 k33 k34 k35 k36 k37 k38 k39 k40 k41 k42 k43 k44 k45 k46 k47 k48 k49 k50 k51 k52 k53 k54 k55 k56 k57 k58 k59 k60 k61 k62 k63 k64 k65 k66 k67 k68 k69 k70 k71 k72 k73 k74 k75 k76 k77 k78 k79 k80 k81 k82 k83 k84 k85 k86 k87 k88 k89 k90 k91 k92 k93 k94 k95 k96 k97 k98 k99 k100"]
+  ],
+  word: [
+    [0, ""],
+    [1, "bird"],
+    [8, "home sea bed bread lily deer rain owl"],
+    [12, "town coin ant wolf lamp milk rain key fox snow wind tree"],
+    [24, "ant lake sea nose sand pen drum road box sun rock song bean frog salt hand soup sky star tea car rice ink ring"],
+    [60, "corn hat pen bear map tree soup nose key deer tea book ship road sun hand ear rock coin fox frog cup gold milk owl leaf duck lion ant sky star pig bell fish ring car rain eye rose rice ice sand cat snow box door lake ink bed song bird sea bag lamp cow bee egg lily dog bean"]
+  ]
+}
+
+## model/makeOps
+{
+  empty: ["", "find:rose find:deer", ""],
+  one: ["add:cat", "find:cat find:k12 find:k04", ""],
+  seq: ["add:k01 add:k02 add:k03 add:k04 add:k05 add:k06 add:k07 add:k08 add:k09 add:k10 add:k11 add:k12", "find:k23 find:k05 find:k07 find:k01 find:k15 find:k12 find:k08 find:k03", "del:k07 del:k06 del:k11 del:k10"],
+  word: [
+    ["add:cow add:egg add:lamp add:hill add:frog add:coin add:deer add:sand add:sun add:cup add:dog add:bean", "find:fire find:hill find:sun find:car find:frog find:cow find:deer find:bean", "del:sand del:frog del:hill del:deer"],
+    ["add:town add:bell add:home add:deer add:sun add:ear add:crab add:pen add:soup add:bee add:fox add:shoe", "find:fox find:ear find:crab find:town find:bed find:bee find:lily find:deer", "del:bee del:shoe del:fox del:bell"],
+    ["add:ink add:lake add:deer add:fire add:tree add:hat add:cow add:fox add:book add:sea add:map add:door", "find:fire find:tree find:cow find:sea find:hat find:sun find:song find:deer", "del:fire del:hat del:deer del:tree"]
+  ]
+}
+
+## model/freshKey
+{
+  allUsed: null,
+  seq: ["k01", "k03", "k01"],
+  word: ["box", "wolf", "bear"]
+}
+
+## model/runTrace 英単語・FNV・拡張あり
+{
+  chain: {
+    all: "c8ab4be284",
+    ends: ["M16 pen,salt+map,shoe,bear,.,.,.,.,duck,wolf+tea,.,lamp,.,.,home,. E[] p13 mv6 next10 「」\n    n10 tomb0 max2 mean1.2 load0.625 cost[pen:1 salt:1 map:2 shoe:1 bear:1 duck:1 wolf:1 tea:2 lamp:1 home:1] at1720e7a940", "M16 pen,salt+map,shoe,.,.,.,.,.,duck,tea,.,.,.,.,home,. E[] p3 mv0 next10 「」\n    n7 tomb0 max2 mean1.1428571428571428 load0.4375 cost[pen:1 salt:1 map:2 shoe:1 duck:1 tea:1 home:1] atdb7d917bea"],
+    frames: 61,
+    keys: "salt wolf bear tea duck map home lamp shoe pen",
+    max: "4 16 1",
+    starts: "0 30 53",
+    totals: "p13 mv6 / p11 mv0 / p3 mv0",
+    vals: ""
+  },
+  compact: {
+    all: "7ae469c25c",
+    ends: ["M16 9,0,8,2,-1,-1,-1,7,4,1,-1,5,-1,-1,6,3 E[salt,wolf,bear,tea,duck,map,home,lamp,shoe,pen] p18 mv5 next10 「」\n    n10 tomb0 max4 mean1.6 load0.625 cost[pen:1 salt:1 shoe:1 bear:1 lamp:4 duck:1 wolf:1 map:3 home:1 tea:2] at0034ae992a", "M16 9,0,8,-2,-1,-1,-1,-2,4,-2,-1,5,-1,-1,6,3 E[salt,.,.,tea,duck,map,home,.,shoe,pen] p6 mv0 next10 「」\n    n7 tomb3 max3 mean1.4285714285714286 load0.4375 cost[pen:1 salt:1 shoe:1 duck:1 map:3 home:1 tea:2] at98744e7791"],
+    frames: 64,
+    keys: "salt wolf bear tea duck map home lamp shoe pen",
+    max: "1 16 10",
+    starts: "0 32 53",
+    totals: "p18 mv5 / p11 mv0 / p6 mv0",
+    vals: ""
+  },
+  cuckoo: {
+    all: "eaf009fb6c",
+    ends: ["M32 pen,map,shoe,bear,.,.,.,.,duck,wolf,.,lamp,.,.,home,. | .,.,.,.,tea,.,.,.,.,.,.,.,salt,.,.,. E[] p22 mv20 next10 「」\n    n10 tomb0 max2 mean1.2 load0.3125 cost[pen:1 map:1 shoe:1 bear:1 duck:1 wolf:1 lamp:1 home:1 tea:2 salt:2] at78d16a75f7", "M32 pen,map,shoe,.,.,.,.,.,duck,.,.,.,.,.,home,. | .,.,.,.,tea,.,.,.,.,.,.,.,salt,.,.,. E[] p3 mv0 next10 「」\n    n7 tomb0 max2 mean1.2857142857142858 load0.21875 cost[pen:1 map:1 shoe:1 duck:1 home:1 tea:2 salt:2] at09c146c0b7"],
+    frames: 59,
+    keys: "salt wolf bear tea duck map home lamp shoe pen",
+    max: "1 32 1",
+    starts: "0 33 51",
+    totals: "p22 mv20 / p12 mv0 / p3 mv0",
+    vals: ""
+  },
+  dbl: {
+    all: "0798d32a55",
+    ends: ["M16 pen,salt,shoe,bear,.,.,.,home,duck,wolf,.,lamp,.,tea,map,. E[] p17 mv6 next10 「」\n    n10 tomb0 max5 mean1.6 load0.625 cost[pen:1 salt:1 shoe:1 bear:1 home:2 duck:1 wolf:1 lamp:1 tea:5 map:2] at0183dffa90", "M16 pen,salt,shoe,#,.,.,.,home,duck,#,.,#,.,tea,map,. E[] p3 mv0 next10 「」\n    n7 tomb3 max5 mean1.8571428571428572 load0.4375 cost[pen:1 salt:1 shoe:1 home:2 duck:1 tea:5 map:2] at49a18477e5"],
+    frames: 65,
+    keys: "salt wolf bear tea duck map home lamp shoe pen",
+    max: "1 16 1",
+    starts: "0 31 57",
+    totals: "p17 mv6 / p16 mv0 / p3 mv0",
+    vals: ""
+  },
+  lin: {
+    all: "1e67720876",
+    ends: ["M16 pen,salt,map,bear,shoe,.,.,.,duck,wolf,tea,lamp,.,.,home,. E[] p20 mv6 next10 「」\n    n10 tomb0 max3 mean1.4 load0.625 cost[pen:1 salt:1 map:2 bear:1 shoe:3 duck:1 wolf:1 tea:2 lamp:1 home:1] at44a89a205f", "M16 pen,salt,map,#,shoe,.,.,.,duck,#,tea,#,.,.,home,. E[] p3 mv0 next10 「」\n    n7 tomb3 max3 mean1.5714285714285714 load0.4375 cost[pen:1 salt:1 map:2 shoe:3 duck:1 tea:2 home:1] at51f8afd24c"],
+    frames: 68,
+    keys: "salt wolf bear tea duck map home lamp shoe pen",
+    max: "1 16 1",
+    starts: "0 34 60",
+    totals: "p20 mv6 / p16 mv0 / p3 mv0",
+    vals: ""
+  },
+  list: {
+    all: "764d6afde0",
+    ends: ["M8  E[salt,wolf,bear,tea,duck,map,home,lamp,shoe,pen] p10 mv0 next10 「」\n    n10 tomb0 max10 mean5.5 load1 cost[salt:1 wolf:2 bear:3 tea:4 duck:5 map:6 home:7 lamp:8 shoe:9 pen:10] at475195fd64", "M8  E[salt,tea,duck,map,home,shoe,pen] p12 mv15 next10 「」\n    n7 tomb0 max7 mean4 load1 cost[salt:1 tea:2 duck:3 map:4 home:5 shoe:6 pen:7] at7a263ed237"],
+    frames: 88,
+    keys: "salt wolf bear tea duck map home lamp shoe pen",
+    max: "1 8 10",
+    starts: "0 12 71",
+    totals: "p10 mv0 / p47 mv0 / p12 mv15",
+    vals: ""
+  },
+  quad: {
+    all: "0ffbdfc706",
+    ends: ["M16 pen,salt,map,bear,.,shoe,.,.,duck,wolf,tea,lamp,.,.,home,. E[] p18 mv6 next10 「」\n    n10 tomb0 max3 mean1.4 load0.625 cost[pen:1 salt:1 map:2 bear:1 shoe:3 duck:1 wolf:1 tea:2 lamp:1 home:1] at79decd85a6", "M16 pen,salt,map,#,.,shoe,.,.,duck,#,tea,#,.,.,home,. E[] p3 mv0 next10 「」\n    n7 tomb3 max3 mean1.5714285714285714 load0.4375 cost[pen:1 salt:1 map:2 shoe:3 duck:1 tea:2 home:1] at3a2ec31314"],
+    frames: 63,
+    keys: "salt wolf bear tea duck map home lamp shoe pen",
+    max: "1 16 1",
+    starts: "0 32 55",
+    totals: "p18 mv6 / p13 mv0 / p3 mv0",
+    vals: ""
+  },
+  robin: {
+    all: "fb768089bd",
+    ends: ["M16 pen,salt,map,shoe,bear,.,.,.,duck,wolf,tea,lamp,.,.,home,. E[] p20 mv10 next10 「」\n    n10 tomb0 max2 mean1.4 load0.625 cost[pen:1 salt:1 map:2 shoe:2 bear:2 duck:1 wolf:1 tea:2 lamp:1 home:1] at81743aec63", "M16 pen,salt,map,shoe,.,.,.,.,duck,tea,.,.,.,.,home,. E[] p4 mv1 next10 「」\n    n7 tomb0 max2 mean1.2857142857142858 load0.4375 cost[pen:1 salt:1 map:2 shoe:2 duck:1 tea:1 home:1] at7b60539ca8"],
+    frames: 68,
+    keys: "salt wolf bear tea duck map home lamp shoe pen",
+    max: "1 16 1",
+    starts: "0 34 58",
+    totals: "p20 mv10 / p14 mv0 / p4 mv1",
+    vals: ""
+  }
+}
+
+## model/runTrace 英単語・和・拡張なし
+{
+  chain: {
+    all: "9a93141427",
+    ends: ["M16 deer,.,.,pen,.,.,sun,soup,town+ear+crab,home,.,.,.,.,.,. E[] p5 mv0 next12 「」\n    n8 tomb0 max3 mean1.375 load0.5 cost[deer:1 pen:1 sun:1 soup:1 town:1 ear:2 crab:3 home:1] at10a0e0929e"],
+    frames: 62,
+    keys: "town bell home deer sun ear crab pen soup bee fox shoe",
+    max: "3 16 1",
+    starts: "0 30 51",
+    totals: "p13 mv0 / p11 mv0 / p5 mv0",
+    vals: ""
+  },
+  compact: {
+    all: "78e475d5e3",
+    ends: ["M16 3,-1,5,7,-1,6,4,8,0,2,-1,-1,-2,-2,-2,-2 E[town,.,home,deer,sun,ear,crab,pen,soup,.,.,.] p6 mv0 next12 「」\n    n8 tomb4 max2 mean1.25 load0.5 cost[deer:1 ear:2 pen:1 crab:2 sun:1 soup:1 town:1 home:1] at52678121cf"],
+    frames: 62,
+    keys: "town bell home deer sun ear crab pen soup bee fox shoe",
+    max: "1 16 12",
+    starts: "0 30 50",
+    totals: "p16 mv0 / p10 mv0 / p6 mv0",
+    vals: ""
+  },
+  cuckoo: {
+    all: "62c2f5c6cc",
+    ends: ["M32 deer,.,.,pen,.,.,sun,soup,town,home,.,.,.,.,.,. | .,crab,.,.,.,.,.,.,.,.,.,.,.,.,.,ear E[] p5 mv0 next12 「」\n    n8 tomb0 max2 mean1.25 load0.25 cost[deer:1 pen:1 sun:1 soup:1 town:1 home:1 crab:2 ear:2] at5a1b2cda56"],
+    frames: 54,
+    keys: "town bell home deer sun ear crab pen soup bee fox shoe",
+    max: "1 32 1",
+    starts: "0 26 44",
+    totals: "p15 mv0 / p12 mv0 / p5 mv0",
+    vals: ""
+  },
+  dbl: {
+    all: "d4e83d24fe",
+    ends: ["M16 deer,.,soup,pen,#,.,sun,ear,town,home,crab,.,#,#,.,# E[] p13 mv0 next12 「」\n    n8 tomb4 max4 mean1.75 load0.5 cost[deer:1 soup:4 pen:1 sun:1 ear:2 town:1 home:1 crab:3] atb8298e463e"],
+    frames: 84,
+    keys: "town bell home deer sun ear crab pen soup bee fox shoe",
+    max: "1 16 1",
+    starts: "0 41 65",
+    totals: "p27 mv0 / p14 mv0 / p13 mv0",
+    vals: ""
+  },
+  lin: {
+    all: "4e11772e89",
+    ends: ["M16 deer,#,.,pen,.,.,sun,soup,town,home,ear,crab,#,#,.,# E[] p6 mv0 next12 「」\n    n8 tomb4 max4 mean1.625 load0.5 cost[deer:1 pen:1 sun:1 soup:1 town:1 home:1 ear:3 crab:4] at40b43ba41a"],
+    frames: 75,
+    keys: "town bell home deer sun ear crab pen soup bee fox shoe",
+    max: "1 16 1",
+    starts: "0 33 63",
+    totals: "p19 mv0 / p20 mv0 / p6 mv0",
+    vals: ""
+  },
+  list: {
+    all: "bd2525601d",
+    ends: ["M16  E[town,home,deer,sun,ear,crab,pen,soup] p33 mv9 next12 「」\n    n8 tomb0 max8 mean4.5 load1 cost[town:1 home:2 deer:3 sun:4 ear:5 crab:6 pen:7 soup:8] at4a54d394b2"],
+    frames: 128,
+    keys: "town bell home deer sun ear crab pen soup bee fox shoe",
+    max: "1 16 12",
+    starts: "0 14 89",
+    totals: "p12 mv0 / p63 mv0 / p33 mv9",
+    vals: ""
+  },
+  quad: {
+    all: "a477bf51c5",
+    ends: ["M16 deer,.,#,pen,.,.,sun,soup,town,home,.,ear,#,#,crab,# E[] p6 mv0 next12 「」\n    n8 tomb4 max4 mean1.625 load0.5 cost[deer:1 pen:1 sun:1 soup:1 town:1 home:1 ear:3 crab:4] at2f39b69191"],
+    frames: 71,
+    keys: "town bell home deer sun ear crab pen soup bee fox shoe",
+    max: "1 16 1",
+    starts: "0 33 59",
+    totals: "p19 mv0 / p16 mv0 / p6 mv0",
+    vals: ""
+  },
+  robin: {
+    all: "c7828dbfee",
+    ends: ["M16 deer,.,.,pen,.,.,sun,soup,town,ear,crab,home,.,.,.,. E[] p5 mv1 next12 「」\n    n8 tomb0 max3 mean1.625 load0.5 cost[deer:1 pen:1 sun:1 soup:1 town:1 ear:2 crab:3 home:3] atd539cb541a"],
+    frames: 70,
+    keys: "town bell home deer sun ear crab pen soup bee fox shoe",
+    max: "1 16 1",
+    starts: "0 33 58",
+    totals: "p19 mv3 / p15 mv0 / p5 mv1",
+    vals: ""
+  }
+}
+
+## model/runTrace 連番・FNV・拡張あり
+{
+  chain: {
+    all: "a7ee95d46a",
+    ends: ["M16 .,k05,k08,k10,k02,k09,.,k03,k06,.,.,k07,.,k01,k04,. E[] p10 mv6 next10 「」\n    n10 tomb0 max1 mean1 load0.625 cost[k05:1 k08:1 k10:1 k02:1 k09:1 k03:1 k06:1 k07:1 k01:1 k04:1] atf5c3bacfa8"],
+    frames: 51,
+    keys: "k01 k02 k03 k04 k05 k06 k07 k08 k09 k10",
+    max: "1 16 1",
+    starts: "0 24 43",
+    totals: "p10 mv6 / p8 mv0 / p3 mv0",
+    vals: ""
+  },
+  compact: {
+    all: "e613a967e9",
+    ends: ["M16 -1,4,7,9,1,8,-1,2,5,-1,-1,6,-1,0,3,-1 E[k01,k02,k03,k04,k05,k06,k07,k08,k09,k10] p10 mv5 next10 「」\n    n10 tomb0 max1 mean1 load0.625 cost[k05:1 k08:1 k10:1 k02:1 k09:1 k03:1 k06:1 k07:1 k01:1 k04:1] at630e858279"],
+    frames: 54,
+    keys: "k01 k02 k03 k04 k05 k06 k07 k08 k09 k10",
+    max: "1 16 10",
+    starts: "0 24 46",
+    totals: "p10 mv5 / p12 mv0 / p3 mv0",
+    vals: ""
+  },
+  cuckoo: {
+    all: "c937033605",
+    ends: ["M32 .,k05,k08,k10,k02,k09,.,k03,k06,.,.,k07,.,k01,k04,. | .,.,.,.,.,.,.,.,.,.,.,.,.,.,.,. E[] p10 mv12 next10 「」\n    n10 tomb0 max1 mean1 load0.3125 cost[k05:1 k08:1 k10:1 k02:1 k09:1 k03:1 k06:1 k07:1 k01:1 k04:1] at20492d48bf"],
+    frames: 52,
+    keys: "k01 k02 k03 k04 k05 k06 k07 k08 k09 k10",
+    max: "1 32 1",
+    starts: "0 26 44",
+    totals: "p10 mv12 / p10 mv0 / p3 mv0",
+    vals: ""
+  },
+  dbl: {
+    all: "a9909def32",
+    ends: ["M16 .,k05,k08,k10,k02,k09,.,k03,k06,.,.,k07,.,k01,k04,. E[] p10 mv6 next10 「」\n    n10 tomb0 max1 mean1 load0.625 cost[k05:1 k08:1 k10:1 k02:1 k09:1 k03:1 k06:1 k07:1 k01:1 k04:1] at20492d48bf"],
+    frames: 54,
+    keys: "k01 k02 k03 k04 k05 k06 k07 k08 k09 k10",
+    max: "1 16 1",
+    starts: "0 24 46",
+    totals: "p10 mv6 / p12 mv0 / p3 mv0",
+    vals: ""
+  },
+  lin: {
+    all: "c04b577d6f",
+    ends: ["M16 .,k05,k08,k10,k02,k09,.,k03,k06,.,.,k07,.,k01,k04,. E[] p10 mv6 next10 「」\n    n10 tomb0 max1 mean1 load0.625 cost[k05:1 k08:1 k10:1 k02:1 k09:1 k03:1 k06:1 k07:1 k01:1 k04:1] at20492d48bf"],
+    frames: 51,
+    keys: "k01 k02 k03 k04 k05 k06 k07 k08 k09 k10",
+    max: "1 16 1",
+    starts: "0 24 43",
+    totals: "p10 mv6 / p9 mv0 / p3 mv0",
+    vals: ""
+  },
+  list: {
+    all: "694f550b23",
+    ends: ["M8  E[k01,k02,k03,k04,k05,k06,k07,k08,k09,k10] p10 mv0 next10 「」\n    n10 tomb0 max10 mean5.5 load1 cost[k01:1 k02:2 k03:3 k04:4 k05:5 k06:6 k07:7 k08:8 k09:9 k10:10] atf458961b60"],
+    frames: 101,
+    keys: "k01 k02 k03 k04 k05 k06 k07 k08 k09 k10",
+    max: "1 8 10",
+    starts: "0 12 80",
+    totals: "p10 mv0 / p56 mv0 / p16 mv11",
+    vals: ""
+  },
+  quad: {
+    all: "c04b577d6f",
+    ends: ["M16 .,k05,k08,k10,k02,k09,.,k03,k06,.,.,k07,.,k01,k04,. E[] p10 mv6 next10 「」\n    n10 tomb0 max1 mean1 load0.625 cost[k05:1 k08:1 k10:1 k02:1 k09:1 k03:1 k06:1 k07:1 k01:1 k04:1] at20492d48bf"],
+    frames: 51,
+    keys: "k01 k02 k03 k04 k05 k06 k07 k08 k09 k10",
+    max: "1 16 1",
+    starts: "0 24 43",
+    totals: "p10 mv6 / p9 mv0 / p3 mv0",
+    vals: ""
+  },
+  robin: {
+    all: "d64d8b5a82",
+    ends: ["M16 .,k05,k08,k10,k02,k09,.,k03,k06,.,.,k07,.,k01,k04,. E[] p10 mv7 next10 「」\n    n10 tomb0 max1 mean1 load0.625 cost[k05:1 k08:1 k10:1 k02:1 k09:1 k03:1 k06:1 k07:1 k01:1 k04:1] at20492d48bf"],
+    frames: 51,
+    keys: "k01 k02 k03 k04 k05 k06 k07 k08 k09 k10",
+    max: "1 16 1",
+    starts: "0 24 43",
+    totals: "p10 mv7 / p9 mv0 / p3 mv0",
+    vals: ""
+  }
+}
+
+## model/runTrace 連番・和・拡張なし（同じ和が重なる）
+{
+  chain: {
+    all: "4ed4dd024f",
+    ends: ["M32 .,.,.,.,.,.,.,.,.,.,.,.,k01+k10,k02+k11,k03+k12,k04+k13,k05+k14,k06,k07,k08,k09,.,.,.,.,.,.,.,.,.,.,. E[] p14 mv0 next14 「」\n    n14 tomb0 max2 mean1.3571428571428572 load0.4375 cost[k01:1 k10:2 k02:1 k11:2 k03:1 k12:2 k04:1 k13:2 k05:1 k14:2 k06:1 k07:1 k08:1 k09:1] at0536414eff"],
+    frames: 70,
+    keys: "k01 k02 k03 k04 k05 k06 k07 k08 k09 k10 k11 k12 k13 k14",
+    max: "2 32 1",
+    starts: "0 35 58",
+    totals: "p14 mv0 / p11 mv0 / p6 mv0",
+    vals: ""
+  },
+  compact: {
+    all: "4e66506967",
+    ends: ["M32 -1,-1,11,9,-1,-1,-1,-1,10,-1,-1,-1,0,1,2,3,4,5,6,7,8,-1,-1,13,-1,-1,-1,12,-1,-1,-1,-1 E[k01,k02,k03,k04,k05,k06,k07,k08,k09,k10,k11,k12,k13,k14] p21 mv0 next14 「」\n    n14 tomb0 max3 mean1.5 load0.4375 cost[k12:3 k10:2 k11:2 k01:1 k02:1 k03:1 k04:1 k05:1 k06:1 k07:1 k08:1 k09:1 k14:2 k13:3] at8263450979"],
+    frames: 73,
+    keys: "k01 k02 k03 k04 k05 k06 k07 k08 k09 k10 k11 k12 k13 k14",
+    max: "1 32 14",
+    starts: "0 37 60",
+    totals: "p21 mv0 / p13 mv0 / p7 mv0",
+    vals: ""
+  },
+  cuckoo: {
+    all: "f77b566c52",
+    ends: ["M64 .,.,.,.,.,.,.,.,.,.,.,.,k01,k11,k03,k04,k05,k06,k07,k08,k09,.,.,.,.,.,.,.,.,.,.,. | k13,.,.,.,.,k12,.,.,k14,.,.,.,.,k10,.,k02,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.,. E[] p20 mv2 next14 「」\n    n14 tomb0 max2 mean1.3571428571428572 load0.21875 cost[k01:1 k11:1 k03:1 k04:1 k05:1 k06:1 k07:1 k08:1 k09:1 k13:2 k12:2 k14:2 k10:2 k02:2] at4c6807dbc5"],
+    frames: 59,
+    keys: "k01 k02 k03 k04 k05 k06 k07 k08 k09 k10 k11 k12 k13 k14",
+    max: "1 64 1",
+    starts: "0 31 49",
+    totals: "p20 mv2 / p12 mv0 / p7 mv0",
+    vals: ""
+  },
+  dbl: {
+    all: "cd5270fbbb",
+    ends: ["M32 .,.,k14,.,.,.,.,.,.,.,.,.,k01,k02,k03,k04,k05,k06,k07,k08,k09,k13,.,.,k12,k10,k11,.,.,.,.,. E[] p26 mv0 next14 「」\n    n14 tomb0 max7 mean1.8571428571428572 load0.4375 cost[k14:3 k01:1 k02:1 k03:1 k04:1 k05:1 k06:1 k07:1 k08:1 k09:1 k13:7 k12:3 k10:2 k11:2] at9b1adfe455"],
+    frames: 85,
+    keys: "k01 k02 k03 k04 k05 k06 k07 k08 k09 k10 k11 k12 k13 k14",
+    max: "1 32 1",
+    starts: "0 42 68",
+    totals: "p26 mv0 / p16 mv0 / p11 mv0",
+    vals: ""
+  },
+  lin: {
+    all: "ee3e948c9a",
+    ends: ["M32 .,.,.,.,.,.,.,.,.,.,.,.,k01,k02,k03,k04,k05,k06,k07,k08,k09,k10,k11,k12,k13,k14,.,.,.,.,.,. E[] p59 mv0 next14 「」\n    n14 tomb0 max10 mean4.214285714285714 load0.4375 cost[k01:1 k02:1 k03:1 k04:1 k05:1 k06:1 k07:1 k08:1 k09:1 k10:10 k11:10 k12:10 k13:10 k14:10] at60e0b4b425"],
+    frames: 163,
+    keys: "k01 k02 k03 k04 k05 k06 k07 k08 k09 k10 k11 k12 k13 k14",
+    max: "1 32 1",
+    starts: "0 75 135",
+    totals: "p59 mv0 / p50 mv0 / p22 mv0",
+    vals: ""
+  },
+  list: {
+    all: "eda7ea7665",
+    ends: ["M32  E[k01,k02,k03,k04,k05,k06,k07,k08,k09,k10,k11,k12,k13,k14] p14 mv0 next14 「」\n    n14 tomb0 max14 mean7.5 load1 cost[k01:1 k02:2 k03:3 k04:4 k05:5 k06:6 k07:7 k08:8 k09:9 k10:10 k11:11 k12:12 k13:13 k14:14] at6965168385"],
+    frames: 148,
+    keys: "k01 k02 k03 k04 k05 k06 k07 k08 k09 k10 k11 k12 k13 k14",
+    max: "1 32 14",
+    starts: "0 16 111",
+    totals: "p14 mv0 / p83 mv0 / p31 mv19",
+    vals: ""
+  },
+  quad: {
+    all: "fb39a8a8da",
+    ends: ["M32 .,.,.,.,.,.,.,.,.,.,.,.,k01,k02,k03,k04,k05,k06,k07,k08,k09,k13,k10,k11,k12,.,k14,.,.,.,.,. E[] p33 mv0 next14 「」\n    n14 tomb0 max5 mean2.357142857142857 load0.4375 cost[k01:1 k02:1 k03:1 k04:1 k05:1 k06:1 k07:1 k08:1 k09:1 k13:4 k10:5 k11:5 k12:5 k14:5] atbae0615a08"],
+    frames: 103,
+    keys: "k01 k02 k03 k04 k05 k06 k07 k08 k09 k10 k11 k12 k13 k14",
+    max: "1 32 1",
+    starts: "0 49 86",
+    totals: "p33 mv0 / p27 mv0 / p11 mv0",
+    vals: ""
+  },
+  robin: {
+    all: "6e4b324d2c",
+    ends: ["M32 .,.,.,.,.,.,.,.,.,.,.,.,k01,k10,k02,k11,k03,k12,k04,k13,k05,k14,k06,k07,k08,k09,.,.,.,.,.,. E[] p59 mv30 next14 「」\n    n14 tomb0 max6 mean4.214285714285714 load0.4375 cost[k01:1 k10:2 k02:2 k11:3 k03:3 k12:4 k04:4 k13:5 k05:5 k14:6 k06:6 k07:6 k08:6 k09:6] ata179e29e01"],
+    frames: 171,
+    keys: "k01 k02 k03 k04 k05 k06 k07 k08 k09 k10 k11 k12 k13 k14",
+    max: "1 32 1",
+    starts: "0 75 126",
+    totals: "p59 mv30 / p41 mv0 / p14 mv25",
+    vals: ""
+  }
+}
+
+## model/runTrace 大きめの記録
+{
+  chain: {
+    all: "6c8a556c39",
+    frames: 125,
+    max: [3, 64, 1],
+    totals: [
+      {
+        mv: 42,
+        p: 32
+      },
+      {
+        mv: 0,
+        p: 9
+      },
+      {
+        mv: 0,
+        p: 13
+      }
+    ]
+  },
+  compact: {
+    all: "ce5345ce8c",
+    frames: 139,
+    max: [1, 64, 30],
+    totals: [
+      {
+        mv: 36,
+        p: 50
+      },
+      {
+        mv: 0,
+        p: 14
+      },
+      {
+        mv: 0,
+        p: 15
+      }
+    ]
+  },
+  cuckoo: {
+    all: "537f22e63c",
+    frames: 109,
+    max: [1, 64, 1],
+    totals: [
+      {
+        mv: 30,
+        p: 44
+      },
+      {
+        mv: 0,
+        p: 13
+      },
+      {
+        mv: 0,
+        p: 14
+      }
+    ]
+  },
+  dbl: {
+    all: "463e26b1ea",
+    frames: 140,
+    max: [1, 64, 1],
+    totals: [
+      {
+        mv: 42,
+        p: 52
+      },
+      {
+        mv: 0,
+        p: 15
+      },
+      {
+        mv: 0,
+        p: 13
+      }
+    ]
+  },
+  lin: {
+    all: "ef80eb99b0",
+    frames: 140,
+    max: [1, 64, 1],
+    totals: [
+      {
+        mv: 42,
+        p: 54
+      },
+      {
+        mv: 0,
+        p: 11
+      },
+      {
+        mv: 0,
+        p: 15
+      }
+    ]
+  },
+  list: {
+    all: "365ce35bea",
+    frames: 347,
+    max: [1, 8, 30],
+    totals: [
+      {
+        mv: 0,
+        p: 30
+      },
+      {
+        mv: 0,
+        p: 163
+      },
+      {
+        mv: 127,
+        p: 128
+      }
+    ]
+  },
+  quad: {
+    all: "507e5c681a",
+    frames: 138,
+    max: [1, 64, 1],
+    totals: [
+      {
+        mv: 42,
+        p: 53
+      },
+      {
+        mv: 0,
+        p: 11
+      },
+      {
+        mv: 0,
+        p: 14
+      }
+    ]
+  },
+  robin: {
+    all: "98929473be",
+    frames: 171,
+    max: [1, 64, 1],
+    totals: [
+      {
+        mv: 72,
+        p: 80
+      },
+      {
+        mv: 0,
+        p: 13
+      },
+      {
+        mv: 5,
+        p: 13
+      }
+    ]
+  }
+}
+
+## model/runTrace コマの中身（チェインとカッコウの先頭）
+[
+  [
+    {
+      E: [],
+      M: 8,
+      T: ["[[],[],[],[],[],[],[],[]]"],
+      calc: null,
+      cnt: {
+        mv: 0,
+        p: 0
+      },
+      cur: null,
+      got: [],
+      kick: null,
+      look: [],
+      miss: false,
+      next: 0,
+      path: [],
+      put: [],
+      q: false,
+      rs: false,
+      s: 0,
+      say: "",
+      tok: -1
+    },
+    {
+      E: [],
+      M: 8,
+      T: ["[[],[],[],[],[],[],[],[]]"],
+      calc: {
+        bits: 3,
+        h: 2540775600,
+        s: [2]
+      },
+      cnt: {
+        mv: 0,
+        p: 0
+      },
+      cur: "bird",
+      got: [],
+      kick: null,
+      look: [
+        [0, 2]
+      ],
+      miss: false,
+      next: 0,
+      path: [],
+      put: [],
+      q: false,
+      rs: false,
+      s: 0,
+      say: "bird → 2 番",
+      tok: 0
+    },
+    {
+      E: [],
+      M: 8,
+      T: ["[[],[],[\"bird\"],[],[],[],[],[]]"],
+      calc: {
+        bits: 3,
+        h: 2540775600,
+        s: [2]
+      },
+      cnt: {
+        mv: 0,
+        p: 1
+      },
+      cur: "bird",
+      got: [],
+      kick: null,
+      look: [],
+      miss: false,
+      next: 0,
+      path: [],
+      put: [
+        [0, 2, 0]
+      ],
+      q: false,
+      rs: false,
+      s: 0,
+      say: "2 番の列へ追加",
+      tok: 0
+    },
+    {
+      E: [],
+      M: 8,
+      T: ["[[],[],[\"bird\"],[],[],[],[],[]]"],
+      calc: {
+        bits: 3,
+        h: 1810952000,
+        s: [3]
+      },
+      cnt: {
+        mv: 0,
+        p: 1
+      },
+      cur: "lamp",
+      got: [],
+      kick: null,
+      look: [
+        [0, 3]
+      ],
+      miss: false,
+      next: 1,
+      path: [],
+      put: [],
+      q: false,
+      rs: false,
+      s: 0,
+      say: "lamp → 3 番",
+      tok: 1
+    }
+  ],
+  [
+    {
+      E: [],
+      M: 8,
+      T: ["[null,null,null,null]", "[null,null,null,null]"],
+      calc: null,
+      cnt: {
+        mv: 0,
+        p: 0
+      },
+      cur: null,
+      got: [],
+      kick: null,
+      look: [],
+      miss: false,
+      next: 0,
+      path: [],
+      put: [],
+      q: false,
+      rs: false,
+      s: 0,
+      say: "",
+      tok: -1
+    },
+    {
+      E: [],
+      M: 8,
+      T: ["[null,null,null,null]", "[null,null,null,null]"],
+      calc: {
+        bits: 2,
+        h: 2540775600,
+        s: [2, 1]
+      },
+      cnt: {
+        mv: 0,
+        p: 0
+      },
+      cur: "bird",
+      got: [],
+      kick: null,
+      look: [
+        [0, 2],
+        [1, 1]
+      ],
+      miss: false,
+      next: 0,
+      path: [],
+      put: [],
+      q: false,
+      rs: false,
+      s: 0,
+      say: "bird → 表 1 の 2 番・表 2 の 1 番",
+      tok: 0
+    },
+    {
+      E: [],
+      M: 8,
+      T: ["[null,null,\"bird\",null]", "[null,null,null,null]"],
+      calc: {
+        bits: 2,
+        h: 2540775600,
+        s: [2, 1]
+      },
+      cnt: {
+        mv: 0,
+        p: 1
+      },
+      cur: "bird",
+      got: [],
+      kick: null,
+      look: [],
+      miss: false,
+      next: 0,
+      path: [],
+      put: [
+        [0, 2]
+      ],
+      q: false,
+      rs: false,
+      s: 0,
+      say: "表 1 の 2 番へ追加",
+      tok: 0
+    },
+    {
+      E: [],
+      M: 8,
+      T: ["[null,null,\"bird\",null]", "[null,null,null,null]"],
+      calc: {
+        bits: 2,
+        h: 1810952000,
+        s: [3, 2]
+      },
+      cnt: {
+        mv: 0,
+        p: 1
+      },
+      cur: "lamp",
+      got: [],
+      kick: null,
+      look: [
+        [0, 3],
+        [1, 2]
+      ],
+      miss: false,
+      next: 1,
+      path: [],
+      put: [],
+      q: false,
+      rs: false,
+      s: 0,
+      say: "lamp → 表 1 の 3 番・表 2 の 2 番",
+      tok: 1
+    }
+  ]
+]
+
+## model/runTrace 手で入れる操作
+{
+  chain: {
+    all: "c55a350f06",
+    ends: ["M8 .,dog,x1,.,.,.,.,. E[] p4 mv0 next4 「」\n    n2 tomb0 max1 mean1 load0.25 cost[dog:1 x1:1] at5018e3ad8b", "M8 .,dog,x1,.,.,.,.,. E[] p3 mv0 next4 「」\n    n2 tomb0 max1 mean1 load0.25 cost[dog:1 x1:1] at5018e3ad8b"],
+    frames: 28,
+    keys: "cat cat dog x1",
+    max: "1 8 1",
+    starts: "0 10 19",
+    totals: "p4 mv0 / p3 mv0 / p3 mv0",
+    vals: "cat,みゃお x1,手"
+  },
+  compact: {
+    all: "8094bfccd8",
+    ends: ["M8 -1,2,3,-1,1,-1,-1,0 E[cat,cat,dog,x1] p5 mv0 next4 「」\n    n3 tomb0 max1 mean1 load0.375 cost[dog:1 x1:1 cat:1] at34737bb4bb", "M8 -1,2,3,-1,-2,-1,-1,-2 E[.,.,dog,x1] p8 mv0 next4 「」\n    n2 tomb2 max1 mean1 load0.25 cost[dog:1 x1:1] at82c886a2a0"],
+    frames: 36,
+    keys: "cat cat dog x1",
+    max: "1 8 4",
+    starts: "0 11 23",
+    totals: "p5 mv0 / p7 mv0 / p8 mv0",
+    vals: "cat,みゃお x1,手"
+  },
+  cuckoo: {
+    all: "7511e9048b",
+    ends: ["M8 .,dog,x1,cat | cat,.,.,. E[] p5 mv0 next4 「」\n    n3 tomb0 max2 mean1.3333333333333333 load0.375 cost[dog:1 x1:1 cat:2] at30261c6bb8", "M8 .,dog,x1,. | .,.,.,. E[] p5 mv0 next4 「」\n    n2 tomb0 max1 mean1 load0.25 cost[dog:1 x1:1] at2df063b69f"],
+    frames: 26,
+    keys: "cat cat dog x1",
+    max: "1 8 1",
+    starts: "0 10 18",
+    totals: "p5 mv0 / p4 mv0 / p5 mv0",
+    vals: "cat,みゃお x1,手"
+  },
+  dbl: {
+    all: "72cd2e48d3",
+    ends: ["M8 .,dog,x1,.,.,.,.,# E[] p4 mv0 next4 「」\n    n2 tomb1 max1 mean1 load0.25 cost[dog:1 x1:1] at2df063b69f", "M8 .,dog,x1,.,.,.,.,# E[] p6 mv0 next4 「」\n    n2 tomb1 max1 mean1 load0.25 cost[dog:1 x1:1] at2df063b69f"],
+    frames: 31,
+    keys: "cat cat dog x1",
+    max: "1 8 1",
+    starts: "0 10 20",
+    totals: "p4 mv0 / p5 mv0 / p6 mv0",
+    vals: "cat,みゃお x1,手"
+  },
+  lin: {
+    all: "fb1f2f0e3b",
+    ends: ["M8 .,dog,x1,.,.,.,.,# E[] p4 mv0 next4 「」\n    n2 tomb1 max1 mean1 load0.25 cost[dog:1 x1:1] at2df063b69f", "M8 .,dog,x1,.,.,.,.,# E[] p6 mv0 next4 「」\n    n2 tomb1 max1 mean1 load0.25 cost[dog:1 x1:1] at2df063b69f"],
+    frames: 31,
+    keys: "cat cat dog x1",
+    max: "1 8 1",
+    starts: "0 10 20",
+    totals: "p4 mv0 / p5 mv0 / p6 mv0",
+    vals: "cat,みゃお x1,手"
+  },
+  list: {
+    all: "f82525675e",
+    ends: ["M8  E[cat,cat,dog,x1] p4 mv0 next4 「」\n    n3 tomb0 max4 mean3 load1 cost[cat:2 dog:3 x1:4] at2296708ef4", "M8  E[dog,x1] p4 mv5 next4 「」\n    n2 tomb0 max2 mean1.5 load1 cost[dog:1 x1:2] atdc5460e52d"],
+    frames: 31,
+    keys: "cat cat dog x1",
+    max: "1 8 4",
+    starts: "0 6 21",
+    totals: "p4 mv0 / p9 mv0 / p4 mv5",
+    vals: "cat,みゃお x1,手"
+  },
+  quad: {
+    all: "fb1f2f0e3b",
+    ends: ["M8 .,dog,x1,.,.,.,.,# E[] p4 mv0 next4 「」\n    n2 tomb1 max1 mean1 load0.25 cost[dog:1 x1:1] at2df063b69f", "M8 .,dog,x1,.,.,.,.,# E[] p6 mv0 next4 「」\n    n2 tomb1 max1 mean1 load0.25 cost[dog:1 x1:1] at2df063b69f"],
+    frames: 31,
+    keys: "cat cat dog x1",
+    max: "1 8 1",
+    starts: "0 10 20",
+    totals: "p4 mv0 / p5 mv0 / p6 mv0",
+    vals: "cat,みゃお x1,手"
+  },
+  robin: {
+    all: "c377216ee1",
+    ends: ["M8 cat,dog,x1,.,.,.,.,cat E[] p5 mv0 next4 「」\n    n3 tomb0 max1 mean1 load0.375 cost[cat:1 dog:1 x1:1] at1ca96457d8", "M8 .,dog,x1,.,.,.,.,. E[] p4 mv1 next4 「」\n    n2 tomb0 max1 mean1 load0.25 cost[dog:1 x1:1] at2df063b69f"],
+    frames: 30,
+    keys: "cat cat dog x1",
+    max: "1 8 1",
+    starts: "0 11 20",
+    totals: "p5 mv0 / p4 mv0 / p4 mv1",
+    vals: "cat,みゃお x1,手"
+  }
+}
+
+## model/runTrace 空と 1 個
+[
+  {
+    id: "chain",
+    none: {
+      all: "aa3cc8f98f",
+      ends: ["M8 .,.,.,.,.,.,.,. E[] p0 mv0 next0 「」\n    n0 tomb0 max0 mean0 load0 cost[] at97d170e155"],
+      frames: 3,
+      keys: "",
+      max: "1 8 1",
+      starts: "0 1 2",
+      totals: "p0 mv0 / p0 mv0 / p0 mv0",
+      vals: ""
+    },
+    one: {
+      all: "0c87cb9fa8",
+      ends: ["M8 .,.,.,.,.,.,.,. E[] p1 mv0 next1 「」\n    n0 tomb0 max0 mean0 load0 cost[] at97d170e155"],
+      frames: 12,
+      keys: "a",
+      max: "1 8 1",
+      starts: "0 4 8",
+      totals: "p1 mv0 / p1 mv0 / p1 mv0",
+      vals: ""
+    }
+  },
+  {
+    id: "lin",
+    none: {
+      all: "fc633c2b31",
+      ends: ["M8 .,.,.,.,.,.,.,. E[] p0 mv0 next0 「」\n    n0 tomb0 max0 mean0 load0 cost[] at97d170e155"],
+      frames: 3,
+      keys: "",
+      max: "1 8 1",
+      starts: "0 1 2",
+      totals: "p0 mv0 / p0 mv0 / p0 mv0",
+      vals: ""
+    },
+    one: {
+      all: "df9d475178",
+      ends: ["M8 .,#,.,.,.,.,.,. E[] p1 mv0 next1 「」\n    n0 tomb1 max0 mean0 load0 cost[] at97d170e155"],
+      frames: 12,
+      keys: "a",
+      max: "1 8 1",
+      starts: "0 4 8",
+      totals: "p1 mv0 / p1 mv0 / p1 mv0",
+      vals: ""
+    }
+  },
+  {
+    id: "quad",
+    none: {
+      all: "fc633c2b31",
+      ends: ["M8 .,.,.,.,.,.,.,. E[] p0 mv0 next0 「」\n    n0 tomb0 max0 mean0 load0 cost[] at97d170e155"],
+      frames: 3,
+      keys: "",
+      max: "1 8 1",
+      starts: "0 1 2",
+      totals: "p0 mv0 / p0 mv0 / p0 mv0",
+      vals: ""
+    },
+    one: {
+      all: "df9d475178",
+      ends: ["M8 .,#,.,.,.,.,.,. E[] p1 mv0 next1 「」\n    n0 tomb1 max0 mean0 load0 cost[] at97d170e155"],
+      frames: 12,
+      keys: "a",
+      max: "1 8 1",
+      starts: "0 4 8",
+      totals: "p1 mv0 / p1 mv0 / p1 mv0",
+      vals: ""
+    }
+  },
+  {
+    id: "dbl",
+    none: {
+      all: "fc633c2b31",
+      ends: ["M8 .,.,.,.,.,.,.,. E[] p0 mv0 next0 「」\n    n0 tomb0 max0 mean0 load0 cost[] at97d170e155"],
+      frames: 3,
+      keys: "",
+      max: "1 8 1",
+      starts: "0 1 2",
+      totals: "p0 mv0 / p0 mv0 / p0 mv0",
+      vals: ""
+    },
+    one: {
+      all: "df9d475178",
+      ends: ["M8 .,#,.,.,.,.,.,. E[] p1 mv0 next1 「」\n    n0 tomb1 max0 mean0 load0 cost[] at97d170e155"],
+      frames: 12,
+      keys: "a",
+      max: "1 8 1",
+      starts: "0 4 8",
+      totals: "p1 mv0 / p1 mv0 / p1 mv0",
+      vals: ""
+    }
+  },
+  {
+    id: "robin",
+    none: {
+      all: "fc633c2b31",
+      ends: ["M8 .,.,.,.,.,.,.,. E[] p0 mv0 next0 「」\n    n0 tomb0 max0 mean0 load0 cost[] at97d170e155"],
+      frames: 3,
+      keys: "",
+      max: "1 8 1",
+      starts: "0 1 2",
+      totals: "p0 mv0 / p0 mv0 / p0 mv0",
+      vals: ""
+    },
+    one: {
+      all: "eb1731719a",
+      ends: ["M8 .,.,.,.,.,.,.,. E[] p1 mv0 next1 「」\n    n0 tomb0 max0 mean0 load0 cost[] at97d170e155"],
+      frames: 12,
+      keys: "a",
+      max: "1 8 1",
+      starts: "0 4 8",
+      totals: "p1 mv0 / p1 mv0 / p1 mv0",
+      vals: ""
+    }
+  },
+  {
+    id: "cuckoo",
+    none: {
+      all: "65f34ac4b8",
+      ends: ["M8 .,.,.,. | .,.,.,. E[] p0 mv0 next0 「」\n    n0 tomb0 max0 mean0 load0 cost[] at97d170e155"],
+      frames: 3,
+      keys: "",
+      max: "1 8 1",
+      starts: "0 1 2",
+      totals: "p0 mv0 / p0 mv0 / p0 mv0",
+      vals: ""
+    },
+    one: {
+      all: "a3bc7465e1",
+      ends: ["M8 .,.,.,. | .,.,.,. E[] p1 mv0 next1 「」\n    n0 tomb0 max0 mean0 load0 cost[] at97d170e155"],
+      frames: 12,
+      keys: "a",
+      max: "1 8 1",
+      starts: "0 4 8",
+      totals: "p1 mv0 / p1 mv0 / p1 mv0",
+      vals: ""
+    }
+  },
+  {
+    id: "compact",
+    none: {
+      all: "3a421fbee3",
+      ends: ["M8 -1,-1,-1,-1,-1,-1,-1,-1 E[] p0 mv0 next0 「」\n    n0 tomb0 max0 mean0 load0 cost[] at97d170e155"],
+      frames: 3,
+      keys: "",
+      max: "1 8 1",
+      starts: "0 1 2",
+      totals: "p0 mv0 / p0 mv0 / p0 mv0",
+      vals: ""
+    },
+    one: {
+      all: "6dd04d31dc",
+      ends: ["M8 -1,-2,-1,-1,-1,-1,-1,-1 E[.] p1 mv0 next1 「」\n    n0 tomb1 max0 mean0 load0 cost[] at97d170e155"],
+      frames: 12,
+      keys: "a",
+      max: "1 8 1",
+      starts: "0 4 8",
+      totals: "p1 mv0 / p1 mv0 / p1 mv0",
+      vals: ""
+    }
+  },
+  {
+    id: "list",
+    none: {
+      all: "11c9052ecf",
+      ends: ["M8  E[] p0 mv0 next0 「」\n    n0 tomb0 max0 mean0 load1 cost[] at97d170e155"],
+      frames: 3,
+      keys: "",
+      max: "1 8 1",
+      starts: "0 1 2",
+      totals: "p0 mv0 / p0 mv0 / p0 mv0",
+      vals: ""
+    },
+    one: {
+      all: "c869bf2006",
+      ends: ["M8  E[] p1 mv0 next1 「」\n    n0 tomb0 max0 mean0 load1 cost[] at97d170e155"],
+      frames: 11,
+      keys: "a",
+      max: "1 8 1",
+      starts: "0 3 7",
+      totals: "p1 mv0 / p1 mv0 / p1 mv0",
+      vals: ""
+    }
+  }
+]
+
+## model/inspect 衝突の多い和
+{
+  at: [
+    [
+      "k01",
+      [0, 12]
+    ],
+    [
+      "k02",
+      [0, 13]
+    ],
+    [
+      "k03",
+      [0, 14]
+    ],
+    [
+      "k04",
+      [0, 15]
+    ],
+    [
+      "k05",
+      [0, 16]
+    ],
+    [
+      "k06",
+      [0, 17]
+    ],
+    [
+      "k07",
+      [0, 18]
+    ],
+    [
+      "k08",
+      [0, 19]
+    ],
+    [
+      "k09",
+      [0, 20]
+    ],
+    [
+      "k10",
+      [0, 21]
+    ],
+    [
+      "k11",
+      [0, 22]
+    ],
+    [
+      "k12",
+      [0, 23]
+    ],
+    [
+      "k13",
+      [0, 24]
+    ],
+    [
+      "k14",
+      [0, 25]
+    ]
+  ],
+  cost: [
+    ["k01", 1],
+    ["k02", 1],
+    ["k03", 1],
+    ["k04", 1],
+    ["k05", 1],
+    ["k06", 1],
+    ["k07", 1],
+    ["k08", 1],
+    ["k09", 1],
+    ["k10", 10],
+    ["k11", 10],
+    ["k12", 10],
+    ["k13", 10],
+    ["k14", 10]
+  ],
+  load: 0.4375,
+  max: 10,
+  mean: 4.21428571,
+  n: 14,
+  tomb: 0
+}
+
+## model/average 全定義
+{
+  chain: {
+    fg: {
+      add: {
+        mv: 1.125,
+        p: 1.046875
+      },
+      del: {
+        mv: 0,
+        p: 1.2
+      },
+      find: {
+        mv: 0,
+        p: 1.25
+      }
+    },
+    sg: {
+      add: {
+        mv: 0,
+        p: 1.08333333
+      },
+      del: {
+        mv: 0,
+        p: 1.16666667
+      },
+      find: {
+        mv: 0,
+        p: 1.58333333
+      }
+    }
+  },
+  compact: {
+    fg: {
+      add: {
+        mv: 0.9375,
+        p: 1.8125
+      },
+      del: {
+        mv: 0,
+        p: 1.5
+      },
+      find: {
+        mv: 0,
+        p: 1.53125
+      }
+    },
+    sg: {
+      add: {
+        mv: 0,
+        p: 1.80555556
+      },
+      del: {
+        mv: 0,
+        p: 1.58333333
+      },
+      find: {
+        mv: 0,
+        p: 2.45833333
+      }
+    }
+  },
+  cuckoo: {
+    fg: {
+      add: {
+        mv: 0.84375,
+        p: 1.515625
+      },
+      del: {
+        mv: 0,
+        p: 1.25
+      },
+      find: {
+        mv: 0,
+        p: 1.5625
+      }
+    },
+    sg: {
+      add: {
+        mv: 0.0555555556,
+        p: 1.36111111
+      },
+      del: {
+        mv: 0,
+        p: 1.25
+      },
+      find: {
+        mv: 0,
+        p: 1.54166667
+      }
+    }
+  },
+  dbl: {
+    fg: {
+      add: {
+        mv: 1.125,
+        p: 1.609375
+      },
+      del: {
+        mv: 0,
+        p: 1.2
+      },
+      find: {
+        mv: 0,
+        p: 1.46875
+      }
+    },
+    sg: {
+      add: {
+        mv: 0,
+        p: 2.19444444
+      },
+      del: {
+        mv: 0,
+        p: 2.5
+      },
+      find: {
+        mv: 0,
+        p: 2.08333333
+      }
+    }
+  },
+  lin: {
+    fg: {
+      add: {
+        mv: 1.125,
+        p: 1.796875
+      },
+      del: {
+        mv: 0,
+        p: 1.3
+      },
+      find: {
+        mv: 0,
+        p: 1.4375
+      }
+    },
+    sg: {
+      add: {
+        mv: 0,
+        p: 2.02777778
+      },
+      del: {
+        mv: 0,
+        p: 1.5
+      },
+      find: {
+        mv: 0,
+        p: 3.375
+      }
+    }
+  },
+  list: {
+    fg: {
+      add: {
+        mv: 0,
+        p: 1
+      },
+      del: {
+        mv: 6.95,
+        p: 7.05
+      },
+      find: {
+        mv: 0,
+        p: 10.71875
+      }
+    },
+    sg: {
+      add: {
+        mv: 0,
+        p: 1
+      },
+      del: {
+        mv: 3,
+        p: 7.5
+      },
+      find: {
+        mv: 0,
+        p: 8.20833333
+      }
+    }
+  },
+  quad: {
+    fg: {
+      add: {
+        mv: 1.125,
+        p: 1.859375
+      },
+      del: {
+        mv: 0,
+        p: 1.25
+      },
+      find: {
+        mv: 0,
+        p: 1.4375
+      }
+    },
+    sg: {
+      add: {
+        mv: 0,
+        p: 1.77777778
+      },
+      del: {
+        mv: 0,
+        p: 1.5
+      },
+      find: {
+        mv: 0,
+        p: 2.83333333
+      }
+    }
+  },
+  robin: {
+    fg: {
+      add: {
+        mv: 1.828125,
+        p: 2.234375
+      },
+      del: {
+        mv: 0.05,
+        p: 1.3
+      },
+      find: {
+        mv: 0,
+        p: 1.5
+      }
+    },
+    sg: {
+      add: {
+        mv: 0.333333333,
+        p: 2.02777778
+      },
+      del: {
+        mv: 1.25,
+        p: 1.25
+      },
+      find: {
+        mv: 0,
+        p: 2.25
+      }
+    }
+  }
+}
+
+## model/average 既定の引数
+{
+  add: {
+    mv: 0.75,
+    p: 1.98958333
+  },
+  del: {
+    mv: 0,
+    p: 1.84375
+  },
+  find: {
+    mv: 0,
+    p: 2.28125
+  }
+}

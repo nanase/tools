@@ -17,7 +17,7 @@ import { P, SPANS } from '../tools/spectrum/params';
 import Theory from '../tools/spectrum/Theory.astro';
 
 const name = 'スペクトラムアナライザ';
-/* 同じカテゴリ（準備中を含む）の後ろに、ほかのカテゴリの公開中のツールを並べる */
+/* 同じカテゴリの後ろに、ほかのカテゴリのツールを並べる */
 ---
 <SiteLayout title={name} tool={{ id: 'spectrum', name }} note="音声はこの端末の中だけで処理し、送信しません。">
   <PageTitle title={name}>マイクや音楽ファイルの音を FFT で周波数ごとの強さに分け、スペクトラムと、時間とともに流れるスペクトログラムで表示します。</PageTitle>

@@ -1,0 +1,968 @@
+## time/jst
+{
+  エポック: {
+    d: 1,
+    doy: 1,
+    h: 9,
+    mi: 0,
+    mo: 1,
+    s: 0,
+    wd: 4,
+    y: 1970
+  },
+  基準: {
+    d: 6,
+    doy: 340,
+    h: 12,
+    mi: 34,
+    mo: 12,
+    s: 0,
+    wd: 0,
+    y: 2026
+  },
+  年初: {
+    d: 1,
+    doy: 1,
+    h: 9,
+    mi: 0,
+    mo: 1,
+    s: 0,
+    wd: 3,
+    y: 2025
+  },
+  年末: {
+    d: 31,
+    doy: 366,
+    h: 23,
+    mi: 59,
+    mo: 12,
+    s: 59,
+    wd: 2,
+    y: 2024
+  },
+  日付が変わる: {
+    d: 1,
+    doy: 1,
+    h: 0,
+    mi: 0,
+    mo: 1,
+    s: 0,
+    wd: 5,
+    y: 2027
+  },
+  秒つき: {
+    d: 6,
+    doy: 340,
+    h: 12,
+    mi: 34,
+    mo: 12,
+    s: 12,
+    wd: 0,
+    y: 2026
+  },
+  負: {
+    d: 1,
+    doy: 1,
+    h: 8,
+    mi: 59,
+    mo: 1,
+    s: 59,
+    wd: 4,
+    y: 1970
+  },
+  閏日: {
+    d: 29,
+    doy: 60,
+    h: 23,
+    mi: 59,
+    mo: 2,
+    s: 59,
+    wd: 2,
+    y: 2028
+  }
+}
+
+## time/WD・p2
+{
+  WD: ["日", "月", "火", "水", "木", "金", "土"],
+  p2: ["00", "05", "09", "10", "59", "100"]
+}
+
+## time/nextCallSign
+["00:15", "00:15", "00:45", "05:45", "06:15", "00:15", "23:45"]
+
+## time/diffHtml
+[
+  "0<span class=\"u\">s</span>",
+  "0<span class=\"u\">s</span>",
+  "0<span class=\"u\">s</span>",
+  "0<span class=\"u\">s</span>",
+  "+0.1<span class=\"u\">s</span>",
+  "+1.0<span class=\"u\">s</span>",
+  "+60.0<span class=\"u\">s</span>",
+  "+0:01:00",
+  "−0:01:00",
+  "+0:59:59",
+  "+1:00:00",
+  "+25:01:01",
+  "−25:01:01"
+]
+
+## code/表
+{
+  CNAME: {
+    0: "ビット 0",
+    1: "ビット 1",
+    P: "ポジションマーカ",
+    S: "コールサイン"
+  },
+  CSIG: {
+    0: "高出力 0.8 秒、低出力 0.2 秒",
+    1: "高出力 0.5 秒、低出力 0.5 秒",
+    P: "高出力 0.2 秒、低出力 0.8 秒",
+    S: "・－－－ ・－－－ －・－－ を 2 回（40〜48 秒）"
+  },
+  DEFAULTS: {
+    callSign: "default",
+    leapSecondNotice: false,
+    leapSecondType: true,
+    stopAfter: 0,
+    stopDuration: 3,
+    stopType: false,
+    summerTime: false,
+    summerTimeNotice: false
+  },
+  FIELDS: {
+    d: [
+      [200, 22],
+      [100, 23],
+      [80, 25],
+      [40, 26],
+      [20, 27],
+      [10, 28],
+      [8, 30],
+      [4, 31],
+      [2, 32],
+      [1, 33]
+    ],
+    h: [
+      [20, 12],
+      [10, 13],
+      [8, 15],
+      [4, 16],
+      [2, 17],
+      [1, 18]
+    ],
+    m: [
+      [40, 1],
+      [20, 2],
+      [10, 3],
+      [8, 5],
+      [4, 6],
+      [2, 7],
+      [1, 8]
+    ],
+    w: [
+      [4, 50],
+      [2, 51],
+      [1, 52]
+    ],
+    y: [
+      [80, 41],
+      [40, 42],
+      [20, 43],
+      [10, 44],
+      [8, 45],
+      [4, 46],
+      [2, 47],
+      [1, 48]
+    ]
+  },
+  LOW: 0.1,
+  MARKERS: [0, 9, 19, 29, 39, 49, 59],
+  MEAN_PH: "P0: ポジションマーカ（次の M と続いて分の始まりを示す）",
+  PA1: [12, 13, 15, 16, 17, 18],
+  PA2: [1, 2, 3, 5, 6, 7, 8],
+  WIDTH: {
+    0: 0.8,
+    1: 0.5,
+    P: 0.2
+  }
+}
+
+## code/callSignOn・stopOn
+{
+  停波予告: {
+    cs: [false, false, true, false, false, true, false],
+    st: [false, true, true]
+  },
+  常に: {
+    cs: [true, true, true, true, true, true, true],
+    st: [false, false, false]
+  },
+  常に+停波: {
+    cs: [true, true, true, true, true, true, true],
+    st: [true, true, true]
+  },
+  既定: {
+    cs: [false, false, true, false, false, true, false],
+    st: [false, false, false]
+  },
+  送信なし: {
+    cs: [false, false, false, false, false, false, false],
+    st: [false, false, false]
+  },
+  送信なし+停波: {
+    cs: [false, false, false, false, false, false, false],
+    st: [false, false, false]
+  }
+}
+
+## code/encode 標準
+"P01100100P000100010P001100100P000000010P000100110P000000000P"
+
+## code/encode 日時を変える
+{
+  2000-01-01 00:00: "P00000000P000000000P000000000P000100000P000000000P110000000P",
+  2024-02-29 09:07: "P00000111P000001001P000000110P000000010P000100100P100000000P",
+  2026-03-01 15:15: "P00100101P000100101P000000110P000000110PSSSSSSSSSP000000000P",
+  2026-07-04 15:45: "P10000101P000100101P000101000P010100110PSSSSSSSSSP000000000P",
+  2026-12-06 12:34: "P01100100P000100010P001100100P000000010P000100110P000000000P",
+  2099-12-31 23:59: "P10101001P001000011P001100110P010100100P010011001P100000000P",
+  2100-06-30 06:08: "P00001000P000000110P000101000P000100010P000000000P011000000P"
+}
+
+## code/encode 送出する情報
+{
+  コールサインなし: "P01100100P000100010P001100100P000000010P000100110P000000000P",
+  コールサイン常に: "P01100100P000100010P001100100P000000010PSSSSSSSSSP000000000P",
+  停波 2時間以内 昼間 2〜6日: "P01100100P000100010P001100100P000000010PSSSSSSSSSP110110000P",
+  停波 7日以上: "P01100100P000100010P001100100P000000010PSSSSSSSSSP011001000P",
+  停波 7日以内: "P01100100P000100010P001100100P000000010PSSSSSSSSSP001011000P",
+  停波予告で分がコールサインでない: "P01100100P000100010P001100100P000000010P000100110P000000000P",
+  全部: "P01100100P000100010P001100100P000000011PSSSSSSSSSP101101000P",
+  夏時間: "P01100100P000100010P001100100P000000010P100100110P000000000P",
+  夏時間の予告: "P01100100P000100010P001100100P000000011P000100110P000000000P",
+  閏秒 削除: "P01100100P000100010P001100100P000000010P000100110P000100000P",
+  閏秒 挿入: "P01100100P000100010P001100100P000000010P000100110P000110000P",
+  閏秒の種別だけ: "P01100100P000100010P001100100P000000010P000100110P000000000P"
+}
+
+## code/encode コールサインの分
+{
+  コールサインなし: "P00100101P000100010P001100100P000000010P000100110P000000000P",
+  コールサイン常に: "P00100101P000100010P001100100P000000010PSSSSSSSSSP000000000P",
+  停波 2時間以内 昼間 2〜6日: "P00100101P000100010P001100100P000000010PSSSSSSSSSP110110000P",
+  停波 7日以上: "P00100101P000100010P001100100P000000010PSSSSSSSSSP011001000P",
+  停波 7日以内: "P00100101P000100010P001100100P000000010PSSSSSSSSSP001011000P",
+  停波予告で分がコールサインでない: "P00100101P000100010P001100100P000000010PSSSSSSSSSP011011000P",
+  全部: "P00100101P000100010P001100100P000000011PSSSSSSSSSP101101000P",
+  夏時間: "P00100101P000100010P001100100P000000010PSSSSSSSSSP000000000P",
+  夏時間の予告: "P00100101P000100010P001100100P000000011PSSSSSSSSSP000000000P",
+  閏秒 削除: "P00100101P000100010P001100100P000000010PSSSSSSSSSP000100000P",
+  閏秒 挿入: "P00100101P000100010P001100100P000000010PSSSSSSSSSP000110000P",
+  閏秒の種別だけ: "P00100101P000100010P001100100P000000010PSSSSSSSSSP000000000P"
+}
+
+## code/decode
+{
+  コールサインの分: {
+    d: 340,
+    h: 12,
+    m: 15,
+    pa1: true,
+    pa2: true,
+    w: 3,
+    y: 0
+  },
+  パリティ破れ: {
+    d: 340,
+    h: 2,
+    m: 14,
+    pa1: false,
+    pa2: false,
+    w: 0,
+    y: 26
+  },
+  全部ゼロ: {
+    d: 0,
+    h: 0,
+    m: 0,
+    pa1: true,
+    pa2: true,
+    w: 0,
+    y: 0
+  },
+  年末: {
+    入力: {
+      doy: 365,
+      h: 23,
+      mi: 59,
+      wd: 4,
+      y: 99
+    },
+    読み戻し: {
+      d: 365,
+      h: 23,
+      m: 59,
+      pa1: true,
+      pa2: true,
+      w: 4,
+      y: 99
+    }
+  },
+  標準: {
+    入力: {
+      doy: 340,
+      h: 12,
+      mi: 34,
+      wd: 0,
+      y: 26
+    },
+    読み戻し: {
+      d: 340,
+      h: 12,
+      m: 34,
+      pa1: true,
+      pa2: true,
+      w: 0,
+      y: 26
+    }
+  },
+  閏日: {
+    入力: {
+      doy: 60,
+      h: 0,
+      mi: 0,
+      wd: 4,
+      y: 24
+    },
+    読み戻し: {
+      d: 60,
+      h: 0,
+      m: 0,
+      pa1: true,
+      pa2: true,
+      w: 4,
+      y: 24
+    }
+  }
+}
+
+## code/meaning 60 秒
+{
+  コールサインの分: [
+    "「JJY」を表すコールサイン（モールス符号）",
+    "「JJY」を表すコールサイン（モールス符号）",
+    "「JJY」を表すコールサイン（モールス符号）",
+    "「JJY」を表すコールサイン（モールス符号）",
+    "「JJY」を表すコールサイン（モールス符号）",
+    "「JJY」を表すコールサイン（モールス符号）",
+    "「JJY」を表すコールサイン（モールス符号）",
+    "「JJY」を表すコールサイン（モールス符号）",
+    "「JJY」を表すコールサイン（モールス符号）",
+    "P5: ポジションマーカ",
+    "ST1: 停波が始まるまでの時間の上位 1 ビット目",
+    "ST2: 停波が始まるまでの時間の上位 2 ビット目",
+    "ST3: 停波が始まるまでの時間の上位 3 ビット目",
+    "LS1: 月末に閏秒を実施するときビット 1",
+    "LS2: 閏秒が挿入のときビット 1、削除のときビット 0",
+    "未使用（常にビット 0）"
+  ],
+  停波だがコールサインでない: ["ST4: 停波が昼間だけのときビット 1", "ST5: 停波の期間の上位 1 ビット目", "ST6: 停波の期間の上位 2 ビット目"],
+  停波の分: ["ST4: 停波が昼間だけのときビット 1", "ST5: 停波の期間の上位 1 ビット目", "ST6: 停波の期間の上位 2 ビット目", "未使用（常にビット 0）"],
+  通常: [
+    "M: 分の始まりを表すポジションマーカ",
+    "分の重み（40）",
+    "分の重み（20）",
+    "分の重み（10）",
+    "未使用（常にビット 0）",
+    "分の重み（8）",
+    "分の重み（4）",
+    "分の重み（2）",
+    "分の重み（1）",
+    "P1: ポジションマーカ",
+    "未使用（常にビット 0）",
+    "未使用（常にビット 0）",
+    "時の重み（20）",
+    "時の重み（10）",
+    "未使用（常にビット 0）",
+    "時の重み（8）",
+    "時の重み（4）",
+    "時の重み（2）",
+    "時の重み（1）",
+    "P2: ポジションマーカ",
+    "未使用（常にビット 0）",
+    "未使用（常にビット 0）",
+    "年の通算日の重み（200）",
+    "年の通算日の重み（100）",
+    "未使用（常にビット 0）",
+    "年の通算日の重み（80）",
+    "年の通算日の重み（40）",
+    "年の通算日の重み（20）",
+    "年の通算日の重み（10）",
+    "P3: ポジションマーカ",
+    "年の通算日の重み（8）",
+    "年の通算日の重み（4）",
+    "年の通算日の重み（2）",
+    "年の通算日の重み（1）",
+    "未使用（常にビット 0）",
+    "未使用（常にビット 0）",
+    "PA1: 「時」のビットの偶数パリティ",
+    "PA2: 「分」のビットの偶数パリティ",
+    "SU1: 6 日以内に夏時間を開始か終了するときビット 1",
+    "P4: ポジションマーカ",
+    "SU2: 夏時間を実施中のときビット 1",
+    "年（下 2 桁）の重み（80）",
+    "年（下 2 桁）の重み（40）",
+    "年（下 2 桁）の重み（20）",
+    "年（下 2 桁）の重み（10）",
+    "年（下 2 桁）の重み（8）",
+    "年（下 2 桁）の重み（4）",
+    "年（下 2 桁）の重み（2）",
+    "年（下 2 桁）の重み（1）",
+    "P5: ポジションマーカ",
+    "曜日（日曜 = 0）の重み（4）",
+    "曜日（日曜 = 0）の重み（2）",
+    "曜日（日曜 = 0）の重み（1）",
+    "LS1: 月末に閏秒を実施するときビット 1",
+    "LS2: 閏秒が挿入のときビット 1、削除のときビット 0",
+    "未使用（常にビット 0）",
+    "未使用（常にビット 0）",
+    "未使用（常にビット 0）",
+    "未使用（常にビット 0）",
+    "P0: ポジションマーカ（次の M と続いて分の始まりを示す）"
+  ]
+}
+
+## code/envelope 標準
+[
+  [0, 0.2],
+  [1, 1.8],
+  [2, 2.5],
+  [3, 3.5],
+  [4, 4.8],
+  [5, 5.8],
+  [6, 6.5],
+  [7, 7.8],
+  [8, 8.8],
+  [9, 9.2],
+  [10, 10.8],
+  [11, 11.8],
+  [12, 12.8],
+  [13, 13.5],
+  [14, 14.8],
+  [15, 15.8],
+  [16, 16.8],
+  [17, 17.5],
+  [18, 18.8],
+  [19, 19.2],
+  [20, 20.8],
+  [21, 21.8],
+  [22, 22.5],
+  [23, 23.5],
+  [24, 24.8],
+  [25, 25.8],
+  [26, 26.5],
+  [27, 27.8],
+  [28, 28.8],
+  [29, 29.2],
+  [30, 30.8],
+  [31, 31.8],
+  [32, 32.8],
+  [33, 33.8],
+  [34, 34.8],
+  [35, 35.8],
+  [36, 36.8],
+  [37, 37.5],
+  [38, 38.8],
+  [39, 39.2],
+  [40, 40.8],
+  [41, 41.8],
+  [42, 42.8],
+  [43, 43.5],
+  [44, 44.8],
+  [45, 45.8],
+  [46, 46.5],
+  [47, 47.5],
+  [48, 48.8],
+  [49, 49.2],
+  [50, 50.8],
+  [51, 51.8],
+  [52, 52.8],
+  [53, 53.8],
+  [54, 54.8],
+  [55, 55.8],
+  [56, 56.8],
+  [57, 57.8],
+  [58, 58.8],
+  [59, 59.2]
+]
+
+## code/envelope コールサイン
+{
+  区間の数: 75,
+  秒40から: [
+    [40.3, 40.4],
+    [40.5, 40.75],
+    [40.85, 41.1],
+    [41.2, 41.45],
+    [41.6, 41.7],
+    [41.8, 42.05],
+    [42.15, 42.4],
+    [42.5, 42.75],
+    [42.9, 43.15],
+    [43.25, 43.35],
+    [43.45, 43.7],
+    [43.8, 44.05],
+    [44.5, 44.6],
+    [44.7, 44.95],
+    [45.05, 45.3],
+    [45.4, 45.65],
+    [45.8, 45.9],
+    [46, 46.25],
+    [46.35, 46.6],
+    [46.7, 46.95],
+    [47.1, 47.35],
+    [47.45, 47.55],
+    [47.65, 47.9],
+    [48, 48.25]
+  ]
+}
+
+## code/envelope 全部マーカ・全部ビット
+{
+  P: [
+    [0, 0.2],
+    [1, 1.2],
+    [2, 2.2],
+    [3, 3.2]
+  ],
+  コールサインだけ: [
+    [9, 9.8],
+    [10.3, 10.4],
+    [10.5, 10.75],
+    [10.85, 11.1],
+    [11.2, 11.45],
+    [11.6, 11.7],
+    [11.8, 12.05],
+    [12.15, 12.4],
+    [12.5, 12.75],
+    [12.9, 13.15],
+    [13.25, 13.35],
+    [13.45, 13.7],
+    [13.8, 14.05],
+    [14.5, 14.6],
+    [14.7, 14.95],
+    [15.05, 15.3],
+    [15.4, 15.65],
+    [15.8, 15.9],
+    [16, 16.25],
+    [16.35, 16.6],
+    [16.7, 16.95],
+    [17.1, 17.35],
+    [17.45, 17.55],
+    [17.65, 17.9],
+    [18, 18.25],
+    [19, 19.8]
+  ],
+  ビット1: [
+    [0, 0.5],
+    [1, 1.5],
+    [2, 2.5],
+    [3, 3.5]
+  ]
+}
+
+## code/Signal
+{
+  H: 60,
+  codes: "P01100100P000100010P001100100P000000010P000100110P000000000P",
+  levels: [1, 1, 1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 1, 1, 1, 1, 1, 0.1, 1, 0.1],
+  t: {
+    d: 6,
+    doy: 340,
+    h: 12,
+    mi: 34,
+    mo: 12,
+    s: 0,
+    wd: 0,
+    y: 2026
+  },
+  同じ分は同じ: true
+}
+
+## code/Signal キャッシュ
+{
+  クリア後: "P01100101P000100010P001100100P000000000P000100110P000000000P",
+  内容は同じ: true,
+  再利用: false
+}
+
+## code/Signal 設定を変えた別の対象
+{
+  a: "P01100100P000100010P001100100P000000010P000100110P000000000P",
+  b: "P01100100P000100010P001100100P000000010PSSSSSSSSSP000000000P",
+  levelA: 1,
+  levelB: 1
+}
+
+## math/部品
+{
+  bN: "<msub><mi>b</mi><mn>3</mn></msub>",
+  pa: "<msub><mi>PA</mi><mn>2</mn></msub>",
+  sub: "<msub><mi>A</mi><mi mathvariant=\"normal\">H</mi></msub>",
+  wsum: "<mn>4</mn><mo>&#x2062;</mo><msub><mi>b</mi><mn>50</mn></msub><mo>+</mo><mn>2</mn><mo>&#x2062;</mo><msub><mi>b</mi><mn>51</mn></msub><mo>+</mo><msub><mi>b</mi><mn>52</mn></msub>",
+  wsum値: "<mn>4</mn><mo>&#x22C5;</mo><mn>0</mn><mo>+</mo><mn>2</mn><mo>&#x22C5;</mo><mn>1</mn><mo>+</mo><mn>1</mn>",
+  xsum: "<msub><mi>b</mi><mn>1</mn></msub><mo>&#x2295;</mo><msub><mi>b</mi><mn>2</mn></msub><mo>&#x2295;</mo><msub><mi>b</mi><mn>3</mn></msub>",
+  xsum値: "<mn>1</mn><mo>&#x2295;</mo><mn>0</mn><mo>&#x2295;</mo><mn>1</mn>"
+}
+
+## math/EQG・EQS
+{
+  EQG: {
+    min: "<math display=\"block\"><mi>m</mi><mo>=</mo><mn>40</mn><mo>&#x2062;</mo><msub><mi>b</mi><mn>1</mn></msub><mo>+</mo><mn>20</mn><mo>&#x2062;</mo><msub><mi>b</mi><mn>2</mn></msub><mo>+</mo><mn>10</mn><mo>&#x2062;</mo><msub><mi>b</mi><mn>3</mn></msub><mo>+</mo><mn>8</mn><mo>&#x2062;</mo><msub><mi>b</mi><mn>5</mn></msub><mo>+</mo><mn>4</mn><mo>&#x2062;</mo><msub><mi>b</mi><mn>6</mn></msub><mo>+</mo><mn>2</mn><mo>&#x2062;</mo><msub><mi>b</mi><mn>7</mn></msub><mo>+</mo><msub><mi>b</mi><mn>8</mn></msub></math><math display=\"block\"><mi>h</mi><mo>=</mo><mn>20</mn><mo>&#x2062;</mo><msub><mi>b</mi><mn>12</mn></msub><mo>+</mo><mn>10</mn><mo>&#x2062;</mo><msub><mi>b</mi><mn>13</mn></msub><mo>+</mo><mn>8</mn><mo>&#x2062;</mo><msub><mi>b</mi><mn>15</mn></msub><mo>+</mo><mn>4</mn><mo>&#x2062;</mo><msub><mi>b</mi><mn>16</mn></msub><mo>+</mo><mn>2</mn><mo>&#x2062;</mo><msub><mi>b</mi><mn>17</mn></msub><mo>+</mo><msub><mi>b</mi><mn>18</mn></msub></math><math display=\"block\"><mi>d</mi><mo>=</mo><mn>200</mn><mo>&#x2062;</mo><msub><mi>b</mi><mn>22</mn></msub><mo>+</mo><mn>100</mn><mo>&#x2062;</mo><msub><mi>b</mi><mn>23</mn></msub><mo>+</mo><mn>80</mn><mo>&#x2062;</mo><msub><mi>b</mi><mn>25</mn></msub><mo>+</mo><mn>40</mn><mo>&#x2062;</mo><msub><mi>b</mi><mn>26</mn></msub><mo>+</mo><mn>20</mn><mo>&#x2062;</mo><msub><mi>b</mi><mn>27</mn></msub><mo>+</mo><mn>10</mn><mo>&#x2062;</mo><msub><mi>b</mi><mn>28</mn></msub><mo>+</mo><mn>8</mn><mo>&#x2062;</mo><msub><mi>b</mi><mn>30</mn></msub><mo>+</mo><mn>4</mn><mo>&#x2062;</mo><msub><mi>b</mi><mn>31</mn></msub><mo>+</mo><mn>2</mn><mo>&#x2062;</mo><msub><mi>b</mi><mn>32</mn></msub><mo>+</mo><msub><mi>b</mi><mn>33</mn></msub></math><math display=\"block\"><mi>y</mi><mo>=</mo><mn>80</mn><mo>&#x2062;</mo><msub><mi>b</mi><mn>41</mn></msub><mo>+</mo><mn>40</mn><mo>&#x2062;</mo><msub><mi>b</mi><mn>42</mn></msub><mo>+</mo><mn>20</mn><mo>&#x2062;</mo><msub><mi>b</mi><mn>43</mn></msub><mo>+</mo><mn>10</mn><mo>&#x2062;</mo><msub><mi>b</mi><mn>44</mn></msub><mo>+</mo><mn>8</mn><mo>&#x2062;</mo><msub><mi>b</mi><mn>45</mn></msub><mo>+</mo><mn>4</mn><mo>&#x2062;</mo><msub><mi>b</mi><mn>46</mn></msub><mo>+</mo><mn>2</mn><mo>&#x2062;</mo><msub><mi>b</mi><mn>47</mn></msub><mo>+</mo><msub><mi>b</mi><mn>48</mn></msub><mo>,</mo><mspace width=\"1em\"/><mi>w</mi><mo>=</mo><mn>4</mn><mo>&#x2062;</mo><msub><mi>b</mi><mn>50</mn></msub><mo>+</mo><mn>2</mn><mo>&#x2062;</mo><msub><mi>b</mi><mn>51</mn></msub><mo>+</mo><msub><mi>b</mi><mn>52</mn></msub></math><math display=\"block\"><msub><mi>PA</mi><mn>1</mn></msub><mo>=</mo><msub><mi>b</mi><mn>12</mn></msub><mo>&#x2295;</mo><msub><mi>b</mi><mn>13</mn></msub><mo>&#x2295;</mo><msub><mi>b</mi><mn>15</mn></msub><mo>&#x2295;</mo><msub><mi>b</mi><mn>16</mn></msub><mo>&#x2295;</mo><msub><mi>b</mi><mn>17</mn></msub><mo>&#x2295;</mo><msub><mi>b</mi><mn>18</mn></msub></math><math display=\"block\"><msub><mi>PA</mi><mn>2</mn></msub><mo>=</mo><msub><mi>b</mi><mn>1</mn></msub><mo>&#x2295;</mo><msub><mi>b</mi><mn>2</mn></msub><mo>&#x2295;</mo><msub><mi>b</mi><mn>3</mn></msub><mo>&#x2295;</mo><msub><mi>b</mi><mn>5</mn></msub><mo>&#x2295;</mo><msub><mi>b</mi><mn>6</mn></msub><mo>&#x2295;</mo><msub><mi>b</mi><mn>7</mn></msub><mo>&#x2295;</mo><msub><mi>b</mi><mn>8</mn></msub></math>",
+    sec: "<math display=\"block\"><mi>τ</mi><mo>=</mo><mrow><mo>{</mo><mtable columnalign=\"left left\"><mtr><mtd><mn>0.2</mn><mspace width=\"0.17em\"/><mi mathvariant=\"normal\">s</mi></mtd><mtd><mtext>マーカ（M・P0〜P5）</mtext></mtd></mtr><mtr><mtd><mn>0.5</mn><mspace width=\"0.17em\"/><mi mathvariant=\"normal\">s</mi></mtd><mtd><mtext>ビット 1</mtext></mtd></mtr><mtr><mtd><mn>0.8</mn><mspace width=\"0.17em\"/><mi mathvariant=\"normal\">s</mi></mtd><mtd><mtext>ビット 0</mtext></mtd></mtr></mtable></mrow></math><math display=\"block\"><msub><mi>A</mi><mi mathvariant=\"normal\">L</mi></msub><mo>=</mo><mn>0.1</mn><mo>&#x2062;</mo><msub><mi>A</mi><mi mathvariant=\"normal\">H</mi></msub></math>"
+  },
+  EQS: "3910 chars sha f21f12934e68 \"<math display=\\\"block\\\"><mi>τ</mi><mo>=</mo><mrow><mo>{</mo><mtable columnalign=\\\"l\"",
+  min: "3254 chars sha e31cd9a14767 \"<math display=\\\"block\\\"><mi>m</mi><mo>=</mo><mn>40</mn><mo>&#x2062;</mo><msub><mi>\"",
+  sec: "656 chars sha a6e69ac5f224 \"<math display=\\\"block\\\"><mi>τ</mi><mo>=</mo><mrow><mo>{</mo><mtable columnalign=\\\"l\"",
+  長さ: [656, 3254, 3910]
+}
+
+## math/substHtml
+{
+  コールサインの分: "1699 chars sha 77afcec6e212 \"<math display=\\\"block\\\"><mi>m</mi><mo>=</mo><mn>40</mn><mo>&#x22C5;</mo><mn>0</mn>\"",
+  全部ゼロ: "1695 chars sha da392f360d4e \"<math display=\\\"block\\\"><mi>m</mi><mo>=</mo><mn>40</mn><mo>&#x22C5;</mo><mn>0</mn>\"",
+  標準: "<math display=\"block\"><mi>m</mi><mo>=</mo><mn>40</mn><mo>&#x22C5;</mo><mn>0</mn><mo>+</mo><mn>20</mn><mo>&#x22C5;</mo><mn>1</mn><mo>+</mo><mn>10</mn><mo>&#x22C5;</mo><mn>1</mn><mo>+</mo><mn>8</mn><mo>&#x22C5;</mo><mn>0</mn><mo>+</mo><mn>4</mn><mo>&#x22C5;</mo><mn>1</mn><mo>+</mo><mn>2</mn><mo>&#x22C5;</mo><mn>0</mn><mo>+</mo><mn>0</mn><mo>=</mo><mn>34</mn></math><math display=\"block\"><mi>h</mi><mo>=</mo><mn>20</mn><mo>&#x22C5;</mo><mn>0</mn><mo>+</mo><mn>10</mn><mo>&#x22C5;</mo><mn>1</mn><mo>+</mo><mn>8</mn><mo>&#x22C5;</mo><mn>0</mn><mo>+</mo><mn>4</mn><mo>&#x22C5;</mo><mn>0</mn><mo>+</mo><mn>2</mn><mo>&#x22C5;</mo><mn>1</mn><mo>+</mo><mn>0</mn><mo>=</mo><mn>12</mn></math><math display=\"block\"><mi>d</mi><mo>=</mo><mn>200</mn><mo>&#x22C5;</mo><mn>1</mn><mo>+</mo><mn>100</mn><mo>&#x22C5;</mo><mn>1</mn><mo>+</mo><mn>80</mn><mo>&#x22C5;</mo><mn>0</mn><mo>+</mo><mn>40</mn><mo>&#x22C5;</mo><mn>1</mn><mo>+</mo><mn>20</mn><mo>&#x22C5;</mo><mn>0</mn><mo>+</mo><mn>10</mn><mo>&#x22C5;</mo><mn>0</mn><mo>+</mo><mn>8</mn><mo>&#x22C5;</mo><mn>0</mn><mo>+</mo><mn>4</mn><mo>&#x22C5;</mo><mn>0</mn><mo>+</mo><mn>2</mn><mo>&#x22C5;</mo><mn>0</mn><mo>+</mo><mn>0</mn><mo>=</mo><mn>340</mn></math><math display=\"block\"><msub><mi>PA</mi><mn>1</mn></msub><mo>=</mo><mn>0</mn><mo>&#x2295;</mo><mn>1</mn><mo>&#x2295;</mo><mn>0</mn><mo>&#x2295;</mo><mn>0</mn><mo>&#x2295;</mo><mn>1</mn><mo>&#x2295;</mo><mn>0</mn><mo>=</mo><mn>0</mn><mo>,</mo><mspace width=\"1em\"/><msub><mi>PA</mi><mn>2</mn></msub><mo>=</mo><mn>0</mn><mo>&#x2295;</mo><mn>1</mn><mo>&#x2295;</mo><mn>1</mn><mo>&#x2295;</mo><mn>0</mn><mo>&#x2295;</mo><mn>1</mn><mo>&#x2295;</mo><mn>0</mn><mo>&#x2295;</mo><mn>0</mn><mo>=</mo><mn>1</mn></math>"
+}
+
+## options/OPT_ROWS
+[
+  {
+    ch: [
+      [false, "なし"],
+      [true, "あり"]
+    ],
+    k: "summerTimeNotice",
+    name: "夏時間の予告",
+    sub: "38 秒・6 日以内に開始か終了",
+    sym: "SU1",
+    tab: 1
+  },
+  {
+    ch: [
+      [false, "なし"],
+      [true, "あり"]
+    ],
+    k: "summerTime",
+    name: "夏時間の実施",
+    sub: "40 秒",
+    sym: "SU2",
+    tab: 1
+  },
+  {
+    ch: [
+      [false, "なし"],
+      [true, "あり"]
+    ],
+    k: "leapSecondNotice",
+    name: "閏秒の予告",
+    sub: "53 秒・月末に実施",
+    sym: "LS1",
+    tab: 1
+  },
+  {
+    ch: [
+      [true, "挿入"],
+      [false, "削除"]
+    ],
+    k: "leapSecondType",
+    name: "閏秒の種別",
+    sub: "54 秒",
+    sym: "LS2",
+    tab: 1
+  },
+  {
+    ch: [
+      ["default", "15・45 分"],
+      ["force", "常に"],
+      ["disable", "送信なし"]
+    ],
+    k: "callSign",
+    name: "コールサイン",
+    sub: "40〜48 秒",
+    sym: "JJY",
+    tab: 2
+  },
+  {
+    ch: [
+      [0, "予定なし"],
+      [6, "2 時間以内"],
+      [5, "12 時間以内"],
+      [4, "24 時間以内"],
+      [3, "2 日以内"],
+      [2, "3〜6 日以内"],
+      [1, "7 日以内"]
+    ],
+    k: "stopAfter",
+    name: "停波の予告",
+    sub: "50–52 秒・停波が始まるまで",
+    sym: "ST1–3",
+    tab: 2,
+    wide: true
+  },
+  {
+    ch: [
+      [false, "終日"],
+      [true, "昼間だけ"]
+    ],
+    k: "stopType",
+    name: "停波の時間帯",
+    sub: "53 秒",
+    sym: "ST4",
+    tab: 2
+  },
+  {
+    ch: [
+      [3, "2 日間以内"],
+      [2, "2〜6 日間"],
+      [1, "7 日間以上・未定"]
+    ],
+    k: "stopDuration",
+    name: "停波の期間",
+    sub: "54–55 秒",
+    sym: "ST5–6",
+    tab: 2,
+    wide: true
+  }
+]
+
+## options/apply
+[
+  {
+    k: "summerTime",
+    v: "true",
+    後: {
+      callSign: "default",
+      leapSecondNotice: false,
+      leapSecondType: true,
+      stopAfter: 0,
+      stopDuration: 3,
+      stopType: false,
+      summerTime: true,
+      summerTimeNotice: false
+    }
+  },
+  {
+    k: "callSign",
+    v: "force",
+    後: {
+      callSign: "force",
+      leapSecondNotice: false,
+      leapSecondType: true,
+      stopAfter: 0,
+      stopDuration: 3,
+      stopType: false,
+      summerTime: true,
+      summerTimeNotice: false
+    }
+  },
+  {
+    k: "stopAfter",
+    v: "3",
+    後: {
+      callSign: "force",
+      leapSecondNotice: false,
+      leapSecondType: true,
+      stopAfter: 3,
+      stopDuration: 3,
+      stopType: false,
+      summerTime: true,
+      summerTimeNotice: false
+    }
+  },
+  {
+    k: "stopDuration",
+    v: "1",
+    後: {
+      callSign: "force",
+      leapSecondNotice: false,
+      leapSecondType: true,
+      stopAfter: 3,
+      stopDuration: 1,
+      stopType: false,
+      summerTime: true,
+      summerTimeNotice: false
+    }
+  },
+  {
+    k: "leapSecondType",
+    v: "false",
+    後: {
+      callSign: "force",
+      leapSecondNotice: false,
+      leapSecondType: false,
+      stopAfter: 3,
+      stopDuration: 1,
+      stopType: false,
+      summerTime: true,
+      summerTimeNotice: false
+    }
+  },
+  {
+    k: "stopType",
+    v: "true",
+    後: {
+      callSign: "force",
+      leapSecondNotice: false,
+      leapSecondType: false,
+      stopAfter: 3,
+      stopDuration: 1,
+      stopType: true,
+      summerTime: true,
+      summerTimeNotice: false
+    }
+  },
+  {
+    k: "callSign",
+    v: "nonsense",
+    後: {
+      callSign: "force",
+      leapSecondNotice: false,
+      leapSecondType: false,
+      stopAfter: 3,
+      stopDuration: 1,
+      stopType: true,
+      summerTime: true,
+      summerTimeNotice: false
+    }
+  },
+  {
+    k: "stopAfter",
+    v: "99",
+    後: {
+      callSign: "force",
+      leapSecondNotice: false,
+      leapSecondType: false,
+      stopAfter: 3,
+      stopDuration: 1,
+      stopType: true,
+      summerTime: true,
+      summerTimeNotice: false
+    }
+  }
+]
+
+## options/offRows
+{
+  停波あり: {
+    leapSecondType: true,
+    stopDuration: false,
+    stopType: false
+  },
+  既定: {
+    leapSecondType: true,
+    stopDuration: true,
+    stopType: true
+  },
+  閏秒の予告: {
+    leapSecondType: false,
+    stopDuration: true,
+    stopType: true
+  }
+}
+
+## options/rowNotes
+{
+  停波予告 ほかの分: {
+    callSign: "次は 12:45 に送ります",
+    leapSecondNotice: "",
+    leapSecondType: "LS1 が「あり」のときだけ使います",
+    stopAfter: "コールサインの分だけ使います（次は 12:45）",
+    stopDuration: "コールサインの分だけ使います（次は 12:45）",
+    stopType: "コールサインの分だけ使います（次は 12:45）",
+    summerTime: "",
+    summerTimeNotice: ""
+  },
+  停波予告 コールサインの分: {
+    callSign: "この分は 40〜48 秒に送ります",
+    leapSecondNotice: "この分は停波の予告を送るため使いません",
+    leapSecondType: "LS1 が「あり」のときだけ使います",
+    stopAfter: "",
+    stopDuration: "",
+    stopType: "",
+    summerTime: "この分はコールサインを送るため使いません",
+    summerTimeNotice: ""
+  },
+  常に: {
+    callSign: "",
+    leapSecondNotice: "",
+    leapSecondType: "LS1 が「あり」のときだけ使います",
+    stopAfter: "",
+    stopDuration: "停波の予告があるときだけ使います",
+    stopType: "停波の予告があるときだけ使います",
+    summerTime: "この分はコールサインを送るため使いません",
+    summerTimeNotice: ""
+  },
+  常に+停波+閏秒: {
+    callSign: "",
+    leapSecondNotice: "この分は停波の予告を送るため使いません",
+    leapSecondType: "この分は停波の予告を送るため使いません",
+    stopAfter: "",
+    stopDuration: "",
+    stopType: "",
+    summerTime: "この分はコールサインを送るため使いません",
+    summerTimeNotice: ""
+  },
+  既定 12:15 コールサインの分: {
+    callSign: "この分は 40〜48 秒に送ります",
+    leapSecondNotice: "",
+    leapSecondType: "LS1 が「あり」のときだけ使います",
+    stopAfter: "",
+    stopDuration: "停波の予告があるときだけ使います",
+    stopType: "停波の予告があるときだけ使います",
+    summerTime: "この分はコールサインを送るため使いません",
+    summerTimeNotice: ""
+  },
+  既定 12:34: {
+    callSign: "次は 12:45 に送ります",
+    leapSecondNotice: "",
+    leapSecondType: "LS1 が「あり」のときだけ使います",
+    stopAfter: "コールサインの分だけ使います（次は 12:45）",
+    stopDuration: "停波の予告があるときだけ使います",
+    stopType: "停波の予告があるときだけ使います",
+    summerTime: "",
+    summerTimeNotice: ""
+  },
+  既定 23:50: {
+    callSign: "次は 00:15 に送ります",
+    leapSecondNotice: "",
+    leapSecondType: "LS1 が「あり」のときだけ使います",
+    stopAfter: "コールサインの分だけ使います（次は 00:15）",
+    stopDuration: "停波の予告があるときだけ使います",
+    stopType: "停波の予告があるときだけ使います",
+    summerTime: "",
+    summerTimeNotice: ""
+  },
+  送信なし: {
+    callSign: "",
+    leapSecondNotice: "",
+    leapSecondType: "LS1 が「あり」のときだけ使います",
+    stopAfter: "コールサインを送らないため使いません",
+    stopDuration: "停波の予告があるときだけ使います",
+    stopType: "停波の予告があるときだけ使います",
+    summerTime: "",
+    summerTimeNotice: ""
+  },
+  閏秒: {
+    callSign: "次は 12:45 に送ります",
+    leapSecondNotice: "",
+    leapSecondType: "",
+    stopAfter: "コールサインの分だけ使います（次は 12:45）",
+    stopDuration: "停波の予告があるときだけ使います",
+    stopType: "停波の予告があるときだけ使います",
+    summerTime: "",
+    summerTimeNotice: ""
+  }
+}

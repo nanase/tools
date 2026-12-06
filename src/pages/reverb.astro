@@ -16,7 +16,7 @@ import Theory from '../tools/reverb/Theory.astro';
 import { roomAspect } from '../tools/reverb/view';
 
 const name = '残響';
-/* 畳み込み・ドップラー効果・雷鳴を先に、続けて同じカテゴリ（準備中を含む）、ほかのカテゴリの公開中のツール */
+/* 畳み込み・ドップラー効果・雷鳴を先に、続けて同じカテゴリ、ほかのカテゴリのツール */
 const R0 = presetOf('class').room;
 const hz = (f: number) => (f >= 1000 ? `${f / 1000}k` : `${f}`);
 const DRYS = [

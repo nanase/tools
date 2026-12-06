@@ -18,7 +18,7 @@ import Theory from '../tools/tuner/Theory.astro';
 import { bandY, MR, meterTicks, zonePath } from '../tools/tuner/view';
 
 const name = 'チューナー';
-/* 同じカテゴリ（準備中を含む）の後ろに、ほかのカテゴリの公開中のツールを並べる */
+/* 同じカテゴリの後ろに、ほかのカテゴリのツールを並べる */
 /* 目盛りの数字（−50・−14・0・+16・+50。±20 のときは −20・−14・0・+16・+20）と純正律の ▼ の位置。半径 265（数字）と MR + 2〜11（▼） */
 const at = (r: number, a: number) => [300 + r * Math.sin((a * Math.PI) / 180), 300 - r * Math.cos((a * Math.PI) / 180)];
 const JM = 1200 * Math.log2(5 / 4) - 400,
