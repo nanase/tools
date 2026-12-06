@@ -513,7 +513,7 @@ function meter(): void {
   snd.an.getFloatTimeDomainData(snd.buf);
   let s = 0;
   for (const x of snd.buf) s += x * x;
-  level = Math.max(10 * Math.log10(s / snd.buf.length), level - 0.6);
+  level = Math.max(10 * Math.log10((2 * s) / snd.buf.length), level - 0.6);
   drawLv(level);
   raf = requestAnimationFrame(meter);
 }
