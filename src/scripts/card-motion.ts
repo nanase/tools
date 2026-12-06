@@ -65,7 +65,7 @@ export function play(svg: SVGSVGElement): void {
   /* 戻している途中なら、その時刻から進め直す */
   live.set(svg, { at: now, t1: m ? (timeOf(m, now) ?? 0) : 0, back: 0 });
   arts ??= import('../lib/card-art');
-  arts.then((a) => {
+  void arts.then((a) => {
     lib = a;
     kick(a.ART);
   });

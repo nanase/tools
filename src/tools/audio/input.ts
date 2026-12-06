@@ -130,7 +130,7 @@ export function initInput(): InputUi {
     if (!f) return;
     a.fileMsg = '';
     txt('#m-file', '読み込み中…');
-    a.open(f);
+    void a.open(f);
   };
   $('#fileBtn').addEventListener('click', () => fin.click());
   fin.addEventListener('change', () => {
