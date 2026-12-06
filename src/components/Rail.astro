@@ -1,14 +1,14 @@
 ---
-import { CATS, href, keys, order, TOOLS } from '../data/tools';
+import { CATS, href, keys, TOOLS, type ToolId } from '../data/tools';
 
 interface Props {
   /** 現在のツールの id（トップでは省略） */
-  current?: string | undefined;
+  current?: ToolId | undefined;
   /** 見出しが隠れたときに上部バーへ出すページ名 */
   page?: string | undefined;
 }
 const { current, page } = Astro.props;
-const groups = CATS.map((c) => [c, order(TOOLS.filter((t) => t.c === c))] as const);
+const groups = CATS.map((c) => [c, TOOLS.filter((t) => t.c === c)] as const);
 /** 開いたときに選んでおくカテゴリ: 今のツールのカテゴリ（トップでは先頭） */
 const here = TOOLS.find((t) => t.id === current)?.c;
 const sel = here ?? CATS[0];
@@ -61,9 +61,7 @@ const sel = here ?? CATS[0];
             <ul>
               {L.map(t => (
                 <li data-k={keys(t)}>
-                  {t.s
-                    ? <span class="menu-tile soon"><span class="menu-scr" data-ic={t.ic} aria-hidden="true"></span><span class="menu-tn">{t.t}<span class="tag">準備中</span></span></span>
-                    : <a class="menu-tile" href={href(t)} aria-current={t.id === current ? 'page' : undefined}><span class="menu-scr" data-ic={t.ic} aria-hidden="true"></span><span class="menu-tn">{t.id === current && <span class="led on" aria-hidden="true"></span>}{t.t}</span></a>}
+                  <a class="menu-tile" href={href(t)} aria-current={t.id === current ? 'page' : undefined}><span class="menu-scr" data-ic={t.ic} aria-hidden="true"></span><span class="menu-tn">{t.id === current && <span class="led on" aria-hidden="true"></span>}{t.t}</span></a>
                 </li>
               ))}
             </ul>
