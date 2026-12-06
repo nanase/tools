@@ -67,4 +67,5 @@ export function nearIdx(L: readonly number[], v: number, log: boolean): number {
 export const nextOf = (L: readonly number[], v: number): number | undefined => L.find((x) => x > v && !same(x, v));
 export function prevOf(L: readonly number[], v: number): number | undefined {
   for (let i = L.length - 1; i >= 0; i--) if (L[i] < v && !same(L[i], v)) return L[i];
+  return undefined;
 }

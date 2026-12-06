@@ -105,7 +105,7 @@ const ENC = {
           <div class="ic-gp">
             <span id={`${r.id}-l`}>{r.label}</span>
             <div class="seg" id={r.id} role="group" aria-labelledby={`${r.id}-l`}>
-              {r.items.map(([v, t, tip], i) => <button type="button" data-v={String(v)} aria-pressed={String(v) === r.on ? 'true' : 'false'} title={tip}>{t}</button>)}
+              {r.items.map(([v, t, tip]) => <button type="button" data-v={String(v)} aria-pressed={String(v) === r.on ? 'true' : 'false'} title={tip}>{t}</button>)}
             </div>
           </div>
         ))}
