@@ -1,0 +1,111 @@
+## sp1-wide
+ops 0  steps da39a3ee5e6b  all da39a3ee5e6b
+  
+return {
+  bands: [false, false, false, false, false, false],
+  geo: {
+    bh: 13,
+    rows: 6,
+    win: 65536,
+    ww: 518,
+    x0: 104
+  },
+  svg: "20909 chars sha 0fe1957a4ffe \"<svg class=\\\"ct-fg\\\" viewBox=\\\"0 0 800 692.5\\\" width=\\\"800\\\" height=\\\"692.5\\\" role=\\\"grou\"",
+  waves: ["1522 chars sha 2990614f127d \"M104 443.5H108V421.5H112.1V443.5H116.1V421.5H120.2V443.5H124.2V421.5H128.3V443.5\"", "770 chars sha 97a5920f3952 \"M104 487.5H112.1V465.5H120.2V487.5H128.3V465.5H136.4V487.5H144.5V465.5H152.6V487\"", "394 chars sha d7ed41156c58 \"M104 531.5H120.2V509.5H136.4V531.5H152.6V509.5H168.8V531.5H184.9V509.5H201.1V531\"", "202 chars sha 8633a8d2ed40 \"M104 575.5H136.4V553.5H168.8V575.5H201.1V553.5H233.5V575.5H265.9V553.5H298.3V575\"", "106 chars sha b78411a82ed6 \"M104 597.5H168.8V619.5H233.5V597.5H298.3V619.5H363V597.5H427.8V619.5H492.5V597.5\"", "62 chars sha 86257d901db2 \"M104 663.5H168.8V641.5H298.3V663.5H427.8V641.5H557.3V663.5H622\""]
+}
+
+## sp1-narrow-sound
+ops 0  steps da39a3ee5e6b  all da39a3ee5e6b
+  
+return {
+  bands: [false, false, false, false, false, false],
+  geo: {
+    bh: 13,
+    rows: 6,
+    win: 32768,
+    ww: 196,
+    x0: 72
+  },
+  svg: "20432 chars sha e7caaf99cafb \"<svg class=\\\"ct-fg\\\" viewBox=\\\"0 0 400 765.1\\\" width=\\\"400\\\" height=\\\"765.1\\\" role=\\\"grou\"",
+  waves: ["894 chars sha 517d88ab791f \"M72 516.083H75.1V494.083H78.1V516.083H81.2V494.083H84.3V516.083H87.3V494.083H90.\"", "451 chars sha 6c705493e869 \"M72 560.083H78.1V538.083H84.3V560.083H90.4V538.083H96.5V560.083H102.6V538.083H10\"", "229 chars sha bbe10f0f52a1 \"M72 604.083H84.3V582.083H96.5V604.083H108.8V582.083H121V604.083H133.3V582.083H14\"", "118 chars sha 0a5655efc25d \"M72 648.083H96.5V626.083H121V648.083H145.5V626.083H170V648.083H194.5V626.083H219\"", "63 chars sha 02ce36db69ba \"M72 692.083H121V670.083H170V692.083H219V670.083H268V692.083H268\"", "39 chars sha c2e032176d0f \"M72 714.083H170V736.083H268V714.083H268\""]
+}
+
+## sp1-4-top
+ops 0  steps da39a3ee5e6b  all da39a3ee5e6b
+  
+return {
+  bands: [false, false, false, false, false, false],
+  geo: {
+    bh: 13,
+    rows: 6,
+    win: 8192,
+    ww: 518,
+    x0: 104
+  },
+  svg: "20879 chars sha a5dfeadd1365 \"<svg class=\\\"ct-fg\\\" viewBox=\\\"0 0 800 692.5\\\" width=\\\"800\\\" height=\\\"692.5\\\" role=\\\"grou\"",
+  waves: ["1522 chars sha 97a019946231 \"M104 421.5H108V443.5H112.1V421.5H116.1V443.5H120.2V421.5H124.2V443.5H128.3V421.5\"", "766 chars sha 9d41fd8ff1ab \"M104 487.5H108V465.5H116.1V487.5H124.2V465.5H132.3V487.5H140.4V465.5H148.5V487.5\"", "390 chars sha 92396249d9bb \"M104 531.5H116.1V509.5H132.3V531.5H148.5V509.5H164.7V531.5H180.9V509.5H197.1V531\"", "202 chars sha 0ef2d03b9180 \"M104 553.5H132.3V575.5H164.7V553.5H197.1V575.5H229.5V553.5H261.8V575.5H294.2V553\"", "110 chars sha 005935dbc8c4 \"M104 619.5H132.3V597.5H197.1V619.5H261.8V597.5H326.6V619.5H391.3V597.5H456.1V619\"", "62 chars sha b1855560109a \"M104 663.5H197.1V641.5H326.6V663.5H456.1V641.5H585.6V663.5H622\""]
+}
+
+## sp256-bands
+ops 0  steps da39a3ee5e6b  all da39a3ee5e6b
+  
+return {
+  bands: [true, true, true, true, true, true],
+  geo: {
+    bh: 13,
+    rows: 6,
+    win: 4194304,
+    ww: 518,
+    x0: 104
+  },
+  svg: "21062 chars sha 927c43e9f510 \"<svg class=\\\"ct-fg\\\" viewBox=\\\"0 0 800 692.5\\\" width=\\\"800\\\" height=\\\"692.5\\\" role=\\\"grou\"",
+  waves: ["band", "band", "band", "band", "band", "band"]
+}
+
+## sp4096-narrow
+ops 0  steps da39a3ee5e6b  all da39a3ee5e6b
+  
+return {
+  bands: [true, true, true, true, true, true],
+  geo: {
+    bh: 13,
+    rows: 6,
+    win: 67108864,
+    ww: 156,
+    x0: 72
+  },
+  svg: "20611 chars sha ce85a13b3607 \"<svg class=\\\"ct-fg\\\" viewBox=\\\"0 0 360 754.8\\\" width=\\\"360\\\" height=\\\"754.8\\\" role=\\\"grou\"",
+  waves: ["band", "band", "band", "band", "band", "band"]
+}
+
+## slowest-top0
+ops 0  steps da39a3ee5e6b  all da39a3ee5e6b
+  
+return {
+  bands: [false, false, false, false, false, false],
+  geo: {
+    bh: 13,
+    rows: 6,
+    win: 4,
+    ww: 518,
+    x0: 104
+  },
+  svg: "20937 chars sha e50c17d7c242 \"<svg class=\\\"ct-fg\\\" viewBox=\\\"0 0 800 692.5\\\" width=\\\"800\\\" height=\\\"692.5\\\" role=\\\"grou\"",
+  waves: ["106 chars sha 45df5005cc60 \"M104 421.5H168.8V443.5H233.5V421.5H298.3V443.5H363V421.5H427.8V443.5H492.5V421.5\"", "58 chars sha 1f1e9a3795b4 \"M104 465.5H233.5V487.5H363V465.5H492.5V487.5H622V465.5H622\"", "38 chars sha a74ba313d422 \"M104 531.5H233.5V509.5H492.5V531.5H622\"", "26 chars sha ff9227c91a39 \"M104 553.5H492.5V575.5H622\"", "26 chars sha 4711c0f394d9 \"M104 619.5H492.5V597.5H622\"", "14 chars sha f63fdcee09b9 \"M104 641.5H622\""]
+}
+
+## before-midnight
+ops 0  steps da39a3ee5e6b  all da39a3ee5e6b
+  
+return {
+  bands: [true, true, false, false, false, false],
+  geo: {
+    bh: 13,
+    rows: 6,
+    win: 262144,
+    ww: 518,
+    x0: 104
+  },
+  svg: "20964 chars sha 6087db522736 \"<svg class=\\\"ct-fg\\\" viewBox=\\\"0 0 800 692.5\\\" width=\\\"800\\\" height=\\\"692.5\\\" role=\\\"grou\"",
+  waves: ["band", "band", "1522 chars sha 99e6e0ecb600 \"M104 531.5H108V509.5H112.1V531.5H116.1V509.5H120.2V531.5H124.2V509.5H128.3V531.5\"", "770 chars sha ee48d1c1ee42 \"M104 575.5H112.1V553.5H120.2V575.5H128.3V553.5H136.4V575.5H144.5V553.5H152.6V575\"", "394 chars sha 29474e75c71c \"M104 619.5H120.2V597.5H136.4V619.5H152.6V597.5H168.8V619.5H184.9V597.5H201.1V619\"", "202 chars sha 1e03fd9be291 \"M104 663.5H136.4V641.5H168.8V663.5H201.1V641.5H233.5V663.5H265.9V641.5H298.3V663\""]
+}

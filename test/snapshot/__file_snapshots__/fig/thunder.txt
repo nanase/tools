@@ -1,0 +1,29 @@
+## field
+ops 180137  steps c67b4da93344  all 7cd94a5a806a
+  fillRect×167144 lineTo×8585 beginPath×1001 stroke×989 ellipse×840 fillStyle=×573 moveTo×424 globalAlpha=×133 lineWidth=×124 fillText×117 fillStyle×48 strokeStyle=×23 setTransform×22 font=×20 measureText×15 drawImage×13 height=×12 width=×12 fill×10 lineCap=×10 arc×5 closePath×5 textBaseline=×4 clip×2 rect×2 restore×2 save×2
+return {
+  arrival: [8.7423823, 21.0374928],
+  echoN: 0,
+  first: 8.7423823,
+  km: ["0.90", "4.2", "26"],
+  legs: 2,
+  n: 165006,
+  peak: 25.3984168,
+  strokes: [0],
+  ypk: 45.3279152
+}
+
+## hill
+ops 189130  steps dcf1ed5431ec  all af33017fc4f4
+  fillRect×169986 lineTo×9999 beginPath×1850 stroke×1411 fillStyle=×1352 ellipse×1260 moveTo×991 closePath×430 clip×424 restore×424 save×424 globalAlpha=×141 lineWidth=×128 fillText×99 fillStyle×48 strokeStyle=×27 setTransform×22 font=×20 fill×15 measureText×15 drawImage×13 height=×12 width=×12 lineCap=×10 arc×5 rect×4 setLineDash×4 textBaseline=×4
+return {
+  arrival: [7.28550601, 19.6682589],
+  echoN: 325998,
+  first: 7.28550601,
+  km: ["0.90", "4.2", "26"],
+  legs: 2,
+  n: 165006,
+  peak: 12.6992084,
+  strokes: [0],
+  ypk: 77.0862808
+}

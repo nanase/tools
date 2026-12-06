@@ -1,0 +1,319 @@
+## bubble
+ops 334  steps 99828a33cf0e  all fd3a49ff8f59
+  fillStyle=×109 fillRect×106 globalAlpha=×99 setLineDash×6 setTransform×4 lineWidth=×3 strokeStyle=×3 height=×2 width=×2
+return {
+  total: 698,
+  trunc: false
+}
+
+## shaker
+ops 334  steps 99828a33cf0e  all a04ce25241e4
+  fillStyle=×109 fillRect×106 globalAlpha=×99 setLineDash×6 setTransform×4 lineWidth=×3 strokeStyle=×3 height=×2 width=×2
+return {
+  total: 578,
+  trunc: false
+}
+
+## comb
+ops 342  steps f6c095c59494  all 5b6e009268f6
+  fillStyle=×111 fillRect×106 globalAlpha=×99 setLineDash×6 setTransform×4 lineWidth=×3 strokeStyle=×3 fillText×2 font=×2 height=×2 textBaseline=×2 width=×2
+return {
+  total: 339,
+  trunc: false
+}
+
+## gnome
+ops 334  steps 99828a33cf0e  all 4a0481ce0837
+  fillStyle=×109 fillRect×106 globalAlpha=×99 setLineDash×6 setTransform×4 lineWidth=×3 strokeStyle=×3 height=×2 width=×2
+return {
+  total: 743,
+  trunc: false
+}
+
+## oddeven
+ops 334  steps 99828a33cf0e  all d7bec51d534e
+  fillStyle=×109 fillRect×106 globalAlpha=×99 setLineDash×6 setTransform×4 lineWidth=×3 strokeStyle=×3 height=×2 width=×2
+return {
+  total: 734,
+  trunc: false
+}
+
+## selection
+ops 344  steps 2ecad8eb1148  all a73d3cd5fdd2
+  fillStyle=×109 fillRect×108 globalAlpha=×99 setLineDash×6 setTransform×4 lineWidth=×3 strokeStyle=×3 beginPath×2 height=×2 lineTo×2 moveTo×2 stroke×2 width=×2
+return {
+  total: 526,
+  trunc: false
+}
+
+## dselection
+ops 354  steps 748812f40ce3  all f93fa3298405
+  fillRect×110 fillStyle=×109 globalAlpha=×99 setLineDash×6 beginPath×4 lineTo×4 moveTo×4 setTransform×4 stroke×4 lineWidth=×3 strokeStyle=×3 height=×2 width=×2
+return {
+  total: 542,
+  trunc: false
+}
+
+## heap
+ops 338  steps 68dc0f71fa29  all c29234f30b94
+  fillStyle=×111 fillRect×108 globalAlpha=×99 setLineDash×6 setTransform×4 lineWidth=×3 strokeStyle=×3 height=×2 width=×2
+return {
+  total: 350,
+  trunc: false
+}
+
+## smooth
+ops 334  steps 99828a33cf0e  all 05a4f5cf8da2
+  fillStyle=×109 fillRect×106 globalAlpha=×99 setLineDash×6 setTransform×4 lineWidth=×3 strokeStyle=×3 height=×2 width=×2
+return {
+  total: 474,
+  trunc: false
+}
+
+## cycle
+ops 336  steps 80338fe66593  all cd6046c3adc4
+  fillStyle=×106 fillRect×103 globalAlpha=×99 setLineDash×6 setTransform×4 lineWidth=×3 strokeStyle=×3 beginPath×2 height=×2 lineTo×2 moveTo×2 stroke×2 width=×2
+return {
+  total: 1534,
+  trunc: false
+}
+
+## pancake
+ops 344  steps 2ecad8eb1148  all 4f3691e7c2db
+  fillStyle=×109 fillRect×108 globalAlpha=×99 setLineDash×6 setTransform×4 lineWidth=×3 strokeStyle=×3 beginPath×2 height=×2 lineTo×2 moveTo×2 stroke×2 width=×2
+return {
+  total: 860,
+  trunc: false
+}
+
+## insertion
+ops 336  steps 80338fe66593  all 2b868b30112d
+  fillStyle=×106 fillRect×103 globalAlpha=×99 setLineDash×6 setTransform×4 lineWidth=×3 strokeStyle=×3 beginPath×2 height=×2 lineTo×2 moveTo×2 stroke×2 width=×2
+return {
+  total: 805,
+  trunc: false
+}
+
+## binsert
+ops 336  steps 80338fe66593  all 4c03f8a94e08
+  fillStyle=×106 fillRect×103 globalAlpha=×99 setLineDash×6 setTransform×4 lineWidth=×3 strokeStyle=×3 beginPath×2 height=×2 lineTo×2 moveTo×2 stroke×2 width=×2
+return {
+  total: 657,
+  trunc: false
+}
+
+## shell
+ops 336  steps c73a0c723438  all 07e074978110
+  fillStyle=×108 fillRect×103 globalAlpha=×99 setLineDash×6 setTransform×4 lineWidth=×3 strokeStyle=×3 fillText×2 font=×2 height=×2 textBaseline=×2 width=×2
+return {
+  total: 475,
+  trunc: false
+}
+
+## merge
+ops 343  steps 8f0c48ca632e  all 4245c584ecf1
+  fillRect×113 fillStyle=×109 globalAlpha=×101 setLineDash×6 setTransform×4 lineWidth=×3 strokeStyle=×3 height=×2 width=×2
+return {
+  total: 571,
+  trunc: false
+}
+
+## bmerge
+ops 334  steps dd37b0f3cf02  all 69e339498fe2
+  fillStyle=×108 fillRect×105 globalAlpha=×101 setLineDash×6 setTransform×4 lineWidth=×3 strokeStyle=×3 height=×2 width=×2
+return {
+  total: 571,
+  trunc: false
+}
+
+## tim
+ops 335  steps e01c0bbe3352  all 664bd8ba9afe
+  fillStyle=×109 fillRect×105 globalAlpha=×101 setLineDash×6 setTransform×4 lineWidth=×3 strokeStyle=×3 height=×2 width=×2
+return {
+  total: 549,
+  trunc: false
+}
+
+## power
+ops 335  steps e01c0bbe3352  all 664bd8ba9afe
+  fillStyle=×109 fillRect×105 globalAlpha=×101 setLineDash×6 setTransform×4 lineWidth=×3 strokeStyle=×3 height=×2 width=×2
+return {
+  total: 549,
+  trunc: false
+}
+
+## inplace
+ops 338  steps 68dc0f71fa29  all 05d51e453278
+  fillStyle=×111 fillRect×108 globalAlpha=×99 setLineDash×6 setTransform×4 lineWidth=×3 strokeStyle=×3 height=×2 width=×2
+return {
+  total: 273,
+  trunc: false
+}
+
+## quick-last
+ops 348  steps 9eb9452cfd7d  all 322db3c6d759
+  fillStyle=×111 fillRect×110 globalAlpha=×99 setLineDash×6 setTransform×4 lineWidth=×3 strokeStyle=×3 beginPath×2 height=×2 lineTo×2 moveTo×2 stroke×2 width=×2
+return {
+  total: 171,
+  trunc: false
+}
+
+## quick-mid
+ops 342  steps 2dee0eaee198  all 82a6c25f25a6
+  fillStyle=×109 fillRect×106 globalAlpha=×99 setLineDash×6 setTransform×4 lineWidth=×3 strokeStyle=×3 beginPath×2 height=×2 lineTo×2 moveTo×2 stroke×2 width=×2
+return {
+  total: 263,
+  trunc: false
+}
+
+## quick-med
+ops 343  steps 8b9eb89d2f12  all 5c5370e1415b
+  fillStyle=×111 fillRect×109 globalAlpha=×99 setLineDash×6 setTransform×4 lineWidth=×3 strokeStyle=×3 height=×2 width=×2 beginPath×1 lineTo×1 moveTo×1 stroke×1
+return {
+  total: 241,
+  trunc: false
+}
+
+## quick3
+ops 342  steps 4298deb66a79  all 29a236425bf7
+  fillStyle=×109 fillRect×106 globalAlpha=×99 setLineDash×6 setTransform×4 lineWidth=×3 strokeStyle=×3 beginPath×2 height=×2 lineTo×2 moveTo×2 stroke×2 width=×2
+return {
+  total: 254,
+  trunc: false
+}
+
+## dual
+ops 358  steps 5ec6a30e9e30  all 9afbf563eb8b
+  fillRect×112 fillStyle=×111 globalAlpha=×99 setLineDash×6 beginPath×4 lineTo×4 moveTo×4 setTransform×4 stroke×4 lineWidth=×3 strokeStyle=×3 height=×2 width=×2
+return {
+  total: 168,
+  trunc: false
+}
+
+## intro
+ops 328  steps 8b063f7a83ed  all 2f09f8b813dc
+  fillStyle=×106 fillRect×103 globalAlpha=×99 setLineDash×6 setTransform×4 lineWidth=×3 strokeStyle=×3 height=×2 width=×2
+return {
+  total: 396,
+  trunc: false
+}
+
+## pdq
+ops 340  steps 1b3ab5c4cc7c  all a8dafd859268
+  fillStyle=×108 fillRect×105 globalAlpha=×99 setLineDash×6 setTransform×4 lineWidth=×3 strokeStyle=×3 beginPath×2 height=×2 lineTo×2 moveTo×2 stroke×2 width=×2
+return {
+  total: 517,
+  trunc: false
+}
+
+## counting
+ops 339  steps 7312b9b45f35  all 5d2f73213492
+  fillRect×112 fillStyle=×106 globalAlpha=×101 setLineDash×6 setTransform×4 lineWidth=×3 strokeStyle=×3 height=×2 width=×2
+return {
+  total: 160,
+  trunc: false
+}
+
+## radix-lsd
+ops 339  steps ed8ca4692923  all f77704bcfaff
+  fillStyle=×109 fillRect×103 globalAlpha=×101 setLineDash×6 setTransform×4 lineWidth=×3 strokeStyle=×3 fillText×2 font=×2 height=×2 textBaseline=×2 width=×2
+return {
+  total: 480,
+  trunc: false
+}
+
+## radix-msd
+ops 375  steps f2d4aa5dfd42  all b79edcb2f22f
+  fillRect×137 fillStyle=×111 globalAlpha=×101 setLineDash×6 setTransform×4 lineWidth=×3 strokeStyle=×3 fillText×2 font=×2 height=×2 textBaseline=×2 width=×2
+return {
+  total: 470,
+  trunc: false
+}
+
+## flag
+ops 340  steps 5e3e387d6830  all 295073896aa4
+  fillStyle=×110 fillRect×105 globalAlpha=×99 setLineDash×6 setTransform×4 lineWidth=×3 strokeStyle=×3 fillText×2 font=×2 height=×2 textBaseline=×2 width=×2
+return {
+  total: 244,
+  trunc: false
+}
+
+## bucket
+ops 365  steps e602570efcb7  all 6e6233f99924
+  fillRect×136 fillStyle=×108 globalAlpha=×101 setLineDash×6 setTransform×4 lineWidth=×3 strokeStyle=×3 height=×2 width=×2
+return {
+  total: 363,
+  trunc: false
+}
+
+## flash
+ops 332  steps 62ce8ca8717d  all e784e34ea320
+  fillStyle=×106 fillRect×103 globalAlpha=×99 setLineDash×6 setTransform×4 lineWidth=×3 strokeStyle=×3 height=×2 width=×2 beginPath×1 lineTo×1 moveTo×1 stroke×1
+return {
+  total: 270,
+  trunc: false
+}
+
+## bead
+ops 336  steps c73a0c723438  all 3aa3ea41ea71
+  fillStyle=×108 fillRect×103 globalAlpha=×99 setLineDash×6 setTransform×4 lineWidth=×3 strokeStyle=×3 fillText×2 font=×2 height=×2 textBaseline=×2 width=×2
+return {
+  total: 1358,
+  trunc: false
+}
+
+## bitonic
+ops 338  steps 68dc0f71fa29  all 7fce7c9d5439
+  fillStyle=×111 fillRect×108 globalAlpha=×99 setLineDash×6 setTransform×4 lineWidth=×3 strokeStyle=×3 height=×2 width=×2
+return {
+  total: 366,
+  trunc: false
+}
+
+## batcher
+ops 342  steps f6c095c59494  all 1bf9fccd0303
+  fillStyle=×111 fillRect×106 globalAlpha=×99 setLineDash×6 setTransform×4 lineWidth=×3 strokeStyle=×3 fillText×2 font=×2 height=×2 textBaseline=×2 width=×2
+return {
+  total: 305,
+  trunc: false
+}
+
+## pairwise
+ops 342  steps f6c095c59494  all 25505933f139
+  fillStyle=×111 fillRect×106 globalAlpha=×99 setLineDash×6 setTransform×4 lineWidth=×3 strokeStyle=×3 fillText×2 font=×2 height=×2 textBaseline=×2 width=×2
+return {
+  total: 297,
+  trunc: false
+}
+
+## stooge
+ops 338  steps 68dc0f71fa29  all eb08036d2401
+  fillStyle=×111 fillRect×108 globalAlpha=×99 setLineDash×6 setTransform×4 lineWidth=×3 strokeStyle=×3 height=×2 width=×2
+return {
+  total: 10061,
+  trunc: false
+}
+
+## slow
+ops 338  steps 68dc0f71fa29  all a03c5ffd199c
+  fillStyle=×111 fillRect×108 globalAlpha=×99 setLineDash×6 setTransform×4 lineWidth=×3 strokeStyle=×3 height=×2 width=×2
+return {
+  total: 6615,
+  trunc: false
+}
+
+## bogo
+ops 334  steps 99828a33cf0e  all 5fbdadfc161d
+  fillStyle=×109 fillRect×106 globalAlpha=×99 setLineDash×6 setTransform×4 lineWidth=×3 strokeStyle=×3 height=×2 width=×2
+return {
+  total: 20000,
+  trunc: true
+}
+
+## bozo
+ops 334  steps 99828a33cf0e  all 74dc51eeb5c6
+  fillStyle=×109 fillRect×106 globalAlpha=×99 setLineDash×6 setTransform×4 lineWidth=×3 strokeStyle=×3 height=×2 width=×2
+return {
+  total: 20000,
+  trunc: true
+}

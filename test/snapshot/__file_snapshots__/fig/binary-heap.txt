@@ -1,0 +1,76 @@
+## bin
+ops 662  steps 4e65ac6f930d  all b199b75f8219
+  fillStyle=×114 fillText×77 font=×77 textAlign=×77 lineWidth=×52 strokeStyle=×52 beginPath×37 stroke×35 lineTo×22 moveTo×20 fill×19 fillRect×19 arc×17 strokeRect×17 setLineDash×14 clearRect×3 setTransform×3 textBaseline=×3 closePath×2 height=×1 width=×1
+return {
+  frames: 60,
+  hit: [null, 1, null],
+  moving: [false, false, false]
+}
+
+## h4
+ops 641  steps be7b47ee9fe1  all 87ea355f4e0b
+  fillStyle=×110 fillText×75 font=×75 textAlign=×75 lineWidth=×51 strokeStyle=×51 beginPath×35 stroke×33 lineTo×21 moveTo×19 fill×18 fillRect×18 strokeRect×18 arc×16 setLineDash×13 clearRect×3 setTransform×3 textBaseline=×3 closePath×2 height=×1 width=×1
+return {
+  frames: 50,
+  hit: [null, null, null],
+  moving: [false, false, false]
+}
+
+## lt
+ops 485  steps a963995d1393  all 33679b4ee2af
+  fillStyle=×63 lineWidth=×51 strokeStyle=×51 fillText×43 font=×43 textAlign=×43 beginPath×36 stroke×34 lineTo×21 fill×19 moveTo×19 arc×17 strokeRect×17 setLineDash×13 clearRect×3 setTransform×3 textBaseline=×3 closePath×2 fillRect×2 height=×1 width=×1
+return {
+  frames: 68,
+  hit: [null, null, null],
+  moving: [false, false, false]
+}
+
+## sk
+ops 485  steps a963995d1393  all db54d08089ba
+  fillStyle=×63 lineWidth=×51 strokeStyle=×51 fillText×43 font=×43 textAlign=×43 beginPath×36 stroke×34 lineTo×21 fill×19 moveTo×19 arc×17 strokeRect×17 setLineDash×13 clearRect×3 setTransform×3 textBaseline=×3 closePath×2 fillRect×2 height=×1 width=×1
+return {
+  frames: 85,
+  hit: [null, null, null],
+  moving: [false, false, false]
+}
+
+## bn
+ops 463  steps 4707b4f26de9  all 91606702c3b7
+  fillStyle=×63 lineWidth=×49 strokeStyle=×49 fillText×43 font=×43 textAlign=×43 beginPath×33 stroke×33 arc×18 fill×18 strokeRect×16 lineTo×15 moveTo×15 setLineDash×12 clearRect×3 setTransform×3 textBaseline=×3 fillRect×2 height=×1 width=×1
+return {
+  frames: 48,
+  hit: [null, null, null],
+  moving: [false, false, false]
+}
+
+## pr
+ops 492  steps 7fadd4deaf70  all bd71e090d4ce
+  fillStyle=×63 lineWidth=×52 strokeStyle=×52 fillText×43 font=×43 textAlign=×43 beginPath×37 stroke×35 lineTo×22 moveTo×20 fill×19 arc×17 strokeRect×17 setLineDash×14 clearRect×3 setTransform×3 textBaseline=×3 closePath×2 fillRect×2 height=×1 width=×1
+return {
+  frames: 56,
+  hit: [null, null, null],
+  moving: [false, false, false]
+}
+
+## fb
+ops 443  steps ea6f709f9c36  all 40f55def07fd
+  fillStyle=×65 lineWidth=×45 strokeStyle=×45 fillText×43 font=×43 textAlign=×43 beginPath×31 stroke×31 arc×20 fill×20 strokeRect×14 lineTo×11 moveTo×11 setLineDash×8 clearRect×3 setTransform×3 textBaseline=×3 fillRect×2 height=×1 width=×1
+return {
+  frames: 54,
+  hit: [null, null, null],
+  moving: [false, false, false]
+}
+
+## ar
+ops 347  steps e3367c1a1191  all aa3ef9d32f13
+  fillStyle=×87 fillText×63 font=×63 textAlign=×63 fillRect×24 lineWidth=×12 strokeRect×12 strokeStyle=×12 clearRect×3 setTransform×3 textBaseline=×3 height=×1 width=×1
+return {
+  frames: 46,
+  hit: [null, null, null],
+  moving: [false, false, false]
+}
+
+## cmp
+ops 231  steps 57c518958732  all 144a7a402e12
+  lineWidth=×40 strokeStyle=×40 strokeRect×29 fillStyle=×20 beginPath×13 stroke×11 fill×9 fillText×8 font=×8 lineTo×8 textAlign=×8 arc×7 moveTo×6 fillRect×4 clearRect×3 height=×3 setLineDash×3 setTransform×3 textBaseline=×3 width=×3 closePath×2
+return false

@@ -1,0 +1,196 @@
+## k32
+ops 6855  steps b95703d8161b  all 3c5bdb75dae0
+  fillStyle=×3106 fillRect×3100 lineTo×546 fillText×21 moveTo×19 measureText×10 beginPath×6 lineWidth=×6 stroke×6 strokeStyle=×6 font=×5 textAlign=×4 clearRect×3 height=×3 setTransform×3 width=×3 arc×2 fill×2 setLineDash×2 textBaseline=×2
+return {
+  maps: [
+    {
+      h: 186,
+      pick: ["4.79072072e-12", "3.15726913e-11"],
+      w: 300
+    },
+    {
+      h: 186,
+      pick: ["80.8231285", "3.15726913e-11"],
+      w: 300
+    }
+  ],
+  st: 2
+}
+
+## m3579
+ops 6808  steps e9260d8936b5  all b7c70e38c1f2
+  fillStyle=×3106 fillRect×3100 lineTo×499 fillText×21 moveTo×19 measureText×10 beginPath×6 lineWidth=×6 stroke×6 strokeStyle=×6 font=×5 textAlign=×4 clearRect×3 height=×3 setTransform×3 width=×3 arc×2 fill×2 setLineDash×2 textBaseline=×2
+return {
+  maps: [
+    {
+      h: 186,
+      pick: ["4.79072072e-12", "3.15726913e-11"],
+      w: 300
+    },
+    {
+      h: 186,
+      pick: ["80.8231285", "3.15726913e-11"],
+      w: 300
+    }
+  ],
+  st: 2
+}
+
+## m4
+ops 6808  steps e9260d8936b5  all a732a00eb2ab
+  fillStyle=×3106 fillRect×3100 lineTo×499 fillText×21 moveTo×19 measureText×10 beginPath×6 lineWidth=×6 stroke×6 strokeStyle=×6 font=×5 textAlign=×4 clearRect×3 height=×3 setTransform×3 width=×3 arc×2 fill×2 setLineDash×2 textBaseline=×2
+return {
+  maps: [
+    {
+      h: 186,
+      pick: ["4.79072072e-12", "3.15726913e-11"],
+      w: 300
+    },
+    {
+      h: 186,
+      pick: ["80.8231285", "3.15726913e-11"],
+      w: 300
+    }
+  ],
+  st: 2
+}
+
+## m4194
+ops 6808  steps e9260d8936b5  all a53a3716533e
+  fillStyle=×3106 fillRect×3100 lineTo×499 fillText×21 moveTo×19 measureText×10 beginPath×6 lineWidth=×6 stroke×6 strokeStyle=×6 font=×5 textAlign=×4 clearRect×3 height=×3 setTransform×3 width=×3 arc×2 fill×2 setLineDash×2 textBaseline=×2
+return {
+  maps: [
+    {
+      h: 186,
+      pick: ["4.79072072e-12", "3.15726913e-11"],
+      w: 300
+    },
+    {
+      h: 186,
+      pick: ["80.8231285", "3.15726913e-11"],
+      w: 300
+    }
+  ],
+  st: 2
+}
+
+## m8
+ops 6808  steps e9260d8936b5  all 2a414963bf5a
+  fillStyle=×3106 fillRect×3100 lineTo×499 fillText×21 moveTo×19 measureText×10 beginPath×6 lineWidth=×6 stroke×6 strokeStyle=×6 font=×5 textAlign=×4 clearRect×3 height=×3 setTransform×3 width=×3 arc×2 fill×2 setLineDash×2 textBaseline=×2
+return {
+  maps: [
+    {
+      h: 186,
+      pick: ["4.79072072e-12", "3.15726913e-11"],
+      w: 300
+    },
+    {
+      h: 186,
+      pick: ["80.8231285", "3.15726913e-11"],
+      w: 300
+    }
+  ],
+  st: 2
+}
+
+## m12
+ops 6808  steps e9260d8936b5  all a0d336382c9e
+  fillStyle=×3106 fillRect×3100 lineTo×499 fillText×21 moveTo×19 measureText×10 beginPath×6 lineWidth=×6 stroke×6 strokeStyle=×6 font=×5 textAlign=×4 clearRect×3 height=×3 setTransform×3 width=×3 arc×2 fill×2 setLineDash×2 textBaseline=×2
+return {
+  maps: [
+    {
+      h: 186,
+      pick: ["4.79072072e-12", "3.15726913e-11"],
+      w: 300
+    },
+    {
+      h: 186,
+      pick: ["80.8231285", "3.15726913e-11"],
+      w: 300
+    }
+  ],
+  st: 2
+}
+
+## m16
+ops 6808  steps e9260d8936b5  all 8ab4ca2a63ba
+  fillStyle=×3106 fillRect×3100 lineTo×499 fillText×21 moveTo×19 measureText×10 beginPath×6 lineWidth=×6 stroke×6 strokeStyle=×6 font=×5 textAlign=×4 clearRect×3 height=×3 setTransform×3 width=×3 arc×2 fill×2 setLineDash×2 textBaseline=×2
+return {
+  maps: [
+    {
+      h: 186,
+      pick: ["4.79072072e-12", "3.15726913e-11"],
+      w: 300
+    },
+    {
+      h: 186,
+      pick: ["80.8231285", "3.15726913e-11"],
+      w: 300
+    }
+  ],
+  st: 2
+}
+
+## m40
+ops 6884  steps ba9e4f1a42d5  all 6b993e1679aa
+  fillStyle=×3106 fillRect×3100 lineTo×575 fillText×21 moveTo×19 measureText×10 beginPath×6 lineWidth=×6 stroke×6 strokeStyle=×6 font=×5 textAlign=×4 clearRect×3 height=×3 setTransform×3 width=×3 arc×2 fill×2 setLineDash×2 textBaseline=×2
+return {
+  maps: [
+    {
+      h: 186,
+      pick: ["4.79072072e-12", "3.15726913e-11"],
+      w: 300
+    },
+    {
+      h: 186,
+      pick: ["80.8231285", "3.15726913e-11"],
+      w: 300
+    }
+  ],
+  st: 2
+}
+
+## cer4
+ops 6853  steps fd6dd83c962c  all 899e72583627
+  fillStyle=×3106 fillRect×3100 lineTo×544 fillText×21 moveTo×19 measureText×10 beginPath×6 lineWidth=×6 stroke×6 strokeStyle=×6 font=×5 textAlign=×4 clearRect×3 height=×3 setTransform×3 width=×3 arc×2 fill×2 setLineDash×2 textBaseline=×2
+return {
+  maps: [
+    {
+      h: 186,
+      pick: ["4.79072072e-12", "3.15726913e-11"],
+      w: 300
+    },
+    {
+      h: 186,
+      pick: ["80.8231285", "3.15726913e-11"],
+      w: 300
+    }
+  ],
+  st: 2
+}
+
+## cer8
+ops 6853  steps fd6dd83c962c  all 2b0380eb575b
+  fillStyle=×3106 fillRect×3100 lineTo×544 fillText×21 moveTo×19 measureText×10 beginPath×6 lineWidth=×6 stroke×6 strokeStyle=×6 font=×5 textAlign=×4 clearRect×3 height=×3 setTransform×3 width=×3 arc×2 fill×2 setLineDash×2 textBaseline=×2
+return {
+  maps: [
+    {
+      h: 186,
+      pick: ["4.79072072e-12", "3.15726913e-11"],
+      w: 300
+    },
+    {
+      h: 186,
+      pick: ["80.8231285", "3.15726913e-11"],
+      w: 300
+    }
+  ],
+  st: 2
+}
+
+## move-c1
+ops 5395  steps aa726d578bce  all b9dde0e4c458
+  fillStyle=×2406 fillRect×2400 lineTo×486 fillText×21 moveTo×19 measureText×10 beginPath×6 lineWidth=×6 stroke×6 strokeStyle=×6 font=×5 textAlign=×4 clearRect×3 height=×3 setTransform×3 width=×3 arc×2 fill×2 setLineDash×2 textBaseline=×2
+return {
+  st: 0
+}

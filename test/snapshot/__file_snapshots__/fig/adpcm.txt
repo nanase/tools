@@ -1,0 +1,104 @@
+## mix4
+ops 12107  steps bc3348127c19  all e23e94649d2d
+  lineTo×7505 moveTo×2775 fillRect×589 beginPath×354 arc×324 fill×324 fillStyle=×30 strokeStyle=×30 lineWidth=×29 stroke×26 fillText×24 font=×12 textAlign=×12 textBaseline=×12 globalAlpha=×8 height=×7 setTransform×7 width=×7 restore×6 save×6 clip×4 rect×4 strokeRect×4 drawImage×2 rotate×2 setLineDash×2 translate×2
+return {
+  marks: {
+    big: 0,
+    low: 0.39,
+    up: 0.05
+  },
+  n: 3200,
+  snrA: 24.1712296,
+  snrQ: 12.763133,
+  wholeL: [52, 6]
+}
+
+## bits2
+ops 8219  steps 6645936dcf9b  all 79ad32dcfc89
+  lineTo×5561 moveTo×831 fillRect×589 beginPath×354 arc×324 fill×324 fillStyle=×30 strokeStyle=×30 lineWidth=×29 stroke×26 fillText×24 font=×12 textAlign=×12 textBaseline=×12 globalAlpha=×8 height=×7 setTransform×7 width=×7 restore×6 save×6 clip×4 rect×4 strokeRect×4 drawImage×2 rotate×2 setLineDash×2 translate×2
+return {
+  marks: {
+    big: 0,
+    low: 0.39,
+    up: 0.05
+  },
+  n: 3200,
+  snrA: 14.1595885,
+  snrQ: 1.91109524,
+  wholeL: [52, 6]
+}
+
+## bits3
+ops 9515  steps c922a288c8f4  all c10197036f82
+  lineTo×6209 moveTo×1479 fillRect×589 beginPath×354 arc×324 fill×324 fillStyle=×30 strokeStyle=×30 lineWidth=×29 stroke×26 fillText×24 font=×12 textAlign=×12 textBaseline=×12 globalAlpha=×8 height=×7 setTransform×7 width=×7 restore×6 save×6 clip×4 rect×4 strokeRect×4 drawImage×2 rotate×2 setLineDash×2 translate×2
+return {
+  marks: {
+    big: 0,
+    low: 0.34,
+    up: 0.315
+  },
+  n: 3200,
+  snrA: 16.8103878,
+  snrQ: 27.9254325,
+  wholeL: [52, 6]
+}
+
+## bits5
+ops 8191  steps 4a25d7be735a  all 0599a138a985
+  lineTo×5713 fillRect×911 beginPath×350 moveTo×343 arc×322 fill×322 fillStyle=×30 strokeStyle=×28 lineWidth=×27 fillText×24 stroke×24 font=×12 textAlign=×12 textBaseline=×12 globalAlpha=×8 height=×7 setTransform×7 width=×7 restore×6 save×6 clip×4 rect×4 strokeRect×4 drawImage×2 rotate×2 setLineDash×2 translate×2
+return {
+  marks: {
+    big: 0,
+    low: 0.39,
+    up: 0.385
+  },
+  n: 6400,
+  snrA: 10.8229595,
+  snrQ: 26.0288045,
+  wholeL: [52, 6]
+}
+
+## nopred
+ops 12107  steps bc3348127c19  all b45ab2d51011
+  lineTo×7505 moveTo×2775 fillRect×589 beginPath×354 arc×324 fill×324 fillStyle=×30 strokeStyle=×30 lineWidth=×29 stroke×26 fillText×24 font=×12 textAlign=×12 textBaseline=×12 globalAlpha=×8 height=×7 setTransform×7 width=×7 restore×6 save×6 clip×4 rect×4 strokeRect×4 drawImage×2 rotate×2 setLineDash×2 translate×2
+return {
+  marks: {
+    big: 0,
+    low: 0.39,
+    up: 0.05
+  },
+  n: 3200,
+  snrA: 19.9836551,
+  snrQ: 12.763133,
+  wholeL: [52, 6]
+}
+
+## fixed
+ops 12107  steps bc3348127c19  all 7c11e0cd5985
+  lineTo×7505 moveTo×2775 fillRect×589 beginPath×354 arc×324 fill×324 fillStyle=×30 strokeStyle=×30 lineWidth=×29 stroke×26 fillText×24 font=×12 textAlign=×12 textBaseline=×12 globalAlpha=×8 height=×7 setTransform×7 width=×7 restore×6 save×6 clip×4 rect×4 strokeRect×4 drawImage×2 rotate×2 setLineDash×2 translate×2
+return {
+  marks: {
+    big: 0.245,
+    low: 0.3,
+    up: 0.01
+  },
+  n: 3200,
+  snrA: 1.6876878,
+  snrQ: 22.0464919,
+  wholeL: [52, 6]
+}
+
+## plain
+ops 9463  steps 9ee8eccae243  all efad4a055224
+  lineTo×7313 fillRect×1231 moveTo×663 beginPath×28 fillStyle=×28 strokeStyle=×28 lineWidth=×27 fillText×24 stroke×24 font=×12 textAlign=×12 textBaseline=×12 globalAlpha=×8 height=×7 setTransform×7 width=×7 restore×6 save×6 clip×4 rect×4 strokeRect×4 drawImage×2 rotate×2 setLineDash×2 translate×2
+return {
+  marks: {
+    big: 0.005,
+    low: 0.385,
+    up: 0.005
+  },
+  n: 3200,
+  snrA: 0.435140678,
+  snrQ: 19.4223393,
+  wholeL: [52, 6]
+}

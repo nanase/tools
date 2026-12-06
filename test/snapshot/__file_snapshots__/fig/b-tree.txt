@@ -1,0 +1,96 @@
+## b
+ops 2090  steps ba1624792d5a  all 5cbd9192869c
+  fillStyle=×356 fillRect×206 lineWidth=×188 strokeStyle=×188 font=×155 fillText×150 textAlign=×150 beginPath×132 lineTo×132 moveTo×132 stroke×132 strokeRect×100 setLineDash×44 clearRect×6 setTransform×6 textBaseline=×6 measureText×5 height=×1 width=×1
+return {
+  depth: 3,
+  frames: 278,
+  hit: [null, 7, 2, 6, 0, 1, 4, 5, 3, 8],
+  mid: true,
+  moving: [false, false, false, false]
+}
+
+## bp
+ops 2921  steps 5b62caabc729  all 0cb1d255fb2d
+  fillStyle=×439 lineTo×293 fillRect×257 lineWidth=×246 strokeStyle=×246 beginPath×233 moveTo×233 stroke×233 font=×187 fillText×182 textAlign=×182 strokeRect×114 setLineDash×51 clearRect×6 setTransform×6 textBaseline=×6 measureText×5 height=×1 width=×1
+return {
+  depth: 3,
+  frames: 286,
+  hit: [null, 7, 2, 6, 0, 9, 4, 5, 8, 1, 3],
+  mid: true,
+  moving: [false, false, false, false]
+}
+
+## bs
+ops 1487  steps c8a9747a41a9  all fee862311209
+  fillStyle=×280 fillRect×149 font=×136 fillText×131 textAlign=×131 lineWidth=×112 strokeStyle=×112 beginPath×81 lineTo×81 moveTo×81 stroke×81 strokeRect×62 setLineDash×25 clearRect×6 setTransform×6 textBaseline=×6 measureText×5 height=×1 width=×1
+return {
+  depth: 2,
+  frames: 255,
+  hit: [null, 2, 0, 3, 4, 1],
+  mid: true,
+  moving: [false, false, false, false]
+}
+
+## td
+ops 2090  steps ba1624792d5a  all 4ff1e2b44420
+  fillStyle=×356 fillRect×206 lineWidth=×188 strokeStyle=×188 font=×155 fillText×150 textAlign=×150 beginPath×132 lineTo×132 moveTo×132 stroke×132 strokeRect×100 setLineDash×44 clearRect×6 setTransform×6 textBaseline=×6 measureText×5 height=×1 width=×1
+return {
+  depth: 3,
+  frames: 264,
+  hit: [null, 6, 2, 5, 0, 1, 4, 7, 3, 8],
+  mid: true,
+  moving: [false, false, false, false]
+}
+
+## cow
+ops 2087  steps f4ee0a86e23c  all 575aadd69a71
+  fillStyle=×354 fillRect×205 lineWidth=×189 strokeStyle=×189 font=×153 fillText×149 textAlign=×149 beginPath×132 lineTo×132 moveTo×132 stroke×132 strokeRect×101 setLineDash×46 clearRect×6 setTransform×6 textBaseline=×6 measureText×4 height=×1 width=×1
+return {
+  depth: 3,
+  frames: 347,
+  hit: [null, 7, 2, 6, 0, 1, 4, 5, 3, 8],
+  mid: true,
+  moving: [false, false, false, false]
+}
+
+## be
+ops 2246  steps 517fd794cac6  all c4082d66f719
+  fillStyle=×409 fillRect×230 lineWidth=×197 strokeStyle=×197 font=×183 fillText×179 textAlign=×179 beginPath×123 lineTo×123 moveTo×123 stroke×123 strokeRect×115 setLineDash×41 clearRect×6 setTransform×6 textBaseline=×6 measureText×4 height=×1 width=×1
+return {
+  depth: 3,
+  frames: 176,
+  hit: [null, 7, 2, 6, 0, 3, 4, 1, 5],
+  mid: true,
+  moving: [false, false, false, false]
+}
+
+## bst
+ops 2345  steps dce38bd3e5d7  all 5232a1b28839
+  fillStyle=×450 lineWidth=×290 strokeStyle=×290 fillRect×281 font=×174 fillText×169 textAlign=×169 strokeRect×152 beginPath×69 lineTo×69 moveTo×69 setLineDash×69 stroke×69 clearRect×6 setTransform×6 textBaseline=×6 measureText×5 height=×1 width=×1
+return {
+  depth: 9,
+  frames: 316,
+  hit: [
+    null,
+    0,
+    2,
+    1,
+    9,
+    3,
+    5,
+    14,
+    4,
+    6,
+    13,
+    7,
+    8,
+    10
+  ],
+  mid: true,
+  moving: [false, false, false, false]
+}
+
+## cmp
+ops 168  steps 1a883e37092b  all 187f31053871
+  fillStyle=×30 fillRect×18 font=×15 fillText×12 textAlign=×12 beginPath×9 lineTo×9 lineWidth=×9 moveTo×9 stroke×9 strokeStyle=×9 strokeRect×6 clearRect×3 height=×3 measureText×3 setLineDash×3 setTransform×3 textBaseline=×3 width=×3
+return false

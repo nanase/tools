@@ -124,6 +124,41 @@ bun run dist-diff ../before         # 保存先と dist を比べる
 - 前と後の両方に、`save` で写したフォルダを渡してもよい（`bun run dist-diff <前> <後>`）
 - 仕組みは [scripts/dist-normalize.ts](scripts/dist-normalize.ts) と [scripts/dist-diff.ts](scripts/dist-diff.ts) にある
 
+## 出力の固定
+
+リファクタリングで入力の定義と図の描画が変わっていないことを、`bun run test` で確かめます。書き出した結果は `test/snapshot/__file_snapshots__/` に置き、前と違えばテストが落ちます。
+
+| 対象 | テスト | 固定するもの |
+| --- | --- | --- |
+| 入力の定義（`params.ts`） | `test/snapshot/params.test.ts` | 値の並び・表記（format）・確定する値（fix・snap・範囲への丸め） |
+| 図の描画（`fig.ts`） | `test/snapshot/fig-1〜4.test.ts` | Canvas 2D の呼び出しの件数・手順・ハッシュと、関数の戻り値 |
+
+- 描画の場面は `test/snapshot/figs/<id>.ts` に書く
+  - 入力は、そのページの `client.ts` と同じ作り方で組む
+  - 4 つのテストが、ツールを順に分け合って並列に動く（本体は `fig-suite.ts`）
+- 乱数と時刻は、`lib/rng.ts` の `setRandomSource` と `lib/clock.ts` の `setPerfSource`・`setEpochSource` で固定する
+  - 地方時は日本にそろえる
+- 数値は有効 9 桁に丸めて書き出す。座標は 0.001 px まで
+  - 足す順や式の組み替えで出る誤差（相対 1e-13 程度）は吸収し、計算の変更は見逃さない桁にした
+- 偽の DOM と記録の仕組みは [test/snapshot/support.ts](test/snapshot/support.ts) にある
+- 描画しない関数（イベントの処理・音・要素の取得だけの初期化）は固定していない
+  - 駆動できなかった関数は、各 `figs/<id>.ts` の先頭のコメントに書いてある
+
+意図して出力を変えたときは、差分を確かめてからスナップショットを更新します。
+
+```sh
+bun run test -- test/snapshot -u
+```
+
+描画が落ちたときは、場面ごとの全記録を書き出して、前後で比べます。
+
+```sh
+SNAPSHOT_DUMP=../after bun run test -- test/snapshot -t pcm
+```
+
+- 変更の前と後で保存先を変えて 2 回走らせ、できた `.log` を diff する
+- 新しい `figs/<id>.ts` を足した直後は、テストが古い一覧を使うことがある。`--fsModuleCache=false` を付ける
+
 ## 共有の画像
 
 次の 2 つはカードの図柄から作ります。図柄か副題を変えたら `bun run og-image` で作り直します。

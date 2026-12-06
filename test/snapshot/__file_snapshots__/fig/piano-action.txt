@@ -1,0 +1,152 @@
+## forte
+ops 0  steps da39a3ee5e6b  all da39a3ee5e6b
+  
+return {
+  events: {
+    check: 0.1179,
+    letoff: 0.1092,
+    move: 0.0695,
+    onString: 0.001,
+    release: 0.4087,
+    repress: null,
+    reset: 0.579,
+    strikes: 1
+  },
+  frames: ["8713 chars sha 24b09133e352 \"<line class=\\\"fx-l\\\" x1=\\\"-320\\\" x2=\\\"255\\\" y1=\\\"-15.5\\\" y2=\\\"-15.5\\\"/><path class=\\\"fx\\\" d=\"", "9002 chars sha 0bb5e08ec432 \"<line class=\\\"fx-l\\\" x1=\\\"-320\\\" x2=\\\"255\\\" y1=\\\"-15.5\\\" y2=\\\"-15.5\\\"/><path class=\\\"fx\\\" d=\"", "9059 chars sha a6513f61215b \"<line class=\\\"fx-l\\\" x1=\\\"-320\\\" x2=\\\"255\\\" y1=\\\"-15.5\\\" y2=\\\"-15.5\\\"/><path class=\\\"fx\\\" d=\"", "8683 chars sha c9d06c7e41df \"<line class=\\\"fx-l\\\" x1=\\\"-320\\\" x2=\\\"255\\\" y1=\\\"-15.5\\\" y2=\\\"-15.5\\\"/><path class=\\\"fx\\\" d=\"", "8902 chars sha 98360310e559 \"<line class=\\\"fx-l\\\" x1=\\\"-320\\\" x2=\\\"255\\\" y1=\\\"-15.5\\\" y2=\\\"-15.5\\\"/><path class=\\\"fx\\\" d=\"", "11110 chars sha c40e0dc7ebd1 \"<line class=\\\"fx-l\\\" x1=\\\"-320\\\" x2=\\\"255\\\" y1=\\\"-15.5\\\" y2=\\\"-15.5\\\"/><path class=\\\"fx\\\" d=\"", "8521 chars sha 76dd22b8f174 \"<line class=\\\"fx-l\\\" x1=\\\"-320\\\" x2=\\\"255\\\" y1=\\\"-15.5\\\" y2=\\\"-15.5\\\"/><path class=\\\"fx\\\" d=\""],
+  lift: 0,
+  n: 6201,
+  narrow: "8695 chars sha 0d3cfd8b8078 \"<line class=\\\"fx-l\\\" x1=\\\"-320\\\" x2=\\\"255\\\" y1=\\\"-15.5\\\" y2=\\\"-15.5\\\"/><path class=\\\"fx\\\" d=\"",
+  px: [492.631579, 315.789474],
+  spot: {
+    id: "check",
+    kind: "part",
+    r: 11,
+    x: -227.723715,
+    y: -71.0293027
+  },
+  spots: 3,
+  stages: [
+    ["rest", 0, 0.0695],
+    ["acc", 0.0695, 0.1092],
+    ["let", 0.1092, 0.1111],
+    ["hit", 0.1111, 0.1179],
+    ["chk", 0.1179, 0.4087],
+    ["ret", 0.4087, 0.579],
+    ["rest2", 0.579, 0.62]
+  ],
+  thumbs: ["8107 chars sha 49c2ba0c4fdd \"<svg viewBox=\\\"-298 -192 270 212\\\" aria-hidden=\\\"true\\\"><g transform=\\\"scale(1,-1)\\\"><\"", "8132 chars sha fe467dc0a9ea \"<svg viewBox=\\\"-298 -192 270 212\\\" aria-hidden=\\\"true\\\"><g transform=\\\"scale(1,-1)\\\"><\"", "8136 chars sha 713444a171d6 \"<svg viewBox=\\\"-298 -192 270 212\\\" aria-hidden=\\\"true\\\"><g transform=\\\"scale(1,-1)\\\"><\"", "8138 chars sha b7e5d244b27e \"<svg viewBox=\\\"-298 -192 270 212\\\" aria-hidden=\\\"true\\\"><g transform=\\\"scale(1,-1)\\\"><\"", "8136 chars sha 1e93d9e2d2a8 \"<svg viewBox=\\\"-298 -192 270 212\\\" aria-hidden=\\\"true\\\"><g transform=\\\"scale(1,-1)\\\"><\"", "8127 chars sha 0c1c93e5a0e0 \"<svg viewBox=\\\"-298 -192 270 212\\\" aria-hidden=\\\"true\\\"><g transform=\\\"scale(1,-1)\\\"><\"", "8108 chars sha f202cbabf9a4 \"<svg viewBox=\\\"-298 -192 270 212\\\" aria-hidden=\\\"true\\\"><g transform=\\\"scale(1,-1)\\\"><\""]
+}
+
+## rep
+ops 0  steps da39a3ee5e6b  all da39a3ee5e6b
+  
+return {
+  events: {
+    check: 0.1179,
+    letoff: 0.1092,
+    move: 0.0695,
+    onString: 0.0023,
+    release: 0.2501,
+    repress: 0.2661,
+    reset: null,
+    strikes: 2
+  },
+  frames: ["8713 chars sha 24b09133e352 \"<line class=\\\"fx-l\\\" x1=\\\"-320\\\" x2=\\\"255\\\" y1=\\\"-15.5\\\" y2=\\\"-15.5\\\"/><path class=\\\"fx\\\" d=\"", "9002 chars sha 0bb5e08ec432 \"<line class=\\\"fx-l\\\" x1=\\\"-320\\\" x2=\\\"255\\\" y1=\\\"-15.5\\\" y2=\\\"-15.5\\\"/><path class=\\\"fx\\\" d=\"", "9059 chars sha a6513f61215b \"<line class=\\\"fx-l\\\" x1=\\\"-320\\\" x2=\\\"255\\\" y1=\\\"-15.5\\\" y2=\\\"-15.5\\\"/><path class=\\\"fx\\\" d=\"", "8683 chars sha c9d06c7e41df \"<line class=\\\"fx-l\\\" x1=\\\"-320\\\" x2=\\\"255\\\" y1=\\\"-15.5\\\" y2=\\\"-15.5\\\"/><path class=\\\"fx\\\" d=\"", "8901 chars sha a78a3fbf83c3 \"<line class=\\\"fx-l\\\" x1=\\\"-320\\\" x2=\\\"255\\\" y1=\\\"-15.5\\\" y2=\\\"-15.5\\\"/><path class=\\\"fx\\\" d=\"", "11006 chars sha 5b75444800c8 \"<line class=\\\"fx-l\\\" x1=\\\"-320\\\" x2=\\\"255\\\" y1=\\\"-15.5\\\" y2=\\\"-15.5\\\"/><path class=\\\"fx\\\" d=\"", "8900 chars sha 274ba06753ea \"<line class=\\\"fx-l\\\" x1=\\\"-320\\\" x2=\\\"255\\\" y1=\\\"-15.5\\\" y2=\\\"-15.5\\\"/><path class=\\\"fx\\\" d=\""],
+  lift: 3.98032892,
+  n: 5201,
+  narrow: "8695 chars sha 0d3cfd8b8078 \"<line class=\\\"fx-l\\\" x1=\\\"-320\\\" x2=\\\"255\\\" y1=\\\"-15.5\\\" y2=\\\"-15.5\\\"/><path class=\\\"fx\\\" d=\"",
+  px: [492.631579, 315.789474],
+  spot: {
+    id: "check",
+    kind: "part",
+    r: 11,
+    x: -227.723715,
+    y: -71.0293027
+  },
+  spots: 3,
+  stages: [
+    ["rest", 0, 0.0695],
+    ["acc", 0.0695, 0.1092],
+    ["let", 0.1092, 0.1111],
+    ["hit", 0.1111, 0.1179],
+    ["chk", 0.1179, 0.2501],
+    ["half", 0.2501, 0.2661],
+    ["rep", 0.2661, 0.52]
+  ],
+  thumbs: ["8107 chars sha 49c2ba0c4fdd \"<svg viewBox=\\\"-298 -192 270 212\\\" aria-hidden=\\\"true\\\"><g transform=\\\"scale(1,-1)\\\"><\"", "8132 chars sha fe467dc0a9ea \"<svg viewBox=\\\"-298 -192 270 212\\\" aria-hidden=\\\"true\\\"><g transform=\\\"scale(1,-1)\\\"><\"", "8136 chars sha 713444a171d6 \"<svg viewBox=\\\"-298 -192 270 212\\\" aria-hidden=\\\"true\\\"><g transform=\\\"scale(1,-1)\\\"><\"", "8138 chars sha b7e5d244b27e \"<svg viewBox=\\\"-298 -192 270 212\\\" aria-hidden=\\\"true\\\"><g transform=\\\"scale(1,-1)\\\"><\"", "8136 chars sha 49d37a5d55e3 \"<svg viewBox=\\\"-298 -192 270 212\\\" aria-hidden=\\\"true\\\"><g transform=\\\"scale(1,-1)\\\"><\"", "8135 chars sha 5570f4e92d84 \"<svg viewBox=\\\"-298 -192 270 212\\\" aria-hidden=\\\"true\\\"><g transform=\\\"scale(1,-1)\\\"><\"", "8135 chars sha d5457f47e869 \"<svg viewBox=\\\"-298 -192 270 212\\\" aria-hidden=\\\"true\\\"><g transform=\\\"scale(1,-1)\\\"><\""]
+}
+
+## far-string
+ops 0  steps da39a3ee5e6b  all da39a3ee5e6b
+  
+return {
+  events: {
+    check: 0.4087,
+    letoff: null,
+    move: 0.0695,
+    onString: 0,
+    release: 0.4087,
+    repress: null,
+    reset: 0.5967,
+    strikes: 0
+  },
+  frames: ["8715 chars sha 0fafa0d57432 \"<line class=\\\"fx-l\\\" x1=\\\"-320\\\" x2=\\\"255\\\" y1=\\\"-15.5\\\" y2=\\\"-15.5\\\"/><path class=\\\"fx\\\" d=\"", "8793 chars sha af82fe2f06db \"<line class=\\\"fx-l\\\" x1=\\\"-320\\\" x2=\\\"255\\\" y1=\\\"-15.5\\\" y2=\\\"-15.5\\\"/><path class=\\\"fx\\\" d=\"", "11058 chars sha 43577b7debcd \"<line class=\\\"fx-l\\\" x1=\\\"-320\\\" x2=\\\"255\\\" y1=\\\"-15.5\\\" y2=\\\"-15.5\\\"/><path class=\\\"fx\\\" d=\"", "8580 chars sha 130a01f0d27b \"<line class=\\\"fx-l\\\" x1=\\\"-320\\\" x2=\\\"255\\\" y1=\\\"-15.5\\\" y2=\\\"-15.5\\\"/><path class=\\\"fx\\\" d=\""],
+  lift: 0,
+  n: 6201,
+  narrow: "8696 chars sha c32805b58f33 \"<line class=\\\"fx-l\\\" x1=\\\"-320\\\" x2=\\\"255\\\" y1=\\\"-15.5\\\" y2=\\\"-15.5\\\"/><path class=\\\"fx\\\" d=\"",
+  px: [492.631579, 315.789474],
+  spot: {
+    id: "check",
+    kind: "part",
+    r: 11,
+    x: -226.133103,
+    y: -71.8370291
+  },
+  spots: 3,
+  stages: [
+    ["rest", 0, 0.0695],
+    ["acc", 0.0695, 0.4087],
+    ["ret", 0.4087, 0.5967],
+    ["rest2", 0.5967, 0.62]
+  ],
+  thumbs: ["8109 chars sha 5af322d03ccf \"<svg viewBox=\\\"-298 -192 270 212\\\" aria-hidden=\\\"true\\\"><g transform=\\\"scale(1,-1)\\\"><\"", "8131 chars sha 572143ec214c \"<svg viewBox=\\\"-298 -192 270 212\\\" aria-hidden=\\\"true\\\"><g transform=\\\"scale(1,-1)\\\"><\"", "8128 chars sha 05e4fc81b881 \"<svg viewBox=\\\"-298 -192 270 212\\\" aria-hidden=\\\"true\\\"><g transform=\\\"scale(1,-1)\\\"><\"", "8110 chars sha dbfdeaf7d31c \"<svg viewBox=\\\"-298 -192 270 212\\\" aria-hidden=\\\"true\\\"><g transform=\\\"scale(1,-1)\\\"><\""]
+}
+
+## weak-spring
+ops 0  steps da39a3ee5e6b  all da39a3ee5e6b
+  
+return {
+  events: {
+    check: 0.1179,
+    letoff: 0.1092,
+    move: 0.0695,
+    onString: 0.001,
+    release: 0.2501,
+    repress: 0.2661,
+    reset: null,
+    strikes: 1
+  },
+  frames: ["8713 chars sha 6742659de743 \"<line class=\\\"fx-l\\\" x1=\\\"-320\\\" x2=\\\"255\\\" y1=\\\"-15.5\\\" y2=\\\"-15.5\\\"/><path class=\\\"fx\\\" d=\"", "9004 chars sha b0b463de63b3 \"<line class=\\\"fx-l\\\" x1=\\\"-320\\\" x2=\\\"255\\\" y1=\\\"-15.5\\\" y2=\\\"-15.5\\\"/><path class=\\\"fx\\\" d=\"", "9057 chars sha bdf46e284f63 \"<line class=\\\"fx-l\\\" x1=\\\"-320\\\" x2=\\\"255\\\" y1=\\\"-15.5\\\" y2=\\\"-15.5\\\"/><path class=\\\"fx\\\" d=\"", "8626 chars sha da4431ab4a96 \"<line class=\\\"fx-l\\\" x1=\\\"-320\\\" x2=\\\"255\\\" y1=\\\"-15.5\\\" y2=\\\"-15.5\\\"/><path class=\\\"fx\\\" d=\"", "8902 chars sha 149e71d1762c \"<line class=\\\"fx-l\\\" x1=\\\"-320\\\" x2=\\\"255\\\" y1=\\\"-15.5\\\" y2=\\\"-15.5\\\"/><path class=\\\"fx\\\" d=\"", "11061 chars sha fa3ed25c0590 \"<line class=\\\"fx-l\\\" x1=\\\"-320\\\" x2=\\\"255\\\" y1=\\\"-15.5\\\" y2=\\\"-15.5\\\"/><path class=\\\"fx\\\" d=\"", "8904 chars sha b8d3fdd5cdd8 \"<line class=\\\"fx-l\\\" x1=\\\"-320\\\" x2=\\\"255\\\" y1=\\\"-15.5\\\" y2=\\\"-15.5\\\"/><path class=\\\"fx\\\" d=\""],
+  lift: 3.78232204,
+  n: 5201,
+  narrow: "8695 chars sha a069c3024017 \"<line class=\\\"fx-l\\\" x1=\\\"-320\\\" x2=\\\"255\\\" y1=\\\"-15.5\\\" y2=\\\"-15.5\\\"/><path class=\\\"fx\\\" d=\"",
+  px: [492.631579, 315.789474],
+  spot: {
+    id: "check",
+    kind: "part",
+    r: 11,
+    x: -227.723719,
+    y: -71.029283
+  },
+  spots: 3,
+  stages: [
+    ["rest", 0, 0.0695],
+    ["acc", 0.0695, 0.1092],
+    ["let", 0.1092, 0.1111],
+    ["hit", 0.1111, 0.1179],
+    ["chk", 0.1179, 0.2501],
+    ["half", 0.2501, 0.2661],
+    ["fail", 0.2661, 0.52]
+  ],
+  thumbs: ["8107 chars sha 7f063ee49042 \"<svg viewBox=\\\"-298 -192 270 212\\\" aria-hidden=\\\"true\\\"><g transform=\\\"scale(1,-1)\\\"><\"", "8131 chars sha 58d86be93273 \"<svg viewBox=\\\"-298 -192 270 212\\\" aria-hidden=\\\"true\\\"><g transform=\\\"scale(1,-1)\\\"><\"", "8137 chars sha d332dbea054b \"<svg viewBox=\\\"-298 -192 270 212\\\" aria-hidden=\\\"true\\\"><g transform=\\\"scale(1,-1)\\\"><\"", "8137 chars sha b932d880fbe8 \"<svg viewBox=\\\"-298 -192 270 212\\\" aria-hidden=\\\"true\\\"><g transform=\\\"scale(1,-1)\\\"><\"", "8136 chars sha c58625cabb50 \"<svg viewBox=\\\"-298 -192 270 212\\\" aria-hidden=\\\"true\\\"><g transform=\\\"scale(1,-1)\\\"><\"", "8133 chars sha ee5342501027 \"<svg viewBox=\\\"-298 -192 270 212\\\" aria-hidden=\\\"true\\\"><g transform=\\\"scale(1,-1)\\\"><\"", "8137 chars sha a3e97a4125af \"<svg viewBox=\\\"-298 -192 270 212\\\" aria-hidden=\\\"true\\\"><g transform=\\\"scale(1,-1)\\\"><\""]
+}
