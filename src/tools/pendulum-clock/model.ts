@@ -5,6 +5,7 @@
  * 実際の速さ以下では歯と爪の接触まで解き（live）、早送りでは表の振り角と周期で進める（avg）
  */
 import { epochNow } from '../../lib/clock';
+import { lcgAnsiC32Step } from '../../lib/rng';
 import { DEG, D as ED, R as ER, ESC_DT, EscSim, type EscType, PEND, PITCH, TAU, TYPES } from './esc';
 import { RAW, type RawTable, type Row } from './tables';
 
@@ -651,7 +652,7 @@ export class Clock {
     }
     let x = (seed & 0xffff) + 7;
     const rnd = () => {
-        x = (x * 1103515245 + 12345) >>> 0;
+        x = lcgAnsiC32Step(x);
         return x / 4294967296;
       },
       comp: [number, number, number][] = [];

@@ -3,6 +3,7 @@
  * スイッチの音（1〜3 kHz）も響くよう、高い音を残す。
  * 値は聞いて決めたもので、実測ではない
  */
+import { lcgNr } from '../../lib/rng';
 export type EchoKind = 'off' | 'ground' | 'tunnel';
 
 interface EchoSpec {
@@ -39,11 +40,8 @@ export const MOTOR_MIX: Record<MotorEcho, { dry: number; wet: number }> = {
 
 /** 繰り返しても同じになる乱数 */
 const noiseFrom = (seed: number) => {
-  let s = seed >>> 0;
-  return (): number => {
-    s = (s * 1664525 + 1013904223) >>> 0;
-    return (s / 4294967296) * 2 - 1;
-  };
+  const r = lcgNr(seed);
+  return (): number => r() * 2 - 1;
 };
 
 /** 1 チャンネル分。全体のエネルギーを 1 にそろえる */

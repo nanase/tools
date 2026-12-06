@@ -12,6 +12,7 @@ import { fmt, fmtR, minus, plain, ro } from '../../lib/format';
 import { onPick, pickAct } from '../../lib/gesture';
 import { fx, RM } from '../../lib/motion';
 import { ParamGroup } from '../../lib/param';
+import { random } from '../../lib/rng';
 import { DV } from '../../lib/scope';
 import { store, stored } from '../../lib/store';
 import { initToolPage } from '../../lib/tool-page';
@@ -94,7 +95,7 @@ let ver = 0;
 /** 条件を作り直す（次のフレームで） */
 let dirty = true;
 const audio = new NoiseAudio();
-const seed = () => Math.floor(Math.random() * 2 ** 32);
+const seed = () => Math.floor(random() * 2 ** 32);
 
 /* ---------- 入力 ---------- */
 /* 音量の行は FM 音源と同じで、既定値だけ変える */

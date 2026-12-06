@@ -3,6 +3,7 @@
  * エネルギー法の振り上げ、離散時間の制御（制御周期・エンコーダの量子化・雑音・速度の推定・入力の飽和）、
  * 整定時間などの測定
  */
+import { gaussOneMinus, mulberry32 } from '../../lib/rng';
 import { acker, type C, eig, lqr, type Mat } from './linalg';
 import { type Drive, driveOf, forceOf, G, impulse, linearize, type Plant, pendEnergy, railStop, rk4 } from './model';
 
@@ -152,18 +153,8 @@ function pidPoles(A: Mat, B: number[], c: Ctrl): C[] {
 /* ---------- 乱数 ---------- */
 /** 再現できる乱数（mulberry32）と正規分布 */
 export function rng(seed: number): { u: () => number; n: () => number } {
-  let a = seed >>> 0;
-  const u = () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-  return {
-    u,
-    n: () => Math.sqrt(-2 * Math.log(1 - u())) * Math.cos(2 * Math.PI * u()),
-  };
+  const u = mulberry32(seed);
+  return { u, n: () => gaussOneMinus(u) };
 }
 
 /* ---------- 速度の推定 ---------- */

@@ -8,6 +8,7 @@ import { perfNow } from '../../lib/clock';
 import { $, $$ } from '../../lib/dom';
 import { initFullscreen } from '../../lib/fullscreen';
 import { ParamGroup } from '../../lib/param';
+import { random } from '../../lib/rng';
 import { store, stored } from '../../lib/store';
 import { initToolPage } from '../../lib/tool-page';
 import { weight } from './color';
@@ -140,10 +141,10 @@ function pass(budget: number): void {
     X = (x: number) => (x * view.S + view.cssW / 2) * view.dpr,
     Y = (y: number) => (y * view.S + view.cssH / 2) * view.dpr;
   do {
-    const rays = srcs.flatMap((o) => emit(o, N, k, Math.random, weight));
+    const rays = srcs.flatMap((o) => emit(o, N, k, random, weight));
     trace(rays, edges, {
       partial,
-      rand: Math.random,
+      rand: random,
       seg: (r, x1, y1) => light.line(X(r.x), Y(r.y), X(x1), Y(y1), r.w, r.I, hw),
       screen: (e, s, r) => light.screen(e, s, r.w, r.I),
     });

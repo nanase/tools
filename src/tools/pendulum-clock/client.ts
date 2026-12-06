@@ -11,6 +11,7 @@ import { initFullscreen } from '../../lib/fullscreen';
 import { activates } from '../../lib/gesture';
 import { ParamGroup } from '../../lib/param';
 import { handheld } from '../../lib/pause';
+import { lcgAnsiC32Step } from '../../lib/rng';
 import { forget, store, stored } from '../../lib/store';
 import { initToolPage } from '../../lib/tool-page';
 import { BOX, type Colors, drawDial, drawFront, drawSection, hitAt, minutesOf, readColors, viewOf } from './fig';
@@ -529,7 +530,7 @@ function startSound(): void {
       d = nb.getChannelData(0);
     let x = 21;
     for (let i = 0; i < n; i++) {
-      x = (x * 1103515245 + 12345) >>> 0;
+      x = lcgAnsiC32Step(x);
       d[i] = (x / 4294967296) * 2 - 1;
     }
     const src = ac.createBufferSource(),

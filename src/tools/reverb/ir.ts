@@ -7,6 +7,7 @@
  * 解析: Schroeder の逆向き積分で減衰曲線を出し、EDT・T20・T30・C80・D50 を求める（ISO 3382-1 の定義）
  */
 import { Reverb } from '../../lib/reverb';
+import { gaussEps300, mulberry32 } from '../../lib/rng';
 import { fft, type Plan, plan } from '../spectrum/fft';
 import { type Images, images } from './image';
 import { acoustics, BANDS, C0, dist, NB, type Room } from './room';
@@ -144,15 +145,8 @@ export function splitBands(x: ArrayLike<number>, fs: number, w = bandWeight): Fl
 
 /** 再現できる乱数（mulberry32）。正規分布は Box–Muller */
 export function gauss(seed: number): () => number {
-  let a = seed >>> 0;
-  const u = () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-  return () => Math.sqrt(-2 * Math.log(u() + 1e-300)) * Math.cos(2 * Math.PI * u());
+  const u = mulberry32(seed);
+  return () => gaussEps300(u);
 }
 
 /* ---------- 合成 ---------- */

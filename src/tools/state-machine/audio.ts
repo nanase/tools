@@ -3,6 +3,7 @@
  * 「音」は初めから入で、ページで最初に何か操作した時点（unlockSound）で AudioContext を作って鳴り始める。
  * それまでと、「音」を切っている間は何もしない
  */
+import { random } from '../../lib/rng';
 
 let ctx: AudioContext | null = null;
 let out: GainNode | null = null;
@@ -76,7 +77,7 @@ function noise(
   const t = a.currentTime + at,
     b = a.createBuffer(1, Math.floor(a.sampleRate * dur), a.sampleRate),
     d = b.getChannelData(0);
-  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  for (let i = 0; i < d.length; i++) d[i] = random() * 2 - 1;
   const src = a.createBufferSource(),
     fl = a.createBiquadFilter(),
     g = a.createGain();
@@ -97,7 +98,7 @@ function thud(at = 0, vol = 0.35): void {
     len = 0.18,
     b = a.createBuffer(1, Math.floor(a.sampleRate * len), a.sampleRate),
     d = b.getChannelData(0);
-  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (a.sampleRate * 0.03));
+  for (let i = 0; i < d.length; i++) d[i] = (random() * 2 - 1) * Math.exp(-i / (a.sampleRate * 0.03));
   const src = a.createBufferSource(),
     f = a.createBiquadFilter(),
     g = a.createGain();

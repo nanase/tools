@@ -2,6 +2,7 @@
  * 映像のテクスチャ: 道路（256 × 256）と 2 種の木（64 × 64、透明の地）。画素を式で決め、ミップマップの組にする。
  * DOM に依存しない
  */
+import { lcgAnsiC31Step } from '../../lib/rng';
 import { ROAD_L, ROAD_W } from './drive';
 import { mipChain, TS } from './filter';
 
@@ -17,7 +18,7 @@ function make(size: number, alpha: boolean, fn: (x: number, y: number) => RGBA):
 function rng(seed: number): () => number {
   let s = seed;
   return () => {
-    s = (s * 1103515245 + 12345) & 0x7fffffff;
+    s = lcgAnsiC31Step(s);
     return (s % 1000) / 1000;
   };
 }

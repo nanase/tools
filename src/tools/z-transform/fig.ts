@@ -1,4 +1,5 @@
 /* z 変換のページの図（SVG）と音の部品 */
+import { lcgAnsiC31Step } from '../../lib/rng';
 
 /** 複素数 [実部, 虚部] */
 export type C = [number, number];
@@ -422,7 +423,7 @@ export function noise(n: number, seed = 7): Float32Array<ArrayBuffer> {
   const x = new Float32Array(n);
   let s = seed;
   for (let i = 0; i < n; i++) {
-    s = (s * 1103515245 + 12345) & 0x7fffffff;
+    s = lcgAnsiC31Step(s);
     x[i] = s / 0x3fffffff - 1;
   }
   return x;

@@ -3,6 +3,7 @@
  * ホワイトノイズか鋸歯状波を作り、点ごとの因子（零点は分子、極は分母の 1 次・2 次式）を縦続に掛ける。
  * 係数は点の id ごとに持ち、新しい値へ時定数 10 ms で近づける（点を動かしている間も音を途切れさせない）
  */
+import { xorshift32Step } from '../../lib/rng';
 
 /* AudioWorkletGlobalScope の名前（TypeScript の DOM の型にはない） */
 declare const sampleRate: number;
@@ -86,11 +87,7 @@ registerProcessor(
 
     /** 一様乱数 −1 … 1（xorshift32） */
     private rnd(): number {
-      let s = this.seed;
-      s ^= s << 13;
-      s ^= s >>> 17;
-      s ^= s << 5;
-      this.seed = s >>> 0;
+      this.seed = xorshift32Step(this.seed) >>> 0;
       return this.seed / 0x80000000 - 1;
     }
 

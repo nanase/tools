@@ -4,23 +4,14 @@
  * 中段: 階調・市松・ゾーンプレート・ごま塩ノイズ
  * 下段: 文字（呼び出し側で描く）・ガウスノイズ・細い円・向きの違う縞
  */
+import { gaussOneMinus, mulberry32 as rng } from '../../lib/rng';
+
 const T = 64;
 export const CHART_W = 4 * T;
 export const CHART_H = 3 * T;
 /** 区画の幅。文字の区画（左下）は呼び出し側が TILE × TILE の明るさを渡す */
 export const TILE = T;
 
-/** 決まった種の乱数（mulberry32） */
-function rng(seed: number): () => number {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 /** 4 × 4 の副画素で塗る割合（縁をなめらかに） */
 function cover(inside: (x: number, y: number) => boolean, x: number, y: number): number {
   let n = 0;
@@ -116,7 +107,7 @@ const TILES: ((x: number, y: number) => number)[][] = [
       for (let y = 0; y < T; y++)
         for (let x = 0; x < T; x++) {
           const d = (x + 0.5 - 32) ** 2 + (y + 0.5 - 32) ** 2 < 18 * 18 ? 0.75 : 0.3;
-          const g = Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(2 * Math.PI * r());
+          const g = gaussOneMinus(r);
           v[y * T + x] = Math.min(1, Math.max(0, d + 0.1 * g));
         }
       return (x: number, y: number) => v[y * T + x];

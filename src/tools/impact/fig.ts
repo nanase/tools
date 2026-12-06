@@ -2,6 +2,7 @@
  * 断面の図。天体は実際の円で描き、計算の範囲の中は岩の粒子をつないでなめらかに描く。飛ぶ物は粒で描く。
  * 引いていくと天体全体が見え、さらに引くと飛び去る物まで追える。テーマに依らず同じ色で描く
  */
+import { lcgNr } from '../../lib/rng';
 import { BODIES, type BodyKey, type TargetKey } from './model';
 import { fmtLen } from './params';
 import { type Run, smooth } from './run';
@@ -151,11 +152,10 @@ function particleColors(run: Run): Float32Array {
   if (!I) return new Float32Array(0);
   const pal = PALS[run.c.tgt],
     col = new Float32Array(I.n * 3);
-  let seed = 7;
+  const rnd = lcgNr(7);
   for (let p = 0; p < I.n; p++) {
-    seed = (seed * 1664525 + 1013904223) >>> 0;
     const c = I.band[p] === 8 ? IMPACTOR : pal[I.band[p]],
-      j = 1 + (seed / 4294967296 - 0.5) * 0.09;
+      j = 1 + (rnd() - 0.5) * 0.09;
     col[p * 3] = c[0] * j;
     col[p * 3 + 1] = c[1] * j;
     col[p * 3 + 2] = c[2] * j;

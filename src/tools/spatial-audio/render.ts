@@ -6,6 +6,7 @@
  * その後の残響は 8 本の遅延線のフィードバック網（Jot・Chaigne 1991）で作り、左右で別の組み合わせを出す
  */
 import { AirFilter, airPole } from '../../lib/air';
+import { random } from '../../lib/rng';
 import {
   CS,
   type Cues,
@@ -221,7 +222,7 @@ export class Binaural {
         this.voices.push({
           key: sp.key,
           sound: sp.sound,
-          pos: Math.floor(Math.random() * len0),
+          pos: Math.floor(random() * len0),
           ring: new Float32Array(RING),
           w: 0,
           paths: new Map(),

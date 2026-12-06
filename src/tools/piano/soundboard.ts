@@ -8,6 +8,7 @@
  * 一様な板なら一致周波数（約 2 kHz）より上で効率よく放射するはずの音が、縁の近くからしか出ない。
  * モードの和には、駒の近くの板が共鳴によらずに直接放射する音（directPressure）を足す
  */
+import { gaussEps12 } from '../../lib/rng';
 import { C, type Cx, rng } from '../guitar/body';
 import { AIR } from './strings';
 
@@ -107,7 +108,7 @@ export interface Board {
   modes: BoardMode[];
 }
 
-const gauss = (r: () => number) => Math.sqrt(-2 * Math.log(r() + 1e-12)) * Math.cos(2 * Math.PI * r());
+const gauss = gaussEps12;
 
 /** 平均の駆動点アドミタンスの実部 [s/kg] */
 export const yMeanOf = (b: Board, f: number): number => (KAPPA * b.yInf) / Math.sqrt(1 + (f / FB) ** 2);

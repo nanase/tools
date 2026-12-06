@@ -3,6 +3,7 @@
  * 点像の畳み込みで、点像は視野のどこでも同じとみなす。光源は空の上の角度で置き、カメラの画素 s 個ずつを
  * 1 画素にまとめた格子（以下「格子」）で標本にして、FFT で畳み込む
  */
+import { mulberry32 } from '../../lib/rng';
 import { fft2d } from './fft2';
 
 /** 星 1 つ: 位置（rad、光軸から。y は下が正）、明るさ（主星を 1）、色温度（K） */
@@ -31,16 +32,7 @@ export type Plane =
   | { kind: 'raster'; w: number; h: number; a: Float32Array; u0: number; v0: number; du: number };
 
 /** 決まった種から作る乱数（0〜1） */
-export function rng(seed: number): () => number {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
+export const rng = mulberry32;
 
 const RAD_AS = Math.PI / 180 / 3600;
 
