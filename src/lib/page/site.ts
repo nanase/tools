@@ -7,8 +7,6 @@ import { $, $$, foldKey } from '../ui/dom';
 import { FADE_IN, FADE_OUT, fx, POP_IN, POP_OUT, RM } from '../ui/motion';
 import { wavePath } from './logo';
 
-const root = document.documentElement;
-
 /* ---------- 配色 ---------- */
 /** 固定した配色。null は端末の設定に合わせる */
 type Pin = 'light' | 'dark' | null;
@@ -28,6 +26,7 @@ const save = (v: Pin) => {
  * 見た目は CSS が data-theme で決めるので、ここでは data-theme と読み上げ用の状態だけを更新する
  */
 function initTheme(): void {
+  const root = document.documentElement;
   const sys = $('#themeSys'),
     sw = $('#themeSw');
   const dark = matchMedia('(prefers-color-scheme: dark)');

@@ -94,6 +94,33 @@ describe('設定の保存', () => {
     expect(ls.getItem(KEY)).toBeNull();
   });
 
+  it('import しただけでは保存を読まず、pagehide も登録しない。初めて使うときに 1 度だけ行う', async () => {
+    const ls = new Mem();
+    ls.setItem(KEY, JSON.stringify({ 'p:r1': 4700 }));
+    const get = vi.spyOn(ls, 'getItem'),
+      on = vi.fn();
+    vi.stubGlobal('location', { pathname: PATH, reload: vi.fn() });
+    vi.stubGlobal('localStorage', ls);
+    vi.stubGlobal('addEventListener', on);
+    vi.resetModules();
+    const m = await import('../../src/lib/page/store');
+    expect(get).not.toHaveBeenCalled();
+    expect(on).not.toHaveBeenCalled();
+    expect(m.stored('p:r1')).toBe(4700);
+    m.store('p:r2', 1);
+    expect(get).toHaveBeenCalledOnce();
+    expect(on).toHaveBeenCalledOnce();
+    expect(on).toHaveBeenCalledWith('pagehide', expect.any(Function));
+  });
+
+  it('location の無い Node でも import でき、保存せずに動く', async () => {
+    vi.resetModules();
+    const m = await import('../../src/lib/page/store');
+    m.store('p:r1', 1);
+    expect(m.stored('p:r1')).toBeUndefined();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
   it('localStorage を使えない環境でも例外を出さない', async () => {
     const { m, ls } = await open();
     vi.spyOn(ls, 'setItem').mockImplementation(() => {
