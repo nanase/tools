@@ -5,8 +5,7 @@
  * 環の表は決まった式で作った 4000 点の合成値。探索は刻みを粗くして区間を短くする。
  * 対象外: params（選択肢の定数）・client・描画
  */
-import { Ephem, planetState, slowAt } from '../../../src/lib/planet/ephem';
-import { logR, type OrbitSatOpt, orbitSat, TILT, tiltChart, tiltYear } from '../../../src/tools/saturn/figs';
+
 import {
   GM_SAT,
   INNER,
@@ -20,9 +19,11 @@ import {
   SATURN_MODEL,
   saturnMag,
   w3,
-} from '../../../src/tools/saturn/model';
+} from '../../../src/lib/planet/bodies/saturn/model';
+import { R0, R1, RING_N, ringLight, ringSurge, ringTau, tauOf } from '../../../src/lib/planet/bodies/saturn/rings';
+import { Ephem, planetState, slowAt } from '../../../src/lib/planet/ephem';
+import { logR, type OrbitSatOpt, orbitSat, TILT, tiltChart, tiltYear } from '../../../src/tools/saturn/figs';
 import { PHOEBE } from '../../../src/tools/saturn/phoebe';
-import { R0, R1, RING_N, ringLight, ringSurge, ringTau, tauOf } from '../../../src/tools/saturn/rings';
 import { crossings, findPasses, type TiltPoint, tiltAt, widest } from '../../../src/tools/saturn/season';
 import { roundNums, type Scenes, str } from '../support';
 

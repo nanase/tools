@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { CATALOG, LC, LD, LF, model, nAt, SPECTRAL, sellmeier } from '../src/lib/optics/glass';
+import { SPEC_NM, SPEC_RGB } from '../src/lib/optics/light';
 import { distortion, dof, halfAngle, illum, pupilTable, spot } from '../src/tools/lens/analysis';
-import { CATALOG, LC, LD, LF, model, nAt, SPECTRAL, sellmeier } from '../src/tools/lens/glass';
 import { LENSES, lensOf } from '../src/tools/lens/lenses';
-import { SPEC_NM, SPEC_RGB } from '../src/tools/lens/light';
 import {
   build,
   cardinal,

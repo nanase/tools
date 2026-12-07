@@ -9,15 +9,15 @@
  * - 外側の衛星: 2015-01-01 から 180 日おきの土星中心の状態（ICRF、km と km/日）を持つ。位置は 100 km、速度は 10 km/日 に丸める。
  *   間は両端の状態から 2 体で進めて混ぜる（src/lib/planet/moons.ts）。取得は 90 日おきで、間の時点で差を測って表示する
  * - 環のすぐ外の 15 個: 周期が短く 2 体では追えないので、土星の赤道の面の円軌道（半径と平均運動）を当てはめ、値を表示する。
- *   src/tools/saturn/model.ts の INNER に写す
+ *   src/lib/planet/bodies/saturn/model.ts の INNER に写す
  * - フェーベ: 軌道の図で 1900〜2100 年に出すので、1460 日おきの状態を src/tools/saturn/phoebe.ts に書く
  * - 名前と群: ウィキペディア日本語版「土星の衛星」の一覧（版を固定）。一覧にない衛星の群は軌道から決める
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { pole } from '../src/lib/planet/bodies/saturn/model';
 import { tablePos } from '../src/lib/planet/moons';
-import { pole } from '../src/tools/saturn/model';
 
 const HZ = 'https://ssd.jpl.nasa.gov/api/horizons.api?';
 const WIKI =

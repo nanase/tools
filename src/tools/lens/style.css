@@ -81,7 +81,7 @@
 .ls-ideal-h{fill:var(--screen-ink)}
 .ls-sen{stroke:var(--ink);stroke-width:3}
 .ls-sen-i{stroke:var(--ink);stroke-width:2;opacity:.6}
-/* 光（light.ts が canvas に描く）。SVG のレンズ・絞り・文字はその上に重ねる */
+/* 光（lib/optics/light.ts が canvas に描く）。SVG のレンズ・絞り・文字はその上に重ねる */
 .lsw{position:relative}
 .lsw canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
 .lsw svg{position:relative}

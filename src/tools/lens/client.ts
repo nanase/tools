@@ -3,6 +3,8 @@
  */
 
 import { fmtR } from '@lib/num/format';
+import { LD } from '@lib/optics/glass';
+import { drawLight, type Light } from '@lib/optics/light';
 import { store, stored } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
@@ -12,9 +14,7 @@ import { ParamGroup } from '@lib/ui/param';
 import type { ParamPatch } from '@lib/ui/param-def';
 import { reserveHeight } from '@lib/ui/reserve';
 import { distortion, dof, halfAngle, illum, type PupilTable, pupilTable, spot } from './analysis';
-import { LD } from './glass';
 import { LENSES, type LensId, lensOf, type Rx } from './lenses';
-import { drawLight, type Light } from './light';
 import {
   aimChief,
   build,

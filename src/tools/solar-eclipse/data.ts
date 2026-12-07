@@ -3,9 +3,10 @@
  *
  * どれも初めて要るときに読み、読んだものは覚えておく
  */
+
+import type { Rings } from '@lib/geo/land';
 import type { Entry } from './catalog';
 import type { Elements } from './elements';
-import type { Rings } from './land';
 import { centuryOf, type Packed, unpack } from './pack';
 
 export interface Eclipse {

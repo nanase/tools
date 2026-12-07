@@ -8,7 +8,7 @@ export const SRCS = [
   ['file', 'ファイル', 'この端末の画像ファイル'],
 ] as const;
 
-/** 見本の画像（samples.ts の SAMPLES と同じ順） */
+/** 見本の画像（lib/imgfmt/png/samples の SAMPLES と同じ順） */
 export const SAMPLE_CHOICES = [
   ['chart', '試験図', '6 段の帯。上から Sub・Up・Paeth・Average・None が効く段と、一致が効く繰り返しの段'],
   ['photo', '写真風', '滑らかな空と山にわずかな雑音。PNG が苦手な画像'],

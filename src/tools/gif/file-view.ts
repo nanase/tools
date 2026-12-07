@@ -1,6 +1,6 @@
 /** ファイルの項目: 区画の帯・16 進ダンプ・LZW のバイトの中の符号の境 */
 
-import { byteCells } from '@lib/imgfmt/bits';
+import { byteCells, hex2 } from '@lib/imgfmt/bits';
 import { HexView } from '@lib/imgfmt/hexdump';
 import { $ } from '@lib/ui/dom';
 import { BLOCK_NAME, BLOCK_SHORT, blockAt, blockInfo, dataIndex, fileRanges, frameView, type Model } from './model';
@@ -38,7 +38,7 @@ function drawBits(m: Model, fi: number, di: number): string {
       cell += `<span class="${o === head ? 'on' : o % 2 ? 'a' : 'b'}">${c.v}</span>`;
     }
     const by = row[0].p >> 3;
-    h += `<div class="gf-by">${cell}<small>${d[by].toString(16).toUpperCase().padStart(2, '0')}</small></div>`;
+    h += `<div class="gf-by">${cell}<small>${hex2(d[by])}</small></div>`;
   }
   $('#bitv').innerHTML = h;
   return `符号 ${t.code[head]} · ${t.width[head]} ビット`;

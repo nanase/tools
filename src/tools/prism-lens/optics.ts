@@ -2,7 +2,7 @@
  * プリズムとレンズのページの光の計算。平面（上から見た断面）の幾何光学で、光線を部品の面ごとに屈折・反射させる。
  * 長さの単位は 0.1 mm（図の 1 単位）、波長は nm。DOM に依らない
  */
-import { CATALOG, type Sellmeier, sellmeier } from '../lens/glass';
+import { CATALOG, type Sellmeier, sellmeier } from '@lib/optics/glass';
 
 /* ---------- 材質 ---------- */
 export type MatKey = 'bk7' | 'sf11' | 'acr' | 'water' | 'dia';

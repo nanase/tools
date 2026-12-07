@@ -5,8 +5,8 @@
  * 地図の明るさは太陽の光の量そのもので、テーマに依らない
  */
 import { observerXYZ } from '@lib/astro/earth';
-import { D2R, type Projection, unwrap } from './geo';
-import { isLand, type LandMask, type Rings, ringsPath } from './land';
+import { isLand, type LandMask, type Rings, ringsPath } from '@lib/geo/land';
+import { D2R, type Projection, unwrap } from '@lib/geo/projection';
 import { type FluxLUT, fluxAt } from './shade';
 
 export type RGB = [number, number, number];

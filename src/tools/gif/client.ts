@@ -4,11 +4,12 @@
  */
 
 import { bindFileInput, loadImage, saveBytes } from '@lib/imgfmt/file';
+import { decodeLzw } from '@lib/imgfmt/gif/lzw';
+import { toRgba } from '@lib/imgfmt/gif/quant';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
 import { drawFile } from './file-view';
-import { decodeLzw } from './lzw';
 import { type Dir, drawLzw } from './lzw-view';
 import {
   type Fail,
@@ -22,7 +23,6 @@ import {
   progressive,
 } from './model';
 import { CHAPTERS, MAX_SIDE } from './params';
-import { toRgba } from './quant';
 import { SOFT_H, SOFT_W, SPRITE_H, SPRITE_W, STRIPE_H, STRIPE_W, soft, sprite, stripes } from './samples';
 import { Track } from './track';
 

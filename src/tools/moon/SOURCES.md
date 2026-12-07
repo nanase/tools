@@ -61,7 +61,7 @@ SVS の[ヘルプ](https://svs.gsfc.nasa.gov/help/)の原文（抜粋）:
 
 - 高さと同じ範囲・画素数（1600×1440）にした
 - sRGB を線形の光の強さに直し、画素の重なりの面積で平均（箱フィルタ）してから、8 ビットの sRGB に丸めた
-- このリポジトリの JPEG 符号器（[src/tools/jpeg/encoder.ts](../jpeg/encoder.ts)）で、ベースライン・品質 85・4:2:0・ハフマン表は出現回数から作る、で JPEG にした
+- このリポジトリの JPEG 符号器（[src/lib/imgfmt/jpeg/encoder.ts](../../lib/imgfmt/jpeg/encoder.ts)）で、ベースライン・品質 85・4:2:0・ハフマン表は出現回数から作る、で JPEG にした
 
 ## 地名
 

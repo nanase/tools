@@ -89,6 +89,7 @@ import { fmt, fmtR, minus, mqty, parts, plain, ro } from '../../../src/lib/num/f
 import { parse, type Unit } from '../../../src/lib/num/parse';
 import { mulberry32 } from '../../../src/lib/num/rng';
 import { wavePath } from '../../../src/lib/page/logo';
+import { GM_JUP, INNER, innerPos, JUPITER_MODEL, MOONS } from '../../../src/lib/planet/bodies/jupiter/model';
 import { cmFromNodeOfDate, Ephem, graphic, planetState, subPoint, toBody } from '../../../src/lib/planet/ephem';
 import {
   findMutual,
@@ -134,7 +135,6 @@ import {
   stepField,
   toDateTime,
 } from '../../../src/lib/ui/date-picker-core';
-import { GM_JUP, INNER, innerPos, JUPITER_MODEL, MOONS } from '../../../src/tools/jupiter/model';
 import { smfBytes } from '../../smf-bytes';
 import type { Scenes } from '../support';
 

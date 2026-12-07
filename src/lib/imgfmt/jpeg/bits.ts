@@ -1,6 +1,7 @@
 /**
  * バイト列とビット列の読み書き。符号化したデータの中の 0xFF の後には 0x00 を挟む（T.81 F.1.2.3 のバイトスタッフィング）
  */
+import { grow } from '../grow';
 
 /** 伸びるバイト列 */
 export class ByteWriter {
@@ -8,12 +9,7 @@ export class ByteWriter {
   n = 0;
 
   private room(k: number): void {
-    if (this.n + k <= this.buf.length) return;
-    let m = this.buf.length * 2;
-    while (m < this.n + k) m *= 2;
-    const b = new Uint8Array(m);
-    b.set(this.buf.subarray(0, this.n));
-    this.buf = b;
+    this.buf = grow(this.buf, this.n, k);
   }
   byte(v: number): void {
     this.room(1);

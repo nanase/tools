@@ -4,16 +4,16 @@
  * 夏時間を使わないときは、現地をその年の標準時で数える
  */
 
+import type { Rings } from '@lib/geo/land';
+import { type Place, SitePicker, TOKYO } from '@lib/geo/site';
 import { epochNow, perfNow } from '@lib/num/clock';
 import { store, stored } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
-import { type Place, SitePicker, TOKYO } from '@lib/planet/site';
-import { PanZoom } from '@lib/planet/zoom';
 import { Choice } from '@lib/ui/choice';
 import { DatePicker } from '@lib/ui/date-picker';
 import { $ } from '@lib/ui/dom';
 import { bindRepeat } from '@lib/ui/repeat';
-import type { Rings } from '../solar-eclipse/land';
+import { PanZoom } from '@lib/ui/zoom';
 import { type Day, dayOf } from './day';
 import { boundView, coastPath, drawMap, lonLatAt } from './map';
 import type { Disp, Dst, Speed } from './params';

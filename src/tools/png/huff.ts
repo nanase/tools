@@ -2,19 +2,18 @@
  * ハフマン表: ブロックごとの記号の符号の長さ。縦軸は符号の長さ [ビット]、横軸は記号
  * （文字 0〜255・終わり 256・一致の長さ 257〜285、または距離の符号 0〜29）。棒に指を乗せると、出た回数と符号を出す
  */
-import { bitStr } from '@lib/imgfmt/bits';
+import { bitStr, hex2 } from '@lib/imgfmt/bits';
+import { canonicalCodes } from '@lib/imgfmt/png/huffman';
+import { LEN_BASE, LEN_EXTRA } from '@lib/imgfmt/png/tables';
+import { TK_END, TK_LIT, TK_MATCH } from '@lib/imgfmt/png/trace';
 import { reserveHeight } from '@lib/ui/reserve';
-import { canonicalCodes } from './huffman';
 import type { Model } from './model';
-import { LEN_BASE, LEN_EXTRA } from './tables';
-import { TK_END, TK_LIT, TK_MATCH } from './trace';
 
 const X0 = 56,
   X1 = 990,
   Y0 = 210,
   Y1 = 14;
 const cnt = (v: number): string => v.toLocaleString('en');
-const h2 = (v: number): string => v.toString(16).toUpperCase().padStart(2, '0');
 /** 凡例（l: 文字・長さ、d: 距離） */
 const LEG = {
   l: '<span class="leg"><i style="background:var(--lit)"></i>文字<i style="background:var(--ink)"></i>終わり<i style="background:var(--mat)"></i>一致の長さ · 多く出る記号ほど短い符号</span>',
@@ -106,7 +105,7 @@ export class Huff {
     }
     let nm: string;
     if (this.tab === 'd') nm = `距離の符号 ${i}`;
-    else if (i < 256) nm = `文字 ${h2(i)}`;
+    else if (i < 256) nm = `文字 ${hex2(i)}`;
     else if (i === 256) nm = '終わり 256';
     else {
       const a = LEN_BASE[i - 257],

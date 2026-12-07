@@ -1,14 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { xorshift32 } from '../src/lib/num/rng';
-import { BitReader, BitWriter, ByteWriter } from '../src/tools/jpeg/bits';
-import { blockInfo, compBlock } from '../src/tools/jpeg/block';
-import { downsample, rgbToYcc, upsample, yccToRgb } from '../src/tools/jpeg/color';
-import { basis, dequantIdct, fdct, idct, quantize, roundHalfAway } from '../src/tools/jpeg/dct';
-import { decode } from '../src/tools/jpeg/decoder';
-import { encode, forEachBlock, prevBlock } from '../src/tools/jpeg/encoder';
-import { blockSymbols, scanBlock } from '../src/tools/jpeg/entropy';
-import { bitStr, buildCodes, category, extend, extraBits, optimalSpec } from '../src/tools/jpeg/huffman';
-import { bitsImage, diffImage, psnr, ramp } from '../src/tools/jpeg/metrics';
+import { BitReader, BitWriter, ByteWriter } from '../src/lib/imgfmt/jpeg/bits';
+import { downsample, rgbToYcc, upsample, yccToRgb } from '../src/lib/imgfmt/jpeg/color';
+import { basis, dequantIdct, fdct, idct, quantize, roundHalfAway } from '../src/lib/imgfmt/jpeg/dct';
+import { decode } from '../src/lib/imgfmt/jpeg/decoder';
+import { encode, forEachBlock, prevBlock } from '../src/lib/imgfmt/jpeg/encoder';
+import { blockSymbols, scanBlock } from '../src/lib/imgfmt/jpeg/entropy';
+import { bitStr, buildCodes, category, extend, extraBits, optimalSpec } from '../src/lib/imgfmt/jpeg/huffman';
 import {
   AC_CHR,
   AC_LUM,
@@ -20,7 +17,10 @@ import {
   quantTables,
   ZIGZAG,
   ZZ_OF,
-} from '../src/tools/jpeg/tables';
+} from '../src/lib/imgfmt/jpeg/tables';
+import { xorshift32 } from '../src/lib/num/rng';
+import { blockInfo, compBlock } from '../src/tools/jpeg/block';
+import { bitsImage, diffImage, psnr, ramp } from '../src/tools/jpeg/metrics';
 
 /** 試験用の画像: なめらかな模様に雑音を足したもの */
 function testImage(w: number, h: number, seed = 1, noise = 40): Uint8ClampedArray {
