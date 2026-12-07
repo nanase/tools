@@ -3,9 +3,9 @@
  */
 import { bisect } from '@lib/astro/solve';
 import { cross, dot, mul, unit, type Vec3 } from '@lib/astro/vec';
+import { SATURN_MODEL as M, RE, RP, ringTilt } from '@lib/planet/bodies/saturn/model';
 import { C_KMD, type Ephem, type Geo, slowAt } from '@lib/planet/ephem';
 import { limb, toEarth } from '@lib/planet/events';
-import { SATURN_MODEL as M, RE, RP, ringTilt } from './model';
 
 /** [JD, B, B′]（°） */
 export type TiltPoint = [number, number, number];

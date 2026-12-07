@@ -19,7 +19,7 @@ import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'no
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { R0, R1, RING_N } from '../src/tools/saturn/rings';
+import { R0, R1, RING_N } from '../src/lib/planet/bodies/saturn/rings';
 
 const OUT = new URL('../public/saturn/', import.meta.url);
 const OPAL =

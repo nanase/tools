@@ -3,7 +3,7 @@
  * 実光線の追跡（球面での屈折）、ザイデルの収差係数。座標は光軸を z、最初の面の頂点を 0 とし、光は +z へ進む。
  * 長さは mm、波長は µm
  */
-import { AIR, LC, LD, LF, type Medium, nAt } from './glass';
+import { AIR, LC, LD, LF, type Medium, nAt } from '@lib/optics/glass';
 import type { Rx } from './lenses';
 
 export interface Surf {

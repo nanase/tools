@@ -4,6 +4,8 @@
 
 import { observerXYZ } from '@lib/astro/earth';
 import { deltaTSigma, jdToCal } from '@lib/astro/time';
+import { type LandMask, landMask, type Rings } from '@lib/geo/land';
+import { D2R, equalEarth, equirect, orthographic, type Projection } from '@lib/geo/projection';
 import { perfNow } from '@lib/num/clock';
 import { store, stored } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
@@ -15,8 +17,6 @@ import * as data from './data';
 import { drawGlobe, viewDir } from './draw-globe';
 import { drawMap, type LatLon, MAP_STYLE } from './draw-map';
 import { drawSky, makeCorona, SunPainter } from './draw-sky';
-import { D2R, equalEarth, equirect, orthographic, type Projection } from './geo';
-import { type LandMask, landMask, type Rings } from './land';
 import {
   disksOf,
   type Geom,

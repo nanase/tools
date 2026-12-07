@@ -6,9 +6,9 @@
  */
 import { observerXYZ } from '@lib/astro/earth';
 import type { Vec3 } from '@lib/astro/vec';
+import { isLand, type LandMask } from '@lib/geo/land';
 import { latLon } from './earth';
 import type { Elements } from './elements';
-import { isLand, type LandMask } from './land';
 import { fluxAt, fluxLUT, type Snap, snapAt } from './shade';
 
 export interface GlobeScene {

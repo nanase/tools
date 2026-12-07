@@ -4,8 +4,15 @@
  * 対象外: params（選択肢の定数）・client・描画
  */
 import { vsop } from '../../../src/lib/astro/vsop';
-import { planetState } from '../../../src/lib/planet/ephem';
-import { GRS_LAST, GRS_LAST_JD, GRS_RATE, GRS_TABLE, grsL2, MAPS, nearestMap } from '../../../src/tools/jupiter/grs';
+import {
+  GRS_LAST,
+  GRS_LAST_JD,
+  GRS_RATE,
+  GRS_TABLE,
+  grsL2,
+  MAPS,
+  nearestMap,
+} from '../../../src/lib/planet/bodies/jupiter/grs';
 import {
   GM_JUP,
   INNER,
@@ -19,8 +26,9 @@ import {
   w1,
   w2,
   w3,
-} from '../../../src/tools/jupiter/model';
-import { JUPITER } from '../../../src/tools/jupiter/vsop';
+} from '../../../src/lib/planet/bodies/jupiter/model';
+import { JUPITER } from '../../../src/lib/planet/bodies/jupiter/vsop';
+import { planetState } from '../../../src/lib/planet/ephem';
 import type { Scenes } from '../support';
 
 const scenes: Scenes = {};

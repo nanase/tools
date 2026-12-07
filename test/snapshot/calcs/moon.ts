@@ -12,8 +12,8 @@ import {
   phaseTimes,
   riseSet,
   shadowAt,
-} from '../../../src/tools/moon/ephem';
-import { moonEcl } from '../../../src/tools/moon/meeus';
+} from '../../../src/lib/astro/moon';
+import { moonEcl } from '../../../src/lib/astro/moon-series';
 import { malV, POS_U } from '../../../src/tools/moon/render';
 import {
   akimov,

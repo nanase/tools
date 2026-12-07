@@ -5,6 +5,9 @@ import { jdOfDate, jdToCal } from '@lib/astro/time';
 import type { Vec3 } from '@lib/astro/vec';
 import { nowDate, perfNow } from '@lib/num/clock';
 import { initToolPage } from '@lib/page/tool-page';
+import { grsL2, MAPS } from '@lib/planet/bodies/jupiter/grs';
+import { w2 } from '@lib/planet/bodies/jupiter/model';
+import { R0, R1, RING_N, ringSurge } from '@lib/planet/bodies/saturn/rings';
 import { cmFromNodeOfDate, subPoint } from '@lib/planet/ephem';
 import { PlanetRenderer, type PlanetU } from '@lib/planet/render';
 import { planetUniforms } from '@lib/planet/view';
@@ -13,9 +16,6 @@ import { DatePicker } from '@lib/ui/date-picker';
 import { addMonths, dateTimeToJd, toDateTime } from '@lib/ui/date-picker-core';
 import { $, $$ } from '@lib/ui/dom';
 import { RM } from '@lib/ui/motion';
-import { grsL2, MAPS } from '../jupiter/grs';
-import { w2 } from '../jupiter/model';
-import { R0, R1, RING_N, ringSurge } from '../saturn/rings';
 import {
   diamAt,
   distance,

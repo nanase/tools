@@ -2,12 +2,20 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { calToJd, jdOfDate } from '../src/lib/astro/time';
 import { unit, type Vec3 } from '../src/lib/astro/vec';
+import { grsL2, MAPS, nearestMap } from '../src/lib/planet/bodies/jupiter/grs';
+import {
+  GM_JUP,
+  INNER,
+  innerPos,
+  JUPITER_MODEL as M,
+  MOONS,
+  moonMag,
+  w2,
+} from '../src/lib/planet/bodies/jupiter/model';
 import { cmFromNodeOfDate, Ephem, graphic, planetState } from '../src/lib/planet/ephem';
 import { findMutual, findPhen, overlap, skyOffset } from '../src/lib/planet/events';
 import { lightCurve, orbitTop, season, timeBand, wiggle } from '../src/lib/planet/figs';
 import { type MoonTable, tableEnd, tablePos } from '../src/lib/planet/moons';
-import { grsL2, MAPS, nearestMap } from '../src/tools/jupiter/grs';
-import { GM_JUP, INNER, innerPos, JUPITER_MODEL as M, MOONS, moonMag, w2 } from '../src/tools/jupiter/model';
 
 const D = Math.PI / 180;
 const radec = (v: Vec3): [number, number] => {
