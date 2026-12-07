@@ -3,7 +3,8 @@
  * 比較はキーを比べた数、回転は回転の数、色の変更は色が変わったノードの数である。回数は工程ごとに 0 から数える。
  * 木は親へのポインタを持つノードをその場で書き換え、コマには木の写しを残す
  */
-import { type BarShape, rng } from '../list-queue-stack/model';
+import type { BarShape } from '@lib/algo/bar-shapes';
+import { mulberry32 as rng } from '@lib/num/rng';
 
 export type Kind = 'rb' | 'llrb' | 'aa' | 'avl' | 'bst';
 /** 工程の番号: 追加・検索・削除 */

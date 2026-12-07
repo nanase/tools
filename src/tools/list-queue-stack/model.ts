@@ -2,6 +2,7 @@
  * データ構造の模型。バーの追加と取り出しを 1 手ずつ記録する。
  * 新しいデータ構造は DEFS に足す。図の入れ物は shape で選ぶ（fig.ts）
  */
+import { type BarShape, shapeAt } from '@lib/algo/bar-shapes';
 import { mulberry32 } from '@lib/num/rng';
 
 /** バーの高さの上限。値は 1〜VM の整数 */
@@ -513,22 +514,6 @@ export const KEYS: readonly (readonly [OpKey, string])[] = [
 ];
 
 /* ---------- バーの並び ---------- */
-export const SHAPES = [
-  ['ramp', '右上がり'],
-  ['down', '右下がり'],
-  ['saw', 'のこぎり'],
-  ['rand', 'ランダム'],
-] as const;
-export type BarShape = (typeof SHAPES)[number][0];
-
-/** 表示の位置 x（0〜1）のバーの高さ（0〜1）。ランダムは r で決める */
-export function shapeAt(k: BarShape, x: number, r: () => number): number {
-  if (k === 'ramp') return 0.08 + x * 0.92;
-  if (k === 'down') return 1 - x * 0.92;
-  if (k === 'saw') return 0.1 + ((x * 3) % 1) * 0.9;
-  return 0.1 + r() * 0.9;
-}
-
 /**
  * バーの値。id の小さいバーから順に入る。入力のバーは右端から順に入るので、
  * id 0 を右端に置く。表示の形がそのまま「バーの並び」になる

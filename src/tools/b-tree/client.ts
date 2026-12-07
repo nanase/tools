@@ -4,8 +4,12 @@
  * 表示は 単独（1 行）・比較（複数の行を同時に）・一覧（1 行と計算量の表）の 3 つ
  */
 
+import type { BarShape } from '@lib/algo/bar-shapes';
+import { SHAPES } from '@lib/algo/bar-shapes';
+import { SortAudio, TONE_MAX } from '@lib/algo/sort-audio';
 import { autoPause } from '@lib/audio/pause';
 import { perfNow } from '@lib/num/clock';
+import { mulberry32 as rng } from '@lib/num/rng';
 import { store, stored, storeToggle } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { bigO } from '@lib/ui/big-o';
@@ -13,9 +17,6 @@ import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
-import type { BarShape } from '../list-queue-stack/model';
-import { rng, SHAPES } from '../list-queue-stack/model';
-import { SortAudio, TONE_MAX } from '../sort/audio';
 import { type Cell, drawFig, hitAt, readColors } from './fig';
 import {
   type Avg,

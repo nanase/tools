@@ -3,7 +3,8 @@
  * 読み込みはノードを読んだ数、書き込みはノードを書き換えた数、比較はキーを比べた数である。
  * 回数は工程ごとに 0 から数える
  */
-import { type BarShape, rng } from '../list-queue-stack/model';
+import type { BarShape } from '@lib/algo/bar-shapes';
+import { mulberry32 as rng } from '@lib/num/rng';
 
 export type Kind = 'b' | 'bp' | 'bs' | 'td' | 'cow' | 'be' | 'bst';
 export type Method = 'add' | 'bulk';

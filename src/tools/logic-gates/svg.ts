@@ -2,39 +2,15 @@
  * 論理ゲートのページの絵: ゲートの記号（MIL 記号と JIS 記号）・回路図・タイミングチャート。
  * 回路図は文字列で作って一度だけ置き、値は paint でクラスを替えて塗り直す
  */
-import {
-  BACK,
-  type Bit,
-  type GateType,
-  GNAME,
-  gh,
-  gw,
-  hazards,
-  isGate,
-  NEG,
-  ORT,
-  type Prepared,
-  prep,
-  type Sample,
-  XT,
-} from './circuits';
 
-export type SymStyle = 'mil' | 'jis';
+import { esc, type GateType, gateShape, gh, gw, type SymStyle } from '@lib/logic/gate-shape';
+import { type Bit, GNAME, hazards, isGate, type Prepared, prep, type Sample } from './circuits';
+
 /** 値の表し方 */
 export type Notation = '01' | 'LH';
 /** タイミングチャートの波形 */
 export type Wave = 'sq' | 'tr' | 'fill' | 'num';
 
-const JIS_LB: Record<GateType, string> = {
-  and: '&amp;',
-  nand: '&amp;',
-  or: '≥1',
-  nor: '≥1',
-  xor: '=1',
-  xnor: '=1',
-  not: '1',
-};
-export const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 export const fmtBit = (v: Bit, nt: Notation): string => (nt === 'LH' ? (v ? 'H' : 'L') : String(v));
 const rd = (v: number): number => Math.round(v * 10) / 10;
 
@@ -51,26 +27,6 @@ export const htmlLabel = (s: string): string => {
   const m = /^¬(.+)$/.exec(s);
   return m ? `<span class="ov">${esc(m[1])}</span>` : esc(s);
 };
-
-/** ゲート 1 個の記号（原点は左端・中央）。n は入力の数 */
-export function gateShape(t: GateType, n: number, style: SymStyle): string {
-  const h = gh(n),
-    h2 = h / 2,
-    W = gw(t);
-  let s = '';
-  if (style === 'jis') {
-    s += `<rect class="gb" x="0" y="${-h2}" width="${W}" height="${h}"/><text class="lg-gl" x="${W / 2}" y="5" text-anchor="middle">${JIS_LB[t]}</text>`;
-  } else if (t === 'and' || t === 'nand') {
-    s += `<path class="gb" d="M0 ${-h2}H${W - h2}A${h2} ${h2} 0 0 1 ${W - h2} ${h2}H0Z"/>`;
-  } else if (ORT[t]) {
-    const ox = XT[t] ? 6 : 0,
-      w = 44;
-    s += `<path class="gb" d="M${ox} ${-h2}Q${rd(ox + w * 0.58)} ${-h2} ${ox + w} 0Q${rd(ox + w * 0.58)} ${h2} ${ox} ${h2}Q${ox + BACK} 0 ${ox} ${-h2}Z"/>`;
-    if (XT[t]) s += `<path class="gb2" d="M0 ${-h2}Q${BACK} 0 0 ${h2}"/>`;
-  } else s += `<path class="gb" d="M0 -14L${W} 0L0 14Z"/>`;
-  if (NEG[t]) s += `<circle class="gb" cx="${W + 3.5}" cy="0" r="3.5"/>`;
-  return s;
-}
 
 /** 回路図の SVG。入力の箱は data-in、出力のランプは data-out、線は data-s（値を運ぶ部品の id） */
 export function circuitSvg(c: Sample, style: SymStyle): string {

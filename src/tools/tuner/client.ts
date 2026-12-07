@@ -4,6 +4,8 @@
  * 推定と描画は毎フレーム（推定が重い端末では間引く）
  */
 
+import { NB } from '@lib/audio-input/capture';
+import { initInput } from '@lib/audio-input/input';
 import { perfNow } from '@lib/num/clock';
 import { fmtR } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
@@ -11,8 +13,6 @@ import { Choice } from '@lib/ui/choice';
 import { $, $$, esc } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { reserveHeight } from '@lib/ui/reserve';
-import { NB } from '../audio/capture';
-import { initInput } from '../audio/input';
 import {
   hzOf,
   INSTRUMENTS,

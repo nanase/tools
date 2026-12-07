@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AMP, genTest, PERIODIC, periodic, type TestParams, WAVES } from '../src/tools/audio/signal';
+import { AMP, genTest, PERIODIC, periodic, type TestParams, WAVES } from '../src/lib/audio-input/signal';
 import { FS } from './helpers/audio';
 
 const P: TestParams = { wave: 'sine', f: 1000, ra: [2, 3], ph: 0 };

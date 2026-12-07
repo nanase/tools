@@ -1,5 +1,5 @@
 /** サンプル音源（1 周の長さは 4 秒）。音楽の音は MP3 のページと共有する */
-import { MUSIC, type MusicName, makeMusic } from './music';
+import { MUSIC, type MusicName, makeMusic } from '@lib/audio/sample-music';
 import { decay, saw, sine, sweep } from './pcm';
 
 export type SrcName = MusicName | 'saw' | 'sine' | 'decay' | 'sweep';

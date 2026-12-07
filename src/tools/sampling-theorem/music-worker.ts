@@ -1,6 +1,6 @@
 /** サンプル音源を 44.1 kHz・4 秒・モノラルで作るワーカー（混ぜた音で 0.5 秒ほどかかるため主スレッドで作らない） */
 
-import { type MusicName, makeMusic } from '../pcm/music';
+import { type MusicName, makeMusic } from '@lib/audio/sample-music';
 import { MUSIC_DUR, MUSIC_RATE } from './music';
 
 export interface MusicOut {

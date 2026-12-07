@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { genTest } from '../src/tools/audio/signal';
+import { genTest } from '../src/lib/audio-input/signal';
 import {
   axisFn,
   binMap,

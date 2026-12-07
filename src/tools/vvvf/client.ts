@@ -4,13 +4,13 @@
  */
 
 import { handheld } from '@lib/audio/pause';
+import { readCols } from '@lib/gfx/wave-canvas';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
 import { reserveHeight } from '@lib/ui/reserve';
-import { readCols } from '../pcm/fig';
 import { VvvfAudio } from './audio';
 import { CARS, type CarId, modeOf } from './cars';
 import type { DriveKind } from './drive';

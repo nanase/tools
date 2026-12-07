@@ -2,6 +2,7 @@
  * PCM の計算（DOM に依存しない）: 入力のローパス → 標本化 → 量子化 → 再生。
  * 入力は F [Hz] の浮動小数の列で、1 周でつながるものとして扱う（端はくり返す）
  */
+import { mod } from '@lib/num/mod';
 import { rng } from '../wavelet/signals';
 
 export type Law = 'lin' | 'mu' | 'a';
@@ -32,7 +33,6 @@ export interface Quant {
 }
 
 const TAU = 2 * Math.PI;
-export const mod = (a: number, n: number): number => ((a % n) + n) % n;
 const sinc = (v: number) => (Math.abs(v) < 1e-9 ? 1 : Math.sin(Math.PI * v) / (Math.PI * v));
 
 /* ---------- 窓付き sinc の表（u は標本の間隔を 1 とする距離。ハン窓で ±Z 標本） ---------- */

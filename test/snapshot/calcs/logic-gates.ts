@@ -4,23 +4,17 @@
  * client.ts・how.ts（画面と動作原理の図）は対象外
  */
 import { createHash } from 'node:crypto';
+import { BACK, esc, type GateType, gateShape, gh, gw, NEG, ORT, PITCH, XT } from '../../../src/lib/logic/gate-shape';
 import {
-  BACK,
   type Bit,
-  type GateType,
   GF,
   GNAME,
   GROUPS,
-  gh,
-  gw,
   hazards,
   inPin,
   isGate,
   makeSim,
-  NEG,
-  ORT,
   outPin,
-  PITCH,
   prep,
   SAMPLE,
   SAMPLES,
@@ -28,16 +22,13 @@ import {
   type Sim,
   textW,
   truthTable,
-  XT,
 } from '../../../src/tools/logic-gates/circuits';
 import {
   type ChartOpt,
   chartRows,
   chartSvg,
   circuitSvg,
-  esc,
   fmtBit,
-  gateShape,
   htmlLabel,
   miniGate,
   svgLabel,

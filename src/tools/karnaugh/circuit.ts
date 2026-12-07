@@ -3,8 +3,7 @@
  * 入力は上に並べ、縦の線（そのままと反転）から 1 段目のゲートへ横の線で取る。1 段目の出力は折れ線で 2 段目へ集める。
  * ゲートの記号は論理ゲートのページと同じ（MIL 記号・JIS 記号）
  */
-import { BACK, type GateType, gh, gw, NEG, ORT, PITCH } from '../logic-gates/circuits';
-import { esc, gateShape, type SymStyle } from '../logic-gates/svg';
+import { BACK, esc, type GateType, gateShape, gh, gw, NEG, ORT, PITCH, type SymStyle } from '@lib/logic/gate-shape';
 import { type Form, flip, type Lit, VN } from './logic';
 
 /** and-or: 積和形、or-and: 和積形、nand: NAND だけ、nor: NOR だけ */

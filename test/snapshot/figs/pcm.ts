@@ -1,14 +1,5 @@
-import {
-  bitStr,
-  COL,
-  drawOverview,
-  drawScope,
-  drawSpec,
-  levelList,
-  readAt,
-  readCols,
-  trigger,
-} from '../../../src/tools/pcm/fig';
+import { COL, drawOverview, readAt, readCols, trigger } from '../../../src/lib/gfx/wave-canvas';
+import { bitStr, drawScope, drawSpec, levelList } from '../../../src/tools/pcm/fig';
 import { type Law, quantize, type Rc, restore, sample, specAt } from '../../../src/tools/pcm/pcm';
 import { makeSource, type SrcName } from '../../../src/tools/pcm/sources';
 import { canvas, type Scenes } from '../support';

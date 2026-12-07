@@ -4,8 +4,9 @@
  * 入力を変えた直後の途中の値と、落ち着くまでの段数・ハザードはこの進め方から出る
  */
 
+import { BACK, type GateType, gh, gw, NEG, ORT, PITCH } from '@lib/logic/gate-shape';
+
 export type Bit = 0 | 1;
-export type GateType = 'not' | 'and' | 'or' | 'nand' | 'nor' | 'xor' | 'xnor';
 export type NodeType = GateType | 'in' | 'out' | 'j';
 
 /** 入力のつなぎ方。x: 縦に折れる位置、p: 通る点（帰還の線）、dot: 分かれ目の点を描く */
@@ -70,11 +71,6 @@ export const GF: Record<GateType, (a: Bit[]) => Bit> = {
   xnor: (a) => (a.reduce<number>((p, q) => p ^ q, 0) ? 0 : 1),
 };
 export const isGate = (t: NodeType): t is GateType => t in GF;
-/** 出力に反転の丸が付くゲート */
-export const NEG: Partial<Record<GateType, true>> = { not: true, nand: true, nor: true, xnor: true };
-/** OR の形（背が反る）のゲート */
-export const ORT: Partial<Record<GateType, true>> = { or: true, nor: true, xor: true, xnor: true };
-export const XT: Partial<Record<GateType, true>> = { xor: true, xnor: true };
 export const GNAME: Record<GateType, string> = {
   not: 'NOT',
   and: 'AND',
@@ -84,12 +80,6 @@ export const GNAME: Record<GateType, string> = {
   xor: 'XOR',
   xnor: 'XNOR',
 };
-/** 入力どうしの間隔 */
-export const PITCH = 16;
-/** OR の背の反り */
-export const BACK = 9;
-export const gh = (n: number): number => (n <= 1 ? 28 : Math.max(32, PITCH * n));
-export const gw = (t: GateType): number => (t === 'not' ? 32 : XT[t] ? 50 : 44);
 
 /* ---------- 部品 ---------- */
 type In = string | Wire;

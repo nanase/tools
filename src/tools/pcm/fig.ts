@@ -1,108 +1,10 @@
 /** PCM のページの図（canvas）: 波形とスペクトル。色はサイトの変数から読む */
 
-import { g711Levels, type Law, levelValue, mod, stepOf } from './pcm';
+import { COL, readAt, surface, timeLabel, yAxisLabel } from '@lib/gfx/wave-canvas';
+import { mod } from '@lib/num/mod';
+import { g711Levels, type Law, levelValue, stepOf } from './pcm';
 import { kHzLabel } from './text';
 
-export interface Col {
-  screen: string;
-  grid: string;
-  grid2: string;
-  ink: string;
-  ink2: string;
-  ink3: string;
-  ch1: string;
-  ch2: string;
-  err: string;
-  accent: string;
-  mono: string;
-  sans: string;
-}
-export const COL: Col = {
-  screen: '',
-  grid: '',
-  grid2: '',
-  ink: '',
-  ink2: '',
-  ink3: '',
-  ch1: '',
-  ch2: '',
-  err: '',
-  accent: '',
-  mono: 'monospace',
-  sans: 'sans-serif',
-};
-export function readCols(root: Element): void {
-  const c = getComputedStyle(root),
-    v = (k: string) => c.getPropertyValue(k).trim();
-  COL.screen = v('--screen');
-  COL.grid = v('--grid');
-  COL.grid2 = v('--grid-2');
-  COL.ink = v('--ink');
-  COL.ink2 = v('--ink-2');
-  COL.ink3 = v('--ink-3');
-  COL.ch1 = v('--ch1');
-  COL.ch2 = v('--ch2');
-  COL.err = v('--pcm-e');
-  COL.accent = v('--accent');
-  COL.mono = v('--mono');
-  COL.sans = v('--sans');
-}
-
-/** 描く面を用意する（CSS の大きさに合わせる）。隠れていれば null */
-export function surface(c: HTMLCanvasElement): { g: CanvasRenderingContext2D; w: number; h: number } | null {
-  const r = c.getBoundingClientRect(),
-    d = Math.min(2, devicePixelRatio || 1),
-    W = Math.round(r.width * d),
-    H = Math.round(r.height * d);
-  if (!W || !H) return null;
-  if (c.width !== W || c.height !== H) {
-    c.width = W;
-    c.height = H;
-  }
-  const g = c.getContext('2d');
-  if (!g) return null;
-  g.setTransform(d, 0, 0, d, 0, 0);
-  return { g, w: r.width, h: r.height };
-}
-
-/** 上向きに 0 を横切る時刻 [s]（周期の音で図が止まって見えるように合わせる） */
-export function trigger(x: ArrayLike<number>, F: number, t: number): number {
-  const n = x.length,
-    i = Math.floor(t * F);
-  for (let j = 0; j < F / 30; j++) {
-    const a = x[(i + j) % n],
-      b = x[(i + j + 1) % n];
-    if (a <= 0 && b > 0) return ((i + j) % n) / F;
-  }
-  return i / F;
-}
-/** 列 x を時刻 t で読む（線形補間、端はくり返す） */
-export const readAt = (x: ArrayLike<number>, F: number, t: number): number => {
-  const q = t * F,
-    j = Math.floor(q),
-    f = q - j,
-    n = x.length;
-  return x[mod(j, n)] * (1 - f) + x[mod(j + 1, n)] * f;
-};
-
-export const yAxisLabel = (g: CanvasRenderingContext2D, x: number, y: number, t: string): void => {
-  g.save();
-  g.translate(x, y);
-  g.rotate(-Math.PI / 2);
-  g.font = `12px ${COL.sans}`;
-  g.fillStyle = COL.ink2;
-  g.textAlign = 'center';
-  g.textBaseline = 'middle';
-  g.fillText(t, 0, 0);
-  g.restore();
-};
-export const timeLabel = (g: CanvasRenderingContext2D, x: number, y: number, ms: number): void => {
-  g.font = `12px ${COL.sans}`;
-  g.fillStyle = COL.ink2;
-  g.textAlign = 'right';
-  g.textBaseline = 'bottom';
-  g.fillText(`時間 → ${ms} ms`, x, y);
-};
 /** レベルの値の一覧 [順位, 値]（昇順）。多すぎるとき（線形の 8 bit より細かい）は null */
 export function levelList(N: number, law: Law): [number, number][] | null {
   if (law !== 'lin') return Array.from(g711Levels(law), (v, i) => [i, v] as [number, number]);
@@ -414,30 +316,5 @@ export function drawSpec(c: HTMLCanvasElement, F: number, ny: number | null, ser
     g.textAlign = right ? 'right' : 'left';
     g.font = `700 11.5px ${COL.sans}`;
     g.fillText(`ナイキスト周波数 ${kHzLabel(ny)} kHz`, x + (right ? -4 : 4), T - 3);
-  }
-}
-
-/** 波形の全体（再生の位置の欄） */
-export function drawOverview(c: HTMLCanvasElement, x: ArrayLike<number>, col: string): void {
-  const a = surface(c);
-  if (!a) return;
-  const { g, w: W, h: H } = a,
-    st = x.length / W,
-    gain = 0.45 * H,
-    hop = Math.max(1, Math.floor(st / 64));
-  g.clearRect(0, 0, W, H);
-  g.fillStyle = col;
-  for (let px = 0; px < W; px++) {
-    let lo = 0,
-      hi = 0;
-    const i1 = Math.floor((px + 1) * st);
-    for (let i = Math.floor(px * st); i < i1; i += hop) {
-      const v = x[i];
-      if (v < lo) lo = v;
-      if (v > hi) hi = v;
-    }
-    const y0 = H / 2 - Math.min(1, hi) * gain,
-      y1 = H / 2 - Math.max(-1, lo) * gain;
-    g.fillRect(px, y0, 1, Math.max(1, y1 - y0));
   }
 }

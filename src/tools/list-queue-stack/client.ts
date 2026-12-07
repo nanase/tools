@@ -3,6 +3,8 @@
  * 表示は 単独（1 行）・比較（複数の行を同時に）・一覧（1 行と計算量の表）の 3 つ
  */
 
+import { type BarShape, SHAPES } from '@lib/algo/bar-shapes';
+import { SortAudio, TONE_MAX } from '@lib/algo/sort-audio';
 import { autoPause } from '@lib/audio/pause';
 import { perfNow } from '@lib/num/clock';
 import { store, stored, storeToggle } from '@lib/page/store';
@@ -12,10 +14,8 @@ import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
-import { SortAudio, TONE_MAX } from '../sort/audio';
 import { type Cell, drawFig, readColors, rowAt } from './fig';
 import {
-  type BarShape,
   barVals,
   baseTokens,
   canRun,
@@ -30,7 +30,6 @@ import {
   type RuleIn,
   type RuleOut,
   runTrace,
-  SHAPES,
   type Token,
   VM,
 } from './model';

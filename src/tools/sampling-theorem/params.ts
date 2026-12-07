@@ -1,7 +1,8 @@
 /** 標本化定理のページの入力の定義 */
+
+import { MUSIC } from '@lib/audio/sample-music';
 import { linList } from '@lib/num/eseries';
 import type { ParamDef } from '@lib/ui/param-def';
-import { MUSIC } from '../pcm/music';
 import type { SrcId } from './signal';
 
 const sig = (v: number, s: number) => String(Number(v.toPrecision(s)));

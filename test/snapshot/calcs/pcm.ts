@@ -3,7 +3,8 @@
  * story（しくみの図の工程名と説明・動きの式）。しくみの図そのものの描画（drawStory・drawThumb）は Canvas なので対象外で、
  * fig・deck（再生）・worker・client・params・text も対象外。長さは 0.25〜0.5 秒、標本化周波数は 8〜48 kHz に縮めてある
  */
-import { MUSIC, type MusicName, makeMusic } from '../../../src/tools/pcm/music';
+import { MUSIC, type MusicName, makeMusic } from '../../../src/lib/audio/sample-music';
+import { mod } from '../../../src/lib/num/mod';
 import {
   AA_CUT,
   aDecode,
@@ -14,7 +15,6 @@ import {
   g711Levels,
   idealSnr,
   levelValue,
-  mod,
   muDecode,
   muEncode,
   normalize,

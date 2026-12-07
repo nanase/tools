@@ -1,6 +1,6 @@
-/** ADPCM のページの図（canvas）: 全体・拡大・段階の間隔。色と面の用意は PCM のページの部品を使う */
-import { COL, readAt, surface, timeLabel, yAxisLabel } from '../pcm/fig';
-import { mod } from '../pcm/pcm';
+/** ADPCM のページの図（canvas）: 全体・拡大・段階の間隔。色と面の用意は共通の部品（src/lib/gfx/wave-canvas.ts）を使う */
+import { COL, readAt, surface, timeLabel, yAxisLabel } from '@lib/gfx/wave-canvas';
+import { mod } from '@lib/num/mod';
 import { delta } from './adpcm';
 import type { Out } from './worker';
 

@@ -1,7 +1,7 @@
 /**
  * カルノー図のページの描画: 真理値表・式・状態から作る HTML。ページの最初の描画（Astro）とスクリプトの両方で使う
  */
-import { esc, type SymStyle } from '../logic-gates/svg';
+import { esc, type SymStyle } from '@lib/logic/gate-shape';
 import { buildCircuit, type Circuit, kindOf } from './circuit';
 import { fmtV, kmapSvg, type Loop, type Notation } from './kmap';
 import {

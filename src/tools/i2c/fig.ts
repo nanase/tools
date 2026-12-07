@@ -1,5 +1,5 @@
 /** I2C のページの図（canvas）: 配線図・波形・解読の帯。色はサイトとページの変数から読む */
-import { surface } from '../pcm/fig';
+import { surface } from '@lib/gfx/wave-canvas';
 import { bin, DEVS, devState, type Frame, hex, idxAt, type Role, roleOf, type Sim, SLAVE0 } from './bus';
 import { drawIcon, type IconId } from './icons';
 

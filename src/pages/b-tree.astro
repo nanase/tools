@@ -6,12 +6,13 @@ import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
 import RelatedTools from '@components/RelatedTools.astro';
+import { SHAPES, shapeAt } from '@lib/algo/bar-shapes';
+import { mulberry32 as rng } from '@lib/num/rng';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import '../tools/b-tree/style.css';
 import { DEFS, STAGES } from '../tools/b-tree/model';
 import { SIZE, SPEED, VOL } from '../tools/b-tree/params';
 import Theory from '../tools/b-tree/Theory.astro';
-import { rng, SHAPES, shapeAt } from '../tools/list-queue-stack/model';
 
 const name = 'B木';
 /** バーの選択肢の小さな絵 */

@@ -3,11 +3,11 @@
  * 最小の解を求め直し、カルノー図の囲み・式・回路を描き直す。行か回路の入力を押すと、その入力の値を回路に出す
  */
 
+import type { SymStyle } from '@lib/logic/gate-shape';
 import { forget, store, stored } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
-import type { SymStyle } from '../logic-gates/svg';
 import { fmtV, type Notation } from './kmap';
 import { type Form, MAX_N, type Val } from './logic';
 import { DEF_ID, SAMPLE, SAMPLES } from './samples';

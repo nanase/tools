@@ -6,13 +6,14 @@ import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
 import RelatedTools from '@components/RelatedTools.astro';
+import { SHAPES, shapeAt } from '@lib/algo/bar-shapes';
+import { mulberry32 as rng } from '@lib/num/rng';
 import { bigO } from '@lib/ui/big-o';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import '../tools/binary-heap/style.css';
 import { BIG_O, DEFS, KEYS } from '../tools/binary-heap/model';
 import { SIZE, SPEED, VOL } from '../tools/binary-heap/params';
 import Theory from '../tools/binary-heap/Theory.astro';
-import { rng, SHAPES, shapeAt } from '../tools/list-queue-stack/model';
 
 const name = '二分ヒープ';
 /** バーの選択肢の小さな絵 */

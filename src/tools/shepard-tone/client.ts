@@ -5,6 +5,7 @@
 
 import { onPick, pickAct } from '@lib/audio/gesture';
 import { handheld } from '@lib/audio/pause';
+import { readCols } from '@lib/gfx/wave-canvas';
 import { perfNow } from '@lib/num/clock';
 import { forget, store, stored } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
@@ -12,7 +13,6 @@ import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
-import { readCols } from '../pcm/fig';
 import { ShepardAudio } from './audio';
 import { centText, chordName, drawLevels, drawRing, octText, ShepardSpec } from './fig';
 import { PARAMS, type PKey, REVERBS, type ReverbId } from './params';

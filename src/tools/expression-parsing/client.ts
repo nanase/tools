@@ -4,6 +4,7 @@
  * 表示は 単独・比較（決まりか手法を並べる）・一覧（1 つの図と、式ごとの表）の 3 つ
  */
 
+import { SortAudio, TONE_MAX } from '@lib/algo/sort-audio';
 import { autoPause } from '@lib/audio/pause';
 import { perfNow } from '@lib/num/clock';
 import { store, stored, storeToggle } from '@lib/page/store';
@@ -12,7 +13,6 @@ import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
-import { SortAudio, TONE_MAX } from '../sort/audio';
 import { type Cell, drawFig, framesOf, readColors, type Stage } from './fig';
 import {
   build,

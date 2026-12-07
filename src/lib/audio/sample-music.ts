@@ -1,5 +1,5 @@
 /** PCM と MP3 のページで共有するサンプル音源。この端末の中で作り、乱数は種で決まる。高い音まで出して変化が見えるようにする */
-import { rng } from '../wavelet/signals';
+import { mulberry32 as rng } from '@lib/num/rng';
 
 export type MusicName = 'mix' | 'drums' | 'pluck' | 'pad';
 export const MUSIC: readonly (readonly [MusicName, string, string])[] = [

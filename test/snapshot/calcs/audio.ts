@@ -3,7 +3,7 @@
  * 乱数（雑音の床・ホワイトノイズ）は種付きで固定される。
  * capture・input・worklet・params は取り込み・ワークレット・DOM が主なので対象外
  */
-import { advance } from '../../../src/tools/audio/advance';
+import { advance } from '../../../src/lib/audio-input/advance';
 import {
   AMP,
   genTest,
@@ -14,7 +14,7 @@ import {
   type TestParams,
   WAVES,
   type Wave,
-} from '../../../src/tools/audio/signal';
+} from '../../../src/lib/audio-input/signal';
 import type { Scenes } from '../support';
 
 const scenes: Scenes = {};

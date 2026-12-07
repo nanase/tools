@@ -1,4 +1,4 @@
-/* ウェーブレット変換のページだけのスタイル（共通は src/styles/site.css、表示窓に重ねるキャンバスは ../audio/style.css） */
+/* ウェーブレット変換のページだけのスタイル（共通は src/styles/site.css、表示窓に重ねるキャンバスは src/styles/audio-input.css） */
 
 /* 枠の並び。上から 1〜5 の順に読む。PC は 4 と 5 を左右に並べ、ほかは全幅 */
 .a-or{order:1}.a-sl{order:2}.a-pl{order:3}.a-h8{order:4}.a-st{order:5}.a-thy{order:6}

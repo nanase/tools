@@ -3,7 +3,7 @@
  * 調べた回数は読んだ場所（空きの場所・列のノード・項目）の数、移動はキーを書き直した数である。回数は工程ごとに 0 から数える。
  * 表の大きさは 2 のべき乗で、番号はハッシュの下位のビットで決める
  */
-import { rng } from '../list-queue-stack/model';
+import { mulberry32 as rng } from '@lib/num/rng';
 
 export type Kind = 'chain' | 'open' | 'robin' | 'cuckoo' | 'compact' | 'list';
 /** 探す順番: 隣へ・三角数・2 つ目のハッシュの歩幅・CPython の dict の式 */

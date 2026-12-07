@@ -1,5 +1,5 @@
 /** VVVF のページの図（canvas）: 基本波 1 周期の波形・モード図・流れるスペクトログラム。色はサイトの変数から読む */
-import { COL, surface } from '../pcm/fig';
+import { COL, surface } from '@lib/gfx/wave-canvas';
 import { type Car, f1Of, hzPerKmh, type ModeNow, modeOf, pick, type Run, V_MAX } from './cars';
 import { tri } from './inverter';
 

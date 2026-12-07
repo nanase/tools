@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { genTest, type TestParams } from '../src/tools/audio/signal';
+import { genTest, type TestParams } from '../src/lib/audio-input/signal';
 import { corr, dbfs, findTrig, freqOf, phaseDiff, stats } from '../src/tools/oscilloscope/measure';
 import { FS, sine } from './helpers/audio';
 

@@ -3,8 +3,9 @@
  * 1 手ごとの記録は、場面で読める長さの 1 行に縮めて返す。
  * 対象外: fig・params・client・描画
  */
+
+import { type BarShape, SHAPES, shapeAt } from '../../../src/lib/algo/bar-shapes';
 import {
-  type BarShape,
   barVals,
   baseTokens,
   canRun,
@@ -17,9 +18,7 @@ import {
   type Rule,
   rng,
   runTrace,
-  SHAPES,
   SIZES,
-  shapeAt,
   type Token,
   type Trace,
   VM,

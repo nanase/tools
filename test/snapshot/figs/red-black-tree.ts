@@ -1,4 +1,4 @@
-import type { BarShape } from '../../../src/tools/list-queue-stack/model';
+import type { BarShape } from '../../../src/lib/algo/bar-shapes';
 import { type Cell, drawFig, hitAt, readColors, shapeOf } from '../../../src/tools/red-black-tree/fig';
 import { DEFS, type Def, makeKeys, makeOps, runTrace } from '../../../src/tools/red-black-tree/model';
 import { canvas, type Scenes } from '../support';

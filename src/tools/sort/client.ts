@@ -3,6 +3,7 @@
  * 表示は 単独（棒グラフ 1 枚）・比較（最大 9 個を同時に）・一覧（棒グラフと組み合わせの表）の 3 つ
  */
 
+import { type Scale, SortAudio, TONE_MAX, type Wave } from '@lib/algo/sort-audio';
 import { autoPause } from '@lib/audio/pause';
 import { perfNow } from '@lib/num/clock';
 import { store, stored, storeToggle } from '@lib/page/store';
@@ -13,7 +14,6 @@ import { $, $$ } from '@lib/ui/dom';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
 import { ALGS, algOf, findAlg } from './algorithms';
-import { type Scale, SortAudio, TONE_MAX, type Wave } from './audio';
 import { type DataKind, DISTS, type Dist, distName, gen, resample } from './data';
 import { drawAux, drawBars, readColors, type Shown } from './fig';
 import { type Key, SIZE, SPEED, VOL } from './params';
