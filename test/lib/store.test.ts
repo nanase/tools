@@ -94,6 +94,28 @@ describe('設定の保存', () => {
     expect(ls.getItem(KEY)).toBeNull();
   });
 
+  it('flush は待っている値を今すぐ書く。待っていなければ書かない', async () => {
+    const { m, ls, read } = await open();
+    const set = vi.spyOn(ls, 'setItem');
+    m.flush();
+    expect(set).not.toHaveBeenCalled();
+    m.store('p:r1', 1000);
+    m.flush();
+    expect(read()).toEqual({ 'p:r1': 1000 });
+    vi.advanceTimersByTime(300);
+    expect(set).toHaveBeenCalledOnce();
+  });
+
+  it('↺ の後は、読み込み直すまで store と forget を書かない', async () => {
+    const { m, ls } = await open(JSON.stringify({ 'p:r1': 4700 }));
+    m.resetAll();
+    m.store('p:r2', 1000);
+    m.forget('p:r2');
+    m.store('p:r3', 1);
+    vi.advanceTimersByTime(300);
+    expect(ls.getItem(KEY)).toBeNull();
+  });
+
   it('import しただけでは保存を読まず、pagehide も登録しない。初めて使うときに 1 度だけ行う', async () => {
     const ls = new Mem();
     ls.setItem(KEY, JSON.stringify({ 'p:r1': 4700 }));

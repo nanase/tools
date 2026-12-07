@@ -4,11 +4,12 @@
  * 既定値に戻した項目は消す。「その他」のまとまり（More.astro）の開閉は m:<要素の id>、枠（Panel.astro・Collapsible.astro）の
  * 開閉は既定と違うときだけ o:<見出しの id>（SiteLayout.astro が描く前に戻す）。
  * ページ見出しの「もとに戻す」ボタン（PageTitle.astro）で消して読み込み直す。
+ * ページを離れる処理の中で store() を呼ぶときは、続けて flush() も呼ぶ。このモジュールの pagehide の書き込みは先に済んでいる。
  * localStorage を使えない環境（プライベートブラウズなど）では、保存せずに既定値で動く
  */
 type Data = Record<string, unknown>;
 
-/** このページのキー。ページの外（location が無い環境）では空のままで、保存しない */
+/** このページのキー。ページの外（location が無い環境）と「もとに戻す」の後は空で、保存しない */
 let KEY = '';
 let data: Data = {};
 let opened = false;
@@ -22,9 +23,7 @@ function open(): void {
   KEY = `settings:${location.pathname}`;
   data = read();
   /* まとめて書く前にページを離れても、最後の変更を残す */
-  addEventListener('pagehide', () => {
-    if (timer) write();
-  });
+  addEventListener('pagehide', flush);
 }
 
 function read(): Data {
@@ -72,11 +71,18 @@ function later(): void {
   timer = setTimeout(write, 300);
 }
 
+/** 書くのを待っている値があれば、今すぐ書く */
+export function flush(): void {
+  if (timer) write();
+}
+
 /** このページの設定を消して、既定値で読み込み直す */
 export function resetAll(): void {
   open();
   data = {};
   write();
+  /* 読み込み直すまでの間やページを離れるときに store() されても、消した設定を書き戻さない */
+  KEY = '';
   location.reload();
 }
 
