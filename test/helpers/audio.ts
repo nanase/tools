@@ -29,6 +29,6 @@ export function rmsSec(y: ArrayLike<number>, a: number, b: number): number {
   return Math.sqrt(s / ((b - a) * FS));
 }
 
-/** 正弦波。周波数 f [Hz]、n 標本、振幅 amp、初期位相 ph [rad] */
+/** 正弦波。周波数 f [Hz]、n 標本、振幅 amp、初期位相 ph [rad]。test/snapshot/calcs/oscilloscope.ts の sine は ph と amp の順が逆 */
 export const sine = (f: number, n: number, amp = 1, ph = 0, fs = FS): Float32Array =>
   Float32Array.from({ length: n }, (_, i) => amp * Math.sin((2 * Math.PI * f * i) / fs + ph));

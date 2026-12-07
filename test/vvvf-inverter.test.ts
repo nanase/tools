@@ -54,17 +54,11 @@ describe('インバータの音', () => {
     expect(modeOf(CARS.tokyu5000, { v: 1, a: -2, power: false, brake: true }).fc).toBe(200);
   });
   it('惰行ではスイッチの音が消え、走行音だけが残る', () => {
-    const coast: Run = { v: 60, a: 0, power: false, brake: false },
-      rms = (x: Float32Array) => Math.sqrt(x.reduce((s, v) => s + v * v, 0) / x.length);
+    const coast: Run = { v: 60, a: 0, power: false, brake: false };
     expect(rms(sound('tokyu5000', coast, 0.6))).toBeLessThan(1e-3);
     expect(rms(sound('tokyu5000', coast, 0.6, { road: true }))).toBeGreaterThan(0.01);
   });
   describe('2 つの音源を同時に鳴らす', () => {
-    const rmsOf = (x: ArrayLike<number>) => {
-      let e = 0;
-      for (let i = 0; i < x.length; i++) e += x[i] * x[i];
-      return Math.sqrt(e / x.length);
-    };
     const motorOnly = (q: number, r: Run): Float32Array => {
       const inv = new Inverter(CARS.tokyu5000, FS);
       inv.road = false;
@@ -86,7 +80,7 @@ describe('インバータの音', () => {
           diff = new Float32Array(m.length);
         for (let i = 0; i < m.length; i++) diff[i] = m[i] - (a[i] * gV + b[i] * gF);
         /* 出力の飽和の分だけ差が残る */
-        expect(rmsOf(diff)).toBeLessThan(rmsOf(m) * 0.02);
+        expect(rms(diff)).toBeLessThan(rms(m) * 0.02);
       }
     });
     it('割合を増やすと、磁力の音が増えて線間電圧の音が減る', () => {
@@ -96,7 +90,7 @@ describe('インバータの音', () => {
         share = (x: Float32Array, y: Float32Array) => {
           let d = 0;
           for (let i = 0; i < x.length; i++) d += x[i] * y[i];
-          return d / (y.length * rmsOf(y) ** 2);
+          return d / (y.length * rms(y) ** 2);
         },
         lo = motorOnly(0.25, r),
         hi = motorOnly(0.75, r);
@@ -128,8 +122,8 @@ describe('インバータの音', () => {
       expect(p).toBeLessThan(base * 1.6);
       const tail = L.subarray(n - FS / 2),
         want = motorOnly(0.5, power(40)).subarray(FS / 2);
-      expect(rmsOf(tail)).toBeGreaterThan(rmsOf(want) * 0.8);
-      expect(rmsOf(tail)).toBeLessThan(rmsOf(want) * 1.2);
+      expect(rms(tail)).toBeGreaterThan(rms(want) * 0.8);
+      expect(rms(tail)).toBeLessThan(rms(want) * 1.2);
     });
   });
   it('どの車種・音源でも発散せず、音の大きさが 2 を超えない', () => {

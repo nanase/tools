@@ -12,9 +12,8 @@ import { loadScore } from '../src/tools/trumpet/scores/load';
 import type { ScoreNote } from '../src/tools/trumpet/scores/types';
 import { AIR_N, airPoints, airQuads } from '../src/tools/trumpet/side';
 import { boreSteps, inputImpedance, peaksOf } from '../src/tools/trumpet/tmm';
-import { cents } from './helpers/audio';
+import { cents, FS } from './helpers/audio';
 
-const FS = 48000;
 const B2 = mtof(46);
 
 /** 管の入力インピーダンスの大きさ（伝達行列）の、周波数 f の列での値 */

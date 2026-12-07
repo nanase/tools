@@ -20,8 +20,8 @@ import {
 import { deviations, JUST_M3, JUST_m3, TEMPERAMENTS } from '../src/tools/tuner/params';
 import { type Est, estimate, HighPass, mpmWin, OneEuro, Onset, refWin, Tracker } from '../src/tools/tuner/tracker';
 import { bandHz, meterTicks, needlePath, Strobe, stripes } from '../src/tools/tuner/view';
+import { FS } from './helpers/audio';
 
-const FS = 48000;
 const rnd = lcgNr(1);
 const gauss = () => gaussEps12(rnd);
 /**

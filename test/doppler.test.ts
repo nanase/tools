@@ -2,10 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { ampFactor, emissions, machAngle, passAt, passLimits, ratioHeadOn, vec } from '../src/tools/doppler/kin';
 import { PROP0, Propagator, type PropSet, TICK } from '../src/tools/doppler/prop';
 import { Engine, engineRpm, HORN, Horn, paOf, SIREN, Siren, Tone } from '../src/tools/doppler/sources';
-import { rms } from './helpers/audio';
+import { FS, rms } from './helpers/audio';
 
 const C = 343.2,
-  FS = 48000,
   O = vec(0, 0, 0);
 
 describe('放射時刻とドップラー効果', () => {

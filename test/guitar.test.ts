@@ -437,8 +437,7 @@ describe('音', () => {
       pl = pluckOf(g, 2, m, { pos: 0.13, amp: 1.2e-3, width: 12e-3, soft: 7.5e-3, angle: Math.PI / 4 }),
       msg = { si: 2, N: m.N, w: m.w, s: m.s, f: pl.f },
       e = new Engine(FS),
-      y = new Float32Array(FS / 4),
-      rms = (a: Float32Array) => Math.sqrt(a.reduce((s, v) => s + v * v, 0) / a.length);
+      y = new Float32Array(FS / 4);
     e.setBody(bodyDesc(g.body));
     e.pluck(msg, 0, 1);
     e.render(y, 0, 128);
@@ -464,8 +463,7 @@ describe('音', () => {
         e.pluck(msg, pan);
         for (let i = 0; i < l.length; i += 128) e.render(l, i, 128, r);
         return [l, r];
-      },
-      rms = (a: Float32Array) => Math.sqrt(a.reduce((s, v) => s + v * v, 0) / a.length);
+      };
     /* モノラルは pan を無視する */
     const [m0] = run(false, 0),
       [m1] = run(false, 0.8);
