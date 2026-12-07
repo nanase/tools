@@ -3,6 +3,7 @@
  * 範囲の色はページの CSS で .hx-<cls> に付ける（共通の形は hexdump.css）。
  * PNG・GIF・画像の破損のページで使う
  */
+import { hex2 } from './bits';
 
 /** 色を付ける範囲 [start, end) */
 export interface HexRange {
@@ -25,7 +26,7 @@ export interface HexOpts {
   onPick?: (off: number) => void;
 }
 
-const HEX = Array.from({ length: 256 }, (_, i) => i.toString(16).toUpperCase().padStart(2, '0'));
+const HEX = Array.from({ length: 256 }, (_, i) => hex2(i));
 /** 表示できる ASCII（0x20〜0x7E）はその字、ほかは「.」 */
 const ASC = Array.from({ length: 256 }, (_, i) =>
   i >= 0x20 && i < 0x7f

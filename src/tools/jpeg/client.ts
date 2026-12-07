@@ -3,6 +3,12 @@
  * 画像の表示・拡大、選んだブロックの途中の値、計算結果、ファイルの構成、代入した式
  */
 
+import { hex2 } from '@lib/imgfmt/bits';
+import { rgbToYcc, type Sub, type Up, yccToRgb } from '@lib/imgfmt/jpeg/color';
+import { basis } from '@lib/imgfmt/jpeg/dct';
+import type { EncOpts, Huff } from '@lib/imgfmt/jpeg/encoder';
+import { drawSample, SAMPLE_BLOCK, SAMPLE_H, SAMPLE_W } from '@lib/imgfmt/jpeg/sample';
+import { FLAT, K1, type QTab, qualityScale, ZIGZAG, ZZ_OF } from '@lib/imgfmt/jpeg/tables';
 import { minus, plain, ro } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
@@ -10,13 +16,8 @@ import { $, $$ } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { nice } from '@lib/ui/scope';
 import { type BlockInfo, blockInfo, compBlock } from './block';
-import { rgbToYcc, type Sub, type Up, yccToRgb } from './color';
-import { basis } from './dct';
-import type { EncOpts, Huff } from './encoder';
 import { bitsImage, diffImage } from './metrics';
 import { HUFFS, MAX_SIDE, QUALITY, SUBS } from './params';
-import { drawSample, SAMPLE_BLOCK, SAMPLE_H, SAMPLE_W } from './sample';
-import { FLAT, K1, type QTab, qualityScale, ZIGZAG, ZZ_OF } from './tables';
 import { substHtml } from './theory';
 import { type Job, type Reply, type Result, run } from './worker';
 
@@ -691,7 +692,7 @@ function fillSyms(b: BlockInfo): void {
             : `<small>0 ×${z - a + 1}</small>`,
       rs =
         s.kind === 'dc' ? String(s.size) : `${s.run.toString(16).toUpperCase()}/${s.size.toString(16).toUpperCase()}`;
-    return `<tr data-a="${a}" data-b="${z}"><td>${pos}</td><td>${kindT[s.kind]}</td><td>${val}</td><td title="記号 0x${s.sym.toString(16).toUpperCase().padStart(2, '0')}">${rs}</td><td class="cd"><b>${s.code}</b>${s.extra}</td><td>${s.code.length + s.extra.length}</td></tr>`;
+    return `<tr data-a="${a}" data-b="${z}"><td>${pos}</td><td>${kindT[s.kind]}</td><td>${val}</td><td title="記号 0x${hex2(s.sym)}">${rs}</td><td class="cd"><b>${s.code}</b>${s.extra}</td><td>${s.code.length + s.extra.length}</td></tr>`;
   });
   $('#sym tbody').innerHTML = rows.join('');
   html(
@@ -877,7 +878,7 @@ bindHover($('#bs'), 'c', (t) => {
 function renderFile(): void {
   if (!R) return;
   const e = R.enc,
-    hx = (a: Uint8Array) => Array.from(a, (x) => x.toString(16).toUpperCase().padStart(2, '0')).join(' '),
+    hx = (a: Uint8Array) => Array.from(a, hex2).join(' '),
     hn = HUFFS.find((h) => h[0] === e.opts.huff)?.[1] ?? '';
   const desc: Record<string, string> = {
     SOI: '画像の始まり',

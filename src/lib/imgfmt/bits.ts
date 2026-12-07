@@ -3,6 +3,9 @@
  * JPEG は上位ビット（MSB）から、Deflate・GIF の LZW は下位ビット（LSB）からバイトに詰める
  */
 
+/** 1 バイトの値を 16 進の大文字 2 桁に */
+export const hex2 = (v: number): string => v.toString(16).toUpperCase().padStart(2, '0');
+
 /** 値 v の下位 n ビットを、上位から 0 と 1 の文字列に */
 export const bitStr = (v: number, n: number): string => (n ? (v >>> 0).toString(2).padStart(n, '0').slice(-n) : '');
 

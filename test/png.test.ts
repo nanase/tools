@@ -1,13 +1,12 @@
 import { constants, deflateRawSync, deflateSync, inflateRawSync, inflateSync, crc32 as nodeCrc32 } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
-import { xorshift32 } from '../src/lib/num/rng';
-import { adam7Passes, adam7PassOf } from '../src/tools/png/adam7';
-import { adler32 } from '../src/tools/png/adler32';
-import { BitReader, BitWriter } from '../src/tools/png/bits';
-import { deflate, LEVELS } from '../src/tools/png/deflate';
-import { FILTER_NAMES, type FilterType, filterImage, paeth, unfilterImage } from '../src/tools/png/filter';
-import { buildDecoder, canonicalCodes, codeLengths, reverseBits } from '../src/tools/png/huffman';
-import { InflateError, inflate } from '../src/tools/png/inflate';
+import { adam7Passes, adam7PassOf } from '../src/lib/imgfmt/png/adam7';
+import { adler32 } from '../src/lib/imgfmt/png/adler32';
+import { BitReader, BitWriter } from '../src/lib/imgfmt/png/bits';
+import { deflate, LEVELS } from '../src/lib/imgfmt/png/deflate';
+import { FILTER_NAMES, type FilterType, filterImage, paeth, unfilterImage } from '../src/lib/imgfmt/png/filter';
+import { buildDecoder, canonicalCodes, codeLengths, reverseBits } from '../src/lib/imgfmt/png/huffman';
+import { InflateError, inflate } from '../src/lib/imgfmt/png/inflate';
 import {
   type ColorType,
   decodePng,
@@ -16,7 +15,7 @@ import {
   PNG_SIGNATURE,
   type PngEncoded,
   PngError,
-} from '../src/tools/png/png';
+} from '../src/lib/imgfmt/png/png';
 import {
   TK_END,
   TK_LIT,
@@ -26,8 +25,9 @@ import {
   tokenAtBit,
   tokenAtPos,
   tokenBytes,
-} from '../src/tools/png/trace';
-import { zlibCompress, zlibDecompress } from '../src/tools/png/zlib';
+} from '../src/lib/imgfmt/png/trace';
+import { zlibCompress, zlibDecompress } from '../src/lib/imgfmt/png/zlib';
+import { xorshift32 } from '../src/lib/num/rng';
 
 const ascii = (s: string) => Uint8Array.from(s, (c) => c.charCodeAt(0));
 const randomBytes = (n: number, seed = 1) => {

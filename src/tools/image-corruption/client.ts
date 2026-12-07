@@ -4,11 +4,8 @@
  */
 
 import { bindFileInput, loadImage } from '@lib/imgfmt/file';
-import { initToolPage } from '@lib/page/tool-page';
-import { Choice } from '@lib/ui/choice';
-import { $ } from '@lib/ui/dom';
-import { drawSample, SAMPLE_H, SAMPLE_W } from '../jpeg/sample';
-import type { FilterMode } from '../png/filter';
+import { drawSample, SAMPLE_H, SAMPLE_W } from '@lib/imgfmt/jpeg/sample';
+import type { FilterMode } from '@lib/imgfmt/png/filter';
 import {
   CHART_H,
   CHART_W,
@@ -22,7 +19,10 @@ import {
   SCREEN_H,
   SCREEN_W,
   screen,
-} from '../png/samples';
+} from '@lib/imgfmt/png/samples';
+import { initToolPage } from '@lib/page/tool-page';
+import { Choice } from '@lib/ui/choice';
+import { $ } from '@lib/ui/dom';
 import { ENCODE_DEFAULTS, type EncodeOpts, type Fmt, type Source } from './codec';
 import type { OpKind, Outcome, Place, Plan } from './model';
 import { MAX_SIDE } from './params';

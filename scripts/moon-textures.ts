@@ -19,7 +19,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { deflateSync, inflateSync } from 'node:zlib';
-import { encode } from '../src/tools/jpeg/encoder';
+import { encode } from '../src/lib/imgfmt/jpeg/encoder';
 
 const SVS = 'https://svs.gsfc.nasa.gov/vis/a000000/a004700/a004720/';
 const HEIGHT = 'ldem_16.tif',

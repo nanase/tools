@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { xorshift32 } from '../src/lib/num/rng';
 import {
   decodeFrame,
   deinterlace,
@@ -8,8 +7,10 @@ import {
   interlace,
   interlaceRows,
   parseGif,
-} from '../src/tools/gif/gif';
-import { decodeLzw, dictAt, encodeLzw, encView } from '../src/tools/gif/lzw';
+} from '../src/lib/imgfmt/gif/gif';
+import { decodeLzw, dictAt, encodeLzw, encView } from '../src/lib/imgfmt/gif/lzw';
+import { medianCut, quantize } from '../src/lib/imgfmt/gif/quant';
+import { xorshift32 } from '../src/lib/num/rng';
 import {
   blockAt,
   buildTree,
@@ -23,7 +24,6 @@ import {
   type Model,
   progressive,
 } from '../src/tools/gif/model';
-import { medianCut, quantize } from '../src/tools/gif/quant';
 import { SPRITE_H, SPRITE_W, soft, sprite } from '../src/tools/gif/samples';
 
 function noise(n: number, k: number, seed = 3): Uint8Array {
