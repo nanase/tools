@@ -13,7 +13,7 @@
  * - 撮れていない極の側（行の 2 % 以上が黒い行）は、端に近い 12 行の平均の色で埋める
  * - 行の中の欠けは、その行の平均の色で埋める
  * - 3072×1536 に縮め（面積の平均）、WebP（品質 82）にする
- * - 大赤斑の経度（南緯 14〜30° で赤みが最も強い所）を出す。src/tools/jupiter/grs.ts の表を足すときに使う
+ * - 大赤斑の経度（南緯 14〜30° で赤みが最も強い所）を出す。src/lib/planet/bodies/jupiter/grs.ts の表を足すときに使う
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';

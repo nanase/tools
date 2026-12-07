@@ -2,7 +2,7 @@
  * 実光線の追跡による収差の評価（DOM に依存しない）: スポットダイアグラム、球面収差・像面湾曲・歪曲の曲線、
  * 周辺光量、描画用の瞳の範囲の表。長さは mm、波長は µm
  */
-import { LC, LD, LF } from './glass';
+import { LC, LD, LF } from '@lib/optics/glass';
 import { aimChief, fieldU, HALF_DIAG, objRay, type Ray, type State, traceFwd, traceRev } from './optics';
 
 /** 収差の図の 3 波長（F 線・d 線・C 線） */

@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { gast, nutation, precNut } from '../src/lib/astro/frame';
+import { ageAt, apsides, eclipseContacts, moonState, phaseTimes, riseSet, shadowAt } from '../src/lib/astro/moon';
+import { moonEcl } from '../src/lib/astro/moon-series';
 import { deltaT } from '../src/lib/astro/time';
-import { ageAt, apsides, eclipseContacts, moonState, phaseTimes, riseSet, shadowAt } from '../src/tools/moon/ephem';
-import { moonEcl } from '../src/tools/moon/meeus';
 
 const load = (f: string) => JSON.parse(readFileSync(new URL(`./fixtures/moon/${f}`, import.meta.url), 'utf8'));
 const D = Math.PI / 180;

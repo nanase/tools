@@ -1,7 +1,7 @@
 /**
  * 太陽系のページの計算（DOM に依存しない）: 7 惑星の模型・地球から見た大きさと欠け・夜空での見え方・最接近
  *
- * 位置は VSOP87D（水星・金星・火星・天王星・海王星は vsop.ts、木星・土星は各ページの表）。
+ * 位置は VSOP87D（水星・金星・火星・天王星・海王星は vsop.ts、木星・土星は lib/planet/bodies の表）。
  * 地球から見た向き・光行時間・自転軸は lib/planet/ephem.ts（木星・土星のページと同じ手順）。
  * 形と自転軸は IAU WGCCRE 2015（Archinal et al. 2018）
  */
@@ -9,9 +9,9 @@ import { AU } from '@lib/astro/frame';
 import { golden } from '@lib/astro/solve';
 import { deltaT } from '@lib/astro/time';
 import { len, sub, type Vec3 } from '@lib/astro/vec';
+import { JUPITER_MODEL } from '@lib/planet/bodies/jupiter/model';
+import { SATURN_MODEL } from '@lib/planet/bodies/saturn/model';
 import { earthRect, type PlanetModel, type PlanetState, planetRect, planetState } from '@lib/planet/ephem';
-import { JUPITER_MODEL } from '../jupiter/model';
-import { SATURN_MODEL } from '../saturn/model';
 import { MARS, MERCURY, NEPTUNE, URANUS, VENUS } from './vsop';
 
 const D = Math.PI / 180;

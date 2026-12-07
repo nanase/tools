@@ -4,6 +4,9 @@
  * 画素は Canvas の偽物で受け、数値の列にして固定する。SVG と GLSL は長さ・ハッシュ・先頭で固定する。
  * render（WebGL）・sky-tex（画像の読み込み）・client・params は対象外（描画・ネットワーク・入力の定義）
  */
+
+import { AIR, CATALOG, glass, LC, LD, LF, model, nAt, SPECTRAL, sellmeier } from '../../../src/lib/optics/glass';
+import { cmf, drawLight, hexRgb, type Light, SPEC_NM, SPEC_RGB, toRgb } from '../../../src/lib/optics/light';
 import {
   distCurve,
   distortion,
@@ -16,9 +19,7 @@ import {
   spot,
   WAVES,
 } from '../../../src/tools/lens/analysis';
-import { AIR, CATALOG, glass, LC, LD, LF, model, nAt, SPECTRAL, sellmeier } from '../../../src/tools/lens/glass';
 import { LENSES, lensOf } from '../../../src/tools/lens/lenses';
-import { cmf, drawLight, hexRgb, type Light, SPEC_NM, SPEC_RGB, toRgb } from '../../../src/tools/lens/light';
 import {
   aimChief,
   build,

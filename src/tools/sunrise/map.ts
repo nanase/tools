@@ -2,7 +2,7 @@
  * 昼と夜の世界地図（正距円筒、拡大・移動でき東西はつながる）。画素ごとに太陽の高度の段で塗り、海岸線・経緯線・太陽が真上の地点・選んだ地点を重ねる。
  * 色はテーマに依らない
  */
-import type { Rings } from '../solar-eclipse/land';
+import type { Rings } from '@lib/geo/land';
 import { type SunEq, subsolar, THR } from './sun';
 
 const D = Math.PI / 180;
@@ -25,7 +25,7 @@ export const OCEAN: readonly RGB[] = [
 export const rgb = (c: RGB): string => `rgb(${c[0]},${c[1]},${c[2]})`;
 const STHR = THR.map((h) => Math.sin(h * D));
 
-/** 地図の見え方: 拡大率 z と、真ん中からのずれ (x, y) [CSS px]。lib/planet/zoom.ts の PanZoom と同じ数え方 */
+/** 地図の見え方: 拡大率 z と、真ん中からのずれ (x, y) [CSS px]。lib/ui/zoom.ts の PanZoom と同じ数え方 */
 export interface MapView {
   z: number;
   x: number;

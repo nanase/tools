@@ -4,8 +4,8 @@
  * 前へ 0.5〜16 m の面に置く。同じデータから、ブラウザの光線追跡（GLSL）とピント合わせの交差判定（TS）を作る
  */
 
-import { MAPS } from '../jupiter/grs';
-import { R0, R1, ringSurge } from '../saturn/rings';
+import { MAPS } from '@lib/planet/bodies/jupiter/grs';
+import { R0, R1, ringSurge } from '@lib/planet/bodies/saturn/rings';
 
 export type V3 = [number, number, number];
 

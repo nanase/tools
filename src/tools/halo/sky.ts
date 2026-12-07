@@ -3,7 +3,7 @@
  * 横に並べる（幅 2N × 高さ N）。どの画素も同じ立体角を覆うので、足した光線の数がそのまま輝度になる。
  * 方位は太陽を基準にとる（太陽は +x）
  */
-import { cmf, toRgb } from '../lens/light';
+import { cmf, toRgb } from '@lib/optics/light';
 import { type Crystal, crystal, family, nIce, orient, type Population, Rng, sunRay, traceRay } from './trace';
 
 /** 空の向き (x, y, z) → 全天図の画素の番号 */

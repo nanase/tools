@@ -9,13 +9,13 @@
  * - 外側の衛星: 2015-01-01 から 90 日おきの木星中心の状態（ICRF、km と km/日）を持つ。位置は 100 km、速度は 10 km/日 に丸める。
  *   間は両端の状態から 2 体で進めて混ぜる（src/lib/planet/moons.ts）
  * - 内側の 4 個（メティス・アドラステア・アマルテア・テーベ）: 周期が短く 2 体では追えないので、
- *   木星の赤道の面の円軌道（半径と平均運動）を当てはめ、値を表示する。src/tools/jupiter/model.ts の INNER に写す
+ *   木星の赤道の面の円軌道（半径と平均運動）を当てはめ、値を表示する。src/lib/planet/bodies/jupiter/model.ts の INNER に写す
  * - 名前と群: ウィキペディア日本語版「木星の衛星」の一覧（版を固定）。一覧にない衛星の群は軌道から決める
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { pole } from '../src/tools/jupiter/model';
+import { pole } from '../src/lib/planet/bodies/jupiter/model';
 
 const HZ = 'https://ssd.jpl.nasa.gov/api/horizons.api?';
 const WIKI =
