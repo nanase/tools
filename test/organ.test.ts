@@ -10,15 +10,9 @@ import { TUNED } from '../src/tools/organ/tuned';
 import { tuneStop } from '../src/tools/organ/tuner';
 import { deviations, pitchHz, TEMPERAMENTS, temperamentOf } from '../src/tools/organ/tuning';
 import { analyze } from '../src/tools/organ/voice';
+import { cents, FS, rmsSec } from './helpers/audio';
 
-const FS = 48000;
-const cents = (a: number, b: number) => 1200 * Math.log2(a / b);
 const WIND: WindDesc = { p0: { I: 800, II: 720, P: 920 }, tremHz: 5.5, tremDepth: 0, sag: 0, tau: 0.06 };
-const rms = (y: Float32Array | Float64Array, a: number, b: number) => {
-  let s = 0;
-  for (let i = Math.round(a * FS); i < Math.round(b * FS); i++) s += y[i] * y[i];
-  return Math.sqrt(s / ((b - a) * FS));
-};
 
 describe('調律法', () => {
   it('平均律はずれなし、ヴェルクマイスター III とヴァロッティは文献の値（A を 0 にそろえたもの）', () => {
@@ -110,7 +104,7 @@ describe('管', () => {
     expect(t.amp[1]).toBeLessThan(t.amp[2]);
     const r = pipesOf(stopOf('tr8'), 60, OPT0)[0],
       x = sound(new ReedPipe(r.spec as ReedSpec, FS), FS, 1, 800);
-    expect(rms(x, 0.6, 1)).toBeGreaterThan(0.05);
+    expect(rmsSec(x, 0.6, 1)).toBeGreaterThan(0.05);
   });
   it('先に求めた往復の損失を付けても同じ音になり、長さが違えば使わない', () => {
     const s = pipesOf(stopOf('p8'), 60, OPT0)[0].spec as FlueSpec,
@@ -146,9 +140,9 @@ describe('管', () => {
       }
       y = o;
     }
-    const ss = rms(x, 0.5, 0.6);
+    const ss = rmsSec(x, 0.5, 0.6);
     let hi = 0;
-    for (let t0 = 0; t0 < 0.48; t0 += 0.01) hi = Math.max(hi, rms(y, t0, t0 + 0.02));
+    for (let t0 = 0; t0 < 0.48; t0 += 0.01) hi = Math.max(hi, rmsSec(y, t0, t0 + 0.02));
     expect(20 * Math.log10(hi / ss)).toBeLessThan(-10);
   });
   it('プリンシパルの C5 は 60 ms で定常の −3 dB に届き、立ち上がりの増幅は定常の音を変えない', () => {
@@ -184,8 +178,8 @@ describe('音', () => {
       e.render(y, i, 128);
     }
     expect(y.every(Number.isFinite)).toBe(true);
-    expect(rms(y, 0.6, 0.95)).toBeGreaterThan(0.05);
-    expect(rms(y, 1.5, 1.8)).toBeLessThan(1e-3);
+    expect(rmsSec(y, 0.6, 0.95)).toBeGreaterThan(0.05);
+    expect(rmsSec(y, 1.5, 1.8)).toBeLessThan(1e-3);
     expect(e.active().length).toBe(0);
   });
   it('風圧を上げると大きくなり、トレモラントで揺れる', () => {
@@ -199,10 +193,10 @@ describe('音', () => {
     };
     const lo = run(WIND),
       hi = run({ ...WIND, p0: { ...WIND.p0, I: 1000 } });
-    expect(rms(hi, 1, 2)).toBeGreaterThan(rms(lo, 1, 2));
+    expect(rmsSec(hi, 1, 2)).toBeGreaterThan(rmsSec(lo, 1, 2));
     const tr = run({ ...WIND, tremDepth: 0.1 }),
       env: number[] = [];
-    for (let t = 1; t < 1.95; t += 0.02) env.push(rms(tr, t, t + 0.02));
+    for (let t = 1; t < 1.95; t += 0.02) env.push(rmsSec(tr, t, t + 0.02));
     expect(Math.max(...env) / Math.min(...env)).toBeGreaterThan(1.05);
   });
   it('弁の開いている管のストップを数え、設定の違う同じ番号の管は作り直す', () => {
@@ -241,8 +235,8 @@ describe('音', () => {
     expect(run(1, 'g8', 60)).toEqual(run(1, 'g8', 60));
     const open = run(1, 'n3', 84),
       shut = run(0, 'n3', 84),
-      low = 20 * Math.log10(rms(run(0, 'g8', 36), 0.6, 1) / rms(run(1, 'g8', 36), 0.6, 1)),
-      high = 20 * Math.log10(rms(shut, 0.6, 1) / rms(open, 0.6, 1));
+      low = 20 * Math.log10(rmsSec(run(0, 'g8', 36), 0.6, 1) / rmsSec(run(1, 'g8', 36), 0.6, 1)),
+      high = 20 * Math.log10(rmsSec(shut, 0.6, 1) / rmsSec(open, 0.6, 1));
     /* g8 の C2（65 Hz）は数 dB、n3 の C6（3.1 kHz）は 20 dB 以上 */
     expect(low).toBeGreaterThan(-6);
     expect(high).toBeLessThan(-20);
@@ -273,7 +267,7 @@ describe('音', () => {
     };
     expect(run(false, -0.8)[0]).toEqual(run(false, 0.6)[0]);
     const [l, r] = run(true, 0.7);
-    expect(rms(r, 0.3, 0.5)).toBeGreaterThan(1.5 * rms(l, 0.3, 0.5));
+    expect(rmsSec(r, 0.3, 0.5)).toBeGreaterThan(1.5 * rmsSec(l, 0.3, 0.5));
   });
 });
 

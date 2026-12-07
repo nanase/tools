@@ -18,11 +18,11 @@ import { pieceOf as trumpetPiece } from '../../src/tools/trumpet/score';
 import { loadScore as trumpetScore } from '../../src/tools/trumpet/scores/load';
 import { BODY_DEFAULT } from '../../src/tools/violin/body';
 import { ViolinPlayer } from '../../src/tools/violin/player';
-import { pcmHash, rms, textHash } from './pcm';
+import { FS, rms } from '../helpers/audio';
+import { pcmHash, textHash } from './pcm';
 import { guitar, guitarPluck, ORGAN_WIND, organChord, organPipes, piano, pianoStrike } from './setups';
 import { Worklet } from './worklet-scope';
 
-const FS = 48000;
 const ROOM = reverbSpec(roomOf('hall'), 6);
 
 /* 土台が globalThis に名前を置いてから読み込む（静的な import だと並べ替えで先に評価されうる） */

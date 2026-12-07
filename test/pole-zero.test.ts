@@ -51,12 +51,8 @@ function direct(b: number[], a: number[], w: number): { mag: number; ph: number 
   return { mag: Math.hypot(re, im), ph: Math.atan2(im, re) };
 }
 
-const close = (a: readonly number[], b: readonly number[], tol = 1e-12) => {
-  expect(a.length).toBe(b.length);
-  a.forEach((x, i) => {
-    expect(x).toBeCloseTo(b[i], -Math.log10(tol));
-  });
-};
+/** 要素ごとの差が tol の半分未満（toBeCloseTo の桁数 −log10(tol) と同じ許容） */
+const close = (a: readonly number[], b: readonly number[], tol = 1e-12) => expect(a).toBeCloseToArray(b, tol / 2);
 
 describe('多項式の展開', () => {
   it('共役の対は 1 − 2r cosθ z⁻¹ + r² z⁻²、実軸の点は 1 − c z⁻¹', () => {

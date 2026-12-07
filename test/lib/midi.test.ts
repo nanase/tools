@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { logMap, MidiIn, type MidiSink, parseMidi, pedalOn, touchOf } from '../src/lib/midi';
+import { logMap, MidiIn, type MidiSink, parseMidi, pedalOn, touchOf } from '../../src/lib/midi';
 
 describe('MIDI のメッセージ', () => {
   it('打鍵・離鍵・コントロールチェンジとチャンネル（1〜16）を読む', () => {

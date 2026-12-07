@@ -2,8 +2,9 @@ import { expect } from 'vitest';
 import { CARS, type CarId, type Run } from '../src/tools/vvvf/cars';
 import type { Drive } from '../src/tools/vvvf/drive';
 import { Inverter } from '../src/tools/vvvf/inverter';
+import { FS } from './helpers/audio';
 
-export const FS = 48000;
+export { FS };
 export const ids = Object.keys(CARS) as CarId[];
 export const power = (v: number): Run => ({ v, a: 0, power: true, brake: false });
 

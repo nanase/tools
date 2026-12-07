@@ -4,10 +4,6 @@ import { bitrev, butterflies, dft, flow, group, log2, output, tw } from '../src/
 import { rng, type SIGS, signal } from '../src/tools/fft/signals';
 import { fft, plan } from '../src/tools/spectrum/fft';
 
-const close = (a: ArrayLike<number>, b: ArrayLike<number>, eps = 1e-9) => {
-  expect(a.length).toBe(b.length);
-  for (let i = 0; i < a.length; i++) expect(Math.abs(a[i] - b[i])).toBeLessThan(eps);
-};
 const randC = (N: number, seed: number): [Float64Array, Float64Array] => {
   const r = rng(seed);
   return [Float64Array.from({ length: N }, () => 2 * r() - 1), Float64Array.from({ length: N }, () => 2 * r() - 1)];
@@ -51,9 +47,9 @@ describe('回転因子', () => {
       [0, 1],
       [h, h],
     ];
-    for (let p = 0; p < 8; p++) close(tw(8, p), want[p], 1e-15);
-    close(tw(8, 9), want[1], 1e-15);
-    close(tw(8, -1), want[7], 1e-15);
+    for (let p = 0; p < 8; p++) expect(tw(8, p)).toBeCloseToArray(want[p], 1e-15);
+    expect(tw(8, 9)).toBeCloseToArray(want[1], 1e-15);
+    expect(tw(8, -1)).toBeCloseToArray(want[7], 1e-15);
   });
   it('種類: 1・−i・(1 − i)/√2 の向き・一般', () => {
     expect(twKind(16, 0)).toBe('one');
@@ -105,8 +101,8 @@ describe('変換の値', () => {
         [Xr, Xi] = dft(re, im);
       for (const kind of ['dit', 'dif'] as const) {
         const [Yr, Yi] = output(flow(re, im, kind));
-        close(Yr, Xr, 1e-9 * N);
-        close(Yi, Xi, 1e-9 * N);
+        expect(Yr).toBeCloseToArray(Xr, 1e-9 * N);
+        expect(Yi).toBeCloseToArray(Xi, 1e-9 * N);
       }
     }
   });
@@ -118,8 +114,8 @@ describe('変換の値', () => {
       p.im.set(im);
       fft(p);
       const [Yr, Yi] = output(flow(re, im, 'dit'));
-      close(Yr, p.re, 1e-12 * N);
-      close(Yi, p.im, 1e-12 * N);
+      expect(Yr).toBeCloseToArray(p.re, 1e-12 * N);
+      expect(Yi).toBeCloseToArray(p.im, 1e-12 * N);
     }
   });
   it('列の数は m + 2。DIT は並べ替えが先、DIF は後', () => {
@@ -133,26 +129,26 @@ describe('変換の値', () => {
   it('見本: インパルスは全部 1、一定は X[0] = N、余弦 1 周は X[1] = X[N−1] = N/2、回転 2 周は X[2] = N', () => {
     const N = 16,
       out = (s: (typeof SIGS)[number][0]) => output(flow(...signal(s, N), 'dit'));
-    close(out('imp')[0], new Float64Array(N).fill(1), 1e-12);
+    expect(out('imp')[0]).toBeCloseToArray(new Float64Array(N).fill(1), 1e-12);
     const e = (k: number, v: number) => {
       const a = new Float64Array(N);
       a[k] = v;
       return a;
     };
-    close(out('dc')[0], e(0, N), 1e-12);
+    expect(out('dc')[0]).toBeCloseToArray(e(0, N), 1e-12);
     const c = e(1, N / 2);
     c[N - 1] = N / 2;
-    close(out('cos')[0], c, 1e-12);
-    close(out('cos')[1], new Float64Array(N), 1e-12);
-    close(out('rot')[0], e(2, N), 1e-12);
-    close(out('rot')[1], new Float64Array(N), 1e-12);
+    expect(out('cos')[0]).toBeCloseToArray(c, 1e-12);
+    expect(out('cos')[1]).toBeCloseToArray(new Float64Array(N), 1e-12);
+    expect(out('rot')[0]).toBeCloseToArray(e(2, N), 1e-12);
+    expect(out('rot')[1]).toBeCloseToArray(new Float64Array(N), 1e-12);
   });
   it('ずれたインパルスは |X[k]| = 1 で位相が −2πk/N', () => {
     const N = 8,
       [Xr, Xi] = output(flow(...signal('shift', N), 'dif'));
     for (let k = 0; k < N; k++) {
       expect(Math.hypot(Xr[k], Xi[k])).toBeCloseTo(1, 12);
-      close(tw(N, k), [Xr[k], Xi[k]], 1e-12);
+      expect(tw(N, k)).toBeCloseToArray([Xr[k], Xi[k]], 1e-12);
     }
   });
 });
@@ -171,8 +167,8 @@ describe('途中の列の意味', () => {
           yr = Array.from({ length: L }, (_, j) => re[r0 + (j * N) / L]),
           yi = Array.from({ length: L }, (_, j) => im[r0 + (j * N) / L]),
           [Yr, Yi] = dft(yr, yi);
-        close(f.re[c].subarray(g * L, g * L + L), Yr, 1e-12);
-        close(f.im[c].subarray(g * L, g * L + L), Yi, 1e-12);
+        expect(f.re[c].subarray(g * L, g * L + L)).toBeCloseToArray(Yr, 1e-12);
+        expect(f.im[c].subarray(g * L, g * L + L)).toBeCloseToArray(Yi, 1e-12);
         expect(group(f, c, g * L + 1)).toEqual({ lo: g * L, size: L });
       }
     }
@@ -188,13 +184,11 @@ describe('途中の列の意味', () => {
       for (let g = 0; g < 1 << s; g++) {
         const k0 = bitrev(g, s),
           [Zr, Zi] = dft(f.re[s].subarray(g * L, g * L + L), f.im[s].subarray(g * L, g * L + L));
-        close(
-          Zr,
+        expect(Zr).toBeCloseToArray(
           Array.from({ length: L }, (_, j) => Xr[k0 + (j << s)]),
           1e-9,
         );
-        close(
-          Zi,
+        expect(Zi).toBeCloseToArray(
           Array.from({ length: L }, (_, j) => Xi[k0 + (j << s)]),
           1e-9,
         );
@@ -214,13 +208,11 @@ describe('途中の列の意味', () => {
         'dit',
       );
     for (let c = 0; c < fs.re.length; c++) {
-      close(
-        fs.re[c],
+      expect(fs.re[c]).toBeCloseToArray(
         fa.re[c].map((v, i) => v + fb.re[c][i]),
         1e-12,
       );
-      close(
-        fs.im[c],
+      expect(fs.im[c]).toBeCloseToArray(
         fa.im[c].map((v, i) => v + fb.im[c][i]),
         1e-12,
       );

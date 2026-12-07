@@ -11,8 +11,8 @@ import {
   TIMBRES,
   type TimbreId,
 } from '../src/tools/shepard-tone/shepard';
+import { db, FS } from './helpers/audio';
 
-const FS = 48000;
 const chordIds = Object.keys(CHORDS) as ChordId[];
 const timbreIds = Object.keys(TIMBRES) as TimbreId[];
 
@@ -40,7 +40,6 @@ const rms = (a: Float32Array, s = 0, e = a.length): number => {
   for (let i = i0; i < i1; i++) v += a[i] * a[i];
   return Math.sqrt(v / Math.max(1, i1 - i0));
 };
-const db = (v: number): number => 20 * Math.log10(v);
 /** ハン窓を掛けた 1 点の周波数成分の大きさ */
 function amp(x: Float32Array, f: number): number {
   let re = 0,

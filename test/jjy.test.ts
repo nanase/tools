@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { lcgAnsiC31Step } from '../src/lib/rng';
 import {
   type Code,
   callSignOn,
@@ -191,7 +192,7 @@ describe('符号化: 各場合', () => {
   it('読み戻すと元の時・分・通算日・年・曜日になり、パリティが合う', () => {
     let seed = 12345;
     const rnd = () => {
-      seed = (seed * 1103515245 + 12345) % 2 ** 31;
+      seed = lcgAnsiC31Step(seed);
       return seed / 2 ** 31;
     };
     for (let i = 0; i < 500; i++) {

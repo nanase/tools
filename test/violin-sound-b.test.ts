@@ -3,7 +3,7 @@ import { BODY_DEFAULT } from '../src/tools/violin/body';
 import { HAIR, ViolinPlayer } from '../src/tools/violin/player';
 import { PIECES, performPiece, pieceOf } from '../src/tools/violin/score';
 import { loadScore } from '../src/tools/violin/scores/load';
-import { FS, rms } from './violin-helpers';
+import { FS, rms } from './helpers/audio';
 
 describe('音', () => {
   it('弓の速さの向きは、弓の端で変わる', () => {

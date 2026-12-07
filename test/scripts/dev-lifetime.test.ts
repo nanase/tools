@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { alive, ancestors, idleMinutes, idleOver, msysOwners, parseMsys } from '../scripts/dev-lifetime';
+import { alive, ancestors, idleMinutes, idleOver, msysOwners, parseMsys } from '../../scripts/dev-lifetime';
 
 describe('親をたどる', () => {
   const table = new Map([

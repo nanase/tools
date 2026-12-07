@@ -20,14 +20,9 @@ import {
 } from '../src/tools/pcm/pcm';
 import { makeSource, SOURCES, TEST_FS } from '../src/tools/pcm/sources';
 import { CAPTIONS, STEPS } from '../src/tools/pcm/story';
+import { db, rms } from './helpers/audio';
 
 const F = 48000;
-const rms = (x: ArrayLike<number>) => {
-  let p = 0;
-  for (let i = 0; i < x.length; i++) p += x[i] * x[i];
-  return Math.sqrt(p / x.length);
-};
-const db = (v: number) => 20 * Math.log10(v);
 /** 最も強いビンの周波数 [Hz] と強さ [dB] */
 const peak = (x: ArrayLike<number>, M = 8192) => {
   const sp = specAt(x, x.length / 2, M);

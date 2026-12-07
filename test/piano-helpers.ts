@@ -1,8 +1,8 @@
 import { boardDesc, Engine } from '../src/tools/piano/engine';
 import { makePiano, type Piano, strikeKey } from '../src/tools/piano/model';
 import { pianoTypeOf } from '../src/tools/piano/strings';
+import { FS } from './helpers/audio';
 
-export const FS = 48000;
 export const piano = (type = 'concert', unison = 1): Piano =>
   makePiano(
     {
@@ -16,12 +16,6 @@ export const piano = (type = 'concert', unison = 1): Piano =>
     FS,
   );
 export const P = piano();
-export const cents = (a: number, b: number) => 1200 * Math.log2(a / b);
-export const rms = (y: Float32Array, a: number, b: number) => {
-  let s = 0;
-  for (let i = Math.round(a * FS); i < Math.round(b * FS); i++) s += y[i] * y[i];
-  return Math.sqrt(s / ((b - a) * FS));
-};
 /** 鍵 key を打って dur 秒ぶん鳴らす（release で鍵を離す時刻、pedal でペダル） */
 export function play(key: number, v: number, dur: number, release = Infinity, pedal = false): Float32Array {
   const e = new Engine(FS);

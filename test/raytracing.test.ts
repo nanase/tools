@@ -16,6 +16,7 @@ import {
   surfPSpec,
   type Vec3,
 } from '../src/lib/brdf';
+import { lcgNr } from '../src/lib/rng';
 import {
   kelvinRgb,
   LIGHT_KIND,
@@ -27,15 +28,6 @@ import {
   packScene,
   SCENES,
 } from '../src/tools/raytracing/scene';
-
-/** 再現できる乱数 */
-function lcg(seed = 1) {
-  let s = seed >>> 0;
-  return () => {
-    s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
-    return s / 4294967296;
-  };
-}
 
 describe('GGX', () => {
   it('法線の分布は余弦で重み付けて積分すると 1', () => {
@@ -60,7 +52,7 @@ describe('GGX', () => {
   it('見える法線のサンプリングは pdf と合う（一様な積分と重点的サンプリングの値が一致する）', () => {
     const V: Vec3 = [Math.sin(1), 0, Math.cos(1)];
     for (const a of [0.1, 0.4, 0.8]) {
-      const r = lcg(3),
+      const r = lcgNr(3),
         N = 100000;
       let imp = 0,
         inside = 0;
@@ -123,7 +115,7 @@ describe('表面の反射', () => {
     expect(surfPdf(lambert, [0, 0, 1], [0, 0, 1])).toBeCloseTo(1 / Math.PI, 10);
   });
   it('余弦のサンプリングは半球の中で pdf = cos θ / π', () => {
-    const r = lcg(7),
+    const r = lcgNr(7),
       N = 100000;
     let s = 0;
     for (let i = 0; i < N; i++) {
@@ -135,7 +127,7 @@ describe('表面の反射', () => {
     expect(s / N).toBeCloseTo(2 / 3, 2);
   });
   it('エネルギーを増やさない（白い炉）', () => {
-    const r = lcg(5),
+    const r = lcgNr(5),
       N = 300000,
       V: Vec3 = [Math.sin(0.5), 0, Math.cos(0.5)];
     let s = 0;
