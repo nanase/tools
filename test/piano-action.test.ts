@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CONTACTS, Q_FIG } from '../src/tools/piano-action/geom';
+import { CONTACTS, Q_FIG } from '../src/lib/cards/shared/piano-action-geom';
 import { Action, gp, headGap, pose, REG0, rigOf, touch } from '../src/tools/piano-action/model';
 import { simulate } from '../src/tools/piano-action/sim';
 import { events, stages } from '../src/tools/piano-action/stages';

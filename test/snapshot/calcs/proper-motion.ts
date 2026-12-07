@@ -4,7 +4,7 @@
  * fixed（しくみの図に使う 17 星の表）を通す。星の表は場面の中で 40 星ぶんのバイト列を作って読む。
  * 対象外: client・how・view・steps・Theory・描画
  */
-import { FIXED } from '../../../src/tools/proper-motion/fixed';
+import { FIXED } from '../../../src/lib/cards/shared/proper-motion-fixed';
 import { BV_Q, FAR, GAL, MAG_Q, MAG0, MW_H, MW_STEP, MW_W, REC, V_Q } from '../../../src/tools/proper-motion/format';
 import {
   angDeg,

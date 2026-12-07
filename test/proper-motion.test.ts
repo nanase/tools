@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ltpPole } from '../src/lib/astro/ltp';
 import type { Vec3 } from '../src/lib/astro/vec';
-import { FIXED } from '../src/tools/proper-motion/fixed';
+import { FIXED } from '../src/lib/cards/shared/proper-motion-fixed';
 import type { SkyJson } from '../src/tools/proper-motion/format';
 import { angDeg, decode, dirAt, magAt, NOW, speeds } from '../src/tools/proper-motion/model';
 

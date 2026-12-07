@@ -3,8 +3,18 @@
  * ref（基準の選び方）・view（見ている範囲）。軌道は BigInt で正確に求めるので桁の多い中心も通す。
  * client・contour・how・pad・palette・places・render・shader・steps・ref-worker は描画か DOM で対象外
  */
+
+import {
+  BAIL,
+  FAMS,
+  type Formula,
+  famOf,
+  isInt,
+  maxIter,
+  nu,
+  q1024,
+} from '../../../src/lib/cards/shared/mandelbrot-formula';
 import { FB, fromDec, fromFix, toFix } from '../../../src/tools/mandelbrot/fixed';
-import { BAIL, FAMS, type Formula, famOf, isInt, maxIter, nu, q1024 } from '../../../src/tools/mandelbrot/formula';
 import { MORPH_MS, type Morph, morphAt, REAL_P_MAX, snapMix, snapPower } from '../../../src/tools/mandelbrot/morph';
 import { orbit } from '../../../src/tools/mandelbrot/orbit';
 import { fkey, pickRef, RefSource, refStale, wantFor } from '../../../src/tools/mandelbrot/ref';

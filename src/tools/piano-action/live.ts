@@ -2,8 +2,9 @@
  * 鍵盤を押している間だけ進める、その場の計算。押す・離すを力の曲線（Hirschkorn の実験の力）に写して、
  * 計算した動きを Run と同じ形で記録する。弾き終えたら toRun() を段階の絵と再生に渡せる
  */
+
+import { CONTACTS } from '@lib/cards/shared/piano-action-geom';
 import { perfNow } from '@lib/num/clock';
-import { CONTACTS } from './geom';
 import { Action } from './model';
 import { at, DT, EVERY, FF, FP, FRAME, fnAt, gapAt, type Run } from './sim';
 import type { StageId, Strike } from './stages';

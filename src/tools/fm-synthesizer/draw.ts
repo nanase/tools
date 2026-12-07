@@ -2,8 +2,9 @@
  * パートの一覧とサイドバーの小さな図: アルゴリズムの結線図（SVG）、鍵盤・パッド・エンベロープ（キャンバス）。
  * 色は呼ぶ側が CSS の変数から読んで渡す
  */
+
+import { PADS } from '@lib/music/gm';
 import { ALGS, envAt, type Op, opTimes, type Tone } from './engine';
-import { PADS } from './gm';
 import { PAD_ICONS } from './icons';
 
 /* ---------- アルゴリズムの結線図（2026-11-19 の案 D: 働きが見える図） ---------- */

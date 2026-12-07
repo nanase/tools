@@ -5,11 +5,11 @@
  */
 
 import { lookahead } from '@lib/audio/pause';
+import { GM_NAMES } from '@lib/music/gm';
 import type { FilePart, FNote } from '@lib/music/midi-file';
 import { CC, OFF, ON, PC, type Smf, type SmfEv } from '@lib/music/smf';
 import { TempoMap } from '@lib/music/tempo';
 import type { SynthAudio } from '../fm-synthesizer/audio';
-import { GM_NAMES } from '../fm-synthesizer/gm';
 import type { CpAudio, NoteEv } from './audio';
 import { bandNotes, type MemberId, memberOf } from './band';
 import { ICON } from './icons';

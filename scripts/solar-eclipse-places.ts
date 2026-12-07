@@ -1,5 +1,5 @@
 /**
- * 日食のページの地名の検索に使う地名のデータ（src/tools/solar-eclipse/places.json）を作る。
+ * 日食のページの地名の検索に使う地名のデータ（src/lib/geo/places.json）を作る。
  *
  *   bun scripts/solar-eclipse-places.ts <P05-22_GML.zip> <都道府県コード及び市区町村コード.xlsx> \
  *     <ne_10m_populated_places.zip> <ne_10m_admin_0_countries.zip>
@@ -23,7 +23,7 @@ import { inflateRawSync } from 'node:zlib';
 type Row = [string, string, string, number, number, string];
 type Rec = Record<string, string>;
 
-const OUT = new URL('../src/tools/solar-eclipse/places.json', import.meta.url);
+const OUT = new URL('../src/lib/geo/places.json', import.meta.url);
 
 /* ---------- ファイルの読み出し（zip・DBF・xlsx） ---------- */
 

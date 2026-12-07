@@ -2,8 +2,9 @@
  * 打鍵 1 回ぶんの動きを計算して、0.1 ms ごとの姿勢と接触の力を記録する。
  * 静止の姿勢は、図 A.1 の姿勢から力をかけずに 0.2 s 動かして決める
  */
+
+import { CONTACTS, Q_FIG } from '@lib/cards/shared/piano-action-geom';
 import { FORCE_DT, FORTE, PIANO } from './force';
-import { CONTACTS, Q_FIG } from './geom';
 import { Action, headGap, pose, type Reg, type Rig, rigOf } from './model';
 
 /** 打鍵: 強く・弱く・強く打って鍵を半分戻し、もう一度打つ */

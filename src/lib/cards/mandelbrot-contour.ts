@@ -2,7 +2,7 @@
  * カードの図柄の輪郭。発散の速さ ν の場を格子で計算し、等値線をマーチングスクエアで閉じた path にする。
  * 外周の 1 列を外とみなすので、輪郭はどれも閉じる（はみ出た分は svg の枠で切れる）
  */
-import { type Formula, nu } from './formula';
+import { type Formula, nu } from './shared/mandelbrot-formula';
 
 /** 格子の間隔（viewBox の単位） */
 const GS = 0.75;

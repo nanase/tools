@@ -2,13 +2,14 @@
  * マンデルブロ集合のページの入口。図の上の操作（拡大・移動・2 本指・ジュリア集合の c）、浮かぶ枠、
  * 描画の段取り（動く間は粗い絵、止まったら帯に分けた細かい絵）、設定の保存をつなぐ
  */
+
+import { FAMS, type FamId, type Formula, famOf, isInt, maxIter, q1024 } from '@lib/cards/shared/mandelbrot-formula';
 import { perfNow } from '@lib/num/clock';
 import { store, stored } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { $, $$ } from '@lib/ui/dom';
 import { initFullscreen } from '@lib/ui/fullscreen';
 import { fromDec, fromFix, toFix } from './fixed';
-import { FAMS, type FamId, type Formula, famOf, isInt, maxIter, q1024 } from './formula';
 import { mountHow } from './how';
 import { MORPH_MS, type Morph, morphAt, REAL_P_MAX, snapMix, snapPower } from './morph';
 import { CORNERS, drawPad, padHit } from './pad';

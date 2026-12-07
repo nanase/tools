@@ -2,7 +2,7 @@
  * jjy の計算の固定。time（JST の暦・次のコールサインの時刻・時刻の差の表記）・
  * code（1 分の符号・復号・各秒の意味・送信の包絡線・分ごとの符号のキャッシュ）・
  * math（動作原理の MathML）・options（選択肢の表と、設定による使わない行・注記）。
- * audio.ts（Web Audio の出力）、fan.ts（描画）、client・params は対象外
+ * audio.ts（Web Audio の出力）、lib/cards/shared/jjy-fan.ts（描画）、client・params は対象外
  */
 import {
   CNAME,

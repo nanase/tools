@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { DRUM_HI, DRUM_LO } from '../src/lib/music/gm';
 import { DRUM_PART, Synth, type Tone } from '../src/tools/fm-synthesizer/engine';
-import { DRUM_HI, DRUM_LO } from '../src/tools/fm-synthesizer/gm';
 import { DRUM_DEFAULT, DRUM_TONES, GM_TONES, PIANO } from '../src/tools/fm-synthesizer/tones';
 import { PICKED_DRUM, PICKED_GM } from '../src/tools/fm-synthesizer/tones-picked';
 import { SENS_GM } from '../src/tools/fm-synthesizer/tones-sens';

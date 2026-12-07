@@ -4,8 +4,8 @@
  */
 
 import { cross, unit, type Vec3 } from '@lib/astro/vec';
+import { FIXED } from '@lib/cards/shared/proper-motion-fixed';
 import { type HowFig, mountHowAnim } from '@lib/ui/how-anim';
-import { FIXED } from './fixed';
 import { GAL } from './format';
 import { NOW, poleAt, speeds } from './model';
 

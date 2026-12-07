@@ -2,8 +2,9 @@
  * 基準の点を選んで軌道を用意する。軽い依頼はその場で、重い依頼は Worker で計算する。
  * 新しい依頼を出したら、古い依頼の結果は捨てる
  */
+
+import type { Formula } from '@lib/cards/shared/mandelbrot-formula';
 import { fromFix, toFix } from './fixed';
-import type { Formula } from './formula';
 import { type Orbit, orbit } from './orbit';
 
 export interface Ref {

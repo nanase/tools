@@ -111,7 +111,7 @@ export class SitePicker {
   }
 
   private async load(): Promise<Row[]> {
-    if (!this.places) this.places = (await import('../../tools/solar-eclipse/places.json')).default as Row[];
+    if (!this.places) this.places = (await import('../geo/places.json')).default as Row[];
     return this.places;
   }
 

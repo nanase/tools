@@ -3,9 +3,10 @@
  * もう 1 枚へ細かい絵を横の帯に分けて描き、できたら差し替える。1 回の描画で全部を作ると、
  * 深い所では GPU の監視に止められることがある
  */
+
+import type { Formula } from '@lib/cards/shared/mandelbrot-formula';
+import { BAIL, isInt } from '@lib/cards/shared/mandelbrot-formula';
 import { programReady, startProgram } from '@lib/gfx/gl-program';
-import type { Formula } from './formula';
-import { BAIL, isInt } from './formula';
 import type { Orbit } from './orbit';
 import { palOf } from './palette';
 import { COLOR_FRAG, ITER_FRAG, VERT } from './shader';

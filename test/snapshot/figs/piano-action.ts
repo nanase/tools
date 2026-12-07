@@ -1,5 +1,5 @@
+import { CONTACTS } from '../../../src/lib/cards/shared/piano-action-geom';
 import { ActionFig, DAMPER_N, type Draw, damperLift, type Ripple, thumbSvg } from '../../../src/tools/piano-action/fig';
-import { CONTACTS } from '../../../src/tools/piano-action/geom';
 import { gp, pose, REG0, type Reg } from '../../../src/tools/piano-action/model';
 import { FRAME, fnAt, headSpeed, qAt, type Run, simulate, type TouchKind } from '../../../src/tools/piano-action/sim';
 import { events, type StageId, stages } from '../../../src/tools/piano-action/stages';

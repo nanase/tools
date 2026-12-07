@@ -1,5 +1,5 @@
 /** 種類を選んだときに式を滑らかに移す動きと、べき・混ぜる量の吸い付き */
-import { type Formula, q1024 } from './formula';
+import { type Formula, q1024 } from '@lib/cards/shared/mandelbrot-formula';
 
 export interface Morph {
   from: Formula;

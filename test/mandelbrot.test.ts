@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { type Formula, famOf, isInt, maxIter, nu, q1024 } from '../src/lib/cards/shared/mandelbrot-formula';
 import { FB, fromDec, fromFix, toFix } from '../src/tools/mandelbrot/fixed';
-import { type Formula, famOf, isInt, maxIter, nu, q1024 } from '../src/tools/mandelbrot/formula';
 import { morphAt, snapMix, snapPower } from '../src/tools/mandelbrot/morph';
 import { orbit } from '../src/tools/mandelbrot/orbit';
 import { pickRef, refStale } from '../src/tools/mandelbrot/ref';

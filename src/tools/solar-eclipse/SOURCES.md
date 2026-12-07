@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | [日食の要素](#日食の要素nasa-の五千年正典) | [data/5mcse-besselian.csv](data/5mcse-besselian.csv) | NASA の利用条件（謝辞を添えれば複製可） |
 | [陸地](#陸地natural-earth) | [land110.json](../../../public/solar-eclipse/land110.json)・[land50.json](../../../public/solar-eclipse/land50.json) | パブリックドメイン |
-| [観測地の地名](#観測地の地名) | [places.json](places.json) | CC BY 4.0・公共データ利用規約 第 1.0 版（PDL1.0）・パブリックドメイン・CC0 |
+| [観測地の地名](#観測地の地名) | [places.json](../../lib/geo/places.json) | CC BY 4.0・公共データ利用規約 第 1.0 版（PDL1.0）・パブリックドメイン・CC0 |
 
 ## 日食の要素（NASA の五千年正典）
 
@@ -32,7 +32,7 @@
 
 ## 観測地の地名
 
-地名で観測地を探すためのデータです。[places.json](places.json) にあり、[scripts/solar-eclipse-places.ts](../../../scripts/solar-eclipse-places.ts) で作ります。
+地名で観測地を探すためのデータです。[places.json](../../lib/geo/places.json) にあり、[scripts/solar-eclipse-places.ts](../../../scripts/solar-eclipse-places.ts) で作ります。
 
 ```sh
 bun scripts/solar-eclipse-places.ts <P05-22_GML.zip> <000925835.xlsx> <ne_10m_populated_places.zip> <ne_10m_admin_0_countries.zip>
