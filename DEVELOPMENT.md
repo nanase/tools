@@ -78,7 +78,7 @@ bun run loudness thunder     # ページ名を並べる。省けば全ページ
 
 - 測り方
   - ページを開き、最初に押す再生ボタンを押してから 15〜40 秒の音を測る
-  - 押すボタンと秒数は [scripts/loudness.ts](scripts/loudness.ts) の `SCENES` に書く
+  - 押すボタンと秒数は [scripts/loudness-scenes.ts](scripts/loudness-scenes.ts) の `SCENES` に書く
     - 新しいページはここへ足す
   - 大きさは ITU-R BS.1770 の積分の大きさで、音のない区間は数えない
 - そろえ方
@@ -90,6 +90,58 @@ bun run loudness thunder     # ページ名を並べる。省けば全ページ
   - 表示の dB を全ページで同じにして、裏で補正を掛けることはしない
     - 楽器の「0 dB で 1 m 先の音圧 1 Pa」の目盛りが崩れるため
 - マイクの音を出すだけのページ（オシロスコープなど）は対象外
+
+## 音の出力の固定
+
+音の配線（AudioContext・ワークレットの初期化、音の出口、リミッタなど）を組み直すときは、組み直す前に各ページが鳴らす音を記録し、組み直した後に比べます。実際のブラウザで鳴らし、出口の手前で左右の PCM を取り出して、聞こえの大きさ（LUFS）とスペクトルの包絡（1/3 オクターブごとの dB）にします。
+
+```sh
+bun run dev                                       # 別の端末で起動しておく
+bun run audio-golden save ../audio-before         # 変更前を記録する。保存先は空か、まだないフォルダ
+bun run audio-golden ../audio-before              # もう一度記録して、保存先と比べる
+bun run audio-golden ../audio-before piano sort   # 場面を絞る
+bun run audio-golden uncovered                    # 音を出すのに場面のないページ
+```
+
+- 場面は [scripts/loudness-scenes.ts](scripts/loudness-scenes.ts) の `SCENES`。`bun run loudness` と同じ
+- 差がなければ終了コード 0、差があるか記録できない場面があれば 1、引数の誤りは 2
+- 基準の記録はリポジトリに入れず、作業ツリーの外に置く
+- 全 47 場面で 27 分ほど。ほかの処理で重いと 45 分まで延びる
+  - 取り出す PCM は 360〜370 MB（Float32 の左右）。保存するのは特徴だけで、全体で 16 KB
+  - `--wav` を付けると、聞き返せる 16 ビットの WAV も書く（全体で 190 MB ほど）。比べるときは `--out` の先へ書く
+  - `--base` で開く先を変える。`bun run preview` でもよいが、コード進行の MIDI の 3 場面は開発サーバでしか取れない
+  - `--par` で同時に開く場面の数を変える。音は実時間で鳴るので、増やすと負荷で音が崩れることがある
+- 記録するもの
+  - 聞こえの大きさ（ゲート付きの積分）、音のある区間の割合、ピーク
+  - 400 ms の聞こえの大きさの 10・50・95 パーセンタイル。比べるのは 50・95 だけ（10 は音の間の長さで揺れる）
+  - 30 本の 1/3 オクターブの帯域（25 Hz〜20 kHz）の二乗平均。ハン窓の Welch 法
+- 固定するもの
+  - `Math.random` を種付きにする（種と式は [scripts/behavior-page.ts](scripts/behavior-page.ts) の `prelude` と同じ）
+  - 日時を 2026-01-01 09:00 JST から始め、時間帯を日本時間にする
+  - AudioContext の時計は音声のスレッドが実時間で進めるので、止められない。`bun run behavior` の仮想時間は使えない
+  - AudioWorklet と Worker の中の乱数は固定していない
+- PCM は回ごとに揺れる。同じ main で 3 回記録して比べると、47 場面のうち 24 場面は聞こえの大きさの差が 0.09 LU 以下に収まった（6 場面は完全に一致）。残りの 23 場面は最大で 2.3 LU 動いた
+  - 揺れの大きい場面は、音の出る時刻が実時間のタイマーで動くもの（アルゴリズムの動き・演奏の予約・振り子の時計など）と、音のない時間が長く、短い音の位置が記録ごとに変わるもの。場面ごとの原因は調べていない
+  - 許容の幅は、3 回の記録の差の最大に余裕を持たせて決めた
+- 許容の幅（[scripts/audio-analysis.ts](scripts/audio-analysis.ts) の `TOL`・`TOL_LOOSE`・`TOL_WIDE`）
+
+| | 聞こえの大きさ | 帯域 | 分布（50・95 %） | 音のある区間 | ピーク |
+| --- | --- | --- | --- | --- | --- |
+| 揺れのない 24 場面の最大の差 | 0.09 LU | 1.7 dB | 0.24 LU | 0.07 | 0.45 dB |
+| 既定（`TOL`） | ±0.15 LU | ±3 dB | ±1 LU | ±0.15 | ±1.5 dB |
+| 揺れのある 21 場面の最大の差 | 0.86 LU | 11.9 dB | 4.6 LU | 0.22 | 4.9 dB |
+| 広め（`TOL_LOOSE`） | ±1.5 LU | ±18 dB | ±7 LU | ±0.35 | ±8 dB |
+| violin と chord-progression-midi-band の差 | 2.3 LU | 8.8 dB | 3.1 LU | 0.04 | 5.9 dB |
+| さらに広め（`TOL_WIDE`） | ±4 LU | ±18 dB | ±7 LU | ±0.35 | ±9 dB |
+
+- 揺れのある場面は、`scripts/audio-analysis.ts` の `LOOSE`・`WIDE` に並べる
+  - 新しい場面を足したら、同じ main で 3 回記録して比べ、差が出れば足す
+- 帯域は、基準の全体より 60 dB 以上小さいか −80 dB より小さい帯域を床に丸めて比べる
+- 比べられないもの
+  - 許容の幅より小さい変化（揺れのない場面で 0.15 LU に満たない音量の変化など）
+  - 揺れのある 23 場面の、幅の中に収まる変化（聞こえの大きさなら 21 場面は 1.5 LU 以下、2 場面は 4 LU 以下）
+  - 音を出すのに場面のないページ（`bun run audio-golden uncovered`）
+- 仕組みは [scripts/audio-golden.ts](scripts/audio-golden.ts)・[scripts/audio-tap.ts](scripts/audio-tap.ts)・[scripts/audio-analysis.ts](scripts/audio-analysis.ts) にある
 
 ## 画面の揺れ
 

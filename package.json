@@ -21,6 +21,7 @@
     "redirects": "bun scripts/redirects-csv.ts",
     "og-image": "bun scripts/og-image.ts",
     "loudness": "bun scripts/loudness.ts",
+    "audio-golden": "bun scripts/audio-golden.ts",
     "layout-shift": "bun scripts/layout-shift.ts",
     "behavior": "bun scripts/behavior.ts",
     "reap": "powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File scripts/reap.ps1",
