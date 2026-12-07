@@ -9,7 +9,7 @@
  */
 type Data = Record<string, unknown>;
 
-/** このページのキー。ページの外（location が無い環境）と「もとに戻す」の後は空で、保存しない */
+/** このページのキー。ページの外（location が無い環境）と「もとに戻す」の直後は空で、保存しない */
 let KEY = '';
 let data: Data = {};
 let opened = false;
@@ -81,9 +81,22 @@ export function resetAll(): void {
   open();
   data = {};
   write();
-  /* 読み込み直すまでの間やページを離れるときに store() されても、消した設定を書き戻さない */
-  KEY = '';
+  stopUntilInput();
   location.reload();
+}
+
+/**
+ * 読み込み直すまでの間やページを離れるときに store() されても、消した設定を書き戻さないよう、保存を止める。
+ * 読み込み直しが止められてページに残ったときは、次の操作から保存を再開する
+ */
+function stopUntilInput(): void {
+  const key = KEY;
+  if (!key) return;
+  KEY = '';
+  const resume = () => {
+    KEY = key;
+  };
+  for (const t of ['pointerdown', 'keydown']) addEventListener(t, resume, { once: true, capture: true });
 }
 
 /**

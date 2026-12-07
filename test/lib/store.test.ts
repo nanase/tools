@@ -116,6 +116,17 @@ describe('設定の保存', () => {
     expect(ls.getItem(KEY)).toBeNull();
   });
 
+  it('↺ の読み込み直しが止められたら、次の操作から保存を再開する', async () => {
+    const { m, read } = await open(JSON.stringify({ 'p:r1': 4700 }));
+    const win = new EventTarget();
+    vi.stubGlobal('addEventListener', win.addEventListener.bind(win));
+    m.resetAll();
+    win.dispatchEvent(new Event('pointerdown'));
+    m.store('p:r2', 1000);
+    vi.advanceTimersByTime(300);
+    expect(read()).toEqual({ 'p:r2': 1000 });
+  });
+
   it('import しただけでは保存を読まず、pagehide も登録しない。初めて使うときに 1 度だけ行う', async () => {
     const ls = new Mem();
     ls.setItem(KEY, JSON.stringify({ 'p:r1': 4700 }));

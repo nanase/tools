@@ -80,11 +80,20 @@ describe('振り子時計の状態の保存', () => {
     expect(page.wall()).toBe(T0);
   });
 
+  it('隠れたまま後で閉じても、隠れた時点の状態を残す', async () => {
+    const page = await openPage();
+    page.hide();
+    vi.setSystemTime(T0 + 3600_000);
+    page.leave();
+    expect(page.wall()).toBe(T0);
+  });
+
   it('↺ で消した後は、ページを離れても時計の状態を書き戻さない', async () => {
     const page = await openPage();
     page.store.resetAll();
     page.leave();
     page.hide();
+    vi.advanceTimersByTime(300);
     expect(page.wall()).toBeUndefined();
   });
 });
