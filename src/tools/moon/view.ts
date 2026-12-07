@@ -2,8 +2,8 @@
  * 見え方の計算（DOM に依存しない）: 画面の向き、月固定の座標への変換、明るさ（露出・地球照）、地名の位置
  */
 
+import type { MoonState } from '@lib/astro/moon';
 import { cross, dot, sub, unit, type Vec3 } from '@lib/astro/vec';
-import type { MoonState } from './ephem';
 import { type MoonU, malV } from './render';
 
 export type Orient = 'zenith' | 'moon' | 'sky';

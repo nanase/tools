@@ -2,10 +2,27 @@
  * 画面が使う計算結果。画像は減色して符号化し、GIF ファイルはそのまま読む。
  * どちらも 1 度 GIF のバイト列にしてから parseGif で読むので、以降の表示は同じ道を通る
  */
+
+import {
+  deinterlace,
+  encodeGif,
+  type GifFile,
+  type GifFrame,
+  interlace,
+  interlaceRows,
+  parseGif,
+} from '@lib/imgfmt/gif/gif';
+import {
+  type DictEntry,
+  decodeLzw,
+  encodeLzw,
+  encView,
+  type LzwDecoded,
+  type LzwStop,
+  type LzwTrace,
+} from '@lib/imgfmt/gif/lzw';
+import { quantize } from '@lib/imgfmt/gif/quant';
 import type { HexRange } from '@lib/imgfmt/hexdump';
-import { deinterlace, encodeGif, type GifFile, type GifFrame, interlace, interlaceRows, parseGif } from './gif';
-import { type DictEntry, decodeLzw, encodeLzw, encView, type LzwDecoded, type LzwStop, type LzwTrace } from './lzw';
-import { quantize } from './quant';
 
 /** 開ける画面の大きさの上限 [画素] */
 export const MAX_PIXELS = 4194304;

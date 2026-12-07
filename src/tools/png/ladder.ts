@@ -2,9 +2,10 @@
  * 行の符号化: 選んだ行の N バイトを、画素 → 上の行・この行 → フィルタ 5 種の差 → バイト → 記号 → ビット数の順に、
  * バイトの位置をそろえて縦に積む。バイトに指を乗せると、予測に使う a・b・c と、そのバイトを含む記号の符号を下に出す
  */
-import { bitStr } from '@lib/imgfmt/bits';
+import { bitStr, hex2 } from '@lib/imgfmt/bits';
+import { paeth } from '@lib/imgfmt/png/filter';
+import { TK_END, TK_LIT, TK_MATCH, TK_STORED, tokenAtPos } from '@lib/imgfmt/png/trace';
 import { reserveHeight } from '@lib/ui/reserve';
-import { paeth } from './filter';
 import {
   bytePixels,
   channelOf,
@@ -16,10 +17,8 @@ import {
   rowStartPos,
   sgn,
 } from './model';
-import { TK_END, TK_LIT, TK_MATCH, TK_STORED, tokenAtPos } from './trace';
 
 const FC = ['var(--f0)', 'var(--f1)', 'var(--f2)', 'var(--f3)', 'var(--f4)'];
-const h2 = (v: number): string => v.toString(16).toUpperCase().padStart(2, '0');
 const ms = (v: number): string => (v < 0 ? `−${-v}` : String(v));
 const cnt = (v: number): string => v.toLocaleString('en');
 
@@ -163,7 +162,7 @@ export class Ladder {
     }
     /* 記号 */
     h += `<div class="hd">LZ77<span>${filterName(ft)} の差の並び → 文字と一致</span></div><span class="ln">バイト</span>`;
-    for (let j = 0; j < n; j++) h += `<span class="c" data-j="${j}">${h2(m.filtered[base + j])}</span>`;
+    for (let j = 0; j < n; j++) h += `<span class="c" data-j="${j}">${hex2(m.filtered[base + j])}</span>`;
     h += '<span></span><span class="ln">記号</span>';
     const T = m.trace.tokens;
     this.spans = [];
@@ -183,7 +182,7 @@ export class Ladder {
         cr = T.pos[i] + len > base + n ? ' cr' : '',
         lab =
           k === TK_LIT
-            ? h2(T.sym[i])
+            ? hex2(T.sym[i])
             : k === TK_MATCH
               ? `${cl ? '…' : ''}一致 ${len} · ${distLabel(m, s.row, T.dist[i])}`
               : `${cl ? '…' : ''}そのまま ${len}`;
@@ -281,7 +280,7 @@ export class Ladder {
             : [];
       d += `<div><h3>記号とハフマン符号 · ブロック ${T.block[ti] + 1}</h3><dl class="kv">`;
       if (k === TK_LIT)
-        d += `<dt>記号</dt><dd>文字 ${h2(T.sym[ti])}</dd><dd></dd><dt>出た数</dt><dd>このブロックで ${cnt(freq)} 回</dd><dd></dd>`;
+        d += `<dt>記号</dt><dd>文字 ${hex2(T.sym[ti])}</dd><dd></dd><dt>出た数</dt><dd>このブロックで ${cnt(freq)} 回</dd><dd></dd>`;
       else if (k === TK_MATCH)
         d += `<dt>記号</dt><dd>一致 長さ ${len} · 距離 ${T.dist[ti]}</dd><dd></dd><dt>距離</dt><dd>${distLabel(m, s.row, T.dist[ti])}</dd><dd></dd>`;
       else d += `<dt>記号</dt><dd>stored のブロックのバイト ${len} 個</dd><dd></dd><dt></dt><dd></dd><dd></dd>`;

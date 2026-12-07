@@ -2,11 +2,18 @@
  * ページに見せる値のまとめ（Worker で作って渡す）と、行・バイト・画素の対応。
  * 符号化した PNG（enc）と、利用者の PNG ファイルをそのまま読んだもの（file）を同じ形にする
  */
-import { adam7PassOf, passToImage } from './adam7';
-import { type FilterMode, type FilterType, filterImage } from './filter';
-import { type ChunkInfo, type ColorType, decodePng, encodePng, type Layout, type PassLayout } from './png';
-import type { DeflateTrace } from './trace';
-import { zlibCompress } from './zlib';
+import { adam7PassOf, passToImage } from '@lib/imgfmt/png/adam7';
+import { type FilterMode, type FilterType, filterImage } from '@lib/imgfmt/png/filter';
+import {
+  type ChunkInfo,
+  type ColorType,
+  decodePng,
+  encodePng,
+  type Layout,
+  type PassLayout,
+} from '@lib/imgfmt/png/png';
+import type { DeflateTrace } from '@lib/imgfmt/png/trace';
+import { zlibCompress } from '@lib/imgfmt/png/zlib';
 
 export interface EncOpts {
   colorType: ColorType;

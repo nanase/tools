@@ -4,7 +4,7 @@
  * - 縞: 同じ模様の繰り返し。辞書の列が長く育つ
  * - 写真風: 色が多く、減色と誤差拡散の差が出る（PNG の見本を縮める）
  */
-import { PHOTO_H, PHOTO_W, photo } from '../png/samples';
+import { PHOTO_H, PHOTO_W, photo } from '@lib/imgfmt/png/samples';
 
 const hex = (h: string): [number, number, number] => [
   Number.parseInt(h.slice(0, 2), 16),

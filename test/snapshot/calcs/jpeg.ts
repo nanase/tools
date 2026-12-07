@@ -3,16 +3,20 @@
  * 画像は決まった式で作った 16×16 と 24×16。fig・params・worker・theory・sample（描画）は対象外
  */
 
-import { mulberry32 } from '../../../src/lib/num/rng';
-import { BitReader, BitWriter, ByteWriter } from '../../../src/tools/jpeg/bits';
-import { blockInfo, compBlock } from '../../../src/tools/jpeg/block';
-import { downsample, planesToRgba, rgbToYcc, toYccPlanes, upsample, yccToRgb } from '../../../src/tools/jpeg/color';
-import { basis, dequantIdct, fdct, idct, quantize, roundHalfAway, toSample } from '../../../src/tools/jpeg/dct';
-import { decode } from '../../../src/tools/jpeg/decoder';
-import { type EncOpts, encode, forEachBlock, prevBlock } from '../../../src/tools/jpeg/encoder';
-import { blockSymbols, scanBlock } from '../../../src/tools/jpeg/entropy';
-import { bitStr, buildCodes, category, extend, extraBits, optimalSpec } from '../../../src/tools/jpeg/huffman';
-import { bitsImage, diffImage, mse, psnr, ramp } from '../../../src/tools/jpeg/metrics';
+import { BitReader, BitWriter, ByteWriter } from '../../../src/lib/imgfmt/jpeg/bits';
+import {
+  downsample,
+  planesToRgba,
+  rgbToYcc,
+  toYccPlanes,
+  upsample,
+  yccToRgb,
+} from '../../../src/lib/imgfmt/jpeg/color';
+import { basis, dequantIdct, fdct, idct, quantize, roundHalfAway, toSample } from '../../../src/lib/imgfmt/jpeg/dct';
+import { decode } from '../../../src/lib/imgfmt/jpeg/decoder';
+import { type EncOpts, encode, forEachBlock, prevBlock } from '../../../src/lib/imgfmt/jpeg/encoder';
+import { blockSymbols, scanBlock } from '../../../src/lib/imgfmt/jpeg/entropy';
+import { bitStr, buildCodes, category, extend, extraBits, optimalSpec } from '../../../src/lib/imgfmt/jpeg/huffman';
 import {
   AC_CHR,
   AC_LUM,
@@ -26,7 +30,10 @@ import {
   scaleTable,
   ZIGZAG,
   ZZ_OF,
-} from '../../../src/tools/jpeg/tables';
+} from '../../../src/lib/imgfmt/jpeg/tables';
+import { mulberry32 } from '../../../src/lib/num/rng';
+import { blockInfo, compBlock } from '../../../src/tools/jpeg/block';
+import { bitsImage, diffImage, mse, psnr, ramp } from '../../../src/tools/jpeg/metrics';
 import type { Scenes } from '../support';
 
 /** 滑らかな模様に雑音を足した RGBA 画像 */

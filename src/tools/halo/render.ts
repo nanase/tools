@@ -3,7 +3,7 @@
  * 光源の高度・雲の高さが変わったときだけ表に計算し直し、表示のたびに全天図と表を引いて合成する
  */
 import { programReady, startProgram } from '@lib/gfx/gl-program';
-import { cmf, toRgb } from '../lens/light';
+import { cmf, toRgb } from '@lib/optics/light';
 import { AOD, apparent, groundT, MAX_POP, moonRatio } from './scene';
 import { FULL_VERT, MS_FRAG, MS_H, MS_W, SHOW_FRAG, SKY_FRAG, TRACE_FRAG, TRACE_VERT } from './shader';
 import { dims, type Orient, type Population } from './trace';

@@ -6,9 +6,9 @@
 | --- | --- | --- |
 | [模様の帯](#模様の帯opal) | [public/saturn/s2025a.webp](../../../public/saturn/s2025a.webp) | CC BY 4.0 |
 | [環の表](#環の表) | [public/saturn/rings.bin](../../../public/saturn/rings.bin) | NASA のデータ |
-| [8 衛星の位置](#8-衛星の位置meeus-46-章) | [meeus46.ts](meeus46.ts) | MIT（astronomia） |
-| [土星の位置](#土星の位置vsop87d) | [vsop.ts](vsop.ts) | 論文と IMCCE の公開データ |
-| [すべての衛星](#すべての衛星) | [public/saturn/moons.json](../../../public/saturn/moons.json)・[model.ts](model.ts) の `INNER`・[phoebe.ts](phoebe.ts) | 位置は JPL Horizons、名前と群は CC BY-SA 4.0 |
+| [8 衛星の位置](#8-衛星の位置meeus-46-章) | [meeus46.ts](../../lib/planet/bodies/saturn/meeus46.ts) | MIT（astronomia） |
+| [土星の位置](#土星の位置vsop87d) | [vsop.ts](../../lib/planet/bodies/saturn/vsop.ts) | 論文と IMCCE の公開データ |
+| [すべての衛星](#すべての衛星) | [public/saturn/moons.json](../../../public/saturn/moons.json)・[model.ts](../../lib/planet/bodies/saturn/model.ts) の `INNER`・[phoebe.ts](phoebe.ts) | 位置は JPL Horizons、名前と群は CC BY-SA 4.0 |
 
 ページのフッタには OPAL の謝辞（Hubble の OPAL、PI と提案番号、STScI、DOI）、環のデータの出典、astronomia の著作権表示、ウィキペディア日本語版から取ったことを出します。
 
@@ -57,7 +57,7 @@ MAST の README が求める謝辞:
 astronomia 4 系の `saturnmoons.js`（Meeus『Astronomical Algorithms』46 章の移植）の計算を写し、直交座標を返すように変えました。
 
 - 元: <https://github.com/commenthol/astronomia>（Go の元は <https://github.com/soniakeys/meeus>）
-- ライセンス: MIT。著作権表示と許諾文を [meeus46.ts](meeus46.ts) の冒頭に残す
+- ライセンス: MIT。著作権表示と許諾文を [meeus46.ts](../../lib/planet/bodies/saturn/meeus46.ts) の冒頭に残す
 
 ## 土星の位置（VSOP87D）
 
@@ -74,7 +74,7 @@ bun run saturn-moons [置き場]
 - 位置: [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/) の土星中心のベクトル（ICRF）
   - 取得日: 2026-11-01
   - 外側の 269 個は 2015-01-01 から 180 日おきの 45 時点
-  - 環のすぐ外の 15 個は円軌道と正弦波を当てはめ、スクリプトが出す値を [model.ts](model.ts) の `INNER` に写す
+  - 環のすぐ外の 15 個は円軌道と正弦波を当てはめ、スクリプトが出す値を [model.ts](../../lib/planet/bodies/saturn/model.ts) の `INNER` に写す
   - ダフニスは Horizons の暦が 2018-01 までなので、それまでの位置で当てはめた
   - フェーベは 1900-01-01 から 1460 日おきの 51 時点を [phoebe.ts](phoebe.ts) に書く
 - 名前と群: ウィキペディア日本語版「[土星の衛星](https://ja.wikipedia.org/w/index.php?title=%E5%9C%9F%E6%98%9F%E3%81%AE%E8%A1%9B%E6%98%9F&oldid=111388335)」の一覧（版 111388335、CC BY-SA 4.0）

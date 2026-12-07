@@ -12,7 +12,7 @@ import { bisect, golden } from '@lib/astro/solve';
 import { sunEcl } from '@lib/astro/sun';
 import { deltaT } from '@lib/astro/time';
 import { angle, cross, dot, len, mul, sub, unit, type Vec3 } from '@lib/astro/vec';
-import { moonEcl } from './meeus';
+import { moonEcl } from './moon-series';
 
 const D = Math.PI / 180;
 /** 月の半径（IAU）[km] */

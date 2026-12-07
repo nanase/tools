@@ -4,9 +4,12 @@
  */
 import { calToJd, jdToCal } from '@lib/astro/time';
 import { dot, len, mul, sub, unit, type Vec3 } from '@lib/astro/vec';
+import { SitePicker } from '@lib/geo/site';
 import { epochNow, perfNow } from '@lib/num/clock';
 import { store, stored } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
+import { GRS_LAST, GRS_LAST_JD, grsL2, MAPS, type MapInfo, nearestMap } from '@lib/planet/bodies/jupiter/grs';
+import { GM_JUP, INNER, innerPos, JUPITER_MODEL as M, MOONS, w1, w2 } from '@lib/planet/bodies/jupiter/model';
 import { cmFromNodeOfDate, Ephem, type Geo, type PlanetState, planetState } from '@lib/planet/ephem';
 import {
   findMutual,
@@ -33,17 +36,14 @@ import {
 } from '@lib/planet/figs';
 import { type MoonTable, tablePos } from '@lib/planet/moons';
 import { PlanetRenderer } from '@lib/planet/render';
-import { SitePicker } from '@lib/planet/site';
 import { altFast, SUN_DARK, SUN_SET, sunAlt } from '@lib/planet/sky';
 import { edgeDir, facing, type MoonLook, type Orient, planetUniforms, screenOf, shadowPoint } from '@lib/planet/view';
-import { PanZoom } from '@lib/planet/zoom';
 import { Choice } from '@lib/ui/choice';
 import { DatePicker } from '@lib/ui/date-picker';
 import { dateTimeToJd, secOfDay, toDateTime } from '@lib/ui/date-picker-core';
 import { $, esc } from '@lib/ui/dom';
 import { initFullscreen } from '@lib/ui/fullscreen';
-import { GRS_LAST, GRS_LAST_JD, grsL2, MAPS, type MapInfo, nearestMap } from './grs';
-import { GM_JUP, INNER, innerPos, JUPITER_MODEL as M, MOONS, w1, w2 } from './model';
+import { PanZoom } from '@lib/ui/zoom';
 
 const BASE = import.meta.env.BASE_URL;
 const D = Math.PI / 180;

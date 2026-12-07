@@ -2,6 +2,7 @@
  * Deflate のビット列の読み書き。値は下位ビットから詰め、バイトの中でも下位ビットが先に来る（RFC 1951 3.1.1）。
  * ハフマン符号だけは上位ビットから書くので、書く前に reverseBits で反転する
  */
+import { grow } from '../grow';
 
 /** 下位ビットから詰める書き手 */
 export class BitWriter {
@@ -16,12 +17,7 @@ export class BitWriter {
   }
 
   private room(k: number): void {
-    if (this.n + k <= this.buf.length) return;
-    let m = this.buf.length * 2;
-    while (m < this.n + k) m *= 2;
-    const b = new Uint8Array(m);
-    b.set(this.buf.subarray(0, this.n));
-    this.buf = b;
+    this.buf = grow(this.buf, this.n, k);
   }
   /** v の下位 n ビット（n ≤ 24）を書く */
   put(v: number, n: number): void {

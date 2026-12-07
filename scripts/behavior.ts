@@ -30,7 +30,6 @@
  * ページ名を省くと、揺れの残るページ（UNSTABLE）は記録しない
  */
 import {
-  createReadStream,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -40,32 +39,17 @@ import {
   statSync,
   writeFileSync,
 } from 'node:fs';
-import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { tmpdir } from 'node:os';
-import { extname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { collect, derive, fakeAudio, observers, type PreludeCfg, pageClock, prelude, type Snap } from './behavior-page';
+import { join, resolve } from 'node:path';
+import { collect, derive, type Snap } from './behavior-page';
 import { foldForDiff, normalizeHtml } from './dist-normalize';
-import { launchHeadless } from './headless';
+import { allPages, DIST, launchBrowser, openPage, serveDist, type Viewport } from './page-driver';
 import { gitDiff } from './text-diff';
 
-const DIST = fileURLToPath(new URL('../dist', import.meta.url));
-/** 仮想時間の始まり（2026-01-01 00:00 UTC）[s] */
-const EPOCH = 1767225600;
-/** 読み込みが終わってから記録するまでの仮想時間 [ms] */
-const OPEN_MS = 1000;
 /** 演奏のボタンを押してから記録するまでの仮想時間 [ms] */
 const PLAY_MS = 4000;
-/** 仮想時間を一度に進める幅 [ms] */
-const CHUNK = 100;
-/** 読み込みが終わるのを待つ回数の上限（1 回に CHUNK だけ進める） */
-const LOAD_STEPS = 300;
-/** ページの時計を 1 回進めるときに、仮想時間を CHUNK ずつ進める回数の上限（時計が進まないページで止まらないように） */
-const ADVANCE_LIMIT = 1000;
-/** 1 コマの間隔 [ms] */
-const FRAME = 16;
-/** 仮想時間が CHUNK だけ進むのを待つ実時間の上限 [ms] */
-const STALL = 600000;
+/** 窓の大きさ（デスクトップ）。配色は明るい端末 */
+const VIEWPORT: Viewport = { width: 1280, height: 900, mobile: false };
 /** 偽の AudioContext を差し込むページと、演奏のボタン */
 const AUDIO: Record<string, string> = {
   piano: '#tp-pp',
@@ -115,10 +99,7 @@ if (saving) args.shift();
 const dirArg = args.shift();
 if (!dirArg) usage();
 const dir = resolve(dirArg);
-const all = readdirSync(new URL('../src/pages/', import.meta.url))
-  .filter((f) => f.endsWith('.astro'))
-  .map((f) => f.slice(0, -6))
-  .sort();
+const all = allPages();
 for (const p of args) if (!all.includes(p)) usage(`${p} というページはありません`);
 if (!existsSync(join(DIST, 'index.html'))) usage('dist がありません。先に bun run build を打ってください');
 
@@ -136,135 +117,8 @@ if (saving) {
 }
 const pages = args.length ? args : (saving ? all : all.filter((p) => p in baseStates)).filter((p) => !(p in UNSTABLE));
 
-/* ---------- dist を配る ---------- */
-const MIME: Record<string, string> = {
-  '.html': 'text/html; charset=utf-8',
-  '.js': 'text/javascript',
-  '.mjs': 'text/javascript',
-  '.css': 'text/css',
-  '.json': 'application/json',
-  '.svg': 'image/svg+xml',
-  '.png': 'image/png',
-  '.jpg': 'image/jpeg',
-  '.webp': 'image/webp',
-  '.gif': 'image/gif',
-  '.ico': 'image/x-icon',
-  '.woff2': 'font/woff2',
-  '.woff': 'font/woff',
-  '.wasm': 'application/wasm',
-  '.mp3': 'audio/mpeg',
-  '.wav': 'audio/wav',
-  '.ogg': 'audio/ogg',
-  '.mid': 'audio/midi',
-  '.txt': 'text/plain; charset=utf-8',
-  '.xml': 'application/xml',
-};
-/** dist を返す。同時に開く窓ごとに別のホスト（127.0.0.1、127.0.0.2 …）で配る */
-const serve = (req: IncomingMessage, res: ServerResponse) => {
-  const path = decodeURIComponent(new URL(req.url ?? '/', 'http://x').pathname);
-  let f = join(DIST, path.slice(7));
-  if (existsSync(f) && statSync(f).isDirectory()) f = join(f, 'index.html');
-  if (!path.startsWith('/tools/') || !f.startsWith(DIST) || !existsSync(f)) {
-    res.writeHead(404).end();
-    return;
-  }
-  res.writeHead(200, { 'content-type': MIME[extname(f)] ?? 'application/octet-stream' });
-  createReadStream(f).pipe(res);
-};
-/*
- * 同じサイトのページは 1 つのレンダラのプロセスにまとめられることがある。同時に開いたほかのページの処理が
- * 記録に響かないよう、窓ごとにホストを分けて別のサイトとして開く
- */
-const servers = await Promise.all(
-  Array.from({ length: par }, async (_, i) => {
-    const sv = createServer(serve);
-    await new Promise<void>((ok) => sv.listen(0, `127.0.0.${i + 1}`, ok));
-    return sv;
-  }),
-);
-const origins = servers.map((sv, i) => `http://127.0.0.${i + 1}:${(sv.address() as { port: number }).port}`);
-
-/* ---------- ブラウザ（CDP、セッションを 1 本の接続にまとめる） ---------- */
-/*
- * 2D の canvas は GPU で描くと、GPU のメモリが足りないときにソフトウェアの描画へ移ることがあり、縁のなめらかさが変わる。
- * 負荷が高いときにだけ絵が変わるので、初めからソフトウェアで描く
- */
-const { port, close } = launchHeadless('behavior', [
-  '--use-angle=swiftshader',
-  '--enable-unsafe-swiftshader',
-  '--disable-accelerated-2d-canvas',
-  '--autoplay-policy=no-user-gesture-required',
-  '--disable-background-timer-throttling',
-  '--disable-renderer-backgrounding',
-  '--disable-backgrounding-occluded-windows',
-  '--force-color-profile=srgb',
-  '--force-device-scale-factor=1',
-  '--hide-scrollbars',
-]);
-const sleep = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
-
-type Msg = {
-  id?: number;
-  method?: string;
-  sessionId?: string;
-  params?: Record<string, unknown>;
-  result?: Record<string, unknown>;
-  error?: { message: string };
-};
-let ws: WebSocket | null = null;
-for (let i = 0; i < 100 && !ws; i++) {
-  const r = await fetch(`http://127.0.0.1:${port}/json/version`).catch(() => null);
-  if (r?.ok) ws = new WebSocket(((await r.json()) as { webSocketDebuggerUrl: string }).webSocketDebuggerUrl);
-  else await sleep(200);
-}
-if (!ws) throw new Error('ブラウザに CDP でつながりません');
-const sock = ws;
-await new Promise((ok, ng) => {
-  sock.onopen = ok;
-  sock.onerror = () => ng(new Error('ブラウザに CDP でつながりません'));
-});
-let lastId = 0,
-  /** ブラウザとの接続が切れた。待っている命令はすべて失敗にし、残りのページは開かない */
-  closed = false;
-const waiting = new Map<number, (m: Msg) => void>();
-const listeners = new Set<(m: Msg) => void>();
-sock.onclose = () => {
-  closed = true;
-  for (const f of waiting.values()) f({ error: { message: 'ブラウザとの接続が切れました' } });
-  waiting.clear();
-};
-sock.onmessage = (e) => {
-  const m = JSON.parse(String(e.data)) as Msg;
-  if (m.id) {
-    waiting.get(m.id)?.(m);
-    waiting.delete(m.id);
-  } else for (const f of listeners) f(m);
-};
-/** CDP の命令を送って返事を待つ。ms を過ぎても返事がなければ例外にする */
-async function send(
-  method: string,
-  params: object = {},
-  sessionId?: string,
-  ms = STALL,
-): Promise<Record<string, unknown>> {
-  if (closed) throw new Error(`${method}: ブラウザとの接続が切れました`);
-  const id = ++lastId;
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const m = await Promise.race([
-    new Promise<Msg>((ok) => {
-      waiting.set(id, ok);
-      sock.send(JSON.stringify({ id, method, params, sessionId }));
-    }),
-    new Promise<never>((_, ng) => {
-      timer = setTimeout(() => {
-        waiting.delete(id);
-        ng(new Error(`${method} の返事が ${ms / 1000} 秒ありません`));
-      }, ms);
-    }),
-  ]).finally(() => clearTimeout(timer));
-  if (m.error) throw new Error(`${method}: ${m.error.message}`);
-  return m.result ?? {};
-}
+const srv = await serveDist(par);
+const browser = await launchBrowser('behavior');
 
 /** 1 回開いた結果 */
 interface Visit {
@@ -275,132 +129,11 @@ interface Visit {
 }
 
 /** page を state で開き、仮想時間を進めて記録する */
-async function visit(page: string, state: State, makeStates: boolean, origin: string): Promise<Visit> {
-  const { browserContextId } = await send('Target.createBrowserContext', { disposeOnDetach: true });
-  try {
-    const { targetId } = await send('Target.createTarget', { url: 'about:blank', browserContextId });
-    const { sessionId } = (await send('Target.attachToTarget', { targetId, flatten: true })) as { sessionId: string };
-    const s = (method: string, params: object = {}) => send(method, params, sessionId);
-    const errors: string[] = [];
-    let expired = 0,
-      crashed = false;
-    /** ページの Worker のセッション */
-    const workers = new Set<string>();
-    const on = (m: Msg) => {
-      if (m.sessionId !== sessionId || !m.params) return;
-      const p = m.params as Record<string, never>;
-      if (m.method === 'Emulation.virtualTimeBudgetExpired') expired++;
-      else if (m.method === 'Inspector.targetCrashed') crashed = true;
-      else if (m.method === 'Target.attachedToTarget') {
-        const info = p.targetInfo as { type: string };
-        if (info.type === 'worker') workers.add(p.sessionId);
-      } else if (m.method === 'Target.detachedFromTarget') workers.delete(p.sessionId);
-      else if (m.method === 'Runtime.exceptionThrown') {
-        const d = p.exceptionDetails as { text: string; exception?: { description?: string } };
-        errors.push(`例外: ${(d.exception?.description ?? d.text).split('\n')[0]}`);
-      } else if (m.method === 'Runtime.consoleAPICalled' && (p.type === 'error' || p.type === 'assert')) {
-        const a = p.args as { value?: unknown; description?: string }[];
-        errors.push(`console.${p.type}: ${a.map((x) => String(x.value ?? x.description ?? '')).join(' ')}`);
-      } else if (m.method === 'Log.entryAdded') {
-        const e = p.entry as { level: string; source: string; text: string; url?: string };
-        if (e.level === 'error') errors.push(`${e.source}: ${e.text}${e.url ? ` ${e.url}` : ''}`);
-      }
-    };
-    listeners.add(on);
-    try {
-      await s('Page.enable');
-      await s('Runtime.enable');
-      await s('Log.enable');
-      await s('Inspector.enable');
-      await s('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
-      await s('Emulation.setEmulatedMedia', {
-        features: [
-          { name: 'prefers-color-scheme', value: 'light' },
-          { name: 'prefers-reduced-motion', value: 'no-preference' },
-        ],
-      });
-      await s('Emulation.setTimezoneOverride', { timezoneId: 'Asia/Tokyo' });
-      await s('Emulation.setLocaleOverride', { locale: 'ja-JP' });
-      await s('Target.setAutoAttach', { autoAttach: true, waitForDebuggerOnStart: false, flatten: true });
-      const path = page === 'index' ? '/tools/' : `/tools/${page}/`;
-      const key = `settings:${path}`;
-      const cfg: PreludeCfg = { seed: 1, frame: FRAME, key, storage: state.storage, audio: page in AUDIO };
-      await s('Page.addScriptToEvaluateOnNewDocument', {
-        source: `(${prelude})(${JSON.stringify(cfg)}, ${pageClock}, ${observers}, ${fakeAudio})`,
-      });
-      await s('Emulation.setVirtualTimePolicy', { policy: 'pause', initialVirtualTime: EPOCH });
-      await s('Page.navigate', { url: origin + path });
-      const run = async <T>(expr: string): Promise<T> => {
-        const r = (await s('Runtime.evaluate', { expression: expr, returnByValue: true, awaitPromise: true })) as {
-          result?: { value?: T };
-          exceptionDetails?: { text: string; exception?: { description?: string } };
-        };
-        if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text);
-        return r.result?.value as T;
-      };
-      /**
-       * Worker の計算が終わるまで、仮想時間を止めたまま待つ。Worker は仮想時間の外で動くので、待たないと返事の届く
-       * 仮想時刻が実時間の速さで揺れる。Worker に式を評価させると、計算の途中なら終わるまで返事が来ない。
-       * 送ったばかりの指示より先に評価されることがあるので、少し空けて 2 回評価する。
-       * 返事は仮想時間を止めている間は主スレッドへ届かず（MessageChannel も同じ）、次に進めた最初に処理される
-       */
-      const quiesce = async () => {
-        for (let k = 0; k < 2 && workers.size; k++) {
-          await Promise.all(
-            [...workers].map((w) => send('Runtime.evaluate', { expression: '0' }, w).catch(() => undefined)),
-          );
-          await sleep(5);
-        }
-      };
-      /** 仮想時間を step だけ進めて止まるのを待つ。ネットワークの読み込みを待つ間は止まる */
-      const grant = async (step: number) => {
-        const want = expired + 1,
-          t0 = Date.now();
-        await s('Emulation.setVirtualTimePolicy', { policy: 'pauseIfNetworkFetchesPending', budget: step });
-        while (expired < want) {
-          if (crashed || closed) throw new Error(crashed ? 'ページが落ちました' : 'ブラウザとの接続が切れました');
-          if (Date.now() - t0 > STALL) {
-            /* 主スレッドが応答しなければ、終わらない処理（時刻を見て回るループなど）に入っている */
-            const alive = await send('Runtime.evaluate', { expression: '0' }, sessionId, 5000).then(
-              () => '主スレッドは応答します',
-              () => '主スレッドが応答しません',
-            );
-            throw new Error(`仮想時間が ${STALL / 1000} 秒進みません（${alive}）`);
-          }
-          await sleep(5);
-        }
-      };
-      /** ページの時計（scripts/behavior-page.ts の prelude）を ms だけ進める。Worker のあるページは 1 コマずつ進め、
-       * そのたびに Worker の計算を待つ */
-      let pageNow = 0;
-      const advance = async (ms: number) => {
-        for (let t = 0; t < ms; ) {
-          const step = Math.min(workers.size ? FRAME : CHUNK, ms - t);
-          t += step;
-          pageNow += step;
-          await run(`window.__behaviorUntil(${pageNow})`);
-          for (let n = 0; !(await run<boolean>('window.__behaviorIdle()')); n++) {
-            if (n >= ADVANCE_LIMIT) throw new Error(`ページの時計が ${pageNow} ms に届きません`);
-            await grant(CHUNK);
-          }
-          await quiesce();
-        }
-      };
-      /*
-       * 読み込みが終わるまで仮想時間を進める。ページの時計とタイマーは止めてあるので、この間に仮想時間がどれだけ
-       * 進んでもページからは見えない。終わったらページの時計を OPEN_MS だけ進めて記録する。
-       * フォントは使う文字が出たときに実時間で読まれ、canvas の文字がどちらの書体で描かれるかが揺れる。宣言したものを先に全部読む
-       */
-      const loaded = `document.readyState === 'complete' && document.fonts.status === 'loaded' &&
-        [...document.fonts].map((f) => (f.status === 'unloaded' && f.load().catch(() => {}), f.status))
-          .every((s) => s === 'loaded' || s === 'error')`;
-      for (let i = 0; !(await run<boolean>(loaded)); i++) {
-        if (i >= LOAD_STEPS) throw new Error(`読み込みが ${(LOAD_STEPS * CHUNK) / 1000} 秒で終わりません`);
-        await grant(CHUNK);
-      }
-      const status = await run<number>("performance.getEntriesByType('navigation')[0]?.responseStatus ?? 0");
-      if (status !== 200) throw new Error(`ページの応答が ${status} です`);
-      await advance(OPEN_MS);
+function visit(page: string, state: State, makeStates: boolean, origin: string): Promise<Visit> {
+  return openPage(
+    browser,
+    { page, origin, viewport: VIEWPORT, scheme: 'light', storage: state.storage, audio: page in AUDIO },
+    async ({ run, advance, errors, key }) => {
       if (state.play) {
         await run(`document.querySelector(${JSON.stringify(state.play)})?.click()`);
         await advance(PLAY_MS);
@@ -409,17 +142,13 @@ async function visit(page: string, state: State, makeStates: boolean, origin: st
       const out: Visit = { snap, errors: [...errors] };
       if (makeStates) {
         const a = await run<string | null>(`(${derive})(${JSON.stringify(key)}, -1, 1)`);
-        await advance(CHUNK);
+        await advance(100);
         const b = await run<string | null>(`(${derive})(${JSON.stringify(key)}, 1, 2)`);
         out.derived = [a, b];
       }
       return out;
-    } finally {
-      listeners.delete(on);
-    }
-  } finally {
-    await send('Target.disposeBrowserContext', { browserContextId }).catch(() => undefined);
-  }
+    },
+  );
 }
 
 /** Vite が Worker・AudioWorklet に付ける `名前-ハッシュ.js`（dist-normalize の `名前.ハッシュ.拡張子` とは区切りが違う） */
@@ -482,8 +211,8 @@ const queue = [...pages];
 try {
   await Promise.all(
     Array.from({ length: Math.min(par, queue.length) }, async (_, w) => {
-      for (let page = queue.shift(); page && !closed; page = queue.shift()) {
-        const r = await record(page, origins[w] as string).catch((e: unknown) => {
+      for (let page = queue.shift(); page && !browser.closed; page = queue.shift()) {
+        const r = await record(page, srv.origins[w] as string).catch((e: unknown) => {
           console.log(`── 記録できません ${page}: ${String(e).slice(0, 300)}`);
           failed++;
           return null;
@@ -510,13 +239,13 @@ try {
       }
     }),
   );
-  if (closed && queue.length) {
+  if (browser.closed && queue.length) {
     console.log(`── ブラウザとの接続が切れたため、${queue.length} ページを開いていません: ${queue.join(' ')}`);
     failed += queue.length;
   }
 } finally {
-  close();
-  for (const sv of servers) sv.close();
+  browser.close();
+  srv.close();
   rmSync(tmp, { recursive: true, force: true });
 }
 if (outDir) {

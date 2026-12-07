@@ -2,13 +2,13 @@
  * 同じ画像を 3 形式に符号化し、壊れたバイト列を止まらない自前の復号器で戻す。
  * 読めなかった画素は透明（α 0）にする
  */
-import { deinterlace, encodeGif, parseGif } from '../gif/gif';
-import { decodeLzw, type LzwStop } from '../gif/lzw';
-import { quantize } from '../gif/quant';
-import { decode as decodeJpeg, type JpegReason } from '../jpeg/decoder';
-import { encode as encodeJpeg } from '../jpeg/encoder';
-import type { FilterMode } from '../png/filter';
-import { decodePng, encodePng, type PngReason } from '../png/png';
+import { deinterlace, encodeGif, parseGif } from '@lib/imgfmt/gif/gif';
+import { decodeLzw, type LzwStop } from '@lib/imgfmt/gif/lzw';
+import { quantize } from '@lib/imgfmt/gif/quant';
+import { decode as decodeJpeg, type JpegReason } from '@lib/imgfmt/jpeg/decoder';
+import { encode as encodeJpeg } from '@lib/imgfmt/jpeg/encoder';
+import type { FilterMode } from '@lib/imgfmt/png/filter';
+import { decodePng, encodePng, type PngReason } from '@lib/imgfmt/png/png';
 
 export type Fmt = 'png' | 'jpeg' | 'gif';
 export const FMTS: readonly Fmt[] = ['png', 'jpeg', 'gif'];

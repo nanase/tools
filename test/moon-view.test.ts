@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { MoonState } from '../src/tools/moon/ephem';
+import type { MoonState } from '../src/lib/astro/moon';
 import { malV, POS_U } from '../src/tools/moon/render';
 import { akimov, basis, earthshine, moonUniforms, project, sunAltAt, unproject } from '../src/tools/moon/view';
 

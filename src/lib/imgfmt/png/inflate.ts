@@ -3,6 +3,7 @@
  * 符号長の符号の完全さ・繰り返しの前の長さ・終わりの記号の有無・符号の過不足・使えない記号・遠すぎる距離を見る。
  * 寛容モードでは壊れた所で止まり、そこまでの出力と止まったビット位置・理由を返す
  */
+import { grow } from '../grow';
 import { BitReader } from './bits';
 import { buildDecoder, type HuffDecoder, MAX_BITS } from './huffman';
 import { CL_ORDER, DIST_BASE, DIST_EXTRA, FIXED_DIST_LENS, FIXED_LIT_LENS, LEN_BASE, LEN_EXTRA } from './tables';
@@ -109,12 +110,7 @@ class Out {
     this.buf = new Uint8Array(Math.max(1024, cap));
   }
   room(k: number): void {
-    if (this.n + k <= this.buf.length) return;
-    let m = this.buf.length * 2;
-    while (m < this.n + k) m *= 2;
-    const b = new Uint8Array(m);
-    b.set(this.buf.subarray(0, this.n));
-    this.buf = b;
+    this.buf = grow(this.buf, this.n, k);
   }
 }
 

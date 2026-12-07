@@ -3,7 +3,7 @@
  *
  * 輪郭は [経度×100, 緯度×100, …] の整数の並びで持つ。±180° をまたぐ輪郭は Natural Earth の側で切ってある
  */
-import { D2R, type Projection } from './geo';
+import { D2R, type Projection } from './projection';
 
 export type Rings = number[][];
 

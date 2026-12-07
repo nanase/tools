@@ -4,7 +4,6 @@
  * fig・params・track・file-view・lzw-view・client は描画なので対象外
  */
 
-import { mulberry32 } from '../../../src/lib/num/rng';
 import {
   decodeFrame,
   deinterlace,
@@ -16,7 +15,7 @@ import {
   interlaceRows,
   PASSES,
   parseGif,
-} from '../../../src/tools/gif/gif';
+} from '../../../src/lib/imgfmt/gif/gif';
 import {
   DICT_MAX,
   decodeLzw,
@@ -26,7 +25,9 @@ import {
   type LzwDecoded,
   type LzwEncoded,
   type LzwTrace,
-} from '../../../src/tools/gif/lzw';
+} from '../../../src/lib/imgfmt/gif/lzw';
+import { medianCut, quantize, toRgba } from '../../../src/lib/imgfmt/gif/quant';
+import { mulberry32 } from '../../../src/lib/num/rng';
 import {
   BLOCK_NAME,
   BLOCK_SHORT,
@@ -43,7 +44,6 @@ import {
   progressive,
   stopLabel,
 } from '../../../src/tools/gif/model';
-import { medianCut, quantize, toRgba } from '../../../src/tools/gif/quant';
 import {
   SOFT_H,
   SOFT_W,

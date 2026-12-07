@@ -1,7 +1,7 @@
 /** 符号化・復号・画質の計算をメインスレッドの外で行う。画像は 1 度だけ受け取って持っておく */
-import type { Up } from './color';
-import { decode } from './decoder';
-import { type EncOpts, type Encoded, encode } from './encoder';
+import type { Up } from '@lib/imgfmt/jpeg/color';
+import { decode } from '@lib/imgfmt/jpeg/decoder';
+import { type EncOpts, type Encoded, encode } from '@lib/imgfmt/jpeg/encoder';
 import { psnr } from './metrics';
 
 /** 画像を渡す */

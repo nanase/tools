@@ -6,11 +6,10 @@
  */
 import { createHash } from 'node:crypto';
 import { crc32 } from '../../../src/lib/imgfmt/crc32';
-import { mulberry32 } from '../../../src/lib/num/rng';
-import { ADAM7, adam7Passes, adam7PassOf, passToImage, singlePass } from '../../../src/tools/png/adam7';
-import { adler32, adler32Update } from '../../../src/tools/png/adler32';
-import { BitReader, BitWriter } from '../../../src/tools/png/bits';
-import { deflate, LEVELS, storedBits } from '../../../src/tools/png/deflate';
+import { ADAM7, adam7Passes, adam7PassOf, passToImage, singlePass } from '../../../src/lib/imgfmt/png/adam7';
+import { adler32, adler32Update } from '../../../src/lib/imgfmt/png/adler32';
+import { BitReader, BitWriter } from '../../../src/lib/imgfmt/png/bits';
+import { deflate, LEVELS, storedBits } from '../../../src/lib/imgfmt/png/deflate';
 import {
   FILTER_NAMES,
   type FilterMode,
@@ -20,9 +19,52 @@ import {
   paeth,
   unfilterImage,
   unfilterRow,
-} from '../../../src/tools/png/filter';
-import { buildDecoder, canonicalCodes, codeLengths, MAX_BITS, reverseBits } from '../../../src/tools/png/huffman';
-import { InflateError, inflate } from '../../../src/tools/png/inflate';
+} from '../../../src/lib/imgfmt/png/filter';
+import { buildDecoder, canonicalCodes, codeLengths, MAX_BITS, reverseBits } from '../../../src/lib/imgfmt/png/huffman';
+import { InflateError, inflate } from '../../../src/lib/imgfmt/png/inflate';
+import {
+  CHANNELS,
+  type ColorType,
+  DEPTHS,
+  decodePng,
+  encodePng,
+  idatToFile,
+  type Layout,
+  PNG_SIGNATURE,
+  PngError,
+  pngLayout,
+} from '../../../src/lib/imgfmt/png/png';
+import {
+  CHART_BAND,
+  CHART_FILTERS,
+  CHART_H,
+  CHART_W,
+  chart,
+  ILLUST_H,
+  ILLUST_W,
+  illust,
+  PHOTO_H,
+  PHOTO_W,
+  photo,
+  SAMPLES,
+  SCREEN_H,
+  SCREEN_W,
+  screen,
+} from '../../../src/lib/imgfmt/png/samples';
+import {
+  emptyTokens,
+  TK_END,
+  TK_LIT,
+  TK_MATCH,
+  TK_STORED,
+  TokenLog,
+  tokenAt,
+  tokenAtBit,
+  tokenAtPos,
+  tokenBytes,
+} from '../../../src/lib/imgfmt/png/trace';
+import { flevelOf, parseZlibHeader, zlibCompress, zlibDecompress } from '../../../src/lib/imgfmt/png/zlib';
+import { mulberry32 } from '../../../src/lib/num/rng';
 import { distLabel } from '../../../src/tools/png/ladder';
 import {
   bitsPerPixelMap,
@@ -48,48 +90,6 @@ import {
   rowStartPos,
   sgn,
 } from '../../../src/tools/png/model';
-import {
-  CHANNELS,
-  type ColorType,
-  DEPTHS,
-  decodePng,
-  encodePng,
-  idatToFile,
-  type Layout,
-  PNG_SIGNATURE,
-  PngError,
-  pngLayout,
-} from '../../../src/tools/png/png';
-import {
-  CHART_BAND,
-  CHART_FILTERS,
-  CHART_H,
-  CHART_W,
-  chart,
-  ILLUST_H,
-  ILLUST_W,
-  illust,
-  PHOTO_H,
-  PHOTO_W,
-  photo,
-  SAMPLES,
-  SCREEN_H,
-  SCREEN_W,
-  screen,
-} from '../../../src/tools/png/samples';
-import {
-  emptyTokens,
-  TK_END,
-  TK_LIT,
-  TK_MATCH,
-  TK_STORED,
-  TokenLog,
-  tokenAt,
-  tokenAtBit,
-  tokenAtPos,
-  tokenBytes,
-} from '../../../src/tools/png/trace';
-import { flevelOf, parseZlibHeader, zlibCompress, zlibDecompress } from '../../../src/tools/png/zlib';
 import type { Scenes } from '../support';
 
 const row = (...v: (number | string | boolean | null)[]) =>

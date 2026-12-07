@@ -2,14 +2,22 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { calToJd, jdOfDate } from '../src/lib/astro/time';
 import { unit, type Vec3 } from '../src/lib/astro/vec';
+import {
+  GM_SAT,
+  INNER,
+  innerPos,
+  SATURN_MODEL as M,
+  MOONS,
+  moonMag,
+  ringTilt,
+} from '../src/lib/planet/bodies/saturn/model';
+import { R0, R1, RING_N, ringLight, ringSurge, ringTau } from '../src/lib/planet/bodies/saturn/rings';
 import { Ephem, graphic, planetState, slowAt } from '../src/lib/planet/ephem';
 import { findPhen } from '../src/lib/planet/events';
 import { type MoonTable, tablePos } from '../src/lib/planet/moons';
 import { edgeDir } from '../src/lib/planet/view';
 import { logR, orbitSat, tiltChart } from '../src/tools/saturn/figs';
-import { GM_SAT, INNER, innerPos, SATURN_MODEL as M, MOONS, moonMag, ringTilt } from '../src/tools/saturn/model';
 import { PHOEBE } from '../src/tools/saturn/phoebe';
-import { R0, R1, RING_N, ringLight, ringSurge, ringTau } from '../src/tools/saturn/rings';
 import { crossings, findPasses, type TiltPoint, tiltAt, widest } from '../src/tools/saturn/season';
 
 const D = Math.PI / 180;

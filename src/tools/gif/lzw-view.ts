@@ -1,7 +1,8 @@
 /** LZW の項目: いまの 1 手、画素の格子、辞書の木 */
+
+import { dictAt, type LzwTrace } from '@lib/imgfmt/gif/lzw';
 import { $ } from '@lib/ui/dom';
 import { reserveHeight } from '@lib/ui/reserve';
-import { dictAt, type LzwTrace } from './lzw';
 import { buildTree, type FrameView, stopLabel } from './model';
 
 /** 辞書の木に描く項目の数 */

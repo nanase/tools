@@ -1,15 +1,6 @@
 /** 動作原理と式の MathML（固定の式はビルド時に、代入した式はブラウザで組み立てる） */
+import { blk, frac, mi, mn, mo, par, row, sub, sup } from '@lib/page/mathml';
 
-export const mi = (x: string, up?: boolean): string => `<mi${up ? ' mathvariant="normal"' : ''}>${x}</mi>`;
-export const mn = (x: string | number): string => `<mn>${String(x).replace(/^-/, '−')}</mn>`;
-export const mo = (x: string): string => `<mo>${x}</mo>`;
-export const sub = (b: string, x: string): string => `<msub>${b}${x}</msub>`;
-export const sup = (b: string, x: string): string => `<msup>${b}${x}</msup>`;
-export const frac = (a: string, b: string): string => `<mfrac>${a}${b}</mfrac>`;
-export const row = (...a: string[]): string => `<mrow>${a.join('')}</mrow>`;
-export const par = (x: string): string => `<mrow><mo>(</mo>${x}<mo>)</mo></mrow>`;
-export const blk = (x: string): string => `<math display="block">${x}</math>`;
-export const inl = (x: string): string => `<math>${x}</math>`;
 const floor = (x: string): string => `<mrow><mo>⌊</mo>${x}<mo>⌋</mo></mrow>`;
 const sum = (i: string, a: string, b: string): string =>
   `<munderover><mo>∑</mo><mrow>${i}<mo>=</mo>${a}</mrow>${b}</munderover>`;

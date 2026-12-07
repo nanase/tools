@@ -1,9 +1,10 @@
 /**
  * 図の SVG（DOM に依存しない文字列）: 上から見た見取り図、レンズの断面と光線、スポットダイアグラムと収差の曲線
  */
+
+import { LD, SPECTRAL } from '@lib/optics/glass';
+import { hexRgb, type Light, SPEC_NM, SPEC_RGB } from '@lib/optics/light';
 import { distCurve, fieldCurve, type Spot, sphCurve } from './analysis';
-import { LD, SPECTRAL } from './glass';
-import { hexRgb, type Light, SPEC_NM, SPEC_RGB } from './light';
 import { aimChief, fieldU, HALF_DIAG, objRay, type State, traceFwd } from './optics';
 import { BOARDS, CYLS, SKY, STRINGS, WALL } from './scene';
 
@@ -223,7 +224,7 @@ export function sectionSvg(p: SecIn): { svg: string; label: string; light: Light
   /* センサ（対角の長さ） */
   g += `<path class="ls-sen" d="M${X(st.zs)} ${Y(HALF_DIAG)}V${Y(-HALF_DIAG)}"/>`;
   /* 光線: 軸上の光束（ピントの面の中心から）と、隅（対角の端）へ向かう光束。物体側の光線はどの波長も
-     同じ（d 線の主光線に合わせる）で、レンズの中で波長ごとに分かれる。光線は SVG ではなく光として描く（light.ts） */
+     同じ（d 線の主光線に合わせる）で、レンズの中で波長ごとに分かれる。光線は SVG ではなく光として描く（lib/optics/light.ts） */
   const spec = p.spec && !p.ideal,
     lw = lightWaves(spec);
   [0, HALF_DIAG].forEach((h, b) => {

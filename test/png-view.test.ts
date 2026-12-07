@@ -1,4 +1,15 @@
 import { describe, expect, it } from 'vitest';
+import { pngLayout } from '../src/lib/imgfmt/png/png';
+import {
+  CHART_BAND,
+  CHART_FILTERS,
+  CHART_W,
+  chart,
+  ILLUST_H,
+  ILLUST_W,
+  illust,
+  SAMPLES,
+} from '../src/lib/imgfmt/png/samples';
 import { distLabel } from '../src/tools/png/ladder';
 import {
   bitsPerPixelMap,
@@ -13,17 +24,6 @@ import {
   rowPixelXY,
   rowStartPos,
 } from '../src/tools/png/model';
-import { pngLayout } from '../src/tools/png/png';
-import {
-  CHART_BAND,
-  CHART_FILTERS,
-  CHART_W,
-  chart,
-  ILLUST_H,
-  ILLUST_W,
-  illust,
-  SAMPLES,
-} from '../src/tools/png/samples';
 
 /** なめらかな模様（色が多い） */
 function grad(w: number, h: number): Uint8ClampedArray {
