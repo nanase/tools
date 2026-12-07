@@ -1,6 +1,6 @@
 /** 倒立振子のページの入力の定義（数値の行・選択肢・教材のプリセット） */
-import type { ParamDef } from '../../lib/param-def';
-import type { Unit } from '../../lib/parse';
+import type { ParamDef } from '@lib/param-def';
+import type { Unit } from '@lib/parse';
 
 const LOG_HINT = '↑↓: E24 の隣の値　PgUp/PgDn: 10 倍・1/10　Enter: 確定　Esc: 取り消し';
 const BAD = '数を入れてください（例 0.23・1e-3）';

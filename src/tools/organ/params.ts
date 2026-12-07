@@ -1,7 +1,7 @@
 /** オルガンのページの入力の定義（数値の行・選択肢・表示の設定） */
-import { linList } from '../../lib/eseries';
-import { minus } from '../../lib/format';
-import type { ParamDef, ParamFormat } from '../../lib/param-def';
+import { linList } from '@lib/eseries';
+import { minus } from '@lib/format';
+import type { ParamDef, ParamFormat } from '@lib/param-def';
 
 /** 有効数字 s 桁、負はマイナス記号 */
 const sig = (v: number, s = 4): string => minus(String(Number(v.toPrecision(s))));

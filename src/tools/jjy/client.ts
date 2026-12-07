@@ -1,11 +1,11 @@
 /** JJY のページの入口: 時刻の進行 → 1 分ぶんの符号 → 時刻・タイムコード・式・音 */
-import { Choice } from '../../lib/choice';
-import { epochNow } from '../../lib/clock';
-import { $, $$ } from '../../lib/dom';
-import { fmt } from '../../lib/format';
-import { onPick, pickAct } from '../../lib/gesture';
-import { ParamGroup } from '../../lib/param';
-import { addTip, initToolPage } from '../../lib/tool-page';
+import { Choice } from '@lib/choice';
+import { epochNow } from '@lib/clock';
+import { $, $$ } from '@lib/dom';
+import { fmt } from '@lib/format';
+import { onPick, pickAct } from '@lib/gesture';
+import { ParamGroup } from '@lib/param';
+import { addTip, initToolPage } from '@lib/tool-page';
 import { JjyAudio } from './audio';
 import { CNAME, CSIG, callSignOn, DEFAULTS, type Minute, meaning, type Options, Signal, stopOn } from './code';
 import { drawFan } from './fan';

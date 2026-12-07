@@ -2,7 +2,7 @@
  * 地点の 1 日の太陽（DOM に依存しない）: 5 分おきの高度・方位と、日の出・南中・日の入り・昼の長さ。
  * 1 日は現地の 0 時 d0 から翌日の 0 時 d1 まで（夏時間の日は 23・25 時間）。時刻は UTC の Unix ミリ秒
  */
-import { bisect } from '../../lib/astro/solve';
+import { bisect } from '@lib/astro/solve';
 import { geoAltAz, sunEq, THR } from './sun';
 
 /** 刻み [ms] */

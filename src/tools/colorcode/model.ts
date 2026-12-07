@@ -9,9 +9,9 @@ import {
   multKey,
   TC_KEYS,
   TOL_KEYS,
-} from '../../lib/colorcode';
-import { eList, inSeries, nextOf, prevOf, type Series, same } from '../../lib/eseries';
-import { fmt, parts } from '../../lib/format';
+} from '@lib/colorcode';
+import { eList, inSeries, nextOf, prevOf, type Series, same } from '@lib/eseries';
+import { fmt, parts } from '@lib/format';
 
 export type Bands = 4 | 5 | 6;
 export const BAND_COUNTS: readonly Bands[] = [4, 5, 6];

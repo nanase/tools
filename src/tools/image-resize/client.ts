@@ -2,11 +2,11 @@
  * 画像の拡大縮小のページの入口。単独は結果の画像と拡大鏡、比較は同じ範囲を手法ごとに並べ、一覧は手法 × 画像の表にする。
  * 画面の 1 画素に出力の 1 画素が対応するよう、キャンバスは端末の画素の大きさで描く
  */
-import { Choice } from '../../lib/choice';
-import { perfNow } from '../../lib/clock';
-import { $, $$, esc } from '../../lib/dom';
-import { store, stored } from '../../lib/store';
-import { initToolPage } from '../../lib/tool-page';
+import { Choice } from '@lib/choice';
+import { perfNow } from '@lib/clock';
+import { $, $$, esc } from '@lib/dom';
+import { store, stored } from '@lib/store';
+import { initToolPage } from '@lib/tool-page';
 import { mountMech } from './mech';
 import {
   type Img,

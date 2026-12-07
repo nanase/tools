@@ -13,7 +13,7 @@
  *    なくなったら）弓圧を少し緩める
  *  - 弓速・弓圧・β には、ゆっくりした揺らぎ（時定数 0.05・0.3・1.5 s の和）を足す
  */
-import { gaussEps12 } from '../../lib/rng';
+import { gaussEps12 } from '@lib/rng';
 import { type BodySpec, makeBody, R_MIC, rng, stringDir } from './body';
 import { BodyBank, BowedString } from './engine';
 import { OPEN, type PolyPerf, type RNote } from './perform';

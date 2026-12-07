@@ -1,14 +1,14 @@
 /** 双2次フィルタのページの入口: 入力 → 係数・特性の計算 → 結果・グラフ・係数・代入式、精密計算（Worker）、試聴（Web Audio。入力の音は source.ts） */
-import { Choice } from '../../lib/choice';
-import { epochNow } from '../../lib/clock';
-import { $, $$ } from '../../lib/dom';
-import { prevOf } from '../../lib/eseries';
-import { fmt, fmtR, ro } from '../../lib/format';
-import { onPick, pickAct } from '../../lib/gesture';
-import { ParamGroup } from '../../lib/param';
-import { DV, SH, SW } from '../../lib/scope';
-import { forget, store, stored, storeToggle } from '../../lib/store';
-import { initToolPage } from '../../lib/tool-page';
+import { Choice } from '@lib/choice';
+import { epochNow } from '@lib/clock';
+import { $, $$ } from '@lib/dom';
+import { prevOf } from '@lib/eseries';
+import { fmt, fmtR, ro } from '@lib/format';
+import { onPick, pickAct } from '@lib/gesture';
+import { ParamGroup } from '@lib/param';
+import { DV, SH, SW } from '@lib/scope';
+import { forget, store, stored, storeToggle } from '@lib/store';
+import { initToolPage } from '@lib/tool-page';
 import { type Analysis, analyze, coef, type FilterParams, type Summary } from './filter';
 import { hzMath, substHtml } from './math';
 import { fcPatch, hzT, type Key, L0, LENS, PARAMS, sup, type TypeDef, typeOf } from './params';

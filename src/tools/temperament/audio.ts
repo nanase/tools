@@ -2,7 +2,7 @@
  * 和音の音: 部分音ごとの正弦波を足す（Web Audio の OscillatorNode）。すべての部分音を同じ時刻に位相 0 で始めるので、
  * うなりの包絡は鳴り始め（start の戻り値）で最大になる。オルガンと正弦波は鳴らし続け、ピアノは部分音ごとに減衰する
  */
-import { perfNow } from '../../lib/clock';
+import { perfNow } from '@lib/clock';
 import { type Note, type Timbre, tauOf } from './tem';
 
 /** 鳴らし直すときに前の音を消す時間 [s] */

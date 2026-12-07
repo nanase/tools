@@ -3,13 +3,13 @@
  * スペクトルを横に動かすと標本化周波数が変わる。スイープ・音楽・「自動」は再生中だけ時刻が進む。
  * 音楽の音源はワーカーで作り、主スレッドとワークレットの両方に置く
  */
-import { Choice } from '../../lib/choice';
-import { perfNow } from '../../lib/clock';
-import { $ } from '../../lib/dom';
-import { onPick, pickAct } from '../../lib/gesture';
-import { ParamGroup } from '../../lib/param';
-import { handheld } from '../../lib/pause';
-import { initToolPage } from '../../lib/tool-page';
+import { Choice } from '@lib/choice';
+import { perfNow } from '@lib/clock';
+import { $ } from '@lib/dom';
+import { onPick, pickAct } from '@lib/gesture';
+import { ParamGroup } from '@lib/param';
+import { handheld } from '@lib/pause';
+import { initToolPage } from '@lib/tool-page';
 import { fft, plan } from '../spectrum/fft';
 import { SmpAudio } from './audio';
 import { drawSpec, drawWave, hz, readCols, specGeom, specTop } from './fig';

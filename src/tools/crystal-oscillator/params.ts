@@ -1,4 +1,4 @@
-import type { ParamDef } from '../../lib/param-def';
+import type { ParamDef } from '@lib/param-def';
 
 export type Key = 'c1' | 'c2' | 'rd' | 'rf';
 

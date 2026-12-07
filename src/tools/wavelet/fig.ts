@@ -1,6 +1,6 @@
 /** 図の共通の部品: SVG の要素と折れ線、黒い地の表示窓の色、数の表記 */
-import { $ } from '../../lib/dom';
-import { minus } from '../../lib/format';
+import { $ } from '@lib/dom';
+import { minus } from '@lib/format';
 
 const NS = 'http://www.w3.org/2000/svg';
 /** SVG の要素を作る */

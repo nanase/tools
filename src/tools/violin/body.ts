@@ -9,7 +9,7 @@
  * 押す揺れ（rocking）と、質量とばねで 2 つの足を同じ向きに押す上下の動き（bouncing）。
  * 駒と胴をつないだ系の固有モードを先に求めておき、音を作る側は独立な共振器の和として回す
  */
-import { gaussEps12, mulberry32 } from '../../lib/rng';
+import { gaussEps12, mulberry32 } from '@lib/rng';
 
 /** 空気: 密度 [kg/m³]・音速 [m/s] */
 export const AIR = { rho: 1.2, c: 343 } as const;

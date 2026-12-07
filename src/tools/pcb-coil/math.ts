@@ -1,5 +1,5 @@
 /** MathML の組み立て（動作原理と式の固定部分と、現在の値を代入した式） */
-import { parts } from '../../lib/format';
+import { parts } from '@lib/format';
 import type { Coil, Shape } from './coil';
 import type { Stacked } from './layers';
 import { partsF, sig } from './params';

@@ -2,11 +2,11 @@
  * 日の出と日の入りのページの太陽の位置（DOM に依存しない）。時刻は UTC の Unix ミリ秒で受ける。
  * 地心の赤緯とグリニッジ時角だけを持ち、地点の高度・方位は球面の式で求める（視差 8.8″ は無視する）
  */
-import { eclToEqu, gast, nutation } from '../../lib/astro/frame';
-import { altAz, refraction, site } from '../../lib/astro/observer';
-import { sunEcl } from '../../lib/astro/sun';
-import { deltaT } from '../../lib/astro/time';
-import { sub, unit } from '../../lib/astro/vec';
+import { eclToEqu, gast, nutation } from '@lib/astro/frame';
+import { altAz, refraction, site } from '@lib/astro/observer';
+import { sunEcl } from '@lib/astro/sun';
+import { deltaT } from '@lib/astro/time';
+import { sub, unit } from '@lib/astro/vec';
 
 const D = Math.PI / 180;
 

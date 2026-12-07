@@ -1,7 +1,7 @@
 /**
  * 場面の定義: 長方形と球と材質と光源。シェーダへ渡す uniform の配列へ詰める
  */
-import { glass, light, type Material, METALS, metal, surface, type Vec3 } from '../../lib/brdf';
+import { glass, light, type Material, METALS, metal, surface, type Vec3 } from '@lib/brdf';
 
 export interface Quad {
   p: Vec3;

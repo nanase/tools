@@ -1,6 +1,6 @@
 /** LZW の項目: いまの 1 手、画素の格子、辞書の木 */
-import { $ } from '../../lib/dom';
-import { reserveHeight } from '../../lib/reserve';
+import { $ } from '@lib/dom';
+import { reserveHeight } from '@lib/reserve';
 import { dictAt, type LzwTrace } from './lzw';
 import { buildTree, type FrameView, stopLabel } from './model';
 

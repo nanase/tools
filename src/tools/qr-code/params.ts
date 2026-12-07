@@ -1,5 +1,5 @@
 /** QR コードのページの入力の定義（バージョンの行・選択肢・既定の文字列） */
-import type { ParamDef } from '../../lib/param-def';
+import type { ParamDef } from '@lib/param-def';
 import type { Mode } from './encode';
 import type { Ecc } from './spec';
 

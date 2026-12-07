@@ -1,7 +1,7 @@
 /** 立体音響のページの入力の定義 */
-import { linList } from '../../lib/eseries';
-import type { ParamDef } from '../../lib/param-def';
-import type { Unit } from '../../lib/parse';
+import { linList } from '@lib/eseries';
+import type { ParamDef } from '@lib/param-def';
+import type { Unit } from '@lib/parse';
 import { KINDS } from './model';
 
 const sig = (v: number, s: number) => String(Number(v.toPrecision(s)));

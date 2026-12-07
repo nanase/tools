@@ -1,10 +1,10 @@
 /**
  * 環の傾きの季節（DOM に依存しない）: 環の面の通過、環が最も開く時、タイタンの影と通過の探索
  */
-import { bisect } from '../../lib/astro/solve';
-import { cross, dot, mul, unit, type Vec3 } from '../../lib/astro/vec';
-import { C_KMD, type Ephem, type Geo, slowAt } from '../../lib/planet/ephem';
-import { limb, toEarth } from '../../lib/planet/events';
+import { bisect } from '@lib/astro/solve';
+import { cross, dot, mul, unit, type Vec3 } from '@lib/astro/vec';
+import { C_KMD, type Ephem, type Geo, slowAt } from '@lib/planet/ephem';
+import { limb, toEarth } from '@lib/planet/events';
 import { SATURN_MODEL as M, RE, RP, ringTilt } from './model';
 
 /** [JD, B, B′]（°） */

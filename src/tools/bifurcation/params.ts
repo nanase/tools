@@ -2,9 +2,9 @@
  * 分岐図のページの入力の定義（パラメータ r・初めの値・音量）と選択肢（写像・拡大・音）。
  * .astro の描画とブラウザの動作の両方で使う
  */
-import { linList } from '../../lib/eseries';
-import { minus } from '../../lib/format';
-import type { ParamDef, ParamFormat } from '../../lib/param-def';
+import { linList } from '@lib/eseries';
+import { minus } from '@lib/format';
+import type { ParamDef, ParamFormat } from '@lib/param-def';
 import { GAUSS_A, HENON_B, MAPS, type MapId, NEURON, R_INF_LOGISTIC } from './map';
 
 export type Key = 'r' | 'x0' | 'vol';

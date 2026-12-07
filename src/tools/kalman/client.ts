@@ -2,13 +2,13 @@
  * カルマンフィルタのページの入口: 入力 → 追跡（本当の台車・距離計・フィルタ）を requestAnimationFrame で実時間に合わせて進める
  * → 線路の図・位置と速度の楕円・位置の分布・誤差の時間波形・計算結果
  */
-import { Choice } from '../../lib/choice';
-import { perfNow } from '../../lib/clock';
-import { $, $$ } from '../../lib/dom';
-import { fmtR, plain, ro } from '../../lib/format';
-import { RM } from '../../lib/motion';
-import { ParamGroup } from '../../lib/param';
-import { initToolPage } from '../../lib/tool-page';
+import { Choice } from '@lib/choice';
+import { perfNow } from '@lib/clock';
+import { $, $$ } from '@lib/dom';
+import { fmtR, plain, ro } from '@lib/format';
+import { RM } from '@lib/motion';
+import { ParamGroup } from '@lib/param';
+import { initToolPage } from '@lib/tool-page';
 import { errSvg, gaussSvg, phaseSvg, step125, trackSvg } from './fig';
 import { qDwna, type Sym, steady } from './kf';
 import { FILT, type FiltKey, facText, SCENES, TRUE, type TrueKey } from './params';

@@ -5,8 +5,8 @@
  * 明るさは Mallama & Hilton (2018)。衛星の半径は JPL SSD の Planetary Satellite Physical Parameters、
  * 衛星の明るさは JPL Horizons の値に合わせた
  */
-import type { Vec3 } from '../../lib/astro/vec';
-import type { PlanetModel, Slow } from '../../lib/planet/ephem';
+import type { Vec3 } from '@lib/astro/vec';
+import type { PlanetModel, Slow } from '@lib/planet/ephem';
 import { moonPos } from './meeus46';
 import { SATURN } from './vsop';
 

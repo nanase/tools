@@ -1,5 +1,5 @@
 /** 並べ替えるデータの生成。値は 1〜n の整数で、バーの高さになる */
-import { gaussOneMinus, mulberry32 } from '../../lib/rng';
+import { gaussOneMinus, mulberry32 } from '@lib/rng';
 
 export const DISTS = [
   ['random', 'ランダム'],

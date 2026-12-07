@@ -4,8 +4,8 @@
  * 地球固定の座標は X がグリニッジ子午線、Y が東経 90°、Z が北極の向きで、単位は赤道半径（lib/astro/earth.ts）。
  * 影の軸のグリニッジ時角は G = μ − 1.002738·ΔT·15″/s（NASA の μ は UT1 を TT とみなした暦表時角）
  */
-import { FLAT } from '../../lib/astro/earth';
-import { dot, type Vec3 } from '../../lib/astro/vec';
+import { FLAT } from '@lib/astro/earth';
+import { dot, type Vec3 } from '@lib/astro/vec';
 import type { State } from './elements';
 
 const B_A = 1 - FLAT;

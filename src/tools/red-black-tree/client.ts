@@ -5,15 +5,15 @@
  * 再生と枠の組み立ては B木のページと同じ形にしている
  */
 
-import { bigO } from '../../lib/big-o';
-import { Choice } from '../../lib/choice';
-import { perfNow } from '../../lib/clock';
-import { $, $$ } from '../../lib/dom';
-import { RM } from '../../lib/motion';
-import { ParamGroup } from '../../lib/param';
-import { autoPause } from '../../lib/pause';
-import { store, stored, storeToggle } from '../../lib/store';
-import { initToolPage } from '../../lib/tool-page';
+import { bigO } from '@lib/big-o';
+import { Choice } from '@lib/choice';
+import { perfNow } from '@lib/clock';
+import { $, $$ } from '@lib/dom';
+import { RM } from '@lib/motion';
+import { ParamGroup } from '@lib/param';
+import { autoPause } from '@lib/pause';
+import { store, stored, storeToggle } from '@lib/store';
+import { initToolPage } from '@lib/tool-page';
 import type { BarShape } from '../list-queue-stack/model';
 import { rng, SHAPES } from '../list-queue-stack/model';
 import { SortAudio, TONE_MAX } from '../sort/audio';

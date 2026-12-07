@@ -2,7 +2,7 @@
  * しくみの枠の 5 つの図。止まっているときは完成した絵で、工程のカードに指を乗せると初めから順に進む（lib/how-anim.ts）。
  * 3 は単精度を模した計算（演算ごとに Math.fround）と倍精度の計算を並べ、拡大していくと左だけ四角く崩れる
  */
-import { type HowFig, mountHowAnim } from '../../lib/how-anim';
+import { type HowFig, mountHowAnim } from '@lib/how-anim';
 import { BAIL, type Formula, maxIter, nu } from './formula';
 import { palOf } from './palette';
 import { fmtZoom } from './view';

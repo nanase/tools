@@ -1,7 +1,7 @@
 /** 入力の枠（テスト信号）とモニタの枠の入力の定義。オシロスコープとスペクトラムアナライザで共有する */
-import { linList } from '../../lib/eseries';
-import { minus } from '../../lib/format';
-import type { ParamDef, ParamFormat } from '../../lib/param-def';
+import { linList } from '@lib/eseries';
+import { minus } from '@lib/format';
+import type { ParamDef, ParamFormat } from '@lib/param-def';
 
 export type InKey = 'tf' | 'vol';
 

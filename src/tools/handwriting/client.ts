@@ -3,9 +3,9 @@
  * 学習データの枠は選んだ方式の図（平均と重みは文字ごとの絵と内訳、近傍は散布図）を出す。
  * 取り消しは直前の学習・消去・初期データに戻すを 1 回だけ戻す。学習データは保存しない（選んだ方式だけ保存する）
  */
-import { $, $$, esc } from '../../lib/dom';
-import { forget, store, stored } from '../../lib/store';
-import { initToolPage } from '../../lib/tool-page';
+import { $, $$, esc } from '@lib/dom';
+import { forget, store, stored } from '@lib/store';
+import { initToolPage } from '@lib/tool-page';
 import { PRESET, PRESET_LABELS } from './data';
 import {
   D,

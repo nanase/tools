@@ -2,8 +2,8 @@
  * 時間と周波数の平面の枠: 同じ信号の STFT と DWT の箱を左右に並べ、係数の大きさで塗る。
  * 箱に触れる（押して選ぶ・矢印キー）と、その箱の波形を上の信号に重ね、もう一方の平面に同じ所を点線で出す
  */
-import { Choice } from '../../lib/choice';
-import { $ } from '../../lib/dom';
+import { Choice } from '@lib/choice';
+import { $ } from '@lib/dom';
 import type { Wav } from './dwt';
 import { el, fx, lutOf, maxAbs, rgb, svgPt, trace, txt } from './fig';
 import { atom, dwtTiles, planeDwt, stftTiles, type Tile, tileName } from './plane';

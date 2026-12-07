@@ -2,8 +2,8 @@
  * 図の SVG の組み立て（DOM に依存しない）: z 平面（格子・単位円・極と零点・e^{jω} からの線）と、
  * 周波数特性（振幅と、位相か群遅延。横軸は線形か対数）
  */
-import { minus, parts } from '../../lib/format';
-import { DV, nice, SH, SW } from '../../lib/scope';
+import { minus, parts } from '@lib/format';
+import { DV, nice, SH, SW } from '@lib/scope';
 import { sig, trace } from '../biquad/plot';
 import { type Curves, EPS, type Kind, order, type Pt, rad } from './pz';
 

@@ -1,5 +1,5 @@
 /** 画面の数値の表記 */
-import { minus } from '../../lib/format';
+import { minus } from '@lib/format';
 
 /** kHz の数（末尾の 0 を落とす。8000 → 8、11025 → 11.025） */
 export const kHzLabel = (v: number): string => String(Number((v / 1000).toFixed(4)));

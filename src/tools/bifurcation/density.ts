@@ -5,7 +5,7 @@
  * 濃さは回数 n を 1 − exp(−n/s) にした値で、周期の点は濃く、カオスの帯は薄い。軌道ごとに濃さにしてから平均するので、
  * 周期の点の線は太らず、画素にかかる割合の濃さになる
  */
-import { perfNow } from '../../lib/clock';
+import { perfNow } from '@lib/clock';
 import { type MapDef, Walker } from './map';
 import type { View } from './params';
 

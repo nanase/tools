@@ -2,20 +2,20 @@
  * ピアノのページの入口: 弦・打鍵・響板・部屋の入力 → ピアノの模型 → 鍵盤と弦の図・計算結果・響板の応答・
  * 音の波形・音。鍵や弦を押すとその鍵を打ち、離すとダンパーが下りる。曲の演奏は先の音を少しずつ予約する
  */
-import { Choice } from '../../lib/choice';
-import { perfNow } from '../../lib/clock';
-import { $ } from '../../lib/dom';
-import { fmt, fmtR, minus, plain, ro } from '../../lib/format';
-import { logMap, MidiBox, pedalOn, type Touch, touchOf } from '../../lib/midi';
-import { MidiFileBox, NO_PART } from '../../lib/midi-file-box';
-import { ParamGroup } from '../../lib/param';
-import { autoPause, lookahead } from '../../lib/pause';
-import { movePlayStore, outVol, type PlayKey, TEMPO } from '../../lib/play';
-import { acoustics, ROOM_OFF_NOTE, reverbSpec, roomOf } from '../../lib/reverb';
-import { SW } from '../../lib/scope';
-import { store, stored } from '../../lib/store';
-import { initToolPage } from '../../lib/tool-page';
-import { evenLine, type Line, Transport, tableLine } from '../../lib/transport';
+import { Choice } from '@lib/choice';
+import { perfNow } from '@lib/clock';
+import { $ } from '@lib/dom';
+import { fmt, fmtR, minus, plain, ro } from '@lib/format';
+import { logMap, MidiBox, pedalOn, type Touch, touchOf } from '@lib/midi';
+import { MidiFileBox, NO_PART } from '@lib/midi-file-box';
+import { ParamGroup } from '@lib/param';
+import { autoPause, lookahead } from '@lib/pause';
+import { movePlayStore, outVol, type PlayKey, TEMPO } from '@lib/play';
+import { acoustics, ROOM_OFF_NOTE, reverbSpec, roomOf } from '@lib/reverb';
+import { SW } from '@lib/scope';
+import { store, stored } from '@lib/store';
+import { initToolPage } from '@lib/tool-page';
+import { evenLine, type Line, Transport, tableLine } from '@lib/transport';
 import { C, cabs } from '../guitar/body';
 import { barStarts } from '../organ/score';
 import { spectra, toDb } from '../spectrum/fft';

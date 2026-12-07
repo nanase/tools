@@ -3,16 +3,16 @@
  * 状態をブラウザに保存し、開き直すと閉じていた間を表で進めて戻す。
  * 1/10・早送りから実際の速さに戻しても、進めた結果（時刻とゼンマイ）のまま続ける
  */
-import { Choice } from '../../lib/choice';
-import { epochNow, perfNow } from '../../lib/clock';
-import { $, $$, esc } from '../../lib/dom';
-import { initFullscreen } from '../../lib/fullscreen';
-import { activates } from '../../lib/gesture';
-import { ParamGroup } from '../../lib/param';
-import { handheld } from '../../lib/pause';
-import { lcgAnsiC32Step } from '../../lib/rng';
-import { forget, store, stored } from '../../lib/store';
-import { initToolPage } from '../../lib/tool-page';
+import { Choice } from '@lib/choice';
+import { epochNow, perfNow } from '@lib/clock';
+import { $, $$, esc } from '@lib/dom';
+import { initFullscreen } from '@lib/fullscreen';
+import { activates } from '@lib/gesture';
+import { ParamGroup } from '@lib/param';
+import { handheld } from '@lib/pause';
+import { lcgAnsiC32Step } from '@lib/rng';
+import { forget, store, stored } from '@lib/store';
+import { initToolPage } from '@lib/tool-page';
 import { BOX, type Colors, drawDial, drawFront, drawSection, hitAt, minutesOf, readColors, viewOf } from './fig';
 import { Clock, clamp, type EscType, GEO, isSaved, type Pt, rateOf, type Snap, SPRING, springF, TABLES } from './model';
 import { sndAtOpen, VOL } from './params';

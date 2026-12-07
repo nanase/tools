@@ -1,5 +1,5 @@
 /** 映像の描画（WebGL2）。道路を画面いっぱいに描き、その上に木を遠い順に重ねる */
-import { programReady, startProgram } from '../../lib/gl-program';
+import { programReady, startProgram } from '@lib/gl-program';
 import { CAM, LANE_X, ROAD_L, ROAD_W, treesAhead } from './drive';
 import type { Filter } from './filter';
 import { GROUND, TREE_FRAG, TREE_VERT, VERT } from './shader';

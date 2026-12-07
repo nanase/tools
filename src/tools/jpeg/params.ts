@@ -1,5 +1,5 @@
 /** JPEG のページの入力の定義（品質の行と、選択肢） */
-import type { ParamDef } from '../../lib/param-def';
+import type { ParamDef } from '@lib/param-def';
 
 /** 品質（IJG の 1〜100、整数） */
 export const QUALITY: ParamDef = {

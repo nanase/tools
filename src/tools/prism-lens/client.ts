@@ -2,14 +2,14 @@
  * プリズムとレンズのページの入口。部品を黒地に置き、光線を毎フレーム少しずつ足し込んで描く。
  * 部品を動かすと足し込みをやり直す。部品の並びはブラウザに保存する
  */
-import { Choice } from '../../lib/choice';
-import { perfNow } from '../../lib/clock';
-import { $, $$ } from '../../lib/dom';
-import { initFullscreen } from '../../lib/fullscreen';
-import { ParamGroup } from '../../lib/param';
-import { random } from '../../lib/rng';
-import { store, stored } from '../../lib/store';
-import { initToolPage } from '../../lib/tool-page';
+import { Choice } from '@lib/choice';
+import { perfNow } from '@lib/clock';
+import { $, $$ } from '@lib/dom';
+import { initFullscreen } from '@lib/fullscreen';
+import { ParamGroup } from '@lib/param';
+import { random } from '@lib/rng';
+import { store, stored } from '@lib/store';
+import { initToolPage } from '@lib/tool-page';
 import { weight } from './color';
 import { CtxBar } from './ctxbar';
 import {

@@ -1,6 +1,6 @@
 /** 配線の発熱のページの入力の定義 */
-import type { ParamDef } from '../../lib/param-def';
-import type { Unit } from '../../lib/parse';
+import type { ParamDef } from '@lib/param-def';
+import type { Unit } from '@lib/parse';
 import { MAT, type MatId, SURF, type SurfId } from './wire';
 
 export type PKey =

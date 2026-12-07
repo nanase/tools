@@ -1,6 +1,6 @@
 /** カメラレンズの入力の定義（数値の行と選択肢） */
-import { minus } from '../../lib/format';
-import type { ParamDef, ParamFormat } from '../../lib/param-def';
+import { minus } from '@lib/format';
+import type { ParamDef, ParamFormat } from '@lib/param-def';
 
 /** 有効数字 s 桁、負はマイナス記号。keep なら末尾の 0 を残す（計算結果） */
 export const sig = (v: number, s = 4, keep = false): string => {

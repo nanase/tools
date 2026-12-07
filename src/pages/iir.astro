@@ -1,15 +1,15 @@
 ---
-import ChoiceRow from '../components/ChoiceRow.astro';
-import Collapsible from '../components/Collapsible.astro';
-import LedToggle from '../components/LedToggle.astro';
-import More from '../components/More.astro';
-import PageTitle from '../components/PageTitle.astro';
-import Panel from '../components/Panel.astro';
-import ParamRow from '../components/ParamRow.astro';
-import RelatedTools from '../components/RelatedTools.astro';
+import ChoiceRow from '@components/ChoiceRow.astro';
+import Collapsible from '@components/Collapsible.astro';
+import LedToggle from '@components/LedToggle.astro';
+import More from '@components/More.astro';
+import PageTitle from '@components/PageTitle.astro';
+import Panel from '@components/Panel.astro';
+import ParamRow from '@components/ParamRow.astro';
+import RelatedTools from '@components/RelatedTools.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import '../tools/iir/style.css';
-import { gridSvg } from '../lib/scope';
+import { gridSvg } from '@lib/scope';
 import { lvGrid } from '../tools/biquad/plot';
 import { CMPS, EDGES, edgeLabel, KINDS, L0, LENS, MODES, PARAMS, QUANTS, RESPS } from '../tools/iir/params';
 import { PZ, TH, TR } from '../tools/iir/plot';

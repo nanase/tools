@@ -1,9 +1,9 @@
 /**
  * 原理の枠: 1 フーリエ変換では「いつ」が消える・2 短い波を重ねて掛けて足す・4 隣り合う 2 つの平均と差
  */
-import { Choice } from '../../lib/choice';
-import { perfNow } from '../../lib/clock';
-import { $ } from '../../lib/dom';
+import { Choice } from '@lib/choice';
+import { perfNow } from '@lib/clock';
+import { $ } from '@lib/dom';
 import { el, lutOf, maxAbs, paint, rgb, svgPt, trace, txt } from './fig';
 import {
   centered,

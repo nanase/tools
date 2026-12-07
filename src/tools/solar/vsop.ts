@@ -4,7 +4,7 @@
  * VSOP87D（Bretagnon & Francou 1988、IMCCE の https://ftp.imcce.fr/pub/ephem/planets/vsop87/VSOP87D.*）から、
  * 振幅 A × 0.1^p ≥ 3×10⁻⁷（p は τ の次数）の項だけを scripts/solar-data.ts で残した。表の形は lib/astro/vsop.ts
  */
-import type { VsopTable } from '../../lib/astro/vsop';
+import type { VsopTable } from '@lib/astro/vsop';
 
 /** 水星（6827 項のうち 153 項） */
 // biome-ignore format: 表

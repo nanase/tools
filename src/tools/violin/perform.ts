@@ -12,7 +12,7 @@
  *  - 強弱: 予定の折れ線に、楽句の弧・長い音の中のふくらみ・高い音ほど大きく（High loud）を足す
  *  - 弓を返す音の出だしを少しばらつかせる（Noise の規則）
  */
-import { gaussEps12, lcgNr } from '../../lib/rng';
+import { gaussEps12, lcgNr } from '@lib/rng';
 import type { ScoreNote } from './scores/types';
 
 /** 開放弦の音の高さ（0 = E 線 … 3 = G 線） */

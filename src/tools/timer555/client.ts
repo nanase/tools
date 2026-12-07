@@ -1,12 +1,12 @@
 /** 555 ページの入口: 回路の選択 → 入力 → 時間を進める計算 → 波形・回路図の動き・計算結果・代入式 */
-import { perfNow } from '../../lib/clock';
-import { $, $$ } from '../../lib/dom';
-import { fmt, fmtR, mqty, ro } from '../../lib/format';
-import { RM } from '../../lib/motion';
-import { ParamGroup } from '../../lib/param';
-import { mapper, nice, ScopeView, SW } from '../../lib/scope';
-import { store, stored } from '../../lib/store';
-import { initToolPage } from '../../lib/tool-page';
+import { perfNow } from '@lib/clock';
+import { $, $$ } from '@lib/dom';
+import { fmt, fmtR, mqty, ro } from '@lib/format';
+import { RM } from '@lib/motion';
+import { ParamGroup } from '@lib/param';
+import { mapper, nice, ScopeView, SW } from '@lib/scope';
+import { store, stored } from '@lib/store';
+import { initToolPage } from '@lib/tool-page';
 import { CIR, CIRCUITS, type CirId, type Live, ldr, rstV, type Timing, type Vals, VF, VRST } from './circuits';
 import { FlowView } from './flow';
 import { solve, steady } from './model';

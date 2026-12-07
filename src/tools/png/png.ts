@@ -3,7 +3,7 @@
  * （深度は 8、グレーとパレットは 1・2・4 も）、復号は色の型と深度の正しい組み合わせすべてと Adam7。
  * 途中の値（フィルタの前後の行、各行のフィルタ、Deflate の記録）も返す
  */
-import { crc32, crc32Update } from '../../lib/imgfmt/crc32';
+import { crc32, crc32Update } from '@lib/imgfmt/crc32';
 import { adam7Passes, type Pass, singlePass } from './adam7';
 import { type FilterMode, filterImage, unfilterImage } from './filter';
 import type { InflateError, InflateOptions } from './inflate';

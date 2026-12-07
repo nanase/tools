@@ -3,7 +3,7 @@
  * 前の回までの和に足して返す。出力の 0 番は全サンプルの和、1 番は偶数番のサンプルだけの和で、
  * 2 つの半分の差から誤差を見積もる
  */
-import { BRDF_GLSL } from '../../lib/brdf';
+import { BRDF_GLSL } from '@lib/brdf';
 import { MAX_MATS, MAX_QUADS, MAX_SPHERES } from './scene';
 
 /** 積分のやり方（uInteg） */

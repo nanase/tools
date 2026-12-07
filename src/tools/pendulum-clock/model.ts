@@ -4,8 +4,8 @@
  * 時打ちの輪列: 香箱 → 中間車 → ピン車（ハンマー）→ 止め車 → 予告車 → 風切り。数取り車は裏板の外。
  * 実際の速さ以下では歯と爪の接触まで解き（live）、早送りでは表の振り角と周期で進める（avg）
  */
-import { epochNow } from '../../lib/clock';
-import { lcgAnsiC32Step } from '../../lib/rng';
+import { epochNow } from '@lib/clock';
+import { lcgAnsiC32Step } from '@lib/rng';
 import { DEG, D as ED, R as ER, ESC_DT, EscSim, type EscType, PEND, PITCH, TAU, TYPES } from './esc';
 import { RAW, type RawTable, type Row } from './tables';
 

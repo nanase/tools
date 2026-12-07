@@ -3,7 +3,7 @@
  * 地面と山（鉛直の崖）での反射は鏡像で、気温の勾配で音が上へ曲がる影の領域（Fleagle 1949）は届く範囲の判定で扱う。
  * 崖の面は聞き手の側を向く。崖の向こうの放電路の音は、崖の上端を越えて回り込む分だけ弱める（Maekawa 1968 の近似）
  */
-import { AIR0, type Air, soundSpeed } from '../../lib/air';
+import { AIR0, type Air, soundSpeed } from '@lib/air';
 import type { Branch } from './channel';
 import { airDensity, ETA0, lineAmp, nDuration, nDuration0, nPeak, P0, STRETCH0, type Stretch } from './shock';
 

@@ -1,6 +1,8 @@
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
+  /* @lib/・@components/ は tsconfig.json の paths から解決する */
+  resolve: { tsconfigPaths: true },
   test: {
     include: ['test/**/*.test.ts'],
     /* 独自の matcher（toBeCloseToArray）を登録する */

@@ -1,7 +1,7 @@
 /**
  * 結晶の中の光路の図: ハロごとに、そのハロへ向かう光線を 1 本探し（CPU の追跡）、結晶と光の通り道を斜めから描く
  */
-import { minus } from '../../lib/format';
+import { minus } from '@lib/format';
 import { altaz, CHA_MIN, CZA_MAX, chaAlt, czaAlt, minDev, N550, PAR_MAX, parAz, R22, R46, type V3 } from './labels';
 import { type Crystal, crystal, family, orient, type Population, Rng, sunRay, traceRay } from './trace';
 

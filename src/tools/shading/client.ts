@@ -2,14 +2,14 @@
  * シェーディングのページの入口: 入力 → 球を WebGL2 で描く → ローブ・反射率・項の内訳・補間・ファーネステスト。
  * 動かない絵なので、入力が変わったときだけ描き直す
  */
-import type { Vec3 } from '../../lib/brdf';
-import { Choice } from '../../lib/choice';
-import { $, $$ } from '../../lib/dom';
-import { ParamGroup } from '../../lib/param';
-import { reserveHeight } from '../../lib/reserve';
-import { addRow, mark } from '../../lib/reset';
-import { forget, store, stored } from '../../lib/store';
-import { initToolPage } from '../../lib/tool-page';
+import type { Vec3 } from '@lib/brdf';
+import { Choice } from '@lib/choice';
+import { $, $$ } from '@lib/dom';
+import { ParamGroup } from '@lib/param';
+import { reserveHeight } from '@lib/reserve';
+import { addRow, mark } from '@lib/reset';
+import { forget, store, stored } from '@lib/store';
+import { initToolPage } from '@lib/tool-page';
 import { kelvinRgb } from '../raytracing/scene';
 import { polarSvg } from './lobe';
 import { DEFAULT_HEX, hexToLinear, PRESETS } from './material';

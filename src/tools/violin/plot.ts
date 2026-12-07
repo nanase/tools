@@ -2,8 +2,8 @@
  * 表示窓に描く SVG の組み立て（DOM に依存しない）: 胴の応答（対数の周波数軸）。
  * 音の波形とスペクトラムは、ギターのページと同じもの（guitar/plot.ts）を使う
  */
-import { fmt, minus } from '../../lib/format';
-import { DV, SW } from '../../lib/scope';
+import { fmt, minus } from '@lib/format';
+import { DV, SW } from '@lib/scope';
 import { type Body, radiation, yTop } from './body';
 
 /* ---------- 胴の応答: 100 Hz – 10 kHz、10 × 6 div ---------- */

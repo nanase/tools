@@ -1,6 +1,6 @@
 /** ADPCM のページの入力の定義 */
-import { linList } from '../../lib/eseries';
-import type { ParamDef } from '../../lib/param-def';
+import { linList } from '@lib/eseries';
+import type { ParamDef } from '@lib/param-def';
 import { STEP } from './adpcm';
 
 const sig = (v: number, s: number) => String(Number(v.toPrecision(s)));

@@ -2,7 +2,7 @@
  * カルマンフィルタのページの計算: 本当の台車と距離計（World）、位置と速度のカルマンフィルタ（KF）、
  * 1 次元の正規分布の積、定常の共分散、整合性の検査（NIS）の範囲
  */
-import { gaussRetry, mulberry32 } from '../../lib/rng';
+import { gaussRetry, mulberry32 } from '@lib/rng';
 
 /** 2 × 2 の対称行列 [[a, b], [b, c]] を [a, b, c] で持つ */
 export type Sym = [number, number, number];

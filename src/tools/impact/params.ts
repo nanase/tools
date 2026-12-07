@@ -1,5 +1,5 @@
 /** 天体衝突のページの入力の定義 */
-import type { ParamDef } from '../../lib/param-def';
+import type { ParamDef } from '@lib/param-def';
 import type { BodyKey, ImpactorKey, TargetKey } from './model';
 
 export type PKey = 'L' | 'v' | 'th';

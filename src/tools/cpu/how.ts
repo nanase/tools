@@ -1,5 +1,5 @@
 /** 4 ビット CPU のしくみ: 1 命令の工程の小さな図と 1 句、命令 8 種の早見 */
-import type { HowStep } from '../../lib/how';
+import type { HowStep } from '@lib/how';
 import { OPS, USES_N, USES_R } from './model';
 
 /** 矢じり付きの線（on は値の流れの色） */

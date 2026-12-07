@@ -3,10 +3,10 @@
  * 押した画素は拡大鏡に映し、その画素で足りない色をどう求めたかを「画素の計算」に出す。
  * 「手法の比較」の表は 6 手法をすべて計算して、少しずつ埋める
  */
-import { Choice } from '../../lib/choice';
-import { $, $$ } from '../../lib/dom';
-import { reserveHeight } from '../../lib/reserve';
-import { initToolPage } from '../../lib/tool-page';
+import { Choice } from '@lib/choice';
+import { $, $$ } from '@lib/dom';
+import { reserveHeight } from '@lib/reserve';
+import { initToolPage } from '@lib/tool-page';
 import { CHART_H as H, makeChart, TILE, CHART_W as W } from './chart';
 import {
   ahdSteps,

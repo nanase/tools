@@ -4,7 +4,7 @@
  * 画像の図（1・3・4）はそのままの色、断面の図（2・5）はテーマの色で描く。
  * 1 の点線の行が 2 の断面で、2 の点は傾きを求める隣の画素
  */
-import { type HowFig, mountHowAnim } from '../../lib/how-anim';
+import { type HowFig, mountHowAnim } from '@lib/how-anim';
 
 type G = CanvasRenderingContext2D;
 type V3 = [number, number, number];

@@ -5,7 +5,7 @@
  * 5759 項のうち、振幅 A × 0.1^p ≥ 3×10⁻⁷（p は τ の次数。動径は土星の軌道半径 9.55 倍の閾値）の 374 項だけを残した。
  * 全項との差は 1900〜2100 年で地心の向き 0.93″ 以下。表の形は lib/astro/vsop.ts
  */
-import type { VsopTable } from '../../lib/astro/vsop';
+import type { VsopTable } from '@lib/astro/vsop';
 
 // biome-ignore format: 表
 export const SATURN: VsopTable = {

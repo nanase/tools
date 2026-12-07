@@ -2,7 +2,7 @@
  * 描画（WebGL2）。隠したキャンバスに区画を並べて描き、呼び出し側が 2D のキャンバスへ写す。
  * 計算は入力が変わったときだけで、毎フレームは描かない
  */
-import type { Vec3 } from '../../lib/brdf';
+import type { Vec3 } from '@lib/brdf';
 import { type Camera, STRIDE } from './mesh';
 import { LUT_N, type LutSet } from './models';
 import { FRAG, VERT } from './shader';

@@ -541,4 +541,4 @@ export function barStarts(meter: readonly (readonly [number, number])[], pickup:
   return out;
 }
 
-export { TempoMap } from '../../lib/tempo';
+export { TempoMap } from '@lib/tempo';
