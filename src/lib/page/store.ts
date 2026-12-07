@@ -9,11 +9,13 @@
  */
 type Data = Record<string, unknown>;
 
-/** このページのキー。ページの外（location が無い環境）と「もとに戻す」の直後は空で、保存しない */
+/** このページのキー。ページの外（location が無い環境）では空のままで、保存しない */
 let KEY = '';
 let data: Data = {};
 let opened = false;
 let timer: ReturnType<typeof setTimeout> | undefined;
+/** 「もとに戻す」の直後は true で、書かない */
+let held = false;
 
 /** import しただけでは読まず、初めて使うときに保存した値を読み、ページを離れるときの書き込みを登録する */
 function open(): void {
@@ -37,6 +39,7 @@ function read(): Data {
 function write(): void {
   clearTimeout(timer);
   timer = undefined;
+  if (held) return;
   try {
     if (Object.keys(data).length) localStorage.setItem(KEY, JSON.stringify(data));
     else localStorage.removeItem(KEY);
@@ -81,22 +84,16 @@ export function resetAll(): void {
   open();
   data = {};
   write();
-  stopUntilInput();
+  /*
+   * 読み込み直しを待つ間やページを離れるときに store() されても、消した設定を書き戻さない。
+   * 10 秒たってもページに残っていれば読み込み直しは止められたので、書くのを再開する
+   */
+  held = true;
+  setTimeout(() => {
+    held = false;
+    write();
+  }, 10_000);
   location.reload();
-}
-
-/**
- * 読み込み直すまでの間やページを離れるときに store() されても、消した設定を書き戻さないよう、保存を止める。
- * 読み込み直しが止められてページに残ったときは、次の操作から保存を再開する
- */
-function stopUntilInput(): void {
-  const key = KEY;
-  if (!key) return;
-  KEY = '';
-  const resume = () => {
-    KEY = key;
-  };
-  for (const t of ['pointerdown', 'keydown']) addEventListener(t, resume, { once: true, capture: true });
 }
 
 /**

@@ -106,7 +106,7 @@ describe('設定の保存', () => {
     expect(set).toHaveBeenCalledOnce();
   });
 
-  it('↺ の後は、読み込み直すまで store と forget を書かない', async () => {
+  it('↺ の直後は、読み込み直しを待つ間の store と forget を書かない', async () => {
     const { m, ls } = await open(JSON.stringify({ 'p:r1': 4700 }));
     m.resetAll();
     m.store('p:r2', 1000);
@@ -116,14 +116,13 @@ describe('設定の保存', () => {
     expect(ls.getItem(KEY)).toBeNull();
   });
 
-  it('↺ の読み込み直しが止められたら、次の操作から保存を再開する', async () => {
-    const { m, read } = await open(JSON.stringify({ 'p:r1': 4700 }));
-    const win = new EventTarget();
-    vi.stubGlobal('addEventListener', win.addEventListener.bind(win));
+  it('↺ の読み込み直しが止められてページに残ったら、10 秒後に保存を再開し、待たせた値も書く', async () => {
+    const { m, read, ls } = await open(JSON.stringify({ 'p:r1': 4700 }));
     m.resetAll();
-    win.dispatchEvent(new Event('pointerdown'));
     m.store('p:r2', 1000);
-    vi.advanceTimersByTime(300);
+    vi.advanceTimersByTime(9999);
+    expect(ls.getItem(KEY)).toBeNull();
+    vi.advanceTimersByTime(1);
     expect(read()).toEqual({ 'p:r2': 1000 });
   });
 
