@@ -15,7 +15,7 @@ export interface Reply {
   y: Float32Array;
 }
 
-/** 1 つの鍵の音（呼び出し側で Worker を使えないときにも使う） */
+/** 1 つの鍵の音 */
 function renderKey(j: Job): Float32Array {
   const e = new Engine(j.fs),
     y = new Float32Array(Math.round(j.dur * j.fs)),

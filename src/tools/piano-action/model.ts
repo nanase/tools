@@ -450,5 +450,3 @@ export class Action {
     this.t += dt;
   }
 }
-
-/** 部品の番号 */
