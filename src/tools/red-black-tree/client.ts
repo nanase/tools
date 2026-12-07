@@ -5,8 +5,12 @@
  * 再生と枠の組み立ては B木のページと同じ形にしている
  */
 
+import type { BarShape } from '@lib/algo/bar-shapes';
+import { SHAPES } from '@lib/algo/bar-shapes';
+import { SortAudio, TONE_MAX } from '@lib/algo/sort-audio';
 import { autoPause } from '@lib/audio/pause';
 import { perfNow } from '@lib/num/clock';
+import { mulberry32 as rng } from '@lib/num/rng';
 import { store, stored, storeToggle } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { bigO } from '@lib/ui/big-o';
@@ -14,9 +18,6 @@ import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
-import type { BarShape } from '../list-queue-stack/model';
-import { rng, SHAPES } from '../list-queue-stack/model';
-import { SortAudio, TONE_MAX } from '../sort/audio';
 import { type Cell, drawFig, hitAt, readColors, shapeOf } from './fig';
 import {
   type Avg,

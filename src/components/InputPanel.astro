@@ -8,8 +8,8 @@ import ChoiceRow from '@components/ChoiceRow.astro';
 import LedToggle from '@components/LedToggle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
-import { PHASES, RATIOS, TF_PARAM } from './params';
-import { WAVES } from './signal';
+import { PHASES, RATIOS, TF_PARAM } from '@lib/audio-input/params';
+import { WAVES } from '@lib/audio-input/signal';
 
 interface Props {
   /** テスト信号の周波数比・位相差の行を出す（リサジュー用） */

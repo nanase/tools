@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { BarShape } from '../src/lib/algo/bar-shapes';
 import {
   average,
   BIG_O,
@@ -15,7 +16,6 @@ import {
   STAGES,
   type Trace,
 } from '../src/tools/b-tree/model';
-import type { BarShape } from '../src/tools/list-queue-stack/model';
 
 const def = (id: string): Def => {
   const d = defOf(id);

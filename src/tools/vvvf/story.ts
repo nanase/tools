@@ -2,7 +2,7 @@
  * 「VVVF のしくみ」の図: 8 つの工程を順に動かす。値は固定で、運転や車種では変わらない。
  * t は工程の中の経過時間 [s]。カードの小さい図は t を固定して描く
  */
-import { COL, surface } from '../pcm/fig';
+import { COL, surface } from '@lib/gfx/wave-canvas';
 import { tri } from './inverter';
 
 type Ctx = CanvasRenderingContext2D;

@@ -4,12 +4,13 @@
  * チャートを押すと、その時刻の状態を回路図と真理値表に出す（再現）
  */
 
+import type { GateType, SymStyle } from '@lib/logic/gate-shape';
 import { random } from '@lib/num/rng';
 import { forget, store, stored } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
-import { type Bit, type GateType, GNAME, hazards, makeSim, SAMPLE, SAMPLES, type Sample, truthTable } from './circuits';
+import { type Bit, GNAME, hazards, makeSim, SAMPLE, SAMPLES, type Sample, truthTable } from './circuits';
 import {
   type ChartGeo,
   chartRows,
@@ -19,7 +20,6 @@ import {
   htmlLabel,
   type Notation,
   paint,
-  type SymStyle,
   type View,
   type Wave,
 } from './svg';

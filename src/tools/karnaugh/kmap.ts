@@ -2,7 +2,7 @@
  * カルノー図の SVG。行と列はグレイコードの順（00・01・11・10）で、隣のマスは 1 変数だけ違う。
  * 5・6 入力は 4×4 の図を並べる（5 は A で左右に 2 枚、6 は A で上下・B で左右に 4 枚）。並べた図の同じ位置のマスも隣どうし
  */
-import { esc } from '../logic-gates/svg';
+import { esc } from '@lib/logic/gate-shape';
 import { covers, DC, type Term, type Val, VN } from './logic';
 
 export type Notation = '01' | 'LH';

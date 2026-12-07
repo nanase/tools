@@ -5,6 +5,7 @@
 
 import { onPick, pickAct } from '@lib/audio/gesture';
 import { handheld } from '@lib/audio/pause';
+import { drawOverview } from '@lib/gfx/wave-canvas';
 import { minus } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
@@ -12,7 +13,6 @@ import { $, $$ } from '@lib/ui/dom';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
 import { Deck } from '../pcm/deck';
-import { drawOverview } from '../pcm/fig';
 import { FS, type Stats } from './encoder';
 import { type Evaluation, NBANDS, type Spectrogram } from './evaluate';
 import { COL, drawSg, readCols, type SgMode, sgBottom, sgF, sgTime, sgY } from './fig';

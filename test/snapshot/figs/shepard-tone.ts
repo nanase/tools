@@ -1,4 +1,4 @@
-import { readCols } from '../../../src/tools/pcm/fig';
+import { readCols } from '../../../src/lib/gfx/wave-canvas';
 import { centText, chordName, drawLevels, drawRing, octText, ShepardSpec } from '../../../src/tools/shepard-tone/fig';
 import {
   CHORDS,

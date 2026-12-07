@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { SHAPES } from '../src/lib/algo/bar-shapes';
 import {
   barVals,
   baseTokens,
@@ -10,7 +11,6 @@ import {
   outSlot,
   type Rule,
   runTrace,
-  SHAPES,
   type Token,
 } from '../src/tools/list-queue-stack/model';
 

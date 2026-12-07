@@ -1,7 +1,7 @@
+import { readCols } from '../../../src/lib/gfx/wave-canvas';
 import { type AdpSet, encode, marks } from '../../../src/tools/adpcm/adpcm';
 import { drawGap, drawWhole, drawZoom, WHOLE_L, WHOLE_R } from '../../../src/tools/adpcm/fig';
 import type { Out } from '../../../src/tools/adpcm/worker';
-import { readCols } from '../../../src/tools/pcm/fig';
 import { quantize, restore, sample } from '../../../src/tools/pcm/pcm';
 import { makeSource, type SrcName } from '../../../src/tools/pcm/sources';
 import { canvas, type Scenes } from '../support';

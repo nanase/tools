@@ -4,6 +4,7 @@
  */
 
 import { handheld } from '@lib/audio/pause';
+import { COL, drawOverview, readCols, trigger } from '@lib/gfx/wave-canvas';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
@@ -11,7 +12,6 @@ import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
 import { reserveHeight } from '@lib/ui/reserve';
 import { Deck } from '../pcm/deck';
-import { COL, drawOverview, readCols, trigger } from '../pcm/fig';
 import { hasFreq, type SrcName, TEST_FS } from '../pcm/sources';
 import { snrLabel } from '../pcm/text';
 import { Recorder } from '../wavelet-denoise/rec';

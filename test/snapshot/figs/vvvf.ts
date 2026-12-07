@@ -1,4 +1,4 @@
-import { readCols } from '../../../src/tools/pcm/fig';
+import { readCols } from '../../../src/lib/gfx/wave-canvas';
 import { CARS, type CarId, modeOf, type Run } from '../../../src/tools/vvvf/cars';
 import { drawCycle, drawMap, LiveSpec, modeName, ratioText } from '../../../src/tools/vvvf/fig';
 import { canvas, type Scenes } from '../support';

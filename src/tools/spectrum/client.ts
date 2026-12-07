@@ -3,6 +3,7 @@
  * 毎フレーム直近 N 点を変換する。スペクトログラムは 600 列 × 240 行の dB を輪にして持ち、右端に今を足していく
  */
 
+import { initInput } from '@lib/audio-input/input';
 import { perfNow } from '@lib/num/clock';
 import { fmtR, minus, ro } from '@lib/num/format';
 import { storeToggle } from '@lib/page/store';
@@ -10,7 +11,6 @@ import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $ } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
-import { initInput } from '../audio/input';
 import {
   type Axis,
   type AxisFn,

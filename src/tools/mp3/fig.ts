@@ -1,5 +1,5 @@
 /** MP3 のページの図（canvas）の共通部とスペクトログラム。色はサイトの変数から読む */
-import { surface } from '../pcm/fig';
+import { surface } from '@lib/gfx/wave-canvas';
 import { FS } from './encoder';
 import { bandOf, type Spectrogram } from './evaluate';
 

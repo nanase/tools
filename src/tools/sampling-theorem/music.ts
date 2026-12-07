@@ -3,7 +3,7 @@
  * どの時刻の値も窓をかけた sinc で読む（元の「なめらかな波」とみなす）。入力のローパスは sinc の幅を広げて行う。
  * 音源は主スレッドとワークレットのそれぞれで setMusic して使う
  */
-import type { MusicName } from '../pcm/music';
+import type { MusicName } from '@lib/audio/sample-music';
 import { ker, L } from './kernel';
 
 export const MUSIC_RATE = 44100,

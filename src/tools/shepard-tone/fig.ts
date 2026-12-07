@@ -2,7 +2,7 @@
  * 無限音階のページの図: スペクトログラム・音域ごとの音量・音名の環。
  * スペクトログラムの履歴は固定の大きさで持ち、図の幅に縮めて描く（トグルで幅が変わっても履歴は崩れない）
  */
-import { COL, surface } from '../pcm/fig';
+import { COL, surface } from '@lib/gfx/wave-canvas';
 import { envAt, hzOf, N_OCT, noteOf, octOf, type Shepard, type Voice } from './shepard';
 
 type Ctx = CanvasRenderingContext2D;

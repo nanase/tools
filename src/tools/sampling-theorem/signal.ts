@@ -2,7 +2,7 @@
  * 標本化定理のページの計算: 入力の信号・成分・折り返し・判定と、止めた図のための復元。
  * 信号はすべて時刻 t [s] の関数なので、どこから描いても音を作ってもつながる
  */
-import type { MusicName } from '../pcm/music';
+import type { MusicName } from '@lib/audio/sample-music';
 import { ker, L } from './kernel';
 import { musicAt } from './music';
 

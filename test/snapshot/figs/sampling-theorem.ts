@@ -1,4 +1,4 @@
-import { makeMusic } from '../../../src/tools/pcm/music';
+import { makeMusic } from '../../../src/lib/audio/sample-music';
 import { drawSpec, drawWave, readCols } from '../../../src/tools/sampling-theorem/fig';
 import { MUSIC_DUR, MUSIC_RATE, musicSpec, SPEC_N, setMusic } from '../../../src/tools/sampling-theorem/music';
 import { judge, type Sig, type SrcId } from '../../../src/tools/sampling-theorem/signal';

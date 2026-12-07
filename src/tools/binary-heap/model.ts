@@ -3,7 +3,8 @@
  * 格納とソートは別の工程で、回数もそれぞれ 0 から数える。
  * 比較は値を比べた数、移動は要素かポインタを書き込んだ数（交換は 1 回）である
  */
-import { type BarShape, rng, shapeAt } from '../list-queue-stack/model';
+import { type BarShape, shapeAt } from '@lib/algo/bar-shapes';
+import { mulberry32 as rng } from '@lib/num/rng';
 
 export type OpKey = 'add' | 'peek' | 'pop' | 'change' | 'build';
 export type Method = 'add' | 'build';

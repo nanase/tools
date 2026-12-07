@@ -2,7 +2,7 @@
  * 標本化と復元の音を作る AudioWorklet。audio.ts が ?worker&url で読み込み、'sampling-theorem' として使う。
  * 今の時刻と標本化周波数を 1 秒に 30 回送る
  */
-import type { MusicName } from '../pcm/music';
+import type { MusicName } from '@lib/audio/sample-music';
 import { setMusic } from './music';
 import { Stream, type StreamSet } from './stream';
 

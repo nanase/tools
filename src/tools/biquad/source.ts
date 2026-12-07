@@ -3,9 +3,10 @@
  * ノイズはノイズジェネレータの色のフィルタ、楽器は PCM のページの合成音、自然の音と声は立体音響のページの録音
  * （public/spatial-audio/<id>.mp3。出どころは src/tools/spatial-audio/SOURCES.md）を使う
  */
+
+import { MUSIC, type MusicName, makeMusic } from '@lib/audio/sample-music';
 import { makeFilt } from '../noise/color';
 import { Rng } from '../noise/rng';
-import { MUSIC, type MusicName, makeMusic } from '../pcm/music';
 import { SOUNDS } from '../spatial-audio/model';
 
 export type Group = 'noise' | 'inst' | 'nature' | 'voice';

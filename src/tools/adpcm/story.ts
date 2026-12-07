@@ -2,7 +2,7 @@
  * 「ADPCM のしくみ」の図: 小さい音が急に大きくなる波を 6 つの工程で順に動かす。値は固定（8 kHz・4 bit・440 Hz）で、
  * 設定の入力では変わらない。u は工程の中の進み（0〜1）で、1 のときは工程を終えた絵になる
  */
-import { COL, surface, timeLabel, yAxisLabel } from '../pcm/fig';
+import { COL, surface, timeLabel, yAxisLabel } from '@lib/gfx/wave-canvas';
 import { ease } from '../pcm/story';
 import { delta, encode } from './adpcm';
 

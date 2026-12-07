@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { BarShape } from '../src/tools/list-queue-stack/model';
+import type { BarShape } from '../src/lib/algo/bar-shapes';
 import {
   average,
   BIG_O,

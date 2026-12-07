@@ -3,6 +3,8 @@
  * 毎フレーム直近 NB 点を受け取り、トリガの位置を探して表示窓に描く
  */
 
+import { NB } from '@lib/audio-input/capture';
+import { initInput } from '@lib/audio-input/input';
 import { perfNow } from '@lib/num/clock';
 import { fmt, fmtR, minus, ro } from '@lib/num/format';
 import { storeToggle } from '@lib/page/store';
@@ -11,8 +13,6 @@ import { Choice } from '@lib/ui/choice';
 import { $ } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { DV } from '@lib/ui/scope';
-import { NB } from '../audio/capture';
-import { initInput } from '../audio/input';
 import { corr, dbfs, findTrig, freqOf, phaseDiff, type Slope, stats } from './measure';
 import { FADE, HY, type Hy, type Key, type Mode, PARAMS, type Persist, signed, type XyMode } from './params';
 

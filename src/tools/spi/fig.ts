@@ -1,5 +1,5 @@
 /** SPI のページの図（canvas）: 配線図・波形・解読の帯。色はサイトとページの変数から読む */
-import { surface } from '../pcm/fig';
+import { surface } from '@lib/gfx/wave-canvas';
 import {
   type Bit,
   type Change,

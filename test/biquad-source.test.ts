@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { makeMusic } from '../src/lib/audio/sample-music';
 import {
   FILE_MAX,
   fileLoop,
@@ -15,7 +16,6 @@ import {
   VOICE_GAP,
   XFADE,
 } from '../src/tools/biquad/source';
-import { makeMusic } from '../src/tools/pcm/music';
 import { FS } from './helpers/audio';
 
 function src(v: string) {

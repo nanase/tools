@@ -2,8 +2,10 @@
  * 「PCM のしくみ」の図: 1 つの波を 5 つの工程で順に動かす。値は固定（8 kHz・4 bit・440 Hz の正弦波）で、
  * 設定の入力では変わらない。u は工程の中の進み（0〜1）で、1 のときは工程を終えた絵になる
  */
-import { bitStr, COL, levelList, readAt, surface, timeLabel, trigger, yAxisLabel } from './fig';
-import { mod, type Quant, quantize, restore, sample, sine, stepOf } from './pcm';
+import { COL, readAt, surface, timeLabel, trigger, yAxisLabel } from '@lib/gfx/wave-canvas';
+import { mod } from '@lib/num/mod';
+import { bitStr, levelList } from './fig';
+import { type Quant, quantize, restore, sample, sine, stepOf } from './pcm';
 import { comma, kHzLabel } from './text';
 
 const F = 48000,
