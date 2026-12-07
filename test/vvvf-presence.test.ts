@@ -2,14 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { axleOffsets, CARS, type Run, seatAt } from '../src/tools/vvvf/cars';
 import { ECHO, MOTOR_MIX, makeIr, makeMotorIr } from '../src/tools/vvvf/echo';
 import { Inverter, railLevel } from '../src/tools/vvvf/inverter';
+import { rms } from './helpers/audio';
 import { amp, FS, power, sound } from './vvvf-helpers';
 
 describe('臨場感', () => {
-  const rms = (x: ArrayLike<number>) => {
-    let e = 0;
-    for (let i = 0; i < x.length; i++) e += x[i] * x[i];
-    return Math.sqrt(e / x.length);
-  };
   it('編成の全車軸が前から順に、台車ごとに 2 本ずつ並ぶ', () => {
     for (const id of ['tokyu5000', 'tokyu9000', 'keikyu'] as const) {
       const c = CARS[id],

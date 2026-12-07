@@ -1,5 +1,6 @@
 import { constants, deflateRawSync, deflateSync, inflateRawSync, inflateSync, crc32 as nodeCrc32 } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
+import { xorshift32 } from '../src/lib/num/rng';
 import { adam7Passes, adam7PassOf } from '../src/tools/png/adam7';
 import { adler32 } from '../src/tools/png/adler32';
 import { BitReader, BitWriter } from '../src/tools/png/bits';
@@ -28,26 +29,14 @@ import {
 } from '../src/tools/png/trace';
 import { zlibCompress, zlibDecompress } from '../src/tools/png/zlib';
 
-/** 決まった種から作る疑似乱数（xorshift） */
-function rng(seed: number): () => number {
-  let s = seed >>> 0 || 1;
-  return () => {
-    s ^= s << 13;
-    s >>>= 0;
-    s ^= s >>> 17;
-    s ^= s << 5;
-    s >>>= 0;
-    return s / 2 ** 32;
-  };
-}
 const ascii = (s: string) => Uint8Array.from(s, (c) => c.charCodeAt(0));
 const randomBytes = (n: number, seed = 1) => {
-  const r = rng(seed);
+  const r = xorshift32(seed);
   return Uint8Array.from({ length: n }, () => Math.floor(r() * 256));
 };
 /** 試験用の画像: なめらかな模様に雑音を足したもの */
 function testImage(w: number, h: number, seed = 1, noise = 40, alpha = false): Uint8ClampedArray {
-  const r = rng(seed),
+  const r = xorshift32(seed),
     d = new Uint8ClampedArray(w * h * 4);
   for (let y = 0; y < h; y++)
     for (let x = 0; x < w; x++) {
@@ -128,7 +117,7 @@ describe('ハフマン符号', () => {
     expect(Array.from(c)).toEqual([0b010, 0b011, 0b100, 0b101, 0b110, 0b00, 0b1110, 0b1111]);
   });
   it('出現回数から作った長さは上限以下で、完全な符号になる', () => {
-    const r = rng(7);
+    const r = xorshift32(7);
     for (const [n, max] of [
       [286, 15],
       [30, 15],
@@ -243,7 +232,7 @@ describe('Deflate の符号化', () => {
 
   it('距離 32768 ちょうどの一致を使い、32769 は使わない', () => {
     const d = new Uint8Array(32768 + 300);
-    const r = rng(11);
+    const r = xorshift32(11);
     for (let i = 0; i < 32768; i++) d[i] = Math.floor(r() * 256);
     d.set(d.subarray(0, 300), 32768);
     const t = deflate(d, { level: 9 }).trace?.tokens;
@@ -386,7 +375,7 @@ describe('Deflate の復号', () => {
     expect(far.error?.reason).toBe('dist-too-far');
     expect(far.error?.bit).toBe(3);
     /* 乱れたビットのどこかで止まり、投げない */
-    const r2 = rng(3);
+    const r2 = xorshift32(3);
     for (let k = 0; k < 100; k++) {
       const c = Uint8Array.from(z);
       for (let j = 0; j < 3; j++) c[Math.floor(r2() * c.length)] ^= 1 << Math.floor(r2() * 8);
@@ -772,7 +761,7 @@ describe('PNG', () => {
       true,
     );
     /* 乱れたバイトでも投げない */
-    const r = rng(5);
+    const r = xorshift32(5);
     for (let k = 0; k < 100; k++) {
       const c = Uint8Array.from(e.bytes);
       for (let j = 0; j < 4; j++) c[Math.floor(r() * c.length)] = Math.floor(r() * 256);

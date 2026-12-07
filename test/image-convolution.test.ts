@@ -16,11 +16,6 @@ import {
   terms,
 } from '../src/tools/image-convolution/image';
 
-const close = (a: ArrayLike<number>, b: ArrayLike<number>, tol: number) => {
-  expect(a.length).toBe(b.length);
-  for (let i = 0; i < a.length; i++) expect(Math.abs(a[i] - b[i])).toBeLessThan(tol);
-};
-
 const img = (w: number, h: number, f: (c: number, r: number) => number): Img => {
   const v = new Float32Array(w * h);
   for (let r = 0; r < h; r++) for (let c = 0; c < w; c++) v[r * w + c] = f(c, r);
@@ -31,7 +26,7 @@ const rnd = img(16, 12, (c, r) => (Math.sin(c * 1.7 + r * 0.6) + Math.cos(r * 2.
 
 describe('画像の畳み込み（Smith 24 章）', () => {
   it('デルタ関数の核では画像は変わらない（図 24-4 a）', () => {
-    close(conv2(rnd, kernel('id')).v, rnd.v, 1e-7);
+    expect(conv2(rnd, kernel('id')).v).toBeCloseToArray(rnd.v, 1e-7);
   });
   it('エッジ検出の核（図 24-4 c）の和は 0 で、平らな所は 0', () => {
     const k = kernel('edge');
@@ -52,7 +47,7 @@ describe('画像の畳み込み（Smith 24 章）', () => {
       k = kernel('gauss', 0, 1.5);
     expect(separate(k)).not.toBeNull();
     for (const e of ['zero', 'clamp', 'mirror', 'wrap'] as const)
-      close(conv2sep(rnd, g, g, e).v, conv2(rnd, k, e).v, 1e-6);
+      expect(conv2sep(rnd, g, g, e).v).toBeCloseToArray(conv2(rnd, k, e).v, 1e-6);
     expect(separate(kernel('laplace'))).toBeNull();
     expect(separate(kernel('sobelx'))).not.toBeNull();
   });
@@ -60,7 +55,7 @@ describe('画像の畳み込み（Smith 24 章）', () => {
     const k = kernel('box', 5),
       flat = img(9, 9, () => 0.7);
     expect(ksum(k)).toBeCloseTo(1, 6);
-    close(conv2(flat, k, 'clamp').v, flat.v, 1e-6);
+    expect(conv2(flat, k, 'clamp').v).toBeCloseToArray(flat.v, 1e-6);
   });
   it('Sobel の x は右が明るい縦の境目で正、y は下が明るい横の境目で正', () => {
     const gx = conv2(step, kernel('sobelx'));
@@ -78,7 +73,7 @@ describe('画像の畳み込み（Smith 24 章）', () => {
   it('相関は核を 180° 回した畳み込み（Goodfellow ほかの式 9.6）', () => {
     const k = { w: 3, h: 3, v: Float32Array.from([1, 2, 0, -1, 0.5, 3, 0, -2, 1]) },
       rot = { w: 3, h: 3, v: Float32Array.from(k.v).reverse() };
-    close(conv2(rnd, k, 'mirror', true).v, conv2(rnd, rot, 'mirror').v, 1e-6);
+    expect(conv2(rnd, k, 'mirror', true).v).toBeCloseToArray(conv2(rnd, rot, 'mirror').v, 1e-6);
   });
   it('窓の中の積の和は出力の画素', () => {
     const k = kernel('sobelx'),
@@ -131,7 +126,7 @@ describe('ピンぼけ・アンシャープマスク・周波数（Smith 24・25
   it('周波数の積で畳み込むと、端が反対側から回る畳み込みと同じ（24 章 FFT Convolution）', () => {
     const x = img(16, 8, (c, r) => (Math.sin(c * 1.7 + r * 0.6) + Math.cos(r * 2.3 - c)) * 0.25 + 0.5);
     for (const k of [kernel('sobelx'), kernel('gauss', 0, 1), kernel('emboss'), kernel('shift')])
-      close(conv2fft(x, k).v, conv2(x, k, 'wrap').v, 1e-6);
+      expect(conv2fft(x, k).v).toBeCloseToArray(conv2(x, k, 'wrap').v, 1e-6);
   });
   it('核の周波数特性: 和が 1 なら中央が 1、和が 0 なら中央が 0。ガウスの MTF はガウス（図 25-1）', () => {
     const n = 64,

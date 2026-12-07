@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bigO } from '../src/lib/ui/big-o';
+import { bigO } from '../../src/lib/ui/big-o';
 
 describe('bigO', () => {
   it('変数を斜体にし、log と O( は立体で残す', () => {

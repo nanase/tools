@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { xorshift32 } from '../src/lib/num/rng';
 import { BitReader, BitWriter, ByteWriter } from '../src/tools/jpeg/bits';
 import { blockInfo, compBlock } from '../src/tools/jpeg/block';
 import { downsample, rgbToYcc, upsample, yccToRgb } from '../src/tools/jpeg/color';
@@ -21,21 +22,9 @@ import {
   ZZ_OF,
 } from '../src/tools/jpeg/tables';
 
-/** 決まった種から作る疑似乱数（xorshift） */
-function rng(seed: number): () => number {
-  let s = seed >>> 0 || 1;
-  return () => {
-    s ^= s << 13;
-    s >>>= 0;
-    s ^= s >>> 17;
-    s ^= s << 5;
-    s >>>= 0;
-    return s / 2 ** 32;
-  };
-}
 /** 試験用の画像: なめらかな模様に雑音を足したもの */
 function testImage(w: number, h: number, seed = 1, noise = 40): Uint8ClampedArray {
-  const r = rng(seed),
+  const r = xorshift32(seed),
     d = new Uint8ClampedArray(w * h * 4);
   for (let y = 0; y < h; y++)
     for (let x = 0; x < w; x++) {
@@ -133,7 +122,7 @@ describe('表', () => {
 
 describe('DCT', () => {
   it('DCT → IDCT で元に戻る', () => {
-    const r = rng(7),
+    const r = xorshift32(7),
       f = Array.from({ length: 64 }, () => r() * 255 - 128);
     const g = idct(fdct(f));
     for (let i = 0; i < 64; i++) expect(g[i]).toBeCloseTo(f[i], 9);
@@ -143,7 +132,7 @@ describe('DCT', () => {
     const F = fdct(new Array(64).fill(-100));
     expect(F[0]).toBeCloseTo(-800, 9);
     for (let i = 1; i < 64; i++) expect(Math.abs(F[i])).toBeLessThan(1e-9);
-    const r = rng(3),
+    const r = xorshift32(3),
       f = Array.from({ length: 64 }, () => r() * 200 - 100),
       G = fdct(f);
     const e = (a: ArrayLike<number>) => Array.from(a).reduce((s, x) => s + x * x, 0);

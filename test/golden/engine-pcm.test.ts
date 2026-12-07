@@ -19,10 +19,9 @@ import { BODY_DEFAULT } from '../../src/tools/violin/body';
 import { ViolinPlayer } from '../../src/tools/violin/player';
 import { performPiece as violinPerform, pieceOf as violinPiece } from '../../src/tools/violin/score';
 import { loadScore as violinScore } from '../../src/tools/violin/scores/load';
-import { pcmHash, rms } from './pcm';
+import { FS, rms } from '../helpers/audio';
+import { pcmHash } from './pcm';
 import { blocks, guitar, guitarPluck, ORGAN_WIND, organChord, piano, pianoStrike } from './setups';
-
-const FS = 48000;
 
 /* 種のない乱数を固定する（音を作る部分は種付きの乱数だけを使うはずだが、紛れ込んでも揺れないように） */
 beforeEach(() => setRandomSource(mulberry32(1)));

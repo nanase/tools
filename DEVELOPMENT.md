@@ -112,6 +112,15 @@ bun run layout-shift --width 360 pcm # 幅を 1 つにする（既定は 360 と
     - 入力した文字の長さで決まる欄や、絞り込みなどの切り替えで中身ごと入れ替わる表に付ける
 - 仕組みは [scripts/layout-shift.ts](scripts/layout-shift.ts) にある
 
+## テストの置き場所
+
+- ツールのテストは `test/<ツール>.test.ts` に置く
+- `src/lib/` のテストは `test/lib/`、`scripts/` のテストは `test/scripts/` に置く
+- 複数のテストで使う補助は `test/helpers/` に置く
+  - `audio.ts`: 標本化周波数 `FS`、実効値 `rms`・`rmsSec`、`db`・`dbPower`、`cents`、`sine`
+  - `matchers.ts`: 配列の近さを比べる `toBeCloseToArray(expected, tol)`。全テストで使える
+- 種付きの乱数は `src/lib/num/rng.ts` の算法を使う
+
 ## 網羅率
 
 テストが `src/**/*.ts` のどの行を通ったかを測ります。`bun run test` は測らないので、速さは変わりません。

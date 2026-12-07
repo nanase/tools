@@ -24,8 +24,8 @@ import {
   VOICE_GAP,
 } from '../src/tools/spatial-audio/model';
 import { Binaural, type Mode } from '../src/tools/spatial-audio/render';
+import { FS } from './helpers/audio';
 
-const FS = 48000;
 const pl = (id: string) => buildPlace(kindOf(id), kindOf(id).def);
 
 describe('頭のモデル', () => {

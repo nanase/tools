@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { lcgNr } from '../src/lib/num/rng';
 import { MEAN, spec, weight } from '../src/tools/prism-lens/color';
 import {
   buildEdges,
@@ -19,14 +20,6 @@ import {
 import { SCENE_KEYS, SCENES } from '../src/tools/prism-lens/scenes';
 
 const D2R = Math.PI / 180;
-/** 乱数の種を固定した一様乱数 */
-function rng(seed: number): () => number {
-  let s = seed >>> 0;
-  return () => {
-    s = (s * 1664525 + 1013904223) >>> 0;
-    return s / 2 ** 32;
-  };
-}
 /** 1 本の光線を部分反射なしで追い、区間を返す */
 function path(parts: Part[], x: number, y: number, deg: number, lam: number): [number, number, number, number][] {
   const segs: [number, number, number, number][] = [];
@@ -176,7 +169,7 @@ describe('レンズと鏡', () => {
 
 describe('光源と色', () => {
   it('白色光の重みは平均すると各成分 1', () => {
-    const r = rng(7),
+    const r = lcgNr(7),
       m = [0, 0, 0],
       N = 40000;
     for (let i = 0; i < N; i++) {
@@ -194,7 +187,7 @@ describe('光源と色', () => {
   });
   it('平行光は幅の中から光の向きに出る', () => {
     const o = make('beam', 0, 0, 90, { w: 40 });
-    const rays = emit(o, 200, 1, rng(3), weight);
+    const rays = emit(o, 200, 1, lcgNr(3), weight);
     for (const q of rays) {
       expect(q.dx).toBeCloseTo(0, 10);
       expect(q.dy).toBeCloseTo(1, 10);
@@ -221,11 +214,11 @@ describe('部品と場面', () => {
       E = buildEdges(parts);
     let hit = 0;
     const rays: Ray[] = [];
-    for (const o of parts) if (['beam', 'laser', 'lamp'].includes(o.t)) rays.push(...emit(o, 200, 1, rng(5), weight));
+    for (const o of parts) if (['beam', 'laser', 'lamp'].includes(o.t)) rays.push(...emit(o, 200, 1, lcgNr(5), weight));
     const n0 = rays.length;
     trace(rays, E, {
       partial: true,
-      rand: rng(9),
+      rand: lcgNr(9),
       seg: (r) => {
         if (r.depth > 0) hit++;
       },

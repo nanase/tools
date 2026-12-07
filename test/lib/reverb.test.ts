@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { acoustics, Reverb, ROOMS, reverbSpec, roomOf, shelf } from '../../src/lib/audio/reverb';
+import { FS } from '../helpers/audio';
 
-const FS = 48000;
 /** 左右に単位インパルスを入れたときの残響音（直接音を除く） */
 function ir(v: string, dist: number, sec: number): [Float32Array, Float32Array] {
   const rv = new Reverb(FS),

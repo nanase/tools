@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { gaussEps12, mulberry32 } from '../src/lib/num/rng';
 import { DEFAULTS, encode, type Options, Signal } from '../src/tools/jjy/code';
 import { jst } from '../src/tools/jjy/time';
 import {
@@ -23,17 +24,10 @@ import { synth, testWav } from '../src/tools/jjy-decoder/synth';
 /** JST の日時を UTC のミリ秒にする（月は 1〜12） */
 const at = (y: number, mo: number, d: number, h: number, mi: number, s = 0) => Date.UTC(y, mo - 1, d, h - 9, mi, s);
 
-/** 再現できる乱数（mulberry32）と、正規分布の雑音 */
+/** 再現できる乱数（mulberry32）による、正規分布の雑音 */
 function gauss(seed: number): () => number {
-  let a = seed >>> 0;
-  const u = () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-  return () => Math.sqrt(-2 * Math.log(u() + 1e-12)) * Math.cos(2 * Math.PI * u());
+  const u = mulberry32(seed);
+  return () => gaussEps12(u);
 }
 
 interface Gen {

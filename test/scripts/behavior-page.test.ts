@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fakeAudio, pageClock } from '../scripts/behavior-page';
+import { fakeAudio, pageClock } from '../../scripts/behavior-page';
 
 /** fakeAudio を差し込んだ偽の大域。時刻は now で進める */
 function setup() {

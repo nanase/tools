@@ -1,8 +1,9 @@
 import { soundSpeed } from '../src/lib/audio/air';
 import type { Branch } from '../src/tools/thunder/channel';
 import { SCENE0, type Scene } from '../src/tools/thunder/path';
+import { FS } from './helpers/audio';
 
-export const FS = 48000;
+export { FS };
 export const C = soundSpeed(20);
 
 /** 真っすぐな折れ線 */

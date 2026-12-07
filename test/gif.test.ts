@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { xorshift32 } from '../src/lib/num/rng';
 import {
   decodeFrame,
   deinterlace,
@@ -25,19 +26,8 @@ import {
 import { medianCut, quantize } from '../src/tools/gif/quant';
 import { SPRITE_H, SPRITE_W, soft, sprite } from '../src/tools/gif/samples';
 
-function rnd(seed: number): () => number {
-  let s = seed >>> 0 || 1;
-  return () => {
-    s ^= s << 13;
-    s >>>= 0;
-    s ^= s >>> 17;
-    s ^= s << 5;
-    s >>>= 0;
-    return s / 2 ** 32;
-  };
-}
 function noise(n: number, k: number, seed = 3): Uint8Array {
-  const r = rnd(seed);
+  const r = xorshift32(seed);
   return Uint8Array.from({ length: n }, () => Math.floor(r() * k));
 }
 
@@ -126,7 +116,7 @@ describe('LZW', () => {
     const bad = decodeLzw(Uint8Array.from([0b00111100, 0xff, 0xff]), 2, 16);
     expect(bad.stop).toBe('bad-code');
     /* どのバイトを壊しても投げない */
-    const r = rnd(9);
+    const r = xorshift32(9);
     for (let i = 0; i < 300; i++) {
       const c = e.data.slice();
       c[Math.floor(r() * c.length)] ^= 1 << Math.floor(r() * 8);
@@ -298,7 +288,7 @@ describe('GIF ファイル', () => {
     /* どこで切っても投げない */
     for (let i = 0; i < e.bytes.length; i += 97) parseGif(e.bytes.subarray(0, i));
     /* 途中のバイトを壊しても投げない */
-    const r = rnd(4);
+    const r = xorshift32(4);
     for (let i = 0; i < 300; i++) {
       const c = e.bytes.slice();
       c[Math.floor(r() * 400)] = Math.floor(r() * 256);

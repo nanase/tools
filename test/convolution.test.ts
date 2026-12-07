@@ -17,11 +17,6 @@ import {
   sumOf,
 } from '../src/tools/convolution/conv';
 
-const close = (a: ArrayLike<number>, b: ArrayLike<number>, tol: number) => {
-  expect(a.length).toBe(b.length);
-  for (let i = 0; i < a.length; i++) expect(Math.abs(a[i] - b[i])).toBeLessThan(tol);
-};
-
 describe('離散の畳み込みの和（Smith 6 章・7 章）', () => {
   const x = sig(0, 1, [0, -1, -1.2, 2, 1.4, 1.4, 0.8, 0, -0.8]),
     h = sig(0, 1, [1, -0.5, -0.3, -0.2]);
@@ -35,15 +30,15 @@ describe('離散の畳み込みの和（Smith 6 章・7 章）', () => {
     }
   });
   it('デルタ関数は恒等（式 7-1）、ずらしたデルタは信号をずらす（式 7-3）', () => {
-    close(conv(x, sig(0, 1, [1])).v, x.v, 1e-12);
+    expect(conv(x, sig(0, 1, [1])).v).toBeCloseToArray(x.v, 1e-12);
     const y = conv(x, sig(3, 1, [1]));
     expect(y.t0).toBe(3);
-    close(y.v, x.v, 1e-12);
+    expect(y.v).toBeCloseToArray(x.v, 1e-12);
   });
   it('交換・結合・分配の法則（式 7-6〜7-8）', () => {
     const c = sig(0, 1, [0.3, 0.7, -0.4]);
-    close(conv(x, h).v, conv(h, x).v, 1e-12);
-    close(conv(conv(x, h), c).v, conv(x, conv(h, c)).v, 1e-12);
+    expect(conv(x, h).v).toBeCloseToArray(conv(h, x).v, 1e-12);
+    expect(conv(conv(x, h), c).v).toBeCloseToArray(conv(x, conv(h, c)).v, 1e-12);
     const hc = sig(0, 1, [1.3, 0.2, -0.7, -0.2]);
     const a = conv(x, h).v,
       b = conv(x, sig(0, 1, [0.3, 0.7, -0.4, 0])).v,
@@ -127,7 +122,7 @@ describe('畳み込み定理（Smith 9 章・18 章、JOS MDFT）', () => {
   });
   it('L ≥ N + M − 1 まで 0 で埋めれば円状畳み込みは直線の畳み込みと同じ', () => {
     const lin = conv(sig(0, 1, x), sig(0, 1, h)).v;
-    close(cconv(x, h, pow2(lin.length)).subarray(0, lin.length), lin, 1e-12);
+    expect(cconv(x, h, pow2(lin.length)).subarray(0, lin.length)).toBeCloseToArray(lin, 1e-12);
   });
   it('L が短いと、はみ出した分が頭に回って足される', () => {
     const lin = conv(sig(0, 1, x), sig(0, 1, h)).v,
