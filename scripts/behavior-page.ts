@@ -172,7 +172,7 @@ export function prelude(
  * ページの時計は、仮想時間とも切り離して自前で進める。
  * 仮想時間は、読み込みの間は実時間の速さしだいで数 ms 揺れ、ブラウザのタイマーも数 ms 遅れて鳴ることがある。
  * setTimeout・setInterval は預かり、期限の早いもの（同じなら先に仕掛けたもの）から 1 つずつ、ブラウザの
- * setTimeout(0) のタスクで呼ぶ。呼ぶ前に時計をその期限へ進める。時計は scripts/behavior.ts が __behaviorUntil で
+ * setTimeout(0) のタスクで呼ぶ。呼ぶ前に時計をその期限へ進める。時計は scripts/page-driver.ts の advance が __behaviorUntil で
  * 渡した時刻までしか進まず、そこに届くと止まる（読み込みの間は 0 のまま）。
  * performance.now と Date.now はこの時計から作る（prelude）。lib/num/clock.ts の perfNow・epochNow も読み込み時にこれを拾う
  */
