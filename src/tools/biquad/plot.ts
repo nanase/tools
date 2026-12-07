@@ -2,8 +2,8 @@
  * 表示窓（10 × 6 div）に描く SVG の組み立て（DOM に依存しない）:
  * 周波数特性（対数周波数軸）、インパルス応答、レベルメータ、ブロック図
  */
-import { minus, parts } from '@lib/format';
-import { DV, nice, SH, SW } from '@lib/scope';
+import { minus, parts } from '@lib/num/format';
+import { DV, nice, SH, SW } from '@lib/ui/scope';
 
 /** 固定小数点。−0.000 は 0.000 に、±∞ と NaN は記号にする */
 export function fixed(v: number, d: number): string {

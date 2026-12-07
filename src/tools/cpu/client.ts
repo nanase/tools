@@ -2,13 +2,14 @@
  * 4 ビット CPU のページの入口。止めた状態で開き、再生すると 1 クロックごとに値の札がブロックからバスを通って行き先へ動く。
  * 図の中の ROM のビットを押すと、動かしたまま命令を書き換えられる。次にその行を読むと値の流れが変わる
  */
-import { Choice } from '@lib/choice';
-import { perfNow } from '@lib/clock';
-import { $, $$ } from '@lib/dom';
-import { ParamGroup } from '@lib/param';
-import { autoPause } from '@lib/pause';
-import { storeToggle } from '@lib/store';
-import { initToolPage } from '@lib/tool-page';
+
+import { autoPause } from '@lib/audio/pause';
+import { perfNow } from '@lib/num/clock';
+import { storeToggle } from '@lib/page/store';
+import { initToolPage } from '@lib/page/tool-page';
+import { Choice } from '@lib/ui/choice';
+import { $, $$ } from '@lib/ui/dom';
+import { ParamGroup } from '@lib/ui/param';
 import { bindFig, type Fig, type FigVals, type Lit } from './fig';
 import { type Cpu, chip, DEF_PROG, dec, type Exec, HLT, makeCpu, PROG, romOf, type Snap, snap, step } from './model';
 import { type Key, VOL } from './params';

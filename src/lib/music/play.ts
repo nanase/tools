@@ -2,10 +2,10 @@
  * 楽器のページ（ギター・ピアノ・オルガン）の演奏の枠の数値の行: テンポと音量（ParamRow と ParamGroup で使う）。
  * テンポは曲の標準の速さに対する %、音量は 0 dB で 1 m 先の音圧 1 Pa をフルスケールにする
  */
-import { linList } from './eseries';
-import { minus } from './format';
-import type { ParamDef } from './param-def';
-import { forget, store, stored } from './store';
+import { linList } from '../num/eseries';
+import { minus } from '../num/format';
+import { forget, store, stored } from '../page/store';
+import type { ParamDef } from '../ui/param-def';
 
 export type PlayKey = 'tempo' | 'vol';
 

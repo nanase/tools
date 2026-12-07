@@ -2,15 +2,16 @@
  * 無限音階のページの入口。音はワークレットで作り、画面は送られた位置で描く。
  * 開いた直後は自動で音を出せないので、計算で描いたスペクトログラムを音なしで流し、再生を押すと実際の音の分析に替える
  */
-import { Choice } from '@lib/choice';
-import { perfNow } from '@lib/clock';
-import { $, $$ } from '@lib/dom';
-import { onPick, pickAct } from '@lib/gesture';
-import { RM } from '@lib/motion';
-import { ParamGroup } from '@lib/param';
-import { handheld } from '@lib/pause';
-import { forget, store, stored } from '@lib/store';
-import { initToolPage } from '@lib/tool-page';
+
+import { onPick, pickAct } from '@lib/audio/gesture';
+import { handheld } from '@lib/audio/pause';
+import { perfNow } from '@lib/num/clock';
+import { forget, store, stored } from '@lib/page/store';
+import { initToolPage } from '@lib/page/tool-page';
+import { Choice } from '@lib/ui/choice';
+import { $, $$ } from '@lib/ui/dom';
+import { RM } from '@lib/ui/motion';
+import { ParamGroup } from '@lib/ui/param';
 import { readCols } from '../pcm/fig';
 import { ShepardAudio } from './audio';
 import { centText, chordName, drawLevels, drawRing, octText, ShepardSpec } from './fig';

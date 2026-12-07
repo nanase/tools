@@ -1,4 +1,4 @@
-/* 全画面の切り替え（components/FsButton.astro・lib/fullscreen.ts）。図の右上に重ねる */
+/* 全画面の切り替え（components/FsButton.astro・lib/ui/fullscreen.ts）。図の右上に重ねる */
 .fs-btn{position:absolute;top:8px;right:8px;z-index:4;display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:6px;background:rgb(0 0 0 / .45);color:#fff;cursor:pointer}
 .fs-btn:hover{background:rgb(0 0 0 / .7)}
 .fs-btn:focus-visible{outline:2px solid var(--focus);outline-offset:1px}

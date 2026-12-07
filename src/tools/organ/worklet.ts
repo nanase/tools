@@ -6,7 +6,7 @@
  * 計算の時間を測り、1 回の処理の持ち時間の 7 割を超えたら、同時に鳴らす管の数に上限を設けて音切れを防ぐ
  * （ストップとカプラーを全部入れた和音では、管が 150 本を超えることがある）
  */
-import { Reverb, type ReverbSpec } from '@lib/reverb';
+import { Reverb, type ReverbSpec } from '@lib/audio/reverb';
 import { Engine, type PipeMsg, type WindDesc } from './engine';
 
 /* AudioWorkletGlobalScope の名前（TypeScript の DOM の型にはない） */

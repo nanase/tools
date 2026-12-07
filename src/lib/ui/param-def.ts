@@ -1,5 +1,5 @@
-import type { Series } from './eseries';
-import type { Unit } from './parse';
+import type { Series } from '../num/eseries';
+import type { Unit } from '../num/parse';
 
 /** 一様な刻み。Shift・PgUp/PgDn で big ずつ */
 export interface Lin {

@@ -3,19 +3,20 @@
  * 図（気柱・ピストン・唇とマウスピースの断面・倍音のはしご）・管の共鳴・音の波形・計算結果・音。
  * 「吹く」（スペースキー）を押している間だけ吹き、ピストン（J・K・L）と倍音（↑↓）で音を選ぶ。曲は worklet が演奏する
  */
-import { Choice } from '@lib/choice';
-import { $ } from '@lib/dom';
-import { fmt, fmtR, minus, plain, ro } from '@lib/format';
-import { MidiBox, touchOf } from '@lib/midi';
-import { pickSingle } from '@lib/midi-file';
-import { MidiFileBox, NO_PART } from '@lib/midi-file-box';
-import { ParamGroup } from '@lib/param';
-import { autoPause } from '@lib/pause';
-import { movePlayStore, outVol, type PlayKey, TEMPO } from '@lib/play';
-import { acoustics, ROOM_OFF_NOTE, reverbSpec, roomOf } from '@lib/reverb';
-import { store, stored } from '@lib/store';
-import { initToolPage } from '@lib/tool-page';
-import { type Line, Transport, tableLine } from '@lib/transport';
+
+import { autoPause } from '@lib/audio/pause';
+import { acoustics, ROOM_OFF_NOTE, reverbSpec, roomOf } from '@lib/audio/reverb';
+import { MidiBox, touchOf } from '@lib/music/midi';
+import { pickSingle } from '@lib/music/midi-file';
+import { MidiFileBox, NO_PART } from '@lib/music/midi-file-box';
+import { movePlayStore, outVol, type PlayKey, TEMPO } from '@lib/music/play';
+import { type Line, Transport, tableLine } from '@lib/music/transport';
+import { fmt, fmtR, minus, plain, ro } from '@lib/num/format';
+import { store, stored } from '@lib/page/store';
+import { initToolPage } from '@lib/page/tool-page';
+import { Choice } from '@lib/ui/choice';
+import { $ } from '@lib/ui/dom';
+import { ParamGroup } from '@lib/ui/param';
 import { specPlot, wavePlot } from '../guitar/plot';
 import { spectra } from '../spectrum/fft';
 import { type Frame, TrumpetAudio } from './audio';

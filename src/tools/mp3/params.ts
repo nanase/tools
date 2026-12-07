@@ -1,6 +1,6 @@
 /** MP3 のページの入力の定義 */
-import { linList } from '@lib/eseries';
-import type { ParamDef } from '@lib/param-def';
+import { linList } from '@lib/num/eseries';
+import type { ParamDef } from '@lib/ui/param-def';
 import { BITRATES } from './encoder';
 
 export type PKey = 'kbps' | 'lp' | 'vol';

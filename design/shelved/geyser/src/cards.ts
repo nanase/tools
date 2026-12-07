@@ -1,5 +1,5 @@
 /* 間欠泉のカードの図柄の案。線・ベタ塗り・コマ送りだけで描き、t = 0 が止まっているときの絵 */
-import { ART, LOOP } from '../../../../src/lib/card-art';
+import { ART, LOOP } from '../../../../src/lib/cards/card-art';
 
 const r1 = (v: number) => Math.round(v * 10) / 10;
 const P = (c: string, d: string) => (d ? `<path class="${c}" d="${d}"/>` : '');

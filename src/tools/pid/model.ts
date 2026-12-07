@@ -1,5 +1,5 @@
 /** 流れの中の物体を PID 制御で目標の位置へ動かすシミュレーション（DOM に依存しない） */
-import { nice } from '@lib/scope';
+import { nice } from '@lib/ui/scope';
 
 /** 刻み幅 [s] と simulate のステップ数（100 s ぶん。Boat を突き合わせる基準） */
 export const DT = 0.1,

@@ -2,11 +2,12 @@
  * 潮の満ち引きのページの入口。開いたときは今の日時で止め、海は毎フレーム計算して描き直す。
  * 早送りは港の潮位のグラフの期間（1 日・1 週間・1 か月）に合わせた速さで日時を進める。グラフを押すとその時刻へ移る
  */
-import { Choice } from '@lib/choice';
-import { epochNow, perfNow } from '@lib/clock';
-import { $ } from '@lib/dom';
-import { RM } from '@lib/motion';
-import { initToolPage } from '@lib/tool-page';
+
+import { epochNow, perfNow } from '@lib/num/clock';
+import { initToolPage } from '@lib/page/tool-page';
+import { Choice } from '@lib/ui/choice';
+import { $ } from '@lib/ui/dom';
+import { RM } from '@lib/ui/motion';
 import { drawGraph, drawSky, drawToday, type GraphFig, loadTex, readCols, type SkyGeo, type Span } from './fig';
 import {
   ageNoon,

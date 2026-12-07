@@ -2,12 +2,13 @@
  * PNG のページの入口: 画像（見本 2 枚・ファイル）→ 符号化かファイルの読み取り（Worker）→
  * 計算結果、画像と重ねる層、フィルタの比較、行の符号化、ハフマン表、ファイルの構成
  */
-import { Choice } from '@lib/choice';
-import { $, $$ } from '@lib/dom';
-import { minus, plain, ro } from '@lib/format';
+
 import { bindFileInput, loadImage, saveBytes } from '@lib/imgfmt/file';
-import { nice } from '@lib/scope';
-import { initToolPage } from '@lib/tool-page';
+import { minus, plain, ro } from '@lib/num/format';
+import { initToolPage } from '@lib/page/tool-page';
+import { Choice } from '@lib/ui/choice';
+import { $, $$ } from '@lib/ui/dom';
+import { nice } from '@lib/ui/scope';
 import { FileMap } from './filemap';
 import { Huff } from './huff';
 import { Ladder } from './ladder';

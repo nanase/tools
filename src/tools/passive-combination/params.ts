@@ -1,5 +1,5 @@
-import type { Series } from '@lib/eseries';
-import type { ParamDef, ParamPatch } from '@lib/param-def';
+import type { Series } from '@lib/num/eseries';
+import type { ParamDef, ParamPatch } from '@lib/ui/param-def';
 
 /** 素子の種類: 抵抗器・コンデンサ・インダクタ */
 export type Ty = 'R' | 'C' | 'L';

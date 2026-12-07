@@ -2,12 +2,13 @@
  * JPEG のページの入口: 画像（見本・ファイル）→ 符号化と復号（Worker）→
  * 画像の表示・拡大、選んだブロックの途中の値、計算結果、ファイルの構成、代入した式
  */
-import { Choice } from '@lib/choice';
-import { $, $$ } from '@lib/dom';
-import { minus, plain, ro } from '@lib/format';
-import { ParamGroup } from '@lib/param';
-import { nice } from '@lib/scope';
-import { initToolPage } from '@lib/tool-page';
+
+import { minus, plain, ro } from '@lib/num/format';
+import { initToolPage } from '@lib/page/tool-page';
+import { Choice } from '@lib/ui/choice';
+import { $, $$ } from '@lib/ui/dom';
+import { ParamGroup } from '@lib/ui/param';
+import { nice } from '@lib/ui/scope';
 import { type BlockInfo, blockInfo, compBlock } from './block';
 import { rgbToYcc, type Sub, type Up, yccToRgb } from './color';
 import { basis } from './dct';

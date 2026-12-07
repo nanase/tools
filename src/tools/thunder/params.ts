@@ -1,8 +1,8 @@
 /** 雷鳴のページの入力の定義（数値の行・選択肢）。.astro の描画とブラウザの動作の両方で使う */
-import { linList } from '@lib/eseries';
-import { minus } from '@lib/format';
-import type { ParamDef, ParamFormat } from '@lib/param-def';
-import type { Unit } from '@lib/parse';
+import { linList } from '@lib/num/eseries';
+import { minus } from '@lib/num/format';
+import type { Unit } from '@lib/num/parse';
+import type { ParamDef, ParamFormat } from '@lib/ui/param-def';
 
 const BAD = '数を入れてください（例 3・0.5）';
 const sig = (v: number, s: number) => String(Number(v.toPrecision(s)));

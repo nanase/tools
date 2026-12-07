@@ -1,5 +1,5 @@
 /* z 変換のページの図（SVG）と音の部品 */
-import { lcgAnsiC31Step } from '@lib/rng';
+import { lcgAnsiC31Step } from '@lib/num/rng';
 
 /** 複素数 [実部, 虚部] */
 export type C = [number, number];

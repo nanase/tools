@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { FilePart } from '../src/lib/midi-file';
+import type { FilePart } from '../src/lib/music/midi-file';
 import { fileNotes, fileRange } from '../src/tools/guitar/file';
 
 const part = (id: string, ns: [number, number][]): FilePart => ({

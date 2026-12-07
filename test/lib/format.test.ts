@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { fmt, fmtR, minus, parts, plain, ro } from '../../src/lib/format';
-import { nice } from '../../src/lib/scope';
+import { fmt, fmtR, minus, parts, plain, ro } from '../../src/lib/num/format';
+import { nice } from '../../src/lib/ui/scope';
 
 describe('SI 接頭辞つきの整形', () => {
   it.each([

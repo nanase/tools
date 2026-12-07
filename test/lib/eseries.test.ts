@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { eList, inSeries, linList, nearIdx, nextOf, pow2List, prevOf, same } from '../../src/lib/eseries';
+import { eList, inSeries, linList, nearIdx, nextOf, pow2List, prevOf, same } from '../../src/lib/num/eseries';
 
 describe('eList', () => {
   it('1 桁ぶんの E6', () => {

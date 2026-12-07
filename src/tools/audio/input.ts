@@ -2,11 +2,12 @@
  * 入力の枠とモニタの枠（InputPanel.astro・MonitorPanel.astro）の動作。
  * 入力の状態は AudioIn が持ち、ここは画面との受け渡しだけをする
  */
-import { Choice } from '@lib/choice';
-import { $ } from '@lib/dom';
-import { fmt, minus } from '@lib/format';
-import { ParamGroup } from '@lib/param';
-import { forget, store, stored } from '@lib/store';
+
+import { fmt, minus } from '@lib/num/format';
+import { forget, store, stored } from '@lib/page/store';
+import { Choice } from '@lib/ui/choice';
+import { $ } from '@lib/ui/dom';
+import { ParamGroup } from '@lib/ui/param';
 import { AudioIn, NB, type Src } from './capture';
 import { type InKey, TF_PARAM, VOL_PARAM } from './params';
 import { PERIODIC, type Wave } from './signal';

@@ -1,6 +1,6 @@
 /** 法線マップのページの入力の定義 */
-import { minus } from '@lib/format';
-import type { ParamDef } from '@lib/param-def';
+import { minus } from '@lib/num/format';
+import type { ParamDef } from '@lib/ui/param-def';
 
 const sig = (v: number, s: number): string => minus(String(Number(v.toPrecision(s))));
 function row(d: Omit<ParamDef, 'format' | 'fix' | 'pre' | 'notation'> & { s: number; pre: ParamDef['pre'] }): ParamDef {

@@ -1,6 +1,7 @@
 /** SVG テーマのページの入口: コード → 無害化 → ライト・ダークの 2 画面 */
-import { $ } from '@lib/dom';
-import { initToolPage } from '@lib/tool-page';
+
+import { initToolPage } from '@lib/page/tool-page';
+import { $ } from '@lib/ui/dom';
 import { type Edit, gutterHtml, hlHtml, indentEdit, lineCount, newlineEdit } from './code';
 import { reportText } from './policy';
 import { Preview } from './preview';

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatter, resolve } from '../src/lib/param-core';
+import { formatter, resolve } from '../src/lib/ui/param-core';
 import {
   A3,
   attenAt,

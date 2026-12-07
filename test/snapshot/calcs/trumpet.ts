@@ -7,7 +7,7 @@
  * lips（唇の振動、Trumpet から呼ばれる）・shapes と figure と frame（描画の部品）・params・client・曲の音符のデータそのもの・描画
  */
 
-import type { Smf } from '../../../src/lib/smf';
+import type { Smf } from '../../../src/lib/music/smf';
 import { air, FINGERINGS, lenOf, profile, radiusAt, SPEC, VALVE_LEN, volumeOf } from '../../../src/tools/trumpet/bore';
 import { CALIB, RES_DEV } from '../../../src/tools/trumpet/calib';
 import { fileSong, monophonic, voiceOf } from '../../../src/tools/trumpet/file';

@@ -4,7 +4,7 @@
  * 信号は決まった式で作った正弦波と倍音、種つきの雑音。標本化周波数は 8 kHz。
  * 対象外は params・client（入力欄と画面）
  */
-import { mulberry32 } from '../../../src/lib/rng';
+import { mulberry32 } from '../../../src/lib/num/rng';
 import { mpm, nsdf, partial } from '../../../src/tools/tuner/mpm';
 import {
   centsOf,

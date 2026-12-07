@@ -1,7 +1,7 @@
 /**
  * 日時の選択の計算（DOM に依存しない）。暦は astro/time.ts と同じで、1582-10-15 より前はユリウス暦
  */
-import { type Cal, calToJd, jdToCal } from './astro/time';
+import { type Cal, calToJd, jdToCal } from '../astro/time';
 
 export interface DateTime {
   year: number;

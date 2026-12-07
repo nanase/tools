@@ -1,8 +1,8 @@
 /**
- * しくみの枠の 5 つの図。止まっているときは完成した絵で、工程のカードに指を乗せると初めから順に進む（lib/how-anim.ts）。
+ * しくみの枠の 5 つの図。止まっているときは完成した絵で、工程のカードに指を乗せると初めから順に進む（lib/ui/how-anim.ts）。
  * 図の数値は本物の計算（spectrum.ts）から取る
  */
-import { type HowFig, mountHowAnim } from '@lib/how-anim';
+import { type HowFig, mountHowAnim } from '@lib/ui/how-anim';
 import { gainsFrom } from './scene';
 import { arr, CAM, cctSpec, daylight, enc, KX, mv, NL, NM, ONE, planck, rawOf, type Spec, sg } from './spectrum';
 

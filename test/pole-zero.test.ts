@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatter, resolve, valueList } from '../src/lib/param-core';
+import { formatter, resolve, valueList } from '../src/lib/ui/param-core';
 import { geoMath, mnum } from '../src/tools/pole-zero/math';
 import { PARAMS, PRESETS, presetOf, SEL } from '../src/tools/pole-zero/params';
 import { frAxis, frPlot, frWs, labels, plane, planeCursor, planePts, viewOf } from '../src/tools/pole-zero/plot';

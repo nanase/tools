@@ -4,9 +4,9 @@
  *   空気へ音を出す。小さな部品からじかに出る音は低い音が弱いが、箱の型は 2.5 kHz より下に集まり、低い型ほど Q が
  *   高く長く鳴るので、低い音ほど強く響く（80〜500 Hz でおよそ +20 dB、2.5 kHz より上はほぼ変わらない）。
  *   板の放射効率は一致周波数より下で √(f/fc) とする。
- * 部屋: 共有の残響（lib/reverb.ts、Eyring の式とフィードバック遅延網）にインパルスを通した応答
+ * 部屋: 共有の残響（lib/audio/reverb.ts、Eyring の式とフィードバック遅延網）にインパルスを通した応答
  */
-import { Reverb, type Room, reverbSpec } from '@lib/reverb';
+import { Reverb, type Room, reverbSpec } from '@lib/audio/reverb';
 import { plateModes } from './sfx-tick';
 
 /** 部屋の例（寸法と吸音率はこのツールで選んだ概数）。聴く位置は時計から 2 m */

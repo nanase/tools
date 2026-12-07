@@ -1,4 +1,4 @@
-import { epochNow } from '../../../src/lib/clock';
+import { epochNow } from '../../../src/lib/num/clock';
 import { TYPES } from '../../../src/tools/pendulum-clock/esc';
 import {
   BOX,

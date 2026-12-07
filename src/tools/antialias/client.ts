@@ -3,11 +3,12 @@
  * 映像の下の工程のボタンで、同じ映像に重ねるもの（拡大鏡・明るさ・縁・混ぜる量・揺らした 1 枚）を変える。
  * 全画面では設定を図の隅の浮かぶ枠へ移す
  */
-import { Choice } from '@lib/choice';
-import { $, $$ } from '@lib/dom';
-import { initFullscreen } from '@lib/fullscreen';
-import { RM } from '@lib/motion';
-import { initToolPage } from '@lib/tool-page';
+
+import { initToolPage } from '@lib/page/tool-page';
+import { Choice } from '@lib/ui/choice';
+import { $, $$ } from '@lib/ui/dom';
+import { initFullscreen } from '@lib/ui/fullscreen';
+import { RM } from '@lib/ui/motion';
 import { COST_NOTE, cost, label, METHODS, type Method, steps, usesN } from './data';
 import type { SceneKey } from './scenes';
 import { AAView } from './view';

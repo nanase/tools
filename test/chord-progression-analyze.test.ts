@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import type { FNote } from '../src/lib/midi-file';
-import { partsOf } from '../src/lib/midi-file';
-import { parseSmf } from '../src/lib/smf';
+import type { FNote } from '../src/lib/music/midi-file';
+import { partsOf } from '../src/lib/music/midi-file';
+import { parseSmf } from '../src/lib/music/smf';
 import { analyze, chordsOf, keysOf } from '../src/tools/chord-progression/analyze';
 import { triadOf } from '../src/tools/chord-progression/song';
 import { QUALS } from '../src/tools/chord-progression/theory';

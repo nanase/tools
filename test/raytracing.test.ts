@@ -15,7 +15,7 @@ import {
   surfPdf,
   surfPSpec,
   type Vec3,
-} from '../src/lib/brdf';
+} from '../src/lib/gfx/brdf';
 import {
   kelvinRgb,
   LIGHT_KIND,

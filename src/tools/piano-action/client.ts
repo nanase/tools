@@ -4,15 +4,16 @@
  * 再生は段階ごとに進め、自動ではどの段階も 1.5〜4 秒で見せる。打弦の瞬間に、ピアノのページの弦を鳴らす。
  * 鍵盤を押すとその場で計算して動かし（live.ts）、弾き終えた動きを段階の絵と再生に渡す
  */
-import { Choice } from '@lib/choice';
-import { perfNow } from '@lib/clock';
-import { $, $$, esc } from '@lib/dom';
-import { ParamGroup } from '@lib/param';
-import { outVol } from '@lib/play';
-import { reserveHeight } from '@lib/reserve';
-import { ROOMS, reverbSpec } from '@lib/reverb';
-import { store, stored } from '@lib/store';
-import { initToolPage } from '@lib/tool-page';
+
+import { ROOMS, reverbSpec } from '@lib/audio/reverb';
+import { outVol } from '@lib/music/play';
+import { perfNow } from '@lib/num/clock';
+import { store, stored } from '@lib/page/store';
+import { initToolPage } from '@lib/page/tool-page';
+import { Choice } from '@lib/ui/choice';
+import { $, $$, esc } from '@lib/ui/dom';
+import { ParamGroup } from '@lib/ui/param';
+import { reserveHeight } from '@lib/ui/reserve';
 import { PianoAudio } from '../piano/audio';
 import { boardDesc } from '../piano/engine';
 import { KEYS, makePiano, type PianoSpec } from '../piano/model';

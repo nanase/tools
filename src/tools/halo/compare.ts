@@ -2,9 +2,10 @@
  * 写真と比べる: 写真を 1 枚選ぶと、撮影したときの光源の高度・画角・向きと、写真から見積もった結晶の組み合わせで
  * 空を計算し、写真の隣に並べる。描画は本体とは別の WebGL2 の画面で、枠を開いている間だけ動かす
  */
-import { $, esc } from '@lib/dom';
-import { reserveHeight } from '@lib/reserve';
-import { store, stored } from '@lib/store';
+
+import { store, stored } from '@lib/page/store';
+import { $, esc } from '@lib/ui/dom';
+import { reserveHeight } from '@lib/ui/reserve';
 import { PHOTOS, type Photo } from './photos';
 import { HaloRenderer } from './render';
 

@@ -4,8 +4,8 @@
  * 並びの長い定義は、先頭と末尾と等間隔の値だけを見る
  */
 import { describe, expect, it } from 'vitest';
-import { formatter, kindOf, resolve, valueList } from '../../src/lib/param-core';
-import type { ParamDef } from '../../src/lib/param-def';
+import { formatter, kindOf, resolve, valueList } from '../../src/lib/ui/param-core';
+import type { ParamDef } from '../../src/lib/ui/param-def';
 import { show, snapPath } from './support';
 
 const loaders = import.meta.glob('../../src/tools/*/params.ts');

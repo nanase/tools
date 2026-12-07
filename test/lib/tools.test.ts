@@ -2,8 +2,8 @@ import { readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { REDIRECTS } from '../../src/data/redirects';
 import { CATS, keys, TOOLS, type ToolId } from '../../src/data/tools';
-import { foldKey } from '../../src/lib/dom';
-import { RELATED_MAX } from '../../src/lib/related';
+import { RELATED_MAX } from '../../src/lib/page/related';
+import { foldKey } from '../../src/lib/ui/dom';
 
 describe('カードの説明', () => {
   /** 半角を 0.5 字に数える（カードでの幅に近づける） */

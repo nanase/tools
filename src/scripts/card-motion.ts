@@ -1,13 +1,13 @@
 /**
  * カードの図柄: マウスを乗せている間（タッチでは指が触れている間）だけ、図柄の時刻を進めて描き直す。
  * 離すと時刻を逆に戻して止まっている絵へ帰る。1 周より長く動かしたときは、1 周で割った余りの分だけ戻す。
- * 図柄の式（lib/card-art.ts）は、初めて乗せたときに読み込む。動きを減らす設定では動かさない
+ * 図柄の式（lib/cards/card-art.ts）は、初めて乗せたときに読み込む。動きを減らす設定では動かさない
  */
-import { perfNow } from '@lib/clock';
-import { $$ } from '@lib/dom';
-import { RM } from '@lib/motion';
+import { perfNow } from '@lib/num/clock';
+import { $$ } from '@lib/ui/dom';
+import { RM } from '@lib/ui/motion';
 
-type Arts = typeof import('@lib/card-art');
+type Arts = typeof import('@lib/cards/card-art');
 
 /** 戻すのにかける最長の時間 [s]。それより短く動かしたときは同じ速さで戻す */
 const BACK = 0.6;
@@ -64,7 +64,7 @@ export function play(svg: SVGSVGElement): void {
     now = perfNow();
   /* 戻している途中なら、その時刻から進め直す */
   live.set(svg, { at: now, t1: m ? (timeOf(m, now) ?? 0) : 0, back: 0 });
-  arts ??= import('@lib/card-art');
+  arts ??= import('@lib/cards/card-art');
   void arts.then((a) => {
     lib = a;
     kick(a.ART);

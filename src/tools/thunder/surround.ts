@@ -1,9 +1,9 @@
 /**
  * 聞き手の周りの響き（DOM に依存しない）: 家・木・建物で散った音が遅れて重なる。
- * 散らばった反射体の間を音が行き来する拡散音場とみなし、部屋の残響と同じフィードバック遅延網（lib/reverb）で作る。
+ * 散らばった反射体の間を音が行き来する拡散音場とみなし、部屋の残響と同じフィードバック遅延網（lib/audio/reverb）で作る。
  * 残響時間・反射体の間隔・響きの大きさは仮の値
  */
-import type { ReverbSpec } from '@lib/reverb';
+import type { ReverbSpec } from '@lib/audio/reverb';
 
 const C_AIR = 343;
 

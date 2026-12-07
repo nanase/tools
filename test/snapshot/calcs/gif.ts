@@ -4,7 +4,7 @@
  * fig・params・track・file-view・lzw-view・client は描画なので対象外
  */
 
-import { mulberry32 } from '../../../src/lib/rng';
+import { mulberry32 } from '../../../src/lib/num/rng';
 import {
   decodeFrame,
   deinterlace,

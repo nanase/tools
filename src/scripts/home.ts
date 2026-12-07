@@ -2,10 +2,11 @@
  * トップの入口: 共通の動き、ツール一覧の絞り込み、一覧とカードの切り替え（一覧はビルド時に HTML で出している）。
  * 一覧では行にマウスを乗せると、その行のカードを横に浮かべて図柄を動かす
  */
-import { $, $$, foldKey } from '@lib/dom';
-import { FADE_IN, fx } from '@lib/motion';
-import { initSite } from '@lib/site';
-import { forget, store } from '@lib/store';
+
+import { initSite } from '@lib/page/site';
+import { forget, store } from '@lib/page/store';
+import { $, $$, foldKey } from '@lib/ui/dom';
+import { FADE_IN, fx } from '@lib/ui/motion';
 import { drop, play } from './card-motion';
 
 initSite();

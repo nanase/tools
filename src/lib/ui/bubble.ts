@@ -5,7 +5,7 @@
  * - 省いた文字（initClip）: 1 行に収めて … で省く要素（CLIP）を指すか押すと、省いているときだけ全文を出す
  * 揺れの決まりは design/page.md の「動いても場所を変えない」
  */
-import { perfNow } from './clock';
+import { perfNow } from '../num/clock';
 import type { MsgKind } from './param';
 
 /** 1 行に収めて … で省く要素。指すか押すと全文を出す */

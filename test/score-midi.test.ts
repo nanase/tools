@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readMidi, tempoSteps } from '../scripts/score-midi';
-import { TempoMap } from '../src/lib/tempo';
+import { TempoMap } from '../src/lib/music/tempo';
 
 describe('MIDI のテンポの変化', () => {
   it('前と同じ比の項と、初めの比 1 の項は除き、同じ時刻の項は後ろのものを残す', () => {

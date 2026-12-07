@@ -2,12 +2,13 @@
  * SPI のページの入口。設定が変わるたびに 1 回の通信を模擬し、その記録を再生位置に合わせて描く。
  * 開いた直後から再生し、終わりで少し止まってから頭へ戻る
  */
-import { Choice } from '@lib/choice';
-import { $ } from '@lib/dom';
-import { RM } from '@lib/motion';
-import { ParamGroup } from '@lib/param';
-import { forget, store, stored } from '@lib/store';
-import { initToolPage } from '@lib/tool-page';
+
+import { forget, store, stored } from '@lib/page/store';
+import { initToolPage } from '@lib/page/tool-page';
+import { Choice } from '@lib/ui/choice';
+import { $ } from '@lib/ui/dom';
+import { RM } from '@lib/ui/motion';
+import { ParamGroup } from '@lib/ui/param';
 import { type Config, DEVS, hex, type Mode, resultOf, type Sim, simulate } from './bus';
 import { COL_W, colHeight, drawBus, drawWhole, drawZoom, readCols, sayColor, wholeAt } from './fig';
 import { PARAMS, type PKey } from './params';

@@ -2,11 +2,12 @@
  * 配線の発熱のページの入口。形（基板・線・経路）ごとに温度の時間変化を計算し、再生位置に合わせて描く。
  * 線と経路は主スレッドで一度に解き、基板はワーカーで解きながら届いた分から再生する
  */
-import { Choice } from '@lib/choice';
-import { $ } from '@lib/dom';
-import { RM } from '@lib/motion';
-import { ParamGroup } from '@lib/param';
-import { initToolPage } from '@lib/tool-page';
+
+import { initToolPage } from '@lib/page/tool-page';
+import { Choice } from '@lib/ui/choice';
+import { $ } from '@lib/ui/dom';
+import { RM } from '@lib/ui/motion';
+import { ParamGroup } from '@lib/ui/param';
 import { BD, type Pattern, T_CAP } from './board';
 import {
   type BoardRec,

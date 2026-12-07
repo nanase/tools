@@ -3,11 +3,11 @@
  * 星の表と星座は public/proper-motion/ から読む（scripts/proper-motion.ts が作る）
  */
 import type { Vec3 } from '@lib/astro/vec';
-import { perfNow } from '@lib/clock';
-import { $, $$, esc } from '@lib/dom';
-import { initFullscreen } from '@lib/fullscreen';
-import { store, stored } from '@lib/store';
-import { initToolPage } from '@lib/tool-page';
+import { perfNow } from '@lib/num/clock';
+import { store, stored } from '@lib/page/store';
+import { initToolPage } from '@lib/page/tool-page';
+import { $, $$, esc } from '@lib/ui/dom';
+import { initFullscreen } from '@lib/ui/fullscreen';
 import { GAL, MW_H, MW_STEP, MW_W, type SkyJson } from './format';
 import { mountHow } from './how';
 import { angDeg, decode, dirAt, fillAt, LY, NOW, poleAt, posAt, type Stars, YMAX, YMIN } from './model';

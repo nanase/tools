@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { readLy } from '../scripts/score-ly';
-import { parse } from '../src/lib/parse';
+import { parse } from '../src/lib/num/parse';
 import { BODY_DEFAULT, makeBody, radiation, yTop } from '../src/tools/violin/body';
 import { bowAngle, levelAngle } from '../src/tools/violin/figure';
 import { LEVELS, levelOf } from '../src/tools/violin/params';

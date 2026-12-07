@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ResetSet } from '../../src/lib/reset';
+import { ResetSet } from '../../src/lib/ui/reset';
 
 /** 既定値 def の項目。clamp で値の範囲を決める（ほかの項目で範囲が決まる行の代わり） */
 function item(v: number, def: number, clamp: (x: number) => number = (x) => x) {

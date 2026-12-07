@@ -3,7 +3,7 @@
  * エネルギー法の振り上げ、離散時間の制御（制御周期・エンコーダの量子化・雑音・速度の推定・入力の飽和）、
  * 整定時間などの測定
  */
-import { gaussOneMinus, mulberry32 } from '@lib/rng';
+import { gaussOneMinus, mulberry32 } from '@lib/num/rng';
 import { acker, type C, eig, lqr, type Mat } from './linalg';
 import { type Drive, driveOf, forceOf, G, impulse, linearize, type Plant, pendEnergy, railStop, rk4 } from './model';
 

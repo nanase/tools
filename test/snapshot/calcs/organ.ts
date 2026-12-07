@@ -6,8 +6,8 @@
  * score.ts の曲のデータ・scores/・client.ts と keys.ts・params.ts（描画と状態）
  */
 
-import type { FilePart } from '../../../src/lib/midi-file';
-import type { Smf } from '../../../src/lib/smf';
+import type { FilePart } from '../../../src/lib/music/midi-file';
+import type { Smf } from '../../../src/lib/music/smf';
 import { CHESTS } from '../../../src/tools/organ/engine';
 import { fileDefaults, fileSong } from '../../../src/tools/organ/file';
 import {

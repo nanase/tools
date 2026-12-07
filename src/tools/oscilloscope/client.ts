@@ -2,14 +2,15 @@
  * オシロスコープの入口: 入力（マイク・ファイル・テスト信号）→ トリガ → 波形・リサジュー・測定。
  * 毎フレーム直近 NB 点を受け取り、トリガの位置を探して表示窓に描く
  */
-import { Choice } from '@lib/choice';
-import { perfNow } from '@lib/clock';
-import { $ } from '@lib/dom';
-import { fmt, fmtR, minus, ro } from '@lib/format';
-import { ParamGroup } from '@lib/param';
-import { DV } from '@lib/scope';
-import { storeToggle } from '@lib/store';
-import { initToolPage } from '@lib/tool-page';
+
+import { perfNow } from '@lib/num/clock';
+import { fmt, fmtR, minus, ro } from '@lib/num/format';
+import { storeToggle } from '@lib/page/store';
+import { initToolPage } from '@lib/page/tool-page';
+import { Choice } from '@lib/ui/choice';
+import { $ } from '@lib/ui/dom';
+import { ParamGroup } from '@lib/ui/param';
+import { DV } from '@lib/ui/scope';
 import { NB } from '../audio/capture';
 import { initInput } from '../audio/input';
 import { corr, dbfs, findTrig, freqOf, phaseDiff, type Slope, stats } from './measure';

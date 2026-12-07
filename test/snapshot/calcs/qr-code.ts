@@ -5,7 +5,7 @@
  * 漢字モードは TextDecoder の Shift_JIS 表に頼る。対象外は draw.ts（Canvas）・view.ts（解説の HTML）・client.ts・params.ts
  */
 
-import { mulberry32 } from '../../../src/lib/rng';
+import { mulberry32 } from '../../../src/lib/num/rng';
 import { decode, parse, readFormat, readVersion } from '../../../src/tools/qr-code/decode';
 import {
   ALNUM,

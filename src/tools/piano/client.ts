@@ -2,20 +2,21 @@
  * ピアノのページの入口: 弦・打鍵・響板・部屋の入力 → ピアノの模型 → 鍵盤と弦の図・計算結果・響板の応答・
  * 音の波形・音。鍵や弦を押すとその鍵を打ち、離すとダンパーが下りる。曲の演奏は先の音を少しずつ予約する
  */
-import { Choice } from '@lib/choice';
-import { perfNow } from '@lib/clock';
-import { $ } from '@lib/dom';
-import { fmt, fmtR, minus, plain, ro } from '@lib/format';
-import { logMap, MidiBox, pedalOn, type Touch, touchOf } from '@lib/midi';
-import { MidiFileBox, NO_PART } from '@lib/midi-file-box';
-import { ParamGroup } from '@lib/param';
-import { autoPause, lookahead } from '@lib/pause';
-import { movePlayStore, outVol, type PlayKey, TEMPO } from '@lib/play';
-import { acoustics, ROOM_OFF_NOTE, reverbSpec, roomOf } from '@lib/reverb';
-import { SW } from '@lib/scope';
-import { store, stored } from '@lib/store';
-import { initToolPage } from '@lib/tool-page';
-import { evenLine, type Line, Transport, tableLine } from '@lib/transport';
+
+import { autoPause, lookahead } from '@lib/audio/pause';
+import { acoustics, ROOM_OFF_NOTE, reverbSpec, roomOf } from '@lib/audio/reverb';
+import { logMap, MidiBox, pedalOn, type Touch, touchOf } from '@lib/music/midi';
+import { MidiFileBox, NO_PART } from '@lib/music/midi-file-box';
+import { movePlayStore, outVol, type PlayKey, TEMPO } from '@lib/music/play';
+import { evenLine, type Line, Transport, tableLine } from '@lib/music/transport';
+import { perfNow } from '@lib/num/clock';
+import { fmt, fmtR, minus, plain, ro } from '@lib/num/format';
+import { store, stored } from '@lib/page/store';
+import { initToolPage } from '@lib/page/tool-page';
+import { Choice } from '@lib/ui/choice';
+import { $ } from '@lib/ui/dom';
+import { ParamGroup } from '@lib/ui/param';
+import { SW } from '@lib/ui/scope';
 import { C, cabs } from '../guitar/body';
 import { barStarts } from '../organ/score';
 import { spectra, toDb } from '../spectrum/fft';
@@ -681,7 +682,7 @@ async function press(k: number, vel?: number): Promise<void> {
   if (!ok) return;
   /*
    * 準備の間に離したときも打ち、すぐダンパーを下ろす。指で押したときは、離すまで AudioContext が動かない
-   * （ブラウザは指の pointerdown を利用者の操作として扱わない。lib/gesture.ts の wakeOnRelease）
+   * （ブラウザは指の pointerdown を利用者の操作として扱わない。lib/audio/gesture.ts の wakeOnRelease）
    */
   const gone = !S.held.has(k);
   /* AudioWorklet を作った直後や、リリースでペダルを離したあとでも、ペダルの状態をそろえる（曲の演奏中は曲のペダル） */

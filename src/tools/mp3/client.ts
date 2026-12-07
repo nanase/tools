@@ -2,14 +2,15 @@
  * MP3 のページの入口。上で音を圧縮して見比べ・聴き比べ、下の「MP3 のしくみ」で工程を追う。
  * エンコードと評価はワーカーで行い、復号はブラウザに任せる（本物の MP3 として読めることも確かめられる）
  */
-import { Choice } from '@lib/choice';
-import { $, $$ } from '@lib/dom';
-import { minus } from '@lib/format';
-import { onPick, pickAct } from '@lib/gesture';
-import { RM } from '@lib/motion';
-import { ParamGroup } from '@lib/param';
-import { handheld } from '@lib/pause';
-import { initToolPage } from '@lib/tool-page';
+
+import { onPick, pickAct } from '@lib/audio/gesture';
+import { handheld } from '@lib/audio/pause';
+import { minus } from '@lib/num/format';
+import { initToolPage } from '@lib/page/tool-page';
+import { Choice } from '@lib/ui/choice';
+import { $, $$ } from '@lib/ui/dom';
+import { RM } from '@lib/ui/motion';
+import { ParamGroup } from '@lib/ui/param';
 import { Deck } from '../pcm/deck';
 import { drawOverview } from '../pcm/fig';
 import { FS, type Stats } from './encoder';

@@ -1,7 +1,7 @@
 /** コード進行のページの既定値と入力の行 */
-import { linList } from '@lib/eseries';
-import { minus } from '@lib/format';
-import type { ParamDef } from '@lib/param-def';
+import { linList } from '@lib/num/eseries';
+import { minus } from '@lib/num/format';
+import type { ParamDef } from '@lib/ui/param-def';
 
 /** 音量の既定値 [dB]（既定のまま鳴らして −26 LUFS に合わせる） */
 export const VOL0 = -18;

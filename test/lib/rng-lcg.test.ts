@@ -13,7 +13,7 @@ import {
   parkMillerStep,
   random,
   setRandomSource,
-} from '../../src/lib/rng';
+} from '../../src/lib/num/rng';
 import { N, SEEDS, same } from './rng-helpers';
 
 /* ---------- 線形合同法 ---------- */

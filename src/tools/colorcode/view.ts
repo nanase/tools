@@ -1,7 +1,7 @@
 /** 抵抗カラーコードの表示の部品（HTML・SVG の文字列。DOM に依存しない） */
-import { BAND_GRADIENTS, COLORS, type ColorKey, cssOf, RESISTOR_BODY } from '@lib/colorcode';
-import { esc } from '@lib/dom';
-import { fmt, parts } from '@lib/format';
+import { BAND_GRADIENTS, COLORS, type ColorKey, cssOf, RESISTOR_BODY } from '@lib/num/colorcode';
+import { fmt, parts } from '@lib/num/format';
+import { esc } from '@lib/ui/dom';
 import {
   type Code,
   devTxt,

@@ -1,5 +1,5 @@
 /** 材質のプリセットと色の変換 */
-import { METALS, type Vec3 } from '@lib/brdf';
+import { METALS, type Vec3 } from '@lib/gfx/brdf';
 
 export function hexToLinear(hex: string): Vec3 {
   const c = (i: number): number => {

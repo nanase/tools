@@ -2,7 +2,7 @@
  * 日時の選択（components/DatePicker.astro の動作）。選ぶとすぐ反映するので、確定の操作はない。
  * 開閉は popover 属性に任せる（枠の外を押す・Esc で閉じる）
  */
-import type { Cal } from './astro/time';
+import type { Cal } from '../astro/time';
 import { addMonths, type DateField, type DateTime, monthCells, setField, stepField } from './date-picker-core';
 import { $, $$ } from './dom';
 

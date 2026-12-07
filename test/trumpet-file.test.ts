@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { FNote } from '../src/lib/midi-file';
-import type { Smf } from '../src/lib/smf';
+import type { FNote } from '../src/lib/music/midi-file';
+import type { Smf } from '../src/lib/music/smf';
 import { fileSong, monophonic, voiceOf } from '../src/tools/trumpet/file';
 import { performPiece } from '../src/tools/trumpet/perform';
 import type { Piece } from '../src/tools/trumpet/score';

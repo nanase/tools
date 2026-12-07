@@ -4,14 +4,15 @@
  * 工程ごとに同じ映像へ載せるもの（段の絵・段の色・左右の比較）を変える。音はエンジンのページのバイクの音を、
  * 速さから決めた回転数で鳴らす。全画面では設定を図の隅の浮かぶ枠へ移す
  */
-import { Choice } from '@lib/choice';
-import { perfNow } from '@lib/clock';
-import { $, $$ } from '@lib/dom';
-import { initFullscreen } from '@lib/fullscreen';
-import { RM } from '@lib/motion';
-import { ParamGroup } from '@lib/param';
-import { handheld } from '@lib/pause';
-import { initToolPage } from '@lib/tool-page';
+
+import { handheld } from '@lib/audio/pause';
+import { perfNow } from '@lib/num/clock';
+import { initToolPage } from '@lib/page/tool-page';
+import { Choice } from '@lib/ui/choice';
+import { $, $$ } from '@lib/ui/dom';
+import { initFullscreen } from '@lib/ui/fullscreen';
+import { RM } from '@lib/ui/motion';
+import { ParamGroup } from '@lib/ui/param';
 import { EngineAudio } from '../engine/audio';
 import { curv, engineAt, speedStep } from './drive';
 import { type Filter, type FilterKind, LEVEL_COLORS, maxReads, NL, TS, usesMip } from './filter';
@@ -412,7 +413,7 @@ sndBtn.addEventListener('click', async () => {
 new ParamGroup<'vol'>([VOL], (v) => {
   audio.vol(v.vol);
 });
-/* スマートフォンで画面が隠れたら音を止める（lib/pause.ts と同じ考え） */
+/* スマートフォンで画面が隠れたら音を止める（lib/audio/pause.ts と同じ考え） */
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && handheld() && S.snd) {
     audio.stop();

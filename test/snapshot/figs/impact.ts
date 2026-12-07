@@ -1,4 +1,4 @@
-import { setPerfSource } from '../../../src/lib/clock';
+import { setPerfSource } from '../../../src/lib/num/clock';
 import {
   bodyView,
   CrossFig,

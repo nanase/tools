@@ -1,5 +1,5 @@
 /** SPI のページの入力の定義 */
-import type { ParamDef } from '@lib/param-def';
+import type { ParamDef } from '@lib/ui/param-def';
 import { DEVS, hex } from './bus';
 import type { IconId } from './icons';
 

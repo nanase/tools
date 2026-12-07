@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { parse } from '../src/lib/parse';
-import { Reverb, reverbSpec, roomOf } from '../src/lib/reverb';
+import { Reverb, reverbSpec, roomOf } from '../src/lib/audio/reverb';
+import { parse } from '../src/lib/num/parse';
 import { admittance, BODY_TYPES, C, makeBody } from '../src/tools/guitar/body';
 import {
   chordName,

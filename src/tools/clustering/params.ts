@@ -1,6 +1,7 @@
 /** クラスタリングのページの数値入力の定義 */
-import type { ParamDef } from '@lib/param-def';
-import type { Unit } from '@lib/parse';
+
+import type { Unit } from '@lib/num/parse';
+import type { ParamDef } from '@lib/ui/param-def';
 
 const num = (
   k: string,

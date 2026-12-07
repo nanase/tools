@@ -5,16 +5,16 @@
 import type { Obs } from '@lib/astro/observer';
 import { calToJd, jdToCal } from '@lib/astro/time';
 import type { Vec3 } from '@lib/astro/vec';
-import { Choice } from '@lib/choice';
-import { epochNow, perfNow } from '@lib/clock';
-import { DatePicker } from '@lib/date-picker';
-import { dateTimeToJd, secOfDay, toDateTime } from '@lib/date-picker-core';
-import { $, esc, norm } from '@lib/dom';
-import { initFullscreen } from '@lib/fullscreen';
-import { ParamGroup } from '@lib/param';
-import { reserveHeight } from '@lib/reserve';
-import { store, stored } from '@lib/store';
-import { initToolPage } from '@lib/tool-page';
+import { epochNow, perfNow } from '@lib/num/clock';
+import { store, stored } from '@lib/page/store';
+import { initToolPage } from '@lib/page/tool-page';
+import { Choice } from '@lib/ui/choice';
+import { DatePicker } from '@lib/ui/date-picker';
+import { dateTimeToJd, secOfDay, toDateTime } from '@lib/ui/date-picker-core';
+import { $, esc, norm } from '@lib/ui/dom';
+import { initFullscreen } from '@lib/ui/fullscreen';
+import { ParamGroup } from '@lib/ui/param';
+import { reserveHeight } from '@lib/ui/reserve';
 import {
   ageAt,
   apsides,

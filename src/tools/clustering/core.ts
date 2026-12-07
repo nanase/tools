@@ -2,7 +2,7 @@
  * クラスタリングの計算と図の間で使う型と共通の処理。計算は手順をコマ（Frame）として記録し、再生で 1 コマずつ図にする。
  * Worker から構造化複製で受け取るので、Run に関数を持たせない
  */
-import { gaussOneMinus, mulberry32 } from '@lib/rng';
+import { gaussOneMinus, mulberry32 } from '@lib/num/rng';
 
 /** 色の番号。0〜7 はクラスタの色、8 以上と INK は画面の線の色、ACC はアクセント色 */
 export const INK = -1;

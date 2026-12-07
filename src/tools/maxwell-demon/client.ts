@@ -2,13 +2,14 @@
  * マクスウェルの悪魔のページの入口。開いた直後から悪魔が動き、毎フレーム計算を進めて図を描き直す。
  * 動きを減らす設定のときは停止した状態で開く
  */
-import { Choice } from '@lib/choice';
-import { $, $$ } from '@lib/dom';
-import { RM } from '@lib/motion';
-import { ParamGroup } from '@lib/param';
-import { reserveHeight } from '@lib/reserve';
-import { storeToggle } from '@lib/store';
-import { initToolPage } from '@lib/tool-page';
+
+import { storeToggle } from '@lib/page/store';
+import { initToolPage } from '@lib/page/tool-page';
+import { Choice } from '@lib/ui/choice';
+import { $, $$ } from '@lib/ui/dom';
+import { RM } from '@lib/ui/motion';
+import { ParamGroup } from '@lib/ui/param';
+import { reserveHeight } from '@lib/ui/reserve';
 import { drawBox, drawLedger, drawTape, drawTemp, fitBox, J_PER_BIT, kelvin, readCols } from './fig';
 import { Gas, type Mode, MS } from './gas';
 import { MODE_HINT, PARAMS, type PKey } from './params';

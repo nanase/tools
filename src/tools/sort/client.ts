@@ -2,15 +2,16 @@
  * ソートのページの入口。データとアルゴリズムの手順を先に記録し、再生で 1 回ずつ棒グラフと音へ出す。
  * 表示は 単独（棒グラフ 1 枚）・比較（最大 9 個を同時に）・一覧（棒グラフと組み合わせの表）の 3 つ
  */
-import { bigO } from '@lib/big-o';
-import { Choice } from '@lib/choice';
-import { perfNow } from '@lib/clock';
-import { $, $$ } from '@lib/dom';
-import { RM } from '@lib/motion';
-import { ParamGroup } from '@lib/param';
-import { autoPause } from '@lib/pause';
-import { store, stored, storeToggle } from '@lib/store';
-import { initToolPage } from '@lib/tool-page';
+
+import { autoPause } from '@lib/audio/pause';
+import { perfNow } from '@lib/num/clock';
+import { store, stored, storeToggle } from '@lib/page/store';
+import { initToolPage } from '@lib/page/tool-page';
+import { bigO } from '@lib/ui/big-o';
+import { Choice } from '@lib/ui/choice';
+import { $, $$ } from '@lib/ui/dom';
+import { RM } from '@lib/ui/motion';
+import { ParamGroup } from '@lib/ui/param';
 import { ALGS, algOf, findAlg } from './algorithms';
 import { type Scale, SortAudio, TONE_MAX, type Wave } from './audio';
 import { type DataKind, DISTS, type Dist, distName, gen, resample } from './data';

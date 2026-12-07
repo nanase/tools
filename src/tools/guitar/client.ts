@@ -2,21 +2,22 @@
  * ギターのページの入口: 弦・弾き方・胴・部屋の入力 → 弦と胴の模型 → 指板の図・計算結果・胴の応答・音の波形・音。
  * 弦を押すと、そのフレットを押さえて弾く。曲の演奏は先の音を少しずつ AudioWorklet へ予約する
  */
-import { Choice } from '@lib/choice';
-import { perfNow } from '@lib/clock';
-import { $, $$, esc } from '@lib/dom';
-import { fmt, fmtR, minus, plain, ro } from '@lib/format';
-import { logMap, MidiBox, touchOf } from '@lib/midi';
-import { MidiFileBox, NO_PART } from '@lib/midi-file-box';
-import { ParamGroup } from '@lib/param';
-import { autoPause, lookahead } from '@lib/pause';
-import { movePlayStore, outVol, type PlayKey, TEMPO } from '@lib/play';
-import { acoustics, ROOM_OFF_NOTE, reverbSpec, roomOf } from '@lib/reverb';
-import { SW } from '@lib/scope';
-import { store, stored } from '@lib/store';
-import { TempoMap } from '@lib/tempo';
-import { initToolPage } from '@lib/tool-page';
-import { evenLine, type Line, Transport } from '@lib/transport';
+
+import { autoPause, lookahead } from '@lib/audio/pause';
+import { acoustics, ROOM_OFF_NOTE, reverbSpec, roomOf } from '@lib/audio/reverb';
+import { logMap, MidiBox, touchOf } from '@lib/music/midi';
+import { MidiFileBox, NO_PART } from '@lib/music/midi-file-box';
+import { movePlayStore, outVol, type PlayKey, TEMPO } from '@lib/music/play';
+import { TempoMap } from '@lib/music/tempo';
+import { evenLine, type Line, Transport } from '@lib/music/transport';
+import { perfNow } from '@lib/num/clock';
+import { fmt, fmtR, minus, plain, ro } from '@lib/num/format';
+import { store, stored } from '@lib/page/store';
+import { initToolPage } from '@lib/page/tool-page';
+import { Choice } from '@lib/ui/choice';
+import { $, $$, esc } from '@lib/ui/dom';
+import { ParamGroup } from '@lib/ui/param';
+import { SW } from '@lib/ui/scope';
 import { spectra, toDb } from '../spectrum/fft';
 import { GuitarAudio } from './audio';
 import { admittance, type BodySpec, bodyTypeOf, C, cabs, makeBody, pressure, rng } from './body';

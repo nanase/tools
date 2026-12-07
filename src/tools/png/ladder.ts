@@ -3,7 +3,7 @@
  * バイトの位置をそろえて縦に積む。バイトに指を乗せると、予測に使う a・b・c と、そのバイトを含む記号の符号を下に出す
  */
 import { bitStr } from '@lib/imgfmt/bits';
-import { reserveHeight } from '@lib/reserve';
+import { reserveHeight } from '@lib/ui/reserve';
 import { paeth } from './filter';
 import {
   bytePixels,

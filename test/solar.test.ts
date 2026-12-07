@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ART } from '../src/lib/card-art';
+import { ART } from '../src/lib/cards/card-art';
 import { diamAt, distance, IDS, type Id, look, MAX_DIAM, nextClosest } from '../src/tools/solar/model';
 import { STEPS } from '../src/tools/solar/steps';
 

@@ -2,14 +2,15 @@
  * PCM のページの入口。上は標本化周波数とビット数を変えて、標本化だけ・量子化だけ・両方の波形とスペクトルと音を確かめる。
  * 下は「PCM のしくみ」（固定の値で 5 つの工程を順に動かす）。音の計算はワーカーで行う
  */
-import { Choice } from '@lib/choice';
-import { $, $$ } from '@lib/dom';
-import { onPick, pickAct } from '@lib/gesture';
-import { RM } from '@lib/motion';
-import { ParamGroup } from '@lib/param';
-import { handheld } from '@lib/pause';
-import { reserveHeight } from '@lib/reserve';
-import { initToolPage } from '@lib/tool-page';
+
+import { onPick, pickAct } from '@lib/audio/gesture';
+import { handheld } from '@lib/audio/pause';
+import { initToolPage } from '@lib/page/tool-page';
+import { Choice } from '@lib/ui/choice';
+import { $, $$ } from '@lib/ui/dom';
+import { RM } from '@lib/ui/motion';
+import { ParamGroup } from '@lib/ui/param';
+import { reserveHeight } from '@lib/ui/reserve';
 import { Recorder } from '../wavelet-denoise/rec';
 import { Deck } from './deck';
 import { COL, drawOverview, drawScope, drawSpec, readCols, trigger } from './fig';

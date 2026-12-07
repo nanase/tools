@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { FNote } from '../src/lib/midi-file';
+import type { FNote } from '../src/lib/music/midi-file';
 import { dynOf, slurs, voicesOf } from '../src/tools/violin/file';
 
 const nt = (t: number, d: number, n: number, v = 80): FNote => ({ t, d, n, v });

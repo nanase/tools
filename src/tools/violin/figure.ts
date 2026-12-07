@@ -3,7 +3,7 @@
  * 楽器の形は図を作るときに 1 回だけ描き、弓・指・弦の振れ・矢印は表示の状態（View）から毎回描き直す。
  * 上から見た図と演奏者の目線の図は、弦を押すとその位置を押さえて弾く（onPress）
  */
-import { esc } from '@lib/dom';
+import { esc } from '@lib/ui/dom';
 import { LEVELS } from './params';
 import { OPEN } from './perform';
 import { HAIR } from './player';

@@ -2,7 +2,7 @@
  * WebGL2 の描画: 浮動小数点のテクスチャを 2 組交互に使ってサンプルの和をため、平均を画面に出す。
  * 画面（表には出さないキャンバス）を区画に分け、区画ごとに別の設定でためる
  */
-import { programReady, startProgram } from '@lib/gl-program';
+import { programReady, startProgram } from '@lib/gfx/gl-program';
 import { type Camera, cross, norm, type PackedScene, sub } from './scene';
 import { DIFF_FRAG, DISPLAY_FRAG, TRACE_FRAG, VERT } from './shader';
 

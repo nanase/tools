@@ -1,5 +1,5 @@
 /** 動作原理と式のうち、今の値を代入した式（ブラウザで書き換える） */
-import { mqty } from '@lib/format';
+import { mqty } from '@lib/num/format';
 import { APPROX, blk, DOT, EQ, frac, MI, mi, mn, mo, PL, par, row, SLASH, sub, sup } from '../biquad/math';
 import { sig } from '../biquad/plot';
 import { ellipKc, type IirOrder } from './analysis';

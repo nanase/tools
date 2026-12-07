@@ -1,12 +1,13 @@
 /**
  * コード進行のページで MIDI ファイルを演奏する: 原曲の音は FMシンセサイザの GM 音源で、バンドは推したコード進行で鳴らす。
- * 2 つを同じ AudioContext の時刻で予約し、テンポの変化（lib/tempo.ts）にも合わせる。
+ * 2 つを同じ AudioContext の時刻で予約し、テンポの変化（lib/music/tempo.ts）にも合わせる。
  * 「原曲」では全パートを鳴らし、「バンド」では解析に使ったパートと打楽器を止めて、解析で外したパート（メロディなど）だけを残す
  */
-import type { FilePart, FNote } from '@lib/midi-file';
-import { lookahead } from '@lib/pause';
-import { CC, OFF, ON, PC, type Smf, type SmfEv } from '@lib/smf';
-import { TempoMap } from '@lib/tempo';
+
+import { lookahead } from '@lib/audio/pause';
+import type { FilePart, FNote } from '@lib/music/midi-file';
+import { CC, OFF, ON, PC, type Smf, type SmfEv } from '@lib/music/smf';
+import { TempoMap } from '@lib/music/tempo';
 import type { SynthAudio } from '../fm-synthesizer/audio';
 import { GM_NAMES } from '../fm-synthesizer/gm';
 import type { CpAudio, NoteEv } from './audio';

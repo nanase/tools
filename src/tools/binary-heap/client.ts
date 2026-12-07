@@ -4,15 +4,15 @@
  * 表示は 単独（1 行）・比較（複数の行を同時に）・一覧（1 行と計算量の表）の 3 つ
  */
 
-import { bigO } from '@lib/big-o';
-import { Choice } from '@lib/choice';
-import { perfNow } from '@lib/clock';
-import { $, $$ } from '@lib/dom';
-import { RM } from '@lib/motion';
-import { ParamGroup } from '@lib/param';
-import { autoPause } from '@lib/pause';
-import { store, stored, storeToggle } from '@lib/store';
-import { initToolPage } from '@lib/tool-page';
+import { autoPause } from '@lib/audio/pause';
+import { perfNow } from '@lib/num/clock';
+import { store, stored, storeToggle } from '@lib/page/store';
+import { initToolPage } from '@lib/page/tool-page';
+import { bigO } from '@lib/ui/big-o';
+import { Choice } from '@lib/ui/choice';
+import { $, $$ } from '@lib/ui/dom';
+import { RM } from '@lib/ui/motion';
+import { ParamGroup } from '@lib/ui/param';
 import type { BarShape } from '../list-queue-stack/model';
 import { SHAPES } from '../list-queue-stack/model';
 import { SortAudio, TONE_MAX } from '../sort/audio';

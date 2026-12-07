@@ -4,7 +4,7 @@
  * client・mech・steps・genText（Canvas に描く文字の見本）は対象外
  */
 import { createHash } from 'node:crypto';
-import { mulberry32 } from '../../../src/lib/rng';
+import { mulberry32 } from '../../../src/lib/num/rng';
 import {
   axis,
   cropImg,

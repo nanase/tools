@@ -1,12 +1,15 @@
 /**
  * 数値入力の行の動作。数値欄そのものがスライダで、左右にドラッグすると値の並び（E 系列・list・lin）を移り、
  * ‹ › と矢印キーで 1 つずつ動く。動かさずに離すか Enter で入力欄に変わり、下に吹き出し（範囲・プリセット・既定値）を出す。
- * 入力中は値を動かさず、Enter か欄の外で確定する。既定値と違う行は印を付け、行末の ↺ で戻す（lib/reset.ts）。
+ * 入力中は値を動かさず、Enter か欄の外で確定する。既定値と違う行は印を付け、行末の ↺ で戻す（lib/ui/reset.ts）。
  * 描画は components/ParamRow.astro
  */
+
+import { type Series, same } from '../num/eseries';
+import { parse } from '../num/parse';
+import { forget, store, stored } from '../page/store';
 import { rowNote } from './bubble';
 import { $, $$, esc } from './dom';
-import { type Series, same } from './eseries';
 import { fx, POP_IN } from './motion';
 import {
   accept,
@@ -29,10 +32,8 @@ import {
   valueList,
 } from './param-core';
 import type { ParamDef, ParamPatch } from './param-def';
-import { parse } from './parse';
 import { bindRepeat } from './repeat';
 import { addRow, mark } from './reset';
-import { forget, store, stored } from './store';
 
 export type MsgKind = '' | 'pv' | 'er';
 
@@ -482,7 +483,7 @@ class Param {
 /**
  * 入力の行のまとまり。E 系列の切替を共有し、値が確定するたびに onChange を呼ぶ。
  * 行は id="p-{k}" で探すので、複数の .ptab・枠に分かれていてよい。
- * 確定した値と E 系列はブラウザに保存し（lib/store.ts）、開き直したときに戻す。既定値（定義の v）に戻した項目は保存から消す
+ * 確定した値と E 系列はブラウザに保存し（lib/page/store.ts）、開き直したときに戻す。既定値（定義の v）に戻した項目は保存から消す
  */
 export class ParamGroup<K extends string = string> {
   series: Series = 12;

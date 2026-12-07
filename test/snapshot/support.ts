@@ -3,7 +3,7 @@
  *
  * - 数値は桁を丸めて文字にする（下の SIG・PX）
  * - Canvas 2D の呼び出しは Recorder で記録し、件数とハッシュで固定する
- * - 乱数と時刻は lib/rng.ts・lib/clock.ts の差し替え口で固定する（pin）
+ * - 乱数と時刻は lib/num/rng.ts・lib/num/clock.ts の差し替え口で固定する（pin）
  * - DOM の代わりに、描画に要るだけの最小の偽物を globalThis に置く（installDom）
  *
  * スナップショットの置き場所は test/snapshot/__file_snapshots__/ の 1 か所（params・fig・calc の下）
@@ -12,8 +12,8 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { vi } from 'vitest';
-import { setEpochSource, setPerfSource } from '../../src/lib/clock';
-import { mulberry32, setRandomSource } from '../../src/lib/rng';
+import { setEpochSource, setPerfSource } from '../../src/lib/num/clock';
+import { mulberry32, setRandomSource } from '../../src/lib/num/rng';
 
 /**
  * 数値を丸める有効桁。9 桁にしてある。

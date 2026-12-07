@@ -1,6 +1,6 @@
 /**
  * 楽器のページの位置の欄（.tp-trk）と同じ形のスライダ。押すかドラッグでその値へ移り、矢印キーで 1 つずつ動かす。
- * 小節と曲に結びついた lib/transport.ts の代わりに、0〜max の整数だけを扱う
+ * 小節と曲に結びついた lib/music/transport.ts の代わりに、0〜max の整数だけを扱う
  */
 export class Track {
   private v = 0;

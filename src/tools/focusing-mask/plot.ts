@@ -1,7 +1,7 @@
 /**
  * ピントの目盛り・グラフ・横から見た光の通り道（SVG の文字列、DOM に依存しない）
  */
-import { minus } from '@lib/format';
+import { minus } from '@lib/num/format';
 
 const f1 = (v: number) => String(Math.round(v * 10) / 10);
 /** 符号つきの整数（+100、−50、0） */

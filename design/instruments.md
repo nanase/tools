@@ -158,7 +158,7 @@
 - ファイルの読み込み（SMF のフォーマット 0・1 と RMI）は、FMシンセサイザの `smf.ts` を `src/lib/` へ移して共有する
   - 出来事にトラックの番号を足し、トラック名（メタイベント 0x03）も読む。FMシンセサイザの動きは変えない
   - トラック名は UTF-8 として読み、読めなければ Shift_JIS として読む
-- パートと音域の移し方は `src/lib/midi-file.ts`、画面は `src/lib/midi-file-box.ts` と `components/MidiFileParts.astro`、ページごとの直し方は `src/tools/<id>/file.ts` にある
+- パートと音域の移し方は `src/lib/music/midi-file.ts`、画面は `src/lib/music/midi-file-box.ts` と `components/MidiFileParts.astro`、ページごとの直し方は `src/tools/<id>/file.ts` にある
 - ヴァイオリンの Worker へは、曲の id でなく曲そのもの（`Piece`）を送る。ファイルの曲は id から引けないため
 - ファイルはサーバに送らず、ブラウザの中で読む
 - 曲の一覧の「開く…」・パートの一覧・音域の図・オクターブの移し方は、ページをまたいで共有する。ページに置くのは `PieceData` へ直す処理だけにする

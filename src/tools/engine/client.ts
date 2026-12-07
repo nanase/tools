@@ -2,12 +2,13 @@
  * エンジンのページ。音は AudioWorklet（worklet.ts）の EngineSim、図は主スレッドのもう 1 つの EngineSim
  * （音と同じ回転数とスロットルで回転数を保ち、スローのときはゆっくり進める）で描く。全開のトルクの曲線は Worker で求める
  */
-import { Choice } from '@lib/choice';
-import { $ } from '@lib/dom';
-import { activates } from '@lib/gesture';
-import { ParamGroup } from '@lib/param';
-import { DV, SW } from '@lib/scope';
-import { initToolPage } from '@lib/tool-page';
+
+import { activates } from '@lib/audio/gesture';
+import { initToolPage } from '@lib/page/tool-page';
+import { Choice } from '@lib/ui/choice';
+import { $ } from '@lib/ui/dom';
+import { ParamGroup } from '@lib/ui/param';
+import { DV, SW } from '@lib/ui/scope';
 import { EngineAudio } from './audio';
 import { EngineSim } from './engine';
 import { EngineFigure, PIPE_N } from './figure';
@@ -287,7 +288,7 @@ thr.addEventListener('pointerdown', (e) => {
 thr.addEventListener('pointermove', (e) => {
   if (held && thr.hasPointerCapture(e.pointerId)) press(at(e));
 });
-/* 指で押したときは、離したときにエンジンを掛ける（lib/gesture.ts） */
+/* 指で押したときは、離したときにエンジンを掛ける（lib/audio/gesture.ts） */
 thr.addEventListener('pointerup', (e) => {
   release();
   void autoRun(e);

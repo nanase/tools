@@ -1,5 +1,5 @@
 /** キャンバスの図: 発振する範囲（2 つの値の平面を状態で塗る）と、共振の鋭さ（水晶の電流の周波数特性と Q） */
-import { fmt } from '@lib/format';
+import { fmt } from '@lib/num/format';
 import type { Crystal } from './crystals';
 import { admittance, CS, type Parts, type Result, type State, solve } from './model';
 

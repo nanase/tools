@@ -2,7 +2,7 @@
  * 試しの信号（DOM に依存しない）。区間 [0, 1) を n 点で標本化する。
  * Blocks・Bumps・HeaviSine・Doppler は Donoho・Johnstone（1994）の 4 つ（WaveLab の MakeSignal と同じ値）
  */
-import { gaussRetry, mulberry32 } from '@lib/rng';
+import { gaussRetry, mulberry32 } from '@lib/num/rng';
 
 export type Sig = 'doppler' | 'blocks' | 'bumps' | 'heavisine' | 'chirp' | 'click';
 export const SIGS: readonly (readonly [Sig, string])[] = [

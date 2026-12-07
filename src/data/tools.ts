@@ -1,7 +1,7 @@
 /** ツール一覧（ビルド時だけ使い、ブラウザへは送らない）。公開中のツールの id はページのパス（/tools/<id>/）を兼ねる */
 
-import type { ArtKey } from '@lib/card-art';
-import { foldKey } from '@lib/dom';
+import type { ArtKey } from '@lib/cards/card-art';
+import { foldKey } from '@lib/ui/dom';
 
 export const CATS = [
   '電子回路',
@@ -38,7 +38,7 @@ interface ToolDef {
    * 手法名の列挙と操作の説明は入れない。検索に効かせたい語は k へ入れる
    */
   d: string;
-  /** カードの図柄（lib/card-art.ts の ART のキー） */
+  /** カードの図柄（lib/cards/card-art.ts の ART のキー） */
   ic: ArtKey;
   /** 関連ツールの id（関連の強い順。ページの下に PC で 4 件、スマホで 3 件出る） */
   r: readonly string[];

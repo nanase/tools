@@ -1,4 +1,4 @@
-import type { ParamDef } from '@lib/param-def';
+import type { ParamDef } from '@lib/ui/param-def';
 
 export type Key = 'kp' | 'ki' | 'kd' | 'x0' | 'r' | 'v0' | 'w' | 'c' | 'al';
 type Def = ParamDef & { k: Key };

@@ -2,7 +2,7 @@
  * 道路を走る映像の決まり: 道の寸法・カメラ・道の曲がり・木の並び・速さの変わり方・エンジンの回転数。
  * DOM に依存しない（描画とテストで使う）
  */
-import { lcgAnsiC31Step } from '@lib/rng';
+import { lcgAnsiC31Step } from '@lib/num/rng';
 import { JA65 } from '../engine/spec';
 
 /** 道路のテクスチャ 1 枚が覆う横幅と長さ [m]。横は端で止め、縦はくり返す */

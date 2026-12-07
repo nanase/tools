@@ -2,13 +2,14 @@
  * QR コードのページの入口: 入力 → 符号化（encode.ts）→ QR コードの構造（段ごとの図・符号語の表・説明）・計算結果・マスクの比較。
  * 誤り訂正実験では図をなぞってしみやこすれを付け、そのたびに復号（decode.ts）して読み取り結果を出す
  */
-import { Choice } from '@lib/choice';
-import { $, $$, esc } from '@lib/dom';
-import { ParamGroup } from '@lib/param';
-import { addRow, mark } from '@lib/reset';
-import { random } from '@lib/rng';
-import { forget, store, stored } from '@lib/store';
-import { initToolPage } from '@lib/tool-page';
+
+import { random } from '@lib/num/rng';
+import { forget, store, stored } from '@lib/page/store';
+import { initToolPage } from '@lib/page/tool-page';
+import { Choice } from '@lib/ui/choice';
+import { $, $$, esc } from '@lib/ui/dom';
+import { ParamGroup } from '@lib/ui/param';
+import { addRow, mark } from '@lib/ui/reset';
 import { type Decoded, decode } from './decode';
 import { type Cat, catOf, cwEdges, drawMap, drawMask, drawPlain, QZ, STAGE } from './draw';
 import { capBits, ccBits, type Encoded, type EncodeError, encode, MODE_NAME, type Mode } from './encode';

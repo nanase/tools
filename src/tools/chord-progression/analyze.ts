@@ -4,7 +4,7 @@
  * 和音は小節（4 拍以上の偶数拍の小節は半分ずつ）ごとに、鳴っている音名の量と和音の型を比べる。
  * 根音に低い音があれば加点し、調の中の和音にも少し加点する。和音が変わるたびに罰点を付けて最もよい並びを選ぶ
  */
-import type { FNote } from '@lib/midi-file';
+import type { FNote } from '@lib/music/midi-file';
 import { nearestPlace, newId, type Place, type SChord } from './song';
 import { inKey, type Key, md, QUALS, type Qual } from './theory';
 

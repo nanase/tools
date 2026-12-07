@@ -1,13 +1,13 @@
 /** 抵抗カラーコードの入口: 抵抗値 ↔ 色帯 → 結果・E 系列・代入式 */
-import { COLORS, type ColorKey } from '@lib/colorcode';
-import { $, $$ } from '@lib/dom';
-import type { Series } from '@lib/eseries';
-import { fmt, ro } from '@lib/format';
-import { ParamGroup } from '@lib/param';
-import { reserveHeight } from '@lib/reserve';
-import { addRow } from '@lib/reset';
-import { store, stored } from '@lib/store';
-import { initToolPage } from '@lib/tool-page';
+import { COLORS, type ColorKey } from '@lib/num/colorcode';
+import type { Series } from '@lib/num/eseries';
+import { fmt, ro } from '@lib/num/format';
+import { store, stored } from '@lib/page/store';
+import { initToolPage } from '@lib/page/tool-page';
+import { $, $$ } from '@lib/ui/dom';
+import { ParamGroup } from '@lib/ui/param';
+import { reserveHeight } from '@lib/ui/reserve';
+import { addRow } from '@lib/ui/reset';
 import {
   BAND_COUNTS,
   type Bands,

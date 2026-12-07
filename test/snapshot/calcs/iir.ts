@@ -4,7 +4,7 @@
  * math（biquad の式の組み立て）・params・theory・client は対象外
  */
 
-import { mulberry32 } from '../../../src/lib/rng';
+import { mulberry32 } from '../../../src/lib/num/rng';
 import {
   A3,
   analogToProto,

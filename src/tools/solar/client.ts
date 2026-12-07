@@ -3,16 +3,16 @@
  */
 import { jdOfDate, jdToCal } from '@lib/astro/time';
 import type { Vec3 } from '@lib/astro/vec';
-import { Choice } from '@lib/choice';
-import { nowDate, perfNow } from '@lib/clock';
-import { DatePicker } from '@lib/date-picker';
-import { addMonths, dateTimeToJd, toDateTime } from '@lib/date-picker-core';
-import { $, $$ } from '@lib/dom';
-import { RM } from '@lib/motion';
+import { nowDate, perfNow } from '@lib/num/clock';
+import { initToolPage } from '@lib/page/tool-page';
 import { cmFromNodeOfDate, subPoint } from '@lib/planet/ephem';
 import { PlanetRenderer, type PlanetU } from '@lib/planet/render';
 import { planetUniforms } from '@lib/planet/view';
-import { initToolPage } from '@lib/tool-page';
+import { Choice } from '@lib/ui/choice';
+import { DatePicker } from '@lib/ui/date-picker';
+import { addMonths, dateTimeToJd, toDateTime } from '@lib/ui/date-picker-core';
+import { $, $$ } from '@lib/ui/dom';
+import { RM } from '@lib/ui/motion';
 import { grsL2, MAPS } from '../jupiter/grs';
 import { w2 } from '../jupiter/model';
 import { R0, R1, RING_N, ringSurge } from '../saturn/rings';

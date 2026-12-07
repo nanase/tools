@@ -1,5 +1,5 @@
 /** サイフォンのページの入力の定義。例ごとに使う行だけを見せる（scenes.ts の rows） */
-import type { ParamDef } from '@lib/param-def';
+import type { ParamDef } from '@lib/ui/param-def';
 import type { PKey } from './scenes';
 
 const sig = (v: number, s: number) => String(Number(v.toPrecision(s)));

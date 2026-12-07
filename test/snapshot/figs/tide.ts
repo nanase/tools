@@ -1,7 +1,7 @@
 /*
  * 写真（loadTex）は new Image を使うので呼ばない。読み込みが終わらない前提の、1 色の円の分岐を固定する
  */
-import { epochNow } from '../../../src/lib/clock';
+import { epochNow } from '../../../src/lib/num/clock';
 import {
   drawGraph,
   drawSky,

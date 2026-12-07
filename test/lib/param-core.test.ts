@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { eList, pow2List } from '../../src/lib/eseries';
-import { plain } from '../../src/lib/format';
+import { eList, pow2List } from '../../src/lib/num/eseries';
+import { plain } from '../../src/lib/num/format';
 import {
   accept,
   badText,
@@ -22,8 +22,8 @@ import {
   stepValue,
   titleText,
   valueList,
-} from '../../src/lib/param-core';
-import type { ParamDef } from '../../src/lib/param-def';
+} from '../../src/lib/ui/param-core';
+import type { ParamDef } from '../../src/lib/ui/param-def';
 import { PARAMS } from '../../src/tools/timer555/params';
 
 const byK = (k: string) => {

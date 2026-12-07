@@ -3,7 +3,7 @@
  * 点像の畳み込みで、点像は視野のどこでも同じとみなす。光源は空の上の角度で置き、カメラの画素 s 個ずつを
  * 1 画素にまとめた格子（以下「格子」）で標本にして、FFT で畳み込む
  */
-import { mulberry32 } from '@lib/rng';
+import { mulberry32 } from '@lib/num/rng';
 import { fft2d } from './fft2';
 
 /** 星 1 つ: 位置（rad、光軸から。y は下が正）、明るさ（主星を 1）、色温度（K） */

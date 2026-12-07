@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AirFilter, absorption, airPole, airPoleDb, exactMid, soundSpeed } from '../../src/lib/air';
+import { AirFilter, absorption, airPole, airPoleDb, exactMid, soundSpeed } from '../../src/lib/audio/air';
 
 describe('空気の吸収（ISO 9613-1）', () => {
   it('10 °C・70 % のオクターブの値が、以前の ISO 9613-2 の表（0.1・0.4・1・1.9・3.7・9.7・32.8・117 dB/km）と合う', () => {

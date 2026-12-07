@@ -3,7 +3,7 @@
  * 画像は決まった式で作った 16×16 と 24×16。fig・params・worker・theory・sample（描画）は対象外
  */
 
-import { mulberry32 } from '../../../src/lib/rng';
+import { mulberry32 } from '../../../src/lib/num/rng';
 import { BitReader, BitWriter, ByteWriter } from '../../../src/tools/jpeg/bits';
 import { blockInfo, compBlock } from '../../../src/tools/jpeg/block';
 import { downsample, planesToRgba, rgbToYcc, toYccPlanes, upsample, yccToRgb } from '../../../src/tools/jpeg/color';

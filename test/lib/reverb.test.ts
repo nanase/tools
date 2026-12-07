@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { acoustics, Reverb, ROOMS, reverbSpec, roomOf, shelf } from '../../src/lib/reverb';
+import { acoustics, Reverb, ROOMS, reverbSpec, roomOf, shelf } from '../../src/lib/audio/reverb';
 
 const FS = 48000;
 /** 左右に単位インパルスを入れたときの残響音（直接音を除く） */

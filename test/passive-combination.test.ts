@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { eList } from '../src/lib/eseries';
+import { eList } from '../src/lib/num/eseries';
 import { circuitSvg } from '../src/tools/passive-combination/circuit';
 import { bands, cand, codeOf, errTxt, expr, flat, GOLD, SILVER, usable } from '../src/tools/passive-combination/model';
 import { numDef } from '../src/tools/passive-combination/params';

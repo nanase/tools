@@ -2,15 +2,16 @@
  * 極と零点のページの入口: 点の配置（ドラッグ・数値・プリセット）→ 特性と係数の計算 →
  * z 平面・周波数特性・距離と角度・インパルス応答・計算結果・係数、試聴（AudioWorklet）
  */
-import { Choice } from '@lib/choice';
-import { $ } from '@lib/dom';
-import { fmt, fmtR, minus, parts, ro } from '@lib/format';
-import { onPick, pickAct } from '@lib/gesture';
-import { ParamGroup } from '@lib/param';
-import { reserveHeight } from '@lib/reserve';
-import { DV, SH, SW } from '@lib/scope';
-import { store, stored, storeToggle } from '@lib/store';
-import { initToolPage } from '@lib/tool-page';
+
+import { onPick, pickAct } from '@lib/audio/gesture';
+import { fmt, fmtR, minus, parts, ro } from '@lib/num/format';
+import { store, stored, storeToggle } from '@lib/page/store';
+import { initToolPage } from '@lib/page/tool-page';
+import { Choice } from '@lib/ui/choice';
+import { $ } from '@lib/ui/dom';
+import { ParamGroup } from '@lib/ui/param';
+import { reserveHeight } from '@lib/ui/reserve';
+import { DV, SH, SW } from '@lib/ui/scope';
 import { fixed, IH, type ImpPlot, impPlot, LV_HOT, lvX, sig } from '../biquad/plot';
 import { PzAudio } from './audio';
 import { geoMath, sosMath, tfMath } from './math';

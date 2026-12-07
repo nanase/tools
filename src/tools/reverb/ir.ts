@@ -6,8 +6,8 @@
  * 帯域ごとの列は、和が 1 になる周波数の重みで分けて足す（帯域がすべて同じなら、元のインパルス列そのもの）。
  * 解析: Schroeder の逆向き積分で減衰曲線を出し、EDT・T20・T30・C80・D50 を求める（ISO 3382-1 の定義）
  */
-import { Reverb } from '@lib/reverb';
-import { gaussEps300, mulberry32 } from '@lib/rng';
+import { Reverb } from '@lib/audio/reverb';
+import { gaussEps300, mulberry32 } from '@lib/num/rng';
 import { fft, type Plan, plan } from '../spectrum/fft';
 import { type Images, images } from './image';
 import { acoustics, BANDS, C0, dist, NB, type Room } from './room';
@@ -499,7 +499,7 @@ export function convolve(x: ArrayLike<number>, h: ArrayLike<number>): Float64Arr
 /* ---------- 楽器のページの残響 ---------- */
 
 /**
- * 同じ部屋の値で、楽器のページの残響（lib/reverb.ts のフィードバック遅延網）のインパルス応答を作る（左右）。
+ * 同じ部屋の値で、楽器のページの残響（lib/audio/reverb.ts のフィードバック遅延網）のインパルス応答を作る（左右）。
  * 残響時間は 500 Hz と 4 kHz の Eyring、直接音と残響音の比は聞き手の距離 ÷ 臨界距離、初期反射までは平均自由行程の半分。
  * 部屋の形も音源と聞き手の位置も使わないので、初期反射は出ない。直接音は時刻 0
  */

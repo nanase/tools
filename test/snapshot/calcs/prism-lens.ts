@@ -3,7 +3,7 @@
  * 光線は種付きの乱数で出し、場面ごとに数千本を追って区間の数・強さ・スクリーンに当たった位置で固定する。
  * 部品の id は作った順で変わるので出力から外す。ctxbar・render・params・icons・steps は対象外
  */
-import { mulberry32 } from '../../../src/lib/rng';
+import { mulberry32 } from '../../../src/lib/num/rng';
 import { cssOf, enc, LUT, MEAN, mono, spec, weight } from '../../../src/tools/prism-lens/color';
 import {
   buildEdges,

@@ -25,7 +25,7 @@ async function open(saved?: string) {
   vi.stubGlobal('localStorage', ls);
   vi.stubGlobal('addEventListener', vi.fn());
   vi.resetModules();
-  const m = await import('../../src/lib/store');
+  const m = await import('../../src/lib/page/store');
   const read = () => {
     const s = ls.getItem(KEY);
     return s == null ? null : JSON.parse(s);

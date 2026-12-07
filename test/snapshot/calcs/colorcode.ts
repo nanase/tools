@@ -3,7 +3,7 @@
  * 色帯は 4・5・6 本帯と、範囲の端・丸めの要る値・表せない値。
  * client.ts・params.ts（入力の定義）は対象外
  */
-import { COLORS, type ColorKey } from '../../../src/lib/colorcode';
+import { COLORS, type ColorKey } from '../../../src/lib/num/colorcode';
 import {
   BAND_COUNTS,
   type Bands,

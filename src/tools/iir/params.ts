@@ -1,7 +1,7 @@
 /** IIR フィルタの入力の定義（近似・応答・設計の方法の選択肢と、数値の行） */
-import { linList, nextOf, pow2List, prevOf } from '@lib/eseries';
-import { fmt, minus, parts, plain } from '@lib/format';
-import type { ParamDef, ParamFormat, ParamPatch } from '@lib/param-def';
+import { linList, nextOf, pow2List, prevOf } from '@lib/num/eseries';
+import { fmt, minus, parts, plain } from '@lib/num/format';
+import type { ParamDef, ParamFormat, ParamPatch } from '@lib/ui/param-def';
 import type { Kind, Resp } from './analog';
 import type { Mode } from './design';
 

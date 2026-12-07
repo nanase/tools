@@ -4,7 +4,7 @@
  * terrain（地形の反響の応答とたたみ込み）・surround（周りの響きの設定）。
  * audio・worker（Web Audio とスレッド）・client・fig・params は対象外
  */
-import { AIR0 } from '../../../src/lib/air';
+import { AIR0 } from '../../../src/lib/audio/air';
 import {
   type Branch,
   branchLength,

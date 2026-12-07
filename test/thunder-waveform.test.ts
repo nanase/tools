@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { absorption } from '../src/lib/air';
+import { absorption } from '../src/lib/audio/air';
 import { CH0, makeChannel } from '../src/tools/thunder/channel';
 import type { Elements } from '../src/tools/thunder/path';
 import { elements, firstArrival, SCENE0 } from '../src/tools/thunder/path';

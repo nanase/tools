@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { wavePath } from '../../src/lib/logo';
+import { wavePath } from '../../src/lib/page/logo';
 
 const edges = (d: string) => [...d.matchAll(/H([\d.]+)V/g)].map((m) => +m[1]);
 

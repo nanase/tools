@@ -1,5 +1,5 @@
 /** リレーで作る論理回路の図（展開接続図・入力の行・タイミングチャート・しくみの小さな図） */
-import { esc } from '@lib/dom';
+import { esc } from '@lib/ui/dom';
 import { type Def, lbOf } from './circuits';
 import { type Circuit, type Contacts, IN_COL, IN_ROW, type Pt, RELAY_BOX } from './net';
 

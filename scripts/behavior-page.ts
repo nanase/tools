@@ -40,7 +40,7 @@ export function prelude(
   observers: (frame: number) => void,
   fakeAudio: (g: typeof globalThis, log: string[]) => void,
 ): void {
-  /* 乱数: mulberry32。lib/rng.ts の random も読み込み時に Math.random を拾うので、これで決まる */
+  /* 乱数: mulberry32。lib/num/rng.ts の random も読み込み時に Math.random を拾うので、これで決まる */
   let s = cfg.seed >>> 0;
   Math.random = () => {
     s = (s + 0x6d2b79f5) >>> 0;
@@ -174,7 +174,7 @@ export function prelude(
  * setTimeout・setInterval は預かり、期限の早いもの（同じなら先に仕掛けたもの）から 1 つずつ、ブラウザの
  * setTimeout(0) のタスクで呼ぶ。呼ぶ前に時計をその期限へ進める。時計は scripts/behavior.ts が __behaviorUntil で
  * 渡した時刻までしか進まず、そこに届くと止まる（読み込みの間は 0 のまま）。
- * performance.now と Date.now はこの時計から作る（prelude）。lib/clock.ts の perfNow・epochNow も読み込み時にこれを拾う
+ * performance.now と Date.now はこの時計から作る（prelude）。lib/num/clock.ts の perfNow・epochNow も読み込み時にこれを拾う
  */
 export function pageClock(w: Window & typeof globalThis): () => number {
   let now = 0,
@@ -855,7 +855,7 @@ export function derive(key: string, dir: 1 | -1, times: number): string | null {
       if (to && !to.disabled) to.click();
     }
   }
-  /* lib/store.ts は少し待ってまとめて書く。ページを離れるときの書き込みを呼んで、今すぐ書かせる */
+  /* lib/page/store.ts は少し待ってまとめて書く。ページを離れるときの書き込みを呼んで、今すぐ書かせる */
   dispatchEvent(new Event('pagehide'));
   return localStorage.getItem(key);
 }

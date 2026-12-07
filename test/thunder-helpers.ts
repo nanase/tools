@@ -1,4 +1,4 @@
-import { soundSpeed } from '../src/lib/air';
+import { soundSpeed } from '../src/lib/audio/air';
 import type { Branch } from '../src/tools/thunder/channel';
 import { SCENE0, type Scene } from '../src/tools/thunder/path';
 

@@ -1,7 +1,7 @@
 /** カウンタと分周のページの入力の定義（速さ・音量） */
-import { linList, pow2List } from '@lib/eseries';
-import { minus } from '@lib/format';
-import type { ParamDef } from '@lib/param-def';
+import { linList, pow2List } from '@lib/num/eseries';
+import { minus } from '@lib/num/format';
+import type { ParamDef } from '@lib/ui/param-def';
 import { fmtSpeed, SP_MAX, SP_MIN } from './model';
 
 export type Key = 'sp' | 'vol';

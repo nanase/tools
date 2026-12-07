@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { TOOLS } from '../../src/data/tools';
-import { ART, type ArtKey, artAt, LOOP } from '../../src/lib/card-art';
+import { ART, type ArtKey, artAt, LOOP } from '../../src/lib/cards/card-art';
 
 describe('カードの図柄', () => {
   it('どのツールにも図柄がある', () => {
@@ -13,7 +13,7 @@ describe('カードの図柄', () => {
   });
 
   it('1 周進めると同じ絵に戻る', () => {
-    /* JJY とノイズは 1 周を短く区切っている（lib/card-art.ts の LOOP） */
+    /* JJY とノイズは 1 周を短く区切っている（lib/cards/card-art.ts の LOOP） */
     const STEP = new Set(['jjy', 'nz']);
     /* 破線のずらしは、模様 1 つ分ずれても同じ絵 */
     const dash = (s: string): string =>

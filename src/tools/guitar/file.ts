@@ -2,7 +2,7 @@
  * 手持ちの MIDI ファイルを、ギターで弾く音符に直す（DOM に依存しない）。
  * 選んだパートをまとめて音域へ寄せ、弦とフレットは曲と同じ自動の運指（score.ts の finger）で決める
  */
-import { type FilePart, fold } from '@lib/midi-file';
+import { type FilePart, fold } from '@lib/music/midi-file';
 import type { Note } from './score';
 
 /** 弦は 6 本なので、同時に鳴らせるのは 6 音まで */

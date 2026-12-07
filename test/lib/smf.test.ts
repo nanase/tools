@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BEND, barStarts, CC, OFF, ON, PC, parseSmf, SmfError } from '../../src/lib/smf';
+import { BEND, barStarts, CC, OFF, ON, PC, parseSmf, SmfError } from '../../src/lib/music/smf';
 import { smfBytes } from '../smf-bytes';
 
 describe('MIDI ファイル', () => {

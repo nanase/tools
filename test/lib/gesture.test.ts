@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { activates, onPick, pickAct, wakeOnRelease } from '../../src/lib/gesture';
+import { activates, onPick, pickAct, wakeOnRelease } from '../../src/lib/audio/gesture';
 
 const ev = (type: string, more: { pointerType?: string; key?: string; isTrusted?: boolean } = {}) => ({
   isTrusted: true,

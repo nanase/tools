@@ -1,5 +1,5 @@
 /** 「しくみ」の小さな図（ビルド時に SVG にする）。上から見た頭は左耳を青、右耳を黄で描く */
-import type { HowStep } from '@lib/how';
+import type { HowStep } from '@lib/ui/how';
 
 const svg = (body: string) => `<svg class="sa-mini" viewBox="0 0 200 110" aria-hidden="true">${body}</svg>`;
 const r1 = (v: number) => Math.round(v * 10) / 10;

@@ -2,14 +2,15 @@
  * 分岐図のページの入口: 入力（写像・r・初めの値）→ クモの巣図・分岐図・時系列・リアプノフ指数・計算結果・Feigenbaum の表。
  * r は分岐図とリアプノフ指数の上のドラッグ、数値の行、掃引の再生のどれからでも変わり、4 面と音が同じ r を使う
  */
-import { Choice } from '@lib/choice';
-import { perfNow } from '@lib/clock';
-import { $, $$ } from '@lib/dom';
-import { minus } from '@lib/format';
-import { ParamGroup } from '@lib/param';
-import { handheld } from '@lib/pause';
-import { reserveHeight } from '@lib/reserve';
-import { initToolPage } from '@lib/tool-page';
+
+import { handheld } from '@lib/audio/pause';
+import { perfNow } from '@lib/num/clock';
+import { minus } from '@lib/num/format';
+import { initToolPage } from '@lib/page/tool-page';
+import { Choice } from '@lib/ui/choice';
+import { $, $$ } from '@lib/ui/dom';
+import { ParamGroup } from '@lib/ui/param';
+import { reserveHeight } from '@lib/ui/reserve';
 import { MapAudio } from './audio';
 import { BifFig, type BifState, type Col, drawCob, drawTs, LyFig, lamAt, readCol } from './fig';
 import { ALPHA, type Cascade, cascade, DELTA, MAPS, type MapId, period } from './map';
@@ -541,7 +542,7 @@ async function setSound(on: boolean): Promise<void> {
   if (on && !ok) await audio.set(false);
 }
 playBtn.addEventListener('click', () => void setSound(!audio.on));
-/* スマートフォンとタブレットでは、画面が隠れたら止める（lib/pause.ts の理由と同じ） */
+/* スマートフォンとタブレットでは、画面が隠れたら止める（lib/audio/pause.ts の理由と同じ） */
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && handheld() && audio.on) void setSound(false);
 });

@@ -2,9 +2,10 @@
  * オシロスコープ風の表示窓（10 × 6 div）。
  * 目盛りの SVG はビルド時に .astro で出し、波形と軸の数値はブラウザで描く。
  */
+
+import { fmt } from '../num/format';
+import { storeToggle } from '../page/store';
 import { $ } from './dom';
-import { fmt } from './format';
-import { storeToggle } from './store';
 
 export const SW = 400,
   SH = 240,

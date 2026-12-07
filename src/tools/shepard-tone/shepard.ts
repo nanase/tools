@@ -3,7 +3,7 @@
  * 音の高さはすべて A0（27.5 Hz）からのオクターブ数 x で表す。
  * 倍音の音量も倍音自身の高さで決めるので、どの音色でも山の両端で音量 0 のまま出入りする
  */
-import { lcgNr } from '@lib/rng';
+import { lcgNr } from '@lib/num/rng';
 
 /** 図と音の高さの基準 [Hz] */
 export const F_MIN = 27.5;

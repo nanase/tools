@@ -2,7 +2,7 @@
  * 図の計算（DOM に依存しない）: 時間波形の表示窓（横 1 s/div で流れる、縦は値に合わせる）と、
  * s 平面の極の配置図。SVG のパスと文字を返す
  */
-import { DV, nice, SW } from '@lib/scope';
+import { DV, nice, SW } from '@lib/ui/scope';
 import type { C } from './linalg';
 
 /* ---------- 時間波形 ---------- */

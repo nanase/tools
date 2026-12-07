@@ -6,7 +6,7 @@
  * score.ts の PIECES と chaconne.ts（曲のデータ）、client・neck・plot・params（描画と状態）
  */
 
-import type { FilePart } from '../../../src/lib/midi-file';
+import type { FilePart } from '../../../src/lib/music/midi-file';
 import {
   admittance,
   BODY_TYPES,

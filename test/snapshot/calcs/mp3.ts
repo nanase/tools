@@ -3,7 +3,7 @@
  * encoder（全体の符号化と途中経過）・evaluate（NMR・遅れ・スペクトログラム）・story の札。
  * 音は 0.2〜0.4 秒の短いものを使う。fig・params・worker・描画の drawStory は対象外
  */
-import { mulberry32 } from '../../../src/lib/rng';
+import { mulberry32 } from '../../../src/lib/num/rng';
 import {
   BITRATES,
   type Capture,

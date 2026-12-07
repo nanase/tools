@@ -2,10 +2,11 @@
  * GIF のページの入口: 見本かファイル → 減色と符号化、または読み取り →
  * 工程の帯で選んだ項目（パレット・インターレース・LZW・ファイル）の図を 1 つだけ描く
  */
-import { Choice } from '@lib/choice';
-import { $, $$ } from '@lib/dom';
+
 import { bindFileInput, loadImage, saveBytes } from '@lib/imgfmt/file';
-import { initToolPage } from '@lib/tool-page';
+import { initToolPage } from '@lib/page/tool-page';
+import { Choice } from '@lib/ui/choice';
+import { $, $$ } from '@lib/ui/dom';
 import { drawFile } from './file-view';
 import { decodeLzw } from './lzw';
 import { type Dir, drawLzw } from './lzw-view';

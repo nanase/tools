@@ -1,11 +1,11 @@
 /**
- * 章立てて解説するページ（z 変換・ラプラス変換）の動き。HTML は lib/chapter-html.ts、見た目は styles/chapters.css。
+ * 章立てて解説するページ（z 変換・ラプラス変換）の動き。HTML は lib/page/chapter-html.ts、見た目は styles/chapters.css。
  *
  * 問いのナビゲーション: 下に貼り付くバー（前へ・一覧・次へ）と、1 問ずつ・すべての切り替え。
  * 1 問ずつのときは今の章のほかを hidden="until-found" で隠す。ページ内検索で当たった章へは beforematch で切り替える。
  * 対応しないブラウザでは普通の hidden にする。今の章は URL の #q1〜 に残し、読み上げには「問い 4 / 8」と知らせる
  */
-import { $, $$ } from './dom';
+import { $, $$ } from '../ui/dom';
 
 export interface ChapterNavOpts {
   /** 1 問ずつ・すべての選択を保存するキー（localStorage） */
@@ -160,7 +160,7 @@ export function initChapterNav(root: HTMLElement, o: ChapterNavOpts): void {
   );
   for (const c of chs) io.observe(c);
 
-  // 本文の出典番号 [n] を押したとき、出典の枠が閉じていれば先に開く（開閉は lib/tool-page.ts の見出しのボタン）
+  // 本文の出典番号 [n] を押したとき、出典の枠が閉じていれば先に開く（開閉は lib/page/tool-page.ts の見出しのボタン）
   const refs = root.querySelector<HTMLElement>('.crefs');
   root.addEventListener('click', (e) => {
     if (!refs?.classList.contains('shut') || !(e.target instanceof Element) || !e.target.closest('a.rf')) return;
