@@ -12,7 +12,7 @@ const AC: Ctor | undefined =
   globalThis.AudioContext ?? (globalThis as unknown as { webkitAudioContext?: Ctor }).webkitAudioContext;
 
 /** 点ごとの因子（零点は分子、極は分母） */
-export function unitsOf(pts: readonly Pt[]): UnitMsg[] {
+function unitsOf(pts: readonly Pt[]): UnitMsg[] {
   return pts.map((p) => {
     const f = factor(p);
     return {

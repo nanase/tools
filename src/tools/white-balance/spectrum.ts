@@ -8,8 +8,8 @@ export type Spec = Float64Array;
 export type Vec3 = [number, number, number];
 export type M3 = [Vec3, Vec3, Vec3];
 
-export const NL = 71,
-  L0 = 380,
+export const NL = 71;
+const L0 = 380,
   DL = 5;
 export const LAM: readonly number[] = Array.from({ length: NL }, (_, i) => L0 + DL * i);
 
@@ -22,7 +22,7 @@ export function arr(f: (l: number, i: number) => number): Spec {
 /** ガウス（幅は標準偏差） */
 export const ga = (x: number, m: number, s: number): number => Math.exp(-0.5 * ((x - m) / s) ** 2);
 /** 左右で幅の違うガウス */
-export const gp = (x: number, m: number, s1: number, s2: number): number => {
+const gp = (x: number, m: number, s1: number, s2: number): number => {
   const t = (x - m) / (x < m ? s1 : s2);
   return Math.exp(-0.5 * t * t);
 };

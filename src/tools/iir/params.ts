@@ -53,7 +53,7 @@ export const QUANTS: readonly [string, string, string][] = [
 
 /* ---------- 表記 ---------- */
 /** 周波数: 入力欄 */
-export const hzIn = (v: number): string => {
+const hzIn = (v: number): string => {
   const [n, x] = parts(v, '', 5);
   return x ? `${n} ${x}` : n;
 };
@@ -80,7 +80,7 @@ const clamp =
 /* ---------- 値の並び ---------- */
 /** ISO 266 の 1/3 オクターブ（R10）の 1 Hz〜100 kHz */
 const R10 = [1, 1.25, 1.6, 2, 2.5, 3.15, 4, 5, 6.3, 8];
-export const FREQS: readonly number[] = Array.from({ length: 6 }, (_, d) =>
+const FREQS: readonly number[] = Array.from({ length: 6 }, (_, d) =>
   R10.map((b) => Number((b * 10 ** d).toPrecision(3))),
 ).flat();
 
@@ -168,8 +168,8 @@ export function edgeDefaults(resp: Resp, mode: Mode): Record<EdgeKey, number> {
 export const LENS = pow2List(3, 12);
 export const L0 = 128;
 
-export const FS0 = 48e3;
-export const NMAX_UI = 20;
+const FS0 = 48e3;
+const NMAX_UI = 20;
 type Def = ParamDef & { k: Key };
 
 /** 端の行の初めの範囲の上限（fs の上限の半分）。保存した値をすべて戻してから、隣の端と fs で狭める */

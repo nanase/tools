@@ -5,7 +5,7 @@
 import { LOW, type Signal } from './code';
 
 /** 時刻合わせの搬送波: 13.333 kHz の矩形波の第 3 高調波が 40 kHz になる */
-export const SYNC_F = 40000 / 3;
+const SYNC_F = 40000 / 3;
 /** 先読みする長さ（ms）と、振幅を変える時定数（s） */
 const AHEAD = 600,
   TC = 0.004;

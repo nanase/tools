@@ -5,10 +5,6 @@ import type { Unit } from '../num/parse';
 export interface Lin {
   step: number;
   big: number;
-  /** 使わない（目盛りをなくした。2026-10-07） */
-  major?: number;
-  /** 使わない（目盛りをなくした。2026-10-07） */
-  minor?: number;
 }
 
 /** 表記の差し替え。省略した項目は notation に従う */
@@ -47,8 +43,6 @@ export interface ParamDef {
   ph: string;
   /** プリセット [値, 表示, title]（小さい順）。欄の下端に刻みを置き、押して入力するときの吹き出しに並べる */
   pre: [number, string, string?][];
-  /** 使わない（目盛りの数字をなくした。2026-10-07） */
-  tk?: [number, string][];
 
   /* ---------- 値の並び ---------- */
   lin?: Lin;
@@ -88,11 +82,9 @@ export interface ParamDef {
   stepLabel?: string;
 
   /* ---------- 描画 ---------- */
-  /** 使わない（欄そのものがスライダになった。2026-10-07） */
-  slider?: boolean;
   /** 入力欄の inputmode（既定 text） */
   inputmode?: 'text' | 'decimal';
 }
 
 /** ParamGroup.update で変えられる項目 */
-export type ParamPatch = Partial<Omit<ParamDef, 'k' | 'pre' | 'slider' | 'inputmode'>>;
+export type ParamPatch = Partial<Omit<ParamDef, 'k' | 'pre' | 'inputmode'>>;

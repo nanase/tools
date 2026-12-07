@@ -33,7 +33,7 @@ export interface Colors {
   grid2: string;
   sink: string;
 }
-export let C: Colors = {
+let C: Colors = {
   ch1: '#f2c230',
   ch2: '#52c4dd',
   ink3: '#838c93',
@@ -76,7 +76,7 @@ function txt(
   g.fillText(s, x, y);
 }
 /** canvas の大きさを表示の大きさにそろえて消す */
-export function fitCanvas(cv: HTMLCanvasElement): [G, number, number] {
+function fitCanvas(cv: HTMLCanvasElement): [G, number, number] {
   const r = devicePixelRatio || 1,
     w = cv.clientWidth,
     h = cv.clientHeight;
@@ -91,7 +91,7 @@ export function fitCanvas(cv: HTMLCanvasElement): [G, number, number] {
   g.fillRect(0, 0, w, h);
   return [g, w, h];
 }
-export const fmtHz = (f: number): string =>
+const fmtHz = (f: number): string =>
   f >= 1000 ? `${Number((f / 1000).toFixed(f >= 10000 ? 0 : 1))}k` : `${Math.round(f)}`;
 
 /* ---------- 波形 ---------- */
@@ -185,7 +185,7 @@ function fft(re: Float32Array, im: Float32Array): void {
     }
   }
 }
-export const FX0 = 50,
+const FX0 = 50,
   FX1 = 12000;
 const lx = (f: number, w: number, x0 = 0) => x0 + (Math.log(f / FX0) / Math.log(FX1 / FX0)) * (w - x0);
 function freqAxis(g: G, w: number, y1: number, x0 = 0): void {
@@ -817,7 +817,7 @@ export interface FretGeom {
   sy: (si: number) => number;
   mute: number;
 }
-export function fretGeom(w: number, h: number): FretGeom {
+function fretGeom(w: number, h: number): FretGeom {
   const x0 = 34,
     x1 = w - 32,
     y0 = 16,

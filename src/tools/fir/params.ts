@@ -70,7 +70,7 @@ export const nList = (odd: boolean): number[] =>
 
 export type Key = 'f1' | 'f2' | 'df' | 'ap' | 'as' | 'fs' | 'n' | 'beta' | 'wp' | 'ws' | 'vol';
 
-export const FS0 = 48e3;
+const FS0 = 48e3;
 type Def = ParamDef & { k: Key };
 
 const FSLIST = [1e3, 2e3, 5e3, 8e3, 11025, 16e3, 22050, 24e3, 32e3, 44100, 48e3, 88200, 96e3, 176400, 192e3];

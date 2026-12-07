@@ -11,12 +11,11 @@ interface Props {
   side?: boolean;
   html?: boolean;
   id?: string;
-  class?: string;
 }
-const { steps, side, html, id, class: cls } = Astro.props;
+const { steps, side, html, id } = Astro.props;
 const paras = (p: HowStep['p']) => (typeof p === 'string' ? [p] : p);
 ---
-<ol class:list={['how', { 'how-side': side }, cls]} id={id}>
+<ol class:list={['how', { 'how-side': side }]} id={id}>
   {steps.map((s, i) => {
     const head = <h3 class="how-h"><b class="how-n">{i + 1}</b>{s.h}</h3>;
     const body = (

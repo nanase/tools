@@ -1,7 +1,7 @@
 /** キャンバスの図: 発振する範囲（2 つの値の平面を状態で塗る）と、共振の鋭さ（水晶の電流の周波数特性と Q） */
 import { fmt } from '@lib/num/format';
 import type { Crystal } from './crystals';
-import { admittance, CS, type Parts, type Result, type State, solve } from './model';
+import { admittance, CS, type Parts, type Result, solve } from './model';
 
 const css = (n: string, fb: string): string =>
   getComputedStyle(document.documentElement).getPropertyValue(n).trim() || fb;
@@ -13,7 +13,7 @@ export const stateColors = (): string[] => [
 ];
 
 /** 高解像度の画面に合わせて大きさを決め、消す */
-export function sizeCanvas(cv: HTMLCanvasElement): [CanvasRenderingContext2D, number, number] {
+function sizeCanvas(cv: HTMLCanvasElement): [CanvasRenderingContext2D, number, number] {
   const dpr = Math.min(2, window.devicePixelRatio || 1),
     w = cv.clientWidth,
     h = cv.clientHeight;
@@ -199,5 +199,3 @@ export function drawQ(cv: HTMLCanvasElement, r: Result): void {
   g.fillText(rr, W - g.measureText(rr).width - 2, H - 6);
   g.fillText('fs', W / 2 - g.measureText('fs').width / 2, H - 6);
 }
-
-export type { State };

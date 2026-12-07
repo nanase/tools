@@ -164,7 +164,7 @@ const F3: HowFig = {
 };
 
 /* 4 1 年ではわずか: アルクトゥルスが月の幅（0.52°）を進む年数 */
-export const ARC_YEARS =
+const ARC_YEARS =
   Math.round(0.52 / (ang(dirAt('アルクトゥルス', NOW), dirAt('アルクトゥルス', NOW + 1000)) / 1000) / 10) * 10;
 const F4: HowFig = {
   dur: 1.6,

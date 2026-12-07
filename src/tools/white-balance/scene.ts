@@ -7,8 +7,8 @@
 import { arr, enc, flat, KX, NM, ONE, rawOf, type Spec, smoothFit, type Vec3 } from './spectrum';
 
 /** 設計座標の大きさ */
-export const DW = 800,
-  DH = 500;
+export const DW = 800;
+const DH = 500;
 
 /** 点の材質（M の番号）・明るさ・鏡面の光 */
 export interface Out {

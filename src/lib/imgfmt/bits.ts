@@ -9,16 +9,6 @@ export const hex2 = (v: number): string => v.toString(16).toUpperCase().padStart
 /** 値 v の下位 n ビットを、上位から 0 と 1 の文字列に */
 export const bitStr = (v: number, n: number): string => (n ? (v >>> 0).toString(2).padStart(n, '0').slice(-n) : '');
 
-/** 値 v の下位 n ビットを、ビットの番号の小さい方から並べた文字列（LSB から詰める順） */
-export const bitStrLsb = (v: number, n: number): string => bitStr(v, n).split('').reverse().join('');
-
-/** バイト列の中のビット位置 p（先頭から数える）の 1 ビット */
-export function bitAt(b: Uint8Array, p: number, order: 'msb' | 'lsb'): number {
-  const x = b[p >> 3] ?? 0,
-    k = p & 7;
-  return order === 'lsb' ? (x >> k) & 1 : (x >> (7 - k)) & 1;
-}
-
 /** 1 バイトの 8 ビットを、どのビットがどの範囲に属すかの印とともに並べる */
 export interface BitCell {
   /** ビット位置（データの先頭から） */

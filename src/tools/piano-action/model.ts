@@ -33,7 +33,6 @@ type V2 = [number, number];
 const N = 5;
 /** 部品ごとの自由度（その部品を回す軸の番号） */
 const DOFS: Record<Body, readonly number[]> = { key: [0], whippen: [1], jack: [1, 2], rep: [1, 3], hammer: [4] };
-const BI: Record<Body, number> = { key: 0, whippen: 1, jack: 2, rep: 3, hammer: 4 };
 
 /** 摩擦のしきい値の速さ [m/s]（論文の図 2.7 の例の値）と、軸の摩擦のしきい値の角速度 [rad/s]（論文に記載なし） */
 const VT = 1e-5;
@@ -453,4 +452,3 @@ export class Action {
 }
 
 /** 部品の番号 */
-export { BI };

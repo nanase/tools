@@ -226,7 +226,6 @@ export const DRIVE: ParamDef[] = [
 ];
 
 /* ---------- 計測 ---------- */
-export type SenseKey = 'xres' | 'fv' | 'nth' | 'nx';
 export const SENSE: ParamDef[] = [
   e24({
     k: 'xres',
@@ -451,7 +450,6 @@ export const PID: ParamDef[] = [
   gain('kix', 'KIx', '<i>K</i><sub>I<i>x</i></sub>', '位置の積分', '位置のループ: 位置のずれの積分に掛ける', 0, 10),
 ];
 
-export type SwingKey = 'ke' | 'amax' | 'thsw' | 'th0';
 export const SWING: ParamDef[] = [
   e24({
     k: 'ke',

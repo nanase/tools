@@ -1,5 +1,5 @@
 /**
- * 地図の投影と等値線（DOM に依存しない）: 正距円筒・Equal Earth・正射の 3 つと、格子の等値線（マーチングスクエア）
+ * 地図の投影（DOM に依存しない）: 正距円筒・Equal Earth・正射の 3 つ
  *
  * Equal Earth は Šavrič, Patterson & Jenny (2018) の式（EPSG 1078）
  */
@@ -19,7 +19,7 @@ export interface Projection {
 }
 
 /** 経度を lon0 を中心とした ±π に寄せる */
-export const wrapLon = (lon: number, lon0 = 0) => {
+const wrapLon = (lon: number, lon0 = 0) => {
   let d = (lon - lon0) % (2 * Math.PI);
   if (d > Math.PI) d -= 2 * Math.PI;
   if (d < -Math.PI) d += 2 * Math.PI;
@@ -120,64 +120,4 @@ export function unwrap(lons: number[]): number[] {
     else out.push(wrapLon(l, out[out.length - 1]));
   }
   return out;
-}
-
-/**
- * 格子 v（ny 行 × nx 列）の等値線 level の線分。座標は格子の (列, 行) の小数。
- * 線分はつながず、そのまま描く
- */
-export function contour(v: ArrayLike<number>, nx: number, ny: number, level: number): number[][] {
-  const segs: number[][] = [];
-  const at = (i: number, j: number) => v[j * nx + i] - level;
-  const lerp = (a: number, b: number) => a / (a - b);
-  for (let j = 0; j < ny - 1; j++) {
-    for (let i = 0; i < nx - 1; i++) {
-      const a = at(i, j);
-      const b = at(i + 1, j);
-      const c = at(i + 1, j + 1);
-      const d = at(i, j + 1);
-      const code = (a > 0 ? 8 : 0) | (b > 0 ? 4 : 0) | (c > 0 ? 2 : 0) | (d > 0 ? 1 : 0);
-      if (code === 0 || code === 15) continue;
-      const top = () => [i + lerp(a, b), j];
-      const right = () => [i + 1, j + lerp(b, c)];
-      const bottom = () => [i + lerp(d, c), j + 1];
-      const left = () => [i, j + lerp(a, d)];
-      const add = (p: number[], q: number[]) => segs.push([p[0], p[1], q[0], q[1]]);
-      switch (code) {
-        case 1:
-        case 14:
-          add(left(), bottom());
-          break;
-        case 2:
-        case 13:
-          add(bottom(), right());
-          break;
-        case 3:
-        case 12:
-          add(left(), right());
-          break;
-        case 4:
-        case 11:
-          add(top(), right());
-          break;
-        case 6:
-        case 9:
-          add(top(), bottom());
-          break;
-        case 7:
-        case 8:
-          add(left(), top());
-          break;
-        case 5:
-          add(left(), top());
-          add(bottom(), right());
-          break;
-        case 10:
-          add(top(), right());
-          add(left(), bottom());
-          break;
-      }
-    }
-  }
-  return segs;
 }

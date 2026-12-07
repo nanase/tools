@@ -55,7 +55,7 @@ export function alpha(c: string, a: number): string {
   return `rgba(${Number.parseInt(h.slice(0, 2), 16)}, ${Number.parseInt(h.slice(2, 4), 16)}, ${Number.parseInt(h.slice(4, 6), 16)}, ${a})`;
 }
 /** 色 a の上に色 b を透明度 t で重ねた色。どちらかが読めなければ a */
-export function over(a: string, b: string, t: number): string {
+function over(a: string, b: string, t: number): string {
   const rgb = (c: string): number[] | null => {
       const m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(c);
       if (!m) return null;

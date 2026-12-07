@@ -16,7 +16,7 @@ declare class AudioWorkletProcessor {
 declare function registerProcessor(name: string, ctor: new () => AudioWorkletProcessor): void;
 
 /** 位置を遅らせる時間 [s] */
-export const LAG = 0.05;
+const LAG = 0.05;
 
 /**
  * 動きの節目: AudioContext の時刻 [s]、その時刻の音源と聞き手の位置 [m]、x の向きの速度 [m/s]。

@@ -9,8 +9,8 @@ const AC: Ctor | undefined =
 /** 1 コマに鳴らす音の上限 */
 export const TONE_MAX = 8;
 /** 音の高さの範囲: 最も低い音 [Hz] と、最も高い音までの半音の数 */
-export const F_LOW = 110;
-export const SEMIS = 48;
+const F_LOW = 110;
+const SEMIS = 48;
 
 export type Wave = 'triangle' | 'square' | 'sine';
 export type Scale = 'cont' | 'penta';
@@ -18,7 +18,7 @@ export type Scale = 'cont' | 'penta';
 const PENTA = [0, 2, 4, 7, 9, 12];
 
 /** 値 v（1〜vm）の音の高さ [Hz] */
-export function freqOf(v: number, vm: number, scale: Scale): number {
+function freqOf(v: number, vm: number, scale: Scale): number {
   const s = (SEMIS * Math.max(0, v - 1)) / Math.max(1, vm - 1);
   if (scale === 'cont') return F_LOW * 2 ** (s / 12);
   const o = Math.floor(s / 12);

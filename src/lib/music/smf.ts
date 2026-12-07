@@ -66,7 +66,7 @@ const RANK: Record<Kind, number> = { [PC]: 0, [CC]: 1, [BEND]: 2, [OFF]: 3, [ON]
  * RMI（RIFF MIDI。RIFF の箱に SMF を入れた古い形式）なら、中の SMF（data の塊）を取り出す。RMI でなければそのまま返す。
  * 塊の大きさはリトルエンディアンで、奇数の大きさの塊のあとには 1 バイトの詰め物がある
  */
-export function unwrapRmi(buf: Uint8Array): Uint8Array {
+function unwrapRmi(buf: Uint8Array): Uint8Array {
   const tag = (o: number) => String.fromCharCode(buf[o], buf[o + 1], buf[o + 2], buf[o + 3]);
   if (buf.length < 12 || tag(0) !== 'RIFF' || tag(8) !== 'RMID') return buf;
   let p = 12;

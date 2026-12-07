@@ -39,8 +39,8 @@ const LEAD: Record<ProbeId, string> = {
   out: 'M470 74L470 96',
   ix: 'M225 168V186',
 };
-export const BADGE_W = 58,
-  BADGE_H = 24;
+export const BADGE_W = 58;
+const BADGE_H = 24;
 
 const wire = (n: string, d: string) => `<path class="xo-w" data-n="${n}" d="${d}"/>`;
 const grad = (id: string, x1: number, y1: number, x2: number, y2: number, a: string, b: string) =>

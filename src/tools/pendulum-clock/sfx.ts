@@ -9,7 +9,7 @@ import * as S from './sfx-strike';
 import * as T from './sfx-tick';
 
 export { gongModes } from './sfx-strike';
-export { type Mode, PLATE, plateModes } from './sfx-tick';
+export { PLATE, plateModes } from './sfx-tick';
 
 export type SfxKind = T.SfxKind | S.SfxKind;
 /** 刻む音の側（sfx-tick.ts）が作る音 */

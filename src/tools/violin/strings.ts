@@ -75,7 +75,7 @@ export const tensionOf = (s: StringSpec, cent = 0): number => s.T * 2 ** (cent /
 export const z0Of = (s: StringSpec, cent = 0): number => Math.sqrt(tensionOf(s, cent) * muOf(s));
 
 /** 指で押さえた端の損失: 第 1 モードの損失係数に足す値（端の抵抗が約 50 kg/s のときの反射の損失にあたる） */
-export const FINGER_ETA = 2.5e-3;
+const FINGER_ETA = 2.5e-3;
 
 /** 駒のアドミタンスの表の刻み [Hz] と上限 [Hz] */
 const Y_DF = 4,

@@ -9,4 +9,3 @@ export const frac = (a: string, b: string): string => `<mfrac>${a}${b}</mfrac>`;
 export const row = (...a: string[]): string => `<mrow>${a.join('')}</mrow>`;
 export const par = (x: string): string => `<mrow><mo>(</mo>${x}<mo>)</mo></mrow>`;
 export const blk = (x: string): string => `<math display="block">${x}</math>`;
-export const inl = (x: string): string => `<math>${x}</math>`;

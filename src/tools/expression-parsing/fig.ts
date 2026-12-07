@@ -477,7 +477,7 @@ function drawMini(g: CanvasRenderingContext2D, c: Cell, o: DrawOpt, W: number, H
 export function framesOf(tr: Trace, stage: Exclude<Stage, 'lex'>): Frame[] {
   return stage === 'calc' && tr.calc.length ? tr.calc : stage === 'calc' ? tr.parse.slice(-1) : tr.parse;
 }
-export const frameOf = (tr: Trace, stage: Exclude<Stage, 'lex'>, step: number): Frame => {
+const frameOf = (tr: Trace, stage: Exclude<Stage, 'lex'>, step: number): Frame => {
   const L = framesOf(tr, stage);
   return L[Math.min(step, L.length - 1)];
 };
