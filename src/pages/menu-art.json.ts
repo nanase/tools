@@ -1,6 +1,6 @@
-/** メニューの図柄（カードの止まっているときの絵）。全ページの HTML に入れると重いので、メニューを初めて開くときに読む（lib/site.ts） */
+/** メニューの図柄（カードの止まっているときの絵）。全ページの HTML に入れると重いので、メニューを初めて開くときに読む（lib/page/site.ts） */
 
-import { artAt } from '@lib/card-art';
+import { artAt } from '@lib/cards/card-art';
 import type { APIRoute } from 'astro';
 import { TOOLS } from '../data/tools';
 

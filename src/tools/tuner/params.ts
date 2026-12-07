@@ -2,8 +2,8 @@
  * チューナーの入力の定義（基準ピッチ）と選択肢（表示・合格の幅・音名・音律・移調）。
  * .astro の描画とブラウザの動作の両方で使う
  */
-import { linList } from '@lib/eseries';
-import type { ParamDef } from '@lib/param-def';
+import { linList } from '@lib/num/eseries';
+import type { ParamDef } from '@lib/ui/param-def';
 
 export type Key = 'ref';
 

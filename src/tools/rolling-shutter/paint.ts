@@ -1,7 +1,7 @@
 /**
  * 背景と部品の絵を Canvas 2D で描くための道具。単位は m で、y は上向き（mctx が変換を入れる）
  */
-import { mulberry32 } from '@lib/rng';
+import { mulberry32 } from '@lib/num/rng';
 
 /** 種から決まる乱数（mulberry32） */
 export const rng = mulberry32;

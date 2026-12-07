@@ -1,6 +1,6 @@
 /** FMシンセサイザの演奏の枠の数値の行: 移調（ParamRow と ParamGroup で使う） */
-import { linList } from '@lib/eseries';
-import type { ParamDef } from '@lib/param-def';
+import { linList } from '@lib/num/eseries';
+import type { ParamDef } from '@lib/ui/param-def';
 
 const semIn = (v: number) => {
   const r = Math.round(v);

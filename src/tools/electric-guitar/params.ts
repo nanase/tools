@@ -2,7 +2,7 @@
  * エレキギターの入力の定義: 機材の種類ごとのつまみ（数値の行）と選択肢、移調、音量の既定値。
  * 行は種類ごとに 1 組だけ作り、設定の窓を開いたペダルの値を出し入れする
  */
-import type { ParamDef } from '@lib/param-def';
+import type { ParamDef } from '@lib/ui/param-def';
 import { FIXED, type Fixed, KINDS, type Kind, type KnobDef, type PickDef } from './pedals';
 
 /** 音量の既定値 [dB]（既定のまま鳴らして −26 LUFS 前後） */

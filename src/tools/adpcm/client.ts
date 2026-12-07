@@ -2,13 +2,14 @@
  * ADPCM のページの入口。上は 4 秒全体と拡大の図で、段階の間隔と誤差の変化を PCM と比べて確かめる。
  * 下は「ADPCM のしくみ」（固定の値で 6 つの工程を順に動かす）。音の計算はワーカーで行う
  */
-import { Choice } from '@lib/choice';
-import { $, $$ } from '@lib/dom';
-import { RM } from '@lib/motion';
-import { ParamGroup } from '@lib/param';
-import { handheld } from '@lib/pause';
-import { reserveHeight } from '@lib/reserve';
-import { initToolPage } from '@lib/tool-page';
+
+import { handheld } from '@lib/audio/pause';
+import { initToolPage } from '@lib/page/tool-page';
+import { Choice } from '@lib/ui/choice';
+import { $, $$ } from '@lib/ui/dom';
+import { RM } from '@lib/ui/motion';
+import { ParamGroup } from '@lib/ui/param';
+import { reserveHeight } from '@lib/ui/reserve';
 import { Deck } from '../pcm/deck';
 import { COL, drawOverview, readCols, trigger } from '../pcm/fig';
 import { hasFreq, type SrcName, TEST_FS } from '../pcm/sources';

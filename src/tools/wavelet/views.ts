@@ -1,10 +1,11 @@
 /**
  * 5 同じことを 256 点で: 分解を段ごとに（Mallat の算法を動かす）
  */
-import { Choice } from '@lib/choice';
-import { perfNow } from '@lib/clock';
-import { $ } from '@lib/dom';
-import { RM } from '@lib/motion';
+
+import { perfNow } from '@lib/num/clock';
+import { Choice } from '@lib/ui/choice';
+import { $ } from '@lib/ui/dom';
+import { RM } from '@lib/ui/motion';
 import { analyze, bank, type Wav } from './dwt';
 import { el, maxAbs, trace, txt } from './fig';
 import { type Sig, sample } from './signals';

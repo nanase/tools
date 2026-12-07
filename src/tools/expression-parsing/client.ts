@@ -3,14 +3,15 @@
  * 字句解析・構文解析・計算は別の工程で、切り替えるとその工程を初めから再生する。
  * 表示は 単独・比較（決まりか手法を並べる）・一覧（1 つの図と、式ごとの表）の 3 つ
  */
-import { Choice } from '@lib/choice';
-import { perfNow } from '@lib/clock';
-import { $, $$ } from '@lib/dom';
-import { RM } from '@lib/motion';
-import { ParamGroup } from '@lib/param';
-import { autoPause } from '@lib/pause';
-import { store, stored, storeToggle } from '@lib/store';
-import { initToolPage } from '@lib/tool-page';
+
+import { autoPause } from '@lib/audio/pause';
+import { perfNow } from '@lib/num/clock';
+import { store, stored, storeToggle } from '@lib/page/store';
+import { initToolPage } from '@lib/page/tool-page';
+import { Choice } from '@lib/ui/choice';
+import { $, $$ } from '@lib/ui/dom';
+import { RM } from '@lib/ui/motion';
+import { ParamGroup } from '@lib/ui/param';
 import { SortAudio, TONE_MAX } from '../sort/audio';
 import { type Cell, drawFig, framesOf, readColors, type Stage } from './fig';
 import {

@@ -1,5 +1,5 @@
 import { describe, it } from 'vitest';
-import { Xorshift128, Xorshift128Const } from '../../src/lib/rng';
+import { Xorshift128, Xorshift128Const } from '../../src/lib/num/rng';
 import { SEEDS, same } from './rng-helpers';
 
 /* ---------- xorshift128 の 2 つ ---------- */

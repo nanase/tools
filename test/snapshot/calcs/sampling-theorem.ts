@@ -4,7 +4,7 @@
  * 音楽の音源は決まった式と種付きの乱数で作った 4 秒の合成音（実際のサンプル音源ではない）。
  * audio（AudioContext）・worklet・music-worker（ワーカー）・fig・params・how・client は対象外
  */
-import { mulberry32 } from '../../../src/lib/rng';
+import { mulberry32 } from '../../../src/lib/num/rng';
 import {
   binHz,
   hasMusic,

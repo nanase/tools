@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ART, LOOP } from '../src/lib/card-art';
+import { ART, LOOP } from '../src/lib/cards/card-art';
 import { DEG } from '../src/tools/pendulum-clock/esc';
 import {
   Clock,

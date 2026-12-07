@@ -119,7 +119,7 @@ bun run layout-shift --width 360 pcm # 幅を 1 つにする（既定は 360 と
 - 複数のテストで使う補助は `test/helpers/` に置く
   - `audio.ts`: 標本化周波数 `FS`、実効値 `rms`・`rmsSec`、`db`・`dbPower`、`cents`、`sine`
   - `matchers.ts`: 配列の近さを比べる `toBeCloseToArray(expected, tol)`。全テストで使える
-- 種付きの乱数は `src/lib/rng.ts` の算法を使う
+- 種付きの乱数は `src/lib/num/rng.ts` の算法を使う
 
 ## 網羅率
 
@@ -165,7 +165,7 @@ bun run dist-diff ../before         # 保存先と dist を比べる
 - 描画の場面は `test/snapshot/figs/<id>.ts` に書く
   - 入力は、そのページの `client.ts` と同じ作り方で組む
   - 4 つのテストが、ツールを順に分け合って並列に動く（本体は `fig-suite.ts`）
-- 乱数と時刻は、`lib/rng.ts` の `setRandomSource` と `lib/clock.ts` の `setPerfSource`・`setEpochSource` で固定する
+- 乱数と時刻は、`lib/num/rng.ts` の `setRandomSource` と `lib/num/clock.ts` の `setPerfSource`・`setEpochSource` で固定する
   - 地方時は日本にそろえる
 - 数値は有効 9 桁に丸めて書き出す。座標は 0.001 px まで
   - 足す順や式の組み替えで出る誤差（相対 1e-13 程度）は吸収し、計算の変更は見逃さない桁にした
@@ -198,7 +198,7 @@ bun run dist-diff ../before         # 保存先と dist を比べる
 - 場面は互いに独立にする
   - 入力は場面の中で作る。モジュールの定数を書き換える関数には、写してから渡す
   - `CALC_REVERSE=1 bun run test -- test/snapshot/calc-` で場面を逆の順に動かして確かめる
-- 乱数と時刻は、`lib/rng.ts` の `setRandomSource` と `lib/clock.ts` の `setPerfSource`・`setEpochSource` で固定する（場面の前に自動で固定される）
+- 乱数と時刻は、`lib/num/rng.ts` の `setRandomSource` と `lib/num/clock.ts` の `setPerfSource`・`setEpochSource` で固定する（場面の前に自動で固定される）
   - 地方時は日本にそろえる
   - 場面の中で乱数を何度も使うなら、種付きの乱数を引数で渡す
 - 数値は有効 9 桁に丸めて書き出す。長い数の列は、長さ・最小・最大・平均・ハッシュ・先頭と等間隔の値に要約する

@@ -3,7 +3,7 @@
  * ホワイトノイズか鋸歯状波を作り、点ごとの因子（零点は分子、極は分母の 1 次・2 次式）を縦続に掛ける。
  * 係数は点の id ごとに持ち、新しい値へ時定数 10 ms で近づける（点を動かしている間も音を途切れさせない）
  */
-import { xorshift32Step } from '@lib/rng';
+import { xorshift32Step } from '@lib/num/rng';
 
 /** 点 1 つの因子: (b0 + b1 z⁻¹ + b2 z⁻²) / (1 + a1 z⁻¹ + a2 z⁻²) */
 export interface UnitMsg {

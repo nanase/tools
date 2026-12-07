@@ -3,7 +3,7 @@
  * 表示の変換・メディアン・FFT による畳み込み・核の周波数特性）と chart（テスト画像）。
  * 画像は 16×16 に決まった式と種付きの乱数で作る。client・params・描画は対象外
  */
-import { mulberry32 } from '../../../src/lib/rng';
+import { mulberry32 } from '../../../src/lib/num/rng';
 import { testChart } from '../../../src/tools/image-convolution/chart';
 import {
   binom1,

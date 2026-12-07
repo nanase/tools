@@ -1,6 +1,6 @@
 /** 標本化定理のページの入力の定義 */
-import { linList } from '@lib/eseries';
-import type { ParamDef } from '@lib/param-def';
+import { linList } from '@lib/num/eseries';
+import type { ParamDef } from '@lib/ui/param-def';
 import { MUSIC } from '../pcm/music';
 import type { SrcId } from './signal';
 

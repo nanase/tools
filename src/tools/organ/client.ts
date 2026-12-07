@@ -4,20 +4,21 @@
  * 曲の演奏は先の音を少しずつ予約する。手で押した鍵と曲の鍵は、鍵ごとに押している数を数え、
  * 押したときに弁を開いた管を覚えておいて、その管の弁を閉じる
  */
-import { Choice } from '@lib/choice';
-import { perfNow } from '@lib/clock';
-import { $, $$ } from '@lib/dom';
-import { fmt, fmtR, minus, plain, ro } from '@lib/format';
-import { MidiBox } from '@lib/midi';
-import { MidiFileBox, NO_PART } from '@lib/midi-file-box';
-import { ParamGroup } from '@lib/param';
-import { autoPause, lookahead } from '@lib/pause';
-import { movePlayStore, outVol, type PlayKey, TEMPO } from '@lib/play';
-import { acoustics, ROOM_OFF_NOTE, reverbSpec, roomOf } from '@lib/reverb';
-import { SW } from '@lib/scope';
-import { forget, store, stored } from '@lib/store';
-import { initToolPage } from '@lib/tool-page';
-import { type Line, Transport, tableLine } from '@lib/transport';
+
+import { autoPause, lookahead } from '@lib/audio/pause';
+import { acoustics, ROOM_OFF_NOTE, reverbSpec, roomOf } from '@lib/audio/reverb';
+import { MidiBox } from '@lib/music/midi';
+import { MidiFileBox, NO_PART } from '@lib/music/midi-file-box';
+import { movePlayStore, outVol, type PlayKey, TEMPO } from '@lib/music/play';
+import { type Line, Transport, tableLine } from '@lib/music/transport';
+import { perfNow } from '@lib/num/clock';
+import { fmt, fmtR, minus, plain, ro } from '@lib/num/format';
+import { forget, store, stored } from '@lib/page/store';
+import { initToolPage } from '@lib/page/tool-page';
+import { Choice } from '@lib/ui/choice';
+import { $, $$ } from '@lib/ui/dom';
+import { ParamGroup } from '@lib/ui/param';
+import { SW } from '@lib/ui/scope';
 import { OH, specPlot, wavePlot } from '../guitar/plot';
 import { spectra, toDb } from '../spectrum/fft';
 import { OrganAudio } from './audio';

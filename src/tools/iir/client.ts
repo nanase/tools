@@ -2,16 +2,17 @@
  * IIR フィルタのページの入口: 入力 → 設計 → 計算結果・周波数特性・極と零点・時間応答・係数・代入式、
  * 試聴（Web Audio。再生装置のサンプリング周波数で設計し直した双2次の縦続）
  */
-import { Choice } from '@lib/choice';
-import { $ } from '@lib/dom';
-import { same } from '@lib/eseries';
-import { fmt, fmtR, parts, ro } from '@lib/format';
-import { onPick, pickAct } from '@lib/gesture';
-import { ParamGroup } from '@lib/param';
-import { random } from '@lib/rng';
-import { DV, SW } from '@lib/scope';
-import { storeToggle } from '@lib/store';
-import { initToolPage } from '@lib/tool-page';
+
+import { onPick, pickAct } from '@lib/audio/gesture';
+import { same } from '@lib/num/eseries';
+import { fmt, fmtR, parts, ro } from '@lib/num/format';
+import { random } from '@lib/num/rng';
+import { storeToggle } from '@lib/page/store';
+import { initToolPage } from '@lib/page/tool-page';
+import { Choice } from '@lib/ui/choice';
+import { $ } from '@lib/ui/dom';
+import { ParamGroup } from '@lib/ui/param';
+import { DV, SW } from '@lib/ui/scope';
 import { LV_HOT, lvX } from '../biquad/plot';
 import { type Kind, NMAX, type Resp } from './analog';
 import { abs, type C, scale } from './complex';

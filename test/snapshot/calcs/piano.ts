@@ -7,8 +7,8 @@
  */
 
 import { createHash } from 'node:crypto';
-import type { FilePart } from '../../../src/lib/midi-file';
-import { CC, OFF, ON, type Smf } from '../../../src/lib/smf';
+import type { FilePart } from '../../../src/lib/music/midi-file';
+import { CC, OFF, ON, type Smf } from '../../../src/lib/music/smf';
 import { C } from '../../../src/tools/guitar/body';
 import { coupled, csqrt, cvec, project } from '../../../src/tools/piano/eig';
 import { boardDesc, keyPan, minPhaseFir, P_REF } from '../../../src/tools/piano/engine';

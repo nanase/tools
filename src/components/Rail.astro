@@ -38,7 +38,7 @@ const sel = here ?? CATS[0];
     </nav>
   </div>
   <div class="scrim" id="scrim" hidden></div>
-  {/* 左にカテゴリ、右に選んだカテゴリのツール。図柄はメニューを初めて開くときに data-art から読み込む（lib/site.ts） */}
+  {/* 左にカテゴリ、右に選んだカテゴリのツール。図柄はメニューを初めて開くときに data-art から読み込む（lib/page/site.ts） */}
   <div class="menu" id="menu" role="dialog" aria-label="ツール一覧" tabindex="-1" hidden data-art={`${import.meta.env.BASE_URL}menu-art.json`}>
     <label class="menu-q">
       <svg class="ic-s" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>

@@ -1,10 +1,10 @@
 /**
  * しくみの枠の 5 つの図（ほかのページと同じ 172 × 104）。題材は横に並んだ 2 つの鋲。
- * 止まっているときは完成した絵で、工程のカードに指を乗せると初めから順に進む（lib/how-anim.ts）。
+ * 止まっているときは完成した絵で、工程のカードに指を乗せると初めから順に進む（lib/ui/how-anim.ts）。
  * 画像の図（1・3・4）はそのままの色、断面の図（2・5）はテーマの色で描く。
  * 1 の点線の行が 2 の断面で、2 の点は傾きを求める隣の画素
  */
-import { type HowFig, mountHowAnim } from '@lib/how-anim';
+import { type HowFig, mountHowAnim } from '@lib/ui/how-anim';
 
 type G = CanvasRenderingContext2D;
 type V3 = [number, number, number];

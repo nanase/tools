@@ -3,7 +3,7 @@
  * ファイルの音をトラックとチャンネルの組（パート）に分け、楽器の音域へオクターブ単位で移す。
  * 移し方は 2 段: 選んだパート全体を同じ幅で移して最も多くの音を音域に入れ、それでも外れた音だけを 1 オクターブずつ寄せる
  */
-import { GM_NAMES } from '../tools/fm-synthesizer/gm';
+import { GM_NAMES } from '../../tools/fm-synthesizer/gm';
 import { OFF, ON, PC, type Smf } from './smf';
 
 /** パートの音: 開始と長さ（4 分音符を 1 とする拍）、ノート番号、ベロシティ（1〜127） */

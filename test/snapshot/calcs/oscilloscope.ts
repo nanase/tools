@@ -2,7 +2,7 @@
  * oscilloscope の計算の固定。measure（トリガ・統計・周波数・位相差・相関・dBFS）。
  * 信号は式で作った 48 kHz の正弦波・方形波・雑音入りの波形。client・params は描画で対象外
  */
-import { mulberry32 } from '../../../src/lib/rng';
+import { mulberry32 } from '../../../src/lib/num/rng';
 import {
   corr,
   dbfs,

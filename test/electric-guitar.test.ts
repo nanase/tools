@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseMidi } from '../src/lib/midi';
+import { parseMidi } from '../src/lib/music/midi';
 import { smag } from '../src/tools/electric-guitar/filters';
 import { driveCurve } from '../src/tools/electric-guitar/fx';
 import { ANY, defOf, KEY, KNOB_ROWS, knobOff, scaleOf } from '../src/tools/electric-guitar/params';

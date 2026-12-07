@@ -1,7 +1,7 @@
 /* カードの図柄の案の HTML を組み立てる: bun build.ts <worktree> <出力> */
 import { readFileSync, writeFileSync } from 'node:fs';
 const [wt, out] = process.argv.slice(2);
-const { ART, LOOP } = await import(`${wt}/src/lib/card-art.ts`);
+const { ART, LOOP } = await import(`${wt}/src/lib/cards/card-art.ts`);
 const { TOOLS } = await import(`${wt}/src/data/tools.ts`);
 const css = readFileSync(`${wt}/src/styles/site.css`, 'utf8');
 const a = css.indexOf('/* ===== tokens (light)');

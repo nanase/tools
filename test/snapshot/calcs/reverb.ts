@@ -5,7 +5,7 @@
  * audio（Web Audio）・worker・view（Canvas 描画）・dry・guitar-dry（音源の合成）・params は対象外
  */
 
-import { mulberry32 } from '../../../src/lib/rng';
+import { mulberry32 } from '../../../src/lib/num/rng';
 import { fold, fronts, imageCount, images, path } from '../../../src/tools/reverb/image';
 import {
   bandLimit,

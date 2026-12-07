@@ -2,11 +2,12 @@
  * レイトレーシングのページの入口: 入力 → サンプルをためて画像を描く（WebGL2）→ 計算結果。
  * 区画は大きな画像 1 つと反射の回数ごとの小さな画像 6 つ。入力を動かしている間は大きな画像だけ粗く描く
  */
-import { Choice } from '@lib/choice';
-import { perfNow } from '@lib/clock';
-import { $, $$ } from '@lib/dom';
-import { ParamGroup } from '@lib/param';
-import { initToolPage } from '@lib/tool-page';
+
+import { perfNow } from '@lib/num/clock';
+import { initToolPage } from '@lib/page/tool-page';
+import { Choice } from '@lib/ui/choice';
+import { $, $$ } from '@lib/ui/dom';
+import { ParamGroup } from '@lib/ui/param';
 import { GOALS, type Key, PARAMS } from './params';
 import { PathRenderer, type Tile } from './render';
 import { DEFAULT_LIGHT, type LightKind, makeScene, orbit, packScene } from './scene';

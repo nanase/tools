@@ -1,5 +1,5 @@
 /** コード入力: 色分け、行番号、字下げ。DOM に依存しない（ビルド時の初期表示にも使う） */
-import { esc } from '@lib/dom';
+import { esc } from '@lib/ui/dom';
 
 const T = (c: string, t: string) => (t ? `<span class="${c}">${esc(t)}</span>` : '');
 

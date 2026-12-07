@@ -3,7 +3,7 @@
  * 胴は、駒と結合したモードを減衰する複素指数で回し、駒の上端の力から 2 点の音圧 [Pa] を出す。
  * 弦は、モードを同じく複素指数で回し、弓の位置の摩擦を 1 標本ごとに解いて、駒の力 [N] を出す
  */
-import { xorshift32Step } from '@lib/rng';
+import { xorshift32Step } from '@lib/num/rng';
 import type { Body } from './body';
 import { type Contact, muT, type Slip, solveCurve, solveThermal, Thermal } from './bow';
 import type { StringModes } from './strings';

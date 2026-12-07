@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parse } from '../src/lib/parse';
+import { parse } from '../src/lib/num/parse';
 import { barStarts } from '../src/tools/organ/score';
 import { boardDesc, Engine } from '../src/tools/piano/engine';
 import { ripRadius, ripTime } from '../src/tools/piano/keys';

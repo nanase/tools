@@ -4,7 +4,7 @@
  * （音量は主スレッドの GainNode）。約 25 回/秒、鳴っている音の 1 周期を 24 の位相に分けて、唇の開き・
  * マウスピースの圧力・流量と、管の中の圧力（図が頼んだ点）を写して送る（図のスローと振れ幅に使う）
  */
-import { Reverb, type ReverbSpec } from '@lib/reverb';
+import { Reverb, type ReverbSpec } from '@lib/audio/reverb';
 import { PHASES, SCOPE_N } from './frame';
 import { Trumpet } from './instrument';
 import { type Manual, Player, type PNote } from './player';

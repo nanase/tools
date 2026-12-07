@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { type FilePart, fold, meterOf, octaveShift, partsOf, pickSingle, shiftLabel } from '../../src/lib/midi-file';
-import { parseSmf } from '../../src/lib/smf';
+import {
+  type FilePart,
+  fold,
+  meterOf,
+  octaveShift,
+  partsOf,
+  pickSingle,
+  shiftLabel,
+} from '../../src/lib/music/midi-file';
+import { parseSmf } from '../../src/lib/music/smf';
 import { smfBytes } from '../smf-bytes';
 
 /** 拍 0 から 1 拍ずつ並べた音（lo から hi まで、全音階でなく半音で間引く） */

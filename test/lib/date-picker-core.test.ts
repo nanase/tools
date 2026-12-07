@@ -9,7 +9,7 @@ import {
   setField,
   stepField,
   toDateTime,
-} from '../../src/lib/date-picker-core';
+} from '../../src/lib/ui/date-picker-core';
 
 const dt = (year: number, month: number, day: number, hour = 12, minute = 30, second = 15): DateTime => ({
   year,

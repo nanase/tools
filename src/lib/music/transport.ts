@@ -5,8 +5,9 @@
  * 曲の頭へ戻ると、一時停止は解く（演奏中なら頭から弾き直す）。
  * 利用者が曲を選び直すと、演奏中・一時停止の間・止まっている間のどれでも、新しい曲を頭から弾く（playNew）
  */
-import { $ } from './dom';
-import { asleep } from './pause';
+
+import { asleep } from '../audio/pause';
+import { $ } from '../ui/dom';
 
 /** 曲の小節と時間（曲を読み込んだあとで作る） */
 export interface Line {

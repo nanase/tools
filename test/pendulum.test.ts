@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { valueList } from '../src/lib/param-core';
+import { valueList } from '../src/lib/ui/param-core';
 import { type Ctrl, DiffFilter, design, H, pairOf, REC_N, type Sense, Sim } from '../src/tools/pendulum/control';
 import {
   acker,

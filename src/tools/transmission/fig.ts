@@ -3,7 +3,7 @@
  * o: path は伝達経路の色、flow は伝達経路の点線、blur はモーションブラー、cut は遠心クラッチの拡大図、hl は強調する部品。
  * 描くたびに部品の当たり判定（画面の座標）を作り直し、hitsOf で引ける
  */
-import { perfNow } from '@lib/clock';
+import { perfNow } from '@lib/num/clock';
 import { clamp, FC, FM, groove, POS, type Snap, SPEC } from './model';
 
 const TAU = Math.PI * 2;

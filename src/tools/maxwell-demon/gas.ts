@@ -3,7 +3,7 @@
  * 分子は平面の剛体円板で、質量 m = 1。kT = 1 を 300 K とし、速さ 1 は √(kT/m)（窒素・300 K で 298 m/s）にあたる。
  * 分子どうしと壁の衝突は弾性で、全体の運動エネルギーは変わらない
  */
-import { gaussRetry, xorshift32 } from '@lib/rng';
+import { gaussRetry, xorshift32 } from '@lib/num/rng';
 
 /** kT = 1 にあたる温度 [K] */
 export const K0 = 300;

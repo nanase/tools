@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { bindRepeat } from '../../src/lib/repeat';
+import { bindRepeat } from '../../src/lib/ui/repeat';
 
 /** ボタンの代わり（イベントを受けて流すだけ） */
 const fakeButton = () => new EventTarget() as unknown as HTMLElement;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parse } from '../src/lib/parse';
+import { parse } from '../src/lib/num/parse';
 import { Engine, type PipeMsg, type WindDesc } from '../src/tools/organ/engine';
 import { pipeId } from '../src/tools/organ/model';
 import { FluePipe, type FlueSpec, ReedPipe, type ReedSpec, tanhP } from '../src/tools/organ/pipes';

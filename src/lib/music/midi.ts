@@ -4,8 +4,9 @@
  * MidiBox は MIDI の枠（components/MidiPanel.astro）の開始・停止、機器とチャンネルの選択、入力の表示を受け持つ。
  * チャンネルは 1〜16 の 1 つか、すべて（0）を受ける
  */
-import { $ } from './dom';
-import { forget, store, stored } from './store';
+
+import { forget, store, stored } from '../page/store';
+import { $ } from '../ui/dom';
 
 /** 楽器のページへ渡す入力。ch は受けたチャンネル（1〜16。チャンネルで分ける楽器だけが使う） */
 export interface MidiSink {

@@ -2,7 +2,7 @@
  * 機材の種類の定義（DOM に依存しない）: ペダル 12 種と、動かせない機材（ギター・アンプ・キャビネット）の
  * つまみ・選択肢・既定値。ペダルは 1 台 1 種類で、同じ種類を何台つないでもよい
  */
-import type { Unit } from '@lib/parse';
+import type { Unit } from '@lib/num/parse';
 
 export type Kind =
   | 'comp'

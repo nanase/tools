@@ -4,7 +4,7 @@
  * 表は小さい標本数で作り、大きい表は 1 回だけ作る。
  * 対象外は render・shader・params・client（WebGL とシェーダと画面）
  */
-import { METALS } from '../../../src/lib/brdf';
+import { METALS } from '../../../src/lib/gfx/brdf';
 import { polarSvg, scaleOf } from '../../../src/tools/shading/lobe';
 import { DEFAULT_HEX, hexToLinear, linearToHex, PRESETS } from '../../../src/tools/shading/material';
 import {

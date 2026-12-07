@@ -1,9 +1,9 @@
 /**
  * カルマンフィルタのページの図（SVG の文字列）: 線路と台車、位置と速度の平面の楕円、位置の分布の山、誤差の時間波形。
- * 図の座標は表示窓 400 × 240（lib/scope の SW・SH）。色は style.css の k-* の class
+ * 図の座標は表示窓 400 × 240（lib/ui/scope の SW・SH）。色は style.css の k-* の class
  */
-import { minus } from '@lib/format';
-import { gridSvg, SH, SW } from '@lib/scope';
+import { minus } from '@lib/num/format';
+import { gridSvg, SH, SW } from '@lib/ui/scope';
 import { ellipse, K95, type State } from './kf';
 import type { Rec } from './sim';
 

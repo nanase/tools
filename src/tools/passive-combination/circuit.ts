@@ -1,7 +1,7 @@
 /** 組み合わせの回路図（SVG の文字列。DOM に依存しない）。抵抗器・インダクタはカラーコード付きの本体で描く */
-import { BAND_GRADIENTS, RESISTOR_BODY } from '@lib/colorcode';
-import { esc } from '@lib/dom';
-import { fmt, fmtR } from '@lib/format';
+import { BAND_GRADIENTS, RESISTOR_BODY } from '@lib/num/colorcode';
+import { fmt, fmtR } from '@lib/num/format';
+import { esc } from '@lib/ui/dom';
 import { type Cand, codeOf, conn, leaves, type Node } from './model';
 import { TY, type Ty } from './params';
 

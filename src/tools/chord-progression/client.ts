@@ -3,16 +3,17 @@
  * 地図の三角形を押すと選んだ和音の後ろ（なければ最後）に足し、マウスでなぞると続けて足す。道の番号か駅を押すと選ぶ。
  * 曲は開き直しても戻るようにブラウザに保存し、名前を付けた保存は別のキーに持つ（設定をもとに戻しても消さない）
  */
-import { Choice } from '@lib/choice';
-import { epochNow } from '@lib/clock';
-import { $, esc } from '@lib/dom';
-import { type FNote, partsOf } from '@lib/midi-file';
-import { ParamGroup } from '@lib/param';
-import { autoPause } from '@lib/pause';
-import { outVol, type PlayKey } from '@lib/play';
-import { parseSmf } from '@lib/smf';
-import { store, stored } from '@lib/store';
-import { initToolPage } from '@lib/tool-page';
+
+import { autoPause } from '@lib/audio/pause';
+import { type FNote, partsOf } from '@lib/music/midi-file';
+import { outVol, type PlayKey } from '@lib/music/play';
+import { parseSmf } from '@lib/music/smf';
+import { epochNow } from '@lib/num/clock';
+import { store, stored } from '@lib/page/store';
+import { initToolPage } from '@lib/page/tool-page';
+import { Choice } from '@lib/ui/choice';
+import { $, esc } from '@lib/ui/dom';
+import { ParamGroup } from '@lib/ui/param';
 import { SynthAudio } from '../fm-synthesizer/audio';
 import { analyze, chordsOf } from './analyze';
 import { CpAudio } from './audio';

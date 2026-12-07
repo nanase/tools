@@ -3,11 +3,12 @@
  * 入力を変えるたびに、落ち着くまでをゲート 1 段ずつ進めて記録し、タイミングチャートに描く。
  * チャートを押すと、その時刻の状態を回路図と真理値表に出す（再現）
  */
-import { Choice } from '@lib/choice';
-import { $, $$ } from '@lib/dom';
-import { random } from '@lib/rng';
-import { forget, store, stored } from '@lib/store';
-import { initToolPage } from '@lib/tool-page';
+
+import { random } from '@lib/num/rng';
+import { forget, store, stored } from '@lib/page/store';
+import { initToolPage } from '@lib/page/tool-page';
+import { Choice } from '@lib/ui/choice';
+import { $, $$ } from '@lib/ui/dom';
 import { type Bit, type GateType, GNAME, hazards, makeSim, SAMPLE, SAMPLES, type Sample, truthTable } from './circuits';
 import {
   type ChartGeo,

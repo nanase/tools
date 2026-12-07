@@ -2,15 +2,16 @@
  * 音律とうなりの入口: 入力（音律・和音・音色）→ 和音の音と部分音・うなり（tem.ts）→ 純正の目盛り・拡大図・うなりの表・
  * 全体の音の揺れ・鍵盤・調ごとの 3 度・音律の表、和音の音（audio.ts）。入力が変わるたびに描き直して鳴らし直し、うなりの灯りとグラフの今の位置は毎フレーム動かす
  */
-import { Choice } from '@lib/choice';
-import { perfNow } from '@lib/clock';
-import { $, $$ } from '@lib/dom';
-import { fmtR } from '@lib/format';
-import { ParamGroup } from '@lib/param';
-import { reserveHeight } from '@lib/reserve';
-import { addRow } from '@lib/reset';
-import { forget, store, stored } from '@lib/store';
-import { initToolPage } from '@lib/tool-page';
+
+import { perfNow } from '@lib/num/clock';
+import { fmtR } from '@lib/num/format';
+import { forget, store, stored } from '@lib/page/store';
+import { initToolPage } from '@lib/page/tool-page';
+import { Choice } from '@lib/ui/choice';
+import { $, $$ } from '@lib/ui/dom';
+import { ParamGroup } from '@lib/ui/param';
+import { reserveHeight } from '@lib/ui/reserve';
+import { addRow } from '@lib/ui/reset';
 import { Synth } from './audio';
 import { A4, AB_MS, type Key, REHIT_MS, VOL } from './params';
 import {

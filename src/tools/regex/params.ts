@@ -1,5 +1,5 @@
 /** 正規表現のページの入力の定義（再生の速さ）。破滅的バックトラックを最後まで見られるよう 1000 回/秒まで */
-import type { ParamDef } from '@lib/param-def';
+import type { ParamDef } from '@lib/ui/param-def';
 
 export type Key = 'sp';
 

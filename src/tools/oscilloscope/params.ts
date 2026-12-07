@@ -1,6 +1,6 @@
 /** オシロスコープの入力の定義: 表示範囲・トリガ・リサジューの設定 */
-import { fmt, plain } from '@lib/format';
-import type { ParamDef, ParamFormat } from '@lib/param-def';
+import { fmt, plain } from '@lib/num/format';
+import type { ParamDef, ParamFormat } from '@lib/ui/param-def';
 
 export type Key = 'hd' | 'vd' | 'tl';
 

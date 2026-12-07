@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { evenLine, StartCue, tableLine } from '../../src/lib/transport';
+import { evenLine, StartCue, tableLine } from '../../src/lib/music/transport';
 
 describe('演奏の位置の小節', () => {
   it('拍子が一定の曲: 弱起の拍は 1 小節目に含める', () => {

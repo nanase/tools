@@ -5,9 +5,9 @@
  * 音を鳴らす audio（CpAudio）・Player・MidiPlay（Web Audio の予約）・map・coaster・gtr・icons の絵・params は対象外
  */
 
-import type { FNote } from '../../../src/lib/midi-file';
-import { mulberry32 } from '../../../src/lib/rng';
-import { OFF, ON, PC, type Smf, type SmfEv } from '../../../src/lib/smf';
+import type { FNote } from '../../../src/lib/music/midi-file';
+import { OFF, ON, PC, type Smf, type SmfEv } from '../../../src/lib/music/smf';
+import { mulberry32 } from '../../../src/lib/num/rng';
 import { analyze, chordsOf, keysOf } from '../../../src/tools/chord-progression/analyze';
 import {
   bandNotes,

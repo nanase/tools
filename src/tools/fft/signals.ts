@@ -1,5 +1,5 @@
 /** 入力の見本（DOM に依存しない）。長さ N の複素数列 [実部, 虚部] を返す */
-import { mulberry32 } from '@lib/rng';
+import { mulberry32 } from '@lib/num/rng';
 
 export type Sig = 'imp' | 'shift' | 'dc' | 'cos' | 'rot' | 'step' | 'mix' | 'rand';
 /** [値, 表示] */

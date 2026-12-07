@@ -1,13 +1,13 @@
 /**
  * コード進行のページの音: Web Audio API のノードでバンド（ドラム・ベース・鍵盤・ギター）の音を鳴らす。
  * ギターはギターのページの物理モデル（gtr.ts）、鍵盤は音色ごとの合成、ドラムは雑音と正弦波。
- * すべての音を部屋の残響（lib/reverb.ts）に通す。予約の順と時刻は band.ts が決める
+ * すべての音を部屋の残響（lib/audio/reverb.ts）に通す。予約の順と時刻は band.ts が決める
  */
 
-import { wakeOnRelease } from '@lib/gesture';
-import { lookahead } from '@lib/pause';
-import { Reverb, reverbSpec, roomOf } from '@lib/reverb';
-import { parkMiller } from '@lib/rng';
+import { wakeOnRelease } from '@lib/audio/gesture';
+import { lookahead } from '@lib/audio/pause';
+import { Reverb, reverbSpec, roomOf } from '@lib/audio/reverb';
+import { parkMiller } from '@lib/num/rng';
 import { type GtKind, GtrVoices } from './gtr';
 import type { VoiceId } from './theory';
 
@@ -143,7 +143,7 @@ export class CpAudio {
     this.setRoom(this.room);
     await this.gtr.load();
   }
-  /** 部屋の残響（lib/reverb.ts の部屋。聴く位置は 3 m）。off は残響なし */
+  /** 部屋の残響（lib/audio/reverb.ts の部屋。聴く位置は 3 m）。off は残響なし */
   setRoom(v: string): void {
     this.room = v;
     const { ac, roomIn, conv, lim } = this;

@@ -14,7 +14,7 @@ import { existsSync, mkdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { ART, LOOP } from '../src/lib/card-art';
+import { ART, LOOP } from '../src/lib/cards/card-art';
 import { browserBin } from './headless';
 
 const W = 1200,
@@ -24,7 +24,7 @@ const W = 1200,
   BAND = 192;
 const TITLE = 'Tools + Simulators',
   SUB = '電子から音響・光学・天文まで';
-/** 並べる図柄（lib/card-art.ts の ART のキー）。上の 2 段、下の 2 段の順 */
+/** 並べる図柄（lib/cards/card-art.ts の ART のキー）。上の 2 段、下の 2 段の順 */
 const TILES = 'sq pid ip kf bq jjy qr os sp nz gt pn tp og en hl fk se mn tu'.split(' ');
 /** 動かす順（隣り合う図柄が続けて動かないように混ぜる） */
 const ORDER = [0, 12, 6, 18, 3, 15, 9, 1, 13, 7, 19, 4, 16, 10, 2, 14, 8, 17, 5, 11];

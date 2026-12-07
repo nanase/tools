@@ -4,12 +4,8 @@
  */
 import { calToJd, jdToCal } from '@lib/astro/time';
 import { dot, len, mul, sub, unit, type Vec3 } from '@lib/astro/vec';
-import { Choice } from '@lib/choice';
-import { epochNow, perfNow } from '@lib/clock';
-import { DatePicker } from '@lib/date-picker';
-import { dateTimeToJd, secOfDay, toDateTime } from '@lib/date-picker-core';
-import { $, esc } from '@lib/dom';
-import { initFullscreen } from '@lib/fullscreen';
+import { epochNow, perfNow } from '@lib/num/clock';
+import { initToolPage } from '@lib/page/tool-page';
 import { Ephem, type Geo, type PlanetState, planetState, toBody } from '@lib/planet/ephem';
 import { findPhen, limb, planetShadow, skyOffset, sunHidden, toEarth } from '@lib/planet/events';
 import { BAND_W, bandAxisY, bandRows, season, timeBand, WIG, wiggle, wiggleTime } from '@lib/planet/figs';
@@ -28,8 +24,12 @@ import {
   shadowPoint,
 } from '@lib/planet/view';
 import { PanZoom } from '@lib/planet/zoom';
-import { reserveHeight } from '@lib/reserve';
-import { initToolPage } from '@lib/tool-page';
+import { Choice } from '@lib/ui/choice';
+import { DatePicker } from '@lib/ui/date-picker';
+import { dateTimeToJd, secOfDay, toDateTime } from '@lib/ui/date-picker-core';
+import { $, esc } from '@lib/ui/dom';
+import { initFullscreen } from '@lib/ui/fullscreen';
+import { reserveHeight } from '@lib/ui/reserve';
 import { orbitSat, TILT, tiltChart, tiltYear } from './figs';
 import { GM_SAT, INNER, innerPos, SATURN_MODEL as M, MOONS, RE, RP, ringTilt } from './model';
 import { PHOEBE } from './phoebe';

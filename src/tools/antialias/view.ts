@@ -3,7 +3,7 @@
  * 工程の重ね（明るさ・縁・混ぜる量・揺らした 1 枚）と、画素を大きく見せる拡大鏡も描く
  */
 
-import { perfNow } from '@lib/clock';
+import { perfNow } from '@lib/num/clock';
 import type { Method, Overlay } from './data';
 import { fxaa, pat, renderSS, type Scene, SH, SW, scale, smaa, type TaaResult, taaMaker, toRGBA } from './methods';
 import { SCENES, type SceneKey } from './scenes';

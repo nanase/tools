@@ -1,12 +1,13 @@
 /**
  * ツールのページに共通の動き: 「?」の吹き出し、項目名の吹き出し、「その他」のまとまり、枠の開閉と保存、関連ツールの件数、
- * 行のメッセージと … で省いた文字の吹き出し（lib/bubble.ts）。
+ * 行のメッセージと … で省いた文字の吹き出し（lib/ui/bubble.ts）。
  * 各ツールの入口スクリプトから initToolPage() を 1 度だけ呼ぶ。見出し以外の「?」は addTip で足す
  */
-import { initClip } from './bubble';
-import { perfNow } from './clock';
-import { $, $$ } from './dom';
-import { FADE_IN, fx, POP_IN, POP_OUT, RM } from './motion';
+
+import { perfNow } from '../num/clock';
+import { initClip } from '../ui/bubble';
+import { $, $$ } from '../ui/dom';
+import { FADE_IN, fx, POP_IN, POP_OUT, RM } from '../ui/motion';
 import { RELATED_MAX } from './related';
 import { initSite } from './site';
 import { forget, resetAll, store, stored } from './store';

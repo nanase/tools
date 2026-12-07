@@ -8,8 +8,8 @@
  * 大きさは画面の既定の音量（VOL0）を掛けた K 特性の LUFS。基準は fm-groove.mid（同じ条件で測った値と比べる）
  */
 import { readFileSync, writeFileSync } from 'node:fs';
-import { BEND, CC, OFF, ON, PC, parseSmf } from '../../src/lib/smf';
-import { TempoMap } from '../../src/lib/tempo';
+import { BEND, CC, OFF, ON, PC, parseSmf } from '../../src/lib/music/smf';
+import { TempoMap } from '../../src/lib/music/tempo';
 import { DRUM_PART, MAX_VOICES, PARTS, Synth, VOL0 } from '../../src/tools/fm-synthesizer/engine';
 import { GM_NAMES } from '../../src/tools/fm-synthesizer/gm';
 import { DRUM_DEFAULT, DRUM_TONES, GM_TONES } from '../../src/tools/fm-synthesizer/tones';

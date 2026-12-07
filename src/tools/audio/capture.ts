@@ -4,7 +4,7 @@
  * マイクとファイルは AnalyserNode から、テスト信号はこの端末の中で作って輪のバッファから取り出す。
  * 初めはマイクを止めた状態で開く
  */
-import { perfNow } from '@lib/clock';
+import { perfNow } from '@lib/num/clock';
 import { advance } from './advance';
 import { genTest, type TestParams } from './signal';
 import type { TestMsg } from './worklet';

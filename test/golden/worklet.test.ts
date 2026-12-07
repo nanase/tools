@@ -3,9 +3,9 @@
  * 予約の時刻・残響・届いた順の扱いまで含めて、ブラウザで鳴る音と同じ計算を通す
  */
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { reverbSpec, roomOf } from '../../src/lib/reverb';
-import { mulberry32, setRandomSource } from '../../src/lib/rng';
-import { BEND, CC, OFF, ON, PC } from '../../src/lib/smf';
+import { reverbSpec, roomOf } from '../../src/lib/audio/reverb';
+import { BEND, CC, OFF, ON, PC } from '../../src/lib/music/smf';
+import { mulberry32, setRandomSource } from '../../src/lib/num/rng';
 import { PRESETS } from '../../src/tools/fm-synth/presets';
 import { isCarrier, type Patch } from '../../src/tools/fm-synth/synth';
 import { DRUM_PART } from '../../src/tools/fm-synthesizer/engine';

@@ -3,8 +3,8 @@
  * 音源は engine.ts の Synth。GM の音色の表（tones.ts）を持ち、プログラムチェンジでパートの音色を替える。
  * 画面で直した音色は、GM の番号（打楽器はノート番号）ごとに表を書き換える
  */
-import { Reverb, type ReverbSpec } from '@lib/reverb';
-import { BEND, CC, type Kind, OFF, ON, PC } from '@lib/smf';
+import { Reverb, type ReverbSpec } from '@lib/audio/reverb';
+import { BEND, CC, type Kind, OFF, ON, PC } from '@lib/music/smf';
 import { DRUM_PART, PARTS, type Src, Synth, type Tone } from './engine';
 import { DRUM_DEFAULT, DRUM_TONES, GM_TONES } from './tones';
 

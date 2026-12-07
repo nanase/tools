@@ -2,8 +2,8 @@
  * 手持ちの MIDI ファイルを、オルガンの曲（Piece・PieceData）に直す（DOM に依存しない）。
  * パートごとに選んだ鍵盤（第 1 手鍵盤・第 2 手鍵盤・ペダル）へ入れる。ベロシティは使わない
  */
-import { type FilePart, fold, meterOf } from '@lib/midi-file';
-import type { Smf } from '@lib/smf';
+import { type FilePart, fold, meterOf } from '@lib/music/midi-file';
+import type { Smf } from '@lib/music/smf';
 import type { Div, Piece, PieceData, ScoreNote } from './score';
 import { divOf } from './stops';
 

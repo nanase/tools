@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatter, resolve } from '../src/lib/param-core';
+import { formatter, resolve } from '../src/lib/ui/param-core';
 import { freqResp, iirMults, iirOrder, magAt, measure, roots } from '../src/tools/fir/analysis';
 import { design, fitN, type Method, remezTaps, run, type Spec, specBands, windowTaps } from '../src/tools/fir/design';
 import { coefStr, coefText } from '../src/tools/fir/export';

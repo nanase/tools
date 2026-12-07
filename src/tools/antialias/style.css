@@ -53,7 +53,7 @@
 #aa-hist tr.sel td,#aa-hist tr.sel th{background:var(--inset)}
 #aa-hist td.y{font:500 13px var(--mono);white-space:nowrap}
 
-/* 全画面: 説明・映像・工程のボタンを縦に並べ、映像を残りの高さいっぱいに広げる。設定は浮かぶ枠（lib/fullscreen.ts） */
+/* 全画面: 説明・映像・工程のボタンを縦に並べ、映像を残りの高さいっぱいに広げる。設定は浮かぶ枠（lib/ui/fullscreen.ts） */
 .aa-stage.fs-on{display:flex;flex-direction:column;padding:8px 8px 4px;background:var(--bg)}
 .aa-stage.fs-on .aa-view{flex:1;min-height:0;aspect-ratio:auto}
 .aa-stage.fs-on .fs-pop .aa-aux{flex-wrap:wrap}

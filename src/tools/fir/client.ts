@@ -1,15 +1,16 @@
 /** FIR フィルタのページの入口: 入力 → 設計と解析（Worker）→ 結果・グラフ・零点・係数・代入式、試聴（Web Audio） */
-import { Choice } from '@lib/choice';
-import { $ } from '@lib/dom';
-import { same } from '@lib/eseries';
-import { fmt, fmtR, plain, ro } from '@lib/format';
-import { onPick, pickAct } from '@lib/gesture';
-import { ParamGroup } from '@lib/param';
-import { reserveHeight } from '@lib/reserve';
-import { random } from '@lib/rng';
-import { SW } from '@lib/scope';
-import { forget, store, stored, storeToggle } from '@lib/store';
-import { initToolPage } from '@lib/tool-page';
+
+import { onPick, pickAct } from '@lib/audio/gesture';
+import { same } from '@lib/num/eseries';
+import { fmt, fmtR, plain, ro } from '@lib/num/format';
+import { random } from '@lib/num/rng';
+import { forget, store, stored, storeToggle } from '@lib/page/store';
+import { initToolPage } from '@lib/page/tool-page';
+import { Choice } from '@lib/ui/choice';
+import { $ } from '@lib/ui/dom';
+import { ParamGroup } from '@lib/ui/param';
+import { reserveHeight } from '@lib/ui/reserve';
+import { SW } from '@lib/ui/scope';
 import { fcList, hzT } from '../biquad/params';
 import { fixed, LV_HOT, lvX, sig } from '../biquad/plot';
 import { iirMults } from './analysis';

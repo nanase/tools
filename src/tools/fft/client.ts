@@ -2,12 +2,13 @@
  * FFT のページの入口: 入力 → 段ごとの FFT の記録 → バタフライ図・拡大・式・計算結果。
  * 進み具合 pos（バタフライの数）は再生（requestAnimationFrame）・帯のドラッグ・キーで動かす
  */
-import { Choice } from '@lib/choice';
-import { perfNow } from '@lib/clock';
-import { $ } from '@lib/dom';
-import { RM } from '@lib/motion';
-import { reserveHeight } from '@lib/reserve';
-import { initToolPage } from '@lib/tool-page';
+
+import { perfNow } from '@lib/num/clock';
+import { initToolPage } from '@lib/page/tool-page';
+import { Choice } from '@lib/ui/choice';
+import { $ } from '@lib/ui/dom';
+import { RM } from '@lib/ui/motion';
+import { reserveHeight } from '@lib/ui/reserve';
 import { fftOps } from './count';
 import {
   type BfFig,

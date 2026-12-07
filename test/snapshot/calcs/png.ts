@@ -6,7 +6,7 @@
  */
 import { createHash } from 'node:crypto';
 import { crc32 } from '../../../src/lib/imgfmt/crc32';
-import { mulberry32 } from '../../../src/lib/rng';
+import { mulberry32 } from '../../../src/lib/num/rng';
 import { ADAM7, adam7Passes, adam7PassOf, passToImage, singlePass } from '../../../src/tools/png/adam7';
 import { adler32, adler32Update } from '../../../src/tools/png/adler32';
 import { BitReader, BitWriter } from '../../../src/tools/png/bits';

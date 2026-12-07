@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parse } from '../../src/lib/parse';
+import { parse } from '../../src/lib/num/parse';
 
 describe('parse', () => {
   it.each([

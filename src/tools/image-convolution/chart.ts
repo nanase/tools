@@ -4,7 +4,7 @@
  * 中段: 階調・市松・ゾーンプレート・ごま塩ノイズ
  * 下段: 文字（呼び出し側で描く）・ガウスノイズ・細い円・向きの違う縞
  */
-import { gaussOneMinus, mulberry32 as rng } from '@lib/rng';
+import { gaussOneMinus, mulberry32 as rng } from '@lib/num/rng';
 
 const T = 64;
 export const CHART_W = 4 * T;

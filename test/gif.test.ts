@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { xorshift32 } from '../src/lib/rng';
+import { xorshift32 } from '../src/lib/num/rng';
 import {
   decodeFrame,
   deinterlace,

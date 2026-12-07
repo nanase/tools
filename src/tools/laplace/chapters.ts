@@ -1,5 +1,5 @@
-/* ラプラス変換のページの章（ビルド時に HTML にする）。形は z 変換のページと同じ（lib/chapter-html.ts） */
-import { finishChapters, makeChapters, type Part, refsBox, rf } from '@lib/chapter-html';
+/* ラプラス変換のページの章（ビルド時に HTML にする）。形は z 変換のページと同じ（lib/page/chapter-html.ts） */
+import { finishChapters, makeChapters, type Part, refsBox, rf } from '@lib/page/chapter-html';
 
 export const TOC: Part[] = [
   [

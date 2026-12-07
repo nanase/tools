@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ART, LOOP } from '../src/lib/card-art';
+import { ART, LOOP } from '../src/lib/cards/card-art';
 import { gearRatio, Model, RPM, record, SPEC } from '../src/tools/transmission/model';
 import { makeSfx } from '../src/tools/transmission/sfx';
 

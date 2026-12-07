@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { valueList } from '../src/lib/param-core';
+import { valueList } from '../src/lib/ui/param-core';
 import { ellipse, K95, KF, nisBand, product, qDwna, steady, World } from '../src/tools/kalman/kf';
 import { FILT, SCENES, TRUE } from '../src/tools/kalman/params';
 import { type Setup, Tracker } from '../src/tools/kalman/sim';

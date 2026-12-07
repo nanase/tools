@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { lcgNr } from '../src/lib/rng';
+import { lcgNr } from '../src/lib/num/rng';
 import { MEAN, spec, weight } from '../src/tools/prism-lens/color';
 import {
   buildEdges,

@@ -5,7 +5,7 @@
  * 対象外: ViolinPlayer（音を作るクラス）・engine・strings・bow・synth・audio・worklet・shapes と figure の描画（ViolinFigure）・plot・params・client・曲の音符のデータそのもの
  */
 
-import type { Smf } from '../../../src/lib/smf';
+import type { Smf } from '../../../src/lib/music/smf';
 import {
   BODY_DEFAULT,
   type Body,

@@ -1,9 +1,9 @@
 /**
  * 部屋（DOM に依存しない）: 直方体の寸法・6 面の材料・音源と聞き手の位置と、そこから求める値
  * （容積・表面積・平均吸音率・Sabine と Eyring の残響時間・臨界距離・平均自由行程・混合時間）。
- * 吸音率と残響時間はオクターブ帯 125 Hz〜4 kHz の 6 帯域ごとに持つ。空気の吸収は ISO 9613-1（lib/air.ts）
+ * 吸音率と残響時間はオクターブ帯 125 Hz〜4 kHz の 6 帯域ごとに持つ。空気の吸収は ISO 9613-1（lib/audio/air.ts）
  */
-import { AIR0, type Air, absorption, exactMid } from '@lib/air';
+import { AIR0, type Air, absorption, exactMid } from '@lib/audio/air';
 
 /** オクターブ帯の中心周波数 [Hz]（名目の値） */
 export const BANDS = [125, 250, 500, 1000, 2000, 4000] as const;

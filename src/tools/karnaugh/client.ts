@@ -2,10 +2,11 @@
  * カルノー図のページの入口。真理値表かカルノー図の出力を押して 0 → 1 → X と切り替えると、
  * 最小の解を求め直し、カルノー図の囲み・式・回路を描き直す。行か回路の入力を押すと、その入力の値を回路に出す
  */
-import { Choice } from '@lib/choice';
-import { $, $$ } from '@lib/dom';
-import { forget, store, stored } from '@lib/store';
-import { initToolPage } from '@lib/tool-page';
+
+import { forget, store, stored } from '@lib/page/store';
+import { initToolPage } from '@lib/page/tool-page';
+import { Choice } from '@lib/ui/choice';
+import { $, $$ } from '@lib/ui/dom';
 import type { SymStyle } from '../logic-gates/svg';
 import { fmtV, type Notation } from './kmap';
 import { type Form, MAX_N, type Val } from './logic';

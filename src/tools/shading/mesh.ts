@@ -2,7 +2,7 @@
  * 描く形: 半径 1 の球と床。頂点ごとに 位置・滑らかな法線・面の中心・面の法線 の 12 個の数を持つ（面ごとに頂点を分ける）。
  * 面の値はフラットシェーディングで使う。カメラは球と床で別々に持つ
  */
-import { norm3, type Vec3 } from '@lib/brdf';
+import { norm3, type Vec3 } from '@lib/gfx/brdf';
 
 export const STRIDE = 12;
 

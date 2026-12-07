@@ -3,20 +3,21 @@
  * 同梱の曲と MIDI ファイルの演奏、MIDI 機器の入力。音は audio.ts → worklet.ts（engine.ts の Synth）で鳴らす。
  * 一覧の図は、鳴らした出来事を画面の側でも覚えておき、engine.ts と同じ式（envAt・snapshot）で描く
  */
-import { Choice } from '@lib/choice';
-import { perfNow } from '@lib/clock';
-import { $, $$ } from '@lib/dom';
-import { MidiBox } from '@lib/midi';
-import { ParamGroup } from '@lib/param';
-import { autoPause, lookahead } from '@lib/pause';
-import { outVol, type PlayKey, TEMPO } from '@lib/play';
-import { addRow, mark } from '@lib/reset';
-import { reverbSpec, roomOf } from '@lib/reverb';
-import { BEND, CC, OFF, ON, PC, parseSmf, type Smf, type SmfEv } from '@lib/smf';
-import { forget, store, stored } from '@lib/store';
-import { TempoMap } from '@lib/tempo';
-import { initToolPage } from '@lib/tool-page';
-import { type Line, Transport, tableLine } from '@lib/transport';
+
+import { autoPause, lookahead } from '@lib/audio/pause';
+import { reverbSpec, roomOf } from '@lib/audio/reverb';
+import { MidiBox } from '@lib/music/midi';
+import { outVol, type PlayKey, TEMPO } from '@lib/music/play';
+import { BEND, CC, OFF, ON, PC, parseSmf, type Smf, type SmfEv } from '@lib/music/smf';
+import { TempoMap } from '@lib/music/tempo';
+import { type Line, Transport, tableLine } from '@lib/music/transport';
+import { perfNow } from '@lib/num/clock';
+import { forget, store, stored } from '@lib/page/store';
+import { initToolPage } from '@lib/page/tool-page';
+import { Choice } from '@lib/ui/choice';
+import { $, $$ } from '@lib/ui/dom';
+import { ParamGroup } from '@lib/ui/param';
+import { addRow, mark } from '@lib/ui/reset';
 import { SCOPE_N, SynthAudio } from './audio';
 import {
   type AlgLive,
@@ -721,7 +722,7 @@ function bindCtl(p: Part): void {
 const sideTitle = $('#hd-side');
 /*
  * 広い画面ではサイドバーを横に開閉する。閉じるときは横に縮めてから縦の帯を伸ばし、開くときは帯を縮めてから横に広げる。
- * 共通の開閉（lib/tool-page.ts。高さだけを動かす）より先に枠で受けて止める。狭い画面では共通の開閉に任せる
+ * 共通の開閉（lib/page/tool-page.ts。高さだけを動かす）より先に枠で受けて止める。狭い画面では共通の開閉に任せる
  */
 {
   const WIDE = matchMedia('(min-width:1000px)'),

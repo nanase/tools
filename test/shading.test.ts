@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { lum, METALS, surfEval, type Vec3 } from '../src/lib/brdf';
+import { lum, METALS, surfEval, type Vec3 } from '../src/lib/gfx/brdf';
 import { polarSvg, scaleOf } from '../src/tools/shading/lobe';
 import { hexToLinear, linearToHex, PRESETS } from '../src/tools/shading/material';
 import {
@@ -63,7 +63,7 @@ function hemi(f: (w: Vec3) => number, nt = 720, np = 720): number {
 }
 
 describe('式', () => {
-  it('GGX の鏡面と拡散は lib/brdf.ts の surfEval と同じ', () => {
+  it('GGX の鏡面と拡散は lib/gfx/brdf.ts の surfEval と同じ', () => {
     const s = shade({ metal: 0.3, rough: 0.5 }),
       V = dirOf(0.7),
       L: Vec3 = [-0.5, 0.3, Math.sqrt(1 - 0.34)];
@@ -316,7 +316,7 @@ describe('材質', () => {
     for (const hex of ['#c4372e', '#000000', '#ffffff', '#0a6e8a']) expect(linearToHex(hexToLinear(hex))).toBe(hex);
   });
 
-  it('金属のプリセットは lib/brdf.ts の F0 に近い', () => {
+  it('金属のプリセットは lib/gfx/brdf.ts の F0 に近い', () => {
     const gold = PRESETS.find((p) => p.id === 'gold');
     const c = hexToLinear(gold?.hex ?? '#000000');
     for (let i = 0; i < 3; i++) expect(c[i]).toBeCloseTo(METALS.gold[i], 2);

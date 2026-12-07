@@ -1,9 +1,9 @@
 /**
  * 数値入力の行の計算部分（DOM に依存しない）: 値の並び、欄の地の位置とドラッグの刻み、表記、確定する値、
- * ‹ ›・矢印キーの行き先。動作は lib/param.ts が受け持つ
+ * ‹ ›・矢印キーの行き先。動作は lib/ui/param.ts が受け持つ
  */
-import { eList, linList, nextOf, prevOf, type Series, same } from './eseries';
-import { fmt, minus, parts, plain } from './format';
+import { eList, linList, nextOf, prevOf, type Series, same } from '../num/eseries';
+import { fmt, minus, parts, plain } from '../num/format';
 import type { ParamDef } from './param-def';
 
 export type Kind = 'lin' | 'list' | 'e';

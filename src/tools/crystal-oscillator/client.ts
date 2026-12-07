@@ -1,13 +1,13 @@
 /** 水晶発振回路のページの入口: 水晶の選択 → 入力 → 計算 → 回路図の動き・地点の札・波形・発振する範囲・計算結果・共振の鋭さ */
-import { perfNow } from '@lib/clock';
-import { $, $$ } from '@lib/dom';
-import { fmt, fmtR, ro } from '@lib/format';
-import { RM } from '@lib/motion';
-import { ParamGroup } from '@lib/param';
-import { posOf } from '@lib/param-core';
-import { DV, nice, SW } from '@lib/scope';
-import { store, stored } from '@lib/store';
-import { initToolPage } from '@lib/tool-page';
+import { perfNow } from '@lib/num/clock';
+import { fmt, fmtR, ro } from '@lib/num/format';
+import { store, stored } from '@lib/page/store';
+import { initToolPage } from '@lib/page/tool-page';
+import { $, $$ } from '@lib/ui/dom';
+import { RM } from '@lib/ui/motion';
+import { ParamGroup } from '@lib/ui/param';
+import { posOf } from '@lib/ui/param-core';
+import { DV, nice, SW } from '@lib/ui/scope';
 import { CRYSTALS, type Crystal, XT } from './crystals';
 import { drawMap, drawQ, type MapAxis, type MapInfo, mapPick, stateColors } from './fig';
 import { amp, MARGIN_OK, type Parts, type Probe, probe, type Result, STATE_NAME, solve, TAU, VDD } from './model';

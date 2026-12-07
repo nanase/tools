@@ -1,6 +1,6 @@
 /** 波形と分布をメインスレッドの外で計算する（放電路や聞き手を動かすたびに 100 ms ほどかかる） */
 
-import { Reverb } from '@lib/reverb';
+import { Reverb } from '@lib/audio/reverb';
 import { type Branch, type ChannelSet, makeChannel, strokeTimes } from './channel';
 import { arrivalHistogram, elements, firstArrival, type Scene, Via } from './path';
 import { surroundSpec } from './surround';

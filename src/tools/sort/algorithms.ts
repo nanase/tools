@@ -1,5 +1,5 @@
 /** ソートのアルゴリズムと、その名前・計算量。手順は Rec を通して記録する */
-import { lcgNr } from '@lib/rng';
+import { lcgNr } from '@lib/num/rng';
 import type { Rec } from './recorder';
 
 type Fn = (r: Rec) => void;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatter, resolve, valueList } from '../src/lib/param-core';
+import { formatter, resolve, valueList } from '../src/lib/ui/param-core';
 import {
   ac,
   C0,

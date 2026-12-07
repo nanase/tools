@@ -1,9 +1,9 @@
 /**
  * 残響のページの入力の定義（部屋の寸法・高さ・音量）と選択肢。.astro の描画とブラウザの動作の両方で使う
  */
-import { linList } from '@lib/eseries';
-import { minus } from '@lib/format';
-import type { ParamDef, ParamFormat } from '@lib/param-def';
+import { linList } from '@lib/num/eseries';
+import { minus } from '@lib/num/format';
+import type { ParamDef, ParamFormat } from '@lib/ui/param-def';
 import { PRESETS } from './room';
 
 export type Key = 'W' | 'D' | 'H' | 'zs' | 'zr' | 'vol';

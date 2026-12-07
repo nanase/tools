@@ -3,7 +3,7 @@
  * proc（ライブ入力の 1 ブロックの処理）・synth（テスト信号と WAV）・flags（フラグの枠）・math（式の MathML）。
  * 音は 2 kHz で作った 3 分ほどの信号で、乱数は種付き。params・worker・worklet・client は対象外
  */
-import { mulberry32 } from '../../../src/lib/rng';
+import { mulberry32 } from '../../../src/lib/num/rng';
 import { DEFAULTS, encode, type Options, Signal } from '../../../src/tools/jjy/code';
 import { jst } from '../../../src/tools/jjy/time';
 import {

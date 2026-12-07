@@ -1,6 +1,6 @@
 import { constants, deflateRawSync, deflateSync, inflateRawSync, inflateSync, crc32 as nodeCrc32 } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
-import { xorshift32 } from '../src/lib/rng';
+import { xorshift32 } from '../src/lib/num/rng';
 import { adam7Passes, adam7PassOf } from '../src/tools/png/adam7';
 import { adler32 } from '../src/tools/png/adler32';
 import { BitReader, BitWriter } from '../src/tools/png/bits';

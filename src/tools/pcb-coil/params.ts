@@ -1,7 +1,7 @@
 /** PCB コイルの入力の定義（形の選択と数値の行）。外径・幅・間隔の依存は patch 関数で表し、client.ts が update する */
-import { eList, linList, prevOf, same } from '@lib/eseries';
-import { fmt, minus, parts } from '@lib/format';
-import type { ParamDef, ParamFormat, ParamPatch } from '@lib/param-def';
+import { eList, linList, prevOf, same } from '@lib/num/eseries';
+import { fmt, minus, parts } from '@lib/num/format';
+import type { ParamDef, ParamFormat, ParamPatch } from '@lib/ui/param-def';
 import { NMAX, nGeo, nMax, type Shape } from './coil';
 
 /* ---------- 表記 ---------- */

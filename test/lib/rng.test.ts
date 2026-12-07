@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mulberry32, xorshift32, xorshift32Step } from '../../src/lib/rng';
+import { mulberry32, xorshift32, xorshift32Step } from '../../src/lib/num/rng';
 import { N, SEEDS, same } from './rng-helpers';
 
 /* ---------- mulberry32 の 3 つの書き方 ---------- */

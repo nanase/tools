@@ -1,4 +1,4 @@
-import type { ParamDef } from '@lib/param-def';
+import type { ParamDef } from '@lib/ui/param-def';
 
 /** 手動のときの搬送波の周波数（JJY のページの可聴音の周波数と同じ範囲・プリセット） */
 export const F_PARAM: ParamDef & { k: 'f' } = {

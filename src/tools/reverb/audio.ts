@@ -23,7 +23,7 @@ export class RoomAudio {
   private norm = 1;
   /** 最後に鳴らし始めた時刻（AudioContext の目盛り） */
   t0 = 0;
-  /** ブラウザや OS が AudioContext を止めたとき（lib/pause.ts の autoPause が入れる） */
+  /** ブラウザや OS が AudioContext を止めたとき（lib/audio/pause.ts の autoPause が入れる） */
   onLost: (() => void) | null = null;
 
   /** 標本化周波数（作る前は 48 kHz とみなす） */

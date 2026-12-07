@@ -1,16 +1,17 @@
 /**
  * ハロのページの入口: 入力 → 光線の追跡（WebGL2、少しずつためる）→ 空の映像・名前・光路の図・計算結果
  */
-import { Choice } from '@lib/choice';
-import { perfNow } from '@lib/clock';
-import { $, $$, esc } from '@lib/dom';
-import { minus } from '@lib/format';
-import { initFullscreen } from '@lib/fullscreen';
-import { ParamGroup } from '@lib/param';
-import { reserveHeight } from '@lib/reserve';
-import { addRow, mark } from '@lib/reset';
-import { forget, store, stored } from '@lib/store';
-import { initToolPage } from '@lib/tool-page';
+
+import { perfNow } from '@lib/num/clock';
+import { minus } from '@lib/num/format';
+import { forget, store, stored } from '@lib/page/store';
+import { initToolPage } from '@lib/page/tool-page';
+import { Choice } from '@lib/ui/choice';
+import { $, $$, esc } from '@lib/ui/dom';
+import { initFullscreen } from '@lib/ui/fullscreen';
+import { ParamGroup } from '@lib/ui/param';
+import { reserveHeight } from '@lib/ui/reserve';
+import { addRow, mark } from '@lib/ui/reset';
 import { initCompare } from './compare';
 import { caption, FIG, type FigHalo, type FigRay, figOf, figureSvg, findRay } from './figure';
 import {

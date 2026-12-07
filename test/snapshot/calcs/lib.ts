@@ -6,7 +6,6 @@
  * param-core・param-def（入力の定義の固定が見る）・planet/render（WebGL）
  */
 import { readFileSync } from 'node:fs';
-import { AirFilter, absorption, airPole, airPoleDb, exactMid, relax, soundSpeed, vapour } from '../../../src/lib/air';
 import { observerXYZ } from '../../../src/lib/astro/earth';
 import { deg360, eclToEqu, gast, nutation, posAngle, precNut, rev } from '../../../src/lib/astro/frame';
 import { ltpPole } from '../../../src/lib/astro/ltp';
@@ -15,7 +14,17 @@ import { bisect, golden } from '../../../src/lib/astro/solve';
 import { earthHelio, sunEcl } from '../../../src/lib/astro/sun';
 import { calToJd, dateOfJd, deltaT, deltaTEM, deltaTSigma, jdOfDate, jdToCal } from '../../../src/lib/astro/time';
 import { angle, cross, dot, len, mul, sub, unit, type Vec3 } from '../../../src/lib/astro/vec';
-import { bigO } from '../../../src/lib/big-o';
+import {
+  AirFilter,
+  absorption,
+  airPole,
+  airPoleDb,
+  exactMid,
+  relax,
+  soundSpeed,
+  vapour,
+} from '../../../src/lib/audio/air';
+import { acoustics, Reverb, ROOMS, reverbSpec, roomOf, shelf } from '../../../src/lib/audio/reverb';
 import {
   dGGX,
   f0FromNk,
@@ -38,7 +47,20 @@ import {
   surfF0,
   surfPdf,
   surfPSpec,
-} from '../../../src/lib/brdf';
+} from '../../../src/lib/gfx/brdf';
+import { crc32, crc32Update } from '../../../src/lib/imgfmt/crc32';
+import { logMap, parseMidi, pedalOn, touchOf } from '../../../src/lib/music/midi';
+import {
+  fitRatio,
+  fold,
+  meterOf,
+  octaveShift,
+  partsOf,
+  pickSingle,
+  shiftLabel,
+} from '../../../src/lib/music/midi-file';
+import { barStarts, parseSmf } from '../../../src/lib/music/smf';
+import { TempoMap } from '../../../src/lib/music/tempo';
 import {
   BAND_GRADIENTS,
   COLOR_KEYS,
@@ -51,25 +73,22 @@ import {
   multKey,
   TC_KEYS,
   TOL_KEYS,
-} from '../../../src/lib/colorcode';
+} from '../../../src/lib/num/colorcode';
 import {
-  addMonths,
-  type DateTime,
-  dateTimeToJd,
-  lastDay,
-  monthCells,
-  secOfDay,
-  setField,
-  stepField,
-  toDateTime,
-} from '../../../src/lib/date-picker-core';
-import { eList, inSeries, linList, nearIdx, nextOf, pow2List, prevOf, SERIES, same } from '../../../src/lib/eseries';
-import { fmt, fmtR, minus, mqty, parts, plain, ro } from '../../../src/lib/format';
-import { crc32, crc32Update } from '../../../src/lib/imgfmt/crc32';
-import { wavePath } from '../../../src/lib/logo';
-import { logMap, parseMidi, pedalOn, touchOf } from '../../../src/lib/midi';
-import { fitRatio, fold, meterOf, octaveShift, partsOf, pickSingle, shiftLabel } from '../../../src/lib/midi-file';
-import { parse, type Unit } from '../../../src/lib/parse';
+  eList,
+  inSeries,
+  linList,
+  nearIdx,
+  nextOf,
+  pow2List,
+  prevOf,
+  SERIES,
+  same,
+} from '../../../src/lib/num/eseries';
+import { fmt, fmtR, minus, mqty, parts, plain, ro } from '../../../src/lib/num/format';
+import { parse, type Unit } from '../../../src/lib/num/parse';
+import { mulberry32 } from '../../../src/lib/num/rng';
+import { wavePath } from '../../../src/lib/page/logo';
 import { cmFromNodeOfDate, Ephem, graphic, planetState, subPoint, toBody } from '../../../src/lib/planet/ephem';
 import {
   findMutual,
@@ -103,10 +122,18 @@ import {
   screenOf,
   shadowPoint,
 } from '../../../src/lib/planet/view';
-import { acoustics, Reverb, ROOMS, reverbSpec, roomOf, shelf } from '../../../src/lib/reverb';
-import { mulberry32 } from '../../../src/lib/rng';
-import { barStarts, parseSmf } from '../../../src/lib/smf';
-import { TempoMap } from '../../../src/lib/tempo';
+import { bigO } from '../../../src/lib/ui/big-o';
+import {
+  addMonths,
+  type DateTime,
+  dateTimeToJd,
+  lastDay,
+  monthCells,
+  secOfDay,
+  setField,
+  stepField,
+  toDateTime,
+} from '../../../src/lib/ui/date-picker-core';
 import { GM_JUP, INNER, innerPos, JUPITER_MODEL, MOONS } from '../../../src/tools/jupiter/model';
 import { smfBytes } from '../../smf-bytes';
 import type { Scenes } from '../support';

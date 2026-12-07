@@ -4,12 +4,12 @@
 
 import { observerXYZ } from '@lib/astro/earth';
 import { deltaTSigma, jdToCal } from '@lib/astro/time';
-import { Choice } from '@lib/choice';
-import { perfNow } from '@lib/clock';
-import { $, esc, norm } from '@lib/dom';
-import { ParamGroup } from '@lib/param';
-import { store, stored } from '@lib/store';
-import { initToolPage } from '@lib/tool-page';
+import { perfNow } from '@lib/num/clock';
+import { store, stored } from '@lib/page/store';
+import { initToolPage } from '@lib/page/tool-page';
+import { Choice } from '@lib/ui/choice';
+import { $, esc, norm } from '@lib/ui/dom';
+import { ParamGroup } from '@lib/ui/param';
 import type { Entry } from './catalog';
 import * as data from './data';
 import { drawGlobe, viewDir } from './draw-globe';

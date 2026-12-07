@@ -1,7 +1,7 @@
 /* z 変換のページの動き */
-import { bindEq, initChapterNav } from '@lib/chapter-page';
-import { $, $$ } from '@lib/dom';
-import { initToolPage } from '@lib/tool-page';
+import { bindEq, initChapterNav } from '@lib/page/chapter-page';
+import { initToolPage } from '@lib/page/tool-page';
+import { $, $$ } from '@lib/ui/dom';
 import {
   AR,
   ARC,

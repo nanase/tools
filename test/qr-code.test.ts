@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { xorshift32 } from '../src/lib/rng';
+import { xorshift32 } from '../src/lib/num/rng';
 import { decode, parse, readFormat } from '../src/tools/qr-code/decode';
 import { type Encoded, encode, type Mode, penalty, sjisMap, units } from '../src/tools/qr-code/encode';
 import { div, EXP, LOG, mul } from '../src/tools/qr-code/gf';

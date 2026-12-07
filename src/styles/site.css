@@ -197,7 +197,7 @@ a.menu-tile[aria-current="page"]{background:var(--inset);font-weight:700;box-sha
 .prst{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 8px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink-2);font:500 12px/1 var(--mono);white-space:nowrap;cursor:pointer}
 .prst:hover{border-color:var(--line-2);color:var(--ink)}
 .prst svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-/* 見出しと重なるときは「↺ n」に詰め、それでも重なれば出さない（lib/reset.ts） */
+/* 見出しと重なるときは「↺ n」に詰め、それでも重なれば出さない（lib/ui/reset.ts） */
 .prst.gone{display:none}
 .ph h2,.clps>summary{position:absolute;top:0;left:10px;transform:translateY(-50%);padding:0 6px;background:var(--bg);font-size:13.5px;font-weight:700;line-height:1.3;color:var(--ink)}
 .aux{font-size:12.5px;color:var(--ink-3)}
@@ -302,7 +302,7 @@ a.unit:hover h3{text-decoration:underline;text-decoration-color:var(--ink-3);tex
 .rst svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .desc{position:absolute;z-index:25;top:calc(100% - 8px);left:var(--bx,0px);width:min(340px,100%);margin:0;padding:10px 12px;border-radius:var(--r);background:var(--ink);color:var(--surface);font-size:13.5px;line-height:1.7;box-shadow:0 6px 20px rgb(0 0 0 / .18)}
 .desc::before{content:"";position:absolute;top:-6px;left:var(--ax,12px);width:12px;height:12px;background:inherit;transform:translateX(-50%) rotate(45deg);border-radius:2px}
-/* 行のメッセージと、… で省いた文字の全文の吹き出し（lib/bubble.ts）。ページに重ねるので、開いても下の行は動かない */
+/* 行のメッセージと、… で省いた文字の全文の吹き出し（lib/ui/bubble.ts）。ページに重ねるので、開いても下の行は動かない */
 .desc.fl{position:absolute;top:0;left:0;width:max-content;max-width:min(340px,calc(100vw - 32px));font-size:13px;font-weight:400;line-height:1.6;overflow-wrap:anywhere;pointer-events:none}
 .desc.fl.er{background:var(--warn)}
 .desc.fl.fx{position:fixed;z-index:60}
@@ -319,7 +319,7 @@ a.unit:hover h3{text-decoration:underline;text-decoration-color:var(--ink-3);tex
 /* 枠の並び（grid-template-areas など）は各ツールの style.css で決める。
    .col は PC で縦に積む列、スマホでは中の枠を .tgrid に直接並べる（order で順を変えられる） */
 .col{display:contents}
-/* PC では画面の下に留め、計算結果（.a-out の大きい値）が画面にない間だけ出す（lib/tool-page.ts が .show を付ける）。
+/* PC では画面の下に留め、計算結果（.a-out の大きい値）が画面にない間だけ出す（lib/page/tool-page.ts が .show を付ける）。
    出ている間はフッタの下に同じ高さの余白を足し、フッタを隠さない */
 @media (min-width:1000px){
   :root{--mini-h:36px}
@@ -331,7 +331,7 @@ a.unit:hover h3{text-decoration:underline;text-decoration-color:var(--ink-3);tex
 .rel{margin-top:26px}
 
 /* parameters（記号 | 項目名 | 値 | 単位 | ↺）。1 行に並べ、メッセージとチップは下の段に出す。補足は項目名の吹き出し（.tip）に出す。
-   既定値と違う行（.mod）は左端に線を引き、行末の ↺ を出す（lib/reset.ts。↺ の場所は空けておき、行がずれない） */
+   既定値と違う行（.mod）は左端に線を引き、行末の ↺ を出す（lib/ui/reset.ts。↺ の場所は空けておき、行がずれない） */
 .ptab{container-type:inline-size}
 .prow{--sw:26px;--fw:176px;--uw:30px;position:relative;display:grid;grid-template-columns:var(--sw) minmax(0,1fr) var(--fw) var(--uw) 24px;grid-template-areas:"sym name val unit rst" ". sub sub sub sub";column-gap:8px;align-items:center;min-height:38px;padding:4px 8px;border-bottom:1px solid var(--line);min-width:0}
 .prow:last-child{border-bottom:0}
@@ -462,7 +462,7 @@ a.unit:hover h3{text-decoration:underline;text-decoration-color:var(--ink-3);tex
 /* 隠した時刻・空の時刻も場所を残す（出し入れで行数を変えない） */
 .tp-tm>[hidden]{display:block!important;visibility:hidden}
 .tp-tm>:empty::before{content:"\a0"}
-/* 小節の数字は小節の数の桁の幅を取り（lib/transport.ts）、数字が変わっても「/ 35 小節」を動かさない */
+/* 小節の数字は小節の数の桁の幅を取り（lib/music/transport.ts）、数字が変わっても「/ 35 小節」を動かさない */
 .tp-tm b{display:inline-block;text-align:right;color:var(--ink);font-weight:700}
 .tp-side{display:flex;gap:4px;padding-left:10px;border-left:1px solid var(--line)}
 .tp-side:empty{display:none}
@@ -552,7 +552,7 @@ a.unit:hover h3{text-decoration:underline;text-decoration-color:var(--ink-3);tex
 .m .u{margin-left:.28em;font-size:.74em;color:var(--ink-2)}
 .m-wide{grid-column:1/-1}
 .m-main dd{font-size:clamp(30px,9cqi,46px);font-weight:700;line-height:1.15;letter-spacing:-.01em}
-/* 値の下の補足（.m-sub）と注意（.m-note）は 1 行。はみ出す分は … で省き、指すか押すと全文（lib/bubble.ts）。
+/* 値の下の補足（.m-sub）と注意（.m-note）は 1 行。はみ出す分は … で省き、指すか押すと全文（lib/ui/bubble.ts）。
    空の間も 1 行を取っておく。中身が変わらない文は .static を付けて折り返す */
 .m-sub{display:block;min-height:1lh;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .m-note{display:block;min-height:1lh;margin-top:2px;font:12px/1.5 var(--sans);color:var(--warn);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -562,7 +562,7 @@ a.unit:hover h3{text-decoration:underline;text-decoration-color:var(--ink-3);tex
 @container (min-width:560px){.metrics:not(.c3){grid-template-columns:repeat(4,minmax(0,1fr))}}
 
 /* scope（表示窓） */
-/* 図の上下の表示の行。動いても高さを変えないよう 1 行に収め、はみ出す分は … で省く（指すか押すと全文。lib/bubble.ts）。
+/* 図の上下の表示の行。動いても高さを変えないよう 1 行に収め、はみ出す分は … で省く（指すか押すと全文。lib/ui/bubble.ts）。
    縮めるのは最後の表示だけ（前の表示は読めるまま）。大事な表示から順に並べる。中身の変わらない行（凡例の .lg と .static）は折り返す */
 .sbar{display:flex;flex-wrap:nowrap;align-items:center;gap:6px 14px;min-width:0;overflow:hidden;margin-bottom:8px;font:500 12px/1.3 var(--mono);color:var(--ink-2)}
 .sbar>*{flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

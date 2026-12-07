@@ -3,11 +3,11 @@
  * 状態遷移図の今の状態と、たどった矢印が光る。時間で移る状態は円の周りの輪が減り、なくなると次の状態へ移る。
  * 「自動」の間は場面ごとに決めた順で入力を押し続ける。手で押すと「自動」を切る
  */
-import { perfNow } from '@lib/clock';
-import { $, $$ } from '@lib/dom';
-import { RM } from '@lib/motion';
-import { forget, store, stored } from '@lib/store';
-import { initToolPage } from '@lib/tool-page';
+import { perfNow } from '@lib/num/clock';
+import { forget, store, stored } from '@lib/page/store';
+import { initToolPage } from '@lib/page/tool-page';
+import { $, $$ } from '@lib/ui/dom';
+import { RM } from '@lib/ui/motion';
 import { setSound, sfx, soundHidden, soundOn, unlockSound } from './audio';
 import { diagramSvg, lightDiagram, ringPath } from './diagram';
 import type { Anim, Kit, Scene, Tr } from './kit';

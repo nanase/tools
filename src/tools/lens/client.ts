@@ -1,15 +1,16 @@
 /**
  * カメラレンズのページの入口: レンズデータ → 近軸と実光線の計算 → 映像（WebGL2）・図・計算結果
  */
-import { Choice } from '@lib/choice';
-import { $, esc } from '@lib/dom';
-import { fmtR } from '@lib/format';
-import { initFullscreen } from '@lib/fullscreen';
-import { ParamGroup } from '@lib/param';
-import type { ParamPatch } from '@lib/param-def';
-import { reserveHeight } from '@lib/reserve';
-import { store, stored } from '@lib/store';
-import { initToolPage } from '@lib/tool-page';
+
+import { fmtR } from '@lib/num/format';
+import { store, stored } from '@lib/page/store';
+import { initToolPage } from '@lib/page/tool-page';
+import { Choice } from '@lib/ui/choice';
+import { $, esc } from '@lib/ui/dom';
+import { initFullscreen } from '@lib/ui/fullscreen';
+import { ParamGroup } from '@lib/ui/param';
+import type { ParamPatch } from '@lib/ui/param-def';
+import { reserveHeight } from '@lib/ui/reserve';
 import { distortion, dof, halfAngle, illum, type PupilTable, pupilTable, spot } from './analysis';
 import { LD } from './glass';
 import { LENSES, type LensId, lensOf, type Rx } from './lenses';

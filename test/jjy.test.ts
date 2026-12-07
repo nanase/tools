@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { lcgAnsiC31Step } from '../src/lib/rng';
+import { lcgAnsiC31Step } from '../src/lib/num/rng';
 import {
   type Code,
   callSignOn,

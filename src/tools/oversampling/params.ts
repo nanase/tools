@@ -1,6 +1,6 @@
 /** オーバーサンプリングのページの入力の定義 */
-import { linList } from '@lib/eseries';
-import type { ParamDef } from '@lib/param-def';
+import { linList } from '@lib/num/eseries';
+import type { ParamDef } from '@lib/ui/param-def';
 import type { WaveId } from './dsp';
 
 const sig = (v: number, s: number) => String(Number(v.toPrecision(s)));

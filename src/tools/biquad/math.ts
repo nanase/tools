@@ -2,7 +2,7 @@
  * 数式（MathML）の部品と、ブラウザで書き換える式（係数の伝達関数、代入した式）。
  * 動作原理と式の固定部分は theory.ts（ビルド時だけ使う）
  */
-import { parts } from '@lib/format';
+import { parts } from '@lib/num/format';
 import { sig } from './plot';
 
 /* ---------- 部品 ---------- */

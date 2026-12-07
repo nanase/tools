@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { epochNow, nowDate, perfNow, setEpochSource, setPerfSource } from '../../src/lib/clock';
+import { epochNow, nowDate, perfNow, setEpochSource, setPerfSource } from '../../src/lib/num/clock';
 import { Clock } from '../../src/tools/pendulum-clock/model';
 
 afterEach(() => {

@@ -4,7 +4,7 @@
  * ファイルの曲を選んでいる間は、曲の行の下にパートの一覧（選ぶ欄・チャンネル・名前・音域の図）を出す。
  * 音域の図は、灰の帯が楽器の音域、線が 1 段目で移した後のパートの音域で、はみ出す所を橙にする
  */
-import { $ } from './dom';
+import { $ } from '../ui/dom';
 import { type FilePart, octaveShift, partsOf, shiftLabel } from './midi-file';
 import { parseSmf, type Smf } from './smf';
 import { TempoMap } from './tempo';

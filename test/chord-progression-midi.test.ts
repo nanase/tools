@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { partsOf } from '../src/lib/midi-file';
-import { OFF, ON, parseSmf, type SmfEv } from '../src/lib/smf';
+import { partsOf } from '../src/lib/music/midi-file';
+import { OFF, ON, parseSmf, type SmfEv } from '../src/lib/music/smf';
 import { analyze, chordsOf } from '../src/tools/chord-progression/analyze';
 import type { CpAudio } from '../src/tools/chord-progression/audio';
 import type { MemberId } from '../src/tools/chord-progression/band';

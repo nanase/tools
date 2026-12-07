@@ -3,7 +3,7 @@
  * （文字 0〜255・終わり 256・一致の長さ 257〜285、または距離の符号 0〜29）。棒に指を乗せると、出た回数と符号を出す
  */
 import { bitStr } from '@lib/imgfmt/bits';
-import { reserveHeight } from '@lib/reserve';
+import { reserveHeight } from '@lib/ui/reserve';
 import { canonicalCodes } from './huffman';
 import type { Model } from './model';
 import { LEN_BASE, LEN_EXTRA } from './tables';

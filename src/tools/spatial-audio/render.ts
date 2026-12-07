@@ -5,8 +5,8 @@
  * 反射面の高い音の減衰を掛けて足す。
  * その後の残響は 8 本の遅延線のフィードバック網（Jot・Chaigne 1991）で作り、左右で別の組み合わせを出す
  */
-import { AirFilter, airPole } from '@lib/air';
-import { random } from '@lib/rng';
+import { AirFilter, airPole } from '@lib/audio/air';
+import { random } from '@lib/num/rng';
 import {
   CS,
   type Cues,

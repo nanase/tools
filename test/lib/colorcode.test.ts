@@ -9,7 +9,7 @@ import {
   multKey,
   TC_KEYS,
   TOL_KEYS,
-} from '../../src/lib/colorcode';
+} from '../../src/lib/num/colorcode';
 
 const names = (L: readonly (keyof typeof COLORS)[]) => L.map((k) => COLORS[k].n).join('');
 

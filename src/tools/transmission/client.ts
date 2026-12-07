@@ -2,17 +2,18 @@
  * 変速機のページの入口。運転の模型を毎フレーム進めて描く。場面の枠を開くと、場面の記録の再生に切り替え、
  * 運転の操作に触れると運転の表示へ戻る。運転の模型は場面の再生中は止めておき、戻ったときに続きから動かす
  */
-import { Choice } from '@lib/choice';
-import { perfNow } from '@lib/clock';
-import { $, $$, esc } from '@lib/dom';
-import { initFullscreen } from '@lib/fullscreen';
-import { activates } from '@lib/gesture';
-import { RM } from '@lib/motion';
-import { ParamGroup } from '@lib/param';
-import { handheld } from '@lib/pause';
-import { reserveHeight } from '@lib/reserve';
-import { store, stored } from '@lib/store';
-import { initToolPage } from '@lib/tool-page';
+
+import { activates } from '@lib/audio/gesture';
+import { handheld } from '@lib/audio/pause';
+import { perfNow } from '@lib/num/clock';
+import { store, stored } from '@lib/page/store';
+import { initToolPage } from '@lib/page/tool-page';
+import { Choice } from '@lib/ui/choice';
+import { $, $$, esc } from '@lib/ui/dom';
+import { initFullscreen } from '@lib/ui/fullscreen';
+import { RM } from '@lib/ui/motion';
+import { ParamGroup } from '@lib/ui/param';
+import { reserveHeight } from '@lib/ui/reserve';
 import { EngineAudio } from '../engine/audio';
 import { VOL as ENGINE_VOL } from '../engine/params';
 import type { MufflerId } from '../engine/spec';
@@ -260,7 +261,7 @@ for (const b of $$<HTMLButtonElement>('[data-ped]')) {
     autoSnd(e);
   });
   for (const ev of ['pointerup', 'pointercancel']) b.addEventListener(ev, () => m.release());
-  /* 指で押したときは、離したときに音を入れる（lib/gesture.ts） */
+  /* 指で押したときは、離したときに音を入れる（lib/audio/gesture.ts） */
   b.addEventListener('pointerup', autoSnd);
 }
 for (const pad of $$('[data-pad]')) {
@@ -337,7 +338,7 @@ for (const k of ['path', 'flow', 'blur', 'cut'] as const) {
   S.view[k] = ch.value === '1';
 }
 $('#tm-leg-path').hidden = !S.view.path;
-/* 場面の枠の開閉（開閉そのものは lib/tool-page.ts が先に済ませる） */
+/* 場面の枠の開閉（開閉そのものは lib/page/tool-page.ts が先に済ませる） */
 scnBtn.addEventListener('click', () => {
   if (scnOpen()) toScene();
   else toLive();
@@ -740,7 +741,7 @@ new ParamGroup<'vol'>([VOL], (v) => {
   volDb = v.vol;
   audio.vol(v.vol);
 });
-/* スマートフォンで画面が隠れたら音を止める（lib/pause.ts と同じ考え） */
+/* スマートフォンで画面が隠れたら音を止める（lib/audio/pause.ts と同じ考え） */
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && handheld() && S.snd) {
     audio.stop();

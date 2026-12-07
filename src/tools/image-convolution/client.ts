@@ -3,11 +3,12 @@
  * 止めている間だけ窓に付く拡大鏡、窓の積和、カーネルの係数（上下のドラッグで編集）と |H| を描く。
  * 「入力ごとに配る」では、入力の画素ごとにカーネルの写しを配って足していく（Smith の図 24-14）
  */
-import { Choice } from '@lib/choice';
-import { $, $$ } from '@lib/dom';
-import { RM } from '@lib/motion';
-import { ParamGroup } from '@lib/param';
-import { initToolPage } from '@lib/tool-page';
+
+import { initToolPage } from '@lib/page/tool-page';
+import { Choice } from '@lib/ui/choice';
+import { $, $$ } from '@lib/ui/dom';
+import { RM } from '@lib/ui/motion';
+import { ParamGroup } from '@lib/ui/param';
 import { TILE, testChart } from './chart';
 import {
   conv2,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SW } from '../src/lib/scope';
+import { SW } from '../src/lib/ui/scope';
 import { solve, wave } from '../src/tools/timer555/model';
 
 const LN2 = Math.LN2;

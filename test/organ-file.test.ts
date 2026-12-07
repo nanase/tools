@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { FilePart } from '../src/lib/midi-file';
-import { parseSmf } from '../src/lib/smf';
+import type { FilePart } from '../src/lib/music/midi-file';
+import { parseSmf } from '../src/lib/music/smf';
 import { fileDefaults, fileSong } from '../src/tools/organ/file';
 import { smfBytes } from './smf-bytes';
 

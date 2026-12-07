@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { gaussEps12, lcgNr } from '../src/lib/rng';
+import { gaussEps12, lcgNr } from '../src/lib/num/rng';
 import { advance } from '../src/tools/audio/advance';
 import { BODY_TYPES, makeBody } from '../src/tools/guitar/body';
 import { bodyDesc, Engine } from '../src/tools/guitar/engine';

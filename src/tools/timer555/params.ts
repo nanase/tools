@@ -1,4 +1,4 @@
-import type { ParamDef } from '@lib/param-def';
+import type { ParamDef } from '@lib/ui/param-def';
 
 const RP: [number, string][] = [
   [470, '470'],

@@ -1,12 +1,13 @@
 /**
- * ラプラス変換のページ。6 つの問いが 1 つの点 s を共有する。章の形と下のナビゲーションは z 変換のページと同じ（lib/chapter-page.ts）。
+ * ラプラス変換のページ。6 つの問いが 1 つの点 s を共有する。章の形と下のナビゲーションは z 変換のページと同じ（lib/page/chapter-page.ts）。
  * 問い 1〜3 は s が表す波 e^{st}、4〜6 は s と s̄ を極に持つ系の |H(s)| の曲面・虚軸の断面・収束域。
  * 図はすべて canvas。見えている章だけ描き、時間で動く図は動きを減らす設定では描き終えた絵にする。
  * 色は z 変換にそろえる: 点 s と極は ch1、波は ch2、式の項を指した所は warn
  */
-import { bindEq, initChapterNav } from '@lib/chapter-page';
-import { perfNow } from '@lib/clock';
-import { initToolPage } from '@lib/tool-page';
+
+import { perfNow } from '@lib/num/clock';
+import { bindEq, initChapterNav } from '@lib/page/chapter-page';
+import { initToolPage } from '@lib/page/tool-page';
 import { areaAll, areaCum, C, type Cx, H, h, RANGE, reWave, snap } from './math';
 
 initToolPage();
@@ -287,7 +288,7 @@ class Fig {
 }
 interface Ch {
   el: HTMLElement;
-  /** 式の項を指している間の項の名前（.ch の data-hl。lib/chapter-page.ts の bindEq が付ける） */
+  /** 式の項を指している間の項の名前（.ch の data-hl。lib/page/chapter-page.ts の bindEq が付ける） */
   readonly hl: string | null;
   figs: Fig[];
   vis: boolean;

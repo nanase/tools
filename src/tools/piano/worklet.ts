@@ -4,7 +4,7 @@
  * 計算用の Worker（synth.ts）が求めて、MessagePort で直接送ってくる。
  * 出力はステレオで、部屋の残響を足す（再生だけ。表示用の計算には使わない）
  */
-import { Reverb, type ReverbSpec } from '@lib/reverb';
+import { Reverb, type ReverbSpec } from '@lib/audio/reverb';
 import { type BoardDesc, Engine } from './engine';
 import type { StrikeMsg } from './model';
 

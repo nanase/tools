@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { xorshift32 } from '../src/lib/rng';
+import { xorshift32 } from '../src/lib/num/rng';
 import { BitReader, BitWriter, ByteWriter } from '../src/tools/jpeg/bits';
 import { blockInfo, compBlock } from '../src/tools/jpeg/block';
 import { downsample, rgbToYcc, upsample, yccToRgb } from '../src/tools/jpeg/color';

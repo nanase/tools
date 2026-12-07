@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { programReady, startProgram } from '../../src/lib/gl-program';
+import { programReady, startProgram } from '../../src/lib/gfx/gl-program';
 
 const COMPLETION = 0x91b1;
 const LINK = 0x8b82;

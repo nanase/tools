@@ -2,13 +2,14 @@
  * JJY デコーダの入口: 入力（マイク・ファイル・テスト信号）→ 包絡線（AudioWorklet・Worker）→ 復号 →
  * 受信の表示窓・タイムコード・復号した時刻・フラグ・代入した式
  */
-import { Choice } from '@lib/choice';
-import { epochNow, perfNow } from '@lib/clock';
-import { $, $$ } from '@lib/dom';
-import { fmt, fmtR, minus, ro } from '@lib/format';
-import { ParamGroup } from '@lib/param';
-import { DV, GY, SW } from '@lib/scope';
-import { addTip, initToolPage } from '@lib/tool-page';
+
+import { epochNow, perfNow } from '@lib/num/clock';
+import { fmt, fmtR, minus, ro } from '@lib/num/format';
+import { addTip, initToolPage } from '@lib/page/tool-page';
+import { Choice } from '@lib/ui/choice';
+import { $, $$ } from '@lib/ui/dom';
+import { ParamGroup } from '@lib/ui/param';
+import { DV, GY, SW } from '@lib/ui/scope';
 import { CNAME, DEFAULTS, meaning, Signal, WIDTH } from '../jjy/code';
 import { drawFan } from '../jjy/fan';
 import { diffHtml, jst, p2, WD } from '../jjy/time';

@@ -4,7 +4,7 @@
  * 強打 1 回は 3 万歩を超えるので 1 回だけ流し、段階の分けは手で作った記録でも通す。
  * 対象外は fig・params・client・worker・style（描画と画面）と、force・outline（データの表）
  */
-import { perfNow } from '../../../src/lib/clock';
+import { perfNow } from '../../../src/lib/num/clock';
 import {
   BODIES,
   CONTACTS,

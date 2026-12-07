@@ -2,10 +2,10 @@
  * 全ページ共通の動き: 配色、ツールメニュー、上部バーのページ名。
  * 各ページの入口スクリプトから initSite() を 1 度だけ呼ぶ
  */
-import { perfNow } from './clock';
-import { $, $$, foldKey } from './dom';
+import { perfNow } from '../num/clock';
+import { $, $$, foldKey } from '../ui/dom';
+import { FADE_IN, FADE_OUT, fx, POP_IN, POP_OUT, RM } from '../ui/motion';
 import { wavePath } from './logo';
-import { FADE_IN, FADE_OUT, fx, POP_IN, POP_OUT, RM } from './motion';
 
 const root = document.documentElement;
 

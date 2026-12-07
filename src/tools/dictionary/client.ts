@@ -5,15 +5,15 @@
  * 再生と枠の組み立ては赤黒木のページと同じ形にしている
  */
 
-import { bigO } from '@lib/big-o';
-import { Choice } from '@lib/choice';
-import { perfNow } from '@lib/clock';
-import { $, $$ } from '@lib/dom';
-import { RM } from '@lib/motion';
-import { ParamGroup } from '@lib/param';
-import { autoPause } from '@lib/pause';
-import { store, stored, storeToggle } from '@lib/store';
-import { initToolPage } from '@lib/tool-page';
+import { autoPause } from '@lib/audio/pause';
+import { perfNow } from '@lib/num/clock';
+import { store, stored, storeToggle } from '@lib/page/store';
+import { initToolPage } from '@lib/page/tool-page';
+import { bigO } from '@lib/ui/big-o';
+import { Choice } from '@lib/ui/choice';
+import { $, $$ } from '@lib/ui/dom';
+import { RM } from '@lib/ui/motion';
+import { ParamGroup } from '@lib/ui/param';
 import { SortAudio, TONE_MAX } from '../sort/audio';
 import { type Cell, describe, drawFig, hitAt, readColors, shapeOf } from './fig';
 import {
