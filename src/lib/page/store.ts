@@ -8,9 +8,24 @@
  */
 type Data = Record<string, unknown>;
 
-const KEY = typeof location === 'undefined' ? '' : `settings:${location.pathname}`;
+/** このページのキー。ページの外（location が無い環境）では空のままで、保存しない */
+let KEY = '';
 let data: Data = {};
+let opened = false;
 let timer: ReturnType<typeof setTimeout> | undefined;
+
+/** import しただけでは読まず、初めて使うときに保存した値を読み、ページを離れるときの書き込みを登録する */
+function open(): void {
+  if (opened) return;
+  opened = true;
+  if (typeof location === 'undefined') return;
+  KEY = `settings:${location.pathname}`;
+  data = read();
+  /* まとめて書く前にページを離れても、最後の変更を残す */
+  addEventListener('pagehide', () => {
+    if (timer) write();
+  });
+}
 
 function read(): Data {
   try {
@@ -30,19 +45,15 @@ function write(): void {
     /* 保存できない環境 */
   }
 }
-if (KEY) {
-  data = read();
-  /* まとめて書く前にページを離れても、最後の変更を残す */
-  addEventListener('pagehide', () => {
-    if (timer) write();
-  });
-}
-
 /** 保存した値。なければ undefined */
-export const stored = (k: string): unknown => data[k];
+export const stored = (k: string): unknown => {
+  open();
+  return data[k];
+};
 
 /** 値を保存する（少し待ってまとめて書く） */
 export function store(k: string, v: unknown): void {
+  open();
   if (!KEY) return;
   data[k] = v;
   later();
@@ -50,6 +61,7 @@ export function store(k: string, v: unknown): void {
 
 /** 保存した値を消す（既定値に戻したとき。開き直すと既定値になる） */
 export function forget(k: string): void {
+  open();
   if (!KEY || !(k in data)) return;
   delete data[k];
   later();
@@ -62,6 +74,7 @@ function later(): void {
 
 /** このページの設定を消して、既定値で読み込み直す */
 export function resetAll(): void {
+  open();
   data = {};
   write();
   location.reload();
