@@ -2,14 +2,13 @@
  * ファイルの構成: チャンクの帯と表、16 進ダンプ。IDAT の中は Deflate の記号ごとに塗る。
  * バイトに指を乗せると、そのバイトの意味と、記号ならビット（下位ビットから詰める）を右に出す。押すとその行を選ぶ
  */
-import { bitStr, byteCells } from '@lib/imgfmt/bits';
+import { bitStr, byteCells, hex2 } from '@lib/imgfmt/bits';
 import { type HexRange, HexView } from '@lib/imgfmt/hexdump';
+import type { ChunkInfo } from '@lib/imgfmt/png/png';
+import { TK_END, TK_LIT, TK_MATCH, TK_STORED, tokenAtBit } from '@lib/imgfmt/png/trace';
 import { distLabel } from './ladder';
 import { filterName, type Model, posRow, rowPixelXY } from './model';
-import type { ChunkInfo } from './png';
-import { TK_END, TK_LIT, TK_MATCH, TK_STORED, tokenAtBit } from './trace';
 
-const h2 = (v: number): string => v.toString(16).toUpperCase().padStart(2, '0');
 const h8 = (v: number): string => (v >>> 0).toString(16).toUpperCase().padStart(8, '0');
 const cnt = (v: number): string => v.toLocaleString('en');
 const esc = (s: string): string =>
@@ -59,7 +58,7 @@ function chunkDesc(m: Model, c: ChunkInfo, k: number, nIdat: number): string {
       return m.layout.colorType === 3 ? `パレットの先頭 ${c.length} 色の不透明度` : '透明にする 1 色';
     case 'IDAT':
       return k === 0
-        ? `zlib のヘッダ ${h2(m.zlib[0])} ${h2(m.zlib[1])}${nIdat > 1 ? ` · ${nIdat} 個に分けた 1 個目` : ''}`
+        ? `zlib のヘッダ ${hex2(m.zlib[0])} ${hex2(m.zlib[1])}${nIdat > 1 ? ` · ${nIdat} 個に分けた 1 個目` : ''}`
         : `続き（${k + 1} / ${nIdat}）`;
     case 'IEND':
       return '画像の終わり';
@@ -230,7 +229,7 @@ export class FileMap {
       if (Number(tr.dataset.o) <= (ci >= 0 ? m.chunks[ci].offset : 0)) hv = tr;
     }
     hv?.classList.add('hv');
-    let h = `<h3>${o} バイト目 · ${h2(b[o])}</h3><dl class="kv">`;
+    let h = `<h3>${o} バイト目 · ${hex2(b[o])}</h3><dl class="kv">`;
     if (ci < 0) h += `<dt>部分</dt><dd>署名（${o + 1} / 8）</dd>`;
     else {
       const c = m.chunks[ci],
@@ -249,7 +248,7 @@ export class FileMap {
       z = this.zpos[o];
     let tail = '';
     if (z >= 0 && z < 2)
-      h += `<dt>zlib の頭</dt><dd>${h2(m.zlib[0])} ${h2(m.zlib[1])} · 窓 ${1 << ((m.zlib[0] >> 4) + 8)} バイト</dd>`;
+      h += `<dt>zlib の頭</dt><dd>${hex2(m.zlib[0])} ${hex2(m.zlib[1])} · 窓 ${1 << ((m.zlib[0] >> 4) + 8)} バイト</dd>`;
     else if (z >= m.zlib.length - 4) h += '<dt>Adler-32</dt><dd>展開したデータの検査</dd>';
     else if (tok < 0 && z >= 0) h += '<dt>Deflate</dt><dd>ブロックのヘッダ・符号長の表</dd>';
     if (tok >= 0) {
@@ -258,7 +257,7 @@ export class FileMap {
         len = k === TK_LIT ? 1 : T.len[tok],
         [row, j] = posRow(m.layout, T.pos[tok]),
         [x, y] = rowPixelXY(m.layout, row, Math.max(0, Math.floor((Math.max(0, j) * 8) / m.layout.bitsPerPixel)));
-      h += `<dt>記号</dt><dd>${k === TK_LIT ? `文字 ${h2(T.sym[tok])}` : k === TK_MATCH ? `一致 長さ ${len} · ${distLabel(m, row, T.dist[tok])}` : `そのまま ${len} バイト`}</dd>`;
+      h += `<dt>記号</dt><dd>${k === TK_LIT ? `文字 ${hex2(T.sym[tok])}` : k === TK_MATCH ? `一致 長さ ${len} · ${distLabel(m, row, T.dist[tok])}` : `そのまま ${len} バイト`}</dd>`;
       h += `<dt>元の場所</dt><dd>行 ${row} · ${j < 0 ? `フィルタの種類（${filterName(m.filtered[T.pos[tok]])}）` : `画素 (${x}, ${y})`}</dd>`;
       h += `<dt>ビット</dt><dd>${cnt(T.bit[tok])} から ${T.nbits[tok]} ビット</dd>`;
       if (k !== TK_STORED) {
@@ -272,7 +271,7 @@ export class FileMap {
           zb = m.zlib.subarray(2);
         let by = '';
         for (const row8 of byteCells(zb, s, s + T.nbits[tok], 'lsb'))
-          by += `<div><div class="by">${row8.map((c) => `<span class="${cd(c.p)}">${c.v}</span>`).join('')}</div><small>${h2(zb[row8[0].p >> 3])}</small></div>`;
+          by += `<div><div class="by">${row8.map((c) => `<span class="${cd(c.p)}">${c.v}</span>`).join('')}</div><small>${hex2(zb[row8[0].p >> 3])}</small></div>`;
         tail = `<div class="bitrow">${by}</div><p class="leg"><i style="background:var(--ink)"></i>ハフマン符号 ${bitStr(T.code[tok], T.codeLen[tok])}<i style="background:var(--inset);box-shadow:inset 0 -2px 0 var(--mat)"></i>付加ビット · 右端が先</p>`;
       }
     }

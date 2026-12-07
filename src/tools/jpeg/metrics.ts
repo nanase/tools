@@ -1,5 +1,5 @@
 /** 画質と量の指標: PSNR（Y・RGB）、差の画像、ビット数の地図 */
-import { rgbToYcc } from './color';
+import { rgbToYcc } from '@lib/imgfmt/jpeg/color';
 
 /** 2 つの RGBA の平均二乗誤差。y なら JFIF の Y で、rgb なら R・G・B の 3 チャンネルで比べる */
 export function mse(a: ArrayLike<number>, b: ArrayLike<number>, kind: 'y' | 'rgb'): number {

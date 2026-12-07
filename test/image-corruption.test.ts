@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { encodeGif, parseGif } from '../src/tools/gif/gif';
-import { decodeLzw, encodeLzw } from '../src/tools/gif/lzw';
+import { encodeGif, parseGif } from '../src/lib/imgfmt/gif/gif';
+import { decodeLzw, encodeLzw } from '../src/lib/imgfmt/gif/lzw';
+import { decode as decodeJpeg } from '../src/lib/imgfmt/jpeg/decoder';
+import { encode as encodeJpeg } from '../src/lib/imgfmt/jpeg/encoder';
+import { unfilterImage } from '../src/lib/imgfmt/png/filter';
+import { decodePng, encodePng } from '../src/lib/imgfmt/png/png';
 import {
   damage,
   decodeLax,
@@ -14,10 +18,6 @@ import {
 } from '../src/tools/image-corruption/codec';
 import { applyOps, randomFlips, rng } from '../src/tools/image-corruption/corrupt';
 import { locate, makeBase, outcome, type Plan, planOps } from '../src/tools/image-corruption/model';
-import { decode as decodeJpeg } from '../src/tools/jpeg/decoder';
-import { encode as encodeJpeg } from '../src/tools/jpeg/encoder';
-import { unfilterImage } from '../src/tools/png/filter';
-import { decodePng, encodePng } from '../src/tools/png/png';
 
 /** なめらかな色の面と少しの乱れ。色は 256 より多い */
 function picture(w = 96, h = 64): Source {

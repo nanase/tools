@@ -4,6 +4,9 @@
  */
 
 import { bindFileInput, loadImage, saveBytes } from '@lib/imgfmt/file';
+import { type ColorType, decodePng } from '@lib/imgfmt/png/png';
+import { SAMPLES } from '@lib/imgfmt/png/samples';
+import { TK_MATCH, tokenAtPos } from '@lib/imgfmt/png/trace';
 import { minus, plain, ro } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
@@ -30,9 +33,6 @@ import {
   rowStartPos,
 } from './model';
 import { COLOR_TYPES, LADDER_N, MAX_SIDE } from './params';
-import { type ColorType, decodePng } from './png';
-import { SAMPLES } from './samples';
-import { TK_MATCH, tokenAtPos } from './trace';
 import { FILE_CMP_LEVEL, type Job, type Reply, run } from './worker';
 
 initToolPage();

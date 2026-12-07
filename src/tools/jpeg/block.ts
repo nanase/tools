@@ -1,10 +1,10 @@
 /** 選んだブロックの途中の値（表示用）: 標本・DCT 係数・量子化・ジグザグ順・記号とビット列・復号した画素 */
-import { dequantIdct, fdct, toSample } from './dct';
-import type { Encoded } from './encoder';
-import { prevBlock } from './encoder';
-import { blockSymbols, type Sym } from './entropy';
-import { buildCodes } from './huffman';
-import { ZIGZAG } from './tables';
+import { dequantIdct, fdct, toSample } from '@lib/imgfmt/jpeg/dct';
+import type { Encoded } from '@lib/imgfmt/jpeg/encoder';
+import { prevBlock } from '@lib/imgfmt/jpeg/encoder';
+import { blockSymbols, type Sym } from '@lib/imgfmt/jpeg/entropy';
+import { buildCodes } from '@lib/imgfmt/jpeg/huffman';
+import { ZIGZAG } from '@lib/imgfmt/jpeg/tables';
 
 export interface BlockInfo {
   /** 成分の番号（0: Y、1: Cb、2: Cr） */
