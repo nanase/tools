@@ -1,5 +1,5 @@
 /** 名所。押すとその種類・べき 2・中心・倍率へすぐ移る */
-import type { FamId } from './formula';
+import type { FamId } from '@lib/cards/shared/mandelbrot-formula';
 
 export interface Place {
   n: string;

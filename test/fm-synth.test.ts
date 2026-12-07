@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { GM_NAMES } from '../src/lib/music/gm';
 import { algText } from '../src/tools/fm-synth/diagram';
 import { DT, I0, IDX, L0, LVL, noteHz, noteName, R0, RATIOS, ratioDef, T_MAX } from '../src/tools/fm-synth/params';
 import { INIT, PRESETS } from '../src/tools/fm-synth/presets';
@@ -19,7 +20,6 @@ import {
   waveIndex,
   waveOf,
 } from '../src/tools/fm-synth/synth';
-import { GM_NAMES } from '../src/tools/fm-synthesizer/gm';
 import { PICKED_GM } from '../src/tools/fm-synthesizer/tones-picked';
 
 const TAU = 2 * Math.PI;

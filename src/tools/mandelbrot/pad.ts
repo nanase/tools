@@ -2,8 +2,8 @@
  * 式の板。四隅に各種類の全体の小さな絵を置き、横軸をかける前の |x|・|y|、縦軸をかけた後の |Re| を混ぜる量にする。
  * 浮かぶ枠の暗い地に描く（テーマに依らない）。つまみは現在地の印なので橙
  */
-import type { FamId, Formula } from './formula';
-import { FAMS } from './formula';
+import type { FamId, Formula } from '@lib/cards/shared/mandelbrot-formula';
+import { FAMS } from '@lib/cards/shared/mandelbrot-formula';
 
 export const CORNERS: readonly (readonly [FamId, 0 | 1, 0 | 1])[] = [
   ['m', 0, 0],

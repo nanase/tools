@@ -1082,7 +1082,7 @@ $('#s-go').addEventListener('click', () => {
 type Row = [string, string, string, number, number, string];
 let places: Row[] | null = null;
 async function loadPlaces(): Promise<Row[]> {
-  if (!places) places = (await import('./places.json')).default as Row[];
+  if (!places) places = (await import('@lib/geo/places.json')).default as Row[];
   return places;
 }
 const kata2hira = (s: string) => s.replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));

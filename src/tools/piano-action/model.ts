@@ -27,7 +27,7 @@ import {
   Q_FIG,
   REP_K,
   REP_TH0,
-} from './geom';
+} from '@lib/cards/shared/piano-action-geom';
 
 type V2 = [number, number];
 const N = 5;

@@ -6,6 +6,7 @@
 
 import { autoPause, lookahead } from '@lib/audio/pause';
 import { reverbSpec, roomOf } from '@lib/audio/reverb';
+import { DRUM_HI, DRUM_LO, DRUM_NAMES, familyOf, GM_NAMES, PADS, padOf } from '@lib/music/gm';
 import { MidiBox } from '@lib/music/midi';
 import { outVol, type PlayKey, TEMPO } from '@lib/music/play';
 import { BEND, CC, OFF, ON, PC, parseSmf, type Smf, type SmfEv } from '@lib/music/smf';
@@ -34,7 +35,6 @@ import {
   padAt,
 } from './draw';
 import { DRUM_PART, envAt, isCarrier, type Op, REV0, snapshot, type Tone, VOL0, velGain } from './engine';
-import { DRUM_HI, DRUM_LO, DRUM_NAMES, familyOf, GM_NAMES, PADS, padOf } from './gm';
 import { PAD_ICONS } from './icons';
 import { TRANSPOSE } from './params';
 import { songOf } from './songs';

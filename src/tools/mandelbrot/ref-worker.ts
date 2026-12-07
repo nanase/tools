@@ -1,5 +1,5 @@
 /** 深い所の基準の軌道を、描画を止めずに計算する */
-import type { Formula } from './formula';
+import type { Formula } from '@lib/cards/shared/mandelbrot-formula';
 import { pickRef } from './ref';
 
 interface Job {

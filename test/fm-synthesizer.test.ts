@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { DRUM_HI, DRUM_LO, DRUM_NAMES, GM_FAMILIES, GM_NAMES, PADS, padOf } from '../src/lib/music/gm';
 import {
   DRUM_PART,
   envAt,
@@ -13,7 +14,6 @@ import {
   snapshot,
   type Tone,
 } from '../src/tools/fm-synthesizer/engine';
-import { DRUM_HI, DRUM_LO, DRUM_NAMES, GM_FAMILIES, GM_NAMES, PADS, padOf } from '../src/tools/fm-synthesizer/gm';
 
 const op = (o: Partial<Op> = {}): Op => ({ r: 1, i: 0, l: 0, ar: 0, dr: 1, sl: 1, rr: 0.3, vs: 0, ks: 0, ...o });
 /** OP4 だけが鳴る正弦波（アルゴリズム 7 で、ほかの 3 つの出力は −∞ に近い） */

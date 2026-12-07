@@ -1,5 +1,5 @@
 /**
- * 打楽器のパッドのアイコン（幅 24・高さ 16 の座標の SVG のパス。線で描く）。並びは gm.ts の PADS と同じ。
+ * 打楽器のパッドのアイコン（幅 24・高さ 16 の座標の SVG のパス。線で描く）。並びは lib/music/gm.ts の PADS と同じ。
  * 一覧のキャンバスは Path2D で、サイドバーは SVG で描く
  */
 export const PAD_ICONS: readonly string[] = [

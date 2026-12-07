@@ -1,6 +1,6 @@
 /**
  * 固有運動のページの星の表（public/proper-motion/stars.bin）・星座と天の川（public/proper-motion/sky.json）・
- * しくみとカードの図柄で使う星（src/tools/proper-motion/fixed.ts）を作る。
+ * しくみとカードの図柄で使う星（src/lib/cards/shared/proper-motion-fixed.ts）を作る。
  *
  *   bun scripts/proper-motion.ts [置き場]
  *
@@ -32,7 +32,7 @@ import {
 const HYG = 'https://raw.githubusercontent.com/astronexus/HYG-Database/main/hyg/v3/hyg_v38.csv.gz';
 const D3 = 'https://raw.githubusercontent.com/ofrohn/d3-celestial/master/data/';
 const OUT = new URL('../public/proper-motion/', import.meta.url);
-const OUT_FIX = new URL('../src/tools/proper-motion/fixed.ts', import.meta.url);
+const OUT_FIX = new URL('../src/lib/cards/shared/proper-motion-fixed.ts', import.meta.url);
 /** 表に入れる星の暗さの限り */
 const LIM = 8.0;
 /** 天の川に数える星の等級 */

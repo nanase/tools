@@ -5,6 +5,7 @@
  * 音色の表は大きいので、1 音色ごとの値のハッシュと、代表の音色の全部の値で固定する
  */
 import { createHash } from 'node:crypto';
+import { DRUM_HI, DRUM_LO, DRUM_NAMES, familyOf, GM_FAMILIES, GM_NAMES, PADS, padOf } from '../../../src/lib/music/gm';
 import {
   BEND_RANGE,
   DRUM_PART,
@@ -25,16 +26,6 @@ import {
   VOL0,
   velGain,
 } from '../../../src/tools/fm-synthesizer/engine';
-import {
-  DRUM_HI,
-  DRUM_LO,
-  DRUM_NAMES,
-  familyOf,
-  GM_FAMILIES,
-  GM_NAMES,
-  PADS,
-  padOf,
-} from '../../../src/tools/fm-synthesizer/gm';
 import { DRUM_DEFAULT, DRUM_TONES, GM_TONES, PIANO } from '../../../src/tools/fm-synthesizer/tones';
 import { PICKED_DRUM, PICKED_GM } from '../../../src/tools/fm-synthesizer/tones-picked';
 import { SENS_GM } from '../../../src/tools/fm-synthesizer/tones-sens';

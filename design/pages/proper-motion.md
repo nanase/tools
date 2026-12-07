@@ -132,7 +132,7 @@
 | --- | --- |
 | `public/proper-motion/stars.bin` | 8 等までの 41,487 星。1 星 15 バイト（`format.ts`） |
 | `public/proper-motion/sky.json` | 星座・星座線・名前・バイエル符号・星の並び・天の川の格子 |
-| `src/tools/proper-motion/fixed.ts` | しくみの図とカードの図柄で使う 17 星 |
+| `src/lib/cards/shared/proper-motion-fixed.ts` | しくみの図とカードの図柄で使う 17 星 |
 
 - どれも `bun scripts/proper-motion.ts` で作る
 
@@ -147,13 +147,13 @@
 - 上に北斗七星、下に年のバーとつまみを描く。つまみは今を表す中央から始まる
 - マウスを乗せると、つまみが 36 コマで右端（10 万年後）へ進み、北斗七星がゆがむ。今の形は点線で残す
   - 1 秒に 12 コマ。終わりで 12 コマ止めて初めへ戻る（1 周 4 秒）
-- 星の位置は `fixed.ts` の値から `card-art.ts` の中で計算する
+- 星の位置は `proper-motion-fixed.ts` の値から `card-art.ts` の中で計算する
 - 不採用の案は A 北斗七星がゆがむ・B 冬の大三角が崩れる・D 星図と道すじ・E 今と 10 万年後
 
 ## しくみ
 
 - 図の下に「しくみ」の枠を置き、ホワイトバランスのページと同じく図を左に置く（ユーザーの判断、2026-11-22）
-- 図の数値は `fixed.ts` の星から計算する
+- 図の数値は `proper-motion-fixed.ts` の星から計算する
 
 | 工程 | 図 |
 | --- | --- |

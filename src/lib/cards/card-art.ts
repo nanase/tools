@@ -15,11 +15,6 @@ import {
   runTrace as dcRun,
 } from '../../tools/dictionary/model';
 import { czaAlt, parDist, R22 } from '../../tools/halo/labels';
-import { fanPath } from '../../tools/jjy/fan';
-import { field as mbField, iso as mbIso } from '../../tools/mandelbrot/contour';
-import { FEAT, PG2, PG3, PW2, PW3, Q_FIG } from '../../tools/piano-action/geom';
-import { OUTLINE as PA_OUT } from '../../tools/piano-action/outline';
-import { FIXED as PM_FIXED } from '../../tools/proper-motion/fixed';
 import { type Encoded, encode } from '../../tools/qr-code/encode';
 import {
   DEFS as RB_DEFS,
@@ -27,6 +22,11 @@ import {
   inspect as rbInspect,
   runTrace as rbRun,
 } from '../../tools/red-black-tree/model';
+import { field as mbField, iso as mbIso } from './mandelbrot-contour';
+import { fanPath } from './shared/jjy-fan';
+import { FEAT, PG2, PG3, PW2, PW3, Q_FIG } from './shared/piano-action-geom';
+import { OUTLINE as PA_OUT } from './shared/piano-action-outline';
+import { FIXED as PM_FIXED } from './shared/proper-motion-fixed';
 import {
   BODY_LEN,
   BRIDGE_M,
@@ -41,7 +41,7 @@ import {
   STR_NUT,
   STR_TAIL,
   STR_U,
-} from '../../tools/violin/shapes';
+} from './shared/violin-shapes';
 
 export type Art = (t: number) => string;
 

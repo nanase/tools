@@ -2,8 +2,9 @@
  * 基準の点の軌道 Z₀ = 0, Z₁, … を固定小数点で正確に計算し、単精度の列で返す（各画素は Z との差だけを追う）。
  * べきは整数だけ。|Z|² が 1e6 を超えたら、その値まで入れて止める
  */
+
+import type { Formula } from '@lib/cards/shared/mandelbrot-formula';
 import { FB } from './fixed';
-import type { Formula } from './formula';
 
 export interface Orbit {
   /** Z_k の実部・虚部を交互に並べた列 */

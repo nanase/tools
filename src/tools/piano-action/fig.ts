@@ -3,10 +3,10 @@
  * 地面の座標は y が上向きなので、部品は scale(1,−1) の群の中に描く。
  * 主の図は要素を一度だけ作り、コマごとに transform と位置だけを変える。段階のコマの絵は文字列で作る
  */
-import type { Body } from './geom';
-import { CONTACTS, PG2, PG3 } from './geom';
+import type { Body } from '@lib/cards/shared/piano-action-geom';
+import { CONTACTS, PG2, PG3 } from '@lib/cards/shared/piano-action-geom';
+import { OUTLINE } from '@lib/cards/shared/piano-action-outline';
 import { gp, pose, type Rig, touch } from './model';
-import { OUTLINE } from './outline';
 
 const MM = 1000;
 const r2 = (v: number) => Math.round(v * 100) / 100;
