@@ -1,7 +1,7 @@
 /**
  * 手書き文字認識のページの初期データを作る。
  *
- *   bun scripts/handwriting-data.ts [置き場]
+ *   bun run data:handwriting-data [置き場]
  *
  * 置き場（リポジトリの外のディレクトリ。省略すると OS の一時ディレクトリの nanase-tools-handwriting）に元のファイルがなければ
  * ダウンロードする。zip の展開に unzip（なければ tar）、.Z の展開に gzip を使う。出典と許諾は src/tools/handwriting/SOURCES.md。
@@ -11,24 +11,18 @@
  * - ページと同じ normalize で 16×16 に縮め、4 ビットに詰めて src/tools/handwriting/data.ts に書く
  */
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { encode, normalize } from '../src/tools/handwriting/model';
+import { cacheDir, download } from './lib/cache';
 
 const ZIP = 'https://archive.ics.uci.edu/static/public/80/optical+recognition+of+handwritten+digits.zip';
 const PER = 30;
 
-const dir = process.argv[2] ?? join(tmpdir(), 'nanase-tools-handwriting');
-mkdirSync(dir, { recursive: true });
+const dir = cacheDir('handwriting');
 
-const zip = join(dir, 'optdigits.zip');
-if (!existsSync(zip)) {
-  const r = await fetch(ZIP, { headers: { 'User-Agent': 'nanase-tools-data/1.0' } });
-  if (!r.ok) throw new Error(`${ZIP}: ${r.status}`);
-  writeFileSync(zip, Buffer.from(await r.arrayBuffer()));
-}
+const zip = await download(ZIP, join(dir, 'optdigits.zip'), { headers: { 'User-Agent': 'nanase-tools-data/1.0' } });
 const z = join(dir, 'optdigits-orig.tra.Z');
 if (!existsSync(z)) {
   try {

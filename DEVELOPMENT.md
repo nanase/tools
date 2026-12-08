@@ -15,6 +15,7 @@ Astro と TypeScript で作っています。UI のフレームワークは使�
 | `bun run coverage` | テストの網羅率を測る |
 | `bun run dist-diff` | ビルドした HTML を前後で比べる |
 | `bun run behavior` | ページを開いた振る舞いを前後で比べる |
+| `bun run data:<名前>` | リポジトリに入れるデータや画像を作り直す（下の「データを作るスクリプト」） |
 
 Astro と Vitest は mise が入れた Node で動きます。版は `.mise.toml` で決まります。PATH にほかの版の Node があっても使わず、版が違えば止まります。仕組みは [scripts/node.ts](scripts/node.ts) にあります。
 
@@ -382,9 +383,17 @@ bun run style ../style-before piano    # ページを絞る
   - ページの中の `<style>` は、`<ページ>:inline:<行>:<桁>` と書く
   - `src` の CSS は、名前を含むファイルを 2 つまで挙げる。名前が短いと無関係なファイルも挙がる
 
+## データを作るスクリプト
+
+リポジトリに入れるデータや画像を作るスクリプトは、`package.json` に `data:<名前>` で載せています。引数と出典は、各スクリプトの先頭のコメントにあります。
+
+- 元のファイルを残して使い回すスクリプトは、OS の一時ディレクトリの `nanase-tools-*` に置く。引数で置き場を変えられる
+- 複数のスクリプトが使う処理は `scripts/lib/` に置く
+- `data:math-font` だけは Python で動く
+
 ## 共有の画像
 
-次の 2 つはカードの図柄から作ります。図柄か副題を変えたら `bun run og-image` で作り直します。
+次の 2 つはカードの図柄から作ります。図柄か副題を変えたら `bun run data:og-image` で作り直します。
 
 - 共有したときに出る画像（`public/og.png`）
 - README の冒頭の画像（`.github/banner.svg`）
@@ -416,5 +425,5 @@ bun run reap -DryRun          # 止めずに一覧だけ出す
 
 本番の転送は Cloudflare の Bulk Redirects で行います。
 
-1. `bun run redirects` で `redirects/cloudflare.csv` を作り直す
+1. `bun run data:redirects` で `redirects/cloudflare.csv` を作り直す
 2. ダッシュボードの Bulk Redirects で、リストへ CSV を取り込む

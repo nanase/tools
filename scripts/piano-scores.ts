@@ -1,6 +1,6 @@
 /**
  * src/tools/piano/scores/*.ts（ピアノの物理モデルで演奏する曲の音符）を、同じディレクトリの *.mid から作る。
- * bun scripts/piano-scores.ts で実行する。
+ * bun run data:piano-scores で実行する。
  *
  * MIDI は Mutopia Project の楽譜を LilyPond で変換したもの。トラックは譜表ごとで、右手の譜表を h = 0、
  * 左手の譜表を h = 1 にする（\change Staff で譜表を移った音は、移った先の譜表に入っている）。

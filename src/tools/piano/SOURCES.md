@@ -4,7 +4,7 @@
 
 「PDMX に収録」は、MuseScore の楽譜を集めたデータセット [PDMX](https://zenodo.org/records/15571083)（Long ほか 2024）に入っていることを示します。
 
-データは [scores/](scores/) にあり、`bun run piano-scores` で作ります。
+データは [scores/](scores/) にあり、`bun run data:piano-scores` で作ります。
 
 ## 前奏曲 ハ長調 BWV 846
 

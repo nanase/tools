@@ -1,7 +1,7 @@
 /**
  * 共有の画像（public/og.png）と README の冒頭の画像（.github/banner.svg）を、カードの図柄から作る。
  *
- *   bun scripts/og-image.ts
+ *   bun run data:og-image
  *
  * 絵は 1200×630 で、上下に 2 段ずつカードの図柄を 5 枚並べ、中央の帯にサイト名と副題を置く。
  * banner.svg は図柄が数枚ずつ順に動く（SMIL）。GitHub は README の SVG を <img> で表示し、スクリプトも

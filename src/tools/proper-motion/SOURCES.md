@@ -16,7 +16,7 @@
 [scripts/proper-motion.ts](../../../scripts/proper-motion.ts) がまとめて作ります。
 
 ```sh
-bun scripts/proper-motion.ts [置き場]
+bun run data:proper-motion [置き場]
 ```
 
 置き場は元のファイルを置くリポジトリの外のディレクトリです。ファイルがなければダウンロードします。

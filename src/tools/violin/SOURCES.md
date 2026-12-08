@@ -2,7 +2,7 @@
 
 ヴァイオリンのページで演奏する曲の出典とライセンスです。曲の一覧は [SCORES.md](../../../SCORES.md) にあります。
 
-データは [scores/](scores/) にあり、`bun run violin-scores` で作ります。MIDI ではなく LilyPond のファイルの声部を直接読みます（スラー・トリル・フェルマータ・強弱の記号を残すため）。
+データは [scores/](scores/) にあり、`bun run data:violin-scores` で作ります。MIDI ではなく LilyPond のファイルの声部を直接読みます（スラー・トリル・フェルマータ・強弱の記号を残すため）。
 
 ## どの曲にも共通の加工
 

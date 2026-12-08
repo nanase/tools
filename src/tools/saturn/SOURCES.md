@@ -17,7 +17,7 @@
 Hubble 宇宙望遠鏡の Outer Planet Atmospheres Legacy（OPAL）の全球の地図（色合成の TIFF）から作ります。[scripts/saturn-rings.ts](../../../scripts/saturn-rings.ts) が環の表と一緒に作ります。
 
 ```sh
-bun run saturn-rings [置き場]
+bun run data:saturn-rings [置き場]
 ```
 
 置き場は元のファイルを置くリポジトリの外のディレクトリです。ファイルがなければダウンロードします。画像の読み書きに ImageMagick（`magick`）を使います。
@@ -68,7 +68,7 @@ IMCCE の [VSOP87D.sat](https://ftp.imcce.fr/pub/ephem/planets/vsop87/VSOP87D.sa
 [scripts/saturn-moons.ts](../../../scripts/saturn-moons.ts) で作ります。
 
 ```sh
-bun run saturn-moons [置き場]
+bun run data:saturn-moons [置き場]
 ```
 
 - 位置: [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/) の土星中心のベクトル（ICRF）

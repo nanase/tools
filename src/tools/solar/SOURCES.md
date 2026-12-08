@@ -13,7 +13,7 @@
 ## 作り直し
 
 ```sh
-bun run solar-data [置き場]
+bun run data:solar-data [置き場]
 ```
 
 置き場に元のファイルがなければダウンロードします。画像の変換に ImageMagick を使います。

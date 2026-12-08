@@ -2,55 +2,23 @@
  * ヘッドレスのブラウザ（CDP）でページを開き、scripts/loudness-scenes.ts の場面を再生する。
  * scripts/loudness.ts と scripts/audio-golden.ts が使う
  */
+import { openSocket, type Reply, type Socket } from './lib/cdp';
+import { sleep } from './lib/sleep';
 import type { Scene } from './loudness-scenes';
 
-export const sleep = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
-
-/** ブラウザの CDP が受け付けるまで待つ */
-export async function cdp(port: number): Promise<{ webSocketDebuggerUrl: string }> {
-  for (let i = 0; i < 100; i++) {
-    const r = await fetch(`http://127.0.0.1:${port}/json/version`).catch(() => null);
-    if (r?.ok) return r.json();
-    await sleep(200);
-  }
-  throw new Error('ブラウザに CDP でつながりません');
-}
-
-type Reply = { result?: { result?: { value?: unknown }; exceptionDetails?: unknown } };
-
-export interface Tab {
-  ws: WebSocket;
-  send(method: string, params?: object): Promise<Reply>;
+export interface Tab extends Socket {
   /** 式を流して値を返す（Promise なら待つ。ユーザーの操作として扱う） */
   run<T>(expr: string): Promise<T>;
   close(): Promise<void>;
 }
 
 export async function openTab(port: number): Promise<Tab> {
-  const t = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: 'PUT' })).json();
-  const ws = new WebSocket(t.webSocketDebuggerUrl);
-  await new Promise((ok) => {
-    ws.onopen = ok;
-  });
-  let id = 0;
-  const wait = new Map<number, (m: Reply) => void>();
-  ws.onmessage = (e) => {
-    const m = JSON.parse(String(e.data));
-    wait.get(m.id)?.(m);
-    wait.delete(m.id);
-  };
   /* タブが落ちて接続が切れたら、待っている命令を例外にする（返事は来ない） */
-  ws.onclose = () => {
-    for (const f of wait.values()) f({ result: { exceptionDetails: 'タブとの接続が切れました' } });
-    wait.clear();
-  };
-  const send = (method: string, params: object = {}) =>
-    new Promise<Reply>((ok) => {
-      wait.set(++id, ok);
-      ws.send(JSON.stringify({ id, method, params }));
-    });
+  const { ws, send } = await openSocket(port, {
+    onCloseReply: { result: { exceptionDetails: 'タブとの接続が切れました' } },
+  });
   const run = async <T>(expr: string): Promise<T> => {
-    const r = await send('Runtime.evaluate', {
+    const r: Reply = await send('Runtime.evaluate', {
       expression: expr,
       awaitPromise: true,
       returnByValue: true,

@@ -134,7 +134,7 @@
 | `public/proper-motion/sky.json` | 星座・星座線・名前・バイエル符号・星の並び・天の川の格子 |
 | `src/lib/cards/shared/proper-motion-fixed.ts` | しくみの図とカードの図柄で使う 17 星 |
 
-- どれも `bun scripts/proper-motion.ts` で作る
+- どれも `bun run data:proper-motion` で作る
 
 ## 色
 

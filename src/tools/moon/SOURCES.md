@@ -20,7 +20,7 @@
 どちらも NASA Scientific Visualization Studio（SVS）の [CGI Moon Kit](https://svs.gsfc.nasa.gov/4720/)（Ernie Wright、2019 年公開）のファイルから作ります。[scripts/moon-textures.ts](../../../scripts/moon-textures.ts) で作ります。
 
 ```sh
-bun run moon-textures [置き場]
+bun run data:moon-textures [置き場]
 ```
 
 置き場は元のファイルを置くリポジトリの外のディレクトリです。ファイルがなければ SVS からダウンロードします。
@@ -68,7 +68,7 @@ SVS の[ヘルプ](https://svs.gsfc.nasa.gov/help/)の原文（抜粋）:
 地名のラベルのデータです。[features.json](features.json) にあり、[scripts/moon-features.ts](../../../scripts/moon-features.ts) で作ります。使った版は [features.meta.json](features.meta.json) にも書いてあります。
 
 ```sh
-bun run moon-features [置き場]
+bun run data:moon-features [置き場]
 ```
 
 features.json は、ウィキペディアの日本語名を含むため、全体を [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.ja) で配布します。
@@ -135,7 +135,7 @@ features.json は、ウィキペディアの日本語名を含むため、全体
 1900〜2100 年の 459 件の月食です。[eclipses.json](../../../public/moon/eclipses.json) にあり、[scripts/moon-eclipses.ts](../../../scripts/moon-eclipses.ts) で作ります。
 
 ```sh
-bun run moon-eclipses [置き場]
+bun run data:moon-eclipses [置き場]
 ```
 
 - 出典: [5MKLEcatalog.txt](https://eclipse.gsfc.nasa.gov/5MCLE/5MKLEcatalog.txt)（NASA Goddard Space Flight Center、Fred Espenak）

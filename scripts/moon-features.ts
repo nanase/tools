@@ -1,7 +1,7 @@
 /**
  * 月のページの地名（src/tools/moon/features.json と features.meta.json）を作る。
  *
- *   bun scripts/moon-features.ts [置き場]
+ *   bun run data:moon-features [置き場]
  *
  * 置き場（リポジトリの外のディレクトリ。省略すると OS の一時ディレクトリの nanase-tools-moon）に
  * 元のファイルがなければダウンロードする。
@@ -15,10 +15,11 @@
  *   （パブリックドメイン） https://planetarynames.wr.usgs.gov/GIS_Downloads
  * - 日本語名: 日本語版ウィキペディアの一覧（CC BY-SA 4.0）。版は下の PAGES で固定する
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { inflateRawSync } from 'node:zlib';
+import { cacheDir, cached, download } from './lib/cache';
+import { sleep } from './lib/sleep';
+import { dbf, unzipOne } from './lib/zip';
 
 type Kind = 'mare' | 'crater' | 'mons' | 'other';
 type Row = [string | null, string, number, number, number, Kind];
@@ -56,69 +57,11 @@ const VALLIS: Record<string, string> = {
   スネリウス峡谷: 'Vallis Snellius',
 };
 
-/* ---------- ファイルの読み出し（zip・DBF） ---------- */
-
-/** zip の中のファイルのうち、名前が suffix で終わるもの。圧縮は無圧縮と deflate だけ扱う */
-function unzipOne(buf: Uint8Array, suffix: string): Uint8Array {
-  const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
-  let eocd = -1;
-  for (let i = buf.length - 22; i >= Math.max(0, buf.length - 65557); i--)
-    if (dv.getUint32(i, true) === 0x06054b50) {
-      eocd = i;
-      break;
-    }
-  if (eocd < 0) throw new Error('zip の終端が見つかりません');
-  const td = new TextDecoder();
-  let p = dv.getUint32(eocd + 16, true);
-  for (let k = 0, n = dv.getUint16(eocd + 10, true); k < n; k++) {
-    if (dv.getUint32(p, true) !== 0x02014b50) throw new Error('zip の中央ディレクトリが壊れています');
-    const method = dv.getUint16(p + 10, true),
-      size = dv.getUint32(p + 20, true),
-      nameLen = dv.getUint16(p + 28, true),
-      local = dv.getUint32(p + 42, true);
-    const name = td.decode(buf.subarray(p + 46, p + 46 + nameLen));
-    if (name.endsWith(suffix)) {
-      const start = local + 30 + dv.getUint16(local + 26, true) + dv.getUint16(local + 28, true);
-      const data = buf.subarray(start, start + size);
-      if (method === 0) return data;
-      if (method === 8) return new Uint8Array(inflateRawSync(data));
-      throw new Error(`${name}: zip の圧縮方式 ${method} は扱えません`);
-    }
-    p += 46 + nameLen + dv.getUint16(p + 30, true) + dv.getUint16(p + 32, true);
-  }
-  throw new Error(`zip に ${suffix} がありません`);
-}
-
-/** DBF の行。文字は UTF-8（.cpg による）、前後の空白は除く */
-function dbf(buf: Uint8Array): Record<string, string>[] {
-  const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
-  const count = dv.getUint32(4, true),
-    headLen = dv.getUint16(8, true),
-    recLen = dv.getUint16(10, true);
-  const td = new TextDecoder();
-  const fields: { name: string; off: number; len: number }[] = [];
-  for (let p = 32, off = 1; buf[p] !== 0x0d; p += 32) {
-    const raw = buf.subarray(p, p + 11),
-      z = raw.indexOf(0);
-    fields.push({ name: td.decode(z < 0 ? raw : raw.subarray(0, z)), off, len: buf[p + 16] });
-    off += buf[p + 16];
-  }
-  const rows: Record<string, string>[] = [];
-  for (let i = 0; i < count; i++) {
-    const b = headLen + i * recLen;
-    if (buf[b] === 0x2a) continue; // 削除済みの行
-    const r: Record<string, string> = {};
-    for (const f of fields) r[f.name] = td.decode(buf.subarray(b + f.off, b + f.off + f.len)).trim();
-    rows.push(r);
-  }
-  return rows;
-}
-
 /* ---------- ウィキペディア ---------- */
 
 async function wikitext(dir: string, revid: number): Promise<string> {
-  const path = join(dir, `jawiki-${revid}.txt`);
-  if (!existsSync(path)) {
+  let fresh = false;
+  const text = await cached(join(dir, `jawiki-${revid}.txt`), async () => {
     const u = new URL('https://ja.wikipedia.org/w/api.php');
     const q = { action: 'query', prop: 'revisions', revids: String(revid), rvprop: 'content', rvslots: 'main' };
     for (const [k, v] of Object.entries({ ...q, format: 'json', formatversion: '2' })) u.searchParams.set(k, v);
@@ -127,12 +70,13 @@ async function wikitext(dir: string, revid: number): Promise<string> {
     const body = (await res.json()) as {
       query?: { pages: { revisions?: { slots: { main: { content: string } } }[] }[] };
     };
-    const text = body.query?.pages[0]?.revisions?.[0]?.slots.main.content;
-    if (!text) throw new Error(`版 ${revid} が取れません`);
-    writeFileSync(path, text);
-    await new Promise((r) => setTimeout(r, 2000)); // 続けて取るときの間
-  }
-  return readFileSync(path, 'utf8');
+    const content = body.query?.pages[0]?.revisions?.[0]?.slots.main.content;
+    if (!content) throw new Error(`版 ${revid} が取れません`);
+    fresh = true;
+    return content;
+  });
+  if (fresh) await sleep(2000); // 続けて取るときの間
+  return text;
 }
 
 /** テンプレートを外す。{{仮リンク|名前|…}} は名前を残し、ほかのテンプレートは中身ごと消す */
@@ -214,15 +158,11 @@ function names(text: string): Map<string, string> {
 
 /* ---------- 書き出し ---------- */
 
-const dir = process.argv[2] ?? join(tmpdir(), 'nanase-tools-moon');
-mkdirSync(dir, { recursive: true });
-const zipPath = join(dir, 'MOON_nomenclature_center_pts.zip');
-if (!existsSync(zipPath)) {
-  console.log(`${USGS} をダウンロード`);
-  const res = await fetch(USGS);
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  writeFileSync(zipPath, new Uint8Array(await res.arrayBuffer()));
-}
+const dir = cacheDir('moon');
+const zipPath = await download(USGS, join(dir, 'MOON_nomenclature_center_pts.zip'), {
+  log: `${USGS} をダウンロード`,
+  fail: (status) => `HTTP ${status}`,
+});
 const features = dbf(unzipOne(new Uint8Array(readFileSync(zipPath)), '.dbf'));
 
 const ja = new Map<string, string>();

@@ -1,7 +1,7 @@
 /**
  * 振り子時計の定常の表を作り直す。脱進機の型ごとに、ゼンマイの力の割合 f を下げながら接触の計算を 500 秒回し、
  * 最後の 40 往復の周期と振り角を測る（振り角が落ち着くまでの時定数は約 8 分）。止まった所（がんぎ車が進まない）で打ち切る。
- * 使い方: bun scripts/pendulum-clock-table.ts [型 …] > 結果を見て src/tools/pendulum-clock/tables.ts へ写す（1 型に 8〜10 分）
+ * 使い方: bun run data:pendulum-clock-table [型 …] > 結果を見て src/tools/pendulum-clock/tables.ts へ写す（1 型に 8〜10 分）
  */
 import { DEG, ESC_DT, EscSim, type EscType } from '../src/tools/pendulum-clock/esc';
 import { RAW } from '../src/tools/pendulum-clock/tables';

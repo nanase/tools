@@ -1,7 +1,7 @@
 /**
  * 日食のページの地名の検索に使う地名のデータ（src/lib/geo/places.json）を作る。
  *
- *   bun scripts/solar-eclipse-places.ts <P05-22_GML.zip> <都道府県コード及び市区町村コード.xlsx> \
+ *   bun run data:solar-eclipse-places <P05-22_GML.zip> <都道府県コード及び市区町村コード.xlsx> \
  *     <ne_10m_populated_places.zip> <ne_10m_admin_0_countries.zip>
  *
  * 引数は、下の 4 つの出典からダウンロードしたファイル（展開しないまま）。
@@ -18,83 +18,17 @@
  * - 東京都庁・潟上市役所・安芸市役所の位置: Wikidata（CC0）。値はこのスクリプトに書いてある
  */
 import { readFileSync, writeFileSync } from 'node:fs';
-import { inflateRawSync } from 'node:zlib';
+import { entry, dbf as readDbf, unzip } from './lib/zip';
 
 type Row = [string, string, string, number, number, string];
 type Rec = Record<string, string>;
 
 const OUT = new URL('../src/lib/geo/places.json', import.meta.url);
 
-/* ---------- ファイルの読み出し（zip・DBF・xlsx） ---------- */
+/* ---------- ファイルの読み出し（xlsx。zip と DBF は scripts/lib/zip.ts） ---------- */
 
-/** zip の中のファイル（名前 → 中身）。圧縮は無圧縮と deflate だけ扱う */
-function unzip(buf: Uint8Array): Map<string, Uint8Array> {
-  const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
-  let eocd = -1;
-  for (let i = buf.length - 22; i >= Math.max(0, buf.length - 65557); i--)
-    if (dv.getUint32(i, true) === 0x06054b50) {
-      eocd = i;
-      break;
-    }
-  if (eocd < 0) throw new Error('zip の終端が見つかりません');
-  const n = dv.getUint16(eocd + 10, true);
-  const td = new TextDecoder();
-  const out = new Map<string, Uint8Array>();
-  let p = dv.getUint32(eocd + 16, true);
-  for (let k = 0; k < n; k++) {
-    if (dv.getUint32(p, true) !== 0x02014b50) throw new Error('zip の中央ディレクトリが壊れています');
-    const method = dv.getUint16(p + 10, true),
-      size = dv.getUint32(p + 20, true),
-      nameLen = dv.getUint16(p + 28, true),
-      extraLen = dv.getUint16(p + 30, true),
-      commentLen = dv.getUint16(p + 32, true),
-      local = dv.getUint32(p + 42, true);
-    const name = td.decode(buf.subarray(p + 46, p + 46 + nameLen));
-    const start = local + 30 + dv.getUint16(local + 26, true) + dv.getUint16(local + 28, true);
-    const data = buf.subarray(start, start + size);
-    if (method === 0) out.set(name, data);
-    else if (method === 8) out.set(name, new Uint8Array(inflateRawSync(data)));
-    else throw new Error(`${name}: zip の圧縮方式 ${method} は扱えません`);
-    p += 46 + nameLen + extraLen + commentLen;
-  }
-  return out;
-}
-
-function entry(zip: Map<string, Uint8Array>, suffix: string): Uint8Array {
-  for (const [name, data] of zip) if (name.endsWith(suffix)) return data;
-  throw new Error(`zip に ${suffix} がありません`);
-}
-
-/** DBF（シェープファイルの属性）の行。文字は UTF-8（Natural Earth の .cpg による）、末尾の NUL と空白は除く */
-function dbf(buf: Uint8Array): Rec[] {
-  const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
-  const count = dv.getUint32(4, true),
-    headLen = dv.getUint16(8, true),
-    recLen = dv.getUint16(10, true);
-  const td = new TextDecoder();
-  const fields: { name: string; off: number; len: number }[] = [];
-  let off = 1;
-  for (let p = 32; buf[p] !== 0x0d; p += 32) {
-    const raw = buf.subarray(p, p + 11);
-    const z = raw.indexOf(0);
-    const len = buf[p + 16];
-    fields.push({ name: td.decode(z < 0 ? raw : raw.subarray(0, z)), off, len });
-    off += len;
-  }
-  const rows: Rec[] = [];
-  for (let i = 0; i < count; i++) {
-    const b = headLen + i * recLen;
-    if (buf[b] === 0x2a) continue; // 削除済みの行
-    const r: Rec = {};
-    for (const f of fields) {
-      let e = b + f.off + f.len;
-      while (e > b + f.off && (buf[e - 1] === 0 || buf[e - 1] === 0x20)) e--;
-      r[f.name] = td.decode(buf.subarray(b + f.off, e)).trim();
-    }
-    rows.push(r);
-  }
-  return rows;
-}
+/** Natural Earth の DBF は末尾の NUL も除く */
+const dbf = (buf: Uint8Array): Rec[] => readDbf(buf, { trimNul: true });
 
 const unescapeXml = (s: string) =>
   s
@@ -413,7 +347,7 @@ function world(placesZip: Uint8Array, countriesZip: Uint8Array): Row[] {
 const [p05, code, placesZip, countriesZip] = process.argv.slice(2);
 if (!p05 || !code || !placesZip || !countriesZip) {
   console.error(
-    '使い方: bun scripts/solar-eclipse-places.ts <P05-22_GML.zip> <都道府県コード及び市区町村コード.xlsx> <ne_10m_populated_places.zip> <ne_10m_admin_0_countries.zip>',
+    '使い方: bun run data:solar-eclipse-places <P05-22_GML.zip> <都道府県コード及び市区町村コード.xlsx> <ne_10m_populated_places.zip> <ne_10m_admin_0_countries.zip>',
   );
   process.exit(1);
 }

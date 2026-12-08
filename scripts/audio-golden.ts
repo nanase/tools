@@ -20,12 +20,14 @@
  * - 時間帯を日本時間にする
  * ページの時計は止められない（AudioContext の時計は音声のスレッドが実時間で進める）ので、behavior の仮想時間は使わない
  */
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { analyze, compare, decodePcm, type Feature, toleranceOf } from './audio-analysis';
-import { cdp, openTab, playScene } from './audio-scene';
+import { openTab, playScene } from './audio-scene';
 import { type Block, freezeDate, type PcmDump, seedRandom, tap, tapProcessor } from './audio-tap';
 import { launchHeadless } from './headless';
+import { cdp } from './lib/cdp';
+import { failUsage, needDevServer, needEmptyDir, takeFlag, takeOpt } from './lib/cli';
 import { integrated } from './loudness-meter';
 import { SCENES } from './loudness-scenes';
 
@@ -36,30 +38,17 @@ const EPOCH_MS = 1767225600000;
 
 /* ---------- 引数 ---------- */
 function usage(msg?: string): never {
-  if (msg) console.error(msg);
-  console.error(
+  failUsage(
     '使い方:\n  bun run audio-golden save <保存先> [場面…]\n  bun run audio-golden <保存先> [場面…] [--out <dir>]\n  bun run audio-golden uncovered\n  共通: [--base URL] [--par N] [--wav]',
+    msg,
   );
-  process.exit(2);
 }
 const args = process.argv.slice(2);
-const opt = (k: string) => {
-  const i = args.indexOf(k);
-  if (i < 0) return undefined;
-  const v = args[i + 1];
-  if (v === undefined) usage(`${k} の値がありません`);
-  args.splice(i, 2);
-  return v;
-};
-const flag = (k: string) => {
-  const i = args.indexOf(k);
-  if (i >= 0) args.splice(i, 1);
-  return i >= 0;
-};
+const opt = (k: string) => takeOpt(args, k, usage);
 const base = (opt('--base') ?? 'http://127.0.0.1:4321').replace(/\/$/, ''),
   par = Number(opt('--par') ?? 1),
   outOpt = opt('--out'),
-  wavOpt = flag('--wav');
+  wavOpt = takeFlag(args, '--wav');
 if (!Number.isInteger(par) || par < 1) usage('--par には 1 以上の整数を渡してください');
 if (wavOpt && outOpt === undefined && args[0] !== 'save')
   usage('--wav は、比べるときは --out と合わせて渡してください（WAV の書き先がありません）');
@@ -80,8 +69,7 @@ const dir = resolve(dirArg);
 for (const p of args)
   if (!SCENES[p]) usage(`${p} の場面がありません。scripts/loudness-scenes.ts の SCENES に足してください`);
 if (saving) {
-  if (existsSync(dir) && (!statSync(dir).isDirectory() || readdirSync(dir).length > 0))
-    usage(`保存先が空のフォルダではありません: ${dir}`);
+  needEmptyDir(dir, usage);
 } else {
   if (!existsSync(join(dir, 'scenes.json'))) usage(`記録がありません: ${join(dir, 'scenes.json')}`);
   if (outOpt && resolve(outOpt) === dir) usage('--out には保存先と別のフォルダを渡してください');
@@ -89,8 +77,7 @@ if (saving) {
 const baseScenes: string[] = saving ? [] : JSON.parse(readFileSync(join(dir, 'scenes.json'), 'utf8'));
 for (const p of args) if (!saving && !baseScenes.includes(p)) usage(`${p} の記録が保存先にありません`);
 const scenes = args.length ? args : saving ? Object.keys(SCENES) : baseScenes.filter((p) => SCENES[p]);
-if (!(await fetch(`${base}/tools/`).catch(() => null))?.ok)
-  throw new Error(`${base}/tools/ が開けません。bun run dev で開発サーバを起動してください`);
+await needDevServer(base);
 
 /* ---------- 記録する ---------- */
 const { port, close } = launchHeadless('audio-golden', [

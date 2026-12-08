@@ -9,6 +9,8 @@ import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fakeAudio, observers, type PreludeCfg, pageClock, prelude } from './behavior-page';
 import { launchHeadless } from './headless';
+import { cdp } from './lib/cdp';
+import { sleep } from './lib/sleep';
 
 export const DIST = fileURLToPath(new URL('../dist', import.meta.url));
 /** 仮想時間の始まり（2026-01-01 00:00 UTC）[s] */
@@ -25,8 +27,6 @@ const ADVANCE_LIMIT = 1000;
 const FRAME = 16;
 /** 仮想時間が CHUNK だけ進むのを待つ実時間の上限 [ms] */
 const STALL = 600000;
-
-const sleep = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
 
 /** src/pages の全ページ名（index を含む） */
 export function allPages(): string[] {
@@ -139,17 +139,11 @@ export async function launchBrowser(name: string): Promise<Browser> {
     '--force-device-scale-factor=1',
     '--hide-scrollbars',
   ]);
-  let ws: WebSocket | null = null;
-  for (let i = 0; i < 100 && !ws; i++) {
-    const r = await fetch(`http://127.0.0.1:${port}/json/version`).catch(() => null);
-    if (r?.ok) ws = new WebSocket(((await r.json()) as { webSocketDebuggerUrl: string }).webSocketDebuggerUrl);
-    else await sleep(200);
-  }
-  if (!ws) {
+  const { webSocketDebuggerUrl } = await cdp(port).catch((e: unknown) => {
     close();
-    throw new Error('ブラウザに CDP でつながりません');
-  }
-  const sock = ws;
+    throw e;
+  });
+  const sock = new WebSocket(webSocketDebuggerUrl);
   await new Promise((ok, ng) => {
     sock.onopen = ok;
     sock.onerror = () => ng(new Error('ブラウザに CDP でつながりません'));

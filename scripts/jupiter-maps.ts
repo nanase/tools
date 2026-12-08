@@ -1,7 +1,7 @@
 /**
  * 木星のページの模様の地図（public/jupiter/j<年><回>.webp）を作る。WebP への変換に ImageMagick（magick）を使う。
  *
- *   bun scripts/jupiter-maps.ts [置き場]
+ *   bun run data:jupiter-maps [置き場]
  *
  * 置き場（リポジトリの外のディレクトリ。省略すると OS の一時ディレクトリの nanase-tools-jupiter）に
  * 元の TIFF がなければ MAST からダウンロードする。
@@ -16,10 +16,11 @@
  * - 大赤斑の経度（南緯 14〜30° で赤みが最も強い所）を出す。src/lib/planet/bodies/jupiter/grs.ts の表を足すときに使う
  */
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { cacheDir, download } from './lib/cache';
+import { ifdTags } from './lib/tiff';
 
 const MAST = 'https://archive.stsci.edu/hlsps/opal/';
 const OUT = new URL('../public/jupiter/', import.meta.url);
@@ -47,21 +48,7 @@ function tiff(buf: Uint8Array, name: string): { w: number; h: number; rgb: Uint8
   const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
   const le = String.fromCharCode(buf[0], buf[1]) === 'II';
   if (dv.getUint16(2, le) !== 42) throw new Error(`${name}: TIFF ではありません`);
-  const ifd = dv.getUint32(4, le);
-  const tags = new Map<number, number[]>();
-  for (let k = 0, n = dv.getUint16(ifd, le); k < n; k++) {
-    const e = ifd + 2 + k * 12,
-      tag = dv.getUint16(e, le),
-      type = dv.getUint16(e + 2, le),
-      count = dv.getUint32(e + 4, le);
-    const size = type === 3 ? 2 : type === 4 ? 4 : 0;
-    if (!size) continue;
-    const p = size * count <= 4 ? e + 8 : dv.getUint32(e + 8, le);
-    tags.set(
-      tag,
-      Array.from({ length: count }, (_, i) => (size === 2 ? dv.getUint16(p + i * 2, le) : dv.getUint32(p + i * 4, le))),
-    );
-  }
+  const tags = ifdTags(dv, le);
   const one = (tag: number, def: number) => tags.get(tag)?.[0] ?? def;
   const w = one(256, 0),
     h = one(257, 0),
@@ -188,18 +175,14 @@ function grs(a: Float32Array, w: number, h: number): number {
   return (((360 - ((bx + 0.5) / w) * 360) % 360) + 360) % 360;
 }
 
-const dir = process.argv[2] ?? join(tmpdir(), 'nanase-tools-jupiter');
-mkdirSync(dir, { recursive: true });
+const dir = cacheDir('jupiter');
 mkdirSync(OUT, { recursive: true });
 for (const [key, cycle, part] of MAPS) {
   const file = `hlsp_opal_hst_wfc3-uvis_jupiter-${part}_v1_globalmap.tif`;
-  const path = join(dir, file);
-  if (!existsSync(path)) {
-    console.log(`${file} をダウンロードします`);
-    const r = await fetch(`${MAST}cycle${cycle}/jupiter/${file}`);
-    if (!r.ok) throw new Error(`${file}: ${r.status}`);
-    writeFileSync(path, new Uint8Array(await r.arrayBuffer()));
-  }
+  const path = await download(`${MAST}cycle${cycle}/jupiter/${file}`, join(dir, file), {
+    log: `${file} をダウンロードします`,
+    fail: (status) => `${file}: ${status}`,
+  });
   const t = tiff(new Uint8Array(readFileSync(path)), file);
   const a = fill(t);
   /* 縮めた RGBA をそのまま渡し、ImageMagick で WebP にする */

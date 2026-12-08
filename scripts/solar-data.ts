@@ -1,7 +1,7 @@
 /**
  * 太陽系のページのデータを作る。画像の変換に ImageMagick（magick）を使う。
  *
- *   bun scripts/solar-data.ts [置き場]
+ *   bun run data:solar-data [置き場]
  *
  * 置き場（リポジトリの外のディレクトリ。省略すると OS の一時ディレクトリの nanase-tools-solar）に元のファイルがなければ
  * ダウンロードする。出典と許諾は src/tools/solar/SOURCES.md。
@@ -11,10 +11,10 @@
  * - public/solar/mars.webp: Viking の色付きモザイク（経度 −180〜180°）を 512 × 256 にする
  */
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { cacheDir, download } from './lib/cache';
 
 const VSOP = 'https://ftp.imcce.fr/pub/ephem/planets/vsop87/VSOP87D.';
 const MARS =
@@ -28,17 +28,9 @@ const PLANETS = [
 ] as const;
 const MIN = 3e-7;
 
-const dir = process.argv[2] ?? join(tmpdir(), 'nanase-tools-solar');
-mkdirSync(dir, { recursive: true });
-
-async function download(url: string, name: string): Promise<string> {
-  const path = join(dir, name);
-  if (existsSync(path)) return path;
-  const r = await fetch(url, { headers: { 'User-Agent': 'nanase-tools-data/1.0' } });
-  if (!r.ok) throw new Error(`${url}: ${r.status}`);
-  writeFileSync(path, Buffer.from(await r.arrayBuffer()));
-  return path;
-}
+const dir = cacheDir('solar');
+const source = (url: string, name: string) =>
+  download(url, join(dir, name), { headers: { 'User-Agent': 'nanase-tools-data/1.0' } });
 
 /** VSOP87D の 1 惑星を読み、間引いた表と項の数を返す */
 function trim(text: string): { tab: Record<string, number[]>; kept: number; all: number } {
@@ -76,7 +68,7 @@ let ts = `/**
 import type { VsopTable } from '../../lib/astro/vsop';
 `;
 for (const [ext, name, ja] of PLANETS) {
-  const { tab, kept, all } = trim(readFileSync(await download(VSOP + ext, `VSOP87D.${ext}`), 'utf8'));
+  const { tab, kept, all } = trim(readFileSync(await source(VSOP + ext, `VSOP87D.${ext}`), 'utf8'));
   console.log(`${ja}: ${all} 項のうち ${kept} 項`);
   ts += `\n/** ${ja}（${all} 項のうち ${kept} 項） */\n// biome-ignore format: 表\nexport const ${name}: VsopTable = {\n`;
   for (const [k, v] of Object.entries(tab)) ts += `  ${k}: [${v.map(num).join(', ')}],\n`;
@@ -86,6 +78,6 @@ writeFileSync(fileURLToPath(new URL('../src/tools/solar/vsop.ts', import.meta.ur
 
 const out = fileURLToPath(new URL('../public/solar/', import.meta.url));
 mkdirSync(out, { recursive: true });
-const src = await download(MARS, 'mars-1280.jpg');
+const src = await source(MARS, 'mars-1280.jpg');
 execFileSync('magick', [src, '-resize', '512x256!', '-quality', '82', join(out, 'mars.webp')]);
 console.log('public/solar/mars.webp');
