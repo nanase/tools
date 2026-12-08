@@ -22,7 +22,7 @@
  * ほかに postcss-custom-media を入れるときは、このプラグインを先に置く。(--dark) を広げてから、ほかのプラグインへ渡すため。
  * このプラグインは Once で書き換えるので、ほかのプラグインの訪問（AtRule など）より前に済む。
  */
-import type { AtRule, PluginCreator, Rule } from 'postcss';
+import type { AtRule, Node, PluginCreator, Rule } from 'postcss';
 
 /** 端末の設定が暗のとき（@media の中）に足す条件 */
 const AUTO = ':not([data-theme="light"])';
@@ -39,7 +39,7 @@ export function withRoot(selector: string, cond: string): string {
 }
 
 function expand(at: AtRule): void {
-  for (let p = at.parent; p; p = p.parent) {
+  for (let p: Node | undefined = at.parent; p; p = p.parent) {
     if (p.type === 'rule') throw at.error('@media (--dark) は規則の中に入れ子にできません');
   }
   const twins: Rule[] = [];
