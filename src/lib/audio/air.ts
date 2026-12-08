@@ -61,7 +61,7 @@ export const exactMid = (nominal: number): number => 1000 * 10 ** (Math.round(10
 /** 縦続にする 1 次の低域通過の数 */
 export const AIR_N = 4;
 /** 合わせる減衰 [dB]: 吸収がこの大きさになる周波数で ISO 9613-1 の値にそろえる */
-export const AIR_FIT_DB = 10;
+const AIR_FIT_DB = 10;
 
 /** 1 次の低域通過 y = (1 − a) x + a y₋₁ の 1 段の減衰 [dB]（w は 1 標本あたりの角周波数） */
 const stageDb = (a: number, w: number) => 10 * Math.log10((1 - 2 * a * Math.cos(w) + a * a) / ((1 - a) * (1 - a)));

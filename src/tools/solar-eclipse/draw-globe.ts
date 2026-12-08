@@ -39,7 +39,7 @@ const cross = (a: Vec3, b: Vec3): Vec3 => [
 const dot = (a: Vec3, b: Vec3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 
 /** 視点の基底: c は視点の向き、ex は画面の右（東）、ey は画面の上（北） */
-export function camera(dir: Vec3) {
+function camera(dir: Vec3) {
   const c = norm(dir);
   let ex = cross([0, 0, 1], c);
   if (Math.hypot(...ex) < 1e-6) ex = [1, 0, 0];

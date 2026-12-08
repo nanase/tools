@@ -107,4 +107,3 @@ export const DRY: readonly Dry[] = [
   { v: 'vowel', name: '声（ア）', make: vowel },
   { v: 'click', name: 'インパルス', make: click },
 ];
-export const dryOf = (v: string): Dry => DRY.find((d) => d.v === v) ?? DRY[0];

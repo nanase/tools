@@ -872,6 +872,3 @@ export class ReedPipe {
     return this.spec.y0 + this.y;
   }
 }
-
-/** 管 1 本（フルー管かリード管） */
-export type Pipe = FluePipe | ReedPipe;

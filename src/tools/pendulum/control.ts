@@ -56,8 +56,8 @@ export const ZETA_F = 0.9;
  * 振り上げ（このツールで選んだ値）: 目標のエネルギー（直立より mgl の 5 % 上）、加速度を弱める |s| の下限、
  * 台車を中央へ寄せる強さ（固有角周波数 [rad/s]）、クーロン摩擦を補う速さの幅 [m/s]
  */
-export const SWING_E0 = 0.05,
-  SWING_S0 = 0.2,
+export const SWING_E0 = 0.05;
+const SWING_S0 = 0.2,
   CENTER_W = 1.5,
   FC_V = 0.05;
 

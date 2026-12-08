@@ -5,7 +5,7 @@ import type { ParamDef, ParamFormat } from '@lib/ui/param-def';
 import { MOTO } from './motion';
 
 /** 有効数字 s 桁、負はマイナス記号 */
-export const sig = (v: number, s = 3): string => minus(String(Number(v.toPrecision(s))));
+const sig = (v: number, s = 3): string => minus(String(Number(v.toPrecision(s))));
 /** 計算結果の表記（有効数字 3 桁、末尾の 0 を残す） */
 export const sig3 = (v: number): string => {
   if (!Number.isFinite(v)) return '—';

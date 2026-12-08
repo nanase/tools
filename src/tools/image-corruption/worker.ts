@@ -59,7 +59,7 @@ export class Runner {
 }
 
 /** 結果の中の配列（移して渡す） */
-export function buffers(r: Reply): ArrayBuffer[] {
+function buffers(r: Reply): ArrayBuffer[] {
   const s = new Set<ArrayBuffer>();
   for (const o of r.r) {
     s.add(o.d.rgba.buffer as ArrayBuffer);

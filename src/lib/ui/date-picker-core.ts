@@ -13,8 +13,8 @@ export interface DateTime {
 }
 export type DateField = 'year' | 'month' | 'day' | 'hour' | 'minute';
 
-export const MIN_YEAR = 1;
-export const MAX_YEAR = 9999;
+const MIN_YEAR = 1;
+const MAX_YEAR = 9999;
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 

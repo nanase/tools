@@ -68,7 +68,7 @@ export const TOL_KEYS: readonly ColorKey[] = by('t');
 export const TC_KEYS: readonly ColorKey[] = by('tc');
 
 /** 乗数の指数の範囲（桃 ×0.001 〜 白 ×10^9） */
-export const MULT_MIN = -3,
+const MULT_MIN = -3,
   MULT_MAX = 9;
 
 /** 乗数 10^m の色 */

@@ -1,6 +1,5 @@
 /**
- * 音で聞く: 音の列を DWT で分けて係数を捨て、戻した音を鳴らす。
- * 計算（processAudio・testClip）は DOM に依存しない。鳴らすのは play だけ
+ * 音で聞く: 音の列を DWT で分けて係数を捨て、戻した音を作る。DOM に依存しない
  */
 import { compress, denoise, maxLevel, type Shrink, sigmaMad, universal, type Wav, wavedec, waverec } from './dwt';
 import { gauss, rng } from './signals';
@@ -68,26 +67,4 @@ export function processAudio(
   }
   const y = waverec(c);
   return { y: Float32Array.from(y.subarray(0, x.length)), kept, total: N, lam };
-}
-
-/** 鳴らす。止める関数を返す */
-export function play(ac: AudioContext, x: Float32Array, fs: number, gain = 1, onEnd?: () => void): () => void {
-  const b = ac.createBuffer(1, x.length, fs);
-  b.copyToChannel(x as Float32Array<ArrayBuffer>, 0);
-  const src = ac.createBufferSource(),
-    g = ac.createGain();
-  g.gain.value = gain;
-  src.buffer = b;
-  src.connect(g).connect(ac.destination);
-  if (onEnd) src.onended = onEnd;
-  src.start();
-  return () => {
-    src.onended = null;
-    try {
-      src.stop();
-    } catch {
-      /* 既に止まっている */
-    }
-    src.disconnect();
-  };
 }

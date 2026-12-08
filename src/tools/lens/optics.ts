@@ -44,7 +44,7 @@ const mul = (a: M2, b: M2): M2 => [
 const I2: M2 = [1, 0, 0, 1];
 
 /** 面 i の前の媒質 */
-export const before = (s: readonly Surf[], i: number): Medium => (i > 0 ? s[i - 1].m : AIR);
+const before = (s: readonly Surf[], i: number): Medium => (i > 0 ? s[i - 1].m : AIR);
 
 /**
  * 面 i0 の頂点（屈折の前）から、面 i1 − 1 の屈折の後（その頂点）までの行列。

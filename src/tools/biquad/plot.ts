@@ -273,7 +273,7 @@ export function impPlot(h: Float64Array, N: number, len: number): ImpPlot {
 }
 
 /* ---------- レベルメータ（−50 … 0 dBFS を横 10 div） ---------- */
-export const LV0 = -50;
+const LV0 = -50;
 /** 赤く塗る始まり [dBFS] */
 export const LV_HOT = -9;
 export const lvX = (v: number): number => Math.max(0, Math.min(SW, ((v - LV0) / -LV0) * SW));

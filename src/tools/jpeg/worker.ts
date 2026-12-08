@@ -43,7 +43,7 @@ export function run(rgba: Uint8ClampedArray, w: number, h: number, opts: EncOpts
 }
 
 /** 結果の中の配列（移して渡す） */
-export function buffers(r: Result): ArrayBuffer[] {
+function buffers(r: Result): ArrayBuffer[] {
   const s = new Set<ArrayBuffer>([
     r.dec.buffer as ArrayBuffer,
     r.enc.bytes.buffer as ArrayBuffer,

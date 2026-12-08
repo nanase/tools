@@ -10,10 +10,10 @@ import { type Body, radiation, yTop } from './body';
 export const BH = 6 * DV;
 const F0 = 100,
   F1 = 10000;
-export const LX = (f: number): number => (Math.log10(f / F0) / Math.log10(F1 / F0)) * SW;
+const LX = (f: number): number => (Math.log10(f / F0) / Math.log10(F1 / F0)) * SW;
 export const fAtX = (x: number): number => F0 * (F1 / F0) ** (x / SW);
 /** 縦軸の上端 [dB] と 1 div あたり [dB]: CH1 アドミタンス（dB re 1 s/kg）、CH2 音圧 ÷ 力（dB re 1 Pa/N） */
-export const Y1_TOP = -10,
+const Y1_TOP = -10,
   Y2_TOP = 10,
   DB_DIV = 10;
 

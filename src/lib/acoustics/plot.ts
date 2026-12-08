@@ -57,8 +57,8 @@ export function wavePlot(y: Float32Array, fs: number, span: number): WavePlot {
 }
 
 /** スペクトラムの縦軸: 上端 0 dB（1 Pa）、30 dB/div（下端 −120 dB） */
-export const SP_DIV = 30;
-export const spY = (db: number): number => Math.max(-4, Math.min(OH + 4, (-db / SP_DIV) * DV));
+const SP_DIV = 30;
+const spY = (db: number): number => Math.max(-4, Math.min(OH + 4, (-db / SP_DIV) * DV));
 
 /** スペクトラム（パワー P の 0〜N/2 bin、横軸 0〜fmax） */
 export function specPlot(P: Float32Array, fs: number, N: number, fmax: number): { d: string; axes: string } {

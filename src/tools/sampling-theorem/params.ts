@@ -21,10 +21,10 @@ function logList(lo: number, hi: number, n: number, extra: number[] = []): numbe
   const a = Array.from({ length: n + 1 }, (_, i) => nice3(lo * (hi / lo) ** (i / n)));
   return [...new Set([...a, ...extra])].filter((v) => v >= lo && v <= hi).sort((x, y) => x - y);
 }
-export const F_MIN = 50,
-  F_MAX = 20000,
-  FS_MIN = 300,
+export const FS_MIN = 300,
   FS_MAX = 48000;
+const F_MIN = 50,
+  F_MAX = 20000;
 /** 有効数字 2 桁のきりのよい値（2 kHz・1.5 kHz など）を lo〜hi で並べる */
 function roundList(lo: number, hi: number): number[] {
   const a: number[] = [];

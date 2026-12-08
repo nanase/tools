@@ -171,12 +171,12 @@ export const detDef = (n: Op): ParamDef => ({
 export type Seg = 'a' | 'd' | 's' | 'r';
 export const SEGS: readonly Seg[] = ['a', 'd', 's', 'r'];
 /** 時間の並び [s]（‹ › とドラッグで移る値。入力は 0〜10 s の任意の値） */
-export const TIMES = [
+const TIMES = [
   0, 0.001, 0.002, 0.005, 0.01, 0.02, 0.03, 0.05, 0.08, 0.1, 0.15, 0.2, 0.3, 0.5, 0.8, 1, 1.5, 2, 3, 5, 8, 10,
 ];
 export const T_MAX = 10;
 /** 時間の表記（1 s 未満は ms） */
-export const timeT = (v: number): string =>
+const timeT = (v: number): string =>
   v >= 1 ? `${plain(Number(v.toPrecision(3)), 3)} s` : `${plain(Number((v * 1000).toPrecision(3)), 3)} ms`;
 const pctT = (v: number) => `${Math.round(v)} %`;
 const SEG_NAME: Record<Seg, string> = { a: 'アタック', d: 'ディケイ', s: 'サステイン', r: 'リリース' };

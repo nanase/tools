@@ -19,7 +19,7 @@ export const vis = (s: string): string =>
     .join('');
 
 /** データの並びの番号（ブロックの順） */
-export const dataIndex = (q: Encoded, c: number): number => {
+const dataIndex = (q: Encoded, c: number): number => {
   const s = q.src[c];
   return q.bk.sizes.slice(0, s.b).reduce((a, b) => a + b, 0) + s.i;
 };
@@ -48,7 +48,7 @@ function spanLabel(q: Encoded, sp: Span): string {
   }
 }
 /** データの符号語 d の 8 ビットを、どの区切りのどの部分かでまとめる */
-export function bitGroups(q: Encoded, d: number): BitGroup[] {
+function bitGroups(q: Encoded, d: number): BitGroup[] {
   const out: (BitGroup & { sp: Span; b0: number })[] = [];
   for (let b = d * 8; b < d * 8 + 8; b++) {
     const sp = q.spans.find((x) => b >= x.from && b < x.to);
@@ -76,7 +76,7 @@ export function bitGroups(q: Encoded, d: number): BitGroup[] {
 }
 
 /** 符号語 c の 8 つのモジュール（ビット 7 から） */
-export function cwModules(q: Encoded, c: number): [number, number][] {
+function cwModules(q: Encoded, c: number): [number, number][] {
   const out: [number, number][] = [];
   for (let i = 0; i < q.n * q.n; i++) if (q.cwAt[i] === c) out[7 - q.bitAt[i]] = [i % q.n, Math.floor(i / q.n)];
   return out;

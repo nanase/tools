@@ -19,7 +19,7 @@ export function mapIndex(N: number, x: number, y: number, z: number): number {
 export const pixelSr = (N: number) => 2 * (2 / N) ** 2;
 
 /** 波長 380〜780 nm（1 nm ごと）の色（線形 sRGB）。一様に引いて平均すると (1, 1, 1) の白になる */
-export const WL0 = 380,
+const WL0 = 380,
   WL1 = 780;
 export const WL_RGB: Float64Array = (() => {
   const n = WL1 - WL0 + 1,

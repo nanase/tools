@@ -19,7 +19,7 @@ export interface Col {
   warn: string;
   mono: string;
 }
-export const COL: Col = {
+const COL: Col = {
   screen: '',
   grid: '',
   grid2: '',
@@ -52,7 +52,7 @@ export function readCols(root: Element): void {
 
 type G = CanvasRenderingContext2D;
 /** 描く面を用意する（CSS の大きさに合わせる）。隠れていれば null */
-export function surface(c: HTMLCanvasElement): { g: G; w: number; h: number } | null {
+function surface(c: HTMLCanvasElement): { g: G; w: number; h: number } | null {
   const r = c.getBoundingClientRect(),
     d = Math.min(2, devicePixelRatio || 1),
     W = Math.round(r.width * d),
@@ -115,7 +115,7 @@ export interface View {
   t0?: number;
 }
 /** 窓の幅 [s]: 正弦波は 6 周期、ほかは 4 周期（スイープは 4 ms、音楽は 5 ms）。標本が 8 個未満なら 2 倍ずつ広げる */
-export function waveSpan(v: View, sweep: boolean): number {
+function waveSpan(v: View, sweep: boolean): number {
   let W = isMusic(v.sig.src) ? 0.005 : sweep ? 0.004 : (v.sig.src === 'sine' ? 6 : 4) / v.sig.f;
   while (W * v.fs < 8 && W < 0.2) W *= 2;
   return W;

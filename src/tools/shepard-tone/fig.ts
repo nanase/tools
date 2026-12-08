@@ -13,7 +13,7 @@ const HIST_H = 400;
 /** 図に出す時間 [s] */
 const WINDOW = 24;
 /** 1 秒の列の数 */
-export const COLS_PER_SEC = HIST_W / WINDOW;
+const COLS_PER_SEC = HIST_W / WINDOW;
 /** 色に当てる大きさの範囲 [dB] */
 const DB_FLOOR = -86;
 const DB_RANGE = 62;

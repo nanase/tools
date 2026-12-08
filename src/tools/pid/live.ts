@@ -28,9 +28,9 @@ import {
 import { type Arrow, FOAM_LIFE, type Foam, RiverFig, viewOf } from './river';
 
 /** ライブの表示窓の長さ（60 s ぶんのステップ数） */
-export const LEN = 600;
+const LEN = 600;
 /** 押す強さ [m/s] */
-export const PUSH = 2;
+const PUSH = 2;
 /** 目標位置の入力の範囲 [m] */
 const R_LIM = 100;
 /** 計算のモードの長さ [s] */

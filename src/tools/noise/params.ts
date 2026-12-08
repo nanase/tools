@@ -30,7 +30,7 @@ const intFix =
   };
 
 /** 初期値の欄でドラッグ・‹ › が移る値: 0、2 の累乗とその 1 つ前（すべて 1）、上限 */
-export function initList(n: number): number[] {
+function initList(n: number): number[] {
   const s = new Set<number>([0, full(n)]);
   for (let k = 0; k < n; k++) {
     s.add(2 ** k);
@@ -38,7 +38,7 @@ export function initList(n: number): number[] {
   }
   return [...s].sort((a, b) => a - b);
 }
-export const hex = (v: number, n: number): string =>
+const hex = (v: number, n: number): string =>
   `0x${(v >>> 0)
     .toString(16)
     .toUpperCase()

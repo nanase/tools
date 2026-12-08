@@ -11,12 +11,12 @@ import { admittance, type Body, pressure } from './body';
 export const BH = 6 * DV;
 const F0 = 50,
   F1 = 5000;
-export const LX = (f: number): number => (Math.log10(f / F0) / Math.log10(F1 / F0)) * SW;
+const LX = (f: number): number => (Math.log10(f / F0) / Math.log10(F1 / F0)) * SW;
 export const fAtX = (x: number): number => F0 * (F1 / F0) ** (x / SW);
 /** 縦軸の上端 [dB] と 1 div あたり [dB]: CH1 アドミタンス（dB re 1 s/kg）、CH2 音圧（dB re 1 Pa/N） */
 export const Y1_TOP = -10,
-  Y2_TOP = 10,
-  DB_DIV = 10;
+  Y2_TOP = 10;
+const DB_DIV = 10;
 
 /** 目盛り（ビルド時に使う） */
 export function bodyGrid(): string {

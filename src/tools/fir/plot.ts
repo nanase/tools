@@ -274,7 +274,7 @@ export function irPlot(h: Float64Array, hd?: Float64Array, w?: Float64Array): Ir
 /** 表示の半径の候補（1 div = R/5。単位円が目盛りの線に乗る） */
 const RADII = [1.25, 2.5, 5];
 /** 単位円の上とみなす |z| のずれ */
-export const ON_CIRCLE = 1e-4;
+const ON_CIRCLE = 1e-4;
 
 export interface ZPlot {
   dots: string;

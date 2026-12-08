@@ -16,7 +16,7 @@ import { moonEcl } from './moon-series';
 
 const D = Math.PI / 180;
 /** 月の半径（IAU）[km] */
-export const R_MOON = 1737.4;
+const R_MOON = 1737.4;
 
 interface Core {
   jd: number;

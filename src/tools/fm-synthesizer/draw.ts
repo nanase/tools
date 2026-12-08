@@ -147,7 +147,7 @@ export function liveAlg(l: AlgLive, lv: readonly number[], mod: readonly number[
 /** 形を描くときに、サステインを保つ長さ（平方根の時間の単位） */
 const HOLD_W = 0.55;
 /** 時間を平方根で縮めた横軸での、エンベロープの角の点（0〜1 の座標） */
-export function envShape(op: Op): { pts: [number, number][]; at: (t: number, hold: number) => number } {
+function envShape(op: Op): { pts: [number, number][]; at: (t: number, hold: number) => number } {
   const k = Math.sqrt,
     a = k(op.ar),
     d = k(op.dr),
@@ -272,7 +272,7 @@ export function envMini(op: Op, col: string): string {
 
 /* ---------- 鍵盤とパッド ---------- */
 /** 一覧の鍵盤の範囲（C2〜C7） */
-export const K_LO = 36,
+const K_LO = 36,
   K_HI = 96;
 const isBlack = (n: number) => [1, 3, 6, 8, 10].includes(n % 12);
 const WHITES: number[] = [];

@@ -35,7 +35,7 @@ const ASC = Array.from({ length: 256 }, (_, i) =>
 );
 
 /** end が off より大きい最初の範囲の番号（範囲は start の昇順で重ならない。ないなら R.length） */
-export function firstAfter(R: readonly HexRange[], off: number): number {
+function firstAfter(R: readonly HexRange[], off: number): number {
   let lo = 0,
     hi = R.length;
   while (lo < hi) {
@@ -47,14 +47,7 @@ export function firstAfter(R: readonly HexRange[], off: number): number {
 }
 
 /** 1 行の HTML（範囲の色・印を付けた範囲 [ms, me)） */
-export function rowHtml(
-  b: Uint8Array,
-  R: readonly HexRange[],
-  row: number,
-  cols: number,
-  ms: number,
-  me: number,
-): string {
+function rowHtml(b: Uint8Array, R: readonly HexRange[], row: number, cols: number, ms: number, me: number): string {
   const s = row * cols,
     e = Math.min(b.length, s + cols);
   let hx = '',

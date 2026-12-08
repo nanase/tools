@@ -434,8 +434,8 @@ export const PEND = { L: 0.2482, m: 0.12, Q: 1500, g: 9.798 };
 /** 振れすぎると竿が枠に当たる角 */
 export const BANK = 8 * DEG;
 /** がんぎ車の慣性 [kg·m²]・接触のばね [N/m]・減衰 [N·s/m]・摩擦係数 */
-export const ESCJ = 5e-8,
-  KC = 1.2e4,
+export const ESCJ = 5e-8;
+const KC = 1.2e4,
   CC = 1.2,
   MU = 0.15;
 /** 計算の刻み [s] */

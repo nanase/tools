@@ -11,12 +11,6 @@
 import { ESCJ, type EscType } from './esc';
 import { type ClockEvent, GEO, type Pt, W } from './model';
 
-export interface Mode {
-  f: number;
-  amp: number;
-  /** 振幅が 1/e になる時間 [s] */
-  decay: number;
-}
 interface PlateMode {
   f: number;
   m: number;
@@ -126,7 +120,6 @@ const FEET: Pt[] = [
 const onBottom = ([x]: Pt): Pt => [0.15 + x / 1000, 0.06];
 /** 足の木への食い込みの硬さで決まる機械の上下・揺れの共振 550 Hz（η 0.15）。力は前のねじと底の足で半分ずつ受ける */
 const SEAT = { f: 550, eta: 0.15, share: 0.5 };
-export const CASE = BACK.modes;
 
 /* ===== 複素数の小道具 ===== */
 type Cx = [number, number];
@@ -254,7 +247,7 @@ const ANCHOR: Record<EscType, { arbor: Arbor; own: [number, number][][]; S: numb
 /** がんぎ車: 半径 12 mm・厚さ 0.5 mm の真鍮の円板を中心で固定（λ² は中心固定・縁自由の円板）。η は軸への固定と爪との接触で 0.008 */
 const WK = Math.sqrt((1e11 * 0.0005 ** 2) / (12 * (1 - 0.34 ** 2) * 8500)) / (2 * Math.PI * 0.012 ** 2);
 const ETA_WHEEL = 0.008;
-export const WHEEL = [3.75, 5.2, 9.0, 20.9, 26.0].map((l, i) => ({
+const WHEEL = [3.75, 5.2, 9.0, 20.9, 26.0].map((l, i) => ({
   f: l * WK,
   Q: 1 / ETA_WHEEL,
   w: [1, 0.6, 0.45, 0.25, 0.2][i],
@@ -807,7 +800,7 @@ const RTIP: Record<EscType, number> = { recoil: 1e-4, graham: 1e-4, brocot: 1 / 
  * がんぎ車の慣性を、力の向きの点の質量へ（腕は歯先の点と向きから）。力が車の中心へ向くときは車は回れず、
  * 軸ごと横へ押されるので、車・かな・軸の質量 1.5 g で頭打ち
  */
-export const meff = (p: Pt, n: Pt): number =>
+const meff = (p: Pt, n: Pt): number =>
   Math.min(1.5e-3, ESCJ / Math.max(1e-6, (Math.abs(p[0] * n[1] - p[1] * n[0]) * 1e-3) ** 2));
 /** ヘルツの当たりの長さ τ = 2.87 (m² / (R E*² v))^(1/5) */
 const hertzTau = (m: number, R: number, v: number) => 2.87 * ((m * m) / (R * ESTAR * ESTAR * Math.max(1e-4, v))) ** 0.2;
@@ -887,14 +880,6 @@ function backBoard(w: number, Fn: number, M: Pt): { Y: Cx; p: Cx } {
     pi += o[1];
   }
   return { Y: [yr, yi], p: [0.7 * pr, 0.7 * pi] };
-}
-/** 試験と図のための型の一覧（f・大きさ・減衰） */
-export function gongModes(): Mode[] {
-  return gongAll(6000).map((g) => ({
-    f: g.f,
-    amp: Math.abs(g.phi) * (g.fam ? 0.35 : 1),
-    decay: 1 / (Math.PI * g.f * g.eta),
-  }));
 }
 /**
  * 打った音を作る。ハンマー（質量 6 g、速さ v0）と線の型を、革の接触 F = K δ^p (1 + λ δ̇) で一緒に解き、
@@ -1095,10 +1080,6 @@ export function cue(e: ClockEvent, type: EscType, live: boolean): Cue[] {
     default:
       return [];
   }
-}
-/** 時打ちの間の風切りの風の音: 帯域通過の中心 [Hz] と大きさ。sw は数取り車の回る速さ */
-export function whirOf(sw: number): { freq: number; gain: number } {
-  return { freq: Math.max(60, 128 * sw), gain: sw > 0.05 ? 0.035 * Math.min(1, sw) : 0 };
 }
 /** 刻む音の音圧のものさし: 単位の力積 1e-5 N·s・当たり 1 つで出る音圧 [Pa] をこの倍にして返す */
 const TICK_SCALE = 1e-5 * 100,

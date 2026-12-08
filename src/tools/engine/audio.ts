@@ -12,7 +12,7 @@ const AC: Ctor | undefined =
   globalThis.AudioContext ?? (globalThis as unknown as { webkitAudioContext?: Ctor }).webkitAudioContext;
 
 /** 音量 0 dB でフルスケールにする音圧 [Pa]（20 Pa は 120 dB SPL） */
-export const P_FS = 20;
+const P_FS = 20;
 
 export class EngineAudio {
   private ac: AudioContext | null = null;

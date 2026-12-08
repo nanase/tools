@@ -39,13 +39,13 @@ const rgb = (h: string): [number, number, number] => {
   const v = Number.parseInt(s, 16);
   return [v >> 16, (v >> 8) & 255, v & 255];
 };
-export const rgba = (h: string, a: number): string => {
+const rgba = (h: string, a: number): string => {
   const [r, g, b] = rgb(h);
   return `rgba(${r},${g},${b},${a})`;
 };
 
 /** 図の余白 [px]。上下はクモの巣図と分岐図、左右はクモの巣図と時系列で同じ値を使う */
-export const PAD = { l: 38, r: 12, t: 8, b: 20 };
+const PAD = { l: 38, r: 12, t: 8, b: 20 };
 const MONO = '10px "Fira Mono", ui-monospace, monospace';
 const MATH = 'italic 12px "Cambria Math", "STIX Two Math", serif';
 
@@ -56,7 +56,7 @@ export interface Fit {
   d: number;
 }
 /** キャンバスの画素を表示の大きさ × 画素密度（2 まで）に合わせる */
-export function fitCanvas(cv: HTMLCanvasElement): Fit {
+function fitCanvas(cv: HTMLCanvasElement): Fit {
   const b = cv.getBoundingClientRect(),
     d = Math.min(2, window.devicePixelRatio || 1),
     w = Math.max(1, Math.round(b.width * d)),
@@ -93,7 +93,7 @@ const digits = (s: number): number => Math.max(0, -Math.floor(Math.log10(s) + 1e
 const minus = (s: string): string => (/^-0(\.0*)?$/.test(s) ? s.slice(1) : s.replace(/^-/, '−'));
 
 /** 地・目盛り・軸の名前を描き、座標の変換を返す。flip は縦を上から下へ増やす */
-export function frame(
+function frame(
   F: Fit,
   ax: { x0: number; x1: number; y0: number; y1: number; flip?: boolean },
   col: Col,
@@ -167,7 +167,7 @@ function cursor(c: CanvasRenderingContext2D, P: Frame, X: number, col: Col): voi
 }
 
 /** 過渡を捨てたあとの軌道の値 n 個（逃げた軌道は空） */
-export function attractor(m: MapDef, r: number, x0: number, n = 64): number[] {
+function attractor(m: MapDef, r: number, x0: number, n = 64): number[] {
   const w = new Walker(m, r, x0).run(2000),
     o: number[] = [];
   for (let i = 0; i < n; i++) {
@@ -450,7 +450,7 @@ export function drawCob(cv: HTMLCanvasElement, s: BifState, col: Col): void {
 
 /* ---------- 時系列（縦向き） ---------- */
 /** 時系列の段の数 */
-export const TS_N = 60;
+const TS_N = 60;
 /** 横が x（クモの巣図の横軸とそろえる）、縦が n（下へ進む） */
 export function drawTs(cv: HTMLCanvasElement, s: BifState, col: Col): void {
   const F = fitCanvas(cv),

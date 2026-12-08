@@ -4,10 +4,10 @@
  */
 
 /** テクスチャの範囲と解像度 */
-export const LON0 = -100,
-  PPD = 8,
-  TW = 1600,
+export const TW = 1600,
   TH = 1440;
+const LON0 = -100,
+  PPD = 8;
 
 const COMMON = /* glsl */ `#version 300 es
 precision highp float;

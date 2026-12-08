@@ -6,7 +6,7 @@
 import { noteHz } from '@lib/music/note';
 import { ALGS, FB, WAVES, waveAt } from '../fm-synth/synth';
 
-export { ALGS, FB, WAVES };
+export { ALGS, FB };
 
 /** パートの数（MIDI のチャンネル 1〜16 を 0〜15 で持つ） */
 export const PARTS = 16;
@@ -158,7 +158,7 @@ const ATTACK = 0,
   FROZEN = 3;
 
 /** 鳴っている 1 音 */
-export class Voice {
+class Voice {
   readonly ph = new Float64Array(4);
   private readonly s = new Float64Array(4);
   /** エンベロープの大きさ・段・1 標本あたりの変化 */

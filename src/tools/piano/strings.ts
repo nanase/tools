@@ -5,7 +5,7 @@
  */
 import { AIR, etaAir } from '@lib/acoustics/air';
 
-export { AIR, etaAir };
+export { AIR };
 
 /** 鍵の範囲 */
 export const KEY_LO = 21,

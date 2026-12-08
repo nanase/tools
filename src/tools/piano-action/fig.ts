@@ -11,7 +11,7 @@ import { gp, pose, type Rig, touch } from './model';
 const MM = 1000;
 const r2 = (v: number) => Math.round(v * 100) / 100;
 const deg = (a: number) => r2((a * 180) / Math.PI);
-export const PARTS: readonly Body[] = ['key', 'whippen', 'rep', 'jack', 'hammer'];
+const PARTS: readonly Body[] = ['key', 'whippen', 'rep', 'jack', 'hammer'];
 
 /* ---------- バックチェック: 鍵の外形から、頭（4〜6）と針金（0・1）を分ける ---------- */
 const KEY_SUB = OUTLINE.key

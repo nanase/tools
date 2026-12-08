@@ -12,13 +12,13 @@ export const MU_S = 1.2,
  * 滑り速度 s [m/s]（≥ 0）の摩擦係数。定常の滑りの測定への当てはめ（Smith・Woodhouse 2000）:
  * μ = 0.4 e^{−s/0.01} + 0.45 e^{−s/0.1} + 0.35
  */
-export const mu = (s: number): number => 0.4 * Math.exp(-s / 0.01) + 0.45 * Math.exp(-s / 0.1) + MU_INF;
+const mu = (s: number): number => 0.4 * Math.exp(-s / 0.01) + 0.45 * Math.exp(-s / 0.1) + MU_INF;
 
 /**
  * h(s) = s + d + c μ(s) = 0 の、s > 0 の最大の根（滑りの枝の交点）。なければ −1。
  * μ は下に凸で減るので h も下に凸で、根は多くて 2 つ。大きいほうが安定な滑りで、右から Newton 法で下りる
  */
-export function slipRoot(d: number, c: number): number {
+function slipRoot(d: number, c: number): number {
   /* μ ≥ μ_inf なので、根は −d − c μ_inf より右にはない */
   let s = -d - c * MU_INF;
   if (s <= 0) return -1;
