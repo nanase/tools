@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { DRUM_PART, Synth, type Tone } from '../src/lib/acoustics/fm/engine';
+import { DRUM_DEFAULT, DRUM_TONES, GM_TONES, PIANO } from '../src/lib/acoustics/fm/tones';
+import { PICKED_DRUM, PICKED_GM } from '../src/lib/acoustics/fm/tones-picked';
+import { SENS_GM } from '../src/lib/acoustics/fm/tones-sens';
 import { DRUM_HI, DRUM_LO } from '../src/lib/music/gm';
-import { DRUM_PART, Synth, type Tone } from '../src/tools/fm-synthesizer/engine';
-import { DRUM_DEFAULT, DRUM_TONES, GM_TONES, PIANO } from '../src/tools/fm-synthesizer/tones';
-import { PICKED_DRUM, PICKED_GM } from '../src/tools/fm-synthesizer/tones-picked';
-import { SENS_GM } from '../src/tools/fm-synthesizer/tones-sens';
 
 const SR = 48000;
 /** 大きさを測る区切り（10 ms） */

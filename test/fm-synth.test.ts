@@ -1,9 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { GM_NAMES } from '../src/lib/music/gm';
-import { noteHz } from '../src/lib/music/note';
-import { algText } from '../src/tools/fm-synth/diagram';
-import { DT, I0, IDX, L0, LVL, noteName, R0, RATIOS, ratioDef, T_MAX } from '../src/tools/fm-synth/params';
-import { INIT, PRESETS } from '../src/tools/fm-synth/presets';
 import {
   ALGS,
   ENV0,
@@ -20,8 +15,13 @@ import {
   waveAt,
   waveIndex,
   waveOf,
-} from '../src/tools/fm-synth/synth';
-import { PICKED_GM } from '../src/tools/fm-synthesizer/tones-picked';
+} from '../src/lib/acoustics/fm/synth';
+import { PICKED_GM } from '../src/lib/acoustics/fm/tones-picked';
+import { GM_NAMES } from '../src/lib/music/gm';
+import { noteHz } from '../src/lib/music/note';
+import { algText } from '../src/tools/fm-synth/diagram';
+import { DT, I0, IDX, L0, LVL, noteName, R0, RATIOS, ratioDef, T_MAX } from '../src/tools/fm-synth/params';
+import { INIT, PRESETS } from '../src/tools/fm-synth/presets';
 
 const TAU = 2 * Math.PI;
 const P = (p: Partial<Patch>): Patch => ({

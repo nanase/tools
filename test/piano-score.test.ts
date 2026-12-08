@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import { boardDesc, Engine } from '../src/lib/acoustics/piano/engine';
+import { NO_DAMPER, strikeKey } from '../src/lib/acoustics/piano/model';
+import { KEY_HI, KEY_LO } from '../src/lib/acoustics/piano/strings';
 import { barStarts } from '../src/lib/music/bars';
 import { parse } from '../src/lib/num/parse';
-import { boardDesc, Engine } from '../src/tools/piano/engine';
 import { ripRadius, ripTime } from '../src/tools/piano/keys';
-import { NO_DAMPER, strikeKey } from '../src/tools/piano/model';
 import {
   dynamics,
   eventsFrom,
@@ -16,7 +17,6 @@ import {
   tempoOf,
   voicing,
 } from '../src/tools/piano/score';
-import { KEY_HI, KEY_LO } from '../src/tools/piano/strings';
 import { FS } from './helpers/audio';
 import { P } from './piano-helpers';
 

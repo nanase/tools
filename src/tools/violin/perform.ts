@@ -12,6 +12,7 @@
  *  - 強弱: 予定の折れ線に、楽句の弧・長い音の中のふくらみ・高い音ほど大きく（High loud）を足す
  *  - 弓を返す音の出だしを少しばらつかせる（Noise の規則）
  */
+import { DYN_DB, keyAlt, upperNeighbor } from '@lib/music/expression';
 import { gaussEps12, lcgNr } from '@lib/num/rng';
 import type { ScoreNote } from './scores/types';
 
@@ -19,20 +20,6 @@ import type { ScoreNote } from './scores/types';
 export const OPEN = [76, 69, 62, 55] as const;
 /** 音の高さから選ぶ弦（開放弦より上で、最も高い弦） */
 export const stringOf = (n: number): number => (n >= 76 ? 0 : n >= 69 ? 1 : n >= 62 ? 2 : 3);
-/** 強弱の記号 → 音量の目安 [dB]（mf = 0） */
-export const DYN_DB: Record<string, number> = {
-  ppp: -16,
-  pp: -12,
-  p: -7,
-  mp: -3,
-  mf: 0,
-  f: 5,
-  ff: 9,
-  fff: 12,
-  fz: 6,
-  sf: 6,
-  sfz: 6,
-};
 
 /** 弦で弾く音 */
 export interface RNote {
@@ -99,36 +86,6 @@ export interface PolyPerf {
   /** 拍 → 秒、秒 → 拍 */
   sec: (b: number) => number;
   beat: (t: number) => number;
-}
-
-/** 調号（♭ の数。負なら ♯）から、音階の段ごとの半音のずれ */
-export function keyAlt(flats: number): number[] {
-  const alt = [0, 0, 0, 0, 0, 0, 0],
-    FL = [6, 2, 5, 1, 4, 0, 3],
-    SH = [3, 0, 4, 1, 5, 2, 6];
-  if (flats > 0) for (let k = 0; k < flats; k++) alt[FL[k]] = -1;
-  else for (let k = 0; k < -flats; k++) alt[SH[k]] = 1;
-  return alt;
-}
-const SEMI = [0, 2, 4, 5, 7, 9, 11];
-/** 音 n の、調の中での上の隣の音（臨時記号の付いた音は、最も近い段として扱う） */
-export function upperNeighbor(n: number, alt: readonly number[]): number {
-  const pc = ((n % 12) + 12) % 12;
-  let step = 0,
-    best = 99;
-  for (let k = 0; k < 7; k++) {
-    const q = (((SEMI[k] + alt[k]) % 12) + 12) % 12,
-      d = Math.min((pc - q + 12) % 12, (q - pc + 12) % 12);
-    if (d < best) {
-      best = d;
-      step = k;
-    }
-  }
-  const up = (step + 1) % 7,
-    target = (((SEMI[up] + alt[up]) % 12) + 12) % 12;
-  let u = n + 1;
-  while (((u % 12) + 12) % 12 !== target) u++;
-  return u;
 }
 
 /** 楽句の弧: x ∈ [0,1] で 0 から上がり、0.65 で最大 1、1 で 0 に戻る（頂点を後ろに寄せた正弦） */

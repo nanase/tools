@@ -3,9 +3,9 @@
  * 1 回の撥弦の音の波形とスペクトラムは lib/acoustics/plot.ts にある
  */
 import { C, cabs } from '@lib/acoustics/complex';
+import { admittance, type Body, pressure } from '@lib/acoustics/guitar/body';
 import { fmt, minus } from '@lib/num/format';
 import { DV, SW } from '@lib/ui/scope';
-import { admittance, type Body, pressure } from './body';
 
 /* ---------- 胴の応答: 50 Hz – 5 kHz、10 × 6 div ---------- */
 export const BH = 6 * DV;

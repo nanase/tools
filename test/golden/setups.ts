@@ -1,16 +1,16 @@
 /**
  * 音の出力を固定するテストで使う楽器の準備（Engine のテストとワークレットのテストで同じものを使う）
  */
+import { BODY_TYPES, makeBody } from '../../src/lib/acoustics/guitar/body';
+import type { PluckMsg } from '../../src/lib/acoustics/guitar/engine';
+import { type Guitar, modesOf, type Partner, pluckOf, symOf, tuneCoupled } from '../../src/lib/acoustics/guitar/model';
+import { setOf, stringPhys, tensionFor, tuningOf } from '../../src/lib/acoustics/guitar/strings';
+import type { StrikeMsg } from '../../src/lib/acoustics/piano/model';
+import { makePiano, type Piano, strikeKey } from '../../src/lib/acoustics/piano/model';
+import { pianoTypeOf } from '../../src/lib/acoustics/piano/strings';
 import { noteHz as guitarHz } from '../../src/lib/music/note';
-import { BODY_TYPES, makeBody } from '../../src/tools/guitar/body';
-import type { PluckMsg } from '../../src/tools/guitar/engine';
-import { type Guitar, modesOf, type Partner, pluckOf, symOf, tuneCoupled } from '../../src/tools/guitar/model';
-import { setOf, stringPhys, tensionFor, tuningOf } from '../../src/tools/guitar/strings';
 import type { PipeMsg, WindDesc } from '../../src/tools/organ/engine';
 import { divOf, OPT0, pipesOf, stopOf } from '../../src/tools/organ/stops';
-import type { StrikeMsg } from '../../src/tools/piano/model';
-import { makePiano, type Piano, strikeKey } from '../../src/tools/piano/model';
-import { pianoTypeOf } from '../../src/tools/piano/strings';
 
 /** 128 標本ずつ render する。at(i) は各ブロックの前に呼ぶ（i はブロックの最初の標本） */
 export function blocks(n: number, render: (i: number, len: number) => void, at?: (i: number) => void): void {

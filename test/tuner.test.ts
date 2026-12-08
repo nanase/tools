@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import { BODY_TYPES, makeBody } from '../src/lib/acoustics/guitar/body';
+import { bodyDesc, Engine } from '../src/lib/acoustics/guitar/engine';
+import { type Guitar, modesOf, pluckOf, tuneCoupled } from '../src/lib/acoustics/guitar/model';
+import { setOf, stringPhys, tensionFor, tuningOf } from '../src/lib/acoustics/guitar/strings';
 import { advance } from '../src/lib/audio-input/advance';
 import { noteHz } from '../src/lib/music/note';
 import { gaussEps12, lcgNr } from '../src/lib/num/rng';
-import { BODY_TYPES, makeBody } from '../src/tools/guitar/body';
-import { bodyDesc, Engine } from '../src/tools/guitar/engine';
-import { type Guitar, modesOf, pluckOf, tuneCoupled } from '../src/tools/guitar/model';
-import { setOf, stringPhys, tensionFor, tuningOf } from '../src/tools/guitar/strings';
 import { mpm, nsdf, partial } from '../src/tools/tuner/mpm';
 import {
   centsOf,

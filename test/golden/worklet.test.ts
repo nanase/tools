@@ -3,16 +3,16 @@
  * 予約の時刻・残響・届いた順の扱いまで含めて、ブラウザで鳴る音と同じ計算を通す
  */
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { DRUM_PART } from '../../src/lib/acoustics/fm/engine';
+import { isCarrier, type Patch } from '../../src/lib/acoustics/fm/synth';
+import { GM_TONES } from '../../src/lib/acoustics/fm/tones';
+import { bodyDesc } from '../../src/lib/acoustics/guitar/engine';
+import { boardDesc } from '../../src/lib/acoustics/piano/engine';
 import { reverbSpec, roomOf } from '../../src/lib/audio/reverb';
 import { BEND, CC, OFF, ON, PC } from '../../src/lib/music/smf';
 import { mulberry32, setRandomSource } from '../../src/lib/num/rng';
 import { PRESETS } from '../../src/tools/fm-synth/presets';
-import { isCarrier, type Patch } from '../../src/tools/fm-synth/synth';
-import { DRUM_PART } from '../../src/tools/fm-synthesizer/engine';
-import { GM_TONES } from '../../src/tools/fm-synthesizer/tones';
-import { bodyDesc } from '../../src/tools/guitar/engine';
 import { slideNoise } from '../../src/tools/guitar/noise';
-import { boardDesc } from '../../src/tools/piano/engine';
 import { performPiece as trumpetPerform } from '../../src/tools/trumpet/perform';
 import { pieceOf as trumpetPiece } from '../../src/tools/trumpet/score';
 import { loadScore as trumpetScore } from '../../src/tools/trumpet/scores/load';
@@ -27,10 +27,10 @@ const ROOM = reverbSpec(roomOf('hall'), 6);
 
 /* 土台が globalThis に名前を置いてから読み込む（静的な import だと並べ替えで先に評価されうる） */
 beforeAll(async () => {
-  await import('../../src/tools/piano/worklet');
-  await import('../../src/tools/guitar/worklet');
+  await import('../../src/lib/acoustics/piano/worklet');
+  await import('../../src/lib/acoustics/guitar/worklet');
   await import('../../src/tools/organ/worklet');
-  await import('../../src/tools/fm-synthesizer/worklet');
+  await import('../../src/lib/acoustics/fm/worklet');
   await import('../../src/tools/fm-synth/worklet');
   await import('../../src/tools/violin/worklet');
   await import('../../src/tools/trumpet/worklet');

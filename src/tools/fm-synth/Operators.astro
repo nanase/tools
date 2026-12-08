@@ -5,8 +5,8 @@
  * 波形はボタン、数値は数値の行（ParamRow。項目名は読み上げだけ）。動作は client.ts
  */
 import ParamRow from '@components/ParamRow.astro';
+import { ENV0, isCarrier, WAVES, waveAt } from '@lib/acoustics/fm/synth';
 import { ALG0, ampDef, detDef, envDef, OPS, ratioDef, SEGS, W0 } from './params';
-import { ENV0, isCarrier, WAVES, waveAt } from './synth';
 
 /** 波形のボタンの図柄（20 × 12 に 1 周期） */
 const icon = (w: number) => {

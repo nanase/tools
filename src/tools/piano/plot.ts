@@ -6,9 +6,9 @@ import { C, cabs } from '@lib/acoustics/complex';
 
 export { OH, specPlot, wavePlot } from '@lib/acoustics/plot';
 
+import { admittance, type Board, pressure } from '@lib/acoustics/piano/soundboard';
 import { fmt, minus } from '@lib/num/format';
 import { DV, SW } from '@lib/ui/scope';
-import { admittance, type Board, pressure } from './soundboard';
 
 /* ---------- 響板の応答: 20 Hz – 10 kHz、10 × 6 div ---------- */
 export const BH = 6 * DV;

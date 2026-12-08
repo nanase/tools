@@ -17,10 +17,11 @@ import { outVol, TEMPO } from '@lib/music/play';
 import { gridSvg } from '@lib/ui/scope';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import '../tools/guitar/style.css';
-import { BODY_TYPES, WOODS } from '../tools/guitar/body';
+import { BODY_TYPES, WOODS } from '@lib/acoustics/guitar/body';
+import { TOOLS as PICKS } from '@lib/acoustics/guitar/model';
+import { MATERIALS, SETS, TUNINGS } from '@lib/acoustics/guitar/strings';
 import Credits from '../tools/guitar/Credits.astro';
 import { CHORD_KEYS, QUALITIES, ROOT_KEYS, ROOTS } from '../tools/guitar/chords';
-import { TOOLS as PICKS } from '../tools/guitar/model';
 import {
   AMP,
   ANGLE,
@@ -44,7 +45,6 @@ import {
 } from '../tools/guitar/params';
 import { bodyGrid } from '../tools/guitar/plot';
 import { PIECES } from '../tools/guitar/score';
-import { MATERIALS, SETS, TUNINGS } from '../tools/guitar/strings';
 import Theory from '../tools/guitar/Theory.astro';
 
 const name = 'ギター';

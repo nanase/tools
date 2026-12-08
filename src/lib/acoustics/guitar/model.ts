@@ -129,6 +129,9 @@ export const TOOLS = [
 ] as const;
 export const toolOf = (v: string) => TOOLS.find((t) => t.v === v) ?? TOOLS[0];
 
+/** 既定の弾く位置（駒から弾く点まで） [mm]。ギターのページの入力の初期値と、残響のページの乾いた音で使う */
+export const POS0 = 140;
+
 /** 撥弦の指定 */
 export interface PluckSpec {
   /** 弾く位置（駒からの距離） [m] */

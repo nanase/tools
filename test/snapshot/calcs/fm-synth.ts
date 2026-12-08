@@ -3,8 +3,6 @@
  * presets（音色の例の値）・diagram（結線図の SVG と読み上げの文）。
  * audio・worklet（音を出す部分）・file・score・scores（曲の解析とデータ）・client・params は対象外
  */
-import { algH, algSvg, algText, BOX_H, DW, fbW, fillOf, modW } from '../../../src/tools/fm-synth/diagram';
-import { INIT, PRESETS, type Preset } from '../../../src/tools/fm-synth/presets';
 import {
   ALGS,
   ENV0,
@@ -24,7 +22,9 @@ import {
   waveAt,
   waveIndex,
   waveOf,
-} from '../../../src/tools/fm-synth/synth';
+} from '../../../src/lib/acoustics/fm/synth';
+import { algH, algSvg, algText, BOX_H, DW, fbW, fillOf, modW } from '../../../src/tools/fm-synth/diagram';
+import { INIT, PRESETS, type Preset } from '../../../src/tools/fm-synth/presets';
 import { roundNums, type Scenes, str } from '../support';
 
 /** 音色の例から音の計算に渡す値へ（キャリアは出力レベル dB を振幅へ、モジュレータは変調指数のまま） */

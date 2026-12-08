@@ -4,8 +4,8 @@
  * 弾く位置の印をつかんで動かす）を受ける。振動は弦のモードの和で描き、振幅は強調できる。
  * 弦の間隔は見やすいように実際より広げて描く（横は弦長に比例）
  */
-import { coefAt, type Pluck, shapeOf } from './model';
-import { fretX } from './strings';
+import { coefAt, type Pluck, shapeOf } from '@lib/acoustics/guitar/model';
+import { fretX } from '@lib/acoustics/guitar/strings';
 
 /** 図の座標: 幅・高さ、ナットと駒の x、弦の中心の y、ナットと駒での弦の間隔 */
 const W = 1000,

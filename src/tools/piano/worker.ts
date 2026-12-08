@@ -1,6 +1,6 @@
 /** 表示用の音（1 回の打鍵の音圧の波形）を、音と同じ計算でメインスレッドの外で作る（残響なし、モノラル） */
-import { type BoardDesc, Engine } from './engine';
-import type { StrikeMsg } from './model';
+import { type BoardDesc, Engine } from '@lib/acoustics/piano/engine';
+import type { StrikeMsg } from '@lib/acoustics/piano/model';
 
 export interface Job {
   id: number;

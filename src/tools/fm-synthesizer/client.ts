@@ -4,6 +4,19 @@
  * 一覧の図は、鳴らした出来事を画面の側でも覚えておき、engine.ts と同じ式（envAt・snapshot）で描く
  */
 
+import { SCOPE_N, SynthAudio } from '@lib/acoustics/fm/audio';
+import {
+  DRUM_PART,
+  envAt,
+  isCarrier,
+  type Op,
+  REV0,
+  snapshot,
+  type Tone,
+  VOL0,
+  velGain,
+} from '@lib/acoustics/fm/engine';
+import { DRUM_DEFAULT, DRUM_TONES, GM_TONES } from '@lib/acoustics/fm/tones';
 import { autoPause, lookahead } from '@lib/audio/pause';
 import { reverbSpec, roomOf } from '@lib/audio/reverb';
 import { DRUM_HI, DRUM_LO, DRUM_NAMES, familyOf, GM_NAMES, PADS, padOf } from '@lib/music/gm';
@@ -19,7 +32,6 @@ import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { addRow, mark } from '@lib/ui/reset';
-import { SCOPE_N, SynthAudio } from './audio';
 import {
   type AlgLive,
   algSvg,
@@ -34,11 +46,9 @@ import {
   mainCarrier,
   padAt,
 } from './draw';
-import { DRUM_PART, envAt, isCarrier, type Op, REV0, snapshot, type Tone, VOL0, velGain } from './engine';
 import { PAD_ICONS } from './icons';
 import { TRANSPOSE } from './params';
 import { songOf } from './songs';
-import { DRUM_DEFAULT, DRUM_TONES, GM_TONES } from './tones';
 
 initToolPage();
 

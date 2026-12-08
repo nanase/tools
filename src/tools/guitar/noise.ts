@@ -4,7 +4,7 @@
  * 時間とともに変わる共振器と波形の飽和（倍音）、弦の縦振動の静的な共振を通す。プレーン弦は弱い白色雑音だけ。
  * 出力は駒にかかる力 [N]（DOM に依存しない）
  */
-import { rng } from './body';
+import { rng } from '@lib/acoustics/guitar/body';
 
 export interface SlideSpec {
   /** 巻弦か */

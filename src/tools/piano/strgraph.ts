@@ -3,9 +3,9 @@
  * 3 つの大きさのピアノを重ね、選んでいる大きさを太く描く。グラフの下に巻線と弦の本数の帯を置く。
  * 指した鍵の値は opt.cursor で知らせ、押すと opt.pick で選ぶ。色は枠の CSS 変数（--kb-w・--kb-b・--kb-cu など）
  */
+import { inharm, KEY_HI, KEY_LO, type KeyString } from '@lib/acoustics/piano/strings';
 import { isBlack } from '@lib/music/note';
 import { keyRect } from './keys';
-import { inharm, KEY_HI, KEY_LO, type KeyString } from './strings';
 
 export type SgKind = 'len' | 'ten' | 'dia' | 'b' | 'tun';
 

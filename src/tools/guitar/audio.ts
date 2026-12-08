@@ -3,11 +3,11 @@
  * AudioContext は弦を弾いた操作の中で作る（自動再生の制限）。鳴らしていない間は止めて CPU を休ませる
  */
 
+import type { BodyDesc, PluckMsg } from '@lib/acoustics/guitar/engine';
+import type { GtMsg } from '@lib/acoustics/guitar/worklet';
+import workletUrl from '@lib/acoustics/guitar/worklet.ts?worker&url';
 import { wakeOnRelease } from '@lib/audio/gesture';
 import type { ReverbSpec } from '@lib/audio/reverb';
-import type { BodyDesc, PluckMsg } from './engine';
-import type { GtMsg } from './worklet';
-import workletUrl from './worklet.ts?worker&url';
 
 type Ctor = typeof AudioContext;
 const AC: Ctor | undefined =

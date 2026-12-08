@@ -3,7 +3,6 @@
  * 音量 → リミッタ → 波形を読むアナライザ → 出力。
  * 曲の音は AudioContext の時刻で予約し、MIDI 機器の音はすぐ鳴らす。何も鳴らしていない間は AudioContext を止めて CPU を休ませる
  */
-
 import { wakeOnRelease } from '@lib/audio/gesture';
 import type { ReverbSpec } from '@lib/audio/reverb';
 import { BEND, CC, PC } from '@lib/music/smf';

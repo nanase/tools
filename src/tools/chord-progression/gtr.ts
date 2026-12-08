@@ -3,14 +3,14 @@
  * 和音の音を標準の調弦の弦とフレットに割り当て、ギターのページの AudioWorklet へ撥弦を送る。
  * スチール弦（ドレッドノートの胴・ピック）とナイロン弦（クラシックの胴・指）の 2 つ
  */
+import { makeBody } from '@lib/acoustics/guitar/body';
+import { bodyDesc, type PluckMsg } from '@lib/acoustics/guitar/engine';
+import { type Guitar, type Modes, modesOf, pluckOf, toolOf, tuneCoupled } from '@lib/acoustics/guitar/model';
+import { setOf, stringPhys, tuningOf } from '@lib/acoustics/guitar/strings';
+import type { GtMsg } from '@lib/acoustics/guitar/worklet';
+import workletUrl from '@lib/acoustics/guitar/worklet.ts?worker&url';
 import { reverbSpec, roomOf } from '@lib/audio/reverb';
 import { noteHz } from '@lib/music/note';
-import { makeBody } from '../guitar/body';
-import { bodyDesc, type PluckMsg } from '../guitar/engine';
-import { type Guitar, type Modes, modesOf, pluckOf, toolOf, tuneCoupled } from '../guitar/model';
-import { setOf, stringPhys, tuningOf } from '../guitar/strings';
-import type { GtMsg } from '../guitar/worklet';
-import workletUrl from '../guitar/worklet.ts?worker&url';
 
 export type GtKind = 'steel' | 'nylon';
 const OPEN = tuningOf('std').notes;

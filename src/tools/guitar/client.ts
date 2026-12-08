@@ -4,6 +4,34 @@
  */
 
 import { C, cabs } from '@lib/acoustics/complex';
+import { admittance, type BodySpec, bodyTypeOf, makeBody, pressure, rng } from '@lib/acoustics/guitar/body';
+import { type BodyDesc, bodyDesc, type PluckMsg, type VibSpec } from '@lib/acoustics/guitar/engine';
+import {
+  bendRatio,
+  type Guitar,
+  type Modes,
+  modesOf,
+  type Partner,
+  type Pluck,
+  type PluckSpec,
+  pluckOf,
+  symOf,
+  t60,
+  toolOf,
+  tuneCoupled,
+} from '@lib/acoustics/guitar/model';
+import {
+  betaOf,
+  f1Of,
+  fretX,
+  MATERIALS,
+  matOf,
+  type StringSpec,
+  setOf,
+  stringPhys,
+  tensionFor,
+  tuningOf,
+} from '@lib/acoustics/guitar/strings';
 import { OH, specPlot, wavePlot } from '@lib/acoustics/plot';
 import { autoPause, lookahead } from '@lib/audio/pause';
 import { acoustics, ROOM_OFF_NOTE, reverbSpec, roomOf } from '@lib/audio/reverb';
@@ -24,7 +52,6 @@ import { ParamGroup } from '@lib/ui/param';
 import { SW } from '@lib/ui/scope';
 import { spectra } from '../spectrum/fft';
 import { GuitarAudio } from './audio';
-import { admittance, type BodySpec, bodyTypeOf, makeBody, pressure, rng } from './body';
 import {
   CHORD_CODES,
   chordName,
@@ -41,22 +68,7 @@ import {
   type Voicing,
   voicings,
 } from './chords';
-import { type BodyDesc, bodyDesc, type PluckMsg, type VibSpec } from './engine';
 import { fileNotes, fileRange } from './file';
-import {
-  bendRatio,
-  type Guitar,
-  type Modes,
-  modesOf,
-  type Partner,
-  type Pluck,
-  type PluckSpec,
-  pluckOf,
-  symOf,
-  t60,
-  toolOf,
-  tuneCoupled,
-} from './model';
 import { Neck } from './neck';
 import { slideNoise } from './noise';
 import {
@@ -78,18 +90,6 @@ import {
 } from './params';
 import { BH, bodyPlot, fAtX, Y1_TOP, Y2_TOP } from './plot';
 import { accents, dynamics, finger, PIECES, type Piece, type PieceData, parts, pieceOf } from './score';
-import {
-  betaOf,
-  f1Of,
-  fretX,
-  MATERIALS,
-  matOf,
-  type StringSpec,
-  setOf,
-  stringPhys,
-  tensionFor,
-  tuningOf,
-} from './strings';
 import type { Job, Reply } from './worker';
 import { renderPluck } from './worker';
 

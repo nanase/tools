@@ -4,7 +4,7 @@
  * 再生ボタンの音（1 音。エンベロープなしで鳴らし続け、始まりと終わりだけ短いフェード）と、
  * 鍵盤・曲・MIDI の音（AudioContext の時刻で予約した音。エンベロープを掛け、あわせて MAX_NOTES まで）を足して出す
  */
-import { type Patch, Voice } from './synth';
+import { type Patch, Voice } from '@lib/acoustics/fm/synth';
 
 /* AudioWorkletGlobalScope の名前（TypeScript の DOM の型にはない） */
 declare const sampleRate: number;
