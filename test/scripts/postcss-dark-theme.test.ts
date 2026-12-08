@@ -64,6 +64,17 @@ describe('@media (--dark) を広げる', () => {
     );
   });
 
+  it('--dark で始まるほかの名前は触らない', () => {
+    const css = '@media (--dark-mode){.a{color:red}}';
+    expect(run(css)).toBe(css);
+  });
+
+  it('html- で始まる名前や htmlx のような要素名はセレクタとして通す', () => {
+    expect(run('@media (--dark){.html .b,htmlx{color:red}}')).toBe(
+      `@media (prefers-color-scheme:dark){${AUTO} .html .b,${AUTO} htmlx{color:red}}${FORCED} .html .b,${FORCED} htmlx{color:red}`,
+    );
+  });
+
   it('prefers-color-scheme と直接書いた規則は触らない', () => {
     const css = `@media (prefers-color-scheme:dark){${AUTO} .a{fill:red}}:root:not([data-theme]) .b{}`;
     expect(run(css)).toBe(css);
@@ -77,6 +88,10 @@ describe('使えない形はビルドを止める', () => {
     ['中に宣言を直接', '@media (--dark){color:red}'],
     ['規則の中に入れ子の規則', '@media (--dark){.a{color:red;.b{color:blue}}}'],
     ['規則の中に入れ子', '.a{@media (--dark){color:red}}'],
+    ['規則の中の at-rule の中に入れ子', '.a{@supports (color:red){@media (--dark){.b{color:red}}}}'],
+    ['& を含むセレクタ', '@media (--dark){& .b{color:red}}'],
+    ['html で始まるセレクタ', '@media (--dark){html .b{color:red}}'],
+    ['書き換え前の data-theme が残ったセレクタ', '@media (--dark){:root:not([data-theme="light"]) .b{color:red}}'],
   ])('%s', (_, css) => {
     expect(() => run(css)).toThrow(/--dark/);
   });
