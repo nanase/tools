@@ -1,14 +1,14 @@
 /**
- * raytracing の計算の固定。scene（色温度から色・場面の組み立て・カメラを回す・シェーダへ渡す配列に詰める）。
+ * raytracing の計算の固定。lib/gfx/color（色温度から色）・scene（場面の組み立て・カメラを回す・シェーダへ渡す配列に詰める）。
  * 5 つの場面と 4 種の光源の組み合わせで、詰めた配列の中身も見る。
  * 対象外は render・shader・params・client（WebGL とシェーダと画面）
  */
+import { kelvinRgb } from '../../../src/lib/gfx/color';
 import {
   type Camera,
   cross,
   DEFAULT_LIGHT,
   dot,
-  kelvinRgb,
   LIGHT_KIND,
   type LightKind,
   type LightSpec,

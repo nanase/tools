@@ -3,6 +3,7 @@
  * 誤り訂正実験では図をなぞってしみやこすれを付け、そのたびに復号（decode.ts）して読み取り結果を出す
  */
 
+import { hex2 } from '@lib/imgfmt/bits';
 import { random } from '@lib/num/rng';
 import { forget, store, stored } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
@@ -15,7 +16,7 @@ import { type Cat, catOf, cwEdges, drawMap, drawMask, drawPlain, QZ, STAGE } fro
 import { capBits, ccBits, type Encoded, type EncodeError, encode, MODE_NAME, type Mode } from './encode';
 import { setAutoVer, TEXT0, VER } from './params';
 import { ECCS, type Ecc, ROLE_NAME, Role } from './spec';
-import { hex2, inspect, inspectSoil, vis } from './view';
+import { inspect, inspectSoil, vis } from './view';
 
 initToolPage();
 

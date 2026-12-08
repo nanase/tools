@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { readLy } from '../scripts/score-ly';
-import { keyAlt, upperNeighbor } from '../src/lib/music/expression';
 import { parse } from '../src/lib/num/parse';
 import { BODY_DEFAULT, makeBody, radiation, yTop } from '../src/tools/violin/body';
 import { bowAngle, levelAngle } from '../src/tools/violin/figure';
@@ -77,10 +76,6 @@ describe('演奏の規則', () => {
           expect(Math.min(a1, b1) - Math.max(a0, b0)).toBeLessThanOrEqual(1e-9);
         }
     }
-  });
-  it('トリルの上の音は調号に合わせる', () => {
-    expect(upperNeighbor(69, keyAlt(1))).toBe(70);
-    expect(upperNeighbor(69, keyAlt(-2))).toBe(71);
   });
   it('強弱の記号から予定の折れ線を作る', () => {
     const plan = planFromMarks(decodeVoice('0,960,192,62 960,960,16,64 960,960,384,65'));

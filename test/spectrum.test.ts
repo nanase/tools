@@ -1,19 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { genTest } from '../src/lib/audio-input/signal';
 import { toDb } from '../src/lib/num/db';
-import {
-  axisFn,
-  binMap,
-  dbStep,
-  fLab,
-  fTicks,
-  imel,
-  mel,
-  niceStep,
-  noteOf,
-  peak,
-  valAt,
-} from '../src/tools/spectrum/axis';
+import { axisFn, binMap, dbStep, fLab, fTicks, imel, mel, niceStep, noteOf, peak, valAt } from '../src/lib/plot/axis';
 import { spectra, WINS, winData } from '../src/tools/spectrum/fft';
 import { FS, sine } from './helpers/audio';
 

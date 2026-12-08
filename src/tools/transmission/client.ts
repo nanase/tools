@@ -3,6 +3,9 @@
  * 運転の操作に触れると運転の表示へ戻る。運転の模型は場面の再生中は止めておき、戻ったときに続きから動かす
  */
 
+import { EngineAudio } from '@lib/acoustics/engine/audio';
+import { VOL as ENGINE_VOL } from '@lib/acoustics/engine/params';
+import type { MufflerId } from '@lib/acoustics/engine/spec';
 import { activates } from '@lib/audio/gesture';
 import { handheld } from '@lib/audio/pause';
 import { perfNow } from '@lib/num/clock';
@@ -14,9 +17,6 @@ import { initFullscreen } from '@lib/ui/fullscreen';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
 import { reserveHeight } from '@lib/ui/reserve';
-import { EngineAudio } from '../engine/audio';
-import { VOL as ENGINE_VOL } from '../engine/params';
-import type { MufflerId } from '../engine/spec';
 import {
   cfLabel,
   drawDrum,

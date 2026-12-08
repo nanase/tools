@@ -3,6 +3,7 @@
  * 動かない絵なので、入力が変わったときだけ描き直す
  */
 import type { Vec3 } from '@lib/gfx/brdf';
+import { kelvinRgb } from '@lib/gfx/color';
 import { forget, store, stored } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
@@ -10,7 +11,6 @@ import { $, $$ } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { reserveHeight } from '@lib/ui/reserve';
 import { addRow, mark } from '@lib/ui/reset';
-import { kelvinRgb } from '../raytracing/scene';
 import { polarSvg } from './lobe';
 import { DEFAULT_HEX, hexToLinear, PRESETS } from './material';
 import {

@@ -1,9 +1,9 @@
 /**
  * 音源の音（DOM に依存しない。AudioWorklet とテストで使う）。どれも、音源から r0 [m] の所の音圧 [Pa] を標本ごとに返す。
- * サイレン・警笛・正弦波は帯域を制限した波形表、エンジンはエンジンのページ（EngineSim）を回転数を保って回す
+ * サイレン・警笛・正弦波は帯域を制限した波形表、エンジンはエンジンのページと同じ模型（EngineSim）を回転数を保って回す
  */
-import { EngineSim } from '../engine/engine';
-import { JA65, specOf } from '../engine/spec';
+import { EngineSim } from '@lib/acoustics/engine/engine';
+import { JA65, specOf } from '@lib/acoustics/engine/spec';
 
 /** 20 µPa を 0 dB とした音圧レベル [dB] から実効値 [Pa] */
 export const paOf = (db: number): number => 20e-6 * 10 ** (db / 20);

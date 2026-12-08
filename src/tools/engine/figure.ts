@@ -7,7 +7,7 @@
  * 並べ方は 2 通り: 広い画面は管を右へまっすぐ伸ばし、弁のリフトの図を断面の右に置く（横長）。狭い画面は管を
  * 右へ出してから下へ折り、弁のリフトの図を下に置く（縦長）
  */
-import type { SegSpec } from './duct';
+import type { SegSpec } from '@lib/acoustics/engine/duct';
 
 const NS = 'http://www.w3.org/2000/svg';
 type Attrs = Record<string, string | number>;

@@ -2,13 +2,13 @@
  * QR コードの構造の右側（符号語の表の下）に出す説明の HTML。段ごとに、選んだ符号語のビットの中身・置いた場所・
  * マスク・形式情報を組む。値の計算は encode.ts・decode.ts、ここは見せ方だけ
  */
+import { hex2 } from '@lib/imgfmt/bits';
 import { esc } from '@lib/ui/dom';
 import type { Decoded } from './decode';
 import { type Cat, catOf, STAGE } from './draw';
 import { badChar, ccBits, type Encoded, MODE_NAME, needBits, type Span, units } from './encode';
 import { MASK_TEXT, MASKS, versionBits } from './spec';
 
-export const hex2 = (v: number): string => v.toString(16).toUpperCase().padStart(2, '0');
 const CAT_NAME: Record<Cat, string> = { h: 'モードと文字数', d: 'データ', p: '終端と埋め草', e: '誤り訂正' };
 const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹';
 const sup = (n: number) => [...String(n)].map((c) => SUP[Number(c)]).join('');

@@ -12,11 +12,6 @@ import { fmt, fmtR, minus, plain, ro } from '@lib/num/format';
 import { random } from '@lib/num/rng';
 import { store, stored } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
-import { Choice } from '@lib/ui/choice';
-import { $, $$ } from '@lib/ui/dom';
-import { fx, RM } from '@lib/ui/motion';
-import { ParamGroup } from '@lib/ui/param';
-import { DV } from '@lib/ui/scope';
 import {
   type Axis,
   type AxisFn,
@@ -28,7 +23,12 @@ import {
   fTicks,
   niceStep,
   valAt,
-} from '../spectrum/axis';
+} from '@lib/plot/axis';
+import { Choice } from '@lib/ui/choice';
+import { $, $$ } from '@lib/ui/dom';
+import { fx, RM } from '@lib/ui/motion';
+import { ParamGroup } from '@lib/ui/param';
+import { DV } from '@lib/ui/scope';
 import { bands, dbfs, FIT_HI, FIT_LO, type Fit, fitSlope, hist, psdOffset, rawPower, stats, Welch } from './analysis';
 import { AFS, NoiseAudio } from './audio';
 import { bitsSvg, cellW, frameSvg, HIST, histPath } from './diagram';
