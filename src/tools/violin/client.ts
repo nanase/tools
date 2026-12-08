@@ -3,11 +3,13 @@
  * 音の波形・計算結果・音。弦を押すと、その位置を押さえて弓で弾き続ける（「弓を離す」まで）。曲は Worker が演奏する
  */
 
+import { specPlot, wavePlot } from '@lib/acoustics/plot';
 import { autoPause } from '@lib/audio/pause';
 import { acoustics, ROOM_OFF_NOTE, reverbSpec, roomOf } from '@lib/audio/reverb';
 import { logMap, MidiBox, touchOf } from '@lib/music/midi';
 import { pickSingle } from '@lib/music/midi-file';
 import { MidiFileBox, NO_PART } from '@lib/music/midi-file-box';
+import { noteHz } from '@lib/music/note';
 import { movePlayStore, outVol, type PlayKey, TEMPO } from '@lib/music/play';
 import { type Line, Transport, tableLine } from '@lib/music/transport';
 import { perfNow } from '@lib/num/clock';
@@ -18,7 +20,6 @@ import { Choice } from '@lib/ui/choice';
 import { $ } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { SW } from '@lib/ui/scope';
-import { specPlot, wavePlot } from '../guitar/plot';
 import { spectra } from '../spectrum/fft';
 import { ViolinAudio } from './audio';
 import { BODY_DEFAULT, type BodySpec, BRIDGE, makeBody, radiation, yTop } from './body';
@@ -47,7 +48,7 @@ import { type Frame, HAIR, type Manual } from './player';
 import { BH, bodyPlot, fAtX } from './plot';
 import { type Expr, type Piece, type PieceData, performPiece, pieceOf } from './score';
 import { loadScore } from './scores/load';
-import { L0, muOf, noteHz, STRINGS, tensionOf, z0Of } from './strings';
+import { L0, muOf, STRINGS, tensionOf, z0Of } from './strings';
 import { SCOPE_N } from './synth';
 
 initToolPage();

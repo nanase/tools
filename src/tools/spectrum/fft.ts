@@ -2,7 +2,6 @@
  * FFT と窓関数（DOM に依存しない）。CH1 と CH2 の 2 本の実数列を、1 回の複素 FFT
  * （z = x + j·y）でまとめて変換する
  */
-
 export type Win = 'rect' | 'hann' | 'hamming' | 'blackman' | 'bh' | 'flat';
 /** 窓関数: [値, 表示, 略称, 余弦の係数 a0, a1, …]（w[n] = Σ (−1)^k a_k cos(2πkn/N)、DFT 偶の形） */
 export const WINS: readonly (readonly [Win, string, string, readonly number[]])[] = [
@@ -144,6 +143,3 @@ export function spectra(
     py[k] = (yr * yr + yi * yi) * m;
   }
 }
-
-/** パワーを dB にする（0 は −200 dB） */
-export const toDb = (p: number): number => 10 * Math.log10(p + 1e-20);

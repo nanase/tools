@@ -6,7 +6,9 @@
  * score.ts の曲のデータ・scores/・client.ts と keys.ts・params.ts（描画と状態）
  */
 
+import { barStarts } from '../../../src/lib/music/bars';
 import type { FilePart } from '../../../src/lib/music/midi-file';
+import { isBlack, noteName } from '../../../src/lib/music/note';
 import type { Smf } from '../../../src/lib/music/smf';
 import { CHESTS } from '../../../src/tools/organ/engine';
 import { fileDefaults, fileSong } from '../../../src/tools/organ/file';
@@ -42,7 +44,7 @@ import {
   tanhP,
   WALL,
 } from '../../../src/tools/organ/pipes';
-import { barOf, barStarts, type Div, PIECES, pieceOf, TempoMap } from '../../../src/tools/organ/score';
+import { barOf, type Div, PIECES, pieceOf, TempoMap } from '../../../src/tools/organ/score';
 import {
   DIVS,
   dataResRatio,
@@ -79,7 +81,7 @@ import {
 } from '../../../src/tools/organ/tune';
 import { TUNED } from '../../../src/tools/organ/tuned';
 import { tuneStop } from '../../../src/tools/organ/tuner';
-import { deviations, isBlack, noteName, pitchHz, TEMPERAMENTS, temperamentOf } from '../../../src/tools/organ/tuning';
+import { deviations, pitchHz, TEMPERAMENTS, temperamentOf } from '../../../src/tools/organ/tuning';
 import { analyze, applyRow, HARM, measure, rowOf, type TunedRow, voice, windOf } from '../../../src/tools/organ/voice';
 import { cleaned } from '../calc-util';
 import type { Scenes } from '../support';

@@ -1,6 +1,6 @@
 /**
  * 表示窓に描く SVG の組み立て（DOM に依存しない）: 胴の応答（対数の周波数軸）。
- * 音の波形とスペクトラムは、ギターのページと同じもの（guitar/plot.ts）を使う
+ * 音の波形とスペクトラムは、ギターのページと同じもの（lib/acoustics/plot.ts）を使う
  */
 import { fmt, minus } from '@lib/num/format';
 import { DV, SW } from '@lib/ui/scope';

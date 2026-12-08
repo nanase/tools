@@ -2,7 +2,7 @@
  * 演奏する曲（著作権の切れた曲の電子楽譜から変換したもの）と、ベロシティとペダルの付け方（DOM に依存しない）。
  * 音符のデータは scores/ にあり、曲を選んだときに読み込む
  */
-import { rng } from '../guitar/body';
+import { mulberry32 as rng } from '@lib/num/rng';
 import type { ScoreNote } from './scores/types';
 
 export type { ScoreNote };

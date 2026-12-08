@@ -8,7 +8,7 @@ import { activates } from '@lib/audio/gesture';
 import { handheld } from '@lib/audio/pause';
 import { epochNow, perfNow } from '@lib/num/clock';
 import { lcgAnsiC32Step } from '@lib/num/rng';
-import { forget, store, stored } from '@lib/page/store';
+import { flush, forget, store, stored } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$, esc } from '@lib/ui/dom';
@@ -91,6 +91,11 @@ function setSpeed(v: number): void {
 }
 function save(): void {
   store('pc-clock', clock.save());
+}
+/** 画面を離れるときは、まとめて書くのを待たない */
+function saveNow(): void {
+  save();
+  flush();
 }
 
 /** 押した指やマウスを要素に結びつける（取り消された直後などに失敗しても続ける） */
@@ -574,7 +579,7 @@ function firstUse(e: Event): void {
 for (const t of FIRST) document.addEventListener(t, firstUse, true);
 document.addEventListener('visibilitychange', () => {
   /* 隠れたまま閉じられても、開き直したときに続きから進められるよう残す */
-  if (document.hidden) save();
+  if (document.hidden) saveNow();
   /* まだ鳴らし始めていなければ（AudioContext がなければ）入のまま残す */
   if (document.hidden && handheld() && S.snd && ac) {
     void ac?.suspend();
@@ -801,7 +806,13 @@ function frame(now: number): void {
   }
   requestAnimationFrame(frame);
 }
-addEventListener('pagehide', save);
+/*
+ * 隠れたページはこまが止まって時計が進まないので、閉じるときには保存しない（隠れた時点で保存してある）。
+ * 保存すると、古い状態に閉じた時刻が付き、隠れていた間が進まない
+ */
+addEventListener('pagehide', () => {
+  if (!document.hidden) saveNow();
+});
 /* 全画面: 正面図を画面いっぱいに。運転の操作・脱進機・見る場所・全体図・文字盤・揺れを右上に浮かべる */
 initFullscreen({
   root: $('.pc-main'),

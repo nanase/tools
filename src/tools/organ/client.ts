@@ -5,13 +5,17 @@
  * 押したときに弁を開いた管を覚えておいて、その管の弁を閉じる
  */
 
+import { OH, specPlot, wavePlot } from '@lib/acoustics/plot';
 import { autoPause, lookahead } from '@lib/audio/pause';
 import { acoustics, ROOM_OFF_NOTE, reverbSpec, roomOf } from '@lib/audio/reverb';
+import { barStarts } from '@lib/music/bars';
 import { MidiBox } from '@lib/music/midi';
 import { MidiFileBox, NO_PART } from '@lib/music/midi-file-box';
+import { noteName } from '@lib/music/note';
 import { movePlayStore, outVol, type PlayKey, TEMPO } from '@lib/music/play';
 import { type Line, Transport, tableLine } from '@lib/music/transport';
 import { perfNow } from '@lib/num/clock';
+import { toDb } from '@lib/num/db';
 import { fmt, fmtR, minus, plain, ro } from '@lib/num/format';
 import { forget, store, stored } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
@@ -19,8 +23,7 @@ import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { SW } from '@lib/ui/scope';
-import { OH, specPlot, wavePlot } from '../guitar/plot';
-import { spectra, toDb } from '../spectrum/fft';
+import { spectra } from '../spectrum/fft';
 import { OrganAudio } from './audio';
 import type { PipeMsg, WindDesc } from './engine';
 import { fileDefaults, fileSong } from './file';
@@ -29,7 +32,6 @@ import { flueView, geoOf, type OrganSpec, panOf, pipeMsg, reedView, type Tuned }
 import { CUT, DIST, SCALE, SWELL, VOL0, WIND } from './params';
 import type { FlueSpec } from './pipes';
 import {
-  barStarts,
   type Div,
   PIECES,
   type Piece,
@@ -41,7 +43,6 @@ import {
 } from './score';
 import { DIVS, divOf, STOPS, type Stop, shownStop, stopOf, VIEW0 } from './stops';
 import type { TuneIn, TuneOut } from './tuner';
-import { noteName } from './tuning';
 import type { Job, Reply } from './worker';
 
 initToolPage();

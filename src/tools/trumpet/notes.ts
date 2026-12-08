@@ -33,9 +33,6 @@ export function fingering(m: number): { n: number; semi: number } {
   return m < 52 ? { n: 2, semi: 6 } : { n: 10, semi: 0 };
 }
 
-/** 平均律の周波数 [Hz]（A4 = 440 Hz） */
-export const mtof = (m: number): number => 440 * 2 ** ((m - 69) / 12);
-
 const PC = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
 /** 音名（例 B♭4） */
 export const nameOf = (m: number): string => {

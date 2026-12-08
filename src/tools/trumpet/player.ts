@@ -6,10 +6,11 @@
  * 始めると、振動が育つのに 0.1〜0.2 秒かかり、短い音が鳴りきらない）。スラーは口の圧力を続けたまま唇の共振を移す。
  * 弁は VALVE_TIME で押し切る
  */
+import { noteHz as mtof } from '@lib/music/note';
 import { lcgNrStep } from '@lib/num/rng';
 import { CALIB } from './calib';
 import type { Trumpet } from './instrument';
-import { FINGERS, fingering, mtof } from './notes';
+import { FINGERS, fingering } from './notes';
 
 /** 演奏する音（主スレッドが楽譜から作る。時刻は曲の頭から [s]） */
 export interface PNote {

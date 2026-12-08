@@ -8,8 +8,9 @@
  * 音符に入れる（弾く強さになる）。どちらも、Mutopia から作ったままの MIDI にはない（MIDI を編集して付ける）
  */
 import { readFileSync, writeFileSync } from 'node:fs';
+import { noteName } from '../src/lib/music/note';
 import { finger, PIECES } from '../src/tools/guitar/score';
-import { noteName, setOf, tuningOf } from '../src/tools/guitar/strings';
+import { setOf, tuningOf } from '../src/tools/guitar/strings';
 import { readMidi, tempoSteps } from './score-midi';
 
 const SRC = new URL('../src/tools/guitar/chaconne.mid', import.meta.url),

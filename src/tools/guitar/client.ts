@@ -3,14 +3,18 @@
  * 弦を押すと、そのフレットを押さえて弾く。曲の演奏は先の音を少しずつ AudioWorklet へ予約する
  */
 
+import { C, cabs } from '@lib/acoustics/complex';
+import { OH, specPlot, wavePlot } from '@lib/acoustics/plot';
 import { autoPause, lookahead } from '@lib/audio/pause';
 import { acoustics, ROOM_OFF_NOTE, reverbSpec, roomOf } from '@lib/audio/reverb';
 import { logMap, MidiBox, touchOf } from '@lib/music/midi';
 import { MidiFileBox, NO_PART } from '@lib/music/midi-file-box';
+import { noteHz, noteName } from '@lib/music/note';
 import { movePlayStore, outVol, type PlayKey, TEMPO } from '@lib/music/play';
 import { TempoMap } from '@lib/music/tempo';
 import { evenLine, type Line, Transport } from '@lib/music/transport';
 import { perfNow } from '@lib/num/clock';
+import { toDb } from '@lib/num/db';
 import { fmt, fmtR, minus, plain, ro } from '@lib/num/format';
 import { store, stored } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
@@ -18,9 +22,9 @@ import { Choice } from '@lib/ui/choice';
 import { $, $$, esc } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { SW } from '@lib/ui/scope';
-import { spectra, toDb } from '../spectrum/fft';
+import { spectra } from '../spectrum/fft';
 import { GuitarAudio } from './audio';
-import { admittance, type BodySpec, bodyTypeOf, C, cabs, makeBody, pressure, rng } from './body';
+import { admittance, type BodySpec, bodyTypeOf, makeBody, pressure, rng } from './body';
 import {
   CHORD_CODES,
   chordName,
@@ -72,7 +76,7 @@ import {
   VOL0,
   VOLUME,
 } from './params';
-import { BH, bodyPlot, fAtX, OH, specPlot, wavePlot, Y1_TOP, Y2_TOP } from './plot';
+import { BH, bodyPlot, fAtX, Y1_TOP, Y2_TOP } from './plot';
 import { accents, dynamics, finger, PIECES, type Piece, type PieceData, parts, pieceOf } from './score';
 import {
   betaOf,
@@ -80,8 +84,6 @@ import {
   fretX,
   MATERIALS,
   matOf,
-  noteHz,
-  noteName,
   type StringSpec,
   setOf,
   stringPhys,

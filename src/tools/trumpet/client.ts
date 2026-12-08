@@ -4,11 +4,13 @@
  * 「吹く」（スペースキー）を押している間だけ吹き、ピストン（J・K・L）と倍音（↑↓）で音を選ぶ。曲は worklet が演奏する
  */
 
+import { specPlot, wavePlot } from '@lib/acoustics/plot';
 import { autoPause } from '@lib/audio/pause';
 import { acoustics, ROOM_OFF_NOTE, reverbSpec, roomOf } from '@lib/audio/reverb';
 import { MidiBox, touchOf } from '@lib/music/midi';
 import { pickSingle } from '@lib/music/midi-file';
 import { MidiFileBox, NO_PART } from '@lib/music/midi-file-box';
+import { noteHz as mtof } from '@lib/music/note';
 import { movePlayStore, outVol, type PlayKey, TEMPO } from '@lib/music/play';
 import { type Line, Transport, tableLine } from '@lib/music/transport';
 import { fmt, fmtR, minus, plain, ro } from '@lib/num/format';
@@ -17,7 +19,6 @@ import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $ } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
-import { specPlot, wavePlot } from '../guitar/plot';
 import { spectra } from '../spectrum/fft';
 import { type Frame, TrumpetAudio } from './audio';
 import { VALVE_LEN } from './bore';
@@ -25,7 +26,7 @@ import { CALIB, RES_DEV } from './calib';
 import { type Cycle, type FigMode, TrumpetFigure } from './figure';
 import { fileSong } from './file';
 import { SCOPE_N } from './frame';
-import { FINGERS, fingering, HIGH, LOW, mtof, nameOf, openNote, semiOf } from './notes';
+import { FINGERS, fingering, HIGH, LOW, nameOf, openNote, semiOf } from './notes';
 import { type BlowKey, DIST, DYNS, dynOf, FLIP, PM, TEMP, VOL0 } from './params';
 import { type Expr, type Performance, performPiece } from './perform';
 import { control, type Manual } from './player';

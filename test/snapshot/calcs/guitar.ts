@@ -6,22 +6,24 @@
  * score.ts の PIECES と chaconne.ts（曲のデータ）、client・neck・plot・params（描画と状態）
  */
 
+import { AIR, etaAir } from '../../../src/lib/acoustics/air';
+import { C, cabs } from '../../../src/lib/acoustics/complex';
+import { panGains } from '../../../src/lib/acoustics/pan';
 import type { FilePart } from '../../../src/lib/music/midi-file';
+import { noteHz, noteName } from '../../../src/lib/music/note';
+import { mulberry32 as rng } from '../../../src/lib/num/rng';
 import {
   admittance,
   BODY_TYPES,
   type Body,
   type BodySpec,
   bodyTypeOf,
-  C,
   CV_H,
-  cabs,
   cvLp,
   F_TOP,
   makeBody,
   pressure,
   R_MIC,
-  rng,
   WOODS,
   woodOf,
   yCv,
@@ -42,7 +44,7 @@ import {
   shapeText,
   voicings,
 } from '../../../src/tools/guitar/chords';
-import { bodyDesc, panGains } from '../../../src/tools/guitar/engine';
+import { bodyDesc } from '../../../src/tools/guitar/engine';
 import { fileNotes, fileRange } from '../../../src/tools/guitar/file';
 import {
   bendRatio,
@@ -73,16 +75,12 @@ import {
   seq,
 } from '../../../src/tools/guitar/score';
 import {
-  AIR,
   betaOf,
-  etaAir,
   etaString,
   f1Of,
   fretX,
   MATERIALS,
   matOf,
-  noteHz,
-  noteName,
   SETS,
   setOf,
   stringPhys,
