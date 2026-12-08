@@ -3,7 +3,8 @@
  * 丸の木と動きは二分ヒープのページに合わせる。字句解析の工程だけ文字と字句の 2 段を描く。
  * 比較の枠は枠ごとのキャンバスに小さく描く
  */
-import { fitFigure, pixelRatio } from '@lib/gfx/canvas';
+import { clearedFigure } from '@lib/algo/fig-canvas';
+import { pixelRatio } from '@lib/gfx/canvas';
 import { cssVars } from '@lib/ui/theme';
 import { type Frame, fmt, type LexFrame, type Node, type StackItem, SYM, type Trace } from './model';
 
@@ -484,7 +485,7 @@ const frameOf = (tr: Trace, stage: Exclude<Stage, 'lex'>, step: number): Frame =
 };
 function sizeCanvas(cv: HTMLCanvasElement, W: number, H: number): CanvasRenderingContext2D | null {
   snapNow = baseSnap;
-  return fitFigure(cv, W, H, pixelRatio(Infinity), () => {
+  return clearedFigure(cv, W, H, pixelRatio(Infinity), () => {
     snapNow = true;
   });
 }

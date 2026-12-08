@@ -3,7 +3,8 @@
  * チェイン法は箱の下に列を伸ばし、カッコウ・ハッシュ法は表を 2 つ、入れた順を保つ辞書は番号の表と項目の列を描く。
  * 図の高さは記録の中の最大の表で決め、拡張で表が 2 倍になっても枠の高さは変えない
  */
-import { fitFigure, pixelRatio } from '@lib/gfx/canvas';
+import { clearedFigure } from '@lib/algo/fig-canvas';
+import { pixelRatio } from '@lib/gfx/canvas';
 import { cssVars } from '@lib/ui/theme';
 import { type Addr, type Frame, inspect, meaningOf, type Shape, TOMB, type Trace } from './model';
 
@@ -484,7 +485,7 @@ function drawOne(g: CanvasRenderingContext2D, c: Cell, f: Frame, W: number, H: n
 /** キャンバスの大きさを合わせて消す。大きさが変わったら動きを飛ばす */
 function sizeCanvas(cv: HTMLCanvasElement, W: number, H: number): CanvasRenderingContext2D | null {
   snapNow = baseSnap;
-  return fitFigure(cv, W, H, pixelRatio(Infinity), () => {
+  return clearedFigure(cv, W, H, pixelRatio(Infinity), () => {
     snapNow = true;
   });
 }

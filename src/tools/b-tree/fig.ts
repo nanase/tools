@@ -3,7 +3,8 @@
  * キーは時間をかけて動かす。読み書きしたノードはページの列でも光る。
  * 比較の枠は枠ごとのキャンバスに、小さな木とページの列を描く
  */
-import { fitFigure, pixelRatio } from '@lib/gfx/canvas';
+import { clearedFigure } from '@lib/algo/fig-canvas';
+import { pixelRatio } from '@lib/gfx/canvas';
 import { cssVars } from '@lib/ui/theme';
 import type { Frame, Node, Trace } from './model';
 
@@ -511,7 +512,7 @@ function drawCell(c: Cell, o: DrawOpt): void {
 /** キャンバスの大きさを合わせて消す。大きさが変わったら動きを飛ばす */
 function sizeCanvas(cv: HTMLCanvasElement, W: number, H: number): CanvasRenderingContext2D | null {
   snapNow = baseSnap;
-  return fitFigure(cv, W, H, pixelRatio(Infinity), () => {
+  return clearedFigure(cv, W, H, pixelRatio(Infinity), () => {
     snapNow = true;
   });
 }

@@ -3,7 +3,8 @@
  * 入れるキーと探しているキーは札にして、今比べているノードの上に出す。
  * 比較の枠は枠ごとのキャンバスに小さな木を描く
  */
-import { fitFigure, pixelRatio } from '@lib/gfx/canvas';
+import { clearedFigure } from '@lib/algo/fig-canvas';
+import { pixelRatio } from '@lib/gfx/canvas';
 import { cssVars } from '@lib/ui/theme';
 import { type Frame, inspect, type Shape, type Trace } from './model';
 
@@ -389,7 +390,7 @@ function drawCell(c: Cell, o: DrawOpt): void {
 /** キャンバスの大きさを合わせて消す。大きさが変わったら動きを飛ばす */
 function sizeCanvas(cv: HTMLCanvasElement, W: number, H: number): CanvasRenderingContext2D | null {
   snapNow = baseSnap;
-  return fitFigure(cv, W, H, pixelRatio(Infinity), () => {
+  return clearedFigure(cv, W, H, pixelRatio(Infinity), () => {
     snapNow = true;
   });
 }

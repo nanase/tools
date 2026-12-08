@@ -5,7 +5,7 @@
  * コマ送り（1 秒に 12 回）で描き、カードの図柄と動きの手触りをそろえる
  */
 
-import { pixelRatio } from '@lib/gfx/canvas';
+import { pixelRatio } from '../gfx/canvas';
 import { perfNow } from '../num/clock';
 import { RM } from './motion';
 import { onThemeChange } from './theme';
