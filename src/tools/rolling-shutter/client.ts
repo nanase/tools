@@ -44,15 +44,15 @@ const sub$ = new Choice<Subject>($('#p-sub'), (v) => {
   S.subject = v;
   showRows();
   S.phase = S.play ? 0 : 1;
-  later();
+  frames.start();
 });
 const dir$ = new Choice<'0' | '1'>($('#p-dir'), (v) => {
   S.dir = v === '1' ? 1 : 0;
-  later();
+  frames.start();
 });
 const nb$ = new Choice<string>($('#p-nb'), (v) => {
   S.nb = Number(v);
-  later();
+  frames.start();
 });
 const cam$ = new Choice<string>($('#p-cam'), (v) => {
   const c = CAMS.find((x) => x[0] === v);
@@ -63,13 +63,13 @@ const rev = $('#t-rev');
 rev.addEventListener('click', () => {
   S.rev = rev.getAttribute('aria-pressed') !== 'true';
   rev.setAttribute('aria-pressed', String(S.rev));
-  later();
+  frames.start();
 });
 storeToggle(rev);
 const G = new ParamGroup<Key>(PARAMS, (v) => {
   V = v;
   syncChips();
-  later();
+  frames.start();
 });
 V = G.values();
 S.subject = sub$.value;
@@ -125,7 +125,7 @@ function noGl(): void {
   const m = $('#st-msg');
   m.textContent = 'このブラウザでは WebGL2 が使えないため、像を表示できません。計算結果は使えます';
   m.hidden = false;
-  later();
+  frames.start();
 }
 try {
   const r = new RsRenderer(cv);
@@ -133,7 +133,7 @@ try {
     R = r;
     waiting = false;
     busy.hidden = true;
-    later();
+    frames.start();
   }, noGl);
 } catch {
   noGl();
@@ -147,13 +147,13 @@ function size(): void {
     cv.height = h;
   }
 }
-new ResizeObserver(() => later()).observe(cv);
+new ResizeObserver(() => frames.start()).observe(cv);
 
 new IntersectionObserver(([e]) => {
   visible = e.isIntersecting;
-  if (visible) later();
+  if (visible) frames.start();
 }).observe(cv);
-document.addEventListener('visibilitychange', () => later());
+document.addEventListener('visibilitychange', () => frames.start());
 
 /** 走査 1 回に掛ける実時間 [s]。画面の同じ所が 1 秒に 2 回より速く明暗を変えないように延ばす */
 function scanWall(p: Inputs): number {
@@ -202,9 +202,6 @@ function showMetrics(): void {
 }
 
 /* ---------- 再生 ---------- */
-function later(): void {
-  frames.start();
-}
 function frame(dt: number): boolean {
   const p = inputs();
   const run = S.play && visible && !document.hidden && !waiting;
@@ -239,7 +236,7 @@ function setPlay(on: boolean): void {
   pp.setAttribute('aria-label', on ? '走査の停止' : '走査の再生');
   if (on && S.phase >= 1) S.phase = 0;
   frames.reset();
-  later();
+  frames.start();
 }
 pp.addEventListener('click', () => setPlay(!S.play));
 setPlay(S.play);
@@ -250,7 +247,7 @@ const trk = $('#trk');
 const seek = (x: number) => {
   setPlay(false);
   S.phase = Math.min(1, Math.max(0, x));
-  later();
+  frames.start();
 };
 trk.addEventListener('pointerdown', (e) => {
   trk.setPointerCapture(e.pointerId);
@@ -271,4 +268,4 @@ trk.addEventListener('keydown', (e) => {
   e.preventDefault();
 });
 
-later();
+frames.start();

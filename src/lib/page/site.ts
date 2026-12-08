@@ -290,7 +290,7 @@ function initLogo(): void {
     on = v;
     /* 戻る途中で乗せ直したら、その倍率から続ける */
     if (on) th = Math.asin(-u / A);
-    frames.kick();
+    frames.resume();
   };
   brand.addEventListener('pointerenter', hover(true));
   brand.addEventListener('pointerleave', hover(false));

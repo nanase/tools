@@ -1,6 +1,6 @@
 /**
  * requestAnimationFrame のループと、前のフレームからの経過時間 dt。
- * 手順の再生の時計は step-player.ts、楽器の演奏の予約は lib/music/transport.ts が持つ
+ * 手順の再生の時計は step-player.ts の StepClock が持つ
  */
 import { perfNow } from '../num/clock';
 
@@ -22,7 +22,7 @@ export interface FrameLoop {
   /** 次のフレームを頼む。起点は変えない。頼んであれば何もしない */
   start(): void;
   /** 起点を今にして次のフレームを頼み、true を返す。頼んであれば何もせず false を返す */
-  kick(): boolean;
+  resume(): boolean;
   /** 起点を今にする */
   rebase(): void;
   /** 起点を消し、次の dt を 0 にする */
@@ -35,7 +35,7 @@ export interface FrameLoop {
 export type FrameStep = ((dt: number, now: number) => void) | ((dt: number, now: number) => boolean);
 
 /**
- * 毎フレーム step を呼ぶ。呼んだだけでは回らないので、start() か kick() で始める。
+ * 毎フレーム step を呼ぶ。呼んだだけでは回らないので、start() か resume() で始める。
  * 次を頼むのは step の後なので、step が例外を投げると止まる
  */
 export function frameLoop(step: FrameStep, o: FrameLoopOptions): FrameLoop {
@@ -58,7 +58,7 @@ export function frameLoop(step: FrameStep, o: FrameLoopOptions): FrameLoop {
   return {
     start,
     rebase,
-    kick() {
+    resume() {
       if (raf) return false;
       rebase();
       start();

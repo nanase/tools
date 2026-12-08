@@ -214,7 +214,7 @@ function setRun(on: boolean): void {
   pp.classList.toggle('on', on);
   pp.title = on ? '一時停止' : '再生';
   pp.setAttribute('aria-label', on ? '一時停止' : '再生');
-  if (on) frames.kick();
+  if (on) frames.resume();
 }
 $('#tp-pp').addEventListener('click', () => {
   if (!running && V.pos >= len()) V.pos = 0;

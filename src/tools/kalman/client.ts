@@ -283,7 +283,7 @@ function setRun(on: boolean): void {
   pp.title = on ? '一時停止' : '再生';
   pp.setAttribute('aria-label', on ? '一時停止' : '再生');
   outputs();
-  frames.kick();
+  frames.resume();
 }
 function restart(n: number): void {
   if (!tr) return;
@@ -305,7 +305,7 @@ $('#k-step').addEventListener('click', () => {
   txt('#k-live', PH_TEXT[tr.phase]);
   draw();
   outputs();
-  frames.kick();
+  frames.resume();
 });
 
 /* ---------- 起動 ---------- */

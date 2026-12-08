@@ -314,7 +314,10 @@ function setPlaying(on: boolean): void {
   last = null;
   /* 再生を押した操作の中で、止まっている AudioContext を動かしておく */
   if (on && sndOn) void audioReady();
-  if (on) loop();
+  if (on) {
+    playFrames.cancel();
+    playFrames.resume();
+  }
 }
 
 /* ---------- 段階の時間・計算結果 ---------- */
@@ -511,39 +514,33 @@ awrap.addEventListener('pointerdown', (e) => {
 /* ---------- 再生 ---------- */
 /** 直前に描いた時刻 [s]（音を鳴らす区間の始まり。飛んだあとは null） */
 let last: number | null = null;
-const playFrames = frameLoop(
-  (dt) => {
-    if (!S.playing || !run) return false;
-    const s = L[S.k],
-      len = s.t1 - s.t0;
-    const secs = spdCh.value === 'auto' ? Math.max(1.5, Math.min(4, len * 50)) : len * Number(spdCh.value);
-    let u = S.u + dt / secs;
-    if (u >= 1) {
-      if (S.loop) {
-        u = 0;
-        last = null;
-      } else if (S.k < L.length - 1) {
-        S.k++;
-        u = 0;
-      } else {
-        S.u = 1;
-        sound(s.t1);
-        draw();
-        setPlaying(false);
-        return false;
-      }
+const playFrames = frameLoop(playFrame, { maxDt: 0.05 });
+function playFrame(dt: number): boolean {
+  if (!S.playing || !run) return false;
+  const s = L[S.k],
+    len = s.t1 - s.t0;
+  const secs = spdCh.value === 'auto' ? Math.max(1.5, Math.min(4, len * 50)) : len * Number(spdCh.value);
+  let u = S.u + dt / secs;
+  if (u >= 1) {
+    if (S.loop) {
+      u = 0;
+      last = null;
+    } else if (S.k < L.length - 1) {
+      S.k++;
+      u = 0;
+    } else {
+      S.u = 1;
+      sound(s.t1);
+      draw();
+      setPlaying(false);
+      return false;
     }
-    S.u = u;
-    const cur = L[S.k];
-    sound(cur.t0 + (cur.t1 - cur.t0) * u);
-    draw();
-    return true;
-  },
-  { maxDt: 0.05 },
-);
-function loop(): void {
-  playFrames.cancel();
-  playFrames.kick();
+  }
+  S.u = u;
+  const cur = L[S.k];
+  sound(cur.t0 + (cur.t1 - cur.t0) * u);
+  draw();
+  return true;
 }
 
 /* ---------- 音 ---------- */
@@ -673,23 +670,21 @@ let live: LiveAction | null = null,
   /** 弾いている間に届いた計算の結果 */
   queued: Run | null = null,
   lastLift = 0;
+const liveFrames = frameLoop(liveFrame, { maxDt: 0.05, noNegative: true });
 /* 弾いている間のコマ。live がなくなれば止まる */
-const liveFrames = frameLoop(
-  (dt) => {
-    const a = live;
-    if (!a) return false;
-    /* 1 コマの計算は 10 ms まで。重い端末では実時間より遅く動く */
-    a.advance(dt / Number(keySpd.value), perfNow() + 10);
-    if (a.done) {
-      endLive(a);
-      return false;
-    }
-    /* 押したまま落ち着いて波紋もなければ、描き直さない */
-    if (!a.held || rips.length) drawLive();
-    return true;
-  },
-  { maxDt: 0.05, noNegative: true },
-);
+function liveFrame(dt: number): boolean {
+  const a = live;
+  if (!a) return false;
+  /* 1 コマの計算は 10 ms まで。重い端末では実時間より遅く動く */
+  a.advance(dt / Number(keySpd.value), perfNow() + 10);
+  if (a.done) {
+    endLive(a);
+    return false;
+  }
+  /* 押したまま落ち着いて波紋もなければ、描き直さない */
+  if (!a.held || rips.length) drawLive();
+  return true;
+}
 function pressKey(n: number): void {
   if (!run) return;
   if (S.playing) setPlaying(false);
@@ -722,7 +717,7 @@ function startLive(base: Run): void {
   $('#tp-fill').style.width = '0';
   $('#tp-th').style.left = '0';
   liveFrames.cancel();
-  liveFrames.kick();
+  liveFrames.resume();
 }
 function drawLive(): void {
   const a = live;

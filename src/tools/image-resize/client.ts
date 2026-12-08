@@ -581,7 +581,7 @@ pp.addEventListener('click', () => {
   pp.setAttribute('aria-label', '一時停止');
   if (S.s >= MAX_S) bar.dir = -1;
   if (S.s <= MIN_S) bar.dir = 1;
-  barFrames.kick();
+  barFrames.resume();
 });
 $('#tp-home').addEventListener('click', () => {
   if (bar.playing) barStop();

@@ -250,7 +250,7 @@ export class KbCanvas {
   }
 
   private kick(): void {
-    if (this.mode !== 'str') this.frames.kick();
+    if (this.mode !== 'str') this.frames.resume();
   }
 
   private frame(dt: number): boolean {

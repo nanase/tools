@@ -78,8 +78,8 @@ describe('frameLoop の dt', () => {
   it('起点より前の時刻が届くと負になり、noNegative なら 0 にする', () => {
     const a = recorder({ maxDt: 0.1 });
     const b = recorder({ maxDt: 0.1, noNegative: true });
-    a.loop.kick();
-    b.loop.kick();
+    a.loop.resume();
+    b.loop.resume();
     runFrame(990);
     expect(a.dts).toEqual([-0.01]);
     expect(b.dts).toEqual([0]);
@@ -106,11 +106,11 @@ describe('frameLoop の予約', () => {
     expect(frames.size).toBe(1);
   });
 
-  it('start と kick は、頼んであれば重ねて頼まない', () => {
+  it('start と resume は、頼んであれば重ねて頼まない', () => {
     const { loop } = recorder({ maxDt: 0.1 });
     loop.start();
     loop.start();
-    expect(loop.kick()).toBe(false);
+    expect(loop.resume()).toBe(false);
     expect(frames.size).toBe(1);
   });
 
@@ -127,11 +127,11 @@ describe('frameLoop の予約', () => {
     expect(frames.size).toBe(1);
   });
 
-  it('kick は起点を今にし、頼んである間は起点を変えない', () => {
+  it('resume は起点を今にし、頼んである間は起点を変えない', () => {
     const { loop, dts } = recorder({ maxDt: 1 });
-    expect(loop.kick()).toBe(true);
+    expect(loop.resume()).toBe(true);
     clock = 1500;
-    loop.kick();
+    loop.resume();
     runFrame(1600);
     expect(dts).toEqual([0.6]);
   });
@@ -186,7 +186,7 @@ describe('frameLoop の予約', () => {
     loop.start();
     loop.cancel();
     expect(frames.size).toBe(0);
-    expect(loop.kick()).toBe(true);
+    expect(loop.resume()).toBe(true);
     runFrame(1100);
     expect(dts).toEqual([0.1]);
   });

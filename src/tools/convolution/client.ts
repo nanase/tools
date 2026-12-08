@@ -332,7 +332,7 @@ function setRun(on: boolean): void {
   pp.classList.toggle('on', on);
   pp.title = on ? '一時停止' : '再生';
   pp.setAttribute('aria-label', on ? '一時停止' : '再生');
-  if (on && frames.kick()) acc = 0;
+  if (on && frames.resume()) acc = 0;
 }
 $('#tp-pp').addEventListener('click', () => {
   const [a, b] = F.tr;
