@@ -1,12 +1,12 @@
 /**
  * src/tools/trumpet/calib.ts（音ごと・口の圧力ごとに、音高が合う唇の共振の比と、そのときの音量・重心）を作る。
- * bun scripts/trumpet-calib.ts で実行する（音域を 8 つに分けて並べて計算する。数分かかる）。
+ * bun run data:trumpet-calib で実行する（音域を 8 つに分けて並べて計算する。数分かかる）。
  *
  * 唇の共振 f_L を、鳴らしたい音の周波数の 0.5〜1.12 倍で 0.012 刻みに動かし、口の圧力ごとに 0.32 秒吹いて、
  * マウスピースの圧力の自己相関で鳴った音高を測る。最大の音量から 8 dB 以内の点だけで、音高が平均律と合う比を
  * 直線補間で求める（窓の端の弱い発振を避ける）
  */
-import { spawn, spawnSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { noteHz as mtof } from '../src/lib/music/note';
@@ -14,6 +14,7 @@ import { air, profile, SPEC, VALVE_LEN } from '../src/tools/trumpet/bore';
 import { Trumpet } from '../src/tools/trumpet/instrument';
 import { FINGERS, fingering, HIGH, LOW, openNote } from '../src/tools/trumpet/notes';
 import { boreSteps, inputImpedance } from '../src/tools/trumpet/tmm';
+import { biomeFormat } from './lib/emit';
 
 const FS = 48000;
 /** 測る口の圧力 [kPa] */
@@ -182,6 +183,6 @@ export const RES_DEV: readonly (readonly number[])[] = ${JSON.stringify(dev)};
 `;
   const OUT = new URL('../src/tools/trumpet/calib.ts', import.meta.url);
   writeFileSync(OUT, src);
-  spawnSync(process.execPath, ['x', 'biome', 'format', '--write', fileURLToPath(OUT)], { stdio: 'inherit' });
+  biomeFormat([OUT]);
   console.error('calib.ts:', Object.keys(table).length, 'notes');
 }

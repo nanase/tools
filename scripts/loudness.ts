@@ -9,9 +9,11 @@
  * ヘッドレスの Edge（なければ環境変数 BROWSER のブラウザ）を CDP で動かす。
  * ページの AudioContext の destination の手前に AudioWorklet を挟み、K 特性の二乗平均を 100 ms ごとに集める
  */
-import { cdp, openTab, playScene } from './audio-scene';
+import { openTab, playScene } from './audio-scene';
 import { type Block, tap, tapProcessor } from './audio-tap';
 import { launchHeadless } from './headless';
+import { cdp } from './lib/cdp';
+import { needDevServer } from './lib/cli';
 import { activeRatio, integrated } from './loudness-meter';
 import { SCENES } from './loudness-scenes';
 
@@ -27,8 +29,7 @@ if (bi >= 0) base = args.splice(bi, 2)[1].replace(/\/$/, '');
 const pages = args.length ? args : Object.keys(SCENES);
 for (const p of pages)
   if (!SCENES[p]) throw new Error(`${p} の場面がありません。scripts/loudness-scenes.ts の SCENES に足してください`);
-if (!(await fetch(`${base}/tools/`).catch(() => null))?.ok)
-  throw new Error(`${base}/tools/ が開けません。bun run dev で開発サーバを起動してください`);
+await needDevServer(base);
 
 const { port, close } = launchHeadless('loudness', [
   '--autoplay-policy=no-user-gesture-required',

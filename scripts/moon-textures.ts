@@ -1,7 +1,7 @@
 /**
  * 月のページの模様と高さのテクスチャ（public/moon/color8.jpg・height8.png）を作る。
  *
- *   bun scripts/moon-textures.ts [置き場]
+ *   bun run data:moon-textures [置き場]
  *
  * 置き場（リポジトリの外のディレクトリ。省略すると OS の一時ディレクトリの nanase-tools-moon）に
  * 元の TIFF がなければ NASA SVS からダウンロードする。
@@ -15,11 +15,13 @@
  * - lroc_color_16bit_srgb_4k.tif: LROC WAC の色（uint16 の sRGB、4096×2048、LZW 圧縮）
  * どちらも経度 0° が中央（列 0 が 180°W）、行 0 が 90°N
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { deflateSync, inflateSync } from 'node:zlib';
 import { encode } from '../src/lib/imgfmt/jpeg/encoder';
+import { cacheDir, download } from './lib/cache';
+import { toLinear, toSrgb } from './lib/srgb';
+import { ifdTags } from './lib/tiff';
 
 const SVS = 'https://svs.gsfc.nasa.gov/vis/a000000/a004700/a004720/';
 const HEIGHT = 'ldem_16.tif',
@@ -50,22 +52,7 @@ function tiff(buf: Uint8Array, name: string): Tiff {
   if (bo !== 'II' && bo !== 'MM') throw new Error(`${name}: TIFF ではありません`);
   const le = bo === 'II';
   if (dv.getUint16(2, le) !== 42) throw new Error(`${name}: 版 ${dv.getUint16(2, le)} は扱えません（BigTIFF など）`);
-  const ifd = dv.getUint32(4, le);
-  const tags = new Map<number, number[]>();
-  for (let k = 0, n = dv.getUint16(ifd, le); k < n; k++) {
-    const e = ifd + 2 + k * 12,
-      tag = dv.getUint16(e, le),
-      type = dv.getUint16(e + 2, le),
-      count = dv.getUint32(e + 4, le);
-    // SHORT と LONG だけ読む（ほかの型のタグは使わない）
-    const size = type === 3 ? 2 : type === 4 ? 4 : 0;
-    if (!size) continue;
-    const p = size * count <= 4 ? e + 8 : dv.getUint32(e + 8, le);
-    tags.set(
-      tag,
-      Array.from({ length: count }, (_, i) => (size === 2 ? dv.getUint16(p + i * 2, le) : dv.getUint32(p + i * 4, le))),
-    );
-  }
+  const tags = ifdTags(dv, le);
   const one = (tag: number, def?: number) => {
     const v = tags.get(tag);
     if (v === undefined) {
@@ -296,9 +283,6 @@ function boxWeights(n: number, a: (k: number) => number): { i0: number; w: numbe
   });
 }
 
-const toLinear = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
-const toSrgb = (v: number) => (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055);
-
 /** 16 ビット sRGB の地図を、光の強さ（線形）で箱フィルタにかけて 8 ビット sRGB の RGBA にする */
 function colors(t: Tiff): Uint8Array {
   if (t.w !== 2 * t.h || t.spp !== 3) throw new Error('色の TIFF の大きさが違います');
@@ -337,22 +321,18 @@ function colors(t: Tiff): Uint8Array {
 
 /* ---------- 書き出し ---------- */
 
-async function cached(dir: string, name: string): Promise<Uint8Array> {
-  const path = join(dir, name);
-  if (!existsSync(path)) {
-    console.log(`${SVS}${name} をダウンロード`);
-    const res = await fetch(SVS + name);
-    if (!res.ok) throw new Error(`${name}: HTTP ${res.status}`);
-    writeFileSync(path, new Uint8Array(await res.arrayBuffer()));
-  }
+async function source(dir: string, name: string): Promise<Uint8Array> {
+  const path = await download(SVS + name, join(dir, name), {
+    log: `${SVS}${name} をダウンロード`,
+    fail: (status) => `${name}: HTTP ${status}`,
+  });
   return new Uint8Array(readFileSync(path));
 }
 
-const dir = process.argv[2] ?? join(tmpdir(), 'nanase-tools-moon');
-mkdirSync(dir, { recursive: true });
+const dir = cacheDir('moon');
 mkdirSync(OUT, { recursive: true });
 
-const hgt = heights(tiff(await cached(dir, HEIGHT), HEIGHT));
+const hgt = heights(tiff(await source(dir, HEIGHT), HEIGHT));
 const rgb = new Uint8Array(W * H * 3);
 let lo = Infinity,
   hi = -Infinity;
@@ -389,7 +369,7 @@ for (const [lat, lon] of [
 }
 console.log(`height8.png: ${W}×${H}、${pngBytes.length} バイト`);
 
-const col = colors(tiff(await cached(dir, COLOR), COLOR));
+const col = colors(tiff(await source(dir, COLOR), COLOR));
 const jpg = encode(col, W, H, { q: 85, sub: '420', qt: 'k', huff: 'opt' }).bytes;
 writeFileSync(new URL('color8.jpg', OUT), jpg);
 console.log(`color8.jpg: ${W}×${H}、${jpg.length} バイト`);

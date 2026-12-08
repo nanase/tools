@@ -1,5 +1,5 @@
 /**
- * FMシンセサイザの同梱曲（src/tools/fm-synthesizer/songs/*.mid）を作る。bun scripts/fm-synthesizer-songs.ts で実行する。
+ * FMシンセサイザの同梱曲（src/tools/fm-synthesizer/songs/*.mid）を作る。bun run data:fm-synthesizer-songs で実行する。
  *
  * - fm-groove.mid: このサイトのために作った曲（打楽器入りの 7 パート、ニ短調、♩ = 108、29 小節）。
  *   パッドの 8 つ（キック・スネア・タム・ハイハット・オープン・シンバル・ラテン・小物）がどれも鳴るように打楽器を書く
@@ -7,44 +7,12 @@
  * - kv525.mid: FM音源のページの MIDI（Mutopia の弦楽四重奏、パートごとにチャンネルとプログラムが分かれている）をそのまま写す
  */
 import { copyFileSync, writeFileSync } from 'node:fs';
+import { type Ev, smf, text, u32, vlq } from './lib/smf';
 
 /** scripts/fm-songs/ の曲 */
 const SONG_IDS = ['jazz', 'bossa', 'baroque', 'rock', 'funk', 'techno', 'ballad', 'celtic'];
 
 const DIR = new URL('../src/tools/fm-synthesizer/songs/', import.meta.url);
-const PPQ = 480;
-
-/* ---------- SMF を書く ---------- */
-interface Ev {
-  /** 拍 */
-  b: number;
-  /** 並べる順（同じ拍では小さいほど先） */
-  o: number;
-  bytes: number[];
-}
-const vlq = (v: number): number[] => {
-  const out = [v & 0x7f];
-  for (let x = v >> 7; x > 0; x >>= 7) out.unshift((x & 0x7f) | 0x80);
-  return out;
-};
-const u32 = (v: number) => [(v >>> 24) & 255, (v >>> 16) & 255, (v >>> 8) & 255, v & 255];
-const text = (s: string) => [...new TextEncoder().encode(s)];
-function track(evs: Ev[]): number[] {
-  evs.sort((x, y) => x.b - y.b || x.o - y.o);
-  const out: number[] = [];
-  let t = 0;
-  for (const e of evs) {
-    const tk = Math.round(e.b * PPQ);
-    out.push(...vlq(tk - t), ...e.bytes);
-    t = tk;
-  }
-  out.push(0, 0xff, 0x2f, 0);
-  return [...text('MTrk'), ...u32(out.length), ...out];
-}
-function smf(tracks: Ev[][]): Uint8Array {
-  const head = [...text('MThd'), ...u32(6), 0, 1, 0, tracks.length, PPQ >> 8, PPQ & 255];
-  return new Uint8Array([...head, ...tracks.flatMap(track)]);
-}
 
 /* ---------- 曲 ---------- */
 /** 決まった乱数（ベロシティのゆらぎ） */

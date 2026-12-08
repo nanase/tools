@@ -2,7 +2,7 @@
  * 日食のページの陸地のデータを作る: Natural Earth の陸地（GeoJSON）を、
  * [経度×100, 緯度×100, …] の整数の並び（輪郭ごと）にして public/solar-eclipse/ へ書く。
  *
- *   bun scripts/solar-eclipse-land.ts <ne_110m_land.geojson> <ne_50m_land.geojson>
+ *   bun run data:solar-eclipse-land <ne_110m_land.geojson> <ne_50m_land.geojson>
  *
  * 元データ: Natural Earth 1:110m・1:50m Physical Vectors の Land（パブリックドメイン）
  * https://www.naturalearthdata.com/downloads/
@@ -26,7 +26,7 @@ function rings(file: string): number[][] {
 
 const [f110, f50] = process.argv.slice(2);
 if (!f110 || !f50) {
-  console.error('使い方: bun scripts/solar-eclipse-land.ts <ne_110m_land.geojson> <ne_50m_land.geojson>');
+  console.error('使い方: bun run data:solar-eclipse-land <ne_110m_land.geojson> <ne_50m_land.geojson>');
   process.exit(1);
 }
 writeFileSync('public/solar-eclipse/land110.json', JSON.stringify(rings(f110)));

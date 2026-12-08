@@ -1,15 +1,14 @@
 /**
  * src/tools/trumpet/scores/*.ts（トランペットの物理モデルで演奏する曲の音符）を、同じディレクトリの *.ly から作る。
- * bun scripts/trumpet-scores.ts で実行する。
+ * bun run data:trumpet-scores で実行する。
  *
  * .ly の旋律の声部を scripts/score-ly.ts で直接読む（スラー・トリル・フェルマータ・強弱・スタッカート・アクセント・テヌートを残すため）。
  * 音の高さは実音にする（B♭ 管の記譜で書かれた譜は長 2 度下げる）。反復は演奏順に展開し、装飾音は除く。
  * 時刻と長さは 4 分音符の 1/960 に丸める。小節線は拍子から作る（楽譜の小節線 | とずれれば止める）
  */
-import { spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import { ACCENT, DYNS, HAIRS, STACC, TENUTO, TICKS } from '../src/tools/trumpet/scores/types';
+import { biomeFormat, splitLiteral } from './lib/emit';
 import { type LyNote, type LyOpt, readLy } from './score-ly';
 
 const DIR = new URL('../src/tools/trumpet/scores/', import.meta.url);
@@ -248,18 +247,6 @@ function encode(ns: LyNote[], shift: number): string {
     .join(' ');
 }
 
-/** 長い文字列を、行の長さが 120 字を超えないように分けて連結する式にする */
-function split(s: string, indent: string): string {
-  const parts: string[] = [];
-  for (let i = 0; i < s.length; ) {
-    let j = Math.min(s.length, i + 110);
-    if (j < s.length) j = s.lastIndexOf(' ', j) + 1 || j;
-    parts.push(s.slice(i, j));
-    i = j;
-  }
-  return parts.map((p) => `${indent}'${p}'`).join(' +\n');
-}
-
 for (const s of SRCS) {
   const checks: number[] = [],
     raw = readLy(s.src(), s.voice, checks, 'chain', s.opt).filter((x) => x.d > 0);
@@ -302,7 +289,7 @@ import { decodeVoice, type ScoreNote, TICKS } from './types';
 
 /** 声部の音（${ns.length} 音。形式は types.ts の decodeVoice） */
 const VOICES = [
-${split(encode(ns, s.shift), '  ')},
+${splitLiteral(encode(ns, s.shift), '  ')},
 ];
 
 /** 小節線の時刻（1/960 拍） */
@@ -317,11 +304,4 @@ export const bars = (): number[] => BARS.map((b) => b / TICKS);
       `${nameOf(lo)}（${lo}）〜 ${nameOf(hi)}（${hi}）、楽譜の小節線 ${checks.length}`,
   );
 }
-/* 書いたファイルをリポジトリの書式にそろえる */
-spawnSync(
-  process.execPath,
-  ['x', 'biome', 'format', '--write', ...SRCS.map((s) => fileURLToPath(new URL(`${s.out}.ts`, DIR)))],
-  {
-    stdio: 'inherit',
-  },
-);
+biomeFormat(SRCS.map((s) => new URL(`${s.out}.ts`, DIR)));

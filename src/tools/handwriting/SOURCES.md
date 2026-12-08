@@ -11,7 +11,7 @@
 ## 作り直し
 
 ```sh
-bun run handwriting-data [置き場]
+bun run data:handwriting-data [置き場]
 ```
 
 置き場に元のファイルがなければダウンロードします。zip の展開に unzip（なければ tar）、`.Z` の展開に gzip を使います。

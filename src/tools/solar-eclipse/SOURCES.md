@@ -35,7 +35,7 @@
 地名で観測地を探すためのデータです。[places.json](../../lib/geo/places.json) にあり、[scripts/solar-eclipse-places.ts](../../../scripts/solar-eclipse-places.ts) で作ります。
 
 ```sh
-bun scripts/solar-eclipse-places.ts <P05-22_GML.zip> <000925835.xlsx> <ne_10m_populated_places.zip> <ne_10m_admin_0_countries.zip>
+bun run data:solar-eclipse-places <P05-22_GML.zip> <000925835.xlsx> <ne_10m_populated_places.zip> <ne_10m_admin_0_countries.zip>
 ```
 
 引数は下の出典からダウンロードしたファイルです。展開せずに渡します。

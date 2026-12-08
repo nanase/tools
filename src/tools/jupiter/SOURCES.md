@@ -17,7 +17,7 @@
 Hubble 宇宙望遠鏡の Outer Planet Atmospheres Legacy（OPAL）の全球の地図（色合成の TIFF）から作ります。[scripts/jupiter-maps.ts](../../../scripts/jupiter-maps.ts) で作ります。
 
 ```sh
-bun run jupiter-maps [置き場]
+bun run data:jupiter-maps [置き場]
 ```
 
 置き場は元のファイルを置くリポジトリの外のディレクトリです。ファイルがなければ MAST からダウンロードします。WebP への変換に ImageMagick（`magick`）を使います。
@@ -65,7 +65,7 @@ IMCCE の [VSOP87D.jup](https://ftp.imcce.fr/pub/ephem/planets/vsop87/VSOP87D.ju
 [scripts/jupiter-moons.ts](../../../scripts/jupiter-moons.ts) で作ります。
 
 ```sh
-bun run jupiter-moons [置き場]
+bun run data:jupiter-moons [置き場]
 ```
 
 - 位置: [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/) の木星中心のベクトル（ICRF）

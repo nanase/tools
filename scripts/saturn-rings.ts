@@ -2,7 +2,7 @@
  * 土星のページの模様の帯（public/saturn/s2025a.webp）と環の表（public/saturn/rings.bin）を作る。
  * 画像の読み書きに ImageMagick（magick）を使う。
  *
- *   bun scripts/saturn-rings.ts [置き場]
+ *   bun run data:saturn-rings [置き場]
  *
  * 置き場（リポジトリの外のディレクトリ。省略すると OS の一時ディレクトリの nanase-tools-saturn）に元のファイルがなければ
  * ダウンロードする。出典と許諾は src/tools/saturn/SOURCES.md。
@@ -15,11 +15,12 @@
  * - 色: Cassini の自然色の動径モザイク PIA11142 の中央の行の明るさを、撮影の幾何と τ の単散乱の式で割ったもの
  */
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { R0, R1, RING_N } from '../src/lib/planet/bodies/saturn/rings';
+import { cacheDir, download } from './lib/cache';
+import { toLinear, toSrgb } from './lib/srgb';
 
 const OUT = new URL('../public/saturn/', import.meta.url);
 const OPAL =
@@ -32,19 +33,14 @@ const TINT = [1.12, 0.96, 0.7];
 const MU = Math.sin((10 * Math.PI) / 180);
 const MU0 = Math.sin((4.0 * Math.PI) / 180);
 
-const dir = process.argv[2] ?? join(tmpdir(), 'nanase-tools-saturn');
-mkdirSync(dir, { recursive: true });
+const dir = cacheDir('saturn');
 mkdirSync(OUT, { recursive: true });
 
-async function download(url: string, name: string): Promise<string> {
-  const path = join(dir, name);
-  if (existsSync(path)) return path;
-  console.log(`${name} をダウンロードします`);
-  const r = await fetch(url);
-  if (!r.ok) throw new Error(`${name}: ${r.status}`);
-  writeFileSync(path, new Uint8Array(await r.arrayBuffer()));
-  return path;
-}
+const source = (url: string, name: string) =>
+  download(url, join(dir, name), {
+    log: `${name} をダウンロードします`,
+    fail: (status) => `${name}: ${status}`,
+  });
 
 /** 画像を無圧縮の RGB にして読む */
 function rawRgb(path: string, args: string[], w: number, h: number): Uint8Array {
@@ -59,14 +55,12 @@ const median = (a: number[]): number => {
   const s = [...a].sort((x, y) => x - y);
   return s[s.length >> 1];
 };
-const toLin = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
-const toSrgb = (v: number) => (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055);
 
 /* ---------- 模様の帯 ---------- */
 {
   const W = 1800,
     H = 900;
-  const px = rawRgb(await download(OPAL, 'opal-saturn-2025a.tif'), [], W, H);
+  const px = rawRgb(await source(OPAL, 'opal-saturn-2025a.tif'), [], W, H);
   const band: number[][] = [];
   const ok: boolean[] = [];
   for (let y = 0; y < H; y++) {
@@ -116,7 +110,7 @@ const list = await (await fetch(VIMS)).text();
 const files = [...list.matchAll(/href="(VIMS_[^"]+GAMCRU[^"]+_TAU_10KM\.TAB)"/g)].map((m) => m[1]);
 const bins: number[][] = Array.from({ length: TN }, () => []);
 for (const f of files) {
-  const s = readFileSync(await download(VIMS + f, f), 'utf8');
+  const s = readFileSync(await source(VIMS + f, f), 'utf8');
   for (const l of s.trim().split('\n')) {
     const c = l
       .trim()
@@ -143,12 +137,12 @@ const rows = 40;
 /* 模様の弧の頂点の行（放射の向きと画素の列がそろう） */
 const rowY = 751;
 const pia = rawRgb(
-  await download(PIA, 'PIA11142.jpg'),
+  await source(PIA, 'PIA11142.jpg'),
   ['-crop', `${PW}x${rows}+0+${rowY}`, '+repage', '-resize', `${PW}x1!`],
   PW,
   1,
 );
-const lin = (x: number, c: number) => toLin(pia[Math.round(x) * 3 + c] / 255);
+const lin = (x: number, c: number) => toLinear(pia[Math.round(x) * 3 + c] / 255);
 const scatter = (t: number) => (MU0 / (MU + MU0)) * (1 - Math.exp(-t * (1 / MU + 1 / MU0)));
 
 /**

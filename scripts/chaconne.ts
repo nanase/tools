@@ -1,6 +1,6 @@
 /**
  * src/tools/guitar/chaconne.ts（ギター音響モデルで演奏するシャコンヌの音符と運指）を、
- * src/tools/guitar/chaconne.mid から作る。bun run chaconne で実行する。
+ * src/tools/guitar/chaconne.mid から作る。bun run data:chaconne で実行する。
  *
  * chaconne.mid の音（どのトラック・チャンネルでもよい）の高さ・時刻・長さを使い、弦とフレットは
  * このツールの運指（score.ts の finger、標準の調弦）で付ける。時刻と長さは 4 分音符の 1/480 に丸める（和音をずらして弾く細かい時刻も残す）。

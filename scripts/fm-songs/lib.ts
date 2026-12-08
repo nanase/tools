@@ -4,42 +4,13 @@
  * 時刻はすべて 4 分音符を 1 とする拍で書く
  */
 
-export const PPQ = 480;
+import { type Ev, smf, text, vlq } from '../lib/smf';
 
-/** 出来事 */
-export interface Ev {
-  /** 拍 */
-  b: number;
-  /** 同じ拍での並び（小さいほど先） */
-  o: number;
-  bytes: number[];
-}
-
-const vlq = (v: number): number[] => {
-  const out = [v & 0x7f];
-  for (let x = v >> 7; x > 0; x >>= 7) out.unshift((x & 0x7f) | 0x80);
-  return out;
-};
-const u32 = (v: number) => [(v >>> 24) & 255, (v >>> 16) & 255, (v >>> 8) & 255, v & 255];
-const text = (s: string) => [...new TextEncoder().encode(s)];
 const meta = (b: number, type: number, data: number[]): Ev => ({
   b,
   o: 0,
   bytes: [0xff, type, ...vlq(data.length), ...data],
 });
-
-function track(evs: Ev[]): number[] {
-  const s = [...evs].sort((x, y) => x.b - y.b || x.o - y.o);
-  const out: number[] = [];
-  let t = 0;
-  for (const e of s) {
-    const tk = Math.max(t, Math.round(e.b * PPQ));
-    out.push(...vlq(tk - t), ...e.bytes);
-    t = tk;
-  }
-  out.push(0, 0xff, 0x2f, 0);
-  return [...text('MTrk'), ...u32(out.length), ...out];
-}
 
 /** 決まった乱数（0〜1）。seed ごとに同じ列を返す */
 export function rng(seed: number): () => number {
@@ -165,9 +136,7 @@ export class Song {
   }
   /** SMF（フォーマット 1） */
   bytes(): Uint8Array {
-    const tracks = [this.cond, ...this.parts.map((p) => p.ev)];
-    const head = [...text('MThd'), ...u32(6), 0, 1, 0, tracks.length, PPQ >> 8, PPQ & 255];
-    return new Uint8Array([...head, ...tracks.flatMap(track)]);
+    return smf([this.cond, ...this.parts.map((p) => p.ev)]);
   }
 }
 

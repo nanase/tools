@@ -1,13 +1,12 @@
 /**
- * src/tools/organ/tuned.ts（オルガン音響モデルの、既定の設定で調律した管の値）を作る。bun run organ-tune で実行する。
+ * src/tools/organ/tuned.ts（オルガン音響モデルの、既定の設定で調律した管の値）を作る。bun run data:organ-tune で実行する。
  * すべてのストップ・鍵・列の管を鳴らして周波数を測り、管の長さ（リード管は舌の固有振動数と共鳴管の長さ）を直して、
  * 調律前に対する比と、定常の音の倍音・立ち上がり・実効値を書く。サンプリング周波数 48 kHz、平均律、A4 = 440 Hz
  */
-import { spawnSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import { divOf, OPT0, pipesOf, STOPS } from '../src/tools/organ/stops';
 import { rowOf, voice, windOf } from '../src/tools/organ/voice';
+import { biomeFormat } from './lib/emit';
 
 const OUT = new URL('../src/tools/organ/tuned.ts', import.meta.url),
   FS = 48000;
@@ -51,6 +50,5 @@ const src = `/**
 export const TUNED: Record<string, number[][][]> = ${JSON.stringify(out)};
 `;
 writeFileSync(OUT, src);
-/* 書き方をほかのファイルとそろえる */
-spawnSync(process.execPath, ['x', 'biome', 'format', '--write', fileURLToPath(OUT)], { stdio: 'inherit' });
+biomeFormat([OUT]);
 console.log(`wrote src/tools/organ/tuned.ts（${n} 本、調律の残りの最大 ${worst.toFixed(2)} セント）`);

@@ -2,7 +2,7 @@
  * 固有運動のページの星の表（public/proper-motion/stars.bin）・星座と天の川（public/proper-motion/sky.json）・
  * しくみとカードの図柄で使う星（src/lib/cards/shared/proper-motion-fixed.ts）を作る。
  *
- *   bun scripts/proper-motion.ts [置き場]
+ *   bun run data:proper-motion [置き場]
  *
  * 置き場（リポジトリの外のディレクトリ。省略すると OS の一時ディレクトリの nanase-tools-proper-motion）に元のファイルがなければ
  * ダウンロードする。出典と許諾は src/tools/proper-motion/SOURCES.md。
@@ -11,8 +11,7 @@
  * - 星座線と星座名: d3-celestial の constellations.lines.json と constellations.json。線の頂点は最も近い星に置き換える
  * - 天の川: HYG の 5〜7.3 等の星（Hipparcos が全天で漏れなく拾った暗さ）を銀河座標の 2° の格子で数え、面積で割ってぼかし、対数で 0〜255 に並べる
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import {
@@ -28,6 +27,7 @@ import {
   type SkyJson,
   V_Q,
 } from '../src/tools/proper-motion/format';
+import { cacheDir, download } from './lib/cache';
 
 const HYG = 'https://raw.githubusercontent.com/astronexus/HYG-Database/main/hyg/v3/hyg_v38.csv.gz';
 const D3 = 'https://raw.githubusercontent.com/ofrohn/d3-celestial/master/data/';
@@ -39,20 +39,11 @@ const LIM = 8.0;
 const MW_MAG = [5.0, 7.3] as const;
 const D = Math.PI / 180;
 
-const dir = process.argv[2] ?? join(tmpdir(), 'nanase-tools-proper-motion');
-mkdirSync(dir, { recursive: true });
+const dir = cacheDir('proper-motion');
 mkdirSync(OUT, { recursive: true });
 
-async function download(url: string, name: string): Promise<Buffer> {
-  const path = join(dir, name);
-  if (!existsSync(path)) {
-    console.log('取得', url);
-    const r = await fetch(url);
-    if (!r.ok) throw new Error(`${url}: ${r.status}`);
-    writeFileSync(path, Buffer.from(await r.arrayBuffer()));
-  }
-  return readFileSync(path);
-}
+const source = async (url: string, name: string): Promise<Buffer> =>
+  readFileSync(await download(url, join(dir, name), { log: `取得 ${url}` }));
 
 type V3 = [number, number, number];
 const vec = (ra: number, dec: number): V3 => [
@@ -79,7 +70,7 @@ interface Star {
   bayer: string;
   con: string;
 }
-const csv = gunzipSync(await download(HYG, 'hyg_v38.csv.gz'))
+const csv = gunzipSync(await source(HYG, 'hyg_v38.csv.gz'))
   .toString('utf8')
   .split('\n');
 const head = (csv[0] as string).replace(/"/g, '').split(',');
@@ -147,11 +138,11 @@ interface Feature<G> {
   properties: Record<string, string>;
   geometry: G;
 }
-const consJson = JSON.parse((await download(`${D3}constellations.json`, 'constellations.json')).toString('utf8')) as {
+const consJson = JSON.parse((await source(`${D3}constellations.json`, 'constellations.json')).toString('utf8')) as {
   features: Feature<{ coordinates: number[] }>[];
 };
 const linesJson = JSON.parse(
-  (await download(`${D3}constellations.lines.json`, 'constellations.lines.json')).toString('utf8'),
+  (await source(`${D3}constellations.lines.json`, 'constellations.lines.json')).toString('utf8'),
 ) as { features: Feature<{ coordinates: number[][][] }>[] };
 const CONS: [string, string, number][] = [];
 for (const f of consJson.features)

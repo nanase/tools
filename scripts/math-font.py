@@ -1,7 +1,7 @@
 """
 数式の書体（src/assets/fonts/lm-math-web.woff2）を作る。
 
-    python scripts/math-font.py [元の OTF]
+    bun run data:math-font [元の OTF]
 
 元は CTAN の Latin Modern Math（GUST Font License）。引数を省くと CTAN から取る。
 使う文字の範囲だけに絞り、GUST Font License の頼みに従って書体名を変える。

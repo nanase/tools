@@ -29,20 +29,12 @@
  * 楽器のページ（AUDIO）は偽の AudioContext への呼び出しも記録し、既定の状態で演奏のボタンを押した「演奏」も記録する。
  * ページ名を省くと、揺れの残るページ（UNSTABLE）は記録しない
  */
-import {
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readdirSync,
-  readFileSync,
-  rmSync,
-  statSync,
-  writeFileSync,
-} from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { collect, derive, type Snap } from './behavior-page';
 import { foldForDiff, normalizeHtml } from './dist-normalize';
+import { failUsage, needEmptyDir, takeOpt } from './lib/cli';
 import { allPages, DIST, launchBrowser, openPage, serveDist, type Viewport } from './page-driver';
 import { gitDiff } from './text-diff';
 
@@ -74,21 +66,13 @@ interface State {
 
 /* ---------- 引数 ---------- */
 function usage(msg?: string): never {
-  if (msg) console.error(msg);
-  console.error(
+  failUsage(
     '使い方:\n  bun run behavior save <保存先> [ページ…]\n  bun run behavior <保存先> [ページ…] [--par N] [--lines N] [--out <dir>]',
+    msg,
   );
-  process.exit(2);
 }
 const args = process.argv.slice(2);
-const opt = (k: string) => {
-  const i = args.indexOf(k);
-  if (i < 0) return undefined;
-  const v = args[i + 1];
-  if (v === undefined) usage(`${k} の値がありません`);
-  args.splice(i, 2);
-  return v;
-};
+const opt = (k: string) => takeOpt(args, k, usage);
 const par = Number(opt('--par') ?? 4),
   maxLines = Number(opt('--lines') ?? 40),
   outOpt = opt('--out');
@@ -105,8 +89,7 @@ if (!existsSync(join(DIST, 'index.html'))) usage('dist がありません。先�
 
 let baseStates: Record<string, State[]> = {};
 if (saving) {
-  if (existsSync(dir) && (!statSync(dir).isDirectory() || readdirSync(dir).length > 0))
-    usage(`保存先が空のフォルダではありません: ${dir}`);
+  needEmptyDir(dir, usage);
 } else {
   const f = join(dir, 'states.json');
   if (!existsSync(f)) usage(`記録がありません: ${f}`);

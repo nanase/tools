@@ -1,6 +1,6 @@
 /**
  * src/tools/fm-synth/scores/*.ts（FM 音源で演奏する曲の音符）を、同じディレクトリの *.mid から作る。
- * bun run fm-scores で実行する。
+ * bun run data:fm-scores で実行する。
  *
  * MIDI は Mutopia Project の楽譜を LilyPond で変換したもの。トラックは譜表（弦楽四重奏はパート）ごとで、上から h = 0, 1 …
  * にする。どのパートもページの同じ音色で弾くので、同じ時刻・同じ高さの音はパートが違っても 1 つにまとめる。

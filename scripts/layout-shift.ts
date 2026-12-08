@@ -16,6 +16,8 @@
  */
 import { readdirSync } from 'node:fs';
 import { launchHeadless } from './headless';
+import { cdp, openSocket, sleep } from './lib/cdp';
+import { needDevServer } from './lib/cli';
 
 type Trig = 'idle' | 'play' | 'num' | 'sel' | 'btn';
 interface Rec {
@@ -234,8 +236,7 @@ const all = readdirSync(new URL('../src/pages/', import.meta.url))
   .map((f) => f.slice(0, -6));
 const pages = args.length ? args : all;
 for (const p of pages) if (!all.includes(p)) throw new Error(`${p} というページはありません`);
-if (!(await fetch(`${base}/tools/`).catch(() => null))?.ok)
-  throw new Error(`${base}/tools/ が開けません。bun run dev で開発サーバを起動してください`);
+await needDevServer(base);
 
 /* ---------- ブラウザ ---------- */
 const { port, close } = launchHeadless('shift', [
@@ -243,36 +244,12 @@ const { port, close } = launchHeadless('shift', [
   '--disable-background-timer-throttling',
   '--disable-renderer-backgrounding',
 ]);
-const sleep = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
-
-async function cdp(): Promise<{ webSocketDebuggerUrl: string }> {
-  for (let i = 0; i < 100; i++) {
-    const r = await fetch(`http://127.0.0.1:${port}/json/version`).catch(() => null);
-    if (r?.ok) return r.json();
-    await sleep(200);
-  }
-  throw new Error('ブラウザに CDP でつながりません');
-}
-
 async function openTab(width: number) {
-  const t = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: 'PUT' })).json();
-  const ws = new WebSocket(t.webSocketDebuggerUrl);
-  await new Promise((ok) => {
-    ws.onopen = ok;
+  const { ws, send } = await openSocket(port, {
+    onMessage: (m, send) => {
+      if (m.method === 'Page.javascriptDialogOpening') void send('Page.handleJavaScriptDialog', { accept: false });
+    },
   });
-  let id = 0;
-  const wait = new Map<number, (m: { result?: { result?: { value?: unknown } } }) => void>();
-  ws.onmessage = (e) => {
-    const m = JSON.parse(String(e.data));
-    if (m.method === 'Page.javascriptDialogOpening') void send('Page.handleJavaScriptDialog', { accept: false });
-    wait.get(m.id)?.(m);
-    wait.delete(m.id);
-  };
-  const send = (method: string, params: object = {}) =>
-    new Promise<{ result?: { result?: { value?: unknown } } }>((ok) => {
-      wait.set(++id, ok);
-      ws.send(JSON.stringify({ id, method, params }));
-    });
   const run = async <T>(expr: string): Promise<T> =>
     (await send('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true })).result?.result
       ?.value as T;
@@ -326,7 +303,7 @@ async function audit(tab: Awaited<ReturnType<typeof openTab>>, page: string): Pr
 }
 
 /* ---------- 調べる ---------- */
-await cdp();
+await cdp(port);
 const PAR = Math.min(4, pages.length * widths.length);
 const queue = widths.flatMap((w) => pages.map((p) => [p, w] as const));
 let bad = 0;
