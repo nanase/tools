@@ -2,8 +2,7 @@
 
 /* 衛星の色: 明暗でも見分けられるよう、明るさをずらす */
 :root{--pn-m1:#a77700;--pn-m2:#2a7aa6;--pn-m3:#8459b3;--pn-m4:#36864a;--pn-m5:#c4572b;--pn-m6:#b07420;--pn-m7:#687784;--pn-m8:#a8436f;--pn-grs:#c4572b}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--pn-m1:#e8b52e;--pn-m2:#5fb3e0;--pn-m3:#b394e0;--pn-m4:#6cc37d;--pn-m5:#ee8458;--pn-m6:#f0a94e;--pn-m7:#a9b6c0;--pn-m8:#e07aa8;--pn-grs:#ee8458}}
-:root[data-theme=dark]{--pn-m1:#e8b52e;--pn-m2:#5fb3e0;--pn-m3:#b394e0;--pn-m4:#6cc37d;--pn-m5:#ee8458;--pn-m6:#f0a94e;--pn-m7:#a9b6c0;--pn-m8:#e07aa8;--pn-grs:#ee8458}
+@media (--dark){:root{--pn-m1:#e8b52e;--pn-m2:#5fb3e0;--pn-m3:#b394e0;--pn-m4:#6cc37d;--pn-m5:#ee8458;--pn-m6:#f0a94e;--pn-m7:#a9b6c0;--pn-m8:#e07aa8;--pn-grs:#ee8458}}
 .pn-k1{stroke:var(--pn-m1);color:var(--pn-m1)}.pn-k2{stroke:var(--pn-m2);color:var(--pn-m2)}.pn-k3{stroke:var(--pn-m3);color:var(--pn-m3)}.pn-k4{stroke:var(--pn-m4);color:var(--pn-m4)}
 .pn-k5{stroke:var(--pn-m5);color:var(--pn-m5)}.pn-k6{stroke:var(--pn-m6);color:var(--pn-m6)}.pn-k7{stroke:var(--pn-m7);color:var(--pn-m7)}.pn-k8{stroke:var(--pn-m8);color:var(--pn-m8)}
 .pn-f1{fill:var(--pn-m1)}.pn-f2{fill:var(--pn-m2)}.pn-f3{fill:var(--pn-m3)}.pn-f4{fill:var(--pn-m4)}.pn-f5{fill:var(--pn-m5)}.pn-f6{fill:var(--pn-m6)}.pn-f7{fill:var(--pn-m7)}.pn-f8{fill:var(--pn-m8)}

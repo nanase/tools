@@ -1,8 +1,7 @@
 /* 潮の満ち引きのページだけのスタイル */
 /* 海・陸・宇宙・月・太陽・満潮と干潮の色 */
 :root{--td-sea:#3d84c6;--td-land:#b7ad86;--td-land-ink:#3b3626;--td-space:#1d2536;--td-moon:#e9e3c6;--td-moon-dark:#4a4f57;--td-sun:#f2b630;--td-hi:#d9480f;--td-lo:#2a64b0}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--td-sea:#2f6fae;--td-land:#6b6450;--td-land-ink:#e6e8e4;--td-space:#070a12;--td-hi:#ff8a4c;--td-lo:#80acee}}
-:root[data-theme="dark"]{--td-sea:#2f6fae;--td-land:#6b6450;--td-land-ink:#e6e8e4;--td-space:#070a12;--td-hi:#ff8a4c;--td-lo:#80acee}
+@media (--dark){:root{--td-sea:#2f6fae;--td-land:#6b6450;--td-land-ink:#e6e8e4;--td-space:#070a12;--td-hi:#ff8a4c;--td-lo:#80acee}}
 
 /* 今日の潮 */
 .td-today{display:flex;flex-wrap:wrap;align-items:center;gap:10px 26px}

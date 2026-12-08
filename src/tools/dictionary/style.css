@@ -4,8 +4,7 @@
  * キーの札は二分ヒープの格納済みと同じ薄い灰。--dc-on-* は塗りの上の文字の色
  */
 :root{--dc-ok:#1d8a45;--dc-done:#3fb36b;--dc-wait:#7d877f;--dc-cmp:#0a6e8a;--dc-mov:#c27e00;--dc-bar:#b9c0ba;--dc-line:#8a948d;--dc-on-bar:#15191c;--dc-on-cmp:#fff;--dc-on-mov:#15191c;--dc-on-done:#15191c}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--dc-ok:#49d17f;--dc-done:#49d17f;--dc-wait:#aab3b8;--dc-cmp:#52c4dd;--dc-mov:#f2c230;--dc-bar:#aab3b8;--dc-line:#5d6a72;--dc-on-bar:#08090a;--dc-on-cmp:#08090a;--dc-on-mov:#08090a;--dc-on-done:#08090a}}
-:root[data-theme="dark"]{--dc-ok:#49d17f;--dc-done:#49d17f;--dc-wait:#aab3b8;--dc-cmp:#52c4dd;--dc-mov:#f2c230;--dc-bar:#aab3b8;--dc-line:#5d6a72;--dc-on-bar:#08090a;--dc-on-cmp:#08090a;--dc-on-mov:#08090a;--dc-on-done:#08090a}
+@media (--dark){:root{--dc-ok:#49d17f;--dc-done:#49d17f;--dc-wait:#aab3b8;--dc-cmp:#52c4dd;--dc-mov:#f2c230;--dc-bar:#aab3b8;--dc-line:#5d6a72;--dc-on-bar:#08090a;--dc-on-cmp:#08090a;--dc-on-mov:#08090a;--dc-on-done:#08090a}}
 
 /* 枠の並び。スマホは図 → 表 → 操作 → データ構造 → データ → 計算結果 → 音。PC は図の下に 2 列 */
 #dc .a-fig{order:1}#dc .a-mat{order:2}#dc .a-cmp{order:2}#dc .col{order:3}#dc .a-ops{order:3}#dc .a-str{order:4}#dc .a-data{order:5}#dc .a-out{order:7}#dc .a-snd{order:8}#dc .a-thy{order:9}

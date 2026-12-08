@@ -7,8 +7,7 @@
 
 /* 回路図の色: --xo-v0 は 0 V、--xo-v1 は 5 V（灰 → 黄緑、555 と同じ）。--xo-pt は電流の粒。--xo-s0〜3 は発振する範囲の状態 */
 :root{--xo-v0:#a3abb1;--xo-v1:#5d9e00;--xo-pt:#ffcc00;--xo-ptk:#5a4300;--xo-s0:#c3c8c1;--xo-s1:#e3b23c;--xo-s2:#6aab3f;--xo-s3:#d2505a;--xo-cau:#a86a00;--xo-fill:color-mix(in srgb,var(--ch1) 22%,transparent)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--xo-v0:#566069;--xo-v1:#a8e04a;--xo-pt:#ffd84a;--xo-ptk:#1d1600;--xo-s0:#3a4247;--xo-s1:#a87d22;--xo-s2:#3f7d2c;--xo-s3:#a8333d;--xo-cau:#f0b040}}
-:root[data-theme="dark"]{--xo-v0:#566069;--xo-v1:#a8e04a;--xo-pt:#ffd84a;--xo-ptk:#1d1600;--xo-s0:#3a4247;--xo-s1:#a87d22;--xo-s2:#3f7d2c;--xo-s3:#a8333d;--xo-cau:#f0b040}
+@media (--dark){:root{--xo-v0:#566069;--xo-v1:#a8e04a;--xo-pt:#ffd84a;--xo-ptk:#1d1600;--xo-s0:#3a4247;--xo-s1:#a87d22;--xo-s2:#3f7d2c;--xo-s3:#a8333d;--xo-cau:#f0b040}}
 
 /* 水晶の選択 */
 .xo-pick{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:0 0 8px}

@@ -1,7 +1,6 @@
 /* PCM のページだけのスタイル（共通は src/styles/site.css）。誤差の紫はこのページの色 */
 :root{--pcm-e:#a03c8c}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pcm-e:#e58ad6}}
-:root[data-theme="dark"]{--pcm-e:#e58ad6}
+@media (--dark){:root{--pcm-e:#e58ad6}}
 
 /* 枠の並び: PC は左に標本化・量子化、右に設定・試聴。その下にしくみ → 式。右の列は波形を見ながら操作できるよう画面に留める */
 .pcm-main{display:contents}

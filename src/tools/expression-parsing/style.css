@@ -1,7 +1,6 @@
 /* 式の構文解析のページだけのスタイル（共通は src/styles/site.css）。図の色の値は二分ヒープと同じ */
 :root{--ep-done:#3fb36b;--ep-cmp:#0a6e8a;--ep-mov:#c27e00;--ep-mov-t:#8a5c00;--ep-node:#e4e7e1;--ep-line:#8a948d;--ep-on-mov:#15191c;--ep-on-cmp:#fff;--ep-on-done:#15191c;--ep-ok:#1d8a45;--ep-sym:#b9a3ea}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ep-done:#49d17f;--ep-cmp:#52c4dd;--ep-mov:#f2c230;--ep-mov-t:#f2c230;--ep-node:#262e33;--ep-line:#5d6a72;--ep-on-mov:#08090a;--ep-on-cmp:#08090a;--ep-on-done:#08090a;--ep-ok:#49d17f;--ep-sym:#5b4590}}
-:root[data-theme="dark"]{--ep-sym:#5b4590;--ep-done:#49d17f;--ep-cmp:#52c4dd;--ep-mov:#f2c230;--ep-mov-t:#f2c230;--ep-node:#262e33;--ep-line:#5d6a72;--ep-on-mov:#08090a;--ep-on-cmp:#08090a;--ep-on-done:#08090a;--ep-ok:#49d17f}
+@media (--dark){:root{--ep-done:#49d17f;--ep-cmp:#52c4dd;--ep-mov:#f2c230;--ep-mov-t:#f2c230;--ep-node:#262e33;--ep-line:#5d6a72;--ep-on-mov:#08090a;--ep-on-cmp:#08090a;--ep-on-done:#08090a;--ep-ok:#49d17f;--ep-sym:#5b4590}}
 
 /* 枠の並び。スマホは図 → 表 → 式 → 手法 → 決まり → 計算結果 → 音。PC は図の下に 2 列 */
 #ep .a-fig{order:1}#ep .a-mat{order:2}#ep .a-cmp{order:2}#ep .col{order:3}#ep .a-expr{order:3}#ep .a-met{order:4}#ep .a-rule{order:5}#ep .a-out{order:6}#ep .a-snd{order:7}#ep .a-thy{order:8}

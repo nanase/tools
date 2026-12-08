@@ -17,8 +17,7 @@
 @media (max-width:620px){.vv-drive{grid-template-columns:90px minmax(0,1fr)}}
 /* 加速は緑、ブレーキは赤。ふだんは文字に少し色が付くだけで、乗せる・押す・今の段で強くなる */
 .vv-lev{display:grid;gap:3px;--vv-go:#1a7d47;--vv-br:#c42b2b}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .vv-lev{--vv-go:#4cc98a;--vv-br:#ff7f7a}}
-:root[data-theme="dark"] .vv-lev{--vv-go:#4cc98a;--vv-br:#ff7f7a}
+@media (--dark){.vv-lev{--vv-go:#4cc98a;--vv-br:#ff7f7a}}
 .vv-lev button{--c:var(--ink);height:30px;padding:0 6px;border:1px solid var(--line-2);border-radius:4px;background:var(--inset);color:color-mix(in srgb,var(--c) 45%,var(--ink-2));font:500 12.5px/1 var(--sans);cursor:pointer}
 .vv-lev button.p{--c:var(--vv-go)}
 .vv-lev button.b{--c:var(--vv-br)}

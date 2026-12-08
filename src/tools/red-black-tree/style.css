@@ -5,8 +5,7 @@
  * --rb-on-* は塗りの上の文字の色
  */
 :root{--rb-ok:#1d8a45;--rb-done:#3fb36b;--rb-wait:#7d877f;--rb-cmp:#0a6e8a;--rb-mov:#c27e00;--rb-node:#e4e7e1;--rb-line:#8a948d;--rb-on-mov:#15191c;--rb-on-done:#15191c;--rb-red:#d0342c;--rb-blk:#1c2226;--rb-blk-line:#1c2226;--rb-on-red:#fff;--rb-on-blk:#fff}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--rb-ok:#49d17f;--rb-done:#49d17f;--rb-wait:#aab3b8;--rb-cmp:#52c4dd;--rb-mov:#f2c230;--rb-node:#262e33;--rb-line:#5d6a72;--rb-on-mov:#08090a;--rb-on-done:#08090a;--rb-red:#e5483f;--rb-blk:#2a3236;--rb-blk-line:#aab3b8;--rb-on-red:#fff;--rb-on-blk:#e6e8e4}}
-:root[data-theme="dark"]{--rb-ok:#49d17f;--rb-done:#49d17f;--rb-wait:#aab3b8;--rb-cmp:#52c4dd;--rb-mov:#f2c230;--rb-node:#262e33;--rb-line:#5d6a72;--rb-on-mov:#08090a;--rb-on-done:#08090a;--rb-red:#e5483f;--rb-blk:#2a3236;--rb-blk-line:#aab3b8;--rb-on-red:#fff;--rb-on-blk:#e6e8e4}
+@media (--dark){:root{--rb-ok:#49d17f;--rb-done:#49d17f;--rb-wait:#aab3b8;--rb-cmp:#52c4dd;--rb-mov:#f2c230;--rb-node:#262e33;--rb-line:#5d6a72;--rb-on-mov:#08090a;--rb-on-done:#08090a;--rb-red:#e5483f;--rb-blk:#2a3236;--rb-blk-line:#aab3b8;--rb-on-red:#fff;--rb-on-blk:#e6e8e4}}
 
 /* 枠の並び。スマホは図 → 表 → 操作 → データ構造 → データ → 計算結果 → 音。PC は図の下に 2 列 */
 #rb .a-fig{order:1}#rb .a-mat{order:2}#rb .a-cmp{order:2}#rb .col{order:3}#rb .a-ops{order:3}#rb .a-str{order:4}#rb .a-data{order:5}#rb .a-out{order:7}#rb .a-snd{order:8}#rb .a-thy{order:9}

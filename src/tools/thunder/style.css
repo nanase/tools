@@ -12,8 +12,7 @@
 
 /* 反射の色（届く量の図） */
 .tgrid{--th-echo:#7b61c9}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tgrid{--th-echo:#a991f0}}
-:root[data-theme="dark"] .tgrid{--th-echo:#a991f0}
+@media (--dark){.tgrid{--th-echo:#a991f0}}
 /* 断面は見やすさのため、ライトのテーマでも夜の色で描く（凡例の印も合わせる）。
    色: 空・雲・地面・山・光った瞬間・反射・家の壁と屋根と、文字・目盛り・届く時刻・聞き手はサイトの夜の色 */
 .th-dk{--th-sky:#0e1418;--th-cloud:#252c32;--th-earth:#2a2620;--th-hill:#4a4236;--th-flash:#dfe8ff;--th-echo:#a991f0;--th-wall:#6b6151;--th-roof:#9a6f57;

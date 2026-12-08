@@ -4,10 +4,8 @@
  */
 .lap{--lap-fill2:#d5e8ee;--lap-hatch:#c9cfc6;
   --lap-b0:#f3f1e6;--lap-b1:#efe2c2;--lap-b2:#ebcb95;--lap-b3:#e5a96a;--lap-b4:#d97f44;--lap-b5:#c4582a;--lap-b6:#a33a1a}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .lap{--lap-fill2:#10262d;--lap-hatch:#3a4248;
+@media (--dark){.lap{--lap-fill2:#10262d;--lap-hatch:#3a4248;
   --lap-b0:#171b1c;--lap-b1:#3a2f16;--lap-b2:#6a4616;--lap-b3:#9c5c18;--lap-b4:#d0721e;--lap-b5:#f09442;--lap-b6:#ffc47a}}
-:root[data-theme="dark"] .lap{--lap-fill2:#10262d;--lap-hatch:#3a4248;
-  --lap-b0:#171b1c;--lap-b1:#3a2f16;--lap-b2:#6a4616;--lap-b3:#9c5c18;--lap-b4:#d0721e;--lap-b5:#f09442;--lap-b6:#ffc47a}
 
 /* 1 問ずつではページの高さが画面に近くなりやすい。スクロールバーの出入りで幅が変わると、図の高さが変わってまたバーが出入りし、
    描き直す前に消え続ける。バーの場所をいつも取って幅を変えない */

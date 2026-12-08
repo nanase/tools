@@ -10,8 +10,7 @@
 
 /* 回路図の色: --t5-v0 は 0 V、--t5-v1 は VCC（灰 → 黄緑）。--t5-pt は電流の粒、--t5-led は点いた LED */
 :root{--t5-v0:#a3abb1;--t5-v1:#5d9e00;--t5-pt:#ffcc00;--t5-ptk:#5a4300;--t5-led:#f0452a}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--t5-v0:#566069;--t5-v1:#a8e04a;--t5-pt:#ffd84a;--t5-ptk:#1d1600;--t5-led:#ff5a3c}}
-:root[data-theme="dark"]{--t5-v0:#566069;--t5-v1:#a8e04a;--t5-pt:#ffd84a;--t5-ptk:#1d1600;--t5-led:#ff5a3c}
+@media (--dark){:root{--t5-v0:#566069;--t5-v1:#a8e04a;--t5-pt:#ffd84a;--t5-ptk:#1d1600;--t5-led:#ff5a3c}}
 
 .t5-sch{max-width:600px;user-select:none;-webkit-user-select:none;touch-action:pinch-zoom}
 .t5-w{fill:none;stroke:var(--t5-v0);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}

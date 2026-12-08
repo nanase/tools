@@ -4,8 +4,7 @@
  * 青・橙・桃は標本化定理のページと同じ組（明暗それぞれの地で確かめた色）
  */
 :root{--os-g:#1f63c9;--os-r:#c96a00;--os-a:#c2185b;--os-i:#8d968f;--os-k:#48505a}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--os-g:#4a93e6;--os-r:#cc7a0c;--os-a:#e2558e;--os-i:#6c7a82;--os-k:#c9cfd3}}
-:root[data-theme="dark"]{--os-g:#4a93e6;--os-r:#cc7a0c;--os-a:#e2558e;--os-i:#6c7a82;--os-k:#c9cfd3}
+@media (--dark){:root{--os-g:#4a93e6;--os-r:#cc7a0c;--os-a:#e2558e;--os-i:#6c7a82;--os-k:#c9cfd3}}
 
 /* 枠の並び: PC は左に図、右に設定と試聴。右の列は図を見ながら操作できるよう画面に留める */
 .os-main{display:contents}

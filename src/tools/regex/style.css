@@ -1,7 +1,6 @@
 /* 正規表現のページだけのスタイル（共通は src/styles/site.css）。図の色の値は二分ヒープ・式の構文解析に合わせる */
 :root{--rx-done:#3fb36b;--rx-cmp:#0a6e8a;--rx-mov:#e0a21a;--rx-node:#e4e7e1;--rx-line:#8a948d;--rx-past:#efdcae;--rx-on-mov:#15191c;--rx-on-cmp:#fff;--rx-on-done:#15191c;--rx-ok:#1d8a45;--rx-g1:#0a6e8a;--rx-g2:#c27e00;--rx-g3:#8a4fc0;--rx-mbg:#cdebd6}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--rx-done:#49d17f;--rx-cmp:#52c4dd;--rx-mov:#f2c230;--rx-node:#262e33;--rx-line:#5d6a72;--rx-past:#4a4126;--rx-on-mov:#08090a;--rx-on-cmp:#08090a;--rx-on-done:#08090a;--rx-ok:#49d17f;--rx-g1:#52c4dd;--rx-g2:#f2c230;--rx-g3:#c69bf0;--rx-mbg:#1d4a2e}}
-:root[data-theme="dark"]{--rx-done:#49d17f;--rx-cmp:#52c4dd;--rx-mov:#f2c230;--rx-node:#262e33;--rx-line:#5d6a72;--rx-past:#4a4126;--rx-on-mov:#08090a;--rx-on-cmp:#08090a;--rx-on-done:#08090a;--rx-ok:#49d17f;--rx-g1:#52c4dd;--rx-g2:#f2c230;--rx-g3:#c69bf0;--rx-mbg:#1d4a2e}
+@media (--dark){:root{--rx-done:#49d17f;--rx-cmp:#52c4dd;--rx-mov:#f2c230;--rx-node:#262e33;--rx-line:#5d6a72;--rx-past:#4a4126;--rx-on-mov:#08090a;--rx-on-cmp:#08090a;--rx-on-done:#08090a;--rx-ok:#49d17f;--rx-g1:#52c4dd;--rx-g2:#f2c230;--rx-g3:#c69bf0;--rx-mbg:#1d4a2e}}
 
 /* 枠の並び。上にパターンと一致、その下に照合の手順。PC は 2 列で、図・表・しくみは幅いっぱい */
 #rx .a-try{order:1}#rx .a-out{order:2}#rx .a-fig{order:3}#rx .a-mat{order:4}#rx .a-cmp{order:4}#rx .a-eng{order:5}#rx .a-res{order:6}#rx .a-how{order:7}#rx .a-thy{order:8}

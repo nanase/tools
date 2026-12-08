@@ -1,7 +1,6 @@
 /* ステートマシンのページ。--sm-on 今の状態とたどった矢印（論理ゲートの 1 の色）・--sm-on-soft その地・--sm-tbg 状態遷移図の地 */
 :root{--sm-on:#d9480f;--sm-on-soft:#fbe3d3;--sm-tbg:#fff;}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--sm-on:#ff8a4c;--sm-on-soft:#4a2a18;--sm-tbg:var(--screen);}}
-:root[data-theme="dark"]{--sm-on:#ff8a4c;--sm-on-soft:#4a2a18;--sm-tbg:var(--screen);}
+@media (--dark){:root{--sm-on:#ff8a4c;--sm-on-soft:#4a2a18;--sm-tbg:var(--screen);}}
 
 /* 並び: PC は左に場面、右に状態遷移図。スマートフォンは場面 → 状態遷移図 */
 .sm-grid{grid-template-areas:"scn" "sd" "how" "thy"}
@@ -65,8 +64,7 @@
 .sm-sd .ss.now .ssr{stroke:var(--sm-on);stroke-width:3;opacity:.3}
 .sm-sd .tmr{fill:none;stroke:var(--sm-on);stroke-width:4;stroke-linecap:round;visibility:hidden}
 .sm-sd .ncl{font:700 13px var(--sans);fill:var(--warn);paint-order:stroke;stroke:var(--sm-tbg);stroke-width:5px;visibility:hidden}
-:root[data-theme="dark"] .sm-sd .ss.now .ssn{fill:#121517}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sm-sd .ss.now .ssn{fill:#121517}}
+@media (--dark){.sm-sd .ss.now .ssn{fill:#121517}}
 :root:not([data-theme="dark"]) .sm-sd .ss:not(.now) .ssc{fill:#fff}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sm-sd .ss:not(.now) .ssc{fill:var(--surface)}}
 .sm-sbar{margin:10px 0 0}
@@ -103,8 +101,7 @@
 .sm-mini .gb{fill:var(--surface);stroke:var(--ink);stroke-width:1.4}
 .sm-mini .hw2{fill:none;stroke:var(--ink-3);stroke-width:1.5}
 .sm-mini .hw2.on{stroke:var(--sm-on)}
-:root[data-theme="dark"] .sm-mini .ht.on{fill:#121517}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sm-mini .ht.on{fill:#121517}}
+@media (--dark){.sm-mini .ht.on{fill:#121517}}
 
 /* 動作原理と式の否定の上線 */
 math .sm-ov{border-top:.065em solid currentColor;padding-top:.1em;margin-inline:.05em}

@@ -1,7 +1,6 @@
 /* MP3 のページだけのスタイル（共通は src/styles/site.css）。閾値を超えた雑音の赤はこのページの色 */
 :root{--mp3-o:#b3123f}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--mp3-o:#ff6f8c}}
-:root[data-theme="dark"]{--mp3-o:#ff6f8c}
+@media (--dark){:root{--mp3-o:#ff6f8c}}
 
 /* 枠の並び: 図と操作 → しくみ → 式 */
 @media (min-width:1000px){

@@ -52,10 +52,9 @@
  * 明るい配色では弦を暗くし、白い縁取りで黒檀の上でも見えるようにする
  */
 .vw{--v-top:color-mix(in srgb,var(--screen-ink) 9%,var(--screen));--v-wood:color-mix(in srgb,var(--screen-ink) 22%,var(--screen));--v-ebony:var(--rail-2);--v-str:#4d555c;--v-str-w:#262c31;--v-str-h:rgb(255 255 255 / .78);--v-hair:#fbfaf6;--v-stick:color-mix(in srgb,var(--screen-ink) 75%,var(--screen));--v-hole:var(--rail);--v-metal:#c9ced2;--v-leather:#4a5055;--v-pearl:#f4f5f1}
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]) .vw{--v-top:var(--surface);--v-wood:color-mix(in srgb,var(--screen-ink) 18%,var(--surface));--v-ebony:#2c3338;--v-str:#a7afb5;--v-str-w:#c3c9cd;--v-str-h:rgb(0 0 0 / .35);--v-hair:#d9dcd6;--v-stick:#7b858c;--v-hole:#000;--v-metal:#9aa3a9;--v-leather:#3a4045;--v-pearl:#d9dcd6}
+@media (--dark){
+  .vw{--v-top:var(--surface);--v-wood:color-mix(in srgb,var(--screen-ink) 18%,var(--surface));--v-ebony:#2c3338;--v-str:#a7afb5;--v-str-w:#c3c9cd;--v-str-h:rgb(0 0 0 / .35);--v-hair:#d9dcd6;--v-stick:#7b858c;--v-hole:#000;--v-metal:#9aa3a9;--v-leather:#3a4045;--v-pearl:#d9dcd6}
 }
-:root[data-theme="dark"] .vw{--v-top:var(--surface);--v-wood:color-mix(in srgb,var(--screen-ink) 18%,var(--surface));--v-ebony:#2c3338;--v-str:#a7afb5;--v-str-w:#c3c9cd;--v-str-h:rgb(0 0 0 / .35);--v-hair:#d9dcd6;--v-stick:#7b858c;--v-hole:#000;--v-metal:#9aa3a9;--v-leather:#3a4045;--v-pearl:#d9dcd6}
 .v-top{fill:var(--v-top);stroke:var(--screen-ink);stroke-width:1.1}
 .v-purf{fill:none;stroke:var(--screen-ink);stroke-width:.7;opacity:.45}
 .v-wood{fill:var(--v-wood);stroke:var(--screen-ink);stroke-width:1}

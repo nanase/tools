@@ -1,8 +1,7 @@
 /* クラスタリングのページだけのスタイル（共通は src/styles/site.css） */
 /* クラスタの色。隣どうしは色覚の型によらず見分けやすい順に並べ、形でも区別する */
 :root{--cl-0:#0a6e8a;--cl-1:#c0640a;--cl-2:#a03c8c;--cl-3:#2e8b2e;--cl-4:#5a55d0;--cl-5:#b3123f;--cl-6:#00907a;--cl-7:#9a6c00;--cl-ok:#1d8a45}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--cl-0:#52c4dd;--cl-1:#ff9d5c;--cl-2:#e58ad6;--cl-3:#6fd46f;--cl-4:#a9a4ff;--cl-5:#ff6f8c;--cl-6:#d8c23a;--cl-7:#3fd0a8;--cl-ok:#49d17f}}
-:root[data-theme="dark"]{--cl-0:#52c4dd;--cl-1:#ff9d5c;--cl-2:#e58ad6;--cl-3:#6fd46f;--cl-4:#a9a4ff;--cl-5:#ff6f8c;--cl-6:#d8c23a;--cl-7:#3fd0a8;--cl-ok:#49d17f}
+@media (--dark){:root{--cl-0:#52c4dd;--cl-1:#ff9d5c;--cl-2:#e58ad6;--cl-3:#6fd46f;--cl-4:#a9a4ff;--cl-5:#ff6f8c;--cl-6:#d8c23a;--cl-7:#3fd0a8;--cl-ok:#49d17f}}
 
 /* 枠の並び。スマホは図 → 手法 → データ → 計算結果 → しくみ。PC は図の下に 2 列。一覧は図だけを出す */
 .a-fig{scroll-margin-top:calc(var(--rail-h) + 20px)}

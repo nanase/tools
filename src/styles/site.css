@@ -44,8 +44,8 @@
   --math:"LM Math Web","Cambria Math","STIX Two Math","Latin Modern Math","Times New Roman",serif;
 }
 /* ===== tokens (dark) ===== */
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){
+@media (--dark){
+  :root{
     color-scheme:dark;
     --bg:#121517;--surface:#1a1e21;--inset:#14171a;--line:#2b3237;--line-2:#48525a;
     --ink:#e6e8e4;--ink-2:#a7afb5;--ink-3:#838c93;
@@ -58,19 +58,6 @@
     --svn:#121517;--svm:#283035;
     --rail:#0a0c0d;--rail-2:#20262a;--focus:#80acee;
   }
-}
-:root[data-theme="dark"]{
-  color-scheme:dark;
-  --bg:#121517;--surface:#1a1e21;--inset:#14171a;--line:#2b3237;--line-2:#48525a;
-  --ink:#e6e8e4;--ink-2:#a7afb5;--ink-3:#838c93;
-  --accent:#ff8a4c;
-  --ch1:#f2c230;--ch2:#52c4dd;--warn:#ff6f8c;--led-off:#3e454a;
-  --screen:#08090a;--grid:#1c2428;--grid-2:#3b474e;--screen-ink:#aab3b8;
-  --ic-red:#e5483f;
-  --sp0:#ff5a4f;--sp1:#ff9a3c;--sp2:#f2d030;--sp3:#5fd06a;--sp4:#4f9bff;--sp5:#a77bff;
-  --wbw:#d9a66a;--wbn:#d6d9d3;--wbc:#8eaedc;
-  --svn:#121517;--svm:#283035;
-  --rail:#0a0c0d;--rail-2:#20262a;--focus:#80acee;
 }
 
 /* ===== base ===== */

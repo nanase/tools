@@ -94,6 +94,9 @@
   - audio-mockup.html の灰色から変えた
 - 初期の配色は CSS の `prefers-color-scheme` だけで決め、JS に頼らない
   - ページを読み込むときにトランジションを走らせない
+- 暗い配色の色は `@media (--dark){…}` の中に 1 回だけ書く
+  - ビルドで、端末の設定の規則（`@media (prefers-color-scheme:dark)`）と固定の規則（`[data-theme="dark"]`）の 2 つに広げる
+  - 書き方と広げ方は [scripts/postcss-dark-theme.ts](../scripts/postcss-dark-theme.ts) の先頭にある
 - ページだけの色に紫を使うときは、明るいテーマで #a03c8c、暗いテーマで #e58ad6 にする
   - 音律とうなりだけは #8a3fb0・#d197ff
 - ページだけの色は [pages/](pages/) の各ページの「色」にある

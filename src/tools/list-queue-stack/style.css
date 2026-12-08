@@ -1,7 +1,6 @@
 /* リスト・キュー・スタックのページだけのスタイル（共通は src/styles/site.css） */
 :root{--ls-ok:#1d8a45}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ls-ok:#49d17f}}
-:root[data-theme="dark"]{--ls-ok:#49d17f}
+@media (--dark){:root{--ls-ok:#49d17f}}
 
 /* 枠の並び。スマホは図 → 表 → 操作 → データ構造 → データ → 計算結果 → 音。PC は図の下に 2 列 */
 #ls .a-fig{order:1}#ls .a-mat{order:2}#ls .col{order:3}#ls .a-ops{order:3}#ls .a-str{order:4}#ls .a-data{order:5}#ls .a-out{order:6}#ls .a-cmp{order:2}#ls .a-snd{order:7}#ls .a-thy{order:8}

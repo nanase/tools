@@ -76,10 +76,9 @@
 /* 指板の図の色。ライトは指板を中間の明るさにして、暗い弦を指板と表板のどちらの上でも見えるようにする */
 .nkw{--nk-top:var(--inset);--nk-head:var(--rail-2);--nk-board:#b4bab0;--nk-fr:#f4f5f1;--nk-fr-o:1;--nk-in:#f4f5f1;--nk-in-o:.9;--nk-nut:var(--surface);--nk-hole:var(--rail);--nk-s:#3b434a;--nk-ny:#4f5860;--nk-wd:#262c31}
 /* ダーク: 指板と表板を表示窓の地より明るくして、穴（暗い）と分ける */
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]) .nkw{--nk-top:var(--surface);--nk-board:var(--rail-2);--nk-fr:var(--rail-ink-2);--nk-fr-o:.8;--nk-in:var(--rail-ink-2);--nk-in-o:.45;--nk-hole:#000;--nk-s:var(--ink-2);--nk-ny:var(--ink-3);--nk-wd:var(--ink-2)}
+@media (--dark){
+  .nkw{--nk-top:var(--surface);--nk-board:var(--rail-2);--nk-fr:var(--rail-ink-2);--nk-fr-o:.8;--nk-in:var(--rail-ink-2);--nk-in-o:.45;--nk-hole:#000;--nk-s:var(--ink-2);--nk-ny:var(--ink-3);--nk-wd:var(--ink-2)}
 }
-:root[data-theme="dark"] .nkw{--nk-top:var(--surface);--nk-board:var(--rail-2);--nk-fr:var(--rail-ink-2);--nk-fr-o:.8;--nk-in:var(--rail-ink-2);--nk-in-o:.45;--nk-hole:#000;--nk-s:var(--ink-2);--nk-ny:var(--ink-3);--nk-wd:var(--ink-2)}
 .neck{display:block;width:100%;min-width:600px;height:auto;touch-action:pan-x pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 .neck:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
 .nk-top{fill:var(--nk-top)}

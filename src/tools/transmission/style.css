@@ -1,7 +1,6 @@
 /* 変速機のページだけのスタイル（共通は src/styles/site.css）。--tm-pow は動力の伝達、--tm-pow-bg はその塗り、--tm-slip は滑走、--tm-fric は摩擦材 */
 :root{--tm-pow:#b8322a;--tm-pow-bg:#f4dcd6;--tm-slip:#9a6c00;--tm-fric:#8a6a4a}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--tm-pow:#ff7a6b;--tm-pow-bg:#3d2220;--tm-slip:#f2c230;--tm-fric:#b8946a}}
-:root[data-theme="dark"]{--tm-pow:#ff7a6b;--tm-pow-bg:#3d2220;--tm-slip:#f2c230;--tm-fric:#b8946a}
+@media (--dark){:root{--tm-pow:#ff7a6b;--tm-pow-bg:#3d2220;--tm-slip:#f2c230;--tm-fric:#b8946a}}
 
 /* 枠の並び: 駆動系（全幅）→ 場面（全幅）→ 運転と回転数（PC は 2 列）→ しくみ → 動作原理と式 */
 .tm-2{display:grid;gap:26px 16px;min-width:0}

@@ -1,7 +1,6 @@
 /* ソートのページだけのスタイル（共通は src/styles/site.css） */
 :root{--so-pv:#a03c8c;--so-ok:#1d8a45;--so-fix:#bcc3b6}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--so-pv:#e58ad6;--so-ok:#49d17f;--so-fix:#e6e8e4}}
-:root[data-theme="dark"]{--so-pv:#e58ad6;--so-ok:#49d17f;--so-fix:#e6e8e4}
+@media (--dark){:root{--so-pv:#e58ad6;--so-ok:#49d17f;--so-fix:#e6e8e4}}
 
 /* 枠の並び。スマホは図 → 表 → アルゴリズム → データ → 計算結果 → 音。
    PC の単独と比較は図の下に 2 列、一覧は図の右に表を置き、左に計算結果と音を積む */

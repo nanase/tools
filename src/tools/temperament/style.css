@@ -54,8 +54,7 @@
 /* ===== 純正の目盛り ===== */
 /* 音の組の色: 1 つ目・2 つ目は信号色、3 つ目はこのページだけの紫。組が 4 つ以上の和音では、選んだ組だけ k0 で、ほかは灰色（g） */
 .tgrid{--tm-c3:#8a3fb0}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tgrid{--tm-c3:#d197ff}}
-:root[data-theme="dark"] .tgrid{--tm-c3:#d197ff}
+@media (--dark){.tgrid{--tm-c3:#d197ff}}
 .lgd{display:flex;flex-wrap:wrap;gap:2px 16px;margin:0 0 8px;font:500 12px/1.6 var(--sans);color:var(--ink-2)}
 .lgd i{display:inline-block;vertical-align:middle;margin-right:6px}
 .lgd .tk{width:2px;height:12px;background:var(--grid-2)}
@@ -122,8 +121,7 @@
 .kbw{margin-top:12px;overflow-x:auto}
 /* 鍵の色はピアノのページと同じ（テーマで少し暗くする）。和音の音は信号色を混ぜ、根音は下端に線 */
 .kb{--kb-w:#f4f5f1;--kb-b:#2a2f33;position:relative;height:118px;min-width:620px}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .kb{--kb-w:#d9dcd6;--kb-b:#15181a}}
-:root[data-theme="dark"] .kb{--kb-w:#d9dcd6;--kb-b:#15181a}
+@media (--dark){.kb{--kb-w:#d9dcd6;--kb-b:#15181a}}
 .kb .w,.kb .b{position:absolute;top:0;border:1px solid var(--line-2);cursor:pointer;font:500 10px/1.2 var(--mono);display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:0 0 4px}
 .kb .w{height:110px;background:var(--kb-w);color:#48505a;border-radius:0 0 4px 4px;z-index:1}
 .kb .b{height:68px;background:var(--kb-b);color:#d9dcd6;border-color:var(--kb-b);border-radius:0 0 3px 3px;z-index:2}

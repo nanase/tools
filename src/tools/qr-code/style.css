@@ -18,12 +18,9 @@
   --q-fmt:#6e5300;--q-fmt-l:#f6e7a8;
   --q-bad:#d1242f;--q-ok:#1a7f37;--q-fix:#1f6feb;
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tgrid{
+@media (--dark){.tgrid{
   --q-head:#d2bdf0;--q-head-l:#3a2856;--q-data:#a9cbf3;--q-data-l:#1d3657;--q-pad:#c4c8c5;--q-pad-l:#33383b;
   --q-ec:#f6be92;--q-ec-l:#4f2f17;--q-fmt:#ecd67d;--q-fmt-l:#463b10;--q-bad:#ff7b84;--q-ok:#5fd27c;--q-fix:#58a6ff}}
-:root[data-theme="dark"] .tgrid{
-  --q-head:#d2bdf0;--q-head-l:#3a2856;--q-data:#a9cbf3;--q-data-l:#1d3657;--q-pad:#c4c8c5;--q-pad-l:#33383b;
-  --q-ec:#f6be92;--q-ec-l:#4f2f17;--q-fmt:#ecd67d;--q-fmt-l:#463b10;--q-bad:#ff7b84;--q-ok:#5fd27c;--q-fix:#58a6ff}
 
 /* ---------- 入力 ---------- */
 .prow.q-txt{grid-template-columns:minmax(0,1fr) 24px;grid-template-areas:"name rst" "val val" "sub sub";row-gap:6px;padding:8px}

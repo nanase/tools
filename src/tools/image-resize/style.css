@@ -1,7 +1,6 @@
 /* 画像の拡大縮小のページ。カーネルの紫はこのページだけの色 */
 :root{--rz-k:#a03c8c}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--rz-k:#e58ad6}}
-:root[data-theme="dark"]{--rz-k:#e58ad6}
+@media (--dark){:root{--rz-k:#e58ad6}}
 
 @media (min-width:760px){
   #rz{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}

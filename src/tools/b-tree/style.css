@@ -4,8 +4,7 @@
  * --bt-on-* は塗りの上の文字の色
  */
 :root{--bt-ok:#1d8a45;--bt-done:#3fb36b;--bt-bar:#b9c0ba;--bt-wait:#7d877f;--bt-cmp:#0a6e8a;--bt-mov:#c27e00;--bt-node:#e4e7e1;--bt-line:#8a948d;--bt-on-mov:#15191c;--bt-on-cmp:#fff;--bt-on-done:#15191c}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bt-ok:#49d17f;--bt-done:#49d17f;--bt-bar:#aab3b8;--bt-wait:#aab3b8;--bt-cmp:#52c4dd;--bt-mov:#f2c230;--bt-node:#262e33;--bt-line:#5d6a72;--bt-on-mov:#08090a;--bt-on-cmp:#08090a;--bt-on-done:#08090a}}
-:root[data-theme="dark"]{--bt-ok:#49d17f;--bt-done:#49d17f;--bt-bar:#aab3b8;--bt-wait:#aab3b8;--bt-cmp:#52c4dd;--bt-mov:#f2c230;--bt-node:#262e33;--bt-line:#5d6a72;--bt-on-mov:#08090a;--bt-on-cmp:#08090a;--bt-on-done:#08090a}
+@media (--dark){:root{--bt-ok:#49d17f;--bt-done:#49d17f;--bt-bar:#aab3b8;--bt-wait:#aab3b8;--bt-cmp:#52c4dd;--bt-mov:#f2c230;--bt-node:#262e33;--bt-line:#5d6a72;--bt-on-mov:#08090a;--bt-on-cmp:#08090a;--bt-on-done:#08090a}}
 
 /* 枠の並び。スマホは図 → 表 → 操作 → データ構造 → データ → 段数 → 計算結果 → 音。PC は図の下に 2 列 */
 #bt .a-fig{order:1}#bt .a-mat{order:2}#bt .a-cmp{order:2}#bt .col{order:3}#bt .a-ops{order:3}#bt .a-str{order:4}#bt .a-data{order:5}#bt .a-lv{order:6}#bt .a-out{order:7}#bt .a-snd{order:8}#bt .a-thy{order:9}

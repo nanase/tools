@@ -1,7 +1,6 @@
 /* 論理ゲートのページ。--lg-on 1 の線とランプ・--lg-on-soft 1 の地・--lg-off 0 の線・--lg-tbg チャートの地・--lg-tgrid チャートの罫線 */
 :root{--lg-on:#d9480f;--lg-on-soft:#fbe3d3;--lg-off:#8d959c;--lg-tbg:#fff;--lg-tgrid:#e4e7e1;--lg-bench:#fff;--lg-rule:#edf0ea;--lg-rule-2:#d9ded6}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--lg-on:#ff8a4c;--lg-on-soft:#4a2a18;--lg-off:#5d666d;--lg-tbg:var(--screen);--lg-tgrid:#1c2428;--lg-bench:transparent;--lg-rule:transparent;--lg-rule-2:transparent}}
-:root[data-theme="dark"]{--lg-on:#ff8a4c;--lg-on-soft:#4a2a18;--lg-off:#5d666d;--lg-tbg:var(--screen);--lg-tgrid:#1c2428;--lg-bench:transparent;--lg-rule:transparent;--lg-rule-2:transparent}
+@media (--dark){:root{--lg-on:#ff8a4c;--lg-on-soft:#4a2a18;--lg-off:#5d666d;--lg-tbg:var(--screen);--lg-tgrid:#1c2428;--lg-bench:transparent;--lg-rule:transparent;--lg-rule-2:transparent}}
 
 /* 並び: PC は回路の右に真理値表、下にタイミングチャートと使われる所。真理値表は回路の枠の高さに合わせて中をスクロール */
 .lg-grid{grid-template-areas:"ckt" "tc" "tt" "use" "how" "thy"}

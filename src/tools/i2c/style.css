@@ -1,7 +1,6 @@
 /* I2C のページ。--i2-m マスタ・--i2-s スレーブ・--i2-m2 2 台目のマスタ・--i2-low Low の線・--i2-on-* 塗りの上の文字 */
 :root{--i2-m:#c2570c;--i2-s:#1f8a4c;--i2-m2:#7a4fc0;--i2-low:#c3c9c2;--i2-on-m:#fff;--i2-on-s:#fff}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--i2-m:#ff9a52;--i2-s:#5fd08a;--i2-m2:#b48cf0;--i2-low:#39424a;--i2-on-m:#1a0d03;--i2-on-s:#06140b}}
-:root[data-theme="dark"]{--i2-m:#ff9a52;--i2-s:#5fd08a;--i2-m2:#b48cf0;--i2-low:#39424a;--i2-on-m:#1a0d03;--i2-on-s:#06140b}
+@media (--dark){:root{--i2-m:#ff9a52;--i2-s:#5fd08a;--i2-m2:#b48cf0;--i2-low:#39424a;--i2-on-m:#1a0d03;--i2-on-s:#06140b}}
 
 .i2-main,.i2-side{display:flex;flex-direction:column;gap:26px;min-width:0}
 @media (min-width:1000px){
