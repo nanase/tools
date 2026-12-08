@@ -6,7 +6,6 @@
 import { type BarShape, SHAPES } from '@lib/algo/bar-shapes';
 import { SortAudio, TONE_MAX } from '@lib/algo/sort-audio';
 import { autoPause } from '@lib/audio/pause';
-import { perfNow } from '@lib/num/clock';
 import { store, stored, storeToggle } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { bigO } from '@lib/ui/big-o';
@@ -14,6 +13,7 @@ import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
+import { bindStepTransport, StepClock } from '@lib/ui/step-player';
 import { type Cell, drawFig, readColors, rowAt } from './fig';
 import {
   barVals,
@@ -69,12 +69,6 @@ let step = 0;
 let hear = 0;
 let booted = false;
 
-let playing = false;
-let acc = 0;
-let last = 0;
-let raf = 0;
-let dirty = false;
-let moving = false;
 let snap = true;
 let animT = 0;
 
@@ -124,15 +118,15 @@ const frameOf = (c: Cell, s = step): Frame => c.trace.frames[Math.min(s, c.trace
 function rebuild(at = 0): void {
   buildCells();
   step = Math.min(at, maxStep());
-  acc = 0;
+  clock.acc = 0;
   snap = true;
   syncReset();
   syncAll();
-  paint();
+  clock.paint();
 }
 /** 手での操作を捨て、今の設定で初めから */
 function startOver(): void {
-  setPlay(false);
+  clock.set(false);
   tokens = baseTokens(patCh.value, n, seed);
   pre = 0;
   manual = false;
@@ -145,35 +139,26 @@ function setRule(key: 'in' | 'out', v: RuleIn | RuleOut): void {
     rules[d.id] = { ...(ruleOf(d) as Rule), [key]: v };
   }
   store('rules', rules);
-  const was = playing;
-  setPlay(false);
+  const was = clock.playing;
+  clock.set(false);
   rebuild(step);
   syncRules();
-  if (was) setPlay(true);
+  if (was) clock.set(true);
 }
 
 /* ---------- 再生 ---------- */
-function setPlay(on: boolean): void {
-  playing = on;
-  const b = $('#tp-pp'),
-    t = on ? '一時停止' : '再生';
-  b.classList.toggle('on', on);
-  b.title = t;
-  b.setAttribute('aria-label', t);
-  if (on) {
-    audio.ready();
-    last = perfNow();
-    kick();
-  }
-  syncStatus();
-}
-function kick(): void {
-  if (!raf) raf = requestAnimationFrame(tick);
-}
-function paint(): void {
-  dirty = true;
-  kick();
-}
+const clock = new StepClock({
+  frame: (dt) => advance(dt),
+  draw: (now) => draw(now),
+  onStart: () => audio.ready(),
+  onChange: () => syncStatus(),
+});
+const bar = bindStepTransport(clock, {
+  total: () => maxStep(),
+  pos: () => step,
+  rate: () => rate,
+  seek: (s, sound) => seekTo(s, sound),
+});
 /** s 手目に鳴らす音（値の列） */
 function tonesAt(s: number): number[] {
   const c = cells[hear],
@@ -183,10 +168,8 @@ function tonesAt(s: number): number[] {
   return [...f.w, ...f.r].map((id) => t.vals[id]);
 }
 function advance(dt: number): void {
-  acc += rate * dt;
-  const k = Math.floor(acc);
+  const k = clock.take(rate, dt);
   if (k <= 0) return;
-  acc -= k;
   const end = maxStep(),
     to = Math.min(end, step + k),
     list: number[] = [],
@@ -194,19 +177,8 @@ function advance(dt: number): void {
   for (let s = step + 1; s <= to; s += stride) list.push(...tonesAt(s));
   step = to;
   audio.play(list, VM, dt, Math.min(0.22, Math.max(0.028, 1.8 / rate)));
-  dirty = true;
-  if (step >= end) setPlay(false);
-}
-function tick(now: number): void {
-  raf = 0;
-  const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
-  last = now;
-  if (playing) advance(dt);
-  if (dirty || moving) {
-    dirty = false;
-    draw(now);
-  }
-  if (playing || moving) kick();
+  clock.dirty = true;
+  if (step >= end) clock.set(false);
 }
 function seekTo(s: number, sound = false): void {
   const to = Math.max(0, Math.min(maxStep(), Math.round(s)));
@@ -217,7 +189,7 @@ function seekTo(s: number, sound = false): void {
     audio.play(tonesAt(step), VM, 0.02, 0.1);
   }
   syncStatus();
-  paint();
+  clock.paint();
 }
 
 /* ---------- 描く ---------- */
@@ -226,7 +198,7 @@ function draw(now: number): void {
   const dt = animT ? Math.min(200, now - animT) : 16,
     tau = Math.max(30, Math.min(450 / rate, 90));
   animT = now;
-  moving = drawFig(cv, cells, {
+  clock.moving = drawFig(cv, cells, {
     cmp: mode === 'cmp',
     hear,
     n,
@@ -235,34 +207,17 @@ function draw(now: number): void {
     k: 1 - Math.exp(-dt / tau),
   });
   snap = false;
-  syncTrack();
+  bar.sync();
   syncResults();
   syncStatus();
   if (mode === 'one') syncOps();
 }
-const mmss = (v: number): string => {
-  const s = Math.floor(v);
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-};
-function syncTrack(): void {
-  const tot = maxStep(),
-    pc = `${((tot ? step / tot : 0) * 100).toFixed(2)}%`,
-    trk = $('#tp-trk');
-  $('#tp-fill').style.width = pc;
-  $('#tp-th').style.left = pc;
-  $('#tp-a').textContent = fmt(step);
-  $('#tp-b').textContent = fmt(tot);
-  $('#tp-t').textContent = tot / rate < 0.1 ? '' : `${mmss(step / rate)} / ${mmss(tot / rate)}`;
-  trk.setAttribute('aria-valuemax', String(tot));
-  trk.setAttribute('aria-valuenow', String(step));
-  trk.setAttribute('aria-valuetext', `${fmt(step)} / ${fmt(tot)} 手順`);
-}
 function syncStatus(): void {
   if (!cells.length) return;
   const end = step >= maxStep(),
-    txt = playing ? '実行中' : end && step > 0 ? '完了' : step > 0 ? '一時停止中' : '',
+    txt = clock.playing ? '実行中' : end && step > 0 ? '完了' : step > 0 ? '一時停止中' : '',
     t = $('#ls-stT');
-  $('#ls-led').className = `led${playing ? ' on' : end && step > 0 ? ' ls-ok' : txt ? ' half' : ''}`;
+  $('#ls-led').className = `led${clock.playing ? ' on' : end && step > 0 ? ' ls-ok' : txt ? ' half' : ''}`;
   if (t.textContent !== txt) t.textContent = txt;
   $('#ls-st').hidden = !txt;
 }
@@ -380,14 +335,14 @@ $('#ls-ops').addEventListener('click', (e) => {
   const f = frameOf(cells[0]);
   tokens = [...tokens.slice(0, f.tok), tr.dataset.k as OpKey];
   manual = true;
-  setPlay(false);
+  clock.set(false);
   const vals = barVals(shape, n, seed),
     d = def(cur),
     first = runTrace(d, { n, vals, tokens, pre, rule: ruleOf(d), seed }).frames.findIndex(
       (x) => x.tok === tokens.length,
     );
   rebuild(Math.max(0, first - 1));
-  setPlay(true);
+  clock.set(true);
 });
 $('#ls-reset').addEventListener('click', startOver);
 $('#ls-reset2').addEventListener('click', startOver);
@@ -409,7 +364,7 @@ function setHear(i: number): void {
     $('.ls-hear', tr).setAttribute('aria-pressed', String(k === i));
     $('.led', tr).classList.toggle('on', k === i);
   });
-  paint();
+  clock.paint();
 }
 $('#ls-rt').addEventListener('click', (e) => {
   const tr = (e.target as Element).closest<HTMLElement>('tr[data-i]');
@@ -446,25 +401,25 @@ $('#ls-str').addEventListener('click', (e) => {
     store('cur', cur);
   }
   lastKey = '';
-  const was = playing && !manual;
+  const was = clock.playing && !manual;
   startOver();
-  if (was) setPlay(true);
+  if (was) clock.set(true);
 });
 $('#ls-shape').addEventListener('click', (e) => {
   const k = (e.target as Element).closest<HTMLElement>('[data-v]')?.dataset.v;
   if (!isShape(k)) return;
   shape = k;
   store('shape', k);
-  const was = playing;
-  setPlay(false);
+  const was = clock.playing;
+  clock.set(false);
   rebuild(0);
-  if (was) setPlay(true);
+  if (was) clock.set(true);
 });
 $('#ls-new').addEventListener('click', () => {
-  const was = playing;
+  const was = clock.playing;
   seed += 7;
   startOver();
-  if (was) setPlay(true);
+  if (was) clock.set(true);
 });
 
 /* ---------- 一覧の表 ---------- */
@@ -481,14 +436,14 @@ function toCompare(): void {
   store('sel', sel);
   rebuild(0);
   figTop();
-  setPlay(true);
+  clock.set(true);
 }
 $('#ls-mx').addEventListener('click', (e) => {
   const t = e.target as Element,
     cell = t.closest<HTMLElement>('.ls-c'),
     row = t.closest<HTMLElement>('.ls-mr'),
     col = t.closest<HTMLElement>('.ls-mh');
-  setPlay(false);
+  clock.set(false);
   if (cell) {
     cur = cell.dataset.a as string;
     lastKey = cell.dataset.k as string;
@@ -496,7 +451,7 @@ $('#ls-mx').addEventListener('click', (e) => {
     showOp(cell.dataset.k as OpKey);
     rebuild(0);
     if (matchMedia('(max-width:999.98px)').matches) figTop();
-    setPlay(true);
+    clock.set(true);
   } else if (row) {
     cur = row.dataset.a as string;
     store('cur', cur);
@@ -514,56 +469,6 @@ $('#ls-mx').addEventListener('click', (e) => {
 });
 
 /* ---------- 再生の操作 ---------- */
-$('#tp-pp').addEventListener('click', () => {
-  if (playing) {
-    setPlay(false);
-    return;
-  }
-  if (step >= maxStep()) seekTo(0);
-  setPlay(true);
-});
-$('#tp-home').addEventListener('click', () => {
-  setPlay(false);
-  seekTo(0);
-});
-$('#tp-step').addEventListener('click', () => {
-  setPlay(false);
-  seekTo(step + 1, true);
-});
-$('#tp-back').addEventListener('click', () => {
-  setPlay(false);
-  seekTo(step - 1, true);
-});
-const trk = $('#tp-trk');
-const trkAt = (e: PointerEvent): number => {
-  const b = trk.getBoundingClientRect();
-  return Math.max(0, Math.min(1, (e.clientX - b.left) / Math.max(1, b.width))) * maxStep();
-};
-trk.addEventListener('pointerdown', (e) => {
-  trk.setPointerCapture(e.pointerId);
-  setPlay(false);
-  seekTo(trkAt(e));
-});
-trk.addEventListener('pointermove', (e) => {
-  if (trk.hasPointerCapture(e.pointerId)) seekTo(trkAt(e));
-});
-trk.addEventListener('keydown', (e) => {
-  const big = Math.max(1, Math.round(maxStep() / 20)),
-    to = {
-      ArrowLeft: step - 1,
-      ArrowDown: step - 1,
-      ArrowRight: step + 1,
-      ArrowUp: step + 1,
-      PageDown: step - big,
-      PageUp: step + big,
-      Home: 0,
-      End: maxStep(),
-    }[e.key];
-  if (to === undefined) return;
-  e.preventDefault();
-  setPlay(false);
-  seekTo(to);
-});
 
 /* ---------- 音 ---------- */
 $('#ls-snd').addEventListener('click', () => {
@@ -573,21 +478,21 @@ $('#ls-snd').addEventListener('click', () => {
 storeToggle($('#ls-snd'));
 
 autoPause(audio, {
-  pause: () => setPlay(false),
-  hidden: () => setPlay(false),
+  pause: () => clock.set(false),
+  hidden: () => clock.set(false),
 });
 
 /* ---------- 起動 ---------- */
 readColors();
 const recolor = () => {
   readColors();
-  paint();
+  clock.paint();
 };
 new MutationObserver(recolor).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolor);
 new ResizeObserver(() => {
   snap = true;
-  paint();
+  clock.paint();
 }).observe(root);
 /* 保存した値を戻したあと（マイクロタスク）に組み立てる */
 queueMicrotask(() => {

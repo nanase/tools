@@ -8,7 +8,6 @@ import type { BarShape } from '@lib/algo/bar-shapes';
 import { SHAPES } from '@lib/algo/bar-shapes';
 import { SortAudio, TONE_MAX } from '@lib/algo/sort-audio';
 import { autoPause } from '@lib/audio/pause';
-import { perfNow } from '@lib/num/clock';
 import { mulberry32 as rng } from '@lib/num/rng';
 import { store, stored, storeToggle } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
@@ -17,6 +16,7 @@ import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
+import { bindStepTransport, StepClock } from '@lib/ui/step-player';
 import { type Cell, drawFig, hitAt, readColors } from './fig';
 import {
   type Avg,
@@ -83,12 +83,6 @@ let hover: number | null = null;
 let hoverText: string | null = null;
 let booted = false;
 
-let playing = false;
-let acc = 0;
-let last = 0;
-let raf = 0;
-let dirty = false;
-let moving = false;
 let snap = true;
 
 function loadSel(v: unknown): string[] {
@@ -173,44 +167,35 @@ function shapeOf(c: Cell, f: Frame): Shape {
 function rebuild(at = 0): void {
   buildCells();
   step = Math.min(at, maxStep());
-  acc = 0;
+  clock.acc = 0;
   snap = true;
   hover = null;
   hoverText = null;
   syncReset();
   syncAll();
-  paint();
+  clock.paint();
 }
 /** 手での操作を捨て、今の設定で初めから。工程はそのまま */
 function startOver(): void {
-  setPlay(false);
+  clock.set(false);
   ops = makeOps(makeKeys(shape, n, seed), seed, methodOf(def(cur)));
   manual = false;
   rebuild(0);
 }
 
 /* ---------- 再生 ---------- */
-function setPlay(on: boolean): void {
-  playing = on;
-  const b = $('#tp-pp'),
-    t = on ? '一時停止' : '再生';
-  b.classList.toggle('on', on);
-  b.title = t;
-  b.setAttribute('aria-label', t);
-  if (on) {
-    audio.ready();
-    last = perfNow();
-    kick();
-  }
-  syncStatus();
-}
-function kick(): void {
-  if (!raf) raf = requestAnimationFrame(tick);
-}
-function paint(): void {
-  dirty = true;
-  kick();
-}
+const clock = new StepClock({
+  frame: (dt) => advance(dt),
+  draw: (now) => draw(now),
+  onStart: () => audio.ready(),
+  onChange: () => syncStatus(),
+});
+const bar = bindStepTransport(clock, {
+  total: () => maxStep(),
+  pos: () => step,
+  rate: () => rate,
+  seek: (s, sound) => seekTo(s, sound),
+});
 /** s 手目に鳴らす音（キーの列） */
 function tonesAt(s: number): number[] {
   const c = cells[hear];
@@ -225,10 +210,8 @@ function tonesAt(s: number): number[] {
 }
 const vmNow = (): number => cells[hear]?.trace.vm ?? 99;
 function advance(dt: number): void {
-  acc += rate * dt;
-  const k = Math.floor(acc);
+  const k = clock.take(rate, dt);
   if (k <= 0) return;
-  acc -= k;
   const end = maxStep(),
     to = Math.min(end, step + k),
     list: number[] = [],
@@ -236,19 +219,8 @@ function advance(dt: number): void {
   for (let s = step + 1; s <= to; s += stride) list.push(...tonesAt(s));
   step = to;
   audio.play(list, vmNow(), dt, Math.min(0.22, Math.max(0.028, 1.8 / rate)));
-  dirty = true;
-  if (step >= end) setPlay(false);
-}
-function tick(now: number): void {
-  raf = 0;
-  const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
-  last = now;
-  if (playing) advance(dt);
-  if (dirty || moving) {
-    dirty = false;
-    draw(now);
-  }
-  if (playing || moving) kick();
+  clock.dirty = true;
+  if (step >= end) clock.set(false);
 }
 function seekTo(s: number, sound = false): void {
   const to = Math.max(0, Math.min(maxStep(), Math.round(s)));
@@ -259,7 +231,7 @@ function seekTo(s: number, sound = false): void {
     audio.play(tonesAt(step), vmNow(), 0.02, 0.1);
   }
   syncStatus();
-  paint();
+  clock.paint();
 }
 
 /* ---------- 描く ---------- */
@@ -267,7 +239,7 @@ function draw(now: number): void {
   if (!cells.length) return;
   const cmp = mode === 'cmp',
     say = hoverText ?? (cmp ? '' : frameOf(cells[0]).say);
-  moving = drawFig(cv, cells, {
+  clock.moving = drawFig(cv, cells, {
     cmp,
     frameOf: (c) => frameOf(c),
     hover,
@@ -278,35 +250,18 @@ function draw(now: number): void {
   });
   snap = false;
   $('#bt-say').textContent = say;
-  syncTrack();
+  bar.sync();
   syncResults();
   syncStatus();
   syncStages();
   if (!cmp) syncOps();
 }
-const mmss = (v: number): string => {
-  const s = Math.floor(v);
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-};
-function syncTrack(): void {
-  const tot = maxStep(),
-    pc = `${((tot ? step / tot : 0) * 100).toFixed(2)}%`,
-    trk = $('#tp-trk');
-  $('#tp-fill').style.width = pc;
-  $('#tp-th').style.left = pc;
-  $('#tp-a').textContent = fmt(step);
-  $('#tp-b').textContent = fmt(tot);
-  $('#tp-t').textContent = tot / rate < 0.1 ? '' : `${mmss(step / rate)} / ${mmss(tot / rate)}`;
-  trk.setAttribute('aria-valuemax', String(tot));
-  trk.setAttribute('aria-valuenow', String(step));
-  trk.setAttribute('aria-valuetext', `${fmt(step)} / ${fmt(tot)} 手順`);
-}
 function syncStatus(): void {
   if (!cells.length) return;
   const end = step >= maxStep(),
-    txt = playing ? '実行中' : end && step > 0 ? '完了' : step > 0 ? '一時停止中' : '',
+    txt = clock.playing ? '実行中' : end && step > 0 ? '完了' : step > 0 ? '一時停止中' : '',
     t = $('#bt-stT');
-  $('#bt-led').className = `led${playing ? ' on' : end && step > 0 ? ' bt-ok' : txt ? ' half' : ''}`;
+  $('#bt-led').className = `led${clock.playing ? ' on' : end && step > 0 ? ' bt-ok' : txt ? ' half' : ''}`;
   if (t.textContent !== txt) t.textContent = txt;
   $('#bt-st').hidden = !txt;
 }
@@ -489,13 +444,13 @@ $('#bt-ops').addEventListener('click', (e) => {
   list[stage] = [...list[stage].slice(0, f.tok), op];
   ops = list;
   manual = true;
-  setPlay(false);
+  clock.set(false);
   buildCells();
   const t2 = cells[0].trace,
     [a] = span(cells[0]),
     first = t2.frames.findIndex((x, i) => i >= a && x.tok === list[stage].length - 1);
   rebuild(Math.max(0, first - a));
-  setPlay(true);
+  clock.set(true);
 });
 $('#bt-reset').addEventListener('click', startOver);
 $('#bt-reset2').addEventListener('click', startOver);
@@ -504,7 +459,7 @@ $('#bt-reset2').addEventListener('click', startOver);
 function enter(s: Stage): void {
   stage = s;
   step = 0;
-  acc = 0;
+  clock.acc = 0;
   snap = true;
   hover = null;
   hoverText = null;
@@ -512,12 +467,12 @@ function enter(s: Stage): void {
 $('#bt-steps').addEventListener('click', (e) => {
   const v = (e.target as Element).closest<HTMLElement>('button')?.dataset.s;
   if (v == null) return;
-  setPlay(false);
+  clock.set(false);
   lastKey = '';
   enter(Number(v) as Stage);
   syncAll();
-  paint();
-  setPlay(true);
+  clock.paint();
+  clock.set(true);
 });
 
 /* ---------- 比較の枠 ---------- */
@@ -579,7 +534,7 @@ function setHear(i: number): void {
     c.setAttribute('aria-pressed', String(k === i));
     $('.led', c).classList.toggle('on', k === i);
   });
-  paint();
+  clock.paint();
 }
 $('#bt-rt').addEventListener('click', (e) => {
   const tr = (e.target as Element).closest<HTMLElement>('tr[data-i]');
@@ -600,7 +555,7 @@ function showNode(id: number | null): void {
       hoverText = `ページ ${v.pg}　キー ${v.k.length} / ${cap}${v.leaf ? '' : `　枝 ${v.c.filter((x) => x >= 0).length}`}`;
     }
   }
-  paint();
+  clock.paint();
 }
 function pointAt(e: PointerEvent): void {
   if (mode === 'cmp') return;
@@ -675,7 +630,7 @@ $('#bt-mx').addEventListener('click', (e) => {
     row = t.closest<HTMLElement>('.bt-mr'),
     col = t.closest<HTMLElement>('.bt-mh');
   if (!cell && !row && !col) return;
-  setPlay(false);
+  clock.set(false);
   if (cell) {
     cur = cell.dataset.a as string;
     lastKey = cell.dataset.k as string;
@@ -683,7 +638,7 @@ $('#bt-mx').addEventListener('click', (e) => {
     enter(stageOfKey(lastKey));
     startOver();
     if (matchMedia('(max-width:999.98px)').matches) figTop();
-    setPlay(true);
+    clock.set(true);
   } else if (row) {
     cur = row.dataset.a as string;
     store('cur', cur);
@@ -702,7 +657,7 @@ $('#bt-mx').addEventListener('click', (e) => {
     hear = 0;
     startOver();
     figTop();
-    setPlay(true);
+    clock.set(true);
   }
 });
 
@@ -718,56 +673,6 @@ function buildLevels(): void {
 }
 
 /* ---------- 再生の操作 ---------- */
-$('#tp-pp').addEventListener('click', () => {
-  if (playing) {
-    setPlay(false);
-    return;
-  }
-  if (step >= maxStep()) seekTo(0);
-  setPlay(true);
-});
-$('#tp-home').addEventListener('click', () => {
-  setPlay(false);
-  seekTo(0);
-});
-$('#tp-step').addEventListener('click', () => {
-  setPlay(false);
-  seekTo(step + 1, true);
-});
-$('#tp-back').addEventListener('click', () => {
-  setPlay(false);
-  seekTo(step - 1, true);
-});
-const trk = $('#tp-trk');
-const trkAt = (e: PointerEvent): number => {
-  const b = trk.getBoundingClientRect();
-  return Math.max(0, Math.min(1, (e.clientX - b.left) / Math.max(1, b.width))) * maxStep();
-};
-trk.addEventListener('pointerdown', (e) => {
-  trk.setPointerCapture(e.pointerId);
-  setPlay(false);
-  seekTo(trkAt(e));
-});
-trk.addEventListener('pointermove', (e) => {
-  if (trk.hasPointerCapture(e.pointerId)) seekTo(trkAt(e));
-});
-trk.addEventListener('keydown', (e) => {
-  const big = Math.max(1, Math.round(maxStep() / 20)),
-    to = {
-      ArrowLeft: step - 1,
-      ArrowDown: step - 1,
-      ArrowRight: step + 1,
-      ArrowUp: step + 1,
-      PageDown: step - big,
-      PageUp: step + big,
-      Home: 0,
-      End: maxStep(),
-    }[e.key];
-  if (to === undefined) return;
-  e.preventDefault();
-  setPlay(false);
-  seekTo(to);
-});
 
 /* ---------- 音 ---------- */
 $('#bt-snd').addEventListener('click', () => {
@@ -777,21 +682,21 @@ $('#bt-snd').addEventListener('click', () => {
 storeToggle($('#bt-snd'));
 
 autoPause(audio, {
-  pause: () => setPlay(false),
-  hidden: () => setPlay(false),
+  pause: () => clock.set(false),
+  hidden: () => clock.set(false),
 });
 
 /* ---------- 起動 ---------- */
 readColors();
 const recolor = () => {
   readColors();
-  paint();
+  clock.paint();
 };
 new MutationObserver(recolor).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolor);
 new ResizeObserver(() => {
   snap = true;
-  paint();
+  clock.paint();
 }).observe(root);
 /* 保存した値を戻したあと（マイクロタスク）に組み立てる */
 queueMicrotask(() => {

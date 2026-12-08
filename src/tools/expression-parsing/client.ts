@@ -6,13 +6,13 @@
 
 import { SortAudio, TONE_MAX } from '@lib/algo/sort-audio';
 import { autoPause } from '@lib/audio/pause';
-import { perfNow } from '@lib/num/clock';
 import { store, stored, storeToggle } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
+import { bindStepTransport, StepClock } from '@lib/ui/step-player';
 import { type Cell, drawFig, framesOf, readColors, type Stage } from './fig';
 import {
   build,
@@ -69,12 +69,6 @@ let hear = 0;
 let booted = false;
 
 let rate = SPEED.v;
-let playing = false;
-let acc = 0;
-let last = 0;
-let raf = 0;
-let dirty = false;
-let moving = false;
 let snap = true;
 
 const ruleDef = (id = ruleId): RuleDef => (id === 'custom' && custom ? custom : (ruleOf(id) ?? RULES[0]));
@@ -124,27 +118,18 @@ const lenOf = (t: Trace, s: Stage): number => (s === 'lex' ? t.lex.length : fram
 const maxStep = (): number => cells.reduce((m, c) => Math.max(m, lenOf(c.trace, stage) - 1), 0);
 
 /* ---------- 再生 ---------- */
-function setPlay(on: boolean): void {
-  playing = on;
-  const b = $('#tp-pp'),
-    t = on ? '一時停止' : '再生';
-  b.classList.toggle('on', on);
-  b.title = t;
-  b.setAttribute('aria-label', t);
-  if (on) {
-    audio.ready();
-    last = perfNow();
-    kick();
-  }
-  syncStatus();
-}
-function kick(): void {
-  if (!raf) raf = requestAnimationFrame(tick);
-}
-function paint(): void {
-  dirty = true;
-  kick();
-}
+const clock = new StepClock({
+  frame: (dt) => advance(dt),
+  draw: (now) => draw(now),
+  onStart: () => audio.ready(),
+  onChange: () => syncStatus(),
+});
+const bar = bindStepTransport(clock, {
+  total: () => maxStep(),
+  pos: () => step,
+  rate: () => rate,
+  seek: (s, sound) => seekTo(s, sound),
+});
 /** s 手目に鳴らす音（音階の値の列） */
 function tonesAt(s: number): number[] {
   const t = cells[hear]?.trace;
@@ -154,10 +139,8 @@ function tonesAt(s: number): number[] {
   return stage === 'calc' ? calcTones(t, f) : parseTones(f);
 }
 function advance(dt: number): void {
-  acc += rate * dt;
-  const k = Math.floor(acc);
+  const k = clock.take(rate, dt);
   if (k <= 0) return;
-  acc -= k;
   const end = maxStep(),
     to = Math.min(end, step + k),
     list: number[] = [],
@@ -165,19 +148,8 @@ function advance(dt: number): void {
   for (let s = step + 1; s <= to; s += stride) list.push(...tonesAt(s));
   step = to;
   audio.play(list, TONE_VM, dt, Math.min(0.22, Math.max(0.028, 1.8 / rate)));
-  dirty = true;
-  if (step >= end) setPlay(false);
-}
-function tick(now: number): void {
-  raf = 0;
-  const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
-  last = now;
-  if (playing) advance(dt);
-  if (dirty || moving) {
-    dirty = false;
-    draw(now);
-  }
-  if (playing || moving) kick();
+  clock.dirty = true;
+  if (step >= end) clock.set(false);
 }
 function seekTo(s: number, sound = false): void {
   const to = Math.max(0, Math.min(maxStep(), Math.round(s)));
@@ -188,16 +160,16 @@ function seekTo(s: number, sound = false): void {
     audio.play(tonesAt(step), TONE_VM, 0.02, 0.1);
   }
   syncStatus();
-  paint();
+  clock.paint();
 }
 
 /* ---------- 描く ---------- */
 function draw(now: number): void {
   if (!cells.length) return;
-  moving = drawFig(cv, cells, { cmp: mode === 'cmp', stage, step, now, rate, snap: snap || RM.matches });
+  clock.moving = drawFig(cv, cells, { cmp: mode === 'cmp', stage, step, now, rate, snap: snap || RM.matches });
   snap = false;
   syncSay();
-  syncTrack();
+  bar.sync();
   syncResults();
   syncStatus();
   syncStages();
@@ -211,29 +183,12 @@ function syncSay(): void {
   const L = stage === 'lex' ? t.lex : framesOf(t, stage);
   $('#ep-say').textContent = L[Math.min(step, L.length - 1)].say;
 }
-const mmss = (v: number): string => {
-  const s = Math.floor(v);
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-};
-function syncTrack(): void {
-  const tot = maxStep(),
-    pc = `${((tot ? step / tot : 0) * 100).toFixed(2)}%`,
-    trk = $('#tp-trk');
-  $('#tp-fill').style.width = pc;
-  $('#tp-th').style.left = pc;
-  $('#tp-a').textContent = num(step);
-  $('#tp-b').textContent = num(tot);
-  $('#tp-t').textContent = tot / rate < 0.1 ? '' : `${mmss(step / rate)} / ${mmss(tot / rate)}`;
-  trk.setAttribute('aria-valuemax', String(tot));
-  trk.setAttribute('aria-valuenow', String(step));
-  trk.setAttribute('aria-valuetext', `${num(step)} / ${num(tot)} 手順`);
-}
 function syncStatus(): void {
   if (!cells.length) return;
   const end = step >= maxStep(),
-    txt = playing ? '実行中' : end && step > 0 ? '完了' : step > 0 ? '一時停止中' : '',
+    txt = clock.playing ? '実行中' : end && step > 0 ? '完了' : step > 0 ? '一時停止中' : '',
     t = $('#ep-stT');
-  $('#ep-led').className = `led${playing ? ' on' : end && step > 0 ? ' ep-ok' : txt ? ' half' : ''}`;
+  $('#ep-led').className = `led${clock.playing ? ' on' : end && step > 0 ? ' ep-ok' : txt ? ' half' : ''}`;
   if (t.textContent !== txt) t.textContent = txt;
   $('#ep-st').hidden = !txt;
 }
@@ -242,7 +197,7 @@ function syncStages(): void {
   const cmp = mode === 'cmp',
     head = cells[0]?.trace,
     at = STAGES.indexOf(stage),
-    end = step >= maxStep() && !playing;
+    end = step >= maxStep() && !clock.playing;
   if (!head) return;
   for (const b of $$<HTMLButtonElement>('#ep-steps button')) {
     const s = b.dataset.s as Stage,
@@ -409,7 +364,7 @@ function setHear(i: number): void {
     c.setAttribute('aria-pressed', String(k === i));
     $('.led', c).classList.toggle('on', k === i);
   });
-  paint();
+  clock.paint();
 }
 $('#ep-rkb').addEventListener('click', (e) => {
   const tr = (e.target as Element).closest<HTMLElement>('tr[data-i]');
@@ -496,14 +451,14 @@ function syncAll(): void {
 
 /** 記録し直す。end なら工程の最後の手順へ移る（決まりを変えたときは組み変わる様子を見せる） */
 function rebuild(end: boolean, play = false): void {
-  setPlay(false);
+  clock.set(false);
   buildCells();
   if (stage === 'calc' && !cells.some((c) => c.trace.calc.length)) stage = 'parse';
   step = end ? maxStep() : 0;
-  acc = 0;
+  clock.acc = 0;
   syncAll();
-  paint();
-  if (play) setPlay(true);
+  clock.paint();
+  if (play) clock.set(true);
 }
 function clearCells(): void {
   cells = [];
@@ -572,14 +527,14 @@ $('#ep-rb').addEventListener('click', (e) => {
 $('#ep-steps').addEventListener('click', (e) => {
   const b = (e.target as Element).closest<HTMLButtonElement>('button');
   if (!b || b.disabled) return;
-  setPlay(false);
+  clock.set(false);
   stage = b.dataset.s as Stage;
   step = 0;
-  acc = 0;
+  clock.acc = 0;
   snap = true;
   syncStages();
-  paint();
-  setPlay(true);
+  clock.paint();
+  clock.set(true);
 });
 function changeMode(m: Mode): void {
   if (!booted) return;
@@ -635,56 +590,6 @@ $('#ep-mx').addEventListener('click', (e) => {
 });
 
 /* ---------- 再生の操作 ---------- */
-$('#tp-pp').addEventListener('click', () => {
-  if (playing) {
-    setPlay(false);
-    return;
-  }
-  if (step >= maxStep()) seekTo(0);
-  setPlay(true);
-});
-$('#tp-home').addEventListener('click', () => {
-  setPlay(false);
-  seekTo(0);
-});
-$('#tp-step').addEventListener('click', () => {
-  setPlay(false);
-  seekTo(step + 1, true);
-});
-$('#tp-back').addEventListener('click', () => {
-  setPlay(false);
-  seekTo(step - 1, true);
-});
-const trk = $('#tp-trk');
-const trkAt = (e: PointerEvent): number => {
-  const b = trk.getBoundingClientRect();
-  return Math.max(0, Math.min(1, (e.clientX - b.left) / Math.max(1, b.width))) * maxStep();
-};
-trk.addEventListener('pointerdown', (e) => {
-  trk.setPointerCapture(e.pointerId);
-  setPlay(false);
-  seekTo(trkAt(e));
-});
-trk.addEventListener('pointermove', (e) => {
-  if (trk.hasPointerCapture(e.pointerId)) seekTo(trkAt(e));
-});
-trk.addEventListener('keydown', (e) => {
-  const big = Math.max(1, Math.round(maxStep() / 20)),
-    to = {
-      ArrowLeft: step - 1,
-      ArrowDown: step - 1,
-      ArrowRight: step + 1,
-      ArrowUp: step + 1,
-      PageDown: step - big,
-      PageUp: step + big,
-      Home: 0,
-      End: maxStep(),
-    }[e.key];
-  if (to === undefined) return;
-  e.preventDefault();
-  setPlay(false);
-  seekTo(to);
-});
 
 /* ---------- 音 ---------- */
 $('#ep-snd').addEventListener('click', () => {
@@ -693,21 +598,21 @@ $('#ep-snd').addEventListener('click', () => {
 });
 storeToggle($('#ep-snd'));
 autoPause(audio, {
-  pause: () => setPlay(false),
-  hidden: () => setPlay(false),
+  pause: () => clock.set(false),
+  hidden: () => clock.set(false),
 });
 
 /* ---------- 起動 ---------- */
 readColors();
 const recolor = () => {
   readColors();
-  paint();
+  clock.paint();
 };
 new MutationObserver(recolor).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolor);
 new ResizeObserver(() => {
   snap = true;
-  paint();
+  clock.paint();
 }).observe(root);
 /* 保存した値を戻したあと（マイクロタスク）に組み立てる */
 queueMicrotask(() => {
