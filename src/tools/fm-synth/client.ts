@@ -4,6 +4,20 @@
  * 時間変化は鍵を押して離す音をエンベロープ込みで計算する。曲の演奏は、すべての音を今の音色で弾く
  */
 
+import {
+  ALGS,
+  ENV0,
+  type Env,
+  FB_LABEL,
+  isCarrier,
+  normGain,
+  noteOf,
+  type Patch,
+  PTS,
+  WAVES,
+  waveIndex,
+  waveOf,
+} from '@lib/acoustics/fm/synth';
 import { autoPause, lookahead } from '@lib/audio/pause';
 import { MidiBox } from '@lib/music/midi';
 import { MidiFileBox, NO_PART } from '@lib/music/midi-file-box';
@@ -52,20 +66,6 @@ import {
 } from './params';
 import { PRESETS, type Preset } from './presets';
 import { PIECES, type Piece, type PieceData, pieceOf } from './score';
-import {
-  ALGS,
-  ENV0,
-  type Env,
-  FB_LABEL,
-  isCarrier,
-  normGain,
-  noteOf,
-  type Patch,
-  PTS,
-  WAVES,
-  waveIndex,
-  waveOf,
-} from './synth';
 
 initToolPage();
 

@@ -4,6 +4,7 @@
  * 曲は開き直しても戻るようにブラウザに保存し、名前を付けた保存は別のキーに持つ（設定をもとに戻しても消さない）
  */
 
+import { SynthAudio } from '@lib/acoustics/fm/audio';
 import { autoPause } from '@lib/audio/pause';
 import { type FNote, partsOf } from '@lib/music/midi-file';
 import { outVol, type PlayKey } from '@lib/music/play';
@@ -14,7 +15,6 @@ import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, esc } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
-import { SynthAudio } from '../fm-synthesizer/audio';
 import { analyze, chordsOf } from './analyze';
 import { CpAudio } from './audio';
 import { MEMBER_NAMES, MEMBERS, type MemberId, Player, previewNotes } from './band';

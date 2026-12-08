@@ -10,8 +10,8 @@
  *  - トリル: 調号に合わせた上の隣の音から、1 秒に 8 音で音の 3/4 まで交互に吹き、残りを元の音で延ばす
  *  - 舌で吹き始める音の出だしを少しばらつかせる（Noise の規則）
  */
+import { DYN_DB, keyAlt, upperNeighbor } from '@lib/music/expression';
 import { lcgNr } from '@lib/num/rng';
-import { DYN_DB, keyAlt, upperNeighbor } from '../violin/perform';
 import { HIGH, LOW } from './notes';
 import type { PNote } from './player';
 import type { Piece, PieceData } from './score';

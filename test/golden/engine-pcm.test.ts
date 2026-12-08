@@ -4,12 +4,12 @@
  * 音を意図して変えたときは、ハッシュを書き換える（変えた理由をコミットに書く）
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { DRUM_PART, Synth } from '../../src/lib/acoustics/fm/engine';
+import { DRUM_DEFAULT, DRUM_TONES, GM_TONES } from '../../src/lib/acoustics/fm/tones';
+import { bodyDesc, Engine as GuitarEngine } from '../../src/lib/acoustics/guitar/engine';
+import { boardDesc, Engine as PianoEngine } from '../../src/lib/acoustics/piano/engine';
 import { mulberry32, setRandomSource } from '../../src/lib/num/rng';
-import { DRUM_PART, Synth } from '../../src/tools/fm-synthesizer/engine';
-import { DRUM_DEFAULT, DRUM_TONES, GM_TONES } from '../../src/tools/fm-synthesizer/tones';
-import { bodyDesc, Engine as GuitarEngine } from '../../src/tools/guitar/engine';
 import { Engine as OrganEngine } from '../../src/tools/organ/engine';
-import { boardDesc, Engine as PianoEngine } from '../../src/tools/piano/engine';
 import { Trumpet } from '../../src/tools/trumpet/instrument';
 import { performPiece as trumpetPerform } from '../../src/tools/trumpet/perform';
 import { Player as TrumpetPlayer } from '../../src/tools/trumpet/player';

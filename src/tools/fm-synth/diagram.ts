@@ -4,7 +4,7 @@
  * 変調の線の太さは変調指数、帰還の線の太さは帰還量、キャリアの箱を下から塗る量は振幅（FMシンセサイザの一覧の図と同じ考え）。
  * 鳴っている間は client.ts が線の太さ（.d-m）と塗りの高さ（.d-lv）だけを書き換える
  */
-import { ALGS, FB_LABEL } from './synth';
+import { ALGS, FB_LABEL } from '@lib/acoustics/fm/synth';
 
 /** オペレータの位置 [列, 行]（列 3 がキャリア） */
 const POS: readonly (readonly [number, number][])[] = [

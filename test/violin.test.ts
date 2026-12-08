@@ -1,11 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { readLy } from '../scripts/score-ly';
+import { keyAlt, upperNeighbor } from '../src/lib/music/expression';
 import { parse } from '../src/lib/num/parse';
 import { BODY_DEFAULT, makeBody, radiation, yTop } from '../src/tools/violin/body';
 import { bowAngle, levelAngle } from '../src/tools/violin/figure';
 import { LEVELS, levelOf } from '../src/tools/violin/params';
-import { chordStrings, keyAlt, OPEN, planFromMarks, stringOf, upperNeighbor } from '../src/tools/violin/perform';
+import { chordStrings, OPEN, planFromMarks, stringOf } from '../src/tools/violin/perform';
 import { type PNote, touchSpan, untangle } from '../src/tools/violin/player';
 import { barOf, PIECES, performPiece, pieceOf } from '../src/tools/violin/score';
 import { loadScore } from '../src/tools/violin/scores/load';

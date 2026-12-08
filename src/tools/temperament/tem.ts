@@ -3,7 +3,16 @@
  * 調ごとの主和音の音程。音律は 5 度の連鎖 E♭–B♭–…–G♯ のどの 5 度を何コンマ狭めるかで決め
  * （J. M. Barbour, Tuning and Temperament, 1951）、純正律だけは比で与える
  */
-import { inharm, KEY_HI, KEY_LO, keyString, noteHz, type PianoType, pianoTypeOf, tuning } from '../piano/strings';
+import {
+  inharm,
+  KEY_HI,
+  KEY_LO,
+  keyString,
+  noteHz,
+  type PianoType,
+  pianoTypeOf,
+  tuning,
+} from '@lib/acoustics/piano/strings';
 
 const L2 = Math.log2;
 /** ピタゴラス・コンマ、シントニック・コンマ、スキスマ [セント] */

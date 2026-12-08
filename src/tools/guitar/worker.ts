@@ -1,5 +1,5 @@
 /** 表示用の音（1 回の撥弦の音圧の波形）を、音と同じ計算でメインスレッドの外で作る */
-import { type BodyDesc, Engine, type PluckMsg } from './engine';
+import { type BodyDesc, Engine, type PluckMsg } from '@lib/acoustics/guitar/engine';
 
 export interface Job {
   id: number;

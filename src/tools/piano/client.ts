@@ -4,6 +4,29 @@
  */
 
 import { C, cabs } from '@lib/acoustics/complex';
+import { PianoAudio } from '@lib/acoustics/piano/audio';
+import { type BoardDesc, boardDesc } from '@lib/acoustics/piano/engine';
+import {
+  damperRate,
+  makePiano,
+  NO_DAMPER,
+  type Piano,
+  type PianoSpec,
+  type Strike,
+  strikeKey,
+} from '@lib/acoustics/piano/model';
+import { admittance, pressure, yMeanOf } from '@lib/acoustics/piano/soundboard';
+import {
+  inharm,
+  KEY_HI,
+  KEY_LO,
+  KEYS,
+  keyString,
+  noteHz,
+  PIANO_TYPES,
+  pianoTypeOf,
+  tuning,
+} from '@lib/acoustics/piano/strings';
 import { autoPause, lookahead } from '@lib/audio/pause';
 import { acoustics, ROOM_OFF_NOTE, reverbSpec, roomOf } from '@lib/audio/reverb';
 import { barStarts } from '@lib/music/bars';
@@ -22,12 +45,9 @@ import { $ } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { SW } from '@lib/ui/scope';
 import { spectra } from '../spectrum/fft';
-import { PianoAudio } from './audio';
-import { type BoardDesc, boardDesc } from './engine';
 import { HI as FILE_HI, LO as FILE_LO, fileSong } from './file';
 import { KbCanvas, pedalSpans, type RollNote, type RollView, rollWindow } from './kbview';
 import { type KbView, Keys } from './keys';
-import { damperRate, makePiano, NO_DAMPER, type Piano, type PianoSpec, type Strike, strikeKey } from './model';
 import { DIST, THICK, UNI, VEL, VOL0 } from './params';
 import { BH, boardPlot, fAtX, forcePlot, OH, specPlot, wavePlot, Y1_TOP, Y2_TOP } from './plot';
 import {
@@ -41,9 +61,7 @@ import {
   TempoMap,
   tempoOf,
 } from './score';
-import { admittance, pressure, yMeanOf } from './soundboard';
 import { type SgKind, StrGraph } from './strgraph';
-import { inharm, KEY_HI, KEY_LO, KEYS, keyString, noteHz, PIANO_TYPES, pianoTypeOf, tuning } from './strings';
 import type { Job, Reply } from './worker';
 import { renderStrike } from './worker';
 

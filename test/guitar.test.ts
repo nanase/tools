@@ -1,21 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { etaAir } from '../src/lib/acoustics/air';
 import { C } from '../src/lib/acoustics/complex';
-import { Reverb, reverbSpec, roomOf } from '../src/lib/audio/reverb';
-import { noteHz, noteName } from '../src/lib/music/note';
-import { parse } from '../src/lib/num/parse';
-import { admittance, BODY_TYPES, makeBody } from '../src/tools/guitar/body';
-import {
-  chordName,
-  guessChord,
-  nextChords,
-  QUALITIES,
-  qualityOf,
-  ROOTS,
-  shapeText,
-  voicings,
-} from '../src/tools/guitar/chords';
-import { bodyDesc, Engine, type VibSpec } from '../src/tools/guitar/engine';
+import { admittance, BODY_TYPES, makeBody } from '../src/lib/acoustics/guitar/body';
+import { bodyDesc, Engine, type VibSpec } from '../src/lib/acoustics/guitar/engine';
 import {
   bendRatio,
   coefAt,
@@ -26,11 +13,33 @@ import {
   symOf,
   t60,
   tuneCoupled,
-} from '../src/tools/guitar/model';
+} from '../src/lib/acoustics/guitar/model';
+import {
+  betaOf,
+  f1Of,
+  fretX,
+  SETS,
+  setOf,
+  stringPhys,
+  tensionFor,
+  tuningOf,
+} from '../src/lib/acoustics/guitar/strings';
+import { Reverb, reverbSpec, roomOf } from '../src/lib/audio/reverb';
+import { noteHz, noteName } from '../src/lib/music/note';
+import { parse } from '../src/lib/num/parse';
+import {
+  chordName,
+  guessChord,
+  nextChords,
+  QUALITIES,
+  qualityOf,
+  ROOTS,
+  shapeText,
+  voicings,
+} from '../src/tools/guitar/chords';
 import { slideNoise } from '../src/tools/guitar/noise';
 import { DIST } from '../src/tools/guitar/params';
 import { accents, dynamics, finger, midiOf, PIECES, parts, seq } from '../src/tools/guitar/score';
-import { betaOf, f1Of, fretX, SETS, setOf, stringPhys, tensionFor, tuningOf } from '../src/tools/guitar/strings';
 import { fft, plan } from '../src/tools/spectrum/fft';
 import { cents, FS, rms } from './helpers/audio';
 

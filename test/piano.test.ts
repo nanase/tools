@@ -1,12 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { C } from '../src/lib/acoustics/complex';
 import { coupled, cvec, project } from '../src/lib/acoustics/eig';
-import { noteName } from '../src/lib/music/note';
-import { boardDesc, Engine, minPhaseFir } from '../src/tools/piano/engine';
-import { type StruckString, strike } from '../src/tools/piano/hammer';
-import { coefOf, DamperLog, damperFade, envOf, Gliss } from '../src/tools/piano/keys';
-import { damperRate, hammerOf, NO_DAMPER, strikeKey } from '../src/tools/piano/model';
-import { admittance, hfPressure, makeBoard, pressure, radLo, sigma } from '../src/tools/piano/soundboard';
+import { boardDesc, Engine, minPhaseFir } from '../src/lib/acoustics/piano/engine';
+import { type StruckString, strike } from '../src/lib/acoustics/piano/hammer';
+import { damperRate, hammerOf, NO_DAMPER, strikeKey } from '../src/lib/acoustics/piano/model';
+import { admittance, hfPressure, makeBoard, pressure, radLo, sigma } from '../src/lib/acoustics/piano/soundboard';
 import {
   etaOf,
   f0Of,
@@ -19,7 +17,9 @@ import {
   partialHz,
   pianoTypeOf,
   tuning,
-} from '../src/tools/piano/strings';
+} from '../src/lib/acoustics/piano/strings';
+import { noteName } from '../src/lib/music/note';
+import { coefOf, DamperLog, damperFade, envOf, Gliss } from '../src/tools/piano/keys';
 import { cents, FS, rmsSec as rms } from './helpers/audio';
 import { P, piano, play } from './piano-helpers';
 

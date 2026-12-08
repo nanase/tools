@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { KEY_HI, KEY_LO } from '../src/lib/acoustics/piano/strings';
 import { levelOf, pedalSpans, rollWindow } from '../src/tools/piano/kbview';
 import { keyAtX, keyMid, velOf } from '../src/tools/piano/keys';
 import { linTicks, logTicks } from '../src/tools/piano/strgraph';
-import { KEY_HI, KEY_LO } from '../src/tools/piano/strings';
 
 describe('弦の振動', () => {
   it('横位置から鍵（黒鍵の幅の中は黒鍵）', () => {

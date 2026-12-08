@@ -2,11 +2,10 @@
  * 乾いた音のギター: ギターのページ（../guitar）で、クラシックギターの開放に近い E マイナーの分散和音を弾いた音。
  * 胴の放射を含み、部屋の響きは含まない（1 m 先の音圧）。部屋のページのために弾き方は既定値に固定する
  */
-import { BODY_TYPES, makeBody } from '../guitar/body';
-import { bodyDesc, Engine } from '../guitar/engine';
-import { type Guitar, modesOf, pluckOf, TOOLS } from '../guitar/model';
-import { POS } from '../guitar/params';
-import { setOf, stringPhys } from '../guitar/strings';
+import { BODY_TYPES, makeBody } from '@lib/acoustics/guitar/body';
+import { bodyDesc, Engine } from '@lib/acoustics/guitar/engine';
+import { type Guitar, modesOf, POS0, pluckOf, TOOLS } from '@lib/acoustics/guitar/model';
+import { setOf, stringPhys } from '@lib/acoustics/guitar/strings';
 
 /** 弾く順（弦 0 = 1 弦）とフレット、弾く時刻 [s] */
 const NOTES: [number, number, number][] = [
@@ -34,7 +33,7 @@ export function guitar(fs: number): Float32Array {
     y = new Float32Array(Math.round((NOTES[NOTES.length - 1][2] + RING) * fs));
   for (const [si, fret, at] of NOTES) {
     const m = modesOf(g, si, fret, fs),
-      pl = pluckOf(g, si, m, { pos: POS.v / 1000, amp: 1.2e-3, width: tool.w, soft: tool.soft, angle: Math.PI / 4 }),
+      pl = pluckOf(g, si, m, { pos: POS0 / 1000, amp: 1.2e-3, width: tool.w, soft: tool.soft, angle: Math.PI / 4 }),
       e = new Engine(fs),
       k0 = Math.round(at * fs),
       n = Math.min(Math.round(RING * fs), y.length - k0),

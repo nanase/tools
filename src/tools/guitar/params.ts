@@ -1,4 +1,5 @@
 /** ギターのページの入力の定義（数値の行・選択肢・表示の設定） */
+import { POS0 } from '@lib/acoustics/guitar/model';
 import { linList } from '@lib/num/eseries';
 import { minus } from '@lib/num/format';
 import type { ParamDef, ParamFormat } from '@lib/ui/param-def';
@@ -112,7 +113,7 @@ export const POS: ParamDef = lin({
   unit: 'mm',
   min: 15,
   max: 320,
-  v: 140,
+  v: POS0,
   ph: '例 140',
   step: 1,
   big: 10,

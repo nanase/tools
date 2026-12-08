@@ -1,10 +1,10 @@
 /**
- * FM シンセサイザの音源（DOM に依存しない）。音の AudioWorklet（worklet.ts）と表示（client.ts）で同じ式を使う。
- * 4 オペレータで、つなぎ方と帰還量は FM音源のページ（fm-synth/synth.ts）と同じ OPN の 8 通り。
+ * FM シンセサイザの音源（DOM に依存しない）。音の AudioWorklet（worklet.ts）と表示（tools/fm-synthesizer/client.ts）で同じ式を使う。
+ * 4 オペレータで、つなぎ方と帰還量は FM音源のページ（synth.ts）と同じ OPN の 8 通り。
  * オペレータごとに ADSR を持ち、パート（MIDI のチャンネル）ごとに音色・LFO・音量・定位・ピッチベンド・ダンパーペダルを持つ
  */
 import { noteHz } from '@lib/music/note';
-import { ALGS, FB, WAVES, waveAt } from '../fm-synth/synth';
+import { ALGS, FB, WAVES, waveAt } from './synth';
 
 export { ALGS, FB };
 

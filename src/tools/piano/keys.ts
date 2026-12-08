@@ -9,9 +9,9 @@
  * 下りると（鍵を離していてペダルも踏んでいない）止まる。画面で 0.5 px より小さい間は描かず、打ったときより
  * 60 dB 小さくなったら（聞こえなくなる目安）消す
  */
+import type { StringView } from '@lib/acoustics/piano/model';
+import { KEY_HI, KEY_LO, KEYS } from '@lib/acoustics/piano/strings';
 import { isBlack } from '@lib/music/note';
-import type { StringView } from './model';
-import { KEY_HI, KEY_LO, KEYS } from './strings';
 
 /** 図の座標: 幅・高さ、鍵盤の左右の端と上端、白鍵・黒鍵の長さ、弦の手前の端 */
 const W = 1000,

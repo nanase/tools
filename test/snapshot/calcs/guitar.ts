@@ -8,10 +8,6 @@
 
 import { AIR, etaAir } from '../../../src/lib/acoustics/air';
 import { C, cabs } from '../../../src/lib/acoustics/complex';
-import { panGains } from '../../../src/lib/acoustics/pan';
-import type { FilePart } from '../../../src/lib/music/midi-file';
-import { noteHz, noteName } from '../../../src/lib/music/note';
-import { mulberry32 as rng } from '../../../src/lib/num/rng';
 import {
   admittance,
   BODY_TYPES,
@@ -27,7 +23,43 @@ import {
   WOODS,
   woodOf,
   yCv,
-} from '../../../src/tools/guitar/body';
+} from '../../../src/lib/acoustics/guitar/body';
+import { bodyDesc } from '../../../src/lib/acoustics/guitar/engine';
+import {
+  bendRatio,
+  coefAt,
+  type Guitar,
+  type Modes,
+  modesOf,
+  type Partner,
+  type PluckSpec,
+  pluckOf,
+  shapeOf,
+  symOf,
+  TOOLS,
+  t60,
+  toolOf,
+  tuneCoupled,
+} from '../../../src/lib/acoustics/guitar/model';
+import {
+  betaOf,
+  etaString,
+  f1Of,
+  fretX,
+  MATERIALS,
+  matOf,
+  SETS,
+  setOf,
+  stringPhys,
+  TUNINGS,
+  tensionFor,
+  tuningOf,
+  WRAP_FILL,
+} from '../../../src/lib/acoustics/guitar/strings';
+import { panGains } from '../../../src/lib/acoustics/pan';
+import type { FilePart } from '../../../src/lib/music/midi-file';
+import { noteHz, noteName } from '../../../src/lib/music/note';
+import { mulberry32 as rng } from '../../../src/lib/num/rng';
 import {
   CHORD_CODES,
   CHORD_KEYS,
@@ -44,24 +76,7 @@ import {
   shapeText,
   voicings,
 } from '../../../src/tools/guitar/chords';
-import { bodyDesc } from '../../../src/tools/guitar/engine';
 import { fileNotes, fileRange } from '../../../src/tools/guitar/file';
-import {
-  bendRatio,
-  coefAt,
-  type Guitar,
-  type Modes,
-  modesOf,
-  type Partner,
-  type PluckSpec,
-  pluckOf,
-  shapeOf,
-  symOf,
-  TOOLS,
-  t60,
-  toolOf,
-  tuneCoupled,
-} from '../../../src/tools/guitar/model';
 import { type SlideSpec, slideNoise } from '../../../src/tools/guitar/noise';
 import {
   accents,
@@ -74,21 +89,6 @@ import {
   pieceOf,
   seq,
 } from '../../../src/tools/guitar/score';
-import {
-  betaOf,
-  etaString,
-  f1Of,
-  fretX,
-  MATERIALS,
-  matOf,
-  SETS,
-  setOf,
-  stringPhys,
-  TUNINGS,
-  tensionFor,
-  tuningOf,
-  WRAP_FILL,
-} from '../../../src/tools/guitar/strings';
 import type { Scenes } from '../support';
 
 const scenes: Scenes = {};

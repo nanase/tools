@@ -1,10 +1,10 @@
 /**
- * 音色の例（アルゴリズムの枠の「音色」の行）。FMシンセサイザで試聴して選んだ音色（fm-synthesizer/tones-picked.ts）から、
+ * 音色の例（アルゴリズムの枠の「音色」の行）。FMシンセサイザで試聴して選んだ音色（lib/acoustics/fm/tones-picked.ts）から、
  * このページの値（アルゴリズム・帰還量・波形・周波数比・変調指数・出力レベル・デチューン・ADSR）だけを写した。
  * ベロシティの効き・キースケール・LFO・音量の補正は使わない。同じ値であることはテストで確かめる
  */
+import { ENV0, waveIndex } from '@lib/acoustics/fm/synth';
 import { ALG0, FB0, I0, L0, R0, W0 } from './params';
-import { ENV0, waveIndex } from './synth';
 
 /** オペレータの値（S は 0〜1） */
 export interface PresetOp {

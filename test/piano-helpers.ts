@@ -1,6 +1,6 @@
-import { boardDesc, Engine } from '../src/tools/piano/engine';
-import { makePiano, type Piano, strikeKey } from '../src/tools/piano/model';
-import { pianoTypeOf } from '../src/tools/piano/strings';
+import { boardDesc, Engine } from '../src/lib/acoustics/piano/engine';
+import { makePiano, type Piano, strikeKey } from '../src/lib/acoustics/piano/model';
+import { pianoTypeOf } from '../src/lib/acoustics/piano/strings';
 import { FS } from './helpers/audio';
 
 export const piano = (type = 'concert', unison = 1): Piano =>

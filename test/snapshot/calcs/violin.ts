@@ -5,6 +5,7 @@
  * 対象外: ViolinPlayer（音を作るクラス）・engine・strings・bow・synth・audio・worklet・shapes と figure の描画（ViolinFigure）・plot・params・client・曲の音符のデータそのもの
  */
 
+import { DYN_DB, dynOf, keyAlt, qpmMapOf, slurs, upperNeighbor } from '../../../src/lib/music/expression';
 import type { Smf } from '../../../src/lib/music/smf';
 import {
   BODY_DEFAULT,
@@ -18,11 +19,9 @@ import {
   yTop,
 } from '../../../src/tools/violin/body';
 import { bowAngle, levelAngle } from '../../../src/tools/violin/figure';
-import { dynOf, fileSong, HI, LO, qpmMapOf, slurs, voicesOf } from '../../../src/tools/violin/file';
+import { fileSong, HI, LO, voicesOf } from '../../../src/tools/violin/file';
 import {
   chordStrings,
-  DYN_DB,
-  keyAlt,
   OPEN,
   type PolyOpt,
   type PolyPerf,
@@ -30,7 +29,6 @@ import {
   planFromMarks,
   type RNote,
   stringOf,
-  upperNeighbor,
 } from '../../../src/tools/violin/perform';
 import { HAIR, type PNote, touchSpan, untangle } from '../../../src/tools/violin/player';
 import { barOf, PIECES, type Piece, type PieceData, performPiece, pieceOf } from '../../../src/tools/violin/score';

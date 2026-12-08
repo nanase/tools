@@ -3,13 +3,12 @@
  * 2 つを同じ AudioContext の時刻で予約し、テンポの変化（lib/music/tempo.ts）にも合わせる。
  * 「原曲」では全パートを鳴らし、「バンド」では解析に使ったパートと打楽器を止めて、解析で外したパート（メロディなど）だけを残す
  */
-
+import type { SynthAudio } from '@lib/acoustics/fm/audio';
 import { lookahead } from '@lib/audio/pause';
 import { GM_NAMES } from '@lib/music/gm';
 import type { FilePart, FNote } from '@lib/music/midi-file';
 import { CC, OFF, ON, PC, type Smf, type SmfEv } from '@lib/music/smf';
 import { TempoMap } from '@lib/music/tempo';
-import type { SynthAudio } from '../fm-synthesizer/audio';
 import type { CpAudio, NoteEv } from './audio';
 import { bandNotes, type MemberId, memberOf } from './band';
 import { ICON } from './icons';

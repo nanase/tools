@@ -5,8 +5,6 @@
  * 音色の表は大きいので、1 音色ごとの値のハッシュと、代表の音色の全部の値で固定する
  */
 import { createHash } from 'node:crypto';
-import { DRUM_HI, DRUM_LO, DRUM_NAMES, familyOf, GM_FAMILIES, GM_NAMES, PADS, padOf } from '../../../src/lib/music/gm';
-import { noteHz } from '../../../src/lib/music/note';
 import {
   BEND_RANGE,
   DRUM_PART,
@@ -25,10 +23,12 @@ import {
   type Tone,
   VOL0,
   velGain,
-} from '../../../src/tools/fm-synthesizer/engine';
-import { DRUM_DEFAULT, DRUM_TONES, GM_TONES, PIANO } from '../../../src/tools/fm-synthesizer/tones';
-import { PICKED_DRUM, PICKED_GM } from '../../../src/tools/fm-synthesizer/tones-picked';
-import { SENS_GM } from '../../../src/tools/fm-synthesizer/tones-sens';
+} from '../../../src/lib/acoustics/fm/engine';
+import { DRUM_DEFAULT, DRUM_TONES, GM_TONES, PIANO } from '../../../src/lib/acoustics/fm/tones';
+import { PICKED_DRUM, PICKED_GM } from '../../../src/lib/acoustics/fm/tones-picked';
+import { SENS_GM } from '../../../src/lib/acoustics/fm/tones-sens';
+import { DRUM_HI, DRUM_LO, DRUM_NAMES, familyOf, GM_FAMILIES, GM_NAMES, PADS, padOf } from '../../../src/lib/music/gm';
+import { noteHz } from '../../../src/lib/music/note';
 import type { Scenes } from '../support';
 
 /** 値を丸めずにそのまま文字にしてハッシュにする（表の定数なので、1 桁でも変われば変わる） */

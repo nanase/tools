@@ -16,13 +16,13 @@ import { TEMPO } from '@lib/music/play';
 import { gridSvg } from '@lib/ui/scope';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import '../tools/fm-synth/style.css';
+import { ALGS, FB_LABEL, isCarrier } from '@lib/acoustics/fm/synth';
 import Credits from '../tools/fm-synth/Credits.astro';
 import { algH, algSvg, algText, DW } from '../tools/fm-synth/diagram';
 import Operators from '../tools/fm-synth/Operators.astro';
 import { ALG0, FB0, HMAX, I0, KEYS, L0, NORM0, PERIODS, RANGES, SPANS, TR, VEL, VOL } from '../tools/fm-synth/params';
 import { PRESETS } from '../tools/fm-synth/presets';
 import { PIECES } from '../tools/fm-synth/score';
-import { ALGS, FB_LABEL, isCarrier } from '../tools/fm-synth/synth';
 import Theory from '../tools/fm-synth/Theory.astro';
 
 const name = 'FM音源';

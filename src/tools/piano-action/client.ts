@@ -5,6 +5,10 @@
  * 鍵盤を押すとその場で計算して動かし（live.ts）、弾き終えた動きを段階の絵と再生に渡す
  */
 
+import { PianoAudio } from '@lib/acoustics/piano/audio';
+import { boardDesc } from '@lib/acoustics/piano/engine';
+import { KEYS, makePiano, type PianoSpec } from '@lib/acoustics/piano/model';
+import { KEY_LO, pianoTypeOf } from '@lib/acoustics/piano/strings';
 import { ROOMS, reverbSpec } from '@lib/audio/reverb';
 import { CONTACTS } from '@lib/cards/shared/piano-action-geom';
 import { noteName } from '@lib/music/note';
@@ -16,10 +20,6 @@ import { Choice } from '@lib/ui/choice';
 import { $, $$, esc } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { reserveHeight } from '@lib/ui/reserve';
-import { PianoAudio } from '../piano/audio';
-import { boardDesc } from '../piano/engine';
-import { KEYS, makePiano, type PianoSpec } from '../piano/model';
-import { KEY_LO, pianoTypeOf } from '../piano/strings';
 import { ActionFig, DAMPER_N, damperLift, PART_TIP, type PartTip, type Ripple, thumbSvg } from './fig';
 import { LiveAction } from './live';
 import { gp, pose, type Reg } from './model';

@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { SynthAudio } from '../src/lib/acoustics/fm/audio';
 import { partsOf } from '../src/lib/music/midi-file';
 import { OFF, ON, parseSmf, type SmfEv } from '../src/lib/music/smf';
 import { analyze, chordsOf } from '../src/tools/chord-progression/analyze';
@@ -7,7 +8,6 @@ import type { MemberId } from '../src/tools/chord-progression/band';
 import { litAt, MidiPlay, midiSong } from '../src/tools/chord-progression/midi-play';
 import { sampleSong } from '../src/tools/chord-progression/samples';
 import type { Song } from '../src/tools/chord-progression/song';
-import type { SynthAudio } from '../src/tools/fm-synthesizer/audio';
 import { smfBytes } from './smf-bytes';
 
 describe('鳴っている音', () => {
