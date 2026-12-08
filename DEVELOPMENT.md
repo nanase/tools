@@ -78,7 +78,7 @@ bun run loudness thunder     # ページ名を並べる。省けば全ページ
 
 - 測り方
   - ページを開き、最初に押す再生ボタンを押してから 15〜40 秒の音を測る
-  - 押すボタンと秒数は [scripts/loudness.ts](scripts/loudness.ts) の `SCENES` に書く
+  - 押すボタンと秒数は [scripts/loudness-scenes.ts](scripts/loudness-scenes.ts) の `SCENES` に書く
     - 新しいページはここへ足す
   - 大きさは ITU-R BS.1770 の積分の大きさで、音のない区間は数えない
 - そろえ方
@@ -90,6 +90,58 @@ bun run loudness thunder     # ページ名を並べる。省けば全ページ
   - 表示の dB を全ページで同じにして、裏で補正を掛けることはしない
     - 楽器の「0 dB で 1 m 先の音圧 1 Pa」の目盛りが崩れるため
 - マイクの音を出すだけのページ（オシロスコープなど）は対象外
+
+## 音の出力の固定
+
+音の配線（AudioContext・ワークレットの初期化、音の出口、リミッタなど）を組み直すときは、組み直す前に各ページが鳴らす音を記録し、組み直した後に比べます。実際のブラウザで鳴らし、出口の手前で左右の PCM を取り出して、聞こえの大きさ（LUFS）とスペクトルの包絡（1/3 オクターブごとの dB）にします。
+
+```sh
+bun run dev                                       # 別の端末で起動しておく
+bun run audio-golden save ../audio-before         # 変更前を記録する。保存先は空か、まだないフォルダ
+bun run audio-golden ../audio-before              # もう一度記録して、保存先と比べる
+bun run audio-golden ../audio-before piano sort   # 場面を絞る
+bun run audio-golden uncovered                    # 音を出すのに場面のないページ
+```
+
+- 場面は [scripts/loudness-scenes.ts](scripts/loudness-scenes.ts) の `SCENES`。`bun run loudness` と同じ
+- 差がなければ終了コード 0、差があるか記録できない場面があれば 1、引数の誤りは 2
+- 基準の記録はリポジトリに入れず、作業ツリーの外に置く
+- 全 47 場面で 27 分ほど。ほかの処理で重いと 45 分まで延びる
+  - 取り出す PCM は 360〜370 MB（Float32 の左右）。保存するのは特徴だけで、全体で 16 KB
+  - `--wav` を付けると、聞き返せる 16 ビットの WAV も書く（全体で 190 MB ほど）。比べるときは `--out` の先へ書く
+  - `--base` で開く先を変える。`bun run preview` でもよいが、コード進行の MIDI の 3 場面は開発サーバでしか取れない
+  - `--par` で同時に開く場面の数を変える。音は実時間で鳴るので、増やすと負荷で音が崩れることがある
+- 記録するもの
+  - 聞こえの大きさ（ゲート付きの積分）、音のある区間の割合、ピーク
+  - 400 ms の聞こえの大きさの 10・50・95 パーセンタイル。比べるのは 50・95 だけ（10 は音の間の長さで揺れる）
+  - 30 本の 1/3 オクターブの帯域（25 Hz〜20 kHz）の二乗平均。ハン窓の Welch 法
+- 固定するもの
+  - `Math.random` を種付きにする（種と式は [scripts/behavior-page.ts](scripts/behavior-page.ts) の `prelude` と同じ）
+  - 日時を 2026-01-01 09:00 JST から始め、時間帯を日本時間にする
+  - AudioContext の時計は音声のスレッドが実時間で進めるので、止められない。`bun run behavior` の仮想時間は使えない
+  - AudioWorklet と Worker の中の乱数は固定していない
+- PCM は回ごとに揺れる。3 回記録して比べると（間に main へ入ったのはファイルの移動だけ）、47 場面のうち 24 場面は聞こえの大きさの差が 0.09 LU 以下に収まった（6 場面は完全に一致）。残りの 23 場面は最大で 2.3 LU 動いた
+  - 揺れの大きい場面は、音の出る時刻が実時間のタイマーで動くもの（アルゴリズムの動き・演奏の予約・振り子の時計など）と、音のない時間が長く、短い音の位置が記録ごとに変わるもの。場面ごとの原因は調べていない
+  - 許容の幅は、3 回の記録の差の最大に余裕を持たせて決めた
+- 許容の幅（[scripts/audio-analysis.ts](scripts/audio-analysis.ts) の `TOL`・`TOL_LOOSE`・`TOL_WIDE`）
+
+| | 聞こえの大きさ | 帯域 | 分布（50・95 %） | 音のある区間 | ピーク |
+| --- | --- | --- | --- | --- | --- |
+| 揺れのない 24 場面の最大の差 | 0.09 LU | 1.7 dB | 0.24 LU | 0.07 | 0.45 dB |
+| 既定（`TOL`） | ±0.15 LU | ±3 dB | ±1 LU | ±0.15 | ±1.5 dB |
+| 揺れのある 21 場面の最大の差 | 0.86 LU | 11.9 dB | 4.6 LU | 0.22 | 4.9 dB |
+| 広め（`TOL_LOOSE`） | ±1.5 LU | ±18 dB | ±7 LU | ±0.35 | ±8 dB |
+| violin と chord-progression-midi-band の差 | 2.3 LU | 8.8 dB | 3.1 LU | 0.04 | 5.9 dB |
+| さらに広め（`TOL_WIDE`） | ±4 LU | ±18 dB | ±7 LU | ±0.35 | ±9 dB |
+
+- 揺れのある場面は、`scripts/audio-analysis.ts` の `LOOSE`・`WIDE` に並べる
+  - 新しい場面を足したら、同じ main で 3 回記録して比べ、差が出れば足す
+- 帯域は、基準の全体より 60 dB 以上小さいか −80 dB より小さい帯域を床に丸めて比べる
+- 比べられないもの
+  - 許容の幅より小さい変化（揺れのない場面で 0.15 LU に満たない音量の変化など）
+  - 揺れのある 23 場面の、幅の中に収まる変化（聞こえの大きさなら 21 場面は 1.5 LU 以下、2 場面は 4 LU 以下）
+  - 音を出すのに場面のないページ（`bun run audio-golden uncovered`）
+- 仕組みは [scripts/audio-golden.ts](scripts/audio-golden.ts)・[scripts/audio-tap.ts](scripts/audio-tap.ts)・[scripts/audio-analysis.ts](scripts/audio-analysis.ts) にある
 
 ## 画面の揺れ
 
@@ -265,7 +317,70 @@ bun run behavior ../behavior-before piano    # ページを絞る
 - 2 回続けて記録しても一致しないページは、ページ名を省いたときに記録しない。名前を渡せば記録する
   - impact: Worker が計算を実時間で進めてコマを送る。届いたコマの数が canvas に出る
   - 一覧は [scripts/behavior.ts](scripts/behavior.ts) の `UNSTABLE`
-- 仕組みは [scripts/behavior.ts](scripts/behavior.ts) と [scripts/behavior-page.ts](scripts/behavior-page.ts) にある
+- 仕組みは [scripts/behavior.ts](scripts/behavior.ts)・[scripts/behavior-page.ts](scripts/behavior-page.ts)・[scripts/page-driver.ts](scripts/page-driver.ts) にある
+
+## 計算後スタイルの記録
+
+CSS を組み直すときは、組み直す前に全ページの見た目を数値で記録し、組み直した後に比べます。ヘッドレスの Edge で dist の全ページを開き、要素ごとの計算後スタイルと矩形を書き出します。
+
+```sh
+git switch main && bun run build
+bun run style save ../style-before     # 変更前を記録する。保存先は空か、まだないフォルダ
+git switch <作業のブランチ> && bun run build
+bun run style ../style-before          # もう一度記録して比べる
+bun run style ../style-before piano    # ページを絞る
+```
+
+- 差がなければ終了コード 0、差があるか記録できないページがあれば 1、引数の誤りは 2
+- 基準の記録はリポジトリに入れず、作業ツリーの外に置く
+- `--par`・`--lines`・`--out` は振る舞いの記録と同じ。`--out` の先は次の基準にも使える
+  - 全 102 ページで、`--par 8` なら 26 分ほど。ほかの作業と並べて動かした実測
+  - 基準の記録は 24 MB（gzip）。1 ページ 0.1〜0.5 MB
+  - 遅いのは Worker のあるページ（impact は 10 分以上）。ページ名を渡して絞るほうが早い
+- 開く組み合わせは 6 つ。1 ページあたり、幅 2 つ × 配色 3 つを開き直す
+  - 幅は、スマホ（390 px・タッチ）と PC（1280 px）
+  - 明: 配色を明に固定し、端末の設定は暗にする
+  - 暗: 配色を暗に固定し、端末の設定は明にする
+  - 自動: 固定せず、端末の設定を暗にする
+  - 明と暗で端末の設定を逆にするのは、固定の規則（`[data-theme]`）と端末の設定の規則（`@media (prefers-color-scheme)`）を別々に確かめるため
+- 記録するもの
+  - head の外のすべての要素の計算後スタイル。プロパティは `scripts/style.ts` の `PROPS`（配置・枠と背景・文字・操作・動き・SVG の約 140 個）
+  - 矩形（文書の左上からの位置と大きさ）と文書の大きさ
+  - content のある `::before`・`::after` の計算後スタイル
+  - 要素の `margin` と `top`・`right`・`bottom`・`left` だけは、`auto` や % のままの計算値で記録する
+    - 実際に使われた値（resolved value）で読むと、同じ画面でも `margin: 0 auto` が `0px` になったり `50px` になったりする
+- 要素は、html からの道筋（タグ名と、同じタグの兄弟の中での順）で突き合わせる
+  - クラス名や id は突き合わせに使わないので、クラス名の付け替えは差にならない
+  - 要素が増えたり減ったりしたときは、その旨が差になる。同じタグの要素を途中へ足すと、後ろの同じタグの兄弟の道筋がずれて、差が広がる
+- 差は、変わった内容ごとにまとめて、数の多い順に出す。同じ変化は ×要素数 と例を出す
+  - 最後に、全ページを通した変化の種類を上位 15 件まで出す
+  - 変数の値を変えると、その変数を使うプロパティ（`color` と `border-*-color` など）の差が並ぶ
+- 記録しないもの
+  - `:hover`・`:focus` など操作で変わる状態
+  - transition。ページを開いている間は止めている
+  - 560〜999 px の幅。スマホと PC の間の規則は動かさない
+  - `::placeholder` など `::before`・`::after` 以外の疑似要素
+- 揺れを除く仕組みは振る舞いの記録と同じ（[scripts/page-driver.ts](scripts/page-driver.ts)）
+  - ページごとに、始めに 1 回捨てて開く
+    - 開いたばかりのレンダラでは、そのページの 1 回目だけ寸法が違うことがある（pole-zero の `#geo-eq` の `min-height`）
+  - 比べるときに差があったページは、1 度だけ記録し直す。2 回目で一致すれば揺れとして名前だけを出し、差には数えない
+    - JS が測った高さを `min-height` に入れるページでは、重い負荷の下でまれに食い違う（pole-zero の `#geo-eq`）
+    - 2 回とも差があれば、2 回目の差を出す
+
+### 使われていない CSS の規則
+
+全ページを記録したときは、保存先（比べるときは `--out` の先）に `unused.txt` も書きます。`--out` がなければ、一覧の全文を標準出力へ出します。ページ名を渡したときは、`--unused` を付けると出します。絞った一覧は、記録していないページで使う規則も載るので、消す候補には使えません。記録できないページがあったときは作りません。開いた 6 つの組み合わせのどれでも、どの要素にも一致しなかった規則の一覧です。
+
+- CDP の RuleUsageTracking（`CSS.startRuleUsageTracking`）で、規則ごとに一致したかを集めて、全ページと全組み合わせで合わせる
+  - CDP が返すのは使われた規則だけ。全規則は、CSS の文字列から数え上げて引く
+- 4 つに分ける
+  - 名前がソースにない: クラス名か id が `src` の `.astro`・`.ts` などに現れない。消せる可能性が高い
+  - 名前の頭が、文字列の組み立てとしてソースにある: `k-header` に対する `` `k-${…}` `` など。動的に作る名前かもしれない
+  - 名前はソースにある: 操作で付くクラスの規則や、開いただけでは出ない枠の規則。確かめてから消す
+  - 操作の状態や属性: `:hover` や `[aria-*]` など。開くだけでは一致しない
+- 規則ごとに、dist の CSS（ハッシュは `[ハッシュ]` にする）、囲んでいる `@media`、セレクタ、対応する `src` の CSS を出す
+  - ページの中の `<style>` は、`<ページ>:inline:<行>:<桁>` と書く
+  - `src` の CSS は、名前を含むファイルを 2 つまで挙げる。名前が短いと無関係なファイルも挙がる
 
 ## 共有の画像
 
