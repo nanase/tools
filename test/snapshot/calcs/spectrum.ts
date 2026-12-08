@@ -1,5 +1,5 @@
 /**
- * spectrum の計算の固定。axis（周波数軸の写像・bin の対応・目盛り・ピーク・音名）・fft（窓関数・FFT・2 チャンネルのパワー）。
+ * spectrum の計算の固定。lib/plot/axis（周波数軸の写像・bin の対応・目盛り・ピーク・音名）・fft（窓関数・FFT・2 チャンネルのパワー）。
  * client・params は DOM とイベントなので対象外
  */
 import { toDb } from '../../../src/lib/num/db';
