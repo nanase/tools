@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { C } from '../src/tools/guitar/body';
-import { coupled, cvec, project } from '../src/tools/piano/eig';
+import { C } from '../src/lib/acoustics/complex';
+import { coupled, cvec, project } from '../src/lib/acoustics/eig';
+import { noteName } from '../src/lib/music/note';
 import { boardDesc, Engine, minPhaseFir } from '../src/tools/piano/engine';
 import { type StruckString, strike } from '../src/tools/piano/hammer';
 import { coefOf, DamperLog, damperFade, envOf, Gliss } from '../src/tools/piano/keys';
@@ -14,7 +15,6 @@ import {
   KEY_LO,
   keyString,
   noteHz,
-  noteName,
   PIANO_TYPES,
   partialHz,
   pianoTypeOf,

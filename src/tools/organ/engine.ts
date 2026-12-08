@@ -9,7 +9,7 @@
  * 約 35 dB 弱まり、少し開くと急に大きくなる。Colin Pykett "Swell boxes: their effect on pipe sounds" の平均の特性。
  * √s は概数）。扉を開き切ると、箱の音はそのまま
  */
-import { panGains } from '../guitar/engine';
+import { panGains } from '@lib/acoustics/pan';
 import { AIR, FluePipe, type FlueSpec, ReedPipe, type ReedSpec } from './pipes';
 
 /** 風箱: 第 1 手鍵盤・第 2 手鍵盤・ペダル */

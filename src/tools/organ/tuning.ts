@@ -41,12 +41,6 @@ export function deviations(t: Temperament): number[] {
   return dev.map((d) => d - a);
 }
 
-const NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
-/** 音名（C4 = 60） */
-export const noteName = (n: number): string => `${NAMES[((n % 12) + 12) % 12]}${Math.floor(n / 12) - 1}`;
-/** 黒鍵か */
-export const isBlack = (n: number): boolean => [1, 3, 6, 8, 10].includes(((n % 12) + 12) % 12);
-
 /** 鍵盤の音 midi（8' の高さ）の周波数 [Hz]。調律法のずれ dev（ピッチクラスごと [セント]）と A4 の周波数 a4 */
 export const pitchHz = (midi: number, a4: number, dev: readonly number[]): number =>
   a4 * 2 ** ((midi - 69 + dev[((midi % 12) + 12) % 12] / 100) / 12);

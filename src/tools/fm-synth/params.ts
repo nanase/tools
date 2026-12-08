@@ -1,8 +1,8 @@
 /** FM 音源の入力の定義: オペレータの値の範囲と初期値、鍵盤、音量、表示の設定 */
+import { TRANSPOSE } from '@lib/music/params';
 import { linList } from '@lib/num/eseries';
 import { minus, plain } from '@lib/num/format';
-import type { ParamDef, ParamFormat, ParamPatch } from '@lib/ui/param-def';
-import { TRANSPOSE } from '../fm-synthesizer/params';
+import type { ParamDef, ParamPatch } from '@lib/ui/param-def';
 
 export type Op = 1 | 2 | 3 | 4;
 export const OPS: readonly Op[] = [1, 2, 3, 4];
@@ -99,41 +99,13 @@ export const KEYS = 25;
 export const OCT = { min: 1, max: 6, v: 3 } as const;
 /** 初期の音（MIDI のノート番号。69 = A4 = 440 Hz） */
 export const NOTE0 = 69;
-/** 平均律の周波数（A4 = 440 Hz） */
-export const noteHz = (n: number): number => 440 * 2 ** ((n - 69) / 12);
 const NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
 /** 音名（C4 = 60） */
 export const noteName = (n: number): string => `${NAMES[n % 12]}${Math.floor(n / 12) - 1}`;
 
 /* ---------- 音量 ---------- */
-/** dB: 整数（JJY のページの音量と同じ表記） */
-const dbIn = (v: number): string => minus(String(Math.round(v)));
-const DB: ParamFormat = { input: dbIn, step: (v) => (v > 0 ? '+' : '') + dbIn(v), text: (v) => `${dbIn(v)} dB` };
-
+export { VOL } from '@lib/audio/params';
 export type Key = 'vol';
-export const VOL: ParamDef & { k: Key } = {
-  k: 'vol',
-  nm: 'A',
-  sym: '<i>A</i>',
-  name: '音量',
-  sub: 'スピーカへ出す大きさ（0 dB = 波形と同じ大きさ）',
-  unit: 'dB',
-  min: -60,
-  max: 0,
-  v: -26,
-  ph: '例 −20',
-  list: linList(-60, 0, 1),
-  jump: 6,
-  sign: 'any',
-  format: DB,
-  fix: (v) => {
-    const c = Math.min(0, Math.max(-60, v)),
-      w = Math.round(c);
-    return [w, c === v ? '' : `${dbIn(v)} dB は範囲外のため${w === 0 ? '上限' : '下限'} ${dbIn(w)} dB にしました`];
-  },
-  bad: '読めない値です（例 −6・−20）',
-  pre: [],
-};
 
 /* ---------- 表示 ---------- */
 /** 波形に出す周期の数 */

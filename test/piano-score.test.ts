@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { barStarts } from '../src/lib/music/bars';
 import { parse } from '../src/lib/num/parse';
-import { barStarts } from '../src/tools/organ/score';
 import { boardDesc, Engine } from '../src/tools/piano/engine';
 import { ripRadius, ripTime } from '../src/tools/piano/keys';
 import { NO_DAMPER, strikeKey } from '../src/tools/piano/model';

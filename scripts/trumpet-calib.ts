@@ -9,9 +9,10 @@
 import { spawn, spawnSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { noteHz as mtof } from '../src/lib/music/note';
 import { air, profile, SPEC, VALVE_LEN } from '../src/tools/trumpet/bore';
 import { Trumpet } from '../src/tools/trumpet/instrument';
-import { FINGERS, fingering, HIGH, LOW, mtof, openNote } from '../src/tools/trumpet/notes';
+import { FINGERS, fingering, HIGH, LOW, openNote } from '../src/tools/trumpet/notes';
 import { boreSteps, inputImpedance } from '../src/tools/trumpet/tmm';
 
 const FS = 48000;

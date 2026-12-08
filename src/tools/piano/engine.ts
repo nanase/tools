@@ -6,9 +6,8 @@
  * ステレオ（再生だけ）では、鍵の位置で定位を変え（低音が左）、響板のモードごとにも少し散らす。
  * 定位は聞こえ方の目安で、模型には基づかない。モノラル（表示用の計算）は重みがすべて 1
  */
-
-import { rng } from '../guitar/body';
-import { panGains } from '../guitar/engine';
+import { panGains } from '@lib/acoustics/pan';
+import { mulberry32 as rng } from '@lib/num/rng';
 import type { StrikeMsg } from './model';
 import { type Board, directPressure, F_TOP, hfPressure, RAD_LO_DB, RAD_LO_F } from './soundboard';
 import { KEY_HI, KEY_LO, KEYS } from './strings';

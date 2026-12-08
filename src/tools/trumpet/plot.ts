@@ -1,6 +1,6 @@
 /**
  * 表示窓に描く SVG の組み立て（DOM に依存しない）: 管の入力インピーダンス（対数の周波数軸、60 Hz – 2 kHz）。
- * 音の波形とスペクトラムは、ギターのページと同じもの（guitar/plot.ts）を使う
+ * 音の波形とスペクトラムは、ギターのページと同じもの（lib/acoustics/plot.ts）を使う
  */
 import { fmt } from '@lib/num/format';
 import { DV, SW } from '@lib/ui/scope';

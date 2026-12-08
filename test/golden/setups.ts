@@ -1,10 +1,11 @@
 /**
  * 音の出力を固定するテストで使う楽器の準備（Engine のテストとワークレットのテストで同じものを使う）
  */
+import { noteHz as guitarHz } from '../../src/lib/music/note';
 import { BODY_TYPES, makeBody } from '../../src/tools/guitar/body';
 import type { PluckMsg } from '../../src/tools/guitar/engine';
 import { type Guitar, modesOf, type Partner, pluckOf, symOf, tuneCoupled } from '../../src/tools/guitar/model';
-import { noteHz as guitarHz, setOf, stringPhys, tensionFor, tuningOf } from '../../src/tools/guitar/strings';
+import { setOf, stringPhys, tensionFor, tuningOf } from '../../src/tools/guitar/strings';
 import type { PipeMsg, WindDesc } from '../../src/tools/organ/engine';
 import { divOf, OPT0, pipesOf, stopOf } from '../../src/tools/organ/stops';
 import type { StrikeMsg } from '../../src/tools/piano/model';

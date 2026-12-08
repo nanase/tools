@@ -5,6 +5,7 @@
 
 import { initInput } from '@lib/audio-input/input';
 import { perfNow } from '@lib/num/clock';
+import { toDb } from '@lib/num/db';
 import { fmtR, minus, ro } from '@lib/num/format';
 import { storeToggle } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
@@ -25,7 +26,7 @@ import {
   peak,
   valAt,
 } from './axis';
-import { spectra, toDb, type Win, winData, winOf } from './fft';
+import { spectra, type Win, winData, winOf } from './fft';
 import { AVG, type Avg, type Key, PARAMS } from './params';
 
 initToolPage();

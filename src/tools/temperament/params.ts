@@ -2,11 +2,11 @@
  * 音律とうなりの入力の定義（基準ピッチ・音量）と選択肢（ピアノ）。
  * .astro の描画とブラウザの動作の両方で使う
  */
+import { REF } from '@lib/music/params';
 import { linList } from '@lib/num/eseries';
 import { minus } from '@lib/num/format';
 import type { ParamDef } from '@lib/ui/param-def';
 import { PIANO_TYPES } from '../piano/strings';
-import { REF } from '../tuner/params';
 
 export type Key = 'ref' | 'vol';
 
