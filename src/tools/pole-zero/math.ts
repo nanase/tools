@@ -5,13 +5,13 @@
 import { minus } from '@lib/num/format';
 import { blk, EQ, frac, MI, mi, mn, mo, PL, par, row, sub, sup, zi } from '../biquad/math';
 
-export { blk, DOT, EQ, FN, frac, inl, MI, mi, mn, mo, PL, par, row, SLASH, sub, sup, zi } from '../biquad/math';
+export { blk, EQ, FN, frac, inl, MI, mi, mn, mo, PL, par, row, SLASH, sub, sup, zi } from '../biquad/math';
 
-export const APPROX = '<mo>&#x2248;</mo>',
+export const ABS = (x: string) => row('<mo>|</mo>', x, '<mo>|</mo>'),
+  ANG = '<mo>&#x2220;</mo>';
+const APPROX = '<mo>&#x2248;</mo>',
   TIMES = '<mo>&#x00D7;</mo>',
   EQUIV = '<mo>&#x2261;</mo>',
-  ABS = (x: string) => row('<mo>|</mo>', x, '<mo>|</mo>'),
-  ANG = '<mo>&#x2220;</mo>',
   DEGS = '<mo lspace="0">°</mo>';
 export const ejw = sup(mi('e'), row(mi('j'), mi('ω')));
 export const Hz_ = row(mi('H'), par(mi('z')));
@@ -21,9 +21,9 @@ export const sum = (i: string, a: string, b: string) =>
 export const prod = (i: string, a: string, b: string) =>
   `<munderover><mo>&#x220F;</mo>${row(mi(i), EQ, a)}${b}</munderover>`;
 /** 下付きだけの ∏・Σ（∏_z など） */
-export const prodU = (x: string) => `<munder><mo>&#x220F;</mo>${x}</munder>`;
-export const sumU = (x: string) => `<munder><mo>&#x2211;</mo>${x}</munder>`;
-export const dS = (k: string) => sub(mi('d'), mi(k)),
+const prodU = (x: string) => `<munder><mo>&#x220F;</mo>${x}</munder>`;
+const sumU = (x: string) => `<munder><mo>&#x2211;</mo>${x}</munder>`;
+const dS = (k: string) => sub(mi('d'), mi(k)),
   phS = (k: string) => sub(mi('φ'), mi(k));
 
 /**

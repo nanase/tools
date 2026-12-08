@@ -34,7 +34,7 @@ export const logMap = (x: number, lo: number, hi: number): number => lo * (hi / 
 export const pedalOn = (v: number): boolean => v >= 64;
 
 /** この環境で MIDI 機器を使えるか（Safari・iPhone・iPad では使えない） */
-export const midiOk = (): boolean =>
+const midiOk = (): boolean =>
   typeof navigator !== 'undefined' && typeof navigator.requestMIDIAccess === 'function' && isSecureContext;
 
 /**

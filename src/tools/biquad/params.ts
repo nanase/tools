@@ -38,7 +38,7 @@ export const hzIn = (v: number): string => {
 export const hzT = (v: number): string => fmt(v, 'Hz', 5);
 const HZ: ParamFormat = { input: hzIn, step: (v) => parts(v, '', 4).join(''), text: hzT };
 /** dB: 小数 2 桁まで */
-export const dbIn = (v: number): string => minus(String(Number(v.toFixed(2))));
+const dbIn = (v: number): string => minus(String(Number(v.toFixed(2))));
 const dbT = (v: number): string => `${dbIn(v)} dB`;
 const DB: ParamFormat = { input: dbIn, step: (v) => (v > 0 ? '+' : '') + dbIn(v), text: dbT };
 /** 点数: 65536 以上は 2 の累乗で短く書く */
@@ -100,7 +100,7 @@ export type Key = 'fc' | 'q' | 'g' | 'fs' | 'vol' | 'n' | 'bot' | 'np';
 export const LENS = pow2List(3, 12);
 export const L0 = 256;
 
-export const FS0 = 48e3;
+const FS0 = 48e3;
 type Def = ParamDef & { k: Key };
 
 const DEFS: Def[] = [

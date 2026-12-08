@@ -5,7 +5,7 @@
  * 管の音響的な長さ（リード管は舌の固有振動数と共鳴管の長さ）を目標の周波数の比で伸び縮みさせて使う
  */
 import { FluePipe, type FlueSpec, ReedPipe, type ReedSpec } from './pipes';
-import { divOf, OPT0, type PipeDef, type PipeOpt, type Stop } from './stops';
+import { divOf, type PipeDef, type PipeOpt, type Stop } from './stops';
 import { measSec, measureF0, sound, tuneFlue, tuneReed, tuneSec } from './tune';
 
 /** 調律した管 1 本 */
@@ -155,5 +155,3 @@ export function rowOf(d: PipeDef, v: Voiced): TunedRow {
     ph: v.ph.map((p) => Math.round((p / (2 * Math.PI)) * 64) & 63),
   };
 }
-
-export { OPT0 };

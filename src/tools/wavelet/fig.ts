@@ -75,7 +75,3 @@ export const txt = (id: string, s: string): void => {
   const e = $(id);
   if (e.textContent !== s) e.textContent = s;
 };
-export const html = (id: string, s: string): void => {
-  const e = $(id);
-  if (e.innerHTML !== s) e.innerHTML = s;
-};

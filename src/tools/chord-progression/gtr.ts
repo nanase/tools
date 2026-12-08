@@ -43,7 +43,7 @@ function build(k: GtKind): Guitar {
  * 和音の音（MIDI のノート番号）を弦とフレットに割り当てる。低い音ほど低い弦に置き、押さえる幅が狭いものを選ぶ。
  * 置けない音はオクターブを移して試す。返すのは音ごとの [弦（0 = 1 弦）, フレット]（置けなければ null）
  */
-export function fretting(tones: readonly number[]): ([number, number] | null)[] {
+function fretting(tones: readonly number[]): ([number, number] | null)[] {
   const order = tones.map((m, i) => [m, i] as const).sort((a, b) => a[0] - b[0]),
     best: { cost: number; pick: ([number, number] | null)[] } = { cost: Number.POSITIVE_INFINITY, pick: [] },
     cur: ([number, number] | null)[] = tones.map(() => null);

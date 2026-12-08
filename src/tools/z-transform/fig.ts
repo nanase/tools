@@ -7,7 +7,7 @@ export type C = [number, number];
 export type Pt = [number, number];
 export type Timer = ReturnType<typeof setTimeout>;
 
-export const NS = 'http://www.w3.org/2000/svg';
+const NS = 'http://www.w3.org/2000/svg';
 export const PI = Math.PI;
 export const TAU = PI * 2;
 export const clamp = (v: number, a: number, b: number): number => Math.max(a, Math.min(b, v));
@@ -22,7 +22,7 @@ export const degOf = (t: number): number => {
 };
 export const dstr = (t: number): string => `${num(degOf(t), 0)}°`;
 export const pstr = (r: number, t: number): string => `${num(r)}∠${dstr(t)}`;
-export const SUPM: Record<string, string> = {
+const SUPM: Record<string, string> = {
   0: '⁰',
   1: '¹',
   2: '²',
@@ -38,7 +38,7 @@ export const SUPM: Record<string, string> = {
   n: 'ⁿ',
 };
 export const sup = (s: string | number): string => String(s).replace(/./g, (c) => SUPM[c] ?? c);
-export const SUBM: Record<string, string> = {
+const SUBM: Record<string, string> = {
   0: '₀',
   1: '₁',
   2: '₂',
@@ -60,30 +60,9 @@ export const cabs = (a: C): number => Math.hypot(a[0], a[1]);
 export const carg = (a: C): number => Math.atan2(a[1], a[0]);
 export const cpol = (r: number, t: number): C => [r * Math.cos(t), r * Math.sin(t)];
 
-// ===== 実行中のタイマー・図・音の後片付け =====
-export const RUN: { timers: Timer[]; figs: Fig[]; stops: (() => void)[] } = { timers: [], figs: [], stops: [] };
-export function every(ms: number, fn: () => void): Timer {
-  const id = setInterval(fn, ms);
-  RUN.timers.push(id);
-  return id;
-}
-export function later(ms: number, fn: () => void): Timer {
-  const id = setTimeout(fn, ms);
-  RUN.timers.push(id);
-  return id;
-}
-export function cleanup(): void {
-  for (const t of RUN.timers) {
-    clearInterval(t);
-    clearTimeout(t);
-  }
-  for (const f of RUN.figs) f.ro.disconnect();
-  for (const f of RUN.stops) f();
-  RUN.timers = [];
-  RUN.figs = [];
-  RUN.stops = [];
-  AU.stop(0.02);
-}
+// ===== タイマー =====
+export const every = (ms: number, fn: () => void): Timer => setInterval(fn, ms);
+export const later = (ms: number, fn: () => void): Timer => setTimeout(fn, ms);
 
 // ===== SVG の部品 =====
 export const r1 = (v: number): number => Math.round(v * 10) / 10;
@@ -202,7 +181,6 @@ export class Fig {
       });
     });
     this.ro.observe(host);
-    RUN.figs.push(this);
     this.layout(Math.floor(host.clientWidth) || 320);
   }
   /** 幅 w に合わせて高さと縮尺を決め直す */
@@ -374,7 +352,7 @@ export function niceMax(m: number): number {
 
 // ===== 音（1 秒 8000 標本の列を窓付き sinc で補間して鳴らす） =====
 export const FS = 8000;
-export function upsample(x: Float32Array, fsIn: number, fsOut: number, periodic: boolean): Float32Array<ArrayBuffer> {
+function upsample(x: Float32Array, fsIn: number, fsOut: number, periodic: boolean): Float32Array<ArrayBuffer> {
   const N = x.length;
   const M = Math.floor((N * fsOut) / fsIn);
   const y = new Float32Array(M);
@@ -538,28 +516,8 @@ class Player {
 }
 export const AU = new Player();
 
-// 再生ボタン（LED 付きトグル）を AU と結ぶ
-export function playBtn(btn: HTMLElement, start: () => void): (on: boolean) => void {
-  const set = (on: boolean) => btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-  btn.addEventListener('click', () => {
-    if (btn.getAttribute('aria-pressed') === 'true') {
-      AU.stop();
-      set(false);
-      return;
-    }
-    start();
-    set(true);
-    const prev = AU.onstop;
-    AU.onstop = () => {
-      set(false);
-      prev?.();
-    };
-  });
-  return set;
-}
-
 // ===== 式の項にカーソルを載せると図の同じ記号を光らせる =====
-export const HLK = [
+const HLK = [
   'r',
   'th',
   'a',

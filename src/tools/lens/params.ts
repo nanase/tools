@@ -193,7 +193,7 @@ export const EXPOSURE: ParamDef = {
 };
 
 /** 向きの角度の刻み [°]。長い焦点距離で拡大しても狙えるよう 0.001° */
-export const ANG_STEP = 0.001;
+const ANG_STEP = 0.001;
 export const angR = (v: number): number => Math.round(v / ANG_STEP) * ANG_STEP;
 const angS = (v: number): string => minus(String(Number(angR(v).toFixed(3))));
 

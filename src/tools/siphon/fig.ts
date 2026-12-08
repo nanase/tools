@@ -6,7 +6,7 @@ import type { Pt, Siphon } from './model';
 import { AQ, CUP, HGT, KER, KUS, PER, type Scene, TOI } from './scenes';
 import type { Vals } from './sim';
 
-export const COL = {
+const COL = {
   screen: '',
   grid: '',
   grid2: '',
@@ -59,7 +59,7 @@ export interface View {
 }
 const TAU = Math.PI * 2;
 
-export function fitView(view: readonly number[], W: number, H: number, pad = 10): View {
+function fitView(view: readonly number[], W: number, H: number, pad = 10): View {
   const [x0, x1, z0, z1] = view,
     k = Math.min((W - pad * 2) / (x1 - x0), (H - pad * 2) / (z1 - z0));
   const ox = (W - (x1 - x0) * k) / 2 - x0 * k,
@@ -121,7 +121,7 @@ function floor(g: G, V: View, x0: number, x1: number, z: number): void {
   }
   g.stroke();
 }
-export function label(
+function label(
   g: G,
   txt: string,
   x: number,

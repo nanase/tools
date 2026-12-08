@@ -61,7 +61,7 @@ export function bandsOf(t: Resp, f1: number, f2: number, df: number): Band[] {
 
 /* ---------- 入力の範囲 ---------- */
 /** 帯域の幅の下限（fs に対する割合）。0 幅の帯域を作らない */
-export const GAP = 1e-4;
+const GAP = 1e-4;
 
 export interface Freqs {
   f1: number;

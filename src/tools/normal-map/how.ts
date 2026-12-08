@@ -21,7 +21,7 @@ const C = { a: '', b: '', ink: '', fill: '', scr: '' };
 const FONT = '500 11px system-ui,"Hiragino Sans","Yu Gothic UI",sans-serif';
 
 /** 鋲の高さ（中心は x = ±0.5、y = 0。y は上が正） */
-export function rivetH(x: number, y: number): number {
+function rivetH(x: number, y: number): number {
   const fx = (((x + 1) % 1) + 1) % 1,
     r = Math.hypot(fx - 0.5, y) / 0.36,
     s = 1 - r * r;
@@ -30,7 +30,7 @@ export function rivetH(x: number, y: number): number {
 /** 傾きの強さ（図で向きが見えるように強めにする） */
 const K = 2.2;
 /** 面の向き（x 右・y 上・z 手前） */
-export function rivetN(x: number, y: number): V3 {
+function rivetN(x: number, y: number): V3 {
   const e = 0.01,
     gx = (rivetH(x + e, y) - rivetH(x - e, y)) / (2 * e),
     gy = (rivetH(x, y + e) - rivetH(x, y - e)) / (2 * e),

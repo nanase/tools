@@ -40,8 +40,6 @@ export const TOLS = [1, 2, 3, 5] as const;
 /** 針の動き: 読み値をならす時定数 [s] */
 export const RESP = { fast: 0.06, std: 0.16, slow: 0.4 } as const;
 export type Resp = keyof typeof RESP;
-/** 目盛りの端 [セント] */
-export const SCALES = [50, 20] as const;
 /** 縞の速さ: 周波数の差（機械式と同じ）か、セントに比例 */
 export type Spd = 'hz' | 'cent';
 

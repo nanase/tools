@@ -7,7 +7,7 @@
 export type Pt = readonly [number, number];
 
 /** 1 m の大きさ [px] */
-export const S = 22;
+const S = 22;
 export const CX = S * Math.cos(Math.PI / 6);
 export const CY = S / 2;
 export const f1 = (v: number): string => String(Math.round(v * 10) / 10);

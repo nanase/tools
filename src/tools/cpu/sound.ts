@@ -8,7 +8,7 @@ const AC: Ctor | undefined =
 
 const SCALE = [0, 2, 4, 5, 7, 9, 11];
 /** 出力の値 v（1〜15）の音の高さ [Hz] */
-export function hzOf(v: number): number {
+function hzOf(v: number): number {
   const k = v - 1;
   return 261.63 * 2 ** ((12 * Math.floor(k / 7) + SCALE[k % 7]) / 12);
 }

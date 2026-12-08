@@ -43,7 +43,7 @@ function bubble(): HTMLElement {
 }
 
 /** a の下に text を出す。ms を渡すとその時間で閉じる。印（.nt）なら行の下に出し、矢印を印に向ける */
-export function show(a: Element, text: string, kind: MsgKind = '', ms = 0): void {
+function show(a: Element, text: string, kind: MsgKind = '', ms = 0): void {
   const b = bubble();
   /* 全画面の間は、その枠の中に出す（枠の外はブラウザの全画面では描かれず、fixed の枠にも隠れる） */
   const host = document.querySelector<HTMLElement>('.fs-on') ?? document.body;

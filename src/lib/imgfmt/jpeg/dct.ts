@@ -4,7 +4,7 @@
  */
 
 /** C[u * 8 + x] = c(u)/2 · cos((2x + 1)uπ/16)、c(0) = 1/√2、ほかは 1。直交行列 */
-export const COS: Float64Array = (() => {
+const COS: Float64Array = (() => {
   const m = new Float64Array(64);
   for (let u = 0; u < 8; u++)
     for (let x = 0; x < 8; x++)

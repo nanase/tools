@@ -34,7 +34,7 @@ export const BOARDS: Board[] = (
   label,
 }));
 /** 板の範囲（星の半径を単位にした左右・上・下） */
-export const BOARD_W = 1.3,
+const BOARD_W = 1.3,
   BOARD_T = 1.3,
   BOARD_B = 2.05;
 

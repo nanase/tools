@@ -14,7 +14,7 @@ export type Src = 'mic' | 'file' | 'test';
 /** 表示に渡す点数（AnalyserNode の最大の長さ） */
 export const NB = 32768;
 /** テスト信号の標本化周波数 */
-export const TFS = 48000;
+const TFS = 48000;
 
 type Ctor = typeof AudioContext;
 const AC: Ctor | undefined =

@@ -53,7 +53,7 @@ export function watchTheme(redraw: () => void): void {
 }
 
 /** canvas の画素を表示の大きさに合わせる（高さは幅 ÷ data-ar） */
-export function fitCanvas(cv: HTMLCanvasElement): number {
+function fitCanvas(cv: HTMLCanvasElement): number {
   const ar = Number(cv.dataset.ar),
     w = cv.clientWidth,
     dpr = Math.min(2, devicePixelRatio || 1),
@@ -77,7 +77,7 @@ export interface RoomView {
   ix: (px: number) => number;
   iy: (py: number) => number;
 }
-export function roomView(W: number, H: number, r: Room, pad: number): RoomView {
+function roomView(W: number, H: number, r: Room, pad: number): RoomView {
   const [Lx, Ly] = r.dim,
     k = Math.min((W - 2 * pad) / Lx, (H - 2 * pad) / Ly),
     ox = (W - Lx * k) / 2,
@@ -87,7 +87,7 @@ export function roomView(W: number, H: number, r: Room, pad: number): RoomView {
 
 /** 壁の描き方: 500 Hz の吸音率で 硬い・中・吸う・開放 */
 export type WallKind = 'hard' | 'mid' | 'soft' | 'open';
-export function wallKind(m: string): WallKind {
+function wallKind(m: string): WallKind {
   if (m === OPEN) return 'open';
   const a = materialOf(m).a[2];
   return a > 0.4 ? 'soft' : a > 0.12 ? 'mid' : 'hard';

@@ -126,7 +126,6 @@ export const TOOLS = [
   { v: 'nail', name: '爪', w: 3e-3, soft: 3e-3 },
   { v: 'pick', name: 'ピック', w: 1e-3, soft: 1.5e-3 },
 ] as const;
-export type Tool = (typeof TOOLS)[number]['v'];
 export const toolOf = (v: string) => TOOLS.find((t) => t.v === v) ?? TOOLS[0];
 
 /** 撥弦の指定 */

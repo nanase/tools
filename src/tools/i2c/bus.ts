@@ -19,7 +19,6 @@ export const DEVS = [
   { k: 'mem', name: 'EEPROM', a: 0x50, mem: [0xa5, 0x3c] },
   { k: 'rtc', name: '時計', a: 0x68, mem: [0x30, 0x12] },
 ] as const;
-export type DevKey = (typeof DEVS)[number]['k'];
 /** どの機器も持たないアドレス */
 export const ABSENT = 0x3c;
 /** Low の出力電圧の上限 [V]。IOL はこの電圧で流せる電流 */

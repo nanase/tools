@@ -5,9 +5,9 @@ import type { ParamDef, ParamFormat } from '@lib/ui/param-def';
 export type Key = 'hd' | 'vd' | 'tl';
 
 /** 時間軸（1 div あたり）: 1-2-5 */
-export const HD = [10e-6, 20e-6, 50e-6, 100e-6, 200e-6, 500e-6, 1e-3, 2e-3, 5e-3, 10e-3, 20e-3, 50e-3];
+const HD = [10e-6, 20e-6, 50e-6, 100e-6, 200e-6, 500e-6, 1e-3, 2e-3, 5e-3, 10e-3, 20e-3, 50e-3];
 /** 振幅（1 div あたり、フルスケールを 1 とする）: 1-2-5 */
-export const VD = [0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5];
+const VD = [0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5];
 
 /** 符号つき（+0.25・−0.10・±0.00） */
 export const signed = (v: number, d = 2): string => (v > 0 ? '+' : v < 0 ? '−' : '±') + Math.abs(v).toFixed(d);

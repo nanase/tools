@@ -13,7 +13,7 @@ export const kindOf = (d: ParamDef): Kind => (d.lin ? 'lin' : d.list ? 'list' : 
 export const followsGroup = (d: ParamDef): boolean => kindOf(d) === 'e' && !d.series;
 
 /** 近さ・欄の地の位置を対数で見るか */
-export const isLog = (d: ParamDef): boolean => kindOf(d) === 'e' || (kindOf(d) === 'list' && !!d.log);
+const isLog = (d: ParamDef): boolean => kindOf(d) === 'e' || (kindOf(d) === 'list' && !!d.log);
 
 /** 値の並び（小さい順）。g はグループの E 系列 */
 export function valueList(d: ParamDef, g: Series): number[] {

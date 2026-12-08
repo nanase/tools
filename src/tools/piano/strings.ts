@@ -5,7 +5,7 @@
  */
 import { AIR, etaAir } from '../guitar/strings';
 
-export { AIR, etaAir };
+export { AIR };
 
 /** 鍵の範囲 */
 export const KEY_LO = 21,

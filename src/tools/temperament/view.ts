@@ -29,7 +29,7 @@ function hzStep(fmax: number): number {
   return 5000;
 }
 /** うなりの速さの表記（純正は 0。2 次のうなりは「（2 次）」を添える） */
-export const beatLabel = (x: Beat): string =>
+const beatLabel = (x: Beat): string =>
   pure(x) ? '0' : `${Math.abs(x.b).toFixed(1)}${firstOrder(x) ? '' : '（2 次）'}`;
 
 /**
@@ -189,7 +189,7 @@ export const lampOpacity = (p: Beat | null, t: number, playing: boolean): number
 };
 
 /** 鍵盤（C3〜B5）: 白鍵 21 枚の幅を 100 % として、各鍵の左端と幅 [%] */
-export const KB_LO = 48,
+const KB_LO = 48,
   KB_HI = 83;
 export function keyboard(): { m: number; black: boolean; left: number; width: number }[] {
   const W = 100 / 21,

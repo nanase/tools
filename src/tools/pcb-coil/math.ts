@@ -19,10 +19,10 @@ export const inl = (x: string): string => `<math>${x}</math>`;
 export const EQ = mo('='),
   MI = mo('−'),
   PL = mo('+'),
-  DOT = '<mo>&#x22C5;</mo>',
-  AP = '<mo>&#x2248;</mo>',
   CM = '<mo>,</mo><mspace width="1em"/>',
   SLASH = '<mo lspace="0" rspace="0">/</mo>';
+const DOT = '<mo>&#x22C5;</mo>',
+  AP = '<mo>&#x2248;</mo>';
 export const two = mn('2'),
   one = mn('1'),
   pi = mi('π');

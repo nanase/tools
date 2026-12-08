@@ -173,7 +173,7 @@ export interface Geo extends Slow {
 }
 
 /** ゆっくり変わる部分に、自転と衛星を足す */
-export function fastAt(m: PlanetModel, s: Slow): Geo {
+function fastAt(m: PlanetModel, s: Slow): Geo {
   const tl = s.jdTT - s.lt;
   const w = m.w(tl - 2451545) * D;
   const qe = cross(s.z, s.q);
