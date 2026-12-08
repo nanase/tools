@@ -8,6 +8,7 @@
 import { OH, specPlot, wavePlot } from '@lib/acoustics/plot';
 import { autoPause, lookahead } from '@lib/audio/pause';
 import { acoustics, ROOM_OFF_NOTE, reverbSpec, roomOf } from '@lib/audio/reverb';
+import { spectra } from '@lib/dsp/fft';
 import { barStarts } from '@lib/music/bars';
 import { MidiBox } from '@lib/music/midi';
 import { MidiFileBox, NO_PART } from '@lib/music/midi-file-box';
@@ -23,7 +24,6 @@ import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { SW } from '@lib/ui/scope';
-import { spectra } from '../spectrum/fft';
 import { OrganAudio } from './audio';
 import type { PipeMsg, WindDesc } from './engine';
 import { fileDefaults, fileSong } from './file';

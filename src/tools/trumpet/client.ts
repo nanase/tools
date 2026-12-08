@@ -7,6 +7,7 @@
 import { specPlot, wavePlot } from '@lib/acoustics/plot';
 import { autoPause } from '@lib/audio/pause';
 import { acoustics, ROOM_OFF_NOTE, reverbSpec, roomOf } from '@lib/audio/reverb';
+import { spectra } from '@lib/dsp/fft';
 import { MidiBox, touchOf } from '@lib/music/midi';
 import { pickSingle } from '@lib/music/midi-file';
 import { MidiFileBox, NO_PART } from '@lib/music/midi-file-box';
@@ -19,7 +20,6 @@ import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $ } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
-import { spectra } from '../spectrum/fft';
 import { type Frame, TrumpetAudio } from './audio';
 import { VALVE_LEN } from './bore';
 import { CALIB, RES_DEV } from './calib';

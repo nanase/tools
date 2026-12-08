@@ -7,8 +7,8 @@
  * 解析: Schroeder の逆向き積分で減衰曲線を出し、EDT・T20・T30・C80・D50 を求める（ISO 3382-1 の定義）
  */
 import { Reverb } from '@lib/audio/reverb';
+import { fft, ifft, plan } from '@lib/dsp/fft';
 import { gaussEps300, mulberry32 } from '@lib/num/rng';
-import { fft, type Plan, plan } from '../spectrum/fft';
 import { type Images, images } from './image';
 import { acoustics, BANDS, C0, dist, NB, type Room } from './room';
 
@@ -67,14 +67,6 @@ export function highpass(x: Float32Array | Float64Array, fs: number, fc: number)
 /** 応答に掛ける高域通過の遮断周波数 [Hz] */
 export const HP_HZ = 40;
 
-/** 実数の列 re の、その場の逆変換（実部だけを返す。入力のスペクトルはエルミートとする） */
-function ifftReal(p: Plan): void {
-  const { N, im, re } = p;
-  for (let i = 0; i < N; i++) im[i] = -im[i];
-  fft(p);
-  for (let i = 0; i < N; i++) re[i] /= N;
-}
-
 const pow2 = (n: number) => 2 ** Math.ceil(Math.log2(Math.max(2, n)));
 
 /**
@@ -112,7 +104,7 @@ export function mixBands(xs: readonly Float64Array[], fs: number): Float64Array 
   }
   p.re.set(Yr);
   p.im.set(Yi);
-  ifftReal(p);
+  ifft(p);
   return p.re.slice(0, L);
 }
 
@@ -135,7 +127,7 @@ export function splitBands(x: ArrayLike<number>, fs: number, w = bandWeight): Fl
       p.re[k] = Xr[k] * g;
       p.im[k] = Xi[k] * g;
     }
-    ifftReal(p);
+    ifft(p);
     out.push(p.re.slice(0, L));
   }
   return out;
@@ -403,7 +395,7 @@ export function bandLimit(x: ArrayLike<number>, fs: number, lo: number, hi: numb
     p.re[k] *= w;
     p.im[k] *= w;
   }
-  ifftReal(p);
+  ifft(p);
   return p.re.slice(0, L);
 }
 export type EkKind = keyof typeof EK;
@@ -492,7 +484,7 @@ export function convolve(x: ArrayLike<number>, h: ArrayLike<number>): Float64Arr
   }
   p.re.set(Yr);
   p.im.set(Yi);
-  ifftReal(p);
+  ifft(p);
   return p.re.slice(0, L);
 }
 

@@ -35,6 +35,7 @@ import {
 import { OH, specPlot, wavePlot } from '@lib/acoustics/plot';
 import { autoPause, lookahead } from '@lib/audio/pause';
 import { acoustics, ROOM_OFF_NOTE, reverbSpec, roomOf } from '@lib/audio/reverb';
+import { spectra } from '@lib/dsp/fft';
 import { logMap, MidiBox, touchOf } from '@lib/music/midi';
 import { MidiFileBox, NO_PART } from '@lib/music/midi-file-box';
 import { noteHz, noteName } from '@lib/music/note';
@@ -50,7 +51,6 @@ import { Choice } from '@lib/ui/choice';
 import { $, $$, esc } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { SW } from '@lib/ui/scope';
-import { spectra } from '../spectrum/fft';
 import { GuitarAudio } from './audio';
 import {
   CHORD_CODES,

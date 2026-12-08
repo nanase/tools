@@ -2,6 +2,7 @@
  * 画像の畳み込みのページの計算（DOM に依存しない）: 画像と核の畳み込み、核の見本、分離できる核の速い計算、
  * 窓の中の積の内訳、表示用の値の変換。画像は 0〜1 の灰色を行の順に並べた Float32Array で持つ
  */
+import { fftArrays } from '@lib/dsp/fft';
 
 export interface Img {
   w: number;
@@ -309,36 +310,6 @@ export function extend(x: Img, pad: number, edge: Edge): Img {
   return { w: W, h: H, v };
 }
 
-/** 長さが 2 の累乗の複素数列のその場の FFT（基数 2、inv で逆変換。逆変換は 1/n を掛けない） */
-function fft(re: Float64Array, im: Float64Array, inv = false): void {
-  const n = re.length;
-  for (let i = 1, j = 0; i < n; i++) {
-    let b = n >> 1;
-    for (; j & b; b >>= 1) j ^= b;
-    j ^= b;
-    if (i < j) {
-      [re[i], re[j]] = [re[j], re[i]];
-      [im[i], im[j]] = [im[j], im[i]];
-    }
-  }
-  for (let L = 2; L <= n; L <<= 1) {
-    const a = ((inv ? 2 : -2) * Math.PI) / L;
-    for (let s = 0; s < n; s += L)
-      for (let k = 0; k < L / 2; k++) {
-        const c = Math.cos(a * k),
-          d = Math.sin(a * k),
-          p = s + k,
-          q = p + L / 2,
-          tr = re[q] * c - im[q] * d,
-          ti = re[q] * d + im[q] * c;
-        re[q] = re[p] - tr;
-        im[q] = im[p] - ti;
-        re[p] += tr;
-        im[p] += ti;
-      }
-  }
-}
-
 /** 2 次元の DFT（行ごとに FFT をしてから列ごとに、Smith 24 章）。w・h は 2 の累乗 */
 export function fft2(w: number, h: number, re: Float64Array, im: Float64Array, inv = false): void {
   const rr = new Float64Array(Math.max(w, h)),
@@ -346,7 +317,7 @@ export function fft2(w: number, h: number, re: Float64Array, im: Float64Array, i
   for (let r = 0; r < h; r++) {
     const a = re.subarray(r * w, r * w + w),
       b = im.subarray(r * w, r * w + w);
-    fft(a, b, inv);
+    fftArrays(a, b, inv);
   }
   const cr = rr.subarray(0, h),
     ci = ii.subarray(0, h);
@@ -355,7 +326,7 @@ export function fft2(w: number, h: number, re: Float64Array, im: Float64Array, i
       cr[r] = re[r * w + c];
       ci[r] = im[r * w + c];
     }
-    fft(cr, ci, inv);
+    fftArrays(cr, ci, inv);
     for (let r = 0; r < h; r++) {
       re[r * w + c] = cr[r];
       im[r * w + c] = ci[r];

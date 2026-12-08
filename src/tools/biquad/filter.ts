@@ -2,6 +2,7 @@
  * 双2次フィルタの係数（Audio EQ Cookbook）と、インパルス応答の FFT による周波数特性。
  * DOM に依存しないので、ページと Worker の両方から使う
  */
+import { fftArrays } from '@lib/dsp/fft';
 
 export type FilterType =
   | 'lowpass'
@@ -68,55 +69,6 @@ export function coef(type: FilterType, fs: number, fc: number, q: number, gain: 
   }
 }
 
-/**
- * 基数 2 の Cooley-Tukey FFT（その場で変換する。長さは 2 の累乗）。
- * Project Nayuki の Free FFT（MIT License）の transformRadix2 を元に、三角関数表を Float64Array にした
- */
-export function fft(re: Float64Array, im: Float64Array): void {
-  const n = re.length,
-    h = n >> 1;
-  let lv = 0;
-  while (1 << lv < n) lv++;
-  if (1 << lv !== n || im.length !== n) throw new RangeError('FFT の長さは 2 の累乗で、実部と虚部で同じにする');
-  const ct = new Float64Array(h),
-    st = new Float64Array(h);
-  for (let i = 0; i < h; i++) {
-    ct[i] = Math.cos((2 * Math.PI * i) / n);
-    st[i] = Math.sin((2 * Math.PI * i) / n);
-  }
-  for (let i = 0; i < n; i++) {
-    let j = 0,
-      v = i;
-    for (let b = 0; b < lv; b++) {
-      j = (j << 1) | (v & 1);
-      v >>>= 1;
-    }
-    if (j > i) {
-      let t = re[i];
-      re[i] = re[j];
-      re[j] = t;
-      t = im[i];
-      im[i] = im[j];
-      im[j] = t;
-    }
-  }
-  for (let size = 2; size <= n; size *= 2) {
-    const hs = size / 2,
-      ts = n / size;
-    for (let i = 0; i < n; i += size) {
-      for (let j = i, k = 0; j < i + hs; j++, k += ts) {
-        const l = j + hs;
-        const tr = re[l] * ct[k] + im[l] * st[k],
-          ti = -re[l] * st[k] + im[l] * ct[k];
-        re[l] = re[j] - tr;
-        im[l] = im[j] - ti;
-        re[j] += tr;
-        im[j] += ti;
-      }
-    }
-  }
-}
-
 export interface Summary {
   /** 係数 [b0, b1, b2, a0, a1, a2] */
   co: Coef;
@@ -166,7 +118,7 @@ export function analyze(p: FilterParams, N: number, curves: boolean): Summary | 
     o1 = y;
   }
   const h = curves ? re.slice() : null;
-  fft(re, im);
+  fftArrays(re, im);
   const H = N >> 1,
     mag = curves ? new Float64Array(H) : null,
     ph = curves ? new Float64Array(H) : null;

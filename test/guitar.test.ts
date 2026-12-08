@@ -25,6 +25,7 @@ import {
   tuningOf,
 } from '../src/lib/acoustics/guitar/strings';
 import { Reverb, reverbSpec, roomOf } from '../src/lib/audio/reverb';
+import { fft, plan } from '../src/lib/dsp/fft';
 import { noteHz, noteName } from '../src/lib/music/note';
 import { parse } from '../src/lib/num/parse';
 import {
@@ -40,7 +41,6 @@ import {
 import { slideNoise } from '../src/tools/guitar/noise';
 import { DIST } from '../src/tools/guitar/params';
 import { accents, dynamics, finger, midiOf, PIECES, parts, seq } from '../src/tools/guitar/score';
-import { fft, plan } from '../src/tools/spectrum/fft';
 import { cents, FS, rms } from './helpers/audio';
 
 const bodyOf = (v: 'classical' | 'dread') => {

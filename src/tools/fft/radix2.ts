@@ -1,8 +1,8 @@
 /**
  * 基数 2 の FFT を段ごとに記録する（DOM に依存しない）。バタフライ図の各列の値と、列の間で行う操作を返す。
- * 並べ替えの表と回転因子の表は、スペクトラムアナライザの FFT（../spectrum/fft.ts）のものを使う
+ * 並べ替えの表と回転因子の表は、共通の FFT（lib/dsp/fft.ts）のものを使う
  */
-import { plan } from '../spectrum/fft';
+import { plan } from '@lib/dsp/fft';
 
 /** 時間間引き（Cooley–Tukey）か周波数間引き（Gentleman–Sande） */
 export type Kind = 'dit' | 'dif';

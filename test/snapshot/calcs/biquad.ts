@@ -2,7 +2,8 @@
  * biquad の計算の固定。filter（係数・インパルス応答・FFT）・plot（周波数特性とインパルス応答の SVG の組み立て）・source（入力の音の生成とくり返しの整形）。
  * math・theory（数式の文字列）・params・worker は対象外。録音の読み込みは行わず、ファイルの音は短い合成波で代える
  */
-import { analyze, coef, type FilterParams, type FilterType, fft } from '../../../src/tools/biquad/filter';
+import { fftArrays as fft } from '../../../src/lib/dsp/fft';
+import { analyze, coef, type FilterParams, type FilterType } from '../../../src/tools/biquad/filter';
 import { fixed, frIndex, frPlot, impPlot, lvGrid, lvX, sig, trace } from '../../../src/tools/biquad/plot';
 import {
   fileLoop,

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { fftArrays as fft } from '../src/lib/dsp/fft';
 import { formatter, resolve } from '../src/lib/ui/param-core';
-import { analyze, coef, type FilterType, fft } from '../src/tools/biquad/filter';
+import { analyze, coef, type FilterType } from '../src/tools/biquad/filter';
 import { fcList, fcPatch, PARAMS, sup, TYPES } from '../src/tools/biquad/params';
 import { fixed, frIndex, frPlot, impPlot, lvX, trace } from '../src/tools/biquad/plot';
 

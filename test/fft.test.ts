@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { fft, plan } from '../src/lib/dsp/fft';
 import { dftOps, fftOps, radix2Formula, splitRadixFormula, twKind } from '../src/tools/fft/count';
 import { bitrev, butterflies, dft, flow, group, log2, output, tw } from '../src/tools/fft/radix2';
 import { rng, type SIGS, signal } from '../src/tools/fft/signals';
-import { fft, plan } from '../src/tools/spectrum/fft';
 
 const randC = (N: number, seed: number): [Float64Array, Float64Array] => {
   const r = rng(seed);
@@ -19,7 +19,7 @@ describe('ビット反転', () => {
     expect(bitrev(1, 4)).toBe(8);
     expect(bitrev(15, 4)).toBe(15);
   });
-  it('スペクトラムアナライザの並べ替えの表と同じ', () => {
+  it('共通の FFT の並べ替えの表と同じ', () => {
     for (const N of NS) {
       const m = log2(N);
       expect(Array.from(plan(N).rev)).toEqual(Array.from({ length: N }, (_, i) => bitrev(i, m)));
@@ -106,7 +106,7 @@ describe('変換の値', () => {
       }
     }
   });
-  it('スペクトラムアナライザの FFT と同じ', () => {
+  it('共通の FFT と同じ', () => {
     for (const N of NS) {
       const [re, im] = randC(N, 7 + N),
         p = plan(N);

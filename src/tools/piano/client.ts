@@ -29,6 +29,7 @@ import {
 } from '@lib/acoustics/piano/strings';
 import { autoPause, lookahead } from '@lib/audio/pause';
 import { acoustics, ROOM_OFF_NOTE, reverbSpec, roomOf } from '@lib/audio/reverb';
+import { spectra } from '@lib/dsp/fft';
 import { barStarts } from '@lib/music/bars';
 import { logMap, MidiBox, pedalOn, type Touch, touchOf } from '@lib/music/midi';
 import { MidiFileBox, NO_PART } from '@lib/music/midi-file-box';
@@ -44,7 +45,6 @@ import { Choice } from '@lib/ui/choice';
 import { $ } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { SW } from '@lib/ui/scope';
-import { spectra } from '../spectrum/fft';
 import { HI as FILE_HI, LO as FILE_LO, fileSong } from './file';
 import { KbCanvas, pedalSpans, type RollNote, type RollView, rollWindow } from './kbview';
 import { type KbView, Keys } from './keys';

@@ -2,7 +2,7 @@
  * 連続ウェーブレット変換（DOM に依存しない）。Morlet のウェーブレットで、周波数の側で掛けて戻す
  * （Torrence・Compo 1998 の式 (3)〜(6)）。尺度は 2 の分数乗で並べる（同 式 (9)・(10)）
  */
-import { fft, plan } from '../spectrum/fft';
+import { fft, ifft, plan } from '@lib/dsp/fft';
 
 /** 無次元の周波数 ω0。6 で許容条件をほぼ満たす */
 export const W0 = 6;
@@ -57,17 +57,6 @@ function spectrum(x: ArrayLike<number>, M: number): [Float64Array, Float64Array]
   return [Float64Array.from(p.re), Float64Array.from(p.im)];
 }
 
-/** 逆 FFT（共役をとって順変換し、共役をとって M で割る）。結果は p.re・p.im に入る */
-function ifftInPlace(M: number): void {
-  const p = plan(M);
-  for (let k = 0; k < M; k++) p.im[k] = -p.im[k];
-  fft(p);
-  for (let k = 0; k < M; k++) {
-    p.re[k] /= M;
-    p.im[k] = -p.im[k] / M;
-  }
-}
-
 /** W_n(s) = Σ_k x̂_k ψ̂*(sω_k) e^(iω_k nδt)（式 (4)） */
 export function cwt(x: ArrayLike<number>, dt: number, s: Float64Array, w0 = W0): Cwt {
   const N = x.length,
@@ -83,7 +72,7 @@ export function cwt(x: ArrayLike<number>, dt: number, s: Float64Array, w0 = W0):
       p.re[k] = xr[k] * h;
       p.im[k] = xi[k] * h;
     }
-    ifftInPlace(M);
+    ifft(p);
     re.push(Float32Array.from(p.re.subarray(0, N)));
     im.push(Float32Array.from(p.im.subarray(0, N)));
   }

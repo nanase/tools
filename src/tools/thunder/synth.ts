@@ -5,7 +5,7 @@
  * 区間の中の N 波はどれも同じ長さなので、届く時刻の密度を作ってから N 波とたたみ込む（要素ごとに N 波を足すより速い）
  */
 import { AIR_N, type Air, AirFilter, airPole } from '@lib/audio/air';
-import { fft } from '../biquad/filter';
+import { fftArrays } from '@lib/dsp/fft';
 import type { Elements } from './path';
 import { addBox, convolveNWave } from './shock';
 
@@ -123,7 +123,7 @@ export function spectrum(y: Float32Array, fs: number, N = 8192): { f: Float64Arr
     re.fill(0);
     im.fill(0);
     for (let i = 0; i < N && s + i < y.length; i++) re[i] = y[s + i] * w[i];
-    fft(re, im);
+    fftArrays(re, im);
     for (let k = 0; k <= N / 2; k++) acc[k] += re[k] * re[k] + im[k] * im[k];
     count++;
   }

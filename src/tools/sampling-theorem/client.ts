@@ -6,12 +6,12 @@
 
 import { onPick, pickAct } from '@lib/audio/gesture';
 import { handheld } from '@lib/audio/pause';
+import { fft, plan } from '@lib/dsp/fft';
 import { perfNow } from '@lib/num/clock';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $ } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
-import { fft, plan } from '../spectrum/fft';
 import { SmpAudio } from './audio';
 import { drawSpec, drawWave, hz, readCols, specGeom, specTop } from './fig';
 import { hasMusic, MUSIC_DUR, musicSpec, SPEC_N, setMusic } from './music';

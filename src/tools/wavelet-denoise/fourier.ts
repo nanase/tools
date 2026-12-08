@@ -2,7 +2,7 @@
  * フーリエの側の比べる相手（DOM に依存しない）。どれも正規直交にそろえ、係数の 2 乗和が信号の 2 乗和に等しい。
  * DCT・DFT は全体を 1 回で変換し、MDCT は 2M 点の枠を M 点ずつずらす（音の符号化と同じ形）
  */
-import { fft, plan } from '../spectrum/fft';
+import { fft, ifft, plan } from '@lib/dsp/fft';
 
 /** 長さ N（2 の累乗）の DCT-II（正規直交）。Makhoul の並べ替えで N 点の FFT 1 回 */
 export function dct(x: ArrayLike<number>): Float64Array {
@@ -88,10 +88,9 @@ export function irdft(c: ArrayLike<number>): Float64Array {
     p.re[N - k] = r;
     p.im[N - k] = -i;
   }
-  /* 逆変換: 共役をとって順変換し、N で割る（結果は実数） */
-  for (let k = 0; k < N; k++) p.im[k] = -p.im[k];
-  fft(p);
-  return Float64Array.from(p.re, (v) => v / N);
+  /* 逆変換（スペクトルがエルミートなので、結果は実数） */
+  ifft(p);
+  return Float64Array.from(p.re);
 }
 
 /* ---------- MDCT ---------- */

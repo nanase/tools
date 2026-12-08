@@ -4,6 +4,8 @@
  * 音楽の音源は決まった式と種付きの乱数で作った 4 秒の合成音（実際のサンプル音源ではない）。
  * audio（AudioContext）・worklet・music-worker（ワーカー）・fig・params・how・client は対象外
  */
+
+import { fft, plan } from '../../../src/lib/dsp/fft';
 import { mulberry32 } from '../../../src/lib/num/rng';
 import {
   binHz,
@@ -41,7 +43,6 @@ import {
   swF,
 } from '../../../src/tools/sampling-theorem/signal';
 import { Stream, type StreamSet } from '../../../src/tools/sampling-theorem/stream';
-import { fft, plan } from '../../../src/tools/spectrum/fft';
 import { cleaned } from '../calc-util';
 import type { Scenes } from '../support';
 

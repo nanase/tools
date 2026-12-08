@@ -2,7 +2,7 @@
  * 時間と周波数の広がりと STFT（DOM に依存しない）。広がりはエネルギー密度 |g(t)|²・|ĝ(f)|² の標準偏差 σ_t・σ_f。
  * ガウスの窓（Gabor）と Morlet では σ_t σ_f = 1/(4π) で、不確定性の下限にちょうど届く
  */
-import { fft, plan } from '../spectrum/fft';
+import { fft, plan } from '@lib/dsp/fft';
 import { fourierFactor, W0 } from './cwt';
 
 /** 不確定性の下限 σ_t σ_f ≥ 1/(4π) */
