@@ -5,9 +5,9 @@
  * 色は z 変換にそろえる: 点 s と極は ch1、波は ch2、式の項を指した所は warn
  */
 
-import { perfNow } from '@lib/num/clock';
 import { bindEq, initChapterNav } from '@lib/page/chapter-page';
 import { initToolPage } from '@lib/page/tool-page';
+import { frameLoop } from '@lib/ui/frame-loop';
 import { cssVars, onThemeChange } from '@lib/ui/theme';
 import { areaAll, areaCum, C, type Cx, H, h, RANGE, reWave, snap } from './math';
 
@@ -1159,15 +1159,12 @@ bindEq(root);
 initChapterNav(root, { key: 'lap:view' });
 onThemeChange(recolor);
 if (document.fonts) document.fonts.ready.then(recolor);
-let last = perfNow();
-function loop(now: number): void {
-  const dt = Math.min(0.05, (now - last) / 1000);
-  last = now;
+const frames = frameLoop(loop, { maxDt: 0.05, from: 'created' });
+function loop(dt: number): void {
   for (const ch of CHS) {
     if (!ch.vis) continue;
     if (ch.run?.getAttribute('aria-pressed') !== 'false') ch.tick?.(dt);
     for (const f of ch.figs) if (f.dirty) f.draw();
   }
-  requestAnimationFrame(loop);
 }
-requestAnimationFrame(loop);
+frames.start();

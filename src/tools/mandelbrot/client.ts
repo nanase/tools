@@ -8,6 +8,7 @@ import { perfNow } from '@lib/num/clock';
 import { store, stored } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { $, $$ } from '@lib/ui/dom';
+import { frameLoop } from '@lib/ui/frame-loop';
 import { initFullscreen } from '@lib/ui/fullscreen';
 import { fromDec, fromFix, toFix } from './fixed';
 import { mountHow } from './how';
@@ -152,9 +153,9 @@ function jobStep(): void {
   } else prog.style.width = `${((job.y / R.H) * 100).toFixed(1)}%`;
 }
 
-function step(now: number): void {
-  const dt = Math.min(0.1, (now - (lastT || now)) / 1000),
-    fi = now - lastT;
+function step(dt: number, now: number): void {
+  /* 前のコマからの間隔 [ms]。最初のコマは時刻そのもの */
+  const fi = now - lastT;
   lastT = now;
   if (view.step(dt)) moved();
   if (morph) {
@@ -202,7 +203,6 @@ function step(now: number): void {
   info();
   juliaStep();
   if (!moving && !view.moving) saveView();
-  requestAnimationFrame(step);
 }
 
 function info(): void {
@@ -581,4 +581,4 @@ void Renderer.create(cv).then((r) => {
   resize();
 });
 initFullscreen({ root: $('#mb-stage'), btn: $<HTMLButtonElement>('#mb-fs'), focus: cv });
-requestAnimationFrame(step);
+frameLoop(step, { maxDt: 0.1 }).start();

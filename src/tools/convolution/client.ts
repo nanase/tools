@@ -3,10 +3,10 @@
  * 滑らせる位置 t は再生（requestAnimationFrame）・帯のドラッグ・キーで動かす。入力と核の小さい図はなぞって描ける
  */
 
-import { perfNow } from '@lib/num/clock';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
+import { frameLoop } from '@lib/ui/frame-loop';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
 import { area, at, conv, flip, moments, type Sig, shape, slide, sumOf } from './conv';
@@ -299,21 +299,17 @@ bindDraw(mnH, 'h');
 
 /* ---------- 滑らせる ---------- */
 let running = false,
-  raf = 0,
-  last = 0,
   acc = 0;
 function setT(v: number): void {
   const [a, b] = F.tr;
   t = Math.min(b, Math.max(a, v));
   draw();
 }
-function loop(now: number): void {
-  raf = 0;
-  if (!running) return;
-  const dt = Math.min(0.1, Math.max(0, (now - last) / 1000)),
-    mode = modeCh.value,
+const frames = frameLoop(loop, { maxDt: 0.1, noNegative: true });
+function loop(dt: number): boolean {
+  if (!running) return false;
+  const mode = modeCh.value,
     [, b] = F.tr;
-  last = now;
   if (mode === 'c') t += dt * SPEED.c;
   else {
     /* 離散は 1 点ずつ */
@@ -328,7 +324,7 @@ function loop(now: number): void {
     setRun(false);
   }
   draw();
-  if (running) raf = requestAnimationFrame(loop);
+  return running;
 }
 function setRun(on: boolean): void {
   running = on;
@@ -336,11 +332,7 @@ function setRun(on: boolean): void {
   pp.classList.toggle('on', on);
   pp.title = on ? '一時停止' : '再生';
   pp.setAttribute('aria-label', on ? '一時停止' : '再生');
-  if (on && !raf) {
-    last = perfNow();
-    acc = 0;
-    raf = requestAnimationFrame(loop);
-  }
+  if (on && frames.resume()) acc = 0;
 }
 $('#tp-pp').addEventListener('click', () => {
   const [a, b] = F.tr;

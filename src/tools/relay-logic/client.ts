@@ -9,6 +9,7 @@ import { forget, store, stored } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
+import { frameLoop } from '@lib/ui/frame-loop';
 import { ensure, play, setSound, soundOn } from './audio';
 import { DEF, DEFS, type Def } from './circuits';
 import { buildCircuit, type Circuit, conduct, ideal, loadsOn, type Pt } from './net';
@@ -295,10 +296,7 @@ function record(id: string, t: number, v: number): void {
   while (k < l.length - 1 && l[k + 1][0] < lim) k++;
   if (k) l.splice(0, k);
 }
-let last = 0;
-function loop(ts: number): void {
-  const dt = Math.min(50, ts - (last || ts));
-  last = ts;
+function loop(dt: number, ts: number): void {
   const sim = st.sim;
   st.wall0 = ts - dt;
   st.sim0 = sim.t;
@@ -307,7 +305,6 @@ function loop(ts: number): void {
   if (ev.length) play(ev.map((e) => ({ e, dt: (e.t - t0) / st.speed / 1000 })));
   paint(dt / 1000);
   if (st.def.g === 'seq' && ts - st.lastChart > 50) drawChart(ts);
-  requestAnimationFrame(loop);
 }
 
 /* ---------- 回路 ---------- */
@@ -408,4 +405,4 @@ new ResizeObserver(() => {
 
 const saved = stored('sid');
 load(typeof saved === 'string' && DEF[saved] ? saved : DEF_ID);
-requestAnimationFrame(loop);
+frameLoop(loop, { maxDt: 50, unit: 'ms' }).start();

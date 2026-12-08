@@ -8,6 +8,7 @@ import { readCols } from '@lib/gfx/wave-canvas';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
+import { frameLoop } from '@lib/ui/frame-loop';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
 import { reserveHeight } from '@lib/ui/reserve';
@@ -236,11 +237,8 @@ new ResizeObserver(() => {
   St.thumbs = true;
 }).observe(root);
 
-let last = 0,
-  lastV = -1;
-function loop(now: number): void {
-  const dt = Math.min(0.1, (now - last) / 1000);
-  last = now;
+let lastV = -1;
+function loop(dt: number): void {
   drawHow(dt);
   const M = modeOf(S.car, S),
     moving = S.kind !== 'stop' || S.v > 0;
@@ -261,9 +259,8 @@ function loop(now: number): void {
     drawMap(cvM, S, M.on, S.car);
   }
   spec.draw(audio.analyser, moving, dt);
-  requestAnimationFrame(loop);
 }
 readCols(root);
 syncUi();
 syncStep();
-requestAnimationFrame(loop);
+frameLoop(loop, { maxDt: 0.1, from: 'origin' }).start();

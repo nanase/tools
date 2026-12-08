@@ -7,6 +7,7 @@ import { storeToggle } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
+import { frameLoop } from '@lib/ui/frame-loop';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
 import { reserveHeight } from '@lib/ui/reserve';
@@ -153,10 +154,7 @@ const cvBox = $<HTMLCanvasElement>('#mxd-box'),
 const recolor = () => readCols(root);
 onThemeChange(recolor);
 
-let last = 0;
-function loop(now: number): void {
-  const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
-  last = now;
+function loop(dt: number): void {
   if (S.run && dt > 0) gas.run(dt * S.speed);
   fitBox(cvBox, top.classList.contains('one') ? 560 : 440);
   drawBox(cvBox, gas);
@@ -166,10 +164,9 @@ function loop(now: number): void {
     drawTape(cvTape, gas);
   }
   meters();
-  requestAnimationFrame(loop);
 }
 for (const b of $$('.mxd-steps .how svg')) b.setAttribute('focusable', 'false');
 recolor();
 syncUi();
 syncLedger();
-requestAnimationFrame(loop);
+frameLoop(loop, { maxDt: 0.05 }).start();

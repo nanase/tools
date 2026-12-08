@@ -11,6 +11,7 @@ import { fmtR } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$, esc } from '@lib/ui/dom';
+import { frameLoop } from '@lib/ui/frame-loop';
 import { ParamGroup } from '@lib/ui/param';
 import { reserveHeight } from '@lib/ui/reserve';
 import {
@@ -509,11 +510,9 @@ function measure(): void {
 }
 
 /* ---------- 毎フレーム ---------- */
-let prev = perfNow(),
-  lastMeas = 0;
-function loop(now: number): void {
-  const dt = Math.min(0.1, (now - prev) / 1000);
-  prev = now;
+const frames = frameLoop(loop, { maxDt: 0.1, from: 'created' });
+let lastMeas = 0;
+function loop(dt: number, now: number): void {
   const fresh = a.pull(now);
   inTick(fresh);
   if (!a.run) {
@@ -535,11 +534,10 @@ function loop(now: number): void {
     lastMeas = now;
     measure();
   }
-  requestAnimationFrame(loop);
 }
 
 meter();
 strings();
 names();
 retarget();
-requestAnimationFrame(loop);
+frames.start();

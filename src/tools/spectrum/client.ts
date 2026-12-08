@@ -5,7 +5,6 @@
 
 import { initInput } from '@lib/audio-input/input';
 import { spectra, type Win, winData, winOf } from '@lib/dsp/fft';
-import { perfNow } from '@lib/num/clock';
 import { toDb } from '@lib/num/db';
 import { fmtR, minus, ro } from '@lib/num/format';
 import { storeToggle } from '@lib/page/store';
@@ -26,6 +25,7 @@ import {
 } from '@lib/plot/axis';
 import { Choice } from '@lib/ui/choice';
 import { $ } from '@lib/ui/dom';
+import { frameLoop } from '@lib/ui/frame-loop';
 import { ParamGroup } from '@lib/ui/param';
 import { cssVars } from '@lib/ui/theme';
 import { AVG, type Avg, type Key, PARAMS } from './params';
@@ -402,13 +402,11 @@ function measure(): void {
 }
 
 /* ---------- 毎フレーム ---------- */
-let prev = perfNow(),
-  frame = 0,
+const frames = frameLoop(loop, { maxDt: 200, unit: 'ms', from: 'created' });
+let frame = 0,
   lastFs = a.fs;
 let epoch = a.epoch;
-function loop(now: number): void {
-  const dt = Math.min(200, now - prev);
-  prev = now;
+function loop(dt: number, now: number): void {
   /* 入力元が変わったら、前の入力のスペクトラムとピークを消す（スペクトログラムの履歴は残す） */
   if (epoch !== a.epoch) {
     epoch = a.epoch;
@@ -433,8 +431,7 @@ function loop(now: number): void {
   else drawSpec();
   cursors();
   if (fresh && S.run && ++frame % 6 === 0) measure();
-  requestAnimationFrame(loop);
 }
 axes();
 for (const k of ['ch1', 'ch2', 'hold']) storeToggle($(`#${k}`));
-requestAnimationFrame(loop);
+frames.start();

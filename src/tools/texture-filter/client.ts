@@ -7,10 +7,10 @@
 
 import { EngineAudio } from '@lib/acoustics/engine/audio';
 import { handheld } from '@lib/audio/pause';
-import { perfNow } from '@lib/num/clock';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
+import { frameLoop } from '@lib/ui/frame-loop';
 import { initFullscreen } from '@lib/ui/fullscreen';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
@@ -107,8 +107,8 @@ function fitTo(c: HTMLCanvasElement, k: number): void {
 
 /* ---------- 描画のループ ---------- */
 let dirty = true,
-  visible = true,
-  last = perfNow();
+  visible = true;
+const frames = frameLoop(frame, { maxDt: 0.05, from: 'created' });
 new IntersectionObserver(([e]) => {
   visible = e.isIntersecting;
 }).observe(view);
@@ -116,9 +116,7 @@ new ResizeObserver(() => {
   dirty = true;
 }).observe(view);
 
-function frame(t: number): void {
-  const dt = Math.min(0.05, (t - last) / 1000);
-  last = t;
+function frame(dt: number): void {
   const v0 = S.v;
   S.v = speedStep(S.v, S.acc, S.brk, dt);
   const moving = S.v > 0 || v0 > 0;
@@ -149,9 +147,8 @@ function frame(t: number): void {
     else st = { ...base, A: bil, B: tri, tint: true, split: at };
     R.draw(st);
   }
-  requestAnimationFrame(frame);
 }
-requestAnimationFrame(frame);
+frames.start();
 
 /* ---------- 表示 ---------- */
 function show(el: HTMLElement, s: string): void {

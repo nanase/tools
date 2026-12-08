@@ -1,10 +1,10 @@
 /** 水晶発振回路のページの入口: 水晶の選択 → 入力 → 計算 → 回路図の動き・地点の札・波形・発振する範囲・計算結果・共振の鋭さ */
 
-import { perfNow } from '@lib/num/clock';
 import { fmt, fmtR, ro } from '@lib/num/format';
 import { store, stored } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { $, $$ } from '@lib/ui/dom';
+import { frameLoop } from '@lib/ui/frame-loop';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
 import { posOf } from '@lib/ui/param-core';
@@ -542,11 +542,9 @@ function drawWave(a: number, ph: number, on: boolean): void {
 }
 
 /* ---------- フレーム ---------- */
-let last = perfNow(),
-  colorAt = 0;
-function frame(now: number): void {
-  const dt = Math.min(0.05, (now - last) / 1000);
-  last = now;
+const frames = frameLoop(frame, { maxDt: 0.05, from: 'created' });
+let colorAt = 0;
+function frame(dt: number): void {
   colorAt -= dt;
   if (colorAt <= 0) {
     readColors();
@@ -590,7 +588,6 @@ function frame(now: number): void {
   sparks(a, phase, on);
   drawWave(a, phase, on);
   text($('#xo-rate'), res.st === 0 ? '発振しない' : `起動の ${fmtR(res.ts, 's', 3)} を ${SHOW} 秒で表示`);
-  requestAnimationFrame(frame);
 }
 
 /* ---------- 配色と大きさの変化 ---------- */
@@ -616,4 +613,4 @@ text($('#xo-use'), xt.use);
 ready = true;
 syncView();
 changed(false);
-requestAnimationFrame(frame);
+frames.start();

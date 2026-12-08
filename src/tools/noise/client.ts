@@ -7,7 +7,6 @@
 
 import { onPick, pickAct } from '@lib/audio/gesture';
 import { VOL as FM_VOL } from '@lib/audio/params';
-import { perfNow } from '@lib/num/clock';
 import { fmt, fmtR, minus, plain, ro } from '@lib/num/format';
 import { random } from '@lib/num/rng';
 import { store, stored } from '@lib/page/store';
@@ -26,6 +25,7 @@ import {
 } from '@lib/plot/axis';
 import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
+import { frameLoop } from '@lib/ui/frame-loop';
 import { fx, RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
 import { DV } from '@lib/ui/scope';
@@ -908,11 +908,9 @@ svg.addEventListener('keydown', (e) => {
 });
 
 /* ---------- 毎フレーム ---------- */
-let prev = perfNow(),
-  frame = 0;
-function loop(now: number): void {
-  const dt = Math.min(250, now - prev);
-  prev = now;
+const frames = frameLoop(loop, { maxDt: 250, unit: 'ms', from: 'created' });
+let frame = 0;
+function loop(dt: number): void {
   if (dirty) rebuild();
   if (S.run) {
     generate(dt);
@@ -938,7 +936,6 @@ function loop(now: number): void {
     }
     if (vacc >= 1) vacc = 0;
   }
-  requestAnimationFrame(loop);
 }
 
 /* ---------- 起動 ---------- */
@@ -951,4 +948,4 @@ syncSnd();
 lfChanged();
 rebuild();
 axes();
-requestAnimationFrame(loop);
+frames.start();

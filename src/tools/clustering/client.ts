@@ -4,12 +4,12 @@
  * データの「描画」では、描いた色を正解として同じ 3 つの表示で調べられる
  */
 
-import { perfNow } from '@lib/num/clock';
 import { lcgNr } from '@lib/num/rng';
 import { store, stored, storeToggle } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
+import { frameLoop } from '@lib/ui/frame-loop';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
 import { reserveHeight } from '@lib/ui/reserve';
@@ -202,8 +202,6 @@ function dropQueue(): void {
 
 /* ---------- 再生 ---------- */
 const T = { ms: 0, on: false, sp: 1 };
-let last = 0,
-  raf = 0;
 const total = (): number => (mode === 'one' ? run?.T || 1 : SYNC_T);
 function setPlay(on: boolean): void {
   T.on = on;
@@ -214,27 +212,21 @@ function setPlay(on: boolean): void {
   b.setAttribute('aria-label', t);
   if (on) {
     if (T.ms >= total()) T.ms = 0;
-    last = perfNow();
-    kick();
+    frames.rebase();
+    frames.start();
   }
   syncStatus();
 }
-function kick(): void {
-  if (!raf) raf = requestAnimationFrame(tick);
-}
-function tick(now: number): void {
-  raf = 0;
-  const dt = Math.min(100, Math.max(0, now - last));
-  last = now;
-  if (T.on) {
-    T.ms += dt * T.sp;
-    if (T.ms >= total()) {
-      T.ms = total();
-      setPlay(false);
-    }
-    paint();
-    if (T.on) kick();
+const frames = frameLoop(tick, { maxDt: 100, unit: 'ms', noNegative: true });
+function tick(dt: number): boolean {
+  if (!T.on) return false;
+  T.ms += dt * T.sp;
+  if (T.ms >= total()) {
+    T.ms = total();
+    setPlay(false);
   }
+  paint();
+  return T.on;
 }
 /** 開いた直後や選び直した直後は、動きを減らす設定でなければ再生する */
 function autoStart(): void {

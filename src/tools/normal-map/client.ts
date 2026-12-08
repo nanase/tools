@@ -6,6 +6,7 @@
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $ } from '@lib/ui/dom';
+import { frameLoop } from '@lib/ui/frame-loop';
 import { initFullscreen } from '@lib/ui/fullscreen';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
@@ -245,8 +246,7 @@ function use(key: string, p: PatData): void {
 
 /* ---------- 描画 ---------- */
 let dirty = true;
-let raf = 0;
-let last = 0;
+const frames = frameLoop(frame, { maxDt: 0.1 });
 let visible = true;
 const shown = (): View[] => (st.cmp ? [v1, v2].filter((v): v is View => !!v) : [v0]);
 const cams = new WeakMap<HTMLCanvasElement, { key: string; cam: Camera }>();
@@ -261,12 +261,9 @@ function camOf(cv: HTMLCanvasElement): Camera {
 }
 const moving = (): boolean => st.rot && !st.hold && !RM.matches;
 function kick(): void {
-  if (!raf && visible) raf = requestAnimationFrame(frame);
+  if (visible) frames.start();
 }
-function frame(ms: number): void {
-  raf = 0;
-  const dt = last ? Math.min(0.1, (ms - last) / 1000) : 0;
-  last = ms;
+function frame(dt: number): boolean {
   if (moving()) {
     st.ang += dt * SPEED;
     st.light = [Math.cos(st.ang) * st.rad, LIGHT_Y, Math.sin(st.ang) * st.rad];
@@ -285,8 +282,9 @@ function frame(ms: number): void {
       }
     }
   }
-  if (moving() && visible) raf = requestAnimationFrame(frame);
-  else last = 0;
+  if (moving() && visible) return true;
+  frames.reset();
+  return false;
 }
 
 /* ---------- 光を指やカーソルに付ける ---------- */
@@ -309,7 +307,7 @@ function release(): void {
 function resume(): void {
   st.rad = Math.max(0.3, Math.hypot(st.light[0], st.light[2]));
   st.ang = Math.atan2(st.light[2], st.light[0]);
-  last = 0;
+  frames.reset();
   dirty = true;
   kick();
 }
@@ -514,7 +512,7 @@ new ResizeObserver(() => {
   kick();
 }).observe($('#nm-fig'));
 document.addEventListener('visibilitychange', () => {
-  last = 0;
+  frames.reset();
   if (!document.hidden) kick();
 });
 RM.addEventListener('change', () => {

@@ -3,10 +3,10 @@
  * 進み具合 pos（バタフライの数）は再生（requestAnimationFrame）・帯のドラッグ・キーで動かす
  */
 
-import { perfNow } from '@lib/num/clock';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $ } from '@lib/ui/dom';
+import { frameLoop } from '@lib/ui/frame-loop';
 import { RM } from '@lib/ui/motion';
 import { reserveHeight } from '@lib/ui/reserve';
 import { fftOps } from './count';
@@ -193,24 +193,20 @@ inSvg.addEventListener('pointermove', (e) => {
 });
 
 /* ---------- 再生 ---------- */
-let running = false,
-  raf = 0,
-  last = 0;
+let running = false;
 function setPos(v: number): void {
   V.pos = Math.min(len(), Math.max(0, v));
   V.sel = null;
   draw();
 }
-function loop(now: number): void {
-  raf = 0;
-  if (!running) return;
-  const dt = Math.min(0.1, Math.max(0, (now - last) / 1000)),
-    o = R.ops[Math.floor(V.pos)];
-  last = now;
+const frames = frameLoop(loop, { maxDt: 0.1, noNegative: true });
+function loop(dt: number): boolean {
+  if (!running) return false;
+  const o = R.ops[Math.floor(V.pos)];
   V.pos = Math.min(len(), V.pos + dt * BASE * Number(spCh.value) * (o?.t === 'rev' ? 0.5 : 1));
   if (V.pos >= len()) setRun(false);
   draw();
-  if (running) raf = requestAnimationFrame(loop);
+  return running;
 }
 function setRun(on: boolean): void {
   running = on;
@@ -218,10 +214,7 @@ function setRun(on: boolean): void {
   pp.classList.toggle('on', on);
   pp.title = on ? '一時停止' : '再生';
   pp.setAttribute('aria-label', on ? '一時停止' : '再生');
-  if (on && !raf) {
-    last = perfNow();
-    raf = requestAnimationFrame(loop);
-  }
+  if (on) frames.resume();
 }
 $('#tp-pp').addEventListener('click', () => {
   if (!running && V.pos >= len()) V.pos = 0;

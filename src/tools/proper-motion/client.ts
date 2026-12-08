@@ -8,6 +8,7 @@ import { perfNow } from '@lib/num/clock';
 import { store, stored } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { $, $$, esc } from '@lib/ui/dom';
+import { frameLoop } from '@lib/ui/frame-loop';
 import { initFullscreen } from '@lib/ui/fullscreen';
 import { cssVars } from '@lib/ui/theme';
 import { GAL, MW_H, MW_STEP, MW_W, type SkyJson } from './format';
@@ -714,10 +715,8 @@ cv.addEventListener('pointerleave', () => {
 });
 
 /* ---------- 毎コマ ---------- */
-let last = perfNow();
-function frame(t: number): void {
-  const dt = Math.min(0.1, (t - last) / 1000);
-  last = t;
+const frames = frameLoop(frame, { maxDt: 0.1, from: 'created' });
+function frame(dt: number, t: number): void {
   if (st.run && S && !document.hidden) {
     st.year += st.spd * dt;
     if (st.year > YMAX) st.year = YMIN;
@@ -753,7 +752,6 @@ function frame(t: number): void {
     draw();
     syncTexts();
   }
-  requestAnimationFrame(frame);
 }
 new ResizeObserver(() => {
   mwKey = '';
@@ -837,4 +835,4 @@ initFullscreen({
     dirty = true;
   },
 });
-requestAnimationFrame(frame);
+frames.start();

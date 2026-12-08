@@ -12,6 +12,7 @@ import { activates } from '@lib/audio/gesture';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $ } from '@lib/ui/dom';
+import { frameLoop } from '@lib/ui/frame-loop';
 import { ParamGroup } from '@lib/ui/param';
 import { DV, SW } from '@lib/ui/scope';
 import { EngineFigure, PIPE_N } from './figure';
@@ -676,11 +677,8 @@ showStat();
 
 /* ---------- 毎フレーム ---------- */
 const STROKES = ['吸気行程', '圧縮行程', '膨張行程', '排気行程'];
-let lastT = 0,
-  lastUi = 0;
-function frame(t: number): void {
-  const dt = lastT ? Math.min(0.1, (t - lastT) / 1000) : 0;
-  lastT = t;
+let lastUi = 0;
+function frame(dt: number, t: number): void {
   /* スロットル: パッドを押している間はその位置、離したら「離したときの開き」へ */
   const goal = held ? target : locked ? lockVal : 0,
     prev = thCur;
@@ -771,6 +769,5 @@ function frame(t: number): void {
     showStat();
     drawWave();
   }
-  requestAnimationFrame(frame);
 }
-requestAnimationFrame(frame);
+frameLoop(frame, { maxDt: 0.1 }).start();
