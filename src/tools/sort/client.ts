@@ -13,6 +13,7 @@ import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
+import { bindStepTransport, StepClock } from '@lib/ui/step-player';
 import { ALGS, algOf, findAlg } from './algorithms';
 import { type DataKind, DISTS, type Dist, distName, gen, resample } from './data';
 import { drawAux, drawBars, readColors, type Shown } from './fig';
@@ -54,12 +55,7 @@ function loadList<T extends string>(v: unknown, ok: (x: string) => boolean, def:
 }
 
 let runs: Run[] = [];
-let playing = false;
 let sweeping = false;
-let acc = 0;
-let last = 0;
-let raf = 0;
-let dirty = false;
 
 /* ---------- 選択肢 ---------- */
 const modeCh = new Choice<Mode>($('#so-mode'), (m) => changeMode(m));
@@ -78,7 +74,7 @@ const pg = new ParamGroup<Key>([SPEED, SIZE, VOL], (v, k) => {
   audio.vol(v.vol);
   n = v.n;
   if (!booted) return;
-  if (k === 'sp') paint();
+  if (k === 'sp') clock.paint();
   if (k === 'n') {
     build();
     fillTable();
@@ -95,7 +91,7 @@ function dataOf(k: DataKind): number[] {
 const byData = (): boolean => mode === 'cmp' && axis === 'data';
 
 function build(): void {
-  setPlay(false);
+  clock.set(false);
   if (byData()) {
     runs = raceD.map((d) => {
       const r = new Run(algOf(alg), gen(d, n, seed), LIM_CMP);
@@ -107,39 +103,50 @@ function build(): void {
     runs = race.map((id) => new Run(algOf(id), src, LIM_CMP));
   } else runs = [new Run(algOf(alg), dataOf(dist), LIM_PLAY)];
   if (focus >= runs.length) focus = 0;
-  acc = 0;
+  clock.acc = 0;
   sweeping = false;
   if (mode === 'cmp') buildCells();
   syncAll();
-  paint();
+  clock.paint();
 }
 const maxTotal = (): number => runs.reduce((m, r) => Math.max(m, r.total), 0);
 const curPos = (): number => runs.reduce((m, r) => Math.max(m, r.pos), 0);
 const allDone = (): boolean => runs.every((r) => r.done);
 
 /* ---------- 再生 ---------- */
-function setPlay(on: boolean): void {
-  playing = on;
-  const b = $('#tp-pp'),
-    t = on ? '一時停止' : '再生';
-  b.classList.toggle('on', on);
-  b.title = t;
-  b.setAttribute('aria-label', t);
-  if (on) {
-    audio.ready();
-    last = perfNow();
-    kick();
-  }
-  syncStatus();
-}
-function kick(): void {
-  if (!raf) raf = requestAnimationFrame(tick);
-}
+const clock = new StepClock({
+  frame: (dt) => {
+    if (!sweeping) advance(dt);
+    /* 先に終わった組も確かめる */
+    runs.forEach((r, idx) => {
+      if (r.sweep >= 0 && !r.ok) stepSweep(r, dt, sweeping && idx === focus);
+    });
+    if (sweeping && runs.every((r) => r.sweep < 0)) {
+      sweeping = false;
+      clock.set(false);
+    }
+  },
+  draw: () => draw(),
+  onStart: () => audio.ready(),
+  onChange: () => syncStatus(),
+});
+const bar = bindStepTransport(clock, {
+  total: () => maxTotal(),
+  pos: () => curPos(),
+  rate: () => rate,
+  seek: (p) => seekTo(p),
+  unit: '回',
+  pageDiv: 50,
+  beforePlay: () => {
+    if (allDone()) resetRuns();
+  },
+  home: () => {
+    resetRuns();
+    syncStatus();
+  },
+  next: () => stepOnce(),
+});
 /** 次のコマで描き直す */
-function paint(): void {
-  dirty = true;
-  kick();
-}
 function stepSweep(r: Run, dt: number, audible: boolean): void {
   const from = Math.floor(r.sweep);
   r.sweep = Math.min(r.n, r.sweep + Math.max(1, (r.n / 0.9) * dt));
@@ -154,13 +161,11 @@ function stepSweep(r: Run, dt: number, audible: boolean): void {
     r.ti = [];
     r.tk = [];
   }
-  dirty = true;
+  clock.dirty = true;
 }
 function advance(dt: number): void {
-  acc += rate * dt;
-  const k = Math.floor(acc);
+  const k = clock.take(rate, dt);
   if (k <= 0) return;
-  acc -= k;
   const stride = Math.max(1, Math.floor(k / TONE_MAX)),
     dur = Math.min(0.22, Math.max(0.028, 1.8 / rate));
   runs.forEach((r, idx) => {
@@ -176,44 +181,23 @@ function advance(dt: number): void {
     if (heard) audio.play(list, r.vm, dt, dur);
     if (r.done && !r.trunc) r.sweep = 0;
   });
-  dirty = true;
+  clock.dirty = true;
   if (allDone()) {
     sweeping = runs.some((r) => r.sweep >= 0);
-    if (!sweeping) setPlay(false);
+    if (!sweeping) clock.set(false);
   }
-}
-function tick(now: number): void {
-  raf = 0;
-  const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
-  last = now;
-  if (playing) {
-    if (!sweeping) advance(dt);
-    /* 先に終わった組も確かめる */
-    runs.forEach((r, idx) => {
-      if (r.sweep >= 0 && !r.ok) stepSweep(r, dt, sweeping && idx === focus);
-    });
-    if (sweeping && runs.every((r) => r.sweep < 0)) {
-      sweeping = false;
-      setPlay(false);
-    }
-  }
-  if (dirty) {
-    dirty = false;
-    draw();
-  }
-  if (playing) kick();
 }
 function resetRuns(): void {
   for (const r of runs) r.reset();
   sweeping = false;
-  acc = 0;
-  paint();
+  clock.acc = 0;
+  clock.paint();
 }
 function seekTo(p: number): void {
   for (const r of runs) r.seek(p);
   sweeping = false;
   syncStatus();
-  paint();
+  clock.paint();
 }
 
 /* ---------- 描く ---------- */
@@ -242,26 +226,8 @@ function draw(): void {
     $('#o-r').textContent = fmt(c.read);
     $('#o-w').textContent = fmt(c.write);
   }
-  syncTrack();
+  bar.sync();
   syncStatus();
-}
-const mmss = (v: number): string => {
-  const s = Math.floor(v);
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-};
-function syncTrack(): void {
-  const tot = maxTotal(),
-    p = curPos(),
-    pc = `${((tot ? p / tot : 0) * 100).toFixed(2)}%`,
-    trk = $('#tp-trk');
-  $('#tp-fill').style.width = pc;
-  $('#tp-th').style.left = pc;
-  $('#tp-a').textContent = fmt(p);
-  $('#tp-b').textContent = fmt(tot);
-  $('#tp-t').textContent = tot / rate < 0.1 ? '' : `${mmss(p / rate)} / ${mmss(tot / rate)}`;
-  trk.setAttribute('aria-valuemax', String(tot));
-  trk.setAttribute('aria-valuenow', String(p));
-  trk.setAttribute('aria-valuetext', `${fmt(p)} / ${fmt(tot)} 回`);
 }
 function syncStatus(): void {
   if (!runs.length) return;
@@ -271,7 +237,7 @@ function syncStatus(): void {
     end = allDone(),
     ok = runs.every((r) => r.ok),
     cut = end && runs.some((r) => r.trunc),
-    busy = playing || sweeping,
+    busy = clock.playing || sweeping,
     txt = busy ? '実行中' : ok ? '完了' : cut ? '打ち切り' : p > 0 ? '一時停止中' : '';
   led.className = `led${busy ? ' on' : ok ? ' so-ok' : txt ? ' half' : ''}`;
   if (t.textContent !== txt) t.textContent = txt;
@@ -460,10 +426,10 @@ $('#so-algs').addEventListener('click', (e) => {
     build();
     return;
   }
-  const was = playing;
+  const was = clock.playing;
   setAlg(id);
   build();
-  if (was) setPlay(true);
+  if (was) clock.set(true);
 });
 $('#so-dists').addEventListener('click', (e) => {
   const b = (e.target as Element).closest<HTMLButtonElement>('[data-v]');
@@ -478,13 +444,13 @@ $('#so-dists').addEventListener('click', (e) => {
     build();
     return;
   }
-  const was = playing;
+  const was = clock.playing;
   setDist(k);
   build();
-  if (was) setPlay(true);
+  if (was) clock.set(true);
 });
 $('#so-new').addEventListener('click', () => {
-  const was = playing;
+  const was = clock.playing;
   seed++;
   if (dist === 'draw') {
     drawn = null;
@@ -492,7 +458,7 @@ $('#so-new').addEventListener('click', () => {
   }
   build();
   fillTable();
-  if (was) setPlay(true);
+  if (was) clock.set(true);
 });
 
 /* ---------- 手描き ---------- */
@@ -513,12 +479,12 @@ function bindDraw(): void {
     pi = i;
     pv = v;
     runs[0].a = Int32Array.from(a);
-    paint();
+    clock.paint();
   };
   mainCv.addEventListener('pointerdown', (e) => {
     if (dist !== 'draw' || mode !== 'one') return;
     e.preventDefault();
-    setPlay(false);
+    clock.set(false);
     runs[0].reset();
     on = true;
     pi = -1;
@@ -602,7 +568,7 @@ function toCompare(): void {
   axisCh.choose(axis);
   applyMode();
   figTop();
-  setPlay(true);
+  clock.set(true);
 }
 $('#so-tb').addEventListener('click', (e) => {
   const t = e.target as Element,
@@ -633,25 +599,14 @@ $('#so-tb').addEventListener('click', (e) => {
     setDist(cell.dataset.d as Dist);
     build();
     if (matchMedia('(max-width:999.98px)').matches) figTop();
-    setPlay(true);
+    clock.set(true);
   }
 });
 
 /* ---------- 再生の操作 ---------- */
-$('#tp-pp').addEventListener('click', () => {
-  if (playing) {
-    setPlay(false);
-    return;
-  }
-  if (allDone()) resetRuns();
-  setPlay(true);
-});
-$('#tp-home').addEventListener('click', () => {
-  resetRuns();
-  syncStatus();
-});
-$('#tp-step').addEventListener('click', () => {
-  setPlay(false);
+/** 次の操作: 止めて、終わっていない組を 1 手ずつ進め、聴いている組の音を鳴らす */
+function stepOnce(): void {
+  clock.set(false);
   audio.ready();
   runs.forEach((r, i) => {
     if (r.done) return;
@@ -669,43 +624,8 @@ $('#tp-step').addEventListener('click', () => {
     audio.play(list, r.vm, 0.02, 0.1);
   });
   syncStatus();
-  paint();
-});
-$('#tp-back').addEventListener('click', () => {
-  setPlay(false);
-  seekTo(curPos() - 1);
-});
-const trk = $('#tp-trk');
-const trkAt = (e: PointerEvent): number => {
-  const b = trk.getBoundingClientRect();
-  return Math.max(0, Math.min(1, (e.clientX - b.left) / Math.max(1, b.width))) * maxTotal();
-};
-trk.addEventListener('pointerdown', (e) => {
-  trk.setPointerCapture(e.pointerId);
-  setPlay(false);
-  seekTo(trkAt(e));
-});
-trk.addEventListener('pointermove', (e) => {
-  if (trk.hasPointerCapture(e.pointerId)) seekTo(trkAt(e));
-});
-trk.addEventListener('keydown', (e) => {
-  const big = Math.max(1, Math.round(maxTotal() / 50)),
-    p = curPos(),
-    to = {
-      ArrowLeft: p - 1,
-      ArrowDown: p - 1,
-      ArrowRight: p + 1,
-      ArrowUp: p + 1,
-      PageDown: p - big,
-      PageUp: p + big,
-      Home: 0,
-      End: maxTotal(),
-    }[e.key];
-  if (to === undefined) return;
-  e.preventDefault();
-  setPlay(false);
-  seekTo(to);
-});
+  clock.paint();
+}
 
 /* ---------- 音と表示の切り替え ---------- */
 $('#so-snd').addEventListener('click', () => {
@@ -732,25 +652,25 @@ for (const k of Object.keys(show) as (keyof Shown)[]) {
   b.addEventListener('click', () => {
     show[k] = !show[k];
     b.setAttribute('aria-pressed', String(show[k]));
-    paint();
+    clock.paint();
   });
   storeToggle(b);
 }
 
 autoPause(audio, {
-  pause: () => setPlay(false),
-  hidden: () => setPlay(false),
+  pause: () => clock.set(false),
+  hidden: () => clock.set(false),
 });
 
 /* ---------- 起動 ---------- */
 readColors();
 const recolor = () => {
   readColors();
-  paint();
+  clock.paint();
 };
 new MutationObserver(recolor).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolor);
-new ResizeObserver(() => paint()).observe(root);
+new ResizeObserver(() => clock.paint()).observe(root);
 /* 保存した値を戻したあと（マイクロタスク）に組み立てる */
 queueMicrotask(() => {
   booted = true;
