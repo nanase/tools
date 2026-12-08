@@ -5,6 +5,7 @@
  * 速さから決めた回転数で鳴らす。全画面では設定を図の隅の浮かぶ枠へ移す
  */
 
+import { EngineAudio } from '@lib/acoustics/engine/audio';
 import { handheld } from '@lib/audio/pause';
 import { perfNow } from '@lib/num/clock';
 import { initToolPage } from '@lib/page/tool-page';
@@ -13,7 +14,6 @@ import { $, $$ } from '@lib/ui/dom';
 import { initFullscreen } from '@lib/ui/fullscreen';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
-import { EngineAudio } from '../engine/audio';
 import { curv, engineAt, speedStep } from './drive';
 import { type Filter, type FilterKind, LEVEL_COLORS, maxReads, NL, TS, usesMip } from './filter';
 import { PITCH, VOL } from './params';

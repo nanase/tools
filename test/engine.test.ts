@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { Duct } from '../src/tools/engine/duct';
-import { EngineSim } from '../src/tools/engine/engine';
-import { type EndState, Orifice, P_ATM, R_GAS, solveEnd } from '../src/tools/engine/gas';
-import { JA55, JA65, liftAt, MUFFLERS, specOf } from '../src/tools/engine/spec';
+import { Duct } from '../src/lib/acoustics/engine/duct';
+import { EngineSim } from '../src/lib/acoustics/engine/engine';
+import { type EndState, Orifice, P_ATM, R_GAS, solveEnd } from '../src/lib/acoustics/engine/gas';
+import { JA55, JA65, liftAt, MUFFLERS, specOf } from '../src/lib/acoustics/engine/spec';
 import { torqueAt } from '../src/tools/engine/worker';
 import { FS } from './helpers/audio';
 

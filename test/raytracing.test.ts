@@ -16,9 +16,9 @@ import {
   surfPSpec,
   type Vec3,
 } from '../src/lib/gfx/brdf';
+import { kelvinRgb } from '../src/lib/gfx/color';
 import { lcgNr } from '../src/lib/num/rng';
 import {
-  kelvinRgb,
   LIGHT_KIND,
   MAX_MATS,
   MAX_QUADS,

@@ -1,4 +1,6 @@
 /** 楽譜の音（scripts/violin-scores.ts が .ly から作る）。時刻と長さは 4 分音符 = 1 の拍 */
+import { DYNS, HAIRS, TICKS } from '@lib/music/score-codes';
+
 export interface ScoreNote {
   t: number;
   d: number;
@@ -15,13 +17,7 @@ export interface ScoreNote {
   hair?: '<' | '>' | '!';
 }
 
-/** 強弱の記号の並び（データでは 1 から始まる番号で表す） */
-export const DYNS = ['ppp', 'pp', 'p', 'mp', 'mf', 'f', 'ff', 'fff', 'fz', 'sf', 'sfz'] as const;
-/** 松葉の並び（データでは 1 から始まる番号で表す） */
-export const HAIRS = ['<', '>', '!'] as const;
-
-/** 1 拍を分ける数（データの時刻と長さの単位） */
-export const TICKS = 960;
+export { DYNS, HAIRS, TICKS };
 
 /**
  * 声部のデータの文字列を音の列に戻す。1 音は「前の音の始まりからの間,長さ,記号,音の高さ…」（,区切り）で、音は空白で区切る。

@@ -1,5 +1,5 @@
 /** 楽譜の音（scripts/trumpet-scores.ts が .ly から作る）。時刻と長さは 4 分音符 = 1 の拍、音の高さは実音 */
-import { DYNS, HAIRS, TICKS } from '../../violin/scores/types';
+import { DYNS, HAIRS, TICKS } from '@lib/music/score-codes';
 
 export { DYNS, HAIRS, TICKS };
 

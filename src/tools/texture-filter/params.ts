@@ -1,6 +1,7 @@
 /** テクスチャのフィルタのページの数値入力の定義 */
+
+import { VOL as ENGINE_VOL } from '@lib/acoustics/engine/params';
 import type { ParamDef } from '@lib/ui/param-def';
-import { VOL as ENGINE_VOL } from '../engine/params';
 
 const int = (v: number) => String(Math.round(v));
 

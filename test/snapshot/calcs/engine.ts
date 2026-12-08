@@ -4,10 +4,27 @@
  * audio（Web Audio）・worklet・figure・params・wave の定数は対象外。EngineSim は音圧の列を返す音の模型でもあるが、
  * 計算そのもの（DOM に依存しない）なので、短い運転の状態を固定する。worker の onmessage は import しても呼ばれない
  */
-import { Duct, type SegSpec } from '../../../src/tools/engine/duct';
-import { EngineSim } from '../../../src/tools/engine/engine';
-import { type EndState, gammaOf, Orifice, P_ATM, R_GAS, RHO_ATM, solveEnd, T_ATM } from '../../../src/tools/engine/gas';
-import { type EngineId, JA55, JA65, liftAt, MUFFLERS, type MufflerId, specOf } from '../../../src/tools/engine/spec';
+import { Duct, type SegSpec } from '../../../src/lib/acoustics/engine/duct';
+import { EngineSim } from '../../../src/lib/acoustics/engine/engine';
+import {
+  type EndState,
+  gammaOf,
+  Orifice,
+  P_ATM,
+  R_GAS,
+  RHO_ATM,
+  solveEnd,
+  T_ATM,
+} from '../../../src/lib/acoustics/engine/gas';
+import {
+  type EngineId,
+  JA55,
+  JA65,
+  liftAt,
+  MUFFLERS,
+  type MufflerId,
+  specOf,
+} from '../../../src/lib/acoustics/engine/spec';
 import { torqueAt } from '../../../src/tools/engine/worker';
 import { coarsened } from '../calc-util';
 import type { Scenes } from '../support';

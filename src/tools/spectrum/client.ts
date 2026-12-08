@@ -9,9 +9,6 @@ import { toDb } from '@lib/num/db';
 import { fmtR, minus, ro } from '@lib/num/format';
 import { storeToggle } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
-import { Choice } from '@lib/ui/choice';
-import { $ } from '@lib/ui/dom';
-import { ParamGroup } from '@lib/ui/param';
 import {
   type Axis,
   type AxisFn,
@@ -25,7 +22,10 @@ import {
   noteOf,
   peak,
   valAt,
-} from './axis';
+} from '@lib/plot/axis';
+import { Choice } from '@lib/ui/choice';
+import { $ } from '@lib/ui/dom';
+import { ParamGroup } from '@lib/ui/param';
 import { spectra, type Win, winData, winOf } from './fft';
 import { AVG, type Avg, type Key, PARAMS } from './params';
 

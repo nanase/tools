@@ -1,22 +1,22 @@
 /**
- * エンジンのページ。音は AudioWorklet（worklet.ts）の EngineSim、図は主スレッドのもう 1 つの EngineSim
+ * エンジンのページ。音は AudioWorklet（lib/acoustics/engine/worklet.ts）の EngineSim、図は主スレッドのもう 1 つの EngineSim
  * （音と同じ回転数とスロットルで回転数を保ち、スローのときはゆっくり進める）で描く。全開のトルクの曲線は Worker で求める
  */
 
+import { EngineAudio } from '@lib/acoustics/engine/audio';
+import { EngineSim } from '@lib/acoustics/engine/engine';
+import { type EngineId, liftAt, type MufflerId, specOf } from '@lib/acoustics/engine/spec';
+import { WAVE_DEG, WAVE_NB } from '@lib/acoustics/engine/wave';
+import type { StatMsg, WaveMsg } from '@lib/acoustics/engine/worklet';
 import { activates } from '@lib/audio/gesture';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $ } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { DV, SW } from '@lib/ui/scope';
-import { EngineAudio } from './audio';
-import { EngineSim } from './engine';
 import { EngineFigure, PIPE_N } from './figure';
 import { CUT, type EngKey, IDLE, MASS, MECH, type RunKey, SLOPE, SPEED, VOL } from './params';
-import { type EngineId, liftAt, type MufflerId, specOf } from './spec';
-import { WAVE_DEG, WAVE_NB } from './wave';
 import type { CurveJob, CurveReply } from './worker';
-import type { StatMsg, WaveMsg } from './worklet';
 
 initToolPage();
 

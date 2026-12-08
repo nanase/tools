@@ -16,7 +16,7 @@ import {
   noteOf,
   peak,
   valAt,
-} from '../../../src/tools/spectrum/axis';
+} from '../../../src/lib/plot/axis';
 import { fft, plan, spectra, WINS, type Win, winData, winOf } from '../../../src/tools/spectrum/fft';
 import type { Scenes } from '../support';
 

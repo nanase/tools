@@ -2,8 +2,8 @@
  * 全開のトルクの曲線を求める Worker（主スレッドを止めないため）。回転数を保ったまま全開で回し、
  * 24 サイクル回して最後の 8 サイクルの正味トルクを平均する（排気管の波が落ち着くまで待つ）
  */
-import { EngineSim } from './engine';
-import { type EngineId, type MufflerId, specOf } from './spec';
+import { EngineSim } from '@lib/acoustics/engine/engine';
+import { type EngineId, type MufflerId, specOf } from '@lib/acoustics/engine/spec';
 
 export interface CurveJob {
   id: number;
