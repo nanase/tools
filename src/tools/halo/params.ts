@@ -1,20 +1,13 @@
 /** ハロのページの入力の定義（数値の行） */
 import { minus } from '@lib/num/format';
-import type { ParamDef, ParamFormat } from '@lib/ui/param-def';
+import { type ParamDef, type ParamFormat, sigMinus, unitFormat } from '@lib/ui/param-def';
 
 /** 有効数字 s 桁、負はマイナス記号。keep なら末尾の 0 を残す（計算結果） */
-export const sig = (v: number, s = 3, keep = false): string => {
-  const t = v.toPrecision(s);
-  return minus(keep && !t.includes('e') ? t : String(Number(t)));
-};
+export const sig = (v: number, s = 3, keep = false): string => sigMinus(v, s, keep);
 /** 小数 n 桁で固定（計算結果の角度など） */
 export const fix = (v: number, n = 2): string => minus(v.toFixed(n));
 
-const plainF = (u: string, s = 3): ParamFormat => ({
-  input: (v) => sig(v, s),
-  step: (v) => sig(v, s),
-  text: (v) => `${sig(v, s)}${u ? ` ${u}` : ''}`,
-});
+const plainF = (u: string, s = 3): ParamFormat => unitFormat((v) => sig(v, s), u);
 
 /** 全体の入力（保存する） */
 export type Key = 'el' | 'age' | 'tau' | 'rough' | 'hc' | 'p2' | 'fov' | 'ev';

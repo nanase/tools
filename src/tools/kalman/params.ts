@@ -1,15 +1,10 @@
 /** カルマンフィルタのページの入力の定義（数値の行・選択肢・場面） */
 
 import type { Unit } from '@lib/num/parse';
-import type { ParamDef, ParamFormat } from '@lib/ui/param-def';
+import { type ParamDef, type ParamFormat, sigText as sig, unitFormat } from '@lib/ui/param-def';
 
 const BAD = '数を入れてください（例 0.3・1e-3）';
-const sig = (v: number, s: number) => String(Number(v.toPrecision(s)));
-const plainF = (u: string): ParamFormat => ({
-  input: (v) => sig(v, 4),
-  step: (v) => sig(v, 3),
-  text: (v) => `${sig(v, 4)}${u ? ` ${u}` : ''}`,
-});
+const plainF = (u: string): ParamFormat => unitFormat((v) => sig(v, 4), u, { step: (v) => sig(v, 3) });
 /** 倍率の表記（×1/100・×1・×100） */
 export const facText = (v: number): string => (v >= 1 ? `×${sig(v, 3)}` : `×1/${sig(1 / v, 3)}`);
 const facF: ParamFormat = { input: (v) => sig(v, 4), view: facText, step: facText, text: facText };

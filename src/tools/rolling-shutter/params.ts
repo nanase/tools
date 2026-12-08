@@ -1,11 +1,11 @@
 /** ローリングシャッターのページの入力の定義 */
 import { linList } from '@lib/num/eseries';
 import { fmt, minus } from '@lib/num/format';
-import type { ParamDef, ParamFormat } from '@lib/ui/param-def';
+import { type ParamDef, type ParamFormat, rangeFix, sigMinus, unitFormat } from '@lib/ui/param-def';
 import { MOTO } from './motion';
 
 /** 有効数字 s 桁、負はマイナス記号 */
-const sig = (v: number, s = 3): string => minus(String(Number(v.toPrecision(s))));
+const sig = (v: number, s = 3): string => sigMinus(v, s);
 /** 計算結果の表記（有効数字 3 桁、末尾の 0 を残す） */
 export const sig3 = (v: number): string => {
   if (!Number.isFinite(v)) return '—';
@@ -14,18 +14,7 @@ export const sig3 = (v: number): string => {
   return minus(t);
 };
 
-const fmtU = (u: string, s = 3): ParamFormat => ({
-  input: (v) => sig(v, s),
-  step: (v) => sig(v, s),
-  text: (v) => `${sig(v, s)} ${u}`,
-});
-const clamp =
-  (min: number, max: number, text: (v: number) => string) =>
-  (v: number): readonly [number, string] => {
-    if (v < min) return [min, `${text(v)} は範囲外のため下限 ${text(min)} にしました`];
-    if (v > max) return [max, `${text(v)} は範囲外のため上限 ${text(max)} にしました`];
-    return [v, ''];
-  };
+const fmtU = (u: string, s = 3): ParamFormat => unitFormat((v) => sig(v, s), u);
 function row(
   d: Omit<ParamDef, 'format' | 'fix' | 'pre' | 'notation'> & {
     s?: number;
@@ -39,7 +28,7 @@ function row(
     notation: 'plain',
     ...d,
     format: f,
-    fix: clamp(d.min, d.max, f.text as (v: number) => string),
+    fix: rangeFix(d.min, d.max, f.text as (v: number) => string),
     pre: d.pre ?? [],
   };
 }

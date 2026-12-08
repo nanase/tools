@@ -1,9 +1,8 @@
 import { linList } from '@lib/num/eseries';
-import { minus } from '@lib/num/format';
-import type { ParamDef, ParamFormat } from '@lib/ui/param-def';
+import { fixedMinus, type ParamDef, type ParamFormat } from '@lib/ui/param-def';
 
 /** dB: 小数 2 桁まで */
-const dbIn = (v: number): string => minus(String(Number(v.toFixed(2))));
+const dbIn = (v: number): string => fixedMinus(v, 2);
 const dbT = (v: number): string => `${dbIn(v)} dB`;
 const DB: ParamFormat = { input: dbIn, step: (v) => (v > 0 ? '+' : '') + dbIn(v), text: dbT };
 

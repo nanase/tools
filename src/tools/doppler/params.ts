@@ -1,23 +1,7 @@
 /** ドップラー効果の入力の定義 */
 import { linList } from '@lib/num/eseries';
-import { minus } from '@lib/num/format';
-import type { ParamDef, ParamFormat } from '@lib/ui/param-def';
+import { intMinus as dbIn, sigFormat as fmtU, type ParamDef, type ParamFormat, rangeFix } from '@lib/ui/param-def';
 
-/** 有効数字 s 桁、負はマイナス記号 */
-const sig = (v: number, s = 4): string => minus(String(Number(v.toPrecision(s))));
-const fmtU = (u: string, s = 4): ParamFormat => ({
-  input: (v) => sig(v, s),
-  step: (v) => sig(v, s),
-  text: (v) => `${sig(v, s)} ${u}`,
-});
-/** 範囲外を丸める */
-const clamp =
-  (min: number, max: number, text: (v: number) => string) =>
-  (v: number): readonly [number, string] => {
-    if (v < min) return [min, `${text(v)} は範囲外のため下限 ${text(min)} にしました`];
-    if (v > max) return [max, `${text(v)} は範囲外のため上限 ${text(max)} にしました`];
-    return [v, ''];
-  };
 /** 並びを与えた数値の行 */
 function row(
   d: Omit<ParamDef, 'format' | 'fix' | 'pre' | 'notation'> & {
@@ -31,7 +15,7 @@ function row(
     ...d,
     notation: 'plain',
     format: f,
-    fix: clamp(d.min, d.max, f.text as (v: number) => string),
+    fix: rangeFix(d.min, d.max, f.text as (v: number) => string),
     pre: d.pre ?? [],
   };
 }
@@ -178,7 +162,6 @@ export const RH: ParamDef = row({
   s: 3,
 });
 
-const dbIn = (v: number) => minus(String(Math.round(v)));
 /** 音量 [dB]（0 dB で、音源から 10 m の音を −12 dBFS にする。音源ごとに大きさをそろえる） */
 export const VOL: ParamDef = row({
   k: 'vol',

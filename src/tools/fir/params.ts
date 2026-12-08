@@ -1,7 +1,7 @@
 /** FIR フィルタの入力の定義（応答の種類・設計法・窓と数値の行） */
 import { linList } from '@lib/num/eseries';
 import { minus, parts, plain } from '@lib/num/format';
-import type { ParamDef, ParamFormat } from '@lib/ui/param-def';
+import { clampFix, type ParamDef, type ParamFormat } from '@lib/ui/param-def';
 import { fcList, hzIn, hzT } from '../biquad/params';
 import { type Method, N_MAX, N_MIN } from './design';
 import type { Resp } from './spec';
@@ -44,14 +44,6 @@ const dbIn = (v: number): string => plain(v, 4);
 const dbT = (v: number): string => `${dbIn(v)} dB`;
 const DB: ParamFormat = { input: dbIn, step: (v) => plain(v, 3), text: dbT };
 const PLAIN: ParamFormat = { input: (v) => plain(v, 4), step: (v) => plain(v, 3), text: (v) => plain(v, 4) };
-
-/** 範囲外を丸める（「… は範囲外のため上限 … にしました」） */
-const clamp =
-  (min: number, max: number, text: (v: number) => string) =>
-  (v: number): readonly [number, string] => {
-    const w = Math.min(max, Math.max(min, v));
-    return [w, w === v ? '' : `${text(v)} は範囲外のため${w === max ? '上限' : '下限'} ${text(w)} にしました`];
-  };
 
 /** 1-2-5 の並び */
 const r125 = (a: number, b: number): number[] => {
@@ -112,7 +104,7 @@ const DEFS: Def[] = [
     log: true,
     jump: 3,
     format: DB,
-    fix: clamp(0.001, 6, dbT),
+    fix: clampFix(0.001, 6, dbT),
     pre: [
       [0.01, '0.01'],
       [0.1, '0.1'],
@@ -134,7 +126,7 @@ const DEFS: Def[] = [
     list: linList(10, 150, 1),
     jump: 10,
     format: DB,
-    fix: clamp(10, 150, dbT),
+    fix: clampFix(10, 150, dbT),
     pre: [
       [40, '40'],
       [60, '60'],
@@ -158,7 +150,7 @@ const DEFS: Def[] = [
     jump: 3,
     sig: 5,
     format: HZ,
-    fix: clamp(1e3, 192e3, hzT),
+    fix: clampFix(1e3, 192e3, hzT),
     pre: [
       [8e3, '8k'],
       [16e3, '16k'],
@@ -253,7 +245,7 @@ const DEFS: Def[] = [
     jump: 10,
     sign: 'any',
     format: { input: (v) => minus(String(v)), step: (v) => (v > 0 ? '+' : '') + minus(String(v)), text: dbT },
-    fix: clamp(-80, 30, dbT),
+    fix: clampFix(-80, 30, dbT),
     pre: [],
   },
 ];

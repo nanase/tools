@@ -1,12 +1,11 @@
 /** プリズムとレンズのページの入力の定義。部品の長さは mm で出し、図の単位（0.1 mm）へは client が直す */
 
 import type { Unit } from '@lib/num/parse';
-import type { ParamDef } from '@lib/ui/param-def';
+import { type ParamDef, sigText as sig } from '@lib/ui/param-def';
 import type { PartType } from './optics';
 
 export type PKey = 'lam' | 'w' | 'apex' | 'size' | 'R' | 'D' | 'h' | 'r' | 'L' | 'ang';
 
-const sig = (v: number, s: number) => String(Number(v.toPrecision(s)));
 const fix1 = (v: number) => String(Math.round(v * 10) / 10);
 
 function def(

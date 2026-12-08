@@ -2,7 +2,7 @@
  * エレキギターの入力の定義: 機材の種類ごとのつまみ（数値の行）と選択肢、移調、音量の既定値。
  * 行は種類ごとに 1 組だけ作り、設定の窓を開いたペダルの値を出し入れする
  */
-import type { ParamDef } from '@lib/ui/param-def';
+import { type ParamDef, rangeFix } from '@lib/ui/param-def';
 import { FIXED, type Fixed, KINDS, type Kind, type KnobDef, type PickDef } from './pedals';
 
 /** 音量の既定値 [dB]（既定のまま鳴らして −26 LUFS 前後） */
@@ -12,16 +12,6 @@ export const VOL0 = -14;
 export type Any = Kind | Fixed;
 export const defOf = (a: Any) => (a in FIXED ? FIXED[a as Fixed] : KINDS[a as Kind]);
 export const ANY: readonly Any[] = ['pu', 'amp', 'cab', ...(Object.keys(KINDS) as Kind[])];
-
-/** 範囲外を丸める */
-const fix =
-  (min: number, max: number, text: (v: number) => string, step: number) =>
-  (v: number): readonly [number, string] => {
-    const w = Number((Math.round(v / step) * step).toFixed(6));
-    if (w < min) return [min, `${text(v)} は範囲外のため下限 ${text(min)} にしました`];
-    if (w > max) return [max, `${text(v)} は範囲外のため上限 ${text(max)} にしました`];
-    return [w, ''];
-  };
 
 /** 行の鍵: 種類_項目（例 od_gain） */
 export const keyOf = (a: Any, k: string): string => `${a}_${k}`;
@@ -51,7 +41,7 @@ function knobDef(a: Any, d: KnobDef): ParamDef {
     notation: 'plain',
     sign: 'nonneg',
     format: { input: show, step: show, text },
-    fix: fix(min, max, text, step),
+    fix: rangeFix(min, max, text, step),
     pre: [],
   };
 }
@@ -90,7 +80,7 @@ export const KEY: ParamDef & { k: 'key' } = {
   notation: 'plain',
   sign: 'any',
   format: { input: keyText, step: keyText, text: (v) => `${keyText(v)} 半音` },
-  fix: fix(-2, 9, (v) => `${keyText(v)} 半音`, 1),
+  fix: rangeFix(-2, 9, (v) => `${keyText(v)} 半音`, 1),
   pre: [
     [-2, '−2'],
     [0, '0'],

@@ -1,7 +1,6 @@
 /** リスト・キュー・スタックのページの入力の定義（速さ・要素数・音量） */
 import { linList } from '@lib/num/eseries';
-import { minus } from '@lib/num/format';
-import type { ParamDef } from '@lib/ui/param-def';
+import { intMinus as dbIn, type ParamDef } from '@lib/ui/param-def';
 
 export type Key = 'sp' | 'n' | 'vol';
 
@@ -47,8 +46,6 @@ export const SIZE: ParamDef & { k: Key } = {
   format: plain,
   pre: [],
 };
-
-const dbIn = (v: number): string => minus(String(Math.round(v)));
 
 export const VOL: ParamDef & { k: Key } = {
   k: 'vol',

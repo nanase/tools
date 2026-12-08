@@ -1,19 +1,10 @@
 /** フォーカシングマスクの入力の定義（数値の行と選択肢） */
-import { minus } from '@lib/num/format';
-import type { ParamDef, ParamFormat } from '@lib/ui/param-def';
+import { type ParamDef, type ParamFormat, sigMinus as sig, unitFormat } from '@lib/ui/param-def';
 import type { MaskKind } from './mask';
 
-/** 有効数字 s 桁、負はマイナス記号。keep なら末尾の 0 を残す（計算結果） */
-export const sig = (v: number, s = 4, keep = false): string => {
-  const t = v.toPrecision(s);
-  return minus(keep && !t.includes('e') ? t : String(Number(t)));
-};
+export { sig };
 
-const plainF = (u: string, s = 4): ParamFormat => ({
-  input: (v) => sig(v, s),
-  step: (v) => sig(v, 3),
-  text: (v) => `${sig(v, s)}${u ? ` ${u}` : ''}`,
-});
+const plainF = (u: string, s = 4): ParamFormat => unitFormat((v) => sig(v, s), u, { step: (v) => sig(v, 3) });
 
 export type Key =
   | 'thr'

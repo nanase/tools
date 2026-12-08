@@ -2,14 +2,12 @@
  * 残響のページの入力の定義（部屋の寸法・高さ・音量）と選択肢。.astro の描画とブラウザの動作の両方で使う
  */
 import { linList } from '@lib/num/eseries';
-import { minus } from '@lib/num/format';
-import type { ParamDef, ParamFormat } from '@lib/ui/param-def';
+import { intMinus as dbIn, type ParamDef, type ParamFormat, sigText as sig } from '@lib/ui/param-def';
 import { PRESETS } from './room';
 
 export type Key = 'W' | 'D' | 'H' | 'zs' | 'zr' | 'vol';
 
 const BAD = '数を入れてください（例 4・2.4）';
-const sig = (v: number, s: number) => String(Number(v.toPrecision(s)));
 const mF: ParamFormat = { input: (v) => sig(v, 3), step: (v) => sig(v, 3), text: (v) => `${sig(v, 3)} m` };
 
 /** 寸法の並び（部屋の例の値を含む） */
@@ -77,7 +75,6 @@ export const HEIGHTS: (ParamDef & { k: Key })[] = [
   height('zr', 'r', '聞き手の高さ', '床から聞き手の耳まで', R0.rcv[2]),
 ];
 
-const dbIn = (v: number): string => minus(String(Math.round(v)));
 /** 音量 [dB]。応答のエネルギーでそろえた大きさからの差。既定値は楽器のページと同じ −10 dB */
 export const VOL: ParamDef & { k: Key } = {
   k: 'vol',

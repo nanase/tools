@@ -4,12 +4,11 @@
  */
 import { linList } from '@lib/num/eseries';
 import { minus } from '@lib/num/format';
-import type { ParamDef, ParamFormat } from '@lib/ui/param-def';
+import { intMinus as dbIn, type ParamDef, type ParamFormat, sigText as sig } from '@lib/ui/param-def';
 import { GAUSS_A, HENON_B, MAPS, type MapId, NEURON, R_INF_LOGISTIC } from './map';
 
 export type Key = 'r' | 'x0' | 'vol';
 
-const sig = (v: number, s: number) => String(Number(v.toPrecision(s)));
 const plainF = (s: number): ParamFormat => ({
   input: (v) => sig(v, s),
   step: (v) => sig(v, s),
@@ -191,7 +190,6 @@ export const X0: ParamDef & { k: Key } = {
 };
 
 /* ---------- 音 ---------- */
-const dbIn = (v: number): string => minus(String(Math.round(v)));
 /** 音量 [dB]（0 dB = 波形の最大がフルスケール）。既定値は音の枠の決まりの −30 dB */
 export const VOL: ParamDef & { k: Key } = {
   k: 'vol',

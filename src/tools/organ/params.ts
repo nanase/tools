@@ -1,42 +1,9 @@
 /** オルガンのページの入力の定義（数値の行・選択肢・表示の設定） */
 import { linList } from '@lib/num/eseries';
-import { minus } from '@lib/num/format';
-import type { ParamDef, ParamFormat } from '@lib/ui/param-def';
+import { linDef, type ParamDef } from '@lib/ui/param-def';
 
-/** 有効数字 s 桁、負はマイナス記号 */
-const sig = (v: number, s = 4): string => minus(String(Number(v.toPrecision(s))));
-const fmtU = (u: string, s = 4): ParamFormat => ({
-  input: (v) => sig(v, s),
-  step: (v) => sig(v, s),
-  text: (v) => `${sig(v, s)} ${u}`,
-});
-/** 範囲外を丸める */
-const clamp =
-  (min: number, max: number, text: (v: number) => string, step?: number) =>
-  (v: number): readonly [number, string] => {
-    const w = step ? Number((Math.round(v / step) * step).toFixed(6)) : v;
-    if (w < min) return [min, `${text(v)} は範囲外のため下限 ${text(min)} にしました`];
-    if (w > max) return [max, `${text(v)} は範囲外のため上限 ${text(max)} にしました`];
-    return [w, ''];
-  };
-/** 一様な刻みの数値の行 */
-function lin(
-  d: Omit<ParamDef, 'list' | 'lin' | 'format' | 'fix' | 'pre'> & {
-    step: number;
-    big: number;
-    s?: number;
-    pre?: ParamDef['pre'];
-  },
-): ParamDef {
-  const f = fmtU(d.unit, d.s);
-  return {
-    ...d,
-    lin: { step: d.step, big: d.big },
-    format: f,
-    fix: clamp(d.min, d.max, f.text as (v: number) => string, d.step),
-    pre: d.pre ?? [],
-  };
-}
+/** 一様な刻みの数値の行。単位の無い行も、表記の末尾に区切りの空白を残す */
+const lin = (d: Parameters<typeof linDef>[0]): ParamDef => linDef(d, true);
 
 /* ---------- 風 ---------- */
 /** 手鍵盤の風箱の圧力 [Pa]（第 2 手鍵盤は 0.9 倍、ペダルは 1.15 倍にする） */

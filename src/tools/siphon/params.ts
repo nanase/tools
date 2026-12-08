@@ -1,8 +1,7 @@
 /** サイフォンのページの入力の定義。例ごとに使う行だけを見せる（scenes.ts の rows） */
-import type { ParamDef } from '@lib/ui/param-def';
+import { type ParamDef, sigText as sig } from '@lib/ui/param-def';
 import type { PKey } from './scenes';
 
-const sig = (v: number, s: number) => String(Number(v.toPrecision(s)));
 type Def = ParamDef & { k: PKey };
 
 /** 一様な刻みの行 */

@@ -1,16 +1,10 @@
 /** 雷鳴のページの入力の定義（数値の行・選択肢）。.astro の描画とブラウザの動作の両方で使う */
 import { linList } from '@lib/num/eseries';
-import { minus } from '@lib/num/format';
 import type { Unit } from '@lib/num/parse';
-import type { ParamDef, ParamFormat } from '@lib/ui/param-def';
+import { intMinus as dbIn, type ParamDef, type ParamFormat, sigText as sig, unitFormat } from '@lib/ui/param-def';
 
 const BAD = '数を入れてください（例 3・0.5）';
-const sig = (v: number, s: number) => String(Number(v.toPrecision(s)));
-const plainF = (u: string, s = 3): ParamFormat => ({
-  input: (v) => sig(v, s),
-  step: (v) => sig(v, s),
-  text: (v) => `${sig(v, s)} ${u}`,
-});
+const plainF = (u: string, s = 3): ParamFormat => unitFormat((v) => sig(v, s), u);
 
 /** 並びを与える行。min・max は並びの端 */
 function listed(
@@ -97,7 +91,6 @@ export const LAPSE: ParamDef = listed({
   list: linList(0, 10, 0.5),
 });
 
-const dbIn = (v: number): string => minus(String(Math.round(v)));
 /** 音量 [dB]。雷ごとに、聞こえやすい帯域（100 Hz より上）の強さをそろえる */
 export const VOL: ParamDef = {
   k: 'vol',

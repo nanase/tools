@@ -1,19 +1,13 @@
 /** 法線マップのページの入力の定義 */
-import { minus } from '@lib/num/format';
-import type { ParamDef } from '@lib/ui/param-def';
+import { type ParamDef, rangeFix, sigMinus as sig } from '@lib/ui/param-def';
 
-const sig = (v: number, s: number): string => minus(String(Number(v.toPrecision(s))));
 function row(d: Omit<ParamDef, 'format' | 'fix' | 'pre' | 'notation'> & { s: number; pre: ParamDef['pre'] }): ParamDef {
   const text = (v: number) => `${sig(v, d.s)}${d.unit ? ` ${d.unit}` : ''}`;
   return {
     notation: 'plain',
     ...d,
     format: { input: (v) => sig(v, d.s), step: (v) => sig(v, d.s), text },
-    fix: (v) => {
-      if (v < d.min) return [d.min, `${text(v)} は範囲外のため下限 ${text(d.min)} にしました`];
-      if (v > d.max) return [d.max, `${text(v)} は範囲外のため上限 ${text(d.max)} にしました`];
-      return [v, ''];
-    },
+    fix: rangeFix(d.min, d.max, text),
   };
 }
 

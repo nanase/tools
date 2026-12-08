@@ -1,7 +1,7 @@
 /** 画像の畳み込みのページの入力の定義（カーネルの例・画像・端の処理・速さ・数値の行） */
 
 import type { Unit } from '@lib/num/parse';
-import type { ParamDef, ParamFormat } from '@lib/ui/param-def';
+import { type ParamDef, type ParamFormat, sigText as sig, unitFormat } from '@lib/ui/param-def';
 import type { Edge, KernelName } from './image';
 
 /** 画像の大きさと、入力の周りに見せる端の外の幅（画素） */
@@ -53,12 +53,7 @@ export const SPEEDS: readonly (readonly [string, string, number])[] = [
   ['fast', '速く', 16000],
 ];
 
-const sig = (v: number, s: number) => String(Number(v.toPrecision(s)));
-const plainF = (u: string): ParamFormat => ({
-  input: (v) => sig(v, 4),
-  step: (v) => sig(v, 3),
-  text: (v) => `${sig(v, 4)}${u ? ` ${u}` : ''}`,
-});
+const plainF = (u: string): ParamFormat => unitFormat((v) => sig(v, 4), u, { step: (v) => sig(v, 3) });
 /** 並びを与える行。min・max は並びの端 */
 function listed(
   d: Pick<ParamDef, 'k' | 'nm' | 'sym' | 'name' | 'sub' | 'v'> & { list: readonly number[]; unit?: Unit },
