@@ -4,8 +4,7 @@
  * 3 色は明暗それぞれの地で、明るさの帯・彩度・色覚の差・地とのコントラストを確かめた（ライトで黄と青緑が見分けにくかったため）
  */
 :root{--smp-o:#1f63c9;--smp-r:#c96a00;--smp-a:#c2185b;--smp-cp:#8d968f}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--smp-o:#4a93e6;--smp-r:#cc7a0c;--smp-a:#e2558e;--smp-cp:#56636b}}
-:root[data-theme="dark"]{--smp-o:#4a93e6;--smp-r:#cc7a0c;--smp-a:#e2558e;--smp-cp:#56636b}
+@media (--dark){:root{--smp-o:#4a93e6;--smp-r:#cc7a0c;--smp-a:#e2558e;--smp-cp:#56636b}}
 #smp .sw{background:var(--smp-r)}
 #smp .sw.c2{background:var(--smp-o)}
 

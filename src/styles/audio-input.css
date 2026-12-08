@@ -25,8 +25,7 @@
 
 /* 入力レベル（メータの標準の緑。−3 dBFS を超えると警告色。−3 dBFS の位置に線） */
 :root{--lv-ok:#2f9a46}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--lv-ok:#46c464}}
-:root[data-theme="dark"]{--lv-ok:#46c464}
+@media (--dark){:root{--lv-ok:#46c464}}
 .lvs{display:grid;gap:5px;margin-top:2px}
 .lvr{display:grid;grid-template-columns:1.1em minmax(0,1fr) 6.6em;align-items:center;gap:8px;font:500 12px/1 var(--mono);color:var(--ink-2)}
 .lvr b{text-align:right;font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}

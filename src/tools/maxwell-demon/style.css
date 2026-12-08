@@ -1,8 +1,7 @@
 /* マクスウェルの悪魔のページだけのスタイル */
 /* 悪魔の色 */
 :root{--mxd-dm:#7a3fc0}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--mxd-dm:#c39bff}}
-:root[data-theme="dark"]{--mxd-dm:#c39bff}
+@media (--dark){:root{--mxd-dm:#c39bff}}
 .mxd-top{display:grid;gap:26px 16px;grid-template-columns:minmax(0,1fr)}
 .mxd-box{display:block;width:100%;height:420px}
 .mxd-temp{display:block;width:100%;height:220px}

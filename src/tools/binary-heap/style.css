@@ -4,8 +4,7 @@
  * そこで格納済みを薄い灰へ下げ、比較の青だけを濃く残す。--hp-mov-t は細い文字に使う濃い黄
  */
 :root{--hp-ok:#1d8a45;--hp-done:#3fb36b;--hp-bar:#b9c0ba;--hp-wait:#7d877f;--hp-cmp:#0a6e8a;--hp-mov:#c27e00;--hp-mov-t:#8a5c00;--hp-node:#e4e7e1;--hp-line:#8a948d;--hp-on-mov:#15191c;--hp-on-cmp:#fff;--hp-on-done:#15191c}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--hp-ok:#49d17f;--hp-done:#49d17f;--hp-bar:#aab3b8;--hp-wait:#aab3b8;--hp-cmp:#52c4dd;--hp-mov:#f2c230;--hp-mov-t:#f2c230;--hp-node:#262e33;--hp-line:#5d6a72;--hp-on-mov:#08090a;--hp-on-cmp:#08090a;--hp-on-done:#08090a}}
-:root[data-theme="dark"]{--hp-ok:#49d17f;--hp-done:#49d17f;--hp-bar:#aab3b8;--hp-wait:#aab3b8;--hp-cmp:#52c4dd;--hp-mov:#f2c230;--hp-mov-t:#f2c230;--hp-node:#262e33;--hp-line:#5d6a72;--hp-on-mov:#08090a;--hp-on-cmp:#08090a;--hp-on-done:#08090a}
+@media (--dark){:root{--hp-ok:#49d17f;--hp-done:#49d17f;--hp-bar:#aab3b8;--hp-wait:#aab3b8;--hp-cmp:#52c4dd;--hp-mov:#f2c230;--hp-mov-t:#f2c230;--hp-node:#262e33;--hp-line:#5d6a72;--hp-on-mov:#08090a;--hp-on-cmp:#08090a;--hp-on-done:#08090a}}
 
 /* 枠の並び。スマホは図 → 表 → 操作 → データ構造 → データ → 計算結果 → 音。PC は図の下に 2 列 */
 #hp .a-fig{order:1}#hp .a-mat{order:2}#hp .col{order:3}#hp .a-ops{order:3}#hp .a-str{order:4}#hp .a-data{order:5}#hp .a-out{order:6}#hp .a-cmp{order:2}#hp .a-snd{order:7}#hp .a-thy{order:8}

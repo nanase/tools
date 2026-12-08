@@ -4,8 +4,7 @@
  * 地図とレールの色はキャンバスがこの値を読む
  */
 :root{--cp-t:#0a6e8a;--cp-s:#3d7f2a;--cp-d:#c0450f;--cp-lv:#9a6c00;--cp-cand:#8b3fc9;--cp-sel:#2a64b0;--cp-note:#2a64b0;--cp-map:#f3f5f0}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--cp-t:#52c4dd;--cp-s:#86cf6a;--cp-d:#ff8a4c;--cp-lv:#f2c230;--cp-cand:#c08cff;--cp-sel:#80acee;--cp-note:#80acee;--cp-map:#101417}}
-:root[data-theme="dark"]{--cp-t:#52c4dd;--cp-s:#86cf6a;--cp-d:#ff8a4c;--cp-lv:#f2c230;--cp-cand:#c08cff;--cp-sel:#80acee;--cp-note:#80acee;--cp-map:#101417}
+@media (--dark){:root{--cp-t:#52c4dd;--cp-s:#86cf6a;--cp-d:#ff8a4c;--cp-lv:#f2c230;--cp-cand:#c08cff;--cp-sel:#80acee;--cp-note:#80acee;--cp-map:#101417}}
 
 .cp-fT{--fn:var(--cp-t)}.cp-fS{--fn:var(--cp-s)}.cp-fD{--fn:var(--cp-d)}
 
@@ -132,8 +131,7 @@
 .cp-hfl{font:700 9px var(--sans);fill:var(--surface)}
 /* 緊張と解決の図は白い地にトロッコを置く（地図の緊張の図と同じ形） */
 .cp-hbg{fill:#fff;stroke:var(--line)}
-:root[data-theme="dark"] .cp-hbg{fill:var(--surface)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .cp-hbg{fill:var(--surface)}}
+@media (--dark){.cp-hbg{fill:var(--surface)}}
 .cp-hcar{fill:var(--cp-lv)}
 .cp-hwh{fill:var(--ink)}
 

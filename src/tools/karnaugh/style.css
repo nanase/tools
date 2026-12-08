@@ -1,10 +1,8 @@
 /* カルノー図のページ。--km-on 1 の線とランプ・--km-on-soft 1 の地・--km-off 0 の線・--km-dc Don't Care・--km-tbg 表と図の地・--km-k0〜7 項の色 */
 :root{--km-on:#d9480f;--km-on-soft:#fbe3d3;--km-off:#8d959c;--km-dc:#7a5fa8;--km-tbg:#fff;--km-bench:#fff;--km-rule:#edf0ea;--km-rule-2:#d9ded6;
   --km-k0:#1c6fd1;--km-k1:#2b8a3e;--km-k2:#9c36b5;--km-k3:#0b7285;--km-k4:#c2255c;--km-k5:#5f3dc4;--km-k6:#5c940d;--km-k7:#946200}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--km-on:#ff8a4c;--km-on-soft:#4a2a18;--km-off:#5d666d;--km-dc:#b9a3e8;--km-tbg:var(--screen);--km-bench:transparent;--km-rule:transparent;--km-rule-2:transparent;
+@media (--dark){:root{--km-on:#ff8a4c;--km-on-soft:#4a2a18;--km-off:#5d666d;--km-dc:#b9a3e8;--km-tbg:var(--screen);--km-bench:transparent;--km-rule:transparent;--km-rule-2:transparent;
   --km-k0:#5fa8ff;--km-k1:#5fd37a;--km-k2:#d68ff0;--km-k3:#3fc6dc;--km-k4:#ff7aa8;--km-k5:#a08bff;--km-k6:#a6dd50;--km-k7:#e3b341}}
-:root[data-theme="dark"]{--km-on:#ff8a4c;--km-on-soft:#4a2a18;--km-off:#5d666d;--km-dc:#b9a3e8;--km-tbg:var(--screen);--km-bench:transparent;--km-rule:transparent;--km-rule-2:transparent;
-  --km-k0:#5fa8ff;--km-k1:#5fd37a;--km-k2:#d68ff0;--km-k3:#3fc6dc;--km-k4:#ff7aa8;--km-k5:#a08bff;--km-k6:#a6dd50;--km-k7:#e3b341}
 
 /* 並び: PC は左に真理値表（右の列の高さに合わせて中をスクロール）、右にカルノー図と式、その下に回路 */
 .km-grid{grid-template-areas:"tt" "map" "ex" "ckt" "how" "thy"}

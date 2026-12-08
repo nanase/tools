@@ -2,8 +2,7 @@
 
 /* 核の色（このページだけ）: 入力 x は CH2、出力 y は CH1、核 h は紫 */
 :root{--cvh:#a03c8c}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--cvh:#e58ad6}}
-:root[data-theme="dark"]{--cvh:#e58ad6}
+@media (--dark){:root{--cvh:#e58ad6}}
 
 /* 枠の並び（案 C）。スマホは 2 つの見方 → 入力 → 核 → 計算結果 → 周波数 → 式。
    PC は左に 2 つの見方と計算結果、右の列に入力・核・周波数、その下に式（全幅） */

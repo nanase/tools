@@ -5,8 +5,7 @@
  * --fill-in は安定な側（s 平面の左半分・単位円の内側）の塗り。図の中身のほかの色はページの CSS が受け持つ。HTML は lib/page/chapter-html.ts、動きは lib/page/chapter-page.ts
  */
 .chp{--hl:#fde2e7;--fill-in:#e4ebe0;display:flex;flex-direction:column;font-size:14px;line-height:1.6}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .chp{--hl:#3d1822;--fill-in:#17241c}}
-:root[data-theme="dark"] .chp{--hl:#3d1822;--fill-in:#17241c}
+@media (--dark){.chp{--hl:#3d1822;--fill-in:#17241c}}
 
 /* 部品 */
 .chp .seg{background:var(--surface);flex:none}

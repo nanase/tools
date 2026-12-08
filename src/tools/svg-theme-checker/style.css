@@ -58,8 +58,7 @@
 .cz>textarea::selection{background:color-mix(in srgb,var(--focus) 32%,transparent)}
 /* 色分け（コード専用の色。波形の信号色は使わない）: タグ・セレクタ、属性・プロパティ、値、at ルール、コメント */
 .ed{--hl-t:#1f5ea8;--hl-a:#8a4a00;--hl-v:#0d7148;--hl-k:#8a2c9e;--hl-cm:#6b737a}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ed{--hl-t:#80b4ff;--hl-a:#e5a95f;--hl-v:#7fd4a2;--hl-k:#d7a0f2;--hl-cm:#7f888f}}
-:root[data-theme="dark"] .ed{--hl-t:#80b4ff;--hl-a:#e5a95f;--hl-v:#7fd4a2;--hl-k:#d7a0f2;--hl-cm:#7f888f}
+@media (--dark){.ed{--hl-t:#80b4ff;--hl-a:#e5a95f;--hl-v:#7fd4a2;--hl-k:#d7a0f2;--hl-cm:#7f888f}}
 .x-t{color:var(--hl-t)}
 .x-a{color:var(--hl-a)}
 .x-v{color:var(--hl-v)}

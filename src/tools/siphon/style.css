@@ -1,7 +1,6 @@
 /* サイフォンのページ。--sf-water 水・--sf-wall 物の線・--sf-body 器の厚み（陶器・樹脂）・--sf-wood 台・--sf-rock 岩・--sf-air 空洞の中・--sf-low 負圧 */
 :root{--sf-water:#9ed3e2;--sf-wall:#59636b;--sf-body:#e3e6e1;--sf-wood:#e6dccb;--sf-rock:#ddd6c6;--sf-rock2:#b3a88f;--sf-air:#f6f7f2;--sf-low:#7a3fc0}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--sf-water:#1d5f73;--sf-wall:#9aa4ab;--sf-body:#2c3337;--sf-wood:#3a342b;--sf-rock:#2a2924;--sf-rock2:#58533f;--sf-air:#08090a;--sf-low:#c39bff}}
-:root[data-theme="dark"]{--sf-water:#1d5f73;--sf-wall:#9aa4ab;--sf-body:#2c3337;--sf-wood:#3a342b;--sf-rock:#2a2924;--sf-rock2:#58533f;--sf-air:#08090a;--sf-low:#c39bff}
+@media (--dark){:root{--sf-water:#1d5f73;--sf-wall:#9aa4ab;--sf-body:#2c3337;--sf-wood:#3a342b;--sf-rock:#2a2924;--sf-rock2:#58533f;--sf-air:#08090a;--sf-low:#c39bff}}
 
 .sf-main,.sf-side{display:flex;flex-direction:column;gap:26px;min-width:0}
 @media (min-width:1000px){

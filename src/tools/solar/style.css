@@ -3,10 +3,9 @@
   --ss-sun:#e09a00;--ss-me:#7d8088;--ss-ve:#b8901a;--ss-ea:#2a74c4;--ss-ma:#c4411c;--ss-ju:#a8723c;--ss-sa:#9c7f1f;--ss-ur:#1f9494;--ss-ne:#3550bf;
   --ss-ev:#e07a2e;--ss-al:#2c4a8a;--ss-mo:#2f93b8;
 }
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]) .ss-grid{--ss-sun:#ffb21c;--ss-me:#b4b8c0;--ss-ve:#ead07a;--ss-ea:#62aaf2;--ss-ma:#ff7a52;--ss-ju:#dcaa78;--ss-sa:#e5c35e;--ss-ur:#6ad4d4;--ss-ne:#8b9dff;--ss-ev:#ff9a52;--ss-al:#6f8fe0;--ss-mo:#4fc0e6}
+@media (--dark){
+  .ss-grid{--ss-sun:#ffb21c;--ss-me:#b4b8c0;--ss-ve:#ead07a;--ss-ea:#62aaf2;--ss-ma:#ff7a52;--ss-ju:#dcaa78;--ss-sa:#e5c35e;--ss-ur:#6ad4d4;--ss-ne:#8b9dff;--ss-ev:#ff9a52;--ss-al:#6f8fe0;--ss-mo:#4fc0e6}
 }
-:root[data-theme="dark"] .ss-grid{--ss-sun:#ffb21c;--ss-me:#b4b8c0;--ss-ve:#ead07a;--ss-ea:#62aaf2;--ss-ma:#ff7a52;--ss-ju:#dcaa78;--ss-sa:#e5c35e;--ss-ur:#6ad4d4;--ss-ne:#8b9dff;--ss-ev:#ff9a52;--ss-al:#6f8fe0;--ss-mo:#4fc0e6}
 
 /* 日時の行 */
 .ss-time{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px}

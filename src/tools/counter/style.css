@@ -1,8 +1,7 @@
 /* カウンタと分周のページ。色は論理ゲートのページと同じ: --ct-on 1 の線とランプ・--ct-on-soft 1 の地・--ct-off 0 の線・--ct-tbg 図の地・--ct-tgrid 図の罫線 */
 /* --ct-plate 7 セグメントの板・--ct-seg-off 消えた区画 */
 :root{--ct-on:#d9480f;--ct-on-soft:#fbe3d3;--ct-off:#8d959c;--ct-tbg:#fff;--ct-tgrid:#e4e7e1;--ct-plate:#22272a;--ct-seg-off:#363c40;--ct-seg-on:#ff6a2b}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ct-on:#ff8a4c;--ct-on-soft:#4a2a18;--ct-off:#5d666d;--ct-tbg:var(--screen);--ct-tgrid:#1c2428;--ct-plate:#000;--ct-seg-off:#1d2226;--ct-seg-on:#ff8a4c}}
-:root[data-theme="dark"]{--ct-on:#ff8a4c;--ct-on-soft:#4a2a18;--ct-off:#5d666d;--ct-tbg:var(--screen);--ct-tgrid:#1c2428;--ct-plate:#000;--ct-seg-off:#1d2226;--ct-seg-on:#ff8a4c}
+@media (--dark){:root{--ct-on:#ff8a4c;--ct-on-soft:#4a2a18;--ct-off:#5d666d;--ct-tbg:var(--screen);--ct-tgrid:#1c2428;--ct-plate:#000;--ct-seg-off:#1d2226;--ct-seg-on:#ff8a4c}}
 
 /* 並び: 時計の中を幅いっぱい、その下に音としくみ */
 .ct-grid{grid-template-areas:"clk" "snd" "how" "thy"}

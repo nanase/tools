@@ -1,7 +1,6 @@
 /* 振り子時計のページだけのスタイル（共通は src/styles/site.css）。--pc-go は時計の輪列、--pc-st は時打ちの輪列、--pc-mw は表輪列、--pc-steel は鋼の部品、--pc-hot は当たっている爪とゴング */
 :root{--pc-go:#0a6e8a;--pc-go-bg:#dcebee;--pc-st:#9a6c00;--pc-st-bg:#f2e7cd;--pc-mw:#5a4f8a;--pc-mw-bg:#e6e2f2;--pc-steel:#4a535a;--pc-steel-2:#8a939b;--pc-hot:#c0392b;--pc-hot-bg:#f6d5cf}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pc-go:#5ec4dc;--pc-go-bg:#16323a;--pc-st:#f2c230;--pc-st-bg:#3a3018;--pc-mw:#b2a6ec;--pc-mw-bg:#2a2640;--pc-steel:#aab3ba;--pc-steel-2:#6c757d;--pc-hot:#ff7a6b;--pc-hot-bg:#3d2220}}
-:root[data-theme="dark"]{--pc-go:#5ec4dc;--pc-go-bg:#16323a;--pc-st:#f2c230;--pc-st-bg:#3a3018;--pc-mw:#b2a6ec;--pc-mw-bg:#2a2640;--pc-steel:#aab3ba;--pc-steel-2:#6c757d;--pc-hot:#ff7a6b;--pc-hot-bg:#3d2220}
+@media (--dark){:root{--pc-go:#5ec4dc;--pc-go-bg:#16323a;--pc-st:#f2c230;--pc-st-bg:#3a3018;--pc-mw:#b2a6ec;--pc-mw-bg:#2a2640;--pc-steel:#aab3ba;--pc-steel-2:#6c757d;--pc-hot:#ff7a6b;--pc-hot-bg:#3d2220}}
 
 /* 枠の並び: 機械（全幅）→ ゼンマイと振り子・揺れ・時刻と時打ち → しくみ → 動作原理と式 */
 .pc-3{display:grid;gap:26px 16px;min-width:0}

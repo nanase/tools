@@ -1,7 +1,6 @@
 /* SPI のページ。--sp-m マスタ・--sp-s スレーブ・--sp-on-* 塗りの上の文字 */
 :root{--sp-m:#c2570c;--sp-s:#1f8a4c;--sp-on-m:#fff;--sp-on-s:#fff}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--sp-m:#ff9a52;--sp-s:#5fd08a;--sp-on-m:#1a0d03;--sp-on-s:#06140b}}
-:root[data-theme="dark"]{--sp-m:#ff9a52;--sp-s:#5fd08a;--sp-on-m:#1a0d03;--sp-on-s:#06140b}
+@media (--dark){:root{--sp-m:#ff9a52;--sp-s:#5fd08a;--sp-on-m:#1a0d03;--sp-on-s:#06140b}}
 
 .sp-main,.sp-side{display:flex;flex-direction:column;gap:26px;min-width:0}
 @media (min-width:1000px){

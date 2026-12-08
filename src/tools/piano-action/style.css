@@ -10,8 +10,7 @@
 
 /* 部品の色（線だけ）。鍵は木、ウィッペンは青、ジャックは緑、レペティションは黄、ハンマーは紫、ダンパーは灰 */
 :root{--c-key:#8a6a3a;--c-whp:#2a64b0;--c-jack:#1d7f52;--c-rep:#a66a00;--c-ham:#7044b8;--c-dmp:#687078;--felt:#cfd8c6;--felt-ln:#6f7d66;--str:#3b434a;--hot:var(--accent)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--c-key:#c9a46a;--c-whp:#80acee;--c-jack:#5fd09a;--c-rep:#f2c230;--c-ham:#c9a3e6;--c-dmp:#a7afb5;--felt:#3d4a3f;--felt-ln:#9bb08f;--str:#c7cdd1}}
-:root[data-theme="dark"]{--c-key:#c9a46a;--c-whp:#80acee;--c-jack:#5fd09a;--c-rep:#f2c230;--c-ham:#c9a3e6;--c-dmp:#a7afb5;--felt:#3d4a3f;--felt-ln:#9bb08f;--str:#c7cdd1}
+@media (--dark){:root{--c-key:#c9a46a;--c-whp:#80acee;--c-jack:#5fd09a;--c-rep:#f2c230;--c-ham:#c9a3e6;--c-dmp:#a7afb5;--felt:#3d4a3f;--felt-ln:#9bb08f;--str:#c7cdd1}}
 
 /* 図 */
 .awrap svg,.fr .fth svg{display:block;width:100%;height:auto;overflow:visible}

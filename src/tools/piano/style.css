@@ -2,8 +2,7 @@
 
 /* 押している鍵の色（site.css の --warn は警告専用なので使わない） */
 :root{--key-on:#d7262e}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--key-on:#ff5a4f}}
-:root[data-theme="dark"]{--key-on:#ff5a4f}
+@media (--dark){:root{--key-on:#ff5a4f}}
 
 /* 枠の並び。スマホは 鍵盤と弦 → 演奏 → 打鍵 → 弦 → 響板 → 残響 → 音の波形 → 計算結果 → 式 → 楽譜の出典。
    PC は上に 鍵盤と弦（全幅）、左の列に 演奏・打鍵・弦、右の列に 響板・残響・音の波形・計算結果、その下に 式・出典（全幅） */
@@ -21,10 +20,9 @@
 /* 鍵盤と弦。狭い画面では横にスクロールする */
 .kbw{overflow-x:auto;overscroll-behavior-x:contain;border:1px solid var(--line);border-radius:var(--r);background:var(--screen);box-shadow:inset 0 1px 3px rgb(0 0 0 / .12)}
 .kbw,.sgw{--kb-rim:var(--inset);--kb-s:#9aa2a8;--kb-wd:#737c83;--kb-w:#f4f5f1;--kb-b:#2a2f33;--kb-cu:#b08048}
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]) :is(.kbw,.sgw){--kb-rim:var(--surface);--kb-s:#4a5258;--kb-wd:#6a737a;--kb-w:#d9dcd6;--kb-b:#15181a;--kb-cu:#8a6a3c}
+@media (--dark){
+  :is(.kbw,.sgw){--kb-rim:var(--surface);--kb-s:#4a5258;--kb-wd:#6a737a;--kb-w:#d9dcd6;--kb-b:#15181a;--kb-cu:#8a6a3c}
 }
-:root[data-theme="dark"] :is(.kbw,.sgw){--kb-rim:var(--surface);--kb-s:#4a5258;--kb-wd:#6a737a;--kb-w:#d9dcd6;--kb-b:#15181a;--kb-cu:#8a6a3c}
 /* 図と、鍵盤の上に重ねる canvas（弦の振動・楽譜。図の幅 1000、鍵盤の上端の少し上 264 までを覆う） */
 .kbx{position:relative;min-width:900px}
 .kbd{display:block;width:100%;height:auto;touch-action:pan-x pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}

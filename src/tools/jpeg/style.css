@@ -43,8 +43,7 @@
 /* ---------- ブロックの符号化 ---------- */
 /* 係数の濃淡: 正は赤、負は青、0 は枠の地の色（この図だけの色。信号色・LED の色とは別） */
 .a-blk{--jp-pos:#d6604d;--jp-neg:#4393c3;container-type:inline-size}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .a-blk{--jp-pos:#b2333a;--jp-neg:#2f6aa8}}
-:root[data-theme="dark"] .a-blk{--jp-pos:#b2333a;--jp-neg:#2f6aa8}
+@media (--dark){.a-blk{--jp-pos:#b2333a;--jp-neg:#2f6aa8}}
 .steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr));gap:22px 18px}
 .jc{display:flex;flex-direction:column;gap:6px;min-width:0}
 .jc.wide{grid-column:1/-1}

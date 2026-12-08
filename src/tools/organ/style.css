@@ -2,10 +2,9 @@
 
 /* 押している鍵の色（白鍵も黒鍵も。警告色の --warn とは分ける） */
 :root{--key-on:#d7262e}
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){--key-on:#ff5a4f}
+@media (--dark){
+  :root{--key-on:#ff5a4f}
 }
-:root[data-theme="dark"]{--key-on:#ff5a4f}
 
 /* 枠の並び。スマホは 管と鍵盤（ストップを含む） → 演奏 → 風と調律 → 整音 → 残響 → 音の波形 → 計算結果 → 式 → 楽譜の出典。
    PC は上に 管と鍵盤（全幅）、左の列に 演奏・風と調律、右の列に 整音・残響・音の波形・計算結果、その下に 式・出典（全幅） */
@@ -23,10 +22,9 @@
 /* 管と鍵盤。狭い画面では横にスクロールする */
 .ppw{position:relative;overflow-x:auto;overscroll-behavior-x:contain;border:1px solid var(--line);border-radius:var(--r);background:var(--screen);box-shadow:inset 0 1px 3px rgb(0 0 0 / .12)}
 .ppw{--og-pipe:#c3c8bf;--og-rd:#b9a678;--og-mouth:#3b434a;--og-chest:var(--inset);--kb-w:#f4f5f1;--kb-b:#2a2f33}
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]) .ppw{--og-pipe:#5d646a;--og-rd:#6f6448;--og-mouth:#14171a;--og-chest:var(--surface);--kb-w:#d9dcd6;--kb-b:#15181a}
+@media (--dark){
+  .ppw{--og-pipe:#5d646a;--og-rd:#6f6448;--og-mouth:#14171a;--og-chest:var(--surface);--kb-w:#d9dcd6;--kb-b:#15181a}
 }
-:root[data-theme="dark"] .ppw{--og-pipe:#5d646a;--og-rd:#6f6448;--og-mouth:#14171a;--og-chest:var(--surface);--kb-w:#d9dcd6;--kb-b:#15181a}
 .ppd{display:block;width:100%;min-width:900px;height:auto;touch-action:pan-x pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 .ppd:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
 .og-chest{fill:var(--og-chest);stroke:var(--line-2);stroke-width:1}

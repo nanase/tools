@@ -89,8 +89,7 @@
 
 /* 一覧の鍵盤の色（暗い配色でも白鍵を明るく、黒鍵を暗くする） */
 .fy-list{--fy-kw:#ffffff;--fy-kb:#2b3035;--fy-down:var(--ic-red);--fy-sus:var(--sp4)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .fy-list{--fy-kw:#c9cdc8;--fy-kb:#14171a}}
-:root[data-theme="dark"] .fy-list{--fy-kw:#c9cdc8;--fy-kb:#14171a}
+@media (--dark){.fy-list{--fy-kw:#c9cdc8;--fy-kb:#14171a}}
 
 /* パートの色（チャンネルの並びで割り当てる。打楽器は灰） */
 .fy-row{--pc:var(--ink-3)}

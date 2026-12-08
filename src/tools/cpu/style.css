@@ -1,7 +1,6 @@
 /* 4 ビット CPU のページ。--cp-on 値の流れ（論理ゲートの 1 の線と同じ橙）・--cp-on-soft 行き先の地・--cp-off 線 */
 :root{--cp-on:#d9480f;--cp-on-soft:#fbe3d3;--cp-off:#8d959c}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--cp-on:#ff8a4c;--cp-on-soft:#4a2a18;--cp-off:#5d666d}}
-:root[data-theme="dark"]{--cp-on:#ff8a4c;--cp-on-soft:#4a2a18;--cp-off:#5d666d}
+@media (--dark){:root{--cp-on:#ff8a4c;--cp-on-soft:#4a2a18;--cp-off:#5d666d}}
 
 /* 並び: 図は幅いっぱい、その下に PC ではプログラムと音を横に */
 .cp-grid{grid-template-areas:"cpu" "prog" "snd" "how" "thy"}

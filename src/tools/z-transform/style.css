@@ -1,8 +1,7 @@
 /* z 変換のページだけのスタイル。章・式・ナビゲーションの共通の見た目は src/styles/chapters.css（ルートの .chp）。
    サイトの .pnl・.scope・.th と名前が重なるので、すべて .zt から書いて打ち消す */
 .zt{--fill-ch1:#f3e7c8;--fill-ch2:#d5e8ee}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .zt{--fill-ch1:#2e2710;--fill-ch2:#10262d}}
-:root[data-theme="dark"] .zt{--fill-ch1:#2e2710;--fill-ch2:#10262d}
+@media (--dark){.zt{--fill-ch1:#2e2710;--fill-ch2:#10262d}}
 
 .zt .scope svg{width:auto;height:auto;user-select:none;-webkit-user-select:none;touch-action:pan-y;overflow:hidden}
 .zt .scope svg.drag{cursor:grabbing!important}
