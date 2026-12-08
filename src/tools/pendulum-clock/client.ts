@@ -14,6 +14,7 @@ import { Choice } from '@lib/ui/choice';
 import { $, $$, esc } from '@lib/ui/dom';
 import { initFullscreen } from '@lib/ui/fullscreen';
 import { ParamGroup } from '@lib/ui/param';
+import { onThemeChange } from '@lib/ui/theme';
 import { BOX, type Colors, drawDial, drawFront, drawSection, hitAt, minutesOf, readColors, viewOf } from './fig';
 import { Clock, clamp, type EscType, GEO, isSaved, type Pt, rateOf, type Snap, SPRING, springF, TABLES } from './model';
 import { sndAtOpen, VOL } from './params';
@@ -822,6 +823,5 @@ initFullscreen({
 const recolor = () => {
   C = readColors();
 };
-new MutationObserver(recolor).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolor);
+onThemeChange(recolor);
 requestAnimationFrame(frame);

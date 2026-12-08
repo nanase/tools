@@ -1,10 +1,11 @@
 /** キャンバスの図: 発振する範囲（2 つの値の平面を状態で塗る）と、共振の鋭さ（水晶の電流の周波数特性と Q） */
+
 import { fmt } from '@lib/num/format';
+import { cssVars } from '@lib/ui/theme';
 import type { Crystal } from './crystals';
 import { admittance, CS, type Parts, type Result, solve } from './model';
 
-const css = (n: string, fb: string): string =>
-  getComputedStyle(document.documentElement).getPropertyValue(n).trim() || fb;
+const css = (n: string, fb: string): string => cssVars()(n, fb);
 export const stateColors = (): string[] => [
   css('--xo-s0', '#c3c8c1'),
   css('--xo-s1', '#e3b23c'),

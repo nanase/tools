@@ -8,6 +8,7 @@
 import { perfNow } from '@lib/num/clock';
 import { bindEq, initChapterNav } from '@lib/page/chapter-page';
 import { initToolPage } from '@lib/page/tool-page';
+import { cssVars, onThemeChange } from '@lib/ui/theme';
 import { areaAll, areaCum, C, type Cx, H, h, RANGE, reWave, snap } from './math';
 
 initToolPage();
@@ -73,8 +74,7 @@ const rgb = (hx: string): number[] => {
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 };
 function readCols(): void {
-  const cs = getComputedStyle(root),
-    v = (k: string) => cs.getPropertyValue(k).trim();
+  const v = cssVars(root);
   Object.assign(K, {
     scr: v('--screen'),
     inset: v('--inset'),
@@ -1157,8 +1157,7 @@ readCols();
 upd();
 bindEq(root);
 initChapterNav(root, { key: 'lap:view' });
-new MutationObserver(recolor).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolor);
+onThemeChange(recolor);
 if (document.fonts) document.fonts.ready.then(recolor);
 let last = perfNow();
 function loop(now: number): void {

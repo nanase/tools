@@ -5,11 +5,12 @@
  * くり返すときは最後の和音の次に最初の和音を続けて描き、最後から最初へ戻る所の解決も見せる。
  * 駅は押して選び、横へドラッグして並べ替える
  */
+import { cssVars } from '@lib/ui/theme';
 import { alpha } from './map';
 import type { Entry } from './song';
 import { keyTonic, roman } from './theory';
 
-const css = (n: string): string => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const css = (n: string): string => cssVars()(n);
 export interface CoasterState {
   entries: Entry[];
   beats: number;

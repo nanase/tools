@@ -5,6 +5,7 @@
 
 import { BAIL, type Formula, maxIter, nu } from '@lib/cards/shared/mandelbrot-formula';
 import { type HowFig, mountHowAnim } from '@lib/ui/how-anim';
+import { cssVars } from '@lib/ui/theme';
 import { palOf } from './palette';
 import { fmtZoom } from './view';
 
@@ -321,8 +322,7 @@ export function mountHow(host: HTMLElement): void {
     w: CW,
     h: CH,
     prepare() {
-      const css = getComputedStyle(document.documentElement),
-        v = (n: string): string => css.getPropertyValue(n).trim();
+      const v = cssVars();
       Object.assign(C, {
         a: v('--ch1'),
         b: v('--ch2'),

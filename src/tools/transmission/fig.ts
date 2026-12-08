@@ -3,7 +3,9 @@
  * o: path は伝達経路の色、flow は伝達経路の点線、blur はモーションブラー、cut は遠心クラッチの拡大図、hl は強調する部品。
  * 描くたびに部品の当たり判定（画面の座標）を作り直し、hitsOf で引ける
  */
+
 import { perfNow } from '@lib/num/clock';
+import { cssVars } from '@lib/ui/theme';
 import { clamp, FC, FM, groove, POS, type Snap, SPEC } from './model';
 
 const TAU = Math.PI * 2;
@@ -68,8 +70,7 @@ export function mpLabel(f: Snap): string {
   return '接触（伝達）';
 }
 export function readColors(): Colors {
-  const g = getComputedStyle(document.documentElement),
-    v = (n: string, d: string) => g.getPropertyValue(n).trim() || d;
+  const v = cssVars();
   const bg = v('--bg', '#e9ebe7');
   return {
     ink: v('--ink', '#15191c'),

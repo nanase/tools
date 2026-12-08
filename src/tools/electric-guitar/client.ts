@@ -15,6 +15,7 @@ import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
+import { onThemeChange } from '@lib/ui/theme';
 import { EgAudio } from './audio';
 import { ANY, type Any, defOf, KEY, KNOB_ROWS, keyOf, knobOff, PICK_ROWS, scaleOf, VOL0 } from './params';
 import { defaults, FIXED, KINDS, type Kind } from './pedals';
@@ -887,8 +888,7 @@ const recolor = () => {
   render();
 };
 readColors();
-new MutationObserver(recolor).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolor);
+onThemeChange(recolor);
 new ResizeObserver(() => placePops()).observe($('#rigw'));
 render();
 requestAnimationFrame(frame);

@@ -3,6 +3,7 @@
  * 波面はストロボで照らしたように、決まった間隔で出た波面だけを描く（本数を保ち、見かけだけゆっくり広げる）。
  * 円の中心と半径はその波面が出た時刻の音源の位置と経過時間で決めるので、ある瞬間の図は実時間のまま正しい
  */
+
 import { absorption, soundSpeed } from '@lib/audio/air';
 import { onPick, pickAct } from '@lib/audio/gesture';
 import { handheld } from '@lib/audio/pause';
@@ -13,6 +14,7 @@ import { Choice } from '@lib/ui/choice';
 import { $ } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { DV, nice } from '@lib/ui/scope';
+import { cssVars, onThemeChange } from '@lib/ui/theme';
 import { DopplerAudio } from './audio';
 import { ampFactor, type Emission, emissions, type Pass, passAt, vec } from './kin';
 import { DIST, LSPEED, type MoreKey, RH, SPEED, type SrcKey, TEMP, TONE, VOL } from './params';
@@ -310,8 +312,7 @@ function posAt(t: number): number | null {
 
 let col: Record<string, string> = {};
 function colors(): void {
-  const s = getComputedStyle(document.documentElement),
-    g = (n: string) => s.getPropertyValue(n).trim();
+  const g = cssVars();
   col = {
     ink: g('--ink'),
     ink3: g('--ink-3'),
@@ -323,8 +324,7 @@ function colors(): void {
   };
 }
 colors();
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', colors);
-new MutationObserver(colors).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+onThemeChange(colors);
 
 /** 今の音源・聞き手の位置と速度で、いま聞こえる音の放射時刻 */
 const rootsNow = (): Emission[] =>

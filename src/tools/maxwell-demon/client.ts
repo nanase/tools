@@ -10,6 +10,7 @@ import { $, $$ } from '@lib/ui/dom';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
 import { reserveHeight } from '@lib/ui/reserve';
+import { onThemeChange } from '@lib/ui/theme';
 import { drawBox, drawLedger, drawTape, drawTemp, fitBox, J_PER_BIT, kelvin, readCols } from './fig';
 import { Gas, type Mode, MS } from './gas';
 import { MODE_HINT, PARAMS, type PKey } from './params';
@@ -150,8 +151,7 @@ const cvBox = $<HTMLCanvasElement>('#mxd-box'),
   cvLed = $<HTMLCanvasElement>('#mxd-ledg'),
   cvTape = $<HTMLCanvasElement>('#mxd-tape');
 const recolor = () => readCols(root);
-new MutationObserver(recolor).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolor);
+onThemeChange(recolor);
 
 let last = 0;
 function loop(now: number): void {

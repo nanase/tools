@@ -2,7 +2,9 @@
  * エレキギターのページの描画: 全体図（SVG）、段を通った音の波形とスペクトル、機材の特性、指板（canvas）。
  * 波形は最初の段（ピックアップ）が負から正へ変わる点で切り出し、どの段も同じ時刻を並べる
  */
+
 import { parkMiller } from '@lib/num/rng';
+import { cssVars } from '@lib/ui/theme';
 import { smag, TAU, zmag } from './filters';
 import { COMP_RATIO, compThr, driveCurve, driveGain, modHz, revT60, WAH_Q, wahHz } from './fx';
 import type { Any } from './params';
@@ -43,8 +45,7 @@ let C: Colors = {
   sink: '#aab3b8',
 };
 export function readColors(): void {
-  const g = getComputedStyle(document.documentElement),
-    v = (n: string, f: string) => g.getPropertyValue(n).trim() || f;
+  const v = cssVars();
   C = {
     ch1: v('--ch1', C.ch1),
     ch2: v('--ch2', C.ch2),

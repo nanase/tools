@@ -6,6 +6,7 @@
 import { cross, unit, type Vec3 } from '@lib/astro/vec';
 import { FIXED } from '@lib/cards/shared/proper-motion-fixed';
 import { type HowFig, mountHowAnim } from '@lib/ui/how-anim';
+import { cssVars } from '@lib/ui/theme';
 import { GAL } from './format';
 import { NOW, poleAt, speeds } from './model';
 
@@ -288,8 +289,7 @@ export function mountHow(host: HTMLElement): void {
     w: CW,
     h: CH,
     prepare() {
-      const css = getComputedStyle(document.documentElement),
-        v = (k: string): string => css.getPropertyValue(k).trim();
+      const v = cssVars();
       Object.assign(C, {
         a: v('--ch1'),
         b: v('--ch2'),

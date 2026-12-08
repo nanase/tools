@@ -2,7 +2,9 @@
  * しくみの枠の 5 つの図。止まっているときは完成した絵で、工程のカードに指を乗せると初めから順に進む（lib/ui/how-anim.ts）。
  * 図の数値は本物の計算（spectrum.ts）から取る
  */
+
 import { type HowFig, mountHowAnim } from '@lib/ui/how-anim';
+import { cssVars } from '@lib/ui/theme';
 import { gainsFrom } from './scene';
 import { arr, CAM, cctSpec, daylight, enc, KX, mv, NL, NM, ONE, planck, rawOf, type Spec, sg } from './spectrum';
 
@@ -198,8 +200,7 @@ export function mountHow(host: HTMLElement): void {
     w: CW,
     h: CH,
     prepare() {
-      const css = getComputedStyle(document.documentElement),
-        v = (n: string): string => css.getPropertyValue(n).trim();
+      const v = cssVars();
       Object.assign(C, { a: v('--ch1'), b: v('--ch2'), ink: v('--screen-ink'), grid: v('--grid-2') });
     },
   });

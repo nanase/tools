@@ -12,6 +12,7 @@ import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
 import { nice } from '@lib/ui/scope';
+import { cssVars } from '@lib/ui/theme';
 import { FileMap } from './filemap';
 import { Huff } from './huff';
 import { Ladder } from './ladder';
@@ -101,7 +102,7 @@ let row = 0,
 /** フィルタの比較で指を乗せている図（−1 はなし） */
 let preview = -1;
 
-const css = (v: string): string => getComputedStyle($('.pgrid')).getPropertyValue(v).trim();
+const css = (v: string): string => cssVars($('.pgrid'))(v);
 
 /* ---------- 入力 ---------- */
 const src$ = new Choice($('#p-src'), (v) => setSrc(v));

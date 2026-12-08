@@ -5,9 +5,11 @@
  * - 楽譜: 曲の音符を上から鍵盤へ落とす（白鍵も黒鍵も同じ幅）。左端の帯がダンパーペダルを踏んでいる区間
  * 横位置と高さは鍵盤の図（keys.ts）と同じ単位で、図の幅に合わせて拡大する
  */
+
 import { KEY_HI, KEY_LO } from '@lib/acoustics/piano/strings';
 import { isBlack } from '@lib/music/note';
 import { perfNow } from '@lib/num/clock';
+import { cssVars, onThemeChange } from '@lib/ui/theme';
 import { FIG_KY, FIG_W, type KbView, keyMid, type StringVel } from './keys';
 
 /** 描く範囲の下端（図の単位。鍵盤の少し上） */
@@ -186,10 +188,7 @@ export class KbCanvas {
     this.oc = this.off.getContext('2d') as CanvasRenderingContext2D;
     new ResizeObserver(() => this.resize()).observe(cv);
     /* 配色を変えたら、次のコマで色を読み直す */
-    new MutationObserver(() => {
-      this.col = null;
-    }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+    onThemeChange(() => {
       this.col = null;
     });
   }
@@ -229,8 +228,7 @@ export class KbCanvas {
   private colors(): Colors {
     const now = perfNow();
     if (this.col && now - this.colAt < 2000) return this.col;
-    const cs = getComputedStyle(this.cv),
-      v = (n: string) => cs.getPropertyValue(n).trim(),
+    const v = cssVars(this.cv),
       rgb = (s: string): RGB => {
         this.ctx.fillStyle = '#000';
         this.ctx.fillStyle = s;

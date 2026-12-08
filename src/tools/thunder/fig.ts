@@ -3,6 +3,7 @@
  * 重い部分（放電路の点・波形）は裏の canvas に一度だけ描き、光らせている間は波面・届いている所・再生の線だけを重ねる。
  * 計算が届く前は、放電路の形（灰）・地面・家・聞き手と、波形の枠と目盛りだけを描く
  */
+import { cssVars } from '@lib/ui/theme';
 import type { Branch } from './channel';
 import type { Reply } from './worker';
 
@@ -27,8 +28,7 @@ export interface Pal {
   mono: string;
 }
 export function palette(el: Element): Pal {
-  const cs = getComputedStyle(el),
-    v = (n: string) => cs.getPropertyValue(n).trim();
+  const v = cssVars(el);
   return {
     screen: v('--screen'),
     ink: v('--ink'),

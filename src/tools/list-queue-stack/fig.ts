@@ -2,6 +2,7 @@
  * 図: どのデータ構造も「入力 → 入れ物 → 出力」の 1 行で描き、入れ物だけが shape で変わる。
  * 新しいデータ構造の形は targets（バーの置き場所）と drawBox（入れ物）に足す
  */
+import { cssVars } from '@lib/ui/theme';
 import { type Frame, outSlot, type Trace, VM } from './model';
 
 /** 図の 1 行 */
@@ -39,8 +40,7 @@ interface Geo {
 
 const C = { ink: '', ink2: '', ch1: '', ch2: '', accent: '', grid: '', grid2: '', scr: '', sans: '' };
 export function readColors(): void {
-  const s = getComputedStyle(document.documentElement),
-    v = (k: string) => s.getPropertyValue(k).trim();
+  const v = cssVars();
   C.ink = v('--ink');
   C.ink2 = v('--ink-2');
   C.ch1 = v('--ch1');

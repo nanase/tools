@@ -3,6 +3,7 @@
  * チェイン法は箱の下に列を伸ばし、カッコウ・ハッシュ法は表を 2 つ、入れた順を保つ辞書は番号の表と項目の列を描く。
  * 図の高さは記録の中の最大の表で決め、拡張で表が 2 倍になっても枠の高さは変えない
  */
+import { cssVars } from '@lib/ui/theme';
 import { type Addr, type Frame, inspect, meaningOf, type Shape, TOMB, type Trace } from './model';
 
 /** 図の 1 行 */
@@ -59,8 +60,7 @@ const C = {
   onDone: '',
 };
 export function readColors(): void {
-  const s = getComputedStyle(document.documentElement),
-    v = (k: string) => s.getPropertyValue(k).trim();
+  const v = cssVars();
   C.ink = v('--ink');
   C.ink2 = v('--ink-2');
   C.ink3 = v('--ink-3');

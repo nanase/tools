@@ -3,6 +3,7 @@
  * 入れるキーと探しているキーは札にして、今比べているノードの上に出す。
  * 比較の枠は枠ごとのキャンバスに小さな木を描く
  */
+import { cssVars } from '@lib/ui/theme';
 import { type Frame, inspect, type Shape, type Trace } from './model';
 
 /** 図の 1 行 */
@@ -70,8 +71,7 @@ const C = {
   onBlk: '',
 };
 export function readColors(): void {
-  const s = getComputedStyle(document.documentElement),
-    v = (k: string) => s.getPropertyValue(k).trim();
+  const v = cssVars();
   C.ink = v('--ink');
   C.ink2 = v('--ink-2');
   C.grid = v('--grid');

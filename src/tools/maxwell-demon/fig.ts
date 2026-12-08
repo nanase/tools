@@ -2,6 +2,7 @@
  * マクスウェルの悪魔の図: 2 つの部屋と扉・温度の変化・エントロピーの収支・悪魔の記憶。
  * 色はページの CSS 変数から読む（readCols）。キャンバスの大きさは CSS に合わせる
  */
+import { cssVars } from '@lib/ui/theme';
 import { type Gas, K0, LN2, MS } from './gas';
 
 const COL = {
@@ -21,8 +22,7 @@ const COL = {
   sans: '',
 };
 export function readCols(root: Element): void {
-  const c = getComputedStyle(root),
-    v = (k: string) => c.getPropertyValue(k).trim();
+  const v = cssVars(root);
   COL.screen = v('--screen');
   COL.grid = v('--grid');
   COL.grid2 = v('--grid-2');

@@ -15,6 +15,7 @@ import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, esc } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
+import { onThemeChange } from '@lib/ui/theme';
 import { analyze, chordsOf } from './analyze';
 import { CpAudio } from './audio';
 import { MEMBER_NAMES, MEMBERS, type MemberId, Player, previewNotes } from './band';
@@ -958,8 +959,7 @@ $('#cp-mapsc').addEventListener('scroll', () => {
   if (S.sel !== null) showEd();
 });
 new ResizeObserver(layout).observe(mapw);
-new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw);
+onThemeChange(draw);
 document.addEventListener('keydown', (ev) => {
   const t = ev.target as Element;
   if (t.closest('input, textarea')) return;

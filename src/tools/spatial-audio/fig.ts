@@ -3,6 +3,7 @@
  * 頭の外側の輪（向きの取っ手）をドラッグすると向きが変わる。障害物は塗った四角で描く。
  * 選んだ音源からは、壁と障害物で 1 回跳ね返る道すじを破線で、障害物に遮られた直接音を点線で描く
  */
+import { cssVars } from '@lib/ui/theme';
 import { type Listener, type Obstacle, type Place, type Placed, paths, soundOf, TAU, TREES } from './model';
 
 /** 図の中の色（CSS の変数から読む） */
@@ -17,7 +18,7 @@ interface Cols {
   le: string;
   ri: string;
 }
-const cssVar = (el: Element, n: string) => getComputedStyle(el).getPropertyValue(n).trim();
+const cssVar = (el: Element, n: string) => cssVars(el)(n);
 
 /** 頭の半径・向きの取っ手の位置 [px] */
 const HEAD_R = 15,

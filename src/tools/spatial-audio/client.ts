@@ -11,6 +11,7 @@ import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
+import { onThemeChange } from '@lib/ui/theme';
 import { SpatialAudio } from './audio';
 import { SceneView } from './fig';
 import {
@@ -607,8 +608,7 @@ const recolor = () => {
   view.recolor();
   dirty = true;
 };
-new MutationObserver(recolor).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolor);
+onThemeChange(recolor);
 new ResizeObserver(() => {
   dirty = true;
 }).observe(cv);

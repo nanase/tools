@@ -9,6 +9,7 @@ import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $ } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
+import { onThemeChange } from '@lib/ui/theme';
 import { OsAudio } from './audio';
 import type { Setting, WaveId } from './dsp';
 import { drawSpec, drawWave, fAtX, hz, readCols } from './fig';
@@ -172,8 +173,7 @@ const recolor = () => {
   readCols(root);
   dirty = true;
 };
-new MutationObserver(recolor).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolor);
+onThemeChange(recolor);
 new ResizeObserver(() => {
   dirty = true;
 }).observe(cvS);

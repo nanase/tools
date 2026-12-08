@@ -11,6 +11,7 @@ import { $, $$ } from '@lib/ui/dom';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
 import { reserveHeight } from '@lib/ui/reserve';
+import { onThemeChange } from '@lib/ui/theme';
 import { Deck } from '../pcm/deck';
 import { hasFreq, type SrcName, TEST_FS } from '../pcm/sources';
 import { snrLabel } from '../pcm/text';
@@ -455,8 +456,7 @@ const recolor = () => {
   dirty = true;
   overview = true;
 };
-new MutationObserver(recolor).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolor);
+onThemeChange(recolor);
 new ResizeObserver(() => {
   dirty = true;
   overview = true;

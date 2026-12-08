@@ -8,6 +8,7 @@ import { Choice } from '@lib/ui/choice';
 import { $ } from '@lib/ui/dom';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
+import { onThemeChange } from '@lib/ui/theme';
 import { BD, type Pattern, T_CAP } from './board';
 import {
   type BoardRec,
@@ -702,8 +703,7 @@ const recolor = () => {
   readCols(root);
   S.dirty = true;
 };
-new MutationObserver(recolor).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolor);
+onThemeChange(recolor);
 new ResizeObserver(() => {
   S.dirty = true;
 }).observe(root);

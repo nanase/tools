@@ -8,6 +8,7 @@ import { store, stored } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$, esc } from '@lib/ui/dom';
+import { cssVars } from '@lib/ui/theme';
 import { mountMech } from './mech';
 import {
   type Img,
@@ -42,7 +43,7 @@ type Mode = 'one' | 'cmp' | 'list';
 
 const clamp = (v: number, a: number, b: number): number => Math.min(b, Math.max(a, v));
 const dpr = (): number => devicePixelRatio || 1;
-const cssv = (n: string): string => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const cssv = (n: string): string => cssVars()(n);
 /** 分数は 1/n、それ以外は末尾の 0 を落とす */
 const scaleText = (s: number): string =>
   s < 1 && Math.abs(1 / s - Math.round(1 / s)) < 1e-3 ? `1/${Math.round(1 / s)}` : `${+s.toFixed(s < 1 ? 3 : 2)}`;

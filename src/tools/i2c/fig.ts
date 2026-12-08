@@ -1,5 +1,7 @@
 /** I2C のページの図（canvas）: 配線図・波形・解読の帯。色はサイトとページの変数から読む */
+
 import { surface } from '@lib/gfx/wave-canvas';
+import { cssVars } from '@lib/ui/theme';
 import { bin, DEVS, devState, type Frame, hex, idxAt, type Role, roleOf, type Sim, SLAVE0 } from './bus';
 import { drawIcon, type IconId } from './icons';
 
@@ -24,8 +26,7 @@ const COL = {
   sans: 'sans-serif',
 };
 export function readCols(root: Element): void {
-  const c = getComputedStyle(root),
-    v = (k: string) => c.getPropertyValue(k).trim();
+  const v = cssVars(root);
   Object.assign(COL, {
     ch1: v('--ch1'),
     ch2: v('--ch2'),

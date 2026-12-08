@@ -36,6 +36,7 @@ import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { DV } from '@lib/ui/scope';
+import { cssVars } from '@lib/ui/theme';
 import { FmAudio } from './audio';
 import { algH, algSvg, algText, BOX_H, DW, fillOf, modW } from './diagram';
 import { fileSong } from './file';
@@ -470,7 +471,7 @@ tvCanvas.width = TV_COLS;
 tvCanvas.height = TV_ROWS;
 /** 画面の色（#rrggbb）を [r, g, b] に */
 function rgbOf(name: string): [number, number, number] {
-  const c = getComputedStyle(document.documentElement).getPropertyValue(name).trim(),
+  const c = cssVars()(name),
     m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(c);
   return m ? [Number.parseInt(m[1], 16), Number.parseInt(m[2], 16), Number.parseInt(m[3], 16)] : [242, 194, 48];
 }

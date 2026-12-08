@@ -11,6 +11,7 @@ import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { reserveHeight } from '@lib/ui/reserve';
+import { cssVars } from '@lib/ui/theme';
 import type { Wav } from '../wavelet/dwt';
 import { type Clip, clip, type Noise, quietest, rms } from './clips';
 import { Deck } from './deck';
@@ -134,7 +135,7 @@ const COL: Record<Mode, string[]> = {
   dn: ['--ink-3', '--ch2', '--ch1', '--accent'],
   cp: ['--ink-3', '--ch1', '--accent'],
 };
-const css = (v: string) => getComputedStyle(root).getPropertyValue(v).trim();
+const css = (v: string) => cssVars(root)(v);
 const dbfs = (x: Float32Array) => `実効値 ${fx(20 * Math.log10(rms(x) + 1e-12))} dBFS`;
 const pct = (v: number) => fx(100 * v, v < 0.1 ? 2 : 1);
 /** 数値の 1 項目。main は枠の主な結果（大きく出し、画面から外れたら上の帯に要約を出す） */

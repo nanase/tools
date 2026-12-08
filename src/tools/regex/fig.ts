@@ -4,6 +4,7 @@
  * 表: 横に文章の位置、縦にパターンの部品を並べ、バックトラックの道すじと NFA の状態を描く。
  * 図の下（表では上）にいつも文章の帯を置く。長い文章は今の位置のまわりだけを見せる
  */
+import { cssVars } from '@lib/ui/theme';
 import { type Frame, OTHER, type Regex, type RNode, type Run } from './model';
 
 export type View = 'state' | 'line' | 'table';
@@ -40,8 +41,7 @@ const C = {
   onDone: '',
 };
 export function readColors(): void {
-  const s = getComputedStyle(document.documentElement),
-    v = (k: string) => s.getPropertyValue(k).trim();
+  const v = cssVars();
   Object.assign(C, {
     ink: v('--ink'),
     ink2: v('--ink-2'),

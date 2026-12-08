@@ -1,5 +1,7 @@
 /** 川の枠の図（上から見た川・岸の目盛り・ブイ・ボート・矢印）。キャンバスに描き、計算は持たない */
 
+import { cssVars } from '@lib/ui/theme';
+
 /** 図の範囲 [m]。出発と目標の両側に、間の距離の 35 %（少なくとも 8 m）の余白を取る */
 export function viewOf(x0: number, r: number): { lo: number; hi: number } {
   const a = Math.min(x0, r),
@@ -90,10 +92,10 @@ export class RiverFig {
   }
 
   recolor(): void {
-    const s = getComputedStyle(this.cv);
-    for (const t of TOKENS) this.col[t] = s.getPropertyValue(t).trim();
-    this.mono = s.getPropertyValue('--mono').trim() || 'monospace';
-    this.sans = s.getPropertyValue('--sans').trim() || 'sans-serif';
+    const v = cssVars(this.cv);
+    for (const t of TOKENS) this.col[t] = v(t);
+    this.mono = v('--mono', 'monospace');
+    this.sans = v('--sans', 'sans-serif');
   }
 
   /** 位置 [m] → 図の x [CSS px] */

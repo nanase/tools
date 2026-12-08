@@ -14,6 +14,7 @@ import { $, $$ } from '@lib/ui/dom';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
 import { bindStepTransport, StepClock } from '@lib/ui/step-player';
+import { onThemeChange } from '@lib/ui/theme';
 import { ALGS, algOf, findAlg } from './algorithms';
 import { type DataKind, DISTS, type Dist, distName, gen, resample } from './data';
 import { drawAux, drawBars, readColors, type Shown } from './fig';
@@ -668,8 +669,7 @@ const recolor = () => {
   readColors();
   clock.paint();
 };
-new MutationObserver(recolor).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolor);
+onThemeChange(recolor);
 new ResizeObserver(() => clock.paint()).observe(root);
 /* 保存した値を戻したあと（マイクロタスク）に組み立てる */
 queueMicrotask(() => {

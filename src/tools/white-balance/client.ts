@@ -9,6 +9,7 @@ import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
+import { cssVars, onThemeChange } from '@lib/ui/theme';
 import { mountHow } from './how';
 import { LP, TINT } from './params';
 import {
@@ -445,8 +446,7 @@ function drawStrip(marks: Mark[]): void {
     strip.height = h * dpr;
   }
   const x = strip.getContext('2d') as CanvasRenderingContext2D,
-    css = getComputedStyle(strip),
-    v = (n: string) => css.getPropertyValue(n).trim();
+    v = cssVars(strip);
   x.setTransform(dpr, 0, 0, dpr, 0, 0);
   x.clearRect(0, 0, w, h);
   const bw = w - 2 * PAD,
@@ -498,11 +498,7 @@ function drawStrip(marks: Mark[]): void {
   }
 }
 new ResizeObserver(() => drawStrip(lastMarks)).observe(strip);
-new MutationObserver(() => drawStrip(lastMarks)).observe(document.documentElement, {
-  attributes: true,
-  attributeFilter: ['data-theme'],
-});
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => drawStrip(lastMarks));
+onThemeChange(() => drawStrip(lastMarks));
 
 /* ---------- 開始 ---------- */
 const sm = stored('wb:mode');

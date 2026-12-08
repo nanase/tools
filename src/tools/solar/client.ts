@@ -1,6 +1,7 @@
 /**
  * 太陽系のページの動作: 地球から見た 7 惑星の姿・日時・大きさの年表・上から見た位置
  */
+
 import { jdOfDate, jdToCal } from '@lib/astro/time';
 import type { Vec3 } from '@lib/astro/vec';
 import { nowDate, perfNow } from '@lib/num/clock';
@@ -16,6 +17,7 @@ import { DatePicker } from '@lib/ui/date-picker';
 import { addMonths, dateTimeToJd, toDateTime } from '@lib/ui/date-picker-core';
 import { $, $$ } from '@lib/ui/dom';
 import { RM } from '@lib/ui/motion';
+import { cssVars, onThemeChange } from '@lib/ui/theme';
 import {
   diamAt,
   distance,
@@ -77,11 +79,9 @@ const rg$ = new Choice<keyof typeof RANGE>($('#p-rg'), () => (dirty = true));
 /* ---------- 色 ---------- */
 const C: Record<string, string> = {};
 function readColors(): void {
-  const cs = getComputedStyle(grid);
-  for (const k of ['ink', 'ink-2', 'ink-3', 'line', 'line-2', 'inset', 'bg', 'sans', 'mono'])
-    C[k] = cs.getPropertyValue(`--${k}`).trim();
-  for (const k of ['sun', 'me', 've', 'ea', 'ma', 'ju', 'sa', 'ur', 'ne'])
-    C[k] = cs.getPropertyValue(`--ss-${k}`).trim();
+  const v = cssVars(grid);
+  for (const k of ['ink', 'ink-2', 'ink-3', 'line', 'line-2', 'inset', 'bg', 'sans', 'mono']) C[k] = v(`--${k}`);
+  for (const k of ['sun', 'me', 've', 'ea', 'ma', 'ju', 'sa', 'ur', 'ne']) C[k] = v(`--ss-${k}`);
 }
 const F = (w: number, px: number) => `${w} ${px}px ${C.sans}`;
 const FM = (w: number, px: number) => `${w} ${px}px ${C.mono}`;
@@ -597,8 +597,7 @@ const recolor = () => {
   readColors();
   dirty = true;
 };
-new MutationObserver(recolor).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolor);
+onThemeChange(recolor);
 new ResizeObserver(() => (dirty = true)).observe(grid);
 nearText(sel$.value);
 syncPlay();

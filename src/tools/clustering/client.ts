@@ -13,6 +13,7 @@ import { $, $$ } from '@lib/ui/dom';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
 import { reserveHeight } from '@lib/ui/reserve';
+import { onThemeChange } from '@lib/ui/theme';
 import { type Data, frameAt, type Params, type Run, range, rng, shuffle } from './core';
 import { BOX, ctxOf, DATA, type DataId, dataOf, drawnData, makeData } from './data';
 import {
@@ -1125,8 +1126,7 @@ const recolor = (): void => {
   }
   paint();
 };
-new MutationObserver(recolor).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolor);
+onThemeChange(recolor);
 let lastW = root.clientWidth;
 new ResizeObserver(() => {
   if (!booted) return;
