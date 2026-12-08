@@ -1,7 +1,7 @@
 /**
  * 手持ちの MIDI ファイルを、トランペットの曲（Piece・PieceData）に直す（DOM に依存しない）。
  * トランペットは 1 音ずつなので、同時に始まる音はいちばん高い音だけを残し、重なる音は前の音を次の音の始まりで切る。
- * スラーと強弱はヴァイオリン（violin/file.ts）と同じ規則で付ける。拍の頭では舌で区切る
+ * スラーと強弱はヴァイオリンと同じ規則（lib/music/expression.ts）で付ける。拍の頭では舌で区切る
  */
 import { dynOf, qpmMapOf, slurs } from '@lib/music/expression';
 import { type FNote, fold } from '@lib/music/midi-file';

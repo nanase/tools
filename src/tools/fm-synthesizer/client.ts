@@ -1,7 +1,7 @@
 /**
  * FMシンセサイザのページ: パートの一覧（鍵盤・波形・アルゴリズム・エンベロープ・音量）とサイドバー（音色の編集）、
- * 同梱の曲と MIDI ファイルの演奏、MIDI 機器の入力。音は audio.ts → worklet.ts（engine.ts の Synth）で鳴らす。
- * 一覧の図は、鳴らした出来事を画面の側でも覚えておき、engine.ts と同じ式（envAt・snapshot）で描く
+ * 同梱の曲と MIDI ファイルの演奏、MIDI 機器の入力。音は lib/acoustics/fm の audio.ts → worklet.ts（engine.ts の Synth）で鳴らす。
+ * 一覧の図は、鳴らした出来事を画面の側でも覚えておき、lib/acoustics/fm/engine.ts と同じ式（envAt・snapshot）で描く
  */
 
 import { SCOPE_N, SynthAudio } from '@lib/acoustics/fm/audio';

@@ -1,5 +1,5 @@
 /**
- * 4 オペレータの FM 音源（DOM に依存しない）。表示（client.ts）と音の AudioWorklet（worklet.ts）で同じ式を使う。
+ * 4 オペレータの FM 音源（DOM に依存しない）。表示（fm-synth/client.ts）と音の AudioWorklet（worklet.ts）で同じ式を使う。
  * アルゴリズムと帰還量はヤマハの OPN 系（YM2203・YM2608・YM2612）にならう。
  * エンベロープ（ADSR）・強さ・デチューンの式は FMシンセサイザ（engine.ts）と同じ。LFO は持たない
  */

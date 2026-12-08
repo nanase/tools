@@ -15,7 +15,7 @@ export interface Piece {
   name: string;
   /** 作曲者・出典 */
   by: string;
-  /** 調弦（strings.ts の Tuning.v） */
+  /** 調弦（lib/acoustics/guitar/strings.ts の Tuning.v） */
   tuning: string;
   /** 1 分あたりの拍の数（拍は beat の音符） */
   bpm: number;

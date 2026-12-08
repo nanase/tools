@@ -364,7 +364,7 @@ const handFrets = () => S.left.map((f, j) => (S.mute[j] ? null : f));
 /*
  * ステレオの定位（再生だけ。−1 が左、1 が右）。模型ではなく聞こえ方の目安で、図の向き（左がヘッド、右が駒）に合わせる。
  * 低い弦をわずかに左、高い弦を右に置き、弾く点が駒に近いほど右、ネックに寄るほど左へずらす。
- * 押さえるフレットが高いほど、振動する部分が駒の側へ寄るので少し右へ。胴のモードごとの広がりは engine.ts で付ける
+ * 押さえるフレットが高いほど、振動する部分が駒の側へ寄るので少し右へ。胴のモードごとの広がりは lib/acoustics/guitar/engine.ts で付ける
  */
 const strPan = (si: number) => (0.12 * (2.5 - si)) / 2.5;
 function panOf(si: number, fret: number): number {

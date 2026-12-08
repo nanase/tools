@@ -1,6 +1,6 @@
 /**
  * FM 音源を鳴らす AudioWorklet。audio.ts が ?worker&url で読み込み、'fm-synth' として使う。
- * port で受け取った音色（FmMsg）で、表示と同じ式（synth.ts）を出力のサンプリング周波数で計算する。
+ * port で受け取った音色（FmMsg）で、表示と同じ式（lib/acoustics/fm/synth.ts）を出力のサンプリング周波数で計算する。
  * 再生ボタンの音（1 音。エンベロープなしで鳴らし続け、始まりと終わりだけ短いフェード）と、
  * 鍵盤・曲・MIDI の音（AudioContext の時刻で予約した音。エンベロープを掛け、あわせて MAX_NOTES まで）を足して出す
  */
