@@ -1,5 +1,5 @@
 /**
- * ギターの音を作る AudioWorklet。audio.ts が ?worker&url で読み込み、'guitar-model' として使う。
+ * ギターの音を作る AudioWorklet。tools/guitar/audio.ts と tools/chord-progression/gtr.ts が ?worker&url で読み込み、'guitar-model' として使う。
  * 受け取った撥弦・指を離す・こすれる音を、指定の時刻（AudioContext の時刻）に標本の単位で始める。
  * 出力はステレオ（pan で弦ごとの定位を少しずらす）で、部屋の残響を足す（どちらも再生だけで、表示用の計算には使わない）
  */

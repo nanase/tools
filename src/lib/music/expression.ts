@@ -2,7 +2,7 @@
  * 楽譜から演奏を組み立てる規則のうち、ヴァイオリンとトランペットで共有するもの（DOM に依存しない）:
  * 強弱記号とベロシティ・音量、スラー、テンポの表、調の中の隣の音
  */
-import type { Smf } from '@lib/music/smf';
+import type { Smf } from './smf';
 
 const EPS = 1e-6;
 
