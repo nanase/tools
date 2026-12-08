@@ -1,12 +1,9 @@
 /** 入力の枠（テスト信号）とモニタの枠の入力の定義。オシロスコープとスペクトラムアナライザで共有する */
 import { linList } from '@lib/num/eseries';
-import { minus } from '@lib/num/format';
-import type { ParamDef, ParamFormat } from '@lib/ui/param-def';
+import { intMinus as dbIn, type ParamDef, type ParamFormat } from '@lib/ui/param-def';
 
 export type InKey = 'tf' | 'vol';
 
-/** dB: 整数（JJY のページの音量と同じ表記） */
-const dbIn = (v: number): string => minus(String(Math.round(v)));
 const DB: ParamFormat = { input: dbIn, step: (v) => (v > 0 ? '+' : '') + dbIn(v), text: (v) => `${dbIn(v)} dB` };
 
 /** テスト信号の周波数（CH1）。E12 の並び */

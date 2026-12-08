@@ -1,23 +1,22 @@
 /** PCB コイルの入力の定義（形の選択と数値の行）。外径・幅・間隔の依存は patch 関数で表し、client.ts が update する */
 import { eList, linList, prevOf, same } from '@lib/num/eseries';
-import { fmt, minus, parts } from '@lib/num/format';
-import type { ParamDef, ParamFormat, ParamPatch } from '@lib/ui/param-def';
+import { fmt, parts } from '@lib/num/format';
+import {
+  hzInput as hzIn,
+  hzText as hzT,
+  type ParamDef,
+  type ParamFormat,
+  type ParamPatch,
+  rangeFix,
+  sigMinus as sig,
+} from '@lib/ui/param-def';
 import { NMAX, nGeo, nMax, type Shape } from './coil';
 
+export { hzT, sig };
+
 /* ---------- 表記 ---------- */
-/** 有効数字 s 桁、負はマイナス記号。計算結果（keep）は末尾の 0 を残す */
-export const sig = (v: number, s = 4, keep = false): string => {
-  const t = v.toPrecision(s);
-  return minus(keep && !t.includes('e') ? t : String(Number(t)));
-};
 export const mmT = (v: number): string => `${sig(v)} mm`;
 const umT = (v: number): string => `${sig(v)} µm`;
-/** 周波数: 入力欄 */
-const hzIn = (v: number): string => {
-  const [n, x] = parts(v, '', 5);
-  return x ? `${n} ${x}` : n;
-};
-export const hzT = (v: number): string => fmt(v, 'Hz', 5);
 /** 容量の表記。共有の parts は p までなので、1 pF 未満は f（フェムト）で書く。計算結果（keep）は末尾の 0 を残す */
 export function partsF(v: number, s = 4, keep = false): [string, string] {
   if (v > 0 && v < 1e-12) {
@@ -36,15 +35,6 @@ const MM: ParamFormat = { input: (v) => sig(v), step: (v) => sig(v), text: mmT }
 const UM: ParamFormat = { input: (v) => sig(v), step: (v) => sig(v), text: umT };
 const HZ: ParamFormat = { input: hzIn, step: (v) => parts(v, '', 4).join(''), text: hzT };
 const TURNS: ParamFormat = { input: String, step: String, text: (v) => `${v} 巻` };
-
-/** 範囲外を丸める（画面案の言い回し「… は範囲外のため上限 … にしました」） */
-const clamp =
-  (min: number, max: number, text: (v: number) => string) =>
-  (v: number): readonly [number, string] => {
-    if (v < min) return [min, `${text(v)} は範囲外のため下限 ${text(min)} にしました`];
-    if (v > max) return [max, `${text(v)} は範囲外のため上限 ${text(max)} にしました`];
-    return [v, ''];
-  };
 
 /* ---------- 値の並び ---------- */
 /** 配線の幅・間隔 [mm] */
@@ -111,7 +101,7 @@ export function doutPatch(w: number): ParamPatch {
 export const wLimit = (dout: number): number => prevOf(MMS, dout / 2) ?? MMS[0];
 export function wPatch(dout: number): ParamPatch {
   const h = dout / 2,
-    c = clamp(0.05, 10, mmT),
+    c = rangeFix(0.05, 10, mmT),
     list = MMS.filter((x) => x < h * (1 - EPS));
   return {
     max: Math.min(10, h),
@@ -220,7 +210,7 @@ const DEFS: Def[] = [
     log: true,
     jump: 4,
     format: MM,
-    fix: clamp(0.05, 10, mmT),
+    fix: rangeFix(0.05, 10, mmT),
     pre: MMPRE,
   },
   {
@@ -238,7 +228,7 @@ const DEFS: Def[] = [
     log: true,
     jump: 2,
     format: UM,
-    fix: clamp(5, 210, umT),
+    fix: rangeFix(5, 210, umT),
     pre: [
       [12, '1/3 oz', '12 µm'],
       [18, '1/2 oz', '18 µm'],
@@ -262,7 +252,7 @@ const DEFS: Def[] = [
     log: true,
     jump: 12,
     format: HZ,
-    fix: clamp(1e3, 1e8, hzT),
+    fix: rangeFix(1e3, 1e8, hzT),
     pre: FPRE,
   },
 ];
@@ -297,7 +287,7 @@ const FDEFS: (ParamDef & { k: FKey })[] = [
     log: true,
     jump: 4,
     format: MM,
-    fix: clamp(1, 200, mmT),
+    fix: rangeFix(1, 200, mmT),
     pre: [],
   },
   {
@@ -315,7 +305,7 @@ const FDEFS: (ParamDef & { k: FKey })[] = [
     log: true,
     jump: 4,
     format: MM,
-    fix: clamp(0.05, 10, mmT),
+    fix: rangeFix(0.05, 10, mmT),
     pre: [],
   },
   {
@@ -333,7 +323,7 @@ const FDEFS: (ParamDef & { k: FKey })[] = [
     log: true,
     jump: 4,
     format: MM,
-    fix: clamp(0.05, 10, mmT),
+    fix: rangeFix(0.05, 10, mmT),
     pre: [],
   },
   {

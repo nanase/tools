@@ -1,6 +1,6 @@
 /** エンジンのページの入力の定義（数値の行・選択肢・表示の設定） */
-import { dbIn, lin } from '@lib/acoustics/engine/params';
-import type { ParamDef, ParamFormat } from '@lib/ui/param-def';
+import { lin } from '@lib/acoustics/engine/params';
+import { intMinus as dbIn, type ParamDef, type ParamFormat } from '@lib/ui/param-def';
 
 /** 3 桁ごとのカンマ（rpm） */
 const grp = (v: number): string => Math.round(v).toLocaleString('en-US');

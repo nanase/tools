@@ -1,11 +1,8 @@
 /** 立体音響のページの入力の定義 */
 import { linList } from '@lib/num/eseries';
 import type { Unit } from '@lib/num/parse';
-import type { ParamDef } from '@lib/ui/param-def';
+import { signedSig3 as dB, type ParamDef, sigText as sig } from '@lib/ui/param-def';
 import { KINDS } from './model';
-
-const sig = (v: number, s: number) => String(Number(v.toPrecision(s)));
-const dB = (v: number) => (v > 0 ? `+${sig(v, 3)}` : sig(v, 3).replace('-', '−'));
 
 /** 数の行の定義をまとめて作る（例は既定値） */
 function num<K extends string>(

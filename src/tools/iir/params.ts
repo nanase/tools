@@ -1,9 +1,19 @@
 /** IIR フィルタの入力の定義（近似・応答・設計の方法の選択肢と、数値の行） */
 import { linList, nextOf, pow2List, prevOf } from '@lib/num/eseries';
-import { fmt, minus, parts, plain } from '@lib/num/format';
-import type { ParamDef, ParamFormat, ParamPatch } from '@lib/ui/param-def';
+import { parts, plain } from '@lib/num/format';
+import {
+  clampFix,
+  fixedMinus,
+  hzInput as hzIn,
+  hzText as hzT,
+  type ParamDef,
+  type ParamFormat,
+  type ParamPatch,
+} from '@lib/ui/param-def';
 import type { Kind, Resp } from './analog';
 import type { Mode } from './design';
+
+export { hzT };
 
 export interface KindDef {
   v: Kind;
@@ -52,30 +62,15 @@ export const QUANTS: readonly [string, string, string][] = [
 ];
 
 /* ---------- 表記 ---------- */
-/** 周波数: 入力欄 */
-const hzIn = (v: number): string => {
-  const [n, x] = parts(v, '', 5);
-  return x ? `${n} ${x}` : n;
-};
-/** 周波数: メッセージ・読み上げ */
-export const hzT = (v: number): string => fmt(v, 'Hz', 5);
 const HZ: ParamFormat = { input: hzIn, step: (v) => parts(v, '', 4).join(''), text: hzT };
 /** dB: 小数 2 桁まで */
-const dbIn = (v: number): string => minus(String(Number(v.toFixed(2))));
+const dbIn = (v: number): string => fixedMinus(v, 2);
 const dbT = (v: number): string => `${dbIn(v)} dB`;
 const DB: ParamFormat = { input: dbIn, step: (v) => (v > 0 ? '+' : '') + dbIn(v), text: dbT };
 /** 減衰量 [dB]: 小さい値（0.001 dB）も出す */
 const attIn = (v: number): string => plain(v, 4);
 const attT = (v: number): string => `${attIn(v)} dB`;
 const ATT: ParamFormat = { input: attIn, step: attIn, text: attT };
-
-/** 範囲外を丸める（「… は範囲外のため上限 … にしました」） */
-const clamp =
-  (min: number, max: number, text: (v: number) => string) =>
-  (v: number): readonly [number, string] => {
-    const w = Math.min(max, Math.max(min, v));
-    return [w, w === v ? '' : `${text(v)} は範囲外のため${w === max ? '上限' : '下限'} ${text(w)} にしました`];
-  };
 
 /* ---------- 値の並び ---------- */
 /** ISO 266 の 1/3 オクターブ（R10）の 1 Hz〜100 kHz */
@@ -285,7 +280,7 @@ const DEFS: Def[] = [
     log: true,
     jump: 3,
     format: ATT,
-    fix: clamp(0.001, 10, attT),
+    fix: clampFix(0.001, 10, attT),
     pre: [
       [0.1, '0.1'],
       [0.5, '0.5'],
@@ -307,7 +302,7 @@ const DEFS: Def[] = [
     list: linList(12, 150, 1),
     jump: 10,
     format: ATT,
-    fix: clamp(12, 150, attT),
+    fix: clampFix(12, 150, attT),
     pre: [
       [20, '20'],
       [40, '40'],
@@ -332,7 +327,7 @@ const DEFS: Def[] = [
     jump: 3,
     sig: 5,
     format: HZ,
-    fix: clamp(1e3, 192e3, hzT),
+    fix: clampFix(1e3, 192e3, hzT),
     pre: [
       [22050, '22.05k'],
       [44100, '44.1k'],
@@ -355,7 +350,7 @@ const DEFS: Def[] = [
     jump: 10,
     sign: 'any',
     format: DB,
-    fix: clamp(-80, 30, dbT),
+    fix: clampFix(-80, 30, dbT),
     pre: [],
   },
   {
@@ -373,7 +368,7 @@ const DEFS: Def[] = [
     jump: 3,
     sign: 'any',
     format: DB,
-    fix: clamp(-200, -10, dbT),
+    fix: clampFix(-200, -10, dbT),
     pre: [],
   },
 ];

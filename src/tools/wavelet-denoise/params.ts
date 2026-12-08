@@ -1,8 +1,7 @@
 /** 雑音除去と圧縮のページの入力の定義（数値の行と選択肢） */
 import { linList } from '@lib/num/eseries';
-import type { ParamDef } from '@lib/ui/param-def';
+import { type ParamDef, sigText as sig } from '@lib/ui/param-def';
 
-const sig = (v: number, s: number) => String(Number(v.toPrecision(s)));
 const fac = (v: number) => `×${sig(v, 3)}`;
 
 export type PKey = 'snr' | 'k' | 'keep';

@@ -1,8 +1,18 @@
 /** 双2次フィルタの入力の定義（フィルタの種類と数値の行） */
 import { linList, pow2List, prevOf } from '@lib/num/eseries';
-import { fmt, minus, parts } from '@lib/num/format';
-import type { ParamDef, ParamFormat, ParamPatch } from '@lib/ui/param-def';
+import { parts } from '@lib/num/format';
+import {
+  clampFix,
+  fixedMinus,
+  hzInput as hzIn,
+  hzText as hzT,
+  type ParamDef,
+  type ParamFormat,
+  type ParamPatch,
+} from '@lib/ui/param-def';
 import type { FilterType } from './filter';
+
+export { hzIn, hzT };
 
 export interface TypeDef {
   v: FilterType;
@@ -29,29 +39,14 @@ export const typeOf = (v: string): TypeDef => TYPES.find((t) => t.v === v) ?? TY
 const SUPS = '⁰¹²³⁴⁵⁶⁷⁸⁹';
 /** 上付きの数字（2¹⁶ など） */
 export const sup = (n: number): string => String(n).replace(/\d/g, (c) => SUPS[Number(c)]);
-/** 周波数: 入力欄 */
-export const hzIn = (v: number): string => {
-  const [n, x] = parts(v, '', 5);
-  return x ? `${n} ${x}` : n;
-};
-/** 周波数: メッセージ・読み上げ */
-export const hzT = (v: number): string => fmt(v, 'Hz', 5);
 const HZ: ParamFormat = { input: hzIn, step: (v) => parts(v, '', 4).join(''), text: hzT };
 /** dB: 小数 2 桁まで */
-const dbIn = (v: number): string => minus(String(Number(v.toFixed(2))));
+const dbIn = (v: number): string => fixedMinus(v, 2);
 const dbT = (v: number): string => `${dbIn(v)} dB`;
 const DB: ParamFormat = { input: dbIn, step: (v) => (v > 0 ? '+' : '') + dbIn(v), text: dbT };
 /** 点数: 65536 以上は 2 の累乗で短く書く */
 const nS = (v: number): string => (v >= 65536 ? `2${sup(Math.round(Math.log2(v)))}` : String(v));
 const COUNT: ParamFormat = { input: String, step: nS, text: String };
-
-/** 範囲外を丸める（画面案の言い回し「… は範囲外のため上限 … にしました」） */
-const clamp =
-  (min: number, max: number, text: (v: number) => string) =>
-  (v: number): readonly [number, string] => {
-    const w = Math.min(max, Math.max(min, v));
-    return [w, w === v ? '' : `${text(v)} は範囲外のため${w === max ? '上限' : '下限'} ${text(w)} にしました`];
-  };
 
 /* ---------- 値の並び ---------- */
 /** ISO 266 の 1/3 オクターブ（R10） */
@@ -143,7 +138,7 @@ const DEFS: Def[] = [
     jump: 2,
     notation: 'plain',
     sig: 4,
-    fix: clamp(0.01, 128, (v) => String(Number(v.toPrecision(4)))),
+    fix: clampFix(0.01, 128, (v) => String(Number(v.toPrecision(4)))),
     pre: [
       [0.5, '0.5'],
       [Math.SQRT1_2, '0.7071'],
@@ -170,7 +165,7 @@ const DEFS: Def[] = [
     jump: 10,
     sign: 'any',
     format: DB,
-    fix: clamp(-40, 40, dbT),
+    fix: clampFix(-40, 40, dbT),
     pre: [
       [-9, '−9'],
       [-6, '−6'],
@@ -197,7 +192,7 @@ const DEFS: Def[] = [
     jump: 3,
     sig: 5,
     format: HZ,
-    fix: clamp(10, 192e3, hzT),
+    fix: clampFix(10, 192e3, hzT),
     pre: [
       [22050, '22.05k'],
       [32e3, '32k'],
@@ -223,7 +218,7 @@ const DEFS: Def[] = [
     jump: 10,
     sign: 'any',
     format: DB,
-    fix: clamp(-80, 30, dbT),
+    fix: clampFix(-80, 30, dbT),
     pre: [],
   },
   {
@@ -259,7 +254,7 @@ const DEFS: Def[] = [
     jump: 3,
     sign: 'any',
     format: DB,
-    fix: clamp(-150, 0, dbT),
+    fix: clampFix(-150, 0, dbT),
     pre: [],
   },
   {

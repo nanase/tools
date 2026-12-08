@@ -2,11 +2,9 @@
 
 import { MUSIC } from '@lib/audio/sample-music';
 import { linList } from '@lib/num/eseries';
-import type { ParamDef } from '@lib/ui/param-def';
+import { signedSig3 as dB, type ParamDef, sigText as sig } from '@lib/ui/param-def';
 import type { SrcId } from './signal';
 
-const sig = (v: number, s: number) => String(Number(v.toPrecision(s)));
-const dB = (v: number) => (v > 0 ? `+${sig(v, 3)}` : sig(v, 3).replace('-', '−'));
 type Opt = readonly (readonly [string, string] | readonly [string, string, string])[];
 
 export type PKey = 'f' | 'fs' | 'vol';

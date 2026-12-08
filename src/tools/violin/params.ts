@@ -1,42 +1,7 @@
 /** ヴァイオリンのページの入力の定義（数値の行・選択肢・表示の設定） */
 import { linList } from '@lib/num/eseries';
 import { minus } from '@lib/num/format';
-import type { ParamDef, ParamFormat } from '@lib/ui/param-def';
-
-/** 有効数字 s 桁、負はマイナス記号 */
-const sig = (v: number, s = 4): string => minus(String(Number(v.toPrecision(s))));
-const fmtU = (u: string, s = 4): ParamFormat => ({
-  input: (v) => sig(v, s),
-  step: (v) => sig(v, s),
-  text: (v) => `${sig(v, s)}${u ? ` ${u}` : ''}`,
-});
-/** 範囲外を丸める */
-const clamp =
-  (min: number, max: number, text: (v: number) => string, step?: number) =>
-  (v: number): readonly [number, string] => {
-    const w = step ? Number((Math.round(v / step) * step).toFixed(6)) : v;
-    if (w < min) return [min, `${text(v)} は範囲外のため下限 ${text(min)} にしました`];
-    if (w > max) return [max, `${text(v)} は範囲外のため上限 ${text(max)} にしました`];
-    return [w, ''];
-  };
-/** 一様な刻みの数値の行 */
-function lin(
-  d: Omit<ParamDef, 'list' | 'lin' | 'format' | 'fix' | 'pre'> & {
-    step: number;
-    big: number;
-    s?: number;
-    pre?: ParamDef['pre'];
-  },
-): ParamDef {
-  const f = fmtU(d.unit, d.s);
-  return {
-    ...d,
-    lin: { step: d.step, big: d.big },
-    format: f,
-    fix: clamp(d.min, d.max, f.text as (v: number) => string, d.step),
-    pre: d.pre ?? [],
-  };
-}
+import { linDef as lin, type ParamDef, rangeFix } from '@lib/ui/param-def';
 
 /* ---------- 弓 ---------- */
 export type BowKey = 'vb' | 'fb' | 'beta';
@@ -157,7 +122,7 @@ export const TUNES: readonly (ParamDef & { k: TuneKey })[] = (['E', 'A', 'D', 'G
   k: `tn${n}` as TuneKey,
   sign: 'any' as const,
   format: { input: cent, step: cent, text: centT },
-  fix: clamp(-100, 100, centT, 1),
+  fix: rangeFix(-100, 100, centT, 1),
 }));
 
 /* ---------- 部屋 ---------- */

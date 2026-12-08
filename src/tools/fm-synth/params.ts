@@ -2,7 +2,7 @@
 import { TRANSPOSE } from '@lib/music/params';
 import { linList } from '@lib/num/eseries';
 import { minus, plain } from '@lib/num/format';
-import type { ParamDef, ParamPatch } from '@lib/ui/param-def';
+import { type ParamDef, type ParamPatch, snapStep } from '@lib/ui/param-def';
 
 export type Op = 1 | 2 | 3 | 4;
 export const OPS: readonly Op[] = [1, 2, 3, 4];
@@ -46,7 +46,7 @@ const fixTo =
   (min: number, max: number, step: number, text: (v: number) => string) =>
   (v: number): readonly [number, string] => {
     const c = Math.min(max, Math.max(min, v)),
-      w = Number((Math.round(c / step) * step).toFixed(6));
+      w = snapStep(c, step);
     return [w, c !== v ? `${text(v)} は範囲外のため${w === max ? '上限' : '下限'} ${text(w)} にしました` : ''];
   };
 const dbT = (v: number) => `${minus(String(Math.round(v)))} dB`;

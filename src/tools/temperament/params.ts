@@ -5,15 +5,13 @@
 import { PIANO_TYPES } from '@lib/acoustics/piano/strings';
 import { REF } from '@lib/music/params';
 import { linList } from '@lib/num/eseries';
-import { minus } from '@lib/num/format';
-import type { ParamDef } from '@lib/ui/param-def';
+import { intMinus as dbIn, type ParamDef } from '@lib/ui/param-def';
 
 export type Key = 'ref' | 'vol';
 
 /** 基準ピッチ（チューナーと同じ） */
 export const A4: ParamDef & { k: Key } = REF;
 
-const dbIn = (v: number): string => minus(String(Math.round(v)));
 /** 音量 [dB]。全部分音の振幅の和（波形の最大）を 0 dB にした大きさ。既定値は楽器のページと同じ −10 dB */
 export const VOL: ParamDef & { k: Key } = {
   k: 'vol',

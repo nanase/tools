@@ -1,10 +1,7 @@
 /** オーバーサンプリングのページの入力の定義 */
 import { linList } from '@lib/num/eseries';
-import type { ParamDef } from '@lib/ui/param-def';
+import { signedSig3 as dB, type ParamDef, sigText as sig } from '@lib/ui/param-def';
 import type { WaveId } from './dsp';
-
-const sig = (v: number, s: number) => String(Number(v.toPrecision(s)));
-const dB = (v: number) => (v > 0 ? `+${sig(v, 3)}` : sig(v, 3).replace('-', '−'));
 
 export type PKey = 'f' | 'swd' | 'vol';
 

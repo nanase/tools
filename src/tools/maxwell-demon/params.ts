@@ -1,8 +1,6 @@
 /** マクスウェルの悪魔のページの入力の定義 */
-import type { ParamDef } from '@lib/ui/param-def';
+import { type ParamDef, sigText as sig } from '@lib/ui/param-def';
 import type { Mode } from './gas';
-
-const sig = (v: number, s: number) => String(Number(v.toPrecision(s)));
 
 export type PKey = 'n' | 'vth' | 'gap' | 'cap' | 'speed';
 

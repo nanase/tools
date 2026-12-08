@@ -1,8 +1,5 @@
 /** 月の入力の定義（観測地の緯度・経度・標高）と選択肢 */
-import { minus } from '@lib/num/format';
-import type { ParamDef } from '@lib/ui/param-def';
-
-const deg = (v: number, s: number) => minus(String(Number(v.toFixed(s))));
+import { fixedMinus as deg, type ParamDef } from '@lib/ui/param-def';
 
 export type Key = 'lat' | 'lon' | 'h';
 

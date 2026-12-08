@@ -1,7 +1,6 @@
 /** カウンタと分周のページの入力の定義（速さ・音量） */
 import { linList, pow2List } from '@lib/num/eseries';
-import { minus } from '@lib/num/format';
-import type { ParamDef } from '@lib/ui/param-def';
+import { intMinus as dbIn, type ParamDef } from '@lib/ui/param-def';
 import { fmtSpeed, SP_MAX, SP_MIN } from './model';
 
 export type Key = 'sp' | 'vol';
@@ -34,7 +33,6 @@ export const SPEED: ParamDef & { k: Key } = {
   ],
 };
 
-const dbIn = (v: number) => minus(String(Math.round(v)));
 /** 音量 [dB]。既定の −3 dB で、正弦波の段も短い音の段もほかの音の出るページと同じくらい（−26 LUFS）の大きさ */
 export const VOL: ParamDef & { k: Key } = {
   k: 'vol',

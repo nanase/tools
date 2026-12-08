@@ -1,31 +1,25 @@
 /** 極と零点のページの入力の定義（数値の行・選択肢・プリセット） */
 import { linList, pow2List } from '@lib/num/eseries';
-import { fmt, minus, parts } from '@lib/num/format';
-import type { ParamDef, ParamFormat } from '@lib/ui/param-def';
+import { minus, parts } from '@lib/num/format';
+import {
+  clampFix,
+  fixedMinus,
+  hzInput as hzIn,
+  hzText as hzT,
+  type ParamDef,
+  type ParamFormat,
+} from '@lib/ui/param-def';
 import { type GainMode, polar, type Spot } from './pz';
 
 /* ---------- 表記 ---------- */
-const hzIn = (v: number): string => {
-  const [n, x] = parts(v, '', 5);
-  return x ? `${n} ${x}` : n;
-};
-const hzT = (v: number): string => fmt(v, 'Hz', 5);
 const HZ: ParamFormat = { input: hzIn, step: (v) => parts(v, '', 4).join(''), text: hzT };
-const dbIn = (v: number): string => minus(String(Number(v.toFixed(2))));
+const dbIn = (v: number): string => fixedMinus(v, 2);
 const dbT = (v: number): string => `${dbIn(v)} dB`;
 const DB: ParamFormat = { input: dbIn, step: (v) => (v > 0 ? '+' : '') + dbIn(v), text: dbT };
 const num = (v: number): string => minus(String(Number(v.toPrecision(6))));
 const NUM: ParamFormat = { input: num, step: (v) => minus(String(Number(v.toPrecision(4)))), text: num };
 const degT = (v: number): string => `${num(v)}°`;
 const DEG: ParamFormat = { input: num, step: num, text: degT };
-
-/** 範囲外を丸める */
-const clamp =
-  (min: number, max: number, text: (v: number) => string) =>
-  (v: number): readonly [number, string] => {
-    const w = Math.min(max, Math.max(min, v));
-    return [w, w === v ? '' : `${text(v)} は範囲外のため${w === max ? '上限' : '下限'} ${text(w)} にしました`];
-  };
 
 /* ---------- 選んだ点の位置（保存しない。点の並びと一緒に保存する） ---------- */
 export type SelKey = 'r' | 'th';
@@ -63,7 +57,7 @@ export const SEL: (ParamDef & { k: SelKey })[] = [
     notation: 'plain',
     sig: 6,
     format: NUM,
-    fix: clamp(0, RMAX, num),
+    fix: clampFix(0, RMAX, num),
     stepLabel: ' ',
     inputmode: 'decimal',
     pre: [
@@ -90,7 +84,7 @@ export const SEL: (ParamDef & { k: SelKey })[] = [
     notation: 'plain',
     sig: 6,
     format: DEG,
-    fix: clamp(0, 180, degT),
+    fix: clampFix(0, 180, degT),
     inputmode: 'decimal',
     pre: [
       [0, '0'],
@@ -130,7 +124,7 @@ export const PARAMS: (ParamDef & { k: Key })[] = [
     jump: 3,
     sig: 5,
     format: HZ,
-    fix: clamp(10, 192e3, hzT),
+    fix: clampFix(10, 192e3, hzT),
     stepLabel: ' ',
     pre: [
       [22050, '22.05k'],
@@ -154,7 +148,7 @@ export const PARAMS: (ParamDef & { k: Key })[] = [
     jump: 3,
     sign: 'any',
     format: DB,
-    fix: clamp(-150, 0, dbT),
+    fix: clampFix(-150, 0, dbT),
     stepLabel: ' ',
     pre: [],
   },
@@ -173,7 +167,7 @@ export const PARAMS: (ParamDef & { k: Key })[] = [
     jump: 10,
     sign: 'any',
     format: DB,
-    fix: clamp(-80, 30, dbT),
+    fix: clampFix(-80, 30, dbT),
     stepLabel: ' ',
     pre: [],
   },
@@ -193,7 +187,7 @@ export const PARAMS: (ParamDef & { k: Key })[] = [
     jump: 3,
     sig: 5,
     format: HZ,
-    fix: clamp(20, 2e3, hzT),
+    fix: clampFix(20, 2e3, hzT),
     stepLabel: ' ',
     pre: [
       [55, '55'],
