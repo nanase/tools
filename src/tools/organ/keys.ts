@@ -5,8 +5,8 @@
  * 鳴っている管には、管の中の音圧の分布（定在波）を描く。残像は振れる範囲、スローは瞬間の分布。
  * 鍵を押したまま動かすとグリッサンドになる（押し始めた鍵盤の中で。ポインタごとに別々に動く）
  */
+import { isBlack } from '@lib/music/note';
 import { type Div, divOf } from './stops';
-import { isBlack } from './tuning';
 
 /** 図の座標: 幅、鍵盤の左右の端（左に鍵盤の札）と風箱の厚さ */
 const W = 1000,

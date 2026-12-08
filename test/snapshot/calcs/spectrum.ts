@@ -2,6 +2,7 @@
  * spectrum の計算の固定。axis（周波数軸の写像・bin の対応・目盛り・ピーク・音名）・fft（窓関数・FFT・2 チャンネルのパワー）。
  * client・params は DOM とイベントなので対象外
  */
+import { toDb } from '../../../src/lib/num/db';
 import {
   type Axis,
   axisFn,
@@ -16,7 +17,7 @@ import {
   peak,
   valAt,
 } from '../../../src/tools/spectrum/axis';
-import { fft, plan, spectra, toDb, WINS, type Win, winData, winOf } from '../../../src/tools/spectrum/fft';
+import { fft, plan, spectra, WINS, type Win, winData, winOf } from '../../../src/tools/spectrum/fft';
 import type { Scenes } from '../support';
 
 const scenes: Scenes = {};

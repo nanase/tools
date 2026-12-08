@@ -6,6 +6,7 @@
  */
 import { createHash } from 'node:crypto';
 import { DRUM_HI, DRUM_LO, DRUM_NAMES, familyOf, GM_FAMILIES, GM_NAMES, PADS, padOf } from '../../../src/lib/music/gm';
+import { noteHz } from '../../../src/lib/music/note';
 import {
   BEND_RANGE,
   DRUM_PART,
@@ -15,7 +16,6 @@ import {
   keyScale,
   MAX_VOICES,
   newPart,
-  noteHz,
   opTimes,
   PARTS,
   type PartState,

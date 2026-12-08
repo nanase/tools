@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import { barStarts } from '../src/lib/music/bars';
 import { parse } from '../src/lib/num/parse';
 import { Engine, type PipeMsg, type WindDesc } from '../src/tools/organ/engine';
 import { pipeId } from '../src/tools/organ/model';
 import { FluePipe, type FlueSpec, ReedPipe, type ReedSpec, tanhP } from '../src/tools/organ/pipes';
-import { barOf, barStarts, PIECES, pieceOf, TempoMap } from '../src/tools/organ/score';
+import { barOf, PIECES, pieceOf, TempoMap } from '../src/tools/organ/score';
 import { divOf, OPT0, pipesOf, STOPS, shownStop, stopOf, topfer, VIEW0 } from '../src/tools/organ/stops';
 import { measSec, measureF0, sound } from '../src/tools/organ/tune';
 import { TUNED } from '../src/tools/organ/tuned';

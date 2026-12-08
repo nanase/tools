@@ -3,6 +3,7 @@
  * 4 オペレータで、つなぎ方と帰還量は FM音源のページ（fm-synth/synth.ts）と同じ OPN の 8 通り。
  * オペレータごとに ADSR を持ち、パート（MIDI のチャンネル）ごとに音色・LFO・音量・定位・ピッチベンド・ダンパーペダルを持つ
  */
+import { noteHz } from '@lib/music/note';
 import { ALGS, FB, WAVES, waveAt } from '../fm-synth/synth';
 
 export { ALGS, FB, WAVES };
@@ -90,9 +91,6 @@ export interface Tone {
 
 /** オペレータ k（0 始まり）がアルゴリズム alg でキャリアか */
 export const isCarrier = (alg: number, k: number): boolean => ALGS[alg].c.includes(k);
-
-/** ノート番号の周波数 [Hz]（A4 = 440 Hz の平均律） */
-export const noteHz = (n: number): number => 440 * 2 ** ((n - 69) / 12);
 
 /** キースケールで時間に掛ける値 */
 export const keyScale = (op: Op, note: number): number => 2 ** ((-op.ks * (note - 60)) / 12);

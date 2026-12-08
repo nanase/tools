@@ -1,37 +1,10 @@
 /**
- * チューナーの入力の定義（基準ピッチ）と選択肢（表示・合格の幅・音名・音律・移調）。
+ * チューナーの入力の定義（基準ピッチ）と選択肢（表示・合格の幅・音名・音律・移調）。基準ピッチは lib/music/params.ts の定義を使う。
  * .astro の描画とブラウザの動作の両方で使う
  */
-import { linList } from '@lib/num/eseries';
-import type { ParamDef } from '@lib/ui/param-def';
+export { REF } from '@lib/music/params';
 
 export type Key = 'ref';
-
-/** 基準ピッチ（A4）。0.5 Hz 刻みで 390〜490 Hz（市販機の広いもの Peterson StroboStomp HD と同じ範囲） */
-export const REF: ParamDef & { k: Key } = {
-  k: 'ref',
-  nm: 'fA4',
-  sym: '<i>f</i><sub>A4</sub>',
-  name: '基準ピッチ',
-  sub: 'A4 の周波数。ISO 16 は 440 Hz',
-  unit: 'Hz',
-  min: 390,
-  max: 490,
-  v: 440,
-  list: linList(390, 490, 0.5),
-  jump: 10,
-  snap: true,
-  notation: 'plain',
-  inputmode: 'decimal',
-  ph: '例 442',
-  bad: '読めない値です（例 440・442・415）',
-  pre: [
-    [415, '415'],
-    [440, '440'],
-    [442, '442'],
-    [443, '443'],
-  ],
-};
 
 /** 表示: 針のメータか、12 音のストロボ */
 export type View = 'meter' | 'strobe';

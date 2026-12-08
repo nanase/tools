@@ -1,13 +1,14 @@
 /**
  * 表示窓に描く SVG の組み立て（DOM に依存しない）: 響板の応答（対数の周波数軸）と、ハンマーの力。
- * 音の波形とスペクトラムはギターと同じもの（guitar/plot.ts）を使う
+ * 音の波形とスペクトラムはギターと同じもの（lib/acoustics/plot.ts）を使う
  */
+import { C, cabs } from '@lib/acoustics/complex';
+
+export { OH, specPlot, wavePlot } from '@lib/acoustics/plot';
+
 import { fmt, minus } from '@lib/num/format';
 import { DV, SW } from '@lib/ui/scope';
-import { C, cabs } from '../guitar/body';
 import { admittance, type Board, pressure } from './soundboard';
-
-export { OH, specPlot, wavePlot } from '../guitar/plot';
 
 /* ---------- 響板の応答: 20 Hz – 10 kHz、10 × 6 div ---------- */
 export const BH = 6 * DV;

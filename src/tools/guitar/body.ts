@@ -4,29 +4,9 @@
  * Woodhouse (2004) の「統計的なギター」にならい、板の理論のモード密度と平均の駆動点アドミタンスに合う
  * 乱数のモードで表す。駒の位置での力 → 速度（アドミタンス）と、1 m 先の音圧を返す
  */
+import { AIR } from '@lib/acoustics/air';
+import { add, type Cx, cabs, cx, div, mul, scl, sub } from '@lib/acoustics/complex';
 import { gaussEps12, mulberry32 } from '@lib/num/rng';
-import { AIR } from './strings';
-
-/** 複素数 */
-export interface Cx {
-  re: number;
-  im: number;
-}
-const cx = (re: number, im = 0): Cx => ({ re, im });
-const add = (a: Cx, b: Cx): Cx => cx(a.re + b.re, a.im + b.im);
-const sub = (a: Cx, b: Cx): Cx => cx(a.re - b.re, a.im - b.im);
-const mul = (a: Cx, b: Cx): Cx => cx(a.re * b.re - a.im * b.im, a.re * b.im + a.im * b.re);
-const div = (a: Cx, b: Cx): Cx => {
-  const d = b.re * b.re + b.im * b.im;
-  return cx((a.re * b.re + a.im * b.im) / d, (a.im * b.re - a.re * b.im) / d);
-};
-const scl = (a: Cx, k: number): Cx => cx(a.re * k, a.im * k);
-export const cabs = (a: Cx): number => Math.hypot(a.re, a.im);
-const cexp = (a: Cx): Cx => {
-  const e = Math.exp(a.re);
-  return cx(e * Math.cos(a.im), e * Math.sin(a.im));
-};
-export const C = { cx, add, sub, mul, div, scl, cexp };
 
 /** 表板の木材: 密度 [kg/m³]、木目方向と直交方向のヤング率 [Pa] */
 export interface Wood {

@@ -4,10 +4,11 @@
  * スチール弦（ドレッドノートの胴・ピック）とナイロン弦（クラシックの胴・指）の 2 つ
  */
 import { reverbSpec, roomOf } from '@lib/audio/reverb';
+import { noteHz } from '@lib/music/note';
 import { makeBody } from '../guitar/body';
 import { bodyDesc, type PluckMsg } from '../guitar/engine';
 import { type Guitar, type Modes, modesOf, pluckOf, toolOf, tuneCoupled } from '../guitar/model';
-import { noteHz, setOf, stringPhys, tuningOf } from '../guitar/strings';
+import { setOf, stringPhys, tuningOf } from '../guitar/strings';
 import type { GtMsg } from '../guitar/worklet';
 import workletUrl from '../guitar/worklet.ts?worker&url';
 

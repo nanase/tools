@@ -6,6 +6,7 @@
  */
 
 import { onPick, pickAct } from '@lib/audio/gesture';
+import { VOL as FM_VOL } from '@lib/audio/params';
 import { perfNow } from '@lib/num/clock';
 import { fmt, fmtR, minus, plain, ro } from '@lib/num/format';
 import { random } from '@lib/num/rng';
@@ -16,7 +17,6 @@ import { $, $$ } from '@lib/ui/dom';
 import { fx, RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
 import { DV } from '@lib/ui/scope';
-import { VOL as FM_VOL } from '../fm-synth/params';
 import {
   type Axis,
   type AxisFn,

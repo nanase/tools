@@ -3,8 +3,9 @@
  * 弦のモードは両端を単純支持した硬い弦（Fletcher 1964）で、駒のアドミタンスによる周波数と減衰の変化は
  * ω = ω₀ + i (T/L) Y(ω) を解いて求める（Gough 1981・Woodhouse 2004 の駒での結合。e^{iωt} の表し方）
  */
-import { coupled, csqrt, cvec, project } from '../piano/eig';
-import { admittance, type Body, C, type Cx, cabs } from './body';
+import { C, type Cx, cabs } from '@lib/acoustics/complex';
+import { coupled, csqrt, cvec, project } from '@lib/acoustics/eig';
+import { admittance, type Body } from './body';
 import { etaString, fretX, type StringPhys } from './strings';
 
 /** ギター 1 台の設定から求めた値 */
@@ -211,7 +212,7 @@ const modeSet = (): ModeSet => ({ w: [], s: [], fr: [], fi: [], pol: [] });
 
 /**
  * 撥弦の部分音を、部分音の近いほかの弦（partners）と駒で結合したモードに分ける（共鳴）。
- * 同じ駒の点につながる弦の部分音は、行列 D + i v vᵀ の固有値のモードになる（Gough 1981、piano/eig.ts）。
+ * 同じ駒の点につながる弦の部分音は、行列 D + i v vᵀ の固有値のモードになる（Gough 1981、lib/acoustics/eig.ts）。
  * d_j は弦だけの複素角周波数、v_j² は 1 本ずつ胴と結合したときの移り −i (λ_j − d_j)（= (T_j / L_j) Y_j）で、
  * 相手がなければ今までのモードと同じになる。結合したモードは成分の最も大きい弦が持ち、
  * main は弾いた弦、sym はほかの弦が持つモード（弦ごと）

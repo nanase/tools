@@ -5,8 +5,9 @@
  * ステレオ（再生だけ）では、弾いた弦と胴のモードごとに左右の重みを変えて、定位を少しずらす。
  * 重みは聞こえ方のための目安で、模型には基づかない。モノラル（表示用の計算）は重みがすべて 1 で、結果は変わらない
  */
+import { AIR } from '@lib/acoustics/air';
+import { panGains } from '@lib/acoustics/pan';
 import { type Body, CV_H, cvLp, R_MIC, rng } from './body';
-import { AIR } from './strings';
 
 /** 胴のモード（AudioWorklet へ送れる形） */
 export interface BodyDesc {
@@ -207,11 +208,6 @@ interface Noise {
   g: readonly number[];
 }
 
-/** 定位 pan（−1 が左、0 が中央、1 が右）→ 左右の重み（中央で 1、両側の和の 2 乗は一定） */
-export function panGains(pan: number): [number, number] {
-  const a = (Math.PI / 4) * (1 + Math.max(-1, Math.min(1, pan)));
-  return [Math.SQRT2 * Math.cos(a), Math.SQRT2 * Math.sin(a)];
-}
 /** 胴の統計的なモードの定位の広がり（高いモードほど表板の一部から鳴るとして、広げる） */
 const panSpread = (f: number) => 0.15 + (0.45 * f) / (f + 1500);
 

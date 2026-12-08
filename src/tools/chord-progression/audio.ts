@@ -3,10 +3,10 @@
  * ギターはギターのページの物理モデル（gtr.ts）、鍵盤は音色ごとの合成、ドラムは雑音と正弦波。
  * すべての音を部屋の残響（lib/audio/reverb.ts）に通す。予約の順と時刻は band.ts が決める
  */
-
 import { wakeOnRelease } from '@lib/audio/gesture';
 import { lookahead } from '@lib/audio/pause';
 import { Reverb, reverbSpec, roomOf } from '@lib/audio/reverb';
+import { noteHz as mtof } from '@lib/music/note';
 import { parkMiller } from '@lib/num/rng';
 import { type GtKind, GtrVoices } from './gtr';
 import type { VoiceId } from './theory';
@@ -26,7 +26,6 @@ export interface NoteEv {
   /** 和音の音（ギターで弦とフレットを割り当てるのに使う） */
   tones?: readonly number[];
 }
-const mtof = (m: number): number => 440 * 2 ** ((m - 69) / 12);
 /** ギターのページの模型の出力に掛ける倍率（ほかの音色と実効値をそろえる。書き出して測って決めた） */
 const GT_GAIN = 1;
 /**
