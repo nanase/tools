@@ -15,7 +15,7 @@ export interface View {
 }
 export const KNOB_GAP = 18;
 /** 選んだ印・つまみの色（黒地に合わせた橙） */
-export const ACC = '#ff8a4c';
+const ACC = '#ff8a4c';
 const NB = 90;
 
 export class Light {

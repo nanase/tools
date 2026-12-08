@@ -363,7 +363,7 @@ export interface TaaResult {
 }
 
 /** TAA で前のフレームを残す割合 */
-export const TAA_KEEP = 0.9;
+const TAA_KEEP = 0.9;
 /** TAA の標本点のずれをくり返す数 */
 const TAA_SEQ = 16;
 

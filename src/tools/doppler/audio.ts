@@ -15,7 +15,7 @@ const AC: Ctor | undefined =
  * 音量 0 dB で、音源から 10 m の音の実効値をこの大きさ（フルスケールに対する比）にする。音源ごとに大きさをそろえ、
  * 静かなエンジンもサイレンと同じくらいに聞こえるようにする（距離による変化はそのまま）
  */
-export const REF_10M = 0.25;
+const REF_10M = 0.25;
 /** 音源から 10 m の音圧の実効値 [Pa] */
 const pa10 = (src: SourceId): number => {
   const s = sourceOf(src);

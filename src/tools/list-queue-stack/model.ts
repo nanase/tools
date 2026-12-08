@@ -87,7 +87,7 @@ const nextPow2 = (v: number): number => 2 ** Math.ceil(Math.log2(Math.max(4, v))
 /** 配列の大きさの初期値 */
 const SIZE0 = 4;
 
-export class Sim {
+class Sim {
   readonly n: number;
   /** 入れ物に入るバーの上限 */
   readonly cap: number;

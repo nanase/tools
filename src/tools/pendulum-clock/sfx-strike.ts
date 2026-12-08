@@ -180,7 +180,7 @@ interface PlateMode {
   Q: number;
 }
 /** 単純支持の長方形板 a×b [m]・厚さ h・ヤング率 E・密度 rho・ポアソン比 nu の型（fmax 未満） */
-export function plateModes(
+function plateModes(
   a: number,
   b: number,
   h: number,
@@ -202,7 +202,7 @@ export function plateModes(
 }
 /** 地板 104×106×2 mm の真鍮。減衰は真鍮の内部損失 1e-3 に柱の継ぎ目・ほぞの油を足した η = 0.006 */
 const PL = { a: 0.104, b: 0.106, h: 0.002, E: 1.0e11, rho: 8500, nu: 0.34, eta: 0.006 };
-export const PLATE = plateModes(PL.a, PL.b, PL.h, PL.E, PL.rho, PL.nu, 1 / PL.eta, 18000, 12);
+const PLATE = plateModes(PL.a, PL.b, PL.h, PL.E, PL.rho, PL.nu, 1 / PL.eta, 18000, 12);
 const PL_FC = (CA * CA) / (1.8138 * Math.sqrt(PL.E / (PL.rho * (1 - PL.nu ** 2))) * PL.h);
 /** 機械の座標 [mm] を地板の上の点 [m] へ */
 const onPlate = ([x, y]: Pt): Pt => [(x - GEO.soundPlate[0]) / 1000, (y - GEO.soundPlate[1]) / 1000];
@@ -346,7 +346,7 @@ interface GongMode {
   M: number;
   plane: boolean;
 }
-export function gongRaw(fmax: number): GongMode[] {
+function gongRaw(fmax: number): GongMode[] {
   const { d, L, E, rho, nu, Rc, xh } = GONG,
     A = (Math.PI * d * d) / 4,
     EI = (E * Math.PI * d ** 4) / 64,
@@ -399,7 +399,7 @@ function gongDirect(f: number): number {
   return Math.sqrt((2 * RHO * CA * W) / (4 * Math.PI * RL * RL));
 }
 /** ハンマーとゴングの当たりを解く。型ごとの振れの複素振幅（打った時刻に戻したもの）と当たりの長さ */
-export function strike(modes: GongMode[], v: number, oop: number): { q: C[]; tc: number } {
+function strike(modes: GongMode[], v: number, oop: number): { q: C[]; tc: number } {
   const all = gongRaw(25000).filter((m) => m.plane),
     dt = 2e-6,
     nIn = all.length,
@@ -581,19 +581,6 @@ const norm = (y: Float64Array): Float32Array => {
   for (const v of y) mx = Math.max(mx, Math.abs(v));
   return toF32(y, mx > 0 ? 1 / mx : 0);
 };
-/** 型を足して音にする（最大を peak にそろえる）。図やテストのための単純な形 */
-export function render(modes: readonly Mode[], len: number, fs: number, _seed = 1, peak = 1): Float32Array {
-  const acc: Acc = new Map();
-  for (const md of modes) {
-    const w = 2 * Math.PI * md.f;
-    put(acc, ++secId, [-1 / md.decay, w], [md.amp / 2, 0]);
-  }
-  const out = new Float64Array(Math.round(len * fs));
-  renderPoles(acc, out, fs, 0);
-  let mx = 0;
-  for (const v of out) mx = Math.max(mx, Math.abs(v));
-  return toF32(out, mx > 0 ? peak / mx : 0);
-}
 /** 効果音を作る */
 export function makeSfx(kind: SfxKind, fs: number): Float32Array {
   switch (kind) {

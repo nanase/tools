@@ -59,7 +59,6 @@ function knobDef(a: Any, d: KnobDef): ParamDef {
 export const KNOB_ROWS: Record<Any, ParamDef[]> = Object.fromEntries(
   ANY.map((a) => [a, defOf(a).knobs.map((d) => knobDef(a, d))]),
 ) as Record<Any, ParamDef[]>;
-export const ALL_KNOB_ROWS = Object.values(KNOB_ROWS).flat();
 /** 種類ごとの選択の行 */
 export const PICK_ROWS: Record<Any, readonly PickDef[]> = Object.fromEntries(
   ANY.map((a) => [a, defOf(a).picks ?? []]),

@@ -13,10 +13,10 @@ import { limbAlpha } from './shade';
 const ALPHA_RGB = [limbAlpha(0.61), limbAlpha(0.55), limbAlpha(0.465)];
 
 /** Baumbach (1937) の K + F コロナの輝度（太陽面の中心 = 1）。r は太陽半径を単位とした距離 */
-export const baumbach = (r: number) => 1e-6 * (0.0532 * r ** -2.5 + 1.425 * r ** -7 + 2.565 * r ** -17);
+const baumbach = (r: number) => 1e-6 * (0.0532 * r ** -2.5 + 1.425 * r ** -7 + 2.565 * r ** -17);
 
 /** 決まった種から作る擬似乱数（日食ごとに同じコロナにするため） */
-export const rng = xorshift32;
+const rng = xorshift32;
 
 export interface Corona {
   /** 作った種（同じ種なら同じ画像を使い回す） */
@@ -52,7 +52,7 @@ export function makeCorona(seed: number, axis: number, activity: number): Corona
 }
 
 /** 位置角 pa・距離 r（太陽半径）でのコロナの輝度 */
-export function coronaAt(c: Corona, r: number, pa: number): number {
+function coronaAt(c: Corona, r: number, pa: number): number {
   // 扁平: 極の向きの距離を伸ばして測る（極小期ほど強い）
   const lat = pa - c.axis;
   const flat = 0.24 * (1 - c.activity) + 0.06;

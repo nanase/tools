@@ -15,7 +15,7 @@ const f2 = (v: number) => {
   return Math.abs(r) < 0.005 ? '0' : String(r).replace('-', '−');
 };
 /** 複素数 a ± bi */
-export function cf(re: number, im: number): string {
+function cf(re: number, im: number): string {
   const a = Math.abs(re) < 0.005 ? 0 : re,
     b = Math.abs(im) < 0.005 ? 0 : im;
   if (!b) return f2(a);
@@ -540,7 +540,7 @@ export function zoomSvg(R: Run, V: View): [string, string] {
 }
 
 /* ---------- 入力（棒をドラッグ） ---------- */
-export const IN = { W: 420, H: 150, y0: 72, A: 56, L: 24 } as const;
+const IN = { W: 420, H: 150, y0: 72, A: 56, L: 24 } as const;
 /** 入力の棒。ドラッグで変える方（part）を上に濃く、もう片方を下に薄く描く（0 の点も描く） */
 export function inputSvg(re: ArrayLike<number>, im: ArrayLike<number>, part: 're' | 'im'): string {
   const N = re.length,

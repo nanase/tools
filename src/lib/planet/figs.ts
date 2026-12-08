@@ -220,7 +220,7 @@ export interface SeasonOpt {
   sel: number;
 }
 
-export const SEA = { w: 600, h: 200 };
+const SEA = { w: 600, h: 200 };
 
 /** 日付と夜の時刻 */
 export function seasonXY(o: Pick<SeasonOpt, 'd0' | 'd1' | 'h0' | 'h1' | 'tz'>, t: number): [number, number] {

@@ -5,7 +5,7 @@
  * t は t0（最大食に最も近い TD の正時）からの時間 [h]。Espenak & Meeus (2006) NASA/TP-2006-214141
  */
 
-export const DEG = Math.PI / 180;
+const DEG = Math.PI / 180;
 
 /** 1 件の日食の多項式要素（NASA の CSV の列の名前に合わせる） */
 export interface Elements {

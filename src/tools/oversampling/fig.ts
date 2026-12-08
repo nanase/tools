@@ -64,7 +64,7 @@ function surface(c: HTMLCanvasElement): { g: G; w: number; h: number } | null {
 /** 周波数の表記（有効数字 3 桁） */
 export const hz = (f: number): string => (f < 1000 ? `${Math.round(f)} Hz` : `${(f / 1000).toPrecision(3)} kHz`);
 /** dB の表記（負は −） */
-export const dbText = (v: number): string =>
+const dbText = (v: number): string =>
   !Number.isFinite(v) || v < -150 ? '−∞ dB' : `${v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)} dB`;
 
 interface TxtOpt {

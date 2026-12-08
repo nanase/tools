@@ -71,7 +71,7 @@ export function play(svg: SVGSVGElement): void {
   });
 }
 
-export function stop(svg: SVGSVGElement): void {
+function stop(svg: SVGSVGElement): void {
   const m = live.get(svg);
   if (!m || m.back) return;
   const now = perfNow(),

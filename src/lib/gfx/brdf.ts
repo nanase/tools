@@ -6,7 +6,7 @@
 export type Vec3 = readonly [number, number, number];
 
 /** 材質の種類（シェーダの kind と同じ番号） */
-export const KIND = { SURFACE: 0, GLASS: 1, LIGHT: 2 } as const;
+const KIND = { SURFACE: 0, GLASS: 1, LIGHT: 2 } as const;
 
 export interface Material {
   kind: number;
@@ -78,7 +78,7 @@ export const METALS = {
 } as const satisfies Record<string, Vec3>;
 
 /** α がこれより小さければ鏡面として扱う */
-export const DELTA_ALPHA = 1e-3;
+const DELTA_ALPHA = 1e-3;
 
 export const BRDF_GLSL = `
 const float PI = 3.14159265358979;

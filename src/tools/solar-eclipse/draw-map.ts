@@ -35,7 +35,7 @@ export const MAP_STYLE: MapStyle = {
 };
 
 /** 太陽の高さ（sin）から昼の明るさ（薄明の −6° から +3° で 0→1） */
-export const daylight = (s: number) => {
+const daylight = (s: number) => {
   const a = (s + 0.105) / 0.157;
   if (a <= 0) return 0;
   if (a >= 1) return 1;
@@ -184,7 +184,7 @@ function drawGraticule(ctx: CanvasRenderingContext2D, proj: Projection, st: MapS
 }
 
 /** 点列を投影して線を引く。経度で続く地図は ±360° ずらした分も引く */
-export function strokeLine(
+function strokeLine(
   ctx: CanvasRenderingContext2D,
   proj: Projection,
   pts: LatLon[],
@@ -205,7 +205,7 @@ export function strokeLine(
 }
 
 /** 点列の Path2D。地図の縁で切れる所（Equal Earth の端・地球儀の裏）はつながない */
-export function linePath(proj: Projection, pts: LatLon[], close = false): Path2D {
+function linePath(proj: Projection, pts: LatLon[], close = false): Path2D {
   const path = new Path2D();
   const raw = proj.raw;
   if (raw) {

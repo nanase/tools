@@ -33,7 +33,7 @@ function get<T>(path: string): Promise<T> {
   return p;
 }
 
-export const idOf = (e: Entry) => `${e.year}-${e.month}-${e.day}`;
+const idOf = (e: Entry) => `${e.year}-${e.month}-${e.day}`;
 
 const toEclipses = (rows: Packed[]): Eclipse[] =>
   rows.map((r) => {
@@ -42,7 +42,7 @@ const toEclipses = (rows: Packed[]): Eclipse[] =>
   });
 
 /** 100 年ぶん（c = 年 ÷ 100 の切り捨て）。正典の範囲の外は空 */
-export async function century(c: number): Promise<Eclipse[]> {
+async function century(c: number): Promise<Eclipse[]> {
   if (c < -20 || c > 30) return [];
   return toEclipses(await get<Packed[]>(`c/${c}.json`));
 }

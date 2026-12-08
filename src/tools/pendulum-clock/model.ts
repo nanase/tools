@@ -951,4 +951,3 @@ export const isSaved = (o: unknown): o is Saved =>
   (o as Saved).v === 1 &&
   (o as Saved).type in TYPES &&
   [o as Saved].every((x) => [x.adv, x.nT, x.nS, x.clock0, x.A, x.s, x.wall].every(Number.isFinite));
-export { ED, ER };

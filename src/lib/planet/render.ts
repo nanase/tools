@@ -8,7 +8,7 @@
 import type { Vec3 } from '../astro/vec';
 
 /** 1 回に描ける衛星の数（土星の 8 衛星まで） */
-export const MAX_MOONS = 8;
+const MAX_MOONS = 8;
 
 const VERT = /* glsl */ `#version 300 es
 layout(location = 0) in vec2 p;

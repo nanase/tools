@@ -9,7 +9,7 @@ const hzIn = (v: number): string => {
   const [n, x] = parts(v, '', 5);
   return x ? `${n} ${x}` : n;
 };
-export const hzT = (v: number): string => fmt(v, 'Hz', 5);
+const hzT = (v: number): string => fmt(v, 'Hz', 5);
 const HZ: ParamFormat = { input: hzIn, step: (v) => parts(v, '', 4).join(''), text: hzT };
 const dbIn = (v: number): string => minus(String(Number(v.toFixed(2))));
 const dbT = (v: number): string => `${dbIn(v)} dB`;
@@ -105,7 +105,7 @@ export const SEL: (ParamDef & { k: SelKey })[] = [
 /* ---------- 設定（保存する） ---------- */
 export type Key = 'fs' | 'bot' | 'vol' | 'sf';
 
-export const FS0 = 48e3;
+const FS0 = 48e3;
 const FSLIST = [
   10, 20, 50, 100, 200, 500, 1e3, 2e3, 5e3, 8e3, 11025, 16e3, 22050, 24e3, 32e3, 44100, 48e3, 88200, 96e3, 176400,
   192e3,

@@ -5,8 +5,8 @@
 import { cross, unit, type Vec3 } from '@lib/astro/vec';
 
 const D = Math.PI / 180;
-export const FOV_MIN = 4;
-export const FOV_MAX = 200;
+const FOV_MIN = 4;
+const FOV_MAX = 200;
 /** 全体のボタンで戻す視野 */
 export const FOV_HOME = 160;
 

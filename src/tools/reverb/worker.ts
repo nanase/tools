@@ -34,7 +34,7 @@ export interface DryReply {
   y: Float32Array;
 }
 
-export function run(j: Job): Reply {
+function run(j: Job): Reply {
   const s = synth(j.room, j.o),
     { im } = s,
     ia = new Float64Array(im.n),

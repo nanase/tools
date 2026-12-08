@@ -34,7 +34,7 @@ const NM0 = 400,
   NM1 = 700;
 
 /** 焦点面の画素の角度。最短の波長でも瞳が格子に収まる */
-export const pixelOf = (s: Scene): number => alphaFor(s.D, NM0);
+const pixelOf = (s: Scene): number => alphaFor(s.D, NM0);
 
 /** 描いた瞳（新しい順に 3 つまで。マスクなしの星像の計算と交互になっても描き直さない） */
 const cache: { key: string; P: Pupil }[] = [];

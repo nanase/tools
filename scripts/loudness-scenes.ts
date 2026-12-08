@@ -1,0 +1,94 @@
+/**
+ * 音の出るページの場面（開いてから押すボタンと、測る秒数）。scripts/loudness.ts（聞こえの大きさ）と
+ * scripts/audio-golden.ts（音の出力の固定）が同じ場面を使う
+ */
+
+/**
+ * ページを開いた人が最初にする操作と、測る秒数。click は押すボタンの CSS セレクタで、1 秒おきに順に押す。
+ * play は止まっているときだけ押す再生ボタン。key は押したままにするキー（KeyboardEvent の code）。操作がなければ開いたまま測る。
+ * keyAt はキーを送る要素の CSS セレクタ（省けば body。図の中だけでキーを聞くページ）。
+ * ear は耳で聴いて目標からずらした量 [LU]。低い音が主のページは LUFS が耳より小さめに出る。
+ * page は開くページ（省けば場面の名前）、js は開いたあと操作の前に流す式（Promise なら待つ）。
+ * press は何もない所を、利用者の操作としてマウスで押す（スクリプトの click() は利用者の操作に数えないページの、最初の操作の代わり）
+ */
+export type Scene = {
+  click?: string[];
+  play?: string;
+  key?: string;
+  keyAt?: string;
+  ear?: number;
+  dur: number;
+  page?: string;
+  js?: string;
+  press?: boolean;
+};
+export const SCENES: Record<string, Scene> = {};
+const put = (pages: string[], s: Scene) => {
+  for (const p of pages) SCENES[p] = s;
+};
+put(['piano', 'organ', 'guitar', 'violin', 'trumpet', 'fm-synth', 'electric-guitar', 'fm-synthesizer'], {
+  click: ['#tp-pp'],
+  dur: 30,
+});
+put(['piano-action'], { click: ['#tp-pp'], dur: 20 });
+/* ヘッドレスでは開いたときに止まっていることがあるので、止まっていれば押す */
+put(['sort', 'list-queue-stack', 'binary-heap', 'b-tree', 'red-black-tree', 'dictionary', 'expression-parsing'], {
+  play: '#tp-pp',
+  dur: 20,
+});
+put(['thunder'], { click: ['#th-pp'], dur: 25 });
+put(['noise', 'doppler', 'reverb', 'temperament', 'bifurcation', 'biquad', 'fir', 'iir', 'pole-zero', 'jjy'], {
+  click: ['#playBtn'],
+  dur: 15,
+});
+/* エンジンはアイドリングと全開で 20 dB ほど違うので、スロットル 50 % で測る */
+put(['engine'], { click: ['#runBtn'], key: 'Digit5', ear: 8, dur: 15 });
+put(['transmission'], { click: ['#tm-snd', '#tm-auto'], ear: 8, dur: 40 });
+put(['texture-filter'], { click: ['#tf-snd'], key: 'ArrowUp', keyAt: '#tf-cv', ear: 8, dur: 30 });
+put(['shepard-tone'], { click: ['#sht-play'], dur: 20 });
+put(['spatial-audio'], { click: ['#sa-play'], dur: 20 });
+put(['pcm', 'mp3', 'adpcm'], { click: ['#ls-pp'], dur: 15 });
+put(['wavelet-denoise'], { click: ['#ab-pp'], dur: 15 });
+put(['sampling-theorem'], { click: ['#smp-pp'], dur: 15 });
+put(['oversampling'], { click: ['#os-pp'], dur: 15 });
+put(['vvvf'], { click: ['#vv-auto'], dur: 40 });
+put(['chord-progression'], { click: ['#cp-pp'], dur: 30 });
+/* コード進行のページで MIDI ファイル（FMシンセサイザの同梱曲。開発サーバでだけ取れる）を開いて鳴らす */
+const openMidi = (f: string, band: boolean) =>
+  `(async () => { const r = await fetch('/tools/src/tools/fm-synthesizer/songs/${f}'); if (!r.ok) throw new Error('${f} が取れません');
+  const dt = new DataTransfer(); dt.items.add(new File([await r.arrayBuffer()], '${f}'));
+  const inp = document.querySelector('#cp-midi'); inp.files = dt.files; inp.dispatchEvent(new Event('change'));
+  await new Promise((ok) => setTimeout(ok, 800));${band ? " document.querySelector('#cp-src [data-v=band]').click();" : ''} return 1; })()`;
+put(['chord-progression-midi'], {
+  page: 'chord-progression',
+  js: openMidi('fm-groove.mid', false),
+  click: ['#cp-pp'],
+  dur: 30,
+});
+put(['chord-progression-midi-band'], {
+  page: 'chord-progression',
+  js: openMidi('fm-groove.mid', true),
+  click: ['#cp-pp'],
+  dur: 30,
+});
+put(['chord-progression-midi-kv525'], {
+  page: 'chord-progression',
+  js: openMidi('kv525.mid', false),
+  click: ['#cp-pp'],
+  dur: 30,
+});
+/* 音は初めから入で、最初の操作で鳴り始める（「音」を押すと切れる）。操作は利用者のものでなければならない */
+put(['pendulum-clock'], { press: true, dur: 15 });
+/* カウンタと分周: 図の中のスピーカー（SVG）を押す。速さは保存されるので、Home で 1/32768 にしてから 2 の e 乗まで上げる。
+   ×64 で 12 段目（512 Hz の正弦波）、×1 で 13〜15 段目（変わり目の短い音） */
+const ctPress = (e: number, ks: number[]) =>
+  `(async () => { const sc = document.querySelector('#p-sp .sc'); sc.focus();
+  const key = (k) => sc.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true }));
+  key('Home'); for (let i = 0; i < ${e + 15}; i++) key('ArrowRight');
+  await new Promise((ok) => setTimeout(ok, 500));
+  for (const k of ${JSON.stringify(ks)}) document.querySelector('[data-snd="' + k + '"]').dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  return 1; })()`;
+put(['counter'], { js: ctPress(6, [12]), dur: 15 });
+put(['counter-tick'], { page: 'counter', js: ctPress(0, [13, 14, 15]), dur: 15 });
+/* 音は初めから入で、最初の操作（図を押す）で鳴り始める。全体の大きさは 場面の通しで決めたので、既定の場面（押しボタン式信号機）だけでは小さめに出る */
+put(['state-machine'], { click: ['#sm-sd'], dur: 30 });

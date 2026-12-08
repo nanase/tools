@@ -6,10 +6,10 @@ import { BD } from './board';
 import { PATH_H } from './params';
 import { airField, type LinePlume, linePlume, type Outline, type Src } from './plume';
 import { type Bal, pathPlumes, type WireSim } from './sim';
-import { acFactor, type Path, PVC, rhoAt, roundJ, skinDepth } from './wire';
+import { acFactor, type Path, rhoAt, roundJ, skinDepth } from './wire';
 
 /* ---------- 色と道具 ---------- */
-export const COL = {
+const COL = {
   ch1: '',
   ch2: '',
   ink: '',
@@ -51,7 +51,7 @@ const HEAT: [number, number[]][] = [
   [0.86, [250, 190, 40]],
   [1, [255, 246, 190]],
 ];
-export function heatRGB(u: number): number[] {
+function heatRGB(u: number): number[] {
   const x = Math.max(0, Math.min(1, u));
   for (let k = 1; k < HEAT.length; k++)
     if (x <= HEAT[k][0]) {
@@ -62,7 +62,7 @@ export function heatRGB(u: number): number[] {
     }
   return HEAT[HEAT.length - 1][1];
 }
-export const heat = (u: number): string => `rgb(${heatRGB(u).join(',')})`;
+const heat = (u: number): string => `rgb(${heatRGB(u).join(',')})`;
 const rgbOf = (h: string): number[] => {
   const m = h.match(/\d+/g);
   if (h.startsWith('rgb') && m) return m.slice(0, 3).map(Number);
@@ -71,7 +71,7 @@ const rgbOf = (h: string): number[] => {
     ? [...x].map((c) => Number.parseInt(c + c, 16))
     : [0, 2, 4].map((i) => Number.parseInt(x.slice(i, i + 2), 16));
 };
-export const mix = (a: string, b: string, u: number): string => {
+const mix = (a: string, b: string, u: number): string => {
   const A = rgbOf(a),
     B = rgbOf(b);
   return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * u)).join(',')})`;
@@ -79,7 +79,7 @@ export const mix = (a: string, b: string, u: number): string => {
 const font = (g: G, px: number, w = 500, mono = false) => {
   g.font = `${w} ${px}px ${mono ? COL.mono : COL.sans}`;
 };
-export function sizeCv(cv: HTMLCanvasElement): { g: G; w: number; h: number } {
+function sizeCv(cv: HTMLCanvasElement): { g: G; w: number; h: number } {
   const r = devicePixelRatio || 1,
     w = cv.clientWidth,
     h = cv.clientHeight;
@@ -225,7 +225,7 @@ export const tOf = (m: TMap, u: number): number => {
   return m.lin ? v * m.te : m.t0 * Math.expm1(v * Math.log1p(m.te / m.t0));
 };
 /** 時刻の短い表記 */
-export const fmtTime = (t: number): string =>
+const fmtTime = (t: number): string =>
   t === 0
     ? '0'
     : t < 1
@@ -1034,7 +1034,7 @@ export function pathCoord(cv: HTMLCanvasElement, clientX: number, clientY: numbe
 const boardCv = typeof document === 'undefined' ? null : document.createElement('canvas');
 let boardGeom = { x0: 0, y0: 0, s: 1 };
 /** 升 k の電流密度 [A/m²] */
-export function jAt(b: BoardRec, k: number, I: number): number {
+function jAt(b: BoardRec, k: number, I: number): number {
   const { NX } = BD,
     i = k % NX,
     V = b.V,
@@ -1233,5 +1233,3 @@ export function drawBprof(cv: HTMLCanvasElement, b: BoardRec, c: Ctx): void {
     }
   g.stroke();
 }
-/** 被覆の耐熱 */
-export const PVC_LIM = PVC.lim;

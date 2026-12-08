@@ -4,7 +4,7 @@
  * ダンパーが上がっていて部分音の近い他の鍵の弦）、響板は soundboard.ts
  */
 import { C } from '../guitar/body';
-import { type CVec, coupled, csqrt, cvec, project } from './eig';
+import { coupled, csqrt, cvec, project } from './eig';
 import { type Contact, type HammerSpec, type StruckString, strike } from './hammer';
 import { admittance, type Board, type BoardSpec, makeBoard } from './soundboard';
 import { etaOf, inharm, KEY_HI, KEY_LO, KEYS, type KeyString, keyString, type PianoType, tuning } from './strings';
@@ -627,5 +627,4 @@ function symNear(
   return cand.slice(0, SYM_N);
 }
 
-export type { CVec };
 export { KEYS };

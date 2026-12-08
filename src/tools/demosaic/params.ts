@@ -10,7 +10,6 @@ export const METHOD_L: readonly (readonly [Method, string, string])[] = [
   ['vng', 'VNG', '8 方向の勾配のうち小さい方向だけを平均'],
   ['ahd', 'AHD', '横と縦で補間した 2 枚から、色が均質な方を選ぶ'],
 ];
-export const methodName = (m: Method): string => METHOD_L.find((x) => x[0] === m)?.[1] ?? m;
 export const methodTitle = (m: Method): string => METHOD_L.find((x) => x[0] === m)?.[2] ?? '';
 
 export type View = 'src' | 'mos' | 'out' | 'err';

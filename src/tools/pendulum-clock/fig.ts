@@ -229,7 +229,7 @@ export const minutesOf = (f: Snap): number => {
   return d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60 + d.getMilliseconds() / 60000;
 };
 /** 1 回転の長さ（ふつうの速さ）。時打ちは打つ数で */
-export const PERIOD: Record<string, string> = {
+const PERIOD: Record<string, string> = {
   esc: '30 秒',
   w3: '6 分',
   w2: '1 時間',

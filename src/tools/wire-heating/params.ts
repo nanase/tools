@@ -253,7 +253,7 @@ export const PARAMS: (ParamDef & { k: PKey })[] = [
 ];
 
 /** 観察時間の表記（0 は自動） */
-export function spanText(v: number): string {
+function spanText(v: number): string {
   return v <= 0
     ? '自動'
     : v < 60

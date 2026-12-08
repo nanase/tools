@@ -307,7 +307,7 @@ export interface SkyGeo {
   h: number;
 }
 /** 太陽ありの図で月を置く距離（地球の半径の倍数）。図に収めるため縮める */
-export const MOON_D_SUN = 3.3;
+const MOON_D_SUN = 3.3;
 
 export function drawSky(c: HTMLCanvasElement, f: SkyFig): SkyGeo | null {
   const s = surface(c);

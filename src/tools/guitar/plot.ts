@@ -10,12 +10,12 @@ import { admittance, type Body, C, cabs, pressure } from './body';
 export const BH = 6 * DV;
 const F0 = 50,
   F1 = 5000;
-export const LX = (f: number): number => (Math.log10(f / F0) / Math.log10(F1 / F0)) * SW;
+const LX = (f: number): number => (Math.log10(f / F0) / Math.log10(F1 / F0)) * SW;
 export const fAtX = (x: number): number => F0 * (F1 / F0) ** (x / SW);
 /** 縦軸の上端 [dB] と 1 div あたり [dB]: CH1 アドミタンス（dB re 1 s/kg）、CH2 音圧（dB re 1 Pa/N） */
 export const Y1_TOP = -10,
-  Y2_TOP = 10,
-  DB_DIV = 10;
+  Y2_TOP = 10;
+const DB_DIV = 10;
 
 /** 目盛り（ビルド時に使う） */
 export function bodyGrid(): string {
@@ -129,8 +129,8 @@ export function wavePlot(y: Float32Array, fs: number, span: number): WavePlot {
 }
 
 /** スペクトラムの縦軸: 上端 0 dB（1 Pa）、30 dB/div（下端 −120 dB） */
-export const SP_DIV = 30;
-export const spY = (db: number): number => Math.max(-4, Math.min(OH + 4, (-db / SP_DIV) * DV));
+const SP_DIV = 30;
+const spY = (db: number): number => Math.max(-4, Math.min(OH + 4, (-db / SP_DIV) * DV));
 
 /** スペクトラム（パワー P の 0〜N/2 bin、横軸 0〜fmax） */
 export function specPlot(P: Float32Array, fs: number, N: number, fmax: number): { d: string; axes: string } {

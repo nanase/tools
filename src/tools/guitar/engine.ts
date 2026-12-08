@@ -90,14 +90,14 @@ const VIB_IN = 0.25,
 const BEND_S = 0.012;
 
 /** 撥弦をやめた弦のモードを消す時定数 [s]（新しく弾いたとき・指を離したとき） */
-export const FADE_S = 0.01,
+const FADE_S = 0.01,
   DAMP_S = 0.06;
 /** 離す前に駒にかかっていた力を、ゆっくり抜く時定数 [s]（胴の静かなたわみ。音にはならない） */
 const PRE_S = 0.3;
 /** 消すモードの大きさ [N] */
 const FLOOR = 1e-7;
 /** 1 Pa を出力の 1 とする */
-export const P_REF = 1;
+const P_REF = 1;
 
 class Voice {
   si: number;

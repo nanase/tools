@@ -63,7 +63,7 @@ const mix = (a: string, b: string, u: number): string => {
 };
 
 /** canvas の大きさを CSS の幅と決めた高さ [px] に合わせる（高さは data-h に覚え、height 属性は画素数に使う） */
-export function sizeCanvas(cv: HTMLCanvasElement, h: number): [CanvasRenderingContext2D, number, number] {
+function sizeCanvas(cv: HTMLCanvasElement, h: number): [CanvasRenderingContext2D, number, number] {
   const dpr = devicePixelRatio || 1,
     w = cv.clientWidth,
     W = Math.max(1, Math.round(w * dpr)),
@@ -200,7 +200,7 @@ const NC = 24;
 const DEAD_DOT = 1,
   DEAD_ALPHA = 0.5;
 /** 今届いている所とみなす幅 [s] */
-export const NOW = 0.06;
+const NOW = 0.06;
 /** 光った瞬間の明るさが消えるまで [s]（放電の間隔より短く、1 回ずつ瞬いて見える長さ） */
 const FLASH = 0.08;
 

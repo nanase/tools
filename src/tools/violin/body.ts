@@ -12,7 +12,7 @@
 import { gaussEps12, mulberry32 } from '@lib/num/rng';
 
 /** 空気: 密度 [kg/m³]・音速 [m/s] */
-export const AIR = { rho: 1.2, c: 343 } as const;
+const AIR = { rho: 1.2, c: 343 } as const;
 /** 音圧を求める距離 [m]（Bissinger の測定の球面の半径） */
 export const R_MIC = 1.2;
 

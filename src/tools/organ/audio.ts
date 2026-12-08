@@ -19,7 +19,7 @@ const IDLE_MS = 60000;
  * サンプリング周波数 [Hz]。調律の表（tuned.ts）を作った値に固定する（出力の装置と違えばブラウザが変換する）。
  * 管の鳴る高さは導波管の離散化に少しよるので、ほかの値では表のとおりに合わない
  */
-export const FS = 48000;
+const FS = 48000;
 
 /** AudioContext を作る（サンプリング周波数を指定できないブラウザでは装置の値で） */
 function newContext(): AudioContext {

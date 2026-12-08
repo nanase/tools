@@ -2,9 +2,9 @@
 import { type Code, decode, FIELDS, type Field, PA1, PA2 } from './code';
 
 export const MDOT = '<mo>&#x22C5;</mo>',
-  XOR = '<mo>&#x2295;</mo>',
   /** 見えない掛け算 */
   IT = '<mo>&#x2062;</mo>';
+const XOR = '<mo>&#x2295;</mo>';
 export const bN = (n: number) => `<msub><mi>b</mi><mn>${n}</mn></msub>`;
 export const sec = '<mspace width="0.17em"/><mi mathvariant="normal">s</mi>';
 export const sub = (a: string, b: string) => `<msub><mi>${a}</mi><mi mathvariant="normal">${b}</mi></msub>`;

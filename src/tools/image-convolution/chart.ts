@@ -7,8 +7,8 @@
 import { gaussOneMinus, mulberry32 as rng } from '@lib/num/rng';
 
 const T = 64;
-export const CHART_W = 4 * T;
-export const CHART_H = 3 * T;
+const CHART_W = 4 * T;
+const CHART_H = 3 * T;
 /** 区画の幅。文字の区画（左下）は呼び出し側が TILE × TILE の明るさを渡す */
 export const TILE = T;
 
