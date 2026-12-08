@@ -4,7 +4,7 @@
 
 import { jdOfDate, jdToCal } from '@lib/astro/time';
 import type { Vec3 } from '@lib/astro/vec';
-import { nowDate, perfNow } from '@lib/num/clock';
+import { nowDate } from '@lib/num/clock';
 import { initToolPage } from '@lib/page/tool-page';
 import { grsL2, MAPS } from '@lib/planet/bodies/jupiter/grs';
 import { w2 } from '@lib/planet/bodies/jupiter/model';
@@ -16,6 +16,7 @@ import { Choice } from '@lib/ui/choice';
 import { DatePicker } from '@lib/ui/date-picker';
 import { addMonths, dateTimeToJd, toDateTime } from '@lib/ui/date-picker-core';
 import { $, $$ } from '@lib/ui/dom';
+import { frameLoop } from '@lib/ui/frame-loop';
 import { RM } from '@lib/ui/motion';
 import { cssVars, onThemeChange } from '@lib/ui/theme';
 import {
@@ -573,10 +574,8 @@ function render(): void {
   drawTop();
   drawSize();
 }
-let last = perfNow();
-function frame(now: number): void {
-  const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
-  last = now;
+const frames = frameLoop(frame, { maxDt: 0.1, from: 'created', noNegative: true });
+function frame(dt: number): void {
   if (play) {
     jd += dt * Number(sp$.value);
     if (jd >= JD_MAX) {
@@ -589,7 +588,6 @@ function frame(now: number): void {
     dirty = false;
     render();
   }
-  requestAnimationFrame(frame);
 }
 
 readColors();
@@ -601,4 +599,4 @@ onThemeChange(recolor);
 new ResizeObserver(() => (dirty = true)).observe(grid);
 nearText(sel$.value);
 syncPlay();
-requestAnimationFrame(frame);
+frames.start();

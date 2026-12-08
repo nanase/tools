@@ -8,6 +8,7 @@ import { COL, drawOverview, readCols, trigger } from '@lib/gfx/wave-canvas';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
+import { frameLoop } from '@lib/ui/frame-loop';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
 import { reserveHeight } from '@lib/ui/reserve';
@@ -461,11 +462,8 @@ new ResizeObserver(() => {
   dirty = true;
   overview = true;
 }).observe(root);
-let last = 0,
-  lastPos = -1;
-function loop(now: number): void {
-  const dt = Math.min(0.1, (now - last) / 1000);
-  last = now;
+let lastPos = -1;
+function loop(dt: number, now: number): void {
   drawHow(now, dt);
   const d = deck.dur,
     t = deck.pos();
@@ -486,7 +484,6 @@ function loop(now: number): void {
   wv.setAttribute('aria-valuenow', t.toFixed(2));
   cvA.setAttribute('aria-valuemax', d.toFixed(2));
   cvA.setAttribute('aria-valuenow', t.toFixed(2));
-  requestAnimationFrame(loop);
 }
 readCols(root);
 syncTab();
@@ -497,4 +494,4 @@ queueMicrotask(() => {
   show();
   run();
 });
-requestAnimationFrame(loop);
+frameLoop(loop, { maxDt: 0.1, from: 'origin' }).start();

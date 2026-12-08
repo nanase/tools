@@ -1,9 +1,9 @@
 /** 555 ページの入口: 回路の選択 → 入力 → 時間を進める計算 → 波形・回路図の動き・計算結果・代入式 */
-import { perfNow } from '@lib/num/clock';
 import { fmt, fmtR, mqty, ro } from '@lib/num/format';
 import { store, stored } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { $, $$ } from '@lib/ui/dom';
+import { frameLoop } from '@lib/ui/frame-loop';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
 import { mapper, nice, ScopeView, SW } from '@lib/ui/scope';
@@ -517,11 +517,9 @@ function ledBright(win: number, inv: boolean): number {
 }
 
 /* ---------- フレーム ---------- */
-let last = perfNow(),
-  resT = 0;
-function frame(now: number): void {
-  const dt = Math.min(0.05, (now - last) / 1000);
-  last = now;
+const frames = frameLoop(frame, { maxDt: 0.05, from: 'created' });
+let resT = 0;
+function frame(dt: number): void {
   const c = CIR[cid],
     tm = c.timing(v);
   const ref = c.kind === 'osc' ? tm.T : c.kind === 'mono' ? tm.tp : undefined;
@@ -558,9 +556,8 @@ function frame(now: number): void {
     resT = 0;
     showResults();
   }
-  requestAnimationFrame(frame);
 }
 
 setCircuit(cid, true);
 ready = true;
-requestAnimationFrame(frame);
+frames.start();

@@ -8,11 +8,11 @@ import { VOL as ENGINE_VOL } from '@lib/acoustics/engine/params';
 import type { MufflerId } from '@lib/acoustics/engine/spec';
 import { activates } from '@lib/audio/gesture';
 import { handheld } from '@lib/audio/pause';
-import { perfNow } from '@lib/num/clock';
 import { store, stored } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$, esc } from '@lib/ui/dom';
+import { frameLoop } from '@lib/ui/frame-loop';
 import { initFullscreen } from '@lib/ui/fullscreen';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
@@ -545,10 +545,8 @@ function showStage(sc: { rec: Rec; map: StageMap }, f: Snap): void {
   for (const b of $$<HTMLButtonElement>('button[data-i]', list))
     b.setAttribute('aria-current', String(Number(b.dataset.i) === i));
 }
-let last = perfNow();
-function frame(now: number): void {
-  const dt = Math.min(0.05, (now - last) / 1000);
-  last = now;
+const frames = frameLoop(frame, { maxDt: 0.05, from: 'created' });
+function frame(dt: number, now: number): void {
   const sc = sceneOf(S.scene),
     { rec } = sc;
   if (S.src === 'live') {
@@ -609,7 +607,6 @@ function frame(now: number): void {
     pp.title = l;
     pp.setAttribute('aria-label', l);
   }
-  requestAnimationFrame(frame);
 }
 
 /* ---------- 一時停止 ---------- */
@@ -758,4 +755,4 @@ onThemeChange(recolor);
 buildScene();
 /* 前に場面の枠を開いたまま離れたときは、場面の表示で開く */
 if (scnOpen()) toScene();
-requestAnimationFrame(frame);
+frames.start();

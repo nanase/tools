@@ -3,10 +3,11 @@
  * 早送りは港の潮位のグラフの期間（1 日・1 週間・1 か月）に合わせた速さで日時を進める。グラフを押すとその時刻へ移る
  */
 
-import { epochNow, perfNow } from '@lib/num/clock';
+import { epochNow } from '@lib/num/clock';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $ } from '@lib/ui/dom';
+import { frameLoop } from '@lib/ui/frame-loop';
 import { RM } from '@lib/ui/motion';
 import { onThemeChange } from '@lib/ui/theme';
 import { drawGraph, drawSky, drawToday, type GraphFig, loadTex, readCols, type SkyGeo, type Span } from './fig';
@@ -296,15 +297,12 @@ function draw(): void {
   }
 }
 
-let last = perfNow();
-function tick(now: number): void {
-  const dt = Math.min(0.1, (now - last) / 1000);
-  last = now;
+const frames = frameLoop(tick, { maxDt: 0.1, from: 'created' });
+function tick(dt: number): void {
   if (S.run && !drag && !gDrag) S.t += dt * SPEED[S.span] * HOUR;
   S.sE += ((S.sun || S.arrows === 'diff' ? 1 : 0) - S.sE) * Math.min(1, dt * 4);
   stepSea();
   draw();
-  requestAnimationFrame(tick);
 }
 
 /* ---------- テーマと大きさ ---------- */
@@ -326,4 +324,4 @@ loadTex('earth', `${import.meta.env.BASE_URL}tide/earth.jpg`, () => undefined);
 loadTex('moon', `${import.meta.env.BASE_URL}moon/color8.jpg`, () => undefined);
 /* 開いたときに海が膨らんだ所から始める */
 for (let i = 0; i < 60; i++) stepSea();
-requestAnimationFrame(tick);
+frames.start();

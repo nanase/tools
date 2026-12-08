@@ -3,11 +3,11 @@
  * → 線路の図・位置と速度の楕円・位置の分布・誤差の時間波形・計算結果
  */
 
-import { perfNow } from '@lib/num/clock';
 import { fmtR, plain, ro } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
+import { frameLoop } from '@lib/ui/frame-loop';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
 import { errSvg, gaussSvg, phaseSvg, step125, trackSvg } from './fig';
@@ -242,15 +242,11 @@ function subst(): void {
 
 /* ---------- 動かす ---------- */
 let running = false,
-  raf = 0,
-  last = 0,
   acc = 0,
   lastOut = 0;
-function loop(now: number): void {
-  raf = 0;
-  if (!tr) return;
-  const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
-  last = now;
+const frames = frameLoop(loop, { maxDt: 0.1, noNegative: true });
+function loop(dt: number, now: number): boolean {
+  if (!tr) return false;
   let stepped = false;
   if (running) {
     acc += dt * Number(spdCh.value);
@@ -277,12 +273,7 @@ function loop(now: number): void {
     lastOut = now;
     outputs();
   }
-  if (running || moving) raf = requestAnimationFrame(loop);
-}
-function kick(): void {
-  if (raf) return;
-  last = perfNow();
-  raf = requestAnimationFrame(loop);
+  return running || moving;
 }
 function setRun(on: boolean): void {
   running = on;
@@ -292,7 +283,7 @@ function setRun(on: boolean): void {
   pp.title = on ? '一時停止' : '再生';
   pp.setAttribute('aria-label', on ? '一時停止' : '再生');
   outputs();
-  kick();
+  frames.kick();
 }
 function restart(n: number): void {
   if (!tr) return;
@@ -314,7 +305,7 @@ $('#k-step').addEventListener('click', () => {
   txt('#k-live', PH_TEXT[tr.phase]);
   draw();
   outputs();
-  kick();
+  frames.kick();
 });
 
 /* ---------- 起動 ---------- */

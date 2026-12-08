@@ -10,6 +10,7 @@ import { minus } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
+import { frameLoop } from '@lib/ui/frame-loop';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
 import { onThemeChange } from '@lib/ui/theme';
@@ -595,10 +596,7 @@ new ResizeObserver(() => {
   overview = true;
   storyDirty = true;
 }).observe(root);
-let last = 0;
-function loop(now: number): void {
-  const dt = Math.min(0.1, (now - last) / 1000);
-  last = now;
+function loop(dt: number): void {
   drawHow(dt);
   if (deck.playing || figDirty) {
     figDirty = false;
@@ -616,7 +614,6 @@ function loop(now: number): void {
   txt('#ls-tm', `${t.toFixed(2)} / ${d.toFixed(2)} s`);
   wv.setAttribute('aria-valuemax', d.toFixed(2));
   wv.setAttribute('aria-valuenow', t.toFixed(2));
-  requestAnimationFrame(loop);
 }
 readCols(root);
 tab.dataset.src = S.kind;
@@ -626,4 +623,4 @@ queueMicrotask(() => {
   setSource();
   show();
 });
-requestAnimationFrame(loop);
+frameLoop(loop, { maxDt: 0.1, from: 'origin' }).start();

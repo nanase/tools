@@ -8,6 +8,7 @@ import { store, stored } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$, esc } from '@lib/ui/dom';
+import { frameLoop } from '@lib/ui/frame-loop';
 import { cssVars } from '@lib/ui/theme';
 import { mountMech } from './mech';
 import {
@@ -529,7 +530,7 @@ ovCv.addEventListener('pointerdown', (e) => {
 /* ---------- 倍率のバー ---------- */
 const trk = $('#tp-trk'),
   pp = $<HTMLButtonElement>('#tp-pp');
-const bar = { playing: false, dir: 1, last: 0, raf: 0 };
+const bar = { playing: false, dir: 1 };
 function barRefresh(): void {
   const p = ((Math.log2(S.s) + 3) / 6) * 100,
     img = imgOf(S.img),
@@ -548,14 +549,13 @@ function barStop(): void {
   pp.classList.remove('on');
   pp.title = '倍率を再生';
   pp.setAttribute('aria-label', '倍率を再生');
-  cancelAnimationFrame(bar.raf);
+  barFrames.cancel();
   store('rz-s', S.s);
   schedule();
 }
-function barStep(ms: number): void {
-  if (!bar.playing) return;
-  const dt = Math.min(0.1, (ms - bar.last) / 1000);
-  bar.last = ms;
+const barFrames = frameLoop(barStep, { maxDt: 0.1 });
+function barStep(dt: number): boolean {
+  if (!bar.playing) return false;
   let u = Math.log2(S.s) + bar.dir * dt * SWEEP;
   if (u >= 3) {
     u = 3;
@@ -567,7 +567,7 @@ function barStep(ms: number): void {
   }
   S.s = 2 ** u;
   schedule();
-  bar.raf = requestAnimationFrame(barStep);
+  return true;
 }
 pp.addEventListener('click', () => {
   if (bar.playing) {
@@ -579,10 +579,9 @@ pp.addEventListener('click', () => {
   pp.classList.add('on');
   pp.title = '一時停止';
   pp.setAttribute('aria-label', '一時停止');
-  bar.last = perfNow();
   if (S.s >= MAX_S) bar.dir = -1;
   if (S.s <= MIN_S) bar.dir = 1;
-  bar.raf = requestAnimationFrame(barStep);
+  barFrames.kick();
 });
 $('#tp-home').addEventListener('click', () => {
   if (bar.playing) barStop();

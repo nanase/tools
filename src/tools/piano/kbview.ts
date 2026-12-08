@@ -9,6 +9,7 @@
 import { KEY_HI, KEY_LO } from '@lib/acoustics/piano/strings';
 import { isBlack } from '@lib/music/note';
 import { perfNow } from '@lib/num/clock';
+import { frameLoop } from '@lib/ui/frame-loop';
 import { cssVars, onThemeChange } from '@lib/ui/theme';
 import { FIG_KY, FIG_W, type KbView, keyMid, type StringVel } from './keys';
 
@@ -172,8 +173,7 @@ export class KbCanvas {
   private readonly oc: CanvasRenderingContext2D;
   private col: Colors | null = null;
   private colAt = 0;
-  private raf = 0;
-  private last = 0;
+  private readonly frames = frameLoop((dt) => this.frame(dt), { maxDt: 0.25, noNegative: true });
   private acc = 0;
   /** 履歴に何か残っている間の秒（流しきったら、次に鳴るまで描き直さない） */
   private live = 0;
@@ -197,8 +197,7 @@ export class KbCanvas {
     this.mode = m;
     this.cv.hidden = m === 'str';
     if (m === 'str') {
-      cancelAnimationFrame(this.raf);
-      this.raf = 0;
+      this.frames.cancel();
       return;
     }
     this.painted = false;
@@ -251,20 +250,14 @@ export class KbCanvas {
   }
 
   private kick(): void {
-    if (!this.raf && this.mode !== 'str') {
-      this.last = perfNow();
-      this.raf = requestAnimationFrame((t) => this.frame(t));
-    }
+    if (this.mode !== 'str') this.frames.kick();
   }
 
-  private frame(t: number): void {
-    this.raf = 0;
-    if (this.mode === 'str') return;
-    const dt = Math.min(0.25, Math.max(0, (t - this.last) / 1000));
-    this.last = t;
+  private frame(dt: number): boolean {
+    if (this.mode === 'str') return false;
     if (this.mode === 'vib') this.vib(dt);
     else this.rollFrame();
-    this.raf = requestAnimationFrame((x) => this.frame(x));
+    return true;
   }
 
   /* ---------- 弦の振動 ---------- */

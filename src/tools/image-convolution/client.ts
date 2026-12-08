@@ -7,6 +7,7 @@
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
+import { frameLoop } from '@lib/ui/frame-loop';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
 import { TILE, testChart } from './chart';
@@ -842,11 +843,8 @@ cv.addEventListener('pointermove', (e) => {
 });
 
 /* ---------- 走査 ---------- */
-let last = 0,
-  carry = 0;
-function tick(ts: number): void {
-  const dt = last ? Math.min(0.05, (ts - last) / 1000) : 0;
-  last = ts;
+let carry = 0;
+function tick(dt: number): void {
   if (S.play) {
     carry += dt * (SPEEDS.find((s) => s[0] === spdCh.value)?.[2] ?? 900);
     const n = Math.floor(carry);
@@ -858,7 +856,6 @@ function tick(ts: number): void {
       render();
     }
   }
-  requestAnimationFrame(tick);
 }
 let rsz = 0,
   rw = 0;
@@ -879,7 +876,7 @@ new ResizeObserver(([e]) => {
 useSrc();
 ready = true;
 recompute(true);
-requestAnimationFrame(tick);
+frameLoop(tick, { maxDt: 0.05 }).start();
 loadImage(`${BASE}image-convolution/moon.jpg`, (im) => {
   SRCIMG.moon = cover(im);
   if (S.src === 'moon') {

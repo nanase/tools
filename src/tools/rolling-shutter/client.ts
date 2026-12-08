@@ -7,6 +7,7 @@ import { storeToggle } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
+import { frameLoop } from '@lib/ui/frame-loop';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
 import { fastest, flicker, type Inputs, metrics, type Subject, T_RANGE } from './motion';
@@ -35,8 +36,7 @@ const S = {
   play: !RM.matches,
 };
 let V = {} as Record<Key, number>;
-let raf = 0;
-let last = 0;
+const frames = frameLoop(frame, { maxDt: 0.1 });
 let visible = true;
 
 /* ---------- 入力 ---------- */
@@ -203,12 +203,9 @@ function showMetrics(): void {
 
 /* ---------- 再生 ---------- */
 function later(): void {
-  if (!raf) raf = requestAnimationFrame(frame);
+  frames.start();
 }
-function frame(ts: number): void {
-  raf = 0;
-  const dt = last ? Math.min(0.1, (ts - last) / 1000) : 0;
-  last = ts;
+function frame(dt: number): boolean {
   const p = inputs();
   const run = S.play && visible && !document.hidden && !waiting;
   if (run) {
@@ -218,10 +215,10 @@ function frame(ts: number): void {
       S.phase = 0;
       next();
     }
-  } else last = 0;
+  } else frames.reset();
   showMetrics();
   draw();
-  if (run) later();
+  return run;
 }
 /** 次のコマへ進める。題材の時刻を入力で決める題材は、その入力を進めて範囲の端で頭へ戻す */
 function next(): void {
@@ -241,7 +238,7 @@ function setPlay(on: boolean): void {
   pp.classList.toggle('on', on);
   pp.setAttribute('aria-label', on ? '走査の停止' : '走査の再生');
   if (on && S.phase >= 1) S.phase = 0;
-  last = 0;
+  frames.reset();
   later();
 }
 pp.addEventListener('click', () => setPlay(!S.play));

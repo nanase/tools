@@ -9,6 +9,7 @@ import { storeToggle } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
+import { frameLoop } from '@lib/ui/frame-loop';
 import { ParamGroup } from '@lib/ui/param';
 import { bindFig, type Fig, type FigVals, type Lit } from './fig';
 import { type Cpu, chip, DEF_PROG, dec, type Exec, HLT, makeCpu, PROG, romOf, type Snap, snap, step } from './model';
@@ -182,10 +183,8 @@ function setPlay(on: boolean): void {
 }
 
 /* ---------- 毎フレーム ---------- */
-let last = 0;
-function loop(t: number): void {
-  const dt = Math.min(100, t - (last || t));
-  last = t;
+const frames = frameLoop(loop, { maxDt: 100, unit: 'ms' });
+function loop(dt: number): void {
   if (R.playing || R.one) {
     if (R.e && R.f < 1) advance(Math.min(1, R.f + dt / SPEED[speed]));
     else if (R.e?.d.k === 'hlt' && R.playing) setPlay(false);
@@ -193,7 +192,6 @@ function loop(t: number): void {
     else R.one = false;
   }
   draw();
-  requestAnimationFrame(loop);
 }
 
 /* ---------- 操作 ---------- */
@@ -321,5 +319,5 @@ queueMicrotask(() => {
   booted = true;
   audio.vol(pg.values().vol);
   draw();
-  requestAnimationFrame(loop);
+  frames.start();
 });

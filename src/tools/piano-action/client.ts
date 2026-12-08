@@ -18,6 +18,7 @@ import { store, stored } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$, esc } from '@lib/ui/dom';
+import { frameLoop } from '@lib/ui/frame-loop';
 import { ParamGroup } from '@lib/ui/param';
 import { reserveHeight } from '@lib/ui/reserve';
 import { ActionFig, DAMPER_N, damperLift, PART_TIP, type PartTip, type Ripple, thumbSvg } from './fig';
@@ -508,17 +509,11 @@ awrap.addEventListener('pointerdown', (e) => {
 });
 
 /* ---------- 再生 ---------- */
-let raf = 0,
-  prevNow = 0,
-  /** 直前に描いた時刻 [s]（音を鳴らす区間の始まり。飛んだあとは null） */
-  last: number | null = null;
-function loop(): void {
-  cancelAnimationFrame(raf);
-  prevNow = perfNow();
-  const tick = (now: number) => {
-    if (!S.playing || !run) return;
-    const dt = Math.min(0.05, (now - prevNow) / 1000);
-    prevNow = now;
+/** 直前に描いた時刻 [s]（音を鳴らす区間の始まり。飛んだあとは null） */
+let last: number | null = null;
+const playFrames = frameLoop(
+  (dt) => {
+    if (!S.playing || !run) return false;
     const s = L[S.k],
       len = s.t1 - s.t0;
     const secs = spdCh.value === 'auto' ? Math.max(1.5, Math.min(4, len * 50)) : len * Number(spdCh.value);
@@ -535,16 +530,20 @@ function loop(): void {
         sound(s.t1);
         draw();
         setPlaying(false);
-        return;
+        return false;
       }
     }
     S.u = u;
     const cur = L[S.k];
     sound(cur.t0 + (cur.t1 - cur.t0) * u);
     draw();
-    raf = requestAnimationFrame(tick);
-  };
-  raf = requestAnimationFrame(tick);
+    return true;
+  },
+  { maxDt: 0.05 },
+);
+function loop(): void {
+  playFrames.cancel();
+  playFrames.kick();
 }
 
 /* ---------- 音 ---------- */
@@ -673,8 +672,24 @@ function lightKey(): void {
 let live: LiveAction | null = null,
   /** 弾いている間に届いた計算の結果 */
   queued: Run | null = null,
-  liveRaf = 0,
   lastLift = 0;
+/* 弾いている間のコマ。live がなくなれば止まる */
+const liveFrames = frameLoop(
+  (dt) => {
+    const a = live;
+    if (!a) return false;
+    /* 1 コマの計算は 10 ms まで。重い端末では実時間より遅く動く */
+    a.advance(dt / Number(keySpd.value), perfNow() + 10);
+    if (a.done) {
+      endLive(a);
+      return false;
+    }
+    /* 押したまま落ち着いて波紋もなければ、描き直さない */
+    if (!a.held || rips.length) drawLive();
+    return true;
+  },
+  { maxDt: 0.05, noNegative: true },
+);
 function pressKey(n: number): void {
   if (!run) return;
   if (S.playing) setPlaying(false);
@@ -706,23 +721,8 @@ function startLive(base: Run): void {
   txt('#tp-t', '');
   $('#tp-fill').style.width = '0';
   $('#tp-th').style.left = '0';
-  cancelAnimationFrame(liveRaf);
-  let prev = perfNow();
-  const tick = (now: number) => {
-    if (live !== a) return;
-    const dt = Math.max(0, Math.min(0.05, (now - prev) / 1000));
-    prev = now;
-    /* 1 コマの計算は 10 ms まで。重い端末では実時間より遅く動く */
-    a.advance(dt / Number(keySpd.value), perfNow() + 10);
-    if (a.done) {
-      endLive(a);
-      return;
-    }
-    /* 押したまま落ち着いて波紋もなければ、描き直さない */
-    if (!a.held || rips.length) drawLive();
-    liveRaf = requestAnimationFrame(tick);
-  };
-  liveRaf = requestAnimationFrame(tick);
+  liveFrames.cancel();
+  liveFrames.kick();
 }
 function drawLive(): void {
   const a = live;
@@ -751,7 +751,7 @@ function endLive(a: LiveAction): void {
 /** 弾いている途中で打ち切る */
 function stopLive(): void {
   if (!live) return;
-  cancelAnimationFrame(liveRaf);
+  liveFrames.cancel();
   live = null;
   queued = null;
   lightKey();

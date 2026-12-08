@@ -8,6 +8,7 @@ import { autoPause, handheld } from '@lib/audio/pause';
 import { nowDate, perfNow } from '@lib/num/clock';
 import { initToolPage } from '@lib/page/tool-page';
 import { $ } from '@lib/ui/dom';
+import { frameLoop } from '@lib/ui/frame-loop';
 import { ParamGroup } from '@lib/ui/param';
 import { StageAudio } from './audio';
 import { AUDIBLE_HZ, audible, FigView } from './fig';
@@ -111,16 +112,13 @@ autoPause(
 );
 
 /* ---------- 時計を進める ---------- */
-let last = perfNow();
-function tick(now: number): void {
-  const dt = Math.max(0, (now - last) / 1000);
-  last = now;
+const frames = frameLoop(tick, { maxDt: Number.POSITIVE_INFINITY, from: 'created', noNegative: true });
+function tick(dt: number, now: number): void {
   const t0 = st.t;
   st.t = wrapDay(st.t + dt * F32 * st.sp);
   /* 隠れていた間の音は鳴らさない */
   if (snd.on.size) snd.sync(dt < 0.25 ? t0 : st.t, st.t, st.sp);
   view.paint(st.t, now);
-  requestAnimationFrame(tick);
 }
 
 new ResizeObserver(() => {
@@ -130,5 +128,5 @@ new ResizeObserver(() => {
 queueMicrotask(() => {
   booted = true;
   build();
-  requestAnimationFrame(tick);
+  frames.start();
 });

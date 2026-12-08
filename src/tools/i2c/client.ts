@@ -7,6 +7,7 @@ import { forget, store, stored } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
+import { frameLoop } from '@lib/ui/frame-loop';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
 import { onThemeChange } from '@lib/ui/theme';
@@ -269,10 +270,7 @@ new ResizeObserver(() => {
   S.dirty = true;
 }).observe(root);
 
-let last = 0;
-function loop(now: number): void {
-  const dt = last ? Math.min(0.1, (now - last) / 1000) : 0;
-  last = now;
+function loop(dt: number): void {
   const s = S.sim;
   if (s) {
     if (S.playing) {
@@ -293,9 +291,8 @@ function loop(now: number): void {
       draw(s);
     }
   }
-  requestAnimationFrame(loop);
 }
 recolor();
 syncPlay();
 recompute();
-requestAnimationFrame(loop);
+frameLoop(loop, { maxDt: 0.1 }).start();

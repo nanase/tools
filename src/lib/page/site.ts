@@ -2,8 +2,8 @@
  * 全ページ共通の動き: 配色、ツールメニュー、上部バーのページ名。
  * 各ページの入口スクリプトから initSite() を 1 度だけ呼ぶ
  */
-import { perfNow } from '../num/clock';
 import { $, $$, foldKey } from '../ui/dom';
+import { frameLoop } from '../ui/frame-loop';
 import { FADE_IN, FADE_OUT, fx, POP_IN, POP_OUT, RM } from '../ui/motion';
 import { wavePath } from './logo';
 
@@ -272,12 +272,8 @@ function initLogo(): void {
   /* u は倍率の対数 */
   let on = false,
     th = 0,
-    u = 0,
-    raf = 0,
-    last = 0;
-  const step = (t: number) => {
-    const dt = Math.min((t - last) / 1000, 0.1);
-    last = t;
+    u = 0;
+  const step = (dt: number): boolean => {
     if (on) {
       th += W * dt;
       u = -A * Math.sin(th);
@@ -286,17 +282,15 @@ function initLogo(): void {
       if (Math.abs(u) < 1e-3) u = 0;
     }
     wave.setAttribute('d', wavePath(Math.exp(u)));
-    raf = on || u ? requestAnimationFrame(step) : 0;
+    return on || u !== 0;
   };
+  const frames = frameLoop(step, { maxDt: 0.1 });
   const hover = (v: boolean) => (e: PointerEvent) => {
     if (e.pointerType !== 'mouse' || RM.matches) return;
     on = v;
     /* 戻る途中で乗せ直したら、その倍率から続ける */
     if (on) th = Math.asin(-u / A);
-    if (!raf) {
-      last = perfNow();
-      raf = requestAnimationFrame(step);
-    }
+    frames.kick();
   };
   brand.addEventListener('pointerenter', hover(true));
   brand.addEventListener('pointerleave', hover(false));

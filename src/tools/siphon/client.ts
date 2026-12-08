@@ -6,6 +6,7 @@
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
+import { frameLoop } from '@lib/ui/frame-loop';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
 import { reserveHeight } from '@lib/ui/reserve';
@@ -275,20 +276,16 @@ const recolor = () => {
 onThemeChange(recolor);
 addEventListener('resize', thumbs);
 
-let last = 0;
-function loop(now: number): void {
-  const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
-  last = now;
+function loop(dt: number): void {
   if (st.run && dt > 0) {
     st.phase += dt * 2.5;
     run(st.S, st.sc, dt * (st.speed[st.sc.id] ?? st.sc.speed));
   }
   draw();
-  requestAnimationFrame(loop);
 }
 recolor();
 st.v = params.values();
 booted = true;
 select(ex.value || SCENES[0].id);
 syncRun();
-requestAnimationFrame(loop);
+frameLoop(loop, { maxDt: 0.05 }).start();

@@ -7,6 +7,7 @@ import { perfNow } from '@lib/num/clock';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
+import { frameLoop } from '@lib/ui/frame-loop';
 import { initFullscreen } from '@lib/ui/fullscreen';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
@@ -42,7 +43,6 @@ let run: Run | null = null,
   playing = false,
   rate = 1,
   dirty = true,
-  lastTs = 0,
   t0 = 0,
   timer = 0,
   ready = false,
@@ -437,9 +437,8 @@ function showOut(): void {
   O.es.textContent = `広島型原爆の約 ${sci(pl.E / 6.3e13)} 倍`;
 }
 
-function frame(ts: number): void {
-  const dt = Math.min(100, ts - lastTs);
-  lastTs = ts;
+const anim = frameLoop(frame, { maxDt: 100, unit: 'ms', from: 'origin' });
+function frame(dt: number): void {
   if (playing) {
     const n = nFrames();
     if (fi >= n - 1) {
@@ -451,7 +450,6 @@ function frame(ts: number): void {
     dirty = false;
     paint();
   }
-  requestAnimationFrame(frame);
 }
 new ResizeObserver(() => {
   dirty = true;
@@ -466,7 +464,7 @@ queueMicrotask(() => {
   ready = true;
   syncPresets();
   start();
-  requestAnimationFrame(frame);
+  anim.start();
 });
 /* 全画面: 断面を画面いっぱいに。再生・工程・表示・衝突の条件は浮かぶ枠に */
 initFullscreen({

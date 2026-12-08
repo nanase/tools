@@ -11,6 +11,7 @@ import { forget, store, stored } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
+import { frameLoop } from '@lib/ui/frame-loop';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
 import { cssVars, onThemeChange } from '@lib/ui/theme';
@@ -196,11 +197,8 @@ const recolor = () => {
 };
 onThemeChange(recolor);
 
-let last = 0,
-  filled = false;
-function loop(now: number): void {
-  const dt = last ? Math.min(0.1, (now - last) / 1000) : 0;
-  last = now;
+let filled = false;
+function loop(dt: number, now: number): void {
   if (!filled) {
     /* 保存した設定を読んだあと（マイクロタスクのあと）に埋める */
     filled = true;
@@ -219,9 +217,8 @@ function loop(now: number): void {
   txt('#m-oct', octText(model.pos / 12));
   if (S.levels) drawLevels(cvLevels, model);
   if (S.ring) drawRing(cvRing, model, CHORDS[S.chord].s, name, surfaceColor);
-  requestAnimationFrame(loop);
 }
 recolor();
 syncUi();
 syncView();
-requestAnimationFrame(loop);
+frameLoop(loop, { maxDt: 0.1 }).start();

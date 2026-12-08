@@ -5,10 +5,10 @@
 
 import { onPick, pickAct } from '@lib/audio/gesture';
 import { autoPause } from '@lib/audio/pause';
-import { perfNow } from '@lib/num/clock';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $ } from '@lib/ui/dom';
+import { frameLoop } from '@lib/ui/frame-loop';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
 import { RoomAudio } from './audio';
@@ -312,18 +312,15 @@ function info(): void {
 }
 
 /* ---------- 動き ---------- */
-let last = perfNow(),
-  seen = true;
+let seen = true;
 new IntersectionObserver((es) => {
   seen = es.some((e) => e.isIntersecting);
 }).observe($('.tgrid'));
-function frame(now: number): void {
-  const dt = Math.min(0.1, (now - last) / 1000),
-    lp = tLoop(room);
-  last = now;
+const frames = frameLoop(frame, { maxDt: 0.1, from: 'created' });
+function frame(dt: number): void {
+  const lp = tLoop(room);
   if (!S.hold && S.run) S.t = (S.t + (dt * lp) / 4) % lp;
   if (seen) draw();
-  requestAnimationFrame(frame);
 }
 /** 動きを止める・再び動かす（止めても、なぞる・ドラッグはそのまま使える） */
 function setRun(on: boolean): void {
@@ -587,4 +584,4 @@ heightMax();
 changed();
 setRun(S.run);
 if (!S.run) S.t = 0.45 * tLoop(room);
-requestAnimationFrame(frame);
+frames.start();
