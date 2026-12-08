@@ -17,6 +17,7 @@ import { initFullscreen } from '@lib/ui/fullscreen';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
 import { reserveHeight } from '@lib/ui/reserve';
+import { onThemeChange } from '@lib/ui/theme';
 import {
   cfLabel,
   drawDrum,
@@ -752,8 +753,7 @@ document.addEventListener('visibilitychange', () => {
 const recolor = () => {
   C = readColors();
 };
-new MutationObserver(recolor).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolor);
+onThemeChange(recolor);
 
 buildScene();
 /* 前に場面の枠を開いたまま離れたときは、場面の表示で開く */

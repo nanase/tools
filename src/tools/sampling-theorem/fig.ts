@@ -3,6 +3,7 @@
  * 波形は入力の位相 0 から描き、幅は入力の周波数で決める（標本化周波数では変えない）。
  * スペクトルの横軸も入力で決め、標本化周波数を動かすと fs と複製だけが動く。fs の半分の線は描かない
  */
+import { cssVars } from '@lib/ui/theme';
 import { binHz, MUSIC_RATE, SPEC_N } from './music';
 import { AMP, copyName, fold, isMusic, judge, reconAt, type Sig, SW0, SW1, samplesAt, source } from './signal';
 
@@ -33,8 +34,7 @@ const COL: Col = {
   mono: 'monospace',
 };
 export function readCols(root: Element): void {
-  const c = getComputedStyle(root),
-    v = (k: string) => c.getPropertyValue(k).trim();
+  const v = cssVars(root);
   Object.assign(COL, {
     screen: v('--screen'),
     grid: v('--grid'),

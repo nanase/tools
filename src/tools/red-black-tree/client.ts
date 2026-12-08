@@ -18,6 +18,7 @@ import { $, $$ } from '@lib/ui/dom';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
 import { bindStepTransport, StepClock } from '@lib/ui/step-player';
+import { onThemeChange } from '@lib/ui/theme';
 import { type Cell, drawFig, hitAt, readColors, shapeOf } from './fig';
 import {
   type Avg,
@@ -611,8 +612,7 @@ const recolor = () => {
   readColors();
   clock.paint();
 };
-new MutationObserver(recolor).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolor);
+onThemeChange(recolor);
 new ResizeObserver(() => {
   snap = true;
   clock.paint();

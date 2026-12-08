@@ -3,8 +3,10 @@
  * 3 つの大きさのピアノを重ね、選んでいる大きさを太く描く。グラフの下に巻線と弦の本数の帯を置く。
  * 指した鍵の値は opt.cursor で知らせ、押すと opt.pick で選ぶ。色は枠の CSS 変数（--kb-w・--kb-b・--kb-cu など）
  */
+
 import { inharm, KEY_HI, KEY_LO, type KeyString } from '@lib/acoustics/piano/strings';
 import { isBlack } from '@lib/music/note';
+import { cssVars } from '@lib/ui/theme';
 import { keyRect } from './keys';
 
 export type SgKind = 'len' | 'ten' | 'dia' | 'b' | 'tun';
@@ -168,8 +170,7 @@ export class StrGraph {
     }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, this.w, this.h);
-    const cs = getComputedStyle(cv),
-      v = (n: string) => cs.getPropertyValue(n).trim(),
+    const v = cssVars(cv),
       cols = [v('--ch1'), v('--ch2'), v('--ink-3')],
       K = KINDS[this.kind],
       { y0, y1, by, ky, kh } = this.rows,

@@ -5,6 +5,7 @@
  * 一時停止すると今の時刻で止まり、次はそこから鳴らす。最初からのボタンで光る前へ戻す。
  * 放電路の形はメインスレッドでもすぐ作り、計算が届く前に灰で描く（図の大きさと地面・家・聞き手を先に出す）
  */
+
 import { AIR0, soundSpeed } from '@lib/audio/air';
 import { pickAct } from '@lib/audio/gesture';
 import { handheld } from '@lib/audio/pause';
@@ -12,6 +13,7 @@ import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $ } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
+import { onThemeChange } from '@lib/ui/theme';
 import { ThunderAudio } from './audio';
 import { type Branch, CH0, type ChannelSet, makeChannel, type Shape, shape, strikeCount } from './channel';
 import {
@@ -573,7 +575,6 @@ const repaint = () => {
   draw();
   drawSpec();
 };
-new MutationObserver(repaint).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', repaint);
+onThemeChange(repaint);
 
 request();

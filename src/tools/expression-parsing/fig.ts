@@ -3,6 +3,7 @@
  * 丸の木と動きは二分ヒープのページに合わせる。字句解析の工程だけ文字と字句の 2 段を描く。
  * 比較の枠は枠ごとのキャンバスに小さく描く
  */
+import { cssVars } from '@lib/ui/theme';
 import { type Frame, fmt, type LexFrame, type Node, type StackItem, SYM, type Trace } from './model';
 
 export type Stage = 'lex' | 'parse' | 'calc';
@@ -63,8 +64,7 @@ const C = {
   onDone: '',
 };
 export function readColors(): void {
-  const s = getComputedStyle(document.documentElement),
-    v = (k: string) => s.getPropertyValue(k).trim();
+  const v = cssVars();
   C.ink = v('--ink');
   C.ink2 = v('--ink-2');
   C.ink3 = v('--ink-3');

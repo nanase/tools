@@ -9,6 +9,7 @@ import { $, $$ } from '@lib/ui/dom';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
 import { reserveHeight } from '@lib/ui/reserve';
+import { onThemeChange } from '@lib/ui/theme';
 import { drawScene, drawTime, dur, len, qConv, readCols, status } from './fig';
 import type { Siphon } from './model';
 import { PARAMS } from './params';
@@ -271,8 +272,7 @@ const recolor = () => {
   readCols(root);
   thumbs();
 };
-new MutationObserver(recolor).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolor);
+onThemeChange(recolor);
 addEventListener('resize', thumbs);
 
 let last = 0;

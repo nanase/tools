@@ -1,7 +1,9 @@
 /**
  * 配線の発熱の図。基板の温度と電流密度、線を横から見た図、周りの空気、経路、温度のグラフ、断面と熱の行き先
  */
+
 import { random } from '@lib/num/rng';
+import { cssVars } from '@lib/ui/theme';
 import { BD } from './board';
 import { PATH_H } from './params';
 import { airField, type LinePlume, linePlume, type Outline, type Src } from './plume';
@@ -24,8 +26,7 @@ const COL = {
   sans: 'sans-serif',
 };
 export function readCols(root: Element): void {
-  const c = getComputedStyle(root),
-    v = (k: string) => c.getPropertyValue(k).trim();
+  const v = cssVars(root);
   Object.assign(COL, {
     ch1: v('--ch1'),
     ch2: v('--ch2'),

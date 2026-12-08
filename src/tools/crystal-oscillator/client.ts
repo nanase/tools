@@ -1,4 +1,5 @@
 /** 水晶発振回路のページの入口: 水晶の選択 → 入力 → 計算 → 回路図の動き・地点の札・波形・発振する範囲・計算結果・共振の鋭さ */
+
 import { perfNow } from '@lib/num/clock';
 import { fmt, fmtR, ro } from '@lib/num/format';
 import { store, stored } from '@lib/page/store';
@@ -8,6 +9,7 @@ import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
 import { posOf } from '@lib/ui/param-core';
 import { DV, nice, SW } from '@lib/ui/scope';
+import { onThemeChange } from '@lib/ui/theme';
 import { CRYSTALS, type Crystal, XT } from './crystals';
 import { drawMap, drawQ, type MapAxis, type MapInfo, mapPick, stateColors } from './fig';
 import { amp, MARGIN_OK, type Parts, type Probe, probe, type Result, STATE_NAME, solve, TAU, VDD } from './model';
@@ -598,8 +600,7 @@ const recolor = () => {
   drawQ($<HTMLCanvasElement>('#xo-q'), res);
   if (view === 'map') redrawMap();
 };
-new MutationObserver(recolor).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolor);
+onThemeChange(recolor);
 let rz = 0;
 new ResizeObserver(() => {
   cancelAnimationFrame(rz);

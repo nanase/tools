@@ -2,6 +2,7 @@
 
 import { minus } from '@lib/num/format';
 import { $ } from '@lib/ui/dom';
+import { cssVars } from '@lib/ui/theme';
 
 const NS = 'http://www.w3.org/2000/svg';
 /** SVG の要素を作る */
@@ -36,9 +37,9 @@ export const fx = (v: number, d = 1): string => minus(v.toFixed(d));
 
 /** 色: 強度の弱い順に並べた 6 色（CSS の --sg0〜--sg5）をつないだ 256 段 */
 export function lutOf(sel: string): Uint8Array {
-  const cs = getComputedStyle($(sel)),
+  const v = cssVars($(sel)),
     st = [0, 1, 2, 3, 4, 5].map((i) => {
-      const h = cs.getPropertyValue(`--sg${i}`).trim().replace('#', '');
+      const h = v(`--sg${i}`).replace('#', '');
       return [0, 2, 4].map((o) => Number.parseInt(h.slice(o, o + 2), 16));
     }),
     L = new Uint8Array(256 * 3);

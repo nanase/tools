@@ -11,6 +11,7 @@ import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { reserveHeight } from '@lib/ui/reserve';
+import { onThemeChange } from '@lib/ui/theme';
 import { MapAudio } from './audio';
 import { BifFig, type BifState, type Col, drawCob, drawTs, LyFig, lamAt, readCol } from './fig';
 import { ALPHA, type Cascade, cascade, DELTA, MAPS, type MapId, period } from './map';
@@ -552,8 +553,7 @@ const recolor = () => {
   col = readCol();
   redraw();
 };
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolor);
-new MutationObserver(recolor).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+onThemeChange(recolor);
 let rt: ReturnType<typeof setTimeout> | undefined;
 new ResizeObserver(() => {
   clearTimeout(rt);

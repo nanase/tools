@@ -2,6 +2,7 @@
  * 残響のページの図（canvas）: 上から見た部屋（波面・反射の経路・音源と聞き手）と、インパルス応答のグラフ。
  * 色はページの色の変数から読む
  */
+import { cssVars, onThemeChange } from '@lib/ui/theme';
 import { fronts, type Images, path } from './image';
 import { EARLY_S } from './ir';
 import { C0, type Face, materialOf, NB, OPEN, type Room } from './room';
@@ -24,8 +25,7 @@ interface Pal {
 let pal: Pal | null = null;
 function colors(): Pal {
   if (pal) return pal;
-  const s = getComputedStyle(document.documentElement),
-    v = (k: string) => s.getPropertyValue(k).trim();
+  const v = cssVars();
   pal = {
     ink: v('--ink'),
     ink2: v('--ink-2'),
@@ -48,8 +48,7 @@ export function watchTheme(redraw: () => void): void {
     pal = null;
     redraw();
   };
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', reset);
-  new MutationObserver(reset).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  onThemeChange(reset);
 }
 
 /** canvas の画素を表示の大きさに合わせる（高さは幅 ÷ data-ar） */

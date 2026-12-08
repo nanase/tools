@@ -8,6 +8,7 @@ import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $ } from '@lib/ui/dom';
 import { RM } from '@lib/ui/motion';
+import { onThemeChange } from '@lib/ui/theme';
 import { drawGraph, drawSky, drawToday, type GraphFig, loadTex, readCols, type SkyGeo, type Span } from './fig';
 import {
   ageNoon,
@@ -312,8 +313,7 @@ const recolor = (): void => {
   gDirty = true;
   today();
 };
-new MutationObserver(recolor).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolor);
+onThemeChange(recolor);
 new ResizeObserver(() => {
   gDirty = true;
   today();

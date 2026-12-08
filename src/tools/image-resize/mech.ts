@@ -1,6 +1,8 @@
 /** しくみの枠: 工程ごとの小さいアニメーション。文言は体言止めで句点を付けない */
+
 import { perfNow } from '@lib/num/clock';
 import { RM } from '@lib/ui/motion';
+import { cssVars } from '@lib/ui/theme';
 import { type Img, methodOf, mkImg, type Px, resample } from './resample';
 
 type G = CanvasRenderingContext2D;
@@ -275,17 +277,16 @@ export function mountMech(host: HTMLElement): void {
       cv.height = CH * dpr;
       return { c: cv.getContext('2d') as G, d: DRAWS[i] };
     }),
-    css = getComputedStyle(document.documentElement);
+    v = cssVars();
   const draw = (ms: number): void => {
-    const v = (n: string): string => css.getPropertyValue(n).trim(),
-      C = {
-        a: v('--ch1'),
-        b: v('--ch2'),
-        k: v('--rz-k'),
-        o: v('--accent'),
-        ink: v('--screen-ink'),
-        grid: v('--grid-2'),
-      };
+    const C = {
+      a: v('--ch1'),
+      b: v('--ch2'),
+      k: v('--rz-k'),
+      o: v('--accent'),
+      ink: v('--screen-ink'),
+      grid: v('--grid-2'),
+    };
     for (const k of cards) {
       k.c.setTransform(dpr, 0, 0, dpr, 0, 0);
       k.c.clearRect(0, 0, CW, CH);

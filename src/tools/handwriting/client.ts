@@ -7,6 +7,7 @@
 import { forget, store, stored } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { $, $$, esc } from '@lib/ui/dom';
+import { onThemeChange } from '@lib/ui/theme';
 import { PRESET, PRESET_LABELS } from './data';
 import {
   D,
@@ -510,8 +511,7 @@ const recolor = (): void => {
   redrawPad();
   update();
 };
-new MutationObserver(recolor).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolor);
+onThemeChange(recolor);
 new ResizeObserver(() => {
   if (st.m === 'knn') drawMap();
 }).observe(map);

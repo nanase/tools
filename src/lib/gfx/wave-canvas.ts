@@ -1,6 +1,7 @@
 /** 図（canvas）の共通の部品: 色の読み込み・描く面・軸のラベル・波形の全体。PCM・MP3・ADPCM など波形を描くページで共有する。色はサイトの変数から読む */
 
 import { mod } from '@lib/num/mod';
+import { cssVars } from '../ui/theme';
 
 export interface Col {
   screen: string;
@@ -31,8 +32,7 @@ export const COL: Col = {
   sans: 'sans-serif',
 };
 export function readCols(root: Element): void {
-  const c = getComputedStyle(root),
-    v = (k: string) => c.getPropertyValue(k).trim();
+  const v = cssVars(root);
   COL.screen = v('--screen');
   COL.grid = v('--grid');
   COL.grid2 = v('--grid-2');

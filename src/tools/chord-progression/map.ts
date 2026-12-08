@@ -6,7 +6,9 @@
  * 演奏中は鳴っている和音と次の和音の点とその間の矢印だけを描き、2 つの三角形を縁取る。曲で使わない三角形は遠いほど薄くする。
  * 点のドラッグ中は、動かす和音とその前後の和音だけを描く
  */
+
 import { RM } from '@lib/ui/motion';
+import { cssVars } from '@lib/ui/theme';
 import {
   ALL_PLACES,
   adjacent,
@@ -47,7 +49,7 @@ export interface MapState {
   /** MIDI ファイルで鳴っている和音の小節（1 から）。鳴っている和音の点に書く */
   bar?: number;
 }
-const css = (n: string): string => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const css = (n: string): string => cssVars()(n);
 /** 色（#rgb・#rrggbb）に透明度を付ける。読めなければそのまま */
 export function alpha(c: string, a: number): string {
   const m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(c);

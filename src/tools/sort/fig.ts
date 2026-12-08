@@ -1,4 +1,5 @@
 /** ソートの棒グラフと補助配列の描画（canvas） */
+import { cssVars } from '@lib/ui/theme';
 import type { Run } from './run';
 
 export interface Shown {
@@ -26,8 +27,7 @@ let C: Colors;
 
 /** テーマの色を読み直す（テーマを変えたとき） */
 export function readColors(): void {
-  const s = getComputedStyle(document.documentElement),
-    g = (k: string) => s.getPropertyValue(k).trim();
+  const g = cssVars();
   C = {
     screen: g('--screen'),
     fix: g('--so-fix'),

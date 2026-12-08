@@ -4,8 +4,10 @@
  * 離すと完成した絵へ戻す。タッチでは押すと 1 周だけ動かす。動きを減らす設定では動かさない。
  * コマ送り（1 秒に 12 回）で描き、カードの図柄と動きの手触りをそろえる
  */
+
 import { perfNow } from '../num/clock';
 import { RM } from './motion';
+import { onThemeChange } from './theme';
 
 /** k は 0〜1 の進み。1 が完成した絵 */
 export type HowDraw = (c: CanvasRenderingContext2D, k: number) => void;
@@ -92,9 +94,5 @@ export function mountHowAnim(host: HTMLElement, figs: readonly HowFig[], o: HowA
     shown = true;
     all();
   }).observe(host);
-  new MutationObserver(() => shown && all()).observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ['data-theme'],
-  });
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => shown && all());
+  onThemeChange(() => shown && all());
 }

@@ -12,6 +12,7 @@ import { $, $$ } from '@lib/ui/dom';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
 import { reserveHeight } from '@lib/ui/reserve';
+import { onThemeChange } from '@lib/ui/theme';
 import { Recorder } from '../wavelet-denoise/rec';
 import { Deck } from './deck';
 import { drawScope, drawSpec } from './fig';
@@ -487,8 +488,7 @@ const recolor = () => {
   dirty = true;
   overview = true;
 };
-new MutationObserver(recolor).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolor);
+onThemeChange(recolor);
 new ResizeObserver(() => {
   dirty = true;
   overview = true;

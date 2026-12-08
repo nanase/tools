@@ -4,6 +4,7 @@
  * 角の拡大と波形は、本来の角（三角波は頂点、正弦波は上がりの 0）を同じ位置に固定する（トリガ）。
  * fs / 2 は条件の線として引かず、各段で表せない周波数を灰色の地にする
  */
+import { cssVars } from '@lib/ui/theme';
 import { analyze, db, FS, hmag, renderHi, renderOut, type Setting, WAVES, wrap } from './dsp';
 import type { Stage } from './params';
 
@@ -24,8 +25,7 @@ const COL = {
   sans: '',
 };
 export function readCols(root: Element): void {
-  const c = getComputedStyle(root),
-    v = (k: string) => c.getPropertyValue(k).trim();
+  const v = cssVars(root);
   Object.assign(COL, {
     screen: v('--screen'),
     grid: v('--grid'),

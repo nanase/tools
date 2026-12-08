@@ -2,6 +2,7 @@
  * 分岐図のページの図（Canvas）: 枠と目盛り、分岐図の濃さの画像、リアプノフ指数、クモの巣図、縦向きの時系列。
  * 隣り合う図は軸を 1 本ずつ共有するので、上下の余白（クモの巣図と分岐図）と左右の余白（クモの巣図と時系列）をそろえる
  */
+import { cssVars } from '@lib/ui/theme';
 import { Density } from './density';
 import { lyapunov, type MapDef, Walker, winX } from './map';
 import type { View } from './params';
@@ -19,8 +20,7 @@ export interface Col {
   ch2: string;
 }
 export function readCol(): Col {
-  const s = getComputedStyle(document.documentElement),
-    g = (n: string) => s.getPropertyValue(n).trim();
+  const g = cssVars();
   return {
     screen: g('--screen'),
     ink: g('--ink'),

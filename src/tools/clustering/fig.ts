@@ -1,4 +1,5 @@
 /** クラスタリングの図（canvas）。計算の記録した部品を描き、右に樹形図・到達可能距離・決定グラフを添える */
+import { cssVars } from '@lib/ui/theme';
 import { ACC, bisectors, type Data, type Frame, INK, NOISE, type Rect, type Run, type Side, SMALL } from './core';
 import { BOX } from './data';
 
@@ -22,8 +23,7 @@ const hexRgb = (h: string): [number, number, number] => [
 
 /** テーマの色を読み直す（テーマを変えたとき） */
 export function readColors(): void {
-  const s = getComputedStyle(document.documentElement),
-    g = (k: string) => s.getPropertyValue(k).trim(),
+  const g = cssVars(),
     pal = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => g(`--cl-${i}`));
   C = {
     screen: g('--screen'),

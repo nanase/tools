@@ -3,6 +3,7 @@
  * f は Clock.snap() の写し、C は色。描くたびに cv.hits へ部品の当たり判定（画面の座標）を入れ、
  * 指した部品の名前を吹き出しに出す（client.ts）。同じ部品は id でどの図でも黄色で囲む
  */
+import { cssVars } from '@lib/ui/theme';
 import { R as ER, makeEsc, TOOTH_H, toothPts } from './esc';
 import {
   DEG,
@@ -53,8 +54,7 @@ export interface Colors {
   sans: string;
 }
 export function readColors(): Colors {
-  const g = getComputedStyle(document.documentElement),
-    v = (n: string, f: string) => g.getPropertyValue(n).trim() || f;
+  const v = cssVars();
   return {
     ink: v('--ink', '#15191c'),
     ink2: v('--ink-2', '#48505a'),

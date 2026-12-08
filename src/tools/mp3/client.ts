@@ -12,6 +12,7 @@ import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
+import { onThemeChange } from '@lib/ui/theme';
 import { Deck } from '../pcm/deck';
 import { FS, type Stats } from './encoder';
 import { type Evaluation, NBANDS, type Spectrogram } from './evaluate';
@@ -588,8 +589,7 @@ const recolor = () => {
   readCols(root);
   show();
 };
-new MutationObserver(recolor).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolor);
+onThemeChange(recolor);
 new ResizeObserver(() => {
   figDirty = true;
   overview = true;

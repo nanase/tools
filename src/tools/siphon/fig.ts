@@ -2,6 +2,7 @@
  * サイフォンの断面図とグラフ。寸法は m（scenes.ts）で、図の範囲 view に収まるように縦横同じ倍率で描く。
  * 容器と管の形は模型と同じ。器の厚み・台・床・地層などの周りの物は、実物の寸法に合わせて描き足す
  */
+import { cssVars } from '@lib/ui/theme';
 import type { Pt, Siphon } from './model';
 import { AQ, CUP, HGT, KER, KUS, PER, type Scene, TOI } from './scenes';
 import type { Vals } from './sim';
@@ -28,8 +29,7 @@ const COL = {
   sans: '',
 };
 export function readCols(root: Element): void {
-  const c = getComputedStyle(root),
-    v = (k: string) => c.getPropertyValue(k).trim();
+  const v = cssVars(root);
   COL.screen = v('--screen');
   COL.grid = v('--grid');
   COL.grid2 = v('--grid-2');

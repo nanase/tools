@@ -27,6 +27,7 @@ import {
 import { Choice } from '@lib/ui/choice';
 import { $ } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
+import { cssVars } from '@lib/ui/theme';
 import { AVG, type Avg, type Key, PARAMS } from './params';
 
 initToolPage();
@@ -261,9 +262,9 @@ let head = 0,
 /** 色: 強度の弱い順に並べた 6 色をつないだ 256 段（CSS の --sg0〜--sg5） */
 const LUT = new Uint8Array(256 * 3);
 {
-  const cs = getComputedStyle($('.a-sg')),
+  const v = cssVars($('.a-sg')),
     st = [0, 1, 2, 3, 4, 5].map((i) => {
-      const h = cs.getPropertyValue(`--sg${i}`).trim().replace('#', '');
+      const h = v(`--sg${i}`).replace('#', '');
       return [0, 2, 4].map((o) => Number.parseInt(h.slice(o, o + 2), 16));
     });
   for (let i = 0; i < 256; i++) {

@@ -2,6 +2,7 @@
  * 潮の満ち引きの図: 月と太陽の引力（北極の上から見た地球と海と港）・港の潮位のグラフ・今日の月の形。
  * 色はページの CSS 変数から読む（readCols）。キャンバスの大きさは CSS に合わせる
  */
+import { cssVars } from '@lib/ui/theme';
 import type { Shio } from './model';
 import { type Ring, ringEta } from './model';
 
@@ -25,8 +26,7 @@ const COL = {
   sans: '',
 };
 export function readCols(root: Element): void {
-  const c = getComputedStyle(root),
-    v = (k: string) => c.getPropertyValue(k).trim();
+  const v = cssVars(root);
   COL.grid = v('--grid');
   COL.ink = v('--ink');
   COL.ink2 = v('--ink-2');

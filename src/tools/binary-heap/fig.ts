@@ -3,6 +3,7 @@
  * 木の要素は丸の中に数字で描く。要素は時間をかけて動かし、交換する 2 つは弧を描いてすれ違う。
  * 比較の枠は枠ごとのキャンバスに木だけを描く。配列（参考）は配列だけを描く
  */
+import { cssVars } from '@lib/ui/theme';
 import { type Frame, isPointer, levelOf, levelsOf, parentOf, type Trace, VM } from './model';
 
 /** 図の 1 行 */
@@ -67,8 +68,7 @@ const C = {
   accent: '',
 };
 export function readColors(): void {
-  const s = getComputedStyle(document.documentElement),
-    v = (k: string) => s.getPropertyValue(k).trim();
+  const v = cssVars();
   C.ink = v('--ink');
   C.ink2 = v('--ink-2');
   C.ch1 = v('--hp-mov');

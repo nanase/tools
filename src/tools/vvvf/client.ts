@@ -11,6 +11,7 @@ import { $, $$ } from '@lib/ui/dom';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
 import { reserveHeight } from '@lib/ui/reserve';
+import { onThemeChange } from '@lib/ui/theme';
 import { VvvfAudio } from './audio';
 import { CARS, type CarId, modeOf } from './cars';
 import type { DriveKind } from './drive';
@@ -228,8 +229,7 @@ const recolor = () => {
   dirtyCycle = true;
   St.thumbs = true;
 };
-new MutationObserver(recolor).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolor);
+onThemeChange(recolor);
 new ResizeObserver(() => {
   dirtyMap = true;
   dirtyCycle = true;

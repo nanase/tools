@@ -13,6 +13,7 @@ import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
+import { cssVars, onThemeChange } from '@lib/ui/theme';
 import { ShepardAudio } from './audio';
 import { centText, chordName, drawLevels, drawRing, octText, ShepardSpec } from './fig';
 import { PARAMS, type PKey, REVERBS, type ReverbId } from './params';
@@ -191,10 +192,9 @@ const cvLevels = $<HTMLCanvasElement>('#sht-levels'),
 let surfaceColor = '';
 const recolor = () => {
   readCols(root);
-  surfaceColor = getComputedStyle(root).getPropertyValue('--surface').trim();
+  surfaceColor = cssVars(root)('--surface');
 };
-new MutationObserver(recolor).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolor);
+onThemeChange(recolor);
 
 let last = 0,
   filled = false;

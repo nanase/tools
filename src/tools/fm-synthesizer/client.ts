@@ -32,6 +32,7 @@ import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { addRow, mark } from '@lib/ui/reset';
+import { cssVars, onThemeChange } from '@lib/ui/theme';
 import {
   type AlgLive,
   algSvg,
@@ -55,7 +56,7 @@ initToolPage();
 const audio = new SynthAudio();
 const NO_SOUND = '音を出せませんでした';
 const nowS = () => perfNow() / 1000;
-const css = (el: Element, k: string) => getComputedStyle(el).getPropertyValue(k).trim();
+const css = (el: Element, k: string) => cssVars(el)(k);
 const minus = (s: string) => s.replace(/^-/, '−');
 
 /* ---------- 音色の表（直した音色はブラウザに保存する） ---------- */
@@ -1673,8 +1674,7 @@ const recolor = () => {
   sideDirty = true;
   wake();
 };
-new MutationObserver(recolor).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolor);
+onThemeChange(recolor);
 /* 閉じていた音色の枠やグループを開くと、大きさ 0 で描いたキャンバスが広がって白くなるので描き直す */
 const sideRo = new ResizeObserver(() => {
   sideDirty = true;

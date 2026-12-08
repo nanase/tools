@@ -13,6 +13,7 @@ import { Choice } from '@lib/ui/choice';
 import { $ } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { DV } from '@lib/ui/scope';
+import { cssVars, onThemeChange } from '@lib/ui/theme';
 import { corr, dbfs, findTrig, freqOf, phaseDiff, type Slope, stats } from './measure';
 import { FADE, HY, type Hy, type Key, type Mode, PARAMS, type Persist, signed, type XyMode } from './params';
 
@@ -287,13 +288,12 @@ const cv = $<HTMLCanvasElement>('#x-cv'),
   ctx = cv.getContext('2d');
 let ink = '';
 const readInk = () => {
-  ink = getComputedStyle(document.documentElement).getPropertyValue('--ch1').trim();
+  ink = cssVars()('--ch1');
   O.xyClear = true;
 };
 readInk();
 /* テーマを変えたら線の色を読み直す */
-new MutationObserver(readInk).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', readInk);
+onThemeChange(readInk);
 new ResizeObserver(() => {
   const w = Math.round(cv.clientWidth * devicePixelRatio);
   if (w && w !== cv.width) {

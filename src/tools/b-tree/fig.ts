@@ -3,6 +3,7 @@
  * キーは時間をかけて動かす。読み書きしたノードはページの列でも光る。
  * 比較の枠は枠ごとのキャンバスに、小さな木とページの列を描く
  */
+import { cssVars } from '@lib/ui/theme';
 import type { Frame, Node, Trace } from './model';
 
 /** 図の 1 行 */
@@ -66,8 +67,7 @@ const C = {
   onDone: '',
 };
 export function readColors(): void {
-  const s = getComputedStyle(document.documentElement),
-    v = (k: string) => s.getPropertyValue(k).trim();
+  const v = cssVars();
   C.ink = v('--ink');
   C.ink2 = v('--ink-2');
   C.grid = v('--grid');

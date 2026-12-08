@@ -10,6 +10,7 @@ import { Choice } from '@lib/ui/choice';
 import { $ } from '@lib/ui/dom';
 import { RM } from '@lib/ui/motion';
 import { DV, SW } from '@lib/ui/scope';
+import { onThemeChange } from '@lib/ui/theme';
 import {
   Boat,
   DT,
@@ -769,10 +770,6 @@ export class Live {
       this.fig.recolor();
       this.frame();
     };
-    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolor);
-    new MutationObserver(recolor).observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['data-theme'],
-    });
+    onThemeChange(recolor);
   }
 }

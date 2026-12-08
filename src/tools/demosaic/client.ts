@@ -8,6 +8,7 @@ import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
 import { reserveHeight } from '@lib/ui/reserve';
+import { cssVars } from '@lib/ui/theme';
 import { CHART_H as H, makeChart, TILE, CHART_W as W } from './chart';
 import {
   ahdSteps,
@@ -159,7 +160,7 @@ function pixels(v: View): ImageData {
     return id;
   });
 }
-const accent = () => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#bf4308';
+const accent = () => cssVars()('--accent', '#bf4308');
 function paint(): void {
   const id = pixels(S.view);
   g?.putImageData(id, 0, 0);

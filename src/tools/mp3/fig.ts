@@ -1,5 +1,7 @@
 /** MP3 のページの図（canvas）の共通部とスペクトログラム。色はサイトの変数から読む */
+
 import { surface } from '@lib/gfx/wave-canvas';
+import { cssVars } from '@lib/ui/theme';
 import { FS } from './encoder';
 import { bandOf, type Spectrogram } from './evaluate';
 
@@ -36,8 +38,7 @@ export const COL: Col = {
   sans: 'sans-serif',
 };
 export function readCols(root: Element): void {
-  const c = getComputedStyle(root),
-    v = (k: string) => c.getPropertyValue(k).trim();
+  const v = cssVars(root);
   COL.screen = v('--screen');
   COL.grid = v('--grid');
   COL.grid2 = v('--grid-2');
