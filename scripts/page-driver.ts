@@ -9,7 +9,8 @@ import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fakeAudio, observers, type PreludeCfg, pageClock, prelude } from './behavior-page';
 import { launchHeadless } from './headless';
-import { cdp, sleep } from './lib/cdp';
+import { cdp } from './lib/cdp';
+import { sleep } from './lib/sleep';
 
 export const DIST = fileURLToPath(new URL('../dist', import.meta.url));
 /** 仮想時間の始まり（2026-01-01 00:00 UTC）[s] */

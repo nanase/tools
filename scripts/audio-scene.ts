@@ -2,7 +2,8 @@
  * ヘッドレスのブラウザ（CDP）でページを開き、scripts/loudness-scenes.ts の場面を再生する。
  * scripts/loudness.ts と scripts/audio-golden.ts が使う
  */
-import { openSocket, type Reply, type Socket, sleep } from './lib/cdp';
+import { openSocket, type Reply, type Socket } from './lib/cdp';
+import { sleep } from './lib/sleep';
 import type { Scene } from './loudness-scenes';
 
 export interface Tab extends Socket {

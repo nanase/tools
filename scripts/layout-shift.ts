@@ -16,8 +16,9 @@
  */
 import { readdirSync } from 'node:fs';
 import { launchHeadless } from './headless';
-import { cdp, openSocket, sleep } from './lib/cdp';
+import { cdp, openSocket } from './lib/cdp';
 import { needDevServer } from './lib/cli';
+import { sleep } from './lib/sleep';
 
 type Trig = 'idle' | 'play' | 'num' | 'sel' | 'btn';
 interface Rec {

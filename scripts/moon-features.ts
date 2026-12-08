@@ -18,7 +18,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { cacheDir, cached, download } from './lib/cache';
-import { sleep } from './lib/cdp';
+import { sleep } from './lib/sleep';
 import { dbf, unzipOne } from './lib/zip';
 
 type Kind = 'mare' | 'crater' | 'mons' | 'other';

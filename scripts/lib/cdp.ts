@@ -3,8 +3,7 @@
  * タブを 1 つずつ開く道具（audio-scene.ts・layout-shift.ts）は openSocket を、
  * 1 本の接続にセッションをまとめる page-driver.ts は cdp だけを使う
  */
-
-export const sleep = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
+import { sleep } from './sleep';
 
 /** ブラウザの CDP が受け付けるまで待つ */
 export async function cdp(port: number): Promise<{ webSocketDebuggerUrl: string }> {
