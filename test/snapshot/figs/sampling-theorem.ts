@@ -1,8 +1,8 @@
 import { makeMusic } from '../../../src/lib/audio/sample-music';
+import { fft, plan } from '../../../src/lib/dsp/fft';
 import { drawSpec, drawWave, readCols } from '../../../src/tools/sampling-theorem/fig';
 import { MUSIC_DUR, MUSIC_RATE, musicSpec, SPEC_N, setMusic } from '../../../src/tools/sampling-theorem/music';
 import { judge, type Sig, type SrcId } from '../../../src/tools/sampling-theorem/signal';
-import { fft, plan } from '../../../src/tools/spectrum/fft';
 import { canvas, type Scenes } from '../support';
 
 const P = plan(SPEC_N);

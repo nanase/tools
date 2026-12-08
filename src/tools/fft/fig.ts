@@ -2,7 +2,7 @@
  * FFT のページの図（SVG と式の HTML を組み立てる）: バタフライ図・今のバタフライの拡大（複素平面）・
  * 図の下の式・入力の棒。値は文字列にして innerHTML で入れる（入る文字は数と固定の語だけ）
  */
-import { plan } from '../spectrum/fft';
+import { plan } from '@lib/dsp/fft';
 import { twKind } from './count';
 import { type Bf, type Flow, group, type Kind, tw } from './radix2';
 

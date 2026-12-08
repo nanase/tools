@@ -6,6 +6,7 @@
 import { specPlot, wavePlot } from '@lib/acoustics/plot';
 import { autoPause } from '@lib/audio/pause';
 import { acoustics, ROOM_OFF_NOTE, reverbSpec, roomOf } from '@lib/audio/reverb';
+import { spectra } from '@lib/dsp/fft';
 import { logMap, MidiBox, touchOf } from '@lib/music/midi';
 import { pickSingle } from '@lib/music/midi-file';
 import { MidiFileBox, NO_PART } from '@lib/music/midi-file-box';
@@ -20,7 +21,6 @@ import { Choice } from '@lib/ui/choice';
 import { $ } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { SW } from '@lib/ui/scope';
-import { spectra } from '../spectrum/fft';
 import { ViolinAudio } from './audio';
 import { BODY_DEFAULT, type BodySpec, BRIDGE, makeBody, radiation, yTop } from './body';
 import { MU_INF, MU_S } from './bow';

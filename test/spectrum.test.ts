@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { genTest } from '../src/lib/audio-input/signal';
+import { spectra, WINS, winData } from '../src/lib/dsp/fft';
 import { toDb } from '../src/lib/num/db';
 import { axisFn, binMap, dbStep, fLab, fTicks, imel, mel, niceStep, noteOf, peak, valAt } from '../src/lib/plot/axis';
-import { spectra, WINS, winData } from '../src/tools/spectrum/fft';
 import { FS, sine } from './helpers/audio';
 
 function spec(x: Float32Array, y: Float32Array, N: number, win: (typeof WINS)[number][0] = 'hann') {

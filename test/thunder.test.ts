@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fft } from '../src/tools/biquad/filter';
+import { fftArrays as fft } from '../src/lib/dsp/fft';
 import { CH0, makeChannel, shape } from '../src/tools/thunder/channel';
 import {
   arrivalHistogram,

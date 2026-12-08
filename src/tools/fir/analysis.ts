@@ -2,7 +2,7 @@
  * 設計した係数の解析（DOM に依存しない）: 周波数特性（振幅・位相・群遅延）、仕様に対する実際の値、
  * 同じ仕様の IIR フィルタの次数、零点
  */
-import { fft } from '../biquad/filter';
+import { fftArrays } from '@lib/dsp/fft';
 import { type Band, type Resp, twoEdges } from './spec';
 
 /* ---------- 周波数特性 ---------- */
@@ -32,8 +32,8 @@ export function freqResp(h: Float64Array, L = fftLen(h.length)): Freq {
     ar[n] = v;
     br[n] = n * v;
   });
-  fft(ar, ai);
-  fft(br, bi);
+  fftArrays(ar, ai);
+  fftArrays(br, bi);
   const K = L / 2 + 1,
     mag = new Float64Array(K),
     ph = new Float64Array(K),

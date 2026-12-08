@@ -19,6 +19,7 @@ import {
   waveOf,
 } from '@lib/acoustics/fm/synth';
 import { autoPause, lookahead } from '@lib/audio/pause';
+import { spectra } from '@lib/dsp/fft';
 import { MidiBox } from '@lib/music/midi';
 import { MidiFileBox, NO_PART } from '@lib/music/midi-file-box';
 import { noteHz } from '@lib/music/note';
@@ -35,7 +36,6 @@ import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { DV } from '@lib/ui/scope';
-import { spectra } from '../spectrum/fft';
 import { FmAudio } from './audio';
 import { algH, algSvg, algText, BOX_H, DW, fillOf, modW } from './diagram';
 import { fileSong } from './file';

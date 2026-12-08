@@ -4,7 +4,7 @@
  * 正の山ごとの最大（key maximum）のうち、いちばん高いものの k 倍を超える最初のものを周期とする。
  * r(τ) は自己相関（FFT で求める）、m(τ) は x_j² + x_{j+τ}² の和。山の位置と高さは放物線で補う
  */
-import { fft, plan } from '../spectrum/fft';
+import { fft, plan } from '@lib/dsp/fft';
 
 export interface Pitch {
   /** 周波数 [Hz] */

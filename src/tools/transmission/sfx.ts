@@ -4,6 +4,7 @@
  * ペダルの 2 つの表は、実車（CT125）の録音から読んだ値。録音そのものは入れていない。
  * 表は 2 ms ごと・100 Hz から 1/3 オクターブ刻みの 22 帯域。値は最大を 0 とした dB で、1 文字が 1 値（'0' が 0 dB、1 つ進むごとに −1 dB）
  */
+import { fftArrays } from '@lib/dsp/fft';
 import { lcgNr } from '@lib/num/rng';
 
 export type SfxKind = 'press' | 'release' | 'gear';
@@ -58,35 +59,6 @@ function gearTable(): number[][] {
   return rows;
 }
 
-/** 基数 2 の FFT（その場で。inv なら逆変換で、1/n は掛けない） */
-function fft(re: Float64Array, im: Float64Array, inv: boolean): void {
-  const n = re.length;
-  for (let i = 1, j = 0; i < n; i++) {
-    let bit = n >> 1;
-    for (; j & bit; bit >>= 1) j ^= bit;
-    j ^= bit;
-    if (i < j) {
-      [re[i], re[j]] = [re[j], re[i]];
-      [im[i], im[j]] = [im[j], im[i]];
-    }
-  }
-  for (let l = 2; l <= n; l <<= 1) {
-    const a = ((inv ? 2 : -2) * Math.PI) / l;
-    for (let i = 0; i < n; i += l)
-      for (let k = 0; k < l / 2; k++) {
-        const wr = Math.cos(a * k),
-          wi = Math.sin(a * k),
-          u = i + k,
-          v = u + l / 2,
-          tr = re[v] * wr - im[v] * wi,
-          ti = re[v] * wi + im[v] * wr;
-        re[v] = re[u] - tr;
-        im[v] = im[u] - ti;
-        re[u] += tr;
-        im[u] += ti;
-      }
-  }
-}
 /** 決まった種から作る乱数（同じ音が毎回同じ形になるように） */
 const rng = lcgNr;
 
@@ -111,7 +83,7 @@ export function makeSfx(kind: SfxKind, fs: number): Float32Array {
     const re = new Float64Array(NF),
       im = new Float64Array(NF);
     for (let i = 0; i < NF; i++) re[i] = (rand() * 2 - 1) * win[i];
-    fft(re, im, false);
+    fftArrays(re, im);
     for (let i = 0; i <= NF / 2; i++) {
       const k = kOf[i],
         k0 = Math.floor(k),
@@ -126,7 +98,7 @@ export function makeSfx(kind: SfxKind, fs: number): Float32Array {
         im[NF - i] = -im[i];
       }
     }
-    fft(re, im, true);
+    fftArrays(re, im, true);
     const s0 = fr * hop;
     for (let i = 0; i < NF; i++) {
       y[s0 + i] += re[i] * win[i];

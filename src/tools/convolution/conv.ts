@@ -3,8 +3,9 @@
  * 滑らせた位置での積と面積、円状畳み込み、スペクトル。
  * 連続の信号は刻み dt の格子の値で持ち、積分は dt を掛けた和で近似する。離散は dt = 1
  */
+
+import { fft, plan } from '@lib/dsp/fft';
 import { mulberry32 } from '@lib/num/rng';
-import { fft, plan } from '../spectrum/fft';
 
 /** 格子の上の信号: v[i] は時刻 t0 + i·dt の値 */
 export interface Sig {

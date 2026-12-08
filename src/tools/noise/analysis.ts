@@ -2,7 +2,7 @@
  * 表示と測定の計算（DOM に依存しない）: 平均したパワースペクトル密度（Welch 法）、1/3 オクターブ帯での傾きの当てはめ、
  * 実効値・ピーク・尖度、振幅の分布。サンプルは長さが 2 の累乗の輪のバッファから読む
  */
-import { spectra, winData } from '../spectrum/fft';
+import { spectra, winData } from '@lib/dsp/fft';
 
 /** spectra() のパワー（正弦波の振幅²）を AES17 の dBFS/Hz にするために足す値: −10 log₁₀(ENBW·Δf) */
 export const psdOffset = (N: number, fs: number): number => -10 * Math.log10((winData('hann', N).enbw * fs) / N);

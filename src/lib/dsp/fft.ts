@@ -1,7 +1,4 @@
-/**
- * FFT と窓関数（DOM に依存しない）。CH1 と CH2 の 2 本の実数列を、1 回の複素 FFT
- * （z = x + j·y）でまとめて変換する
- */
+/** 基数 2 の複素 FFT（時間間引き。回転因子は表にして使う）と窓関数（DOM に依存しない） */
 export type Win = 'rect' | 'hann' | 'hamming' | 'blackman' | 'bh' | 'flat';
 /** 窓関数: [値, 表示, 略称, 余弦の係数 a0, a1, …]（w[n] = Σ (−1)^k a_k cos(2πkn/N)、DFT 偶の形） */
 export const WINS: readonly (readonly [Win, string, string, readonly number[]])[] = [
@@ -60,35 +57,31 @@ export function plan(N: number): Plan {
   const bits = Math.round(Math.log2(N));
   if (2 ** bits !== N) throw new Error(`N must be a power of 2: ${N}`);
   const rev = new Uint32Array(N),
-    cs = new Float64Array(N / 2),
-    sn = new Float64Array(N / 2);
+    [cs, sn] = twiddles(N);
   for (let i = 0; i < N; i++) {
     let r = 0;
     for (let b = 0; b < bits; b++) r |= ((i >> b) & 1) << (bits - 1 - b);
     rev[i] = r;
   }
-  for (let i = 0; i < N / 2; i++) {
-    cs[i] = Math.cos((2 * Math.PI * i) / N);
-    sn[i] = -Math.sin((2 * Math.PI * i) / N);
-  }
   const p = { N, rev, cs, sn, re: new Float64Array(N), im: new Float64Array(N) };
   plans.set(N, p);
   return p;
 }
-/** その場で変換する（基数 2、時間間引き） */
-export function fft(p: Plan): void {
-  const { N, rev, cs, sn, re, im } = p;
-  for (let i = 0; i < N; i++) {
-    const j = rev[i];
-    if (j > i) {
-      let t = re[i];
-      re[i] = re[j];
-      re[j] = t;
-      t = im[i];
-      im[i] = im[j];
-      im[j] = t;
-    }
+/** 回転因子 W^k = cs[k] + j·sn[k]（k = 0 … N/2 − 1）の表。W = e^(−j2π/N)、inv なら偏角の符号を逆にする */
+function twiddles(N: number, inv = false): [Float64Array, Float64Array] {
+  const cs = new Float64Array(N >> 1),
+    sn = new Float64Array(N >> 1),
+    s = inv ? 1 : -1;
+  for (let k = 0; k < N >> 1; k++) {
+    cs[k] = Math.cos((2 * Math.PI * k) / N);
+    sn[k] = s * Math.sin((2 * Math.PI * k) / N);
   }
+  return [cs, sn];
+}
+
+/** ビット反転の順に並んだ re・im を、段ごとのバタフライで変換する */
+function butterflies(re: Float64Array, im: Float64Array, cs: Float64Array, sn: Float64Array): void {
+  const N = re.length;
   for (let size = 2; size <= N; size <<= 1) {
     const half = size >> 1,
       step = N / size;
@@ -108,8 +101,62 @@ export function fft(p: Plan): void {
   }
 }
 
+/** p.re・p.im をその場で変換する */
+export function fft(p: Plan): void {
+  const { N, rev, cs, sn, re, im } = p;
+  for (let i = 0; i < N; i++) {
+    const j = rev[i];
+    if (j > i) {
+      let t = re[i];
+      re[i] = re[j];
+      re[j] = t;
+      t = im[i];
+      im[i] = im[j];
+      im[j] = t;
+    }
+  }
+  butterflies(re, im, cs, sn);
+}
+
+/**
+ * 呼び出し側の re・im をその場で変換する（長さは 2 の累乗）。inv なら逆向きで、1/n は掛けない。
+ * 表は呼ぶたびに作って捨てる（長い列の表をためないため）
+ */
+export function fftArrays(re: Float64Array, im: Float64Array, inv = false): void {
+  const n = re.length;
+  if (n === 0 || (n & (n - 1)) !== 0 || im.length !== n)
+    throw new RangeError('FFT の長さは 2 の累乗で、実部と虚部で同じにする');
+  const [cs, sn] = twiddles(n, inv);
+  for (let i = 1, j = 0; i < n; i++) {
+    let bit = n >> 1;
+    for (; j & bit; bit >>= 1) j ^= bit;
+    j ^= bit;
+    if (i < j) {
+      let t = re[i];
+      re[i] = re[j];
+      re[j] = t;
+      t = im[i];
+      im[i] = im[j];
+      im[j] = t;
+    }
+  }
+  butterflies(re, im, cs, sn);
+}
+
+/** p.re・p.im をその場で逆変換する（共役をとって順変換し、共役をとって N で割る） */
+export function ifft(p: Plan): void {
+  const { N, re, im } = p;
+  for (let k = 0; k < N; k++) im[k] = -im[k];
+  fft(p);
+  for (let k = 0; k < N; k++) {
+    re[k] /= N;
+    im[k] = -im[k] / N;
+  }
+}
+
 /**
  * x・y の末尾 N 点に窓を掛けて変換し、0〜N/2 の各 bin のパワー（振幅の 2 乗）を px・py に書く。
+ * 2 本の実数列は、1 回の複素 FFT（z = x + j·y）でまとめて変換する。
  * 振幅は 2|X[k]| / Σw（DC と N/2 は |X[k]| / Σw）で、フルスケールの正弦波が 1（0 dBFS）になる
  */
 export function spectra(

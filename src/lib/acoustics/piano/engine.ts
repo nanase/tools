@@ -7,6 +7,7 @@
  * 定位は聞こえ方の目安で、模型には基づかない。モノラル（表示用の計算）は重みがすべて 1
  */
 import { panGains } from '@lib/acoustics/pan';
+import { fftArrays } from '@lib/dsp/fft';
 import { mulberry32 as rng } from '@lib/num/rng';
 import type { StrikeMsg } from './model';
 import { type Board, directPressure, F_TOP, hfPressure, RAD_LO_DB, RAD_LO_F } from './soundboard';
@@ -45,46 +46,14 @@ export function boardDesc(b: Board): BoardDesc {
   };
 }
 
-/** その場で変換する複素 FFT（基数 2。inv なら逆変換で 1/N を掛ける） */
-function fft(re: Float64Array, im: Float64Array, inv = false): void {
-  const n = re.length,
-    cs = new Float64Array(n / 2),
-    sn = new Float64Array(n / 2);
-  for (let k = 0; k < n / 2; k++) {
-    cs[k] = Math.cos((2 * Math.PI * k) / n);
-    sn[k] = (inv ? 1 : -1) * Math.sin((2 * Math.PI * k) / n);
+/** その場の逆変換（1/n を掛ける） */
+function ifftScaled(re: Float64Array, im: Float64Array): void {
+  const n = re.length;
+  fftArrays(re, im, true);
+  for (let i = 0; i < n; i++) {
+    re[i] /= n;
+    im[i] /= n;
   }
-  for (let i = 1, j = 0; i < n; i++) {
-    let bit = n >> 1;
-    for (; j & bit; bit >>= 1) j ^= bit;
-    j ^= bit;
-    if (i < j) {
-      [re[i], re[j]] = [re[j], re[i]];
-      [im[i], im[j]] = [im[j], im[i]];
-    }
-  }
-  for (let len = 2; len <= n; len <<= 1) {
-    const h = len >> 1,
-      step = n / len;
-    for (let i = 0; i < n; i += len)
-      for (let k = 0; k < h; k++) {
-        const wr = cs[k * step],
-          wi = sn[k * step],
-          p = i + k,
-          q = p + h,
-          tr = re[q] * wr - im[q] * wi,
-          ti = re[q] * wi + im[q] * wr;
-        re[q] = re[p] - tr;
-        im[q] = im[p] - ti;
-        re[p] += tr;
-        im[p] += ti;
-      }
-  }
-  if (inv)
-    for (let i = 0; i < n; i++) {
-      re[i] /= n;
-      im[i] /= n;
-    }
 }
 
 /**
@@ -107,18 +76,18 @@ export function minPhaseFir(tab: readonly number[], fs: number, L: number): Floa
     re[k] = at((k * fs) / N);
     if (k > 0 && k < N / 2) re[N - k] = re[k];
   }
-  fft(re, im, true);
+  ifftScaled(re, im);
   /* 実ケプストラムを正の時間へ折り返す */
   for (let k = 1; k < N / 2; k++) re[k] *= 2;
   for (let k = N / 2 + 1; k < N; k++) re[k] = 0;
   im.fill(0);
-  fft(re, im);
+  fftArrays(re, im);
   for (let k = 0; k < N; k++) {
     const e = Math.exp(re[k]);
     re[k] = e * Math.cos(im[k]);
     im[k] = e * Math.sin(im[k]);
   }
-  fft(re, im, true);
+  ifftScaled(re, im);
   /* 末尾の 1/4 を半分のハン窓で 0 へ下ろす */
   const h = new Float64Array(L),
     t0 = Math.floor(L * 0.75);

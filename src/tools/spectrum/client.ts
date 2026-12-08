@@ -4,6 +4,7 @@
  */
 
 import { initInput } from '@lib/audio-input/input';
+import { spectra, type Win, winData, winOf } from '@lib/dsp/fft';
 import { perfNow } from '@lib/num/clock';
 import { toDb } from '@lib/num/db';
 import { fmtR, minus, ro } from '@lib/num/format';
@@ -26,7 +27,6 @@ import {
 import { Choice } from '@lib/ui/choice';
 import { $ } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
-import { spectra, type Win, winData, winOf } from './fft';
 import { AVG, type Avg, type Key, PARAMS } from './params';
 
 initToolPage();
