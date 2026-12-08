@@ -3,6 +3,7 @@
  * 動きを減らす設定のときは停止した状態で開く
  */
 
+import { fitContext, pixelRatio } from '@lib/gfx/canvas';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
@@ -127,7 +128,7 @@ function thumbs(): void {
   for (const b of $$<HTMLButtonElement>('.sf-exb', exBox)) {
     const sc = sceneOf(b.dataset.v ?? ''),
       cv = $<HTMLCanvasElement>('canvas', b),
-      r = devicePixelRatio || 1,
+      r = pixelRatio(Infinity),
       w = cv.clientWidth || 70,
       h = cv.clientHeight || 44;
     cv.width = Math.round(w * r);
@@ -243,15 +244,8 @@ function surface(c: HTMLCanvasElement): { g: CanvasRenderingContext2D; w: number
   const w = c.clientWidth,
     h = c.clientHeight;
   if (!w || !h) return null;
-  const r = devicePixelRatio || 1;
-  if (c.width !== Math.round(w * r) || c.height !== Math.round(h * r)) {
-    c.width = Math.round(w * r);
-    c.height = Math.round(h * r);
-  }
-  const g = c.getContext('2d');
-  if (!g) return null;
-  g.setTransform(r, 0, 0, r, 0, 0);
-  return { g, w, h };
+  const g = fitContext(c, w, h, pixelRatio(Infinity));
+  return g && { g, w, h };
 }
 function draw(): void {
   const s = surface(cv);

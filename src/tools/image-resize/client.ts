@@ -3,6 +3,7 @@
  * 画面の 1 画素に出力の 1 画素が対応するよう、キャンバスは端末の画素の大きさで描く
  */
 
+import { pixelRatio, resizeCanvas } from '@lib/gfx/canvas';
 import { perfNow } from '@lib/num/clock';
 import { store, stored } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
@@ -43,7 +44,7 @@ const SNAP = 0.09;
 type Mode = 'one' | 'cmp' | 'list';
 
 const clamp = (v: number, a: number, b: number): number => Math.min(b, Math.max(a, v));
-const dpr = (): number => devicePixelRatio || 1;
+const dpr = (): number => pixelRatio(Infinity);
 const cssv = (n: string): string => cssVars()(n);
 /** 分数は 1/n、それ以外は末尾の 0 を落とす */
 const scaleText = (s: number): string =>
@@ -131,15 +132,9 @@ const metricKey = (id: string, img: Img): string => `${id}:${img.w}`;
 
 /* ---------- 描画の部品 ---------- */
 function sizeCv(cv: HTMLCanvasElement): [number, number] {
-  const r = cv.getBoundingClientRect(),
-    d = dpr(),
-    w = Math.max(1, Math.round(r.width * d)),
-    h = Math.max(1, Math.round(r.height * d));
-  if (cv.width !== w || cv.height !== h) {
-    cv.width = w;
-    cv.height = h;
-  }
-  return [w, h];
+  const r = cv.getBoundingClientRect();
+  resizeCanvas(cv, r.width, r.height, dpr(), 1);
+  return [cv.width, cv.height];
 }
 const ctx = (cv: HTMLCanvasElement): CanvasRenderingContext2D => cv.getContext('2d') as CanvasRenderingContext2D;
 const tmp = document.createElement('canvas'),

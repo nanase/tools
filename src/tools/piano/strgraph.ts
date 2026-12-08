@@ -5,6 +5,7 @@
  */
 
 import { inharm, KEY_HI, KEY_LO, type KeyString } from '@lib/acoustics/piano/strings';
+import { pixelRatio, resizeCanvas } from '@lib/gfx/canvas';
 import { isBlack } from '@lib/music/note';
 import { cssVars } from '@lib/ui/theme';
 import { keyRect } from './keys';
@@ -158,16 +159,11 @@ export class StrGraph {
   draw(): void {
     const { cv, ctx } = this,
       r = cv.getBoundingClientRect(),
-      dpr = Math.min(2, window.devicePixelRatio || 1);
+      dpr = pixelRatio(2);
     this.w = r.width;
     this.h = r.height;
     if (!this.w || !this.h || !this.series.length) return;
-    const pw = Math.round(this.w * dpr),
-      ph = Math.round(this.h * dpr);
-    if (cv.width !== pw || cv.height !== ph) {
-      cv.width = pw;
-      cv.height = ph;
-    }
+    resizeCanvas(cv, this.w, this.h, dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, this.w, this.h);
     const v = cssVars(cv),

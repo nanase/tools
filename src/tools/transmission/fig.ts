@@ -4,6 +4,7 @@
  * 描くたびに部品の当たり判定（画面の座標）を作り直し、hitsOf で引ける
  */
 
+import { fitContext, pixelRatio } from '@lib/gfx/canvas';
 import { perfNow } from '@lib/num/clock';
 import { cssVars } from '@lib/ui/theme';
 import { clamp, FC, FM, groove, POS, type Snap, SPEC } from './model';
@@ -146,16 +147,10 @@ function drawHL(cv: HTMLCanvasElement, ctx: CanvasRenderingContext2D, hl: string
 }
 /** キャンバスの解像度を CSS の大きさと画素比に合わせ、消して 2D の文脈を返す */
 function prep(cv: HTMLCanvasElement): { ctx: CanvasRenderingContext2D; W: number; H: number } {
-  const dpr = window.devicePixelRatio || 1,
-    W = cv.clientWidth,
-    H = cv.clientHeight;
-  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {
-    cv.width = Math.round(W * dpr);
-    cv.height = Math.round(H * dpr);
-  }
-  const ctx = cv.getContext('2d');
+  const W = cv.clientWidth,
+    H = cv.clientHeight,
+    ctx = fitContext(cv, W, H, pixelRatio(Infinity));
   if (!ctx) throw new Error('2d context');
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, W, H);
   return { ctx, W, H };
 }

@@ -3,6 +3,7 @@
  * 計算結果、画像と重ねる層、フィルタの比較、行の符号化、ハフマン表、ファイルの構成
  */
 
+import { pixelRatio } from '@lib/gfx/canvas';
 import { bindFileInput, loadImage, saveBytes } from '@lib/imgfmt/file';
 import { type ColorType, decodePng } from '@lib/imgfmt/png/png';
 import { SAMPLES } from '@lib/imgfmt/png/samples';
@@ -341,7 +342,7 @@ function fitView(): void {
   e.style.setProperty('--ar', String(L.width / L.height));
   iv.classList.toggle('smooth', cv.clientWidth > 0 && cv.clientWidth < L.width);
   const r = iv.getBoundingClientRect(),
-    dpr = Math.min(2, window.devicePixelRatio || 1);
+    dpr = pixelRatio(2);
   ov.width = Math.max(1, Math.round(r.width * dpr));
   ov.height = Math.max(1, Math.round(r.height * dpr));
 }

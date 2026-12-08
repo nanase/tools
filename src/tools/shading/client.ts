@@ -3,6 +3,7 @@
  * 動かない絵なので、入力が変わったときだけ描き直す
  */
 import type { Vec3 } from '@lib/gfx/brdf';
+import { pixelRatio } from '@lib/gfx/canvas';
 import { kelvinRgb } from '@lib/gfx/color';
 import { forget, store, stored } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
@@ -419,7 +420,7 @@ function buildTerms(): void {
 }
 
 /* ---------- 区画の割り付けと描画 ---------- */
-const dpr = (): number => Math.min(2, devicePixelRatio || 1);
+const dpr = (): number => pixelRatio(2);
 const allTargets = (): Target[] => [...fixedTargets, ...termTargets];
 
 function layout(): void {

@@ -2,6 +2,7 @@
  * 分岐図のページの図（Canvas）: 枠と目盛り、分岐図の濃さの画像、リアプノフ指数、クモの巣図、縦向きの時系列。
  * 隣り合う図は軸を 1 本ずつ共有するので、上下の余白（クモの巣図と分岐図）と左右の余白（クモの巣図と時系列）をそろえる
  */
+import { fitContext, pixelRatio } from '@lib/gfx/canvas';
 import { cssVars } from '@lib/ui/theme';
 import { Density } from './density';
 import { lyapunov, type MapDef, Walker, winX } from './map';
@@ -58,15 +59,8 @@ export interface Fit {
 /** キャンバスの画素を表示の大きさ × 画素密度（2 まで）に合わせる */
 function fitCanvas(cv: HTMLCanvasElement): Fit {
   const b = cv.getBoundingClientRect(),
-    d = Math.min(2, window.devicePixelRatio || 1),
-    w = Math.max(1, Math.round(b.width * d)),
-    h = Math.max(1, Math.round(b.height * d));
-  if (cv.width !== w || cv.height !== h) {
-    cv.width = w;
-    cv.height = h;
-  }
-  const c = cv.getContext('2d') as CanvasRenderingContext2D;
-  c.setTransform(d, 0, 0, d, 0, 0);
+    d = pixelRatio(2),
+    c = fitContext(cv, b.width, b.height, d, 1) as CanvasRenderingContext2D;
   return { c, w: b.width, h: b.height, d };
 }
 

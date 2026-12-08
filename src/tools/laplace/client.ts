@@ -5,6 +5,7 @@
  * 色は z 変換にそろえる: 点 s と極は ch1、波は ch2、式の項を指した所は warn
  */
 
+import { pixelRatio } from '@lib/gfx/canvas';
 import { bindEq, initChapterNav } from '@lib/page/chapter-page';
 import { initToolPage } from '@lib/page/tool-page';
 import { frameLoop } from '@lib/ui/frame-loop';
@@ -264,7 +265,7 @@ class Fig {
     const w = Math.round((this.cv.parentElement as HTMLElement).clientWidth);
     if (!w) return;
     const hh = Math.round(this.hf(w)),
-      d = Math.min(2, devicePixelRatio || 1);
+      d = pixelRatio(2);
     if (w === this.w && hh === this.hh) return;
     this.w = w;
     this.hh = hh;

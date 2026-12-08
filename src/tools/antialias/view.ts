@@ -3,6 +3,7 @@
  * 工程の重ね（明るさ・縁・混ぜる量・揺らした 1 枚）と、画素を大きく見せる拡大鏡も描く
  */
 
+import { fitContext, pixelRatio } from '@lib/gfx/canvas';
 import { perfNow } from '@lib/num/clock';
 import type { Method, Overlay } from './data';
 import { fxaa, pat, renderSS, type Scene, SH, SW, scale, smaa, type TaaResult, taaMaker, toRGBA } from './methods';
@@ -240,15 +241,9 @@ export class AAView {
   /** 拡大鏡: 画像の一部を画素の升で描き、標本点を重ねる */
   private drawLoupe(): void {
     const c = this.lp,
-      g = c.getContext('2d') as CanvasRenderingContext2D,
       cw = c.clientWidth || 300,
       ch = c.clientHeight || 200,
-      dpr = Math.min(2, devicePixelRatio || 1);
-    if (c.width !== Math.round(cw * dpr) || c.height !== Math.round(ch * dpr)) {
-      c.width = Math.round(cw * dpr);
-      c.height = Math.round(ch * dpr);
-    }
-    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g = fitContext(c, cw, ch, pixelRatio(2)) as CanvasRenderingContext2D;
     const { W, H, s } = this,
       nx = LOUPE_NX,
       cell = cw / nx,

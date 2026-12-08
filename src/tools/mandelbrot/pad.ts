@@ -4,6 +4,7 @@
  */
 import type { FamId, Formula } from '@lib/cards/shared/mandelbrot-formula';
 import { FAMS } from '@lib/cards/shared/mandelbrot-formula';
+import { pixelRatio, resizeCanvas } from '@lib/gfx/canvas';
 
 export const CORNERS: readonly (readonly [FamId, 0 | 1, 0 | 1])[] = [
   ['m', 0, 0],
@@ -20,12 +21,9 @@ const MARGIN = 0.2;
 export function drawPad(cv: HTMLCanvasElement, f: Formula, thumbs: Partial<Record<FamId, CanvasImageSource>>): void {
   const r = cv.getBoundingClientRect();
   if (!r.width) return;
-  const dpr = Math.min(2, devicePixelRatio || 1),
-    W = Math.round(r.width * dpr);
-  if (cv.width !== W || cv.height !== W) {
-    cv.width = W;
-    cv.height = W;
-  }
+  const dpr = pixelRatio(2);
+  resizeCanvas(cv, r.width, r.width, dpr);
+  const W = cv.width;
   const g = cv.getContext('2d');
   if (!g) return;
   g.clearRect(0, 0, W, W);

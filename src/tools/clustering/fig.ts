@@ -1,4 +1,5 @@
 /** クラスタリングの図（canvas）。計算の記録した部品を描き、右に樹形図・到達可能距離・決定グラフを添える */
+import { fitContext, pixelRatio } from '@lib/gfx/canvas';
 import { cssVars } from '@lib/ui/theme';
 import { ACC, bisectors, type Data, type Frame, INK, NOISE, type Rect, type Run, type Side, SMALL } from './core';
 import { BOX } from './data';
@@ -448,15 +449,9 @@ function drawDecision(
 /* ---------- 図の全体 ---------- */
 /** 描く準備: 大きさを合わせて消す */
 export function prepare(cv: HTMLCanvasElement): [CanvasRenderingContext2D, number, number] {
-  const dpr = Math.min(2, devicePixelRatio || 1),
-    W = cv.clientWidth,
-    H = cv.clientHeight;
-  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {
-    cv.width = Math.round(W * dpr);
-    cv.height = Math.round(H * dpr);
-  }
-  const ctx = cv.getContext('2d') as CanvasRenderingContext2D;
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const W = cv.clientWidth,
+    H = cv.clientHeight,
+    ctx = fitContext(cv, W, H, pixelRatio(2)) as CanvasRenderingContext2D;
   ctx.clearRect(0, 0, W, H);
   return [ctx, W, H];
 }

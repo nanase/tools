@@ -3,6 +3,7 @@
  * 波形は最初の段（ピックアップ）が負から正へ変わる点で切り出し、どの段も同じ時刻を並べる
  */
 
+import { fitContext, pixelRatio } from '@lib/gfx/canvas';
 import { parkMiller } from '@lib/num/rng';
 import { cssVars } from '@lib/ui/theme';
 import { smag, TAU, zmag } from './filters';
@@ -78,15 +79,9 @@ function txt(
 }
 /** canvas の大きさを表示の大きさにそろえて消す */
 function fitCanvas(cv: HTMLCanvasElement): [G, number, number] {
-  const r = devicePixelRatio || 1,
-    w = cv.clientWidth,
-    h = cv.clientHeight;
-  if (cv.width !== Math.round(w * r) || cv.height !== Math.round(h * r)) {
-    cv.width = Math.round(w * r);
-    cv.height = Math.round(h * r);
-  }
-  const g = cv.getContext('2d') as G;
-  g.setTransform(r, 0, 0, r, 0, 0);
+  const w = cv.clientWidth,
+    h = cv.clientHeight,
+    g = fitContext(cv, w, h, pixelRatio(Infinity)) as G;
   g.clearRect(0, 0, w, h);
   g.fillStyle = C.screen;
   g.fillRect(0, 0, w, h);

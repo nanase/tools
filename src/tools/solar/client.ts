@@ -4,6 +4,7 @@
 
 import { jdOfDate, jdToCal } from '@lib/astro/time';
 import type { Vec3 } from '@lib/astro/vec';
+import { pixelRatio } from '@lib/gfx/canvas';
 import { nowDate } from '@lib/num/clock';
 import { initToolPage } from '@lib/page/tool-page';
 import { grsL2, MAPS } from '@lib/planet/bodies/jupiter/grs';
@@ -172,7 +173,7 @@ const SKY = { no: '見えない', ev: '夕方', al: '一晩中', mo: '明け方'
 function drawCells(): void {
   const cw = cells[0].querySelector('canvas')?.clientWidth ?? 0;
   if (!cw) return;
-  const d = Math.min(2, devicePixelRatio || 1);
+  const d = pixelRatio(2);
   const px = Math.round(cw * d);
   const sc = (cw * 0.94) / MAX_WIDTH;
   looks.forEach((L, i) => {
@@ -219,7 +220,7 @@ const jdOfYear = (y: number) => dateTimeToJd({ year: y, month: 1, day: 1, hour: 
 
 let sizeGeo = { yT: 4, rh: 34 };
 function sizeTo(cv: HTMLCanvasElement, w: number, h: number): CanvasRenderingContext2D | null {
-  const d = Math.min(2, devicePixelRatio || 1);
+  const d = pixelRatio(2);
   const W = Math.max(10, Math.floor(w));
   const H = Math.max(10, Math.floor(h));
   if (cv.width !== W * d || cv.height !== H * d) {

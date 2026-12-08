@@ -3,6 +3,7 @@
  * グラフ・横から見た光の通り道・計算結果
  */
 
+import { pixelRatio } from '@lib/gfx/canvas';
 import { forget, store, stored } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
@@ -852,7 +853,7 @@ const svc = $<HTMLCanvasElement>('#sv-c'),
 /** マスクの正面（板は濃い灰色、開いた所は明るい灰色、外は透明） */
 function drawMask(): void {
   const whole = C.kind === 'image' && !!C.m.whole,
-    n = Math.round(132 * Math.min(2, devicePixelRatio || 1)),
+    n = Math.round(132 * pixelRatio(2)),
     a = rasterize(n, C.sc, C.m),
     ctx = mfc.getContext('2d');
   if (!ctx) return;
@@ -1142,7 +1143,7 @@ function view(): void {
   const fr = frame,
     ctx = svc.getContext('2d');
   if (!ctx) return;
-  const W = Math.max(1, Math.round(svc.clientWidth * Math.min(2, devicePixelRatio || 1)));
+  const W = Math.max(1, Math.round(svc.clientWidth * pixelRatio(2)));
   zoom = Math.max(ZMIN, Math.min(ZMAX, zoom));
   const sw = BASE / zoom,
     lim = Math.max(0, extent() - sw / 2);

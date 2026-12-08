@@ -2,6 +2,7 @@
  * 潮の満ち引きの図: 月と太陽の引力（北極の上から見た地球と海と港）・港の潮位のグラフ・今日の月の形。
  * 色はページの CSS 変数から読む（readCols）。キャンバスの大きさは CSS に合わせる
  */
+import { fitContext, pixelRatio } from '@lib/gfx/canvas';
 import { cssVars } from '@lib/ui/theme';
 import type { Shio } from './model';
 import { type Ring, ringEta } from './model';
@@ -54,7 +55,7 @@ interface Tex {
 }
 const TEX: { earth: Tex | null; moon: Tex | null } = { earth: null, moon: null };
 const PORT_LON_RAD = (135 * Math.PI) / 180;
-const dpr = (): number => Math.min(2, devicePixelRatio || 1);
+const dpr = (): number => pixelRatio(2);
 /** 正距円筒の写真を読み込む。読めなければ写真なし（1 色の円）のまま */
 export function loadTex(key: 'earth' | 'moon', src: string, done: () => void): void {
   const img = new Image();
@@ -119,18 +120,10 @@ const ON_SPACE = '#e6e8e4',
 /** 描く面を用意する（CSS の大きさに合わせる）。隠れていれば null */
 function surface(c: HTMLCanvasElement): { g: CanvasRenderingContext2D; w: number; h: number } | null {
   const w = c.clientWidth,
-    h = c.clientHeight,
-    d = Math.min(2, devicePixelRatio || 1);
+    h = c.clientHeight;
   if (!w || !h) return null;
-  const W = Math.round(w * d),
-    H = Math.round(h * d);
-  if (c.width !== W || c.height !== H) {
-    c.width = W;
-    c.height = H;
-  }
-  const g = c.getContext('2d');
+  const g = fitContext(c, w, h, dpr());
   if (!g) return null;
-  g.setTransform(d, 0, 0, d, 0, 0);
   g.clearRect(0, 0, w, h);
   return { g, w, h };
 }

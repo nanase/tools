@@ -3,6 +3,7 @@
  * チェイン法は箱の下に列を伸ばし、カッコウ・ハッシュ法は表を 2 つ、入れた順を保つ辞書は番号の表と項目の列を描く。
  * 図の高さは記録の中の最大の表で決め、拡張で表が 2 倍になっても枠の高さは変えない
  */
+import { fitFigure, pixelRatio } from '@lib/gfx/canvas';
 import { cssVars } from '@lib/ui/theme';
 import { type Addr, type Frame, inspect, meaningOf, type Shape, TOMB, type Trace } from './model';
 
@@ -482,20 +483,10 @@ function drawOne(g: CanvasRenderingContext2D, c: Cell, f: Frame, W: number, H: n
 }
 /** キャンバスの大きさを合わせて消す。大きさが変わったら動きを飛ばす */
 function sizeCanvas(cv: HTMLCanvasElement, W: number, H: number): CanvasRenderingContext2D | null {
-  const dpr = devicePixelRatio || 1;
   snapNow = baseSnap;
-  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {
-    cv.width = Math.round(W * dpr);
-    cv.height = Math.round(H * dpr);
-    cv.style.height = `${H}px`;
+  return fitFigure(cv, W, H, pixelRatio(Infinity), () => {
     snapNow = true;
-  }
-  const g = cv.getContext('2d');
-  if (!g) return null;
-  g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  g.clearRect(0, 0, W, H);
-  g.textBaseline = 'middle';
-  return g;
+  });
 }
 /** 比較の枠を 1 つ描く */
 function drawCell(c: Cell, o: DrawOpt): void {

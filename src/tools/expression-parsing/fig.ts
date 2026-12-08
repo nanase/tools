@@ -3,6 +3,7 @@
  * 丸の木と動きは二分ヒープのページに合わせる。字句解析の工程だけ文字と字句の 2 段を描く。
  * 比較の枠は枠ごとのキャンバスに小さく描く
  */
+import { fitFigure, pixelRatio } from '@lib/gfx/canvas';
 import { cssVars } from '@lib/ui/theme';
 import { type Frame, fmt, type LexFrame, type Node, type StackItem, SYM, type Trace } from './model';
 
@@ -482,20 +483,10 @@ const frameOf = (tr: Trace, stage: Exclude<Stage, 'lex'>, step: number): Frame =
   return L[Math.min(step, L.length - 1)];
 };
 function sizeCanvas(cv: HTMLCanvasElement, W: number, H: number): CanvasRenderingContext2D | null {
-  const dpr = devicePixelRatio || 1;
   snapNow = baseSnap;
-  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {
-    cv.width = Math.round(W * dpr);
-    cv.height = Math.round(H * dpr);
-    cv.style.height = `${H}px`;
+  return fitFigure(cv, W, H, pixelRatio(Infinity), () => {
     snapNow = true;
-  }
-  const g = cv.getContext('2d');
-  if (!g) return null;
-  g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  g.clearRect(0, 0, W, H);
-  g.textBaseline = 'middle';
-  return g;
+  });
 }
 /** 図を描く。丸がまだ動いている間は true を返す */
 export function drawFig(cv: HTMLCanvasElement, cells: Cell[], o: DrawOpt): boolean {

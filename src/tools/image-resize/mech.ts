@@ -1,5 +1,6 @@
 /** しくみの枠: 工程ごとの小さいアニメーション。文言は体言止めで句点を付けない */
 
+import { pixelRatio } from '@lib/gfx/canvas';
 import { perfNow } from '@lib/num/clock';
 import { RM } from '@lib/ui/motion';
 import { cssVars } from '@lib/ui/theme';
@@ -271,7 +272,7 @@ const CW = 172;
 const CH = 104;
 /** 見えている間だけ動かす。動きを減らす設定では止めた絵を出す */
 export function mountMech(host: HTMLElement): void {
-  const dpr = Math.min(2, devicePixelRatio || 1),
+  const dpr = pixelRatio(2),
     cards = [...host.querySelectorAll<HTMLCanvasElement>('canvas')].map((cv, i) => {
       cv.width = CW * dpr;
       cv.height = CH * dpr;

@@ -2,6 +2,7 @@
  * 配線の発熱の図。基板の温度と電流密度、線を横から見た図、周りの空気、経路、温度のグラフ、断面と熱の行き先
  */
 
+import { fitContext, pixelRatio } from '@lib/gfx/canvas';
 import { random } from '@lib/num/rng';
 import { cssVars } from '@lib/ui/theme';
 import { BD } from './board';
@@ -81,15 +82,9 @@ const font = (g: G, px: number, w = 500, mono = false) => {
   g.font = `${w} ${px}px ${mono ? COL.mono : COL.sans}`;
 };
 function sizeCv(cv: HTMLCanvasElement): { g: G; w: number; h: number } {
-  const r = devicePixelRatio || 1,
-    w = cv.clientWidth,
-    h = cv.clientHeight;
-  if (cv.width !== Math.round(w * r) || cv.height !== Math.round(h * r)) {
-    cv.width = Math.round(w * r);
-    cv.height = Math.round(h * r);
-  }
-  const g = cv.getContext('2d') as G;
-  g.setTransform(r, 0, 0, r, 0, 0);
+  const w = cv.clientWidth,
+    h = cv.clientHeight,
+    g = fitContext(cv, w, h, pixelRatio(Infinity)) as G;
   g.clearRect(0, 0, w, h);
   return { g, w, h };
 }

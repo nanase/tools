@@ -5,6 +5,7 @@
  * くり返すときは最後の和音の次に最初の和音を続けて描き、最後から最初へ戻る所の解決も見せる。
  * 駅は押して選び、横へドラッグして並べ替える
  */
+import { pixelRatio } from '@lib/gfx/canvas';
 import { cssVars } from '@lib/ui/theme';
 import { alpha } from './map';
 import type { Entry } from './song';
@@ -54,7 +55,7 @@ export class Coaster {
   /** 右の端を地図に溶かす幅（文字をその手前に置く） */
   private fadeR = PAD;
   layout(w: number, h: number, fadeR = PAD): void {
-    const dpr = Math.min(2, devicePixelRatio || 1);
+    const dpr = pixelRatio(2);
     this.fadeR = fadeR;
     this.W = w;
     this.H = h - TITLE;

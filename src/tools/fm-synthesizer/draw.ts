@@ -3,6 +3,7 @@
  * 色は呼ぶ側が CSS の変数から読んで渡す
  */
 import { ALGS, envAt, type Op, opTimes, type Tone } from '@lib/acoustics/fm/engine';
+import { fitContext, pixelRatio } from '@lib/gfx/canvas';
 import { PADS } from '@lib/music/gm';
 import { PAD_ICONS } from './icons';
 
@@ -398,17 +399,9 @@ export function padAt(x: number, _y: number, w: number, h: number): number {
 
 /** キャンバスを表示の大きさに合わせ、描画の文脈を返す（幅・高さは CSS の px） */
 export function fitCanvas(c: HTMLCanvasElement): [CanvasRenderingContext2D, number, number] {
-  const d = devicePixelRatio || 1,
-    w = c.clientWidth,
+  const w = c.clientWidth,
     h = c.clientHeight,
-    W = Math.round(w * d),
-    H = Math.round(h * d);
-  if (c.width !== W || c.height !== H) {
-    c.width = W;
-    c.height = H;
-  }
-  const g = c.getContext('2d') as CanvasRenderingContext2D;
-  g.setTransform(d, 0, 0, d, 0, 0);
+    g = fitContext(c, w, h, pixelRatio(Infinity)) as CanvasRenderingContext2D;
   g.clearRect(0, 0, w, h);
   return [g, w, h];
 }

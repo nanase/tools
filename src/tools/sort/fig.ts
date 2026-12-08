@@ -1,4 +1,5 @@
 /** ソートの棒グラフと補助配列の描画（canvas） */
+import { pixelRatio, resizeCanvas } from '@lib/gfx/canvas';
 import { cssVars } from '@lib/ui/theme';
 import type { Run } from './run';
 
@@ -44,17 +45,12 @@ export function readColors(): void {
 }
 
 function fitCanvas(cv: HTMLCanvasElement): { c: CanvasRenderingContext2D; W: number; H: number } | null {
-  const d = Math.min(2, devicePixelRatio || 1),
+  const d = pixelRatio(2),
     W = cv.clientWidth,
     H = cv.clientHeight,
     c = cv.getContext('2d');
   if (!c || W < 2 || H < 2) return null;
-  const w = Math.round(W * d),
-    h = Math.round(H * d);
-  if (cv.width !== w || cv.height !== h) {
-    cv.width = w;
-    cv.height = h;
-  }
+  resizeCanvas(cv, W, H, d);
   c.setTransform(d, 0, 0, d, 0, 0);
   return { c, W, H };
 }

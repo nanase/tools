@@ -2,6 +2,7 @@
  * マクスウェルの悪魔の図: 2 つの部屋と扉・温度の変化・エントロピーの収支・悪魔の記憶。
  * 色はページの CSS 変数から読む（readCols）。キャンバスの大きさは CSS に合わせる
  */
+import { fitContext, pixelRatio } from '@lib/gfx/canvas';
 import { cssVars } from '@lib/ui/theme';
 import { type Gas, K0, LN2, MS } from './gas';
 
@@ -42,18 +43,10 @@ export function readCols(root: Element): void {
 /** 描く面を用意する（CSS の大きさに合わせる）。隠れていれば null */
 function surface(c: HTMLCanvasElement): { g: CanvasRenderingContext2D; w: number; h: number } | null {
   const w = c.clientWidth,
-    h = c.clientHeight,
-    d = Math.min(2, devicePixelRatio || 1);
+    h = c.clientHeight;
   if (!w || !h) return null;
-  const W = Math.round(w * d),
-    H = Math.round(h * d);
-  if (c.width !== W || c.height !== H) {
-    c.width = W;
-    c.height = H;
-  }
-  const g = c.getContext('2d');
+  const g = fitContext(c, w, h, pixelRatio(2));
   if (!g) return null;
-  g.setTransform(d, 0, 0, d, 0, 0);
   g.clearRect(0, 0, w, h);
   return { g, w, h };
 }

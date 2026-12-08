@@ -2,6 +2,7 @@
  * 断面の図。天体は実際の円で描き、計算の範囲の中は岩の粒子をつないでなめらかに描く。飛ぶ物は粒で描く。
  * 引いていくと天体全体が見え、さらに引くと飛び去る物まで追える。テーマに依らず同じ色で描く
  */
+import { pixelRatio } from '@lib/gfx/canvas';
 import { lcgNr } from '@lib/num/rng';
 import { BODIES, type BodyKey, type TargetKey } from './model';
 import { fmtLen } from './params';
@@ -210,7 +211,7 @@ export class CrossFig {
 
   private size(): { W: number; H: number; dpr: number } {
     const w = Math.max(280, Math.round(this.cv.clientWidth || 800)),
-      dpr = Math.min(window.devicePixelRatio || 1, 2),
+      dpr = pixelRatio(2),
       W = Math.round(w * dpr),
       H = Math.round(W * RATIO);
     if (this.cv.width !== W || this.cv.height !== H) {

@@ -7,6 +7,7 @@
 import { absorption, soundSpeed } from '@lib/audio/air';
 import { onPick, pickAct } from '@lib/audio/gesture';
 import { handheld } from '@lib/audio/pause';
+import { pixelRatio, resizeCanvas } from '@lib/gfx/canvas';
 import { perfNow } from '@lib/num/clock';
 import { minus } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
@@ -254,13 +255,9 @@ let W = 0,
 const narrow = () => W < 600;
 function resize(): void {
   const w = cv.clientWidth || 300,
-    dpr = Math.min(2, devicePixelRatio || 1),
+    dpr = pixelRatio(2),
     h = Math.round(w / (w < 600 ? 1.5 : 3.2));
-  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
-    cv.width = Math.round(w * dpr);
-    cv.height = Math.round(h * dpr);
-    cv.style.height = `${h}px`;
-  }
+  if (resizeCanvas(cv, w, h, dpr)) cv.style.height = `${h}px`;
   W = w;
   H = h;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);

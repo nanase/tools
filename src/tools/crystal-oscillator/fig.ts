@@ -1,5 +1,6 @@
 /** キャンバスの図: 発振する範囲（2 つの値の平面を状態で塗る）と、共振の鋭さ（水晶の電流の周波数特性と Q） */
 
+import { fitContext, pixelRatio } from '@lib/gfx/canvas';
 import { fmt } from '@lib/num/format';
 import { cssVars } from '@lib/ui/theme';
 import type { Crystal } from './crystals';
@@ -15,15 +16,9 @@ export const stateColors = (): string[] => [
 
 /** 高解像度の画面に合わせて大きさを決め、消す */
 function sizeCanvas(cv: HTMLCanvasElement): [CanvasRenderingContext2D, number, number] {
-  const dpr = Math.min(2, window.devicePixelRatio || 1),
-    w = cv.clientWidth,
-    h = cv.clientHeight;
-  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
-    cv.width = Math.round(w * dpr);
-    cv.height = Math.round(h * dpr);
-  }
-  const g = cv.getContext('2d') as CanvasRenderingContext2D;
-  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const w = cv.clientWidth,
+    h = cv.clientHeight,
+    g = fitContext(cv, w, h, pixelRatio(2)) as CanvasRenderingContext2D;
   g.clearRect(0, 0, w, h);
   return [g, w, h];
 }

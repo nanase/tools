@@ -7,6 +7,7 @@
  * 点のドラッグ中は、動かす和音とその前後の和音だけを描く
  */
 
+import { pixelRatio } from '@lib/gfx/canvas';
 import { RM } from '@lib/ui/motion';
 import { cssVars } from '@lib/ui/theme';
 import {
@@ -126,7 +127,7 @@ export class MapView {
       wide = (x1 - x0) * MIN_S + 16 > cw,
       W = wide ? Math.round((x1 - x0) * MIN_S + 16) : cw,
       H = wide ? Math.round((y1 - y0) * MIN_S + 16) : Math.round(Math.max(280, Math.min(480, W * 0.5))),
-      dpr = Math.min(2, devicePixelRatio || 1);
+      dpr = pixelRatio(2);
     this.W = W;
     this.H = H;
     this.cv.width = Math.round(W * dpr);
