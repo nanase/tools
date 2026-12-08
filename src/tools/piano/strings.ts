@@ -3,7 +3,7 @@
  * 弦の周波数は両端を単純支持した硬い弦（Fletcher 1964）、損失の形はギターと同じく Valette の空気の粘性と
  * 張力・曲げの内部損失の和。鍵は MIDI のノート番号（A0 = 21 〜 C8 = 108）で表す
  */
-import { AIR, etaAir } from '../guitar/strings';
+import { AIR, etaAir } from '@lib/acoustics/air';
 
 export { AIR };
 
@@ -41,11 +41,6 @@ export const pianoTypeOf = (v: string): PianoType => PIANO_TYPES.find((p) => p.v
 
 /** 平均律の周波数（A4 = a4 Hz） */
 export const noteHz = (n: number, a4 = 440): number => a4 * 2 ** ((n - 69) / 12);
-const NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
-/** 音名（C4 = 60） */
-export const noteName = (n: number): string => `${NAMES[((n % 12) + 12) % 12]}${Math.floor(n / 12) - 1}`;
-/** 黒鍵か */
-export const isBlack = (n: number): boolean => [1, 3, 6, 8, 10].includes(((n % 12) + 12) % 12);
 
 /** 1 つの鍵の弦（ユニゾンの各弦は同じ寸法） */
 export interface KeyString {

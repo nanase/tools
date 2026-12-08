@@ -4,10 +4,12 @@
  * （Valette）を足したもの。駒のアドミタンスによる周波数と減衰の変化は、1 次の摂動 δω = i (T/L) Y(ω) で入れる
  * （Gough 1981。e^{iωt} の表し方）。指で押さえた端の損失は、端に置いた抵抗の反射の損失として 1/n に比例させる
  */
+import { noteHz } from '@lib/music/note';
 import { type Body, stringDir, yTop } from './body';
 
 /** 空気の密度 [kg/m³]・粘性率 [Pa·s] */
 const AIR = { rho: 1.2, eta: 1.8e-5 } as const;
+
 /** 弦長（駒から上駒まで） [m] */
 export const L0 = 0.328;
 
@@ -59,9 +61,6 @@ export const STRINGS: readonly StringSpec[] = [
   },
   { name: 'G', open: 55, d: 0.803e-3, T: 44.57, EI: 0.8e-5, etaF: 2e-4, etaB: 0.12, etaX: 1, ct: 5.5, zt: 2.5, qt: 20 },
 ];
-
-/** 平均律の周波数（A4 = 440 Hz） */
-export const noteHz = (n: number): number => 440 * 2 ** ((n - 69) / 12);
 
 /** 線密度 [kg/m]（開放弦の第 1 部分音が音の高さに合う値。曲げ剛性の分を差し引く） */
 export const muOf = (s: StringSpec): number =>

@@ -7,6 +7,7 @@
 
 import { ROOMS, reverbSpec } from '@lib/audio/reverb';
 import { CONTACTS } from '@lib/cards/shared/piano-action-geom';
+import { noteName } from '@lib/music/note';
 import { outVol } from '@lib/music/play';
 import { perfNow } from '@lib/num/clock';
 import { store, stored } from '@lib/page/store';
@@ -18,7 +19,7 @@ import { reserveHeight } from '@lib/ui/reserve';
 import { PianoAudio } from '../piano/audio';
 import { boardDesc } from '../piano/engine';
 import { KEYS, makePiano, type PianoSpec } from '../piano/model';
-import { KEY_LO, noteName, pianoTypeOf } from '../piano/strings';
+import { KEY_LO, pianoTypeOf } from '../piano/strings';
 import { ActionFig, DAMPER_N, damperLift, PART_TIP, type PartTip, type Ripple, thumbSvg } from './fig';
 import { LiveAction } from './live';
 import { gp, pose, type Reg } from './model';

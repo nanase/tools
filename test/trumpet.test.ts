@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import { noteHz as mtof } from '../src/lib/music/note';
 import { air, profile, SPEC } from '../src/tools/trumpet/bore';
 import { CALIB, RES_DEV } from '../src/tools/trumpet/calib';
 import { Bore } from '../src/tools/trumpet/guide';
 import { Trumpet } from '../src/tools/trumpet/instrument';
-import { FINGERS, fingering, HIGH, LOW, mtof } from '../src/tools/trumpet/notes';
+import { FINGERS, fingering, HIGH, LOW } from '../src/tools/trumpet/notes';
 import { dynOfDb, levelOfMarks, performPiece } from '../src/tools/trumpet/perform';
 import { control, Player } from '../src/tools/trumpet/player';
 import { mouthpieceResonance } from '../src/tools/trumpet/plot';

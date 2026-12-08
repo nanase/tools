@@ -7,10 +7,12 @@
 import { autoPause, lookahead } from '@lib/audio/pause';
 import { MidiBox } from '@lib/music/midi';
 import { MidiFileBox, NO_PART } from '@lib/music/midi-file-box';
+import { noteHz } from '@lib/music/note';
 import { type PlayKey, TEMPO } from '@lib/music/play';
 import { TempoMap } from '@lib/music/tempo';
 import { evenLine, type Line, Transport, tableLine } from '@lib/music/transport';
 import { perfNow } from '@lib/num/clock';
+import { toDb } from '@lib/num/db';
 import { same } from '@lib/num/eseries';
 import { fmt, fmtR, minus, plain } from '@lib/num/format';
 import { forget, store, stored } from '@lib/page/store';
@@ -19,7 +21,7 @@ import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { DV } from '@lib/ui/scope';
-import { spectra, toDb } from '../spectrum/fft';
+import { spectra } from '../spectrum/fft';
 import { FmAudio } from './audio';
 import { algH, algSvg, algText, BOX_H, DW, fillOf, modW } from './diagram';
 import { fileSong } from './file';
@@ -36,7 +38,6 @@ import {
   L0,
   LVL,
   NOTE0,
-  noteHz,
   noteName,
   OCT,
   OPS,

@@ -7,10 +7,11 @@
  */
 
 import { createHash } from 'node:crypto';
+import { C } from '../../../src/lib/acoustics/complex';
+import { coupled, csqrt, cvec, project } from '../../../src/lib/acoustics/eig';
 import type { FilePart } from '../../../src/lib/music/midi-file';
+import { isBlack, noteName } from '../../../src/lib/music/note';
 import { CC, OFF, ON, type Smf } from '../../../src/lib/music/smf';
-import { C } from '../../../src/tools/guitar/body';
-import { coupled, csqrt, cvec, project } from '../../../src/tools/piano/eig';
 import { boardDesc, keyPan, minPhaseFir, P_REF } from '../../../src/tools/piano/engine';
 import { fileSong, HI, LO } from '../../../src/tools/piano/file';
 import { type HammerSpec, type StruckString, strike, strikeWeights } from '../../../src/tools/piano/hammer';
@@ -80,13 +81,11 @@ import {
   etaOf,
   f0Of,
   inharm,
-  isBlack,
   KEY_HI,
   KEY_LO,
   keyString,
   lengthOf,
   noteHz,
-  noteName,
   PIANO_TYPES,
   partialHz,
   pianoTypeOf,

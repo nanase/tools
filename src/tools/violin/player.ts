@@ -13,11 +13,12 @@
  *    なくなったら）弓圧を少し緩める
  *  - 弓速・弓圧・β には、ゆっくりした揺らぎ（時定数 0.05・0.3・1.5 s の和）を足す
  */
+import { noteHz } from '@lib/music/note';
 import { gaussEps12 } from '@lib/num/rng';
 import { type BodySpec, makeBody, R_MIC, rng, stringDir } from './body';
 import { BodyBank, BowedString } from './engine';
 import { OPEN, type PolyPerf, type RNote } from './perform';
-import { L0, noteHz, STRINGS, stringModes, z0Of } from './strings';
+import { L0, STRINGS, stringModes, z0Of } from './strings';
 
 /** 弓の毛の長さ [m] */
 export const HAIR = 0.65;

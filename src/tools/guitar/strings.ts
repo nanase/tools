@@ -2,9 +2,8 @@
  * 弦の物理量（DOM に依存しない）: 材質・外径・張力 → 線密度・曲げ剛性・振動モードの周波数と内部損失。
  * 損失の形は Woodhouse (2004) の式に、空気の粘性による損失（Valette 1995）を足したもの
  */
+import { etaAir } from '@lib/acoustics/air';
 
-/** 空気の密度 [kg/m³]・粘性率 [Pa·s]・音速 [m/s] */
-export const AIR = { rho: 1.2, eta: 1.8e-5, c: 343 } as const;
 /** 巻線の充填率（丸線を巻いたときに、巻線の層の断面のうち線が占める割合） */
 export const WRAP_FILL = 0.8;
 
@@ -170,12 +169,6 @@ export const SETS: readonly StringSet[] = [
 ];
 export const setOf = (v: string): StringSet => SETS.find((s) => s.v === v) ?? SETS[0];
 
-/** 平均律の周波数（A4 = 440 Hz） */
-export const noteHz = (n: number): number => 440 * 2 ** ((n - 69) / 12);
-const NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
-/** 音名（C4 = 60） */
-export const noteName = (n: number): string => `${NAMES[((n % 12) + 12) % 12]}${Math.floor(n / 12) - 1}`;
-
 /** 弦の物理量 */
 export interface StringPhys {
   mat: Material;
@@ -215,10 +208,6 @@ export const betaOf = (p: StringPhys, L: number): number => (Math.PI ** 2 * p.B)
 
 /** フレット n の位置（ナットから） [m] */
 export const fretX = (L: number, n: number): number => L * (1 - 2 ** (-n / 12));
-
-/** 空気の粘性による損失係数（Valette）。外径 d [m]・線密度 mu [kg/m]・周波数 f [Hz] */
-export const etaAir = (d: number, mu: number, f: number): number =>
-  (AIR.eta + d * Math.sqrt(Math.PI * AIR.eta * AIR.rho * f)) / (mu * f);
 
 /**
  * 弦だけの損失係数 η（モードの減衰率は η ω / 2）。
