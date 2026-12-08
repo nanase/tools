@@ -6,6 +6,7 @@
  * 演奏中は鳴っている和音と次の和音の点とその間の矢印だけを描き、2 つの三角形を縁取る。曲で使わない三角形は遠いほど薄くする。
  * 点のドラッグ中は、動かす和音とその前後の和音だけを描く
  */
+import { RM } from '@lib/ui/motion';
 import {
   ALL_PLACES,
   adjacent,
@@ -85,7 +86,6 @@ const FADE_K = 0.3,
 /** 光る点を薄くする度合い: 鳴っている和音から格子 1 つ離れるごとに LIT_K ずつ、LIT_MIN まで */
 const LIT_K = 0.35,
   LIT_MIN = 0.2;
-const REDUCE = matchMedia('(prefers-reduced-motion: reduce)');
 interface Colors {
   lv: string;
   sel: string;
@@ -458,7 +458,7 @@ export class MapView {
       ctx.font = `700 ${Math.round(r0 * 1.15)}px ${c.mono}`;
       const r = Math.max(on ? r0 + 2 : r0, ctx.measureText(label).width / 2 + 3);
       /* 鳴り始めた和音の点から波紋が広がる */
-      if (on && !REDUCE.matches)
+      if (on && !RM.matches)
         for (const d of [0, 0.22]) {
           const t = st.age - d;
           if (t < 0 || t > RIPPLE) continue;
