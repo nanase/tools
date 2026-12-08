@@ -4,6 +4,7 @@
  * 既定値に戻した項目は消す。「その他」のまとまり（More.astro）の開閉は m:<要素の id>、枠（Panel.astro・Collapsible.astro）の
  * 開閉は既定と違うときだけ o:<見出しの id>（SiteLayout.astro が描く前に戻す）。
  * ページ見出しの「もとに戻す」ボタン（PageTitle.astro）で消して読み込み直す。
+ * ページを離れる処理の中で store() を呼ぶときは、続けて flush() も呼ぶ。このモジュールの pagehide の書き込みは先に済んでいる。
  * localStorage を使えない環境（プライベートブラウズなど）では、保存せずに既定値で動く
  */
 type Data = Record<string, unknown>;
@@ -13,6 +14,8 @@ let KEY = '';
 let data: Data = {};
 let opened = false;
 let timer: ReturnType<typeof setTimeout> | undefined;
+/** 「もとに戻す」の直後は true で、書かない */
+let held = false;
 
 /** import しただけでは読まず、初めて使うときに保存した値を読み、ページを離れるときの書き込みを登録する */
 function open(): void {
@@ -22,9 +25,7 @@ function open(): void {
   KEY = `settings:${location.pathname}`;
   data = read();
   /* まとめて書く前にページを離れても、最後の変更を残す */
-  addEventListener('pagehide', () => {
-    if (timer) write();
-  });
+  addEventListener('pagehide', flush);
 }
 
 function read(): Data {
@@ -38,6 +39,7 @@ function read(): Data {
 function write(): void {
   clearTimeout(timer);
   timer = undefined;
+  if (held) return;
   try {
     if (Object.keys(data).length) localStorage.setItem(KEY, JSON.stringify(data));
     else localStorage.removeItem(KEY);
@@ -72,11 +74,25 @@ function later(): void {
   timer = setTimeout(write, 300);
 }
 
+/** 書くのを待っている値があれば、今すぐ書く */
+export function flush(): void {
+  if (timer) write();
+}
+
 /** このページの設定を消して、既定値で読み込み直す */
 export function resetAll(): void {
   open();
   data = {};
   write();
+  /*
+   * 読み込み直しを待つ間やページを離れるときに store() されても、消した設定を書き戻さない。
+   * 10 秒たってもページに残っていれば読み込み直しは止められたので、書くのを再開する
+   */
+  held = true;
+  setTimeout(() => {
+    held = false;
+    write();
+  }, 10_000);
   location.reload();
 }
 
