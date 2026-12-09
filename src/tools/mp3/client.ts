@@ -3,7 +3,9 @@
  * エンコードと評価はワーカーで行い、復号はブラウザに任せる（本物の MP3 として読めることも確かめられる）
  */
 
+import { Deck } from '@lib/audio/deck';
 import { onPick, pickAct } from '@lib/audio/gesture';
+import { bindAudioFile } from '@lib/audio-input/audio-file';
 import { drawOverview } from '@lib/gfx/wave-canvas';
 import { powerDbPlus } from '@lib/num/db';
 import { comma, minus } from '@lib/num/format';
@@ -16,7 +18,6 @@ import { HowPlayer } from '@lib/ui/how-player';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
 import { onThemeChange } from '@lib/ui/theme';
-import { Deck } from '../pcm/deck';
 import { FS, type Stats } from './encoder';
 import { type Evaluation, NBANDS, type Spectrogram } from './evaluate';
 import { COL, drawSg, readCols, type SgMode, sgBottom, sgF, sgTime, sgY } from './fig';
@@ -420,45 +421,22 @@ $('#lp-pre').addEventListener('click', (e) => {
   if (b) P.set('lp', b.dataset.v === 'none' ? LP_NONE : LAME_LP[S.kbps]);
 });
 
-/* ファイル: 選ぶ・枠へ落とす */
-const fin = $<HTMLInputElement>('#ls-file'),
-  pnl = $('.a-set');
-async function open(f: File | undefined): Promise<void> {
-  if (!f) return;
-  const msg = $('#ls-fileMsg');
-  msg.textContent = '読み込み中…';
-  try {
-    /* 44.1 kHz へ直して読む */
-    const b = await new OfflineAudioContext(2, FS, FS).decodeAudioData(await f.arrayBuffer()),
-      n = Math.min(b.length, FS * MAX);
+/* ファイル: 選ぶ・枠へ落とす。44.1 kHz へ直して読む */
+bindAudioFile({
+  input: $<HTMLInputElement>('#ls-file'),
+  button: $('#ls-fileBtn'),
+  drop: $('.a-set'),
+  msg: $('#ls-fileMsg'),
+  max: MAX,
+  context: () => new OfflineAudioContext(2, FS, FS),
+  take: (b, n) => {
     S.file = Array.from({ length: Math.min(2, b.numberOfChannels) }, (_, c) => b.getChannelData(c).slice(0, n));
     fileN++;
-    msg.textContent = `${f.name}・${b.duration <= MAX ? `${b.duration.toFixed(1)} 秒` : `先頭 ${MAX} 秒`}`;
-    msg.classList.remove('er');
-  } catch {
-    msg.textContent = 'このファイルを読み込めませんでした（WAV・MP3・FLAC など）';
-    msg.classList.add('er');
-    return;
-  }
-  if (S.kind !== 'file') $<HTMLButtonElement>('#ls-src button[data-v="file"]').click();
-  else setSource();
-}
-$('#ls-fileBtn').addEventListener('click', () => fin.click());
-fin.addEventListener('change', () => {
-  void open(fin.files?.[0]);
-  fin.value = '';
-});
-pnl.addEventListener('dragover', (e) => {
-  e.preventDefault();
-  pnl.classList.add('drop');
-});
-pnl.addEventListener('dragleave', (e) => {
-  if (!pnl.contains(e.relatedTarget as Node | null)) pnl.classList.remove('drop');
-});
-pnl.addEventListener('drop', (e) => {
-  e.preventDefault();
-  pnl.classList.remove('drop');
-  void open(e.dataTransfer?.files[0]);
+  },
+  onLoad: () => {
+    if (S.kind !== 'file') $<HTMLButtonElement>('#ls-src button[data-v="file"]').click();
+    else setSource();
+  },
 });
 
 document.addEventListener('visibilitychange', () => {

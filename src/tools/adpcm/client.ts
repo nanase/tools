@@ -3,6 +3,9 @@
  * 下は「ADPCM のしくみ」（固定の値で 6 つの工程を順に動かす）。音の計算はワーカーで行う
  */
 
+import { Deck } from '@lib/audio/deck';
+import { bindAudioFile } from '@lib/audio-input/audio-file';
+import { bindRecorder, Recorder } from '@lib/audio-input/recorder';
 import { COL, drawOverview, readCols, trigger } from '@lib/gfx/wave-canvas';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
@@ -13,10 +16,8 @@ import { HowPlayer } from '@lib/ui/how-player';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
 import { onThemeChange } from '@lib/ui/theme';
-import { Deck } from '../pcm/deck';
 import { hasFreq, type SrcName, TEST_FS } from '../pcm/sources';
 import { snrLabel } from '../pcm/text';
-import { Recorder } from '../wavelet-denoise/rec';
 import type { Marks } from './adpcm';
 import { drawGap, drawWhole, drawZoom, WHOLE_L, WHOLE_R, type Win } from './fig';
 import { PARAMS, type PKey, PRESETS } from './params';
@@ -283,80 +284,40 @@ $('#ls-pre').addEventListener('click', (e) => {
 });
 
 /* ファイル: 選ぶ・枠へ落とす */
-const fin = $<HTMLInputElement>('#ls-file'),
-  pnl = $('.a-set');
-async function open(f: File | undefined): Promise<void> {
-  if (!f) return;
-  const a = deck.ctx(),
-    msg = $('#ls-fileMsg');
-  if (!a) {
-    msg.textContent = 'この環境では音声を扱えません';
-    return;
-  }
-  msg.textContent = '読み込み中…';
-  try {
-    const b = await a.decodeAudioData(await f.arrayBuffer()),
-      n = Math.min(b.length, Math.round(b.sampleRate * MAX));
+bindAudioFile({
+  input: $<HTMLInputElement>('#ls-file'),
+  button: $('#ls-fileBtn'),
+  drop: $('.a-set'),
+  msg: $('#ls-fileMsg'),
+  max: MAX,
+  context: () => deck.ctx(),
+  take: (b, n) => {
     S.file = {
       x: Array.from({ length: Math.min(2, b.numberOfChannels) }, (_, c) => b.getChannelData(c).slice(0, n)),
       F: b.sampleRate,
     };
     srcKey = '';
-    msg.textContent = `${f.name}・${b.duration <= MAX ? `${b.duration.toFixed(1)} 秒` : `先頭 ${MAX} 秒`}`;
-    msg.classList.remove('er');
-  } catch {
-    msg.textContent = 'このファイルを読み込めませんでした（WAV・MP3・FLAC など）';
-    msg.classList.add('er');
-    return;
-  }
-  if (S.kind !== 'file') $<HTMLButtonElement>('#ls-src button[data-v="file"]').click();
-  else run();
-}
-$('#ls-fileBtn').addEventListener('click', () => fin.click());
-fin.addEventListener('change', () => {
-  void open(fin.files?.[0]);
-  fin.value = '';
-});
-pnl.addEventListener('dragover', (e) => {
-  e.preventDefault();
-  pnl.classList.add('drop');
-});
-pnl.addEventListener('dragleave', (e) => {
-  if (!pnl.contains(e.relatedTarget as Node | null)) pnl.classList.remove('drop');
-});
-pnl.addEventListener('drop', (e) => {
-  e.preventDefault();
-  pnl.classList.remove('drop');
-  void open(e.dataTransfer?.files[0]);
+  },
+  onLoad: () => {
+    if (S.kind !== 'file') $<HTMLButtonElement>('#ls-src button[data-v="file"]').click();
+    else run();
+  },
 });
 
 /* マイク: 押すと録り始め、もう一度押すか 10 秒で止める */
 const rec = new Recorder(() => deck.ctx(), MAX);
-rec.onChange = () => {
-  $('#ls-rec').setAttribute('aria-pressed', String(rec.on));
-  txt(
-    '#ls-micMsg',
-    rec.msg ||
-      (rec.on
-        ? `録音中 ${rec.sec.toFixed(1)} / ${MAX} 秒`
-        : S.mic
-          ? `${(S.mic.x[0].length / S.mic.F).toFixed(1)} 秒`
-          : 'まだ録音がありません'),
-  );
-};
+bindRecorder(rec, {
+  button: $('#ls-rec'),
+  msg: $('#ls-micMsg'),
+  have: () => (S.mic ? S.mic.x[0].length / S.mic.F : null),
+  before: () => deck.pause(),
+});
 rec.onDone = (x, F) => {
   S.mic = { x: [x], F };
   srcKey = '';
   rec.onChange();
   if (S.kind === 'mic') run();
 };
-$('#ls-rec').addEventListener('click', () => {
-  if (rec.on) rec.stop();
-  else {
-    deck.pause();
-    void rec.start();
-  }
-});
 
 document.addEventListener('visibilitychange', () => {
   if (!asleep()) return;

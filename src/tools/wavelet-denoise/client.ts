@@ -5,6 +5,8 @@
  */
 
 import { onPick, pickAct } from '@lib/audio/gesture';
+import { bindAudioFile } from '@lib/audio-input/audio-file';
+import { bindRecorder, Recorder } from '@lib/audio-input/recorder';
 import { ampDbPlus } from '@lib/num/db';
 import { initToolPage } from '@lib/page/tool-page';
 import { sgLut } from '@lib/plot/colormap';
@@ -21,7 +23,6 @@ import { Deck } from './deck';
 import { el, fx, paintGrid, wave } from './fig';
 import type { PKey } from './params';
 import { PARAMS } from './params';
-import { Recorder } from './rec';
 import { BASES, type Basis } from './run';
 import type { DnSet } from './set';
 import type { Rule, SigmaMode } from './thresh';
@@ -480,81 +481,41 @@ new ParamGroup<PKey>(PARAMS, (v) => {
 });
 
 /* ファイル: 選ぶ・枠へ落とす */
-const fin = $<HTMLInputElement>('#ab-file'),
-  pnl = $('.a-ab');
-async function open(f: File | undefined): Promise<void> {
-  if (!f) return;
-  const a = deck.ctx(),
-    msg = $('#ab-fileMsg');
-  if (!a) {
-    msg.textContent = 'この環境では音声を扱えません';
-    return;
-  }
-  msg.textContent = '読み込み中…';
-  try {
-    const b = await a.decodeAudioData(await f.arrayBuffer()),
-      n = Math.min(b.length, Math.round(b.sampleRate * MAX)),
-      x = new Float32Array(n);
+bindAudioFile({
+  input: $<HTMLInputElement>('#ab-file'),
+  button: $('#ab-fileBtn'),
+  drop: $('.a-ab'),
+  msg: $('#ab-fileMsg'),
+  max: MAX,
+  sep: ' · ',
+  context: () => deck.ctx(),
+  take: (b, n) => {
+    const x = new Float32Array(n);
     for (let ch = 0; ch < b.numberOfChannels; ch++) {
       const d = b.getChannelData(ch);
       for (let i = 0; i < n; i++) x[i] += d[i] / b.numberOfChannels;
     }
     S.file = { x, fs: b.sampleRate, quiet: quietest(x, b.sampleRate) };
-    msg.textContent = `${f.name} · ${b.duration <= MAX ? `${fx(b.duration)} 秒` : `先頭 ${MAX} 秒`}`;
-    msg.classList.remove('er');
-  } catch {
-    msg.textContent = 'このファイルを読み込めませんでした（WAV・MP3・FLAC など）';
-    msg.classList.add('er');
-    return;
-  }
-  if (S.src !== 'file') $<HTMLButtonElement>('#ab-src button[data-v="file"]').click();
-  else run();
-}
-$('#ab-fileBtn').addEventListener('click', () => fin.click());
-fin.addEventListener('change', () => {
-  void open(fin.files?.[0]);
-  fin.value = '';
-});
-pnl.addEventListener('dragover', (e) => {
-  e.preventDefault();
-  pnl.classList.add('drop');
-});
-pnl.addEventListener('dragleave', (e) => {
-  if (!pnl.contains(e.relatedTarget as Node | null)) pnl.classList.remove('drop');
-});
-pnl.addEventListener('drop', (e) => {
-  e.preventDefault();
-  pnl.classList.remove('drop');
-  void open(e.dataTransfer?.files[0]);
+  },
+  onLoad: () => {
+    if (S.src !== 'file') $<HTMLButtonElement>('#ab-src button[data-v="file"]').click();
+    else run();
+  },
 });
 
 /* マイク: 押すと録り始め、もう一度押すか 10 秒で止める */
 const rec = new Recorder(() => deck.ctx(), MAX);
-rec.onChange = () => {
-  const b = $('#ab-rec');
-  b.setAttribute('aria-pressed', String(rec.on));
-  txt(
-    '#ab-micMsg',
-    rec.msg ||
-      (rec.on
-        ? `録音中 ${fx(rec.sec)} / ${MAX} 秒`
-        : S.mic
-          ? `${fx(S.mic.x.length / S.mic.fs)} 秒`
-          : 'まだ録音がありません'),
-  );
-};
+bindRecorder(rec, {
+  button: $('#ab-rec'),
+  msg: $('#ab-micMsg'),
+  have: () => (S.mic ? S.mic.x.length / S.mic.fs : null),
+  before: () => deck.pause(),
+});
 rec.onDone = (x, fs) => {
   S.mic = { x, fs, quiet: quietest(x, fs) };
   rec.onChange();
   if (S.src === 'mic') run();
 };
-$('#ab-rec').addEventListener('click', () => {
-  if (rec.on) rec.stop();
-  else {
-    deck.pause();
-    void rec.start();
-  }
-});
 
 /* スマートフォンで画面が隠れたら止める */
 document.addEventListener('visibilitychange', () => {

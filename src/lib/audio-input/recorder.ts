@@ -1,9 +1,12 @@
 /**
  * マイクで数秒を録る。雑音を消す・音量をそろえる処理（ブラウザの既定）は切り、生の標本をそのまま集める。
- * 録っている間は鳴らさない（スピーカへはつながない）ので、ハウリングは起きない
+ * 録っている間は鳴らさない（スピーカへはつながない）ので、ハウリングは起きない。
+ * bindRecorder は、録音のボタンと知らせの文を Recorder につなぐ。
+ * 押して始め、押すか上限で終わる 1 回の録音で、capture.ts の AudioIn（マイクを受け続けて解析器へ流す入力）とは別のもの
  */
-import { micErrorMessage } from '@lib/audio-input/mic-error';
-import workletUrl from './rec-worklet.ts?worker&url';
+import { setText } from '@lib/ui/dom';
+import { micErrorMessage } from './mic-error';
+import workletUrl from './recorder-worklet.ts?worker&url';
 
 export class Recorder {
   on = false;
@@ -50,7 +53,7 @@ export class Recorder {
     const fs = ac.sampleRate,
       lim = Math.round(fs * this.max),
       src = ac.createMediaStreamSource(this.st),
-      node = new AudioWorkletNode(ac, 'wd-rec', { numberOfOutputs: 0 });
+      node = new AudioWorkletNode(ac, 'mic-rec', { numberOfOutputs: 0 });
     this.chunks = [];
     this.n = 0;
     this.sec = 0;
@@ -94,4 +97,41 @@ export class Recorder {
       this.onChange();
     }
   }
+}
+
+export interface RecorderUi {
+  /** 録音のボタン。aria-pressed に録っているかを入れ、押すと録り始める・止める */
+  button: Element;
+  /** 知らせを出す要素 */
+  msg: Element;
+  /** 録り終えたものの長さ [s]。まだ無ければ null */
+  have: () => number | null;
+  /** 録り始める前に呼ぶ（鳴らしているものを止める） */
+  before: () => void;
+}
+
+/**
+ * Recorder の onChange にボタンの状態と知らせの文（録音中・録った長さ・まだ無いとき・失敗）を出させ、ボタンを押したときの
+ * 録り始めと止めを受け持つ。onDone は呼び出し側で入れ、録った音をしまってから rec.onChange() を呼ぶ
+ */
+export function bindRecorder(rec: Recorder, ui: RecorderUi): void {
+  rec.onChange = () => {
+    ui.button.setAttribute('aria-pressed', String(rec.on));
+    const had = ui.have(),
+      s =
+        rec.msg ||
+        (rec.on
+          ? `録音中 ${rec.sec.toFixed(1)} / ${rec.max} 秒`
+          : had !== null
+            ? `${had.toFixed(1)} 秒`
+            : 'まだ録音がありません');
+    setText(ui.msg, s);
+  };
+  ui.button.addEventListener('click', () => {
+    if (rec.on) rec.stop();
+    else {
+      ui.before();
+      void rec.start();
+    }
+  });
 }
