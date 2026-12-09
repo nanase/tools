@@ -23,10 +23,11 @@ import {
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $ } from '@lib/ui/dom';
+import { latestWorker } from '@lib/ui/latest-worker';
 import { ENCODE_DEFAULTS, type EncodeOpts, type Fmt, type Source } from './codec';
 import type { OpKind, Outcome, Place, Plan } from './model';
 import { MAX_SIDE } from './params';
-import { type Job, type Reply, Runner } from './worker';
+import { type Job, type Reply, type RunJob, Runner } from './worker';
 
 initToolPage();
 
@@ -148,62 +149,39 @@ $('#again').addEventListener('click', () => {
 
 /* ---------- 計算（Web Worker） ---------- */
 const local = new Runner();
-let worker: Worker | null = null,
-  noWorker = false,
-  busy = false,
-  pending = false,
-  jobId = 0;
-function mkWorker(): Worker | null {
-  try {
-    const w = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
-    w.onmessage = (e: MessageEvent<Reply>) => done(e.data);
-    w.onerror = (e) => {
-      e.preventDefault();
-      worker = null;
-      noWorker = true;
-      busy = false;
-      if (src) local.setImage(imgId, src);
-      request();
-    };
-    return w;
-  } catch {
-    noWorker = true;
-    return null;
-  }
-}
+let jobId = 0;
+const lw = latestWorker<Reply>({
+  spawn: () => new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' }),
+  onReply: (r) => done(r),
+  onSpawn: () => {
+    if (src) sendImg(src);
+  },
+  onFail: () => {
+    if (src) local.setImage(imgId, src);
+    request();
+  },
+});
 function sendImg(s: Source): void {
   local.setImage(imgId, s);
-  if (!worker) return;
+  if (!lw.alive) return;
   const c = s.rgba.slice();
-  worker.postMessage({ kind: 'img', img: imgId, src: { w: s.w, h: s.h, rgba: c } } satisfies Job, [c.buffer]);
+  lw.send({ kind: 'img', img: imgId, src: { w: s.w, h: s.h, rgba: c } } satisfies Job, [c.buffer]);
 }
 function request(): void {
   if (!src) return;
-  if (busy) {
-    pending = true;
-    return;
-  }
-  busy = true;
-  if (!worker && !noWorker) {
-    worker = mkWorker();
-    if (worker) sendImg(src);
-  }
-  const j: Job = { kind: 'run', id: ++jobId, img: imgId, enc: encOpts(), plan: plan(), bytes: browser() };
-  if (worker) worker.postMessage(j);
-  else
-    setTimeout(() => {
+  lw.request(
+    (): RunJob => ({ kind: 'run', id: ++jobId, img: imgId, enc: encOpts(), plan: plan(), bytes: browser() }),
+    (j) => {
       const r = local.run(j);
       if (r) done(r);
-      else busy = false;
-    }, 16);
+      else lw.release();
+    },
+  );
 }
 function done(r: Reply): void {
-  busy = false;
+  lw.release();
   if (r.img === imgId) draw(r);
-  if (pending) {
-    pending = false;
-    request();
-  }
+  if (lw.settle()) request();
 }
 /* ---------- 描く ---------- */
 /** 大きさが変わっても元と同じ縮尺で描き、枠に入らない分だけ縮める。枠の幅に対する幅 */

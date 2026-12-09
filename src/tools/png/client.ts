@@ -12,6 +12,7 @@ import { minus, plain, ro } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$, writeHtml as html, writeText as txt } from '@lib/ui/dom';
+import { latestWorker } from '@lib/ui/latest-worker';
 import { nice } from '@lib/ui/scope';
 import { cssVars } from '@lib/ui/theme';
 import { FileMap } from './filemap';
@@ -35,7 +36,7 @@ import {
   rowStartPos,
 } from './model';
 import { COLOR_TYPES, LADDER_N, MAX_SIDE } from './params';
-import { FILE_CMP_LEVEL, type Job, type Reply, run } from './worker';
+import { type EncJob, FILE_CMP_LEVEL, type FileJob, type Job, type Reply, run } from './worker';
 
 initToolPage();
 
@@ -126,33 +127,20 @@ function syncRows(): void {
 }
 
 /* ---------- 符号化（Web Worker） ---------- */
-let worker: Worker | null = null,
-  noWorker = false,
-  busy = false,
-  pending = false,
-  jobId = 0,
+let jobId = 0,
   busyT: ReturnType<typeof setTimeout> | undefined;
-function mkWorker(): Worker | null {
-  try {
-    const w = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
-    w.onmessage = (e: MessageEvent<Reply>) => done(e.data);
-    w.onerror = (e) => {
-      e.preventDefault();
-      worker = null;
-      noWorker = true;
-      busy = false;
-      request();
-    };
-    return w;
-  } catch {
-    noWorker = true;
-    return null;
-  }
-}
+const lw = latestWorker<Reply>({
+  spawn: () => new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' }),
+  onReply: (r) => done(r),
+  onSpawn: () => {
+    if (img) sendImg(img);
+  },
+  onFail: () => request(),
+});
 function sendImg(i: Img): void {
-  if (!worker) return;
+  if (!lw.alive) return;
   const c = i.rgba.slice();
-  worker.postMessage({ kind: 'img', img: i.id, w: i.w, h: i.h, rgba: c } satisfies Job, [c.buffer]);
+  lw.send({ kind: 'img', img: i.id, w: i.w, h: i.h, rgba: c } satisfies Job, [c.buffer]);
 }
 function setBusy(on: boolean): void {
   clearTimeout(busyT);
@@ -167,26 +155,18 @@ function request(): void {
   const cur = img;
   if (!cur) return;
   syncRows();
-  if (busy) {
-    pending = true;
-    return;
-  }
-  busy = true;
-  setBusy(true);
-  CMP = null;
-  const j: Job =
-    fileMode() && cur.png
-      ? { kind: 'file', id: ++jobId, img: cur.id, bytes: cur.png.slice() }
-      : { kind: 'enc', id: ++jobId, img: cur.id, opts: opts() };
-  if (!worker && !noWorker) {
-    worker = mkWorker();
-    if (worker) sendImg(cur);
-  }
-  if (worker) worker.postMessage(j);
-  else
-    setTimeout(() => {
+  lw.request(
+    (): EncJob | FileJob => {
+      setBusy(true);
+      CMP = null;
+      return fileMode() && cur.png
+        ? { kind: 'file', id: ++jobId, img: cur.id, bytes: cur.png.slice() }
+        : { kind: 'enc', id: ++jobId, img: cur.id, opts: opts() };
+    },
+    (j) => {
       run(j, { kind: 'img', img: cur.id, w: cur.w, h: cur.h, rgba: cur.rgba }, (r) => done(r));
-    }, 16);
+    },
+  );
 }
 const FAIL: Record<Fail, string> = {
   'too-many-colors': '色が 256 を超えるため、パレットにできません',
@@ -200,20 +180,14 @@ function done(r: Reply): void {
       cmpImg = [];
       drawCmp();
     }
-    if (pending) {
-      pending = false;
-      busy = false;
-      request();
-    } else {
-      busy = false;
-      setBusy(false);
-    }
+    if (lw.settle()) request();
+    else setBusy(false);
     return;
   }
   if (!img || r.img !== img.id) return;
   if (r.m) apply(r.m);
   else {
-    busy = false;
+    lw.release();
     setBusy(false);
     if (r.fail === 'too-many-colors') {
       /* パレットを選べなくして、ほかの色の型で符号化し直す */
@@ -712,7 +686,7 @@ function setImage(i: Img, at: [number, number]): void {
   if (tgForced) tg$.set('file');
   tgForced = false;
   $<HTMLButtonElement>('#saveBtn').disabled = true;
-  if (worker) sendImg(i);
+  sendImg(i);
   request();
 }
 /** 色の数（257 で数えるのをやめる） */

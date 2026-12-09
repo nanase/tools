@@ -13,13 +13,14 @@ import { minus, plain, ro } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$, writeHtml as html, writeText as txt } from '@lib/ui/dom';
+import { latestWorker } from '@lib/ui/latest-worker';
 import { ParamGroup } from '@lib/ui/param';
 import { nice } from '@lib/ui/scope';
 import { type BlockInfo, blockInfo, compBlock } from './block';
 import { bitsImage, diffImage } from './metrics';
 import { HUFFS, MAX_SIDE, QUALITY, SUBS } from './params';
 import { substHtml } from './theory';
-import { type Job, type Reply, type Result, run } from './worker';
+import { type EncJob, type Job, type Reply, type Result, run } from './worker';
 
 const ctx2d = (c: HTMLCanvasElement): CanvasRenderingContext2D => {
   const x = c.getContext('2d', { willReadFrequently: true });
@@ -126,33 +127,20 @@ const opts = (): EncOpts => ({
 });
 
 /* ---------- 符号化（Web Worker） ---------- */
-let worker: Worker | null = null,
-  noWorker = false,
-  busy = false,
-  pending = false,
-  jobId = 0,
+let jobId = 0,
   busyT: ReturnType<typeof setTimeout> | undefined;
-function mkWorker(): Worker | null {
-  try {
-    const w = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
-    w.onmessage = (e: MessageEvent<Reply>) => done(e.data);
-    w.onerror = (e) => {
-      e.preventDefault();
-      worker = null;
-      noWorker = true;
-      busy = false;
-      request();
-    };
-    return w;
-  } catch {
-    noWorker = true;
-    return null;
-  }
-}
+const lw = latestWorker<Reply>({
+  spawn: () => new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' }),
+  onReply: (r) => done(r),
+  onSpawn: () => {
+    if (img) sendImg(img);
+  },
+  onFail: () => request(),
+});
 function sendImg(i: Img): void {
-  if (!worker) return;
+  if (!lw.alive) return;
   const c = i.rgba.slice();
-  worker.postMessage({ kind: 'img', img: i.id, w: i.w, h: i.h, rgba: c } satisfies Job, [c.buffer]);
+  lw.send({ kind: 'img', img: i.id, w: i.w, h: i.h, rgba: c } satisfies Job, [c.buffer]);
 }
 function setBusy(on: boolean): void {
   clearTimeout(busyT);
@@ -167,20 +155,12 @@ function setBusy(on: boolean): void {
 function request(): void {
   const cur = img;
   if (!cur) return;
-  if (busy) {
-    pending = true;
-    return;
-  }
-  busy = true;
-  setBusy(true);
-  const j = { kind: 'enc', id: ++jobId, img: cur.id, opts: opts(), up: up$.value as Up } as const;
-  if (!worker && !noWorker) {
-    worker = mkWorker();
-    if (worker) sendImg(cur);
-  }
-  if (worker) worker.postMessage(j satisfies Job);
-  else
-    setTimeout(() => {
+  lw.request(
+    (): EncJob => {
+      setBusy(true);
+      return { kind: 'enc', id: ++jobId, img: cur.id, opts: opts(), up: up$.value as Up };
+    },
+    (j) => {
       let r: Result | null = null;
       try {
         r = run(cur.rgba, cur.w, cur.h, j.opts, j.up);
@@ -188,18 +168,17 @@ function request(): void {
         r = null;
       }
       done({ id: j.id, img: cur.id, r });
-    }, 16);
+    },
+  );
 }
 function done(rep: Reply): void {
-  busy = false;
+  lw.release();
   if (img && rep.img === img.id) {
     if (rep.r) apply(rep.r);
     else toast('符号化できませんでした');
   }
-  if (pending) {
-    pending = false;
-    request();
-  } else setBusy(false);
+  if (lw.settle()) request();
+  else setBusy(false);
 }
 
 function apply(r: Result): void {
@@ -932,7 +911,7 @@ function setImage(i: Img, at: [number, number]): void {
   $<HTMLButtonElement>('#saveBtn').disabled = true;
   txt('#iv-sz', `${i.w}×${i.h}`);
   fitView();
-  if (worker) sendImg(i);
+  sendImg(i);
   drawMain();
   drawOverlay();
   drawZoom();
