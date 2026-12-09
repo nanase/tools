@@ -145,7 +145,7 @@ const PIANO = ROOTS.map((_, i) => {
           <div class="prow pick" id="p-piece">
             <div class="c-sym" aria-hidden="true"></div>
             <div class="c-name"><label class="pn" id="n-piece" for="piece">曲</label><p class="desc tip" id="t-piece" role="tooltip" hidden>著作権の切れた曲のギター用の編曲 · 運指（弦とフレット）は自動</p></div>
-            <div class="c-val sel"><select id="piece" autocomplete="off" aria-describedby="t-piece">{PIECES.map((p) => <option value={p.v} title={p.by}>{p.name}</option>)}</select></div>
+            <div class="c-val selbox"><select id="piece" autocomplete="off" aria-describedby="t-piece">{PIECES.map((p) => <option value={p.v} title={p.by}>{p.name}</option>)}</select></div>
           </div>
           <MidiFileParts />
         </div>

@@ -1,6 +1,6 @@
 /** 1 回分の計算の結果と、地表の線から測る寸法 */
 import type { Condition, Plan } from './model';
-import type { SimFrame, SimInfo, SimResult } from './sim';
+import type { SimFrame, SimInfo, SimResult } from './types';
 
 export type Frame = SimFrame & { xy: Int16Array; heat: Uint8Array; pr: Uint8Array; jv: Uint8Array; landN: number };
 

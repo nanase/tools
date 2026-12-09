@@ -14,7 +14,23 @@ import { mark } from '@lib/ui/reset';
 import { forget, store, stored } from '@lib/ui/store';
 import { storedFinite } from '@lib/ui/stored';
 import { toRgba } from './camera';
-import { starBands } from './color';
+import {
+  BASE,
+  betaOf,
+  type Cond,
+  type Frame,
+  LAMBDA,
+  NB_FULL,
+  NB_QUICK,
+  NFFT,
+  NFFT_WIDE,
+  type Obj,
+  objHalf,
+  RAD,
+  RAD_AS,
+  ZMAX,
+  ZMIN,
+} from './cond';
 import { type Cam, expose, type Scene } from './engine';
 import { reading, type Section, sections, spot } from './geometry';
 import { keyOf, type Mask, type MaskImage, type MaskKind, rasterize, type Scope } from './mask';
@@ -23,17 +39,11 @@ import type { Aberr, Img } from './optics';
 import { type Key, MAG0, MASKS, OBS0, PARAMS, type ScopeKind, type SrcKind, SW0, sig, TH0 } from './params';
 import { type Beam, type Curve, FSC, fscSvg, fscValue, gpSvg, niceMax, raySvg, scaleRange, sgn } from './plot';
 import { Pool } from './pool';
-import { cluster, doubleStar, type Plane, type Raster, type Star } from './source';
+import { lum, luminance, SRC_N, toRaster } from './raster';
+import { cluster, doubleStar, type Plane, type Raster } from './source';
+import { colorOf } from './star-color';
+import { DASH, GP_L1, rv, sg3, zoomText } from './text';
 import type { Msg } from './worker';
-
-/** 計算結果の値（末尾の 0 を残す）と単位 */
-const rv = (s: string, u: string) => `${s}<span class="u">${u}</span>`;
-const DASH = '—';
-/** 有効数字 3 桁、符号つき */
-const sg3 = (v: number) => (v > 0 ? '+' : '') + sig(v, 3, true);
-const RAD = Math.PI / 180;
-const RAD_AS = RAD / 3600;
-const LAMBDA = 0.55;
 
 initToolPage();
 
@@ -61,8 +71,6 @@ const MAG_NAMES = ['等級', '主星の等級', '最も明るい星の等級'],
 const src$ = new Choice<SrcKind>($('#p-src'), (v) => setSrc(v));
 
 /* ---------- 画像のマスク ---------- */
-/** 読み込んだ画像の明るさ（1 辺 SRC_N の正方形、0〜1、行は上から） */
-const SRC_N = 512;
 let src: { L: Float32Array; name: string; id: number } | null = null,
   srcId = 0,
   mimg: MaskImage | undefined;
@@ -80,31 +88,6 @@ function maskImage(thr: number, white: boolean): MaskImage | undefined {
   }
   mimg = { n: SRC_N, a, key };
   return mimg;
-}
-/** 画像を正方形に収め（縦横比は保ち、余りは黒）、明るさにする。透明な所は黒とみなす */
-function luminance(img: CanvasImageSource, w: number, h: number): Float32Array {
-  const cv = document.createElement('canvas');
-  cv.width = cv.height = SRC_N;
-  const ctx = cv.getContext('2d');
-  const L = new Float32Array(SRC_N * SRC_N);
-  if (!ctx) return L;
-  ctx.fillStyle = '#000';
-  ctx.fillRect(0, 0, SRC_N, SRC_N);
-  const k = SRC_N / Math.max(w, h),
-    dw = w * k,
-    dh = h * k;
-  ctx.drawImage(img, (SRC_N - dw) / 2, (SRC_N - dh) / 2, dw, dh);
-  const d = ctx.getImageData(0, 0, SRC_N, SRC_N).data,
-    lin = (c: number) => {
-      const x = c / 255;
-      return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
-    };
-  /* 明るさは sRGB を線形に戻した輝度を、もう一度 sRGB の明るさの尺度にしたもの（見た目の明るさに近い） */
-  for (let i = 0; i < L.length; i++) {
-    const Y = 0.2126 * lin(d[i * 4]) + 0.7152 * lin(d[i * 4 + 1]) + 0.0722 * lin(d[i * 4 + 2]);
-    L[i] = Y <= 0.0031308 ? 12.92 * Y : 1.055 * Y ** (1 / 2.4) - 0.055;
-  }
-  return L;
 }
 /** 開き直したときに戻すため、明るさを 256 画素の PNG にして保存する */
 function keepImage(name: string): void {
@@ -178,38 +161,7 @@ function restoreImage(): void {
 }
 
 /* ---------- 光源の画像 ---------- */
-/** 光源の画像の長い辺の上限（画素） */
-const SRC_MAX = 1024;
 let srcImg: { img: Raster; name: string; id: number } | null = null;
-/** 画像を長い辺 m 画素までに縮め、線形 sRGB にする。透明な所は黒とみなす */
-function toRaster(img: CanvasImageSource, w: number, h: number, m = SRC_MAX): Raster {
-  const k = Math.min(1, m / Math.max(w, h)),
-    W = Math.max(1, Math.round(w * k)),
-    H = Math.max(1, Math.round(h * k)),
-    cv = document.createElement('canvas');
-  cv.width = W;
-  cv.height = H;
-  const ctx = cv.getContext('2d'),
-    r = new Float32Array(W * H),
-    g = new Float32Array(W * H),
-    b = new Float32Array(W * H);
-  if (!ctx) return { w: W, h: H, r, g, b };
-  ctx.fillStyle = '#000';
-  ctx.fillRect(0, 0, W, H);
-  ctx.drawImage(img, 0, 0, W, H);
-  const d = ctx.getImageData(0, 0, W, H).data,
-    lin = new Float32Array(256);
-  for (let i = 0; i < 256; i++) {
-    const x = i / 255;
-    lin[i] = x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
-  }
-  for (let i = 0; i < W * H; i++) {
-    r[i] = lin[d[i * 4]];
-    g[i] = lin[d[i * 4 + 1]];
-    b[i] = lin[d[i * 4 + 2]];
-  }
-  return { w: W, h: H, r, g, b };
-}
 /** 開き直したときに戻すため、長い辺 512 画素の JPEG にして保存する */
 function keepSrc(bm: ImageBitmap, name: string): void {
   const k = Math.min(1, 512 / Math.max(bm.width, bm.height)),
@@ -347,29 +299,6 @@ function labelMag(v: SrcKind): void {
 }
 
 /* ---------- 条件 ---------- */
-/** 光源（星 1 つのほか）: 星の並びか、画像と幅（rad） */
-type Obj = { kind: 'stars'; stars: Star[] } | { kind: 'raster'; img: Raster; W: number };
-interface Cond {
-  kind: MaskKind;
-  D: number;
-  f: number;
-  N: number;
-  sc: Scope;
-  m: Mask;
-  ab?: Aberr;
-  T: number;
-  cam: Cam;
-  ex: number;
-  /** 星の等級と、画像の白い所の 1 平方秒角あたりの等級 */
-  mag: number;
-  sb: number;
-  cfz: number;
-  R: number;
-  src: SrcKind;
-  /** 光源（星 1 つと、画像を選んでいないときは null）と、その鍵 */
-  obj: Obj | null;
-  objKey: string;
-}
 
 function cond(): Cond {
   const v = G.values(),
@@ -463,25 +392,9 @@ function cond(): Cond {
 
 /* ---------- 計算（Worker） ---------- */
 const pool = new Pool();
-/** FFT の大きさ（ふだんと、×1 の点像の範囲より引いたとき）と、操作中・止めたあとの波長の帯の数 */
-const NFFT = 1024,
-  NFFT_WIDE = 2048,
-  NB_QUICK = 6,
-  NB_FULL = 16;
-/** 拡大の範囲 */
-const ZMIN = 0.1,
-  ZMAX = 16;
 let C = cond();
 let S: Section[] = [];
 let secKey = '';
-/** カメラの像（格子）: s はカメラの画素いくつを 1 画素にまとめたか、ox・oy は左上の角の光軸からの位置（カメラの画素） */
-interface Frame extends Img {
-  s: number;
-  ox: number;
-  oy: number;
-  /** 光源の像を作ったときの点像と光源（星 1 つの像は ''） */
-  key: string;
-}
 let frame: Frame | null = null;
 /** 最後に計算した点像（拡大・縮小でカメラの像を作り直すときに使う）と、その通し番号 */
 let lastPsf: { img: Img; c: Cond; N: number; id: number } | null = null;
@@ -502,10 +415,6 @@ let busy = false,
   full = false,
   version = 0;
 
-/** ×1 で映像の幅に出すカメラの画素の数 */
-const BASE = 224;
-/** カメラの 1 画素の角度（rad） */
-const betaOf = (c: Cond): number => (c.cam.pitch * 1e-6) / (c.f * 1e-3);
 /** 点像の範囲（FFT の大きさ N、点像は N/2 の画素）に収まるカメラの画素の数 */
 const nFov = (c: Cond, N = nfftOf(c)): number => {
   const alpha = 400e-9 / (1.1 * c.D * 1e-3);
@@ -535,16 +444,6 @@ const sceneOf = (c: Cond, nb: number, N = nb < NB_FULL ? NFFT : nfftOf(c)): Scen
   N,
 });
 
-/** 光源の中心から端までの長さ（カメラの画素、星 1 つは 0） */
-function objHalf(c: Cond): number {
-  const o = c.obj,
-    b = betaOf(c);
-  if (!o) return 0;
-  if (o.kind === 'raster') return Math.max(o.W, (o.W * o.img.h) / o.img.w) / 2 / b;
-  let m = 0;
-  for (const s of o.stars) m = Math.max(m, Math.abs(s.x), Math.abs(s.y));
-  return m / b;
-}
 /** 映像の中心を動かせる範囲（光軸からの画素） */
 function extent(): number {
   if (C.obj) return objHalf(C) + nFov(C) / 2;
@@ -728,20 +627,6 @@ async function renderObj(): Promise<void> {
   draw();
 }
 
-/** 色温度 T の星の色（線形 sRGB、輝度 1。6500 K で白）。白い光の点像の色ごとに掛ける */
-const colors = new Map<number, [number, number, number]>();
-function colorOf(T: number): [number, number, number] {
-  const k = Math.round(T);
-  let c = colors.get(k);
-  if (!c) {
-    const sum: [number, number, number] = [0, 0, 0];
-    for (const bd of starBands(k, NB_FULL)) for (let i = 0; i < 3; i++) sum[i] += bd.rgb[i];
-    c = sum;
-    colors.set(k, c);
-  }
-  return c;
-}
-
 /** 拡大・移動で見える範囲が変わったとき、光源の像を作り直す（少し待って、まとめて） */
 let reTimer = 0;
 function refresh(): void {
@@ -773,13 +658,6 @@ function refStar(): void {
     ref = { key, peak: pk, hfd: hfd(Y, fr.n) * c.cam.pitch };
     draw();
   });
-}
-
-/** 明るさ（線形 sRGB の輝度） */
-function lum(p: Img): Float64Array {
-  const Y = new Float64Array(p.n * p.n);
-  for (let i = 0; i < Y.length; i++) Y[i] = 0.2126 * p.r[i] + 0.7152 * p.g[i] + 0.0722 * p.b[i];
-  return Y;
 }
 
 /* ---------- ピントの位置（目盛り・つまみ・よく使う値） ---------- */
@@ -918,17 +796,6 @@ function drawStatic(): void {
   drawRay();
 }
 
-/** グラフの CH1 の凡例（マスクごと。空ならその凡例を隠す） */
-const GP_L1: Record<MaskKind, string> = {
-  none: '',
-  bahtinov: 'CH1 中央の光条のずれ e（µm）',
-  tri: 'CH1 3 組の光条のずれ（µm、実線・破線・点線）',
-  carey: 'CH1 2 つの X の間隔（µm）',
-  hartmann: 'CH1 穴の像の間隔（µm）',
-  scheiner: 'CH1 穴の像の間隔（µm）',
-  jwst: '',
-  image: '',
-};
 /* グラフの上の凡例は折り返す。CH1 の文はマスクで変わるので、いちばん高くなる文の高さを取っておく */
 reserveHeight(
   $('#gp-lg'),
@@ -1199,8 +1066,6 @@ function view(): void {
   svc.classList.toggle('pan', lim > 0.5);
   svc.setAttribute('aria-label', `カメラの映像。ピントの位置 ${sgn(dz)} µm、拡大 ×${zoomText(zoom)}`);
 }
-/** 拡大の倍率の表示（1 未満は有効数字 2 桁） */
-const zoomText = (z: number) => (z < 1 ? sig(z, 2) : z < 10 ? z.toFixed(1) : z.toFixed(0));
 
 /**
  * 拡大を z にする。(fx, fy) は映像の上の割合（0〜1）で、その点が動かないように中心をずらす。

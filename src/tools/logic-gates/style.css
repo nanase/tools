@@ -19,12 +19,8 @@
 .lg-pv{display:inline-grid;place-items:center;width:30px;height:30px;padding:0;border:1px solid var(--line-2);border-radius:4px;background:var(--surface);color:var(--ink-2);cursor:pointer}
 .lg-pv:hover{border-color:var(--ink-3);color:var(--ink)}
 .lg-pv svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.lg-selw{position:relative;width:min(240px,calc(100% - 76px))}
-.lg-selw select{appearance:none;width:100%;height:30px;padding:0 30px 0 10px;border:1px solid var(--line-2);border-radius:4px;background:var(--inset);color:var(--ink);font:700 14px/1.2 var(--sans);text-overflow:ellipsis;cursor:pointer}
-.lg-selw select:hover{border-color:var(--ink-3)}
-.lg-selw select option,.lg-selw select optgroup{background:var(--surface);color:var(--ink)}
-.lg-selw::after{content:"";position:absolute;top:50%;right:12px;width:7px;height:7px;border-right:1.6px solid var(--ink-2);border-bottom:1.6px solid var(--ink-2);transform:translateY(-70%) rotate(45deg);pointer-events:none}
-@media (pointer:coarse){.lg-pv{width:36px;height:36px}.lg-selw select{height:36px}}
+.lg-selw{width:min(240px,calc(100% - 76px))}
+@media (pointer:coarse){.lg-pv{width:36px;height:36px}}
 .lg-sub{font-size:12.5px;color:var(--ink-3)}
 .lg-rp{margin-left:auto;padding:1px 8px;border-radius:10px;background:var(--focus);color:var(--surface);font-size:12px;font-weight:700;visibility:hidden}
 .lg-rp.on{visibility:visible}
