@@ -30,6 +30,7 @@ import { perfNow } from '@lib/num/clock';
 import { toDb } from '@lib/num/db';
 import { same } from '@lib/num/eseries';
 import { fmt, fmtR, minus, plain } from '@lib/num/format';
+import { DOT, symMn } from '@lib/page/mathml';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$, setHtml as html, setText as txt } from '@lib/ui/dom';
@@ -611,8 +612,7 @@ for (const svg of [$<SVGSVGElement>('#w-svg'), $<SVGSVGElement>('#s-svg'), $<SVG
 
 /* ---------- 代入した式 ---------- */
 const mn = (s: string) => `<mn>${s}</mn>`;
-const sOf = (k: number) => `<msub><mi>s</mi><mn>${k + 1}</mn></msub>`;
-const DOT = '<mo>&#x22C5;</mo>';
+const sOf = (k: number) => symMn('s', k + 1);
 function subst(p: Patch): void {
   const { e, c } = ALGS[p.alg];
   let h = '';

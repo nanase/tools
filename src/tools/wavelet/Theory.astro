@@ -2,31 +2,24 @@
 import Cite from '@components/Cite.astro';
 import Ref from '@components/Ref.astro';
 import Refs from '@components/Refs.astro';
+import { fnBrk, fnPar, fracRow, mi, sqrt, subRow } from '@lib/page/mathml';
 
 // 動作原理と式
-const fr = (a: string, b: string) => `<mfrac><mrow>${a}</mrow><mrow>${b}</mrow></mfrac>`;
-const it = (s: string) => `<mi>${s}</mi>`;
-/** f(arg) */
-const fn = (f: string, arg: string) => `<mi>${f}</mi><mo stretchy="false">(</mo>${arg}<mo stretchy="false">)</mo>`;
-/** f[arg] */
-const sq = (f: string, arg: string) => `<mi>${f}</mi><mo stretchy="false">[</mo>${arg}<mo stretchy="false">]</mo>`;
 /** b[arg]（b は式） */
 const sqm = (b: string, arg: string) => `${b}<mo stretchy="false">[</mo>${arg}<mo stretchy="false">]</mo>`;
-const sub = (b: string, s: string) => `<msub>${b}<mrow>${s}</mrow></msub>`;
 const sum = (lo: string, hi = '') =>
   hi
     ? `<munderover><mo>∑</mo><mrow>${lo}</mrow><mrow>${hi}</mrow></munderover>`
     : `<munder><mo>∑</mo><mrow>${lo}</mrow></munder>`;
-const sqrt = (s: string) => `<msqrt>${s}</msqrt>`;
-const w0 = sub('<mi>ω</mi>', '<mn>0</mn>');
-const sj = sub('<mi>s</mi>', '<mi>j</mi>');
+const w0 = subRow('<mi>ω</mi>', '<mn>0</mn>');
+const sj = subRow('<mi>s</mi>', '<mi>j</mi>');
 const dt = '<mi>δ</mi><mi>t</mi>';
 const dj = '<mi>δ</mi><mi>j</mi>';
 ---
 <h3>1 フーリエ変換と「いつ」</h3>
 <div class="eqs">
-  <math display="block" set:html={`${sq('X', it('k'))}<mo>=</mo>${sum('<mi>n</mi><mo>=</mo><mn>0</mn>', '<mi>N</mi><mo>−</mo><mn>1</mn>')}${sq('x', it('n'))}<mspace width="0.1em"/><msup><mi>e</mi><mrow><mo>−</mo><mi>i</mi><mn>2</mn><mi>π</mi><mi>k</mi><mi>n</mi><mo>/</mo><mi>N</mi></mrow></msup>`} />
-  <math display="block" set:html={`${sq('x', '<mi>n</mi><mo>−</mo><mi>m</mi>')}<mspace width="0.5em"/><mo>⟶</mo><mspace width="0.5em"/><msup><mi>e</mi><mrow><mo>−</mo><mi>i</mi><mn>2</mn><mi>π</mi><mi>k</mi><mi>m</mi><mo>/</mo><mi>N</mi></mrow></msup>${sq('X', it('k'))}<mspace width="1em"/><mo>⟹</mo><mspace width="1em"/><mo stretchy="false">|</mo>${sq('X', it('k'))}<mo stretchy="false">|</mo><mtext> は同じ</mtext>`} />
+  <math display="block" set:html={`${fnBrk('X', mi('k'))}<mo>=</mo>${sum('<mi>n</mi><mo>=</mo><mn>0</mn>', '<mi>N</mi><mo>−</mo><mn>1</mn>')}${fnBrk('x', mi('n'))}<mspace width="0.1em"/><msup><mi>e</mi><mrow><mo>−</mo><mi>i</mi><mn>2</mn><mi>π</mi><mi>k</mi><mi>n</mi><mo>/</mo><mi>N</mi></mrow></msup>`} />
+  <math display="block" set:html={`${fnBrk('x', '<mi>n</mi><mo>−</mo><mi>m</mi>')}<mspace width="0.5em"/><mo>⟶</mo><mspace width="0.5em"/><msup><mi>e</mi><mrow><mo>−</mo><mi>i</mi><mn>2</mn><mi>π</mi><mi>k</mi><mi>m</mi><mo>/</mo><mi>N</mi></mrow></msup>${fnBrk('X', mi('k'))}<mspace width="1em"/><mo>⟹</mo><mspace width="1em"/><mo stretchy="false">|</mo>${fnBrk('X', mi('k'))}<mo stretchy="false">|</mo><mtext> は同じ</mtext>`} />
 </div>
 <ul class="tl">
   <li>区間全体（図では 1 s）を一度に変換した場合</li><li>正弦波は区間の端から端まで続き、係数が持つのは「どの周波数がどれだけ」だけ</li><li>「いつ」は位相に散らばる</li>
@@ -37,15 +30,15 @@ const dj = '<mi>δ</mi><mi>j</mi>';
 
 <h3>2 重ねて、掛けて、足す</h3>
 <div class="eqs">
-  <math display="block" set:html={`<mi>W</mi><mo stretchy="false">(</mo><mi>u</mi><mo>,</mo><mi>s</mi><mo stretchy="false">)</mo><mo>=</mo>${sum('<mi>n</mi>')}${sub('<mi>x</mi>', '<mi>n</mi>')}<mspace width="0.1em"/>${sqrt(fr(dt, '<mi>s</mi>'))}<mspace width="0.1em"/>${sub('<msup><mi>ψ</mi><mo>*</mo></msup>', '<mn>0</mn>')}<mo stretchy="false">(</mo>${fr(`<mo stretchy="false">(</mo><mi>n</mi><mo>−</mo><mi>u</mi><mo stretchy="false">)</mo>${dt}`, '<mi>s</mi>')}<mo stretchy="false">)</mo>`} />
-  <math display="block" set:html={`${sub('<mi>ψ</mi>', '<mn>0</mn>')}<mo stretchy="false">(</mo><mi>η</mi><mo stretchy="false">)</mo><mo>=</mo><msup><mi>π</mi><mrow><mo>−</mo><mn>1</mn><mo>/</mo><mn>4</mn></mrow></msup><msup><mi>e</mi><mrow><mi>i</mi>${w0}<mi>η</mi></mrow></msup><msup><mi>e</mi><mrow><mo>−</mo><msup><mi>η</mi><mn>2</mn></msup><mo>/</mo><mn>2</mn></mrow></msup><mo>,</mo><mspace width="1em"/>${w0}<mo>=</mo><mn>6</mn>`} />
-  <math display="block" set:html={`<mo stretchy="false">|</mo><mi>W</mi><mo stretchy="false">|</mo><mo>=</mo>${sub('<mo>max</mo>', '<mi>φ</mi>')}${sum('<mi>n</mi>')}${sub('<mi>x</mi>', '<mi>n</mi>')}<mspace width="0.1em"/>${sub('<mi>g</mi>', '<mi>n</mi>')}<mspace width="0.1em"/><mo>cos</mo><mo stretchy="false">(</mo>${w0}${sub('<mi>η</mi>', '<mi>n</mi>')}<mo>−</mo><mi>φ</mi><mo stretchy="false">)</mo><mo>,</mo><mspace width="1em"/>${sub('<mi>g</mi>', '<mi>n</mi>')}<mo>=</mo>${sqrt(fr(dt, '<mi>s</mi>'))}<mspace width="0.1em"/><msup><mi>π</mi><mrow><mo>−</mo><mn>1</mn><mo>/</mo><mn>4</mn></mrow></msup><msup><mi>e</mi><mrow><mo>−</mo><msubsup><mi>η</mi><mi>n</mi><mn>2</mn></msubsup><mo>/</mo><mn>2</mn></mrow></msup>`} />
-  <math display="block" set:html={`<mi>λ</mi><mo>=</mo>${fr('<mn>4</mn><mi>π</mi><mi>s</mi>', `${w0}<mo>+</mo>${sqrt(`<mn>2</mn><mo>+</mo><msubsup><mi>ω</mi><mn>0</mn><mn>2</mn></msubsup>`)}`)}<mo>=</mo><mn>1.033</mn><mspace width="0.1em"/><mi>s</mi><mo>,</mo><mspace width="1em"/>${sj}<mo>=</mo>${sub('<mi>s</mi>', '<mn>0</mn>')}<msup><mn>2</mn><mrow><mi>j</mi>${dj}</mrow></msup>`} />
+  <math display="block" set:html={`<mi>W</mi><mo stretchy="false">(</mo><mi>u</mi><mo>,</mo><mi>s</mi><mo stretchy="false">)</mo><mo>=</mo>${sum('<mi>n</mi>')}${subRow('<mi>x</mi>', '<mi>n</mi>')}<mspace width="0.1em"/>${sqrt(fracRow(dt, '<mi>s</mi>'))}<mspace width="0.1em"/>${subRow('<msup><mi>ψ</mi><mo>*</mo></msup>', '<mn>0</mn>')}<mo stretchy="false">(</mo>${fracRow(`<mo stretchy="false">(</mo><mi>n</mi><mo>−</mo><mi>u</mi><mo stretchy="false">)</mo>${dt}`, '<mi>s</mi>')}<mo stretchy="false">)</mo>`} />
+  <math display="block" set:html={`${subRow('<mi>ψ</mi>', '<mn>0</mn>')}<mo stretchy="false">(</mo><mi>η</mi><mo stretchy="false">)</mo><mo>=</mo><msup><mi>π</mi><mrow><mo>−</mo><mn>1</mn><mo>/</mo><mn>4</mn></mrow></msup><msup><mi>e</mi><mrow><mi>i</mi>${w0}<mi>η</mi></mrow></msup><msup><mi>e</mi><mrow><mo>−</mo><msup><mi>η</mi><mn>2</mn></msup><mo>/</mo><mn>2</mn></mrow></msup><mo>,</mo><mspace width="1em"/>${w0}<mo>=</mo><mn>6</mn>`} />
+  <math display="block" set:html={`<mo stretchy="false">|</mo><mi>W</mi><mo stretchy="false">|</mo><mo>=</mo>${subRow('<mo>max</mo>', '<mi>φ</mi>')}${sum('<mi>n</mi>')}${subRow('<mi>x</mi>', '<mi>n</mi>')}<mspace width="0.1em"/>${subRow('<mi>g</mi>', '<mi>n</mi>')}<mspace width="0.1em"/><mo>cos</mo><mo stretchy="false">(</mo>${w0}${subRow('<mi>η</mi>', '<mi>n</mi>')}<mo>−</mo><mi>φ</mi><mo stretchy="false">)</mo><mo>,</mo><mspace width="1em"/>${subRow('<mi>g</mi>', '<mi>n</mi>')}<mo>=</mo>${sqrt(fracRow(dt, '<mi>s</mi>'))}<mspace width="0.1em"/><msup><mi>π</mi><mrow><mo>−</mo><mn>1</mn><mo>/</mo><mn>4</mn></mrow></msup><msup><mi>e</mi><mrow><mo>−</mo><msubsup><mi>η</mi><mi>n</mi><mn>2</mn></msubsup><mo>/</mo><mn>2</mn></mrow></msup>`} />
+  <math display="block" set:html={`<mi>λ</mi><mo>=</mo>${fracRow('<mn>4</mn><mi>π</mi><mi>s</mi>', `${w0}<mo>+</mo>${sqrt(`<mn>2</mn><mo>+</mo><msubsup><mi>ω</mi><mn>0</mn><mn>2</mn></msubsup>`)}`)}<mo>=</mo><mn>1.033</mn><mspace width="0.1em"/><mi>s</mi><mo>,</mo><mspace width="1em"/>${sj}<mo>=</mo>${subRow('<mi>s</mi>', '<mn>0</mn>')}<msup><mn>2</mn><mrow><mi>j</mi>${dj}</mrow></msup>`} />
 </div>
 <dl class="syms">
   <dt><math><mi>u</mi></math></dt><dd>重ねる位置（時刻）</dd>
   <dt><math><mi>s</mi></math></dt><dd>尺度（波の幅）。大きいほど長く低い波</dd>
-  <dt><math set:html={sub('<mi>η</mi>', '<mi>n</mi>')} /></dt><dd><math set:html={`<mo stretchy="false">(</mo><mi>n</mi><mo>−</mo><mi>u</mi><mo stretchy="false">)</mo>${dt}<mo>/</mo><mi>s</mi>`} /></dd>
+  <dt><math set:html={subRow('<mi>η</mi>', '<mi>n</mi>')} /></dt><dd><math set:html={`<mo stretchy="false">(</mo><mi>n</mi><mo>−</mo><mi>u</mi><mo stretchy="false">)</mo>${dt}<mo>/</mo><mi>s</mi>`} /></dd>
 </dl>
 <ul class="tl">
   <li>信号と、ずらして伸ばした短い波の内積</li><li>形が合う所では山 × 山・谷 × 谷で積がどこも正になり、合計が大きい</li><li>合わない所では正と負が打ち消し合って 0 に近い<Cite n={1} /><Cite n={9} /></li>
@@ -57,19 +50,19 @@ const dj = '<mi>δ</mi><mi>j</mi>';
   <li>実際の計算は、1 つの尺度の全時刻を FFT で一度に求める（式 (4)）。直接の和と同じ値になる<Cite n={1} /></li>
 </ul>
 <div class="eqs">
-  <math display="block" set:html={`${sub('<mi>W</mi>', '<mi>n</mi>')}<mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo>=</mo>${sum('<mi>k</mi><mo>=</mo><mn>0</mn>', '<mi>N</mi><mo>−</mo><mn>1</mn>')}${sub('<mover><mi>x</mi><mo>^</mo></mover>', '<mi>k</mi>')}<mspace width="0.1em"/><msup><mover><mi>ψ</mi><mo>^</mo></mover><mo>*</mo></msup><mo stretchy="false">(</mo><mi>s</mi>${sub('<mi>ω</mi>', '<mi>k</mi>')}<mo stretchy="false">)</mo><mspace width="0.1em"/><msup><mi>e</mi><mrow><mi>i</mi>${sub('<mi>ω</mi>', '<mi>k</mi>')}<mi>n</mi>${dt}</mrow></msup>`} />
-  <math display="block" set:html={`${sub('<mi>x</mi>', '<mi>n</mi>')}<mo>=</mo>${fr(`${dj}<mspace width="0.1em"/><msup><mrow>${dt}</mrow><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msup>`, `${sub('<mi>C</mi>', '<mi>δ</mi>')}<mspace width="0.1em"/>${sub('<mi>ψ</mi>', '<mn>0</mn>')}<mo stretchy="false">(</mo><mn>0</mn><mo stretchy="false">)</mo>`)}${sum('<mi>j</mi><mo>=</mo><mn>0</mn>', '<mi>J</mi>')}${fr(`<mo>ℜ</mo><mo stretchy="false">{</mo>${sub('<mi>W</mi>', '<mi>n</mi>')}<mo stretchy="false">(</mo>${sj}<mo stretchy="false">)</mo><mo stretchy="false">}</mo>`, `<msubsup><mi>s</mi><mi>j</mi><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msubsup>`)}<mo>,</mo><mspace width="1em"/>${sub('<mi>C</mi>', '<mi>δ</mi>')}<mo>=</mo><mn>0.776</mn>`} />
+  <math display="block" set:html={`${subRow('<mi>W</mi>', '<mi>n</mi>')}<mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo>=</mo>${sum('<mi>k</mi><mo>=</mo><mn>0</mn>', '<mi>N</mi><mo>−</mo><mn>1</mn>')}${subRow('<mover><mi>x</mi><mo>^</mo></mover>', '<mi>k</mi>')}<mspace width="0.1em"/><msup><mover><mi>ψ</mi><mo>^</mo></mover><mo>*</mo></msup><mo stretchy="false">(</mo><mi>s</mi>${subRow('<mi>ω</mi>', '<mi>k</mi>')}<mo stretchy="false">)</mo><mspace width="0.1em"/><msup><mi>e</mi><mrow><mi>i</mi>${subRow('<mi>ω</mi>', '<mi>k</mi>')}<mi>n</mi>${dt}</mrow></msup>`} />
+  <math display="block" set:html={`${subRow('<mi>x</mi>', '<mi>n</mi>')}<mo>=</mo>${fracRow(`${dj}<mspace width="0.1em"/><msup><mrow>${dt}</mrow><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msup>`, `${subRow('<mi>C</mi>', '<mi>δ</mi>')}<mspace width="0.1em"/>${subRow('<mi>ψ</mi>', '<mn>0</mn>')}<mo stretchy="false">(</mo><mn>0</mn><mo stretchy="false">)</mo>`)}${sum('<mi>j</mi><mo>=</mo><mn>0</mn>', '<mi>J</mi>')}${fracRow(`<mo>ℜ</mo><mo stretchy="false">{</mo>${subRow('<mi>W</mi>', '<mi>n</mi>')}<mo stretchy="false">(</mo>${sj}<mo stretchy="false">)</mo><mo stretchy="false">}</mo>`, `<msubsup><mi>s</mi><mi>j</mi><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msubsup>`)}<mo>,</mo><mspace width="1em"/>${subRow('<mi>C</mi>', '<mi>δ</mi>')}<mo>=</mo><mn>0.776</mn>`} />
 </div>
 <p>尺度ごとの実部を足すと元に戻ります（式 (11)・表 2）<Cite n={1} />。</p>
 
 <h3>3 タイルの形</h3>
 <div class="eqs">
-  <math display="block" set:html={`${sub('<mi>σ</mi>', '<mi>t</mi>')}<mspace width="0.2em"/>${sub('<mi>σ</mi>', '<mi>f</mi>')}<mo>≥</mo>${fr('<mn>1</mn>', '<mn>4</mn><mi>π</mi>')}`} />
-  <math display="block" set:html={`${sub('<mi>ψ</mi>', '<mi>s</mi>')}<mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo>${fr('<mn>1</mn>', sqrt('<mi>s</mi>'))}<mspace width="0.2em"/>${fn('ψ', fr('<mi>t</mi>', '<mi>s</mi>'))}<mspace width="1em"/><mo>⟹</mo><mspace width="1em"/>${sub('<mi>σ</mi>', '<mi>t</mi>')}<mo>∝</mo><mi>s</mi><mo>,</mo><mspace width="0.5em"/>${sub('<mi>σ</mi>', '<mi>f</mi>')}<mo>∝</mo>${fr('<mn>1</mn>', '<mi>s</mi>')}`} />
+  <math display="block" set:html={`${subRow('<mi>σ</mi>', '<mi>t</mi>')}<mspace width="0.2em"/>${subRow('<mi>σ</mi>', '<mi>f</mi>')}<mo>≥</mo>${fracRow('<mn>1</mn>', '<mn>4</mn><mi>π</mi>')}`} />
+  <math display="block" set:html={`${subRow('<mi>ψ</mi>', '<mi>s</mi>')}<mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo>${fracRow('<mn>1</mn>', sqrt('<mi>s</mi>'))}<mspace width="0.2em"/>${fnPar('ψ', fracRow('<mi>t</mi>', '<mi>s</mi>'))}<mspace width="1em"/><mo>⟹</mo><mspace width="1em"/>${subRow('<mi>σ</mi>', '<mi>t</mi>')}<mo>∝</mo><mi>s</mi><mo>,</mo><mspace width="0.5em"/>${subRow('<mi>σ</mi>', '<mi>f</mi>')}<mo>∝</mo>${fracRow('<mn>1</mn>', '<mi>s</mi>')}`} />
 </div>
 <dl class="syms">
-  <dt><math set:html={sub('<mi>σ</mi>', '<mi>t</mi>')} /></dt><dd>時間の広がり（|g(t)|² の標準偏差）</dd>
-  <dt><math set:html={sub('<mi>σ</mi>', '<mi>f</mi>')} /></dt><dd>周波数の広がり</dd>
+  <dt><math set:html={subRow('<mi>σ</mi>', '<mi>t</mi>')} /></dt><dd>時間の広がり（|g(t)|² の標準偏差）</dd>
+  <dt><math set:html={subRow('<mi>σ</mi>', '<mi>f</mi>')} /></dt><dd>周波数の広がり</dd>
 </dl>
 <ul class="tl">
   <li>タイルの面積には下限がある。ガウスの窓（Gabor）と Morlet はちょうど下限<Cite n={5} /><Cite n={8} /></li>
@@ -79,7 +72,7 @@ const dj = '<mi>δ</mi><mi>j</mi>';
 
 <h3>4・5 平均と差を段ごとに</h3>
 <div class="eqs">
-  <math display="block" set:html={`${sub('<mi>a</mi>', '<mi>k</mi>')}<mo>=</mo>${fr(`${sub('<mi>x</mi>', '<mn>2</mn><mi>k</mi>')}<mo>+</mo>${sub('<mi>x</mi>', '<mn>2</mn><mi>k</mi><mo>+</mo><mn>1</mn>')}`, '<mn>2</mn>')}<mo>,</mo><mspace width="0.8em"/>${sub('<mi>d</mi>', '<mi>k</mi>')}<mo>=</mo>${fr(`${sub('<mi>x</mi>', '<mn>2</mn><mi>k</mi>')}<mo>−</mo>${sub('<mi>x</mi>', '<mn>2</mn><mi>k</mi><mo>+</mo><mn>1</mn>')}`, '<mn>2</mn>')}<mspace width="1em"/><mo>⟹</mo><mspace width="1em"/>${sub('<mi>x</mi>', '<mn>2</mn><mi>k</mi>')}<mo>,</mo>${sub('<mi>x</mi>', '<mn>2</mn><mi>k</mi><mo>+</mo><mn>1</mn>')}<mo>=</mo>${sub('<mi>a</mi>', '<mi>k</mi>')}<mo>±</mo>${sub('<mi>d</mi>', '<mi>k</mi>')}`} />
+  <math display="block" set:html={`${subRow('<mi>a</mi>', '<mi>k</mi>')}<mo>=</mo>${fracRow(`${subRow('<mi>x</mi>', '<mn>2</mn><mi>k</mi>')}<mo>+</mo>${subRow('<mi>x</mi>', '<mn>2</mn><mi>k</mi><mo>+</mo><mn>1</mn>')}`, '<mn>2</mn>')}<mo>,</mo><mspace width="0.8em"/>${subRow('<mi>d</mi>', '<mi>k</mi>')}<mo>=</mo>${fracRow(`${subRow('<mi>x</mi>', '<mn>2</mn><mi>k</mi>')}<mo>−</mo>${subRow('<mi>x</mi>', '<mn>2</mn><mi>k</mi><mo>+</mo><mn>1</mn>')}`, '<mn>2</mn>')}<mspace width="1em"/><mo>⟹</mo><mspace width="1em"/>${subRow('<mi>x</mi>', '<mn>2</mn><mi>k</mi>')}<mo>,</mo>${subRow('<mi>x</mi>', '<mn>2</mn><mi>k</mi><mo>+</mo><mn>1</mn>')}<mo>=</mo>${subRow('<mi>a</mi>', '<mi>k</mi>')}<mo>±</mo>${subRow('<mi>d</mi>', '<mi>k</mi>')}`} />
 </div>
 <ul class="tl">
   <li>隣り合う 2 つの平均と差をとり、平均の側をまた分ける。8 つの数は 3 段で平均 1 つと差 7 つになり、数は増えも減りもしない<Cite n={7} /></li>
@@ -92,20 +85,20 @@ const dj = '<mi>δ</mi><mi>j</mi>';
   <li>低域（近似 <math><mi>a</mi></math>）をまた分ける</li>
 </ol>
 <div class="eqs">
-  <math display="block" set:html={`${sqm(sub('<mi>a</mi>', '<mi>j</mi><mo>+</mo><mn>1</mn>'), it('k'))}<mo>=</mo>${sum('<mi>n</mi>')}${sq('h', it('n'))}<mspace width="0.1em"/>${sqm(sub('<mi>a</mi>', '<mi>j</mi>'), '<mn>2</mn><mi>k</mi><mo>+</mo><mi>n</mi>')}<mo>,</mo><mspace width="1em"/>${sqm(sub('<mi>d</mi>', '<mi>j</mi><mo>+</mo><mn>1</mn>'), it('k'))}<mo>=</mo>${sum('<mi>n</mi>')}${sq('g', it('n'))}<mspace width="0.1em"/>${sqm(sub('<mi>a</mi>', '<mi>j</mi>'), '<mn>2</mn><mi>k</mi><mo>+</mo><mi>n</mi>')}`} />
-  <math display="block" set:html={`${sq('g', it('n'))}<mo>=</mo><msup><mrow><mo stretchy="false">(</mo><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><mi>n</mi></msup>${sq('h', '<mi>L</mi><mo>−</mo><mn>1</mn><mo>−</mo><mi>n</mi>')}<mo>,</mo><mspace width="1em"/><mi>x</mi><mo>=</mo>${sub('<mi>A</mi>', '<mi>J</mi>')}<mo>+</mo>${sum('<mi>j</mi><mo>=</mo><mn>1</mn>', '<mi>J</mi>')}${sub('<mi>D</mi>', '<mi>j</mi>')}`} />
+  <math display="block" set:html={`${sqm(subRow('<mi>a</mi>', '<mi>j</mi><mo>+</mo><mn>1</mn>'), mi('k'))}<mo>=</mo>${sum('<mi>n</mi>')}${fnBrk('h', mi('n'))}<mspace width="0.1em"/>${sqm(subRow('<mi>a</mi>', '<mi>j</mi>'), '<mn>2</mn><mi>k</mi><mo>+</mo><mi>n</mi>')}<mo>,</mo><mspace width="1em"/>${sqm(subRow('<mi>d</mi>', '<mi>j</mi><mo>+</mo><mn>1</mn>'), mi('k'))}<mo>=</mo>${sum('<mi>n</mi>')}${fnBrk('g', mi('n'))}<mspace width="0.1em"/>${sqm(subRow('<mi>a</mi>', '<mi>j</mi>'), '<mn>2</mn><mi>k</mi><mo>+</mo><mi>n</mi>')}`} />
+  <math display="block" set:html={`${fnBrk('g', mi('n'))}<mo>=</mo><msup><mrow><mo stretchy="false">(</mo><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><mi>n</mi></msup>${fnBrk('h', '<mi>L</mi><mo>−</mo><mn>1</mn><mo>−</mo><mi>n</mi>')}<mo>,</mo><mspace width="1em"/><mi>x</mi><mo>=</mo>${subRow('<mi>A</mi>', '<mi>J</mi>')}<mo>+</mo>${sum('<mi>j</mi><mo>=</mo><mn>1</mn>', '<mi>J</mi>')}${subRow('<mi>D</mi>', '<mi>j</mi>')}`} />
 </div>
 <ul class="tl">
   <li>Mallat のアルゴリズム。Haar の平均と差を、長さ <math><mi>L</mi></math> のフィルタに広げたもの。長さ <math><mi>N</mi></math> の信号は、ちょうど <math><mi>N</mi></math> 個の係数になる<Cite n={4} /></li>
   <li>フィルタに通すのは畳み込み（<a href="../convolution/">畳み込み</a>）。1 段ごとに長さが半分になるので、全部の段を合わせても計算は <math><mi>N</mi></math> に比例する</li>
-  <li>段 <math><mi>j</mi></math> の詳細は周波数 <math set:html={`${fr('<msub><mi>f</mi><mi mathvariant="normal">s</mi></msub>', '<msup><mn>2</mn><mrow><mi>j</mi><mo>+</mo><mn>1</mn></mrow></msup>')}<mo>〜</mo>${fr('<msub><mi>f</mi><mi mathvariant="normal">s</mi></msub>', '<msup><mn>2</mn><mi>j</mi></msup>')}`} />、時間の幅 <math set:html={`<msup><mn>2</mn><mi>j</mi></msup><mo>/</mo><msub><mi>f</mi><mi mathvariant="normal">s</mi></msub>`} /> のタイル（図 3 の DWT のタイル）</li>
+  <li>段 <math><mi>j</mi></math> の詳細は周波数 <math set:html={`${fracRow('<msub><mi>f</mi><mi mathvariant="normal">s</mi></msub>', '<msup><mn>2</mn><mrow><mi>j</mi><mo>+</mo><mn>1</mn></mrow></msup>')}<mo>〜</mo>${fracRow('<msub><mi>f</mi><mi mathvariant="normal">s</mi></msub>', '<msup><mn>2</mn><mi>j</mi></msup>')}`} />、時間の幅 <math set:html={`<msup><mn>2</mn><mi>j</mi></msup><mo>/</mo><msub><mi>f</mi><mi mathvariant="normal">s</mi></msub>`} /> のタイル（図 3 の DWT のタイル）</li>
   <li>正規直交なので、係数の 2 乗和は信号の 2 乗和に等しい</li><li>合成は分解の転置</li><li><math><mi>A</mi></math>・<math><mi>D</mi></math> は各段の係数だけを残して戻したもの（多重解像度の成分）</li>
 </ul>
 <div class="tt-w"><table class="tt">
   <thead><tr><th>フィルタ</th><th>長さ</th><th>消失モーメント</th><th>低域の係数</th><th>出典</th></tr></thead>
   <tbody>
     <tr><td>Haar</td><td>2</td><td>1</td><td><math><mn>1</mn><mo>/</mo><msqrt><mn>2</mn></msqrt><mo>,</mo><mspace width="0.3em"/><mn>1</mn><mo>/</mo><msqrt><mn>2</mn></msqrt></math></td><td><Cite n={7} /></td></tr>
-    <tr><td>Daubechies 2</td><td>4</td><td>2</td><td><math set:html={`${fr('<mn>1</mn><mo>±</mo><msqrt><mn>3</mn></msqrt>', '<mn>4</mn><msqrt><mn>2</mn></msqrt>')}<mo>,</mo><mspace width="0.3em"/>${fr('<mn>3</mn><mo>±</mo><msqrt><mn>3</mn></msqrt>', '<mn>4</mn><msqrt><mn>2</mn></msqrt>')}`} /></td><td><Cite n={2} /></td></tr>
+    <tr><td>Daubechies 2</td><td>4</td><td>2</td><td><math set:html={`${fracRow('<mn>1</mn><mo>±</mo><msqrt><mn>3</mn></msqrt>', '<mn>4</mn><msqrt><mn>2</mn></msqrt>')}<mo>,</mo><mspace width="0.3em"/>${fracRow('<mn>3</mn><mo>±</mo><msqrt><mn>3</mn></msqrt>', '<mn>4</mn><msqrt><mn>2</mn></msqrt>')}`} /></td><td><Cite n={2} /></td></tr>
     <tr><td>Daubechies 4</td><td>8</td><td>4</td><td>0.2304, 0.7148, 0.6309, −0.0280, …</td><td><Cite n={2} /><Cite n={3} /></td></tr>
   </tbody>
 </table></div>

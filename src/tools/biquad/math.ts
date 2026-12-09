@@ -1,44 +1,19 @@
 /**
- * 数式（MathML）の部品と、ブラウザで書き換える式（係数の伝達関数、代入した式）。
+ * ブラウザで書き換える式（係数の伝達関数、代入した式）と、フィルタの式の部品。
  * 動作原理と式の固定部分は theory.ts（ビルド時だけ使う）
  */
+import { zi } from '@lib/dsp/mathml';
 import { parts } from '@lib/num/format';
+import { APPROX, blk, DOT, EQ, FN, frac, mi, mn, one, PL, par, row, SLASH, sub, sup, two } from '@lib/page/mathml';
 import { sig } from './plot';
 
-/* ---------- 部品 ---------- */
-export const mi = (x: string, up = false) => `<mi${up ? ' mathvariant="normal"' : ''}>${x}</mi>`;
-export const mn = (x: string | number) => `<mn>${x}</mn>`;
-export const mo = (x: string) => `<mo>${x}</mo>`;
-export const sub = (b: string, x: string) => `<msub>${b}${x}</msub>`;
-export const sup = (b: string, x: string) => `<msup>${b}${x}</msup>`;
-export const frac = (a: string, b: string) => `<mfrac>${a}${b}</mfrac>`;
-export const row = (...a: string[]) => `<mrow>${a.join('')}</mrow>`;
-export const par = (x: string) => `<mrow><mo>(</mo>${x}<mo>)</mo></mrow>`;
-export const brk = (x: string) => `<mrow><mo>[</mo>${x}<mo>]</mo></mrow>`;
-export const sqrt = (x: string) => `<msqrt>${x}</msqrt>`;
-/** attrs は math 要素に足す属性（' hidden' など） */
-export const blk = (x: string, attrs = ''): string => `<math display="block"${attrs}>${x}</math>`;
-export const inl = (x: string): string => `<math>${x}</math>`;
-
-export const EQ = mo('='),
-  MI = mo('−'),
-  PL = mo('+'),
-  DOT = '<mo>&#x22C5;</mo>',
-  APPROX = '<mo>&#x2248;</mo>',
-  SLASH = '<mo lspace="0" rspace="0">/</mo>',
-  FN = '<mo>&#x2061;</mo>';
+/* ---------- フィルタの式の部品 ---------- */
 export const bS = (k: number) => sub(mi('b'), mn(k)),
   aS = (k: number) => sub(mi('a'), mn(k));
-export const zi = (k: number) => sup(mi('z'), row(MI, mn(k)));
-/** x[n]・x[n − k] */
-export const sq = (v: string, k = 0) =>
-  row(mi(v), '<mo stretchy="false">[</mo>', mi('n'), k ? MI + mn(k) : '', '<mo stretchy="false">]</mo>');
 export const fcS = sub(mi('f'), mi('c')),
   fsS = sub(mi('f'), mi('s')),
   w0 = sub(mi('ω'), mn(0));
-export const one = mn(1),
-  two = mn(2),
-  al = mi('α'),
+export const al = mi('α'),
   AA = mi('A');
 export const cosw = row('<mi>cos</mi>', FN, w0),
   sinw = row('<mi>sin</mi>', FN, w0);

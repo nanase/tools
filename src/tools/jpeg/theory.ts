@@ -1,16 +1,11 @@
 /** 動作原理と式の MathML（固定の式はビルド時に、代入した式はブラウザで組み立てる） */
-import { blk, frac, mi, mn, mo, par, row, sub, sup } from '@lib/page/mathml';
+import { blk, CM, DOT, EQ, frac, MI, mi, mn, mo, PL, par, row, sub, sup } from '@lib/page/mathml';
 
 const floor = (x: string): string => `<mrow><mo>⌊</mo>${x}<mo>⌋</mo></mrow>`;
 const sum = (i: string, a: string, b: string): string =>
   `<munderover><mo>∑</mo><mrow>${i}<mo>=</mo>${a}</mrow>${b}</munderover>`;
 
-const EQ = mo('='),
-  PL = mo('+'),
-  MI = mo('−'),
-  DOT = '<mo>&#x22C5;</mo>',
-  CM = '<mo>,</mo><mspace width="1em"/>',
-  F = mi('F'),
+const F = mi('F'),
   u = mi('u'),
   v = mi('v'),
   x = mi('x'),

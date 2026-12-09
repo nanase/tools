@@ -4,6 +4,8 @@
  * math（動作原理の MathML）・options（選択肢の表と、設定による使わない行・注記）。
  * audio.ts（Web Audio の出力）、lib/cards/shared/jjy-fan.ts（描画）、client・params は対象外
  */
+
+import { symUp } from '../../../src/lib/page/mathml';
 import {
   CNAME,
   type Code,
@@ -25,7 +27,7 @@ import {
   stopOn,
   WIDTH,
 } from '../../../src/tools/jjy/code';
-import { bN, EQG, EQS, pa, sub, substHtml, wsum, xsum } from '../../../src/tools/jjy/math';
+import { bN, EQG, EQS, pa, substHtml, wsum, xsum } from '../../../src/tools/jjy/math';
 import { apply, OPT_ROWS, offRows, rowNotes } from '../../../src/tools/jjy/options';
 import { diffHtml, jst, nextCallSign, p2, WD } from '../../../src/tools/jjy/time';
 import { type Scenes, str } from '../support';
@@ -203,7 +205,7 @@ scenes['code/Signal 設定を変えた別の対象'] = () => {
 scenes['math/部品'] = () => ({
   bN: bN(3),
   pa: pa(2),
-  sub: sub('A', 'H'),
+  sub: symUp('A', 'H'),
   wsum: wsum(FIELDS.w),
   wsum値: wsum(FIELDS.w, [
     0,

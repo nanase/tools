@@ -5,8 +5,8 @@ import Refs from '@components/Refs.astro';
 import { cite } from '@lib/page/cite';
 
 // 動作原理と式
-const sub = (b: string, s: string) => `<msub>${b}<mrow>${s}</mrow></msub>`;
-const fr = (a: string, b: string) => `<mfrac><mrow>${a}</mrow><mrow>${b}</mrow></mfrac>`;
+import { fracRow, subRow } from '@lib/page/mathml';
+
 const n = '<mo stretchy="false">[</mo><mi>n</mi><mo stretchy="false">]</mo>';
 const n1 = '<mo stretchy="false">[</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false">]</mo>';
 const n2 = '<mo stretchy="false">[</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo stretchy="false">]</mo>';
@@ -37,7 +37,7 @@ const n2 = '<mo stretchy="false">[</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo stretch
 
 <h3>量子化</h3>
 <div class="eqs">
-  <math display="block" set:html={`<mi>y</mi>${n}<mo>=</mo><mi>p</mi>${n}<mo>±</mo>${fr('<mo stretchy="false">(</mo><mn>2</mn><mi>m</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo><mspace width="0.15em"/><mi>Δ</mi>' + n, '<msup><mn>2</mn><mrow><mi>N</mi><mo>−</mo><mn>1</mn></mrow></msup>')}`} />
+  <math display="block" set:html={`<mi>y</mi>${n}<mo>=</mo><mi>p</mi>${n}<mo>±</mo>${fracRow('<mo stretchy="false">(</mo><mn>2</mn><mi>m</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo><mspace width="0.15em"/><mi>Δ</mi>' + n, '<msup><mn>2</mn><mrow><mi>N</mi><mo>−</mo><mn>1</mn></mrow></msup>')}`} />
 </div>
 <dl class="syms">
   <dt><math><mi>N</mi></math></dt><dd>ビット数（1 ビットが正負、残りが大きさ）</dd>
@@ -75,7 +75,7 @@ const n2 = '<mo stretchy="false">[</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo stretch
 
 <h3>ビットレートと誤り</h3>
 <div class="eqs">
-  <math display="block" set:html={`<mi>R</mi><mo>=</mo>${sub('<mi>f</mi>', '<mi>s</mi>')}<mo>×</mo><mi>N</mi><mo>×</mo><mi>C</mi>`} />
+  <math display="block" set:html={`<mi>R</mi><mo>=</mo>${subRow('<mi>f</mi>', '<mi>s</mi>')}<mo>×</mo><mi>N</mi><mo>×</mo><mi>C</mi>`} />
 </div>
 <dl class="syms">
   <dt><math><mi>R</mi></math></dt><dd>ビットレート</dd>

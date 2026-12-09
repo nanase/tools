@@ -3,20 +3,16 @@ import Cite from '@components/Cite.astro';
 import Ref from '@components/Ref.astro';
 import Refs from '@components/Refs.astro';
 import { cite } from '@lib/page/cite';
+import { frac, parFixed, sumI, symMi } from '@lib/page/mathml';
 // 動作原理と式
 import { HISTORY, METHODS, NAME } from './data';
-
-const sub = (s: string, i: string) => `<msub><mi>${s}</mi><mi>${i}</mi></msub>`;
-const par = (x: string) => `<mo stretchy="false">(</mo>${x}<mo stretchy="false">)</mo>`;
-const frac = (a: string, b: string) => `<mfrac>${a}${b}</mfrac>`;
-const sum = (i: string) => `<munder><mo>∑</mo><mi>${i}</mi></munder>`;
 ---
 <h3>標本化とギザギザ</h3>
 <div class="eqs">
-  <math display="block" set:html={`<mi>c</mi><mo>=</mo>${frac('<mn>1</mn>', '<mi>N</mi>')}${sum('i')}<mi>f</mi>${par(`<mi>x</mi><mo>+</mo>${sub('o', 'i')}`)}`} />
+  <math display="block" set:html={`<mi>c</mi><mo>=</mo>${frac('<mn>1</mn>', '<mi>N</mi>')}${sumI('i')}<mi>f</mi>${parFixed(`<mi>x</mi><mo>+</mo>${symMi('o', 'i')}`)}`} />
 </div>
 <ul class="tl">
-  <li><math><mi>c</mi></math> は画素の色、<math><mi>f</mi></math> は景色の色、<math><mi>N</mi></math> は 1 画素の標本点の数、<math set:html={sub('o', 'i')} /> は画素の中心から見た標本点の位置</li>
+  <li><math><mi>c</mi></math> は画素の色、<math><mi>f</mi></math> は景色の色、<math><mi>N</mi></math> は 1 画素の標本点の数、<math set:html={symMi('o', 'i')} /> は画素の中心から見た標本点の位置</li>
   <li>1 画素の色を画素の中の 1 点だけで決めると、縁が画素の並びに沿った階段になる<Cite n={1} /></li>
   <li>電線のように 1 画素より細い線は、標本点に当たった所だけが描かれて途切れる</li>
   <li>動くと縁が標本点をまたぐたびに色が飛び、ちらつく</li>
@@ -24,11 +20,11 @@ const sum = (i: string) => `<munder><mo>∑</mo><mi>${i}</mi></munder>`;
 
 <h3>描く前に点を増やす（SSAA・MSAA）</h3>
 <div class="eqs">
-  <math display="block" set:html={`<mi>c</mi><mo>=</mo>${sum('k')}${frac(sub('n', 'k'), '<mi>N</mi>')}${sub('f', 'k')}${par('<mi>x</mi>')}`} />
+  <math display="block" set:html={`<mi>c</mi><mo>=</mo>${sumI('k')}${frac(symMi('n', 'k'), '<mi>N</mi>')}${symMi('f', 'k')}${parFixed('<mi>x</mi>')}`} />
 </div>
 <ul class="tl">
   <li>SSAA は最初の式のとおり <math><mi>N</mi></math> 点のどれでも色を計算するので、計算が <math><mi>N</mi></math> 倍になる</li>
-  <li>MSAA は物 <math><mi>k</mi></math> が覆う標本点の数 <math set:html={sub('n', 'k')} /> だけを数え、物の色 <math set:html={sub('f', 'k')} /> は画素の中心で 1 回だけ計算する<Cite n={2} /></li>
+  <li>MSAA は物 <math><mi>k</mi></math> が覆う標本点の数 <math set:html={symMi('n', 'k')} /> だけを数え、物の色 <math set:html={symMi('f', 'k')} /> は画素の中心で 1 回だけ計算する<Cite n={2} /></li>
   <li>縁のない画素では物が 1 つなので、色の計算は 1 回で済む</li>
   <li>物の内側の模様や光の反射は画素の中心の 1 点で決まるので、ちらつきが残る</li>
 </ul>
@@ -36,7 +32,7 @@ const sum = (i: string) => `<munder><mo>∑</mo><mi>${i}</mi></munder>`;
 <h3>描いた後で縁を直す（FXAA・SMAA）</h3>
 <div class="eqs">
   <math display="block" set:html={`<mi>Y</mi><mo>=</mo><mn>0.299</mn><mi>R</mi><mo>+</mo><mn>0.587</mn><mi>G</mi><mo>+</mo><mn>0.114</mn><mi>B</mi>`} />
-  <math display="block" set:html={`${sub('Y', 'max')}<mo>−</mo>${sub('Y', 'min')}<mo>≥</mo><mi>max</mi>${par(`<mn>0.0312</mn><mo>,</mo><mspace width="0.3em"/><mn>0.125</mn>${sub('Y', 'max')}`)}`} />
+  <math display="block" set:html={`${symMi('Y', 'max')}<mo>−</mo>${symMi('Y', 'min')}<mo>≥</mo><mi>max</mi>${parFixed(`<mn>0.0312</mn><mo>,</mo><mspace width="0.3em"/><mn>0.125</mn>${symMi('Y', 'max')}`)}`} />
 </div>
 <ul class="tl">
   <li>どちらも描き終えた画像の明るさ <math><mi>Y</mi></math> だけを見て、景色の形は使わない</li>
@@ -50,14 +46,14 @@ const sum = (i: string) => `<munder><mo>∑</mo><mi>${i}</mi></munder>`;
 
 <h3>時間で点を増やす（TAA）</h3>
 <div class="eqs">
-  <math display="block" set:html={`${sub('h', 't')}<mo>=</mo><mn>0.9</mn><mspace width="0.2em"/><mi>clamp</mi>${par(`${sub('h', 't−1')}${par('<mi>x</mi><mo>−</mo><mi>v</mi>')}<mo>,</mo><mspace width="0.3em"/>${sub('c', 'min')}<mo>,</mo><mspace width="0.3em"/>${sub('c', 'max')}`)}<mo>+</mo><mn>0.1</mn><mspace width="0.2em"/>${sub('c', 't')}`} />
+  <math display="block" set:html={`${symMi('h', 't')}<mo>=</mo><mn>0.9</mn><mspace width="0.2em"/><mi>clamp</mi>${parFixed(`${symMi('h', 't−1')}${parFixed('<mi>x</mi><mo>−</mo><mi>v</mi>')}<mo>,</mo><mspace width="0.3em"/>${symMi('c', 'min')}<mo>,</mo><mspace width="0.3em"/>${symMi('c', 'max')}`)}<mo>+</mo><mn>0.1</mn><mspace width="0.2em"/>${symMi('c', 't')}`} />
 </div>
 <ul class="tl">
-  <li>フレームごとに標本点を画素の中で少しずらして 1 点で描き、<math set:html={sub('c', 't')} /> とする<Cite n={6} /></li>
-  <li>前のフレームまでの結果 <math set:html={sub('h', 't−1')} /> を、その点が動いた分 <math><mi>v</mi></math> だけずらして読み、今の 1 枚と混ぜる</li>
+  <li>フレームごとに標本点を画素の中で少しずらして 1 点で描き、<math set:html={symMi('c', 't')} /> とする<Cite n={6} /></li>
+  <li>前のフレームまでの結果 <math set:html={symMi('h', 't−1')} /> を、その点が動いた分 <math><mi>v</mi></math> だけずらして読み、今の 1 枚と混ぜる</li>
   <li>何枚も重ねると点を増やしたのと同じになる</li>
   <li>動いて隠れていた所が見えると、前の色が合わなくなる</li>
-  <li>そこで前の色を今の 1 枚の周り 3 × 3 画素の色の範囲 <math set:html={sub('c', 'min')} />〜<math set:html={sub('c', 'max')} /> に収めて、残像を減らす</li>
+  <li>そこで前の色を今の 1 枚の周り 3 × 3 画素の色の範囲 <math set:html={symMi('c', 'min')} />〜<math set:html={symMi('c', 'max')} /> に収めて、残像を減らす</li>
   <li>それでも動く物には残像が出て、ずらして読むので全体もややぼける</li>
 </ul>
 

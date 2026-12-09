@@ -3,18 +3,17 @@ import Cite from '@components/Cite.astro';
 import Ref from '@components/Ref.astro';
 import Refs from '@components/Refs.astro';
 import { cite } from '@lib/page/cite';
+import { absFixed, fnPar, fracRow } from '@lib/page/mathml';
 import type { ToolId } from '../../data/tools';
 
 /** ほかのページへのリンク */
 const to = (id: ToolId, t: string) => `<a href="../${id}/">${t}</a>`;
-const abs = (x: string) => `<mo stretchy="false">|</mo>${x}<mo stretchy="false">|</mo>`;
-const frac = (a: string, b: string) => `<mfrac><mrow>${a}</mrow><mrow>${b}</mrow></mfrac>`;
-const sinc = (x: string) => `<mi>sinc</mi><mo stretchy="false">(</mo>${x}<mo stretchy="false">)</mo>`;
+const sinc = (x: string) => fnPar('sinc', x);
 ---
 <h3>出力の画素の値</h3>
 <div class="eqs">
-  <math display="block" set:html={`<msub><mi>c</mi><mi>i</mi></msub><mo>=</mo>${frac('<mi>i</mi><mo>+</mo><mn>1</mn><mo>/</mo><mn>2</mn>', '<mi>s</mi>')}<mo>−</mo>${frac('<mn>1</mn>', '<mn>2</mn>')}`} />
-  <math display="block" set:html={`<msub><mi>y</mi><mi>i</mi></msub><mo>=</mo>${frac(`<munder><mo>∑</mo><mi>j</mi></munder><msub><mi>x</mi><mi>j</mi></msub><mspace width="0.2em"/><mi>k</mi><mo stretchy="false">(</mo>(<mi>j</mi><mo>−</mo><msub><mi>c</mi><mi>i</mi></msub>)<mo>/</mo><mi>w</mi><mo stretchy="false">)</mo>`, `<munder><mo>∑</mo><mi>j</mi></munder><mi>k</mi><mo stretchy="false">(</mo>(<mi>j</mi><mo>−</mo><msub><mi>c</mi><mi>i</mi></msub>)<mo>/</mo><mi>w</mi><mo stretchy="false">)</mo>`)}`} />
+  <math display="block" set:html={`<msub><mi>c</mi><mi>i</mi></msub><mo>=</mo>${fracRow('<mi>i</mi><mo>+</mo><mn>1</mn><mo>/</mo><mn>2</mn>', '<mi>s</mi>')}<mo>−</mo>${fracRow('<mn>1</mn>', '<mn>2</mn>')}`} />
+  <math display="block" set:html={`<msub><mi>y</mi><mi>i</mi></msub><mo>=</mo>${fracRow(`<munder><mo>∑</mo><mi>j</mi></munder><msub><mi>x</mi><mi>j</mi></msub><mspace width="0.2em"/><mi>k</mi><mo stretchy="false">(</mo>(<mi>j</mi><mo>−</mo><msub><mi>c</mi><mi>i</mi></msub>)<mo>/</mo><mi>w</mi><mo stretchy="false">)</mo>`, `<munder><mo>∑</mo><mi>j</mi></munder><mi>k</mi><mo stretchy="false">(</mo>(<mi>j</mi><mo>−</mo><msub><mi>c</mi><mi>i</mi></msub>)<mo>/</mo><mi>w</mi><mo stretchy="false">)</mo>`)}`} />
 </div>
 <dl class="syms">
   <dt><math><mi>s</mi></math></dt><dd>倍率</dd>
@@ -34,9 +33,9 @@ const sinc = (x: string) => `<mi>sinc</mi><mo stretchy="false">(</mo>${x}<mo str
 <div class="tt-w"><table class="tt">
   <thead><tr><th>手法</th><th>カーネル</th><th>半径</th><th>出典</th></tr></thead>
   <tbody>
-    <tr><td>最近傍</td><td><math set:html={`<mn>1</mn><mspace width="0.5em"/><mo stretchy="false">(</mo>${abs('<mi>x</mi>')}<mo>&lt;</mo><mn>1</mn><mo>/</mo><mn>2</mn><mo stretchy="false">)</mo>`} /></td><td>1/2</td><td><Cite n={5} /></td></tr>
+    <tr><td>最近傍</td><td><math set:html={`<mn>1</mn><mspace width="0.5em"/><mo stretchy="false">(</mo>${absFixed('<mi>x</mi>')}<mo>&lt;</mo><mn>1</mn><mo>/</mo><mn>2</mn><mo stretchy="false">)</mo>`} /></td><td>1/2</td><td><Cite n={5} /></td></tr>
     <tr><td>平均画素法</td><td>出力の画素と元の画素の重なりの長さ</td><td>1/2 + 1/(2<math><mi>s</mi></math>)</td><td><Cite n={5} /></td></tr>
-    <tr><td>バイリニア</td><td><math set:html={`<mn>1</mn><mo>−</mo>${abs('<mi>x</mi>')}`} /></td><td>1</td><td><Cite n={5} /></td></tr>
+    <tr><td>バイリニア</td><td><math set:html={`<mn>1</mn><mo>−</mo>${absFixed('<mi>x</mi>')}`} /></td><td>1</td><td><Cite n={5} /></td></tr>
     <tr><td>B スプライン</td><td>下の式で <math><mi>B</mi><mo>=</mo><mn>1</mn></math>、<math><mi>C</mi><mo>=</mo><mn>0</mn></math></td><td>2</td><td><Fragment set:html={cite(1) + cite(2)} /></td></tr>
     <tr><td>Mitchell</td><td>下の式で <math><mi>B</mi><mo>=</mo><mi>C</mi><mo>=</mo><mn>1</mn><mo>/</mo><mn>3</mn></math></td><td>2</td><td><Cite n={1} /></td></tr>
     <tr><td>Catmull-Rom</td><td>下の式で <math><mi>B</mi><mo>=</mo><mn>0</mn></math>、<math><mi>C</mi><mo>=</mo><mn>1</mn><mo>/</mo><mn>2</mn></math></td><td>2</td><td><Fragment set:html={cite(1) + cite(3) + cite(4)} /></td></tr>
@@ -44,7 +43,7 @@ const sinc = (x: string) => `<mi>sinc</mi><mo stretchy="false">(</mo>${x}<mo str
   </tbody>
 </table></div>
 <div class="eqs">
-  <math display="block" set:html={`<mi>k</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo>${frac('<mn>1</mn>', '<mn>6</mn>')}<mrow><mo>{</mo><mtable columnalign="left"><mtr><mtd><mo stretchy="false">(</mo><mn>12</mn><mo>−</mo><mn>9</mn><mi>B</mi><mo>−</mo><mn>6</mn><mi>C</mi><mo stretchy="false">)</mo>${abs('<mi>x</mi>')}<msup><mrow></mrow><mn>3</mn></msup><mo>+</mo><mo stretchy="false">(</mo><mo>−</mo><mn>18</mn><mo>+</mo><mn>12</mn><mi>B</mi><mo>+</mo><mn>6</mn><mi>C</mi><mo stretchy="false">)</mo>${abs('<mi>x</mi>')}<msup><mrow></mrow><mn>2</mn></msup><mo>+</mo><mo stretchy="false">(</mo><mn>6</mn><mo>−</mo><mn>2</mn><mi>B</mi><mo stretchy="false">)</mo></mtd><mtd>${abs('<mi>x</mi>')}<mo>&lt;</mo><mn>1</mn></mtd></mtr><mtr><mtd><mo stretchy="false">(</mo><mo>−</mo><mi>B</mi><mo>−</mo><mn>6</mn><mi>C</mi><mo stretchy="false">)</mo>${abs('<mi>x</mi>')}<msup><mrow></mrow><mn>3</mn></msup><mo>+</mo><mo stretchy="false">(</mo><mn>6</mn><mi>B</mi><mo>+</mo><mn>30</mn><mi>C</mi><mo stretchy="false">)</mo>${abs('<mi>x</mi>')}<msup><mrow></mrow><mn>2</mn></msup><mo>+</mo><mo stretchy="false">(</mo><mo>−</mo><mn>12</mn><mi>B</mi><mo>−</mo><mn>48</mn><mi>C</mi><mo stretchy="false">)</mo>${abs('<mi>x</mi>')}<mo>+</mo><mo stretchy="false">(</mo><mn>8</mn><mi>B</mi><mo>+</mo><mn>24</mn><mi>C</mi><mo stretchy="false">)</mo></mtd><mtd><mn>1</mn><mo>≤</mo>${abs('<mi>x</mi>')}<mo>&lt;</mo><mn>2</mn></mtd></mtr></mtable></mrow>`} />
+  <math display="block" set:html={`<mi>k</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo>${fracRow('<mn>1</mn>', '<mn>6</mn>')}<mrow><mo>{</mo><mtable columnalign="left"><mtr><mtd><mo stretchy="false">(</mo><mn>12</mn><mo>−</mo><mn>9</mn><mi>B</mi><mo>−</mo><mn>6</mn><mi>C</mi><mo stretchy="false">)</mo>${absFixed('<mi>x</mi>')}<msup><mrow></mrow><mn>3</mn></msup><mo>+</mo><mo stretchy="false">(</mo><mo>−</mo><mn>18</mn><mo>+</mo><mn>12</mn><mi>B</mi><mo>+</mo><mn>6</mn><mi>C</mi><mo stretchy="false">)</mo>${absFixed('<mi>x</mi>')}<msup><mrow></mrow><mn>2</mn></msup><mo>+</mo><mo stretchy="false">(</mo><mn>6</mn><mo>−</mo><mn>2</mn><mi>B</mi><mo stretchy="false">)</mo></mtd><mtd>${absFixed('<mi>x</mi>')}<mo>&lt;</mo><mn>1</mn></mtd></mtr><mtr><mtd><mo stretchy="false">(</mo><mo>−</mo><mi>B</mi><mo>−</mo><mn>6</mn><mi>C</mi><mo stretchy="false">)</mo>${absFixed('<mi>x</mi>')}<msup><mrow></mrow><mn>3</mn></msup><mo>+</mo><mo stretchy="false">(</mo><mn>6</mn><mi>B</mi><mo>+</mo><mn>30</mn><mi>C</mi><mo stretchy="false">)</mo>${absFixed('<mi>x</mi>')}<msup><mrow></mrow><mn>2</mn></msup><mo>+</mo><mo stretchy="false">(</mo><mo>−</mo><mn>12</mn><mi>B</mi><mo>−</mo><mn>48</mn><mi>C</mi><mo stretchy="false">)</mo>${absFixed('<mi>x</mi>')}<mo>+</mo><mo stretchy="false">(</mo><mn>8</mn><mi>B</mi><mo>+</mo><mn>24</mn><mi>C</mi><mo stretchy="false">)</mo></mtd><mtd><mn>1</mn><mo>≤</mo>${absFixed('<mi>x</mi>')}<mo>&lt;</mo><mn>2</mn></mtd></mtr></mtable></mrow>`} />
 </div>
 <ul class="tl">
   <li><math><mi>B</mi><mo>=</mo><mn>0</mn></math>: 整数の位置で 0 か 1 になり、1 倍で元の値に一致<Cite n={1} /></li>

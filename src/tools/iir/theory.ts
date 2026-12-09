@@ -1,4 +1,5 @@
 /** 動作原理と式の固定部分（ビルド時だけ使い、ブラウザへは送らない） */
+import { sq, zi } from '@lib/dsp/mathml';
 import { cite } from '@lib/page/cite';
 import {
   blk,
@@ -15,13 +16,11 @@ import {
   par,
   row,
   SLASH,
-  sq,
   sqrt,
   sub,
   sup,
   two,
-  zi,
-} from '../biquad/math';
+} from '@lib/page/mathml';
 
 const om = mi('Ω'),
   abs2 = (x: string) => sup(row('<mo>|</mo>', x, '<mo>|</mo>'), two),

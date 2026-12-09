@@ -3,39 +3,37 @@ import Cite from '@components/Cite.astro';
 import Ref from '@components/Ref.astro';
 import Refs from '@components/Refs.astro';
 import { cite } from '@lib/page/cite';
+import { absFixed, parFixed, symMi } from '@lib/page/mathml';
 
 // 動作原理と式
-const sub = (s: string, i: string) => `<msub><mi>${s}</mi><mi>${i}</mi></msub>`;
 const sub1 = (s: string) => `<msub><mi>${s}</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub>`;
-const zn = sub('z', 'n'),
-  Zn = sub('Z', 'n'),
+const zn = symMi('z', 'n'),
+  Zn = symMi('Z', 'n'),
   dn = `<msub><mi>δ</mi><mi>n</mi></msub>`,
   dc = '<mi>δ</mi><mi>c</mi>';
-const abs = (x: string) => `<mo stretchy="false">|</mo>${x}<mo stretchy="false">|</mo>`;
-const par = (x: string) => `<mo stretchy="false">(</mo>${x}<mo stretchy="false">)</mo>`;
 const FAM: [string, string, number?][] = [
   ['マンデルブロ', `<msup><mi>z</mi><mi>p</mi></msup><mo>+</mo><mi>c</mi>`, 1],
   [
     'バーニングシップ',
-    `<msup>${par(`${abs('<mi>x</mi>')}<mo>+</mo><mi>i</mi>${abs('<mi>y</mi>')}`)}<mi>p</mi></msup><mo>+</mo><mi>c</mi>`,
+    `<msup>${parFixed(`${absFixed('<mi>x</mi>')}<mo>+</mo><mi>i</mi>${absFixed('<mi>y</mi>')}`)}<mi>p</mi></msup><mo>+</mo><mi>c</mi>`,
     2,
   ],
   ['トリコーン', `<msup><mover><mi>z</mi><mo>‾</mo></mover><mi>p</mi></msup><mo>+</mo><mi>c</mi>`, 5],
   [
     'セルティック',
-    `${abs(`<mi>Re</mi><msup><mi>z</mi><mi>p</mi></msup>`)}<mo>+</mo><mi>i</mi><mi>Im</mi><msup><mi>z</mi><mi>p</mi></msup><mo>+</mo><mi>c</mi>`,
+    `${absFixed(`<mi>Re</mi><msup><mi>z</mi><mi>p</mi></msup>`)}<mo>+</mo><mi>i</mi><mi>Im</mi><msup><mi>z</mi><mi>p</mi></msup><mo>+</mo><mi>c</mi>`,
     5,
   ],
   [
     'バッファロー',
-    `${abs('<mi>Re</mi><mi>w</mi>')}<mo>+</mo><mi>i</mi><mi>Im</mi><mi>w</mi><mo>+</mo><mi>c</mi><mo>,</mo><mspace width="0.4em"/><mi>w</mi><mo>=</mo><msup>${par(`${abs('<mi>x</mi>')}<mo>+</mo><mi>i</mi>${abs('<mi>y</mi>')}`)}<mi>p</mi></msup>`,
+    `${absFixed('<mi>Re</mi><mi>w</mi>')}<mo>+</mo><mi>i</mi><mi>Im</mi><mi>w</mi><mo>+</mo><mi>c</mi><mo>,</mo><mspace width="0.4em"/><mi>w</mi><mo>=</mo><msup>${parFixed(`${absFixed('<mi>x</mi>')}<mo>+</mo><mi>i</mi>${absFixed('<mi>y</mi>')}`)}<mi>p</mi></msup>`,
     5,
   ],
 ];
 ---
 <h3>式</h3>
 <div class="eqs">
-  <math display="block" set:html={`${sub1('z')}<mo>=</mo><mi>f</mi>${par(zn)}<mo>+</mo><mi>c</mi><mo>,</mo><mspace width="0.6em"/>${sub('z', '0')}<mo>=</mo><mn>0</mn>`} />
+  <math display="block" set:html={`${sub1('z')}<mo>=</mo><mi>f</mi>${parFixed(zn)}<mo>+</mo><mi>c</mi><mo>,</mo><mspace width="0.6em"/>${symMi('z', '0')}<mo>=</mo><mn>0</mn>`} />
 </div>
 <div class="tt-w"><table class="tt">
   <thead><tr><th>種類</th><th><math><msub><mi>z</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub></math>（<math><mi>z</mi><mo>=</mo><mi>x</mi><mo>+</mo><mi>i</mi><mi>y</mi></math>）</th></tr></thead>
@@ -44,17 +42,17 @@ const FAM: [string, string, number?][] = [
   </tbody>
 </table></div>
 <ul class="tl">
-  <li>式の板: かける前の <math set:html={`${abs('<mi>x</mi>')}<mo>,</mo>${abs('<mi>y</mi>')}`} /> と、かけた後の <math set:html={abs('<mi>Re</mi>')} /> を割合 <math><mi>t</mi></math> で混ぜる</li>
-  <li>混ぜ方: <math set:html={`<mi>x</mi><mo>+</mo><mi>t</mi>${par(`${abs('<mi>x</mi>')}<mo>−</mo><mi>x</mi>`)}`} />。負の値は <math><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mn>2</mn><mi>t</mi><mo stretchy="false">)</mo></math> 倍に縮み、<math><mi>t</mi><mo>≈</mo><mn>0.5</mn></math> で図の大部分が黒</li>
-  <li>ジュリア集合: <math><mi>c</mi></math> を固定し、<math set:html={sub('z', '0')} /> を画素の点にして同じ式をくり返す</li>
+  <li>式の板: かける前の <math set:html={`${absFixed('<mi>x</mi>')}<mo>,</mo>${absFixed('<mi>y</mi>')}`} /> と、かけた後の <math set:html={absFixed('<mi>Re</mi>')} /> を割合 <math><mi>t</mi></math> で混ぜる</li>
+  <li>混ぜ方: <math set:html={`<mi>x</mi><mo>+</mo><mi>t</mi>${parFixed(`${absFixed('<mi>x</mi>')}<mo>−</mo><mi>x</mi>`)}`} />。負の値は <math><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mn>2</mn><mi>t</mi><mo stretchy="false">)</mo></math> 倍に縮み、<math><mi>t</mi><mo>≈</mo><mn>0.5</mn></math> で図の大部分が黒</li>
+  <li>ジュリア集合: <math><mi>c</mi></math> を固定し、<math set:html={symMi('z', '0')} /> を画素の点にして同じ式をくり返す</li>
 </ul>
 
 <h3>発散と色</h3>
 <div class="eqs">
-  <math display="block" set:html={`<mi>ν</mi><mo>=</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo>−</mo><msub><mi>log</mi><mi>p</mi></msub><mfrac><mrow><mi>log</mi>${abs(zn)}</mrow><mrow><mi>log</mi><mi>R</mi></mrow></mfrac>`} />
+  <math display="block" set:html={`<mi>ν</mi><mo>=</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo>−</mo><msub><mi>log</mi><mi>p</mi></msub><mfrac><mrow><mi>log</mi>${absFixed(zn)}</mrow><mrow><mi>log</mi><mi>R</mi></mrow></mfrac>`} />
 </div>
 <ul class="tl">
-  <li><math set:html={`${abs(zn)}<mo>></mo><mi>R</mi>`} /> になった最初の <math><mi>n</mi></math> から、境目でつながる発散の速さ <math><mi>ν</mi></math><Cite n={7} /></li>
+  <li><math set:html={`${absFixed(zn)}<mo>></mo><mi>R</mi>`} /> になった最初の <math><mi>n</mi></math> から、境目でつながる発散の速さ <math><mi>ν</mi></math><Cite n={7} /></li>
   <li>色は <math><mi>log</mi><mo stretchy="false">(</mo><mi>ν</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo></math> に色の間隔を掛け、色のずれを足して、端のつながった配色の帯から取る</li>
   <li>陰影は隣の画素との <math><mi>log</mi><mo stretchy="false">(</mo><mi>ν</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo></math> の差を傾きとみなした光</li>
 </ul>
@@ -62,7 +60,7 @@ const FAM: [string, string, number?][] = [
 <h3>摂動法</h3>
 <div class="eqs">
   <math display="block" set:html={`${zn}<mo>=</mo>${Zn}<mo>+</mo>${dn}<mo>,</mo><mspace width="0.6em"/><mi>c</mi><mo>=</mo><mi>C</mi><mo>+</mo>${dc}`} />
-  <math display="block" set:html={`${sub1('δ')}<mo>=</mo><msup>${par(`${Zn}<mo>+</mo>${dn}`)}<mi>p</mi></msup><mo>−</mo><msup>${Zn}<mi>p</mi></msup><mo>+</mo>${dc}<mo>=</mo>${dn}<munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>p</mi><mo>−</mo><mn>1</mn></mrow></munderover><msup>${par(`${Zn}<mo>+</mo>${dn}`)}<mi>k</mi></msup><msup>${Zn}<mrow><mi>p</mi><mo>−</mo><mn>1</mn><mo>−</mo><mi>k</mi></mrow></msup><mo>+</mo>${dc}`} />
+  <math display="block" set:html={`${sub1('δ')}<mo>=</mo><msup>${parFixed(`${Zn}<mo>+</mo>${dn}`)}<mi>p</mi></msup><mo>−</mo><msup>${Zn}<mi>p</mi></msup><mo>+</mo>${dc}<mo>=</mo>${dn}<munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>p</mi><mo>−</mo><mn>1</mn></mrow></munderover><msup>${parFixed(`${Zn}<mo>+</mo>${dn}`)}<mi>k</mi></msup><msup>${Zn}<mrow><mi>p</mi><mo>−</mo><mn>1</mn><mo>−</mo><mi>k</mi></mrow></msup><mo>+</mo>${dc}`} />
 </div>
 <ul class="tl">
   <li>基準の点 <math><mi>C</mi></math> の軌道 <math set:html={Zn} /> だけを多倍長の固定小数点（BigInt）で正確に計算<Fragment set:html={cite(3) + cite(6)} /></li>
@@ -72,7 +70,7 @@ const FAM: [string, string, number?][] = [
 
 <h3>基準の初めへ戻す</h3>
 <div class="eqs">
-  <math display="block" set:html={`${abs(`${sub('Z', 'm')}<mo>+</mo><mi>δ</mi>`)}<mo>&lt;</mo>${abs('<mi>δ</mi>')}<mspace width="0.6em"/><mo>⇒</mo><mspace width="0.6em"/><mi>δ</mi><mo>←</mo>${sub('Z', 'm')}<mo>+</mo><mi>δ</mi><mo>,</mo><mspace width="0.4em"/><mi>m</mi><mo>←</mo><mn>0</mn>`} />
+  <math display="block" set:html={`${absFixed(`${symMi('Z', 'm')}<mo>+</mo><mi>δ</mi>`)}<mo>&lt;</mo>${absFixed('<mi>δ</mi>')}<mspace width="0.6em"/><mo>⇒</mo><mspace width="0.6em"/><mi>δ</mi><mo>←</mo>${symMi('Z', 'm')}<mo>+</mo><mi>δ</mi><mo>,</mo><mspace width="0.4em"/><mi>m</mi><mo>←</mo><mn>0</mn>`} />
 </div>
 <ul class="tl">
   <li>差が基準の値より大きくなると、単精度の差では足りない。今の値を差にして、基準の 0 番目から続ける<Cite n={4} /></li>
@@ -81,7 +79,7 @@ const FAM: [string, string, number?][] = [
 
 <h3>絶対値の差</h3>
 <div class="eqs">
-  <math display="block" set:html={`${abs('<mi>X</mi><mo>+</mo><mi>x</mi>')}<mo>−</mo>${abs('<mi>X</mi>')}<mo>=</mo><mrow><mo>{</mo><mtable columnalign="left"><mtr><mtd><mi>x</mi></mtd><mtd><mi>X</mi><mo>≥</mo><mn>0</mn><mo>,</mo><mi>X</mi><mo>+</mo><mi>x</mi><mo>≥</mo><mn>0</mn></mtd></mtr><mtr><mtd><mo>−</mo><mo stretchy="false">(</mo><mn>2</mn><mi>X</mi><mo>+</mo><mi>x</mi><mo stretchy="false">)</mo></mtd><mtd><mi>X</mi><mo>≥</mo><mn>0</mn><mo>,</mo><mi>X</mi><mo>+</mo><mi>x</mi><mo>&lt;</mo><mn>0</mn></mtd></mtr><mtr><mtd><mn>2</mn><mi>X</mi><mo>+</mo><mi>x</mi></mtd><mtd><mi>X</mi><mo>&lt;</mo><mn>0</mn><mo>,</mo><mi>X</mi><mo>+</mo><mi>x</mi><mo>></mo><mn>0</mn></mtd></mtr><mtr><mtd><mo>−</mo><mi>x</mi></mtd><mtd><mi>X</mi><mo>&lt;</mo><mn>0</mn><mo>,</mo><mi>X</mi><mo>+</mo><mi>x</mi><mo>≤</mo><mn>0</mn></mtd></mtr></mtable></mrow>`} />
+  <math display="block" set:html={`${absFixed('<mi>X</mi><mo>+</mo><mi>x</mi>')}<mo>−</mo>${absFixed('<mi>X</mi>')}<mo>=</mo><mrow><mo>{</mo><mtable columnalign="left"><mtr><mtd><mi>x</mi></mtd><mtd><mi>X</mi><mo>≥</mo><mn>0</mn><mo>,</mo><mi>X</mi><mo>+</mo><mi>x</mi><mo>≥</mo><mn>0</mn></mtd></mtr><mtr><mtd><mo>−</mo><mo stretchy="false">(</mo><mn>2</mn><mi>X</mi><mo>+</mo><mi>x</mi><mo stretchy="false">)</mo></mtd><mtd><mi>X</mi><mo>≥</mo><mn>0</mn><mo>,</mo><mi>X</mi><mo>+</mo><mi>x</mi><mo>&lt;</mo><mn>0</mn></mtd></mtr><mtr><mtd><mn>2</mn><mi>X</mi><mo>+</mo><mi>x</mi></mtd><mtd><mi>X</mi><mo>&lt;</mo><mn>0</mn><mo>,</mo><mi>X</mi><mo>+</mo><mi>x</mi><mo>></mo><mn>0</mn></mtd></mtr><mtr><mtd><mo>−</mo><mi>x</mi></mtd><mtd><mi>X</mi><mo>&lt;</mo><mn>0</mn><mo>,</mo><mi>X</mi><mo>+</mo><mi>x</mi><mo>≤</mo><mn>0</mn></mtd></mtr></mtable></mrow>`} />
 </div>
 <ul class="tl">
   <li>絶対値を含む式の差を、桁を落とさずに求める。バーニングシップの仲間も同じ摂動法で深く拡大できる<Cite n={5} /></li>

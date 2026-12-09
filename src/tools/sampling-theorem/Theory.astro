@@ -3,11 +3,10 @@ import Cite from '@components/Cite.astro';
 import Ref from '@components/Ref.astro';
 import Refs from '@components/Refs.astro';
 import { cite } from '@lib/page/cite';
+import { parFixed, subRow } from '@lib/page/mathml';
 
 // 動作原理と式
-const sub = (b: string, s: string) => `<msub>${b}<mrow>${s}</mrow></msub>`;
-const fs = sub('<mi>f</mi>', '<mi>s</mi>');
-const p = (s: string) => `<mo stretchy="false">(</mo>${s}<mo stretchy="false">)</mo>`;
+const fs = subRow('<mi>f</mi>', '<mi>s</mi>');
 ---
 <h3>全体の流れ</h3>
 <ol class="flow"><li>入力のローパス</li><li>標本化</li><li>復元</li></ol>
@@ -19,7 +18,7 @@ const p = (s: string) => `<mo stretchy="false">(</mo>${s}<mo stretchy="false">)<
 
 <h3>標本化と複製</h3>
 <div class="eqs">
-  <math display="block" set:html={`<mi>s</mi><mo stretchy="false">[</mo><mi>n</mi><mo stretchy="false">]</mo><mo>=</mo><mi>x</mi>${p(`<mfrac><mi>n</mi>${fs}</mfrac>`)}`} />
+  <math display="block" set:html={`<mi>s</mi><mo stretchy="false">[</mo><mi>n</mi><mo stretchy="false">]</mo><mo>=</mo><mi>x</mi>${parFixed(`<mfrac><mi>n</mi>${fs}</mfrac>`)}`} />
   <math display="block" set:html={`<mi>f</mi><mo>,</mo><mspace width="0.4em"/>${fs}<mo>±</mo><mi>f</mi><mo>,</mo><mspace width="0.4em"/><mn>2</mn>${fs}<mo>±</mo><mi>f</mi><mo>,</mo><mspace width="0.4em"/><mo>…</mo>`} />
 </div>
 <dl class="syms">
@@ -45,8 +44,8 @@ const p = (s: string) => `<mo stretchy="false">(</mo>${s}<mo stretchy="false">)<
 
 <h3>復元</h3>
 <div class="eqs">
-  <math display="block" set:html={`<mover><mi>x</mi><mo>^</mo></mover>${p('<mi>t</mi>')}<mo>=</mo><munder><mo>∑</mo><mi>n</mi></munder><mi>s</mi><mo stretchy="false">[</mo><mi>n</mi><mo stretchy="false">]</mo><mspace width="0.2em"/><mtext>sinc</mtext>${p(`${fs}<mi>t</mi><mo>−</mo><mi>n</mi>`)}`} />
-  <math display="block" set:html={`<mtext>sinc</mtext>${p('<mi>u</mi>')}<mo>=</mo><mfrac><mrow><mi>sin</mi><mo>⁡</mo><mi>π</mi><mi>u</mi></mrow><mrow><mi>π</mi><mi>u</mi></mrow></mfrac>`} />
+  <math display="block" set:html={`<mover><mi>x</mi><mo>^</mo></mover>${parFixed('<mi>t</mi>')}<mo>=</mo><munder><mo>∑</mo><mi>n</mi></munder><mi>s</mi><mo stretchy="false">[</mo><mi>n</mi><mo stretchy="false">]</mo><mspace width="0.2em"/><mtext>sinc</mtext>${parFixed(`${fs}<mi>t</mi><mo>−</mo><mi>n</mi>`)}`} />
+  <math display="block" set:html={`<mtext>sinc</mtext>${parFixed('<mi>u</mi>')}<mo>=</mo><mfrac><mrow><mi>sin</mi><mo>⁡</mo><mi>π</mi><mi>u</mi></mrow><mrow><mi>π</mi><mi>u</mi></mrow></mfrac>`} />
 </div>
 <ul class="tl">
   <li>標本ごとに sinc の山を置いて足すと、条件を満たす波は元どおりになる<Fragment set:html={`${cite(1)}${cite(4)}`} /></li>
@@ -55,10 +54,10 @@ const p = (s: string) => `<mo stretchy="false">(</mo>${s}<mo stretchy="false">)<
 
 <h3>折り返し</h3>
 <div class="eqs">
-  <math display="block" set:html={`${sub('<mi>f</mi>', '<mi>a</mi>')}<mo>=</mo><mo>|</mo><mi>f</mi><mo>−</mo><mi>k</mi>${fs}<mo>|</mo>`} />
+  <math display="block" set:html={`${subRow('<mi>f</mi>', '<mi>a</mi>')}<mo>=</mo><mo>|</mo><mi>f</mi><mo>−</mo><mi>k</mi>${fs}<mo>|</mo>`} />
 </div>
 <dl class="syms">
-  <dt><math set:html={sub('<mi>f</mi>', '<mi>a</mi>')} /></dt><dd>復元される周波数（<i>k</i> は <i>f</i> / f<sub>s</sub> に最も近い整数）</dd>
+  <dt><math set:html={subRow('<mi>f</mi>', '<mi>a</mi>')} /></dt><dd>復元される周波数（<i>k</i> は <i>f</i> / f<sub>s</sub> に最も近い整数）</dd>
 </dl>
 <ul class="tl">
   <li>2 倍の条件を満たさない成分は、元と違う低い周波数で聞こえる（エイリアシング）</li>

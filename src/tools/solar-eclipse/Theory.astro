@@ -2,30 +2,24 @@
 import Cite from '@components/Cite.astro';
 import Ref from '@components/Ref.astro';
 import Refs from '@components/Refs.astro';
+import { fnPar, fnSpace, fracRow, mathBold, mi, par, squareRow, symMn } from '@lib/page/mathml';
 
 // 動作原理と式
 /* MathML の部品 */
 const sp = '<mspace width="0.17em"/>';
 const AF = '<mo>⁡</mo>';
-const mi = (s: string) => `<mi>${s}</mi>`;
 /* 関数（sin x）。関数名と引数の間を細く空ける */
-const fn = (f: string, x: string) => `<mi>${f}</mi>${AF}${sp}${x}`;
-const sin = (x: string) => fn('sin', x);
-const cos = (x: string) => fn('cos', x);
-const tan = (x: string) => fn('tan', x);
+const sin = (x: string) => fnSpace('sin', x);
+const cos = (x: string) => fnSpace('cos', x);
+const tan = (x: string) => fnSpace('tan', x);
 /* 掛け算の並び。関数が続くと読みにくいので、細い空きでつなぐ */
 const mul = (...xs: string[]) => xs.join(sp);
 /* 単項のマイナス（行の頭に置いて、前置の空きにする） */
 const neg = (x: string) => `<mrow><mo>−</mo>${x}</mrow>`;
-const fr = (a: string, b: string) => `<mfrac><mrow>${a}</mrow><mrow>${b}</mrow></mfrac>`;
-const par = (x: string) => `<mrow><mo>(</mo>${x}<mo>)</mo></mrow>`;
-const sq = (x: string) => `<msup><mrow>${x}</mrow><mn>2</mn></msup>`;
 const pr = (s: string) => `<msup><mi>${s}</mi><mo>′</mo></msup>`;
-const sub = (a: string, b: string) => `<msub><mi>${a}</mi><mn>${b}</mn></msub>`;
 /* 太字のベクトル。MathML Core は mathvariant="bold" を描かないので、数学用の太字の文字（U+1D400〜）にする */
-const bv = (s: string) => `<mi>${String.fromCodePoint(s.charCodeAt(0) + (s < 'a' ? 0x1d400 - 65 : 0x1d41a - 97))}</mi>`;
 const ip = (a: string, b: string) =>
-  `<mrow><mo stretchy="false">⟨</mo>${bv(a)}<mo>,</mo>${bv(b)}<mo stretchy="false">⟩</mo></mrow>`;
+  `<mrow><mo stretchy="false">⟨</mo>${mathBold(a)}<mo>,</mo>${mathBold(b)}<mo stretchy="false">⟩</mo></mrow>`;
 const e10 = (e: string) => `<msup><mn>10</mn><mrow><mo>−</mo><mn>${e}</mn></mrow></msup>`;
 const sec = '<mspace width="0.3em"/><mi mathvariant="normal">s</mi>';
 const L1 = '<msubsup><mi>L</mi><mn>1</mn><mo>′</mo></msubsup>';
@@ -44,14 +38,13 @@ const ae = '<msub><mi>a</mi><mi mathvariant="normal">e</mi></msub>';
 const rc = mul(mi('ρ'), cos(pr('φ')));
 const rs = mul(mi('ρ'), sin(pr('φ')));
 const ua = '<mi>u</mi><mi>a</mi><mo>+</mo><mi>v</mi><mi>b</mi>';
-const of = (f: string, x: string) => `<mi>${f}</mi><mo stretchy="false">(</mo>${x}<mo stretchy="false">)</mo>`;
-const yr = (y0: string) => fr(`<mi>Y</mi><mo>−</mo><mn>${y0}</mn>`, '<mn>100</mn>');
+const yr = (y0: string) => fracRow(`<mi>Y</mi><mo>−</mo><mn>${y0}</mn>`, '<mn>100</mn>');
 const int0 = `<msubsup><mo>∫</mo><mn>0</mn>${Rs}</msubsup>`;
 const rdr = '<mi>r</mi><mspace width="0.17em"/><mi>d</mi><mi>r</mi>';
 /* 円の切片の面積: R²(ω − sin 2ω / 2)。r2 は半径の 2 乗 */
 const lens = (r2: string, k: string) => {
-  const w = sub('ω', k);
-  const half = fr(sin(`<mn>2</mn>${w}`), '<mn>2</mn>');
+  const w = symMn('ω', k);
+  const half = fracRow(sin(`<mn>2</mn>${w}`), '<mn>2</mn>');
   return r2 + par(`${w}<mo>−</mo>${half}`);
 };
 ---
@@ -64,7 +57,7 @@ const lens = (r2: string, k: string) => {
   <li><b>要素の多項式</b>: 最大食に最も近い TD の正時 <math><msub><mi>t</mi><mn>0</mn></msub></math> からの時間 <math><mi>t</mi></math>（時間）の多項式。<math><msub><mi>t</mi><mn>0</mn></msub></math> ± 3 時間の範囲で使える<Cite n={4} /></li>
 </ul>
 <div class="eqs">
-  <math display="block" set:html={`${of('a', mi('t'))}<mo>=</mo>${sub('a', '0')}<mo>+</mo>${sub('a', '1')}<mi>t</mi><mo>+</mo>${sub('a', '2')}${sq(mi('t'))}<mo>+</mo>${sub('a', '3')}<msup><mi>t</mi><mn>3</mn></msup>`} />
+  <math display="block" set:html={`${fnPar('a', mi('t'))}<mo>=</mo>${symMn('a', '0')}<mo>+</mo>${symMn('a', '1')}<mi>t</mi><mo>+</mo>${symMn('a', '2')}${squareRow(mi('t'))}<mo>+</mo>${symMn('a', '3')}<msup><mi>t</mi><mn>3</mn></msup>`} />
   <math display="block"><mo>−</mo><mn>3</mn><mo>≤</mo><mi>t</mi><mo>≤</mo><mn>3</mn></math>
 </div>
 <p><math><mi>x</mi></math>・<math><mi>y</mi></math> は 3 次まで、<math><mi>d</mi></math>・<math><mi>μ</mi></math>・<math><msub><mi>l</mi><mn>1</mn></msub></math>・<math><msub><mi>l</mi><mn>2</mn></msub></math> は 2 次まで（<math><msub><mi>a</mi><mn>3</mn></msub><mo>=</mo><mn>0</mn></math>）です。時間微分もこの多項式から求めます。</p>
@@ -98,11 +91,11 @@ const lens = (r2: string, k: string) => {
   <dt><math><msub><mi>f</mi><mn>1</mn></msub><mo>,</mo><mspace width="0.3em"/><msub><mi>f</mi><mn>2</mn></msub></math></dt><dd>半影・本影の円錐が影の軸となす角</dd>
 </dl>
 <h4>地球と基準面</h4>
-<p>地球に固定した座標（<math><mi>X</mi></math> がグリニッジ子午線、<math><mi>Y</mi></math> が東経 90°、<math><mi>Z</mi></math> が北極の向き）で、基準面の東・北・太陽の向きの単位ベクトル <math set:html={bv('i')} />・<math set:html={bv('j')} />・<math set:html={bv('k')} /> は次のとおりです<Cite n={10} />。<math><mi>G</mi></math> は影の軸のグリニッジ時角です。</p>
+<p>地球に固定した座標（<math><mi>X</mi></math> がグリニッジ子午線、<math><mi>Y</mi></math> が東経 90°、<math><mi>Z</mi></math> が北極の向き）で、基準面の東・北・太陽の向きの単位ベクトル <math set:html={mathBold('i')} />・<math set:html={mathBold('j')} />・<math set:html={mathBold('k')} /> は次のとおりです<Cite n={10} />。<math><mi>G</mi></math> は影の軸のグリニッジ時角です。</p>
 <div class="eqs">
-  <math display="block" set:html={`${bv('i')}<mo>=</mo><mo stretchy="false">(</mo>${sin(mi('G'))}<mo>,</mo>${cos(mi('G'))}<mo>,</mo><mn>0</mn><mo stretchy="false">)</mo>`} />
-  <math display="block" set:html={`${bv('j')}<mo>=</mo><mo stretchy="false">(</mo>${neg(mul(sin(mi('d')), cos(mi('G'))))}<mo>,</mo>${mul(sin(mi('d')), sin(mi('G')))}<mo>,</mo>${cos(mi('d'))}<mo stretchy="false">)</mo>`} />
-  <math display="block" set:html={`${bv('k')}<mo>=</mo><mo stretchy="false">(</mo>${mul(cos(mi('d')), cos(mi('G')))}<mo>,</mo>${neg(mul(cos(mi('d')), sin(mi('G'))))}<mo>,</mo>${sin(mi('d'))}<mo stretchy="false">)</mo>`} />
+  <math display="block" set:html={`${mathBold('i')}<mo>=</mo><mo stretchy="false">(</mo>${sin(mi('G'))}<mo>,</mo>${cos(mi('G'))}<mo>,</mo><mn>0</mn><mo stretchy="false">)</mo>`} />
+  <math display="block" set:html={`${mathBold('j')}<mo>=</mo><mo stretchy="false">(</mo>${neg(mul(sin(mi('d')), cos(mi('G'))))}<mo>,</mo>${mul(sin(mi('d')), sin(mi('G')))}<mo>,</mo>${cos(mi('d'))}<mo stretchy="false">)</mo>`} />
+  <math display="block" set:html={`${mathBold('k')}<mo>=</mo><mo stretchy="false">(</mo>${mul(cos(mi('d')), cos(mi('G')))}<mo>,</mo>${neg(mul(cos(mi('d')), sin(mi('G'))))}<mo>,</mo>${sin(mi('d'))}<mo stretchy="false">)</mo>`} />
   <math display="block" set:html={`<mi>G</mi><mo>=</mo><mi>μ</mi><mo>−</mo><mn>1.002738</mn><mo>×</mo><mn>15</mn><mo>″</mo><mo>/</mo><mi mathvariant="normal">s</mi><mo>×</mo>${dT}`} />
 </div>
 <p>NASA の <math><mi>μ</mi></math> は UT1 を TT とみなして求めた時角です。そのため、<math set:html={dT} /> の間に地球が自転する角を引いて <math><mi>G</mi></math> にします<Cite n={10} />。<math set:html={dT} /> が入るのはここだけです<Cite n={11} />。</p>
@@ -117,8 +110,8 @@ const lens = (r2: string, k: string) => {
 </dl>
 <div class="eqs">
   <math display="block" set:html={`${tan(mi('β'))}<mo>=</mo>${mul(fl, tan(mi('φ')))}`} />
-  <math display="block" set:html={`${rs}<mo>=</mo>${mul(fl, sin(mi('β')))}<mo>+</mo>${mul(fr(mi('h'), ae), sin(mi('φ')))}`} />
-  <math display="block" set:html={`${rc}<mo>=</mo>${cos(mi('β'))}<mo>+</mo>${mul(fr(mi('h'), ae), cos(mi('φ')))}`} />
+  <math display="block" set:html={`${rs}<mo>=</mo>${mul(fl, sin(mi('β')))}<mo>+</mo>${mul(fracRow(mi('h'), ae), sin(mi('φ')))}`} />
+  <math display="block" set:html={`${rc}<mo>=</mo>${cos(mi('β'))}<mo>+</mo>${mul(fracRow(mi('h'), ae), cos(mi('φ')))}`} />
   <math display="block"><mi>H</mi><mo>=</mo><mi>G</mi><mo>+</mo><mi>λ</mi></math>
   <math display="block" set:html={`<mi>ξ</mi><mo>=</mo>${mul(rc, sin(mi('H')))}`} />
   <math display="block" set:html={`<mi>η</mi><mo>=</mo>${mul(rs, cos(mi('d')))}<mo>−</mo>${mul(rc, cos(mi('H')), sin(mi('d')))}`} />
@@ -152,18 +145,18 @@ const lens = (r2: string, k: string) => {
   <math display="block" set:html={`<mi>b</mi><mo>=</mo>${pr('y')}<mo>−</mo>${pr('η')}`} />
   <math display="block"><mi>n</mi><mo>=</mo><msqrt><msup><mi>a</mi><mn>2</mn></msup><mo>+</mo><msup><mi>b</mi><mn>2</mn></msup></msqrt></math>
   <math display="block"><mi>m</mi><mo>=</mo><msqrt><msup><mi>u</mi><mn>2</mn></msup><mo>+</mo><msup><mi>v</mi><mn>2</mn></msup></msqrt></math>
-  <math display="block" set:html={`${L1}<mo>=</mo>${sub('l', '1')}<mo>−</mo>${mul(mi('ζ'), tan(sub('f', '1')))}`} />
-  <math display="block" set:html={`${L2}<mo>=</mo>${sub('l', '2')}<mo>−</mo>${mul(mi('ζ'), tan(sub('f', '2')))}`} />
+  <math display="block" set:html={`${L1}<mo>=</mo>${symMn('l', '1')}<mo>−</mo>${mul(mi('ζ'), tan(symMn('f', '1')))}`} />
+  <math display="block" set:html={`${L2}<mo>=</mo>${symMn('l', '2')}<mo>−</mo>${mul(mi('ζ'), tan(symMn('f', '2')))}`} />
 </div>
 <p>観測地の高さでの影の半径の式は Altmann の式 (7) です<Cite n={12} />。</p>
 <h4>最大食と接触</h4>
 <p>最大食は観測地が影の軸に最も近づく時刻です。<math><msub><mi>t</mi><mn>0</mn></msub></math> から始め、次の <math><mi>τ</mi></math> を足すことを繰り返します<Cite n={[10, 11]} />。打ち切りは <math><mi>τ</mi></math> が <math set:html={e10('9')} /> 時間より小さくなるか、50 回に達したときです。</p>
 <div class="eqs">
-  <math display="block" set:html={`<mi>τ</mi><mo>=</mo>${neg(fr(ua, '<msup><mi>n</mi><mn>2</mn></msup>'))}`} />
+  <math display="block" set:html={`<mi>τ</mi><mo>=</mo>${neg(fracRow(ua, '<msup><mi>n</mi><mn>2</mn></msup>'))}`} />
 </div>
 <p>接触は観測地が影の円の上に来る時刻です。最大食の時刻から始め、次の <math><mi>τ</mi></math> を足すことを繰り返します<Cite n={11} />。打ち切りは <math><mi>τ</mi></math> が <math set:html={e10('9')} /> 時間より小さくなるか、30 回に達したときです。根号の中が負になれば、その接触はありません。</p>
 <div class="eqs">
-  <math display="block" set:html={`<mi>τ</mi><mo>=</mo>${neg(fr(ua, '<msup><mi>n</mi><mn>2</mn></msup>'))}<mo>±</mo>${fr(mi('L'), mi('n'))}<msqrt><mn>1</mn><mo>−</mo>${sq(par(fr('<mi>u</mi><mi>b</mi><mo>−</mo><mi>v</mi><mi>a</mi>', '<mi>n</mi><mi>L</mi>')))}</msqrt>`} />
+  <math display="block" set:html={`<mi>τ</mi><mo>=</mo>${neg(fracRow(ua, '<msup><mi>n</mi><mn>2</mn></msup>'))}<mo>±</mo>${fracRow(mi('L'), mi('n'))}<msqrt><mn>1</mn><mo>−</mo>${squareRow(par(fracRow('<mi>u</mi><mi>b</mi><mo>−</mo><mi>v</mi><mi>a</mi>', '<mi>n</mi><mi>L</mi>')))}</msqrt>`} />
 </div>
 <ul class="tl">
   <li><b>C1・C4</b>（部分食の始め・終わり）: <math set:html={`<mi>L</mi><mo>=</mo>${L1}`} />。C1 は −、C4 は +</li>
@@ -176,25 +169,25 @@ const lens = (r2: string, k: string) => {
 <p>食分 <math><mi>M</mi></math> は太陽の直径のうち月に覆われた割合です。皆既食・金環食・混成食の食分は月と太陽の見かけの直径の比で表します<Cite n={[1, 3]} />。面積比 <math><mi>O</mi></math> は太陽の円盤の面積のうち月に覆われた割合です<Cite n={4} />。</p>
 <p>食分の式<Cite n={11} />から分かるように、観測地の高さでは、半影の半径 <math set:html={L1} /> が見かけの太陽と月の半径の和に、本影の半径 <math set:html={L2} /> が差に当たります。そこで、見かけの太陽の半径 <math set:html={Rs} />・月の半径 <math set:html={Rm} />・中心の間隔 <math><mi>m</mi></math> を基準面の単位で表し、面積比は 2 つの円の重なりとして求めます<Cite n={11} />。</p>
 <div class="eqs">
-  <math display="block" set:html={`${Rs}<mo>=</mo>${fr(`${L1}<mo>+</mo>${L2}`, '<mn>2</mn>')}`} />
-  <math display="block" set:html={`${Rm}<mo>=</mo>${fr(`${L1}<mo>−</mo>${L2}`, '<mn>2</mn>')}`} />
-  <math display="block" set:html={`<mi>M</mi><mo>=</mo>${fr(`${L1}<mo>−</mo><mi>m</mi>`, `${L1}<mo>+</mo>${L2}`)}`} />
-  <math display="block" set:html={`<mi>M</mi><mo>=</mo>${fr(`${L1}<mo>−</mo>${L2}`, `${L1}<mo>+</mo>${L2}`)}<mspace width="1em"/><mtext>（中心食）</mtext>`} />
-  <math display="block" set:html={`<mi>O</mi><mo>=</mo>${fr(`${lens(Rs2, '1')}<mo>+</mo>${lens(Rm2, '2')}`, `<mi>π</mi>${Rs2}`)}`} />
-  <math display="block" set:html={`${cos(sub('ω', '1'))}<mo>=</mo>${fr(`<msup><mi>m</mi><mn>2</mn></msup><mo>+</mo>${Rs2}<mo>−</mo>${Rm2}`, `<mn>2</mn><mi>m</mi>${Rs}`)}`} />
-  <math display="block" set:html={`${cos(sub('ω', '2'))}<mo>=</mo>${fr(`<msup><mi>m</mi><mn>2</mn></msup><mo>+</mo>${Rm2}<mo>−</mo>${Rs2}`, `<mn>2</mn><mi>m</mi>${Rm}`)}`} />
+  <math display="block" set:html={`${Rs}<mo>=</mo>${fracRow(`${L1}<mo>+</mo>${L2}`, '<mn>2</mn>')}`} />
+  <math display="block" set:html={`${Rm}<mo>=</mo>${fracRow(`${L1}<mo>−</mo>${L2}`, '<mn>2</mn>')}`} />
+  <math display="block" set:html={`<mi>M</mi><mo>=</mo>${fracRow(`${L1}<mo>−</mo><mi>m</mi>`, `${L1}<mo>+</mo>${L2}`)}`} />
+  <math display="block" set:html={`<mi>M</mi><mo>=</mo>${fracRow(`${L1}<mo>−</mo>${L2}`, `${L1}<mo>+</mo>${L2}`)}<mspace width="1em"/><mtext>（中心食）</mtext>`} />
+  <math display="block" set:html={`<mi>O</mi><mo>=</mo>${fracRow(`${lens(Rs2, '1')}<mo>+</mo>${lens(Rm2, '2')}`, `<mi>π</mi>${Rs2}`)}`} />
+  <math display="block" set:html={`${cos(symMn('ω', '1'))}<mo>=</mo>${fracRow(`<msup><mi>m</mi><mn>2</mn></msup><mo>+</mo>${Rs2}<mo>−</mo>${Rm2}`, `<mn>2</mn><mi>m</mi>${Rs}`)}`} />
+  <math display="block" set:html={`${cos(symMn('ω', '2'))}<mo>=</mo>${fracRow(`<msup><mi>m</mi><mn>2</mn></msup><mo>+</mo>${Rm2}<mo>−</mo>${Rs2}`, `<mn>2</mn><mi>m</mi>${Rm}`)}`} />
 </div>
 <h4>見かけの大きさと向き</h4>
 <p>基準面の単位を角度に直すには、月の見かけの半径を使います。月の中心は影の軸の上にあり、基準面からの高さ <math set:html={zM} /> は <math><msub><mi>l</mi><mn>1</mn></msub></math> の式<Cite n={10} />を解いたものです。<math><mi>k</mi></math> は半影の月の半径比 0.2724880 です<Cite n={1} />。</p>
 <div class="eqs">
-  <math display="block" set:html={`${zM}<mo>=</mo>${fr(sub('l', '1'), tan(sub('f', '1')))}<mo>−</mo>${fr(mi('k'), sin(sub('f', '1')))}`} />
-  <math display="block" set:html={`${dM}<mo>=</mo><msqrt><msup><mi>u</mi><mn>2</mn></msup><mo>+</mo><msup><mi>v</mi><mn>2</mn></msup><mo>+</mo>${sq(par(`${zM}<mo>−</mo><mi>ζ</mi>`))}</msqrt>`} />
-  <math display="block" set:html={`<mtext>月の見かけの半径</mtext><mo>=</mo>${fn('arcsin', fr(mi('k'), dM))}`} />
+  <math display="block" set:html={`${zM}<mo>=</mo>${fracRow(symMn('l', '1'), tan(symMn('f', '1')))}<mo>−</mo>${fracRow(mi('k'), sin(symMn('f', '1')))}`} />
+  <math display="block" set:html={`${dM}<mo>=</mo><msqrt><msup><mi>u</mi><mn>2</mn></msup><mo>+</mo><msup><mi>v</mi><mn>2</mn></msup><mo>+</mo>${squareRow(par(`${zM}<mo>−</mo><mi>ζ</mi>`))}</msqrt>`} />
+  <math display="block" set:html={`<mtext>月の見かけの半径</mtext><mo>=</mo>${fnSpace('arcsin', fracRow(mi('k'), dM))}`} />
 </div>
 <p>太陽の高度と方位（北から東へ）は、影の軸の向きを太陽の向きとみなし、赤緯 <math><mi>d</mi></math> と時角 <math><mi>H</mi></math> から求めます<Cite n={11} />。望遠の眺めは太陽面の上で天頂の向きを上にして描きます。</p>
 <div class="eqs">
   <math display="block" set:html={`${sin('<msub><mi>h</mi><mtext>太陽</mtext></msub>')}<mo>=</mo>${mul(sin(mi('φ')), sin(mi('d')))}<mo>+</mo>${mul(cos(mi('φ')), cos(mi('d')), cos(mi('H')))}`} />
-  <math display="block" set:html={`${tan('<msub><mi>A</mi><mtext>太陽</mtext></msub>')}<mo>=</mo>${fr(neg(mul(sin(mi('H')), cos(mi('d')))), `${mul(sin(mi('d')), cos(mi('φ')))}<mo>−</mo>${mul(cos(mi('d')), cos(mi('H')), sin(mi('φ')))}`)}`} />
+  <math display="block" set:html={`${tan('<msub><mi>A</mi><mtext>太陽</mtext></msub>')}<mo>=</mo>${fracRow(neg(mul(sin(mi('H')), cos(mi('d')))), `${mul(sin(mi('d')), cos(mi('φ')))}<mo>−</mo>${mul(cos(mi('d')), cos(mi('H')), sin(mi('φ')))}`)}`} />
 </div>
 
 <h3>経路</h3>
@@ -202,17 +195,17 @@ const lens = (r2: string, k: string) => {
 <h4>中心線</h4>
 <p>中心線は影の軸が地表に当たる点で、基準面では <math><mo stretchy="false">(</mo><mi>ξ</mi><mo>,</mo><mi>η</mi><mo stretchy="false">)</mo><mo>=</mo><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false">)</mo></math> です。この点を太陽の側の地表へ持ち上げます。<math><mi>Z</mi></math> を <math set:html={`<mn>1</mn><mo>/</mo>${fl}`} /> 倍に伸ばすと楕円体が単位球になるので、高さ <math><mi>z</mi></math> の二次方程式の大きい方の根をとります<Cite n={10} />。根がなければ、影の軸は地球に当たりません。</p>
 <div class="eqs">
-  <math display="block" set:html={`${bv('P')}<mo>=</mo><mi>ξ</mi>${bv('i')}<mo>+</mo><mi>η</mi>${bv('j')}<mo>+</mo><mi>z</mi>${bv('k')}`} />
+  <math display="block" set:html={`${mathBold('P')}<mo>=</mo><mi>ξ</mi>${mathBold('i')}<mo>+</mo><mi>η</mi>${mathBold('j')}<mo>+</mo><mi>z</mi>${mathBold('k')}`} />
   <math display="block" set:html={`${ip('P', 'P')}<mo>=</mo><mn>1</mn>`} />
-  <math display="block" set:html={`${ip('p', 'q')}<mo>=</mo><msub><mi>p</mi><mi>X</mi></msub><msub><mi>q</mi><mi>X</mi></msub><mo>+</mo><msub><mi>p</mi><mi>Y</mi></msub><msub><mi>q</mi><mi>Y</mi></msub><mo>+</mo>${fr('<msub><mi>p</mi><mi>Z</mi></msub><msub><mi>q</mi><mi>Z</mi></msub>', sq(fl))}`} />
-  <math display="block" set:html={`${bv('Q')}<mo>=</mo><mi>ξ</mi>${bv('i')}<mo>+</mo><mi>η</mi>${bv('j')}`} />
-  <math display="block" set:html={`<mi>z</mi><mo>=</mo>${fr(`<mo>−</mo>${ip('Q', 'k')}<mo>+</mo><msqrt>${sq(ip('Q', 'k'))}<mo>−</mo>${ip('k', 'k')}${par(`${ip('Q', 'Q')}<mo>−</mo><mn>1</mn>`)}</msqrt>`, ip('k', 'k'))}`} />
+  <math display="block" set:html={`${ip('p', 'q')}<mo>=</mo><msub><mi>p</mi><mi>X</mi></msub><msub><mi>q</mi><mi>X</mi></msub><mo>+</mo><msub><mi>p</mi><mi>Y</mi></msub><msub><mi>q</mi><mi>Y</mi></msub><mo>+</mo>${fracRow('<msub><mi>p</mi><mi>Z</mi></msub><msub><mi>q</mi><mi>Z</mi></msub>', squareRow(fl))}`} />
+  <math display="block" set:html={`${mathBold('Q')}<mo>=</mo><mi>ξ</mi>${mathBold('i')}<mo>+</mo><mi>η</mi>${mathBold('j')}`} />
+  <math display="block" set:html={`<mi>z</mi><mo>=</mo>${fracRow(`<mo>−</mo>${ip('Q', 'k')}<mo>+</mo><msqrt>${squareRow(ip('Q', 'k'))}<mo>−</mo>${ip('k', 'k')}${par(`${ip('Q', 'Q')}<mo>−</mo><mn>1</mn>`)}</msqrt>`, ip('k', 'k'))}`} />
 </div>
 <h4>南北の限界</h4>
 <p>限界は影の円のうち、相対速度 <math><mo stretchy="false">(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo stretchy="false">)</mo></math> に垂直な半径の端が地表に描く線です<Cite n={10} />。求める点の <math><mi>ζ</mi></math> で本影の半径と地表の速さが変わるので、中心線の点から始めて「限界の点 → その点の <math><mi>ζ</mi></math> → 計算し直す」を 10 回繰り返します。satkit では 8 回で数 cm に収まります<Cite n={10} />。</p>
 <div class="eqs">
-  <math display="block" set:html={`<mi>ξ</mi><mo>=</mo><mi>x</mi><mo>−</mo><mi>s</mi>${aL2}${fr(mi('b'), mi('n'))}`} />
-  <math display="block" set:html={`<mi>η</mi><mo>=</mo><mi>y</mi><mo>+</mo><mi>s</mi>${aL2}${fr(mi('a'), mi('n'))}`} />
+  <math display="block" set:html={`<mi>ξ</mi><mo>=</mo><mi>x</mi><mo>−</mo><mi>s</mi>${aL2}${fracRow(mi('b'), mi('n'))}`} />
+  <math display="block" set:html={`<mi>η</mi><mo>=</mo><mi>y</mi><mo>+</mo><mi>s</mi>${aL2}${fracRow(mi('a'), mi('n'))}`} />
 </div>
 <p><math><mi>s</mi><mo>=</mo><mrow><mo>+</mo><mn>1</mn></mrow></math> が影の進む向きの左（ふつうは北限）、<math><mo>−</mo><mn>1</mn></math> が右です。<math set:html={aL2} /> を使うので、皆既帯も金環帯も同じ式で描けます<Cite n={10} />。</p>
 <h4>月の半径比</h4>
@@ -234,10 +227,10 @@ const lens = (r2: string, k: string) => {
   <dt><math><mover><mi>n</mi><mo>˙</mo></mover></math></dt><dd>月の永年加速（″/世紀²）</dd>
 </dl>
 <div class="eqs">
-  <math display="block" set:html={`<mi>Y</mi><mo>=</mo><mtext>年</mtext><mo>+</mo>${fr('<mtext>月</mtext><mo>−</mo><mn>0.5</mn>', '<mn>12</mn>')}`} />
-  <math display="block" set:html={`${dT}<mo>=</mo>${neg('<mn>20</mn>')}<mo>+</mo><mn>32</mn>${sq(par(yr('1820')))}${sec}`} />
-  <math display="block" set:html={`<mi>c</mi><mo>=</mo>${neg(`<mn>0.91072</mn>${par('<mover><mi>n</mi><mo>˙</mo></mover><mo>+</mo><mn>26</mn>')}${sq(par(yr('1955')))}`)}`} />
-  <math display="block" set:html={`<mi>c</mi><mo>=</mo>${neg(`<mn>0.000012932</mn>${sq(par('<mi>Y</mi><mo>−</mo><mn>1955</mn>'))}`)}${sec}`} />
+  <math display="block" set:html={`<mi>Y</mi><mo>=</mo><mtext>年</mtext><mo>+</mo>${fracRow('<mtext>月</mtext><mo>−</mo><mn>0.5</mn>', '<mn>12</mn>')}`} />
+  <math display="block" set:html={`${dT}<mo>=</mo>${neg('<mn>20</mn>')}<mo>+</mo><mn>32</mn>${squareRow(par(yr('1820')))}${sec}`} />
+  <math display="block" set:html={`<mi>c</mi><mo>=</mo>${neg(`<mn>0.91072</mn>${par('<mover><mi>n</mi><mo>˙</mo></mover><mo>+</mo><mn>26</mn>')}${squareRow(par(yr('1955')))}`)}`} />
+  <math display="block" set:html={`<mi>c</mi><mo>=</mo>${neg(`<mn>0.000012932</mn>${squareRow(par('<mi>Y</mi><mo>−</mo><mn>1955</mn>'))}`)}${sec}`} />
 </div>
 <p>もとの <math set:html={dT} /> は <math><mover><mi>n</mi><mo>˙</mo></mover><mo>=</mo><mrow><mo>−</mo><mn>26</mn></mrow></math>″/世紀² を前提にしていて、正典の月の暦 ELP-2000/82 は <math><mover><mi>n</mi><mo>˙</mo></mover><mo>=</mo><mrow><mo>−</mo><mn>25.858</mn></mrow></math>″/世紀² なので、<math><mi>c</mi></math> を足します。1955〜2005 年の値は月の暦によらないので、足しません<Cite n={[1, 14]} />。</p>
 <h4><math set:html={dT} /> の不確かさ</h4>
@@ -248,9 +241,9 @@ const lens = (r2: string, k: string) => {
   <li><b>1200〜1900 年</b>: 下の表の点の間を補間する</li>
 </ul>
 <div class="eqs">
-  <math display="block" set:html={`<mi>σ</mi><mo>=</mo><mn>0.8</mn>${sq(par(yr('1820')))}${sec}`} />
-  <math display="block" set:html={`<mi>σ</mi><mo>=</mo>${fr(`<mn>365.25</mn><mi>w</mi><msqrt>${fr('<mn>0.058</mn><mi>w</mi>', '<mn>3</mn>')}${par(`<mn>1</mn><mo>+</mo>${fr(mi('w'), '<mn>2500</mn>')}`)}</msqrt>`, '<mn>1000</mn>')}${sec}`} />
-  <math display="block" set:html={`<mi mathvariant="normal">Δ</mi><mi>λ</mi><mo>=</mo><mn>0.004178</mn><mo>°</mo><mo>×</mo>${fr(mi('σ'), '<mi mathvariant="normal">s</mi>')}`} />
+  <math display="block" set:html={`<mi>σ</mi><mo>=</mo><mn>0.8</mn>${squareRow(par(yr('1820')))}${sec}`} />
+  <math display="block" set:html={`<mi>σ</mi><mo>=</mo>${fracRow(`<mn>365.25</mn><mi>w</mi><msqrt>${fracRow('<mn>0.058</mn><mi>w</mi>', '<mn>3</mn>')}${par(`<mn>1</mn><mo>+</mo>${fracRow(mi('w'), '<mn>2500</mn>')}`)}</msqrt>`, '<mn>1000</mn>')}${sec}`} />
+  <math display="block" set:html={`<mi mathvariant="normal">Δ</mi><mi>λ</mi><mo>=</mo><mn>0.004178</mn><mo>°</mo><mo>×</mo>${fracRow(mi('σ'), '<mi mathvariant="normal">s</mi>')}`} />
 </div>
 <p>経度の幅 <math><mi mathvariant="normal">Δ</mi><mi>λ</mi></math> は <math><mi>σ</mi></math> の間に地球が自転する角です<Cite n={10} />。−2000 年の 3,732 s は経度で ±15.6° に当たります<Cite n={15} />。</p>
 <div class="tt-w">
@@ -283,16 +276,16 @@ const lens = (r2: string, k: string) => {
   <dt><math><mi>r</mi></math></dt><dd>太陽面の中心からの距離（基準面の単位）</dd>
   <dt><math><mi>ψ</mi></math></dt><dd>太陽面の点で、視線と面の法線のなす角</dd>
   <dt><math><mi>λ</mi></math></dt><dd>波長（µm）</dd>
-  <dt><math set:html={of('ϑ', mi('r'))} /></dt><dd>半径 <math><mi>r</mi></math> の円のうち、月に入る弧の半分の角</dd>
+  <dt><math set:html={fnPar('ϑ', mi('r'))} /></dt><dd>半径 <math><mi>r</mi></math> の円のうち、月に入る弧の半分の角</dd>
 </dl>
 <div class="eqs">
-  <math display="block" set:html={`${fr(of('I', mi('r')), of('I', '<mn>0</mn>'))}<mo>=</mo><msup><mi>cos</mi><mi>α</mi></msup>${AF}${sp}<mi>ψ</mi>`} />
-  <math display="block" set:html={`${cos(mi('ψ'))}<mo>=</mo><msqrt><mn>1</mn><mo>−</mo>${sq(par(fr(mi('r'), Rs)))}</msqrt>`} />
-  <math display="block" set:html={`<mi>α</mi><mo>=</mo>${neg('<mn>0.023</mn>')}<mo>+</mo>${fr('<mn>0.292</mn>', mi('λ'))}`} />
-  <math display="block" set:html={`<mi>F</mi><mo>=</mo><mn>1</mn><mo>−</mo>${fr(`${int0}${of('I', mi('r'))}${fr(of('ϑ', mi('r')), mi('π'))}${rdr}`, `${int0}${of('I', mi('r'))}${rdr}`)}`} />
-  <math display="block" set:html={`${of('ϑ', mi('r'))}<mo>=</mo><mi>arccos</mi>${AF}${sp}${fr(`<msup><mi>r</mi><mn>2</mn></msup><mo>+</mo><msup><mi>m</mi><mn>2</mn></msup><mo>−</mo>${Rm2}`, '<mn>2</mn><mi>r</mi><mi>m</mi>')}`} />
+  <math display="block" set:html={`${fracRow(fnPar('I', mi('r')), fnPar('I', '<mn>0</mn>'))}<mo>=</mo><msup><mi>cos</mi><mi>α</mi></msup>${AF}${sp}<mi>ψ</mi>`} />
+  <math display="block" set:html={`${cos(mi('ψ'))}<mo>=</mo><msqrt><mn>1</mn><mo>−</mo>${squareRow(par(fracRow(mi('r'), Rs)))}</msqrt>`} />
+  <math display="block" set:html={`<mi>α</mi><mo>=</mo>${neg('<mn>0.023</mn>')}<mo>+</mo>${fracRow('<mn>0.292</mn>', mi('λ'))}`} />
+  <math display="block" set:html={`<mi>F</mi><mo>=</mo><mn>1</mn><mo>−</mo>${fracRow(`${int0}${fnPar('I', mi('r'))}${fracRow(fnPar('ϑ', mi('r')), mi('π'))}${rdr}`, `${int0}${fnPar('I', mi('r'))}${rdr}`)}`} />
+  <math display="block" set:html={`${fnPar('ϑ', mi('r'))}<mo>=</mo><mi>arccos</mi>${AF}${sp}${fracRow(`<msup><mi>r</mi><mn>2</mn></msup><mo>+</mo><msup><mi>m</mi><mn>2</mn></msup><mo>−</mo>${Rm2}`, '<mn>2</mn><mi>r</mi><mi>m</mi>')}`} />
 </div>
-<p><math set:html={of('ϑ', mi('r'))} /> は、円がすっかり月に入れば <math><mi>π</mi></math>、月にかからなければ 0 です。周辺減光がない（<math><mi>α</mi><mo>=</mo><mn>0</mn></math>）とき、<math><mi>F</mi></math> は <math><mn>1</mn><mo>−</mo><mi>O</mi></math> です。太陽の中心が隠れたあとに残る細い三日月は縁の暗い所なので、<math><mi>F</mi></math> は <math><mn>1</mn><mo>−</mo><mi>O</mi></math> より小さくなります。</p>
+<p><math set:html={fnPar('ϑ', mi('r'))} /> は、円がすっかり月に入れば <math><mi>π</mi></math>、月にかからなければ 0 です。周辺減光がない（<math><mi>α</mi><mo>=</mo><mn>0</mn></math>）とき、<math><mi>F</mi></math> は <math><mn>1</mn><mo>−</mo><mi>O</mi></math> です。太陽の中心が隠れたあとに残る細い三日月は縁の暗い所なので、<math><mi>F</mi></math> は <math><mn>1</mn><mo>−</mo><mi>O</mi></math> より小さくなります。</p>
 <p>積分は縁からの深さ <math set:html={`<mn>1</mn><mo>−</mo><mi>r</mi><mo>/</mo>${Rs}`} /> を <math set:html={e10('6')} />〜1 の対数で 96 に刻んだ円環の和で求めます。縁の近くを細かく刻むので、ダイヤモンドリングの細い光も拾えます。</p>
 
 <h3>空の明るさ</h3>
@@ -313,10 +306,10 @@ const lens = (r2: string, k: string) => {
 <p>コロナの動径方向の輝度は Baumbach (1937) の式です。1905〜1929 年の 10 回の日食の測光を、すべての位置角で平均したものです<Cite n={21} />。</p>
 <dl class="syms">
   <dt><math><mi>r</mi></math></dt><dd>太陽の中心からの距離。太陽の半径が単位</dd>
-  <dt><math set:html={of('I', '<mn>0</mn>')} /></dt><dd>太陽面の中心の輝度</dd>
+  <dt><math set:html={fnPar('I', '<mn>0</mn>')} /></dt><dd>太陽面の中心の輝度</dd>
 </dl>
 <div class="eqs">
-  <math display="block" set:html={`${fr(of('<msub><mi>I</mi><mi mathvariant="normal">c</mi></msub>', mi('r')), of('I', '<mn>0</mn>'))}<mo>=</mo>${e10('6')}${par('<mn>0.0532</mn><msup><mi>r</mi><mrow><mo>−</mo><mn>2.5</mn></mrow></msup><mo>+</mo><mn>1.425</mn><msup><mi>r</mi><mrow><mo>−</mo><mn>7</mn></mrow></msup><mo>+</mo><mn>2.565</mn><msup><mi>r</mi><mrow><mo>−</mo><mn>17</mn></mrow></msup>')}`} />
+  <math display="block" set:html={`${fracRow(fnPar('<msub><mi>I</mi><mi mathvariant="normal">c</mi></msub>', mi('r')), fnPar('I', '<mn>0</mn>'))}<mo>=</mo>${e10('6')}${par('<mn>0.0532</mn><msup><mi>r</mi><mrow><mo>−</mo><mn>2.5</mn></mrow></msup><mo>+</mo><mn>1.425</mn><msup><mi>r</mi><mrow><mo>−</mo><mn>7</mn></mrow></msup><mo>+</mo><mn>2.565</mn><msup><mi>r</mi><mrow><mo>−</mo><mn>17</mn></mrow></msup>')}`} />
 </div>
 <p>輝度は <math><mi>r</mi><mo>=</mo><mn>1.1</mn></math> で約 <math set:html={`<mn>1.3</mn><mo>×</mo>${e10('6')}`} />、<math><mi>r</mi><mo>=</mo><mn>4</mn></math> で約 <math set:html={`<mn>1.8</mn><mo>×</mo>${e10('9')}`} /> と 3 桁近く下がるので、<math set:html={e10('9.1')} />〜<math set:html={e10('5.1')} /> を対数で表示します。空が明るい間は、コロナを空に埋もれさせて薄くします。</p>
 <h4>コロナの形</h4>
@@ -328,10 +321,10 @@ const lens = (r2: string, k: string) => {
 <h4>太陽の自転軸の向き</h4>
 <p>自転軸の位置角 <math><mi>P</mi></math>（天の北から東へ）は Meeus の式です<Cite n={5} />。<math set:html={Ls} /> は太陽の黄経、<math><mi>ε</mi></math> は黄道傾斜角で、どちらも低い精度の式で求めます。Meeus の例 29.a（1992 年 10 月 13 日、<math><mi>P</mi><mo>=</mo><mn>26.27</mn><mo>°</mo></math>）と 0.2° 以内で合います。</p>
 <div class="eqs">
-  <math display="block" set:html={`<mi>P</mi><mo>=</mo>${sub('P', '1')}<mo>+</mo>${sub('P', '2')}`} />
-  <math display="block" set:html={`${tan(sub('P', '1'))}<mo>=</mo>${neg(mul(cos(Ls), tan(mi('ε'))))}`} />
-  <math display="block" set:html={`${tan(sub('P', '2'))}<mo>=</mo>${neg(mul(cos(par(`${Ls}<mo>−</mo><mi>K</mi>`)), tan('<mn>7.25</mn><mo>°</mo>')))}`} />
-  <math display="block" set:html={`<mi>K</mi><mo>=</mo><mn>73.6667</mn><mo>°</mo><mo>+</mo><mn>1.3958333</mn><mo>°</mo><mo>×</mo>${fr('<mtext>JD</mtext><mo>−</mo><mn>2396758</mn>', '<mn>36525</mn>')}`} />
+  <math display="block" set:html={`<mi>P</mi><mo>=</mo>${symMn('P', '1')}<mo>+</mo>${symMn('P', '2')}`} />
+  <math display="block" set:html={`${tan(symMn('P', '1'))}<mo>=</mo>${neg(mul(cos(Ls), tan(mi('ε'))))}`} />
+  <math display="block" set:html={`${tan(symMn('P', '2'))}<mo>=</mo>${neg(mul(cos(par(`${Ls}<mo>−</mo><mi>K</mi>`)), tan('<mn>7.25</mn><mo>°</mo>')))}`} />
+  <math display="block" set:html={`<mi>K</mi><mo>=</mo><mn>73.6667</mn><mo>°</mo><mo>+</mo><mn>1.3958333</mn><mo>°</mo><mo>×</mo>${fracRow('<mtext>JD</mtext><mo>−</mo><mn>2396758</mn>', '<mn>36525</mn>')}`} />
 </div>
 <h4>彩層と紅炎</h4>
 <p>彩層は Hα の光で赤〜ピンクに見える層です<Cite n={23} />。太陽の縁の外の薄い層と、ところどころから立つ紅炎として描きます。月に隠れずに残る所だけが見えるので、主に C2 の直後と C3 の直前に、月の縁に沿って見えます。</p>

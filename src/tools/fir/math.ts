@@ -1,7 +1,7 @@
 /** 動作原理と式のうち、今の値を代入した式（ブラウザで書き換える） */
 import { ampDb, powerDb } from '@lib/num/db';
 import { mqty } from '@lib/num/format';
-import { APPROX, blk, DOT, EQ, frac, MI, mi, mn, mo, PL, par, row, SLASH, sub, sup } from '../biquad/math';
+import { APPROX, blk, DOT, EQ, frac, MI, mi, mn, mo, one, PL, par, row, SLASH, sub, sup } from '@lib/page/mathml';
 import { sig } from '../biquad/plot';
 import { ellipKc, type IirOrder } from './analysis';
 import { type Design, remezTaps, type Spec, windowTaps } from './design';
@@ -13,7 +13,6 @@ const num = (v: number) => mn(sig(v, 4));
 /** 計算した値（末尾の 0 を残す） */
 const numR = (v: number) => mn(sig(v, 4, true));
 const N = mi('N'),
-  one = mn(1),
   Nm1 = row(N, MI, one),
   dp = sub(mi('δ'), mi('p')),
   ds = sub(mi('δ'), mi('s')),

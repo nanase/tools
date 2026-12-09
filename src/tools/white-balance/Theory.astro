@@ -3,38 +3,37 @@ import Cite from '@components/Cite.astro';
 import Ref from '@components/Ref.astro';
 import Refs from '@components/Refs.astro';
 import { cite } from '@lib/page/cite';
+import { parFixed, symMi } from '@lib/page/mathml';
 
 // 動作原理と式
-const sub = (s: string, i: string) => `<msub><mi>${s}</mi><mi>${i}</mi></msub>`;
-const par = (x: string) => `<mo stretchy="false">(</mo>${x}<mo stretchy="false">)</mo>`;
 const lam = '<mi>λ</mi>';
 ---
 <h3>光の分光分布</h3>
 <div class="eqs">
-  <math display="block" set:html={`<mi>E</mi>${par(`${lam}<mo>,</mo><mi>T</mi>`)}<mo>∝</mo><mfrac><msup>${lam}<mrow><mo>−</mo><mn>5</mn></mrow></msup><mrow><mi>exp</mi>${par(`${sub('c', '2')}<mo>/</mo>${lam}<mi>T</mi>`)}<mo>−</mo><mn>1</mn></mrow></mfrac><mo>,</mo><mspace width="0.6em"/>${sub('c', '2')}<mo>=</mo><mn>1.4388</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>2</mn></mrow></msup><mtext> m·K</mtext>`} />
-  <math display="block" set:html={`${sub('E', 'D')}${par(lam)}<mo>=</mo>${sub('S', '0')}${par(lam)}<mo>+</mo>${sub('M', '1')}${sub('S', '1')}${par(lam)}<mo>+</mo>${sub('M', '2')}${sub('S', '2')}${par(lam)}`} />
+  <math display="block" set:html={`<mi>E</mi>${parFixed(`${lam}<mo>,</mo><mi>T</mi>`)}<mo>∝</mo><mfrac><msup>${lam}<mrow><mo>−</mo><mn>5</mn></mrow></msup><mrow><mi>exp</mi>${parFixed(`${symMi('c', '2')}<mo>/</mo>${lam}<mi>T</mi>`)}<mo>−</mo><mn>1</mn></mrow></mfrac><mo>,</mo><mspace width="0.6em"/>${symMi('c', '2')}<mo>=</mo><mn>1.4388</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>2</mn></mrow></msup><mtext> m·K</mtext>`} />
+  <math display="block" set:html={`${symMi('E', 'D')}${parFixed(lam)}<mo>=</mo>${symMi('S', '0')}${parFixed(lam)}<mo>+</mo>${symMi('M', '1')}${symMi('S', '1')}${parFixed(lam)}<mo>+</mo>${symMi('M', '2')}${symMi('S', '2')}${parFixed(lam)}`} />
 </div>
 <ul class="tl">
   <li>ろうそく・電球は黒体放射（プランクの式）で近似する。温度 <math><mi>T</mi></math> が低いほど赤い側が強い<Cite n={1} /></li>
-  <li>晴天・曇天・日陰は CIE の昼光。色温度から <math set:html={`${sub('M', '1')}<mo>,</mo>${sub('M', '2')}`} /> を求め、3 つの基底を混ぜる<Fragment set:html={cite(2) + cite(3)} /></li>
+  <li>晴天・曇天・日陰は CIE の昼光。色温度から <math set:html={`${symMi('M', '1')}<mo>,</mo>${symMi('M', '2')}`} /> を求め、3 つの基底を混ぜる<Fragment set:html={cite(2) + cite(3)} /></li>
   <li>帯の上で動かした光は、4,000 K 未満を黒体、5,000 K 以上を昼光にし、その間は 2 つを混ぜる</li>
   <li>蛍光灯は水銀の線と 3 つの蛍光体の山、LED は青の山と黄の蛍光体の広い山で近似する</li>
 </ul>
 
 <h3>カメラの RAW</h3>
 <div class="eqs">
-  <math display="block" set:html={`${sub('C', 'k')}<mo>=</mo><munder><mo>∑</mo>${lam}</munder><mi>R</mi>${par(lam)}<mspace width="0.15em"/><mi>E</mi>${par(lam)}<mspace width="0.15em"/>${sub('S', 'k')}${par(lam)}<mspace width="0.15em"/><mi>Δ</mi>${lam}<mo>,</mo><mspace width="0.6em"/><mi>k</mi><mo>∈</mo><mo stretchy="false">{</mo><mi>R</mi><mo>,</mo><mi>G</mi><mo>,</mo><mi>B</mi><mo stretchy="false">}</mo>`} />
+  <math display="block" set:html={`${symMi('C', 'k')}<mo>=</mo><munder><mo>∑</mo>${lam}</munder><mi>R</mi>${parFixed(lam)}<mspace width="0.15em"/><mi>E</mi>${parFixed(lam)}<mspace width="0.15em"/>${symMi('S', 'k')}${parFixed(lam)}<mspace width="0.15em"/><mi>Δ</mi>${lam}<mo>,</mo><mspace width="0.6em"/><mi>k</mi><mo>∈</mo><mo stretchy="false">{</mo><mi>R</mi><mo>,</mo><mi>G</mi><mo>,</mo><mi>B</mi><mo stretchy="false">}</mo>`} />
 </div>
 <ul class="tl">
-  <li><math><mi>R</mi></math> は物の分光反射率、<math><mi>E</mi></math> は光、<math set:html={sub('S', 'k')} /> はカメラの感度</li>
-  <li>同じ白い紙でも、光が変われば <math set:html={`${sub('C', 'R')}<mo>:</mo>${sub('C', 'G')}<mo>:</mo>${sub('C', 'B')}`} /> の比が変わる。これが色の転びの元</li>
+  <li><math><mi>R</mi></math> は物の分光反射率、<math><mi>E</mi></math> は光、<math set:html={symMi('S', 'k')} /> はカメラの感度</li>
+  <li>同じ白い紙でも、光が変われば <math set:html={`${symMi('C', 'R')}<mo>:</mo>${symMi('C', 'G')}<mo>:</mo>${symMi('C', 'B')}`} /> の比が変わる。これが色の転びの元</li>
   <li>色の名前の判定と色見本の分光反射率は、CIE 1931 の等色関数の近似で求める<Cite n={4} /></li>
 </ul>
 
 <h3>ゲイン（ホワイトバランス）</h3>
 <div class="eqs">
-  <math display="block" set:html={`${sub('g', 'R')}<mo>=</mo><mfrac>${sub('W', 'G')}${sub('W', 'R')}</mfrac><mo>,</mo><mspace width="0.5em"/>${sub('g', 'G')}<mo>=</mo><mn>1</mn><mo>,</mo><mspace width="0.5em"/>${sub('g', 'B')}<mo>=</mo><mfrac>${sub('W', 'G')}${sub('W', 'B')}</mfrac>`} />
-  <math display="block" set:html={`<msub><mrow><mo stretchy="false">[</mo><mi>R</mi><mo>,</mo><mi>G</mi><mo>,</mo><mi>B</mi><mo stretchy="false">]</mo></mrow><mtext>表示</mtext></msub><mo>=</mo><mi>M</mi><mspace width="0.15em"/><mi>diag</mi>${par(`${sub('g', 'R')}<mo>,</mo>${sub('g', 'G')}<mo>,</mo>${sub('g', 'B')}`)}<mspace width="0.15em"/><mi>C</mi>`} />
+  <math display="block" set:html={`${symMi('g', 'R')}<mo>=</mo><mfrac>${symMi('W', 'G')}${symMi('W', 'R')}</mfrac><mo>,</mo><mspace width="0.5em"/>${symMi('g', 'G')}<mo>=</mo><mn>1</mn><mo>,</mo><mspace width="0.5em"/>${symMi('g', 'B')}<mo>=</mo><mfrac>${symMi('W', 'G')}${symMi('W', 'B')}</mfrac>`} />
+  <math display="block" set:html={`<msub><mrow><mo stretchy="false">[</mo><mi>R</mi><mo>,</mo><mi>G</mi><mo>,</mo><mi>B</mi><mo stretchy="false">]</mo></mrow><mtext>表示</mtext></msub><mo>=</mo><mi>M</mi><mspace width="0.15em"/><mi>diag</mi>${parFixed(`${symMi('g', 'R')}<mo>,</mo>${symMi('g', 'G')}<mo>,</mo>${symMi('g', 'B')}`)}<mspace width="0.15em"/><mi>C</mi>`} />
 </div>
 <ul class="tl">
   <li><math><mi>W</mi></math> は「白と見なす光」の RAW。光と同じなら白い紙の R・G・B がそろい、白く写る</li>

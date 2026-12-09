@@ -2,29 +2,24 @@
 import Cite from '@components/Cite.astro';
 import Ref from '@components/Ref.astro';
 import Refs from '@components/Refs.astro';
+import { fracRow, mathBold, mi, par, symMi, symText } from '@lib/page/mathml';
 
 // 動作原理と式
 /* MathML の部品 */
 const sp = '<mspace width="0.17em"/>';
 const AF = '<mo>⁡</mo>';
-const mi = (s: string) => `<mi>${s}</mi>`;
-const fn = (f: string, x: string) => `<mi>${f}</mi>${AF}${sp}${x}`;
 const asin = (x: string) => fn('arcsin', x);
 const cos = (x: string) => fn('cos', x);
-const fr = (a: string, b: string) => `<mfrac><mrow>${a}</mrow><mrow>${b}</mrow></mfrac>`;
-const par = (x: string) => `<mrow><mo>(</mo>${x}<mo>)</mo></mrow>`;
-const sub = (a: string, b: string) => `<msub><mi>${a}</mi><mi>${b}</mi></msub>`;
-const subt = (a: string, b: string) => `<msub><mi>${a}</mi><mtext>${b}</mtext></msub>`;
 /* 太字のベクトル（数学用の太字の文字） */
-const bv = (s: string) => `<mi>${String.fromCodePoint(s.charCodeAt(0) + (s < 'a' ? 0x1d400 - 65 : 0x1d41a - 97))}</mi>`;
-const hat = (s: string) => `<mover>${bv(s)}<mo>^</mo></mover>`;
+const fn = (f: string, x: string) => `<mi>${f}</mi>${AF}${sp}${x}`;
+const hatBold = (s: string) => `<mover>${mathBold(s)}<mo>^</mo></mover>`;
 const deg = '<mo>°</mo>';
 const al = mi('α');
-const Ru = subt('R', '本影');
-const Rp = subt('R', '半影');
-const pim = subt('π', '月');
-const pis = subt('π', '太陽');
-const ss = subt('s', '太陽');
+const Ru = symText('R', '本影');
+const Rp = symText('R', '半影');
+const pim = symText('π', '月');
+const pis = symText('π', '太陽');
+const ss = symText('s', '太陽');
 ---
 <h3>計算と描画の流れ</h3>
 <ol class="flow" aria-label="計算と描画の流れ">
@@ -42,10 +37,10 @@ const ss = subt('s', '太陽');
 
 <h3>月の向きと秤動</h3>
 <p>月の自転の向きは国際天文学連合の作業部会（WGCCRE）の式で求めます<Cite n={5} />。北極の赤経・赤緯 <math><msub><mi>α</mi><mn>0</mn></msub></math>・<math><msub><mi>δ</mi><mn>0</mn></msub></math> と本初子午線の角 <math><mi>W</mi></math> を、13 個の角 <math><msub><mi>E</mi><mn>1</mn></msub></math>〜<math><msub><mi>E</mi><mn>13</mn></msub></math> の三角関数の和で表したものです。月探査機 LRO の地図が使う「平均地球・極軸」の座標を、この式で近似します。</p>
-<p>秤動は月から観測者への向き <math set:html={hat('o')} /> を月固定の座標で表した経緯度（地球直下点）です。光学的秤動・物理的秤動・観測地による日周秤動が、この 1 つの変換でまとめて入ります。同じように、月から太陽への向き <math set:html={hat('s')} /> から太陽直下点と余経度を求めます。</p>
+<p>秤動は月から観測者への向き <math set:html={hatBold('o')} /> を月固定の座標で表した経緯度（地球直下点）です。光学的秤動・物理的秤動・観測地による日周秤動が、この 1 つの変換でまとめて入ります。同じように、月から太陽への向き <math set:html={hatBold('s')} /> から太陽直下点と余経度を求めます。</p>
 <div class="eqs">
-  <math display="block" set:html={`<msub><mi>φ</mi><mtext>直下</mtext></msub><mo>=</mo>${asin(sub('o', 'z'))}`} />
-  <math display="block" set:html={`<msub><mi>λ</mi><mtext>直下</mtext></msub><mo>=</mo><mi>atan2</mi>${par(`${sub('o', 'y')}<mo>,</mo>${sub('o', 'x')}`)}`} />
+  <math display="block" set:html={`<msub><mi>φ</mi><mtext>直下</mtext></msub><mo>=</mo>${asin(symMi('o', 'z'))}`} />
+  <math display="block" set:html={`<msub><mi>λ</mi><mtext>直下</mtext></msub><mo>=</mo><mi>atan2</mi>${par(`${symMi('o', 'y')}<mo>,</mo>${symMi('o', 'x')}`)}`} />
   <math display="block" set:html={`<mtext>余経度</mtext><mo>=</mo><mn>90</mn>${deg}<mo>−</mo><msub><mi>λ</mi><mtext>太陽直下</mtext></msub>`} />
 </div>
 <p>NASA SVS の 2026 年の毎時の値では、地心の秤動の範囲は経度 −7.9°〜+7.6°、緯度 −6.8°〜+6.9° です<Cite n={6} />。輝面比は位相角 <math set:html={al} />（月から見た太陽と観測者の間の角）から <math><mi>k</mi><mo>=</mo><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><mi>cos</mi>${AF}${sp}<mi>α</mi><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></math> で求めます<Cite n={1} />。</p>
@@ -66,16 +61,16 @@ const ss = subt('s', '太陽');
 <h3>明るさと影</h3>
 <p>月面の明るさは月の円盤の明るさの分布を表す Akimov の関数で計算します<Cite n={11} />。<math set:html={al} /> は位相角、<math><mi>β</mi></math>・<math><mi>γ</mi></math> は測光の緯度・経度（観測者と太陽を通る大円を赤道とし、観測者の向きから太陽の側へ測る）です。地形の凹凸は面の向きから <math><mi>β</mi></math>・<math><mi>γ</mi></math> を求めて入れます。縁の近くで観測者に背を向けた斜面は、実際には手前の地形に隠れて見えないので、観測者の側へ起こしてから計算します（このツールで決めたこと）。</p>
 <div class="eqs">
-  <math display="block" set:html={`<mi>r</mi><mo>=</mo><mi>A</mi>${sp}${cos(fr(al, '<mn>2</mn>'))}${sp}${fr(cos(`${fr('<mi>π</mi>', `<mi>π</mi><mo>−</mo>${al}`)}${par(`<mi>γ</mi><mo>−</mo>${fr(al, '<mn>2</mn>')}`)}`), cos(mi('γ')))}${sp}<msup>${par(cos(mi('β')))}<mrow>${al}<mo>/</mo><mo stretchy="false">(</mo><mi>π</mi><mo>−</mo>${al}<mo stretchy="false">)</mo></mrow></msup>`} />
+  <math display="block" set:html={`<mi>r</mi><mo>=</mo><mi>A</mi>${sp}${cos(fracRow(al, '<mn>2</mn>'))}${sp}${fracRow(cos(`${fracRow('<mi>π</mi>', `<mi>π</mi><mo>−</mo>${al}`)}${par(`<mi>γ</mi><mo>−</mo>${fracRow(al, '<mn>2</mn>')}`)}`), cos(mi('γ')))}${sp}<msup>${par(cos(mi('β')))}<mrow>${al}<mo>/</mo><mo stretchy="false">(</mo><mi>π</mi><mo>−</mo>${al}<mo stretchy="false">)</mo></mrow></msup>`} />
 </div>
 <p><math><mi>A</mi></math> は色の地図の値です。満月（<math set:html={`${al}<mo>=</mo><mn>0</mn>`} />）では円盤が一様に明るく、細い月では明るい縁が強まり、極の側へ細くなります。明るさの合わせ方は 3 通りです。</p>
 <ul class="tl">
   <li><b>肉眼・カメラ</b>: 円盤で最も明るい点（明るい縁）が満月と同じ明るさになるように合わせる。目やカメラが明るさに慣れる様子に近い</li>
   <li><b>物理</b>: 満月の明るさに固定し、円盤の平均の明るさが、月全体の明るさの位相角による変化（Allen の式、等級で <math set:html={`<mn>0.026</mn>${al}<mo>+</mo><mn>4</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>9</mn></mrow></msup><msup>${al}<mn>4</mn></msup>`} /> 暗くなる）に合うようにする<Cite n={21} /></li>
 </ul>
-<p>落ちる影はその点の太陽の高度 <math set:html={subt('h', '太陽')} /> と、太陽のある側の地平線の高度角 <math set:html={subt('h', '地平線')} /> を比べて決めます。太陽の見かけの直径 0.53° の幅でぼかします。</p>
+<p>落ちる影はその点の太陽の高度 <math set:html={symText('h', '太陽')} /> と、太陽のある側の地平線の高度角 <math set:html={symText('h', '地平線')} /> を比べて決めます。太陽の見かけの直径 0.53° の幅でぼかします。</p>
 <div class="eqs">
-  <math display="block" set:html={`<mtext>照らされ方</mtext><mo>=</mo><mi>clamp</mi>${par(`${fr(`${subt('h', '太陽')}<mo>−</mo>${subt('h', '地平線')}`, `<mn>0.53</mn>${deg}`)}<mo>+</mo><mn>0.5</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>1</mn>`)}`} />
+  <math display="block" set:html={`<mtext>照らされ方</mtext><mo>=</mo><mi>clamp</mi>${par(`${fracRow(`${symText('h', '太陽')}<mo>−</mo>${symText('h', '地平線')}`, `<mn>0.53</mn>${deg}`)}<mo>+</mo><mn>0.5</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>1</mn>`)}`} />
 </div>
 <p>地球照は月から見た地球の輝面比に比例させ、地球が満ちているとき直射の 1/8000 とします。この値は推定です。地球の平均の反射率による式で月から見た満地球を約 −16.9 等とし、太陽と比べました。地球が厚い雲や雪で覆われたとした明るい側の見積もり（−17.7 等）では、約 1/4000 になります<Cite n={12} />。「肉眼」と「カメラ」では、見えるように 30 倍に持ち上げます。</p>
 

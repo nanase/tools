@@ -2,20 +2,15 @@
 import Cite from '@components/Cite.astro';
 import Ref from '@components/Ref.astro';
 import Refs from '@components/Refs.astro';
+import { fnSpace, par, supRow, symMn, symText } from '@lib/page/mathml';
 
 // 動作原理と式
 /* MathML の部品 */
 const sp = '<mspace width="0.17em"/>';
-const AF = '<mo>⁡</mo>';
-const fn = (f: string, x: string) => `<mi>${f}</mi>${AF}${sp}${x}`;
-const sin = (x: string) => fn('sin', x);
-const cos = (x: string) => fn('cos', x);
-const par = (x: string) => `<mrow><mo>(</mo>${x}<mo>)</mo></mrow>`;
-const sub = (a: string, b: string) => `<msub><mi>${a}</mi><mn>${b}</mn></msub>`;
-const subt = (a: string, b: string) => `<msub><mi>${a}</mi><mtext>${b}</mtext></msub>`;
-const sup = (a: string, b: string) => `<msup>${a}<mrow>${b}</mrow></msup>`;
+const sin = (x: string) => fnSpace('sin', x);
+const cos = (x: string) => fnSpace('cos', x);
 const deg = '<mo>°</mo>';
-const mu0 = sub('μ', '0');
+const mu0 = symMn('μ', '0');
 ---
 <h3>計算と描画の流れ</h3>
 <ol class="flow" aria-label="計算と描画の流れ">
@@ -33,13 +28,13 @@ const mu0 = sub('μ', '0');
 <h3>形と中央子午線</h3>
 <p>赤道半径 71492 km、極半径 66854 km の自転楕円体とします。自転軸と System III の本初子午線は IAU WGCCRE 2015 の式です<Cite n={3} />。<math><mi>T</mi></math> は J2000.0 からのユリウス世紀、<math><mi>d</mi></math> は日で、どちらも <math><mi>τ</mi></math> だけ前の時刻で求めます。</p>
 <div class="eqs">
-  <math display="block" set:html={`${sub('α', '0')}<mo>=</mo><mn>268.056595</mn><mo>−</mo><mn>0.006499</mn><mi>T</mi><mo>+</mo><mo>∑</mo>${sub('a', 'k')}${sin(sub('J', 'k'))}`} />
-  <math display="block" set:html={`${sub('δ', '0')}<mo>=</mo><mn>64.495303</mn><mo>+</mo><mn>0.002413</mn><mi>T</mi><mo>+</mo><mo>∑</mo>${sub('b', 'k')}${cos(sub('J', 'k'))}`} />
-  <math display="block" set:html={`${subt('W', 'III')}<mo>=</mo><mn>284.95</mn>${deg}<mo>+</mo><mn>870.536</mn>${deg}${sp}<mi>d</mi>`} />
+  <math display="block" set:html={`${symMn('α', '0')}<mo>=</mo><mn>268.056595</mn><mo>−</mo><mn>0.006499</mn><mi>T</mi><mo>+</mo><mo>∑</mo>${symMn('a', 'k')}${sin(symMn('J', 'k'))}`} />
+  <math display="block" set:html={`${symMn('δ', '0')}<mo>=</mo><mn>64.495303</mn><mo>+</mo><mn>0.002413</mn><mi>T</mi><mo>+</mo><mo>∑</mo>${symMn('b', 'k')}${cos(symMn('J', 'k'))}`} />
+  <math display="block" set:html={`${symText('W', 'III')}<mo>=</mo><mn>284.95</mn>${deg}<mo>+</mo><mn>870.536</mn>${deg}${sp}<mi>d</mi>`} />
 </div>
 <p>System I（赤道帯の雲の流れ）と System II（それ以外）は観測で慣習的に使う系で、Meeus 43 章の自転角を使います<Cite n={1} />。これらは日付の赤道との昇交点から測ります。</p>
 <div class="eqs">
-  <math display="block" set:html={`${subt('W', 'I')}<mo>=</mo><mn>17.710</mn>${deg}<mo>+</mo><mn>877.90003539</mn>${deg}${sp}${subt('d', '1950')}<mspace width="1em"/>${subt('W', 'II')}<mo>=</mo><mn>16.838</mn>${deg}<mo>+</mo><mn>870.27003539</mn>${deg}${sp}${subt('d', '1950')}`} />
+  <math display="block" set:html={`${symText('W', 'I')}<mo>=</mo><mn>17.710</mn>${deg}<mo>+</mo><mn>877.90003539</mn>${deg}${sp}${symText('d', '1950')}<mspace width="1em"/>${symText('W', 'II')}<mo>=</mo><mn>16.838</mn>${deg}<mo>+</mo><mn>870.27003539</mn>${deg}${sp}${symText('d', '1950')}`} />
   <math display="block" set:html={`<mtext>中央子午線</mtext><mo>=</mo><mi>W</mi><mo>−</mo><mi>atan2</mi>${par(`<mi mathvariant="bold">o</mi><mo>·</mo><mi mathvariant="bold">e</mi><mo>,</mo><mi mathvariant="bold">o</mi><mo>·</mo><mi mathvariant="bold">q</mi>`)}`} />
 </div>
 <p><math><mi mathvariant="bold">o</mi></math> は木星から観測者への向き、<math><mi mathvariant="bold">q</mi></math> は昇交点の向き、<math><mi mathvariant="bold">e</mi></math> は赤道の面で <math><mi mathvariant="bold">q</mi></math> から 90° 東の向きです。経度は西経で、時間とともに増えます。</p>
@@ -56,7 +51,7 @@ const mu0 = sub('μ', '0');
 <h3>現象の判定</h3>
 <p>楕円体の z を赤道半径 / 極半径 倍に伸ばすと、半径 1 の球になります。衛星の中心 <math><mi mathvariant="bold">p</mi></math> から向き <math><mi mathvariant="bold">u</mi></math> へのびる直線が球を通るかは、次の値の符号で決まります。</p>
 <div class="eqs">
-  <math display="block" set:html={`<mi>g</mi><mo>=</mo>${sup('<mi>|</mi><mi mathvariant="bold">p</mi><mi>|</mi>', '<mn>2</mn>')}<mo>−</mo>${sup(par('<mi mathvariant="bold">p</mi><mo>·</mo><mi mathvariant="bold">u</mi>'), '<mn>2</mn>')}<mo>−</mo><mn>1</mn>`} />
+  <math display="block" set:html={`<mi>g</mi><mo>=</mo>${supRow('<mi>|</mi><mi mathvariant="bold">p</mi><mi>|</mi>', '<mn>2</mn>')}<mo>−</mo>${supRow(par('<mi mathvariant="bold">p</mi><mo>·</mo><mi mathvariant="bold">u</mi>'), '<mn>2</mn>')}<mo>−</mo><mn>1</mn>`} />
 </div>
 <ul class="tl">
   <li><b>木星の前</b>: <math><mi mathvariant="bold">u</mi></math> が地球の向きで <math><mi>g</mi><mo>&lt;</mo><mn>0</mn></math>、衛星が地球の側</li>
@@ -67,19 +62,19 @@ const mu0 = sub('μ', '0');
 <p>衛星の中心で判定します。IMCCE の予報と同じ定め方です<Cite n={5} />。5 分刻みで符号の変わり目を探し、二分法で詰めます。</p>
 
 <h3>相互食</h3>
-<p>衛星どうしの重なりを、隠す向き（掩蔽は地球、食は太陽）に垂直な面で調べます。2 つの中心の離れが半径の和より小さいと相互食です。食では、手前の衛星の影が奥行き <math><mi>L</mi></math> の間に太陽の視半径 <math set:html={subt('θ', '太陽')} /> の分だけ広がります。</p>
+<p>衛星どうしの重なりを、隠す向き（掩蔽は地球、食は太陽）に垂直な面で調べます。2 つの中心の離れが半径の和より小さいと相互食です。食では、手前の衛星の影が奥行き <math><mi>L</mi></math> の間に太陽の視半径 <math set:html={symText('θ', '太陽')} /> の分だけ広がります。</p>
 <p>掩蔽の減光は隠れる円の面積から求めます。食の減光は隠される衛星の円盤の上で太陽の円盤が隠れる割合を平均して求めます。2 つの衛星の明るさは Horizons の <math><mi>V</mi><mo stretchy="false">(</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo stretchy="false">)</mo></math> で、円盤は一様とします。衛星の位置の誤差（200〜750 km）は半径の 1〜3 割にあたるので、深さと時刻は概算です。</p>
 
 <h3>模様と明るさ</h3>
 <p>模様は Hubble 宇宙望遠鏡の OPAL の全球の地図です<Cite n={7} />。2015〜2025 年の毎年、木星の 2 自転分を撮って作られています。日付に最も近い年の地図を選び、大赤斑が予報の経度に来るよう経度の向きに回します。帯の濃さや白斑は年ごとに変わり、緯度ごとに違う速さで流れるので、大赤斑のほかの模様は目安です。</p>
 <p>地図は周縁減光を Minnaert 則で除いてあります<Cite n={8} />。描くときは同じ式を掛け戻します。<math set:html={mu0} />・<math><mi>μ</mi></math> は入射角・出射角の余弦で、<math><mi>k</mi></math> は赤 0.999・緑 0.95・青 0.85 です。青ほど縁が暗くなります。</p>
 <div class="eqs">
-  <math display="block" set:html={`<mi>I</mi><mo>=</mo><mi>A</mi>${sp}${sup(mu0, '<mi>k</mi>')}${sp}${sup('<mi>μ</mi>', '<mi>k</mi><mo>−</mo><mn>1</mn>')}`} />
+  <math display="block" set:html={`<mi>I</mi><mo>=</mo><mi>A</mi>${sp}${supRow(mu0, '<mi>k</mi>')}${sp}${supRow('<mi>μ</mi>', '<mi>k</mi><mo>−</mo><mn>1</mn>')}`} />
 </div>
 <p>衛星の影は面の点から見た太陽の円盤のうち衛星に隠れる割合で暗くします。本影と半影がこれで描き分けられます。木星の位相角は最大 12° ほどで、矩のころは片側の縁がわずかに欠けます。</p>
 <p>木星の等級は Mallama と Hilton の式です<Cite n={9} />。<math><mi>r</mi></math>・<math><mi>Δ</mi></math> は太陽・地球からの距離 [au]、<math><mi>α</mi></math> は位相角 [°] です。衛星は Horizons の <math><mi>V</mi><mo stretchy="false">(</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo stretchy="false">)</mo></math> と、Horizons の値に合わせた位相角の 2 次式です<Cite n={10} />。</p>
 <div class="eqs">
-  <math display="block" set:html={`<mi>V</mi><mo>=</mo><mn>5</mn>${sp}${fn('log', '<mn>10</mn>')}${par('<mi>r</mi><mi>Δ</mi>')}<mo>−</mo><mn>9.395</mn><mo>−</mo><mn>3.7</mn><mo>×</mo>${sup('<mn>10</mn>', '<mo>−</mo><mn>4</mn>')}<mi>α</mi><mo>+</mo><mn>6.16</mn><mo>×</mo>${sup('<mn>10</mn>', '<mo>−</mo><mn>4</mn>')}${sup('<mi>α</mi>', '<mn>2</mn>')}`} />
+  <math display="block" set:html={`<mi>V</mi><mo>=</mo><mn>5</mn>${sp}${fnSpace('log', '<mn>10</mn>')}${par('<mi>r</mi><mi>Δ</mi>')}<mo>−</mo><mn>9.395</mn><mo>−</mo><mn>3.7</mn><mo>×</mo>${supRow('<mn>10</mn>', '<mo>−</mo><mn>4</mn>')}<mi>α</mi><mo>+</mo><mn>6.16</mn><mo>×</mo>${supRow('<mn>10</mn>', '<mo>−</mo><mn>4</mn>')}${supRow('<mi>α</mi>', '<mn>2</mn>')}`} />
 </div>
 
 <h3>大赤斑の経度</h3>

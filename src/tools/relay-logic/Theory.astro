@@ -1,10 +1,10 @@
 ---
 import Cite from '@components/Cite.astro';
 import Refs from '@components/Refs.astro';
+import { mi } from '@lib/page/mathml';
 // 動作原理と式
 import { RV } from './relay';
 
-const mi = (s: string) => `<mi>${s}</mi>`;
 /** 上線（否定）。同梱の数式の書体では上線の文字が伸びないので、行の上に罫線を引く（style.css の .ry-ov） */
 const ov = (inner: string) => `<mrow class="ry-ov">${inner}</mrow>`;
 const A = mi('A'),

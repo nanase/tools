@@ -3,13 +3,12 @@ import Cite from '@components/Cite.astro';
 import Ref from '@components/Ref.astro';
 import Refs from '@components/Refs.astro';
 import { cite } from '@lib/page/cite';
+import { fracRow, subRow } from '@lib/page/mathml';
 
 // 動作原理と式
-const sub = (b: string, s: string) => `<msub>${b}<mrow>${s}</mrow></msub>`;
-const fr = (a: string, b: string) => `<mfrac><mrow>${a}</mrow><mrow>${b}</mrow></mfrac>`;
-const f1 = sub('<mi>f</mi>', '<mn>1</mn>');
-const fc = sub('<mi>f</mi>', '<mi>c</mi>');
-const fs = sub('<mi>f</mi>', '<mi>s</mi>');
+const f1 = subRow('<mi>f</mi>', '<mn>1</mn>');
+const fc = subRow('<mi>f</mi>', '<mi>c</mi>');
+const fs = subRow('<mi>f</mi>', '<mi>s</mi>');
 ---
 <h3>全体の流れ</h3>
 <ol class="flow"><li>架線の直流</li><li>インバータのスイッチ</li><li>3 本の交流</li><li>モータ</li><li>車輪</li></ol>
@@ -21,7 +20,7 @@ const fs = sub('<mi>f</mi>', '<mi>s</mi>');
 
 <h3>速度と基本波</h3>
 <div class="eqs">
-  <math display="block" set:html={`${f1}<mo>=</mo>${fr('<mi>p</mi><mi>G</mi><mi>v</mi>', '<mi>π</mi><mi>D</mi>')}<mo>±</mo>${fs}`} />
+  <math display="block" set:html={`${f1}<mo>=</mo>${fracRow('<mi>p</mi><mi>G</mi><mi>v</mi>', '<mi>π</mi><mi>D</mi>')}<mo>±</mo>${fs}`} />
 </div>
 <dl class="syms">
   <dt><math set:html={f1} /></dt><dd>基本波の周波数</dd>
@@ -69,7 +68,7 @@ const fs = sub('<mi>f</mi>', '<mi>s</mi>');
 
 <h3>レールの音</h3>
 <div class="eqs">
-  <math display="block" set:html={`<mi>t</mi><mo>=</mo>${fr('<mi>L</mi>', '<mi>v</mi>')}`} />
+  <math display="block" set:html={`<mi>t</mi><mo>=</mo>${fracRow('<mi>L</mi>', '<mi>v</mi>')}`} />
 </div>
 <dl class="syms">
   <dt><math><mi>t</mi></math></dt><dd>同じ車軸が継ぎ目を踏む間隔</dd>

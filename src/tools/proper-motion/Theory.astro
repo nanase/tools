@@ -3,27 +3,24 @@ import Cite from '@components/Cite.astro';
 import Ref from '@components/Ref.astro';
 import Refs from '@components/Refs.astro';
 import { cite } from '@lib/page/cite';
+import { absFixed, bold, parFixed, symMi } from '@lib/page/mathml';
 
 // 動作原理と式
-const sub = (s: string, i: string) => `<msub><mi>${s}</mi><mi>${i}</mi></msub>`;
-const vb = (s: string) => `<mi mathvariant="bold">${s}</mi>`;
-const par = (x: string) => `<mo stretchy="false">(</mo>${x}<mo stretchy="false">)</mo>`;
-const abs = (x: string) => `<mo stretchy="false">|</mo>${x}<mo stretchy="false">|</mo>`;
 ---
 <h3>星の位置と速度</h3>
 <div class="eqs">
-  <math display="block" set:html={`${vb('r')}${par('<mi>t</mi>')}<mo>=</mo>${sub(vb('r'), '0')}<mo>+</mo>${vb('v')}${par('<mi>t</mi><mo>−</mo><mn>2000</mn>')}<mo>,</mo><mspace width="0.6em"/>${vb('u')}${par('<mi>t</mi>')}<mo>=</mo><mfrac><mrow>${vb('r')}${par('<mi>t</mi>')}</mrow><mrow>${abs(`${vb('r')}${par('<mi>t</mi>')}`)}</mrow></mfrac>`} />
-  <math display="block" set:html={`${sub('v', 't')}<mo>=</mo><mn>4.74047</mn><mspace width="0.15em"/><mi>μ</mi><mspace width="0.15em"/><mi>d</mi><mo>,</mo><mspace width="0.6em"/><mi>d</mi><mo>=</mo><mfrac><mn>1</mn><mi>ϖ</mi></mfrac>`} />
+  <math display="block" set:html={`${bold('r')}${parFixed('<mi>t</mi>')}<mo>=</mo>${symMi(bold('r'), '0')}<mo>+</mo>${bold('v')}${parFixed('<mi>t</mi><mo>−</mo><mn>2000</mn>')}<mo>,</mo><mspace width="0.6em"/>${bold('u')}${parFixed('<mi>t</mi>')}<mo>=</mo><mfrac><mrow>${bold('r')}${parFixed('<mi>t</mi>')}</mrow><mrow>${absFixed(`${bold('r')}${parFixed('<mi>t</mi>')}`)}</mrow></mfrac>`} />
+  <math display="block" set:html={`${symMi('v', 't')}<mo>=</mo><mn>4.74047</mn><mspace width="0.15em"/><mi>μ</mi><mspace width="0.15em"/><mi>d</mi><mo>,</mo><mspace width="0.6em"/><mi>d</mi><mo>=</mo><mfrac><mn>1</mn><mi>ϖ</mi></mfrac>`} />
 </div>
 <ul class="tl">
-  <li><math set:html={sub(vb('r'), '0')} /> は J2000 の太陽から見た星の位置、<math set:html={vb('v')} /> は太陽に対する星の速度。星は等速でまっすぐ進むとする</li>
-  <li>速度は横向き（固有運動 <math><mi>μ</mi></math> と距離 <math><mi>d</mi></math> から）と視線方向（視線速度）を合わせたもの。<math set:html={sub('v', 't')} /> は km/s、<math><mi>μ</mi></math> は ″/年、<math><mi>d</mi></math> は pc、<math><mi>ϖ</mi></math> は年周視差 ″<Fragment set:html={cite(1) + cite(2)} /></li>
-  <li>空の上の位置は向き <math set:html={vb('u')} /> だけで決まる。視線方向の速さは位置を変えず、距離と明るさを変える</li>
+  <li><math set:html={symMi(bold('r'), '0')} /> は J2000 の太陽から見た星の位置、<math set:html={bold('v')} /> は太陽に対する星の速度。星は等速でまっすぐ進むとする</li>
+  <li>速度は横向き（固有運動 <math><mi>μ</mi></math> と距離 <math><mi>d</mi></math> から）と視線方向（視線速度）を合わせたもの。<math set:html={symMi('v', 't')} /> は km/s、<math><mi>μ</mi></math> は ″/年、<math><mi>d</mi></math> は pc、<math><mi>ϖ</mi></math> は年周視差 ″<Fragment set:html={cite(1) + cite(2)} /></li>
+  <li>空の上の位置は向き <math set:html={bold('u')} /> だけで決まる。視線方向の速さは位置を変えず、距離と明るさを変える</li>
 </ul>
 
 <h3>明るさ</h3>
 <div class="eqs">
-  <math display="block" set:html={`<mi>m</mi>${par('<mi>t</mi>')}<mo>=</mo>${sub('m', '0')}<mo>+</mo><mn>5</mn><mspace width="0.15em"/>${sub('log', '10')}<mfrac><mrow>${abs(`${vb('r')}${par('<mi>t</mi>')}`)}</mrow><mrow>${abs(sub(vb('r'), '0'))}</mrow></mfrac>`} />
+  <math display="block" set:html={`<mi>m</mi>${parFixed('<mi>t</mi>')}<mo>=</mo>${symMi('m', '0')}<mo>+</mo><mn>5</mn><mspace width="0.15em"/>${symMi('log', '10')}<mfrac><mrow>${absFixed(`${bold('r')}${parFixed('<mi>t</mi>')}`)}</mrow><mrow>${absFixed(symMi(bold('r'), '0'))}</mrow></mfrac>`} />
 </div>
 <ul class="tl">
   <li>明るさは距離の 2 乗に反比例する。等級は 5 等で 100 倍なので、距離が 10 倍になると 5 等暗くなる</li>
@@ -32,7 +29,7 @@ const abs = (x: string) => `<mo stretchy="false">|</mo>${x}<mo stretchy="false">
 
 <h3>天の北極</h3>
 <div class="eqs">
-  <math display="block" set:html={`${vb('p')}${par('<mi>t</mi>')}<mo>=</mo><mrow><mo>(</mo><msub><mi>X</mi><mi>A</mi></msub><mo>,</mo><mspace width="0.2em"/><msub><mi>Y</mi><mi>A</mi></msub><mo>,</mo><mspace width="0.2em"/><msqrt><mn>1</mn><mo>−</mo><msubsup><mi>X</mi><mi>A</mi><mn>2</mn></msubsup><mo>−</mo><msubsup><mi>Y</mi><mi>A</mi><mn>2</mn></msubsup></msqrt><mo>)</mo></mrow>`} />
+  <math display="block" set:html={`${bold('p')}${parFixed('<mi>t</mi>')}<mo>=</mo><mrow><mo>(</mo><msub><mi>X</mi><mi>A</mi></msub><mo>,</mo><mspace width="0.2em"/><msub><mi>Y</mi><mi>A</mi></msub><mo>,</mo><mspace width="0.2em"/><msqrt><mn>1</mn><mo>−</mo><msubsup><mi>X</mi><mi>A</mi><mn>2</mn></msubsup><mo>−</mo><msubsup><mi>Y</mi><mi>A</mi><mn>2</mn></msubsup></msqrt><mo>)</mo></mrow>`} />
 </div>
 <ul class="tl">
   <li>地球の自転の軸は月と太陽の引力で首を振り（歳差）、天の北極は約 2 万 6 千年で黄道の北極のまわりを 1 周する</li>
@@ -43,7 +40,7 @@ const abs = (x: string) => `<mo stretchy="false">|</mo>${x}<mo stretchy="false">
 
 <h3>星図</h3>
 <div class="eqs">
-  <math display="block" set:html={`<mi>ρ</mi><mo>=</mo><mn>2</mn><mspace width="0.15em"/><mi>S</mi><mspace width="0.15em"/><mi>tan</mi><mfrac><mi>θ</mi><mn>2</mn></mfrac><mo>,</mo><mspace width="0.6em"/><mi>S</mi><mo>=</mo><mfrac><mi>W</mi><mrow><mn>4</mn><mspace width="0.15em"/><mi>tan</mi>${par('<mi>F</mi><mo>/</mo><mn>4</mn>')}</mrow></mfrac>`} />
+  <math display="block" set:html={`<mi>ρ</mi><mo>=</mo><mn>2</mn><mspace width="0.15em"/><mi>S</mi><mspace width="0.15em"/><mi>tan</mi><mfrac><mi>θ</mi><mn>2</mn></mfrac><mo>,</mo><mspace width="0.6em"/><mi>S</mi><mo>=</mo><mfrac><mi>W</mi><mrow><mn>4</mn><mspace width="0.15em"/><mi>tan</mi>${parFixed('<mi>F</mi><mo>/</mo><mn>4</mn>')}</mrow></mfrac>`} />
 </div>
 <ul class="tl">
   <li>ステレオ図法。<math><mi>θ</mi></math> は画面の中心からの角、<math><mi>ρ</mi></math> は中心からの距離、<math><mi>W</mi></math> は図の幅、<math><mi>F</mi></math> は横の視野<Cite n={5} /></li>

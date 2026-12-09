@@ -3,16 +3,13 @@ import Cite from '@components/Cite.astro';
 import Ref from '@components/Ref.astro';
 import Refs from '@components/Refs.astro';
 import { commaJa } from '@lib/num/format';
+import { fnBrk, fracRow, mi } from '@lib/page/mathml';
 
 // 動作原理と式
-const fr = (a: string, b: string) => `<mfrac><mrow>${a}</mrow><mrow>${b}</mrow></mfrac>`;
-const it = (s: string) => `<mi>${s}</mi>`;
-/** f[arg] */
-const sq = (f: string, arg: string) => `<mi>${f}</mi><mo stretchy="false">[</mo>${arg}<mo stretchy="false">]</mo>`;
 const sum = (lo: string, hi: string) => `<munderover><mo>∑</mo><mrow>${lo}</mrow><mrow>${hi}</mrow></munderover>`;
 /** W_N^p */
 const W = (n: string, p: string) => `<msubsup><mi>W</mi><mrow>${n}</mrow><mrow>${p}</mrow></msubsup>`;
-const N = it('N');
+const N = mi('N');
 const N2 = `<mi>N</mi><mo>/</mo><mn>2</mn>`;
 const lg = `<msub><mi>log</mi><mn>2</mn></msub><mo>⁡</mo><mi>N</mi>`;
 /** 8 点のビット反転の表 */
@@ -29,7 +26,7 @@ const OPS = [8, 16, 64, 1024, 65536].map((n) => {
 ---
 <h3>定義</h3>
 <div class="eqs">
-  <math display="block" set:html={`${sq('X', it('k'))}<mo>=</mo>${sum('<mi>n</mi><mo>=</mo><mn>0</mn>', '<mi>N</mi><mo>−</mo><mn>1</mn>')}${sq('x', it('n'))}<mspace width="0.2em"/>${W(N, '<mi>k</mi><mi>n</mi>')}<mo>,</mo><mspace width="1em"/>${W(N, '')}<mo>=</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>i</mi><mn>2</mn><mi>π</mi><mo>/</mo><mi>N</mi></mrow></msup>`} />
+  <math display="block" set:html={`${fnBrk('X', mi('k'))}<mo>=</mo>${sum('<mi>n</mi><mo>=</mo><mn>0</mn>', '<mi>N</mi><mo>−</mo><mn>1</mn>')}${fnBrk('x', mi('n'))}<mspace width="0.2em"/>${W(N, '<mi>k</mi><mi>n</mi>')}<mo>,</mo><mspace width="1em"/>${W(N, '')}<mo>=</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>i</mi><mn>2</mn><mi>π</mi><mo>/</mo><mi>N</mi></mrow></msup>`} />
 </div>
 <ul class="tl">
   <li>そのまま計算すると、<math><mi>N</mi></math> 個の出力それぞれに <math><mi>N</mi></math> 回の掛け算。合わせて <math><msup><mi>N</mi><mn>2</mn></msup></math> 回<Cite n={1} /></li>
@@ -39,17 +36,17 @@ const OPS = [8, 16, 64, 1024, 65536].map((n) => {
 <h3>半分に分ける</h3>
 <p>時間間引き（偶数番と奇数番に分ける）<Cite n={1} /><Cite n={5} />:</p>
 <div class="eqs">
-  <math display="block" set:html={`${sq('X', it('k'))}<mo>=</mo>${sq('E', it('k'))}<mo>+</mo>${W(N, it('k'))}${sq('O', it('k'))}<mo>,</mo><mspace width="1em"/>${sq('X', `<mi>k</mi><mo>+</mo>${N2}`)}<mo>=</mo>${sq('E', it('k'))}<mo>−</mo>${W(N, it('k'))}${sq('O', it('k'))}`} />
+  <math display="block" set:html={`${fnBrk('X', mi('k'))}<mo>=</mo>${fnBrk('E', mi('k'))}<mo>+</mo>${W(N, mi('k'))}${fnBrk('O', mi('k'))}<mo>,</mo><mspace width="1em"/>${fnBrk('X', `<mi>k</mi><mo>+</mo>${N2}`)}<mo>=</mo>${fnBrk('E', mi('k'))}<mo>−</mo>${W(N, mi('k'))}${fnBrk('O', mi('k'))}`} />
 </div>
 <dl class="syms">
-  <dt><math><mi>E</mi><mo stretchy="false">[</mo><mi>k</mi><mo stretchy="false">]</mo></math></dt><dd>偶数番 <math set:html={sq('x', '<mn>2</mn><mi>n</mi>')} /> の <math set:html={N2} /> 点の DFT</dd>
-  <dt><math><mi>O</mi><mo stretchy="false">[</mo><mi>k</mi><mo stretchy="false">]</mo></math></dt><dd>奇数番 <math set:html={sq('x', '<mn>2</mn><mi>n</mi><mo>+</mo><mn>1</mn>')} /> の <math set:html={N2} /> 点の DFT</dd>
-  <dt><math set:html={W(N, it('k'))} /></dt><dd>回転因子（大きさ 1 の複素数）</dd>
+  <dt><math><mi>E</mi><mo stretchy="false">[</mo><mi>k</mi><mo stretchy="false">]</mo></math></dt><dd>偶数番 <math set:html={fnBrk('x', '<mn>2</mn><mi>n</mi>')} /> の <math set:html={N2} /> 点の DFT</dd>
+  <dt><math><mi>O</mi><mo stretchy="false">[</mo><mi>k</mi><mo stretchy="false">]</mo></math></dt><dd>奇数番 <math set:html={fnBrk('x', '<mn>2</mn><mi>n</mi><mo>+</mo><mn>1</mn>')} /> の <math set:html={N2} /> 点の DFT</dd>
+  <dt><math set:html={W(N, mi('k'))} /></dt><dd>回転因子（大きさ 1 の複素数）</dd>
 </dl>
 <p>周波数間引き（前半と後半に分ける）<Cite n={2} /><Cite n={6} />:</p>
 <div class="eqs">
-  <math display="block" set:html={`${sq('X', '<mn>2</mn><mi>k</mi>')}<mo>=</mo>${sum('<mi>n</mi><mo>=</mo><mn>0</mn>', `${N2}<mo>−</mo><mn>1</mn>`)}<mo stretchy="false">(</mo>${sq('x', it('n'))}<mo>+</mo>${sq('x', `<mi>n</mi><mo>+</mo>${N2}`)}<mo stretchy="false">)</mo>${W(N2, '<mi>k</mi><mi>n</mi>')}`} />
-  <math display="block" set:html={`${sq('X', '<mn>2</mn><mi>k</mi><mo>+</mo><mn>1</mn>')}<mo>=</mo>${sum('<mi>n</mi><mo>=</mo><mn>0</mn>', `${N2}<mo>−</mo><mn>1</mn>`)}<mo stretchy="false">(</mo>${sq('x', it('n'))}<mo>−</mo>${sq('x', `<mi>n</mi><mo>+</mo>${N2}`)}<mo stretchy="false">)</mo>${W(N, it('n'))}<mspace width="0.1em"/>${W(N2, '<mi>k</mi><mi>n</mi>')}`} />
+  <math display="block" set:html={`${fnBrk('X', '<mn>2</mn><mi>k</mi>')}<mo>=</mo>${sum('<mi>n</mi><mo>=</mo><mn>0</mn>', `${N2}<mo>−</mo><mn>1</mn>`)}<mo stretchy="false">(</mo>${fnBrk('x', mi('n'))}<mo>+</mo>${fnBrk('x', `<mi>n</mi><mo>+</mo>${N2}`)}<mo stretchy="false">)</mo>${W(N2, '<mi>k</mi><mi>n</mi>')}`} />
+  <math display="block" set:html={`${fnBrk('X', '<mn>2</mn><mi>k</mi><mo>+</mo><mn>1</mn>')}<mo>=</mo>${sum('<mi>n</mi><mo>=</mo><mn>0</mn>', `${N2}<mo>−</mo><mn>1</mn>`)}<mo stretchy="false">(</mo>${fnBrk('x', mi('n'))}<mo>−</mo>${fnBrk('x', `<mi>n</mi><mo>+</mo>${N2}`)}<mo stretchy="false">)</mo>${W(N, mi('n'))}<mspace width="0.1em"/>${W(N2, '<mi>k</mi><mi>n</mi>')}`} />
 </div>
 <ul class="tl">
   <li><math><mi>N</mi></math> 点の DFT 1 つが <math set:html={N2} /> 点の DFT 2 つになる。2 の累乗なら 1 点まで <math set:html={lg} /> 回分けられる</li>
@@ -60,8 +57,8 @@ const OPS = [8, 16, 64, 1024, 65536].map((n) => {
 <div class="tt-w"><table class="tt">
   <thead><tr><th>間引き</th><th>上の出力</th><th>下の出力</th><th>回転因子</th></tr></thead>
   <tbody>
-    <tr><td>時間（DIT）</td><td><math set:html={`<mi>a</mi><mo>+</mo>${W(N, it('p'))}<mi>b</mi>`} /></td><td><math set:html={`<mi>a</mi><mo>−</mo>${W(N, it('p'))}<mi>b</mi>`} /></td><td>先に掛ける</td></tr>
-    <tr><td>周波数（DIF）</td><td><math><mi>a</mi><mo>+</mo><mi>b</mi></math></td><td><math set:html={`<mo stretchy="false">(</mo><mi>a</mi><mo>−</mo><mi>b</mi><mo stretchy="false">)</mo>${W(N, it('p'))}`} /></td><td>後で掛ける</td></tr>
+    <tr><td>時間（DIT）</td><td><math set:html={`<mi>a</mi><mo>+</mo>${W(N, mi('p'))}<mi>b</mi>`} /></td><td><math set:html={`<mi>a</mi><mo>−</mo>${W(N, mi('p'))}<mi>b</mi>`} /></td><td>先に掛ける</td></tr>
+    <tr><td>周波数（DIF）</td><td><math><mi>a</mi><mo>+</mo><mi>b</mi></math></td><td><math set:html={`<mo stretchy="false">(</mo><mi>a</mi><mo>−</mo><mi>b</mi><mo stretchy="false">)</mo>${W(N, mi('p'))}`} /></td><td>後で掛ける</td></tr>
   </tbody>
 </table></div>
 <ul class="tl">
@@ -76,7 +73,7 @@ const OPS = [8, 16, 64, 1024, 65536].map((n) => {
   <tbody>
     <tr><td>2 進数</td>{REV.map(([, b]) => <td><code>{b}</code></td>)}</tr>
     <tr><td>逆に読む</td>{REV.map(([, , r]) => <td><code>{r}</code></td>)}</tr>
-    <tr><td>入る値</td>{REV.map(([, , , v]) => <td><math set:html={sq('x', `<mn>${v}</mn>`)} /></td>)}</tr>
+    <tr><td>入る値</td>{REV.map(([, , , v]) => <td><math set:html={fnBrk('x', `<mn>${v}</mn>`)} /></td>)}</tr>
   </tbody>
 </table></div>
 <ul class="tl">
@@ -88,7 +85,7 @@ const OPS = [8, 16, 64, 1024, 65536].map((n) => {
 <h3>途中の値</h3>
 <ul class="tl">
   <li>時間間引きの段 <math><mi>s</mi></math> の後: 並んだ <math><msup><mn>2</mn><mi>s</mi></msup></math> 行ずつが、<math><mi>N</mi><mo>/</mo><msup><mn>2</mn><mi>s</mi></msup></math> おきに取った入力の <math><msup><mn>2</mn><mi>s</mi></msup></math> 点の DFT</li>
-  <li>周波数間引きの段 <math><mi>s</mi></math> の後: 並んだ <math><mi>N</mi><mo>/</mo><msup><mn>2</mn><mi>s</mi></msup></math> 行ずつの DFT が、<math><msup><mn>2</mn><mi>s</mi></msup></math> おきの出力 <math set:html={sq('X', `<msub><mi>k</mi><mn>0</mn></msub><mo>+</mo><msup><mn>2</mn><mi>s</mi></msup><mi>j</mi>`)} /></li>
+  <li>周波数間引きの段 <math><mi>s</mi></math> の後: 並んだ <math><mi>N</mi><mo>/</mo><msup><mn>2</mn><mi>s</mi></msup></math> 行ずつの DFT が、<math><msup><mn>2</mn><mi>s</mi></msup></math> おきの出力 <math set:html={fnBrk('X', `<msub><mi>k</mi><mn>0</mn></msub><mo>+</mo><msup><mn>2</mn><mi>s</mi></msup><mi>j</mi>`)} /></li>
   <li>どちらも組の先頭の番号は、組の番号をビット反転したもの</li>
 </ul>
 
@@ -121,7 +118,7 @@ const OPS = [8, 16, 64, 1024, 65536].map((n) => {
 
 <h3>逆変換</h3>
 <div class="eqs">
-  <math display="block" set:html={`${sq('x', it('n'))}<mo>=</mo>${fr('<mn>1</mn>', '<mi>N</mi>')}<msup><mrow><mo>(</mo>${sum('<mi>k</mi><mo>=</mo><mn>0</mn>', '<mi>N</mi><mo>−</mo><mn>1</mn>')}${sq('X', it('k'))}<msup><mrow></mrow><mo>∗</mo></msup>${W(N, '<mi>k</mi><mi>n</mi>')}<mo>)</mo></mrow><mo>∗</mo></msup>`} />
+  <math display="block" set:html={`${fnBrk('x', mi('n'))}<mo>=</mo>${fracRow('<mn>1</mn>', '<mi>N</mi>')}<msup><mrow><mo>(</mo>${sum('<mi>k</mi><mo>=</mo><mn>0</mn>', '<mi>N</mi><mo>−</mo><mn>1</mn>')}${fnBrk('X', mi('k'))}<msup><mrow></mrow><mo>∗</mo></msup>${W(N, '<mi>k</mi><mi>n</mi>')}<mo>)</mo></mrow><mo>∗</mo></msup>`} />
 </div>
 <p>共役（<math><msup><mrow></mrow><mo>∗</mo></msup></math>）をとって同じ FFT に通し、共役をとって <math><mi>N</mi></math> で割ります。</p>
 

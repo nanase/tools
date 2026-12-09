@@ -2,13 +2,11 @@
 import Cite from '@components/Cite.astro';
 import Ref from '@components/Ref.astro';
 import Refs from '@components/Refs.astro';
+import { fracRow, par, square } from '@lib/page/mathml';
 
 // 動作原理と式
 /* MathML の部品 */
 const sp = '<mspace width="0.17em"/>';
-const par = (x: string) => `<mrow><mo>(</mo>${x}<mo>)</mo></mrow>`;
-const frac = (a: string, b: string) => `<mfrac><mrow>${a}</mrow><mrow>${b}</mrow></mfrac>`;
-const sq = (x: string) => `<msup>${x}<mn>2</mn></msup>`;
 ---
 <h3>計算と描画の流れ</h3>
 <ol class="flow" aria-label="計算と描画の流れ">
@@ -35,7 +33,7 @@ const sq = (x: string) => `<msup>${x}<mn>2</mn></msup>`;
 <h3>見かけの大きさ</h3>
 <p>赤道半径 <math><mi>a</mi></math> の惑星を距離 <math><mi>Δ</mi></math> から見た視直径です。</p>
 <div class="eqs">
-  <math display="block" set:html={`<mi>θ</mi><mo>=</mo><mn>2</mn>${sp}<mi>asin</mi>${par(frac('<mi>a</mi>', '<mi>Δ</mi>'))}`} />
+  <math display="block" set:html={`<mi>θ</mi><mo>=</mo><mn>2</mn>${sp}<mi>asin</mi>${par(fracRow('<mi>a</mi>', '<mi>Δ</mi>'))}`} />
 </div>
 <p>赤道半径は IAU WGCCRE 2015 の値です<Cite n={3} />。土星の値は本体だけで、環の外縁は赤道半径の 2.27 倍です。7 惑星の姿は同じ倍率で描くので、画面の上での直径は <math><mi>θ</mi></math> に比例します。</p>
 <p>地球の内側を回る水星と金星は、地球と同じ側に来たとき（内合）に最も大きくなります。外側の惑星は、太陽と反対側に来たとき（衝）の前後で最も大きくなります。</p>
@@ -48,14 +46,14 @@ const sq = (x: string) => `<msup>${x}<mn>2</mn></msup>`;
 <h3>欠け</h3>
 <p>太陽・惑星・地球のなす角（位相角）<math><mi>α</mi></math> から、照らされた面のうち地球から見える割合 <math><mi>k</mi></math> が決まります。</p>
 <div class="eqs">
-  <math display="block" set:html={`<mi>k</mi><mo>=</mo>${frac(`<mn>1</mn><mo>+</mo><mi>cos</mi>${sp}<mi>α</mi>`, '<mn>2</mn>')}`} />
+  <math display="block" set:html={`<mi>k</mi><mo>=</mo>${fracRow(`<mn>1</mn><mo>+</mo><mi>cos</mi>${sp}<mi>α</mi>`, '<mn>2</mn>')}`} />
 </div>
 <p>水星と金星は内合の前後で <math><mi>α</mi></math> が 180° に近づき、細い三日月になります。外側の惑星は <math><mi>α</mi></math> が火星で 47°、木星で 12° を超えないので、ほとんど丸く見えます。描画では欠けの形を式で作らず、太陽の向きを画素ごとに当てて陰を付けます。</p>
 
 <h3>夜空での見え方</h3>
 <p>地球から見た太陽と惑星の角（離角）<math><mi>E</mi></math> を、太陽・惑星・地球の 3 つの距離から求めます。<math><mi>r</mi></math> は太陽と惑星、<math><mi>R</mi></math> は太陽と地球の距離です。</p>
 <div class="eqs">
-  <math display="block" set:html={`<mi>cos</mi>${sp}<mi>E</mi><mo>=</mo>${frac(`${sq('<mi>R</mi>')}<mo>+</mo>${sq('<mi>Δ</mi>')}<mo>−</mo>${sq('<mi>r</mi>')}`, `<mn>2</mn><mi>R</mi><mi>Δ</mi>`)}`} />
+  <math display="block" set:html={`<mi>cos</mi>${sp}<mi>E</mi><mo>=</mo>${fracRow(`${square('<mi>R</mi>')}<mo>+</mo>${square('<mi>Δ</mi>')}<mo>−</mo>${square('<mi>r</mi>')}`, `<mn>2</mn><mi>R</mi><mi>Δ</mi>`)}`} />
 </div>
 <p>太陽より東にある惑星は日の入りの後の西の空に、西にある惑星は日の出の前の東の空に見えます。見え方は次の境で分けます。</p>
 <ul class="tl">

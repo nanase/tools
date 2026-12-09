@@ -3,11 +3,10 @@ import Cite from '@components/Cite.astro';
 import Ref from '@components/Ref.astro';
 import Refs from '@components/Refs.astro';
 import { cite } from '@lib/page/cite';
+import { fracRow, subRow } from '@lib/page/mathml';
 
 // 動作原理と式
-const sub = (b: string, s: string) => `<msub>${b}<mrow>${s}</mrow></msub>`;
-const fr = (a: string, b: string) => `<mfrac><mrow>${a}</mrow><mrow>${b}</mrow></mfrac>`;
-const fs = sub('<mi>f</mi>', '<mi>s</mi>');
+const fs = subRow('<mi>f</mi>', '<mi>s</mi>');
 ---
 <h3>全体の流れ</h3>
 <ol class="flow"><li>入力のローパス</li><li>標本化</li><li>量子化</li><li>符号化</li><li>再生</li><li>出力のローパス</li></ol>
@@ -18,14 +17,14 @@ const fs = sub('<mi>f</mi>', '<mi>s</mi>');
 
 <h3>標本化</h3>
 <div class="eqs">
-  <math display="block" set:html={`<mi>s</mi><mo stretchy="false">[</mo><mi>n</mi><mo stretchy="false">]</mo><mo>=</mo><mi>x</mi><mo stretchy="false">(</mo>${fr('<mi>n</mi>', fs)}<mo stretchy="false">)</mo>`} />
-  <math display="block" set:html={`<mi>f</mi><mo>&lt;</mo>${fr(fs, '<mn>2</mn>')}`} />
-  <math display="block" set:html={`${sub('<mi>f</mi>', '<mi>a</mi>')}<mo>=</mo><mo>|</mo><mi>f</mi><mo>−</mo><mi>k</mi>${fs}<mo>|</mo>`} />
+  <math display="block" set:html={`<mi>s</mi><mo stretchy="false">[</mo><mi>n</mi><mo stretchy="false">]</mo><mo>=</mo><mi>x</mi><mo stretchy="false">(</mo>${fracRow('<mi>n</mi>', fs)}<mo stretchy="false">)</mo>`} />
+  <math display="block" set:html={`<mi>f</mi><mo>&lt;</mo>${fracRow(fs, '<mn>2</mn>')}`} />
+  <math display="block" set:html={`${subRow('<mi>f</mi>', '<mi>a</mi>')}<mo>=</mo><mo>|</mo><mi>f</mi><mo>−</mo><mi>k</mi>${fs}<mo>|</mo>`} />
 </div>
 <dl class="syms">
   <dt><math set:html={fs} /></dt><dd>サンプリング周波数</dd>
   <dt><math set:html={`${fs}<mo>/</mo><mn>2</mn>`} /></dt><dd>ナイキスト周波数</dd>
-  <dt><math set:html={sub('<mi>f</mi>', '<mi>a</mi>')} /></dt><dd>折り返したあとの周波数（k は最も近い整数）</dd>
+  <dt><math set:html={subRow('<mi>f</mi>', '<mi>a</mi>')} /></dt><dd>折り返したあとの周波数（k は最も近い整数）</dd>
 </dl>
 <ul class="tl">
   <li>ナイキスト周波数より低い音は、標本から元の波へ戻せる<Fragment set:html={`${cite(2)}${cite(3)}`} /></li>
@@ -35,8 +34,8 @@ const fs = sub('<mi>f</mi>', '<mi>s</mi>');
 
 <h3>量子化</h3>
 <div class="eqs">
-  <math display="block" set:html={`<mi>Δ</mi><mo>=</mo>${fr('<mn>2</mn>', '<msup><mn>2</mn><mi>N</mi></msup>')}`} />
-  <math display="block" set:html={`<mo stretchy="false">⟨</mo><msup><mi>e</mi><mn>2</mn></msup><mo stretchy="false">⟩</mo><mo>=</mo>${fr('<msup><mi>Δ</mi><mn>2</mn></msup>', '<mn>12</mn>')}`} />
+  <math display="block" set:html={`<mi>Δ</mi><mo>=</mo>${fracRow('<mn>2</mn>', '<msup><mn>2</mn><mi>N</mi></msup>')}`} />
+  <math display="block" set:html={`<mo stretchy="false">⟨</mo><msup><mi>e</mi><mn>2</mn></msup><mo stretchy="false">⟩</mo><mo>=</mo>${fracRow('<msup><mi>Δ</mi><mn>2</mn></msup>', '<mn>12</mn>')}`} />
   <math display="block" set:html={`<mtext>SN 比</mtext><mo>≈</mo><mn>6.02</mn><mi>N</mi><mo>+</mo><mn>1.76</mn><mspace width="0.3em"/><mtext>dB</mtext>`} />
 </div>
 <dl class="syms">

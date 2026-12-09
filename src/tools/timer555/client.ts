@@ -1,5 +1,6 @@
 /** 555 ページの入口: 回路の選択 → 入力 → 時間を進める計算 → 波形・回路図の動き・計算結果・代入式 */
 import { commaJa, fmt, fmtR, mqty, ro } from '@lib/num/format';
+import { blk, DOT } from '@lib/page/mathml';
 import { initToolPage } from '@lib/page/tool-page';
 import { $, $$, setHtml as html, setText } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
@@ -16,7 +17,6 @@ import { drawCircuit, SHAPE_KEYS } from './schematic';
 import { Sim } from './sim';
 
 initToolPage();
-const MDOT = '<mo>&#x22C5;</mo>';
 const ONLY = 'この回路では使いません';
 const CORE: Key[] = ['r1', 'r2', 'c1'];
 const EXTRA: Key[] = ['pos', 'cv', 'lux', 'vin'];
@@ -152,8 +152,7 @@ function showResults(): void {
 
 /* ---------- 代入した式 ---------- */
 const mi = (s: string, sub?: string) => (sub ? `<msub><mi>${s}</mi><mn>${sub}</mn></msub>` : `<mi>${s}</mi>`);
-const mt = (s: string) => `<math display="block">${s}</math>`;
-const approx = (lhs: string, x: string) => mt(`<mphantom>${lhs}</mphantom><mo>&#x2248;</mo>${x}`);
+const approx = (lhs: string, x: string) => blk(`<mphantom>${lhs}</mphantom><mo>&#x2248;</mo>${x}`);
 function subst(tm: Timing): void {
   const R1 = mqty(v.r1, 'Ω'),
     R2 = mqty(v.r2, 'Ω'),
@@ -171,23 +170,23 @@ function subst(tm: Timing): void {
     case 'dark': {
       const o = solve(v);
       s =
-        mt(
-          `${f}<mo>=</mo><mfrac><mn>1</mn><mrow>${ln(2)}${MDOT}<mrow><mo>(</mo>${R1}<mo>+</mo><mn>2</mn>${MDOT}${R2}<mo>)</mo></mrow>${MDOT}${C1}</mrow></mfrac>`,
+        blk(
+          `${f}<mo>=</mo><mfrac><mn>1</mn><mrow>${ln(2)}${DOT}<mrow><mo>(</mo>${R1}<mo>+</mo><mn>2</mn>${DOT}${R2}<mo>)</mo></mrow>${DOT}${C1}</mrow></mfrac>`,
         ) +
         approx(f, mqty(o.f, 'Hz', true)) +
-        mt(
-          `${D}<mo>=</mo><mfrac><mrow>${R1}<mo>+</mo>${R2}</mrow><mrow>${R1}<mo>+</mo><mn>2</mn>${MDOT}${R2}</mrow></mfrac><mo>&#xD7;</mo><mn>100</mn>${pc}`,
+        blk(
+          `${D}<mo>=</mo><mfrac><mrow>${R1}<mo>+</mo>${R2}</mrow><mrow>${R1}<mo>+</mo><mn>2</mn>${DOT}${R2}</mrow></mfrac><mo>&#xD7;</mo><mn>100</mn>${pc}`,
         ) +
         approx(D, `<mn>${o.D.toFixed(2)}</mn>${pc}`);
       break;
     }
     case 'diode':
       s =
-        mt(`${tH}<mo>=</mo>${ln(2)}${MDOT}${R1}${MDOT}${C1}`) +
+        blk(`${tH}<mo>=</mo>${ln(2)}${DOT}${R1}${DOT}${C1}`) +
         approx(tH, mqty(tm.tH as number, 's', true)) +
-        mt(`${tL}<mo>=</mo>${ln(2)}${MDOT}${R2}${MDOT}${C1}`) +
+        blk(`${tL}<mo>=</mo>${ln(2)}${DOT}${R2}${DOT}${C1}`) +
         approx(tL, mqty(tm.tL as number, 's', true)) +
-        mt(
+        blk(
           `${D}<mo>=</mo><mfrac>${R1}<mrow>${R1}<mo>+</mo>${R2}</mrow></mfrac><mo>&#xD7;</mo><mn>100</mn>${pc}<mo>&#x2248;</mo><mn>${(((tm.tH as number) / (tm.T as number)) * 100).toFixed(2)}</mn>${pc}`,
         );
       break;
@@ -195,11 +194,11 @@ function subst(tm: Timing): void {
       const Ra = mqty((v.r2 * v.pos) / 100, 'Ω'),
         Rb = mqty((v.r2 * (100 - v.pos)) / 100, 'Ω');
       s =
-        mt(
-          `${tH}<mo>=</mo>${ln(2)}${MDOT}<mrow><mo>(</mo>${R1}<mo>+</mo>${Ra}<mo>)</mo></mrow>${MDOT}${C1}<mo>&#x2248;</mo>${mqty(tm.tH as number, 's', true)}`,
+        blk(
+          `${tH}<mo>=</mo>${ln(2)}${DOT}<mrow><mo>(</mo>${R1}<mo>+</mo>${Ra}<mo>)</mo></mrow>${DOT}${C1}<mo>&#x2248;</mo>${mqty(tm.tH as number, 's', true)}`,
         ) +
-        mt(`${tL}<mo>=</mo>${ln(2)}${MDOT}${Rb}${MDOT}${C1}<mo>&#x2248;</mo>${mqty(tm.tL as number, 's', true)}`) +
-        mt(
+        blk(`${tL}<mo>=</mo>${ln(2)}${DOT}${Rb}${DOT}${C1}<mo>&#x2248;</mo>${mqty(tm.tL as number, 's', true)}`) +
+        blk(
           `${f}<mo>=</mo><mfrac><mn>1</mn><mrow>${tH}<mo>+</mo>${tL}</mrow></mfrac><mo>&#x2248;</mo>${mqty(1 / (tm.T as number), 'Hz', true)}`,
         );
       break;
@@ -210,32 +209,31 @@ function subst(tm: Timing): void {
         Uq = mqty(U, 'V'),
         Lq = mqty(U / 2, 'V');
       s =
-        mt(
-          `${tH}<mo>=</mo><mrow><mo>(</mo>${R1}<mo>+</mo>${R2}<mo>)</mo></mrow>${MDOT}${C1}${MDOT}<mi>ln</mi><mo>&#x2061;</mo><mfrac><mrow>${V}<mo>&#x2212;</mo>${Lq}</mrow><mrow>${V}<mo>&#x2212;</mo>${Uq}</mrow></mfrac>`,
+        blk(
+          `${tH}<mo>=</mo><mrow><mo>(</mo>${R1}<mo>+</mo>${R2}<mo>)</mo></mrow>${DOT}${C1}${DOT}<mi>ln</mi><mo>&#x2061;</mo><mfrac><mrow>${V}<mo>&#x2212;</mo>${Lq}</mrow><mrow>${V}<mo>&#x2212;</mo>${Uq}</mrow></mfrac>`,
         ) +
         approx(tH, tm.tH != null ? mqty(tm.tH, 's', true) : '<mtext>発振しない</mtext>') +
-        mt(
-          `${tL}<mo>=</mo>${ln(2)}${MDOT}${R2}${MDOT}${C1}<mo>&#x2248;</mo>${mqty(tm.tL ?? v.r2 * v.c1 * Math.LN2, 's', true)}`,
+        blk(
+          `${tL}<mo>=</mo>${ln(2)}${DOT}${R2}${DOT}${C1}<mo>&#x2248;</mo>${mqty(tm.tL ?? v.r2 * v.c1 * Math.LN2, 's', true)}`,
         );
       break;
     }
     case 'mono':
-      s =
-        mt(`${mi('t')}<mo>=</mo>${ln(3)}${MDOT}${R1}${MDOT}${C1}`) + approx(mi('t'), mqty(tm.tp as number, 's', true));
+      s = blk(`${mi('t')}<mo>=</mo>${ln(3)}${DOT}${R1}${DOT}${C1}`) + approx(mi('t'), mqty(tm.tp as number, 's', true));
       break;
     case 'bistable':
-      s = mt(
+      s = blk(
         `<mtext>TRIG &lt; </mtext><mfrac><mn>1</mn><mn>3</mn></mfrac>${mi('V', 'CC')}<mo>&#x2192;</mo><mtext>H</mtext><mo>,</mo><mspace width="1em"/><mtext>RST = L</mtext><mo>&#x2192;</mo><mtext>L</mtext>`,
       );
       break;
     case 'schmitt': {
       const V = mqty(v.vcc, 'V');
       s =
-        mt(
-          `<mtext>上のしきい値</mtext><mo>=</mo><mfrac><mn>2</mn><mn>3</mn></mfrac>${MDOT}${V}<mo>&#x2248;</mo>${mqty((2 * v.vcc) / 3, 'V', true)}`,
+        blk(
+          `<mtext>上のしきい値</mtext><mo>=</mo><mfrac><mn>2</mn><mn>3</mn></mfrac>${DOT}${V}<mo>&#x2248;</mo>${mqty((2 * v.vcc) / 3, 'V', true)}`,
         ) +
-        mt(
-          `<mtext>下のしきい値</mtext><mo>=</mo><mfrac><mn>1</mn><mn>3</mn></mfrac>${MDOT}${V}<mo>&#x2248;</mo>${mqty(v.vcc / 3, 'V', true)}`,
+        blk(
+          `<mtext>下のしきい値</mtext><mo>=</mo><mfrac><mn>1</mn><mn>3</mn></mfrac>${DOT}${V}<mo>&#x2248;</mo>${mqty(v.vcc / 3, 'V', true)}`,
         );
       break;
     }
