@@ -9,6 +9,7 @@ import { toRgba } from '@lib/imgfmt/gif/quant';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
+import { onThemeChange } from '@lib/ui/theme';
 import { drawFile } from './file-view';
 import { type Dir, drawLzw } from './lzw-view';
 import {
@@ -338,9 +339,9 @@ $('#fr-prev').addEventListener('click', () => goFrame(-1));
 $('#fr-next').addEventListener('click', () => goFrame(1));
 
 /* 配色が変わったら、格子の印の色を描き直す */
-new MutationObserver(() => {
+onThemeChange(() => {
   if (ch$.value === 'lzw') drawCh();
-}).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+});
 
 /* ---------- ファイル ---------- */
 const FAIL: Record<Fail, string> = {

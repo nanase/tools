@@ -150,7 +150,7 @@ $('#again').addEventListener('click', () => {
 /* ---------- 計算（Web Worker） ---------- */
 const local = new Runner();
 let jobId = 0;
-const lw = latestWorker<Reply>({
+const lw = latestWorker<Reply | null>({
   spawn: () => new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' }),
   onReply: (r) => done(r),
   onSpawn: () => {
@@ -178,9 +178,9 @@ function request(): void {
     },
   );
 }
-function done(r: Reply): void {
+function done(r: Reply | null): void {
   lw.release();
-  if (r.img === imgId) draw(r);
+  if (r && r.img === imgId) draw(r);
   if (lw.settle()) request();
 }
 /* ---------- 描く ---------- */
