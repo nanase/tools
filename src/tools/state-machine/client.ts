@@ -4,7 +4,8 @@
  * 「自動」の間は場面ごとに決めた順で入力を押し続ける。手で押すと「自動」を切る
  */
 import { perfNow } from '@lib/num/clock';
-import { forget, store, stored } from '@lib/page/store';
+import { forget, store } from '@lib/page/store';
+import { storedString } from '@lib/page/stored';
 import { initToolPage } from '@lib/page/tool-page';
 import { $, $$ } from '@lib/ui/dom';
 import { RM } from '@lib/ui/motion';
@@ -217,6 +218,6 @@ document.addEventListener('visibilitychange', () => soundHidden(document.hidden)
 for (const t of ['pointerdown', 'keydown', 'click'] as const)
   document.addEventListener(t, unlockSound, { capture: true, once: true });
 
-const saved = stored('sid');
-setScene(typeof saved === 'string' && SCENE[saved] ? SCENE[saved] : SCENE[DEF_ID], false);
+const saved = storedString('sid');
+setScene(saved !== undefined && SCENE[saved] ? SCENE[saved] : SCENE[DEF_ID], false);
 requestAnimationFrame(frame);

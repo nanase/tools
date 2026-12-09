@@ -4,7 +4,8 @@
  */
 
 import type { SymStyle } from '@lib/logic/gate-shape';
-import { forget, store, stored } from '@lib/page/store';
+import { forget, store } from '@lib/page/store';
+import { storedString } from '@lib/page/stored';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
@@ -243,5 +244,5 @@ new Choice<Notation>($('#km-nt'), (v) => {
 });
 
 /* 保存したサンプルを開く */
-const saved = stored('sid');
-load(typeof saved === 'string' && SAMPLE[saved] ? saved : DEF_ID);
+const saved = storedString('sid');
+load(saved !== undefined && SAMPLE[saved] ? saved : DEF_ID);

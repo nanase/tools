@@ -5,6 +5,7 @@
 
 import { pixelRatio } from '@lib/gfx/canvas';
 import { forget, store, stored } from '@lib/page/store';
+import { storedFinite } from '@lib/page/stored';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, setHtml as html, setText as txt } from '@lib/ui/dom';
@@ -278,8 +279,8 @@ function restoreSrc(): void {
 /** ピントの位置（µm）。入力なので保存する */
 let dz = 100;
 {
-  const v = stored('dz');
-  if (typeof v === 'number' && Number.isFinite(v)) dz = v;
+  const v = storedFinite('dz');
+  if (v !== undefined) dz = v;
 }
 
 G = new ParamGroup<Key>(PARAMS, later);
@@ -490,8 +491,8 @@ let zoom = 1,
   vx = 0,
   vy = 0;
 {
-  const z = stored('zoom');
-  if (typeof z === 'number' && Number.isFinite(z) && z > 0) zoom = Math.max(ZMIN, Math.min(ZMAX, z));
+  const z = storedFinite('zoom', (v) => v > 0);
+  if (z !== undefined) zoom = Math.max(ZMIN, Math.min(ZMAX, z));
 }
 /** マスクなしで合焦した星像（露出の基準と HFD の基準） */
 let ref: { key: string; peak: number; hfd: number } | null = null;

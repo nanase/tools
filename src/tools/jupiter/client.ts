@@ -7,7 +7,8 @@ import { dot, len, mul, sub, unit, type Vec3 } from '@lib/astro/vec';
 import { SitePicker } from '@lib/geo/site';
 import { fitContext, pixelRatio, resizeCanvas } from '@lib/gfx/canvas';
 import { epochNow, perfNow } from '@lib/num/clock';
-import { store, stored } from '@lib/page/store';
+import { store } from '@lib/page/store';
+import { storedNumber } from '@lib/page/stored';
 import { initToolPage } from '@lib/page/tool-page';
 import { GRS_LAST, GRS_LAST_JD, grsL2, MAPS, type MapInfo, nearestMap } from '@lib/planet/bodies/jupiter/grs';
 import { GM_JUP, INNER, innerPos, JUPITER_MODEL as M, MOONS, w1, w2 } from '@lib/planet/bodies/jupiter/model';
@@ -155,7 +156,7 @@ setInterval(() => {
 /* ---------- 大赤斑 ---------- */
 /** System II の自転の速さ [°/日] */
 const RATE_II = 870.27;
-let grsOff = typeof stored('grsOff') === 'number' ? (stored('grsOff') as number) : 0;
+let grsOff = storedNumber('grsOff') ?? 0;
 const grsAt = (t: number) => wrap(grsL2(t) + grsOff);
 
 /** 中央子午線 I・II・III [°]（観測地から見た円盤の中心） */

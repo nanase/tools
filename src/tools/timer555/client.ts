@@ -1,6 +1,7 @@
 /** 555 ページの入口: 回路の選択 → 入力 → 時間を進める計算 → 波形・回路図の動き・計算結果・代入式 */
 import { commaJa, fmt, fmtR, mqty, ro } from '@lib/num/format';
 import { store, stored } from '@lib/page/store';
+import { storedOneOf } from '@lib/page/stored';
 import { initToolPage } from '@lib/page/tool-page';
 import { $, $$, setHtml as html, setText } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
@@ -31,8 +32,7 @@ const live: Live = { power: true, trig: false, rst: false };
 let sim = new Sim();
 let playing = true;
 type Speed = 'slow' | 'normal' | 'real';
-const sp0 = stored('speed');
-let speed: Speed = sp0 === 'slow' || sp0 === 'normal' || sp0 === 'real' ? sp0 : RM.matches ? 'real' : 'slow';
+let speed: Speed = storedOneOf('speed', ['slow', 'normal', 'real']) ?? (RM.matches ? 'real' : 'slow');
 /** ほかの回路に移る前の値（このページを開いている間だけ） */
 const mem: Partial<Record<CirId, Partial<Vals>>> = {};
 

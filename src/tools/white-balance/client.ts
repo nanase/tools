@@ -6,6 +6,7 @@
 import { pixelRatio } from '@lib/gfx/canvas';
 import { perfNow } from '@lib/num/clock';
 import { forget, store, stored } from '@lib/page/store';
+import { storedNumber, storedString } from '@lib/page/stored';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$, setHtml, setText } from '@lib/ui/dom';
@@ -495,15 +496,14 @@ new ResizeObserver(() => drawStrip(lastMarks)).observe(strip);
 onThemeChange(() => drawStrip(lastMarks));
 
 /* ---------- 開始 ---------- */
-const sm = stored('wb:mode');
-if (typeof sm === 'string' && sm in { auto: 1, sun: 1, shadow: 1, cloud: 1, bulb: 1, fl: 1, temp: 1, pick: 1 }) {
+const sm = storedString('wb:mode');
+if (sm !== undefined && sm in { auto: 1, sun: 1, shadow: 1, cloud: 1, bulb: 1, fl: 1, temp: 1, pick: 1 }) {
   S.wb = sm as WbKey;
   const p = PRESET[S.wb];
   if (p) S.sT = p[0];
 }
-const st = stored('wb:sT');
-if (S.wb === 'temp' && typeof st === 'number' && st >= 1800 && st <= 12000) S.sT = st;
+const st = storedNumber('wb:sT', (v) => v >= 1800 && v <= 12000);
+if (S.wb === 'temp' && st !== undefined) S.sT = st;
 S.local = stored('wb:local') === true;
-const ss = stored('wb:scene');
-setScene(typeof ss === 'string' ? ss : (SCENES[0] as Scene).id, false);
+setScene(storedString('wb:scene') ?? (SCENES[0] as Scene).id, false);
 mountHow($('#wb-how'));

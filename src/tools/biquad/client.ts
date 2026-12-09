@@ -4,7 +4,8 @@ import { onPick, pickAct } from '@lib/audio/gesture';
 import { epochNow } from '@lib/num/clock';
 import { prevOf } from '@lib/num/eseries';
 import { fmt, fmtR, ro } from '@lib/num/format';
-import { forget, store, stored, storeToggle } from '@lib/page/store';
+import { forget, store, storeToggle } from '@lib/page/store';
+import { storedString } from '@lib/page/stored';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$, writeHtml as html, writeText as txt } from '@lib/ui/dom';
@@ -517,8 +518,8 @@ function pick(v: string, load = true): void {
   if (load) void feed();
 }
 {
-  const v = stored('c:p-src');
-  if (typeof v === 'string' && sourceOf(v)) {
+  const v = storedString('c:p-src');
+  if (v !== undefined && sourceOf(v)) {
     srcSel.value = v;
     pick(v, false);
   }

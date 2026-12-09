@@ -5,7 +5,8 @@
 import type { Vec3 } from '@lib/gfx/brdf';
 import { pixelRatio } from '@lib/gfx/canvas';
 import { kelvinRgb } from '@lib/gfx/color';
-import { forget, store, stored } from '@lib/page/store';
+import { forget, store } from '@lib/page/store';
+import { storedArray, storedString } from '@lib/page/stored';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
@@ -105,8 +106,8 @@ V = G.values();
 
 /* 色 */
 const colorIn = $<HTMLInputElement>('#in-color');
-const savedHex = stored('hex');
-if (typeof savedHex === 'string' && /^#[0-9a-f]{6}$/.test(savedHex)) colorIn.value = savedHex;
+const savedHex = storedString('hex');
+if (savedHex !== undefined && /^#[0-9a-f]{6}$/.test(savedHex)) colorIn.value = savedHex;
 function setHex(h: string): void {
   colorIn.value = h;
   if (h === DEFAULT_HEX) forget('hex');
@@ -132,10 +133,8 @@ presetBtns.forEach((b) => {
 
 /* ローブに出す式 */
 const SHOW_KEY = 'lobes';
-const savedShow = stored(SHOW_KEY);
-const show = new Set<string>(
-  Array.isArray(savedShow) && savedShow.length ? savedShow.map(String) : MODELS.map((m) => m.id),
-);
+const savedShow = storedArray(SHOW_KEY);
+const show = new Set<string>(savedShow?.length ? savedShow.map(String) : MODELS.map((m) => m.id));
 const showBtns = $$<HTMLButtonElement>('#p-show button');
 showBtns.forEach((b) => {
   b.addEventListener('click', () => {

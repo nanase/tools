@@ -2,6 +2,7 @@
 
 import { comma, fmt, fmtR, ro } from '@lib/num/format';
 import { store, stored } from '@lib/page/store';
+import { storedOneOf, storedString } from '@lib/page/stored';
 import { initToolPage } from '@lib/page/tool-page';
 import { $, $$, setHtml, setText, svgEl } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
@@ -20,16 +21,15 @@ initToolPage();
 const put = (id: string, s: string) => setHtml(document.getElementById(id), s);
 
 /* ---------- 状態 ---------- */
-const s0 = stored('xt');
-let xt: Crystal = typeof s0 === 'string' && XT[s0] ? (XT[s0] as Crystal) : (XT.m16 as Crystal);
+const s0 = storedString('xt');
+let xt: Crystal = s0 !== undefined && XT[s0] ? (XT[s0] as Crystal) : (XT.m16 as Crystal);
 let parts: Parts = { ...xt.def };
 let res: Result = solve(xt, parts);
 type View = 'sch' | 'map';
 type Mode = 'st' | 'up';
 type Speed = 'slow' | 'normal';
 const pick = <T extends string>(k: string, ok: readonly T[], d: T): T => {
-  const v = stored(k);
-  return ok.includes(v as T) ? (v as T) : d;
+  return storedOneOf(k, ok) ?? d;
 };
 let view = pick<View>('view', ['sch', 'map'], 'sch');
 let axis = pick<MapAxis>('axis', ['c', 'rd'], 'c');

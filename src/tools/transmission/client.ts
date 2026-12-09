@@ -8,7 +8,8 @@ import { VOL as ENGINE_VOL } from '@lib/acoustics/engine/params';
 import type { MufflerId } from '@lib/acoustics/engine/spec';
 import { activates } from '@lib/audio/gesture';
 import { asleep } from '@lib/audio/pause';
-import { store, stored } from '@lib/page/store';
+import { store } from '@lib/page/store';
+import { storedBoolean } from '@lib/page/stored';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$, esc, setText } from '@lib/ui/dom';
@@ -232,8 +233,7 @@ function setFloat(on: boolean, save = true): void {
   if (save) store('tm-float', on);
 }
 {
-  const sv = stored('tm-float');
-  setFloat(typeof sv === 'boolean' ? sv : matchMedia('(min-width: 1000px)').matches, false);
+  setFloat(storedBoolean('tm-float') ?? matchMedia('(min-width: 1000px)').matches, false);
 }
 flBtn.addEventListener('click', () => setFloat(fl.hasAttribute('hidden')));
 $('#tm-fl-x').addEventListener('click', () => setFloat(false));

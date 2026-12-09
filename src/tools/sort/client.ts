@@ -8,6 +8,7 @@ import { autoPause } from '@lib/audio/pause';
 import { perfNow } from '@lib/num/clock';
 import { comma } from '@lib/num/format';
 import { store, stored, storeToggle } from '@lib/page/store';
+import { storedArray } from '@lib/page/stored';
 import { initToolPage } from '@lib/page/tool-page';
 import { bigO } from '@lib/ui/big-o';
 import { Choice } from '@lib/ui/choice';
@@ -37,7 +38,8 @@ const isDist = (v: unknown): v is Dist => DISTS.some((d) => d[0] === v);
 const root = $('#so');
 const audio = new SortAudio();
 let alg = findAlg(String(stored('alg')))?.id ?? 'quick-last';
-let dist: DataKind = stored('dist') === 'draw' ? 'draw' : isDist(stored('dist')) ? (stored('dist') as Dist) : 'random';
+const savedDist = stored('dist');
+let dist: DataKind = savedDist === 'draw' ? 'draw' : isDist(savedDist) ? savedDist : 'random';
 let race = loadList(stored('race'), (v) => !!findAlg(v), DEF_RACE);
 let raceD = loadList(stored('raceD'), isDist, DEF_RACE_D) as Dist[];
 let drawn: number[] | null = Array.isArray(stored('drawn')) ? (stored('drawn') as number[]) : null;
@@ -634,8 +636,8 @@ $('#so-snd').addEventListener('click', () => {
   $('#so-snd').setAttribute('aria-pressed', String(audio.on));
 });
 storeToggle($('#so-snd'));
-const savedKinds = stored('kinds');
-if (Array.isArray(savedKinds)) for (const k of Object.keys(kinds) as ToneKind[]) kinds[k] = savedKinds.includes(k);
+const savedKinds = storedArray('kinds');
+if (savedKinds) for (const k of Object.keys(kinds) as ToneKind[]) kinds[k] = savedKinds.includes(k);
 for (const b of $$('#so-kinds [data-v]')) {
   const k = b.dataset.v as ToneKind;
   b.setAttribute('aria-pressed', String(kinds[k]));

@@ -10,6 +10,7 @@ import { clamp } from '@lib/num/clamp';
 import { epochNow, perfNow } from '@lib/num/clock';
 import { lcgAnsiC32Step } from '@lib/num/rng';
 import { flush, forget, store, stored } from '@lib/page/store';
+import { storedOneOf } from '@lib/page/stored';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$, esc, setText } from '@lib/ui/dom';
@@ -74,8 +75,8 @@ segOn(
   },
   S.focus,
 );
-const galIn = stored('pc-gal');
-if (typeof galIn === 'number' && [0.25, 0.8, 2.5].includes(galIn)) S.gal = galIn;
+const galIn = storedOneOf('pc-gal', [0.25, 0.8, 2.5]);
+if (galIn !== undefined) S.gal = galIn;
 segOn(
   '#pc-gal',
   (v) => {

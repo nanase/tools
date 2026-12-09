@@ -7,6 +7,7 @@ import { pixelRatio, resizeCanvas } from '@lib/gfx/canvas';
 import { clamp } from '@lib/num/clamp';
 import { perfNow } from '@lib/num/clock';
 import { store, stored } from '@lib/page/store';
+import { storedNumber, storedString } from '@lib/page/stored';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$, esc } from '@lib/ui/dom';
@@ -98,15 +99,15 @@ function srcCanvas(id: string): HTMLCanvasElement {
 }
 
 /* ---------- 状態 ---------- */
-const savedS = stored('rz-s'),
-  savedM = stored('rz-m'),
+const savedS = storedNumber('rz-s'),
+  savedM = storedString('rz-m'),
   savedC = stored('rz-c'),
-  savedI = stored('rz-i');
+  savedI = storedString('rz-i');
 const S = {
   mode: 'one' as Mode,
-  img: typeof savedI === 'string' && SAMPLES.some((x) => x.id === savedI) ? savedI : 'scene',
-  m: typeof savedM === 'string' && METHODS.some((x) => x.id === savedM) ? savedM : 'lanczos3',
-  s: typeof savedS === 'number' && savedS >= MIN_S && savedS <= MAX_S ? savedS : 4,
+  img: savedI !== undefined && SAMPLES.some((x) => x.id === savedI) ? savedI : 'scene',
+  m: savedM !== undefined && METHODS.some((x) => x.id === savedM) ? savedM : 'lanczos3',
+  s: savedS !== undefined && savedS >= MIN_S && savedS <= MAX_S ? savedS : 4,
   zoom: 1,
   aa: true,
   lin: false,

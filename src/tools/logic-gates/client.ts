@@ -7,6 +7,7 @@
 import type { GateType, SymStyle } from '@lib/logic/gate-shape';
 import { random } from '@lib/num/rng';
 import { forget, store, stored } from '@lib/page/store';
+import { storedString } from '@lib/page/stored';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
@@ -515,5 +516,5 @@ $('#lg-tinfo').addEventListener('click', (e) => {
 new ResizeObserver(() => drawChart()).observe(chart);
 
 /* 保存した回路を開く */
-const saved = stored('sid');
-load(typeof saved === 'string' && SAMPLE[saved] ? saved : DEF_ID);
+const saved = storedString('sid');
+load(saved !== undefined && SAMPLE[saved] ? saved : DEF_ID);

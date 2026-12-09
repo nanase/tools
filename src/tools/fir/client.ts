@@ -4,7 +4,8 @@ import { onPick, pickAct } from '@lib/audio/gesture';
 import { same } from '@lib/num/eseries';
 import { fmt, fmtR, plain, ro } from '@lib/num/format';
 import { random } from '@lib/num/rng';
-import { forget, store, stored, storeToggle } from '@lib/page/store';
+import { forget, store, storeToggle } from '@lib/page/store';
+import { storedRecord } from '@lib/page/stored';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, writeHtml as html, writeText as txt } from '@lib/ui/dom';
@@ -631,11 +632,11 @@ type ManKey = (typeof MAN)[number];
 const isMan = (k: string): k is ManKey => (MAN as readonly string[]).includes(k);
 /** 保存した既定値 */
 function storedMan(): Partial<Record<ManKey, number>> {
-  const v = stored('man');
-  if (!v || typeof v !== 'object') return {};
+  const v = storedRecord('man');
+  if (!v) return {};
   const o: Partial<Record<ManKey, number>> = {};
   for (const k of MAN) {
-    const x = (v as Record<string, unknown>)[k];
+    const x = v[k];
     if (typeof x === 'number' && Number.isFinite(x)) o[k] = x;
   }
   return o;

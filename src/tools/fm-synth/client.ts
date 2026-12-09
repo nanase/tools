@@ -30,7 +30,8 @@ import { perfNow } from '@lib/num/clock';
 import { toDb } from '@lib/num/db';
 import { same } from '@lib/num/eseries';
 import { fmt, fmtR, minus, plain } from '@lib/num/format';
-import { forget, store, stored } from '@lib/page/store';
+import { forget, store } from '@lib/page/store';
+import { storedNumber, storedOneOf } from '@lib/page/stored';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$, setHtml as html, setText as txt } from '@lib/ui/dom';
@@ -135,8 +136,7 @@ const O = {
 };
 /** 保存した数値。なければ・使えなければ v0 */
 const num = (k: string, v0: number, ok: (v: number) => boolean) => {
-  const v = stored(k);
-  return typeof v === 'number' && ok(v) ? v : v0;
+  return storedNumber(k, ok) ?? v0;
 };
 /** オペレータの値（OP1〜OP4）: 波形・周波数比・変調指数・出力レベル（dB）・デチューン [Hz]・エンベロープ（S は %） */
 const OV = {
@@ -749,8 +749,11 @@ kb.addEventListener('click', (e) => {
 /* ---------- 曲の演奏 ---------- */
 const piece = $<HTMLSelectElement>('#piece');
 {
-  const v = stored('c:p-piece');
-  if (typeof v === 'string' && PIECES.some((p) => p.v === v)) piece.value = v;
+  const v = storedOneOf(
+    'c:p-piece',
+    PIECES.map((p) => p.v),
+  );
+  if (v !== undefined) piece.value = v;
 }
 const plMsg = (s: string) => txt('#pl-msg', s);
 /* 手持ちの MIDI ファイル: 曲の一覧の「MIDI ファイルを開く…」と、パートの一覧（複数を選べる。どれも今の音色で弾く） */

@@ -27,6 +27,7 @@ import { TempoMap } from '@lib/music/tempo';
 import { type Line, Transport, tableLine } from '@lib/music/transport';
 import { perfNow } from '@lib/num/clock';
 import { forget, store, stored } from '@lib/page/store';
+import { storedNumbers, storedString } from '@lib/page/stored';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$, setText } from '@lib/ui/dom';
@@ -143,8 +144,8 @@ const partName = (p: Part) => (p.ch === DRUM_PART ? 'パーカッション' : GM
 
 /** 保存したパートの音量・定位・残響へ送る量 */
 function partStore(ch: number): [number, number, number] {
-  const v = stored(`pt${ch}`);
-  if (!Array.isArray(v) || !v.every(Number.isFinite)) return [0, 0, REV0];
+  const v = storedNumbers(`pt${ch}`);
+  if (!v) return [0, 0, REV0];
   return [v[0] ?? 0, v[1] ?? 0, v[2] ?? REV0];
 }
 const sendPart = (p: Part) => audio.part(p.ch, p.vol, p.pan, p.mute, p.rev);
@@ -1561,9 +1562,9 @@ msVol.addEventListener('input', () => volG.set('vol', Number(msVol.value)));
   const KEY = 'c:p-room',
     el = $<HTMLSelectElement>('#ms-room'),
     def = el.value,
-    sv = stored(KEY),
+    sv = storedString(KEY),
     roomTo = () => audio.room(reverbSpec(roomOf(el.value), roomOf(el.value).r));
-  if (typeof sv === 'string' && [...el.options].some((o) => o.value === sv)) el.value = sv;
+  if (sv !== undefined && [...el.options].some((o) => o.value === sv)) el.value = sv;
   roomTo();
   el.addEventListener('change', () => {
     if (el.value === def) forget(KEY);

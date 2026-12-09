@@ -15,7 +15,8 @@ import { noteHz as mtof } from '@lib/music/note';
 import { movePlayStore, outVol, type PlayKey, TEMPO } from '@lib/music/play';
 import { type Line, Transport, tableLine } from '@lib/music/transport';
 import { fmt, fmtR, minus, plain, ro } from '@lib/num/format';
-import { store, stored } from '@lib/page/store';
+import { store } from '@lib/page/store';
+import { storedOneOf } from '@lib/page/stored';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, setHtml as html, setText as txt } from '@lib/ui/dom';
@@ -499,8 +500,11 @@ function drawOut(): void {
 let P: { pc: Piece; data: PieceData; perf: Performance; h: number; b0: number; from: number } | null = null;
 const piece = $<HTMLSelectElement>('#piece');
 {
-  const v = stored('c:p-piece');
-  if (typeof v === 'string' && [...piece.options].some((o) => o.value === v)) piece.value = v;
+  const v = storedOneOf(
+    'c:p-piece',
+    [...piece.options].map((o) => o.value),
+  );
+  if (v !== undefined) piece.value = v;
 }
 /* 手持ちの MIDI ファイル: 曲の一覧の「MIDI ファイルを開く…」と、パートの一覧（1 つ選ぶ） */
 const fileBox = new MidiFileBox(piece, {

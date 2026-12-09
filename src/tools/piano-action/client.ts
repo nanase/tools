@@ -14,7 +14,8 @@ import { CONTACTS } from '@lib/cards/shared/piano-action-geom';
 import { noteName } from '@lib/music/note';
 import { outVol } from '@lib/music/play';
 import { perfNow } from '@lib/num/clock';
-import { store, stored } from '@lib/page/store';
+import { store } from '@lib/page/store';
+import { storedNumber } from '@lib/page/stored';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$, esc, setText as txt } from '@lib/ui/dom';
@@ -615,18 +616,17 @@ function strikeNote(s: Strike): void {
 }
 
 /* ---------- 鍵盤 ---------- */
-const inRange = (v: unknown, lo: number, hi: number) =>
-  typeof v === 'number' && Number.isInteger(v) && v >= lo && v <= hi;
+const inRange = (lo: number, hi: number) => (v: number) => Number.isInteger(v) && v >= lo && v <= hi;
 const c0Of = (o: number) => 12 * (o + 1);
 const KB = {
   n: NOTE0 as number,
   o: OCT.v as number,
 };
 {
-  const n = stored('kb:n'),
-    o = stored('kb:o');
-  if (inRange(n, c0Of(OCT.min), c0Of(OCT.max) + 24)) KB.n = n as number;
-  if (inRange(o, OCT.min, OCT.max)) KB.o = o as number;
+  const n = storedNumber('kb:n', inRange(c0Of(OCT.min), c0Of(OCT.max) + 24)),
+    o = storedNumber('kb:o', inRange(OCT.min, OCT.max));
+  if (n !== undefined) KB.n = n;
+  if (o !== undefined) KB.o = o;
 }
 const kb = $('#kb'),
   keys = $$<HTMLButtonElement>('.kk', kb);

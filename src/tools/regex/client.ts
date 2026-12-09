@@ -6,6 +6,7 @@
 
 import { comma } from '@lib/num/format';
 import { store, stored } from '@lib/page/store';
+import { storedString } from '@lib/page/stored';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$, esc } from '@lib/ui/dom';
@@ -34,8 +35,8 @@ initToolPage();
 type Mode = 'one' | 'cmp' | 'list';
 type Table = 'steps' | 'feat';
 const str = (k: string, d: string, max: number): string => {
-  const v = stored(k);
-  return typeof v === 'string' && v.length <= max ? v : d;
+  const v = storedString(k);
+  return v !== undefined && v.length <= max ? v : d;
 };
 
 /* ---------- 状態 ---------- */

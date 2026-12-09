@@ -11,6 +11,7 @@ import { outVol, type PlayKey } from '@lib/music/play';
 import { parseSmf } from '@lib/music/smf';
 import { epochNow } from '@lib/num/clock';
 import { store, stored } from '@lib/page/store';
+import { storedRecord } from '@lib/page/stored';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, esc, setText } from '@lib/ui/dom';
@@ -81,8 +82,8 @@ const S = {
     S.song = f;
     S.dirty = stored('dirty') === true;
   }
-  const on = stored('on') as Partial<Record<MemberId, boolean>> | undefined;
-  if (on && typeof on === 'object') for (const m of MEMBERS) S.on[m] = on[m] !== false;
+  const on = storedRecord('on');
+  if (on) for (const m of MEMBERS) S.on[m] = on[m] !== false;
   if (stored('loop') === false) S.loop = false;
   if (stored('met') === true) S.met = true;
 }
