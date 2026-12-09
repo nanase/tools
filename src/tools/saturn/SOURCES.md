@@ -72,7 +72,7 @@ bun run data:saturn-moons [置き場]
 ```
 
 - 位置: [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/) の土星中心のベクトル（ICRF）
-  - 取得日: 2026-11-01
+  - 取得日: 2026-12-09
   - 外側の 269 個は 2015-01-01 から 180 日おきの 45 時点
   - 環のすぐ外の 15 個は円軌道と正弦波を当てはめ、スクリプトが出す値を [model.ts](../../lib/planet/bodies/saturn/model.ts) の `INNER` に写す
   - ダフニスは Horizons の暦が 2018-01 までなので、それまでの位置で当てはめた
