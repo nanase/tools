@@ -3,49 +3,35 @@
  * 軌道・衛星の動き・相互食を描く
  */
 import { calToJd, jdToCal } from '@lib/astro/time';
-import { dot, len, mul, sub, unit, type Vec3 } from '@lib/astro/vec';
+import { dot, mul, sub, unit, type Vec3 } from '@lib/astro/vec';
 import { SitePicker } from '@lib/geo/site';
-import { fitContext, pixelRatio, resizeCanvas } from '@lib/gfx/canvas';
-import { epochNow, perfNow } from '@lib/num/clock';
+import { pixelRatio, resizeCanvas } from '@lib/gfx/canvas';
+import { epochNow } from '@lib/num/clock';
 import { initToolPage } from '@lib/page/tool-page';
 import { GRS_LAST, GRS_LAST_JD, grsL2, MAPS, type MapInfo, nearestMap } from '@lib/planet/bodies/jupiter/grs';
 import { GM_JUP, INNER, innerPos, JUPITER_MODEL as M, MOONS, w1, w2 } from '@lib/planet/bodies/jupiter/model';
-import { cmFromNodeOfDate, Ephem, type Geo, type PlanetState, planetState } from '@lib/planet/ephem';
-import {
-  findMutual,
-  findPhen,
-  limb,
-  type Mutual,
-  pairFlux,
-  planetShadow,
-  skyOffset,
-  sunHidden,
-  toEarth,
-} from '@lib/planet/events';
-import {
-  BAND_W,
-  bandAxisY,
-  bandRows,
-  lightCurve,
-  orbitTop,
-  season,
-  timeBand,
-  WIG,
-  wiggle,
-  wiggleTime,
-} from '@lib/planet/figs';
-import { type MoonTable, tablePos } from '@lib/planet/moons';
+import { cmFromNodeOfDate, Ephem, type Geo, planetState } from '@lib/planet/ephem';
+import { findMutual, findPhen, type Mutual, pairFlux, skyOffset, toEarth } from '@lib/planet/events';
+import { lightCurve, orbitTop, season } from '@lib/planet/figs';
+import { AllMoons } from '@lib/planet/page/all-moons';
+import { TimeBand } from '@lib/planet/page/band';
+import { clockPicker, PageClock } from '@lib/planet/page/clock';
+import { dms, idle, type LocalTime, minus, p2, txt, wrap, wrap180 } from '@lib/planet/page/format';
+import { bindKeys, opposition, showKeys } from '@lib/planet/page/keys';
+import { initPlanetFullscreen, MainView, shadowLabels } from '@lib/planet/page/main-view';
+import { moonLooks, moonState } from '@lib/planet/page/moon-state';
+import { Nights, visibleAt } from '@lib/planet/page/night';
+import { OrbitTop } from '@lib/planet/page/orbit-top';
+import { bindSeason } from '@lib/planet/page/season';
+import { MoonWiggle } from '@lib/planet/page/wiggle';
 import { PlanetRenderer } from '@lib/planet/render';
-import { altFast, SUN_DARK, SUN_SET, sunAlt } from '@lib/planet/sky';
-import { edgeDir, facing, type MoonLook, type Orient, planetUniforms, screenOf, shadowPoint } from '@lib/planet/view';
+import { altFast, SUN_SET, sunAlt } from '@lib/planet/sky';
+import { edgeDir, type Orient, planetUniforms, screenOf } from '@lib/planet/view';
 import { Choice } from '@lib/ui/choice';
-import { DatePicker } from '@lib/ui/date-picker';
-import { dateTimeToJd, secOfDay, toDateTime } from '@lib/ui/date-picker-core';
-import { $, esc, setText } from '@lib/ui/dom';
-import { initFullscreen } from '@lib/ui/fullscreen';
+import { secOfDay } from '@lib/ui/date-picker-core';
+import { $, esc } from '@lib/ui/dom';
 import { store } from '@lib/ui/store';
 import { storedNumber } from '@lib/ui/stored';
-import { PanZoom } from '@lib/ui/zoom';
 
 const BASE = import.meta.env.BASE_URL;
 const D = Math.PI / 180;
@@ -59,30 +45,25 @@ const ORBITS = [421800, 671100, 1070400, 1882700].map((a) => a / M.re);
 const MINN: Vec3 = [0.999, 0.95, 0.85];
 const GAIN = 1.25;
 
-const p2 = (n: number) => String(n).padStart(2, '0');
-const txt = (id: string, s: string) => setText(document.querySelector(id), s);
-const minus = (s: string) => s.replace(/-/g, '−');
 const nowJd = () => epochNow() / 86400000 + 2440587.5;
-const wrap = (v: number) => ((v % 360) + 360) % 360;
-const wrap180 = (v: number) => wrap(v + 180) - 180;
 
 /* ---------- 表示の設定 ---------- */
-const or$ = new Choice<Orient>($('#p-or'), () => later(true));
-const nm$ = new Choice<'on' | 'off'>($('#p-nm'), () => later());
-const sh$ = new Choice<'on' | 'off'>($('#p-sh'), () => later());
-const map$ = new Choice<'near' | 'latest'>($('#p-map'), () => later(true));
+const or$ = new Choice<Orient>($('#p-or'), () => clock.later(true));
+const nm$ = new Choice<'on' | 'off'>($('#p-nm'), () => clock.later());
+const sh$ = new Choice<'on' | 'off'>($('#p-sh'), () => clock.later());
+const map$ = new Choice<'near' | 'latest'>($('#p-map'), () => clock.later(true));
 const tz$ = new Choice<'jst' | 'ut'>($('#p-tz'), () => {
   resetNight();
-  later(true);
+  clock.later(true);
 });
 const sp$ = new Choice($('#p-sp'));
 const wr$ = new Choice<'1' | '3' | '8'>($('#p-wr'), () => {
-  wigKey = '';
-  later(true);
+  moves.reset();
+  clock.later(true);
 });
 const mk$ = new Choice<'all' | 'occ' | 'ecl'>($('#p-mk'), () => {
   seaKey = '';
-  later(true);
+  clock.later(true);
 });
 initToolPage();
 
@@ -110,11 +91,7 @@ const nightStart = (jd: number) => {
   const d = dayStart(jd);
   return jd - d < 0.5 ? d - 0.5 : d + 0.5;
 };
-const dms = (as: number) => {
-  const m = Math.floor(as / 60);
-  const s = Math.round(as - m * 60);
-  return s === 60 ? `${m + 1}′00″` : `${m}′${p2(s)}″`;
-};
+const time: LocalTime = { tzh, local, hm, md, dateStr, dayStart };
 
 /* ---------- 観測地 ---------- */
 const picker = new SitePicker(
@@ -122,36 +99,17 @@ const picker = new SitePicker(
   () => {
     txt('#hd-jup', `${picker.place.name}から見た木星`);
     resetNight();
-    later(true);
+    clock.later(true);
   },
-  (o) => `高度 ${minus(planetState(M, jd, o).alt.toFixed(0))}°`,
+  (o) => `高度 ${minus(planetState(M, clock.jd, o).alt.toFixed(0))}°`,
 );
 const obs = () => picker.obs;
+/** 観測地と時刻帯（変わったら夜ごとの計算をやり直す） */
+const siteKey = () => `${picker.place.lat}|${picker.place.lon}|${tz$.value}`;
 
 /* ---------- 状態 ---------- */
-let jd = nowJd();
-let st: PlanetState = planetState(M, jd, obs());
-let raf = 0;
-let full = true;
-function later(all = false): void {
-  if (all) full = true;
-  if (!raf) raf = requestAnimationFrame(frame);
-}
-let live = true;
-function setJd(v: number, keepLive = false): void {
-  jd = v;
-  if (!keepLive) setLive(false);
-  later(true);
-}
-function setLive(on: boolean): void {
-  live = on;
-  $('#nowbtn').setAttribute('aria-pressed', String(on));
-  $('#nowLed').classList.toggle('on', on);
-}
-setInterval(() => {
-  if (document.hidden) return;
-  if (live && !playing) setJd(nowJd(), true);
-}, 1000);
+const clock = new PageClock({ now: nowJd, speed: () => Number(sp$.value), draw: frame });
+let st = planetState(M, clock.jd, obs());
 
 /* ---------- 大赤斑 ---------- */
 /** System II の自転の速さ [°/日] */
@@ -214,7 +172,7 @@ let mapOn: MapInfo | null = null;
 let mapWant = '';
 const mapBusy = $('#v-busy');
 function wantMap(): MapInfo {
-  return map$.value === 'latest' ? MAPS[MAPS.length - 1] : nearestMap(jd);
+  return map$.value === 'latest' ? MAPS[MAPS.length - 1] : nearestMap(clock.jd);
 }
 function loadMap(m: MapInfo): void {
   if (!renderer || mapWant === m.file) return;
@@ -224,7 +182,7 @@ function loadMap(m: MapInfo): void {
     .load(`${BASE}jupiter/${m.file}.webp`)
     .then(() => {
       if (mapWant === m.file) mapOn = m;
-      later(true);
+      clock.later(true);
     })
     .catch(() => {
       mapWant = '';
@@ -239,91 +197,34 @@ function loadMap(m: MapInfo): void {
 }
 
 /* ---------- 望遠の図 ---------- */
-const view = $('#pview');
-const canvas = $<HTMLCanvasElement>('#pc');
-interface Lay {
-  W: number;
-  H: number;
-  rad: number;
-  cx: number;
-  cy: number;
-}
-const baseRad = (W: number, H: number) => 0.4 * Math.min(H, W / 1.6);
-const pz = new PanZoom(canvas, {
-  min: 0.4,
-  max: 12,
-  onChange: () => {
-    $('#vreset').hidden = !pz.moved;
-    txt('#vzoom', `×${pz.z.toFixed(pz.z < 2 ? 2 : 1)}`);
-    later();
-  },
-});
-function layout(): Lay {
-  const W = view.clientWidth,
-    H = view.clientHeight;
-  return { W, H, rad: baseRad(W, H) * pz.z, cx: W / 2 + pz.x, cy: H / 2 + pz.y };
-}
-$('#vin').addEventListener('click', () => pz.zoomCenter(1.5));
-$('#vout').addEventListener('click', () => pz.zoomCenter(1 / 1.5));
-$('#vreset').addEventListener('click', () => pz.reset());
-
-/** 衛星の状態（木星の前・木星の裏・影が木星に・木星の影の中） */
-function moonState(g: Geo, k: number) {
-  const m = g.moons[k];
-  const [o, fo] = limb(g, M.re, M.rp, m, toEarth(g));
-  const [s, fs] = limb(g, M.re, M.rp, m, g.s);
-  return { tr: o < 0 && fo, oc: o < 0 && !fo, sh: s < 0 && fs, ec: s < 0 && !fs };
-}
-
-/** 衛星の明るさ: 木星の影と、ほかの衛星の影（中心で見積もる） */
-function moonLooks(g: Geo): MoonLook[] {
-  const ts = 695700 / (g.r * 149597870.7);
-  return MOONS.map((m, k) => {
-    let lit = 1 - planetShadow(g, M.re, M.rp, k);
-    for (let i = 0; i < MOONS.length; i++) {
-      if (i === k) continue;
-      const d = sub(g.moons[i], g.moons[k]);
-      const L = dot(d, g.s);
-      if (L <= 0) continue;
-      const perp = len(sub(d, [L * g.s[0], L * g.s[1], L * g.s[2]]));
-      lit *= 1 - sunHidden(ts, RADII[i] / L, perp / L);
-    }
-    return { r: m.r, rgb: m.rgb, lit };
-  });
-}
+const main = new MainView(
+  (W, H) => 0.4 * Math.min(H, W / 1.6),
+  () => clock.later(),
+);
 
 /** 地図を回す角 [rad]: 大赤斑が予報の System II の経度に来るようにする */
 function mapShift(): number {
   if (!mapOn) return 0;
   const [, ii, iii] = cmNow();
-  const l3 = grsAt(jd) + (iii - ii);
+  const l3 = grsAt(clock.jd) + (iii - ii);
   return wrap180(l3 - mapOn.grsL3) * D;
 }
 
 function drawMain(): void {
   if (!renderer) return;
   renderer.fit();
-  const L = layout();
-  const dpr = canvas.width / Math.max(1, L.W);
+  const L = main.layout();
+  const dpr = main.canvas.width / Math.max(1, L.W);
   const mode = or$.value;
   const g = st.geo;
-  const looks = moonLooks(g);
+  const looks = moonLooks(M, MOONS, g);
   const u = planetUniforms(M, st, mode, looks, {
     shift: mapShift(),
     minn: MINN,
     gain: GAIN,
     shadows: sh$.value === 'on',
   });
-  renderer.clear();
-  renderer.draw(u, {
-    x: 0,
-    y: 0,
-    w: canvas.width,
-    h: canvas.height,
-    cx: L.cx * dpr,
-    cy: (L.H - L.cy) * dpr,
-    rad: L.rad * dpr,
-  });
+  main.paint(renderer, L, dpr, u);
   /* 名前と影 */
   const h: string[] = [];
   const rs = st.diam / 2;
@@ -334,7 +235,7 @@ function drawMain(): void {
       const [sx, sy, sz] = screenOf(M, st, mode, g.moons[k]);
       const px = L.cx + sx * L.rad,
         py = L.cy - sy * L.rad;
-      const ms = moonState(g, k);
+      const ms = moonState(M, g, k);
       const inBody = Math.hypot(sx, sy * (M.re / M.rp)) < 1;
       const note = ms.tr ? '木星の前' : ms.oc ? '木星の裏' : ms.ec ? '木星の影の中' : '';
       if (px >= 0 && px <= L.W && py >= 0 && py <= L.H) {
@@ -361,18 +262,7 @@ function drawMain(): void {
         );
       }
     });
-    if (sh$.value === 'on')
-      MOONS.forEach((m, k) => {
-        const p = shadowPoint(M, st, k);
-        if (!p || !facing(st, p)) return;
-        const [sx, sy] = screenOf(M, st, mode, p);
-        const px = L.cx + sx * L.rad,
-          py = L.cy - sy * L.rad;
-        if (px < 0 || px > L.W || py < 0 || py > L.H) return;
-        h.push(
-          `<span class="pn-sl pn-sh" style="left:${px.toFixed(1)}px;top:${(py + (m.r / M.re) * L.rad + 4).toFixed(1)}px">${esc(m.name)}の影</span>`,
-        );
-      });
+    if (sh$.value === 'on') h.push(...shadowLabels(M, st, mode, L, MOONS));
   }
   h.push(...innerMarks(or$.value, L.cx, L.cy, L.rad, L.W, L.H, nm$.value === 'on' && L.W >= 640));
   $('#labs').innerHTML = h.join('');
@@ -412,7 +302,7 @@ function bottomNote(): string {
   const parts: string[] = [];
   if (st.alt < 0) parts.push(`地平線の下 ${minus(st.alt.toFixed(1))}°`);
   const [, ii] = cmNow();
-  const dl = wrap180(grsAt(jd) - ii);
+  const dl = wrap180(grsAt(clock.jd) - ii);
   parts.push(Math.abs(dl) < 90 ? `大赤斑 ${dl > 0 ? '西' : '東'} ${Math.abs(dl).toFixed(0)}°` : '大赤斑 裏側');
   if (mapOn) parts.push(`模様 ${mapOn.label}`);
   return parts.join(' · ');
@@ -443,7 +333,7 @@ function drawStrip(): void {
   if (renderer) {
     const n = Math.max(8, Math.round(rad * 2.4 * dpr));
     if (icon.width !== n) icon.width = icon.height = n;
-    const u = planetUniforms(M, st, mode, moonLooks(g), {
+    const u = planetUniforms(M, st, mode, moonLooks(M, MOONS, g), {
       shift: mapShift(),
       minn: MINN,
       gain: GAIN,
@@ -461,7 +351,7 @@ function drawStrip(): void {
     const [sx, sy] = screenOf(M, st, mode, g.moons[i]);
     const px = W / 2 + sx * k,
       py = H / 2 - sy * k;
-    const ms = moonState(g, i);
+    const ms = moonState(M, g, i);
     const inBody = Math.hypot(sx, sy) < 1.05;
     if (!inBody)
       h.push(
@@ -490,11 +380,11 @@ function drawStrip(): void {
 
 /* ---------- 数値 ---------- */
 function drawNumbers(): void {
-  const c = local(jd);
+  const c = local(clock.jd);
   const s = secOfDay(c.hour);
   txt('#clk', `${p2(Math.floor(s / 3600))}:${p2(Math.floor((s % 3600) / 60))}:${p2(s % 60)}`);
   txt('#clkz', tzName());
-  txt('#o-date', dateStr(jd));
+  txt('#o-date', dateStr(clock.jd));
   txt('#o-diam', `${st.diam.toFixed(1)}″`);
   txt('#o-mag', minus(st.mag.toFixed(2)));
   const [i, ii, iii] = cmNow();
@@ -502,40 +392,25 @@ function drawNumbers(): void {
   txt('#o-altaz', `${minus(st.alt.toFixed(1))}° · ${st.az.toFixed(1)}°`);
   datePicker.sync();
 }
-const datePicker = new DatePicker($('#dp'), {
-  get: () => toDateTime(local(jd)),
-  set: (v) => setJd(dateTimeToJd(v, tzh())),
-  today: () => local(nowJd()),
-});
+const datePicker = clockPicker(clock, local, tzh);
 
 /* ---------- 夜 ---------- */
-interface Night {
-  key: string;
-  n0: number;
-}
-let night: Night | null = null;
+const nights = new Nights({
+  jd: () => clock.jd,
+  nightStart,
+  key: () => `${siteKey()}|${grsOff}`,
+  onNew: (n0) => {
+    stripR = stripRange(n0);
+  },
+});
 function resetNight(): void {
-  night = null;
-  span = null;
-  wigKey = '';
+  nights.reset();
+  band.reset();
+  moves.reset();
   seaKey = '';
   keyKey = '';
-  topKey = '';
+  top.reset();
   mutCache.clear();
-}
-
-function visibleAt(t: number, o = obs()): boolean {
-  return sunAlt(t, o) < SUN_SET && altFast(E, t, o) > 5;
-}
-
-function ensureNight(): Night {
-  const n0 = nightStart(jd);
-  const key = `${n0}|${picker.place.lat}|${picker.place.lon}|${tz$.value}|${grsOff}`;
-  if (!night || night.key !== key) {
-    night = { key, n0 };
-    stripR = stripRange(n0);
-  }
-  return night;
 }
 
 /** 衛星の並びの片側の広さ: その夜の 12 時間の衛星の離れの最大の 1.15 倍（赤道半径） */
@@ -549,138 +424,14 @@ function stripRange(n0: number): number {
 }
 
 /* ---------- 時刻の帯 ---------- */
-const band = $<SVGSVGElement>('#band');
-/** 帯の中身は今の時刻の前後 1.6 日を先に作り、横に動かす。今の時刻が 0.9 日離れたら作り直す */
-interface Span {
-  key: string;
-  anchor: number;
-}
-let span: Span | null = null;
-const HALF = 1.6;
-/** 帯の座標の幅（24 時間）。スマホでは実際の幅にして、文字を読める大きさに保つ */
-let bandW = BAND_W;
-
-/** 真の区間をつなぐ */
-function runs(ts: number[], ok: boolean[]): [number, number][] {
-  const out: [number, number][] = [];
-  let a: number | null = null;
-  ok.forEach((v, i) => {
-    if (v && a === null) a = ts[i];
-    if (!v && a !== null) {
-      out.push([a, ts[i]]);
-      a = null;
-    }
-  });
-  if (a !== null) out.push([a, ts[ts.length - 1]]);
-  return out;
-}
-
-function buildBand(anchor: number): void {
-  const o = obs();
-  const t0 = anchor - HALF,
-    t1 = anchor + HALF;
-  const ts: number[] = [];
-  const sun: number[] = [];
-  const alt: number[] = [];
-  for (let t = t0; t <= t1 + 1e-9; t += 1 / 144) {
-    ts.push(t);
-    sun.push(sunAlt(t, o));
-    alt.push(altFast(E, t, o));
-  }
-  const ticks: { t: number; label: string }[] = [];
-  const every = bandW < 600 ? 4 : 2;
-  const first = Math.ceil((t0 + tzh() / 24) * 24) / 24 - tzh() / 24;
-  for (let t = first; t <= t1; t += 1 / 24) {
-    const hr = Math.round(local(t).hour) % 24;
-    if (hr % every === 0) ticks.push({ t, label: hr === 0 ? md(t + 0.01) : `${hr}:00` });
-  }
-  const rows = NAMES.length + 1;
-  const ay = bandAxisY(rows);
-  band.setAttribute('viewBox', `0 -24 ${bandW} ${ay + 48}`);
-  band.innerHTML =
-    `<defs><clipPath id="bclip"><rect x="0" y="-24" width="${bandW}" height="${ay + 48}"></rect></clipPath></defs>` +
-    `<g clip-path="url(#bclip)"><g id="bscroll">${timeBand({
-      anchor,
-      t0,
-      t1,
-      rows: NAMES,
-      phen: findPhen(E, t0, t1, 5 / 1440),
-      grs: grsTransits(t0 - 0.11, t1 + 0.11).map(grsPass),
-      dark: runs(
-        ts,
-        ts.map((_, i) => alt[i] <= 0 || sun[i] >= SUN_SET),
-      ),
-      twi: runs(
-        ts,
-        ts.map((_, i) => sun[i] < SUN_SET && sun[i] >= SUN_DARK),
-      ),
-      ticks,
-      w: bandW,
-    })}</g></g>` +
-    bandRows(NAMES, true) +
-    `<path class="pn-cur" id="bcur" d="M${bandW / 2} 2V${ay}"></path><rect class="pn-tag" id="btag" y="-22" height="19" rx="3"></rect><text class="pn-tagt" id="btagt" x="${bandW / 2}" y="-8"></text>`;
-}
-
-function drawBand(): void {
-  const cw = Math.round(band.clientWidth);
-  bandW = cw > 0 && cw < 600 ? cw : BAND_W;
-  const key = `${picker.place.lat}|${picker.place.lon}|${tz$.value}|${grsOff}|${bandW}`;
-  if (!span || span.key !== key || Math.abs(jd - span.anchor) > 0.9) {
-    span = { key, anchor: Math.round(jd * 4) / 4 };
-    buildBand(span.anchor);
-  }
-  $('#bscroll').setAttribute('transform', `translate(${(bandW / 2 - (jd - span.anchor) * bandW).toFixed(2)} 0)`);
-  const t = live ? `現在 ${md(jd)} ${hm(jd)}` : `${md(jd)} ${hm(jd)}`;
-  const tw = [...t].reduce((w, c) => w + (c.charCodeAt(0) > 0xff ? 11.5 : 6.7), 14);
-  const tag = $('#btag');
-  tag.setAttribute('x', (bandW / 2 - tw / 2).toFixed(1));
-  tag.setAttribute('width', tw.toFixed(1));
-  $('#btagt').textContent = t;
-  tag.classList.toggle('pn-on', live);
-  $('#bcur').classList.toggle('pn-on', live);
-  band.setAttribute('aria-valuetext', `${dateStr(jd)} ${hm(jd)}`);
-}
-/* つかんで流す: 左へ動かすと時刻が進む。動かさずに離すと、押した所の時刻へ移る */
-let bandDrag: { x: number; jd: number; moved: boolean } | null = null;
-const bandX = (e: PointerEvent) => {
-  const r = band.getBoundingClientRect();
-  return ((e.clientX - r.left) / r.width) * bandW;
-};
-band.addEventListener('pointerdown', (e) => {
-  band.setPointerCapture(e.pointerId);
-  bandDrag = { x: bandX(e), jd, moved: false };
-  if (playing) stop();
-});
-band.addEventListener('pointermove', (e) => {
-  if (!bandDrag) return;
-  const dx = bandX(e) - bandDrag.x;
-  if (!bandDrag.moved && Math.abs(dx) < 4) return;
-  bandDrag.moved = true;
-  band.classList.add('drag');
-  setJd(bandDrag.jd - dx / bandW);
-});
-const bandEnd = (e: PointerEvent) => {
-  if (bandDrag && !bandDrag.moved && e.type === 'pointerup') setJd(jd + (bandX(e) - bandW / 2) / bandW);
-  bandDrag = null;
-  band.classList.remove('drag');
-};
-band.addEventListener('pointerup', bandEnd);
-band.addEventListener('pointercancel', bandEnd);
-band.addEventListener('keydown', (e) => {
-  const k = e.key;
-  const d =
-    k === 'ArrowRight'
-      ? 1 / 144
-      : k === 'ArrowLeft'
-        ? -1 / 144
-        : k === 'PageUp'
-          ? 1 / 24
-          : k === 'PageDown'
-            ? -1 / 24
-            : 0;
-  if (!d) return;
-  e.preventDefault();
-  setJd(jd + d);
+const band = new TimeBand({
+  E,
+  clock,
+  time,
+  obs,
+  names: NAMES,
+  key: () => `${siteKey()}|${grsOff}`,
+  grs: (t0, t1) => grsTransits(t0 - 0.11, t1 + 0.11).map(grsPass),
 });
 
 /* ---------- 主な日時 ---------- */
@@ -690,15 +441,15 @@ let nextMut: number | null | undefined;
 let nextOpp: number | undefined;
 let keyJob = 0;
 function drawKeys(): void {
-  const n = ensureNight();
+  const n = nights.get();
   const key = `${n.key}`;
   /* 再生中は探さず、止めたときに探す */
-  if (keyKey !== key && !playing) {
+  if (keyKey !== key && !clock.playing) {
     keyKey = key;
     nextTwo = undefined;
     nextMut = undefined;
     const job = ++keyJob;
-    void searchKeys(n, job);
+    void searchKeys(n.n0, job);
   }
   const ch: string[] = [];
   const chip = (t: number | null | undefined, label: string, long = false) => {
@@ -715,24 +466,18 @@ function drawKeys(): void {
     ch.push(
       `<button type="button" class="chip" data-j="${nextOpp}">衝 <small>${local(nextOpp).year}/${md(nextOpp)}</small></button>`,
     );
-  const html = ch.join('');
-  const el = $('#keys');
-  if (el.dataset.h !== html) {
-    el.innerHTML = html;
-    el.dataset.h = html;
-  }
+  showKeys(ch.join(''));
 }
-const idle = () => new Promise<void>((r) => setTimeout(r, 0));
-/** 次の「影が 2 つ」（見える時間）と次の相互食（見える時間）、次の衝を、少しずつ探す */
-async function searchKeys(n: Night, job: number): Promise<void> {
-  const from = jd;
+/** 次の「影が 2 つ」（見える時間）と次の相互食（見える時間）、次の衝を、少しずつ探す。n0 はその夜の始まり */
+async function searchKeys(n0: number, job: number): Promise<void> {
+  const from = clock.jd;
   const o = obs();
-  if (!nextOpp || nextOpp < from || nextOpp - from > 410) nextOpp = opposition(from);
+  if (!nextOpp || nextOpp < from || nextOpp - from > 410) nextOpp = opposition(E, from);
   /* 影が 2 つ: 夜ごとに影の区間を探し、重なりの始まりが見える時間にあるもの */
   let found: number | null = null;
   for (let k = 0; k < 120 && found === null; k++) {
     if (job !== keyJob) return;
-    const a = n.n0 + k,
+    const a = n0 + k,
       b = a + 1;
     const ph = findPhen(E, a, b, 6 / 1440).filter((p) => p.kind === 'SH');
     for (const x of ph)
@@ -741,7 +486,7 @@ async function searchKeys(n: Night, job: number): Promise<void> {
         const s = y.t0;
         const e2 = Math.min(x.t1, y.t1);
         for (let t = s; t <= e2; t += 1 / 288)
-          if (t > from && visibleAt(t, o) && (found === null || t < found)) {
+          if (t > from && visibleAt(E, t, o) && (found === null || t < found)) {
             found = t;
             break;
           }
@@ -750,376 +495,78 @@ async function searchKeys(n: Night, job: number): Promise<void> {
   }
   if (job !== keyJob) return;
   nextTwo = found;
-  later();
+  clock.later();
   /* 相互食: 月ごとに探す（相互食の季節の図と同じ結果を使う） */
   let mf: number | null = null;
   for (let k = 0; k < 4 && mf === null; k++) {
     const ev = await mutualMonth(monthStart(from, k));
     if (job !== keyJob) return;
-    const v = ev.find((x) => x.tm > from && visibleAt(x.tm, o));
+    const v = ev.find((x) => x.tm > from && visibleAt(E, x.tm, o));
     if (v) mf = v.tm;
   }
   nextMut = mf;
-  later();
+  clock.later();
 }
-/** jd より後の衝（地心の離角が 180°） */
-function opposition(from: number): number {
-  const f = (t: number) => wrap180(E.slow(t).elong - 180);
-  let a = from,
-    fa = f(a);
-  for (let k = 0; k < 420; k += 2) {
-    const b = from + k + 2,
-      fb = f(b);
-    if (fa < 0 !== fb < 0 && Math.abs(fb - fa) < 30) {
-      let lo = a,
-        hi = b;
-      for (let i = 0; i < 30; i++) {
-        const m = (lo + hi) / 2;
-        if (f(m) < 0 === fa < 0) lo = m;
-        else hi = m;
-      }
-      return (lo + hi) / 2;
-    }
-    a = b;
-    fa = fb;
-  }
-  return from + 400;
-}
-$('#nowbtn').addEventListener('click', () => {
-  if (playing) stop();
-  setJd(nowJd(), true);
-  setLive(true);
-});
-$('#keys').addEventListener('click', (e) => {
-  const b = (e.target as Element).closest<HTMLElement>('.chip');
-  if (!b) return;
-  if (b.dataset.j) setJd(Number(b.dataset.j));
-});
-$('#tstep').addEventListener('click', (e) => {
-  const b = (e.target as Element).closest<HTMLElement>('button[data-s]');
-  if (b) setJd(jd + Number(b.dataset.s) / 86400);
-});
-
-/* ---------- 再生 ---------- */
-let playing = false;
-let last = 0;
-function stop(): void {
-  playing = false;
-  $('#play').setAttribute('aria-pressed', 'false');
-  later(true);
-}
-$('#play').addEventListener('click', () => {
-  if (playing) return stop();
-  setLive(false);
-  playing = true;
-  last = perfNow();
-  $('#play').setAttribute('aria-pressed', 'true');
-  later();
-});
+bindKeys(clock);
 
 /* ---------- すべての衛星 ---------- */
-const aview = $('#aview');
-const acv = $<HTMLCanvasElement>('#ac');
-/** 群の色（黒い地の上で見分けられる明るさ） */
-const GC = ['#ee8458', '#e8b52e', '#6cc37d', '#a9b6c0', '#5fb3e0', '#b394e0', '#e07aa8'];
-let table: MoonTable | null = null;
-let tableLoading = false;
-let aVisible = false;
-/** 押した・乗せた衛星の名前 */
-let aSel = '';
-interface Dot {
-  name: string;
-  g: number;
-  d: number;
-  x: number;
-  y: number;
-  sep: number;
-}
-let aDots: Dot[] = [];
-const az = new PanZoom(acv, {
-  min: 0.6,
-  max: 120,
-  onChange: () => {
-    $('#areset').hidden = !az.moved;
-    txt('#azoom', `×${az.z.toFixed(az.z < 10 ? 2 : 0)}`);
-    drawAll();
-  },
-  onTap: (x, y) => pickDot(x, y),
-});
-$('#ain').addEventListener('click', () => az.zoomCenter(1.6));
-$('#aout').addEventListener('click', () => az.zoomCenter(1 / 1.6));
-$('#areset').addEventListener('click', () => az.reset());
-function pickDot(x: number, y: number): void {
-  let best = 16;
-  let hit = '';
-  for (const d of aDots) {
-    const v = Math.hypot(d.x - x, d.y - y);
-    if (v < best) {
-      best = v;
-      hit = d.name;
-    }
-  }
-  aSel = hit;
-  drawAll();
-}
-acv.addEventListener('pointermove', (e) => {
-  if (e.buttons || e.pointerType !== 'mouse') return;
-  const r = acv.getBoundingClientRect();
-  pickDot(e.clientX - r.left, e.clientY - r.top);
-});
-new IntersectionObserver(
-  (es) => {
-    aVisible = es.some((x) => x.isIntersecting);
-    if (aVisible) {
-      void loadTable();
-      drawAll();
-    }
-  },
-  { rootMargin: '300px' },
-).observe(aview);
-async function loadTable(): Promise<void> {
-  if (table || tableLoading) return;
-  tableLoading = true;
-  try {
-    table = (await (await fetch(`${BASE}jupiter/moons.json`)).json()) as MoonTable;
-    drawKey();
-    drawAll();
-  } catch {
-    tableLoading = false;
-  }
-}
-function drawKey(): void {
-  if (!table) return;
-  $('#akey').innerHTML = table.groups
-    .map((nm, g) => `<span><i class="pn-gd" style="background:${GC[g]}"></i>${esc(nm)}</span>`)
-    .join('');
-  txt('#all-aux', `${table.moons.length + INNER.length + MOONS.length} 個`);
-}
-/** 目盛りの環の間隔 [″] の候補 */
-const RINGS = [3600, 1800, 600, 300, 120, 60, 30, 10];
-function ringLabel(as: number): string {
-  return as >= 3600 ? `${as / 3600}°` : as >= 60 ? `${as / 60}′` : `${as}″`;
-}
-function drawAll(): void {
-  if (!aVisible) return;
-  const W = aview.clientWidth,
-    H = aview.clientHeight;
-  const dpr = pixelRatio(2);
-  const c = fitContext(acv, W, H, dpr);
-  if (!c) return;
-  c.fillStyle = '#000';
-  c.fillRect(0, 0, W, H);
-  const g = st.geo;
-  const mode = or$.value;
+const all = new AllMoons({
+  M,
+  moons: MOONS,
+  inner: INNER,
+  innerPos,
+  table: `${BASE}jupiter/moons.json`,
+  gm: GM_JUP,
+  colors: ['#ee8458', '#e8b52e', '#6cc37d', '#a9b6c0', '#5fb3e0', '#b394e0', '#e07aa8'],
+  body: '#c9a77c',
   /* 既定は木星から 3300 万 km までが窓の高さに入る大きさ */
-  const pxRe = ((H / 2 / 33e6) * M.re * az.z) as number;
-  const cx = W / 2 + az.x,
-    cy = H / 2 + az.y;
-  const rs = st.diam / 2;
-  /* 目盛りの環 */
-  const ppa = pxRe / rs;
-  const step = RINGS.filter((a) => a * ppa >= 70).pop() ?? RINGS[0];
-  c.strokeStyle = '#2b3237';
-  c.fillStyle = '#6d777e';
-  c.lineWidth = 1;
-  c.font = '500 10.5px "Fira Mono", monospace';
-  c.textAlign = 'left';
-  const far = Math.hypot(Math.max(cx, W - cx), Math.max(cy, H - cy));
-  for (let k = 1; k * step * ppa < far && k < 60; k++) {
-    const r = k * step * ppa;
-    c.beginPath();
-    c.arc(cx, cy, r, 0, 2 * Math.PI);
-    c.stroke();
-    c.fillText(ringLabel(k * step), cx + 4, cy - r - 3);
-  }
-  /* 衛星の位置 */
-  const dots: Dot[] = [];
-  const put = (name: string, gr: number, d: number, v: Vec3) => {
-    const [sx, sy, sz] = screenOf(M, st, mode, v);
-    if (sz > 0 && Math.hypot(sx, sy * (M.re / M.rp)) < 1) return;
-    dots.push({ name, g: gr, d, x: cx + sx * pxRe, y: cy - sy * pxRe, sep: Math.hypot(sx, sy) * rs });
-  };
-  MOONS.forEach((m, k) => {
-    put(m.name, 1, 2 * m.r, g.moons[k]);
-  });
-  const tl = g.jdTT - g.lt;
-  INNER.forEach(([nm, d], k) => {
-    put(nm, 0, d, mul(g.M, innerPos(k, tl)));
-  });
-  let outside = false;
-  if (table) {
-    table.moons.forEach((m, k) => {
-      const p = table && tablePos(table, k, tl, GM_JUP);
-      if (p) put(m.n, m.g, m.d, mul(g.M, p));
-      else outside = true;
-    });
-  }
-  aDots = dots;
-  const m = $('#a-msg');
-  m.hidden = !outside;
-  if (outside) m.textContent = '外側の衛星は 2015〜2036 年だけ表示します';
-  /* 木星 */
-  c.fillStyle = '#c9a77c';
-  c.beginPath();
-  c.arc(cx, cy, Math.max(3, pxRe), 0, 2 * Math.PI);
-  c.fill();
-  /* 大きな衛星が上に来るよう、小さなものから描く */
-  const order = [...dots].sort((a, b) => a.d - b.d);
-  for (const d of order) {
-    if (d.x < -6 || d.x > W + 6 || d.y < -6 || d.y > H + 6) continue;
-    c.fillStyle = GC[d.g];
-    c.beginPath();
-    c.arc(d.x, d.y, d.d > 1000 ? 3.4 : d.d > 20 ? 2.6 : 1.9, 0, 2 * Math.PI);
-    c.fill();
-  }
-  /* 名前: 大きな衛星から置き、重なるものは出さない（拡大すると出る）。仮符号は拡大したときだけ。選んだ衛星はいつも出す */
-  const sel = dots.find((d) => d.name === aSel);
-  const boxes: [number, number, number, number][] = [
-    [cx - Math.max(3, pxRe), cy - Math.max(3, pxRe), cx + Math.max(3, pxRe), cy + Math.max(3, pxRe)],
-  ];
-  c.font = '500 11px system-ui, sans-serif';
-  c.textBaseline = 'middle';
-  const pad = W < 640 ? 6 : 0;
-  const label = (d: Dot, force: boolean) => {
-    const w = c.measureText(d.name).width;
-    const x0 = d.x + 6,
-      x1 = x0 + w,
-      y0 = d.y - 7,
-      y1 = d.y + 7;
-    if (x1 < 0 || x0 > W || y1 < 0 || y0 > H) return;
-    if (!force && boxes.some((b) => x0 - pad < b[2] && x1 + pad > b[0] && y0 - pad < b[3] && y1 + pad > b[1])) return;
-    boxes.push([x0, y0, x1, y1]);
-    c.fillStyle = force ? '#fff' : GC[d.g];
-    c.fillText(d.name, x0, d.y);
-  };
-  if (sel) {
-    c.strokeStyle = '#fff';
-    c.beginPath();
-    c.arc(sel.x, sel.y, 6, 0, 2 * Math.PI);
-    c.stroke();
-    label(sel, true);
-  }
-  if (nm$.value === 'on')
-    for (const d of [...dots].sort((a, b) => b.d - a.d))
-      if (d !== sel && (az.z >= 3 || !d.name.startsWith('S/'))) label(d, false);
-  c.textBaseline = 'alphabetic';
-  txt(
-    '#a-info',
-    sel
-      ? `${sel.name} · ${table?.groups[sel.g] ?? ''} · ${sel.sep >= 3600 ? `${(sel.sep / 3600).toFixed(2)}°` : dms(sel.sep)}`
-      : '',
-  );
-}
+  reach: 33e6,
+  state: () => st,
+  orient: () => or$.value,
+  names: () => nm$.value === 'on',
+});
 
 /* ---------- 北から見た軌道 ---------- */
-let topKey = '';
-function drawTop(): void {
-  const g = st.geo;
-  const key = `${Math.round(jd * 1440)}`;
-  if (key === topKey) return;
-  topKey = key;
-  const z = g.z;
-  const te = toEarth(g);
-  const ee = unit(sub(te, [dot(te, z) * z[0], dot(te, z) * z[1], dot(te, z) * z[2]]));
-  const ex: Vec3 = [z[1] * ee[2] - z[2] * ee[1], z[2] * ee[0] - z[0] * ee[2], z[0] * ee[1] - z[1] * ee[0]];
-  const p2d = (v: Vec3): [number, number] => [dot(v, ex), dot(v, ee)];
-  const s = p2d(g.s);
-  const sl = Math.hypot(...s);
-  $('#top').innerHTML = orbitTop({
-    moons: g.moons.map((m) => {
-      const [x, y] = p2d(m);
-      return [x / M.re, y / M.re];
+const top = new OrbitTop(
+  () => clock.jd,
+  (g, p2d, sun) =>
+    orbitTop({
+      moons: g.moons.map((m) => {
+        const [x, y] = p2d(m);
+        return [x / M.re, y / M.re];
+      }),
+      names: NAMES,
+      orbits: ORBITS,
+      sun,
     }),
-    names: NAMES,
-    orbits: ORBITS,
-    sun: [s[0] / sl, s[1] / sl],
-  });
-}
+);
 
 /* ---------- 衛星の動き ---------- */
-let wigKey = '';
-let wigBase = '';
-let wigWin = { t0: 0, t1: 1 };
-const wig = $<SVGSVGElement>('#wig');
-function drawWiggle(): void {
-  const days = Number(wr$.value);
-  const n = ensureNight();
-  const c0 = n.n0 + 0.5;
-  const base = `${days}|${tz$.value}|${picker.place.lat}|${picker.place.lon}`;
-  const key = `${c0}|${base}`;
-  /* 再生中は、今の時刻が窓の中央から離れるまで作り直さない */
-  const keep = playing && base === wigBase && Math.abs(jd - (wigWin.t0 + wigWin.t1) / 2) < days * 0.6;
-  if (key !== wigKey && !keep) {
-    wigKey = key;
-    wigBase = base;
-    const t0 = c0 - days,
-      t1 = c0 + days;
-    wigWin = { t0, t1 };
-    const step = days === 1 ? 1 / 144 : days === 3 ? 1 / 72 : 1 / 36;
-    const series: [number, number, boolean][][] = MOONS.map(() => []);
-    for (let t = t0; t <= t1 + 1e-9; t += step) {
-      const g = E.at(t);
-      g.moons.forEach((m, k) => {
-        const s = moonState(g, k);
-        series[k].push([t, skyOffset(g, m, M.re)[0], s.oc || s.ec]);
-      });
-    }
-    const dticks: { t: number; label: string }[] = [];
-    for (let d = dayStart(t0) + 1; d < t1; d += 1) {
-      if (days === 8 && Math.round(local(d + 0.01).day) % 2) continue;
-      dticks.push({ t: d, label: md(d + 0.01) });
-    }
-    const o = obs();
-    const marks: { t: number; x: number }[] = [];
-    void mutualRange(t0, t1).then((ev) => {
-      if (wigKey !== key) return;
-      for (const m of ev) {
-        if (!visibleAt(m.tm, o)) continue;
-        const g = E.at(m.tm);
-        marks.push({ t: m.tm, x: skyOffset(g, g.moons[m.b], M.re)[0] });
-      }
-      wig.innerHTML = wiggle({ t0, t1, xMax: 28, series, days: dticks, marks });
-      placeWigNow();
-    });
-    wig.innerHTML = wiggle({ t0, t1, xMax: 28, series, days: dticks, marks: [] });
-    $('#wkey').innerHTML =
-      NAMES.map((nm, k) => `<span class="pn-k${k + 1}"><i class="pn-iln"></i>${esc(nm)}</span>`).join('') +
-      '<span><i class="pn-ibody"></i>木星</span><span><i class="pn-imk"></i>相互食</span>';
-  }
-  placeWigNow();
-}
-function placeWigNow(): void {
-  const { t0, t1 } = wigWin;
-  const p = document.getElementById('wnow');
-  const tt = document.getElementById('wnowt');
-  if (!p || !tt) return;
-  const y = WIG.top + ((jd - t0) / (t1 - t0)) * WIG.h;
-  const inside = jd >= t0 && jd <= t1;
-  p.setAttribute('d', inside ? `M0 ${y.toFixed(1)}H${WIG.w}` : '');
-  tt.setAttribute('y', (y + 4).toFixed(1));
-  tt.textContent = inside ? hm(jd) : '';
-}
-wig.addEventListener('click', (e) => {
-  const pt = wig.createSVGPoint();
-  pt.x = e.clientX;
-  pt.y = e.clientY;
-  const m = wig.getScreenCTM();
-  if (!m) return;
-  const q = pt.matrixTransform(m.inverse());
-  if (q.y < WIG.top || q.y > WIG.top + WIG.h) return;
-  setJd(wiggleTime(wigWin, q.y));
+const moves = new MoonWiggle({
+  M,
+  E,
+  clock,
+  time,
+  nights,
+  obs,
+  names: NAMES,
+  days: () => Number(wr$.value),
+  key: () => `${tz$.value}|${picker.place.lat}|${picker.place.lon}`,
+  xMax: 28,
+  legend: '<span><i class="pn-ibody"></i>木星</span><span><i class="pn-imk"></i>相互食</span>',
+  events: (t0, t1) => mutualRange(t0, t1),
 });
 
 /* ---------- 大赤斑の経度 ---------- */
 function drawGrs(): void {
   const inp = $<HTMLInputElement>('#grs-l');
-  if (document.activeElement !== inp) inp.value = `${grsAt(jd).toFixed(1)}°`;
+  if (document.activeElement !== inp) inp.value = `${grsAt(clock.jd).toFixed(1)}°`;
   $('#grs-rst').hidden = grsOff === 0;
   txt(
     '#grs-note',
     grsOff
       ? `補正 ${grsOff > 0 ? '+' : '−'}${Math.abs(grsOff).toFixed(1)}°`
-      : jd > GRS_LAST_JD
+      : clock.jd > GRS_LAST_JD
         ? `${GRS_LAST.slice(0, 7)} から外挿`
         : '',
   );
@@ -1128,11 +575,11 @@ function setGrsOff(v: number): void {
   grsOff = Math.round(v * 10) / 10;
   store('grsOff', grsOff);
   resetNight();
-  later(true);
+  clock.later(true);
 }
 $('#grs-l').addEventListener('change', (e) => {
   const v = Number.parseFloat((e.target as HTMLInputElement).value.replace(/[°\s]/g, '').replace('−', '-'));
-  if (Number.isFinite(v)) setGrsOff(wrap180(v - grsL2(jd)));
+  if (Number.isFinite(v)) setGrsOff(wrap180(v - grsL2(clock.jd)));
 });
 $('#grs-rst').addEventListener('click', () => setGrsOff(0));
 
@@ -1176,8 +623,8 @@ let seaEv: Mutual[] = [];
 let seaSel = -1;
 let seaWin = { d0: 0, d1: 1 };
 function drawSeason(): void {
-  const d0 = monthStart(jd, -1 + seaShift);
-  const d1 = monthStart(jd, 1 + seaShift);
+  const d0 = monthStart(clock.jd, -1 + seaShift);
+  const d1 = monthStart(clock.jd, 1 + seaShift);
   const key = `${d0}|${mk$.value}|${picker.place.lat}|${picker.place.lon}|${tz$.value}`;
   if (key === seaKey) return;
   seaKey = key;
@@ -1186,8 +633,8 @@ function drawSeason(): void {
   const o = obs();
   void mutualRange(d0, d1).then((all) => {
     if (seaKey !== key) return;
-    seaEv = all.filter((m) => (mk$.value === 'all' || m.kind === mk$.value) && visibleAt(m.tm, o));
-    const next = seaEv.findIndex((m) => m.tm > jd - 0.02);
+    seaEv = all.filter((m) => (mk$.value === 'all' || m.kind === mk$.value) && visibleAt(E, m.tm, o));
+    const next = seaEv.findIndex((m) => m.tm > clock.jd - 0.02);
     seaSel = next >= 0 ? next : seaEv.length - 1;
     renderSeason();
     renderMutual();
@@ -1231,7 +678,7 @@ function renderSeason(): void {
     events: seaEv.map((m) => ({ t: m.tm, kind: m.kind, a: m.a, depth: m.depth })),
     vis: seaVis,
     ticks,
-    today: nightStart(jd) - 0.5,
+    today: nightStart(clock.jd) - 0.5,
     sel: seaSel,
   });
 }
@@ -1258,44 +705,29 @@ function renderMutual(): void {
   }
   $('#mut-curve').innerHTML = lightCurve(pts, { t0: hm(m.t0), t1: hm(m.t1), lo: '' });
 }
-$('#sea').addEventListener('click', (e) => {
-  const g = (e.target as Element).closest<SVGGElement>('.pn-ev');
-  if (!g) return;
-  seaSel = Number(g.dataset.i);
+bindSeason((i) => {
+  seaSel = i;
   const m = seaEv[seaSel];
-  if (m) setJd(m.tm);
+  if (m) clock.setJd(m.tm);
   renderSeason();
   renderMutual();
 });
-$('#sea').addEventListener('keydown', (e) => {
-  if (e.key !== 'Enter' && e.key !== ' ') return;
-  const g = (e.target as Element).closest<SVGGElement>('.pn-ev');
-  if (!g) return;
-  e.preventDefault();
-  (g as unknown as HTMLElement).dispatchEvent(new MouseEvent('click', { bubbles: true }));
-});
 $('#mut-prev').addEventListener('click', () => {
   seaShift--;
-  later(true);
+  clock.later(true);
 });
 $('#mut-next').addEventListener('click', () => {
   seaShift++;
-  later(true);
+  clock.later(true);
 });
 
 /* ---------- 描く ---------- */
 let lastNight = 0;
-function frame(now: number): void {
-  raf = 0;
-  if (playing) {
-    jd += ((now - last) / 86400000) * Number(sp$.value);
-    last = now;
-    raf = requestAnimationFrame(frame);
-  }
-  st = planetState(M, jd, obs());
+function frame(): void {
+  st = planetState(M, clock.jd, obs());
   const want = wantMap();
   if (renderer && want.file !== mapWant) loadMap(want);
-  const n = ensureNight();
+  const n = nights.get();
   if (n.n0 !== lastNight) {
     lastNight = n.n0;
     seaShift = 0;
@@ -1303,23 +735,22 @@ function frame(now: number): void {
   drawMain();
   drawStrip();
   drawNumbers();
-  drawBand();
+  band.draw();
   drawKeys();
-  drawAll();
-  drawTop();
-  drawWiggle();
-  if (full || !playing) {
+  all.draw();
+  top.draw(st.geo);
+  moves.draw();
+  if (clock.full || !clock.playing) {
     drawGrs();
     drawSeason();
   }
-  full = false;
 }
-new ResizeObserver(() => later()).observe(view);
+new ResizeObserver(() => clock.later()).observe(main.view);
 
 /* ---------- 始める ---------- */
 txt('#hd-jup', `${picker.place.name}から見た木星`);
 try {
-  renderer = new PlanetRenderer(canvas);
+  renderer = new PlanetRenderer(main.canvas);
   /* 最新の地図を先に読み、日付に近い年の地図は後から読む */
   loadMap(MAPS[MAPS.length - 1]);
 } catch {
@@ -1329,10 +760,5 @@ try {
   m.hidden = false;
   m.textContent = 'このブラウザでは WebGL2 が使えないため表示できません';
 }
-/* 全画面: 木星の図を画面いっぱいに。時刻と表示の操作は右上に浮かべる */
-initFullscreen({
-  root: $('#pview'),
-  btn: $<HTMLButtonElement>('#v-fs'),
-  pop: () => [$('#p-or'), $('#play'), $('.pn-clock'), $('#band'), $('#keys'), $('.pn-tstep'), $('#g-view')],
-});
-later(true);
+initPlanetFullscreen();
+clock.later(true);

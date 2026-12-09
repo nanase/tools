@@ -20,9 +20,9 @@ import { loadLand } from '@lib/geo/land';
 import { epochNow, perfNow } from '@lib/num/clock';
 import { comma } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
+import { clockPicker, PageClock } from '@lib/planet/page/clock';
 import { Choice } from '@lib/ui/choice';
-import { DatePicker } from '@lib/ui/date-picker';
-import { dateTimeToJd, secOfDay, toDateTime } from '@lib/ui/date-picker-core';
+import { secOfDay } from '@lib/ui/date-picker-core';
 import { $, esc, norm, writeText } from '@lib/ui/dom';
 import { initFullscreen } from '@lib/ui/fullscreen';
 import { reserveHeight } from '@lib/ui/keep-height';
@@ -69,19 +69,19 @@ const obs = (): Obs => ({ lat: site.lat, lon: site.lon, h: site.h || 0 });
 const or$ = new Choice<Orient>($('#p-or'), () => {
   bandIcons = '';
   calKey = '';
-  later(true);
+  clock.later(true);
 });
-const lab$ = new Choice<'near' | 'all' | 'off'>($('#p-lab'), () => later());
-const br$ = new Choice<Bright>($('#p-br'), () => later());
+const lab$ = new Choice<'near' | 'all' | 'off'>($('#p-lab'), () => clock.later());
+const br$ = new Choice<Bright>($('#p-br'), () => clock.later());
 const es$ = new Choice<'on' | 'off'>($('#p-es'), () => {
   bandIcons = '';
   calKey = '';
-  later(true);
+  clock.later(true);
 });
 const tz$ = new Choice<'jst' | 'ut'>($('#p-tz'), () => {
   bandKey = '';
   calKey = '';
-  later(true);
+  clock.later(true);
 });
 const sp$ = new Choice($('#p-sp'));
 const G = new ParamGroup<Key>(
@@ -124,41 +124,27 @@ const dms = (as: number) => {
 const sgn = (v: number, d = 2) => minus(v.toFixed(d));
 
 /* ---------- 状態 ---------- */
-let jd = nowJd();
-let st: MoonState = moonState(jd, obs());
+/** 1 秒ごとに「現在」へ進めるときは、全体を描き直さない。「現在」に合わせていない間は、帯の今の時刻の印だけ動かす */
+const clock = new PageClock({
+  now: nowJd,
+  speed: () => Number(sp$.value),
+  draw: frame,
+  followAll: false,
+  offTick: () => {
+    if (!clock.live && W0) placeNow();
+  },
+  redrawOnStop: false,
+});
+let st: MoonState = moonState(clock.jd, obs());
 let sh: Shadow | null = null;
 let zoomAt: [number, number] | null = null;
 let renderer: MoonRenderer | null = null;
-let raf = 0;
-let full = true;
-function later(all = false): void {
-  if (all) full = true;
-  if (!raf) raf = requestAnimationFrame(frame);
-}
 
 /** 月が影に近いときだけ影を計算に入れる */
 function shadowNow(): Shadow | null {
-  const s = shadowAt(jd);
+  const s = shadowAt(clock.jd);
   return Math.hypot(s.x, s.y) - s.sdMoon < s.Rp + 0.05 ? s : null;
 }
-
-/** 現在の日時に合わせて進む状態（開いたときと「現在」を押したとき）。日時を動かすと止まる */
-let live = true;
-function setJd(v: number, all = true, keepLive = false): void {
-  jd = v;
-  if (!keepLive) setLive(false);
-  later(all);
-}
-function setLive(on: boolean): void {
-  live = on;
-  $('#nowbtn').setAttribute('aria-pressed', String(on));
-  $('#nowLed').classList.toggle('on', on);
-}
-setInterval(() => {
-  if (document.hidden) return;
-  if (live && !playing) setJd(nowJd(), false, true);
-  else if (!live && W0) placeNow();
-}, 1000);
 
 /* ---------- 望遠の月 ---------- */
 const view = $('#mview');
@@ -203,7 +189,7 @@ function slideTo(target: 0 | 1): void {
   cancelAnimationFrame(ltRaf);
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
     lt = target;
-    later();
+    clock.later();
     return;
   }
   const t0 = perfNow(),
@@ -211,7 +197,7 @@ function slideTo(target: 0 | 1): void {
   const step = (now: number) => {
     const u = Math.min(1, (now - t0) / 260);
     lt = from + (target - from) * (1 - (1 - u) ** 3);
-    later();
+    clock.later();
     if (u < 1) ltRaf = requestAnimationFrame(step);
   };
   ltRaf = requestAnimationFrame(step);
@@ -248,7 +234,7 @@ function viewChanged(): void {
   $('#vreset').hidden = !moved;
   txt('#vzoom', `×${vz.toFixed(vz < 2 ? 2 : 1)}`);
   canvas.style.touchAction = vz > 1.01 ? 'none' : 'pan-y';
-  later();
+  clock.later();
 }
 
 type Feat = [string | null, string, number, number, number, string];
@@ -256,7 +242,7 @@ let feats: Feat[] = [];
 void import('./features.json')
   .then((m) => {
     feats = m.default as Feat[];
-    later();
+    clock.later();
   })
   .catch(() => {});
 const fname = (f: Feat) => f[0] ?? f[1];
@@ -417,7 +403,7 @@ function pickAt(cx: number, cy: number): void {
   if (!ll) return;
   if (!zoomAt) slideTo(1);
   zoomAt = ll;
-  later();
+  clock.later();
 }
 const ptrs = new Map<number, { x: number; y: number }>();
 let drag: { x: number; y: number; vx: number; vy: number; moved: boolean } | null = null;
@@ -502,7 +488,7 @@ $('#vreset').addEventListener('click', () => {
 $('#zclose').addEventListener('click', () => {
   zoomAt = null;
   if (lt) slideTo(0);
-  later();
+  clock.later();
 });
 
 /* ---------- 数値 ---------- */
@@ -511,31 +497,31 @@ let dayKey = '';
 let rst: ReturnType<typeof riseSet> | null = null;
 let nextFull = 0;
 function drawNumbers(): void {
-  const c = local(jd);
+  const c = local(clock.jd);
   const s = secOfDay(c.hour);
   txt('#clk', `${p2(Math.floor(s / 3600))}:${p2(Math.floor((s % 3600) / 60))}:${p2(s % 60)}`);
   txt('#clkz', tzName());
-  const age = ageAt(jd);
-  txt('#o-date', dateStr(jd));
+  const age = ageAt(clock.jd);
+  txt('#o-date', dateStr(clock.jd));
   txt('#o-age', age.toFixed(1));
   txt('#o-k', `${(st.illum * 100).toFixed(1)} %`);
   txt('#o-dist', kmStr(st.dist));
   txt('#o-diam', dms(st.diam));
   txt('#o-altaz', `${sgn(st.alt, 1)}° · ${st.az.toFixed(1)}°`);
-  txt('#mT', `${dateStr(jd).slice(5, 10)} ${hm(jd)} ${tzName()}`);
+  txt('#mT', `${dateStr(clock.jd).slice(5, 10)} ${hm(clock.jd)} ${tzName()}`);
   txt('#mA', age.toFixed(1));
   txt('#mK', `${(st.illum * 100).toFixed(1)} %`);
-  const dk = `${dayStart(jd)}|${site.lat}|${site.lon}|${tz$.value}`;
+  const dk = `${dayStart(clock.jd)}|${site.lat}|${site.lon}|${tz$.value}`;
   if (dk !== dayKey) {
     dayKey = dk;
-    rst = riseSet(dayStart(jd), obs());
-    nextFull = phaseTimes(jd, jd + 31).find((p) => p.q === 2)?.jd ?? 0;
+    rst = riseSet(dayStart(clock.jd), obs());
+    nextFull = phaseTimes(clock.jd, clock.jd + 31).find((p) => p.q === 2)?.jd ?? 0;
   }
   txt('#o-mage', age.toFixed(1));
   const ph = PH[Math.floor((((st.elong % 360) + 360) % 360) / 90)];
   txt(
     '#o-msub',
-    `輝面比 ${(st.illum * 100).toFixed(1)} % · ${ph}${nextFull > jd ? ` · 満月まで ${(nextFull - jd).toFixed(1)} 日` : ''}`,
+    `輝面比 ${(st.illum * 100).toFixed(1)} % · ${ph}${nextFull > clock.jd ? ` · 満月まで ${(nextFull - clock.jd).toFixed(1)} 日` : ''}`,
   );
   if (rst) {
     txt('#o-rise', rst.rise == null ? 'なし' : hm(rst.rise));
@@ -548,11 +534,7 @@ function drawNumbers(): void {
   txt('#o-pa', `${st.paBright.toFixed(1)}°`);
   datePicker.sync();
 }
-const datePicker = new DatePicker($('#dp'), {
-  get: () => toDateTime(local(jd)),
-  set: (v) => setJd(dateTimeToJd(v, tzh())),
-  today: () => local(nowJd()),
-});
+const datePicker = clockPicker(clock, local, tzh);
 
 /* ---------- 1 か月の帯 ---------- */
 let W0 = 0;
@@ -569,8 +551,8 @@ const bandDays = () => {
   return Array.from({ length: 30 }, (_, k) => d0 + k + 20 / 24);
 };
 function drawBand(): void {
-  if (jd < W0 || jd > W0 + 32 || !bandKey) {
-    W0 = jd - ageAt(jd) - 1;
+  if (clock.jd < W0 || clock.jd > W0 + 32 || !bandKey) {
+    W0 = clock.jd - ageAt(clock.jd) - 1;
     bandKey = '';
   }
   const key = `${W0}|${tz$.value}`;
@@ -615,7 +597,7 @@ function drawBand(): void {
       .join('');
     drawKeys();
   }
-  const x = BX(jd);
+  const x = BX(clock.jd);
   $('#bcur').setAttribute('d', `M${x.toFixed(1)} -4V102`);
   /* 日時の札。幅は字数から見積もり、帯からはみ出さないよう寄せる */
   const t = whenStr();
@@ -625,12 +607,12 @@ function drawBand(): void {
   $('#btagr').setAttribute('width', tw.toFixed(1));
   $('#btagt').setAttribute('x', tx.toFixed(1));
   $('#btagt').textContent = t;
-  for (const id of ['#bcur', '#btagr']) $(id).classList.toggle('now', live);
+  for (const id of ['#bcur', '#btagr']) $(id).classList.toggle('now', clock.live);
   placeNow();
   band.setAttribute('aria-valuenow', String(Math.round(x)));
-  band.setAttribute('aria-valuetext', `${dateStr(jd)} ${hm(jd)}`);
+  band.setAttribute('aria-valuetext', `${dateStr(clock.jd)} ${hm(clock.jd)}`);
   const ds = bandDays();
-  const cur = ds.findIndex((t) => Math.abs(t - jd) < 0.5);
+  const cur = ds.findIndex((t) => Math.abs(t - clock.jd) < 0.5);
   document.querySelectorAll('#phrow button').forEach((c, k) => {
     c.classList.toggle('on', k === cur);
   });
@@ -645,7 +627,7 @@ function drawBand(): void {
 /** 帯の現在の印（三角）。現在に合わせて進んでいる間と、日時の札に重なるときは出さない */
 function placeNow(): void {
   const x = BX(nowJd());
-  const off = live || x < 0 || x > 1000 || Math.abs(x - BX(jd)) < 56;
+  const off = clock.live || x < 0 || x > 1000 || Math.abs(x - BX(clock.jd)) < 56;
   $('#bnow').setAttribute('d', off ? '' : `M${(x - 7).toFixed(1)} -8H${(x + 7).toFixed(1)}L${x.toFixed(1)} 2Z`);
   $('#bnowt').setAttribute('x', x.toFixed(1));
   $('#bnowt').setAttribute('y', '-12');
@@ -659,14 +641,14 @@ function iconU(s: MoonState, shd: Shadow | null = null, bright: Bright = 'eye'):
 function bandPick(e: PointerEvent): void {
   const r = band.getBoundingClientRect();
   const x = Math.min(1000, Math.max(0, ((e.clientX - r.left) / r.width) * 1000));
-  setJd(W0 + (x / 1000) * 32);
+  clock.setJd(W0 + (x / 1000) * 32);
 }
 /* 帯の小さな月を押すと、その日の 20:00 へ */
 $('#phrow').addEventListener('click', (e) => {
   const c = (e.target as Element).closest('button');
   if (!c) return;
   const k = [...document.querySelectorAll('#phrow button')].indexOf(c);
-  if (k >= 0) setJd(bandDays()[k]);
+  if (k >= 0) clock.setJd(bandDays()[k]);
 });
 band.addEventListener('pointerdown', (e) => {
   band.setPointerCapture(e.pointerId);
@@ -680,7 +662,7 @@ band.addEventListener('keydown', (e) => {
   const d = k === 'ArrowRight' ? 1 / 24 : k === 'ArrowLeft' ? -1 / 24 : k === 'PageUp' ? 1 : k === 'PageDown' ? -1 : 0;
   if (!d) return;
   e.preventDefault();
-  setJd(jd + d);
+  clock.setJd(clock.jd + d);
 });
 
 /* ---------- 主な日時 ---------- */
@@ -709,34 +691,9 @@ function drawKeys(): void {
     );
   $('#keys').innerHTML = ch.join('');
 }
-$('#nowbtn').addEventListener('click', () => {
-  if (playing) stop();
-  setJd(nowJd(), true, true);
-  setLive(true);
-});
 $('#keys').addEventListener('click', (e) => {
   const b = (e.target as Element).closest<HTMLElement>('.chip');
-  if (b) setJd(b.dataset.j === undefined ? jd : Number(b.dataset.j));
-});
-$('#tstep').addEventListener('click', (e) => {
-  const b = (e.target as Element).closest<HTMLElement>('button[data-s]');
-  if (b) setJd(jd + Number(b.dataset.s) / 86400);
-});
-
-/* ---------- 再生 ---------- */
-let playing = false;
-let last = 0;
-function stop(): void {
-  playing = false;
-  $('#play').setAttribute('aria-pressed', 'false');
-}
-$('#play').addEventListener('click', () => {
-  if (playing) return stop();
-  setLive(false);
-  playing = true;
-  last = perfNow();
-  $('#play').setAttribute('aria-pressed', 'true');
-  later();
+  if (b) clock.setJd(b.dataset.j === undefined ? clock.jd : Number(b.dataset.j));
 });
 
 /* ---------- 月のカレンダー ---------- */
@@ -769,7 +726,7 @@ function moonFestivals(y: number): { jd: number; t: string }[] {
   ];
 }
 function drawCal(): void {
-  const c = local(jd);
+  const c = local(clock.jd);
   const key = `${c.year}-${c.month}|${tz$.value}|${site.lat}|${site.lon}|${or$.value}|${es$.value}|${renderer?.ready}`;
   const sel = `${c.year}-${c.month}-${c.day}`;
   if (key !== calKey) {
@@ -825,7 +782,7 @@ reserveHeight(
 );
 $('#cal').addEventListener('click', (e) => {
   const b = (e.target as Element).closest<HTMLElement>('.d');
-  if (b) setJd(calToJd(calY, calM, Number(b.dataset.d)) + (20 - tzh()) / 24);
+  if (b) clock.setJd(calToJd(calY, calM, Number(b.dataset.d)) + (20 - tzh()) / 24);
 });
 const shiftMonth = (k: number) => {
   let y = calY,
@@ -837,8 +794,8 @@ const shiftMonth = (k: number) => {
     m = 1;
     y++;
   }
-  const c = local(jd);
-  setJd(calToJd(y, m, Math.min(c.day, 28)) + (c.hour - tzh()) / 24);
+  const c = local(clock.jd);
+  clock.setJd(calToJd(y, m, Math.min(c.day, 28)) + (c.hour - tzh()) / 24);
 };
 $('#cal-prev').addEventListener('click', () => shiftMonth(-1));
 $('#cal-next').addEventListener('click', () => shiftMonth(1));
@@ -869,7 +826,7 @@ function drawFigs(): void {
       a = s.elong * D;
     return [150 + r * Math.cos(a), 150 - r * Math.sin(a)];
   };
-  const [mx, my] = pos(jd, st);
+  const [mx, my] = pos(clock.jd, st);
   /* 帯の新月から次の新月までの道すじ。近地点が太陽に対して回るので、1 周しても閉じない */
   const nm = bandPh.find((p) => p.q === 0)?.jd ?? W0 + 1;
   const orbD = ser
@@ -945,7 +902,7 @@ function drawFigs(): void {
       `<circle class="dot" cx="${dx(a.jd).toFixed(1)}" cy="${dy(a.km).toFixed(1)}" r="6"></circle><text class="ts" x="${dx(a.jd).toFixed(1)}" y="${(dy(a.km) + (a.kind === 'peri' ? 50 : -18)).toFixed(1)}" text-anchor="middle">${a.kind === 'peri' ? '近地点' : '遠地点'}</text>`,
     );
   /* 月の絵の右上（右端の近くでは左上、上端の近くでは下）に距離を書く */
-  const cx = dx(jd),
+  const cx = dx(clock.jd),
     cy = dy(st.distGeo),
     left = cx > 760;
   d.push(
@@ -957,13 +914,13 @@ function drawFigs(): void {
 }
 
 /** 帯の日時の札と、見かけの大きさの中央の札。現在に合わせて進んでいる間は「現在」 */
-const whenStr = () => (live ? `現在 ${hm(jd)}` : `${md(jd)} ${hm(jd)}`);
+const whenStr = () => (clock.live ? `現在 ${hm(clock.jd)}` : `${md(clock.jd)} ${hm(clock.jd)}`);
 
 /* 見かけの大きさ: その年で最も遠い・近いときと今（地心）。小さな月は満月として描く。
    最も近いときの影を左へ、最も遠いときの影を右へ伸ばし、月を押す・乗せるとその月の影を濃くする（中央の月は乗せたときだけ影を出す） */
 let sizeKey = '';
 function drawSizes(): void {
-  const y = local(jd).year;
+  const y = local(clock.jd).year;
   const when = whenStr();
   const key = `${y}|${Math.round(st.diam)}|${renderer?.ready}|${or$.value}|${when}`;
   if (key === sizeKey) return;
@@ -1095,31 +1052,24 @@ $('#e-next').addEventListener('click', () => {
 });
 $('#ecard').addEventListener('click', () => {
   const e = ecls[eIdx];
-  if (e) setJd(e.c.max);
+  if (e) clock.setJd(e.c.max);
 });
 
 /* ---------- 描く ---------- */
-function frame(now: number): void {
-  raf = 0;
-  if (playing) {
-    jd += ((now - last) / 86400000) * Number(sp$.value);
-    last = now;
-    raf = requestAnimationFrame(frame);
-  }
-  st = moonState(jd, obs());
+function frame(): void {
+  st = moonState(clock.jd, obs());
   sh = shadowNow();
   drawMoon();
   drawNumbers();
   drawBand();
   drawFigs();
-  if (full || !playing) {
+  if (clock.full || !clock.playing) {
     drawCal();
     drawSizes();
   }
-  if (full) drawEcl();
-  full = false;
+  if (clock.full) drawEcl();
 }
-new ResizeObserver(() => later()).observe(view);
+new ResizeObserver(() => clock.later()).observe(view);
 
 /* ---------- 観測地 ---------- */
 function setSite(p: Place, syncRows = true): void {
@@ -1139,9 +1089,9 @@ function setSite(p: Place, syncRows = true): void {
   dayKey = '';
   void loadEcl().then(() => {
     visibleEcl();
-    later(true);
+    clock.later(true);
   });
-  later(true);
+  clock.later(true);
 }
 
 type Row = [string, string, string, number, number, string];
@@ -1182,7 +1132,7 @@ async function showSugg(): Promise<void> {
   }
   sugg.innerHTML = hits
     .map((r, k) => {
-      const s2 = moonState(jd, { lat: r[3], lon: r[4], h: 0 });
+      const s2 = moonState(clock.jd, { lat: r[3], lon: r[4], h: 0 });
       return `<li><button type="button" class="sg" data-k="${k}" role="option" aria-selected="false"><b>${esc(r[0])}</b><small>${esc(r[2])}</small><span>高度 ${sgn(s2.alt, 0)}°</span></button></li>`;
     })
     .join('');
@@ -1302,7 +1252,7 @@ try {
       calKey = '';
       bandIcons = '';
       sizeKey = '';
-      later(true);
+      clock.later(true);
     })
     .catch(() => {
       const m = $('#v-msg');
@@ -1325,4 +1275,4 @@ initFullscreen({
   btn: $<HTMLButtonElement>('#v-fs'),
   pop: () => [$('#p-or'), $('#play'), $('.bigclock'), $('.month'), $('.tstep'), $('#g-view')],
 });
-later(true);
+clock.later(true);
