@@ -6,7 +6,7 @@ import { linList } from '../num/eseries';
 import { minus } from '../num/format';
 import type { ParamDef } from '../ui/param-def';
 import { forget, store, stored } from '../ui/store';
-import { storedNumber } from '../ui/stored';
+import { storedFinite } from '../ui/stored';
 
 export type PlayKey = 'tempo' | 'vol';
 
@@ -72,7 +72,7 @@ export const outVol = (v0: number): ParamDef & { k: PlayKey } => ({
 /** 以前の保存（スライダの tempo・vol）を、行の保存（p:tempo・p:vol）へ移す。ParamGroup を作る前に呼ぶ */
 export function movePlayStore(): void {
   for (const k of ['tempo', 'vol']) {
-    const v = storedNumber(k);
+    const v = storedFinite(k);
     if (v !== undefined && stored(`p:${k}`) === undefined) store(`p:${k}`, v);
     forget(k);
   }

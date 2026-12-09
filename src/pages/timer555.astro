@@ -33,7 +33,7 @@ const playIcon =
       <Panel hid="hd-sch" title="回路図" class="a-sch" fixed>
         <div class="t5-pick">
           <button type="button" class="t5-pv" id="t5-prev" title="前の回路" aria-label="前の回路"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 2.5L4 6l3.5 3.5"/></svg></button>
-          <div class="t5-selw"><select id="t5-cir" aria-label="回路" autocomplete="off">
+          <div class="selbox bold t5-selw"><select id="t5-cir" aria-label="回路" autocomplete="off">
             {GROUPS.map(([g, ids]) => (
               <optgroup label={g}>{ids.map((id) => <option value={id} selected={id === 'astable'}>{CIRCUITS.find((c) => c.id === id)?.name}</option>)}</optgroup>
             ))}

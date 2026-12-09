@@ -31,7 +31,7 @@ import { Choice } from '@lib/ui/choice';
 import { secOfDay } from '@lib/ui/date-picker-core';
 import { $, esc } from '@lib/ui/dom';
 import { store } from '@lib/ui/store';
-import { storedNumber } from '@lib/ui/stored';
+import { storedFinite } from '@lib/ui/stored';
 
 const BASE = import.meta.env.BASE_URL;
 const D = Math.PI / 180;
@@ -114,7 +114,7 @@ let st = planetState(M, clock.jd, obs());
 /* ---------- 大赤斑 ---------- */
 /** System II の自転の速さ [°/日] */
 const RATE_II = 870.27;
-let grsOff = storedNumber('grsOff') ?? 0;
+let grsOff = storedFinite('grsOff') ?? 0;
 const grsAt = (t: number) => wrap(grsL2(t) + grsOff);
 
 /** 中央子午線 I・II・III [°]（観測地から見た円盤の中心） */

@@ -57,7 +57,7 @@ const t0 = TYPES[0];
           <div class="prow pick" id="p-src">
             <div class="c-sym" aria-hidden="true"></div>
             <div class="c-name"><label class="pn" for="src">入力</label></div>
-            <div class="c-val sel"><select id="src" autocomplete="off">
+            <div class="c-val selbox"><select id="src" autocomplete="off">
               {GROUPS.map(([g, name]) => <optgroup label={name}>{SOURCES.filter((x) => x.group === g).map((x) => <option value={x.v}>{x.name}</option>)}</optgroup>)}
               <option value="file" id="src-file" hidden></option>
               <hr />

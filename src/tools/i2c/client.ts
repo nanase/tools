@@ -127,11 +127,13 @@ new Choice<string>($('#p-op'), (v) => {
   C.op = v === 'r' ? 'r' : 'w';
   syncData();
   player.pt = 0;
+  player.hold = 0;
   player.recompute();
 });
 new Choice<string>($('#p-addr'), (v) => {
   C.addr = Number(v);
   player.pt = 0;
+  player.hold = 0;
   player.recompute();
 });
 new Choice<string>($('#p-mode'), (v) => {

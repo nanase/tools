@@ -2,25 +2,19 @@
  * 赤黒木のページの入口。操作の列を先に記録し、再生で 1 手ずつ図と音へ出す。
  * 工程は追加・検索・削除の 3 つで、切り替えるとその工程を初めから再生する。
  * 表示は 単独（1 つの木）・比較（複数の木を同時に）・一覧（1 つの木と計算量の表）の 3 つ。
- * 再生と枠の組み立ては B木のページと同じ形にしている
+ * 再生と枠の組み立ては lib/algo/ds-page.ts が受け持つ
  */
 
 import type { BarShape } from '@lib/algo/bar-shapes';
 import { SHAPES } from '@lib/algo/bar-shapes';
-import { SortAudio, TONE_MAX } from '@lib/algo/sort-audio';
-import { autoPause } from '@lib/music/auto-pause';
+import { DsPage } from '@lib/algo/ds-page';
+import { makeKeys, vmOf } from '@lib/algo/tree-keys';
 import { comma } from '@lib/num/format';
 import { mulberry32 as rng } from '@lib/num/rng';
 import { initToolPage } from '@lib/page/tool-page';
 import { bigO } from '@lib/ui/big-o';
 import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
-import { RM } from '@lib/ui/motion';
-import { ParamGroup } from '@lib/ui/param';
-import { bindStepTransport, StepClock } from '@lib/ui/step-player';
-import { store, stored, storeToggle } from '@lib/ui/store';
-import { storedOneOf } from '@lib/ui/stored';
-import { onThemeChange } from '@lib/ui/theme';
 import { type Cell, drawFig, hitAt, readColors, shapeOf } from './fig';
 import {
   type Avg,
@@ -30,9 +24,7 @@ import {
   DEFS,
   type Def,
   defOf,
-  type Frame,
   howOf,
-  makeKeys,
   makeOps,
   type Op,
   type OpKey,
@@ -40,212 +32,128 @@ import {
   STAGES,
   type Stage,
   type StageOps,
-  vmOf,
 } from './model';
-import { type Key, SIZE, SPEED, VOL } from './params';
+import { SIZE, SPEED, VOL } from './params';
 
 initToolPage();
 
-type Mode = 'one' | 'cmp' | 'list';
 type By = 'str' | 'shape';
 
 const def = (id: string): Def => defOf(id) ?? DEFS[0];
-const isShape = (v: unknown): v is BarShape => SHAPES.some((s) => s[0] === v);
 /** 手で足せるキーの数の上限 */
-const addMax = (): number => 2 * n;
+const addMax = (): number => 2 * page.n;
 const COLOR = ['黒', '赤', ''] as const;
+/** 一覧の表の列: 操作・見出し・工程 */
+const COLS: readonly (readonly [OpKey, string, Stage])[] = [
+  ['find', '検索', 1],
+  ['add', '追加', 0],
+  ['del', '削除', 2],
+];
+const stageOfKey = (k: string): Stage => (COLS.find((c) => c[0] === k)?.[2] ?? 0) as Stage;
 
 /* ---------- 状態 ---------- */
-const root = $('#rb');
-const cv = $<HTMLCanvasElement>('#rb-cv');
-const audio = new SortAudio();
-let cur = defOf(String(stored('cur')))?.id ?? 'rb';
-let sel = loadSel(stored('sel'));
-let shape: BarShape =
-  storedOneOf(
-    'shape',
-    SHAPES.map((s) => s[0]),
-  ) ?? 'rand';
-let n = SIZE.v;
-let rate = SPEED.v;
-let seed = 3;
-let stage: Stage = 0;
 /** 手で足した操作を含む操作の列（単独と一覧） */
 let ops: StageOps = [[], [], []];
-let manual = false;
 let pressCount = 0;
-let cells: Cell[] = [];
-let step = 0;
-let hear = 0;
-let hover: number | null = null;
-let hoverText: string | null = null;
-let booted = false;
 
-let snap = true;
-
-function loadSel(v: unknown): string[] {
-  const a = Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && !!defOf(x)) : [];
-  return a.length ? DEFS.map((d) => d.id).filter((id) => a.includes(id)) : DEFS.map((d) => d.id);
-}
-
-/* ---------- 選択肢 ---------- */
-const modeCh = new Choice<Mode>($('#rb-mode'), (m) => changeMode(m));
-let mode: Mode = modeCh.value;
-const byCh = new Choice<By>($('#p-by'), () => {
-  if (booted) startOver();
-});
-const nilCh = new Choice<string>($('#p-nil'), () => clock.paint());
 /* スマートフォンの幅では数字が読める 15 個から始める */
 const SIZE_NOW = { ...SIZE, v: matchMedia('(max-width:619.98px)').matches ? 15 : SIZE.v };
-const pg = new ParamGroup<Key>([SPEED, SIZE_NOW, VOL], (v, k) => {
-  rate = v.sp;
-  audio.vol(v.vol);
-  n = v.n;
-  if (!booted) return;
-  if (k === 'n') startOver();
+const page: DsPage<Cell, Stage, number, By> = new DsPage({
+  id: 'rb',
+  defs: DEFS,
+  cur: 'rb',
+  sel: DEFS.map((d) => d.id),
+  stage: 0,
+  params: [SPEED, SIZE_NOW, VOL],
+  shape: true,
+  rankHead: ['比較と回転', '比較', '回転', '色の変更', '高さ', ...STAGES.map((s) => `${s[1]}の合計`)],
+  cells: buildCells,
+  span,
+  tones: (c, s) => {
+    const f = page.frameOf(c, s);
+    return [...f.cmp, ...f.mov, ...f.got];
+  },
+  vm: (c) => c?.trace.vm ?? 99,
+  draw: (cv, cells, o) => drawFig(cv, cells, { ...o, frameOf: (c) => page.frameOf(c), nil: nilCh.value === '1' }),
+  fresh: () => {
+    ops = makeOps(makeKeys(page.shape, page.n, page.seed), page.seed);
+  },
+  toStage: (v) => {
+    page.enter(Number(v) as Stage);
+    page.syncAll();
+    page.clock.paint();
+  },
+  pickOp: (k) => page.enter(stageOfKey(k)),
+  runOp: () => page.startOver(),
+  syncResults,
+  syncStages,
+  syncOps,
+  opRows: () => {
+    const d = def(page.cur),
+      a = avgOf(d);
+    return STAGES.map(([k, t]) => [
+      k,
+      t,
+      howOf(d, k),
+      bigO(BIG_O[d.id][k]),
+      `比較 ${a[k].c.toFixed(1)}<br>回転 ${a[k].rot.toFixed(1)}`,
+    ]);
+  },
+  buildMatrix,
+  hit: hitAt,
+  describe: (k) => {
+    const c = page.cells[0],
+      f = page.frameOf(c),
+      v = f.N[k],
+      z = shapeOf(f);
+    if (!v) return null;
+    const kind = c.trace.def.kind,
+      extra = kind === 'avl' ? `　左右の高さの差 ${v.i}` : kind === 'aa' ? `　段 ${v.i}` : '';
+    return `${k}${COLOR[v.c] ? `　${COLOR[v.c]}` : ''}　深さ ${z.depth[k]}${extra}`;
+  },
+  readColors,
 });
+
+/* ---------- 選択肢 ---------- */
+const nilCh = new Choice<string>($('#p-nil'), () => page.clock.paint());
 
 /* ---------- 実行 ---------- */
 function traceOf(d: Def, s: BarShape, list?: StageOps) {
-  return runTrace(d, list ?? makeOps(makeKeys(s, n, seed), seed));
+  return runTrace(d, list ?? makeOps(makeKeys(s, page.n, page.seed), page.seed));
 }
-function buildCells(): void {
-  const d = def(cur);
+function buildCells(): Cell[] {
+  const d = def(page.cur),
+    { shape } = page;
   let rows: { name: string; t: Cell['trace'] }[];
-  if (mode !== 'cmp') rows = [{ name: d.name, t: traceOf(d, shape, ops) }];
-  else if (byCh.value === 'shape') rows = SHAPES.map(([s, name]) => ({ name, t: traceOf(d, s) }));
-  else rows = sel.map((id) => ({ name: def(id).name, t: traceOf(def(id), shape) }));
-  cells = rows.map((r) => ({ trace: r.t, name: r.name, pos: new Map() }));
-  if (hear >= cells.length) hear = 0;
+  if (page.mode !== 'cmp') rows = [{ name: d.name, t: traceOf(d, shape, ops) }];
+  else if (page.byCh.value === 'shape') rows = SHAPES.map(([s, name]) => ({ name, t: traceOf(d, s) }));
+  else rows = page.sel.map((id) => ({ name: def(id).name, t: traceOf(def(id), shape) }));
+  return rows.map((r) => ({ trace: r.t, name: r.name, pos: new Map() }));
 }
 /** 工程の範囲のコマの番号 */
-const span = (c: Cell): readonly [number, number] => {
+function span(c: Cell): readonly [number, number] {
   const t = c.trace,
+    { stage } = page,
     a = t.starts[stage];
   return [a, stage < 2 ? t.starts[(stage + 1) as Stage] - 1 : t.frames.length - 1];
-};
-const maxStep = (): number =>
-  cells.reduce((m, c) => {
-    const [a, b] = span(c);
-    return Math.max(m, b - a);
-  }, 0);
-const frameOf = (c: Cell, s = step): Frame => {
-  const [a, b] = span(c);
-  return c.trace.frames[Math.min(b, a + s)];
-};
-
-/** 記録し直す。位置は at へ移る */
-function rebuild(at = 0): void {
-  buildCells();
-  step = Math.min(at, maxStep());
-  clock.acc = 0;
-  snap = true;
-  hover = null;
-  hoverText = null;
-  syncReset();
-  syncAll();
-  clock.paint();
-}
-/** 手での操作を捨て、今の設定で初めから。工程はそのまま */
-function startOver(): void {
-  clock.set(false);
-  ops = makeOps(makeKeys(shape, n, seed), seed);
-  manual = false;
-  rebuild(0);
-}
-
-/* ---------- 再生 ---------- */
-const clock = new StepClock({
-  frame: (dt) => advance(dt),
-  draw: (now) => draw(now),
-  onStart: () => audio.ready(),
-  onChange: () => syncStatus(),
-});
-const bar = bindStepTransport(clock, {
-  total: () => maxStep(),
-  pos: () => step,
-  rate: () => rate,
-  seek: (s, sound) => seekTo(s, sound),
-});
-/** s 手目に鳴らす音（キーの列） */
-function tonesAt(s: number): number[] {
-  const c = cells[hear];
-  if (!c) return [];
-  const f = frameOf(c, s);
-  return [...f.cmp, ...f.mov, ...f.got];
-}
-const vmNow = (): number => cells[hear]?.trace.vm ?? 99;
-function advance(dt: number): void {
-  const k = clock.take(rate, dt);
-  if (k <= 0) return;
-  const end = maxStep(),
-    to = Math.min(end, step + k),
-    list: number[] = [],
-    stride = Math.max(1, Math.floor((to - step) / TONE_MAX));
-  for (let s = step + 1; s <= to; s += stride) list.push(...tonesAt(s));
-  step = to;
-  audio.play(list, vmNow(), dt, Math.min(0.22, Math.max(0.028, 1.8 / rate)));
-  clock.dirty = true;
-  if (step >= end) clock.set(false);
-}
-function seekTo(s: number, sound = false): void {
-  const to = Math.max(0, Math.min(maxStep(), Math.round(s)));
-  if (Math.abs(to - step) > 1) snap = true;
-  step = to;
-  if (sound) {
-    audio.ready();
-    audio.play(tonesAt(step), vmNow(), 0.02, 0.1);
-  }
-  syncStatus();
-  clock.paint();
 }
 
 /* ---------- 描く ---------- */
-function draw(now: number): void {
-  if (!cells.length) return;
-  const cmp = mode === 'cmp',
-    say = hoverText ?? (cmp ? '' : frameOf(cells[0]).say);
-  clock.moving = drawFig(cv, cells, {
-    cmp,
-    frameOf: (c) => frameOf(c),
-    hover,
-    say,
-    now,
-    rate,
-    snap: snap || RM.matches,
-    nil: nilCh.value === '1',
-  });
-  snap = false;
-  $('#rb-say').textContent = say;
-  bar.sync();
-  syncResults();
-  syncStatus();
-  syncStages();
-  if (!cmp) syncOps();
-}
-function syncStatus(): void {
-  if (!cells.length) return;
-  const end = step >= maxStep(),
-    txt = clock.playing ? '実行中' : end && step > 0 ? '完了' : step > 0 ? '一時停止中' : '',
-    t = $('#rb-stT');
-  $('#rb-led').className = `led${clock.playing ? ' on' : end && step > 0 ? ' ds-ok' : txt ? ' half' : ''}`;
-  if (t.textContent !== txt) t.textContent = txt;
-  $('#rb-st').hidden = !txt;
-}
 /** 工程のボタン: 選択中・回数・次に押すボタンの印 */
 function syncStages(): void {
-  const one = mode !== 'cmp',
-    c = cells[0];
+  const one = page.mode !== 'cmp',
+    c = page.cells[0];
   for (const b of $$<HTMLButtonElement>('#rb-steps button')) {
     const s = Number(b.dataset.s) as Stage,
       v = c?.trace.totals[s];
-    b.setAttribute('aria-pressed', String(stage === s));
+    b.setAttribute('aria-pressed', String(page.stage === s));
     $('em', b).textContent = one && v ? `${comma(v.c + v.rot)} 回` : '';
-    b.classList.toggle('next', s === stage + 1 && step >= maxStep());
+    b.classList.toggle('next', s === page.stage + 1 && page.step >= page.maxStep());
   }
 }
 function syncResults(): void {
-  if (mode === 'cmp') {
+  const { cells, stage, step } = page;
+  if (page.mode === 'cmp') {
     const top = Math.max(
       1,
       ...cells.map((c) => {
@@ -254,7 +162,7 @@ function syncResults(): void {
       }),
     );
     cells.forEach((c, i) => {
-      const f = frameOf(c),
+      const f = page.frameOf(c),
         tr = $(`#rb-rt tr[data-i="${i}"]`),
         cell = $$('.ds-cell')[i],
         [, end] = span(c);
@@ -276,7 +184,7 @@ function syncResults(): void {
     return;
   }
   const c = cells[0],
-    f = frameOf(c),
+    f = page.frameOf(c),
     z = shapeOf(f),
     d = c.trace.def;
   $('#o-t').textContent = comma(f.cnt.c + f.cnt.rot);
@@ -290,41 +198,6 @@ function syncResults(): void {
   $('#o-n').textContent = comma(z.n);
 }
 
-/* ---------- 見出しと選択の表示 ---------- */
-function syncAll(): void {
-  root.dataset.mode = mode;
-  const d = def(cur);
-  $('#hd-fig').textContent = mode === 'cmp' ? '比較' : d.name;
-  cv.setAttribute('aria-label', mode === 'cmp' ? cells.map((c) => c.name).join('・') : d.name);
-  const strCmp = mode === 'cmp' && byCh.value === 'str';
-  $('#rb-an').textContent = strCmp ? `${sel.length} / ${DEFS.length}` : '';
-  for (const b of $$<HTMLButtonElement>('#rb-str [data-v]')) {
-    const id = b.dataset.v ?? '';
-    b.setAttribute('aria-pressed', String(strCmp ? sel.includes(id) : id === cur));
-  }
-  for (const b of $$<HTMLButtonElement>('#rb-shape [data-v]'))
-    b.setAttribute('aria-pressed', String(b.dataset.v === shape));
-  $('#rb-byw').hidden = mode !== 'cmp';
-  for (const el of $$('#rb [data-for]')) (el as HTMLElement).hidden = el.dataset.for !== d.id;
-  if (mode !== 'cmp') buildOps();
-  if (mode === 'list') buildMatrix();
-  if (mode === 'cmp') {
-    buildRank();
-    buildRace();
-  }
-  syncSel();
-  syncStages();
-}
-function syncReset(): void {
-  $('#rb-reset').hidden = !manual;
-  $('#rb-reset2').hidden = !(manual && mode === 'cmp');
-}
-let lastKey = '';
-function syncSel(): void {
-  for (const b of $$('.ds-c.sel')) b.classList.remove('sel');
-  document.querySelector(`.ds-c[data-a="${cur}"][data-k="${lastKey}"]`)?.classList.add('sel');
-}
-
 /* ---------- 操作の枠 ---------- */
 const avgs = new Map<string, Avg>();
 function avgOf(d: Def): Avg {
@@ -335,16 +208,8 @@ function avgOf(d: Def): Avg {
   }
   return v;
 }
-function buildOps(): void {
-  const d = def(cur),
-    a = avgOf(d);
-  $('#rb-ops').innerHTML = STAGES.map(
-    ([k, t]) =>
-      `<tr data-k="${k}"><td class="ds-ob"><button type="button">${t}</button></td><td class="ds-how">${howOf(d, k)}</td><td class="ds-oo">${bigO(BIG_O[d.id][k])}</td><td class="ds-on">比較 ${a[k].c.toFixed(1)}<br>回転 ${a[k].rot.toFixed(1)}</td></tr>`,
-  ).join('');
-}
 function syncOps(): void {
-  const size = shapeOf(frameOf(cells[0])).n;
+  const size = shapeOf(page.frameOf(page.cells[0])).n;
   for (const tr of $$('#rb-ops tr[data-k]')) {
     const k = tr.dataset.k as OpKey;
     $<HTMLButtonElement>('button', tr).disabled = k === 'add' ? size >= addMax() : size === 0;
@@ -352,8 +217,8 @@ function syncOps(): void {
 }
 /** 今の木に対する新しい操作 */
 function newOp(k: OpKey, have: readonly number[]): Op | null {
-  const r = rng(seed * 31 + ++pressCount * 17 + 5),
-    vm = vmOf(n);
+  const r = rng(page.seed * 31 + ++pressCount * 17 + 5),
+    vm = vmOf(page.n);
   if (k === 'add') {
     const used = new Set(have),
       free: number[] = [];
@@ -370,186 +235,25 @@ $('#rb-ops').addEventListener('click', (e) => {
   if (!b || !tr || b.disabled) return;
   /* 今の位置までの操作に、押した操作を続ける */
   const k = tr.dataset.k as OpKey,
-    f = frameOf(cells[0]),
+    f = page.frameOf(page.cells[0]),
     op = newOp(k, shapeOf(f).order);
   if (!op) return;
-  const list = ops.map((a) => [...a]) as unknown as [Op[], Op[], Op[]];
+  const list = ops.map((a) => [...a]) as unknown as [Op[], Op[], Op[]],
+    { stage, step } = page;
   /* 別の種類の操作も今の工程に続ける。木の続きから動かすため */
   list[stage] = [...list[stage].slice(0, f.tok < 0 && step > 0 ? list[stage].length : f.tok + 1), op];
   ops = list;
-  manual = true;
-  clock.set(false);
-  buildCells();
-  const t2 = cells[0].trace,
-    [a] = span(cells[0]),
+  page.manual = true;
+  page.clock.set(false);
+  page.buildCells();
+  const t2 = page.cells[0].trace,
+    [a] = span(page.cells[0]),
     first = t2.frames.findIndex((x, i) => i >= a && x.tok === list[stage].length - 1);
-  rebuild(Math.max(0, first - a));
-  clock.set(true);
-});
-$('#rb-reset').addEventListener('click', startOver);
-$('#rb-reset2').addEventListener('click', startOver);
-
-/* ---------- 工程の切り替え ---------- */
-function enter(s: Stage): void {
-  stage = s;
-  step = 0;
-  clock.acc = 0;
-  snap = true;
-  hover = null;
-  hoverText = null;
-}
-$('#rb-steps').addEventListener('click', (e) => {
-  const v = (e.target as Element).closest<HTMLElement>('button')?.dataset.s;
-  if (v == null) return;
-  clock.set(false);
-  lastKey = '';
-  enter(Number(v) as Stage);
-  syncAll();
-  clock.paint();
-  clock.set(true);
-});
-
-/* ---------- 比較の枠 ---------- */
-function buildRace(): void {
-  const host = $('#rb-race'),
-    m = cells.length;
-  host.style.setProperty('--cols', String(m <= 1 ? 1 : m <= 4 ? 2 : 3));
-  host.textContent = '';
-  cells.forEach((c, i) => {
-    const b = document.createElement('button'),
-      head = document.createElement('div'),
-      led = document.createElement('span'),
-      name = document.createElement('span'),
-      done = document.createElement('span'),
-      em = document.createElement('em'),
-      bar = document.createElement('i'),
-      cvs = document.createElement('canvas');
-    b.type = 'button';
-    b.className = 'ds-cell';
-    b.setAttribute('aria-pressed', String(i === hear));
-    b.title = '音を聞く';
-    head.className = 'ds-ch';
-    led.className = `led${i === hear ? ' on' : ''}`;
-    led.setAttribute('aria-hidden', 'true');
-    name.className = 'ds-cn';
-    name.textContent = c.name;
-    em.textContent = '0 回';
-    done.className = 'ds-dn';
-    done.innerHTML = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.5l2.8 2.8L10 3.5"/></svg>完了';
-    head.append(led, name, done, em);
-    bar.className = 'ds-cb';
-    bar.append(document.createElement('b'));
-    b.append(head, bar, cvs);
-    b.addEventListener('click', () => setHear(i));
-    c.cv = cvs;
-    host.append(b);
-  });
-}
-
-/* ---------- 比較の表 ---------- */
-function buildRank(): void {
-  const head = ['比較と回転', '比較', '回転', '色の変更', '高さ', ...STAGES.map((s) => `${s[1]}の合計`)];
-  $('#rb-rt').innerHTML =
-    `<thead><tr><th class="l"></th>${head.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${cells
-      .map(
-        (c, i) =>
-          `<tr data-i="${i}"><th class="l" scope="row"><button type="button" class="ds-hear" aria-pressed="${i === hear}"><span class="led${i === hear ? ' on' : ''}" aria-hidden="true"></span>${c.name}</button></th>${'<td></td>'.repeat(head.length)}</tr>`,
-      )
-      .join('')}</tbody>`;
-}
-function setHear(i: number): void {
-  hear = i;
-  audio.ready();
-  $$('#rb-rt tr[data-i]').forEach((tr, k) => {
-    $('.ds-hear', tr).setAttribute('aria-pressed', String(k === i));
-    $('.led', tr).classList.toggle('on', k === i);
-  });
-  $$('.ds-cell').forEach((c, k) => {
-    c.setAttribute('aria-pressed', String(k === i));
-    $('.led', c).classList.toggle('on', k === i);
-  });
-  clock.paint();
-}
-$('#rb-rt').addEventListener('click', (e) => {
-  const tr = (e.target as Element).closest<HTMLElement>('tr[data-i]');
-  if (tr && (e.target as Element).closest('.ds-hear')) setHear(Number(tr.dataset.i));
-});
-
-/* ---------- なぞるとノードと親子が光る ---------- */
-function showNode(k: number | null): void {
-  if (k === hover) return;
-  hover = k;
-  hoverText = null;
-  if (k != null) {
-    const c = cells[0],
-      f = frameOf(c),
-      v = f.N[k],
-      z = shapeOf(f);
-    if (v) {
-      const kind = c.trace.def.kind,
-        extra = kind === 'avl' ? `　左右の高さの差 ${v.i}` : kind === 'aa' ? `　段 ${v.i}` : '';
-      hoverText = `${k}${COLOR[v.c] ? `　${COLOR[v.c]}` : ''}　深さ ${z.depth[k]}${extra}`;
-    }
-  }
-  clock.paint();
-}
-function pointAt(e: PointerEvent): void {
-  if (mode === 'cmp') return;
-  const b = cv.getBoundingClientRect();
-  showNode(hitAt(e.clientX - b.left, e.clientY - b.top));
-}
-cv.addEventListener('pointermove', pointAt);
-cv.addEventListener('pointerdown', pointAt);
-cv.addEventListener('pointerleave', () => showNode(null));
-
-/* ---------- 表示の切り替え ---------- */
-function changeMode(m: Mode): void {
-  if (!booted) return;
-  if (mode === 'cmp' && byCh.value === 'str' && cells[hear]) cur = cells[hear].trace.def.id;
-  mode = m;
-  if (m === 'cmp' && !sel.includes(cur)) sel = DEFS.map((d) => d.id).filter((id) => sel.includes(id) || id === cur);
-  hear = m === 'cmp' && byCh.value === 'str' ? Math.max(0, sel.indexOf(cur)) : 0;
-  store('cur', cur);
-  store('sel', sel);
-  lastKey = '';
-  startOver();
-  if (m === 'list' && matchMedia('(max-width:999.98px)').matches)
-    $('.a-mat').scrollIntoView({ block: 'start', behavior: RM.matches ? 'auto' : 'smooth' });
-}
-$('#rb-str').addEventListener('click', (e) => {
-  const b = (e.target as Element).closest<HTMLButtonElement>('[data-v]'),
-    id = b?.dataset.v;
-  if (!id || b?.disabled) return;
-  if (mode === 'cmp' && byCh.value === 'str') {
-    if (sel.includes(id)) {
-      if (sel.length > 1) sel = sel.filter((x) => x !== id);
-    } else sel = DEFS.map((d) => d.id).filter((x) => sel.includes(x) || x === id);
-    store('sel', sel);
-  } else {
-    cur = id;
-    store('cur', cur);
-  }
-  lastKey = '';
-  startOver();
-});
-$('#rb-shape').addEventListener('click', (e) => {
-  const k = (e.target as Element).closest<HTMLElement>('[data-v]')?.dataset.v;
-  if (!isShape(k)) return;
-  shape = k;
-  store('shape', k);
-  startOver();
-});
-$('#rb-new').addEventListener('click', () => {
-  seed += 7;
-  startOver();
+  page.rebuild(Math.max(0, first - a));
+  page.clock.set(true);
 });
 
 /* ---------- 一覧の表 ---------- */
-const COLS: readonly (readonly [OpKey, string, Stage])[] = [
-  ['find', '検索', 1],
-  ['add', '追加', 0],
-  ['del', '削除', 2],
-];
 function buildMatrix(): void {
   const head = `<thead><tr><th></th>${COLS.map(([k, t]) => `<th scope="col"><button type="button" class="ds-mh" data-k="${k}" title="データ構造を比較">${t}</button></th>`).join('')}<th scope="col">高さの<br>上限</th><th scope="col" title="1 回の追加・削除での回転の数">回転</th><th scope="col" title="キー 31 個を 8 通り入れた平均">高さ</th></tr></thead>`,
     body = DEFS.map((d) => {
@@ -558,77 +262,5 @@ function buildMatrix(): void {
     }).join('');
   $('#rb-mx').innerHTML = `${head}<tbody>${body}</tbody>`;
 }
-const figTop = () => $('.a-fig').scrollIntoView({ block: 'start', behavior: RM.matches ? 'auto' : 'smooth' });
-const stageOfKey = (k: string): Stage => (COLS.find((c) => c[0] === k)?.[2] ?? 0) as Stage;
-$('#rb-mx').addEventListener('click', (e) => {
-  const t = e.target as Element,
-    cell = t.closest<HTMLElement>('.ds-c'),
-    row = t.closest<HTMLElement>('.ds-mr'),
-    col = t.closest<HTMLElement>('.ds-mh');
-  if (!cell && !row && !col) return;
-  clock.set(false);
-  if (cell) {
-    cur = cell.dataset.a as string;
-    lastKey = cell.dataset.k as string;
-    store('cur', cur);
-    enter(stageOfKey(lastKey));
-    startOver();
-    if (matchMedia('(max-width:999.98px)').matches) figTop();
-    clock.set(true);
-  } else if (row) {
-    cur = row.dataset.a as string;
-    store('cur', cur);
-    lastKey = '';
-    mode = 'one';
-    modeCh.choose('one');
-    startOver();
-    figTop();
-  } else if (col) {
-    sel = DEFS.map((d) => d.id);
-    store('sel', sel);
-    enter(stageOfKey(col.dataset.k as string));
-    byCh.choose('str');
-    mode = 'cmp';
-    modeCh.choose('cmp');
-    hear = 0;
-    startOver();
-    figTop();
-    clock.set(true);
-  }
-});
 
-/* ---------- 再生の操作 ---------- */
-
-/* ---------- 音 ---------- */
-$('#rb-snd').addEventListener('click', () => {
-  audio.on = !audio.on;
-  $('#rb-snd').setAttribute('aria-pressed', String(audio.on));
-});
-storeToggle($('#rb-snd'));
-
-autoPause(audio, {
-  pause: () => clock.set(false),
-  hidden: () => clock.set(false),
-});
-
-/* ---------- 起動 ---------- */
-readColors();
-const recolor = () => {
-  readColors();
-  clock.paint();
-};
-onThemeChange(recolor);
-new ResizeObserver(() => {
-  snap = true;
-  clock.paint();
-}).observe(root);
-/* 保存した値を戻したあと（マイクロタスク）に組み立てる */
-queueMicrotask(() => {
-  booted = true;
-  mode = modeCh.value;
-  const v = pg.values();
-  rate = v.sp;
-  n = v.n;
-  audio.vol(v.vol);
-  startOver();
-});
+page.boot();

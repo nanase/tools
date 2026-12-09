@@ -21,6 +21,7 @@ import { epochNow, perfNow } from '@lib/num/clock';
 import { comma } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
 import { clockPicker, PageClock } from '@lib/planet/page/clock';
+import { dms } from '@lib/planet/page/format';
 import { Choice } from '@lib/ui/choice';
 import { secOfDay } from '@lib/ui/date-picker-core';
 import { $, esc, norm, writeText } from '@lib/ui/dom';
@@ -117,10 +118,6 @@ const md = (jd: number) => {
 /** その日（表示の時刻帯）の 0 時の JD */
 const dayStart = (jd: number) => Math.floor(jd + 0.5 + tzh() / 24) - 0.5 - tzh() / 24;
 const kmStr = (km: number) => `${comma(Math.round(km))} km`;
-const dms = (as: number) => {
-  const m = Math.floor(as / 60);
-  return `${m}′${p2(Math.round(as - m * 60))}″`;
-};
 const sgn = (v: number, d = 2) => minus(v.toFixed(d));
 
 /* ---------- 状態 ---------- */

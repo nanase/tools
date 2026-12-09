@@ -24,7 +24,7 @@ import { $, $$, setHtml as html, setText as txt } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { SW } from '@lib/ui/scope';
 import { forget, store, stored } from '@lib/ui/store';
-import { storedNumber, storedOneOf, storedRecord, storedString, storedStrings } from '@lib/ui/stored';
+import { storedFinite, storedOneOf, storedRecord, storedString, storedStrings } from '@lib/ui/stored';
 import { svgPt } from '@lib/ui/svg-point';
 import { OrganAudio } from './audio';
 import type { PipeMsg, WindDesc } from './engine';
@@ -269,7 +269,7 @@ audio.onStops = (ids) => {
 /* ---------- スウェル ---------- */
 /* 以前の保存（スライダの swell）は行の保存（p:swell）へ移す */
 {
-  const v = storedNumber('swell');
+  const v = storedFinite('swell');
   if (v !== undefined && stored('p:swell') === undefined) store('p:swell', v);
   forget('swell');
 }

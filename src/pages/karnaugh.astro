@@ -36,7 +36,7 @@ const NS = Array.from({ length: MAX_N - 1 }, (_, i) => i + 2);
       <span slot="aux" class="aux" id="km-ttn">{1 << st.n} 行</span>
       <div class="km-pick">
         <button type="button" class="km-pv" id="km-prev" title="前のサンプル" aria-label="前のサンプル"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 2.5L4 6l3.5 3.5"/></svg></button>
-        <div class="sel km-selw"><select id="km-sel" aria-label="サンプル" autocomplete="off">
+        <div class="selbox bold km-selw"><select id="km-sel" aria-label="サンプル" autocomplete="off">
           {GROUPS.map(([g, fn]) => (
             <optgroup label={g}>{SAMPLES.filter(fn).map((s) => <option value={s.id} selected={s.id === st.sid}>{s.name}</option>)}</optgroup>
           ))}

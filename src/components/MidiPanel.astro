@@ -23,12 +23,12 @@ const { pedals, open, monitor = true } = Astro.props;
     <div class="prow pick">
       <div class="c-sym" aria-hidden="true"></div>
       <div class="c-name"><label class="pn" for="midi-dev">機器</label></div>
-      <div class="c-val sel"><select id="midi-dev" autocomplete="off" disabled><option value="">すべての機器</option></select></div>
+      <div class="c-val selbox"><select id="midi-dev" autocomplete="off" disabled><option value="">すべての機器</option></select></div>
     </div>
     <div class="prow pick">
       <div class="c-sym" aria-hidden="true"></div>
       <div class="c-name"><label class="pn" for="midi-ch">チャンネル</label></div>
-      <div class="c-val sel"><select id="midi-ch" autocomplete="off"><option value="0">すべて</option>{Array.from({ length: 16 }, (_, i) => <option value={i + 1}>{i + 1}</option>)}</select></div>
+      <div class="c-val selbox"><select id="midi-ch" autocomplete="off"><option value="0">すべて</option>{Array.from({ length: 16 }, (_, i) => <option value={i + 1}>{i + 1}</option>)}</select></div>
     </div>
     <slot />
     {monitor && <div class="prow wide mi-in">

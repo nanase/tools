@@ -44,7 +44,7 @@ const chain = (a: number) =>
           <div class="prow pick" id="p-tone">
             <div class="c-sym" aria-hidden="true"></div>
             <div class="c-name"><label class="pn" id="n-tone" for="tone">音色</label><p class="desc tip" id="t-tone" role="tooltip" hidden>FMシンセサイザの音色からアルゴリズム・オペレータ・エンベロープの値を写す</p></div>
-            <div class="c-val sel"><select id="tone" autocomplete="off" aria-describedby="t-tone">{PRESETS.map((p) => <option value={p.v}>{p.name}</option>)}<option value="custom" hidden>自作</option></select></div>
+            <div class="c-val selbox"><select id="tone" autocomplete="off" aria-describedby="t-tone">{PRESETS.map((p) => <option value={p.v}>{p.name}</option>)}<option value="custom" hidden>自作</option></select></div>
           </div>
           <ChoiceRow k="alg" name="アルゴリズム" sub="オペレータのつなぎ方。右端の列（キャリア）の和が出力、ほか（モジュレータ）は矢印の先の位相を変調" choices={ALGS.map((_, a) => [a, String(a), chain(a)] as const)} value={ALG0} layout="chips" wide />
           <ChoiceRow k="fb" name="帰還量" sub="OP1 の出力を自身の位相へ戻す量（位相のずれの最大値）。OPN の FB 0〜7 と同じ値" choices={FB_LABEL.map((l, i) => [i, l, `FB ${i}`] as const)} value={FB0} layout="chips" wide />
@@ -69,7 +69,7 @@ const chain = (a: number) =>
           <div class="prow pick" id="p-piece">
             <div class="c-sym" aria-hidden="true"></div>
             <div class="c-name"><label class="pn" id="n-piece" for="piece">曲</label><p class="desc tip" id="t-piece" role="tooltip" hidden>著作権の切れた曲の電子楽譜から変換。全パートを今の音色で演奏</p></div>
-            <div class="c-val sel"><select id="piece" autocomplete="off" aria-describedby="t-piece">{PIECES.map((p) => <option value={p.v} title={p.by}>{p.name}</option>)}</select></div>
+            <div class="c-val selbox"><select id="piece" autocomplete="off" aria-describedby="t-piece">{PIECES.map((p) => <option value={p.v} title={p.by}>{p.name}</option>)}</select></div>
           </div>
           <MidiFileParts />
         </div>
