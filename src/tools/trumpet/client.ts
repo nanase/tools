@@ -10,8 +10,9 @@ import { spectra } from '@lib/dsp/fft';
 import { autoPause } from '@lib/music/auto-pause';
 import { MidiBox, touchOf } from '@lib/music/midi';
 import { pickSingle } from '@lib/music/midi-file';
-import { MidiFileBox, NO_PART } from '@lib/music/midi-file-box';
+import { NO_PART } from '@lib/music/midi-file-box';
 import { noteHz as mtof } from '@lib/music/note';
+import { PiecePlayer } from '@lib/music/piece-player';
 import { movePlayStore, outVol, type PlayKey, TEMPO } from '@lib/music/play-params';
 import { type Line, Transport, tableLine } from '@lib/music/transport';
 import { ampDb } from '@lib/num/db';
@@ -20,8 +21,6 @@ import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, setHtml as html, setText as txt } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
-import { store } from '@lib/ui/store';
-import { storedOneOf } from '@lib/ui/stored';
 import { type Frame, TrumpetAudio } from './audio';
 import { VALVE_LEN } from './bore';
 import { CALIB, RES_DEV } from './calib';
@@ -499,16 +498,11 @@ function drawOut(): void {
 /* ---------- 曲の演奏 ---------- */
 /** 演奏中の曲。h は曲の頭の拍（弱起の音は負の拍）、b0 は弾き始めた位置の拍（位置の欄の拍）、from は弾き始めた時刻 [s] */
 let P: { pc: Piece; data: PieceData; perf: Performance; h: number; b0: number; from: number } | null = null;
+/* 曲（ドロップダウン）。選んだ曲は保存する。手持ちの MIDI ファイル: 曲の一覧の「MIDI ファイルを開く…」と、パートの一覧（1 つ選ぶ） */
 const piece = $<HTMLSelectElement>('#piece');
-{
-  const v = storedOneOf(
-    'c:p-piece',
-    [...piece.options].map((o) => o.value),
-  );
-  if (v !== undefined) piece.value = v;
-}
-/* 手持ちの MIDI ファイル: 曲の一覧の「MIDI ファイルを開く…」と、パートの一覧（1 つ選ぶ） */
-const fileBox = new MidiFileBox(piece, {
+const player = new PiecePlayer({
+  select: piece,
+  pieceOf,
   pick: 'one',
   inst: 'トランペット',
   range: () => [LOW, HIGH],
@@ -516,34 +510,18 @@ const fileBox = new MidiFileBox(piece, {
     const id = pickSingle(ps, LOW, HIGH);
     return new Map(id ? [[id, true]] : []);
   },
-  changed: () => pieceChanged(),
+  fileSong: (smf, [p], box) => fileSong(smf, p.notes, box.shift, box.name),
+  changed: () => {
+    stopPiece();
+    void showLine();
+  },
   say: (s) => sndMsg(s),
+  ready: () => audio.ready(),
+  playNew: () => transport.playNew(),
 });
-/** ファイルの曲（パートを選び直すたびに作り直す） */
-let fileCur: ReturnType<typeof fileSong> | null = null;
-/** 選んでいる曲。ファイルの曲でパートを選んでいなければ null */
-function curPiece(): Piece | null {
-  if (!fileBox.active()) return pieceOf(piece.value);
-  const [p] = fileBox.selected();
-  if (!p || !fileBox.smf) return null;
-  fileCur ??= fileSong(fileBox.smf, p.notes, fileBox.shift, fileBox.name);
-  return fileCur.piece;
-}
 /** 曲の音符のデータ（ファイルの曲は読み込み済み） */
 const dataOf = (pc: Piece): Promise<PieceData> =>
-  pc.v === 'file' && fileCur ? Promise.resolve(fileCur.data) : loadScore(pc.file);
-function pieceChanged(): void {
-  fileCur = null;
-  stopPiece();
-  void showLine();
-}
-piece.addEventListener('change', (e) => {
-  store('c:p-piece', piece.value);
-  /* 選んだ曲を頭から弾く（MIDI ファイルを読み込んだときなど、利用者が選んだのでなければ弾かない）。音は押した操作の中で動かす */
-  if (e.isTrusted) void audio.ready();
-  pieceChanged();
-  if (e.isTrusted) transport.playNew();
-});
+  pc.v === 'file' && player.file ? Promise.resolve(player.file.data) : loadScore(pc.file);
 /** 途中から弾くとき、小節の頭の音とみなす前のずれ [s]（出だしのばらつきは ±12 ms） */
 const HEAD_TOL = 0.02;
 /** 曲の頭の拍（弱起の音は負の拍から始まる）。演奏の位置の欄の拍は、ここを 0 とする */
@@ -562,7 +540,7 @@ const lineOf = (pc: Piece, d: PieceData): Line => {
 };
 /** 選んだ曲を読み込んで、演奏の位置の欄に小節を描く */
 async function showLine(): Promise<void> {
-  const pc = curPiece();
+  const pc = player.current();
   transport.setLine(null);
   if (!pc) return;
   let data: PieceData;
@@ -586,7 +564,7 @@ async function startPiece(b0: number): Promise<void> {
     sndMsg(NO_SOUND);
     return;
   }
-  const pc = curPiece();
+  const pc = player.current();
   if (!pc) {
     sndMsg(NO_PART);
     return;

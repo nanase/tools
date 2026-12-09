@@ -2,6 +2,7 @@
  * 演奏する曲（著作権の切れた曲の電子楽譜から変換したもの）と、ベロシティとペダルの付け方（DOM に依存しない）。
  * 音符のデータは scores/ にあり、曲を選んだときに読み込む
  */
+import { type LoadPiece, pieceFinder } from '@lib/music/piece';
 import { mulberry32 as rng } from '@lib/num/rng';
 import type { ScoreNote } from './scores/types';
 
@@ -29,18 +30,8 @@ const data = (m: {
   pedal: m.PEDAL,
 });
 
-export interface Piece {
-  v: string;
-  name: string;
-  /** 作曲者・出典 */
-  by: string;
-  /** 1 分あたりの 4 分音符の数（標準のテンポ） */
-  bpm: number;
-  /** 速さの表記（出典の枠に出す） */
-  tempo: string;
-  /** 1 小節の拍（4 分音符）の数・最初の小節の前の拍（弱起） */
-  bar: number;
-  pickup: number;
+/** 拍は 4 分音符。bpm は 1 分あたりの 4 分音符の数、bar は 1 小節の拍の数 */
+export interface Piece extends LoadPiece<PieceData> {
   /** 強弱の目安（mf のハンマーの速さに掛ける。1 が mf） */
   lv: number;
   /**
@@ -48,7 +39,6 @@ export interface Piece {
    * MIDI にテンポの変化がある曲では使わない（tempoOf）
    */
   tempoMap: readonly (readonly [number, number])[];
-  load: () => Promise<PieceData>;
 }
 
 export const PIECES: readonly Piece[] = [
@@ -244,7 +234,7 @@ export const PIECES: readonly Piece[] = [
     load: () => import('./scores/busoni-chaconne').then(data),
   },
 ];
-export const pieceOf = (v: string): Piece => PIECES.find((p) => p.v === v) ?? PIECES[0];
+export const pieceOf = pieceFinder(PIECES);
 /** 演奏に使うテンポの変化: MIDI に変化があればそれを、なければこのツールで付けたものを使う */
 export const tempoOf = (pc: Piece, d: PieceData): readonly (readonly [number, number])[] =>
   d.tempo.length ? d.tempo : pc.tempoMap;

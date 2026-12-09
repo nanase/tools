@@ -3,6 +3,7 @@
  * 音符のデータは scores/ にあり、曲を選んだときに主スレッドが読み込んで（scores/load.ts）、計算用の Worker へ渡す。
  * 音の高さは実音。テンポと、強弱の記号のない曲の強弱は、このツールで決めた目安（よくある演奏から選んだ仮定）
  */
+import { type PieceHead, pieceFinder } from '@lib/music/piece';
 import type { ScoreNote } from './scores/types';
 
 /** 曲のデータ */
@@ -12,13 +13,9 @@ export interface PieceData {
   bars: number[];
 }
 
-export interface Piece {
-  v: string;
+export interface Piece extends PieceHead {
   /** 音符のデータ（scores/ の名前。scores/load.ts が読み込む） */
   file: string;
-  name: string;
-  /** 作曲者と曲集 */
-  by: string;
   /** 標準のテンポ（4 分音符 / 分）と、出典の枠に出す表記 */
   qpm: number;
   tempo: string;
@@ -154,4 +151,4 @@ export const PIECES: readonly Piece[] = [
   },
 ];
 
-export const pieceOf = (v: string): Piece => PIECES.find((p) => p.v === v) ?? PIECES[0];
+export const pieceOf = pieceFinder(PIECES);

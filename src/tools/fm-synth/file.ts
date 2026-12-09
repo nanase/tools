@@ -3,6 +3,7 @@
  * どのパートも今の音色で弾くので、音域で移さない。音・長さ・ベロシティはそのまま使う
  */
 import type { FilePart } from '@lib/music/midi-file';
+import { fileBar } from '@lib/music/piece';
 import type { Smf } from '@lib/music/smf';
 import type { Piece, PieceData } from './score';
 
@@ -21,7 +22,7 @@ export function fileSong(smf: Smf, parts: readonly FilePart[], name: string): { 
     by: '',
     bpm: smf.bpm,
     tempo: '',
-    bar: smf.starts.length > 1 ? smf.starts[1] - smf.starts[0] : 4,
+    bar: fileBar(smf),
     pickup: 0,
     load: async () => data,
   };

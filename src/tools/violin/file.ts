@@ -8,6 +8,7 @@
  */
 import { dynOf, qpmMapOf, slurs } from '@lib/music/expression';
 import { type FNote, fold } from '@lib/music/midi-file';
+import { fileBar } from '@lib/music/piece';
 import type { Smf } from '@lib/music/smf';
 import type { Piece, PieceData } from './score';
 import type { ScoreNote } from './scores/types';
@@ -72,9 +73,6 @@ export function voicesOf(notes: readonly FNote[]): ScoreNote[][] {
   return vs.filter((v, i) => i === 0 || v.length);
 }
 
-/** 1 拍目からの小節の長さ（なければ 4） */
-const firstBar = (smf: Smf) => (smf.starts.length > 1 ? smf.starts[1] - smf.starts[0] : 4);
-
 /** 選んだ 1 パートの音 notes を、1 段目の幅 shift で移してヴァイオリンの曲にする */
 export function fileSong(
   smf: Smf,
@@ -91,7 +89,7 @@ export function fileSong(
     by: '',
     qpm: smf.bpm,
     tempo: '',
-    meter: firstBar(smf),
+    meter: fileBar(smf),
     phraseBars: 4,
     marks: true,
     flats: 0,

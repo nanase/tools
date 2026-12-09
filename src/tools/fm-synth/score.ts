@@ -2,6 +2,7 @@
  * 演奏する曲（著作権の切れた曲の電子楽譜から変換したもの。DOM に依存しない）。
  * 音符のデータは scores/ にあり、曲を選んだときに読み込む。どのパートもページの音色で弾く
  */
+import { type LoadPiece, pieceFinder } from '@lib/music/piece';
 import type { ScoreNote } from './scores/types';
 
 export type { ScoreNote };
@@ -19,20 +20,8 @@ const data = (m: { notes: () => ScoreNote[]; TEMPO: readonly (readonly [number, 
   tempo: m.TEMPO,
 });
 
-export interface Piece {
-  v: string;
-  name: string;
-  /** 作曲者・出典 */
-  by: string;
-  /** 1 分あたりの 4 分音符の数（標準のテンポ） */
-  bpm: number;
-  /** 速さの表記（出典の枠に出す） */
-  tempo: string;
-  /** 1 小節の拍（4 分音符）の数・最初の小節の前の拍（弱起） */
-  bar: number;
-  pickup: number;
-  load: () => Promise<PieceData>;
-}
+/** 拍は 4 分音符。bpm は 1 分あたりの 4 分音符の数、bar は 1 小節の拍の数、pickup は弱起の拍 */
+export type Piece = LoadPiece<PieceData>;
 
 export const PIECES: readonly Piece[] = [
   {
@@ -106,4 +95,4 @@ export const PIECES: readonly Piece[] = [
     load: () => import('./scores/fur-elise').then(data),
   },
 ];
-export const pieceOf = (v: string): Piece => PIECES.find((p) => p.v === v) ?? PIECES[0];
+export const pieceOf = pieceFinder(PIECES);

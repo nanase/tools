@@ -5,6 +5,7 @@
  */
 import { dynOf, qpmMapOf, slurs } from '@lib/music/expression';
 import { type FNote, fold } from '@lib/music/midi-file';
+import { fileBar } from '@lib/music/piece';
 import type { Smf } from '@lib/music/smf';
 import { HIGH, LOW } from './notes';
 import type { Piece, PieceData } from './score';
@@ -64,7 +65,7 @@ export function fileSong(
     by: '',
     qpm: smf.bpm,
     tempo: '',
-    meter: smf.starts.length > 1 ? smf.starts[1] - smf.starts[0] : 4,
+    meter: fileBar(smf),
     phraseBars: 4,
     flats: 0,
     marks: true,
