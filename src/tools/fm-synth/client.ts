@@ -37,6 +37,7 @@ import { ParamGroup } from '@lib/ui/param';
 import { DV } from '@lib/ui/scope';
 import { forget, store } from '@lib/ui/store';
 import { storedNumber, storedOneOf } from '@lib/ui/stored';
+import { svgPt } from '@lib/ui/svg-point';
 import { cssVars } from '@lib/ui/theme';
 import { FmAudio } from './audio';
 import { algH, algSvg, algText, BOX_H, DW, fillOf, modW } from './diagram';
@@ -596,9 +597,8 @@ function cursor(): void {
 }
 for (const svg of [$<SVGSVGElement>('#w-svg'), $<SVGSVGElement>('#s-svg'), $<SVGSVGElement>('#t-svg')]) {
   svg.addEventListener('pointermove', (e) => {
-    const m = svg.getScreenCTM();
-    if (!m) return;
-    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
+    const p = svgPt(svg, e);
+    if (!p) return;
     O.cur = p.x >= 0 && p.x <= W && p.y >= 0 && p.y <= H ? p.x : null;
     O.cy = p.y;
     cursor();

@@ -6,7 +6,8 @@ import { perfNow } from '@lib/num/clock';
 import { sgLut } from '@lib/plot/colormap';
 import { Choice } from '@lib/ui/choice';
 import { $, setText as txt } from '@lib/ui/dom';
-import { el, maxAbs, paint, rgb, svgPt, trace } from './fig';
+import { svgXY } from '@lib/ui/svg-point';
+import { el, maxAbs, paint, rgb, trace } from './fig';
 import {
   centered,
   cutSmall,
@@ -243,7 +244,7 @@ export function initSlide(): void {
   };
   /* スカログラムを押す・なぞる: 位置と幅を選ぶ */
   const onScalo = (e: PointerEvent) => {
-    const q = svgPt(ov, e);
+    const q = svgXY(ov, e);
     if (q) set((q[0] / W) * PN, (q[1] / MH) * PJ);
   };
   ov.addEventListener('pointerdown', (e) => {
@@ -263,7 +264,7 @@ export function initSlide(): void {
   });
   /* 信号を引く: 位置だけ動かす */
   const onSig = (e: PointerEvent) => {
-    const q = svgPt(xs, e);
+    const q = svgXY(xs, e);
     if (q) set((q[0] / W) * PN, S.j);
   };
   xs.addEventListener('pointerdown', (e) => {
@@ -405,7 +406,7 @@ export function initHaar8(): void {
     return t ? { r: Number(t.dataset.r), i: Number(t.dataset.i) } : null;
   };
   svg.addEventListener('pointerdown', (e) => {
-    const q = svgPt(svg, e);
+    const q = svgXY(svg, e);
     if (q && q[1] < TOP + BH + 8 && q[0] >= 0 && q[0] < 8 * CW) {
       drag = Math.floor(q[0] / CW);
       svg.setPointerCapture(e.pointerId);
@@ -419,7 +420,7 @@ export function initHaar8(): void {
   });
   svg.addEventListener('pointermove', (e) => {
     if (drag >= 0 && e.buttons) {
-      const q = svgPt(svg, e);
+      const q = svgXY(svg, e);
       if (q) x[drag] = vOf(q[1]);
       draw();
       return;

@@ -31,6 +31,7 @@ import { ParamGroup } from '@lib/ui/param';
 import { DV } from '@lib/ui/scope';
 import { store } from '@lib/ui/store';
 import { storedNumber } from '@lib/ui/stored';
+import { svgPt } from '@lib/ui/svg-point';
 import { bands, dbfs, FIT_HI, FIT_LO, type Fit, fitSlope, hist, psdOffset, rawPower, stats, Welch } from './analysis';
 import { AFS, NoiseAudio } from './audio';
 import { bitsSvg, cellW, frameSvg, HIST, histPath } from './diagram';
@@ -726,9 +727,8 @@ let curW: number | null = null,
 function track(id: string, h: number, fn: (p: [number, number] | null) => void): void {
   const svg = $<SVGSVGElement>(id);
   svg.addEventListener('pointermove', (e) => {
-    const m = svg.getScreenCTM();
-    if (!m) return;
-    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
+    const p = svgPt(svg, e);
+    if (!p) return;
     fn(p.x >= 0 && p.x <= W && p.y >= 0 && p.y <= h ? [p.x, p.y] : null);
   });
   svg.addEventListener('pointerleave', () => fn(null));

@@ -28,6 +28,7 @@ import { $, setHtml as html, setText as txt } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
 import { ParamGroup } from '@lib/ui/param';
 import { storeToggle } from '@lib/ui/store';
+import { svgXY } from '@lib/ui/svg-point';
 import { Toggle } from '@lib/ui/toggle';
 import { AVG, type Avg, type Key, PARAMS } from './params';
 
@@ -299,25 +300,19 @@ function sgRender(): void {
 }
 
 /* ---------- カーソルの読み値 ---------- */
-const svgPt = (svg: SVGSVGElement, e: PointerEvent): [number, number] | null => {
-  const m = svg.getScreenCTM();
-  if (!m) return null;
-  const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
-  return [p.x, p.y];
-};
 const inPlot = (p: [number, number] | null) => !!p && p[0] >= 0 && p[0] <= W && p[1] >= 0 && p[1] <= H;
 {
   const sp = $<SVGSVGElement>('#sp-svg'),
     sg = $<SVGSVGElement>('#sg-svg');
   sp.addEventListener('pointermove', (e) => {
-    const p = svgPt(sp, e);
+    const p = svgXY(sp, e);
     curX = p && inPlot(p) ? p[0] : null;
   });
   sp.addEventListener('pointerleave', () => {
     curX = null;
   });
   sg.addEventListener('pointermove', (e) => {
-    const p = svgPt(sg, e);
+    const p = svgXY(sg, e);
     sgCur = p && inPlot(p) ? p : null;
   });
   sg.addEventListener('pointerleave', () => {

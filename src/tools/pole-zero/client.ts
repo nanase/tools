@@ -11,9 +11,10 @@ import { $, writeHtml as html, writeText as txt } from '@lib/ui/dom';
 import { reserveHeight } from '@lib/ui/keep-height';
 import { ParamGroup } from '@lib/ui/param';
 import { DV, SH, SW } from '@lib/ui/scope';
+import { bindChannel } from '@lib/ui/scope-input';
 import { store, stored, storeToggle } from '@lib/ui/store';
+import { svgPt } from '@lib/ui/svg-point';
 import { toast } from '@lib/ui/toast';
-import { Toggle } from '@lib/ui/toggle';
 import { fixed, IH, type ImpPlot, impPlot, LV_HOT, lvX, sig } from '../biquad/plot';
 import { PzAudio } from './audio';
 import { geoMath, sosMath, tfMath } from './math';
@@ -302,13 +303,9 @@ function setW(x: number): void {
 $('#fr-svg').addEventListener('pointermove', (e) => frAt(e));
 $('#fr-svg').addEventListener('pointerdown', (e) => frAt(e));
 function frAt(e: PointerEvent): void {
-  const m = $<SVGSVGElement>('#fr-svg').getScreenCTM();
-  if (!m) return;
-  const x = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()).x;
-  if (x >= 0 && x <= SW) setW(ax.W(x));
-}
-function bindChannel(btn: HTMLElement, scope: HTMLElement, cls: string): void {
-  new Toggle(btn, { onChange: (on) => scope.classList.toggle(cls, !on) });
+  const p = svgPt($<SVGSVGElement>('#fr-svg'), e);
+  if (!p) return;
+  if (p.x >= 0 && p.x <= SW) setW(ax.W(p.x));
 }
 bindChannel($('#ch1f'), $('#fr-scope'), 'hide1');
 bindChannel($('#ch2f'), $('#fr-scope'), 'hide2');
@@ -347,9 +344,9 @@ function imCursor(): void {
 {
   const svg = $<SVGSVGElement>('#im-svg');
   const at2 = (e: PointerEvent) => {
-    const m = svg.getScreenCTM();
-    if (!m || !IM) return;
-    const x = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()).x;
+    const p = svgPt(svg, e);
+    if (!p || !IM) return;
+    const x = p.x;
     imK = x < DV - 4 || x > SW ? null : Math.round(((x - DV) / DV) * IM.d);
     imCursor();
   };
@@ -555,13 +552,8 @@ $('#addZ').addEventListener('click', () => add('z'));
 $('#delB').addEventListener('click', del);
 
 /* ---------- z 平面の操作（ドラッグ・キー） ---------- */
-/** ポインタの位置を SVG の座標に */
-function svgPt(e: { clientX: number; clientY: number }): { x: number; y: number } | null {
-  const m = zsvg.getScreenCTM();
-  if (!m) return null;
-  const q = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
-  return { x: q.x, y: q.y };
-}
+/** ポインタの位置を z 平面の SVG の座標に */
+const zPt = (e: { clientX: number; clientY: number }) => svgPt(zsvg, e);
 /** 画面の 1 px あたりの SVG の長さ */
 const pxU = (): number => {
   const r = zsvg.getBoundingClientRect();
@@ -613,7 +605,7 @@ function moveTo(id: number, lower: boolean, x: number, y: number, snap: boolean)
 }
 zsvg.addEventListener('pointerdown', (e) => {
   if (e.button !== 0) return;
-  const q = svgPt(e),
+  const q = zPt(e),
     h = q ? hit(q.x, q.y, e.pointerType !== 'mouse') : null;
   if (!h) return;
   e.preventDefault();
@@ -632,13 +624,13 @@ zsvg.addEventListener(
   'touchstart',
   (e) => {
     const t = e.changedTouches[0],
-      q = t ? svgPt(t) : null;
+      q = t ? zPt(t) : null;
     if (q && hit(q.x, q.y, true)) e.preventDefault();
   },
   { passive: false },
 );
 zsvg.addEventListener('pointermove', (e) => {
-  const q = svgPt(e);
+  const q = zPt(e);
   if (!q) return;
   if (!drag) {
     if (e.pointerType === 'mouse') zsvg.classList.toggle('grab', !!hit(q.x, q.y, false));

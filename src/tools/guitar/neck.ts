@@ -8,6 +8,7 @@
 import { coefAt, type Pluck, shapeOf } from '@lib/acoustics/guitar/model';
 import { fretX } from '@lib/acoustics/guitar/strings';
 import { svgEl } from '@lib/ui/dom';
+import { svgPt } from '@lib/ui/svg-point';
 
 /** 図の座標: 幅・高さ、ナットと駒の x、弦の中心の y、ナットと駒での弦の間隔 */
 const W = 1000,
@@ -596,10 +597,7 @@ export class Neck {
 
   private bind(): void {
     const { svg } = this;
-    const pt = (cx: number, cy: number) => {
-      const m = svg.getScreenCTM();
-      return m ? new DOMPoint(cx, cy).matrixTransform(m.inverse()) : null;
-    };
+    const pt = (clientX: number, clientY: number) => svgPt(svg, { clientX, clientY });
     svg.addEventListener('pointerdown', (e) => {
       if (e.button !== 0) return;
       const p = pt(e.clientX, e.clientY);

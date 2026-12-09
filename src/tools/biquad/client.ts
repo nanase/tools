@@ -9,10 +9,10 @@ import { Choice } from '@lib/ui/choice';
 import { $, $$, writeHtml as html, writeText as txt } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { DV, SH, SW } from '@lib/ui/scope';
+import { bindChannel, bindCursorX } from '@lib/ui/scope-input';
 import { forget, store, storeToggle } from '@lib/ui/store';
 import { storedString } from '@lib/ui/stored';
 import { toast } from '@lib/ui/toast';
-import { Toggle } from '@lib/ui/toggle';
 import { type Analysis, analyze, coef, type FilterParams, type Summary } from './filter';
 import { hzMath, substHtml } from './math';
 import { fcPatch, hzT, type Key, L0, LENS, PARAMS, sup, type TypeDef, typeOf } from './params';
@@ -98,27 +98,6 @@ function renderBlk(): void {
   txt('#bd-a2', fixed(nb[4], 6));
 }
 
-/* ---------- 表示窓の共通 ---------- */
-/** ポインタの位置を SVG の座標（x）にする */
-function svgX(svg: SVGSVGElement, ev: PointerEvent): number | null {
-  const m = svg.getScreenCTM();
-  return m ? new DOMPoint(ev.clientX, ev.clientY).matrixTransform(m.inverse()).x : null;
-}
-/** 表示窓の上でカーソルを動かす。x が範囲外なら null を渡す */
-function bindCursor(svg: SVGSVGElement, at: (x: number | null) => void): void {
-  const move = (e: PointerEvent) => {
-    const x = svgX(svg, e);
-    if (x != null) at(x);
-  };
-  svg.addEventListener('pointermove', move);
-  svg.addEventListener('pointerdown', move);
-  svg.addEventListener('pointerleave', () => at(null));
-}
-/** CH の表示の切替 */
-function bindChannel(btn: HTMLElement, scope: HTMLElement, cls: string): void {
-  new Toggle(btn, { onChange: (on) => scope.classList.toggle(cls, !on) });
-}
-
 /* ---------- 周波数特性 ---------- */
 let frK: number | null = null,
   FR: FrPlot | null = null;
@@ -150,7 +129,7 @@ function frCursor(): void {
     `CUR <b>${fmtR((k * fs) / N, 'Hz', 4)}</b> <b>${fixed(res.mag[k], 2)}</b> dB <b>${fixed(res.ph[k], 1)}</b>°`,
   );
 }
-bindCursor($('#fr-svg'), (x) => {
+bindCursorX($('#fr-svg'), (x) => {
   if (!FR) return;
   frK = x == null || x < 0 || x > SW ? null : FR.F(x);
   frCursor();
@@ -204,7 +183,7 @@ function imCursor(): void {
   $('#im-cur').setAttribute('d', imK == null ? '' : `M${IM.X(k).toFixed(1)} 0V${IH}`);
   html('#im-rd', `CUR <i>n</i> = <b>${k}</b> <i>h</i> = <b>${sig(h[k], 6, true)}</b>`);
 }
-bindCursor($('#im-svg'), (x) => {
+bindCursorX($('#im-svg'), (x) => {
   if (!IM) return;
   imK = x == null || x < DV - 4 || x > SW ? null : Math.round(((x - DV) / DV) * IM.d);
   imCursor();

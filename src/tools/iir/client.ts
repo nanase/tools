@@ -12,9 +12,8 @@ import { Choice } from '@lib/ui/choice';
 import { $, writeHtml as html, writeText as txt } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { DV, SW } from '@lib/ui/scope';
-import { storeToggle } from '@lib/ui/store';
+import { bindChannel, bindCursorX } from '@lib/ui/scope-input';
 import { toast } from '@lib/ui/toast';
-import { Toggle } from '@lib/ui/toggle';
 import { LV_HOT, lvX } from '../biquad/plot';
 import { type Kind, NMAX, type Resp } from './analog';
 import { abs, type C, scale } from './complex';
@@ -494,25 +493,6 @@ function symOf(k: 'f1' | 'f2'): [string, string] {
   return [`<msub><mi>Ω</mi><mi>${s}</mi></msub>`, `<msub><mi>f</mi><mi>${s}</mi></msub>`];
 }
 
-/* ---------- 表示窓の共通 ---------- */
-function svgX(svg: SVGSVGElement, ev: PointerEvent): number | null {
-  const m = svg.getScreenCTM();
-  return m ? new DOMPoint(ev.clientX, ev.clientY).matrixTransform(m.inverse()).x : null;
-}
-function bindCursor(svg: SVGSVGElement, at: (x: number | null) => void): void {
-  const move = (e: PointerEvent) => {
-    const x = svgX(svg, e);
-    if (x != null) at(x);
-  };
-  svg.addEventListener('pointermove', move);
-  svg.addEventListener('pointerdown', move);
-  svg.addEventListener('pointerleave', () => at(null));
-}
-function bindChannel(btn: HTMLElement, box: HTMLElement, cls: string): void {
-  new Toggle(btn, { onChange: (on) => box.classList.toggle(cls, !on) });
-  storeToggle(btn);
-}
-
 /* ---------- 周波数特性 ---------- */
 const NF = 1601;
 let frX: number | null = null,
@@ -571,12 +551,12 @@ function frCursor(): void {
     `CUR <b>${fmtR(f, 'Hz', 4)}</b> CH1 <b>${vText(pick(a), fview)}</b>${b == null ? '' : ` CH2 <b>${vText(b, fview)}</b>`}`,
   );
 }
-bindCursor($('#fr-svg'), (x) => {
+bindCursorX($('#fr-svg'), (x) => {
   frX = x == null || x < 0 || x > SW ? null : x;
   frCursor();
 });
-bindChannel($('#fr-c1'), $('#fr-scope'), 'hide1');
-bindChannel($('#fr-c2'), $('#fr-scope'), 'hide2');
+bindChannel($('#fr-c1'), $('#fr-scope'), 'hide1', true);
+bindChannel($('#fr-c2'), $('#fr-scope'), 'hide2', true);
 
 /* ---------- 極と零点 ---------- */
 const toHz = (rs: readonly C[]) => rs.map((r) => scale(r, 1 / (2 * Math.PI)));
@@ -636,7 +616,7 @@ function drawPz(): void {
   );
   $('#ps-svg').setAttribute('aria-label', `s 平面の極と零点（${sview === 'proto' ? '原型' : '周波数変換後'}）。`);
 }
-bindChannel($('#pz-c2'), $('#pzw'), 'hide2');
+bindChannel($('#pz-c2'), $('#pzw'), 'hide2', true);
 
 /* ---------- 時間応答 ---------- */
 let tmK: number | null = null,
@@ -680,13 +660,13 @@ function tmCursor(): void {
     `CUR <i>n</i> = <b>${k}</b> CH1 <b>${sig(a[k], 6, true)}</b>${b ? ` CH2 <b>${sig(b[k], 6, true)}</b>` : ''}`,
   );
 }
-bindCursor($('#tm-svg'), (x) => {
+bindCursorX($('#tm-svg'), (x) => {
   if (!TP) return;
   tmK = x == null || x < DV - 4 || x > SW ? null : Math.round(((x - DV) / DV) * TP.d);
   tmCursor();
 });
-bindChannel($('#tm-c1'), $('#tm-scope'), 'hide1');
-bindChannel($('#tm-c2'), $('#tm-scope'), 'hide2');
+bindChannel($('#tm-c1'), $('#tm-scope'), 'hide1', true);
+bindChannel($('#tm-c2'), $('#tm-scope'), 'hide2', true);
 
 /* ---------- 試聴（ホワイトノイズ → 音量 → 双2次の縦続（IIRFilterNode）→ レベル計測） ---------- */
 interface Sound {

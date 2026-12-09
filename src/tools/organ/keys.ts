@@ -8,6 +8,7 @@
 
 import { isBlack } from '@lib/music/note';
 import { svgEl } from '@lib/ui/dom';
+import { svgPt } from '@lib/ui/svg-point';
 import { type Div, divOf } from './stops';
 
 /** 図の座標: 幅、鍵盤の左右の端（左に鍵盤の札）と風箱の厚さ */
@@ -523,12 +524,8 @@ export class Keys {
 
   private bind(): void {
     const { svg } = this;
-    const pt = (e: PointerEvent) => {
-      const m = svg.getScreenCTM();
-      return m ? new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()) : null;
-    };
     const at = (e: PointerEvent) => {
-      const p = pt(e);
+      const p = svgPt(svg, e);
       return p ? this.hit(p.x, p.y) : null;
     };
     /** ポインタ id の鍵を離す（ほかのポインタが同じ鍵を押していれば、音は止めない） */
@@ -543,7 +540,7 @@ export class Keys {
     };
     svg.addEventListener('pointerdown', (e) => {
       if (e.button !== 0) return;
-      const p = pt(e),
+      const p = svgPt(svg, e),
         k = p ? this.hit(p.x, p.y) : null;
       if (!p || k === null) return;
       e.preventDefault();
@@ -563,9 +560,8 @@ export class Keys {
       'touchstart',
       (e) => {
         const t = e.changedTouches[0],
-          m = svg.getScreenCTM();
-        if (!t || !m) return;
-        const p = new DOMPoint(t.clientX, t.clientY).matrixTransform(m.inverse());
+          p = t && svgPt(svg, t);
+        if (!p) return;
         if (p.y > L.base && this.hit(p.x, p.y)) e.preventDefault();
       },
       { passive: false },
@@ -587,7 +583,7 @@ export class Keys {
         up(e);
         return;
       }
-      const p = pt(e);
+      const p = svgPt(svg, e);
       if (!p) return;
       const key = this.slide(s, p.x, p.y);
       if (key === s.key) return;

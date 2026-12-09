@@ -3,6 +3,7 @@
  * 図を押すと、押した側から振子か台車を押す（onPush）
  */
 import { svgEl } from '@lib/ui/dom';
+import { svgPt } from '@lib/ui/svg-point';
 export interface Geo {
   /** 台車が動ける範囲 [m] */
   rail: number;
@@ -46,10 +47,9 @@ export class Figure {
       push: mk('path', 'pf-push'),
     };
     svg.addEventListener('click', (e) => {
-      const m = svg.getScreenCTM();
-      if (!m) return;
-      const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()),
-        wx = (p.x - this.cx) / this.s,
+      const p = svgPt(svg, e);
+      if (!p) return;
+      const wx = (p.x - this.cx) / this.s,
         wy = (this.cy - p.y) / this.s,
         hit = this.target(wx, wy);
       if (hit) onPush(hit.t, hit.dir, [wx, wy]);

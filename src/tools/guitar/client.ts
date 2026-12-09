@@ -52,6 +52,7 @@ import { ParamGroup } from '@lib/ui/param';
 import { SW } from '@lib/ui/scope';
 import { store, stored } from '@lib/ui/store';
 import { storedOneOf } from '@lib/ui/stored';
+import { svgPt } from '@lib/ui/svg-point';
 import { GuitarAudio } from './audio';
 import {
   CHORD_CODES,
@@ -655,9 +656,8 @@ cursor($<SVGSVGElement>('#b-svg'), BH, (x) => {
 /** 表示窓のカーソル。fn には表示窓の x（外なら null）を渡す */
 function cursor(svg: SVGSVGElement, h: number, fn: (x: number | null) => void): void {
   svg.addEventListener('pointermove', (e) => {
-    const m = svg.getScreenCTM();
-    if (!m) return;
-    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
+    const p = svgPt(svg, e);
+    if (!p) return;
     fn(p.x >= 0 && p.x <= SW && p.y >= 0 && p.y <= h ? p.x : null);
   });
   svg.addEventListener('pointerleave', () => fn(null));

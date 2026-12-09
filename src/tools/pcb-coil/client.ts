@@ -7,6 +7,7 @@ import { $, $$, esc, writeHtml as html, writeText as txt } from '@lib/ui/dom';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
 import { SH, SW } from '@lib/ui/scope';
+import { svgPt } from '@lib/ui/svg-point';
 import { Toggle } from '@lib/ui/toggle';
 import { C0, fRes, nearE24, nMax, type Shape, shapeOf } from './coil';
 import { type Cand, search } from './design';
@@ -248,10 +249,9 @@ function frCursor(): void {
 {
   const svg = $<SVGSVGElement>('#fr-svg');
   const move = (e: PointerEvent) => {
-    const m = svg.getScreenCTM();
-    if (!m) return;
-    const x = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()).x;
-    frX = x < 0 || x > SW ? null : x;
+    const p = svgPt(svg, e);
+    if (!p) return;
+    frX = p.x < 0 || p.x > SW ? null : p.x;
     frCursor();
   };
   svg.addEventListener('pointermove', move);
