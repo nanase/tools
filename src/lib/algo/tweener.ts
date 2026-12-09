@@ -19,6 +19,7 @@ export interface Tween {
 /** 図の 1 行が持つ、キーごとの今の位置 */
 export type TweenMap = Map<string, Tween>;
 
+/** move へ渡す、キーごとの違い */
 export interface MoveOpt {
   /** 初めて出るものを、これらのキーのどれかの位置から動き出させる。先に見つかった方を使う */
   from?: readonly string[];
@@ -26,6 +27,7 @@ export interface MoveOpt {
   arc?: number;
 }
 
+/** begin へ渡す、1 回の描画の値。now・rate・snap は、ページの draw の引数と同じ */
 export interface BeginOpt {
   /** 描く時刻 [ms] */
   now: number;
@@ -39,6 +41,7 @@ export interface BeginOpt {
   span?: number;
 }
 
+/** 動きの進み方。u は経過の割合（0〜1）で、前半は 3 次で加速し、後半は対称に減速する */
 export const ease = (u: number): number => (u < 0.5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2);
 
 /**
@@ -112,7 +115,7 @@ export class Tweener {
     return p;
   }
 
-  /** この回で move されなかったキーを消す */
+  /** この回で move されなかったキーを消す。1 つの pos を接頭辞で分けて使うページなどは、これを使わず自分で消す */
   sweep(pos: TweenMap): void {
     for (const [k, p] of pos) if (p.seen !== this.tickNo) pos.delete(k);
   }

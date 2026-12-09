@@ -141,6 +141,7 @@ function oneHeight(W: number, t: Trace): number {
 }
 /* ---------- 動き ---------- */
 const tw = new Tweener();
+/** 木（t）と配列（a）が 1 つの pos を分け合うので、sweep でなく接頭辞ごとに消す */
 function dropStale(c: Cell, prefix: string, keep: Set<string>): void {
   for (const k of c.pos.keys()) if (k[0] === prefix && !keep.has(k)) c.pos.delete(k);
 }

@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ease, Tweener, type TweenMap } from '../../src/lib/algo/tweener';
+import { ease, type MoveOpt, Tweener, type TweenMap } from '../../src/lib/algo/tweener';
 import { fakeCanvas } from '../helpers/fake-canvas';
 
 /** 1 回の描画を模す。begin のあとに目標を渡し、位置を返す */
-function draw(tw: Tweener, pos: TweenMap, now: number, tx: number, ty: number, opt = {}) {
+function draw(tw: Tweener, pos: TweenMap, now: number, tx: number, ty: number, opt: MoveOpt = {}) {
   tw.begin({ now, rate: 2, snap: false });
   const p = tw.move(pos, 'a', tx, ty, opt);
   return { x: p.x, y: p.y, moving: tw.moving };
@@ -102,7 +102,7 @@ describe('Tweener.fit', () => {
   beforeEach(() => vi.stubGlobal('devicePixelRatio', 1));
   afterEach(() => vi.unstubAllGlobals());
 
-  /** 大きさが 100 x 50 の canvas を、同じ大きさで合わせ直す（大きさは変わらない）。画素比 1 の環境では 100 x 50 */
+  /** fit の大きさ（100 x 50、画素比 1）と同じ大きさの canvas。fit しても大きさは変わらない */
   const sized = () => fakeCanvas(100, 50);
 
   it('大きさが同じで snap でなければ、動かす', () => {
