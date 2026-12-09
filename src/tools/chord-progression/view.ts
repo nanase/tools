@@ -164,7 +164,6 @@ export function showEd(): void {
 
 /* ---------- 描画 ---------- */
 export const keyBtn = $<HTMLButtonElement>('#cp-key');
-/* ---------- 描画 ---------- */
 export function draw(): void {
   mapView.draw(mapState());
   coaster.draw(coasterState());
