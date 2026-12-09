@@ -19,7 +19,7 @@
     "layout-shift": "bun scripts/layout-shift.ts",
     "behavior": "bun scripts/behavior.ts",
     "style": "bun scripts/style.ts",
-    "reap": "powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File scripts/reap.ps1",
+    "reap": "bun scripts/reap.ts",
     "data:chaconne": "bun scripts/chaconne.ts",
     "data:fm-scores": "bun scripts/fm-scores.ts",
     "data:fm-synthesizer-songs": "bun scripts/fm-synthesizer-songs.ts",

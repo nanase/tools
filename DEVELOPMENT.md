@@ -398,11 +398,11 @@ bun run style ../style-before piano    # ページを絞る
 - 共有したときに出る画像（`public/og.png`）
 - README の冒頭の画像（`.github/banner.svg`）
 
-フォントは Google Fonts から取り、PNG は Edge か Chrome のヘッドレスで撮ります。Windows の Edge 以外を使うときは、環境変数 `BROWSER` でブラウザを指定します。
+フォントは Google Fonts から取り、PNG は Edge か Chrome のヘッドレスで撮ります。ブラウザは決まった場所から探します（Windows は Edge、macOS は Edge と Chrome、Linux は Edge・Chrome・Chromium）。ほかの場所のブラウザを使うときは、環境変数 `BROWSER` で指定します。
 
 ## 取り残しの片付け
 
-開発サーバやヘッドレスのブラウザが残ると、worktree を消せなくなります。Windows では `bun run reap` で止めます。
+開発サーバやヘッドレスのブラウザが残ると、worktree を消せなくなります。`bun run reap` で止めます。
 
 ```sh
 bun run reap                  # 取り残されたヘッドレスブラウザ
@@ -412,7 +412,8 @@ bun run reap -DryRun          # 止めずに一覧だけ出す
 
 - 止めるのは、使い手の終わったヘッドレスブラウザと、コマンドラインに worktree のパスを含む node・bun・deno
   - ブラウザは、プロファイルが一時フォルダにあるものだけを見る。ふだん使うブラウザには触れない
-  - 詳しい判定は [scripts/reap.ps1](scripts/reap.ps1) にある
+  - 判定は、Windows は [scripts/reap.ps1](scripts/reap.ps1)、macOS と Linux は [scripts/lib/reap.ts](scripts/lib/reap.ts) にある。止めるものは同じ
+  - macOS と Linux では、引数を `--worktree`・`--dry-run` の形でも渡せる
 - 開発サーバ（`bun run dev`）は次のときに自分で終わる。仕組みは [scripts/dev-lifetime.ts](scripts/dev-lifetime.ts) にある
   - 起動した端末やコマンドが終わったとき。Windows では親を止めても子が残るので、起動したときの親をたどったプロセスを 5 秒ごとに見る
   - ページの要求も HMR の接続もないまま 60 分が過ぎたとき。分は環境変数 `TOOLS_DEV_IDLE_MIN` で変え、0 なら見ない
