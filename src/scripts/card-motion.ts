@@ -8,14 +8,7 @@ import type { ArtModule } from '@lib/cards/draw';
 import { perfNow } from '@lib/num/clock';
 import { $$ } from '@lib/ui/dom';
 import { RM } from '@lib/ui/motion';
-
-/** 図柄のキー（data-art）から、その図柄のファイルを読み込む関数。キーはファイル名から取る */
-const LOAD: Record<string, () => Promise<ArtModule>> = Object.fromEntries(
-  Object.entries(import.meta.glob<ArtModule>(['@lib/cards/arts/*.ts', '../tools/*/card-*.ts'])).map(([p, f]) => [
-    p.replace(/^.*\/(card-)?|\.ts$/g, ''),
-    f,
-  ]),
-);
+import { LOAD } from './card-arts';
 
 /** 戻すのにかける最長の時間 [s]。それより短く動かしたときは同じ速さで戻す */
 const BACK = 0.6;

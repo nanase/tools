@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ART, type ArtKey, artAt, LOOP } from '../../src/data/card-art';
 import { TOOLS } from '../../src/data/tools';
-import type { ArtModule } from '../../src/lib/cards/draw';
+import { LOAD } from '../../src/scripts/card-arts';
 
 describe('カードの図柄', () => {
   it('どのツールにも図柄がある', () => {
@@ -9,14 +9,11 @@ describe('カードの図柄', () => {
   });
 
   it('ブラウザが読む図柄のファイルは、索引の図柄と同じ', async () => {
-    /* scripts/card-motion.ts と同じく、ファイル名を図柄のキーにする */
-    const files = import.meta.glob<ArtModule>(['../../src/lib/cards/arts/*.ts', '../../src/tools/*/card-*.ts']);
-    const keyOf = (p: string): string => p.replace(/^.*\/(card-)?|\.ts$/g, '');
-    expect(Object.keys(files).map(keyOf).sort()).toEqual(Object.keys(ART).sort());
-    for (const [p, load] of Object.entries(files)) {
+    expect(Object.keys(LOAD).sort()).toEqual(Object.keys(ART).sort());
+    for (const [k, load] of Object.entries(LOAD)) {
       const m = await load();
-      expect(m.art, p).toBe(ART[keyOf(p)]);
-      expect(m.loop, p).toBe(LOOP[keyOf(p)]);
+      expect(m.art, k).toBe(ART[k]);
+      expect(m.loop, k).toBe(LOOP[k]);
     }
   });
 
