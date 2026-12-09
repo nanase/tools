@@ -2,7 +2,7 @@
  * アルゴリズムの結線図（SVG の中身。DOM に依存しない）。ビルド時の初期表示と client.ts の描き直しで使う。
  * 信号は左から右へ流れ、キャリアは右端の列に並べて、右の縦線でまとめて出力する。
  * 変調の線の太さは変調指数、帰還の線の太さは帰還量、キャリアの箱を下から塗る量は振幅（FMシンセサイザの一覧の図と同じ考え）。
- * 鳴っている間は client.ts が線の太さ（.d-m）と塗りの高さ（.d-lv）だけを書き換える
+ * 鳴っている間は view.ts が線の太さ（.d-m）と塗りの高さ（.d-lv）だけを書き換える
  */
 import { ALGS, FB_LABEL } from '@lib/acoustics/fm/synth';
 
@@ -75,7 +75,7 @@ export const modW = (i: number): number => (i > 0 ? Math.min(6.5, 1.4 + 1.9 * Ma
 export const fbW = (fb: number): number => 1.5 + 0.65 * fb;
 /** 振幅 a の塗りの高さ（箱の高さに対する割合） */
 export const fillOf = (a: number): number => Math.max(0, Math.min(1, a));
-/** 塗りの箱の高さ（client.ts が書き換えるときに使う） */
+/** 塗りの箱の高さ（view.ts が書き換えるときに使う） */
 export const BOX_H = 30;
 
 /** 最も下の箱の行 */
