@@ -4,8 +4,9 @@
  * 回数は工程ごとに 0 から数える
  */
 
+import { vmOf } from '@lib/algo/tree-keys';
 import { type Def, type Kind, STAGES, type Stage } from './defs';
-import { type StageOps, vmOf } from './ops';
+import type { StageOps } from './ops';
 import type { Counts, Frame, Msg, Node, RunOpt, Trace } from './trace';
 
 const ZERO: Counts = { r: 0, w: 0, c: 0, s: 0, m: 0 };

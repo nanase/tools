@@ -1,7 +1,8 @@
 /** 記録した木の調べ（形・条件の確認）と、段数の目安、何通りかの平均 */
 
+import { makeKeys } from '@lib/algo/tree-keys';
 import type { Def } from './defs';
-import { makeKeys, makeOps } from './ops';
+import { makeOps } from './ops';
 import { runTrace } from './run';
 import type { Frame, Trace } from './trace';
 

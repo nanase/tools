@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { BarShape } from '../src/lib/algo/bar-shapes';
+import { makeKeys } from '../src/lib/algo/tree-keys';
 import {
   average,
   BIG_O,
@@ -9,7 +10,6 @@ import {
   defOf,
   type Frame,
   inspect,
-  makeKeys,
   makeOps,
   RULES,
   runTrace,
