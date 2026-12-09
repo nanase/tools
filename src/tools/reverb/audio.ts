@@ -4,6 +4,8 @@
  * 大きさは応答のエネルギーで割ってそろえる（部屋や位置を変えても全体の大きさが大きく変わらないように）
  */
 
+import { OneShot } from '@lib/audio/one-shot';
+
 /** 鳴らし直すときに前の音を消す時間 [s] */
 const FADE = 0.03;
 /** 鳴り始めまでの余裕 [s] */
@@ -18,7 +20,7 @@ export class RoomAudio {
   private ctx: AudioContext | null = null;
   private out: GainNode | null = null;
   private conv: ConvolverNode | null = null;
-  private live: { s: AudioBufferSourceNode; g: GainNode }[] = [];
+  private readonly shot = new OneShot(FADE);
   /** 応答のエネルギーで決めた大きさ */
   private norm = 1;
   /** 最後に鳴らし始めた時刻（AudioContext の目盛り） */
@@ -83,38 +85,15 @@ export class RoomAudio {
   play(x: Float32Array, mode: Listen, vol: number): number {
     const c = this.context(),
       t = c.currentTime + LEAD,
-      buf = c.createBuffer(1, x.length, c.sampleRate);
-    this.stop();
-    buf.copyToChannel(x as Float32Array<ArrayBuffer>, 0);
-    const s = c.createBufferSource(),
-      g = c.createGain();
-    s.buffer = buf;
-    s.connect(g);
-    g.gain.value = 10 ** (vol / 20) * (mode === 'dry' ? GAIN : this.norm);
-    if (mode === 'dry' || !this.conv) g.connect(this.out as GainNode);
-    else g.connect(this.conv);
-    s.start(t);
-    const item = { s, g };
-    this.live.push(item);
-    s.onended = () => {
-      this.live = this.live.filter((u) => u !== item);
-    };
+      dest = mode === 'dry' || !this.conv ? (this.out as GainNode) : this.conv;
+    this.shot.play(c, [x], c.sampleRate, dest, 10 ** (vol / 20) * (mode === 'dry' ? GAIN : this.norm), t);
     this.t0 = t;
     return t;
   }
 
   /** 鳴らしている乾いた音を止める（畳み込みの残りは鳴りきる） */
   stop(fade = FADE): void {
-    const c = this.ctx;
-    if (!c) return;
-    const t = c.currentTime;
-    for (const { s, g } of this.live) {
-      g.gain.cancelScheduledValues(t);
-      g.gain.setValueAtTime(g.gain.value, t);
-      g.gain.linearRampToValueAtTime(0, t + fade);
-      s.stop(t + fade + 0.01);
-    }
-    this.live = [];
+    this.shot.stop(this.ctx, fade);
   }
 
   /** 今の時刻（AudioContext の目盛り [s]） */

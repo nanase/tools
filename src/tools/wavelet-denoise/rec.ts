@@ -2,14 +2,8 @@
  * マイクで数秒を録る。雑音を消す・音量をそろえる処理（ブラウザの既定）は切り、生の標本をそのまま集める。
  * 録っている間は鳴らさない（スピーカへはつながない）ので、ハウリングは起きない
  */
+import { micErrorMessage } from '@lib/audio-input/mic-error';
 import workletUrl from './rec-worklet.ts?worker&url';
-
-const MIC_ERR: Record<string, string> = {
-  NotAllowedError: 'マイクの使用が許可されませんでした',
-  SecurityError: 'マイクの使用が許可されませんでした',
-  NotFoundError: 'マイクが見つかりません',
-  NotReadableError: 'マイクをほかのアプリが使っています',
-};
 
 export class Recorder {
   on = false;
@@ -49,8 +43,7 @@ export class Recorder {
         audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
       });
     } catch (e) {
-      const n = e instanceof Error ? e.name : String(e);
-      this.msg = MIC_ERR[n] || `マイクを使えませんでした（${n}）`;
+      this.msg = micErrorMessage(e);
       this.onChange();
       return;
     }

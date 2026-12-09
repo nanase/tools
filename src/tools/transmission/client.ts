@@ -8,6 +8,7 @@ import { VOL as ENGINE_VOL } from '@lib/acoustics/engine/params';
 import type { MufflerId } from '@lib/acoustics/engine/spec';
 import { audioCtor } from '@lib/audio/context';
 import { activates } from '@lib/audio/gesture';
+import { SfxBank } from '@lib/audio/sfx-bank';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { asleep } from '@lib/ui/device';
@@ -645,18 +646,12 @@ function sound(f: Snap, thr: number): void {
 const ACtor = audioCtor();
 let sfx: AudioContext | null = null,
   volDb = -10;
-const bufs = new Map<SfxKind, AudioBuffer>();
+const bank = new SfxBank<SfxKind>();
 function hit(kind: SfxKind): void {
   if (!S.snd || !sfx || sfx.state !== 'running') return;
   const ac = sfx;
-  let buf = bufs.get(kind);
-  if (!buf) {
-    const y = makeSfx(kind, ac.sampleRate);
-    buf = ac.createBuffer(1, y.length, ac.sampleRate);
-    buf.getChannelData(0).set(y);
-    bufs.set(kind, buf);
-  }
-  const src = ac.createBufferSource(),
+  const buf = bank.get(ac, kind, (fs) => makeSfx(kind, fs)),
+    src = ac.createBufferSource(),
     g = ac.createGain();
   src.buffer = buf;
   /* 録音のピークは −4 dBFS ほど。音量の 0 dB でその大きさにする */

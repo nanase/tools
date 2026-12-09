@@ -3,9 +3,10 @@
  * 頭の外側の輪（向きの取っ手）をドラッグすると向きが変わる。障害物は塗った四角で描く。
  * 選んだ音源からは、壁と障害物で 1 回跳ね返る道すじを破線で、障害物に遮られた直接音を点線で描く
  */
+import { soundOf } from '@lib/audio/sounds';
 import { pixelRatio, resizeCanvas } from '@lib/gfx/canvas';
 import { cssVars } from '@lib/ui/theme';
-import { type Listener, type Obstacle, type Place, type Placed, paths, soundOf, TAU, TREES } from './model';
+import { type Listener, type Obstacle, type Place, type Placed, paths, TAU, TREES } from './model';
 
 /** 図の中の色（CSS の変数から読む） */
 interface Cols {

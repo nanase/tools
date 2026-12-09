@@ -5,6 +5,7 @@
  */
 
 import { onPick, pickAct } from '@lib/audio/gesture';
+import { SOUNDS, soundOf } from '@lib/audio/sounds';
 import { autoPause } from '@lib/music/auto-pause';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
@@ -31,11 +32,9 @@ import {
   type PlaceId,
   SCENES,
   type Scene,
-  SOUNDS,
   type Space,
   sceneOf,
   sceneSpace,
-  soundOf,
   toHead,
 } from './model';
 import { OBS_P, type OKey, PARAMS, type PKey, type SKey, SPACE, SRC_VOL, type VKey } from './params';

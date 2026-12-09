@@ -4,6 +4,7 @@ import { audioCtor } from '@lib/audio/context';
 import { onPick, pickAct } from '@lib/audio/gesture';
 import { LevelMeter, levelDb, playWithMeter } from '@lib/audio/level';
 import { drawLv } from '@lib/audio/level-meter';
+import { soundUrl } from '@lib/audio/sounds';
 import { epochNow } from '@lib/num/clock';
 import { prevOf } from '@lib/num/eseries';
 import { fixed, fmt, fmtR, ro } from '@lib/num/format';
@@ -303,7 +304,7 @@ function clipOf(v: string): Promise<Clip> {
   if (p) return p;
   const s = sourceOf(v) ?? SRC0;
   if (isRecording(s))
-    p = fetch(`${BASE}spatial-audio/${s.v}.mp3`)
+    p = fetch(soundUrl(BASE, s.v))
       .then((r) => {
         if (!r.ok) throw new Error(String(r.status));
         return r.arrayBuffer();

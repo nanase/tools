@@ -1,10 +1,10 @@
 ---
-// 録音の出典。どれも CC0 かパブリックドメインだが、出どころを示す
 import License from '@components/License.astro';
 import Source from '@components/Source.astro';
 import Sources from '@components/Sources.astro';
-import { CREDITS } from './credits';
-import { soundOf } from './model';
+// 録音の出典の枠。どれも CC0 かパブリックドメインだが、出どころを示す。立体音響とバイクワッドのページが使う
+import { CREDITS } from '@lib/audio/sound-credits';
+import { soundOf } from '@lib/audio/sounds';
 
 const GROUPS = [
   { kind: 'nature', title: '自然の音' },

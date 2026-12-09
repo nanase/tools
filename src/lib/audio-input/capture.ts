@@ -7,6 +7,7 @@
 import { audioCtor } from '@lib/audio/context';
 import { perfNow } from '@lib/num/clock';
 import { advance } from './advance';
+import { micErrorMessage } from './mic-error';
 import { genTest, type TestParams } from './signal';
 import type { TestMsg } from './worklet';
 import workletUrl from './worklet.ts?worker&url';
@@ -18,13 +19,6 @@ export const NB = 32768;
 const TFS = 48000;
 
 const AC = audioCtor();
-
-const MIC_ERR: Record<string, string> = {
-  NotAllowedError: 'マイクの使用が許可されませんでした',
-  SecurityError: 'マイクの使用が許可されませんでした',
-  NotFoundError: 'マイクが見つかりません',
-  NotReadableError: 'マイクをほかのアプリが使っています',
-};
 
 interface Graph {
   ac: AudioContext;
@@ -225,8 +219,7 @@ export class AudioIn {
         audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: { ideal: 2 } },
       });
     } catch (e) {
-      const n = e instanceof Error ? e.name : String(e);
-      this.micMsg = MIC_ERR[n] || `マイクを使えませんでした（${n}）`;
+      this.micMsg = micErrorMessage(e);
       return;
     }
     /* 許可を待つ間に入力元を変えたら使わない */
