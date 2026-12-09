@@ -3,8 +3,7 @@
  * 比較はキーを比べた数、回転は回転の数、色の変更は色が変わったノードの数である。回数は工程ごとに 0 から数える。
  * 木は親へのポインタを持つノードをその場で書き換え、コマには木の写しを残す
  */
-import type { BarShape } from '@lib/algo/bar-shapes';
-import { mulberry32 as rng } from '@lib/num/rng';
+import { findDelKeys, makeKeys, vmOf } from '@lib/algo/tree-keys';
 
 export type Kind = 'rb' | 'llrb' | 'aa' | 'avl' | 'bst';
 /** 工程の番号: 追加・検索・削除 */
@@ -107,34 +106,6 @@ const HOW: Record<Kind, Record<OpKey, string>> = {
 export const howOf = (d: Def, k: OpKey): string => HOW[d.kind][k];
 
 /* ---------- キーと操作 ---------- */
-/** キーの最大値 */
-export const vmOf = (n: number): number => (n <= 63 ? 99 : 999);
-/** 重複しないキーを作り、形のとおりに並べる（B木と同じ） */
-export function makeKeys(shape: BarShape, n: number, seed: number): number[] {
-  const r = rng(seed * 7919 + n),
-    vm = vmOf(n),
-    pool = Array.from({ length: vm }, (_, i) => i + 1);
-  for (let i = 0; i < n; i++) {
-    const j = i + Math.floor(r() * (vm - i));
-    [pool[i], pool[j]] = [pool[j], pool[i]];
-  }
-  const sorted = pool.slice(0, n).sort((a, b) => a - b);
-  if (shape === 'ramp') return sorted;
-  if (shape === 'down') return sorted.reverse();
-  if (shape === 'saw') {
-    const part: number[][] = [[], [], []];
-    sorted.forEach((v, i) => {
-      part[i % 3].push(v);
-    });
-    return part.flat();
-  }
-  for (let i = n - 1; i > 0; i--) {
-    const j = Math.floor(r() * (i + 1));
-    [sorted[i], sorted[j]] = [sorted[j], sorted[i]];
-  }
-  return sorted;
-}
-
 export interface Op {
   t: OpKey;
   k: number;
@@ -142,19 +113,12 @@ export interface Op {
 export type StageOps = readonly [Op[], Op[], Op[]];
 /** 3 工程の操作の列。検索はある 4 個とない 1 個、削除は半分 */
 export function makeOps(keys: readonly number[], seed: number): StageOps {
-  const r = rng(seed * 104729 + 3),
-    n = keys.length,
-    sorted = [...keys].sort((a, b) => a - b),
-    mix = [...keys];
-  for (let i = n - 1; i > 0; i--) {
-    const j = Math.floor(r() * (i + 1));
-    [mix[i], mix[j]] = [mix[j], mix[i]];
-  }
-  let miss = sorted[n >> 1] + 1;
-  while (keys.includes(miss)) miss++;
-  const find: Op[] = [...mix.slice(0, 4).map((k): Op => ({ t: 'find', k })), { t: 'find', k: miss }];
-  mix.reverse();
-  return [keys.map((k): Op => ({ t: 'add', k })), find, mix.slice(0, n >> 1).map((k): Op => ({ t: 'del', k }))];
+  const { find, del } = findDelKeys(keys, seed);
+  return [
+    keys.map((k): Op => ({ t: 'add', k })),
+    find.map((k): Op => ({ t: 'find', k })),
+    del.map((k): Op => ({ t: 'del', k })),
+  ];
 }
 
 /* ---------- コマ ---------- */
