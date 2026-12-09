@@ -45,6 +45,7 @@ import { initFullscreen } from '@lib/ui/fullscreen';
 import { reserveHeight } from '@lib/ui/keep-height';
 import { ParamGroup } from '@lib/ui/param';
 import { store, stored } from '@lib/ui/store';
+import { PanZoom } from '@lib/ui/zoom';
 import { type Key, PARAMS } from './params';
 import { type Place as GlPlace, MoonRenderer, type MoonU } from './render';
 import { type Bright, moonUniforms, type Orient, project, screenAngle, sunAltAt, unproject } from './view';
@@ -137,17 +138,14 @@ interface Lay {
   cx: number;
   cy: number;
 }
-/** 表示の拡大率と、円盤の中心のずれ [CSS px]（ドラッグとホイールで変える。保存しない） */
-let vz = 1,
-  vx = 0,
-  vy = 0;
+/** 表示の拡大率 pz.z と、円盤の中心のずれ pz.x・pz.y [CSS px]（ドラッグとホイールで変える。保存しない） */
 const VZ_MIN = 0.6,
   VZ_MAX = 8;
+const baseRad = (W: number, H: number): number => (W / H > 1.2 ? 0.46 * H : 0.44 * Math.min(W, H));
 function baseLayout(): Lay {
   const W = view.clientWidth,
-    H = view.clientHeight,
-    rad = W / H > 1.2 ? 0.46 * H : 0.44 * Math.min(W, H);
-  return { W, H, rad, cx: W / 2, cy: H / 2 };
+    H = view.clientHeight;
+  return { W, H, rad: baseRad(W, H), cx: W / 2, cy: H / 2 };
 }
 /**
  * 拡大の窓を開いている間、広い画面では窓の場所を空けるため月を右へ寄せる（lt は寄せ具合 0〜1）。
@@ -155,10 +153,11 @@ function baseLayout(): Lay {
  */
 let lt = 0;
 let ltRaf = 0;
-const shiftOf = (b: Lay): number => (b.W / b.H > 1.2 ? Math.max(0, b.W - 0.04 * b.W - b.rad * vz - (b.cx + vx)) : 0);
+const shiftOf = (b: Lay): number =>
+  b.W / b.H > 1.2 ? Math.max(0, b.W - 0.04 * b.W - b.rad * pz.z - (b.cx + pz.x)) : 0;
 function layout(): Lay {
   const b = baseLayout();
-  return { ...b, rad: b.rad * vz, cx: b.cx + vx + lt * shiftOf(b), cy: b.cy + vy };
+  return { ...b, rad: b.rad * pz.z, cx: b.cx + pz.x + lt * shiftOf(b), cy: b.cy + pz.y };
 }
 function slideTo(target: 0 | 1): void {
   cancelAnimationFrame(ltRaf);
@@ -181,36 +180,30 @@ function slideTo(target: 0 | 1): void {
 function foldShift(): void {
   if (!lt) return;
   cancelAnimationFrame(ltRaf);
-  vx += lt * shiftOf(baseLayout());
+  pz.x += lt * shiftOf(baseLayout());
   lt = 0;
 }
 /** 円盤が画面から出ていかないよう、中心のずれを抑える */
-function clampPan(): void {
-  const b = baseLayout(),
-    r = b.rad * vz;
-  vx = Math.min(b.W - b.cx + r * 0.8, Math.max(-b.cx - r * 0.8, vx));
-  vy = Math.min(b.H - b.cy + r * 0.8, Math.max(-b.cy - r * 0.8, vy));
+function clampPan(z: number, x: number, y: number, W: number, H: number): { x: number; y: number } {
+  const r = baseRad(W, H) * z * 0.8;
+  return {
+    x: Math.min(W / 2 + r, Math.max(-W / 2 - r, x)),
+    y: Math.min(H / 2 + r, Math.max(-H / 2 - r, y)),
+  };
 }
-/** 画面の点 (px, py) を動かさずに拡大率を f 倍にする */
-function zoomAbout(px: number, py: number, f: number): void {
-  foldShift();
-  const L = layout();
-  const nz = Math.min(VZ_MAX, Math.max(VZ_MIN, vz * f)),
-    k = nz / vz;
-  const b = baseLayout();
-  vz = nz;
-  vx = px - (px - L.cx) * k - b.cx;
-  vy = py - (py - L.cy) * k - b.cy;
-  clampPan();
-  viewChanged();
-}
-function viewChanged(): void {
-  const moved = Math.abs(vz - 1) > 1e-3 || Math.abs(vx) > 0.5 || Math.abs(vy) > 0.5;
-  $('#vreset').hidden = !moved;
-  txt('#vzoom', `×${vz.toFixed(vz < 2 ? 2 : 1)}`);
-  canvas.style.touchAction = vz > 1.01 ? 'none' : 'pan-y';
-  clock.later();
-}
+const pz = new PanZoom(canvas, {
+  min: VZ_MIN,
+  max: VZ_MAX,
+  bound: clampPan,
+  onTap: pickAt,
+  onDragStart: foldShift,
+  onZoomStart: foldShift,
+  onChange: () => {
+    $('#vreset').hidden = !pz.moved;
+    txt('#vzoom', `×${pz.z.toFixed(pz.z < 2 ? 2 : 1)}`);
+    clock.later();
+  },
+});
 
 type Feat = [string | null, string, number, number, number, string];
 let feats: Feat[] = [];
@@ -380,85 +373,12 @@ function pickAt(cx: number, cy: number): void {
   zoomAt = ll;
   clock.later();
 }
-const ptrs = new Map<number, { x: number; y: number }>();
-let drag: { x: number; y: number; vx: number; vy: number; moved: boolean } | null = null;
-let pinch: { d: number; z: number } | null = null;
-const local2 = (e: PointerEvent | WheelEvent) => {
-  const r = canvas.getBoundingClientRect();
-  return { x: e.clientX - r.left, y: e.clientY - r.top };
-};
-canvas.addEventListener('pointerdown', (e) => {
-  canvas.setPointerCapture(e.pointerId);
-  const p = local2(e);
-  ptrs.set(e.pointerId, p);
-  if (ptrs.size === 1) drag = { ...p, vx, vy, moved: false };
-  else if (ptrs.size === 2) {
-    const [a, b] = [...ptrs.values()];
-    pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), z: vz };
-    if (drag) drag.moved = true;
-  }
-});
-canvas.addEventListener('pointermove', (e) => {
-  if (!ptrs.has(e.pointerId)) return;
-  const p = local2(e);
-  ptrs.set(e.pointerId, p);
-  if (pinch && ptrs.size === 2) {
-    const [a, b] = [...ptrs.values()];
-    const d = Math.hypot(a.x - b.x, a.y - b.y);
-    zoomAbout((a.x + b.x) / 2, (a.y + b.y) / 2, (pinch.z * d) / pinch.d / vz);
-    return;
-  }
-  if (!drag) return;
-  const dx = p.x - drag.x,
-    dy = p.y - drag.y;
-  if (!drag.moved && Math.hypot(dx, dy) < 4) return;
-  if (!drag.moved) {
-    foldShift();
-    drag.vx = vx;
-  }
-  drag.moved = true;
-  canvas.classList.add('drag');
-  vx = drag.vx + dx;
-  vy = drag.vy + dy;
-  clampPan();
-  viewChanged();
-});
-const ptrEnd = (e: PointerEvent) => {
-  if (!ptrs.has(e.pointerId)) return;
-  ptrs.delete(e.pointerId);
-  if (ptrs.size < 2) pinch = null;
-  if (ptrs.size === 0) {
-    if (drag && !drag.moved && e.type === 'pointerup') {
-      const p = local2(e);
-      pickAt(p.x, p.y);
-    }
-    drag = null;
-    canvas.classList.remove('drag');
-  }
-};
-canvas.addEventListener('pointerup', ptrEnd);
-canvas.addEventListener('pointercancel', ptrEnd);
-canvas.addEventListener(
-  'wheel',
-  (e) => {
-    e.preventDefault();
-    const p = local2(e);
-    zoomAbout(p.x, p.y, Math.exp(-e.deltaY * (e.deltaMode === 1 ? 0.05 : 0.0015)));
-  },
-  { passive: false },
-);
-const zoomCenter = (f: number) => {
-  const L = layout();
-  zoomAbout(L.W / 2, L.H / 2, f);
-};
-$('#vin').addEventListener('click', () => zoomCenter(1.5));
-$('#vout').addEventListener('click', () => zoomCenter(1 / 1.5));
+$('#vin').addEventListener('click', () => pz.zoomCenter(1.5));
+$('#vout').addEventListener('click', () => pz.zoomCenter(1 / 1.5));
 $('#vreset').addEventListener('click', () => {
-  vz = 1;
-  vx = vy = 0;
   cancelAnimationFrame(ltRaf);
   lt = zoomAt ? 1 : 0;
-  viewChanged();
+  pz.reset();
 });
 $('#zclose').addEventListener('click', () => {
   zoomAt = null;

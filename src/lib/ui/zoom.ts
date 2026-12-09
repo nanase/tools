@@ -6,6 +6,10 @@ export interface PanZoomOpt {
   max: number;
   onChange: () => void;
   onTap?: (x: number, y: number) => void;
+  /** ドラッグが動き出す直前（4px 動いたとき）に呼ぶ。ここで x を直すと、その値からドラッグが始まる（y は押した時点のまま） */
+  onDragStart?: () => void;
+  /** 拡大・縮小の計算に入る直前に呼ぶ（ホイール・2 本指・zoomAbout・zoomCenter）。ここで x・y を直すと、その値から計算する（z は変えない） */
+  onZoomStart?: () => void;
   /** ずれ (x, y) の抑え方。既定は中心が窓の外へ出すぎない範囲 */
   bound?: (z: number, x: number, y: number, W: number, H: number) => { x: number; y: number };
 }
@@ -48,6 +52,10 @@ export class PanZoom {
       const dx = p.x - d.x,
         dy = p.y - d.y;
       if (!d.moved && Math.hypot(dx, dy) < 4) return;
+      if (!d.moved && this.opt.onDragStart) {
+        this.opt.onDragStart();
+        d.vx = this.x;
+      }
       d.moved = true;
       el.classList.add('drag');
       this.x = d.vx + dx;
@@ -91,6 +99,7 @@ export class PanZoom {
 
   /** 画面の点 (px, py) を動かさずに f 倍にする */
   zoomAbout(px: number, py: number, f: number): void {
+    this.opt.onZoomStart?.();
     const W = this.el.clientWidth,
       H = this.el.clientHeight;
     const nz = Math.min(this.opt.max, Math.max(this.opt.min, this.z * f)),
