@@ -10,6 +10,7 @@ import { Choice } from '@lib/ui/choice';
 import { $, $$, writeHtml as html, writeText as txt } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { DV, SH, SW } from '@lib/ui/scope';
+import { Toggle } from '@lib/ui/toggle';
 import { type Analysis, analyze, coef, type FilterParams, type Summary } from './filter';
 import { hzMath, substHtml } from './math';
 import { fcPatch, hzT, type Key, L0, LENS, PARAMS, sup, type TypeDef, typeOf } from './params';
@@ -125,11 +126,7 @@ function bindCursor(svg: SVGSVGElement, at: (x: number | null) => void): void {
 }
 /** CH の表示の切替 */
 function bindChannel(btn: HTMLElement, scope: HTMLElement, cls: string): void {
-  btn.addEventListener('click', () => {
-    const on = btn.getAttribute('aria-pressed') !== 'true';
-    btn.setAttribute('aria-pressed', String(on));
-    scope.classList.toggle(cls, !on);
-  });
+  new Toggle(btn, { onChange: (on) => scope.classList.toggle(cls, !on) });
 }
 
 /* ---------- 周波数特性 ---------- */

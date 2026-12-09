@@ -10,6 +10,7 @@ import { forget, store, stored } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
+import { Toggle } from '@lib/ui/toggle';
 import { type Bit, GNAME, hazards, makeSim, SAMPLE, SAMPLES, type Sample, truthTable } from './circuits';
 import {
   type ChartGeo,
@@ -441,17 +442,13 @@ new Choice<Wave>($('#p-wave'), (v) => {
   st.wave = v;
   drawChart();
 });
-const setMid = (on: boolean) => {
-  st.mid = on;
-  midBtn.setAttribute('aria-pressed', String(on));
-  midBtn.querySelector('.led')?.classList.toggle('on', on);
-};
-setMid(st.mid);
-midBtn.addEventListener('click', () => {
-  setMid(!st.mid);
-  if (st.mid) store('mid', true);
-  else forget('mid');
-  drawChart();
+new Toggle(midBtn, {
+  key: 'mid',
+  led: true,
+  onChange: (on) => {
+    st.mid = on;
+    drawChart();
+  },
 });
 
 /* タイミングチャート: 押した時刻の状態を出す。押したままなぞると追う */

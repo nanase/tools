@@ -11,6 +11,7 @@ import { $, writeHtml as html, writeText as txt } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { reserveHeight } from '@lib/ui/reserve';
 import { SW } from '@lib/ui/scope';
+import { Toggle } from '@lib/ui/toggle';
 import { fcList, hzT } from '../biquad/params';
 import { fixed, LV_HOT, lvX, sig } from '../biquad/plot';
 import { iirMults } from './analysis';
@@ -236,11 +237,7 @@ function bindCursor(svg: SVGSVGElement, at: (p: DOMPoint | null) => void): void 
 }
 /** CH の表示の切替（押すたびに保存する） */
 function bindChannel(btn: HTMLElement, scope: HTMLElement, cls: string): void {
-  btn.addEventListener('click', () => {
-    const on = btn.getAttribute('aria-pressed') !== 'true';
-    btn.setAttribute('aria-pressed', String(on));
-    scope.classList.toggle(cls, !on);
-  });
+  new Toggle(btn, { onChange: (on) => scope.classList.toggle(cls, !on) });
   storeToggle(btn);
 }
 

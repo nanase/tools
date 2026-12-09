@@ -28,6 +28,7 @@ import { $, setHtml as html, setText as txt } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
 import { ParamGroup } from '@lib/ui/param';
 import { cssVars } from '@lib/ui/theme';
+import { Toggle } from '@lib/ui/toggle';
 import { AVG, type Avg, type Key, PARAMS } from './params';
 
 initToolPage();
@@ -123,10 +124,11 @@ function setRun(on: boolean): void {
 }
 $('#runS').addEventListener('click', () => setRun(!S.run));
 for (const k of ['ch1', 'ch2', 'hold'] as const)
-  $(`#${k}`).addEventListener('click', (e) => {
-    S[k] = !S[k];
-    if (k === 'hold') hold = null;
-    (e.currentTarget as HTMLElement).setAttribute('aria-pressed', String(S[k]));
+  new Toggle($(`#${k}`), {
+    onChange: (on) => {
+      S[k] = on;
+      if (k === 'hold') hold = null;
+    },
   });
 function reset(): void {
   pw = null;

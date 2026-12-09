@@ -14,6 +14,7 @@ import { $, setHtml as html, setText as txt } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { DV } from '@lib/ui/scope';
 import { cssVars, onThemeChange } from '@lib/ui/theme';
+import { Toggle } from '@lib/ui/toggle';
 import { corr, dbfs, findTrig, freqOf, phaseDiff, type Slope, stats } from './measure';
 import { FADE, HY, type Hy, type Key, type Mode, PARAMS, type Persist, signed, type XyMode } from './params';
 
@@ -125,11 +126,11 @@ function setRun(on: boolean): void {
 }
 $('#runO').addEventListener('click', () => setRun(!O.run));
 for (const c of [1, 2] as const)
-  $(`#ch${c}`).addEventListener('click', (e) => {
-    const k = c === 1 ? 'ch1' : 'ch2';
-    O[k] = !O[k];
-    (e.currentTarget as HTMLElement).setAttribute('aria-pressed', String(O[k]));
-    labels();
+  new Toggle($(`#ch${c}`), {
+    onChange: (on) => {
+      O[c === 1 ? 'ch1' : 'ch2'] = on;
+      labels();
+    },
   });
 
 /* ---------- 波形 ---------- */

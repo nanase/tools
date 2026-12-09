@@ -2,6 +2,7 @@
 import { bindEq, initChapterNav } from '@lib/page/chapter-page';
 import { initToolPage } from '@lib/page/tool-page';
 import { $, $$ } from '@lib/ui/dom';
+import { Toggle } from '@lib/ui/toggle';
 import {
   AR,
   ARC,
@@ -50,13 +51,6 @@ const N = 30;
 const hz = (w: number): number => Math.max(Math.min(w, 360), Math.min(w * 0.8, 420));
 const seq = (r: number, t: number, n: number): C => cpol(r ** n, t * n);
 const isOn = (root: ParentNode, sel: string): boolean => $(sel, root).getAttribute('aria-pressed') === 'true';
-/** 押すたびに aria-pressed を入れ替えるボタン */
-const flip = (root: ParentNode, sel: string): void => {
-  const b = $(sel, root);
-  b.addEventListener('click', () => {
-    b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'));
-  });
-};
 /** data-p="0.88,36" のような値を数の並びにする */
 const nums = (s: string | undefined): number[] => (s ?? '').split(',').map(Number);
 const unpress = (btns: HTMLElement[]): void => {
@@ -225,7 +219,7 @@ function q1(root: HTMLElement): void {
     drawZ();
     drawS();
   });
-  flip(root, '#q1run');
+  new Toggle($('#q1run', root));
   function sound(): void {
     const n = Math.floor(1.6 * FS);
     const x = new Float32Array(n);
@@ -497,7 +491,7 @@ function q3(root: HTMLElement): void {
     } else U.k++;
     all3();
   });
-  flip(root, '#q3run');
+  new Toggle($('#q3run', root));
   all3();
 }
 
@@ -1137,7 +1131,7 @@ function q8(root: HTMLElement): void {
       if (n !== 'w' && S.sw) snd();
     },
   });
-  flip(root, '#q8run');
+  new Toggle($('#q8run', root));
   every(110, () => {
     if (S.sw) {
       const t = AU.elapsed();

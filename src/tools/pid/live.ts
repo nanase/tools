@@ -11,6 +11,7 @@ import { $, setHtml as html, setText as txt } from '@lib/ui/dom';
 import { RM } from '@lib/ui/motion';
 import { DV, SW } from '@lib/ui/scope';
 import { onThemeChange } from '@lib/ui/theme';
+import { Toggle } from '@lib/ui/toggle';
 import {
   Boat,
   DT,
@@ -725,11 +726,7 @@ export class Live {
     }
     /* CH2（速度） */
     const ch2 = $('#lv-x-ch2');
-    ch2.addEventListener('click', () => {
-      const on = ch2.getAttribute('aria-pressed') !== 'true';
-      ch2.setAttribute('aria-pressed', String(on));
-      $('#lv-x .scope').classList.toggle('hide2', !on);
-    });
+    new Toggle(ch2, { onChange: (on) => $('#lv-x .scope').classList.toggle('hide2', !on) });
     storeToggle(ch2);
     /* 内訳の表示窓と矢印に出すもの */
     for (const c of COMPS) {
@@ -739,12 +736,13 @@ export class Live {
           else this.on.delete(c);
         };
       sync();
-      b.addEventListener('click', () => {
-        b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'));
-        sync();
-        this.dirty = true;
-        this.su = undefined;
-        this.frame();
+      new Toggle(b, {
+        onChange: () => {
+          sync();
+          this.dirty = true;
+          this.su = undefined;
+          this.frame();
+        },
       });
       storeToggle(b);
     }

@@ -6,6 +6,7 @@
 import { fmt } from '../num/format';
 import { storeToggle } from '../page/store';
 import { $ } from './dom';
+import { Toggle } from './toggle';
 
 export const SW = 400,
   SH = 240,
@@ -64,11 +65,7 @@ export class ScopeView {
     this.axes = $('.axes', root);
     this.svg = $('svg', root);
     const tg = root.querySelector<HTMLButtonElement>('.tg');
-    tg?.addEventListener('click', () => {
-      const on = tg.getAttribute('aria-pressed') !== 'true';
-      tg.setAttribute('aria-pressed', String(on));
-      $('.scope', root).classList.toggle('hide2', !on);
-    });
+    if (tg) new Toggle(tg, { onChange: (on) => $('.scope', root).classList.toggle('hide2', !on) });
     if (tg?.id) storeToggle(tg);
   }
 

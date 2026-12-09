@@ -3,7 +3,6 @@
  * 開いた直後から再生し、終わりで少し止まってから頭へ戻る
  */
 
-import { forget, store, stored } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$, setHtml as html, setText as txt } from '@lib/ui/dom';
@@ -11,6 +10,7 @@ import { frameLoop } from '@lib/ui/frame-loop';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
 import { onThemeChange } from '@lib/ui/theme';
+import { Toggle } from '@lib/ui/toggle';
 import { type Config, hex, MODES, type ModeId, type Sim, simulate } from './bus';
 import { drawBus, drawWhole, drawZoom, readCols, roleColor, wholeAt } from './fig';
 import { PARAMS, type PKey } from './params';
@@ -149,21 +149,17 @@ new Choice<string>($('#p-vdd'), (v) => {
 });
 for (const b of $$<HTMLButtonElement>('[data-tg]')) {
   const k = b.dataset.tg === 'multi' ? 'multi' : 'stretch';
-  const sync = () => {
-    b.setAttribute('aria-pressed', String(C[k]));
-    $('.led', b).classList.toggle('on', C[k]);
-  };
-  C[k] = stored(`v:${k}`) === true;
-  sync();
-  b.addEventListener('click', () => {
-    C[k] = !C[k];
-    if (C[k]) store(`v:${k}`, true);
-    else forget(`v:${k}`);
-    sync();
-    S.pt = 0;
-    S.hold = 0;
-    recompute();
+  const toggle = new Toggle(b, {
+    key: `v:${k}`,
+    led: true,
+    onChange: (on) => {
+      C[k] = on;
+      S.pt = 0;
+      S.hold = 0;
+      recompute();
+    },
   });
+  C[k] = toggle.on;
 }
 syncData();
 
