@@ -2,6 +2,7 @@
  * WebGL2 の描画: 光線を全天図（等立体角の円盤 2 枚、浮動小数のテクスチャ）に加算でためる。空と雲の照らされ方は
  * 光源の高度・雲の高さが変わったときだけ表に計算し直し、表示のたびに全天図と表を引いて合成する
  */
+import { createFullscreenTriangle, getGL2 } from '@lib/gfx/gl';
 import { programReady, startProgram } from '@lib/gfx/gl-program';
 import { cmf, toRgb } from '@lib/optics/light';
 import { AOD, apparent, groundT, MAX_POP, moonRatio } from './scene';
@@ -94,9 +95,11 @@ export class HaloRenderer {
     private readonly canvas: HTMLCanvasElement,
     N = 1024,
   ) {
-    const gl = canvas.getContext('webgl2', { antialias: false, depth: false, alpha: false, premultipliedAlpha: false });
-    if (!gl) throw new Error('webgl2');
-    if (!gl.getExtension('EXT_color_buffer_float')) throw new Error('float');
+    const gl = getGL2(
+      canvas,
+      { antialias: false, depth: false, alpha: false, premultipliedAlpha: false },
+      { float: true },
+    );
     this.float32 = !!gl.getExtension('EXT_float_blend');
     this.maxRays = this.float32 ? 6e8 : 2.5e7;
     this.gl = gl;
@@ -126,14 +129,7 @@ export class HaloRenderer {
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, this.illTex, 0);
     gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
     this.msTex = tex(MS_W, MS_H, gl.RGBA16F, gl.LINEAR);
-    const vao = gl.createVertexArray(),
-      buf = gl.createBuffer();
-    gl.bindVertexArray(vao);
-    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    gl.enableVertexAttribArray(0);
-    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-    this.quad = vao;
+    this.quad = createFullscreenTriangle(gl);
     this.empty = gl.createVertexArray();
     const ms = this.program(FULL_VERT, MS_FRAG);
     this.ready = Promise.all([this.trace, this.sky, this.show, ms].map((pr) => programReady(gl, pr.p))).then(() => {

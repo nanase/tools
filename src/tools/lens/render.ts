@@ -3,6 +3,7 @@
  * 設定が変わったらやり直す。操作している間は解像度を下げ、止まったら全解像度で目標の本数までためる
  */
 
+import { createFullscreenTriangle, getGL2 } from '@lib/gfx/gl';
 import { programReady, startProgram } from '@lib/gfx/gl-program';
 import { perfNow } from '@lib/num/clock';
 import { DISPLAY_FRAG, traceFrag, VERT } from './shader';
@@ -83,18 +84,13 @@ export class Renderer {
   onFail?: (e: unknown) => void;
 
   constructor(private readonly canvas: HTMLCanvasElement) {
-    const gl = canvas.getContext('webgl2', { antialias: false, depth: false, alpha: false, premultipliedAlpha: false });
-    if (!gl) throw new Error('webgl2');
-    if (!gl.getExtension('EXT_color_buffer_float')) throw new Error('float');
+    const gl = getGL2(
+      canvas,
+      { antialias: false, depth: false, alpha: false, premultipliedAlpha: false },
+      { float: true },
+    );
     this.gl = gl;
-    const vao = gl.createVertexArray(),
-      buf = gl.createBuffer();
-    gl.bindVertexArray(vao);
-    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    gl.enableVertexAttribArray(0);
-    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-    this.vao = vao;
+    this.vao = createFullscreenTriangle(gl);
     this.setSky(placeholder());
     this.program(DISPLAY_FRAG, ['uAcc', 'uSrc', 'uDst', 'uExp'], (pr) => {
       this.disp = pr;

@@ -2,6 +2,7 @@
  * 板の描画（WebGL2）。キャンバスごとに 1 つ作る。
  * 模様は高さ（R16F）と法線マップ（RGBA8）の 2 枚のテクスチャで渡し、模様を変えたときだけ送り直す
  */
+import { getGL2 } from '@lib/gfx/gl';
 import { programReady, startProgram } from '@lib/gfx/gl-program';
 import { HR } from './heights';
 import { FRAG, VERT } from './shader';
@@ -140,8 +141,7 @@ export class PlateRenderer {
   pat = '';
 
   constructor(private readonly canvas: HTMLCanvasElement) {
-    const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, depth: false });
-    if (!gl) throw new Error('WebGL2');
+    const gl = getGL2(canvas, { antialias: false, alpha: false, depth: false });
     this.gl = gl;
     this.prog = startProgram(gl, VERT, FRAG, 'aP');
     const buf = gl.createBuffer();
