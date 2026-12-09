@@ -1,9 +1,15 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 /* 楽器のページの残響の枠と波形の枠は、共通の部品（components/RoomPanel.astro・WavePanel.astro）で作る。design/components.md */
 const SRC = new URL('../../src/', import.meta.url);
 const read = (p: string) => readFileSync(new URL(p, SRC), 'utf8');
+/** ツールのフォルダの .ts をまとめて読む（client.ts を役割ごとのファイルに分けたページがある） */
+const readTool = (p: string) =>
+  readdirSync(new URL(`tools/${p}/`, SRC))
+    .filter((f) => f.endsWith('.ts'))
+    .map((f) => read(`tools/${p}/${f}`))
+    .join('\n');
 const PAGES = ['piano', 'organ', 'guitar', 'trumpet', 'violin'];
 
 describe('楽器のページの残響の枠・波形の枠', () => {
@@ -18,7 +24,7 @@ describe('楽器のページの残響の枠・波形の枠', () => {
 
   it('部屋の選択と読み値は bindRoom で結び、ページで roomOf・acoustics から作り直さない', () => {
     for (const p of PAGES) {
-      const s = read(`tools/${p}/client.ts`);
+      const s = readTool(p);
       expect(s, p).toContain('bindRoom(');
       expect(s, p).not.toMatch(/\broomOf\(|\bacoustics\(/);
     }
@@ -26,7 +32,7 @@ describe('楽器のページの残響の枠・波形の枠', () => {
 
   it('波形の表示（#w-t1・#s-t1）はページで描かず、WaveView に任せる', () => {
     for (const p of PAGES) {
-      const s = read(`tools/${p}/client.ts`);
+      const s = readTool(p);
       expect(s, p).toContain('new WaveView(');
       expect(s, p).not.toMatch(/#(w|s)-t1/);
     }

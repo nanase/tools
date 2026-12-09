@@ -60,7 +60,7 @@ const SP = { pos: 0.14, amp: 1.2e-3, width: 12e-3, soft: 7.5e-3, angle: Math.PI 
   f64 = (a: number[]) => Float64Array.from(a);
 
 /**
- * 弦 si を fret で弾く（client.ts の msgOf と同じ形）。frets は弦ごとの押さえ方（共鳴の相手。null は鳴らさない弦）。
+ * 弦 si を fret で弾く（model.ts の msgOf と同じ形）。frets は弦ごとの押さえ方（共鳴の相手。null は鳴らさない弦）。
  * 相手があるときはビブラートも掛ける
  */
 export function guitarPluck(si: number, fret: number, frets: readonly (number | null)[], fs: number): PluckMsg {

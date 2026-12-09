@@ -35,7 +35,7 @@
 .cq .chip .ky,.cnx .chip .ky{min-width:22px;padding:4px 5px;font-size:14px}
 .cq,.cnx{gap:6px}
 .cq .chip[aria-pressed="true"],.cq .chip.est{background:var(--ink);border-color:var(--ink);color:var(--surface)}
-/* 次によく続くコードは 1 行だけ（高さを変えない。入りきらない候補は client.ts が外す）。4 つ目からは小さく */
+/* 次によく続くコードは 1 行だけ（高さを変えない。入りきらない候補は chord-box.ts が外す）。4 つ目からは小さく */
 .cnx{flex-wrap:nowrap;height:46px;align-items:center;overflow:hidden}
 .cnx .chip{flex:none}
 .cnx .chip.sm{gap:6px;min-height:30px;padding:0 5px 0 8px;font-size:12.5px;font-weight:500}
