@@ -4,6 +4,7 @@
  */
 import { mul, type Vec3 } from '../../astro/vec';
 import { fitContext, pixelRatio } from '../../gfx/canvas';
+import { fetchJson } from '../../page/data';
 import { $, esc } from '../../ui/dom';
 import { PanZoom } from '../../ui/zoom';
 import type { PlanetModel, PlanetState } from '../ephem';
@@ -112,7 +113,7 @@ export class AllMoons {
     if (this.table || this.tableLoading) return;
     this.tableLoading = true;
     try {
-      this.table = (await (await fetch(this.o.table)).json()) as MoonTable;
+      this.table = await fetchJson<MoonTable>(this.o.table);
       this.drawKey();
       this.draw();
     } catch {
