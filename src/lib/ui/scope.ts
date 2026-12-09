@@ -24,6 +24,14 @@ export function gridSvg(rows = 6): string {
   return `${g}<rect class="gb" x="0" y="0" width="${SW}" height="${h}"/>`;
 }
 
+/** 窓の横線（1 div ごと）・縦の細かい目盛り・枠。周波数特性の縦線の後ろに足す。h は窓の高さ */
+export function scopeFrame(h: number): string {
+  let g = '';
+  for (let j = 1; j < 6; j++) g += `<path class="gl" d="M0 ${j * DV}H${SW}"/>`;
+  for (let y = 8; y < h; y += 8) g += `<path class="gb" d="M0 ${y}h4M${SW} ${y}h-4"/>`;
+  return `${g}<rect class="gb" x="0" y="0" width="${SW}" height="${h}"/>`;
+}
+
 /** 1-2-5 の切りのよい値に切り上げる */
 export function nice(x: number): number {
   const e = Math.floor(Math.log10(x)),

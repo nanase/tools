@@ -1,9 +1,10 @@
 /**
  * wavelet/fig.ts は部品（SVG の要素・折れ線の d・色の表）だけで、キャンバスや SVG に描くのは各ビュー（plane-view・
  * principle-view・views）にあり、どれも ID で要素を引く初期化関数なので外した。ここでは部品を固定する。
- * lutOf は要素を $ で引くので、場面の間だけ document.querySelector を差し替える。svgPt（DOMPoint）は DOM に頼るため外した
+ * sgLut は要素を $ で引くので、場面の間だけ document.querySelector を差し替える。svgPt（DOMPoint）は DOM に頼るため外した
  */
-import { el, fx, lutOf, maxAbs, paint, rgb, trace } from '../../../src/tools/wavelet/fig';
+import { sgLut } from '../../../src/lib/plot/colormap';
+import { el, fx, maxAbs, paint, rgb, trace } from '../../../src/tools/wavelet/fig';
 import { SIGS, sample } from '../../../src/tools/wavelet/signals';
 import { dumpEl, FakeEl as El, type FakeEl, roundNums, type Scenes, str } from '../support';
 
@@ -12,7 +13,7 @@ const withLut = <T>(f: (lut: Uint8Array) => T): T => {
   const orig = d.querySelector;
   d.querySelector = () => new El('div');
   try {
-    return f(lutOf('.x'));
+    return f(sgLut('.x'));
   } finally {
     d.querySelector = orig;
   }

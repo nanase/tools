@@ -1,12 +1,13 @@
 /**
  * 波形（wave）とスカログラムの塗り（paintGrid）を、client.ts と同じ試しの音から描く。
  * スカログラムの行の数は worker.ts（import すると self.onmessage を書く）の SC_F と同じ作り方で求める。
- * lutOf は要素を $ で引くので、場面の間だけ document.querySelector を差し替える。svgPt（DOMPoint）は DOM に頼るため外した
+ * sgLut は要素を $ で引くので、場面の間だけ document.querySelector を差し替える。svgPt（DOMPoint）は DOM に頼るため外した
  */
 
+import { sgLut } from '../../../src/lib/plot/colormap';
 import { freqs } from '../../../src/tools/wavelet/live';
 import { addNoise, clip } from '../../../src/tools/wavelet-denoise/clips';
-import { el, fx, lutOf, paintGrid, wave } from '../../../src/tools/wavelet-denoise/fig';
+import { el, fx, paintGrid, wave } from '../../../src/tools/wavelet-denoise/fig';
 import { canvas, dumpEl, FakeEl as El, type FakeEl, type Scenes } from '../support';
 
 const LO = -90,
@@ -18,7 +19,7 @@ const withLut = <T>(f: (lut: Uint8Array) => T): T => {
   const orig = d.querySelector;
   d.querySelector = () => new El('div');
   try {
-    return f(lutOf('#wd'));
+    return f(sgLut('#wd'));
   } finally {
     d.querySelector = orig;
   }

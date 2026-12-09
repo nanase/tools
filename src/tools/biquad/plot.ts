@@ -3,7 +3,10 @@
  * 周波数特性（対数周波数軸）、インパルス応答、レベルメータ、ブロック図
  */
 import { minus, parts } from '@lib/num/format';
-import { DV, nice, SH, SW } from '@lib/ui/scope';
+import { dbPerDiv } from '@lib/plot/db-div';
+import { decadeLines, decadePaths, decadePowers } from '@lib/plot/log-grid';
+import { decimatedPath } from '@lib/plot/trace';
+import { DV, nice, SH, SW, scopeFrame } from '@lib/ui/scope';
 
 /** 固定小数点。−0.000 は 0.000 に、±∞ と NaN は記号にする */
 export function fixed(v: number, d: number): string {
@@ -19,67 +22,7 @@ export const sig = (v: number, s: number, keep = false): string => {
   return minus(keep && !t.includes('e') ? t : String(Number(t)));
 };
 
-/**
- * 点列を折れ線にする。1 px あたり 2 区画に間引き、区画ごとに最初・最小・最大・最後を残す（鋭いピークを落とさない）。
- * brk なら 180 以上跳ぶところ（位相の折り返し）で線を切る。k = 0 は描かない
- */
-export function trace(
-  n: number,
-  xOf: (k: number) => number,
-  vOf: (k: number) => number,
-  yOf: (v: number) => number,
-  brk: boolean,
-): string {
-  let d = '',
-    bx: number | null = null,
-    x0 = 0,
-    f = 0,
-    lo = 0,
-    hi = 0,
-    la = 0,
-    c = 0,
-    pv: number | null = null,
-    mv = 'M';
-  const flush = () => {
-    if (bx === null) return;
-    const X = x0.toFixed(1);
-    d += `${mv}${X} ${f.toFixed(1)}`;
-    if (c > 1) d += `L${X} ${lo.toFixed(1)}L${X} ${hi.toFixed(1)}L${X} ${la.toFixed(1)}`;
-    mv = 'L';
-    bx = null;
-  };
-  for (let k = 1; k < n; k++) {
-    const v = vOf(k);
-    if (Number.isNaN(v)) continue;
-    if (brk && pv !== null && Math.abs(v - pv) >= 180) {
-      flush();
-      mv = 'M';
-    }
-    pv = v;
-    const x = xOf(k),
-      y = yOf(v),
-      b = Math.round(x * 2);
-    if (b !== bx) {
-      flush();
-      bx = b;
-      x0 = x;
-      f = lo = hi = la = y;
-      c = 1;
-    } else {
-      lo = Math.min(lo, y);
-      hi = Math.max(hi, y);
-      la = y;
-      c++;
-    }
-  }
-  flush();
-  return d;
-}
-
 /* ---------- 周波数特性 ---------- */
-/** 縦軸の 1 div あたり [dB] の候補 */
-const DIVS = [1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50];
-
 export interface FrIn {
   N: number;
   fs: number;
@@ -117,19 +60,10 @@ export function frPlot({ N, fs, fc, mag, ph, max, bot: B }: FrIn): FrPlot {
   const l0 = Math.log10(f0),
     l1 = Math.log10(f1),
     X = (f: number) => ((Math.log10(f) - l0) / (l1 - l0)) * SW;
-  let g = '';
-  for (let d = Math.floor(l0); d <= Math.ceil(l1); d++)
-    for (let m = 1; m < 10; m++) {
-      const f = m * 10 ** d;
-      if (f <= f0 * 1.0001 || f >= f1 * 0.9999) continue;
-      g += `<path class="${m === 1 ? 'gl' : 'gl2'}" d="M${X(f).toFixed(1)} 0V${SH}"/>`;
-    }
-  for (let j = 1; j < 6; j++) g += `<path class="gl" d="M0 ${j * DV}H${SW}"/>`;
-  for (let y = 8; y < SH; y += 8) g += `<path class="gb" d="M0 ${y}h4M${SW} ${y}h-4"/>`;
-  g += `<rect class="gb" x="0" y="0" width="${SW}" height="${SH}"/>`;
+  const g = decadePaths(decadeLines(f0 * 1.0001, f1 * 0.9999), X, SH) + scopeFrame(SH);
 
   const need = Math.max(max, 0) + 3;
-  const dv = DIVS.find((d) => B + 6 * d >= need) ?? Math.ceil((need - B) / 60) * 10;
+  const dv = dbPerDiv(need, B, 6);
   const Y = (a: number) => {
     const y = SH - ((a - B) / dv) * DV;
     return Number.isNaN(y) ? SH + DV : Math.max(-DV, Math.min(SH + DV, y));
@@ -146,18 +80,16 @@ export function frPlot({ N, fs, fc, mag, ph, max, bot: B }: FrIn): FrPlot {
   for (let j = 0; j <= 6; j++)
     a += `<text class="p2" x="${SW + 11}" y="${SH - j * DV + 4}">${minus(String(-180 + 60 * j))}</text>`;
   a += `<path class="mk2" d="M${SW + 1} ${SH / 2}l7 -5v10Z"/></g>`;
-  for (let d = Math.ceil(l0); d <= Math.floor(l1); d++) {
-    const f = 10 ** d;
-    if (inX(f))
-      a += `<text x="${X(f).toFixed(1)}" y="${SH + 17}" text-anchor="middle">${parts(f, '', 3).join('')}</text>`;
-  }
+  for (const f of decadePowers(f0, f1))
+    a += `<text x="${X(f).toFixed(1)}" y="${SH + 17}" text-anchor="middle">${parts(f, '', 3).join('')}</text>`;
   if (inX(fc))
     a += `<text x="${X(fc).toFixed(1)}" y="-5" text-anchor="middle">f<tspan dy="2" font-size="0.75em">c</tspan></text>`;
 
   return {
     grid: g,
-    mag: trace(H, xk, (k) => mag[k], Y, false),
-    phase: trace(H, xk, (k) => ph[k], Yp, true),
+    /* DC（k = 0）は描かない */
+    mag: decimatedPath(H, xk, (k) => mag[k], Y, { from: 1 }),
+    phase: decimatedPath(H, xk, (k) => ph[k], Yp, { from: 1, brk: true }),
     fcLine: inX(fc) ? `M${X(fc).toFixed(1)} 0V${SH}` : '',
     axes: a,
     dv,

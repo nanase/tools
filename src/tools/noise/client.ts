@@ -22,6 +22,7 @@ import {
   niceStep,
   valAt,
 } from '@lib/plot/axis';
+import { sgLut } from '@lib/plot/colormap';
 import { Choice } from '@lib/ui/choice';
 import { $, $$, setHtml as html, setText as txt } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
@@ -30,7 +31,6 @@ import { ParamGroup } from '@lib/ui/param';
 import { DV } from '@lib/ui/scope';
 import { store } from '@lib/ui/store';
 import { storedNumber } from '@lib/ui/stored';
-import { cssVars } from '@lib/ui/theme';
 import { bands, dbfs, FIT_HI, FIT_LO, type Fit, fitSlope, hist, psdOffset, rawPower, stats, Welch } from './analysis';
 import { AFS, NoiseAudio } from './audio';
 import { bitsSvg, cellW, frameSvg, HIST, histPath } from './diagram';
@@ -657,20 +657,7 @@ let head = 0,
   sgAcc = 0,
   sgDirty = true;
 /** 色: 強度の弱い順に並べた 6 色をつないだ 256 段（CSS の --sg0〜--sg5） */
-const LUT = new Uint8Array(256 * 3);
-{
-  const v = cssVars($('.a-sg')),
-    stops = [0, 1, 2, 3, 4, 5].map((i) => {
-      const h = v(`--sg${i}`).replace('#', '');
-      return [0, 2, 4].map((o) => Number.parseInt(h.slice(o, o + 2), 16));
-    });
-  for (let i = 0; i < 256; i++) {
-    const t = (i / 255) * 5,
-      j = Math.min(4, Math.floor(t)),
-      u = t - j;
-    for (let c = 0; c < 3; c++) LUT[i * 3 + c] = Math.round(stops[j][c] + (stops[j + 1][c] - stops[j][c]) * u);
-  }
-}
+const LUT = sgLut('.a-sg');
 function sgClear(): void {
   sgData.fill(Number.NEGATIVE_INFINITY);
   sgDirty = true;

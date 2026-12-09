@@ -2,10 +2,11 @@
  * 時間と周波数の平面の枠: 同じ信号の STFT と DWT の箱を左右に並べ、係数の大きさで塗る。
  * 箱に触れる（押して選ぶ・矢印キー）と、その箱の波形を上の信号に重ね、もう一方の平面に同じ所を点線で出す
  */
+import { sgLut } from '@lib/plot/colormap';
 import { Choice } from '@lib/ui/choice';
 import { $, setText as txt } from '@lib/ui/dom';
 import type { Wav } from './dwt';
-import { el, fx, lutOf, maxAbs, rgb, svgPt, trace } from './fig';
+import { el, fx, maxAbs, rgb, svgPt, trace } from './fig';
 import { atom, dwtTiles, planeDwt, stftTiles, type Tile, tileName } from './plane';
 import { type Sig, sample } from './signals';
 
@@ -35,7 +36,7 @@ export function initPlane(): void {
     c = planeDwt(x, S.w),
     sel: Sel | null = null,
     hover: Sel | null = null;
-  const lut = lutOf('.a-pl'),
+  const lut = sgLut('.a-pl'),
     cvs = [0, 1].map((i) => $<HTMLCanvasElement>(`#pl-c${i}`)),
     ovs = [0, 1].map((i) => $<SVGSVGElement>(`#pl-s${i}`)),
     xs = [0, 1].map((i) => $<SVGSVGElement>(`#pl-x${i}`));

@@ -1,5 +1,6 @@
 /** VVVF のページの図（canvas）: 基本波 1 周期の波形・モード図・流れるスペクトログラム。色はサイトの変数から読む */
 import { COL, surface } from '@lib/gfx/wave-canvas';
+import { lutOfStops } from '@lib/plot/colormap';
 import { type Car, f1Of, hzPerKmh, type ModeNow, modeOf, pick, type Run, V_MAX } from './cars';
 import { tri } from './inverter';
 
@@ -252,13 +253,7 @@ const SG: readonly (readonly [number, number, number])[] = [
   [0xe3, 0x26, 0x1f],
   [0xff, 0xff, 0xff],
 ];
-const LUT = new Uint8Array(256 * 3);
-for (let i = 0; i < 256; i++) {
-  const t = (i / 255) * 5,
-    j = Math.min(4, Math.floor(t)),
-    u = t - j;
-  for (let c = 0; c < 3; c++) LUT[i * 3 + c] = Math.round(SG[j][c] + (SG[j + 1][c] - SG[j][c]) * u);
-}
+const LUT = lutOfStops(SG);
 
 /** 右から流れるスペクトログラム。0〜4 kHz */
 export class LiveSpec {

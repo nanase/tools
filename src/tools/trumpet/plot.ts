@@ -3,6 +3,7 @@
  * 音の波形とスペクトラムは、ギターのページと同じもの（lib/acoustics/plot.ts）を使う
  */
 import { fmt } from '@lib/num/format';
+import { logGridSvg } from '@lib/plot/log-grid';
 import { DV, SW } from '@lib/ui/scope';
 import { type Air, air, profile, SPEC, VALVE_LEN } from './bore';
 import { CYL_EXTRA } from './instrument';
@@ -16,16 +17,7 @@ export const fAtX = (x: number): number => F0 * (F1 / F0) ** (x / SW);
 
 /** 目盛り（ビルド時に使う） */
 export function zGrid(): string {
-  let g = '';
-  for (let d = 1; d <= 3; d++)
-    for (let m = 1; m < 10; m++) {
-      const f = m * 10 ** d;
-      if (f <= F0 || f >= F1) continue;
-      g += `<path class="${m === 1 ? 'gl' : 'gl2'}" d="M${LX(f).toFixed(1)} 0V${ZH}"/>`;
-    }
-  for (let j = 1; j < 6; j++) g += `<path class="gl" d="M0 ${j * DV}H${SW}"/>`;
-  for (let y = 8; y < ZH; y += 8) g += `<path class="gb" d="M0 ${y}h4M${SW} ${y}h-4"/>`;
-  return `${g}<rect class="gb" x="0" y="0" width="${SW}" height="${ZH}"/>`;
+  return logGridSvg(F0, F1, ZH, LX);
 }
 
 /** 入力インピーダンスの曲線と山（弁の組 v、抜差しを出した長さ [m]、温度 T） */
