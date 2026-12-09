@@ -1,0 +1,71 @@
+---
+/**
+ * 楽器のページの音の波形の枠（開閉する枠）: 表示の切り替え（Seg）と、波形・スペクトルの表示窓、表示の設定。
+ * 動作は lib/acoustics/wave-view.ts の WaveView（計算は lib/acoustics/wave-job.ts の WaveJobs か、ページ）。
+ * 波形とスペクトルのほかに出す表示（ピアノのハンマーの力）は、views に足して、表示窓を <div id="v-<値>" hidden> に包んで slot に置く。
+ * 固定の id（#p-ov・#v-yt・#v-sp・#w-*・#s-*・#g-yt・#g-sp・#p-span・#p-fmax）と、枠の class（a-wave）を使うので、1 ページに 1 本。
+ * 枠の class は WaveView が details.a-wave で引く
+ */
+import ChoiceRow from '@components/ChoiceRow.astro';
+import Collapsible from '@components/Collapsible.astro';
+import More from '@components/More.astro';
+import ReadBar from '@components/ReadBar.astro';
+import Seg from '@components/Seg.astro';
+import { FMAX } from '@lib/acoustics/plot';
+import type { ChoiceList } from '@lib/ui/choice';
+import { gridSvg } from '@lib/ui/scope';
+
+interface Props {
+  /** 表示の切り替え: [値, 表示, title]。先頭は波形 yt、次はスペクトル sp */
+  views: ChoiceList;
+  /** 表示する長さ [s] の選択肢 */
+  spans: readonly number[];
+  /** 表示する長さの行の補足（何からの時間か） */
+  spanSub: string;
+  /** 初めに選んでいる表示する長さ [s] */
+  span: number;
+  /** ポインタの位置の線と読み値（カーソル）を出す（#w-cur・#s-cur・#w-rd・#s-rd）。WaveView に f1 を渡す。tail とは併用しない */
+  cursor?: boolean;
+}
+const { views, spans, spanSub, span, cursor } = Astro.props;
+---
+<Collapsible hid="hd-wave" title="音の波形" class="a-wave">
+  <Seg id="p-ov" label="表示" choices={views} value="yt" class="wv-sw" />
+  <div id="v-yt">
+    <div class="sbar">
+      <span class="stag"><i class="sw" aria-hidden="true"></i>CH1 音圧 <b class="hw" id="w-vd" data-ph="0.005 Pa"></b>/div</span>
+      <span class="stag">H <b class="hw" id="w-hd" data-ph="500 ms"></b>/div</span>
+      <span class="stag hw wst" id="w-st" data-ph="PEAK 999 mPa"></span>
+    </div>
+    <div class="scope">
+      <svg viewBox="-50 -14 462 194" id="w-svg" role="img" aria-label="音の波形">
+        <defs><clipPath id="w-clip"><rect x="0" y="0" width="400" height="160"/></clipPath></defs>
+        <g set:html={gridSvg(4)} />
+        <g clip-path="url(#w-clip)"><path class="t1" id="w-t1"/></g>
+        {cursor && <path class="cur" id="w-cur"/>}
+        <g id="w-axes"></g>
+      </svg>
+    </div>
+    {cursor && <ReadBar id="w-rd" ph="t 12.34 ms   CH1 −1.234 Pa" />}
+    <More id="g-yt" title="表示の設定"><div class="ptab"><ChoiceRow k="span" name="表示する長さ" sub={spanSub} choices={spans.map((v) => [v, v < 1 ? `${v * 1000} ms` : `${v} s`] as const)} value={span} /></div></More>
+  </div>
+  <div id="v-sp" hidden>
+    <div class="sbar">
+      <span class="stag"><i class="sw" aria-hidden="true"></i>CH1 音圧 <b>30 dB</b>/div</span>
+      <span class="stag">X <b id="s-x"></b></span>
+      <span class="stag">WIN <b>B-HARRIS</b></span>
+    </div>
+    <div class="scope">
+      <svg viewBox="-56 -14 468 194" id="s-svg" role="img" aria-label="音のスペクトル">
+        <defs><clipPath id="s-clip"><rect x="0" y="0" width="400" height="160"/></clipPath></defs>
+        <g set:html={gridSvg(4)} />
+        <g clip-path="url(#s-clip)"><path class="t1 sp" id="s-t1"/></g>
+        {cursor && <path class="cur" id="s-cur"/>}
+        <g id="s-axes"></g>
+      </svg>
+    </div>
+    {cursor && <ReadBar id="s-rd" ph="f 1.234 kHz（12.34 倍）   CH1 −123.4 dB" />}
+    <More id="g-sp" title="表示の設定"><div class="ptab"><ChoiceRow k="fmax" name="横軸の範囲" sub="スペクトルの右端の周波数" choices={FMAX.map((v) => [v, `${v / 1000} kHz`] as const)} value={5000} /></div></More>
+  </div>
+  <slot />
+</Collapsible>

@@ -6,6 +6,9 @@ import { fmt, minus } from '@lib/num/format';
 import { niceStep } from '@lib/plot/axis';
 import { DV, SW } from '@lib/ui/scope';
 
+/** スペクトルの横軸の右端 [Hz] の選択肢（components/WavePanel.astro の横軸の範囲） */
+export const FMAX = [2000, 5000, 10000] as const;
+
 /* ---------- 1 回の撥弦の音: 10 × 4 div ---------- */
 export const OH = 4 * DV;
 

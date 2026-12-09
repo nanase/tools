@@ -3,9 +3,8 @@
  * 音の波形・計算結果・音。弦を押すと、その位置を押さえて弓で弾き続ける（「弓を離す」まで）。曲は Worker が演奏する
  */
 
-import { specPlot, wavePlot } from '@lib/acoustics/plot';
-import { acoustics, ROOM_OFF_NOTE, reverbSpec, roomOf } from '@lib/audio/reverb';
-import { spectra } from '@lib/dsp/fft';
+import { WaveView } from '@lib/acoustics/wave-view';
+import { bindRoom } from '@lib/audio/room-panel';
 import { autoPause } from '@lib/music/auto-pause';
 import { logMap, MidiBox, touchOf } from '@lib/music/midi';
 import { pickSingle } from '@lib/music/midi-file';
@@ -17,13 +16,12 @@ import { movePlayStore, outVol, type PlayKey, TEMPO } from '@lib/music/play-para
 import { type Line, Transport, tableLine } from '@lib/music/transport';
 import { perfNow } from '@lib/num/clock';
 import { ampDb } from '@lib/num/db';
-import { fmt, fmtR, minus, plain, ro } from '@lib/num/format';
+import { fmt, minus, ro } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, setHtml as html, setText as txt } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
-import { SW } from '@lib/ui/scope';
-import { svgPt } from '@lib/ui/svg-point';
+import { bindWindowCursor } from '@lib/ui/scope-input';
 import { ViolinAudio } from './audio';
 import { BODY_DEFAULT, type BodySpec, BRIDGE, makeBody, radiation, yTop } from './body';
 import { MU_INF, MU_S } from './bow';
@@ -112,14 +110,15 @@ new ParamGroup<TuneKey>(TUNES, (v) => {
 const hold = choice<string>('hold', () => rebuildBody());
 const mute = choice<string>('mute', () => rebuildBody());
 const inst = choice<string>('inst', () => rebuildBody());
-const room = choice<string>('room', () => roomView());
+const roomView = bindRoom({
+  dist: () => PR.get('dist'),
+  setOff: (off, note) => PR.setOff('dist', off, note),
+  setRoom: (spec) => audio.setRoom(spec),
+});
 const PR = new ParamGroup<'dist'>([DIST], () => {
   if (started) roomView();
 });
 const expr = choice<Expr>('expr', () => retempo());
-const ov = choice<'yt' | 'sp'>('ov', () => showOut());
-const span = choice<string>('span', () => drawOut());
-const fmax = choice<string>('fmax', () => drawOut());
 let tempo = 1;
 movePlayStore();
 new ParamGroup<PlayKey>([TEMPO, outVol(VOL0)], (v, k) => {
@@ -376,76 +375,15 @@ function bodyCursor(): void {
     `${fmt(f, 'Hz', 3)}  CH1 ${minus(ampDb(Math.hypot(y.re, y.im)).toFixed(1))} dB  CH2 ${minus(ampDb(pa).toFixed(1))} dB`,
   );
 }
-{
-  const svg = $<SVGSVGElement>('#b-svg');
-  svg.addEventListener('pointermove', (e) => {
-    const q = svgPt(svg, e);
-    if (!q) return;
-    bodyCur = q.x >= 0 && q.x <= SW && q.y >= 0 && q.y <= BH ? q.x : null;
-    bodyCursor();
-  });
-  svg.addEventListener('pointerleave', () => {
-    bodyCur = null;
-    bodyCursor();
-  });
-}
-
-/* ---------- 残響（部屋。再生の音だけに付ける） ---------- */
-function roomView(): void {
-  const r = roomOf(room.value),
-    off = r.v === 'off',
-    a = acoustics(r),
-    dist = PR.get('dist');
-  PR.setOff('dist', off, off ? ROOM_OFF_NOTE : '');
-  html('#r-t', off ? '—' : ro(a.t60, 's', 3));
-  html('#r-th', off ? '—' : ro(a.t60Hi, 's', 3));
-  html('#r-rc', off ? '—' : ro(a.rc, 'm', 3));
-  html('#r-dr', off ? '—' : `${minus(ampDb(dist / a.rc).toFixed(1))}<span class="u">dB</span>`);
-  audio.setRoom(reverbSpec(r, dist));
-}
+bindWindowCursor($<SVGSVGElement>('#b-svg'), BH, (x) => {
+  bodyCur = x;
+  bodyCursor();
+});
 
 /* ---------- 音の波形（直前の音を Worker から受け取る） ---------- */
-let wave: Float32Array | null = null,
-  waveFs = 48000,
-  spec = new Float32Array(SCOPE_N / 2 + 1);
-const waveBox = $<HTMLDetailsElement>('details.a-wave');
-waveBox.addEventListener('toggle', () => audio.scope(waveBox.open));
-audio.onWave = (y, fs) => {
-  wave = y;
-  waveFs = fs;
-  const px = new Float32Array(SCOPE_N / 2 + 1);
-  spectra(y, y, SCOPE_N, 'bh', px, new Float32Array(SCOPE_N / 2 + 1));
-  spec = px;
-  drawOut();
-};
-function showOut(): void {
-  $('#v-yt').hidden = ov.value !== 'yt';
-  $('#v-sp').hidden = ov.value !== 'sp';
-  drawOut();
-}
-function drawOut(): void {
-  const y = wave;
-  if (!y) return;
-  if (ov.value === 'yt') {
-    const sp = Number(span.value),
-      n = Math.min(y.length, Math.round(sp * waveFs)),
-      seg = y.subarray(y.length - n),
-      w = wavePlot(seg, waveFs, sp);
-    $('#w-t1').setAttribute('d', w.d);
-    html('#w-axes', w.axes);
-    txt('#w-vd', `${plain(w.vd, 3)} Pa`);
-    txt('#w-hd', fmt(w.hd, 's', 3));
-    let pk = 0;
-    for (const v of seg) pk = Math.max(pk, Math.abs(v));
-    txt('#w-st', `PEAK ${fmtR(pk, 'Pa', 3)}`);
-  } else {
-    const fm = Number(fmax.value),
-      s = specPlot(spec, waveFs, SCOPE_N, fm);
-    $('#s-t1').setAttribute('d', s.d);
-    html('#s-axes', s.axes);
-    txt('#s-x', `0–${fmt(fm, 'Hz', 3)}`);
-  }
-}
+const wave = new WaveView({ nfft: SCOPE_N, tail: true });
+wave.box.addEventListener('toggle', () => audio.scope(wave.box.open));
+audio.onWave = (y, fs) => wave.set(y, fs, y);
 
 /* ---------- 曲の演奏 ---------- */
 /**
@@ -782,7 +720,7 @@ sendVib();
 sendFeel();
 audio.tune(tuneC);
 tuneView();
-showOut();
+wave.show();
 syncPlay();
 void showLine();
 queueMicrotask(() => {

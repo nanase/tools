@@ -7,20 +7,19 @@ import MidiPanel from '@components/MidiPanel.astro';
 import More from '@components/More.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
-import ReadBar from '@components/ReadBar.astro';
+import RoomPanel from '@components/RoomPanel.astro';
 import Row from '@components/Row.astro';
 import Seg from '@components/Seg.astro';
 import ToolLayout from '@components/ToolLayout.astro';
 import Transport from '@components/Transport.astro';
 import TransportButton from '@components/TransportButton.astro';
 import TransportState from '@components/TransportState.astro';
-import { ROOMS } from '@lib/audio/reverb';
+import WavePanel from '@components/WavePanel.astro';
 import { outVol, TEMPO } from '@lib/music/play-params';
-import { gridSvg } from '@lib/ui/scope';
 import '../styles/instrument.css';
 import '../tools/organ/style.css';
 import Credits from '../tools/organ/Credits.astro';
-import { A4S, CUT, DIST, EXAG, FMAX, SCALE, SLOW, SPANS, SWELL, VOL0, WIND } from '../tools/organ/params';
+import { A4S, CUT, DIST, EXAG, SCALE, SLOW, SPANS, SWELL, VOL0, WIND } from '../tools/organ/params';
 import { PIECES } from '../tools/organ/score';
 import { DIVS, divOf, STOPS, VIEW0 } from '../tools/organ/stops';
 import Theory from '../tools/organ/Theory.astro';
@@ -150,58 +149,9 @@ const COUPLERS = [
         </dl>
       </Panel>
 
-      <Panel hid="hd-room" title="残響" class="a-room">
-        <div class="ptab">
-          <ChoiceRow k="room" name="部屋" sub="響きを付ける部屋 · 再生の音だけで、音の波形と計算結果は対象外" choices={ROOMS.map((r) => [r.v, r.name, r.v === 'off' ? '残響なし' : `${r.dim.join(' × ')} m、平均吸音率 ${r.a}`] as const)} value="church" layout="chips" />
-          <ParamRow d={DIST} />
-        </div>
-        <dl class="metrics rmet">
-          <div class="m"><dt>残響時間 <i>T</i><sub>60</sub>（500 Hz）</dt><dd id="r-t"></dd></div>
-          <div class="m"><dt>残響時間 <i>T</i><sub>60</sub>（4 kHz）</dt><dd id="r-th"></dd></div>
-          <div class="m"><dt>臨界距離 <i>r</i><sub>c</sub></dt><dd id="r-rc"></dd></div>
-          <div class="m"><dt>残響音 ÷ 直接音</dt><dd id="r-dr"></dd></div>
-        </dl>
-      </Panel>
+      <RoomPanel sub="響きを付ける部屋 · 再生の音だけで、音の波形と計算結果は対象外" value="church" dist={DIST} />
 
-      <Collapsible hid="hd-wave" title="音の波形" class="a-wave">
-        <Seg id="p-ov" label="表示" choices={[['yt', '波形', '1 m 先の音圧の時間変化'], ['sp', 'スペクトル', '周波数ごとの大きさ（定常の部分）']]} value="yt" class="wv-sw" />
-        <div id="v-yt">
-          <div class="sbar">
-            <span class="stag"><i class="sw" aria-hidden="true"></i>CH1 音圧 <b class="hw" id="w-vd" data-ph="0.005 Pa"></b>/div</span>
-            <span class="stag">H <b class="hw" id="w-hd" data-ph="500 ms"></b>/div</span>
-            <span class="stag hw wst" id="w-st" data-ph="PEAK 999 mPa"></span>
-          </div>
-          <div class="scope">
-            <svg viewBox="-50 -14 462 194" id="w-svg" role="img" aria-label="音の波形">
-              <defs><clipPath id="w-clip"><rect x="0" y="0" width="400" height="160"/></clipPath></defs>
-              <g set:html={gridSvg(4)} />
-              <g clip-path="url(#w-clip)"><path class="t1" id="w-t1"/></g>
-              <path class="cur" id="w-cur"/>
-              <g id="w-axes"></g>
-            </svg>
-          </div>
-          <ReadBar id="w-rd" ph="t 12.34 ms   CH1 −1.234 Pa" />
-          <More id="g-yt" title="表示の設定"><div class="ptab"><ChoiceRow k="span" name="表示する長さ" sub="弁を開いてからの時間" choices={SPANS.map((v) => [v, v < 1 ? `${v * 1000} ms` : `${v} s`] as const)} value={0.2} /></div></More>
-        </div>
-        <div id="v-sp" hidden>
-          <div class="sbar">
-            <span class="stag"><i class="sw" aria-hidden="true"></i>CH1 音圧 <b>30 dB</b>/div</span>
-            <span class="stag">X <b id="s-x"></b></span>
-            <span class="stag">WIN <b>B-HARRIS</b></span>
-          </div>
-          <div class="scope">
-            <svg viewBox="-56 -14 468 194" id="s-svg" role="img" aria-label="音のスペクトル">
-              <defs><clipPath id="s-clip"><rect x="0" y="0" width="400" height="160"/></clipPath></defs>
-              <g set:html={gridSvg(4)} />
-              <g clip-path="url(#s-clip)"><path class="t1 sp" id="s-t1"/></g>
-              <path class="cur" id="s-cur"/>
-              <g id="s-axes"></g>
-            </svg>
-          </div>
-          <ReadBar id="s-rd" ph="f 1.234 kHz（12.34 倍）   CH1 −123.4 dB" />
-          <More id="g-sp" title="表示の設定"><div class="ptab"><ChoiceRow k="fmax" name="横軸の範囲" sub="スペクトルの右端の周波数" choices={FMAX.map((v) => [v, `${v / 1000} kHz`] as const)} value={5000} /></div></More>
-        </div>
-      </Collapsible>
+      <WavePanel views={[['yt', '波形', '1 m 先の音圧の時間変化'], ['sp', 'スペクトル', '周波数ごとの大きさ（定常の部分）']]} spans={SPANS} spanSub="弁を開いてからの時間" span={0.2} cursor />
 
       <Collapsible hid="hd-res" title="計算結果" class="a-out">
         <p class="aux res-aux" id="res-aux">最後に弾いた管</p>

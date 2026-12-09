@@ -1,0 +1,36 @@
+---
+/**
+ * 楽器のページの残響の枠: 部屋の選択（チップ）・聴く位置・残響時間などの読み値。
+ * 動作は lib/audio/room-panel.ts の bindRoom。部屋の例は lib/audio/reverb.ts の ROOMS。
+ * 固定の id（#p-room・#r-t・#r-th・#r-rc・#r-dr）を使うので、1 ページに 1 本
+ */
+import ChoiceRow from '@components/ChoiceRow.astro';
+import Panel from '@components/Panel.astro';
+import ParamRow from '@components/ParamRow.astro';
+import { ROOMS } from '@lib/audio/reverb';
+import type { ParamDef } from '@lib/ui/param-def';
+
+interface Props {
+  /** 部屋の行の補足（項目名の吹き出し） */
+  sub: string;
+  /** 初めに選んでいる部屋（ROOMS の v） */
+  value: string;
+  /** 聴く位置の行 */
+  dist: ParamDef;
+  /** 部屋の項目名を行の幅いっぱいに出す */
+  wide?: boolean;
+}
+const { sub, value, dist, wide } = Astro.props;
+---
+<Panel hid="hd-room" title="残響" class="a-room">
+  <div class="ptab">
+    <ChoiceRow k="room" name="部屋" sub={sub} choices={ROOMS.map((r) => [r.v, r.name, r.v === 'off' ? '残響なし' : `${r.dim.join(' × ')} m、平均吸音率 ${r.a}`] as const)} value={value} layout="chips" wide={wide} />
+    <ParamRow d={dist} />
+  </div>
+  <dl class="metrics rmet">
+    <div class="m"><dt>残響時間 <i>T</i><sub>60</sub>（500 Hz）</dt><dd id="r-t"></dd></div>
+    <div class="m"><dt>残響時間 <i>T</i><sub>60</sub>（4 kHz）</dt><dd id="r-th"></dd></div>
+    <div class="m"><dt>臨界距離 <i>r</i><sub>c</sub></dt><dd id="r-rc"></dd></div>
+    <div class="m"><dt>残響音 ÷ 直接音</dt><dd id="r-dr"></dd></div>
+  </dl>
+</Panel>

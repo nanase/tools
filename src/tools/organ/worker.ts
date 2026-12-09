@@ -1,4 +1,6 @@
 /** 表示用の音（1 つの鍵の管の音圧の波形）を、音と同じ計算でメインスレッドの外で作る（残響なし、モノラル） */
+
+import { serveRender } from '@lib/acoustics/wave-job';
 import { Engine, type PipeMsg, type WindDesc } from './engine';
 
 export interface Job {
@@ -9,10 +11,6 @@ export interface Job {
   /** 長さ [s] と、弁を閉じる時刻 [s] */
   dur: number;
   offAt: number;
-}
-export interface Reply {
-  id: number;
-  y: Float32Array;
 }
 
 /** 1 つの鍵の音 */
@@ -29,8 +27,5 @@ function renderKey(j: Job): Float32Array {
   return y;
 }
 
-if (typeof document === 'undefined')
-  self.onmessage = (e: MessageEvent<Job>) => {
-    const y = renderKey(e.data);
-    postMessage({ id: e.data.id, y } satisfies Reply, { transfer: [y.buffer] });
-  };
+/* Worker の中でだけ、依頼を受けて計算する（メインスレッドで読み込んだときは何もしない） */
+serveRender(renderKey);

@@ -3,6 +3,7 @@
  * 画面の位置から SVG の座標への変換は svg-point.ts
  */
 
+import { SW } from './scope';
 import { storeToggle } from './store';
 import { svgPt } from './svg-point';
 import { Toggle } from './toggle';
@@ -21,6 +22,16 @@ export function bindCursor(svg: SVGSVGElement, at: (p: DOMPoint | null) => void)
 /** bindCursor の、SVG の x だけを渡す形 */
 export function bindCursorX(svg: SVGSVGElement, at: (x: number | null) => void): void {
   bindCursor(svg, (p) => at(p ? p.x : null));
+}
+
+/** 表示窓（幅 SW・高さ h）の中だけでカーソルを動かす。fn には表示窓の x を渡す。窓の外へ出たら null を渡す */
+export function bindWindowCursor(svg: SVGSVGElement, h: number, fn: (x: number | null) => void): void {
+  svg.addEventListener('pointermove', (e) => {
+    const p = svgPt(svg, e);
+    if (!p) return;
+    fn(p.x >= 0 && p.x <= SW && p.y >= 0 && p.y <= h ? p.x : null);
+  });
+  svg.addEventListener('pointerleave', () => fn(null));
 }
 
 /**

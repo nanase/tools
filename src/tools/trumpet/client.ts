@@ -4,9 +4,8 @@
  * 「吹く」（スペースキー）を押している間だけ吹き、ピストン（J・K・L）と倍音（↑↓）で音を選ぶ。曲は worklet が演奏する
  */
 
-import { specPlot, wavePlot } from '@lib/acoustics/plot';
-import { acoustics, ROOM_OFF_NOTE, reverbSpec, roomOf } from '@lib/audio/reverb';
-import { spectra } from '@lib/dsp/fft';
+import { WaveView } from '@lib/acoustics/wave-view';
+import { bindRoom } from '@lib/audio/room-panel';
 import { autoPause } from '@lib/music/auto-pause';
 import { MidiBox, touchOf } from '@lib/music/midi';
 import { pickSingle } from '@lib/music/midi-file';
@@ -16,7 +15,7 @@ import { PiecePlayer } from '@lib/music/piece-player';
 import { movePlayStore, outVol, type PlayKey, TEMPO } from '@lib/music/play-params';
 import { type Line, Transport, tableLine } from '@lib/music/transport';
 import { ampDb } from '@lib/num/db';
-import { fmt, fmtR, minus, plain, ro } from '@lib/num/format';
+import { fmt, minus, plain, ro } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, setHtml as html, setText as txt } from '@lib/ui/dom';
@@ -81,14 +80,15 @@ const PT = new ParamGroup<'temp'>([TEMP], (v) => {
 const noise = choice<string>('noise', (v) => audio.setOpts({ noise: Number(v) }));
 const dir = choice<'front' | 'side'>('dir', (v) => audio.setOpts({ onAxis: v === 'front' }));
 const zs = choice<'lin' | 'db'>('zs', () => (zDirty = true));
-const room = choice<string>('room', () => roomView());
+const roomView = bindRoom({
+  dist: () => PR.get('dist'),
+  setOff: (off, note) => PR.setOff('dist', off, note),
+  setRoom: (spec) => audio.setRoom(spec),
+});
 const PR = new ParamGroup<'dist'>([DIST], () => {
   if (started) roomView();
 });
 const expr = choice<Expr>('expr', () => retempo());
-const ov = choice<'yt' | 'sp'>('ov', () => showOut());
-const span = choice<string>('span', () => drawOut());
-const fmax = choice<string>('fmax', () => drawOut());
 let tempo = 1;
 movePlayStore();
 new ParamGroup<PlayKey>([TEMPO, outVol(VOL0)], (v, k) => {
@@ -438,62 +438,10 @@ function zDraw(v: readonly boolean[], n: number, f0: number, fl: number): void {
 }
 void fAtX;
 
-/* ---------- 残響（部屋。再生の音だけに付ける） ---------- */
-function roomView(): void {
-  const r = roomOf(room.value),
-    off = r.v === 'off',
-    a = acoustics(r),
-    dist = PR.get('dist');
-  PR.setOff('dist', off, off ? ROOM_OFF_NOTE : '');
-  html('#r-t', off ? '—' : ro(a.t60, 's', 3));
-  html('#r-th', off ? '—' : ro(a.t60Hi, 's', 3));
-  html('#r-rc', off ? '—' : ro(a.rc, 'm', 3));
-  html('#r-dr', off ? '—' : `${minus(ampDb(dist / a.rc).toFixed(1))}<span class="u">dB</span>`);
-  audio.setRoom(reverbSpec(r, dist));
-}
-
-/* ---------- 音の波形 ---------- */
-let wave: Float32Array | null = null,
-  waveFs = 48000,
-  spec = new Float32Array(SCOPE_N / 2 + 1);
-const waveBox = $<HTMLDetailsElement>('details.a-wave');
-waveBox.addEventListener('toggle', () => audio.scope(waveBox.open));
-audio.onWave = (y, fs) => {
-  wave = y;
-  waveFs = fs;
-  const px = new Float32Array(SCOPE_N / 2 + 1);
-  spectra(y, y, SCOPE_N, 'bh', px, new Float32Array(SCOPE_N / 2 + 1));
-  spec = px;
-  drawOut();
-};
-function showOut(): void {
-  $('#v-yt').hidden = ov.value !== 'yt';
-  $('#v-sp').hidden = ov.value !== 'sp';
-  drawOut();
-}
-function drawOut(): void {
-  const y = wave;
-  if (!y) return;
-  if (ov.value === 'yt') {
-    const sp = Number(span.value),
-      n = Math.min(y.length, Math.round(sp * waveFs)),
-      seg = y.subarray(y.length - n),
-      w = wavePlot(seg, waveFs, sp);
-    $('#w-t1').setAttribute('d', w.d);
-    html('#w-axes', w.axes);
-    txt('#w-vd', `${plain(w.vd, 3)} Pa`);
-    txt('#w-hd', fmt(w.hd, 's', 3));
-    let pk = 0;
-    for (const v of seg) pk = Math.max(pk, Math.abs(v));
-    txt('#w-st', `PEAK ${fmtR(pk, 'Pa', 3)}`);
-  } else {
-    const fm = Number(fmax.value),
-      s = specPlot(spec, waveFs, SCOPE_N, fm);
-    $('#s-t1').setAttribute('d', s.d);
-    html('#s-axes', s.axes);
-    txt('#s-x', `0–${fmt(fm, 'Hz', 3)}`);
-  }
-}
+/* ---------- 音の波形（直前の音をワークレットから受け取る） ---------- */
+const wave = new WaveView({ nfft: SCOPE_N, tail: true });
+wave.box.addEventListener('toggle', () => audio.scope(wave.box.open));
+audio.onWave = (y, fs) => wave.set(y, fs, y);
 
 /* ---------- 曲の演奏 ---------- */
 /** 演奏中の曲。h は曲の頭の拍（弱起の音は負の拍）、b0 は弾き始めた位置の拍（位置の欄の拍）、from は弾き始めた時刻 [s] */
@@ -780,7 +728,7 @@ blowRows();
 figBar();
 ladderNames();
 roomView();
-showOut();
+wave.show();
 syncPlay();
 void showLine();
 instMetrics([false, false, false]);

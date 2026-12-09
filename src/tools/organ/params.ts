@@ -124,5 +124,3 @@ export const EXAG = [0.5, 1, 2, 4] as const;
 export const SLOW = [1, 5, 10, 50, 100] as const;
 /** 出力の波形に出す長さ [s] */
 export const SPANS = [0.02, 0.2, 2] as const;
-/** スペクトラムの横軸の右端 [Hz] */
-export const FMAX = [2000, 5000, 10000] as const;

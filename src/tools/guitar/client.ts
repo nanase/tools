@@ -31,9 +31,9 @@ import {
   tensionFor,
   tuningOf,
 } from '@lib/acoustics/guitar/strings';
-import { OH, specPlot, wavePlot } from '@lib/acoustics/plot';
-import { acoustics, ROOM_OFF_NOTE, reverbSpec, roomOf } from '@lib/audio/reverb';
-import { spectra } from '@lib/dsp/fft';
+import { WaveJobs } from '@lib/acoustics/wave-job';
+import { WaveView } from '@lib/acoustics/wave-view';
+import { bindRoom } from '@lib/audio/room-panel';
 import { autoPause } from '@lib/music/auto-pause';
 import { logMap, MidiBox, touchOf } from '@lib/music/midi';
 import { NO_PART } from '@lib/music/midi-file-box';
@@ -46,16 +46,15 @@ import { TempoMap } from '@lib/music/tempo';
 import { evenLine, type Line, Transport } from '@lib/music/transport';
 import { perfNow } from '@lib/num/clock';
 import { C, cabs } from '@lib/num/complex';
-import { ampDb, toDb } from '@lib/num/db';
+import { ampDb } from '@lib/num/db';
 import { fmt, fmtR, minus, plain, ro } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$, esc, setHtml as html, setText as txt } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
-import { SW } from '@lib/ui/scope';
+import { bindWindowCursor } from '@lib/ui/scope-input';
 import { store, stored } from '@lib/ui/store';
 import { storedOneOf } from '@lib/ui/stored';
-import { svgPt } from '@lib/ui/svg-point';
 import { GuitarAudio } from './audio';
 import {
   CHORD_CODES,
@@ -95,8 +94,7 @@ import {
 } from './params';
 import { BH, bodyPlot, fAtX, Y1_TOP, Y2_TOP } from './plot';
 import { accents, dynamics, finger, type Piece, type PieceData, parts, pieceOf } from './score';
-import type { Job, Reply } from './worker';
-import { renderPluck } from './worker';
+import { type Job, renderPluck } from './worker';
 
 initToolPage();
 
@@ -168,7 +166,11 @@ const nz = choice<string>('nz', () => {});
 const symc = choice<string>('sym', () => renderOut());
 /* 曲のビブラート（まだ予約していない音から効く） */
 const vib = choice<string>('vib', () => {});
-const room = choice<string>('room', () => roomView());
+const roomView = bindRoom({
+  dist: () => V.dist,
+  setOff: (off, note) => P1.setOff('dist', off, note),
+  setRoom: (spec) => audio.setRoom(spec),
+});
 const nv = choice<'blur' | 'slow'>('nv', (v) => {
   neck.setMode(v);
   neckBar();
@@ -222,9 +224,6 @@ const player = new PiecePlayer({
   ready: () => audio.ready(),
   playNew: () => transport.playNew(),
 });
-const span = choice<string>('span', () => drawOut());
-const fmax = choice<string>('fmax', () => drawOut());
-const ov = choice<'yt' | 'sp'>('ov', () => showOut());
 const selI = () => Number(sel.value);
 
 /** 数値の入力（保存する） */
@@ -616,7 +615,7 @@ function bodyView(): void {
     `胴の応答。第 1 共振 ${fmt(b.fm, 'Hz', 4)}、ヘルムホルツ共振 ${fmt(b.fh, 'Hz', 4)}、第 2 共振 ${fmt(b.fpl, 'Hz', 4)}。横軸 50 Hz から 5 kHz の対数、CH1 は駒のアドミタンス（上端 ${Y1_TOP} dB）、CH2 は 1 m 先の音圧 ÷ 力（上端 +${Y2_TOP} dB）`,
   );
 }
-cursor($<SVGSVGElement>('#b-svg'), BH, (x) => {
+bindWindowCursor($<SVGSVGElement>('#b-svg'), BH, (x) => {
   if (x === null) {
     $('#b-cur').setAttribute('d', '');
     txt('#b-rd', '');
@@ -629,153 +628,27 @@ cursor($<SVGSVGElement>('#b-svg'), BH, (x) => {
   txt('#b-rd', `f ${fmtR(f, 'Hz', 4)}   CH1 ${minus(ampDb(y).toFixed(1))} dB   CH2 ${minus(ampDb(p).toFixed(1))} dB`);
 });
 
-/** 表示窓のカーソル。fn には表示窓の x（外なら null）を渡す */
-function cursor(svg: SVGSVGElement, h: number, fn: (x: number | null) => void): void {
-  svg.addEventListener('pointermove', (e) => {
-    const p = svgPt(svg, e);
-    if (!p) return;
-    fn(p.x >= 0 && p.x <= SW && p.y >= 0 && p.y <= h ? p.x : null);
-  });
-  svg.addEventListener('pointerleave', () => fn(null));
-}
-
-/* ---------- 残響（部屋。再生の音だけに付ける） ---------- */
-function roomView(): void {
-  const r = roomOf(room.value),
-    off = r.v === 'off',
-    a = acoustics(r);
-  P1.setOff('dist', off, off ? ROOM_OFF_NOTE : '');
-  html('#r-t', off ? '—' : ro(a.t60, 's', 3));
-  html('#r-th', off ? '—' : ro(a.t60Hi, 's', 3));
-  html('#r-rc', off ? '—' : ro(a.rc, 'm', 3));
-  html('#r-dr', off ? '—' : `${minus(ampDb(V.dist / a.rc).toFixed(1))}<span class="u">dB</span>`);
-  audio.setRoom(reverbSpec(r, V.dist));
-}
-
 /* ---------- 音の波形（Web Worker で計算） ---------- */
 const OUT_S = 2,
   NFFT = 65536;
-let out: Float32Array | null = null,
-  outFs = 48000,
-  spec = new Float32Array(NFFT / 2 + 1),
-  jobId = 0,
-  worker: Worker | null = null,
-  outTimer: ReturnType<typeof setTimeout> | undefined;
-function mkWorker(): Worker | null {
-  try {
-    const w = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
-    w.onmessage = (e: MessageEvent<Reply>) => {
-      if (e.data.id === jobId) gotOut(e.data.y);
-    };
-    return w;
-  } catch {
-    return null;
-  }
-}
-/** 音の波形の枠（閉じている間は計算しない） */
-const waveBox = $<HTMLDetailsElement>('details.a-wave');
-let outDirty = true;
-waveBox.addEventListener('toggle', () => {
-  if (waveBox.open && outDirty) renderOut();
+const wave = new WaveView({
+  nfft: NFFT,
+  label: (span, pk) => `1 m 先の音圧の波形。弾いてから ${fmt(span, 's')} まで、ピーク ${fmt(pk, 'Pa', 3)}`,
+  f1: () => bodyPartials[0] ?? 0,
 });
-function renderOut(): void {
-  clearTimeout(outTimer);
-  if (!waveBox.open) {
-    outDirty = true;
-    return;
-  }
-  outDirty = false;
-  outTimer = setTimeout(() => {
+/** 音の波形の枠（閉じている間は計算しない） */
+const waveJobs = new WaveJobs<Job>({
+  view: wave,
+  spawn: () => new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' }),
+  job: (id) => {
     const { si, fret } = S.last,
       m = modes(si, fret),
-      pl = pluckOf(G, si, m, pluckSpec(si)),
-      fs = audio.fs,
-      j: Job = { id: ++jobId, body: BD, p: msgOf(si, m, pl, handFrets()), noise: null, fs, dur: OUT_S };
-    outFs = fs;
-    worker ??= mkWorker();
-    if (worker) worker.postMessage(j);
-    else gotOut(renderPluck(j));
-  }, 60);
-}
-function gotOut(y: Float32Array): void {
-  out = y;
-  const px = new Float32Array(NFFT / 2 + 1);
-  spectra(y.subarray(0, NFFT), y.subarray(0, NFFT), NFFT, 'bh', px, new Float32Array(NFFT / 2 + 1));
-  spec = px;
-  drawOut();
-}
-let outCur: number | null = null;
-function drawOut(): void {
-  if (!out) return;
-  if (ov.value === 'yt') {
-    const w = wavePlot(out, outFs, Number(span.value));
-    $('#w-t1').setAttribute('d', w.d);
-    html('#w-axes', w.axes);
-    txt('#w-vd', `${plain(w.vd, 3)} Pa`);
-    txt('#w-hd', fmt(w.hd, 's', 3));
-    let pk = 0;
-    for (const v of out) pk = Math.max(pk, Math.abs(v));
-    txt('#w-st', `PEAK ${fmtR(pk, 'Pa', 3)}`);
-    $('#w-svg').setAttribute(
-      'aria-label',
-      `1 m 先の音圧の波形。弾いてから ${fmt(Number(span.value), 's')} まで、ピーク ${fmt(pk, 'Pa', 3)}`,
-    );
-  } else {
-    const fm = Number(fmax.value),
-      s = specPlot(spec, outFs, NFFT, fm);
-    $('#s-t1').setAttribute('d', s.d);
-    html('#s-axes', s.axes);
-    txt('#s-x', `0–${fmt(fm, 'Hz', 3)}`);
-  }
-  outCursor();
-}
-function showOut(): void {
-  $('#v-yt').hidden = ov.value !== 'yt';
-  $('#v-sp').hidden = ov.value !== 'sp';
-  outCur = null;
-  drawOut();
-}
-function outCursor(): void {
-  const sp = ov.value === 'sp',
-    id = sp ? 's' : 'w',
-    x = outCur;
-  $(`#${sp ? 'w' : 's'}-cur`).setAttribute('d', '');
-  if (x === null || !out) {
-    $(`#${id}-cur`).setAttribute('d', '');
-    txt(`#${id}-rd`, '');
-    return;
-  }
-  if (sp) {
-    const fm = Number(fmax.value),
-      km = Math.round((fm / outFs) * NFFT),
-      c = Math.round((x / SW) * km);
-    let b = c;
-    for (let i = Math.max(1, c - 6); i <= Math.min(km, c + 6); i++) if (spec[i] > spec[b]) b = i;
-    const f = (b / NFFT) * outFs,
-      f1 = bodyPartials[0] ?? 0,
-      h = f1 ? f / f1 : 0,
-      xb = (b / km) * SW;
-    $('#s-cur').setAttribute('d', `M${xb.toFixed(1)} 0V${OH}`);
-    txt(
-      '#s-rd',
-      `f ${fmtR(f, 'Hz', 4)}${h > 0.5 ? `（${plain(h, 4, true)} 倍）` : ''}   CH1 ${minus(toDb(spec[b]).toFixed(1))} dB`,
-    );
-  } else {
-    const n = Math.round(Number(span.value) * outFs),
-      i = Math.min(out.length - 1, Math.round((x / SW) * n));
-    $('#w-cur').setAttribute('d', `M${x.toFixed(1)} 0V${OH}`);
-    txt('#w-rd', `t ${i ? fmtR(i / outFs, 's', 4) : '0'}   CH1 ${signedPa(out[i])}`);
-  }
-}
-const signedPa = (v: number) => `${v >= 0 ? '+' : '−'}${fmtR(Math.abs(v), 'Pa', 4)}`;
-for (const [id, h] of [
-  ['#w-svg', OH],
-  ['#s-svg', OH],
-] as const)
-  cursor($<SVGSVGElement>(id), h, (x) => {
-    outCur = x;
-    outCursor();
-  });
+      pl = pluckOf(G, si, m, pluckSpec(si));
+    return { id, body: BD, p: msgOf(si, m, pl, handFrets()), noise: null, fs: audio.fs, dur: OUT_S };
+  },
+  local: renderPluck,
+});
+const renderOut = () => waveJobs.render();
 
 /* ---------- 弾く ---------- */
 const NO_SOUND = '音を出せませんでした';
@@ -1486,7 +1359,7 @@ rebuild();
 void showLine();
 neck.setPos(posAll());
 neckBar();
-showOut();
+wave.show();
 roomView();
 /* 保存した値を戻したあと（マイクロタスク）にもう一度合わせる */
 queueMicrotask(() => {
