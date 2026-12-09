@@ -93,7 +93,6 @@
 #tp-loop[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
 
 /* 計算結果 */
-.m-main .m-sub{margin-top:2px}
 .m-main dd{font-size:30px}
 
 /* 段階の時間 */
