@@ -1,20 +1,16 @@
 ---
 import Collapsible from '@components/Collapsible.astro';
 import HowSteps from '@components/HowSteps.astro';
-import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
-import RelatedTools from '@components/RelatedTools.astro';
-import SiteLayout from '../layouts/SiteLayout.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import '../tools/counter/style.css';
 import { HOW } from '../tools/counter/how';
 import { SPEED, VOL } from '../tools/counter/params';
 import Theory from '../tools/counter/Theory.astro';
-
-const name = 'カウンタと分周';
 ---
-<SiteLayout title={name} tool={{ id: 'counter', name }} note="音はこの端末の中で作り、送信しません。">
-  <PageTitle title={name}>水晶の 32768 Hz を T フリップフロップ 15 段で半分ずつにして 1 Hz を作り、カウンタで時・分・秒を数える時計の中を見ます。</PageTitle>
+<ToolLayout id="counter" note="音はこの端末の中で作り、送信しません。">
+  <Fragment slot="desc">水晶の 32768 Hz を T フリップフロップ 15 段で半分ずつにして 1 Hz を作り、カウンタで時・分・秒を数える時計の中を見ます。</Fragment>
 
   <div class="tgrid ct-grid" id="ct">
     <Panel hid="hd-clk" title="時計の中" class="ct-a-clk" fixed>
@@ -48,8 +44,9 @@ const name = 'カウンタと分周';
     </Collapsible>
   </div>
 
-  <RelatedTools current="counter" />
-  <script>
-    import '../tools/counter/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/counter/client';
+    </script>
+  </Fragment>
+</ToolLayout>

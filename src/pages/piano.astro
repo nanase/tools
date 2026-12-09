@@ -4,20 +4,18 @@ import Collapsible from '@components/Collapsible.astro';
 import MidiFileParts from '@components/MidiFileParts.astro';
 import MidiPanel from '@components/MidiPanel.astro';
 import More from '@components/More.astro';
-import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
 import ReadBar from '@components/ReadBar.astro';
-import RelatedTools from '@components/RelatedTools.astro';
 import Row from '@components/Row.astro';
 import Seg from '@components/Seg.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import Transport from '@components/Transport.astro';
 import TransportButton from '@components/TransportButton.astro';
 import TransportState from '@components/TransportState.astro';
 import { ROOMS } from '@lib/audio/reverb';
 import { outVol, TEMPO } from '@lib/music/play-params';
 import { gridSvg } from '@lib/ui/scope';
-import SiteLayout from '../layouts/SiteLayout.astro';
 import '../tools/piano/style.css';
 import { WOODS } from '@lib/acoustics/piano/soundboard';
 import { PIANO_TYPES } from '@lib/acoustics/piano/strings';
@@ -26,12 +24,9 @@ import { A4S, DIST, EXAG, FMAX, HARD, SLOW, SPANS, THICK, THUMP, UNI, VEL, VOL0 
 import { boardGrid } from '../tools/piano/plot';
 import { PIECES } from '../tools/piano/score';
 import Theory from '../tools/piano/Theory.astro';
-
-const name = 'ピアノ';
-/* 同じカテゴリの後ろに、ほかのカテゴリのツールを並べる */
 ---
-<SiteLayout title={name} tool={{ id: 'piano', name }} note="音と計算結果は論文の模型を簡略化した物理モデルによるものです。">
-  <PageTitle title={name}>弦の振動（曲げ剛性と周波数で変わる損失を含む硬い弦）、フェルトのハンマーとの衝突、駒でつながった 2〜3 本のユニゾンの弦と響板（多数のモード）を計算して、ピアノの音を作ります。鍵や弦を押すと、その鍵を打ちます。ハンマーの速さ、ピアノの大きさ、調律、響板の厚さを変えると、音と振動がすぐに変わります。部屋の残響を付けて、曲の演奏もできます。</PageTitle>
+<ToolLayout id="piano" note="音と計算結果は論文の模型を簡略化した物理モデルによるものです。">
+  <Fragment slot="desc">弦の振動（曲げ剛性と周波数で変わる損失を含む硬い弦）、フェルトのハンマーとの衝突、駒でつながった 2〜3 本のユニゾンの弦と響板（多数のモード）を計算して、ピアノの音を作ります。鍵や弦を押すと、その鍵を打ちます。ハンマーの速さ、ピアノの大きさ、調律、響板の厚さを変えると、音と振動がすぐに変わります。部屋の残響を付けて、曲の演奏もできます。</Fragment>
 
   <div class="tgrid">
     <Panel hid="hd-kb" title="鍵盤と弦" class="a-kb" fixed>
@@ -250,8 +245,9 @@ const name = 'ピアノ';
     </Collapsible>
   </div>
 
-  <RelatedTools current="piano" />
-  <script>
-    import '../tools/piano/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/piano/client';
+    </script>
+  </Fragment>
+</ToolLayout>

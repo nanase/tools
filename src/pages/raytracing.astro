@@ -2,22 +2,19 @@
 import Busy from '@components/Busy.astro';
 import ChoiceRow from '@components/ChoiceRow.astro';
 import Collapsible from '@components/Collapsible.astro';
-import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
-import RelatedTools from '@components/RelatedTools.astro';
-import SiteLayout from '../layouts/SiteLayout.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import '../tools/raytracing/style.css';
 import { KV, LS, MB, PITCH, PW, YAW } from '../tools/raytracing/params';
 import { SCENES } from '../tools/raytracing/scene';
 import Theory from '../tools/raytracing/Theory.astro';
 
-const name = 'レイトレーシング';
 const MARKS = [1, 4, 16, 64, 256, 1024, 4096, 16384];
 const MINIS = ['0 回', '1 回', '2 回', '3 回', '4 回', '5 回〜'];
 ---
-<SiteLayout title={name} tool={{ id: 'raytracing', name }}>
-  <PageTitle title={name}>画素ごとに光線を飛ばし、反射と屈折をたどって光を足し合わせます。本数を増やすとノイズが減ります。</PageTitle>
+<ToolLayout id="raytracing">
+  <Fragment slot="desc">画素ごとに光線を飛ばし、反射と屈折をたどって光を足し合わせます。本数を増やすとノイズが減ります。</Fragment>
 
   <div class="tgrid">
     <Panel hid="hd-img" title="画像" class="a-img" fixed>
@@ -90,8 +87,9 @@ const MINIS = ['0 回', '1 回', '2 回', '3 回', '4 回', '5 回〜'];
     </Collapsible>
   </div>
 
-  <RelatedTools current="raytracing" />
-  <script>
-    import '../tools/raytracing/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/raytracing/client';
+    </script>
+  </Fragment>
+</ToolLayout>

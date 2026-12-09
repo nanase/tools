@@ -1,23 +1,20 @@
 ---
 import Collapsible from '@components/Collapsible.astro';
 import HowSteps from '@components/HowSteps.astro';
-import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
-import RelatedTools from '@components/RelatedTools.astro';
-import SiteLayout from '../layouts/SiteLayout.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import '../tools/siphon/style.css';
 import { HOW } from '../tools/siphon/how';
 import { PARAMS } from '../tools/siphon/params';
 import { GROUPS, SCENES } from '../tools/siphon/scenes';
 import Theory from '../tools/siphon/Theory.astro';
 
-const name = 'サイフォン';
 const playIcon =
   '<svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.2l7.6 4.8L3 10.8z"/></svg><svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.8" height="9"/><rect x="7.2" y="1.5" width="2.8" height="9"/></svg>';
 ---
-<SiteLayout title={name} tool={{ id: 'siphon', name }}>
-  <PageTitle title={name}>管でいったん高い所へ上げてから、低い所へ水を流す仕組みです。身近な道具と、数時間おきに湧き出す冷泉を同じ模型で動かします。</PageTitle>
+<ToolLayout id="siphon">
+  <Fragment slot="desc">管でいったん高い所へ上げてから、低い所へ水を流す仕組みです。身近な道具と、数時間おきに湧き出す冷泉を同じ模型で動かします。</Fragment>
 
   <div class="tgrid sf-grid" id="sf">
     <div class="sf-main">
@@ -84,8 +81,9 @@ const playIcon =
     </Collapsible>
   </div>
 
-  <RelatedTools current="siphon" />
-  <script>
-    import '../tools/siphon/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/siphon/client';
+    </script>
+  </Fragment>
+</ToolLayout>

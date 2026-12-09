@@ -2,13 +2,11 @@
 import ChoiceRow from '@components/ChoiceRow.astro';
 import Collapsible from '@components/Collapsible.astro';
 import LedToggle from '@components/LedToggle.astro';
-import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
-import RelatedTools from '@components/RelatedTools.astro';
 import Seg from '@components/Seg.astro';
 import StepTransport from '@components/StepTransport.astro';
-import SiteLayout from '../layouts/SiteLayout.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import '../tools/expression-parsing/style.css';
 import { METHODS, RULES, SAMPLES } from '../tools/expression-parsing/defs';
 import { SPEED, VOL } from '../tools/expression-parsing/params';
@@ -18,8 +16,8 @@ const name = '式の構文解析';
 const METHOD_LIST = METHODS.map((m) => ({ id: m.id, name: m.name, ex: m.ex }));
 const RULE_LIST = RULES.map((r) => ({ id: r.id, name: r.name }));
 ---
-<SiteLayout title={name} tool={{ id: 'expression-parsing', name }}>
-  <PageTitle title={name}>文字で書いた式を、計算する順序がわかる木に組み立てる処理です。同じ式でも演算子の順位の決まりが変わると、木の形と答えが変わります。</PageTitle>
+<ToolLayout id="expression-parsing">
+  <Fragment slot="desc">文字で書いた式を、計算する順序がわかる木に組み立てる処理です。同じ式でも演算子の順位の決まりが変わると、木の形と答えが変わります。</Fragment>
 
   <div class="tgrid" id="ep" data-mode="one">
     <Panel hid="hd-fig" title={name} class="a-fig" fixed>
@@ -110,8 +108,9 @@ const RULE_LIST = RULES.map((r) => ({ id: r.id, name: r.name }));
     </Collapsible>
   </div>
 
-  <RelatedTools current="expression-parsing" />
-  <script>
-    import '../tools/expression-parsing/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/expression-parsing/client';
+    </script>
+  </Fragment>
+</ToolLayout>

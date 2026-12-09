@@ -2,18 +2,16 @@
 import ChoiceRow from '@components/ChoiceRow.astro';
 import Collapsible from '@components/Collapsible.astro';
 import MidiPanel from '@components/MidiPanel.astro';
-import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
-import RelatedTools from '@components/RelatedTools.astro';
 import Row from '@components/Row.astro';
 import RowReset from '@components/RowReset.astro';
 import Seg from '@components/Seg.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import Transport from '@components/Transport.astro';
 import TransportState from '@components/TransportState.astro';
 import { ROOMS } from '@lib/audio/reverb';
 import { outVol, TEMPO } from '@lib/music/play-params';
-import SiteLayout from '../layouts/SiteLayout.astro';
 import '../tools/fm-synthesizer/style.css';
 import { VOL0 } from '@lib/acoustics/fm/engine';
 import { WAVES, waveAt } from '@lib/acoustics/fm/synth';
@@ -29,7 +27,6 @@ const waveIcon = (w: number) => {
     d += `${i ? 'L' : 'M'}${((i / 48) * 18 + 1).toFixed(2)} ${(6 - 4.6 * waveAt(w, (i / 48) * 2 * Math.PI)).toFixed(2)}`;
   return d;
 };
-const name = 'FMシンセサイザ';
 /** マスターの音量の下限 [dB]（演奏の枠の音量と同じ）と、残響の既定の部屋 */
 const VOL_MIN = outVol(VOL0).min;
 const ROOM0 = 'small';
@@ -54,8 +51,8 @@ const FB_SENS = [sl('s-fbv', 'ベロシティ'), sl('s-fbk', '音の高さ')];
 const LFO_ROWS = [sl('s-lr', '速さ'), sl('s-lv', 'ビブラート'), sl('s-lt', 'トレモロ'), sl('s-ld', '遅れ')];
 const PART_ROWS = [sl('s-pv', '音量'), sl('s-pp', '定位'), sl('s-pr', '残響')];
 ---
-<SiteLayout title={name} tool={{ id: 'fm-synthesizer', name }}>
-  <PageTitle title={name}>4 オペレータの FM 音源で、複数のパートを同時に鳴らします。音色は GM の 128 種とパーカッションをそろえ、同梱の曲・手持ちの MIDI ファイル・MIDI 機器で演奏できます。パートを選ぶと、アルゴリズム・オペレータ・エンベロープ・LFO を変えられます。</PageTitle>
+<ToolLayout id="fm-synthesizer">
+  <Fragment slot="desc">4 オペレータの FM 音源で、複数のパートを同時に鳴らします。音色は GM の 128 種とパーカッションをそろえ、同梱の曲・手持ちの MIDI ファイル・MIDI 機器で演奏できます。パートを選ぶと、アルゴリズム・オペレータ・エンベロープ・LFO を変えられます。</Fragment>
 
   <div class="tgrid fy">
     <Panel hid="hd-play" title="演奏" class="a-play">
@@ -164,8 +161,9 @@ const PART_ROWS = [sl('s-pv', '音量'), sl('s-pp', '定位'), sl('s-pr', '残�
     </Collapsible>
   </div>
 
-  <RelatedTools current="fm-synthesizer" />
-  <script>
-    import '../tools/fm-synthesizer/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/fm-synthesizer/client';
+    </script>
+  </Fragment>
+</ToolLayout>

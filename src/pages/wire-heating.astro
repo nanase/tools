@@ -4,12 +4,10 @@ import ChoiceRow from '@components/ChoiceRow.astro';
 import Collapsible from '@components/Collapsible.astro';
 import HowSteps from '@components/HowSteps.astro';
 import LedToggle from '@components/LedToggle.astro';
-import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
-import RelatedTools from '@components/RelatedTools.astro';
 import Seg from '@components/Seg.astro';
-import SiteLayout from '../layouts/SiteLayout.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import '../tools/wire-heating/style.css';
 import { HOW } from '../tools/wire-heating/how';
 import {
@@ -26,13 +24,12 @@ import {
 } from '../tools/wire-heating/params';
 import Theory from '../tools/wire-heating/Theory.astro';
 
-const name = '配線の発熱';
 const P = Object.fromEntries(PARAMS.map((d) => [d.k, d]));
 const playIcon =
   '<svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.2l7.6 4.8L3 10.8z"/></svg><svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.8" height="9"/><rect x="7.2" y="1.5" width="2.8" height="9"/></svg>';
 ---
-<SiteLayout title={name} tool={{ id: 'wire-heating', name }}>
-  <PageTitle title={name}>電流を流した導線や基板の銅箔がどれだけ熱くなるかを計算します。</PageTitle>
+<ToolLayout id="wire-heating">
+  <Fragment slot="desc">電流を流した導線や基板の銅箔がどれだけ熱くなるかを計算します。</Fragment>
 
   <div class="tgrid wh-grid" id="wh" data-form="board">
     <div class="wh-main">
@@ -188,8 +185,9 @@ const playIcon =
     </Collapsible>
   </div>
 
-  <RelatedTools current="wire-heating" />
-  <script>
-    import '../tools/wire-heating/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/wire-heating/client';
+    </script>
+  </Fragment>
+</ToolLayout>

@@ -4,13 +4,11 @@ import ChoiceRow from '@components/ChoiceRow.astro';
 import Collapsible from '@components/Collapsible.astro';
 import FsButton from '@components/FsButton.astro';
 import More from '@components/More.astro';
-import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
 import ReadBar from '@components/ReadBar.astro';
-import RelatedTools from '@components/RelatedTools.astro';
 import Seg from '@components/Seg.astro';
-import SiteLayout from '../layouts/SiteLayout.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import '../tools/focusing-mask/style.css';
 import {
   AST,
@@ -40,12 +38,9 @@ import {
 } from '../tools/focusing-mask/params';
 import { FSC, GP, RAY } from '../tools/focusing-mask/plot';
 import Theory from '../tools/focusing-mask/Theory.astro';
-
-const name = 'フォーカシングマスク';
-/* 同じカテゴリの後ろに、ほかのカテゴリのツールを並べる */
 ---
-<SiteLayout title={name} tool={{ id: 'focusing-mask', name }} note="星の像は、フラウンホーファー回折を波長ごとに計算して足し合わせたものです（大気のゆらぎは近似）。">
-  <PageTitle title={name}>望遠鏡の前にピント合わせのマスク（バーティノフマスクなど）を付けたときの星の像を、開口とマスクの形のとおりに波長ごとの回折で計算します。ピントをずらすと、光条や穴の像がどれだけずれるかを、カメラの映像・グラフ・横から見た光の通り道で確かめられます。二重星・星団・好きな画像も光源にできます。</PageTitle>
+<ToolLayout id="focusing-mask" note="星の像は、フラウンホーファー回折を波長ごとに計算して足し合わせたものです（大気のゆらぎは近似）。">
+  <Fragment slot="desc">望遠鏡の前にピント合わせのマスク（バーティノフマスクなど）を付けたときの星の像を、開口とマスクの形のとおりに波長ごとの回折で計算します。ピントをずらすと、光条や穴の像がどれだけずれるかを、カメラの映像・グラフ・横から見た光の通り道で確かめられます。二重星・星団・好きな画像も光源にできます。</Fragment>
   <div class="mini" data-mini="op" aria-hidden="true"><span>Δz<b id="mZ"></b></span><span id="mEl">e<b id="mE"></b></span><span id="mXl">推定<b id="mX"></b></span></div>
 
   <div class="tgrid">
@@ -188,8 +183,9 @@ const name = 'フォーカシングマスク';
     </Collapsible>
   </div>
 
-  <RelatedTools current="focusing-mask" />
-  <script>
-    import '../tools/focusing-mask/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/focusing-mask/client';
+    </script>
+  </Fragment>
+</ToolLayout>

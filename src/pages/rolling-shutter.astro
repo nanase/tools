@@ -3,21 +3,17 @@ import Busy from '@components/Busy.astro';
 import ChoiceRow from '@components/ChoiceRow.astro';
 import Collapsible from '@components/Collapsible.astro';
 import LedToggle from '@components/LedToggle.astro';
-import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
-import RelatedTools from '@components/RelatedTools.astro';
 import Seg from '@components/Seg.astro';
-import SiteLayout from '../layouts/SiteLayout.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import '../tools/rolling-shutter/style.css';
 import { SUBJECTS } from '../tools/rolling-shutter/motion';
 import { CAMS, RPM, RR, SHUTTERS, TE, TG, TM, TR, VB, VC, VG, VT } from '../tools/rolling-shutter/params';
 import Theory from '../tools/rolling-shutter/Theory.astro';
-
-const name = 'ローリングシャッター';
 ---
-<SiteLayout title={name} tool={{ id: 'rolling-shutter', name }} note="題材は式と絵で描いた模型です。走査時間の例は第三者の計測です。">
-  <PageTitle title={name}>行ごとに露光の時刻がずれるので、速く動くものはゆがんで写ります。走査線がゆっくり下りる様子で確かめられます。</PageTitle>
+<ToolLayout id="rolling-shutter" note="題材は式と絵で描いた模型です。走査時間の例は第三者の計測です。">
+  <Fragment slot="desc">行ごとに露光の時刻がずれるので、速く動くものはゆがんで写ります。走査線がゆっくり下りる様子で確かめられます。</Fragment>
 
   <div class="tgrid">
     <Panel hid="hd-img" title="画像" class="a-img" fixed>
@@ -86,8 +82,9 @@ const name = 'ローリングシャッター';
     </Collapsible>
   </div>
 
-  <RelatedTools current="rolling-shutter" />
-  <script>
-    import '../tools/rolling-shutter/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/rolling-shutter/client';
+    </script>
+  </Fragment>
+</ToolLayout>

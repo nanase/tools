@@ -1,0 +1,42 @@
+---
+/**
+ * ツールのページの枠。SiteLayout に、ページ見出し（PageTitle）・関連ツール（RelatedTools）・知らせの置き場（Toast）を足す。
+ * ページ名は data/tools.ts の t を id で引く。見出しの説明文は slot="desc" に書く。
+ * 入口のスクリプトは <Fragment slot="script"> の中に <script> で書く。
+ * <script slot="script"> と書くと、Astro がスクリプトを処理せず、そのまま HTML に出す。
+ * 動作は lib/page/tool-page.ts の initToolPage() が受け持ち、各ページの client.ts が呼ぶ。
+ *
+ * site.css は SiteLayout も読むが、ここでも直に読む。CSS の順を、ページが SiteLayout を直に使っていたときと同じにするためである。
+ * Astro は CSS の順を、ページから CSS までの import の並びの位置の和で決める。SiteLayout を挟むと和が増え、ページの style.css より後ろへ回る。
+ * 置き場を layouts/ ではなく components/ にしているのも同じ理由である。layouts/ に置くと SiteLayout を通る道が先に選ばれ、順が変わる。
+ * 下の import の並びも出力に効く。同じフォルダの部品を ./ で読むと並びが変わり、site.css の入る CSS のファイル名が SiteLayout から ToolCard に変わる。
+ * 置き場と import を変えるときは、bun run dist-diff で HTML の CSS の順とファイル名を確かめる
+ */
+import '../styles/site.css';
+import PageTitle from '@components/PageTitle.astro';
+import RelatedTools from '@components/RelatedTools.astro';
+import Toast from '@components/Toast.astro';
+import { TOOLS, type ToolId } from '../data/tools';
+import SiteLayout from '../layouts/SiteLayout.astro';
+
+interface Props {
+  id: ToolId;
+  /** フッタの注記。省略時は出さない */
+  note?: string;
+  /** 保存する設定がないページでは、見出しのもとに戻すボタンを出さない */
+  noReset?: boolean;
+  /** lib/ui/toast.ts の toast() を使うページは、知らせの置き場を出す */
+  toast?: boolean;
+}
+const { id, note, noReset, toast } = Astro.props;
+const tool = TOOLS.find((t) => t.id === id);
+if (!tool) throw new Error(`ツールがない: ${id}`);
+const name = tool.t;
+---
+<SiteLayout title={name} tool={{ id, name }} note={note}>
+  <PageTitle title={name} noReset={noReset}><slot name="desc" /></PageTitle>
+  <slot />
+  <RelatedTools current={id} />
+  {toast && <Toast />}
+  <slot name="script" />
+</SiteLayout>

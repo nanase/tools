@@ -5,24 +5,21 @@ import Collapsible from '@components/Collapsible.astro';
 import FsButton from '@components/FsButton.astro';
 import HowSteps from '@components/HowSteps.astro';
 import LedToggle from '@components/LedToggle.astro';
-import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
-import RelatedTools from '@components/RelatedTools.astro';
 import Row from '@components/Row.astro';
 import Seg from '@components/Seg.astro';
-import SiteLayout from '../layouts/SiteLayout.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import '../tools/normal-map/style.css';
 import { PATS } from '../tools/normal-map/heights';
 import { EL, HS } from '../tools/normal-map/params';
 import { STEPS } from '../tools/normal-map/steps';
 import Theory from '../tools/normal-map/Theory.astro';
 
-const name = '法線マップ';
 const pats = PATS.map(([k, n]) => [k, n] as const);
 ---
-<SiteLayout title={name} tool={{ id: 'normal-map', name }}>
-  <PageTitle title={name}>平らな板に、光で動く凹凸の陰影を付けます。形そのものの凹凸と並べて見比べることもできます。</PageTitle>
+<ToolLayout id="normal-map">
+  <Fragment slot="desc">平らな板に、光で動く凹凸の陰影を付けます。形そのものの凹凸と並べて見比べることもできます。</Fragment>
 
   <div class="tgrid">
     <Panel hid="hd-fig" title="板" class="a-fig" fixed>
@@ -77,8 +74,9 @@ const pats = PATS.map(([k, n]) => [k, n] as const);
     </Collapsible>
   </div>
 
-  <RelatedTools current="normal-map" />
-  <script>
-    import '../tools/normal-map/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/normal-map/client';
+    </script>
+  </Fragment>
+</ToolLayout>

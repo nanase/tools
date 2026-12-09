@@ -2,21 +2,16 @@
 import ChoiceRow from '@components/ChoiceRow.astro';
 import Collapsible from '@components/Collapsible.astro';
 import More from '@components/More.astro';
-import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
-import RelatedTools from '@components/RelatedTools.astro';
 import Seg from '@components/Seg.astro';
-import SiteLayout from '../layouts/SiteLayout.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import '../tools/fft/style.css';
 import { NS, SPEEDS } from '../tools/fft/params';
 import { SIGS } from '../tools/fft/signals';
 import Theory from '../tools/fft/Theory.astro';
-
-const name = 'FFT';
-/* 同じカテゴリの後ろに、ほかのカテゴリのツールを並べる */
 ---
-<SiteLayout title={name} tool={{ id: 'fft', name }}>
-  <PageTitle title={name}><i>N</i> 点の DFT を半分の DFT 2 つに分けることを繰り返す、基数 2 の FFT です。バタフライ図の上を値が流れる様子を、時間間引きと周波数間引きで見られます。</PageTitle>
+<ToolLayout id="fft">
+  <Fragment slot="desc"><i>N</i> 点の DFT を半分の DFT 2 つに分けることを繰り返す、基数 2 の FFT です。バタフライ図の上を値が流れる様子を、時間間引きと周波数間引きで見られます。</Fragment>
 
   <div class="tgrid">
     <Panel hid="hd-fig" title="バタフライ図" class="a-fig" fixed>
@@ -96,8 +91,9 @@ const name = 'FFT';
     </Collapsible>
   </div>
 
-  <RelatedTools current="fft" />
-  <script>
-    import '../tools/fft/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/fft/client';
+    </script>
+  </Fragment>
+</ToolLayout>

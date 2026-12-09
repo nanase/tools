@@ -3,15 +3,13 @@ import ChoiceRow from '@components/ChoiceRow.astro';
 import Collapsible from '@components/Collapsible.astro';
 import LedToggle from '@components/LedToggle.astro';
 import More from '@components/More.astro';
-import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
-import RelatedTools from '@components/RelatedTools.astro';
 import Scope from '@components/Scope.astro';
 import Seg from '@components/Seg.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import type { ParamDef } from '@lib/ui/param-def';
 import { gridSvg } from '@lib/ui/scope';
-import SiteLayout from '../layouts/SiteLayout.astro';
 import '../tools/pendulum/style.css';
 import {
   CPRS,
@@ -29,8 +27,6 @@ import {
 } from '../tools/pendulum/params';
 import Theory from '../tools/pendulum/Theory.astro';
 
-const name = '倒立振子';
-/* 同じカテゴリの後ろに、ほかのカテゴリのツールを並べる */
 /** 定義の一覧から、キーの順に行を取り出す */
 const pick = (L: readonly ParamDef[], ks: readonly string[]) =>
   ks.map((k) => {
@@ -39,8 +35,8 @@ const pick = (L: readonly ParamDef[], ks: readonly string[]) =>
     return d;
   });
 ---
-<SiteLayout title={name} tool={{ id: 'pendulum', name }} note="振子と台車を剛体とし、モータの巻線のインダクタンスと歯車のがたを無視した模型による参考値です。">
-  <PageTitle title={name}>レールの上を動く台車に立てた振子（倒立振子）を、PID・極配置・LQR のいずれかの制御で倒れないように支えるシミュレーションです。真下に垂れた振子はエネルギー法で振り上げてから立てます。振子や台車を押すこともできます。</PageTitle>
+<ToolLayout id="pendulum" note="振子と台車を剛体とし、モータの巻線のインダクタンスと歯車のがたを無視した模型による参考値です。">
+  <Fragment slot="desc">レールの上を動く台車に立てた振子（倒立振子）を、PID・極配置・LQR のいずれかの制御で倒れないように支えるシミュレーションです。真下に垂れた振子はエネルギー法で振り上げてから立てます。振子や台車を押すこともできます。</Fragment>
   <div class="mini" data-mini="op" aria-hidden="true"><span><i>t</i><sub>s</sub><b id="mts"></b></span><span><i>t</i><sub>up</sub><b id="mtu"></b></span><span>|<i>F</i>|<sub>max</sub><b id="mfm"></b></span></div>
 
   <div class="tgrid">
@@ -158,8 +154,9 @@ const pick = (L: readonly ParamDef[], ks: readonly string[]) =>
     </Collapsible>
   </div>
 
-  <RelatedTools current="pendulum" />
-  <script>
-    import '../tools/pendulum/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/pendulum/client';
+    </script>
+  </Fragment>
+</ToolLayout>

@@ -3,12 +3,10 @@ import ChoiceRow from '@components/ChoiceRow.astro';
 import Collapsible from '@components/Collapsible.astro';
 import LedToggle from '@components/LedToggle.astro';
 import More from '@components/More.astro';
-import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
-import RelatedTools from '@components/RelatedTools.astro';
 import Seg from '@components/Seg.astro';
-import SiteLayout from '../layouts/SiteLayout.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import { DRY } from '../tools/reverb/dry';
 import { HEIGHTS, MODES, ROOM, VOL, ZOOMS } from '../tools/reverb/params';
 import { BANDS, FACE_NAMES, FACES, MATERIALS, PRESETS, presetOf } from '../tools/reverb/room';
@@ -16,7 +14,6 @@ import '../tools/reverb/style.css';
 import Theory from '../tools/reverb/Theory.astro';
 import { roomAspect } from '../tools/reverb/view';
 
-const name = '残響';
 /* 畳み込み・ドップラー効果・雷鳴を先に、続けて同じカテゴリ、ほかのカテゴリのツール */
 const R0 = presetOf('class').room;
 const hz = (f: number) => (f >= 1000 ? `${f / 1000}k` : `${f}`);
@@ -26,8 +23,8 @@ const DRYS = [
   ['file', 'ファイル…', '音のファイル（送信なし）'] as const,
 ];
 ---
-<SiteLayout title={name} tool={{ id: 'reverb', name }} note="面が鏡のように反射する直方体の部屋の模型による参考値です。">
-  <PageTitle title={name}>鏡像法で部屋の反射を求め、響きを図と音で確かめます。</PageTitle>
+<ToolLayout id="reverb" note="面が鏡のように反射する直方体の部屋の模型による参考値です。">
+  <Fragment slot="desc">鏡像法で部屋の反射を求め、響きを図と音で確かめます。</Fragment>
   <div class="mini" data-mini="op" aria-hidden="true"><span>RT60<b id="mt">—</b></span><span>C80<b id="mc">—</b></span><span>ECHO<b id="me">—</b></span></div>
 
   <div class="tgrid">
@@ -120,8 +117,9 @@ const DRYS = [
     </Collapsible>
   </div>
 
-  <RelatedTools current="reverb" />
-  <script>
-    import '../tools/reverb/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/reverb/client';
+    </script>
+  </Fragment>
+</ToolLayout>

@@ -2,22 +2,19 @@
 import ChoiceRow from '@components/ChoiceRow.astro';
 import Collapsible from '@components/Collapsible.astro';
 import LedToggle from '@components/LedToggle.astro';
-import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
-import RelatedTools from '@components/RelatedTools.astro';
 import Row from '@components/Row.astro';
 import Seg from '@components/Seg.astro';
 import StepTransport from '@components/StepTransport.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import { SHAPES, shapeAt } from '@lib/algo/bar-shapes';
 import { bigO } from '@lib/ui/big-o';
-import SiteLayout from '../layouts/SiteLayout.astro';
 import '../tools/list-queue-stack/style.css';
 import { DEFS, KEYS, rng } from '../tools/list-queue-stack/model';
 import { SIZE, SPEED, VOL } from '../tools/list-queue-stack/params';
 import Theory from '../tools/list-queue-stack/Theory.astro';
 
-const name = 'リスト・キュー・スタック';
 const RULE_IN = [
   ['left', '先頭'],
   ['right', '末尾'],
@@ -40,8 +37,8 @@ const shapeSvg = (k: (typeof SHAPES)[number][0]): string => {
 const BARS = SHAPES.map(([k, t]) => ({ k, t, svg: shapeSvg(k) }));
 const short = (s: string) => s.replace(/（.*）/, '');
 ---
-<SiteLayout title={name} tool={{ id: 'list-queue-stack', name }}>
-  <PageTitle title={name}>データ構造ごとの順序と計算量をバーの動きで比べます。</PageTitle>
+<ToolLayout id="list-queue-stack">
+  <Fragment slot="desc">データ構造ごとの順序と計算量をバーの動きで比べます。</Fragment>
 
   <div class="tgrid" id="ls" data-mode="one">
     <Panel hid="hd-fig" title="スタック" class="a-fig" fixed>
@@ -159,8 +156,9 @@ const short = (s: string) => s.replace(/（.*）/, '');
     </Collapsible>
   </div>
 
-  <RelatedTools current="list-queue-stack" />
-  <script>
-    import '../tools/list-queue-stack/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/list-queue-stack/client';
+    </script>
+  </Fragment>
+</ToolLayout>

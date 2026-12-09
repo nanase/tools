@@ -1,8 +1,8 @@
 /*
- * 全ページ共通のスタイル（SiteLayout が読み込む）。
+ * 全ページ共通のスタイル（SiteLayout と ToolLayout が読み込む）。
  * 2 つ以上のツールで使うものだけをここに置く。1 つのツールだけで使うもの（枠の並び、
  * ツール固有の部品、共通部品の上書き）は src/tools/<id>/style.css に書き、
- * ページ（src/pages/<id>.astro）の frontmatter で SiteLayout の import の後に import する。
+ * ページ（src/pages/<id>.astro）の frontmatter で ToolLayout の import の後に import する。
  * 例: src/tools/timer555/style.css・src/pages/timer555.astro
  */
 

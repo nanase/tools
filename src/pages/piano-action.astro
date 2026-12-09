@@ -2,18 +2,15 @@
 import Collapsible from '@components/Collapsible.astro';
 import LedToggle from '@components/LedToggle.astro';
 import OctaveKeyboard from '@components/OctaveKeyboard.astro';
-import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
-import RelatedTools from '@components/RelatedTools.astro';
 import Seg from '@components/Seg.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import { outVol } from '@lib/music/play-params';
-import SiteLayout from '../layouts/SiteLayout.astro';
 import '../tools/piano-action/style.css';
 import { KEY_SPEEDS, REGS, SPEEDS, TOUCHES, VOL0 } from '../tools/piano-action/params';
 import Theory from '../tools/piano-action/Theory.astro';
 
-const name = 'ピアノのアクション';
 /* 打弦で鳴らすピアノを先に、続けて同じカテゴリ、ほかのカテゴリのツール */
 const LEGEND = [
   ['key', '鍵'],
@@ -24,8 +21,8 @@ const LEGEND = [
   ['damper', 'ダンパー'],
 ] as const;
 ---
-<SiteLayout title={name} tool={{ id: 'piano-action', name }} note="動きは Hirschkorn (2004) の多体モデルによる計算で、ダンパーは仮の形です。">
-  <PageTitle title={name}>鍵盤を押すと、グランドピアノの鍵からハンマーまでの機構（アクション）がその場で動きます。弾いた動きは段階ごとにスローで見直せます。</PageTitle>
+<ToolLayout id="piano-action" note="動きは Hirschkorn (2004) の多体モデルによる計算で、ダンパーは仮の形です。">
+  <Fragment slot="desc">鍵盤を押すと、グランドピアノの鍵からハンマーまでの機構（アクション）がその場で動きます。弾いた動きは段階ごとにスローで見直せます。</Fragment>
 
   <div class="tgrid">
     <Panel hid="hd-act" title="アクション" class="a-act" fixed>
@@ -113,8 +110,9 @@ const LEGEND = [
     </Collapsible>
   </div>
 
-  <RelatedTools current="piano-action" />
-  <script>
-    import '../tools/piano-action/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/piano-action/client';
+    </script>
+  </Fragment>
+</ToolLayout>

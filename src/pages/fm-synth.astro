@@ -6,18 +6,16 @@ import MidiFileParts from '@components/MidiFileParts.astro';
 import MidiPanel from '@components/MidiPanel.astro';
 import More from '@components/More.astro';
 import OctaveKeyboard from '@components/OctaveKeyboard.astro';
-import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
 import ReadBar from '@components/ReadBar.astro';
-import RelatedTools from '@components/RelatedTools.astro';
 import Row from '@components/Row.astro';
 import Seg from '@components/Seg.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import Transport from '@components/Transport.astro';
 import TransportState from '@components/TransportState.astro';
 import { TEMPO } from '@lib/music/play-params';
 import { gridSvg } from '@lib/ui/scope';
-import SiteLayout from '../layouts/SiteLayout.astro';
 import '../tools/fm-synth/style.css';
 import { ALGS, FB_LABEL, isCarrier } from '@lib/acoustics/fm/synth';
 import Credits from '../tools/fm-synth/Credits.astro';
@@ -28,8 +26,6 @@ import { PRESETS } from '../tools/fm-synth/presets';
 import { PIECES } from '../tools/fm-synth/score';
 import Theory from '../tools/fm-synth/Theory.astro';
 
-const name = 'FM音源';
-/* 同じカテゴリの後ろに、ほかのカテゴリのツールを並べる */
 /** 初期の出力の大きさ（結線図の線の太さと塗り） */
 const A0 = [0, 1, 2, 3].map((k) => (isCarrier(ALG0, k) ? 10 ** (L0[k] / 20) : I0[k]));
 const chain = (a: number) =>
@@ -37,8 +33,8 @@ const chain = (a: number) =>
     ? `${ALGS[a].e.map(([j, k]) => `${j + 1}→${k + 1}`).join('、')}、出力 ${ALGS[a].c.map((k) => k + 1).join('・')}`
     : '変調なし、すべて出力';
 ---
-<SiteLayout title={name} tool={{ id: 'fm-synth', name }} note="LFO のない簡略化したモデルの音です。">
-  <PageTitle title={name}>ヤマハの FM 音源 IC（OPN 系）のように、4 つのオペレータを 8 通りのアルゴリズムでつないで音を作ります。オペレータの波形・周波数比・変調指数を変えると、波形とスペクトルがすぐに変わります。鍵盤を押すと、エンベロープを掛けた音で聞けます。作った音色で曲や MIDI ファイルも演奏できます。</PageTitle>
+<ToolLayout id="fm-synth" note="LFO のない簡略化したモデルの音です。">
+  <Fragment slot="desc">ヤマハの FM 音源 IC（OPN 系）のように、4 つのオペレータを 8 通りのアルゴリズムでつないで音を作ります。オペレータの波形・周波数比・変調指数を変えると、波形とスペクトルがすぐに変わります。鍵盤を押すと、エンベロープを掛けた音で聞けます。作った音色で曲や MIDI ファイルも演奏できます。</Fragment>
 
   <div class="tgrid">
     <div class="col c1">
@@ -176,8 +172,9 @@ const chain = (a: number) =>
     </Collapsible>
   </div>
 
-  <RelatedTools current="fm-synth" />
-  <script>
-    import '../tools/fm-synth/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/fm-synth/client';
+    </script>
+  </Fragment>
+</ToolLayout>

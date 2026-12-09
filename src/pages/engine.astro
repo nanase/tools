@@ -3,24 +3,19 @@ import ChoiceRow from '@components/ChoiceRow.astro';
 import Collapsible from '@components/Collapsible.astro';
 import LedToggle from '@components/LedToggle.astro';
 import More from '@components/More.astro';
-import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
 import ReadBar from '@components/ReadBar.astro';
-import RelatedTools from '@components/RelatedTools.astro';
 import Seg from '@components/Seg.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import { gridSvg } from '@lib/ui/scope';
-import SiteLayout from '../layouts/SiteLayout.astro';
 import '../tools/engine/style.css';
 import Credits from '../tools/engine/Credits.astro';
 import { CUT, IDLE, MASS, MECH, PRANGE, SLOPE, SLOW, SPEED, VOL } from '../tools/engine/params';
 import Theory from '../tools/engine/Theory.astro';
-
-const name = 'エンジン';
-/* 同じカテゴリの後ろに、ほかのカテゴリのツールを並べる */
 ---
-<SiteLayout title={name} tool={{ id: 'engine', name }} note="音と計算結果は公表諸元と録音に合わせた簡略な物理モデルによるものです。">
-  <PageTitle title={name}>シリンダーの中の燃焼と、吸気・排気の管を行き来する圧力の波、マフラーの消音を計算して、空冷 4 ストローク単気筒エンジンの音を作ります。寸法は Honda CT125（JA65・JA55）の公表諸元をもとにし、公表されていない吸排気とマフラーの寸法は録音に合わせました。スロットルを開けると、回転・トルク・出力・排気音がすぐに変わります。4 段の変速で走らせ、坂やブレーキも試せます。</PageTitle>
+<ToolLayout id="engine" note="音と計算結果は公表諸元と録音に合わせた簡略な物理モデルによるものです。">
+  <Fragment slot="desc">シリンダーの中の燃焼と、吸気・排気の管を行き来する圧力の波、マフラーの消音を計算して、空冷 4 ストローク単気筒エンジンの音を作ります。寸法は Honda CT125（JA65・JA55）の公表諸元をもとにし、公表されていない吸排気とマフラーの寸法は録音に合わせました。スロットルを開けると、回転・トルク・出力・排気音がすぐに変わります。4 段の変速で走らせ、坂やブレーキも試せます。</Fragment>
   <div class="mini" data-mini="op" aria-hidden="true"><span><i>N</i><b id="mN"></b></span><span><i>T</i><b id="mT"></b></span><span><i>P</i><b id="mP"></b></span><span><i>V</i><b id="mV"></b></span></div>
 
   <div class="tgrid">
@@ -199,8 +194,9 @@ const name = 'エンジン';
     </Collapsible>
   </div>
 
-  <RelatedTools current="engine" />
-  <script>
-    import '../tools/engine/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/engine/client';
+    </script>
+  </Fragment>
+</ToolLayout>

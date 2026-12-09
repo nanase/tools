@@ -4,13 +4,11 @@ import ChoiceRow from '@components/ChoiceRow.astro';
 import Collapsible from '@components/Collapsible.astro';
 import FilePick from '@components/FilePick.astro';
 import LedToggle from '@components/LedToggle.astro';
-import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
-import RelatedTools from '@components/RelatedTools.astro';
 import Row from '@components/Row.astro';
 import Seg from '@components/Seg.astro';
-import SiteLayout from '../layouts/SiteLayout.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import '../styles/how.css';
 import '../styles/pcm.css';
 import '../tools/adpcm/style.css';
@@ -19,13 +17,12 @@ import { STEPS } from '../tools/adpcm/story';
 import Theory from '../tools/adpcm/Theory.astro';
 import { SOURCES } from '../tools/pcm/sources';
 
-const name = 'ADPCM';
 const P = Object.fromEntries(PARAMS.map((d) => [d.k, d]));
 const playIcon =
   '<svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.2l7.6 4.8L3 10.8z"/></svg><svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.8" height="9"/><rect x="7.2" y="1.5" width="2.8" height="9"/></svg>';
 ---
-<SiteLayout title={name} tool={{ id: 'adpcm', name }} note="音声はこの端末の中だけで処理し、送信しません。">
-  <PageTitle title={name}>予測と適応で音がどう変わるかを PCM と聴き比べます。</PageTitle>
+<ToolLayout id="adpcm" note="音声はこの端末の中だけで処理し、送信しません。">
+  <Fragment slot="desc">予測と適応で音がどう変わるかを PCM と聴き比べます。</Fragment>
 
   <div class="tgrid" id="adpcm">
     <div class="pcm-main">
@@ -116,8 +113,9 @@ const playIcon =
     </Collapsible>
   </div>
 
-  <RelatedTools current="adpcm" />
-  <script>
-    import '../tools/adpcm/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/adpcm/client';
+    </script>
+  </Fragment>
+</ToolLayout>

@@ -1,13 +1,11 @@
 ---
 import Collapsible from '@components/Collapsible.astro';
 import More from '@components/More.astro';
-import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
-import RelatedTools from '@components/RelatedTools.astro';
 import Row from '@components/Row.astro';
 import Seg from '@components/Seg.astro';
-import SiteLayout from '../layouts/SiteLayout.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import '../styles/how.css';
 import '../tools/clustering/style.css';
 import { DATA, makeData } from '../tools/clustering/data';
@@ -15,7 +13,6 @@ import { FAMILIES, METHODS } from '../tools/clustering/methods';
 import { METHOD_PARAMS, OUTLIER, SIZE } from '../tools/clustering/params';
 import Theory from '../tools/clustering/Theory.astro';
 
-const name = 'クラスタリング';
 /** データの選択肢の小さな絵 */
 const dataSvg = (id: (typeof DATA)[number]['id']): string => {
   const d = makeData(id, 150, 1);
@@ -48,8 +45,8 @@ const CHOICES = [
   },
 ];
 ---
-<SiteLayout title={name} tool={{ id: 'clustering', name }}>
-  <PageTitle title={name}>2 次元の点を手法ごとにまとまりへ分けます。手法とデータを並べて比べられます。</PageTitle>
+<ToolLayout id="clustering">
+  <Fragment slot="desc">2 次元の点を手法ごとにまとまりへ分けます。手法とデータを並べて比べられます。</Fragment>
 
   <div class="tgrid" id="cl" data-mode="one">
     <Panel hid="hd-fig" title="k-means" class="a-fig" fixed>
@@ -170,8 +167,9 @@ const CHOICES = [
     </Collapsible>
   </div>
 
-  <RelatedTools current="clustering" />
-  <script>
-    import '../tools/clustering/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/clustering/client';
+    </script>
+  </Fragment>
+</ToolLayout>

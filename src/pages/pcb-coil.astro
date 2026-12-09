@@ -1,13 +1,11 @@
 ---
 import ChoiceRow from '@components/ChoiceRow.astro';
 import Collapsible from '@components/Collapsible.astro';
-import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
 import ReadBar from '@components/ReadBar.astro';
-import RelatedTools from '@components/RelatedTools.astro';
 import Seg from '@components/Seg.astro';
-import SiteLayout from '../layouts/SiteLayout.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import '../tools/pcb-coil/style.css';
 import { gridSvg } from '@lib/ui/scope';
 import { SHAPES } from '../tools/pcb-coil/coil';
@@ -16,12 +14,11 @@ import { FIND_PARAMS, PARAMS, shapeSub } from '../tools/pcb-coil/params';
 import { frGrid } from '../tools/pcb-coil/plot';
 import Theory from '../tools/pcb-coil/Theory.astro';
 
-const name = 'PCBコイル';
 const row = (ks: string[]) => PARAMS.filter((d) => ks.includes(d.k));
 /* 同じ電子回路の公開中のツール、続いて信号・フィルタに近いもの */
 ---
-<SiteLayout title={name} tool={{ id: 'pcb-coil', name }} note="計算結果は近似式による参考値です。">
-  <PageTitle title={name}>プリント基板の銅箔で作る渦巻き状のコイル（スパイラルコイル）について、形と寸法からインダクタンス・抵抗・Q を求め、指定の周波数で共振させるコンデンサの値を出します。NFC や RFID のアンテナの設計に使えます。</PageTitle>
+<ToolLayout id="pcb-coil" note="計算結果は近似式による参考値です。">
+  <Fragment slot="desc">プリント基板の銅箔で作る渦巻き状のコイル（スパイラルコイル）について、形と寸法からインダクタンス・抵抗・Q を求め、指定の周波数で共振させるコンデンサの値を出します。NFC や RFID のアンテナの設計に使えます。</Fragment>
   <div class="mini" data-mini="op" aria-hidden="true"><span><i>L</i><b id="mL"></b></span><span><i>Q</i><b id="mQ"></b></span><span><i>C</i><b id="mC"></b></span></div>
 
   <div class="tgrid">
@@ -127,8 +124,9 @@ const row = (ks: string[]) => PARAMS.filter((d) => ks.includes(d.k));
     </Collapsible>
   </div>
 
-  <RelatedTools current="pcb-coil" />
-  <script>
-    import '../tools/pcb-coil/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/pcb-coil/client';
+    </script>
+  </Fragment>
+</ToolLayout>

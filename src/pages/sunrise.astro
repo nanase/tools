@@ -5,22 +5,18 @@ import Collapsible from '@components/Collapsible.astro';
 import DatePicker from '@components/DatePicker.astro';
 import LedToggle from '@components/LedToggle.astro';
 import More from '@components/More.astro';
-import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import PlanetSite from '@components/PlanetSite.astro';
-import RelatedTools from '@components/RelatedTools.astro';
-import SiteLayout from '../layouts/SiteLayout.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import '@lib/planet/planet.css';
 import '../tools/sunrise/style.css';
 import { LANDC, rgb } from '../tools/sunrise/map';
 import { DSTS, SPEEDS, STEPS, ZONES } from '../tools/sunrise/params';
 import { BANDS } from '../tools/sunrise/sun';
 import Theory from '../tools/sunrise/Theory.astro';
-
-const name = '日の出と日の入り';
 ---
-<SiteLayout title={name} tool={{ id: 'sunrise', name }} note="陸地: Natural Earth（パブリックドメイン） · 時間帯の境界: timezone-boundary-builder（© OpenStreetMap contributors, ODbL）を tz-lookup（CC0）で引く">
-  <PageTitle title={name}>世界の昼と夜、選んだ地点の太陽の道すじを描きます。</PageTitle>
+<ToolLayout id="sunrise" note="陸地: Natural Earth（パブリックドメイン） · 時間帯の境界: timezone-boundary-builder（© OpenStreetMap contributors, ODbL）を tz-lookup（CC0）で引く">
+  <Fragment slot="desc">世界の昼と夜、選んだ地点の太陽の道すじを描きます。</Fragment>
 
   <div class="tgrid">
 
@@ -94,8 +90,9 @@ const name = '日の出と日の入り';
     </div>
   </div>
 
-  <RelatedTools current="sunrise" />
-  <script>
-    import '../tools/sunrise/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/sunrise/client';
+    </script>
+  </Fragment>
+</ToolLayout>

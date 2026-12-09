@@ -3,14 +3,11 @@ import ChoiceRow from '@components/ChoiceRow.astro';
 import Collapsible from '@components/Collapsible.astro';
 import LedToggle from '@components/LedToggle.astro';
 import More from '@components/More.astro';
-import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
 import ReadBar from '@components/ReadBar.astro';
-import RelatedTools from '@components/RelatedTools.astro';
 import Seg from '@components/Seg.astro';
-import Toast from '@components/Toast.astro';
-import SiteLayout from '../layouts/SiteLayout.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import '../tools/iir/style.css';
 import { gridSvg } from '@lib/ui/scope';
 import { lvGrid } from '../tools/biquad/plot';
@@ -19,7 +16,6 @@ import { PZ, TH, TR } from '../tools/iir/plot';
 import Theory from '../tools/iir/Theory.astro';
 import { EQ_SOS } from '../tools/iir/theory';
 
-const name = 'IIR フィルタ';
 const def = (k: string) => {
   const d = PARAMS.find((x) => x.k === k);
   if (!d) throw new Error(k);
@@ -27,12 +23,11 @@ const def = (k: string) => {
     ? { ...d, ...edgeLabel(k as (typeof EDGES)[number], 'butter', 'lp', 'order') }
     : d;
 };
-/* 同じカテゴリのツールを先に、続けて公開中のほかのツールを並べる */
 const pzSvg = (id: string, label: string) =>
   `<svg viewBox="-46 -16 ${PZ + 76} ${PZ + 40}" id="${id}-svg" role="img" aria-label="${label}"><defs><clipPath id="${id}-clip"><rect x="-8" y="-8" width="${PZ + 16}" height="${PZ + 16}"/></clipPath></defs><g id="${id}-g"></g><g id="${id}-m" clip-path="url(#${id}-clip)"></g></svg>`;
 ---
-<SiteLayout title={name} tool={{ id: 'iir', name }} note="係数と特性は倍精度の数値計算による参考値で、試聴の音は再生装置のサンプリング周波数で設計し直したものです。">
-  <PageTitle title={name}>バターワース・チェビシェフ I・チェビシェフ II・楕円・ベッセルのアナログ原型から、周波数変換と双一次変換で IIR フィルタ（LPF・HPF・BPF・BSF）を設計します。次数を指定するか、通過域と阻止域の仕様を満たす最小の次数を求め、周波数特性・極と零点・時間応答と、双2次の縦続（SOS）と直接形の係数を出します。ホワイトノイズに掛けた音も聞けます。</PageTitle>
+<ToolLayout id="iir" note="係数と特性は倍精度の数値計算による参考値で、試聴の音は再生装置のサンプリング周波数で設計し直したものです。" toast>
+  <Fragment slot="desc">バターワース・チェビシェフ I・チェビシェフ II・楕円・ベッセルのアナログ原型から、周波数変換と双一次変換で IIR フィルタ（LPF・HPF・BPF・BSF）を設計します。次数を指定するか、通過域と阻止域の仕様を満たす最小の次数を求め、周波数特性・極と零点・時間応答と、双2次の縦続（SOS）と直接形の係数を出します。ホワイトノイズに掛けた音も聞けます。</Fragment>
   <div class="mini" data-mini="op" aria-hidden="true"><span id="mt"></span><span><i>N</i><b id="mN"></b></span><span><i>f</i><sub>−3dB</sub><b id="mf3"></b></span><span id="mxs"><i>A</i><sub>s</sub><b id="mas"></b></span></div>
 
   <div class="tgrid">
@@ -183,9 +178,9 @@ const pzSvg = (id: string, label: string) =>
     </Collapsible>
   </div>
 
-  <RelatedTools current="iir" />
-  <Toast />
-  <script>
-    import '../tools/iir/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/iir/client';
+    </script>
+  </Fragment>
+</ToolLayout>

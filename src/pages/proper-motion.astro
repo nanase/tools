@@ -3,15 +3,12 @@ import Busy from '@components/Busy.astro';
 import Collapsible from '@components/Collapsible.astro';
 import FsButton from '@components/FsButton.astro';
 import HowSteps from '@components/HowSteps.astro';
-import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
-import RelatedTools from '@components/RelatedTools.astro';
-import SiteLayout from '../layouts/SiteLayout.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import '../tools/proper-motion/style.css';
 import { STEPS } from '../tools/proper-motion/steps';
 import Theory from '../tools/proper-motion/Theory.astro';
 
-const name = '固有運動';
 const OPTS = [
   ['lines', '星座線', true],
   ['ghost', '今の形', true],
@@ -35,8 +32,8 @@ const SPEEDS = [
   [20000, '2 万年/秒'],
 ] as const;
 ---
-<SiteLayout title={name} tool={{ id: 'proper-motion', name }} note="星: HYG Database v3.8（David Nash、CC BY-SA 4.0）· 星座線と星座名: d3-celestial（Olaf Frohn、BSD 3-Clause）· 天の北極: Vondrák, Capitaine & Wallace (2011) の長期歳差 · 天の川は HYG の星の数から作った目安です。">
-  <PageTitle title={name}>星はそれぞれ違う向きと速さで動いていて、数万年たつと星座の形が崩れます。10 万年前から 10 万年後まで、星図を動かしながら見られます。</PageTitle>
+<ToolLayout id="proper-motion" note="星: HYG Database v3.8（David Nash、CC BY-SA 4.0）· 星座線と星座名: d3-celestial（Olaf Frohn、BSD 3-Clause）· 天の北極: Vondrák, Capitaine & Wallace (2011) の長期歳差 · 天の川は HYG の星の数から作った目安です。">
+  <Fragment slot="desc">星はそれぞれ違う向きと速さで動いていて、数万年たつと星座の形が崩れます。10 万年前から 10 万年後まで、星図を動かしながら見られます。</Fragment>
 
   <div class="tgrid">
     <Panel hid="hd-sky" title="星図" class="a-sky" fixed>
@@ -82,8 +79,9 @@ const SPEEDS = [
     </Collapsible>
   </div>
 
-  <RelatedTools current="proper-motion" />
-  <script>
-    import '../tools/proper-motion/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/proper-motion/client';
+    </script>
+  </Fragment>
+</ToolLayout>

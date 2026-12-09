@@ -4,11 +4,9 @@ import ChoiceRow from '@components/ChoiceRow.astro';
 import Collapsible from '@components/Collapsible.astro';
 import HowSteps from '@components/HowSteps.astro';
 import LedToggle from '@components/LedToggle.astro';
-import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
-import RelatedTools from '@components/RelatedTools.astro';
-import SiteLayout from '../layouts/SiteLayout.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import '../tools/white-balance/style.css';
 import { WB_ICON } from '../tools/white-balance/icons';
 import { LP, TINT } from '../tools/white-balance/params';
@@ -17,11 +15,10 @@ import { STEPS } from '../tools/white-balance/steps';
 import Theory from '../tools/white-balance/Theory.astro';
 import { LIGHTS, WB_MENU } from '../tools/white-balance/wb';
 
-const name = 'ホワイトバランス';
 const lights = LIGHTS.map(([k, n]) => [k, n] as const);
 ---
-<SiteLayout title={name} tool={{ id: 'white-balance', name }} note="物の反射率と光のスペクトル、仮のカメラの感度から計算した写真です。">
-  <PageTitle title={name}>光の色に合わせて、写真の白を白に戻します。光とカメラの設定を変え、白い物の色の転び方を見ます。</PageTitle>
+<ToolLayout id="white-balance" note="物の反射率と光のスペクトル、仮のカメラの感度から計算した写真です。">
+  <Fragment slot="desc">光の色に合わせて、写真の白を白に戻します。光とカメラの設定を変え、白い物の色の転び方を見ます。</Fragment>
 
   <div class="tgrid">
     <Panel hid="hd-cam" title="カメラ" class="a-cam" fixed>
@@ -74,8 +71,9 @@ const lights = LIGHTS.map(([k, n]) => [k, n] as const);
     </Collapsible>
   </div>
 
-  <RelatedTools current="white-balance" />
-  <script>
-    import '../tools/white-balance/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/white-balance/client';
+    </script>
+  </Fragment>
+</ToolLayout>

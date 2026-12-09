@@ -2,19 +2,15 @@
 import Collapsible from '@components/Collapsible.astro';
 import HowSteps from '@components/HowSteps.astro';
 import LedToggle from '@components/LedToggle.astro';
-import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
-import RelatedTools from '@components/RelatedTools.astro';
 import Seg from '@components/Seg.astro';
-import SiteLayout from '../layouts/SiteLayout.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import '../tools/tide/style.css';
 import { STEPS } from '../tools/tide/how';
 import Theory from '../tools/tide/Theory.astro';
-
-const name = '潮の満ち引き';
 ---
-<SiteLayout title={name} tool={{ id: 'tide', name }} note="月と太陽の位置は Meeus の式と VSOP87、地球の写真は NASA Visible Earth（Blue Marble）、月の模様は NASA's Scientific Visualization Studio の CGI Moon Kit。">
-  <PageTitle title={name}>月と太陽が引く海の膨らみと、今日の潮を描きます。港の潮位は地形を入れない計算の値で、実際の港とは時刻も高さも違います。</PageTitle>
+<ToolLayout id="tide" note="月と太陽の位置は Meeus の式と VSOP87、地球の写真は NASA Visible Earth（Blue Marble）、月の模様は NASA's Scientific Visualization Studio の CGI Moon Kit。">
+  <Fragment slot="desc">月と太陽が引く海の膨らみと、今日の潮を描きます。港の潮位は地形を入れない計算の値で、実際の港とは時刻も高さも違います。</Fragment>
 
   <div class="tgrid" id="td">
     <Panel hid="hd-today" title="今日の潮">
@@ -70,8 +66,9 @@ const name = '潮の満ち引き';
     </Collapsible>
   </div>
 
-  <RelatedTools current="tide" />
-  <script>
-    import '../tools/tide/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/tide/client';
+    </script>
+  </Fragment>
+</ToolLayout>

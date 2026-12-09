@@ -2,21 +2,18 @@
 import Collapsible from '@components/Collapsible.astro';
 import LedToggle from '@components/LedToggle.astro';
 import More from '@components/More.astro';
-import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
-import RelatedTools from '@components/RelatedTools.astro';
 import Seg from '@components/Seg.astro';
 import SeriesSwitch from '@components/SeriesSwitch.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import { gridSvg } from '@lib/ui/scope';
-import SiteLayout from '../layouts/SiteLayout.astro';
 import '../tools/crystal-oscillator/style.css';
 import { CRYSTALS } from '../tools/crystal-oscillator/crystals';
 import { PARAMS, VIEW_PARAMS } from '../tools/crystal-oscillator/params';
 import { drawSchematic, PROBE_NAME, PROBES } from '../tools/crystal-oscillator/schematic';
 import Theory from '../tools/crystal-oscillator/Theory.astro';
 
-const name = '水晶発振回路';
 const groups = [...new Set(CRYSTALS.map((x) => x.grp))];
 const ROWS = 5;
 const playIcon =
@@ -32,8 +29,8 @@ const metrics =
   m('dl', '励振レベル', { sub: true }) +
   m('cl', '負荷容量 <i>C</i><sub>L</sub>', { sub: true });
 ---
-<SiteLayout title={name} tool={{ id: 'crystal-oscillator', name }}>
-  <PageTitle title={name}>インバータ 1 個と水晶で作るピアス型の発振回路です。水晶の種類と抵抗・コンデンサの値を変えると、発振するか、起動の速さ、各点の波形がすぐに変わります。</PageTitle>
+<ToolLayout id="crystal-oscillator">
+  <Fragment slot="desc">インバータ 1 個と水晶で作るピアス型の発振回路です。水晶の種類と抵抗・コンデンサの値を変えると、発振するか、起動の速さ、各点の波形がすぐに変わります。</Fragment>
 
   <div class="tgrid xo-grid">
     <div class="col">
@@ -134,8 +131,9 @@ const metrics =
     </Collapsible>
   </div>
 
-  <RelatedTools current="crystal-oscillator" />
-  <script>
-    import '../tools/crystal-oscillator/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/crystal-oscillator/client';
+    </script>
+  </Fragment>
+</ToolLayout>

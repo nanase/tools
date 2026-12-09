@@ -1,25 +1,20 @@
 ---
 import Collapsible from '@components/Collapsible.astro';
-import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
-import RelatedTools from '@components/RelatedTools.astro';
 import Row from '@components/Row.astro';
 import RowReset from '@components/RowReset.astro';
 import SeriesSwitch from '@components/SeriesSwitch.astro';
-import SiteLayout from '../layouts/SiteLayout.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import '../tools/colorcode/style.css';
 import { TC_KEYS, TOL_KEYS } from '@lib/num/colorcode';
 import { BAND_COUNTS, INIT } from '../tools/colorcode/model';
 import { R_DEF, STEP_SERIES, STEP_SERIES_INIT } from '../tools/colorcode/params';
 import Theory from '../tools/colorcode/Theory.astro';
 import { ccChip, figFrame } from '../tools/colorcode/view';
-
-const id = 'colorcode';
-const name = '抵抗カラーコード';
 ---
-<SiteLayout title={name} tool={{ id, name }} note="画面上の色は実物の抵抗器の色と異なって見えることがあります。">
-  <PageTitle title={name}>抵抗器の色帯（カラーコード）から抵抗値・許容差・温度係数を読み取ります。抵抗値を入れると、逆に色の並びを求めます。4 本帯・5 本帯・6 本帯に対応し、その値が E 系列のどれに載っているかも示します。</PageTitle>
+<ToolLayout id="colorcode" note="画面上の色は実物の抵抗器の色と異なって見えることがあります。">
+  <Fragment slot="desc">抵抗器の色帯（カラーコード）から抵抗値・許容差・温度係数を読み取ります。抵抗値を入れると、逆に色の並びを求めます。4 本帯・5 本帯・6 本帯に対応し、その値が E 系列のどれに載っているかも示します。</Fragment>
 
   <div class="tgrid">
     <div class="col">
@@ -78,8 +73,9 @@ const name = '抵抗カラーコード';
     </Collapsible>
   </div>
 
-  <RelatedTools current={id} />
-  <script>
-    import '../tools/colorcode/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/colorcode/client';
+    </script>
+  </Fragment>
+</ToolLayout>

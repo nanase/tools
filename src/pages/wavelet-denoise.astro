@@ -3,14 +3,12 @@ import ChoiceRow from '@components/ChoiceRow.astro';
 import Collapsible from '@components/Collapsible.astro';
 import FilePick from '@components/FilePick.astro';
 import LedToggle from '@components/LedToggle.astro';
-import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
 import ReadBar from '@components/ReadBar.astro';
-import RelatedTools from '@components/RelatedTools.astro';
 import Row from '@components/Row.astro';
 import Seg from '@components/Seg.astro';
-import SiteLayout from '../layouts/SiteLayout.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import '../styles/audio-input.css';
 import '../tools/wavelet-denoise/style.css';
 import { CLIPS } from '../tools/wavelet-denoise/clips';
@@ -18,8 +16,6 @@ import { NOISE, PARAMS, RULE, SHRINK, SIGMA, SPIN, WAV } from '../tools/wavelet-
 import { BASES } from '../tools/wavelet-denoise/run';
 import Theory from '../tools/wavelet-denoise/Theory.astro';
 
-const name = '雑音除去と圧縮';
-/* 同じカテゴリの後ろに、ほかのカテゴリのツールを並べる。原理のページは先頭に */
 const P = Object.fromEntries(PARAMS.map((d) => [d.k, d]));
 /** 聴き比べのキー: [番号, 名前（雑音除去・圧縮）, 色] */
 const KEYS = [
@@ -33,8 +29,8 @@ const SC = [
   { k: 'a', h: '除いた後' },
 ];
 ---
-<SiteLayout title={name} tool={{ id: 'wavelet-denoise', name }} note="音声はこの端末の中だけで処理し、送信しません。">
-  <PageTitle title={name}>ウェーブレットの係数を捨てた音を元の音と聴き比べます。</PageTitle>
+<ToolLayout id="wavelet-denoise" note="音声はこの端末の中だけで処理し、送信しません。">
+  <Fragment slot="desc">ウェーブレットの係数を捨てた音を元の音と聴き比べます。</Fragment>
   <div class="mini" data-mini="op" aria-hidden="true"><span>SN 比<b id="m-snr">—</b></span><span>残した<b id="m-kept">—</b></span><span id="m-xl">改善<b id="m-x">—</b></span></div>
 
   <div class="tgrid" id="wd" data-m="dn">
@@ -102,8 +98,9 @@ const SC = [
     </Collapsible>
   </div>
 
-  <RelatedTools current="wavelet-denoise" />
-  <script>
-    import '../tools/wavelet-denoise/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/wavelet-denoise/client';
+    </script>
+  </Fragment>
+</ToolLayout>

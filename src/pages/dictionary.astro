@@ -1,10 +1,8 @@
 ---
 import ChoiceRow from '@components/ChoiceRow.astro';
 import DsPage from '@components/DsPage.astro';
-import PageTitle from '@components/PageTitle.astro';
 import ParamRow from '@components/ParamRow.astro';
-import RelatedTools from '@components/RelatedTools.astro';
-import SiteLayout from '../layouts/SiteLayout.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import '../styles/ds.css';
 import '../tools/dictionary/style.css';
 import { DEFS, HASHES, SETS, STAGES } from '../tools/dictionary/model';
@@ -13,8 +11,8 @@ import Theory from '../tools/dictionary/Theory.astro';
 
 const name = 'ディクショナリ';
 ---
-<SiteLayout title={name} tool={{ id: 'dictionary', name }}>
-  <PageTitle title={name}>キーと値の組を入れておき、キーから値を引くデータ構造です。辞書・連想配列とも呼びます。多くはハッシュ関数でキーを表の番号に変え、その場所へ入れます。</PageTitle>
+<ToolLayout id="dictionary">
+  <Fragment slot="desc">キーと値の組を入れておき、キーから値を引くデータ構造です。辞書・連想配列とも呼びます。多くはハッシュ関数でキーを表の番号に変え、その場所へ入れます。</Fragment>
 
   <DsPage id="dc" title="チェイン法" label={name} defs={DEFS} current="chain" matAux="平均と最悪、n = キーの数" avgHead="n = 24 の平均" avgTitle="英単語 24 個で 8 通りのデータを試した 1 回の平均" speed={SPEED} vol={VOL}>
     <Fragment slot="legend">
@@ -58,8 +56,9 @@ const name = 'ディクショナリ';
     <Theory slot="theory" />
   </DsPage>
 
-  <RelatedTools current="dictionary" />
-  <script>
-    import '../tools/dictionary/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/dictionary/client';
+    </script>
+  </Fragment>
+</ToolLayout>

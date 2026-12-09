@@ -4,19 +4,16 @@ import Collapsible from '@components/Collapsible.astro';
 import FsButton from '@components/FsButton.astro';
 import HowSteps from '@components/HowSteps.astro';
 import LedToggle from '@components/LedToggle.astro';
-import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
-import RelatedTools from '@components/RelatedTools.astro';
 import Seg from '@components/Seg.astro';
-import SiteLayout from '../layouts/SiteLayout.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import '../tools/pendulum-clock/style.css';
 import { type EscType, rateOf, springF, TABLES, TYPES } from '../tools/pendulum-clock/model';
 import { VOL } from '../tools/pendulum-clock/params';
 import { PC_ROOMS } from '../tools/pendulum-clock/room';
 import Theory from '../tools/pendulum-clock/Theory.astro';
 
-const name = '振り子時計';
 const SPEEDS = [
   ['0.1', '1/10'],
   ['1', '実際の速さ'],
@@ -59,8 +56,8 @@ const WIND = [
   ['S', '時打ち'],
 ] as const;
 ---
-<SiteLayout title={name} tool={{ id: 'pendulum-clock', name }}>
-  <PageTitle title={name}>8 日巻きの置時計の中を、がんぎ車の歯と爪の当たりまで計算して動かします。ゼンマイは実際の時刻で緩みます。</PageTitle>
+<ToolLayout id="pendulum-clock">
+  <Fragment slot="desc">8 日巻きの置時計の中を、がんぎ車の歯と爪の当たりまで計算して動かします。ゼンマイは実際の時刻で緩みます。</Fragment>
 
   <div class="tgrid pc-g" id="pc">
     <Panel hid="hd-fig" title="機械" fixed class="pc-fig">
@@ -183,8 +180,9 @@ const WIND = [
     </Collapsible>
   </div>
 
-  <RelatedTools current="pendulum-clock" />
-  <script>
-    import '../tools/pendulum-clock/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/pendulum-clock/client';
+    </script>
+  </Fragment>
+</ToolLayout>

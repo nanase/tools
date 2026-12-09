@@ -1,25 +1,22 @@
 ---
 import Busy from '@components/Busy.astro';
 import Collapsible from '@components/Collapsible.astro';
-import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
-import RelatedTools from '@components/RelatedTools.astro';
 import Seg from '@components/Seg.astro';
-import SiteLayout from '../layouts/SiteLayout.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import '../tools/demosaic/style.css';
 import { CHART_H, CHART_W } from '../tools/demosaic/chart';
 import { PATTERNS } from '../tools/demosaic/demosaic';
 import { METHOD_L, SRCS, VIEWS } from '../tools/demosaic/params';
 import Theory from '../tools/demosaic/Theory.astro';
 
-const name = 'デモザイク';
 const OFFON = [
   ['off', '切'],
   ['on', '入'],
 ] as const;
 ---
-<SiteLayout title={name} tool={{ id: 'demosaic', name }} note={`画像は端末の中だけで処理して送信しません。${CHART_W} × ${CHART_H} 画素に縮めます。`}>
-  <PageTitle title={name}>ベイヤー配列で足りない 2 色を周りの画素から補う手法を 6 つ比べます。画像を押すとその画素の計算を下に出します。</PageTitle>
+<ToolLayout id="demosaic" note={`画像は端末の中だけで処理して送信しません。${CHART_W} × ${CHART_H} 画素に縮めます。`}>
+  <Fragment slot="desc">ベイヤー配列で足りない 2 色を周りの画素から補う手法を 6 つ比べます。画像を押すとその画素の計算を下に出します。</Fragment>
 
   <div class="tgrid">
     <Panel hid="hd-img" title="画像" class="a-img" fixed>
@@ -85,8 +82,9 @@ const OFFON = [
     </Collapsible>
   </div>
 
-  <RelatedTools current="demosaic" />
-  <script>
-    import '../tools/demosaic/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/demosaic/client';
+    </script>
+  </Fragment>
+</ToolLayout>

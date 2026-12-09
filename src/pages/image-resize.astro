@@ -3,18 +3,15 @@ import Busy from '@components/Busy.astro';
 import ChoiceRow from '@components/ChoiceRow.astro';
 import Collapsible from '@components/Collapsible.astro';
 import HowSteps from '@components/HowSteps.astro';
-import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
-import RelatedTools from '@components/RelatedTools.astro';
 import Seg from '@components/Seg.astro';
-import SiteLayout from '../layouts/SiteLayout.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import '../tools/image-resize/style.css';
 import { METHODS } from '../tools/image-resize/resample';
 import { SAMPLES } from '../tools/image-resize/samples';
 import { STEPS } from '../tools/image-resize/steps';
 import Theory from '../tools/image-resize/Theory.astro';
 
-const name = '画像の拡大縮小';
 const GROUPS = [
   { h: 'フィルタ', ms: METHODS.filter((m) => m.g === 'f') },
   { h: 'ドット絵向け', ms: METHODS.filter((m) => m.g === 'p') },
@@ -26,8 +23,8 @@ const TICKS = [1 / 8, 1 / 4, 1 / 2, 1, 2, 4, 8].map((t) => ({
 }));
 const ZOOMS = [1, 2, 4];
 ---
-<SiteLayout title={name} tool={{ id: 'image-resize', name }} note="画像は端末の中だけで処理して送信しません。長辺 1024 画素に縮めます。">
-  <PageTitle title={name}>拡大と縮小の結果を 11 の手法で見比べます。新しい画素の値を周りの画素からどう決めるかで、ジャギー・ぼけ・リンギング・モアレの出方が変わります。</PageTitle>
+<ToolLayout id="image-resize" note="画像は端末の中だけで処理して送信しません。長辺 1024 画素に縮めます。">
+  <Fragment slot="desc">拡大と縮小の結果を 11 の手法で見比べます。新しい画素の値を周りの画素からどう決めるかで、ジャギー・ぼけ・リンギング・モアレの出方が変わります。</Fragment>
 
   <div class="tgrid" id="rz" data-mode="one">
     <Panel hid="hd-fig" title="結果" class="a-fig" fixed>
@@ -109,8 +106,9 @@ const ZOOMS = [1, 2, 4];
     </Collapsible>
   </div>
 
-  <RelatedTools current="image-resize" />
-  <script>
-    import '../tools/image-resize/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/image-resize/client';
+    </script>
+  </Fragment>
+</ToolLayout>

@@ -2,17 +2,14 @@
 import ChoiceRow from '@components/ChoiceRow.astro';
 import Collapsible from '@components/Collapsible.astro';
 import FsButton from '@components/FsButton.astro';
-import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
-import RelatedTools from '@components/RelatedTools.astro';
 import Seg from '@components/Seg.astro';
-import SiteLayout from '../layouts/SiteLayout.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import '../styles/how.css';
 import '../tools/antialias/style.css';
 import { LONGEST, METHODS, NAME, steps } from '../tools/antialias/data';
 import Theory from '../tools/antialias/Theory.astro';
 
-const name = 'アンチエイリアス';
 const CHOICES = METHODS.map((m) => [m, NAME[m]] as const);
 /** 左右の手法。初めは左がなし、右が FXAA */
 const SETS = [
@@ -21,8 +18,8 @@ const SETS = [
 ];
 const first = steps('none', 4);
 ---
-<SiteLayout title={name} tool={{ id: 'antialias', name }}>
-  <PageTitle title={name}>縁のギザギザを消す 6 つの手法を見比べます。</PageTitle>
+<ToolLayout id="antialias">
+  <Fragment slot="desc">縁のギザギザを消す 6 つの手法を見比べます。</Fragment>
 
   <div class="tgrid" id="aa" data-mode="one">
     <Panel hid="hd-fl" title="映像" class="a-fl" fixed>
@@ -78,8 +75,9 @@ const first = steps('none', 4);
     </Collapsible>
   </div>
 
-  <RelatedTools current="antialias" />
-  <script>
-    import '../tools/antialias/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/antialias/client';
+    </script>
+  </Fragment>
+</ToolLayout>

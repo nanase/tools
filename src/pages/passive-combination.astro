@@ -2,22 +2,17 @@
 import ChoiceRow from '@components/ChoiceRow.astro';
 import Collapsible from '@components/Collapsible.astro';
 import More from '@components/More.astro';
-import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
-import RelatedTools from '@components/RelatedTools.astro';
 import Seg from '@components/Seg.astro';
-import SiteLayout from '../layouts/SiteLayout.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import '../tools/passive-combination/style.css';
 import ExcludeRow from '../tools/passive-combination/ExcludeRow.astro';
 import { NS, NUM_KEYS, numDef, SERIES_CHOICES, STOPS, TY, TYPES } from '../tools/passive-combination/params';
 import Theory from '../tools/passive-combination/Theory.astro';
-
-const id = 'passive-combination';
-const name = '受動素子の組み合わせ';
 ---
-<SiteLayout title={name} tool={{ id, name }} note="計算結果は理想素子モデルによる参考値です。">
-  <PageTitle title={name}>抵抗器・コンデンサ・インダクタを 2〜5 本つないで、目標の値に近い合成値になる組み合わせを E 系列の値から探します。直列と並列を入れ子にしたつなぎ方をすべて調べ、本数ごとに誤差の小さい順に並べます。</PageTitle>
+<ToolLayout id="passive-combination" note="計算結果は理想素子モデルによる参考値です。">
+  <Fragment slot="desc">抵抗器・コンデンサ・インダクタを 2〜5 本つないで、目標の値に近い合成値になる組み合わせを E 系列の値から探します。直列と並列を入れ子にしたつなぎ方をすべて調べ、本数ごとに誤差の小さい順に並べます。</Fragment>
 
   <div class="tgrid">
     <Panel hid="hd-in" title="入力" class="a-in">
@@ -54,8 +49,9 @@ const name = '受動素子の組み合わせ';
     </Collapsible>
   </div>
 
-  <RelatedTools current={id} />
-  <script>
-    import '../tools/passive-combination/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/passive-combination/client';
+    </script>
+  </Fragment>
+</ToolLayout>

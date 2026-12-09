@@ -3,11 +3,9 @@ import ChoiceRow from '@components/ChoiceRow.astro';
 import Collapsible from '@components/Collapsible.astro';
 import HowSteps from '@components/HowSteps.astro';
 import LedToggle from '@components/LedToggle.astro';
-import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
-import RelatedTools from '@components/RelatedTools.astro';
-import SiteLayout from '../layouts/SiteLayout.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import '../tools/cpu/style.css';
 import { figSvg } from '../tools/cpu/fig';
 import { HOW, OP_CARDS } from '../tools/cpu/how';
@@ -15,15 +13,14 @@ import { DEF_PROG, PROGS } from '../tools/cpu/model';
 import { VOL } from '../tools/cpu/params';
 import Theory from '../tools/cpu/Theory.astro';
 
-const name = '4 ビット CPU';
 const SPEEDS = [
   ['slow', 'ゆっくり'],
   ['mid', 'ふつう'],
   ['fast', '速い'],
 ] as const;
 ---
-<SiteLayout title={name} tool={{ id: 'cpu', name }}>
-  <PageTitle title={name}>命令を 8 種だけ持つ 4 ビットの CPU です。1 クロックごとに、値がブロックからバスを通って行き先へ移ります。ROM のビットを押すと、動かしたまま命令を書き換えられます。</PageTitle>
+<ToolLayout id="cpu">
+  <Fragment slot="desc">命令を 8 種だけ持つ 4 ビットの CPU です。1 クロックごとに、値がブロックからバスを通って行き先へ移ります。ROM のビットを押すと、動かしたまま命令を書き換えられます。</Fragment>
 
   <div class="tgrid cp-grid" id="cp">
     <Panel hid="hd-cpu" title="CPU" class="cp-a-cpu" fixed>
@@ -95,8 +92,9 @@ const SPEEDS = [
     </Collapsible>
   </div>
 
-  <RelatedTools current="cpu" />
-  <script>
-    import '../tools/cpu/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/cpu/client';
+    </script>
+  </Fragment>
+</ToolLayout>
