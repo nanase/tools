@@ -17,8 +17,16 @@ export interface LatestWorkerOptions<Reply> {
   onReply: (reply: Reply) => void;
   /** Worker を作った直後に呼ぶ。最初の依頼の前に、Worker へ渡しておく状態（画像など）を送る */
   onSpawn?: () => void;
-  /** Worker がエラーになり、メインスレッドへ切り替えた後に呼ぶ。計算中でなくなっている。新しく計算を頼み直すのはここ */
+  /**
+   * Worker がエラーになり、メインスレッドへ切り替えた後に呼ぶ。計算中でなくなっていて、待たせた依頼の印も消えている。
+   * 落ちた Worker の計算と待たせた依頼は、ここで最新の状態から 1 回頼み直して引き受ける
+   */
   onFail: () => void;
+  /**
+   * 依頼の途中で例外が起き、計算中と待たせた依頼の印を外した後に呼ぶ（例外はこの後、そのまま伝わる）。
+   * 計算中の表示など、計算が終わるときに戻すつもりだったものを、ここで戻す
+   */
+  onError?: () => void;
 }
 
 export interface LatestWorker {
@@ -31,7 +39,8 @@ export interface LatestWorker {
    * Worker を使えないときは local(依頼) を 16 ms 待ってから呼ぶ。
    * 計算が終わったら、呼び出し側が settle() か release() を呼ぶ。返事が何度かに分かれて 1 回の計算になるときは、
    * 最後の返事で呼ぶ。local の中で呼んでもよい。
-   * begin や local が例外を投げると、計算中のまま止まる
+   * begin・onSpawn・Worker への送信・local が例外を投げたら、計算中と待たせた依頼の印を外し、onError を呼んで、
+   * 例外をそのまま伝える。待たせた依頼は捨てるので、最新の状態の計算は次の依頼から始まる
    */
   request<J>(begin: () => J, local: (job: J) => void): void;
   /** 計算が終わった。計算中でなくし、待たせた依頼があれば true を返して印を消す */
@@ -47,16 +56,38 @@ export function latestWorker<Reply>(o: LatestWorkerOptions<Reply>): LatestWorker
   let noWorker = false;
   let busy = false;
   let pending = false;
+  /** 依頼ごとに進める番号。local の例外で、後から始まった計算の計算中を解かないために使う */
+  let seq = 0;
+
+  /** 計算を諦める。計算中と待たせた依頼の印を外し、ページへ知らせる */
+  function abort(): void {
+    busy = false;
+    pending = false;
+    o.onError?.();
+  }
+
+  /** 使うのをやめる Worker から、受け取りと後始末を外して止める */
+  function discard(w: Worker): void {
+    w.onmessage = null;
+    w.onerror = null;
+    w.terminate();
+  }
 
   function make(): Worker | null {
     try {
       const w = o.spawn();
-      w.onmessage = (e: MessageEvent<Reply>) => o.onReply(e.data);
+      /* 切り替えた後は、落ちた Worker からの遅れた返事を、切り替えた後の計算の返事と取り違えない */
+      w.onmessage = (e: MessageEvent<Reply>) => {
+        if (worker === w) o.onReply(e.data);
+      };
       w.onerror = (e) => {
         e.preventDefault();
+        if (worker !== w) return;
+        discard(w);
         worker = null;
         noWorker = true;
         busy = false;
+        pending = false;
         o.onFail();
       };
       return w;
@@ -76,13 +107,36 @@ export function latestWorker<Reply>(o: LatestWorkerOptions<Reply>): LatestWorker
         return;
       }
       busy = true;
-      const j = begin();
-      if (!worker && !noWorker) {
-        worker = make();
-        if (worker) o.onSpawn?.();
+      const mine = ++seq;
+      try {
+        const j = begin();
+        if (!worker && !noWorker) {
+          worker = make();
+          if (worker) {
+            try {
+              o.onSpawn?.();
+            } catch (err) {
+              /* 状態を渡せなかった Worker は使わない。次の依頼で作り直す */
+              discard(worker);
+              worker = null;
+              throw err;
+            }
+          }
+        }
+        if (worker) worker.postMessage(j);
+        else
+          setTimeout(() => {
+            try {
+              local(j);
+            } catch (err) {
+              if (seq === mine) abort();
+              throw err;
+            }
+          }, LOCAL_DELAY_MS);
+      } catch (err) {
+        abort();
+        throw err;
       }
-      if (worker) worker.postMessage(j);
-      else setTimeout(() => local(j), LOCAL_DELAY_MS);
     },
     settle() {
       busy = false;

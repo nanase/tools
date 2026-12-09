@@ -136,6 +136,7 @@ const lw = latestWorker<Reply>({
     if (img) sendImg(img);
   },
   onFail: () => request(),
+  onError: () => setBusy(false),
 });
 function sendImg(i: Img): void {
   if (!lw.alive) return;
