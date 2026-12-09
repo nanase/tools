@@ -4,6 +4,7 @@
  */
 
 import { fitContext, pixelRatio } from '@lib/gfx/canvas';
+import { fillCells, gridLines } from '@lib/gfx/pixel-cells';
 import { perfNow } from '@lib/num/clock';
 import type { Method, Overlay } from './data';
 import { fxaa, pat, renderSS, type Scene, SH, SW, scale, smaa, type TaaResult, taaMaker, toRGBA } from './methods';
@@ -256,24 +257,8 @@ export class AAView {
     this.rect = { x0, y0, nx, ny };
     const d = this.octx.getImageData(x0, y0, nx, ny).data;
     g.clearRect(0, 0, cw, ch);
-    for (let j = 0; j < ny; j++)
-      for (let i = 0; i < nx; i++) {
-        const k = (j * nx + i) * 4;
-        g.fillStyle = `rgb(${d[k]},${d[k + 1]},${d[k + 2]})`;
-        g.fillRect(i * cell, j * cell, cell + 0.5, cell + 0.5);
-      }
-    g.strokeStyle = 'rgb(0 0 0 / .55)';
-    g.lineWidth = 1;
-    g.beginPath();
-    for (let i = 0; i <= nx; i++) {
-      g.moveTo(i * cell + 0.5, 0);
-      g.lineTo(i * cell + 0.5, ny * cell);
-    }
-    for (let j = 0; j <= ny; j++) {
-      g.moveTo(0, j * cell + 0.5);
-      g.lineTo(nx * cell, j * cell + 0.5);
-    }
-    g.stroke();
+    fillCells(g, d, nx, ny, cell, { pad: 0.5 });
+    gridLines(g, nx, ny, cell, { style: 'rgb(0 0 0 / .55)', edges: true });
     /* 標本点 */
     const { m, st, r } = side,
       sc = this.sc,
