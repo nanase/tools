@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { TOOLS } from '../../src/data/tools';
 
@@ -6,9 +6,11 @@ import { TOOLS } from '../../src/data/tools';
 const SRC = new URL('../../src/', import.meta.url);
 const read = (p: string) => readFileSync(new URL(p, SRC), 'utf8');
 const walk = (dir: string, ext: RegExp): string[] =>
-  readdirSync(new URL(dir, SRC), { withFileTypes: true }).flatMap((d) =>
-    d.isDirectory() ? walk(`${dir}${d.name}/`, ext) : ext.test(d.name) ? [`${dir}${d.name}`] : [],
-  );
+  !existsSync(new URL(dir, SRC))
+    ? []
+    : readdirSync(new URL(dir, SRC), { withFileTypes: true }).flatMap((d) =>
+        d.isDirectory() ? walk(`${dir}${d.name}/`, ext) : ext.test(d.name) ? [`${dir}${d.name}`] : [],
+      );
 const page = (id: string) => read(`pages/${id}.astro`);
 /** ToolLayout の開きタグ（属性の {式} の中の > は飛ばす） */
 const layoutTag = (id: string) => /<ToolLayout\b(?:[^>{]|\{[^}]*\})*>/.exec(page(id))?.[0] ?? '';
@@ -35,7 +37,9 @@ describe('ツールのページの枠', () => {
 
   it('toast() を使うページだけが知らせの置き場を出す', () => {
     const uses = (id: string) => walk(`tools/${id}/`, /\.ts$/).some((f) => /from '@lib\/ui\/toast'/.test(read(f)));
-    const bad = TOOLS.filter((t) => uses(t.id) !== /\stoast\b(?!=)/.test(layoutTag(t.id))).map((t) => t.id);
+    const bad = TOOLS.filter((t) => uses(t.id) !== /\stoast(?:=\{true\})?(?=[\s/>])/.test(layoutTag(t.id))).map(
+      (t) => t.id,
+    );
     expect(bad).toEqual([]);
   });
 });
