@@ -3,6 +3,7 @@
  * 選んだホワイトバランスのゲインで現像して描く。光を変えたときだけ RAW を作り直し、設定を変えたときは現像だけする
  */
 
+import { pixelRatio } from '@lib/gfx/canvas';
 import { perfNow } from '@lib/num/clock';
 import { forget, store, stored } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
@@ -437,7 +438,7 @@ function gradCols(): string[] {
 let lastMarks: Mark[] = [];
 function drawStrip(marks: Mark[]): void {
   lastMarks = marks;
-  const dpr = Math.min(2, devicePixelRatio || 1),
+  const dpr = pixelRatio(2),
     w = strip.clientWidth,
     h = 78;
   if (!w) return;

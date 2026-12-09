@@ -2,6 +2,8 @@
  * 図: どのデータ構造も「入力 → 入れ物 → 出力」の 1 行で描き、入れ物だけが shape で変わる。
  * 新しいデータ構造の形は targets（バーの置き場所）と drawBox（入れ物）に足す
  */
+import { clearedFigure } from '@lib/algo/fig-canvas';
+import { pixelRatio } from '@lib/gfx/canvas';
 import { cssVars } from '@lib/ui/theme';
 import { type Frame, outSlot, type Trace, VM } from './model';
 
@@ -337,17 +339,8 @@ export function drawFig(cv: HTMLCanvasElement, cells: Cell[], o: DrawOpt): boole
   const box = cv.parentElement as HTMLElement,
     W = box.clientWidth || 700,
     H = figHeight(cells.length, W, o.cmp),
-    d = devicePixelRatio || 1;
-  if (cv.width !== Math.round(W * d) || cv.height !== Math.round(H * d)) {
-    cv.width = Math.round(W * d);
-    cv.height = Math.round(H * d);
-    cv.style.height = `${H}px`;
-  }
-  const g = cv.getContext('2d');
+    g = clearedFigure(cv, W, H, pixelRatio(Infinity));
   if (!g) return false;
-  g.setTransform(d, 0, 0, d, 0, 0);
-  g.clearRect(0, 0, W, H);
-  g.textBaseline = 'middle';
   let moving = false;
   cells.forEach((cell, ci) => {
     const G = geoOf(ci, cells.length, W, o.cmp),

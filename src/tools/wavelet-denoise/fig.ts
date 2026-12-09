@@ -1,5 +1,6 @@
 /** 図の共通の部品: SVG の要素、黒い地の表示窓の色、波形、数の表記（ウェーブレット変換のページの fig.ts から写した） */
 
+import { pixelRatio } from '@lib/gfx/canvas';
 import { minus } from '@lib/num/format';
 import { $ } from '@lib/ui/dom';
 import { cssVars } from '@lib/ui/theme';
@@ -65,7 +66,7 @@ export function paintGrid(
 export function wave(cv: HTMLCanvasElement, xs: { x: Float32Array; color: string }[]): void {
   const W = cv.clientWidth,
     H = cv.clientHeight,
-    dpr = Math.min(2, devicePixelRatio || 1);
+    dpr = pixelRatio(2);
   if (!W || !H) return;
   cv.width = Math.round(W * dpr);
   cv.height = Math.round(H * dpr);

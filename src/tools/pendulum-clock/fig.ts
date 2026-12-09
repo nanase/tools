@@ -3,6 +3,7 @@
  * f は Clock.snap() の写し、C は色。描くたびに cv.hits へ部品の当たり判定（画面の座標）を入れ、
  * 指した部品の名前を吹き出しに出す（client.ts）。同じ部品は id でどの図でも黄色で囲む
  */
+import { fitContext, pixelRatio } from '@lib/gfx/canvas';
 import { cssVars } from '@lib/ui/theme';
 import { R as ER, makeEsc, TOOTH_H, toothPts } from './esc';
 import {
@@ -124,15 +125,9 @@ interface Fit {
 }
 /** キャンバスを CSS の大きさに合わせ、世界の箱 [x0, y0, x1, y1]（mm、y は上が正）を中央に置く。shift は台の揺れ [mm] */
 function fitBox(cv: HTMLCanvasElement, box: readonly number[], pad = 6, shift = 0): Fit {
-  const dpr = window.devicePixelRatio || 1,
-    Wd = cv.clientWidth,
-    Hd = cv.clientHeight;
-  if (cv.width !== Math.round(Wd * dpr) || cv.height !== Math.round(Hd * dpr)) {
-    cv.width = Math.round(Wd * dpr);
-    cv.height = Math.round(Hd * dpr);
-  }
-  const ctx = cv.getContext('2d') as CanvasRenderingContext2D;
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const Wd = cv.clientWidth,
+    Hd = cv.clientHeight,
+    ctx = fitContext(cv, Wd, Hd, pixelRatio(Infinity)) as CanvasRenderingContext2D;
   ctx.clearRect(0, 0, Wd, Hd);
   const [x0, y0, x1, y1] = box,
     s = Math.max(1e-6, Math.min((Wd - 2 * pad) / (x1 - x0), (Hd - 2 * pad) / (y1 - y0))),

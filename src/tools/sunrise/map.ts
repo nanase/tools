@@ -3,6 +3,7 @@
  * 色はテーマに依らない
  */
 import type { Rings } from '@lib/geo/land';
+import { pixelRatio, resizeCanvas } from '@lib/gfx/canvas';
 import { type SunEq, subsolar, THR } from './sun';
 
 const D = Math.PI / 180;
@@ -123,17 +124,12 @@ export function fitCanvas(
   cv: HTMLCanvasElement,
   cssH: (w: number) => number,
 ): { dpr: number; w: number; h: number; W: number; H: number; ctx: CanvasRenderingContext2D } {
-  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const dpr = pixelRatio(2);
   const w = cv.clientWidth || cv.parentElement?.clientWidth || 300;
   const h = cssH(w);
-  const W = Math.round(w * dpr);
-  const H = Math.round(h * dpr);
-  if (cv.width !== W || cv.height !== H) {
-    cv.width = W;
-    cv.height = H;
-  }
+  resizeCanvas(cv, w, h, dpr);
   cv.style.height = `${h}px`;
-  return { dpr, w, h, W, H, ctx: cv.getContext('2d') as CanvasRenderingContext2D };
+  return { dpr, w, h, W: cv.width, H: cv.height, ctx: cv.getContext('2d') as CanvasRenderingContext2D };
 }
 
 export interface MapInput {

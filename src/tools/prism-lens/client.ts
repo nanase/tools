@@ -3,6 +3,7 @@
  * 部品を動かすと足し込みをやり直す。部品の並びはブラウザに保存する
  */
 
+import { pixelRatio } from '@lib/gfx/canvas';
 import { perfNow } from '@lib/num/clock';
 import { random } from '@lib/num/rng';
 import { store, stored } from '@lib/page/store';
@@ -104,7 +105,7 @@ function resize(): void {
   view.cssH = h;
   view.S = full ? Math.min(w / (narrow ? 720 : 1000), h / 620) : narrow ? w / 720 : w / 1000;
   /* 画素が多すぎると足し込みが遅くなるので、細かさを 200 万画素までに抑える */
-  let dpr = Math.min(2, devicePixelRatio || 1);
+  let dpr = pixelRatio(2);
   if (w * h * dpr * dpr > 2e6) dpr = Math.sqrt(2e6 / (w * h));
   view.dpr = dpr;
   cv.style.height = full ? '100%' : `${h}px`;

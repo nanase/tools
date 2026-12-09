@@ -3,6 +3,7 @@
  * 区画は大きな画像 1 つと反射の回数ごとの小さな画像 6 つ。入力を動かしている間は大きな画像だけ粗く描く
  */
 
+import { pixelRatio } from '@lib/gfx/canvas';
 import { perfNow } from '@lib/num/clock';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
@@ -115,7 +116,7 @@ function mainRange(): [number, number] {
 }
 
 /** 大きな画像の解像度 */
-const dpr = (): number => Math.min(2, devicePixelRatio || 1);
+const dpr = (): number => pixelRatio(2);
 const targetM = (): number => Math.max(128, Math.min(MAX_RES, Math.round(cv.clientWidth * dpr() * mq))) & ~1;
 
 /** キャンバスの大きさに合わせて区画を決める */

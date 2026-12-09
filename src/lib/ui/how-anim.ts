@@ -5,6 +5,7 @@
  * コマ送り（1 秒に 12 回）で描き、カードの図柄と動きの手触りをそろえる
  */
 
+import { pixelRatio } from '../gfx/canvas';
 import { perfNow } from '../num/clock';
 import { RM } from './motion';
 import { onThemeChange } from './theme';
@@ -29,7 +30,7 @@ const HOLD = 1.2;
 const FPS = 12;
 
 export function mountHowAnim(host: HTMLElement, figs: readonly HowFig[], o: HowAnimOpts): void {
-  const dpr = Math.min(2, devicePixelRatio || 1);
+  const dpr = pixelRatio(2);
   const cards = [...host.querySelectorAll<HTMLElement>('.how-c')].flatMap((el, i) => {
     const cv = el.querySelector('canvas'),
       fig = figs[i],

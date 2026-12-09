@@ -4,6 +4,7 @@
  * 取り消しは直前の学習・消去・初期データに戻すを 1 回だけ戻す。学習データは保存しない（選んだ方式だけ保存する）
  */
 
+import { pixelRatio } from '@lib/gfx/canvas';
 import { forget, store, stored } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { $, $$, esc } from '@lib/ui/dom';
@@ -410,7 +411,7 @@ function thumb(v: Vec, c: RGB): HTMLCanvasElement {
 function drawMap(): void {
   const W = map.clientWidth,
     H = map.clientHeight,
-    dpr = Math.min(2, devicePixelRatio || 1);
+    dpr = pixelRatio(2);
   if (!W) return;
   if (map.width !== Math.round(W * dpr)) {
     map.width = Math.round(W * dpr);

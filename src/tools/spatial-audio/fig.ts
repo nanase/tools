@@ -3,6 +3,7 @@
  * 頭の外側の輪（向きの取っ手）をドラッグすると向きが変わる。障害物は塗った四角で描く。
  * 選んだ音源からは、壁と障害物で 1 回跳ね返る道すじを破線で、障害物に遮られた直接音を点線で描く
  */
+import { pixelRatio, resizeCanvas } from '@lib/gfx/canvas';
 import { cssVars } from '@lib/ui/theme';
 import { type Listener, type Obstacle, type Place, type Placed, paths, soundOf, TAU, TREES } from './model';
 
@@ -58,7 +59,7 @@ export class SceneView {
 
   /** 大きさと場所に合わせて倍率を決める */
   private layout(place: Place): void {
-    const dpr = window.devicePixelRatio || 1,
+    const dpr = pixelRatio(Infinity),
       w = this.cv.clientWidth || 600,
       [vx0, vx1, vy0, vy1] = place.view;
     /* 狭い画面では、図の高さを場所の縦横比に合わせる（上下に余白を作らない） */
@@ -67,10 +68,7 @@ export class SceneView {
       if (this.cv.style.height !== hh) this.cv.style.height = hh;
     } else if (this.cv.style.height) this.cv.style.height = '';
     const h = this.cv.clientHeight || 400;
-    if (this.cv.width !== Math.round(w * dpr) || this.cv.height !== Math.round(h * dpr)) {
-      this.cv.width = Math.round(w * dpr);
-      this.cv.height = Math.round(h * dpr);
-    }
+    resizeCanvas(this.cv, w, h, dpr);
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const [x0, x1, y0, y1] = place.view;
     this.w = w;

@@ -3,6 +3,7 @@
  * 重い部分（放電路の点・波形）は裏の canvas に一度だけ描き、光らせている間は波面・届いている所・再生の線だけを重ねる。
  * 計算が届く前は、放電路の形（灰）・地面・家・聞き手と、波形の枠と目盛りだけを描く
  */
+import { fitContext, pixelRatio } from '@lib/gfx/canvas';
 import { cssVars } from '@lib/ui/theme';
 import type { Branch } from './channel';
 import type { Reply } from './worker';
@@ -64,17 +65,9 @@ const mix = (a: string, b: string, u: number): string => {
 
 /** canvas の大きさを CSS の幅と決めた高さ [px] に合わせる（高さは data-h に覚え、height 属性は画素数に使う） */
 function sizeCanvas(cv: HTMLCanvasElement, h: number): [CanvasRenderingContext2D, number, number] {
-  const dpr = devicePixelRatio || 1,
-    w = cv.clientWidth,
-    W = Math.max(1, Math.round(w * dpr)),
-    H = Math.max(1, Math.round(h * dpr));
+  const w = cv.clientWidth;
   if (cv.style.height !== `${h}px`) cv.style.height = `${h}px`;
-  if (cv.width !== W || cv.height !== H) {
-    cv.width = W;
-    cv.height = H;
-  }
-  const g = cv.getContext('2d') as CanvasRenderingContext2D;
-  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const g = fitContext(cv, w, h, pixelRatio(Infinity), 1) as CanvasRenderingContext2D;
   return [g, w, h];
 }
 
@@ -84,7 +77,7 @@ class Layer {
   private key = '';
   /** 鍵が変わったときだけ draw を呼ぶ。w・h は CSS の px */
   get(key: string, w: number, h: number, draw: (g: CanvasRenderingContext2D) => void): HTMLCanvasElement {
-    const dpr = devicePixelRatio || 1,
+    const dpr = pixelRatio(Infinity),
       k = `${key}|${w}|${h}|${dpr}`;
     if (k !== this.key) {
       this.key = k;

@@ -3,6 +3,8 @@
  * 木の要素は丸の中に数字で描く。要素は時間をかけて動かし、交換する 2 つは弧を描いてすれ違う。
  * 比較の枠は枠ごとのキャンバスに木だけを描く。配列（参考）は配列だけを描く
  */
+import { clearedFigure } from '@lib/algo/fig-canvas';
+import { pixelRatio } from '@lib/gfx/canvas';
 import { cssVars } from '@lib/ui/theme';
 import { type Frame, isPointer, levelOf, levelsOf, parentOf, type Trace, VM } from './model';
 
@@ -542,20 +544,10 @@ function drawCell(c: Cell, o: DrawOpt): void {
 }
 /** キャンバスの大きさを合わせて消す。大きさが変わったら動きを飛ばす */
 function sizeCanvas(cv: HTMLCanvasElement, W: number, H: number): CanvasRenderingContext2D | null {
-  const dpr = devicePixelRatio || 1;
   snapNow = baseSnap;
-  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {
-    cv.width = Math.round(W * dpr);
-    cv.height = Math.round(H * dpr);
-    cv.style.height = `${H}px`;
+  return clearedFigure(cv, W, H, pixelRatio(Infinity), () => {
     snapNow = true;
-  }
-  const g = cv.getContext('2d');
-  if (!g) return null;
-  g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  g.clearRect(0, 0, W, H);
-  g.textBaseline = 'middle';
-  return g;
+  });
 }
 /** 図を描く。要素がまだ動いている間は true を返す */
 export function drawFig(cv: HTMLCanvasElement, cells: Cell[], o: DrawOpt): boolean {

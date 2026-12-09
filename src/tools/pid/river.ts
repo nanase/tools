@@ -1,5 +1,6 @@
 /** 川の枠の図（上から見た川・岸の目盛り・ブイ・ボート・矢印）。キャンバスに描き、計算は持たない */
 
+import { fitContext, pixelRatio } from '@lib/gfx/canvas';
 import { cssVars } from '@lib/ui/theme';
 
 /** 図の範囲 [m]。出発と目標の両側に、間の距離の 35 %（少なくとも 8 m）の余白を取る */
@@ -115,21 +116,12 @@ export class RiverFig {
 
   private fitCanvas(): CanvasRenderingContext2D | null {
     const cv = this.cv,
-      dpr = Math.min(window.devicePixelRatio || 1, 2),
       w = cv.clientWidth,
       h = cv.clientHeight;
     if (!w || !h) return null;
-    const bw = Math.round(w * dpr),
-      bh = Math.round(h * dpr);
-    if (cv.width !== bw || cv.height !== bh) {
-      cv.width = bw;
-      cv.height = bh;
-    }
     this.W = w;
     this.H = h;
-    const ctx = cv.getContext('2d');
-    ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
-    return ctx;
+    return fitContext(cv, w, h, pixelRatio(2));
   }
 
   draw(f: Frame): void {

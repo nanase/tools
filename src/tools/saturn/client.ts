@@ -5,6 +5,7 @@
 import { calToJd, jdToCal } from '@lib/astro/time';
 import { dot, len, mul, sub, unit, type Vec3 } from '@lib/astro/vec';
 import { SitePicker } from '@lib/geo/site';
+import { fitContext, pixelRatio, resizeCanvas } from '@lib/gfx/canvas';
 import { epochNow, perfNow } from '@lib/num/clock';
 import { initToolPage } from '@lib/page/tool-page';
 import { GM_SAT, INNER, innerPos, SATURN_MODEL as M, MOONS, RE, RP, ringTilt } from '@lib/planet/bodies/saturn/model';
@@ -404,11 +405,8 @@ let stripY = 3;
 function drawStrip(): void {
   const W = sview.clientWidth,
     H = sview.clientHeight;
-  const dpr = Math.min(devicePixelRatio || 1, 2);
-  if (scv.width !== Math.round(W * dpr) || scv.height !== Math.round(H * dpr)) {
-    scv.width = Math.round(W * dpr);
-    scv.height = Math.round(H * dpr);
-  }
+  const dpr = pixelRatio(2);
+  resizeCanvas(scv, W, H, dpr);
   const c = scv.getContext('2d');
   if (!c) return;
   c.fillStyle = '#000';
@@ -927,14 +925,9 @@ function drawAll(): void {
   if (!aVisible) return;
   const W = aview.clientWidth,
     H = aview.clientHeight;
-  const dpr = Math.min(devicePixelRatio || 1, 2);
-  if (acv.width !== Math.round(W * dpr) || acv.height !== Math.round(H * dpr)) {
-    acv.width = Math.round(W * dpr);
-    acv.height = Math.round(H * dpr);
-  }
-  const c = acv.getContext('2d');
+  const dpr = pixelRatio(2);
+  const c = fitContext(acv, W, H, dpr);
   if (!c) return;
-  c.setTransform(dpr, 0, 0, dpr, 0, 0);
   c.fillStyle = '#000';
   c.fillRect(0, 0, W, H);
   const g = st.geo;

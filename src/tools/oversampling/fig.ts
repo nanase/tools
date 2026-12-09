@@ -4,6 +4,7 @@
  * 角の拡大と波形は、本来の角（三角波は頂点、正弦波は上がりの 0）を同じ位置に固定する（トリガ）。
  * fs / 2 は条件の線として引かず、各段で表せない周波数を灰色の地にする
  */
+import { clearedSurface } from '@lib/gfx/wave-canvas';
 import { cssVars } from '@lib/ui/theme';
 import { analyze, db, FS, hmag, renderHi, renderOut, type Setting, WAVES, wrap } from './dsp';
 import type { Stage } from './params';
@@ -43,23 +44,6 @@ export function readCols(root: Element): void {
 }
 
 type G = CanvasRenderingContext2D;
-/** 描く面を用意する（CSS の大きさに合わせる）。隠れていれば null */
-function surface(c: HTMLCanvasElement): { g: G; w: number; h: number } | null {
-  const r = c.getBoundingClientRect(),
-    d = Math.min(2, devicePixelRatio || 1),
-    W = Math.round(r.width * d),
-    H = Math.round(r.height * d);
-  if (!W || !H) return null;
-  if (c.width !== W || c.height !== H) {
-    c.width = W;
-    c.height = H;
-  }
-  const g = c.getContext('2d');
-  if (!g) return null;
-  g.setTransform(d, 0, 0, d, 0, 0);
-  g.clearRect(0, 0, r.width, r.height);
-  return { g, w: r.width, h: r.height };
-}
 
 /** 周波数の表記（有効数字 3 桁） */
 export const hz = (f: number): string => (f < 1000 ? `${Math.round(f)} Hz` : `${(f / 1000).toPrecision(3)} kHz`);
@@ -165,7 +149,7 @@ function knob(g: G, x: number, y: number, hint: boolean): void {
 }
 
 export function drawSpec(cv: HTMLCanvasElement, s: Setting, dragged: boolean): void {
-  const S = surface(cv);
+  const S = clearedSurface(cv);
   if (!S) return;
   const { g, w: W, h: H } = S,
     { mini, L, R, top, axH, gap, pw, rh } = specGeom(W, H),
@@ -346,7 +330,7 @@ const msText = (m: number): string => `${+m.toPrecision(4)}`;
 
 /** 2 周期を描く。本来の角を左から 1/8 の位置に固定する */
 export function drawWave(cv: HTMLCanvasElement, s: Setting, stage: Stage): void {
-  const S = surface(cv);
+  const S = clearedSurface(cv);
   if (!S) return;
   const { g, w: W, h: H } = S,
     T = 1 / s.f0,

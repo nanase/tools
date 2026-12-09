@@ -4,6 +4,7 @@
  * 表: 横に文章の位置、縦にパターンの部品を並べ、バックトラックの道すじと NFA の状態を描く。
  * 図の下（表では上）にいつも文章の帯を置く。長い文章は今の位置のまわりだけを見せる
  */
+import { pixelRatio, resizeCanvas } from '@lib/gfx/canvas';
 import { cssVars } from '@lib/ui/theme';
 import { type Frame, OTHER, type Regex, type RNode, type Run } from './model';
 
@@ -923,16 +924,12 @@ const DRAW: Record<View, (g: G, W: number, H: number, d: FigData) => void> = {
 };
 /** キャンバスの大きさを合わせて描く */
 export function paint(cv: HTMLCanvasElement, view: View, d: FigData): void {
-  const dpr = window.devicePixelRatio || 1,
+  const dpr = pixelRatio(Infinity),
     W = cv.clientWidth || (cv.parentElement?.clientWidth ?? 300),
     g = cv.getContext('2d');
   if (!g) return;
   const H = d.run.unsup ? (d.mini ? 120 : 160) : heightOf(g, view, d, W);
-  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {
-    cv.width = Math.round(W * dpr);
-    cv.height = Math.round(H * dpr);
-    cv.style.height = `${H}px`;
-  }
+  if (resizeCanvas(cv, W, H, dpr)) cv.style.height = `${H}px`;
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
   g.clearRect(0, 0, W, H);
   if (d.run.unsup) {

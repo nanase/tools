@@ -7,6 +7,7 @@
  */
 
 import { KEY_HI, KEY_LO } from '@lib/acoustics/piano/strings';
+import { pixelRatio } from '@lib/gfx/canvas';
 import { isBlack } from '@lib/music/note';
 import { perfNow } from '@lib/num/clock';
 import { frameLoop } from '@lib/ui/frame-loop';
@@ -213,7 +214,7 @@ export class KbCanvas {
   /** canvas の画素を表示の大きさに合わせる（変わったら履歴は消す） */
   private resize(): void {
     const r = this.cv.getBoundingClientRect(),
-      dpr = Math.min(2, window.devicePixelRatio || 1),
+      dpr = pixelRatio(2),
       w = Math.round(r.width * dpr),
       h = Math.round(r.height * dpr);
     if (!w || !h || (w === this.cv.width && h === this.cv.height)) return;

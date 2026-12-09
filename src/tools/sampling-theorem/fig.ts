@@ -3,6 +3,7 @@
  * 波形は入力の位相 0 から描き、幅は入力の周波数で決める（標本化周波数では変えない）。
  * スペクトルの横軸も入力で決め、標本化周波数を動かすと fs と複製だけが動く。fs の半分の線は描かない
  */
+import { clearedSurface } from '@lib/gfx/wave-canvas';
 import { cssVars } from '@lib/ui/theme';
 import { binHz, MUSIC_RATE, SPEC_N } from './music';
 import { AMP, copyName, fold, isMusic, judge, reconAt, type Sig, SW0, SW1, samplesAt, source } from './signal';
@@ -51,23 +52,6 @@ export function readCols(root: Element): void {
 }
 
 type G = CanvasRenderingContext2D;
-/** 描く面を用意する（CSS の大きさに合わせる）。隠れていれば null */
-function surface(c: HTMLCanvasElement): { g: G; w: number; h: number } | null {
-  const r = c.getBoundingClientRect(),
-    d = Math.min(2, devicePixelRatio || 1),
-    W = Math.round(r.width * d),
-    H = Math.round(r.height * d);
-  if (!W || !H) return null;
-  if (c.width !== W || c.height !== H) {
-    c.width = W;
-    c.height = H;
-  }
-  const g = c.getContext('2d');
-  if (!g) return null;
-  g.setTransform(d, 0, 0, d, 0, 0);
-  g.clearRect(0, 0, r.width, r.height);
-  return { g, w: r.width, h: r.height };
-}
 
 /** 周波数の表記 */
 export const hz = (f: number): string =>
@@ -121,7 +105,7 @@ function waveSpan(v: View, sweep: boolean): number {
   return W;
 }
 export function drawWave(cv: HTMLCanvasElement, v: View, sweep: boolean): void {
-  const s = surface(cv);
+  const s = clearedSurface(cv);
   if (!s) return;
   const { g, w, h } = s,
     narrow = w < 520,
@@ -277,7 +261,7 @@ export function drawSpec(cv: HTMLCanvasElement, sp: Spec): void {
     drawSpecMusic(cv, sp);
     return;
   }
-  const s = surface(cv);
+  const s = clearedSurface(cv);
   if (!s) return;
   const { g, w, h } = s,
     { x0, x1, yb, yt } = specGeom(w, h),
@@ -460,7 +444,7 @@ function fsKnob(g: G, w: number, h: number, F: number, fs: number, X: (f: number
  * 復元される成分のうち元の成分を橙、ほかの複製から来た成分（折り返し）を濃い桃で描く。縦は最大の成分から 60 dB
  */
 function drawSpecMusic(cv: HTMLCanvasElement, sp: Spec): void {
-  const s = surface(cv);
+  const s = clearedSurface(cv);
   if (!s) return;
   const { g, w, h } = s,
     { x0, x1, yb, yt } = specGeom(w, h),

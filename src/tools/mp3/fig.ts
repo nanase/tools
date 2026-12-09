@@ -1,5 +1,6 @@
 /** MP3 のページの図（canvas）の共通部とスペクトログラム。色はサイトの変数から読む */
 
+import { pixelRatio } from '@lib/gfx/canvas';
 import { surface } from '@lib/gfx/wave-canvas';
 import { cssVars } from '@lib/ui/theme';
 import { FS } from './encoder';
@@ -126,7 +127,7 @@ interface SgCanvas extends HTMLCanvasElement {
 }
 
 function renderSg(c: SgCanvas, o: SgInput, W: number, H: number): void {
-  const d = Math.min(2, devicePixelRatio || 1),
+  const d = pixelRatio(2),
     base = c.__base ?? document.createElement('canvas');
   c.__base = base;
   base.width = Math.round(W * d);

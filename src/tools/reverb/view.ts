@@ -2,6 +2,7 @@
  * 残響のページの図（canvas）: 上から見た部屋（波面・反射の経路・音源と聞き手）と、インパルス応答のグラフ。
  * 色はページの色の変数から読む
  */
+import { pixelRatio, resizeCanvas } from '@lib/gfx/canvas';
 import { cssVars, onThemeChange } from '@lib/ui/theme';
 import { fronts, type Images, path } from './image';
 import { EARLY_S } from './ir';
@@ -55,14 +56,9 @@ export function watchTheme(redraw: () => void): void {
 function fitCanvas(cv: HTMLCanvasElement): number {
   const ar = Number(cv.dataset.ar),
     w = cv.clientWidth,
-    dpr = Math.min(2, devicePixelRatio || 1),
-    W = Math.round(w * dpr),
-    H = Math.round((w / ar) * dpr);
+    dpr = pixelRatio(2);
   if (cv.style.aspectRatio !== String(ar)) cv.style.aspectRatio = String(ar);
-  if (cv.width !== W || cv.height !== H) {
-    cv.width = W;
-    cv.height = H;
-  }
+  resizeCanvas(cv, w, w / ar, dpr);
   return dpr;
 }
 

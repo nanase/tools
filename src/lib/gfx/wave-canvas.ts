@@ -2,6 +2,7 @@
 
 import { mod } from '@lib/num/mod';
 import { cssVars } from '../ui/theme';
+import { fitContext, pixelRatio } from './canvas';
 
 export interface Col {
   screen: string;
@@ -50,18 +51,16 @@ export function readCols(root: Element): void {
 /** 描く面を用意する（CSS の大きさに合わせる）。隠れていれば null */
 export function surface(c: HTMLCanvasElement): { g: CanvasRenderingContext2D; w: number; h: number } | null {
   const r = c.getBoundingClientRect(),
-    d = Math.min(2, devicePixelRatio || 1),
-    W = Math.round(r.width * d),
-    H = Math.round(r.height * d);
-  if (!W || !H) return null;
-  if (c.width !== W || c.height !== H) {
-    c.width = W;
-    c.height = H;
-  }
-  const g = c.getContext('2d');
-  if (!g) return null;
-  g.setTransform(d, 0, 0, d, 0, 0);
-  return { g, w: r.width, h: r.height };
+    d = pixelRatio(2);
+  if (!Math.round(r.width * d) || !Math.round(r.height * d)) return null;
+  const g = fitContext(c, r.width, r.height, d);
+  return g && { g, w: r.width, h: r.height };
+}
+/** surface() に続けて全体を消す */
+export function clearedSurface(c: HTMLCanvasElement): ReturnType<typeof surface> {
+  const a = surface(c);
+  a?.g.clearRect(0, 0, a.w, a.h);
+  return a;
 }
 
 /** 上向きに 0 を横切る時刻 [s]（周期の音で図が止まって見えるように合わせる） */

@@ -4,6 +4,7 @@
  */
 
 import type { Vec3 } from '@lib/astro/vec';
+import { fitContext, pixelRatio } from '@lib/gfx/canvas';
 import { perfNow } from '@lib/num/clock';
 import { store, stored } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
@@ -145,18 +146,9 @@ const LINEC = 'rgba(130,160,215,.38)',
 let sans = 'sans-serif';
 
 function fitCanvas(): CanvasRenderingContext2D {
-  const r = Math.min(2, devicePixelRatio || 1);
   W = cv.clientWidth;
   H = cv.clientHeight;
-  const w = Math.round(W * r),
-    h = Math.round(H * r);
-  if (cv.width !== w || cv.height !== h) {
-    cv.width = w;
-    cv.height = h;
-  }
-  const c = cv.getContext('2d') as CanvasRenderingContext2D;
-  c.setTransform(r, 0, 0, r, 0, 0);
-  return c;
+  return fitContext(cv, W, H, pixelRatio(2)) as CanvasRenderingContext2D;
 }
 const starR = (m: number, k: number): number => Math.max(0.7, 3.1 - 0.48 * m) * k;
 function starCol(bv: number, a: number): string {
