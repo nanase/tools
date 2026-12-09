@@ -156,4 +156,38 @@ describe('トラックごとの出来事', () => {
   it('MIDI ファイルでないものは読めない', () => {
     expect(() => readSmf(new Uint8Array([1, 2, 3]))).toThrow(SmfError);
   });
+  it('ランニングステータスは前の状態バイトを引き継ぎ、同じ時刻の出来事は書かれた順に並ぶ', () => {
+    const [msgs] = readSmf(
+      smfBytes(0, 480, [
+        [
+          [0, 0x90, 60, 100],
+          [480, 60, 0],
+          [0, 62, 90],
+        ],
+      ]),
+    ).tracks;
+    expect(msgs.map((m) => [m.t, m.ty, m.a, m.v])).toEqual([
+      [0, 0x90, 60, 100],
+      [480, 0x90, 60, 0],
+      [480, 0x90, 62, 90],
+    ]);
+  });
+  it('トラックの終わりより後ろは読まず、出来事のないトラックは空の列になる', () => {
+    const r = readSmf(
+      smfBytes(1, 480, [
+        [
+          [0, 0x90, 60, 100],
+          [480, 0xff, 0x2f, 0],
+          [480, 0x80, 60, 0],
+        ],
+        [],
+      ]),
+    );
+    expect(r.tracks.map((t) => t.length)).toEqual([1, 0]);
+  });
+  it('途中で切れたファイルと、フォーマット 2 は読めない', () => {
+    const smf = smfBytes(1, 480, [[[0, 0x90, 60, 100]]]);
+    expect(() => readSmf(smf.subarray(0, smf.length - 6))).toThrow(SmfError);
+    expect(() => readSmf(smfBytes(2, 480, [[[0, 0x90, 60, 100]]]))).toThrow(SmfError);
+  });
 });
