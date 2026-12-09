@@ -7,6 +7,7 @@
 import { parkMillerStep } from '@lib/num/rng';
 import { CX, CY, f1, f3, iso, type Pt, palette, seg } from './iso';
 import type { Kit, Scene } from './kit';
+import { type DepthItem, depthCmp, magCss, magnifier, walker, walkerCss } from './parts';
 
 const P = '.sc-xwalk';
 const { pt, pa, top, qY, qX, box, mX, mY, cyl } = iso(200, 142);
@@ -76,10 +77,8 @@ ${P} .lamp.on[data-l="g"] .ln{fill:var(--lg)}${P} .lamp.on[data-l="y"] .ln{fill:
 ${P} .lamp[data-l="g"] .halo{fill:var(--hg2)}${P} .lamp[data-l="y"] .halo{fill:var(--hy2)}${P} .lamp[data-l="r"] .halo{fill:var(--hr2)}
 ${P} .lens{fill:var(--lens)}${P} .pfg{fill:var(--pic0)}${P} .pfg.on[data-l="pr"]{fill:var(--lr)}${P} .pfg.on[data-l="pg"]{fill:var(--lg)}
 ${P} .pbw{fill:var(--pw0)}${P} .pbw.on{fill:var(--pw)}${P} .plate{fill:var(--plate);stroke:none}${P} .pbr{fill:var(--pw0)}${P} .pbb{fill:var(--btn)}${P} .pbb.on{fill:var(--btnp)}
-${P} .pl{stroke:var(--pn);stroke-width:3;stroke-linecap:round}${P} .pa{stroke-width:2.4;stroke-linecap:round}${P} .ps{fill:var(--sk)}${P} .ph,${P} .phb{fill:var(--hr)}
-${P} .pp .phb{display:none}${P} .pp.bk .phb{display:inline}${P} .pp.bk .ph{display:none}
-${[0, 1, 2, 3].map((i) => `${P} .pp.c${i} .pt{fill:var(--s${i})}${P} .pp.c${i} .pa{stroke:var(--s${i})}`).join('')}
-${P} .mgbg{fill:var(--gr)}${P} .mgr{fill:none;stroke:var(--ink-2);stroke-width:1.6}${P} .ld{stroke:var(--ink-2);stroke-width:1.2}
+${walkerCss(P)}
+${magCss(P, 'gr')}
 ${P} .hit:focus-visible>*{stroke:none}${P} .hit:focus-visible .mgr{stroke:var(--ink);stroke-width:2.6}`;
 
 /* 場面の寸法 [m] */
@@ -192,17 +191,12 @@ const nearPole = (): string =>
 const MG = { cx: 438, cy: 259, r: 37, k: 3.0 };
 const BC = pt(PB.xf, (PB.y0 + PB.y1) / 2, (PB.z0 + PB.z1) / 2);
 function mag(): string {
-  const { cx, cy, r, k } = MG;
-  const dx = BC[0] - cx,
-    dy = BC[1] - cy,
-    L = Math.hypot(dx, dy);
-  const a: Pt = [cx + (dx / L) * r, cy + (dy / L) * r],
-    b: Pt = [BC[0] - (dx / L) * 11, BC[1] - (dy / L) * 11];
+  const m = magnifier(MG, 'xwalk-mag', BC, 11);
   let inner = top('rd', -6, 0, 6, 7) + top('sw ft', -6, 7, 6, 10, SWZ) + top('tc', 0.2, 7.12, 3.8, 7.45, SWZ);
   for (let x = -4; x <= 3; x++) inner += seg('jt', pt(x, 7, SWZ), pt(x, 10, SWZ));
   inner += cyl('po', NP.x, NP.y, 0.1, 0, 3.2) + pbox();
-  return `<clipPath id="xwalk-mag"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath>${seg('ld', a, b)}<circle class="mgr" cx="${f1(BC[0])}" cy="${f1(BC[1])}" r="11"/>
-<g class="hit" data-ev="push" role="button" tabindex="0" aria-label="ボタンを押す"><circle class="mgbg" cx="${cx}" cy="${cy}" r="${r}"/><g clip-path="url(#xwalk-mag)"><g transform="translate(${cx} ${cy}) scale(${k}) translate(${f1(-BC[0])} ${f1(-BC[1])})">${inner}</g></g><circle class="mgr" cx="${cx}" cy="${cy}" r="${r}"/></g>`;
+  return `${m.clip}${m.lead}<circle class="mgr" cx="${f1(BC[0])}" cy="${f1(BC[1])}" r="11"/>
+<g class="hit" data-ev="push" role="button" tabindex="0" aria-label="ボタンを押す">${m.bg}${m.cut(m.zoom(inner))}${m.ring}</g>`;
 }
 
 /* 車。奥の車線（Y 1.75、−X へ進む・後ろが見える）と手前の車線（Y 5.25、+X へ進む・前が見える） */
@@ -228,9 +222,6 @@ function carSvg(k: number, yc: number, fwdPlusX: boolean): string {
   s += qX(lc, CL, y0 + 0.12, y0 + 0.45, 0.62, 0.8) + qX(lc, CL, y1 - 0.45, y1 - 0.12, 0.62, 0.8);
   return s;
 }
-/* 人（足もとを 0,0 とする。高さ約 1.7 m = 34 px） */
-const person = (i: number): string =>
-  `<g class="pp c${i % 4}" data-p="${i}" display="none"><line class="pl" data-k="l1"/><line class="pl" data-k="l2"/><line class="pa" data-k="a2"/><path class="pt" d="M-4 -28.6Q-4 -30.2 -2.4 -30.2H2.4Q4 -30.2 4 -28.6V-15H-4Z"/><line class="pa" data-k="a1"/><circle class="ps" cy="-33.6" r="3.7"/><path class="ph" d="M-3.9 -33.4A3.9 3.9 0 0 1 3.9 -33.4Q0 -35.4 -3.9 -33.4Z"/><circle class="phb" cy="-33.8" r="3.8"/></g>`;
 
 function svg(): string {
   let dyn = '';
@@ -239,7 +230,7 @@ function svg(): string {
       dyn += `<g data-car="${n * 5 + j}" display="none">${carSvg(k, L.yc, L.fwdPlusX)}</g>`;
     });
   });
-  for (let i = 0; i < 4; i++) dyn += person(i);
+  for (let i = 0; i < 4; i++) dyn += walker(i);
   dyn += `<g data-np>${nearPole()}</g><g data-fp>${farPole()}</g>`;
   return `${ground()}<g data-dyn>${dyn}</g>${box('hg', -40, 10.25, 0, 40, 10.85, 0.6)}${mag()}`;
 }
@@ -467,22 +458,6 @@ const st = (k: Kit): XwState => {
 const setCls = (els: readonly Element[], cls: string, on: boolean): void => {
   for (const e of els) e.classList.toggle(cls, on);
 };
-interface Item {
-  el: SVGGElement;
-  k: string;
-  x0: number;
-  x1: number;
-  y0: number;
-  y1: number;
-}
-/* 奥行きの比べ方（重ならない向きでは位置、重なる向きでは中心の和） */
-function cmp(a: Item, b: Item): number {
-  const ox = a.x0 < b.x1 && b.x0 < a.x1,
-    oy = a.y0 < b.y1 && b.y0 < a.y1;
-  if (oy && !ox) return a.x0 - b.x0;
-  if (ox && !oy) return a.y0 - b.y0;
-  return a.x0 + a.x1 + a.y0 + a.y1 - (b.x0 + b.x1 + b.y0 + b.y1);
-}
 
 function frame(svg: SVGSVGElement, s: string, now: number, k: Kit): void {
   const W = st(k);
@@ -530,7 +505,7 @@ function frame(svg: SVGSVGElement, s: string, now: number, k: Kit): void {
   }
   /* 横断歩道を渡っている人（歩き出してから向こうの歩道に着くまで）がいれば、どの車も横断歩道に入らない */
   const pedOn = W.ped.some((p) => p.cross);
-  const items: Item[] = [];
+  const items: DepthItem[] = [];
   W.lanes.forEach((L, n) => {
     const G = LS[n];
     L.cars.sort((a, b) => b.s - a.s);
@@ -668,7 +643,7 @@ function frame(svg: SVGSVGElement, s: string, now: number, k: Kit): void {
   /* 奥行きの順に並べ直す（変わったときだけ） */
   items.push({ el: R.np, k: 'n', x0: -0.9, x1: -0.5, y0: 7.35, y1: 7.85 });
   items.push({ el: R.fp, k: 'f', x0: -1.2, x1: -0.4, y0: -0.85, y1: -0.05 });
-  items.sort(cmp);
+  items.sort(depthCmp);
   const key = items.map((it) => it.k).join(',');
   if (key !== R.order) {
     R.order = key;

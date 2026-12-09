@@ -4,6 +4,7 @@
  */
 import { f1, f3, isoAt, palette, seg } from './iso';
 import { type Kit, q, qa, type Scene } from './kit';
+import { walker, walkerCss } from './parts';
 
 const P = '.sc-door';
 const S = 48;
@@ -42,9 +43,7 @@ const CSS = `${palette(P, MAT, ONE)}
 ${P} .bg{fill:var(--bg)}${P} .jt{stroke:var(--jt);stroke-width:.8}${P} .gl{fill:var(--gl)}${P} .gls{fill:var(--gls)}${P} .fr{fill:var(--fr)}${P} .lfr{fill:var(--lfr)}
 ${P} .in{fill:var(--in)}${P} .inf{fill:var(--inf)}${P} .shf{fill:var(--sh)}${P} .mat{fill:var(--mat)}${P} .sign{fill:var(--sign)}
 ${P} .led{fill:var(--led0)}${P} .led.on{fill:var(--led)}
-${P} .pl{stroke:var(--pn);stroke-width:3;stroke-linecap:round}${P} .pa{stroke-width:2.4;stroke-linecap:round}${P} .ps{fill:var(--sk)}${P} .ph,${P} .phb{fill:var(--hr)}
-${P} .pp .phb{display:none}${P} .pp.bk .phb{display:inline}${P} .pp.bk .ph{display:none}
-${[0, 1, 2, 3].map((i) => `${P} .pp.c${i} .pt{fill:var(--s${i})}${P} .pp.c${i} .pa{stroke:var(--s${i})}`).join('')}
+${walkerCss(P)}
 ${P} .hz{fill:transparent}${P} .hit:focus-visible{outline:none}${P} .hit:focus-visible .hz{stroke:var(--ink);stroke-width:1.6;stroke-dasharray:4 3}`;
 
 /* 寸法 [m]: 開口は X −1〜1、高さ 2.1。扉は 2 枚の引き分けで、それぞれ 0.95 m 動く。両わきは固定のガラス（FIX） */
@@ -101,8 +100,6 @@ function ground(): string {
 
 /* 人（足もとを 0,0）。絵は 1 m = 22 px で描き、S / 22 倍する */
 const SC_P = S / 22;
-const figure = (i: number): string =>
-  `<g class="pp c${i % 4}" data-p="${i}" display="none"><line class="pl" data-k="l1"/><line class="pl" data-k="l2"/><line class="pa" data-k="a2"/><path class="pt" d="M-4 -28.6Q-4 -30.2 -2.4 -30.2H2.4Q4 -30.2 4 -28.6V-15H-4Z"/><line class="pa" data-k="a1"/><circle class="ps" cy="-33.6" r="3.7"/><path class="ph" d="M-3.9 -33.4A3.9 3.9 0 0 1 3.9 -33.4Q0 -35.4 -3.9 -33.4Z"/><circle class="phb" cy="-33.8" r="3.8"/></g>`;
 const NP = 3;
 
 function hits(): string {
@@ -115,7 +112,7 @@ function svg(): string {
   let s = ground() + facade();
   s += `<g data-lv>${leaf(0)}${leaf(1)}</g>${header()}`;
   s += '<g data-out></g>';
-  for (let i = 0; i < NP; i++) s += figure(i);
+  for (let i = 0; i < NP; i++) s += walker(i);
   return s + hits();
 }
 

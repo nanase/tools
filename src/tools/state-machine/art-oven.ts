@@ -5,7 +5,7 @@
  * アイソメトリックでは窓の上の枠と操作部に庫内の中央が隠れ、窓から中央のマグが見えないため。原点は本体の奥・左・下の角（棚板の上面）
  */
 import { clampLoWins } from '@lib/num/clamp';
-import { f1, f3, type Pt, palette, type Vec3 } from './iso';
+import { dd, f1, f3, type Pt, pa, palette, type Vec3 } from './iso';
 import { type Kit, q, type Scene } from './kit';
 
 const P = '.sc-oven',
@@ -30,8 +30,6 @@ const pt = (X: number, Y: number, Z = 0): Pt => {
 /* 水平な円（半径 1 m）の楕円の半径 [px] */
 const EX = S,
   EY = S * Math.sin(PH);
-const dd = (ps: readonly Pt[]): string => `M${ps.map((p) => `${f1(p[0])} ${f1(p[1])}`).join('L')}Z`;
-const pa = (cls: string, ps: readonly Pt[]): string => `<path class="${cls}" d="${dd(ps)}"/>`;
 const top = (cls: string, x0: number, y0: number, x1: number, y1: number, z = 0): string =>
   pa(cls, [pt(x0, y0, z), pt(x1, y0, z), pt(x1, y1, z), pt(x0, y1, z)]);
 const qY = (cls: string, y: number, x0: number, x1: number, z0: number, z1: number): string =>

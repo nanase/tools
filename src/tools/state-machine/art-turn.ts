@@ -4,6 +4,7 @@
  */
 import { f1, f3, isoAt, type Pt, palette, seg, type Vec3 } from './iso';
 import { type Kit, q, qa, type Scene } from './kit';
+import { carAlongY, magCss, magnifier } from './parts';
 
 const P = '.sc-turn';
 const ID = 'turn-';
@@ -65,7 +66,7 @@ ${P} .hzt{fill:none;stroke:var(--hzr);stroke-width:1.5;stroke-linejoin:round}${P
 ${P} .whl{fill:none;stroke:var(--wh);stroke-width:5.5;stroke-linejoin:round}${P} .whs{stroke:var(--wh);stroke-width:4;stroke-linecap:round}${P} .whc{fill:var(--wh)}
 ${P} .stk{stroke:var(--wh);stroke-width:4.5;stroke-linecap:round}${P} .stn{fill:var(--wh)}
 ${P} .spo{stroke:var(--spo);stroke-width:2.4}${P} .sgw{fill:var(--sgw)}${P} .sgr{fill:var(--sgr)}${P} .sgt{fill:var(--sgw);font-weight:700}${P} .cpn{fill:var(--mh-x)}${P} .vent{fill:var(--mp)}${P} .scr{fill:var(--scr)}${P} .whp{fill:var(--st-t)}
-${P} .mgr{fill:none;stroke:var(--ink-2);stroke-width:1.6}${P} .ld{stroke:var(--ink-2);stroke-width:1.2}
+${magCss(P, null)}
 ${P} .hz0{fill:transparent}${P} .fr{fill:none;stroke:none}${P} .hit{cursor:pointer}${P} .hit:focus-visible{outline:none}${P} .hit:focus-visible .fr{stroke:var(--ink);stroke-width:2}`;
 
 const SWZ = 0.15;
@@ -120,25 +121,8 @@ function stopSign(): string {
 
 /* 本線を通る車（Y に沿って進む）。y は後ろの端 */
 const CLN = 4.4;
-function carY(k: string, xc: number, fwdMinusY: boolean): string {
-  const { top, qY, qX, box, mX } = W;
-  const x0 = xc - 0.85,
-    x1 = xc + 0.85;
-  let s = top('sh', x0 - 0.05, -0.12, x1 + 0.1, CLN + 0.12);
-  s += box(k, x0, 0, 0.3, x1, CLN, 0.95);
-  const c0 = fwdMinusY ? 0.75 : 1.45,
-    c1 = c0 + 2.2;
-  s += box(k, x0 + 0.1, c0, 0.95, x1 - 0.1, c1, 1.52);
-  s +=
-    qX('gl', x1 - 0.1, c0 + 0.14, c1 - 0.14, 1.0, 1.44) +
-    qX(`${k} fx`, x1 - 0.1, (c0 + c1) / 2 - 0.06, (c0 + c1) / 2 + 0.06, 1.0, 1.44);
-  s += qY('gl', c1, x0 + 0.22, x1 - 0.22, 1.0, 1.44);
-  for (const wy of [0.85, CLN - 0.85])
-    s += `<g transform="${mX(x1 + 0.01, wy, 0.33)}"><circle class="ty" r="0.33"/><circle class="hub" r="0.13"/></g>`;
-  const lc = fwdMinusY ? 'tl' : 'hl';
-  s += qY(lc, CLN, x0 + 0.12, x0 + 0.45, 0.62, 0.8) + qY(lc, CLN, x1 - 0.45, x1 - 0.12, 0.62, 0.8);
-  return s;
-}
+const carY = (k: string, xc: number, fwdMinusY: boolean): string =>
+  carAlongY(W, k, xc, CLN, fwdMinusY, fwdMinusY ? 'tl' : 'hl');
 
 /* 止まった車（Y 0.4〜2.1、X 1.0〜5.4、−X へ進む。後ろの面 +X と右の側面 +Y が見える） */
 const CAR = { x0: 1.0, x1: 5.4, y0: 0.4, y1: 2.1 };
@@ -330,14 +314,9 @@ function hitZ(): string {
   );
 }
 function mag(): string {
-  const { cx, cy, r } = MG;
   const D = W.pt(CAR.x0 + 1.6, CAR.y1 - 0.5, 1.2);
-  const dx = D[0] - cx,
-    dy = D[1] - cy,
-    L = Math.hypot(dx, dy);
-  const a: Pt = [cx + (dx / L) * r, cy + (dy / L) * r],
-    b: Pt = [D[0] - (dx / L) * 9, D[1] - (dy / L) * 9];
-  return `<clipPath id="${ID}mag"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath>${seg('ld', a, b)}<circle class="mgr" cx="${f1(D[0])}" cy="${f1(D[1])}" r="9"/><g clip-path="url(#${ID}mag)">${cockpit()}</g><circle class="mgr" cx="${cx}" cy="${cy}" r="${r}"/>${hitZ()}`;
+  const m = magnifier(MG, `${ID}mag`, D, 9);
+  return `${m.clip}${m.lead}<circle class="mgr" cx="${f1(D[0])}" cy="${f1(D[1])}" r="9"/>${m.cut(cockpit())}${m.ring}${hitZ()}`;
 }
 
 /* 本線の車: 手前の車線（X −5.4〜−2）は −Y へ、奥の車線は +Y へ。止まった車の動きとは関係なく流れる */
