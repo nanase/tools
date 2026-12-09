@@ -113,7 +113,7 @@ const COST: Record<EngineId, { run: string; pre: string; ref: string; src: K[] }
   <li>繰り返し r*: 入口から r と出口へ分かれ、r の出口から入口へ戻る</li>
   <li>r+ は rr*、r? は r|ε、r{'{'}2,3{'}'} は rr(r|ε) と同じ形</li>
 </ul>
-<p>1 つの部品で増える状態は 2 個までなので、パターンの長さを <math><mi>m</mi></math> とすると状態は <math><mn>2</mn><mi>m</mi></math> 個以下です。{'{m,n}'} は部品を複製するので、そのぶん長くなります。</p>
+<p>1 つの部品で増える状態は 2 個までなので、パターンの長さを <math set:html={`<mi>m</mi>`} /> とすると状態は <math set:html={`<mn>2</mn><mi>m</mi>`} /> 個以下です。{'{m,n}'} は部品を複製するので、そのぶん長くなります。</p>
 
 <h3>NFA の同時シミュレーション</h3>
 <p>今いる状態の集合 <math><msub><mi>S</mi><mi>i</mi></msub></math> を持ち、文字 <math><msub><mi>c</mi><mi>i</mi></msub></math> を読むたびに全部の状態を同時に進めます <Cite n={num('thompson')} />。<math><mi>E</mi></math> は ε の矢印だけでたどれる状態を足す操作です。</p>

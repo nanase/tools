@@ -7,7 +7,7 @@ import { absorption, soundSpeed } from '@lib/audio/air';
 import { fracRow } from '@lib/page/mathml';
 import { CH0, LEGS_P, PLANE_DEV } from './channel';
 import { audibleRange, bendRadius } from './path';
-import { ETA0, fewPeak, nDuration, nDuration0, relaxRadius } from './shock';
+import { ETA0, fewPeak, N_PEAK_X, nDuration, nDuration0, relaxRadius } from './shock';
 import { BANDS } from './terrain';
 
 const c20 = soundSpeed(20);
@@ -50,7 +50,7 @@ const pc = (v: number) => `${Math.round(v * 100)} %`;
 </table></div>
 
 <h3>N 波</h3>
-<p>弱い衝撃波の形は、急に上がってまっすぐ下がり、急に戻る N の字です。緩和半径のあたりで正の側の長さは約 0.53 <math><msub><mi>R</mi><mn>0</mn></msub></math>、最初の 1 km で約 2 倍に伸び、その先はほとんど伸びません<Cite n={3} />。長さ <math><mi>T</mi></math> の N 波のスペクトルは <math><mi>π</mi><mi>f</mi><mi>T</mi><mo>≈</mo><mn>{N_PEAK_X.toFixed(2)}</mn></math> で最大になり、1 km 先の N 波のピークは <math><msub><mi>f</mi><mi mathvariant="normal">m</mi></msub></math> の 15 % 以内に入ります。</p>
+<p>弱い衝撃波の形は、急に上がってまっすぐ下がり、急に戻る N の字です。緩和半径のあたりで正の側の長さは約 0.53 <math set:html={`<msub><mi>R</mi><mn>0</mn></msub>`} />、最初の 1 km で約 2 倍に伸び、その先はほとんど伸びません<Cite n={3} />。長さ <math set:html={`<mi>T</mi>`} /> の N 波のスペクトルは <math set:html={`<mi>π</mi><mi>f</mi><mi>T</mi><mo>≈</mo><mn>${N_PEAK_X.toFixed(2)}</mn>`} /> で最大になり、1 km 先の N 波のピークは <math set:html={`<msub><mi>f</mi><mi mathvariant="normal">m</mi></msub>`} /> の 15 % 以内に入ります。</p>
 <div class="eqs">
   <math display="block" set:html={`<mo>|</mo><mi>X</mi><mo stretchy="false">(</mo><mi>f</mi><mo stretchy="false">)</mo><mo>|</mo><mo>=</mo>${fracRow('<mi>P</mi>', '<mi>π</mi><mi>f</mi>')}<mrow><mo>|</mo>${fracRow('<mi>sin</mi><mo>&#x2061;</mo><mi>x</mi>', '<mi>x</mi>')}<mo>−</mo><mi>cos</mi><mo>&#x2061;</mo><mi>x</mi><mo>|</mo></mrow><mo>,</mo><mspace width="1em"/><mi>x</mi><mo>=</mo><mi>π</mi><mi>f</mi><mi>T</mi>`} />
 </div>
@@ -136,7 +136,7 @@ const pc = (v: number) => `${Math.round(v * 100)} %`;
   <tbody><tr><td>届く距離 [km]（Γ = 6.5 K/km）</td>{RANGE.map((r) => <td class="num">{r.x.toFixed(0)}</td>)}</tr></tbody>
 </table></div>
 <ul class="tl">
-  <li><math><mi>Γ</mi></math> は高さ 1 km あたりの気温の下がり方。曲がりの半径は約 {(R / 1000).toFixed(0)} km</li>
+  <li><math set:html={`<mi>Γ</mi>`} /> は高さ 1 km あたりの気温の下がり方。曲がりの半径は約 {(R / 1000).toFixed(0)} km</li>
   <li>影の領域でも、回折や風・乱流で少しは届く。このページでは届く距離を超えた所から 1 割の幅で一定の量だけ下げる（仮）</li>
 </ul>
 

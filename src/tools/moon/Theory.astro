@@ -43,7 +43,7 @@ const ss = symText('s', '太陽');
   <math display="block" set:html={`<msub><mi>λ</mi><mtext>直下</mtext></msub><mo>=</mo><mi>atan2</mi>${par(`${symMi('o', 'y')}<mo>,</mo>${symMi('o', 'x')}`)}`} />
   <math display="block" set:html={`<mtext>余経度</mtext><mo>=</mo><mn>90</mn>${deg}<mo>−</mo><msub><mi>λ</mi><mtext>太陽直下</mtext></msub>`} />
 </div>
-<p>NASA SVS の 2026 年の毎時の値では、地心の秤動の範囲は経度 −7.9°〜+7.6°、緯度 −6.8°〜+6.9° です<Cite n={6} />。輝面比は位相角 <math set:html={al} />（月から見た太陽と観測者の間の角）から <math><mi>k</mi><mo>=</mo><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><mi>cos</mi>${AF}${sp}<mi>α</mi><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></math> で求めます<Cite n={1} />。</p>
+<p>NASA SVS の 2026 年の毎時の値では、地心の秤動の範囲は経度 −7.9°〜+7.6°、緯度 −6.8°〜+6.9° です<Cite n={6} />。輝面比は位相角 <math set:html={al} />（月から見た太陽と観測者の間の角）から <math set:html={`<mi>k</mi><mo>=</mo><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo>${cos(al)}<mo stretchy="false">)</mo><mo>/</mo><mn>2</mn>`} /> で求めます<Cite n={1} />。</p>
 <p>画面の向きは天頂・天の北極・月の北極のどれかを上にして決めます。天頂が上のときは、空で見えるとおりの傾きになり、三日月が春の夕方には寝て、秋の夕方には立つ様子が分かります<Cite n={7} />。</p>
 
 <h3>月面の色と地形</h3>
