@@ -2083,6 +2083,75 @@
   ]
 }
 
+## planet/page 書式
+{
+  dms: ["0′00″", "1′00″", "2′05″", "60′00″"],
+  minus: "−1.5 · −2",
+  wrap: [330, 0, 0, 5],
+  wrap180: [170, -180, 0, -180, -170]
+}
+
+## planet/page 衝・衛星の状態・夜
+{
+  looks: [
+    {
+      lit: 1,
+      r: 1821.49,
+      rgb: [0.72, 0.62, 0.38]
+    },
+    {
+      lit: 1,
+      r: 1560.8,
+      rgb: [0.7, 0.66, 0.58]
+    },
+    {
+      lit: 1,
+      r: 2631.2,
+      rgb: [0.45, 0.42, 0.38]
+    },
+    {
+      lit: 1,
+      r: 2410.3,
+      rgb: [0.19, 0.17, 0.15]
+    }
+  ],
+  nights: {
+    first: {
+      key: "2461379|a",
+      n0: 2461379
+    },
+    made: [2461379, 2461380]
+  },
+  opposition: [2461447.51, 2461843.14],
+  state: [
+    {
+      ec: false,
+      oc: false,
+      sh: true,
+      tr: false
+    },
+    {
+      ec: false,
+      oc: false,
+      sh: true,
+      tr: true
+    },
+    {
+      ec: false,
+      oc: false,
+      sh: false,
+      tr: false
+    },
+    {
+      ec: false,
+      oc: false,
+      sh: false,
+      tr: false
+    }
+  ],
+  visible: [false, true, false]
+}
+
 ## planet/view 見え方
 {
   angle: [-6.3832882, -76.7662305, -54.566091],

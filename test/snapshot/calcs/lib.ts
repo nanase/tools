@@ -1,9 +1,11 @@
 /**
  * lib の計算の固定: air・astro（時刻・座標・章動・出没・探索・太陽・長期の極）・big-o・brdf・colorcode・date-picker-core・eseries・format・
- * imgfmt/crc32・logo・midi（メッセージの解釈と曲線）・midi-file・parse・planet（暦・現象・図・衛星表・見え方）・reverb・smf・tempo。
+ * imgfmt/crc32・logo・midi（メッセージの解釈と曲線）・midi-file・parse・planet（暦・現象・図・衛星表・見え方）・
+ * planet/page（書式・衝・衛星の状態・夜）・reverb・smf・tempo。
  * 場面の名前は <モジュール>/<何を見るか>。
  * 対象外: cards（図柄の描画）・dom・gesture・gl-program・pause・repeat・reset・scope・store・transport（DOM と状態）・
- * param-core・param-def（入力の定義の固定が見る）・planet/render（WebGL）
+ * param-core・param-def（入力の定義の固定が見る）・planet/render（WebGL）・
+ * planet/page の all-moons・band・clock・main-view・orbit-top・season・wiggle（DOM と描画）
  */
 import { readFileSync } from 'node:fs';
 import { observerXYZ } from '../../../src/lib/astro/earth';
@@ -114,6 +116,10 @@ import {
   wiggleTime,
 } from '../../../src/lib/planet/figs';
 import { type MoonTable, tableEnd, tablePos } from '../../../src/lib/planet/moons';
+import { dms, minus as minusAll, wrap, wrap180 } from '../../../src/lib/planet/page/format';
+import { opposition } from '../../../src/lib/planet/page/keys';
+import { moonLooks, moonState } from '../../../src/lib/planet/page/moon-state';
+import { Nights, visibleAt } from '../../../src/lib/planet/page/night';
 import {
   basis,
   edgeDir,
@@ -729,6 +735,34 @@ const scenes: Scenes = {
       pos: [0, 5, 40].map((k) => tablePos(tab, k, T, GM_JUP)),
       out: [tablePos(tab, 0, tab.t0 - 1, GM_JUP), tablePos(tab, 0, tableEnd(tab) + 1, GM_JUP)],
       inner: [0, 1, 2, 3].map((k) => [INNER[k][0], innerPos(k, T)]),
+    };
+  },
+  'planet/page 書式': () => ({
+    dms: [0, 59.6, 125.2, 3599.7].map(dms),
+    wrap: [-30, 0, 360, 725].map(wrap),
+    wrap180: [-190, -180, 0, 180, 190].map(wrap180),
+    minus: minusAll('-1.5 · -2'),
+  }),
+  'planet/page 衝・衛星の状態・夜': () => {
+    const e = new Ephem(M);
+    const g = e.at(T0 + 0.32);
+    const made: number[] = [];
+    let jd = T0;
+    const n = new Nights({
+      jd: () => jd,
+      nightStart: (t) => Math.floor(t),
+      key: () => 'a',
+      onNew: (n0) => made.push(n0),
+    });
+    const first = n.get();
+    jd = T0 + 1;
+    n.get();
+    return {
+      opposition: [T0, T0 + 400].map((t) => opposition(e, t)),
+      state: [0, 1, 2, 3].map((k) => moonState(M, g, k)),
+      looks: moonLooks(M, MOONS, g),
+      visible: [T0, T0 + 0.25, T0 + 0.5].map((t) => visibleAt(e, t, TOKYO)),
+      nights: { first, made },
     };
   },
   'planet/view 見え方': () => {
