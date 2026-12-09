@@ -87,10 +87,22 @@ export class WorkletHost {
   }
 
   private fetchModule(ac: AudioContext): Promise<boolean> {
-    this.loading ??= ac.audioWorklet
-      .addModule(this.o.url)
-      .then(() => this.o.build(ac))
-      .catch(() => false);
-    return this.loading;
+    if (this.loading) return this.loading;
+    /* addModule の失敗は覚えない（一時的な回線の失敗でも、次に頼まれたときに読み込み直す）。build の失敗は覚える */
+    const p: Promise<boolean> = ac.audioWorklet.addModule(this.o.url).then(
+      () => {
+        try {
+          return this.o.build(ac);
+        } catch {
+          return false;
+        }
+      },
+      () => {
+        if (this.loading === p) this.loading = null;
+        return false;
+      },
+    );
+    this.loading = p;
+    return p;
   }
 }

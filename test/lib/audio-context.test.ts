@@ -139,16 +139,50 @@ describe('ワークレットを読み込んで鳴らし始める', () => {
     expect(log.at(-1)).toBe('resumed');
   });
 
-  it('読み込めなければ false。build・2 度目の resume・resumed を呼ばず、読み込み直さない', async () => {
+  it('読み込めなければ false。build・2 度目の resume・resumed を呼ばない', async () => {
     failModule = true;
     const resumed = vi.fn(),
       h = host({ resumed });
     expect(await h.ready()).toBe(false);
     expect(log).toEqual(['new()', 'resume', 'addModule(w.js)']);
-    failModule = false;
-    expect(await h.ready()).toBe(false);
-    expect(log.filter((l) => l.startsWith('addModule'))).toHaveLength(1);
     expect(resumed).not.toHaveBeenCalled();
+  });
+
+  it('読み込めなかったあとに頼まれたら、読み込み直す（一時的な回線の失敗）', async () => {
+    failModule = true;
+    const h = host();
+    expect(await h.ready()).toBe(false);
+    failModule = false;
+    log = [];
+    expect(await h.ready()).toBe(true);
+    expect(log).toEqual(['resume', 'addModule(w.js)', 'build', 'resume']);
+    expect(await h.load()).toBe(true);
+    expect(log.filter((l) => l.startsWith('addModule'))).toHaveLength(1);
+  });
+
+  it('load も、読み込めなかったあとに頼まれたら読み込み直す', async () => {
+    failModule = true;
+    const h = host();
+    expect(await h.load()).toBe(false);
+    failModule = false;
+    expect(await h.load()).toBe(true);
+    expect(log.filter((l) => l.startsWith('addModule'))).toHaveLength(2);
+  });
+
+  it('読み込みの途中で頼まれたら、同じ読み込みを待つ', async () => {
+    const h = host(),
+      a = h.ready(),
+      b = h.ready();
+    expect(await Promise.all([a, b])).toEqual([true, true]);
+    expect(log.filter((l) => l.startsWith('addModule'))).toHaveLength(1);
+  });
+
+  it('build が false を返したときは、読み込み直さない', async () => {
+    const build = vi.fn(() => false),
+      h = host({ build });
+    expect(await h.ready()).toBe(false);
+    expect(await h.ready()).toBe(false);
+    expect(build).toHaveBeenCalledTimes(1);
   });
 
   it('build が false を返すか投げたら、読み込めなかったものとする', async () => {
