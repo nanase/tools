@@ -1,0 +1,142 @@
+/**
+ * コード進行の演奏: 演奏の開始・停止・小節の移動、止まっている間の試聴、演奏中のコマごとの描き直し、音量と残響
+ */
+
+import { autoPause } from '@lib/music/auto-pause';
+import { outVol, type PlayKey } from '@lib/music/play-params';
+import { Choice } from '@lib/ui/choice';
+import { $ } from '@lib/ui/dom';
+import { ParamGroup } from '@lib/ui/param';
+import { previewNotes } from './band';
+import { litAt, MidiPlay } from './midi-play';
+import { CLICK, VOL0 } from './params';
+import { audio, barOf, curK, entryAt, isPlaying, mplay, player, S, soundingGroups } from './state';
+import { draw, hitParts, posText, showEd } from './view';
+
+let previewBus: GainNode | null = null;
+/** 止まっている間の試聴（和音 1 つ） */
+export function preview(k: number): void {
+  const e = S.entries[k];
+  if (!e || isPlaying()) return;
+  void audio.ready().then((ok) => {
+    const ac = audio.ac,
+      g = audio.bus();
+    if (!ok || !ac || !g) return;
+    if (previewBus) audio.drop(previewBus);
+    previewBus = g;
+    const w = ac.currentTime + 0.02;
+    for (const x of previewNotes(e, S.song)) audio.note(x, w + x.t, w + x.end, g);
+    setTimeout(() => {
+      if (previewBus === g) audio.drop(g);
+    }, 1800);
+  });
+}
+const pp = $<HTMLButtonElement>('#cp-pp');
+export function syncPlay(): void {
+  const on = isPlaying();
+  pp.classList.toggle('on', on);
+  pp.setAttribute('aria-label', on ? '一時停止' : '演奏');
+  pp.title = on ? '一時停止' : '選んだ和音から演奏';
+  $('#cp-st').hidden = false;
+  $('#cp-led').className = on ? 'led on' : 'led';
+  $('#cp-stT').textContent = on ? '演奏中' : '待機中';
+  posText(on ? Math.max(0, curK()) : S.cue);
+}
+export async function play(): Promise<void> {
+  if (isPlaying()) return pause();
+  if (previewBus) audio.drop(previewBus);
+  const k = S.sel ?? S.cue;
+  if (!(await (S.M ? mplay.start(k > 0 ? (S.entries[k]?.start ?? 0) : 0) : player.start(k)))) return;
+  syncPlay();
+  requestAnimationFrame(frame);
+}
+function pause(): void {
+  const k = curK();
+  if (S.M) {
+    mplay.halt();
+    S.lit = [];
+    hitParts(null);
+  } else player.halt();
+  if (k >= 0) S.cue = k;
+  syncPlay();
+  draw();
+}
+player.onEnd = mplay.onEnd = () => {
+  S.cue = 0;
+  S.lit = [];
+  hitParts(null);
+  syncPlay();
+  draw();
+};
+/** 弾き始めの位置を変える（演奏中はすぐそこへ移る） */
+export function cueTo(k: number): void {
+  S.cue = k;
+  if (S.M) {
+    if (mplay.playing) mplay.jump(S.entries[k]?.start ?? 0);
+    else posText(k);
+  } else if (player.playing) player.jump(k);
+  else posText(k);
+}
+function barJump(dir: -1 | 1): void {
+  if (!S.entries.length) return;
+  const cur = isPlaying() ? Math.max(0, curK()) : S.cue;
+  if (S.M) {
+    /* MIDI ファイルは小節の頭から弾き直す。前へは、小節の頭から 1 拍より後ろならその小節の頭へ */
+    const st = S.M.m.smf.starts,
+      n = barOf(S.entries[cur]) - 1,
+      b = mplay.beat() ?? S.entries[cur].start,
+      to = dir < 0 && b - st[n] > 1 ? st[n] : st[Math.max(0, Math.min(st.length - 1, n + dir))];
+    S.cue = entryAt(to);
+    if (mplay.playing) mplay.jump(to);
+    else posText(S.cue);
+    draw();
+    return;
+  }
+  const target = S.entries[cur].bar + dir;
+  let k = S.entries.findIndex((e) => e.bar >= target);
+  if (target < 1) k = 0;
+  if (k < 0) return;
+  S.sel = k;
+  cueTo(k);
+  draw();
+  showEd();
+}
+pp.addEventListener('click', () => void play());
+$('#cp-prev').addEventListener('click', () => barJump(-1));
+$('#cp-next').addEventListener('click', () => barJump(1));
+autoPause(audio, { pause: () => isPlaying() && pause(), hidden: () => (S.M ? mplay.tick() : player.tick()) });
+new ParamGroup<PlayKey>([outVol(VOL0)], (v) => audio.vol(v.vol));
+export const clickGroup = new ParamGroup<'clk'>([CLICK], (v) => {
+  audio.click = 10 ** (v.clk / 20);
+});
+new Choice<string>($('#p-room'), (v) => audio.setRoom(v));
+
+function frame(): void {
+  if (!isPlaying()) {
+    S.cartBeat = null;
+    draw();
+    return;
+  }
+  if (S.M) {
+    const b = mplay.beat() ?? 0,
+      k = entryAt(b),
+      e = S.entries[k];
+    S.cartBeat = b;
+    S.age = e ? ((S.M.m.tm.tau(b) - S.M.m.tm.tau(e.start)) * 60) / S.M.m.smf.bpm : 0;
+    S.lit = litAt(soundingGroups(), b, S.M.band && e ? MidiPlay.chordTones(e) : []);
+    hitParts(b);
+    posText(k);
+    draw();
+    requestAnimationFrame(frame);
+    return;
+  }
+  const occ = player.current(),
+    now = audio.now() ?? 0;
+  if (occ) {
+    S.age = now - occ.at;
+    S.cartBeat = occ.e.start + Math.min(1, S.age / occ.dur) * occ.e.beats;
+    posText(occ.k);
+  }
+  draw();
+  requestAnimationFrame(frame);
+}
