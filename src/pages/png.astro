@@ -53,13 +53,13 @@ const CMP = ['None', 'Sub', 'Up', 'Average', 'Paeth', '適応'];
         <a slot="aux" class="aux" href={`${import.meta.env.BASE_URL}image-corruption/`} title="このファイルの壊れ方の比較">画像の破損</a>
         <div slot="aux" class="seg"><button type="button" id="saveBtn" title="符号化した PNG ファイルを保存" disabled>保存</button></div>
         <dl class="metrics c3">
-          <div class="m m-main"><dt>ファイルの大きさ</dt><dd><span id="o-size">—</span><span class="m-sub" id="o-sizes"></span></dd></div>
-          <div class="m"><dt>1 画素あたり</dt><dd><span id="o-bpp">—</span><span class="m-sub" id="o-bpps"></span></dd></div>
-          <div class="m"><dt>圧縮率</dt><dd><span id="o-ratio">—</span><span class="m-sub" id="o-ratios"></span></dd></div>
-          <div class="m"><dt>ブラウザの zlib</dt><dd><span id="o-zl">—</span><span class="m-sub" id="o-zls"></span></dd></div>
-          <div class="m"><dt>文字</dt><dd><span id="o-lit">—</span><span class="m-sub" id="o-lits"></span></dd></div>
-          <div class="m"><dt>一致</dt><dd><span id="o-mat">—</span><span class="m-sub" id="o-mats"></span></dd></div>
-          <div class="m"><dt>CRC-32 · Adler-32</dt><dd><span id="o-crc">—</span><span class="m-sub" id="o-crcs"></span></dd></div>
+          <div class="m m-main"><dt>ファイルの大きさ</dt><dd><span id="o-size">—</span><span class="m-sub mono" id="o-sizes"></span></dd></div>
+          <div class="m"><dt>1 画素あたり</dt><dd><span id="o-bpp">—</span><span class="m-sub mono" id="o-bpps"></span></dd></div>
+          <div class="m"><dt>圧縮率</dt><dd><span id="o-ratio">—</span><span class="m-sub mono" id="o-ratios"></span></dd></div>
+          <div class="m"><dt>ブラウザの zlib</dt><dd><span id="o-zl">—</span><span class="m-sub mono" id="o-zls"></span></dd></div>
+          <div class="m"><dt>文字</dt><dd><span id="o-lit">—</span><span class="m-sub mono" id="o-lits"></span></dd></div>
+          <div class="m"><dt>一致</dt><dd><span id="o-mat">—</span><span class="m-sub mono" id="o-mats"></span></dd></div>
+          <div class="m"><dt>CRC-32 · Adler-32</dt><dd><span id="o-crc">—</span><span class="m-sub mono" id="o-crcs"></span></dd></div>
         </dl>
       </Panel>
     </div>

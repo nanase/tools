@@ -99,5 +99,5 @@
 .flg b{font-weight:700;color:var(--ink)}
 
 /* 測定の枠の補足 */
-.a-out .m-sub{display:block;margin-top:2px;font:500 12px/1.5 var(--mono);color:var(--ink-3);letter-spacing:0}
-.m-main .m-sub{margin-top:4px}
+.m-sub{letter-spacing:0}
+.a-out .m-sub.hh{display:block}

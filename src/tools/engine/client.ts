@@ -173,9 +173,9 @@ function showSpec(): void {
   $('#c-bs').innerHTML = u(`${fx(spec.bore * 1000, 1)}×${fx(spec.stroke * 1000, 1)}`, 'mm');
   $('#c-cr').textContent = fx(spec.cr, 1);
   $('#c-tq').innerHTML =
-    `${u(String(spec.rated.torque), 'N·m')} <span class="m-sub">${grp(spec.rated.torqueRpm)} rpm</span>`;
+    `${u(String(spec.rated.torque), 'N·m')} <span class="m-sub sans">${grp(spec.rated.torqueRpm)} rpm</span>`;
   $('#c-pw').innerHTML =
-    `${u(String(spec.rated.power / 1000), 'kW')} <span class="m-sub">${grp(spec.rated.powerRpm)} rpm</span>`;
+    `${u(String(spec.rated.power / 1000), 'kW')} <span class="m-sub sans">${grp(spec.rated.powerRpm)} rpm</span>`;
   $('#c-ex').innerHTML = u(
     fx(
       spec.exhaust.reduce((s, g) => s + g.len, 0),

@@ -106,8 +106,6 @@
 .a-abr{container-type:inline-size}
 
 /* 計算結果 */
-.m-sub{display:block;margin-top:2px;font:12px/1.5 var(--sans);color:var(--ink-3)}
-.m-main .m-sub{margin-top:4px}
 
 /* レンズデータ */
 .a-rx{font-size:14.5px}

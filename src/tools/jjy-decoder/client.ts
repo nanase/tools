@@ -667,7 +667,7 @@ function showSel(v: View): void {
     Number.isFinite(w) && k !== 'S'
       ? `${(w / 1000).toFixed(3)}<span class="u">s</span>` +
           (k && k !== '?'
-            ? `<span class="m-sub">規定 ${WIDTH[k]} 秒</span>`
+            ? `<span class="m-sub sans">規定 ${WIDTH[k]} 秒</span>`
             : '<span class="m-note">規定の幅から外れています</span>')
       : k === 'S'
         ? '<span class="tx">モールス符号</span>'
@@ -836,7 +836,7 @@ interface DateItems {
 }
 function dateItems(o: DateItems): void {
   const ok: Mark = o.prov ? 'pv' : 'ok';
-  const note = o.yNote ? `<span class="m-sub">${o.yNote}</span>` : '';
+  const note = o.yNote ? `<span class="m-sub sans">${o.yNote}</span>` : '';
   html('#o-y', o.Y > 0 ? `${o.Y}${note}` : `—${note}`);
   mark('#o-y', o.Y > 0 ? ok : '');
   const date = !!(o.mo && o.day);
@@ -954,7 +954,7 @@ function renderFlags(v: View): void {
     html(
       `#fl${i}`,
       (bad && !note ? `<span style="color:var(--warn)">${val}</span>` : val) +
-        (note ? `<span class="${bad ? 'm-note' : 'm-sub'}">${note}</span>` : ''),
+        (note ? `<span class="${bad ? 'm-note' : 'm-sub sans'}">${note}</span>` : ''),
     );
   });
   txt('#f-aux', !fr ? '' : fr.done ? `${hm(r) || '??:??'} の分` : `${hm(r) || '受信中'} の分（受信中）`);

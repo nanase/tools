@@ -47,7 +47,6 @@
 @media (pointer:coarse){.sel select{height:36px}}
 
 /* 指標 */
-.m-sub{display:block;margin-top:4px;font:12px/1.5 var(--sans);color:var(--ink-3)}
 .vd{display:inline-block;padding:0 7px;border:1px solid var(--line-2);border-radius:4px;font-weight:700;color:var(--ink)}
 .vd.bad{border-color:var(--warn);color:var(--warn)}
 .bands{width:100%;font-variant-numeric:tabular-nums}

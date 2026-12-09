@@ -14,7 +14,7 @@
 /* 計算結果 */
 /* 2 列の狭い枠では、補足の長い共振コンデンサと自己共振を全幅にする（値が … で隠れないように） */
 @container (max-width:359.98px){.pc-w2{grid-column:1/-1}}
-.m-sub{display:block;margin-top:2px;font:500 12px/1.5 var(--mono);color:var(--ink-3)}
+.m-main .m-sub{margin-top:2px}
 .m-main .m-note{font-size:12.5px;letter-spacing:0}
 
 /* 表示窓: カーソル、補助線 */

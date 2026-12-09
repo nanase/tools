@@ -16,7 +16,8 @@
 .a-in.drop,.a-img.drop{border-color:var(--focus);box-shadow:inset 0 0 0 1px var(--focus)}
 
 /* 計算結果 */
-.m-sub{display:block;margin-top:2px;font:500 12px/1.5 var(--mono);color:var(--ink-3);letter-spacing:0}
+.m-sub{letter-spacing:0}
+.m-main .m-sub{margin-top:2px}
 
 /* ---------- 画像 ---------- */
 /* 画像そのものの上に描く印（選んだブロック・拡大の範囲）は、どの色の画像でも見えるよう黒と白を重ねる */
