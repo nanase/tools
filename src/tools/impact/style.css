@@ -12,8 +12,8 @@
 .ip-bar{width:44px;height:10px;border-radius:2px}
 .ip-pr{background:linear-gradient(90deg,#285abe,#5ac8ff,#fff)}
 .ip-tm{background:linear-gradient(90deg,#961e0a,#ff6e14,#ffbe46,#fff5d2)}
-.ip-tr{background:#52c4dd}
-.ip-law{background:#f2c230}
+.ip-tr{background:var(--vf-ch2)}
+.ip-law{background:var(--vf-ch1)}
 .ip-only{display:none}
 #ip-fig.lines .ip-only{display:inline-flex}
 .ip-hint{margin-left:auto;color:var(--ink-3)}
@@ -71,7 +71,7 @@
 /* 計算中の灯り（LED と同じオレンジ）と回る輪 */
 .ip-led{display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:50%;background:var(--led-off);vertical-align:1px}
 .ip-led.on{background:var(--accent);box-shadow:0 0 6px var(--accent)}
-.ip-busy{position:absolute;right:10px;bottom:10px;display:none;width:16px;height:16px;border:2px solid rgb(232 230 223 / .4);border-top-color:#ff8a4c;border-radius:50%;animation:ip-spin .8s linear infinite}
+.ip-busy{position:absolute;right:10px;bottom:10px;display:none;width:16px;height:16px;border:2px solid rgb(232 230 223 / .4);border-top-color:var(--vf-accent);border-radius:50%;animation:ip-spin .8s linear infinite}
 #ip-fig.busy .ip-busy{display:block}
 @keyframes ip-spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.ip-busy{animation-duration:2.4s}}

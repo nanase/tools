@@ -1,7 +1,7 @@
 /* VVVF のページだけのスタイル。枠の並びと工程のカードは PCM のページの CSS をそのまま使う */
 .vv-cy{height:170px}
 .vv-map{height:300px}
-.vv-spec{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:#000}
+.vv-spec{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--vf-black)}
 .vv-sp{height:170px}
 .vv-ratio{min-height:1.5em;margin:6px 2px;font:500 13px/1.5 var(--mono);color:var(--ink);font-variant-numeric:tabular-nums}
 

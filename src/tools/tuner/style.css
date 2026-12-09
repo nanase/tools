@@ -60,14 +60,14 @@
  * 12 音のストロボ。窓ごとに 1 つの音名（ピッチクラス）、窓の中の帯は下から 2〜5 オクターブ。
  * 窓は機械式のストロボのように、テーマによらず暗い地に明るい縞で描く。合っている音の窓は枠を太く、合格の幅に入ると緑
  */
-.sb12{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;padding:10px;border:1px solid #2b3237;border-radius:var(--r);background:#08090a;box-shadow:inset 0 1px 4px rgb(0 0 0 / .5)}
+.sb12{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;padding:10px;border:1px solid var(--vf-line);border-radius:var(--r);background:var(--vf-screen);box-shadow:inset 0 1px 4px rgb(0 0 0 / .5)}
 @container (max-width:560px){.sb12{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:8px}}
-.swin{display:grid;gap:5px;padding:5px 5px 6px;border:1px solid #2b3237;border-radius:4px}
-.swin>span{min-height:13px;font:700 13px/1 var(--mono);color:#838c93;text-align:center;white-space:nowrap}
+.swin{display:grid;gap:5px;padding:5px 5px 6px;border:1px solid var(--vf-line);border-radius:4px}
+.swin>span{min-height:13px;font:700 13px/1 var(--mono);color:var(--vf-ink-3);text-align:center;white-space:nowrap}
 .swin svg{display:block;width:100%;height:auto}
 .swin .stp,.swin .bgd{fill:#dfe3e6}
-.swin .sep{fill:none;stroke:#2b3237;stroke-width:1}
-.swin.on{border-color:#aab3b8;box-shadow:inset 0 0 0 1px #aab3b8}
+.swin .sep{fill:none;stroke:var(--vf-line);stroke-width:1}
+.swin.on{border-color:var(--vf-ink-2);box-shadow:inset 0 0 0 1px var(--vf-ink-2)}
 .swin.on>span{color:#eef0eb}
 .swin.ok{border-color:#46c464;box-shadow:inset 0 0 0 1px #46c464}
 .swin.ok>span{color:#46c464}

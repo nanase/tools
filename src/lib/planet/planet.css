@@ -25,21 +25,21 @@
 .pn-dtrow{display:inline-flex;align-items:center;gap:6px}
 
 /* 望遠の窓: 光の量そのものを描くので、テーマに依らず黒い地 */
-.pn-view{position:relative;aspect-ratio:2.2/1;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:#000;touch-action:manipulation}
+.pn-view{position:relative;aspect-ratio:2.2/1;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--vf-black);touch-action:manipulation}
 .pn-view canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #pc,#ac{cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 #pc.drag,#ac.drag{cursor:grabbing}
 .pn-strip{aspect-ratio:8/1;margin-top:10px}
 .pn-allv{aspect-ratio:2/1}
 @media (--max-640){.pn-view{aspect-ratio:3/2}.pn-strip{aspect-ratio:7/2}.pn-allv{aspect-ratio:1/1}}
-.pn-lab{position:absolute;left:10px;top:8px;font:500 11.5px/1.45 var(--mono);color:#e6e8e4;text-shadow:0 0 3px #000,0 0 6px #000;pointer-events:none}
+.pn-lab{position:absolute;left:10px;top:8px;font:500 11.5px/1.45 var(--mono);color:var(--vf-ink);text-shadow:0 0 3px #000,0 0 6px #000;pointer-events:none}
 .pn-lab.pn-b{top:auto;bottom:8px;right:10px}
 .pn-labs{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.pn-sl{position:absolute;transform:translate(-50%,0);font:600 11px/1.2 var(--sans);white-space:nowrap;text-shadow:0 0 3px #000,0 0 6px #000;color:#e6e8e4;text-align:center}
+.pn-sl{position:absolute;transform:translate(-50%,0);font:600 11px/1.2 var(--sans);white-space:nowrap;text-shadow:0 0 3px #000,0 0 6px #000;color:var(--vf-ink);text-align:center}
 .pn-sl.pn-up{transform:translate(-50%,-100%)}
-.pn-sl small{display:block;font:500 10px var(--mono);color:#aab3b8}
-.pn-sl.pn-sh{color:#aab3b8;font-weight:500}
-.pn-edge{position:absolute;top:46%;font:500 11.5px/1.45 var(--mono);color:#e6e8e4;text-shadow:0 0 3px #000,0 0 6px #000}
+.pn-sl small{display:block;font:500 10px var(--mono);color:var(--vf-ink-2)}
+.pn-sl.pn-sh{color:var(--vf-ink-2);font-weight:500}
+.pn-edge{position:absolute;top:46%;font:500 11.5px/1.45 var(--mono);color:var(--vf-ink);text-shadow:0 0 3px #000,0 0 6px #000}
 .pn-edge.pn-l{left:10px}
 .pn-edge.pn-r{right:10px;text-align:right}
 .pn-sd{position:absolute;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;background:#f4f1e8;box-shadow:0 0 4px rgb(255 255 255 / .6)}
@@ -47,20 +47,20 @@
 .pn-sd.pn-sm{width:3px;height:3px;margin:-1.5px 0 0 -1.5px;background:#ee8458;box-shadow:none}
 .pn-sl.pn-si{font-weight:500;font-size:10px;color:#f0b49c}
 .pn-sd.pn-hid{background:none;border:1px dashed #6d777e;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;box-shadow:none}
-.pn-scale{position:absolute;right:12px;bottom:8px;font:500 10.5px var(--mono);color:#aab3b8;text-align:center;pointer-events:none}
-.pn-scale i{display:block;height:4px;border:1px solid #aab3b8;border-top:0;margin-bottom:2px}
+.pn-scale{position:absolute;right:12px;bottom:8px;font:500 10.5px var(--mono);color:var(--vf-ink-2);text-align:center;pointer-events:none}
+.pn-scale i{display:block;height:4px;border:1px solid var(--vf-ink-2);border-top:0;margin-bottom:2px}
 .pn-view .busy-mark{top:44px}
 .pn-vctl{position:absolute;right:8px;top:8px;display:flex;align-items:center;gap:4px}
-.pn-vbtn{min-width:30px;height:28px;padding:0 8px;border:1px solid #48525a;border-radius:4px;background:rgb(10 12 14 / .72);color:#e6e8e4;font:500 13px/1 var(--sans);cursor:pointer}
-.pn-vbtn:hover{background:rgb(10 12 14 / .9)}
+.pn-vbtn{min-width:30px;height:28px;padding:0 8px;border:1px solid var(--vf-line-2);border-radius:4px;background:var(--vf-shade);color:var(--vf-ink);font:500 13px/1 var(--sans);cursor:pointer}
+.pn-vbtn:hover{background:var(--vf-shade-2)}
 /* 全画面のボタンは拡大・縮小の並びの右端に */
-.pn-vctl .fs-btn{position:static;width:30px;height:28px;border:1px solid #48525a;border-radius:4px;background:rgb(10 12 14 / .72)}
-.pn-vctl .fs-btn:hover{background:rgb(10 12 14 / .9)}
+.pn-vctl .fs-btn{position:static;width:30px;height:28px;border:1px solid var(--vf-line-2);border-radius:4px;background:var(--vf-shade)}
+.pn-vctl .fs-btn:hover{background:var(--vf-shade-2)}
 /* 全画面: 惑星の図を画面いっぱいに。時刻・日時の帯・表示の設定は浮かぶ枠に */
 .pn-view.fs-on{aspect-ratio:auto;border:0}
 .pn-vbtn:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
-.pn-vz{min-width:3.6em;text-align:center;font:500 11.5px var(--mono);color:#e6e8e4;text-shadow:0 0 3px #000}
-.pn-vmsg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;color:#aab3b8;font:500 13px var(--sans)}
+.pn-vz{min-width:3.6em;text-align:center;font:500 11.5px var(--mono);color:var(--vf-ink);text-shadow:0 0 3px #000}
+.pn-vmsg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;color:var(--vf-ink-2);font:500 13px var(--sans)}
 
 /* 今夜の帯: 横に時刻、縦に衛星ごとの現象 */
 .pn-nb{display:block;width:100%;height:auto;overflow:visible;margin-top:8px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}

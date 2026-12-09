@@ -16,7 +16,7 @@
 /* 断面は見やすさのため、ライトのテーマでも夜の色で描く（凡例の印も合わせる）。
    色: 空・雲・地面・山・光った瞬間・反射・家の壁と屋根と、文字・目盛り・届く時刻・聞き手はサイトの夜の色 */
 .th-dk{--th-sky:#0e1418;--th-cloud:#252c32;--th-earth:#2a2620;--th-hill:#4a4236;--th-flash:#dfe8ff;--th-echo:#a991f0;--th-wall:#6b6151;--th-roof:#9a6f57;
-  --screen:#08090a;--ink:#e6e8e4;--ink-3:#838c93;--grid:#1c2428;--grid-2:#3b474e;--ch1:#f2c230;--ch2:#52c4dd;--accent:#ff8a4c}
+  --screen:var(--vf-screen);--ink:var(--vf-ink);--ink-3:var(--vf-ink-3);--grid:var(--vf-grid);--grid-2:var(--vf-grid-2);--ch1:var(--vf-ch1);--ch2:var(--vf-ch2);--accent:var(--vf-accent)}
 
 .th-cv{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--screen);box-shadow:inset 0 1px 3px rgb(0 0 0 / .19)}
 .th-cv canvas{display:block;width:100%}

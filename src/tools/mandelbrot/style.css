@@ -1,5 +1,5 @@
 /* マンデルブロ集合のページ。図とその上に重ねる部品・浮かぶ枠は、図の色に合わせてテーマに依らない暗い地にする */
-.mb-stage{position:relative;border-radius:var(--r);overflow:hidden;background:#000;user-select:none;-webkit-user-select:none;--mb-glass:rgba(14,16,18,.86);--mb-edge:#3a4048;--mb-ink:#e6e8e4;--mb-ink2:#a6aeb4;--mb-led:#e8833a}
+.mb-stage{position:relative;border-radius:var(--r);overflow:hidden;background:var(--vf-black);user-select:none;-webkit-user-select:none;--mb-glass:rgba(14,16,18,.86);--mb-edge:var(--vf-edge);--mb-ink:var(--vf-ink);--mb-ink2:#a6aeb4;--mb-led:#e8833a}
 .mb-box{position:relative}
 #mb-cv{display:block;width:100%;aspect-ratio:16/10;touch-action:none;cursor:grab;outline:none}
 #mb-cv.drag{cursor:grabbing}
@@ -11,9 +11,9 @@
 .mb-bl{left:8px;bottom:8px}
 .mb-br{right:8px;bottom:8px}
 .mb-sel{font:inherit;font-size:13px;color:var(--mb-ink);background:var(--mb-glass);border:1px solid var(--mb-edge);border-radius:8px;padding:5px 8px;min-width:10em;cursor:pointer}
-.mb-sel option{background:#1d2126;color:var(--mb-ink)}
+.mb-sel option{background:var(--vf-field);color:var(--mb-ink)}
 .mb-tg{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:0 10px;border:1px solid var(--mb-edge);border-radius:8px;background:var(--mb-glass);color:var(--mb-ink);font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
-.mb-tg:hover{border-color:#5a646d}
+.mb-tg:hover{border-color:var(--vf-edge-2)}
 .mb-tg .led{background:#4a525a}
 .mb-tg[aria-pressed="true"] .led,.mb-tg .led.on{background:var(--mb-led);box-shadow:0 0 5px var(--mb-led)}
 .mb-deep{cursor:default}
@@ -44,23 +44,23 @@
 .mb-v{font:12px var(--mono);font-variant-numeric:tabular-nums;text-align:right}
 .mb-btns{display:flex;gap:6px;justify-content:space-between;margin-top:6px}
 .mb-btns.mb-end{justify-content:flex-end}
-.mb-flt .mb-tg{background:#1d2126}
+.mb-flt .mb-tg{background:var(--vf-field)}
 .mb-pals{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
 .mb-pal{width:34px;height:18px;padding:0;border:1px solid var(--mb-edge);border-radius:5px;cursor:pointer}
 .mb-pal[aria-pressed="true"]{outline:2px solid var(--mb-ink);outline-offset:2px}
 .mb-ju{position:absolute;left:8px;bottom:52px;width:210px;padding:6px}
 .mb-stage.mb-plo .mb-ju{bottom:204px}
-#mb-jcv{display:block;width:100%;aspect-ratio:1;border-radius:6px;background:#000}
+#mb-jcv{display:block;width:100%;aspect-ratio:1;border-radius:6px;background:var(--vf-black)}
 .mb-jcap{margin:4px 2px 0;color:var(--mb-ink2);font:12px var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mb-strip{position:absolute;left:8px;right:8px;bottom:52px;display:flex;gap:8px;overflow-x:auto;padding:6px;background:var(--mb-glass);border:1px solid var(--mb-edge);border-radius:10px;scrollbar-width:thin}
 .mb-strip[hidden]{display:none}
-.mb-place{flex:none;display:grid;gap:2px;width:112px;padding:4px;border:1px solid var(--mb-edge);border-radius:8px;background:#1d2126;color:var(--mb-ink);font:inherit;font-size:12px;text-align:left;cursor:pointer}
-.mb-place:hover{border-color:#5a646d}
-.mb-place canvas{display:block;width:102px;height:64px;border-radius:5px;background:#000}
+.mb-place{flex:none;display:grid;gap:2px;width:112px;padding:4px;border:1px solid var(--mb-edge);border-radius:8px;background:var(--vf-field);color:var(--mb-ink);font:inherit;font-size:12px;text-align:left;cursor:pointer}
+.mb-place:hover{border-color:var(--vf-edge-2)}
+.mb-place canvas{display:block;width:102px;height:64px;border-radius:5px;background:var(--vf-black)}
 .mb-place small{color:var(--mb-ink2);font:11px var(--mono)}
 /* 全画面: 図を画面いっぱいに。全画面のボタンは右上の切り替えの並びに置く */
 .mb-fs{position:static;width:34px;height:34px;border:1px solid var(--mb-edge);border-radius:8px;background:var(--mb-glass);color:var(--mb-ink)}
-.mb-fs:hover{background:var(--mb-glass);border-color:#5a646d}
+.mb-fs:hover{background:var(--mb-glass);border-color:var(--vf-edge-2)}
 .mb-fs svg{width:18px;height:18px;stroke-width:1.8}
 .mb-stage.fs-on{display:flex;flex-direction:column}
 .mb-stage.fs-on .mb-box{flex:1;min-height:0}

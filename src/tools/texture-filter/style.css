@@ -23,15 +23,15 @@
 #tf-cv{width:100%;height:100%;image-rendering:pixelated;touch-action:pan-y;outline:none}
 .tf-view.split #tf-cv{cursor:ew-resize}
 #tf-cv:focus-visible{box-shadow:inset 0 0 0 2px var(--focus)}
-.tf-tag{position:absolute;left:8px;top:8px;padding:2px 7px;border-radius:3px;background:rgb(0 0 0 / .72);color:#f2f2ee;font:500 13px/1.5 var(--mono);pointer-events:none;white-space:nowrap}
+.tf-tag{position:absolute;left:8px;top:8px;padding:2px 7px;border-radius:3px;background:var(--vf-veil-2);color:var(--vf-tag-ink);font:500 13px/1.5 var(--mono);pointer-events:none;white-space:nowrap}
 .tf-tag.r{left:auto;right:48px}
 .tf-tag[hidden],.tf-pyr[hidden],.tf-chips[hidden],.tf-msg[hidden]{display:none}
-.tf-msg{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:16px;color:#e6e8e4;font-size:14px;text-align:center}
+.tf-msg{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:16px;color:var(--vf-ink);font-size:14px;text-align:center}
 
 /* 縮めた絵の組: 映像の左上（空の上）に重ねる。下の隅はアクセルとブレーキ */
 .tf-pyr{--pk:.22;position:absolute;left:8px;top:8px;display:flex;align-items:flex-end;gap:4px;padding:5px;border-radius:4px;background:rgb(0 0 0 / .66)}
 @media (--max-560){.tf-pyr{--pk:.12;gap:2px;padding:4px}}
-.tf-pyr button{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:24px;padding:3px;border:1px solid #555;border-radius:3px;background:none;color:#e6e8e4;font:500 11px/1.2 var(--mono);cursor:pointer}
+.tf-pyr button{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:24px;padding:3px;border:1px solid #555;border-radius:3px;background:none;color:var(--vf-ink);font:500 11px/1.2 var(--mono);cursor:pointer}
 @media (--max-560){.tf-pyr button{min-width:20px;padding:2px;font-size:10px}}
 .tf-pyr button:hover{border-color:#888}
 .tf-pyr button[aria-pressed="true"]{border-color:#fff;box-shadow:inset 0 0 0 1px #fff}
@@ -42,7 +42,7 @@
 .tf-chips span{flex:1;border-radius:2px;color:#111;text-align:center}
 
 /* 速さ（下の中央）・アクセルとブレーキ（下の隅） */
-.tf-spd{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);padding:1px 10px;border-radius:6px;background:rgb(0 0 0 / .6);color:#f4f4ee;font:700 20px/1.35 var(--mono);white-space:nowrap;pointer-events:none}
+.tf-spd{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);padding:1px 10px;border-radius:6px;background:var(--vf-veil);color:#f4f4ee;font:700 20px/1.35 var(--mono);white-space:nowrap;pointer-events:none}
 .tf-spd small{margin-left:4px;font-size:12px;font-weight:500;opacity:.8}
 .tf-pedal{position:absolute;bottom:8px;left:8px;display:grid;place-content:center;gap:2px;width:72px;height:72px;padding:0;border:2px solid rgb(255 255 255 / .7);border-radius:12px;background:rgb(0 0 0 / .45);color:#fff;font:700 13px/1.2 var(--sans);text-align:center;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
 .tf-pedal.r{left:auto;right:8px}
