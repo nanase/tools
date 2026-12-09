@@ -5,6 +5,7 @@ import LedToggle from '@components/LedToggle.astro';
 import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import RelatedTools from '@components/RelatedTools.astro';
+import Seg from '@components/Seg.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import '../tools/tide/style.css';
 import { STEPS } from '../tools/tide/how';
@@ -29,9 +30,9 @@ const name = '潮の満ち引き';
 
     <Panel hid="hd-sky" title="月と太陽の引力" fixed>
       <LedToggle slot="aux" id="td-play" label="早送り" />
-      <div slot="aux" class="seg" id="p-sun" role="group" aria-label="引く天体"><button type="button" data-v="moon" aria-pressed="false">月だけ</button><button type="button" data-v="sun" aria-pressed="true">月と太陽</button></div>
+      <Seg slot="aux" id="p-sun" label="引く天体" choices={[['moon', '月だけ'], ['sun', '月と太陽']]} value="sun" />
       <div class="td-bar">
-        <div class="seg" id="p-span" role="group" aria-label="潮位のグラフの期間"><button type="button" data-v="day" aria-pressed="true">1 日</button><button type="button" data-v="week" aria-pressed="false">1 週間</button><button type="button" data-v="month" aria-pressed="false">1 か月</button></div>
+        <Seg id="p-span" label="潮位のグラフの期間" choices={[['day', '1 日'], ['week', '1 週間'], ['month', '1 か月']]} value="day" />
         <button type="button" class="tg" id="td-now">今日</button>
         <span class="td-when hw" id="td-when" data-ph="12月30日（水） 23:59">—</span>
       </div>
@@ -44,7 +45,7 @@ const name = '潮の満ち引き';
               <span class="stag"><i class="td-k-sea" aria-hidden="true"></i>海</span>
               <span class="stag"><i class="td-k-port" aria-hidden="true"></i>港</span>
             </div>
-            <div class="seg" id="p-ar" role="group" aria-label="矢印"><button type="button" data-v="pull" aria-pressed="false">月の引力</button><button type="button" data-v="diff" aria-pressed="true">中心との差</button></div>
+            <Seg id="p-ar" label="矢印" choices={[['pull', '月の引力'], ['diff', '中心との差']]} value="diff" />
           </div>
         </div>
         <div>

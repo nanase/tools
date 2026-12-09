@@ -8,6 +8,7 @@ import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
 import RelatedTools from '@components/RelatedTools.astro';
+import Seg from '@components/Seg.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import '../tools/pendulum-clock/style.css';
 import { type EscType, rateOf, springF, TABLES, TYPES } from '../tools/pendulum-clock/model';
@@ -65,9 +66,7 @@ const WIND = [
     <Panel hid="hd-fig" title="機械" fixed class="pc-fig">
       <div slot="aux" class="pc-aux">
         <button type="button" class="tg" id="pc-pause" aria-pressed="false" title="時計の動きを止める。もう一度押すと続ける">一時停止</button>
-        <div class="seg" id="pc-speed" role="group" aria-label="速さ">
-          {SPEEDS.map(([v, t]) => <button type="button" data-v={v} aria-pressed={v === '1' ? 'true' : 'false'}>{t}</button>)}
-        </div>
+        <Seg id="pc-speed" label="速さ" choices={SPEEDS} value="1" />
         <LedToggle id="pc-snd" label="音" on />
       </div>
       <div class="sbar lg pc-leg">
@@ -95,13 +94,9 @@ const WIND = [
         <div class="pc-side">
           <div class="pc-sg">
             <span class="pc-sl">脱進機</span>
-            <div class="seg" id="pc-type" role="group" aria-label="脱進機の型">
-              {(Object.keys(TYPES) as EscType[]).map((k) => <button type="button" data-v={k} aria-pressed={k === 'recoil' ? 'true' : 'false'}>{TYPES[k].name}</button>)}
-            </div>
+            <Seg id="pc-type" label="脱進機の型" choices={(Object.keys(TYPES) as EscType[]).map((k) => [k, TYPES[k].name] as const)} value="recoil" />
           </div>
-          <div class="seg pc-focus" id="pc-focus" role="group" aria-label="見る場所">
-            {FOCUS.map(([v, t]) => <button type="button" data-v={v} aria-pressed={v === 'full' ? 'true' : 'false'}>{t}</button>)}
-          </div>
+          <Seg id="pc-focus" label="見る場所" choices={FOCUS} value="full" class="pc-focus" />
           <div class="pc-v">
             <canvas data-cv="mini" class="pc-cv pc-h-mini" role="img" aria-label="機械の全体と表示中の範囲"></canvas>
             <span class="pc-cap">全体</span>
@@ -121,9 +116,7 @@ const WIND = [
               <button type="button" class="tg" id="pc-push" disabled>振り子を押す</button>
             </div>
             <div class="pc-row">
-              <div class="seg" id="pc-gal" role="group" aria-label="揺れの強さ">
-                {GALS.map(([v, t]) => <button type="button" data-v={v} aria-pressed={v === '0.8' ? 'true' : 'false'}>{t}</button>)}
-              </div>
+              <Seg id="pc-gal" label="揺れの強さ" choices={GALS} value="0.8" />
               <button type="button" class="tg" id="pc-kick">押す（0.3 秒）</button>
               <button type="button" class="tg" id="pc-quake">地震（20 秒）</button>
             </div>

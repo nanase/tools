@@ -6,6 +6,7 @@ import HowSteps from '@components/HowSteps.astro';
 import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import RelatedTools from '@components/RelatedTools.astro';
+import Seg from '@components/Seg.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import '../tools/image-resize/style.css';
 import { METHODS } from '../tools/image-resize/resample';
@@ -30,16 +31,10 @@ const ZOOMS = [1, 2, 4];
 
   <div class="tgrid" id="rz" data-mode="one">
     <Panel hid="hd-fig" title="結果" class="a-fig" fixed>
-      <div slot="aux" class="seg" id="rz-mode" role="group" aria-label="表示">
-        <button type="button" data-v="one" aria-pressed="true">単独</button>
-        <button type="button" data-v="cmp" aria-pressed="false">比較</button>
-        <button type="button" data-v="list" aria-pressed="false">一覧</button>
-      </div>
+      <Seg slot="aux" id="rz-mode" label="表示" choices={[['one', '単独'], ['cmp', '比較'], ['list', '一覧']]} value="one" />
       <div class="sbar rz-bar" id="rz-bar">
         <span class="rz-lab" id="l-zoom">表示</span>
-        <div class="seg" id="rz-zoom" role="group" aria-labelledby="l-zoom">
-          {ZOOMS.map((z) => <button type="button" data-v={String(z)} aria-pressed={z === 1 ? 'true' : 'false'}>{z} 倍</button>)}
-        </div>
+        <Seg id="rz-zoom" labelledby="l-zoom" choices={ZOOMS.map((z) => [z, `${z} 倍`] as const)} value={1} />
         <span id="rz-hint"></span>
       </div>
 

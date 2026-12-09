@@ -8,6 +8,7 @@ import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
 import RelatedTools from '@components/RelatedTools.astro';
+import Seg from '@components/Seg.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import '../tools/wire-heating/style.css';
 import { HOW } from '../tools/wire-heating/how';
@@ -37,19 +38,11 @@ const playIcon =
     <div class="wh-main">
       <Panel hid="hd-fig" title="配線" fixed>
         <span slot="aux" class="aux tp-st"><span class="led" id="wh-led" aria-hidden="true"></span><span id="wh-st" aria-live="polite"></span></span>
-        <div slot="aux" class="seg" id="wh-form" role="group" aria-label="形">
-          {FORM_OPT.map(([v, l], i) => <button type="button" data-v={v} aria-pressed={i === 0 ? 'true' : 'false'}>{l}</button>)}
-        </div>
+        <Seg slot="aux" id="wh-form" label="形" choices={FORM_OPT} value={FORM_OPT[0][0]} />
 
         <div class="wh-tools">
-          <div class="seg wh-board" id="wh-view" role="group" aria-label="表示">
-            <button type="button" data-v="T" aria-pressed="true">温度</button>
-            <button type="button" data-v="J" aria-pressed="false">電流密度</button>
-          </div>
-          <div class="seg" id="wh-scale" role="group" aria-label="色の目盛りの上限">
-            <button type="button" data-v="all" aria-pressed="true" title="通電から最後までの最高温度">全体の最高</button>
-            <button type="button" data-v="now" aria-pressed="false" title="今の時刻の最高温度。冷えていく熱の広がりが見やすい">今の最高</button>
-          </div>
+          <Seg id="wh-view" label="表示" choices={[['T', '温度'], ['J', '電流密度']]} value="T" class="wh-board" />
+          <Seg id="wh-scale" label="色の目盛りの上限" choices={[['all', '全体の最高', '通電から最後までの最高温度'], ['now', '今の最高', '今の時刻の最高温度。冷えていく熱の広がりが見やすい']]} value="all" />
         </div>
 
         <div class="wh-board">
@@ -113,10 +106,7 @@ const playIcon =
           <div>
             <div class="wh-ghr">
               <h3 class="wh-gh">時間の変化</h3>
-              <div class="seg wh-sseg" id="wh-taxis" role="group" aria-label="横軸の目盛り">
-                <button type="button" data-v="log" aria-pressed="true" title="短い時間ほど引き伸ばす">対数</button>
-                <button type="button" data-v="lin" aria-pressed="false" title="時間に比例">線形</button>
-              </div>
+              <Seg id="wh-taxis" label="横軸の目盛り" choices={[['log', '対数', '短い時間ほど引き伸ばす'], ['lin', '線形', '時間に比例']]} value="log" class="wh-sseg" />
             </div>
             <div class="scope wh-scr"><canvas class="wh-cv wh-hT" id="cv-time" data-seek role="slider" tabindex="-1" aria-label="最高温度と平均温度の時間の変化。押すとその時刻へ"></canvas></div>
           </div>

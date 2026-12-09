@@ -12,6 +12,8 @@ import '../styles/audio-input.css';
 import '../tools/tuner/style.css';
 import InputPanel from '@components/InputPanel.astro';
 import MonitorPanel from '@components/MonitorPanel.astro';
+import Row from '@components/Row.astro';
+import Seg from '@components/Seg.astro';
 import { INSTRUMENTS } from '../tools/tuner/notes';
 import { REF, TEMPERAMENTS, TOLS, TONICS, TRANSPOSE } from '../tools/tuner/params';
 import Theory from '../tools/tuner/Theory.astro';
@@ -62,7 +64,7 @@ const PCS = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯
   <div class="tgrid">
     <Panel hid="hd-fig" title="メータ" class="a-fig" fixed>
       <div slot="aux" class="pbar">
-        <div class="seg" id="p-view" role="group" aria-label="表示"><button type="button" data-v="meter" aria-pressed="true" title="ずれを針の位置で示す">メータ</button><button type="button" data-v="strobe" aria-pressed="false" title="12 の音名の窓の縞の動きでずれを表示">ストロボ</button></div>
+        <Seg id="p-view" label="表示" choices={[['meter', 'メータ', 'ずれを針の位置で示す'], ['strobe', 'ストロボ', '12 の音名の窓の縞の動きでずれを表示']]} value="meter" />
         <LedToggle id="runBtn" label="マイク" title="マイク入力の開始・停止" />
       </div>
       <div class="sbar">
@@ -130,24 +132,18 @@ const PCS = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯
           {INSTRUMENTS.filter((i) => i.tunings.length > 1).map((i) => (
             <ChoiceRow k={`tun-${i.v}`} name="調弦" choices={i.tunings.map((t) => [t.v, t.name] as const)} value={i.tunings[0].v} layout="chips" class="tunr" />
           ))}
-          <div class="prow wide" id="p-strl" hidden>
-            <div class="c-sym" aria-hidden="true"></div>
-            <div class="c-name"><span class="pn">弦の音</span><p class="desc tip" role="tooltip" hidden>基準ピッチと音律から求めた、各弦の目標の周波数</p></div>
+          <Row id="p-strl" name="弦の音" sub="基準ピッチと音律から求めた、各弦の目標の周波数" hidden class="wide">
             <div class="c-sub"><p class="strl" id="strl"></p></div>
-          </div>
+          </Row>
         </div>
       </Panel>
       <InputPanel mono>
-        <div class="prow wide">
-          <div class="c-sym" aria-hidden="true"></div>
-          <div class="c-name"><span class="pn">明瞭度</span><p class="desc tip" role="tooltip" hidden>音の周期のはっきりさ（0〜1）。0.90（縦線）未満は音高なし</p></div>
+        <Row name="明瞭度" sub="音の周期のはっきりさ（0〜1）。0.90（縦線）未満は音高なし" class="wide">
           <div class="c-sub"><div class="lvs"><div class="lvr"><span>NSDF</span><span class="lvb cl" aria-hidden="true"><i id="cl-bar"></i></span><b id="cl-t">—</b></div></div></div>
-        </div>
-        <div class="prow wide">
-          <div class="c-sym" aria-hidden="true"></div>
-          <div class="c-name"><span class="pn">マイクの処理</span><p class="desc tip" role="tooltip" hidden>実際に効いた設定。Safari は雑音抑圧と自動ゲインの指定に非対応</p></div>
+        </Row>
+        <Row name="マイクの処理" sub="実際に効いた設定。Safari は雑音抑圧と自動ゲインの指定に非対応" class="wide">
           <div class="c-sub"><p class="flg" id="flg">—</p></div>
-        </div>
+        </Row>
       </InputPanel>
       <MonitorPanel />
     </div>

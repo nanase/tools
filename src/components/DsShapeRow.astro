@@ -3,6 +3,7 @@
  * データ構造のページ（B木・二分ヒープ・赤黒木）の「キーの順番」の行。小さな棒の絵を付けた選択肢を並べる。
  * 選んだ値は `#<id>-shape` の [data-v] を client が読む
  */
+import Row from '@components/Row.astro';
 import { SHAPES, shapeAt } from '@lib/algo/bar-shapes';
 import { mulberry32 as rng } from '@lib/num/rng';
 
@@ -28,11 +29,9 @@ const BARS = [...SHAPES]
   .sort((a, b) => Number(b[0] === 'rand') - Number(a[0] === 'rand'))
   .map(([k, t]) => ({ k, t, svg: shapeSvg(k) }));
 ---
-<div class="prow chr wide">
-  <div class="c-sym" aria-hidden="true"></div>
-  <div class="c-name"><span class="pn" id="n-shape">{label}</span></div>
+<Row nameId="n-shape" name={label} class="chr wide">
   <div class="c-rst"></div>
   <div class="c-sub"><div class="chips" id={`${id}-shape`} role="group" aria-labelledby="n-shape">
     {BARS.map(({ k, t, svg }) => <button type="button" class="chip" data-v={k} aria-pressed={k === 'rand' ? 'true' : 'false'}><Fragment set:html={svg} />{t}</button>)}
   </div></div>
-</div>
+</Row>

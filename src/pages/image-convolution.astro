@@ -6,6 +6,7 @@ import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
 import RelatedTools from '@components/RelatedTools.astro';
+import Seg from '@components/Seg.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import '../tools/image-convolution/style.css';
 import { EDGES, H, KN, NC, PAD, PARAMS, SPEEDS, SRCS, W } from '../tools/image-convolution/params';
@@ -22,25 +23,17 @@ const ICON_HOME = '<rect x="1.5" y="1.5" width="1.8" height="9"/><path d="M10.5 
 
   <div class="tgrid">
     <Panel hid="hd-img" title="画像" class="a-img" fixed>
-      <div slot="aux" class="seg" id="p-view" role="group" aria-label="計算の順" data-nosave>
-        <button type="button" data-v="out" aria-pressed="true" title="窓の中の入力との積和を出力の 1 画素にする">出力ごとに集める</button><button type="button" data-v="in" aria-pressed="false" title="入力の値 × カーネルを出力へ足していく。配り終えると集めた結果と同じ">入力ごとに配る</button>
-      </div>
+      <Seg slot="aux" id="p-view" label="計算の順" choices={[['out', '出力ごとに集める', '窓の中の入力との積和を出力の 1 画素にする'], ['in', '入力ごとに配る', '入力の値 × カーネルを出力へ足していく。配り終えると集めた結果と同じ']]} value="out" nosave />
       <div class="ibar">
         <div class="grp"><span class="lbl" id="l-src">画像</span>
-          <div class="seg" id="p-src" role="group" aria-labelledby="l-src" data-nosave>
-            {SRCS.map(([v, l, t]) => <button type="button" data-v={v} aria-pressed={v === 'chart' ? 'true' : 'false'} title={t}>{l}</button>)}
-          </div>
+          <Seg id="p-src" labelledby="l-src" choices={SRCS} value="chart" nosave />
           <input type="file" id="fileIn" accept="image/*" hidden>
         </div>
         <div class="grp"><span class="lbl" id="l-edge">端の処理</span>
-          <div class="seg" id="p-edge" role="group" aria-labelledby="l-edge">
-            {EDGES.map(([v, l, t]) => <button type="button" data-v={v} aria-pressed={v === 'clamp' ? 'true' : 'false'} title={t}>{l}</button>)}
-          </div>
+          <Seg id="p-edge" labelledby="l-edge" choices={EDGES} value="clamp" />
         </div>
         <div class="grp" id="g-brush" hidden><span class="lbl" id="l-brush">クリック</span>
-          <div class="seg" id="p-brush" role="group" aria-labelledby="l-brush" data-nosave>
-            <button type="button" data-v="pick" aria-pressed="true" title="クリックした画素へ移る">移動</button><button type="button" data-v="w" aria-pressed="false" title="白で描く">白で描く</button><button type="button" data-v="k" aria-pressed="false" title="黒で描く">黒で描く</button>
-          </div>
+          <Seg id="p-brush" labelledby="l-brush" choices={[['pick', '移動', 'クリックした画素へ移る'], ['w', '白で描く', '白で描く'], ['k', '黒で描く', '黒で描く']]} value="pick" nosave />
           <button type="button" class="ic-btn" id="b-clear" title="描いたものを消して最初の絵に戻す">最初に戻す</button>
         </div>
       </div>
@@ -69,9 +62,7 @@ const ICON_HOME = '<rect x="1.5" y="1.5" width="1.8" height="9"/><path d="M10.5 
     </Panel>
 
     <Panel hid="hd-ker" title="カーネル h" class="a-ker">
-      <div slot="aux" class="seg" id="p-op" role="group" aria-label="演算">
-        <button type="button" data-v="conv" aria-pressed="true" title="カーネルを上下左右に反転してから重ねる">畳み込み</button><button type="button" data-v="corr" aria-pressed="false" title="カーネルを反転せずに重ねる">相関</button>
-      </div>
+      <Seg slot="aux" id="p-op" label="演算" choices={[['conv', '畳み込み', 'カーネルを上下左右に反転してから重ねる'], ['corr', '相関', 'カーネルを反転せずに重ねる']]} value="conv" />
       <div class="kch" id="p-kn" role="group" aria-label="カーネル">
         <div class="chips">{KN.map(([v, l, t]) => <button type="button" class="chip" data-v={v} aria-pressed={v === 'gauss' ? 'true' : 'false'} title={t}>{l}</button>)}</div>
         <span class="lbl">比較用の非線形フィルタ（畳み込みでない）</span>

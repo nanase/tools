@@ -6,6 +6,8 @@ import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
 import RelatedTools from '@components/RelatedTools.astro';
+import Row from '@components/Row.astro';
+import Seg from '@components/Seg.astro';
 import Toast from '@components/Toast.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import '../tools/jjy-decoder/style.css';
@@ -27,20 +29,18 @@ const name = 'JJY デコーダ';
     <div class="col c1">
       <Panel hid="hd-in" title="入力" class="a-in">
         <div slot="aux" class="srcbar">
-          <div class="seg" id="p-src" role="group" aria-label="入力元"><button type="button" data-v="mic" aria-pressed="true">マイク</button><button type="button" data-v="file" aria-pressed="false">ファイル</button><button type="button" data-v="test" aria-pressed="false">テスト信号</button></div>
+          <Seg id="p-src" label="入力元" choices={[['mic', 'マイク'], ['file', 'ファイル'], ['test', 'テスト信号']]} value="mic" />
           <button type="button" class="qbtn" id="srcBtn" aria-expanded="false" aria-controls="srcTip" aria-label="入力元について" title="入力元について">?</button>
         </div>
         <div class="ptab">
-          <div class="prow segr" id="p-run">
-            <div class="c-sym" aria-hidden="true"></div>
-            <div class="c-name"><span class="pn" id="runName">受信</span><p class="desc tip" id="t-run" role="tooltip" hidden>マイク・ライン入力</p></div>
+          <Row id="p-run" nameId="runName" tipId="t-run" name="受信" sub="マイク・ライン入力" class="segr">
             <div class="c-val">
               <LedToggle id="runBtn" label="マイク" man ledId="rxLed" aria-describedby="t-run" />
               <div class="seg" id="fileSeg" hidden><button type="button" id="fileBtn" aria-describedby="t-run">ファイルを選択</button></div>
               <input type="file" id="fileIn" accept="audio/*,.wav,.mp3,.m4a,.ogg,.flac" hidden>
             </div>
             <div class="c-sub"><p class="msg clip" id="m-run" aria-live="polite"></p><button type="button" class="tg" id="wavBtn" hidden>WAV を保存（3 分）</button></div>
-          </div>
+          </Row>
           <ChoiceRow k="fm" sym="<i>f</i><sub>0</sub>" name="搬送波" sub="周波数の決め方。自動は入力の中で最も振幅の大きい周波数" choices={[['auto', '自動'], ['manual', '手動']]} value="auto" msg />
           <ParamRow d={F_PARAM} />
           <ChoiceRow k="mon" sym="<i>~</i>" name="モニタ" sub="テスト信号をスピーカで鳴らす" choices={[['0', '出さない'], ['1', '出す']]} value="0" msg />

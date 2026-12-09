@@ -7,6 +7,7 @@ import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
 import RelatedTools from '@components/RelatedTools.astro';
+import Row from '@components/Row.astro';
 import RowReset from '@components/RowReset.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import '../tools/temperament/style.css';
@@ -82,9 +83,7 @@ const KEYS = keyboard();
 
       <Panel hid="hd-chd" title="和音" class="a-chd">
         <div class="ptab">
-          <div class="prow chr wide" id="p-chord" data-nm="和音・音程">
-            <div class="c-sym" aria-hidden="true"></div>
-            <div class="c-name"><span class="pn" id="n-chord">和音・音程</span><p class="desc tip" id="t-chord" role="tooltip" hidden>開いた長三和音 ＝ 根音・オクターブ・12 度・17 度（ピアノの調律で聴く形）</p></div>
+          <Row k="chord" name="和音・音程" sub="開いた長三和音 ＝ 根音・オクターブ・12 度・17 度（ピアノの調律で聴く形）" nm="和音・音程" class="chr wide">
             <RowReset label="和音・音程を既定値に戻す" />
             <div class="c-sub">
               <span class="cg" aria-hidden="true">和音</span>
@@ -92,7 +91,7 @@ const KEYS = keyboard();
               <span class="cg" aria-hidden="true">音程</span>
               <div class="chips" role="group" aria-label="音程">{INTERVALS.map((c) => <button type="button" class="chip" data-v={c.v} aria-pressed="false">{c.name}</button>)}</div>
             </div>
-          </div>
+          </Row>
         </div>
       </Panel>
     </div>

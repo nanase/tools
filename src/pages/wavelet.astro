@@ -2,7 +2,9 @@
 import Collapsible from '@components/Collapsible.astro';
 import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
+import ReadBar from '@components/ReadBar.astro';
 import RelatedTools from '@components/RelatedTools.astro';
+import Seg from '@components/Seg.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import '../styles/audio-input.css';
 import '../tools/wavelet/style.css';
@@ -57,7 +59,7 @@ const H8_PH = '平均 (00 + 00) / 2 = 00  差 (00 − 00) / 2 = −0.0  復元 0
 
   <div class="tgrid">
     <Panel hid="hd-or" title="1 同じ 1 秒の変換: フーリエ変換では「いつ」が消える" class="a-or">
-      <div class="bar"><span class="stag"><span class="bl" id="or-ord-l">順番</span><span class="seg" id="or-ord" role="group" aria-labelledby="or-ord-l"><button type="button" data-v="lh" aria-pressed="true">低い音 → 高い音</button><button type="button" data-v="hl" aria-pressed="false">高い音 → 低い音</button></span></span></div>
+      <div class="bar"><span class="stag"><span class="bl" id="or-ord-l">順番</span><Seg id="or-ord" labelledby="or-ord-l" choices={[['lh', '低い音 → 高い音'], ['hl', '高い音 → 低い音']]} value="lh" as="span" /></span></div>
       <div class="w2">
         <figure><figcaption class="vh"><span><b>信号</b> 2 つの音</span></figcaption><div class="scope"><svg viewBox="-50 -14 462 64" id="or-x" role="img" aria-label="信号（2 つの音）"></svg></div></figure>
         <figure><figcaption class="vh"><span><b>比べる波の形</b> 正弦波は 1 s 全体・ウェーブレットは短い一部分</span></figcaption><div class="scope"><svg viewBox="-98 -2 510 62" id="or-k" role="img" aria-label="正弦波とウェーブレットの形"></svg></div></figure>
@@ -69,7 +71,7 @@ const H8_PH = '平均 (00 + 00) / 2 = 00  差 (00 − 00) / 2 = −0.0  復元 0
 
     <Panel hid="hd-sl" title="2 短い波を重ねて、掛けて足す" class="a-sl" fixed>
       <div class="bar">
-        {[SL_SIG, SL_REV].map((s) => <span class="stag"><span class="bl" id={`${s.id}-l`}>{s.label}</span><span class="seg" id={s.id} data-nosave={s === SL_REV ? true : undefined} role="group" aria-labelledby={`${s.id}-l`}>{s.opts.map(([v, l]) => <button type="button" data-v={v} aria-pressed={v === s.v ? 'true' : 'false'}>{l}</button>)}</span></span>)}
+        {[SL_SIG, SL_REV].map((s) => <span class="stag"><span class="bl" id={`${s.id}-l`}>{s.label}</span><Seg id={s.id} labelledby={`${s.id}-l`} choices={s.opts} value={s.v} nosave={s === SL_REV} as="span" /></span>)}
         <span class="seg"><button type="button" id="sl-sweep" title="今の幅のまま左端から右端へ移動"><span class="i-go" aria-hidden="true">▶</span><span class="i-st" aria-hidden="true">■</span> この幅で掃引</button><button type="button" id="sl-clear" class="hand-only" title="塗った所の消去">消去</button></span>
       </div>
       <div class="w2">
@@ -89,32 +91,32 @@ const H8_PH = '平均 (00 + 00) / 2 = 00  差 (00 − 00) / 2 = −0.0  復元 0
         <span class="stag"><i class="w-sw-coi" aria-hidden="true"></i>端の影響</span>
         <span class="stag">波の山の位置: 最もよく合う所に調整</span>
       </div>
-      <div class="sbar rdbar" data-ph={SL_PH}><span class="rd" id="sl-rd"></span></div>
+      <ReadBar id="sl-rd" ph={SL_PH} />
     </Panel>
 
     <Panel hid="hd-pl" title="3 高い音は短い波、低い音は長い波で測る" class="a-pl">
       <div class="bar">
         <span class="bl" id="pl-sig-l">{PL_SIG.label}</span>
         <div class="chips" id={PL_SIG.id} role="group" aria-labelledby="pl-sig-l">{PL_SIG.opts.map(([v, l]) => <button type="button" class="chip" data-v={v} aria-pressed={v === PL_SIG.v ? 'true' : 'false'}>{l}</button>)}</div>
-        <span class="stag"><span class="bl" id="pl-ax-l">周波数軸</span><span class="seg" id="pl-ax" role="group" aria-labelledby="pl-ax-l"><button type="button" data-v="lin" aria-pressed="true" title="周波数を等間隔に">線形</button><button type="button" data-v="log" aria-pressed="false" title="1 オクターブを同じ高さに">対数</button></span></span>
+        <span class="stag"><span class="bl" id="pl-ax-l">周波数軸</span><Seg id="pl-ax" labelledby="pl-ax-l" choices={[['lin', '線形', '周波数を等間隔に'], ['log', '対数', '1 オクターブを同じ高さに']]} value="lin" as="span" /></span>
       </div>
       <div class="pl2">
         {[{ k: 0, s: PL_N, h: 'STFT（参考）', d: '同じ大きさのタイル' }, { k: 1, s: PL_W, h: 'ウェーブレット（DWT）', d: '低いほど横長のタイル' }].map((p) => (
           <figure class="plf">
-            <figcaption class="vh"><span><b>{p.h}</b> {p.d}</span><span class="seg" id={p.s.id} role="group" aria-label={p.s.label}>{p.s.opts.map(([v, l]) => <button type="button" data-v={v} aria-pressed={v === p.s.v ? 'true' : 'false'} title={p.k ? undefined : `窓の長さ ${l} 点`}>{l}</button>)}</span></figcaption>
+            <figcaption class="vh"><span><b>{p.h}</b> {p.d}</span><Seg id={p.s.id} label={p.s.label} choices={p.s.opts.map(([v, l]) => [v, l, p.k ? undefined : `窓の長さ ${l} 点`] as const)} value={p.s.v} as="span" /></figcaption>
             <div class="scope"><svg viewBox="-50 -6 462 64" id={`pl-x${p.k}`} role="img" aria-label="信号と、選んだタイルの波形"></svg></div>
             <div class="scope dk"><div class="cv"><canvas id={`pl-c${p.k}`} width="800" height="480"></canvas><svg viewBox="-50 -14 462 282" id={`pl-s${p.k}`} tabindex="0" role="img" aria-label={`${p.h}の時間と周波数の平面。矢印キーでタイルを選ぶ`}></svg></div></div>
           </figure>
         ))}
       </div>
-      <div class="sbar rdbar" data-ph={T_PH}><span class="rd" id="pl-rd"></span></div>
+      <ReadBar id="pl-rd" ph={T_PH} />
     </Panel>
 
     <Panel hid="hd-h8" title="4 速い計算: 隣り合う 2 つの平均と差" class="a-h8">
       <div class="bar">
         <span class="seg"><button type="button" id="h8-home" title="最初へ（分ける前の数）" aria-label="最初へ">⏮</button><button type="button" id="h8-next" title="次の段" aria-label="次の段">⏭</button></span>
         <b class="lev" id="h8-lev">段 3 / 3</b>
-        <span class="seg" id="h8-cut" role="group" aria-label="小さい差"><button type="button" data-v="off" aria-pressed="true">そのまま</button><button type="button" data-v="on" aria-pressed="false" title="|差| ≤ 1 を 0 にして復元">小さい差を 0 に</button></span>
+        <Seg id="h8-cut" label="小さい差" choices={[['off', 'そのまま'], ['on', '小さい差を 0 に', '|差| ≤ 1 を 0 にして復元']]} value="off" as="span" />
       </div>
       <div class="scope"><svg viewBox="-48 0 452 266" id="h8-svg" role="img" aria-label="8 つの数を平均と差に分ける。バーは上下にドラッグして変更"></svg></div>
       <div class="sbar lg">
@@ -123,13 +125,13 @@ const H8_PH = '平均 (00 + 00) / 2 = 00  差 (00 − 00) / 2 = −0.0  復元 0
         <span class="stag"><i class="sw w-sw-h8g" aria-hidden="true"></i>復元した数</span>
         <span class="stag">バーは上下にドラッグして変更</span>
       </div>
-      <div class="sbar rdbar" data-ph={H8_PH}><span class="rd" id="h8-rd"></span></div>
+      <ReadBar id="h8-rd" ph={H8_PH} />
     </Panel>
 
     <Panel hid="hd-st" title="5 同じことを 256 点で" class="a-st">
       <span slot="aux" class="aux" id="st-aux"></span>
       <div class="bar">
-        {[ST_SIG, ST_W].map((s) => <span class="stag"><span class="bl" id={`${s.id}-l`}>{s.label}</span><span class="seg" id={s.id} role="group" aria-labelledby={`${s.id}-l`}>{s.opts.map(([v, l]) => <button type="button" data-v={v} aria-pressed={v === s.v ? 'true' : 'false'}>{l}</button>)}</span></span>)}
+        {[ST_SIG, ST_W].map((s) => <span class="stag"><span class="bl" id={`${s.id}-l`}>{s.label}</span><Seg id={s.id} labelledby={`${s.id}-l`} choices={s.opts} value={s.v} as="span" /></span>)}
       </div>
       <div class="scope"><svg viewBox="-52 -6 460 286" id="st-svg" role="img" aria-label="段ごとの分解"></svg></div>
       <div class="sbar lg">

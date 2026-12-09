@@ -6,6 +6,7 @@ import More from '@components/More.astro';
 import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
+import ReadBar from '@components/ReadBar.astro';
 import RelatedTools from '@components/RelatedTools.astro';
 import { gridSvg } from '@lib/ui/scope';
 import SiteLayout from '../layouts/SiteLayout.astro';
@@ -13,6 +14,7 @@ import '../styles/audio-input.css';
 import '../tools/oscilloscope/style.css';
 import InputPanel from '@components/InputPanel.astro';
 import MonitorPanel from '@components/MonitorPanel.astro';
+import Seg from '@components/Seg.astro';
 import { HY, MODES, P, POS, XL, XR } from '../tools/oscilloscope/params';
 import Theory from '../tools/oscilloscope/Theory.astro';
 
@@ -44,7 +46,7 @@ const pct = (v: number) => `${v * 100} %`;
     <div class="col c2">
       <Panel hid="hd-wave" title="波形" class="a-wave">
         <div slot="aux" class="pbar">
-          <div class="seg" id="p-view" role="group" aria-label="表示"><button type="button" data-v="yt" aria-pressed="true" title="時間に対する波形">波形</button><button type="button" data-v="xy" aria-pressed="false" title="CH1 と CH2 を X-Y に描く">リサジュー</button></div>
+          <Seg id="p-view" label="表示" choices={[['yt', '波形', '時間に対する波形'], ['xy', 'リサジュー', 'CH1 と CH2 を X-Y に描く']]} value="yt" />
           <LedToggle id="runO" label="RUN" on title="表示の停止・再開" />
         </div>
 
@@ -66,7 +68,7 @@ const pct = (v: number) => `${v * 100} %`;
               <g id="w-axes"></g>
             </svg>
           </div>
-          <div class="sbar rdbar" data-ph="t −12.3 ms   CH1 −0.123   CH2 −0.123"><span class="rd" id="w-rd"></span></div>
+          <ReadBar id="w-rd" ph="t −12.3 ms   CH1 −0.123   CH2 −0.123" />
           <More id="g-yt" title="表示とトリガの設定"><div class="ana2">
             <div class="ptab">
               <ParamRow d={P.hd} />

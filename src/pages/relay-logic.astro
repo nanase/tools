@@ -5,6 +5,7 @@ import LedToggle from '@components/LedToggle.astro';
 import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import RelatedTools from '@components/RelatedTools.astro';
+import Seg from '@components/Seg.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import '../styles/logic-circuit.css';
 import '../tools/relay-logic/style.css';
@@ -23,10 +24,7 @@ const G0 = buildCircuit(D0.rungs, D0.ins.length);
 
   <div class="tgrid ry-grid" id="ry">
     <Panel hid="hd-ckt" title="接点の回路" class="ry-a-ckt" fixed>
-      <div slot="aux" class="seg" id="ry-speed" data-nosave role="group" aria-label="速さ">
-        <button type="button" data-v="1" aria-pressed="true">等倍</button>
-        <button type="button" data-v="0.05" aria-pressed="false" title="リレーの動きと接点の跳ねを見る速さ">1/20</button>
-      </div>
+      <Seg slot="aux" id="ry-speed" label="速さ" choices={[['1', '等倍'], ['0.05', '1/20', 'リレーの動きと接点の跳ねを見る速さ']]} value="1" nosave />
       <LedToggle slot="aux" id="ry-snd" label="音" on />
       <div class="ry-pick">
         <button type="button" class="ry-pv" id="ry-prev" title="前の回路" aria-label="前の回路"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 2.5L4 6l3.5 3.5"/></svg></button>

@@ -7,6 +7,7 @@ import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
 import RelatedTools from '@components/RelatedTools.astro';
+import Seg from '@components/Seg.astro';
 import { gridSvg } from '@lib/ui/scope';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import '../tools/pid/style.css';
@@ -27,7 +28,7 @@ const SVB = `-66 -14 482 ${ROWS * 40 + 40}`;
   <div class="tgrid">
     <Panel hid="hd-riv" title="川" class="a-riv">
       <Fragment slot="aux">
-        <div class="seg" id="p-mode" role="group" aria-label="モード"><button type="button" data-v="plan" aria-pressed="true" title="100 s のステップ応答を前もって計算して再生する。入力を変えるとすぐ表示窓が変わる">計算</button><button type="button" data-v="live" aria-pressed="false" title="止めずに計算を続け、ブイを動かす・押すと PID が立て直す">ライブ</button></div>
+        <Seg id="p-mode" label="モード" choices={[['plan', '計算', '100 s のステップ応答を前もって計算して再生する。入力を変えるとすぐ表示窓が変わる'], ['live', 'ライブ', '止めずに計算を続け、ブイを動かす・押すと PID が立て直す']]} value="plan" />
         <LedToggle id="rvPid" label="PID" on title="PID の入・切。切ると操作量は 0" />
         <LedToggle id="rvRun" label="再生" title="動かす・止める" />
       </Fragment>

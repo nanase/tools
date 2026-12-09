@@ -1,9 +1,12 @@
 ---
 import ChoiceRow from '@components/ChoiceRow.astro';
 import Collapsible from '@components/Collapsible.astro';
+import FilePick from '@components/FilePick.astro';
 import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
+import ReadBar from '@components/ReadBar.astro';
 import RelatedTools from '@components/RelatedTools.astro';
+import Seg from '@components/Seg.astro';
 import Toast from '@components/Toast.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import '@lib/imgfmt/hexdump.css';
@@ -30,17 +33,10 @@ const CMP = ['None', 'Sub', 'Up', 'Average', 'Paeth', '適応'];
   <div class="tgrid pgrid">
     <div class="col c1">
       <Panel hid="hd-in" title="入力" class="a-in">
-        <div slot="aux" class="seg" id="p-src" role="group" aria-label="画像" data-nosave>
-          {SRCS.map(([v, l, t]) => <button type="button" data-v={v} aria-pressed={v === 'smp' ? 'true' : 'false'} title={t}>{l}</button>)}
-        </div>
+        <Seg slot="aux" id="p-src" label="画像" choices={SRCS} value="smp" nosave />
         <div class="ptab" id="in-tab" data-src="smp">
           <ChoiceRow k="smp" name="見本" choices={SAMPLE_CHOICES} value="chart" />
-          <div class="prow" id="p-file">
-            <div class="c-sym" aria-hidden="true"></div>
-            <div class="c-name"><span class="pn">ファイル</span><p class="desc tip" role="tooltip" hidden>{`PNG・JPEG・WebP など。この枠か画像の枠へドロップも可。再符号化は長い辺を ${MAX_SIDE} 画素まで`}</p></div>
-            <div class="c-val"><div class="seg"><button type="button" id="fileBtn">ファイルを選択</button></div><input type="file" id="fileIn" accept="image/*" hidden></div>
-            <div class="c-sub"><p class="msg" id="m-file" aria-live="polite">まだ選んでいません</p></div>
-          </div>
+          <FilePick btnId="fileBtn" inId="fileIn" msgId="m-file" accept="image/*" sub={`PNG・JPEG・WebP など。この枠か画像の枠へドロップも可。再符号化は長い辺を ${MAX_SIDE} 画素まで`} />
           <ChoiceRow k="tg" name="対象" choices={TARGETS} value="file" class="r-tg" />
           <ChoiceRow k="ct" name="色の型" choices={COLOR_TYPES} value="6" />
           <ChoiceRow k="fi" name="フィルタ" choices={FILTERS} value="a" />
@@ -66,9 +62,7 @@ const CMP = ['None', 'Sub', 'Up', 'Average', 'Paeth', '適応'];
 
     <div class="col c2">
       <Panel hid="hd-img" title="画像" class="a-img" fixed>
-        <div slot="aux" class="seg" id="p-lay" role="group" aria-label="表示">
-          {LAYERS.map(([v, l, t]) => <button type="button" data-v={v} aria-pressed={v === 'o' ? 'true' : 'false'} title={t}>{l}</button>)}
-        </div>
+        <Seg slot="aux" id="p-lay" label="表示" choices={LAYERS} value="o" />
         <div class="sbar">
           <span class="stag">SIZE <b id="iv-sz">—</b></span>
           <span class="stag">ROW <b class="hw" id="iv-row" data-ph="1023">—</b></span>
@@ -83,14 +77,12 @@ const CMP = ['None', 'Sub', 'Up', 'Average', 'Paeth', '適応'];
           </div>
         </div>
         <div class="sbar"><span class="leg" id="iv-blg"></span></div>
-        <div class="sbar rdbar" data-ph="(1023, 1023) · パス 7 · Average"><span class="rd" id="iv-rd"></span></div>
+        <ReadBar id="iv-rd" ph="(1023, 1023) · パス 7 · Average" />
       </Panel>
     </div>
 
     <Panel hid="hd-cmp" title="フィルタの比較" class="a-cmp">
-      <div slot="aux" class="seg" id="p-cmpv" role="group" aria-label="表示">
-        <button type="button" data-v="r" aria-pressed="true" title="フィルタ後のバイト">残差</button><button type="button" data-v="o" aria-pressed="false" title="フィルタの帯だけ">元</button>
-      </div>
+      <Seg slot="aux" id="p-cmpv" label="表示" choices={[['r', '残差', 'フィルタ後のバイト'], ['o', '元', 'フィルタの帯だけ']]} value="r" />
       <div class="sbar"><span class="stag" id="cmp-lv"></span><span class="stag" id="cmp-st"></span></div>
       <div class="egrid" id="cmp">
         {CMP.map((n, f) => <figure data-f={f} tabindex="0" role="button" aria-label={`${n} の残差。押すとこのフィルタで符号化する`}><canvas width="1" height="1"></canvas><figcaption><span>{n}</span><b>—</b><i><u></u></i></figcaption></figure>)}
@@ -110,16 +102,14 @@ const CMP = ['None', 'Sub', 'Up', 'Average', 'Paeth', '適応'];
     </Panel>
 
     <Panel hid="hd-huf" title="ハフマン表" class="a-huf">
-      <div slot="aux" class="seg" id="p-hsw" role="group" aria-label="表">
-        <button type="button" data-v="l" aria-pressed="true" title="文字・終わり・一致の長さの符号">文字・長さ</button><button type="button" data-v="d" aria-pressed="false" title="一致の距離の符号">距離</button>
-      </div>
+      <Seg slot="aux" id="p-hsw" label="表" choices={[['l', '文字・長さ', '文字・終わり・一致の長さの符号'], ['d', '距離', '一致の距離の符号']]} value="l" />
       <div class="sbar">
         <span class="stag blk"><button type="button" class="nb" id="blkPrev" aria-label="前のブロック">‹</button>BLOCK <b class="hw" id="hf-blk" data-ph="999 / 999">—</b><button type="button" class="nb" id="blkNext" aria-label="次のブロック">›</button></span>
         <span class="stag"><b class="hw" id="hf-type" data-ph="dynamic · 99,999 ビット">—</b></span>
       </div>
       <div class="sbar lg"><span class="stag" id="hf-lg"></span></div>
       <svg class="hufg" id="huf" viewBox="0 0 1000 270" role="img" aria-label="記号ごとの符号の長さ"></svg>
-      <div class="sbar rdbar" data-ph="長さの符号 285（258） · 123,456 回 · 15 ビット 111111111111111"><span class="rd" id="hf-rd"></span></div>
+      <ReadBar id="hf-rd" ph="長さの符号 285（258） · 123,456 回 · 15 ビット 111111111111111" />
     </Panel>
 
     <Collapsible hid="hd-file" title="ファイルの構成" class="a-file">

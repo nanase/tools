@@ -6,6 +6,7 @@ import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
 import RelatedTools from '@components/RelatedTools.astro';
+import Seg from '@components/Seg.astro';
 import SeriesSwitch from '@components/SeriesSwitch.astro';
 import { gridSvg } from '@lib/ui/scope';
 import SiteLayout from '../layouts/SiteLayout.astro';
@@ -37,9 +38,7 @@ const metrics =
   <div class="tgrid xo-grid">
     <div class="col">
       <Panel hid="hd-sch" title="回路" class="a-sch" fixed>
-        <div slot="aux" class="seg" id="xo-view" role="group" aria-label="表示" data-nosave>
-          <button type="button" data-v="sch" aria-pressed="true">回路図</button><button type="button" data-v="map" aria-pressed="false">発振する範囲</button>
-        </div>
+        <Seg slot="aux" id="xo-view" label="表示" choices={[['sch', '回路図'], ['map', '発振する範囲']]} value="sch" nosave />
         <div class="xo-pick">
           <button type="button" class="xo-pv" id="xo-prev" title="前の水晶" aria-label="前の水晶"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 2.5L4 6l3.5 3.5"/></svg></button>
           <div class="selbox bold xo-selw"><select id="xo-xt" aria-label="水晶" autocomplete="off">
@@ -61,9 +60,7 @@ const metrics =
         <div id="xo-mapv" hidden>
           <div class="xo-mapw"><canvas class="xo-map" id="xo-map" role="img" aria-label="発振する範囲の図"></canvas></div>
           <div class="xo-maps">
-            <div class="seg" id="xo-axis" role="group" aria-label="図の軸" data-nosave>
-              <button type="button" data-v="c" aria-pressed="true">C1 と C2</button><button type="button" data-v="rd" aria-pressed="false">Rd と C</button>
-            </div>
+            <Seg id="xo-axis" label="図の軸" choices={[['c', 'C1 と C2'], ['rd', 'Rd と C']]} value="c" nosave />
             <span class="xo-axl" id="xo-axl">横 C1 · 縦 C2</span>
           </div>
           <div class="sbar static lg xo-lg">
@@ -77,18 +74,14 @@ const metrics =
         <div class="xo-tp">
           <button type="button" class="tp-pp on" id="xo-pp" title="一時停止" aria-label="一時停止" set:html={playIcon} />
           <span class="xo-rate hw" id="xo-rate" data-ph="起動の 1.23 ms を 7 秒で表示"></span>
-          <div class="seg xo-sp" id="xo-sp" role="group" aria-label="速さ" data-nosave>
-            <button type="button" data-v="slow" aria-pressed="true">ゆっくり</button><button type="button" data-v="normal" aria-pressed="false">ふつう</button>
-          </div>
+          <Seg id="xo-sp" label="速さ" choices={[['slow', 'ゆっくり'], ['normal', 'ふつう']]} value="slow" nosave class="xo-sp" />
           <LedToggle id="xo-pw" label="電源" on />
         </div>
         <More id="g-view" title="表示の設定"><div class="ptab">{VIEW_PARAMS.map((d) => <ParamRow d={d} />)}</div></More>
       </Panel>
 
       <Panel hid="hd-wave" title="波形" class="a-wave">
-        <div slot="aux" class="seg" id="xo-mode" role="group" aria-label="波形の表示" data-nosave>
-          <button type="button" data-v="st" aria-pressed="true">定常</button><button type="button" data-v="up" aria-pressed="false">起動</button>
-        </div>
+        <Seg slot="aux" id="xo-mode" label="波形の表示" choices={[['st', '定常'], ['up', '起動']]} value="st" nosave />
         <div class="xo-chs" id="xo-chs" role="group" aria-label="波形を見る地点（2 か所まで）">
           {PROBES.map((k, i) => <button type="button" data-pr={k} aria-pressed="false"><b>{i + 1}</b>{PROBE_NAME[k]}</button>)}
         </div>

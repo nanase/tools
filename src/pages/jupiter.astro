@@ -10,6 +10,7 @@ import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import PlanetSite from '@components/PlanetSite.astro';
 import RelatedTools from '@components/RelatedTools.astro';
+import Seg from '@components/Seg.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import '@lib/planet/planet.css';
 import { SPEEDS } from '../tools/jupiter/params';
@@ -88,13 +89,13 @@ const name = '木星';
     </Panel>
 
     <Panel hid="hd-wig" title="衛星の動き" class="pn-a-wig">
-      <div slot="aux" class="seg" id="p-wr" role="group" aria-label="期間"><button type="button" data-v="1" aria-pressed="false">±1 日</button><button type="button" data-v="3" aria-pressed="true">±3 日</button><button type="button" data-v="8" aria-pressed="false">±8 日</button></div>
+      <Seg slot="aux" id="p-wr" label="期間" choices={[['1', '±1 日'], ['3', '±3 日'], ['8', '±8 日']]} value="3" />
       <svg class="pn-of pn-wig" id="wig" viewBox="-40 0 600 486" role="img" aria-label="ガリレオ衛星の東西の離れの変化（縦が時刻）"></svg>
       <div class="pn-key" id="wkey"></div>
     </Panel>
 
     <Panel hid="hd-mut" title="相互食の季節" class="pn-a-mut">
-      <div slot="aux" class="seg" id="p-mk" role="group" aria-label="種類"><button type="button" data-v="all" aria-pressed="true">すべて</button><button type="button" data-v="occ" aria-pressed="false">掩蔽</button><button type="button" data-v="ecl" aria-pressed="false">食</button></div>
+      <Seg slot="aux" id="p-mk" label="種類" choices={[['all', 'すべて'], ['occ', '掩蔽'], ['ecl', '食']]} value="all" />
       <div class="pn-split">
         <div>
           <div class="pn-mnav"><button type="button" class="pn-vbtn" id="mut-prev" aria-label="前の月">‹</button><span id="mut-range"></span><button type="button" class="pn-vbtn" id="mut-next" aria-label="次の月">›</button></div>

@@ -7,7 +7,9 @@ import More from '@components/More.astro';
 import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
+import ReadBar from '@components/ReadBar.astro';
 import RelatedTools from '@components/RelatedTools.astro';
+import Seg from '@components/Seg.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import '../tools/focusing-mask/style.css';
 import {
@@ -50,7 +52,7 @@ const name = 'フォーカシングマスク';
 
     <div class="col c1">
       <Panel hid="hd-view" title="カメラの映像" class="a-view">
-        <div slot="aux" class="seg" id="p-ov" role="group" aria-label="重ねる線"><button type="button" data-v="on" aria-pressed="true" title="光条の位置を測って線を重ねる（穴のマスクは像の位置の予測）">解析を重ねる</button><button type="button" data-v="off" aria-pressed="false">映像だけ</button></div><span slot="aux" class="ov-off" id="ov-off" hidden>解析は光源が星のときだけ</span>
+        <Seg slot="aux" id="p-ov" label="重ねる線" choices={[['on', '解析を重ねる', '光条の位置を測って線を重ねる（穴のマスクは像の位置の予測）'], ['off', '映像だけ']]} value="on" /><span slot="aux" class="ov-off" id="ov-off" hidden>解析は光源が星のときだけ</span>
         <div class="sbar">
           <span class="stag">MASK <b id="v-mask"></b></span>
           <span class="stag">D <b id="v-D"></b></span>
@@ -84,7 +86,7 @@ const name = 'フォーカシングマスク';
       </Panel>
 
       <Panel hid="hd-gp" title="ピントの位置と像の変化" class="a-gp">
-        <div slot="aux" class="seg" id="p-gv" role="group" aria-label="グラフ"><button type="button" data-v="both" aria-pressed="true" title="CH1（マスクの読み値）と CH2（星像の大きさ）">CH1・CH2</button><button type="button" data-v="one" aria-pressed="false" title="CH1（マスクの読み値）だけ">CH1</button></div>
+        <Seg slot="aux" id="p-gv" label="グラフ" choices={[['both', 'CH1・CH2', 'CH1（マスクの読み値）と CH2（星像の大きさ）'], ['one', 'CH1', 'CH1（マスクの読み値）だけ']]} value="both" />
         <div class="sbar lg" id="gp-lg">
           <span class="stag" id="gp-l1"><i class="sw" aria-hidden="true"></i><span id="gp-t1"></span></span>
           <span class="stag" id="gp-l2"><i class="sw c2" aria-hidden="true"></i>CH2 星像の大きさ HFD（マスクなし）</span>
@@ -93,7 +95,7 @@ const name = 'フォーカシングマスク';
         <div class="scope gp">
           <svg viewBox={`0 0 ${GP.w} ${GP.h}`} id="gp" role="img" aria-label="ピントの位置に対する光条のずれと星像の大きさのグラフ"></svg>
         </div>
-        <div class="sbar rdbar" data-ph="Δz −0000 µm · −00.0 µm · −00.0 µm · −00.0 µm · HFD 000.0 µm"><span class="rd" id="gp-rd"></span></div>
+        <ReadBar id="gp-rd" ph="Δz −0000 µm · −00.0 µm · −00.0 µm · −00.0 µm · HFD 000.0 µm" />
       </Panel>
     </div>
 

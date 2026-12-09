@@ -7,6 +7,7 @@ import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
 import RelatedTools from '@components/RelatedTools.astro';
+import Seg from '@components/Seg.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import { DRY } from '../tools/reverb/dry';
 import { HEIGHTS, MODES, ROOM, VOL, ZOOMS } from '../tools/reverb/params';
@@ -74,9 +75,7 @@ const DRYS = [
 
     <div class="col c2">
       <Panel hid="hd-ir" title="インパルス応答" class="a-ir" fixed>
-        <div slot="aux" class="seg" id="p-zoom" role="group" aria-label="時間の幅">
-          {ZOOMS.map(([v, l]) => <button type="button" data-v={v} aria-pressed={v === 'early' ? 'true' : 'false'}>{l}</button>)}
-        </div>
+        <Seg slot="aux" id="p-zoom" label="時間の幅" choices={ZOOMS} value="early" />
         <div class="scope rvw"><canvas id="rv-ir" data-ar="1.7" style="aspect-ratio:1.7" tabindex="0" role="img" aria-label="インパルス応答と減衰曲線" title="なぞった時刻に届いた反射の経路を部屋の図に表示（左右キーで前後の反射へ・Esc で戻す）"></canvas></div>
         <div class="lgd">
           <span><i class="sw" aria-hidden="true"></i>直接音</span>

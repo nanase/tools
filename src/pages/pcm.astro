@@ -2,11 +2,14 @@
 import Busy from '@components/Busy.astro';
 import ChoiceRow from '@components/ChoiceRow.astro';
 import Collapsible from '@components/Collapsible.astro';
+import FilePick from '@components/FilePick.astro';
 import LedToggle from '@components/LedToggle.astro';
 import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
 import RelatedTools from '@components/RelatedTools.astro';
+import Row from '@components/Row.astro';
+import Seg from '@components/Seg.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import '../styles/how.css';
 import '../styles/pcm.css';
@@ -51,32 +54,23 @@ const playIcon =
 
     <div class="col pcm-side">
       <Panel hid="hd-set" title="設定" class="a-set">
-        <div class="pcm-bar"><span class="pcm-bl" id="ls-src-l">入力</span><div class="seg" id="ls-src" data-nosave role="group" aria-labelledby="ls-src-l"><button type="button" data-v="test" aria-pressed="true" title="この端末の中で作る 4 秒の音">サンプル音源</button><button type="button" data-v="file" aria-pressed="false" title="WAV・MP3・FLAC など。先頭 10 秒">ファイル</button><button type="button" data-v="mic" aria-pressed="false" title="押している間（最大 10 秒）の録音">マイク</button></div></div>
+        <div class="pcm-bar"><span class="pcm-bl" id="ls-src-l">入力</span><Seg id="ls-src" labelledby="ls-src-l" choices={[['test', 'サンプル音源', 'この端末の中で作る 4 秒の音'], ['file', 'ファイル', 'WAV・MP3・FLAC など。先頭 10 秒'], ['mic', 'マイク', '押している間（最大 10 秒）の録音']]} value="test" nosave /></div>
         <div class="ptab" id="ls-tab" data-src="test" data-freq="false">
           <ChoiceRow k="src" name="サンプル音源" choices={SOURCES} value="mix" layout="chips" wide />
-          <div class="prow" id="p-file">
-            <div class="c-sym" aria-hidden="true"></div>
-            <div class="c-name"><span class="pn">ファイル</span><p class="desc tip" role="tooltip" hidden>WAV・MP3・FLAC など。先頭 10 秒を使用。この枠へドロップも可</p></div>
-            <div class="c-val"><div class="seg"><button type="button" id="ls-fileBtn">ファイルを選択</button></div><input type="file" id="ls-file" accept="audio/*,.wav,.mp3,.m4a,.ogg,.flac" hidden></div>
-            <div class="c-sub"><p class="msg" id="ls-fileMsg" aria-live="polite">まだ選んでいません</p></div>
-          </div>
-          <div class="prow" id="p-mic">
-            <div class="c-sym" aria-hidden="true"></div>
-            <div class="c-name"><span class="pn">マイク</span><p class="desc tip" role="tooltip" hidden>押すと録り始め、もう一度押すか 10 秒で止めます。録っている間は鳴らしません</p></div>
+          <FilePick btnId="ls-fileBtn" inId="ls-file" msgId="ls-fileMsg" accept="audio/*,.wav,.mp3,.m4a,.ogg,.flac" sub="WAV・MP3・FLAC など。先頭 10 秒を使用。この枠へドロップも可" />
+          <Row id="p-mic" name="マイク" sub="押すと録り始め、もう一度押すか 10 秒で止めます。録っている間は鳴らしません">
             <div class="c-val"><LedToggle id="ls-rec" label="録音" /></div>
             <div class="c-sub"><p class="msg" id="ls-micMsg" aria-live="polite">まだ録音がありません</p></div>
-          </div>
+          </Row>
           <ParamRow d={P.f} />
           <ParamRow d={P.fs} />
           <ParamRow d={P.bits} />
           <ParamRow d={P.lv} />
-          <div class="prow wide">
-            <div class="c-sym" aria-hidden="true"></div>
-            <div class="c-name"><span class="pn">プリセット</span></div>
+          <Row name="プリセット" class="wide">
             <div class="c-sub"><div class="chips" id="ls-pre" role="group" aria-label="プリセット">
               {PRESETS.map((p, i) => <button type="button" class="chip" data-i={i} aria-pressed="false" title={p.tip}>{p.name}</button>)}
             </div></div>
-          </div>
+          </Row>
         </div>
       </Panel>
 

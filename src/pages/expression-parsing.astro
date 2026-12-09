@@ -6,6 +6,7 @@ import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
 import RelatedTools from '@components/RelatedTools.astro';
+import Seg from '@components/Seg.astro';
 import StepTransport from '@components/StepTransport.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import '../tools/expression-parsing/style.css';
@@ -23,11 +24,7 @@ const RULE_LIST = RULES.map((r) => ({ id: r.id, name: r.name }));
   <div class="tgrid" id="ep" data-mode="one">
     <Panel hid="hd-fig" title={name} class="a-fig" fixed>
       <span slot="aux" class="aux tp-st" id="ep-st" hidden><span class="led" id="ep-led" aria-hidden="true"></span><span id="ep-stT"></span></span>
-      <div slot="aux" class="seg" id="ep-mode" role="group" aria-label="表示">
-        <button type="button" data-v="one" aria-pressed="true">単独</button>
-        <button type="button" data-v="cmp" aria-pressed="false">比較</button>
-        <button type="button" data-v="list" aria-pressed="false">一覧</button>
-      </div>
+      <Seg slot="aux" id="ep-mode" label="表示" choices={[['one', '単独'], ['cmp', '比較'], ['list', '一覧']]} value="one" />
       <div class="sbar lg ep-lg">
         <span class="ep-lgl">
           <span class="stag"><i class="ep-sw ep-cmp" aria-hidden="true"></i>比較</span>
@@ -51,10 +48,7 @@ const RULE_LIST = RULES.map((r) => ({ id: r.id, name: r.name }));
     </Panel>
 
     <Panel hid="hd-mat" title="式と決まりの答え" class="a-mat">
-      <div slot="aux" class="seg" id="ep-tbl" role="group" aria-label="表の内容">
-        <button type="button" data-v="ans" aria-pressed="true">答え</button>
-        <button type="button" data-v="steps" aria-pressed="false">手順の数</button>
-      </div>
+      <Seg slot="aux" id="ep-tbl" label="表の内容" choices={[['ans', '答え'], ['steps', '手順の数']]} value="ans" />
       {/* 表の中身は右上のボタンで入れ替える（表示の切り替え）ので検査から外す（design/page.md） */}
       <div class="ep-mw" data-shift="ok"><table class="ep-mt" id="ep-mx"></table></div>
       <p class="ep-note" id="ep-matN"></p>
