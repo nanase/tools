@@ -4,6 +4,8 @@
  * 「手法の比較」の表は 6 手法をすべて計算して、少しずつ埋める
  */
 
+import { fillCells, gridLines } from '@lib/gfx/pixel-cells';
+import { bindFileInput, loadImageElement } from '@lib/imgfmt/file';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
@@ -175,25 +177,14 @@ function drawLoupe(id: ImageData): void {
     y0 = S.py - (n >> 1);
   lg.fillStyle = '#000';
   lg.fillRect(0, 0, lc.width, lc.height);
-  for (let y = 0; y < n; y++)
-    for (let x = 0; x < n; x++) {
+  fillCells(lg, id.data, n, n, s, {
+    at: (x, y) => {
       const X = x0 + x,
         Y = y0 + y;
-      if (X < 0 || Y < 0 || X >= W || Y >= H) continue;
-      const i = 4 * (Y * W + X);
-      lg.fillStyle = `rgb(${id.data[i]},${id.data[i + 1]},${id.data[i + 2]})`;
-      lg.fillRect(x * s, y * s, s, s);
-    }
-  lg.strokeStyle = 'rgba(128,128,128,.35)';
-  lg.lineWidth = 1;
-  lg.beginPath();
-  for (let i = 1; i < n; i++) {
-    lg.moveTo(i * s + 0.5, 0);
-    lg.lineTo(i * s + 0.5, lc.height);
-    lg.moveTo(0, i * s + 0.5);
-    lg.lineTo(lc.width, i * s + 0.5);
-  }
-  lg.stroke();
+      return X < 0 || Y < 0 || X >= W || Y >= H ? -1 : 4 * (Y * W + X);
+    },
+  });
+  gridLines(lg, n, n, s, { style: 'rgba(128,128,128,.35)', edges: false, w: lc.width, h: lc.height });
   lg.strokeStyle = accent();
   lg.lineWidth = 2;
   lg.strokeRect((n >> 1) * s + 1, (n >> 1) * s + 1, s - 2, s - 2);
@@ -498,47 +489,31 @@ S.med = medCh.value === 'on';
 S.method = mCh.value;
 
 /** 手持ちの画像を 384 × 256 に切り抜いて縮める（短い辺を合わせる） */
-function ownImage(f: File | undefined): void {
-  if (!f?.type.startsWith('image/')) return;
-  const url = URL.createObjectURL(f),
-    im = new Image();
-  im.onload = () => {
-    URL.revokeObjectURL(url);
-    const c = document.createElement('canvas');
-    c.width = W;
-    c.height = H;
-    const cg = c.getContext('2d');
-    if (!cg) return;
-    const s = Math.max(W / im.naturalWidth, H / im.naturalHeight),
-      w = im.naturalWidth * s,
-      h = im.naturalHeight * s;
-    cg.imageSmoothingQuality = 'high';
-    cg.drawImage(im, (W - w) / 2, (H - h) / 2, w, h);
-    OWN = fromRGBA(cg.getImageData(0, 0, W, H).data, W, H);
-    S.src = 'own';
-    srcCh.set('own');
-    gen++;
-    clearMemo();
-    changed();
-  };
-  im.onerror = () => URL.revokeObjectURL(url);
-  im.src = url;
+function ownImage(f: File): void {
+  if (!f.type.startsWith('image/')) return;
+  loadImageElement(f).then(
+    (im) => {
+      const c = document.createElement('canvas');
+      c.width = W;
+      c.height = H;
+      const cg = c.getContext('2d');
+      if (!cg) return;
+      const s = Math.max(W / im.naturalWidth, H / im.naturalHeight),
+        w = im.naturalWidth * s,
+        h = im.naturalHeight * s;
+      cg.imageSmoothingQuality = 'high';
+      cg.drawImage(im, (W - w) / 2, (H - h) / 2, w, h);
+      OWN = fromRGBA(cg.getImageData(0, 0, W, H).data, W, H);
+      S.src = 'own';
+      srcCh.set('own');
+      gen++;
+      clearMemo();
+      changed();
+    },
+    () => {},
+  );
 }
-$<HTMLInputElement>('#fileIn').addEventListener('change', (e) => {
-  const inp = e.target as HTMLInputElement;
-  ownImage(inp.files?.[0]);
-  inp.value = '';
-});
-stage.addEventListener('dragover', (e) => {
-  e.preventDefault();
-  stage.classList.add('drop');
-});
-stage.addEventListener('dragleave', () => stage.classList.remove('drop'));
-stage.addEventListener('drop', (e) => {
-  e.preventDefault();
-  stage.classList.remove('drop');
-  ownImage(e.dataTransfer?.files[0]);
-});
+bindFileInput(null, $<HTMLInputElement>('#fileIn'), [stage], ownImage, { strictDrag: false });
 
 /* 画像を押すとその画素へ。ドラッグで動かす */
 function pick(e: PointerEvent): void {

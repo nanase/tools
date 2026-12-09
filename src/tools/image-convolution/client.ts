@@ -4,6 +4,7 @@
  * 「入力ごとに配る」では、入力の画素ごとにカーネルの写しを配って足していく（Smith の図 24-14）
  */
 
+import { bindFileInput, loadImageElement } from '@lib/imgfmt/file';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$, setHtml as html, setText as txt } from '@lib/ui/dom';
@@ -699,38 +700,21 @@ const spdCh = new Choice<string>($('#p-spd'));
 S.edge = edgeCh.value;
 S.kn = knCh.value || 'gauss';
 
-function ownImage(f: File | undefined): void {
-  if (!f?.type.startsWith('image/')) return;
-  const url = URL.createObjectURL(f);
-  loadImage(
-    url,
+function ownImage(f: File): void {
+  if (!f.type.startsWith('image/')) return;
+  loadImageElement(f).then(
     (im) => {
       SRCIMG.own = cover(im);
-      URL.revokeObjectURL(url);
       S.src = 'own';
       srcCh.set('own');
       $('#g-brush').hidden = true;
       useSrc();
       recompute();
     },
-    () => URL.revokeObjectURL(url),
+    () => {},
   );
 }
-$<HTMLInputElement>('#fileIn').addEventListener('change', (e) => {
-  const inp = e.target as HTMLInputElement;
-  ownImage(inp.files?.[0]);
-  inp.value = '';
-});
-stage.addEventListener('dragover', (e) => {
-  e.preventDefault();
-  stage.classList.add('drop');
-});
-stage.addEventListener('dragleave', () => stage.classList.remove('drop'));
-stage.addEventListener('drop', (e) => {
-  e.preventDefault();
-  stage.classList.remove('drop');
-  ownImage(e.dataTransfer?.files[0]);
-});
+bindFileInput(null, $<HTMLInputElement>('#fileIn'), [stage], ownImage, { strictDrag: false });
 $('#b-clear').addEventListener('click', () => {
   SRCIMG.draw = drawImg();
   useSrc();

@@ -4,6 +4,7 @@
  */
 
 import { pixelRatio, resizeCanvas } from '@lib/gfx/canvas';
+import { bindFileInput, loadImage } from '@lib/imgfmt/file';
 import { clamp } from '@lib/num/clamp';
 import { perfNow } from '@lib/num/clock';
 import { initToolPage } from '@lib/page/tool-page';
@@ -695,25 +696,13 @@ imgHost.addEventListener('click', (e) => {
   if (b.id === 'rz-fb') fileIn.click();
   else if (b.dataset.i) pickImage(b.dataset.i);
 });
-fileIn.addEventListener('change', async () => {
-  const f = fileIn.files?.[0];
-  fileIn.value = '';
-  if (!f) return;
+bindFileInput(null, fileIn, [], async (f) => {
   const msg = $('#rz-msg');
   msg.textContent = '';
   try {
-    const bm = await createImageBitmap(f),
-      k = Math.min(1, FILE_MAX / Math.max(bm.width, bm.height)),
-      w = Math.max(1, Math.round(bm.width * k)),
-      h = Math.max(1, Math.round(bm.height * k)),
-      cv = document.createElement('canvas');
-    cv.width = w;
-    cv.height = h;
-    const c = cv.getContext('2d', { willReadFrequently: true }) as CanvasRenderingContext2D;
-    c.drawImage(bm, 0, 0, w, h);
-    bm.close();
+    const r = await loadImage(f, { maxSide: FILE_MAX, bitmap: {}, smoothing: 'low' });
     const id = `file${images.length}`;
-    images.push({ id, n: f.name, img: mkImg(w, h, c.getImageData(0, 0, w, h).data) });
+    images.push({ id, n: f.name, img: mkImg(r.w, r.h, r.rgba) });
     addFileButton(id, 'ファイル');
     listKey = '';
     pickImage(id);

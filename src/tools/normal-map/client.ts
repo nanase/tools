@@ -3,6 +3,7 @@
  * 光は図に触れている間は指やカーソルに付いてくる。離すとその位置から回り続ける（「光を回す」は切らない）
  */
 
+import { bindFileInput, loadImageElement } from '@lib/imgfmt/file';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $ } from '@lib/ui/dom';
@@ -181,29 +182,18 @@ function samplePixels(): Uint8ClampedArray {
   return g.getImageData(0, 0, HR, HR).data;
 }
 /** 画像を板に合わせて切り取る（短い辺を合わせて中央） */
-function readImage(file: File): Promise<Uint8ClampedArray> {
-  return new Promise((ok, ng) => {
-    const im = new Image(),
-      url = URL.createObjectURL(file);
-    im.onload = () => {
-      URL.revokeObjectURL(url);
-      const [, g] = canvas2d(),
-        k = HR / Math.min(im.naturalWidth, im.naturalHeight);
-      g.drawImage(
-        im,
-        (HR - im.naturalWidth * k) / 2,
-        (HR - im.naturalHeight * k) / 2,
-        im.naturalWidth * k,
-        im.naturalHeight * k,
-      );
-      ok(g.getImageData(0, 0, HR, HR).data);
-    };
-    im.onerror = () => {
-      URL.revokeObjectURL(url);
-      ng(new Error('image'));
-    };
-    im.src = url;
-  });
+async function readImage(file: File): Promise<Uint8ClampedArray> {
+  const im = await loadImageElement(file),
+    [, g] = canvas2d(),
+    k = HR / Math.min(im.naturalWidth, im.naturalHeight);
+  g.drawImage(
+    im,
+    (HR - im.naturalWidth * k) / 2,
+    (HR - im.naturalHeight * k) / 2,
+    im.naturalWidth * k,
+    im.naturalHeight * k,
+  );
+  return g.getImageData(0, 0, HR, HR).data;
 }
 function imageData(): PatData {
   imgPx ??= samplePixels();
@@ -452,10 +442,7 @@ const inv$ = new Choice<string>($('#p-inv'), (v) => {
   imgVer++;
   if (st.pat === 'image') loadPattern('image');
 });
-$('#nm-openb').addEventListener('click', () => imgFile.click());
-imgFile.addEventListener('change', () => {
-  const f = imgFile.files?.[0];
-  if (!f) return;
+bindFileInput($('#nm-openb'), imgFile, [], (f) => {
   busy.hidden = false;
   readImage(f).then(
     (px) => {
@@ -473,7 +460,6 @@ imgFile.addEventListener('change', () => {
       imgName.textContent = '開けない画像';
     },
   );
-  imgFile.value = '';
 });
 const showImgRows = (): void => {
   imgRows.hidden = st.pat !== 'image';

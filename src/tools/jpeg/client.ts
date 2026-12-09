@@ -4,6 +4,7 @@
  */
 
 import { hex2 } from '@lib/imgfmt/bits';
+import { bindFileInput, loadImage } from '@lib/imgfmt/file';
 import { rgbToYcc, type Sub, type Up, yccToRgb } from '@lib/imgfmt/jpeg/color';
 import { basis } from '@lib/imgfmt/jpeg/dct';
 import type { EncOpts, Huff } from '@lib/imgfmt/jpeg/encoder';
@@ -916,63 +917,23 @@ function setSrc(v: string): void {
   else fin.click();
 }
 const fin = $<HTMLInputElement>('#fileIn');
-async function loadFile(f: File | undefined): Promise<void> {
-  if (!f) return;
+async function loadFile(f: File): Promise<void> {
   const m = $('#m-file');
   m.className = 'msg';
   m.textContent = '読み込み中…';
   try {
-    const bmp = await createImageBitmap(f),
-      W = bmp.width,
-      H = bmp.height,
-      s = Math.min(1, MAX_SIDE / Math.max(W, H)),
-      w = Math.max(1, Math.round(W * s)),
-      h = Math.max(1, Math.round(H * s));
-    const c = document.createElement('canvas');
-    c.width = w;
-    c.height = h;
-    const x = ctx2d(c);
-    x.fillStyle = '#ffffff';
-    x.fillRect(0, 0, w, h);
-    x.imageSmoothingQuality = 'high';
-    x.drawImage(bmp, 0, 0, w, h);
-    bmp.close();
-    fileImg = {
-      id: ++nextImg,
-      w,
-      h,
-      rgba: x.getImageData(0, 0, w, h).data,
-      name: f.name.replace(/\.[^.]*$/, '') || 'image',
-    };
-    m.textContent = `${f.name} · ${W}×${H}${s < 1 ? ` を ${w}×${h} に縮小` : ''}`;
+    const r = await loadImage(f, { maxSide: MAX_SIDE, bg: '#ffffff', bitmap: {} });
+    fileImg = { id: ++nextImg, w: r.w, h: r.h, rgba: r.rgba, name: r.name };
+    m.textContent = `${f.name} · ${r.W}×${r.H}${r.w < r.W || r.h < r.H ? ` を ${r.w}×${r.h} に縮小` : ''}`;
     src$.set('file');
     $('#in-tab').dataset.src = 'file';
-    setImage(fileImg, [w >> 4, h >> 4]);
+    setImage(fileImg, [r.w >> 4, r.h >> 4]);
   } catch {
     m.className = 'msg er';
     m.textContent = `${f.name} を画像として読めませんでした`;
   }
 }
-$('#fileBtn').addEventListener('click', () => fin.click());
-fin.addEventListener('change', () => {
-  void loadFile(fin.files?.[0]);
-  fin.value = '';
-});
-for (const pnl of [$('.a-in'), $('.a-img')]) {
-  pnl.addEventListener('dragover', (e) => {
-    if (!e.dataTransfer?.types.includes('Files')) return;
-    e.preventDefault();
-    pnl.classList.add('drop');
-  });
-  pnl.addEventListener('dragleave', (e) => {
-    if (!pnl.contains(e.relatedTarget as Node | null)) pnl.classList.remove('drop');
-  });
-  pnl.addEventListener('drop', (e) => {
-    e.preventDefault();
-    pnl.classList.remove('drop');
-    void loadFile(e.dataTransfer?.files[0]);
-  });
-}
+bindFileInput($('#fileBtn'), fin, [$('.a-in'), $('.a-img')], (f) => void loadFile(f));
 
 /* ---------- 保存 ---------- */
 $('#saveBtn').addEventListener('click', () => {
