@@ -1,10 +1,8 @@
 ---
 import Cite from '@components/Cite.astro';
+import { fracRow, subRow, supRow } from '@lib/page/mathml';
 
 // 動作原理と式
-const sub = (b: string, s: string) => `<msub>${b}<mrow>${s}</mrow></msub>`;
-const sup = (b: string, s: string) => `<msup>${b}<mrow>${s}</mrow></msup>`;
-const fr = (a: string, b: string) => `<mfrac><mrow>${a}</mrow><mrow>${b}</mrow></mfrac>`;
 ---
 <h3>全体の流れ</h3>
 <ol class="flow"><li>大気圏突入</li><li>衝撃波</li><li>掘削</li><li>崩壊</li><li>噴出物の落下</li></ol>
@@ -17,12 +15,12 @@ const fr = (a: string, b: string) => `<mfrac><mrow>${a}</mrow><mrow>${b}</mrow><
 
 <h3>大気圏突入</h3>
 <div class="eqs">
-  <math display="block" set:html={`${fr('<mi>d</mi><mi>v</mi>', '<mi>d</mi><mi>t</mi>')}<mo>=</mo><mo>−</mo>${fr(`<mn>3</mn><mi>ρ</mi>${sub('<mi>C</mi>', '<mtext>D</mtext>')}`, `<mn>4</mn>${sub('<mi>ρ</mi>', '<mi>i</mi>')}<mi>L</mi>`)}${sup('<mi>v</mi>', '<mn>2</mn>')}`} />
-  <math display="block" set:html={`${sub('<mi>Y</mi>', '<mi>i</mi>')}<mo>=</mo>${sup('<mn>10</mn>', `<mn>2.107</mn><mo>+</mo><mn>0.0624</mn><msqrt>${sub('<mi>ρ</mi>', '<mi>i</mi>')}</msqrt>`)}<mspace width="0.3em"/><mtext>Pa</mtext>`} />
+  <math display="block" set:html={`${fracRow('<mi>d</mi><mi>v</mi>', '<mi>d</mi><mi>t</mi>')}<mo>=</mo><mo>−</mo>${fracRow(`<mn>3</mn><mi>ρ</mi>${subRow('<mi>C</mi>', '<mtext>D</mtext>')}`, `<mn>4</mn>${subRow('<mi>ρ</mi>', '<mi>i</mi>')}<mi>L</mi>`)}${supRow('<mi>v</mi>', '<mn>2</mn>')}`} />
+  <math display="block" set:html={`${subRow('<mi>Y</mi>', '<mi>i</mi>')}<mo>=</mo>${supRow('<mn>10</mn>', `<mn>2.107</mn><mo>+</mo><mn>0.0624</mn><msqrt>${subRow('<mi>ρ</mi>', '<mi>i</mi>')}</msqrt>`)}<mspace width="0.3em"/><mtext>Pa</mtext>`} />
 </div>
 <dl class="syms">
-  <dt><math set:html={sub('<mi>ρ</mi>', '<mi>i</mi>')} /></dt><dd>衝突体の密度</dd>
-  <dt><math set:html={sub('<mi>Y</mi>', '<mi>i</mi>')} /></dt><dd>衝突体の強度。大気の圧力がこれを超えると砕ける</dd>
+  <dt><math set:html={subRow('<mi>ρ</mi>', '<mi>i</mi>')} /></dt><dd>衝突体の密度</dd>
+  <dt><math set:html={subRow('<mi>Y</mi>', '<mi>i</mi>')} /></dt><dd>衝突体の強度。大気の圧力がこれを超えると砕ける</dd>
 </dl>
 <ul class="tl">
   <li>砕けた破片は横へ広がり、幅が元の 7 倍になる前に地面へ届かなければ空中で爆発する<Cite n={1} /></li>
@@ -31,8 +29,8 @@ const fr = (a: string, b: string) => `<mfrac><mrow>${a}</mrow><mrow>${b}</mrow><
 
 <h3>岩の計算</h3>
 <div class="eqs">
-  <math display="block" set:html={`<mi>P</mi><mo>=</mo><mo stretchy="false">(</mo><mi>a</mi><mo>+</mo>${fr('<mi>b</mi>', '<mi>ω</mi>')}<mo stretchy="false">)</mo><mi>ρ</mi><mi>e</mi><mo>+</mo><mi>A</mi><mi>μ</mi><mo>+</mo><mi>B</mi>${sup('<mi>μ</mi>', '<mn>2</mn>')}`} />
-  <math display="block" set:html={`<mi>Y</mi><mo>=</mo>${sub('<mi>Y</mi>', '<mn>0</mn>')}<mo>+</mo>${fr(`${sub('<mi>μ</mi>', '<mi>f</mi>')}<mi>P</mi>`, `<mn>1</mn><mo>+</mo>${sub('<mi>μ</mi>', '<mi>f</mi>')}<mi>P</mi><mo>/</mo><mo stretchy="false">(</mo>${sub('<mi>Y</mi>', '<mtext>lim</mtext>')}<mo>−</mo>${sub('<mi>Y</mi>', '<mn>0</mn>')}<mo stretchy="false">)</mo>`)}`} />
+  <math display="block" set:html={`<mi>P</mi><mo>=</mo><mo stretchy="false">(</mo><mi>a</mi><mo>+</mo>${fracRow('<mi>b</mi>', '<mi>ω</mi>')}<mo stretchy="false">)</mo><mi>ρ</mi><mi>e</mi><mo>+</mo><mi>A</mi><mi>μ</mi><mo>+</mo><mi>B</mi>${supRow('<mi>μ</mi>', '<mn>2</mn>')}`} />
+  <math display="block" set:html={`<mi>Y</mi><mo>=</mo>${subRow('<mi>Y</mi>', '<mn>0</mn>')}<mo>+</mo>${fracRow(`${subRow('<mi>μ</mi>', '<mi>f</mi>')}<mi>P</mi>`, `<mn>1</mn><mo>+</mo>${subRow('<mi>μ</mi>', '<mi>f</mi>')}<mi>P</mi><mo>/</mo><mo stretchy="false">(</mo>${subRow('<mi>Y</mi>', '<mtext>lim</mtext>')}<mo>−</mo>${subRow('<mi>Y</mi>', '<mn>0</mn>')}<mo stretchy="false">)</mo>`)}`} />
 </div>
 <dl class="syms">
   <dt><math><mi>P</mi></math></dt><dd>圧力。Tillotson の状態方程式で求め、深さの地圧を足す（式は圧縮された側）</dd>
@@ -63,13 +61,13 @@ const fr = (a: string, b: string) => `<mfrac><mrow>${a}</mrow><mrow>${b}</mrow><
 
 <h3>文献の式</h3>
 <div class="eqs">
-  <math display="block" set:html={`${sub('<mi>D</mi>', '<mtext>tc</mtext>')}<mo>=</mo><mn>1.161</mn>${sup(`<mo stretchy="false">(</mo>${fr(sub('<mi>ρ</mi>', '<mi>i</mi>'), sub('<mi>ρ</mi>', '<mi>t</mi>'))}<mo stretchy="false">)</mo>`, '<mn>1</mn><mo>/</mo><mn>3</mn>')}${sup('<mi>L</mi>', '<mn>0.78</mn>')}${sup('<mi>v</mi>', '<mn>0.44</mn>')}${sup('<mi>g</mi>', '<mo>−</mo><mn>0.22</mn>')}${sup('<mtext>sin</mtext>', '<mn>1</mn><mo>/</mo><mn>3</mn>')}<mi>θ</mi>`} />
-  <math display="block" set:html={`${sub('<mi>D</mi>', '<mtext>fr</mtext>')}<mo>=</mo><mn>1.25</mn>${sub('<mi>D</mi>', '<mtext>tc</mtext>')}<mspace width="0.6em"/><mtext>または</mtext><mspace width="0.6em"/><mn>1.17</mn>${fr(sup(sub('<mi>D</mi>', '<mtext>tc</mtext>'), '<mn>1.13</mn>'), sup(sub('<mi>D</mi>', '<mi>c</mi>'), '<mn>0.13</mn>'))}`} />
+  <math display="block" set:html={`${subRow('<mi>D</mi>', '<mtext>tc</mtext>')}<mo>=</mo><mn>1.161</mn>${supRow(`<mo stretchy="false">(</mo>${fracRow(subRow('<mi>ρ</mi>', '<mi>i</mi>'), subRow('<mi>ρ</mi>', '<mi>t</mi>'))}<mo stretchy="false">)</mo>`, '<mn>1</mn><mo>/</mo><mn>3</mn>')}${supRow('<mi>L</mi>', '<mn>0.78</mn>')}${supRow('<mi>v</mi>', '<mn>0.44</mn>')}${supRow('<mi>g</mi>', '<mo>−</mo><mn>0.22</mn>')}${supRow('<mtext>sin</mtext>', '<mn>1</mn><mo>/</mo><mn>3</mn>')}<mi>θ</mi>`} />
+  <math display="block" set:html={`${subRow('<mi>D</mi>', '<mtext>fr</mtext>')}<mo>=</mo><mn>1.25</mn>${subRow('<mi>D</mi>', '<mtext>tc</mtext>')}<mspace width="0.6em"/><mtext>または</mtext><mspace width="0.6em"/><mn>1.17</mn>${fracRow(supRow(subRow('<mi>D</mi>', '<mtext>tc</mtext>'), '<mn>1.13</mn>'), supRow(subRow('<mi>D</mi>', '<mi>c</mi>'), '<mn>0.13</mn>'))}`} />
 </div>
 <dl class="syms">
-  <dt><math set:html={sub('<mi>D</mi>', '<mtext>tc</mtext>')} /></dt><dd>一時的なクレーターの直径。崩壊する前の穴</dd>
-  <dt><math set:html={sub('<mi>D</mi>', '<mtext>fr</mtext>')} /></dt><dd>完成したクレーターの直径（縁から縁）</dd>
-  <dt><math set:html={sub('<mi>D</mi>', '<mi>c</mi>')} /></dt><dd>単純クレーターと複雑クレーターの境の直径。重力で決まる<Cite n={7} /></dd>
+  <dt><math set:html={subRow('<mi>D</mi>', '<mtext>tc</mtext>')} /></dt><dd>一時的なクレーターの直径。崩壊する前の穴</dd>
+  <dt><math set:html={subRow('<mi>D</mi>', '<mtext>fr</mtext>')} /></dt><dd>完成したクレーターの直径（縁から縁）</dd>
+  <dt><math set:html={subRow('<mi>D</mi>', '<mi>c</mi>')} /></dt><dd>単純クレーターと複雑クレーターの境の直径。重力で決まる<Cite n={7} /></dd>
 </dl>
 <ul class="tl">
   <li>式は天体より十分小さいクレーターのもので、直径が天体の半径を超えると範囲外である</li>
@@ -80,11 +78,11 @@ const fr = (a: string, b: string) => `<mfrac><mrow>${a}</mrow><mrow>${b}</mrow><
 
 <h3>噴出物</h3>
 <div class="eqs">
-  <math display="block" set:html={`<mi>v</mi><mo>=</mo>${sub('<mi>C</mi>', '<mn>1</mn>')}${sup(sub('<mi>H</mi>', '<mn>1</mn>'), `<mo>−</mo>${fr('<mn>2</mn><mo>+</mo><mi>μ</mi>', '<mn>2</mn><mi>μ</mi>')}`)}<msqrt><mi>g</mi>${sub('<mi>R</mi>', '<mi>c</mi>')}</msqrt>${sup(`<mo stretchy="false">(</mo>${fr('<mi>x</mi>', sub('<mi>R</mi>', '<mi>c</mi>'))}<mo stretchy="false">)</mo>`, '<mo>−</mo><mn>1</mn><mo>/</mo><mi>μ</mi>')}${sup(`<mo stretchy="false">(</mo><mn>1</mn><mo>−</mo>${fr('<mi>x</mi>', `${sub('<mi>n</mi>', '<mn>2</mn>')}${sub('<mi>R</mi>', '<mi>c</mi>')}`)}<mo stretchy="false">)</mo>`, '<mi>p</mi>')}`} />
+  <math display="block" set:html={`<mi>v</mi><mo>=</mo>${subRow('<mi>C</mi>', '<mn>1</mn>')}${supRow(subRow('<mi>H</mi>', '<mn>1</mn>'), `<mo>−</mo>${fracRow('<mn>2</mn><mo>+</mo><mi>μ</mi>', '<mn>2</mn><mi>μ</mi>')}`)}<msqrt><mi>g</mi>${subRow('<mi>R</mi>', '<mi>c</mi>')}</msqrt>${supRow(`<mo stretchy="false">(</mo>${fracRow('<mi>x</mi>', subRow('<mi>R</mi>', '<mi>c</mi>'))}<mo stretchy="false">)</mo>`, '<mo>−</mo><mn>1</mn><mo>/</mo><mi>μ</mi>')}${supRow(`<mo stretchy="false">(</mo><mn>1</mn><mo>−</mo>${fracRow('<mi>x</mi>', `${subRow('<mi>n</mi>', '<mn>2</mn>')}${subRow('<mi>R</mi>', '<mi>c</mi>')}`)}<mo stretchy="false">)</mo>`, '<mi>p</mi>')}`} />
 </div>
 <dl class="syms">
   <dt><math><mi>x</mi></math></dt><dd>放出の位置（衝突点からの距離）</dd>
-  <dt><math set:html={sub('<mi>R</mi>', '<mi>c</mi>')} /></dt><dd>クレーターの半径</dd>
+  <dt><math set:html={subRow('<mi>R</mi>', '<mi>c</mi>')} /></dt><dd>クレーターの半径</dd>
 </dl>
 <ul class="tl">
   <li>粒子だけでは空を飛ぶ物が少ないので、この式で放出する細かい噴出物を 14000 個足す<Cite n={9} />。質量を持たず、地面に積もらない</li>

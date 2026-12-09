@@ -2,11 +2,9 @@
 import Cite from '@components/Cite.astro';
 import Ref from '@components/Ref.astro';
 import Refs from '@components/Refs.astro';
+import { fracRow, subRow, supRow } from '@lib/page/mathml';
 
 // 動作原理と式
-const sub = (b: string, s: string) => `<msub>${b}<mrow>${s}</mrow></msub>`;
-const sup = (b: string, s: string) => `<msup>${b}<mrow>${s}</mrow></msup>`;
-const fr = (a: string, b: string) => `<mfrac><mrow>${a}</mrow><mrow>${b}</mrow></mfrac>`;
 ---
 <h3>全体の流れ</h3>
 <ol class="flow"><li>入力のローパス</li><li>32 帯域</li><li>MDCT</li><li>心理モデル</li><li>量子化</li><li>ハフマン符号</li><li>フレーム</li></ol>
@@ -26,9 +24,9 @@ const fr = (a: string, b: string) => `<mfrac><mrow>${a}</mrow><mrow>${b}</mrow><
 
 <h3>マスキングの閾値</h3>
 <div class="eqs">
-  <math display="block" set:html={`<mi>α</mi><mo>=</mo><mtext>min</mtext><mo stretchy="false">(</mo>${fr('<mtext>SFM</mtext>', '<mo>−</mo><mn>60</mn><mspace width="0.2em"/><mtext>dB</mtext>')}<mo>,</mo><mn>1</mn><mo stretchy="false">)</mo>`} />
+  <math display="block" set:html={`<mi>α</mi><mo>=</mo><mtext>min</mtext><mo stretchy="false">(</mo>${fracRow('<mtext>SFM</mtext>', '<mo>−</mo><mn>60</mn><mspace width="0.2em"/><mtext>dB</mtext>')}<mo>,</mo><mn>1</mn><mo stretchy="false">)</mo>`} />
   <math display="block" set:html={`<mi>O</mi><mo>=</mo><mi>α</mi><mo stretchy="false">(</mo><mn>14.5</mn><mo>+</mo><mi>z</mi><mo stretchy="false">)</mo><mo>+</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>α</mi><mo stretchy="false">)</mo><mspace width="0.2em"/><mn>5.5</mn><mspace width="0.3em"/><mtext>dB</mtext>`} />
-  <math display="block" set:html={`<mtext>NMR</mtext><mo>=</mo><mn>10</mn><msub><mtext>log</mtext><mn>10</mn></msub><mo>⟨</mo>${fr(sub('<mi>E</mi>', '<mtext>雑音</mtext>'), '<mi>T</mi>')}<mo>⟩</mo>`} />
+  <math display="block" set:html={`<mtext>NMR</mtext><mo>=</mo><mn>10</mn><msub><mtext>log</mtext><mn>10</mn></msub><mo>⟨</mo>${fracRow(subRow('<mi>E</mi>', '<mtext>雑音</mtext>'), '<mi>T</mi>')}<mo>⟩</mo>`} />
 </div>
 <dl class="syms">
   <dt><math><mtext>SFM</mtext></math></dt><dd>スペクトルの平坦度 [dB]。純音に近いほど小さい</dd>
@@ -45,7 +43,7 @@ const fr = (a: string, b: string) => `<mfrac><mrow>${a}</mrow><mrow>${b}</mrow><
 
 <h3>量子化</h3>
 <div class="eqs">
-  <math display="block" set:html={`<mi>x</mi><mo>=</mo>${sup('<mi>i</mi>', '<mn>4</mn><mo>/</mo><mn>3</mn>')}<mo>⋅</mo>${sup('<mn>2</mn>', `<mo stretchy="false">(</mo><mi>g</mi><mo>−</mo><mn>210</mn><mo stretchy="false">)</mo><mo>/</mo><mn>4</mn>`)}<mo>⋅</mo>${sup('<mn>2</mn>', '<mo>−</mo><mi>s</mi><mo>/</mo><mn>2</mn>')}`} />
+  <math display="block" set:html={`<mi>x</mi><mo>=</mo>${supRow('<mi>i</mi>', '<mn>4</mn><mo>/</mo><mn>3</mn>')}<mo>⋅</mo>${supRow('<mn>2</mn>', `<mo stretchy="false">(</mo><mi>g</mi><mo>−</mo><mn>210</mn><mo stretchy="false">)</mo><mo>/</mo><mn>4</mn>`)}<mo>⋅</mo>${supRow('<mn>2</mn>', '<mo>−</mo><mi>s</mi><mo>/</mo><mn>2</mn>')}`} />
 </div>
 <dl class="syms">
   <dt><math><mi>i</mi></math></dt><dd>量子化した値</dd>
@@ -60,7 +58,7 @@ const fr = (a: string, b: string) => `<mfrac><mrow>${a}</mrow><mrow>${b}</mrow><
 
 <h3>フレームとビットリザーバ</h3>
 <div class="eqs">
-  <math display="block" set:html={`<mtext>バイト数</mtext><mo>=</mo>${fr('<mn>144</mn><mi>R</mi>', '<mn>44100</mn>')}`} />
+  <math display="block" set:html={`<mtext>バイト数</mtext><mo>=</mo>${fracRow('<mn>144</mn><mi>R</mi>', '<mn>44100</mn>')}`} />
 </div>
 <ul class="tl">
   <li>1 フレームは 1,152 サンプルで、576 サンプルのグラニュール 2 つからなる</li>

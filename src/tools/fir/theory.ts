@@ -12,6 +12,7 @@ import {
   mi,
   mn,
   mo,
+  one,
   PL,
   par,
   row,
@@ -19,7 +20,8 @@ import {
   sqrt,
   sub,
   sup,
-} from '../biquad/math';
+  two,
+} from '@lib/page/mathml';
 
 /* ---------- 記号 ---------- */
 const N = mi('N'),
@@ -27,8 +29,6 @@ const N = mi('N'),
   k = mi('k'),
   w = mi('ω'),
   pi = mi('π'),
-  one = mn(1),
-  two = mn(2),
   M = mi('M');
 const idx = (v: string, i: string) => row(v, '<mo stretchy="false">[</mo>', i, '<mo stretchy="false">]</mo>');
 const hS = (i: string) => idx(mi('h'), i),

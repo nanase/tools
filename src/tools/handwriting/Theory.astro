@@ -1,15 +1,14 @@
 ---
 import Cite from '@components/Cite.astro';
 import Refs from '@components/Refs.astro';
+import { bold, subMi } from '@lib/page/mathml';
 // 動作原理と式
 import { BOX, K, MARGIN, N } from './model';
 
-const b = (s: string) => `<mi mathvariant="bold">${s}</mi>`;
-const sub = (x: string, s: string) => `<msub>${x}<mi>${s}</mi></msub>`;
-const x = b('x'),
-  w = (s: string) => sub(b('w'), s),
-  m = (s: string) => sub(b('m'), s),
-  u = (s: string) => sub(b('u'), s),
+const x = bold('x'),
+  w = (s: string) => subMi(bold('w'), s),
+  m = (s: string) => subMi(bold('m'), s),
+  u = (s: string) => subMi(bold('u'), s),
   mu = '<mi mathvariant="bold">μ</mi>';
 type Ref = { for: string; src: string };
 const REFS: readonly Ref[] = [
@@ -57,25 +56,25 @@ const REFS: readonly Ref[] = [
 <h3>重み（パーセプトロン）</h3>
 <p>文字ごとに 256 マスの重み <math set:html={w('c')} /> を持ち、入力との内積を得点とします。得点が最も高い文字が答えです<Cite n={3} />。</p>
 <div class="eqs">
-  <math display="block" set:html={`${sub('<mi>s</mi>', 'c')}<mo>=</mo>${w('c')}<mo>·</mo>${x}`} />
+  <math display="block" set:html={`${subMi('<mi>s</mi>', 'c')}<mo>=</mo>${w('c')}<mo>·</mo>${x}`} />
 </div>
 <p>正解 <math><mi>y</mi></math> の得点が、ほかの文字の最高点 <math><msub><mi>s</mi><mover><mi>c</mi><mo>^</mo></mover></msub></math> より {MARGIN} 以上高くなければ重みを直します<Cite n={4} />。</p>
 <div class="eqs">
   <math display="block" set:html={`${w('y')}<mo>←</mo>${w('y')}<mo>+</mo>${x}`} />
-  <math display="block" set:html={`<msub>${b('w')}<mover><mi>c</mi><mo>^</mo></mover></msub><mo>←</mo><msub>${b('w')}<mover><mi>c</mi><mo>^</mo></mover></msub><mo>−</mo>${x}`} />
+  <math display="block" set:html={`<msub>${bold('w')}<mover><mi>c</mi><mo>^</mo></mover></msub><mo>←</mo><msub>${bold('w')}<mover><mi>c</mi><mo>^</mo></mover></msub><mo>−</mo>${x}`} />
 </div>
 <p>正解の重みは入力の墨のあるマスで増え（加点）、間違えた先の重みは同じマスで減ります（減点）。ほかの字と区別に使うマスほど、加点と減点がはっきり分かれます。</p>
 
 <h3>近傍（k 近傍法）</h3>
 <p>学習データをそのまま覚え、入力との距離が近い {K} 件の多数決で答えを決めます<Cite n={5} />。票が同じときは、より近い学習データの文字を上にします。</p>
 <div class="eqs">
-  <math display="block" set:html={`<mi>d</mi><mo>=</mo><mo>‖</mo>${x}<mo>−</mo>${sub(x, 'i')}<mo>‖</mo>`} />
+  <math display="block" set:html={`<mi>d</mi><mo>=</mo><mo>‖</mo>${x}<mo>−</mo>${subMi(x, 'i')}<mo>‖</mo>`} />
 </div>
 
 <h3>散布図</h3>
 <p>256 次元の学習データを平面に置くため、ばらつきが最も大きい向き <math set:html={u('1')} /> と、それに直交して次に大きい向き <math set:html={u('2')} /> を軸にします（主成分分析<Cite n={6} />）。向きは共分散行列 <math><mi>C</mi></math> を繰り返し掛けて求めます（べき乗法）。</p>
 <div class="eqs">
-  <math display="block" set:html={`<mi>C</mi><mo>=</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><munder><mo>∑</mo><mi>i</mi></munder><mo stretchy="false">(</mo>${sub(x, 'i')}<mo>−</mo>${mu}<mo stretchy="false">)</mo><msup><mrow><mo stretchy="false">(</mo>${sub(x, 'i')}<mo>−</mo>${mu}<mo stretchy="false">)</mo></mrow><mi mathvariant="normal">T</mi></msup>`} />
+  <math display="block" set:html={`<mi>C</mi><mo>=</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><munder><mo>∑</mo><mi>i</mi></munder><mo stretchy="false">(</mo>${subMi(x, 'i')}<mo>−</mo>${mu}<mo stretchy="false">)</mo><msup><mrow><mo stretchy="false">(</mo>${subMi(x, 'i')}<mo>−</mo>${mu}<mo stretchy="false">)</mo></mrow><mi mathvariant="normal">T</mi></msup>`} />
   <math display="block" set:html={`<mo stretchy="false">(</mo>${u('1')}<mo>·</mo><mo stretchy="false">(</mo>${x}<mo>−</mo>${mu}<mo stretchy="false">)</mo><mo>,</mo>${u('2')}<mo>·</mo><mo stretchy="false">(</mo>${x}<mo>−</mo>${mu}<mo stretchy="false">)</mo><mo stretchy="false">)</mo>`} />
 </div>
 <p>平面に映すと距離が縮むので、散布図で近く見えても実際には離れていることがあります。近い {K} 件は 256 次元の距離で選んでいます。</p>

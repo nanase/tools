@@ -2,14 +2,10 @@
 import Cite from '@components/Cite.astro';
 import Ref from '@components/Ref.astro';
 import Refs from '@components/Refs.astro';
+import { fnBrk, fnPar, mi } from '@lib/page/mathml';
 import type { ToolId } from '../../data/tools';
 
 // 動作原理と式
-const it = (s: string) => `<mi>${s}</mi>`;
-/** f(arg) */
-const fn = (f: string, arg: string) => `<mi>${f}</mi><mo stretchy="false">(</mo>${arg}<mo stretchy="false">)</mo>`;
-/** f[arg] */
-const sq = (f: string, arg: string) => `<mi>${f}</mi><mo stretchy="false">[</mo>${arg}<mo stretchy="false">]</mo>`;
 const conv = '<mo>∗</mo>';
 const sum = (lo: string, hi = '') =>
   hi
@@ -23,8 +19,8 @@ const ln = (id: ToolId, label: string) => `<a href="../${id}/">${label}</a>`;
 ---
 <h3>定義</h3>
 <div class="eqs">
-  <math display="block" set:html={`${fn('y', it('t'))}<mo>=</mo><mo stretchy="false">(</mo><mi>x</mi>${conv}<mi>h</mi><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo>${int}${fn('x', it('τ'))}<mspace width="0.2em"/>${fn('h', tm)}<mspace width="0.2em"/><mi>d</mi><mi>τ</mi>`} />
-  <math display="block" set:html={`${sq('y', it('n'))}<mo>=</mo>${sum('<mi>k</mi>')}${sq('x', it('k'))}<mspace width="0.2em"/>${sq('h', nk)}`} />
+  <math display="block" set:html={`${fnPar('y', mi('t'))}<mo>=</mo><mo stretchy="false">(</mo><mi>x</mi>${conv}<mi>h</mi><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo>${int}${fnPar('x', mi('τ'))}<mspace width="0.2em"/>${fnPar('h', tm)}<mspace width="0.2em"/><mi>d</mi><mi>τ</mi>`} />
+  <math display="block" set:html={`${fnBrk('y', mi('n'))}<mo>=</mo>${sum('<mi>k</mi>')}${fnBrk('x', mi('k'))}<mspace width="0.2em"/>${fnBrk('h', nk)}`} />
 </div>
 <dl class="syms">
   <dt><math><mi>x</mi></math></dt><dd>入力</dd>
@@ -35,20 +31,20 @@ const ln = (id: ToolId, label: string) => `<a href="../${id}/">${label}</a>`;
 
 <h3>出力の側から: 反転して滑らせる</h3>
 <ol class="flow">
-  <li>核を反転 <math set:html={`${fn('h', it('τ'))}<mo>→</mo>${fn('h', '<mo>−</mo><mi>τ</mi>')}`} /></li>
-  <li><math><mi>t</mi></math> だけずらす <math set:html={fn('h', tm)} /></li>
+  <li>核を反転 <math set:html={`${fnPar('h', mi('τ'))}<mo>→</mo>${fnPar('h', '<mo>−</mo><mi>τ</mi>')}`} /></li>
+  <li><math><mi>t</mi></math> だけずらす <math set:html={fnPar('h', tm)} /></li>
   <li>入力と掛ける</li>
-  <li>面積（和）が <math set:html={fn('y', it('t'))} /></li>
+  <li>面積（和）が <math set:html={fnPar('y', mi('t'))} /></li>
 </ol>
 <p>出力の 1 点ごとに、重なった部分の積の面積を求める<Cite n={1} />。</p>
 
 <h3>入力の側から: 核の写しを重ねる</h3>
 <div class="eqs">
-  <math display="block" set:html={`${fn('x', it('t'))}<mo>=</mo>${int}${fn('x', it('τ'))}<mspace width="0.2em"/>${fn('δ', tm)}<mspace width="0.2em"/><mi>d</mi><mi>τ</mi><mspace width="1em"/><mo>⟹</mo><mspace width="1em"/>${fn('y', it('t'))}<mo>=</mo>${int}${fn('x', it('τ'))}<mspace width="0.2em"/>${fn('h', tm)}<mspace width="0.2em"/><mi>d</mi><mi>τ</mi>`} />
+  <math display="block" set:html={`${fnPar('x', mi('t'))}<mo>=</mo>${int}${fnPar('x', mi('τ'))}<mspace width="0.2em"/>${fnPar('δ', tm)}<mspace width="0.2em"/><mi>d</mi><mi>τ</mi><mspace width="1em"/><mo>⟹</mo><mspace width="1em"/>${fnPar('y', mi('t'))}<mo>=</mo>${int}${fnPar('x', mi('τ'))}<mspace width="0.2em"/>${fnPar('h', tm)}<mspace width="0.2em"/><mi>d</mi><mi>τ</mi>`} />
 </div>
 <ul class="tl">
   <li>入力はずらしたインパルスの重ね合わせ</li>
-  <li>線形で時不変の系は、インパルス <math><mi>δ</mi></math> に <math><mi>h</mi></math> で応える。だから出力は、入力の各点が出す高さ <math set:html={fn('x', it('τ'))} /> の <math><mi>h</mi></math> の写しの和<Cite n={1} /></li>
+  <li>線形で時不変の系は、インパルス <math><mi>δ</mi></math> に <math><mi>h</mi></math> で応える。だから出力は、入力の各点が出す高さ <math set:html={fnPar('x', mi('τ'))} /> の <math><mi>h</mi></math> の写しの和<Cite n={1} /></li>
   <li>部屋の残響（<Fragment set:html={ln('reverb', '残響')} />）と FIR フィルタ（<Fragment set:html={ln('fir', 'FIR フィルタ')} />）の出力は、この形の畳み込み</li>
 </ul>
 
@@ -57,7 +53,7 @@ const ln = (id: ToolId, label: string) => `<a href="../${id}/">${label}</a>`;
   <thead><tr><th>性質</th><th>式</th><th>出典</th></tr></thead>
   <tbody>
     <tr><td>恒等</td><td><math><mi>x</mi><mo>∗</mo><mi>δ</mi><mo>=</mo><mi>x</mi></math></td><td>式 7-1<Cite n={2} /></td></tr>
-    <tr><td>ずらし</td><td><math set:html={`${sq('x', it('n'))}${conv}${sq('δ', '<mi>n</mi><mo>+</mo><mi>s</mi>')}<mo>=</mo>${sq('x', '<mi>n</mi><mo>+</mo><mi>s</mi>')}`} /></td><td>式 7-3<Cite n={2} /></td></tr>
+    <tr><td>ずらし</td><td><math set:html={`${fnBrk('x', mi('n'))}${conv}${fnBrk('δ', '<mi>n</mi><mo>+</mo><mi>s</mi>')}<mo>=</mo>${fnBrk('x', '<mi>n</mi><mo>+</mo><mi>s</mi>')}`} /></td><td>式 7-3<Cite n={2} /></td></tr>
     <tr><td>交換</td><td><math><mi>a</mi><mo>∗</mo><mi>b</mi><mo>=</mo><mi>b</mi><mo>∗</mo><mi>a</mi></math></td><td>式 7-6<Cite n={2} /></td></tr>
     <tr><td>結合</td><td><math><mo stretchy="false">(</mo><mi>a</mi><mo>∗</mo><mi>b</mi><mo stretchy="false">)</mo><mo>∗</mo><mi>c</mi><mo>=</mo><mi>a</mi><mo>∗</mo><mo stretchy="false">(</mo><mi>b</mi><mo>∗</mo><mi>c</mi><mo stretchy="false">)</mo></math></td><td>式 7-7<Cite n={2} /></td></tr>
     <tr><td>分配</td><td><math><mi>a</mi><mo>∗</mo><mi>b</mi><mo>+</mo><mi>a</mi><mo>∗</mo><mi>c</mi><mo>=</mo><mi>a</mi><mo>∗</mo><mo stretchy="false">(</mo><mi>b</mi><mo>+</mo><mi>c</mi><mo stretchy="false">)</mo></math></td><td>式 7-8<Cite n={2} /></td></tr>
@@ -80,7 +76,7 @@ const ln = (id: ToolId, label: string) => `<a href="../${id}/">${label}</a>`;
 
 <h3>相関</h3>
 <div class="eqs">
-  <math display="block" set:html={`${sq('r', it('n'))}<mo>=</mo>${sum('<mi>m</mi>')}${sq('x', '<mi>n</mi><mo>+</mo><mi>m</mi>')}<mspace width="0.2em"/>${sq('h', it('m'))}<mo>=</mo><mo stretchy="false">(</mo><mi>x</mi>${conv}<mover><mi>h</mi><mo>~</mo></mover><mo stretchy="false">)</mo><mo stretchy="false">[</mo><mi>n</mi><mo stretchy="false">]</mo><mo>,</mo><mspace width="1em"/>${sq('<mover><mi>h</mi><mo>~</mo></mover>', it('m'))}<mo>=</mo>${sq('h', '<mo>−</mo><mi>m</mi>')}`} />
+  <math display="block" set:html={`${fnBrk('r', mi('n'))}<mo>=</mo>${sum('<mi>m</mi>')}${fnBrk('x', '<mi>n</mi><mo>+</mo><mi>m</mi>')}<mspace width="0.2em"/>${fnBrk('h', mi('m'))}<mo>=</mo><mo stretchy="false">(</mo><mi>x</mi>${conv}<mover><mi>h</mi><mo>~</mo></mover><mo stretchy="false">)</mo><mo stretchy="false">[</mo><mi>n</mi><mo stretchy="false">]</mo><mo>,</mo><mspace width="1em"/>${fnBrk('<mover><mi>h</mi><mo>~</mo></mover>', mi('m'))}<mo>=</mo>${fnBrk('h', '<mo>−</mo><mi>m</mi>')}`} />
 </div>
 <ul class="tl">
   <li>核を反転せずに滑らせると相関</li>
@@ -91,7 +87,7 @@ const ln = (id: ToolId, label: string) => `<a href="../${id}/">${label}</a>`;
 
 <h3>畳み込み定理</h3>
 <div class="eqs">
-  <math display="block" set:html={`<mi>x</mi>${conv}<mi>h</mi><mspace width="0.6em"/><mo>⟷</mo><mspace width="0.6em"/>${fn('X', it('f'))}<mspace width="0.2em"/>${fn('H', it('f'))}`} />
+  <math display="block" set:html={`<mi>x</mi>${conv}<mi>h</mi><mspace width="0.6em"/><mo>⟷</mo><mspace width="0.6em"/>${fnPar('X', mi('f'))}<mspace width="0.2em"/>${fnPar('H', mi('f'))}`} />
 </div>
 <ul class="tl">
   <li>時間の畳み込みは周波数の積<Cite n={3} /><Cite n={6} />。核の周波数特性が入力の各周波数を何倍にするかを決める</li>

@@ -2,6 +2,7 @@
 import Cite from '@components/Cite.astro';
 import Refs from '@components/Refs.astro';
 // 動作原理と式
+import { parFixed } from '@lib/page/mathml';
 import { bigO } from '@lib/ui/big-o';
 import { BIG_O, DEFS, defOf, loadText, STAGES } from './model';
 
@@ -53,10 +54,9 @@ const REFS: readonly Ref[] = [
   },
 ];
 const MOD = '<mspace width="0.4em"/><mo>mod</mo><mspace width="0.4em"/>';
-const P = (x: string) => `<mo stretchy="false">(</mo>${x}<mo stretchy="false">)</mo>`;
 const ONE_A = '<mn>1</mn><mo>−</mo><mi>α</mi>';
 const INV = `<mfrac><mn>1</mn><mrow>${ONE_A}</mrow></mfrac>`;
-const INV2 = `<mfrac><mn>1</mn><msup><mrow>${P(ONE_A)}</mrow><mn>2</mn></msup></mfrac>`;
+const INV2 = `<mfrac><mn>1</mn><msup><mrow>${parFixed(ONE_A)}</mrow><mn>2</mn></msup></mfrac>`;
 const HALF = (x: string) =>
   `<mfrac><mn>1</mn><mn>2</mn></mfrac><mrow><mo>(</mo><mn>1</mn><mo>+</mo>${x}<mo>)</mo></mrow>`;
 

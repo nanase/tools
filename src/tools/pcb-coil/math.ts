@@ -1,31 +1,10 @@
 /** MathML の組み立て（動作原理と式の固定部分と、現在の値を代入した式） */
 import { parts } from '@lib/num/format';
+import { APPROX, blk, CM, DOT, EQ, frac, MI, mi, mn, PL, par, row, square, sub, sup, two } from '@lib/page/mathml';
 import type { Coil, Shape } from './coil';
 import type { Stacked } from './layers';
 import { partsF, sig } from './params';
 
-export const mi = (x: string, up?: boolean): string => `<mi${up ? ' mathvariant="normal"' : ''}>${x}</mi>`;
-export const mn = (x: string): string => `<mn>${x}</mn>`;
-export const mo = (x: string): string => `<mo>${x}</mo>`;
-export const sub = (b: string, x: string): string => `<msub>${b}${x}</msub>`;
-export const sup = (b: string, x: string): string => `<msup>${b}${x}</msup>`;
-export const frac = (a: string, b: string): string => `<mfrac>${a}${b}</mfrac>`;
-export const row = (...a: string[]): string => `<mrow>${a.join('')}</mrow>`;
-export const par = (x: string): string => `<mrow><mo>(</mo>${x}<mo>)</mo></mrow>`;
-export const sqrt = (x: string): string => `<msqrt>${x}</msqrt>`;
-export const blk = (x: string): string => `<math display="block">${x}</math>`;
-export const inl = (x: string): string => `<math>${x}</math>`;
-
-export const EQ = mo('='),
-  MI = mo('−'),
-  PL = mo('+'),
-  CM = '<mo>,</mo><mspace width="1em"/>',
-  SLASH = '<mo lspace="0" rspace="0">/</mo>';
-const DOT = '<mo>&#x22C5;</mo>',
-  AP = '<mo>&#x2248;</mo>';
-export const two = mn('2'),
-  one = mn('1'),
-  pi = mi('π');
 export const dO = sub(mi('d'), mi('out')),
   dI = sub(mi('d'), mi('in')),
   dA = sub(mi('d'), mi('avg'));
@@ -38,6 +17,7 @@ export const n_ = mi('n'),
   rho = mi('ρ'),
   dl = mi('δ'),
   ell = mi('ℓ');
+export const pi = mi('π');
 export const mu0 = sub(mi('μ'), mn('0')),
   rCu = sub(mi('ρ'), mi('Cu', true));
 export const Ls = (x: string): string => sub(L_, mi(x));
@@ -48,7 +28,6 @@ export const Rdc = sub(mi('R'), mi('DC', true)),
   Rac = sub(mi('R'), mi('AC', true)),
   tef = sub(t_, mi('eff'));
 export const ln = (x: string): string => row('<mi>ln</mi><mo>&#x2061;</mo>', par(x));
-export const sq = (x: string): string => sup(x, two);
 
 /* ---------- 現在の値を代入した式 ---------- */
 /* 数・量・長さ。計算した値は末尾の 0 を残す（numR・qtyR・mmR） */
@@ -77,7 +56,7 @@ export function substHtml(g: Coil & Partial<Stacked>, sh: Shape, w: number, s: n
     row(dI, EQ, mm(dO_), MI, two, DOT, num(g.n), DOT, mm(w), MI, two, DOT, num(g.n - 1), DOT, mm(s), EQ, mmR(dI_)),
   );
   h += blk(
-    row(dA, EQ, mmR(dA_), CM, rho, EQ, frac(row(num(dO_), MI, numR(dI_)), row(num(dO_), PL, numR(dI_))), AP, r3),
+    row(dA, EQ, mmR(dA_), CM, rho, EQ, frac(row(num(dO_), MI, numR(dI_)), row(num(dO_), PL, numR(dI_))), APPROX, r3),
   );
   h += blk(
     row(
@@ -104,8 +83,8 @@ export function substHtml(g: Coil & Partial<Stacked>, sh: Shape, w: number, s: n
       Ls('gmd'),
       EQ,
       frac(row(mu0, DOT, sup(num(g.n), two), DOT, mmR(dA_), DOT, num(c1)), two),
-      par(row(ln(frac(num(c2), r3)), PL, num(c3), DOT, r3, PL, num(c4), DOT, sq(r3))),
-      AP,
+      par(row(ln(frac(num(c2), r3)), PL, num(c3), DOT, r3, PL, num(c4), DOT, square(r3))),
+      APPROX,
       qtyR(L1, 'H', 4),
     ),
   );
@@ -121,7 +100,7 @@ export function substHtml(g: Coil & Partial<Stacked>, sh: Shape, w: number, s: n
         qtyR(L1, 'H', 4),
         '<mo>×</mo>',
         numR(g.L / L1, 4),
-        AP,
+        APPROX,
         qtyR(g.L, 'H', 4),
         `<mspace width="1em"/><mtext>（${nl} 層・${g.conn === 'par' ? '並列' : '直列'}）</mtext>`,
       ),
@@ -131,29 +110,31 @@ export function substHtml(g: Coil & Partial<Stacked>, sh: Shape, w: number, s: n
         row(
           sub(mi('C'), mi('p')),
           EQ,
-          frac(mn('4'), row(mn('3'), DOT, sq(num(nl)))),
+          frac(mn('4'), row(mn('3'), DOT, square(num(nl)))),
           DOT,
           qtyR(g.cSum ?? 0, 'F', 3),
-          AP,
+          APPROX,
           qtyR(g.cp, 'F', 3),
           CM,
           sub(f_, mi('SRF', true)),
-          AP,
+          APPROX,
           qtyR(g.srf, 'Hz', 3),
         ),
       );
   }
-  h += blk(row(dl, AP, qtyR(g.dl, 'm', 3), CM, tef, AP, qtyR(g.teff, 'm', 3), CM, Rac, AP, qtyR(g.rac, 'Ω', 3)));
+  h += blk(
+    row(dl, APPROX, qtyR(g.dl, 'm', 3), CM, tef, APPROX, qtyR(g.teff, 'm', 3), CM, Rac, APPROX, qtyR(g.rac, 'Ω', 3)),
+  );
   h += blk(
     row(
       mi('Q'),
       EQ,
       frac(row(two, pi, DOT, qty(g.f, 'Hz'), DOT, qtyR(g.L, 'H', 4)), qtyR(g.rac, 'Ω', 3)),
-      AP,
+      APPROX,
       numR(g.q, 3),
       CM,
       mi('C'),
-      AP,
+      APPROX,
       qtyR(g.c, 'F', 3),
     ),
   );

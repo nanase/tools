@@ -4,17 +4,15 @@ import Ref from '@components/Ref.astro';
 import Refs from '@components/Refs.astro';
 
 // 動作原理と式。代入した式（#subst）は client.ts が入れる
-const hat = (s: string) => `<mover><mi>${s}</mi><mo>^</mo></mover>`;
-const bx = (s: string) => `<mi mathvariant="bold">${s}</mi>`;
-const hbx = (s: string) => `<mover>${bx(s)}<mo>^</mo></mover>`;
+import { bold, fracRow, hat, square, subMi } from '@lib/page/mathml';
+
+const hbx = (s: string) => `<mover>${bold(s)}<mo>^</mo></mover>`;
 /** 添字 k と予測の印（−） */
 const km = (m: string) => `<msubsup>${m}<mi>k</mi><mo>−</mo></msubsup>`;
-const k_ = (m: string) => `<msub>${m}<mi>k</mi></msub>`;
+const k_ = (m: string) => subMi(m, 'k');
 const k1 = (m: string) => `<msub>${m}<mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub>`;
 const mat = (rows: string[][]) =>
   `<mrow><mo>[</mo><mtable>${rows.map((r) => `<mtr>${r.map((c) => `<mtd>${c}</mtd>`).join('')}</mtr>`).join('')}</mtable><mo>]</mo></mrow>`;
-const fr = (a: string, b: string) => `<mfrac><mrow>${a}</mrow><mrow>${b}</mrow></mfrac>`;
-const sq = (s: string) => `<msup>${s}<mn>2</mn></msup>`;
 const sg2 = (sup: string) => `<msup><mi>σ</mi><mrow><mo>${sup}</mo><mn>2</mn></mrow></msup>`;
 const sz2 = '<msubsup><mi>σ</mi><mi>z</mi><mn>2</mn></msubsup>';
 const sp02 = '<msubsup><mi>σ</mi><mrow><mi>p</mi><mn>0</mn></mrow><mn>2</mn></msubsup>';
@@ -23,8 +21,8 @@ const T = (n: number) => (n === 1 ? '<mi>T</mi>' : `<msup><mi>T</mi><mn>${n}</mn
 <h3>台車と距離計</h3>
 <p>線路を走る台車の位置 <math><mi>p</mi></math> と速度 <math><mi>v</mi></math> をまとめて、状態 <math><mi mathvariant="bold">x</mi><mo>=</mo><msup><mrow><mo stretchy="false">[</mo><mi>p</mi><mspace width="0.3em"/><mi>v</mi><mo stretchy="false">]</mo></mrow><mi mathvariant="normal">T</mi></msup></math> とします。観測の間隔 <math><mi>T</mi></math> の間、加速度 <math><msub><mi>a</mi><mi>k</mi></msub></math> は一定で、刻みごとに独立な正規分布に従うものとします<Cite n={5} /><Cite n={4} />。距離計は位置だけを測り、値に雑音 <math><msub><mi>w</mi><mi>k</mi></msub></math> が乗ります。</p>
 <div class="eqs">
-  <math display="block" set:html={`${k_(bx('x'))}<mo>=</mo><mi>F</mi>${k1(bx('x'))}<mo>+</mo><mi>Γ</mi>${k_('<mi>a</mi>')}<mo>,</mo><mspace width="1em"/>${k_('<mi>z</mi>')}<mo>=</mo><mi>H</mi>${k_(bx('x'))}<mo>+</mo>${k_('<mi>w</mi>')}`} />
-  <math display="block" set:html={`<mi>F</mi><mo>=</mo>${mat([['<mn>1</mn>', '<mi>T</mi>'], ['<mn>0</mn>', '<mn>1</mn>']])}<mo>,</mo><mspace width="1em"/><mi>Γ</mi><mo>=</mo>${mat([[fr(T(2), '<mn>2</mn>')], [T(1)]])}<mo>,</mo><mspace width="1em"/><mi>H</mi><mo>=</mo>${mat([['<mn>1</mn>', '<mn>0</mn>']])}`} />
+  <math display="block" set:html={`${k_(bold('x'))}<mo>=</mo><mi>F</mi>${k1(bold('x'))}<mo>+</mo><mi>Γ</mi>${k_('<mi>a</mi>')}<mo>,</mo><mspace width="1em"/>${k_('<mi>z</mi>')}<mo>=</mo><mi>H</mi>${k_(bold('x'))}<mo>+</mo>${k_('<mi>w</mi>')}`} />
+  <math display="block" set:html={`<mi>F</mi><mo>=</mo>${mat([['<mn>1</mn>', '<mi>T</mi>'], ['<mn>0</mn>', '<mn>1</mn>']])}<mo>,</mo><mspace width="1em"/><mi>Γ</mi><mo>=</mo>${mat([[fracRow(T(2), '<mn>2</mn>')], [T(1)]])}<mo>,</mo><mspace width="1em"/><mi>H</mi><mo>=</mo>${mat([['<mn>1</mn>', '<mn>0</mn>']])}`} />
 </div>
 <dl class="syms">
   <dt><math><msub><mi>σ</mi><mi>a</mi></msub></math></dt><dd>加速度のゆらぎ（<math><msub><mi>a</mi><mi>k</mi></msub></math> の標準偏差）</dd>
@@ -32,22 +30,22 @@ const T = (n: number) => (n === 1 ? '<mi>T</mi>' : `<msup><mi>T</mi><mn>${n}</mn
 </dl>
 <p>加速度のゆらぎが 1 刻みで状態に足す分の共分散が、過程雑音の共分散 <math><mi>Q</mi></math> です<Cite n={5} /><Cite n={4} />。観測の雑音の分散が <math><mi>R</mi></math> です。</p>
 <div class="eqs">
-  <math display="block" set:html={`<mi>Q</mi><mo>=</mo>${sq('<msub><mi>σ</mi><mi>a</mi></msub>')}<mi>Γ</mi><msup><mi>Γ</mi><mi mathvariant="normal">T</mi></msup><mo>=</mo>${sq('<msub><mi>σ</mi><mi>a</mi></msub>')}${mat([[fr(T(4), '<mn>4</mn>'), fr(T(3), '<mn>2</mn>')], [fr(T(3), '<mn>2</mn>'), T(2)]])}<mo>,</mo><mspace width="1em"/><mi>R</mi><mo>=</mo>${sz2}`} />
+  <math display="block" set:html={`<mi>Q</mi><mo>=</mo>${square('<msub><mi>σ</mi><mi>a</mi></msub>')}<mi>Γ</mi><msup><mi>Γ</mi><mi mathvariant="normal">T</mi></msup><mo>=</mo>${square('<msub><mi>σ</mi><mi>a</mi></msub>')}${mat([[fracRow(T(4), '<mn>4</mn>'), fracRow(T(3), '<mn>2</mn>')], [fracRow(T(3), '<mn>2</mn>'), T(2)]])}<mo>,</mo><mspace width="1em"/><mi>R</mi><mo>=</mo>${sz2}`} />
 </div>
 
 <h3>1 次元: 予測と観測を掛け合わせる</h3>
 <p>まず位置だけを考えます。観測する前の見込み（予測）が平均 <math><msup><mi>μ</mi><mo>−</mo></msup></math>・分散 <math set:html={sg2('−')} /> の正規分布で、距離計の値 <math><mi>z</mi></math> の雑音の分散が <math set:html={sz2} /> のとき、2 つの分布を掛け合わせるとまた正規分布になります<Cite n={2} />。これが観測した後の推定です。</p>
 <div class="eqs">
-  <math display="block" set:html={`<mi>K</mi><mo>=</mo>${fr(sg2('−'), `${sg2('−')}<mo>+</mo>${sz2}`)}`} />
+  <math display="block" set:html={`<mi>K</mi><mo>=</mo>${fracRow(sg2('−'), `${sg2('−')}<mo>+</mo>${sz2}`)}`} />
   <math display="block" set:html={`<msup><mi>μ</mi><mo>+</mo></msup><mo>=</mo><msup><mi>μ</mi><mo>−</mo></msup><mo>+</mo><mi>K</mi><mo stretchy="false">(</mo><mi>z</mi><mo>−</mo><msup><mi>μ</mi><mo>−</mo></msup><mo stretchy="false">)</mo>`} />
-  <math display="block" set:html={`${sg2('+')}<mo>=</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>K</mi><mo stretchy="false">)</mo>${sg2('−')}<mo>,</mo><mspace width="1em"/>${fr('<mn>1</mn>', sg2('+'))}<mo>=</mo>${fr('<mn>1</mn>', sg2('−'))}<mo>+</mo>${fr('<mn>1</mn>', sz2)}`} />
+  <math display="block" set:html={`${sg2('+')}<mo>=</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>K</mi><mo stretchy="false">)</mo>${sg2('−')}<mo>,</mo><mspace width="1em"/>${fracRow('<mn>1</mn>', sg2('+'))}<mo>=</mo>${fracRow('<mn>1</mn>', sg2('−'))}<mo>+</mo>${fracRow('<mn>1</mn>', sz2)}`} />
 </div>
 <ul class="tl">
   <li><math><mi>K</mi></math> はカルマンゲイン（0 から 1 の間の値）</li><li>推定は予測から観測へ <math><mi>K</mi></math> の割合だけ寄る</li><li>位置の分布の図の下の目盛りがこの割合を示す</li>
   <li>観測が予測より確か（<math set:html={`${sz2}<mo>&lt;</mo>${sg2('−')}`} />）なほど <math><mi>K</mi></math> は 1 に近く、推定は観測に寄る</li>
   <li>推定の分散の逆数は予測と観測の分散の逆数の和。推定は予測と観測のどちらよりも確かになる</li>
 </ul>
-<p>止まっていると分かっている台車（場面の「止まった台車」）では、推定をそのまま次の予測にして、観測を重ねるだけになります。<math><mi>k</mi></math> 回観測した後の推定の分散の逆数は <math set:html={`${fr('<mn>1</mn>', sp02)}<mo>+</mo>${fr('<mi>k</mi>', sz2)}`} /> なので、<math><mi>k</mi></math> 回目の <math><mi>K</mi></math> は <math set:html={`<mn>1</mn><mo>/</mo><mo stretchy="false">(</mo><mi>k</mi><mo>+</mo>${sz2}<mo>/</mo>${sp02}<mo stretchy="false">)</mo>`} /> です。観測を重ねるほど新しい観測の重みは小さくなり、推定は観測の平均に近づきます。</p>
+<p>止まっていると分かっている台車（場面の「止まった台車」）では、推定をそのまま次の予測にして、観測を重ねるだけになります。<math><mi>k</mi></math> 回観測した後の推定の分散の逆数は <math set:html={`${fracRow('<mn>1</mn>', sp02)}<mo>+</mo>${fracRow('<mi>k</mi>', sz2)}`} /> なので、<math><mi>k</mi></math> 回目の <math><mi>K</mi></math> は <math set:html={`<mn>1</mn><mo>/</mo><mo stretchy="false">(</mo><mi>k</mi><mo>+</mo>${sz2}<mo>/</mo>${sp02}<mo stretchy="false">)</mo>`} /> です。観測を重ねるほど新しい観測の重みは小さくなり、推定は観測の平均に近づきます。</p>
 
 <h3>予測と更新</h3>
 <p>位置と速度の 2 次元では、平均がベクトル、分散が 2 × 2 の共分散行列 <math><mi>P</mi></math> になります。フィルタは観測の間隔ごとに、予測と更新をくり返します<Cite n={1} /><Cite n={3} />。</p>
@@ -71,7 +69,7 @@ const T = (n: number) => (n === 1 ? '<mi>T</mi>' : `<msup><mi>T</mi><mn>${n}</mn
 <h3>楕円が予測で膨らみ、観測で縮む</h3>
 <p>位置と速度の平面の楕円は、共分散 <math><mi>P</mi></math> の正規分布で 95 % の確率で状態が入る範囲です。2 次元の正規分布では、平均からのマハラノビス距離の 2 乗が自由度 2 のカイ 2 乗分布に従うので、その 95 % 点 5.991 で楕円を描きます<Cite n={6} /><Cite n={4} />。</p>
 <div class="eqs">
-  <math display="block" set:html={`<msup><mrow><mo stretchy="false">(</mo>${bx('x')}<mo>−</mo>${hbx('x')}<mo stretchy="false">)</mo></mrow><mi mathvariant="normal">T</mi></msup><msup><mi>P</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo stretchy="false">(</mo>${bx('x')}<mo>−</mo>${hbx('x')}<mo stretchy="false">)</mo><mo>≤</mo><mn>5.991</mn>`} />
+  <math display="block" set:html={`<msup><mrow><mo stretchy="false">(</mo>${bold('x')}<mo>−</mo>${hbx('x')}<mo stretchy="false">)</mo></mrow><mi mathvariant="normal">T</mi></msup><msup><mi>P</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo stretchy="false">(</mo>${bold('x')}<mo>−</mo>${hbx('x')}<mo stretchy="false">)</mo><mo>≤</mo><mn>5.991</mn>`} />
 </div>
 <ul class="tl">
   <li>予測の <math><mi>F</mi><mi>P</mi><msup><mi>F</mi><mi mathvariant="normal">T</mi></msup></math> は、速さの分だけ位置がずれるので楕円を傾ける。<math><mi>F</mi></math> の行列式は 1 なので、面積は変えない</li>
@@ -92,7 +90,7 @@ const T = (n: number) => (n === 1 ? '<mi>T</mi>' : `<msup><mi>T</mi><mn>${n}</mn
 </table></div>
 <p>見積りが合っているかは観測だけから確かめられます。イノベーションの 2 乗をフィルタが見積った分散で割った値が正規化イノベーション 2 乗（NIS）です<Cite n={5} /><Cite n={4} />。</p>
 <div class="eqs">
-  <math display="block" set:html={`${k_('<mi>ε</mi>')}<mo>=</mo>${fr(sq(k_('<mi>y</mi>')), k_('<mi>S</mi>'))}`} />
+  <math display="block" set:html={`${k_('<mi>ε</mi>')}<mo>=</mo>${fracRow(square(k_('<mi>y</mi>')), k_('<mi>S</mi>'))}`} />
 </div>
 <ul class="tl">
   <li>見積りが合っていれば、<math><msub><mi>ε</mi><mi>k</mi></msub></math> は自由度 1 のカイ 2 乗分布に従い、平均は 1</li>
@@ -101,7 +99,7 @@ const T = (n: number) => (n === 1 ? '<mi>T</mi>' : `<msup><mi>T</mi><mn>${n}</mn
 </ul>
 <p>このツールは直近 12 s の NIS の平均を、自由度 <math><mi>N</mi></math> のカイ 2 乗分布の両側 95 % の範囲を <math><mi>N</mi></math> で割った値と比べます。分位点は Wilson と Hilferty の近似で求めます<Cite n={7} />。</p>
 <div class="eqs">
-  <math display="block" set:html={`${fr('<msubsup><mi>χ</mi><mi>N</mi><mn>2</mn></msubsup>', '<mi>N</mi>')}<mo>≈</mo><msup><mrow><mo>(</mo><mn>1</mn><mo>−</mo>${fr('<mn>2</mn>', '<mn>9</mn><mi>N</mi>')}<mo>±</mo><mn>1.96</mn><msqrt>${fr('<mn>2</mn>', '<mn>9</mn><mi>N</mi>')}</msqrt><mo>)</mo></mrow><mn>3</mn></msup>`} />
+  <math display="block" set:html={`${fracRow('<msubsup><mi>χ</mi><mi>N</mi><mn>2</mn></msubsup>', '<mi>N</mi>')}<mo>≈</mo><msup><mrow><mo>(</mo><mn>1</mn><mo>−</mo>${fracRow('<mn>2</mn>', '<mn>9</mn><mi>N</mi>')}<mo>±</mo><mn>1.96</mn><msqrt>${fracRow('<mn>2</mn>', '<mn>9</mn><mi>N</mi>')}</msqrt><mo>)</mo></mrow><mn>3</mn></msup>`} />
 </div>
 
 <h3>今の値を代入した式</h3>

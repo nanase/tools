@@ -1,11 +1,9 @@
 ---
 import Cite from '@components/Cite.astro';
 import Refs from '@components/Refs.astro';
+import { mi, mn, sub } from '@lib/page/mathml';
 
 // 動作原理と式
-const mi = (s: string) => `<mi>${s}</mi>`;
-const mn = (s: string) => `<mn>${s}</mn>`;
-const sub = (b: string, s: string) => `<msub>${b}${s}</msub>`;
 const eq = '<mo>=</mo>';
 const fk = sub(mi('f'), mi('k')),
   f0 = sub(mi('f'), mn('0'));

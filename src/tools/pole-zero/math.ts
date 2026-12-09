@@ -1,17 +1,15 @@
 /**
- * 数式（MathML）: 部品と、ブラウザで書き換える式（距離と角度の式、係数の伝達関数）。
+ * ブラウザで書き換える式（距離と角度の式、係数の伝達関数）。
  * 動作原理と式の固定部分は theory.ts（ビルド時だけ使う）
  */
+import { zi } from '@lib/dsp/mathml';
 import { ampDb } from '@lib/num/db';
 import { minus } from '@lib/num/format';
-import { blk, EQ, frac, MI, mi, mn, mo, PL, par, row, sub, sup, zi } from '../biquad/math';
-
-export { blk, EQ, FN, frac, inl, MI, mi, mn, mo, PL, par, row, SLASH, sub, sup, zi } from '../biquad/math';
+import { APPROX, blk, EQ, frac, MI, mi, mn, mo, PL, par, row, sub, sup } from '@lib/page/mathml';
 
 export const ABS = (x: string) => row('<mo>|</mo>', x, '<mo>|</mo>'),
   ANG = '<mo>&#x2220;</mo>';
-const APPROX = '<mo>&#x2248;</mo>',
-  TIMES = '<mo>&#x00D7;</mo>',
+const TIMES = '<mo>&#x00D7;</mo>',
   EQUIV = '<mo>&#x2261;</mo>',
   DEGS = '<mo lspace="0">°</mo>';
 export const ejw = sup(mi('e'), row(mi('j'), mi('ω')));

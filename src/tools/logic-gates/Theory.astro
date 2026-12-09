@@ -1,9 +1,9 @@
 ---
 import Cite from '@components/Cite.astro';
 import Refs from '@components/Refs.astro';
+import { mi, parFixed, subMi } from '@lib/page/mathml';
 
 // 動作原理と式
-const mi = (s: string) => `<mi>${s}</mi>`;
 /** 上線（否定）。同梱の数式の書体では上線の文字が伸びないので、行の上に罫線を引く（style.css の .lg-ov） */
 const ov = (inner: string) => `<mrow class="lg-ov">${inner}</mrow>`;
 const A = mi('A'),
@@ -13,10 +13,8 @@ const A = mi('A'),
   plus = '<mo>+</mo>',
   xo = '<mo>⊕</mo>',
   eq = '<mo>=</mo>';
-const sub = (b: string, s: string) => `<msub>${b}<mi>${s}</mi></msub>`;
-const Cin = sub(mi('C'), 'in'),
-  Cout = sub(mi('C'), 'out');
-const p = (s: string) => `<mo stretchy="false">(</mo>${s}<mo stretchy="false">)</mo>`;
+const Cin = subMi(mi('C'), 'in'),
+  Cout = subMi(mi('C'), 'out');
 const GATES: readonly (readonly [string, string, string])[] = [
   ['NOT', `${Y}${eq}${ov(A)}`, '入力の反転'],
   ['AND', `${Y}${eq}${A}${dot}${B}`, 'すべて 1 のときだけ 1'],
@@ -66,7 +64,7 @@ const REFS: readonly Ref[] = [
 <h3>加算器</h3>
 <div class="eqs">
   <math display="block" set:html={`<mi>S</mi>${eq}${A}${xo}${B}${xo}${Cin}`} />
-  <math display="block" set:html={`${Cout}${eq}${A}${dot}${B}${plus}${p(`${A}${xo}${B}`)}${dot}${Cin}`} />
+  <math display="block" set:html={`${Cout}${eq}${A}${dot}${B}${plus}${parFixed(`${A}${xo}${B}`)}${dot}${Cin}`} />
 </div>
 <p>半加算器は <math><mi>S</mi><mo>=</mo><mi>A</mi><mo>⊕</mo><mi>B</mi></math> と <math><mi>C</mi><mo>=</mo><mi>A</mi><mo>·</mo><mi>B</mi></math> です。全加算器は下の桁からの桁上げ <math set:html={Cin} /> も足し、全加算器を桁の数だけつなぐと多桁の加算器になります<Cite n={3} />。</p>
 

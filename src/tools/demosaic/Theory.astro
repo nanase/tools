@@ -3,6 +3,7 @@ import Cite from '@components/Cite.astro';
 import Ref from '@components/Ref.astro';
 import Refs from '@components/Refs.astro';
 import { cite } from '@lib/page/cite';
+import { absFixed, fracRow, mi, symRow } from '@lib/page/mathml';
 import type { ToolId } from '../../data/tools';
 import { CHART_H, CHART_W } from './chart';
 import { MHC, VNG_K1, VNG_K2 } from './demosaic';
@@ -10,10 +11,6 @@ import { LP_SIGMA, MED_TIMES } from './params';
 
 /** ほかのページへのリンク */
 const to = (id: ToolId, t: string) => `<a href="../${id}/">${t}</a>`;
-const mi = (s: string) => `<mi>${s}</mi>`;
-const sub = (b: string, s: string) => `<msub><mi>${b}</mi><mrow>${s}</mrow></msub>`;
-const abs = (s: string) => `<mo stretchy="false">|</mo>${s}<mo stretchy="false">|</mo>`;
-const frac = (a: string, b: string) => `<mfrac><mrow>${a}</mrow><mrow>${b}</mrow></mfrac>`;
 const m1 = '<mo>−</mo><mn>1</mn>',
   p1 = '<mo>+</mo><mn>1</mn>',
   m2 = '<mo>−</mo><mn>2</mn>',
@@ -83,8 +80,8 @@ const kv = (v: number) => (v === 0 ? '' : Number.isInteger(v) ? String(v) : `${v
 
 <h3>Hamilton-Adams</h3>
 <div class="eqs">
-  <math display="block" set:html={`<msub><mi mathvariant="normal">Δ</mi><mi>H</mi></msub><mo>=</mo>${abs(`${sub('G', m1)}<mo>−</mo>${sub('G', p1)}`)}<mo>+</mo>${abs(`<mn>2</mn>${sub('X', '<mn>0</mn>')}<mo>−</mo>${sub('X', m2)}<mo>−</mo>${sub('X', p2)}`)}`} />
-  <math display="block" set:html={`<msub><mover><mi>G</mi><mo>^</mo></mover><mi>H</mi></msub><mo>=</mo>${frac(`${sub('G', m1)}<mo>+</mo>${sub('G', p1)}`, '<mn>2</mn>')}<mo>+</mo>${frac(`<mn>2</mn>${sub('X', '<mn>0</mn>')}<mo>−</mo>${sub('X', m2)}<mo>−</mo>${sub('X', p2)}`, '<mn>4</mn>')}`} />
+  <math display="block" set:html={`<msub><mi mathvariant="normal">Δ</mi><mi>H</mi></msub><mo>=</mo>${absFixed(`${symRow('G', m1)}<mo>−</mo>${symRow('G', p1)}`)}<mo>+</mo>${absFixed(`<mn>2</mn>${symRow('X', '<mn>0</mn>')}<mo>−</mo>${symRow('X', m2)}<mo>−</mo>${symRow('X', p2)}`)}`} />
+  <math display="block" set:html={`<msub><mover><mi>G</mi><mo>^</mo></mover><mi>H</mi></msub><mo>=</mo>${fracRow(`${symRow('G', m1)}<mo>+</mo>${symRow('G', p1)}`, '<mn>2</mn>')}<mo>+</mo>${fracRow(`<mn>2</mn>${symRow('X', '<mn>0</mn>')}<mo>−</mo>${symRow('X', m2)}<mo>−</mo>${symRow('X', p2)}`, '<mn>4</mn>')}`} />
 </div>
 <dl class="syms">
   <dt><math><mi>X</mi></math></dt><dd>その画素の色（R か B）。添字は横の位置</dd>
@@ -98,11 +95,11 @@ const kv = (v: number) => (v === 0 ? '' : Number.isInteger(v) ? String(v) : `${v
 <h3>VNG</h3>
 <div class="eqs">
   <math display="block" set:html={`${mi('T')}<mo>=</mo><msub><mi>k</mi><mn>1</mn></msub><mspace width="0.15em"/><mi>min</mi><mo>+</mo><msub><mi>k</mi><mn>2</mn></msub><mo stretchy="false">(</mo><mi>max</mi><mo>−</mo><mi>min</mi><mo stretchy="false">)</mo>`} />
-  <math display="block" set:html={`<mover><mi>C</mi><mo>^</mo></mover><mo>=</mo>${sub('X', '<mn>0</mn>')}<mo>+</mo>${frac(`<munder><mo>∑</mo><mrow><mi>d</mi><mo>∈</mo><mi>D</mi></mrow></munder><mo stretchy="false">(</mo>${sub('C̄', '<mi>d</mi>')}<mo>−</mo>${sub('X̄', '<mi>d</mi>')}<mo stretchy="false">)</mo>`, `<mo stretchy="false">|</mo><mi>D</mi><mo stretchy="false">|</mo>`)}`} />
+  <math display="block" set:html={`<mover><mi>C</mi><mo>^</mo></mover><mo>=</mo>${symRow('X', '<mn>0</mn>')}<mo>+</mo>${fracRow(`<munder><mo>∑</mo><mrow><mi>d</mi><mo>∈</mo><mi>D</mi></mrow></munder><mo stretchy="false">(</mo>${symRow('C̄', '<mi>d</mi>')}<mo>−</mo>${symRow('X̄', '<mi>d</mi>')}<mo stretchy="false">)</mo>`, `<mo stretchy="false">|</mo><mi>D</mi><mo stretchy="false">|</mo>`)}`} />
 </div>
 <dl class="syms">
   <dt><math><mi>D</mi></math></dt><dd>勾配が <math><mi>T</mi></math> 以下の方向（N・NE・E・SE・S・SW・W・NW のうち）</dd>
-  <dt><math set:html={`${sub('C̄', '<mi>d</mi>')}<mo>,</mo>${sub('X̄', '<mi>d</mi>')}`} /></dt><dd>方向 <math><mi>d</mi></math> の側の 3 × 3 の、求める色・その画素の色の平均</dd>
+  <dt><math set:html={`${symRow('C̄', '<mi>d</mi>')}<mo>,</mo>${symRow('X̄', '<mi>d</mi>')}`} /></dt><dd>方向 <math><mi>d</mi></math> の側の 3 × 3 の、求める色・その画素の色の平均</dd>
 </dl>
 <ul class="tl">
   <li><math set:html={`<msub><mi>k</mi><mn>1</mn></msub><mo>=</mo><mn>${VNG_K1}</mn><mo>,</mo><msub><mi>k</mi><mn>2</mn></msub><mo>=</mo><mn>${VNG_K2}</mn>`} /><Cite n={6} /></li>
@@ -124,7 +121,7 @@ const kv = (v: number) => (v === 0 ? '' : Number.isInteger(v) ? String(v) : `${v
 
 <h3>誤差の指標</h3>
 <div class="eqs">
-  <math display="block" set:html={`<mi>CPSNR</mi><mo>=</mo><mn>10</mn><msub><mi>log</mi><mn>10</mn></msub>${frac('<mn>1</mn>', `${frac('<mn>1</mn>', '<mn>3</mn><mi>N</mi>')}<munder><mo>∑</mo><mrow><mi>c</mi><mo>,</mo><mi>i</mi></mrow></munder><msup><mrow><mo stretchy="false">(</mo>${sub('x', '<mi>c</mi><mo>,</mo><mi>i</mi>')}<mo>−</mo>${sub('y', '<mi>c</mi><mo>,</mo><mi>i</mi>')}<mo stretchy="false">)</mo></mrow><mn>2</mn></msup>`)}`} />
+  <math display="block" set:html={`<mi>CPSNR</mi><mo>=</mo><mn>10</mn><msub><mi>log</mi><mn>10</mn></msub>${fracRow('<mn>1</mn>', `${fracRow('<mn>1</mn>', '<mn>3</mn><mi>N</mi>')}<munder><mo>∑</mo><mrow><mi>c</mi><mo>,</mo><mi>i</mi></mrow></munder><msup><mrow><mo stretchy="false">(</mo>${symRow('x', '<mi>c</mi><mo>,</mo><mi>i</mi>')}<mo>−</mo>${symRow('y', '<mi>c</mi><mo>,</mo><mi>i</mi>')}<mo stretchy="false">)</mo></mrow><mn>2</mn></msup>`)}`} />
 </div>
 <ul class="tl">
   <li>値は 0〜1。R・G・B をまとめた平均 2 乗誤差から（単位 dB、大きいほど元に近い）<Cite n={10} /></li>

@@ -2,21 +2,19 @@
 import Cite from '@components/Cite.astro';
 import Ref from '@components/Ref.astro';
 import Refs from '@components/Refs.astro';
+import { floorFlat, parFixed, symMi } from '@lib/page/mathml';
 
 // 動作原理と式
-const sub = (s: string, i: string) => `<msub><mi>${s}</mi><mi>${i}</mi></msub>`;
-const par = (x: string) => `<mo stretchy="false">(</mo>${x}<mo stretchy="false">)</mo>`;
 const d = (a: string, b: string) =>
   `<mfrac><mrow><mo>∂</mo><mi>${a}</mi></mrow><mrow><mo>∂</mo><mi>${b}</mi></mrow></mfrac>`;
 const len = (b: string) =>
-  `<msqrt><msup>${par(d('u', b))}<mn>2</mn></msup><mo>+</mo><msup>${par(d('v', b))}<mn>2</mn></msup></msqrt>`;
+  `<msqrt><msup>${parFixed(d('u', b))}<mn>2</mn></msup><mo>+</mo><msup>${parFixed(d('v', b))}<mn>2</mn></msup></msqrt>`;
 const lam = '<mi>λ</mi>';
-const fl = (x: string) => `<mo>⌊</mo>${x}<mo>⌋</mo>`;
 ---
 <h3>1 画素が覆う範囲と詳細度</h3>
 <div class="eqs">
-  <math display="block" set:html={`<mi>ρ</mi><mo>=</mo><mi>max</mi>${par(`${len('x')}<mo>,</mo>${len('y')}`)}`} />
-  <math display="block" set:html={`${lam}<mo>=</mo>${sub('log', '2')}<mi>ρ</mi>`} />
+  <math display="block" set:html={`<mi>ρ</mi><mo>=</mo><mi>max</mi>${parFixed(`${len('x')}<mo>,</mo>${len('y')}`)}`} />
+  <math display="block" set:html={`${lam}<mo>=</mo>${symMi('log', '2')}<mi>ρ</mi>`} />
 </div>
 <ul class="tl">
   <li><math><mi>u</mi><mo>,</mo><mi>v</mi></math> はテクスチャの画素の単位の座標、<math><mi>x</mi><mo>,</mo><mi>y</mi></math> は画面の画素。<math><mi>ρ</mi></math> は画面の 1 画素がテクスチャの何画素ぶんを覆うか<Cite n={2} /></li>
@@ -36,8 +34,8 @@ const fl = (x: string) => `<mo>⌊</mo>${x}<mo>⌋</mo>`;
 
 <h3>フィルタ</h3>
 <div class="eqs">
-  <math display="block" set:html={`<mi>c</mi><mo>=</mo>${par('<mn>1</mn><mo>−</mo><mi>α</mi>')}${par('<mn>1</mn><mo>−</mo><mi>β</mi>')}${sub('c', '00')}<mo>+</mo><mi>α</mi>${par('<mn>1</mn><mo>−</mo><mi>β</mi>')}${sub('c', '10')}<mo>+</mo>${par('<mn>1</mn><mo>−</mo><mi>α</mi>')}<mi>β</mi>${sub('c', '01')}<mo>+</mo><mi>α</mi><mi>β</mi>${sub('c', '11')}`} />
-  <math display="block" set:html={`<mi>c</mi><mo>=</mo>${par('<mn>1</mn><mo>−</mo><mi>f</mi>')}${sub('c', 'l')}<mo>+</mo><mi>f</mi><msub><mi>c</mi><mrow><mi>l</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>,</mo><mspace width="0.6em"/><mi>l</mi><mo>=</mo>${fl(lam)}<mo>,</mo><mspace width="0.4em"/><mi>f</mi><mo>=</mo>${lam}<mo>−</mo><mi>l</mi>`} />
+  <math display="block" set:html={`<mi>c</mi><mo>=</mo>${parFixed('<mn>1</mn><mo>−</mo><mi>α</mi>')}${parFixed('<mn>1</mn><mo>−</mo><mi>β</mi>')}${symMi('c', '00')}<mo>+</mo><mi>α</mi>${parFixed('<mn>1</mn><mo>−</mo><mi>β</mi>')}${symMi('c', '10')}<mo>+</mo>${parFixed('<mn>1</mn><mo>−</mo><mi>α</mi>')}<mi>β</mi>${symMi('c', '01')}<mo>+</mo><mi>α</mi><mi>β</mi>${symMi('c', '11')}`} />
+  <math display="block" set:html={`<mi>c</mi><mo>=</mo>${parFixed('<mn>1</mn><mo>−</mo><mi>f</mi>')}${symMi('c', 'l')}<mo>+</mo><mi>f</mi><msub><mi>c</mi><mrow><mi>l</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>,</mo><mspace width="0.6em"/><mi>l</mi><mo>=</mo>${floorFlat(lam)}<mo>,</mo><mspace width="0.4em"/><mi>f</mi><mo>=</mo>${lam}<mo>−</mo><mi>l</mi>`} />
 </div>
 <div class="tt-w"><table class="tt">
   <thead><tr><th>フィルタ</th><th>読む画素</th><th>色の決め方</th></tr></thead>
@@ -56,11 +54,11 @@ const fl = (x: string) => `<mo>⌊</mo>${x}<mo>⌋</mo>`;
 
 <h3>異方性</h3>
 <div class="eqs">
-  <math display="block" set:html={`<mi>N</mi><mo>=</mo><mi>min</mi>${par(`<mo>⌈</mo><mfrac>${sub('P', 'max')}${sub('P', 'min')}</mfrac><mo>⌉</mo><mo>,</mo><mspace width="0.3em"/><mtext>倍率</mtext>`)}`} />
-  <math display="block" set:html={`${lam}<mo>=</mo>${sub('log', '2')}<mfrac>${sub('P', 'max')}<mi>N</mi></mfrac>`} />
+  <math display="block" set:html={`<mi>N</mi><mo>=</mo><mi>min</mi>${parFixed(`<mo>⌈</mo><mfrac>${symMi('P', 'max')}${symMi('P', 'min')}</mfrac><mo>⌉</mo><mo>,</mo><mspace width="0.3em"/><mtext>倍率</mtext>`)}`} />
+  <math display="block" set:html={`${lam}<mo>=</mo>${symMi('log', '2')}<mfrac>${symMi('P', 'max')}<mi>N</mi></mfrac>`} />
 </div>
 <ul class="tl">
-  <li><math set:html={sub('P', 'max')} />・<math set:html={sub('P', 'min')} /> は 1 画素が覆う範囲の長い辺と短い辺（テクスチャの画素）<Cite n={3} /></li>
+  <li><math set:html={symMi('P', 'max')} />・<math set:html={symMi('P', 'min')} /> は 1 画素が覆う範囲の長い辺と短い辺（テクスチャの画素）<Cite n={3} /></li>
   <li>浅く見下ろす道では範囲が奥へ細長い。トライリニアは長い辺に合わせた段を読むので、横の向きまでぼける</li>
   <li>異方性は範囲を <math><mi>N</mi></math> 点に分け、1 点が覆う長さに合わせた細かい段を読む。倍率は <math><mi>N</mi></math> の上限</li>
 </ul>

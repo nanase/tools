@@ -1,37 +1,13 @@
 /** 動作原理と式の固定部分（ビルド時だけ使い、ブラウザへは送らない） */
+import { zi } from '@lib/dsp/mathml';
 import { cite } from '@lib/page/cite';
-import {
-  ABS,
-  ANG,
-  blk,
-  EQ,
-  ejw,
-  FN,
-  frac,
-  Hw,
-  Hz_,
-  inl,
-  MI,
-  mi,
-  mn,
-  mo,
-  PL,
-  par,
-  prod,
-  row,
-  SLASH,
-  sub,
-  sum,
-  sup,
-  zi,
-} from './math';
+import { blk, EQ, FN, frac, inl, MI, mi, mn, mo, one, PL, par, row, SLASH, sub, sup, two } from '@lib/page/mathml';
+import { ABS, ANG, ejw, Hw, Hz_, prod, sum } from './math';
 
 const zm = sub(mi('z'), mi('m')),
   pn = sub(mi('p'), mi('n')),
   fs = sub(mi('f'), mi('s')),
   w = mi('ω'),
-  one = mn(1),
-  two = mn(2),
   lt = mo('&lt;'),
   /* 関数名の後ろに細い空き（Chrome は U+2061 で空きを入れない） */
   TH = '<mspace width="0.17em"/>',

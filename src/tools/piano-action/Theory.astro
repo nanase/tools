@@ -2,34 +2,30 @@
 import Cite from '@components/Cite.astro';
 import Ref from '@components/Ref.astro';
 import Refs from '@components/Refs.astro';
+import { bold, fracRow, parFixed, subUp, sumI } from '@lib/page/mathml';
 
 // 動作原理と式
-const bx = (s: string) => `<mi mathvariant="bold">${s}</mi>`;
 const dot = (s: string) => `<mover>${s}<mo>˙</mo></mover>`;
 const ddot = (s: string) => `<mover>${s}<mo>¨</mo></mover>`;
-const sub = (s: string, i: string) => `<msub>${s}<mi mathvariant="normal">${i}</mi></msub>`;
 const tr = (s: string) => `<msup>${s}<mi mathvariant="normal">T</mi></msup>`;
-const fr = (a: string, b: string) => `<mfrac><mrow>${a}</mrow><mrow>${b}</mrow></mfrac>`;
-const th = (i: string) => sub('<mi>θ</mi>', i);
-const mb = sub('<mi>m</mi>', 'b'),
-  Ib = sub('<mi>I</mi>', 'b'),
-  Jb = sub(bx('J'), 'b'),
-  eb = sub(bx('e'), 'b'),
-  hb = sub(bx('h'), 'b');
-const sum = (i: string) => `<munder><mo>∑</mo><mi>${i}</mi></munder>`;
+const th = (i: string) => subUp('<mi>θ</mi>', i);
+const mb = subUp('<mi>m</mi>', 'b'),
+  Ib = subUp('<mi>I</mi>', 'b'),
+  Jb = subUp(bold('J'), 'b'),
+  eb = subUp(bold('e'), 'b'),
+  hb = subUp(bold('h'), 'b');
 const ffit = '<msub><mi>f</mi><mi>fit</mi></msub>';
-const fn = sub('<mi>f</mi>', 'n');
-const vt = sub('<mi>v</mi>', 't');
-const wt = sub('<mi>ω</mi>', 't');
-const sv = fr('<mi>s</mi>', vt);
-const p = (s: string) => `<mo stretchy="false">(</mo>${s}<mo stretchy="false">)</mo>`;
+const fn = subUp('<mi>f</mi>', 'n');
+const vt = subUp('<mi>v</mi>', 't');
+const wt = subUp('<mi>ω</mi>', 't');
+const sv = fracRow('<mi>s</mi>', vt);
 const dt = '<mi>Δ</mi><mi>t</mi>';
-const Mq = `${bx('M')}${p(bx('q'))}`;
-const MC = `<mo stretchy="false">(</mo>${bx('M')}<mo>+</mo>${dt}${bx('C')}<mo stretchy="false">)</mo>`;
-const qdn = (n: string) => `<msub>${dot(bx('q'))}<mi>${n}</mi></msub>`;
+const Mq = `${bold('M')}${parFixed(bold('q'))}`;
+const MC = `<mo stretchy="false">(</mo>${bold('M')}<mo>+</mo>${dt}${bold('C')}<mo stretchy="false">)</mo>`;
+const qdn = (n: string) => `<msub>${dot(bold('q'))}<mi>${n}</mi></msub>`;
 const n1 = '<mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow>';
-const jn = sub(bx('j'), 'n'),
-  jt = sub(bx('j'), 't');
+const jn = subUp(bold('j'), 'n'),
+  jt = subUp(bold('j'), 't');
 ---
 <h3>機構の部品と段階</h3>
 <p>グランドピアノのアクションは鍵の前を押す力をハンマーへ伝え、弦の手前でハンマーを手放して、ハンマー自身の勢いで弦へ飛ばす機構です。このページでは Hirschkorn の修士論文のモデルを使います<Cite n={1} />。モデルの数値は Boston GP-178 の鍵 52 番を分解して測ったものです。</p>
@@ -54,21 +50,21 @@ const jn = sub(bx('j'), 'n'),
 <h3>多体モデル</h3>
 <p>5 つの部品は 2 次元の剛体として扱います。鍵・ウィッペン・ハンマーの角度は地面から、ジャックとレペティションレバーの角度はウィッペンから、反時計回りに測ります<Cite n={1} />。この 5 つの角度が一般化座標です。</p>
 <div class="eqs">
-  <math display="block" set:html={`${bx('q')}<mo>=</mo>${tr(`<mrow><mo stretchy="false">[</mo>${th('k')}<mspace width="0.3em"/>${th('w')}<mspace width="0.3em"/>${th('j')}<mspace width="0.3em"/>${th('r')}<mspace width="0.3em"/>${th('h')}<mo stretchy="false">]</mo></mrow>`)}`} />
+  <math display="block" set:html={`${bold('q')}<mo>=</mo>${tr(`<mrow><mo stretchy="false">[</mo>${th('k')}<mspace width="0.3em"/>${th('w')}<mspace width="0.3em"/>${th('j')}<mspace width="0.3em"/>${th('r')}<mspace width="0.3em"/>${th('h')}<mo stretchy="false">]</mo></mrow>`)}`} />
 </div>
 <p>運動方程式は質量行列 <math set:html={Mq} /> を使った次の形です<Cite n={1} />。論文は DynaFlexPro で式を作り、MATLAB で解いています。このページでは同じ形の式を部品の質量と軸の位置から直接組み立てます。</p>
 <div class="eqs">
-  <math display="block" set:html={`${Mq}${ddot(bx('q'))}<mo>=</mo>${bx('Q')}<mo>−</mo>${sum('b')}${mb}${tr(Jb)}${hb}`} />
-  <math display="block" set:html={`${Mq}<mo>=</mo>${sum('b')}<mrow><mo>(</mo>${mb}${tr(Jb)}${Jb}<mo>+</mo>${Ib}${tr(eb)}${eb}<mo>)</mo></mrow><mo>,</mo><mspace width="1em"/>${hb}<mo>=</mo>${dot(Jb)}${dot(bx('q'))}`} />
+  <math display="block" set:html={`${Mq}${ddot(bold('q'))}<mo>=</mo>${bold('Q')}<mo>−</mo>${sumI('b')}${mb}${tr(Jb)}${hb}`} />
+  <math display="block" set:html={`${Mq}<mo>=</mo>${sumI('b')}<mrow><mo>(</mo>${mb}${tr(Jb)}${Jb}<mo>+</mo>${Ib}${tr(eb)}${eb}<mo>)</mo></mrow><mo>,</mo><mspace width="1em"/>${hb}<mo>=</mo>${dot(Jb)}${dot(bold('q'))}`} />
 </div>
 <dl class="syms">
   <dt><math set:html={`${mb}<mo>,</mo><mspace width="0.3em"/>${Ib}`} /></dt><dd>部品 <math><mi>b</mi></math> の質量と、重心のまわりの慣性モーメント（表 A.1）</dd>
-  <dt><math set:html={Jb} /></dt><dd>重心の速度を <math set:html={dot(bx('q'))} /> から求める 2 × 5 の行列</dd>
-  <dt><math set:html={eb} /></dt><dd>部品の角速度を <math set:html={dot(bx('q'))} /> から求める行。ジャックの角速度は <math set:html={`${dot(th('w'))}<mo>+</mo>${dot(th('j'))}`} /></dd>
+  <dt><math set:html={Jb} /></dt><dd>重心の速度を <math set:html={dot(bold('q'))} /> から求める 2 × 5 の行列</dd>
+  <dt><math set:html={eb} /></dt><dd>部品の角速度を <math set:html={dot(bold('q'))} /> から求める行。ジャックの角速度は <math set:html={`${dot(th('w'))}<mo>+</mo>${dot(th('j'))}`} /></dd>
   <dt><math set:html={hb} /></dt><dd>速さの積の項。軸のまわりに回る重心の向心加速度など</dd>
-  <dt><math set:html={bx('Q')} /></dt><dd>一般化力。重力・接触の力・ばね・軸の摩擦・鍵の前を押す力</dd>
+  <dt><math set:html={bold('Q')} /></dt><dd>一般化力。重力・接触の力・ばね・軸の摩擦・鍵の前を押す力</dd>
 </dl>
-<p>部品の上の点 P にかかる力 <math set:html={bx('F')} /> は、その点の速度を求める行列 <math set:html={sub(bx('J'), 'P')} /> を使って <math set:html={`${tr(sub(bx('J'), 'P'))}${bx('F')}`} /> とし、一般化力に足します。これはその力が軸のまわりに生むトルクを、その力で回る自由度ごとに足すことと同じです。</p>
+<p>部品の上の点 P にかかる力 <math set:html={bold('F')} /> は、その点の速度を求める行列 <math set:html={subUp(bold('J'), 'P')} /> を使って <math set:html={`${tr(subUp(bold('J'), 'P'))}${bold('F')}`} /> とし、一般化力に足します。これはその力が軸のまわりに生むトルクを、その力で回る自由度ごとに足すことと同じです。</p>
 
 <h3>接触の力と摩擦</h3>
 <p>部品どうしは 13 か所で接触して押し合います。接触の面は円・直線・hybrid の 3 つの形で表します<Cite n={1} />。hybrid は円弧と、その両端から接線方向に延びる直線とを合わせた形です。</p>
@@ -94,7 +90,7 @@ const jn = sub(bx('j'), 'n'),
 <h4>法線方向の力</h4>
 <p>法線方向の力は Hunt と Crossley のモデル<Cite n={2} />のばねの項を、接触ごとに押し込んで測った曲線を表す 3 次式に置き換えたものです<Cite n={1} />。力は、押し込むときは近似の曲線より強く、戻るときは弱くなります。これでフェルトのヒステリシスを表します。</p>
 <div class="eqs">
-  <math display="block" set:html={`${fn}<mo>=</mo><mi>max</mi><mo>⁡</mo><mrow><mo>(</mo><mn>0</mn><mo>,</mo><mspace width="0.3em"/>${ffit}${p('<mi>x</mi>')}<mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><mi>D</mi>${dot('<mi>x</mi>')}<mo stretchy="false">)</mo><mo>)</mo></mrow><mo>,</mo><mspace width="1em"/>${ffit}${p('<mi>x</mi>')}<mo>=</mo><mi>a</mi><msup><mi>x</mi><mn>3</mn></msup><mo>+</mo><mi>b</mi><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><mi>c</mi><mi>x</mi>`} />
+  <math display="block" set:html={`${fn}<mo>=</mo><mi>max</mi><mo>⁡</mo><mrow><mo>(</mo><mn>0</mn><mo>,</mo><mspace width="0.3em"/>${ffit}${parFixed('<mi>x</mi>')}<mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><mi>D</mi>${dot('<mi>x</mi>')}<mo stretchy="false">)</mo><mo>)</mo></mrow><mo>,</mo><mspace width="1em"/>${ffit}${parFixed('<mi>x</mi>')}<mo>=</mo><mi>a</mi><msup><mi>x</mi><mn>3</mn></msup><mo>+</mo><mi>b</mi><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><mi>c</mi><mi>x</mi>`} />
 </div>
 <dl class="syms">
   <dt><math><mi>x</mi><mo>,</mo><mspace width="0.3em"/><mover><mi>x</mi><mo>˙</mo></mover></math></dt><dd>食い込みと食い込む速さ</dd>
@@ -104,37 +100,37 @@ const jn = sub(bx('j'), 'n'),
 <h4>摩擦</h4>
 <p>摩擦はクーロン摩擦を滑らかな曲線で近似したものです。Cull と Tucker の形<Cite n={3} />を少し変えた式で、摩擦があるのは接触 1・4・7・10 だけです<Cite n={1} />。ほかの接触はほとんど横に滑らないので、摩擦を省いています。</p>
 <div class="eqs">
-  <math display="block" set:html={`<mi>μ</mi><mo>=</mo><mi>A</mi><mrow><mo>(</mo><mi>tanh</mi><mo>⁡</mo>${sv}<mo>+</mo>${fr(`${sub('<mi>B</mi>', '1')}${sv}`, `<mn>1</mn><mo>+</mo>${sub('<mi>B</mi>', '2')}<msup>${p(sv)}<mn>4</mn></msup>`)}<mo>)</mo></mrow><mo>,</mo><mspace width="1em"/>${sub('<mi>f</mi>', 't')}<mo>=</mo><mi>μ</mi>${fn}`} />
+  <math display="block" set:html={`<mi>μ</mi><mo>=</mo><mi>A</mi><mrow><mo>(</mo><mi>tanh</mi><mo>⁡</mo>${sv}<mo>+</mo>${fracRow(`${subUp('<mi>B</mi>', '1')}${sv}`, `<mn>1</mn><mo>+</mo>${subUp('<mi>B</mi>', '2')}<msup>${parFixed(sv)}<mn>4</mn></msup>`)}<mo>)</mo></mrow><mo>,</mo><mspace width="1em"/>${subUp('<mi>f</mi>', 't')}<mo>=</mo><mi>μ</mi>${fn}`} />
 </div>
 <dl class="syms">
   <dt><math><mi>s</mi></math></dt><dd>接線方向の相対速度</dd>
   <dt><math set:html={vt} /></dt><dd>しきい値の速さ。これより遅い滑りでは、摩擦が速さに比例して静止摩擦の山まで上がる</dd>
   <dt><math><mi>A</mi></math></dt><dd>動摩擦係数。速く滑ると <math><mi>μ</mi></math> はこの値に近づく</dd>
-  <dt><math set:html={`${sub('<mi>B</mi>', '1')}<mo>,</mo><mspace width="0.3em"/>${sub('<mi>B</mi>', '2')}`} /></dt><dd>山の高さを静止摩擦係数に合わせる値（表 A.8）</dd>
+  <dt><math set:html={`${subUp('<mi>B</mi>', '1')}<mo>,</mo><mspace width="0.3em"/>${subUp('<mi>B</mi>', '2')}`} /></dt><dd>山の高さを静止摩擦係数に合わせる値（表 A.8）</dd>
 </dl>
 
 <h3>ばねと軸の摩擦</h3>
 <ul class="tl">
   <li><b>ジャックのばね:</b> ほぼ一定のトルク 0.0042 N·m で、ジャックをナックルの下へ戻す向きに押す<Cite n={1} /></li>
-  <li><b>レペティションのばね:</b> ウィッペンから測った角度に比例するトルク（式 A.3）<Cite n={1} />。整調の「レペティションのばね」の倍率 <math set:html={sub('<mi>k</mi>', 's')} /> を掛ける</li>
-  <li><b>軸の摩擦:</b> 接触の摩擦と同じ形の曲線を、角速度とトルクの関係に使う（式 2.12）<Cite n={1} />。表 A.9 では山の項がない（<math set:html={`${sub('<mi>B</mi>', '1')}<mo>=</mo>${sub('<mi>B</mi>', '2')}<mo>=</mo><mn>0</mn>`} />）。大きさ <math><mi>A</mi></math> は鍵 0.0122、ウィッペン 0.000397、ジャック 0.000397、レペティションレバー 0.00247、ハンマー 0.00101 N·m</li>
+  <li><b>レペティションのばね:</b> ウィッペンから測った角度に比例するトルク（式 A.3）<Cite n={1} />。整調の「レペティションのばね」の倍率 <math set:html={subUp('<mi>k</mi>', 's')} /> を掛ける</li>
+  <li><b>軸の摩擦:</b> 接触の摩擦と同じ形の曲線を、角速度とトルクの関係に使う（式 2.12）<Cite n={1} />。表 A.9 では山の項がない（<math set:html={`${subUp('<mi>B</mi>', '1')}<mo>=</mo>${subUp('<mi>B</mi>', '2')}<mo>=</mo><mn>0</mn>`} />）。大きさ <math><mi>A</mi></math> は鍵 0.0122、ウィッペン 0.000397、ジャック 0.000397、レペティションレバー 0.00247、ハンマー 0.00101 N·m</li>
   <li><b>重力:</b> 部品ごとに重心にかける</li>
   <li><b>鍵の前を押す力:</b> 鍵の前の決まった点（表 A.3）に真下へかける</li>
 </ul>
 <div class="eqs">
-  <math display="block" set:html={`<msub><mi>T</mi><mi mathvariant="normal">r</mi></msub><mo>=</mo><mo>−</mo>${sub('<mi>k</mi>', 's')}<mo>·</mo><mn>0.073</mn><mo stretchy="false">(</mo>${th('r')}<mo>−</mo><mn>0.832</mn><mo stretchy="false">)</mo><mo>,</mo><mspace width="1em"/><mi>T</mi><mo>=</mo><mo>−</mo><mi>A</mi><mi>tanh</mi><mo>⁡</mo>${fr('<mi>ω</mi>', wt)}`} />
+  <math display="block" set:html={`<msub><mi>T</mi><mi mathvariant="normal">r</mi></msub><mo>=</mo><mo>−</mo>${subUp('<mi>k</mi>', 's')}<mo>·</mo><mn>0.073</mn><mo stretchy="false">(</mo>${th('r')}<mo>−</mo><mn>0.832</mn><mo stretchy="false">)</mo><mo>,</mo><mspace width="1em"/><mi>T</mi><mo>=</mo><mo>−</mo><mi>A</mi><mi>tanh</mi><mo>⁡</mo>${fracRow('<mi>ω</mi>', wt)}`} />
 </div>
 
 <h3>積分の方法</h3>
 <p>接触は硬く、摩擦の曲線はわずかな速さの違いで大きく変わります。そのため式はとても硬い（stiff な）連立微分方程式になります。論文は MATLAB の ode15s で解いています<Cite n={1} />。このページでは半陰的オイラー法を使い、時間の刻み <math><mi>Δ</mi><mi>t</mi></math> = 20 µs で解きます。</p>
 <div class="eqs">
-  <math display="block" set:html={`${MC}${qdn(n1)}<mo>=</mo>${MC}${qdn('n')}<mo>+</mo>${dt}<msub>${bx('Q')}<mi>n</mi></msub><mo>,</mo><mspace width="1em"/><msub>${bx('q')}${n1}</msub><mo>=</mo><msub>${bx('q')}<mi>n</mi></msub><mo>+</mo>${dt}${qdn(n1)}`} />
-  <math display="block" set:html={`${bx('C')}<mo>=</mo>${sum('c')}${ffit}<mi>D</mi>${tr(jn)}${jn}<mo>+</mo>${sum('c')}${fn}<msup><mi>μ</mi><mo>′</mo></msup>${p('<mi>s</mi>')}${tr(jt)}${jt}<mo>+</mo><mi>diag</mi><mo>⁡</mo><mrow><mo>(</mo>${fr('<mi>A</mi>', wt)}<msup><mi>sech</mi><mn>2</mn></msup><mo>⁡</mo>${fr('<mi>ω</mi>', wt)}<mo>)</mo></mrow>`} />
+  <math display="block" set:html={`${MC}${qdn(n1)}<mo>=</mo>${MC}${qdn('n')}<mo>+</mo>${dt}<msub>${bold('Q')}<mi>n</mi></msub><mo>,</mo><mspace width="1em"/><msub>${bold('q')}${n1}</msub><mo>=</mo><msub>${bold('q')}<mi>n</mi></msub><mo>+</mo>${dt}${qdn(n1)}`} />
+  <math display="block" set:html={`${bold('C')}<mo>=</mo>${sumI('c')}${ffit}<mi>D</mi>${tr(jn)}${jn}<mo>+</mo>${sumI('c')}${fn}<msup><mi>μ</mi><mo>′</mo></msup>${parFixed('<mi>s</mi>')}${tr(jt)}${jt}<mo>+</mo><mi>diag</mi><mo>⁡</mo><mrow><mo>(</mo>${fracRow('<mi>A</mi>', wt)}<msup><mi>sech</mi><mn>2</mn></msup><mo>⁡</mo>${fracRow('<mi>ω</mi>', wt)}<mo>)</mo></mrow>`} />
 </div>
 <dl class="syms">
-  <dt><math set:html={bx('C')} /></dt><dd>速さに比例する力（接触の減衰・摩擦・軸の摩擦）を、一般化速度で微分した行列</dd>
-  <dt><math set:html={`${jn}<mo>,</mo><mspace width="0.3em"/>${jt}`} /></dt><dd>接触点での法線方向と接線方向の相対速度を、<math set:html={dot(bx('q'))} /> から求める行</dd>
-  <dt><math set:html={`<msub>${bx('Q')}<mi>n</mi></msub>`} /></dt><dd>一般化力に速さの積の項 <math set:html={`<mo>−</mo>${sum('b')}${mb}${tr(Jb)}${hb}`} /> を含めたもの</dd>
+  <dt><math set:html={bold('C')} /></dt><dd>速さに比例する力（接触の減衰・摩擦・軸の摩擦）を、一般化速度で微分した行列</dd>
+  <dt><math set:html={`${jn}<mo>,</mo><mspace width="0.3em"/>${jt}`} /></dt><dd>接触点での法線方向と接線方向の相対速度を、<math set:html={dot(bold('q'))} /> から求める行</dd>
+  <dt><math set:html={`<msub>${bold('Q')}<mi>n</mi></msub>`} /></dt><dd>一般化力に速さの積の項 <math set:html={`<mo>−</mo>${sumI('b')}${mb}${tr(Jb)}${hb}`} /> を含めたもの</dd>
 </dl>
 <ul class="tl">
   <li>速さに比例する力だけを次の刻みの速さで評価する。こうすると、摩擦の曲線が急に立ち上がるしきい値の近くでも、刻みを小さくせずに安定する</li>
@@ -153,7 +149,7 @@ const jn = sub(bx('j'), 'n'),
 </ul>
 <p>実験の力には押す前にも 0.2〜0.4 N が残っています。そこで押す前の値を引き、0 未満を 0 にしてから使います。</p>
 <div class="eqs">
-  <math display="block" set:html={`<mi>F</mi>${p('<mi>t</mi>')}<mo>=</mo><mi>max</mi><mo>⁡</mo><mrow><mo>(</mo><mn>0</mn><mo>,</mo><mspace width="0.3em"/>${sub('<mi>F</mi>', 'exp')}${p('<mi>t</mi>')}<mo>−</mo>${sub('<mover><mi>F</mi><mo>¯</mo></mover>', '0')}<mo>)</mo></mrow>`} />
+  <math display="block" set:html={`<mi>F</mi>${parFixed('<mi>t</mi>')}<mo>=</mo><mi>max</mi><mo>⁡</mo><mrow><mo>(</mo><mn>0</mn><mo>,</mo><mspace width="0.3em"/>${subUp('<mi>F</mi>', 'exp')}${parFixed('<mi>t</mi>')}<mo>−</mo>${subUp('<mover><mi>F</mi><mo>¯</mo></mover>', '0')}<mo>)</mo></mrow>`} />
 </div>
 <p>力は実験の曲線のまま入れるので、整調を変えても、力が跳ね上がる時刻は変わりません。</p>
 

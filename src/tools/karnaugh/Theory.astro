@@ -1,9 +1,9 @@
 ---
 import Cite from '@components/Cite.astro';
 import Refs from '@components/Refs.astro';
+import { mi, parFixed } from '@lib/page/mathml';
 
 // 動作原理と式
-const mi = (s: string) => `<mi>${s}</mi>`;
 /** 上線（否定）。同梱の数式の書体では上線の文字が伸びないので、行の上に罫線を引く（style.css の .km-ovm） */
 const ov = (inner: string) => `<mrow class="km-ovm">${inner}</mrow>`;
 const A = mi('A'),
@@ -13,7 +13,6 @@ const A = mi('A'),
   dot = '<mo>·</mo>',
   plus = '<mo>+</mo>',
   eq = '<mo>=</mo>';
-const p = (s: string) => `<mo stretchy="false">(</mo>${s}<mo stretchy="false">)</mo>`;
 type Ref = { for: string; src: string };
 const REFS: readonly Ref[] = [
   {
@@ -50,7 +49,7 @@ const REFS: readonly Ref[] = [
 
 <h3>まとめると変数が減る</h3>
 <div class="eqs">
-  <math display="block" set:html={`${A}${dot}${B}${dot}${ov(C)}${plus}${A}${dot}${B}${dot}${C}${eq}${A}${dot}${B}${dot}${p(`${ov(C)}${plus}${C}`)}${eq}${A}${dot}${B}`} />
+  <math display="block" set:html={`${A}${dot}${B}${dot}${ov(C)}${plus}${A}${dot}${B}${dot}${C}${eq}${A}${dot}${B}${dot}${parFixed(`${ov(C)}${plus}${C}`)}${eq}${A}${dot}${B}`} />
 </div>
 <p>1 変数だけ違う 2 つの項は、その変数が消えた 1 つの項になります。2 つずつ、4 つずつとまとめるたびに変数が 1 つずつ減ります。まとまりの大きさは 2 のべき乗です。</p>
 

@@ -3,37 +3,35 @@ import Cite from '@components/Cite.astro';
 import Ref from '@components/Ref.astro';
 import Refs from '@components/Refs.astro';
 import { cite } from '@lib/page/cite';
+import { fracRow, parFixed, symRow } from '@lib/page/mathml';
 import type { ToolId } from '../../data/tools';
 
 /** ほかのページへのリンク */
 const to = (id: ToolId, t: string) => `<a href="../${id}/">${t}</a>`;
-const sub = (b: string, s: string) => `<msub><mi>${b}</mi><mrow>${s}</mrow></msub>`;
-const frac = (a: string, b: string) => `<mfrac><mrow>${a}</mrow><mrow>${b}</mrow></mfrac>`;
-const P = (s: string) => `<mo stretchy="false">(</mo>${s}<mo stretchy="false">)</mo>`;
-const dot = (a: string, b: string) => P(`<mi>${a}</mi><mo>·</mo><mi>${b}</mi>`);
+const dot = (a: string, b: string) => parFixed(`<mi>${a}</mi><mo>·</mo><mi>${b}</mi>`);
 const pw = (b: string, e: string) => `<msup><mrow>${b}</mrow><mrow>${e}</mrow></msup>`;
-const fr = sub('f', '<mi>r</mi>');
-const fs = sub('f', '<mi>s</mi>');
-const ks = sub('k', '<mi>s</mi>');
-const F0 = sub('F', '<mn>0</mn>');
-const nB = sub('n', '<mi>B</mi>');
-const nP = sub('n', '<mi>P</mi>');
-const E = (m: string) => `<mi>E</mi>${P(sub('μ', `<mi>${m}</mi>`))}`;
-const Eavg = sub('E', '<mi>avg</mi>');
-const Favg = sub('F', '<mi>avg</mi>');
+const fr = symRow('f', '<mi>r</mi>');
+const fs = symRow('f', '<mi>s</mi>');
+const ks = symRow('k', '<mi>s</mi>');
+const F0 = symRow('F', '<mn>0</mn>');
+const nB = symRow('n', '<mi>B</mi>');
+const nP = symRow('n', '<mi>P</mi>');
+const E = (m: string) => `<mi>E</mi>${parFixed(symRow('μ', `<mi>${m}</mi>`))}`;
+const Eavg = symRow('E', '<mi>avg</mi>');
+const Favg = symRow('F', '<mi>avg</mi>');
 ---
 <h3>反射モデル</h3>
 <div class="eqs">
-  <math display="block" set:html={`${sub('L', '<mi>o</mi>')}<mo>=</mo>${fr}<mi>π</mi>${sub('L', '<mi>i</mi>')}${dot('n', 'l')}<mo>+</mo><mi>A</mi><mi>R</mi>`} />
-  <math display="block" set:html={`${fr}<mo>=</mo>${frac('<mi>ρ</mi>', '<mi>π</mi>')}<mo>+</mo>${fs}`} />
+  <math display="block" set:html={`${symRow('L', '<mi>o</mi>')}<mo>=</mo>${fr}<mi>π</mi>${symRow('L', '<mi>i</mi>')}${dot('n', 'l')}<mo>+</mo><mi>A</mi><mi>R</mi>`} />
+  <math display="block" set:html={`${fr}<mo>=</mo>${fracRow('<mi>ρ</mi>', '<mi>π</mi>')}<mo>+</mo>${fs}`} />
 </div>
 <div class="tt-w"><table class="tt">
   <thead><tr><th>モデル</th><th>鏡面反射の項 <math set:html={fs} /></th><th>ハイライトを決めるもの</th></tr></thead>
   <tbody>
     <tr><th>Lambert<Cite n={1} /></th><td>なし</td><td>なし</td></tr>
-    <tr><th>Phong<Fragment set:html={cite(2) + cite(3)} /></th><td><math set:html={`${ks}${frac(`${nP}<mo>+</mo><mn>2</mn>`, '<mn>2</mn><mi>π</mi>')}${pw(dot('r', 'v'), nP)}`} /></td><td>反射ベクトルと視線のなす角</td></tr>
-    <tr><th>Blinn-Phong<Cite n={4} /></th><td><math set:html={`${ks}${frac(`${nB}<mo>+</mo><mn>8</mn>`, '<mn>8</mn><mi>π</mi>')}${pw(dot('n', 'h'), nB)}`} /></td><td>法線とハーフベクトルのなす角</td></tr>
-    <tr><th>GGX<Fragment set:html={cite(5) + cite(6)} /></th><td><math set:html={frac('<mi>D</mi><mi>F</mi><mi>G</mi>', `<mn>4</mn>${dot('n', 'v')}${dot('n', 'l')}`)} /></td><td>マイクロファセットの法線分布</td></tr>
+    <tr><th>Phong<Fragment set:html={cite(2) + cite(3)} /></th><td><math set:html={`${ks}${fracRow(`${nP}<mo>+</mo><mn>2</mn>`, '<mn>2</mn><mi>π</mi>')}${pw(dot('r', 'v'), nP)}`} /></td><td>反射ベクトルと視線のなす角</td></tr>
+    <tr><th>Blinn-Phong<Cite n={4} /></th><td><math set:html={`${ks}${fracRow(`${nB}<mo>+</mo><mn>8</mn>`, '<mn>8</mn><mi>π</mi>')}${pw(dot('n', 'h'), nB)}`} /></td><td>法線とハーフベクトルのなす角</td></tr>
+    <tr><th>GGX<Fragment set:html={cite(5) + cite(6)} /></th><td><math set:html={fracRow('<mi>D</mi><mi>F</mi><mi>G</mi>', `<mn>4</mn>${dot('n', 'v')}${dot('n', 'l')}`)} /></td><td>マイクロファセットの法線分布</td></tr>
   </tbody>
 </table></div>
 <ul class="tl">
@@ -48,9 +46,9 @@ const Favg = sub('F', '<mi>avg</mi>');
 
 <h3>GGX の項</h3>
 <div class="eqs">
-  <math display="block" set:html={`<mi>D</mi><mo>=</mo>${frac('<msup><mi>α</mi><mn>2</mn></msup>', `<mi>π</mi>${pw(P(`${pw(dot('n', 'h'), '<mn>2</mn>')}${P('<msup><mi>α</mi><mn>2</mn></msup><mo>−</mo><mn>1</mn>')}<mo>+</mo><mn>1</mn>`), '<mn>2</mn>')}`)}`} />
-  <math display="block" set:html={`<mi>F</mi><mo>=</mo>${F0}<mo>+</mo>${P(`<mn>1</mn><mo>−</mo>${F0}`)}${pw(P(`<mn>1</mn><mo>−</mo><mi>v</mi><mo>·</mo><mi>h</mi>`), '<mn>5</mn>')}`} />
-  <math display="block" set:html={`<mi>G</mi><mo>=</mo>${frac('<mn>1</mn>', `<mn>1</mn><mo>+</mo><mi>Λ</mi>${P('<mi>v</mi>')}<mo>+</mo><mi>Λ</mi>${P('<mi>l</mi>')}`)}`} />
+  <math display="block" set:html={`<mi>D</mi><mo>=</mo>${fracRow('<msup><mi>α</mi><mn>2</mn></msup>', `<mi>π</mi>${pw(parFixed(`${pw(dot('n', 'h'), '<mn>2</mn>')}${parFixed('<msup><mi>α</mi><mn>2</mn></msup><mo>−</mo><mn>1</mn>')}<mo>+</mo><mn>1</mn>`), '<mn>2</mn>')}`)}`} />
+  <math display="block" set:html={`<mi>F</mi><mo>=</mo>${F0}<mo>+</mo>${parFixed(`<mn>1</mn><mo>−</mo>${F0}`)}${pw(parFixed(`<mn>1</mn><mo>−</mo><mi>v</mi><mo>·</mo><mi>h</mi>`), '<mn>5</mn>')}`} />
+  <math display="block" set:html={`<mi>G</mi><mo>=</mo>${fracRow('<mn>1</mn>', `<mn>1</mn><mo>+</mo><mi>Λ</mi>${parFixed('<mi>v</mi>')}<mo>+</mo><mi>Λ</mi>${parFixed('<mi>l</mi>')}`)}`} />
 </div>
 <ul class="tl">
   <li><math><mi>D</mi></math>: 法線分布関数<Cite n={6} /></li>
@@ -62,7 +60,7 @@ const Favg = sub('F', '<mi>avg</mi>');
 
 <h3>ローブと反射率</h3>
 <div class="eqs">
-  <math display="block" set:html={`<mi>R</mi>${P('<mi>μ</mi>')}<mo>=</mo><msub><mo>∫</mo><mi mathvariant="normal">Ω</mi></msub>${fr}<mi>cos</mi><mi>θ</mi><mspace width="0.2em"/><mi>d</mi><mi>ω</mi>`} />
+  <math display="block" set:html={`<mi>R</mi>${parFixed('<mi>μ</mi>')}<mo>=</mo><msub><mo>∫</mo><mi mathvariant="normal">Ω</mi></msub>${fr}<mi>cos</mi><mi>θ</mi><mspace width="0.2em"/><mi>d</mi><mi>ω</mi>`} />
 </div>
 <ul class="tl">
   <li>ローブ: 入射角を固定したときの <math set:html={fr} /> の入射面での断面
@@ -81,10 +79,10 @@ const Favg = sub('F', '<mi>avg</mi>');
 
 <h3>ファーネステストと多重散乱</h3>
 <div class="eqs">
-  <math display="block" set:html={`${sub('f', '<mi>ms</mi>')}<mo>=</mo>${frac(`${P(`<mn>1</mn><mo>−</mo>${E('o')}`)}${P(`<mn>1</mn><mo>−</mo>${E('i')}`)}`, `<mi>π</mi>${P(`<mn>1</mn><mo>−</mo>${Eavg}`)}`)}`} />
-  <math display="block" set:html={`${sub('F', '<mi>ms</mi>')}<mo>=</mo>${frac(`<msup>${Favg}<mn>2</mn></msup>${Eavg}`, `<mn>1</mn><mo>−</mo>${Favg}${P(`<mn>1</mn><mo>−</mo>${Eavg}`)}`)}`} />
-  <math display="block" set:html={`${Eavg}<mo>=</mo><mn>2</mn><msubsup><mo>∫</mo><mn>0</mn><mn>1</mn></msubsup><mi>E</mi>${P('<mi>μ</mi>')}<mi>μ</mi><mspace width="0.2em"/><mi>d</mi><mi>μ</mi>`} />
-  <math display="block" set:html={`${Favg}<mo>=</mo>${F0}<mo>+</mo>${frac(`<mn>1</mn><mo>−</mo>${F0}`, '<mn>21</mn>')}`} />
+  <math display="block" set:html={`${symRow('f', '<mi>ms</mi>')}<mo>=</mo>${fracRow(`${parFixed(`<mn>1</mn><mo>−</mo>${E('o')}`)}${parFixed(`<mn>1</mn><mo>−</mo>${E('i')}`)}`, `<mi>π</mi>${parFixed(`<mn>1</mn><mo>−</mo>${Eavg}`)}`)}`} />
+  <math display="block" set:html={`${symRow('F', '<mi>ms</mi>')}<mo>=</mo>${fracRow(`<msup>${Favg}<mn>2</mn></msup>${Eavg}`, `<mn>1</mn><mo>−</mo>${Favg}${parFixed(`<mn>1</mn><mo>−</mo>${Eavg}`)}`)}`} />
+  <math display="block" set:html={`${Eavg}<mo>=</mo><mn>2</mn><msubsup><mo>∫</mo><mn>0</mn><mn>1</mn></msubsup><mi>E</mi>${parFixed('<mi>μ</mi>')}<mi>μ</mi><mspace width="0.2em"/><mi>d</mi><mi>μ</mi>`} />
+  <math display="block" set:html={`${Favg}<mo>=</mo>${F0}<mo>+</mo>${fracRow(`<mn>1</mn><mo>−</mo>${F0}`, '<mn>21</mn>')}`} />
 </div>
 <ul class="tl">
   <li>ファーネステスト: 全方向から放射輝度 1 の光が来る中に <math set:html={`${F0}<mo>=</mo><mn>1</mn>`} /> の球を置く<Cite n={9} />
@@ -94,8 +92,8 @@ const Favg = sub('F', '<mi>avg</mi>');
     </ul>
   </li>
   <li>GGX の式は 1 回の反射だけを数えるので、粗いほど多重散乱の分を失って暗くなる</li>
-  <li>失った分 <math set:html={`<mn>1</mn><mo>−</mo><mi>E</mi>`} /> を <math set:html={sub('f', '<mi>ms</mi>')} /> で補うと、平均はちょうど 1 になる<Cite n={9} /></li>
-  <li><math set:html={sub('F', '<mi>ms</mi>')} />: 跳ね返りのたびに吸収される分を含めた色の係数<Cite n={10} /></li>
+  <li>失った分 <math set:html={`<mn>1</mn><mo>−</mo><mi>E</mi>`} /> を <math set:html={symRow('f', '<mi>ms</mi>')} /> で補うと、平均はちょうど 1 になる<Cite n={9} /></li>
+  <li><math set:html={symRow('F', '<mi>ms</mi>')} />: 跳ね返りのたびに吸収される分を含めた色の係数<Cite n={10} /></li>
 </ul>
 
 <h3>シェーディングの補間</h3>
@@ -113,7 +111,7 @@ const Favg = sub('F', '<mi>avg</mi>');
   <li>粗さと指数の関係: <math set:html={`<mi>α</mi><mo>=</mo><msup><mi>r</mi><mn>2</mn></msup>`} />、<math set:html={`${nB}<mo>=</mo><mn>2</mn><mo>/</mo><msup><mi>α</mi><mn>2</mn></msup><mo>−</mo><mn>2</mn>`} />
     <ul class="tl"><li>Beckmann と Blinn-Phong の対応<Cite n={6} />を GGX の α にも使う</li></ul>
   </li>
-  <li>近似として使う値: <math set:html={`${nP}<mo>=</mo>${nB}<mo>/</mo><mn>4</mn>`} /> と Blinn-Phong の係数 <math set:html={`${P(`<mi>n</mi><mo>+</mo><mn>8</mn>`)}<mo>/</mo><mn>8</mn><mi>π</mi>`} /></li>
+  <li>近似として使う値: <math set:html={`${nP}<mo>=</mo>${nB}<mo>/</mo><mn>4</mn>`} /> と Blinn-Phong の係数 <math set:html={`${parFixed(`<mi>n</mi><mo>+</mo><mn>8</mn>`)}<mo>/</mo><mn>8</mn><mi>π</mi>`} /></li>
   <li>粗さの下限: 0.05</li>
   <li>Phong の裏側: <math set:html={`<mi>r</mi><mo>·</mo><mi>v</mi><mo>≤</mo><mn>0</mn>`} /> なら粗さ 1 でも 0</li>
   <li>正規化を切った式の <math set:html={ks} />: 非金属は 0.5、金属は色
@@ -122,7 +120,7 @@ const Favg = sub('F', '<mi>avg</mi>');
   <li>金属の Lambert: 色をそのまま拡散反射に使う
     <ul class="tl"><li>メタリックで消すと球が黒くなり、比べられないため</li></ul>
   </li>
-  <li><math set:html={sub('F', '<mi>ms</mi>')} />: 文献 [10] の <math set:html={sub('F', '<mi>ss</mi>')} /> を <math set:html={Favg} /> に置き換えた形</li>
+  <li><math set:html={symRow('F', '<mi>ms</mi>')} />: 文献 [10] の <math set:html={symRow('F', '<mi>ss</mi>')} /> を <math set:html={Favg} /> に置き換えた形</li>
   <li>環境光: 全方向から一様
     <ul class="tl"><li>鏡面反射の分は <math><mi>μ</mi></math> と粗さの 32 × 32 の表を引く</li></ul>
   </li>

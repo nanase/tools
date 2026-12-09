@@ -1,11 +1,7 @@
 /** 動作原理と式の MathML（ビルド時に組み立てる） */
-import { blk, mi, mn, mo, par, row, sub } from '@lib/page/mathml';
+import { blk, CM, EQ, MI, mi, mn, mo, PL, par, row, sub } from '@lib/page/mathml';
 
-const EQ = mo('='),
-  PL = mo('+'),
-  MI = mo('−'),
-  CM = '<mo>,</mo><mspace width="1em"/>',
-  x = mi('x'),
+const x = mi('x'),
   a = mi('a'),
   b = mi('b'),
   c = mi('c'),

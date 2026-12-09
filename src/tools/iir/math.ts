@@ -1,6 +1,6 @@
 /** 動作原理と式のうち、今の値を代入した式（ブラウザで書き換える） */
 import { parts } from '@lib/num/format';
-import { APPROX, blk, DOT, EQ, FN, frac, mi, mn, mo, par, row, sub, two } from '../biquad/math';
+import { APPROX, blk, DOT, EQ, FN, frac, mi, mn, mo, par, row, sub, two } from '@lib/page/mathml';
 import { epsOf } from './analog';
 import { type Design, isBand } from './design';
 import { sig } from './plot';

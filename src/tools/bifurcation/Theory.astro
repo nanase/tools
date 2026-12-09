@@ -3,6 +3,7 @@ import Cite from '@components/Cite.astro';
 import Ref from '@components/Ref.astro';
 import Refs from '@components/Refs.astro';
 // 動作原理と式。表の値はビルド時に map.ts で計算する
+import { symMi } from '@lib/page/mathml';
 import {
   ALPHA,
   ALPHA4,
@@ -30,8 +31,7 @@ const G = cascade(MAPS.gauss, 11);
 const Rk = cascade(MAPS.ricker, 11);
 const LH = lyapunov(MAPS.henon, 1.4, 0.3, 1000, 200000);
 const f = (v: number, n: number) => (Number.isFinite(v) ? v.toFixed(n) : '');
-const sub = (s: string, i: string) => `<msub><mi>${s}</mi><mi>${i}</mi></msub>`;
-const xn = sub('x', 'n');
+const xn = symMi('x', 'n');
 const xn1 = '<msub><mi>x</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub>';
 ---
 <h3>写像</h3>

@@ -1,15 +1,14 @@
 ---
 import Cite from '@components/Cite.astro';
 import Refs from '@components/Refs.astro';
+import { mi, subMn } from '@lib/page/mathml';
 
 // 動作原理と式
-const mi = (s: string) => `<mi>${s}</mi>`;
 /** 上線（否定）。同梱の数式の書体では上線の文字が伸びないので、行の上に罫線を引く（style.css の .sm-ov） */
 const ov = (inner: string) => `<mrow class="sm-ov">${inner}</mrow>`;
-const sub = (b: string, s: string) => `<msub>${b}<mn>${s}</mn></msub>`;
 const nx = (s: string) => `<msubsup><mi>Q</mi><mn>${s}</mn><mo>+</mo></msubsup>`;
-const Q0 = sub(mi('Q'), '0'),
-  Q1 = sub(mi('Q'), '1'),
+const Q0 = subMn(mi('Q'), '0'),
+  Q1 = subMn(mi('Q'), '1'),
   S = mi('S'),
   Rr = mi('R'),
   dot = '<mo>·</mo>',
@@ -42,7 +41,7 @@ const REFS: readonly Ref[] = [
 <h3>状態と遷移</h3>
 <p>ステートマシン（有限状態機械）は、決まった数の状態のどれか 1 つにいて、入力を受けると決まった次の状態へ移る機械です<Cite n={3} />。状態遷移図では状態を円、遷移を矢印で描き、矢印に移るきっかけを書きます。</p>
 <ul class="tl">
-  <li>状態の集合 <math><mi>S</mi></math>、入力の集合 <math><mi>Σ</mi></math>、初めの状態 <math set:html={sub(mi('s'), '0')} /> を決める</li>
+  <li>状態の集合 <math><mi>S</mi></math>、入力の集合 <math><mi>Σ</mi></math>、初めの状態 <math set:html={subMn(mi('s'), '0')} /> を決める</li>
   <li>遷移は今の状態と入力から次の状態を決める関数 <math><mi>δ</mi><mo>:</mo><mi>S</mi><mo>×</mo><mi>Σ</mi><mo>→</mo><mi>S</mi></math></li>
   <li>矢印のない入力では状態を変えない。このページの「変化なし」</li>
 </ul>

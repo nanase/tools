@@ -3,11 +3,9 @@ import Cite from '@components/Cite.astro';
 import Ref from '@components/Ref.astro';
 import Refs from '@components/Refs.astro';
 import { cite } from '@lib/page/cite';
+import { brkFixed, parFixed, subRow } from '@lib/page/mathml';
 
 // 動作原理と式
-const sub = (b: string, s: string) => `<msub>${b}<mrow>${s}</mrow></msub>`;
-const p = (s: string) => `<mo stretchy="false">(</mo>${s}<mo stretchy="false">)</mo>`;
-const br = (s: string) => `<mo stretchy="false">[</mo>${s}<mo stretchy="false">]</mo>`;
 ---
 <h3>全体の流れ</h3>
 <ol class="flow"><li>N 倍のサンプリング周波数で生成</li><li>ローパスフィルタ</li><li>間引き</li></ol>
@@ -18,11 +16,11 @@ const br = (s: string) => `<mo stretchy="false">[</mo>${s}<mo stretchy="false">]
 
 <h3>単純に作った波形の倍音</h3>
 <div class="eqs">
-  <math display="block" set:html={`<mtext>矩形波</mtext><mspace width="0.6em"/>${sub('<mi>a</mi>', '<mi>k</mi>')}<mo>=</mo><mfrac><mn>4</mn><mrow><mi>π</mi><mi>k</mi></mrow></mfrac><mspace width="0.6em"/>${p('<mi>k</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>5</mn><mo>,</mo><mo>…</mo>')}`} />
-  <math display="block" set:html={`<mtext>のこぎり波</mtext><mspace width="0.6em"/>${sub('<mi>a</mi>', '<mi>k</mi>')}<mo>=</mo><mfrac><mn>2</mn><mrow><mi>π</mi><mi>k</mi></mrow></mfrac><mo>,</mo><mspace width="1.2em"/><mtext>三角波</mtext><mspace width="0.6em"/>${sub('<mi>a</mi>', '<mi>k</mi>')}<mo>=</mo><mfrac><mn>8</mn><mrow><msup><mi>π</mi><mn>2</mn></msup><msup><mi>k</mi><mn>2</mn></msup></mrow></mfrac>`} />
+  <math display="block" set:html={`<mtext>矩形波</mtext><mspace width="0.6em"/>${subRow('<mi>a</mi>', '<mi>k</mi>')}<mo>=</mo><mfrac><mn>4</mn><mrow><mi>π</mi><mi>k</mi></mrow></mfrac><mspace width="0.6em"/>${parFixed('<mi>k</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>5</mn><mo>,</mo><mo>…</mo>')}`} />
+  <math display="block" set:html={`<mtext>のこぎり波</mtext><mspace width="0.6em"/>${subRow('<mi>a</mi>', '<mi>k</mi>')}<mo>=</mo><mfrac><mn>2</mn><mrow><mi>π</mi><mi>k</mi></mrow></mfrac><mo>,</mo><mspace width="1.2em"/><mtext>三角波</mtext><mspace width="0.6em"/>${subRow('<mi>a</mi>', '<mi>k</mi>')}<mo>=</mo><mfrac><mn>8</mn><mrow><msup><mi>π</mi><mn>2</mn></msup><msup><mi>k</mi><mn>2</mn></msup></mrow></mfrac>`} />
 </div>
 <dl class="syms">
-  <dt><math set:html={sub('<mi>a</mi>', '<mi>k</mi>')} /></dt><dd><i>k</i> 倍音の振幅（三角波は奇数倍音だけ）</dd>
+  <dt><math set:html={subRow('<mi>a</mi>', '<mi>k</mi>')} /></dt><dd><i>k</i> 倍音の振幅（三角波は奇数倍音だけ）</dd>
 </dl>
 <ul class="tl">
   <li>角や段差のある波形は倍音が限りなく続く</li>
@@ -32,11 +30,11 @@ const br = (s: string) => `<mo stretchy="false">[</mo>${s}<mo stretchy="false">]
 
 <h3>折り返し</h3>
 <div class="eqs">
-  <math display="block" set:html={`${sub('<mi>f</mi>', '<mi>a</mi>')}<mo>=</mo><mo>|</mo><mi>f</mi><mo>−</mo><mi>m</mi><mi>R</mi><mo>|</mo>`} />
+  <math display="block" set:html={`${subRow('<mi>f</mi>', '<mi>a</mi>')}<mo>=</mo><mo>|</mo><mi>f</mi><mo>−</mo><mi>m</mi><mi>R</mi><mo>|</mo>`} />
 </div>
 <dl class="syms">
   <dt><math><mi>R</mi></math></dt><dd>その段のサンプリング周波数（生成は <i>N</i>f<sub>s</sub>、出力は f<sub>s</sub>）</dd>
-  <dt><math set:html={sub('<mi>f</mi>', '<mi>a</mi>')} /></dt><dd>周波数 <i>f</i> の成分が現れる周波数（<i>m</i> は <i>f</i> / <i>R</i> に最も近い整数）</dd>
+  <dt><math set:html={subRow('<mi>f</mi>', '<mi>a</mi>')} /></dt><dd>周波数 <i>f</i> の成分が現れる周波数（<i>m</i> は <i>f</i> / <i>R</i> に最も近い整数）</dd>
 </dl>
 <ul class="tl">
   <li><i>R</i> の半分より高い成分は 0〜<i>R</i> / 2 のどこかへ折り返す</li>
@@ -45,12 +43,12 @@ const br = (s: string) => `<mo stretchy="false">[</mo>${s}<mo stretchy="false">]
 
 <h3>ローパスフィルタと間引き</h3>
 <div class="eqs">
-  <math display="block" set:html={`<mi>h</mi>${br('<mi>i</mi>')}<mo>∝</mo><mn>2</mn>${sub('<mi>f</mi>', '<mi>c</mi>')}<mspace width="0.2em"/><mtext>sinc</mtext>${p(`<mn>2</mn>${sub('<mi>f</mi>', '<mi>c</mi>')}${p('<mi>i</mi><mo>−</mo><mi>c</mi>')}`)}<mspace width="0.2em"/><mi>w</mi>${br('<mi>i</mi>')}`} />
-  <math display="block" set:html={`<mi>y</mi>${br('<mi>n</mi>')}<mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>L</mi><mo>−</mo><mn>1</mn></mrow></munderover><mi>h</mi>${br('<mi>i</mi>')}<mspace width="0.2em"/><mi>v</mi>${br('<mi>N</mi><mi>n</mi><mo>−</mo><mi>i</mi>')}`} />
+  <math display="block" set:html={`<mi>h</mi>${brkFixed('<mi>i</mi>')}<mo>∝</mo><mn>2</mn>${subRow('<mi>f</mi>', '<mi>c</mi>')}<mspace width="0.2em"/><mtext>sinc</mtext>${parFixed(`<mn>2</mn>${subRow('<mi>f</mi>', '<mi>c</mi>')}${parFixed('<mi>i</mi><mo>−</mo><mi>c</mi>')}`)}<mspace width="0.2em"/><mi>w</mi>${brkFixed('<mi>i</mi>')}`} />
+  <math display="block" set:html={`<mi>y</mi>${brkFixed('<mi>n</mi>')}<mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>L</mi><mo>−</mo><mn>1</mn></mrow></munderover><mi>h</mi>${brkFixed('<mi>i</mi>')}<mspace width="0.2em"/><mi>v</mi>${brkFixed('<mi>N</mi><mi>n</mi><mo>−</mo><mi>i</mi>')}`} />
 </div>
 <dl class="syms">
   <dt><math><mi>v</mi></math></dt><dd>サンプリング周波数 <i>N</i>f<sub>s</sub> で作った標本</dd>
-  <dt><math set:html={sub('<mi>f</mi>', '<mi>c</mi>')} /></dt><dd>カットオフ（<i>N</i>f<sub>s</sub> に対する比）</dd>
+  <dt><math set:html={subRow('<mi>f</mi>', '<mi>c</mi>')} /></dt><dd>カットオフ（<i>N</i>f<sub>s</sub> に対する比）</dd>
   <dt><math><mi>w</mi></math></dt><dd>ブラックマン窓</dd>
   <dt><math><mi>L</mi></math></dt><dd>タップ数（真ん中のタップが <i>c</i>）</dd>
 </dl>
@@ -61,7 +59,7 @@ const br = (s: string) => `<mo stretchy="false">[</mo>${s}<mo stretchy="false">]
 
 <h3>折り返し雑音の量</h3>
 <div class="eqs">
-  <math display="block" set:html={`<mn>10</mn><mspace width="0.2em"/>${sub('<mi>log</mi>', '<mn>10</mn>')}<mfrac><mrow><msub><mo>∑</mo><mtext>折り返し</mtext></msub><msup><mi>b</mi><mn>2</mn></msup></mrow><mrow><msub><mo>∑</mo><mtext>本来</mtext></msub><msup><mi>b</mi><mn>2</mn></msup></mrow></mfrac><mspace width="0.4em"/><mtext>dB</mtext>`} />
+  <math display="block" set:html={`<mn>10</mn><mspace width="0.2em"/>${subRow('<mi>log</mi>', '<mn>10</mn>')}<mfrac><mrow><msub><mo>∑</mo><mtext>折り返し</mtext></msub><msup><mi>b</mi><mn>2</mn></msup></mrow><mrow><msub><mo>∑</mo><mtext>本来</mtext></msub><msup><mi>b</mi><mn>2</mn></msup></mrow></mfrac><mspace width="0.4em"/><mtext>dB</mtext>`} />
 </div>
 <dl class="syms">
   <dt><math><mi>b</mi></math></dt><dd>出力に現れる各成分の振幅（フィルタを通したあと）</dd>

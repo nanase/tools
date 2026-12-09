@@ -2,17 +2,16 @@
 import Cite from '@components/Cite.astro';
 import Ref from '@components/Ref.astro';
 import Refs from '@components/Refs.astro';
+import { parFixed, subRow } from '@lib/page/mathml';
 
 // 動作原理と式
-const sub = (b: string, s: string) => `<msub>${b}<mrow>${s}</mrow></msub>`;
-const p = (s: string) => `<mo stretchy="false">(</mo>${s}<mo stretchy="false">)</mo>`;
-const fn = sub('<mi>f</mi>', '<mi>n</mi>'),
-  an = sub('<mi>a</mi>', '<mi>n</mi>'),
-  sn = sub('<mi>σ</mi>', '<mi>n</mi>'),
-  wn = sub('<mi>ω</mi>', '<mi>n</mi>'),
-  xp = sub('<mi>x</mi>', '<mi>p</mi>'),
-  xk = sub('<mi>x</mi>', '<mi>k</mi>'),
-  d0 = sub('<mi>d</mi>', '<mn>0</mn>');
+const fn = subRow('<mi>f</mi>', '<mi>n</mi>'),
+  an = subRow('<mi>a</mi>', '<mi>n</mi>'),
+  sn = subRow('<mi>σ</mi>', '<mi>n</mi>'),
+  wn = subRow('<mi>ω</mi>', '<mi>n</mi>'),
+  xp = subRow('<mi>x</mi>', '<mi>p</mi>'),
+  xk = subRow('<mi>x</mi>', '<mi>k</mi>'),
+  d0 = subRow('<mi>d</mi>', '<mn>0</mn>');
 ---
 <h3>全体の流れ</h3>
 <ol class="flow"><li>弦</li><li>ピックアップ</li><li>ペダル（アンプの前）</li><li>アンプ</li><li>キャビネット</li><li>ペダル（マイクの後ろ）</li></ol>
@@ -26,9 +25,9 @@ const fn = sub('<mi>f</mi>', '<mi>n</mi>'),
 
 <h3>弦</h3>
 <div class="eqs">
-  <math display="block" set:html={`<mi>y</mi>${p('<mi>x</mi><mo>,</mo><mi>t</mi>')}<mo>=</mo><munder><mo>∑</mo><mi>n</mi></munder>${an}<mspace width="0.15em"/><mi>sin</mi><mo>⁡</mo><mfrac><mrow><mi>n</mi><mi>π</mi><mi>x</mi></mrow><mi>L</mi></mfrac><mspace width="0.15em"/><msup><mi>e</mi><mrow><mo>−</mo>${sn}<mi>t</mi></mrow></msup><mi>cos</mi><mo>⁡</mo>${wn}<mi>t</mi>`} />
-  <math display="block" set:html={`${fn}<mo>=</mo><mi>n</mi>${sub('<mi>f</mi>', '<mn>1</mn>')}<msqrt><mn>1</mn><mo>+</mo><mi>B</mi><msup><mi>n</mi><mn>2</mn></msup></msqrt>`} />
-  <math display="block" set:html={`${an}<mo>=</mo><mfrac><mrow><mn>2</mn><mi>A</mi></mrow><mrow><msup><mi>n</mi><mn>2</mn></msup><msup><mi>π</mi><mn>2</mn></msup><mi>u</mi>${p('<mn>1</mn><mo>−</mo><mi>u</mi>')}</mrow></mfrac><mi>sin</mi><mo>⁡</mo><mi>n</mi><mi>π</mi><mi>u</mi>`} />
+  <math display="block" set:html={`<mi>y</mi>${parFixed('<mi>x</mi><mo>,</mo><mi>t</mi>')}<mo>=</mo><munder><mo>∑</mo><mi>n</mi></munder>${an}<mspace width="0.15em"/><mi>sin</mi><mo>⁡</mo><mfrac><mrow><mi>n</mi><mi>π</mi><mi>x</mi></mrow><mi>L</mi></mfrac><mspace width="0.15em"/><msup><mi>e</mi><mrow><mo>−</mo>${sn}<mi>t</mi></mrow></msup><mi>cos</mi><mo>⁡</mo>${wn}<mi>t</mi>`} />
+  <math display="block" set:html={`${fn}<mo>=</mo><mi>n</mi>${subRow('<mi>f</mi>', '<mn>1</mn>')}<msqrt><mn>1</mn><mo>+</mo><mi>B</mi><msup><mi>n</mi><mn>2</mn></msup></msqrt>`} />
+  <math display="block" set:html={`${an}<mo>=</mo><mfrac><mrow><mn>2</mn><mi>A</mi></mrow><mrow><msup><mi>n</mi><mn>2</mn></msup><msup><mi>π</mi><mn>2</mn></msup><mi>u</mi>${parFixed('<mn>1</mn><mo>−</mo><mi>u</mi>')}</mrow></mfrac><mi>sin</mi><mo>⁡</mo><mi>n</mi><mi>π</mi><mi>u</mi>`} />
 </div>
 <dl class="syms">
   <dt><math><mi>L</mi></math></dt><dd>振動する長さ（弦長 648 mm をフレットで縮めた長さ）</dd>
@@ -44,8 +43,8 @@ const fn = sub('<mi>f</mi>', '<mi>n</mi>'),
 
 <h3>ピックアップ</h3>
 <div class="eqs">
-  <math display="block" set:html={`<mi>e</mi><mo>∝</mo><munder><mo>∑</mo><mi>n</mi></munder><mfrac><mrow><mo>∂</mo><mi>y</mi></mrow><mrow><mo>∂</mo><mi>t</mi></mrow></mfrac>${p(xp)}<mspace width="0.15em"/><msup><mi>e</mi><mrow><mo>−</mo><msup>${p('<msub><mi>k</mi><mi>n</mi></msub><mi>w</mi>')}<mn>2</mn></msup><mo>/</mo><mn>2</mn></mrow></msup><mspace width="0.4em"/><mfrac><msup>${d0}<mn>2</mn></msup><msup>${p(`${d0}<mo>−</mo><mi>y</mi>`)}<mn>2</mn></msup></mfrac>`} />
-  <math display="block" set:html={`<mi>H</mi>${p('<mi>s</mi>')}<mo>=</mo><mfrac><mrow>${sub('<mi>Z</mi>', '<mi>L</mi>')}</mrow><mrow><mi>R</mi><mo>+</mo><mi>s</mi><msub><mi>L</mi><mi>c</mi></msub><mo>+</mo>${sub('<mi>Z</mi>', '<mi>L</mi>')}</mrow></mfrac><mo>,</mo><mspace width="0.6em"/><mfrac><mn>1</mn>${sub('<mi>Z</mi>', '<mi>L</mi>')}</mfrac><mo>=</mo><mi>s</mi><mi>C</mi><mo>+</mo><mfrac><mn>1</mn>${sub('<mi>R</mi>', '<mi>v</mi>')}</mfrac><mo>+</mo><mfrac><mrow><mi>s</mi>${sub('<mi>C</mi>', '<mi>t</mi>')}</mrow><mrow><mn>1</mn><mo>+</mo><mi>s</mi>${sub('<mi>R</mi>', '<mi>t</mi>')}${sub('<mi>C</mi>', '<mi>t</mi>')}</mrow></mfrac>`} />
+  <math display="block" set:html={`<mi>e</mi><mo>∝</mo><munder><mo>∑</mo><mi>n</mi></munder><mfrac><mrow><mo>∂</mo><mi>y</mi></mrow><mrow><mo>∂</mo><mi>t</mi></mrow></mfrac>${parFixed(xp)}<mspace width="0.15em"/><msup><mi>e</mi><mrow><mo>−</mo><msup>${parFixed('<msub><mi>k</mi><mi>n</mi></msub><mi>w</mi>')}<mn>2</mn></msup><mo>/</mo><mn>2</mn></mrow></msup><mspace width="0.4em"/><mfrac><msup>${d0}<mn>2</mn></msup><msup>${parFixed(`${d0}<mo>−</mo><mi>y</mi>`)}<mn>2</mn></msup></mfrac>`} />
+  <math display="block" set:html={`<mi>H</mi>${parFixed('<mi>s</mi>')}<mo>=</mo><mfrac><mrow>${subRow('<mi>Z</mi>', '<mi>L</mi>')}</mrow><mrow><mi>R</mi><mo>+</mo><mi>s</mi><msub><mi>L</mi><mi>c</mi></msub><mo>+</mo>${subRow('<mi>Z</mi>', '<mi>L</mi>')}</mrow></mfrac><mo>,</mo><mspace width="0.6em"/><mfrac><mn>1</mn>${subRow('<mi>Z</mi>', '<mi>L</mi>')}</mfrac><mo>=</mo><mi>s</mi><mi>C</mi><mo>+</mo><mfrac><mn>1</mn>${subRow('<mi>R</mi>', '<mi>v</mi>')}</mfrac><mo>+</mo><mfrac><mrow><mi>s</mi>${subRow('<mi>C</mi>', '<mi>t</mi>')}</mrow><mrow><mn>1</mn><mo>+</mo><mi>s</mi>${subRow('<mi>R</mi>', '<mi>t</mi>')}${subRow('<mi>C</mi>', '<mi>t</mi>')}</mrow></mfrac>`} />
 </div>
 <dl class="syms">
   <dt><math set:html={xp} /></dt><dd>ピックアップの位置（駒からネック 158 mm・センター 98 mm・ブリッジ 42 mm）</dd>
@@ -53,8 +52,8 @@ const fn = sub('<mi>f</mi>', '<mi>n</mi>'),
   <dt><math set:html={d0} /></dt><dd>弦とポールピースの間の距離 2.8 mm</dd>
   <dt><math><mi>R</mi></math>・<math><msub><mi>L</mi><mi>c</mi></msub></math></dt><dd>コイルの抵抗とインダクタンス（シングルコイル 6 kΩ・2.4 H、ハムバッカー 8.2 kΩ・4.2 H）</dd>
   <dt><math><mi>C</mi></math></dt><dd>コイルの容量とケーブルの容量（100 pF/m）の和</dd>
-  <dt><math set:html={sub('<mi>R</mi>', '<mi>v</mi>')} /></dt><dd>ボリュームのポットとアンプの入力（1 MΩ）の並列</dd>
-  <dt><math set:html={sub('<mi>R</mi>', '<mi>t</mi>')} /></dt><dd>トーンのポット（コンデンサ <i>C</i><sub>t</sub> と直列）</dd>
+  <dt><math set:html={subRow('<mi>R</mi>', '<mi>v</mi>')} /></dt><dd>ボリュームのポットとアンプの入力（1 MΩ）の並列</dd>
+  <dt><math set:html={subRow('<mi>R</mi>', '<mi>t</mi>')} /></dt><dd>トーンのポット（コンデンサ <i>C</i><sub>t</sub> と直列）</dd>
 </dl>
 <ul class="tl">
   <li>磁石の上の弦の速さに比例した電圧が出る。真上が節になる倍音は出ない<Cite n={[2, 3]} /></li>
@@ -65,8 +64,8 @@ const fn = sub('<mi>f</mi>', '<mi>n</mi>'),
 
 <h3>歪み</h3>
 <div class="eqs">
-  <math display="block" set:html={`<mi>y</mi><mo>=</mo><mi>x</mi><mo>+</mo><mn>0.6</mn><mspace width="0.15em"/><mi>tanh</mi><mo>⁡</mo><mfrac><mrow><mi>G</mi><mspace width="0.15em"/>${sub('<mi>x</mi>', '<mtext>HP</mtext>')}</mrow><mn>0.6</mn></mfrac><mspace width="1em"/><mi>G</mi><mo>=</mo><mn>1</mn><mo>+</mo><mfrac><mrow><mn>51</mn><mtext> k</mtext><mo>+</mo><mn>500</mn><mtext> k</mtext><mo>×</mo><mi>g</mi></mrow><mrow><mn>4.7</mn><mtext> k</mtext></mrow></mfrac>`} />
-  <math display="block" set:html={`<msub><mi>y</mi><mi>k</mi></msub><mo>=</mo><mfrac><mrow><mi>F</mi>${p(xk)}<mo>−</mo><mi>F</mi>${p(sub('<mi>x</mi>', '<mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow>'))}</mrow><mrow>${xk}<mo>−</mo>${sub('<mi>x</mi>', '<mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow>')}</mrow></mfrac>`} />
+  <math display="block" set:html={`<mi>y</mi><mo>=</mo><mi>x</mi><mo>+</mo><mn>0.6</mn><mspace width="0.15em"/><mi>tanh</mi><mo>⁡</mo><mfrac><mrow><mi>G</mi><mspace width="0.15em"/>${subRow('<mi>x</mi>', '<mtext>HP</mtext>')}</mrow><mn>0.6</mn></mfrac><mspace width="1em"/><mi>G</mi><mo>=</mo><mn>1</mn><mo>+</mo><mfrac><mrow><mn>51</mn><mtext> k</mtext><mo>+</mo><mn>500</mn><mtext> k</mtext><mo>×</mo><mi>g</mi></mrow><mrow><mn>4.7</mn><mtext> k</mtext></mrow></mfrac>`} />
+  <math display="block" set:html={`<msub><mi>y</mi><mi>k</mi></msub><mo>=</mo><mfrac><mrow><mi>F</mi>${parFixed(xk)}<mo>−</mo><mi>F</mi>${parFixed(subRow('<mi>x</mi>', '<mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow>'))}</mrow><mrow>${xk}<mo>−</mo>${subRow('<mi>x</mi>', '<mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow>')}</mrow></mfrac>`} />
 </div>
 <ul class="tl">
   <li>前のフィルタ → 記憶のない非線形 → 音色のフィルタの 3 段で近づける<Cite n={4} /></li>
@@ -96,13 +95,13 @@ const fn = sub('<mi>f</mi>', '<mi>n</mi>'),
 
 <h3>チョーキングとフィードバック</h3>
 <div class="eqs">
-  <math display="block" set:html={`${wn}<mo>→</mo>${wn}<mspace width="0.15em"/><msup><mn>2</mn><mrow><mi>s</mi><mo>/</mo><mn>12</mn></mrow></msup><mspace width="1.2em"/>${an}<mo>←</mo>${an}<mo>+</mo><mi>κ</mi><mspace width="0.15em"/><mi>p</mi>${p('<mi>t</mi><mo>−</mo><mi>τ</mi>')}<mspace width="0.15em"/><mi>sin</mi><mo>⁡</mo><mfrac><mrow><mi>n</mi><mi>π</mi>${sub('<mi>x</mi>', '<mi>b</mi>')}</mrow><mi>L</mi></mfrac>`} />
+  <math display="block" set:html={`${wn}<mo>→</mo>${wn}<mspace width="0.15em"/><msup><mn>2</mn><mrow><mi>s</mi><mo>/</mo><mn>12</mn></mrow></msup><mspace width="1.2em"/>${an}<mo>←</mo>${an}<mo>+</mo><mi>κ</mi><mspace width="0.15em"/><mi>p</mi>${parFixed('<mi>t</mi><mo>−</mo><mi>τ</mi>')}<mspace width="0.15em"/><mi>sin</mi><mo>⁡</mo><mfrac><mrow><mi>n</mi><mi>π</mi>${subRow('<mi>x</mi>', '<mi>b</mi>')}</mrow><mi>L</mi></mfrac>`} />
 </div>
 <dl class="syms">
   <dt><math><mi>s</mi></math></dt><dd>チョーキング・ビブラートの量 [半音]</dd>
   <dt><math><mi>p</mi></math></dt><dd>キャビネットの出力</dd>
   <dt><math><mi>τ</mi></math></dt><dd>スピーカから弦までの遅れ 6 ms</dd>
-  <dt><math set:html={sub('<mi>x</mi>', '<mi>b</mi>')} /></dt><dd>音が弦を押す点（駒から 30 mm）</dd>
+  <dt><math set:html={subRow('<mi>x</mi>', '<mi>b</mi>')} /></dt><dd>音が弦を押す点（駒から 30 mm）</dd>
 </dl>
 <ul class="tl">
   <li>チョーキングは弦を押し上げて張力を上げる。すべての倍音の周波数が同じ比で上がる</li>

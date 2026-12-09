@@ -1,18 +1,14 @@
 ---
 import Cite from '@components/Cite.astro';
 import Refs from '@components/Refs.astro';
+import { floorFlat, frac, mi, mn, mo } from '@lib/page/mathml';
 // 動作原理と式
 import { OPS, USES_N, USES_R } from './model';
 
-const mi = (s: string) => `<mi>${s}</mi>`;
-const mo = (s: string) => `<mo>${s}</mo>`;
-const mn = (s: string | number) => `<mn>${s}</mn>`;
 const S = mi('S'),
   A = mi('A'),
   B = mi('B'),
   C = mi('C');
-const floor = (s: string) => `<mo>⌊</mo>${s}<mo>⌋</mo>`;
-const frac = (a: string, b: string) => `<mfrac>${a}${b}</mfrac>`;
 type Ref = { for: string; src: string };
 const REFS: readonly Ref[] = [
   {
@@ -57,7 +53,7 @@ const opBits = (i: number) => [2, 1, 0].map((j) => (i >> j) & 1).join('');
 <div class="eqs">
   <math display="block" set:html={`${S}${mo('=')}${A}${mo('+')}${B}`} />
   <math display="block" set:html={`${A}${mo('←')}${S}${mo('mod')}${mn(16)}`} />
-  <math display="block" set:html={`${C}${mo('=')}${floor(frac(S, mn(16)))}`} />
+  <math display="block" set:html={`${C}${mo('=')}${floorFlat(frac(S, mn(16)))}`} />
 </div>
 <p>レジスタは 4 ビットなので、0〜15 しか持てません。和が 15 を超えると下の 4 ビットだけが残り、あふれた 1 が C（桁上げ）に入ります。C を書き換えるのは加算だけです。</p>
 

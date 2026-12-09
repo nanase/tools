@@ -1,6 +1,7 @@
 /** PID 制御のページの入口: 入力 → 川の枠（live.ts）・ブロック図・代入式 */
 
 import { fmt, plain } from '@lib/num/format';
+import { DOT, symMn, symUp } from '@lib/page/mathml';
 import { initToolPage } from '@lib/page/tool-page';
 import { $, writeHtml as html, writeText as txt } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
@@ -11,10 +12,8 @@ import { type Key, PARAMS } from './params';
 /** MathML の量。計算した値（keep）は末尾の 0 を残す */
 const qty = (v: number, u = '', keep = false) =>
   `<mn>${plain(v, 4, keep)}</mn>${u ? `<mspace width="0.17em"/><mi mathvariant="normal">${u}</mi>` : ''}`;
-const msub = (a: string, b: string) => `<msub><mi>${a}</mi><mi mathvariant="normal">${b}</mi></msub>`;
-const DOT = '<mo>&#x22C5;</mo>';
 const DTM = '<mi mathvariant="normal">Δ</mi><mi>t</mi>';
-const E0 = '<msub><mi>e</mi><mn>0</mn></msub>';
+const E0 = symMn('e', 0);
 
 initToolPage();
 
@@ -32,7 +31,7 @@ function render(v: In): void {
   html(
     '#subst',
     `<math display="block">${E0}<mo>=</mo><mi>r</mi><mo>−</mo><msub><mi>x</mi><mn>0</mn></msub><mo>=</mo>${qty(r, 'm')}<mo>−</mo><mrow><mo>(</mo>${qty(x0, 'm')}<mo>)</mo></mrow><mo>=</mo>${qty(e0, 'm', true)}</math>` +
-      `<math display="block"><msub><mi>u</mi><mn>0</mn></msub><mo>=</mo>${msub('K', 'P')}${E0}<mo>+</mo>${msub('K', 'I')}${E0}${DTM}<mo>+</mo>${msub('K', 'D')}<mfrac>${E0}<mrow>${DTM}</mrow></mfrac></math>` +
+      `<math display="block"><msub><mi>u</mi><mn>0</mn></msub><mo>=</mo>${symUp('K', 'P')}${E0}<mo>+</mo>${symUp('K', 'I')}${E0}${DTM}<mo>+</mo>${symUp('K', 'D')}<mfrac>${E0}<mrow>${DTM}</mrow></mfrac></math>` +
       `<math display="block"><mphantom><msub><mi>u</mi><mn>0</mn></msub></mphantom><mo>=</mo>${qty(kp)}${DOT}${qty(e0, '', true)}<mo>+</mo>${qty(ki)}${DOT}${qty(e0, '', true)}${DOT}<mn>0.1</mn><mo>+</mo>${qty(kd)}${DOT}<mfrac>${qty(e0, '', true)}<mn>0.1</mn></mfrac><mo>&#x2248;</mo>${qty(u0, '', true)}</math>`,
   );
 }

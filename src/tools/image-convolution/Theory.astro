@@ -2,10 +2,9 @@
 import Cite from '@components/Cite.astro';
 import Ref from '@components/Ref.astro';
 import Refs from '@components/Refs.astro';
+import { fnBrk } from '@lib/page/mathml';
 import type { ToolId } from '../../data/tools';
 
-/** f[arg] */
-const sq = (f: string, arg: string) => `<mi>${f}</mi><mo stretchy="false">[</mo>${arg}<mo stretchy="false">]</mo>`;
 const sum = (lo: string) => `<munder><mo>∑</mo><mrow>${lo}</mrow></munder>`;
 const rc = '<mi>r</mi><mo>,</mo><mi>c</mi>';
 const uv = '<mi>u</mi><mo>,</mo><mi>v</mi>';
@@ -14,7 +13,7 @@ const to = (id: ToolId, t: string) => `<a href="../${id}/">${t}</a>`;
 ---
 <h3>2 次元の畳み込み</h3>
 <div class="eqs">
-  <math display="block" set:html={`${sq('y', rc)}<mo>=</mo>${sum('<mi>k</mi>')}${sum('<mi>j</mi>')}${sq('h', '<mi>k</mi><mo>,</mo><mi>j</mi>')}<mspace width="0.2em"/>${sq('x', '<mi>r</mi><mo>−</mo><mi>k</mi><mo>,</mo><mi>c</mi><mo>−</mo><mi>j</mi>')}`} />
+  <math display="block" set:html={`${fnBrk('y', rc)}<mo>=</mo>${sum('<mi>k</mi>')}${sum('<mi>j</mi>')}${fnBrk('h', '<mi>k</mi><mo>,</mo><mi>j</mi>')}<mspace width="0.2em"/>${fnBrk('x', '<mi>r</mi><mo>−</mo><mi>k</mi><mo>,</mo><mi>c</mi><mo>−</mo><mi>j</mi>')}`} />
 </div>
 <dl class="syms">
   <dt><math><mi>x</mi></math></dt><dd>入力の画像</dd>
@@ -58,7 +57,7 @@ const to = (id: ToolId, t: string) => `<a href="../${id}/">${t}</a>`;
 
 <h3>分離可能なカーネル</h3>
 <div class="eqs">
-  <math display="block" set:html={`${sq('h', rc)}<mo>=</mo>${sq('a', '<mi>r</mi>')}<mspace width="0.2em"/>${sq('b', '<mi>c</mi>')}`} />
+  <math display="block" set:html={`${fnBrk('h', rc)}<mo>=</mo>${fnBrk('a', '<mi>r</mi>')}<mspace width="0.2em"/>${fnBrk('b', '<mi>c</mi>')}`} />
 </div>
 <ul class="tl">
   <li>横方向に 1 次元の畳み込み → 縦方向に 1 次元の畳み込み（式 24-1）<Cite n={1} /></li>
@@ -69,7 +68,7 @@ const to = (id: ToolId, t: string) => `<a href="../${id}/">${t}</a>`;
 
 <h3>相関</h3>
 <div class="eqs">
-  <math display="block" set:html={`${sq('y', rc)}<mo>=</mo>${sum('<mi>k</mi>')}${sum('<mi>j</mi>')}${sq('h', '<mi>k</mi><mo>,</mo><mi>j</mi>')}<mspace width="0.2em"/>${sq('x', '<mi>r</mi><mo>+</mo><mi>k</mi><mo>,</mo><mi>c</mi><mo>+</mo><mi>j</mi>')}`} />
+  <math display="block" set:html={`${fnBrk('y', rc)}<mo>=</mo>${sum('<mi>k</mi>')}${sum('<mi>j</mi>')}${fnBrk('h', '<mi>k</mi><mo>,</mo><mi>j</mi>')}<mspace width="0.2em"/>${fnBrk('x', '<mi>r</mi><mo>+</mo><mi>k</mi><mo>,</mo><mi>c</mi><mo>+</mo><mi>j</mi>')}`} />
 </div>
 <ul class="tl">
   <li>カーネルを反転せずに重ねる</li>
@@ -79,7 +78,7 @@ const to = (id: ToolId, t: string) => `<a href="../${id}/">${t}</a>`;
 
 <h3>周波数で見る</h3>
 <div class="eqs">
-  <math display="block" set:html={`${sq('Y', uv)}<mo>=</mo>${sq('X', uv)}<mspace width="0.2em"/>${sq('H', uv)}`} />
+  <math display="block" set:html={`${fnBrk('Y', uv)}<mo>=</mo>${fnBrk('X', uv)}<mspace width="0.2em"/>${fnBrk('H', uv)}`} />
 </div>
 <ul class="tl">
   <li>2 次元の DFT: 行ごとに FFT → 列ごとに FFT<Cite n={1} /></li>

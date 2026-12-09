@@ -3,25 +3,23 @@ import Cite from '@components/Cite.astro';
 import Ref from '@components/Ref.astro';
 import Refs from '@components/Refs.astro';
 import { cite } from '@lib/page/cite';
+import { fracRow, parFixed, symRow } from '@lib/page/mathml';
 import type { ToolId } from '../../data/tools';
 
 /** ほかのページへのリンク */
 const to = (id: ToolId, t: string) => `<a href="../${id}/">${t}</a>`;
-const sub = (b: string, s: string) => `<msub><mi>${b}</mi><mrow>${s}</mrow></msub>`;
-const frac = (a: string, b: string) => `<mfrac><mrow>${a}</mrow><mrow>${b}</mrow></mfrac>`;
-const P = (s: string) => `<mo stretchy="false">(</mo>${s}<mo stretchy="false">)</mo>`;
-const wi = sub('ω', '<mi>i</mi>');
-const wo = sub('ω', '<mi>o</mi>');
-const Lo = sub('L', '<mi>o</mi>');
-const Li = sub('L', '<mi>i</mi>');
-const Le = sub('L', '<mi>e</mi>');
-const fr = sub('f', '<mi>r</mi>');
-const pl = sub('p', '<mi>l</mi>');
-const pb = sub('p', '<mi>b</mi>');
+const wi = symRow('ω', '<mi>i</mi>');
+const wo = symRow('ω', '<mi>o</mi>');
+const Lo = symRow('L', '<mi>o</mi>');
+const Li = symRow('L', '<mi>i</mi>');
+const Le = symRow('L', '<mi>e</mi>');
+const fr = symRow('f', '<mi>r</mi>');
+const pl = symRow('p', '<mi>l</mi>');
+const pb = symRow('p', '<mi>b</mi>');
 ---
 <h3>レンダリング方程式</h3>
 <div class="eqs">
-  <math display="block" set:html={`${Lo}${P(`<mi>x</mi><mo>,</mo>${wo}`)}<mo>=</mo>${Le}${P(`<mi>x</mi><mo>,</mo>${wo}`)}<mo>+</mo><msub><mo>∫</mo><mi mathvariant="normal">Ω</mi></msub>${fr}${P(`<mi>x</mi><mo>,</mo>${wi}<mo>,</mo>${wo}`)}${Li}${P(`<mi>x</mi><mo>,</mo>${wi}`)}<mi>cos</mi>${sub('θ', '<mi>i</mi>')}<mspace width="0.2em"/><mi>d</mi>${wi}`} />
+  <math display="block" set:html={`${Lo}${parFixed(`<mi>x</mi><mo>,</mo>${wo}`)}<mo>=</mo>${Le}${parFixed(`<mi>x</mi><mo>,</mo>${wo}`)}<mo>+</mo><msub><mo>∫</mo><mi mathvariant="normal">Ω</mi></msub>${fr}${parFixed(`<mi>x</mi><mo>,</mo>${wi}<mo>,</mo>${wo}`)}${Li}${parFixed(`<mi>x</mi><mo>,</mo>${wi}`)}<mi>cos</mi>${symRow('θ', '<mi>i</mi>')}<mspace width="0.2em"/><mi>d</mi>${wi}`} />
 </div>
 <ul class="tl">
   <li>ある点から出る光は、自ら出す光と、あらゆる向きから来て反射する光の和<Cite n={1} /></li>
@@ -31,8 +29,8 @@ const pb = sub('p', '<mi>b</mi>');
 
 <h3>モンテカルロ法と収束</h3>
 <div class="eqs">
-  <math display="block" set:html={`<mover><mi>L</mi><mo>^</mo></mover><mo>=</mo>${frac('<mn>1</mn>', '<mi>N</mi>')}<munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover>${frac(`${fr}${Li}<mi>cos</mi>${sub('θ', '<mi>i</mi>')}`, `<mi>p</mi>${P(sub('ω', '<mi>k</mi>'))}`)}`} />
-  <math display="block" set:html={`<mi>RMSE</mi><mo>∝</mo>${frac('<mn>1</mn>', '<msqrt><mi>N</mi></msqrt>')}`} />
+  <math display="block" set:html={`<mover><mi>L</mi><mo>^</mo></mover><mo>=</mo>${fracRow('<mn>1</mn>', '<mi>N</mi>')}<munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover>${fracRow(`${fr}${Li}<mi>cos</mi>${symRow('θ', '<mi>i</mi>')}`, `<mi>p</mi>${parFixed(symRow('ω', '<mi>k</mi>'))}`)}`} />
+  <math display="block" set:html={`<mi>RMSE</mi><mo>∝</mo>${fracRow('<mn>1</mn>', '<msqrt><mi>N</mi></msqrt>')}`} />
 </div>
 <ul class="tl">
   <li>向きを 1 つずつ乱数で選び、確率密度 <math><mi>p</mi></math> で割って平均する。ノイズを半分にするには 4 倍のサンプルが要る</li>
@@ -42,8 +40,8 @@ const pb = sub('p', '<mi>b</mi>');
 
 <h3>手法</h3>
 <div class="eqs">
-  <math display="block" set:html={`${sub('w', '<mi>l</mi>')}<mo>=</mo>${frac(pl, `${pl}<mo>+</mo>${pb}`)}`} />
-  <math display="block" set:html={`${sub('w', '<mi>b</mi>')}<mo>=</mo>${frac(pb, `${pl}<mo>+</mo>${pb}`)}`} />
+  <math display="block" set:html={`${symRow('w', '<mi>l</mi>')}<mo>=</mo>${fracRow(pl, `${pl}<mo>+</mo>${pb}`)}`} />
+  <math display="block" set:html={`${symRow('w', '<mi>b</mi>')}<mo>=</mo>${fracRow(pb, `${pl}<mo>+</mo>${pb}`)}`} />
 </div>
 <div class="tt-w"><table class="tt">
   <thead><tr><th>手法</th><th>次の向きの選び方</th><th>得意</th><th>苦手</th></tr></thead>
@@ -57,13 +55,13 @@ const pb = sub('p', '<mi>b</mi>');
 
 <h3>反射と屈折</h3>
 <div class="eqs">
-  <math display="block" set:html={`${fr}<mo>=</mo>${frac('<mi>ρ</mi>', '<mi>π</mi>')}<mo>+</mo>${frac('<mi>D</mi><mi>F</mi><mi>G</mi>', `<mn>4</mn><mo stretchy="false">(</mo><mi>n</mi><mo>·</mo><mi>v</mi><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mi>n</mi><mo>·</mo><mi>l</mi><mo stretchy="false">)</mo>`)}`} />
-  <math display="block" set:html={`<mi>D</mi><mo>=</mo>${frac('<msup><mi>α</mi><mn>2</mn></msup>', `<mi>π</mi><msup><mrow><mo stretchy="false">(</mo><msup><mrow><mo stretchy="false">(</mo><mi>n</mi><mo>·</mo><mi>h</mi><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo stretchy="false">(</mo><msup><mi>α</mi><mn>2</mn></msup><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><mn>2</mn></msup>`)}`} />
-  <math display="block" set:html={`<mi>F</mi><mo>=</mo>${sub('F', '<mn>0</mn>')}<mo>+</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo>${sub('F', '<mn>0</mn>')}<mo stretchy="false">)</mo><msup><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>v</mi><mo>·</mo><mi>h</mi><mo stretchy="false">)</mo></mrow><mn>5</mn></msup>`} />
+  <math display="block" set:html={`${fr}<mo>=</mo>${fracRow('<mi>ρ</mi>', '<mi>π</mi>')}<mo>+</mo>${fracRow('<mi>D</mi><mi>F</mi><mi>G</mi>', `<mn>4</mn><mo stretchy="false">(</mo><mi>n</mi><mo>·</mo><mi>v</mi><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mi>n</mi><mo>·</mo><mi>l</mi><mo stretchy="false">)</mo>`)}`} />
+  <math display="block" set:html={`<mi>D</mi><mo>=</mo>${fracRow('<msup><mi>α</mi><mn>2</mn></msup>', `<mi>π</mi><msup><mrow><mo stretchy="false">(</mo><msup><mrow><mo stretchy="false">(</mo><mi>n</mi><mo>·</mo><mi>h</mi><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo stretchy="false">(</mo><msup><mi>α</mi><mn>2</mn></msup><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><mn>2</mn></msup>`)}`} />
+  <math display="block" set:html={`<mi>F</mi><mo>=</mo>${symRow('F', '<mn>0</mn>')}<mo>+</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo>${symRow('F', '<mn>0</mn>')}<mo stretchy="false">)</mo><msup><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>v</mi><mo>·</mo><mi>h</mi><mo stretchy="false">)</mo></mrow><mn>5</mn></msup>`} />
 </div>
 <ul class="tl">
   <li>GGX の分布 <math><mi>D</mi></math><Cite n={4} />、高さに相関のある Smith の遮蔽 <math><mi>G</mi></math><Cite n={5} />、Schlick のフレネル <math><mi>F</mi></math><Cite n={7} /></li>
-  <li>金属の <math set:html={sub('F', '<mn>0</mn>')} /> は複素屈折率から<Cite n={8} /></li>
+  <li>金属の <math set:html={symRow('F', '<mn>0</mn>')} /> は複素屈折率から<Cite n={8} /></li>
   <li>ガラスは厳密なフレネルの式で、反射か屈折かを確率で選ぶ。屈折も反射の回数に数える</li>
   <li>ガラス越しに光源が集まる明るい模様（コースティクス）は、NEE では影の光線がガラスに遮られる。BRDF の経路だけが運ぶのでノイズが残りやすい</li>
 </ul>
@@ -79,7 +77,7 @@ const pb = sub('p', '<mi>b</mi>');
 <ul class="tl">
   <li>部屋の寸法と色・球の配置は Cornell box に倣って決めた。手前は開いている</li>
   <li>光の総量は光源の大きさに依らない。点の光源は四角と同じ総量、空の放射輝度は 0.7</li>
-  <li>非金属の鏡面は <math set:html={`${sub('F', '<mn>0</mn>')}<mo>=</mo><mn>0.08</mn><mo>×</mo><mi>spec</mi>`} />。壁は拡散だけ</li>
+  <li>非金属の鏡面は <math set:html={`${symRow('F', '<mn>0</mn>')}<mo>=</mo><mn>0.08</mn><mo>×</mo><mi>spec</mi>`} />。壁は拡散だけ</li>
   <li>金属の複素屈折率の波長は 617・521・451 nm を R・G・B に当てた。粗さは <math><mi>α</mi><mo>=</mo><msup><mi>r</mi><mn>2</mn></msup></math></li>
   <li>RMSE は線形の値で、R・G・B の平均。4 画素おきに測る</li>
   <li>ウィッテッド式の粗い金属は鏡にする。空は影のない一様な環境光にする</li>
