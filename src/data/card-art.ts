@@ -1,0 +1,225 @@
+/**
+ * カードの図柄の索引（ビルド時だけ使い、ブラウザへは送らない）。
+ * 図柄は 1 図柄 1 ファイルで、lib/cards/arts/<キー>.ts にある。ツールの本体を使う図柄だけは、そのツールのフォルダの
+ * card-<キー>.ts に置く（lib から tools を読まないため）。共有の部品は lib/cards/draw.ts にある。
+ * ビルド時（ToolCard・メニュー）と scripts/og-image.ts とテストは、この索引から全部を読む。
+ * ブラウザはこの索引を読まず、マウスを乗せた図柄のファイルだけを読む（scripts/card-motion.ts）
+ */
+
+import * as aa from '@lib/cards/arts/aa';
+import * as adp from '@lib/cards/arts/adp';
+import * as bf from '@lib/cards/arts/bf';
+import * as bq from '@lib/cards/arts/bq';
+import * as bt from '@lib/cards/arts/bt';
+import * as cc from '@lib/cards/arts/cc';
+import * as cp from '@lib/cards/arts/cp';
+import * as cpu from '@lib/cards/arts/cpu';
+import * as crp from '@lib/cards/arts/crp';
+import * as ct from '@lib/cards/arts/ct';
+import * as cv from '@lib/cards/arts/cv';
+import * as dm from '@lib/cards/arts/dm';
+import * as dp from '@lib/cards/arts/dp';
+import * as eg from '@lib/cards/arts/eg';
+import * as en from '@lib/cards/arts/en';
+import * as ep from '@lib/cards/arts/ep';
+import * as ff from '@lib/cards/arts/ff';
+import * as fir from '@lib/cards/arts/fir';
+import * as fk from '@lib/cards/arts/fk';
+import * as fm from '@lib/cards/arts/fm';
+import * as fy from '@lib/cards/arts/fy';
+import * as gb from '@lib/cards/arts/gb';
+import * as gif from '@lib/cards/arts/gif';
+import * as gm from '@lib/cards/arts/gm';
+import * as gt from '@lib/cards/arts/gt';
+import * as hp from '@lib/cards/arts/hp';
+import * as hw from '@lib/cards/arts/hw';
+import * as i2c from '@lib/cards/arts/i2c';
+import * as icv from '@lib/cards/arts/icv';
+import * as iir from '@lib/cards/arts/iir';
+import * as imp from '@lib/cards/arts/imp';
+import * as ip from '@lib/cards/arts/ip';
+import * as jjy from '@lib/cards/arts/jjy';
+import * as jjyd from '@lib/cards/arts/jjyd';
+import * as jp from '@lib/cards/arts/jp';
+import * as jv from '@lib/cards/arts/jv';
+import * as kf from '@lib/cards/arts/kf';
+import * as km from '@lib/cards/arts/km';
+import * as lap from '@lib/cards/arts/lap';
+import * as lg from '@lib/cards/arts/lg';
+import * as ln from '@lib/cards/arts/ln';
+import * as ls from '@lib/cards/arts/ls';
+import * as mb from '@lib/cards/arts/mb';
+import * as mn from '@lib/cards/arts/mn';
+import * as mp3 from '@lib/cards/arts/mp3';
+import * as mxd from '@lib/cards/arts/mxd';
+import * as nm from '@lib/cards/arts/nm';
+import * as nz from '@lib/cards/arts/nz';
+import * as og from '@lib/cards/arts/og';
+import * as os from '@lib/cards/arts/os';
+import * as ovs from '@lib/cards/arts/ovs';
+import * as pa from '@lib/cards/arts/pa';
+import * as pc from '@lib/cards/arts/pc';
+import * as pcl from '@lib/cards/arts/pcl';
+import * as pcm from '@lib/cards/arts/pcm';
+import * as pid from '@lib/cards/arts/pid';
+import * as pm from '@lib/cards/arts/pm';
+import * as pn from '@lib/cards/arts/pn';
+import * as png from '@lib/cards/arts/png';
+import * as prl from '@lib/cards/arts/prl';
+import * as pz from '@lib/cards/arts/pz';
+import * as rl from '@lib/cards/arts/rl';
+import * as rr from '@lib/cards/arts/rr';
+import * as rs from '@lib/cards/arts/rs';
+import * as rt from '@lib/cards/arts/rt';
+import * as rv from '@lib/cards/arts/rv';
+import * as rx from '@lib/cards/arts/rx';
+import * as rz from '@lib/cards/arts/rz';
+import * as sa from '@lib/cards/arts/sa';
+import * as se from '@lib/cards/arts/se';
+import * as sf from '@lib/cards/arts/sf';
+import * as sh from '@lib/cards/arts/sh';
+import * as shp from '@lib/cards/arts/shp';
+import * as sm from '@lib/cards/arts/sm';
+import * as smp from '@lib/cards/arts/smp';
+import * as so from '@lib/cards/arts/so';
+import * as sp from '@lib/cards/arts/sp';
+import * as spi from '@lib/cards/arts/spi';
+import * as sq from '@lib/cards/arts/sq';
+import * as ss from '@lib/cards/arts/ss';
+import * as st from '@lib/cards/arts/st';
+import * as sun from '@lib/cards/arts/sun';
+import * as svg from '@lib/cards/arts/svg';
+import * as td from '@lib/cards/arts/td';
+import * as tf from '@lib/cards/arts/tf';
+import * as th from '@lib/cards/arts/th';
+import * as tm from '@lib/cards/arts/tm';
+import * as tp from '@lib/cards/arts/tp';
+import * as tu from '@lib/cards/arts/tu';
+import * as vn from '@lib/cards/arts/vn';
+import * as vv from '@lib/cards/arts/vv';
+import * as wb from '@lib/cards/arts/wb';
+import * as wd from '@lib/cards/arts/wd';
+import * as wh from '@lib/cards/arts/wh';
+import * as wv from '@lib/cards/arts/wv';
+import * as xo from '@lib/cards/arts/xo';
+import * as zt from '@lib/cards/arts/zt';
+import type { Art, ArtModule } from '@lib/cards/draw';
+import * as dc from '../tools/dictionary/card-dc';
+import * as hl from '../tools/halo/card-hl';
+import * as qr from '../tools/qr-code/card-qr';
+import * as rb from '../tools/red-black-tree/card-rb';
+
+const ARTS = {
+  sq,
+  rr,
+  pid,
+  ip,
+  kf,
+  bq,
+  iir,
+  jjy,
+  jjyd,
+  qr,
+  fir,
+  pz,
+  zt,
+  cc,
+  os,
+  sp,
+  fm,
+  fy,
+  dp,
+  nz,
+  gt,
+  eg,
+  pn,
+  pa,
+  vn,
+  tp,
+  pc,
+  jp,
+  icv,
+  dm,
+  rz,
+  png,
+  rs,
+  rt,
+  crp,
+  sh,
+  gif,
+  so,
+  gm,
+  hw,
+  ls,
+  hp,
+  bt,
+  dc,
+  rb,
+  ep,
+  rx,
+  og,
+  en,
+  ln,
+  hl,
+  fk,
+  se,
+  mn,
+  td,
+  jv,
+  st,
+  svg,
+  tu,
+  wv,
+  lap,
+  smp,
+  ovs,
+  pcm,
+  adp,
+  sa,
+  shp,
+  vv,
+  sun,
+  imp,
+  mp3,
+  wd,
+  cv,
+  tm,
+  mb,
+  bf,
+  rv,
+  th,
+  ff,
+  mxd,
+  i2c,
+  lg,
+  sm,
+  km,
+  rl,
+  cpu,
+  xo,
+  ct,
+  spi,
+  sf,
+  gb,
+  wh,
+  cp,
+  pcl,
+  prl,
+  wb,
+  nm,
+  pm,
+  aa,
+  tf,
+  ss,
+} satisfies Record<string, ArtModule>;
+
+/** 図柄のキー（data/tools.ts の ic） */
+export type ArtKey = keyof typeof ARTS;
+const entries = Object.entries(ARTS) as [string, ArtModule][];
+/** キーを文字列で引くとき用。ビルド時にキーを確かめるときは ArtKey */
+export const ART: Record<string, Art> = Object.fromEntries(entries.map(([k, m]) => [k, m.art]));
+/** 図柄の 1 周 [s]（各図柄の loop） */
+export const LOOP: Record<string, number> = Object.fromEntries(entries.map(([k, m]) => [k, m.loop]));
+
+/** 止まっているときの図柄（ビルド時に HTML へ出す） */
+export const artAt = (key: ArtKey): string => ARTS[key].art(0);

@@ -1,13 +1,21 @@
 /**
  * カードの図柄: マウスを乗せている間（タッチでは指が触れている間）だけ、図柄の時刻を進めて描き直す。
  * 離すと時刻を逆に戻して止まっている絵へ帰る。1 周より長く動かしたときは、1 周で割った余りの分だけ戻す。
- * 図柄の式（lib/cards/card-art.ts）は、初めて乗せたときに読み込む。動きを減らす設定では動かさない
+ * 図柄の式（lib/cards/arts/<キー>.ts と tools/<id>/card-<キー>.ts）は、その図柄に初めて乗せたときに読み込む。
+ * 動きを減らす設定では動かさない
  */
+import type { ArtModule } from '@lib/cards/draw';
 import { perfNow } from '@lib/num/clock';
 import { $$ } from '@lib/ui/dom';
 import { RM } from '@lib/ui/motion';
 
-type Arts = typeof import('@lib/cards/card-art');
+/** 図柄のキー（data-art）から、その図柄のファイルを読み込む関数。キーはファイル名から取る */
+const LOAD: Record<string, () => Promise<ArtModule>> = Object.fromEntries(
+  Object.entries(import.meta.glob<ArtModule>(['@lib/cards/arts/*.ts', '../tools/*/card-*.ts'])).map(([p, f]) => [
+    p.replace(/^.*\/(card-)?|\.ts$/g, ''),
+    f,
+  ]),
+);
 
 /** 戻すのにかける最長の時間 [s]。それより短く動かしたときは同じ速さで戻す */
 const BACK = 0.6;
@@ -19,9 +27,10 @@ interface Live {
   back: number;
 }
 
-let arts: Promise<Arts> | undefined;
+/** 読み込み始めた図柄 */
+const loading = new Map<string, Promise<void>>();
 /** 読み込み終えた図柄の式 */
-let lib: Arts | undefined;
+const arts = new Map<string, ArtModule>();
 const live = new Map<SVGSVGElement, Live>();
 /** ビルド時に出した、止まっているときの図柄 */
 const still = new Map<SVGSVGElement, string>();
@@ -37,24 +46,38 @@ function timeOf(m: Live, now: number): number | null {
   return m.t1 * (1 - p * p * (3 - 2 * p));
 }
 
-function step(now: number, A: Arts['ART']): void {
+function step(now: number): void {
   tick = perfNow();
   for (const [svg, m] of live) {
-    const t = timeOf(m, now);
+    const t = timeOf(m, now),
+      key = svg.dataset.art ?? '';
     if (t === null) {
       live.delete(svg);
       svg.innerHTML = still.get(svg) ?? svg.innerHTML;
-    } else svg.innerHTML = A[svg.dataset.art ?? '']?.(t) ?? '';
+    } else if (arts.has(key) || !LOAD[key]) svg.innerHTML = arts.get(key)?.art(t) ?? '';
+    /* 読み込み中の図柄は、届くまで止まっている絵のまま */
   }
-  raf = live.size ? requestAnimationFrame((n) => step(n, A)) : 0;
+  raf = live.size ? requestAnimationFrame(step) : 0;
 }
 
 /** 描画を予約する。予約したまま描画が届かなくなっていたら（画面が隠れた間に落ちたなど）予約し直す */
-function kick(A: Arts['ART']): void {
+function kick(): void {
   if (!live.size || (raf && perfNow() - tick < 250)) return;
   if (raf) cancelAnimationFrame(raf);
   tick = perfNow();
-  raf = requestAnimationFrame((n) => step(n, A));
+  raf = requestAnimationFrame(step);
+}
+
+/** 図柄のファイルを読み込む（同じ図柄は 1 回だけ） */
+function load(key: string): Promise<void> {
+  let p = loading.get(key);
+  if (!p) {
+    p = (LOAD[key]?.() ?? Promise.resolve(undefined)).then((a) => {
+      if (a) arts.set(key, a);
+    });
+    loading.set(key, p);
+  }
+  return p;
 }
 
 export function play(svg: SVGSVGElement): void {
@@ -64,11 +87,7 @@ export function play(svg: SVGSVGElement): void {
     now = perfNow();
   /* 戻している途中なら、その時刻から進め直す */
   live.set(svg, { at: now, t1: m ? (timeOf(m, now) ?? 0) : 0, back: 0 });
-  arts ??= import('@lib/cards/card-art');
-  void arts.then((a) => {
-    lib = a;
-    kick(a.ART);
-  });
+  void load(svg.dataset.art ?? '').then(kick);
 }
 
 function stop(svg: SVGSVGElement): void {
@@ -77,7 +96,7 @@ function stop(svg: SVGSVGElement): void {
   const now = perfNow(),
     t = timeOf(m, now) ?? 0,
     /* t と t + 1 周は同じ絵なので、余りへ移しても見た目は変わらない */
-    loop = lib?.LOOP[svg.dataset.art ?? ''],
+    loop = arts.get(svg.dataset.art ?? '')?.loop,
     t1 = loop ? t % loop : t;
   if (t1 > 0) live.set(svg, { at: now, t1, back: Math.min(BACK, t1) });
   else {

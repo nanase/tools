@@ -1,10 +1,23 @@
 import { describe, expect, it } from 'vitest';
+import { ART, type ArtKey, artAt, LOOP } from '../../src/data/card-art';
 import { TOOLS } from '../../src/data/tools';
-import { ART, type ArtKey, artAt, LOOP } from '../../src/lib/cards/card-art';
+import type { ArtModule } from '../../src/lib/cards/draw';
 
 describe('カードの図柄', () => {
   it('どのツールにも図柄がある', () => {
     for (const t of TOOLS) expect(artAt(t.ic), t.id).not.toBe('');
+  });
+
+  it('ブラウザが読む図柄のファイルは、索引の図柄と同じ', async () => {
+    /* scripts/card-motion.ts と同じく、ファイル名を図柄のキーにする */
+    const files = import.meta.glob<ArtModule>(['../../src/lib/cards/arts/*.ts', '../../src/tools/*/card-*.ts']);
+    const keyOf = (p: string): string => p.replace(/^.*\/(card-)?|\.ts$/g, '');
+    expect(Object.keys(files).map(keyOf).sort()).toEqual(Object.keys(ART).sort());
+    for (const [p, load] of Object.entries(files)) {
+      const m = await load();
+      expect(m.art, p).toBe(ART[keyOf(p)]);
+      expect(m.loop, p).toBe(LOOP[keyOf(p)]);
+    }
   });
 
   it('動かしても数値が壊れない', () => {
@@ -13,7 +26,7 @@ describe('カードの図柄', () => {
   });
 
   it('1 周進めると同じ絵に戻る', () => {
-    /* JJY とノイズは 1 周を短く区切っている（lib/cards/card-art.ts の LOOP） */
+    /* JJY とノイズは 1 周を短く区切っている（lib/cards/arts/jjy.ts・nz.ts の loop） */
     const STEP = new Set(['jjy', 'nz']);
     /* 破線のずらしは、模様 1 つ分ずれても同じ絵 */
     const dash = (s: string): string =>

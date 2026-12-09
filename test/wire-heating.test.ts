@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ART, LOOP } from '../src/lib/cards/card-art';
+import { ART, LOOP } from '../src/data/card-art';
 import { BD, boardMask } from '../src/tools/wire-heating/board';
 import { tOf, uOf } from '../src/tools/wire-heating/fig';
 import { airField, linePlume, pointPlume } from '../src/tools/wire-heating/plume';

@@ -2,7 +2,7 @@
  * lib の計算の固定: air・astro（時刻・座標・章動・出没・探索・太陽・長期の極）・big-o・brdf・colorcode・date-picker-core・eseries・format・
  * imgfmt/crc32・logo・midi（メッセージの解釈と曲線）・midi-file・parse・planet（暦・現象・図・衛星表・見え方）・reverb・smf・tempo。
  * 場面の名前は <モジュール>/<何を見るか>。
- * 対象外: card-art（図柄の描画）・dom・gesture・gl-program・pause・repeat・reset・scope・store・transport（DOM と状態）・
+ * 対象外: cards（図柄の描画）・dom・gesture・gl-program・pause・repeat・reset・scope・store・transport（DOM と状態）・
  * param-core・param-def（入力の定義の固定が見る）・planet/render（WebGL）
  */
 import { readFileSync } from 'node:fs';
