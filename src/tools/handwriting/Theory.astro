@@ -58,7 +58,7 @@ const REFS: readonly Ref[] = [
 <div class="eqs">
   <math display="block" set:html={`${subMi('<mi>s</mi>', 'c')}<mo>=</mo>${w('c')}<mo>·</mo>${x}`} />
 </div>
-<p>正解 <math><mi>y</mi></math> の得点が、ほかの文字の最高点 <math><msub><mi>s</mi><mover><mi>c</mi><mo>^</mo></mover></msub></math> より {MARGIN} 以上高くなければ重みを直します<Cite n={4} />。</p>
+<p>正解 <math set:html={`<mi>y</mi>`} /> の得点が、ほかの文字の最高点 <math set:html={`<msub><mi>s</mi><mover><mi>c</mi><mo>^</mo></mover></msub>`} /> より {MARGIN} 以上高くなければ重みを直します<Cite n={4} />。</p>
 <div class="eqs">
   <math display="block" set:html={`${w('y')}<mo>←</mo>${w('y')}<mo>+</mo>${x}`} />
   <math display="block" set:html={`<msub>${bold('w')}<mover><mi>c</mi><mo>^</mo></mover></msub><mo>←</mo><msub>${bold('w')}<mover><mi>c</mi><mo>^</mo></mover></msub><mo>−</mo>${x}`} />
