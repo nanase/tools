@@ -8,6 +8,7 @@ import type { BodyDesc, PluckMsg, VibSpec } from '@lib/acoustics/guitar/engine';
 import { type Guitar, type Modes, type Pluck, type PluckSpec, pluckOf } from '@lib/acoustics/guitar/model';
 import { fretX, tuningOf } from '@lib/acoustics/guitar/strings';
 import { autoPause } from '@lib/music/auto-pause';
+import { dynamics } from '@lib/music/expression';
 import { NO_PART } from '@lib/music/midi-file-box';
 import { fileBar } from '@lib/music/piece';
 import { PiecePlayer } from '@lib/music/piece-player';
@@ -23,7 +24,7 @@ import { fileNotes, fileRange } from './file';
 import type { Neck } from './neck';
 import { slideNoise } from './noise';
 import { AMP } from './params';
-import { accents, dynamics, finger, type Piece, type PieceData, parts, pieceOf } from './score';
+import { accents, finger, type Piece, type PieceData, parts, pieceOf } from './score';
 
 /** 演奏が読むページの状態と、ほかの部分の操作（client.ts が渡す） */
 export interface PlayCtx {

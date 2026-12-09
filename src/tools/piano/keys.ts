@@ -12,6 +12,7 @@
 
 import type { StringView } from '@lib/acoustics/piano/model';
 import { KEY_HI, KEY_LO, KEYS } from '@lib/acoustics/piano/strings';
+import { keySpan } from '@lib/music/keyboard';
 import { isBlack } from '@lib/music/note';
 import { svgEl } from '@lib/ui/dom';
 import { svgPt } from '@lib/ui/svg-point';
@@ -238,13 +239,8 @@ export const FIG_W = W,
 
 /** 鍵の四角 [x, y, 幅, 高さ]（図の単位） */
 export function keyRect(key: number): [number, number, number, number] {
-  let wi = 0;
-  for (let k = KEY_LO; k < key; k++) if (!isBlack(k)) wi++;
-  const nw = 52,
-    ww = (KX1 - KX0) / nw;
-  if (!isBlack(key)) return [KX0 + wi * ww, KY, ww, WH];
-  const bw = ww * 0.58;
-  return [KX0 + wi * ww - bw / 2, KY, bw, BH];
+  const [x, w] = keySpan(KEY_LO, KEY_HI, key, KX0, KX1);
+  return [x, KY, w, isBlack(key) ? BH : WH];
 }
 
 /** 鍵の中心の横位置（図の単位） */

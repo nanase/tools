@@ -58,6 +58,7 @@ import {
   STEEL,
   tuning,
 } from '../../../src/lib/acoustics/piano/strings';
+import { dynamics } from '../../../src/lib/music/expression';
 import type { FilePart } from '../../../src/lib/music/midi-file';
 import { isBlack, noteName } from '../../../src/lib/music/note';
 import { CC, OFF, ON, type Smf } from '../../../src/lib/music/smf';
@@ -81,7 +82,6 @@ import {
   velOf,
 } from '../../../src/tools/piano/keys';
 import {
-  dynamics,
   eventsFrom,
   type Piece,
   pedalPoints,

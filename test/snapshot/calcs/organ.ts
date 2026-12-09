@@ -7,6 +7,7 @@
  */
 
 import { barStarts } from '../../../src/lib/music/bars';
+import { cents } from '../../../src/lib/music/cents';
 import type { FilePart } from '../../../src/lib/music/midi-file';
 import { isBlack, noteName } from '../../../src/lib/music/note';
 import type { Smf } from '../../../src/lib/music/smf';
@@ -69,7 +70,6 @@ import {
 } from '../../../src/tools/organ/stops';
 import {
   BLOCK,
-  cents,
   FR_MAX,
   FR_MIN,
   measSec,

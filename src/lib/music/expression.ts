@@ -1,6 +1,7 @@
 /**
- * 楽譜から演奏を組み立てる規則のうち、ヴァイオリンとトランペットで共有するもの（DOM に依存しない）:
- * 強弱記号とベロシティ・音量、スラー、テンポの表、楽句の弧、調の中の隣の音
+ * 楽譜から演奏を組み立てる規則のうち、楽器のページで共有するもの（DOM に依存しない）:
+ * 強弱記号とベロシティ・音量、スラー、テンポの表、楽句の弧、調の中の隣の音（ヴァイオリンとトランペット）と、
+ * ベロシティから強さの倍率（ピアノとギター）
  */
 import type { Smf } from './smf';
 
@@ -23,6 +24,21 @@ export function dynOf(v: number): string {
   let best = DYN_VEL[0];
   for (const x of DYN_VEL) if (Math.abs(x[1] - v) < Math.abs(best[1] - v)) best = x;
   return best[0];
+}
+
+/** ベロシティの比を、強さ（ハンマーの速さ・弦を引く量）の比にするときの指数 */
+const DYN_EXP = 1.5;
+
+/**
+ * 曲の強弱: 音符のベロシティを、曲の中央の値に対する比にして、強さの倍率にする。楽譜から付けたベロシティは
+ * 松葉の幅が一律に大きい（LilyPond では pp から mf を超える）ので、比をそのまま使わず DYN_EXP 乗に縮める。
+ * ベロシティのない音符があれば null
+ */
+export function dynamics(notes: readonly { readonly v?: number }[]): Float64Array | null {
+  const vs = notes.map((x) => x.v ?? 0);
+  if (vs.some((v) => v <= 0)) return null;
+  const mid = [...vs].sort((a, b) => a - b)[vs.length >> 1];
+  return Float64Array.from(vs, (v) => (v / mid) ** DYN_EXP);
 }
 
 /** スラーを付ける: すき間のない音を同じ拍の中でだけつなぐ（ひとつながりが 2 音以上のときだけ） */

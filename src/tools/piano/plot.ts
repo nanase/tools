@@ -4,57 +4,51 @@
  */
 
 import { C, cabs } from '@lib/num/complex';
-import { ampDb } from '@lib/num/db';
 
 export { OH, specPlot, wavePlot } from '@lib/acoustics/plot';
 
 import { admittance, type Board, pressure } from '@lib/acoustics/piano/soundboard';
-import { fmt, minus } from '@lib/num/format';
+import { type Mag, RESP_H, type ResponseCurves, ResponsePlot } from '@lib/acoustics/response-plot';
+import { fmt } from '@lib/num/format';
 import { niceStep } from '@lib/plot/axis';
-import { logGridSvg } from '@lib/plot/log-grid';
 import { DV, SW } from '@lib/ui/scope';
 
 /* ---------- 響板の応答: 20 Hz – 10 kHz、10 × 6 div ---------- */
-export const BH = 6 * DV;
-const F0 = 20,
-  F1 = 10000;
-const LX = (f: number): number => (Math.log10(f / F0) / Math.log10(F1 / F0)) * SW;
-export const fAtX = (x: number): number => F0 * (F1 / F0) ** (x / SW);
-/** 縦軸の上端 [dB] と 1 div あたり [dB]: CH1 アドミタンス（dB re 1 s/kg）、CH2 音圧（dB re 1 Pa/N） */
+export const BH = RESP_H;
+/** 縦軸の上端 [dB]: CH1 アドミタンス（dB re 1 s/kg）、CH2 音圧（dB re 1 Pa/N） */
 export const Y1_TOP = -40,
   Y2_TOP = 0;
-const DB_DIV = 10;
+const R = new ResponsePlot({
+  f0: 20,
+  f1: 10000,
+  y1Top: Y1_TOP,
+  y2Top: Y2_TOP,
+  n: 500,
+  ticks: [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000],
+});
+/** 駒のアドミタンスと、1 m 先の音圧 ÷ 力の大きさ */
+const yOf =
+  (b: Board): Mag =>
+  (f) =>
+    cabs(admittance(b, C.cx(2 * Math.PI * f)));
+const pOf =
+  (b: Board): Mag =>
+  (f) =>
+    cabs(pressure(b, f));
 
 /** 目盛り（ビルド時に使う） */
 export function boardGrid(): string {
-  return logGridSvg(F0, F1, BH, LX);
+  return R.grid();
 }
 
-const yDb = (db: number, top: number) => Math.max(-6, Math.min(BH + 6, ((top - db) / DB_DIV) * DV));
-
 /** 駒のアドミタンスと音圧の周波数特性。fs は印を付ける部分音の周波数 */
-export function boardPlot(b: Board, fs: readonly number[]): { y: string; p: string; partials: string; axes: string } {
-  let y = '',
-    p = '';
-  const n = 500;
-  for (let i = 0; i <= n; i++) {
-    const x = (i / n) * SW,
-      f = fAtX(x),
-      ya = cabs(admittance(b, C.cx(2 * Math.PI * f))),
-      pa = cabs(pressure(b, f));
-    y += `${i ? 'L' : 'M'}${x.toFixed(1)} ${yDb(ampDb(ya), Y1_TOP).toFixed(1)}`;
-    p += `${i ? 'L' : 'M'}${x.toFixed(1)} ${yDb(ampDb(pa), Y2_TOP).toFixed(1)}`;
-  }
-  let partials = '';
-  for (const f of fs) if (f > F0 && f < F1) partials += `M${LX(f).toFixed(1)} ${BH}v-7`;
-  let axes = '';
-  for (const f of [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000])
-    axes += `<text x="${LX(f).toFixed(1)}" y="${BH + 17}" text-anchor="middle">${fmt(f, 'Hz', 3).replace(' ', '')}</text>`;
-  for (let j = 0; j <= 6; j += 2) {
-    axes += `<text x="-8" y="${j * DV + 4}" text-anchor="end">${minus(String(Y1_TOP - j * DB_DIV))}</text>`;
-    axes += `<text class="r2" x="${SW + 8}" y="${j * DV + 4}">${minus(String(Y2_TOP - j * DB_DIV))}</text>`;
-  }
-  return { y, p, partials: `<path class="mkp" d="${partials}"/>`, axes };
+export function boardPlot(b: Board, fs: readonly number[]): ResponseCurves {
+  return R.plot(yOf(b), pOf(b), fs);
+}
+
+/** 横位置 x のカーソルの縦線と読み */
+export function boardRead(b: Board, x: number): { d: string; text: string } {
+  return R.read(x, yOf(b), pOf(b));
 }
 
 /** ハンマーの力の波形（弦 1 本ぶん）。dt は 1 点の時間 [s] */

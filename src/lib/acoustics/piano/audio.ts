@@ -5,6 +5,8 @@
  */
 
 import { makeContext, WorkletHost } from '@lib/audio/context';
+import { IdleSuspend } from '@lib/audio/idle-suspend';
+import { MasterOut } from '@lib/audio/master-out';
 import type { ReverbSpec } from '@lib/audio/reverb';
 import { handheld } from '@lib/ui/device';
 import type { BoardDesc } from './engine';
@@ -33,15 +35,15 @@ export class PianoAudio {
     make: newContext,
     wake: true,
     build: (ac) => this.build(ac),
-    resumed: () => this.keep(),
+    resumed: () => this.idle.keep(),
   });
   private node: AudioWorkletNode | null = null;
-  private master: GainNode | null = null;
+  private out: MasterOut | null = null;
   private board: BoardDesc | null = null;
   private room: ReverbSpec | null = null;
   private spec: PianoSpec | null = null;
   private db = -30;
-  private idle: ReturnType<typeof setTimeout> | undefined;
+  private readonly idle = new IdleSuspend({ ac: () => this.ac, busy: () => false, ms: IDLE_MS });
   /** AudioContext が止まったときに呼ぶ（ブラウザや OS が止めたとき。鳴らしていない間に止めたときも） */
   onLost: (() => void) | null = null;
   private synth: Worker | null = null;
@@ -78,19 +80,10 @@ export class PianoAudio {
 
   /** ワークレットを読み込んだあとに、音の経路を作る */
   private build(ac: AudioContext): boolean {
-    const node = new AudioWorkletNode(ac, 'piano-model', { numberOfInputs: 0, outputChannelCount: [2] }),
-      master = ac.createGain(),
-      /* フルスケールを超えそうなときだけ働く安全のためのリミッタ（ff の和音で割れないように） */
-      lim = ac.createDynamicsCompressor();
-    lim.threshold.value = -3;
-    lim.knee.value = 0;
-    lim.ratio.value = 20;
-    lim.attack.value = 0.002;
-    lim.release.value = 0.15;
-    master.gain.value = 10 ** (this.db / 20);
-    node.connect(master).connect(lim).connect(ac.destination);
+    const node = new AudioWorkletNode(ac, 'piano-model', { numberOfInputs: 0, outputChannelCount: [2] });
+    /* 音量とリミッタ（ff の和音で割れないように） */
+    this.out = new MasterOut(ac, node, this.db);
     this.node = node;
-    this.master = master;
     ac.addEventListener('statechange', () => {
       if (ac.state !== 'running') this.onLost?.();
     });
@@ -121,12 +114,6 @@ export class PianoAudio {
     if (this.spec) this.setSpec(this.spec);
   }
 
-  /** しばらく鳴らさなければ止める */
-  private keep(): void {
-    clearTimeout(this.idle);
-    this.idle = setTimeout(() => void this.ac?.suspend(), IDLE_MS);
-  }
-
   private post(m: PnMsg, tr?: Transferable[]): void {
     this.node?.port.postMessage(m, tr ?? []);
   }
@@ -154,7 +141,7 @@ export class PianoAudio {
    * ダンパーが上がっているか。弦の振動の表示に使う成分を返す
    */
   strike(key: number, v: number, soft: boolean, thump: number, free: Uint8Array, at = 0): Promise<StringView> {
-    this.keep();
+    this.idle.keep();
     const id = ++this.seq,
       m: Extract<SynthIn, { type: 'strike' }> = { type: 'strike', id, key, v, soft, thump, free, at, gen: this.gen };
     if (this.synth) {
@@ -203,7 +190,6 @@ export class PianoAudio {
 
   vol(db: number): void {
     this.db = db;
-    const { ac, master } = this;
-    if (ac && master) master.gain.setTargetAtTime(10 ** (db / 20), ac.currentTime, 0.01);
+    this.out?.vol(db);
   }
 }

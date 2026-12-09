@@ -56,6 +56,7 @@ import {
   WRAP_FILL,
 } from '../../../src/lib/acoustics/guitar/strings';
 import { panGains } from '../../../src/lib/acoustics/pan';
+import { dynamics } from '../../../src/lib/music/expression';
 import type { FilePart } from '../../../src/lib/music/midi-file';
 import { noteHz, noteName } from '../../../src/lib/music/note';
 import { C, cabs } from '../../../src/lib/num/complex';
@@ -78,17 +79,7 @@ import {
 } from '../../../src/tools/guitar/chords';
 import { fileNotes, fileRange } from '../../../src/tools/guitar/file';
 import { type SlideSpec, slideNoise } from '../../../src/tools/guitar/noise';
-import {
-  accents,
-  dynamics,
-  finger,
-  midiOf,
-  type Note,
-  type Placed,
-  parts,
-  pieceOf,
-  seq,
-} from '../../../src/tools/guitar/score';
+import { accents, finger, midiOf, type Note, type Placed, parts, pieceOf, seq } from '../../../src/tools/guitar/score';
 import type { Scenes } from '../support';
 
 const scenes: Scenes = {};

@@ -6,7 +6,6 @@ import { barStarts } from '../src/lib/music/bars';
 import { parse } from '../src/lib/num/parse';
 import { ripRadius, ripTime } from '../src/tools/piano/keys';
 import {
-  dynamics,
   eventsFrom,
   PIECES,
   type PlayEv,
@@ -30,16 +29,6 @@ describe('曲のベロシティとペダル', () => {
     ]);
     expect(k[3]).toBeGreaterThan(k[1]);
     expect(k[0]).toBeGreaterThan(k[2]);
-  });
-  it('楽譜のベロシティは、曲の中央の値を 1 として、比を縮めた倍率にする。ベロシティのない曲は null', () => {
-    const n = (v?: number) => ({ t: 0, d: 1, n: 60, h: 0, ...(v === undefined ? {} : { v }) });
-    expect(dynamics([n(), n()])).toBeNull();
-    const k = dynamics([n(62), n(62), n(62), n(95), n(123)]) as Float64Array;
-    expect(k[0]).toBe(1);
-    expect(k[3]).toBeGreaterThan(1.5);
-    expect(k[4]).toBeGreaterThan(k[3]);
-    /* pp（62）と f（95）の打鍵の速さの比は、強弱の目安（0.8 と 4 m/s）の 5 倍より小さい */
-    expect(k[3]).toBeLessThan(2.5);
   });
   it('ジムノペディにはすべての音にベロシティがあり、自動の打鍵の速さは旋律の f で大きく、範囲に収まる', async () => {
     for (const p of PIECES) {
