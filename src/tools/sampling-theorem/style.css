@@ -10,7 +10,7 @@
 
 /* 枠の並び: PC は左に波形とスペクトル、右に設定と試聴。右の列は図を見ながら操作できるよう画面に留める */
 .smp-main{display:contents}
-@media (min-width:1000px){
+@media (--pc){
   .smp-main{display:grid;gap:26px 16px;grid-template-columns:minmax(0,1.9fr) minmax(320px,1fr);align-items:start}
   .smp-side{position:sticky;top:calc(var(--rail-h) + 10px)}
 }
@@ -21,7 +21,7 @@
 .smp-hw{height:260px}
 .smp-hs{height:250px;cursor:ew-resize;touch-action:pan-y}
 .smp-hs:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
-@media (max-width:620px){.smp-hw{height:230px}.smp-hs{height:230px}}
+@media (--max-620){.smp-hw{height:230px}.smp-hs{height:230px}}
 .smp-lg{justify-content:flex-start;margin:6px 2px;font-family:var(--sans)}
 .smp-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ink)}
 #smp .smp-sw-g{background:var(--smp-cp)}

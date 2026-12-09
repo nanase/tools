@@ -8,7 +8,7 @@
 .so-row .prow{--sw:0px}
 .so-row .c-sym{display:none}
 .a-fig{scroll-margin-top:calc(var(--rail-h) + 20px)}
-@media (min-width:1000px){
+@media (--pc){
   #so{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
   .a-fig,.a-thy{grid-column:1/-1}
   #so[data-mode="list"]{grid-template-columns:minmax(0,.78fr) minmax(0,1fr)}
@@ -29,7 +29,7 @@
 .a-fig .tp-st{font-family:var(--sans)}
 .led.so-ok{background:var(--so-ok);box-shadow:0 0 5px var(--so-ok)}
 @media (min-width:721px){.a-fig>.ph>h2{max-width:calc(100% - 215px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
-@media (max-width:720px){
+@media (--max-720){
   .a-fig{padding-top:24px}
   .a-fig>.ph>.pha{position:static;transform:none;width:100%;margin:0 0 8px;padding:0;background:none;justify-content:flex-end}
 }
@@ -46,14 +46,14 @@
 .so-sw.au{background:var(--screen-ink)}
 .so-axis{margin-left:auto}
 .so-axis button{font-family:var(--sans)}
-@media (max-width:720px){.so-axis{margin-left:0}}
+@media (--max-720){.so-axis{margin-left:0}}
 
 /* 図 */
 .so-scr{padding:0;overflow:hidden}
 .so-scr canvas{display:block;width:100%;touch-action:pan-y}
 #so-main{height:340px}
 #so[data-mode="list"] #so-main{height:300px}
-@media (max-width:620px){#so-main,#so[data-mode="list"] #so-main{height:230px}}
+@media (--max-620){#so-main,#so[data-mode="list"] #so-main{height:230px}}
 #so-aux{height:64px;border-top:1px solid var(--line)}
 .so-drawing #so-main{cursor:crosshair;touch-action:none}
 .a-fig .tp{margin-top:10px}
@@ -61,7 +61,7 @@
 
 /* 比較 */
 .so-race{display:grid;gap:8px;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr))}
-@media (max-width:620px){.so-race{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (--max-620){.so-race{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .so-cell{display:block;width:100%;min-width:0;padding:0;border:1px solid var(--line);border-radius:var(--r);background:var(--screen);color:var(--ink);text-align:left;cursor:pointer;overflow:hidden}
 .so-cell:hover{border-color:var(--line-2)}
 .so-cell[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
@@ -77,7 +77,7 @@
 .so-grp:last-child{border-bottom:0}
 .so-grp>h3{margin:0;font-size:12.5px;font-weight:700;line-height:28px;color:var(--ink-2)}
 .so-grp .chip{font-family:var(--sans)}
-@media (max-width:480px){.so-grp{grid-template-columns:minmax(0,1fr)}.so-grp>h3{line-height:1.4}}
+@media (--max-480){.so-grp{grid-template-columns:minmax(0,1fr)}.so-grp>h3{line-height:1.4}}
 
 /* データ: 形の見える選択肢 */
 .a-data .prst{font-family:var(--sans)}

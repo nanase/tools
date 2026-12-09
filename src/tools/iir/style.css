@@ -3,7 +3,7 @@
 /* 並び: スマホは 1 列（入力→周波数特性→計算結果→極と零点→時間応答→係数→試聴）、
    PC は上段の左に入力・計算結果・試聴、右に周波数特性・時間応答。極と零点・係数・動作原理は全幅 */
 .a-in{order:1}.a-fr{order:2}.a-out{order:3}.a-pz{order:4}.a-tm{order:5}.a-coef{order:6}.a-snd{order:7}.a-thy{order:8}
-@media (min-width:1000px){
+@media (--pc){
   .tgrid{grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-areas:"ca cb" "pz pz" "coef coef" "thy thy";align-items:start}
   .c-a{grid-area:ca}.c-b{grid-area:cb}.a-pz{grid-area:pz}.a-coef{grid-area:coef}.a-thy{grid-area:thy}
 }
@@ -18,7 +18,7 @@
 /* 周波数特性の表示の設定: 記号の列（A_min が入る幅） */
 .a-fr .prow{--sw:2rem}
 
-@media (max-width:479px){.presp button{padding:0 6px}}
+@media (--max-479){.presp button{padding:0 6px}}
 
 /* 計算結果 */
 .m-sub{display:block;margin-top:2px;font:500 12px/1.5 var(--mono);color:var(--ink-3)}
@@ -55,7 +55,7 @@
 
 /* 極と零点: s 平面と z 平面を並べる（狭い枠では縦に） */
 .pzw{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-@media (max-width:559px){.pzw{grid-template-columns:minmax(0,1fr)}}
+@media (--max-559){.pzw{grid-template-columns:minmax(0,1fr)}}
 .pzf{margin:0 auto;min-width:0;width:100%;max-width:440px}
 .pzf figcaption{margin:0 0 6px;font:500 12px/1.3 var(--mono);color:var(--ink-2)}
 .pm{fill:none;stroke-width:1.8;stroke-linecap:round}

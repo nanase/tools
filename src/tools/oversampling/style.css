@@ -8,7 +8,7 @@
 
 /* 枠の並び: PC は左に図、右に設定と試聴。右の列は図を見ながら操作できるよう画面に留める */
 .os-main{display:contents}
-@media (min-width:1000px){
+@media (--pc){
   .os-main{display:grid;gap:26px 16px;grid-template-columns:minmax(0,1.9fr) minmax(320px,1fr);align-items:start}
   .os-side{position:sticky;top:calc(var(--rail-h) + 10px)}
 }
@@ -19,7 +19,7 @@
 .os-hs{height:440px;cursor:ew-resize;touch-action:pan-y}
 .os-hs:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .os-hw{height:260px}
-@media (max-width:620px){.os-hs{height:400px}.os-hw{height:230px}}
+@media (--max-620){.os-hs{height:400px}.os-hw{height:230px}}
 .os-lg{justify-content:flex-start;margin:6px 2px;font-family:var(--sans)}
 #os .sw.os-g{background:var(--os-g)}
 #os .sw.os-a{background:var(--os-a)}

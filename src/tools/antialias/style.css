@@ -1,12 +1,12 @@
 /* アンチエイリアスのページ。並びはテクスチャのフィルタと同じ。映像は暗い地の図で、上に重ねる部品もテーマに依らない暗い地にする */
-@media (min-width:900px){
+@media (--min-900){
   #aa{grid-template-columns:minmax(0,3fr) minmax(0,2fr);align-items:start}
   #aa>*{grid-column:1/-1}
   #aa>.a-set{grid-column:1;grid-row:2}
   #aa>.a-out{grid-column:2;grid-row:2}
 }
 /* 広い画面では映像を左に、設定と計算結果を右の列に置き、映像を見ながら手法を替えられるようにする */
-@media (min-width:1100px){
+@media (--min-1100){
   #aa{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
   #aa>.a-fl{grid-column:1;grid-row:1/span 2}
   #aa>.a-set{grid-column:2;grid-row:1}
@@ -29,9 +29,9 @@
 /* 拡大鏡: 映像の左下に重ねる。黄色の枠が映像の中の拡大している所 */
 .aa-lpw{position:absolute;left:8px;bottom:8px;width:34%;padding:4px;border-radius:4px;background:rgb(0 0 0 / .7);pointer-events:none}
 .aa-lpw canvas{width:100%;aspect-ratio:4/3}
-@media (max-width:560px){.aa-lpw{width:50%}}
+@media (--max-560){.aa-lpw{width:50%}}
 .aa-hint{position:absolute;right:8px;bottom:8px;padding:2px 8px;border-radius:3px;background:rgb(0 0 0 / .6);color:#f2f2ee;font:500 13px/1.6 var(--sans);pointer-events:none}
-@media (max-width:560px){.aa-hint{display:none}}
+@media (--max-560){.aa-hint{display:none}}
 
 /* 工程のボタン。初めの「映像」は工程ではないので番号の代わりに ▶ を白抜きで */
 .aa-steps{margin:8px 0 0}
@@ -58,5 +58,5 @@
 .aa-stage.fs-on .aa-view{flex:1;min-height:0;aspect-ratio:auto}
 .aa-stage.fs-on .fs-pop .aa-aux{flex-wrap:wrap}
 .aa-stage.fs-on .fs-pop{top:84px;max-height:calc(100% - 92px)}
-@media (max-width:559px),(max-aspect-ratio:4/5){.aa-stage.fs-on .fs-pop{top:auto}}
+@media (--max-559),(max-aspect-ratio:4/5){.aa-stage.fs-on .fs-pop{top:auto}}
 .a-set .prow,.fs-pop .prow{--sw:0px}

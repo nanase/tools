@@ -7,7 +7,7 @@
 .lg-a-ckt{grid-area:ckt}.lg-a-tt{grid-area:tt}.lg-a-tc{grid-area:tc}.lg-a-use{grid-area:use}.lg-a-how{grid-area:how}
 .lg-grid>.a-thy{grid-area:thy}
 .lg-ttw{max-height:360px;overflow:auto;background:var(--lg-tbg);border:1px solid var(--line);border-radius:3px}
-@media (min-width:1000px){
+@media (--pc){
   .lg-grid{grid-template-columns:minmax(0,2.3fr) minmax(250px,1fr);grid-template-areas:"ckt tt" "tc use" "how how" "thy thy";align-items:start}
   .lg-a-tt{align-self:stretch;display:flex;flex-direction:column}
   .lg-a-tt.shut{align-self:start}

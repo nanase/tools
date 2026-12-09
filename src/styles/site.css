@@ -131,7 +131,7 @@ sub{font-size:.7em;line-height:0}
 /* スマホでは上部バーの下を埋め、左にカテゴリ・右にツールの行。PC では右に寄せた枠で、右はツールの図柄を 3 列に並べる */
 .menu{position:fixed;top:var(--rail-h);left:0;right:0;bottom:0;z-index:26;display:flex;flex-direction:column;overscroll-behavior:contain;background:var(--surface);border-bottom:1px solid var(--line)}
 .menu:focus{outline:none}
-@media (min-width:720px){.menu{bottom:auto;left:auto;right:max(16px,calc((100vw - 1180px) / 2 + 16px));width:min(780px,calc(100vw - 32px));max-height:calc(100dvh - var(--rail-h) - 24px);border:1px solid var(--line);border-top:0;border-radius:0 0 8px 8px;box-shadow:0 14px 36px rgb(0 0 0 / .22);overflow:hidden}}
+@media (--min-720){.menu{bottom:auto;left:auto;right:max(16px,calc((100vw - 1180px) / 2 + 16px));width:min(780px,calc(100vw - 32px));max-height:calc(100dvh - var(--rail-h) - 24px);border:1px solid var(--line);border-top:0;border-radius:0 0 8px 8px;box-shadow:0 14px 36px rgb(0 0 0 / .22);overflow:hidden}}
 .menu-q{display:flex;align-items:center;gap:8px;padding:10px 16px;background:var(--surface);border-bottom:1px solid var(--line);color:var(--ink-3)}
 .menu-q input{flex:1;min-width:0;height:36px;border:0;background:none;color:var(--ink);font:inherit;font-size:16px;outline:none}
 .menu-q input::placeholder,.qf input::placeholder{color:var(--ink-3)}
@@ -139,7 +139,7 @@ sub{font-size:.7em;line-height:0}
 .menu-kbd{font:500 11px/1 var(--mono);color:var(--ink-3);border:1px solid var(--line);border-radius:3px;padding:4px 6px;white-space:nowrap}
 @media (max-width:719.98px),(hover:none){.menu-kbd{display:none}}
 .menu-body{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:128px minmax(0,1fr)}
-@media (min-width:720px){.menu-body{flex-basis:486px;grid-template-columns:200px minmax(0,1fr)}}
+@media (--min-720){.menu-body{flex-basis:486px;grid-template-columns:200px minmax(0,1fr)}}
 .menu-cats{display:flex;flex-direction:column;gap:2px;padding:8px 6px;border-right:1px solid var(--line);overflow:auto;overscroll-behavior:contain}
 .menu-cat{display:flex;align-items:center;gap:6px;flex:none;min-height:44px;padding:4px 8px;border:0;border-radius:4px;background:none;color:var(--ink);font:inherit;font-size:13px;line-height:1.25;text-align:left;cursor:pointer}
 .menu-cat:hover{background:var(--inset)}
@@ -150,9 +150,9 @@ sub{font-size:.7em;line-height:0}
 /* 絞り込み中は全カテゴリから出すので、選んだ印は消す */
 .menu.filtering .menu-cat[aria-selected="true"]{background:none;color:var(--ink)}
 .menu.filtering .menu-cat[aria-selected="true"]:hover{background:var(--inset)}
-@media (min-width:720px){.menu-cats{padding:10px 8px}.menu-cat{min-height:38px;padding:0 10px;font-size:14px}}
+@media (--min-720){.menu-cats{padding:10px 8px}.menu-cat{min-height:38px;padding:0 10px;font-size:14px}}
 .menu-pane{position:relative;overflow:auto;overscroll-behavior:contain;padding:4px 8px 16px}
-@media (min-width:720px){.menu-pane{padding:4px 16px 16px}}
+@media (--min-720){.menu-pane{padding:4px 16px 16px}}
 .menu-sec h2{display:flex;align-items:baseline;gap:8px;margin:0;padding:10px 0 8px;font-size:12px;font-weight:700;color:var(--ink-3)}
 .menu-sec h2 .menu-n{margin-left:0}
 .menu-sec ul{list-style:none;margin:0;padding:0}
@@ -162,7 +162,7 @@ a.menu-tile[aria-current="page"]{background:var(--inset);font-weight:700;box-sha
 .menu-tn{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;min-width:0}
 .menu-scr{flex:none;display:block;width:80px;aspect-ratio:5/2;border:1px solid var(--line);border-radius:3px;
   background-color:var(--screen);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:14px 14px;background-position:center}
-@media (min-width:720px){
+@media (--min-720){
   .menu-sec ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
   .menu-tile{flex-direction:column;align-items:stretch;gap:7px;min-height:0;padding:8px;border:1px solid var(--line);border-radius:6px;font-size:13.5px}
   a.menu-tile:hover{background:none;border-color:var(--ink-3)}
@@ -209,7 +209,7 @@ a.aux{color:var(--ink-2)}
 .views button:hover{color:var(--ink)}
 .views button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
 .views button:focus-visible{outline-offset:-2px}
-@media (max-width:559px){.qf{flex:1}}
+@media (--max-559){.qf{flex:1}}
 .shelf-h{display:flex;align-items:center;gap:10px;margin:28px 0 10px;font-size:15px;font-weight:700}
 .shelf-h::after{content:"";flex:1;height:1px;background:var(--line-2)}
 .shelf-h .n{font:500 12px/1 var(--mono);color:var(--ink-3)}
@@ -262,7 +262,7 @@ a.unit:hover h3{text-decoration:underline;text-decoration-color:var(--ink-3);tex
 [data-view="list"] .ic *{stroke-width:1.4}
 [data-view="list"] .ic .t{stroke-width:.8}
 [data-view="list"] .ic .w{stroke-width:2.4}
-@media (max-width:559px){
+@media (--max-559){
   [data-view="list"] section{padding:0 4px 4px}
   [data-view="list"] .units{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 4px}
   [data-view="list"] .unit{gap:7px;padding:2px 4px}
@@ -296,9 +296,9 @@ a.unit:hover h3{text-decoration:underline;text-decoration-color:var(--ink-3);tex
 .mini{position:sticky;top:var(--rail-h);z-index:20;display:flex;gap:24px;margin:0 -16px 14px;padding:6px 16px;background:var(--rail-2);color:var(--rail-ink-2);font:500 12.5px/1.5 var(--mono);white-space:nowrap;overflow:hidden}
 .mini b{color:var(--rail-ink);font-weight:700;font-size:14px;margin-left:.6em}
 .mini>b{margin-left:0}
-@media (max-width:480px){.mini{gap:16px}}
+@media (--max-480){.mini{gap:16px}}
 /* 操作中だけ出す要約（data-mini="op"）。スマホでは場所を空けず、上の帯の裏から下りてくる */
-@media (max-width:999.98px){
+@media (--not-pc){
   .mini[data-mini="op"]{position:fixed;left:0;right:0;margin:0;transform:translateY(-100%);visibility:hidden;transition:transform .2s ease,visibility .2s}
   .mini[data-mini="op"].show{transform:none;visibility:visible}
 }
@@ -308,7 +308,7 @@ a.unit:hover h3{text-decoration:underline;text-decoration-color:var(--ink-3);tex
 .col{display:contents}
 /* PC では画面の下に留め、計算結果（.a-out の大きい値）が画面にない間だけ出す（lib/page/tool-page.ts が .show を付ける）。
    出ている間はフッタの下に同じ高さの余白を足し、フッタを隠さない */
-@media (min-width:1000px){
+@media (--pc){
   :root{--mini-h:36px}
   .mini{position:fixed;top:auto;bottom:0;left:0;right:0;align-items:center;height:var(--mini-h);margin:0;padding:0 max(16px,calc((100% - 1180px) / 2 + 16px));box-shadow:0 -4px 14px rgb(0 0 0 / .14);transform:translateY(100%);visibility:hidden;transition:transform .2s ease,visibility .2s}
   .mini.show{transform:none;visibility:visible}
@@ -319,7 +319,7 @@ a.unit:hover h3{text-decoration:underline;text-decoration-color:var(--ink-3);tex
 /* 画面の下の知らせ（Toast.astro、出すのは lib/ui/toast.ts）。PC で下の帯（.mini）が出ている間は、帯に重ならないよう上げる */
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:40;transform:translateX(-50%);max-width:calc(100vw - 32px);padding:9px 14px;border-radius:var(--r);background:var(--ink);color:var(--surface);font-size:13.5px;transition:opacity .2s}
 .toast[data-off]{opacity:0;pointer-events:none}
-@media (min-width:1000px){html.mini-on .toast{bottom:calc(var(--mini-h) + 20px)}}
+@media (--pc){html.mini-on .toast{bottom:calc(var(--mini-h) + 20px)}}
 
 /* parameters（記号 | 項目名 | 値 | 単位 | ↺）。1 行に並べ、メッセージとチップは下の段に出す。補足は項目名の吹き出し（.tip）に出す。
    既定値と違う行（.mod）は左端に線を引き、行末の ↺ を出す（lib/ui/reset.ts。↺ の場所は空けておき、行がずれない） */
@@ -613,7 +613,7 @@ a.unit:hover h3{text-decoration:underline;text-decoration-color:var(--ink-3);tex
 .mk1{fill:var(--ch1)}
 .mk2{fill:var(--ch2)}
 .hide2 .c2x{display:none}
-@media (max-width:559px){.scope text{font-size:14px}}
+@media (--max-559){.scope text{font-size:14px}}
 
 /* schematic */
 .sch{display:block;width:100%;max-width:380px;height:auto;margin:0 auto}
@@ -666,7 +666,7 @@ a.unit:hover h3{text-decoration:underline;text-decoration-color:var(--ink-3);tex
 .subst math{color:var(--ink-2)}
 /* 代入した式だけの箱は、上の区切り線を引かない */
 .eqs>.subst:first-child{margin-top:0;padding-top:0;border-top:0}
-@media (max-width:479px){.eqs{padding:12px 10px}}
+@media (--max-479){.eqs{padding:12px 10px}}
 /*
  * 動作原理と式の本文の部品。段落・式の箱（.eqs）のほかに、節の見出し（h3）、箇条書き（.tl）、記号の説明（.syms）、
  * 表（.tt）、処理の流れ（.flow）、図（.fig）、本文の出典番号（.rf）と出典の一覧（.refs）を使う

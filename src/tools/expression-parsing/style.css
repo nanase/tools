@@ -4,7 +4,7 @@
 
 /* 枠の並び。スマホは図 → 表 → 式 → 手法 → 決まり → 計算結果 → 音。PC は図の下に 2 列 */
 #ep .a-fig{order:1}#ep .a-mat{order:2}#ep .a-cmp{order:2}#ep .col{order:3}#ep .a-expr{order:3}#ep .a-met{order:4}#ep .a-rule{order:5}#ep .a-out{order:6}#ep .a-snd{order:7}#ep .a-thy{order:8}
-@media (min-width:1000px){
+@media (--pc){
   #ep{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
   #ep .a-fig,#ep .a-cmp,#ep .a-thy{grid-column:1/-1}
   #ep .a-mat{grid-column:1/-1}
@@ -27,7 +27,7 @@
 .led.ep-ok{background:var(--ep-ok);box-shadow:0 0 5px var(--ep-ok)}
 #ep .pha .prst{font-family:var(--sans)}
 #ep .a-mat .pha .seg button{font-family:var(--sans)}
-@media (max-width:720px){
+@media (--max-720){
   #ep .a-fig{padding-top:24px}
   #ep .a-fig>.ph>.pha{position:static;transform:none;width:100%;margin:0 0 8px;padding:0;background:none;justify-content:flex-end}
 }
@@ -53,7 +53,7 @@
 .ep-steps button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
 .ep-steps button[aria-pressed="true"] b{color:var(--surface)}
 .ep-steps button.next{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);color:var(--ink)}
-@media (max-width:600px){
+@media (--max-600){
   .ep-steps button{padding:7px}
   .ep-steps span,.ep-steps em{display:none}
   .ep-steps b{white-space:nowrap;font-size:12.5px}
@@ -68,7 +68,7 @@
 
 /* 比較の枠: 音を聞いている枠は線を太くする */
 .ep-race{display:grid;gap:8px;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr))}
-@media (max-width:760px){.ep-race{grid-template-columns:minmax(0,1fr)}}
+@media (--max-760){.ep-race{grid-template-columns:minmax(0,1fr)}}
 .ep-cell{display:block;width:100%;min-width:0;padding:0;border:1px solid var(--line);border-radius:var(--r);background:var(--screen);color:var(--ink);text-align:left;cursor:pointer;overflow:hidden}
 .ep-cell:hover{border-color:var(--line-2)}
 .ep-cell[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}

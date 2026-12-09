@@ -20,7 +20,7 @@
 
 /* 本体: 左にパートの一覧、右にサイドバー。狭い画面ではサイドバーを下へ */
 .fy-body{display:grid;gap:26px 16px;grid-template-columns:minmax(0,1fr);align-items:start}
-@media (min-width:1000px){
+@media (--pc){
   .fy-body{grid-template-columns:minmax(0,1fr) 320px}
   .a-side{position:sticky;top:calc(var(--rail-h) + 12px)}
 }
@@ -60,7 +60,7 @@
 .fy-row svg.alg{display:block;width:72px;height:44px}
 .fy-vm{position:relative;width:8px;height:44px;border-radius:2px;background:var(--line);overflow:hidden}
 .fy-vm i{position:absolute;left:0;right:0;bottom:0;height:0;background:var(--pc)}
-@media (max-width:640px){
+@media (--max-640){
   .fy-list{--cols:18px 96px minmax(0,1fr) 8px 72px}
   .fy-list .c-w,.fy-list .c-e{display:none}
 }
@@ -79,7 +79,7 @@
 .ms-ln .seg button{height:24px;padding:0 8px;font:500 12px/1 var(--sans)}
 @media (pointer:coarse){.ms-ln .seg button{height:32px}.ms-ln .sel select{height:32px}}
 /* 狭い画面: 1 段目に名前とメーター、2 段目に音量、3 段目に残響とコンプレッサー */
-@media (max-width:640px){
+@media (--max-640){
   .fy-ms .ms-nm{grid-column:2/4;grid-row:1}
   .fy-ms .fy-vm{grid-column:4;grid-row:1;height:32px}
   .sl.ms-vol{grid-column:2/-1;grid-row:2}
@@ -152,7 +152,7 @@
 .fy-waves svg{display:block;width:15px;height:10px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round}
 
 /* 広い画面では、演奏と MIDI の枠を横に並べる（MIDI を使えない環境では演奏を幅いっぱいに） */
-@media (min-width:1000px){
+@media (--pc){
   .tgrid.fy{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
   .tgrid.fy>.fy-body,.tgrid.fy>.a-src{grid-column:1/-1}
   .tgrid.fy:has(>.a-midi[hidden])>.a-play{grid-column:1/-1}
@@ -162,7 +162,7 @@
  * 広い画面でサイドバーを閉じたときは、右の列を細い縦の帯にし、見出しを縦書きにする（パートの一覧がその分だけ伸びる）。
  * 帯の見出しを押すと開く。狭い画面（サイドバーが一覧の下）では、ほかの枠と同じく縦に閉じる
  */
-@media (min-width:1000px){
+@media (--pc){
   .fy-body{transition:grid-template-columns .25s ease}
   .fy-body:has(>.a-side.shut),.fy-body:has(>.a-side.fy-sliding){grid-template-columns:minmax(0,1fr) 34px}
   /* ほかの閉じた枠（上の 1 本の線に見出し）を 90° 回した形: 左の 1 本の縦線に縦書きの見出し */
@@ -174,4 +174,4 @@
   .fy-body>.a-side:not(.shut) .fold::after{transform:translateX(-2px) rotate(-45deg)}
   .fy-body>.a-side.shut .fold::after{transform:translateX(2px) rotate(135deg)}
 }
-@media (min-width:1000px) and (prefers-reduced-motion:reduce){.fy-body{transition:none}}
+@media (--pc) and (prefers-reduced-motion:reduce){.fy-body{transition:none}}

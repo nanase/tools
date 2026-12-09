@@ -6,7 +6,7 @@
 .cp-grid{grid-template-areas:"cpu" "prog" "snd" "how" "thy"}
 .cp-a-cpu{grid-area:cpu}.cp-a-prog{grid-area:prog}.cp-a-snd{grid-area:snd}.cp-a-how{grid-area:how}
 .cp-grid>.a-thy{grid-area:thy}
-@media (min-width:1000px){
+@media (--pc){
   .cp-grid{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);grid-template-areas:"cpu cpu" "prog snd" "how how" "thy thy";align-items:start}
 }
 

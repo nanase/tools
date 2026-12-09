@@ -9,7 +9,7 @@
 .km-a-tt{grid-area:tt}.km-a-map{grid-area:map}.km-a-ex{grid-area:ex}.km-a-ckt{grid-area:ckt}.km-a-how{grid-area:how}
 .km-grid>.a-thy{grid-area:thy}
 .km-ttw{max-height:380px;overflow:auto;background:var(--km-tbg);border:1px solid var(--line);border-radius:3px}
-@media (min-width:1000px){
+@media (--pc){
   .km-grid{grid-template-columns:minmax(260px,320px) auto minmax(0,1fr);grid-template-areas:"tt map ex" "tt ckt ckt" "how how how" "thy thy thy";align-items:start}
   .km-a-tt{align-self:stretch;display:flex;flex-direction:column}
   .km-a-tt .km-ttw{flex:1 1 0;min-height:200px;max-height:none;contain:size}
@@ -115,7 +115,7 @@
 .km-bench{display:flex;justify-content:center;overflow:hidden;padding:12px 8px;border:1px solid var(--line);border-radius:4px;background-color:var(--km-bench);
   background-image:linear-gradient(var(--km-rule-2) 1px,transparent 1px),linear-gradient(90deg,var(--km-rule-2) 1px,transparent 1px),linear-gradient(var(--km-rule) 1px,transparent 1px),linear-gradient(90deg,var(--km-rule) 1px,transparent 1px);
   background-size:60px 60px,60px 60px,12px 12px,12px 12px;background-position:-1px -1px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-@media (max-width:600px){.km-bench{overflow-x:auto;justify-content:flex-start}.km-bench .km-ckt{max-width:none}}
+@media (--max-600){.km-bench{overflow-x:auto;justify-content:flex-start}.km-bench .km-ckt{max-width:none}}
 .km-ckt{display:block;max-width:100%;height:auto;overflow:visible}
 .km-ckt .w{fill:none;stroke:var(--km-off);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .km-ckt .w.on{stroke:var(--km-on);stroke-width:2.6}

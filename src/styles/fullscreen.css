@@ -21,7 +21,7 @@
 .fs-pop-b>*{flex-shrink:0}
 .fs-pop.shut .fs-pop-b{display:none}
 .fs-pop.shut{width:auto!important}
-@media (max-width:559px),(max-aspect-ratio:4/5){
+@media (--max-559),(max-aspect-ratio:4/5){
   .fs-pop{top:auto;bottom:8px;left:8px;right:8px;width:auto;max-height:46%}
   .fs-pop.shut{left:auto}
 }

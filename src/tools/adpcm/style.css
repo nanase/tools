@@ -13,4 +13,4 @@
 
 /* 設定 */
 #ls-tab:not([data-adapt="false"]) #p-gap{display:none}
-@media (max-width:620px){#adpcm .prow{--fw:136px}}
+@media (--max-620){#adpcm .prow{--fw:136px}}

@@ -8,7 +8,7 @@
 
 /* 枠の並び。スマホは図 → 表 → 操作 → データ構造 → データ → 段数 → 計算結果 → 音。PC は図の下に 2 列 */
 #bt .a-fig{order:1}#bt .a-mat{order:2}#bt .a-cmp{order:2}#bt .col{order:3}#bt .a-ops{order:3}#bt .a-str{order:4}#bt .a-data{order:5}#bt .a-lv{order:6}#bt .a-out{order:7}#bt .a-snd{order:8}#bt .a-thy{order:9}
-@media (min-width:1000px){
+@media (--pc){
   #bt{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
   #bt .a-fig,#bt .a-mat,#bt .a-cmp,#bt .a-thy{grid-column:1/-1}
   /* 一覧は図の横に表を置く。押したボタンのすぐ下に表が出て、表を押した結果も隣で見える */
@@ -37,7 +37,7 @@
 #bt .a-fig .tp-st{font-family:var(--sans)}
 .led.bt-ok{background:var(--bt-ok);box-shadow:0 0 5px var(--bt-ok)}
 #bt .pha .prst{font-family:var(--sans)}
-@media (max-width:720px){
+@media (--max-720){
   #bt .a-fig{padding-top:24px}
   #bt .a-fig>.ph>.pha{position:static;transform:none;width:100%;margin:0 0 8px;padding:0;background:none;justify-content:flex-end}
 }
@@ -63,7 +63,7 @@
 .bt-steps button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
 .bt-steps button[aria-pressed="true"] b{color:var(--surface)}
 .bt-steps button.next{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);color:var(--ink)}
-@media (max-width:620px){.bt-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (--max-620){.bt-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #bt[data-mode="list"] .bt-steps{grid-template-columns:repeat(2,minmax(0,1fr))}
 
 /* 図 */
@@ -76,7 +76,7 @@
 
 /* 比較の枠: 音を聞いている枠は線を太くする */
 .bt-race{display:grid;gap:8px;grid-template-columns:repeat(var(--cols,2),minmax(0,1fr))}
-@media (max-width:620px){.bt-race{grid-template-columns:minmax(0,1fr)}}
+@media (--max-620){.bt-race{grid-template-columns:minmax(0,1fr)}}
 .bt-cell{display:block;width:100%;min-width:0;padding:0;border:1px solid var(--line);border-radius:var(--r);background:var(--screen);color:var(--ink);text-align:left;cursor:pointer;overflow:hidden}
 .bt-cell:hover{border-color:var(--line-2)}
 .bt-cell[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
@@ -127,7 +127,7 @@
 .bt-oo{font:700 13px var(--mono);text-align:right;white-space:nowrap}
 .bt-on{font:500 12.5px var(--mono);text-align:right;color:var(--ink-2);white-space:nowrap}
 /* 狭い幅では、内容を操作の名前の下の段へ送る */
-@media (max-width:600px){
+@media (--max-600){
   .bt-ot thead tr,.bt-ot tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto 4.6em;align-items:center;border-bottom:1px solid var(--line)}
   .bt-ot tbody tr:last-child{border-bottom:0}
   .bt-ot thead tr{border-bottom-color:var(--line-2)}

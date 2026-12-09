@@ -12,7 +12,7 @@
    PC は左の広い列に 映像・断面・収差、右の列に レンズ・見取り図・計算結果、下に全幅で レンズデータ・式。
    左右の列の高さがそろう幅の比にし、計算結果は補足が長いので右の列でも 2 列に並べる */
 .a-view{order:1}.a-lens{order:2}.a-map{order:3}.a-out{order:4}.a-sec{order:5}.a-abr{order:6}.a-rx{order:7}.a-thy{order:8}
-@media (min-width:1000px){
+@media (--pc){
   .tgrid{grid-template-columns:minmax(0,7fr) minmax(0,5fr);grid-template-areas:"c1 c2" "rx rx" "thy thy";align-items:start}
   .c1{grid-area:c1}.c2{grid-area:c2}.a-rx{grid-area:rx}.a-thy{grid-area:thy}
   .a-out .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -46,13 +46,13 @@
 .fs-map .scope{margin:0}
 .fs-p{min-height:0;overflow:auto;overscroll-behavior:contain;padding:8px 16px 16px;border-left:1px solid var(--line);background:var(--surface)}
 .fs .sc-pop{right:0}
-@media (max-width:759px),(max-aspect-ratio:1/1){
+@media (--max-759),(max-aspect-ratio:1/1){
   .fs{grid-template-columns:none;grid-template-rows:auto minmax(0,1fr)}
   .fs-v{height:min(66.667vw,62vh)}
   .fs-p{border-left:0;border-top:1px solid var(--line)}
 }
 .v-spp{margin-left:auto}
-@media (max-width:559px){.v-spp{margin-left:0}}
+@media (--max-559){.v-spp{margin-left:0}}
 
 /* 見取り図 */
 .mapw svg{display:block;width:100%;height:auto}
@@ -100,7 +100,7 @@
 .sp-airy{fill:none;stroke:var(--screen-ink);stroke-width:1;stroke-dasharray:2 2}
 .scope text.ab-t{fill:var(--screen-ink);font-size:9px}
 .scope text.ab-t2{fill:var(--screen-ink);font-size:8.5px;opacity:.85}
-@media (max-width:559px){.scope text.ab-t{font-size:12.5px}.scope text.ab-t2{font-size:11.5px}.scope text.mp-t{font-size:11px}}
+@media (--max-559){.scope text.ab-t{font-size:12.5px}.scope text.ab-t2{font-size:11.5px}.scope text.mp-t{font-size:11px}}
 .seid{margin-top:12px}
 .seid .m dd{font-size:16px}
 .a-abr{container-type:inline-size}

@@ -32,17 +32,17 @@
 .sht-2,.sht-col{display:grid;gap:26px 16px;grid-template-columns:minmax(0,1fr)}
 /* 記号の欄を使わないので詰める。単位が長いので単位の欄を広げる */
 #shepard-tone .prow{--sw:0px;--uw:72px;--fw:150px}
-@media (min-width:900px){
+@media (--min-900){
   .sht-view.ring{grid-template-columns:330px minmax(0,1fr)}
   .sht-ring{margin-top:20px}
   .sht-bar{grid-template-columns:minmax(300px,1fr) minmax(0,1.5fr)}
   .sht-2{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
 }
-@media (max-width:899px){
+@media (--max-899){
   /* 図を先に出し、環はその下 */
   .sht-specp{order:-1}
 }
-@media (max-width:620px){
+@media (--max-620){
   .sht-sp,.sht-levels{height:260px}
   .sht-levels{width:96px}
   .sht-specw.levels{grid-template-columns:minmax(0,1fr) 96px}

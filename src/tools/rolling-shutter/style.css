@@ -1,7 +1,7 @@
 /* ローリングシャッターのページだけのスタイル（共通は src/styles/site.css）。クラス名には rs- を付ける */
 
 /* 枠の並び。スマホは 画像 → カメラ → 題材 → 計算結果 → 式。PC は上に画像、下に 3 つ */
-@media (min-width:1000px){
+@media (--pc){
   .tgrid{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"img img img" "cam sub out" "thy thy thy";align-items:start}
   .a-img{grid-area:img}.a-cam{grid-area:cam}.a-sub{grid-area:sub}.a-out{grid-area:out}.a-thy{grid-area:thy}
 }

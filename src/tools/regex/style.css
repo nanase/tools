@@ -4,7 +4,7 @@
 
 /* 枠の並び。上にパターンと一致、その下に照合の手順。PC は 2 列で、図・表・しくみは幅いっぱい */
 #rx .a-try{order:1}#rx .a-out{order:2}#rx .a-fig{order:3}#rx .a-mat{order:4}#rx .a-cmp{order:4}#rx .a-eng{order:5}#rx .a-res{order:6}#rx .a-how{order:7}#rx .a-thy{order:8}
-@media (min-width:1000px){
+@media (--pc){
   #rx{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
   #rx .a-fig,#rx .a-cmp,#rx .a-how,#rx .a-thy,#rx .a-mat{grid-column:1/-1}
   /* 一覧は図の横に表を置く。押した結果が隣で見える */
@@ -20,7 +20,7 @@
 /* 枠線の上の右端 */
 #rx .pha .seg button,#rx .a-fig .tp-st,#rx .pha .prst{font-family:var(--sans)}
 .led.rx-ok{background:var(--rx-ok);box-shadow:0 0 5px var(--rx-ok)}
-@media (max-width:720px){
+@media (--max-720){
   #rx .a-fig{padding-top:24px}
   #rx .a-fig>.ph>.pha{position:static;transform:none;width:100%;margin:0 0 8px;padding:0;background:none;justify-content:flex-end}
 }
@@ -75,7 +75,7 @@
 .rx-sw.rx-done{background:var(--rx-done);border:0}
 .rx-vw button{display:inline-flex;align-items:center;gap:6px;font-family:var(--sans)}
 .rx-vw svg{width:20px;height:14px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linejoin:round}
-@media (max-width:720px){.rx-vw{margin-left:auto}}
+@media (--max-720){.rx-vw{margin-left:auto}}
 
 /* 図 */
 #rx[data-mode="cmp"] .rx-solo,#rx:not([data-mode="cmp"]) .rx-race{display:none}
@@ -87,7 +87,7 @@
 /* 比較の枠 */
 .rx-race{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr))}
 @media (max-width:900px){.rx-race{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:620px){.rx-race{grid-template-columns:minmax(0,1fr)}}
+@media (--max-620){.rx-race{grid-template-columns:minmax(0,1fr)}}
 .rx-cell{min-width:0;border:1px solid var(--line);border-radius:var(--r);background:var(--screen);color:var(--ink);overflow:hidden}
 .rx-cell canvas{display:block;width:100%}
 .rx-ch{display:flex;align-items:center;gap:6px;min-height:28px;padding:3px 9px;font-size:13px;line-height:1.25;font-weight:700}
@@ -139,7 +139,7 @@
 /* しくみ */
 .rx-how{display:grid;gap:12px;grid-template-columns:repeat(4,minmax(0,1fr))}
 @media (max-width:1000px){.rx-how{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:560px){.rx-how{grid-template-columns:minmax(0,1fr)}}
+@media (--max-560){.rx-how{grid-template-columns:minmax(0,1fr)}}
 .how-c.rx-hc{display:block;width:100%;padding:0;overflow:hidden}
 .rx-hc .how-h{margin:0;padding:8px 10px 0}
 .rx-hc .how-p{margin:0;padding:2px 10px 9px}

@@ -8,7 +8,7 @@
 .pn-f1{fill:var(--pn-m1)}.pn-f2{fill:var(--pn-m2)}.pn-f3{fill:var(--pn-m3)}.pn-f4{fill:var(--pn-m4)}.pn-f5{fill:var(--pn-m5)}.pn-f6{fill:var(--pn-m6)}.pn-f7{fill:var(--pn-m7)}.pn-f8{fill:var(--pn-m8)}
 
 /* 並び: 全幅で望遠の図、全幅ですべての衛星、2 列で軌道｜動き、全幅で相互食、式。スマホでは 1 列 */
-@media (min-width:1000px){
+@media (--pc){
   .pn-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;grid-template-areas:"scope scope" "all all" "top wig" "mut mut" "thy thy"}
   .pn-a-scope{grid-area:scope}.pn-a-all{grid-area:all}.pn-a-top{grid-area:top}.pn-a-wig{grid-area:wig}.pn-a-mut{grid-area:mut}.pn-grid>.a-thy{grid-area:thy}
 }
@@ -31,7 +31,7 @@
 #pc.drag,#ac.drag{cursor:grabbing}
 .pn-strip{aspect-ratio:8/1;margin-top:10px}
 .pn-allv{aspect-ratio:2/1}
-@media (max-width:640px){.pn-view{aspect-ratio:3/2}.pn-strip{aspect-ratio:7/2}.pn-allv{aspect-ratio:1/1}}
+@media (--max-640){.pn-view{aspect-ratio:3/2}.pn-strip{aspect-ratio:7/2}.pn-allv{aspect-ratio:1/1}}
 .pn-lab{position:absolute;left:10px;top:8px;font:500 11.5px/1.45 var(--mono);color:#e6e8e4;text-shadow:0 0 3px #000,0 0 6px #000;pointer-events:none}
 .pn-lab.pn-b{top:auto;bottom:8px;right:10px}
 .pn-labs{position:absolute;inset:0;pointer-events:none;overflow:hidden}
@@ -162,7 +162,7 @@
 
 /* 相互食 */
 .pn-split{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;align-items:start}
-@media (max-width:760px){.pn-split{grid-template-columns:minmax(0,1fr)}}
+@media (--max-760){.pn-split{grid-template-columns:minmax(0,1fr)}}
 .pn-mnav{display:flex;align-items:center;gap:6px;margin-bottom:8px;font:600 12.5px var(--mono);color:var(--ink-2)}
 .pn-mnav .pn-vbtn{background:var(--surface);color:var(--ink);border-color:var(--line-2)}
 .pn-mut{display:grid;gap:6px}
@@ -171,12 +171,12 @@
 .pn-mut p b{font-family:var(--mono);color:var(--ink)}
 
 /* 土星: タイタンの影の季節と環の傾きの枠、軌道の図の環 */
-@media (min-width:1000px){
+@media (--pc){
   .pn-grid.pn-sat{grid-template-areas:"scope scope" "all all" "top wig" "mut mut" "tilt tilt" "thy thy"}
   .pn-a-tilt{grid-area:tilt}
 }
 .pn-sat .pn-strip{aspect-ratio:6/1}
-@media (max-width:640px){.pn-sat .pn-strip{aspect-ratio:3/1}}
+@media (--max-640){.pn-sat .pn-strip{aspect-ratio:3/1}}
 .pn-sd.pn-clipu,.pn-sd.pn-clipd{width:0;height:0;margin:-4px 0 0 -4px;border:4px solid transparent;border-radius:0;background:none;box-shadow:none}
 .pn-sd.pn-clipu{border-bottom:6px solid #f4f1e8;border-top:0}
 .pn-sd.pn-clipd{border-top:6px solid #f4f1e8;border-bottom:0}
@@ -199,7 +199,7 @@
 .pn-crow b{font:600 13px var(--mono)}
 
 /* スマホ: 向きの選択肢を短くし、時刻のボタンを詰める */
-@media (max-width:640px){
+@media (--max-640){
   .pn-w{display:none}
   /* 見出しの右の操作は、見出しと重ならないよう枠の中の 1 行目に下ろす。観測地の小窓は枠の幅いっぱいに */
   .pn-a-scope>.ph>.pha{position:static;transform:none;background:none;flex-wrap:wrap;justify-content:flex-end;margin:0 0 10px;padding:0}

@@ -3,7 +3,7 @@
 /* 枠の並び。スマホは QR コードの構造 → 入力 → 計算結果 → マスクの比較 → 式。
    PC は上に全幅で QR コードの構造、その下の左の列に 入力・計算結果、右の列に マスクの比較 */
 .a-map{order:1}.a-in{order:2}.a-out{order:3}.a-mask{order:4}.a-thy{order:5}
-@media (min-width:1000px){
+@media (--pc){
   .tgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"map map" "c1 c2" "thy thy";align-items:start}
   .a-map{grid-area:map}.c1{grid-area:c1}.c2{grid-area:c2}.a-thy{grid-area:thy}
 }
@@ -47,10 +47,10 @@
 .q-stage span{font-size:12.5px;line-height:1.35;color:var(--ink-3);cursor:pointer}
 .q-stage .on span{color:var(--ink);font-weight:700}
 .q-stage small{display:block;font:500 11px/1.3 var(--mono);color:var(--ink-3);font-weight:500}
-@media (max-width:560px){.q-stage span{font-size:11px}.q-stage small{display:none}}
+@media (--max-560){.q-stage span{font-size:11px}.q-stage small{display:none}}
 
 .q-map{display:grid;grid-template-columns:minmax(0,1fr);gap:22px;align-items:start}
-@media (min-width:1000px){.q-map{grid-template-columns:minmax(0,520px) minmax(0,1fr)}}
+@media (--pc){.q-map{grid-template-columns:minmax(0,520px) minmax(0,1fr)}}
 .q-left,.q-right{display:flex;flex-direction:column;gap:8px;min-width:0}
 .q-right{gap:14px}
 .q-fig{position:relative;border:1px solid var(--line);background:#fff;line-height:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
@@ -98,7 +98,7 @@
 .q-cws .bad{outline:2px solid var(--q-fix);outline-offset:-2px}
 .q-cws .bad::after{content:"";position:absolute;top:3px;right:3px;width:5px;height:5px;border-radius:50%;background:var(--q-fix)}
 .q-cws .lost{outline:2px dashed var(--q-bad);outline-offset:-2px}
-@media (max-width:480px){.q-cws{grid-template-columns:repeat(8,minmax(0,1fr))}}
+@media (--max-480){.q-cws{grid-template-columns:repeat(8,minmax(0,1fr))}}
 
 /* 説明 */
 /* 説明は段と符号語で高さが大きく変わる（配置の図は 4〜10 段）。高さを決めて、はみ出す分は中をスクロールさせる */

@@ -7,7 +7,7 @@
 .ttl-h .qbtn{display:inline-grid;margin:0 -26px 0 12px;vertical-align:.32em}
 
 /* 枠の並び: プレビュー、その下に SVG コード。どちらもページの幅いっぱい */
-@media (min-width:1000px){
+@media (--pc){
   .a-code .ed{height:440px}
 }
 

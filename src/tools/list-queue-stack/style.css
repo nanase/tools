@@ -4,7 +4,7 @@
 
 /* 枠の並び。スマホは図 → 表 → 操作 → データ構造 → データ → 計算結果 → 音。PC は図の下に 2 列 */
 #ls .a-fig{order:1}#ls .a-mat{order:2}#ls .col{order:3}#ls .a-ops{order:3}#ls .a-str{order:4}#ls .a-data{order:5}#ls .a-out{order:6}#ls .a-cmp{order:2}#ls .a-snd{order:7}#ls .a-thy{order:8}
-@media (min-width:1000px){
+@media (--pc){
   #ls{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
   #ls .a-fig,#ls .a-mat,#ls .a-cmp,#ls .a-thy{grid-column:1/-1}
 }
@@ -19,7 +19,7 @@
 #ls .a-fig .tp-st{font-family:var(--sans)}
 .led.ls-ok{background:var(--ls-ok);box-shadow:0 0 5px var(--ls-ok)}
 #ls .pha .prst{font-family:var(--sans)}
-@media (max-width:720px){
+@media (--max-720){
   #ls .a-fig{padding-top:24px}
   #ls .a-fig>.ph>.pha{position:static;transform:none;width:100%;margin:0 0 8px;padding:0;background:none;justify-content:flex-end}
 }

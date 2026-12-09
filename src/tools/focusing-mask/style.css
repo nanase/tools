@@ -3,7 +3,7 @@
 /* 並び: スマホは 映像 → マスク → 光源 → 光の通り道 → グラフ → 望遠鏡 → 空とカメラ → 計算結果 → 式。
    PC は左の広い列に 映像・グラフ、右の列に マスク・光源・光の通り道・望遠鏡・空とカメラ、下に全幅で 計算結果・式 */
 .a-view{order:1}.a-mask{order:2}.a-src{order:3}.a-ray{order:4}.a-gp{order:5}.a-scope{order:6}.a-star{order:7}.a-out{order:8}.a-thy{order:9}
-@media (min-width:1000px){
+@media (--pc){
   .tgrid{grid-template-columns:minmax(0,7fr) minmax(0,5fr);grid-template-areas:"c1 c2" "out out" "thy thy";align-items:start}
   .c1{grid-area:c1}.c2{grid-area:c2}.a-out{grid-area:out}.a-thy{grid-area:thy}
 }

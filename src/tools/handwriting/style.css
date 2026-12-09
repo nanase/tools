@@ -5,7 +5,7 @@
 /* PC は 手書き | 認識結果 の下に学習データ・しくみ・動作原理と式 */
 .hw-grid{align-content:start;grid-template-areas:"pad" "res" "data" "how" "thy"}
 .hw-a-pad{grid-area:pad}.hw-a-res{grid-area:res}.hw-a-data{grid-area:data}.hw-a-how{grid-area:how}.hw-grid .a-thy{grid-area:thy}
-@media (min-width:720px){.hw-grid{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"pad res" "data data" "how how" "thy thy"}}
+@media (--min-720){.hw-grid{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"pad res" "data data" "how how" "thy thy"}}
 
 /* 手書きの升目（16 px のマスが 16×16。縮めた絵のマスと同じ） */
 .hw-pad{width:256px;height:256px;margin:0 auto;border:1px solid var(--line-2);border-radius:3px;touch-action:none;
@@ -46,7 +46,7 @@
 
 /* 学習データ */
 .hw-learn{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start}
-@media (min-width:720px){.hw-learn{grid-template-columns:minmax(0,1fr) 220px}}
+@media (--min-720){.hw-learn{grid-template-columns:minmax(0,1fr) 220px}}
 .hw-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px}
 .hw-tile{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px 5px;border:1px solid var(--line);border-radius:4px;background:var(--surface);transition:background .3s}
 .hw-tile.top{padding:5px 1px 4px;border:2px solid var(--ink)}
@@ -63,7 +63,7 @@
 .hw-k-ink{background:var(--ink)}.hw-k-a{background:var(--ch1)}.hw-k-b{background:var(--ch2)}.hw-k-acc{background:var(--accent)}
 .hw-mapbox{min-width:0}
 .hw-map{display:block;width:100%;height:300px;border:1px solid var(--line);border-radius:3px;background:var(--screen)}
-@media (max-width:559px){.hw-map{height:260px}}
+@media (--max-559){.hw-map{height:260px}}
 .hw-nl{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;width:100%;min-height:62px}
 .hw-nn{display:flex;flex-direction:column;align-items:center;gap:2px;font:500 11px/1.2 var(--mono);color:var(--ink-3)}
 .hw-nn b{font-size:14px;color:var(--ink)}

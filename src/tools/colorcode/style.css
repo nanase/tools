@@ -2,7 +2,7 @@
 
 /* 枠の並び: PC は左に値と E 系列、右に色帯と計算結果。スマホは色帯・値・計算結果・E 系列の順 */
 .a-fig{order:1}.a-in{order:2}.a-out{order:3}.a-es{order:4}.a-thy{order:5}
-@media (min-width:1000px){
+@media (--pc){
   .tgrid{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:start}
   .a-thy{grid-column:1/-1}
 }
@@ -84,4 +84,4 @@
 .ctab tbody th span{display:inline-flex;align-items:center;gap:7px}
 .ctab .x{color:var(--ink-3)}
 .ctab tr:last-child>*{border-bottom:0}
-@media (max-width:479px){.ctab th,.ctab td{padding:5px 6px}}
+@media (--max-479){.ctab th,.ctab td{padding:5px 6px}}

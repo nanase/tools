@@ -68,7 +68,7 @@
 #mb-how{--how-min:340px}
 #mb-how canvas{display:block;width:172px;height:104px;border-radius:2px;background:var(--screen)}
 /* スマートフォン: 図を正方形にし、浮かぶ枠は図の下に並べる */
-@media (max-width:720px){
+@media (--max-720){
   #mb-cv{aspect-ratio:1}
   .mb-tr{top:46px;left:8px;right:8px;justify-content:flex-start}
   .mb-fcol{position:static;width:auto;max-height:none;padding:8px;overflow:visible}
@@ -79,7 +79,7 @@
   .mb-fcol .mb-pad{max-width:300px;margin:0 auto}
 }
 /* スマートフォンの全画面: 浮かぶ枠は図の下に並べず、図の下側に重ねる */
-@media (max-width:720px){
+@media (--max-720){
   .mb-stage.fs-on .mb-fcol{position:absolute;top:auto;left:8px;right:8px;bottom:52px;max-height:50%;padding:0;overflow:auto}
   .mb-stage.fs-on .mb-ju{position:absolute;left:8px;bottom:52px;width:160px;margin:0}
   .mb-stage.fs-on .mb-strip{position:absolute;left:8px;right:8px;bottom:52px;margin:0}

@@ -2,7 +2,7 @@
 
 /* 枠の並び。上から 1〜5 の順に読む。PC は 4 と 5 を左右に並べ、ほかは全幅 */
 .a-or{order:1}.a-sl{order:2}.a-pl{order:3}.a-h8{order:4}.a-st{order:5}.a-thy{order:6}
-@media (min-width:1000px){
+@media (--pc){
   .tgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"or or" "sl sl" "pl pl" "h8 st" "thy thy";align-items:start}
   .a-or{grid-area:or}.a-sl{grid-area:sl}.a-pl{grid-area:pl}.a-h8{grid-area:h8}.a-st{grid-area:st}.a-thy{grid-area:thy}
 }
@@ -24,7 +24,7 @@ figure{margin:0;min-width:0}
 .a-or,.a-sl{container-type:inline-size}
 .w2,.pl2{display:grid;gap:12px 14px}
 @container (min-width:720px){.w2{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
-@media (min-width:760px){.pl2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media (--min-760){.pl2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 .sl-l{display:grid;gap:8px;min-width:0}
 .plf .scope+.scope{margin-top:6px}
 .cv canvas{left:calc(100% * 50 / 462);top:calc(100% * 14 / 282);width:calc(100% * 400 / 462);height:calc(100% * 240 / 282)}

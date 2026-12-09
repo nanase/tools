@@ -3,7 +3,7 @@
 /* 枠の並び。スマホは 時刻 → タイムコード → 音 → 夏時間・閏秒 → コールサイン・停波 → 式。
    PC は左の列に 時刻・音、右の列に タイムコード・夏時間・閏秒、その下に全幅で コールサイン・停波 */
 .a-out{order:1}.a-wave{order:2}.a-snd{order:3}.a-in1{order:4}.a-in2{order:5}.a-thy{order:6}
-@media (min-width:1000px){
+@media (--pc){
   .tgrid{grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-areas:"c1 c2" "in2 in2" "thy thy";align-items:start}
   .c1{grid-area:c1}.c2{grid-area:c2}
   .a-in2 .ptab{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px;align-items:start}

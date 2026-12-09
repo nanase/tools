@@ -5,12 +5,12 @@
 
 /* 日付: 時計の横で読みやすいよう、ほかの数値より大きくする */
 #o-date{font-size:22px;line-height:1.2}
-@media (max-width:640px){#o-date{font-size:19px}}
+@media (--max-640){#o-date{font-size:19px}}
 
 /* 地点の数値: 値の長さで折り返しが変わらないよう、固定の列に並べる */
 .sr-facts{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px 12px;margin:0 0 12px}
 .sr-facts b{white-space:nowrap}
-@media (max-width:640px){.sr-facts{grid-template-columns:repeat(3,minmax(0,1fr))}.sr-facts b{white-space:normal}}
+@media (--max-640){.sr-facts{grid-template-columns:repeat(3,minmax(0,1fr))}.sr-facts b{white-space:normal}}
 
 /* 地図・空・1 年の図: 色はテーマに依らない */
 .sr-map{position:relative;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:#1e2638}

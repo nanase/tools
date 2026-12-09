@@ -15,11 +15,11 @@
 .ss-sq:hover{border-color:var(--line-2);color:var(--ink)}
 .ss-time .chip{display:inline-flex;align-items:center;justify-content:center;font-family:var(--sans)}
 .ss-sp{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-3)}
-@media (max-width:640px){.ss-sp{margin-left:0}}
+@media (--max-640){.ss-sp{margin-left:0}}
 
 /* 7 惑星の姿 */
 .ss-cells{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
-@media (max-width:640px){.ss-cells{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 6px}}
+@media (--max-640){.ss-cells{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 6px}}
 .ss-cell{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0;padding:2px 2px 6px;border:1px solid transparent;border-radius:var(--r);background:none;color:var(--ink);font:inherit;cursor:pointer}
 .ss-cell:hover{border-color:var(--line-2)}
 .ss-cell[aria-pressed="true"]{border-color:var(--ink);background:var(--surface)}
@@ -33,7 +33,7 @@
 .ss-sky[data-k="al"] i{background:var(--ss-al);border:0}
 .ss-sky[data-k="mo"] i{background:var(--ss-mo);border:0}
 .ss-sky[data-k="no"]{color:var(--ink-3)}
-@media (max-width:640px){.ss-v2{font-size:12px}}
+@media (--max-640){.ss-v2{font-size:12px}}
 .ss-cap{margin:6px 0 0;font-size:12.5px;color:var(--ink-3);text-align:center}
 .ss-view{position:relative}
 
@@ -60,7 +60,7 @@
 #ss-how .dk{fill:var(--ink-3);opacity:.3}
 
 /* 広い画面では年表と上から見た図を横に並べる */
-@media (min-width:900px){
+@media (--min-900){
   .ss-grid{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start}
   .ss-grid>*{grid-column:1/-1}
   .ss-grid>.ss-size{grid-column:1}

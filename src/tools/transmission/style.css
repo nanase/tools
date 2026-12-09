@@ -4,24 +4,24 @@
 
 /* 枠の並び: 駆動系（全幅）→ 場面（全幅）→ 運転と回転数（PC は 2 列）→ しくみ → 動作原理と式 */
 .tm-2{display:grid;gap:26px 16px;min-width:0}
-@media (min-width:1000px){.tm-2{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);align-items:start}}
+@media (--pc){.tm-2{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);align-items:start}}
 
 /* 駆動系の図: 狭い画面は縦に 3 つ、広い画面は左に展開図、右に側面図とシフトドラムの溝 */
 .tm-tri{display:grid;gap:10px 14px;grid-template-columns:minmax(0,1fr)}
-@media (min-width:900px){.tm-tri{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-template-areas:"sec side" "sec drum"}.tm-v-sec{grid-area:sec}.tm-v-side{grid-area:side}.tm-v-drum{grid-area:drum}}
+@media (--min-900){.tm-tri{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-template-areas:"sec side" "sec drum"}.tm-v-sec{grid-area:sec}.tm-v-side{grid-area:side}.tm-v-drum{grid-area:drum}}
 .tm-v{position:relative;min-width:0}
 .tm-cap{position:absolute;left:4px;bottom:0;font-size:11.5px;color:var(--ink-3)}
 .tm-cv{display:block;width:100%}
 .tm-h-sec{height:580px}.tm-h-side{height:auto;aspect-ratio:360/266}.tm-h-drum{height:236px}.tm-hg{height:200px}
-@media (max-width:899px){.tm-h-sec{height:auto;aspect-ratio:246/252}.tm-h-drum{height:236px}}
+@media (--max-899){.tm-h-sec{height:auto;aspect-ratio:246/252}.tm-h-drum{height:236px}}
 /* 全画面: 3 つの図で画面を埋める（広い画面は左に展開図、右に側面図と溝）。操作盤は右下の浮かぶ枠に入れる */
 .tm-tri.fs-on{grid-template-rows:minmax(0,1.3fr) minmax(0,1fr) minmax(0,.6fr);padding:8px;background:var(--surface)}
 .tm-tri.fs-on .tm-cv{height:100%;aspect-ratio:auto}
 .tm-tri .fs-pop{top:auto;bottom:8px}
 .fs-pop .tm-fl{position:static;display:block;width:auto;padding:0;border:0;box-shadow:none}
 .fs-pop .tm-fl-x{display:none}
-@media (min-width:900px) and (min-aspect-ratio:1/1){.tm-tri.fs-on{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-template-rows:minmax(0,1.2fr) minmax(0,1fr);grid-template-areas:"sec side" "sec drum"}.tm-tri.fs-on .tm-v-sec{grid-area:sec}.tm-tri.fs-on .tm-v-side{grid-area:side}.tm-tri.fs-on .tm-v-drum{grid-area:drum}}
-@media (min-width:900px) and (max-aspect-ratio:1/1){.tm-tri.fs-on{grid-template-columns:minmax(0,1fr);grid-template-areas:none}.tm-tri.fs-on .tm-v{grid-area:auto}}
+@media (--min-900) and (min-aspect-ratio:1/1){.tm-tri.fs-on{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-template-rows:minmax(0,1.2fr) minmax(0,1fr);grid-template-areas:"sec side" "sec drum"}.tm-tri.fs-on .tm-v-sec{grid-area:sec}.tm-tri.fs-on .tm-v-side{grid-area:side}.tm-tri.fs-on .tm-v-drum{grid-area:drum}}
+@media (--min-900) and (max-aspect-ratio:1/1){.tm-tri.fs-on{grid-template-columns:minmax(0,1fr);grid-template-areas:none}.tm-tri.fs-on .tm-v{grid-area:auto}}
 .tm-scope{border:1px solid var(--line);border-radius:var(--r);background:var(--screen);padding:4px}
 
 /* 凡例 */
@@ -50,7 +50,7 @@
 .drv-s .tg{min-width:40px;justify-content:center}
 .drv .u{margin-left:4px;font:500 12px var(--mono);color:var(--ink-3)}
 .tm-drv{grid-template-columns:auto auto minmax(0,1fr) minmax(0,1fr)}
-@media (max-width:480px){.tm-drv b{font-size:19px}.tm-drv .u{display:none}}
+@media (--max-480){.tm-drv b{font-size:19px}.tm-drv .u{display:none}}
 /* スロットルとブレーキのパッド: 押している間だけ、押した位置（右ほど大きく）まで開く。右に「固定」 */
 .thr-row{display:flex;align-items:stretch;gap:6px;margin:10px 8px 0}
 .thr-row .thr{flex:1;margin:0}
@@ -97,7 +97,7 @@
 .tm-tab th{font:700 12px var(--sans);color:var(--ink-3);text-align:left;padding:4px 8px;border-bottom:1px solid var(--line-2)}
 .tm-tab td{padding:5px 8px;border-bottom:1px solid var(--line)}
 .tm-tab tr:last-child td{border-bottom:0}
-@media (max-width:480px){.tm-tab th,.tm-tab td{padding:4px 4px}}
+@media (--max-480){.tm-tab th,.tm-tab td{padding:4px 4px}}
 
 .tm-flb{padding:0 7px}
 .tm-flb svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.3}

@@ -30,7 +30,7 @@
 .cp-road .h{fill:var(--cp-lv);stroke:none}
 .cp-cand{width:14px;height:12px;border:3px solid var(--cp-cand);border-radius:2px}
 /* 狭い画面では地図の下に演奏の操作・調・小窓を順に並べる */
-@media (max-width:560px){.cp-mapw{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.cp-mapsc,.cp-rcw{flex:1 0 100%}.cp-tools{position:static;max-width:100%;border-radius:8px}.cp-meta{position:static;flex-direction:row;flex-wrap:wrap}.cp-keypop{position:static;flex:1 0 100%;width:auto}.cp-ed{flex:1 0 100%}}
+@media (--max-560){.cp-mapw{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.cp-mapsc,.cp-rcw{flex:1 0 100%}.cp-tools{position:static;max-width:100%;border-radius:8px}.cp-meta{position:static;flex-direction:row;flex-wrap:wrap}.cp-keypop{position:static;flex:1 0 100%;width:auto}.cp-ed{flex:1 0 100%}}
 
 /* ===== 選んだ和音の小窓 ===== */
 .cp-ed{position:absolute;z-index:14;width:max-content;max-width:min(580px,calc(100% - 8px));padding:6px 8px;border:1px solid var(--line-2);border-radius:8px;background:var(--surface);box-shadow:0 6px 18px rgb(0 0 0 / .25)}
@@ -48,7 +48,7 @@
 .cp-er .chips{flex:1;min-width:0}
 .cp-en{margin:6px 0 0;font-size:12px;color:var(--ink-3)}
 /* 狭い画面では地図を覆わないように地図の下へ並べる */
-@media (max-width:560px){.cp-ed{position:static;width:auto;box-shadow:none}}
+@media (--max-560){.cp-ed{position:static;width:auto;box-shadow:none}}
 .cp-pi{display:inline-grid;place-items:center;width:32px;height:32px;padding:0;border:1px solid var(--line);border-radius:6px;background:none;color:var(--ink-2);cursor:pointer}
 .cp-pi:hover:not(:disabled){border-color:var(--ink-3);color:var(--ink)}
 .cp-pi svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
@@ -85,7 +85,7 @@
 .cp-vmenu button[aria-checked="true"]{background:var(--inset);font-weight:700;box-shadow:inset 3px 0 0 var(--ink)}
 .cp-vmenu .cp-ic{width:22px;height:22px}
 .cp-vmenu span{white-space:nowrap}
-@media (max-width:560px){.cp-band{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.cp-mem{padding:8px 4px 6px}}
+@media (--max-560){.cp-band{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.cp-mem{padding:8px 4px 6px}}
 @media (prefers-reduced-motion:reduce){.cp-memw{transition:none}.cp-memw.hit{transform:none}}
 .cp-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:10px 0 4px}
 .cp-rl{min-width:56px;font-size:12.5px;color:var(--ink-3)}
@@ -160,7 +160,7 @@
 .cp-pl.mu>:not(.cp-pm),.cp-pl.by>:not(.cp-pm,.cp-pu){opacity:.38}
 .cp-rng{position:relative;height:10px;border-radius:3px;background:var(--inset)}
 .cp-rng i{position:absolute;top:3px;height:4px;border-radius:2px;background:var(--ink-2)}
-@media (max-width:560px){.cp-ph,.cp-pl{grid-template-columns:32px minmax(0,1fr) 36px 36px;gap:6px;padding:0 6px}.cp-ph span:nth-child(3),.cp-ph span:nth-child(4),.cp-pg,.cp-pl .cp-rng{display:none}}
+@media (--max-560){.cp-ph,.cp-pl{grid-template-columns:32px minmax(0,1fr) 36px 36px;gap:6px;padding:0 6px}.cp-ph span:nth-child(3),.cp-ph span:nth-child(4),.cp-pg,.cp-pl .cp-rng{display:none}}
 @media (prefers-reduced-motion:reduce){.cp-pl{transition:none}}
 .cp-src{display:inline-flex;border:1px solid var(--line-2);border-radius:15px;overflow:hidden;background:var(--surface)}
 .cp-src button{display:inline-flex;align-items:center;gap:5px;min-height:28px;padding:0 11px;border:0;background:none;color:var(--ink-2);font:700 13px var(--sans);cursor:pointer}
