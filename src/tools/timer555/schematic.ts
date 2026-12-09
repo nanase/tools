@@ -1,11 +1,12 @@
 /**
  * 回路図の SVG と電流の通り道。.astro（ビルド時の最初の図）とブラウザの両方で使う。
- * 配線は data-n（電圧の名前）で色を、部品の地は両端の電圧のグラデーションで塗る（lib は flow.ts）。
+ * 配線は data-n（電圧の名前）で色を、部品の地は両端の電圧のグラデーションで塗る（flow.ts）。
  * 電流の通り道（枝）は VCC から GND までの折れ線で、同じ線を通る枝の電流は flow.ts で足し合わせる
  */
+import { type Pt, schematicParts } from '@lib/circuit/parts';
 import type { CirId, Vals } from './circuits';
 
-export type Pt = [number, number];
+export type { Pt };
 /** 電流の枝: k は circuits.ts の state().I の名前。p は折れ線の並び（555 の中は描かないので途切れる） */
 export interface Branch {
   k: string;
@@ -26,18 +27,7 @@ export interface Drawing {
 }
 
 /* ---------- 部品 ---------- */
-const wire = (n: string, d: string) => `<path class="t5-w" data-n="${n}" d="${d}"/>`;
-const grad = (id: string, x1: number, y1: number, x2: number, y2: number, a: string, b: string) =>
-  `<linearGradient id="t5g-${id}" gradientUnits="userSpaceOnUse" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"><stop offset="0" data-n="${a}"/><stop offset="1" data-n="${b}"/></linearGradient>`;
-/** 縦の抵抗器（上 a・下 b） */
-const res = (id: string, x: number, y1: number, y2: number, a: string, b: string) =>
-  `${grad(id, x, y1, x, y2, a, b)}<rect class="t5-b" x="${x - 6}" y="${y1}" width="12" height="${y2 - y1}" fill="url(#t5g-${id})"/>`;
-/** 横の抵抗器（左 a・右 b） */
-const resH = (id: string, x1: number, x2: number, y: number, a: string, b: string) =>
-  `${grad(id, x1, y, x2, y, a, b)}<rect class="t5-b" x="${x1}" y="${y - 6}" width="${x2 - x1}" height="12" fill="url(#t5g-${id})"/>`;
-/** コンデンサ（上の極板 y・下の極板 y + 8）。極板は各電圧の色、間は電位差のグラデーション */
-const cap = (id: string, x: number, y: number, a: string, b: string) =>
-  `${grad(id, x, y, x, y + 8, a, b)}<rect x="${x - 12}" y="${y}" width="24" height="8" fill="url(#t5g-${id})" opacity=".55"/><path class="t5-w t5-pl" data-n="${a}" d="M${x - 13} ${y}H${x + 13}"/><path class="t5-w t5-pl" data-n="${b}" d="M${x - 13} ${y + 8}H${x + 13}"/>`;
+const { wire, grad, resH, resV: res, cap, jn, sub, lbl } = schematicParts({ cls: 't5', gid: 't5g', jr: 2.6, vy: 17 });
 /** LED（下向き。中心 y、上 a・下 b） */
 const led = (id: string, x: number, y: number, a: string, b: string) =>
   `${grad(id, x, y - 11, x, y + 11, a, b)}<circle class="t5-led" id="${id}" cx="${x}" cy="${y}" r="11" stroke="url(#t5g-${id})"/><path class="t5-ln" d="M${x - 5} ${y - 4}H${x + 5}L${x} ${y + 4}ZM${x - 5} ${y + 4}H${x + 5}"/>`;
@@ -50,7 +40,6 @@ const gnd = (x: number, y: number) =>
   `<path class="t5-ln" d="M${x} ${y}V${y + 8}M${x - 9} ${y + 8}H${x + 9}M${x - 6} ${y + 12}H${x + 6}M${x - 3} ${y + 16}H${x + 3}"/>`;
 const vccSym = (x: number, y: number) =>
   `${wire('rail', `M${x - 7} ${y}H${x + 7}M${x} ${y}V${y + 10}`)}<text class="s-t" x="${x}" y="${y - 4}" text-anchor="middle">VCC</text>`;
-const jn = (...p: Pt[]) => p.map(([x, y]) => `<circle class="t5-j" cx="${x}" cy="${y}" r="2.6"/>`).join('');
 /** 押しボタン（縦）。押すと棒が接点に触れる。図をクリック・タップしている間押す */
 const btn = (k: 'trig' | 'rst', x: number, y1: number, y2: number, label: string) => {
   const m = (y1 + y2) / 2;
@@ -59,9 +48,6 @@ const btn = (k: 'trig' | 'rst', x: number, y1: number, y2: number, label: string
 <text class="t5-act" x="${x + 9}" y="${m + 4}">${label}</text>
 <rect class="t5-hit" data-btn="${k}" x="${x - 18}" y="${y1 - 4}" width="${label.length > 2 ? 54 : 48}" height="${y2 - y1 + 8}" rx="4" tabindex="0" role="button" aria-label="${label}"/>`;
 };
-const lbl = (x: number, y: number, sym: string, id: string, anchor = 'end') =>
-  `<text class="s-l" x="${x}" y="${y}" text-anchor="${anchor}">${sym}</text><text class="s-v" id="${id}" x="${x}" y="${y + 17}" text-anchor="${anchor}"></text>`;
-const sub = (s: string) => `<tspan font-size="9" dy="3">${s}</tspan>`;
 
 /* ---------- 電流の通り道の部品 ---------- */
 const PIN1: Pt[] = [

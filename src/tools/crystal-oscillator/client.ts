@@ -1,5 +1,6 @@
 /** 水晶発振回路のページの入口: 水晶の選択 → 入力 → 計算 → 回路図の動き・地点の札・波形・発振する範囲・計算結果・共振の鋭さ */
 
+import { DotRun, flowSpeed, NetColors } from '@lib/circuit/flow';
 import { comma, fmt, fmtR, ro } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
 import { $, $$, setHtml, setText, svgEl } from '@lib/ui/dom';
@@ -364,41 +365,13 @@ syncCh();
 
 /* ---------- 回路図の色と粒 ---------- */
 const nets = [...sch.querySelectorAll<SVGElement>('[data-n]')];
-const rgbOf = (s: string): [number, number, number] => {
-  const h = s.trim().replace('#', '');
-  return [0, 2, 4].map((i) => Number.parseInt(h.slice(i, i + 2), 16) || 0) as [number, number, number];
-};
-let c0: [number, number, number] = [163, 171, 177],
-  c1: [number, number, number] = [93, 158, 0];
-function readColors(): void {
-  const cs = getComputedStyle(sch);
-  c0 = rgbOf(cs.getPropertyValue('--xo-v0') || '#a3abb1');
-  c1 = rgbOf(cs.getPropertyValue('--xo-v1') || '#5d9e00');
-}
-const vcol = (v: number) => {
-  const t = Math.max(0, Math.min(1, v / VDD));
-  return `rgb(${c0.map((a, i) => Math.round(a + ((c1[i] as number) - a) * t)).join(',')})`;
-};
-/** 粒の間隔と速さ。速さは電流の 0.35 乗（555 と同じ。20 mA で 160 図の単位/秒） */
+const colors = new NetColors(sch, '--xo-v0', '--xo-v1', ['#a3abb1', '#5d9e00']);
+/** 粒の間隔と速さ。0.1 μA 未満は止め、動くときは 3 以上（flowSpeed） */
 const GAP = 15;
-const pxPerSec = (i: number) => {
-  const a = Math.abs(i);
-  return a < 1e-7 ? 0 : Math.max(3, 160 * (a / 0.02) ** 0.35);
-};
+const pxPerSec = (i: number) => flowSpeed(i, 1e-7, 3);
 const ptsG = svgEl('g');
 sch.insertBefore(ptsG, sch.querySelector('.xo-lead'));
-const runs = SEGS.map((s) => {
-  const len = Math.hypot(s.b[0] - s.a[0], s.b[1] - s.a[1]),
-    n = Math.max(1, Math.round(len / GAP)),
-    dots = Array.from({ length: n }, () => {
-      const c = svgEl('circle');
-      c.setAttribute('r', '2.6');
-      c.setAttribute('class', 'xo-pt');
-      ptsG.appendChild(c);
-      return c;
-    });
-  return { s, len, dots, gap: len / n, ph: 0 };
-});
+const runs = SEGS.map((s) => ({ s, dots: new DotRun(ptsG, [s.a, s.b], GAP, 'xo-pt') }));
 
 /* ---------- 地点の札の小さな波形 ---------- */
 const spk = new Map(
@@ -536,13 +509,8 @@ function drawWave(a: number, ph: number, on: boolean): void {
 
 /* ---------- フレーム ---------- */
 const frames = frameLoop(frame, { maxDt: 0.05, from: 'created' });
-let colorAt = 0;
 function frame(dt: number): void {
-  colorAt -= dt;
-  if (colorAt <= 0) {
-    readColors();
-    colorAt = 0.5;
-  }
+  colors.tick(dt);
   applyPend();
   if (playing) {
     wall += dt;
@@ -553,30 +521,18 @@ function frame(dt: number): void {
     on = power,
     p = probe(res, parts, a, phase, on);
   /* 配線と極板の色・部品の地のグラデーション */
-  for (const el of nets) {
-    const n = el.dataset.n as string,
-      v = n === 'gnd' ? 0 : (p[n as keyof Probe] ?? 0);
-    const c = vcol(v);
-    if (el.tagName === 'stop') el.setAttribute('stop-color', c);
-    else el.style.stroke = c;
-  }
+  colors.paint(nets, (n) => (n === 'gnd' ? 0 : (p[n as keyof Probe] ?? 0)), VDD);
   /* 粒 */
   const pdt = playing ? dt : 0;
   for (const r of runs) {
     const i = r.s.i(p),
       v = pxPerSec(i) * ptMul;
     if (!v) {
-      for (const c of r.dots) c.setAttribute('visibility', 'hidden');
+      r.dots.hide();
       continue;
     }
-    r.ph = (((r.ph + Math.sign(i) * v * pdt) % r.gap) + r.gap) % r.gap;
-    const { a: A, b: B } = r.s;
-    r.dots.forEach((c, k) => {
-      const f = ((r.ph + k * r.gap) % r.len) / r.len;
-      c.setAttribute('cx', (A[0] + (B[0] - A[0]) * f).toFixed(1));
-      c.setAttribute('cy', (A[1] + (B[1] - A[1]) * f).toFixed(1));
-      c.setAttribute('visibility', 'visible');
-    });
+    const gap = r.dots.gap;
+    r.dots.show((((r.dots.ph + Math.sign(i) * v * pdt) % gap) + gap) % gap);
   }
   sparks(a, phase, on);
   drawWave(a, phase, on);
@@ -585,7 +541,7 @@ function frame(dt: number): void {
 
 /* ---------- 配色と大きさの変化 ---------- */
 const recolor = () => {
-  readColors();
+  colors.read();
   bands();
   drawQ($<HTMLCanvasElement>('#xo-q'), res);
   if (view === 'map') redrawMap();

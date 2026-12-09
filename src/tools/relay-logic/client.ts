@@ -4,16 +4,17 @@
  * 組み合わせ回路は真理値表、順序回路は直近 10 秒のタイミングチャートを右に出す
  */
 
+import { DotRun } from '@lib/circuit/flow';
 import { perfNow } from '@lib/num/clock';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
-import { $, $$, svgEl } from '@lib/ui/dom';
+import { $, $$ } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
 import { forget, store } from '@lib/ui/store';
 import { storedString } from '@lib/ui/stored';
 import { ensure, play, setSound, soundOn } from './audio';
 import { DEF, DEFS, type Def } from './circuits';
-import { buildCircuit, type Circuit, conduct, ideal, loadsOn, type Pt } from './net';
+import { buildCircuit, type Circuit, conduct, ideal, loadsOn } from './net';
 import { IC_MIN, type RelayEvent } from './relay';
 import { Sim } from './sim';
 import {
@@ -56,8 +57,8 @@ interface Els {
   cap: Element[];
   /** 同じリレーの接点をつなぐ点線と、両端の接点 */
   lk: [Element, Circuit['D'][number], Circuit['D'][number]][];
-  /** 電流の粒: 通り道・区間の長さ・粒・進んだ距離・見せているか */
-  runs: (FlowRun & { seg: number[]; len: number; dots: SVGCircleElement[]; ph: number; vis: boolean })[];
+  /** 電流の粒: 通り道と粒 */
+  runs: (FlowRun & { dots: DotRun })[];
 }
 const st = {
   def: DEF[DEF_ID] as Def,
@@ -101,20 +102,7 @@ function draw(): void {
     runs: [],
   };
   const pts = svg.querySelector('.pts') as SVGGElement;
-  for (const r of flowRuns(G)) {
-    const seg = r.pts.slice(1).map((p, i) => Math.hypot(p[0] - r.pts[i][0], p[1] - r.pts[i][1])),
-      len = seg.reduce((a, b) => a + b, 0),
-      dots: SVGCircleElement[] = [];
-    for (let k = Math.max(1, Math.round(len / GAP)); k > 0; k--) {
-      const c = svgEl('circle');
-      c.setAttribute('r', '2.6');
-      c.setAttribute('class', 'pt');
-      c.setAttribute('visibility', 'hidden');
-      pts.appendChild(c);
-      dots.push(c);
-    }
-    st.el.runs.push({ ...r, seg, len, dots, ph: 0, vis: false });
-  }
+  for (const r of flowRuns(G)) st.el.runs.push({ ...r, dots: new DotRun(pts, r.pts, GAP, 'pt') });
   /* 図は縮めず、枠より広ければ横にスクロールする（文字を 13〜15 px に保つ） */
   svg.style.minWidth = `${G.W}px`;
   $('#ry-lg').innerHTML = legendHtml(def, G);
@@ -123,15 +111,6 @@ function draw(): void {
   paint();
 }
 const rd = (v: number) => Math.round(v * 100) / 100;
-/** 折れ線の上の距離 s の点 */
-function along(r: Els['runs'][number], s: number): Pt {
-  let i = 0;
-  while (i < r.seg.length - 1 && s > r.seg[i]) s -= r.seg[i++];
-  const [x0, y0] = r.pts[i],
-    [x1, y1] = r.pts[i + 1],
-    f = r.seg[i] ? s / r.seg[i] : 0;
-  return [x0 + (x1 - x0) * f, y0 + (y1 - y0) * f];
-}
 /** 今の状態を図に塗る。dt は粒を進める実際の時間 [秒] */
 function paint(dt = 0): void {
   const el = st.el,
@@ -221,19 +200,10 @@ function paint(dt = 0): void {
       f = -ic;
     }
     if (!dir) {
-      if (r.vis) for (const c of r.dots) c.setAttribute('visibility', 'hidden');
-      r.vis = false;
+      r.dots.hide();
       continue;
     }
-    r.ph = (r.ph + dir * f * dt * PX_S) % r.len;
-    const gap = r.len / r.dots.length;
-    r.dots.forEach((c, k) => {
-      const [x, y] = along(r, (((r.ph + k * gap) % r.len) + r.len) % r.len);
-      c.setAttribute('cx', x.toFixed(1));
-      c.setAttribute('cy', y.toFixed(1));
-      if (!r.vis) c.setAttribute('visibility', 'visible');
-    });
-    r.vis = true;
+    r.dots.show((r.dots.ph + dir * f * dt * PX_S) % r.dots.len);
   }
 }
 
