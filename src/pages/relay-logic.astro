@@ -29,7 +29,7 @@ const G0 = buildCircuit(D0.rungs, D0.ins.length);
       <LedToggle slot="aux" id="ry-snd" label="音" on />
       <div class="ry-pick">
         <button type="button" class="ry-pv" id="ry-prev" title="前の回路" aria-label="前の回路"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 2.5L4 6l3.5 3.5"/></svg></button>
-        <div class="ry-selw"><select id="ry-sel" aria-label="回路" autocomplete="off">
+        <div class="selbox bold ry-selw"><select id="ry-sel" aria-label="回路" autocomplete="off">
           {GROUPS.map(([g, nm]) => (
             <optgroup label={nm}>{DEFS.filter((c) => c.g === g).map((c) => <option value={c.id} selected={c.id === D0.id}>{c.name}</option>)}</optgroup>
           ))}
