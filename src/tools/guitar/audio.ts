@@ -55,6 +55,7 @@ export class GuitarAudio {
 
   /** ワークレットを読み込んだあとに、音の経路を作る */
   private build(ac: AudioContext): boolean {
+    /* 音量だけ（リミッタは入れない）。lib/audio/master-out.ts の MasterOut はリミッタを必ず入れ、音が変わるので使わない */
     const node = new AudioWorkletNode(ac, 'guitar-model', { numberOfInputs: 0, outputChannelCount: [2] }),
       master = ac.createGain();
     master.gain.value = 10 ** (this.db / 20);

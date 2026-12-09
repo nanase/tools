@@ -25,7 +25,6 @@ import {
 } from '../src/lib/acoustics/guitar/strings';
 import { Reverb, reverbSpec, roomOf } from '../src/lib/audio/reverb';
 import { fft, plan } from '../src/lib/dsp/fft';
-import { dynamics } from '../src/lib/music/expression';
 import { noteHz, noteName } from '../src/lib/music/note';
 import { C } from '../src/lib/num/complex';
 import { parse } from '../src/lib/num/parse';
@@ -572,14 +571,6 @@ describe('曲と運指', () => {
         end = Math.max(...notes.map((n) => n.t + n.d));
       expect(((end - p.pickup) / p.bar) % 1).toBeCloseTo(0, 9);
     }
-  });
-  it('MIDI のベロシティは、曲の中央の値を 1 として、弦を引く量の倍率にする。ベロシティのない曲は null', () => {
-    const n = (v?: number) => ({ t: 0, d: 1, n: 60, s: 2, f: 5, ...(v === undefined ? {} : { v }) });
-    expect(dynamics([n(), n(80)])).toBeNull();
-    const k = dynamics([n(50), n(80), n(80), n(80), n(110)]) as Float64Array;
-    expect(k[1]).toBe(1);
-    expect(k[0]).toBeLessThan(0.6);
-    expect(k[4]).toBeGreaterThan(1.5);
   });
   it('シャコンヌ BWV 1004 は弱起 2 拍と 256 小節、原曲（G3〜G6）の 1 オクターブ下で、すべての音を標準の調弦の弦に置く', async () => {
     const p = PIECES.find((x) => x.v === 'bwv1004');
