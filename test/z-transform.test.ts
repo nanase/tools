@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ART } from '../src/lib/cards/card-art';
+import { ART } from '../src/data/card-art';
 import { chaptersHtml } from '../src/tools/z-transform/chapters';
 
 const html = chaptersHtml();

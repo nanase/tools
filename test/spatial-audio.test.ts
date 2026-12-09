@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { ART, LOOP } from '../src/lib/cards/card-art';
+import { ART, LOOP } from '../src/data/card-art';
 import { prepareClip } from '../src/tools/spatial-audio/clip';
 import { CREDITS } from '../src/tools/spatial-audio/credits';
 import {

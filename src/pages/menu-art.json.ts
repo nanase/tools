@@ -1,7 +1,7 @@
 /** メニューの図柄（カードの止まっているときの絵）。全ページの HTML に入れると重いので、メニューを初めて開くときに読む（lib/page/site.ts） */
 
-import { artAt } from '@lib/cards/card-art';
 import type { APIRoute } from 'astro';
+import { artAt } from '../data/card-art';
 import { TOOLS } from '../data/tools';
 
 export const GET: APIRoute = () =>
