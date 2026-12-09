@@ -1,7 +1,9 @@
+import { makeSource, type SrcName } from '../../../src/lib/audio/test-source';
+import { type Law, quantize } from '../../../src/lib/dsp/quantize';
+import { type Rc, restore, sample } from '../../../src/lib/dsp/resample';
 import { COL, drawOverview, readAt, readCols, trigger } from '../../../src/lib/gfx/wave-canvas';
 import { bitStr, drawScope, drawSpec, levelList } from '../../../src/tools/pcm/fig';
-import { type Law, quantize, type Rc, restore, sample, specAt } from '../../../src/tools/pcm/pcm';
-import { makeSource, type SrcName } from '../../../src/tools/pcm/sources';
+import { specAt } from '../../../src/tools/pcm/pcm';
 import { canvas, type Scenes } from '../support';
 
 const F = 44100,

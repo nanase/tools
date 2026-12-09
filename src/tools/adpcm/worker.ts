@@ -2,21 +2,13 @@
  * 音の計算をメインスレッドの外で行う。音源は 1 度だけ受け取るか作って持っておき、
  * 条件ごとに「同じビット数の PCM」「ADPCM」「原音との差」の音をチャンネルごとに返す。図の列は先頭のチャンネルだけ返す
  */
+
+import { type GenJob, SourceCache, type SrcJob } from '@lib/audio/listen-job';
+import { quantize } from '@lib/dsp/quantize';
+import { restore, sample } from '@lib/dsp/resample';
 import { snrDb } from '@lib/num/db';
-import { quantize, restore, sample } from '../pcm/pcm';
-import { makeSource, type SrcName, TEST_FS } from '../pcm/sources';
 import { type AdpSet, encode, type Marks, marks } from './adpcm';
 
-export interface GenJob {
-  kind: 'gen';
-  name: SrcName;
-  f: number;
-}
-export interface SrcJob {
-  kind: 'src';
-  x: Float32Array[];
-  F: number;
-}
 export interface RunJob {
   kind: 'run';
   id: number;
@@ -54,49 +46,28 @@ export interface Out {
   marks: Marks;
 }
 
-let base: Float32Array[] = [],
-  F = TEST_FS,
-  ver = 0;
-let xKey = '',
-  x: Float32Array[] = [];
+const src = new SourceCache();
 let sKey = '',
   s: Float64Array[] = [],
   so: Float32Array[] = [];
 
-function input(lv: number): Float32Array[] {
-  const k = `${ver}|${lv}`;
-  if (k !== xKey) {
-    const g = 10 ** (lv / 20);
-    x = base.map((c) => Float32Array.from(c, (v) => v * g));
-    xKey = k;
-  }
-  return x;
-}
 function sampled(lv: number, fs: number): void {
-  const k = `${ver}|${lv}|${fs}`;
+  const k = `${src.ver}|${lv}|${fs}`;
   if (k === sKey) return;
-  const xx = input(lv);
-  s = xx.map((c) => sample(c, F, fs, true));
-  so = s.map((c, i) => restore(c, F, fs, xx[i].length, 'smooth'));
+  const xx = src.input(lv);
+  s = xx.map((c) => sample(c, src.F, fs, true));
+  so = s.map((c, i) => restore(c, src.F, fs, xx[i].length, 'smooth'));
   sKey = k;
 }
 
 self.onmessage = (e: MessageEvent<Job>) => {
   const j = e.data;
-  if (j.kind === 'gen') {
-    base = makeSource(j.name, j.f);
-    F = TEST_FS;
-    ver++;
-    return;
-  }
-  if (j.kind === 'src') {
-    base = j.x;
-    F = j.F;
-    ver++;
+  if (j.kind === 'gen' || j.kind === 'src') {
+    src.take(j);
     return;
   }
   const { fs, set } = j,
-    xx = input(j.lv);
+    xx = src.input(j.lv);
   sampled(j.lv, fs);
   const po: Float32Array[] = [],
     yo: Float32Array[] = [],
@@ -108,8 +79,8 @@ self.onmessage = (e: MessageEvent<Job>) => {
     const N = xx[i].length,
       a = encode(c, set),
       q = quantize(c, set.bits),
-      o = restore(a.y, F, fs, N, 'smooth');
-    po.push(restore(q.y, F, fs, N, 'smooth'));
+      o = restore(a.y, src.F, fs, N, 'smooth');
+    po.push(restore(q.y, src.F, fs, N, 'smooth'));
     yo.push(o);
     df.push(Float32Array.from(o, (v, n) => v - so[i][n]));
     for (let n = 0; n < c.length; n++) {
@@ -121,7 +92,7 @@ self.onmessage = (e: MessageEvent<Job>) => {
   })[0];
   const out: Out = {
     id: j.id,
-    F,
+    F: src.F,
     fs,
     bits: set.bits,
     x: xx.map((c) => c.slice()),

@@ -2,20 +2,13 @@
  * 音の計算をメインスレッドの外で行う。音源は 1 度だけ受け取るか作って持っておき、
  * 条件ごとに「標本化だけ」「量子化だけ」「両方」の音をチャンネルごとに返す。図の列は先頭のチャンネルだけ返す
  */
-import { snrDb } from '@lib/num/db';
-import { type PcmSet, quantize, restore, sample } from './pcm';
-import { makeSource, type SrcName, TEST_FS } from './sources';
 
-export interface GenJob {
-  kind: 'gen';
-  name: SrcName;
-  f: number;
-}
-export interface SrcJob {
-  kind: 'src';
-  x: Float32Array[];
-  F: number;
-}
+import { type GenJob, SourceCache, type SrcJob } from '@lib/audio/listen-job';
+import { quantize } from '@lib/dsp/quantize';
+import { restore, sample } from '@lib/dsp/resample';
+import { snrDb } from '@lib/num/db';
+import type { PcmSet } from './pcm';
+
 export interface RunJob {
   kind: 'run';
   id: number;
@@ -45,27 +38,14 @@ export interface Out {
   snrQ: number;
 }
 
-let base: Float32Array[] = [],
-  F = TEST_FS,
-  ver = 0;
-let xKey = '',
-  x: Float32Array[] = [];
+const src = new SourceCache();
 let sKey = '',
   s: Float64Array[] = [];
 
-function input(lv: number): Float32Array[] {
-  const k = `${ver}|${lv}`;
-  if (k !== xKey) {
-    const g = 10 ** (lv / 20);
-    x = base.map((c) => Float32Array.from(c, (v) => v * g));
-    xKey = k;
-  }
-  return x;
-}
 function sampled(lv: number, fs: number, aa: boolean): Float64Array[] {
-  const k = `${ver}|${lv}|${fs}|${aa}`;
+  const k = `${src.ver}|${lv}|${fs}|${aa}`;
   if (k !== sKey) {
-    s = input(lv).map((c) => sample(c, F, fs, aa));
+    s = src.input(lv).map((c) => sample(c, src.F, fs, aa));
     sKey = k;
   }
   return s;
@@ -73,20 +53,12 @@ function sampled(lv: number, fs: number, aa: boolean): Float64Array[] {
 
 self.onmessage = (e: MessageEvent<Job>) => {
   const j = e.data;
-  if (j.kind === 'gen') {
-    base = makeSource(j.name, j.f);
-    F = TEST_FS;
-    ver++;
-    return;
-  }
-  if (j.kind === 'src') {
-    base = j.x;
-    F = j.F;
-    ver++;
+  if (j.kind === 'gen' || j.kind === 'src') {
+    src.take(j);
     return;
   }
   const { fs, bits, law, dith, aa, rc } = j.set,
-    xx = input(j.lv),
+    xx = src.input(j.lv),
     ss = sampled(j.lv, fs, aa),
     so: Float32Array[] = [],
     qy: Float32Array[] = [],
@@ -99,9 +71,9 @@ self.onmessage = (e: MessageEvent<Job>) => {
       /* 量子化だけ: 標本化の影響を入れないよう、音源の標本化周波数のまま丸める */
       qq = quantize(c, bits, law, dith),
       bq = quantize(ss[i], bits, law, dith);
-    so.push(restore(ss[i], F, fs, N, rc));
+    so.push(restore(ss[i], src.F, fs, N, rc));
     qy.push(Float32Array.from(qq.y));
-    bo.push(restore(bq.y, F, fs, N, rc));
+    bo.push(restore(bq.y, src.F, fs, N, rc));
     if (i === 0) qe = Float32Array.from(qq.e);
     for (let n = 0; n < N; n++) {
       ps += c[n] * c[n];
@@ -110,7 +82,7 @@ self.onmessage = (e: MessageEvent<Job>) => {
   });
   const out: Out = {
     id: j.id,
-    F,
+    F: src.F,
     fs,
     bits,
     x: xx.map((c) => c.slice()),

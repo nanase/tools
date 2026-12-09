@@ -1,6 +1,6 @@
-/** サンプル音源（1 周の長さは 4 秒）。音楽の音は MP3 のページと共有する */
-import { MUSIC, type MusicName, makeMusic } from '@lib/audio/sample-music';
-import { decay, saw, sine, sweep } from './pcm';
+/** サンプル音源（1 周の長さは 4 秒）。音楽の音は MP3 のページと共有する。PCM と ADPCM のページが使う */
+import { MUSIC, type MusicName, makeMusic } from './sample-music';
+import { decay, saw, sine, sweep } from './test-signal';
 
 export type SrcName = MusicName | 'saw' | 'sine' | 'decay' | 'sweep';
 /** 周波数の行を使う音源 */

@@ -3,21 +3,19 @@
  * 下は「ADPCM のしくみ」（固定の値で 6 つの工程を順に動かす）。音の計算はワーカーで行う
  */
 
+import { CalcLoop } from '@lib/audio/calc-loop';
 import { Deck } from '@lib/audio/deck';
-import { bindAudioFile } from '@lib/audio-input/audio-file';
-import { bindRecorder, Recorder } from '@lib/audio-input/recorder';
-import { COL, drawOverview, readCols, trigger } from '@lib/gfx/wave-canvas';
+import { DeckPanel } from '@lib/audio/deck-panel';
+import { levelLabel, snrLabel } from '@lib/audio/labels';
+import { type SrcName, TEST_FS } from '@lib/audio/test-source';
+import { ListenSource, type Rec, type SrcKind } from '@lib/audio-input/listen-source';
+import { trigger } from '@lib/gfx/wave-canvas';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
-import { asleep } from '@lib/ui/device';
 import { $, $$, setText as txt } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
-import { HowPlayer } from '@lib/ui/how-player';
-import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
-import { onThemeChange } from '@lib/ui/theme';
-import { hasFreq, type SrcName, TEST_FS } from '../pcm/sources';
-import { snrLabel } from '../pcm/text';
+import { StoryHow } from '@lib/ui/story-how';
 import type { Marks } from './adpcm';
 import { drawGap, drawWhole, drawZoom, WHOLE_L, WHOLE_R, type Win } from './fig';
 import { PARAMS, type PKey, PRESETS } from './params';
@@ -26,12 +24,6 @@ import type { Job, Out } from './worker';
 
 initToolPage();
 
-type SrcKind = 'test' | 'file' | 'mic';
-interface Rec {
-  /** チャンネルごとの列 */
-  x: Float32Array[];
-  F: number;
-}
 /** ファイルとマイクの長さの上限 [s] */
 const MAX = 10;
 
@@ -55,64 +47,16 @@ const S = {
   file: null as Rec | null,
   mic: null as Rec | null,
 };
-let res: Out | null = null,
-  dirty = true;
+let res: Out | null = null;
 
-/* ---------- 計算のワーカー: 動いている間に頼まれたら、終わってから最新の条件で 1 度だけ頼み直す ---------- */
-let jobN = 0,
-  busy = false,
-  again = false,
-  timer = 0,
-  srcKey = '';
-function post(): void {
-  const rec = S.kind === 'file' ? S.file : S.kind === 'mic' ? S.mic : null;
-  if (S.kind !== 'test' && !rec) {
-    res = null;
-    deck.set([], TEST_FS);
-    show();
-    return;
-  }
-  const key = rec ? `r${rec.x[0].length}/${rec.F}/${S.kind}` : `g${S.src}/${hasFreq(S.src) ? S.f : 0}`;
-  if (key !== srcKey) {
-    srcKey = key;
-    worker.postMessage(
-      (rec ? { kind: 'src', x: rec.x, F: rec.F } : { kind: 'gen', name: S.src, f: S.f }) satisfies Job,
-    );
-  }
-  busy = true;
-  $('#ls-busy').hidden = false;
-  worker.postMessage({
-    kind: 'run',
-    id: ++jobN,
-    lv: S.lv,
-    fs: S.fs,
-    set: { bits: S.bits, pred: S.pred, adapt: S.adapt, fix: S.gap },
-  } satisfies Job);
-}
+/** 計算を頼む。動いている間に頼まれたら、終わってから最新の条件で 1 度だけ頼み直す（CalcLoop） */
 function run(): void {
-  clearTimeout(timer);
-  timer = window.setTimeout(() => {
-    if (busy) again = true;
-    else post();
-  }, 20);
+  calc.run();
 }
-worker.onmessage = (e: MessageEvent<Out>) => {
-  busy = false;
-  if (again) {
-    again = false;
-    post();
-    return;
-  }
-  $('#ls-busy').hidden = true;
-  res = e.data;
-  deck.set([res.x, res.po, res.yo, res.df], res.F);
-  show();
-};
 
 /* ---------- 文と数値 ---------- */
-const minusDb = (v: number) => (v > 0 ? `+${v}` : `${v}`.replace('-', '−'));
 function show(): void {
-  txt('#k-0', `${minusDb(S.lv)} dB`);
+  txt('#k-0', `${levelLabel(S.lv)} dB`);
   txt('#k-1', res ? `SN 比 ${snrLabel(res.snrQ)} dB` : ' ');
   txt('#k-2', res ? `SN 比 ${snrLabel(res.snrA)} dB` : ' ');
   txt('#zm-eff', res ? `SN 比 ${snrLabel(res.snrA)} dB（同じビット数の PCM は ${snrLabel(res.snrQ)} dB）` : '');
@@ -120,8 +64,7 @@ function show(): void {
     const p = PRESETS[Number(b.dataset.i)];
     b.setAttribute('aria-pressed', String(p.fs === S.fs && p.bits === S.bits && S.pred && S.adapt));
   }
-  dirty = true;
-  overview = true;
+  panel.touch();
 }
 
 /* ---------- 図 ---------- */
@@ -181,52 +124,9 @@ $('#all-jump').addEventListener('click', (e) => {
 });
 
 /* ---------- 試聴 ---------- */
-const pp = $<HTMLButtonElement>('#ls-pp'),
-  wv = $('#ls-wv'),
-  keys = $$<HTMLButtonElement>('#ls-keys .pcm-key');
-let overview = true,
-  seen: Float32Array | null = null;
-deck.onState = () => {
-  pp.classList.toggle('on', deck.playing);
-  const t = deck.playing ? '一時停止' : '再生';
-  pp.setAttribute('aria-label', t);
-  pp.title = t;
-  keys.forEach((k, i) => {
-    k.setAttribute('aria-pressed', String(i === deck.sel));
-  });
-  dirty = true;
-};
-pp.addEventListener('click', () => deck.toggle());
-$('#ls-keys').addEventListener('click', (e) => {
-  const k = (e.target as Element).closest<HTMLElement>('.pcm-key');
-  if (k) deck.select(Number(k.dataset.i));
-});
-const seekAt = (e: PointerEvent) => {
-  const r = wv.getBoundingClientRect();
-  deck.seek(((e.clientX - r.left) / r.width) * deck.dur);
-};
-wv.addEventListener('pointerdown', (e) => {
-  wv.setPointerCapture(e.pointerId);
-  seekAt(e);
-});
-wv.addEventListener('pointermove', (e) => {
-  if (wv.hasPointerCapture(e.pointerId)) seekAt(e);
-});
-wv.addEventListener('keydown', (e) => {
-  const d = e.key === 'ArrowLeft' ? -0.5 : e.key === 'ArrowRight' ? 0.5 : 0;
-  if (d) deck.seek(deck.pos() + d);
-  else if (e.key === 'Home') deck.seek(0);
-  else return;
-  e.preventDefault();
-});
+const panel = new DeckPanel(deck, { root });
 
 /* ---------- 入力 ---------- */
-const tab = $('#ls-tab');
-const syncTab = () => {
-  tab.dataset.src = S.kind;
-  tab.dataset.freq = String(S.kind === 'test' && hasFreq(S.src));
-  tab.dataset.adapt = String(S.adapt);
-};
 let ready = false;
 const P = new ParamGroup<PKey>(PARAMS, (v, k) => {
   S.fs = v.fs;
@@ -239,7 +139,7 @@ const P = new ParamGroup<PKey>(PARAMS, (v, k) => {
   /* 生成時の 1 回目は値を受け取るだけ（画面の部品がまだそろっていない） */
   if (!ready || k === 'vol') return;
   if (k === 'ms') {
-    dirty = true;
+    panel.dirty = true;
     return;
   }
   show();
@@ -252,20 +152,38 @@ const predC = new Choice<string>($('#p-pred'), (v) => {
 });
 const adaptC = new Choice<string>($('#p-adapt'), (v) => {
   S.adapt = v === '1';
-  syncTab();
+  input.syncTab();
   show();
   run();
 });
-new Choice<SrcKind>($('#ls-src'), (v) => {
-  S.kind = v;
-  if (v !== 'mic' && rec.on) rec.stop();
-  syncTab();
-  run();
+const input = new ListenSource(S, {
+  deck,
+  max: MAX,
+  run,
+  tab: (el) => {
+    el.dataset.adapt = String(S.adapt);
+  },
 });
-new Choice<SrcName>($('#p-src'), (v) => {
-  S.src = v;
-  syncTab();
-  run();
+const calc = new CalcLoop<Job, Out>({
+  worker,
+  source: input,
+  job: (id) => ({
+    kind: 'run',
+    id,
+    lv: S.lv,
+    fs: S.fs,
+    set: { bits: S.bits, pred: S.pred, adapt: S.adapt, fix: S.gap },
+  }),
+  empty: () => {
+    res = null;
+    deck.set([], TEST_FS);
+    show();
+  },
+  done: (out) => {
+    res = out;
+    deck.set([res.x, res.po, res.yo, res.df], res.F);
+    show();
+  },
 });
 const presetBtns = $$<HTMLButtonElement>('#ls-pre .chip');
 $('#ls-pre').addEventListener('click', (e) => {
@@ -278,114 +196,34 @@ $('#ls-pre').addEventListener('click', (e) => {
   adaptC.choose('1');
   P.set('fs', p.fs);
   P.set('bits', p.bits);
-  syncTab();
+  input.syncTab();
   show();
   run();
 });
 
-/* ファイル: 選ぶ・枠へ落とす */
-bindAudioFile({
-  input: $<HTMLInputElement>('#ls-file'),
-  button: $('#ls-fileBtn'),
-  drop: $('.a-set'),
-  msg: $('#ls-fileMsg'),
-  max: MAX,
-  context: () => deck.ctx(),
-  take: (b, n) => {
-    S.file = {
-      x: Array.from({ length: Math.min(2, b.numberOfChannels) }, (_, c) => b.getChannelData(c).slice(0, n)),
-      F: b.sampleRate,
-    };
-    srcKey = '';
-  },
-  onLoad: () => {
-    if (S.kind !== 'file') $<HTMLButtonElement>('#ls-src button[data-v="file"]').click();
-    else run();
-  },
-});
-
-/* マイク: 押すと録り始め、もう一度押すか 10 秒で止める */
-const rec = new Recorder(() => deck.ctx(), MAX);
-bindRecorder(rec, {
-  button: $('#ls-rec'),
-  msg: $('#ls-micMsg'),
-  have: () => (S.mic ? S.mic.x[0].length / S.mic.F : null),
-  before: () => deck.pause(),
-});
-rec.onDone = (x, F) => {
-  S.mic = { x: [x], F };
-  srcKey = '';
-  rec.onChange();
-  if (S.kind === 'mic') run();
-};
-
-document.addEventListener('visibilitychange', () => {
-  if (!asleep()) return;
-  deck.suspend();
-  rec.stop();
-});
-
 /* ---------- ADPCM のしくみ ---------- */
-const cvH = $<HTMLCanvasElement>('#how-cv'),
-  how = new HowPlayer({
-    names: STEPS.map((s) => s[0]),
-    dura: 6,
-    hold: 1.2,
-    captions: CAPTIONS,
-    watch: cvH,
-  }),
-  thumbs = how.cards.map((b) => $<HTMLCanvasElement>('canvas', b));
-function drawHow(now: number, dt: number): void {
-  if (!how.seen) return;
-  how.advance(dt);
-  drawStory(cvH, how.i, how.u);
-  const tm = RM.matches ? 2.4 : now / 1000;
-  thumbs.forEach((c, i) => {
-    drawThumb(c, i, tm);
-  });
-  how.paintBar();
-}
+const story = new StoryHow({ steps: STEPS, dura: 6, hold: 1.2, captions: CAPTIONS, drawStory, drawThumb });
 
 /* ---------- 毎フレーム ---------- */
-const recolor = () => {
-  readCols(root);
-  dirty = true;
-  overview = true;
-};
-onThemeChange(recolor);
-new ResizeObserver(() => {
-  dirty = true;
-  overview = true;
-}).observe(root);
 let lastPos = -1;
 function loop(dt: number, now: number): void {
-  drawHow(now, dt);
+  story.draw(now, dt);
   const d = deck.dur,
     t = deck.pos();
-  if (deck.playing || dirty || t !== lastPos) {
-    dirty = false;
+  if (deck.playing || panel.dirty || t !== lastPos) {
+    panel.dirty = false;
     lastPos = t;
     drawFigs();
   }
-  const cur = deck.cur;
-  if (cur && (overview || cur !== seen)) {
-    overview = false;
-    seen = cur;
-    drawOverview($<HTMLCanvasElement>('#ls-wc'), cur, COL.ink3);
-  }
-  $('#ls-ph').style.left = `${(d ? (100 * t) / d : 0).toFixed(3)}%`;
-  txt('#ls-tm', `${t.toFixed(2)} / ${d.toFixed(2)} s`);
-  wv.setAttribute('aria-valuemax', d.toFixed(2));
-  wv.setAttribute('aria-valuenow', t.toFixed(2));
+  panel.paint(t);
   cvA.setAttribute('aria-valuemax', d.toFixed(2));
   cvA.setAttribute('aria-valuenow', t.toFixed(2));
 }
-readCols(root);
-syncTab();
-how.sync();
+input.syncTab();
+story.how.sync();
 ready = true;
 queueMicrotask(() => {
-  syncTab();
+  input.syncTab();
   show();
   run();
 });

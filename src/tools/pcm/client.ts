@@ -3,37 +3,32 @@
  * 下は「PCM のしくみ」（固定の値で 5 つの工程を順に動かす）。音の計算はワーカーで行う
  */
 
+import { CalcLoop } from '@lib/audio/calc-loop';
 import { Deck } from '@lib/audio/deck';
+import { DeckPanel } from '@lib/audio/deck-panel';
 import { onPick, pickAct } from '@lib/audio/gesture';
-import { bindAudioFile } from '@lib/audio-input/audio-file';
-import { bindRecorder, Recorder } from '@lib/audio-input/recorder';
-import { COL, drawOverview, readCols, trigger } from '@lib/gfx/wave-canvas';
+import { levelLabel, snrLabel } from '@lib/audio/labels';
+import { type SrcName, TEST_FS } from '@lib/audio/test-source';
+import { ListenSource, type Rec, type SrcKind } from '@lib/audio-input/listen-source';
+import type { Law } from '@lib/dsp/quantize';
+import type { Rc } from '@lib/dsp/resample';
+import { COL, trigger } from '@lib/gfx/wave-canvas';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
-import { asleep } from '@lib/ui/device';
 import { $, $$, setText as txt } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
-import { HowPlayer } from '@lib/ui/how-player';
 import { reserveHeight } from '@lib/ui/keep-height';
-import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
-import { onThemeChange } from '@lib/ui/theme';
+import { StoryHow } from '@lib/ui/story-how';
 import { drawScope, drawSpec } from './fig';
 import { PARAMS, type PKey, PRESETS } from './params';
-import { type Law, type Rc, specAt } from './pcm';
-import { hasFreq, type SrcName, TEST_FS } from './sources';
+import { specAt } from './pcm';
 import { CAPTIONS, drawStory, drawThumb, STEPS } from './story';
-import { kHzLabel, pcmLabel, snrLabel } from './text';
+import { kHzLabel, pcmLabel } from './text';
 import type { Job, Out } from './worker';
 
 initToolPage();
 
-type SrcKind = 'test' | 'file' | 'mic';
-interface Rec {
-  /** チャンネルごとの列 */
-  x: Float32Array[];
-  F: number;
-}
 /** ファイルとマイクの長さの上限 [s]、スペクトルの点数、図の時間の幅 [ms] */
 const MAX = 10,
   M = 4096,
@@ -57,64 +52,14 @@ const S = {
   file: null as Rec | null,
   mic: null as Rec | null,
 };
-let res: Out | null = null,
-  dirty = true;
+let res: Out | null = null;
 /** 実際のビット数（G.711 は 8 bit） */
 const bitsNow = () => (S.law === 'lin' ? S.bits : 8);
 
-/* ---------- 計算のワーカー: 動いている間に頼まれたら、終わってから最新の条件で 1 度だけ頼み直す ---------- */
-let jobN = 0,
-  busy = false,
-  again = false,
-  timer = 0,
-  srcKey = '';
-function post(): void {
-  const rec = S.kind === 'file' ? S.file : S.kind === 'mic' ? S.mic : null;
-  if (S.kind !== 'test' && !rec) {
-    res = null;
-    deck.set([], TEST_FS);
-    show();
-    return;
-  }
-  const key = rec ? `r${rec.x[0].length}/${rec.F}/${S.kind}` : `g${S.src}/${hasFreq(S.src) ? S.f : 0}`;
-  if (key !== srcKey) {
-    srcKey = key;
-    worker.postMessage(
-      (rec ? { kind: 'src', x: rec.x, F: rec.F } : { kind: 'gen', name: S.src, f: S.f }) satisfies Job,
-    );
-  }
-  busy = true;
-  $('#ls-busy').hidden = false;
-  worker.postMessage({
-    kind: 'run',
-    id: ++jobN,
-    lv: S.lv,
-    set: { fs: S.fs, bits: bitsNow(), law: S.law, dith: S.dith, aa: S.aa, rc: S.rc },
-  } satisfies Job);
-}
+/** 計算を頼む。動いている間に頼まれたら、終わってから最新の条件で 1 度だけ頼み直す（CalcLoop） */
 function run(): void {
-  clearTimeout(timer);
-  timer = window.setTimeout(() => {
-    if (busy) again = true;
-    else post();
-  }, 20);
+  calc.run();
 }
-worker.onmessage = (e: MessageEvent<Out>) => {
-  busy = false;
-  if (again) {
-    again = false;
-    post();
-    return;
-  }
-  $('#ls-busy').hidden = true;
-  res = e.data;
-  deck.set([res.x, res.so, res.qy, res.bo], res.F);
-  if (startNext) {
-    startNext = false;
-    if (!deck.playing) void deck.play();
-  }
-  show();
-};
 
 /* ---------- 文と数値 ---------- */
 function show(): void {
@@ -122,7 +67,7 @@ function show(): void {
     ny = kHzLabel(S.fs / 2);
   const F = res?.F ?? TEST_FS;
   txt('#s-eff', S.fs >= F ? '音の変化なし' : S.aa ? `${ny} kHz より上をカット` : `${ny} kHz より上は折り返し`);
-  txt('#k-0', `${minusDb(S.lv)} dB`);
+  txt('#k-0', `${levelLabel(S.lv)} dB`);
   txt('#k-1', `${kHzLabel(S.fs)} kHz`);
   txt('#k-2', S.law === 'lin' ? `${N} bit` : `8 bit ${S.law === 'mu' ? 'μ-law' : 'A-law'}`);
   txt('#k-3', pcmLabel(S.fs, N, S.law));
@@ -135,10 +80,8 @@ function show(): void {
     const p = PRESETS[Number(b.dataset.i)];
     b.setAttribute('aria-pressed', String(p.fs === S.fs && p.bits === N && p.law === S.law));
   }
-  dirty = true;
-  overview = true;
+  panel.touch();
 }
-const minusDb = (v: number) => (v > 0 ? `+${v}` : `${v}`.replace('-', '−'));
 
 /* ---------- 下の図 ---------- */
 const cvS = $<HTMLCanvasElement>('#s-w'),
@@ -176,35 +119,27 @@ function drawBottom(): void {
 }
 
 /* ---------- 試聴 ---------- */
-const pp = $<HTMLButtonElement>('#ls-pp'),
-  wv = $('#ls-wv'),
-  keys = $$<HTMLButtonElement>('#ls-keys .pcm-key');
 /* キーの値は方式とビット数で長さが変わる。いちばん長い値の高さを取っておき、折り返しで行を動かさない */
 const KEY_PH = [pcmLabel(11025, 8, 'mu'), pcmLabel(11025, 24, 'lin'), pcmLabel(192000, 8, 'a')];
-for (const k of keys) {
+/** 止まっている間にサンプル音源・プリセットを選んだとき、計算し直した音がそろったら鳴らし始める */
+let startNext = false;
+const panel = new DeckPanel(deck, {
+  root,
+  onToggle: () => {
+    startNext = false;
+  },
+  onSelect: (e) => autoPlay(e),
+});
+for (const k of panel.keys) {
   const sm = k.querySelector<HTMLElement>('small');
   if (sm) reserveHeight(sm, KEY_PH);
 }
-let overview = true,
-  seen: Float32Array | null = null;
-deck.onState = () => {
-  pp.classList.toggle('on', deck.playing);
-  const t = deck.playing ? '一時停止' : '再生';
-  pp.setAttribute('aria-label', t);
-  pp.title = t;
-  keys.forEach((k, i) => {
-    k.setAttribute('aria-pressed', String(i === deck.sel));
-  });
-  dirty = true;
-};
-/** 止まっている間にサンプル音源・プリセットを選んだとき、計算し直した音がそろったら鳴らし始める */
-let startNext = false;
 /**
  * 止まっている間に試聴する音・サンプル音源・プリセットを選んだら鳴らし始める（利用者の操作だけ。録音中は除く）。
  * next は計算し直した音がそろってから（前の条件の音を鳴らさない）
  */
 function autoPlay(e: Event, next = false): void {
-  if (rec.on || pickAct(e, deck.playing) !== 'start') return;
+  if (input.rec.on || pickAct(e, deck.playing) !== 'start') return;
   if (!next) {
     void deck.play();
     return;
@@ -217,41 +152,8 @@ function autoPlay(e: Event, next = false): void {
     .catch(() => {});
   run();
 }
-pp.addEventListener('click', () => {
-  startNext = false;
-  deck.toggle();
-});
-$('#ls-keys').addEventListener('click', (e) => {
-  const k = (e.target as Element).closest<HTMLElement>('.pcm-key');
-  if (!k) return;
-  deck.select(Number(k.dataset.i));
-  autoPlay(e);
-});
-const seekAt = (e: PointerEvent) => {
-  const r = wv.getBoundingClientRect();
-  deck.seek(((e.clientX - r.left) / r.width) * deck.dur);
-};
-wv.addEventListener('pointerdown', (e) => {
-  wv.setPointerCapture(e.pointerId);
-  seekAt(e);
-});
-wv.addEventListener('pointermove', (e) => {
-  if (wv.hasPointerCapture(e.pointerId)) seekAt(e);
-});
-wv.addEventListener('keydown', (e) => {
-  const d = e.key === 'ArrowLeft' ? -0.5 : e.key === 'ArrowRight' ? 0.5 : 0;
-  if (d) deck.seek(deck.pos() + d);
-  else if (e.key === 'Home') deck.seek(0);
-  else return;
-  e.preventDefault();
-});
 
 /* ---------- 入力 ---------- */
-const tab = $('#ls-tab');
-const syncTab = () => {
-  tab.dataset.src = S.kind;
-  tab.dataset.freq = String(S.kind === 'test' && hasFreq(S.src));
-};
 let ready = false;
 const P = new ParamGroup<PKey>(PARAMS, (v, k) => {
   S.fs = v.fs;
@@ -279,16 +181,30 @@ const lawC = new Choice<Law>($('#p-law'), (v) => {
   show();
   run();
 });
-new Choice<SrcKind>($('#ls-src'), (v) => {
-  S.kind = v;
-  if (v !== 'mic' && rec.on) rec.stop();
-  syncTab();
-  run();
-});
-new Choice<SrcName>($('#p-src'), (v) => {
-  S.src = v;
-  syncTab();
-  run();
+const input = new ListenSource(S, { deck, max: MAX, run });
+const calc = new CalcLoop<Job, Out>({
+  worker,
+  source: input,
+  job: (id) => ({
+    kind: 'run',
+    id,
+    lv: S.lv,
+    set: { fs: S.fs, bits: bitsNow(), law: S.law, dith: S.dith, aa: S.aa, rc: S.rc },
+  }),
+  empty: () => {
+    res = null;
+    deck.set([], TEST_FS);
+    show();
+  },
+  done: (out) => {
+    res = out;
+    deck.set([res.x, res.so, res.qy, res.bo], res.F);
+    if (startNext) {
+      startNext = false;
+      if (!deck.playing) void deck.play();
+    }
+    show();
+  },
 });
 onPick($('#p-src'), (e) => autoPlay(e, true));
 new Choice<string>($('#p-aa'), (v) => {
@@ -316,102 +232,20 @@ $('#ls-pre').addEventListener('click', (e) => {
   autoPlay(e, true);
 });
 
-/* ファイル: 選ぶ・枠へ落とす */
-bindAudioFile({
-  input: $<HTMLInputElement>('#ls-file'),
-  button: $('#ls-fileBtn'),
-  drop: $('.a-set'),
-  msg: $('#ls-fileMsg'),
-  max: MAX,
-  context: () => deck.ctx(),
-  take: (b, n) => {
-    S.file = {
-      x: Array.from({ length: Math.min(2, b.numberOfChannels) }, (_, c) => b.getChannelData(c).slice(0, n)),
-      F: b.sampleRate,
-    };
-    srcKey = '';
-  },
-  onLoad: () => {
-    if (S.kind !== 'file') $<HTMLButtonElement>('#ls-src button[data-v="file"]').click();
-    else run();
-  },
-});
-
-/* マイク: 押すと録り始め、もう一度押すか 10 秒で止める */
-const rec = new Recorder(() => deck.ctx(), MAX);
-bindRecorder(rec, {
-  button: $('#ls-rec'),
-  msg: $('#ls-micMsg'),
-  have: () => (S.mic ? S.mic.x[0].length / S.mic.F : null),
-  before: () => deck.pause(),
-});
-rec.onDone = (x, F) => {
-  S.mic = { x: [x], F };
-  srcKey = '';
-  rec.onChange();
-  if (S.kind === 'mic') run();
-};
-
-document.addEventListener('visibilitychange', () => {
-  if (!asleep()) return;
-  deck.suspend();
-  rec.stop();
-});
-
 /* ---------- PCM のしくみ ---------- */
-const cvH = $<HTMLCanvasElement>('#how-cv'),
-  how = new HowPlayer({
-    names: STEPS.map((s) => s[0]),
-    dura: 3.4,
-    hold: 1.8,
-    captions: CAPTIONS,
-    watch: cvH,
-  }),
-  thumbs = how.cards.map((b) => $<HTMLCanvasElement>('canvas', b));
-function drawHow(now: number, dt: number): void {
-  if (!how.seen) return;
-  how.advance(dt);
-  drawStory(cvH, how.i, how.u);
-  const tm = RM.matches ? 2.4 : now / 1000;
-  thumbs.forEach((c, i) => {
-    drawThumb(c, i, tm);
-  });
-  how.paintBar();
-}
+const story = new StoryHow({ steps: STEPS, dura: 3.4, hold: 1.8, captions: CAPTIONS, drawStory, drawThumb });
 
 /* ---------- 毎フレーム ---------- */
-const recolor = () => {
-  readCols(root);
-  dirty = true;
-  overview = true;
-};
-onThemeChange(recolor);
-new ResizeObserver(() => {
-  dirty = true;
-  overview = true;
-}).observe(root);
 function loop(dt: number, now: number): void {
-  drawHow(now, dt);
-  if (deck.playing || dirty) {
-    dirty = false;
+  story.draw(now, dt);
+  if (deck.playing || panel.dirty) {
+    panel.dirty = false;
     drawBottom();
   }
-  const cur = deck.cur;
-  if (cur && (overview || cur !== seen)) {
-    overview = false;
-    seen = cur;
-    drawOverview($<HTMLCanvasElement>('#ls-wc'), cur, COL.ink3);
-  }
-  const d = deck.dur,
-    t = deck.pos();
-  $('#ls-ph').style.left = `${(d ? (100 * t) / d : 0).toFixed(3)}%`;
-  txt('#ls-tm', `${t.toFixed(2)} / ${d.toFixed(2)} s`);
-  wv.setAttribute('aria-valuemax', d.toFixed(2));
-  wv.setAttribute('aria-valuenow', t.toFixed(2));
+  panel.paint();
 }
-readCols(root);
-syncTab();
-how.sync();
+input.syncTab();
+story.how.sync();
 ready = true;
 queueMicrotask(() => {
   applyLaw();

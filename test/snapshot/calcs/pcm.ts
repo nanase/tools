@@ -1,34 +1,27 @@
 /**
- * pcm の計算の固定。pcm（標本化・量子化・G.711・再生・音源・FFT）・music（サンプル音源）・sources（音源の選択）・
+ * pcm の計算の固定。lib/dsp の resample（標本化・再生）と quantize（量子化・G.711）、lib/audio の test-signal（音源）・
+ * test-source（音源の選択）、pcm（折り返し・理論値・FFT）・music（サンプル音源）・
  * story（しくみの図の工程名と説明・動きの式）。しくみの図そのものの描画（drawStory・drawThumb）は Canvas なので対象外で、
  * fig・deck（再生）・worker・client・params・text も対象外。長さは 0.25〜0.5 秒、標本化周波数は 8〜48 kHz に縮めてある
  */
 import { MUSIC, type MusicName, makeMusic } from '../../../src/lib/audio/sample-music';
-import { mod } from '../../../src/lib/num/mod';
+import { decay, normalize, saw, sine, sweep } from '../../../src/lib/audio/test-signal';
+import { hasFreq, makeSource, SOURCES, type SrcName, TEST_DUR, TEST_FS } from '../../../src/lib/audio/test-source';
 import {
-  AA_CUT,
   aDecode,
   aEncode,
-  aliasOf,
-  decay,
-  fft,
   g711Levels,
-  idealSnr,
   levelValue,
   muDecode,
   muEncode,
-  normalize,
   quantize,
-  restore,
-  sample,
-  saw,
-  sine,
-  specAt,
   stepOf,
-  sweep,
-} from '../../../src/tools/pcm/pcm';
-import { hasFreq, makeSource, SOURCES, type SrcName, TEST_DUR, TEST_FS } from '../../../src/tools/pcm/sources';
-import { CAPTIONS, ease, STEPS } from '../../../src/tools/pcm/story';
+} from '../../../src/lib/dsp/quantize';
+import { AA_CUT, restore, sample } from '../../../src/lib/dsp/resample';
+import { ease } from '../../../src/lib/gfx/story-canvas';
+import { mod } from '../../../src/lib/num/mod';
+import { aliasOf, fft, idealSnr, specAt } from '../../../src/tools/pcm/pcm';
+import { CAPTIONS, STEPS } from '../../../src/tools/pcm/story';
 import { cleaned } from '../calc-util';
 import type { Scenes } from '../support';
 
