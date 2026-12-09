@@ -1,21 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import type { BarShape } from '../src/lib/algo/bar-shapes';
-import {
-  average,
-  BIG_O,
-  DEFS,
-  type Def,
-  defOf,
-  type Frame,
-  inspect,
-  levelsFor,
-  type Method,
-  makeKeys,
-  makeOps,
-  runTrace,
-  STAGES,
-  type Trace,
-} from '../src/tools/b-tree/model';
+import { average, inspect, levelsFor } from '../src/tools/b-tree/analysis';
+import { BIG_O, DEFS, type Def, defOf, type Method, STAGES } from '../src/tools/b-tree/defs';
+import { makeKeys, makeOps } from '../src/tools/b-tree/ops';
+import { runTrace } from '../src/tools/b-tree/run';
+import type { Frame, Trace } from '../src/tools/b-tree/trace';
 
 const def = (id: string): Def => {
   const d = defOf(id);

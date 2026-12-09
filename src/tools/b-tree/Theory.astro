@@ -1,7 +1,8 @@
 ---
 // 動作原理と式
 import { bigO } from '@lib/ui/big-o';
-import { BIG_O, DEFS, ENTRY, FILL, STAGES } from './model';
+import { ENTRY, FILL } from './analysis';
+import { BIG_O, DEFS, STAGES } from './defs';
 
 type Ref = { for: string; src: string };
 const REFS: readonly Ref[] = [

@@ -1,16 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import {
-  type Bit,
-  GF,
-  hazards,
-  makeSim,
-  prep,
-  SAMPLE,
-  SAMPLES,
-  type Sim,
-  truthTable,
-} from '../src/tools/logic-gates/circuits';
+import { GF } from '../src/tools/logic-gates/gates';
+import { prep } from '../src/tools/logic-gates/layout';
+import { SAMPLE, SAMPLES } from '../src/tools/logic-gates/samples';
+import { hazards, makeSim, type Sim, truthTable } from '../src/tools/logic-gates/sim';
 import { chartRows, chartSvg, circuitSvg } from '../src/tools/logic-gates/svg';
+import type { Bit } from '../src/tools/logic-gates/types';
 
 const b = (v: number): Bit => (v ? 1 : 0);
 /** 入力を変えて落ち着くまでを記録する（先頭は変える前） */

@@ -4,7 +4,10 @@
  */
 
 import { esc, type GateType, gateShape, gh, gw, type SymStyle } from '@lib/logic/gate-shape';
-import { type Bit, GNAME, hazards, isGate, type Prepared, prep, type Sample } from './circuits';
+import { GNAME, isGate } from './gates';
+import { type Prepared, prep } from './layout';
+import { hazards } from './sim';
+import type { Bit, Sample } from './types';
 
 /** 値の表し方 */
 export type Notation = '01' | 'LH';

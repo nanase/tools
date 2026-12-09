@@ -1,35 +1,25 @@
 /**
- * expression-parsing の計算の固定。model（字句解析・6 つの構文解析の手法・順位の決まり・計算・順位の編集・音の高さ）。
+ * expression-parsing の計算の固定。defs（定義）・lex（字句解析）・rec（記録の道具）・parse（6 つの構文解析の手法）・rule（順位の決まり・順位の編集）・model（計算）・tones（音の高さ）。
  * 手法ごとの記録は、結果・手順の数・コマの並びのハッシュを 1 行にして固定する。
  * 対象外: fig（描画）・params
  */
 import { createHash } from 'node:crypto';
 import {
-  build,
   CAP,
-  calcTones,
-  checkRule,
-  compileRule,
-  fmt,
-  lexIt,
-  lexTones,
   MAX_LEN,
   METHODS,
   type MethodId,
   methodOf,
-  parseTones,
   RULES,
   ruleOf,
   SAMPLES,
   STEP_LIMIT,
   SYM,
-  semiOf,
-  setAssoc,
-  sexpr,
-  swapRows,
-  TONE_VM,
-  type Trace,
-} from '../../../src/tools/expression-parsing/model';
+} from '../../../src/tools/expression-parsing/defs';
+import { lexIt } from '../../../src/tools/expression-parsing/lex';
+import { build, fmt, sexpr, type Trace } from '../../../src/tools/expression-parsing/model';
+import { checkRule, compileRule, setAssoc, swapRows } from '../../../src/tools/expression-parsing/rule';
+import { calcTones, lexTones, parseTones, semiOf, TONE_VM } from '../../../src/tools/expression-parsing/tones';
 import type { Scenes } from '../support';
 
 const scenes: Scenes = {};

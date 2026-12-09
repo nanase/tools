@@ -1,5 +1,5 @@
 /**
- * sort の計算の固定。algorithms（全アルゴリズムの操作の回数）・data（並びの生成と標本化）・recorder（記録と印）・run（再生の状態）。
+ * sort の計算の固定。algorithms と系統ごとの手順（exchange・selection・insertion・merge・partition・noncomparison・network・slow。全アルゴリズムの操作の回数）・data（並びの生成と標本化）・recorder（記録と印）・run（再生の状態）。
  * 対象外: fig・params・audio（別の固定）・client
  */
 import { ALGS } from '../../../src/tools/sort/algorithms';

@@ -1,5 +1,6 @@
+import { METHODS, type MethodId, RULES, SAMPLES } from '../../../src/tools/expression-parsing/defs';
 import { type Cell, drawFig, framesOf, readColors } from '../../../src/tools/expression-parsing/fig';
-import { build, METHODS, type MethodId, RULES, SAMPLES } from '../../../src/tools/expression-parsing/model';
+import { build } from '../../../src/tools/expression-parsing/model';
 import { canvas, type Scenes } from '../support';
 
 const rule = (id: string) => RULES.find((r) => r.id === id) ?? RULES[0];

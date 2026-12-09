@@ -169,3 +169,6 @@ export class Rec {
     this.p(T.INFO, v, 0);
   }
 }
+
+/** 1 つのソートの手順。Rec を通して操作を記録する */
+export type Fn = (r: Rec) => void;

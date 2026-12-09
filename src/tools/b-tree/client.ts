@@ -19,34 +19,13 @@ import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
 import { bindStepTransport, StepClock } from '@lib/ui/step-player';
 import { onThemeChange } from '@lib/ui/theme';
+import { type Avg, average, ENTRY, FILL, inspect, levelsFor, type Shape } from './analysis';
+import { BIG_O, DEFS, type Def, type DelMode, defOf, howOf, type Method, type OpKey, STAGES, type Stage } from './defs';
 import { type Cell, drawFig, hitAt, readColors } from './fig';
-import {
-  type Avg,
-  average,
-  BIG_O,
-  DEFS,
-  type Def,
-  type DelMode,
-  defOf,
-  ENTRY,
-  FILL,
-  type Frame,
-  howOf,
-  inspect,
-  levelsFor,
-  type Method,
-  makeKeys,
-  makeOps,
-  type Op,
-  type OpKey,
-  runTrace,
-  type Shape,
-  STAGES,
-  type Stage,
-  type StageOps,
-  vmOf,
-} from './model';
+import { makeKeys, makeOps, type Op, type StageOps, vmOf } from './ops';
 import { type Key, SIZE, SPEED, VOL } from './params';
+import { runTrace } from './run';
+import type { Frame } from './trace';
 
 initToolPage();
 
