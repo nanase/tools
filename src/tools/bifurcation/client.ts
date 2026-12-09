@@ -8,7 +8,7 @@ import { perfNow } from '@lib/num/clock';
 import { minus } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
-import { $, $$ } from '@lib/ui/dom';
+import { $, $$, setHtml as html, setText as txt } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { reserveHeight } from '@lib/ui/reserve';
 import { onThemeChange } from '@lib/ui/theme';
@@ -38,14 +38,6 @@ import type { Scale, SoundMode } from './sound';
 initToolPage();
 
 const DASH = '—';
-const txt = (id: string, s: string) => {
-  const el = $(id);
-  if (el.textContent !== s) el.textContent = s;
-};
-const html = (id: string, s: string) => {
-  const el = $(id);
-  if (el.innerHTML !== s) el.innerHTML = s;
-};
 
 /* ---------- 状態 ---------- */
 const S = {

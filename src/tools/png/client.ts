@@ -11,7 +11,7 @@ import { TK_MATCH, tokenAtPos } from '@lib/imgfmt/png/trace';
 import { minus, plain, ro } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
-import { $, $$ } from '@lib/ui/dom';
+import { $, $$, writeHtml as html, writeText as txt } from '@lib/ui/dom';
 import { nice } from '@lib/ui/scope';
 import { cssVars } from '@lib/ui/theme';
 import { FileMap } from './filemap';
@@ -39,12 +39,6 @@ import { FILE_CMP_LEVEL, type Job, type Reply, run } from './worker';
 
 initToolPage();
 
-const txt = (id: string, s: string): void => {
-  $(id).textContent = s;
-};
-const html = (id: string, s: string): void => {
-  $(id).innerHTML = s;
-};
 const ctx2d = (c: HTMLCanvasElement): CanvasRenderingContext2D => {
   const x = c.getContext('2d', { willReadFrequently: true });
   if (!x) throw new Error('canvas を使えません');

@@ -5,7 +5,7 @@
 
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
-import { $ } from '@lib/ui/dom';
+import { $, setHtml as html, setText as txt } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
 import { RM } from '@lib/ui/motion';
 import { reserveHeight } from '@lib/ui/reserve';
@@ -29,13 +29,6 @@ import { dft, flow, type Kind } from './radix2';
 import { SIGS, type Sig, signal } from './signals';
 
 initToolPage();
-
-const txt = (el: Element, s: string) => {
-  if (el.textContent !== s) el.textContent = s;
-};
-const html = (el: Element, s: string) => {
-  if (el.innerHTML !== s) el.innerHTML = s;
-};
 
 /* ---------- 状態 ---------- */
 let re: Float64Array = new Float64Array(8),

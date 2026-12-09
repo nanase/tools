@@ -9,7 +9,7 @@ import { drawOverview } from '@lib/gfx/wave-canvas';
 import { minus } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
-import { $, $$ } from '@lib/ui/dom';
+import { $, $$, setText as txt } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
@@ -187,10 +187,6 @@ function apply(): void {
 }
 
 /* ---------- 文と数値 ---------- */
-const txt = (id: string, s: string) => {
-  const n = $(id);
-  if (n.textContent !== s) n.textContent = s;
-};
 function showBusy(p: number): void {
   $('#mp3-busy').hidden = false;
   $('#mp3-prog').style.width = `${p * 100}%`;

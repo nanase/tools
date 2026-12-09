@@ -1,7 +1,7 @@
 /**
  * 波形（wave）とスカログラムの塗り（paintGrid）を、client.ts と同じ試しの音から描く。
  * スカログラムの行の数は worker.ts（import すると self.onmessage を書く）の SC_F と同じ作り方で求める。
- * lutOf は要素を $ で引くので、場面の間だけ document.querySelector を差し替える。svgPt（DOMPoint）・html は DOM に頼るため外した
+ * lutOf は要素を $ で引くので、場面の間だけ document.querySelector を差し替える。svgPt（DOMPoint）は DOM に頼るため外した
  */
 
 import { freqs } from '../../../src/tools/wavelet/live';

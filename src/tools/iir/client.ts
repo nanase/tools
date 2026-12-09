@@ -10,7 +10,7 @@ import { random } from '@lib/num/rng';
 import { storeToggle } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
-import { $ } from '@lib/ui/dom';
+import { $, writeHtml as html, writeText as txt } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { DV, SW } from '@lib/ui/scope';
 import { LV_HOT, lvX } from '../biquad/plot';
@@ -65,12 +65,6 @@ import {
 import { type FView, fixed, freqAxis, frPlot, pzPlot, sig, sRange, TH, timePlot } from './plot';
 import { isStable } from './poly';
 
-const html = (id: string, s: string) => {
-  $(id).innerHTML = s;
-};
-const txt = (id: string, s: string) => {
-  $(id).textContent = s;
-};
 initToolPage();
 
 /* ---------- 知らせ ---------- */

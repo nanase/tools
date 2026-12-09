@@ -10,7 +10,7 @@ import { fmt, fmtR, minus, ro } from '@lib/num/format';
 import { storeToggle } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
-import { $ } from '@lib/ui/dom';
+import { $, setHtml as html, setText as txt } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { DV } from '@lib/ui/scope';
 import { cssVars, onThemeChange } from '@lib/ui/theme';
@@ -19,15 +19,6 @@ import { FADE, HY, type Hy, type Key, type Mode, PARAMS, type Persist, signed, t
 
 initToolPage();
 const { a, tick: inTick } = initInput();
-
-const txt = (id: string, s: string) => {
-  const el = $(id);
-  if (el.textContent !== s) el.textContent = s;
-};
-const html = (id: string, s: string) => {
-  const el = $(id);
-  if (el.innerHTML !== s) el.innerHTML = s;
-};
 
 /* 表示窓: 10 × 8 div（400 × 320）。振幅 0 は中央 */
 const W = 10 * DV,

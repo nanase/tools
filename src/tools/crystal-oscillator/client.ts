@@ -3,7 +3,7 @@
 import { fmt, fmtR, ro } from '@lib/num/format';
 import { store, stored } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
-import { $, $$ } from '@lib/ui/dom';
+import { $, $$, setHtml, setText } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
@@ -17,13 +17,7 @@ import { type Key, PARAMS, VIEW_PARAMS, type ViewKey } from './params';
 import { BADGE_W, PROBE_NAME, PROBES, type ProbeId, SEGS } from './schematic';
 
 initToolPage();
-const put = (id: string, s: string) => {
-  const e = document.getElementById(id);
-  if (e && e.innerHTML !== s) e.innerHTML = s;
-};
-const text = (el: Element | null, s: string) => {
-  if (el && el.textContent !== s) el.textContent = s;
-};
+const put = (id: string, s: string) => setHtml(document.getElementById(id), s);
 
 /* ---------- 状態 ---------- */
 const s0 = stored('xt');
@@ -127,7 +121,7 @@ function setCrystal(x: Crystal): void {
   xt = x;
   store('xt', x.id);
   sel.value = x.id;
-  text($('#xo-use'), x.use);
+  setText($('#xo-use'), x.use);
   for (const d of PARAMS) {
     g.update(d.k, { v: x.def[d.k] });
     g.set(d.k, x.def[d.k], { silent: true });
@@ -160,7 +154,7 @@ function changed(restart: boolean): void {
 /* ---------- 回路図の値 ---------- */
 const sch = $<SVGSVGElement>('#xo-sch');
 function labels(): void {
-  const t = (id: string, s: string) => text(sch.querySelector(`#${id}`), s);
+  const t = (id: string, s: string) => setText(sch.querySelector(`#${id}`), s);
   t('s-rf', fmt(parts.rf, 'Ω', 3));
   t('s-rd', fmt(parts.rd, 'Ω', 3));
   t('s-c1', fmt(parts.c1, 'F', 3));
@@ -254,7 +248,7 @@ const mapCv = $<HTMLCanvasElement>('#xo-map');
 let mapInfo: MapInfo | null = null;
 function redrawMap(): void {
   mapInfo = drawMap(mapCv, xt, parts, axis);
-  text($('#xo-axl'), axis === 'c' ? '横 C1 · 縦 C2' : '横 Rd · 縦 C1 = C2');
+  setText($('#xo-axl'), axis === 'c' ? '横 C1 · 縦 C2' : '横 Rd · 縦 C1 = C2');
   $('#xo-dash').style.visibility = axis === 'c' ? 'visible' : 'hidden';
 }
 /** 並びの中で最も近い値（対数で比べる） */
@@ -532,7 +526,7 @@ function drawWave(a: number, ph: number, on: boolean): void {
     axesG.innerHTML = ax;
     lastAxes = ax;
   }
-  text($('#xo-td'), fmt(td, 's', 3));
+  setText($('#xo-td'), fmt(td, 's', 3));
   const tag = (k: ProbeId | undefined, n: 1 | 2) =>
     k
       ? `<i class="sw${n === 2 ? ' c2' : ''}" aria-hidden="true"></i>CH${n} ${PROBE_NAME[k]} <b>${fmt(yScale(k).div, yScale(k).u, 3)}</b>/div`
@@ -587,7 +581,7 @@ function frame(dt: number): void {
   }
   sparks(a, phase, on);
   drawWave(a, phase, on);
-  text($('#xo-rate'), res.st === 0 ? '発振しない' : `起動の ${fmtR(res.ts, 's', 3)} を ${SHOW} 秒で表示`);
+  setText($('#xo-rate'), res.st === 0 ? '発振しない' : `起動の ${fmtR(res.ts, 's', 3)} を ${SHOW} 秒で表示`);
 }
 
 /* ---------- 配色と大きさの変化 ---------- */
@@ -609,7 +603,7 @@ new ResizeObserver(() => {
 new ResizeObserver(() => view === 'map' && redrawMap()).observe(mapCv);
 
 sel.value = xt.id;
-text($('#xo-use'), xt.use);
+setText($('#xo-use'), xt.use);
 ready = true;
 syncView();
 changed(false);

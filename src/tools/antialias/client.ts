@@ -6,7 +6,7 @@
 
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
-import { $, $$ } from '@lib/ui/dom';
+import { $, $$, setText } from '@lib/ui/dom';
 import { initFullscreen } from '@lib/ui/fullscreen';
 import { RM } from '@lib/ui/motion';
 import { COST_NOTE, cost, label, METHODS, type Method, steps, usesN } from './data';
@@ -38,9 +38,6 @@ const SCENE_LABEL: Record<SceneKey, string> = {
 const V = new AAView(cv, $<HTMLCanvasElement>('#aa-lp'), () => RM.matches);
 let step = 0;
 
-function show(el: HTMLElement, s: string): void {
-  if (el.textContent !== s) el.textContent = s;
-}
 const two = () => V.s.mode === 'cmp';
 
 /* ---------- 工程 ---------- */
@@ -77,7 +74,7 @@ function sync(): void {
   const cur = two() ? null : st[step];
   /* 英字の名前の前は空ける（なしは空けない） */
   const nm = (m: Method) => (m === 'none' ? '' : ' ') + label(m, n);
-  show(cap, two() ? `左は${nm(mL)}、右は${nm(mR)}、境目はドラッグで移動` : (cur as (typeof st)[0])[2]);
+  setText(cap, two() ? `左は${nm(mL)}、右は${nm(mR)}、境目はドラッグで移動` : (cur as (typeof st)[0])[2]);
   const ov = cur?.[3] ?? 'none';
   V.loupeOn = ov === 'loupe';
   lpw.hidden = hint.hidden = !V.loupeOn;
@@ -86,8 +83,8 @@ function sync(): void {
   splitL.hidden = !two();
   splitL.style.left = `${V.s.split * 100}%`;
   V.set({ ov: ov === 'loupe' ? 'none' : ov });
-  show(tagL, label(mL, n));
-  show(tagR, label(mR, n));
+  setText(tagL, label(mL, n));
+  setText(tagR, label(mR, n));
   tagR.hidden = !two();
   nC.setOff(!(usesN(mL) || (two() && usesN(mR))), 'SSAA と MSAA のときだけ使います');
   for (const r of $$<HTMLTableRowElement>('#aa-hist tbody tr')) r.classList.toggle('sel', r.dataset.m === mL);
@@ -104,9 +101,9 @@ V.onFrame = (L, R) => {
     key = `${a.shade}|${a.mem}|${b?.shade}|${b?.mem}`;
   if (key === lastCost) return;
   lastCost = key;
-  show(outSh, b ? `${a.shade} / ${b.shade}` : a.shade);
-  show(outShs, b ? '左 / 右' : COST_NOTE[mL]);
-  show(outMem, b ? `${a.mem} / ${b.mem}` : a.mem);
+  setText(outSh, b ? `${a.shade} / ${b.shade}` : a.shade);
+  setText(outShs, b ? '左 / 右' : COST_NOTE[mL]);
+  setText(outMem, b ? `${a.mem} / ${b.mem}` : a.mem);
 };
 
 /* ---------- 入力 ---------- */

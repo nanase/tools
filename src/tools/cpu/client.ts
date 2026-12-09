@@ -8,7 +8,7 @@ import { perfNow } from '@lib/num/clock';
 import { storeToggle } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
-import { $, $$ } from '@lib/ui/dom';
+import { $, $$, setText } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
 import { ParamGroup } from '@lib/ui/param';
 import { bindFig, type Fig, type FigVals, type Lit } from './fig';
@@ -140,9 +140,6 @@ function status(): [string, string, string] {
   if (d.k === 'add') return [c, s, `${e.A0}+${e.B0}=${e.sum}${e.sum > 15 ? ' 桁上げ' : ''}`];
   return [c, s, ''];
 }
-const setText = (el: Element, s: string) => {
-  if (el.textContent !== s) el.textContent = s;
-};
 
 const figs = $$<SVGSVGElement>('.cp-dp').map(bindFig);
 /** 見えている方の図（狭い枠では縦の図） */

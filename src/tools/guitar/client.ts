@@ -48,7 +48,7 @@ import { fmt, fmtR, minus, plain, ro } from '@lib/num/format';
 import { store, stored } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
-import { $, $$, esc } from '@lib/ui/dom';
+import { $, $$, esc, setHtml as html, setText as txt } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { SW } from '@lib/ui/scope';
 import { GuitarAudio } from './audio';
@@ -94,15 +94,6 @@ import type { Job, Reply } from './worker';
 import { renderPluck } from './worker';
 
 initToolPage();
-
-const txt = (id: string, s: string) => {
-  const el = $(id);
-  if (el.textContent !== s) el.textContent = s;
-};
-const html = (id: string, s: string) => {
-  const el = $(id);
-  if (el.innerHTML !== s) el.innerHTML = s;
-};
 
 /* ---------- 状態 ---------- */
 type SetV = 'nylon' | 'steel';

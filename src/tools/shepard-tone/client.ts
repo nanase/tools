@@ -10,7 +10,7 @@ import { perfNow } from '@lib/num/clock';
 import { forget, store, stored } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
-import { $, $$ } from '@lib/ui/dom';
+import { $, $$, setText as txt } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
@@ -41,10 +41,6 @@ const S = {
   ring: false,
 };
 
-const txt = (id: string, s: string) => {
-  const n = $(id);
-  if (n.textContent !== s) n.textContent = s;
-};
 const dirOf = (v: string): 1 | -1 => (v === '-1' ? -1 : 1);
 
 /* ---------- 再生と音程の変化 ---------- */

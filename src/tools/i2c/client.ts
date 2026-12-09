@@ -6,7 +6,7 @@
 import { forget, store, stored } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
-import { $, $$ } from '@lib/ui/dom';
+import { $, $$, setHtml as html, setText as txt } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
@@ -59,14 +59,6 @@ const fmtT = (s: number): string =>
       : `${Number((s * 1e3).toPrecision(3))} ms`;
 const fmtF = (f: number): string =>
   f < 1e6 ? `${Number((f / 1e3).toPrecision(3))} kHz` : `${Number((f / 1e6).toPrecision(3))} MHz`;
-const html = (id: string, h: string) => {
-  const n = $(id);
-  if (n.innerHTML !== h) n.innerHTML = h;
-};
-const txt = (id: string, s: string) => {
-  const n = $(id);
-  if (n.textContent !== s) n.textContent = s;
-};
 
 /* ---------- 模擬と結果 ---------- */
 let queued = false;

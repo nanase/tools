@@ -29,7 +29,7 @@ import {
 import { Choice } from '@lib/ui/choice';
 import { DatePicker } from '@lib/ui/date-picker';
 import { dateTimeToJd, secOfDay, toDateTime } from '@lib/ui/date-picker-core';
-import { $, esc } from '@lib/ui/dom';
+import { $, esc, setText } from '@lib/ui/dom';
 import { initFullscreen } from '@lib/ui/fullscreen';
 import { reserveHeight } from '@lib/ui/reserve';
 import { PanZoom } from '@lib/ui/zoom';
@@ -50,10 +50,7 @@ const GAIN = 1.2;
 const RING_GAIN = 1.25;
 
 const p2 = (n: number) => String(n).padStart(2, '0');
-const txt = (id: string, s: string) => {
-  const e = document.querySelector(id);
-  if (e && e.textContent !== s) e.textContent = s;
-};
+const txt = (id: string, s: string) => setText(document.querySelector(id), s);
 const minus = (s: string) => s.replace(/-/g, '−');
 const signed = (v: number, d = 1) => `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(d)}`;
 const nowJd = () => epochNow() / 86400000 + 2440587.5;

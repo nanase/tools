@@ -7,7 +7,7 @@ import { random } from '@lib/num/rng';
 import { forget, store, stored, storeToggle } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
-import { $ } from '@lib/ui/dom';
+import { $, writeHtml as html, writeText as txt } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { reserveHeight } from '@lib/ui/reserve';
 import { SW } from '@lib/ui/scope';
@@ -23,12 +23,6 @@ import { dpOf, dsOf, type Freqs, fitHz, needsOdd, rangesHz, twoEdges } from './s
 import { WIN_K, type Win } from './window';
 import type { Job, Reply } from './worker';
 
-const html = (id: string, s: string) => {
-  $(id).innerHTML = s;
-};
-const txt = (id: string, s: string) => {
-  $(id).textContent = s;
-};
 initToolPage();
 
 /* ---------- 知らせ ---------- */

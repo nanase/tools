@@ -10,7 +10,7 @@ import { perfNow } from '@lib/num/clock';
 import { store, stored } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
-import { $, esc, norm } from '@lib/ui/dom';
+import { $, esc, norm, setText as txt } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import type { Entry } from './catalog';
 import * as data from './data';
@@ -33,10 +33,6 @@ import { fluxLUT, residualFlux, snapAt } from './shade';
 import { activityOf, sunAxisPA } from './solar';
 
 const R2D = 180 / Math.PI;
-const txt = (id: string, s: string) => {
-  const e = $(id);
-  if (e.textContent !== s) e.textContent = s;
-};
 const p2 = (n: number) => String(n).padStart(2, '0');
 
 initToolPage();

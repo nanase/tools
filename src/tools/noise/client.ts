@@ -24,7 +24,7 @@ import {
   valAt,
 } from '@lib/plot/axis';
 import { Choice } from '@lib/ui/choice';
-import { $, $$ } from '@lib/ui/dom';
+import { $, $$, setHtml as html, setText as txt } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
 import { fx, RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
@@ -39,14 +39,6 @@ import { cur, type Key, PARAMS } from './params';
 
 initToolPage();
 
-const txt = (id: string, s: string) => {
-  const el = $(id);
-  if (el.textContent !== s) el.textContent = s;
-};
-const html = (id: string, s: string) => {
-  const el = $(id);
-  if (el.innerHTML !== s) el.innerHTML = s;
-};
 const signed = (v: number, d = 2) => (v > 0 ? '+' : v < 0 ? '−' : '±') + Math.abs(v).toFixed(d);
 const dbT = (v: number, d = 2) => (Number.isFinite(v) ? minus(v.toFixed(d)) : '−∞');
 

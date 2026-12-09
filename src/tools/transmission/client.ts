@@ -11,7 +11,7 @@ import { handheld } from '@lib/audio/pause';
 import { store, stored } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
-import { $, $$, esc } from '@lib/ui/dom';
+import { $, $$, esc, setText } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
 import { initFullscreen } from '@lib/ui/fullscreen';
 import { RM } from '@lib/ui/motion';
@@ -474,11 +474,7 @@ const cvSec = $<HTMLCanvasElement>('[data-cv=sec]'),
   thrPads = $$('[data-pad=thr]'),
   brkPads = $$('[data-pad=brk]');
 const setAll = (k: string, v: string) => {
-  for (const el of $$(`[data-o="${k}"]`)) if (el.textContent !== v) el.textContent = v;
-};
-const setText = (id: string, v: string) => {
-  const el = $(id);
-  if (el.textContent !== v) el.textContent = v;
+  for (const el of $$(`[data-o="${k}"]`)) setText(el, v);
 };
 /* 描くための角度: 各部品の回転数に、選んだ速さ（実際の速さ・1/4・1/20）を掛けて積み上げる */
 const va: Snap['ang'] = { e: 0, d: 0, m: 0, c: 0, w: 0, M3: 0, M4: 0, C1: 0, C2: 0, ch: 0 };

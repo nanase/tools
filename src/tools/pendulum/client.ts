@@ -8,7 +8,7 @@ import { fmt, fmtR, minus, plain, ro } from '@lib/num/format';
 import { forget, store } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
-import { $, $$ } from '@lib/ui/dom';
+import { $, $$, setHtml as html, setText as txt } from '@lib/ui/dom';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
 import { DV, ScopeView, SH, SW } from '@lib/ui/scope';
@@ -37,14 +37,6 @@ initToolPage();
 
 const D2R = Math.PI / 180;
 const DASH = '—';
-const txt = (id: string, s: string) => {
-  const el = $(id);
-  if (el.textContent !== s) el.textContent = s;
-};
-const html = (id: string, s: string) => {
-  const el = $(id);
-  if (el.innerHTML !== s) el.innerHTML = s;
-};
 /** 符号つきの数（+0.3・−12.5）。0 は符号なし */
 const signed = (v: number, d: number) => {
   const s = Math.abs(v).toFixed(d);

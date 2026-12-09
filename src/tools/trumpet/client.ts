@@ -18,7 +18,7 @@ import { fmt, fmtR, minus, plain, ro } from '@lib/num/format';
 import { store, stored } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
-import { $ } from '@lib/ui/dom';
+import { $, setHtml as html, setText as txt } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { type Frame, TrumpetAudio } from './audio';
 import { VALVE_LEN } from './bore';
@@ -36,15 +36,6 @@ import { loadScore } from './scores/load';
 import { airPoints } from './side';
 
 initToolPage();
-
-const txt = (id: string, s: string) => {
-  const el = $(id);
-  if (el.textContent !== s) el.textContent = s;
-};
-const html = (id: string, s: string) => {
-  const el = $(id);
-  if (el.innerHTML !== s) el.innerHTML = s;
-};
 
 /* ---------- 入力 ---------- */
 let started = false;

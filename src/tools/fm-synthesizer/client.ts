@@ -29,7 +29,7 @@ import { perfNow } from '@lib/num/clock';
 import { forget, store, stored } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
-import { $, $$ } from '@lib/ui/dom';
+import { $, $$, setText } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { addRow, mark } from '@lib/ui/reset';
 import { cssVars, onThemeChange } from '@lib/ui/theme';
@@ -1308,10 +1308,7 @@ $('#s-opt').addEventListener('click', (e) => {
 });
 
 /* ---------- 曲 ---------- */
-const plMsg = (s: string) => {
-  const el = $('#pl-msg');
-  if (el.textContent !== s) el.textContent = s;
-};
+const plMsg = (s: string) => setText('#pl-msg', s);
 const songSel = $<HTMLSelectElement>('#song');
 const fileOpt = $<HTMLOptionElement>('#song-file');
 /** 曲のデータ: 出来事・ON の終わりの拍・テンポ・小節 */

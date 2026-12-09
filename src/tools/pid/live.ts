@@ -7,7 +7,7 @@ import { perfNow } from '@lib/num/clock';
 import { fmt, fmtR, plain, ro } from '@lib/num/format';
 import { storeToggle } from '@lib/page/store';
 import { Choice } from '@lib/ui/choice';
-import { $ } from '@lib/ui/dom';
+import { $, setHtml as html, setText as txt } from '@lib/ui/dom';
 import { RM } from '@lib/ui/motion';
 import { DV, SW } from '@lib/ui/scope';
 import { onThemeChange } from '@lib/ui/theme';
@@ -107,14 +107,6 @@ function robustMax(srcs: Src[]): number {
   return Math.min(a[Math.min(a.length - 1, Math.floor(a.length * 0.97))] * 1.3, 1e6);
 }
 
-const txt = (sel: string, s: string) => {
-  const el = $(sel);
-  if (el.textContent !== s) el.textContent = s;
-};
-const html = (sel: string, s: string) => {
-  const el = $(sel);
-  if (el.innerHTML !== s) el.innerHTML = s;
-};
 const signed = (v: number, d: number) => {
   const s = Math.abs(v).toFixed(d);
   return Number(s) === 0 ? s : `${v < 0 ? '−' : ''}${s}`;

@@ -11,7 +11,7 @@ import { lcgAnsiC32Step } from '@lib/num/rng';
 import { flush, forget, store, stored } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
-import { $, $$, esc } from '@lib/ui/dom';
+import { $, $$, esc, setText } from '@lib/ui/dom';
 import { initFullscreen } from '@lib/ui/fullscreen';
 import { ParamGroup } from '@lib/ui/param';
 import { onThemeChange } from '@lib/ui/theme';
@@ -687,10 +687,6 @@ function sounds(w: number): void {
 }
 
 /* ===== 表示 ===== */
-const setText = (id: string, v: string) => {
-  const el = $(id);
-  if (el.textContent !== v) el.textContent = v;
-};
 const two = (v: number) => String(v).padStart(2, '0');
 const hms = (ms: number) => {
   const d = new Date(ms);

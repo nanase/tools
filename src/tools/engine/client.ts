@@ -11,7 +11,7 @@ import type { StatMsg, WaveMsg } from '@lib/acoustics/engine/worklet';
 import { activates } from '@lib/audio/gesture';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
-import { $ } from '@lib/ui/dom';
+import { $, writeHtml } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
 import { ParamGroup } from '@lib/ui/param';
 import { DV, SW } from '@lib/ui/scope';
@@ -593,9 +593,7 @@ const FUEL_RHO = 0.74;
 function showStat(): void {
   const m = running ? stat : null,
     s = m?.s;
-  const set = (id: string, h: string) => {
-    $(`#${id}`).innerHTML = h;
-  };
+  const set = (id: string, h: string) => writeHtml(`#${id}`, h);
   if (!m || !s) {
     for (const id of ['mN', 'mT', 'mP', 'mV']) $(`#${id}`).textContent = '—';
     $('#d-g').textContent = 'N';

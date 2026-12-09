@@ -6,7 +6,7 @@
 
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
-import { $, $$ } from '@lib/ui/dom';
+import { $, $$, setHtml as html, setText as txt } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
@@ -261,12 +261,6 @@ const fw = (v: number) =>
       ? String(Math.round(v))
       : (Math.abs(v) < 0.1 ? v.toFixed(3) : v.toFixed(2)).replace(/^(-?)0\./, '$1.');
 const gray = (b: number) => `rgb(${b},${b},${b})`;
-const txt = (el: HTMLElement, s: string) => {
-  if (el.textContent !== s) el.textContent = s;
-};
-const html = (el: HTMLElement, s: string) => {
-  if (el.innerHTML !== s) el.innerHTML = s;
-};
 
 /* ---------- 画像（1 枚に重ねる） ---------- */
 const stage = $('#st'),

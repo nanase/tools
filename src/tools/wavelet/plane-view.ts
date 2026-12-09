@@ -3,9 +3,9 @@
  * 箱に触れる（押して選ぶ・矢印キー）と、その箱の波形を上の信号に重ね、もう一方の平面に同じ所を点線で出す
  */
 import { Choice } from '@lib/ui/choice';
-import { $ } from '@lib/ui/dom';
+import { $, setText as txt } from '@lib/ui/dom';
 import type { Wav } from './dwt';
-import { el, fx, lutOf, maxAbs, rgb, svgPt, trace, txt } from './fig';
+import { el, fx, lutOf, maxAbs, rgb, svgPt, trace } from './fig';
 import { atom, dwtTiles, planeDwt, stftTiles, type Tile, tileName } from './plane';
 import { type Sig, sample } from './signals';
 

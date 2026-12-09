@@ -11,7 +11,7 @@ import { store, stored } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { DatePicker } from '@lib/ui/date-picker';
-import { $ } from '@lib/ui/dom';
+import { $, setText } from '@lib/ui/dom';
 import { bindRepeat } from '@lib/ui/repeat';
 import { PanZoom } from '@lib/ui/zoom';
 import { type Day, dayOf } from './day';
@@ -36,10 +36,7 @@ import { drawYear, type YearGeom, yearPick } from './yearview';
 
 const BASE = import.meta.env.BASE_URL;
 const p2 = (n: number) => String(n).padStart(2, '0');
-const txt = (id: string, s: string) => {
-  const e = document.querySelector(id);
-  if (e && e.textContent !== s) e.textContent = s;
-};
+const txt = (id: string, s: string) => setText(document.querySelector(id), s);
 const WD = ['日', '月', '火', '水', '木', '金', '土'];
 
 /* ---------- 表示の設定 ---------- */

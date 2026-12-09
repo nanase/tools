@@ -6,7 +6,7 @@
 import { fitContext, pixelRatio } from '@lib/gfx/canvas';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
-import { $, $$ } from '@lib/ui/dom';
+import { $, $$, setText as txt } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
@@ -31,10 +31,6 @@ const st = {
   speed: {} as Record<string, number>,
   pour: true,
   phase: 0,
-};
-const txt = (id: string, s: string) => {
-  const n = $(id);
-  if (n.textContent !== s) n.textContent = s;
 };
 const num = (x: number, n = 3) =>
   Math.abs(x) < 1e-12 ? '0' : Number(x.toPrecision(n)).toLocaleString('ja-JP', { maximumFractionDigits: 3 });

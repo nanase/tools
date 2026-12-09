@@ -71,8 +71,3 @@ export function svgPt(svg: SVGSVGElement, e: PointerEvent): [number, number] | n
   const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
   return [p.x, p.y];
 }
-
-export const txt = (id: string, s: string): void => {
-  const e = $(id);
-  if (e.textContent !== s) e.textContent = s;
-};

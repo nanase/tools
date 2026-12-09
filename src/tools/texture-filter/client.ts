@@ -9,7 +9,7 @@ import { EngineAudio } from '@lib/acoustics/engine/audio';
 import { handheld } from '@lib/audio/pause';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
-import { $, $$ } from '@lib/ui/dom';
+import { $, $$, setText } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
 import { initFullscreen } from '@lib/ui/fullscreen';
 import { RM } from '@lib/ui/motion';
@@ -123,7 +123,7 @@ function frame(dt: number): void {
   if (moving) {
     S.z += S.v * dt;
     S.head += curv(S.z) * S.v * dt;
-    show(spd, String(Math.round(S.v * 3.6)));
+    setText(spd, String(Math.round(S.v * 3.6)));
   }
   sound();
   if (S.step === 1 && S.auto && !RM.matches) {
@@ -151,9 +151,6 @@ function frame(dt: number): void {
 frames.start();
 
 /* ---------- 表示 ---------- */
-function show(el: HTMLElement, s: string): void {
-  if (el.textContent !== s) el.textContent = s;
-}
 const NAMES = ['最近傍', 'バイリニア', 'トライリニア', '異方性'];
 const name = (f: Filter): string =>
   (f.b === 3 ? `異方性 ${f.a}x` : NAMES[f.b]) + (f.b < 2 && f.m ? '＋ミップマップ' : '');
@@ -163,16 +160,16 @@ const mem = (f: Filter): string => (usesMip(f) ? '1.33' : '1.00');
 function sync(): void {
   tagL.hidden = tagR.hidden = !split();
   if (S.step === 3) {
-    show(tagL, '切り替え');
-    show(tagR, '混ぜる');
+    setText(tagL, '切り替え');
+    setText(tagR, '混ぜる');
   } else {
-    show(tagL, name(eff(0)));
-    show(tagR, name(eff(1)));
+    setText(tagL, name(eff(0)));
+    setText(tagR, name(eff(1)));
   }
   const two = S.cmp && S.step === 0;
-  show(outR, two ? `${reads(eff(0))} / ${reads(eff(1))}` : reads(eff(0)));
-  show(outRs, two ? '左 / 右' : ' ');
-  show(outMem, two ? `${mem(eff(0))} / ${mem(eff(1))}` : mem(eff(0)));
+  setText(outR, two ? `${reads(eff(0))} / ${reads(eff(1))}` : reads(eff(0)));
+  setText(outRs, two ? '左 / 右' : ' ');
+  setText(outMem, two ? `${mem(eff(0))} / ${mem(eff(1))}` : mem(eff(0)));
   dirty = true;
 }
 
@@ -182,7 +179,7 @@ function setStep(i: number): void {
   stepBtns.forEach((b, k) => {
     b.setAttribute('aria-pressed', String(k === i));
   });
-  show(cap, STEPS[i][2]);
+  setText(cap, STEPS[i][2]);
   pyr.hidden = i !== 1;
   chips.hidden = i !== 2;
   view.classList.toggle('split', split());

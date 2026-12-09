@@ -4,10 +4,10 @@
 
 import { perfNow } from '@lib/num/clock';
 import { Choice } from '@lib/ui/choice';
-import { $ } from '@lib/ui/dom';
+import { $, setText as txt } from '@lib/ui/dom';
 import { RM } from '@lib/ui/motion';
 import { analyze, bank, type Wav } from './dwt';
-import { el, maxAbs, trace, txt } from './fig';
+import { el, maxAbs, trace } from './fig';
 import { type Sig, sample } from './signals';
 
 const W = 400;

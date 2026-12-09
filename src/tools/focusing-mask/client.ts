@@ -7,7 +7,7 @@ import { pixelRatio } from '@lib/gfx/canvas';
 import { forget, store, stored } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
-import { $ } from '@lib/ui/dom';
+import { $, setHtml as html, setText as txt } from '@lib/ui/dom';
 import { initFullscreen } from '@lib/ui/fullscreen';
 import { ParamGroup } from '@lib/ui/param';
 import { reserveHeight } from '@lib/ui/reserve';
@@ -25,14 +25,6 @@ import { Pool } from './pool';
 import { cluster, doubleStar, type Plane, type Raster, type Star } from './source';
 import type { Msg } from './worker';
 
-const txt = (id: string, s: string) => {
-  const e = $(id);
-  if (e.textContent !== s) e.textContent = s;
-};
-const html = (id: string, s: string) => {
-  const e = $(id);
-  if (e.innerHTML !== s) e.innerHTML = s;
-};
 /** 計算結果の値（末尾の 0 を残す）と単位 */
 const rv = (s: string, u: string) => `${s}<span class="u">${u}</span>`;
 const DASH = '—';

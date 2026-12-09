@@ -8,7 +8,7 @@ import { perfNow } from '@lib/num/clock';
 import { forget, store, stored } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
-import { $, $$ } from '@lib/ui/dom';
+import { $, $$, setHtml, setText } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { cssVars, onThemeChange } from '@lib/ui/theme';
 import { mountHow } from './how';
@@ -294,12 +294,6 @@ const gainBars = (g: Vec3): string =>
         `<i style="height:${Math.max(8, Math.min(100, (v / 3) * 100))}%;background:${['#d0342c', '#2f9e44', '#2f6fd0'][i]}"></i>`,
     )
     .join('')}</span>`;
-const setText = (id: string, s: string, html = false): void => {
-  const el = $(id);
-  if (html) {
-    if (el.innerHTML !== s) el.innerHTML = s;
-  } else if (el.textContent !== s) el.textContent = s;
-};
 
 function draw(): void {
   const d = S.data;
@@ -344,7 +338,7 @@ function draw(): void {
   ctx.putImageData(img, 0, 0);
   const sT = Sw ? (S.wb === 'auto' || S.wb === 'pick' ? nearestT(Sw) : S.sT) : null;
   if (sT && (S.wb === 'auto' || S.wb === 'pick')) mode += `　→ ${fmtK(sT)} 相当`;
-  setText('#wb-mode', mode, true);
+  setHtml('#wb-mode', mode);
   if (at && !local) {
     ring.hidden = false;
     ring.style.left = `${(at[0] / W) * 100}%`;
@@ -363,10 +357,9 @@ function draw(): void {
   if (sT) marks.push({ T: sT, up: true });
   drawStrip(marks);
   const nm = (k: string) => (k ? `（${lightName(k)}）` : '');
-  setText(
+  setHtml(
     '#wb-sbar',
     `▼ ${isTwo ? '光 1' : '光'} <b>${fmtK(S.l0T)}</b>${nm(S.l0)}${isTwo ? `　▼ 光 2 <b>${fmtK(l1T)}</b>${nm(S.l1)}` : ''}　△ 設定 <b>${sT ? fmtK(sT) : '場所ごと'}</b>`,
-    true,
   );
 
   /* 結果 */
@@ -384,10 +377,10 @@ function draw(): void {
   const refs = S.scene.refs ?? [[S.scene.pick[0], S.scene.pick[1], '白い所'] as const];
   const r0 = refs[0] as readonly [number, number, string];
   setText('#o-r1k', r0[2]);
-  setText('#o-r1', swatch(col(r0)), true);
+  setHtml('#o-r1', swatch(col(r0)));
   setText('#o-r1s', local ? '画素ごとに光に合わせた色' : 'カメラが補正したあとの色');
   if (g) {
-    setText('#o-g', `${gainBars(g)}R ×${g[0].toFixed(2)}・B ×${g[2].toFixed(2)}`, true);
+    setHtml('#o-g', `${gainBars(g)}R ×${g[0].toFixed(2)}・B ×${g[2].toFixed(2)}`);
     setText('#o-gs', tint ? `色かぶり補正で G ×${t.toFixed(2)}` : '');
   } else {
     setText('#o-g', '画素ごと');
@@ -396,7 +389,7 @@ function draw(): void {
   const r1 = refs[1];
   if (isTwo && r1) {
     setText('#o-r3k', r1[2]);
-    setText('#o-r3', swatch(col(r1)), true);
+    setHtml('#o-r3', swatch(col(r1)));
     setText('#o-r3s', '');
   } else {
     setText('#o-r3k', '光と設定の差');
