@@ -3,7 +3,7 @@
  * JPL Horizons の状態ベクトル、ウィキペディアの一覧、軌道の当てはめ
  */
 import { join } from 'node:path';
-import { cached } from './cache';
+import { cached, fetchText } from './cache';
 
 const HZ = 'https://ssd.jpl.nasa.gov/api/horizons.api?';
 
@@ -83,7 +83,7 @@ export async function moonList(
   self: string,
   designation: (line: string) => string,
 ): Promise<{ id: string; des: string }[]> {
-  const mb = await cached(join(dir, 'mb.txt'), async () => (await fetch(`${HZ}format=text&COMMAND=%27MB%27`)).text());
+  const mb = await cached(join(dir, 'mb.txt'), () => fetchText(`${HZ}format=text&COMMAND=%27MB%27`));
   return mb
     .split('\n')
     .filter((l) => ids.test(l) && l.trim().split(/\s+/)[0] !== self)
@@ -92,7 +92,7 @@ export async function moonList(
 
 /** ウィキペディアの記事の本文 */
 export const wikiPage = (dir: string, url: string): Promise<string> =>
-  cached(join(dir, 'wiki.txt'), async () => (await fetch(url, { headers: { 'User-Agent': 'nanase-tools' } })).text());
+  cached(join(dir, 'wiki.txt'), () => fetchText(url, { headers: { 'User-Agent': 'nanase-tools' } }));
 
 const ROMAN: Record<string, number> = { I: 1, V: 5, X: 10, L: 50 };
 export const roman = (s: string) => {

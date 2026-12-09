@@ -19,7 +19,7 @@ import { mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { R0, R1, RING_N } from '../src/lib/planet/bodies/saturn/rings';
-import { cacheDir, download } from './lib/cache';
+import { cacheDir, download, fetchText } from './lib/cache';
 import { toLinear, toSrgb } from './lib/srgb';
 
 const OUT = new URL('../public/saturn/', import.meta.url);
@@ -106,8 +106,9 @@ const median = (a: number[]): number => {
 const STEP = 10;
 const T0 = 65000;
 const TN = Math.round((145000 - T0) / STEP) + 1;
-const list = await (await fetch(VIMS)).text();
+const list = await fetchText(VIMS);
 const files = [...list.matchAll(/href="(VIMS_[^"]+GAMCRU[^"]+_TAU_10KM\.TAB)"/g)].map((m) => m[1]);
+if (!files.length) throw new Error(`${VIMS}: γ Cru の TAU ファイルの一覧が空です`);
 const bins: number[][] = Array.from({ length: TN }, () => []);
 for (const f of files) {
   const s = readFileSync(await source(VIMS + f, f), 'utf8');
