@@ -73,6 +73,8 @@ export class SynthAudio {
       const ac = await host.ready();
       if (!ac || (this.ac && this.ac !== ac)) return false;
       this.wk.ac = ac;
+      /* 動かすのは host の役目なので、resume も、動かなかったときの待ち受けも、こちらではしない */
+      return (await this.wk.load()) && ac.state === 'running';
     }
     return this.wk.ready();
   }
