@@ -8,6 +8,7 @@
 import { type Series, same } from '../num/eseries';
 import { parse } from '../num/parse';
 import { forget, store, stored } from '../page/store';
+import { storedFinite } from '../page/stored';
 import { rowNote } from './bubble';
 import { $, $$, esc } from './dom';
 import { fx, POP_IN } from './motion';
@@ -521,8 +522,8 @@ export class ParamGroup<K extends string = string> {
     const back: K[] = [],
       late: [K, number][] = [];
     for (const [k, p] of this.ps) {
-      const sv = this.save ? stored(`p:${k}`) : undefined;
-      if (typeof sv === 'number' && Number.isFinite(sv) && !same(sv, p.v)) {
+      const sv = this.save ? storedFinite(`p:${k}`) : undefined;
+      if (sv !== undefined && !same(sv, p.v)) {
         if (sv >= p.d.min && sv <= p.d.max) {
           p.v = sv;
           back.push(k);

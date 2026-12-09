@@ -10,7 +10,8 @@ import { MidiBox, touchOf } from '@lib/music/midi';
 import { outVol, type PlayKey, TEMPO } from '@lib/music/play';
 import { evenLine, Transport } from '@lib/music/transport';
 import { perfNow } from '@lib/num/clock';
-import { forget, store, stored } from '@lib/page/store';
+import { forget, store } from '@lib/page/store';
+import { storedRecord } from '@lib/page/stored';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$, setText as txt } from '@lib/ui/dom';
@@ -50,9 +51,9 @@ const SPK =
 const isKind = (k: unknown): k is Kind => typeof k === 'string' && k in KINDS;
 /** 保存した並びを確かめて戻す（足りない項目は既定値で埋める） */
 function loadRack(): Rack {
-  const x = stored('rack') as Partial<Rack> | undefined,
+  const x = storedRecord('rack') as Partial<Rack> | undefined,
     R = cloneRack(DEFAULT_RACK);
-  if (!x || typeof x !== 'object') return R;
+  if (!x) return R;
   for (const d of ['pu', 'amp', 'cab'] as const) if (x[d] && typeof x[d] === 'object') Object.assign(R[d], x[d]);
   const seen = new Set<number>();
   const ped = (list: unknown): Pedal[] =>
@@ -86,7 +87,7 @@ function canon(x: unknown): string {
   return JSON.stringify(x);
 }
 /** 最後に読み込んだプリセット（なければ既定の並び）。変えたかどうかをこれと比べる */
-const base0 = stored('rackBase') as { v?: unknown; R?: unknown } | undefined;
+const base0 = storedRecord('rackBase');
 let base = {
   v: typeof base0?.v === 'string' ? base0.v : '',
   R: typeof base0?.R === 'string' ? base0.R : canon(DEFAULT_RACK),

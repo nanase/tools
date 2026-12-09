@@ -61,7 +61,8 @@ const okPlace = (v: unknown): v is Place => {
     Math.abs(p.lon) <= 180
   );
 };
-let site: Place = okPlace(stored('site')) ? (stored('site') as Place) : TOKYO;
+const savedSite = stored('site');
+let site: Place = okPlace(savedSite) ? savedSite : TOKYO;
 const obs = (): Obs => ({ lat: site.lat, lon: site.lon, h: site.h || 0 });
 
 /* ---------- 表示の設定 ---------- */

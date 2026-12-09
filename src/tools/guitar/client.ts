@@ -46,6 +46,7 @@ import { perfNow } from '@lib/num/clock';
 import { toDb } from '@lib/num/db';
 import { fmt, fmtR, minus, plain, ro } from '@lib/num/format';
 import { store, stored } from '@lib/page/store';
+import { storedOneOf } from '@lib/page/stored';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$, esc, setHtml as html, setText as txt } from '@lib/ui/dom';
@@ -97,7 +98,6 @@ initToolPage();
 
 /* ---------- 状態 ---------- */
 type SetV = 'nylon' | 'steel';
-const isSet = (v: unknown): v is SetV => v === 'nylon' || v === 'steel';
 const presetSpecs = (v: SetV): StringSpec[] => setOf(v).strings.map((s) => ({ ...s }));
 /** 保存した弦の指定。形が合わなければ既定 */
 function loadSpecs(): Record<SetV, StringSpec[]> {
@@ -122,7 +122,7 @@ function loadSpecs(): Record<SetV, StringSpec[]> {
   };
 }
 const S = {
-  set: (isSet(stored('set')) ? stored('set') : 'nylon') as SetV,
+  set: storedOneOf<SetV>('set', ['nylon', 'steel']) ?? 'nylon',
   body: (stored('body') === 'dread' ? 'dread' : 'classical') as 'classical' | 'dread',
   specs: loadSpecs(),
   /** 弦ごとの押さえているフレット */
@@ -180,8 +180,11 @@ const sl = choice<string>('sl', (v) => {
 /* 曲（ドロップダウン）。選んだ曲は保存する */
 const piece = $<HTMLSelectElement>('#piece');
 {
-  const v = stored('c:p-piece');
-  if (typeof v === 'string' && PIECES.some((p) => p.v === v)) piece.value = v;
+  const v = storedOneOf(
+    'c:p-piece',
+    PIECES.map((p) => p.v),
+  );
+  if (v !== undefined) piece.value = v;
 }
 /* 手持ちの MIDI ファイル: 曲の一覧の「MIDI ファイルを開く…」と、パートの一覧（複数を選べる）。音域は調弦とフレットの数で決まる */
 const fileBox = new MidiFileBox(piece, {

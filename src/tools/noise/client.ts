@@ -9,7 +9,8 @@ import { onPick, pickAct } from '@lib/audio/gesture';
 import { VOL as FM_VOL } from '@lib/audio/params';
 import { fmt, fmtR, minus, plain, ro } from '@lib/num/format';
 import { random } from '@lib/num/rng';
-import { store, stored } from '@lib/page/store';
+import { store } from '@lib/page/store';
+import { storedNumber } from '@lib/page/stored';
 import { initToolPage } from '@lib/page/tool-page';
 import {
   type Axis,
@@ -217,8 +218,8 @@ Object.assign(S, {
 });
 Object.assign(S.lf, { form: formC.value, xnor: fbC.value === 'xnor' });
 {
-  const ex = stored('lf:exps');
-  S.lf.exps = S.tapm === 'custom' && typeof ex === 'number' ? ex >>> 0 : tableExps(S.lf.n);
+  const ex = storedNumber('lf:exps');
+  S.lf.exps = S.tapm === 'custom' && ex !== undefined ? ex >>> 0 : tableExps(S.lf.n);
 }
 
 /** ビット長を変える: 表のタップなら表から、任意なら範囲の外の項を落とす。初期値の範囲も合わせる */

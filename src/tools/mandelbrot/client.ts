@@ -7,6 +7,7 @@ import { FAMS, type FamId, type Formula, famOf, isInt, maxIter, q1024 } from '@l
 import { clamp } from '@lib/num/clamp';
 import { perfNow } from '@lib/num/clock';
 import { store, stored } from '@lib/page/store';
+import { storedRecord } from '@lib/page/stored';
 import { initToolPage } from '@lib/page/tool-page';
 import { $, $$ } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
@@ -42,21 +43,21 @@ const num = (v: unknown, a: number, b: number, d: number): number =>
   typeof v === 'number' && Number.isFinite(v) ? clamp(v, a, b) : d;
 
 /* ---------- 状態（保存したものを読む） ---------- */
-const sf = stored('mb:f') as Partial<Formula> | undefined;
+const sf = storedRecord('mb:f');
 let f: Formula = {
   p: snapPower(num(sf?.p, 1.5, 8, 2), false),
   pre: q1024(num(sf?.pre, 0, 1, 0)),
   post: q1024(num(sf?.post, 0, 1, 0)),
   conj: sf?.conj === true,
 };
-const sc = stored('mb:c') as Partial<ColorParams> | undefined;
+const sc = storedRecord('mb:c');
 const col: ColorParams = {
-  pal: PALS.some((p) => p.id === sc?.pal) ? (sc?.pal as string) : 'sun',
+  pal: PALS.find((p) => p.id === sc?.pal)?.id ?? 'sun',
   den: num(sc?.den, 0.1, 3, 0.55),
   ofs: num(sc?.ofs, 0, 1, 0),
   shade: num(sc?.shade, 0, 1, 0.5),
 };
-const so = stored('mb:o') as Partial<Record<string, boolean>> | undefined;
+const so = storedRecord('mb:o');
 const open: Record<'fm' | 'ju' | 'pl' | 'co', boolean> = {
   fm: so?.fm === true,
   ju: so?.ju === true,

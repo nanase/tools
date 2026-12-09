@@ -8,6 +8,7 @@ import { type LandMask, landMask, type Rings } from '@lib/geo/land';
 import { D2R, equalEarth, equirect, orthographic, type Projection } from '@lib/geo/projection';
 import { perfNow } from '@lib/num/clock';
 import { store, stored } from '@lib/page/store';
+import { storedString } from '@lib/page/stored';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, esc, norm, setText as txt } from '@lib/ui/dom';
@@ -56,7 +57,8 @@ const okPlace = (v: unknown): v is Place => {
     Math.abs(p.lon) <= 180
   );
 };
-let site: Place = okPlace(stored('site')) ? (stored('site') as Place) : TOKYO;
+const savedSite = stored('site');
+let site: Place = okPlace(savedSite) ? savedSite : TOKYO;
 const siteRad = (): Site => ({ lat: site.lat * D2R, lon: site.lon * D2R, h: site.h });
 
 /* ---------- 選択肢 ---------- */
@@ -1204,8 +1206,7 @@ void (async () => {
   rings50 = await data.land('50');
   later();
 })();
-const sv = stored('ecl');
-void selectEclipse(typeof sv === 'string' ? sv : '2035-9-2')
+void selectEclipse(storedString('ecl') ?? '2035-9-2')
   .then(async () => {
     if (!ecl) await selectEclipse('2035-9-2');
   })

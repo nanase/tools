@@ -7,7 +7,8 @@ import type { Vec3 } from '@lib/astro/vec';
 import { fitContext, pixelRatio } from '@lib/gfx/canvas';
 import { perfNow } from '@lib/num/clock';
 import { commaJa } from '@lib/num/format';
-import { store, stored } from '@lib/page/store';
+import { store } from '@lib/page/store';
+import { storedNumbers, storedOneOf, storedRecord, storedString } from '@lib/page/stored';
 import { initToolPage } from '@lib/page/tool-page';
 import { $, $$, esc, setText } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
@@ -750,15 +751,17 @@ new ResizeObserver(() => {
 
 /* ---------- 保存した設定 ---------- */
 {
-  const o = stored('pm:o') as Partial<Record<Opt, boolean>> | undefined;
-  if (o && typeof o === 'object')
-    for (const k of Object.keys(st.opt) as Opt[])
-      if (typeof o[k] === 'boolean') {
-        st.opt[k] = o[k] as boolean;
+  const o = storedRecord('pm:o');
+  if (o)
+    for (const k of Object.keys(st.opt) as Opt[]) {
+      const b = o[k];
+      if (typeof b === 'boolean') {
+        st.opt[k] = b;
         $(`#pm-o-${k}`).setAttribute('aria-pressed', String(st.opt[k]));
       }
-  const sp = stored('pm:spd');
-  if (sp === 100 || sp === 500 || sp === 2000 || sp === 5000 || sp === 20000) {
+    }
+  const sp = storedOneOf('pm:spd', [100, 500, 2000, 5000, 20000]);
+  if (sp !== undefined) {
     st.spd = sp;
     spdSel.value = String(sp);
   }
@@ -794,15 +797,14 @@ Promise.all([
     ]);
     const cons = [...sky.cons].sort((a, b) => a[1].localeCompare(b[1], 'ja'));
     sel.innerHTML = `<optgroup label="星の並び">${ASTER.map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</optgroup><optgroup label="星座">${cons.map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</optgroup>`;
-    const s = stored('pm:sel');
-    if (typeof s === 'string' && GROUPS[s]) st.sel = s;
+    const s = storedString('pm:sel');
+    if (s !== undefined && GROUPS[s]) st.sel = s;
     sel.value = st.sel;
     fillAt(S, st.year, VY, MY);
     shownYear = st.year;
     fitCanvas();
-    const v = stored('pm:v');
-    if (Array.isArray(v) && v.length === 3 && v.every((x) => typeof x === 'number' && Number.isFinite(x)))
-      st.look = { ra: v[0], dec: Math.max(-89.5, Math.min(89.5, v[1])), fov: Math.max(4, Math.min(200, v[2])) };
+    const v = storedNumbers('pm:v', 3);
+    if (v) st.look = { ra: v[0], dec: Math.max(-89.5, Math.min(89.5, v[1])), fov: Math.max(4, Math.min(200, v[2])) };
     else st.look = groupLook(st.sel) ?? st.look;
     dirty = true;
   })

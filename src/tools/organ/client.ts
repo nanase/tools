@@ -19,6 +19,7 @@ import { perfNow } from '@lib/num/clock';
 import { toDb } from '@lib/num/db';
 import { fmt, fmtR, minus, plain, ro } from '@lib/num/format';
 import { forget, store, stored } from '@lib/page/store';
+import { storedNumber, storedOneOf, storedRecord, storedString, storedStrings } from '@lib/page/stored';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$, setHtml as html, setText as txt } from '@lib/ui/dom';
@@ -51,12 +52,7 @@ initToolPage();
 const choice = <V extends string>(k: string, fn: (v: V) => void) => new Choice<V>($(`#p-${k}`), fn);
 /** 入っているストップ（保存する） */
 const on = new Set<string>(
-  (() => {
-    const v = stored('stops');
-    return Array.isArray(v) && v.every((x) => typeof x === 'string')
-      ? (v as string[])
-      : ['p8', 'p4', 'g8', 'sb16', 'ob8'];
-  })().filter((id) => STOPS.some((s) => s.id === id)),
+  (storedStrings('stops') ?? ['p8', 'p4', 'g8', 'sb16', 'ob8']).filter((id) => STOPS.some((s) => s.id === id)),
 );
 /** ストップごとの整音（スケールの偏差・カットアップ）の上書き（保存する） */
 const voicing: Record<string, { scale?: number; cut?: number }> = (() => {
@@ -68,20 +64,20 @@ const voicing: Record<string, { scale?: number; cut?: number }> = (() => {
 const chosen: Record<Div, string> = { ...VIEW0 };
 let voStop = VIEW0.I;
 {
-  const v = stored('views');
-  if (v && typeof v === 'object')
+  const v = storedRecord('views');
+  if (v)
     for (const [d, id] of Object.entries(v))
       if (STOPS.some((s) => s.id === id && s.div === d)) chosen[d as Div] = id as string;
   /* 以前の保存（図に表示するストップ 1 つ）は、その鍵盤の選択と整音の枠へ移す */
-  const old = stored('c:p-view');
-  if (typeof old === 'string' && STOPS.some((s) => s.id === old)) {
+  const old = storedString('c:p-view');
+  if (old !== undefined && STOPS.some((s) => s.id === old)) {
     chosen[stopOf(old).div] = old;
     store('views', chosen);
     store('vo', old);
   }
   forget('c:p-view');
-  const vo = stored('vo');
-  if (typeof vo === 'string' && STOPS.some((s) => s.id === vo)) voStop = vo;
+  const vo = storedString('vo');
+  if (vo !== undefined && STOPS.some((s) => s.id === vo)) voStop = vo;
 }
 const trem = choice<'off' | 'on'>('trem', () => syncWind());
 const sag = choice<string>('sag', () => syncWind());
@@ -105,8 +101,11 @@ const fmax = choice<string>('fmax', () => drawOut());
 const ov = choice<'yt' | 'sp'>('ov', () => showOut());
 const piece = $<HTMLSelectElement>('#piece');
 {
-  const v = stored('c:p-piece');
-  if (typeof v === 'string' && PIECES.some((p) => p.v === v)) piece.value = v;
+  const v = storedOneOf(
+    'c:p-piece',
+    PIECES.map((p) => p.v),
+  );
+  if (v !== undefined) piece.value = v;
 }
 /* 手持ちの MIDI ファイル: 曲の一覧の「MIDI ファイルを開く…」と、パートごとに鍵盤を選ぶ一覧 */
 const fileBox = new MidiFileBox(piece, {
@@ -269,8 +268,8 @@ audio.onStops = (ids) => {
 /* ---------- スウェル ---------- */
 /* 以前の保存（スライダの swell）は行の保存（p:swell）へ移す */
 {
-  const v = stored('swell');
-  if (typeof v === 'number' && stored('p:swell') === undefined) store('p:swell', v);
+  const v = storedNumber('swell');
+  if (v !== undefined && stored('p:swell') === undefined) store('p:swell', v);
   forget('swell');
 }
 new ParamGroup<'swell'>([SWELL], (v) => audio.setSwell(v.swell / 100));

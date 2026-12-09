@@ -5,7 +5,8 @@
 
 import { perfNow } from '@lib/num/clock';
 import { fmtR } from '@lib/num/format';
-import { forget, store, stored } from '@lib/page/store';
+import { forget, store } from '@lib/page/store';
+import { storedOneOf, storedString } from '@lib/page/stored';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$, setText as txt } from '@lib/ui/dom';
@@ -121,10 +122,10 @@ choice<string>('#p-st', (v) => {
 const ROOT_K = 'c:p-root',
   OCT_K = 'c:p-oct';
 {
-  const r = stored(ROOT_K),
-    o = stored(OCT_K);
-  if (typeof r === 'string' && Number(r) >= 0 && Number(r) < 12) S.root = Number(r);
-  if (typeof o === 'string' && ['3', '4', '5'].includes(o)) S.oct = Number(o);
+  const r = storedString(ROOT_K),
+    o = storedOneOf(OCT_K, ['3', '4', '5']);
+  if (r !== undefined && Number(r) >= 0 && Number(r) < 12) S.root = Number(r);
+  if (o !== undefined) S.oct = Number(o);
 }
 function setRoot(p: number, oct = S.oct): void {
   S.root = p;

@@ -5,7 +5,8 @@
  */
 
 import { pixelRatio } from '@lib/gfx/canvas';
-import { forget, store, stored } from '@lib/page/store';
+import { forget, store } from '@lib/page/store';
+import { storedOneOf } from '@lib/page/stored';
 import { initToolPage } from '@lib/page/tool-page';
 import { $, $$, esc } from '@lib/ui/dom';
 import { onThemeChange } from '@lib/ui/theme';
@@ -58,7 +59,7 @@ const cv = $<HTMLCanvasElement>('#hw-cv'),
 const L = new Learner();
 L.load(DIGITS, SAMPLES);
 const st = {
-  m: (['mean', 'weight', 'knn'].includes(stored('m') as string) ? stored('m') : 'mean') as Method,
+  m: storedOneOf<Method>('m', ['mean', 'weight', 'knn']) ?? 'mean',
   strokes: [] as [number, number][][],
   x: null as Vec | null,
   all: {} as Record<Method, Score[]>,

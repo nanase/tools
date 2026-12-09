@@ -5,7 +5,8 @@
  */
 
 import { perfNow } from '@lib/num/clock';
-import { forget, store, stored } from '@lib/page/store';
+import { forget, store } from '@lib/page/store';
+import { storedString } from '@lib/page/stored';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$, svgEl } from '@lib/ui/dom';
@@ -402,6 +403,6 @@ new ResizeObserver(() => {
   if (st.def.g === 'seq') drawChart(perfNow());
 }).observe(chart);
 
-const saved = stored('sid');
-load(typeof saved === 'string' && DEF[saved] ? saved : DEF_ID);
+const saved = storedString('sid');
+load(saved !== undefined && DEF[saved] ? saved : DEF_ID);
 frameLoop(loop, { maxDt: 50, unit: 'ms' }).start();

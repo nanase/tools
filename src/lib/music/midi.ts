@@ -5,7 +5,8 @@
  * チャンネルは 1〜16 の 1 つか、すべて（0）を受ける
  */
 
-import { forget, store, stored } from '../page/store';
+import { forget, store } from '../page/store';
+import { storedNumber, storedString } from '../page/stored';
 import { $ } from '../ui/dom';
 
 /** 楽器のページへ渡す入力。ch は受けたチャンネル（1〜16。チャンネルで分ける楽器だけが使う） */
@@ -215,8 +216,8 @@ export class MidiBox {
       this.midi.select(this.dev.value);
     });
     /* チャンネルは止めている間も選べる（既定のすべては保存しない） */
-    const c = stored('midi-ch');
-    if (typeof c === 'number' && Number.isInteger(c) && c >= 1 && c <= 16) this.ch.value = String(c);
+    const c = storedNumber('midi-ch', (v) => Number.isInteger(v) && v >= 1 && v <= 16);
+    if (c !== undefined) this.ch.value = String(c);
     this.midi.channel(Number(this.ch.value));
     this.ch.addEventListener('change', () => {
       const v = Number(this.ch.value);
@@ -234,8 +235,7 @@ export class MidiBox {
       this.say(NO_ACCESS);
       return;
     }
-    const v = stored('midi-dev');
-    this.list(typeof v === 'string' ? v : '');
+    this.list(storedString('midi-dev') ?? '');
     this.midi.select(this.dev.value);
     this.sync();
     if (!(await snd)) this.say(NO_SOUND);

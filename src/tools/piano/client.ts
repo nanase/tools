@@ -39,7 +39,8 @@ import { evenLine, type Line, Transport, tableLine } from '@lib/music/transport'
 import { perfNow } from '@lib/num/clock';
 import { toDb } from '@lib/num/db';
 import { fmt, fmtR, minus, plain, ro } from '@lib/num/format';
-import { store, stored } from '@lib/page/store';
+import { store } from '@lib/page/store';
+import { storedOneOf } from '@lib/page/stored';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, setHtml as html, setText as txt } from '@lib/ui/dom';
@@ -74,7 +75,10 @@ const qv = (v: number) => Math.max(V_STEP, Math.round(v / V_STEP) * V_STEP);
 /* ---------- 状態 ---------- */
 type TypeV = 'concert' | 'grand' | 'upright';
 const S = {
-  type: (PIANO_TYPES.some((t) => t.v === stored('type')) ? stored('type') : 'concert') as TypeV,
+  type: (storedOneOf(
+    'type',
+    PIANO_TYPES.map((t) => t.v),
+  ) ?? 'concert') as TypeV,
   /** 計算結果に出す鍵（最後に打った鍵） */
   last: 60,
   /** 最後に MIDI で打ったハンマーの速さ [m/s]（鍵盤の図・打鍵の枠のベロシティで打ったあとは null） */
@@ -129,8 +133,11 @@ const ov = choice<'yt' | 'sp' | 'hm'>('ov', () => showOut());
 /* 曲（ドロップダウン）。選んだ曲は保存する */
 const piece = $<HTMLSelectElement>('#piece');
 {
-  const v = stored('c:p-piece');
-  if (typeof v === 'string' && PIECES.some((p) => p.v === v)) piece.value = v;
+  const v = storedOneOf(
+    'c:p-piece',
+    PIECES.map((p) => p.v),
+  );
+  if (v !== undefined) piece.value = v;
 }
 /* 手持ちの MIDI ファイル: 曲の一覧の「MIDI ファイルを開く…」と、パートの一覧（複数を選べる） */
 const fileBox = new MidiFileBox(piece, {

@@ -5,7 +5,8 @@
 
 import { hex2 } from '@lib/imgfmt/bits';
 import { random } from '@lib/num/rng';
-import { forget, store, stored } from '@lib/page/store';
+import { forget, store } from '@lib/page/store';
+import { storedNumber, storedString } from '@lib/page/stored';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$, esc, setHtml as html, setText as txt } from '@lib/ui/dom';
@@ -24,8 +25,8 @@ initToolPage();
 /** 入力の部品が保存した値を戻すときの呼び出しは、すべて作り終えてから 1 回にまとめる */
 let ready = false;
 const textEl = $<HTMLTextAreaElement>('#q-text');
-const sv = stored('text');
-if (typeof sv === 'string' && sv) textEl.value = sv;
+const sv = storedString('text');
+if (sv) textEl.value = sv;
 let tTimer: ReturnType<typeof setTimeout> | undefined;
 textEl.addEventListener('input', () => {
   clearTimeout(tTimer);
@@ -50,7 +51,7 @@ const boostCh = new Choice<string>($('#p-boost'), () => rebuild());
 const P = new ParamGroup<'ver'>([VER], () => rebuild());
 
 /** 固定したマスク（−1 は自動） */
-let maskFix = typeof stored('mask') === 'number' ? (stored('mask') as number) : -1;
+let maskFix = storedNumber('mask') ?? -1;
 const mautoCh = new Choice<string>($('#p-mauto'), (v) => {
   maskFix = v === 'auto' ? -1 : (q?.mask ?? 0);
   saveMask();

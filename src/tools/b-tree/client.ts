@@ -11,6 +11,7 @@ import { autoPause } from '@lib/audio/pause';
 import { comma } from '@lib/num/format';
 import { mulberry32 as rng } from '@lib/num/rng';
 import { store, stored, storeToggle } from '@lib/page/store';
+import { storedOneOf } from '@lib/page/stored';
 import { initToolPage } from '@lib/page/tool-page';
 import { bigO } from '@lib/ui/big-o';
 import { Choice } from '@lib/ui/choice';
@@ -47,7 +48,11 @@ const cv = $<HTMLCanvasElement>('#bt-cv');
 const audio = new SortAudio();
 let cur = defOf(String(stored('cur')))?.id ?? 'b';
 let sel = loadSel(stored('sel'));
-let shape: BarShape = isShape(stored('shape')) ? (stored('shape') as BarShape) : 'rand';
+let shape: BarShape =
+  storedOneOf(
+    'shape',
+    SHAPES.map((s) => s[0]),
+  ) ?? 'rand';
 let n = SIZE.v;
 let rate = SPEED.v;
 let seed = 3;

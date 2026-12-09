@@ -5,7 +5,8 @@
 import { fmtR } from '@lib/num/format';
 import { LD } from '@lib/optics/glass';
 import { drawLight, type Light } from '@lib/optics/light';
-import { store, stored } from '@lib/page/store';
+import { store } from '@lib/page/store';
+import { storedNumbers } from '@lib/page/stored';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, esc, writeHtml as html, setText as txt } from '@lib/ui/dom';
@@ -81,9 +82,8 @@ let afKey = '';
 /** ピントを合わせた点（AF の枠）。センサの上の表示の向きの位置 [mm]。拡大の中心にもなるので保存する。初めは 50 mm で 2 m のチャートに重なる位置 */
 let afPt: [number, number] = [-2.6, -3.3];
 {
-  const a = stored('af');
-  if (Array.isArray(a) && a.length === 2 && a.every((x) => typeof x === 'number' && Number.isFinite(x)))
-    afPt = [a[0], a[1]];
+  const a = storedNumbers('af', 2);
+  if (a) afPt = [a[0], a[1]];
 }
 
 /**
