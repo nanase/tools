@@ -35,6 +35,8 @@ beforeEach(() => {
   vi.stubGlobal('AudioContext', FakeAc);
 });
 afterEach(() => {
+  /* 途中で落ちても、spy と差し替えた globalThis を次のテストへ残さない */
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
 
@@ -189,7 +191,6 @@ describe('ワークレットを読み込んで鳴らし始める', () => {
     log = [];
     document.dispatchEvent(new Event('pointerup'));
     expect(log).toEqual(['resume']);
-    vi.restoreAllMocks();
   });
 
   it('load は作って読み込むだけで、resume しない', async () => {
