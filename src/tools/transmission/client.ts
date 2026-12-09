@@ -19,22 +19,13 @@ import { ParamGroup } from '@lib/ui/param';
 import { store } from '@lib/ui/store';
 import { storedBoolean } from '@lib/ui/stored';
 import { onThemeChange } from '@lib/ui/theme';
-import {
-  cfLabel,
-  drawDrum,
-  drawGraph,
-  drawSection,
-  drawSide,
-  fmt,
-  type GPt,
-  type Hit,
-  hitsOf,
-  mpLabel,
-  readColors,
-  type View,
-} from './fig';
+import { drawDrum } from './drum';
+import { cfLabel, fmt, type Hit, hitsOf, mpLabel, readColors, type View } from './fig';
+import { drawGraph, type GPt } from './graph';
 import { clamp, Driver, DT, Model, REC_DT, type Rec, RPM, record, SCENES, type SceneId, type Snap } from './model';
+import { drawSection } from './section';
 import { makeSfx, type SfxKind } from './sfx';
+import { drawSide } from './side';
 
 initToolPage();
 

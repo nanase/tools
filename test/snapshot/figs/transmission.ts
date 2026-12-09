@@ -1,16 +1,9 @@
-import {
-  cfLabel,
-  drawDrum,
-  drawGraph,
-  drawSection,
-  drawSide,
-  type GPt,
-  hitsOf,
-  mpLabel,
-  readColors,
-  type View,
-} from '../../../src/tools/transmission/fig';
+import { drawDrum } from '../../../src/tools/transmission/drum';
+import { cfLabel, hitsOf, mpLabel, readColors, type View } from '../../../src/tools/transmission/fig';
+import { drawGraph, type GPt } from '../../../src/tools/transmission/graph';
 import { clamp, DT, Model, REC_DT, record, SCENES, type SceneId } from '../../../src/tools/transmission/model';
+import { drawSection } from '../../../src/tools/transmission/section';
+import { drawSide } from '../../../src/tools/transmission/side';
 import { canvas, type Scenes } from '../support';
 
 /**

@@ -7,7 +7,7 @@
  * 部屋: 共有の残響（lib/audio/reverb.ts、Eyring の式とフィードバック遅延網）にインパルスを通した応答
  */
 import { Reverb, type Room, reverbSpec } from '@lib/audio/reverb';
-import { plateModes } from './sfx-tick';
+import { plateModes } from './sfx-plate';
 
 /** 部屋の例（寸法と吸音率はこのツールで選んだ概数）。聴く位置は時計から 2 m */
 export const PC_ROOMS: readonly Room[] = [

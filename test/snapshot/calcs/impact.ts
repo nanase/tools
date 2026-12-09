@@ -22,7 +22,8 @@ import {
   transitionD,
 } from '../../../src/tools/impact/model';
 import { addFrame, analyze, measureCrater, type Run, smooth } from '../../../src/tools/impact/run';
-import { createSim, frameBuffers, type SimFrame, type SimParams } from '../../../src/tools/impact/sim';
+import { createSim } from '../../../src/tools/impact/sim';
+import { frameBuffers, type SimFrame, type SimParams } from '../../../src/tools/impact/types';
 import type { Scenes } from '../support';
 
 const BODY_KEYS = Object.keys(BODIES) as BodyKey[];
