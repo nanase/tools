@@ -15,7 +15,6 @@
 /* 表示窓: CH の切替、カーソル、仕様の枠、インパルス応答の棒、窓 */
 .sw.sp{height:0;background:none;border-top:2px dashed var(--screen-ink);border-radius:0}
 .tg[aria-pressed="false"] .sw.sp{box-shadow:none;opacity:.5}
-.scope svg{touch-action:pan-y}
 .spec{fill:none;stroke:var(--screen-ink);stroke-width:1.3;stroke-dasharray:6 3;opacity:.9}
 .stz{fill:none;stroke:var(--ch1);stroke-width:1;opacity:.5}
 .hidew .wx{display:none}

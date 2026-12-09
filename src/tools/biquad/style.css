@@ -24,7 +24,6 @@
 .hz{margin:0 0 12px;padding:12px 12px;background:var(--inset);border-radius:var(--r);overflow-x:auto}
 
 /* 表示窓: CH1・CH2 とも消せる、カーソル、インパルス応答の棒 */
-.scope svg{touch-action:pan-y}
 .stz{fill:none;stroke:var(--ch1);stroke-width:1;opacity:.5}
 
 /* ブロック図と係数（どちらかを出す） */

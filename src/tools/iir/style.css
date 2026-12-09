@@ -36,7 +36,6 @@
 .m .ng{color:var(--warn)}
 
 /* 表示窓: CH1・CH2 とも消せる、カーソル、仕様の枠、時間応答の棒 */
-.scope svg{touch-action:pan-y}
 .stz{fill:none;stroke:var(--screen-ink);stroke-width:1;opacity:.5}
 .mk0{fill:var(--screen-ink)}
 .msk{fill:var(--screen-ink);opacity:.09}

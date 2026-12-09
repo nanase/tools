@@ -103,13 +103,11 @@
 @media (pointer:coarse){.drw{min-height:40px;min-width:36px}}
 
 /* 計算結果（開閉できる枠。最後に弾いた管の補足を本文の先頭に右寄せで） */
-.a-out .thy-body>p.res-aux{max-width:none;color:var(--ink-3);line-height:1.3}
 .vmet,.rmet{margin-top:12px}
 .vmet .m dd,.rmet .m dd{font-size:16px}
 .a-voice,.a-room{container-type:inline-size}
 
 /* 表示窓: カーソル、部分音の印 */
-.t1.sp{stroke-width:1.6}
 .mkp{stroke:var(--ch2);stroke-width:1.4;fill:none}
 
 /* 楽譜の出典 */
@@ -117,4 +115,3 @@
 
 /* 曲の選択（ドロップダウン）: 項目名の右に、残りの幅いっぱいに置く */
 .prow.pick{grid-template-columns:var(--sw) auto minmax(0,1fr);grid-template-areas:"sym name val"}
-.wst{text-align:left}
