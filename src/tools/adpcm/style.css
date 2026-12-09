@@ -12,5 +12,5 @@
 .adp-jump{display:flex;flex-wrap:wrap;gap:4px;margin:8px 2px 2px}
 
 /* 設定 */
-#ls-tab:not([data-adapt="false"]) #p-gap{display:none}
+:where(#ls-tab:not([data-adapt="false"])) #p-gap{display:none}
 @media (--max-620){#adpcm .prow{--fw:136px}}

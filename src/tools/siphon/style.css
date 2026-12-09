@@ -50,7 +50,7 @@
 .sf-mini{display:block;width:100%;max-width:230px;height:auto;aspect-ratio:150/96;background:var(--screen);border-radius:4px}
 .sf-mini path{fill:none;stroke-linejoin:round;stroke-linecap:round}
 .sf-hw-w{stroke:var(--sf-wall);stroke-width:2.4}
-.sf-hw-f{fill:var(--sf-water)!important;stroke:none}
+.sf-mini .sf-hw-f{fill:var(--sf-water);stroke:none}
 .sf-hw-s{stroke:var(--ch2);stroke-width:1.4}
 .sf-hw-t{stroke:var(--sf-wall);stroke-width:7}
 .sf-hw-i{stroke:var(--screen);stroke-width:4.4}

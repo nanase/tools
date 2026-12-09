@@ -10,8 +10,8 @@
 .in-msg{margin:0 8px 6px}
 .in-msg:empty{display:none}
 /* 入力元ごとの行: ファイルはファイルのとき、波形・周波数・周波数比・位相差はテスト信号のときだけ */
-#in-tab:not([data-src="file"]) #p-file,
-#in-tab:not([data-src="test"]) :is(#p-tw,#p-tf,#p-tr,#p-tph){display:none}
+:where(#in-tab:not([data-src="file"])) #p-file,
+:where(#in-tab:not([data-src="test"])) :is(#p-tw,#p-tf,#p-tr,#p-tph){display:none}
 
 /* モニタの枠: マイクの間は畳んで開けない。見出しの右に理由を出し、開閉の印は消す */
 .a-snd>summary .snd-note{font-size:12.5px;font-weight:400;color:var(--ink-3)}

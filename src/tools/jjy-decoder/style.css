@@ -42,7 +42,7 @@
 @media (--max-559){.rd{order:0;margin-left:0}}
 
 /* タイムコード: 受け取っていない秒は枠だけ、読めない秒は警告色の斜線。ファイルの中の分の選択 */
-.tc-x{background:repeating-linear-gradient(135deg,var(--warn) 0 2px,transparent 2px 7px);border-color:var(--warn)!important}
+.tb.tc-x,.lgd .tc-x{background:repeating-linear-gradient(135deg,var(--warn) 0 2px,transparent 2px 7px);border-color:var(--warn)}
 .fmins{margin:0 0 10px}
 .chip.bad{color:var(--warn)}
 

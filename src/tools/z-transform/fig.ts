@@ -541,7 +541,7 @@ const HLK = [
 export function hlCss(): string {
   return HLK.map(
     (k) =>
-      `.ch[data-hl="${k}"] .k-${k}:not(text):not(td){stroke:var(--warn)!important;stroke-width:3px}.ch[data-hl="${k}"] text.k-${k}{fill:var(--warn)!important;font-weight:700}.ch[data-hl="${k}"] .hk.k-${k}{display:inline}.ch[data-hl="${k}"] .ah.k-${k},.ch[data-hl="${k}"] .dot.k-${k}{fill:var(--warn)!important;stroke:none!important}.ch[data-hl="${k}"] td.k-${k}{background:var(--hl);color:var(--warn)}`,
+      `.zt .ch[data-hl="${k}"] .k-${k}:not(text):not(td){stroke:var(--warn);stroke-width:3px}.zt .ch[data-hl="${k}"] text.k-${k}{fill:var(--warn);font-weight:700}.zt .ch[data-hl="${k}"] .hk.k-${k}{display:inline}.zt .ch[data-hl="${k}"] .ah.k-${k},.zt .ch[data-hl="${k}"] .dot.k-${k}{fill:var(--warn);stroke:none}.zt .ch[data-hl="${k}"] td.k-${k}{background:var(--hl);color:var(--warn)}`,
   ).join('\n');
 }
 // 押した状態を 1 つだけにするボタン群

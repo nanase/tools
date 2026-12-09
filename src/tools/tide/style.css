@@ -8,14 +8,14 @@
 .td-tmoon{display:block;width:44px;height:44px;flex:none}
 .td-today .k{display:block;font-size:12px;color:var(--ink-3)}
 .td-today b{font:700 15px/1.4 var(--mono);color:var(--ink)}
-.td-tname{font:700 22px/1.3 var(--sans)!important}
-.td-tname[data-k="hi"]{color:var(--td-hi)!important}
-.td-tname[data-k="lo"]{color:var(--td-lo)!important}
+.td-today .td-tname{font:700 22px/1.3 var(--sans)}
+.td-today .td-tname[data-k="hi"]{color:var(--td-hi)}
+.td-today .td-tname[data-k="lo"]{color:var(--td-lo)}
 @media (--max-559){.td-today{gap:10px 18px}.td-tm{flex:1 1 calc(100% - 64px)}}
 
 /* 期間・今日・日時 */
 .td-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 12px}
-.td-when{font:600 15px/1.4 var(--mono);text-align:left!important}
+.td-bar .td-when{font:600 15px/1.4 var(--mono);text-align:left}
 
 /* 図とグラフ */
 .td-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 16px;align-items:start}
@@ -32,8 +32,8 @@
 .td-k-sea{display:inline-block;width:16px;height:10px;border-radius:2px;background:var(--td-sea)}
 .td-k-port{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--td-hi)}
 .td-cols .sbar{margin:10px 0 0}
-.td-hi{color:var(--td-hi)!important}
-.td-lo{color:var(--td-lo)!important}
+.sbar .td-hi{color:var(--td-hi)}
+.sbar .td-lo{color:var(--td-lo)}
 
 /* しくみの絵 */
 .td-how .how svg{display:block;width:100%;max-height:84px;margin-bottom:6px}

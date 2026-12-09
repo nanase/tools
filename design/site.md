@@ -139,3 +139,25 @@ CSS の `@media` の幅には名前を付ける。名前と条件の表は [scri
 - ページごとの詰め替えは `--max-620`・`--min-900` のように、名前の数が px の値で、max は以下、min は以上を表す
   - 560 と 559 のように 1 px だけ違う名前がある。寄せると境目ちょうどの幅で見た目が変わる
 - JS の `matchMedia` には名前が使えない。条件を直接書き、表の値とそろえる
+
+## CSS の詳細度
+
+勝たせたい規則は、セレクタを具体的にして詳細度を上げる。`!important` は、次のように「どのページの規則にも勝つ」ものだけに使う。
+
+| 規則 | 勝つ相手 |
+| --- | --- |
+| `site.css` の `[hidden]` | 要素の `display` すべて |
+| `site.css` の `.tp-tm>[hidden]` | 上の `[hidden]`。隠しても場所を残す |
+| `site.css` の `.pnl.shut>:not(.ph)` | 畳んだ枠の中身の `display` すべて |
+| `site.css` の `html.theming` と `.thm-k` の `transition` | 部品ごとの `transition` |
+| `site.css` の動きを減らす設定（`prefers-reduced-motion`）の `transition`・`animation`・`scroll-behavior` | 部品ごとの指定すべて |
+| `fullscreen.css` の `.fs-on` | 全画面にする枠ごとのページの CSS。JS が付ける `style` も含む |
+| `fullscreen.css` の `.fs-pop.shut` の `width` | ページごとの `.fs-pop` の `width` |
+| `chapters.css` の `hidden="until-found"` と印刷の `.ch[hidden]` | 上の `[hidden]`。どちらも `!important` なので詳細度で決まる |
+| `z-transform` の `.scope svg.drag` の `cursor` | JS が `style` に入れる `cursor` |
+
+入力元ごとに行を出し分ける規則は、`:where()` で詳細度を行の id だけにする。`.prow` の `display` に勝ち、ページの規則を邪魔しない。
+
+```css
+:where(#in-tab:not([data-src="file"])) #p-file{display:none}
+```
