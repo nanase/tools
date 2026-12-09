@@ -12,10 +12,10 @@ import ToolLayout from '@components/ToolLayout.astro';
 import '../styles/how.css';
 import '../styles/pcm.css';
 import '../tools/adpcm/style.css';
+import { SOURCES } from '@lib/audio/test-source';
 import { ADAPT, KEYS, PARAMS, PRED, PRESETS } from '../tools/adpcm/params';
 import { STEPS } from '../tools/adpcm/story';
 import Theory from '../tools/adpcm/Theory.astro';
-import { SOURCES } from '../tools/pcm/sources';
 
 const P = Object.fromEntries(PARAMS.map((d) => [d.k, d]));
 const playIcon =

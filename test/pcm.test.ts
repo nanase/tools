@@ -1,24 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import { saw, sine, sweep } from '../src/lib/audio/test-signal';
+import { makeSource, SOURCES, TEST_FS } from '../src/lib/audio/test-source';
+import { aDecode, aEncode, g711Levels, muDecode, muEncode, quantize, stepOf } from '../src/lib/dsp/quantize';
+import { restore, sample } from '../src/lib/dsp/resample';
 import { bitStr } from '../src/tools/pcm/fig';
 import { PARAMS, PRESETS } from '../src/tools/pcm/params';
-import {
-  aDecode,
-  aEncode,
-  aliasOf,
-  g711Levels,
-  idealSnr,
-  muDecode,
-  muEncode,
-  quantize,
-  restore,
-  sample,
-  saw,
-  sine,
-  specAt,
-  stepOf,
-  sweep,
-} from '../src/tools/pcm/pcm';
-import { makeSource, SOURCES, TEST_FS } from '../src/tools/pcm/sources';
+import { aliasOf, idealSnr, specAt } from '../src/tools/pcm/pcm';
 import { CAPTIONS, STEPS } from '../src/tools/pcm/story';
 import { db, rms } from './helpers/audio';
 

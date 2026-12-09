@@ -2,11 +2,10 @@
  * 「ADPCM のしくみ」の図: 小さい音が急に大きくなる波を 6 つの工程で順に動かす。値は固定（8 kHz・4 bit・440 Hz）で、
  * 設定の入力では変わらない。u は工程の中の進み（0〜1）で、1 のときは工程を終えた絵になる
  */
+import { ease, seg, tag } from '@lib/gfx/story-canvas';
 import { COL, surface, timeLabel, yAxisLabel } from '@lib/gfx/wave-canvas';
-import { ease } from '../pcm/story';
 import { delta, encode } from './adpcm';
 
-type Ctx = CanvasRenderingContext2D;
 const FS = 8000,
   N = 4,
   M = 7,
@@ -46,25 +45,6 @@ function data() {
   return D;
 }
 
-function tag(g: Ctx, x: number, y: number, t: string, col: string, al: CanvasTextAlign = 'center', bold = true): void {
-  g.font = `${bold ? 700 : 500} 12px ${COL.sans}`;
-  g.textAlign = al;
-  g.textBaseline = 'middle';
-  g.lineJoin = 'round';
-  g.lineWidth = 4;
-  g.strokeStyle = COL.screen;
-  g.strokeText(t, x, y);
-  g.fillStyle = col;
-  g.fillText(t, x, y);
-}
-const seg = (g: Ctx, x0: number, y0: number, x1: number, y1: number, col: string, lw = 1): void => {
-  g.strokeStyle = col;
-  g.lineWidth = lw;
-  g.beginPath();
-  g.moveTo(x0, y0);
-  g.lineTo(x1, y1);
-  g.stroke();
-};
 const rungs = (st: number) => Array.from({ length: M + 1 }, (_, m) => delta(m, st, N) / 32768);
 const bitOf = (c: number) => c.toString(2).padStart(N, '0');
 

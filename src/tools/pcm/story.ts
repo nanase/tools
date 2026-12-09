@@ -2,10 +2,14 @@
  * 「PCM のしくみ」の図: 1 つの波を 5 つの工程で順に動かす。値は固定（8 kHz・4 bit・440 Hz の正弦波）で、
  * 設定の入力では変わらない。u は工程の中の進み（0〜1）で、1 のときは工程を終えた絵になる
  */
+
+import { sine } from '@lib/audio/test-signal';
+import { type Quant, quantize, stepOf } from '@lib/dsp/quantize';
+import { restore, sample } from '@lib/dsp/resample';
+import { ease, seg, tag } from '@lib/gfx/story-canvas';
 import { COL, readAt, surface, timeLabel, trigger, yAxisLabel } from '@lib/gfx/wave-canvas';
 import { mod } from '@lib/num/mod';
 import { bitStr, levelList } from './fig';
-import { type Quant, quantize, restore, sample, sine, stepOf } from './pcm';
 import { comma, kHzLabel } from './text';
 
 const F = 48000,
@@ -47,39 +51,6 @@ function data(): Data {
   D = { x, s, q, o, t0: trigger(x, F, 0.1) };
   return D;
 }
-
-export const ease = (u: number): number => {
-  const v = Math.max(0, Math.min(1, u));
-  return v * v * (3 - 2 * v);
-};
-
-function tag(
-  g: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  t: string,
-  col: string,
-  al: CanvasTextAlign = 'center',
-  bold = true,
-): void {
-  g.font = `${bold ? 700 : 500} 12px ${COL.sans}`;
-  g.textAlign = al;
-  g.textBaseline = 'middle';
-  g.lineJoin = 'round';
-  g.lineWidth = 4;
-  g.strokeStyle = COL.screen;
-  g.strokeText(t, x, y);
-  g.fillStyle = col;
-  g.fillText(t, x, y);
-}
-const seg = (g: CanvasRenderingContext2D, x0: number, y0: number, x1: number, y1: number, col: string): void => {
-  g.strokeStyle = col;
-  g.lineWidth = 1;
-  g.beginPath();
-  g.moveTo(x0, y0);
-  g.lineTo(x1, y1);
-  g.stroke();
-};
 
 export function drawStory(c: HTMLCanvasElement, st: number, u: number): void {
   const a = surface(c);

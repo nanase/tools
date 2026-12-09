@@ -1,8 +1,8 @@
 /** PCM のページの図（canvas）: 波形とスペクトル。色はサイトの変数から読む */
 
+import { g711Levels, type Law, levelValue, stepOf } from '@lib/dsp/quantize';
 import { COL, readAt, surface, timeLabel, yAxisLabel } from '@lib/gfx/wave-canvas';
 import { mod } from '@lib/num/mod';
-import { g711Levels, type Law, levelValue, stepOf } from './pcm';
 import { kHzLabel } from './text';
 
 /** レベルの値の一覧 [順位, 値]（昇順）。多すぎるとき（線形の 8 bit より細かい）は null */

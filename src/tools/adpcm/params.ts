@@ -1,6 +1,6 @@
 /** ADPCM のページの入力の定義 */
-import { linList } from '@lib/num/eseries';
-import { signedSig3 as dB, type ParamDef, sigText as sig } from '@lib/ui/param-def';
+import { freqParam, levelParam, volParam } from '@lib/audio/listen-params';
+import { type ParamDef, sigText as sig } from '@lib/ui/param-def';
 import { STEP } from './adpcm';
 
 export type PKey = 'fs' | 'bits' | 'f' | 'lv' | 'gap' | 'ms' | 'vol';
@@ -8,14 +8,6 @@ export type PKey = 'fs' | 'bits' | 'f' | 'lv' | 'gap' | 'ms' | 'vol';
 const FS_LIST = [4000, 6000, 8000, 11025, 16000, 22050, 32000, 44100, 48000];
 const BIT_LIST = [2, 3, 4, 5];
 const MS_LIST = [2, 5, 10, 20, 50, 100];
-const F_LIST = [
-  ...new Set(
-    Array.from({ length: 65 }, (_, i) => {
-      const v = 50 * 480 ** (i / 64);
-      return v < 1000 ? Math.round(v / 10) * 10 : Math.round(v / 100) * 100;
-    }),
-  ),
-];
 const plain = (v: number) => sig(v, 6);
 
 export const PARAMS: (ParamDef & { k: PKey })[] = [
@@ -65,51 +57,12 @@ export const PARAMS: (ParamDef & { k: PKey })[] = [
       [5, '5'],
     ],
   },
-  {
-    k: 'f',
-    nm: 'f',
-    sym: '<i>f</i>',
-    name: '周波数',
-    sub: '正弦波とのこぎり波の基本周波数',
-    unit: 'Hz',
-    min: 50,
-    max: 24000,
-    v: 440,
-    ph: '例 1k',
-    list: F_LIST,
-    log: true,
-    bad: '数を入れてください（例 440・1k）',
-    pre: [
-      [440, '440'],
-      [1000, '1k'],
-      [5000, '5k'],
-    ],
-  },
-  {
-    k: 'lv',
-    nm: '入力',
-    sym: '',
-    name: '入力レベル',
-    sub: 'フルスケールが 0 dB',
-    unit: 'dB',
-    min: -60,
-    max: 6,
-    v: -3,
-    ph: '例 -6',
-    list: linList(-60, 6, 1),
-    jump: 6,
-    sign: 'any',
-    notation: 'plain',
-    inputmode: 'decimal',
-    format: { input: (v) => sig(v, 3), view: dB, step: dB, text: (v) => `${dB(v)} dB` },
-    bad: '数を入れてください（例 -6・0）',
-    pre: [
-      [-40, '−40'],
-      [-20, '−20'],
-      [-3, '−3'],
-      [0, '0'],
-    ],
-  },
+  freqParam([
+    [440, '440'],
+    [1000, '1k'],
+    [5000, '5k'],
+  ]),
+  levelParam(),
   {
     k: 'gap',
     nm: '間隔',
@@ -158,31 +111,7 @@ export const PARAMS: (ParamDef & { k: PKey })[] = [
       [100, '100'],
     ],
   },
-  {
-    k: 'vol',
-    nm: '音量',
-    sym: '',
-    name: '音量',
-    sub: '',
-    unit: 'dB',
-    min: -60,
-    max: 0,
-    v: -8,
-    ph: '例 -20',
-    list: linList(-60, 0, 1),
-    jump: 6,
-    sign: 'any',
-    notation: 'plain',
-    inputmode: 'decimal',
-    format: { input: (v) => sig(v, 3), view: dB, step: dB, text: (v) => `${dB(v)} dB` },
-    bad: '数を入れてください（例 -20）',
-    pre: [
-      [-40, '−40'],
-      [-30, '−30'],
-      [-20, '−20'],
-      [-10, '−10'],
-    ],
-  },
+  volParam(-8),
 ];
 
 type Opt = readonly (readonly [string, string] | readonly [string, string, string])[];

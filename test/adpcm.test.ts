@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import { saw, sine } from '../src/lib/audio/test-signal';
+import { quantize } from '../src/lib/dsp/quantize';
+import { sample } from '../src/lib/dsp/resample';
 import { type AdpSet, decode, delta, encode, INDEX, marks, STEP } from '../src/tools/adpcm/adpcm';
 import { PARAMS, PRESETS } from '../src/tools/adpcm/params';
 import { CAPTIONS, STEPS } from '../src/tools/adpcm/story';
-import { quantize, sample, saw, sine } from '../src/tools/pcm/pcm';
 
 const F = 44100;
 const ADPCM: AdpSet = { bits: 4, pred: true, adapt: true, fix: 337 };
