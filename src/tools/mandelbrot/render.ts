@@ -71,8 +71,10 @@ export class Renderer {
     let gl: WebGL2RenderingContext;
     try {
       gl = getGL2(cv, { antialias: false, alpha: false, depth: false, preserveDrawingBuffer: true }, { float: true });
-    } catch {
-      return null;
+    } catch (e) {
+      /* WebGL2 か浮動小数点の描画がないときだけ null。それ以外の失敗は元のまま投げる */
+      if (e instanceof Error && (e.message === 'webgl2' || e.message === 'float')) return null;
+      throw e;
     }
     createFullscreenTriangle(gl);
     const mk = async (frag: string): Promise<Prog> => {
