@@ -5,11 +5,13 @@ import { TOOLS } from '../../src/data/tools';
 /* ツールのページの枠（見出し・関連ツール・知らせの置き場）は components/ToolLayout.astro で作る。design/components.md */
 const SRC = new URL('../../src/', import.meta.url);
 const read = (p: string) => readFileSync(new URL(p, SRC), 'utf8');
-const walk = (dir: string): string[] =>
+const walk = (dir: string, ext: RegExp): string[] =>
   readdirSync(new URL(dir, SRC), { withFileTypes: true }).flatMap((d) =>
-    d.isDirectory() ? walk(`${dir}${d.name}/`) : /\.ts$/.test(d.name) ? [`${dir}${d.name}`] : [],
+    d.isDirectory() ? walk(`${dir}${d.name}/`, ext) : ext.test(d.name) ? [`${dir}${d.name}`] : [],
   );
 const page = (id: string) => read(`pages/${id}.astro`);
+/** ToolLayout の開きタグ（属性の {式} の中の > は飛ばす） */
+const layoutTag = (id: string) => /<ToolLayout\b(?:[^>{]|\{[^}]*\})*>/.exec(page(id))?.[0] ?? '';
 
 describe('ツールのページの枠', () => {
   it('ツールのページは ToolLayout を使い、枠の部品を直に読まない', () => {
@@ -32,8 +34,8 @@ describe('ツールのページの枠', () => {
   });
 
   it('toast() を使うページだけが知らせの置き場を出す', () => {
-    const uses = (id: string) => walk(`tools/${id}/`).some((f) => /from '@lib\/ui\/toast'/.test(read(f)));
-    const bad = TOOLS.filter((t) => uses(t.id) !== /<ToolLayout\b[^>]*\stoast[\s>]/.test(page(t.id))).map((t) => t.id);
+    const uses = (id: string) => walk(`tools/${id}/`, /\.ts$/).some((f) => /from '@lib\/ui\/toast'/.test(read(f)));
+    const bad = TOOLS.filter((t) => uses(t.id) !== /\stoast\b(?!=)/.test(layoutTag(t.id))).map((t) => t.id);
     expect(bad).toEqual([]);
   });
 });
