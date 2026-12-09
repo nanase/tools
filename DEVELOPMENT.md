@@ -205,6 +205,8 @@ bun run dist-diff ../before         # 保存先と dist を比べる
 - 差がなければ終了コード 0、あれば 1
 - 差のある HTML ごとに、差分を 40 行まで出す（前後 1 行の文脈を含む）。`--lines 100` で増やす
 - 前と後の両方に、`save` で写したフォルダを渡してもよい（`bun run dist-diff <前> <後>`）
+- ビルドの最後に、各ページの `</head>` の前へ静的 import の先の `<link rel="modulepreload">` が足される（[scripts/module-preload.ts](scripts/module-preload.ts)）
+  - 足される前の main と比べると、この行の差が出る。足した行の分だけ、後ろにあるハッシュの番号もずれる
 - 仕組みは [scripts/dist-normalize.ts](scripts/dist-normalize.ts) と [scripts/dist-diff.ts](scripts/dist-diff.ts) にある
 
 ## 出力の固定
