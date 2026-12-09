@@ -6,7 +6,7 @@
 
 import { comma } from '@lib/num/format';
 import { lcgNr } from '@lib/num/rng';
-import { store, stored, storeToggle } from '@lib/page/store';
+import { store, storeToggle } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$, setText } from '@lib/ui/dom';
@@ -15,8 +15,9 @@ import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
 import { reserveHeight } from '@lib/ui/reserve';
 import { onThemeChange } from '@lib/ui/theme';
-import { type Data, frameAt, type Params, type Run, range, rng, shuffle } from './core';
-import { BOX, ctxOf, DATA, type DataId, dataOf, drawnData, makeData } from './data';
+import { dataCache, dropQueue, getData, P, paramsOf, request } from './compute';
+import { type Data, frameAt, type Run } from './core';
+import { BOX, ctxOf, DATA, dataOf } from './data';
 import {
   boxMap,
   cutHeight,
@@ -31,175 +32,36 @@ import {
   sideBox,
   toBox,
 } from './fig';
-import { DEF_SEL, findMethod, METHODS, methodOf } from './methods';
+import { METHODS, methodOf } from './methods';
 import { METHOD_PARAMS, OUTLIER, SIZE } from './params';
-import type { Job, Out } from './worker';
+import { syncResult, szRow } from './result';
+import {
+  type Axis,
+  CMP_DATA,
+  draw,
+  LIM_CMP,
+  LIM_LIST,
+  LIST_FRAMES,
+  LIST_N,
+  MAX_CMP,
+  MAX_DRAW,
+  MIN_POINTS,
+  type Mode,
+  S,
+  SYNC_T,
+} from './state';
 
 initToolPage();
 
-type Mode = 'one' | 'cmp' | 'list';
-type Axis = 'method' | 'data';
-
-const MAX_CMP = 9;
-/** 比較と一覧の再生の長さ [ms]。手法ごとの手順の数によらず同時に終わる */
-const SYNC_T = 9000;
-/** 一覧の点の数とコマの数の上限 */
-const LIST_N = 150;
-const LIST_FRAMES = 48;
-const MAX_DRAW = 3000;
-/** 比較と一覧で使う描いた点の数の上限。多くのマスを速く出すため。パラメータは抽出した点の間隔から決まる */
-const LIM_CMP = 1000;
-const LIM_LIST = 300;
-const MIN_POINTS = 8;
-const CMP_DATA = DATA.map((d) => d.id as string);
-
 /* ---------- 状態 ---------- */
 const root = $('#cl');
-const S = {
-  m: findMethod(String(stored('m')))?.id ?? 'kmeans',
-  d: stored('d') === 'draw' ? 'draw' : ((dataOf(String(stored('d')))?.id ?? 'blobs') as string),
-  n: SIZE.v,
-  out: 0,
-  seed: 1,
-  sel: Array.isArray(stored('sel'))
-    ? (stored('sel') as string[]).filter((v) => findMethod(v)).slice(0, MAX_CMP)
-    : [...DEF_SEL],
-  regions: true,
-};
-if (!S.sel.length) S.sel = [...DEF_SEL];
-interface Drawn {
-  x: number[];
-  y: number[];
-  t: number[];
-}
-const draw: Drawn & { ver: number; brush: number; size: number; tool: 'draw' | 'play' } = {
-  x: [],
-  y: [],
-  t: [],
-  ver: 0,
-  brush: 0,
-  size: 0.07,
-  tool: 'draw',
-};
-{
-  const sv = stored('draw') as Drawn | undefined;
-  if (sv && Array.isArray(sv.x) && sv.x.length === sv.y?.length && sv.x.length === sv.t?.length) {
-    draw.x = sv.x.slice(0, MAX_DRAW);
-    draw.y = sv.y.slice(0, MAX_DRAW);
-    draw.t = sv.t.slice(0, MAX_DRAW);
-  }
-}
 let booted = false;
 let run: Run | null = null;
 
 /* ---------- データ ---------- */
-const dataCache = new Map<string, Data>();
-function getData(id: string, n: number, seed: number, out = 0, lim = 0): Data {
-  const k = id === 'draw' ? `draw:${draw.ver}:${lim}` : `${id}:${n}:${seed}:${out}`;
-  let d = dataCache.get(k);
-  if (!d) {
-    if (id === 'draw') {
-      const m = draw.x.length,
-        ix = lim && m > lim ? shuffle(range(m), rng(draw.ver + 7)).slice(0, lim) : range(m);
-      d = drawnData(
-        ix.map((i) => draw.x[i]),
-        ix.map((i) => draw.y[i]),
-        ix.map((i) => draw.t[i]),
-      );
-    } else d = makeData(id as DataId, n, seed, out / 100);
-    if (dataCache.size > 200) dataCache.clear();
-    dataCache.set(k, d);
-  }
-  return d;
-}
 const curData = (): Data => getData(S.d, S.n, S.seed, S.out);
 const hasDraw = (): boolean => draw.x.length >= MIN_POINTS;
 const isDrawing = (): boolean => S.d === 'draw' && draw.tool === 'draw' && mode === 'one';
-
-/* ---------- パラメータ: 手法とデータの組ごとに持つ ---------- */
-const P = new Map<string, Params>();
-const paramsOf = (mid: string, d: Data): Params => {
-  const k = `${mid}:${d.id}:${d.n}`;
-  let p = P.get(k);
-  if (!p) {
-    p = methodOf(mid).def(ctxOf(d));
-    P.set(k, p);
-  }
-  return p;
-};
-
-/* ---------- 計算の Worker ---------- */
-interface Req {
-  key: string;
-  job: Omit<Job, 'id'>;
-  cbs: ((r: Run) => void)[];
-}
-const POOL = Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1));
-const runCache = new Map<string, Run>();
-const queue: Req[] = [];
-const pending = new Map<string, Req>();
-const idle: Worker[] = [];
-const active = new Map<number, Req>();
-let jobId = 0;
-function dispatch(): void {
-  while (queue.length) {
-    let w = idle.pop();
-    if (!w && active.size < POOL) {
-      w = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
-      w.onmessage = onResult;
-    }
-    if (!w) return;
-    const r = queue.shift() as Req,
-      id = ++jobId;
-    active.set(id, r);
-    const job: Job = { ...r.job, id };
-    w.postMessage(job);
-  }
-}
-function onResult(this: Worker, e: MessageEvent<Out>): void {
-  const r = active.get(e.data.id);
-  active.delete(e.data.id);
-  idle.push(this);
-  if (r) {
-    if (runCache.size > 600) runCache.delete(runCache.keys().next().value as string);
-    runCache.set(r.key, e.data.run);
-    pending.delete(r.key);
-    for (const cb of r.cbs) cb(e.data.run);
-  }
-  dispatch();
-}
-/** 計算を頼む。結果があればすぐ返す。front は順番を先頭にする */
-function request(mid: string, d: Data, p: Params, max: number, front: boolean, cb: (r: Run) => void): void {
-  const q: Params = { ...p, seed: S.seed },
-    key = JSON.stringify([mid, d.id === 'draw' ? `draw:${draw.ver}` : `${d.id}:${d.n}:${S.out}`, q, max, d.n]),
-    got = runCache.get(key);
-  if (got) {
-    cb(got);
-    return;
-  }
-  const had = pending.get(key);
-  if (had) {
-    had.cbs.push(cb);
-    if (front) {
-      const at = queue.indexOf(had);
-      if (at > 0) {
-        queue.splice(at, 1);
-        queue.unshift(had);
-      }
-    }
-    return;
-  }
-  const r: Req = { key, job: { mid, d, p: q, max }, cbs: [cb] };
-  pending.set(key, r);
-  if (front) queue.unshift(r);
-  else queue.push(r);
-  dispatch();
-}
-/** まだ始まっていない計算を捨てる */
-function dropQueue(): void {
-  for (const r of queue) pending.delete(r.key);
-  queue.length = 0;
-}
 
 /* ---------- 再生 ---------- */
 const T = { ms: 0, on: false, sp: 1 };
@@ -376,34 +238,6 @@ function addKey(host: HTMLElement, cls: string, t: string): void {
   i.setAttribute('aria-hidden', 'true');
   s.append(i, t);
   host.append(s);
-}
-function syncResult(r: Run): void {
-  const samp = $('#cl-samp');
-  samp.hidden = !r.full;
-  if (r.full) samp.textContent = `全 ${comma(r.full.n)} 点から ${comma(r.d.n)} 点を抽出して計算`;
-  $('#o-ari').textContent = r.ari === null ? '–' : r.ari.toFixed(2);
-  $('#o-nc').textContent = String(r.nc);
-  $('#o-nz').textContent = String(r.noise);
-  $('#o-it').textContent = comma(r.iters);
-  $('#o-di').textContent = comma(r.dist);
-  $('#m-sse').hidden = r.sse === undefined;
-  $('#m-ll').hidden = r.ll === undefined;
-  if (r.sse !== undefined) $('#o-sse').textContent = r.sse.toFixed(2);
-  if (r.ll !== undefined) $('#o-ll').textContent = r.ll.toFixed(2);
-  const cnt = new Map<number, number>();
-  for (const v of r.labels) if (v >= 0) cnt.set(v, (cnt.get(v) ?? 0) + 1);
-  const rows = [...cnt.entries()].sort((a, b) => a[0] - b[0]),
-    show = rows.filter(([c]) => c < 8),
-    rest = rows.filter(([c]) => c >= 8).reduce((s, x) => s + x[1], 0),
-    max = Math.max(1, ...rows.map((x) => x[1]));
-  $('#o-sz').innerHTML =
-    show.map(([c, n]) => szRow(c, n / max, comma(n))).join('') + (rest ? szRow(-1, rest / max, comma(rest)) : '');
-}
-/** クラスタの大きさの 1 行（c < 0 はその他） */
-function szRow(c: number, f: number, n: string): string {
-  return c < 0
-    ? `<div class="cl-szr"><span class="cl-k dot" aria-hidden="true"></span><span>その他</span><i style="width:${f * 100}%;background:var(--screen-ink)"></i><span>${n}</span></div>`
-    : `<div class="cl-szr">${markerSvg(c)}<span>クラスタ ${c + 1}</span><i style="width:${f * 100}%;background:var(--cl-${c})"></i><span>${n}</span></div>`;
 }
 /* 大きさの行の数はクラスタの数で変わり、下の枠が動く。出せる最大（8 個とその他）の高さを取っておく */
 reserveHeight($('#o-sz'), [Array.from({ length: 9 }, (_, i) => szRow(i < 8 ? i : -1, 1, '100,000')).join('')], {

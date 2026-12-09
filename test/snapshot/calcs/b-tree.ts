@@ -1,27 +1,13 @@
 /**
- * b-tree の計算の固定。model（キーと操作の列の生成・全 7 種の木の実行・形の検査・段数の目安・平均の回数）。
+ * b-tree の計算の固定。defs（方式の定義）・ops（キーと操作の列の生成）・run（全 7 種の木の実行）・analysis（形の検査・段数の目安・平均の回数）。
  * 実行の記録（コマ）は大きいので、工程ごとの回数・木の形・コマの要約で固定する。
  * client・fig・params は対象外（DOM・描画・入力の定義）
  */
-import {
-  average,
-  BIG_O,
-  DEFS,
-  defOf,
-  ENTRY,
-  FILL,
-  type Frame,
-  howOf,
-  inspect,
-  levelsFor,
-  type Method,
-  makeKeys,
-  makeOps,
-  runTrace,
-  STAGES,
-  type Trace,
-  vmOf,
-} from '../../../src/tools/b-tree/model';
+import { average, ENTRY, FILL, inspect, levelsFor } from '../../../src/tools/b-tree/analysis';
+import { BIG_O, DEFS, defOf, howOf, type Method, STAGES } from '../../../src/tools/b-tree/defs';
+import { makeKeys, makeOps, vmOf } from '../../../src/tools/b-tree/ops';
+import { runTrace } from '../../../src/tools/b-tree/run';
+import type { Frame, Trace } from '../../../src/tools/b-tree/trace';
 import { type Scenes, str } from '../support';
 
 const SHAPES = ['rand', 'ramp', 'down', 'saw'] as const;

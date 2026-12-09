@@ -6,7 +6,10 @@
 import { clearedFigure } from '@lib/algo/fig-canvas';
 import { pixelRatio } from '@lib/gfx/canvas';
 import { cssVars } from '@lib/ui/theme';
-import { type Frame, fmt, type LexFrame, type Node, type StackItem, SYM, type Trace } from './model';
+import { SYM } from './defs';
+import type { LexFrame } from './lex';
+import { fmt, type Trace } from './model';
+import type { Frame, Node, StackItem } from './rec';
 
 export type Stage = 'lex' | 'parse' | 'calc';
 /** 図の 1 枠 */

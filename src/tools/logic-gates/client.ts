@@ -11,7 +11,9 @@ import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
 import { Toggle } from '@lib/ui/toggle';
-import { type Bit, GNAME, hazards, makeSim, SAMPLE, SAMPLES, type Sample, truthTable } from './circuits';
+import { GNAME } from './gates';
+import { SAMPLE, SAMPLES } from './samples';
+import { hazards, makeSim, truthTable } from './sim';
 import {
   type ChartGeo,
   chartRows,
@@ -24,6 +26,7 @@ import {
   type View,
   type Wave,
 } from './svg';
+import type { Bit, Sample } from './types';
 
 initToolPage();
 

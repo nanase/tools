@@ -2,7 +2,7 @@
  * clustering の計算の固定。core（共通の処理と評価）・data（データの生成と基準）・methods（手法の一覧）・algos（全手法の実行と点の抽出）・
  * prototype・hierarchy・distribution・graph（algos から全手法を通す。density・neural もここで通る）。
  * 実行結果（Run）は、ラベル・評価・反復・コマ数・コマ全体のハッシュ・側の図のハッシュにまとめて固定する。
- * client・worker・fig・params・Theory は DOM・Worker・描画なので対象外
+ * client・state・compute・result・worker・fig・params・Theory は DOM・Worker・描画・保存した値の読み出し・ページの状態に頼るので対象外
  */
 import { createHash } from 'node:crypto';
 import { ALGOS, runLimited } from '../../../src/tools/clustering/algos';

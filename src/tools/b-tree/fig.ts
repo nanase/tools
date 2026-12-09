@@ -6,7 +6,7 @@
 import { clearedFigure } from '@lib/algo/fig-canvas';
 import { pixelRatio } from '@lib/gfx/canvas';
 import { cssVars } from '@lib/ui/theme';
-import type { Frame, Node, Trace } from './model';
+import type { Frame, Node, Trace } from './trace';
 
 /** 図の 1 行 */
 export interface Cell {

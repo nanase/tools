@@ -1,5 +1,7 @@
+import { DEFS } from '../../../src/tools/b-tree/defs';
 import { type Cell, drawFig, hitAt, readColors } from '../../../src/tools/b-tree/fig';
-import { DEFS, makeKeys, makeOps, runTrace, vmOf } from '../../../src/tools/b-tree/model';
+import { makeKeys, makeOps, vmOf } from '../../../src/tools/b-tree/ops';
+import { runTrace } from '../../../src/tools/b-tree/run';
 import { canvas, type Scenes } from '../support';
 
 const N = 15;

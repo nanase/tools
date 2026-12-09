@@ -15,29 +15,12 @@ import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
 import { bindStepTransport, StepClock } from '@lib/ui/step-player';
 import { onThemeChange } from '@lib/ui/theme';
+import { MAX_LEN, METHODS, type MethodId, methodOf, RULES, type RuleDef, ruleOf, SAMPLES, SYM } from './defs';
 import { type Cell, drawFig, framesOf, readColors, type Stage } from './fig';
-import {
-  build,
-  calcTones,
-  checkRule,
-  fmt,
-  lexTones,
-  MAX_LEN,
-  METHODS,
-  type MethodId,
-  methodOf,
-  parseTones,
-  RULES,
-  type RuleDef,
-  ruleOf,
-  SAMPLES,
-  SYM,
-  setAssoc,
-  swapRows,
-  TONE_VM,
-  type Trace,
-} from './model';
+import { build, fmt, type Trace } from './model';
 import { type Key, SPEED, VOL } from './params';
+import { checkRule, setAssoc, swapRows } from './rule';
+import { calcTones, lexTones, parseTones, TONE_VM } from './tones';
 
 initToolPage();
 

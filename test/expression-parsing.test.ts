@@ -1,25 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import {
-  build,
-  CAP,
-  calcTones,
-  checkRule,
-  fmt,
-  lexIt,
-  lexTones,
-  METHODS,
-  parseTones,
-  RULES,
-  type RuleDef,
-  ruleOf,
-  SAMPLES,
-  STEP_LIMIT,
-  semiOf,
-  setAssoc,
-  sexpr,
-  swapRows,
-  TONE_VM,
-} from '../src/tools/expression-parsing/model';
+import { CAP, METHODS, RULES, type RuleDef, ruleOf, SAMPLES, STEP_LIMIT } from '../src/tools/expression-parsing/defs';
+import { lexIt } from '../src/tools/expression-parsing/lex';
+import { build, fmt, sexpr } from '../src/tools/expression-parsing/model';
+import { checkRule, setAssoc, swapRows } from '../src/tools/expression-parsing/rule';
+import { calcTones, lexTones, parseTones, semiOf, TONE_VM } from '../src/tools/expression-parsing/tones';
 
 const rule = (id: string): RuleDef => {
   const r = ruleOf(id);

@@ -1,28 +1,14 @@
 /**
- * logic-gates の計算の固定。circuits（ゲートの働き・サンプル回路の定義・配線の道筋・単位遅延の計算・真理値表・ハザード）・svg（記号・回路図・タイミングチャートの文字列）。
+ * logic-gates の計算の固定。types（型）・gates（ゲートの働き）・samples（サンプル回路の定義）・layout（配線の道筋）・sim（単位遅延の計算・真理値表・ハザード）・svg（記号・回路図・タイミングチャートの文字列）。
  * 入力の操作は決まった手順で与える。paint は DOM の SVG を書き換えるので対象外。
  * client.ts・how.ts（画面と動作原理の図）は対象外
  */
 import { createHash } from 'node:crypto';
 import { BACK, esc, type GateType, gateShape, gh, gw, NEG, ORT, PITCH, XT } from '../../../src/lib/logic/gate-shape';
-import {
-  type Bit,
-  GF,
-  GNAME,
-  GROUPS,
-  hazards,
-  inPin,
-  isGate,
-  makeSim,
-  outPin,
-  prep,
-  SAMPLE,
-  SAMPLES,
-  type Sample,
-  type Sim,
-  textW,
-  truthTable,
-} from '../../../src/tools/logic-gates/circuits';
+import { GF, GNAME, isGate } from '../../../src/tools/logic-gates/gates';
+import { inPin, outPin, prep, textW } from '../../../src/tools/logic-gates/layout';
+import { GROUPS, SAMPLE, SAMPLES } from '../../../src/tools/logic-gates/samples';
+import { hazards, makeSim, type Sim, truthTable } from '../../../src/tools/logic-gates/sim';
 import {
   type ChartOpt,
   chartRows,
@@ -34,6 +20,7 @@ import {
   svgLabel,
   type Wave,
 } from '../../../src/tools/logic-gates/svg';
+import type { Bit, Sample } from '../../../src/tools/logic-gates/types';
 import type { Scenes } from '../support';
 
 const TYPES = Object.keys(GF) as GateType[];
