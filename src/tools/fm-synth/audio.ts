@@ -4,13 +4,9 @@
  * 何も鳴らしていない間は AudioContext を止めて CPU を休ませる
  */
 import type { Patch } from '@lib/acoustics/fm/synth';
-import { wakeOnRelease } from '@lib/audio/gesture';
+import { WorkletHost } from '@lib/audio/context';
 import type { FmMsg, FmOut } from './worklet';
 import workletUrl from './worklet.ts?worker&url';
-
-type Ctor = typeof AudioContext;
-const AC: Ctor | undefined =
-  globalThis.AudioContext ?? (globalThis as unknown as { webkitAudioContext?: Ctor }).webkitAudioContext;
 
 /** 最後の音を離してから AudioContext を止めるまでの時間 [ms] */
 const IDLE_MS = 300;
@@ -28,10 +24,13 @@ export class FmAudio {
   onLost: (() => void) | null = null;
   /** 最後に鳴り始めた音のエンベロープの大きさ（鳴っていなければ null）。worklet から届くたびに入れる */
   lv: number[] | null = null;
-  private ac: AudioContext | null = null;
+  private readonly wk = new WorkletHost({
+    url: workletUrl,
+    wake: true,
+    build: (ac) => this.build(ac),
+  });
   private node: AudioWorkletNode | null = null;
   private master: GainNode | null = null;
-  private loading: Promise<boolean> | null = null;
   private patch: Patch | null = null;
   private f0 = 0;
   /** 強さ（0〜1） */
@@ -55,49 +54,40 @@ export class FmAudio {
     void this.ac?.suspend();
   }
 
+  private get ac(): AudioContext | null {
+    return this.wk.ac;
+  }
+
   /** AudioContext を作って動かす（押した操作の中で呼ぶ。自動再生の制限）。鳴らせなかったら false */
-  async ready(): Promise<boolean> {
+  ready(): Promise<boolean> {
     clearTimeout(this.timer);
-    if (!AC) return false;
-    const ac = this.ac ?? new AC();
-    this.ac = ac;
-    /* iPhone の Safari は、押した操作の中で最初の await より前に resume しないと音を出さない */
-    void ac.resume().catch(() => undefined);
-    wakeOnRelease(ac);
-    this.loading ??= ac.audioWorklet
-      .addModule(workletUrl)
-      .then(() => {
-        const node = new AudioWorkletNode(ac, 'fm-synth', { numberOfInputs: 0, outputChannelCount: [1] }),
-          master = ac.createGain(),
-          /* 曲の和音でフルスケールを超えそうなときだけ働く安全のためのリミッタ */
-          lim = ac.createDynamicsCompressor();
-        lim.threshold.value = -3;
-        lim.knee.value = 0;
-        lim.ratio.value = 20;
-        lim.attack.value = 0.002;
-        lim.release.value = 0.15;
-        master.gain.value = 10 ** (this.db / 20);
-        node.connect(master).connect(lim).connect(ac.destination);
-        node.port.onmessage = (e: MessageEvent<FmOut>) => {
-          if (e.data.type === 'lv') this.lv = e.data.lv;
-        };
-        this.node = node;
-        this.master = master;
-        ac.addEventListener('statechange', () => {
-          if (ac.state !== 'running') this.onLost?.();
-        });
-        if (this.patch) this.post({ type: 'patch', p: this.patch });
-        this.hand();
-        return true;
-      })
-      .catch(() => false);
-    if (!(await this.loading)) return false;
-    try {
-      await ac.resume();
-    } catch {
-      /* 再生できない環境 */
-    }
-    return ac.state === 'running';
+    return this.wk.ready();
+  }
+
+  /** ワークレットを読み込んだあとに、音の経路を作る */
+  private build(ac: AudioContext): boolean {
+    const node = new AudioWorkletNode(ac, 'fm-synth', { numberOfInputs: 0, outputChannelCount: [1] }),
+      master = ac.createGain(),
+      /* 曲の和音でフルスケールを超えそうなときだけ働く安全のためのリミッタ */
+      lim = ac.createDynamicsCompressor();
+    lim.threshold.value = -3;
+    lim.knee.value = 0;
+    lim.ratio.value = 20;
+    lim.attack.value = 0.002;
+    lim.release.value = 0.15;
+    master.gain.value = 10 ** (this.db / 20);
+    node.connect(master).connect(lim).connect(ac.destination);
+    node.port.onmessage = (e: MessageEvent<FmOut>) => {
+      if (e.data.type === 'lv') this.lv = e.data.lv;
+    };
+    this.node = node;
+    this.master = master;
+    ac.addEventListener('statechange', () => {
+      if (ac.state !== 'running') this.onLost?.();
+    });
+    if (this.patch) this.post({ type: 'patch', p: this.patch });
+    this.hand();
+    return true;
   }
 
   private post(m: FmMsg): void {

@@ -4,6 +4,7 @@
  * マイクとファイルは AnalyserNode から、テスト信号はこの端末の中で作って輪のバッファから取り出す。
  * 初めはマイクを止めた状態で開く
  */
+import { audioCtor } from '@lib/audio/context';
 import { perfNow } from '@lib/num/clock';
 import { advance } from './advance';
 import { genTest, type TestParams } from './signal';
@@ -16,9 +17,7 @@ export const NB = 32768;
 /** テスト信号の標本化周波数 */
 const TFS = 48000;
 
-type Ctor = typeof AudioContext;
-const AC: Ctor | undefined =
-  globalThis.AudioContext ?? (globalThis as unknown as { webkitAudioContext?: Ctor }).webkitAudioContext;
+const AC = audioCtor();
 
 const MIC_ERR: Record<string, string> = {
   NotAllowedError: 'マイクの使用が許可されませんでした',

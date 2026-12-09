@@ -2,15 +2,12 @@
  * ドップラー効果の音を Web Audio API で鳴らす: AudioWorklet（worklet.ts、聞き手の位置の音圧 [Pa]）→ 音量 → 制限器 → 出力。
  * AudioContext は再生を押した操作の中で作る（自動再生の制限）。止めたら AudioContext も止めて CPU を休ませる
  */
+import { makeContext, WorkletHost } from '@lib/audio/context';
 import { ampDb } from '@lib/num/db';
 import type { PropSet } from './prop';
 import { paOf, type SourceId, sourceOf } from './sources';
 import type { DopMsg, PosMsg } from './worklet';
 import workletUrl from './worklet.ts?worker&url';
-
-type Ctor = typeof AudioContext;
-const AC: Ctor | undefined =
-  globalThis.AudioContext ?? (globalThis as unknown as { webkitAudioContext?: Ctor }).webkitAudioContext;
 
 /**
  * 音量 0 dB で、音源から 10 m の音の実効値をこの大きさ（フルスケールに対する比）にする。音源ごとに大きさをそろえ、
@@ -24,12 +21,15 @@ const pa10 = (src: SourceId): number => {
 };
 
 export class DopplerAudio {
-  private ac: AudioContext | null = null;
+  private readonly wk = new WorkletHost({
+    url: workletUrl,
+    make: () => makeContext({ latencyHint: 'interactive' }),
+    build: (ac) => this.build(ac),
+  });
   private node: AudioWorkletNode | null = null;
   private master: GainNode | null = null;
   /** 音量の前の音圧（波形・スペクトラム用） */
   analyser: AnalyserNode | null = null;
-  private loading: Promise<boolean> | null = null;
   private db = -10;
   /** 音圧 [Pa] からフルスケールへの比（音源ごと） */
   private ref = REF_10M / pa10('siren');
@@ -44,43 +44,35 @@ export class DopplerAudio {
     return this.ac?.state === 'running' && !!this.node;
   }
 
+  private get ac(): AudioContext | null {
+    return this.wk.ac;
+  }
+
   /** 使える状態にする。鳴らせなければ false */
-  async ready(): Promise<boolean> {
-    if (!AC) return false;
-    const ac = this.ac ?? new AC({ latencyHint: 'interactive' });
-    this.ac = ac;
-    /* iPhone の Safari は、押した操作の中で最初の await より前に resume しないと鳴らない */
-    void ac.resume().catch(() => {});
-    this.loading ??= ac.audioWorklet
-      .addModule(workletUrl)
-      .then(() => {
-        const node = new AudioWorkletNode(ac, 'doppler', { numberOfInputs: 0, outputChannelCount: [2] }),
-          master = ac.createGain(),
-          lim = ac.createDynamicsCompressor(),
-          an = ac.createAnalyser();
-        /* 速いピークだけを抑える制限器（マッハコーンが届いたときの大きな音で割れないように） */
-        lim.threshold.value = -3;
-        lim.knee.value = 0;
-        lim.ratio.value = 20;
-        lim.attack.value = 0.002;
-        lim.release.value = 0.1;
-        an.fftSize = 8192;
-        master.gain.value = this.gain();
-        node.connect(an);
-        node.connect(master).connect(lim).connect(ac.destination);
-        this.node = node;
-        this.master = master;
-        this.analyser = an;
-        return true;
-      })
-      .catch(() => false);
-    if (!(await this.loading)) return false;
-    try {
-      await ac.resume();
-    } catch {
-      /* 再生できない環境 */
-    }
-    return ac.state === 'running';
+  ready(): Promise<boolean> {
+    return this.wk.ready();
+  }
+
+  /** ワークレットを読み込んだあとに、音の経路を作る */
+  private build(ac: AudioContext): boolean {
+    const node = new AudioWorkletNode(ac, 'doppler', { numberOfInputs: 0, outputChannelCount: [2] }),
+      master = ac.createGain(),
+      lim = ac.createDynamicsCompressor(),
+      an = ac.createAnalyser();
+    /* 速いピークだけを抑える制限器（マッハコーンが届いたときの大きな音で割れないように） */
+    lim.threshold.value = -3;
+    lim.knee.value = 0;
+    lim.ratio.value = 20;
+    lim.attack.value = 0.002;
+    lim.release.value = 0.1;
+    an.fftSize = 8192;
+    master.gain.value = this.gain();
+    node.connect(an);
+    node.connect(master).connect(lim).connect(ac.destination);
+    this.node = node;
+    this.master = master;
+    this.analyser = an;
+    return true;
   }
 
   private gain(): number {

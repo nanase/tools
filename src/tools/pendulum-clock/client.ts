@@ -4,6 +4,7 @@
  * 1/10・早送りから実際の速さに戻しても、進めた結果（時刻とゼンマイ）のまま続ける
  */
 
+import { audioCtor } from '@lib/audio/context';
 import { activates } from '@lib/audio/gesture';
 import { clamp } from '@lib/num/clamp';
 import { epochNow, perfNow } from '@lib/num/clock';
@@ -449,9 +450,7 @@ document.addEventListener('pointerdown', (e) => {
 });
 
 /* ===== 音: 効果音を前もって作り、当たりの速さに比例した大きさで鳴らす ===== */
-type Ctor = typeof AudioContext;
-const ACtor: Ctor | undefined =
-  globalThis.AudioContext ?? (globalThis as unknown as { webkitAudioContext?: Ctor }).webkitAudioContext;
+const ACtor = audioCtor();
 let ac: AudioContext | null = null,
   out: GainNode | null = null,
   whir: { bp: BiquadFilterNode; g: GainNode } | null = null;

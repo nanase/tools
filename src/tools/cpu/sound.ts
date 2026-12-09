@@ -2,9 +2,9 @@
  * 4 ビット CPU の音（音の案 1）: 出力の値をドレミの高さで鳴らし（1 がド、8 が 1 オクターブ上のド）、
  * クロックごとに小さな刻みを鳴らす
  */
-type Ctor = typeof AudioContext;
-const AC: Ctor | undefined =
-  globalThis.AudioContext ?? (globalThis as unknown as { webkitAudioContext?: Ctor }).webkitAudioContext;
+import { audioCtor } from '@lib/audio/context';
+
+const AC = audioCtor();
 
 const SCALE = [0, 2, 4, 5, 7, 9, 11];
 /** 出力の値 v（1〜15）の音の高さ [Hz] */

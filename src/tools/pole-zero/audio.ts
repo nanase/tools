@@ -3,14 +3,11 @@
  * 点の並びからフィルタの因子と、最大の利得を 0 dB にそろえる値を作って送る
  */
 
+import { WorkletHost } from '@lib/audio/context';
 import { powerDb } from '@lib/num/db';
 import type { PzMsg, UnitMsg } from './filter';
 import { factor, type Pt } from './pz';
 import workletUrl from './worklet.ts?worker&url';
-
-type Ctor = typeof AudioContext;
-const AC: Ctor | undefined =
-  globalThis.AudioContext ?? (globalThis as unknown as { webkitAudioContext?: Ctor }).webkitAudioContext;
 
 /** 点ごとの因子（零点は分子、極は分母） */
 function unitsOf(pts: readonly Pt[]): UnitMsg[] {
@@ -25,12 +22,14 @@ function unitsOf(pts: readonly Pt[]): UnitMsg[] {
 
 export class PzAudio {
   playing = false;
-  private ac: AudioContext | null = null;
+  private readonly wk = new WorkletHost({
+    url: workletUrl,
+    build: (ac) => this.build(ac),
+  });
   private node: AudioWorkletNode | null = null;
   private master: GainNode | null = null;
   private an: AnalyserNode | null = null;
   private buf = new Float32Array(2048);
-  private loading: Promise<boolean> | null = null;
   private set: PzMsg | null = null;
   private src: PzMsg | null = null;
   /** 音量（dB、0 dB = フルスケール） */
@@ -42,30 +41,24 @@ export class PzAudio {
     return this.ac?.sampleRate ?? null;
   }
 
-  /** AudioContext は押した操作の中で作る（自動再生の制限） */
-  private ensure(): Promise<boolean> {
-    if (this.node) return Promise.resolve(true);
-    if (!AC) return Promise.resolve(false);
-    const ac = this.ac ?? new AC();
-    this.ac = ac;
-    this.loading ??= ac.audioWorklet
-      .addModule(workletUrl)
-      .then(() => {
-        const node = new AudioWorkletNode(ac, 'pole-zero', { numberOfInputs: 0, outputChannelCount: [1] }),
-          master = ac.createGain(),
-          an = ac.createAnalyser();
-        an.fftSize = 2048;
-        master.gain.value = 0;
-        node.connect(master).connect(an).connect(ac.destination);
-        this.node = node;
-        this.master = master;
-        this.an = an;
-        if (this.src) node.port.postMessage(this.src);
-        if (this.set) node.port.postMessage(this.set);
-        return true;
-      })
-      .catch(() => false);
-    return this.loading;
+  private get ac(): AudioContext | null {
+    return this.wk.ac;
+  }
+
+  /** ワークレットを読み込んだあとに、音の経路を作る */
+  private build(ac: AudioContext): boolean {
+    const node = new AudioWorkletNode(ac, 'pole-zero', { numberOfInputs: 0, outputChannelCount: [1] }),
+      master = ac.createGain(),
+      an = ac.createAnalyser();
+    an.fftSize = 2048;
+    master.gain.value = 0;
+    node.connect(master).connect(an).connect(ac.destination);
+    this.node = node;
+    this.master = master;
+    this.an = an;
+    if (this.src) node.port.postMessage(this.src);
+    if (this.set) node.port.postMessage(this.set);
+    return true;
   }
 
   /** フィルタ（点の並び）と、全体に掛ける値 g。on でなければ音を止める */
@@ -102,8 +95,9 @@ export class PzAudio {
       }, 300);
       return true;
     }
-    /* iPhone の Safari は、押した操作の中で最初の await より前に resume しないと鳴らない */
-    const ready = this.ensure();
+    /* AudioContext は押した操作の中で作る（自動再生の制限）。iPhone の Safari は、押した操作の中で最初の await より前に
+     * resume しないと鳴らない */
+    const ready = this.wk.load();
     void this.ac?.resume().catch(() => {});
     if (!(await ready) || !this.ac) {
       this.playing = false;

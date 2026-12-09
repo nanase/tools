@@ -4,7 +4,7 @@
  * AudioContext は鍵を押した操作の中で作る（自動再生の制限）。鳴らしていない間は止めて CPU を休ませる
  */
 
-import { wakeOnRelease } from '@lib/audio/gesture';
+import { makeContext, WorkletHost } from '@lib/audio/context';
 import type { ReverbSpec } from '@lib/audio/reverb';
 import { handheld } from '@lib/ui/device';
 import type { BoardDesc } from './engine';
@@ -13,10 +13,6 @@ import { KEY_LO } from './strings';
 import type { SynthIn, SynthOut } from './synth';
 import type { PnMsg } from './worklet';
 import workletUrl from './worklet.ts?worker&url';
-
-type Ctor = typeof AudioContext;
-const AC: Ctor | undefined =
-  globalThis.AudioContext ?? (globalThis as unknown as { webkitAudioContext?: Ctor }).webkitAudioContext;
 
 /** 最後の音から止めるまでの時間 [ms] */
 const IDLE_MS = 60000;
@@ -28,22 +24,19 @@ const IDLE_MS = 60000;
 const FS_HANDHELD = 32000;
 
 /** AudioContext を作る（スマートフォンとタブレットでは FS_HANDHELD。指定できないブラウザでは装置の値で） */
-function newContext(ac: Ctor): AudioContext {
-  if (handheld()) {
-    try {
-      return new ac({ latencyHint: 'interactive', sampleRate: FS_HANDHELD });
-    } catch {
-      /* 下へ */
-    }
-  }
-  return new ac({ latencyHint: 'interactive' });
-}
+const newContext = (): AudioContext | null =>
+  makeContext(handheld() ? { latencyHint: 'interactive', sampleRate: FS_HANDHELD } : { latencyHint: 'interactive' });
 
 export class PianoAudio {
-  private ac: AudioContext | null = null;
+  private readonly wk = new WorkletHost({
+    url: workletUrl,
+    make: newContext,
+    wake: true,
+    build: (ac) => this.build(ac),
+    resumed: () => this.keep(),
+  });
   private node: AudioWorkletNode | null = null;
   private master: GainNode | null = null;
-  private loading: Promise<boolean> | null = null;
   private board: BoardDesc | null = null;
   private room: ReverbSpec | null = null;
   private spec: PianoSpec | null = null;
@@ -74,47 +67,37 @@ export class PianoAudio {
     return this.ac?.state === 'running' ? this.ac.currentTime : null;
   }
 
+  private get ac(): AudioContext | null {
+    return this.wk.ac;
+  }
+
   /** 使える状態にする。鳴らせなければ false */
-  async ready(): Promise<boolean> {
-    if (!AC) return false;
-    const ac = this.ac ?? newContext(AC);
-    this.ac = ac;
-    /* iPhone の Safari は、押した操作の中で最初の await より前に resume しないと音を出さない */
-    void ac.resume().catch(() => undefined);
-    wakeOnRelease(ac);
-    this.loading ??= ac.audioWorklet
-      .addModule(workletUrl)
-      .then(() => {
-        const node = new AudioWorkletNode(ac, 'piano-model', { numberOfInputs: 0, outputChannelCount: [2] }),
-          master = ac.createGain(),
-          /* フルスケールを超えそうなときだけ働く安全のためのリミッタ（ff の和音で割れないように） */
-          lim = ac.createDynamicsCompressor();
-        lim.threshold.value = -3;
-        lim.knee.value = 0;
-        lim.ratio.value = 20;
-        lim.attack.value = 0.002;
-        lim.release.value = 0.15;
-        master.gain.value = 10 ** (this.db / 20);
-        node.connect(master).connect(lim).connect(ac.destination);
-        this.node = node;
-        this.master = master;
-        ac.addEventListener('statechange', () => {
-          if (ac.state !== 'running') this.onLost?.();
-        });
-        if (this.board) this.post({ type: 'board', d: this.board });
-        if (this.room) this.post({ type: 'room', r: this.room });
-        this.startSynth();
-        return true;
-      })
-      .catch(() => false);
-    if (!(await this.loading)) return false;
-    try {
-      await ac.resume();
-    } catch {
-      /* 再生できない環境 */
-    }
-    this.keep();
-    return ac.state === 'running';
+  ready(): Promise<boolean> {
+    return this.wk.ready();
+  }
+
+  /** ワークレットを読み込んだあとに、音の経路を作る */
+  private build(ac: AudioContext): boolean {
+    const node = new AudioWorkletNode(ac, 'piano-model', { numberOfInputs: 0, outputChannelCount: [2] }),
+      master = ac.createGain(),
+      /* フルスケールを超えそうなときだけ働く安全のためのリミッタ（ff の和音で割れないように） */
+      lim = ac.createDynamicsCompressor();
+    lim.threshold.value = -3;
+    lim.knee.value = 0;
+    lim.ratio.value = 20;
+    lim.attack.value = 0.002;
+    lim.release.value = 0.15;
+    master.gain.value = 10 ** (this.db / 20);
+    node.connect(master).connect(lim).connect(ac.destination);
+    this.node = node;
+    this.master = master;
+    ac.addEventListener('statechange', () => {
+      if (ac.state !== 'running') this.onLost?.();
+    });
+    if (this.board) this.post({ type: 'board', d: this.board });
+    if (this.room) this.post({ type: 'room', r: this.room });
+    this.startSynth();
+    return true;
   }
 
   /** 計算用の Worker を作り、AudioWorklet とつなぐ */

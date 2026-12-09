@@ -1,5 +1,6 @@
 /** 双2次フィルタのページの入口: 入力 → 係数・特性の計算 → 結果・グラフ・係数・代入式、精密計算（Worker）、試聴（Web Audio。入力の音は source.ts） */
 
+import { audioCtor } from '@lib/audio/context';
 import { onPick, pickAct } from '@lib/audio/gesture';
 import { epochNow } from '@lib/num/clock';
 import { powerDb } from '@lib/num/db';
@@ -427,8 +428,7 @@ function meter(): void {
   raf = requestAnimationFrame(meter);
 }
 function open(): Sound | null {
-  const AC =
-    window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  const AC = audioCtor();
   if (!AC) return null;
   const c = new AC();
   const s: Sound = {

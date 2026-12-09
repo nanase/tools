@@ -3,14 +3,11 @@
  * 標本化周波数は、生成の条件を作った 48 kHz に合わせる（できない環境では既定の値）。
  * AudioWorklet が送り返す音を onData に渡す
  */
+import { makeContext, WorkletHost } from '@lib/audio/context';
 import { random } from '@lib/num/rng';
 import type { Spec } from './gen';
 import type { NoiseMsg, NoiseOut } from './worklet';
 import workletUrl from './worklet.ts?worker&url';
-
-type Ctor = typeof AudioContext;
-const AC: Ctor | undefined =
-  globalThis.AudioContext ?? (globalThis as unknown as { webkitAudioContext?: Ctor }).webkitAudioContext;
 
 /** 鳴らす標本化周波数 */
 export const AFS = 48000;
@@ -20,10 +17,13 @@ export class NoiseAudio {
   playing = false;
   /** 送り返された音（v は条件の版） */
   onData: (b: Float32Array, v: number) => void = () => {};
-  private ac: AudioContext | null = null;
+  private readonly wk = new WorkletHost({
+    url: workletUrl,
+    make: () => makeContext({ sampleRate: AFS }),
+    build: (ac) => this.build(ac),
+  });
   private node: AudioWorkletNode | null = null;
   private master: GainNode | null = null;
-  private loading: Promise<boolean> | null = null;
   private msg: NoiseMsg | null = null;
   private db = -30;
   private timer: ReturnType<typeof setTimeout> | undefined;
@@ -33,34 +33,23 @@ export class NoiseAudio {
     return this.ac?.sampleRate ?? null;
   }
 
-  /** AudioContext は押した操作の中で作る（自動再生の制限） */
-  private ensure(): Promise<boolean> {
-    if (this.node) return Promise.resolve(true);
-    if (!AC) return Promise.resolve(false);
-    if (!this.ac)
-      try {
-        this.ac = new AC({ sampleRate: AFS });
-      } catch {
-        this.ac = new AC();
-      }
-    const ac = this.ac;
-    this.loading ??= ac.audioWorklet
-      .addModule(workletUrl)
-      .then(() => {
-        const node = new AudioWorkletNode(ac, 'noise-gen', { numberOfInputs: 0, outputChannelCount: [2] }),
-          master = ac.createGain();
-        master.gain.value = 0;
-        node.connect(master).connect(ac.destination);
-        node.port.onmessage = (e: MessageEvent<NoiseOut>) => {
-          if (this.playing) this.onData(e.data.b, e.data.v);
-        };
-        this.node = node;
-        this.master = master;
-        if (this.msg) node.port.postMessage(this.msg);
-        return true;
-      })
-      .catch(() => false);
-    return this.loading;
+  private get ac(): AudioContext | null {
+    return this.wk.ac;
+  }
+
+  /** ワークレットを読み込んだあとに、音の経路を作る */
+  private build(ac: AudioContext): boolean {
+    const node = new AudioWorkletNode(ac, 'noise-gen', { numberOfInputs: 0, outputChannelCount: [2] }),
+      master = ac.createGain();
+    master.gain.value = 0;
+    node.connect(master).connect(ac.destination);
+    node.port.onmessage = (e: MessageEvent<NoiseOut>) => {
+      if (this.playing) this.onData(e.data.b, e.data.v);
+    };
+    this.node = node;
+    this.master = master;
+    if (this.msg) node.port.postMessage(this.msg);
+    return true;
   }
 
   /** 生成の条件を送る（版 v を付ける） */
@@ -91,8 +80,9 @@ export class NoiseAudio {
       }, 300);
       return true;
     }
-    /* iPhone の Safari は、押した操作の中で最初の await より前に resume しないと鳴らない */
-    const ready = this.ensure();
+    /* AudioContext は押した操作の中で作る（自動再生の制限）。iPhone の Safari は、押した操作の中で最初の await より前に
+     * resume しないと鳴らない */
+    const ready = this.wk.load();
     void this.ac?.resume().catch(() => {});
     if (!(await ready) || !this.ac) return false;
     try {

@@ -6,6 +6,7 @@
 import { EngineAudio } from '@lib/acoustics/engine/audio';
 import { VOL as ENGINE_VOL } from '@lib/acoustics/engine/params';
 import type { MufflerId } from '@lib/acoustics/engine/spec';
+import { audioCtor } from '@lib/audio/context';
 import { activates } from '@lib/audio/gesture';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
@@ -641,9 +642,7 @@ function sound(f: Snap, thr: number): void {
   audio.set({ rpm, throttle: th });
 }
 /* 効果音は別の小さな AudioContext で鳴らす（エンジンの音とは別の経路） */
-type Ctor = typeof AudioContext;
-const ACtor: Ctor | undefined =
-  globalThis.AudioContext ?? (globalThis as unknown as { webkitAudioContext?: Ctor }).webkitAudioContext;
+const ACtor = audioCtor();
 let sfx: AudioContext | null = null,
   volDb = -10;
 const bufs = new Map<SfxKind, AudioBuffer>();

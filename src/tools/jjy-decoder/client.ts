@@ -3,6 +3,7 @@
  * 受信の表示窓・タイムコード・復号した時刻・フラグ・代入した式
  */
 
+import { audioCtor } from '@lib/audio/context';
 import { drawFan } from '@lib/cards/shared/jjy-fan';
 import { epochNow, perfNow } from '@lib/num/clock';
 import { ampDb } from '@lib/num/db';
@@ -174,9 +175,7 @@ const live = {
 };
 let dec: Decoder | null = null;
 
-type Ctor = typeof AudioContext;
-const AC: Ctor | undefined =
-  globalThis.AudioContext ?? (globalThis as unknown as { webkitAudioContext?: Ctor }).webkitAudioContext;
+const AC = audioCtor();
 
 async function makeNode(ac: AudioContext, on: (d: ProcOut) => void): Promise<ProcNode> {
   if (live.wk === undefined) {

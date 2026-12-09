@@ -3,6 +3,7 @@
  * ギターはギターのページの物理モデル（gtr.ts）、鍵盤は音色ごとの合成、ドラムは雑音と正弦波。
  * すべての音を部屋の残響（lib/audio/reverb.ts）に通す。予約の順と時刻は band.ts が決める
  */
+import { audioCtor } from '@lib/audio/context';
 import { wakeOnRelease } from '@lib/audio/gesture';
 import { Reverb, reverbSpec, roomOf } from '@lib/audio/reverb';
 import { lookahead } from '@lib/music/auto-pause';
@@ -11,9 +12,7 @@ import { parkMiller } from '@lib/num/rng';
 import { type GtKind, GtrVoices } from './gtr';
 import type { VoiceId } from './theory';
 
-type Ctor = typeof AudioContext;
-const AC: Ctor | undefined =
-  globalThis.AudioContext ?? (globalThis as unknown as { webkitAudioContext?: Ctor }).webkitAudioContext;
+const AC = audioCtor();
 
 export type Voice = VoiceId | 'bass' | 'cho' | 'kick' | 'snare' | 'hat' | 'rim' | 'tom' | 'crash' | 'clk';
 /** 1 つの音。t・end はコードの頭からの秒、m は MIDI のノート番号（ドラムでは使わない） */

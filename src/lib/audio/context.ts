@@ -1,0 +1,96 @@
+/**
+ * AudioContext の作り方と、AudioWorklet を読み込んで鳴らし始めるまでの手順。
+ * - audioCtor: AudioContext のコンストラクタ（古い Safari は webkitAudioContext）
+ * - makeContext: AudioContext を作る。標本化周波数を選べない環境では、指定を外して作り直す
+ * - WorkletHost: 押した操作の中で AudioContext を作って動かし、ワークレットを 1 度だけ読み込む
+ */
+import { wakeOnRelease } from './gesture';
+
+type Ctor = typeof AudioContext;
+
+/** AudioContext のコンストラクタ。どちらも無い環境では undefined */
+export function audioCtor(): Ctor | undefined {
+  return globalThis.AudioContext ?? (globalThis as unknown as { webkitAudioContext?: Ctor }).webkitAudioContext;
+}
+
+/**
+ * AudioContext を作る。opts を省くと引数なしで作る。sampleRate を指定して作れなければ、sampleRate だけを外して
+ * 作り直す（残りの指定も無ければ引数なし）。AudioContext の無い環境では null
+ */
+export function makeContext(opts?: AudioContextOptions): AudioContext | null {
+  const AC = audioCtor();
+  if (!AC) return null;
+  if (!opts) return new AC();
+  if (opts.sampleRate === undefined) return new AC(opts);
+  try {
+    return new AC(opts);
+  } catch {
+    const { sampleRate: _, ...rest } = opts;
+    return Object.keys(rest).length ? new AC(rest) : new AC();
+  }
+}
+
+export interface WorkletHostOptions {
+  /** ワークレットのモジュールの URL */
+  url: string;
+  /** AudioContext の作り方。まだ作っていないときに呼ぶ。省くと makeContext()。作れなければ null を返す */
+  make?: () => AudioContext | null;
+  /** 指で押して動かなかったときに、指を離したら動かす（gesture.ts の wakeOnRelease） */
+  wake?: boolean;
+  /**
+   * 読み込んだあとに 1 度だけ呼ぶ。ノードを作ってつなぎ、読み込む前に受けた設定を送る。false を返すか例外を投げたら、
+   * 読み込めなかったものとする
+   */
+  build: (ac: AudioContext) => boolean;
+  /** ready() で、読み込めて 2 度目の resume を済ませたあとに呼ぶ（止めるまでの時間を数え直すなど） */
+  resumed?: () => void;
+}
+
+/** AudioContext と、そこへ読み込むワークレット 1 つ */
+export class WorkletHost {
+  /**
+   * 作った AudioContext。ほかのページの AudioContext に相乗りするときは、ready() の前に入れておく。
+   * ワークレットは最初の AudioContext へ読み込むので、読み込みを始めたあとは別のものに替えない
+   */
+  ac: AudioContext | null = null;
+  private loading: Promise<boolean> | null = null;
+
+  constructor(private readonly o: WorkletHostOptions) {}
+
+  /** AudioContext を作り（まだ無ければ）、ワークレットを読み込む。resume はしない。読み込めなければ false */
+  load(): Promise<boolean> {
+    const ac = this.open();
+    if (!ac) return Promise.resolve(false);
+    return this.fetchModule(ac);
+  }
+
+  /** 使える状態にする（押した操作の中で呼ぶ）。鳴らせなければ false */
+  async ready(): Promise<boolean> {
+    const ac = this.open();
+    if (!ac) return false;
+    /* iPhone の Safari は、押した操作の中で最初の await より前に resume しないと音を出さない */
+    void ac.resume().catch(() => undefined);
+    if (this.o.wake) wakeOnRelease(ac);
+    if (!(await this.fetchModule(ac))) return false;
+    try {
+      await ac.resume();
+    } catch {
+      /* 再生できない環境 */
+    }
+    this.o.resumed?.();
+    return ac.state === 'running';
+  }
+
+  private open(): AudioContext | null {
+    this.ac ??= (this.o.make ?? makeContext)();
+    return this.ac;
+  }
+
+  private fetchModule(ac: AudioContext): Promise<boolean> {
+    this.loading ??= ac.audioWorklet
+      .addModule(this.o.url)
+      .then(() => this.o.build(ac))
+      .catch(() => false);
+    return this.loading;
+  }
+}

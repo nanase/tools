@@ -2,71 +2,54 @@
  * オーバーサンプリングのページの音: AudioWorklet（worklet.ts）→ 音量 → 出力。
  * 図と同じ 48 kHz で AudioContext を作る。作るのは「再生」を押した操作の中（自動再生の制限）。鳴らし始めと止めは音量で短く寄せる
  */
+import { makeContext, WorkletHost } from '@lib/audio/context';
 import { FS } from './dsp';
 import type { OsMsg, OsPos, OsSet } from './worklet';
 import workletUrl from './worklet.ts?worker&url';
-
-type Ctor = typeof AudioContext;
-const AC: Ctor | undefined =
-  globalThis.AudioContext ?? (globalThis as unknown as { webkitAudioContext?: Ctor }).webkitAudioContext;
 
 /** 鳴らし始めと止めの時定数 [s] */
 const FADE = 0.012;
 
 export class OsAudio {
-  private ac: AudioContext | null = null;
+  private readonly wk = new WorkletHost({
+    url: workletUrl,
+    /* サンプリング周波数を選べない環境では装置の値で */
+    make: () => makeContext({ latencyHint: 'interactive', sampleRate: FS }),
+    build: (ac) => this.build(ac),
+  });
   private node: AudioWorkletNode | null = null;
   private gate: GainNode | null = null;
   private master: GainNode | null = null;
-  private loading: Promise<boolean> | null = null;
   private db = -31;
   private stopT: ReturnType<typeof setTimeout> | undefined;
   private last: OsSet | null = null;
   onPos: ((m: OsPos) => void) | null = null;
 
-  private make(): AudioContext | null {
-    if (!AC) return null;
-    try {
-      return new AC({ latencyHint: 'interactive', sampleRate: FS });
-    } catch {
-      /* サンプリング周波数を選べない環境 */
-      return new AC({ latencyHint: 'interactive' });
-    }
+  private get ac(): AudioContext | null {
+    return this.wk.ac;
   }
 
   /** 使える状態にする。鳴らせなければ false */
-  async ready(): Promise<boolean> {
-    const ac = this.ac ?? this.make();
-    if (!ac) return false;
-    this.ac = ac;
-    /* iPhone の Safari は、押した操作の中で最初の await より前に resume しないと鳴らない */
-    void ac.resume().catch(() => {});
-    this.loading ??= ac.audioWorklet
-      .addModule(workletUrl)
-      .then(() => {
-        const node = new AudioWorkletNode(ac, 'oversampling', {
-            numberOfInputs: 0,
-            numberOfOutputs: 1,
-            outputChannelCount: [1],
-          }),
-          gate = ac.createGain(),
-          master = ac.createGain();
-        gate.gain.value = 0;
-        master.gain.value = 10 ** (this.db / 20);
-        node.connect(gate).connect(master).connect(ac.destination);
-        node.port.onmessage = (e: MessageEvent<OsPos>) => this.onPos?.(e.data);
-        Object.assign(this, { node, gate, master });
-        if (this.last) node.port.postMessage({ type: 'set', set: this.last } satisfies OsMsg);
-        return true;
-      })
-      .catch(() => false);
-    if (!(await this.loading)) return false;
-    try {
-      await ac.resume();
-    } catch {
-      /* 再生できない環境 */
-    }
-    return ac.state === 'running';
+  ready(): Promise<boolean> {
+    return this.wk.ready();
+  }
+
+  /** ワークレットを読み込んだあとに、音の経路を作る */
+  private build(ac: AudioContext): boolean {
+    const node = new AudioWorkletNode(ac, 'oversampling', {
+        numberOfInputs: 0,
+        numberOfOutputs: 1,
+        outputChannelCount: [1],
+      }),
+      gate = ac.createGain(),
+      master = ac.createGain();
+    gate.gain.value = 0;
+    master.gain.value = 10 ** (this.db / 20);
+    node.connect(gate).connect(master).connect(ac.destination);
+    node.port.onmessage = (e: MessageEvent<OsPos>) => this.onPos?.(e.data);
+    Object.assign(this, { node, gate, master });
+    if (this.last) node.port.postMessage({ type: 'set', set: this.last } satisfies OsMsg);
+    return true;
   }
 
   set(s: OsSet): void {

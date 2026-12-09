@@ -2,22 +2,22 @@
  * 標本化定理のページの音: AudioWorklet（worklet.ts）→ 音量 → 出力。
  * AudioContext は「再生」を押した操作の中で作る（自動再生の制限）。鳴らし始めと止めは音量で短く寄せる
  */
+import { makeContext, WorkletHost } from '@lib/audio/context';
 import type { PosMsg, SmpMsg } from './worklet';
 import workletUrl from './worklet.ts?worker&url';
-
-type Ctor = typeof AudioContext;
-const AC: Ctor | undefined =
-  globalThis.AudioContext ?? (globalThis as unknown as { webkitAudioContext?: Ctor }).webkitAudioContext;
 
 /** 鳴らし始めと止めの時定数 [s] */
 const FADE = 0.012;
 
 export class SmpAudio {
-  private ac: AudioContext | null = null;
+  private readonly wk = new WorkletHost({
+    url: workletUrl,
+    make: () => makeContext({ latencyHint: 'interactive' }),
+    build: (ac) => this.build(ac),
+  });
   private node: AudioWorkletNode | null = null;
   private gate: GainNode | null = null;
   private master: GainNode | null = null;
-  private loading: Promise<boolean> | null = null;
   private db = -20;
   private stopT: ReturnType<typeof setTimeout> | undefined;
   /** 最後に送った設定と音源（読み込んだときに送る） */
@@ -25,40 +25,32 @@ export class SmpAudio {
   private readonly musics: SmpMsg[] = [];
   onPos: ((m: PosMsg) => void) | null = null;
 
+  private get ac(): AudioContext | null {
+    return this.wk.ac;
+  }
+
   /** 使える状態にする。鳴らせなければ false */
-  async ready(): Promise<boolean> {
-    if (!AC) return false;
-    const ac = this.ac ?? new AC({ latencyHint: 'interactive' });
-    this.ac = ac;
-    /* iPhone の Safari は、押した操作の中で最初の await より前に resume しないと鳴らない */
-    void ac.resume().catch(() => {});
-    this.loading ??= ac.audioWorklet
-      .addModule(workletUrl)
-      .then(() => {
-        const node = new AudioWorkletNode(ac, 'sampling-theorem', {
-            numberOfInputs: 0,
-            numberOfOutputs: 1,
-            outputChannelCount: [1],
-          }),
-          gate = ac.createGain(),
-          master = ac.createGain();
-        gate.gain.value = 0;
-        master.gain.value = 10 ** (this.db / 20);
-        node.connect(gate).connect(master).connect(ac.destination);
-        node.port.onmessage = (e: MessageEvent<PosMsg>) => this.onPos?.(e.data);
-        Object.assign(this, { node, gate, master });
-        for (const m of this.musics) node.port.postMessage(m);
-        if (this.last) node.port.postMessage(this.last);
-        return true;
-      })
-      .catch(() => false);
-    if (!(await this.loading)) return false;
-    try {
-      await ac.resume();
-    } catch {
-      /* 再生できない環境 */
-    }
-    return ac.state === 'running';
+  ready(): Promise<boolean> {
+    return this.wk.ready();
+  }
+
+  /** ワークレットを読み込んだあとに、音の経路を作る */
+  private build(ac: AudioContext): boolean {
+    const node = new AudioWorkletNode(ac, 'sampling-theorem', {
+        numberOfInputs: 0,
+        numberOfOutputs: 1,
+        outputChannelCount: [1],
+      }),
+      gate = ac.createGain(),
+      master = ac.createGain();
+    gate.gain.value = 0;
+    master.gain.value = 10 ** (this.db / 20);
+    node.connect(gate).connect(master).connect(ac.destination);
+    node.port.onmessage = (e: MessageEvent<PosMsg>) => this.onPos?.(e.data);
+    Object.assign(this, { node, gate, master });
+    for (const m of this.musics) node.port.postMessage(m);
+    if (this.last) node.port.postMessage(this.last);
+    return true;
   }
 
   /** 設定を送る */

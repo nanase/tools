@@ -1,5 +1,6 @@
 /** FIR フィルタのページの入口: 入力 → 設計と解析（Worker）→ 結果・グラフ・零点・係数・代入式、試聴（Web Audio） */
 
+import { makeContext } from '@lib/audio/context';
 import { onPick, pickAct } from '@lib/audio/gesture';
 import { ampDb, powerDb } from '@lib/num/db';
 import { same } from '@lib/num/eseries';
@@ -481,16 +482,9 @@ function meter(): void {
   raf = requestAnimationFrame(meter);
 }
 function open(): Sound | null {
-  const AC =
-    window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-  if (!AC) return null;
   /* 再生装置を fs で動かす。その周波数を使えない環境では既定の周波数で開き、設計し直す */
-  let c: AudioContext;
-  try {
-    c = new AC({ sampleRate: val('fs') });
-  } catch {
-    c = new AC();
-  }
+  const c = makeContext({ sampleRate: val('fs') });
+  if (!c) return null;
   const len = c.sampleRate * 2,
     b = c.createBuffer(1, len, c.sampleRate),
     d = b.getChannelData(0);

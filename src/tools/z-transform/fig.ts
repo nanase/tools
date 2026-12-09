@@ -1,5 +1,6 @@
 /* z 変換のページの図（SVG）と音の部品 */
 
+import { audioCtor } from '@lib/audio/context';
 import { clampLoWins } from '@lib/num/clamp';
 import { lcgAnsiC31Step } from '@lib/num/rng';
 import { svgEl } from '@lib/ui/dom';
@@ -425,9 +426,7 @@ class Player {
     let c = this.ctx;
     let out = this.out;
     if (!c || !out) {
-      const Ctor =
-        window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      c = new Ctor();
+      c = new (audioCtor() as typeof AudioContext)();
       out = c.createGain();
       out.gain.value = 0.8;
       out.connect(c.destination);
