@@ -1,4 +1,5 @@
 /** リレーで作る論理回路の図（展開接続図・入力の行・タイミングチャート・しくみの小さな図） */
+import { CHART_LW, CHART_RV, chartCursor, chartGrid, chartWidth, timingChart } from '@lib/logic/timing-chart';
 import { esc } from '@lib/ui/dom';
 import { type Def, lbOf } from './circuits';
 import { type Circuit, type Contacts, IN_COL, IN_ROW, type Pt, RELAY_BOX } from './net';
@@ -228,41 +229,39 @@ export interface ChartRow {
 }
 /** 直近 win ms のタイミングチャート。now が右端 */
 export function chartSvg(rows: readonly ChartRow[], now: number, win: number, w: number): string {
-  const RV = 30,
-    lw = 56,
-    rh = 24,
-    H0 = rows.length * rh + 6,
-    H = H0 + 18;
-  const W = Math.max(240, w),
-    xe = W - RV - 6,
-    X = (t: number) => rd(lw + ((t - (now - win)) / win) * (xe - lw));
-  let s = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">`;
-  for (let k = 0; k <= win / 1000; k += 2) {
-    const x = X(now - win + k * 1000);
-    const sec = k - win / 1000;
-    s += `<path class="cg" d="M${x} 0V${H0}"/><text class="ca" x="${x}" y="${H - 4}" text-anchor="middle">${sec ? `−${-sec}` : '今'}</text>`;
-  }
-  s += `<text class="ca" x="${lw - 7}" y="${H - 4}" text-anchor="end">秒</text>`;
-  rows.forEach((r, j) => {
-    const y0 = j * rh + 4,
-      yh = y0 + 3,
-      yl = y0 + rh - 5;
-    s += `<text class="cl ${r.k}" x="${lw - 7}" y="${y0 + rh / 2 + 4}" text-anchor="end">${esc(r.lb)}</text>`;
-    /* 窓の左端より前の最後の値から始める */
-    let v = 0,
-      i = 0;
-    while (i < r.ev.length && r.ev[i][0] <= now - win) v = r.ev[i++][1];
-    let d = `M${lw} ${v ? yh : yl}`;
-    for (; i < r.ev.length; i++) {
-      const [t, nv] = r.ev[i];
-      if (nv === v) continue;
-      d += `H${X(t)}V${nv ? yh : yl}`;
-      v = nv;
-    }
-    d += `H${xe}`;
-    s += `<path class="cw ${r.k}" d="${d}"/>`;
-    s += `<text class="cv ${r.k}" x="${rd(xe + 3 + RV / 2)}" y="${y0 + rh / 2 + 4}" text-anchor="middle">${v}</text>`;
+  const W = chartWidth(w),
+    xe = W - CHART_RV - 6,
+    X = (t: number) => rd(CHART_LW + ((t - (now - win)) / win) * (xe - CHART_LW));
+  return timingChart({
+    rows,
+    W,
+    rh: 24,
+    xe,
+    head: (b) => {
+      let s = '';
+      for (let k = 0; k <= win / 1000; k += 2) {
+        const sec = k - win / 1000;
+        s += chartGrid(b, X(now - win + k * 1000), sec ? `−${-sec}` : '今');
+      }
+      return `${s}<text class="ca" x="${CHART_LW - 7}" y="${b.H - 4}" text-anchor="end">秒</text>`;
+    },
+    tail: chartCursor,
+    label: (r) => esc(r.lb),
+    wave: (r, { yh, yl }) => {
+      /* 窓の左端より前の最後の値から始める */
+      let v = 0,
+        i = 0;
+      while (i < r.ev.length && r.ev[i][0] <= now - win) v = r.ev[i++][1];
+      let d = `M${CHART_LW} ${v ? yh : yl}`;
+      for (; i < r.ev.length; i++) {
+        const [t, nv] = r.ev[i];
+        if (nv === v) continue;
+        d += `H${X(t)}V${nv ? yh : yl}`;
+        v = nv;
+      }
+      return `<path class="cw ${r.k}" d="${d}H${xe}"/>`;
+    },
+    /* 値は最後の記録の値（0 の記録しかなければ 0） */
+    value: (r) => String(r.ev.length ? r.ev[r.ev.length - 1][1] : 0),
   });
-  s += `<path class="cs" d="M${xe} 0V${H0}"/>`;
-  return `${s}</svg>`;
 }

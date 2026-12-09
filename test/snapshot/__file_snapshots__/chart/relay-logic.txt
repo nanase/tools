@@ -1,0 +1,298 @@
+and 開いた直後 w120 1569 f61c9a939cedd3a2
+and 開いた直後 w640 1571 8b607c59b23918d7
+and A 反転 w120 1587 8ec29a70e325a7af
+and A 反転 w640 1589 0cebd016203ad6d1
+and A 戻す w120 1640 8559a3e8fe20053d
+and A 戻す w640 1640 b13ebac8d2f66494
+and B 反転 w120 1742 7be4ea3d22e6efcc
+and B 反転 w640 1746 b6f81c23454a7afe
+and B 戻す w120 1770 e2a85a0ba29c473d
+and B 戻す w640 1770 06358da26c2d773d
+and 窓の外へ流れた後 w120 1569 f61c9a939cedd3a2
+and 窓の外へ流れた後 w640 1571 8b607c59b23918d7
+or 開いた直後 w120 1570 7b8f0433c07267ce
+or 開いた直後 w640 1572 27eb1c0f9ba6c3b5
+or A 反転 w120 1673 e1967785aeb1eda3
+or A 反転 w640 1663 0a2eda7b46dca810
+or A 戻す w120 1681 994c4e0e03e0961c
+or A 戻す w640 1703 abeaa321bb6c705e
+or B 反転 w120 1799 2accdcb239a2ba29
+or B 反転 w640 1803 4e79d2d915dea470
+or B 戻す w120 1831 4d660b691a3f3be2
+or B 戻す w640 1823 cf1b7c44d5db7148
+or 窓の外へ流れた後 w120 1570 7b8f0433c07267ce
+or 窓の外へ流れた後 w640 1572 27eb1c0f9ba6c3b5
+not 開いた直後 w120 1228 c4390f633b7bb701
+not 開いた直後 w640 1230 de33c3f1d66577ff
+not A 反転 w120 1290 7435f4bc07687c3f
+not A 反転 w640 1286 f14356b09ae03828
+not A 戻す w120 1341 03f15092ae820b64
+not A 戻す w640 1355 11096298b14017bb
+not 窓の外へ流れた後 w120 1228 c4390f633b7bb701
+not 窓の外へ流れた後 w640 1230 de33c3f1d66577ff
+nand 開いた直後 w120 1570 367a2688271d6a06
+nand 開いた直後 w640 1572 2026ae994f2d4b28
+nand A 反転 w120 1623 60ab44a88985aed4
+nand A 反転 w640 1619 6940f865226797ec
+nand A 戻す w120 1631 cc8a9e20b30e4eb4
+nand A 戻す w640 1643 e10657abe9982dc1
+nand B 反転 w120 1691 386617582458d485
+nand B 反転 w640 1695 b1aaa1f557c15c1d
+nand B 戻す w120 1711 92a2851a810499ca
+nand B 戻す w640 1709 6d500716e0cf2c34
+nand 窓の外へ流れた後 w120 1570 367a2688271d6a06
+nand 窓の外へ流れた後 w640 1572 2026ae994f2d4b28
+nor 開いた直後 w120 1570 367a2688271d6a06
+nor 開いた直後 w640 1572 2026ae994f2d4b28
+nor A 反転 w120 1633 f95a27a547afb116
+nor A 反転 w640 1629 c581e7257219842a
+nor A 戻す w120 1689 2b1942a2df7dc561
+nor A 戻す w640 1703 ec47b8bc48bd6b9f
+nor B 反転 w120 1759 4588299e28148b56
+nor B 反転 w640 1765 d1c98edb94e7369d
+nor B 戻す w120 1831 66a3336a01666c18
+nor B 戻す w640 1829 6b0a78778c894052
+nor 窓の外へ流れた後 w120 1570 367a2688271d6a06
+nor 窓の外へ流れた後 w640 1572 2026ae994f2d4b28
+xor 開いた直後 w120 1570 7b8f0433c07267ce
+xor 開いた直後 w640 1572 27eb1c0f9ba6c3b5
+xor A 反転 w120 1673 e1967785aeb1eda3
+xor A 反転 w640 1663 0a2eda7b46dca810
+xor A 戻す w120 1681 994c4e0e03e0961c
+xor A 戻す w640 1703 abeaa321bb6c705e
+xor B 反転 w120 1799 2accdcb239a2ba29
+xor B 反転 w640 1803 4e79d2d915dea470
+xor B 戻す w120 1831 4d660b691a3f3be2
+xor B 戻す w640 1823 cf1b7c44d5db7148
+xor 窓の外へ流れた後 w120 1570 7b8f0433c07267ce
+xor 窓の外へ流れた後 w640 1572 27eb1c0f9ba6c3b5
+xnor 開いた直後 w120 1570 367a2688271d6a06
+xnor 開いた直後 w640 1572 2026ae994f2d4b28
+xnor A 反転 w120 1633 f95a27a547afb116
+xnor A 反転 w640 1629 c581e7257219842a
+xnor A 戻す w120 1689 2b1942a2df7dc561
+xnor A 戻す w640 1703 ec47b8bc48bd6b9f
+xnor B 反転 w120 1759 4588299e28148b56
+xnor B 反転 w640 1765 d1c98edb94e7369d
+xnor B 戻す w120 1831 66a3336a01666c18
+xnor B 戻す w640 1829 6b0a78778c894052
+xnor 窓の外へ流れた後 w120 1570 367a2688271d6a06
+xnor 窓の外へ流れた後 w640 1572 2026ae994f2d4b28
+and3 開いた直後 w120 1899 405ffcf552d9bcae
+and3 開いた直後 w640 1901 a86707a49e74ba66
+and3 A 反転 w120 1952 0ca8059cd8f3ed8a
+and3 A 反転 w640 1948 2e18b29ff5b320ce
+and3 A 戻す w120 1960 084b0388f28c110b
+and3 A 戻す w640 1972 c8f9ddd103c32666
+and3 B 反転 w120 2025 d0f2726b7f2a2cbe
+and3 B 反転 w640 2029 c8a0865ec8775ff0
+and3 B 戻す w120 2046 f1bae9c65ac07ab2
+and3 B 戻す w640 2044 923e5237868d8237
+and3 C 反転 w120 2097 68ba4cfc07d5211a
+and3 C 反転 w640 2099 a9ba9877c801f38b
+and3 C 戻す w120 2116 8eda74f6b245fb9f
+and3 C 戻す w640 2126 46e0bcefaf2b3f09
+and3 窓の外へ流れた後 w120 1899 405ffcf552d9bcae
+and3 窓の外へ流れた後 w640 1901 a86707a49e74ba66
+or3 開いた直後 w120 1899 405ffcf552d9bcae
+or3 開いた直後 w640 1901 a86707a49e74ba66
+or3 A 反転 w120 2002 12e4521ba6640c30
+or3 A 反転 w640 1992 14086360a11435b2
+or3 A 戻す w120 2010 31f53287caf5d121
+or3 A 戻す w640 2032 d4b1f004efd696c1
+or3 B 反転 w120 2133 597574bbe07628c1
+or3 B 反転 w640 2137 8746141595dac259
+or3 B 戻す w120 2166 7517e7ee6c199ca7
+or3 B 戻す w640 2158 58c06b62990991a0
+or3 C 反転 w120 2257 52541a19899f8a7f
+or3 C 反転 w640 2259 b60b522f800057cf
+or3 C 戻す w120 2286 dd1de3e440c09a4a
+or3 C 戻す w640 2304 89c7071d4d3f2045
+or3 窓の外へ流れた後 w120 1899 405ffcf552d9bcae
+or3 窓の外へ流れた後 w640 1901 a86707a49e74ba66
+maj 開いた直後 w120 1899 405ffcf552d9bcae
+maj 開いた直後 w640 1901 a86707a49e74ba66
+maj A 反転 w120 1952 0ca8059cd8f3ed8a
+maj A 反転 w640 1948 2e18b29ff5b320ce
+maj A 戻す w120 1960 084b0388f28c110b
+maj A 戻す w640 1972 c8f9ddd103c32666
+maj B 反転 w120 2025 d0f2726b7f2a2cbe
+maj B 反転 w640 2029 c8a0865ec8775ff0
+maj B 戻す w120 2046 f1bae9c65ac07ab2
+maj B 戻す w640 2044 923e5237868d8237
+maj C 反転 w120 2097 68ba4cfc07d5211a
+maj C 反転 w640 2099 a9ba9877c801f38b
+maj C 戻す w120 2116 8eda74f6b245fb9f
+maj C 戻す w640 2126 46e0bcefaf2b3f09
+maj 窓の外へ流れた後 w120 1899 405ffcf552d9bcae
+maj 窓の外へ流れた後 w640 1901 a86707a49e74ba66
+stairs 開いた直後 w120 1575 d346dd9fc9bbc682
+stairs 開いた直後 w640 1577 f5ac2b7cdaef2fa8
+stairs F1 反転 w120 1678 53db376f48236ee0
+stairs F1 反転 w640 1668 72e74ab26edddba1
+stairs F1 戻す w120 1686 babe1016abd86625
+stairs F1 戻す w640 1708 c777a31397548c2a
+stairs F2 反転 w120 1804 5550fdd64f6a48a4
+stairs F2 反転 w640 1808 7877ae8156a508b4
+stairs F2 戻す w120 1836 7bb0511cd88d9d8a
+stairs F2 戻す w640 1828 d33545eef36826ca
+stairs 窓の外へ流れた後 w120 1575 d346dd9fc9bbc682
+stairs 窓の外へ流れた後 w640 1577 f5ac2b7cdaef2fa8
+half 開いた直後 w120 1738 5f02aa5141c3a209
+half 開いた直後 w640 1740 e5154ec84ed0efff
+half A 反転 w120 1841 d2d0384e82328832
+half A 反転 w640 1831 fffc66316e0dab2a
+half A 戻す w120 1849 c5b286f5334ce364
+half A 戻す w640 1871 469dacbba950791d
+half B 反転 w120 1967 6b818cbd9c0fc1f1
+half B 反転 w640 1971 3b252fef0026eab3
+half B 戻す w120 1999 7182b1e2aa221892
+half B 戻す w640 1991 53f8f2cc71de8a8d
+half 窓の外へ流れた後 w120 1738 5f02aa5141c3a209
+half 窓の外へ流れた後 w640 1740 e5154ec84ed0efff
+full 開いた直後 w120 2067 ca9a263164f441eb
+full 開いた直後 w640 2069 480fedb055a06314
+full A 反転 w120 2170 27f4d452092f9b66
+full A 反転 w640 2160 c814f9b1b6e7fe0e
+full A 戻す w120 2178 a88f9ece756aeb21
+full A 戻す w640 2200 32b32d20a3b01723
+full B 反転 w120 2301 75dc05f77b5eb6b3
+full B 反転 w640 2305 4a4df217d728a6b3
+full B 戻す w120 2334 412be471dccf623b
+full B 戻す w640 2326 8dec4839e4df0149
+full C 反転 w120 2425 33fb90292118aa0a
+full C 反転 w640 2427 e9b987ae3dc38b4a
+full C 戻す w120 2454 76623499408b1fae
+full C 戻す w640 2472 ff69bcbf6716e83c
+full 窓の外へ流れた後 w120 2067 ca9a263164f441eb
+full 窓の外へ流れた後 w640 2069 480fedb055a06314
+mux 開いた直後 w120 1902 8567dfef22695a30
+mux 開いた直後 w640 1904 f0b836c64d79b192
+mux D0 反転 w120 2005 b65aeba4cf69fe7c
+mux D0 反転 w640 1995 646264c41eeea803
+mux D0 戻す w120 2013 bac136a667b98601
+mux D0 戻す w640 2035 7f5bb10f7b92d6aa
+mux D1 反転 w120 2086 06a9385ab56eb2e9
+mux D1 反転 w640 2090 7f971d4660ea1ce9
+mux D1 戻す w120 2109 ceabf1d6d26c1ab8
+mux D1 戻す w640 2103 463e13111c6428cf
+mux S 反転 w120 2160 10f58fe952ddd3e6
+mux S 反転 w640 2162 906024bb69594346
+mux S 戻す w120 2179 679b44b3df067a01
+mux S 戻す w640 2189 503294f78e428db5
+mux 窓の外へ流れた後 w120 1902 8567dfef22695a30
+mux 窓の外へ流れた後 w640 1904 f0b836c64d79b192
+deco 開いた直後 w120 2082 8756325bccdaab1d
+deco 開いた直後 w640 2084 83db924b537e8bfe
+deco A 反転 w120 2195 6e52efe40fd86e52
+deco A 反転 w640 2185 36d73ed1a6810a9d
+deco A 戻す w120 2251 c89abd7b8804af8e
+deco A 戻す w640 2275 7422b80851a9afc8
+deco B 反転 w120 2379 2219a46276fddcaa
+deco B 反転 w640 2385 0008be03f1dc1d21
+deco B 戻す w120 2463 6e62ba252c7d498b
+deco B 戻す w640 2455 02542dcad601bc81
+deco 窓の外へ流れた後 w120 2082 8756325bccdaab1d
+deco 窓の外へ流れた後 w640 2084 83db924b537e8bfe
+eq 開いた直後 w120 2235 710e13b4310d4eb7
+eq 開いた直後 w640 2237 b1e1674086b8775f
+eq A1 反転 w120 2303 50b7abe18c3bbd95
+eq A1 反転 w640 2299 6b66479283b29167
+eq A1 戻す w120 2360 09312a995281bfbd
+eq A1 戻す w640 2374 f0b0b78f2e372503
+eq A0 反転 w120 2435 4ec3d5de7583dfb9
+eq A0 反転 w640 2441 24efe81337443190
+eq A0 戻す w120 2508 18942a0688e88bdf
+eq A0 戻す w640 2506 19a10d60d8aa11b5
+eq B1 反転 w120 2567 091f4871d4452185
+eq B1 反転 w640 2571 ade5f9bb2bf56778
+eq B1 戻す w120 2630 a79792d8555237af
+eq B1 戻す w640 2646 71d7f484cb4a334d
+eq B0 反転 w120 2693 1d269daf345bab2f
+eq B0 反転 w640 2713 c4d10e9bd80410bc
+eq B0 戻す w120 2768 82f76aaa2e02b225
+eq B0 戻す w640 2786 8610a9b3ae709418
+eq 窓の外へ流れた後 w120 2235 710e13b4310d4eb7
+eq 窓の外へ流れた後 w640 2237 b1e1674086b8775f
+parity 開いた直後 w120 1898 f80fa68a9f13c054
+parity 開いた直後 w640 1900 3a7ac35c764d383e
+parity A 反転 w120 2001 8c4385a76ff82849
+parity A 反転 w640 1991 a318f1995989ff42
+parity A 戻す w120 2009 a7ad81de0790febb
+parity A 戻す w640 2031 b551a620880c4205
+parity B 反転 w120 2132 55d52a8708801ca7
+parity B 反転 w640 2136 79a5d846d853b0a7
+parity B 戻す w120 2165 1458febaf3f6f9e6
+parity B 戻す w640 2157 b85b8d5129a5b16f
+parity C 反転 w120 2256 5be04ff65b37f476
+parity C 反転 w640 2258 46f655514c9dc94c
+parity C 戻す w120 2285 5fb3591d89f88c88
+parity C 戻す w640 2303 e88655a4ae11373b
+parity 窓の外へ流れた後 w120 1898 f80fa68a9f13c054
+parity 窓の外へ流れた後 w640 1900 3a7ac35c764d383e
+rst 開いた直後 w120 1410 adfb07dd92a50c66
+rst 開いた直後 w640 1412 15479831f9959277
+rst SET 反転 w120 1508 bc471af83b05bb77
+rst SET 反転 w640 1498 ff97751b9f2b698a
+rst SET 戻す w120 1497 035b2e19803d818b
+rst SET 戻す w640 1519 4a788eadef8c31cb
+rst RST 反転 w120 1538 866fcef2f6993f82
+rst RST 反転 w640 1546 2f645ea3ba500ef8
+rst RST 戻す w120 1551 2fb60a7c39ac5a1c
+rst RST 戻す w640 1547 bd48cba55e007df1
+rst 窓の外へ流れた後 w120 1410 adfb07dd92a50c66
+rst 窓の外へ流れた後 w640 1412 15479831f9959277
+setp 開いた直後 w120 1410 adfb07dd92a50c66
+setp 開いた直後 w640 1412 15479831f9959277
+setp SET 反転 w120 1508 bc471af83b05bb77
+setp SET 反転 w640 1498 ff97751b9f2b698a
+setp SET 戻す w120 1497 035b2e19803d818b
+setp SET 戻す w640 1519 4a788eadef8c31cb
+setp RST 反転 w120 1538 866fcef2f6993f82
+setp RST 反転 w640 1546 2f645ea3ba500ef8
+setp RST 戻す w120 1551 2fb60a7c39ac5a1c
+setp RST 戻す w640 1547 bd48cba55e007df1
+setp 窓の外へ流れた後 w120 1410 adfb07dd92a50c66
+setp 窓の外へ流れた後 w640 1412 15479831f9959277
+il 開いた直後 w120 1906 763b2930d277e114
+il 開いた直後 w640 1908 ce81cf96888e9641
+il FW 反転 w120 2009 a906d2b5f293bfcb
+il FW 反転 w640 1999 f824c97558ca1973
+il FW 戻す w120 1998 e8fac4db0757185b
+il FW 戻す w640 2020 aa0e54c7210155f2
+il RV 反転 w120 2021 24f7a68485b3b2a8
+il RV 反転 w640 2029 8d349fc164ba4267
+il RV 戻す w120 2034 f593b612599e2f90
+il RV 戻す w640 2030 d742418f3eaf0972
+il STP 反転 w120 2064 d6b417fd432b6bb4
+il STP 反転 w640 2062 b9478095e1e8203b
+il STP 戻す w120 2073 ea5a44943ba2a157
+il STP 戻す w640 2075 d40e8a804754b435
+il 窓の外へ流れた後 w120 1906 763b2930d277e114
+il 窓の外へ流れた後 w640 1908 ce81cf96888e9641
+buzz 開いた直後 w120 1229 1c17d9b439c437f8
+buzz 開いた直後 w640 1231 61ea3ace03eee8c7
+buzz RUN 反転 w120 1256 0acb3fe3da696f4a
+buzz RUN 反転 w640 1258 73bd96a88d314689
+buzz RUN 戻す w120 4795 665bf12d376dd097
+buzz RUN 戻す w640 4895 542957b5c7eff74e
+buzz 窓の外へ流れた後 w120 4689 7d4fbc15c4e421ee
+buzz 窓の外へ流れた後 w640 4781 25cb43f81df216a9
+tff 開いた直後 w120 1410 3077e40278efd35a
+tff 開いた直後 w640 1412 8bde838d988770bc
+tff PB 反転 w120 1508 d3147df769ba922c
+tff PB 反転 w640 1506 4fc02968c651224d
+tff PB 戻す w120 1506 0c6cef163845d65a
+tff PB 戻す w640 1528 16bfdc39d3d39d87
+tff 窓の外へ流れた後 w120 1410 5cb3ee6470a57ac1
+tff 窓の外へ流れた後 w640 1412 02627f39632ecd73
+offd 開いた直後 w120 1231 3c714b5cc0487bc7
+offd 開いた直後 w640 1233 4b66b19208c93ed4
+offd PB 反転 w120 1329 fe36f50e7d8881d3
+offd PB 反転 w640 1319 1b0689378cd1211c
+offd PB 戻す w120 1318 7be8723892f4e81a
+offd PB 戻す w640 1340 597f7ec7bd1dd3eb
+offd 窓の外へ流れた後 w120 1231 3c714b5cc0487bc7
+offd 窓の外へ流れた後 w640 1233 4b66b19208c93ed4
+
+<svg viewBox="0 0 640 120" width="640" height="120" aria-hidden="true"><path class="cg" d="M56 0V102"/><text class="ca" x="56" y="116" text-anchor="middle">−10</text><path class="cg" d="M165.6 0V102"/><text class="ca" x="165.6" y="116" text-anchor="middle">−8</text><path class="cg" d="M275.2 0V102"/><text class="ca" x="275.2" y="116" text-anchor="middle">−6</text><path class="cg" d="M384.8 0V102"/><text class="ca" x="384.8" y="116" text-anchor="middle">−4</text><path class="cg" d="M494.4 0V102"/><text class="ca" x="494.4" y="116" text-anchor="middle">−2</text><path class="cg" d="M604 0V102"/><text class="ca" x="604" y="116" text-anchor="middle">今</text><text class="ca" x="49" y="116" text-anchor="end">秒</text><text class="cl in" x="49" y="20" text-anchor="end">押す</text><path class="cw in" d="M56 23H604"/><text class="cv in" x="622" y="20" text-anchor="middle">0</text><text class="cl rel" x="49" y="44" text-anchor="end">R1</text><path class="cw rel" d="M56 47H604"/><text class="cv rel" x="622" y="44" text-anchor="middle">0</text><text class="cl rel" x="49" y="68" text-anchor="end">R2</text><path class="cw rel" d="M56 55H604"/><text class="cv rel" x="622" y="68" text-anchor="middle">1</text><text class="cl out" x="49" y="92" text-anchor="end">ランプ</text><path class="cw out" d="M56 79H604"/><text class="cv out" x="622" y="92" text-anchor="middle">1</text><path class="cs" d="M604 0V102"/></svg>

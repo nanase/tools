@@ -3,9 +3,10 @@
  * 配線と極板は data-n（電圧の名前）で色を、部品の地は両端の電圧のグラデーションで塗る（client.ts）。
  * 地点の札（data-pr）には小さな波形を描き、押すと波形の枠の CH に入れる
  */
+import { type Pt, schematicParts } from '@lib/circuit/parts';
 import type { Probe } from './model';
 
-export type Pt = [number, number];
+export type { Pt };
 /** 電流の通り道の線分。i は各点の電流から線分の電流（a → b を正）を出す */
 export interface Seg {
   a: Pt;
@@ -42,21 +43,7 @@ const LEAD: Record<ProbeId, string> = {
 export const BADGE_W = 58;
 const BADGE_H = 24;
 
-const wire = (n: string, d: string) => `<path class="xo-w" data-n="${n}" d="${d}"/>`;
-const grad = (id: string, x1: number, y1: number, x2: number, y2: number, a: string, b: string) =>
-  `<linearGradient id="xog-${id}" gradientUnits="userSpaceOnUse" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"><stop offset="0" data-n="${a}"/><stop offset="1" data-n="${b}"/></linearGradient>`;
-const resH = (id: string, x1: number, x2: number, y: number, a: string, b: string) =>
-  `${grad(id, x1, y, x2, y, a, b)}<rect class="xo-b" x="${x1}" y="${y - 6}" width="${x2 - x1}" height="12" fill="url(#xog-${id})"/>`;
-const resV = (id: string, x: number, y1: number, y2: number, a: string, b: string) =>
-  `${grad(id, x, y1, x, y2, a, b)}<rect class="xo-b" x="${x - 6}" y="${y1}" width="12" height="${y2 - y1}" fill="url(#xog-${id})"/>`;
-/** コンデンサ（上の極板 y・下の極板 y + 8） */
-const cap = (id: string, x: number, y: number, a: string, b: string) =>
-  `${grad(id, x, y, x, y + 8, a, b)}<rect x="${x - 12}" y="${y}" width="24" height="8" fill="url(#xog-${id})" opacity=".55"/><path class="xo-w xo-pl" data-n="${a}" d="M${x - 13} ${y}H${x + 13}"/><path class="xo-w xo-pl" data-n="${b}" d="M${x - 13} ${y + 8}H${x + 13}"/>`;
-const jn = (...p: Pt[]) => p.map(([x, y]) => `<circle class="xo-j" cx="${x}" cy="${y}" r="2.8"/>`).join('');
-const sub = (s: string) => `<tspan font-size="9" dy="3">${s}</tspan>`;
-/** 記号と値（値は client.ts が入れる） */
-const lbl = (x: number, y: number, sym: string, id: string, anchor = 'end') =>
-  `<text class="s-l" x="${x}" y="${y}" text-anchor="${anchor}">${sym}</text><text class="s-v" id="${id}" x="${x}" y="${y + 16}" text-anchor="${anchor}"></text>`;
+const { wire, grad, resH, resV, cap, jn, sub, lbl } = schematicParts({ cls: 'xo', gid: 'xog', jr: 2.8, vy: 16 });
 const inv = (x: number, y: number, h: number) =>
   `<path class="xo-inv" d="M${x} ${y - h / 2}V${y + h / 2}L${x + h} ${y}Z"/><circle class="xo-inv" cx="${x + h + 5}" cy="${y}" r="4.5"/>`;
 
