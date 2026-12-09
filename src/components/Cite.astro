@@ -1,0 +1,13 @@
+---
+/**
+ * 本文の出典番号 [n]。押すと下の出典の一覧（Refs）の同じ番号へ移る。文の句点の前に置く。
+ * n に配列を渡すと番号を並べる。文字列の中で書くときは lib/page/cite.ts の cite() で、リンクの形はそこの 1 か所で組む
+ */
+import { cite } from '@lib/page/cite';
+
+interface Props {
+  n: number | readonly number[];
+}
+const { n } = Astro.props;
+---
+<Fragment set:html={cite(...(typeof n === 'number' ? [n] : n))} />

@@ -1,4 +1,7 @@
 ---
+import Cite from '@components/Cite.astro';
+import Ref from '@components/Ref.astro';
+import Refs from '@components/Refs.astro';
 // 動作原理と式（下書き。デザインが決まってからページに組み、図や操作の名前に合わせて文を削る）。表の値は shock.ts・path.ts から求める
 import { absorption, soundSpeed } from '@lib/audio/air';
 import { CH0, LEGS_P, PLANE_DEV } from './channel';
@@ -6,8 +9,6 @@ import { audibleRange, bendRadius } from './path';
 import { ETA0, fewPeak, nDuration, nDuration0, relaxRadius } from './shock';
 import { BANDS } from './terrain';
 
-/* 本文の出典番号 */
-const rf = (...ns: number[]) => ns.map((n) => `<a class="rf" href="#thy-r${n}">[${n}]</a>`).join('');
 const fr = (a: string, b: string) => `<mfrac><mrow>${a}</mrow><mrow>${b}</mrow></mfrac>`;
 const c20 = soundSpeed(20);
 /* 単位長さあたりのエネルギーの例と、緩和半径・ピーク・N 波の長さ */
@@ -34,14 +35,14 @@ const pc = (v: number) => `${Math.round(v * 100)} %`;
 </ul>
 
 <h3>放電路の衝撃波</h3>
-<p>放電路は一瞬で数万 K に熱せられ、細い円柱が膨らんで衝撃波を出します。円柱の衝撃波は、押しのけた空気の仕事が熱のエネルギーと同じになる半径（緩和半径）のあたりで弱い衝撃波になり、そこから先は音として伝わります<Fragment set:html={rf(3)} />。</p>
+<p>放電路は一瞬で数万 K に熱せられ、細い円柱が膨らんで衝撃波を出します。円柱の衝撃波は、押しのけた空気の仕事が熱のエネルギーと同じになる半径（緩和半径）のあたりで弱い衝撃波になり、そこから先は音として伝わります<Cite n={3} />。</p>
 <div class="eqs">
   <math display="block" set:html={`<msub><mi>R</mi><mn>0</mn></msub><mo>=</mo><msqrt>${fr('<mi>E</mi>', '<mi>π</mi><msub><mi>p</mi><mn>0</mn></msub>')}</msqrt><mo>,</mo><mspace width="1em"/><msub><mi>f</mi><mi mathvariant="normal">m</mi></msub><mo>=</mo><mn>0.63</mn><mspace width="0.2em"/><mi>c</mi><msqrt>${fr('<msub><mi>p</mi><mn>0</mn></msub>', '<mi>E</mi>')}</msqrt><mo>=</mo>${fr('<mn>0.63</mn><mspace width="0.2em"/><mi>c</mi>', '<msqrt><mi>π</mi></msqrt><msub><mi>R</mi><mn>0</mn></msub>')}`} />
 </div>
 <dl class="syms">
-  <dt><math><mi>E</mi></math></dt><dd>放電路の単位長さあたりのエネルギー [J/m]。見積もりは 10³〜10⁶ J/m と 3 桁ばらつく<Fragment set:html={rf(2, 3, 9)} /></dd>
+  <dt><math><mi>E</mi></math></dt><dd>放電路の単位長さあたりのエネルギー [J/m]。見積もりは 10³〜10⁶ J/m と 3 桁ばらつく<Cite n={[2, 3, 9]} /></dd>
   <dt><math><msub><mi>p</mi><mn>0</mn></msub></math></dt><dd>気圧</dd>
-  <dt><math><msub><mi>f</mi><mi mathvariant="normal">m</mi></msub></math></dt><dd>雷鳴のスペクトルのピーク<Fragment set:html={rf(1, 2)} />。測った落雷の平均は約 50 Hz、雲の中の放電は約 28 Hz<Fragment set:html={rf(7)} /></dd>
+  <dt><math><msub><mi>f</mi><mi mathvariant="normal">m</mi></msub></math></dt><dd>雷鳴のスペクトルのピーク<Cite n={[1, 2]} />。測った落雷の平均は約 50 Hz、雲の中の放電は約 28 Hz<Cite n={7} /></dd>
 </dl>
 <div class="tw"><table class="tab">
   <thead><tr><th class="num">E [J/m]</th><th class="num">R₀ [m]</th><th class="num">f_m [Hz]</th><th class="num">N 波 [ms]</th><th class="num">1 km 先 [ms]</th></tr></thead>
@@ -49,7 +50,7 @@ const pc = (v: number) => `${Math.round(v * 100)} %`;
 </table></div>
 
 <h3>N 波</h3>
-<p>弱い衝撃波の形は、急に上がってまっすぐ下がり、急に戻る N の字です。緩和半径のあたりで正の側の長さは約 0.53 <math><msub><mi>R</mi><mn>0</mn></msub></math>、最初の 1 km で約 2 倍に伸び、その先はほとんど伸びません<Fragment set:html={rf(3)} />。長さ <math><mi>T</mi></math> の N 波のスペクトルは <math><mi>π</mi><mi>f</mi><mi>T</mi><mo>≈</mo><mn>{N_PEAK_X.toFixed(2)}</mn></math> で最大になり、1 km 先の N 波のピークは <math><msub><mi>f</mi><mi mathvariant="normal">m</mi></msub></math> の 15 % 以内に入ります。</p>
+<p>弱い衝撃波の形は、急に上がってまっすぐ下がり、急に戻る N の字です。緩和半径のあたりで正の側の長さは約 0.53 <math><msub><mi>R</mi><mn>0</mn></msub></math>、最初の 1 km で約 2 倍に伸び、その先はほとんど伸びません<Cite n={3} />。長さ <math><mi>T</mi></math> の N 波のスペクトルは <math><mi>π</mi><mi>f</mi><mi>T</mi><mo>≈</mo><mn>{N_PEAK_X.toFixed(2)}</mn></math> で最大になり、1 km 先の N 波のピークは <math><msub><mi>f</mi><mi mathvariant="normal">m</mi></msub></math> の 15 % 以内に入ります。</p>
 <div class="eqs">
   <math display="block" set:html={`<mo>|</mo><mi>X</mi><mo stretchy="false">(</mo><mi>f</mi><mo stretchy="false">)</mo><mo>|</mo><mo>=</mo>${fr('<mi>P</mi>', '<mi>π</mi><mi>f</mi>')}<mrow><mo>|</mo>${fr('<mi>sin</mi><mo>&#x2061;</mo><mi>x</mi>', '<mi>x</mi>')}<mo>−</mo><mi>cos</mi><mo>&#x2061;</mo><mi>x</mi><mo>|</mo></mrow><mo>,</mo><mspace width="1em"/><mi>x</mi><mo>=</mo><mi>π</mi><mi>f</mi><mi>T</mi>`} />
 </div>
@@ -59,7 +60,7 @@ const pc = (v: number) => `${Math.round(v * 100)} %`;
 </ul>
 
 <h3>音の大きさ</h3>
-<p>放電路のエネルギーのうち音になるのは 0.42〜0.47 %<Fragment set:html={rf(2)} />（測定からは 0.18 %<Fragment set:html={rf(7)} />）です。このページでは {(ETA0 * 100).toFixed(2)} % とし、まっすぐな長い放電路の音のエネルギーが単位長さあたり <math><mi>η</mi><mi>E</mi></math> になるように、要素の N 波の高さを決めます。</p>
+<p>放電路のエネルギーのうち音になるのは 0.42〜0.47 %<Cite n={2} />（測定からは 0.18 %<Cite n={7} />）です。このページでは {(ETA0 * 100).toFixed(2)} % とし、まっすぐな長い放電路の音のエネルギーが単位長さあたり <math><mi>η</mi><mi>E</mi></math> になるように、要素の N 波の高さを決めます。</p>
 <div class="eqs">
   <math display="block" set:html={`<mi>p</mi><mo>=</mo>${fr('<mi>a</mi><mspace width="0.1em"/><mi>d</mi><mi>l</mi>', '<mi>r</mi><mi>T</mi>')}<mo>,</mo><mspace width="1em"/><mi>a</mi><mo>=</mo><msqrt>${fr('<mi>η</mi><mi>E</mi><msub><mi>ρ</mi><mn>0</mn></msub>', '<mn>4</mn><mi>π</mi><mi>G</mi>')}</msqrt><mo>,</mo><mspace width="1em"/><mi>G</mi><mo>=</mo><mn>1/4</mn>`} />
 </div>
@@ -69,11 +70,11 @@ const pc = (v: number) => `${Math.round(v * 100)} %`;
 </ul>
 
 <h3>曲がりくねった放電路</h3>
-<p>放電路は数 m ごとに向きを変える折れ線です。写真から求めた向きの変化の平均は約 16°<Fragment set:html={rf(4)} />、区間の平均は約 8 m<Fragment set:html={rf(9)} />です。このページでは区間の長さを {CH0.lmin}〜{CH0.lmax} m の一様分布、向きの変化を平均 {CH0.turn}° の半正規分布の乱数で作ります。</p>
+<p>放電路は数 m ごとに向きを変える折れ線です。写真から求めた向きの変化の平均は約 16°<Cite n={4} />、区間の平均は約 8 m<Cite n={9} />です。このページでは区間の長さを {CH0.lmin}〜{CH0.lmax} m の一様分布、向きの変化を平均 {CH0.turn}° の半正規分布の乱数で作ります。</p>
 <ul class="tl">
-  <li>まっすぐな区間の N 波は区間に垂直な向きへ強く出る。区間の各点からの音が同時に届くので重なって鋭くなる<Fragment set:html={rf(6)} /></li>
+  <li>まっすぐな区間の N 波は区間に垂直な向きへ強く出る。区間の各点からの音が同時に届くので重なって鋭くなる<Cite n={6} /></li>
   <li>区間の向きに近い向きでは、端から端までの距離の差だけ届く時刻がずれ、N 波の山と谷が打ち消し合って弱く低くなる</li>
-  <li>音のエネルギーの 8 割は区間に垂直な面の ±30° に出る。大きく曲がった区間に垂直な向きの聞き手には「バリッ」、外れた聞き手には「ゴロゴロ」と聞こえる<Fragment set:html={rf(3, 5)} /></li>
+  <li>音のエネルギーの 8 割は区間に垂直な面の ±30° に出る。大きく曲がった区間に垂直な向きの聞き手には「バリッ」、外れた聞き手には「ゴロゴロ」と聞こえる<Cite n={[3, 5]} /></li>
 </ul>
 <ol class="flow">
   <li>放電路をその距離の N 波の波長の 1/8 より短い要素に分ける</li>
@@ -83,11 +84,11 @@ const pc = (v: number) => `${Math.round(v * 100)} %`;
 </ol>
 
 <h3>放電路の形</h3>
-<p>先駆放電は雲の中の放電路の複数の所から樹状に垂れ下がり、最初に地面へ届いた経路だけに大きな電流が流れます。この競争をそのまま計算します。速さは平均で約 2.7×10⁵ m/s<Fragment set:html={rf(15)} /> で、2 km 下りても 10 ms ほどです。音が進むのは数 m なので、伸びる順序は雷鳴に影響しません。</p>
+<p>先駆放電は雲の中の放電路の複数の所から樹状に垂れ下がり、最初に地面へ届いた経路だけに大きな電流が流れます。この競争をそのまま計算します。速さは平均で約 2.7×10⁵ m/s<Cite n={15} /> で、2 km 下りても 10 ms ほどです。音が進むのは数 m なので、伸びる順序は雷鳴に影響しません。</p>
 <ul class="tl">
-  <li>枝: 速さ・枝分かれ・止まる所を乱数で決める。接地すると電位の変化が上へ伝わり、ほかの枝は伸びが止まる<Fragment set:html={rf(16)} /></li>
-  <li>止まった枝のエネルギー: 枝にためた電荷は接地のあと本流へ抜ける<Fragment set:html={rf(17)} />。その先の枝まで含めて長い枝ほど大きくし、合計は本流 {CH0.eTree} m 分にそろえる（仮）</li>
-  <li>落雷 2 か所以上: 接地の瞬間に地面のすぐ近くまで来ていた枝も届く<Fragment set:html={rf(16)} />。測定の割合は 1.3〜15.3 %<Fragment set:html={rf(16)} /> で、ここでは約 1 割になる</li>
+  <li>枝: 速さ・枝分かれ・止まる所を乱数で決める。接地すると電位の変化が上へ伝わり、ほかの枝は伸びが止まる<Cite n={16} /></li>
+  <li>止まった枝のエネルギー: 枝にためた電荷は接地のあと本流へ抜ける<Cite n={17} />。その先の枝まで含めて長い枝ほど大きくし、合計は本流 {CH0.eTree} m 分にそろえる（仮）</li>
+  <li>落雷 2 か所以上: 接地の瞬間に地面のすぐ近くまで来ていた枝も届く<Cite n={16} />。測定の割合は 1.3〜15.3 %<Cite n={16} /> で、ここでは約 1 割になる</li>
   <li>雲の底から横へ進む向き: {LEGS_P.map((v, n) => `${n} 方向 ${pc(v)}`).join('・')}（仮）。右と左へ交互に、x 軸から ±{PLANE_DEV}° まで。軸から横へ離れると戻るように進め、断面で頭上に見える所は実際にも頭上に置く</li>
 </ul>
 
@@ -102,15 +103,15 @@ const pc = (v: number) => `${Math.round(v * 100)} %`;
 </ul>
 
 <h3>多重雷</h3>
-<p>落雷の多くでは同じ放電路に数十 ms おきに何回も電流が流れます。光が瞬いて見え、雷鳴もそのたびに出て重なります<Fragment set:html={rf(11, 12)} />。</p>
+<p>落雷の多くでは同じ放電路に数十 ms おきに何回も電流が流れます。光が瞬いて見え、雷鳴もそのたびに出て重なります<Cite n={[11, 12]} />。</p>
 <ul class="tl">
-  <li>回数は多くが 3〜5 回。間隔の幾何平均は 61 ms で、ここでは対数正規分布の乱数で決める<Fragment set:html={rf(11, 12)} /></li>
-  <li>2 回目からは枝を通らない。雲の中では、前の回より遠い所の電荷をほぼ同じ高さで引く（最大 8 km）<Fragment set:html={rf(13)} />。ここでは前の回の雲の中の放電路から分かれ、外へ {CH0.grow / 1000} km 伸ばす（仮）。雲の中へ進まない雷は、同じ放電路を何回も通る</li>
+  <li>回数は多くが 3〜5 回。間隔の幾何平均は 61 ms で、ここでは対数正規分布の乱数で決める<Cite n={[11, 12]} /></li>
+  <li>2 回目からは枝を通らない。雲の中では、前の回より遠い所の電荷をほぼ同じ高さで引く（最大 8 km）<Cite n={13} />。ここでは前の回の雲の中の放電路から分かれ、外へ {CH0.grow / 1000} km 伸ばす（仮）。雲の中へ進まない雷は、同じ放電路を何回も通る</li>
   <li>2 回目からのエネルギーは最初の {CH0.eSub} 倍（仮）。N 波が短く、少し高い音になる</li>
 </ul>
 
 <h3>遠いほど低く</h3>
-<p>空気の吸収は高い音ほど大きく、遠い雷は高い音が消えて低いゴロゴロだけが残ります<Fragment set:html={rf(10)} />。式と近似のしかたは <a href="../doppler/">ドップラー効果</a> と同じです。</p>
+<p>空気の吸収は高い音ほど大きく、遠い雷は高い音が消えて低いゴロゴロだけが残ります<Cite n={10} />。式と近似のしかたは <a href="../doppler/">ドップラー効果</a> と同じです。</p>
 <div class="tw"><table class="tab">
   <thead><tr><th class="num">周波数 [Hz]</th>{ABS.map((a) => <th class="num">{a.f}</th>)}</tr></thead>
   <tbody><tr><td>吸収 [dB/km]（20 °C・50 %）</td>{ABS.map((a) => <td class="num">{a.a.toFixed(2)}</td>)}</tr></tbody>
@@ -118,15 +119,15 @@ const pc = (v: number) => `${Math.round(v * 100)} %`;
 
 <h3>地面と山の反射</h3>
 <ul class="tl">
-  <li>地面での反射は地面に映した放電路（鏡像）から届く音とみなす。耳の高さが低いので、直接の音とほぼ同時に届いて重なる。雷鳴の測定でも硬い地面として音圧を 2 倍に扱う<Fragment set:html={rf(2, 9)} /></li>
+  <li>地面での反射は地面に映した放電路（鏡像）から届く音とみなす。耳の高さが低いので、直接の音とほぼ同時に届いて重なる。雷鳴の測定でも硬い地面として音圧を 2 倍に扱う<Cite n={[2, 9]} /></li>
   <li>山は鉛直の崖とし、面は聞き手の側を向く。反射音は崖に映した放電路から届く。放電路のうち聞き手の側にあり、崖を横切る点が崖の高さより下の部分だけが返る。直接の音より、往復の距離の分だけ遅れる（やまびこ。部屋の中の反射は <a href="../reverb/">残響</a>）</li>
-  <li>崖の向こうの放電路で、聞き手への線が崖より低い所を通る部分の音は、崖の上端を回り込む分だけ弱まる。道の長さの差 δ からフレネル数 <math><mi>N</mi><mo>=</mo><mn>2</mn><mi>δ</mi><mo>/</mo><mi>λ</mi></math> を出し、<math><mn>10</mn><msub><mi>log</mi><mn>10</mn></msub><mo stretchy="false">(</mo><mn>3</mn><mo>+</mo><mn>20</mn><mi>N</mi><mo stretchy="false">)</mo></math> dB（上限 24 dB）<Fragment set:html={rf(14)} />。波長はその要素の N 波のスペクトルの山で代表させる（仮）</li>
+  <li>崖の向こうの放電路で、聞き手への線が崖より低い所を通る部分の音は、崖の上端を回り込む分だけ弱まる。道の長さの差 δ からフレネル数 <math><mi>N</mi><mo>=</mo><mn>2</mn><mi>δ</mi><mo>/</mo><mi>λ</mi></math> を出し、<math><mn>10</mn><msub><mi>log</mi><mn>10</mn></msub><mo stretchy="false">(</mo><mn>3</mn><mo>+</mo><mn>20</mn><mi>N</mi><mo stretchy="false">)</mo></math> dB（上限 24 dB）<Cite n={14} />。波長はその要素の N 波のスペクトルの山で代表させる（仮）</li>
   <li>周囲の反響: 聞き手の近くの家・木・建物で散った音を、部屋の残響と同じフィードバック遅延網で足す。残響時間（500 Hz）は木々 1.2 s・家と木 1.8 s・建物 2.6 s で仮の値。左右の耳で響きを変える</li>
   <li>地形の反響: 数 km 先の丘・山・林で散った音は、何秒もかけて戻る。戻るまでに地面と草木で高い音が吸われ、低い音だけが残る。{BANDS.map((b) => `${b.f}`).join('・')} Hz までの 3 つの帯で、残響時間を低い方から {BANDS.map((b) => b.k).join(' : ')}、響きのエネルギーを同じ比にした（どれも仮）。サンプリング周波数を 1/16 に落として、雑音で作った応答と畳み込む</li>
 </ul>
 
 <h3>聞こえない遠い雷</h3>
-<p>気温は上空ほど下がり、音速も下がるので、地面近くを進む音は上へ曲がります。高さ <math><mi>z</mi></math> から出た音が地面に届くのは、曲がりの半径 <math><mi>R</mi></math> で決まる距離までです。それより遠くは影の領域で、ほとんど聞こえません<Fragment set:html={rf(8, 3)} />。Fleagle の例（地上 30 °C・9.8 K/km・高さ 5 km）では 25 km です。</p>
+<p>気温は上空ほど下がり、音速も下がるので、地面近くを進む音は上へ曲がります。高さ <math><mi>z</mi></math> から出た音が地面に届くのは、曲がりの半径 <math><mi>R</mi></math> で決まる距離までです。それより遠くは影の領域で、ほとんど聞こえません<Cite n={[8, 3]} />。Fleagle の例（地上 30 °C・9.8 K/km・高さ 5 km）では 25 km です。</p>
 <div class="eqs">
   <math display="block" set:html={`<mi>R</mi><mo>=</mo>${fr('<mi>c</mi>', '<mo>|</mo><mi>d</mi><mi>c</mi><mo>/</mo><mi>d</mi><mi>z</mi><mo>|</mo>')}<mo>=</mo>${fr('<mn>2</mn><mi>T</mi>', '<mi>Γ</mi>')}<mo>,</mo><mspace width="1em"/><msub><mi>x</mi><mi>max</mi></msub><mo>≈</mo><msqrt><mn>2</mn><mi>R</mi><mi>z</mi></msqrt>`} />
 </div>
@@ -140,22 +141,22 @@ const pc = (v: number) => `${Math.round(v * 100)} %`;
 </ul>
 
 <h3>出典</h3>
-<ol class="refs">
-  <li id="thy-r1"><span class="rf-for">スペクトルのピーク f_m（本文は未確認。[2] の式 4.7 と Lacroix の学位論文の引用で照合）</span><span class="rf-src">A. A. Few, “Power spectrum of thunder,” <i>Journal of Geophysical Research</i>, vol. 74, no. 28, pp. 6926–6934, 1969, <a href="https://doi.org/10.1029/JC074i028p06926" target="_blank" rel="noopener">doi:10.1029/JC074i028p06926</a></span></li>
-  <li id="thy-r2"><span class="rf-for">E ≈ 5×10⁹/f_m²（式 4.7）、E = 10⁶ J/m の計算、音になる割合 0.42〜0.47 %（式 4.4〜4.6）、地面の反射（式 3.2）</span><span class="rf-src">A. A. Few, Jr., <a href="https://hdl.handle.net/1911/14512" target="_blank" rel="noopener"><i>Thunder</i></a>, Ph.D. thesis, Rice University, 1969</span></li>
-  <li id="thy-r3"><span class="rf-for">緩和半径（式 4.1、表 4.1）、N 波の長さと伸び（表 4.2）、clap と rumble、影の領域（式 4.8）</span><span class="rf-src">A. A. Few, “Acoustic radiations from lightning,” in <i>The Earth’s Electrical Environment</i>, National Research Council, ch. 4, pp. 46–60, 1986, <a href="https://doi.org/10.17226/898" target="_blank" rel="noopener">doi:10.17226/898</a></span></li>
-  <li id="thy-r4"><span class="rf-for">向きの変化の平均 16°（本文は未確認。[9] と Lacroix の学位論文の引用）</span><span class="rf-src">R. D. Hill, “Analysis of irregular paths of lightning channels,” <i>Journal of Geophysical Research</i>, vol. 73, no. 6, pp. 1897–1906, 1968, <a href="https://doi.org/10.1029/JB073i006p01897" target="_blank" rel="noopener">doi:10.1029/JB073i006p01897</a></span></li>
-  <li id="thy-r5"><span class="rf-for">曲がりくねった放電路の N 波の重ね合わせ（本文は未確認）</span><span class="rf-src">H. S. Ribner and D. Roy, “Acoustics of thunder: A quasilinear model for tortuous lightning,” <i>The Journal of the Acoustical Society of America</i>, vol. 72, no. 6, pp. 1911–1925, 1982, <a href="https://doi.org/10.1121/1.388621" target="_blank" rel="noopener">doi:10.1121/1.388621</a></span></li>
-  <li id="thy-r6"><span class="rf-for">有限の線音源の N 波の指向性（本文は未確認。Glassner の解説で確かめた）</span><span class="rf-src">W. M. Wright and N. W. Medendorp, “Acoustic radiation from a finite line source with N-wave excitation,” <i>The Journal of the Acoustical Society of America</i>, vol. 43, no. 5, pp. 966–971, 1968, <a href="https://doi.org/10.1121/1.1910966" target="_blank" rel="noopener">doi:10.1121/1.1910966</a>; A. Glassner, “The digital ceraunoscope,” <i>IEEE Computer Graphics and Applications</i>, vol. 20, no. 2–3, 2000</span></li>
-  <li id="thy-r7"><span class="rf-for">測ったスペクトルのピーク（落雷 50 Hz・雲の中 28 Hz）と音になる割合 0.18 %（本文は未確認。[9] の著者の 2018 年の論文の引用）</span><span class="rf-src">R. Holmes, M. Brook, P. Krehbiel, and R. McCrory, “On the power spectrum and mechanism of thunder,” <i>Journal of Geophysical Research</i>, vol. 76, no. 9, pp. 2106–2115, 1971, <a href="https://doi.org/10.1029/JC076i009p02106" target="_blank" rel="noopener">doi:10.1029/JC076i009p02106</a></span></li>
-  <li id="thy-r8"><span class="rf-for">気温の勾配による影の領域（本文は未確認。[3] の式 4.8 と図 4.10）</span><span class="rf-src">R. G. Fleagle, “The audibility of thunder,” <i>The Journal of the Acoustical Society of America</i>, vol. 21, no. 4, pp. 411–412, 1949, <a href="https://doi.org/10.1121/1.1906528" target="_blank" rel="noopener">doi:10.1121/1.1906528</a></span></li>
-  <li id="thy-r9"><span class="rf-for">区間 8 m、E = 4〜60 J/cm、硬い地面でスペクトルを 4 倍</span><span class="rf-src">A. Lacroix, F. Coulouvrat, R. Marchiano, T. Farges, and J.-F. Ripoll, “Acoustical energy of return strokes: A comparison between a statistical model and measurements,” <i>Geophysical Research Letters</i>, vol. 46, no. 20, 2019, <a href="https://doi.org/10.1029/2019GL085369" target="_blank" rel="noopener">doi:10.1029/2019GL085369</a></span></li>
-  <li id="thy-r10"><span class="rf-for">空気の吸収</span><span class="rf-src">ISO 9613-1:1993, Acoustics — Attenuation of sound during propagation outdoors — Part 1: Calculation of the absorption of sound by the atmosphere</span></li>
-  <li id="thy-r11"><span class="rf-for">放電の間隔の幾何平均 61 ms（本文は未確認）</span><span class="rf-src">M. M. F. Saba, M. G. Ballarotti, and O. Pinto Jr., “Negative cloud-to-ground lightning properties from high-speed video observations,” <i>Journal of Geophysical Research</i>, vol. 111, D03101, 2006, <a href="https://doi.org/10.1029/2005JD006415" target="_blank" rel="noopener">doi:10.1029/2005JD006415</a></span></li>
-  <li id="thy-r12"><span class="rf-for">1 回の落雷の放電の回数は多くが 3〜5 回（本文は未確認）</span><span class="rf-src">CIGRE Working Group C4.407 (V. A. Rakov, convenor), <i>Lightning Parameters for Engineering Applications</i>, Technical Brochure 549, 2013</span></li>
-  <li id="thy-r13"><span class="rf-for">2 回目からの放電は雲の中の遠い所の電荷を引く（本文は未確認。要旨で確かめた）</span><span class="rf-src">P. R. Krehbiel, M. Brook, and R. A. McCrory, “An analysis of the charge structure of lightning discharges to ground,” <i>Journal of Geophysical Research</i>, vol. 84, no. C5, pp. 2432–2456, 1979, <a href="https://doi.org/10.1029/JC084iC05p02432" target="_blank" rel="noopener">doi:10.1029/JC084iC05p02432</a></span></li>
-  <li id="thy-r14"><span class="rf-for">塀の回折による減衰 10 log₁₀(3 + 20N)（本文は未確認。書誌は Crossref で確かめた）</span><span class="rf-src">Z. Maekawa, “Noise reduction by screens,” <i>Applied Acoustics</i>, vol. 1, no. 3, pp. 157–173, 1968, <a href="https://doi.org/10.1016/0003-682X(68)90020-0" target="_blank" rel="noopener">doi:10.1016/0003-682X(68)90020-0</a></span></li>
-  <li id="thy-r15"><span class="rf-for">負極性の先駆放電の 2 次元の速さの幾何平均 2.68×10⁵ m/s（62 例）</span><span class="rf-src">L. Z. S. Campos, M. M. F. Saba, T. A. Warner, E. P. Krider, K. L. Cummins, and R. E. Orville, <a href="https://www.vaisala.com/sites/default/files/documents/2.Campos%2C%20Saba%2C%20Warner.pdf" target="_blank" rel="noopener">“Does the average downward speed of a lightning leader change as it approaches the ground? – An observational approach,”</a> <i>21st International Lightning Detection Conference</i>, Orlando</span></li>
-  <li id="thy-r16"><span class="rf-for">接地の電位の変化でほかの枝が止まる説明、地面に近い枝も届く説明（Guo・Krider 1982 ほかの引用）、落雷 2 か所以上の割合 1.3〜15.3 %（表 1）</span><span class="rf-src">L. Z. S. Campos, A. C. V. Saraiva, K. L. Cummins, L. Antunes, O. Pinto Jr., and D. G. Guedes, <a href="https://www.nssl.noaa.gov/users/mansell/icae2014/preprints/Campos_57.pdf" target="_blank" rel="noopener">“Phenomenology and characterization of multiple ground contact strokes in natural lightning,”</a> <i>XV International Conference on Atmospheric Electricity</i>, Norman, 2014</span></li>
-  <li id="thy-r17"><span class="rf-for">枝の光は先駆放電がためた電荷が急に抜けるため（本文は未確認。第 4 章の解説で確かめた）</span><span class="rf-src">V. A. Rakov and M. A. Uman, <i>Lightning: Physics and Effects</i>, Cambridge University Press, 2003</span></li>
-</ol>
+<Refs>
+  <Ref for="スペクトルのピーク f_m（本文は未確認。[2] の式 4.7 と Lacroix の学位論文の引用で照合）">A. A. Few, “Power spectrum of thunder,” <i>Journal of Geophysical Research</i>, vol. 74, no. 28, pp. 6926–6934, 1969, <a href="https://doi.org/10.1029/JC074i028p06926" target="_blank" rel="noopener">doi:10.1029/JC074i028p06926</a></Ref>
+  <Ref for="E ≈ 5×10⁹/f_m²（式 4.7）、E = 10⁶ J/m の計算、音になる割合 0.42〜0.47 %（式 4.4〜4.6）、地面の反射（式 3.2）">A. A. Few, Jr., <a href="https://hdl.handle.net/1911/14512" target="_blank" rel="noopener"><i>Thunder</i></a>, Ph.D. thesis, Rice University, 1969</Ref>
+  <Ref for="緩和半径（式 4.1、表 4.1）、N 波の長さと伸び（表 4.2）、clap と rumble、影の領域（式 4.8）">A. A. Few, “Acoustic radiations from lightning,” in <i>The Earth’s Electrical Environment</i>, National Research Council, ch. 4, pp. 46–60, 1986, <a href="https://doi.org/10.17226/898" target="_blank" rel="noopener">doi:10.17226/898</a></Ref>
+  <Ref for="向きの変化の平均 16°（本文は未確認。[9] と Lacroix の学位論文の引用）">R. D. Hill, “Analysis of irregular paths of lightning channels,” <i>Journal of Geophysical Research</i>, vol. 73, no. 6, pp. 1897–1906, 1968, <a href="https://doi.org/10.1029/JB073i006p01897" target="_blank" rel="noopener">doi:10.1029/JB073i006p01897</a></Ref>
+  <Ref for="曲がりくねった放電路の N 波の重ね合わせ（本文は未確認）">H. S. Ribner and D. Roy, “Acoustics of thunder: A quasilinear model for tortuous lightning,” <i>The Journal of the Acoustical Society of America</i>, vol. 72, no. 6, pp. 1911–1925, 1982, <a href="https://doi.org/10.1121/1.388621" target="_blank" rel="noopener">doi:10.1121/1.388621</a></Ref>
+  <Ref for="有限の線音源の N 波の指向性（本文は未確認。Glassner の解説で確かめた）">W. M. Wright and N. W. Medendorp, “Acoustic radiation from a finite line source with N-wave excitation,” <i>The Journal of the Acoustical Society of America</i>, vol. 43, no. 5, pp. 966–971, 1968, <a href="https://doi.org/10.1121/1.1910966" target="_blank" rel="noopener">doi:10.1121/1.1910966</a>; A. Glassner, “The digital ceraunoscope,” <i>IEEE Computer Graphics and Applications</i>, vol. 20, no. 2–3, 2000</Ref>
+  <Ref for="測ったスペクトルのピーク（落雷 50 Hz・雲の中 28 Hz）と音になる割合 0.18 %（本文は未確認。[9] の著者の 2018 年の論文の引用）">R. Holmes, M. Brook, P. Krehbiel, and R. McCrory, “On the power spectrum and mechanism of thunder,” <i>Journal of Geophysical Research</i>, vol. 76, no. 9, pp. 2106–2115, 1971, <a href="https://doi.org/10.1029/JC076i009p02106" target="_blank" rel="noopener">doi:10.1029/JC076i009p02106</a></Ref>
+  <Ref for="気温の勾配による影の領域（本文は未確認。[3] の式 4.8 と図 4.10）">R. G. Fleagle, “The audibility of thunder,” <i>The Journal of the Acoustical Society of America</i>, vol. 21, no. 4, pp. 411–412, 1949, <a href="https://doi.org/10.1121/1.1906528" target="_blank" rel="noopener">doi:10.1121/1.1906528</a></Ref>
+  <Ref for="区間 8 m、E = 4〜60 J/cm、硬い地面でスペクトルを 4 倍">A. Lacroix, F. Coulouvrat, R. Marchiano, T. Farges, and J.-F. Ripoll, “Acoustical energy of return strokes: A comparison between a statistical model and measurements,” <i>Geophysical Research Letters</i>, vol. 46, no. 20, 2019, <a href="https://doi.org/10.1029/2019GL085369" target="_blank" rel="noopener">doi:10.1029/2019GL085369</a></Ref>
+  <Ref for="空気の吸収">ISO 9613-1:1993, Acoustics — Attenuation of sound during propagation outdoors — Part 1: Calculation of the absorption of sound by the atmosphere</Ref>
+  <Ref for="放電の間隔の幾何平均 61 ms（本文は未確認）">M. M. F. Saba, M. G. Ballarotti, and O. Pinto Jr., “Negative cloud-to-ground lightning properties from high-speed video observations,” <i>Journal of Geophysical Research</i>, vol. 111, D03101, 2006, <a href="https://doi.org/10.1029/2005JD006415" target="_blank" rel="noopener">doi:10.1029/2005JD006415</a></Ref>
+  <Ref for="1 回の落雷の放電の回数は多くが 3〜5 回（本文は未確認）">CIGRE Working Group C4.407 (V. A. Rakov, convenor), <i>Lightning Parameters for Engineering Applications</i>, Technical Brochure 549, 2013</Ref>
+  <Ref for="2 回目からの放電は雲の中の遠い所の電荷を引く（本文は未確認。要旨で確かめた）">P. R. Krehbiel, M. Brook, and R. A. McCrory, “An analysis of the charge structure of lightning discharges to ground,” <i>Journal of Geophysical Research</i>, vol. 84, no. C5, pp. 2432–2456, 1979, <a href="https://doi.org/10.1029/JC084iC05p02432" target="_blank" rel="noopener">doi:10.1029/JC084iC05p02432</a></Ref>
+  <Ref for="塀の回折による減衰 10 log₁₀(3 + 20N)（本文は未確認。書誌は Crossref で確かめた）">Z. Maekawa, “Noise reduction by screens,” <i>Applied Acoustics</i>, vol. 1, no. 3, pp. 157–173, 1968, <a href="https://doi.org/10.1016/0003-682X(68)90020-0" target="_blank" rel="noopener">doi:10.1016/0003-682X(68)90020-0</a></Ref>
+  <Ref for="負極性の先駆放電の 2 次元の速さの幾何平均 2.68×10⁵ m/s（62 例）">L. Z. S. Campos, M. M. F. Saba, T. A. Warner, E. P. Krider, K. L. Cummins, and R. E. Orville, <a href="https://www.vaisala.com/sites/default/files/documents/2.Campos%2C%20Saba%2C%20Warner.pdf" target="_blank" rel="noopener">“Does the average downward speed of a lightning leader change as it approaches the ground? – An observational approach,”</a> <i>21st International Lightning Detection Conference</i>, Orlando</Ref>
+  <Ref for="接地の電位の変化でほかの枝が止まる説明、地面に近い枝も届く説明（Guo・Krider 1982 ほかの引用）、落雷 2 か所以上の割合 1.3〜15.3 %（表 1）">L. Z. S. Campos, A. C. V. Saraiva, K. L. Cummins, L. Antunes, O. Pinto Jr., and D. G. Guedes, <a href="https://www.nssl.noaa.gov/users/mansell/icae2014/preprints/Campos_57.pdf" target="_blank" rel="noopener">“Phenomenology and characterization of multiple ground contact strokes in natural lightning,”</a> <i>XV International Conference on Atmospheric Electricity</i>, Norman, 2014</Ref>
+  <Ref for="枝の光は先駆放電がためた電荷が急に抜けるため（本文は未確認。第 4 章の解説で確かめた）">V. A. Rakov and M. A. Uman, <i>Lightning: Physics and Effects</i>, Cambridge University Press, 2003</Ref>
+</Refs>

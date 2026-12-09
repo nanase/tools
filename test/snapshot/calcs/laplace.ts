@@ -2,7 +2,7 @@
  * laplace の計算の固定。math（s 平面の点が表す波・伝達関数・インパルス応答・面積・吸着）と chapters（章の目次と HTML）。
  * 章の HTML は長さとハッシュと節の並びで固定する。client・style（描画）は対象外
  */
-import { chaptersHtml, TOC } from '../../../src/tools/laplace/chapters';
+import { chaptersHtml, REFS, TOC } from '../../../src/tools/laplace/chapters';
 import { areaAll, areaCum, C, type Cx, gain, H, h, RANGE, reWave, snap } from '../../../src/tools/laplace/math';
 import { type Scenes, str } from '../support';
 
@@ -70,7 +70,9 @@ scenes['chapters/章の HTML'] = () => {
     本体: str(html),
     章の番号: [...html.matchAll(/<section class="ch" id="(q\d)"/g)].map((m) => m[1]),
     見出しの数: (html.match(/<h[23]/g) ?? []).length,
-    参考文献: (html.match(/Oppenheim/g) ?? []).length,
+    /* 出典の一覧はページが Panel と Refs で描くので、REFS から数える */
+    参考文献: REFS.filter(([, s]) => s.includes('Oppenheim')).length,
+    出典: str(REFS.map(([f, s]) => `${f} ${s}`).join('\n')),
     二回目も同じ: chaptersHtml() === html,
   };
 };

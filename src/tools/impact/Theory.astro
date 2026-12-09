@@ -1,15 +1,16 @@
 ---
+import Cite from '@components/Cite.astro';
+
 // 動作原理と式
 const sub = (b: string, s: string) => `<msub>${b}<mrow>${s}</mrow></msub>`;
 const sup = (b: string, s: string) => `<msup>${b}<mrow>${s}</mrow></msup>`;
 const fr = (a: string, b: string) => `<mfrac><mrow>${a}</mrow><mrow>${b}</mrow></mfrac>`;
-const rf = (n: number) => `<a class="rf" href="#thy-r${n}">[${n}]</a>`;
 ---
 <h3>全体の流れ</h3>
 <ol class="flow"><li>大気圏突入</li><li>衝撃波</li><li>掘削</li><li>崩壊</li><li>噴出物の落下</li></ol>
 <ul class="tl">
-  <li>大気圏は式で解き、地面での速度を求める<Fragment set:html={rf(1)} /></li>
-  <li>衝突から崩壊までは断面の岩を粒子で解く<Fragment set:html={rf(2)} /></li>
+  <li>大気圏は式で解き、地面での速度を求める<Cite n={1} /></li>
+  <li>衝突から崩壊までは断面の岩を粒子で解く<Cite n={2} /></li>
   <li>岩の動きが止まったら、飛んでいる物だけを天体の重力と大気の抵抗で追う</li>
   <li>天体は円で、重力は中心を向く。天体の中の重力は中心からの距離に比例するとする</li>
 </ul>
@@ -24,7 +25,7 @@ const rf = (n: number) => `<a class="rf" href="#thy-r${n}">[${n}]</a>`;
   <dt><math set:html={sub('<mi>Y</mi>', '<mi>i</mi>')} /></dt><dd>衝突体の強度。大気の圧力がこれを超えると砕ける</dd>
 </dl>
 <ul class="tl">
-  <li>砕けた破片は横へ広がり、幅が元の 7 倍になる前に地面へ届かなければ空中で爆発する<Fragment set:html={rf(1)} /></li>
+  <li>砕けた破片は横へ広がり、幅が元の 7 倍になる前に地面へ届かなければ空中で爆発する<Cite n={1} /></li>
   <li>空中で爆発する条件は計算しない</li>
 </ul>
 
@@ -38,9 +39,9 @@ const rf = (n: number) => `<a class="rf" href="#thy-r${n}">[${n}]</a>`;
   <dt><math><mi>Y</mi></math></dt><dd>岩の強度。砕けると粘着力がほぼなくなり、摩擦だけが残る</dd>
 </dl>
 <ul class="tl">
-  <li>粒子が質量を運び、格子で力を解く MPM を使う<Fragment set:html={rf(2)} /></li>
-  <li>状態方程式は Tillotson<Fragment set:html={rf(3)} /><Fragment set:html={rf(4)} />、強度は Collins らの形<Fragment set:html={rf(5)} /></li>
-  <li>衝撃波が通った岩は振動で一時的に流れやすくなり、複雑クレーターの崩壊が起こる<Fragment set:html={rf(6)} /></li>
+  <li>粒子が質量を運び、格子で力を解く MPM を使う<Cite n={2} /></li>
+  <li>状態方程式は Tillotson<Cite n={3} /><Cite n={4} />、強度は Collins らの形<Cite n={5} /></li>
+  <li>衝撃波が通った岩は振動で一時的に流れやすくなり、複雑クレーターの崩壊が起こる<Cite n={6} /></li>
   <li>熱による軟化も入れる。溶けた岩は強度がない</li>
   <li>天体の密度は一様で、体積弾性率は地圧とともに大きくなるとする。図の核やマントルの色は目安で、計算には入らない</li>
 </ul>
@@ -68,13 +69,13 @@ const rf = (n: number) => `<a class="rf" href="#thy-r${n}">[${n}]</a>`;
 <dl class="syms">
   <dt><math set:html={sub('<mi>D</mi>', '<mtext>tc</mtext>')} /></dt><dd>一時的なクレーターの直径。崩壊する前の穴</dd>
   <dt><math set:html={sub('<mi>D</mi>', '<mtext>fr</mtext>')} /></dt><dd>完成したクレーターの直径（縁から縁）</dd>
-  <dt><math set:html={sub('<mi>D</mi>', '<mi>c</mi>')} /></dt><dd>単純クレーターと複雑クレーターの境の直径。重力で決まる<Fragment set:html={rf(7)} /></dd>
+  <dt><math set:html={sub('<mi>D</mi>', '<mi>c</mi>')} /></dt><dd>単純クレーターと複雑クレーターの境の直径。重力で決まる<Cite n={7} /></dd>
 </dl>
 <ul class="tl">
   <li>式は天体より十分小さいクレーターのもので、直径が天体の半径を超えると範囲外である</li>
-  <li>式は Collins らによる<Fragment set:html={rf(1)} />。水は 1.161 を 1.365 に替える</li>
-  <li>複雑クレーターの深さは Collins らの金星の式を、月の値<Fragment set:html={rf(10)} />に合うよう重力で直す</li>
-  <li>砂と、小さい衝突での強度の効果は Richardson の式による<Fragment set:html={rf(8)} /></li>
+  <li>式は Collins らによる<Cite n={1} />。水は 1.161 を 1.365 に替える</li>
+  <li>複雑クレーターの深さは Collins らの金星の式を、月の値<Cite n={10} />に合うよう重力で直す</li>
+  <li>砂と、小さい衝突での強度の効果は Richardson の式による<Cite n={8} /></li>
 </ul>
 
 <h3>噴出物</h3>
@@ -86,7 +87,7 @@ const rf = (n: number) => `<a class="rf" href="#thy-r${n}">[${n}]</a>`;
   <dt><math set:html={sub('<mi>R</mi>', '<mi>c</mi>')} /></dt><dd>クレーターの半径</dd>
 </dl>
 <ul class="tl">
-  <li>粒子だけでは空を飛ぶ物が少ないので、この式で放出する細かい噴出物を 14000 個足す<Fragment set:html={rf(9)} />。質量を持たず、地面に積もらない</li>
+  <li>粒子だけでは空を飛ぶ物が少ないので、この式で放出する細かい噴出物を 14000 個足す<Cite n={9} />。質量を持たず、地面に積もらない</li>
   <li>計算結果の距離は、この粒の 99% が落ちた距離である</li>
   <li>放出の角度は約 45°。飛んできた側と進む側で速さと数を変えるのは、この模型の簡略な扱いである</li>
   <li>噴出物は放出の速さに応じた衝撃の熱を持ち、放射で冷める。大きい塊ほど冷めにくいので、大きいクレーターの破片は宇宙でも高温のまま飛ぶ</li>

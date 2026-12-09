@@ -1,15 +1,19 @@
 ---
+import Cite from '@components/Cite.astro';
+import Ref from '@components/Ref.astro';
+import Refs from '@components/Refs.astro';
+import { cite } from '@lib/page/cite';
+
 // 動作原理と式
 const sub = (b: string, s: string) => `<msub>${b}<mrow>${s}</mrow></msub>`;
-const rf = (n: number) => `<a class="rf" href="#thy-r${n}">[${n}]</a>`;
 const p = (s: string) => `<mo stretchy="false">(</mo>${s}<mo stretchy="false">)</mo>`;
 const br = (s: string) => `<mo stretchy="false">[</mo>${s}<mo stretchy="false">]</mo>`;
 ---
 <h3>全体の流れ</h3>
 <ol class="flow"><li>N 倍のサンプリング周波数で生成</li><li>ローパスフィルタ</li><li>間引き</li></ol>
 <ul class="tl">
-  <li>波形をサンプリング周波数 <i>N</i>f<sub>s</sub> で作り、f<sub>s</sub> で表せない成分をローパスフィルタで除いてから、<i>N</i> 個に 1 個へ間引く<Fragment set:html={rf(1)} /></li>
-  <li>位相から値を直接決める単純な波形の生成や歪みの処理で生まれる折り返しを、この方法で減らす<Fragment set:html={`${rf(2)}${rf(3)}`} /></li>
+  <li>波形をサンプリング周波数 <i>N</i>f<sub>s</sub> で作り、f<sub>s</sub> で表せない成分をローパスフィルタで除いてから、<i>N</i> 個に 1 個へ間引く<Cite n={1} /></li>
+  <li>位相から値を直接決める単純な波形の生成や歪みの処理で生まれる折り返しを、この方法で減らす<Fragment set:html={`${cite(2)}${cite(3)}`} /></li>
 </ul>
 
 <h3>単純に作った波形の倍音</h3>
@@ -51,8 +55,8 @@ const br = (s: string) => `<mo stretchy="false">[</mo>${s}<mo stretchy="false">]
   <dt><math><mi>L</mi></math></dt><dd>タップ数（真ん中のタップが <i>c</i>）</dd>
 </dl>
 <ul class="tl">
-  <li>間引きで捨てる標本はフィルタの計算もいらないので、残す標本の位置だけで和を取る<Fragment set:html={rf(1)} /></li>
-  <li>間引く前に f<sub>s</sub> / 2 より高い成分を除いておくので、間引きで新たに折り返すのは阻止域に残るわずかな成分だけ<Fragment set:html={rf(4)} /></li>
+  <li>間引きで捨てる標本はフィルタの計算もいらないので、残す標本の位置だけで和を取る<Cite n={1} /></li>
+  <li>間引く前に f<sub>s</sub> / 2 より高い成分を除いておくので、間引きで新たに折り返すのは阻止域に残るわずかな成分だけ<Cite n={4} /></li>
 </ul>
 
 <h3>折り返し雑音の量</h3>
@@ -64,15 +68,15 @@ const br = (s: string) => `<mo stretchy="false">[</mo>${s}<mo stretchy="false">]
 </dl>
 <ul class="tl">
   <li>本来の倍音は f<sub>s</sub> / 2 より低い倍音、折り返しはそれより高い倍音が折り返した成分</li>
-  <li>倍音が 1/<i>k</i> で小さくなる矩形波では、倍率を 2 倍にするごとに折り返し雑音が約 6 dB 下がる<Fragment set:html={rf(2)} /></li>
+  <li>倍音が 1/<i>k</i> で小さくなる矩形波では、倍率を 2 倍にするごとに折り返し雑音が約 6 dB 下がる<Cite n={2} /></li>
 </ul>
 
 <h3>歪み</h3>
 <ul class="tl">
   <li>正弦波を増幅して ±1 で切る（クリップ）と、波形に角ができて奇数倍音が生まれる</li>
   <li>倍音の高さは入力の周波数で決まるので、高い音ほど折り返しやすい</li>
-  <li>歪みのエフェクトは、倍率を上げて処理してから戻すことが多い<Fragment set:html={rf(3)} /></li>
-  <li>Web Audio API の WaveShaperNode にも 2 倍と 4 倍のオーバーサンプリングがある<Fragment set:html={rf(5)} /></li>
+  <li>歪みのエフェクトは、倍率を上げて処理してから戻すことが多い<Cite n={3} /></li>
+  <li>Web Audio API の WaveShaperNode にも 2 倍と 4 倍のオーバーサンプリングがある<Cite n={5} /></li>
 </ul>
 
 <h3>このツールで決めたこと</h3>
@@ -90,10 +94,10 @@ const br = (s: string) => `<mo stretchy="false">[</mo>${s}<mo stretchy="false">]
 </ul>
 
 <h3>出典</h3>
-<ol class="refs">
-  <li id="thy-r1"><span class="rf-for">間引きと補間</span><span class="rf-src">R. E. Crochiere and L. R. Rabiner, “Interpolation and decimation of digital signals—A tutorial review,” <i>Proceedings of the IEEE</i>, vol. 69, no. 3, pp. 300–331, 1981, <a href="https://doi.org/10.1109/PROC.1981.11969">doi:10.1109/PROC.1981.11969</a></span></li>
-  <li id="thy-r2"><span class="rf-for">単純に作った波形の折り返しとオーバーサンプリング</span><span class="rf-src">V. Välimäki and A. Huovilainen, “Antialiasing oscillators in subtractive synthesis,” <i>IEEE Signal Processing Magazine</i>, vol. 24, no. 2, pp. 116–125, 2007, <a href="https://doi.org/10.1109/MSP.2007.323276">doi:10.1109/MSP.2007.323276</a></span></li>
-  <li id="thy-r3"><span class="rf-for">歪みの処理のオーバーサンプリング</span><span class="rf-src">J. Pakarinen and D. T. Yeh, “A review of digital techniques for modeling vacuum-tube guitar amplifiers,” <i>Computer Music Journal</i>, vol. 33, no. 2, pp. 85–100, 2009, <a href="https://doi.org/10.1162/comj.2009.33.2.85">doi:10.1162/comj.2009.33.2.85</a></span></li>
-  <li id="thy-r4"><span class="rf-for">ブラックマン窓</span><span class="rf-src">F. J. Harris, “On the use of windows for harmonic analysis with the discrete Fourier transform,” <i>Proceedings of the IEEE</i>, vol. 66, no. 1, pp. 51–83, 1978, <a href="https://doi.org/10.1109/PROC.1978.10837">doi:10.1109/PROC.1978.10837</a></span></li>
-  <li id="thy-r5"><span class="rf-for">WaveShaperNode の oversample</span><span class="rf-src">W3C, “Web Audio API,” <a href="https://www.w3.org/TR/webaudio/#WaveShaperNode">https://www.w3.org/TR/webaudio/#WaveShaperNode</a></span></li>
-</ol>
+<Refs>
+  <Ref for="間引きと補間">R. E. Crochiere and L. R. Rabiner, “Interpolation and decimation of digital signals—A tutorial review,” <i>Proceedings of the IEEE</i>, vol. 69, no. 3, pp. 300–331, 1981, <a href="https://doi.org/10.1109/PROC.1981.11969">doi:10.1109/PROC.1981.11969</a></Ref>
+  <Ref for="単純に作った波形の折り返しとオーバーサンプリング">V. Välimäki and A. Huovilainen, “Antialiasing oscillators in subtractive synthesis,” <i>IEEE Signal Processing Magazine</i>, vol. 24, no. 2, pp. 116–125, 2007, <a href="https://doi.org/10.1109/MSP.2007.323276">doi:10.1109/MSP.2007.323276</a></Ref>
+  <Ref for="歪みの処理のオーバーサンプリング">J. Pakarinen and D. T. Yeh, “A review of digital techniques for modeling vacuum-tube guitar amplifiers,” <i>Computer Music Journal</i>, vol. 33, no. 2, pp. 85–100, 2009, <a href="https://doi.org/10.1162/comj.2009.33.2.85">doi:10.1162/comj.2009.33.2.85</a></Ref>
+  <Ref for="ブラックマン窓">F. J. Harris, “On the use of windows for harmonic analysis with the discrete Fourier transform,” <i>Proceedings of the IEEE</i>, vol. 66, no. 1, pp. 51–83, 1978, <a href="https://doi.org/10.1109/PROC.1978.10837">doi:10.1109/PROC.1978.10837</a></Ref>
+  <Ref for="WaveShaperNode の oversample">W3C, “Web Audio API,” <a href="https://www.w3.org/TR/webaudio/#WaveShaperNode">https://www.w3.org/TR/webaudio/#WaveShaperNode</a></Ref>
+</Refs>

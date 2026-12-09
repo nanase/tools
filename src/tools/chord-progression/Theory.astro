@@ -1,8 +1,11 @@
 ---
+import Cite from '@components/Cite.astro';
+import Ref from '@components/Ref.astro';
+import Refs from '@components/Refs.astro';
+
 // 動作原理と式
 const sub = (b: string, s: string) => `<msub>${b}<mrow>${s}</mrow></msub>`;
 const p = (s: string) => `<mo stretchy="false">(</mo>${s}<mo stretchy="false">)</mo>`;
-const rf = (...n: number[]) => n.map((k) => `<a class="rf" href="#thy-r${k}">[${k}]</a>`).join('');
 const yn = (s: string) => `<mi>y</mi><mo stretchy="false">[</mo>${s}<mo stretchy="false">]</mo>`;
 const ROWS: [string, string, string, string][] = [
   ['Ⅰ', 'Ⅳ・Ⅴ', 'Ⅵ', 'Ⅱ・Ⅲ'],
@@ -32,9 +35,9 @@ const ROWS: [string, string, string, string][] = [
   <dt><math><mi>pc</mi></math></dt><dd>格子の点の音名（C = 0）</dd>
 </dl>
 <ul class="tl">
-  <li>この格子はトネッツ（Tonnetz）と呼ばれ、ネオ・リーマン理論で和音のつながりを見る図として使われる<Fragment set:html={rf(1)} /></li>
+  <li>この格子はトネッツ（Tonnetz）と呼ばれ、ネオ・リーマン理論で和音のつながりを見る図として使われる<Cite n={1} /></li>
   <li>上向きの三角形は左下の点を根音とする長三和音、下向きの三角形は短三和音。辺を共有する隣の三角形とは 2 音が同じになる</li>
-  <li>長三和音の 3 つの隣は、根音と 5 度を残す同主短調の和音（P: C → Cm）、根音と 3 度を残す平行調の和音（R: C → Am）、3 度と 5 度を残す導音交換の和音（L: C → Em）<Fragment set:html={rf(1)} /></li>
+  <li>長三和音の 3 つの隣は、根音と 5 度を残す同主短調の和音（P: C → Cm）、根音と 3 度を残す平行調の和音（R: C → Am）、3 度と 5 度を残す導音交換の和音（L: C → Em）<Cite n={1} /></li>
   <li>描く範囲は横 8 列・5 段。どの長三和音・短三和音も 2 か所以上に出る</li>
   <li>7 の和音や sus などの種類は、長三和音の系統は上向き、短三和音と減三和音の系統は下向きの三角形に置く</li>
   <li>サンプルを読むときと種類の長短を変えたときは、同じ和音の三角形のうち前の和音に最も近いものに置く</li>
@@ -53,7 +56,7 @@ const ROWS: [string, string, string, string][] = [
   <tbody>{ROWS.map(([a, b, c, d]) => <tr><td>{a}</td><td>{b}</td><td>{c}</td><td>{d}</td></tr>)}</tbody>
 </table></div>
 <ul class="tl">
-  <li>根音の度数どうしの進み方を、和声の教科書の表（usually・sometimes・less often）から 3 段に分ける<Fragment set:html={rf(2)} /></li>
+  <li>根音の度数どうしの進み方を、和声の教科書の表（usually・sometimes・less often）から 3 段に分ける<Cite n={2} /></li>
   <li>長調と短調で同じ表を使う。♭・♯ の付いた根音は文字の度数で引く（♭Ⅶ は Ⅶ）</li>
   <li>属七の形（長 3 度と短 7 度を持つ）の和音から 5 度下への進行は定番。Ⅴ 以外の属七（セカンダリードミナント）がほかへ進むときは、ときどきまでに下げる</li>
   <li>調の外の和音が前か後ろにあれば 1 段下げる</li>
@@ -68,7 +71,7 @@ const ROWS: [string, string, string, string][] = [
   <li>くり返すときは最後の和音の次に最初の和音を続けて描く。最後から最初へ戻る所でも解決を調べる</li>
   <li>ドミナントからトニックへ進む所に「解決」の旗を立てる</li>
   <li>転調する所には新しい調の札を立てる。くり返して頭へ戻る所も、曲の終わりと頭で調が違えば札を立てる</li>
-  <li>完全終止: Ⅴ（Ⅴ7）→ Ⅰ。変格終止: Ⅳ → Ⅰ。偽終止: Ⅴ → Ⅵm（短調では Ⅴ → Ⅵ）<Fragment set:html={rf(2)} /></li>
+  <li>完全終止: Ⅴ（Ⅴ7）→ Ⅰ。変格終止: Ⅳ → Ⅰ。偽終止: Ⅴ → Ⅵm（短調では Ⅴ → Ⅵ）<Cite n={2} /></li>
   <li>名前のある進行は、度数と長短の並びが同じ所を前から探し、トロッコがその中にいる間はレールの見出しの横に名前を出す。短調は平行長調の度数に直して比べる（Ⅰm → Ⅵm）</li>
 </ul>
 
@@ -89,9 +92,9 @@ const ROWS: [string, string, string, string][] = [
 
 <h3>MIDI ファイルのコード</h3>
 <ul class="tl">
-  <li>調は小節ごとに推す。前 3 小節から後ろ 4 小節までの音名の量（鳴る長さ × ベロシティ）を、長調・短調 24 個の調の表と相関で比べる<Fragment set:html={rf(7)} /></li>
+  <li>調は小節ごとに推す。前 3 小節から後ろ 4 小節までの音名の量（鳴る長さ × ベロシティ）を、長調・短調 24 個の調の表と相関で比べる<Cite n={7} /></li>
   <li>和音は 1 小節を半分に分けた区間ごとに推す。3 拍子などの奇数拍の小節は 1 小節で 1 区間</li>
-  <li>区間の点は鳴っている音名の量のうち和音の型の音が占める割合<Fragment set:html={rf(8)} />。型の音がほとんど鳴っていなければ減点し、根音がいちばん低い音なら加点、調の中の和音なら少し加点する</li>
+  <li>区間の点は鳴っている音名の量のうち和音の型の音が占める割合<Cite n={8} />。型の音がほとんど鳴っていなければ減点し、根音がいちばん低い音なら加点、調の中の和音なら少し加点する</li>
   <li>型は長三和音・短三和音・7・m7・M7・dim・m7(♭5)・sus4・dim7・aug の 10 個</li>
   <li>調も和音も変わるたびに罰点を引き、曲全体で点の和が最も大きい並びを選ぶ（ビタビのアルゴリズム）。音のない区間は前の和音を伸ばす</li>
   <li>打楽器（チャンネル 10）は解析に使わない</li>
@@ -114,9 +117,9 @@ const ROWS: [string, string, string, string][] = [
 <ul class="tl">
   <li>アコースティックギターとクラシックギター: <a href="../guitar/">ギター</a>のページの物理モデル（弦の固有振動と胴の響き）で鳴らす。スチール弦はドレッドノートの胴とピック、ナイロン弦はクラシックの胴と指</li>
   <li>和音の音は標準の調弦の弦とフレットに割り当てる。低い音ほど低い弦に置き、押さえる幅が狭い押さえ方を選ぶ。和音の終わりで指を離す</li>
-  <li>ハープ: 上の式の撥弦の合成<Fragment set:html={rf(3)} />。遅延線の中の 3 点の低域通過で遅れが 1 サンプル増えるので、再生の速さで高さを合わせる<Fragment set:html={rf(4)} /></li>
+  <li>ハープ: 上の式の撥弦の合成<Cite n={3} />。遅延線の中の 3 点の低域通過で遅れが 1 サンプル増えるので、再生の速さで高さを合わせる<Cite n={4} /></li>
   <li>ハープの弾き始めの形は指で弦の 30 % の所を引いた、角を少し丸めた三角形に指の雑音を足したもの。響板の山（250 Hz・900 Hz）を通す。1 周ごとの減衰は C4 で約 3 s に 60 dB 下がる値にし、高い倍音から先に消える</li>
-  <li>エレピ: 同じ周波数の 2 つの正弦波の周波数変調<Fragment set:html={rf(5)} />。打った直後ほど倍音が多い</li>
+  <li>エレピ: 同じ周波数の 2 つの正弦波の周波数変調<Cite n={5} />。打った直後ほど倍音が多い</li>
   <li>ピアノ: 早く消える明るい成分と、遅く消える柔らかい成分を重ね、少しずらした 2 本でうなりを作る</li>
   <li>オルガン: 1〜4 倍の正弦波の和</li>
   <li>ストリングス: 少しずつずらした 3 本ののこぎり波に、遅れて掛かるビブラートと胴の響きの山（300 Hz・1 kHz・2.8 kHz）</li>
@@ -127,7 +130,7 @@ const ROWS: [string, string, string, string][] = [
   <li>コーラス: 少しずつずらした 3 本ののこぎり波を、母音「あ」の 2 つの山（700 Hz・1150 Hz）に通し、ゆっくり立ち上げて 4.8 Hz のビブラートを掛ける</li>
   <li>タム: 220 Hz・160 Hz・115 Hz から 6 割へ下がる正弦波と短い当たりの雑音。クラッシュシンバル: 4.5 kHz の高域通過の雑音を 1.6 s で減らす</li>
   <li>メトロノーム: 短い雑音を帯域通過に通した当たりと、すぐ消える正弦波</li>
-  <li>残響: サイト共通の遅延線の網<Fragment set:html={rf(6)} />で部屋の響きを作り、すべての音に畳み込む。聴く位置は 3 m。既定は残響なし</li>
+  <li>残響: サイト共通の遅延線の網<Cite n={6} />で部屋の響きを作り、すべての音に畳み込む。聴く位置は 3 m。既定は残響なし</li>
   <li>音色ごとの大きさは、同じ和音を鳴らしたときの実効値がそろうように合わせる</li>
 </ul>
 
@@ -145,13 +148,13 @@ const ROWS: [string, string, string, string][] = [
 </ul>
 
 <h3>出典</h3>
-<ol class="refs">
-  <li id="thy-r1"><span class="rf-for">トネッツと P・L・R の変換</span><span class="rf-src">R. Cohn, “Introduction to neo-Riemannian theory: a survey and a historical perspective,” <i>Journal of Music Theory</i>, vol. 42, no. 2, pp. 167–180, 1998, <a href="https://doi.org/10.2307/843871">doi:10.2307/843871</a></span></li>
-  <li id="thy-r2"><span class="rf-for">根音の進み方の表（Table of Usual Root Progressions）と終止</span><span class="rf-src">W. Piston, <i>Harmony</i>, 5th ed., revised and expanded by M. DeVoto, W. W. Norton, 1987</span></li>
-  <li id="thy-r3"><span class="rf-for">撥弦の合成</span><span class="rf-src">K. Karplus, A. Strong, “Digital synthesis of plucked-string and drum timbres,” <i>Computer Music Journal</i>, vol. 7, no. 2, pp. 43–55, 1983, <a href="https://doi.org/10.2307/3680062">doi:10.2307/3680062</a></span></li>
-  <li id="thy-r4"><span class="rf-for">撥弦の合成の高さの合わせ方</span><span class="rf-src">D. A. Jaffe, J. O. Smith, “Extensions of the Karplus-Strong plucked-string algorithm,” <i>Computer Music Journal</i>, vol. 7, no. 2, pp. 56–69, 1983, <a href="https://doi.org/10.2307/3680063">doi:10.2307/3680063</a></span></li>
-  <li id="thy-r5"><span class="rf-for">周波数変調による音の合成</span><span class="rf-src">J. M. Chowning, “The synthesis of complex audio spectra by means of frequency modulation,” <i>J. Audio Eng. Soc.</i>, vol. 21, no. 7, pp. 526–534, 1973</span></li>
-  <li id="thy-r6"><span class="rf-for">遅延線の網による残響</span><span class="rf-src">J.-M. Jot, A. Chaigne, “Digital delay networks for designing artificial reverberators,” <i>90th AES Convention</i>, preprint 3030, 1991</span></li>
-  <li id="thy-r7"><span class="rf-for">調の表と相関による調の推定</span><span class="rf-src">C. L. Krumhansl, E. J. Kessler, “Tracing the dynamic changes in perceived tonal organization in a spatial representation of musical keys,” <i>Psychological Review</i>, vol. 89, no. 4, pp. 334–368, 1982, <a href="https://doi.org/10.1037/0033-295X.89.4.334">doi:10.1037/0033-295X.89.4.334</a></span></li>
-  <li id="thy-r8"><span class="rf-for">和音の型との照合による和声の解析</span><span class="rf-src">B. Pardo, W. P. Birmingham, “Algorithms for chordal analysis,” <i>Computer Music Journal</i>, vol. 26, no. 2, pp. 27–49, 2002, <a href="https://doi.org/10.1162/014892602760137167">doi:10.1162/014892602760137167</a></span></li>
-</ol>
+<Refs>
+  <Ref for="トネッツと P・L・R の変換">R. Cohn, “Introduction to neo-Riemannian theory: a survey and a historical perspective,” <i>Journal of Music Theory</i>, vol. 42, no. 2, pp. 167–180, 1998, <a href="https://doi.org/10.2307/843871">doi:10.2307/843871</a></Ref>
+  <Ref for="根音の進み方の表（Table of Usual Root Progressions）と終止">W. Piston, <i>Harmony</i>, 5th ed., revised and expanded by M. DeVoto, W. W. Norton, 1987</Ref>
+  <Ref for="撥弦の合成">K. Karplus, A. Strong, “Digital synthesis of plucked-string and drum timbres,” <i>Computer Music Journal</i>, vol. 7, no. 2, pp. 43–55, 1983, <a href="https://doi.org/10.2307/3680062">doi:10.2307/3680062</a></Ref>
+  <Ref for="撥弦の合成の高さの合わせ方">D. A. Jaffe, J. O. Smith, “Extensions of the Karplus-Strong plucked-string algorithm,” <i>Computer Music Journal</i>, vol. 7, no. 2, pp. 56–69, 1983, <a href="https://doi.org/10.2307/3680063">doi:10.2307/3680063</a></Ref>
+  <Ref for="周波数変調による音の合成">J. M. Chowning, “The synthesis of complex audio spectra by means of frequency modulation,” <i>J. Audio Eng. Soc.</i>, vol. 21, no. 7, pp. 526–534, 1973</Ref>
+  <Ref for="遅延線の網による残響">J.-M. Jot, A. Chaigne, “Digital delay networks for designing artificial reverberators,” <i>90th AES Convention</i>, preprint 3030, 1991</Ref>
+  <Ref for="調の表と相関による調の推定">C. L. Krumhansl, E. J. Kessler, “Tracing the dynamic changes in perceived tonal organization in a spatial representation of musical keys,” <i>Psychological Review</i>, vol. 89, no. 4, pp. 334–368, 1982, <a href="https://doi.org/10.1037/0033-295X.89.4.334">doi:10.1037/0033-295X.89.4.334</a></Ref>
+  <Ref for="和音の型との照合による和声の解析">B. Pardo, W. P. Birmingham, “Algorithms for chordal analysis,” <i>Computer Music Journal</i>, vol. 26, no. 2, pp. 27–49, 2002, <a href="https://doi.org/10.1162/014892602760137167">doi:10.1162/014892602760137167</a></Ref>
+</Refs>

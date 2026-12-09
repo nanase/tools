@@ -1,6 +1,9 @@
 ---
+import Cite from '@components/Cite.astro';
+import Refs from '@components/Refs.astro';
 // 動作原理と式
 import { comma } from '@lib/num/format';
+import { cite } from '@lib/page/cite';
 import { bigO } from '@lib/ui/big-o';
 import { FAMILIES, METHODS } from './methods';
 
@@ -174,40 +177,40 @@ const R: Record<string, Ref> = {
 const order: string[] = ['hubert'];
 for (const m of METHODS) for (const k of m.refs) if (!order.includes(k)) order.push(k);
 const num = (k: string) => order.indexOf(k) + 1;
-const Rf = (k: string) => `<a class="rf" href="#thy-r${num(k)}">[${num(k)}]</a>`;
+const Rf = (k: string) => cite(num(k));
 ---
 <h3>正解との一致度</h3>
-<p>2 点の組ごとに「同じクラスタか」を正解と比べる調整ランド指数です<Fragment set:html={Rf('hubert')} />。偶然の一致を引くので、完全に一致すれば 1、でたらめなら 0 付近になります。クラスタの番号の付け方にはよりません。</p>
+<p>2 点の組ごとに「同じクラスタか」を正解と比べる調整ランド指数です<Cite n={num('hubert')} />。偶然の一致を引くので、完全に一致すれば 1、でたらめなら 0 付近になります。クラスタの番号の付け方にはよりません。</p>
 <div class="eqs"><math display="block"><mrow><mi>ARI</mi><mo>=</mo><mfrac><mrow><msub><mo>∑</mo><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>(</mo><mfrac linethickness="0"><msub><mi>n</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mn>2</mn></mfrac><mo>)</mo><mo>−</mo><mi>E</mi></mrow><mrow><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>(</mo><msub><mo>∑</mo><mi>i</mi></msub><mo>(</mo><mfrac linethickness="0"><msub><mi>a</mi><mi>i</mi></msub><mn>2</mn></mfrac><mo>)</mo><mo>+</mo><msub><mo>∑</mo><mi>j</mi></msub><mo>(</mo><mfrac linethickness="0"><msub><mi>b</mi><mi>j</mi></msub><mn>2</mn></mfrac><mo>)</mo><mo>)</mo><mo>−</mo><mi>E</mi></mrow></mfrac><mo>,</mo><mspace width="1em"/><mi>E</mi><mo>=</mo><mfrac><mrow><msub><mo>∑</mo><mi>i</mi></msub><mo>(</mo><mfrac linethickness="0"><msub><mi>a</mi><mi>i</mi></msub><mn>2</mn></mfrac><mo>)</mo><msub><mo>∑</mo><mi>j</mi></msub><mo>(</mo><mfrac linethickness="0"><msub><mi>b</mi><mi>j</mi></msub><mn>2</mn></mfrac><mo>)</mo></mrow><mrow><mo>(</mo><mfrac linethickness="0"><mi>n</mi><mn>2</mn></mfrac><mo>)</mo></mrow></mfrac></mrow></math></div>
 <p><math><msub><mi>n</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></math> は正解 <math><mi>i</mi></math> で結果 <math><mi>j</mi></math> の点の数、<math><msub><mi>a</mi><mi>i</mi></msub></math> と <math><msub><mi>b</mi><mi>j</mi></msub></math> はその行と列の和です。</p>
 
 <h3>代表点ベース</h3>
-<p>k-means は点と重心の距離の 2 乗の和を減らします<Fragment set:html={Rf('lloyd')} />。割り当てと重心の移動のどちらでも和は増えないので必ず止まりますが、最小とは限りません。</p>
+<p>k-means は点と重心の距離の 2 乗の和を減らします<Cite n={num('lloyd')} />。割り当てと重心の移動のどちらでも和は増えないので必ず止まりますが、最小とは限りません。</p>
 <div class="eqs"><math display="block"><mrow><mi>J</mi><mo>=</mo><munderover><mo>∑</mo><mrow><mi>c</mi><mo>=</mo><mn>1</mn></mrow><mi>k</mi></munderover><munder><mo>∑</mo><mrow><mi>x</mi><mo>∈</mo><msub><mi>C</mi><mi>c</mi></msub></mrow></munder><msup><mrow><mo>‖</mo><mi>x</mi><mo>−</mo><msub><mi>μ</mi><mi>c</mi></msub><mo>‖</mo></mrow><mn>2</mn></msup></mrow></math></div>
 <p>塊が丸くて大きさのそろったデータに向きます。三日月や同心円では、形によらず平面を直線で分けてしまいます。</p>
 
 <h3>階層</h3>
-<p>凝集型は、結合した後の距離を Lance-Williams の更新式で求めます<Fragment set:html={Rf('lance')} />。結合法はクラスタどうしの距離の定義の違いです。</p>
+<p>凝集型は、結合した後の距離を Lance-Williams の更新式で求めます<Cite n={num('lance')} />。結合法はクラスタどうしの距離の定義の違いです。</p>
 <ul class="tl">
   <li><b>最短距離法</b>: 最も近い 2 点の距離。細長くつながった形を拾うが、外れ値の橋で 1 つにつながりやすい</li>
   <li><b>最長距離法</b>: 最も遠い 2 点の距離。大きさのそろった丸いクラスタになりやすい</li>
   <li><b>群平均法</b>: 全ての組の距離の平均</li>
-  <li><b>ウォード法</b>: 結合で増える誤差平方和<Fragment set:html={Rf('ward')} /></li>
+  <li><b>ウォード法</b>: 結合で増える誤差平方和<Cite n={num('ward')} /></li>
 </ul>
 <p>樹形図の高さは結合したときの距離です。ウォード法は誤差平方和の増加の平方根を高さにしています。</p>
 
 <h3>密度ベース</h3>
-<p>DBSCAN は半径 <math><mi>ε</mi></math> の円の中に最小点数以上の点がある点をコア点とし、コア点の円でつながる点を 1 つのクラスタにします<Fragment set:html={Rf('ester')} />。形によらず分けられますが、密度の違うクラスタを 1 つの半径で扱えません。OPTICS と HDBSCAN は半径をいくつも見るので、この弱点を減らせます。</p>
-<p>Mean Shift はガウス関数で重み付けした平均へ点を動かす反復で、密度の勾配を登ります<Fragment set:html={Rf('comaniciu')} />。</p>
+<p>DBSCAN は半径 <math><mi>ε</mi></math> の円の中に最小点数以上の点がある点をコア点とし、コア点の円でつながる点を 1 つのクラスタにします<Cite n={num('ester')} />。形によらず分けられますが、密度の違うクラスタを 1 つの半径で扱えません。OPTICS と HDBSCAN は半径をいくつも見るので、この弱点を減らせます。</p>
+<p>Mean Shift はガウス関数で重み付けした平均へ点を動かす反復で、密度の勾配を登ります<Cite n={num('comaniciu')} />。</p>
 <div class="eqs"><math display="block"><mrow><msup><mi>x</mi><mo>′</mo></msup><mo>=</mo><mfrac><mrow><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>x</mi><mi>i</mi></msub><mi>exp</mi><mo stretchy="false">(</mo><mo>−</mo><msup><mrow><mo>‖</mo><mi>x</mi><mo>−</mo><msub><mi>x</mi><mi>i</mi></msub><mo>‖</mo></mrow><mn>2</mn></msup><mo>/</mo><mn>2</mn><msup><mi>h</mi><mn>2</mn></msup><mo stretchy="false">)</mo></mrow><mrow><msub><mo>∑</mo><mi>i</mi></msub><mi>exp</mi><mo stretchy="false">(</mo><mo>−</mo><msup><mrow><mo>‖</mo><mi>x</mi><mo>−</mo><msub><mi>x</mi><mi>i</mi></msub><mo>‖</mo></mrow><mn>2</mn></msup><mo>/</mo><mn>2</mn><msup><mi>h</mi><mn>2</mn></msup><mo stretchy="false">)</mo></mrow></mfrac></mrow></math></div>
 
 <h3>分布ベース</h3>
-<p>混合ガウス分布は、点が <math><mi>k</mi></math> 個のガウス分布のどれかから生まれたと考えます。EM 法で所属確率と分布の更新を交互に行い、対数尤度を増やします<Fragment set:html={Rf('dempster')} />。楕円は 1σ と 2σ の等確率線です。</p>
+<p>混合ガウス分布は、点が <math><mi>k</mi></math> 個のガウス分布のどれかから生まれたと考えます。EM 法で所属確率と分布の更新を交互に行い、対数尤度を増やします<Cite n={num('dempster')} />。楕円は 1σ と 2σ の等確率線です。</p>
 <div class="eqs"><math display="block"><mrow><msub><mi>r</mi><mrow><mi>i</mi><mi>c</mi></mrow></msub><mo>=</mo><mfrac><mrow><msub><mi>π</mi><mi>c</mi></msub><mi>𝒩</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>μ</mi><mi>c</mi></msub><mo>,</mo><msub><mi>Σ</mi><mi>c</mi></msub><mo stretchy="false">)</mo></mrow><mrow><msub><mo>∑</mo><mi>q</mi></msub><msub><mi>π</mi><mi>q</mi></msub><mi>𝒩</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>μ</mi><mi>q</mi></msub><mo>,</mo><msub><mi>Σ</mi><mi>q</mi></msub><mo stretchy="false">)</mo></mrow></mfrac></mrow></math></div>
-<p>変分ベイズは混合比に事前分布を置くので、要らない成分の重みが 0 へ近づき、クラスタ数が決まります<Fragment set:html={Rf('bishop')} />。</p>
+<p>変分ベイズは混合比に事前分布を置くので、要らない成分の重みが 0 へ近づき、クラスタ数が決まります<Cite n={num('bishop')} />。</p>
 
 <h3>グラフベース</h3>
-<p>スペクトラルは近傍グラフの正規化した隣接行列の固有ベクトルを新しい座標にします<Fragment set:html={Rf('ng') + Rf('luxburg')} />。つながりの弱い所で分けるので、三日月や同心円も分けられます。図の座標は第 2 と第 3 の固有ベクトルで、k-means は第 1 から第 k までを行ごとに正規化した座標で行います。</p>
+<p>スペクトラルは近傍グラフの正規化した隣接行列の固有ベクトルを新しい座標にします<Cite n={[num('ng'), num('luxburg')]} />。つながりの弱い所で分けるので、三日月や同心円も分けられます。図の座標は第 2 と第 3 の固有ベクトルで、k-means は第 1 から第 k までを行ごとに正規化した座標で行います。</p>
 <div class="eqs"><math display="block"><mrow><mi>A</mi><mo>=</mo><msup><mi>D</mi><mrow><mo>−</mo><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msup><mi>W</mi><msup><mi>D</mi><mrow><mo>−</mo><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msup></mrow></math></div>
 <p>最小全域木の切断は最短距離法と同じ分け方になります。長い辺の切り方が同じだからです。</p>
 
@@ -233,17 +236,7 @@ const Rf = (k: string) => `<a class="rf" href="#thy-r${num(k)}">[${num(k)}]</a>`
 </table></div>
 
 <h3>出典</h3>
-<ol class="refs">
-  {order.map((k, i) => {
-    const r = R[k];
-    return (
-      <li id={`thy-r${i + 1}`}>
-        <span class="rf-for">{r.for}</span>
-        <span class="rf-src">{r.url ? <a href={r.url} target="_blank" rel="noopener">{r.src}</a> : r.src}</span>
-      </li>
-    );
-  })}
-</ol>
+<Refs items={order.map((k) => R[k])} />
 
 <h3>このツールで決めたこと</h3>
 <ul class="tl">

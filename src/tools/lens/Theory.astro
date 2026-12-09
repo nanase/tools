@@ -1,12 +1,14 @@
 ---
+import Cite from '@components/Cite.astro';
+import Ref from '@components/Ref.astro';
+import Refs from '@components/Refs.astro';
+
 // 動作原理と式
-/* 本文の出典番号 */
-const rf = (...ns: number[]) => ns.map((n) => `<a class="rf" href="#thy-r${n}">[${n}]</a>`).join('');
 /* 天体の明るさ: 幾何アルベド ÷ 太陽からの距離（au）の 2 乗 */
 const alb = (a: string, r: string) => `<math><mn>${a}</mn><mo>÷</mo><msup><mn>${r}</mn><mn>2</mn></msup></math>`;
 ---
 <h3>光線追跡</h3>
-<p>映像はセンサの各画素から光線をレンズに通して 3D の被写体に当て、当たった所の明るさを足し合わせて作ります<Fragment set:html={rf(1)} />。</p>
+<p>映像はセンサの各画素から光線をレンズに通して 3D の被写体に当て、当たった所の明るさを足し合わせて作ります<Cite n={1} />。</p>
 <ol class="flow" aria-label="映像を作る光線の流れ">
   <li><b>センサの画素</b><span>各画素の点から光線を出す</span></li>
   <li><b>射出瞳の面</b><span>多数の点へ向ける</span></li>
@@ -16,7 +18,7 @@ const alb = (a: string, r: string) => `<math><mn>${a}</mn><mo>÷</mo><msup><mn>$
 </ol>
 <p>射出瞳は絞りを後ろのレンズ越しに見た像です。</p>
 <h4>各面での計算</h4>
-<p>各面では球面との交点を求め、交点でスネルの法則に従って屈折させます<Fragment set:html={rf(2)} />。有効径の外や絞りの羽根の外に当たった光線は捨てます（けられ）。</p>
+<p>各面では球面との交点を求め、交点でスネルの法則に従って屈折させます<Cite n={2} />。有効径の外や絞りの羽根の外に当たった光線は捨てます（けられ）。</p>
 <dl class="syms">
   <dt><math><mi>z</mi></math></dt><dd>面の頂点の位置</dd>
   <dt><math><mi>c</mi><mo>=</mo><mn>1</mn><mo>/</mo><mi>R</mi></math></dt><dd>面の曲率</dd>
@@ -40,7 +42,7 @@ const alb = (a: string, r: string) => `<math><mn>${a}</mn><mo>÷</mo><msup><mn>$
 <h3>ガラスの分散と色</h3>
 <p>ガラスの屈折率は波長 <math><mi>λ</mi></math> で変わります。硝材によって、次のように求めます。</p>
 <ul class="tl">
-  <li><b>カタログの硝材</b>: SCHOTT の Sellmeier の分散式の係数で求める<Fragment set:html={rf(3)} /></li>
+  <li><b>カタログの硝材</b>: SCHOTT の Sellmeier の分散式の係数で求める<Cite n={3} /></li>
   <li><b>出典が屈折率 <math><msub><mi>n</mi><mi mathvariant="normal">d</mi></msub></math> とアッベ数 <math><msub><mi>ν</mi><mi mathvariant="normal">d</mi></msub></math> だけを示す硝材</b>: 値の近いカタログの硝材 <math><msub><mi>n</mi><mtext>ref</mtext></msub></math> の分散の形を借り、<math><msub><mi>n</mi><mi mathvariant="normal">d</mi></msub></math> と <math><msub><mi>ν</mi><mi mathvariant="normal">d</mi></msub></math> を合わせた模型の硝材にする</li>
 </ul>
 <div class="eqs">
@@ -54,7 +56,7 @@ const alb = (a: string, r: string) => `<math><mn>${a}</mn><mo>÷</mo><msup><mn>$
 <p>画素の明るさ、つまり照度 <math><mi>E</mi></math> は、光線が来る向きの立体角について放射輝度 <math><mi>L</mi></math> を積分したものです。</p>
 <ul class="tl">
   <li>射出瞳の面に一様に点を置くと、立体角の重みは <math><msup><mi>cos</mi><mn>3</mn></msup><mi>θ</mi><mo>/</mo><msup><mi>d</mi><mn>2</mn></msup></math> になる。<math><mi>d</mi></math> はセンサから射出瞳の面までの距離</li>
-  <li>受ける面の傾きを掛けると、<math><msup><mi>cos</mi><mn>4</mn></msup><mi>θ</mi></math> の重みで足すことになる（コサイン 4 乗則）<Fragment set:html={rf(1, 4)} /></li>
+  <li>受ける面の傾きを掛けると、<math><msup><mi>cos</mi><mn>4</mn></msup><mi>θ</mi></math> の重みで足すことになる（コサイン 4 乗則）<Cite n={[1, 4]} /></li>
 </ul>
 <div class="eqs">
   <math display="block"><mi>E</mi><mo>=</mo><mo>∫</mo><mi>L</mi><mi>cos</mi><mo>⁡</mo><mi>θ</mi><mspace width="0.17em"/><mi>d</mi><mi>ω</mi><mo>=</mo><mfrac><mn>1</mn><msup><mi>d</mi><mn>2</mn></msup></mfrac><mo>∫</mo><mi>L</mi><msup><mi>cos</mi><mn>4</mn></msup><mi>θ</mi><mspace width="0.17em"/><mi>d</mi><mi>A</mi></math>
@@ -84,7 +86,7 @@ const alb = (a: string, r: string) => `<math><mn>${a}</mn><mo>÷</mo><msup><mn>$
   <math display="block"><mi>m</mi><mo>=</mo><mo>−</mo><mfrac><msub><mi>s</mi><mi mathvariant="normal">i</mi></msub><msub><mi>s</mi><mi mathvariant="normal">o</mi></msub></mfrac></math>
 </div>
 <h4>F 値と絞り</h4>
-<p>F 値は無限遠のときの入射瞳の径 <math><mi>D</mi></math> で決めます。近づくほど、実際の明るさを表す実効 F 値 <math><msub><mi>N</mi><mi mathvariant="normal">w</mi></msub></math> が暗くなります<Fragment set:html={rf(4)} />。<math><msub><mi>N</mi><mi mathvariant="normal">w</mi></msub></math> は軸上の周辺光線の像側の傾き <math><msup><mi>u</mi><mo>′</mo></msup></math> から求めます。</p>
+<p>F 値は無限遠のときの入射瞳の径 <math><mi>D</mi></math> で決めます。近づくほど、実際の明るさを表す実効 F 値 <math><msub><mi>N</mi><mi mathvariant="normal">w</mi></msub></math> が暗くなります<Cite n={4} />。<math><msub><mi>N</mi><mi mathvariant="normal">w</mi></msub></math> は軸上の周辺光線の像側の傾き <math><msup><mi>u</mi><mo>′</mo></msup></math> から求めます。</p>
 <p>絞り羽根 <math><mi>n</mi></math> 枚の正多角形は、円と面積が等しくなるように外接円の半径 <math><msub><mi>R</mi><mi>n</mi></msub></math> にします。開放では、羽根が引っ込んで円になるとしています。</p>
 <div class="eqs">
   <math display="block"><mi>N</mi><mo>=</mo><mfrac><mi>f</mi><mi>D</mi></mfrac></math>
@@ -100,15 +102,15 @@ const alb = (a: string, r: string) => `<math><mn>${a}</mn><mo>÷</mo><msup><mn>$
 <p>枠の点に写る物体が被写界深度に入っていると、枠を緑にします。</p>
 
 <h3>被写界深度</h3>
-<p>センサの位置をそのままにして物体の面を前後に動かしたとき、点の像のボケの径 <math><mi>b</mi></math> が許容錯乱円 <math><mi>c</mi></math> に収まる範囲です。近軸の結像で求めます<Fragment set:html={rf(4)} />。</p>
+<p>センサの位置をそのままにして物体の面を前後に動かしたとき、点の像のボケの径 <math><mi>b</mi></math> が許容錯乱円 <math><mi>c</mi></math> に収まる範囲です。近軸の結像で求めます<Cite n={4} />。</p>
 <p><math><mi>b</mi></math> は射出瞳の径を像の位置 <math><msup><mi>z</mi><mo>′</mo></msup></math> からセンサ <math><msub><mi>z</mi><mi mathvariant="normal">s</mi></msub></math> までの距離の比で縮めたものです。瞳の倍率を含むので、近い距離や非対称な形のレンズでも使えます。</p>
 <div class="eqs">
   <math display="block"><mi>b</mi><mo>=</mo><mn>2</mn><msup><mi>r</mi><mo>′</mo></msup><mfrac><mrow><mo stretchy="false">|</mo><msub><mi>z</mi><mi mathvariant="normal">s</mi></msub><mo>−</mo><msup><mi>z</mi><mo>′</mo></msup><mo stretchy="false">|</mo></mrow><mrow><mo stretchy="false">|</mo><msup><mi>z</mi><mo>′</mo></msup><mo>−</mo><msub><mi>z</mi><mtext>XP</mtext></msub><mo stretchy="false">|</mo></mrow></mfrac><mo>≤</mo><mi>c</mi></math>
 </div>
-<p>過焦点距離は無限遠のボケがちょうど <math><mi>c</mi></math> になる撮影距離です<Fragment set:html={rf(4)} />。</p>
+<p>過焦点距離は無限遠のボケがちょうど <math><mi>c</mi></math> になる撮影距離です<Cite n={4} />。</p>
 
 <h3>収差の係数</h3>
-<p>2 本の近軸光線を各面で追跡し、Welford の式でザイデルの和を求めます<Fragment set:html={rf(5)} />。</p>
+<p>2 本の近軸光線を各面で追跡し、Welford の式でザイデルの和を求めます<Cite n={5} />。</p>
 <ul class="tl">
   <li><b>周辺光線</b>: 軸上の物点から入射瞳の縁へ。高さ <math><mi>y</mi></math>・傾き <math><mi>u</mi></math></li>
   <li><b>主光線</b>: センサの隅に写る物点から入射瞳の中心へ。高さ <math><mover><mi>y</mi><mo>¯</mo></mover></math>・傾き <math><mover><mi>u</mi><mo>¯</mo></mover></math></li>
@@ -140,7 +142,7 @@ const alb = (a: string, r: string) => `<math><mn>${a}</mn><mo>÷</mo><msup><mn>$
 <p>係数は 3 次の近似なので、広い画角や明るい F 値では図の実光線の曲線とずれます。</p>
 
 <h3>回折</h3>
-<p>幾何光学の追跡には回折が入りません。そこで、像の点をエアリー円盤に近いガウス分布でずらして近似的に足しています<Fragment set:html={rf(6)} />。エアリー円盤の第 1 暗環の径は <math><mn>2.44</mn><mi>λ</mi><msub><mi>N</mi><mi mathvariant="normal">w</mi></msub></math> です。絞り込むほど細部が甘くなるのはこのためです。</p>
+<p>幾何光学の追跡には回折が入りません。そこで、像の点をエアリー円盤に近いガウス分布でずらして近似的に足しています<Cite n={6} />。エアリー円盤の第 1 暗環の径は <math><mn>2.44</mn><mi>λ</mi><msub><mi>N</mi><mi mathvariant="normal">w</mi></msub></math> です。絞り込むほど細部が甘くなるのはこのためです。</p>
 <div class="eqs">
   <math display="block"><msub><mi>d</mi><mtext>Airy</mtext></msub><mo>=</mo><mn>2.44</mn><mi>λ</mi><msub><mi>N</mi><mi mathvariant="normal">w</mi></msub></math>
   <math display="block"><mi>σ</mi><mo>≈</mo><mn>0.42</mn><mi>λ</mi><msub><mi>N</mi><mi mathvariant="normal">w</mi></msub></math>
@@ -156,7 +158,7 @@ const alb = (a: string, r: string) => `<math><mn>${a}</mn><mo>÷</mo><msup><mn>$
 <h3>断面図の光</h3>
 <p>断面図の光線は可視光の 400〜700 nm を 20 nm ごとに分けた 16 の波長で追跡し、光として描きます。図の背景は配色によらず黒です。</p>
 <ul class="tl">
-  <li><b>色</b>: 波長ごとの色は CIE 1931 の等色関数（多峰のガウス関数による近似<Fragment set:html={rf(8)} />）から求めた sRGB の色</li><li>どの波長も同じ強さの光（等エネルギーの白）を足すと白になるようにそろえる</li><li>sRGB に収まらない単色の色は輝度を保って白へ寄せる</li>
+  <li><b>色</b>: 波長ごとの色は CIE 1931 の等色関数（多峰のガウス関数による近似<Cite n={8} />）から求めた sRGB の色</li><li>どの波長も同じ強さの光（等エネルギーの白）を足すと白になるようにそろえる</li><li>sRGB に収まらない単色の色は輝度を保って白へ寄せる</li>
   <li><b>明るさ</b>: 光束 1 つを、瞳を等しい間隔に分けた 41 本の光線で追跡し、隣り合う 2 本の間を光で埋める</li><li>2 本の間を通る光の量は一定（エネルギーの保存）なので、光線が集まる所ほど明るい</li><li>画素ごとに足し合わせ、露出 <math><mn>1</mn><mo>−</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>x</mi></mrow></msup></math> で表示する</li>
 </ul>
 <p>波長が重なる所は白く、分かれた所だけ色が見えます。拡大図の印は次の 7 本の輝線の位置です。</p>
@@ -193,7 +195,7 @@ const alb = (a: string, r: string) => `<math><mn>${a}</mn><mo>÷</mo><msup><mn>$
 <p>物体は一様な明るさと 1 つの向きからの光で照らされているとし、太陽と影は描きません。</p>
 
 <h3>空の天体</h3>
-<p>空には満月・金星・火星・木星とガリレオ衛星・環のある土星・天王星と ε 環を無限遠に置いています。見かけの大きさは赤道半径と地球からの距離で決めます<Fragment set:html={rf(7)} />。惑星は扁平率のぶん縦に縮めています。</p>
+<p>空には満月・金星・火星・木星とガリレオ衛星・環のある土星・天王星と ε 環を無限遠に置いています。見かけの大きさは赤道半径と地球からの距離で決めます<Cite n={7} />。惑星は扁平率のぶん縦に縮めています。</p>
 <p>地球からの距離は、月が平均の距離、外側の惑星が地球に最も近づくとき、金星が太陽から最も離れて見えるころ（最大離角）の値です。</p>
 <div class="tt-w">
   <table class="tt">
@@ -214,7 +216,7 @@ const alb = (a: string, r: string) => `<math><mn>${a}</mn><mo>÷</mo><msup><mn>$
   <li>置き場所は実際の空と関係ない。月を緑の柱の上に置き、惑星は互いに離して低い空に並べる</li>
   <li>焦点距離を 3000 mm にすると、木星と 4 つの衛星が画面に収まり、月ははみ出す</li>
   <li>どれも太陽を背にした衝のころの見え方として、影と満ち欠けは描かない。金星は実際には半月の形に見えるころ</li>
-  <li>衛星の明るさは本体との反射率の比にする<Fragment set:html={rf(7)} /></li>
+  <li>衛星の明るさは本体との反射率の比にする<Cite n={7} /></li>
   <li>土星の環は半径ごとの光学的厚さと色の表から、明るさと透け具合を単散乱の式で決める（土星のページと同じ）</li>
   <li>天王星の ε 環は実際どおり細く（幅 20〜96 km）暗い（反射率 0.018）ため、ほとんど写らない</li>
   <li>月・火星・木星・土星の模様は、全球の地図を球と回転楕円体に貼る。月は LRO の写真、火星は Viking の写真、木星と土星はハッブル宇宙望遠鏡の OPAL の地図</li>
@@ -228,7 +230,7 @@ const alb = (a: string, r: string) => `<math><mn>${a}</mn><mo>÷</mo><msup><mn>$
 
 <h3>時間帯と天体の明るさ</h3>
 <p>時間帯は昼・夕暮れ・夜から選べ、空の色と地上の明るさを変えます。</p>
-<p>天体の円盤の平均の明るさは幾何アルベドを太陽からの距離の 2 乗で割った値とします<Fragment set:html={rf(7)} />。地図を貼る天体は、地図の円盤の平均がこの値になる倍率を掛けます。昼は日光に照らされた地上の物体と同じ尺度です。夕暮れと夜は暗い景色に合わせて露出を上げたものとして、天体を地上の物体に比べて明るくしています。</p>
+<p>天体の円盤の平均の明るさは幾何アルベドを太陽からの距離の 2 乗で割った値とします<Cite n={7} />。地図を貼る天体は、地図の円盤の平均がこの値になる倍率を掛けます。昼は日光に照らされた地上の物体と同じ尺度です。夕暮れと夜は暗い景色に合わせて露出を上げたものとして、天体を地上の物体に比べて明るくしています。</p>
 <div class="tt-w">
   <table class="tt">
     <thead><tr><th scope="col">時間帯</th><th scope="col" class="num">地上の明るさ</th><th scope="col">天体の明るさ（地上の物体に比べて）</th></tr></thead>
@@ -275,13 +277,13 @@ const alb = (a: string, r: string) => `<math><mn>${a}</mn><mo>÷</mo><msup><mn>$
 
 <h3>出典</h3>
 <p>各レンズのデータの出典はレンズデータの枠に示しています。</p>
-<ol class="refs">
-  <li id="thy-r1"><span class="rf-for">レンズデータのとおりに光線を追跡して映像を作る方法、射出瞳での光線の置き方、照度の重み</span><span class="rf-src">C. Kolb, D. Mitchell and P. Hanrahan, “A Realistic Camera Model for Computer Graphics,” <i>Proc. SIGGRAPH ’95</i>, pp. 317–324, 1995</span></li>
-  <li id="thy-r2"><span class="rf-for">光線追跡の手順</span><span class="rf-src">G. H. Spencer and M. V. R. K. Murty, “General ray-tracing procedure,” <i>J. Opt. Soc. Am.</i>, vol. 52, no. 6, pp. 672–678, 1962</span></li>
-  <li id="thy-r3"><span class="rf-for">硝材の係数</span><span class="rf-src">SCHOTT Zemax catalog 2017-01-20b（refractiveindex.info のデータベースによる）</span></li>
-  <li id="thy-r4"><span class="rf-for">被写界深度・過焦点距離・実効 F 値・コサイン 4 乗則</span><span class="rf-src">S. F. Ray, <i>Applied Photographic Optics</i>, 3rd ed., Focal Press, 2002</span></li>
-  <li id="thy-r5"><span class="rf-for">ザイデルの和と波面収差の係数、色収差の和</span><span class="rf-src">W. T. Welford, <i>Aberrations of Optical Systems</i>, Adam Hilger, 1986, 8 章・10.5 節</span></li>
-  <li id="thy-r6"><span class="rf-for">エアリー円盤のガウス近似</span><span class="rf-src">B. Zhang, J. Zerubia and J.-C. Olivo-Marin, “Gaussian approximations of fluorescence microscope point-spread function models,” <i>Appl. Opt.</i>, vol. 46, no. 10, pp. 1819–1829, 2007</span></li>
-  <li id="thy-r7"><span class="rf-for">天体の半径・距離・扁平率・反射率、衛星の軌道、土星と天王星の環の半径・幅</span><span class="rf-src">NASA Space Science Data Coordinated Archive, <i>Planetary Fact Sheets</i>（Moon・Venus・Mars・Jupiter・Saturn・Uranus・Jovian Satellite・Saturnian Rings・Uranian Rings）</span></li>
-  <li id="thy-r8"><span class="rf-for">断面図の光の色（等色関数の近似）</span><span class="rf-src">C. Wyman, P.-P. Sloan and P. Shirley, “Simple Analytic Approximations to the CIE XYZ Color Matching Functions,” <i>J. Comput. Graph. Tech.</i>, vol. 2, no. 2, pp. 1–11, 2013</span></li>
-</ol>
+<Refs>
+  <Ref for="レンズデータのとおりに光線を追跡して映像を作る方法、射出瞳での光線の置き方、照度の重み">C. Kolb, D. Mitchell and P. Hanrahan, “A Realistic Camera Model for Computer Graphics,” <i>Proc. SIGGRAPH ’95</i>, pp. 317–324, 1995</Ref>
+  <Ref for="光線追跡の手順">G. H. Spencer and M. V. R. K. Murty, “General ray-tracing procedure,” <i>J. Opt. Soc. Am.</i>, vol. 52, no. 6, pp. 672–678, 1962</Ref>
+  <Ref for="硝材の係数">SCHOTT Zemax catalog 2017-01-20b（refractiveindex.info のデータベースによる）</Ref>
+  <Ref for="被写界深度・過焦点距離・実効 F 値・コサイン 4 乗則">S. F. Ray, <i>Applied Photographic Optics</i>, 3rd ed., Focal Press, 2002</Ref>
+  <Ref for="ザイデルの和と波面収差の係数、色収差の和">W. T. Welford, <i>Aberrations of Optical Systems</i>, Adam Hilger, 1986, 8 章・10.5 節</Ref>
+  <Ref for="エアリー円盤のガウス近似">B. Zhang, J. Zerubia and J.-C. Olivo-Marin, “Gaussian approximations of fluorescence microscope point-spread function models,” <i>Appl. Opt.</i>, vol. 46, no. 10, pp. 1819–1829, 2007</Ref>
+  <Ref for="天体の半径・距離・扁平率・反射率、衛星の軌道、土星と天王星の環の半径・幅">NASA Space Science Data Coordinated Archive, <i>Planetary Fact Sheets</i>（Moon・Venus・Mars・Jupiter・Saturn・Uranus・Jovian Satellite・Saturnian Rings・Uranian Rings）</Ref>
+  <Ref for="断面図の光の色（等色関数の近似）">C. Wyman, P.-P. Sloan and P. Shirley, “Simple Analytic Approximations to the CIE XYZ Color Matching Functions,” <i>J. Comput. Graph. Tech.</i>, vol. 2, no. 2, pp. 1–11, 2013</Ref>
+</Refs>

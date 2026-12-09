@@ -12,7 +12,7 @@
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
     "test": "bun scripts/node.ts vitest run",
-    "coverage": "bun scripts/node.ts vitest run --coverage --maxWorkers=50% --testTimeout=120000",
+    "coverage": "bun scripts/node.ts vitest run --project unit --coverage --maxWorkers=50% --testTimeout=120000",
     "dist-diff": "bun scripts/dist-diff.ts",
     "loudness": "bun scripts/loudness.ts",
     "audio-golden": "bun scripts/audio-golden.ts",

@@ -1,4 +1,7 @@
 ---
+import Cite from '@components/Cite.astro';
+import Ref from '@components/Ref.astro';
+import Refs from '@components/Refs.astro';
 // 動作原理と式。代入した式（#subst）は client.ts が入れる
 ---
 <h3>非安定動作のしくみ</h3>
@@ -15,7 +18,7 @@
 </dl>
 <p>充電の経路のほうが <math><msub><mi>R</mi><mn>1</mn></msub></math> のぶん長いので、デューティ比 <math><mi>D</mi></math> は常に 50 % を超えます。</p>
 <h3>式</h3>
-<p>式は LM555 のデータシートの非安定動作の項によります<a class="rf" href="#thy-r1">[1]</a>。</p>
+<p>式は LM555 のデータシートの非安定動作の項によります<Cite n={1} />。</p>
 <div class="eqs">
   <math display="block"><msub><mi>t</mi><mi mathvariant="normal">H</mi></msub><mo>=</mo><mi>ln</mi><mo>&#x2061;</mo><mn>2</mn><mo>&#x22C5;</mo><mrow><mo stretchy="false">(</mo><msub><mi>R</mi><mn>1</mn></msub><mo>+</mo><msub><mi>R</mi><mn>2</mn></msub><mo stretchy="false">)</mo></mrow><mo>&#x22C5;</mo><msub><mi>C</mi><mn>1</mn></msub></math>
   <math display="block"><msub><mi>t</mi><mi mathvariant="normal">L</mi></msub><mo>=</mo><mi>ln</mi><mo>&#x2061;</mo><mn>2</mn><mo>&#x22C5;</mo><msub><mi>R</mi><mn>2</mn></msub><mo>&#x22C5;</mo><msub><mi>C</mi><mn>1</mn></msub></math>
@@ -25,7 +28,7 @@
   <div class="subst" id="subst" role="group" aria-label="現在の値を代入した式"></div>
 </div>
 <h3>応用回路</h3>
-<p>回路の選択で切り替えます。どの回路も 555 の中は同じで、2・6 番ピンの電圧と <mn>1</mn><mo lspace="0" rspace="0">/</mo><mn>3</mn><mspace width="0.15em"/><msub><mi>V</mi><mi>CC</mi></msub>・<mn>2</mn><mo lspace="0" rspace="0">/</mo><mn>3</mn><mspace width="0.15em"/><msub><mi>V</mi><mi>CC</mi></msub> の比べ方だけが違います<a class="rf" href="#thy-r1">[1]</a>。</p>
+<p>回路の選択で切り替えます。どの回路も 555 の中は同じで、2・6 番ピンの電圧と <mn>1</mn><mo lspace="0" rspace="0">/</mo><mn>3</mn><mspace width="0.15em"/><msub><mi>V</mi><mi>CC</mi></msub>・<mn>2</mn><mo lspace="0" rspace="0">/</mo><mn>3</mn><mspace width="0.15em"/><msub><mi>V</mi><mi>CC</mi></msub> の比べ方だけが違います<Cite n={1} />。</p>
 <dl class="syms">
   <dt>ダイオード付き非安定</dt><dd>充電は D を通って <math><msub><mi>t</mi><mi mathvariant="normal">H</mi></msub><mo>=</mo><mi>ln</mi><mo>&#x2061;</mo><mn>2</mn><mo>&#x22C5;</mo><msub><mi>R</mi><mn>1</mn></msub><mo>&#x22C5;</mo><msub><mi>C</mi><mn>1</mn></msub></math>。デューティ比 50 % 未満も可</dd>
   <dt>デューティ比可変</dt><dd>VR のつまみで充電側と放電側の抵抗を分ける。和が一定なので周波数はほぼ一定</dd>
@@ -44,6 +47,6 @@
   <dt>電流の通り道</dt><dd>VCC から GND まで。555 の中は描かない</dd>
 </dl>
 <h3>出典</h3>
-<ol class="refs">
-  <li id="thy-r1"><span class="rf-for">非安定・単安定動作の式、RST の電圧</span><span class="rf-src">Texas Instruments, <a href="https://www.ti.com/lit/ds/symlink/lm555.pdf" target="_blank" rel="noopener">LM555 Timer データシート</a>（非安定・単安定動作の項、電気的特性の Reset voltage）</span></li>
-</ol>
+<Refs>
+  <Ref for="非安定・単安定動作の式、RST の電圧">Texas Instruments, <a href="https://www.ti.com/lit/ds/symlink/lm555.pdf" target="_blank" rel="noopener">LM555 Timer データシート</a>（非安定・単安定動作の項、電気的特性の Reset voltage）</Ref>
+</Refs>

@@ -1,0 +1,18 @@
+---
+/**
+ * 出典の一覧（Refs）の 1 件。for は何に使ったか、本文（slot）は書誌。
+ * 何に使ったかに数式などのマークアップを入れるときは、for の代わりに slot="for" で渡す。
+ * 番号は Refs が並び順で振る（n を省くと目印の data-ref だけを付け、Refs が id に置き換える）
+ */
+import { refId, THY } from '@lib/page/cite';
+
+interface Props {
+  for?: string;
+  /** 番号（1 から）。Refs が items から描くときだけ渡す */
+  n?: number;
+  /** id の頭 */
+  pre?: string;
+}
+const { for: use, n, pre = THY } = Astro.props;
+---
+<li id={n ? refId(n, pre) : undefined} data-ref={n ? undefined : ''}><span class="rf-for">{use ?? <slot name="for" />}</span><span class="rf-src"><slot /></span></li>

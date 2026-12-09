@@ -1,11 +1,14 @@
 ---
+import Cite from '@components/Cite.astro';
+import Ref from '@components/Ref.astro';
+import Refs from '@components/Refs.astro';
 // 動作原理と式と色の表。代入した式（#subst）は client.ts が入れる
 import { COLOR_KEYS, COLORS } from '@lib/num/colorcode';
 import { mulTxt, pct } from './model';
 import { sw } from './view';
 ---
 <h3>色の帯の読み方</h3>
-<p>抵抗器の値は数字・乗数・許容差を表す色の帯で示します<a class="rf" href="#thy-r1">[1]</a>。数字の帯の本数は帯が全部で何本あるかで決まります。</p>
+<p>抵抗器の値は数字・乗数・許容差を表す色の帯で示します<Cite n={1} />。数字の帯の本数は帯が全部で何本あるかで決まります。</p>
 <ul class="tl">
   <li><b>4 本帯</b>: 数字 2 桁</li>
   <li><b>5 本帯</b>: 数字 3 桁</li>
@@ -43,14 +46,14 @@ import { sw } from './view';
 </table></div>
 
 <h3>E 系列</h3>
-<p>E 系列に載っているかは有効数字 3 桁で比べます<a class="rf" href="#thy-r2">[2]</a>。E24 までは 2 桁の値で、E48 以上の 3 桁の値とは別の数列です。</p>
+<p>E 系列に載っているかは有効数字 3 桁で比べます<Cite n={2} />。E24 までは 2 桁の値で、E48 以上の 3 桁の値とは別の数列です。</p>
 <p>たとえば 2.2 は E6・E12・E24 に載っていますが、E48 以上にはありません。E96・E192 には 2.21 があります。</p>
 <div class="eqs">
   <math display="block"><msub><mi mathvariant="normal">E</mi><mi>m</mi></msub><mo>:</mo><mspace width="0.4em"/><msup><mn>10</mn><mrow><mi>i</mi><mo lspace="0" rspace="0">/</mo><mi>m</mi></mrow></msup><mspace width="0.6em"/><mo stretchy="false">(</mo><mi>i</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>,</mo><mo>&#x2026;</mo><mo>,</mo><mi>m</mi><mo>&#x2212;</mo><mn>1</mn><mo stretchy="false">)</mo><mspace width="0.6em"/><mtext>を 2 桁（E48 以上は 3 桁）に丸めた値</mtext></math>
 </div>
 
 <h3>出典</h3>
-<ol class="refs">
-  <li id="thy-r1"><span class="rf-for">色の符号</span><span class="rf-src">IEC 60062:2016 Marking codes for resistors and capacitors</span></li>
-  <li id="thy-r2"><span class="rf-for">E 系列の値</span><span class="rf-src">IEC 60063:2015 Preferred number series for resistors and capacitors</span></li>
-</ol>
+<Refs>
+  <Ref for="色の符号">IEC 60062:2016 Marking codes for resistors and capacitors</Ref>
+  <Ref for="E 系列の値">IEC 60063:2015 Preferred number series for resistors and capacitors</Ref>
+</Refs>

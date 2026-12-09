@@ -1,9 +1,12 @@
 ---
+import Cite from '@components/Cite.astro';
+import Ref from '@components/Ref.astro';
+import Refs from '@components/Refs.astro';
 // 動作原理と式。代入した式（#subst）は client.ts が入れる
 ---
 <h3>FM の原理</h3>
-<p>FM（周波数変調）音源は正弦波の位相を別の正弦波でずらして倍音を作ります。変調する側をモジュレータ、変調される側をキャリアと呼びます<a class="rf" href="#thy-r1">[1]</a>。</p>
-<p>キャリアの周波数 <math><msub><mi>f</mi><mi>c</mi></msub></math> の両側に、モジュレータの周波数 <math><msub><mi>f</mi><mi>m</mi></msub></math> の間隔で側帯波が並びます。その大きさは変調指数 <math><mi>I</mi></math> を引数とするベッセル関数 <math><msub><mi>J</mi><mi>n</mi></msub></math> で決まります<a class="rf" href="#thy-r1">[1]</a>。</p>
+<p>FM（周波数変調）音源は正弦波の位相を別の正弦波でずらして倍音を作ります。変調する側をモジュレータ、変調される側をキャリアと呼びます<Cite n={1} />。</p>
+<p>キャリアの周波数 <math><msub><mi>f</mi><mi>c</mi></msub></math> の両側に、モジュレータの周波数 <math><msub><mi>f</mi><mi>m</mi></msub></math> の間隔で側帯波が並びます。その大きさは変調指数 <math><mi>I</mi></math> を引数とするベッセル関数 <math><msub><mi>J</mi><mi>n</mi></msub></math> で決まります<Cite n={1} />。</p>
 <ul class="tl">
   <li><math><mi>I</mi></math> が大きいほど、遠くの側帯波まで大きくなり、音が明るくなる</li>
   <li>周波数比が整数なら、側帯波は基本周波数の整数倍に重なり、音程のはっきりした音になる</li>
@@ -21,7 +24,7 @@
   <dt><math><msub><mi>L</mi><mi>k</mi></msub></math></dt><dd>出力レベル（dB）</dd>
   <dt><math><msub><mi>A</mi><mi>k</mi></msub></math></dt><dd>振幅。<math><msub><mi>L</mi><mi>k</mi></msub></math> を dB から直したもの</dd>
 </dl>
-<p>アルゴリズムは 8 通りです<a class="rf" href="#thy-r2">[2]</a>。アルゴリズムで決まったモジュレータの出力に変調指数を掛けて、キャリアの位相に足します。キャリアの出力に振幅 <math><msub><mi>A</mi><mi>k</mi></msub></math> を掛けて足したものが出力です。</p>
+<p>アルゴリズムは 8 通りです<Cite n={2} />。アルゴリズムで決まったモジュレータの出力に変調指数を掛けて、キャリアの位相に足します。キャリアの出力に振幅 <math><msub><mi>A</mi><mi>k</mi></msub></math> を掛けて足したものが出力です。</p>
 <ol class="flow" aria-label="オペレータの信号の流れ">
   <li><b>モジュレータ</b><span>出力に変調指数を掛ける</span></li>
   <li><b>キャリア</b><span>位相に足して発振する</span></li>
@@ -31,7 +34,7 @@
 <h4>音量の調整</h4>
 <p>キャリアが 2 つ以上あると、足した分だけ出力が大きくなります。音量の調整を「あり」にすると、振幅の合計が 1 を超えたときに出力を合計で割り、ピークをフルスケール（1）以内に収めます。キャリアどうしの大きさの比は変わりません。</p>
 <h4>帰還</h4>
-<p>OP1 は自身の直近 2 標本の平均に帰還量 <math><mi>β</mi></math> を掛けて、自身の位相に戻せます<a class="rf" href="#thy-r2">[2]</a>。<math><mi>β</mi></math> を大きくするとのこぎり波に近づき、さらに大きくすると雑音になります。</p>
+<p>OP1 は自身の直近 2 標本の平均に帰還量 <math><mi>β</mi></math> を掛けて、自身の位相に戻せます<Cite n={2} />。<math><mi>β</mi></math> を大きくするとのこぎり波に近づき、さらに大きくすると雑音になります。</p>
 <div class="eqs">
   <math display="block"><msub><mi>s</mi><mi>k</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi>W</mi><mi>k</mi></msub><mrow><mo>(</mo><mn>2</mn><mi>π</mi><msub><mi>r</mi><mi>k</mi></msub><msub><mi>f</mi><mn>0</mn></msub><mi>t</mi><mo>+</mo><munder><mo>∑</mo><mrow><mi>j</mi><mo>→</mo><mi>k</mi></mrow></munder><msub><mi>I</mi><mi>j</mi></msub><msub><mi>s</mi><mi>j</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>)</mo></mrow></math>
   <math display="block"><mi>y</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><munder><mo>∑</mo><mrow><mi>k</mi><mo>∈</mo><mtext>キャリア</mtext></mrow></munder><msub><mi>A</mi><mi>k</mi></msub><msub><mi>s</mi><mi>k</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></math>
@@ -74,7 +77,7 @@
     <tr><th>四分波</th><td>qsin</td><td>全波整流の各半周期の後ろ半分を 0 にしたもの</td></tr>
   </tbody>
 </table></div>
-<p>半波整流・全波整流・四分波はヤマハの OPL2 の波形選択にならいます<a class="rf" href="#thy-r3">[3]</a>。正弦波でない波形はもとから倍音を含むため、変調指数が小さくても音が明るくなります。</p>
+<p>半波整流・全波整流・四分波はヤマハの OPL2 の波形選択にならいます<Cite n={3} />。正弦波でない波形はもとから倍音を含むため、変調指数が小さくても音が明るくなります。</p>
 
 <h3>計算と表示</h3>
 <p>時刻 0 ですべてのオペレータの位相を 0 にして計算します。</p>
@@ -88,11 +91,11 @@
 </ul>
 
 <h3>出典</h3>
-<ol class="refs">
-  <li id="thy-r1"><span class="rf-for">FM による音の合成と側帯波</span><span class="rf-src">J. M. Chowning, “The Synthesis of Complex Audio Spectra by Means of Frequency Modulation,” <i>Journal of the Audio Engineering Society</i>, vol. 21, no. 7, pp. 526–534, 1973</span></li>
-  <li id="thy-r2"><span class="rf-for">8 通りのアルゴリズムと帰還量 FB 0〜7（<math><mn>0</mn></math>・<math><mi>π</mi><mo lspace="0" rspace="0">/</mo><mn>16</mn></math>〜<math><mn>4</mn><mi>π</mi></math>）</span><span class="rf-src">ヤマハの OPN 系 FM 音源 IC（YM2203・YM2608・YM2612）の仕様</span></li>
-  <li id="thy-r3"><span class="rf-for">半波整流・全波整流・四分波</span><span class="rf-src">ヤマハの OPL2（YM3812）の波形選択</span></li>
-</ol>
+<Refs>
+  <Ref for="FM による音の合成と側帯波">J. M. Chowning, “The Synthesis of Complex Audio Spectra by Means of Frequency Modulation,” <i>Journal of the Audio Engineering Society</i>, vol. 21, no. 7, pp. 526–534, 1973</Ref>
+  <Ref><Fragment slot="for">8 通りのアルゴリズムと帰還量 FB 0〜7（<math><mn>0</mn></math>・<math><mi>π</mi><mo lspace="0" rspace="0">/</mo><mn>16</mn></math>〜<math><mn>4</mn><mi>π</mi></math>）</Fragment>ヤマハの OPN 系 FM 音源 IC（YM2203・YM2608・YM2612）の仕様</Ref>
+  <Ref for="半波整流・全波整流・四分波">ヤマハの OPL2（YM3812）の波形選択</Ref>
+</Refs>
 
 <h3>このツールで決めたこと</h3>
 <p>次の点はこのツールの実装によります。</p>

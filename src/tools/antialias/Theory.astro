@@ -1,8 +1,11 @@
 ---
+import Cite from '@components/Cite.astro';
+import Ref from '@components/Ref.astro';
+import Refs from '@components/Refs.astro';
+import { cite } from '@lib/page/cite';
 // 動作原理と式
 import { HISTORY, METHODS, NAME } from './data';
 
-const rf = (n: number) => `<a class="rf" href="#thy-r${n}">[${n}]</a>`;
 const sub = (s: string, i: string) => `<msub><mi>${s}</mi><mi>${i}</mi></msub>`;
 const par = (x: string) => `<mo stretchy="false">(</mo>${x}<mo stretchy="false">)</mo>`;
 const frac = (a: string, b: string) => `<mfrac>${a}${b}</mfrac>`;
@@ -14,7 +17,7 @@ const sum = (i: string) => `<munder><mo>∑</mo><mi>${i}</mi></munder>`;
 </div>
 <ul class="tl">
   <li><math><mi>c</mi></math> は画素の色、<math><mi>f</mi></math> は景色の色、<math><mi>N</mi></math> は 1 画素の標本点の数、<math set:html={sub('o', 'i')} /> は画素の中心から見た標本点の位置</li>
-  <li>1 画素の色を画素の中の 1 点だけで決めると、縁が画素の並びに沿った階段になる<Fragment set:html={rf(1)} /></li>
+  <li>1 画素の色を画素の中の 1 点だけで決めると、縁が画素の並びに沿った階段になる<Cite n={1} /></li>
   <li>電線のように 1 画素より細い線は、標本点に当たった所だけが描かれて途切れる</li>
   <li>動くと縁が標本点をまたぐたびに色が飛び、ちらつく</li>
 </ul>
@@ -25,7 +28,7 @@ const sum = (i: string) => `<munder><mo>∑</mo><mi>${i}</mi></munder>`;
 </div>
 <ul class="tl">
   <li>SSAA は最初の式のとおり <math><mi>N</mi></math> 点のどれでも色を計算するので、計算が <math><mi>N</mi></math> 倍になる</li>
-  <li>MSAA は物 <math><mi>k</mi></math> が覆う標本点の数 <math set:html={sub('n', 'k')} /> だけを数え、物の色 <math set:html={sub('f', 'k')} /> は画素の中心で 1 回だけ計算する<Fragment set:html={rf(2)} /></li>
+  <li>MSAA は物 <math><mi>k</mi></math> が覆う標本点の数 <math set:html={sub('n', 'k')} /> だけを数え、物の色 <math set:html={sub('f', 'k')} /> は画素の中心で 1 回だけ計算する<Cite n={2} /></li>
   <li>縁のない画素では物が 1 つなので、色の計算は 1 回で済む</li>
   <li>物の内側の模様や光の反射は画素の中心の 1 点で決まるので、ちらつきが残る</li>
 </ul>
@@ -37,9 +40,9 @@ const sum = (i: string) => `<munder><mo>∑</mo><mi>${i}</mi></munder>`;
 </div>
 <ul class="tl">
   <li>どちらも描き終えた画像の明るさ <math><mi>Y</mi></math> だけを見て、景色の形は使わない</li>
-  <li>FXAA は中央と上下左右の 5 画素の明るさの幅が下の式を満たす画素を縁とし、縁の向きに沿って端までたどる<Fragment set:html={rf(3)} /></li>
+  <li>FXAA は中央と上下左右の 5 画素の明るさの幅が下の式を満たす画素を縁とし、縁の向きに沿って端までたどる<Cite n={3} /></li>
   <li>端からの近さに応じて、隣の画素の側へずらして読む</li>
-  <li>SMAA は縁を画素の境の線として探し、線の両端の曲がり方から L 字・Z 字の形を決める<Fragment set:html={rf(4)} /><Fragment set:html={rf(5)} /></li>
+  <li>SMAA は縁を画素の境の線として探し、線の両端の曲がり方から L 字・Z 字の形を決める<Cite n={4} /><Cite n={5} /></li>
   <li>形から元の斜めの線を推し量り、線が画素を切る台形の面積を混ぜる量にする</li>
   <li>FXAA より縁だけを狙って混ぜるので、模様や文字がぼけにくい</li>
   <li>描いた画像から消えた物は戻せず、途切れた細い線はつながらない</li>
@@ -50,7 +53,7 @@ const sum = (i: string) => `<munder><mo>∑</mo><mi>${i}</mi></munder>`;
   <math display="block" set:html={`${sub('h', 't')}<mo>=</mo><mn>0.9</mn><mspace width="0.2em"/><mi>clamp</mi>${par(`${sub('h', 't−1')}${par('<mi>x</mi><mo>−</mo><mi>v</mi>')}<mo>,</mo><mspace width="0.3em"/>${sub('c', 'min')}<mo>,</mo><mspace width="0.3em"/>${sub('c', 'max')}`)}<mo>+</mo><mn>0.1</mn><mspace width="0.2em"/>${sub('c', 't')}`} />
 </div>
 <ul class="tl">
-  <li>フレームごとに標本点を画素の中で少しずらして 1 点で描き、<math set:html={sub('c', 't')} /> とする<Fragment set:html={rf(6)} /></li>
+  <li>フレームごとに標本点を画素の中で少しずらして 1 点で描き、<math set:html={sub('c', 't')} /> とする<Cite n={6} /></li>
   <li>前のフレームまでの結果 <math set:html={sub('h', 't−1')} /> を、その点が動いた分 <math><mi>v</mi></math> だけずらして読み、今の 1 枚と混ぜる</li>
   <li>何枚も重ねると点を増やしたのと同じになる</li>
   <li>動いて隠れていた所が見えると、前の色が合わなくなる</li>
@@ -65,7 +68,7 @@ const sum = (i: string) => `<munder><mo>∑</mo><mi>${i}</mi></munder>`;
     {METHODS.map((m) => {
       const h = HISTORY[m];
       return (
-        <tr data-m={m} class:list={{ sel: m === 'none' }}><td class="y">{h.y}</td><th>{NAME[m]}</th><td>{h.w}{h.rf ? <Fragment set:html={rf(h.rf)} /> : null}</td><td>{h.got}</td><td>{h.weak}</td></tr>
+        <tr data-m={m} class:list={{ sel: m === 'none' }}><td class="y">{h.y}</td><th>{NAME[m]}</th><td>{h.w}{h.rf ? <Fragment set:html={cite(h.rf)} /> : null}</td><td>{h.got}</td><td>{h.weak}</td></tr>
       );
     })}
   </tbody>
@@ -75,7 +78,7 @@ const sum = (i: string) => `<munder><mo>∑</mo><mi>${i}</mi></munder>`;
 <ul class="tl">
   <li>映像は CPU で描き、景色は 320 × 180 の座標で決める</li>
   <li>画素の大きさの設定に合わせた解像度で点ごとに色を計算する</li>
-  <li>標本点の並びは Direct3D の標準の並び（2・4・8 点）<Fragment set:html={rf(7)} /></li>
+  <li>標本点の並びは Direct3D の標準の並び（2・4・8 点）<Cite n={7} /></li>
   <li>計算結果の MSAA の回数は映像のすべての画素で数えた平均</li>
   <li>FXAA は 3.11 の Quality の手順を簡略にし、縁をたどる歩幅は 1・1・1・1・1.5・2・2・2・2・4・8 画素</li>
   <li>SMAA は縁の形（L 字・Z 字）の判定だけにし、斜めの形と、複数の標本点や時間方向との組み合わせは省いた</li>
@@ -88,12 +91,12 @@ const sum = (i: string) => `<munder><mo>∑</mo><mi>${i}</mi></munder>`;
 </ul>
 
 <h3>出典</h3>
-<ol class="refs">
-  <li id="thy-r1"><span class="rf-for">標本化とエイリアシング</span><span class="rf-src">F. C. Crow, “The aliasing problem in computer-generated shaded images,” <i>Communications of the ACM</i>, vol. 20, no. 11, pp. 799–805, 1977</span></li>
-  <li id="thy-r2"><span class="rf-for">MSAA の原型</span><span class="rf-src">K. Akeley, “RealityEngine graphics,” <i>Proc. SIGGRAPH ’93</i>, pp. 109–116, 1993</span></li>
-  <li id="thy-r3"><span class="rf-for">FXAA</span><span class="rf-src">T. Lottes, “FXAA,” NVIDIA white paper, 2009</span></li>
-  <li id="thy-r4"><span class="rf-for">MLAA</span><span class="rf-src">A. Reshetov, “Morphological antialiasing,” <i>Proc. High Performance Graphics 2009</i>, pp. 109–116, 2009</span></li>
-  <li id="thy-r5"><span class="rf-for">SMAA</span><span class="rf-src">J. Jimenez, J. I. Echevarria, T. Sousa, D. Gutierrez, “SMAA: Enhanced subpixel morphological antialiasing,” <i>Computer Graphics Forum</i>, vol. 31, no. 2, pp. 355–364, 2012</span></li>
-  <li id="thy-r6"><span class="rf-for">TAA</span><span class="rf-src">B. Karis, “High quality temporal supersampling,” <i>Advances in Real-Time Rendering in Games</i>, SIGGRAPH 2014 course</span></li>
-  <li id="thy-r7"><span class="rf-for">標本点の並び</span><span class="rf-src">Microsoft, “D3D11_STANDARD_MULTISAMPLE_QUALITY_LEVELS enumeration,” Direct3D 11 documentation</span></li>
-</ol>
+<Refs>
+  <Ref for="標本化とエイリアシング">F. C. Crow, “The aliasing problem in computer-generated shaded images,” <i>Communications of the ACM</i>, vol. 20, no. 11, pp. 799–805, 1977</Ref>
+  <Ref for="MSAA の原型">K. Akeley, “RealityEngine graphics,” <i>Proc. SIGGRAPH ’93</i>, pp. 109–116, 1993</Ref>
+  <Ref for="FXAA">T. Lottes, “FXAA,” NVIDIA white paper, 2009</Ref>
+  <Ref for="MLAA">A. Reshetov, “Morphological antialiasing,” <i>Proc. High Performance Graphics 2009</i>, pp. 109–116, 2009</Ref>
+  <Ref for="SMAA">J. Jimenez, J. I. Echevarria, T. Sousa, D. Gutierrez, “SMAA: Enhanced subpixel morphological antialiasing,” <i>Computer Graphics Forum</i>, vol. 31, no. 2, pp. 355–364, 2012</Ref>
+  <Ref for="TAA">B. Karis, “High quality temporal supersampling,” <i>Advances in Real-Time Rendering in Games</i>, SIGGRAPH 2014 course</Ref>
+  <Ref for="標本点の並び">Microsoft, “D3D11_STANDARD_MULTISAMPLE_QUALITY_LEVELS enumeration,” Direct3D 11 documentation</Ref>
+</Refs>

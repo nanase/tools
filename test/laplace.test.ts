@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chaptersHtml } from '../src/tools/laplace/chapters';
+import { chaptersHtml, REFS } from '../src/tools/laplace/chapters';
 import { areaAll, areaCum, C, gain, H, h, reWave, snap } from '../src/tools/laplace/math';
 
 const html = chaptersHtml();
@@ -110,22 +110,13 @@ describe('点の吸い付け', () => {
 });
 
 describe('出典', () => {
+  /* 一覧はページが Panel と Refs で描く。一覧の位置と開閉、番号と id の対応は test/pages/cite.test.ts */
   const cited = [...new Set([...html.matchAll(/class="rf" href="#ref-(\d+)"/g)].map((m) => Number(m[1])))].sort(
     (a, b) => a - b,
   );
-  const listed = [...html.matchAll(/<li id="ref-(\d+)">/g)].map((m) => Number(m[1]));
 
   it('本文の番号はどれも一覧にあり、一覧の項目はどれも本文で使う', () => {
     expect(cited.length).toBeGreaterThan(0);
-    expect(cited).toEqual(listed);
-  });
-
-  it('一覧は章の外、ナビゲーションのあとにあり、開閉できる', () => {
-    const at = html.indexOf('<section class="pnl crefs"');
-    expect(html.indexOf('</section>', html.lastIndexOf('<section class="ch"'))).toBeLessThan(at);
-    expect(html.indexOf('</nav>')).toBeLessThan(at);
-    expect(html.slice(at)).toMatch(
-      /^<section [^>]*data-fold="hd-refs"[^>]*>.*?class="fold" id="hd-refs" aria-expanded="true"/,
-    );
+    expect(cited).toEqual(REFS.map((_, i) => i + 1));
   });
 });

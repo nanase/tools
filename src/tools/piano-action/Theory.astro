@@ -1,7 +1,9 @@
 ---
+import Cite from '@components/Cite.astro';
+import Ref from '@components/Ref.astro';
+import Refs from '@components/Refs.astro';
+
 // 動作原理と式
-/* 本文の出典番号 */
-const rf = (n: number) => `<a class="rf" href="#thy-r${n}">[${n}]</a>`;
 const bx = (s: string) => `<mi mathvariant="bold">${s}</mi>`;
 const dot = (s: string) => `<mover>${s}<mo>˙</mo></mover>`;
 const ddot = (s: string) => `<mover>${s}<mo>¨</mo></mover>`;
@@ -30,7 +32,7 @@ const jn = sub(bx('j'), 'n'),
   jt = sub(bx('j'), 't');
 ---
 <h3>機構の部品と段階</h3>
-<p>グランドピアノのアクションは鍵の前を押す力をハンマーへ伝え、弦の手前でハンマーを手放して、ハンマー自身の勢いで弦へ飛ばす機構です。このページでは Hirschkorn の修士論文のモデルを使います<Fragment set:html={rf(1)} />。モデルの数値は Boston GP-178 の鍵 52 番を分解して測ったものです。</p>
+<p>グランドピアノのアクションは鍵の前を押す力をハンマーへ伝え、弦の手前でハンマーを手放して、ハンマー自身の勢いで弦へ飛ばす機構です。このページでは Hirschkorn の修士論文のモデルを使います<Cite n={1} />。モデルの数値は Boston GP-178 の鍵 52 番を分解して測ったものです。</p>
 <ul class="tl">
   <li><b>鍵:</b> バランスレールを支点に回る。前を押すと、後ろのキャプスタンがウィッペンを押し上げる</li>
   <li><b>ウィッペン:</b> 上にジャックとレペティションレバーを載せて回る</li>
@@ -38,7 +40,7 @@ const jn = sub(bx('j'), 'n'),
   <li><b>レペティションレバー:</b> ばねでナックルを持ち上げる。上がる高さはドロップねじで決まる</li>
   <li><b>ハンマー:</b> 頭で弦を打つ。跳ね返ったハンマーの尾は、鍵の後ろにあるバックチェックが受け止める</li>
 </ul>
-<p>ハンマーの頭は鍵の前の約 5 倍の速さで動きます<Fragment set:html={rf(5)} />。このページでは 1 回の打鍵を次の段階に分けて見せます。</p>
+<p>ハンマーの頭は鍵の前の約 5 倍の速さで動きます<Cite n={5} />。このページでは 1 回の打鍵を次の段階に分けて見せます。</p>
 <ol class="flow" aria-label="打鍵の段階">
   <li><b>加速</b><span>ジャックがナックルを押す</span></li>
   <li><b>レットオフ</b><span>ジャックが抜ける</span></li>
@@ -50,11 +52,11 @@ const jn = sub(bx('j'), 'n'),
 <p>鍵を半分ほど戻すと、レペティションレバーがハンマーを持ち上げたまま、ジャックがナックルの下へ戻ります。そのため鍵が上がりきる前に押し直せて、速い連打ができます。この仕組みをダブルエスケープメントと呼びます。</p>
 
 <h3>多体モデル</h3>
-<p>5 つの部品は 2 次元の剛体として扱います。鍵・ウィッペン・ハンマーの角度は地面から、ジャックとレペティションレバーの角度はウィッペンから、反時計回りに測ります<Fragment set:html={rf(1)} />。この 5 つの角度が一般化座標です。</p>
+<p>5 つの部品は 2 次元の剛体として扱います。鍵・ウィッペン・ハンマーの角度は地面から、ジャックとレペティションレバーの角度はウィッペンから、反時計回りに測ります<Cite n={1} />。この 5 つの角度が一般化座標です。</p>
 <div class="eqs">
   <math display="block" set:html={`${bx('q')}<mo>=</mo>${tr(`<mrow><mo stretchy="false">[</mo>${th('k')}<mspace width="0.3em"/>${th('w')}<mspace width="0.3em"/>${th('j')}<mspace width="0.3em"/>${th('r')}<mspace width="0.3em"/>${th('h')}<mo stretchy="false">]</mo></mrow>`)}`} />
 </div>
-<p>運動方程式は質量行列 <math set:html={Mq} /> を使った次の形です<Fragment set:html={rf(1)} />。論文は DynaFlexPro で式を作り、MATLAB で解いています。このページでは同じ形の式を部品の質量と軸の位置から直接組み立てます。</p>
+<p>運動方程式は質量行列 <math set:html={Mq} /> を使った次の形です<Cite n={1} />。論文は DynaFlexPro で式を作り、MATLAB で解いています。このページでは同じ形の式を部品の質量と軸の位置から直接組み立てます。</p>
 <div class="eqs">
   <math display="block" set:html={`${Mq}${ddot(bx('q'))}<mo>=</mo>${bx('Q')}<mo>−</mo>${sum('b')}${mb}${tr(Jb)}${hb}`} />
   <math display="block" set:html={`${Mq}<mo>=</mo>${sum('b')}<mrow><mo>(</mo>${mb}${tr(Jb)}${Jb}<mo>+</mo>${Ib}${tr(eb)}${eb}<mo>)</mo></mrow><mo>,</mo><mspace width="1em"/>${hb}<mo>=</mo>${dot(Jb)}${dot(bx('q'))}`} />
@@ -69,7 +71,7 @@ const jn = sub(bx('j'), 'n'),
 <p>部品の上の点 P にかかる力 <math set:html={bx('F')} /> は、その点の速度を求める行列 <math set:html={sub(bx('J'), 'P')} /> を使って <math set:html={`${tr(sub(bx('J'), 'P'))}${bx('F')}`} /> とし、一般化力に足します。これはその力が軸のまわりに生むトルクを、その力で回る自由度ごとに足すことと同じです。</p>
 
 <h3>接触の力と摩擦</h3>
-<p>部品どうしは 13 か所で接触して押し合います。接触の面は円・直線・hybrid の 3 つの形で表します<Fragment set:html={rf(1)} />。hybrid は円弧と、その両端から接線方向に延びる直線とを合わせた形です。</p>
+<p>部品どうしは 13 か所で接触して押し合います。接触の面は円・直線・hybrid の 3 つの形で表します<Cite n={1} />。hybrid は円弧と、その両端から接線方向に延びる直線とを合わせた形です。</p>
 <div class="tt-w"><table class="tt">
   <thead><tr><th>番号</th><th>押し合う部品</th><th>面の形</th><th>摩擦</th></tr></thead>
   <tbody>
@@ -90,7 +92,7 @@ const jn = sub(bx('j'), 'n'),
 </table></div>
 <p>面の形は表 A.2〜A.7 の点の種類に従います。食い込み <math><mi>x</mi></math> は、2 つの円なら半径の和から中心間の距離を引いた値、直線と円なら円の半径から中心と直線の距離を引いた値です。hybrid では、円の中心が円弧の角度の範囲内にあれば円弧との距離を、範囲から外れていれば近い側の端の接線との距離を使います。</p>
 <h4>法線方向の力</h4>
-<p>法線方向の力は Hunt と Crossley のモデル<Fragment set:html={rf(2)} />のばねの項を、接触ごとに押し込んで測った曲線を表す 3 次式に置き換えたものです<Fragment set:html={rf(1)} />。力は、押し込むときは近似の曲線より強く、戻るときは弱くなります。これでフェルトのヒステリシスを表します。</p>
+<p>法線方向の力は Hunt と Crossley のモデル<Cite n={2} />のばねの項を、接触ごとに押し込んで測った曲線を表す 3 次式に置き換えたものです<Cite n={1} />。力は、押し込むときは近似の曲線より強く、戻るときは弱くなります。これでフェルトのヒステリシスを表します。</p>
 <div class="eqs">
   <math display="block" set:html={`${fn}<mo>=</mo><mi>max</mi><mo>⁡</mo><mrow><mo>(</mo><mn>0</mn><mo>,</mo><mspace width="0.3em"/>${ffit}${p('<mi>x</mi>')}<mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><mi>D</mi>${dot('<mi>x</mi>')}<mo stretchy="false">)</mo><mo>)</mo></mrow><mo>,</mo><mspace width="1em"/>${ffit}${p('<mi>x</mi>')}<mo>=</mo><mi>a</mi><msup><mi>x</mi><mn>3</mn></msup><mo>+</mo><mi>b</mi><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><mi>c</mi><mi>x</mi>`} />
 </div>
@@ -100,7 +102,7 @@ const jn = sub(bx('j'), 'n'),
   <dt><math><mi>D</mi></math></dt><dd>減衰。強く打ったときの接触の平均の速さで、押し込む曲線に合うように決めた値。弦（接触 12）だけは、ハンマーが跳ね返る速さに合わせて手で調整した値</dd>
 </dl>
 <h4>摩擦</h4>
-<p>摩擦はクーロン摩擦を滑らかな曲線で近似したものです。Cull と Tucker の形<Fragment set:html={rf(3)} />を少し変えた式で、摩擦があるのは接触 1・4・7・10 だけです<Fragment set:html={rf(1)} />。ほかの接触はほとんど横に滑らないので、摩擦を省いています。</p>
+<p>摩擦はクーロン摩擦を滑らかな曲線で近似したものです。Cull と Tucker の形<Cite n={3} />を少し変えた式で、摩擦があるのは接触 1・4・7・10 だけです<Cite n={1} />。ほかの接触はほとんど横に滑らないので、摩擦を省いています。</p>
 <div class="eqs">
   <math display="block" set:html={`<mi>μ</mi><mo>=</mo><mi>A</mi><mrow><mo>(</mo><mi>tanh</mi><mo>⁡</mo>${sv}<mo>+</mo>${fr(`${sub('<mi>B</mi>', '1')}${sv}`, `<mn>1</mn><mo>+</mo>${sub('<mi>B</mi>', '2')}<msup>${p(sv)}<mn>4</mn></msup>`)}<mo>)</mo></mrow><mo>,</mo><mspace width="1em"/>${sub('<mi>f</mi>', 't')}<mo>=</mo><mi>μ</mi>${fn}`} />
 </div>
@@ -113,9 +115,9 @@ const jn = sub(bx('j'), 'n'),
 
 <h3>ばねと軸の摩擦</h3>
 <ul class="tl">
-  <li><b>ジャックのばね:</b> ほぼ一定のトルク 0.0042 N·m で、ジャックをナックルの下へ戻す向きに押す<Fragment set:html={rf(1)} /></li>
-  <li><b>レペティションのばね:</b> ウィッペンから測った角度に比例するトルク（式 A.3）<Fragment set:html={rf(1)} />。整調の「レペティションのばね」の倍率 <math set:html={sub('<mi>k</mi>', 's')} /> を掛ける</li>
-  <li><b>軸の摩擦:</b> 接触の摩擦と同じ形の曲線を、角速度とトルクの関係に使う（式 2.12）<Fragment set:html={rf(1)} />。表 A.9 では山の項がない（<math set:html={`${sub('<mi>B</mi>', '1')}<mo>=</mo>${sub('<mi>B</mi>', '2')}<mo>=</mo><mn>0</mn>`} />）。大きさ <math><mi>A</mi></math> は鍵 0.0122、ウィッペン 0.000397、ジャック 0.000397、レペティションレバー 0.00247、ハンマー 0.00101 N·m</li>
+  <li><b>ジャックのばね:</b> ほぼ一定のトルク 0.0042 N·m で、ジャックをナックルの下へ戻す向きに押す<Cite n={1} /></li>
+  <li><b>レペティションのばね:</b> ウィッペンから測った角度に比例するトルク（式 A.3）<Cite n={1} />。整調の「レペティションのばね」の倍率 <math set:html={sub('<mi>k</mi>', 's')} /> を掛ける</li>
+  <li><b>軸の摩擦:</b> 接触の摩擦と同じ形の曲線を、角速度とトルクの関係に使う（式 2.12）<Cite n={1} />。表 A.9 では山の項がない（<math set:html={`${sub('<mi>B</mi>', '1')}<mo>=</mo>${sub('<mi>B</mi>', '2')}<mo>=</mo><mn>0</mn>`} />）。大きさ <math><mi>A</mi></math> は鍵 0.0122、ウィッペン 0.000397、ジャック 0.000397、レペティションレバー 0.00247、ハンマー 0.00101 N·m</li>
   <li><b>重力:</b> 部品ごとに重心にかける</li>
   <li><b>鍵の前を押す力:</b> 鍵の前の決まった点（表 A.3）に真下へかける</li>
 </ul>
@@ -124,7 +126,7 @@ const jn = sub(bx('j'), 'n'),
 </div>
 
 <h3>積分の方法</h3>
-<p>接触は硬く、摩擦の曲線はわずかな速さの違いで大きく変わります。そのため式はとても硬い（stiff な）連立微分方程式になります。論文は MATLAB の ode15s で解いています<Fragment set:html={rf(1)} />。このページでは半陰的オイラー法を使い、時間の刻み <math><mi>Δ</mi><mi>t</mi></math> = 20 µs で解きます。</p>
+<p>接触は硬く、摩擦の曲線はわずかな速さの違いで大きく変わります。そのため式はとても硬い（stiff な）連立微分方程式になります。論文は MATLAB の ode15s で解いています<Cite n={1} />。このページでは半陰的オイラー法を使い、時間の刻み <math><mi>Δ</mi><mi>t</mi></math> = 20 µs で解きます。</p>
 <div class="eqs">
   <math display="block" set:html={`${MC}${qdn(n1)}<mo>=</mo>${MC}${qdn('n')}<mo>+</mo>${dt}<msub>${bx('Q')}<mi>n</mi></msub><mo>,</mo><mspace width="1em"/><msub>${bx('q')}${n1}</msub><mo>=</mo><msub>${bx('q')}<mi>n</mi></msub><mo>+</mo>${dt}${qdn(n1)}`} />
   <math display="block" set:html={`${bx('C')}<mo>=</mo>${sum('c')}${ffit}<mi>D</mi>${tr(jn)}${jn}<mo>+</mo>${sum('c')}${fn}<msup><mi>μ</mi><mo>′</mo></msup>${p('<mi>s</mi>')}${tr(jt)}${jt}<mo>+</mo><mi>diag</mi><mo>⁡</mo><mrow><mo>(</mo>${fr('<mi>A</mi>', wt)}<msup><mi>sech</mi><mn>2</mn></msup><mo>⁡</mo>${fr('<mi>ω</mi>', wt)}<mo>)</mo></mrow>`} />
@@ -143,7 +145,7 @@ const jn = sub(bx('j'), 'n'),
 <p>静止したときの姿勢は、論文の図 A.1 に描かれた姿勢から、力をかけずに 0.2 s 動かして決めます。</p>
 
 <h3>鍵を押す力</h3>
-<p>鍵の前を押す力には、論文の実験でモータが鍵を押したときに測った力を使います<Fragment set:html={rf(1)} />。強く打つ力は図 4.1、弱く打つ力は図 4.5 の曲線から 2 ms ごとに値を読み取り、その間は直線で補います。</p>
+<p>鍵の前を押す力には、論文の実験でモータが鍵を押したときに測った力を使います<Cite n={1} />。強く打つ力は図 4.1、弱く打つ力は図 4.5 の曲線から 2 ms ごとに値を読み取り、その間は直線で補います。</p>
 <ul class="tl">
   <li><b>強く:</b> 0.05 s から 0.11 s にかけて 10 N まで上げると、鍵が底に当たって力が約 34 N まで跳ね上がる。そのまま約 0.2 s 押し続けてから離す</li>
   <li><b>弱く:</b> 約 1.5 N まで上げ、鍵が底に当たると約 4 N まで跳ね上がる。底に着くまでには「強く」の約 3 倍の時間がかかる</li>
@@ -156,7 +158,7 @@ const jn = sub(bx('j'), 'n'),
 <p>力は実験の曲線のまま入れるので、整調を変えても、力が跳ね上がる時刻は変わりません。</p>
 
 <h3>整調</h3>
-<p>整調とは、技術者がアクションの寸法を合わせることです。このページでは論文の手順<Fragment set:html={rf(1)} />に対応する点を次のように動かします。レットオフとドロップはゆっくり押した姿勢で合わせます。この姿勢では、ジャックは止めに、レペティションレバーはねじに当たったまま、ジャックの角がナックルを支えています。表の長さの単位は mm です。</p>
+<p>整調とは、技術者がアクションの寸法を合わせることです。このページでは論文の手順<Cite n={1} />に対応する点を次のように動かします。レットオフとドロップはゆっくり押した姿勢で合わせます。この姿勢では、ジャックは止めに、レペティションレバーはねじに当たったまま、ジャックの角がナックルを支えています。表の長さの単位は mm です。</p>
 <div class="tt-w"><table class="tt">
   <thead><tr><th>項目</th><th>動かす点</th><th>決め方</th><th>論文の目標</th><th>既定値</th></tr></thead>
   <tbody>
@@ -168,7 +170,7 @@ const jn = sub(bx('j'), 'n'),
   </tbody>
 </table></div>
 <p>レペティションのばねは、論文のばねの強さに倍率を掛けて変えます。既定値は 100 % です。</p>
-<p>整調の目安は打弦距離 45〜47 mm、レットオフ 1〜3 mm です<Fragment set:html={rf(5)} />。論文の表にあるボタンとドロップねじの位置のままだと、ゆっくり押した姿勢で計算したレットオフは約 13 mm、ドロップは約 10 mm になり、論文の整調の目標と合いません。そのため、このページでは整調の値からボタンとねじの位置を決めます。</p>
+<p>整調の目安は打弦距離 45〜47 mm、レットオフ 1〜3 mm です<Cite n={5} />。論文の表にあるボタンとドロップねじの位置のままだと、ゆっくり押した姿勢で計算したレットオフは約 13 mm、ドロップは約 10 mm になり、論文の整調の目標と合いません。そのため、このページでは整調の値からボタンとねじの位置を決めます。</p>
 
 <h3>段階の見分け方</h3>
 <p>接触の法線方向の力が 0.005 N を超えた時刻を「接触が付いた」時刻とし、計算した動きを段階に分けます。</p>
@@ -194,7 +196,7 @@ const jn = sub(bx('j'), 'n'),
 <p>打弦の速さは、弦に触れる前の 0.3 ms の間に、ハンマーの頭と弦の距離が縮む速さです。</p>
 
 <h3>論文との比較</h3>
-<p>既定の整調で計算した打弦の時刻とハンマーの頭の速さを、論文の実験およびモデル<Fragment set:html={rf(1)} />と比べます。時刻は実験の力の曲線の始まりから測ります。</p>
+<p>既定の整調で計算した打弦の時刻とハンマーの頭の速さを、論文の実験およびモデル<Cite n={1} />と比べます。時刻は実験の力の曲線の始まりから測ります。</p>
 <div class="tt-w"><table class="tt">
   <thead><tr><th>打鍵</th><th>比べる値</th><th>実験</th><th>論文のモデル</th><th>このページ</th></tr></thead>
   <tbody>
@@ -208,10 +210,10 @@ const jn = sub(bx('j'), 'n'),
   <li>打弦の時刻は「強く」でも「弱く」でも実験と 1 ms 以内で合う。鍵が動き始めてから打弦までは、「強く」で約 41.6 ms</li>
   <li>論文には速さの数値がない。表の「実験」と「論文のモデル」の速さは、図 4.4・4.8 のハンマーの角度の曲線から、打弦の直前の傾きを読んだ概数</li>
   <li>強く打った速さは実験より約 1 割速い。図 4.4 にある論文のモデルの曲線は、打弦の約 4 ms 前に加速が止まって見える。これは表のボタンの位置のままではレットオフが早いことと合う。このページはレットオフを 2 mm に置き直したので、ジャックがハンマーを押す時間が長い。ただし、ずれの理由がこれだとは確かめていない</li>
-  <li>ジャックが抜けてから打弦までは、「強く」で 1.9 ms、「弱く」で 2.5 ms。レットオフが 1 mm より短ければ 1 ms 未満になるという測定<Fragment set:html={rf(4)} /><Fragment set:html={rf(5)} />より長いのは、レットオフを 2 mm にしているため</li>
-  <li>鍵が底に当たるのは、「弱く」では打弦の 4.5 ms 後、「強く」では打弦の 0.1 ms 前でほぼ同時。弱く打つと鍵が底に当たるのが打弦より遅れ、強く打つと先になるという測定<Fragment set:html={rf(4)} /><Fragment set:html={rf(5)} />と向きは合う</li>
+  <li>ジャックが抜けてから打弦までは、「強く」で 1.9 ms、「弱く」で 2.5 ms。レットオフが 1 mm より短ければ 1 ms 未満になるという測定<Cite n={4} /><Cite n={5} />より長いのは、レットオフを 2 mm にしているため</li>
+  <li>鍵が底に当たるのは、「弱く」では打弦の 4.5 ms 後、「強く」では打弦の 0.1 ms 前でほぼ同時。弱く打つと鍵が底に当たるのが打弦より遅れ、強く打つと先になるという測定<Cite n={4} /><Cite n={5} />と向きは合う</li>
 </ul>
-<p>論文のモデルと同じく、次のことは入っていません<Fragment set:html={rf(1)} />。打弦よりあとの動きは実験とずれます。</p>
+<p>論文のモデルと同じく、次のことは入っていません<Cite n={1} />。打弦よりあとの動きは実験とずれます。</p>
 <ul class="tl">
   <li>弦は動かない硬い面として扱い、弦の振動は扱わない</li>
   <li>ハンマーのシャンクのしなり。このため打弦のあとの頭の振動が出ない</li>
@@ -247,10 +249,10 @@ const jn = sub(bx('j'), 'n'),
 </ul>
 
 <h3>出典</h3>
-<ol class="refs">
-  <li id="thy-r1"><span class="rf-for">5 つの部品のモデル、質量と寸法（表 A.1〜A.9、図 A.1）、接触の力と摩擦（式 2.4・2.5・2.10〜2.12、表 2.1・A.8、図 2.7）、ばね（A.4 節）、整調の手順（2.3 節）、鍵を押す力と実験の結果（図 4.1・4.4・4.5・4.8・4.12）</span><span class="rf-src">M. C. Hirschkorn, <a href="http://hdl.handle.net/10012/877" target="_blank" rel="noopener">Dynamic Model of a Piano Action Mechanism</a>, MASc thesis, University of Waterloo, 2004</span></li>
-  <li id="thy-r2"><span class="rf-for">減衰を食い込む速さに比例させる接触の力の形</span><span class="rf-src">K. H. Hunt and F. R. E. Crossley, “Coefficient of Restitution Interpreted as Damping in Vibroimpact,” <i>Journal of Applied Mechanics</i>, vol. 42, no. 2, pp. 440–445, 1975, <a href="https://doi.org/10.1115/1.3423596" target="_blank" rel="noopener">doi:10.1115/1.3423596</a></span></li>
-  <li id="thy-r3"><span class="rf-for">滑らかな摩擦の曲線</span><span class="rf-src">S. J. Cull and R. W. Tucker, “On the modelling of Coulomb friction,” <i>Journal of Physics A: Mathematical and General</i>, vol. 32, no. 11, pp. 2103–2113, 1999, <a href="https://doi.org/10.1088/0305-4470/32/11/006" target="_blank" rel="noopener">doi:10.1088/0305-4470/32/11/006</a></span></li>
-  <li id="thy-r4"><span class="rf-for">アクションの動きの時刻（鍵の底と打弦の関係、ハンマーがジャックを離れてから打弦までの時間、整調と強弱による違い）</span><span class="rf-src">A. Askenfelt and E. V. Jansson, “From touch to string vibrations. I: Timing in the grand piano action,” <i>J. Acoust. Soc. Am.</i>, vol. 88, no. 1, pp. 52–63, 1990, <a href="https://doi.org/10.1121/1.399933" target="_blank" rel="noopener">doi:10.1121/1.399933</a></span></li>
-  <li id="thy-r5"><span class="rf-for">打弦距離 45〜47 mm とレットオフ 1〜3 mm（Timing in the action）、レットオフが 1 mm 未満なら抜けてから打弦まで 1 ms 未満、弱く打つと鍵の底が打弦より遅れ、強く打つと先になること（Key bottom and hammer-string contact）、ハンマーが鍵の約 5 倍の速さで動くこと（The motions of the key and the hammer）</span><span class="rf-src">A. Askenfelt and E. Jansson, “From touch to string vibrations,” in <i>Five Lectures on the Acoustics of the Piano</i>, Royal Swedish Academy of Music, 1990, <a href="https://www.speech.kth.se/music/5_lectures/askenflt/askenflt.html" target="_blank" rel="noopener">speech.kth.se/music/5_lectures/askenflt/</a></span></li>
-</ol>
+<Refs>
+  <Ref for="5 つの部品のモデル、質量と寸法（表 A.1〜A.9、図 A.1）、接触の力と摩擦（式 2.4・2.5・2.10〜2.12、表 2.1・A.8、図 2.7）、ばね（A.4 節）、整調の手順（2.3 節）、鍵を押す力と実験の結果（図 4.1・4.4・4.5・4.8・4.12）">M. C. Hirschkorn, <a href="http://hdl.handle.net/10012/877" target="_blank" rel="noopener">Dynamic Model of a Piano Action Mechanism</a>, MASc thesis, University of Waterloo, 2004</Ref>
+  <Ref for="減衰を食い込む速さに比例させる接触の力の形">K. H. Hunt and F. R. E. Crossley, “Coefficient of Restitution Interpreted as Damping in Vibroimpact,” <i>Journal of Applied Mechanics</i>, vol. 42, no. 2, pp. 440–445, 1975, <a href="https://doi.org/10.1115/1.3423596" target="_blank" rel="noopener">doi:10.1115/1.3423596</a></Ref>
+  <Ref for="滑らかな摩擦の曲線">S. J. Cull and R. W. Tucker, “On the modelling of Coulomb friction,” <i>Journal of Physics A: Mathematical and General</i>, vol. 32, no. 11, pp. 2103–2113, 1999, <a href="https://doi.org/10.1088/0305-4470/32/11/006" target="_blank" rel="noopener">doi:10.1088/0305-4470/32/11/006</a></Ref>
+  <Ref for="アクションの動きの時刻（鍵の底と打弦の関係、ハンマーがジャックを離れてから打弦までの時間、整調と強弱による違い）">A. Askenfelt and E. V. Jansson, “From touch to string vibrations. I: Timing in the grand piano action,” <i>J. Acoust. Soc. Am.</i>, vol. 88, no. 1, pp. 52–63, 1990, <a href="https://doi.org/10.1121/1.399933" target="_blank" rel="noopener">doi:10.1121/1.399933</a></Ref>
+  <Ref for="打弦距離 45〜47 mm とレットオフ 1〜3 mm（Timing in the action）、レットオフが 1 mm 未満なら抜けてから打弦まで 1 ms 未満、弱く打つと鍵の底が打弦より遅れ、強く打つと先になること（Key bottom and hammer-string contact）、ハンマーが鍵の約 5 倍の速さで動くこと（The motions of the key and the hammer）">A. Askenfelt and E. Jansson, “From touch to string vibrations,” in <i>Five Lectures on the Acoustics of the Piano</i>, Royal Swedish Academy of Music, 1990, <a href="https://www.speech.kth.se/music/5_lectures/askenflt/askenflt.html" target="_blank" rel="noopener">speech.kth.se/music/5_lectures/askenflt/</a></Ref>
+</Refs>

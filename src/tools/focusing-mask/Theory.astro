@@ -1,10 +1,11 @@
 ---
+import Cite from '@components/Cite.astro';
+import Ref from '@components/Ref.astro';
+import Refs from '@components/Refs.astro';
 // 動作原理と式（下書き。画面の案が決まったら、画面の名前と合わせて直す）
-/* 本文の出典番号 */
-const rf = (...ns: number[]) => ns.map((n) => `<a class="rf" href="#thy-r${n}">[${n}]</a>`).join('');
 ---
 <h3>星の像</h3>
-<p>星は十分に遠いので、望遠鏡には平らな波面の光が入ります。焦点面の像は開口を通った光の場のフーリエ変換の強度です（フラウンホーファー回折）<Fragment set:html={rf(1, 2)} />。マスクは開口の光の場に掛ける透過率の模様として入ります。</p>
+<p>星は十分に遠いので、望遠鏡には平らな波面の光が入ります。焦点面の像は開口を通った光の場のフーリエ変換の強度です（フラウンホーファー回折）<Cite n={[1, 2]} />。マスクは開口の光の場に掛ける透過率の模様として入ります。</p>
 <ol class="flow" aria-label="星の像を作る流れ">
   <li><b>開口とマスク</b><span>透過率 <math><mi>t</mi></math>（0〜1）を格子に描く</span></li>
   <li><b>ピントのずれの位相</b><span>波長ごとに掛ける</span></li>
@@ -25,13 +26,13 @@ const rf = (...ns: number[]) => ns.map((n) => `<a class="rf" href="#thy-r${n}">[
   <math display="block"><mi>W</mi><mo>=</mo><msub><mi>W</mi><mn>020</mn></msub><msup><mi>ρ</mi><mn>2</mn></msup><mo>,</mo><mspace width="1em"/><msub><mi>W</mi><mn>020</mn></msub><mo>=</mo><mfrac><mrow><mi>Δ</mi><mi>z</mi></mrow><mrow><mn>8</mn><msup><mi>N</mi><mn>2</mn></msup></mrow></mfrac></math>
   <math display="block"><mi>I</mi><mo stretchy="false">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="false">)</mo><mo>=</mo><msup><mrow><mo>|</mo><mi mathvariant="script">F</mi><mo stretchy="false">[</mo><mi>P</mi><mo stretchy="false">]</mo><mrow><mo>(</mo><mfrac><mi>u</mi><mrow><mi>λ</mi><mi>f</mi></mrow></mfrac><mo>,</mo><mfrac><mi>v</mi><mrow><mi>λ</mi><mi>f</mi></mrow></mfrac><mo>)</mo></mrow><mo>|</mo></mrow><mn>2</mn></msup></math>
 </div>
-<p>ピントのずれは開口の縁で <math><msub><mi>W</mi><mn>020</mn></msub></math> になる放物面の波面のずれとして入れます<Fragment set:html={rf(3)} />。λ = 550 nm で 1 波長分のずれは、f/5 で 110 µm、f/10 で 440 µm に当たります。</p>
+<p>ピントのずれは開口の縁で <math><msub><mi>W</mi><mn>020</mn></msub></math> になる放物面の波面のずれとして入れます<Cite n={3} />。λ = 550 nm で 1 波長分のずれは、f/5 で 110 µm、f/10 で 440 µm に当たります。</p>
 
 <h3>波長と色</h3>
-<p>格子で曲がる光の角度は波長に比例します。そのため白い星の光条は、内側が青く外側が赤い虹色の筋になります。400〜700 nm を 16 の帯に分けて波長ごとに計算し、星の色の重みで足し合わせます<Fragment set:html={rf(2)} />。</p>
+<p>格子で曲がる光の角度は波長に比例します。そのため白い星の光条は、内側が青く外側が赤い虹色の筋になります。400〜700 nm を 16 の帯に分けて波長ごとに計算し、星の色の重みで足し合わせます<Cite n={2} />。</p>
 <ul class="tl">
   <li>星の光の強さ: 色温度 <math><mi>T</mi></math> の黒体放射（プランクの式）</li>
-  <li>色: CIE 1931 の等色関数の近似で XYZ に直し、sRGB にする<Fragment set:html={rf(4)} /></li>
+  <li>色: CIE 1931 の等色関数の近似で XYZ に直し、sRGB にする<Cite n={4} /></li>
   <li>白の基準: 6500 K の星を白にする</li>
 </ul>
 <p>焦点面の画素の角度 <math><mi>α</mi></math> を全部の波長でそろえるため、開口の標本の幅 <math><mi>Δ</mi><mi>ξ</mi></math> を波長ごとに変えます。<math><mi>K</mi></math> は FFT の大きさです。</p>
@@ -46,15 +47,15 @@ const rf = (...ns: number[]) => ns.map((n) => `<a class="rf" href="#thy-r${n}">[
   <table class="tt">
     <thead><tr><th scope="col">マスク</th><th scope="col">開口の模様</th><th scope="col">既定値</th><th scope="col">ピントが合ったとき</th></tr></thead>
     <tbody>
-      <tr><th scope="row">バーティノフ<Fragment set:html={rf(5, 6)} /></th><td>半円にスリット、残りの四分円 2 つに ±θ 傾けたスリット</td><td>θ = 20°、周期 f/150</td><td>中央の光条が X の交点を通る</td></tr>
-      <tr><th scope="row">トライ・バーティノフ<Fragment set:html={rf(7)} /></th><td>120° の扇 3 つに、それぞれバーティノフの模様</td><td>θ = 10°、周期 f/150</td><td>3 組がそろって合う（光軸が合っているとき）</td></tr>
-      <tr><th scope="row">キャリー<Fragment set:html={rf(8)} /></th><td>四分円 4 つに斜めのスリット。左右で開きが違う</td><td>開き 12° と 10°</td><td>2 つの X が対称に重なる</td></tr>
-      <tr><th scope="row">ハルトマン<Fragment set:html={rf(9)} /></th><td>穴 3 つ</td><td>穴の径 0.36 <i>R</i></td><td>3 つの像が 1 つになる</td></tr>
-      <tr><th scope="row">シャイナー<Fragment set:html={rf(10)} /></th><td>穴 2 つ</td><td>穴の径 0.36 <i>R</i></td><td>2 つの像が 1 つになる</td></tr>
+      <tr><th scope="row">バーティノフ<Cite n={[5, 6]} /></th><td>半円にスリット、残りの四分円 2 つに ±θ 傾けたスリット</td><td>θ = 20°、周期 f/150</td><td>中央の光条が X の交点を通る</td></tr>
+      <tr><th scope="row">トライ・バーティノフ<Cite n={7} /></th><td>120° の扇 3 つに、それぞれバーティノフの模様</td><td>θ = 10°、周期 f/150</td><td>3 組がそろって合う（光軸が合っているとき）</td></tr>
+      <tr><th scope="row">キャリー<Cite n={8} /></th><td>四分円 4 つに斜めのスリット。左右で開きが違う</td><td>開き 12° と 10°</td><td>2 つの X が対称に重なる</td></tr>
+      <tr><th scope="row">ハルトマン<Cite n={9} /></th><td>穴 3 つ</td><td>穴の径 0.36 <i>R</i></td><td>3 つの像が 1 つになる</td></tr>
+      <tr><th scope="row">シャイナー<Cite n={10} /></th><td>穴 2 つ</td><td>穴の径 0.36 <i>R</i></td><td>2 つの像が 1 つになる</td></tr>
     </tbody>
   </table>
 </div>
-<p>バーティノフマスクは P. Bahtinov が 2005 年に考えました。斜めのスリットの角度は本人が「約 20°」と書いています<Fragment set:html={rf(5)} />。周期（スリットと桟を合わせた幅）を焦点距離の 1/150〜1/200 にする目安は、2008 年に英語圏へ紹介した D. Sakva によります<Fragment set:html={rf(6)} />。</p>
+<p>バーティノフマスクは P. Bahtinov が 2005 年に考えました。斜めのスリットの角度は本人が「約 20°」と書いています<Cite n={5} />。周期（スリットと桟を合わせた幅）を焦点距離の 1/150〜1/200 にする目安は、2008 年に英語圏へ紹介した D. Sakva によります<Cite n={6} />。</p>
 
 <h3>光条のずれとピントのずれ</h3>
 <p>開口の一部 <math><msub><mi>S</mi><mi>j</mi></msub></math> を通った光の像は、ピントがずれると、その部分の重心 <math><msub><mi mathvariant="bold">c</mi><mi>j</mi></msub></math> に比例してずれます。格子の回折光は格子の向きに並ぶので、区画ごとの光条は「ずれた点を通り、格子の向きに伸びる直線」になります。</p>
@@ -67,7 +68,7 @@ const rf = (...ns: number[]) => ns.map((n) => `<a class="rf" href="#thy-r${n}">[
   <math display="block"><mi>Δ</mi><mi>z</mi><mo>=</mo><mfrac><mrow><mn>3</mn><mi>π</mi><mi>N</mi></mrow><mn>2</mn></mfrac><mo>·</mo><mfrac><mi>e</mi><mrow><mn>2</mn><mo>+</mo><mi>tan</mi><mo>⁡</mo><mi>θ</mi></mrow></mfrac></math>
 </div>
 <p>桟のないマスクでは、この式は像を計算して光条の位置を測った値と 1 割以内で合います（このツールのテストで確かめています）。桟があると区画の重心が外へ寄るので、ずれは少し大きくなります。中央遮蔽も同じで、遮蔽率 <math><mi>ε</mi></math> の円環の半分では重心が <math><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><mi>ε</mi><mo>+</mo><msup><mi>ε</mi><mn>2</mn></msup><mo stretchy="false">)</mo><mo>/</mo><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><mi>ε</mi><mo stretchy="false">)</mo></math> 倍の所に移り、ε = 0.35 でずれは約 9 % 大きくなります。斜めのスリットを逆向き（「&gt;」の形）に傾けると、<math><mi>tan</mi><mo>⁡</mo><mi>θ</mi></math> の符号が変わり、感度が下がります。</p>
-<p>解析ソフトで広く使われている式は、N. Noordhoek の Bahtinov Grabber のものです<Fragment set:html={rf(11)} />。θ = 20° で、上の式より約 1 割大きい値になります。</p>
+<p>解析ソフトで広く使われている式は、N. Noordhoek の Bahtinov Grabber のものです<Cite n={11} />。θ = 20° で、上の式より約 1 割大きい値になります。</p>
 <div class="eqs">
   <math display="block"><mi>e</mi><mo>=</mo><mfrac><mn>9</mn><mn>32</mn></mfrac><mo>·</mo><mfrac><mi>D</mi><mi>f</mi></mfrac><mrow><mo stretchy="false">[</mo><mn>1</mn><mo>+</mo><mi>cos</mi><mo>⁡</mo><mn>45</mn><mo>°</mo><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><mi>tan</mi><mo>⁡</mo><mi>θ</mi><mo stretchy="false">)</mo></mrow><mo stretchy="false">]</mo></mrow><mi>Δ</mi><mi>z</mi></math>
 </div>
@@ -78,7 +79,7 @@ const rf = (...ns: number[]) => ns.map((n) => `<a class="rf" href="#thy-r${n}">[
 <p>穴が 2 つでは、焦点の手前と奥で同じ並びになり、どちらへずれたか分かりません。穴が 3 つなら三角形の向きが逆になります。</p>
 
 <h3>JWST の主鏡と画像のマスク</h3>
-<p>ジェイムズ・ウェッブ宇宙望遠鏡（JWST）の主鏡は、六角形のセグメント 18 枚でできています<Fragment set:html={rf(14)} />。星の像に出る 6 本の大きな光条はセグメントと開口の縁から、横の細い 2 本は副鏡を支える縦の支柱から生まれます<Fragment set:html={rf(15)} />。このツールでは次の形を開口として描きます<Fragment set:html={rf(16)} />。</p>
+<p>ジェイムズ・ウェッブ宇宙望遠鏡（JWST）の主鏡は、六角形のセグメント 18 枚でできています<Cite n={14} />。星の像に出る 6 本の大きな光条はセグメントと開口の縁から、横の細い 2 本は副鏡を支える縦の支柱から生まれます<Cite n={15} />。このツールでは次の形を開口として描きます<Cite n={16} />。</p>
 <ul class="tl">
   <li>セグメント: 対辺 1.32 m の六角形を 7 mm の隙間で 2 重に並べ、中央の 1 枚を除いた 18 枚</li>
   <li>副鏡の支柱: 幅 0.1 m の 3 本（上・右下・左下）</li>
@@ -87,22 +88,22 @@ const rf = (...ns: number[]) => ns.map((n) => `<a class="rf" href="#thy-r${n}">[
 <p>画像のマスクは画像の明るさをしきい値で白と黒に分け、光を通す側の透過率を 1 にします。「円の中だけ」は鏡筒の円い口の中に重ね、「画像のまま」は画像の正方形をそのまま開口にします。</p>
 
 <h3>ピントが合っているとみなす範囲</h3>
-<p>波面のずれが 1/4 波長（レイリーの基準）までなら、ピントが合っているとみなします<Fragment set:html={rf(3)} />。この範囲は臨界焦点範囲とも呼ばれます。出典によって定数が 2〜3 倍違うので、計算結果にはどの定数を使ったかを添えます。</p>
+<p>波面のずれが 1/4 波長（レイリーの基準）までなら、ピントが合っているとみなします<Cite n={3} />。この範囲は臨界焦点範囲とも呼ばれます。出典によって定数が 2〜3 倍違うので、計算結果にはどの定数を使ったかを添えます。</p>
 <div class="eqs">
   <math display="block"><mo>|</mo><mi>Δ</mi><mi>z</mi><mo>|</mo><mo>≤</mo><mn>2</mn><mi>λ</mi><msup><mi>N</mi><mn>2</mn></msup></math>
 </div>
-<p>解析ソフトの Bahtinov Grabber は、もっと狭い <math><mo>|</mo><mi>Δ</mi><mi>z</mi><mo>|</mo><mo>&lt;</mo><mn>0.9</mn><mspace width="0.17em"/><mtext>µm</mtext><mo>·</mo><msup><mi>N</mi><mn>2</mn></msup></math> を合焦の判定に使います<Fragment set:html={rf(11)} />。</p>
+<p>解析ソフトの Bahtinov Grabber は、もっと狭い <math><mo>|</mo><mi>Δ</mi><mi>z</mi><mo>|</mo><mo>&lt;</mo><mn>0.9</mn><mspace width="0.17em"/><mtext>µm</mtext><mo>·</mo><msup><mi>N</mi><mn>2</mn></msup></math> を合焦の判定に使います<Cite n={11} />。</p>
 <p>この範囲の端での光条のずれは上の式で約 λ<i>N</i> です。f/5 では 2.8 µm で、3.76 µm の画素の 1 画素に足りません。目では見分けにくいので、解析ソフトは光条全体に直線を当てはめて、画素より細かく読みます。</p>
 
 <h3>大気のゆらぎとカメラ</h3>
-<p>長い露出の星像の広がり（シーイング）は、モファット分布で畳み込みます。β = 4.765 で、大気の乱れの理論から求まる長時間露出の像に近くなります<Fragment set:html={rf(12, 13)} />。</p>
+<p>長い露出の星像の広がり（シーイング）は、モファット分布で畳み込みます。β = 4.765 で、大気の乱れの理論から求まる長時間露出の像に近くなります<Cite n={[12, 13]} />。</p>
 <div class="eqs">
   <math display="block"><mi>I</mi><mo stretchy="false">(</mo><mi>r</mi><mo stretchy="false">)</mo><mo>∝</mo><msup><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><msup><mrow><mo stretchy="false">(</mo><mi>r</mi><mo>/</mo><mi>a</mi><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo stretchy="false">)</mo></mrow><mrow><mo>−</mo><mi>β</mi></mrow></msup><mo>,</mo><mspace width="1em"/><mtext>半値幅</mtext><mo>=</mo><mn>2</mn><mi>a</mi><msqrt><mrow><msup><mn>2</mn><mrow><mn>1</mn><mo>/</mo><mi>β</mi></mrow></msup><mo>−</mo><mn>1</mn></mrow></msqrt></math>
 </div>
 <p>計算した像はカメラの画素の大きさに合わせて面積で積分します。明るい星の芯はすぐに飽和し、飽和させるほど暗い光条が見えてきます。</p>
 
 <h3>星のほかの光源</h3>
-<p>二重星・星団・画像の像は、光源の明るさの分布 <math><mi>O</mi></math> と点像 <math><mi>h</mi></math> の畳み込みです<Fragment set:html={rf(1)} />。点像は視野のどこでも同じとみなします。</p>
+<p>二重星・星団・画像の像は、光源の明るさの分布 <math><mi>O</mi></math> と点像 <math><mi>h</mi></math> の畳み込みです<Cite n={1} />。点像は視野のどこでも同じとみなします。</p>
 <div class="eqs">
   <math display="block"><mi>I</mi><mo stretchy="false">(</mo><mi mathvariant="bold">θ</mi><mo stretchy="false">)</mo><mo>=</mo><mo>∫</mo><mi>O</mi><mo stretchy="false">(</mo><mi mathvariant="bold">θ</mi><mo>′</mo><mo stretchy="false">)</mo><mspace width="0.17em"/><mi>h</mi><mo stretchy="false">(</mo><mi mathvariant="bold">θ</mi><mo>−</mo><mi mathvariant="bold">θ</mi><mo>′</mo><mo stretchy="false">)</mo><mspace width="0.17em"/><mi>d</mi><mi mathvariant="bold">θ</mi><mo>′</mo></math>
 </div>
@@ -151,28 +152,28 @@ const rf = (...ns: number[]) => ns.map((n) => `<a class="rf" href="#thy-r${n}">[
   <li>画像のマスク: 画像を 512 × 512 の正方形に収め（縦横比は保ち、余りと透明な所は黒）、しきい値の前後 ±4 % の明るさで境目をぼかす。開き直したときのため、256 × 256 にした明るさをブラウザに保存する</li>
   <li>JWST の形: セグメントの形の誤差は入れず、支柱は中心を通る直線とした。副鏡の影は中央の穴に収まるので描かない</li>
   <li>二重星: 主星を光軸に、伴星を位置角 60°（上から右回り）に置く</li>
-  <li>星団: 決まった乱数で 90 個。中心に集まるプラマーの分布（半径は幅の 1/8）で、0〜7 等、3500〜15000 K<Fragment set:html={rf(17)} /></li>
+  <li>星団: 決まった乱数で 90 個。中心に集まるプラマーの分布（半径は幅の 1/8）で、0〜7 等、3500〜15000 K<Cite n={17} /></li>
   <li>光源の画像: 長い辺を 1024 画素までに縮め、透明な所は黒とする。開き直したときのため、長い辺 512 画素の JPEG をブラウザに保存する</li>
   <li>光源の画像の明るさ: 白い所の 1 平方秒角あたりの等級。カメラの 1 画素には、その等級の星の光に画素の面積（平方秒角）を掛けた光が入る</li>
 </ul>
 
 <h3>出典</h3>
-<ol class="refs">
-  <li id="thy-r1"><span class="rf-for">フラウンホーファー回折、点像の強度</span><span class="rf-src">J. W. Goodman, <i>Introduction to Fourier Optics</i>, 3rd ed., Roberts &amp; Company, 2005</span></li>
-  <li id="thy-r2"><span class="rf-for">バーティノフマスクを付けた望遠鏡の像のフーリエ光学による計算、波長ごとの像の和</span><span class="rf-src">J. A. van den Born, W. Jellema and E. Dijkstra, “Demonstration of an imaging technique for the measurement of PSF elongation caused by Atmospheric Dispersion,” <i>Mon. Not. R. Astron. Soc.</i>, vol. 512, no. 4, pp. 5812–5822, 2022, doi:10.1093/mnras/stac845</span></li>
-  <li id="thy-r3"><span class="rf-for">ピントのずれの波面 <math><msub><mi>W</mi><mn>020</mn></msub></math>、レイリーの基準による焦点深度</span><span class="rf-src">J. C. Wyant and K. Creath, “Basic Wavefront Aberration Theory for Optical Metrology,” in <i>Applied Optics and Optical Engineering</i>, vol. XI, Academic Press, 1992, pp. 1–53</span></li>
-  <li id="thy-r4"><span class="rf-for">等色関数の近似（多峰の区分ガウス）</span><span class="rf-src">C. Wyman, P.-P. Sloan and P. Shirley, “Simple Analytic Approximations to the CIE XYZ Color Matching Functions,” <i>J. Comput. Graph. Tech.</i>, vol. 2, no. 2, pp. 1–11, 2013</span></li>
-  <li id="thy-r5"><span class="rf-for">バーティノフマスクの考案、斜めのスリットの角度</span><span class="rf-src">P. Bahtinov,「フォーカシングマスクの一案」（原題はロシア語）, astronomy.ru フォーラム topic 10421, 2005-09-22</span></li>
-  <li id="thy-r6"><span class="rf-for">周期の目安 f/s = 150〜200</span><span class="rf-src">D. Sakva, “Revolutionary new way of focusing! No less!,” Cloudy Nights, 2008-07-27</span></li>
-  <li id="thy-r7"><span class="rf-for">トライ・バーティノフマスクの形と角度</span><span class="rf-src">C. Y. Tan, “A Tri-Bahtinov mask for SCT collimation and focusing,” Cloudy Nights, 2016-05-07、生成プログラムは GitHub cytan299/tribahtinov</span></li>
-  <li id="thy-r8"><span class="rf-for">キャリー・マスクの形と角度</span><span class="rf-src">“Carey Mask,” geoastro.co.uk, 2009-03-26</span></li>
-  <li id="thy-r9"><span class="rf-for">ハルトマンの方法</span><span class="rf-src">J. Hartmann, “Objektivuntersuchungen,” <i>Zeitschrift für Instrumentenkunde</i>, vol. 24, pp. 1–21, 33–47, 97–117, 1904</span></li>
-  <li id="thy-r10"><span class="rf-for">シャイナーの円板</span><span class="rf-src">C. Scheiner, <i>Oculus, hoc est: Fundamentum opticum</i>, 1619, Lib. I, Pars II, Cap. V</span></li>
-  <li id="thy-r11"><span class="rf-for">解析ソフトの光条のずれの式と合焦の判定</span><span class="rf-src">N. Noordhoek, Bahtinov Grabber V17.0, 2011（ソースは GitHub wytsep/bahtinov-grabber に保存されたもの）</span></li>
-  <li id="thy-r12"><span class="rf-for">モファット分布の β = 4.765</span><span class="rf-src">I. Trujillo, J. A. L. Aguerri, J. Cepa and C. M. Gutiérrez, “The effects of seeing on Sérsic profiles – II. The Moffat PSF,” <i>Mon. Not. R. Astron. Soc.</i>, vol. 328, no. 3, pp. 977–985, 2001</span></li>
-  <li id="thy-r13"><span class="rf-for">大気の乱れによる長時間露出の像の広がり</span><span class="rf-src">D. L. Fried, “Optical resolution through a randomly inhomogeneous medium for very long and very short exposures,” <i>J. Opt. Soc. Am.</i>, vol. 56, no. 10, pp. 1372–1379, 1966, doi:10.1364/JOSA.56.001372</span></li>
-  <li id="thy-r14"><span class="rf-for">JWST の主鏡のセグメント</span><span class="rf-src">M. W. McElwain et al., “The James Webb Space Telescope Mission: Optical Telescope Element Design, Development, and Performance,” <i>Publ. Astron. Soc. Pac.</i>, vol. 135, 058001, 2023, doi:10.1088/1538-3873/acada0</span></li>
-  <li id="thy-r15"><span class="rf-for">JWST の星の像の光条（6 本と、縦の支柱による横の 2 本）</span><span class="rf-src">J. Rigby et al., “The Science Performance of JWST as Characterized in Commissioning,” <i>Publ. Astron. Soc. Pac.</i>, vol. 135, 048001, 2023, doi:10.1088/1538-3873/acb293</span></li>
-  <li id="thy-r16"><span class="rf-for">JWST の開口の模型（セグメントの大きさ・隙間・支柱の幅と向き）</span><span class="rf-src">prysm documentation, “Segmented Systems”（prysm.readthedocs.io）</span></li>
-  <li id="thy-r17"><span class="rf-for">星団の星の分布（プラマーの分布）</span><span class="rf-src">H. C. Plummer, “On the problem of distribution in globular star clusters,” <i>Mon. Not. R. Astron. Soc.</i>, vol. 71, no. 5, pp. 460–470, 1911, doi:10.1093/mnras/71.5.460</span></li>
-</ol>
+<Refs>
+  <Ref for="フラウンホーファー回折、点像の強度">J. W. Goodman, <i>Introduction to Fourier Optics</i>, 3rd ed., Roberts &amp; Company, 2005</Ref>
+  <Ref for="バーティノフマスクを付けた望遠鏡の像のフーリエ光学による計算、波長ごとの像の和">J. A. van den Born, W. Jellema and E. Dijkstra, “Demonstration of an imaging technique for the measurement of PSF elongation caused by Atmospheric Dispersion,” <i>Mon. Not. R. Astron. Soc.</i>, vol. 512, no. 4, pp. 5812–5822, 2022, doi:10.1093/mnras/stac845</Ref>
+  <Ref><Fragment slot="for">ピントのずれの波面 <math><msub><mi>W</mi><mn>020</mn></msub></math>、レイリーの基準による焦点深度</Fragment>J. C. Wyant and K. Creath, “Basic Wavefront Aberration Theory for Optical Metrology,” in <i>Applied Optics and Optical Engineering</i>, vol. XI, Academic Press, 1992, pp. 1–53</Ref>
+  <Ref for="等色関数の近似（多峰の区分ガウス）">C. Wyman, P.-P. Sloan and P. Shirley, “Simple Analytic Approximations to the CIE XYZ Color Matching Functions,” <i>J. Comput. Graph. Tech.</i>, vol. 2, no. 2, pp. 1–11, 2013</Ref>
+  <Ref for="バーティノフマスクの考案、斜めのスリットの角度">P. Bahtinov,「フォーカシングマスクの一案」（原題はロシア語）, astronomy.ru フォーラム topic 10421, 2005-09-22</Ref>
+  <Ref for="周期の目安 f/s = 150〜200">D. Sakva, “Revolutionary new way of focusing! No less!,” Cloudy Nights, 2008-07-27</Ref>
+  <Ref for="トライ・バーティノフマスクの形と角度">C. Y. Tan, “A Tri-Bahtinov mask for SCT collimation and focusing,” Cloudy Nights, 2016-05-07、生成プログラムは GitHub cytan299/tribahtinov</Ref>
+  <Ref for="キャリー・マスクの形と角度">“Carey Mask,” geoastro.co.uk, 2009-03-26</Ref>
+  <Ref for="ハルトマンの方法">J. Hartmann, “Objektivuntersuchungen,” <i>Zeitschrift für Instrumentenkunde</i>, vol. 24, pp. 1–21, 33–47, 97–117, 1904</Ref>
+  <Ref for="シャイナーの円板">C. Scheiner, <i>Oculus, hoc est: Fundamentum opticum</i>, 1619, Lib. I, Pars II, Cap. V</Ref>
+  <Ref for="解析ソフトの光条のずれの式と合焦の判定">N. Noordhoek, Bahtinov Grabber V17.0, 2011（ソースは GitHub wytsep/bahtinov-grabber に保存されたもの）</Ref>
+  <Ref for="モファット分布の β = 4.765">I. Trujillo, J. A. L. Aguerri, J. Cepa and C. M. Gutiérrez, “The effects of seeing on Sérsic profiles – II. The Moffat PSF,” <i>Mon. Not. R. Astron. Soc.</i>, vol. 328, no. 3, pp. 977–985, 2001</Ref>
+  <Ref for="大気の乱れによる長時間露出の像の広がり">D. L. Fried, “Optical resolution through a randomly inhomogeneous medium for very long and very short exposures,” <i>J. Opt. Soc. Am.</i>, vol. 56, no. 10, pp. 1372–1379, 1966, doi:10.1364/JOSA.56.001372</Ref>
+  <Ref for="JWST の主鏡のセグメント">M. W. McElwain et al., “The James Webb Space Telescope Mission: Optical Telescope Element Design, Development, and Performance,” <i>Publ. Astron. Soc. Pac.</i>, vol. 135, 058001, 2023, doi:10.1088/1538-3873/acada0</Ref>
+  <Ref for="JWST の星の像の光条（6 本と、縦の支柱による横の 2 本）">J. Rigby et al., “The Science Performance of JWST as Characterized in Commissioning,” <i>Publ. Astron. Soc. Pac.</i>, vol. 135, 048001, 2023, doi:10.1088/1538-3873/acb293</Ref>
+  <Ref for="JWST の開口の模型（セグメントの大きさ・隙間・支柱の幅と向き）">prysm documentation, “Segmented Systems”（prysm.readthedocs.io）</Ref>
+  <Ref for="星団の星の分布（プラマーの分布）">H. C. Plummer, “On the problem of distribution in globular star clusters,” <i>Mon. Not. R. Astron. Soc.</i>, vol. 71, no. 5, pp. 460–470, 1911, doi:10.1093/mnras/71.5.460</Ref>
+</Refs>

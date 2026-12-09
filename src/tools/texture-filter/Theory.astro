@@ -1,6 +1,9 @@
 ---
+import Cite from '@components/Cite.astro';
+import Ref from '@components/Ref.astro';
+import Refs from '@components/Refs.astro';
+
 // 動作原理と式
-const rf = (n: number) => `<a class="rf" href="#thy-r${n}">[${n}]</a>`;
 const sub = (s: string, i: string) => `<msub><mi>${s}</mi><mi>${i}</mi></msub>`;
 const par = (x: string) => `<mo stretchy="false">(</mo>${x}<mo stretchy="false">)</mo>`;
 const d = (a: string, b: string) =>
@@ -16,7 +19,7 @@ const fl = (x: string) => `<mo>⌊</mo>${x}<mo>⌋</mo>`;
   <math display="block" set:html={`${lam}<mo>=</mo>${sub('log', '2')}<mi>ρ</mi>`} />
 </div>
 <ul class="tl">
-  <li><math><mi>u</mi><mo>,</mo><mi>v</mi></math> はテクスチャの画素の単位の座標、<math><mi>x</mi><mo>,</mo><mi>y</mi></math> は画面の画素。<math><mi>ρ</mi></math> は画面の 1 画素がテクスチャの何画素ぶんを覆うか<Fragment set:html={rf(2)} /></li>
+  <li><math><mi>u</mi><mo>,</mo><mi>v</mi></math> はテクスチャの画素の単位の座標、<math><mi>x</mi><mo>,</mo><mi>y</mi></math> は画面の画素。<math><mi>ρ</mi></math> は画面の 1 画素がテクスチャの何画素ぶんを覆うか<Cite n={2} /></li>
   <li>遠い道ほど <math><mi>ρ</mi></math> が大きい。1 画素が多くの画素を覆うのに 1 点だけ読むと、読む点が動くたびに色が飛び、ちらつきとモアレになる</li>
   <li>詳細度 <math set:html={lam} /> は使う段の番号。0 が元の絵で、1 増えるごとに絵の一辺が半分になる</li>
 </ul>
@@ -26,7 +29,7 @@ const fl = (x: string) => `<mo>⌊</mo>${x}<mo>⌋</mo>`;
   <math display="block" set:html={`<mn>1</mn><mo>+</mo><mfrac><mn>1</mn><mn>4</mn></mfrac><mo>+</mo><mfrac><mn>1</mn><mn>16</mn></mfrac><mo>+</mo><mo>⋯</mo><mo>=</mo><mfrac><mn>4</mn><mn>3</mn></mfrac><mo>≈</mo><mn>1.33</mn>`} />
 </div>
 <ul class="tl">
-  <li>元の絵の 2 × 2 画素を平均して一辺が半分の絵を作り、1 × 1 画素までくり返す<Fragment set:html={rf(1)} /></li>
+  <li>元の絵の 2 × 2 画素を平均して一辺が半分の絵を作り、1 × 1 画素までくり返す<Cite n={1} /></li>
   <li>段 <math><mi>l</mi></math> の 1 画素は元の絵の <math><msup><mn>2</mn><mi>l</mi></msup><mo>×</mo><msup><mn>2</mn><mi>l</mi></msup></math> 画素の平均。遠い所でその段を読めば、1 点で覆う範囲の平均の色になる</li>
   <li>すべての段を合わせても、メモリは元の絵の 4/3 倍で済む</li>
 </ul>
@@ -46,7 +49,7 @@ const fl = (x: string) => `<mo>⌊</mo>${x}<mo>⌋</mo>`;
   </tbody>
 </table></div>
 <ul class="tl">
-  <li>読む画素と混ぜ方の違いが、ぼけとちらつきの兼ね合いを決める<Fragment set:html={rf(4)} /></li>
+  <li>読む画素と混ぜ方の違いが、ぼけとちらつきの兼ね合いを決める<Cite n={4} /></li>
   <li>ミップマップを使う最近傍とバイリニアは、<math set:html={lam} /> を丸めた 1 段だけを読む。段の境目で模様の細かさが急に変わり、帯の筋が見える</li>
   <li>トライリニアは隣の 2 段を混ぜるので、境目の筋が消える</li>
 </ul>
@@ -57,7 +60,7 @@ const fl = (x: string) => `<mo>⌊</mo>${x}<mo>⌋</mo>`;
   <math display="block" set:html={`${lam}<mo>=</mo>${sub('log', '2')}<mfrac>${sub('P', 'max')}<mi>N</mi></mfrac>`} />
 </div>
 <ul class="tl">
-  <li><math set:html={sub('P', 'max')} />・<math set:html={sub('P', 'min')} /> は 1 画素が覆う範囲の長い辺と短い辺（テクスチャの画素）<Fragment set:html={rf(3)} /></li>
+  <li><math set:html={sub('P', 'max')} />・<math set:html={sub('P', 'min')} /> は 1 画素が覆う範囲の長い辺と短い辺（テクスチャの画素）<Cite n={3} /></li>
   <li>浅く見下ろす道では範囲が奥へ細長い。トライリニアは長い辺に合わせた段を読むので、横の向きまでぼける</li>
   <li>異方性は範囲を <math><mi>N</mi></math> 点に分け、1 点が覆う長さに合わせた細かい段を読む。倍率は <math><mi>N</mi></math> の上限</li>
 </ul>
@@ -74,9 +77,9 @@ const fl = (x: string) => `<mo>⌊</mo>${x}<mo>⌋</mo>`;
 </ul>
 
 <h3>出典</h3>
-<ol class="refs">
-  <li id="thy-r1"><span class="rf-for">ミップマップ</span><span class="rf-src">L. Williams, “Pyramidal parametrics,” <i>Computer Graphics (Proc. SIGGRAPH ’83)</i>, vol. 17, no. 3, pp. 1–11, 1983</span></li>
-  <li id="thy-r2"><span class="rf-for">詳細度と縮小のフィルタ</span><span class="rf-src">Khronos Group, <i>OpenGL ES Version 3.0.6</i>, sec. 3.8.10 “Texture Minification,” 2019</span></li>
-  <li id="thy-r3"><span class="rf-for">異方性フィルタ</span><span class="rf-src">Khronos Group, <i>EXT_texture_filter_anisotropic</i>, OpenGL Registry</span></li>
-  <li id="thy-r4"><span class="rf-for">テクスチャマッピングとフィルタの概観</span><span class="rf-src">P. S. Heckbert, “Survey of texture mapping,” <i>IEEE Computer Graphics and Applications</i>, vol. 6, no. 11, pp. 56–67, 1986</span></li>
-</ol>
+<Refs>
+  <Ref for="ミップマップ">L. Williams, “Pyramidal parametrics,” <i>Computer Graphics (Proc. SIGGRAPH ’83)</i>, vol. 17, no. 3, pp. 1–11, 1983</Ref>
+  <Ref for="詳細度と縮小のフィルタ">Khronos Group, <i>OpenGL ES Version 3.0.6</i>, sec. 3.8.10 “Texture Minification,” 2019</Ref>
+  <Ref for="異方性フィルタ">Khronos Group, <i>EXT_texture_filter_anisotropic</i>, OpenGL Registry</Ref>
+  <Ref for="テクスチャマッピングとフィルタの概観">P. S. Heckbert, “Survey of texture mapping,” <i>IEEE Computer Graphics and Applications</i>, vol. 6, no. 11, pp. 56–67, 1986</Ref>
+</Refs>

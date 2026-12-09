@@ -1,4 +1,7 @@
 ---
+import Cite from '@components/Cite.astro';
+import Refs from '@components/Refs.astro';
+
 // 動作原理と式
 type Ref = { for: string; src: string };
 const REFS: readonly Ref[] = [
@@ -54,8 +57,8 @@ const REFS: readonly Ref[] = [
   <li><b>チェーン</b><span>14T → 38T</span></li>
   <li><b>後輪</b></li>
 </ol>
-<p>クランク軸のドライブプレートに、ばねで引かれたシューが 3 個あります。回転が上がるとシューが遠心力で開き、ドラムの内側に触れます<a class="rf" href="#thy-r7">[7]</a>。ドラムはプライマリドライブギア 19T と一体で、メインシャフトのクラッチアウター 65T を回します<a class="rf" href="#thy-r1">[1]</a><a class="rf" href="#thy-r4">[4]</a>。19T には音を抑えるシザーズギアが付いています。</p>
-<p>発進は遠心クラッチが受け持ち、多板クラッチは変速のときだけ切れます<a class="rf" href="#thy-r5">[5]</a>。カウンターシャフトの先のスプロケット 14T からチェーン（428・108 リンク）で後輪の 38T を回します<a class="rf" href="#thy-r1">[1]</a>。JA55 は 1 次減速が 67/20 = 3.350、後輪のスプロケットが 39T です<a class="rf" href="#thy-r2">[2]</a>。</p>
+<p>クランク軸のドライブプレートに、ばねで引かれたシューが 3 個あります。回転が上がるとシューが遠心力で開き、ドラムの内側に触れます<Cite n={7} />。ドラムはプライマリドライブギア 19T と一体で、メインシャフトのクラッチアウター 65T を回します<Cite n={[1, 4]} />。19T には音を抑えるシザーズギアが付いています。</p>
+<p>発進は遠心クラッチが受け持ち、多板クラッチは変速のときだけ切れます<Cite n={5} />。カウンターシャフトの先のスプロケット 14T からチェーン（428・108 リンク）で後輪の 38T を回します<Cite n={1} />。JA55 は 1 次減速が 67/20 = 3.350、後輪のスプロケットが 39T です<Cite n={2} />。</p>
 
 <h3>減速比と速さ</h3>
 <div class="tt-w"><table class="tt">
@@ -67,7 +70,7 @@ const REFS: readonly Ref[] = [
     <tr><th>4 速</th><td class="num">26T</td><td class="num">24T</td><td class="num">0.923</td><td class="num">8.571</td><td class="num">37.5 km/h</td></tr>
   </tbody>
 </table></div>
-<p>歯数は部品表<a class="rf" href="#thy-r1">[1]</a>、比は諸元<a class="rf" href="#thy-r3">[3]</a>の値です。総減速比 <math><mi>i</mi></math> はクランク軸と後輪の回転の比で、後輪の半径 <math><mi>r</mi></math> から車速 <math><mi>v</mi></math> が決まります。</p>
+<p>歯数は部品表<Cite n={1} />、比は諸元<Cite n={3} />の値です。総減速比 <math><mi>i</mi></math> はクランク軸と後輪の回転の比で、後輪の半径 <math><mi>r</mi></math> から車速 <math><mi>v</mi></math> が決まります。</p>
 <div class="eqs">
   <math display="block"><mi>i</mi><mo>=</mo><msub><mi>i</mi><mn>1</mn></msub><msub><mi>i</mi><mi mathvariant="normal">g</mi></msub><msub><mi>i</mi><mn>2</mn></msub><mo>=</mo><mfrac><mn>65</mn><mn>19</mn></mfrac><mo>·</mo><mfrac><msub><mi>z</mi><mi mathvariant="normal">c</mi></msub><msub><mi>z</mi><mi mathvariant="normal">m</mi></msub></mfrac><mo>·</mo><mfrac><mn>38</mn><mn>14</mn></mfrac></math>
   <math display="block"><mi>v</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mi>π</mi><mi>r</mi><mi>n</mi></mrow><mrow><mn>60</mn><mi>i</mi></mrow></mfrac></math>
@@ -75,7 +78,7 @@ const REFS: readonly Ref[] = [
 <p><math><mi>n</mi></math> はクランク軸の回転数 [rpm] です。1 速の 3,000 rpm は <math><mn>2</mn><mi>π</mi><mo>·</mo><mn>0.284</mn><mo>·</mo><mn>3000</mn><mo>/</mo><mo stretchy="false">(</mo><mn>60</mn><mo>·</mo><mn>23.21</mn><mo stretchy="false">)</mo><mo>=</mo><mn>3.84</mn></math> m/s で、約 14 km/h です。</p>
 
 <h3>常時噛合とドグ</h3>
-<p>4 組の歯車はいつも噛み合っていて、どれが動力を伝えるかをドグで選びます。軸の上の並びはクラッチの側から M1 M3 M2 M4 と C1 C3 C2 C4 です<a class="rf" href="#thy-r1">[1]</a>。</p>
+<p>4 組の歯車はいつも噛み合っていて、どれが動力を伝えるかをドグで選びます。軸の上の並びはクラッチの側から M1 M3 M2 M4 と C1 C3 C2 C4 です<Cite n={1} />。</p>
 <ul class="tl">
   <li>M1 はメインシャフトと一体、C4 はカウンターシャフトに固定</li>
   <li>M3・M4・C1・C2 はブッシュの上で空転</li>
@@ -84,15 +87,15 @@ const REFS: readonly Ref[] = [
 </ul>
 
 <h3>ワンウェイクラッチ</h3>
-<p>遠心クラッチと並んで、ローラーのワンウェイクラッチがクランク軸とドラムの間にあります<a class="rf" href="#thy-r1">[1]</a><a class="rf" href="#thy-r7">[7]</a>。ドラムがクランク軸より速いときだけつながり、後輪の側からエンジンを回します。シューが閉じる低い回転でも、エンジンブレーキ・押しがけ・キックが効くのはこのためです。</p>
+<p>遠心クラッチと並んで、ローラーのワンウェイクラッチがクランク軸とドラムの間にあります<Cite n={[1, 7]} />。ドラムがクランク軸より速いときだけつながり、後輪の側からエンジンを回します。シューが閉じる低い回転でも、エンジンブレーキ・押しがけ・キックが効くのはこのためです。</p>
 
 <h3>チェンジペダルとシフトドラム</h3>
-<p>シフトスピンドルには遊びがあります。踏み始めはクラッチレバーとリフターカムだけが回り、ボールがリフターを押して多板クラッチを切ります<a class="rf" href="#thy-r8">[8]</a>。その先でマスターアームがドラムを回します<a class="rf" href="#thy-r6">[6]</a>。</p>
+<p>シフトスピンドルには遊びがあります。踏み始めはクラッチレバーとリフターカムだけが回り、ボールがリフターを押して多板クラッチを切ります<Cite n={8} />。その先でマスターアームがドラムを回します<Cite n={6} />。</p>
 <ul class="tl">
   <li>ドラムの溝 2 本がフォーク 2 本を動かす</li>
-  <li>星形のシフトカムに止まる所が 5 か所（N・1・2・3・4）あり、ストッパーアームが押さえる<a class="rf" href="#thy-r6">[6]</a></li>
-  <li>停車中だけ、4 速からさらに踏むと N へ、N から逆に踏むと 4 速へ回る（ロータリー）<a class="rf" href="#thy-r3">[3]</a></li>
-  <li>カウンターシャフトのドラムロックプレートは摩擦ばねで軸に引きずられ、軸が回っている間は 4 速と N の間の道をふさぐ<a class="rf" href="#thy-r1">[1]</a><a class="rf" href="#thy-r6">[6]</a><a class="rf" href="#thy-r9">[9]</a></li>
+  <li>星形のシフトカムに止まる所が 5 か所（N・1・2・3・4）あり、ストッパーアームが押さえる<Cite n={6} /></li>
+  <li>停車中だけ、4 速からさらに踏むと N へ、N から逆に踏むと 4 速へ回る（ロータリー）<Cite n={3} /></li>
+  <li>カウンターシャフトのドラムロックプレートは摩擦ばねで軸に引きずられ、軸が回っている間は 4 速と N の間の道をふさぐ<Cite n={[1, 6, 9]} /></li>
 </ul>
 
 <h3>2→1 の噛み合いの遅れ</h3>
@@ -119,7 +122,7 @@ const REFS: readonly Ref[] = [
 <p>上限に届かなければ両側は同じ回転で回り、届けば滑ります。ワンウェイクラッチは範囲を片側だけにします。車体の重さ・転がり抵抗・空気抵抗は、メインシャフトの側の慣性と負荷に換算して入れます。</p>
 
 <h3>録音への当てはめ</h3>
-<p>遠心クラッチの係数は実車の発進の録音<a class="rf" href="#thy-r10">[10]</a>から回転数を読み、次の 3 つが合うように決めました。</p>
+<p>遠心クラッチの係数は実車の発進の録音<Cite n={10} />から回転数を読み、次の 3 つが合うように決めました。</p>
 <div class="tt-w"><table class="tt">
   <thead><tr><th></th><th>録音</th><th>模型</th></tr></thead>
   <tbody>
@@ -136,14 +139,7 @@ const REFS: readonly Ref[] = [
 </ul>
 
 <h3>出典</h3>
-<ol class="refs">
-  {REFS.map((r, i) => (
-    <li id={`thy-r${i + 1}`}>
-      <span class="rf-for">{r.for}</span>
-      <span class="rf-src">{r.src}</span>
-    </li>
-  ))}
-</ol>
+<Refs items={REFS} />
 
 <h3>このツールで決めたこと</h3>
 <ul class="tl">

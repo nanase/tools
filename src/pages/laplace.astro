@@ -1,11 +1,15 @@
 ---
 import PageTitle from '@components/PageTitle.astro';
+import Panel from '@components/Panel.astro';
+import Ref from '@components/Ref.astro';
+import Refs from '@components/Refs.astro';
 import RelatedTools from '@components/RelatedTools.astro';
+import { CHP } from '@lib/page/cite';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import '../styles/how.css';
 import '../styles/chapters.css';
 import '../tools/laplace/style.css';
-import { chaptersHtml } from '../tools/laplace/chapters';
+import { chaptersHtml, REFS } from '../tools/laplace/chapters';
 
 /* 章立てて解説するページ（z 変換と同じ形）。章の HTML はビルド時に作り、data-view（1 問ずつ・すべて）は lib/page/chapter-page.ts が切り替える */
 const name = 'ラプラス変換';
@@ -13,7 +17,12 @@ const id = 'laplace';
 ---
 <SiteLayout title={name} tool={{ id, name }}>
   <PageTitle title={name} noReset>s 平面の点を動かし、波・伝達関数・周波数特性とラプラス変換のつながりを 6 つの問いで確かめます。</PageTitle>
-  <div class="chp lap" id="lap" data-view="one" set:html={chaptersHtml()} />
+  <div class="chp lap" id="lap" data-view="one">
+    <Fragment set:html={chaptersHtml()} />
+    <Panel hid="hd-refs" title="出典" class="crefs">
+      <Refs pre={CHP}>{REFS.map(([f, s]) => <Ref><Fragment slot="for" set:html={f} /><Fragment set:html={s} /></Ref>)}</Refs>
+    </Panel>
+  </div>
   <RelatedTools current={id} />
   <script>
     import '../tools/laplace/client';

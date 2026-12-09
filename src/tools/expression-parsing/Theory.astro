@@ -1,4 +1,8 @@
 ---
+import Cite from '@components/Cite.astro';
+import Refs from '@components/Refs.astro';
+import { cite } from '@lib/page/cite';
+
 // 動作原理と式
 type Ref = { for: string; src: string };
 const REFS: readonly Ref[] = [
@@ -43,18 +47,17 @@ const REFS: readonly Ref[] = [
     src: 'K. E. Iverson, A Programming Language, Wiley, 1962',
   },
 ];
-const Rf = (i: number) => `<a class="rf" href="#thy-r${i}">[${i}]</a>`;
 const METHOD_ROWS = [
-  ['操車場', '記号のスタックと木の列', 'n に比例', Rf(2)],
-  ['シフト還元', '数も記号も 1 本のスタック', 'n に比例', Rf(4)],
-  ['再帰下降', '順位の数だけ処理を呼ぶ', 'n × 順位の数に比例', Rf(1)],
-  ['Pratt', '順位の下限を渡して呼ぶ', 'n に比例', Rf(5)],
-  ['バックトラック', '失敗すると戻って読み直す', '括弧の深さに対して指数的', Rf(6)],
-  ['パックラット', '読んだ結果を覚える', 'n に比例', Rf(7)],
+  ['操車場', '記号のスタックと木の列', 'n に比例', cite(2)],
+  ['シフト還元', '数も記号も 1 本のスタック', 'n に比例', cite(4)],
+  ['再帰下降', '順位の数だけ処理を呼ぶ', 'n × 順位の数に比例', cite(1)],
+  ['Pratt', '順位の下限を渡して呼ぶ', 'n に比例', cite(5)],
+  ['バックトラック', '失敗すると戻って読み直す', '括弧の深さに対して指数的', cite(6)],
+  ['パックラット', '読んだ結果を覚える', 'n に比例', cite(7)],
 ];
 ---
 <h3>式から答えまで</h3>
-<p>式は 3 つの工程で計算します <Fragment set:html={Rf(1)} />。</p>
+<p>式は 3 つの工程で計算します <Cite n={1} />。</p>
 <ul class="tl">
   <li>字句解析: 文字の並びを数と記号に分ける。<code>12</code> は 2 文字でも 1 つの数</li>
   <li>構文解析: 字句の並びから木を組む。下の丸ほど先に計算する</li>
@@ -63,7 +66,7 @@ const METHOD_ROWS = [
 <p>括弧は木の形を決めたら役目を終えるので、木には残りません。</p>
 
 <h3>順位と結合</h3>
-<p>木の形は、隣り合う 2 つの演算子のどちらを先に計算するかで決まります <Fragment set:html={Rf(3)} />。</p>
+<p>木の形は、隣り合う 2 つの演算子のどちらを先に計算するかで決まります <Cite n={3} />。</p>
 <ul class="tl">
   <li>順位が違う: 順位の高い演算子を先に計算する。<code>1 + 2 × 3</code> は × が先で 7</li>
   <li>順位が同じで左結合: 左を先に計算する。<code>8 − 3 − 2</code> は (8 − 3) − 2 で 3</li>
@@ -77,9 +80,9 @@ const METHOD_ROWS = [
   <tbody>
     <tr><th scope="row">数学の慣習</th><td>^ → 符号 → × ÷ → + −</td><td>-2 ^ 2 = −4</td></tr>
     <tr><th scope="row">省略した × を優先</th><td>2(3) の × を ÷ より先に計算</td><td>6 / 2(1 + 2) = 1</td></tr>
-    <tr><th scope="row">Excel <Fragment set:html={Rf(8)} /></th><td>符号 → ^ → × ÷ → + −、同じ順位は左から</td><td>-2 ^ 2 = 4、2 ^ 3 ^ 2 = 64</td></tr>
-    <tr><th scope="row">標準の電卓 <Fragment set:html={Rf(9)} /></th><td>入力した順に計算</td><td>1 + 2 * 3 = 9</td></tr>
-    <tr><th scope="row">APL <Fragment set:html={Rf(10)} /></th><td>順位なし、右から計算</td><td>8 - 3 - 2 = 7</td></tr>
+    <tr><th scope="row">Excel <Cite n={8} /></th><td>符号 → ^ → × ÷ → + −、同じ順位は左から</td><td>-2 ^ 2 = 4、2 ^ 3 ^ 2 = 64</td></tr>
+    <tr><th scope="row">標準の電卓 <Cite n={9} /></th><td>入力した順に計算</td><td>1 + 2 * 3 = 9</td></tr>
+    <tr><th scope="row">APL <Cite n={10} /></th><td>順位なし、右から計算</td><td>8 - 3 - 2 = 7</td></tr>
   </tbody>
 </table></div>
 
@@ -111,14 +114,7 @@ const METHOD_ROWS = [
 </ul>
 
 <h3>出典</h3>
-<ol class="refs">
-  {REFS.map((r, i) => (
-    <li id={`thy-r${i + 1}`}>
-      <span class="rf-for">{r.for}</span>
-      <span class="rf-src">{r.src}</span>
-    </li>
-  ))}
-</ol>
+<Refs items={REFS} />
 
 <h3>このツールで決めたこと</h3>
 <ul class="tl">
