@@ -75,7 +75,10 @@ export class BusPlayer<S extends BusSim> {
       const s = this.h.simulate();
       this.sim = s;
       this.stops = this.h.stops(s);
-      if (this.pt > s.dur) this.pt = 0;
+      if (this.pt > s.dur) {
+        this.pt = 0;
+        this.hold = 0;
+      }
       this.h.show(s);
       this.dirty = true;
     });
@@ -157,6 +160,14 @@ export class BusPlayer<S extends BusSim> {
     const l = this.playing ? '一時停止' : '再生';
     pp.title = l;
     pp.setAttribute('aria-label', l);
+    this.syncStatus();
+  }
+
+  /** 状態の文字と LED。再生・一時停止のボタンを押した直後にも、描き直しを待たずに合わせる */
+  private syncStatus(): void {
+    const { text, led } = this.h.status;
+    txt(text, this.playing ? (this.hold > 0 ? '完了' : '再生中') : '一時停止中');
+    $(led).className = `led${this.playing ? (this.hold > 0 ? ' half' : ' on') : ''}`;
   }
 
   private syncTransport(s: S): void {
@@ -169,9 +180,7 @@ export class BusPlayer<S extends BusSim> {
     txt('#tp-a', String(a));
     txt('#tp-b', String(b));
     txt('#tp-t', `${this.h.fmtT(this.pt)} / ${this.h.fmtT(s.dur)}`);
-    const { text, led } = this.h.status;
-    txt(text, this.playing ? (this.hold > 0 ? '完了' : '再生中') : '一時停止中');
-    $(led).className = `led${this.playing ? (this.hold > 0 ? ' half' : ' on') : ''}`;
+    this.syncStatus();
   }
 
   private step(dt: number): void {

@@ -11,12 +11,12 @@ import { $, $$, esc, setHtml as html, setText as txt } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { addRow, mark } from '@lib/ui/reset';
 import { forget, store } from '@lib/ui/store';
-import { storedNumber, storedString } from '@lib/ui/stored';
+import { storedFinite, storedString } from '@lib/ui/stored';
 import { type Decoded, decode } from './decode';
 import { type Cat, catOf, cwEdges, drawMap, drawMask, drawPlain, QZ, STAGE } from './draw';
 import { capBits, ccBits, type Encoded, type EncodeError, encode, MODE_NAME, type Mode } from './encode';
 import { setAutoVer, TEXT0, VER } from './params';
-import { ECCS, type Ecc, ROLE_NAME, Role } from './spec';
+import { ECCS, type Ecc, MASKS, ROLE_NAME, Role } from './spec';
 import { inspect, inspectSoil, vis } from './view';
 
 initToolPage();
@@ -51,7 +51,7 @@ const boostCh = new Choice<string>($('#p-boost'), () => rebuild());
 const P = new ParamGroup<'ver'>([VER], () => rebuild());
 
 /** 固定したマスク（−1 は自動） */
-let maskFix = storedNumber('mask') ?? -1;
+let maskFix = storedFinite('mask', (v) => Number.isInteger(v) && v >= 0 && v < MASKS.length) ?? -1;
 const mautoCh = new Choice<string>($('#p-mauto'), (v) => {
   maskFix = v === 'auto' ? -1 : (q?.mask ?? 0);
   saveMask();

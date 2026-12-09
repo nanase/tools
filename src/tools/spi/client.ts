@@ -120,6 +120,7 @@ const syncBoth = () => {
 const dest = new Choice<string>($('#p-dest'), (v) => {
   C.dest = Math.max(0, Math.min(DEVS.length - 1, Number(v) || 0));
   player.pt = 0;
+  player.hold = 0;
   player.recompute();
 });
 const syncConn = () => {
@@ -132,6 +133,7 @@ new Choice<string>($('#p-conn'), (v) => {
   C.conn = v === 'chain' ? 'chain' : 'cs';
   syncConn();
   player.pt = 0;
+  player.hold = 0;
   player.recompute();
 });
 new Choice<string>($('#p-mode'), (v) => {

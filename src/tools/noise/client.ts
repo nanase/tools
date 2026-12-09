@@ -30,7 +30,7 @@ import { fx, RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
 import { DV } from '@lib/ui/scope';
 import { store } from '@lib/ui/store';
-import { storedNumber } from '@lib/ui/stored';
+import { storedFinite } from '@lib/ui/stored';
 import { svgPt } from '@lib/ui/svg-point';
 import { bands, dbfs, FIT_HI, FIT_LO, type Fit, fitSlope, hist, psdOffset, rawPower, stats, Welch } from './analysis';
 import { AFS, NoiseAudio } from './audio';
@@ -219,7 +219,7 @@ Object.assign(S, {
 });
 Object.assign(S.lf, { form: formC.value, xnor: fbC.value === 'xnor' });
 {
-  const ex = storedNumber('lf:exps');
+  const ex = storedFinite('lf:exps');
   S.lf.exps = S.tapm === 'custom' && ex !== undefined ? ex >>> 0 : tableExps(S.lf.n);
 }
 
