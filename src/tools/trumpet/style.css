@@ -9,7 +9,7 @@
 }
 .wv-sw{margin:4px 0 12px}
 .res-aux{margin:0 0 10px;text-align:right}
-.m-sub{display:block;margin-top:2px;font:12px/1.5 var(--sans);color:var(--ink-3)}
+.m-main .m-sub{margin-top:2px}
 .bmet,.rmet{margin-top:12px}
 .bmet .m dd,.rmet .m dd{font-size:16px}
 .a-z,.a-room,.a-blow,.a-inst{container-type:inline-size}

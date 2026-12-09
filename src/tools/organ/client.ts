@@ -616,7 +616,7 @@ function roomView(): void {
 /* ---------- 計算結果 ---------- */
 /** 計算結果の 1 項目。fixed は補足が変わらない文（折り返して全文を見せる） */
 const mrow = (dt: string, dd: string, sub = '', fixed = false) =>
-  `<div class="m"><dt>${dt}</dt><dd><span>${dd}</span>${sub ? `<span class="m-sub${fixed ? ' static' : ''}">${sub}</span>` : ''}</dd></div>`;
+  `<div class="m"><dt>${dt}</dt><dd><span>${dd}</span>${sub ? `<span class="m-sub sans${fixed ? ' static' : ''}">${sub}</span>` : ''}</dd></div>`;
 function results(): void {
   const { stop, key } = S.last,
     s = stopOf(stop),
@@ -625,7 +625,7 @@ function results(): void {
     html('#res', '');
     return;
   }
-  let h = `<div class="m m-main"><dt>鳴る高さ <i>f</i><sub>1</sub></dt><dd><span>${ro(t.fMeas, 'Hz', 5)}</span><span class="m-sub">${s.name}、鍵 ${noteName(key)}（目標 ${fmtR(t.f, 'Hz', 5)}）</span></dd></div>`;
+  let h = `<div class="m m-main"><dt>鳴る高さ <i>f</i><sub>1</sub></dt><dd><span>${ro(t.fMeas, 'Hz', 5)}</span><span class="m-sub sans">${s.name}、鍵 ${noteName(key)}（目標 ${fmtR(t.f, 'Hz', 5)}）</span></dd></div>`;
   if (t.kind === 'flue') {
     const v = flueView(t, chestOf(s)),
       fl = v.s;

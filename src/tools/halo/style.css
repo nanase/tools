@@ -50,8 +50,6 @@
 .xs .xnone{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:20px;color:var(--screen-ink);font-size:13.5px;line-height:1.8;text-align:center}
 .xcap{margin:8px 2px 0;color:var(--ink-2);font-size:13.5px;line-height:1.7}
 .a-ray .metrics{margin-top:8px}
-.m-sub{font:12px/1.5 var(--sans);color:var(--ink-3);margin-top:2px;display:block}
-.m-main .m-sub{margin-top:4px}
 .a-out .m-main{grid-column:1/-1}
 
 /* 母集団の行: 選んでいる母集団の値を出す */

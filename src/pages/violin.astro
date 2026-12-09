@@ -183,7 +183,7 @@ const METERS = [
         </div>
         <dl class="metrics bmet">
           {['G', 'D', 'A', 'E'].map((n) => (
-            <div class="m"><dt>{n} 線の開放 <i>f</i><sub>1</sub></dt><dd><span id={`tf-${n}`}></span><span class="m-sub" id={`tt-${n}`}></span></dd></div>
+            <div class="m"><dt>{n} 線の開放 <i>f</i><sub>1</sub></dt><dd><span id={`tf-${n}`}></span><span class="m-sub sans" id={`tt-${n}`}></span></dd></div>
           ))}
         </dl>
       </Panel>
@@ -275,14 +275,14 @@ const METERS = [
       <Collapsible hid="hd-res" title="計算結果" class="a-out">
         <p class="aux res-aux" id="res-aux">弓が触れている弦（いちばん高い弦）</p>
         <dl class="metrics">
-          <div class="m m-main"><dt>第 1 部分音 <i>f</i><sub>1</sub></dt><dd><span id="o-f1"></span><span class="m-sub" id="o-f1s"></span></dd></div>
+          <div class="m m-main"><dt>第 1 部分音 <i>f</i><sub>1</sub></dt><dd><span id="o-f1"></span><span class="m-sub sans" id="o-f1s"></span></dd></div>
           <div class="m"><dt>振動する長さ <i>L</i></dt><dd id="o-l"></dd></div>
           <div class="m"><dt>張力 <i>T</i></dt><dd id="o-t"></dd></div>
           <div class="m"><dt>線密度 <i>μ</i></dt><dd id="o-mu"></dd></div>
           <div class="m"><dt>波の速さ <i>c</i></dt><dd id="o-c"></dd></div>
           <div class="m"><dt>特性インピーダンス <i>Z</i><sub>0</sub></dt><dd id="o-z0"></dd></div>
           <div class="m"><dt>駒の力の振幅 <i>Z</i><sub>0</sub><i>v</i><sub>b</sub>/<i>β</i></dt><dd id="o-fb"></dd></div>
-          <div class="m"><dt>弦の中ほどの全振幅</dt><dd><span id="o-amp"></span><span class="m-sub" id="o-amps"></span></dd></div>
+          <div class="m"><dt>弦の中ほどの全振幅</dt><dd><span id="o-amp"></span><span class="m-sub sans" id="o-amps"></span></dd></div>
         </dl>
       </Collapsible>
     </div>

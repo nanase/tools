@@ -82,14 +82,14 @@ const name = 'カメラレンズ';
           <svg viewBox={`0 0 ${ABR.w} ${ABR.h}`} id="abr" role="img" aria-label="収差の図"></svg>
         </div>
         <dl class="metrics seid">
-          <div class="m"><dt>球面収差 <i>S</i><sub>I</sub></dt><dd><span id="s1"></span><span class="m-sub" id="s1s"></span></dd></div>
-          <div class="m"><dt>コマ収差 <i>S</i><sub>II</sub></dt><dd><span id="s2"></span><span class="m-sub" id="s2s"></span></dd></div>
-          <div class="m"><dt>非点収差 <i>S</i><sub>III</sub></dt><dd><span id="s3"></span><span class="m-sub" id="s3s"></span></dd></div>
-          <div class="m"><dt>像面湾曲 <i>S</i><sub>IV</sub></dt><dd><span id="s4"></span><span class="m-sub" id="s4s"></span></dd></div>
-          <div class="m"><dt>歪曲 <i>S</i><sub>V</sub></dt><dd><span id="s5"></span><span class="m-sub" id="s5s"></span></dd></div>
-          <div class="m"><dt>軸上色収差 <i>C</i><sub>I</sub></dt><dd><span id="c1"></span><span class="m-sub" id="c1s"></span></dd></div>
-          <div class="m"><dt>倍率色収差 <i>C</i><sub>II</sub></dt><dd><span id="c2"></span><span class="m-sub" id="c2s"></span></dd></div>
-          <div class="m"><dt>ラグランジュ不変量 <i>H</i></dt><dd><span id="lh"></span><span class="m-sub static" id="lhs"></span></dd></div>
+          <div class="m"><dt>球面収差 <i>S</i><sub>I</sub></dt><dd><span id="s1"></span><span class="m-sub sans" id="s1s"></span></dd></div>
+          <div class="m"><dt>コマ収差 <i>S</i><sub>II</sub></dt><dd><span id="s2"></span><span class="m-sub sans" id="s2s"></span></dd></div>
+          <div class="m"><dt>非点収差 <i>S</i><sub>III</sub></dt><dd><span id="s3"></span><span class="m-sub sans" id="s3s"></span></dd></div>
+          <div class="m"><dt>像面湾曲 <i>S</i><sub>IV</sub></dt><dd><span id="s4"></span><span class="m-sub sans" id="s4s"></span></dd></div>
+          <div class="m"><dt>歪曲 <i>S</i><sub>V</sub></dt><dd><span id="s5"></span><span class="m-sub sans" id="s5s"></span></dd></div>
+          <div class="m"><dt>軸上色収差 <i>C</i><sub>I</sub></dt><dd><span id="c1"></span><span class="m-sub sans" id="c1s"></span></dd></div>
+          <div class="m"><dt>倍率色収差 <i>C</i><sub>II</sub></dt><dd><span id="c2"></span><span class="m-sub sans" id="c2s"></span></dd></div>
+          <div class="m"><dt>ラグランジュ不変量 <i>H</i></dt><dd><span id="lh"></span><span class="m-sub sans static" id="lhs"></span></dd></div>
         </dl>
       </Panel>
     </div>
@@ -118,16 +118,16 @@ const name = 'カメラレンズ';
 
       <Panel hid="hd-out" title="計算結果" class="a-out">
         <dl class="metrics c3">
-          <div class="m m-main"><dt>被写界深度</dt><dd><span id="o-dof"></span><span class="m-sub" id="o-dofs"></span></dd></div>
-          <div class="m"><dt>画角（対角）</dt><dd><span id="o-fov"></span><span class="m-sub" id="o-fovs"></span></dd></div>
-          <div class="m"><dt>過焦点距離 <i>H</i></dt><dd><span id="o-hyp"></span><span class="m-sub" id="o-hyps"></span></dd></div>
-          <div class="m"><dt>撮影倍率 <i>m</i></dt><dd><span id="o-mag"></span><span class="m-sub" id="o-mags"></span></dd></div>
-          <div class="m"><dt>実効 F 値 <i>N</i><sub>w</sub></dt><dd><span id="o-nw"></span><span class="m-sub" id="o-nws"></span></dd></div>
-          <div class="m"><dt>入射瞳の径 <i>D</i></dt><dd><span id="o-ep"></span><span class="m-sub" id="o-eps"></span></dd></div>
-          <div class="m"><dt>周辺光量（隅）</dt><dd><span id="o-ill"></span><span class="m-sub" id="o-ills"></span></dd></div>
-          <div class="m"><dt>歪曲（隅）</dt><dd><span id="o-dis"></span><span class="m-sub" id="o-diss"></span></dd></div>
-          <div class="m"><dt>エアリー円盤の径</dt><dd><span id="o-airy"></span><span class="m-sub static" id="o-airys"></span></dd></div>
-          <div class="m"><dt>レンズの全長</dt><dd><span id="o-len"></span><span class="m-sub" id="o-lens"></span></dd></div>
+          <div class="m m-main"><dt>被写界深度</dt><dd><span id="o-dof"></span><span class="m-sub sans" id="o-dofs"></span></dd></div>
+          <div class="m"><dt>画角（対角）</dt><dd><span id="o-fov"></span><span class="m-sub sans" id="o-fovs"></span></dd></div>
+          <div class="m"><dt>過焦点距離 <i>H</i></dt><dd><span id="o-hyp"></span><span class="m-sub sans" id="o-hyps"></span></dd></div>
+          <div class="m"><dt>撮影倍率 <i>m</i></dt><dd><span id="o-mag"></span><span class="m-sub sans" id="o-mags"></span></dd></div>
+          <div class="m"><dt>実効 F 値 <i>N</i><sub>w</sub></dt><dd><span id="o-nw"></span><span class="m-sub sans" id="o-nws"></span></dd></div>
+          <div class="m"><dt>入射瞳の径 <i>D</i></dt><dd><span id="o-ep"></span><span class="m-sub sans" id="o-eps"></span></dd></div>
+          <div class="m"><dt>周辺光量（隅）</dt><dd><span id="o-ill"></span><span class="m-sub sans" id="o-ills"></span></dd></div>
+          <div class="m"><dt>歪曲（隅）</dt><dd><span id="o-dis"></span><span class="m-sub sans" id="o-diss"></span></dd></div>
+          <div class="m"><dt>エアリー円盤の径</dt><dd><span id="o-airy"></span><span class="m-sub sans static" id="o-airys"></span></dd></div>
+          <div class="m"><dt>レンズの全長</dt><dd><span id="o-len"></span><span class="m-sub sans" id="o-lens"></span></dd></div>
         </dl>
       </Panel>
     </div>

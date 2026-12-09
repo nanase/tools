@@ -562,6 +562,13 @@ a.unit:hover h3{text-decoration:underline;text-decoration-color:var(--ink-3);tex
 .m-sub{display:block;min-height:1lh;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .m-note{display:block;min-height:1lh;margin-top:2px;font:12px/1.5 var(--sans);color:var(--warn);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .m dd.static,.m-sub.static,.m-note.static{white-space:normal;overflow-wrap:anywhere}
+/* 補足の字。文は .sans（12px の sans）、数や式は .mono（500 12px の等幅）を .m-sub に足す。付け忘れると字も余白も付かない。
+   上は 2px、主役の欄（.m-main）の中は 4px あける。ページの style.css は site.css より後に読まれるので、
+   同じ詳細度の .m-sub・.m-main .m-sub で上書きできる */
+.m-sub:where(.sans,.mono){margin-top:2px;color:var(--ink-3)}
+.m-sub:where(.sans){font:12px/1.5 var(--sans)}
+.m-sub:where(.mono){font:500 12px/1.5 var(--mono)}
+.m-main .m-sub:where(.sans,.mono){margin-top:4px}
 /* 枠の幅に合わせて 2・3・4 列。.c3 は 3 列まで（補足の行が長い結果） */
 @container (min-width:360px){.metrics{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @container (min-width:560px){.metrics:not(.c3){grid-template-columns:repeat(4,minmax(0,1fr))}}
