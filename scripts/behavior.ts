@@ -8,7 +8,8 @@
  *     --lines 40   差のある記録ごとに出す差分の行数
  *     --out <dir>  比べたときの記録も残す
  *
- * dist をこのスクリプトの中の HTTP サーバで /tools/ に置き、ヘッドレスの Edge（なければ環境変数 BROWSER のブラウザ）で開く。
+ * dist をこのスクリプトの中の HTTP サーバで /tools/ に置き、ヘッドレスのブラウザで開く。
+ * ブラウザは環境変数 BROWSER が先で、なければ Edge、Chrome の順に探す（scripts/headless.ts）。
  * 揺れを除くため、どの回も次のように固定する（ページの中の差し替えは scripts/behavior-page.ts の prelude）
  * - ページの時計を自前で進める。読み込みが終わるまでは 0 に止め、その後は setTimeout・setInterval の期限へ順に進める。
  *   Date・performance.now もこの時計から作る。日時は EPOCH から始まる
@@ -21,7 +22,7 @@
  * - Worker のあるページは 1 コマずつ進め、Worker の計算が終わるまで待つ（Worker は時計の外で動く）
  * - WebGL は SwiftShader で、2D の canvas はソフトウェアで描く。幅 1280 px・明るい配色・日本時間
  * - 状態ごとにブラウザのプロファイルを分ける（localStorage を持ち越さない）
- * - 同時に開く窓ごとにホストを分ける（127.0.0.1、127.0.0.2 …）
+ * - 同時に開く窓ごとにホストを分ける（127.0.0.1、127.0.0.2 …。macOS は w1.localhost、w2.localhost …。scripts/page-driver.ts）
  *
  * 状態は、開いた直後の「既定」のほかに 2 つ作る。数値の行を PageDown 1 回・選択肢を前へ 1 回動かした「a」と、
  * そこから数値の行を PageUp 2 回・選択肢を次へ 2 回動かした「b」。動かした後の設定（settings:/tools/<id>/）を保存先の
@@ -101,7 +102,10 @@ if (saving) {
 const pages = args.length ? args : (saving ? all : all.filter((p) => p in baseStates)).filter((p) => !(p in UNSTABLE));
 
 const srv = await serveDist(par);
-const browser = await launchBrowser('behavior');
+const browser = await launchBrowser('behavior').catch((e: unknown) => {
+  srv.close();
+  throw e;
+});
 
 /** 1 回開いた結果 */
 interface Visit {

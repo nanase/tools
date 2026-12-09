@@ -3,16 +3,19 @@
  * ブラウザが取り残されて worktree を消せなくなるのを防ぐため、次の 3 つを守る。
  * - 作業フォルダはプロファイルの一時フォルダにする。取り残されても worktree をつかまない
  * - 正常に終わったとき・例外で落ちたとき・Ctrl+C で止めたときのどれでも、プロセスツリーごと止めてプロファイルを消す
- * - 起動の前に、前の回の取り残しを scripts/reap.ps1 で止める（Windows）
- * スクリプトを外から強制終了されたときだけは止められないが、そのブラウザも次の回か reap.ps1 で止まる
+ * - 起動の前に、前の回の取り残しを scripts/reap.ps1（Windows）か scripts/lib/reap.ts（macOS）で止める
+ * スクリプトを外から強制終了されたときだけは止められないが、そのブラウザも次の回か bun run reap で止まる
  */
 import { type ChildProcess, spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { reapUnix } from './lib/reap';
+import { sleepSync } from './lib/sleep';
 
 const WIN = process.platform === 'win32';
+const MAC = process.platform === 'darwin';
 
 /** 使うブラウザ。環境変数 BROWSER が先 */
 export function browserBin(): string {
@@ -20,6 +23,8 @@ export function browserBin(): string {
     process.env.BROWSER,
     'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
     'C:/Program Files/Microsoft/Edge/Application/msedge.exe',
+    '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
+    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
     '/usr/bin/microsoft-edge',
     '/usr/bin/google-chrome',
     '/usr/bin/chromium',
@@ -30,8 +35,16 @@ export function browserBin(): string {
   return bin;
 }
 
-/** 取り残されたヘッドレスブラウザを止める（Windows だけ。ほかの OS では親が終わればブラウザも終わる） */
+/** 取り残されたヘッドレスブラウザを止める（Windows と macOS だけ。Linux は CI で動くので、親が終わればブラウザも終わるものとして何もしない） */
 export function reap(): void {
+  if (MAC) {
+    try {
+      reapUnix();
+    } catch {
+      /* 片付けに失敗しても、ブラウザの起動は続ける */
+    }
+    return;
+  }
   if (!WIN) return;
   const ps1 = fileURLToPath(new URL('reap.ps1', import.meta.url));
   spawnSync('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', ps1], { stdio: 'ignore' });
@@ -60,13 +73,12 @@ function killBrowser(p: ChildProcess, prof: string): void {
 
 /** 止めた直後はファイルがまだつかまれていることがあるので、少し待ちながら消す */
 function removeDir(dir: string): void {
-  const wait = new Int32Array(new SharedArrayBuffer(4));
   for (let i = 0; i < 20; i++) {
     try {
       rmSync(dir, { recursive: true, force: true });
       return;
     } catch {
-      Atomics.wait(wait, 0, 0, 150);
+      sleepSync(150);
     }
   }
 }

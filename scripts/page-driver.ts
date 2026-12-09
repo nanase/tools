@@ -76,28 +76,57 @@ const serve = (req: IncomingMessage, res: ServerResponse) => {
 };
 
 interface Origins {
-  /** http://127.0.0.<n>:<port> を窓の数だけ */
+  /** 窓の数だけのオリジン（ホストは窓ごとに違い、ポートは OS が選ぶ） */
   origins: string[];
   close(): void;
 }
 
+/**
+ * 窓 i（0 から）のホストと、サーバが待ち受けるアドレス。
+ * Linux・Windows は 127.0.0.<i + 1> で、アドレスがそのままホストになる。macOS は 127.0.0.1 のほかを待ち受けられないので、
+ * 127.0.0.1 で待ち受け、ホストは w<i + 1>.localhost にする（Chrome・Edge は *.localhost を自分で loopback へ引く）。
+ * どちらも窓ごとにホストが違うので、ブラウザには別のサイトに見える
+ */
+function windowHost(i: number): { host: string; bind: string } {
+  return process.platform === 'darwin'
+    ? { host: `w${i + 1}.localhost`, bind: '127.0.0.1' }
+    : { host: `127.0.0.${i + 1}`, bind: `127.0.0.${i + 1}` };
+}
+
 /*
  * 同じサイトのページは 1 つのレンダラのプロセスにまとめられることがある。同時に開いたほかのページの処理が
- * 記録に響かないよう、窓ごとにホストを分けて別のサイトとして開く
+ * 記録に響かないよう、窓ごとにホストを分けて別のサイトとして開く。サイトはポートで分かれないので、ポートでは分けられない。
+ * 待ち受けに失敗したら、できていたサーバを止めてから例外にする（残すと開いたサーバのせいでプロセスが終わらない）
  */
 export async function serveDist(par: number): Promise<Origins> {
-  const servers = await Promise.all(
+  const servers = await Promise.allSettled(
     Array.from({ length: par }, async (_, i) => {
       const sv = createServer(serve);
-      await new Promise<void>((ok) => sv.listen(0, `127.0.0.${i + 1}`, ok));
+      await new Promise<void>((ok, ng) => {
+        sv.once('error', ng);
+        sv.listen(0, windowHost(i).bind, ok);
+      });
       return sv;
     }),
   );
+  const closeAll = () => {
+    for (const r of servers)
+      if (r.status === 'fulfilled') {
+        r.value.close();
+        r.value.closeAllConnections();
+      }
+  };
+  const failed = servers.find((r) => r.status === 'rejected');
+  if (failed) {
+    closeAll();
+    throw failed.reason;
+  }
   return {
-    origins: servers.map((sv, i) => `http://127.0.0.${i + 1}:${(sv.address() as { port: number }).port}`),
-    close: () => {
-      for (const sv of servers) sv.close();
-    },
+    origins: servers.map((r, i) => {
+      const sv = (r as PromiseFulfilledResult<ReturnType<typeof createServer>>).value;
+      return `http://${windowHost(i).host}:${(sv.address() as { port: number }).port}`;
+    }),
+    close: closeAll,
   };
 }
 

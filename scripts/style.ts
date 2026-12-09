@@ -265,7 +265,10 @@ const pages = args.length
   : (saving ? all : all.filter((p) => saved.includes(p))).filter((p) => !(p in UNSTABLE));
 
 const srv = await serveDist(par);
-const browser = await launchBrowser('style');
+const browser = await launchBrowser('style').catch((e: unknown) => {
+  srv.close();
+  throw e;
+});
 
 /* ---------- 1 回開いて記録する ---------- */
 /** 規則の使われ方を全ページで集める。キーは styleSheetKey */
