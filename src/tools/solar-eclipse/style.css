@@ -3,8 +3,8 @@
 /* 並び: スマホは 空 → 観測地のまわり → 宇宙 → 観測地 → 予報 → 一覧 → サロス → 式。
    PC は上に全幅で空、左の列に 観測地のまわり・宇宙、右の列に 観測地・予報・一覧、下に全幅で サロス・式 */
 @media (--pc){
-  .tgrid{grid-template-columns:minmax(0,6fr) minmax(0,6fr);align-items:start;grid-template-areas:"sky sky" "c1 c2" "saros saros" "thy thy"}
-  .a-sky{grid-area:sky}.c1{grid-area:c1}.c2{grid-area:c2}.a-saros{grid-area:saros}.a-thy{grid-area:thy}
+  .tgrid{grid-template-columns:minmax(0,6fr) minmax(0,6fr);grid-template-areas:"sky sky" "c1 c2" "saros saros" "thy thy"}
+  .a-sky{grid-area:sky}.a-saros{grid-area:saros}
 }
 
 /* 画像の窓（空・地図・地球）。光の量そのものを描くので、テーマに依らない */

@@ -31,7 +31,7 @@ const pzSvg = (id: string, label: string) =>
   <Fragment slot="desc">バターワース・チェビシェフ I・チェビシェフ II・楕円・ベッセルのアナログ原型から、周波数変換と双一次変換で IIR フィルタ（LPF・HPF・BPF・BSF）を設計します。次数を指定するか、通過域と阻止域の仕様を満たす最小の次数を求め、周波数特性・極と零点・時間応答と、双2次の縦続（SOS）と直接形の係数を出します。ホワイトノイズに掛けた音も聞けます。</Fragment>
   <div class="mini" data-mini="op" aria-hidden="true"><span id="mt"></span><span><i>N</i><b id="mN"></b></span><span><i>f</i><sub>−3dB</sub><b id="mf3"></b></span><span id="mxs"><i>A</i><sub>s</sub><b id="mas"></b></span></div>
 
-  <div class="tgrid">
+  <div class="tgrid" data-l="own">
     <div class="col c-a">
       <Panel hid="hd-in" title="入力" class="a-in">
         <Seg slot="aux" id="p-resp" label="応答" choices={RESPS.map((r) => [r.v, r.ab, r.t] as const)} value="lp" class="presp" />

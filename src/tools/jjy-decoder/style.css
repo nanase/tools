@@ -4,9 +4,7 @@
    PC は左の列に 入力・受信、右の列に タイムコード・復号した時刻・フラグ */
 .a-in{order:1}.a-rx{order:2}.a-wave{order:3}.a-out{order:4}.a-flg{order:5}.a-thy{order:6}
 @media (--pc){
-  .tgrid{grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-areas:"c1 c2" "thy thy";align-items:start}
-  .c1{grid-area:c1}.c2{grid-area:c2}
-  .a-thy{grid-area:thy}
+  .tgrid{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
 }
 .desc{font-weight:400}
 /* 入力元（枠の右上）と「?」 */

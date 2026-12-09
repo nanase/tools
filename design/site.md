@@ -140,6 +140,32 @@ CSS の `@media` の幅には名前を付ける。名前と条件の表は [scri
   - 560 と 559 のように 1 px だけ違う名前がある。寄せると境目ちょうどの幅で見た目が変わる
 - JS の `matchMedia` には名前が使えない。条件を直接書き、表の値とそろえる
 
+## 枠の並び
+
+ツールのページは、枠（Panel）を `.tgrid` に並べる。PC で区画に分ける並びは、site.css の型から `.tgrid` の `data-l` で選ぶ。
+
+| `data-l` | PC の区画（`grid-template-areas`） | 使うページ |
+| --- | --- | --- |
+| `cols` | `"c1 c2" "thy thy"` | jjy-decoder・noise・oscilloscope・pendulum・spectrum |
+| `cols-src` | `"c1 c2" "thy thy" "src src"` | fm-synth |
+| `fig-cols` | `"fig fig" "c1 c2" "thy thy"` | bifurcation・doppler・kalman・temperament・thunder・tuner |
+| `fig-cols-src` | `"fig fig" "c1 c2" "thy thy" "src src"` | trumpet・violin |
+| `own` | ページの style.css に書く | 区画を使うほかのページ |
+
+- 型の名前は、上から順の区画をつないで付ける。`fig` は上の幅いっぱいの図、`cols` は左右の列（`c1`・`c2`）、`src` は下の出典。動作原理（`thy`）はどの型にもあるので、名前に入れない
+- `data-l` を付けた `.tgrid` には、PC で次の規則が効く
+  - `align-items:start`
+  - 直下の `.a-fig`・`.c1`・`.c2`・`.a-thy`・`.a-src` を、同じ名前の区画（`fig`・`c1`・`c2`・`thy`・`src`）へ置く
+- `own` のページは、`grid-template-areas` と、上の 5 つにない区画の `grid-area` だけをページに書く
+- 型に足すのは、2 ページ以上で同じになる並びだけにする
+- 型が決めないものは、ページの style.css に書く
+  - スマホの順（`order`）。枠の組がページごとに違う
+  - PC の列の幅（`grid-template-columns`）。比がページごとに違う
+- 次の並びは型を使わない
+  - スマホでも区画を使う専用の grid（counter・cpu・handwriting・karnaugh・logic-gates・relay-logic・state-machine）
+  - データ構造の 4 ページ（`components/DsPage.astro` と `styles/ds.css`）
+  - 行や図の中の並び（fm-synth の `.op`、passive-combination の `.cr` など）
+
 ## CSS の詳細度
 
 勝たせたい規則は、セレクタを具体的にして詳細度を上げる。`!important` は、次のように「どのページの規則にも勝つ」ものだけに使う。

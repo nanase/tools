@@ -21,7 +21,7 @@ const SVB = `-66 -14 482 ${ROWS * 40 + 40}`;
   <Fragment slot="desc">流れのある川で、ボートを目標のブイへ動かして留める PID 制御のシミュレーションです。計算のモードでは 100 秒のステップ応答をすぐ見比べられ、ライブのモードではブイを動かしたりボートを押したりして、PID が立て直す様子を見られます。</Fragment>
   <div class="mini" data-mini="op" aria-hidden="true"><span><i>t</i><sub>s</sub><b id="mts"></b></span><span>OS<b id="mos"></b></span><span><i>e</i><b id="mee"></b></span></div>
 
-  <div class="tgrid">
+  <div class="tgrid" data-l="own">
     <Panel hid="hd-riv" title="川" class="a-riv">
       <Fragment slot="aux">
         <Seg id="p-mode" label="モード" choices={[['plan', '計算', '100 s のステップ応答を前もって計算して再生する。入力を変えるとすぐ表示窓が変わる'], ['live', 'ライブ', '止めずに計算を続け、ブイを動かす・押すと PID が立て直す']]} value="plan" />

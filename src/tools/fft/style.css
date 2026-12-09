@@ -4,8 +4,8 @@
    PC は上にバタフライ図（全幅）、下の左に入力、右に計算結果、その下に式（全幅） */
 .a-fig{order:1}.a-in{order:2}.a-out{order:3}.a-thy{order:4}
 @media (--pc){
-  .tgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"fig fig" "in out" "thy thy";align-items:start}
-  .a-fig{grid-area:fig}.a-in{grid-area:in}.a-out{grid-area:out}.a-thy{grid-area:thy}
+  .tgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"fig fig" "in out" "thy thy"}
+  .a-in{grid-area:in}.a-out{grid-area:out}
 }
 
 /* 枠線の上の右端: 間引きと点の数。スマホでは枠の中へ下ろす */

@@ -17,7 +17,7 @@ import Theory from '../tools/solar-eclipse/Theory.astro';
   <Fragment slot="desc">NASA の五千年正典（Espenak & Meeus 2006）のベッセル要素から、選んだ観測地での日食の始まり・最大・終わりの時刻と食分を計算し、空の暗さ、欠けていく太陽、皆既のコロナとダイヤモンドリングを描きます。宇宙から見た地球には月の影が落ち、サロス周期（18 年 11 日）で並ぶ同じ系列の日食の経路も世界地図で比べられます。</Fragment>
   <div class="mini" aria-hidden="true"><span>時刻<b id="mT"></b></span><span>面積比<b id="mO"></b></span><span id="mP"></span></div>
 
-  <div class="tgrid">
+  <div class="tgrid" data-l="own">
 
     <Panel hid="hd-sky" title="空" class="a-sky" fixed>
       <LedToggle slot="aux" id="play" label="早送り" title="時刻の早送り（表示の設定の速さ）" />

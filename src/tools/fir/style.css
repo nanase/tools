@@ -4,8 +4,8 @@
    PC は上段の左に仕様・設計・試聴、右に周波数特性・インパルス応答・計算結果。下段の左に零点、右に係数 */
 .a-in{order:1}.a-dsg{order:2}.a-fr{order:3}.a-out{order:4}.a-imp{order:5}.a-z{order:6}.a-coef{order:7}.a-snd{order:8}.a-thy{order:9}
 @media (--pc){
-  .tgrid{grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-areas:"ca cb" "z coef" "thy thy";align-items:start}
-  .c-a{grid-area:ca}.c-b{grid-area:cb}.a-z{grid-area:z}.a-coef{grid-area:coef}.a-thy{grid-area:thy}
+  .tgrid{grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-areas:"ca cb" "z coef" "thy thy"}
+  .c-a{grid-area:ca}.c-b{grid-area:cb}.a-z{grid-area:z}.a-coef{grid-area:coef}
   /* 列の中は書いた順（スマホの並び替えを持ち込まない） */
   .col>*{order:0}
 }

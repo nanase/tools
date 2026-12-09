@@ -69,7 +69,7 @@ const METERS = [
 <ToolLayout id="violin" note="音と計算結果は論文の模型を簡略化した物理モデルによるものです。">
   <Fragment slot="desc">弓と弦の摩擦（接触の温度で変わる松脂の摩擦）、ねじれも含む弦の振動、駒とつながった胴（シグネチャモードと多数の高いモード）を計算して、ヴァイオリンの音を作ります。弦を押すと、その位置を押さえて弓で弾き続けます。弓の速さ・弓圧・駒からの距離を変えると、弦の振れ方と音がすぐに変わります。弓の傾きで弾く弦（重音を含む 7 段）を選び、曲の演奏もできます。</Fragment>
 
-  <div class="tgrid">
+  <div class="tgrid" data-l="fig-cols-src">
     <Panel hid="hd-fig" title="ヴァイオリン" class="a-fig" fixed>
       <Fragment slot="aux">
         <Seg id="p-view" label="見る位置" choices={[['top', '上から', '指板・弦・弓の位置が正確な図'], ['player', '演奏者の目線']]} value="top" />

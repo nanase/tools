@@ -57,7 +57,7 @@ const PCS = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯
   <Fragment slot="desc">楽器の音をマイクで聴き、いちばん近い音名と、そこからのずれ（セント）を針で示します。ストロボに切り替えると、12 の音名の窓のうち、鳴っている音の窓の縞が止まって見えます。</Fragment>
   <div class="mini" aria-hidden="true"><span>NOTE<b id="mn">—</b></span><span>CENT<b id="mc">—</b></span><span><i>f</i><b id="mf">—</b></span></div>
 
-  <div class="tgrid">
+  <div class="tgrid" data-l="fig-cols">
     <Panel hid="hd-fig" title="メータ" class="a-fig" fixed>
       <div slot="aux" class="pbar">
         <Seg id="p-view" label="表示" choices={[['meter', 'メータ', 'ずれを針の位置で示す'], ['strobe', 'ストロボ', '12 の音名の窓の縞の動きでずれを表示']]} value="meter" />

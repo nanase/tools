@@ -53,7 +53,7 @@ const H8_PH = '平均 (00 + 00) / 2 = 00  差 (00 − 00) / 2 = −0.0  復元 0
 <ToolLayout id="wavelet">
   <Fragment slot="desc">短い波（ウェーブレット）を信号のあちこちに重ね、幅を変えながら似ている度合いを測ります。いつ・どの高さの音が鳴ったかが同時にわかります。</Fragment>
 
-  <div class="tgrid">
+  <div class="tgrid" data-l="own">
     <Panel hid="hd-or" title="1 同じ 1 秒の変換: フーリエ変換では「いつ」が消える" class="a-or">
       <div class="bar"><span class="stag"><span class="bl" id="or-ord-l">順番</span><Seg id="or-ord" labelledby="or-ord-l" choices={[['lh', '低い音 → 高い音'], ['hl', '高い音 → 低い音']]} value="lh" as="span" /></span></div>
       <div class="w2">

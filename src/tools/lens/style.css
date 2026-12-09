@@ -13,8 +13,8 @@
    左右の列の高さがそろう幅の比にし、計算結果は補足が長いので右の列でも 2 列に並べる */
 .a-view{order:1}.a-lens{order:2}.a-map{order:3}.a-out{order:4}.a-sec{order:5}.a-abr{order:6}.a-rx{order:7}.a-thy{order:8}
 @media (--pc){
-  .tgrid{grid-template-columns:minmax(0,7fr) minmax(0,5fr);grid-template-areas:"c1 c2" "rx rx" "thy thy";align-items:start}
-  .c1{grid-area:c1}.c2{grid-area:c2}.a-rx{grid-area:rx}.a-thy{grid-area:thy}
+  .tgrid{grid-template-columns:minmax(0,7fr) minmax(0,5fr);grid-template-areas:"c1 c2" "rx rx" "thy thy"}
+  .a-rx{grid-area:rx}
   .a-out .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 

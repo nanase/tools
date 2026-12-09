@@ -3,8 +3,8 @@
    PC は左の列に川（図と表示窓）、右の列に入力・ブロック図・計算結果、その下に式（全幅） */
 .a-side{display:grid;gap:26px;min-width:0;align-content:start}
 @media (--pc){
-  .tgrid{grid-template-columns:minmax(0,7fr) minmax(0,5fr);grid-template-areas:"riv side" "thy thy";align-items:start}
-  .a-riv{grid-area:riv}.a-side{grid-area:side}.a-thy{grid-area:thy}
+  .tgrid{grid-template-columns:minmax(0,7fr) minmax(0,5fr);grid-template-areas:"riv side" "thy thy"}
+  .a-riv{grid-area:riv}.a-side{grid-area:side}
 }
 
 .m-main .m-note{font-size:12.5px;letter-spacing:0}

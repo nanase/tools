@@ -319,9 +319,23 @@ a.unit:hover h3{text-decoration:underline;text-decoration-color:var(--ink-3);tex
   .mini[data-mini="op"].show{transform:none;visibility:visible}
 }
 .tgrid{display:grid;gap:26px 16px;padding-top:10px;grid-template-columns:minmax(0,1fr)}
-/* 枠の並び（grid-template-areas など）は各ツールの style.css で決める。
-   .col は PC で縦に積む列、スマホでは中の枠を .tgrid に直接並べる（order で順を変えられる） */
+/* .col は PC で縦に積む列、スマホでは中の枠を .tgrid に直接並べる（order で順を変えられる）。
+   スマホの順（order）と PC の列の幅（grid-template-columns）は、各ツールの style.css で決める */
 .col{display:contents}
+/* 枠の並びの型。PC で .tgrid を名前の付いた区画に分ける。型は .tgrid の data-l で選ぶ（design/site.md の「枠の並び」）。
+   型に無い並びは data-l="own" にし、grid-template-areas をページの style.css に書く。下の区画の名前（fig・c1・c2・thy・src）はそのまま使える */
+@media (--pc){
+  .tgrid[data-l]{align-items:start}
+  .tgrid[data-l="cols"]{grid-template-areas:"c1 c2" "thy thy"}
+  .tgrid[data-l="cols-src"]{grid-template-areas:"c1 c2" "thy thy" "src src"}
+  .tgrid[data-l="fig-cols"]{grid-template-areas:"fig fig" "c1 c2" "thy thy"}
+  .tgrid[data-l="fig-cols-src"]{grid-template-areas:"fig fig" "c1 c2" "thy thy" "src src"}
+  .tgrid[data-l]>.a-fig{grid-area:fig}
+  .tgrid[data-l]>.c1{grid-area:c1}
+  .tgrid[data-l]>.c2{grid-area:c2}
+  .tgrid[data-l]>.a-thy{grid-area:thy}
+  .tgrid[data-l]>.a-src{grid-area:src}
+}
 /* PC では画面の下に留め、計算結果（.a-out の大きい値）が画面にない間だけ出す（lib/page/tool-page.ts が .show を付ける）。
    出ている間はフッタの下に同じ高さの余白を足し、フッタを隠さない */
 @media (--pc){

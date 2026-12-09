@@ -38,7 +38,7 @@ const presetSub = (p: (typeof PRESETS)[number]) =>
 <ToolLayout id="electric-guitar" note="音は論文の模型を簡略化した物理モデルと、機材の回路の目安によるものです。">
   <Fragment slot="desc">弦とピックアップとエフェクターを計算して鳴らします。ペダルを足して並べ替え、機材を通った音を試聴できます。</Fragment>
 
-  <div class="tgrid">
+  <div class="tgrid" data-l="own">
     <div class="col c1">
       <Panel hid="hd-rig" title="機材" class="a-rig" fixed>
         <Seg slot="aux" id="p-view" label="表示" choices={[['rig', '全体図'], ['list', '一覧']]} value="rig" />

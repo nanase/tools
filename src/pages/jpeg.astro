@@ -34,7 +34,7 @@ const MX = {
 <ToolLayout id="jpeg" note="画像はこの端末の中だけで処理し、送信しません。符号化と復号はこのツールの実装によるものです。" toast>
   <Fragment slot="desc">画像を JPEG（ベースライン）に符号化する過程を、色の変換と色差の間引き、8×8 のブロックの DCT と量子化、ジグザグ走査とランレングス、ハフマン符号のビット列まで順に見せます。画像の上でブロックを選ぶと、そのブロックの途中の値が並びます。符号化した画像の画質と大きさを比べ、JPEG ファイルとして保存もできます。</Fragment>
 
-  <div class="tgrid">
+  <div class="tgrid" data-l="own">
     <div class="col c1">
       <Panel hid="hd-in" title="入力" class="a-in">
         <Seg slot="aux" id="p-src" label="画像" choices={[['sample', '見本', 'このツールで描いた試験図'], ['file', 'ファイル', 'この端末の画像ファイル']]} value="sample" nosave />

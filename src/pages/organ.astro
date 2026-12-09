@@ -37,7 +37,7 @@ const COUPLERS = [
 <ToolLayout id="organ" note="音と計算結果は論文の模型を簡略化した物理モデルによるものです。">
   <Fragment slot="desc">フルー管（唇管）は、口から吹き出す空気の薄い流れ（ジェット）が管の中の音で揺れ、唇の内と外へ振り分けられて音を保つ自励振動として、リード管（舌管）は、真鍮の舌がシャロットに当たって風を断続させる自励振動として計算します。管の長さと太さ、口の寸法、風圧から、管ごとの音が決まります。ストップを選んで鍵を押すと、その管が鳴ります。教会の残響を付けて、曲の演奏もできます。</Fragment>
 
-  <div class="tgrid">
+  <div class="tgrid" data-l="own">
     <Panel hid="hd-pp" title="管と鍵盤" class="a-pp" fixed>
       <Seg slot="aux" id="p-nv" label="振動の見せ方" choices={[['blur', '残像', '実際の速さの管の中の音圧の振れる範囲'], ['slow', 'スロー', 'ゆっくりにした管の中の音圧の分布']]} value="blur" />
       <div class="sbar">

@@ -3,8 +3,7 @@
 /* 枠の並び。スマホは 図 → 音律 → 和音 → うなり → 音 → 式。PC は上に図（全幅）、左の列に音律・和音、右の列にうなり・音 */
 .a-fig{order:1}.a-tem{order:2}.a-chd{order:3}.a-out{order:4}.a-snd{order:5}.a-thy{order:6}
 @media (--pc){
-  .tgrid{grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-areas:"fig fig" "c1 c2" "thy thy";align-items:start}
-  .a-fig{grid-area:fig}.c1{grid-area:c1}.c2{grid-area:c2}.a-thy{grid-area:thy}
+  .tgrid{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
 }
 .a-fig,.a-out{container-type:inline-size}
 .sbar .right{margin-left:auto}

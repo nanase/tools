@@ -29,7 +29,7 @@ import Theory from '../tools/piano/Theory.astro';
 <ToolLayout id="piano" note="音と計算結果は論文の模型を簡略化した物理モデルによるものです。">
   <Fragment slot="desc">弦の振動（曲げ剛性と周波数で変わる損失を含む硬い弦）、フェルトのハンマーとの衝突、駒でつながった 2〜3 本のユニゾンの弦と響板（多数のモード）を計算して、ピアノの音を作ります。鍵や弦を押すと、その鍵を打ちます。ハンマーの速さ、ピアノの大きさ、調律、響板の厚さを変えると、音と振動がすぐに変わります。部屋の残響を付けて、曲の演奏もできます。</Fragment>
 
-  <div class="tgrid">
+  <div class="tgrid" data-l="own">
     <Panel hid="hd-kb" title="鍵盤と弦" class="a-kb" fixed>
       <Seg slot="aux" id="p-kv" label="鍵盤の上の図" choices={[['str', '弦', '上から見た弦と、その振動'], ['vib', '弦の振動', '鍵ごとの弦の振れの大きさ（下から上へ流す）'], ['roll', '楽譜', '曲の音符（上から鍵盤へ落ちる）とダンパーペダル']]} value="str" />
       <div class="sbar">

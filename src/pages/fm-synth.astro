@@ -36,7 +36,7 @@ const chain = (a: number) =>
 <ToolLayout id="fm-synth" note="LFO のない簡略化したモデルの音です。">
   <Fragment slot="desc">ヤマハの FM 音源 IC（OPN 系）のように、4 つのオペレータを 8 通りのアルゴリズムでつないで音を作ります。オペレータの波形・周波数比・変調指数を変えると、波形とスペクトルがすぐに変わります。鍵盤を押すと、エンベロープを掛けた音で聞けます。作った音色で曲や MIDI ファイルも演奏できます。</Fragment>
 
-  <div class="tgrid">
+  <div class="tgrid" data-l="cols-src">
     <div class="col c1">
       <Panel hid="hd-alg" title="アルゴリズム" class="a-alg">
         <div class="ptab">

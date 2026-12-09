@@ -71,7 +71,7 @@ const PIANO = ROOTS.map((_, i) => {
 <ToolLayout id="guitar" note="音と計算結果は論文の模型を簡略化した物理モデルによるものです。">
   <Fragment slot="desc">弦の振動と駒でつながった胴（表板とサウンドホールの空気の共振、高い周波数の多数のモード）を計算して、ギターの音を作ります。弦を押すとそのフレットを押さえて弾きます。押したまま動かすとビブラート、胴の上でなでると横切った弦が鳴ります。部屋の残響を付けて、曲の演奏もできます。</Fragment>
 
-  <div class="tgrid">
+  <div class="tgrid" data-l="own">
     <Panel hid="hd-neck" title="指板" class="a-neck" fixed>
       <Seg slot="aux" id="p-nv" label="振動の見せ方" choices={[['blur', '残像', '実際の速さの残像（振れる範囲）'], ['slow', 'スロー', 'ゆっくりにした振動の弦の形（折れ目の往復） · 減衰は実際の速さ']]} value="blur" />
       <div class="sbar">

@@ -27,7 +27,7 @@ const ORIENTS = [
 <ToolLayout id="halo" note="空の映像は氷晶の中を通る光線を幾何光学で追跡したものです（回折・大気・雲は近似）。">
   <Fragment slot="desc">上空の巻雲に浮かぶ氷晶（六角柱の結晶）に太陽や月の光線を何千万本も通し、出ていく向きを空に足し合わせます。結晶の面がプリズムになって光を曲げたり反射したりするので、結晶の形と向きと太陽の高度によって、内暈・幻日・環天頂アークなどのハロが現れます。結晶の中の光の通り道も図で確かめられます。</Fragment>
 
-  <div class="tgrid">
+  <div class="tgrid" data-l="own">
     <div class="col c1">
       <Panel hid="hd-view" title="空" class="a-view">
         <Seg slot="aux" id="p-mode" label="映像" choices={[['photo', '写真風', '青空と巻雲のベールの上にハロの光を足した見え方'], ['only', 'ハロだけ', '結晶で曲がった光だけ（黒い地）']]} value="photo" />

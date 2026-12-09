@@ -4,8 +4,7 @@
    PC は上に写像と分岐図（全幅）、左の列に写像と音、右の列に Feigenbaum 定数、その下に式（全幅） */
 .a-fig{order:1}.a-map{order:2}.a-snd{order:3}.a-fg{order:4}.a-thy{order:5}
 @media (--pc){
-  .tgrid{grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-areas:"fig fig" "c1 c2" "thy thy";align-items:start}
-  .a-fig{grid-area:fig}.c1{grid-area:c1}.c2{grid-area:c2}.a-thy{grid-area:thy}
+  .tgrid{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
 }
 
 /* 拡大の行 */

@@ -4,8 +4,7 @@
    PC は上に線路と推定（全幅）、左の列に入力の枠、右の列に誤差と計算結果、その下に式（全幅） */
 .a-fig{order:1}.a-err{order:2}.a-tr{order:3}.a-fl{order:4}.a-out{order:5}.a-thy{order:6}
 @media (--pc){
-  .tgrid{grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-areas:"fig fig" "c1 c2" "thy thy";align-items:start}
-  .a-fig{grid-area:fig}.c1{grid-area:c1}.c2{grid-area:c2}.a-thy{grid-area:thy}
+  .tgrid{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
 }
 
 /* 色: 予測は点線のインク、観測は CH2、推定は CH1、本当の値はインク */

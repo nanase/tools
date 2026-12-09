@@ -33,7 +33,7 @@ const SC = [
   <Fragment slot="desc">ウェーブレットの係数を捨てた音を元の音と聴き比べます。</Fragment>
   <div class="mini" data-mini="op" aria-hidden="true"><span>SN 比<b id="m-snr">—</b></span><span>残した<b id="m-kept">—</b></span><span id="m-xl">改善<b id="m-x">—</b></span></div>
 
-  <div class="tgrid" id="wd" data-m="dn">
+  <div class="tgrid" data-l="own" id="wd" data-m="dn">
     <Panel hid="hd-ab" title="聴き比べ" class="a-ab" fixed>
       <Seg slot="aux" id="ab-mode" label="目的" choices={[['dn', '雑音除去', '雑音を足し、閾値で小さい係数を除去'], ['cp', '圧縮', '大きい順に係数を残して量子化']]} value="dn" />
       <div class="bar"><span class="bl" id="ab-src-l">入力</span><Seg id="ab-src" labelledby="ab-src-l" choices={[['test', 'サンプル音源', 'この端末の中で作る 4 秒の音（そのまま繰り返せる長さ）'], ['file', 'ファイル', 'WAV・MP3・FLAC など。先頭 10 秒'], ['mic', 'マイク', '押している間（最大 10 秒）の録音']]} value="test" nosave /></div>

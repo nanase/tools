@@ -35,7 +35,7 @@ const TOOLS_SOIL = [
 <ToolLayout id="qr-code" note="符号化と復号はこのツールの実装によるものです。画像から格子を読み取る処理はしません。QRコードは株式会社デンソーウェーブの登録商標です。">
   <Fragment slot="desc">文字列から QR コードができるまでを段に分けて追います。押した符号語のビットがどの文字のどの部分か、どこに置かれたかが分かります。「誤り訂正実験」で図をなぞると、壊れた符号語をリード・ソロモン符号で訂正して読み取ります。訂正できる上限を超えると読み取れなくなります。</Fragment>
 
-  <div class="tgrid">
+  <div class="tgrid" data-l="own">
     <Panel hid="hd-map" title="QR コードの構造" class="a-map" fixed>
       <Seg slot="aux" id="p-act" label="図で行うこと" choices={[['look', '調べる', '押した符号語の中身と配置した場所'], ['soil', '誤り訂正実験', '図にしみやこすれを付け、読み取って誤り訂正する']]} value="look" nosave />
       <div slot="aux" class="seg"><button type="button" id="saveBtn" title="今の図の QR コードを PNG で保存">保存</button></div>

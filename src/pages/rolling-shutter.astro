@@ -15,7 +15,7 @@ import Theory from '../tools/rolling-shutter/Theory.astro';
 <ToolLayout id="rolling-shutter" note="題材は式と絵で描いた模型です。走査時間の例は第三者の計測です。">
   <Fragment slot="desc">行ごとに露光の時刻がずれるので、速く動くものはゆがんで写ります。走査線がゆっくり下りる様子で確かめられます。</Fragment>
 
-  <div class="tgrid">
+  <div class="tgrid" data-l="own">
     <Panel hid="hd-img" title="画像" class="a-img" fixed>
       <span slot="aux" class="rs-aux" id="o-key"></span>
       <div class="chips rs-sub" id="p-sub" role="group" aria-label="題材">
