@@ -33,7 +33,7 @@ const CMP = ['None', 'Sub', 'Up', 'Average', 'Paeth', '適応'];
         <div class="ptab" id="in-tab" data-src="smp">
           <ChoiceRow k="smp" name="見本" choices={SAMPLE_CHOICES} value="chart" />
           <FilePick btnId="fileBtn" inId="fileIn" msgId="m-file" accept="image/*" sub={`PNG・JPEG・WebP など。この枠か画像の枠へドロップも可。再符号化は長い辺を ${MAX_SIDE} 画素まで`} />
-          <ChoiceRow k="tg" name="対象" choices={TARGETS} value="file" class="r-tg" />
+          <ChoiceRow k="tg" name="対象" choices={TARGETS} value="file" />
           <ChoiceRow k="ct" name="色の型" choices={COLOR_TYPES} value="6" />
           <ChoiceRow k="fi" name="フィルタ" choices={FILTERS} value="a" />
           <ChoiceRow k="lv" name="圧縮レベル" choices={LEVELS} value="6" />
