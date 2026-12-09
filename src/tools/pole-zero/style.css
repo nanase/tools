@@ -4,8 +4,8 @@
    PC は左の列に z 平面・試聴・結果、右の列に周波数特性・距離と角度・インパルス応答・係数（左右の高さをそろえる） */
 .a-z{order:1}.a-fr{order:2}.a-geo{order:3}.a-imp{order:4}.a-out{order:5}.a-coef{order:6}.a-snd{order:7}.a-thy{order:8}
 @media (--pc){
-  .tgrid{grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-areas:"ca cb" "thy thy";align-items:start}
-  .c-a{grid-area:ca}.c-b{grid-area:cb}.a-thy{grid-area:thy}
+  .tgrid{grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-areas:"ca cb" "thy thy"}
+  .c-a{grid-area:ca}.c-b{grid-area:cb}
   .a-snd{order:2}
 }
 

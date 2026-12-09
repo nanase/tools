@@ -4,8 +4,8 @@
    PC は上段の左に入力・計算結果・試聴、右に周波数特性・時間応答。極と零点・係数・動作原理は全幅 */
 .a-in{order:1}.a-fr{order:2}.a-out{order:3}.a-pz{order:4}.a-tm{order:5}.a-coef{order:6}.a-snd{order:7}.a-thy{order:8}
 @media (--pc){
-  .tgrid{grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-areas:"ca cb" "pz pz" "coef coef" "thy thy";align-items:start}
-  .c-a{grid-area:ca}.c-b{grid-area:cb}.a-pz{grid-area:pz}.a-coef{grid-area:coef}.a-thy{grid-area:thy}
+  .tgrid{grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-areas:"ca cb" "pz pz" "coef coef" "thy thy"}
+  .c-a{grid-area:ca}.c-b{grid-area:cb}.a-pz{grid-area:pz}.a-coef{grid-area:coef}
 }
 
 /* 入力: 設計の方法・近似・応答で使わない行を隠す（client.ts が data-* を合わせる） */

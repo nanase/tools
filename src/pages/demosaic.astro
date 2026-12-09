@@ -18,7 +18,7 @@ const OFFON = [
 <ToolLayout id="demosaic" note={`画像は端末の中だけで処理して送信しません。${CHART_W} × ${CHART_H} 画素に縮めます。`}>
   <Fragment slot="desc">ベイヤー配列で足りない 2 色を周りの画素から補う手法を 6 つ比べます。画像を押すとその画素の計算を下に出します。</Fragment>
 
-  <div class="tgrid">
+  <div class="tgrid" data-l="own">
     <Panel hid="hd-img" title="画像" class="a-img" fixed>
       <Seg slot="aux" id="p-view" label="表示" choices={VIEWS} value="out" />
       <div class="dm-bar">

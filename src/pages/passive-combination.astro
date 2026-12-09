@@ -14,7 +14,7 @@ import Theory from '../tools/passive-combination/Theory.astro';
 <ToolLayout id="passive-combination" note="計算結果は理想素子モデルによる参考値です。">
   <Fragment slot="desc">抵抗器・コンデンサ・インダクタを 2〜5 本つないで、目標の値に近い合成値になる組み合わせを E 系列の値から探します。直列と並列を入れ子にしたつなぎ方をすべて調べ、本数ごとに誤差の小さい順に並べます。</Fragment>
 
-  <div class="tgrid">
+  <div class="tgrid" data-l="own">
     <Panel hid="hd-in" title="入力" class="a-in">
       <Seg slot="aux" id="ctype" label="素子の種類" choices={TYPES.map((t) => [t, TY[t].nm] as const)} value="R" />
       <div class="ptab">

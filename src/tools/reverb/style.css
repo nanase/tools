@@ -4,8 +4,8 @@
    PC は左の列に部屋の図と寸法と面、右の列に応答・指標・聞く、その下に式（全幅） */
 .a-fig{order:1}.a-ir{order:2}.a-snd{order:3}.a-room{order:4}.a-out{order:5}.a-thy{order:6}
 @media (--pc){
-  .tgrid{grid-template-columns:minmax(0,7fr) minmax(0,5fr);grid-template-rows:auto 1fr auto;grid-template-areas:"fig c2" "c1 c2" "thy thy";align-items:start}
-  .a-fig{grid-area:fig}.c1{grid-area:c1}.c2{grid-area:c2;display:grid;gap:26px;align-content:start}.a-thy{grid-area:thy}
+  .tgrid{grid-template-columns:minmax(0,7fr) minmax(0,5fr);grid-template-rows:auto 1fr auto;grid-template-areas:"fig c2" "c1 c2" "thy thy"}
+  .c2{display:grid;gap:26px;align-content:start}
   .c1{display:grid;gap:26px;align-content:start}
 }
 .a-fig,.a-out{container-type:inline-size}

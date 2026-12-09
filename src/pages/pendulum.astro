@@ -39,7 +39,7 @@ const pick = (L: readonly ParamDef[], ks: readonly string[]) =>
   <Fragment slot="desc">レールの上を動く台車に立てた振子（倒立振子）を、PID・極配置・LQR のいずれかの制御で倒れないように支えるシミュレーションです。真下に垂れた振子はエネルギー法で振り上げてから立てます。振子や台車を押すこともできます。</Fragment>
   <div class="mini" data-mini="op" aria-hidden="true"><span><i>t</i><sub>s</sub><b id="mts"></b></span><span><i>t</i><sub>up</sub><b id="mtu"></b></span><span>|<i>F</i>|<sub>max</sub><b id="mfm"></b></span></div>
 
-  <div class="tgrid">
+  <div class="tgrid" data-l="cols">
     <div class="col c1">
       <Panel hid="hd-fig" title="台車と振子" class="a-fig">
         <LedToggle slot="aux" id="runBtn" label="再生" title="シミュレーションを動かす・止める" />

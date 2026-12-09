@@ -27,7 +27,7 @@ const prm = (k: string) => {
   <Fragment slot="desc">z 平面に極と零点を置いて動かし、デジタルフィルタの周波数特性（振幅・位相・群遅延）、インパルス応答、伝達関数の係数と双2次の縦続を求めます。周波数特性の上の点から極と零点へ引いた線の長さと角度で、振幅と位相が決まる様子を見られます。ホワイトノイズや鋸歯状波に掛けた音も聞けます。</Fragment>
   <div class="mini" data-mini="op" aria-hidden="true"><span id="mst"></span><span>max |<i>H</i>|<b id="mmx"></b></span><span>次数<b id="mord"></b></span></div>
 
-  <div class="tgrid">
+  <div class="tgrid" data-l="own">
     <div class="col c-a">
       <Panel hid="hd-z" title="z 平面" class="a-z">
         <div slot="aux" class="seg zbar" role="group" aria-label="点の追加と削除">

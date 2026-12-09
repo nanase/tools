@@ -13,7 +13,7 @@ import Theory from '../tools/fft/Theory.astro';
 <ToolLayout id="fft">
   <Fragment slot="desc"><i>N</i> 点の DFT を半分の DFT 2 つに分けることを繰り返す、基数 2 の FFT です。バタフライ図の上を値が流れる様子を、時間間引きと周波数間引きで見られます。</Fragment>
 
-  <div class="tgrid">
+  <div class="tgrid" data-l="own">
     <Panel hid="hd-fig" title="バタフライ図" class="a-fig" fixed>
       <div slot="aux" class="ff-aux">
         <Seg id="ff-kind" label="間引き" choices={[['dit', '時間間引き', '入力を偶数番と奇数番に分ける（DIT）'], ['dif', '周波数間引き', '出力を偶数番と奇数番に分ける（DIF）']]} value="dit" />

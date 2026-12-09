@@ -7,8 +7,7 @@
 .a-sp:not(.sg) .sg-only{display:none}
 .a-sp:not(.sg) .ptab .prow:nth-last-child(2){border-bottom:0}
 @media (--pc){
-  .tgrid{grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-areas:"c1 c2" "thy thy";align-items:start}
-  .c1{grid-area:c1}.c2{grid-area:c2}.a-thy{grid-area:thy}
+  .tgrid{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
 }
 
 /* スペクトラム: PEAK HOLD は同じ色の点線 */

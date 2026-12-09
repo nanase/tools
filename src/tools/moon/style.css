@@ -3,8 +3,8 @@
 /* 並び: 上に全幅で月、その下の左に月のカレンダー、右の列に 観測地・今夜の月・月食、下に 3 列で 軌道・秤動・距離と大きさ、式。
    スマホでは 1 列 */
 @media (--pc){
-  .tgrid{grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:start;grid-template-areas:"moon moon" "cal c2" "trio trio" "thy thy"}
-  .a-moon{grid-area:moon}.a-cal{grid-area:cal}.c2{grid-area:c2}.trio3{grid-area:trio}.a-thy{grid-area:thy}
+  .tgrid{grid-template-columns:minmax(0,7fr) minmax(0,5fr);grid-template-areas:"moon moon" "cal c2" "trio trio" "thy thy"}
+  .a-moon{grid-area:moon}.a-cal{grid-area:cal}.trio3{grid-area:trio}
 }
 .trio3{display:grid;gap:26px 16px;align-items:start}
 @media (--min-760){.trio3{grid-template-columns:repeat(3,minmax(0,1fr))}}

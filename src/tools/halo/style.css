@@ -4,8 +4,8 @@
    PC は左の広い列に 空・光路、右の列に 太陽・氷晶・雲・計算結果、下に全幅で 写真・式 */
 .a-view{order:1}.a-sun{order:2}.a-cry{order:3}.a-cloud{order:4}.a-out{order:5}.a-ray{order:6}.a-ph{order:7}.a-thy{order:8}
 @media (--pc){
-  .tgrid{grid-template-columns:minmax(0,7fr) minmax(0,5fr);grid-template-areas:"c1 c2" "ph ph" "thy thy";align-items:start}
-  .c1{grid-area:c1}.c2{grid-area:c2}.a-ph{grid-area:ph}.a-thy{grid-area:thy}
+  .tgrid{grid-template-columns:minmax(0,7fr) minmax(0,5fr);grid-template-areas:"c1 c2" "ph ph" "thy thy"}
+  .a-ph{grid-area:ph}
 }
 
 /* 空の映像（映像そのものはテーマに依らない） */

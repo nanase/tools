@@ -24,7 +24,7 @@ const PH =
 <ToolLayout id="kalman" note="台車の加速度と観測の雑音を、平均 0 の正規分布の白色雑音とした模型による参考値です。">
   <Fragment slot="desc">線路を走る台車の位置を、雑音のある距離計の値から推定するカルマンフィルタです。予測の分布と観測の分布を掛け合わせて推定を更新する仕組みを、位置の山で確かめられます。位置と速度の平面では、不確かさの楕円が予測で膨らみ、観測で縮みます。フィルタの雑音の見積りを本当の値からずらすと、推定がどう崩れるかを誤差のグラフと正規化イノベーション 2 乗で比べられます。</Fragment>
 
-  <div class="tgrid">
+  <div class="tgrid" data-l="fig-cols">
     <Panel hid="hd-fig" title="線路と推定" class="a-fig" fixed>
       <span slot="aux" class="tp-st" id="k-st"></span>
       <div class="scn" id="p-scene" data-nosave role="group" aria-label="場面">

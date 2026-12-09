@@ -4,8 +4,8 @@
    PC は上に全幅で QR コードの構造、その下の左の列に 入力・計算結果、右の列に マスクの比較 */
 .a-map{order:1}.a-in{order:2}.a-out{order:3}.a-mask{order:4}.a-thy{order:5}
 @media (--pc){
-  .tgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"map map" "c1 c2" "thy thy";align-items:start}
-  .a-map{grid-area:map}.c1{grid-area:c1}.c2{grid-area:c2}.a-thy{grid-area:thy}
+  .tgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"map map" "c1 c2" "thy thy"}
+  .a-map{grid-area:map}
 }
 
 /* 符号の区分の色（この図と表だけの色。信号色・LED の色とは別）。淡は地、濃は暗いモジュールと文字。

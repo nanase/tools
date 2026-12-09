@@ -8,8 +8,8 @@
    PC は左に 2 つの見方と計算結果、右の列に入力・核・周波数、その下に式（全幅） */
 .a-fig{order:1}.a-x{order:2}.a-h{order:3}.a-out{order:4}.a-fq{order:5}.a-thy{order:6}
 @media (--pc){
-  .tgrid{grid-template-columns:minmax(0,7fr) minmax(0,4fr);grid-template-areas:"fig c2" "out c2" "thy thy";grid-template-rows:auto 1fr;align-items:start}
-  .a-fig{grid-area:fig}.a-out{grid-area:out}.c2{grid-area:c2}.a-thy{grid-area:thy}
+  .tgrid{grid-template-columns:minmax(0,7fr) minmax(0,4fr);grid-template-areas:"fig c2" "out c2" "thy thy";grid-template-rows:auto 1fr}
+  .a-out{grid-area:out}
 }
 
 /* 枠線の上の右端: 見方と連続・離散 */

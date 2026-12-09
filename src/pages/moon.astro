@@ -20,7 +20,7 @@ const WD = ['日', '月', '火', '水', '木', '金', '土'];
   <Fragment slot="desc">選んだ日時と観測地から見た月を、Meeus の式で計算した位置と、月の自転の向きから描きます。月面の色と標高は NASA の月探査機 LRO のデータで、欠け際ではクレーターの縁や山が影を落とします。満ち欠け・秤動（見える面のゆれ）・距離の変化、月カレンダー、月食の赤銅色も見られます。</Fragment>
   <div class="mini" aria-hidden="true"><b id="mT"></b><span>月齢<b id="mA"></b></span><span>輝面比<b id="mK"></b></span></div>
 
-  <div class="tgrid">
+  <div class="tgrid" data-l="own">
 
     <Panel hid="hd-moon" title="東京から見た月" class="a-moon" fixed>
       <div slot="aux" class="seg" id="p-or" role="group" aria-label="画面の向き"><button type="button" data-v="zenith" aria-pressed="false" title="空で見える向き">天頂<span class="w">が上</span></button><button type="button" data-v="moon" aria-pressed="true">月の北<span class="w">が上</span></button><button type="button" data-v="sky" aria-pressed="false" title="望遠鏡の写真の向き">天の北<span class="w">が上</span></button></div>

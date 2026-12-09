@@ -24,7 +24,7 @@ const LEGEND = [
 <ToolLayout id="piano-action" note="動きは Hirschkorn (2004) の多体モデルによる計算で、ダンパーは仮の形です。">
   <Fragment slot="desc">鍵盤を押すと、グランドピアノの鍵からハンマーまでの機構（アクション）がその場で動きます。弾いた動きは段階ごとにスローで見直せます。</Fragment>
 
-  <div class="tgrid">
+  <div class="tgrid" data-l="own">
     <Panel hid="hd-act" title="アクション" class="a-act" fixed>
       <Seg slot="aux" id="p-spd" label="再生の速さ" choices={SPEEDS} value={SPEEDS[0][0]} />
       <div class="ag">

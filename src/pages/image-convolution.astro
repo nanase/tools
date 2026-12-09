@@ -17,7 +17,7 @@ const ICON_HOME = '<rect x="1.5" y="1.5" width="1.8" height="9"/><path d="M10.5 
 <ToolLayout id="image-convolution" note="画像は端末の中だけで処理して送信しません。256 × 192 画素のグレースケールに縮めます。">
   <Fragment slot="desc">カーネル（小さな重みの表）を 1 画素ずつずらして積和をとります。横線より上が出力で下が入力です。係数は上下にドラッグして変えられます。1 次元の原理は「畳み込み」のページにあります。</Fragment>
 
-  <div class="tgrid">
+  <div class="tgrid" data-l="own">
     <Panel hid="hd-img" title="画像" class="a-img" fixed>
       <Seg slot="aux" id="p-view" label="計算の順" choices={[['out', '出力ごとに集める', '窓の中の入力との積和を出力の 1 画素にする'], ['in', '入力ごとに配る', '入力の値 × カーネルを出力へ足していく。配り終えると集めた結果と同じ']]} value="out" nosave />
       <div class="ibar">

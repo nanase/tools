@@ -21,7 +21,7 @@ const pct = (v: number) => `${v * 100} %`;
 <ToolLayout id="oscilloscope" note="音声はこの端末の中だけで処理し、送信しません。">
   <Fragment slot="desc">マイクや音楽ファイルの音を、オシロスコープのように波形で表示します。トリガで波形を止めて見られ、L と R を X-Y に描くリサジューも出せます。</Fragment>
 
-  <div class="tgrid">
+  <div class="tgrid" data-l="cols">
     <div class="col c1">
       <InputPanel ratio />
       <MonitorPanel />

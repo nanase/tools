@@ -5,9 +5,9 @@
 .c1,.c2{display:contents}
 .a-rig{order:1}.a-fret{order:2}.a-out{order:3}.a-tone{order:4}.a-play,.a-midi{order:5}.a-how{order:7}.a-thy{order:8}
 @media (--pc){
-  .tgrid{grid-template-columns:minmax(0,1.9fr) minmax(340px,1fr);grid-template-areas:"c1 c2" "how how" "thy thy";align-items:start}
+  .tgrid{grid-template-columns:minmax(0,1.9fr) minmax(340px,1fr);grid-template-areas:"c1 c2" "how how" "thy thy"}
   .c1,.c2{display:flex;flex-direction:column;gap:26px;min-width:0}
-  .c1{grid-area:c1}.c2{grid-area:c2}.a-how{grid-area:how}.a-thy{grid-area:thy}
+  .a-how{grid-area:how}
 }
 
 .eg-cv{display:block;width:100%;border-radius:var(--r);background:var(--screen)}

@@ -28,7 +28,7 @@ const t0 = TYPES[0];
   <Fragment slot="desc">双2次フィルタ（バイクアッドフィルタ）の係数を、フィルタの種類・カットオフ周波数・Q・増幅量・サンプリング周波数から求めます。周波数特性とインパルス応答を描き、ノイズ・楽器・自然の音・声や手持ちの音のファイルに掛けた音も聞けます。</Fragment>
   <div class="mini" data-mini="op" aria-hidden="true"><span id="mt"></span><span><i>f</i><sub>c</sub><b id="mfc"></b></span><span><i>Q</i><b id="mq2"></b></span><span><i>A</i>(<i>f</i><sub>c</sub>)<b id="ma"></b></span></div>
 
-  <div class="tgrid">
+  <div class="tgrid" data-l="own">
     <div class="col c-a">
       <Panel hid="hd-in" title="入力" class="a-in">
         <Seg slot="aux" id="p-type" label="フィルタの種類" choices={TYPES.map((t) => [t.v, t.ab, t.t] as const)} value={t0.v} class="ptype" />

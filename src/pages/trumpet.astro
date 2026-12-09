@@ -33,7 +33,7 @@ const ROWS = [...PARTIALS].reverse().filter((n) => n <= 8);
 <ToolLayout id="trumpet" note="音と計算結果は論文の模型を簡略化した物理モデルによるものです。">
   <Fragment slot="desc">唇の振動（外へ開く弁）、マウスピースからリードパイプ・3 本のピストン・ベルまでの管の中を行き来する波、強く吹いたときに波が切り立つ非線形の伝搬、ベルからの放射を計算して、トランペットの音を作ります。ピストンを押して倍音を選び、「吹く」で鳴らせます。倍音のはしごで、同じ指使いのまま唇の張りで鳴る音が変わる様子を確かめられます。曲の演奏もできます。</Fragment>
 
-  <div class="tgrid">
+  <div class="tgrid" data-l="fig-cols-src">
     <Panel hid="hd-fig" title="トランペット" class="a-fig" fixed>
       <Fragment slot="aux">
         <Seg id="p-nv" label="気柱の見せ方" choices={[['amp', '振れ幅', '管の中の各点の圧力の振れ幅（定在波の腹と節）'], ['slow', 'スロー', 'ゆっくりにした管の中の圧力の行き来']]} value="amp" />

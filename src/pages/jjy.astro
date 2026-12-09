@@ -22,7 +22,7 @@ const rows = (tab: OptRow['tab']) => OPT_ROWS.filter((r) => r.tab === tab);
   <Fragment slot="desc">電波時計などで利用されている標準電波 JJY の信号をシミュレートします。日本標準時から 1 分ごとのタイムコードを作り、符号の種類で色分けして表示します。音で鳴らして、電波時計の時刻合わせにも使えます。</Fragment>
   <div class="mini" aria-hidden="true"><span>JST<b id="mt"></b></span><span>SEC<b id="ms"></b></span><span>CODE<b id="mc"></b></span></div>
 
-  <div class="tgrid">
+  <div class="tgrid" data-l="own">
     <div class="col c1">
       <Panel hid="hd-out" title="時刻" class="a-out">
         <Seg slot="aux" id="run" label="時刻の進行" choices={[['1', '動作'], ['0', '停止']]} value="1" nosave />
