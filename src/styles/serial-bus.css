@@ -1,0 +1,42 @@
+/*
+ * 2 本の線の通信のページ（i2c・spi）の共通のスタイル。ページごとの違いは各ページの style.css に置く。
+ * ページの頭（.i2-・.sp-）で始まるクラスの規則は、詳しさを変えないよう :is() にクラスを並べる。
+ * 新しいページを足すときは、この並びにそのページのクラスを足す。
+ * マスタとスレーブの色は --bus-m・--bus-s、塗りの上の文字は --bus-on-m・--bus-on-s。ページの図（canvas）もこの名前で読む
+ */
+:root{--bus-m:#c2570c;--bus-s:#1f8a4c;--bus-on-m:#fff;--bus-on-s:#fff}
+@media (--dark){:root{--bus-m:#ff9a52;--bus-s:#5fd08a;--bus-on-m:#1a0d03;--bus-on-s:#06140b}}
+
+:is(.i2-main,.i2-side,.sp-main,.sp-side){display:flex;flex-direction:column;gap:26px;min-width:0}
+@media (--pc){
+  :is(.i2-grid,.sp-grid){grid-template-columns:minmax(0,1.9fr) minmax(330px,1fr);align-items:start}
+  :is(.i2-howp,.sp-howp),:is(.i2-grid,.sp-grid)>.a-thy{grid-column:1/-1}
+}
+:is(.i2-scr,.sp-scr){position:relative}
+:is(.i2-cv,.sp-cv){display:block;width:100%;border-radius:var(--r);background:var(--screen)}
+:is(#i2-whole,#sp-whole){cursor:pointer;touch-action:none}
+:is(.i2-say,.sp-say){margin:10px 2px 2px;min-height:1.5em;font:700 15px/1.45 var(--sans);color:var(--ink)}
+:is(.i2-gh,.sp-gh){margin:12px 2px 6px;font-size:12.5px;font-weight:700;color:var(--ink-3)}
+:is(.i2-gh,.sp-gh):first-child{margin-top:0}
+:is(.i2-lg,.sp-lg){margin:8px 0 0}
+:is(.i2-res,.sp-res) :is(.i2-res0,.sp-res0){border-top:0;padding-top:2px}
+:is(.i2-res,.sp-res) dd small{display:block;font:400 12px/1.3 var(--sans);color:var(--ink-3)}
+:is(.i2-ok,.sp-ok){color:var(--bus-s)}
+:is(.i2-ng,.sp-ng){color:var(--warn)}
+:is(.i2-wn,.sp-wn){color:var(--ch1)}
+:is(.i2-mk-ok,.i2-mk-ng,.sp-mk-ok,.sp-mk-ng){margin-right:.35em;font-family:var(--sans)}
+:is(.i2-mk-ok,.sp-mk-ok){color:var(--bus-s)}
+:is(.i2-mk-ng,.sp-mk-ng){color:var(--warn)}
+:is(.i2-ic,.sp-ic){width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+:is(.i2-tgs,.sp-tgs){display:flex;flex-wrap:wrap;gap:6px}
+:is(.i2-mini,.sp-mini){display:block;width:100%;max-width:220px;height:66px;background:var(--screen);border-radius:4px}
+:is(.i2-mini,.sp-mini) path{fill:none;stroke-width:2;stroke-linejoin:round}
+:is(.i2-l1,.sp-l1){stroke:var(--ch1)}
+:is(.i2-l2,.sp-l2){stroke:var(--ch2)}
+:is(.i2-l0,.sp-l0){stroke:var(--screen-ink)}
+:is(.i2-mini,.sp-mini) :is(.i2-dash,.sp-dash){stroke-dasharray:3 3;stroke-width:1.2}
+:is(.i2-mt,.sp-mt){font:700 10px/1 var(--mono);fill:var(--screen-ink);text-anchor:middle}
+@media (--max-620){
+  /* 説明は手順ごとに 1 行と 2 行が入れ替わり、下が動く。いつも 2 行を取る */
+  :is(.i2-say,.sp-say){font-size:14px;min-height:2lh}
+}

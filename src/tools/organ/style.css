@@ -1,4 +1,4 @@
-/* オルガンのページだけのスタイル（共通は src/styles/site.css） */
+/* オルガンのページだけのスタイル（共通は src/styles/site.css と src/styles/instrument.css） */
 
 /* 押している鍵の色（白鍵も黒鍵も。警告色の --warn とは分ける） */
 :root{--key-on:#d7262e}
@@ -14,9 +14,6 @@
   .a-pp{grid-area:pp}.c1{grid-area:c1}.c2{grid-area:c2}.a-thy{grid-area:thy}.a-src{grid-area:src}
 }
 
-/* 音の波形（開閉できる枠）の表示の切り替え */
-.wv-sw{margin:4px 0 12px}
-
 /* 管と鍵盤。狭い画面では横にスクロールする */
 .ppw{position:relative;overflow-x:auto;overscroll-behavior-x:contain;border:1px solid var(--line);border-radius:var(--r);background:var(--screen);box-shadow:inset 0 1px 3px rgb(0 0 0 / .12)}
 .ppw{--og-pipe:#c3c8bf;--og-rd:#b9a678;--og-mouth:#3b434a;--og-chest:var(--inset);--kb-w:#f4f5f1;--kb-b:#2a2f33}
@@ -31,7 +28,6 @@
 .og-foot{fill:var(--og-pipe);opacity:.75}
 .og-cap{fill:var(--ink-3)}
 .og-mouth,.og-boot{fill:var(--og-mouth)}
-.kb-n{fill:var(--ink-3);font:500 9.5px var(--mono);pointer-events:none}
 /* 鍵の上で始めたタッチは、スクロールせずにグリッサンドにする（図を横にスクロールするのは管の図やスクロールバーで） */
 .kk{stroke:var(--line-2);stroke-width:.8;touch-action:none}
 .kk.w{fill:var(--kb-w)}
@@ -107,19 +103,14 @@
 @media (pointer:coarse){.drw{min-height:40px;min-width:36px}}
 
 /* 計算結果（開閉できる枠。最後に弾いた管の補足を本文の先頭に右寄せで） */
-.res-aux{margin:0 0 10px;text-align:right}
 .a-out .thy-body>p.res-aux{max-width:none;color:var(--ink-3);line-height:1.3}
 .vmet,.rmet{margin-top:12px}
 .vmet .m dd,.rmet .m dd{font-size:16px}
 .a-voice,.a-room{container-type:inline-size}
 
 /* 表示窓: カーソル、部分音の印 */
-.scope svg{touch-action:pan-y}
-.cur{stroke:var(--screen-ink);stroke-width:1}
 .t1.sp{stroke-width:1.6}
-.gl2{stroke:var(--grid);stroke-width:1;opacity:.55}
 .mkp{stroke:var(--ch2);stroke-width:1.4;fill:none}
-.scope text.r2{fill:var(--ch2)}
 
 /* 楽譜の出典 */
 .a-src{font-size:14.5px}

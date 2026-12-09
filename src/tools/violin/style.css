@@ -1,4 +1,4 @@
-/* ヴァイオリン: 枠の並び・図の窓と楽器の色・弓の状態の表示 */
+/* ヴァイオリン: 枠の並び・図の窓と楽器の色・弓の状態の表示（共通は src/styles/instrument.css） */
 
 /* 枠の並び。PC は上に図（全幅）、左の列に 演奏・弓・左手・調弦、右の列に 胴・残響・音の波形・計算結果、その下に 式・出典 */
 /* スマホは 図 → 演奏 → 弓 → 左手 → 調弦 → 胴 → 残響 → 音の波形 → 計算結果 → 式 → 楽譜の出典（列は display: contents で解ける） */
@@ -7,19 +7,8 @@
   .tgrid{grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-areas:"fig fig" "c1 c2" "thy thy" "src src";align-items:start}
   .a-fig{grid-area:fig}.c1{grid-area:c1}.c2{grid-area:c2}.a-thy{grid-area:thy}.a-src{grid-area:src}
 }
-.wv-sw{margin:4px 0 12px}
-.res-aux{margin:0 0 10px;text-align:right}
-.bmet,.rmet{margin-top:12px}
-.bmet .m dd,.rmet .m dd{font-size:16px}
 .a-body,.a-room,.a-bow{container-type:inline-size}
-.bsbar{margin-top:14px}
-.scope svg{touch-action:pan-y}
-.cur{stroke:var(--screen-ink);stroke-width:1}
-.gl2{stroke:var(--grid);stroke-width:1;opacity:.55}
-.mkl{stroke:var(--screen-ink);stroke-width:1;stroke-dasharray:4 4;opacity:.55}
 .mkp{stroke:var(--ch1);stroke-width:1.5}
-.scope text.mkt{fill:var(--screen-ink);font-size:10.5px}
-.scope text.r2{fill:var(--ch2)}
 .a-src{font-size:14.5px}
 .prow.pick{grid-template-columns:var(--sw) auto minmax(0,1fr);grid-template-areas:"sym name val"}
 
@@ -34,7 +23,6 @@
 
 /* 図の窓（ギターの指板・エンジンの図と同じ地） */
 .vw{position:relative;overflow-x:auto;overscroll-behavior-x:contain;border:1px solid var(--line);border-radius:var(--r);background:var(--screen);box-shadow:inset 0 1px 3px rgb(0 0 0 / .12)}
-.vw:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .vf{display:block;width:100%;min-width:600px;height:auto;user-select:none;-webkit-user-select:none;touch-action:manipulation;cursor:pointer}
 .vf text{fill:var(--screen-ink);font:500 11px var(--mono)}
 .vf .lb2{fill:var(--ink-3);font-size:10px}
@@ -86,8 +74,6 @@
 .v-on{stroke:var(--accent);stroke-width:2;fill:none;filter:drop-shadow(0 0 2px var(--accent))}
 
 /* 駒の側から見た図と弓の状態を横に並べ、図の高さを弓の状態（1 行 36 px × 4 と枠）にそろえる。図の縦横比は 440 : 272 */
-.vcap{display:flex;align-items:baseline;gap:8px;margin:0 0 5px;font:700 12px var(--sans);color:var(--ink-2)}
-.vcap span{font:500 11.5px var(--sans);color:var(--ink-3)}
 .vrow{--bsh:36px;display:grid;grid-template-columns:calc(var(--bsh) * 4 * 440 / 272 + 2px) minmax(0,1fr);gap:12px;margin-top:12px;align-items:start}
 /* 狭い画面では縦に並べ、駒の側から見た図は PC と同じ大きさのまま中央に置く（幅いっぱいに広げると大きすぎる） */
 @media (--max-640){

@@ -1,4 +1,4 @@
-/* トランペット: 枠の並び・図の窓と楽器の色・倍音のはしご */
+/* トランペット: 枠の並び・図の窓と楽器の色・倍音のはしご（共通は src/styles/instrument.css） */
 
 /* 枠の並び。PC は上に図（全幅）、左の列に 演奏・吹き方・楽器、右の列に 管の共鳴・残響・音の波形・計算結果、その下に 式・出典 */
 /* スマホは 図 → 演奏 → 吹き方 → 楽器 → 管の共鳴 → 残響 → 音の波形 → 計算結果 → 式 → 楽譜の出典（列は display: contents で解ける） */
@@ -7,24 +7,14 @@
   .tgrid{grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-areas:"fig fig" "c1 c2" "thy thy" "src src";align-items:start}
   .a-fig{grid-area:fig}.c1{grid-area:c1}.c2{grid-area:c2}.a-thy{grid-area:thy}.a-src{grid-area:src}
 }
-.wv-sw{margin:4px 0 12px}
-.res-aux{margin:0 0 10px;text-align:right}
-.bmet,.rmet{margin-top:12px}
-.bmet .m dd,.rmet .m dd{font-size:16px}
 .a-z,.a-room,.a-blow,.a-inst{container-type:inline-size}
-.bsbar{margin-top:14px}
-.scope svg{touch-action:pan-y}
-.gl2{stroke:var(--grid);stroke-width:1;opacity:.55}
 .a-src{font-size:14.5px}
 .prow.pick{grid-template-columns:var(--sw) auto minmax(0,1fr);grid-template-areas:"sym name val"}
 
 /* 図の窓（ギターの指板・ヴァイオリンの図と同じ地） */
 .vw{position:relative;overflow-x:auto;overscroll-behavior-x:contain;border:1px solid var(--line);border-radius:var(--r);background:var(--screen);box-shadow:inset 0 1px 3px rgb(0 0 0 / .12)}
-.vw:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .vf{display:block;width:100%;min-width:600px;height:auto;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .vf.sm{min-width:0}
-.vcap{display:flex;align-items:baseline;gap:8px;margin:0 0 5px;font:700 12px var(--sans);color:var(--ink-2)}
-.vcap span{font:500 11.5px var(--sans);color:var(--ink-3)}
 .vcap .stp{margin-left:auto;font:500 11.5px var(--mono);color:var(--ink-2)}
 .trow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:12px;align-items:start}
 @media (--max-760){.trow{grid-template-columns:minmax(0,1fr)}}

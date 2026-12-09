@@ -1,4 +1,4 @@
-/* IIR フィルタのページだけのスタイル（共通は src/styles/site.css） */
+/* IIR フィルタのページだけのスタイル（共通は src/styles/site.css と src/styles/filter.css） */
 
 /* 並び: スマホは 1 列（入力→周波数特性→計算結果→極と零点→時間応答→係数→試聴）、
    PC は上段の左に入力・計算結果・試聴、右に周波数特性・時間応答。極と零点・係数・動作原理は全幅 */
@@ -36,21 +36,12 @@
 .m .ng{color:var(--warn)}
 
 /* 表示窓: CH1・CH2 とも消せる、カーソル、仕様の枠、時間応答の棒 */
-.tg[aria-pressed="false"] .sw{box-shadow:inset 0 0 0 1px var(--ch1)}
-.tg[aria-pressed="false"] .sw.c2{box-shadow:inset 0 0 0 1px var(--ch2)}
 .scope svg{touch-action:pan-y}
-.gl2{stroke:var(--grid);stroke-width:1;stroke-dasharray:2 3}
-.stm{fill:none;stroke:var(--ch1)}
 .stz{fill:none;stroke:var(--screen-ink);stroke-width:1;opacity:.5}
-.dt1{fill:var(--ch1)}
-.cur{stroke:var(--screen-ink);stroke-width:1}
 .mk0{fill:var(--screen-ink)}
 .msk{fill:var(--screen-ink);opacity:.09}
 .mskl{fill:none;stroke:var(--screen-ink);stroke-width:1;stroke-dasharray:4 3;opacity:.8}
-.hide1 .c1x{display:none}
 .t2{stroke-width:1.6}
-/* レベルメータ（表示窓の横長版） */
-.lv-hot{fill:var(--warn)}
 
 /* 極と零点: s 平面と z 平面を並べる（狭い枠では縦に） */
 .pzw{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
@@ -75,7 +66,6 @@
 /* 係数 */
 .a-coef{container-type:inline-size}
 .hz{margin:0 0 12px;padding:12px 12px;background:var(--inset);border-radius:var(--r);overflow-x:auto}
-.hz math{font-family:var(--math);font-size:1.12em;color:var(--ink)}
 .tblw{overflow-x:auto;margin:0 0 4px}
 .ctab{width:100%;border-collapse:collapse;font:500 13px/1.45 var(--mono);font-variant-numeric:tabular-nums}
 .ctab th{padding:4px 8px 6px;border-bottom:1px solid var(--line-2);color:var(--ink-2);font:500 12px/1.3 var(--sans);text-align:right;white-space:nowrap}

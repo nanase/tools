@@ -1,0 +1,48 @@
+/*
+ * 月と日食のページ（moon・solar-eclipse）の共通のスタイル。ページごとの違いは各ページの style.css に置く。
+ * 2 ページの style.css に同じ値で書いてあった規則だけをここに置く。名前が同じで値が違う規則は各ページに残す。
+ * site.css の後、各ページの style.css の前に読む。ほかのページは読まないので、ほかのページには効かない。
+ */
+/* 時刻と、その時刻の様子を 1 行に */
+.bigclock{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;margin-bottom:10px}
+.bigclock .clk{font:700 34px/1 var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.01em;min-width:5.2em}
+.bigclock .clk small{font-size:14px;font-weight:500;color:var(--ink-2);margin-left:.4em}
+.bigclock .st{display:grid;gap:2px;font-size:12.5px;color:var(--ink-2)}
+.bigclock .st b{font:700 15px/1.3 var(--mono);color:var(--ink);font-variant-numeric:tabular-nums}
+/* 画像の窓。光の量そのものを描くので、テーマに依らず黒い地 */
+.vw{position:relative;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--vf-black)}
+.vw .lab{position:absolute;left:10px;top:8px;font:500 11.5px/1.45 var(--mono);color:var(--vf-ink);text-shadow:0 0 3px #000,0 0 6px #000;pointer-events:none}
+/* 窓の上の小さなボタン（形は各ページ） */
+.vbtn:hover{background:var(--vf-shade-2)}
+.vbtn:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+/* 光の量の曲線と時刻 */
+.tsv:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.tsv .gl{stroke:var(--grid);stroke-width:1}
+.tsv text{fill:var(--ink-3);font:10.5px var(--mono)}
+.tsv .tk{stroke:var(--ink-2);stroke-width:1}
+.tsv .ev{stroke:var(--ink-3);stroke-width:1;stroke-dasharray:3 3}
+.tsv .cur{stroke:var(--ink);stroke-width:2}
+/* 時刻の刻み */
+.tchips .chip small{font:500 11.5px var(--sans)}
+.tstep{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:8px}
+.tstep .seg button{min-width:52px}
+/* 窓の下の説明 */
+.vcap{margin:8px 2px 0;font-size:12.5px;line-height:1.6;color:var(--ink-2)}
+.vcap b{color:var(--ink)}
+/* 観測地: 地名の検索・現在地・地図で選ぶ */
+.evbtn{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border:1px solid var(--line-2);border-radius:4px;background:var(--surface);color:var(--ink);font:500 12.5px/1 var(--sans);text-decoration:none;cursor:pointer}
+.evbtn:hover{border-color:var(--ink-3);color:var(--ink)}
+.evbtn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.locbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.lsearch input{box-sizing:border-box;width:100%;height:36px;padding:0 12px;border:1px solid var(--line-2);border-radius:4px;background:var(--inset);color:var(--ink);font:500 14px var(--sans)}
+.lsearch input:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.sugg{position:absolute;z-index:15;left:0;right:0;top:calc(100% + 4px);margin:0;padding:4px;list-style:none;border:1px solid var(--line-2);border-radius:6px;background:var(--surface);box-shadow:0 10px 28px rgb(0 0 0 / .25);max-height:340px;overflow:auto}
+.sg{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 12px;width:100%;padding:6px 8px;border:0;border-radius:4px;background:none;color:var(--ink);text-align:left;cursor:pointer;font:inherit}
+.sg:hover,.sg[aria-selected="true"]{background:var(--inset)}
+.sg b{font-size:14px}
+.sg small{grid-column:1;font-size:12px;color:var(--ink-3)}
+.sg span{grid-row:1/3;grid-column:2;align-self:center;font:600 12.5px var(--mono);color:var(--ink-2)}
+.locnow{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-top:6px}
+.locnow b{font-size:18px}
+.locnow span{font:500 13px var(--mono);color:var(--ink-2)}
+.a-loc .msg:empty{display:none}
