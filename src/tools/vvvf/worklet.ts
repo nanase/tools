@@ -7,13 +7,6 @@ import { CARS, type CarId } from './cars';
 import { Drive, type DriveKind } from './drive';
 import { Inverter } from './inverter';
 
-/* AudioWorkletGlobalScope の名前（TypeScript の DOM の型にはない） */
-declare const sampleRate: number;
-declare class AudioWorkletProcessor {
-  readonly port: MessagePort;
-}
-declare function registerProcessor(name: string, ctor: new () => AudioWorkletProcessor): void;
-
 /** 主スレッドから送るもの */
 export type VvMsg =
   | { type: 'car'; id: CarId }

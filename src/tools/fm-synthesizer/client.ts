@@ -18,9 +18,10 @@ import {
 } from '@lib/acoustics/fm/engine';
 import { DRUM_DEFAULT, DRUM_TONES, GM_TONES } from '@lib/acoustics/fm/tones';
 import { reverbSpec, roomOf } from '@lib/audio/reverb';
-import { autoPause, lookahead } from '@lib/music/auto-pause';
+import { autoPause } from '@lib/music/auto-pause';
 import { DRUM_HI, DRUM_LO, DRUM_NAMES, familyOf, GM_NAMES, PADS, padOf } from '@lib/music/gm';
 import { MidiBox } from '@lib/music/midi';
+import { PlayClock } from '@lib/music/play-clock';
 import { outVol, type PlayKey, TEMPO } from '@lib/music/play-params';
 import { BEND, CC, OFF, ON, PC, parseSmf, type Smf, type SmfEv } from '@lib/music/smf';
 import { TempoMap } from '@lib/music/tempo';
@@ -1410,19 +1411,14 @@ $<HTMLInputElement>('#fileIn').addEventListener('change', async (e) => {
 
 interface Play {
   d: SongData;
-  ev: SmfEv[];
-  i: number;
-  at0: number;
-  tau0: number;
-  spb: number;
-  until: number;
+  /** 拍と AudioContext の時刻の対応と、出来事の予約 */
+  clock: PlayClock<SmfEv>;
   timer: ReturnType<typeof setInterval>;
 }
 let PL: Play | null = null;
 let tempo = 100;
 const spbOf = (d: SongData) => 60 / (d.smf.bpm * (tempo / 100));
-const atOf = (p: Play, b: number) => p.at0 + (p.d.tm.tau(b) - p.tau0) * p.spb;
-const beatOf = (p: Play, an: number) => p.d.tm.beat(p.tau0 + Math.max(0, an - p.at0) / p.spb);
+const beatOf = (p: Play, an: number) => p.d.tm.beat(p.clock.tau(an));
 const AHEAD = 0.3;
 
 async function startSong(b0: number): Promise<void> {
@@ -1439,7 +1435,6 @@ async function startSong(b0: number): Promise<void> {
   if (PL || songSel.value !== v) return;
   plMsg('');
   const now = audio.now() ?? 0,
-    start = now + 0.15,
     rest: SmfEv[] = [];
   /* 弾き始める拍より前の音色とコントローラはすぐ送り、伸ばしている音はその拍から弾く */
   for (let k = 0; k < 16; k++) {
@@ -1463,12 +1458,15 @@ async function startSong(b0: number): Promise<void> {
   audio.song = true;
   PL = {
     d,
-    ev: rest,
-    i: 0,
-    at0: start,
-    tau0: d.tm.tau(b0),
-    spb: spbOf(d),
-    until: now + AHEAD,
+    clock: new PlayClock({
+      ev: rest,
+      tauOf: (b) => d.tm.tau(b),
+      tau0: d.tm.tau(b0),
+      now,
+      lead: 0.15,
+      ahead: AHEAD,
+      spb: spbOf(d),
+    }),
     timer: setInterval(tick, 40),
   };
   transport.sync();
@@ -1488,7 +1486,7 @@ function stopSong(): void {
 function pauseSong(): number {
   const p = PL;
   if (!p) return 0;
-  const b = Math.min(p.d.smf.end, beatOf(p, audio.now() ?? p.at0));
+  const b = Math.min(p.d.smf.end, beatOf(p, audio.now() ?? p.clock.at0));
   stopSong();
   return b;
 }
@@ -1498,19 +1496,7 @@ function tick(): void {
   if (!p) return;
   const an = audio.now();
   if (an === null) return;
-  const ahead = lookahead(AHEAD);
-  if (an > p.until) p.at0 += an - p.until;
-  p.until = Math.max(p.until, an + ahead);
-  const spb = spbOf(p.d);
-  if (spb !== p.spb) {
-    p.tau0 += Math.max(0, an - p.at0) / p.spb;
-    p.at0 = Math.max(an, p.at0);
-    p.spb = spb;
-  }
-  const toPerf = (a: number) => nowS() + (a - an);
-  while (p.i < p.ev.length && atOf(p, p.ev[p.i].b) < an + ahead) {
-    const e = p.ev[p.i++],
-      at = Math.max(an, atOf(p, e.b));
+  p.clock.tick(an, spbOf(p.d), (e, at, toPerf) => {
     audio.ev(e, at, 0);
     later(toPerf(at), () => {
       if (PL !== p) return;
@@ -1523,10 +1509,10 @@ function tick(): void {
         if (q && q.prog !== e.a) setProg(q, e.a);
       }
     });
-  }
+  });
   const beat = beatOf(p, an);
   transport.setPos(Math.min(beat, p.d.smf.end));
-  if (p.i >= p.ev.length && beat > p.d.smf.end + 1) {
+  if (p.clock.done && beat > p.d.smf.end + 1) {
     stopSong();
     transport.stopped(true);
   }

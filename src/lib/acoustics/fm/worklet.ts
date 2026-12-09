@@ -8,13 +8,6 @@ import { BEND, CC, type Kind, OFF, ON, PC } from '@lib/music/smf';
 import { DRUM_PART, PARTS, type Src, Synth, type Tone } from './engine';
 import { DRUM_DEFAULT, DRUM_TONES, GM_TONES } from './tones';
 
-declare const sampleRate: number;
-declare const currentTime: number;
-declare class AudioWorkletProcessor {
-  readonly port: MessagePort;
-}
-declare function registerProcessor(name: string, ctor: new () => AudioWorkletProcessor): void;
-
 /** 鳴らす出来事（smf.ts と同じ形。ch は 0〜15） */
 export interface SynthEv {
   k: Kind;

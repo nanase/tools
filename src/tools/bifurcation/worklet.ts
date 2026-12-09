@@ -4,13 +4,6 @@
  */
 import { MapVoice, type SoundParams } from './sound';
 
-/* AudioWorkletGlobalScope の名前（TypeScript の DOM の型にはない） */
-declare const sampleRate: number;
-declare class AudioWorkletProcessor {
-  readonly port: MessagePort;
-}
-declare function registerProcessor(name: string, ctor: new () => AudioWorkletProcessor): void;
-
 registerProcessor(
   'bifurcation',
   class extends AudioWorkletProcessor {

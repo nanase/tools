@@ -8,13 +8,6 @@
 import { Propagator, type PropSet, TICK } from './prop';
 import { makeSource, type Source, type SourceId, Tone } from './sources';
 
-declare const sampleRate: number;
-declare const currentTime: number;
-declare class AudioWorkletProcessor {
-  readonly port: MessagePort;
-}
-declare function registerProcessor(name: string, ctor: new () => AudioWorkletProcessor): void;
-
 /** 位置を遅らせる時間 [s] */
 const LAG = 0.05;
 

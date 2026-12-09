@@ -4,13 +4,6 @@
  */
 import { Shepard, type TimbreId } from './shepard';
 
-/* AudioWorkletGlobalScope の名前（TypeScript の DOM の型にはない） */
-declare const sampleRate: number;
-declare class AudioWorkletProcessor {
-  readonly port: MessagePort;
-}
-declare function registerProcessor(name: string, ctor: new () => AudioWorkletProcessor): void;
-
 /** 主スレッドから送るもの */
 export type ShMsg =
   /** 音を出す・止める。pos は鳴らし始める位置 [半音] */

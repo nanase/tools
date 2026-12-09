@@ -6,14 +6,6 @@
  */
 import { type Patch, Voice } from '@lib/acoustics/fm/synth';
 
-/* AudioWorkletGlobalScope の名前（TypeScript の DOM の型にはない） */
-declare const sampleRate: number;
-declare const currentTime: number;
-declare class AudioWorkletProcessor {
-  readonly port: MessagePort;
-}
-declare function registerProcessor(name: string, ctor: new () => AudioWorkletProcessor): void;
-
 export type FmMsg =
   /** 音色を変える（鳴っている音もすぐ変わる） */
   | { type: 'patch'; p: Patch }

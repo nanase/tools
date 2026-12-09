@@ -3,11 +3,6 @@
  * 入力の各ブロックを、チャンネルを平均したモノラルにして port へ送る
  */
 
-declare class AudioWorkletProcessor {
-  readonly port: MessagePort;
-}
-declare function registerProcessor(name: string, ctor: new () => AudioWorkletProcessor): void;
-
 registerProcessor(
   'wd-rec',
   class extends AudioWorkletProcessor {

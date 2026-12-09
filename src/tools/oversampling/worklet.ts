@@ -4,13 +4,6 @@
  */
 import { Gen, sweepF, type WaveId } from './dsp';
 
-/* AudioWorkletGlobalScope の名前（TypeScript の DOM の型にはない） */
-declare const sampleRate: number;
-declare class AudioWorkletProcessor {
-  readonly port: MessagePort;
-}
-declare function registerProcessor(name: string, ctor: new () => AudioWorkletProcessor): void;
-
 export interface OsSet {
   wave: WaveId;
   n: number;

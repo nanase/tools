@@ -5,13 +5,6 @@
  */
 import { Gen, type Spec } from './gen';
 
-/* AudioWorkletGlobalScope の名前（TypeScript の DOM の型にはない） */
-declare const sampleRate: number;
-declare class AudioWorkletProcessor {
-  readonly port: MessagePort;
-}
-declare function registerProcessor(name: string, ctor: new () => AudioWorkletProcessor): void;
-
 export interface NoiseMsg {
   sp: Spec;
   /** 条件の版（送り返す音に付ける） */

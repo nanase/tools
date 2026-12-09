@@ -19,10 +19,11 @@ import {
   waveOf,
 } from '@lib/acoustics/fm/synth';
 import { spectra } from '@lib/dsp/fft';
-import { autoPause, lookahead } from '@lib/music/auto-pause';
+import { autoPause } from '@lib/music/auto-pause';
 import { MidiBox } from '@lib/music/midi';
 import { MidiFileBox, NO_PART } from '@lib/music/midi-file-box';
 import { noteHz } from '@lib/music/note';
+import { PlayClock } from '@lib/music/play-clock';
 import { type PlayKey, TEMPO } from '@lib/music/play-params';
 import { TempoMap } from '@lib/music/tempo';
 import { evenLine, type Line, Transport, tableLine } from '@lib/music/transport';
@@ -817,14 +818,9 @@ interface Ev {
   x: Note;
 }
 interface Play {
-  ev: Ev[];
-  i: number;
+  /** 拍と AudioContext の時刻の対応と、出来事の予約 */
+  clock: PlayClock<Ev>;
   tm: TempoMap;
-  at0: number;
-  tau0: number;
-  spb: number;
-  /** 予約を済ませた先の AudioContext の時刻 */
-  until: number;
   last: number;
   timer: ReturnType<typeof setInterval>;
   piece: Piece;
@@ -845,10 +841,8 @@ function eventsOf(d: PieceData): Ev[] {
   });
   return ev.sort(byBeat);
 }
-/** 拍 b の AudioContext の時刻 */
-const atOf = (p: Play, b: number) => p.at0 + (p.tm.tau(b) - p.tau0) * p.spb;
 /** AudioContext の時刻 an での曲の拍（鳴り始める前は、弾き始める位置） */
-const beatOf = (p: Play, an: number) => p.tm.beat(p.tau0 + Math.max(0, an - p.at0) / p.spb);
+const beatOf = (p: Play, an: number) => p.tm.beat(p.clock.tau(an));
 /** 曲を読み込む（読み込んだ曲は覚えておく。読めなければ null） */
 async function loadPiece(pc: Piece): Promise<PieceData | null> {
   let d = cache.get(pc.v);
@@ -912,13 +906,16 @@ async function startPiece(b0: number): Promise<void> {
   for (const e of all.slice(0, i)) if (e.on && (ends.get(e.x) ?? 0) > b0 + 1e-6) rest.push({ ...e, b: b0 });
   audio.song = true;
   PL = {
-    ev: rest.sort(byBeat),
-    i: 0,
+    clock: new PlayClock({
+      ev: rest.sort(byBeat),
+      tauOf: (b) => tm.tau(b),
+      tau0: tm.tau(b0),
+      now,
+      lead: 0.15,
+      ahead: AHEAD,
+      spb: spbOf(pc),
+    }),
     tm,
-    at0: now + 0.15,
-    tau0: tm.tau(b0),
-    spb: spbOf(pc),
-    until: now + AHEAD,
     last: endOf(d),
     timer: setInterval(tick, 40),
     piece: pc,
@@ -943,7 +940,7 @@ function stopPiece(): void {
 function pausePiece(): number {
   const p = PL;
   if (!p) return 0;
-  const beat = Math.min(p.last, beatOf(p, audio.now() ?? p.at0));
+  const beat = Math.min(p.last, beatOf(p, audio.now() ?? p.clock.at0));
   stopPiece();
   return beat;
 }
@@ -956,22 +953,8 @@ function tick(): void {
   if (!p) return;
   const an = audio.now();
   if (an === null) return;
-  /* 画面が隠れている間は、タイマが間引かれるぶん先まで予約する */
-  const ahead = lookahead(AHEAD);
-  /* タイマが止まっていた間に過ぎた分は、後ろへずらして続きから弾く（遅れた音をまとめて鳴らさない） */
-  if (an > p.until) p.at0 += an - p.until;
-  p.until = Math.max(p.until, an + ahead);
-  const spb = spbOf(p.piece);
-  if (spb !== p.spb) {
-    p.tau0 += Math.max(0, an - p.at0) / p.spb;
-    p.at0 = Math.max(an, p.at0);
-    p.spb = spb;
-  }
-  const toPerf = (a: number) => nowS() + (a - an);
-  while (p.i < p.ev.length && atOf(p, p.ev[p.i].b) < an + ahead) {
-    const e = p.ev[p.i++],
-      at = Math.max(an, atOf(p, e.b)),
-      x = e.x;
+  p.clock.tick(an, spbOf(p.piece), (e, at, toPerf) => {
+    const x = e.x;
     if (e.on) {
       x.m = shifted(x.n);
       audio.on(x.id, noteHz(x.m), at, (x.v ?? S.vel) / 127);
@@ -989,10 +972,10 @@ function tick(): void {
         light(x.m, false);
       });
     }
-  }
+  });
   const beat = beatOf(p, an);
   transport.setPos(Math.min(beat, p.last));
-  if (p.i >= p.ev.length && beat > p.last + 1) {
+  if (p.clock.done && beat > p.last + 1) {
     stopPiece();
     transport.stopped(true);
   }

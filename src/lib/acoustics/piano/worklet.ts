@@ -5,16 +5,9 @@
  * 出力はステレオで、部屋の残響を足す（再生だけ。表示用の計算には使わない）
  */
 import { Reverb, type ReverbSpec } from '@lib/audio/reverb';
+import { WorkletQueue } from '@lib/audio/worklet-queue';
 import { type BoardDesc, Engine } from './engine';
 import type { StrikeMsg } from './model';
-
-/* AudioWorkletGlobalScope の名前（TypeScript の DOM の型にはない） */
-declare const sampleRate: number;
-declare const currentFrame: number;
-declare class AudioWorkletProcessor {
-  readonly port: MessagePort;
-}
-declare function registerProcessor(name: string, ctor: new () => AudioWorkletProcessor): void;
 
 /** 主スレッドと計算用の Worker から送るもの。at は AudioContext の時刻 [s]（過ぎていればすぐ） */
 export type PnMsg =
@@ -36,7 +29,7 @@ registerProcessor(
   class extends AudioWorkletProcessor {
     private readonly e = new Engine(sampleRate, true);
     private readonly rv = new Reverb(sampleRate);
-    private q: Ev[] = [];
+    private readonly q = new WorkletQueue<Ev>(sampleRate, (m) => this.fire(m));
     private readonly spare = new Float32Array(128);
     /** 止めた回数（これより古い打鍵は捨てる） */
     private gen = 0;
@@ -49,17 +42,15 @@ registerProcessor(
       else if (m.type === 'room') this.rv.set(m.r);
       else if (m.type === 'port') m.port.onmessage = (ev: MessageEvent<PnMsg>) => this.recv(ev.data);
       else if (m.type === 'stop') {
-        this.q = [];
+        this.q.clear();
         this.gen = m.gen;
         this.e.stopAll(m.tau);
       } else if (m.type === 'cancel') {
-        this.q = [];
+        this.q.clear();
         this.gen = m.gen;
       } else if (m.type !== 'strike' || m.gen >= this.gen) {
         /* 同じ時刻なら、届いた順（鍵を離す・ペダル → 打鍵の順を崩さない） */
-        let i = this.q.length;
-        while (i > 0 && this.q[i - 1].at > m.at) i--;
-        this.q.splice(i, 0, m);
+        this.q.push(m);
       }
     }
     private fire(m: Ev): void {
@@ -74,19 +65,9 @@ registerProcessor(
       const ch = out[0],
         chR = out[1] ?? this.spare,
         n = ch.length;
-      let i = 0;
-      while (i < n) {
-        let j = n;
-        while (this.q.length) {
-          const k = Math.round(this.q[0].at * sampleRate) - currentFrame;
-          if (k > i) {
-            j = Math.min(n, k);
-            break;
-          }
-          this.fire(this.q.shift() as Ev);
-        }
+      for (let i = 0, j = 0; i < n; i = j) {
+        j = this.q.next(i, n, currentFrame);
         this.e.render(ch, i, j - i, chR);
-        i = j;
       }
       this.rv.process(ch, chR, 0, n);
       return true;
