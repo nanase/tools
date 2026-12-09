@@ -7,6 +7,7 @@
 | 部品（.astro） | 制御（TypeScript） | 制御の形 |
 | --- | --- | --- |
 | `components/ChoiceRow.astro` | `lib/ui/choice.ts` の `Choice` | 要素を渡して作るクラス |
+| `components/Seg.astro` | `lib/ui/choice.ts` の `Choice` | 同上。`ChoiceRow` と同じクラスで、群の要素を渡す |
 | `components/LedToggle.astro` | `lib/ui/toggle.ts` の `Toggle` | 同上 |
 | `components/ParamRow.astro` | `lib/ui/param.ts` の `ParamGroup` | 同上。行をまとめて受ける |
 | `components/StepTransport.astro` | `lib/ui/step-player.ts` の `StepClock` と `bindStepTransport` | 時計のクラスと、配線の関数 |
@@ -31,7 +32,7 @@
 - ファイルの先頭のコメントに、制御側のパスを書く。制御側のコメントにも、この `.astro` の名前を書く
   - 例: `StepTransport.astro` の先頭に `lib/ui/step-player.ts` の `bindStepTransport`
 - `.astro` の中に `<script>` を書かない。動かすスクリプトはページが読み込む（「置き場所」）
-- 状態を持たない部品（`Cite.astro`・`Refs.astro`・`Busy.astro`）は、組む制御側を持たなくてよい
+- 状態を持たない部品（`Cite.astro`・`Refs.astro`・`Busy.astro`・`ReadBar.astro`・`Row.astro`・`FilePick.astro`）は、組む制御側を持たなくてよい
 
 ## 制御側が持つもの
 
@@ -118,6 +119,10 @@
   - 部品は `data-fold` などの目印だけを持つ
 - `Cite.astro`・`Refs.astro`・`Sources.astro`・`License.astro`
   - 動きを持たず、ビルド時に HTML を出すだけである。相手の `lib/page/cite.ts`・`lib/page/credits.ts` は、リンクの形と表の値だけを持つ
+- `ReadBar.astro`・`Row.astro`・`FilePick.astro`
+  - 枠と `id` だけを出す。読み値・行の中身・ファイルの読み込みは、ページの `client.ts` が `id` で引いて動かす
+  - `Row` は、`ChoiceRow`（選択肢だけの行）にも `ParamRow`（数値の行）にも当たらない行の枠である。中身（`.c-val`・`.c-sub`・↺）は slot に書く
+  - `FilePick` は `Row` の上に作り、`#p-file` を固定で持つので、1 ページに 1 本だけ置ける
 - `layouts/SiteLayout.astro` の `<script is:inline>`
   - テーマと開閉を、描く前に戻すために、読み込みを待たずに動かす。描いたあとでは、ちらつきが出る
 

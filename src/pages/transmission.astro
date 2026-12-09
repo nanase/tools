@@ -9,6 +9,7 @@ import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
 import RelatedTools from '@components/RelatedTools.astro';
+import Seg from '@components/Seg.astro';
 import { VOL } from '@lib/acoustics/engine/params';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import '../tools/transmission/style.css';
@@ -54,9 +55,7 @@ const playIcon =
     <Panel hid="hd-fig" title="駆動系" fixed>
       <div slot="aux" class="tm-aux">
         <LedToggle id="tm-pause" label="一時停止" title="運転の一時停止（Space）" />
-        <div class="seg" id="tm-slow" role="group" aria-label="回転の見え方の速さ">
-          {SPEEDS.map(([v, t]) => <button type="button" data-v={v} aria-pressed={v === '1' ? 'true' : 'false'}>{t}</button>)}
-        </div>
+        <Seg id="tm-slow" label="回転の見え方の速さ" choices={SPEEDS} value="1" />
       </div>
       <div class="sbar lg tm-leg">
         <span class="stag" id="tm-leg-path"><i class="tm-sq pow" aria-hidden="true"></i>動力の伝達</span>
@@ -111,13 +110,9 @@ const playIcon =
         </div>
       </div>
       <div class="tm-scrow">
-        <div class="seg" id="tm-scene" role="group" aria-label="場面">
-        {Object.entries(SCENES).map(([k, v]) => <button type="button" data-v={k} aria-pressed={k === 'up' ? 'true' : 'false'}>{v.name}</button>)}
-        </div>
+        <Seg id="tm-scene" label="場面" choices={Object.entries(SCENES).map(([k, v]) => [k, v.name] as const)} value="up" />
         <div class="sbar tm-rate"><span>再生の速さ</span>
-        <div class="seg" id="tm-rate" role="group" aria-label="再生の速さ">
-          {RATES.map(([v, t]) => <button type="button" data-v={v} aria-pressed={v === '0.05' ? 'true' : 'false'}>{t}</button>)}
-        </div>
+        <Seg id="tm-rate" label="再生の速さ" choices={RATES} value="0.05" />
         </div>
       </div>
     </Panel>

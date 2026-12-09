@@ -7,6 +7,7 @@ import LedToggle from '@components/LedToggle.astro';
 import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import RelatedTools from '@components/RelatedTools.astro';
+import Seg from '@components/Seg.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import '../tools/solar/style.css';
 import { IDS, NAME } from '../tools/solar/model';
@@ -27,7 +28,7 @@ const name = '太陽系';
         <button type="button" class="ss-sq" id="mnext" aria-label="1 か月後" title="1 か月後">›</button>
         <button type="button" class="chip" id="today">今日</button>
         <button type="button" class="chip" id="near"><span class="hw" id="near-t" data-ph="海王星の次の最接近">金星の次の最接近</span></button>
-        <span class="ss-sp">速さ<span class="seg" id="p-sp" role="group" aria-label="速さ"><button type="button" data-v="5" aria-pressed="false">5 日/秒</button><button type="button" data-v="10" aria-pressed="true">10 日/秒</button><button type="button" data-v="30" aria-pressed="false">30 日/秒</button></span></span>
+        <span class="ss-sp">速さ<Seg id="p-sp" label="速さ" choices={[['5', '5 日/秒'], ['10', '10 日/秒'], ['30', '30 日/秒']]} value="10" as="span" /></span>
       </div>
       <div class="ss-view">
         <div class="ss-cells" id="p-pl" role="group" aria-label="惑星">
@@ -52,7 +53,7 @@ const name = '太陽系';
     </Panel>
 
     <Panel hid="hd-top" title="上から見た位置" class="ss-top">
-      <div slot="aux" class="seg" id="p-rg" role="group" aria-label="範囲"><button type="button" data-v="mars" aria-pressed="true">火星まで</button><button type="button" data-v="saturn" aria-pressed="false">土星まで</button><button type="button" data-v="neptune" aria-pressed="false">海王星まで</button></div>
+      <Seg slot="aux" id="p-rg" label="範囲" choices={[['mars', '火星まで'], ['saturn', '土星まで'], ['neptune', '海王星まで']]} value="mars" />
       <div class="ss-stage"><canvas id="ss-top" role="img" aria-label="黄道の北から見た惑星の位置と地球から選んだ惑星までの距離"></canvas></div>
     </Panel>
 

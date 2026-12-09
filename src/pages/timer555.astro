@@ -6,6 +6,7 @@ import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
 import RelatedTools from '@components/RelatedTools.astro';
 import Scope from '@components/Scope.astro';
+import Seg from '@components/Seg.astro';
 import SeriesSwitch from '@components/SeriesSwitch.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import '../tools/timer555/style.css';
@@ -45,9 +46,7 @@ const playIcon =
         <div class="t5-tp">
           <button type="button" class="tp-pp on" id="t5-pp" title="一時停止" aria-label="一時停止" set:html={playIcon} />
           <span class="t5-rate hw" id="t5-rate" data-ph="実際の 1/88,888 の速さ"></span>
-          <div class="seg t5-sp" id="t5-sp" role="group" aria-label="速さ" data-nosave>
-            <button type="button" data-v="slow" aria-pressed="true">ゆっくり</button><button type="button" data-v="normal" aria-pressed="false">ふつう</button><button type="button" data-v="real" aria-pressed="false">実時間</button>
-          </div>
+          <Seg id="t5-sp" label="速さ" choices={[['slow', 'ゆっくり'], ['normal', 'ふつう'], ['real', '実時間']]} value="slow" nosave class="t5-sp" />
           <button type="button" class="chip t5-pw" id="t5-pw" aria-pressed="true">電源</button>
         </div>
         <div class="sbar static lg t5-lg">

@@ -1,0 +1,38 @@
+---
+/**
+ * パラメータ表の行の枠: 記号 | 項目名（補足は吹き出し）| 中身。中身（.c-val・.c-sub・行末の ↺ など）は slot に書く。
+ * 選択肢だけの行は ChoiceRow、数値の行は ParamRow を使う。この部品は、どちらにも当たらない行（選択欄・表示だけの行・独自のボタンの行）の枠である。
+ * 中身の動作はページの client.ts が id で引いて持つ。枠は状態を持たないので、組む制御側は無い。行の形は design/input.md
+ */
+interface Props {
+  /** 行・項目名・吹き出しの id を p-{k}・n-{k}・t-{k} にする（t-{k} は sub があるときだけ）。id・nameId・tipId を渡せば、そちらを使う */
+  k?: string;
+  id?: string;
+  nameId?: string;
+  tipId?: string;
+  /** 項目名を、この id の入力欄の label にする */
+  for?: string;
+  /** 記号の HTML */
+  sym?: string;
+  name: string;
+  /** 補足（項目名の吹き出し） */
+  sub?: string;
+  /** 「その他」の要約などに使う短い名前（data-nm）。ChoiceRow と違い、項目名の読み上げには足さない */
+  nm?: string;
+  /** 選んだ値を保存しない（data-nosave） */
+  nosave?: boolean;
+  /** 既定値に戻す対象から外す（data-noreset） */
+  noreset?: boolean;
+  hidden?: boolean;
+  class?: string;
+}
+const { k, for: forId, sym = '', name, sub, nm, nosave, noreset, hidden, class: cls } = Astro.props;
+const id = Astro.props.id ?? (k && `p-${k}`),
+  nameId = Astro.props.nameId ?? (k && `n-${k}`),
+  tipId = Astro.props.tipId ?? (k && sub !== undefined ? `t-${k}` : undefined);
+---
+<div class:list={['prow', cls]} id={id} data-nm={nm} data-nosave={nosave ? '' : undefined} data-noreset={noreset ? '' : undefined} hidden={hidden}>
+  <div class="c-sym" aria-hidden="true" set:html={sym} />
+  <div class="c-name">{forId ? <label class="pn" id={nameId} for={forId}>{name}</label> : <span class="pn" id={nameId}>{name}</span>}{sub !== undefined && <p class="desc tip" id={tipId} role="tooltip" hidden>{sub}</p>}</div>
+  <slot />
+</div>

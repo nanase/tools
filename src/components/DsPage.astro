@@ -14,6 +14,7 @@ import Collapsible from '@components/Collapsible.astro';
 import LedToggle from '@components/LedToggle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
+import Seg from '@components/Seg.astro';
 import StepTransport from '@components/StepTransport.astro';
 import type { ParamDef } from '@lib/ui/param-def';
 
@@ -40,11 +41,7 @@ const { id, title, label, defs, current, matAux, avgHead, avgTitle, speed, vol }
 <div class="tgrid" id={id} data-mode="one">
   <Panel hid="hd-fig" title={title} class="a-fig" fixed>
     <span slot="aux" class="aux tp-st" id={`${id}-st`} hidden><span class="led" id={`${id}-led`} aria-hidden="true"></span><span id={`${id}-stT`}></span></span>
-    <div slot="aux" class="seg" id={`${id}-mode`} role="group" aria-label="表示">
-      <button type="button" data-v="one" aria-pressed="true">単独</button>
-      <button type="button" data-v="cmp" aria-pressed="false">比較</button>
-      <button type="button" data-v="list" aria-pressed="false">一覧</button>
-    </div>
+    <Seg slot="aux" id={`${id}-mode`} label="表示" choices={[['one', '単独'], ['cmp', '比較'], ['list', '一覧']]} value="one" />
     <div class="sbar lg ds-lg">
       <span class="ds-lgl">
         <slot name="legend" />

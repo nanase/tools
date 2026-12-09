@@ -5,6 +5,7 @@ import LedToggle from '@components/LedToggle.astro';
 import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import RelatedTools from '@components/RelatedTools.astro';
+import Seg from '@components/Seg.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import '../tools/karnaugh/style.css';
 import { HOW } from '../tools/karnaugh/how';
@@ -49,9 +50,7 @@ const NS = Array.from({ length: MAX_N - 1 }, (_, i) => i + 2);
       <p class="km-sub" id="km-sub" data-shift="ok">{SAMPLE[st.sid].sub}</p>
       <div class="km-cnt">
         <span class="ax">入力</span>
-        <div class="seg" id="km-n" role="group" aria-label="入力の数" data-nosave>
-          {NS.map((k) => <button type="button" data-v={String(k)} aria-pressed={k === st.n ? "true" : "false"}>{k}</button>)}
-        </div>
+        <Seg id="km-n" label="入力の数" choices={NS.map((k) => [k, String(k)] as const)} value={st.n} nosave />
         <span class="ax">出力</span>
         <div class="km-step">
           <button type="button" class="km-pv sm" id="km-om" title="出力を減らす" aria-label="出力を減らす"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6h7"/></svg></button>
@@ -65,10 +64,7 @@ const NS = Array.from({ length: MAX_N - 1 }, (_, i) => i + 2);
     </Panel>
 
     <Panel hid="hd-map" title="カルノー図" class="km-a-map" fixed>
-      <div slot="aux" class="seg" id="km-form" role="group" aria-label="形">
-        <button type="button" data-v="sop" aria-pressed="true" title="1 をまとめる">積和形</button>
-        <button type="button" data-v="pos" aria-pressed="false" title="0 をまとめる">和積形</button>
-      </div>
+      <Seg slot="aux" id="km-form" label="形" choices={[['sop', '積和形', '1 をまとめる'], ['pos', '和積形', '0 をまとめる']]} value="sop" />
       {/* 出力が 1 つのときは隠す（出力の数を変えたときだけ出入りする） */}
       <div class="km-outs" data-shift="ok"><span class="ax">出力</span><div class="seg" id="km-outs" role="group" aria-label="出力" set:html={outTabs(st)} /></div>
       {/* 図の大きさは入力の数で変わる */}
@@ -89,14 +85,8 @@ const NS = Array.from({ length: MAX_N - 1 }, (_, i) => i + 2);
     </Panel>
 
     <Panel hid="hd-ckt" title="回路" class="km-a-ckt" fixed>
-      <div slot="aux" class="seg" id="km-sym" role="group" aria-label="記号">
-        <button type="button" data-v="mil" aria-pressed="true" title="形で表す記号（ANSI/IEEE Std 91）">MIL 記号</button>
-        <button type="button" data-v="jis" aria-pressed="false" title="四角に働きの記号を書く記号（JIS C 0617）">JIS 記号</button>
-      </div>
-      <div slot="aux" class="seg" id="km-nt" role="group" aria-label="値の表し方">
-        <button type="button" data-v="01" aria-pressed="true">0・1</button>
-        <button type="button" data-v="LH" aria-pressed="false" title="L: 低い電圧、H: 高い電圧">L・H</button>
-      </div>
+      <Seg slot="aux" id="km-sym" label="記号" choices={[['mil', 'MIL 記号', '形で表す記号（ANSI/IEEE Std 91）'], ['jis', 'JIS 記号', '四角に働きの記号を書く記号（JIS C 0617）']]} value="mil" />
+      <Seg slot="aux" id="km-nt" label="値の表し方" choices={[['01', '0・1'], ['LH', 'L・H', 'L: 低い電圧、H: 高い電圧']]} value="01" />
       {/* 回路の大きさは式で変わる（図そのものの大きさ） */}
       <div class="km-bench" id="km-ckt" data-shift="ok" set:html={r.ckt.svg} />
       <p class="km-cap">入力を押して切り替え</p>

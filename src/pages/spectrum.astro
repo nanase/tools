@@ -6,12 +6,14 @@ import More from '@components/More.astro';
 import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
+import ReadBar from '@components/ReadBar.astro';
 import RelatedTools from '@components/RelatedTools.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import '../styles/audio-input.css';
 import '../tools/spectrum/style.css';
 import InputPanel from '@components/InputPanel.astro';
 import MonitorPanel from '@components/MonitorPanel.astro';
+import Seg from '@components/Seg.astro';
 import { WINS } from '@lib/dsp/fft';
 import { P, SPANS } from '../tools/spectrum/params';
 import Theory from '../tools/spectrum/Theory.astro';
@@ -50,7 +52,7 @@ const name = 'スペクトラムアナライザ';
     <div class="col c2">
       <Panel hid="hd-sp" title="スペクトラム" class="a-sp">
         <div slot="aux" class="pbar">
-          <div class="seg" id="p-view" role="group" aria-label="表示"><button type="button" data-v="sp" aria-pressed="true" title="周波数ごとの強さ">スペクトラム</button><button type="button" data-v="sg" aria-pressed="false" title="周波数ごとの強さの時間の変化">スペクトログラム</button></div>
+          <Seg id="p-view" label="表示" choices={[['sp', 'スペクトラム', '周波数ごとの強さ'], ['sg', 'スペクトログラム', '周波数ごとの強さの時間の変化']]} value="sp" />
           <LedToggle id="runS" label="RUN" on title="表示の停止・再開" />
         </div>
 
@@ -71,7 +73,7 @@ const name = 'スペクトラムアナライザ';
               <path class="cur" id="sp-cur"/>
             </svg>
           </div>
-          <div class="sbar rdbar" data-ph="f 12.34 kHz   CH1 −123.45 dBFS   CH2 −123.45 dBFS"><span class="rd" id="sp-rd"></span></div>
+          <ReadBar id="sp-rd" ph="f 12.34 kHz   CH1 −123.45 dBFS   CH2 −123.45 dBFS" />
         </div>
 
         <div id="v-sg" class="a-sg" hidden>
@@ -86,7 +88,7 @@ const name = 'スペクトラムアナライザ';
               <svg viewBox="-50 -14 462 282" id="sg-svg" role="img" aria-label="スペクトログラム"><g id="sg-grid"></g><path class="cur" id="sg-cur"/></svg>
             </div>
           </div>
-          <div class="sbar rdbar" data-ph="t −1.23 s   f 12.34 kHz   −123.45 dBFS"><span class="rd" id="sg-rd"></span></div>
+          <ReadBar id="sg-rd" ph="t −1.23 s   f 12.34 kHz   −123.45 dBFS" />
         </div>
 
         <!-- 周波数軸と強度の範囲はどちらの表示にも使う。時間の幅とチャンネルはスペクトログラムだけ -->

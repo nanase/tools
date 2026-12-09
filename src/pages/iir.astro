@@ -6,7 +6,9 @@ import More from '@components/More.astro';
 import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
+import ReadBar from '@components/ReadBar.astro';
 import RelatedTools from '@components/RelatedTools.astro';
+import Seg from '@components/Seg.astro';
 import Toast from '@components/Toast.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import '../tools/iir/style.css';
@@ -36,9 +38,7 @@ const pzSvg = (id: string, label: string) =>
   <div class="tgrid">
     <div class="col c-a">
       <Panel hid="hd-in" title="入力" class="a-in">
-        <div slot="aux" class="seg presp" id="p-resp" role="group" aria-label="応答">
-          {RESPS.map((r) => <button type="button" data-v={r.v} aria-pressed={r.v === 'lp' ? 'true' : 'false'} title={r.t}>{r.ab}</button>)}
-        </div>
+        <Seg slot="aux" id="p-resp" label="応答" choices={RESPS.map((r) => [r.v, r.ab, r.t] as const)} value="lp" class="presp" />
         <div class="ptab iin" id="iin" data-mode="order" data-kind="butter">
           <ChoiceRow k="kind" name="近似" sub="振幅の形を決めるアナログの原型" choices={KINDS.map((k) => [k.v, k.name, k.t] as const)} value="butter" layout="chips" />
           <ChoiceRow k="mode" name="次数の決め方" sub="次数と基準の周波数から設計するか、通過域・阻止域の端と減衰量を満たす最小の次数を求める" choices={MODES} value="order" />
@@ -79,9 +79,7 @@ const pzSvg = (id: string, label: string) =>
 
     <div class="col c-b">
       <Panel hid="hd-fr" title="周波数特性" class="a-fr">
-        <div slot="aux" class="seg" id="fview" role="group" aria-label="表示">
-          <button type="button" data-v="mag" aria-pressed="true" title="振幅 [dB] と仕様の枠">振幅</button><button type="button" data-v="ph" aria-pressed="false" title="位相 [°]">位相</button><button type="button" data-v="gd" aria-pressed="false" title="群遅延 [サンプル]">群遅延</button>
-        </div>
+        <Seg slot="aux" id="fview" label="表示" choices={[['mag', '振幅', '振幅 [dB] と仕様の枠'], ['ph', '位相', '位相 [°]'], ['gd', '群遅延', '群遅延 [サンプル]']]} value="mag" />
         <div class="sbar">
           <button type="button" class="tg" id="fr-c1" aria-pressed="true" title="設計したフィルタ（双一次変換）"><i class="sw" aria-hidden="true"></i>CH1 <span id="fr-n1">MAG</span> <b id="fr-vd"></b>/div</button>
           <button type="button" class="tg" id="fr-c2" aria-pressed="true" title="比べるもの"><i class="sw c2" aria-hidden="true"></i>CH2 <span id="fr-n2"></span></button>
@@ -98,7 +96,7 @@ const pzSvg = (id: string, label: string) =>
             <g id="fr-axes"></g>
           </svg>
         </div>
-        <div class="sbar rdbar" data-ph="CUR 22.05 kHz CH1 −123.45 dB CH2 −123.45 dB"><span class="rd" id="fr-rd"></span></div>
+        <ReadBar id="fr-rd" ph="CUR 22.05 kHz CH1 −123.45 dB CH2 −123.45 dB" />
         <More id="g-fr" title="表示の設定"><div class="ana2">
           <div class="ptab">
             <ChoiceRow k="cmp" name="比べるもの" sub="CH2 に重ねるもの（極と零点・時間応答にも出す）" choices={CMPS} value="ana" layout="chips" msg />
@@ -112,9 +110,7 @@ const pzSvg = (id: string, label: string) =>
       </Panel>
 
       <Panel hid="hd-tm" title="時間応答" class="a-tm">
-        <div slot="aux" class="seg" id="tview" role="group" aria-label="表示">
-          <button type="button" data-v="imp" aria-pressed="true" title="単位インパルスを入れたときの出力">インパルス</button><button type="button" data-v="step" aria-pressed="false" title="単位ステップを入れたときの出力">ステップ</button>
-        </div>
+        <Seg slot="aux" id="tview" label="表示" choices={[['imp', 'インパルス', '単位インパルスを入れたときの出力'], ['step', 'ステップ', '単位ステップを入れたときの出力']]} value="imp" />
         <div class="sbar">
           <button type="button" class="tg" id="tm-c1" aria-pressed="true" title="設計したフィルタ（双一次変換）"><i class="sw" aria-hidden="true"></i>CH1 <span id="tm-n1"></span> <b id="tm-vd"></b>/div</button>
           <button type="button" class="tg" id="tm-c2" aria-pressed="true" title="比べるもの"><i class="sw c2" aria-hidden="true"></i>CH2 <span id="tm-n2"></span></button>
@@ -129,7 +125,7 @@ const pzSvg = (id: string, label: string) =>
             <g id="tm-axes"></g>
           </svg>
         </div>
-        <div class="sbar rdbar" data-ph="CUR n = 1023 CH1 −0.0456805 CH2 −0.0457254"><span class="rd" id="tm-rd"></span></div>
+        <ReadBar id="tm-rd" ph="CUR n = 1023 CH1 −0.0456805 CH2 −0.0457254" />
         <More id="g-tm" title="表示の設定"><div class="ptab">
           <ChoiceRow k="len" sym="<i>L</i>" nm="L" name="表示長" sub="時間応答のグラフの 8 div に入れるサンプル数" choices={LENS.map((v) => [v, String(v)] as const)} value={L0} layout="chips" />
         </div></More>
@@ -152,9 +148,7 @@ const pzSvg = (id: string, label: string) =>
     </Panel>
 
     <Panel hid="hd-coef" title="係数" class="a-coef">
-      <div slot="aux" class="seg" id="cview" role="group" aria-label="表示">
-        <button type="button" data-v="sos" aria-pressed="true" title="双2次の縦続（a0 = 1）">縦続（SOS）</button><button type="button" data-v="ba" aria-pressed="false" title="伝達関数の分子と分母を 1 つの多項式にしたもの">直接形</button>
-      </div>
+      <Seg slot="aux" id="cview" label="表示" choices={[['sos', '縦続（SOS）', '双2次の縦続（a0 = 1）'], ['ba', '直接形', '伝達関数の分子と分母を 1 つの多項式にしたもの']]} value="sos" />
       <div id="v-sos">
         <div class="hz" set:html={EQ_SOS} />
         <div class="tblw iir-sc"><table class="ctab" id="sos-t">

@@ -1,11 +1,14 @@
 ---
 import ChoiceRow from '@components/ChoiceRow.astro';
 import Collapsible from '@components/Collapsible.astro';
+import FilePick from '@components/FilePick.astro';
 import More from '@components/More.astro';
 import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
+import ReadBar from '@components/ReadBar.astro';
 import RelatedTools from '@components/RelatedTools.astro';
+import Seg from '@components/Seg.astro';
 import Toast from '@components/Toast.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import '../tools/jpeg/style.css';
@@ -39,16 +42,9 @@ const MX = {
   <div class="tgrid">
     <div class="col c1">
       <Panel hid="hd-in" title="入力" class="a-in">
-        <div slot="aux" class="seg" id="p-src" role="group" aria-label="画像" data-nosave>
-          <button type="button" data-v="sample" aria-pressed="true" title="このツールで描いた試験図">見本</button><button type="button" data-v="file" aria-pressed="false" title="この端末の画像ファイル">ファイル</button>
-        </div>
+        <Seg slot="aux" id="p-src" label="画像" choices={[['sample', '見本', 'このツールで描いた試験図'], ['file', 'ファイル', 'この端末の画像ファイル']]} value="sample" nosave />
         <div class="ptab" id="in-tab" data-src="sample">
-          <div class="prow" id="p-file">
-            <div class="c-sym" aria-hidden="true"></div>
-            <div class="c-name"><span class="pn">ファイル</span><p class="desc tip" role="tooltip" hidden>{`PNG・JPEG・WebP など。この枠か画像の枠へドロップも可。長い辺が ${MAX_SIDE} 画素を超える画像は縮小、透明な所は白`}</p></div>
-            <div class="c-val"><div class="seg"><button type="button" id="fileBtn">ファイルを選択</button></div><input type="file" id="fileIn" accept="image/*" hidden></div>
-            <div class="c-sub"><p class="msg" id="m-file" aria-live="polite">まだ選んでいません</p></div>
-          </div>
+          <FilePick btnId="fileBtn" inId="fileIn" msgId="m-file" accept="image/*" sub={`PNG・JPEG・WebP など。この枠か画像の枠へドロップも可。長い辺が ${MAX_SIDE} 画素を超える画像は縮小、透明な所は白`} />
           <ParamRow d={QUALITY} />
           <ChoiceRow k="sub" name="色差の間引き" sub="Cb・Cr の標本を減らす割合。人の目は色の細かさに鈍いので、色差を間引いても見た目は変わりにくい" choices={SUBS} value="420" />
           <ChoiceRow k="qt" name="量子化テーブル" sub="周波数ごとの量子化の粗さの基準。品質で拡大縮小して使う" choices={QTABS} value="k" />
@@ -79,9 +75,7 @@ const MX = {
 
     <div class="col c2">
       <Panel hid="hd-img" title="画像" class="a-img">
-        <div slot="aux" class="seg" id="p-view" role="group" aria-label="表示">
-          {VIEWS.map(([v, l, t]) => <button type="button" data-v={v} aria-pressed={v === 'dec' ? 'true' : 'false'} title={t}>{l}</button>)}
-        </div>
+        <Seg slot="aux" id="p-view" label="表示" choices={VIEWS} value="dec" />
         <div class="sbar">
           <span class="stag">SIZE <b id="iv-sz">—</b></span>
           <span class="stag">MCU <b id="iv-mcu">—</b></span>
@@ -92,7 +86,7 @@ const MX = {
           <canvas id="cv-img" width={512} height={384}></canvas>
           <svg class="ov" id="ov-img" viewBox="0 0 512 384" preserveAspectRatio="none" aria-hidden="true"><rect class="zr" id="ov-zr"/><rect class="sel o" id="ov-so"/><rect class="sel i" id="ov-si"/></svg>
         </div>
-        <div class="sbar rdbar" data-ph="1023, 1023 · 元 255 255 255 · 復号 255 255 255 · 12 bit"><span class="rd" id="iv-rd"></span></div>
+        <ReadBar id="iv-rd" ph="1023, 1023 · 元 255 255 255 · 復号 255 255 255 · 12 bit" />
         <div class="zm">
           <figure><figcaption>元</figcaption><div class="zw" data-z="0"><canvas id="cv-z0" width="32" height="32"></canvas><svg class="ov zg" id="ov-z0" viewBox="0 0 32 32" aria-hidden="true"></svg></div></figure>
           <figure><figcaption id="zc1">復号</figcaption><div class="zw" data-z="1"><canvas id="cv-z1" width="32" height="32"></canvas><svg class="ov zg" id="ov-z1" viewBox="0 0 32 32" aria-hidden="true"></svg></div></figure>
@@ -105,9 +99,7 @@ const MX = {
     </div>
 
     <Panel hid="hd-blk" title="ブロックの符号化" class="a-blk">
-      <div slot="aux" class="seg" id="p-comp" role="group" aria-label="成分">
-        <button type="button" data-v="0" aria-pressed="true" title="輝度">Y</button><button type="button" data-v="1" aria-pressed="false" title="青の色差">Cb</button><button type="button" data-v="2" aria-pressed="false" title="赤の色差">Cr</button>
-      </div>
+      <Seg slot="aux" id="p-comp" label="成分" choices={[['0', 'Y', '輝度'], ['1', 'Cb', '青の色差'], ['2', 'Cr', '赤の色差']]} value="0" />
       <div class="sbar">
         <span class="stag">BLOCK <b id="bk-pos">—</b></span>
         <span class="stag">MCU <b id="bk-mcu">—</b></span>

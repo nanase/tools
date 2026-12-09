@@ -5,6 +5,8 @@ import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
 import RelatedTools from '@components/RelatedTools.astro';
+import Row from '@components/Row.astro';
+import Seg from '@components/Seg.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import '../styles/how.css';
 import '../tools/clustering/style.css';
@@ -52,30 +54,20 @@ const CHOICES = [
   <div class="tgrid" id="cl" data-mode="one">
     <Panel hid="hd-fig" title="k-means" class="a-fig" fixed>
       <span slot="aux" class="aux tp-st" id="cl-st" hidden><span class="led" id="cl-led" aria-hidden="true"></span><span id="cl-stT"></span></span>
-      <div slot="aux" class="seg" id="cl-mode" role="group" aria-label="表示">
-        <button type="button" data-v="one" aria-pressed="true">単独</button>
-        <button type="button" data-v="cmp" aria-pressed="false">比較</button>
-        <button type="button" data-v="list" aria-pressed="false">一覧</button>
-      </div>
+      <Seg slot="aux" id="cl-mode" label="表示" choices={[['one', '単独'], ['cmp', '比較'], ['list', '一覧']]} value="one" />
 
       <div class="sbar cl-bar">
         <span class="cl-lgs">
           <span id="cl-lg"></span>
           <span class="stag cl-samp" id="cl-samp" hidden></span>
           <button type="button" class="tg" id="cl-reg" aria-pressed="true" hidden><i class="cl-k tint" aria-hidden="true"></i><span>領域</span></button>
-          <div class="seg cl-axis" id="cl-axis" role="group" aria-label="比較の対象" hidden>
-            <button type="button" data-v="method" aria-pressed="true">手法を比較</button>
-            <button type="button" data-v="data" aria-pressed="false">データを比較</button>
-          </div>
+          <Seg id="cl-axis" label="比較の対象" choices={[['method', '手法を比較'], ['data', 'データを比較']]} value="method" hidden class="cl-axis" />
         </span>
         <b id="cl-say"></b>
       </div>
 
       <div class="cl-tools" id="cl-tools" hidden>
-        <div class="seg" id="cl-tool" role="group" aria-label="描画と再生" data-nosave>
-          <button type="button" data-v="draw" aria-pressed="true">描画</button>
-          <button type="button" data-v="play" aria-pressed="false">再生</button>
-        </div>
+        <Seg id="cl-tool" label="描画と再生" choices={[['draw', '描画'], ['play', '再生']]} value="draw" nosave />
         <div id="cl-brush">
           <div class="seg" id="cl-br" role="group" aria-label="ブラシ" data-nosave>
             {[0, 1, 2, 3].map((c) => <button type="button" data-v={String(c)} data-c={String(c)} aria-pressed={c === 0 ? 'true' : 'false'} title={`グループ ${c + 1}`} aria-label={`グループ ${c + 1}`}></button>)}
@@ -113,11 +105,7 @@ const CHOICES = [
           </div>
           <div class="tp-tm">
             <span id="tp-a"></span>
-            <span class="seg cl-sp" id="cl-sp" role="group" aria-label="速さ">
-              <button type="button" data-v="0.5" aria-pressed="false">遅い</button>
-              <button type="button" data-v="1" aria-pressed="true">標準</button>
-              <button type="button" data-v="2.5" aria-pressed="false">速い</button>
-            </span>
+            <Seg id="cl-sp" label="速さ" choices={[['0.5', '遅い'], ['1', '標準'], ['2.5', '速い']]} value="1" as="span" class="cl-sp" />
           </div>
         </div>
         <div class="tp-side">
@@ -143,12 +131,10 @@ const CHOICES = [
       <div class="ptab cl-row" id="cl-par">
         {NUM_ROWS.map((d) => <ParamRow d={d} />)}
         {CHOICES.map((c) => (
-          <div class="prow segr" id={`p-${c.k}`} data-nosave hidden>
-            <div class="c-sym" aria-hidden="true"></div>
-            <div class="c-name"><span class="pn">{c.name}</span></div>
-            <div class="c-val"><div class="seg" role="group" aria-label={c.name}>{c.opts.map(([v, t]) => <button type="button" data-v={v} aria-pressed={v === '0' ? 'true' : 'false'}>{t}</button>)}</div></div>
+          <Row id={`p-${c.k}`} name={c.name} nosave hidden class="segr">
+            <div class="c-val"><Seg label={c.name} choices={c.opts.map(([v, t]) => [v, t] as const)} value="0" /></div>
             <div class="c-rst"></div>
-          </div>
+          </Row>
         ))}
       </div>
     </Panel>

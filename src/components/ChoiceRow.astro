@@ -1,15 +1,15 @@
 ---
 /**
  * 選択肢だけの行（パラメータ表の 1 行）。動作は lib/ui/choice.ts の Choice（new Choice($('#p-{k}'), fn)）。
- * layout="seg": 項目名の右に区切りボタン（1 行）、"chips": 項目名の下の段にチップを並べる。
+ * layout="seg": 項目名の右に区切りボタン（Seg）を 1 行で置く、"chips": 項目名の下の段にチップを並べる。
  * 行末に既定値（初めに選んでいる値）へ戻す ↺ を置く（既定値と違う間だけ見える）。
  * 補足（sub）は項目名の吹き出しに出す。項目名の直後に置くもの（「?」ボタンなど）は slot="help"。
  * 無効の間（Choice の setOff）は、区切りボタンの代わりに破線の枠で理由を 1 行に出す。
  * メッセージ（msg の行）は印（区切りボタンの角、チップの行は項目名の横）と吹き出し（lib/ui/bubble.ts）に出し、行の下の .msg は読み上げだけに使う
  */
+import type { ChoiceList, ChoiceValue } from '@lib/ui/choice';
 import RowReset from './RowReset.astro';
-
-type V = string | number | boolean;
+import Seg from './Seg.astro';
 
 interface Props {
   k: string;
@@ -22,8 +22,8 @@ interface Props {
   name: string;
   sub?: string;
   /** [値, 表示, title] */
-  choices: readonly (readonly [V, string] | readonly [V, string, string])[];
-  value: V;
+  choices: ChoiceList;
+  value: ChoiceValue;
   layout?: 'seg' | 'chips';
   /** 項目名を行の幅いっぱいに出す（chips はいつもこの形） */
   wide?: boolean;
@@ -54,9 +54,7 @@ const chips = layout === 'chips';
   <div class:list={['c-sym', symClass]} aria-hidden="true" set:html={sym} />
   <div class="c-name"><span class="pn" id={nid}>{nm && <span class="sr">{nm} </span>}{name}</span>{msg && chips && <span class="nt" aria-hidden="true"></span>}<p class="desc tip" id={tid} role="tooltip" hidden>{sub}</p><slot name="help" /></div>
   {!chips && (
-    <div class="c-val">{msg && <span class="nt" aria-hidden="true"></span>}<div class="seg" role="group" aria-labelledby={nid} aria-describedby={tid}>
-      {btns.map((b) => <button type="button" data-v={b.v} aria-pressed={b.on ? 'true' : 'false'} title={b.t}>{b.l}</button>)}
-    </div><p class="c-off" aria-live="polite"></p></div>
+    <div class="c-val">{msg && <span class="nt" aria-hidden="true"></span>}<Seg labelledby={nid} describedby={tid} choices={choices} value={value} /><p class="c-off" aria-live="polite"></p></div>
   )}
   <RowReset label={`${name}を既定値に戻す`} />
   {(msg || chips) && (

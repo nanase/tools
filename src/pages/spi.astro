@@ -7,6 +7,7 @@ import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
 import RelatedTools from '@components/RelatedTools.astro';
+import Row from '@components/Row.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import '../tools/spi/style.css';
 import { HOW } from '../tools/spi/how';
@@ -76,27 +77,23 @@ const playIcon =
       <Panel hid="hd-com" title="通信">
         <div class="ptab">
           <ChoiceRow k="conn" name="つなぎ方" choices={CONN_OPT} value="cs" />
-          <div class="prow chr wide" id="p-dest" data-nm="宛先">
-            <div class="c-sym" aria-hidden="true"></div>
-            <div class="c-name"><span class="pn" id="n-dest">宛先</span></div>
+          <Row k="dest" name="宛先" nm="宛先" class="chr wide">
             <div class="c-rst"></div>
             <div class="c-sub"><div class="chips sp-dest" role="group" aria-labelledby="n-dest">
               {DEST_OPT.map(([k, ic, t], i) => <button type="button" class="chip" data-v={String(k)} aria-pressed={i === 0 ? 'true' : 'false'} title={t}><Fragment set:html={iconSvg(ic)} /><span class="sr">{t} </span>CS{k + 1}</button>)}
             </div><p class="msg" aria-live="polite"></p></div>
-          </div>
+          </Row>
           <ParamRow d={P.d0} />
           <ParamRow d={P.d1} />
           <ParamRow d={P.d2} />
           <ChoiceRow k="mode" name="モード" choices={MODE_OPT} value="0" />
           <ChoiceRow k="order" name="ビットの順" choices={ORDER_OPT} value="msb" />
-          <div class="prow chr wide">
-            <div class="c-sym" aria-hidden="true"></div>
-            <div class="c-name"><span class="pn" id="n-scene">場面</span></div>
+          <Row nameId="n-scene" name="場面" class="chr wide">
             <div class="c-rst"></div>
             <div class="c-sub"><div class="sp-tgs" role="group" aria-labelledby="n-scene">
               <LedToggle id="tg-both" label="2 台を同時に選択" title="宛先と次の機器の CS を同時に Low" />
             </div></div>
-          </div>
+          </Row>
         </div>
       </Panel>
 

@@ -3,7 +3,9 @@ import ChoiceRow from '@components/ChoiceRow.astro';
 import Collapsible from '@components/Collapsible.astro';
 import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
+import ReadBar from '@components/ReadBar.astro';
 import RelatedTools from '@components/RelatedTools.astro';
+import Seg from '@components/Seg.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import '@lib/imgfmt/hexdump.css';
 import '../tools/gif/style.css';
@@ -41,7 +43,7 @@ const name = 'GIF';
         <div class="gf-chk gf-palimg"><canvas id="cv-pal" width="1" height="1"></canvas></div>
         <div>
           <div class="gf-sw" id="sw" aria-hidden="true"></div>
-          <div class="sbar rdbar gf-rd0" data-ph="番号 255 · #FFFFFF · 123,456 画素"><span class="rd" id="sw-rd" aria-live="polite"></span></div>
+          <ReadBar id="sw-rd" ph="番号 255 · #FFFFFF · 123,456 画素" class="gf-rd0" live />
         </div>
       </div>
     </Panel>
@@ -58,9 +60,7 @@ const name = 'GIF';
     </Panel>
 
     <Panel hid="hd-lzw" title="LZW" class="gf-ch gc-lzw" fixed>
-      <div slot="aux" class="seg" id="p-dir" role="group" aria-label="向き">
-        <button type="button" data-v="e" aria-pressed="true">符号化</button><button type="button" data-v="d" aria-pressed="false">復号</button>
-      </div>
+      <Seg slot="aux" id="p-dir" label="向き" choices={[['e', '符号化'], ['d', '復号']]} value="e" />
       <div class="sbar gf-stb">
         <span class="stag" id="lz-fr" hidden><button type="button" class="gf-nb" id="fr-prev" aria-label="前のフレーム">‹</button>フレーム <b class="hw" id="fr-cur" data-ph="999 / 999">—</b><button type="button" class="gf-nb" id="fr-next" aria-label="次のフレーム">›</button></span>
         <span class="stag">符号長 <b class="hw" id="st-w" data-ph="12 ビット">—</b></span>
@@ -94,7 +94,7 @@ const name = 'GIF';
       <a slot="aux" class="aux" href={`${import.meta.env.BASE_URL}image-corruption/`} title="このファイルの壊れ方の比較">画像の破損</a>
       <div slot="aux" class="seg"><button type="button" id="save" title="符号化した GIF ファイルを保存">保存</button></div>
       <div class="gf-strip" id="strip" role="group" aria-label="ファイルの区画の並び"></div>
-      <div class="sbar rdbar gf-rd0" data-ph="Image Data · 位置 12,345 · 12,345 バイト · 符号 4095 · 12 ビット"><span class="rd" id="fi-rd"></span></div>
+      <ReadBar id="fi-rd" ph="Image Data · 位置 12,345 · 12,345 バイト · 符号 4095 · 12 ビット" class="gf-rd0" />
       <div class="gf-bits" id="bitv"></div>
       <div id="hx"></div>
     </Panel>

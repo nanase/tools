@@ -1,0 +1,25 @@
+---
+/**
+ * 手元のファイルを選ぶ行（パラメータ表の「ファイル」）: 「ファイルを選択」のボタンと隠した input[type=file]、下に選んだファイルの知らせ。
+ * ボタンを押すと input を開き、読んだ結果を知らせに書く動作は、ページの client.ts が id で引いて持つ。
+ * 知らせの下に足すもの（再生位置など）は slot に書く。行の枠は Row。行の id（#p-file）が固定なので、1 ページに 1 本だけ置ける
+ */
+import Row from './Row.astro';
+
+interface Props {
+  /** 「ファイルを選択」のボタンの id */
+  btnId: string;
+  /** input[type=file] の id */
+  inId: string;
+  /** 知らせ（.msg）の id */
+  msgId: string;
+  accept: string;
+  /** 項目名の吹き出し（読めるファイルの種類・ドロップの可否） */
+  sub: string;
+}
+const { btnId, inId, msgId, accept, sub } = Astro.props;
+---
+<Row id="p-file" name="ファイル" sub={sub}>
+  <div class="c-val"><div class="seg"><button type="button" id={btnId}>ファイルを選択</button></div><input type="file" id={inId} accept={accept} hidden></div>
+  <div class="c-sub"><p class="msg" id={msgId} aria-live="polite">まだ選んでいません</p><slot /></div>
+</Row>

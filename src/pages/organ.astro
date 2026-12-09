@@ -8,7 +8,10 @@ import More from '@components/More.astro';
 import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
+import ReadBar from '@components/ReadBar.astro';
 import RelatedTools from '@components/RelatedTools.astro';
+import Row from '@components/Row.astro';
+import Seg from '@components/Seg.astro';
 import Transport from '@components/Transport.astro';
 import TransportButton from '@components/TransportButton.astro';
 import TransportState from '@components/TransportState.astro';
@@ -39,7 +42,7 @@ const COUPLERS = [
 
   <div class="tgrid">
     <Panel hid="hd-pp" title="管と鍵盤" class="a-pp" fixed>
-      <div slot="aux" class="seg" id="p-nv" role="group" aria-label="振動の見せ方"><button type="button" data-v="blur" aria-pressed="true" title="実際の速さの管の中の音圧の振れる範囲">残像</button><button type="button" data-v="slow" aria-pressed="false" title="ゆっくりにした管の中の音圧の分布">スロー</button></div>
+      <Seg slot="aux" id="p-nv" label="振動の見せ方" choices={[['blur', '残像', '実際の速さの管の中の音圧の振れる範囲'], ['slow', 'スロー', 'ゆっくりにした管の中の音圧の分布']]} value="blur" />
       <div class="sbar">
         <span class="stag"><i class="sw" aria-hidden="true"></i>管の中の音圧 <b id="pp-ex"></b></span>
         <span class="stag" id="pp-tm"></span>
@@ -103,11 +106,9 @@ const COUPLERS = [
       <Panel hid="hd-play" title="演奏" class="a-play">
         <TransportState slot="aux" />
         <div class="ptab">
-          <div class="prow pick" id="p-piece">
-            <div class="c-sym" aria-hidden="true"></div>
-            <div class="c-name"><label class="pn" id="n-piece" for="piece">曲</label><p class="desc tip" id="t-piece" role="tooltip" hidden>著作権の切れた曲の電子楽譜から変換したもの。演奏を始めると、曲ごとのストップ（レジストレーション）に切り替える（途中から弾くときは、その位置のもの）</p></div>
+          <Row k="piece" for="piece" name="曲" sub="著作権の切れた曲の電子楽譜から変換したもの。演奏を始めると、曲ごとのストップ（レジストレーション）に切り替える（途中から弾くときは、その位置のもの）" class="pick">
             <div class="c-val selbox"><select id="piece" autocomplete="off" aria-describedby="t-piece">{PIECES.map((p) => <option value={p.v} title={p.by}>{p.name}</option>)}</select></div>
-          </div>
+          </Row>
           <MidiFileParts />
         </div>
         <Transport>
@@ -166,7 +167,7 @@ const COUPLERS = [
       </Panel>
 
       <Collapsible hid="hd-wave" title="音の波形" class="a-wave">
-        <div class="seg wv-sw" id="p-ov" role="group" aria-label="表示"><button type="button" data-v="yt" aria-pressed="true" title="1 m 先の音圧の時間変化">波形</button><button type="button" data-v="sp" aria-pressed="false" title="周波数ごとの大きさ（定常の部分）">スペクトル</button></div>
+        <Seg id="p-ov" label="表示" choices={[['yt', '波形', '1 m 先の音圧の時間変化'], ['sp', 'スペクトル', '周波数ごとの大きさ（定常の部分）']]} value="yt" class="wv-sw" />
         <div id="v-yt">
           <div class="sbar">
             <span class="stag"><i class="sw" aria-hidden="true"></i>CH1 音圧 <b class="hw" id="w-vd" data-ph="0.005 Pa"></b>/div</span>
@@ -182,7 +183,7 @@ const COUPLERS = [
               <g id="w-axes"></g>
             </svg>
           </div>
-          <div class="sbar rdbar" data-ph="t 12.34 ms   CH1 −1.234 Pa"><span class="rd" id="w-rd"></span></div>
+          <ReadBar id="w-rd" ph="t 12.34 ms   CH1 −1.234 Pa" />
           <More id="g-yt" title="表示の設定"><div class="ptab"><ChoiceRow k="span" name="表示する長さ" sub="弁を開いてからの時間" choices={SPANS.map((v) => [v, v < 1 ? `${v * 1000} ms` : `${v} s`] as const)} value={0.2} /></div></More>
         </div>
         <div id="v-sp" hidden>
@@ -200,7 +201,7 @@ const COUPLERS = [
               <g id="s-axes"></g>
             </svg>
           </div>
-          <div class="sbar rdbar" data-ph="f 1.234 kHz（12.34 倍）   CH1 −123.4 dB"><span class="rd" id="s-rd"></span></div>
+          <ReadBar id="s-rd" ph="f 1.234 kHz（12.34 倍）   CH1 −123.4 dB" />
           <More id="g-sp" title="表示の設定"><div class="ptab"><ChoiceRow k="fmax" name="横軸の範囲" sub="スペクトルの右端の周波数" choices={FMAX.map((v) => [v, `${v / 1000} kHz`] as const)} value={5000} /></div></More>
         </div>
       </Collapsible>

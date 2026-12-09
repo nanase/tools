@@ -4,6 +4,7 @@ import Collapsible from '@components/Collapsible.astro';
 import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import RelatedTools from '@components/RelatedTools.astro';
+import Seg from '@components/Seg.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import '../tools/demosaic/style.css';
 import { CHART_H, CHART_W } from '../tools/demosaic/chart';
@@ -22,30 +23,20 @@ const OFFON = [
 
   <div class="tgrid">
     <Panel hid="hd-img" title="画像" class="a-img" fixed>
-      <div slot="aux" class="seg" id="p-view" role="group" aria-label="表示">
-        {VIEWS.map(([v, l, t]) => <button type="button" data-v={v} aria-pressed={v === 'out' ? 'true' : 'false'} title={t}>{l}</button>)}
-      </div>
+      <Seg slot="aux" id="p-view" label="表示" choices={VIEWS} value="out" />
       <div class="dm-bar">
         <div class="dm-grp"><span class="dm-lbl" id="l-src">画像</span>
-          <div class="seg" id="p-src" role="group" aria-labelledby="l-src" data-nosave>
-            {SRCS.map(([v, l, t]) => <button type="button" data-v={v} aria-pressed={v === 'chart' ? 'true' : 'false'} title={t}>{l}</button>)}
-          </div>
+          <Seg id="p-src" labelledby="l-src" choices={SRCS} value="chart" nosave />
           <input type="file" id="fileIn" accept="image/*" hidden>
         </div>
         <div class="dm-grp"><span class="dm-lbl" id="l-pat" title="左上の 2 × 2 の色の並び">並び</span>
-          <div class="seg" id="p-pat" role="group" aria-labelledby="l-pat">
-            {PATTERNS.map((p) => <button type="button" data-v={p} aria-pressed={p === 'RGGB' ? 'true' : 'false'}>{p}</button>)}
-          </div>
+          <Seg id="p-pat" labelledby="l-pat" choices={PATTERNS.map((p) => [p, p] as const)} value="RGGB" />
         </div>
         <div class="dm-grp"><span class="dm-lbl" id="l-lp" title="センサの前の光学ローパスフィルタ。σ 0.6 画素のぼかし">ローパス</span>
-          <div class="seg" id="p-lp" role="group" aria-labelledby="l-lp">
-            {OFFON.map(([v, l]) => <button type="button" data-v={v} aria-pressed={v === 'off' ? 'true' : 'false'}>{l}</button>)}
-          </div>
+          <Seg id="p-lp" labelledby="l-lp" choices={OFFON} value="off" />
         </div>
         <div class="dm-grp"><span class="dm-lbl" id="l-med" title="復元したあと R − G・B − G に 3 × 3 のメディアンを 2 回かける">色差メディアン</span>
-          <div class="seg" id="p-med" role="group" aria-labelledby="l-med">
-            {OFFON.map(([v, l]) => <button type="button" data-v={v} aria-pressed={v === 'off' ? 'true' : 'false'}>{l}</button>)}
-          </div>
+          <Seg id="p-med" labelledby="l-med" choices={OFFON} value="off" />
         </div>
       </div>
       <div class="dm-mrow"><span class="dm-lbl" id="l-m">手法</span>

@@ -5,6 +5,7 @@ import More from '@components/More.astro';
 import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import RelatedTools from '@components/RelatedTools.astro';
+import Seg from '@components/Seg.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import '../tools/fft/style.css';
 import { NS, SPEEDS } from '../tools/fft/params';
@@ -20,14 +21,9 @@ const name = 'FFT';
   <div class="tgrid">
     <Panel hid="hd-fig" title="バタフライ図" class="a-fig" fixed>
       <div slot="aux" class="ff-aux">
-        <div class="seg" id="ff-kind" role="group" aria-label="間引き">
-          <button type="button" data-v="dit" aria-pressed="true" title="入力を偶数番と奇数番に分ける（DIT）">時間間引き</button>
-          <button type="button" data-v="dif" aria-pressed="false" title="出力を偶数番と奇数番に分ける（DIF）">周波数間引き</button>
-        </div>
+        <Seg id="ff-kind" label="間引き" choices={[['dit', '時間間引き', '入力を偶数番と奇数番に分ける（DIT）'], ['dif', '周波数間引き', '出力を偶数番と奇数番に分ける（DIF）']]} value="dit" />
         <span class="ff-nl" aria-hidden="true">N</span>
-        <div class="seg" id="ff-n" role="group" aria-label="点の数">
-          {NS.map((n) => <button type="button" data-v={n} aria-pressed={n === 8 ? 'true' : 'false'}>{n}</button>)}
-        </div>
+        <Seg id="ff-n" label="点の数" choices={NS.map((n) => [n, String(n)] as const)} value={8} />
       </div>
       <div class="sbar lg">
         <span class="stag">矢印は値（実部 →・虚部 ↑）</span>

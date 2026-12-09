@@ -9,6 +9,8 @@ import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
 import RelatedTools from '@components/RelatedTools.astro';
+import Row from '@components/Row.astro';
+import Seg from '@components/Seg.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import '../tools/normal-map/style.css';
 import { PATS } from '../tools/normal-map/heights';
@@ -25,9 +27,7 @@ const pats = PATS.map(([k, n]) => [k, n] as const);
   <div class="tgrid">
     <Panel hid="hd-fig" title="板" class="a-fig" fixed>
       <div slot="aux" class="nm-aux">
-        <div class="seg" id="nm-mode" role="group" aria-label="表示">
-          <button type="button" data-v="one" aria-pressed="true">単独</button><button type="button" data-v="cmp" aria-pressed="false">比較</button>
-        </div>
+        <Seg id="nm-mode" label="表示" choices={[['one', '単独'], ['cmp', '比較']]} value="one" />
         <LedToggle id="nm-rot" label="光を回す" on />
       </div>
       <div class="nm-fig" id="nm-fig">
@@ -55,11 +55,9 @@ const pats = PATS.map(([k, n]) => [k, n] as const);
       <div class="ptab">
         <ChoiceRow k="pat" name="模様" layout="chips" value="brick" choices={pats} />
         <div class="nm-imgrows" id="nm-imgrows" hidden>
-          <div class="prow segr" id="p-img">
-            <div class="c-sym" aria-hidden="true"></div>
-            <div class="c-name"><span class="pn" id="n-img">画像</span><p class="desc tip" role="tooltip" hidden>手元の画像の明るさを高さにする。画像は端末の外へ送らない</p></div>
+          <Row id="p-img" nameId="n-img" name="画像" sub="手元の画像の明るさを高さにする。画像は端末の外へ送らない" class="segr">
             <div class="c-val nm-open"><button type="button" class="nm-openb" id="nm-openb" aria-labelledby="n-img nm-openb">開く</button><span class="nm-imgname" id="nm-imgname">見本</span><input type="file" id="nm-file" accept="image/*" hidden></div>
-          </div>
+          </Row>
           <ChoiceRow k="inv" name="高い所" sub="画像のどちらを高くするか" value="light" choices={[['light', '明るい所'], ['dark', '暗い所']]} />
         </div>
         <ParamRow d={EL} />

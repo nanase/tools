@@ -7,6 +7,7 @@ import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
 import RelatedTools from '@components/RelatedTools.astro';
+import Row from '@components/Row.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import '../tools/i2c/style.css';
 import { hex } from '@lib/bus/format';
@@ -77,25 +78,21 @@ const playIcon =
       <Panel hid="hd-com" title="通信">
         <div class="ptab">
           <ChoiceRow k="op" name="操作" choices={OP_OPT} value="w" />
-          <div class="prow chr wide" id="p-addr" data-nm="宛先">
-            <div class="c-sym" aria-hidden="true"></div>
-            <div class="c-name"><span class="pn" id="n-addr">宛先</span></div>
+          <Row k="addr" name="宛先" nm="宛先" class="chr wide">
             <div class="c-rst"></div>
             <div class="c-sub"><div class="chips i2-addr" role="group" aria-labelledby="n-addr">
               {ADDR_OPT.map(([a, ic, t], i) => <button type="button" class="chip" data-v={String(a)} aria-pressed={i === 0 ? 'true' : 'false'} title={t}><Fragment set:html={iconSvg(ic)} /><span class="sr">{t} </span>{hex(a)}</button>)}
             </div></div>
-          </div>
+          </Row>
           <ParamRow d={P.d0} />
           <ParamRow d={P.d1} />
-          <div class="prow chr wide">
-            <div class="c-sym" aria-hidden="true"></div>
-            <div class="c-name"><span class="pn" id="n-scene">場面</span></div>
+          <Row nameId="n-scene" name="場面" class="chr wide">
             <div class="c-rst"></div>
             <div class="c-sub"><div class="i2-tgs" role="group" aria-labelledby="n-scene">
               <LedToggle label="クロックストレッチ" data-tg="stretch" title="宛先のスレーブが SCL を Low のまま保持" />
               <LedToggle label="2 台目のマスタ" data-tg="multi" title="2 台のマスタが同時に送り始める" />
             </div></div>
-          </div>
+          </Row>
         </div>
       </Panel>
 

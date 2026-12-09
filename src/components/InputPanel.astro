@@ -5,9 +5,12 @@
  * 入力元ごとの行は .ptab の data-src で出し分ける（src/styles/audio-input.css）。動作は input.ts
  */
 import ChoiceRow from '@components/ChoiceRow.astro';
+import FilePick from '@components/FilePick.astro';
 import LedToggle from '@components/LedToggle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
+import Row from '@components/Row.astro';
+import Seg from '@components/Seg.astro';
 import { PHASES, RATIOS, TF_PARAM } from '@lib/audio-input/params';
 import { WAVES } from '@lib/audio-input/signal';
 
@@ -29,33 +32,23 @@ const SRCS = [
 ---
 <Panel hid="hd-in" title="入力" class="a-in">
   <div slot="aux" class="srcbar">
-    <div class="seg" id="p-src" role="group" aria-label="入力元">
-      {SRCS.map(([v, l, t]) => <button type="button" data-v={v} aria-pressed={v === 'mic' ? 'true' : 'false'} title={t}>{l}</button>)}
-    </div>
+    <Seg id="p-src" label="入力元" choices={SRCS} value="mic" />
     {!mono && <LedToggle id="runBtn" label="マイク" title="マイク入力の開始・停止" />}
   </div>
   <p class="msg in-msg" id="in-msg" aria-live="polite"></p>
   <div class="ptab" id="in-tab" data-src="mic">
-    <div class="prow" id="p-file">
-      <div class="c-sym" aria-hidden="true"></div>
-      <div class="c-name"><span class="pn">ファイル</span><p class="desc tip" role="tooltip" hidden>WAV・MP3・FLAC など。この枠へのドロップも可。終わると先頭へ</p></div>
-      <div class="c-val"><div class="seg"><button type="button" id="fileBtn">ファイルを選択</button></div><input type="file" id="fileIn" accept="audio/*,.wav,.mp3,.m4a,.ogg,.flac" hidden></div>
-      <div class="c-sub">
-        <p class="msg" id="m-file" aria-live="polite">まだ選んでいません</p>
-        <div class="seek"><div class="sl"><input type="range" id="seek" min="0" max="1000" step="1" value="0" style="--p:0" aria-label="再生位置" disabled></div><p class="msg" id="m-pos">0:00 / 0:00</p></div>
-      </div>
-    </div>
+    <FilePick btnId="fileBtn" inId="fileIn" msgId="m-file" accept="audio/*,.wav,.mp3,.m4a,.ogg,.flac" sub="WAV・MP3・FLAC など。この枠へのドロップも可。終わると先頭へ">
+      <div class="seek"><div class="sl"><input type="range" id="seek" min="0" max="1000" step="1" value="0" style="--p:0" aria-label="再生位置" disabled></div><p class="msg" id="m-pos">0:00 / 0:00</p></div>
+    </FilePick>
     <ChoiceRow k="tw" name="波形" choices={WAVES} value="sine" layout="chips" wide />
     <ParamRow d={TF_PARAM} />
     {ratio && <ChoiceRow k="tr" name="周波数比 CH1 : CH2" sub="リサジュー図形の形が決まります" choices={RATIOS.map((r) => [r, r.replace(':', ' : ')] as const)} value="2:3" layout="chips" wide />}
     {ratio && <ChoiceRow k="tph" sym="<i>φ</i>" nm="φ" name="位相差" sub="CH1 に対する CH2 の位相" choices={PHASES.map((d) => [d, `${d}°`] as const)} value={0} layout="chips" wide />}
-    <div class="prow wide" id="p-lv">
-      <div class="c-sym" aria-hidden="true"></div>
-      <div class="c-name"><span class="pn">レベル</span><p class="desc tip" role="tooltip" hidden>直近 50 ms のピーク（dBFS）。−3 dBFS を超えると色が変わります</p></div>
+    <Row id="p-lv" name="レベル" sub="直近 50 ms のピーク（dBFS）。−3 dBFS を超えると色が変わります" class="wide">
       <div class="c-sub"><div class="lvs" role="group" aria-label="入力レベル">
         {(mono ? [0] : [0, 1]).map((c) => <div class="lvr"><span>{mono ? 'IN' : c ? 'R' : 'L'}</span><span class="lvb" aria-hidden="true"><i id={`lv${c}`}></i></span><b id={`lt${c}`}>—</b></div>)}
       </div></div>
-    </div>
+    </Row>
     <slot />
   </div>
 </Panel>

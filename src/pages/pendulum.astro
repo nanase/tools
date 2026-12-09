@@ -8,6 +8,7 @@ import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
 import RelatedTools from '@components/RelatedTools.astro';
 import Scope from '@components/Scope.astro';
+import Seg from '@components/Seg.astro';
 import type { ParamDef } from '@lib/ui/param-def';
 import { gridSvg } from '@lib/ui/scope';
 import SiteLayout from '../layouts/SiteLayout.astro';
@@ -71,7 +72,7 @@ const pick = (L: readonly ParamDef[], ks: readonly string[]) =>
       </Panel>
 
       <Panel hid="hd-ctl" title="制御" class="a-ctl">
-        <div slot="aux" class="seg" id="p-kind" role="group" aria-label="安定化の制御"><button type="button" data-v="pid" aria-pressed="false" title="角度と位置の 2 つのループの PID">PID</button><button type="button" data-v="place" aria-pressed="false" title="状態フィードバック（アッカーマンの式で極を置く）">極配置</button><button type="button" data-v="lqr" aria-pressed="true" title="状態フィードバック（リカッチ方程式で重み付きの 2 乗の和を最小にする）">LQR</button></div>
+        <Seg slot="aux" id="p-kind" label="安定化の制御" choices={[['pid', 'PID', '角度と位置の 2 つのループの PID'], ['place', '極配置', '状態フィードバック（アッカーマンの式で極を置く）'], ['lqr', 'LQR', '状態フィードバック（リカッチ方程式で重み付きの 2 乗の和を最小にする）']]} value="lqr" />
         <div class="ptab"><ChoiceRow k="swing" name="振り上げ" sub="あり: 真下からエネルギー法で振り上げる。なし: 真上の近くで手を離す" choices={[['on', 'あり'], ['off', 'なし']]} value="on" /></div>
         <!-- 選んだ制御の行と、振り上げるかどうかで使う行だけを出す（client.ts の showGroups） -->
         <div class="ptab" data-kind="lqr">{pick(LQR, ['qx', 'qt', 'r']).map((d) => <ParamRow d={d} />)}</div>
@@ -94,7 +95,7 @@ const pick = (L: readonly ParamDef[], ks: readonly string[]) =>
       </Panel>
 
       <Panel hid="hd-dr" title="駆動" class="a-dr">
-        <div slot="aux" class="seg" id="p-drive" role="group" aria-label="台車の駆動"><button type="button" data-v="motor" aria-pressed="true" title="DC モータの電圧で動かす（逆起電力が制動として働く）">DC モータ</button><button type="button" data-v="force" aria-pressed="false" title="上限までの力をそのまま出す駆動">力</button></div>
+        <Seg slot="aux" id="p-drive" label="台車の駆動" choices={[['motor', 'DC モータ', 'DC モータの電圧で動かす（逆起電力が制動として働く）'], ['force', '力', '上限までの力をそのまま出す駆動']]} value="motor" />
         <div class="ptab">{pick(DRIVE, ['vmax', 'fmax']).map((d) => <ParamRow d={d} />)}</div>
         <More id="g-dr"><div class="ptab">{pick(DRIVE, ['kt', 'rm', 'kg', 'rp', 'jm']).map((d) => <ParamRow d={d} />)}</div></More>
       </Panel>

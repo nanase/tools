@@ -7,6 +7,7 @@ import More from '@components/More.astro';
 import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import RelatedTools from '@components/RelatedTools.astro';
+import Seg from '@components/Seg.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import '../styles/logic-circuit.css';
 import '../tools/logic-gates/style.css';
@@ -29,14 +30,8 @@ const WAVES = [
 
   <div class="tgrid lg-grid" id="lg">
     <Panel hid="hd-ckt" title="回路" class="lg-a-ckt" fixed>
-      <div slot="aux" class="seg" id="lg-sym" role="group" aria-label="記号">
-        <button type="button" data-v="mil" aria-pressed="true" title="形で表す記号（ANSI/IEEE Std 91）">MIL 記号</button>
-        <button type="button" data-v="jis" aria-pressed="false" title="四角に働きの記号を書く記号（JIS C 0617）">JIS 記号</button>
-      </div>
-      <div slot="aux" class="seg" id="lg-nt" role="group" aria-label="値の表し方">
-        <button type="button" data-v="01" aria-pressed="true">0・1</button>
-        <button type="button" data-v="LH" aria-pressed="false" title="L: 低い電圧、H: 高い電圧">L・H</button>
-      </div>
+      <Seg slot="aux" id="lg-sym" label="記号" choices={[['mil', 'MIL 記号', '形で表す記号（ANSI/IEEE Std 91）'], ['jis', 'JIS 記号', '四角に働きの記号を書く記号（JIS C 0617）']]} value="mil" />
+      <Seg slot="aux" id="lg-nt" label="値の表し方" choices={[['01', '0・1'], ['LH', 'L・H', 'L: 低い電圧、H: 高い電圧']]} value="01" />
       <div class="lg-pick">
         <button type="button" class="lg-pv" id="lg-prev" title="前の回路" aria-label="前の回路"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 2.5L4 6l3.5 3.5"/></svg></button>
         <div class="selbox bold lg-selw"><select id="lg-sel" aria-label="回路" autocomplete="off">
