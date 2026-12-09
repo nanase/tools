@@ -73,22 +73,22 @@ export function readColors(): void {
   const v = cssVars();
   C.ink = v('--ink');
   C.ink2 = v('--ink-2');
-  C.ch1 = v('--hp-mov');
-  C.ch2 = v('--hp-cmp');
+  C.ch1 = v('--ds-mov');
+  C.ch2 = v('--ds-cmp');
   C.movText = v('--hp-mov-t');
   C.bad = v('--warn');
   C.grid = v('--grid');
   C.grid2 = v('--grid-2');
   C.scr = v('--hp-bar');
-  C.wait = v('--hp-wait');
+  C.wait = v('--ds-wait');
   C.sans = v('--sans');
   C.mono = v('--mono');
-  C.done = v('--hp-done');
+  C.done = v('--ds-done');
   C.node = v('--hp-node');
-  C.line = v('--hp-line');
-  C.onMov = v('--hp-on-mov');
+  C.line = v('--ds-line');
+  C.onMov = v('--ds-on-mov');
   C.onCmp = v('--hp-on-cmp');
-  C.onDone = v('--hp-on-done');
+  C.onDone = v('--ds-on-done');
   C.accent = v('--accent');
 }
 

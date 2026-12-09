@@ -69,17 +69,17 @@ export function readColors(): void {
   C.bad = v('--warn');
   C.sans = v('--sans');
   C.mono = v('--mono');
-  C.cmp = v('--dc-cmp');
-  C.mov = v('--dc-mov');
-  C.done = v('--dc-done');
-  C.wait = v('--dc-wait');
+  C.cmp = v('--ds-cmp');
+  C.mov = v('--ds-mov');
+  C.done = v('--ds-done');
+  C.wait = v('--ds-wait');
   C.bar = v('--dc-bar');
-  C.line = v('--dc-line');
+  C.line = v('--ds-line');
   C.screen = v('--screen');
   C.onBar = v('--dc-on-bar');
   C.onCmp = v('--dc-on-cmp');
-  C.onMov = v('--dc-on-mov');
-  C.onDone = v('--dc-on-done');
+  C.onMov = v('--ds-on-mov');
+  C.onDone = v('--ds-on-done');
 }
 function text(
   g: CanvasRenderingContext2D,

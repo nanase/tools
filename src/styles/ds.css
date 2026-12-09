@@ -1,0 +1,147 @@
+/*
+ * データ構造のページ（B木・二分ヒープ・ディクショナリ・赤黒木）の共通のスタイル。ページごとの違いは各ページの style.css に置く。
+ * ページの根の id（#bt・#hp・#dc・#rb）で囲う規則は、id の詳しさを変えないよう :is() に id を並べる。
+ * 新しいページを足すときは、この並びにその id を足す。
+ * 図の色のうち 4 ページで値が同じものは --ds-* に置く。--ds-on-* は塗りの上の文字の色
+ */
+:root{--ds-ok:#1d8a45;--ds-done:#3fb36b;--ds-wait:#7d877f;--ds-cmp:#0a6e8a;--ds-mov:#c27e00;--ds-line:#8a948d;--ds-on-mov:#15191c;--ds-on-done:#15191c}
+@media (--dark){:root{--ds-ok:#49d17f;--ds-done:#49d17f;--ds-wait:#aab3b8;--ds-cmp:#52c4dd;--ds-mov:#f2c230;--ds-line:#5d6a72;--ds-on-mov:#08090a;--ds-on-done:#08090a}}
+
+/* 枠の並び。スマホは図 → 表 → 操作 → データ構造 → データ → 計算結果 → 音。PC は図の下に 2 列。ここは .a-data までで、.a-out 以降の順番と一覧での置き場所は各ページが続ける */
+:is(#bt,#hp,#dc,#rb) .a-fig{order:1}
+:is(#bt,#hp,#dc,#rb) .a-mat{order:2}
+:is(#bt,#hp,#dc,#rb) .a-cmp{order:2}
+:is(#bt,#hp,#dc,#rb) .col{order:3}
+:is(#bt,#hp,#dc,#rb) .a-ops{order:3}
+:is(#bt,#hp,#dc,#rb) .a-str{order:4}
+:is(#bt,#hp,#dc,#rb) .a-data{order:5}
+@media (--pc){
+  :is(#bt,#hp,#dc,#rb){grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+  :is(#bt,#hp,#dc,#rb) .a-fig,:is(#bt,#hp,#dc,#rb) .a-mat,:is(#bt,#hp,#dc,#rb) .a-cmp,:is(#bt,#hp,#dc,#rb) .a-thy{grid-column:1/-1}
+  /* 一覧は図の横に表を置く。押したボタンのすぐ下に表が出て、表を押した結果も隣で見える */
+  :is(#bt,#hp,#dc,#rb)[data-mode="list"]{grid-template-columns:minmax(0,.78fr) minmax(0,1fr)}
+  :is(#bt,#hp,#dc,#rb)[data-mode="list"] .col{display:contents}
+  :is(#bt,#hp,#dc,#rb)[data-mode="list"] .a-fig{grid-column:1;grid-row:1/span 3}
+  :is(#bt,#hp,#dc,#rb)[data-mode="list"] .a-mat{grid-column:2;grid-row:1}
+  :is(#bt,#hp,#dc,#rb)[data-mode="list"] .a-ops{grid-column:2;grid-row:2}
+  :is(#bt,#hp,#dc,#rb)[data-mode="list"] .a-data{grid-column:2;grid-row:3}
+}
+:is(#bt,#hp,#dc,#rb)[data-mode="list"] .a-str{display:none}
+:is(#bt,#hp,#dc,#rb):not([data-mode="list"]) .a-mat{display:none}
+:is(#bt,#hp,#dc,#rb)[data-mode="cmp"] .a-ops,:is(#bt,#hp,#dc,#rb)[data-mode="cmp"] .a-out,:is(#bt,#hp,#dc,#rb):not([data-mode="cmp"]) .a-cmp{display:none}
+:is(#bt,#hp,#dc,#rb) .a-fig,:is(#bt,#hp,#dc,#rb) .a-mat{scroll-margin-top:calc(var(--rail-h) + 20px)}
+
+/* 入力の行と、比較の対象の行 */
+.ds-row .prow{--sw:0px}
+.ds-row .c-sym{display:none}
+:is(#bt-byw,#hp-byw,#dc-byw,#rb-byw){margin-top:6px}
+:is(#bt-byw,#hp-byw,#dc-byw,#rb-byw)[hidden]{display:none}
+
+/* 枠線の上の右端 */
+:is(#bt,#hp,#dc,#rb) .a-fig>.ph>.pha .seg button{font-family:var(--sans)}
+:is(#bt,#hp,#dc,#rb) .a-fig .tp-st{font-family:var(--sans)}
+.led.ds-ok{background:var(--ds-ok);box-shadow:0 0 5px var(--ds-ok)}
+:is(#bt,#hp,#dc,#rb) .pha .prst{font-family:var(--sans)}
+@media (--max-720){
+  :is(#bt,#hp,#dc,#rb) .a-fig{padding-top:24px}
+  :is(#bt,#hp,#dc,#rb) .a-fig>.ph>.pha{position:static;transform:none;width:100%;margin:0 0 8px;padding:0;background:none;justify-content:flex-end}
+}
+
+/* 凡例 */
+.ds-lg{justify-content:space-between;min-height:28px;font-family:var(--sans)}
+.ds-lgl{display:flex;flex-wrap:wrap;gap:4px 14px}
+.ds-end{display:flex;align-items:center;gap:8px}
+
+/* 工程の切り替え */
+.ds-steps button:hover{border-color:var(--ink-3);color:var(--ink)}
+.ds-steps b{font-size:13.5px;color:var(--ink)}
+.ds-steps em{font:500 12px var(--mono);font-style:normal;white-space:nowrap}
+.ds-steps button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.ds-steps button[aria-pressed="true"] b{color:var(--surface)}
+.ds-steps button.next{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);color:var(--ink)}
+
+/* 図 */
+:is(#bt,#hp,#dc,#rb)[data-mode="cmp"] .ds-solo,:is(#bt,#hp,#dc,#rb):not([data-mode="cmp"]) .ds-race{display:none}
+.ds-scr{padding:0;overflow:hidden}
+.ds-scr canvas{display:block;width:100%;touch-action:pan-y}
+:is(#bt,#hp,#dc,#rb)[data-mode="cmp"] .ds-scr canvas{cursor:pointer}
+:is(#bt,#hp,#dc,#rb) .a-fig .tp{margin-top:10px}
+:is(#bt,#hp,#dc,#rb) .a-fig .ptab{margin-top:2px}
+
+/* 比較の枠: 音を聞いている枠は線を太くする */
+.ds-race{display:grid;gap:8px;grid-template-columns:repeat(var(--cols,2),minmax(0,1fr))}
+@media (--max-620){.ds-race{grid-template-columns:minmax(0,1fr)}}
+.ds-cell{display:block;width:100%;min-width:0;padding:0;border:1px solid var(--line);border-radius:var(--r);background:var(--screen);color:var(--ink);text-align:left;cursor:pointer;overflow:hidden}
+.ds-cell:hover{border-color:var(--line-2)}
+.ds-cell[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.ds-cell canvas{display:block;width:100%}
+.ds-ch{display:flex;align-items:center;gap:6px;min-height:28px;padding:3px 9px;font-size:13px;line-height:1.25;font-weight:700}
+.ds-cn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ds-ch em{margin-left:auto;font:700 13.5px/1 var(--mono);font-style:normal;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ds-ch .led{width:7px;height:7px}
+.ds-cb{display:block;height:4px;margin:0 9px;background:var(--grid)}
+.ds-cb b{display:block;width:0;height:100%;background:var(--ds-mov)}
+/* 完了した枠: 緑の札・緑の枠・緑の回数のバー。音を聞いている枠の線は太いまま */
+.ds-dn{display:none;flex:none;align-items:center;gap:4px;height:20px;padding:0 7px 0 5px;border-radius:3px;background:var(--ds-ok);color:var(--surface);font:700 12px/1 var(--sans)}
+.ds-dn svg{display:block;width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.ds-cell[data-done] .ds-dn{display:inline-flex}
+.ds-cell[data-done] .ds-cb b{background:var(--ds-ok)}
+.ds-cell[data-done]{border-color:var(--ds-ok)}
+.ds-cell[data-done][aria-pressed="true"]{border-color:var(--ink)}
+
+/* データ構造の選択 */
+:is(#bt-str,#hp-str,#dc-str,#rb-str) .chip{font-family:var(--sans)}
+:is(#bt-str,#hp-str,#dc-str,#rb-str) .chip:disabled{opacity:.45;cursor:default}
+
+/* キーの順番（DsShapeRow） */
+:is(#bt-shape,#hp-shape,#rb-shape) .chip{display:inline-flex;align-items:center;gap:5px;font-family:var(--sans)}
+:is(#bt-shape,#hp-shape,#rb-shape) svg{display:block;width:26px;height:12px;fill:currentColor}
+
+/* 操作の表 */
+.ds-ow{overflow-x:auto}
+.ds-ot{width:100%;border-collapse:collapse}
+.ds-ot th{padding:0 6px 6px;border-bottom:1px solid var(--line-2);font:500 12px/1.3 var(--sans);color:var(--ink-2);text-align:left;white-space:nowrap}
+.ds-ot th.r{text-align:right}
+.ds-ot td{padding:4px 6px;border-bottom:1px solid var(--line)}
+.ds-ot tr:last-child td{border-bottom:0}
+.ds-ot td.ds-how{font-size:12px;line-height:1.35;color:var(--ink-2)}
+.ds-ot button:hover:not(:disabled){border-color:var(--ink-3)}
+.ds-ot button:disabled{color:var(--ink-3);opacity:.5;cursor:default}
+.ds-oo{font:700 13px var(--mono);text-align:right;white-space:nowrap}
+.ds-on{font:500 12.5px var(--mono);text-align:right;color:var(--ink-2);white-space:nowrap}
+@media (--max-600){
+  .ds-ot thead tr,.ds-ot tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto 4.6em;align-items:center;border-bottom:1px solid var(--line)}
+  .ds-ot tbody tr:last-child{border-bottom:0}
+  .ds-ot thead tr{border-bottom-color:var(--line-2)}
+  .ds-ot th,.ds-ot td{border-bottom:0}
+  .ds-ot th.ds-how{display:none}
+  .ds-ot th.r{white-space:normal}
+  .ds-ot td.ds-how{grid-column:1/-1;grid-row:2;padding-top:0}
+}
+
+/* 計算結果 */
+.ds-res{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ds-res [hidden]{display:none}
+.ds-rw{overflow-x:auto}
+.ds-rt{width:100%;border-collapse:collapse;font:500 12.5px/1.3 var(--mono);font-variant-numeric:tabular-nums}
+.ds-rt thead th{padding:4px 8px;font:700 12px/1.3 var(--sans);color:var(--ink-2);text-align:right;border-bottom:1px solid var(--line-2);white-space:nowrap}
+.ds-rt td,.ds-rt tbody th{padding:5px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+.ds-rt tr:last-child td,.ds-rt tr:last-child th{border-bottom:0}
+.ds-rt .l{text-align:left}
+.ds-hear{display:inline-flex;align-items:center;gap:6px;padding:0;border:0;background:none;color:var(--ink);font:700 12.5px/1.3 var(--sans);cursor:pointer}
+.ds-hear .led{width:7px;height:7px}
+
+/* 計算量の表 */
+.ds-mx{overflow-x:auto}
+.ds-mt thead th{padding:5px;border-bottom:1px solid var(--line-2);font:500 12px/1.25 var(--sans);color:var(--ink-2)}
+.ds-mt tbody th{position:sticky;left:0;z-index:1;background:var(--bg);font-weight:700;text-align:left}
+.ds-mt td,.ds-mt tbody th{padding:2px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+.ds-mt tbody th{text-align:left}
+.ds-mt tr:last-child td,.ds-mt tr:last-child th{border-bottom:0}
+.ds-mr,.ds-mh{padding:3px 5px;border:0;border-radius:3px;background:none;color:inherit;font:inherit;cursor:pointer}
+.ds-mr{white-space:nowrap}
+.ds-mr:hover,.ds-mh:hover{background:var(--inset)}
+.ds-c.on{background:color-mix(in srgb,var(--ink) 26%,transparent)}
+.ds-c:hover{border-color:var(--ink-3)}
+.ds-c.sel{outline:2px solid var(--accent);outline-offset:-2px}
+

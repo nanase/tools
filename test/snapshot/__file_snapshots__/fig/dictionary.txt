@@ -1,5 +1,5 @@
 ## chain
-ops 1733  steps e4b55b539580  all 86c57ea31919
+ops 1733  steps e4b55b539580  all e29e11de3c50
   fillStyle=×228 beginPath×206 font=×178 fillText×169 textAlign=×169 roundRect×149 lineWidth=×107 strokeStyle=×107 stroke×95 fill×59 clip×55 rect×55 restore×55 save×55 measureText×9 clearRect×6 setLineDash×6 setTransform×6 textBaseline=×6 strokeRect×5 lineTo×3 moveTo×2 closePath×1 height=×1 width=×1
 return {
   frames: 64,
@@ -10,7 +10,7 @@ return {
 }
 
 ## lin
-ops 1847  steps 65a033f714c5  all 6f5e9130ef2a
+ops 1847  steps 65a033f714c5  all 8f97377f69f5
   fillStyle=×238 beginPath×218 font=×187 fillText×178 textAlign=×178 roundRect×159 lineWidth=×117 strokeStyle=×117 stroke×107 fill×60 clip×55 rect×55 restore×55 save×55 setLineDash×22 measureText×9 clearRect×6 setTransform×6 textBaseline=×6 lineTo×5 strokeRect×5 moveTo×4 closePath×2 bezierCurveTo×1 height=×1 width=×1
 return {
   frames: 77,
@@ -21,7 +21,7 @@ return {
 }
 
 ## quad
-ops 1847  steps 00205261e277  all 6acee884ffc6
+ops 1847  steps 00205261e277  all 2f0a9ea46ebd
   fillStyle=×238 beginPath×218 font=×187 fillText×178 textAlign=×178 roundRect×159 lineWidth=×117 strokeStyle=×117 stroke×107 fill×60 clip×55 rect×55 restore×55 save×55 setLineDash×22 measureText×9 clearRect×6 setTransform×6 textBaseline=×6 lineTo×5 strokeRect×5 moveTo×4 closePath×2 bezierCurveTo×1 height=×1 width=×1
 return {
   frames: 76,
@@ -32,7 +32,7 @@ return {
 }
 
 ## dbl
-ops 1847  steps 82435585204d  all 0471a6fc33bf
+ops 1847  steps 82435585204d  all 6e1b2b9afabf
   fillStyle=×238 beginPath×218 font=×187 fillText×178 textAlign=×178 roundRect×159 lineWidth=×117 strokeStyle=×117 stroke×107 fill×60 clip×55 rect×55 restore×55 save×55 setLineDash×22 measureText×9 clearRect×6 setTransform×6 textBaseline=×6 lineTo×5 strokeRect×5 moveTo×4 closePath×2 bezierCurveTo×1 height=×1 width=×1
 return {
   frames: 80,
@@ -43,7 +43,7 @@ return {
 }
 
 ## robin
-ops 1748  steps 1d22fcda9ca3  all 31572c6b1dc2
+ops 1748  steps 1d22fcda9ca3  all 682ad4a688b3
   fillStyle=×229 beginPath×209 font=×178 fillText×169 textAlign=×169 roundRect×150 lineWidth=×108 strokeStyle=×108 stroke×98 fill×60 clip×55 rect×55 restore×55 save×55 measureText×9 clearRect×6 setTransform×6 textBaseline=×6 lineTo×5 strokeRect×5 moveTo×4 setLineDash×4 closePath×2 bezierCurveTo×1 height=×1 width=×1
 return {
   frames: 77,
@@ -54,7 +54,7 @@ return {
 }
 
 ## cuckoo
-ops 2545  steps 867252dd7623  all 1fd18c8e9160
+ops 2545  steps 867252dd7623  all 9e108887d42c
   fillStyle=×323 beginPath×294 font=×270 fillText×261 textAlign=×261 roundRect×231 lineWidth=×189 strokeStyle=×189 stroke×181 fill×62 clip×55 rect×55 restore×55 save×55 lineTo×10 measureText×9 moveTo×8 clearRect×6 setLineDash×6 setTransform×6 textBaseline=×6 strokeRect×5 closePath×4 bezierCurveTo×2 height=×1 width=×1
 return {
   frames: 58,
@@ -65,7 +65,7 @@ return {
 }
 
 ## compact
-ops 3512  steps 793b486b2991  all d488c4a53561
+ops 3512  steps 793b486b2991  all ec152090bcc6
   fillStyle=×459 font=×407 fillText×398 textAlign=×398 beginPath×371 roundRect×312 lineWidth=×269 strokeStyle=×269 stroke×258 fill×61 clip×55 rect×55 restore×55 save×55 setLineDash×44 measureText×9 clearRect×6 lineTo×6 setTransform×6 textBaseline=×6 strokeRect×5 moveTo×4 closePath×2 height=×1 width=×1
 return {
   frames: 62,
@@ -76,7 +76,7 @@ return {
 }
 
 ## list
-ops 1527  steps 984461a2cb77  all a07632f0ccb0
+ops 1527  steps 984461a2cb77  all 6f5e6c92e2a6
   fillStyle=×210 beginPath×186 font=×155 fillText×147 textAlign=×147 roundRect×126 lineWidth=×77 strokeStyle=×77 stroke×67 fill×63 clip×60 rect×60 restore×60 save×60 measureText×8 clearRect×6 setTransform×6 textBaseline=×6 strokeRect×4 height=×1 width=×1
 return {
   frames: 139,
@@ -87,6 +87,6 @@ return {
 }
 
 ## cmp
-ops 521  steps bd8a1850bdf2  all ddf92dae4285
+ops 521  steps bd8a1850bdf2  all d39a1edc2362
   fillStyle=×65 beginPath×62 font=×52 fillText×50 textAlign=×50 roundRect×47 lineWidth=×36 strokeStyle=×36 stroke×34 fill×15 clip×13 rect×13 restore×13 save×13 setLineDash×4 lineTo×3 clearRect×2 height=×2 measureText×2 moveTo×2 setTransform×2 textBaseline=×2 width=×2 closePath×1
 return false
