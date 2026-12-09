@@ -3,7 +3,7 @@
 /* 枠の並び。スマホは 入力 → 受信 → タイムコード → 復号した時刻 → フラグ → 式。
    PC は左の列に 入力・受信、右の列に タイムコード・復号した時刻・フラグ */
 .a-in{order:1}.a-rx{order:2}.a-wave{order:3}.a-out{order:4}.a-flg{order:5}.a-thy{order:6}
-@media (min-width:1000px){
+@media (--pc){
   .tgrid{grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-areas:"c1 c2" "thy thy";align-items:start}
   .c1{grid-area:c1}.c2{grid-area:c2}
   .a-thy{grid-area:thy}
@@ -11,7 +11,7 @@
 .desc{font-weight:400}
 /* 入力元（枠の右上）と「?」 */
 .srcbar{display:flex;align-items:center;gap:8px}
-@media (max-width:479px){.srcbar .seg button{padding:0 6px}}
+@media (--max-479){.srcbar .seg button{padding:0 6px}}
 /* 受信の開始・停止（LED は信号の有無） */
 /* 受信の状態の文は出る・消えるので、空の間も 1 行を取る。長い文（ファイル名など）は … で省き、押すと全文（.clip） */
 #m-run{min-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -39,7 +39,7 @@
 .rd{order:1;margin-left:auto;font-variant-numeric:tabular-nums}
 .mkl{stroke:var(--screen-ink);stroke-width:1;stroke-dasharray:5 4;opacity:.45}
 .scope text.rg{opacity:.75}
-@media (max-width:559px){.rd{order:0;margin-left:0}}
+@media (--max-559){.rd{order:0;margin-left:0}}
 
 /* タイムコード: 受け取っていない秒は枠だけ、読めない秒は警告色の斜線。ファイルの中の分の選択 */
 .tc-x{background:repeating-linear-gradient(135deg,var(--warn) 0 2px,transparent 2px 7px);border-color:var(--warn)!important}

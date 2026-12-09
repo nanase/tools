@@ -3,7 +3,7 @@
 /* 枠の並び。スマホは 断面 → 雷と聞き手 → 音 → 計算結果 → 地面と周囲 → 式。
    PC は上に断面（全幅）、左の列に入力の枠、右の列に音と計算結果、その下に式（全幅） */
 .a-fig{order:1}.a-src{order:2}.a-snd{order:3}.a-out{order:4}.a-env{order:5}.a-thy{order:6}
-@media (min-width:1000px){
+@media (--pc){
   .tgrid{grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-areas:"fig fig" "c1 c2" "thy thy";align-items:start}
   .a-fig{grid-area:fig}.c1{grid-area:c1}.c2{grid-area:c2}.a-thy{grid-area:thy}
 }

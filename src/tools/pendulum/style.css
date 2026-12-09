@@ -3,7 +3,7 @@
 /* 枠の並び。スマホは 台車と振子 → 応答 → 制御 → 計算結果 → 極 → 振子と台車 → 駆動 → 計測と制御周期 → 式。
    PC は左の列に 台車と振子と入力の枠（制御・振子と台車・駆動・計測）、右の列に 応答・計算結果・極、その下に式（全幅） */
 .a-fig{order:1}.a-sc{order:2}.a-ctl{order:3}.a-out{order:4}.a-pole{order:5}.a-pl{order:6}.a-dr{order:7}.a-se{order:8}.a-thy{order:9}
-@media (min-width:1000px){
+@media (--pc){
   .tgrid{grid-template-columns:minmax(0,7fr) minmax(0,5fr);grid-template-areas:"c1 c2" "thy thy";align-items:start}
   .c1{grid-area:c1}.c2{grid-area:c2}.a-thy{grid-area:thy}
 }
@@ -56,7 +56,7 @@
 .pushbar{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .pushbar .tg{justify-content:center;min-width:5.2rem;font-family:var(--sans);font-size:13px}
 .pushbar .rst-sim{margin-left:auto}
-@media (max-width:559px){.pushbar .tg{flex:1 1 40%}.pushbar .rst-sim{margin-left:0;flex-basis:100%}}
+@media (--max-559){.pushbar .tg{flex:1 1 40%}.pushbar .rst-sim{margin-left:0;flex-basis:100%}}
 
 /* 応答: 2 つの表示窓 */
 .sc2w{margin-top:14px}

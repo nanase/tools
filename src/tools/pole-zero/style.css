@@ -3,7 +3,7 @@
 /* 並び: スマホは 1 列（z 平面→周波数特性→距離と角度→インパルス応答→結果→係数→試聴）。
    PC は左の列に z 平面・試聴・結果、右の列に周波数特性・距離と角度・インパルス応答・係数（左右の高さをそろえる） */
 .a-z{order:1}.a-fr{order:2}.a-geo{order:3}.a-imp{order:4}.a-out{order:5}.a-coef{order:6}.a-snd{order:7}.a-thy{order:8}
-@media (min-width:1000px){
+@media (--pc){
   .tgrid{grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-areas:"ca cb" "thy thy";align-items:start}
   .c-a{grid-area:ca}.c-b{grid-area:cb}.a-thy{grid-area:thy}
   .a-snd{order:2}
@@ -13,7 +13,7 @@
 .seg button:disabled{opacity:.45;cursor:default;color:var(--ink-3)}
 /* 試聴: 入力の音と再生を枠の右上に並べる */
 .srcbar{display:flex;align-items:center;gap:8px}
-@media (max-width:479px){.srcbar{gap:6px}.srcbar .seg button,.zbar button{padding:0 6px}}
+@media (--max-479){.srcbar{gap:6px}.srcbar .seg button,.zbar button{padding:0 6px}}
 .z-msg,.snd-msg{margin:8px 8px 0}
 /* 音の知らせは、空でも場所を取る（site.css の .snd-msg は空の間は隠す） */
 .snd-msg:empty{display:block}
@@ -51,7 +51,7 @@
 .scope text.pl{font-size:11px;paint-order:stroke;stroke:var(--screen);stroke-width:3px;stroke-linejoin:round}
 .scope text.pl.bad{fill:var(--warn)}
 .scope text.pl.imp{opacity:.8}
-@media (max-width:559px){.scope text.fq,.scope text.pl{font-size:13px}}
+@media (--max-559){.scope text.fq,.scope text.pl{font-size:13px}}
 
 /* 表示窓: CH1・CH2 とも消せる、カーソル、インパルス応答の棒 */
 .tg[aria-pressed="false"] .sw{box-shadow:inset 0 0 0 1px var(--ch1)}
@@ -72,7 +72,7 @@
 .geq math{font-family:var(--math);font-size:1.08em;color:var(--ink);text-align:left}
 .geq math+math{margin-top:10px}
 .geq math.cont{margin-top:2px;padding-left:2.4em}
-@media (max-width:479px){.geq{padding:10px 8px}.geq math{font-size:.96em}.geq math.cont{padding-left:1em}}
+@media (--max-479){.geq{padding:10px 8px}.geq math{font-size:.96em}.geq math.cont{padding-left:1em}}
 
 /* 表（根の長さと角度、極と零点の一覧、係数）。行を押すとその点を選ぶ */
 .stw{overflow-x:auto;margin-top:10px}
@@ -92,7 +92,7 @@
 /* 点の数で行の数が変わる表（最大 48 行）。高さを決めて中をスクロールさせる */
 .pz-sc{height:206px;overflow:auto}
 .pz-sc thead th{position:sticky;top:0;z-index:1;background:var(--bg)}
-@media (max-width:479px){.stab{font-size:12px}.stab th,.stab td{padding-left:3px;padding-right:3px}}
+@media (--max-479){.stab{font-size:12px}.stab th,.stab td{padding-left:3px;padding-right:3px}}
 
 /* 計算結果 */
 .m-sub{display:block;margin-top:2px;font:500 12px/1.5 var(--mono);color:var(--ink-3)}

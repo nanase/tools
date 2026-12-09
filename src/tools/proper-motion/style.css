@@ -52,12 +52,12 @@
 #pm-how{--how-min:340px}
 #pm-how canvas{display:block;width:172px;height:104px;border-radius:2px;background:var(--screen)}
 /* スマートフォン: 図を正方形にし、切り替えは種類の下に並べる */
-@media (max-width:720px){
+@media (--max-720){
   #pm-cv{aspect-ratio:1}
   .pm-tr{top:48px;left:8px;right:8px;max-width:none;justify-content:flex-start}
   .pm-spd{margin-left:0}
 }
-@media (max-width:559px){
+@media (--max-559){
   .pm-tr{gap:4px}
   .pm-tr .pm-tg{padding:0 7px;font-size:12px;gap:6px}
 }

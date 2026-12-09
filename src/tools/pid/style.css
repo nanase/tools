@@ -2,7 +2,7 @@
 /* 枠の並び。スマホは 川 → PID ゲイン → 制御対象 → ブロック図 → 計算結果 → 式。
    PC は左の列に川（図と表示窓）、右の列に入力・ブロック図・計算結果、その下に式（全幅） */
 .a-side{display:grid;gap:26px;min-width:0;align-content:start}
-@media (min-width:1000px){
+@media (--pc){
   .tgrid{grid-template-columns:minmax(0,7fr) minmax(0,5fr);grid-template-areas:"riv side" "thy thy";align-items:start}
   .a-riv{grid-area:riv}.a-side{grid-area:side}.a-thy{grid-area:thy}
 }
@@ -34,7 +34,7 @@
 /* 図の中はスクロールの位置合わせの基準にしない（倒立振子と同じ） */
 .rv{display:block;width:100%;height:210px;overflow-anchor:none;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 .rv:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
-@media (max-width:600px){.rv{height:180px}}
+@media (--max-600){.rv{height:180px}}
 
 /* 押すボタン（倒立振子と同じ形） */
 .pushbar{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}

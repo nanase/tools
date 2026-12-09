@@ -8,7 +8,7 @@
 
 | ファイル | 中身 |
 | --- | --- |
-| [site.md](site.md) | 上部バー・メニュー・トップ・色・動き |
+| [site.md](site.md) | 上部バー・メニュー・トップ・色・動き・画面の幅の名前 |
 | [page.md](page.md) | ツールページの枠・配置・単独・比較・一覧・数値と式・設定の保存 |
 | [input.md](input.md) | 入力の行 |
 | [instruments.md](instruments.md) | 楽器のページの演奏の枠・MIDI の枠・MIDI ファイル |

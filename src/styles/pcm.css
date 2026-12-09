@@ -4,12 +4,12 @@
 
 /* 枠の並び: PC は左に標本化・量子化、右に設定・試聴。その下にしくみ → 式。右の列は波形を見ながら操作できるよう画面に留める */
 .pcm-main{display:contents}
-@media (min-width:1000px){
+@media (--pc){
   .pcm-main{display:grid;gap:26px 16px;grid-template-columns:minmax(0,1.9fr) minmax(300px,1fr);align-items:start}
   .pcm-side{position:sticky;top:calc(var(--rail-h) + 10px)}
 }
 /* スマートフォンは操作を先に置く */
-@media (max-width:999.9px){
+@media (--not-pc){
   .a-set{order:-2}
   .a-ls{order:-1}
 }
@@ -25,7 +25,7 @@
 .pcm-how{height:360px}
 .pcm-w{height:240px}
 .pcm-s{height:130px}
-@media (max-width:620px){.pcm-how{height:280px}.pcm-w{height:220px}}
+@media (--max-620){.pcm-how{height:280px}.pcm-w{height:220px}}
 .pcm-lg{justify-content:flex-start;margin:6px 2px;font-family:var(--sans)}
 .pcm-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ch2)}
 .pcm-sw-e{background:var(--pcm-e)}
@@ -39,11 +39,11 @@
 .pcm-bl{font-size:12.5px;color:var(--ink-3)}
 .a-set.drop{border-color:var(--focus);box-shadow:inset 0 0 0 1px var(--focus)}
 #ls-tab:not([data-src="test"]) #p-src,#ls-tab:not([data-src="file"]) #p-file,#ls-tab:not([data-src="mic"]) #p-mic,#ls-tab:not([data-freq="true"]) #p-f{display:none}
-@media (max-width:620px){#pcm .prow{--fw:136px}}
+@media (--max-620){#pcm .prow{--fw:136px}}
 
 /* 試聴 */
 .pcm-keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-@media (max-width:620px),(min-width:1000px){.pcm-keys{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (--max-620),(--pc){.pcm-keys{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .pcm-key{--kc:var(--ink-3);position:relative;display:grid;align-content:start;gap:1px;min-width:0;min-height:52px;padding:6px 8px 6px 14px;border:1px solid var(--line-2);border-radius:var(--r);background:var(--inset);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
 .pcm-key::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;border-radius:var(--r) 0 0 var(--r);background:var(--kc);opacity:.35}
 .pcm-key b{font-size:13px;line-height:1.3}

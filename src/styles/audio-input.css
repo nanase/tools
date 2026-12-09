@@ -3,7 +3,7 @@
 .seg button:disabled{opacity:.45;cursor:default;color:var(--ink-3)}
 /* 入力元と開始・停止を枠の右上に並べる */
 .srcbar{display:flex;align-items:center;gap:8px}
-@media (max-width:479px){.srcbar{gap:6px}.srcbar .seg button{padding:0 6px}}
+@media (--max-479){.srcbar{gap:6px}.srcbar .seg button{padding:0 6px}}
 /* ファイルを枠へ落としているとき */
 .a-in.drop{border-color:var(--focus);box-shadow:inset 0 0 0 1px var(--focus)}
 /* 入力の知らせ（マイクを使えないときなど）。ないときは出さない */

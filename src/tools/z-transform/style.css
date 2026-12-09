@@ -6,7 +6,7 @@
 .zt .scope svg{width:auto;height:auto;user-select:none;-webkit-user-select:none;touch-action:pan-y;overflow:hidden}
 .zt .scope svg.drag{cursor:grabbing!important}
 /* 問い 1 は音を鳴らすと「音の高さは…」が足される。狭い画面では足した後の 4 行分を先に取る */
-@media (max-width:560px){.zt #q1t{min-height:6.7em}}
+@media (--max-560){.zt #q1t{min-height:6.7em}}
 .zt .eqline{margin:10px 0 0;font:500 15px/1.6 var(--mono);color:var(--ink-2);overflow-wrap:anywhere}
 .zt .eqline b{color:var(--ch1);font-weight:700}
 

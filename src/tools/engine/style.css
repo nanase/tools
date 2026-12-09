@@ -3,7 +3,7 @@
 /* 枠の並び。スマホは エンジン → 運転 → エンジンとマフラー → トルクと出力 → 筒内の圧力 → 音の波形 → 計算結果 → 式 → 出典。
    PC は上に エンジン（全幅）、左の列に 運転・エンジンとマフラー、右の列に トルクと出力・筒内の圧力・音の波形・計算結果、その下に 式・出典（全幅） */
 .a-eng{order:1}.a-run{order:2}.a-cfg{order:3}.a-tq{order:4}.a-pv{order:5}.a-wave{order:6}.a-out{order:7}.a-thy{order:8}.a-src{order:9}
-@media (min-width:1000px){
+@media (--pc){
   .tgrid{grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-areas:"eng eng" "c1 c2" "thy thy" "src src";align-items:start}
   .a-eng{grid-area:eng}.c1{grid-area:c1}.c2{grid-area:c2}.a-thy{grid-area:thy}.a-src{grid-area:src}
 }

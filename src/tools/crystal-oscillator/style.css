@@ -1,6 +1,6 @@
 /* 水晶発振回路のページだけのスタイル（共通は src/styles/site.css） */
 /* 枠の並び: PC は左の列に回路（主役）とその下に波形、右の列に入力・計算結果・共振の鋭さ */
-@media (min-width:1000px){
+@media (--pc){
   .xo-grid{grid-template-columns:minmax(0,7fr) minmax(0,4fr);align-items:start}
   .a-thy{grid-column:1/-1}
 }

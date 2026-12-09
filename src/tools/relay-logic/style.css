@@ -10,7 +10,7 @@
 .ry-grid{grid-template-areas:"ckt" "tt" "how" "thy"}
 .ry-a-ckt{grid-area:ckt}.ry-a-tt{grid-area:tt}.ry-a-how{grid-area:how}
 .ry-grid>.a-thy{grid-area:thy}
-@media (min-width:1000px){
+@media (--pc){
   .ry-grid{grid-template-columns:minmax(0,1.7fr) minmax(260px,1fr);grid-template-areas:"ckt tt" "how how" "thy thy";align-items:start}
 }
 

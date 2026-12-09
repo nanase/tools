@@ -3,7 +3,7 @@
 /* 並び: スマホは 空 → 太陽 → 氷晶 → 雲 → 計算結果 → 光路 → 写真 → 式。
    PC は左の広い列に 空・光路、右の列に 太陽・氷晶・雲・計算結果、下に全幅で 写真・式 */
 .a-view{order:1}.a-sun{order:2}.a-cry{order:3}.a-cloud{order:4}.a-out{order:5}.a-ray{order:6}.a-ph{order:7}.a-thy{order:8}
-@media (min-width:1000px){
+@media (--pc){
   .tgrid{grid-template-columns:minmax(0,7fr) minmax(0,5fr);grid-template-areas:"c1 c2" "ph ph" "thy thy";align-items:start}
   .c1{grid-area:c1}.c2{grid-area:c2}.a-ph{grid-area:ph}.a-thy{grid-area:thy}
 }
@@ -29,7 +29,7 @@
 .hls .ld.sel{stroke-width:2.6}
 .hls .ln{stroke:#fff;stroke-width:1.2;opacity:.55}
 .v-rate{margin-left:auto}
-@media (max-width:559px){.v-rate{margin-left:0}}
+@media (--max-559){.v-rate{margin-left:0}}
 
 /* 結晶の中の光路の図（地はテーマの scope の色） */
 .xs svg{display:block;width:100%;height:auto;overflow:visible}
@@ -45,7 +45,7 @@
 .scope.xs text{font-size:12px}
 .scope.xs text.xn{font-weight:700;fill:var(--ink)}
 .scope.xs text.xc{fill:var(--ch2);font-weight:700}
-@media (max-width:559px){.scope.xs text{font-size:19px}.xs .xin,.xs .xray,.xs .xout{stroke-width:3.2}}
+@media (--max-559){.scope.xs text{font-size:19px}.xs .xin,.xs .xray,.xs .xout{stroke-width:3.2}}
 .xs{position:relative}
 .xs .xnone{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:20px;color:var(--screen-ink);font-size:13.5px;line-height:1.8;text-align:center}
 .xcap{margin:8px 2px 0;color:var(--ink-2);font-size:13.5px;line-height:1.7}
@@ -62,7 +62,7 @@
 .phs{display:grid;gap:16px}
 .ph-pick{display:flex;flex-wrap:wrap;gap:4px}
 .ph-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-@media (max-width:640px){.ph-pair{grid-template-columns:minmax(0,1fr)}}
+@media (--max-640){.ph-pair{grid-template-columns:minmax(0,1fr)}}
 .ph-pair figure{margin:0;min-width:0}
 .ph-pair img,.ph-pair canvas{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:var(--r);background:#000}
 .ph-sim canvas{height:auto}
@@ -85,7 +85,7 @@
 .fs-sec{margin:16px 8px 2px;color:var(--ink-3);font:700 12px/1.3 var(--sans)}
 .fs-sec:first-child{margin-top:6px}
 .fs .sc-pop{right:0}
-@media (max-width:759px),(max-aspect-ratio:1/1){
+@media (--max-759),(max-aspect-ratio:1/1){
   .fs{grid-template-columns:none;grid-template-rows:auto minmax(0,1fr)}
   .fs-v{height:min(66.667vw,62vh)}
   .fs-p{border-left:0;border-top:1px solid var(--line)}

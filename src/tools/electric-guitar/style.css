@@ -4,7 +4,7 @@
    PC は左の列に 機材・指板・波形とスペクトル、右の列に 音色・演奏・MIDI、その下に しくみ・式（全幅） */
 .c1,.c2{display:contents}
 .a-rig{order:1}.a-fret{order:2}.a-out{order:3}.a-tone{order:4}.a-play,.a-midi{order:5}.a-how{order:7}.a-thy{order:8}
-@media (min-width:1000px){
+@media (--pc){
   .tgrid{grid-template-columns:minmax(0,1.9fr) minmax(340px,1fr);grid-template-areas:"c1 c2" "how how" "thy thy";align-items:start}
   .c1,.c2{display:flex;flex-direction:column;gap:26px;min-width:0}
   .c1{grid-area:c1}.c2{grid-area:c2}.a-how{grid-area:how}.a-thy{grid-area:thy}
@@ -89,7 +89,7 @@
 .eg-arw .eg-ah{fill:var(--ink-3);stroke:none}
 .ls-add{align-self:center;min-height:32px;padding:0 14px;border:1px dashed var(--line-2);border-radius:4px;background:none;color:var(--ink-3);font:500 12.5px/1 var(--sans);cursor:pointer}
 .ls-add:hover,.ls-add.on{color:var(--ink);border-color:var(--ink-3)}
-@media (max-width:620px){
+@media (--max-620){
   .eg-st{grid-template-columns:10px minmax(0,1fr) auto auto;grid-template-areas:"s n o e" "s w w w" "s c c m"}
   .ls-st{grid-area:s}.eg-stn{grid-area:n}.eg-on2{grid-area:o}.eg-ear{grid-area:e}.eg-mw{grid-area:w}.eg-mc{grid-area:c}.eg-mv{grid-area:m}
   .eg-st>span:empty{display:none}

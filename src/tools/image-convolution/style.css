@@ -2,7 +2,7 @@
 
 /* 枠の並び。スマホは 画像 → カーネル → 窓の計算 → 式。PC は左に画像（2 段ぶん）、右にカーネルと窓の計算 */
 .a-img{order:1}.a-ker{order:2}.a-mag{order:3}.a-thy{order:4}
-@media (min-width:1000px){
+@media (--pc){
   .tgrid{grid-template-columns:minmax(0,7fr) minmax(0,4fr);grid-template-areas:"img ker" "img mag" "thy thy";align-items:start}
   .a-img{grid-area:img}.a-ker{grid-area:ker}.a-mag{grid-area:mag}.a-thy{grid-area:thy}
 }

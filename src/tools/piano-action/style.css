@@ -3,7 +3,7 @@
 /* 枠の並び。スマホは アクション → 段階 → 音 → 整調 → 計算結果 → 段階の時間 → 式。
    PC は上にアクションと段階（全幅）、左の列に音と整調、右の列に計算結果と段階の時間、その下に式（全幅） */
 .a-act{order:1}.a-stg{order:2}.a-snd{order:3}.a-reg{order:4}.a-out{order:5}.a-tl{order:6}.a-thy{order:7}
-@media (min-width:1000px){
+@media (--pc){
   .tgrid{grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-areas:"act act" "stg stg" "c1 c2" "thy thy";align-items:start}
   .a-stg{grid-area:stg}.a-act{grid-area:act}.c1{grid-area:c1}.c2{grid-area:c2}.a-thy{grid-area:thy}
 }
@@ -36,7 +36,7 @@
 .velh{fill:var(--ch2)}
 
 .ag{display:grid;grid-template-columns:minmax(0,1fr);gap:14px 22px;align-items:start}
-@media (min-width:900px){.ag{grid-template-columns:minmax(0,1fr) 300px}}
+@media (--min-900){.ag{grid-template-columns:minmax(0,1fr) 300px}}
 .lgd{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--ink-2);margin:0 0 6px}
 .lgd span{display:inline-flex;align-items:center;gap:6px}
 .sw.p-key,.sw.p-whippen,.sw.p-jack,.sw.p-rep,.sw.p-hammer,.sw.p-damper{box-shadow:none;height:3px}
@@ -86,7 +86,7 @@
 .tp-tk path.mj{stroke-width:1.5px}
 .tp-tm{margin-top:6px}
 /* 狭い幅では位置の欄が細く、「段階 2 / 7」の末尾が … で切れる。間を詰めて欄を広げる */
-@media (max-width:420px){
+@media (--max-420){
   .tp{column-gap:6px;padding-inline:4px}
   .tp-side{gap:2px;padding-left:6px}
 }

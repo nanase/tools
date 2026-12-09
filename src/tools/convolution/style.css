@@ -7,14 +7,14 @@
 /* 枠の並び（案 C）。スマホは 2 つの見方 → 入力 → 核 → 計算結果 → 周波数 → 式。
    PC は左に 2 つの見方と計算結果、右の列に入力・核・周波数、その下に式（全幅） */
 .a-fig{order:1}.a-x{order:2}.a-h{order:3}.a-out{order:4}.a-fq{order:5}.a-thy{order:6}
-@media (min-width:1000px){
+@media (--pc){
   .tgrid{grid-template-columns:minmax(0,7fr) minmax(0,4fr);grid-template-areas:"fig c2" "out c2" "thy thy";grid-template-rows:auto 1fr;align-items:start}
   .a-fig{grid-area:fig}.a-out{grid-area:out}.c2{grid-area:c2}.a-thy{grid-area:thy}
 }
 
 /* 枠線の上の右端: 見方と連続・離散 */
 .cv-aux{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
-@media (max-width:520px){.cv-aux .seg button{padding:0 7px}}
+@media (--max-520){.cv-aux .seg button{padding:0 7px}}
 .scope+.scope,#v-out+.scope,#v-in+.scope{margin-top:6px}
 
 /* 凡例 */

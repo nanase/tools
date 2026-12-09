@@ -1,7 +1,7 @@
 /* 配線の発熱のページ */
 .wh-grid{display:grid;gap:26px 16px}
 .wh-main,.wh-side{display:flex;flex-direction:column;gap:26px;min-width:0}
-@media (min-width:1000px){.wh-grid{grid-template-columns:minmax(0,1.9fr) minmax(330px,1fr);align-items:start}.wh-grid>.wh-howp,.wh-grid>.clps{grid-column:1/-1}}
+@media (--pc){.wh-grid{grid-template-columns:minmax(0,1.9fr) minmax(330px,1fr);align-items:start}.wh-grid>.wh-howp,.wh-grid>.clps{grid-column:1/-1}}
 /* 形ごとに出す枠と行 */
 #wh[data-form="board"] .wh-wire,#wh:not([data-form="board"]) .wh-board,#wh:not([data-form="line"]) .wh-line,#wh:not([data-form="path"]) .wh-path{display:none}
 .wh-scr{position:relative}
@@ -11,7 +11,7 @@
 .wh-drag.on{cursor:grabbing}
 [data-seek]{cursor:pointer;touch-action:none}
 .wh-c2{display:grid;gap:16px}
-@media (min-width:760px){.wh-c2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media (--min-760){.wh-c2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 .wh-say{margin:10px 2px 2px;min-height:1.5em;font:700 15px/1.45 var(--sans);color:var(--ink)}
 .wh-say.ng{color:var(--warn)}
 .wh-note{margin:8px 2px 0;font-size:12.5px;color:var(--ink-3)}
@@ -36,4 +36,4 @@
 .wh-mini .k{stroke:var(--screen-ink)}.wh-mini .h{stroke:var(--ch1)}.wh-mini .v{stroke:var(--ch2)}.wh-mini .t{stroke-width:1.2}.wh-mini .dd{stroke-dasharray:3 3}
 .wh-mini .fk{fill:var(--screen-ink);stroke:none}.wh-mini .fh{fill:var(--ch1);stroke:none}.wh-mini .fw{fill:var(--warn);stroke:none}.wh-mini .fs{fill:var(--screen);stroke:none}
 .wh-mini text{fill:var(--screen-ink);stroke:none;font:700 10px/1 var(--mono);text-anchor:middle}
-@media (max-width:620px){.wh-hBd{height:250px}.wh-hW{height:220px}.wh-hPa{height:300px}.wh-say{font-size:14px}}
+@media (--max-620){.wh-hBd{height:250px}.wh-hW{height:220px}.wh-hPa{height:300px}.wh-say{font-size:14px}}

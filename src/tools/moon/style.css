@@ -2,12 +2,12 @@
 
 /* 並び: 上に全幅で月、その下の左に月のカレンダー、右の列に 観測地・今夜の月・月食、下に 3 列で 軌道・秤動・距離と大きさ、式。
    スマホでは 1 列 */
-@media (min-width:1000px){
+@media (--pc){
   .tgrid{grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:start;grid-template-areas:"moon moon" "cal c2" "trio trio" "thy thy"}
   .a-moon{grid-area:moon}.a-cal{grid-area:cal}.c2{grid-area:c2}.trio3{grid-area:trio}.a-thy{grid-area:thy}
 }
 .trio3{display:grid;gap:26px 16px;align-items:start}
-@media (min-width:760px){.trio3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (--min-760){.trio3{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 /* 時刻と、その時刻の様子を 1 行に（日食のページと同じ形） */
 .bigclock{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;margin-bottom:10px}
@@ -21,7 +21,7 @@
 .vw .lab{position:absolute;left:10px;top:8px;font:500 11.5px/1.45 var(--mono);color:#e6e8e4;text-shadow:0 0 3px #000,0 0 6px #000;pointer-events:none}
 .vw .lab.b{top:auto;bottom:8px}
 .mview{aspect-ratio:3/2;touch-action:manipulation}
-@media (max-width:640px){.mview{aspect-ratio:1/1}}
+@media (--max-640){.mview{aspect-ratio:1/1}}
 .mview canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .mview canvas.drag{cursor:grabbing}
 /* 拡大・縮小と、もとに戻す（窓の右上） */
@@ -196,7 +196,7 @@
 .note b{color:var(--ink)}
 
 /* スマホ: 向きの選択肢を短くし、帯の小さな月と時刻のボタンを詰める。拡大を開いている間は下の注記を隠す */
-@media (max-width:640px){
+@media (--max-640){
   #p-or .w{display:none}
   .phrow{height:14px}
   .phrow button{width:11px;height:11px;margin-left:-5.5px}
@@ -205,6 +205,6 @@
   .mview.zoomed .lab.b{display:none}
 }
 /* 見出しの右の操作（向きと早送り）は、見出しと重なる幅では惑星のページと同じく枠の中の 1 行目に下ろす */
-@media (max-width:420px){
+@media (--max-420){
   .a-moon>.ph>.pha{position:static;transform:none;background:none;flex-wrap:wrap;justify-content:flex-end;margin:0 0 10px;padding:0}
 }

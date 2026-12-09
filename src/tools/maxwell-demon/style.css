@@ -72,12 +72,12 @@
 .mxd-steps .how .c0{fill:none;stroke:var(--ink-2);stroke-width:1.5}
 .mxd-steps .how .ce{fill:var(--line);stroke:none}
 
-@media (min-width:900px){
+@media (--min-900){
   .mxd-top{grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr);align-items:start}
   .mxd-top.one{grid-template-columns:minmax(0,1fr)}
   .mxd-2{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
 }
-@media (max-width:620px){
+@media (--max-620){
   .mxd-mt{grid-template-columns:repeat(2,minmax(0,1fr))}
   .mxd-mt dd{font-size:16px}
   .mxd-cmd:has(#mxd-hand:not([hidden])){grid-template-columns:repeat(2,minmax(0,1fr))}

@@ -3,7 +3,7 @@
 /* 枠の並び。PC は上に図（全幅）、左の列に 演奏・吹き方・楽器、右の列に 管の共鳴・残響・音の波形・計算結果、その下に 式・出典 */
 /* スマホは 図 → 演奏 → 吹き方 → 楽器 → 管の共鳴 → 残響 → 音の波形 → 計算結果 → 式 → 楽譜の出典（列は display: contents で解ける） */
 .a-fig{order:1}.a-play,.a-midi{order:2}.a-blow{order:3}.a-inst{order:4}.a-z{order:5}.a-room{order:6}.a-wave{order:7}.a-out{order:8}.a-thy{order:9}.a-src{order:10}
-@media (min-width:1000px){
+@media (--pc){
   .tgrid{grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-areas:"fig fig" "c1 c2" "thy thy" "src src";align-items:start}
   .a-fig{grid-area:fig}.c1{grid-area:c1}.c2{grid-area:c2}.a-thy{grid-area:thy}.a-src{grid-area:src}
 }
@@ -31,7 +31,7 @@
 .vcap span{font:500 11.5px var(--sans);color:var(--ink-3)}
 .vcap .stp{margin-left:auto;font:500 11.5px var(--mono);color:var(--ink-2)}
 .trow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:12px;align-items:start}
-@media (max-width:760px){.trow{grid-template-columns:minmax(0,1fr)}}
+@media (--max-760){.trow{grid-template-columns:minmax(0,1fr)}}
 
 /* 楽器の色（金属は図の地に寄せた無彩色） */
 .vw{--t-metal:color-mix(in srgb,var(--screen-ink) 20%,var(--screen));--t-metal-2:color-mix(in srgb,var(--screen-ink) 34%,var(--screen));--t-edge:var(--screen-ink);--t-silver:color-mix(in srgb,var(--screen-ink) 10%,var(--screen));--t-pearl:#f4f5f1;--t-air0:var(--screen);--t-lip:#d9a59a;--t-lip-e:#9b5f55;--t-skin:#ead2c4}

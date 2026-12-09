@@ -3,7 +3,7 @@
 /* 枠の並び。スマホは 入力 → 画像 → 計算結果 → ブロックの符号化 → ファイルの構成 → 式。
    PC は左の列に 入力・計算結果、右の列に 画像、その下に全幅で ブロックの符号化・ファイルの構成・式 */
 .a-in{order:1}.a-img{order:2}.a-out{order:3}.a-blk{order:4}.a-file{order:5}.a-thy{order:6}
-@media (min-width:1000px){
+@media (--pc){
   .tgrid{grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-areas:"c1 c2" "blk blk" "file file" "thy thy";align-items:start}
   .c1{grid-area:c1}.c2{grid-area:c2}.a-blk{grid-area:blk}.a-file{grid-area:file}.a-thy{grid-area:thy}
 }

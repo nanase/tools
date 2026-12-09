@@ -1,7 +1,7 @@
 /* レイトレーシングのページだけのスタイル（共通は src/styles/site.css）。クラス名には rt- を付ける */
 
 /* 枠の並び。スマホは 画像 → 反射 → 計算結果 → 入力 → 式。PC は左に画像、右に反射と計算結果、下に入力 */
-@media (min-width:1000px){
+@media (--pc){
   .tgrid{grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:auto 1fr;align-items:start}
   .a-img{grid-column:span 7;grid-row:span 2}
   .a-ref,.a-out{grid-column:span 5}
@@ -25,7 +25,7 @@
 .rt-mk span{position:absolute;transform:translateX(-50%)}
 .rt-mk span:first-child{transform:none}
 .rt-mk span:last-child{transform:translateX(-100%)}
-@media (max-width:640px){.rt-mk .rt-mk-o{display:none}}
+@media (--max-640){.rt-mk .rt-mk-o{display:none}}
 .rt-st{display:inline-block;width:7px;height:7px;margin-right:5px;border-radius:50%;background:var(--accent)}
 
 /* 反射の回数ごとの小さな画像 */

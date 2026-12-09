@@ -6,7 +6,7 @@
 /* 枠の並び。スマホは図 → 手法 → データ → 計算結果 → しくみ。PC は図の下に 2 列。一覧は図だけを出す */
 .a-fig{scroll-margin-top:calc(var(--rail-h) + 20px)}
 .cl-col2{display:grid;gap:26px 16px;align-content:start;min-width:0}
-@media (min-width:760px){
+@media (--min-760){
   #cl{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
   .a-fig,#cl>.a-thy{grid-column:1/-1}
 }
@@ -19,7 +19,7 @@
 .a-fig>.ph>.pha .seg button{font-family:var(--sans)}
 .a-fig .tp-st{font-family:var(--sans)}
 @media (min-width:721px){.a-fig>.ph>h2{max-width:calc(100% - 215px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
-@media (max-width:720px){
+@media (--max-720){
   .a-fig{padding-top:24px}
   .a-fig>.ph>.pha{position:static;transform:none;width:100%;margin:0 0 8px;padding:0;background:none;justify-content:flex-end}
 }
@@ -57,18 +57,18 @@
 #cl-ring{position:absolute;top:0;left:0;border:1.5px solid var(--ring,var(--screen-ink));border-radius:50%;box-shadow:0 0 0 1px var(--screen);pointer-events:none}
 #cl-ring.er{border-style:dashed}
 #cl-ring[hidden]{display:none}
-@media (max-width:620px){.cl-scr canvas{height:300px}}
+@media (--max-620){.cl-scr canvas{height:300px}}
 .a-fig .tp{margin-top:10px}
 .cl-sp button{font-family:var(--sans)}
 /* 速さのボタンは … で切らない（.tp-tm の子は 1 行で省くため） */
 #cl .tp-tm>.cl-sp{flex:none;overflow:visible}
-@media (max-width:420px){
+@media (--max-420){
   /* 狭い幅では位置の欄が細く、速さのボタンが入らない。間を詰めて欄を広げる */
   #cl .a-fig .tp{column-gap:6px;padding-inline:4px}
   #cl .a-fig .tp-side{gap:2px;padding-left:6px}
   #cl .cl-sp button{padding:0 6px}
 }
-@media (max-width:620px){
+@media (--max-620){
   /* 今の手順の文は凡例の横に入らず … で切れる。いつも次の行に置き、行の数を変えない */
   #cl .cl-bar{flex-wrap:wrap}
   #cl #cl-say{flex:1 0 100%;min-height:1.3em}
@@ -93,7 +93,7 @@
 .cl-grp>h3{margin:0;padding-top:7px;font-size:12px;font-weight:700;line-height:1.3;color:var(--ink-2)}
 .cl-grp .chip{font-family:var(--sans)}
 .cl-grp .chips{margin:0}
-@media (max-width:480px){.cl-grp{grid-template-columns:minmax(0,1fr)}.cl-grp>h3{padding-top:0}}
+@media (--max-480){.cl-grp{grid-template-columns:minmax(0,1fr)}.cl-grp>h3{padding-top:0}}
 #cl-par{margin-top:6px;border-top:1px solid var(--line)}
 
 /* データ: 形の見える選択肢 */
@@ -138,11 +138,11 @@
 /* 比較 */
 #cl-cmp{display:grid;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));gap:8px}
 #cl-cmp[hidden]{display:none}
-@media (max-width:620px){#cl-cmp{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (--max-620){#cl-cmp{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .cl-cell{display:block;min-width:0;padding:0;border:1px solid var(--line);border-radius:var(--r);background:var(--screen);color:var(--ink);text-align:left;cursor:pointer;overflow:hidden}
 .cl-cell:hover{border-color:var(--line-2)}
 .cl-cell canvas{display:block;width:100%;height:170px}
-@media (max-width:620px){.cl-cell canvas{height:112px}}
+@media (--max-620){.cl-cell canvas{height:112px}}
 .cl-ch{display:flex;align-items:center;gap:6px;min-height:26px;padding:2px 8px;background:var(--surface);border-top:1px solid var(--line);font-size:12.5px;line-height:1.25;font-weight:700}
 .cl-cn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cl-ch em{margin-left:auto;font:500 12px/1 var(--mono);font-style:normal;font-variant-numeric:tabular-nums;color:var(--ink-2);white-space:nowrap}

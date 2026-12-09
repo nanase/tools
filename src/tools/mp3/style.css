@@ -3,7 +3,7 @@
 @media (--dark){:root{--mp3-o:#ff6f8c}}
 
 /* 枠の並び: 図と操作 → しくみ → 式 */
-@media (min-width:1000px){
+@media (--pc){
   #mp3{grid-template-columns:minmax(0,1.9fr) minmax(300px,1fr);align-items:start}
   .a-how,#mp3 .a-thy{grid-column:1/-1}
 }
@@ -23,7 +23,7 @@
 .mp3-cv{display:block;width:100%}
 .mp3-sg{height:150px;touch-action:pan-y;cursor:pointer}
 .mp3-how{height:340px}
-@media (max-width:620px){.mp3-sg{height:124px}.mp3-how{height:290px}}
+@media (--max-620){.mp3-sg{height:124px}.mp3-how{height:290px}}
 .mp3-lg{justify-content:flex-start;margin:6px 2px 0;font-family:var(--sans)}
 .mp3-sw-i{background:var(--ink)}
 .mp3-sw-o{background:var(--mp3-o)}
@@ -38,7 +38,7 @@
 .mp3-bl{font-size:12.5px;color:var(--ink-3)}
 .a-set.drop{border-color:var(--focus);box-shadow:inset 0 0 0 1px var(--focus)}
 #ls-tab:not([data-src="test"]) #p-src,#ls-tab:not([data-src="file"]) #p-file{display:none}
-@media (max-width:620px){#mp3 .prow{--fw:136px}}
+@media (--max-620){#mp3 .prow{--fw:136px}}
 
 /* 聴く */
 .mp3-keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}

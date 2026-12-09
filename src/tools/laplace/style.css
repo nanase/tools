@@ -20,5 +20,5 @@ html:has(#lap){scrollbar-gutter:stable}
 /* 問い 4・5 は s 平面を細く、曲面を広く。狭い画面では曲面を 1 行使う */
 .lap #q4 .g3w{grid-template-columns:minmax(170px,1.7fr) minmax(0,4fr)}
 .lap #q5 .g3w{grid-template-columns:minmax(210px,1.9fr) minmax(0,3.6fr) minmax(0,2.6fr)}
-@media (max-width:1000px){.lap #q5 .g3w{grid-template-columns:minmax(150px,2fr) minmax(0,3fr)}.lap #q5 .g3w .wide{grid-column:1/-1;order:3}}
-@media (max-width:760px){.lap #q4 .g3w,.lap #q5 .g3w{grid-template-columns:minmax(0,1fr)}.lap #q5 .g3w .wide{order:0}}
+@media (--not-pc){.lap #q5 .g3w{grid-template-columns:minmax(150px,2fr) minmax(0,3fr)}.lap #q5 .g3w .wide{grid-column:1/-1;order:3}}
+@media (--max-760){.lap #q4 .g3w,.lap #q5 .g3w{grid-template-columns:minmax(0,1fr)}.lap #q5 .g3w .wide{order:0}}

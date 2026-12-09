@@ -1,6 +1,6 @@
 /* タイマIC 555 のページだけのスタイル（共通は src/styles/site.css） */
 /* 枠の並び: PC は左の列に回路図（主役）とその下に出力波形、右の列に入力・計算結果。スマホは回路図・出力波形・入力・計算結果の順 */
-@media (min-width:1000px){
+@media (--pc){
   .t5-grid{grid-template-columns:minmax(0,7fr) minmax(0,4fr);align-items:start}
   .a-thy{grid-column:1/-1}
 }
