@@ -4,6 +4,7 @@
  * 自励振動させる。出力は 1 m 先の音圧 [Pa]（out に足す）。
  * 風箱の圧力は区分（風箱）ごとに外から標本ごとに与え、管は弁（パレット）と足の穴を通して受ける
  */
+import { ampDb } from '@lib/num/db';
 import { xorshift32Step } from '@lib/num/rng';
 
 /** 空気の密度 [kg/m³]・音速 [m/s] */
@@ -48,7 +49,7 @@ function fitLoss(mag: (f: number) => number, f0: number, fs: number, odd: boolea
   for (let k = odd ? 3 : 2; k * f0 < 0.45 * fs && fk.length < 40; k += odd ? 2 : 1) fk.push(k * f0);
   const w0 = (2 * Math.PI * f0) / fs,
     m0 = Math.min(mag(f0), 0.9999),
-    tk = fk.map((f) => 20 * Math.log10(mag(f)));
+    tk = fk.map((f) => ampDb(mag(f)));
   /* g ≤ 1（受動）になる極の上限: (1 − p)² = m0² (1 − 2p cos ω0 + p²) の小さい根 */
   const Bq = (1 - m0 * m0 * Math.cos(w0)) / (1 - m0 * m0),
     pMax = Math.min(0.95, Bq - Math.sqrt(Bq * Bq - 1));
@@ -57,7 +58,7 @@ function fitLoss(mag: (f: number) => number, f0: number, fs: number, odd: boolea
     const g = gOf(p);
     let e = 0;
     fk.forEach((f, i) => {
-      const d = 20 * Math.log10(lpMag(g, p, (2 * Math.PI * f) / fs)) - tk[i];
+      const d = ampDb(lpMag(g, p, (2 * Math.PI * f) / fs)) - tk[i];
       e += (d * d * f0) / f;
     });
     return e;

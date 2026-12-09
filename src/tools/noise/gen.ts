@@ -3,6 +3,7 @@
  * design() が設定から生成の条件（Spec。実効値をそろえる倍率など、重い計算はここ）を作り、
  * Gen が Spec と乱数の種から 1 標本ずつ作る。どのノイズも実効値を LEVEL_DB（AES17 の dBFS）にそろえる
  */
+import { ampDb, powerDb, powerDbPlus } from '@lib/num/db';
 import { Brown, energy, type Filtered, grayTarget, makeFilt, resp, settle } from './color';
 import { type LfsrCfg, periodOf, stepper } from './lfsr';
 import { Rng } from './rng';
@@ -214,7 +215,7 @@ function lfsr(sp: Spec): () => number {
 }
 
 /* ---------- 理論のスペクトル ---------- */
-const OCT = 10 * Math.log10(2);
+const OCT = powerDb(2);
 /** 目標の傾き（dB/oct）。一定でないもの（グレー・LFSR）は null */
 export function slopeOf(k: Kind): number | null {
   return { wu: 0, wg: 0, velvet: 0, pink: -OCT, brown: -2 * OCT, blue: OCT, violet: 2 * OCT, gray: null, lfsr: null }[
@@ -248,13 +249,13 @@ export function psdDb(sp: Spec, f: number): number {
     v = ((4 * sp.g * sp.g) / (sp.step * sp.fs)) * sinc2(f / (sp.step * sp.fs)) * sinc2(f / sp.fs);
   else if (sp.kind === 'pink' && sp.pm === 'voss') v = k * sp.g * sp.g * vossResp(f, sp.fs);
   else v = k * sp.g * sp.g * resp(sp.kind as Filtered, f, sp.fs);
-  return 10 * Math.log10(v + 1e-30);
+  return powerDbPlus(v, 1e-30);
 }
 
 /** 参照線（理想の形）: 色は 1 kHz で生成器の値に合わせた直線（グレーは A 特性の逆数）、ほかは psdDb */
 export function idealDb(sp: Spec, f: number): number {
   const s = slopeOf(sp.kind);
-  if (sp.kind === 'gray') return psdDb(sp, 1000) + 20 * Math.log10(grayTarget(f) / grayTarget(1000));
+  if (sp.kind === 'gray') return psdDb(sp, 1000) + ampDb(grayTarget(f) / grayTarget(1000));
   if (s === null || sp.kind === 'velvet' || sp.kind === 'wu' || sp.kind === 'wg') return psdDb(sp, f);
   return psdDb(sp, 1000) + s * Math.log2(f / 1000);
 }

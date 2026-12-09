@@ -2,6 +2,7 @@
  * 数式（MathML）: 部品と、ブラウザで書き換える式（距離と角度の式、係数の伝達関数）。
  * 動作原理と式の固定部分は theory.ts（ビルド時だけ使う）
  */
+import { ampDb } from '@lib/num/db';
 import { minus } from '@lib/num/format';
 import { blk, EQ, frac, MI, mi, mn, mo, PL, par, row, sub, sup, zi } from '../biquad/math';
 
@@ -59,7 +60,7 @@ export interface GeoSum {
  */
 export function geoMath(g: GeoSum): string {
   const mag = g.k * (g.pz / g.pp),
-    db = 20 * Math.log10(mag),
+    db = ampDb(mag),
     ph = g.sz - g.sp,
     w = ph - 360 * Math.round(ph / 360),
     wr = w <= -180 ? w + 360 : w,

@@ -26,6 +26,7 @@ import { BEND, CC, OFF, ON, PC, parseSmf, type Smf, type SmfEv } from '@lib/musi
 import { TempoMap } from '@lib/music/tempo';
 import { type Line, Transport, tableLine } from '@lib/music/transport';
 import { perfNow } from '@lib/num/clock';
+import { powerDb } from '@lib/num/db';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$, setText } from '@lib/ui/dom';
@@ -438,7 +439,7 @@ function drawMaster(c: Colors): boolean {
   if (quiet && !scopeDrawn) return false;
   scopeDrawn = !quiet;
   /* メーター: 実効値を −60〜0 dBFS で */
-  const db = quiet ? -120 : 10 * Math.log10(sq / scopeBuf.length);
+  const db = quiet ? -120 : powerDb(sq / scopeBuf.length);
   vm.style.height = `${Math.round(Math.max(0, Math.min(1, (db + 60) / 60)) * 100)}%`;
   if (!cv.clientWidth) return !quiet;
   const [g, w, h] = fitCanvas(cv);

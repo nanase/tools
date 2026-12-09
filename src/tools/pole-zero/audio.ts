@@ -3,6 +3,7 @@
  * 点の並びからフィルタの因子と、最大の利得を 0 dB にそろえる値を作って送る
  */
 
+import { powerDb } from '@lib/num/db';
 import type { PzMsg, UnitMsg } from './filter';
 import { factor, type Pt } from './pz';
 import workletUrl from './worklet.ts?worker&url';
@@ -127,6 +128,6 @@ export class PzAudio {
     this.an.getFloatTimeDomainData(this.buf);
     let s = 0;
     for (const x of this.buf) s += x * x;
-    return 10 * Math.log10((2 * s) / this.buf.length);
+    return powerDb((2 * s) / this.buf.length);
   }
 }

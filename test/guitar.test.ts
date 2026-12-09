@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { etaAir } from '../src/lib/acoustics/air';
-import { C } from '../src/lib/acoustics/complex';
 import { admittance, BODY_TYPES, makeBody } from '../src/lib/acoustics/guitar/body';
 import { bodyDesc, Engine, type VibSpec } from '../src/lib/acoustics/guitar/engine';
 import {
@@ -27,6 +26,7 @@ import {
 import { Reverb, reverbSpec, roomOf } from '../src/lib/audio/reverb';
 import { fft, plan } from '../src/lib/dsp/fft';
 import { noteHz, noteName } from '../src/lib/music/note';
+import { C } from '../src/lib/num/complex';
 import { parse } from '../src/lib/num/parse';
 import {
   chordName,

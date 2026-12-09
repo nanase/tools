@@ -8,6 +8,7 @@
 
 import { AIR0, soundSpeed } from '@lib/audio/air';
 import { pickAct } from '@lib/audio/gesture';
+import { ampDb } from '@lib/num/db';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { asleep } from '@lib/ui/device';
@@ -323,7 +324,7 @@ function outputs(): void {
   txt('#o-lens', last - r.d1 > 0.05 ? `山の反射を含めて ${(last - r.d0).toFixed(1)} s` : '最初の音から最後の音まで');
   html('#o-pk', peakHz ? unit(peakHz.toFixed(0), 'Hz') : DASH);
   txt('#o-pks', `放電路のそばの N 波は ${fewPeak(Number(eCh.value), C).toFixed(0)} Hz`);
-  const rel = 20 * Math.log10(Math.max(r.peak, 1e-12) / Math.max(r.ref, 1e-12));
+  const rel = ampDb(Math.max(r.peak, 1e-12) / Math.max(r.ref, 1e-12));
   html('#o-db', unit(`${rel >= 0.5 ? '+' : rel <= -0.5 ? '−' : '±'}${Math.abs(rel).toFixed(0)}`, 'dB'));
   const R = bendRadius(AIR0.t, V.lapse);
   if (Number.isFinite(R)) {

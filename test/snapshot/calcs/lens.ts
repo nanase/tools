@@ -8,6 +8,7 @@
 import { cmf, hexToLinear, xyzToRgb } from '../../../src/lib/gfx/color';
 import { AIR, CATALOG, glass, LC, LD, LF, model, nAt, SPECTRAL, sellmeier } from '../../../src/lib/optics/glass';
 import { drawLight, type Light, SPEC_NM, SPEC_RGB } from '../../../src/lib/optics/light';
+import { niceStep as nice } from '../../../src/lib/plot/axis';
 import {
   distCurve,
   distortion,
@@ -44,16 +45,7 @@ import {
   traceFwd,
   traceRev,
 } from '../../../src/tools/lens/optics';
-import {
-  curveSvg,
-  MAP,
-  mapDynamic,
-  mapLabel,
-  mapStatic,
-  nice,
-  sectionSvg,
-  spotSvg,
-} from '../../../src/tools/lens/plot';
+import { curveSvg, MAP, mapDynamic, mapLabel, mapStatic, sectionSvg, spotSvg } from '../../../src/tools/lens/plot';
 import {
   ALBEDO,
   angRadius,

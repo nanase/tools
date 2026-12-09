@@ -5,6 +5,7 @@
  */
 
 import { onPick, pickAct } from '@lib/audio/gesture';
+import { ampDbPlus } from '@lib/num/db';
 import { initToolPage } from '@lib/page/tool-page';
 import { sgLut } from '@lib/plot/colormap';
 import { Choice } from '@lib/ui/choice';
@@ -138,7 +139,7 @@ const COL: Record<Mode, string[]> = {
   cp: ['--ink-3', '--ch1', '--accent'],
 };
 const css = (v: string) => cssVars(root)(v);
-const dbfs = (x: Float32Array) => `実効値 ${fx(20 * Math.log10(rms(x) + 1e-12))} dBFS`;
+const dbfs = (x: Float32Array) => `実効値 ${fx(ampDbPlus(rms(x), 1e-12))} dBFS`;
 const pct = (v: number) => fx(100 * v, v < 0.1 ? 2 : 1);
 /** 数値の 1 項目。main は枠の主な結果（大きく出し、画面から外れたら上の帯に要約を出す） */
 const m = (dt: string, dd: string, u = '', main = false) =>
@@ -184,7 +185,7 @@ function show(): void {
     html(
       '#pr-out',
       (none
-        ? m('取り除いた成分', fx(20 * Math.log10(rms(d.removed) + 1e-12)), 'dBFS', true)
+        ? m('取り除いた成分', fx(ampDbPlus(rms(d.removed), 1e-12)), 'dBFS', true)
         : m('除いた後の SN 比', fx(d.snrOut), 'dB', true) + m('改善', fx(d.snrOut - d.snrIn), 'dB')) +
         m('残した係数', pct(d.kept / d.total), '%'),
     );

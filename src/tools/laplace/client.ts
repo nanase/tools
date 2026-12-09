@@ -7,8 +7,10 @@
 
 import { pixelRatio } from '@lib/gfx/canvas';
 import { clampLoWins } from '@lib/num/clamp';
+import { ampDbPlus } from '@lib/num/db';
 import { bindEq, initChapterNav } from '@lib/page/chapter-page';
 import { initToolPage } from '@lib/page/tool-page';
+import { niceStep } from '@lib/plot/axis';
 import { frameLoop } from '@lib/ui/frame-loop';
 import { cssVars, onThemeChange } from '@lib/ui/theme';
 import { Toggle } from '@lib/ui/toggle';
@@ -42,12 +44,6 @@ function nice2(v: number): number {
   const e = 10 ** Math.floor(Math.log10(v)),
     f = v / e;
   return ([1, 1.5, 2, 3, 4, 5, 6, 8, 10].find((x) => f <= x + 1e-9) ?? 10) * e;
-}
-/** 1・2・5 の刻みへ切り上げる */
-function nice(v: number): number {
-  const e = 10 ** Math.floor(Math.log10(v)),
-    f = v / e;
-  return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * e;
 }
 
 /* ---------- 色と書体（テーマを替えたら読み直す） ---------- */
@@ -508,7 +504,7 @@ function sPlane(ch: Ch, i: number, o: SOpt = {}): Fig {
 /* ---------- |H(s)| の曲面。cut なら σ > 0 を切り落として断面を塗る ---------- */
 const shade = (c: number[], f: number): string =>
   `rgb(${c.map((v) => Math.round(clampLoWins(v * f, 0, 255))).join(',')})`;
-const dB = (x: Cx): number => 20 * Math.log10(C.abs(H(S.s, x)) + 1e-12);
+const dB = (x: Cx): number => ampDbPlus(C.abs(H(S.s, x)), 1e-12);
 function surface(c: G, w: number, hh: number, cut: boolean, phi: number, hl: string | null): void {
   const [S0, S1, W0, W1] = RANGE;
   const s1 = cut ? 0 : S1,
@@ -719,7 +715,7 @@ const wv = fig(
   (c, w, hh) => {
     const [a, b] = S.s,
       em = Math.max(1, Math.exp(a * T1)),
-      ym = nice(em) * (em > 1.6 ? 1.05 : 1.2);
+      ym = niceStep(em) * (em > 1.6 ? 1.05 : 1.2);
     const pl = new Plane(0, T1, -ym, ym, { l: 40, r: 22, t: 14, b: 26 }).set(w, hh);
     for (let t = 0; t <= T1; t++) ln(c, pl.X(t), pl.T, pl.X(t), pl.B, K.grid);
     for (const y of [-ym, -ym / 2, ym / 2, ym]) ln(c, pl.L, pl.Y(y), pl.R, pl.Y(y), K.grid);

@@ -4,6 +4,7 @@
  */
 
 import { onPick, pickAct } from '@lib/audio/gesture';
+import { ampDb } from '@lib/num/db';
 import { fmt, fmtR, minus, parts, ro } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
@@ -168,7 +169,7 @@ function analyze(): An {
     ny: at(pts, Math.PI).lm,
   };
 }
-const kdb = () => (A ? 20 * Math.log10(A.k) : 0);
+const kdb = () => (A ? ampDb(A.k) : 0);
 const fw = (x: number) => (x * fs) / (2 * Math.PI);
 
 /* ---------- z 平面 ---------- */

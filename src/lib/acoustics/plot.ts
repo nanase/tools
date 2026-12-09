@@ -3,17 +3,11 @@
  */
 import { toDb } from '@lib/num/db';
 import { fmt, minus } from '@lib/num/format';
+import { niceStep } from '@lib/plot/axis';
 import { DV, SW } from '@lib/ui/scope';
 
 /* ---------- 1 回の撥弦の音: 10 × 4 div ---------- */
 export const OH = 4 * DV;
-
-/** 1-2-5 の切りのよい値に切り上げる */
-const nice = (x: number): number => {
-  const e = Math.floor(Math.log10(x)),
-    m = x / 10 ** e;
-  return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * 10 ** e;
-};
 
 export interface WavePlot {
   d: string;
@@ -28,7 +22,7 @@ export function wavePlot(y: Float32Array, fs: number, span: number): WavePlot {
   const n = Math.min(y.length, Math.round(span * fs));
   let pk = 1e-6;
   for (let i = 0; i < n; i++) pk = Math.max(pk, Math.abs(y[i]));
-  const vd = nice(pk / 2),
+  const vd = niceStep(pk / 2),
     mid = OH / 2,
     Y = (v: number) => Math.max(-4, Math.min(OH + 4, mid - (v / vd) * DV)).toFixed(1);
   let d = '';

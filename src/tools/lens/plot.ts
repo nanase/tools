@@ -5,17 +5,12 @@
 import { hexToLinear } from '@lib/gfx/color';
 import { LD, SPECTRAL } from '@lib/optics/glass';
 import { type Light, SPEC_NM, SPEC_RGB } from '@lib/optics/light';
+import { niceStep } from '@lib/plot/axis';
 import { distCurve, fieldCurve, type Spot, sphCurve } from './analysis';
 import { aimChief, fieldU, HALF_DIAG, objRay, type State, traceFwd } from './optics';
 import { BOARDS, CYLS, SKY, STRINGS, WALL } from './scene';
 
 const n1 = (x: number) => x.toFixed(1);
-/** 1・2・5 の切りのよい値に切り上げる */
-export function nice(x: number): number {
-  const e = Math.floor(Math.log10(x)),
-    m = x / 10 ** e;
-  return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * 10 ** e;
-}
 const num = (v: number) => {
   const s = Number(v.toPrecision(3)).toString();
   return s.replace(/^-/, '−');
@@ -325,12 +320,12 @@ function insetSvg(
     if (ref && l.s !== ref.s) mz = Math.max(mz, Math.min(Math.abs((l.y - ref.y) / (l.s - ref.s)), 0.2 * f));
   }
   if (!i) for (const m of t.marks) mz = Math.max(mz, Math.abs(m.v - st.zs));
-  const Lz = nice(Math.max(mz * 1.25, 4e-4 * f, 1e-3));
+  const Lz = niceStep(Math.max(mz * 1.25, 4e-4 * f, 1e-3));
   /* 縦（y）の範囲: 窓の両端での光線の広がり */
   let my = 0;
   for (const l of t.lines) for (const dz of [-Lz, Lz]) my = Math.max(my, Math.abs(l.y + l.s * dz - t.yc));
   if (i) for (const m of t.marks) my = Math.max(my, Math.abs(m.v - t.yc) * 1.3);
-  const Ly = nice(Math.max(my * 1.05, 1e-4));
+  const Ly = niceStep(Math.max(my * 1.05, 1e-4));
   const X = (z: number) => x0 + ((z - st.zs + Lz) / (2 * Lz)) * INS.w,
     Y = (y: number) => y0 + INS.h / 2 - ((y - t.yc) / Ly) * (INS.h / 2);
   const cx = x0 + INS.w / 2;
@@ -418,7 +413,7 @@ const bx = (i: number) => 4 + i * (BOX + GAP);
 export function spotSvg(sp: Spot[], Nw: number): { svg: string; label: string; scale: number } {
   let m = 1e-3;
   for (const s of sp) for (const L of s.pts) for (let i = 0; i < L.length; i++) m = Math.max(m, Math.abs(L[i]));
-  const half = nice(m * 1000 * 1.05);
+  const half = niceStep(m * 1000 * 1.05);
   const airy = 1.22 * LD * Nw;
   let g = '';
   const names = ['中心', '0.7', '隅'];
@@ -461,9 +456,9 @@ export function curveSvg(st: State): { svg: string; label: string; ranges: [numb
   let g = '';
   /* 横の範囲（切りのよい値）。0 を中央に置く */
   const mx = (v: number[]) => v.reduce((a, b) => Math.max(a, Math.abs(b)), 0);
-  const r1 = nice(Math.max(mx(sph.flat().map((p) => p[1])) * 1.1, 0.01));
-  const r2 = nice(Math.max(mx(fc.flatMap((p) => [p.t, p.s])) * 1.1, 0.01));
-  const r3 = nice(Math.max(mx(ds.map((p) => p[1])) * 1.1, 0.1));
+  const r1 = niceStep(Math.max(mx(sph.flat().map((p) => p[1])) * 1.1, 0.01));
+  const r2 = niceStep(Math.max(mx(fc.flatMap((p) => [p.t, p.s])) * 1.1, 0.01));
+  const r3 = niceStep(Math.max(mx(ds.map((p) => p[1])) * 1.1, 0.1));
   const frame = (i: number, title: string, xr: number, unit: string, note = '') => {
     const x0 = bx(i);
     let t = `<rect class="gb" x="${x0}" y="4" width="${BOX}" height="${BOX}"/>`;

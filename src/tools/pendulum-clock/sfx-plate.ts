@@ -1,5 +1,6 @@
 /** 振り子時計の音: 板の振動の型（地板・前板・裏板・底板）と、聞く位置への放射 */
 
+import { cmul } from '@lib/num/complex-pair';
 import type { Pt } from './model';
 
 export interface PlateMode {
@@ -114,7 +115,6 @@ export const SEAT = { f: 550, eta: 0.15, share: 0.5 };
 
 /* ===== 複素数の小道具 ===== */
 export type Cx = [number, number];
-export const cmul = (a: Cx, b: Cx): Cx => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]];
 /** 1 自由度の共振 1 / (ω0²(1 + jη) − ω²) */
 export const res = (w: number, w0: number, eta: number): Cx => {
   const re = w0 * w0 - w * w,

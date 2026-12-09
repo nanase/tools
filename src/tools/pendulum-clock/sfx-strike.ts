@@ -9,6 +9,7 @@
  *
  * こはぜ・止め: 鋼どうしの短い当たりの力が、レバーの軸・地板・座板を通って木の箱の板から出る
  */
+import { cadd as add, cexp, cdiv as div, cmul as mul, cscl as scl } from '@lib/num/complex-pair';
 import { type ClockEvent, GEO, type Pt, W } from './model';
 
 export interface Mode {
@@ -20,17 +21,6 @@ export interface Mode {
 
 /* ===== 複素数 ===== */
 type C = [number, number];
-const add = (a: C, b: C): C => [a[0] + b[0], a[1] + b[1]];
-const mul = (a: C, b: C): C => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]];
-const div = (a: C, b: C): C => {
-  const d = b[0] * b[0] + b[1] * b[1];
-  return [(a[0] * b[0] + a[1] * b[1]) / d, (a[1] * b[0] - a[0] * b[1]) / d];
-};
-const scl = (a: C, k: number): C => [a[0] * k, a[1] * k];
-const cexp = (a: C): C => {
-  const e = Math.exp(a[0]);
-  return [e * Math.cos(a[1]), e * Math.sin(a[1])];
-};
 const cpow = (a: C, n: number): C => {
   let r: C = [1, 0];
   for (let i = 0; i < n; i++) r = mul(r, a);

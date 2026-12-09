@@ -3,6 +3,7 @@
  * DOM に依存しないので、ページと Worker の両方から使う
  */
 import { fftArrays } from '@lib/dsp/fft';
+import { ampDb } from '@lib/num/db';
 
 export type FilterType =
   | 'lowpass'
@@ -130,7 +131,7 @@ export function analyze(p: FilterParams, N: number, curves: boolean): Summary | 
     v0 = NaN,
     v1 = NaN;
   for (let k = 0; k < H; k++) {
-    const m = Math.log10(Math.sqrt(re[k] * re[k] + im[k] * im[k])) * 20;
+    const m = ampDb(Math.sqrt(re[k] * re[k] + im[k] * im[k]));
     if (m > mx) {
       mx = m;
       mxI = k;

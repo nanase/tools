@@ -5,6 +5,7 @@
 
 import { onPick, pickAct } from '@lib/audio/gesture';
 import { autoPause } from '@lib/music/auto-pause';
+import { ampDb } from '@lib/num/db';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, setHtml as html, setText as txt } from '@lib/ui/dom';
@@ -250,10 +251,7 @@ function status(): void {
       faces = hits(IMV, i)
         .map(([f, n]) => `${FACE_NAMES[f]}${n > 1 ? ` ${n}` : ''}`)
         .join('・');
-    html(
-      '#s-pick-v',
-      `${IMV.order[i]} 回 <span>${faces}</span> ${ms(IMV.t[i])} ${minus((20 * Math.log10(a)).toFixed(1))} dB`,
-    );
+    html('#s-pick-v', `${IMV.order[i]} 回 <span>${faces}</span> ${ms(IMV.t[i])} ${minus(ampDb(a).toFixed(1))} dB`);
     pk.hidden = false;
   } else pk.hidden = true;
 }

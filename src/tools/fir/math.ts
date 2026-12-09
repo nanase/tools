@@ -1,4 +1,5 @@
 /** 動作原理と式のうち、今の値を代入した式（ブラウザで書き換える） */
+import { ampDb, powerDb } from '@lib/num/db';
 import { mqty } from '@lib/num/format';
 import { APPROX, blk, DOT, EQ, frac, MI, mi, mn, mo, PL, par, row, SLASH, sub, sup } from '../biquad/math';
 import { sig } from '../biquad/plot';
@@ -56,7 +57,7 @@ export function substHtml(s: Spec, d: Design): string {
   if (!s.auto) return h + blk(row(N, EQ, mn(d.N), '<mspace width="1em"/>', '<mtext>（指定）</mtext>'));
   if (s.method === 'window') {
     if (s.win === 'kaiser') {
-      const A = -20 * Math.log10(Math.min(p, q));
+      const A = -ampDb(Math.min(p, q));
       h += blk(
         row(
           mi('A'),
@@ -101,7 +102,7 @@ export function substHtml(s: Spec, d: Design): string {
       );
     }
   } else {
-    const est = (-10 * Math.log10(p * q) - 13) / (2.324 * dw);
+    const est = (-powerDb(p * q) - 13) / (2.324 * dw);
     h += blk(
       row(
         Nm1,

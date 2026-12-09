@@ -1,8 +1,9 @@
 /** 振り子時計の音: ゴング（渦巻きの鋼線の型と、台から裏板へ伝わる音） */
 
+import { cmul } from '@lib/num/complex-pair';
 import type { Pt } from './model';
 import { halfSine } from './sfx-grid';
-import { BACK, type Cx, cmul, farField, gradS, RHO0, res, sinS } from './sfx-plate';
+import { BACK, type Cx, farField, gradS, RHO0, res, sinS } from './sfx-plate';
 
 /* ===== ゴング ===== */
 /** 渦巻きのゴング: 直径 2.3 mm・長さ 1.4 m の鋼線を根元で台に固定。ハンマーは根元から 30 mm を打つ */

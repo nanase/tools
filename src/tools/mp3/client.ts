@@ -5,6 +5,7 @@
 
 import { onPick, pickAct } from '@lib/audio/gesture';
 import { drawOverview } from '@lib/gfx/wave-canvas';
+import { powerDbPlus } from '@lib/num/db';
 import { comma, minus } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
@@ -200,7 +201,7 @@ function dbOfDiff(r: Result, x: Float32Array): string {
     s += x[i] * x[i];
     e += d[i] * d[i];
   }
-  return minus((10 * Math.log10(e / (s + 1e-12) + 1e-12)).toFixed(1));
+  return minus(powerDbPlus(e / (s + 1e-12), 1e-12).toFixed(1));
 }
 let storyDirty = true,
   figDirty = true,

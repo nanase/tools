@@ -2,6 +2,7 @@
  * 音の計算をメインスレッドの外で行う。音源は 1 度だけ受け取るか作って持っておき、
  * 条件ごとに「同じビット数の PCM」「ADPCM」「原音との差」の音をチャンネルごとに返す。図の列は先頭のチャンネルだけ返す
  */
+import { snrDb } from '@lib/num/db';
 import { quantize, restore, sample } from '../pcm/pcm';
 import { makeSource, type SrcName, TEST_FS } from '../pcm/sources';
 import { type AdpSet, encode, type Marks, marks } from './adpcm';
@@ -79,7 +80,6 @@ function sampled(lv: number, fs: number): void {
   so = s.map((c, i) => restore(c, F, fs, xx[i].length, 'smooth'));
   sKey = k;
 }
-const snrOf = (ps: number, pe: number) => (pe > 0 ? 10 * Math.log10(ps / pe) : Number.POSITIVE_INFINITY);
 
 self.onmessage = (e: MessageEvent<Job>) => {
   const j = e.data;
@@ -135,8 +135,8 @@ self.onmessage = (e: MessageEvent<Job>) => {
     st: Float32Array.from(first.a.st),
     e: Float32Array.from(first.a.e),
     qe: Float32Array.from(first.q.e),
-    snrQ: snrOf(ps, pQ),
-    snrA: snrOf(ps, pA),
+    snrQ: snrDb(ps, pQ),
+    snrA: snrDb(ps, pA),
     marks: marks(s[0], first.a.e, fs),
   };
   (self as unknown as Worker).postMessage(

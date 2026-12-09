@@ -1,4 +1,7 @@
-/** 複素数（DOM に依存しない）。ギターとピアノの模型で使う */
+/**
+ * 複素数 {re, im}（DOM に依存しない）。ギター・ピアノの模型、IIR の設計、水晶の回路で使う。
+ * 配列の組 [re, im] は complex-pair.ts。除算は教科書の式のまま（IIR の設計だけ、桁あふれしにくい Smith の方法を別に持つ）
+ */
 
 export interface Cx {
   re: number;

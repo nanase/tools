@@ -3,6 +3,8 @@
  * 周波数応答 |H|² と、インパルス応答のエネルギー Σh²（実効値をそろえる割り算に使う）も求める
  */
 
+import { cdiv, cmul } from '@lib/num/complex-pair';
+
 export type Filtered = 'pink' | 'brown' | 'blue' | 'violet' | 'gray';
 
 /**
@@ -167,11 +169,6 @@ export function makeFilt(kind: Filtered, fs: number): Filt {
 type Cx = [number, number];
 /** e^{−jkω} */
 const ej = (w: number, k: number): Cx => [Math.cos(k * w), -Math.sin(k * w)];
-const cmul = (a: Cx, b: Cx): Cx => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]];
-const cdiv = (a: Cx, b: Cx): Cx => {
-  const m = b[0] * b[0] + b[1] * b[1];
-  return [(a[0] * b[0] + a[1] * b[1]) / m, (a[1] * b[0] - a[0] * b[1]) / m];
-};
 const abs2 = (a: Cx) => a[0] * a[0] + a[1] * a[1];
 
 function kellettH(w: number): Cx {

@@ -2,6 +2,7 @@
  * アナログからデジタルへの写像（双一次変換・インパルス不変法）、双2次の縦続（SOS）、
  * 周波数特性（振幅・位相・群遅延）と時間応答の計算
  */
+import { ampDb } from '@lib/num/db';
 import type { ZPK } from './analog';
 import { abs, add, type C, canon, cx, div, exp, mul, prodDiff, scale, sub } from './complex';
 import { evalZ, evalZd, fromRoots, roots } from './poly';
@@ -175,7 +176,7 @@ export function toSOS(d: ZPK, order: SosOrder = 'up', gain: SosGain = 'linf'): S
   secs.forEach((s, i) => {
     let mx = -Infinity;
     grid.forEach((w, m) => {
-      cum[m] += 20 * Math.log10(abs(evalZ(s.b, w)) / abs(evalZ(s.a, w)));
+      cum[m] += ampDb(abs(evalZ(s.b, w)) / abs(evalZ(s.a, w)));
       if (cum[m] > mx) mx = cum[m];
     });
     /* 段のゲイン g: ここまでの積 G·g を、linf なら 1/（単位ゲインでの最大）、最後の段は全体のゲインにする */
@@ -189,7 +190,7 @@ export function toSOS(d: ZPK, order: SosOrder = 'up', gain: SosGain = 'linf'): S
       a: s.a,
       z: s.z,
       p: s.p,
-      peak: mx + 20 * Math.log10(Math.abs(G)),
+      peak: mx + ampDb(Math.abs(G)),
     });
   });
   return res;
@@ -359,7 +360,7 @@ export function respPF(pf: PF, f: ArrayLike<number>, fs: number): Curve {
       const t = div(mul(pf.c[m], qe), mul(den, den));
       dh = add(dh, { re: t.im, im: -t.re });
     });
-    o.mag[i] = 20 * Math.log10(abs(h));
+    o.mag[i] = ampDb(abs(h));
     o.ph[i] = wrap(Math.atan2(h.im, h.re) * DEG);
     o.gd[i] = -div(dh, h).im;
   }
@@ -374,7 +375,7 @@ export function respBA(b: readonly number[], a: readonly number[], f: ArrayLike<
       B = evalZ(b, w),
       A = evalZ(a, w),
       h = div(B, A);
-    o.mag[i] = 20 * Math.log10(abs(h));
+    o.mag[i] = ampDb(abs(h));
     o.ph[i] = wrap(Math.atan2(h.im, h.re) * DEG);
     o.gd[i] = div(evalZd(b, w), B).re - div(evalZd(a, w), A).re;
   }
@@ -394,7 +395,7 @@ export function respSOS(S: readonly Section[], f: ArrayLike<number>, fs: number)
       h = mul(h, div(B, A));
       gd += div(evalZd(s.b, w), B).re - div(evalZd(s.a, w), A).re;
     }
-    o.mag[i] = 20 * Math.log10(abs(h));
+    o.mag[i] = ampDb(abs(h));
     o.ph[i] = wrap(Math.atan2(h.im, h.re) * DEG);
     o.gd[i] = gd;
   }

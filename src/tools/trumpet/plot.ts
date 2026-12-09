@@ -2,6 +2,7 @@
  * 表示窓に描く SVG の組み立て（DOM に依存しない）: 管の入力インピーダンス（対数の周波数軸、60 Hz – 2 kHz）。
  * 音の波形とスペクトラムは、ギターのページと同じもの（lib/acoustics/plot.ts）を使う
  */
+import { ampDbPlus } from '@lib/num/db';
 import { fmt } from '@lib/num/format';
 import { logGridSvg } from '@lib/plot/log-grid';
 import { DV, SW } from '@lib/ui/scope';
@@ -53,7 +54,7 @@ export function zCurve(v: readonly boolean[], slide: number, T: number): ZCurve 
 /** 縦軸: 線形（0〜120 MPa·s/m³）か dB（1 MPa·s/m³ を 0 dB、−20〜+40 dB） */
 export const zY = (z: number, db: boolean): number =>
   db
-    ? Math.max(-6, Math.min(ZH + 6, ((40 - 20 * Math.log10(z / 1e6 + 1e-9)) / 60) * ZH))
+    ? Math.max(-6, Math.min(ZH + 6, ((40 - ampDbPlus(z / 1e6, 1e-9)) / 60) * ZH))
     : Math.max(-6, ZH - (z / 1e6 / 120) * ZH);
 
 export function zPath(c: ZCurve, db: boolean): string {

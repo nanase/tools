@@ -2,6 +2,7 @@
  * PCM の計算（DOM に依存しない）: 入力のローパス → 標本化 → 量子化 → 再生。
  * 入力は F [Hz] の浮動小数の列で、1 周でつながるものとして扱う（端はくり返す）
  */
+import { powerDbPlus, snrDb } from '@lib/num/db';
 import { mod } from '@lib/num/mod';
 import { rng } from '../wavelet/signals';
 
@@ -185,7 +186,7 @@ export function quantize(s: ArrayLike<number>, bits: number, law: Law = 'lin', d
       pe += (o - v) * (o - v);
     }
   }
-  return { y, e, code, snr: pe > 0 ? 10 * Math.log10(ps / pe) : Number.POSITIVE_INFINITY };
+  return { y, e, code, snr: snrDb(ps, pe) };
 }
 
 /** 再生（標本から F の列へ）。stair は階段のまま、smooth は窓付き sinc で補間する。fs ≥ F は間引くだけ */
@@ -339,6 +340,6 @@ export function specAt(x: ArrayLike<number>, c: number, M: number): Float64Array
   }
   fft(re, im);
   const out = new Float64Array(M / 2 + 1);
-  for (let k = 0; k <= M / 2; k++) out[k] = 10 * Math.log10(((re[k] * re[k] + im[k] * im[k]) * 4) / (sw * sw) + 1e-16);
+  for (let k = 0; k <= M / 2; k++) out[k] = powerDbPlus(((re[k] * re[k] + im[k] * im[k]) * 4) / (sw * sw), 1e-16);
   return out;
 }

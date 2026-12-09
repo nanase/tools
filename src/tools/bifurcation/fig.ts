@@ -3,6 +3,7 @@
  * 隣り合う図は軸を 1 本ずつ共有するので、上下の余白（クモの巣図と分岐図）と左右の余白（クモの巣図と時系列）をそろえる
  */
 import { fitContext, pixelRatio } from '@lib/gfx/canvas';
+import { roundStep } from '@lib/plot/axis';
 import { cssVars } from '@lib/ui/theme';
 import { Density } from './density';
 import { lyapunov, type MapDef, Walker, winX } from './map';
@@ -76,12 +77,6 @@ export interface Frame {
   X(v: number): number;
   Y(v: number): number;
 }
-const niceStep = (span: number, n: number): number => {
-  const raw = span / n,
-    e = Math.floor(Math.log10(raw)),
-    m = raw / 10 ** e;
-  return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * 10 ** e;
-};
 const digits = (s: number): number => Math.max(0, -Math.floor(Math.log10(s) + 1e-9));
 /** 負の符号を − に。丸めで出る −0 は 0 にする */
 const minus = (s: string): string => (/^-0(\.0*)?$/.test(s) ? s.slice(1) : s.replace(/^-/, '−'));
@@ -112,8 +107,8 @@ function frame(
   c.lineWidth = 1;
   c.font = MONO;
   c.fillStyle = col.sink;
-  const sx = niceStep(ax.x1 - ax.x0, Math.max(2, Math.round(pw / 80))),
-    sy = niceStep(ax.y1 - ax.y0, Math.max(2, Math.round(ph / 40)));
+  const sx = roundStep((ax.x1 - ax.x0) / Math.max(2, Math.round(pw / 80))),
+    sy = roundStep((ax.y1 - ax.y0) / Math.max(2, Math.round(ph / 40)));
   c.strokeStyle = col.grid;
   c.beginPath();
   c.textAlign = 'center';

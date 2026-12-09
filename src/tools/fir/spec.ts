@@ -3,6 +3,8 @@
  * 周波数は、関数の名前に Hz とあるもの以外は fs で割った値（0 … 0.5）で扱う
  */
 
+import { ampDb } from '@lib/num/db';
+
 export type Resp = 'lowpass' | 'highpass' | 'bandpass' | 'bandstop';
 
 /** 2 つのカットオフ周波数を使う種類 */
@@ -16,7 +18,7 @@ export const dpOf = (ap: number): number => {
   return (g - 1) / (g + 1);
 };
 /** δp からリップル Ap [dB]（ピーク間） */
-export const apOf = (dp: number): number => 20 * Math.log10((1 + dp) / (1 - dp));
+export const apOf = (dp: number): number => ampDb((1 + dp) / (1 - dp));
 /** 阻止域の減衰 As [dB] から δs */
 export const dsOf = (as: number): number => 10 ** (-as / 20);
 

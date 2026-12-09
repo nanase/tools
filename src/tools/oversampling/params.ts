@@ -1,5 +1,6 @@
 /** オーバーサンプリングのページの入力の定義 */
 import { linList } from '@lib/num/eseries';
+import { roundSig3 } from '@lib/num/round';
 import { signedSig3 as dB, type ParamDef, sigText as sig } from '@lib/ui/param-def';
 import type { WaveId } from './dsp';
 
@@ -7,15 +8,10 @@ export type PKey = 'f' | 'swd' | 'vol';
 
 export const F_MIN = 50,
   F_MAX = 20000;
-/** 有効数字 3 桁に丸める */
-const nice3 = (v: number): number => {
-  const p = 10 ** (Math.floor(Math.log10(v)) - 2);
-  return Math.round(Math.round(v / p) * p);
-};
 /** 約 1 % 刻みの対数の並びに、有効数字 2 桁のきりのよい値と 440・1760 を足す */
 function fList(): number[] {
   const a: number[] = [440, 1760];
-  for (let i = 0; i <= 600; i++) a.push(nice3(F_MIN * (F_MAX / F_MIN) ** (i / 600)));
+  for (let i = 0; i <= 600; i++) a.push(roundSig3(F_MIN * (F_MAX / F_MIN) ** (i / 600)));
   for (let p = 10; p <= F_MAX; p *= 10) for (let m = 10; m < 100; m++) a.push((m * p) / 10);
   return [...new Set(a)].filter((v) => v >= F_MIN && v <= F_MAX).sort((x, y) => x - y);
 }

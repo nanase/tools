@@ -5,7 +5,7 @@
  * 乱数のモードで表す。駒の位置での力 → 速度（アドミタンス）と、1 m 先の音圧を返す
  */
 import { AIR } from '@lib/acoustics/air';
-import { add, type Cx, cabs, cx, div, mul, scl, sub } from '@lib/acoustics/complex';
+import { add, type Cx, cabs, cx, div, mul, scl, sub } from '@lib/num/complex';
 import { gaussEps12, mulberry32 } from '@lib/num/rng';
 
 /** 表板の木材: 密度 [kg/m³]、木目方向と直交方向のヤング率 [Pa] */

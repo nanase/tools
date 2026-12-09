@@ -4,6 +4,8 @@
  */
 import { linearToSrgb, srgbToLinear } from '@lib/gfx/color';
 
+import { powerDb } from '@lib/num/db';
+
 export type Px = Uint8ClampedArray<ArrayBuffer>;
 
 export interface Img {
@@ -398,7 +400,7 @@ export function psnrOf(a: Uint8ClampedArray, b: Uint8ClampedArray): number {
       e += v * v;
       n++;
     }
-  return e === 0 ? Infinity : 10 * Math.log10((255 * 255 * n) / e);
+  return e === 0 ? Infinity : powerDb((255 * 255 * n) / e);
 }
 
 /** PSNR を計算する範囲（中央）の上限 */

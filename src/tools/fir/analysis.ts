@@ -2,7 +2,9 @@
  * 設計した係数の解析（DOM に依存しない）: 周波数特性（振幅・位相・群遅延）、仕様に対する実際の値、
  * 同じ仕様の IIR フィルタの次数、零点
  */
+
 import { fftArrays } from '@lib/dsp/fft';
+import { ampDb } from '@lib/num/db';
 import { type Band, type Resp, twoEdges } from './spec';
 
 /* ---------- 周波数特性 ---------- */
@@ -186,8 +188,8 @@ export function measure(h: Float64Array, fr: Freq, bands: readonly Band[], dp: n
     passMax: pMax,
     passMin: pMin,
     stopMax: sMax,
-    ripple: 20 * Math.log10(pMax / pMin),
-    atten: -20 * Math.log10(sMax),
+    ripple: ampDb(pMax / pMin),
+    atten: -ampDb(sMax),
     dp: dpA,
     ds: sMax,
     trans,

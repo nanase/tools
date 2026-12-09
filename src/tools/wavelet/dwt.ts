@@ -3,6 +3,8 @@
  * 端は周期的につなぐ。1 段で近似 a（低域）と詳細 d（高域）に半分ずつ分け、a をまた分ける（Mallat の算法）
  */
 
+import { powerDb } from '@lib/num/db';
+
 export type Wav = 'haar' | 'db2' | 'db3' | 'db4';
 /**
  * [値, 表示, 消える積率の数, 低域の係数 h]。係数は PyWavelets の再構成の低域（rec_lo）と同じ並び。
@@ -225,5 +227,5 @@ export function snr(x: ArrayLike<number>, y: ArrayLike<number>): number {
     s += x[i] * x[i];
     e += (x[i] - y[i]) ** 2;
   }
-  return 10 * Math.log10(s / Math.max(e, 1e-300));
+  return powerDb(s / Math.max(e, 1e-300));
 }

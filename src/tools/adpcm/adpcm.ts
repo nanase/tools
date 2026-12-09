@@ -4,6 +4,8 @@
  * 2・3・5 bit の間隔の増減は Flash（SWF）の ADPCM の表と同じ
  */
 
+import { snrDb } from '@lib/num/db';
+
 /** 段階の間隔の表（IMA。16 ビットの値） */
 export const STEP = [
   7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 19, 21, 23, 25, 28, 31, 34, 37, 41, 45, 50, 55, 60, 66, 73, 80, 88, 97, 107, 118,
@@ -104,7 +106,7 @@ export function encode(x: ArrayLike<number>, o: AdpSet): Adp {
     pe += e[i] * e[i];
     if (o.adapt) idx = clipIdx(idx + tab[c & (sgn - 1)]);
   }
-  return { y, p, st, code, e, snr: pe > 0 ? 10 * Math.log10(ps / pe) : Number.POSITIVE_INFINITY };
+  return { y, p, st, code, e, snr: snrDb(ps, pe) };
 }
 
 /** 記録したビットだけから戻す */

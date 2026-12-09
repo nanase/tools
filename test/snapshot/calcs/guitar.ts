@@ -7,7 +7,6 @@
  */
 
 import { AIR, etaAir } from '../../../src/lib/acoustics/air';
-import { C, cabs } from '../../../src/lib/acoustics/complex';
 import {
   admittance,
   BODY_TYPES,
@@ -59,6 +58,7 @@ import {
 import { panGains } from '../../../src/lib/acoustics/pan';
 import type { FilePart } from '../../../src/lib/music/midi-file';
 import { noteHz, noteName } from '../../../src/lib/music/note';
+import { C, cabs } from '../../../src/lib/num/complex';
 import { mulberry32 as rng } from '../../../src/lib/num/rng';
 import {
   CHORD_CODES,

@@ -7,6 +7,7 @@
 import { onPick, pickAct } from '@lib/audio/gesture';
 import { fft, plan } from '@lib/dsp/fft';
 import { perfNow } from '@lib/num/clock';
+import { roundSig3 } from '@lib/num/round';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { asleep } from '@lib/ui/device';
@@ -17,7 +18,7 @@ import { SmpAudio } from './audio';
 import { drawSpec, drawWave, hz, readCols, specGeom, specTop } from './fig';
 import { hasMusic, MUSIC_DUR, musicSpec, SPEC_N, setMusic } from './music';
 import type { MusicOut } from './music-worker';
-import { FS_MAX, FS_MIN, fsMarks, nice3, PARAMS, type PKey } from './params';
+import { FS_MAX, FS_MIN, fsMarks, PARAMS, type PKey } from './params';
 import { autoFs, CYC, hasF, isMusic, judge, type Sig, type SrcId, SWD, swF } from './signal';
 import type { Hear } from './stream';
 
@@ -220,7 +221,7 @@ function fsAt(clientX: number): number {
     f = ((clientX - r.left - x0) / (x1 - x0)) * F,
     /* 入力の周波数とその 2 倍の近く（6 px 以内）では、その値に合わせる */
     near = fsMarks.find((m) => Math.abs(m - f) < (6 * F) / (x1 - x0));
-  return Math.max(FS_MIN, Math.min(FS_MAX, near ?? nice3(Math.max(1, f))));
+  return Math.max(FS_MIN, Math.min(FS_MAX, near ?? roundSig3(Math.max(1, f))));
 }
 cvS.addEventListener('pointerdown', (e) => {
   if (e.button !== 0) return;

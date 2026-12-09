@@ -7,7 +7,6 @@
  */
 
 import { createHash } from 'node:crypto';
-import { C } from '../../../src/lib/acoustics/complex';
 import { coupled, csqrt, cvec, project } from '../../../src/lib/acoustics/eig';
 import { boardDesc, keyPan, minPhaseFir, P_REF } from '../../../src/lib/acoustics/piano/engine';
 import { type HammerSpec, type StruckString, strike, strikeWeights } from '../../../src/lib/acoustics/piano/hammer';
@@ -62,6 +61,7 @@ import {
 import type { FilePart } from '../../../src/lib/music/midi-file';
 import { isBlack, noteName } from '../../../src/lib/music/note';
 import { CC, OFF, ON, type Smf } from '../../../src/lib/music/smf';
+import { C } from '../../../src/lib/num/complex';
 import { fileSong, HI, LO } from '../../../src/tools/piano/file';
 import { levelOf, pedalSpans, ROLL_S, type RollNote, rollWindow } from '../../../src/tools/piano/kbview';
 import {

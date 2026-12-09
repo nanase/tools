@@ -2,6 +2,7 @@
 
 import { MUSIC } from '@lib/audio/sample-music';
 import { linList } from '@lib/num/eseries';
+import { roundSig3 } from '@lib/num/round';
 import { signedSig3 as dB, type ParamDef, sigText as sig } from '@lib/ui/param-def';
 import type { SrcId } from './signal';
 
@@ -9,14 +10,9 @@ type Opt = readonly (readonly [string, string] | readonly [string, string, strin
 
 export type PKey = 'f' | 'fs' | 'vol';
 
-/** 有効数字 3 桁に丸める（1 kHz 未満は 1 Hz、10 kHz 未満は 10 Hz、それ以上は 100 Hz の刻み） */
-export const nice3 = (v: number): number => {
-  const p = 10 ** (Math.floor(Math.log10(v)) - 2);
-  return Math.round(Math.round(v / p) * p);
-};
 /** lo〜hi を対数で n 等分し、3 桁のきりのよい値に丸める */
 function logList(lo: number, hi: number, n: number, extra: number[] = []): number[] {
-  const a = Array.from({ length: n + 1 }, (_, i) => nice3(lo * (hi / lo) ** (i / n)));
+  const a = Array.from({ length: n + 1 }, (_, i) => roundSig3(lo * (hi / lo) ** (i / n)));
   return [...new Set([...a, ...extra])].filter((v) => v >= lo && v <= hi).sort((x, y) => x - y);
 }
 export const FS_MIN = 300,

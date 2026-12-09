@@ -2,6 +2,7 @@
  * 条件から探す（DOM に依存しない）: 基板に取れる大きさ・配線の最小の幅と間隔・帯域・抵抗の範囲を満たし、
  * 同じ電圧で駆動したときの磁界が強いコイルを、形・巻数・配線の幅を変えて探す。外径は取れる大きさいっぱいにする
  */
+import { powerDb } from '@lib/num/db';
 import { C0, calc, fRes, nearE24, nMax, SHAPES, type Shape } from './coil';
 import { type Conn, eqR, layerDist, loopL, loopM, type Stack, type Stacked, stacked } from './layers';
 import { MMS } from './params';
@@ -53,7 +54,7 @@ export function qMax(band: number): number {
   return Math.min(q(1 + band / 100), q(1 - band / 100));
 }
 /** 共振の Q で、中心から比 a の周波数での落ち込み [dB] */
-export const dropDb = (q: number, a: number): number => -10 * Math.log10(1 + (q * (a - 1 / a)) ** 2);
+export const dropDb = (q: number, a: number): number => -powerDb(1 + (q * (a - 1 / a)) ** 2);
 
 /** 形の外接する大きさ（外径に対する比）。六角形は角が外径より外へ出る */
 export const extentOf = (sh: Shape): number => (sh.k === 6 ? 1 / Math.cos(Math.PI / 6) : 1);

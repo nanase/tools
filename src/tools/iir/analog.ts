@@ -3,6 +3,7 @@
  * 原型は「基準の端」を Ω = 1 rad/s に置く:
  * バターワース・ベッセルは減衰 A [dB] の点、チェビシェフ I・楕円は通過域端、チェビシェフ II は阻止域端
  */
+import { ampDb, powerDb } from '@lib/num/db';
 import { abs, add, type C, canon, conj, cx, div, inv, mul, neg, prodDiff, scale, sqrt, sub } from './complex';
 import { asneR, cde, cdeR, comp, ellipdeg, ellipK, ellipKp } from './elliptic';
 import { roots } from './poly';
@@ -19,7 +20,7 @@ export type Resp = 'lp' | 'hp' | 'bp' | 'bs';
 /** 減衰 A [dB] に対する ε = √(10^{A/10} − 1) */
 export const epsOf = (A: number): number => Math.sqrt(10 ** (A / 10) - 1);
 /** 半分の電力（−3.0103 dB） */
-export const A3 = 10 * Math.log10(2);
+export const A3 = powerDb(2);
 /** 次数の上限（原型の LPF） */
 export const NMAX = 20;
 
@@ -113,7 +114,7 @@ export function besselPoly(N: number): number[] {
 /** Ω での減衰 [dB]（0 dB からの量） */
 export function attenAt(f: ZPK, w: number): number {
   const s = cx(0, w);
-  return -20 * Math.log10((Math.abs(f.k) * abs(prodDiff(s, f.z))) / abs(prodDiff(s, f.p)));
+  return -ampDb((Math.abs(f.k) * abs(prodDiff(s, f.z))) / abs(prodDiff(s, f.p)));
 }
 
 /** 根を 1/w 倍の周波数へ（Ω = w の点を Ω = 1 に移す） */

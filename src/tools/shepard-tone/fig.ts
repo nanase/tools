@@ -2,7 +2,9 @@
  * 無限音階のページの図: スペクトログラム・音域ごとの音量・音名の環。
  * スペクトログラムの履歴は固定の大きさで持ち、図の幅に縮めて描く（トグルで幅が変わっても履歴は崩れない）
  */
+
 import { COL, surface } from '@lib/gfx/wave-canvas';
+import { ampDb } from '@lib/num/db';
 import { envAt, hzOf, N_OCT, noteOf, octOf, type Shepard, type Voice } from './shepard';
 
 type Ctx = CanvasRenderingContext2D;
@@ -71,7 +73,7 @@ export class ShepardSpec {
       shown = m.stepped ? Math.round(pos) : pos;
     for (const p of m.voices(shown)) {
       if (p.x < 0 || p.x > N_OCT) continue;
-      const v = (20 * Math.log10(p.a * g) + PREVIEW_DB - DB_FLOOR) / DB_RANGE;
+      const v = (ampDb(p.a * g) + PREVIEW_DB - DB_FLOOR) / DB_RANGE;
       if (v <= 0) continue;
       const yc = yOf(p.x, HIST_H),
         /* 低い音ほど分析の幅が広く、線が太く見える */
