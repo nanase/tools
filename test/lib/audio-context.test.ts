@@ -185,6 +185,34 @@ describe('ワークレットを読み込んで鳴らし始める', () => {
     expect(build).toHaveBeenCalledTimes(1);
   });
 
+  it('AudioContext を作れなければ、拒否せず false（数の上限など）', async () => {
+    let n = 0;
+    const make = vi.fn(() => {
+        if (n++ === 0) throw new Error('limit');
+        return makeContext();
+      }),
+      h = host({ make });
+    await expect(h.ready()).resolves.toBe(false);
+    expect(h.ac).toBeNull();
+    expect(log).toEqual([]);
+    /* 作れなかったことは覚えない。次に頼まれたときに作り直す */
+    await expect(h.ready()).resolves.toBe(true);
+    expect(make).toHaveBeenCalledTimes(2);
+  });
+
+  it('load も、AudioContext を作れなければ拒否せず false', async () => {
+    vi.stubGlobal(
+      'AudioContext',
+      class {
+        constructor() {
+          throw new Error('limit');
+        }
+      },
+    );
+    await expect(host().load()).resolves.toBe(false);
+    await expect(host().ready()).resolves.toBe(false);
+  });
+
   it('build が false を返すか投げたら、読み込めなかったものとする', async () => {
     expect(await host({ build: () => false }).ready()).toBe(false);
     expect(

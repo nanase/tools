@@ -57,14 +57,14 @@ export class WorkletHost {
 
   constructor(private readonly o: WorkletHostOptions) {}
 
-  /** AudioContext を作り（まだ無ければ）、ワークレットを読み込む。resume はしない。読み込めなければ false */
+  /** AudioContext を作り（まだ無ければ）、ワークレットを読み込む。resume はしない。作れない・読み込めないときは false */
   load(): Promise<boolean> {
     const ac = this.open();
     if (!ac) return Promise.resolve(false);
     return this.fetchModule(ac);
   }
 
-  /** 使える状態にする（押した操作の中で呼ぶ）。鳴らせなければ false */
+  /** 使える状態にする（押した操作の中で呼ぶ）。AudioContext を作れないときも含め、鳴らせなければ false（拒否しない） */
   async ready(): Promise<boolean> {
     const ac = this.open();
     if (!ac) return false;
@@ -81,8 +81,15 @@ export class WorkletHost {
     return ac.state === 'running';
   }
 
+  /** AudioContext を作る（まだ無ければ）。作れなければ null（数の上限など）。作れなかったことは覚えない */
   private open(): AudioContext | null {
-    this.ac ??= (this.o.make ?? makeContext)();
+    if (!this.ac) {
+      try {
+        this.ac = (this.o.make ?? makeContext)();
+      } catch {
+        return null;
+      }
+    }
     return this.ac;
   }
 
