@@ -3,7 +3,9 @@
  * 地面と山（鉛直の崖）での反射は鏡像で、気温の勾配で音が上へ曲がる影の領域（Fleagle 1949）は届く範囲の判定で扱う。
  * 崖の面は聞き手の側を向く。崖の向こうの放電路の音は、崖の上端を越えて回り込む分だけ弱める（Maekawa 1968 の近似）
  */
+
 import { AIR0, type Air, soundSpeed } from '@lib/audio/air';
+import { powerDb } from '@lib/num/db';
 import type { Branch } from './channel';
 import { airDensity, ETA0, lineAmp, nDuration, nDuration0, nPeak, P0, STRETCH0, type Stretch } from './shock';
 
@@ -85,7 +87,7 @@ export function barrierDb(
   const e = zc < 0 ? -H : H,
     delta = Math.hypot(xm - x, yc - y, e - z) + Math.hypot(ox - xm, yc, oz - e) - Math.hypot(ox - x, y, oz - z),
     N = (2 * delta * nPeak(T)) / c;
-  return Math.min(BARRIER_MAX, 10 * Math.log10(3 + 20 * N));
+  return Math.min(BARRIER_MAX, powerDb(3 + 20 * N));
 }
 
 /**

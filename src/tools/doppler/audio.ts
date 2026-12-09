@@ -2,6 +2,7 @@
  * ドップラー効果の音を Web Audio API で鳴らす: AudioWorklet（worklet.ts、聞き手の位置の音圧 [Pa]）→ 音量 → 制限器 → 出力。
  * AudioContext は再生を押した操作の中で作る（自動再生の制限）。止めたら AudioContext も止めて CPU を休ませる
  */
+import { ampDb } from '@lib/num/db';
 import type { PropSet } from './prop';
 import { paOf, type SourceId, sourceOf } from './sources';
 import type { DopMsg, PosMsg } from './worklet';
@@ -19,7 +20,7 @@ const REF_10M = 0.25;
 /** 音源から 10 m の音圧の実効値 [Pa] */
 const pa10 = (src: SourceId): number => {
   const s = sourceOf(src);
-  return paOf(s.db + 20 * Math.log10(s.r0 / 10));
+  return paOf(s.db + ampDb(s.r0 / 10));
 };
 
 export class DopplerAudio {

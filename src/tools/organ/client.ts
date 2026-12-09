@@ -16,7 +16,7 @@ import { noteName } from '@lib/music/note';
 import { movePlayStore, outVol, type PlayKey, TEMPO } from '@lib/music/play-params';
 import { type Line, Transport, tableLine } from '@lib/music/transport';
 import { perfNow } from '@lib/num/clock';
-import { toDb } from '@lib/num/db';
+import { ampDb, toDb } from '@lib/num/db';
 import { fmt, fmtR, minus, plain, ro } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
@@ -609,7 +609,7 @@ function roomView(): void {
   html('#r-t', off ? '—' : ro(a.t60, 's', 3));
   html('#r-th', off ? '—' : ro(a.t60Hi, 's', 3));
   html('#r-rc', off ? '—' : ro(a.rc, 'm', 3));
-  html('#r-dr', off ? '—' : `${minus((20 * Math.log10(V.dist / a.rc)).toFixed(1))}<span class="u">dB</span>`);
+  html('#r-dr', off ? '—' : `${minus(ampDb(V.dist / a.rc).toFixed(1))}<span class="u">dB</span>`);
   audio.setRoom(reverbSpec(r, V.dist));
 }
 
@@ -664,7 +664,7 @@ function results(): void {
     h += mrow('先の開き <i>y</i><sub>0</sub>', ro(rd.y0, 'm', 3), `流れの幅 ${(rd.w * 1000).toFixed(1)} mm、Q ${rd.Q}`);
   }
   h += mrow('立ち上がり', ro(t.rise, 's', 3), '定常の −3 dB まで', true);
-  h += mrow('音圧（1 m 先）', ro(t.rms, 'Pa', 3), `${(20 * Math.log10(t.rms / 2e-5)).toFixed(1)} dB SPL`);
+  h += mrow('音圧（1 m 先）', ro(t.rms, 'Pa', 3), `${(ampDb(t.rms / 2e-5)).toFixed(1)} dB SPL`);
   h += mrow(
     '調律のずれ',
     `${plain(1200 * Math.log2(t.fMeas / t.f), 2, true)}<span class="u">セント</span>`,

@@ -2,6 +2,7 @@
  * 表示窓に描く SVG の組み立て（DOM に依存しない）: 胴の応答（対数の周波数軸）。
  * 音の波形とスペクトラムは、ギターのページと同じもの（lib/acoustics/plot.ts）を使う
  */
+import { ampDbPlus } from '@lib/num/db';
 import { fmt, minus } from '@lib/num/format';
 import { logGridSvg } from '@lib/plot/log-grid';
 import { DV, SW } from '@lib/ui/scope';
@@ -50,8 +51,8 @@ export function bodyPlot(b: Body, fs: readonly number[]): BodyPlot {
       r0 = radiation(b, f, 0),
       r1 = radiation(b, f, 1),
       pa = Math.sqrt((r0.re ** 2 + r0.im ** 2 + r1.re ** 2 + r1.im ** 2) / 2);
-    y += `${i ? 'L' : 'M'}${x.toFixed(1)} ${yDb(20 * Math.log10(Math.hypot(ya.re, ya.im) + 1e-12), Y1_TOP).toFixed(1)}`;
-    p += `${i ? 'L' : 'M'}${x.toFixed(1)} ${yDb(20 * Math.log10(pa + 1e-12), Y2_TOP).toFixed(1)}`;
+    y += `${i ? 'L' : 'M'}${x.toFixed(1)} ${yDb(ampDbPlus(Math.hypot(ya.re, ya.im), 1e-12), Y1_TOP).toFixed(1)}`;
+    p += `${i ? 'L' : 'M'}${x.toFixed(1)} ${yDb(ampDbPlus(pa, 1e-12), Y2_TOP).toFixed(1)}`;
   }
   let marks = '',
     /* 名前が重ならないように、前の名前から 24 px 以上離す（右へずらす） */

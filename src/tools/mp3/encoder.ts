@@ -2,6 +2,7 @@
  * MP3（MPEG-1 Layer III・44.1 kHz・固定ビットレート）のエンコーダ（DOM に依存しない）。
  * 図のために、帯域ごとのビットとビットリザーバの様子、1 グラニュールの途中経過を返す
  */
+import { powerDb } from '@lib/num/db';
 import { lowpass, mdctGranule, polyphase, type Subbands } from './filterbank';
 import { BitWriter, type HuffInfo, huffInfo, lineBits, MAX_IX, writeHuffman } from './huffman';
 import { analyze, type PsyOut, type PsyPrev, psyTable } from './psy';
@@ -276,7 +277,7 @@ function quantizeLoop(xr: Float64Array, xmin: Float64Array, bands: Bands, type: 
       dist[b] = q;
       if (q > 1) {
         over++;
-        sum += 10 * Math.log10(q);
+        sum += powerDb(q);
       }
       if (q > mxD) mxD = q;
     }

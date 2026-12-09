@@ -3,7 +3,10 @@
  * 重い部分（放電路の点・波形）は裏の canvas に一度だけ描き、光らせている間は波面・届いている所・再生の線だけを重ねる。
  * 計算が届く前は、放電路の形（灰）・地面・家・聞き手と、波形の枠と目盛りだけを描く
  */
+
 import { fitContext, pixelRatio } from '@lib/gfx/canvas';
+import { powerDb } from '@lib/num/db';
+import { roundStep } from '@lib/plot/axis';
 import { cssVars } from '@lib/ui/theme';
 import type { Branch } from './channel';
 import type { Reply } from './worker';
@@ -419,7 +422,7 @@ export function drawSection(cv: HTMLCanvasElement, s: Section, lv: Live, key: st
   /* 距離の目盛り（地面の中。左も落雷点からの距離） */
   g.font = `10px ${p.mono}`;
   g.fillStyle = p.ink3;
-  const stp = niceStep(v.x1 - v.x0);
+  const stp = roundStep((v.x1 - v.x0) / 6);
   for (let x = Math.ceil(v.x0 / stp) * stp; x <= v.x1 && v.sx(x) < w - 36; x += stp)
     if (v.sx(x) > 6) g.fillText(`${Math.abs(x) / 1000}`, v.sx(x) - 3, h - 5);
   g.fillText('km', w - 22, h - 5);
@@ -536,12 +539,6 @@ function person(g: CanvasRenderingContext2D, x: number, gy: number, k: number, c
   g.stroke();
   g.lineCap = 'butt';
 }
-const niceStep = (span: number): number => {
-  const raw = span / 6,
-    e = 10 ** Math.floor(Math.log10(raw)),
-    m = raw / e;
-  return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * e;
-};
 export const fmtKm = (m: number): string =>
   m < 1000 ? (m / 1000).toFixed(2) : m < 10000 ? (m / 1000).toFixed(1) : (m / 1000).toFixed(0);
 
@@ -748,7 +745,7 @@ export function drawSpectrum(cv: HTMLCanvasElement, h: number, r: Reply | null, 
     }
     if (!c) continue;
     const x = fx(f),
-      y = fy(10 * Math.log10(s / c));
+      y = fy(powerDb(s / c));
     if (first) g.moveTo(x, y);
     else g.lineTo(x, y);
     first = false;

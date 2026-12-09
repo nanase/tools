@@ -14,6 +14,7 @@ import { MidiFileBox, NO_PART } from '@lib/music/midi-file-box';
 import { noteHz as mtof } from '@lib/music/note';
 import { movePlayStore, outVol, type PlayKey, TEMPO } from '@lib/music/play-params';
 import { type Line, Transport, tableLine } from '@lib/music/transport';
+import { ampDb } from '@lib/num/db';
 import { fmt, fmtR, minus, plain, ro } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
@@ -448,7 +449,7 @@ function roomView(): void {
   html('#r-t', off ? '—' : ro(a.t60, 's', 3));
   html('#r-th', off ? '—' : ro(a.t60Hi, 's', 3));
   html('#r-rc', off ? '—' : ro(a.rc, 'm', 3));
-  html('#r-dr', off ? '—' : `${minus((20 * Math.log10(dist / a.rc)).toFixed(1))}<span class="u">dB</span>`);
+  html('#r-dr', off ? '—' : `${minus(ampDb(dist / a.rc).toFixed(1))}<span class="u">dB</span>`);
   audio.setRoom(reverbSpec(r, dist));
 }
 
@@ -772,7 +773,7 @@ function results(f: Frame | null, c: Cycle | null, sounding: boolean, m: number)
     for (const x of c.u) u += x / c.u.length;
   }
   html('#o-pa', sounding ? ro((pmax - pmin) / 2, 'Pa', 3) : '—');
-  html('#o-spl', sounding && f ? `${(20 * Math.log10(f.rms / 2e-5)).toFixed(1)}<span class="u">dB</span>` : '—');
+  html('#o-spl', sounding && f ? `${(ampDb(f.rms / 2e-5)).toFixed(1)}<span class="u">dB</span>` : '—');
   html('#o-h', sounding ? mm(hmax) : '—');
   html('#o-u', sounding ? ro(u * 1000, 'L/s', 3) : '—');
   html('#o-v', vName(curV) + (slideOf(curV) > 0 ? `（抜差し +${(slideOf(curV) * 1000).toFixed(0)} mm）` : ''));

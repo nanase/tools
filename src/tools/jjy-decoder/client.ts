@@ -5,6 +5,7 @@
 
 import { drawFan } from '@lib/cards/shared/jjy-fan';
 import { epochNow, perfNow } from '@lib/num/clock';
+import { ampDb } from '@lib/num/db';
 import { fmt, fmtR, minus, ro } from '@lib/num/format';
 import { addTip, initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
@@ -802,10 +803,7 @@ function renderStats(v: View): void {
     '#r-lvl',
     q && Number.isFinite(q.lvl) && q.lvl > -120 ? `${minus(q.lvl.toFixed(1))}<span class="u">dBFS</span>` : '—',
   );
-  html(
-    '#r-hl',
-    q && q.hi > 0 && q.lo > 0 && sig ? `${(20 * Math.log10(q.hi / q.lo)).toFixed(1)}<span class="u">dB</span>` : '—',
-  );
+  html('#r-hl', q && q.hi > 0 && q.lo > 0 && sig ? `${(ampDb(q.hi / q.lo)).toFixed(1)}<span class="u">dB</span>` : '—');
   html('#r-ok', q && Number.isFinite(q.ok) && q.n ? `${q.ok}<span class="u">/ ${q.n}</span>` : '—');
   html(
     '#r-jit',

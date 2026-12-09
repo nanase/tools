@@ -6,8 +6,10 @@
  * 帯域ごとの列は、和が 1 になる周波数の重みで分けて足す（帯域がすべて同じなら、元のインパルス列そのもの）。
  * 解析: Schroeder の逆向き積分で減衰曲線を出し、EDT・T20・T30・C80・D50 を求める（ISO 3382-1 の定義）
  */
+
 import { Reverb } from '@lib/audio/reverb';
 import { fft, ifft, plan } from '@lib/dsp/fft';
+import { powerDb, powerDbFloor } from '@lib/num/db';
 import { gaussEps300, mulberry32 } from '@lib/num/rng';
 import { type Images, images } from './image';
 import { acoustics, BANDS, C0, dist, NB, type Room } from './room';
@@ -280,7 +282,7 @@ export function edc(h: ArrayLike<number>): Float64Array {
     e[i] = s;
   }
   const e0 = e[0] || 1;
-  for (let i = 0; i < n; i++) e[i] = 10 * Math.log10(Math.max(e[i] / e0, 1e-30));
+  for (let i = 0; i < n; i++) e[i] = powerDbFloor(e[i] / e0, 1e-30);
   return e;
 }
 
@@ -347,7 +349,7 @@ export function params(h: ArrayLike<number>, fs: number, t0: number): Params {
     const all = energy(x, k0, x.length),
       e50 = energy(x, k0, k50),
       e80 = energy(x, k0, k80);
-    out.c80.push(10 * Math.log10(e80 / Math.max(all - e80, 1e-30)));
+    out.c80.push(powerDb(e80 / Math.max(all - e80, 1e-30)));
     out.d50.push(e50 / Math.max(all, 1e-30));
   }
   return out;

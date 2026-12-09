@@ -2,6 +2,7 @@
  * 音の計算をメインスレッドの外で行う。音源は 1 度だけ受け取るか作って持っておき、
  * 条件ごとに「標本化だけ」「量子化だけ」「両方」の音をチャンネルごとに返す。図の列は先頭のチャンネルだけ返す
  */
+import { snrDb } from '@lib/num/db';
 import { type PcmSet, quantize, restore, sample } from './pcm';
 import { makeSource, type SrcName, TEST_FS } from './sources';
 
@@ -118,7 +119,7 @@ self.onmessage = (e: MessageEvent<Job>) => {
     bo,
     ss: Float32Array.from(ss[0]),
     qe,
-    snrQ: pe > 0 ? 10 * Math.log10(ps / pe) : Number.POSITIVE_INFINITY,
+    snrQ: snrDb(ps, pe),
   };
   (self as unknown as Worker).postMessage(
     out,

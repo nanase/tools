@@ -2,20 +2,11 @@
  * 入力インピーダンス（DOM に依存しない）。平面波の伝達行列で、細かい円筒の階段として計算する。
  * 損失は Keefe（1984）の太い管の近似、開口は非フランジ円管の反射（Silva ら 2009 の近似式）
  */
+import { cadd, cdiv, cexp, cmul } from '@lib/num/complex-pair';
 import { type Air, type Profile, radiusAt } from './bore';
 
 /** 複素数 [re, im] */
 type C = [number, number];
-const cmul = (a: C, b: C): C => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]];
-const cdiv = (a: C, b: C): C => {
-  const d = b[0] * b[0] + b[1] * b[1];
-  return [(a[0] * b[0] + a[1] * b[1]) / d, (a[1] * b[0] - a[0] * b[1]) / d];
-};
-const cadd = (a: C, b: C): C => [a[0] + b[0], a[1] + b[1]];
-const cexp = (a: C): C => {
-  const e = Math.exp(a[0]);
-  return [e * Math.cos(a[1]), e * Math.sin(a[1])];
-};
 
 /** 円筒の特性インピーダンスと伝搬定数（e^{jωt}、e^{−Γx}） */
 export function lossyTube(air: Air, f: number, a: number): { zc: C; g: C } {

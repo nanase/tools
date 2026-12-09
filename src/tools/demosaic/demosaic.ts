@@ -4,6 +4,8 @@
  */
 import { srgbToLinear } from '@lib/gfx/color';
 
+import { powerDb } from '@lib/num/db';
+
 /** 3 枚の色の面（0〜1） */
 export interface Rgb {
   w: number;
@@ -784,7 +786,7 @@ export function score(ref: Rgb, out: Rgb, border = 4, rect?: Rect): Score {
       if (e > 10) bad++;
       n++;
     }
-  const db = (mse: number) => (mse > 0 ? 10 * Math.log10(1 / mse) : Infinity);
+  const db = (mse: number) => (mse > 0 ? powerDb(1 / mse) : Infinity);
   return {
     psnr: [db(se[0] / n), db(se[1] / n), db(se[2] / n)],
     cpsnr: db((se[0] + se[1] + se[2]) / (3 * n)),

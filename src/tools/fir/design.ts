@@ -2,6 +2,7 @@
  * 仕様から係数を求める（DOM に依存しない。ページと Worker の両方から使う）。
  * タップ数・β・重みを仕様から決める（auto）か、指定の値で設計し、周波数特性・実際の値・零点まで求める
  */
+import { ampDb, powerDb } from '@lib/num/db';
 import { type Freq, freqResp, type IirOrder, iirOrder, type Metrics, measure, roots, type Zeros } from './analysis';
 import { leastSquares } from './ls';
 import { remez, type WBand } from './remez';
@@ -74,7 +75,7 @@ export function fitN(t: Resp, n: number): number {
 /** 窓関数法のタップ数の目安。カイザー窓は Kaiser の式、ほかは窓ごとの遷移帯域幅 Δf·N から */
 export function windowTaps(s: Spec): number {
   if (s.win === 'kaiser') {
-    const A = -20 * Math.log10(Math.min(dpOf(s.ap), dsOf(s.as)));
+    const A = -ampDb(Math.min(dpOf(s.ap), dsOf(s.as)));
     return Math.ceil(kaiserOrder(A, dwOf(s)) - 1e-9) + 1;
   }
   return Math.ceil((WIN_K[s.win].k * s.fs) / s.df - 1e-9);
@@ -82,7 +83,7 @@ export function windowTaps(s: Spec): number {
 
 /** 等リップルのタップ数の目安（O&S の式 (7.117)、Kaiser による） */
 export function remezTaps(s: Spec): number {
-  const M = (-10 * Math.log10(dpOf(s.ap) * dsOf(s.as)) - 13) / (2.324 * dwOf(s));
+  const M = (-powerDb(dpOf(s.ap) * dsOf(s.as)) - 13) / (2.324 * dwOf(s));
   return Math.ceil(M - 1e-9) + 1;
 }
 
@@ -195,7 +196,7 @@ export function design(s: Spec): Design {
   const dp = dpOf(s.ap),
     ds = dsOf(s.as);
   if (s.method === 'window') {
-    const beta = kaiserBeta(-20 * Math.log10(Math.min(dp, ds))),
+    const beta = kaiserBeta(-ampDb(Math.min(dp, ds))),
       want = windowTaps(s),
       N = fitN(s.t, want);
     return { ...designN(s, N, beta, 1, 1), capped: want > N };

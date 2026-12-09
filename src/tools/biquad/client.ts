@@ -2,6 +2,7 @@
 
 import { onPick, pickAct } from '@lib/audio/gesture';
 import { epochNow } from '@lib/num/clock';
+import { powerDb } from '@lib/num/db';
 import { prevOf } from '@lib/num/eseries';
 import { fmt, fmtR, ro } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
@@ -421,7 +422,7 @@ function meter(): void {
   snd.an.getFloatTimeDomainData(snd.buf);
   let s = 0;
   for (const x of snd.buf) s += x * x;
-  level = Math.max(10 * Math.log10((2 * s) / snd.buf.length), level - 0.6);
+  level = Math.max(powerDb((2 * s) / snd.buf.length), level - 0.6);
   drawLv(level);
   raf = requestAnimationFrame(meter);
 }

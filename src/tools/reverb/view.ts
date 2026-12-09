@@ -2,7 +2,9 @@
  * 残響のページの図（canvas）: 上から見た部屋（波面・反射の経路・音源と聞き手）と、インパルス応答のグラフ。
  * 色はページの色の変数から読む
  */
+
 import { pixelRatio, resizeCanvas } from '@lib/gfx/canvas';
+import { ampDb } from '@lib/num/db';
 import { cssVars, onThemeChange } from '@lib/ui/theme';
 import { fronts, type Images, path } from './image';
 import { EARLY_S } from './ir';
@@ -420,7 +422,7 @@ function irStatic(g: CanvasRenderingContext2D, d: IrData, T: number, W: number, 
       let mx = 0;
       for (let i = a; i < b; i++) mx = Math.max(mx, Math.abs(h[i]));
       if (!mx) continue;
-      const db = Math.max(-60, 20 * Math.log10(mx / m)),
+      const db = Math.max(-60, ampDb(mx / m)),
         tt = a / fs;
       g.strokeStyle = tt <= t0 + 0.0015 ? p.ch1 : tt - t0 <= EARLY_S ? p.ch2 : p.ink3;
       g.beginPath();

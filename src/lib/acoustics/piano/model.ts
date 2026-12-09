@@ -3,8 +3,9 @@
  * 弦は硬い弦のモード、ハンマーとの衝突は hammer.ts、駒での結合は lib/acoustics/eig.ts（同じ鍵のユニゾンの弦と、
  * ダンパーが上がっていて部分音の近い他の鍵の弦）、響板は soundboard.ts
  */
-import { C } from '@lib/acoustics/complex';
+
 import { coupled, csqrt, cvec, project } from '@lib/acoustics/eig';
+import { C } from '@lib/num/complex';
 import { type Contact, type HammerSpec, type StruckString, strike } from './hammer';
 import { admittance, type Board, type BoardSpec, makeBoard } from './soundboard';
 import { etaOf, inharm, KEY_HI, KEY_LO, KEYS, type KeyString, keyString, type PianoType, tuning } from './strings';

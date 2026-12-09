@@ -2,12 +2,15 @@
  * 表示窓に描く SVG の組み立て（DOM に依存しない）: 響板の応答（対数の周波数軸）と、ハンマーの力。
  * 音の波形とスペクトラムはギターと同じもの（lib/acoustics/plot.ts）を使う
  */
-import { C, cabs } from '@lib/acoustics/complex';
+
+import { C, cabs } from '@lib/num/complex';
+import { ampDb } from '@lib/num/db';
 
 export { OH, specPlot, wavePlot } from '@lib/acoustics/plot';
 
 import { admittance, type Board, pressure } from '@lib/acoustics/piano/soundboard';
 import { fmt, minus } from '@lib/num/format';
+import { niceStep } from '@lib/plot/axis';
 import { logGridSvg } from '@lib/plot/log-grid';
 import { DV, SW } from '@lib/ui/scope';
 
@@ -39,8 +42,8 @@ export function boardPlot(b: Board, fs: readonly number[]): { y: string; p: stri
       f = fAtX(x),
       ya = cabs(admittance(b, C.cx(2 * Math.PI * f))),
       pa = cabs(pressure(b, f));
-    y += `${i ? 'L' : 'M'}${x.toFixed(1)} ${yDb(20 * Math.log10(ya), Y1_TOP).toFixed(1)}`;
-    p += `${i ? 'L' : 'M'}${x.toFixed(1)} ${yDb(20 * Math.log10(pa), Y2_TOP).toFixed(1)}`;
+    y += `${i ? 'L' : 'M'}${x.toFixed(1)} ${yDb(ampDb(ya), Y1_TOP).toFixed(1)}`;
+    p += `${i ? 'L' : 'M'}${x.toFixed(1)} ${yDb(ampDb(pa), Y2_TOP).toFixed(1)}`;
   }
   let partials = '';
   for (const f of fs) if (f > F0 && f < F1) partials += `M${LX(f).toFixed(1)} ${BH}v-7`;
@@ -57,16 +60,11 @@ export function boardPlot(b: Board, fs: readonly number[]): { y: string; p: stri
 /** ハンマーの力の波形（弦 1 本ぶん）。dt は 1 点の時間 [s] */
 export function forcePlot(F: Float64Array, dt: number): { d: string; axes: string; vd: number; hd: number } {
   const OH = 4 * DV,
-    tEnd = F.length * dt,
-    nice = (x: number) => {
-      const e = Math.floor(Math.log10(x)),
-        m = x / 10 ** e;
-      return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * 10 ** e;
-    };
+    tEnd = F.length * dt;
   let pk = 1e-6;
   for (const v of F) pk = Math.max(pk, v);
-  const vd = nice(pk / 3.5),
-    hd = nice(tEnd / 9),
+  const vd = niceStep(pk / 3.5),
+    hd = niceStep(tEnd / 9),
     Y = (v: number) => (OH - (v / vd) * DV).toFixed(1);
   let d = '';
   const n = F.length,

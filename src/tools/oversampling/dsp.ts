@@ -3,6 +3,8 @@
  * 図（fig.ts）は成分の一覧（analyze）と標本（renderOut・renderHi）を、音（worklet.ts）は Gen を使う
  */
 
+import { ampDbFloor, powerDb } from '@lib/num/db';
+
 /** 図の出力のサンプリング周波数 [Hz]。音もこの値で鳴らす（AudioContext を 48 kHz で作る） */
 export const FS = 48000;
 /** 倍率 */
@@ -138,7 +140,7 @@ export const fold = (f: number, r: number): number => {
   const m = f % r;
   return m > r / 2 ? r - m : m;
 };
-export const db = (a: number): number => 20 * Math.log10(Math.max(a, 1e-12));
+export const db = (a: number): number => ampDbFloor(a, 1e-12);
 
 export interface Setting {
   wave: WaveId;
@@ -209,7 +211,7 @@ export function analyze(s: Setting, fs = FS): Comps {
     f2: Float64Array.from(F2),
     gen: Uint8Array.from(G2),
     gen1: Uint8Array.from(G1),
-    aliasDb: pa > 0 && pg > 0 ? 10 * Math.log10(pa / pg) : -Infinity,
+    aliasDb: pa > 0 && pg > 0 ? powerDb(pa / pg) : -Infinity,
   };
 }
 

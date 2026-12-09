@@ -52,12 +52,7 @@ const SUBM: Record<string, string> = {
   9: '₉',
 };
 export const sub = (s: string | number): string => String(s).replace(/./g, (c) => SUBM[c] ?? c);
-export const cmul = (a: C, b: C): C => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]];
-export const cdiv = (a: C, b: C): C => {
-  const d = b[0] * b[0] + b[1] * b[1];
-  return [(a[0] * b[0] + a[1] * b[1]) / d, (a[1] * b[0] - a[0] * b[1]) / d];
-};
-export const cabs = (a: C): number => Math.hypot(a[0], a[1]);
+export { cabs, cdiv, cmul } from '@lib/num/complex-pair';
 export const carg = (a: C): number => Math.atan2(a[1], a[0]);
 export const cpol = (r: number, t: number): C => [r * Math.cos(t), r * Math.sin(t)];
 

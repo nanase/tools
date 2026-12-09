@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { C } from '../src/lib/acoustics/complex';
 import { coupled, cvec, project } from '../src/lib/acoustics/eig';
 import { boardDesc, Engine, minPhaseFir } from '../src/lib/acoustics/piano/engine';
 import { type StruckString, strike } from '../src/lib/acoustics/piano/hammer';
@@ -19,6 +18,7 @@ import {
   tuning,
 } from '../src/lib/acoustics/piano/strings';
 import { noteName } from '../src/lib/music/note';
+import { C } from '../src/lib/num/complex';
 import { coefOf, DamperLog, damperFade, envOf, Gliss } from '../src/tools/piano/keys';
 import { cents, FS, rmsSec as rms } from './helpers/audio';
 import { P, piano, play } from './piano-helpers';

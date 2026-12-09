@@ -3,6 +3,8 @@
  * 吸収を距離に応じて掛ける低域通過（1 次の低域通過の縦続）も置く。ドップラー効果と雷鳴のページで使う
  */
 
+import { powerDb } from '@lib/num/db';
+
 /** 基準の温度 [K]（20 °C）・三重点の温度 [K]・基準の気圧 [kPa] */
 const T0 = 293.15,
   T01 = 273.16,
@@ -64,7 +66,7 @@ export const AIR_N = 4;
 const AIR_FIT_DB = 10;
 
 /** 1 次の低域通過 y = (1 − a) x + a y₋₁ の 1 段の減衰 [dB]（w は 1 標本あたりの角周波数） */
-const stageDb = (a: number, w: number) => 10 * Math.log10((1 - 2 * a * Math.cos(w) + a * a) / ((1 - a) * (1 - a)));
+const stageDb = (a: number, w: number) => powerDb((1 - 2 * a * Math.cos(w) + a * a) / ((1 - a) * (1 - a)));
 
 /**
  * 距離 r [m] の吸収を AIR_N 段の 1 次の低域通過で近似したときの係数 a（全段で同じ）。

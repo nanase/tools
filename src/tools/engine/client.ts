@@ -9,6 +9,7 @@ import { type EngineId, liftAt, type MufflerId, specOf } from '@lib/acoustics/en
 import { WAVE_DEG, WAVE_NB } from '@lib/acoustics/engine/wave';
 import type { StatMsg, WaveMsg } from '@lib/acoustics/engine/worklet';
 import { activates } from '@lib/audio/gesture';
+import { ampDb } from '@lib/num/db';
 import { comma } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
@@ -656,7 +657,7 @@ function showStat(): void {
         ? `噴射（上限で ${Math.round(s.limit * 100)} % 抑制）`
         : '噴射',
   );
-  set('o-spl', u(fx(20 * Math.log10(Math.max(1e-6, s.prms) / 2e-5), 1), 'dB'));
+  set('o-spl', u(fx(ampDb(Math.max(1e-6, s.prms) / 2e-5), 1), 'dB'));
   /* 燃料の消費 [L/h] と燃料消費率（正味の出力あたり）[g/kWh] */
   const fuelKgS = (s.mFuel * s.rpm) / 120;
   set('o-fr', u(fx((fuelKgS / FUEL_RHO) * 3600, 2), 'L/h'));

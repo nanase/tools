@@ -2,10 +2,12 @@
  * 表示と測定の計算（DOM に依存しない）: 平均したパワースペクトル密度（Welch 法）、1/3 オクターブ帯での傾きの当てはめ、
  * 実効値・ピーク・尖度、振幅の分布。サンプルは長さが 2 の累乗の輪のバッファから読む
  */
+
 import { spectra, winData } from '@lib/dsp/fft';
+import { ampDb, powerDb } from '@lib/num/db';
 
 /** spectra() のパワー（正弦波の振幅²）を AES17 の dBFS/Hz にするために足す値: −10 log₁₀(ENBW·Δf) */
-export const psdOffset = (N: number, fs: number): number => -10 * Math.log10((winData('hann', N).enbw * fs) / N);
+export const psdOffset = (N: number, fs: number): number => -powerDb((winData('hann', N).enbw * fs) / N);
 
 /** 輪のバッファ（長さは 2 の累乗）の、通し番号 end の手前 N 点を並べて写す */
 export function tail(ring: Float32Array, end: number, N: number, out: Float32Array): void {
@@ -108,7 +110,7 @@ export function fitSlope(P: ArrayLike<number>, B: readonly Band[]): Fit | null {
     s /= b.k1 - b.k0 + 1;
     if (!(s > 0)) continue;
     const x = Math.log2(b.fc / 1000),
-      y = 10 * Math.log10(s);
+      y = powerDb(s);
     sx += x;
     sy += y;
     sxx += x * x;
@@ -167,4 +169,4 @@ export function hist(ring: Float32Array, end: number, cnt: number, lim: number, 
 }
 
 /** AES17 の dBFS（実効値は √2 倍してから）。0 は −∞ */
-export const dbfs = (v: number): number => (v > 0 ? 20 * Math.log10(v) : Number.NEGATIVE_INFINITY);
+export const dbfs = (v: number): number => (v > 0 ? ampDb(v) : Number.NEGATIVE_INFINITY);

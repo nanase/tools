@@ -1,5 +1,7 @@
 /** オシロスコープの計算（DOM に依存しない）: トリガ、測定（周波数・実効値・ピーク・位相差・相関） */
 
+import { ampDbPlus } from '@lib/num/db';
+
 /** トリガのスロープ: 立ち上がり・立ち下がり・両方向（どちら向きでもレベルを横切れば） */
 export type Slope = 'up' | 'down' | 'both';
 
@@ -126,4 +128,4 @@ export function corr(L: ArrayLike<number>, R: ArrayLike<number>, M: number): num
 }
 
 /** dBFS（フルスケールの正弦波を 0 dBFS とする。rms なら √2 倍してから） */
-export const dbfs = (x: number): number => 20 * Math.log10(x + 1e-12);
+export const dbfs = (x: number): number => ampDbPlus(x, 1e-12);

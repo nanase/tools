@@ -3,6 +3,7 @@
  */
 
 import { perfNow } from '@lib/num/clock';
+import { ampDbPlus } from '@lib/num/db';
 import { sgLut } from '@lib/plot/colormap';
 import { Choice } from '@lib/ui/choice';
 import { $, setText as txt } from '@lib/ui/dom';
@@ -54,7 +55,7 @@ function paintScalo(cv: HTMLCanvasElement, lut: Uint8Array, m: Scalo, mask?: Uin
       }
       const a = Math.hypot(m.re[j][n], m.im[j][n]) / m.mx,
         dim = outCoi(j, n) ? (((r >> 1) + (q >> 1)) % 3 === 0 ? 0.3 : 0.62) : 1;
-      paint(lut, (20 * Math.log10(a + 1e-9) + RANGE) / RANGE, img.data, o, dim);
+      paint(lut, (ampDbPlus(a, 1e-9) + RANGE) / RANGE, img.data, o, dim);
     }
   }
   ctx.putImageData(img, 0, 0);
@@ -206,7 +207,7 @@ export function initSlide(): void {
         y: 3,
         width: Math.min(1, v) * W,
         height: 16,
-        fill: rgb(lut, Math.max(0.12, (20 * Math.log10(v + 1e-9) + RANGE) / RANGE)),
+        fill: rgb(lut, Math.max(0.12, (ampDbPlus(v, 1e-9) + RANGE) / RANGE)),
       }),
       ...[0.25, 0.5, 0.75].map((t) => el('line', { class: 'gl', x1: t * W, y1: 19, x2: t * W, y2: 23 })),
       el('text', { x: -6, y: 15, 'text-anchor': 'end' }, '合計'),

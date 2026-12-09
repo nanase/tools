@@ -5,6 +5,7 @@
 
 import { surface } from '@lib/gfx/wave-canvas';
 import { clamp } from '@lib/num/clamp';
+import { powerDbPlus } from '@lib/num/db';
 import { comma, minus } from '@lib/num/format';
 import type { Capture, Stats } from './encoder';
 import { FS, SFB_L } from './encoder';
@@ -41,7 +42,7 @@ export interface StoryData {
 }
 
 const num = (v: number) => comma(Math.round(v));
-const dB = (p: number) => 10 * Math.log10(p + 1e-14);
+const dB = (p: number) => powerDbPlus(p, 1e-14);
 const kHz = (f: number) => Number((f / 1000).toFixed(1));
 /** 1 本の線の周波数の幅 [Hz] */
 const LINE_HZ = FS / 2 / 576;

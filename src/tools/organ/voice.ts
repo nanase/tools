@@ -4,6 +4,7 @@
  * 既定の設定での調律の結果は tuned.ts（scripts/organ-tune.ts で作る）にあり、調律法と A4 を変えたときは、
  * 管の音響的な長さ（リード管は舌の固有振動数と共鳴管の長さ）を目標の周波数の比で伸び縮みさせて使う
  */
+import { ampDbFloor } from '@lib/num/db';
 import { FluePipe, type FlueSpec, ReedPipe, type ReedSpec } from './pipes';
 import { divOf, type PipeDef, type PipeOpt, type Stop } from './stops';
 import { measSec, measureF0, sound, tuneFlue, tuneReed, tuneSec } from './tune';
@@ -151,7 +152,7 @@ export function rowOf(d: PipeDef, v: Voiced): TunedRow {
     fr: v.fMeas / v.f,
     rise: v.rise,
     rms: v.rms,
-    db: v.amp.map((a) => Math.max(-90, Math.round(20 * Math.log10(Math.max(a, 1e-9))))),
+    db: v.amp.map((a) => Math.max(-90, Math.round(ampDbFloor(a, 1e-9)))),
     ph: v.ph.map((p) => Math.round((p / (2 * Math.PI)) * 64) & 63),
   };
 }

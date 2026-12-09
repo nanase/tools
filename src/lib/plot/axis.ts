@@ -1,7 +1,9 @@
 /**
  * 周波数軸と読み取り（DOM に依存しない）: リニア・対数・メルの写像、FFT の bin と表示の点の対応、
- * 目盛り、ピークの補間、音名
+ * 目盛り（周波数の目盛りと、図の目盛りの 1-2-5 の刻み）、ピークの補間、音名
  */
+
+import { toDb } from '@lib/num/db';
 
 export type Axis = 'lin' | 'log' | 'mel';
 
@@ -80,6 +82,12 @@ export function niceStep(x: number): number {
     m = x / e;
   return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * e;
 }
+/** 1-2-5 の最も近い刻み（1.5・3.5・7.5 を境に丸める。niceStep は x 以上へ切り上げる） */
+export function roundStep(raw: number): number {
+  const e = 10 ** Math.floor(Math.log10(raw)),
+    m = raw / e;
+  return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * e;
+}
 /** 周波数の目盛り。リニアは 8 区間前後の切りのよい刻み、対数・メルは 1-2-5 */
 export function fTicks(ax: Axis, f: AxisFn): number[] {
   const out: number[] = [];
@@ -115,10 +123,9 @@ export function peak(P: (k: number) => number, k0: number, k1: number, df: numbe
     }
   }
   if (bk < 0 || bv < 1e-14) return null;
-  const db = (p: number) => 10 * Math.log10(p + 1e-20),
-    a = db(P(bk - 1)),
-    b = db(bv),
-    c = db(P(bk + 1)),
+  const a = toDb(P(bk - 1)),
+    b = toDb(bv),
+    c = toDb(P(bk + 1)),
     den = a - 2 * b + c,
     d = den < 0 ? (0.5 * (a - c)) / den : 0;
   return { f: (bk + d) * df, db: b - 0.25 * (a - c) * d };

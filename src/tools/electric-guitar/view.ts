@@ -4,6 +4,7 @@
  */
 
 import { fitContext, pixelRatio } from '@lib/gfx/canvas';
+import { ampDb, ampDbPlus } from '@lib/num/db';
 import { parkMiller } from '@lib/num/rng';
 import { cssVars } from '@lib/ui/theme';
 import { smag, TAU, zmag } from './filters';
@@ -208,7 +209,7 @@ export function drawSpec(cv: HTMLCanvasElement, sn: Snap | null, k: StageId, fs:
   for (let i = 0; i < FFTN; i++) re[i] = a[a.length - FFTN + i] * WIN[i];
   fft(re, im);
   for (let i = 1; i < FFTN / 2; i++) {
-    const d = 20 * Math.log10(Math.hypot(re[i], im[i]) / (FFTN / 4) + 1e-9);
+    const d = ampDbPlus(Math.hypot(re[i], im[i]) / (FFTN / 4), 1e-9);
     mem[i] = Math.max(d, mem[i] * 0.85 + d * 0.15 - 0.5);
   }
   const yy = (d: number) => Math.min(y1, Math.max(0, (-d / 90) * y1)),
@@ -343,7 +344,7 @@ export function drawChar(cv: HTMLCanvasElement, a: Any, v: Vals, fs: number, off
     let pk: [number, number] = [0, -1e9];
     for (let i = 0; i <= 160; i++) {
       const f = FX0 * (FX1 / FX0) ** (i / 160),
-        db = 20 * Math.log10(D.f(f));
+        db = ampDb(D.f(f));
       pts.push([lx(f, w, x0), yy(db)]);
       if (db > pk[1]) pk = [f, db];
     }

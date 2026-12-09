@@ -2,6 +2,7 @@
  * 復号した音の評価（DOM に依存しない）。NMR の閾値は Johnston (1988) の式で、エンコーダの心理モデルとは別の式にする
  * （自分の答えを自分で採点しないため）。あわせて遅れの検出とスペクトログラムを置く
  */
+import { powerDbPlus } from '@lib/num/db';
 import { fft } from '../pcm/pcm';
 import { FS } from './encoder';
 import { ath, FULL_SCALE_SPL } from './psy';
@@ -102,7 +103,7 @@ export function evaluate(orig: Float32Array, dec: Float32Array, cutHz: number): 
         sp += o[q];
         sc += cn[q];
       }
-      const sfm = sc > 1 && sp > 0 ? 10 * Math.log10(Math.exp(sl / sc) / (sp / sc) + 1e-12) : 0,
+      const sfm = sc > 1 && sp > 0 ? powerDbPlus(Math.exp(sl / sc) / (sp / sc), 1e-12) : 0,
         al = Math.min(1, Math.max(0, sfm / -60)),
         z = j / 2,
         base = o[j] * 10 ** (-(al * (14.5 + z) + (1 - al) * 5.5) / 10);
@@ -129,7 +130,7 @@ export function evaluate(orig: Float32Array, dec: Float32Array, cutHz: number): 
       frames++;
     }
   }
-  return { T, ratio, nmr: 10 * Math.log10(sum / Math.max(1, frames) + 1e-12), over: cells ? over / cells : 0 };
+  return { T, ratio, nmr: powerDbPlus(sum / Math.max(1, frames), 1e-12), over: cells ? over / cells : 0 };
 }
 
 /** 最も音の大きい所で相関を取り、b が a より遅れているサンプル数を返す */
@@ -202,7 +203,7 @@ export function spectrogram(x: Float32Array): Spectrogram {
     for (let r = 0; r < SGR; r++) {
       const a = r * 2 + 1,
         p = (re[a] ** 2 + im[a] ** 2 + re[a + 1] ** 2 + im[a + 1] ** 2) * g * 0.5;
-      d[t * SGR + r] = 10 * Math.log10(p + 1e-14);
+      d[t * SGR + r] = powerDbPlus(p, 1e-14);
     }
   }
   return { T, R: SGR, d };

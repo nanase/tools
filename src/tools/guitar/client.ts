@@ -3,7 +3,6 @@
  * 弦を押すと、そのフレットを押さえて弾く。曲の演奏は先の音を少しずつ AudioWorklet へ予約する
  */
 
-import { C, cabs } from '@lib/acoustics/complex';
 import { admittance, type BodySpec, bodyTypeOf, makeBody, pressure, rng } from '@lib/acoustics/guitar/body';
 import { type BodyDesc, bodyDesc, type PluckMsg, type VibSpec } from '@lib/acoustics/guitar/engine';
 import {
@@ -43,7 +42,8 @@ import { movePlayStore, outVol, type PlayKey, TEMPO } from '@lib/music/play-para
 import { TempoMap } from '@lib/music/tempo';
 import { evenLine, type Line, Transport } from '@lib/music/transport';
 import { perfNow } from '@lib/num/clock';
-import { toDb } from '@lib/num/db';
+import { C, cabs } from '@lib/num/complex';
+import { ampDb, toDb } from '@lib/num/db';
 import { fmt, fmtR, minus, plain, ro } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
@@ -647,10 +647,7 @@ cursor($<SVGSVGElement>('#b-svg'), BH, (x) => {
     y = cabs(admittance(G.body, C.cx(2 * Math.PI * f), 0)),
     p = cabs(pressure(G.body, f));
   $('#b-cur').setAttribute('d', `M${x.toFixed(1)} 0V${BH}`);
-  txt(
-    '#b-rd',
-    `f ${fmtR(f, 'Hz', 4)}   CH1 ${minus((20 * Math.log10(y)).toFixed(1))} dB   CH2 ${minus((20 * Math.log10(p)).toFixed(1))} dB`,
-  );
+  txt('#b-rd', `f ${fmtR(f, 'Hz', 4)}   CH1 ${minus(ampDb(y).toFixed(1))} dB   CH2 ${minus(ampDb(p).toFixed(1))} dB`);
 });
 
 /** 表示窓のカーソル。fn には表示窓の x（外なら null）を渡す */
@@ -672,7 +669,7 @@ function roomView(): void {
   html('#r-t', off ? '—' : ro(a.t60, 's', 3));
   html('#r-th', off ? '—' : ro(a.t60Hi, 's', 3));
   html('#r-rc', off ? '—' : ro(a.rc, 'm', 3));
-  html('#r-dr', off ? '—' : `${minus((20 * Math.log10(V.dist / a.rc)).toFixed(1))}<span class="u">dB</span>`);
+  html('#r-dr', off ? '—' : `${minus(ampDb(V.dist / a.rc).toFixed(1))}<span class="u">dB</span>`);
   audio.setRoom(reverbSpec(r, V.dist));
 }
 

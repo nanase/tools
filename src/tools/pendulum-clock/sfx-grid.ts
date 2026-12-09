@@ -1,5 +1,6 @@
 /** 振り子時計の音: 周波数の格子の上で当たりの音を作る（FFT・刻む音・力の抜け） */
 
+import { cmul } from '@lib/num/complex-pair';
 import type { EscType } from './esc';
 import { GEO, W } from './model';
 import {
@@ -15,7 +16,7 @@ import {
   small,
   W3_ARBOR,
 } from './sfx-parts';
-import { type Cx, cmul } from './sfx-plate';
+import type { Cx } from './sfx-plate';
 
 /* ===== FFT（基数 2） ===== */
 function fft(re: Float64Array, im: Float64Array, inv: boolean): void {

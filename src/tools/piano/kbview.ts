@@ -10,6 +10,7 @@ import { KEY_HI, KEY_LO } from '@lib/acoustics/piano/strings';
 import { pixelRatio } from '@lib/gfx/canvas';
 import { isBlack } from '@lib/music/note';
 import { perfNow } from '@lib/num/clock';
+import { ampDb } from '@lib/num/db';
 import { frameLoop } from '@lib/ui/frame-loop';
 import { cssVars, onThemeChange } from '@lib/ui/theme';
 import { FIG_KY, FIG_W, type KbView, keyMid, type StringVel } from './keys';
@@ -54,7 +55,7 @@ const PED_X0 = 0.5,
 
 /** 弦の速さの振幅 a [m/s] の濃さ（0〜1。RANGE dB より小さければ 0） */
 export const levelOf = (a: number): number =>
-  a > 0 ? Math.min(1, Math.max(0, (20 * Math.log10(a / A_REF) + RANGE) / RANGE)) : 0;
+  a > 0 ? Math.min(1, Math.max(0, (ampDb(a / A_REF) + RANGE) / RANGE)) : 0;
 
 /** 楽譜の音符（拍） */
 export interface RollNote {

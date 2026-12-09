@@ -1,10 +1,11 @@
+import { powerDb } from '@lib/num/db';
 import { fx, P, TAU } from '../draw';
 
 export const loop = TAU / 1.3;
 
 /* 双2次フィルタ: 遮断周波数が動く */
 export function art(t: number): string {
-  const lp = (r: number, Q: number): number => -10 * Math.log10((1 - r * r) ** 2 + (r / Q) ** 2);
+  const lp = (r: number, Q: number): number => -powerDb((1 - r * r) ** 2 + (r / Q) ** 2);
   const c = 10 ** (0.35 * Math.sin(t * 1.3)),
     F = (x: number): number => 10 ** (((x - 4) / 112) * 3 - 1.4) / c;
   return (

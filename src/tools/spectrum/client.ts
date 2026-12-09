@@ -5,7 +5,7 @@
 
 import { initInput } from '@lib/audio-input/input';
 import { spectra, type Win, winData, winOf } from '@lib/dsp/fft';
-import { toDb } from '@lib/num/db';
+import { ampDb, toDb } from '@lib/num/db';
 import { fmtR, minus, ro } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
 import {
@@ -359,7 +359,7 @@ function measure(): void {
   html('#o-fs', ro(fs, 'Hz', 4));
   html('#o-enbw', `${w.enbw.toFixed(2)}<span class="u">bin</span>`);
   txt('#o-enbwf', fmtR(w.enbw * df, 'Hz', 3));
-  html('#o-cg', `${minus((20 * Math.log10(w.cg)).toFixed(2))}<span class="u">dB</span>`);
+  html('#o-cg', `${minus(ampDb(w.cg).toFixed(2))}<span class="u">dB</span>`);
   txt('#o-aux', u1 && u2 ? 'CH1 と CH2 の大きいほう' : u1 ? 'CH1' : 'CH2');
   const P = pw,
     pk = P

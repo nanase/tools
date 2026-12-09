@@ -1,17 +1,16 @@
-/** 複素数の計算（IIR フィルタの設計で使う最小限） */
-export interface C {
-  re: number;
-  im: number;
-}
+/**
+ * 複素数の計算（IIR フィルタの設計で使う）。和・差・積・倍・絶対値・指数は lib/num/complex.ts と同じで、
+ * 割り算は桁あふれしにくい Smith の方法（lib 側は教科書の式で、結果の最下位ビットが違う）
+ */
+import { add, type Cx, cabs, cexp, cx, mul, scl, sub } from '@lib/num/complex';
 
-export const cx = (re: number, im = 0): C => ({ re, im });
-export const add = (a: C, b: C): C => ({ re: a.re + b.re, im: a.im + b.im });
-export const sub = (a: C, b: C): C => ({ re: a.re - b.re, im: a.im - b.im });
-export const mul = (a: C, b: C): C => ({ re: a.re * b.re - a.im * b.im, im: a.re * b.im + a.im * b.re });
-export const scale = (a: C, s: number): C => ({ re: a.re * s, im: a.im * s });
+export type C = Cx;
+export { add, cx, mul, sub };
+export const scale = scl;
+export const abs = cabs;
+export const exp = cexp;
 export const conj = (a: C): C => ({ re: a.re, im: -a.im });
 export const neg = (a: C): C => ({ re: -a.re, im: -a.im });
-export const abs = (a: C): number => Math.hypot(a.re, a.im);
 export const arg = (a: C): number => Math.atan2(a.im, a.re);
 
 export function div(a: C, b: C): C {
@@ -37,10 +36,6 @@ export function sqrt(a: C): C {
   return { re: Math.abs(a.im) / (2 * r), im: a.im < 0 ? -r : r };
 }
 
-export const exp = (a: C): C => {
-  const e = Math.exp(a.re);
-  return { re: e * Math.cos(a.im), im: e * Math.sin(a.im) };
-};
 export const cos = (a: C): C => ({ re: Math.cos(a.re) * Math.cosh(a.im), im: -Math.sin(a.re) * Math.sinh(a.im) });
 export const sin = (a: C): C => ({ re: Math.sin(a.re) * Math.cosh(a.im), im: Math.cos(a.re) * Math.sinh(a.im) });
 

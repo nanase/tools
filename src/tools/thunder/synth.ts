@@ -4,8 +4,10 @@
  * 要素の N 波は、隣の要素との届く時刻の差の幅にならして足す（放電路を点の列でなく、つながった線として聞く）。
  * 区間の中の N 波はどれも同じ長さなので、届く時刻の密度を作ってから N 波とたたみ込む（要素ごとに N 波を足すより速い）
  */
+
 import { AIR_N, type Air, AirFilter, airPole } from '@lib/audio/air';
 import { fftArrays } from '@lib/dsp/fft';
+import { ampDb, powerDb } from '@lib/num/db';
 import type { Elements } from './path';
 import { addBox, convolveNWave } from './shock';
 
@@ -106,7 +108,7 @@ export function render(el: Elements, air: Air, fs: number, vias?: ReadonlySet<nu
 }
 
 /** 音圧 [Pa] の音圧レベル [dB]（20 µPa が 0 dB） */
-export const spl = (p: number): number => 20 * Math.log10(Math.max(p, 1e-12) / 2e-5);
+export const spl = (p: number): number => ampDb(Math.max(p, 1e-12) / 2e-5);
 
 /**
  * パワースペクトル（Hann の窓で半分ずつ重ねて平均）。戻り値は周波数 [Hz] とレベル [dB re 20 µPa²/Hz]
@@ -133,7 +135,7 @@ export function spectrum(y: Float32Array, fs: number, N = 8192): { f: Float64Arr
     f[k] = (k * fs) / N;
     /* 片側の密度: 2|X|²/(fs Σw²)。端の 2 本は 2 倍しない */
     const d = ((k === 0 || k === N / 2 ? 1 : 2) * acc[k]) / count / (fs * wp);
-    db[k] = 10 * Math.log10(Math.max(d, 1e-30) / 4e-10);
+    db[k] = powerDb(Math.max(d, 1e-30) / 4e-10);
   }
   return { f, db };
 }

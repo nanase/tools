@@ -3,6 +3,8 @@
  * AudioWorklet・Worker・メインスレッドで共用する
  */
 
+import { powerDbPlus } from '@lib/num/db';
+
 /** 直交検波: 搬送波の整数周期（5 ms 以上）で平均し、1 ms ごとに振幅を出す */
 export class Env {
   /** 検波に使っている周波数（Hz） */
@@ -195,6 +197,6 @@ export function analyzeFile(x: Float32Array, fs: number, fman: number): FileEnv 
     env: env.subarray(0, m),
     pw: pw.subarray(0, m),
     lag: E.lag,
-    lvl: 10 * Math.log10(s / Math.max(1, m) + 1e-12),
+    lvl: powerDbPlus(s / Math.max(1, m), 1e-12),
   };
 }

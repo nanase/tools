@@ -6,6 +6,7 @@
 
 import { clearedSurface } from '@lib/gfx/wave-canvas';
 import { clampLoWins } from '@lib/num/clamp';
+import { ampDb, ampDbPlus } from '@lib/num/db';
 import { cssVars } from '@lib/ui/theme';
 import { binHz, MUSIC_RATE, SPEC_N } from './music';
 import { AMP, copyName, fold, isMusic, judge, reconAt, type Sig, SW0, SW1, samplesAt, source } from './signal';
@@ -269,7 +270,7 @@ export function drawSpec(cv: HTMLCanvasElement, sp: Spec): void {
     F = specTop(sp.sig),
     fs = sp.fs,
     X = (f: number) => x0 + (Math.min(f, F * 1.02) / F) * (x1 - x0),
-    HH = (a: number) => Math.max(6, ((20 * Math.log10(a / AMP) + 42) / 42) * (yb - yt));
+    HH = (a: number) => Math.max(6, ((ampDb(a / AMP) + 42) / 42) * (yb - yt));
   g.strokeStyle = COL.sink;
   g.lineWidth = 1;
   g.beginPath();
@@ -467,7 +468,7 @@ function drawSpecMusic(cv: HTMLCanvasElement, sp: Spec): void {
       if (forCopy && sp.aa && 2 * binHz(k) >= fs) return 0;
       return spec[k];
     },
-    Y = (a: number) => yb - Math.max(0, Math.min(1, (20 * Math.log10(a / ref + 1e-12) + 60) / 60)) * (yb - yt),
+    Y = (a: number) => yb - Math.max(0, Math.min(1, (ampDbPlus(a / ref, 1e-12) + 60) / 60)) * (yb - yt),
     curve = (vals: Float64Array, col: string, lw: number, from: number, to: number, dash = false) => {
       g.strokeStyle = col;
       g.lineWidth = lw;

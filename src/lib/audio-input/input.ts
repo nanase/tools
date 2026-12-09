@@ -3,6 +3,7 @@
  * 入力の状態は AudioIn が持ち、ここは画面との受け渡しだけをする
  */
 
+import { ampDbPlus } from '@lib/num/db';
 import { fmt, minus } from '@lib/num/format';
 import { Choice } from '@lib/ui/choice';
 import { $, setText as txt } from '@lib/ui/dom';
@@ -176,7 +177,7 @@ export function initInput(): InputUi {
       if (mono) pk[0] = Math.max(pk[0], pk[1]);
     }
     for (const c of mono ? [0] : [0, 1]) {
-      const d = 20 * Math.log10(pk[c] + 1e-12),
+      const d = ampDbPlus(pk[c], 1e-12),
         q = Math.max(0, Math.min(1, (d + 60) / 60)),
         bar = $(`#lv${c}`);
       bar.style.width = `${(q * 100).toFixed(1)}%`;

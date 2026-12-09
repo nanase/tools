@@ -3,6 +3,7 @@
  * 雑音除去・圧縮の条件ごとに、聴き比べる音・数値・スカログラム（dBFS）を返す
  */
 
+import { ampDbPlus } from '@lib/num/db';
 import type { Wav } from '../wavelet/dwt';
 import { freqs, ScaloBank } from '../wavelet/live';
 import { addNoise } from './clips';
@@ -104,7 +105,7 @@ function scalo(x: Float32Array): Scalo {
     a = new Float32Array(R);
   for (let q = 0; q < cols; q++) {
     b.column(x, q * hop + (hop >> 1), a);
-    for (let r = 0; r < R; r++) d[r * cols + q] = 20 * Math.log10(a[r] + 1e-9);
+    for (let r = 0; r < R; r++) d[r * cols + q] = ampDbPlus(a[r], 1e-9);
   }
   const s = { cols, d };
   scMemo.set(x, s);

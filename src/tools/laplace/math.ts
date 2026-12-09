@@ -2,17 +2,11 @@
  * ラプラス変換のページの計算。s 平面の点 s = σ + jω が表す波と、s と s̄ を極に持つ系の伝達関数。
  * 複素数は [実部, 虚部]
  */
+import { cabs, cdiv, cmul, csub } from '@lib/num/complex-pair';
+
 export type Cx = readonly [number, number];
 
-export const C = {
-  sub: (a: Cx, b: Cx): Cx => [a[0] - b[0], a[1] - b[1]],
-  mul: (a: Cx, b: Cx): Cx => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]],
-  div: (a: Cx, b: Cx): Cx => {
-    const d = b[0] * b[0] + b[1] * b[1];
-    return [(a[0] * b[0] + a[1] * b[1]) / d, (a[1] * b[0] - a[0] * b[1]) / d];
-  },
-  abs: (a: Cx): number => Math.hypot(a[0], a[1]),
-};
+export const C = { sub: csub, mul: cmul, div: cdiv, abs: cabs };
 
 /** s 平面の範囲 [σ の下限, 上限, ω の下限, 上限] */
 export const RANGE = [-2, 2, -10, 10] as const;

@@ -3,6 +3,8 @@
  * 水晶は等価回路（直列の Rm・Lm・Cm に並列の C0）で表す。
  * 発振の条件は、水晶の振動の枝（Rm・Lm・Cm）から外側を見たインピーダンスの実部（負性抵抗）が Rm を上回ること
  */
+
+import { add, type Cx, cx, div, mul, sub } from '@lib/num/complex';
 import type { Crystal } from './crystals';
 
 export const TAU = 2 * Math.PI;
@@ -67,19 +69,6 @@ export interface Result {
   p: number;
   st: State;
 }
-
-interface Cx {
-  re: number;
-  im: number;
-}
-const cx = (re: number, im = 0): Cx => ({ re, im });
-const add = (a: Cx, b: Cx) => cx(a.re + b.re, a.im + b.im);
-const sub = (a: Cx, b: Cx) => cx(a.re - b.re, a.im - b.im);
-const mul = (a: Cx, b: Cx) => cx(a.re * b.re - a.im * b.im, a.re * b.im + a.im * b.re);
-const div = (a: Cx, b: Cx) => {
-  const d = b.re * b.re + b.im * b.im;
-  return cx((a.re * b.re + a.im * b.im) / d, (a.im * b.re - a.re * b.im) / d);
-};
 
 /** 制限抵抗を通したインバータ（電流源 gm と出力抵抗 ro）を、水晶の右端から見た電流源と並列のコンダクタンスに直す */
 export function inverterAt(rd: number): { gm: number; g: number } {

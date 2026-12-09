@@ -3,8 +3,9 @@
  * 弦のモードは両端を単純支持した硬い弦（Fletcher 1964）で、駒のアドミタンスによる周波数と減衰の変化は
  * ω = ω₀ + i (T/L) Y(ω) を解いて求める（Gough 1981・Woodhouse 2004 の駒での結合。e^{iωt} の表し方）
  */
-import { C, type Cx, cabs } from '@lib/acoustics/complex';
+
 import { coupled, csqrt, cvec, project } from '@lib/acoustics/eig';
+import { C, type Cx, cabs } from '@lib/num/complex';
 import { admittance, type Body } from './body';
 import { etaString, fretX, type StringPhys } from './strings';
 

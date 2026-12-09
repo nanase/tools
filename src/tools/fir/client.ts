@@ -1,6 +1,7 @@
 /** FIR フィルタのページの入口: 入力 → 設計と解析（Worker）→ 結果・グラフ・零点・係数・代入式、試聴（Web Audio） */
 
 import { onPick, pickAct } from '@lib/audio/gesture';
+import { ampDb, powerDb } from '@lib/num/db';
 import { same } from '@lib/num/eseries';
 import { fmt, fmtR, plain, ro } from '@lib/num/format';
 import { random } from '@lib/num/rng';
@@ -253,7 +254,7 @@ function frCursor(): void {
     k = Math.max(0, Math.min(K - 1, Math.round((frF ?? 0) * fr.L)));
   $('#fr-cur').setAttribute('d', frF == null ? '' : `M${FR.X(k / fr.L).toFixed(1)} 0V240`);
   const a = fr.mag[k],
-    amp = ys === 'lin' ? `<b>${fixed(a, 5)}</b>` : `<b>${fixed(20 * Math.log10(a), 2)}</b> dB`,
+    amp = ys === 'lin' ? `<b>${fixed(a, 5)}</b>` : `<b>${fixed(ampDb(a), 2)}</b> dB`,
     ch2 = c2 === 'ph' ? `<b>${fixed(fr.ph[k], 1)}</b>°` : `<b>${fixed(fr.gd[k], 2)}</b> S`;
   html('#fr-rd', frF == null ? '' : `CUR <b>${fmtR((k / fr.L) * s.fs, 'Hz', 4)}</b> ${amp} ${ch2}`);
 }
@@ -475,7 +476,7 @@ function meter(): void {
   snd.an.getFloatTimeDomainData(snd.buf);
   let s = 0;
   for (const x of snd.buf) s += x * x;
-  level = Math.max(10 * Math.log10((2 * s) / snd.buf.length), level - 0.6);
+  level = Math.max(powerDb((2 * s) / snd.buf.length), level - 0.6);
   drawLv(level);
   raf = requestAnimationFrame(meter);
 }

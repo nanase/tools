@@ -14,6 +14,7 @@ import { noteHz } from '@lib/music/note';
 import { movePlayStore, outVol, type PlayKey, TEMPO } from '@lib/music/play-params';
 import { type Line, Transport, tableLine } from '@lib/music/transport';
 import { perfNow } from '@lib/num/clock';
+import { ampDb } from '@lib/num/db';
 import { fmt, fmtR, minus, plain, ro } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
@@ -372,7 +373,7 @@ function bodyCursor(): void {
     pa = Math.sqrt((r0.re ** 2 + r0.im ** 2 + r1.re ** 2 + r1.im ** 2) / 2);
   txt(
     '#b-rd',
-    `${fmt(f, 'Hz', 3)}  CH1 ${minus((20 * Math.log10(Math.hypot(y.re, y.im))).toFixed(1))} dB  CH2 ${minus((20 * Math.log10(pa)).toFixed(1))} dB`,
+    `${fmt(f, 'Hz', 3)}  CH1 ${minus(ampDb(Math.hypot(y.re, y.im)).toFixed(1))} dB  CH2 ${minus(ampDb(pa).toFixed(1))} dB`,
   );
 }
 {
@@ -399,7 +400,7 @@ function roomView(): void {
   html('#r-t', off ? '—' : ro(a.t60, 's', 3));
   html('#r-th', off ? '—' : ro(a.t60Hi, 's', 3));
   html('#r-rc', off ? '—' : ro(a.rc, 'm', 3));
-  html('#r-dr', off ? '—' : `${minus((20 * Math.log10(dist / a.rc)).toFixed(1))}<span class="u">dB</span>`);
+  html('#r-dr', off ? '—' : `${minus(ampDb(dist / a.rc).toFixed(1))}<span class="u">dB</span>`);
   audio.setRoom(reverbSpec(r, dist));
 }
 

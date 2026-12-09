@@ -2,6 +2,7 @@
  * 時間と周波数の平面の枠: 同じ信号の STFT と DWT の箱を左右に並べ、係数の大きさで塗る。
  * 箱に触れる（押して選ぶ・矢印キー）と、その箱の波形を上の信号に重ね、もう一方の平面に同じ所を点線で出す
  */
+import { ampDbPlus } from '@lib/num/db';
 import { sgLut } from '@lib/plot/colormap';
 import { Choice } from '@lib/ui/choice';
 import { $, setText as txt } from '@lib/ui/dom';
@@ -81,7 +82,7 @@ export function initPlane(): void {
           ya = Math.round(ch - fy(t.f1) * ch),
           yb = Math.round(ch - fy(t.f0) * ch);
         if (yb <= ya) continue;
-        ctx.fillStyle = rgb(lut, (20 * Math.log10(t.v / mx + 1e-9) + RANGE) / RANGE);
+        ctx.fillStyle = rgb(lut, (ampDbPlus(t.v / mx, 1e-9) + RANGE) / RANGE);
         ctx.fillRect(xa, ya, xb - xa, yb - ya);
         if (xb - xa > 2 && yb - ya > 2) ctx.strokeRect(xa + 0.5, ya + 0.5, xb - xa - 1, yb - ya - 1);
       }

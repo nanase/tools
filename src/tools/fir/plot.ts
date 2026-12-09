@@ -2,6 +2,7 @@
  * 表示窓に描く SVG の組み立て（DOM に依存しない）: 周波数特性（線形の周波数軸と仕様の枠）、
  * インパルス応答（係数の棒・理想の応答・窓）、z 平面の零点
  */
+import { ampDb } from '@lib/num/db';
 import { parts } from '@lib/num/format';
 import { dbPerDiv } from '@lib/plot/db-div';
 import { decimatedPath } from '@lib/plot/trace';
@@ -19,7 +20,6 @@ const ZOOM_DIVS = [0.0005, 0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5,
 /** 線形の縦軸の 1 div */
 const LIN_DV = 0.2;
 
-const dB = (m: number): number => 20 * Math.log10(m);
 /** 表示窓の外へ出た点は窓のすぐ外に置く（クリップで消す） */
 const clampY = (y: number, h: number): number => (Number.isNaN(y) ? h + DV : Math.max(-DV, Math.min(h + DV, y)));
 
@@ -70,15 +70,15 @@ export function frPlot(p: FrIn): FrPlot {
     dv1 = String(LIN_DV);
     zeroY = SH - DV * 5;
   } else if (ymode === 'pass') {
-    const r = 1.25 * Math.max(Math.abs(dB(p.pmax)), Math.abs(dB(p.pmin)), dB(1 + p.dp), -dB(1 - p.dp)),
+    const r = 1.25 * Math.max(Math.abs(ampDb(p.pmax)), Math.abs(ampDb(p.pmin)), ampDb(1 + p.dp), -ampDb(1 - p.dp)),
       d = ZOOM_DIVS.find((x) => 3 * x >= r) ?? 5;
-    Ym = (m) => clampY(SH / 2 - (dB(m) / d) * DV, SH);
+    Ym = (m) => clampY(SH / 2 - (ampDb(m) / d) * DV, SH);
     lab = (j) => sig((3 - j) * d, 4);
     dv1 = `${sig(d, 4)} dB`;
     zeroY = SH / 2;
   } else {
     const d = dbPerDiv(p.depth + 10, 0, 5);
-    Ym = (m) => clampY(((d - dB(m)) / d) * DV, SH);
+    Ym = (m) => clampY(((d - ampDb(m)) / d) * DV, SH);
     lab = (j) => sig(d - j * d, 4);
     dv1 = `${d} dB`;
     zeroY = DV;

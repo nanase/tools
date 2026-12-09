@@ -2,8 +2,10 @@
  * 表示窓に描く SVG の組み立て（DOM に依存しない）: 胴の応答（対数の周波数軸）。
  * 1 回の撥弦の音の波形とスペクトラムは lib/acoustics/plot.ts にある
  */
-import { C, cabs } from '@lib/acoustics/complex';
+
 import { admittance, type Body, pressure } from '@lib/acoustics/guitar/body';
+import { C, cabs } from '@lib/num/complex';
+import { ampDb } from '@lib/num/db';
 import { fmt, minus } from '@lib/num/format';
 import { logGridSvg } from '@lib/plot/log-grid';
 import { DV, SW } from '@lib/ui/scope';
@@ -46,8 +48,8 @@ export function bodyPlot(b: Body, fs: readonly number[]): BodyPlot {
       f = fAtX(x),
       ya = cabs(admittance(b, C.cx(2 * Math.PI * f), 0)),
       pa = cabs(pressure(b, f));
-    y += `${i ? 'L' : 'M'}${x.toFixed(1)} ${yDb(20 * Math.log10(ya), Y1_TOP).toFixed(1)}`;
-    p += `${i ? 'L' : 'M'}${x.toFixed(1)} ${yDb(20 * Math.log10(pa), Y2_TOP).toFixed(1)}`;
+    y += `${i ? 'L' : 'M'}${x.toFixed(1)} ${yDb(ampDb(ya), Y1_TOP).toFixed(1)}`;
+    p += `${i ? 'L' : 'M'}${x.toFixed(1)} ${yDb(ampDb(pa), Y2_TOP).toFixed(1)}`;
   }
   let marks = '';
   for (const [f, l] of [

@@ -3,6 +3,7 @@
 import { pixelRatio } from '@lib/gfx/canvas';
 import { surface } from '@lib/gfx/wave-canvas';
 import { clamp } from '@lib/num/clamp';
+import { powerDb } from '@lib/num/db';
 import { cssVars } from '@lib/ui/theme';
 import { FS } from './encoder';
 import { bandOf, type Spectrogram } from './evaluate';
@@ -160,7 +161,7 @@ function renderSg(c: SgCanvas, o: SgInput, W: number, H: number): void {
       if (mode === 'over' && o.ratio) {
         v *= 0.3;
         const q = o.ratio[ov * (o.nBands ?? 1) + rowBand[r]],
-          a = q > 1 && (!lp || rowF[r] < lp) ? clamp((10 * Math.log10(q)) / 10, 0.25, 1) : 0;
+          a = q > 1 && (!lp || rowF[r] < lp) ? clamp(powerDb(q) / 10, 0.25, 1) : 0;
         for (let k = 0; k < 3; k++) px[p + k] = (c0[k] + (c1[k] - c0[k]) * v) * (1 - a) + w[k] * a;
       } else for (let k = 0; k < 3; k++) px[p + k] = c0[k] + (c1[k] - c0[k]) * v;
       px[p + 3] = 255;

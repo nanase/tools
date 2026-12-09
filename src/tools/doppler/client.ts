@@ -8,6 +8,7 @@ import { absorption, soundSpeed } from '@lib/audio/air';
 import { onPick, pickAct } from '@lib/audio/gesture';
 import { pixelRatio, resizeCanvas } from '@lib/gfx/canvas';
 import { perfNow } from '@lib/num/clock';
+import { ampDb } from '@lib/num/db';
 import { minus } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
@@ -66,10 +67,10 @@ function fRef(): number {
 function level(e: Emission): number {
   const s = spec(),
     a = Math.abs(ampFactor(e.r, e.mr, s.r0));
-  return s.db + 20 * Math.log10(a) - (absorb ? absorption(fRef() * Math.abs(e.ratio), { t: temp, rh }) * e.r : 0);
+  return s.db + ampDb(a) - (absorb ? absorption(fRef() * Math.abs(e.ratio), { t: temp, rh }) * e.r : 0);
 }
 /** 距離だけで弱まるときの音圧レベル [dB] */
-const levelR = (r: number): number => spec().db + 20 * Math.log10(spec().r0 / Math.max(1, r));
+const levelR = (r: number): number => spec().db + ampDb(spec().r0 / Math.max(1, r));
 
 /* ---------- 位置（図の座標: 道路が y = 0、x は右向き [m]） ---------- */
 let xs = 0,

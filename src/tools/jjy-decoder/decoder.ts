@@ -2,6 +2,7 @@
  * 復号（DOM に依存しない）: 包絡線（1 ms ごと）→ しきい値 → パルス → 分の同期 → 1 分ぶんの符号 → 値とフラグ。
  * 符号の割り当ては JJY のページ（../jjy/code.ts）と共有する
  */
+import { powerDbPlus } from '@lib/num/db';
 import { type Code, FIELDS, type Field, MARKERS, PA1, PA2 } from '../jjy/code';
 import { p2 } from '../jjy/time';
 
@@ -426,7 +427,7 @@ export class Decoder {
     if (!n) return -Infinity;
     let s = 0;
     for (let i = k - n + 1; i <= k; i++) s += this.W[i & this.M];
-    return 10 * Math.log10(s / n + 1e-12);
+    return powerDbPlus(s / n, 1e-12);
   }
 
   quality(): Quality {

@@ -7,6 +7,7 @@
 
 import { onPick, pickAct } from '@lib/audio/gesture';
 import { VOL as FM_VOL } from '@lib/audio/params';
+import { ampDb, powerDb, powerDbPlus } from '@lib/num/db';
 import { fmt, fmtR, minus, plain, ro } from '@lib/num/format';
 import { random } from '@lib/num/rng';
 import { initToolPage } from '@lib/page/tool-page';
@@ -610,7 +611,7 @@ function refDb(f: number): number {
   let v = idealDb(spec, f);
   if (S.kind === 'lfsr' && spec.period) {
     const k = S.clk / spec.period / ((1.5 * fs) / S.N);
-    if (k >= 2) v += 10 * Math.log10(k);
+    if (k >= 2) v += powerDb(k);
   }
   return v;
 }
@@ -632,7 +633,7 @@ function drawSpec(): void {
     const P = welch.P;
     for (let j = 0; j < NP; j++) {
       const v = meanAt(P, map, j);
-      d += `${j ? 'L' : 'M'}${((j * W) / (NP - 1)).toFixed(1)} ${yOf(10 * Math.log10(v + 1e-30) + off).toFixed(1)}`;
+      d += `${j ? 'L' : 'M'}${((j * W) / (NP - 1)).toFixed(1)} ${yOf(powerDbPlus(v, 1e-30) + off).toFixed(1)}`;
     }
   }
   $('#sp-t1').setAttribute('d', d);
@@ -643,7 +644,7 @@ function drawSpec(): void {
   } else {
     const j = Math.round((curS / W) * (NP - 1)),
       f = ax.inv(j / (NP - 1)),
-      v = 10 * Math.log10(meanAt(welch.P, map, j) + 1e-30) + off;
+      v = powerDbPlus(meanAt(welch.P, map, j), 1e-30) + off;
     $('#sp-cur').setAttribute('d', `M${curS.toFixed(1)} 0V${H}`);
     txt('#sp-rd', `f ${fmtR(f, 'Hz', 4)}   PSD ${dbT(v)} dBFS/Hz   REF ${f > 0 ? dbT(refDb(f)) : '—'}`);
   }
@@ -676,7 +677,7 @@ function sgPush(n: number): void {
   }
   rawPower(ring, wpos, S.N, rawP, rawSeg, rawTmp);
   const col = new Float32Array(SGH);
-  for (let j = 0; j < SGH; j++) col[SGH - 1 - j] = 10 * Math.log10(meanAt(rawP, sgMap, j) + 1e-30) + off;
+  for (let j = 0; j < SGH; j++) col[SGH - 1 - j] = powerDbPlus(meanAt(rawP, sgMap, j), 1e-30) + off;
   for (let c = 0; c < n; c++) {
     for (let r = 0; r < SGH; r++) sgData[r * SGW + head] = col[r];
     head = (head + 1) % SGW;
@@ -796,7 +797,7 @@ function measure(): void {
   if (S.wv === 'hist') hgram = hist(ring, wpos, cnt, S.rng, HB);
   const r = dbfs(Math.SQRT2 * st.rms),
     pk = dbfs(st.peak),
-    cf = st.rms > 0 ? 20 * Math.log10(st.peak / st.rms) : Number.NaN;
+    cf = st.rms > 0 ? ampDb(st.peak / st.rms) : Number.NaN;
   html('#o-sl', fit ? `${signed(fit.slope)}<span class="u">dB/oct</span>` : '—');
   html('#o-rms', `${dbT(r)}<span class="u">dBFS</span>`);
   html('#o-pk', `${dbT(pk)}<span class="u">dBFS</span>`);

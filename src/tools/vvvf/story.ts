@@ -2,7 +2,9 @@
  * 「VVVF のしくみ」の図: 8 つの工程を順に動かす。値は固定で、運転や車種では変わらない。
  * t は工程の中の経過時間 [s]。カードの小さい図は t を固定して描く
  */
+
 import { COL, surface } from '@lib/gfx/wave-canvas';
+import { ampDbPlus } from '@lib/num/db';
 import { tri } from './inverter';
 
 type Ctx = CanvasRenderingContext2D;
@@ -75,7 +77,7 @@ function spec(cols: number): Float32Array {
     df = Fs / N;
   for (let k = Math.ceil(100 / df); k * df < 4000; k++) {
     const q = Math.floor(((k * df) / 4000) * cols);
-    out[q] = Math.max(out[q], 20 * Math.log10(Math.hypot(re[k], im[k]) + 1e-6));
+    out[q] = Math.max(out[q], ampDbPlus(Math.hypot(re[k], im[k]), 1e-6));
   }
   SPEC = out;
   return out;

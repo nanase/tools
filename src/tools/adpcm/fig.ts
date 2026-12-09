@@ -1,5 +1,7 @@
 /** ADPCM のページの図（canvas）: 全体・拡大・段階の間隔。色と面の用意は共通の部品（src/lib/gfx/wave-canvas.ts）を使う */
+
 import { COL, readAt, surface, timeLabel, yAxisLabel } from '@lib/gfx/wave-canvas';
+import { powerDbPlus } from '@lib/num/db';
 import { mod } from '@lib/num/mod';
 import { delta } from './adpcm';
 import type { Out } from './worker';
@@ -279,7 +281,7 @@ function paintWhole(o: HTMLCanvasElement, r: Out, W: number, H: number, d: numbe
   q.lineWidth = 1.2;
   trace((b) => Ys(b.st));
   /* 誤差の電力（0〜−80 dB） */
-  const db = (v: number, n: number) => (n ? 10 * Math.log10(v / n + 1e-12) : -80),
+  const db = (v: number, n: number) => (n ? powerDbPlus(v / n, 1e-12) : -80),
     Ye = (v: number) => y3 + 2 + (Math.max(-80, Math.min(0, v)) / -80) * (h3 - 4);
   q.strokeStyle = COL.grid;
   q.lineWidth = 1;

@@ -9,6 +9,7 @@
  * 押す揺れ（rocking）と、質量とばねで 2 つの足を同じ向きに押す上下の動き（bouncing）。
  * 駒と胴をつないだ系の固有モードを先に求めておき、音を作る側は独立な共振器の和として回す
  */
+import type { Cx } from '@lib/num/complex';
 import { gaussEps12, mulberry32 } from '@lib/num/rng';
 
 /** 空気: 密度 [kg/m³]・音速 [m/s] */
@@ -17,10 +18,6 @@ const AIR = { rho: 1.2, c: 343 } as const;
 export const R_MIC = 1.2;
 
 /** 複素数 */
-export interface Cx {
-  re: number;
-  im: number;
-}
 
 export interface BodySpec {
   /** 駒の揺れ: 足を固定したときの共振 [Hz] と、上部の慣性モーメント [kg·m²] */

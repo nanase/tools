@@ -1,6 +1,7 @@
 /** 川の枠の図（上から見た川・岸の目盛り・ブイ・ボート・矢印）。キャンバスに描き、計算は持たない */
 
 import { fitContext, pixelRatio } from '@lib/gfx/canvas';
+import { roundStep } from '@lib/plot/axis';
 import { cssVars } from '@lib/ui/theme';
 
 /** 図の範囲 [m]。出発と目標の両側に、間の距離の 35 %（少なくとも 8 m）の余白を取る */
@@ -13,10 +14,7 @@ export function viewOf(x0: number, r: number): { lo: number; hi: number } {
 
 /** 目盛りの間隔（1-2-5）。target 本ほどになる値 */
 export function tickStep(span: number, target: number): number {
-  const raw = span / target,
-    p = 10 ** Math.floor(Math.log10(raw)),
-    m = raw / p;
-  return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p;
+  return roundStep(span / target);
 }
 
 export interface Arrow {
