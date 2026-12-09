@@ -9,7 +9,7 @@
   .pcm-side{position:sticky;top:calc(var(--rail-h) + 10px)}
 }
 /* スマートフォンは操作を先に置く */
-@media (max-width:999.9px){
+@media (--not-pc){
   .a-set{order:-2}
   .a-ls{order:-1}
 }
