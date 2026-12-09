@@ -12,7 +12,9 @@
     - ふだん使うブラウザはヘッドレスでなく、プロファイルも TEMP の外にあるので当たらない
   - -Worktree を渡したときは、コマンドラインにその worktree のパスを含む node・bun・deno（astro dev・vite・vitest など）。
     プロセスツリーごと止める。自分と自分の親は除く
-  あわせて、どのプロセスも使っていない TEMP の nanase-tools-* のフォルダを消す（-MinAgeMinutes を過ぎたもの）。
+  あわせて、起動したスクリプトが終わっているプロファイルのフォルダ（TEMP の nanase-tools-<名前>-o<PID>-…）を消す。
+  名前に PID のない nanase-tools-*（データを作るスクリプトの置き場 scripts/lib/cache.ts や、scripts/og-image.ts のプロファイルなど）は、
+  使い回すものなので古くても消さない
   -DryRun を付けると、止めずに一覧だけ出す
 #>
 param([string]$Worktree = '', [int]$MinAgeMinutes = 60, [switch]$DryRun)
@@ -72,14 +74,14 @@ foreach ($t in $targets) {
   if ($t.Dir) { $inUse.Remove($t.Dir.ToLowerInvariant()) }
 }
 
-# 使われていない古いプロファイル（scripts/headless.ts と以前のスクリプトが作ったもの）
+# 起動したスクリプトが終わっているプロファイル（scripts/headless.ts が作ったもの）。
+# 名前に PID のない nanase-tools-*（scripts/lib/cache.ts のデータの置き場など）は、使い回すので消さない
 if ($targets.Count -and -not $DryRun) { Start-Sleep -Milliseconds 500 }
 $swept = 0
 Get-ChildItem -LiteralPath $tmp -Directory -Filter 'nanase-tools-*' -ErrorAction SilentlyContinue | ForEach-Object {
   if ($inUse.ContainsKey($_.FullName.TrimEnd('\').ToLowerInvariant())) { return }
-  $owned = $_.Name -match '^nanase-tools-.+-o(\d+)-'
-  if ($owned -and $alive.ContainsKey([int]$Matches[1])) { return }
-  if (-not $owned -and $_.LastWriteTime -ge $old) { return }
+  if (-not ($_.Name -match '^nanase-tools-.+-o(\d+)-')) { return }
+  if ($alive.ContainsKey([int]$Matches[1])) { return }
   if ($DryRun) { "消す対象: $($_.Name)"; return }
   Remove-Item -LiteralPath $_.FullName -Recurse -Force -ErrorAction SilentlyContinue
   if (-not (Test-Path -LiteralPath $_.FullName)) { $swept++ }
