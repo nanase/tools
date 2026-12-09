@@ -3,7 +3,7 @@
 import { pixelRatio } from '@lib/gfx/canvas';
 import { perfNow } from '@lib/num/clock';
 import { RM } from '@lib/ui/motion';
-import { cssVars } from '@lib/ui/theme';
+import { cssVars, onThemeChange } from '@lib/ui/theme';
 import { type Img, methodOf, mkImg, type Px, resample } from './resample';
 
 type G = CanvasRenderingContext2D;
@@ -314,9 +314,6 @@ export function mountMech(host: HTMLElement): void {
     },
     { threshold: 0.05 },
   ).observe(host);
-  new MutationObserver(() => draw(perfNow())).observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ['data-theme'],
-  });
+  onThemeChange(() => draw(perfNow()));
   draw(0);
 }

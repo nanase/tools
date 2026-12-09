@@ -11,7 +11,7 @@ import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$, esc } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
-import { cssVars } from '@lib/ui/theme';
+import { cssVars, onThemeChange } from '@lib/ui/theme';
 import { mountMech } from './mech';
 import {
   type Img,
@@ -823,9 +823,9 @@ addEventListener('resize', () => {
 new ResizeObserver(() => {
   if (S.mode === 'one') drawKernel();
 }).observe(kCv);
-new MutationObserver(() => {
+onThemeChange(() => {
   if (S.mode === 'one') drawKernel();
-}).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+});
 
 imgButtons();
 mountMech($('#rz-how'));

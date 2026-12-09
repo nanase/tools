@@ -77,7 +77,9 @@ if (typeof document === 'undefined') {
       R.setImage(j.img, j.src);
       return;
     }
+    /* 結果が無いときも null を返す。返さないと、メインスレッドの計算中が解けない */
     const r = R.run(j);
     if (r) postMessage(r, { transfer: buffers(r) });
+    else postMessage(null);
   };
 }

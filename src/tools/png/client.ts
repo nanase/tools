@@ -188,7 +188,8 @@ function done(r: Reply): void {
   if (!img || r.img !== img.id) return;
   if (r.m) apply(r.m);
   else {
-    lw.release();
+    /* 失敗でも計算は終わりなので、待たせた依頼があれば流す。頼み直す経路は、その頼み直しが引き受ける */
+    const queued = lw.settle();
     setBusy(false);
     if (r.fail === 'too-many-colors') {
       /* パレットを選べなくして、ほかの色の型で符号化し直す */
@@ -203,8 +204,10 @@ function done(r: Reply): void {
         tg$.disable('file');
         tgForced = true;
         request();
+        return;
       }
     } else toast('符号化できませんでした');
+    if (queued) request();
   }
 }
 
