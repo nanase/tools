@@ -1,7 +1,8 @@
 /**
  * 木星と土星の衛星のデータを作る scripts/jupiter-moons.ts・saturn-moons.ts の共通の処理。
- * JPL Horizons の状態ベクトル、ウィキペディアの一覧、軌道の当てはめ
+ * JPL Horizons の状態ベクトル、ウィキペディアの一覧、軌道の当てはめ、表の書き出しと途中の表示
  */
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { cached, fetchText } from './cache';
 
@@ -93,6 +94,14 @@ export async function moonList(
 /** ウィキペディアの記事の本文 */
 export const wikiPage = (dir: string, url: string): Promise<string> =>
   cached(join(dir, 'wiki.txt'), () => fetchText(url, { headers: { 'User-Agent': 'nanase-tools' } }));
+
+/** ウィキペディアの一覧の行を、仮符号（なければ木星・土星の番号）で引く */
+export const wikiRow = <R>(
+  byDes: Map<string, R>,
+  byNum: Map<number, R>,
+  des: string | undefined,
+  num: number,
+): R | undefined => (des && byDes.get(des)) || (num ? byNum.get(num) : undefined);
 
 const ROMAN: Record<string, number> = { I: 1, V: 5, X: 10, L: 50 };
 export const roman = (s: string) => {
@@ -191,3 +200,39 @@ export const packState = ([, x, y, z, vx, vy, vz]: number[], pos: number, vel: n
   Math.round(vy / vel),
   Math.round(vz / vel),
 ];
+
+/**
+ * 状態の列から、knots 個ぶん（1 つおき）の状態を packState で並べる。
+ * 列が短いときは例外にする。暦の範囲が短い衛星（states の clip）だけ、short = true であるだけ並べる
+ */
+export function packKnots(st: number[][], knots: number, short = false): number[] {
+  if (!short && st.length < 2 * knots - 1)
+    throw new Error(`状態が足りません: ${st.length} 個（${2 * knots - 1} 個が要る）`);
+  const s: number[] = [];
+  for (let k = 0; k < knots && 2 * k < st.length; k++) s.push(...packState(st[2 * k], 100, 10));
+  return s;
+}
+
+/** 表に載せる衛星 */
+export interface MoonRow {
+  n: string;
+  g: number;
+  d: number;
+  s: number[];
+}
+
+/** 群の違い（一覧と軌道で食い違う衛星）を表示する */
+export function logDisagree(disagree: string[]): void {
+  console.log(disagree.length ? `群の違い:\n${disagree.join('\n')}` : '群の違いなし');
+}
+
+/** 一覧にない衛星の群を軌道から決めたことを表示する。a [km]、傾き i [°] */
+export function logUnlisted(name: string, a: number, i: number, group: string): void {
+  console.log(`一覧にない: ${name} a=${(a / 1e6).toFixed(1)}M i=${i.toFixed(0)} → ${group}`);
+}
+
+/** 表を JSON で out へ書き、個数と大きさを表示する */
+export function writeMoons<T extends { moons: MoonRow[] }>(out: URL, table: T): void {
+  writeFileSync(out, JSON.stringify(table));
+  console.log(`moons.json: ${table.moons.length} 個、${Math.round(readFileSync(out).length / 1024)} KB`);
+}
