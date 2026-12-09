@@ -3,8 +3,7 @@
  * キーは時間をかけて動かす。読み書きしたノードはページの列でも光る。
  * 比較の枠は枠ごとのキャンバスに、小さな木とページの列を描く
  */
-import { clearedFigure } from '@lib/algo/fig-canvas';
-import { pixelRatio } from '@lib/gfx/canvas';
+import { Tweener, type TweenMap } from '@lib/algo/tweener';
 import { cssVars } from '@lib/ui/theme';
 import type { Frame, Node, Trace } from './trace';
 
@@ -16,17 +15,7 @@ export interface Cell {
   /** 比較の枠のキャンバス */
   cv?: HTMLCanvasElement;
   /** キーと箱の今の位置（アニメーション） */
-  pos: Map<string, Anim>;
-}
-interface Anim {
-  x: number;
-  y: number;
-  fx: number;
-  fy: number;
-  tx: number;
-  ty: number;
-  t0: number;
-  seen: number;
+  pos: TweenMap;
 }
 interface Rect {
   x: number;
@@ -117,46 +106,7 @@ function oneHeight(W: number, t: Trace): number {
 }
 
 /* ---------- 動き ---------- */
-const ease = (u: number): number => (u < 0.5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2);
-let now = 0;
-let moveMs = 400;
-let snapNow = false;
-let baseSnap = false;
-let moving = false;
-let tickNo = 0;
-/** 目標へ時間をかけて動かす。初めて出るものは from の位置から動き出す */
-function anim(c: Cell, key: string, tx: number, ty: number, from: readonly string[] = []): { x: number; y: number } {
-  let p = c.pos.get(key);
-  if (!p || snapNow) {
-    const o = snapNow ? undefined : from.map((k) => c.pos.get(k)).find(Boolean);
-    p = o
-      ? { x: o.x, y: o.y, fx: o.x, fy: o.y, tx, ty, t0: now, seen: tickNo }
-      : { x: tx, y: ty, fx: tx, fy: ty, tx, ty, t0: -1e9, seen: tickNo };
-    c.pos.set(key, p);
-  }
-  if (p.tx !== tx || p.ty !== ty) {
-    p.fx = p.x;
-    p.fy = p.y;
-    p.tx = tx;
-    p.ty = ty;
-    p.t0 = now;
-  }
-  const u = Math.min(1, (now - p.t0) / moveMs);
-  if (u < 1) {
-    const e = ease(u);
-    p.x = p.fx + (p.tx - p.fx) * e;
-    p.y = p.fy + (p.ty - p.fy) * e;
-    moving = true;
-  } else {
-    p.x = p.tx;
-    p.y = p.ty;
-  }
-  p.seen = tickNo;
-  return p;
-}
-function sweep(c: Cell): void {
-  for (const [k, p] of c.pos) if (p.seen !== tickNo) c.pos.delete(k);
-}
+const tw = new Tweener();
 
 /* ---------- 木の配置 ---------- */
 interface Place {
@@ -261,7 +211,7 @@ function drawTree(g: CanvasRenderingContext2D, c: Cell, f: Frame, Z: Rect, mini:
     boxes = new Map<number, { x: number; y: number; w: number }>();
   for (const [id, p] of L.pos) {
     const w = p.slots * L.cw,
-      q = anim(c, `n${id}`, p.x - w / 2, p.y);
+      q = tw.move(c.pos, `n${id}`, p.x - w / 2, p.y);
     boxes.set(id, { x: q.x, y: q.y, w });
   }
   /* 枝。根元はキーの間 */
@@ -348,7 +298,7 @@ function drawTree(g: CanvasRenderingContext2D, c: Cell, f: Frame, Z: Rect, mini:
         bh = L.ch * 0.5;
       v.buf.forEach((b, i) => {
         const hot = f.hot.includes(b.k),
-          P = anim(c, `b${b.k}`, q.x + i * bw, q.y - bh - 2, [`q${b.k}`, `k${b.k}`]);
+          P = tw.move(c.pos, `b${b.k}`, q.x + i * bw, q.y - bh - 2, { from: [`q${b.k}`, `k${b.k}`] });
         g.fillStyle = hot ? C.mov : C.screen;
         g.strokeStyle = b.del ? C.bad : C.mov;
         g.lineWidth = 1.2;
@@ -370,7 +320,9 @@ function drawTree(g: CanvasRenderingContext2D, c: Cell, f: Frame, Z: Rect, mini:
   keys.sort((a, b) => Number(f.hot.includes(a.v)) - Number(f.hot.includes(b.v)));
   for (const s of keys) {
     const leafKey = s.leaf || !t.leafCopy,
-      P = anim(c, `${leafKey ? 'k' : 's'}${s.v}`, s.x, s.y, leafKey ? [`b${s.v}`, `q${s.v}`] : [`k${s.v}`]),
+      P = tw.move(c.pos, `${leafKey ? 'k' : 's'}${s.v}`, s.x, s.y, {
+        from: leafKey ? [`b${s.v}`, `q${s.v}`] : [`k${s.v}`],
+      }),
       hot = f.hot.includes(s.v),
       cmp = f.cell?.[0] === s.id && f.cell[1] === s.i,
       out = f.out.includes(s.v) || f.got.includes(s.v);
@@ -401,7 +353,7 @@ function drawTree(g: CanvasRenderingContext2D, c: Cell, f: Frame, Z: Rect, mini:
       mid = at ? at.x + at.w / 2 : Z.x + Z.w / 2,
       tx = Math.max(Z.x, Math.min(Z.x + Z.w - bw - mark, mid - (bw + mark) / 2)),
       ty = at ? Math.max(Z.y - 24, at.y - bh - (t.def.kind === 'be' ? L.ch * 0.6 : 4)) : Z.y - 24,
-      P = anim(c, `q${cur.q ? '' : cur.k}`, tx, ty);
+      P = tw.move(c.pos, `q${cur.q ? '' : cur.k}`, tx, ty);
     if (cur.q) {
       g.fillStyle = C.screen;
       g.strokeStyle = C.cmp;
@@ -501,39 +453,27 @@ function drawCell(c: Cell, o: DrawOpt): void {
   const cv = c.cv;
   if (!cv) return;
   const W = (cv.parentElement as HTMLElement).clientWidth || 300,
-    g = sizeCanvas(cv, W, CMP_H),
+    g = tw.fit(cv, W, CMP_H),
     f = o.frameOf(c);
   if (!g) return;
   if (f.say) text(g, f.say, 10, 14, C.ink2, 12.5, 700, 'left');
   drawTree(g, c, f, { x: 8, y: 34, w: W - 16, h: CMP_H - 34 - 48 }, true, null);
   drawPages(g, c, f, { x: 10, y: CMP_H - 40, w: W - 20, h: 36 }, true, null);
-  sweep(c);
-}
-/** キャンバスの大きさを合わせて消す。大きさが変わったら動きを飛ばす */
-function sizeCanvas(cv: HTMLCanvasElement, W: number, H: number): CanvasRenderingContext2D | null {
-  snapNow = baseSnap;
-  return clearedFigure(cv, W, H, pixelRatio(Infinity), () => {
-    snapNow = true;
-  });
+  tw.sweep(c.pos);
 }
 /** 図を描く。キーがまだ動いている間は true を返す */
 export function drawFig(cv: HTMLCanvasElement, cells: Cell[], o: DrawOpt): boolean {
-  now = o.now;
-  /* 次の手順の前に動き終える長さ */
-  moveMs = Math.max(50, Math.min(650, 760 / o.rate));
-  baseSnap = o.snap;
-  moving = false;
-  tickNo++;
+  tw.begin({ now: o.now, rate: o.rate, snap: o.snap });
   hits = [];
   if (o.cmp) {
     for (const c of cells) drawCell(c, o);
-    return moving;
+    return tw.moving;
   }
   const c = cells[0],
     W = (cv.parentElement as HTMLElement).clientWidth || 700,
     H = oneHeight(W, c.trace),
-    g = sizeCanvas(cv, W, H);
+    g = tw.fit(cv, W, H);
   if (g) drawOne(g, c, o.frameOf(c), W, H, o);
-  sweep(c);
-  return moving;
+  tw.sweep(c.pos);
+  return tw.moving;
 }

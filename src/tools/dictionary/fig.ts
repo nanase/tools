@@ -3,8 +3,7 @@
  * チェイン法は箱の下に列を伸ばし、カッコウ・ハッシュ法は表を 2 つ、入れた順を保つ辞書は番号の表と項目の列を描く。
  * 図の高さは記録の中の最大の表で決め、拡張で表が 2 倍になっても枠の高さは変えない
  */
-import { clearedFigure } from '@lib/algo/fig-canvas';
-import { pixelRatio } from '@lib/gfx/canvas';
+import { Tweener, type TweenMap } from '@lib/algo/tweener';
 import { cssVars } from '@lib/ui/theme';
 import { type Addr, type Frame, inspect, meaningOf, type Shape, TOMB, type Trace } from './model';
 
@@ -16,17 +15,7 @@ export interface Cell {
   /** 比較の枠のキャンバス */
   cv?: HTMLCanvasElement;
   /** 札の今の位置（アニメーション） */
-  pos: Map<string, Anim>;
-}
-interface Anim {
-  x: number;
-  y: number;
-  fx: number;
-  fy: number;
-  tx: number;
-  ty: number;
-  t0: number;
-  seen: number;
+  pos: TweenMap;
 }
 export interface DrawOpt {
   cmp: boolean;
@@ -107,43 +96,7 @@ const narrowOf = (W: number): boolean => W < 620;
 const hex = (h: number): string => `0x${h.toString(16).padStart(8, '0')}`;
 
 /* ---------- 動き ---------- */
-const ease = (u: number): number => (u < 0.5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2);
-let now = 0;
-let moveMs = 400;
-let snapNow = false;
-let baseSnap = false;
-let moving = false;
-let tickNo = 0;
-/** 目標へ時間をかけて動かす */
-function anim(c: Cell, key: string, tx: number, ty: number): { x: number; y: number } {
-  let p = c.pos.get(key);
-  if (!p || snapNow) {
-    p = { x: tx, y: ty, fx: tx, fy: ty, tx, ty, t0: -1e9, seen: tickNo };
-    c.pos.set(key, p);
-  }
-  if (p.tx !== tx || p.ty !== ty) {
-    p.fx = p.x;
-    p.fy = p.y;
-    p.tx = tx;
-    p.ty = ty;
-    p.t0 = now;
-  }
-  const u = Math.min(1, (now - p.t0) / moveMs);
-  if (u < 1) {
-    const e = ease(u);
-    p.x = p.fx + (p.tx - p.fx) * e;
-    p.y = p.fy + (p.ty - p.fy) * e;
-    moving = true;
-  } else {
-    p.x = p.tx;
-    p.y = p.ty;
-  }
-  p.seen = tickNo;
-  return p;
-}
-function sweep(c: Cell): void {
-  for (const [k, p] of c.pos) if (p.seen !== tickNo) c.pos.delete(k);
-}
+const tw = new Tweener();
 
 /* ---------- 形 ---------- */
 const shapes = new WeakMap<Frame, Shape>();
@@ -323,7 +276,7 @@ function drawTable(
   }
   /* 札 */
   for (const it of L.items) {
-    const p = anim(c, it.k, it.x, it.y),
+    const p = tw.move(c.pos, it.k, it.x, it.y),
       st = stateOf(f, it.a),
       [bg, fg] = fillOf(st);
     rrect(g, p.x, p.y, it.w, it.h);
@@ -396,7 +349,7 @@ function drawCur(
   /* 追加のキーは表へ入ると札が消え、箱の札へ動く */
   if (f.q || !inT || f.kick) {
     const key = f.q ? 'q' : f.cur,
-      p = anim(c, key, x, y);
+      p = tw.move(c.pos, key, x, y);
     if (f.q) {
       rrect(g, p.x, p.y, w, h);
       g.fillStyle = C.screen;
@@ -482,13 +435,6 @@ function drawOne(g: CanvasRenderingContext2D, c: Cell, f: Frame, W: number, H: n
         : `負荷率 ${s.load.toFixed(2)}・場所 ${f.M}・キー ${s.n}${s.tomb ? `・削除済み ${s.tomb}` : ''}`;
   text(g, foot, 14, H - 14, C.ink2, 13, 600, 'left');
 }
-/** キャンバスの大きさを合わせて消す。大きさが変わったら動きを飛ばす */
-function sizeCanvas(cv: HTMLCanvasElement, W: number, H: number): CanvasRenderingContext2D | null {
-  snapNow = baseSnap;
-  return clearedFigure(cv, W, H, pixelRatio(Infinity), () => {
-    snapNow = true;
-  });
-}
 /** 比較の枠を 1 つ描く */
 function drawCell(c: Cell, o: DrawOpt): void {
   const cv = c.cv;
@@ -497,7 +443,7 @@ function drawCell(c: Cell, o: DrawOpt): void {
     f = o.frameOf(c),
     L = layout(f, c.trace, W, topOf(W, true), true),
     H = L.H + 22,
-    g = sizeCanvas(cv, W, H);
+    g = tw.fit(cv, W, H);
   if (!g) return;
   if (f.say) text(g, f.say, 10, 14, C.ink2, 12.5, 700, 'left');
   const slots = drawTable(g, c, f, L, true, null);
@@ -513,30 +459,25 @@ function drawCell(c: Cell, o: DrawOpt): void {
     600,
     'left',
   );
-  sweep(c);
+  tw.sweep(c.pos);
 }
 /** 図を描く。札がまだ動いている間は true を返す */
 export function drawFig(cv: HTMLCanvasElement, cells: Cell[], o: DrawOpt): boolean {
-  now = o.now;
-  /* 次の手順の前に動き終える長さ */
-  moveMs = Math.max(50, Math.min(650, 760 / o.rate));
-  baseSnap = o.snap;
-  moving = false;
-  tickNo++;
+  tw.begin({ now: o.now, rate: o.rate, snap: o.snap });
   hits = [];
   if (o.cmp) {
     for (const c of cells) drawCell(c, o);
-    return moving;
+    return tw.moving;
   }
   const c = cells[0],
     W = (cv.parentElement as HTMLElement).clientWidth || 700,
     f = o.frameOf(c),
     L = layout(f, c.trace, W, topOf(W, false), false),
     H = L.H + 34,
-    g = sizeCanvas(cv, W, H);
+    g = tw.fit(cv, W, H);
   if (g) drawOne(g, c, f, W, H, L, o);
-  sweep(c);
-  return moving;
+  tw.sweep(c.pos);
+  return tw.moving;
 }
 /** なぞったキーの説明 */
 export function describe(t: Trace, f: Frame, k: string): string {

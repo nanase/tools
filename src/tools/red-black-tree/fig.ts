@@ -3,8 +3,7 @@
  * 入れるキーと探しているキーは札にして、今比べているノードの上に出す。
  * 比較の枠は枠ごとのキャンバスに小さな木を描く
  */
-import { clearedFigure } from '@lib/algo/fig-canvas';
-import { pixelRatio } from '@lib/gfx/canvas';
+import { Tweener, type TweenMap } from '@lib/algo/tweener';
 import { cssVars } from '@lib/ui/theme';
 import { type Frame, inspect, type Shape, type Trace } from './model';
 
@@ -16,17 +15,7 @@ export interface Cell {
   /** 比較の枠のキャンバス */
   cv?: HTMLCanvasElement;
   /** ノードと札の今の位置（アニメーション） */
-  pos: Map<string, Anim>;
-}
-interface Anim {
-  x: number;
-  y: number;
-  fx: number;
-  fy: number;
-  tx: number;
-  ty: number;
-  t0: number;
-  seen: number;
+  pos: TweenMap;
 }
 interface Rect {
   x: number;
@@ -125,46 +114,7 @@ function oneHeight(W: number, t: Trace): number {
 }
 
 /* ---------- 動き ---------- */
-const ease = (u: number): number => (u < 0.5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2);
-let now = 0;
-let moveMs = 400;
-let snapNow = false;
-let baseSnap = false;
-let moving = false;
-let tickNo = 0;
-/** 目標へ時間をかけて動かす。初めて出るものは from の位置から動き出す */
-function anim(c: Cell, key: string, tx: number, ty: number, from: readonly string[] = []): { x: number; y: number } {
-  let p = c.pos.get(key);
-  if (!p || snapNow) {
-    const o = snapNow ? undefined : from.map((k) => c.pos.get(k)).find(Boolean);
-    p = o
-      ? { x: o.x, y: o.y, fx: o.x, fy: o.y, tx, ty, t0: now, seen: tickNo }
-      : { x: tx, y: ty, fx: tx, fy: ty, tx, ty, t0: -1e9, seen: tickNo };
-    c.pos.set(key, p);
-  }
-  if (p.tx !== tx || p.ty !== ty) {
-    p.fx = p.x;
-    p.fy = p.y;
-    p.tx = tx;
-    p.ty = ty;
-    p.t0 = now;
-  }
-  const u = Math.min(1, (now - p.t0) / moveMs);
-  if (u < 1) {
-    const e = ease(u);
-    p.x = p.fx + (p.tx - p.fx) * e;
-    p.y = p.fy + (p.ty - p.fy) * e;
-    moving = true;
-  } else {
-    p.x = p.tx;
-    p.y = p.ty;
-  }
-  p.seen = tickNo;
-  return p;
-}
-function sweep(c: Cell): void {
-  for (const [k, p] of c.pos) if (p.seen !== tickNo) c.pos.delete(k);
-}
+const tw = new Tweener();
 
 /* ---------- 形 ---------- */
 const shapes = new WeakMap<Frame, Shape>();
@@ -211,7 +161,7 @@ function drawTree(g: CanvasRenderingContext2D, c: Cell, f: Frame, Z: Rect, o: Tr
     size = o.mini ? (r >= 9 ? 12 : 0) : r >= 13 ? 15 : r >= 10.5 ? 13 : 0,
     P = new Map<number, { x: number; y: number }>();
   s.order.forEach((k, i) => {
-    P.set(k, anim(c, `n${k}`, x0 + (i + 0.5) * sp, Z.y + s.depth[k] * dy, ['q']));
+    P.set(k, tw.move(c.pos, `n${k}`, x0 + (i + 0.5) * sp, Z.y + s.depth[k] * dy, { from: ['q'] }));
   });
   const fam = (k: number): '' | 'self' | 'kin' => {
     const h = o.hover;
@@ -323,7 +273,7 @@ function drawTree(g: CanvasRenderingContext2D, c: Cell, f: Frame, Z: Rect, o: Tr
       right = at ? at.x + r + 4 : Z.x + Z.w / 2 - (bw + mark) / 2,
       tx = at && right + bw + mark > Z.x + Z.w + 12 ? at.x - r - 4 - bw - mark : right,
       ty = at ? at.y - r - bh + 4 : Z.y - bh - 8,
-      Q = anim(c, 'q', tx, ty);
+      Q = tw.move(c.pos, 'q', tx, ty);
     if (cur.q) {
       g.fillStyle = C.screen;
       g.strokeStyle = C.cmp;
@@ -378,40 +328,28 @@ function drawCell(c: Cell, o: DrawOpt): void {
   const cv = c.cv;
   if (!cv) return;
   const W = (cv.parentElement as HTMLElement).clientWidth || 300,
-    g = sizeCanvas(cv, W, CMP_H),
+    g = tw.fit(cv, W, CMP_H),
     f = o.frameOf(c);
   if (!g) return;
   if (f.say) text(g, f.say, 10, 14, C.ink2, 12.5, 700, 'left');
   drawTree(g, c, f, { x: 8, y: 40, w: W - 16, h: CMP_H - 40 - 30 }, { mini: true, hover: null, nil: false });
   const s = shapeOf(f);
   if (s.n) text(g, `高さ ${s.h}`, 10, CMP_H - 12, C.ink2, 12.5, 600, 'left');
-  sweep(c);
-}
-/** キャンバスの大きさを合わせて消す。大きさが変わったら動きを飛ばす */
-function sizeCanvas(cv: HTMLCanvasElement, W: number, H: number): CanvasRenderingContext2D | null {
-  snapNow = baseSnap;
-  return clearedFigure(cv, W, H, pixelRatio(Infinity), () => {
-    snapNow = true;
-  });
+  tw.sweep(c.pos);
 }
 /** 図を描く。ノードがまだ動いている間は true を返す */
 export function drawFig(cv: HTMLCanvasElement, cells: Cell[], o: DrawOpt): boolean {
-  now = o.now;
-  /* 次の手順の前に動き終える長さ */
-  moveMs = Math.max(50, Math.min(650, 760 / o.rate));
-  baseSnap = o.snap;
-  moving = false;
-  tickNo++;
+  tw.begin({ now: o.now, rate: o.rate, snap: o.snap });
   hits = [];
   if (o.cmp) {
     for (const c of cells) drawCell(c, o);
-    return moving;
+    return tw.moving;
   }
   const c = cells[0],
     W = (cv.parentElement as HTMLElement).clientWidth || 700,
     H = oneHeight(W, c.trace),
-    g = sizeCanvas(cv, W, H);
+    g = tw.fit(cv, W, H);
   if (g) drawOne(g, c, o.frameOf(c), W, H, o);
-  sweep(c);
-  return moving;
+  tw.sweep(c.pos);
+  return tw.moving;
 }
