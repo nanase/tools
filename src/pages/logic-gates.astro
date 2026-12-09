@@ -38,7 +38,7 @@ const WAVES = [
       </div>
       <div class="lg-pick">
         <button type="button" class="lg-pv" id="lg-prev" title="前の回路" aria-label="前の回路"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 2.5L4 6l3.5 3.5"/></svg></button>
-        <div class="sel lg-selw"><select id="lg-sel" aria-label="回路" autocomplete="off">
+        <div class="selbox bold lg-selw"><select id="lg-sel" aria-label="回路" autocomplete="off">
           {GROUPS.map(([g, nm]) => (
             <optgroup label={nm}>{SAMPLES.filter((c) => c.g === g).map((c) => <option value={c.id} selected={c.id === DEF.id}>{c.name}</option>)}</optgroup>
           ))}

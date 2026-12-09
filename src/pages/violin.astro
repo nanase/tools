@@ -130,7 +130,7 @@ const METERS = [
           <div class="prow pick" id="p-piece">
             <div class="c-sym" aria-hidden="true"></div>
             <div class="c-name"><label class="pn" id="n-piece" for="piece">曲</label><p class="desc tip" id="t-piece" role="tooltip" hidden>著作権の切れた無伴奏の曲。弦・弓の向き・重音や和音の弾き方はこのツールで決定</p></div>
-            <div class="c-val sel"><select id="piece" autocomplete="off" aria-describedby="t-piece">{PIECES.map((p) => <option value={p.v} title={p.by}>{p.name}</option>)}</select></div>
+            <div class="c-val selbox"><select id="piece" autocomplete="off" aria-describedby="t-piece">{PIECES.map((p) => <option value={p.v} title={p.by}>{p.name}</option>)}</select></div>
           </div>
           <MidiFileParts />
         </div>

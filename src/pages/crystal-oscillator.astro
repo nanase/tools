@@ -42,7 +42,7 @@ const metrics =
         </div>
         <div class="xo-pick">
           <button type="button" class="xo-pv" id="xo-prev" title="前の水晶" aria-label="前の水晶"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 2.5L4 6l3.5 3.5"/></svg></button>
-          <div class="xo-selw"><select id="xo-xt" aria-label="水晶" autocomplete="off">
+          <div class="selbox bold xo-selw"><select id="xo-xt" aria-label="水晶" autocomplete="off">
             {groups.map((g) => (
               <optgroup label={g}>{CRYSTALS.filter((x) => x.grp === g).map((x) => <option value={x.id} selected={x.id === 'm16'}>{x.name}</option>)}</optgroup>
             ))}
