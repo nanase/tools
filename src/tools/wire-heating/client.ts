@@ -11,33 +11,17 @@ import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
 import { onThemeChange } from '@lib/ui/theme';
 import { BD, type Pattern, T_CAP } from './board';
-import {
-  type BoardRec,
-  boardCell,
-  type Ctx,
-  drawAir,
-  drawBal,
-  drawBoard,
-  drawBprof,
-  drawPath,
-  drawProf,
-  drawTime,
-  drawWire,
-  drawXs,
-  fmtC,
-  jMax,
-  lenText,
-  type Particle,
-  pathCoord,
-  readCols,
-  type TMap,
-  timeAt,
-  tOf,
-  uOf,
-  type WireOpt,
-} from './fig';
+import { boardCell, drawBoard, drawBprof, jMax } from './board-fig';
+import { drawAir, drawWire } from './fig';
+import { drawProf, drawTime, timeAt } from './graph';
+import { fmtC, lenText, readCols } from './paint';
 import { PARAMS, PATH_H, type PKey, PRESET } from './params';
+import type { Particle } from './particles';
+import { drawPath, pathCoord } from './path';
+import { drawBal, drawXs } from './section';
 import { type WireSim, wireSim } from './sim';
+import { type TMap, tOf, uOf } from './time';
+import type { BoardRec, Ctx, WireOpt } from './types';
 import { type MatId, PVC, pathOf, type SurfId, type WireIn } from './wire';
 import type { BoardChunk, BoardReq } from './worker';
 

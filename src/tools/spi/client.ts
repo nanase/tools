@@ -11,9 +11,12 @@ import { $, setHtml as html } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { Toggle } from '@lib/ui/toggle';
 import { type Config, DEVS, type Mode, resultOf, type Sim, simulate } from './bus';
-import { COL_W, colHeight, drawBus, drawWhole, drawZoom, readCols, sayColor, wholeAt } from './fig';
+import { COL_W, colHeight } from './column';
+import { drawBus } from './fig';
+import { readCols, sayColor } from './paint';
 import { PARAMS, type PKey } from './params';
 import { say } from './story';
+import { drawWhole, drawZoom, wholeAt } from './waveform';
 
 initToolPage();
 
