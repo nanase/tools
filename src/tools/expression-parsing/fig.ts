@@ -3,8 +3,7 @@
  * 丸の木と動きは二分ヒープのページに合わせる。字句解析の工程だけ文字と字句の 2 段を描く。
  * 比較の枠は枠ごとのキャンバスに小さく描く
  */
-import { clearedFigure } from '@lib/algo/fig-canvas';
-import { pixelRatio } from '@lib/gfx/canvas';
+import { Tweener, type TweenMap } from '@lib/algo/tweener';
 import { cssVars } from '@lib/ui/theme';
 import { SYM } from './defs';
 import type { LexFrame } from './lex';
@@ -19,17 +18,7 @@ export interface Cell {
   /** 比較の枠のキャンバス */
   cv?: HTMLCanvasElement;
   /** 丸の今の位置（アニメーション）。字句の番号で持つので、木が組み変わっても同じ丸が動く */
-  pos: Map<string, Anim>;
-}
-interface Anim {
-  x: number;
-  y: number;
-  fx: number;
-  fy: number;
-  tx: number;
-  ty: number;
-  t0: number;
-  arc: number;
+  pos: TweenMap;
 }
 interface Rect {
   x: number;
@@ -116,42 +105,7 @@ function box(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: nu
 }
 
 /* ---------- 動き ---------- */
-const ease = (u: number): number => (u < 0.5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2);
-let now = 0;
-let moveMs = 400;
-let snapNow = false;
-let baseSnap = false;
-let moving = false;
-function anim(c: Cell, key: string, tx: number, ty: number, arc = 0): { x: number; y: number } {
-  let p = c.pos.get(key);
-  if (!p || snapNow) {
-    p = { x: tx, y: ty, fx: tx, fy: ty, tx, ty, t0: -1e9, arc: 0 };
-    c.pos.set(key, p);
-  }
-  if (p.tx !== tx || p.ty !== ty) {
-    p.fx = p.x;
-    p.fy = p.y;
-    p.tx = tx;
-    p.ty = ty;
-    p.t0 = now;
-    p.arc = arc;
-  }
-  const u = Math.min(1, (now - p.t0) / moveMs);
-  if (u < 1) {
-    const e = ease(u),
-      dx = p.tx - p.fx,
-      dy = p.ty - p.fy,
-      len = Math.hypot(dx, dy) || 1,
-      bow = Math.sin(Math.PI * u) * p.arc;
-    p.x = p.fx + dx * e + (-dy / len) * bow;
-    p.y = p.fy + dy * e + (dx / len) * bow;
-    moving = true;
-  } else {
-    p.x = p.tx;
-    p.y = p.ty;
-  }
-  return p;
-}
+const tw = new Tweener();
 
 /* ---------- 字句の帯 ---------- */
 interface Cols {
@@ -257,7 +211,7 @@ function drawForest(g: CanvasRenderingContext2D, c: Cell, f: Frame, stage: Stage
   for (const n of L.list) {
     const key = `n${n.tok}`;
     keep.add(key);
-    const p = anim(c, key, n.x, n.y, f.mk === n.id ? 12 : 0);
+    const p = tw.move(c.pos, key, n.x, n.y, { arc: f.mk === n.id ? 12 : 0 });
     P.set(n.id, { ...n, ax: p.x, ay: p.y });
   }
   for (const k of c.pos.keys()) if (k[0] === 'n' && !keep.has(k)) c.pos.delete(k);
@@ -486,31 +440,21 @@ const frameOf = (tr: Trace, stage: Exclude<Stage, 'lex'>, step: number): Frame =
   const L = framesOf(tr, stage);
   return L[Math.min(step, L.length - 1)];
 };
-function sizeCanvas(cv: HTMLCanvasElement, W: number, H: number): CanvasRenderingContext2D | null {
-  snapNow = baseSnap;
-  return clearedFigure(cv, W, H, pixelRatio(Infinity), () => {
-    snapNow = true;
-  });
-}
 /** 図を描く。丸がまだ動いている間は true を返す */
 export function drawFig(cv: HTMLCanvasElement, cells: Cell[], o: DrawOpt): boolean {
-  now = o.now;
-  /* 次の手順の前に動き終える長さ */
-  moveMs = Math.max(50, Math.min(650, 760 / o.rate));
-  baseSnap = o.snap;
-  moving = false;
+  tw.begin({ now: o.now, rate: o.rate, snap: o.snap });
   if (o.cmp) {
     for (const c of cells) {
       if (!c.cv) continue;
       const W = (c.cv.parentElement as HTMLElement).clientWidth || 300,
-        g = sizeCanvas(c.cv, W, CMP_H);
+        g = tw.fit(c.cv, W, CMP_H);
       if (g) drawMini(g, c, o, W, CMP_H);
     }
-    return moving;
+    return tw.moving;
   }
   const W = (cv.parentElement as HTMLElement).clientWidth || 700,
     H = oneHeight(W),
-    g = sizeCanvas(cv, W, H);
+    g = tw.fit(cv, W, H);
   if (g && cells[0]) drawOne(g, cells[0], o, W, H);
-  return moving;
+  return tw.moving;
 }
