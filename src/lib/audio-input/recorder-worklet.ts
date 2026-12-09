@@ -1,10 +1,10 @@
 /**
- * マイクの音をそのまま受け取る AudioWorklet。rec.ts が ?worker&url で読み込み、'wd-rec' として使う。
+ * マイクの音をそのまま受け取る AudioWorklet。recorder.ts が ?worker&url で読み込み、'mic-rec' として使う。
  * 入力の各ブロックを、チャンネルを平均したモノラルにして port へ送る
  */
 
 registerProcessor(
-  'wd-rec',
+  'mic-rec',
   class extends AudioWorkletProcessor {
     process(inputs: Float32Array[][]): boolean {
       const ch = inputs[0];

@@ -2,7 +2,7 @@
  * wavelet-denoise の計算の固定。clips（試しの音と雑音・SN 比・最も静かな区間）、code（残す境・量子化・ビット数の見積もり）、
  * fourier（DCT・DFT・MDCT と窓）、thresh（SURE・Bayes・σ の推定・閾値の計画・縮め）、run（雑音除去と 4 つの基底での圧縮）。
  * 標本化周波数は 4 kHz の短い音。音は種つきの乱数で作る。
- * 対象外は fig・params・deck・set・rec・rec-worklet・worker・client（描画・録音・画面・ワーカー）
+ * 対象外は fig・params・deck・set・worker・client（描画・再生・画面・ワーカー）
  */
 import { mulberry32 } from '../../../src/lib/num/rng';
 import { maxLevel, snr as snrOf, wavedec } from '../../../src/tools/wavelet/dwt';

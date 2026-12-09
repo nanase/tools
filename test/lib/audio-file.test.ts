@@ -1,0 +1,146 @@
+import { describe, expect, it } from 'vitest';
+import { type AudioFileOpts, bindAudioFile } from '../../src/lib/audio-input/audio-file';
+
+type Handler = (e: unknown) => void;
+
+/** イベントの受け口と、クラス・文字列を持つ要素の代わり */
+function fakeEl() {
+  const on: Record<string, Handler> = {};
+  const cls = new Set<string>();
+  return {
+    on,
+    cls,
+    textContent: '',
+    value: 'x',
+    files: undefined as File[] | undefined,
+    clicks: 0,
+    click() {
+      this.clicks++;
+    },
+    addEventListener: (t: string, f: Handler) => {
+      on[t] = f;
+    },
+    contains: (n: unknown) => n === 'inside',
+    classList: {
+      add: (c: string) => cls.add(c),
+      remove: (c: string) => cls.delete(c),
+    },
+  };
+}
+
+/** 長さと標本化周波数だけを持つ、復号した音の代わり */
+const buf = (length: number, sampleRate: number) => ({ length, sampleRate, duration: length / sampleRate });
+const file = (name: string) => ({ name, arrayBuffer: async () => new ArrayBuffer(1) }) as unknown as File;
+const flush = () => new Promise<void>((r) => setTimeout(r));
+
+function setup(over: Partial<AudioFileOpts> & { decode?: () => Promise<unknown> } = {}) {
+  const input = fakeEl(),
+    button = fakeEl(),
+    drop = fakeEl(),
+    msg = fakeEl(),
+    taken: [unknown, number][] = [];
+  let loaded = 0;
+  const { decode, ...rest } = over;
+  bindAudioFile({
+    input: input as unknown as HTMLInputElement,
+    button: button as unknown as Element,
+    drop: drop as unknown as HTMLElement,
+    msg: msg as unknown as Element,
+    max: 10,
+    context: () => ({ decodeAudioData: decode ?? (async () => buf(48000, 48000)) }) as unknown as BaseAudioContext,
+    take: (b, n) => taken.push([b, n]),
+    onLoad: () => loaded++,
+    ...rest,
+  });
+  const pick = async (f: File | undefined) => {
+    input.files = f ? [f] : undefined;
+    input.on.change?.({});
+    await flush();
+  };
+  return { input, button, drop, msg, taken, pick, loaded: () => loaded };
+}
+
+describe('音声ファイルの読み込み', () => {
+  it('ボタンで選ぶ画面を開く', () => {
+    const { button, input } = setup();
+    button.on.click({});
+    expect(input.clicks).toBe(1);
+  });
+  it('読めたら取り出し、名前と長さを知らせる。選び直せるよう入力を空にする', async () => {
+    const { pick, msg, taken, input, loaded } = setup();
+    await pick(file('a.wav'));
+    expect(taken.map((t) => t[1])).toEqual([48000]);
+    expect(msg.textContent).toBe('a.wav・1.0 秒');
+    expect(msg.cls.has('er')).toBe(false);
+    expect(loaded()).toBe(1);
+    expect(input.value).toBe('');
+  });
+  it('上限より長ければ先頭だけを使う。区切りは変えられる', async () => {
+    const { pick, msg, taken } = setup({ decode: async () => buf(44100 * 12, 44100), sep: ' · ' });
+    await pick(file('b.mp3'));
+    expect(taken[0][1]).toBe(441000);
+    expect(msg.textContent).toBe('b.mp3 · 先頭 10 秒');
+  });
+  it('読めなかったら知らせ、取り出さず、読み込めたあとの動きも呼ばない', async () => {
+    const { pick, msg, taken, loaded } = setup({
+      decode: async () => {
+        throw new Error('bad');
+      },
+    });
+    await pick(file('c.wav'));
+    expect(msg.textContent).toBe('このファイルを読み込めませんでした（WAV・MP3・FLAC など）');
+    expect(msg.cls.has('er')).toBe(true);
+    expect(taken).toEqual([]);
+    expect(loaded()).toBe(0);
+  });
+  it('取り出しで例外が出ても、読めなかったものとする', async () => {
+    const { pick, msg, loaded } = setup({
+      take: () => {
+        throw new Error('bad');
+      },
+    });
+    await pick(file('d.wav'));
+    expect(msg.cls.has('er')).toBe(true);
+    expect(loaded()).toBe(0);
+  });
+  it('AudioContext が無い・作れない環境では、その旨を知らせる', async () => {
+    for (const context of [
+      () => null,
+      () => {
+        throw new Error('none');
+      },
+    ]) {
+      const { pick, msg, taken } = setup({ context });
+      await pick(file('e.wav'));
+      expect(msg.textContent).toBe('この環境では音声を扱えません');
+      expect(taken).toEqual([]);
+    }
+  });
+  it('ファイルが無ければ何もしない', async () => {
+    const { pick, msg } = setup();
+    await pick(undefined);
+    expect(msg.textContent).toBe('');
+  });
+});
+
+describe('音声ファイルを枠へ落とす', () => {
+  const event = (over: object = {}) => ({ preventDefault() {}, relatedTarget: null, ...over });
+  it('上にあるあいだ drop クラスを付け、外へ出たら外す', () => {
+    const { drop } = setup();
+    drop.on.dragover(event());
+    expect(drop.cls.has('drop')).toBe(true);
+    drop.on.dragleave(event({ relatedTarget: 'inside' }));
+    expect(drop.cls.has('drop')).toBe(true);
+    drop.on.dragleave(event({ relatedTarget: 'outside' }));
+    expect(drop.cls.has('drop')).toBe(false);
+  });
+  it('落としたファイルを読み込む', async () => {
+    const { drop, taken, msg } = setup();
+    drop.on.dragover(event());
+    drop.on.drop(event({ dataTransfer: { files: [file('f.wav')] } }));
+    expect(drop.cls.has('drop')).toBe(false);
+    await flush();
+    expect(taken).toHaveLength(1);
+    expect(msg.textContent).toBe('f.wav・1.0 秒');
+  });
+});

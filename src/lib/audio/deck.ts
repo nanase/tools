@@ -1,15 +1,14 @@
 /**
  * 聴き比べの再生: 選んだ音を同じ時刻から繰り返して鳴らす。音を替えるときは位置を保ったまま 12 ms で入れ替えるので、
- * 値をドラッグしている間も音が途切れない。1 つの音は 1 本の列か、チャンネルごとの列の配列
+ * 値をドラッグしている間も音が途切れない。1 つの音は 1 本の列か、チャンネルごとの列の配列。
+ * wavelet-denoise の deck.ts は、全部の列を同時に鳴らして音量だけを切り替える別のもの
  */
-import { audioCtor } from '@lib/audio/context';
 import { mod } from '@lib/num/mod';
+import { makeContext } from './context';
 
 export type Track = Float32Array | readonly Float32Array[];
 const first = (t: Track | undefined): Float32Array | null =>
   !t ? null : t instanceof Float32Array ? t : (t[0] ?? null);
-
-const AC = audioCtor();
 
 /** 鳴らし始めるまでの余裕と、入れ替えの時間 [s] */
 const LEAD = 0.012,
@@ -30,7 +29,7 @@ export class Deck {
   onState: () => void = () => {};
 
   ctx(): AudioContext | null {
-    if (!this.a && AC) this.a = new AC();
+    this.a ??= makeContext();
     return this.a;
   }
   /** 1 周の長さ [s] */
