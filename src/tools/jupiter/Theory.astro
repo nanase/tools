@@ -2,7 +2,7 @@
 import Cite from '@components/Cite.astro';
 import Ref from '@components/Ref.astro';
 import Refs from '@components/Refs.astro';
-import { fnSpace, par, supRow, symMn, symText } from '@lib/page/mathml';
+import { fnSpace, par, supRow, symMi, symMn, symText } from '@lib/page/mathml';
 
 // 動作原理と式
 /* MathML の部品 */
@@ -28,8 +28,8 @@ const mu0 = symMn('μ', '0');
 <h3>形と中央子午線</h3>
 <p>赤道半径 71492 km、極半径 66854 km の自転楕円体とします。自転軸と System III の本初子午線は IAU WGCCRE 2015 の式です<Cite n={3} />。<math><mi>T</mi></math> は J2000.0 からのユリウス世紀、<math><mi>d</mi></math> は日で、どちらも <math><mi>τ</mi></math> だけ前の時刻で求めます。</p>
 <div class="eqs">
-  <math display="block" set:html={`${symMn('α', '0')}<mo>=</mo><mn>268.056595</mn><mo>−</mo><mn>0.006499</mn><mi>T</mi><mo>+</mo><mo>∑</mo>${symMn('a', 'k')}${sin(symMn('J', 'k'))}`} />
-  <math display="block" set:html={`${symMn('δ', '0')}<mo>=</mo><mn>64.495303</mn><mo>+</mo><mn>0.002413</mn><mi>T</mi><mo>+</mo><mo>∑</mo>${symMn('b', 'k')}${cos(symMn('J', 'k'))}`} />
+  <math display="block" set:html={`${symMn('α', '0')}<mo>=</mo><mn>268.056595</mn><mo>−</mo><mn>0.006499</mn><mi>T</mi><mo>+</mo><mo>∑</mo>${symMi('a', 'k')}${sin(symMi('J', 'k'))}`} />
+  <math display="block" set:html={`${symMn('δ', '0')}<mo>=</mo><mn>64.495303</mn><mo>+</mo><mn>0.002413</mn><mi>T</mi><mo>+</mo><mo>∑</mo>${symMi('b', 'k')}${cos(symMi('J', 'k'))}`} />
   <math display="block" set:html={`${symText('W', 'III')}<mo>=</mo><mn>284.95</mn>${deg}<mo>+</mo><mn>870.536</mn>${deg}${sp}<mi>d</mi>`} />
 </div>
 <p>System I（赤道帯の雲の流れ）と System II（それ以外）は観測で慣習的に使う系で、Meeus 43 章の自転角を使います<Cite n={1} />。これらは日付の赤道との昇交点から測ります。</p>
