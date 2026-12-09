@@ -3,9 +3,11 @@
  * 実行の記録（コマ）は大きいので、工程ごとの回数・木の形・コマの要約で固定する。
  * client・fig・params は対象外（DOM・描画・入力の定義）
  */
+
+import { makeKeys, vmOf } from '../../../src/lib/algo/tree-keys';
 import { average, ENTRY, FILL, inspect, levelsFor } from '../../../src/tools/b-tree/analysis';
 import { BIG_O, DEFS, defOf, howOf, type Method, STAGES } from '../../../src/tools/b-tree/defs';
-import { makeKeys, makeOps, vmOf } from '../../../src/tools/b-tree/ops';
+import { makeOps } from '../../../src/tools/b-tree/ops';
 import { runTrace } from '../../../src/tools/b-tree/run';
 import type { Frame, Trace } from '../../../src/tools/b-tree/trace';
 import { type Scenes, str } from '../support';

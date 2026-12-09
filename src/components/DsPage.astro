@@ -4,7 +4,7 @@
  * 図（単独・比較）・計算量の表（一覧）・比較の表・データ構造の選択・データ・操作・計算結果・音・動作原理を、
  * 4 ページで同じ id・同じクラスで並べる。要素の id は `<id>-st` のように、根の id を前に付ける。
  * スタイルは styles/ds.css。site.css の後に読む必要があるので、部品ではなく各ページが SiteLayout の後に import する
- * ページごとに違う所は slot で受ける。動きは各ページの client.ts
+ * ページごとに違う所は slot で受ける。動きは lib/algo/ds-page.ts の DsPage と、各ページの client.ts が渡す hooks
  *
  * slot: legend 図の上の凡例 / steps 工程のボタン / matrix 一覧の表（なければ client が組み立てる）/
  *   str-after データ構造の選択の下 / by 比較の対象の行 / data データの入力の行 / col-after データの枠の下 /
