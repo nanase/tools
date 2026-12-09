@@ -48,14 +48,23 @@ export interface WorkletHostOptions {
 
 /** AudioContext と、そこへ読み込むワークレット 1 つ */
 export class WorkletHost {
-  /**
-   * 作った AudioContext。ほかのページの AudioContext に相乗りするときは、ready() の前に入れておく。
-   * ワークレットは最初の AudioContext へ読み込むので、読み込みを始めたあとは別のものに替えない
-   */
-  ac: AudioContext | null = null;
+  private cur: AudioContext | null = null;
   private loading: Promise<boolean> | null = null;
 
   constructor(private readonly o: WorkletHostOptions) {}
+
+  /**
+   * 作った AudioContext。ほかのページの AudioContext に相乗りするときは、ready() の前に入れておく。
+   * ワークレットは最初の AudioContext へ読み込むので、読み込みを始めたあとに別のものを入れると例外を投げる
+   * （読み込めなかったあとは替えられる）
+   */
+  get ac(): AudioContext | null {
+    return this.cur;
+  }
+  set ac(ac: AudioContext | null) {
+    if (this.loading && ac !== this.cur) throw new Error('読み込みを始めた AudioContext は替えられない');
+    this.cur = ac;
+  }
 
   /** AudioContext を作り（まだ無ければ）、ワークレットを読み込む。resume はしない。作れない・読み込めないときは false */
   load(): Promise<boolean> {
@@ -83,14 +92,14 @@ export class WorkletHost {
 
   /** AudioContext を作る（まだ無ければ）。作れなければ null（数の上限など）。作れなかったことは覚えない */
   private open(): AudioContext | null {
-    if (!this.ac) {
+    if (!this.cur) {
       try {
-        this.ac = (this.o.make ?? makeContext)();
+        this.cur = (this.o.make ?? makeContext)();
       } catch {
         return null;
       }
     }
-    return this.ac;
+    return this.cur;
   }
 
   private fetchModule(ac: AudioContext): Promise<boolean> {

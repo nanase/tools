@@ -213,6 +213,33 @@ describe('ワークレットを読み込んで鳴らし始める', () => {
     await expect(host().ready()).resolves.toBe(false);
   });
 
+  it('読み込みを始めたあとに、別の AudioContext へ替えようとしたら拒む', async () => {
+    const h = host(),
+      p = h.ready(),
+      first = h.ac;
+    expect(() => {
+      h.ac = new FakeAc() as unknown as AudioContext;
+    }).toThrow();
+    expect(h.ac).toBe(first);
+    /* 同じものを入れ直すのは構わない */
+    expect(() => {
+      h.ac = first;
+    }).not.toThrow();
+    expect(await p).toBe(true);
+    expect(log.filter((l) => l.startsWith('addModule'))).toHaveLength(1);
+  });
+
+  it('読み込めなかったあとは、別の AudioContext へ替えられる', async () => {
+    failModule = true;
+    const h = host();
+    expect(await h.ready()).toBe(false);
+    const other = new FakeAc() as unknown as AudioContext;
+    h.ac = other;
+    failModule = false;
+    expect(await h.ready()).toBe(true);
+    expect(h.ac).toBe(other);
+  });
+
   it('build が false を返すか投げたら、読み込めなかったものとする', async () => {
     expect(await host({ build: () => false }).ready()).toBe(false);
     expect(
