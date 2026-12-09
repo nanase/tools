@@ -5,6 +5,7 @@
 import { C, cabs } from '@lib/acoustics/complex';
 import { admittance, type Body, pressure } from '@lib/acoustics/guitar/body';
 import { fmt, minus } from '@lib/num/format';
+import { logGridSvg } from '@lib/plot/log-grid';
 import { DV, SW } from '@lib/ui/scope';
 
 /* ---------- 胴の応答: 50 Hz – 5 kHz、10 × 6 div ---------- */
@@ -20,16 +21,7 @@ const DB_DIV = 10;
 
 /** 目盛り（ビルド時に使う） */
 export function bodyGrid(): string {
-  let g = '';
-  for (let d = 1; d <= 3; d++)
-    for (let m = 1; m < 10; m++) {
-      const f = m * 10 ** d;
-      if (f <= F0 || f >= F1) continue;
-      g += `<path class="${m === 1 ? 'gl' : 'gl2'}" d="M${LX(f).toFixed(1)} 0V${BH}"/>`;
-    }
-  for (let j = 1; j < 6; j++) g += `<path class="gl" d="M0 ${j * DV}H${SW}"/>`;
-  for (let y = 8; y < BH; y += 8) g += `<path class="gb" d="M0 ${y}h4M${SW} ${y}h-4"/>`;
-  return `${g}<rect class="gb" x="0" y="0" width="${SW}" height="${BH}"/>`;
+  return logGridSvg(F0, F1, BH, LX);
 }
 
 export interface BodyPlot {

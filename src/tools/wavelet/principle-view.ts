@@ -3,9 +3,10 @@
  */
 
 import { perfNow } from '@lib/num/clock';
+import { sgLut } from '@lib/plot/colormap';
 import { Choice } from '@lib/ui/choice';
 import { $, setText as txt } from '@lib/ui/dom';
-import { el, lutOf, maxAbs, paint, rgb, svgPt, trace } from './fig';
+import { el, maxAbs, paint, rgb, svgPt, trace } from './fig';
 import {
   centered,
   cutSmall,
@@ -80,7 +81,7 @@ export function initOrder(): void {
   const xs = $<SVGSVGElement>('#or-x'),
     fs = $<SVGSVGElement>('#or-f'),
     cv = $<HTMLCanvasElement>('#or-m'),
-    lut = lutOf('.a-or'),
+    lut = sgLut('.a-or'),
     K = 48,
     FH = 120;
   scaloAxes($<SVGSVGElement>('#or-s'));
@@ -142,7 +143,7 @@ export function initSlide(): void {
     cv = $<HTMLCanvasElement>('#sl-m'),
     ov = $<SVGSVGElement>('#sl-s'),
     rng = $<HTMLInputElement>('#sl-w'),
-    lut = lutOf('.a-sl');
+    lut = sgLut('.a-sl');
   const S = { sig: 'two', u: 64, j: Math.round(jOfFreq(6)), hand: false };
   let x = twoTones(),
     M = scaloOf(x),

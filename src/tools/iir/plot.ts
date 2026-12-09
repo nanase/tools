@@ -3,6 +3,9 @@
  * 周波数特性（振幅・位相・群遅延と仕様の枠）、s 平面・z 平面の極と零点、時間応答
  */
 import { minus, parts } from '@lib/num/format';
+import { dbPerDiv } from '@lib/plot/db-div';
+import { decadeLines, decadePaths } from '@lib/plot/log-grid';
+import { decimatedPath } from '@lib/plot/trace';
 import { DV, nice, SH, SW } from '@lib/ui/scope';
 import type { C } from './complex';
 import type { Mask } from './design';
@@ -23,10 +26,7 @@ export function fixed(v: number, d: number): string {
   return /^-0\.?0*$/.test(s) ? s.slice(1) : minus(s);
 }
 
-/**
- * 点列を折れ線にする。0.5 px ごとの区画で最初・最小・最大・最後だけを残す（鋭い山を落とさない）。
- * brk なら 180 以上跳ぶところ（位相の折り返し）で線を切る。NaN の点は飛ばして線を切る
- */
+/** 折れ線の間引き: NaN の点は飛ばして線を切る。brk なら 180 以上跳ぶところ（位相の折り返し）でも切る */
 export function line(
   n: number,
   xOf: (k: number) => number,
@@ -34,55 +34,7 @@ export function line(
   yOf: (v: number) => number,
   brk: boolean,
 ): string {
-  let d = '',
-    bx: number | null = null,
-    x0 = 0,
-    f = 0,
-    lo = 0,
-    hi = 0,
-    la = 0,
-    c = 0,
-    pv: number | null = null,
-    mv = 'M';
-  const flush = () => {
-    if (bx === null) return;
-    const X = x0.toFixed(1);
-    d += `${mv}${X} ${f.toFixed(1)}`;
-    if (c > 1) d += `L${X} ${lo.toFixed(1)}L${X} ${hi.toFixed(1)}L${X} ${la.toFixed(1)}`;
-    mv = 'L';
-    bx = null;
-  };
-  for (let k = 0; k < n; k++) {
-    const v = vOf(k);
-    if (Number.isNaN(v)) {
-      flush();
-      mv = 'M';
-      pv = null;
-      continue;
-    }
-    if (brk && pv !== null && Math.abs(v - pv) >= 180) {
-      flush();
-      mv = 'M';
-    }
-    pv = v;
-    const x = xOf(k),
-      y = yOf(v),
-      b = Math.round(x * 2);
-    if (b !== bx) {
-      flush();
-      bx = b;
-      x0 = x;
-      f = lo = hi = la = y;
-      c = 1;
-    } else {
-      lo = Math.min(lo, y);
-      hi = Math.max(hi, y);
-      la = y;
-      c++;
-    }
-  }
-  flush();
-  return d;
+  return decimatedPath(n, xOf, vOf, yOf, { brk, nan: 'cut' });
 }
 
 /* ---------- 周波数軸 ---------- */
@@ -108,14 +60,11 @@ export function freqAxis(fs: number, log: boolean, f0: number): FAxis {
     const l0 = Math.log10(f0),
       l1 = Math.log10(f1),
       X = (f: number) => ((Math.log10(Math.max(f, f0 * 1e-3)) - l0) / (l1 - l0)) * SW;
-    for (let d = Math.floor(l0); d <= Math.ceil(l1); d++)
-      for (let m = 1; m < 10; m++) {
-        const f = m * 10 ** d;
-        if (f <= f0 * 1.0001 || f >= f1 * 0.9999) continue;
-        g += `<path class="${m === 1 ? 'gl' : 'gl2'}" d="M${X(f).toFixed(1)} 0V${SH}"/>`;
-        if (m === 1 || (l1 - l0 < 1.6 && (m === 2 || m === 5)))
-          a += `<text x="${X(f).toFixed(1)}" y="${SH + 17}" text-anchor="middle">${fShort(f)}</text>`;
-      }
+    const lines = decadeLines(f0 * 1.0001, f1 * 0.9999);
+    g += decadePaths(lines, X, SH);
+    for (const { f, m } of lines)
+      if (m === 1 || (l1 - l0 < 1.6 && (m === 2 || m === 5)))
+        a += `<text x="${X(f).toFixed(1)}" y="${SH + 17}" text-anchor="middle">${fShort(f)}</text>`;
     return { log, f0, f1, X, F: (x) => 10 ** (l0 + (x / SW) * (l1 - l0)), grid: g, labels: a };
   }
   const X = (f: number) => (f / f1) * SW,
@@ -130,8 +79,6 @@ export function freqAxis(fs: number, log: boolean, f0: number): FAxis {
 
 /* ---------- 周波数特性 ---------- */
 export type FView = 'mag' | 'ph' | 'gd';
-/** 振幅の縦軸の 1 div あたり [dB] の候補 */
-const DIVS = [1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50];
 
 export interface FrIn {
   f: ArrayLike<number>;
@@ -167,7 +114,7 @@ export function frPlot({ f, a, b, view, ax, bot, mask }: FrIn): FrPlot {
     let mx = -Infinity;
     for (const v of ca) if (v > mx) mx = v;
     const need = Math.max(Number.isFinite(mx) ? mx : 0, 0) + 3;
-    dv = DIVS.find((d) => bot + 6 * d >= need) ?? Math.ceil((need - bot) / 60) * 10;
+    dv = dbPerDiv(need, bot, 6);
     y0 = bot;
   } else if (view === 'ph') {
     dv = 60;

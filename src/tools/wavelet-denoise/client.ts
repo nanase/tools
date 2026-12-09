@@ -6,6 +6,7 @@
 
 import { onPick, pickAct } from '@lib/audio/gesture';
 import { initToolPage } from '@lib/page/tool-page';
+import { sgLut } from '@lib/plot/colormap';
 import { Choice } from '@lib/ui/choice';
 import { asleep } from '@lib/ui/device';
 import { $, $$, setHtml as html, setText as txt } from '@lib/ui/dom';
@@ -15,7 +16,7 @@ import { cssVars } from '@lib/ui/theme';
 import type { Wav } from '../wavelet/dwt';
 import { type Clip, clip, type Noise, quietest, rms } from './clips';
 import { Deck } from './deck';
-import { el, fx, lutOf, paintGrid, svgPt, wave } from './fig';
+import { el, fx, paintGrid, svgPt, wave } from './fig';
 import type { PKey } from './params';
 import { PARAMS } from './params';
 import { Recorder } from './rec';
@@ -46,7 +47,7 @@ const TEST_FS = 48000,
 const root = $('#wd'),
   deck = new Deck(),
   worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' }),
-  lut = lutOf('#wd'),
+  lut = sgLut('#wd'),
   keys = $$<HTMLButtonElement>('#ab-keys .key');
 /* キーの名前と値は雑音除去と圧縮で長さが違う。いちばん長いものの高さを取っておき、切り替えや計算で行を動かさない */
 const KEY_PH = ['PCM 16 ビット 1536 kbps', 'SN 比 −10.0 dB・1536 kbps', '実効値 −120.0 dBFS'];

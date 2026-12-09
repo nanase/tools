@@ -3,8 +3,11 @@
  * 周波数特性（振幅と、位相か群遅延。横軸は線形か対数）
  */
 import { minus, parts } from '@lib/num/format';
-import { DV, nice, SH, SW } from '@lib/ui/scope';
-import { sig, trace } from '../biquad/plot';
+import { dbPerDiv } from '@lib/plot/db-div';
+import { decadeLines, decadePaths, decadePowers } from '@lib/plot/log-grid';
+import { decimatedPath } from '@lib/plot/trace';
+import { DV, nice, SH, SW, scopeFrame } from '@lib/ui/scope';
+import { sig } from '../biquad/plot';
 import { type Curves, EPS, type Kind, order, type Pt, rad } from './pz';
 
 const f1 = (v: number) => v.toFixed(1);
@@ -182,9 +185,6 @@ export function frWs(ax: FrAxis, n = 1601): Float64Array {
   return ws;
 }
 
-/** 振幅の縦軸の 1 div あたり [dB] の候補 */
-const DIVS = [1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50];
-
 export interface FrIn {
   ax: FrAxis;
   ws: Float64Array;
@@ -223,30 +223,22 @@ export function frPlot({ ax, ws, c, bot: B, ch2 }: FrIn): FrPlot {
     for (let f = 0; f <= fs / 2 + 1e-9; f += st)
       a += `<text x="${f1(X((2 * Math.PI * f) / fs))}" y="${SH + 17}" text-anchor="middle">${hzS(f)}</text>`;
   } else {
-    const l0 = Math.log10(fw(ax.w0)),
-      l1 = Math.log10(fs / 2);
-    for (let d = Math.floor(l0); d <= Math.ceil(l1); d++)
-      for (let m = 1; m < 10; m++) {
-        const f = m * 10 ** d;
-        if (f <= fw(ax.w0) * 1.0001 || f >= (fs / 2) * 0.9999) continue;
-        g += `<path class="${m === 1 ? 'gl' : 'gl2'}" d="M${f1(X((2 * Math.PI * f) / fs))} 0V${SH}"/>`;
-      }
-    for (let d = Math.ceil(l0); d <= Math.floor(l1); d++)
-      a += `<text x="${f1(X((2 * Math.PI * 10 ** d) / fs))}" y="${SH + 17}" text-anchor="middle">${hzS(10 ** d)}</text>`;
+    const xf = (f: number) => X((2 * Math.PI * f) / fs);
+    g += decadePaths(decadeLines(fw(ax.w0) * 1.0001, (fs / 2) * 0.9999), xf, SH);
+    for (const f of decadePowers(fw(ax.w0), fs / 2))
+      a += `<text x="${f1(xf(f))}" y="${SH + 17}" text-anchor="middle">${hzS(f)}</text>`;
   }
-  for (let j = 1; j < 6; j++) g += `<path class="gl" d="M0 ${j * DV}H${SW}"/>`;
-  for (let y = 8; y < SH; y += 8) g += `<path class="gb" d="M0 ${y}h4M${SW} ${y}h-4"/>`;
-  g += `<rect class="gb" x="0" y="0" width="${SW}" height="${SH}"/>`;
+  g += scopeFrame(SH);
 
   /* 振幅: 下端 B から 6 div。最大（∞ を除く）+ 3 dB が入る刻み */
   let mx = -Infinity;
   for (const v of c.db) if (Number.isFinite(v) && v > mx) mx = v;
   const need = Math.max(Number.isFinite(mx) ? mx : 0, 0) + 3;
-  const dv = DIVS.find((d) => B + 6 * d >= need) ?? Math.ceil((need - B) / 60) * 10;
+  const dv = dbPerDiv(need, B, 6);
   const lim = (y: number) => (Number.isNaN(y) ? NaN : Math.max(-DV, Math.min(SH + DV, y)));
   const Ym = (v: number) => lim(SH - ((v - B) / dv) * DV);
   const n = ws.length,
-    xk = (k: number) => X(ws[k - 1]);
+    xk = (k: number) => X(ws[k]);
   a += '<g class="c1x">';
   for (let j = 0; j <= 6; j++)
     a += `<text x="-10" y="${SH - j * DV + 4}" text-anchor="end">${sig(B + j * dv, 4)}</text>`;
@@ -257,7 +249,7 @@ export function frPlot({ ax, ws, c, bot: B, ch2 }: FrIn): FrPlot {
   if (ch2 === 'ph') {
     dv2 = 60;
     const Yp = (p: number) => SH / 2 - (p / 60) * DV;
-    p2 = trace(n + 1, xk, (k) => c.deg[k - 1], Yp, true);
+    p2 = decimatedPath(n, xk, (k) => c.deg[k], Yp, { brk: true });
     for (let j = 0; j <= 6; j++)
       a += `<text class="p2" x="${SW + 11}" y="${SH - j * DV + 4}">${minus(String(-180 + 60 * j))}</text>`;
     a += `<path class="mk2" d="M${SW + 1} ${SH / 2}l7 -5v10Z"/>`;
@@ -279,11 +271,11 @@ export function frPlot({ ax, ws, c, bot: B, ch2 }: FrIn): FrPlot {
     }
     const y0 = SH - j0 * DV,
       Yg = (v: number) => lim(y0 - (v / dv2) * DV);
-    p2 = trace(n + 1, xk, (k) => (Number.isFinite(c.gd[k - 1]) ? c.gd[k - 1] : NaN), Yg, false);
+    p2 = decimatedPath(n, xk, (k) => (Number.isFinite(c.gd[k]) ? c.gd[k] : NaN), Yg);
     for (let j = 0; j <= 6; j++)
       a += `<text class="p2" x="${SW + 11}" y="${SH - j * DV + 4}">${sig((j - j0) * dv2, 3)}</text>`;
     a += `<path class="mk2" d="M${SW + 1} ${y0}l7 -5v10Z"/>`;
   }
   a += '</g>';
-  return { grid: g, mag: trace(n + 1, xk, (k) => c.db[k - 1], Ym, false), ch2: p2, axes: a, dv, dv2 };
+  return { grid: g, mag: decimatedPath(n, xk, (k) => c.db[k], Ym), ch2: p2, axes: a, dv, dv2 };
 }

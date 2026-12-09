@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { fftArrays as fft } from '../src/lib/dsp/fft';
+import { decimatedPath } from '../src/lib/plot/trace';
 import { formatter, resolve } from '../src/lib/ui/param-core';
 import { analyze, coef, type FilterType } from '../src/tools/biquad/filter';
 import { fcList, fcPatch, PARAMS, sup, TYPES } from '../src/tools/biquad/params';
-import { fixed, frIndex, frPlot, impPlot, lvX, trace } from '../src/tools/biquad/plot';
+import { fixed, frIndex, frPlot, impPlot, lvX } from '../src/tools/biquad/plot';
 
 const S2 = Math.SQRT1_2;
 
@@ -240,6 +241,13 @@ describe('表示窓', () => {
     expect(fixed(NaN, 2)).toBe('—');
   });
 
+  const trace = (
+    n: number,
+    xOf: (k: number) => number,
+    vOf: (k: number) => number,
+    yOf: (v: number) => number,
+    brk: boolean,
+  ) => decimatedPath(n, xOf, vOf, yOf, { brk, from: 1 });
   it('trace: 同じ px の点は最初・最小・最大・最後だけ残す', () => {
     const v = [0, 5, 1, 9, 3, 7];
     expect(

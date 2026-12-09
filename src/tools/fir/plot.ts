@@ -3,8 +3,10 @@
  * インパルス応答（係数の棒・理想の応答・窓）、z 平面の零点
  */
 import { parts } from '@lib/num/format';
+import { dbPerDiv } from '@lib/plot/db-div';
+import { decimatedPath } from '@lib/plot/trace';
 import { DV, nice, SH, SW } from '@lib/ui/scope';
-import { sig, trace } from '../biquad/plot';
+import { sig } from '../biquad/plot';
 import type { Freq, Zeros } from './analysis';
 import type { Band } from './spec';
 
@@ -13,7 +15,6 @@ export type YMode = 'db' | 'lin' | 'pass';
 /** CH2: 位相、群遅延 */
 export type Ch2 = 'ph' | 'gd';
 
-const DB_DIVS = [1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50];
 const ZOOM_DIVS = [0.0005, 0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2];
 /** 線形の縦軸の 1 div */
 const LIN_DV = 0.2;
@@ -76,7 +77,7 @@ export function frPlot(p: FrIn): FrPlot {
     dv1 = `${sig(d, 4)} dB`;
     zeroY = SH / 2;
   } else {
-    const d = DB_DIVS.find((x) => 5 * x >= p.depth + 10) ?? Math.ceil((p.depth + 10) / 50) * 10;
+    const d = dbPerDiv(p.depth + 10, 0, 5);
     Ym = (m) => clampY(((d - dB(m)) / d) * DV, SH);
     lab = (j) => sig(d - j * d, 4);
     dv1 = `${d} dB`;
@@ -99,15 +100,7 @@ export function frPlot(p: FrIn): FrPlot {
   const gdv = nice(Math.max(M, 0.5) / 3),
     Y2 =
       ch2 === 'ph' ? (v: number) => clampY(((top - v) / pdv) * DV, SH) : (v: number) => clampY(SH - (v / gdv) * DV, SH);
-  /* k = 0 から描く（trace は k = 0 を飛ばすので 1 つずらす） */
-  const tr = (v: (k: number) => number, y: (x: number) => number, brk: boolean) =>
-    trace(
-      K + 1,
-      (k) => xk(k - 1),
-      (k) => v(k - 1),
-      y,
-      brk,
-    );
+  const tr = (v: (k: number) => number, y: (x: number) => number, brk: boolean) => decimatedPath(K, xk, v, y, { brk });
 
   /* 仕様の枠: 通過域は 1 ± δp、阻止域は δs。遷移帯域側の端は縦線で閉じる */
   let mask = '';

@@ -2,8 +2,7 @@
 
 import { pixelRatio } from '@lib/gfx/canvas';
 import { minus } from '@lib/num/format';
-import { $, svgEl } from '@lib/ui/dom';
-import { cssVars } from '@lib/ui/theme';
+import { svgEl } from '@lib/ui/dom';
 
 export function el(tag: string, at: Record<string, string | number> = {}, txt?: string): SVGElement {
   return svgEl(tag, at, null, txt);
@@ -11,23 +10,6 @@ export function el(tag: string, at: Record<string, string | number> = {}, txt?: 
 
 /** 小数 d 桁で、負の符号は −。数でなければ — */
 export const fx = (v: number, d = 1): string => (Number.isFinite(v) ? minus(v.toFixed(d)) : '—');
-
-/** 色: 強度の弱い順に並べた 6 色（CSS の --sg0〜--sg5）をつないだ 256 段 */
-export function lutOf(sel: string): Uint8Array {
-  const v = cssVars($(sel)),
-    st = [0, 1, 2, 3, 4, 5].map((i) => {
-      const h = v(`--sg${i}`).replace('#', '');
-      return [0, 2, 4].map((o) => Number.parseInt(h.slice(o, o + 2), 16));
-    }),
-    L = new Uint8Array(256 * 3);
-  for (let i = 0; i < 256; i++) {
-    const t = (i / 255) * 5,
-      j = Math.min(4, Math.floor(t)),
-      u = t - j;
-    for (let c = 0; c < 3; c++) L[i * 3 + c] = Math.round(st[j][c] + (st[j + 1][c] - st[j][c]) * u);
-  }
-  return L;
-}
 
 /** dBFS の [行 × 列] を canvas に塗る（行 0 が最も低い周波数で、下に置く） */
 export function paintGrid(

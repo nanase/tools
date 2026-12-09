@@ -3,6 +3,7 @@
  * コイルの形（縮尺どおり）と、Q・交流抵抗の周波数特性（1 kHz – 100 MHz の対数）
  */
 import { fmt, fmtR, parts } from '@lib/num/format';
+import { logGridSvg } from '@lib/plot/log-grid';
 import { DV, SH, SW } from '@lib/ui/scope';
 import { type Ac, ac, type Coil, fSkin, fTenth, type Shape, spiral } from './coil';
 import type { Conn, Stack } from './layers';
@@ -103,16 +104,7 @@ export const divOf = (mx: number): number => STEPS.find((d) => d * 6 >= mx * 1.0
 
 /** 目盛り（ビルド時に使う）: 1 桁 2 div の対数、10 の累乗は実線、間は点線 */
 export function frGrid(): string {
-  let g = '';
-  for (let d = 3; d <= 8; d++)
-    for (let m = 1; m < 10; m++) {
-      const f = m * 10 ** d;
-      if (f <= F0 || f >= F1) continue;
-      g += `<path class="${m === 1 ? 'gl' : 'gl2'}" d="M${LX(f).toFixed(1)} 0V${SH}"/>`;
-    }
-  for (let j = 1; j < 6; j++) g += `<path class="gl" d="M0 ${j * DV}H${SW}"/>`;
-  for (let y = 8; y < SH; y += 8) g += `<path class="gb" d="M0 ${y}h4M${SW} ${y}h-4"/>`;
-  return `${g}<rect class="gb" x="0" y="0" width="${SW}" height="${SH}"/>`;
+  return logGridSvg(F0, F1, SH, LX);
 }
 
 export interface FrPlot {

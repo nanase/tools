@@ -3,8 +3,9 @@
  * math・theory（数式の文字列）・params・worker は対象外。録音の読み込みは行わず、ファイルの音は短い合成波で代える
  */
 import { fftArrays as fft } from '../../../src/lib/dsp/fft';
+import { decimatedPath } from '../../../src/lib/plot/trace';
 import { analyze, coef, type FilterParams, type FilterType } from '../../../src/tools/biquad/filter';
-import { fixed, frIndex, frPlot, impPlot, lvGrid, lvX, sig, trace } from '../../../src/tools/biquad/plot';
+import { fixed, frIndex, frPlot, impPlot, lvGrid, lvX, sig } from '../../../src/tools/biquad/plot';
 import {
   fileLoop,
   GROUPS,
@@ -84,6 +85,14 @@ scenes['plot/fixed と sig'] = () => ({
   fixed: [fixed(NaN, 2), fixed(Infinity, 1), fixed(-Infinity, 1), fixed(-0.0001, 3), fixed(-1.234, 2), fixed(12.5, 0)],
   sig: [sig(0.012345, 3), sig(-123456, 2), sig(1.5, 4, true), sig(1.5, 4), sig(1e-9, 3, true)],
 });
+/** biquad の周波数特性が使う設定（DC を飛ばし、NaN は飛ばしてつなぐ）で折れ線を間引く */
+const trace = (
+  n: number,
+  xOf: (k: number) => number,
+  vOf: (k: number) => number,
+  yOf: (v: number) => number,
+  brk: boolean,
+): string => decimatedPath(n, xOf, vOf, yOf, { brk, from: 1 });
 scenes['plot/trace'] = () => ({
   折れ線: trace(
     300,
