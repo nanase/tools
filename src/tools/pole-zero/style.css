@@ -1,4 +1,4 @@
-/* 極と零点のページだけのスタイル（共通は src/styles/site.css） */
+/* 極と零点のページだけのスタイル（共通は src/styles/site.css と src/styles/filter.css） */
 
 /* 並び: スマホは 1 列（z 平面→周波数特性→距離と角度→インパルス応答→結果→係数→試聴）。
    PC は左の列に z 平面・試聴・結果、右の列に周波数特性・距離と角度・インパルス応答・係数（左右の高さをそろえる） */
@@ -9,8 +9,6 @@
   .a-snd{order:2}
 }
 
-/* 枠の右上のボタン（使えないとき） */
-.seg button:disabled{opacity:.45;cursor:default;color:var(--ink-3)}
 /* 試聴: 入力の音と再生を枠の右上に並べる */
 .srcbar{display:flex;align-items:center;gap:8px}
 @media (--max-479){.srcbar{gap:6px}.srcbar .seg button,.zbar button{padding:0 6px}}
@@ -54,18 +52,8 @@
 @media (--max-559){.scope text.fq,.scope text.pl{font-size:13px}}
 
 /* 表示窓: CH1・CH2 とも消せる、カーソル、インパルス応答の棒 */
-.tg[aria-pressed="false"] .sw{box-shadow:inset 0 0 0 1px var(--ch1)}
-.tg[aria-pressed="false"] .sw.c2{box-shadow:inset 0 0 0 1px var(--ch2)}
 #fr-svg,#im-svg{touch-action:pan-y}
-.gl2{stroke:var(--grid);stroke-width:1;stroke-dasharray:2 3}
-.stm{fill:none;stroke:var(--ch1)}
 .stz{fill:none;stroke:var(--ch1);stroke-width:1;opacity:.5}
-.dt1{fill:var(--ch1)}
-.cur{stroke:var(--screen-ink);stroke-width:1}
-.scope text.p2{fill:var(--ch2)}
-.hide1 .c1x{display:none}
-/* レベルメータ（表示窓の横長版） */
-.lv-hot{fill:var(--warn)}
 
 /* 距離と角度の式 */
 .geq{display:grid;justify-items:start;padding:10px 12px;background:var(--inset);border-radius:var(--r);overflow-x:auto}
@@ -98,7 +86,5 @@
 
 /* 係数: 伝達関数の形と、段の並びの注記 */
 .hz{margin:0 0 4px;padding:12px;background:var(--inset);border-radius:var(--r);overflow-x:auto}
-.hz math{font-family:var(--math);font-size:1.12em;color:var(--ink)}
 .cap{margin:8px 0 0;font-size:12.5px;color:var(--ink-3)}
-.cap i{font-family:var(--math);font-style:italic}
 .ctab td:first-child{color:var(--ink-3)}

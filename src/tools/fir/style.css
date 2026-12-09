@@ -1,4 +1,4 @@
-/* FIR フィルタのページだけのスタイル（共通は src/styles/site.css） */
+/* FIR フィルタのページだけのスタイル（共通は src/styles/site.css と src/styles/filter.css） */
 
 /* 並び: スマホは 1 列（仕様→設計→周波数特性→計算結果→インパルス応答→零点→係数→試聴）。
    PC は上段の左に仕様・設計・試聴、右に周波数特性・インパルス応答・計算結果。下段の左に零点、右に係数 */
@@ -10,24 +10,14 @@
   .col>*{order:0}
 }
 
-/* 枠の右上のボタン（コピー） */
-.seg button:disabled{opacity:.45;cursor:default;color:var(--ink-3)}
 @media (--max-479){.ptype button,#p-method button{padding:0 6px}}
 
 /* 表示窓: CH の切替、カーソル、仕様の枠、インパルス応答の棒、窓 */
-.tg[aria-pressed="false"] .sw{box-shadow:inset 0 0 0 1px var(--ch1)}
-.tg[aria-pressed="false"] .sw.c2{box-shadow:inset 0 0 0 1px var(--ch2)}
 .sw.sp{height:0;background:none;border-top:2px dashed var(--screen-ink);border-radius:0}
 .tg[aria-pressed="false"] .sw.sp{box-shadow:none;opacity:.5}
-.scope svg{touch-action:pan-y}
 .spec{fill:none;stroke:var(--screen-ink);stroke-width:1.3;stroke-dasharray:6 3;opacity:.9}
-.stm{fill:none;stroke:var(--ch1)}
 .stz{fill:none;stroke:var(--ch1);stroke-width:1;opacity:.5}
-.dt1{fill:var(--ch1)}
-.mkl{stroke:var(--screen-ink);stroke-width:1;stroke-dasharray:5 4;opacity:.75}
-.cur{stroke:var(--screen-ink);stroke-width:1}
-.scope text.p2{fill:var(--ch2)}
-.hide1 .c1x,.hidew .wx{display:none}
+.hidew .wx{display:none}
 #im-i{stroke-width:1.3;opacity:.9}
 .wl{fill:none;stroke:var(--screen-ink);stroke-width:1.3;stroke-dasharray:5 3}
 /* 零点 */
@@ -38,8 +28,6 @@
 .scope text.zpt{fill:var(--ch2)}
 .zsel{fill:none;stroke:var(--screen-ink);stroke-width:1.2}
 .zsw{display:inline-block;width:9px;height:9px;border:2px solid var(--ch1);border-radius:50%}
-/* レベルメータ（表示窓の横長版） */
-.lv-hot{fill:var(--warn)}
 
 /* カットオフ周波数の行の項目名: 取っておく高さを枠の幅で測るため、名前の欄を幅いっぱいにする */
 #n-f1{flex-grow:1}
