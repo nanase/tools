@@ -1,0 +1,17 @@
+---
+/**
+ * ライセンスの名前。本文のページがあればリンクにする。label で名前を差し替えられる（長い名前で書く本文用）
+ */
+import { LICENSES, type LicenseId } from '@lib/page/credits';
+
+interface Props {
+  lic: LicenseId;
+  label?: string;
+  /** true なら、名前を略す表の書き方（LICENSES の short）にする。short のないライセンスは name のまま */
+  short?: boolean;
+}
+const { lic, label, short } = Astro.props;
+const { name, url } = LICENSES[lic];
+const text = label ?? (short && 'short' in LICENSES[lic] ? LICENSES[lic].short : name);
+---
+{url ? <a href={url}>{text}</a> : text}

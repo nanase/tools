@@ -1,0 +1,25 @@
+---
+/**
+ * 「原作のライセンスは …で、元の MIDI と、そこから作った音符のデータ（…）も同じライセンスで公開します。」の 1 段落。
+ * 帰属の表示が要る楽譜（CC BY・CC BY-SA）の出典に置く
+ */
+import { LICENSES, type LicenseId, repoTree } from '@lib/page/credits';
+
+interface Props {
+  /** 「原作」「楽譜」など、ライセンスの持ち主 */
+  of: string;
+  lic: LicenseId;
+  /** 本文に書くライセンスの名前 */
+  label: string;
+  /** 同じライセンスで公開する元のデータ（「元の MIDI」など）。末尾が英数字なら、「と」の前に空白を入れる */
+  orig: string;
+  /** src/tools/ の下のツールのフォルダ名。音符のデータは、その中の scores にある */
+  tool: string;
+  /** scores の中の、このページが指すデータの名前 */
+  files: string;
+}
+const { of, lic, label, orig, tool, files } = Astro.props;
+const dir = `src/tools/${tool}/scores`;
+const sep = /[A-Za-z0-9]$/.test(orig) ? ' ' : '';
+---
+<p>{of}のライセンスは <a href={LICENSES[lic].url}>{label}</a>で、{orig}{sep}と、そこから作った音符のデータ（<a href={repoTree(dir)}>{dir}</a> の {files}）も同じライセンスで公開します。</p>
