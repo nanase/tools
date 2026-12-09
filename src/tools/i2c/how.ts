@@ -1,15 +1,9 @@
 /** 「I2C のしくみ」の小さな図（ビルド時に SVG にする）。1 文字が 1 単位の時間で、'1' が High */
+import { stepPath } from '@lib/bus/mini';
+
 const U = 12,
   H = 16;
-const steps = (s: string, y0: number): string => {
-  let d = '';
-  for (let k = 0; k < s.length; k++) {
-    const x = 4 + k * U,
-      y = y0 + (s[k] === '1' ? 0 : H);
-    d += `${k ? 'L' : 'M'}${x} ${y}L${x + U} ${y}`;
-  }
-  return d;
-};
+const steps = (s: string, y0: number): string => stepPath(s, y0, U, H);
 /** 2 本の線の図。mark: [位置, 幅, 色の種類] の帯、txt: [位置, 文字] */
 function mini(scl: string, sda: string, mark: [number, number, string][] = [], txt: [number, string][] = []): string {
   const w = scl.length * U + 8,

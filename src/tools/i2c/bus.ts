@@ -26,7 +26,6 @@ const VOL_MAX = 0.4;
 /** 立ち上がり時間（0.3 VDD から 0.7 VDD まで）と時定数の比 ln(0.7/0.3) */
 export const RISE_K = Math.log(0.7 / 0.3);
 
-export const hex = (v: number): string => `0x${v.toString(16).toUpperCase().padStart(2, '0')}`;
 export const bin = (v: number, n = 8): string => v.toString(2).padStart(n, '0');
 
 export interface Config {

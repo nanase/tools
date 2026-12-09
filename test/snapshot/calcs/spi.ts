@@ -3,12 +3,12 @@
  * 模擬はモード 0〜3・ビットの順・クロック・配線の長さ・個別の CS とデイジーチェーン・2 台同時選択を組み合わせ、結果の要約（受け取った値・読み取りの印・線の変化）で固定する。
  * fig・how・icons・params（描画と設定）は対象外
  */
+import { hex } from '../../../src/lib/bus/format';
 import {
   bin,
   type Change,
   type Config,
   DEVS,
-  hex,
   LEDS,
   type Mode,
   resultOf,

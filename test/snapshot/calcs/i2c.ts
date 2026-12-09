@@ -3,6 +3,7 @@
  * 設定を変えた模擬を何通りか動かし、結果・区切り・出来事・波形の要約と、時刻を掃引した一言・機器の状態で固定する。
  * fig・how・icons・params・client は描画なので対象外
  */
+import { hex } from '../../../src/lib/bus/format';
 import {
   ABSENT,
   bin,
@@ -11,7 +12,6 @@ import {
   devState,
   electrical,
   frameAt,
-  hex,
   idxAt,
   MODES,
   RISE_K,
@@ -20,6 +20,7 @@ import {
   SLAVE0,
   simulate,
 } from '../../../src/tools/i2c/bus';
+
 import { say } from '../../../src/tools/i2c/story';
 import type { Scenes } from '../support';
 

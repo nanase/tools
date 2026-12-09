@@ -1,5 +1,6 @@
 /** 今の位置で起きていることの一言（配線図の下に出す）。w は色分けの送り手（x は失敗） */
-import { DEVS, frameAt, hex, type Role, type Sim, SLAVE0 } from './bus';
+import { hex } from '@lib/bus/format';
+import { DEVS, frameAt, type Role, type Sim, SLAVE0 } from './bus';
 
 export interface Say {
   t: string;

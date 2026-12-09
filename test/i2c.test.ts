@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { ABSENT, type Config, devState, electrical, hex, RISE_K, SLAVE0, simulate } from '../src/tools/i2c/bus';
+import { hex } from '../src/lib/bus/format';
+import { ABSENT, type Config, devState, electrical, RISE_K, SLAVE0, simulate } from '../src/tools/i2c/bus';
 import { say } from '../src/tools/i2c/story';
 
 const base: Config = {

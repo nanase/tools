@@ -1,15 +1,9 @@
 /** 「SPI のしくみ」の小さな図（ビルド時に SVG にする）。1 文字が 1 単位の時間で、'1' が High */
+import { stepPath } from '@lib/bus/mini';
+
 const U = 12,
   H = 14;
-const steps = (s: string, y0: number): string => {
-  let d = '';
-  for (let k = 0; k < s.length; k++) {
-    const x = 4 + k * U,
-      y = y0 + (s[k] === '1' ? 0 : H);
-    d += `${k ? 'L' : 'M'}${x} ${y}L${x + U} ${y}`;
-  }
-  return d;
-};
+const steps = (s: string, y0: number): string => stepPath(s, y0, U, H);
 /** 線の図。rows: [列, class]、mark: 縦の点線を置く単位の位置、txt: [位置, 文字] */
 function mini(rows: [string, string][], mark: number[] = [], txt: [number, string][] = []): string {
   const w = rows[0][0].length * U + 8,

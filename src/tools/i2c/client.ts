@@ -3,15 +3,14 @@
  * 開いた直後から再生し、終わりで少し止まってから頭へ戻る
  */
 
+import { fmtF, hex, resultMark } from '@lib/bus/format';
+import { BusPlayer } from '@lib/bus/player';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
-import { $, $$, setHtml as html, setText as txt } from '@lib/ui/dom';
-import { frameLoop } from '@lib/ui/frame-loop';
-import { RM } from '@lib/ui/motion';
+import { $, $$, setHtml as html } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
-import { onThemeChange } from '@lib/ui/theme';
 import { Toggle } from '@lib/ui/toggle';
-import { type Config, hex, MODES, type ModeId, type Sim, simulate } from './bus';
+import { type Config, MODES, type ModeId, type Sim, simulate } from './bus';
 import { drawBus, drawWhole, drawZoom, readCols, roleColor, wholeAt } from './fig';
 import { PARAMS, type PKey } from './params';
 import { say } from './story';
@@ -23,8 +22,6 @@ const root = $('#i2c'),
   cvWhole = $<HTMLCanvasElement>('#i2-whole'),
   cvZoom = $<HTMLCanvasElement>('#i2-zoom');
 
-/** 終わりで止まる時間 [s] */
-const HOLD = 1.6;
 const C: Config = {
   mode: 'sm',
   rp: 4.7e3,
@@ -37,19 +34,8 @@ const C: Config = {
   multi: false,
   sync: true,
 };
-const S = {
-  sim: null as Sim | null,
-  /** スレーブが持つ 2 バイト（書き込みが成功すると置き換わる） */
-  mem: {} as Record<number, number[]>,
-  pt: 0,
-  playing: !RM.matches,
-  /** 終わりで止まっている残りの時間 [s] */
-  hold: 0,
-  rate: 2,
-  /** SCL の立ち上がりの時刻 */
-  clk: [] as number[],
-  dirty: true,
-};
+/** スレーブが持つ 2 バイト（書き込みが成功すると置き換わる） */
+let mem: Record<number, number[]> = {};
 
 const fmtT = (s: number): string =>
   s < 1e-6
@@ -57,34 +43,43 @@ const fmtT = (s: number): string =>
     : s < 1e-3
       ? `${Number((s * 1e6).toPrecision(3))} µs`
       : `${Number((s * 1e3).toPrecision(3))} ms`;
-const fmtF = (f: number): string =>
-  f < 1e6 ? `${Number((f / 1e3).toPrecision(3))} kHz` : `${Number((f / 1e6).toPrecision(3))} MHz`;
 
-/* ---------- 模擬と結果 ---------- */
-let queued = false;
-/** 設定が変わったら、同じフレームの変更をまとめて 1 回だけ模擬する */
-function recompute(): void {
-  if (queued) return;
-  queued = true;
-  queueMicrotask(() => {
-    queued = false;
-    const s = simulate(C, S.mem);
-    if (C.op === 'w' && s.res === 'ok') S.mem = { ...S.mem, [C.addr]: s.mem[C.addr] };
-    S.sim = s;
-    S.clk = clocks(s);
-    if (S.pt > s.dur) S.pt = 0;
+/* ---------- 再生と模擬 ---------- */
+const player = new BusPlayer<Sim>({
+  root,
+  status: { text: '#i2-st', led: '#i2-led' },
+  rate: 2,
+  simulate: () => {
+    const s = simulate(C, mem);
+    if (C.op === 'w' && s.res === 'ok') mem = { ...mem, [C.addr]: s.mem[C.addr] };
+    return s;
+  },
+  stops: clocks,
+  show: (s) => {
     showResult(s);
     $('#i2-lg-m2').hidden = !C.multi;
-    S.dirty = true;
-  });
-}
+  },
+  clocks: (_s, pt, stops) => [stops.filter((t) => t <= pt).length, stops.length],
+  fmtT,
+  draw: (s, pt) => {
+    drawBus(cvBus, s, pt);
+    drawWhole(cvWhole, s, pt, cvZoom.getBoundingClientRect().width);
+    drawZoom(cvZoom, s, pt);
+    const n = say(s, pt),
+      el = $('#i2-say');
+    if (el.textContent !== n.t) el.textContent = n.t;
+    el.style.color = n.w ? roleColor(n.w) : '';
+  },
+  readCols,
+});
+
+/* ---------- 結果 ---------- */
 /** SCL が VIH を上へ越えた時刻 */
 function clocks(s: Sim): number[] {
   const out: number[] = [];
   for (let i = 1; i < s.len; i++) if (s.vScl[i] > s.E.vih && s.vScl[i - 1] <= s.E.vih) out.push(i * s.dt);
   return out;
 }
-const mark = (ok: boolean) => `<span class="i2-mk-${ok ? 'ok' : 'ng'}" aria-hidden="true">${ok ? '✓' : '✗'}</span>`;
 function showResult(s: Sim): void {
   const E = s.E;
   let ok = s.res === 'ok' && s.okData,
@@ -98,7 +93,7 @@ function showResult(s: Sim): void {
     else t = '終わらない';
     ok = false;
   }
-  html('#o-res', `${mark(ok)}<span class="${ok ? 'i2-ok' : 'i2-ng'}">${t}</span>`);
+  html('#o-res', `${resultMark('i2', ok)}<span class="${ok ? 'i2-ok' : 'i2-ng'}">${t}</span>`);
   const trOver = E.tr > E.mode.tr;
   html('#o-tr', `<span class="${trOver ? 'i2-ng' : ''}">${fmtT(E.tr)}</span><small>上限 ${fmtT(E.mode.tr)}</small>`);
   html(
@@ -122,8 +117,8 @@ const params = new ParamGroup<PKey>(PARAMS, (v) => {
   C.rp = v.rp;
   C.cb = v.cb;
   C.data = [v.d0, v.d1];
-  S.rate = v.rate;
-  recompute();
+  player.rate = v.rate;
+  player.recompute();
 });
 const syncData = () => {
   for (const k of ['d0', 'd1'] as const) params.setOff(k, C.op === 'r', C.op === 'r' ? '読み出しでは使いません' : '');
@@ -131,21 +126,21 @@ const syncData = () => {
 new Choice<string>($('#p-op'), (v) => {
   C.op = v === 'r' ? 'r' : 'w';
   syncData();
-  S.pt = 0;
-  recompute();
+  player.pt = 0;
+  player.recompute();
 });
 new Choice<string>($('#p-addr'), (v) => {
   C.addr = Number(v);
-  S.pt = 0;
-  recompute();
+  player.pt = 0;
+  player.recompute();
 });
 new Choice<string>($('#p-mode'), (v) => {
   C.mode = (v in MODES ? v : 'sm') as ModeId;
-  recompute();
+  player.recompute();
 });
 new Choice<string>($('#p-vdd'), (v) => {
   C.vdd = Number(v) || 3.3;
-  recompute();
+  player.recompute();
 });
 for (const b of $$<HTMLButtonElement>('[data-tg]')) {
   const k = b.dataset.tg === 'multi' ? 'multi' : 'stretch';
@@ -154,133 +149,14 @@ for (const b of $$<HTMLButtonElement>('[data-tg]')) {
     led: true,
     onChange: (on) => {
       C[k] = on;
-      S.pt = 0;
-      S.hold = 0;
-      recompute();
+      player.pt = 0;
+      player.hold = 0;
+      player.recompute();
     },
   });
   C[k] = toggle.on;
 }
 syncData();
 
-/* ---------- 再生 ---------- */
-const pp = $<HTMLButtonElement>('#tp-pp'),
-  trk = $('#tp-trk');
-function syncPlay(): void {
-  pp.classList.toggle('on', S.playing);
-  const l = S.playing ? '一時停止' : '再生';
-  pp.title = l;
-  pp.setAttribute('aria-label', l);
-}
-function seek(t: number): void {
-  if (!S.sim) return;
-  S.pt = Math.max(0, Math.min(S.sim.dur, t));
-  S.hold = 0;
-  S.dirty = true;
-}
-pp.addEventListener('click', () => {
-  S.playing = !S.playing;
-  if (S.playing && S.sim && S.pt >= S.sim.dur) seek(0);
-  syncPlay();
-});
-$('#tp-home').addEventListener('click', () => seek(0));
-/* 前後のクロック: 今より前・後の SCL の立ち上がりへ */
-$('#tp-back').addEventListener('click', () => {
-  S.playing = false;
-  syncPlay();
-  const prev = S.clk.filter((t) => t < S.pt - 1e-12);
-  seek(prev.length ? prev[prev.length - 1] : 0);
-});
-$('#tp-step').addEventListener('click', () => {
-  S.playing = false;
-  syncPlay();
-  const next = S.clk.find((t) => t > S.pt + 1e-12);
-  seek(next ?? S.sim?.dur ?? 0);
-});
-function dragOn(el: HTMLElement, at: (x: number) => number): void {
-  el.addEventListener('pointerdown', (e) => {
-    el.setPointerCapture(e.pointerId);
-    seek(at(e.clientX));
-    const move = (m: PointerEvent) => seek(at(m.clientX));
-    const up = () => {
-      el.removeEventListener('pointermove', move);
-      el.removeEventListener('pointerup', up);
-      el.removeEventListener('pointercancel', up);
-    };
-    el.addEventListener('pointermove', move);
-    el.addEventListener('pointerup', up);
-    el.addEventListener('pointercancel', up);
-  });
-}
-dragOn(trk, (x) => {
-  const r = trk.getBoundingClientRect();
-  return Math.max(0, Math.min(1, (x - r.left) / r.width)) * (S.sim?.dur ?? 0);
-});
-dragOn(cvWhole, (x) => (S.sim ? wholeAt(cvWhole, S.sim, x) : 0));
-trk.addEventListener('keydown', (e) => {
-  const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-  if (!d || !S.sim) return;
-  e.preventDefault();
-  $<HTMLButtonElement>(d > 0 ? '#tp-step' : '#tp-back').click();
-});
-
-/* ---------- 描画 ---------- */
-function syncTransport(s: Sim): void {
-  const u = s.dur ? S.pt / s.dur : 0,
-    pc = `${(u * 100).toFixed(2)}%`;
-  $('#tp-fill').style.width = pc;
-  $('#tp-th').style.left = pc;
-  trk.setAttribute('aria-valuenow', String(Math.round(u * 100)));
-  txt('#tp-a', String(S.clk.filter((t) => t <= S.pt).length));
-  txt('#tp-b', String(S.clk.length));
-  txt('#tp-t', `${fmtT(S.pt)} / ${fmtT(s.dur)}`);
-  const st = S.playing ? (S.hold > 0 ? '完了' : '再生中') : '一時停止中';
-  txt('#i2-st', st);
-  $('#i2-led').className = `led${S.playing ? (S.hold > 0 ? ' half' : ' on') : ''}`;
-}
-function draw(s: Sim): void {
-  drawBus(cvBus, s, S.pt);
-  drawWhole(cvWhole, s, S.pt, cvZoom.getBoundingClientRect().width);
-  drawZoom(cvZoom, s, S.pt);
-  const n = say(s, S.pt),
-    el = $('#i2-say');
-  if (el.textContent !== n.t) el.textContent = n.t;
-  el.style.color = n.w ? roleColor(n.w) : '';
-  syncTransport(s);
-}
-
-const recolor = () => {
-  readCols(root);
-  S.dirty = true;
-};
-onThemeChange(recolor);
-new ResizeObserver(() => {
-  S.dirty = true;
-}).observe(root);
-
-function loop(dt: number): void {
-  const s = S.sim;
-  if (s) {
-    if (S.playing) {
-      if (S.hold > 0) {
-        S.hold -= dt;
-        if (S.hold <= 0) S.pt = 0;
-      } else {
-        S.pt += dt * S.rate * s.T;
-        if (S.pt >= s.dur) {
-          S.pt = s.dur;
-          S.hold = HOLD;
-        }
-      }
-      S.dirty = true;
-    }
-    if (S.dirty) {
-      S.dirty = false;
-      draw(s);
-    }
-  }
-}
-recolor();
-syncPlay();
-recompute();
-frameLoop(loop, { maxDt: 0.1 }).start();
+player.dragOn(cvWhole, (x) => (player.sim ? wholeAt(cvWhole, player.sim, x) : 0));
+player.start();

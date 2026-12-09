@@ -1,12 +1,14 @@
 /** SPI のページの図（canvas）: 配線図・波形・解読の帯。色はサイトとページの変数から読む */
 
+import { hex } from '@lib/bus/format';
+import { timeAtX, zoomWin as zoomWindow } from '@lib/bus/wave';
+import { mix } from '@lib/gfx/color';
 import { surface } from '@lib/gfx/wave-canvas';
 import { cssVars } from '@lib/ui/theme';
 import {
   type Bit,
   type Change,
   DEVS,
-  hex,
   LEDS,
   type Level,
   type Mode,
@@ -65,18 +67,6 @@ const font = (g: G, px: number, w = 500, mono = false) => {
 /** 語りの色: m マスタ、s スレーブ、x 失敗 */
 export const sayColor = (w: 'm' | 's' | 'x' | null): string =>
   w === 'm' ? COL.m : w === 's' ? COL.s : w === 'x' ? COL.warn : '';
-/** a と b を u で混ぜる（#rrggbb） */
-function mix(a: string, b: string, u: number): string {
-  const p = (h: string) => {
-    const x = h.replace('#', '');
-    return x.length === 3
-      ? [...x].map((ch) => Number.parseInt(ch + ch, 16))
-      : [0, 2, 4].map((i) => Number.parseInt(x.slice(i, i + 2), 16));
-  };
-  const A = p(a),
-    B = p(b);
-  return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * u)).join(',')})`;
-}
 const lineCol = () => ({ cs: COL.ch2, sck: COL.ch1, mosi: COL.m, miso: COL.s });
 const ease = (u: number) => {
   const x = Math.max(0, Math.min(1, u));
@@ -289,11 +279,8 @@ function wave(g: G, s: Sim, w: number, h: number, tA: number, tB: number, o: Wav
   }
 }
 /** 拡大の範囲。幅 110 px に 1 クロックを目安に 4〜9 クロック、今の位置は左から 55 % */
-export function zoomWin(s: Sim, pt: number, w: number): { tA: number; tB: number } {
-  const span = Math.max(4, Math.min(9, Math.round(w / 110))) * s.T,
-    tA = pt - span * 0.55;
-  return { tA, tB: tA + span };
-}
+export const zoomWin = (s: Sim, pt: number, w: number): { tA: number; tB: number } =>
+  zoomWindow(s.T, pt, w, { px: 110, min: 4, max: 9 });
 /** 通信全体の波形と解読。拡大している範囲を破線の枠で示す */
 export function drawWhole(c: HTMLCanvasElement, s: Sim, pt: number, zoomW: number): void {
   const sf = surface(c);
@@ -302,10 +289,7 @@ export function drawWhole(c: HTMLCanvasElement, s: Sim, pt: number, zoomW: numbe
   wave(sf.g, s, sf.w, sf.h, 0, s.dur, { pt, band: true, win: zoomWin(s, pt, zoomW) });
 }
 /** 全体の図で押した位置の時刻 */
-export const wholeAt = (c: HTMLCanvasElement, s: Sim, clientX: number): number => {
-  const r = c.getBoundingClientRect();
-  return Math.max(0, Math.min(1, (clientX - r.left - LEFT) / (r.width - LEFT - 8))) * s.dur;
-};
+export const wholeAt = (c: HTMLCanvasElement, s: Sim, clientX: number): number => timeAtX(c, s.dur, clientX, LEFT);
 /** 今の位置の前後の拡大。読み取りの位置と値つき */
 export function drawZoom(c: HTMLCanvasElement, s: Sim, pt: number): void {
   const sf = surface(c);

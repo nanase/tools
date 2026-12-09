@@ -1,4 +1,6 @@
 /** 機器の図柄（24 × 24 の線画）。画面の選択肢（SVG）と配線図（canvas の Path2D）で同じ形を使う */
+import { defineIcons } from '@lib/bus/icons';
+
 const ICON = {
   /** マイコン（マスタ） */
   m: 'M7 7h10v10H7zM9.5 4v3M12 4v3M14.5 4v3M9.5 17v3M12 17v3M14.5 17v3M4 9.5h3M4 12h3M4 14.5h3M17 9.5h3M17 12h3M17 14.5h3',
@@ -9,33 +11,4 @@ const ICON = {
 } as const;
 export type IconId = keyof typeof ICON;
 
-/** 選択肢に入れる SVG */
-export const iconSvg = (k: IconId, cls = 'sp-ic'): string =>
-  `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[k]}"/></svg>`;
-
-const cache = new Map<IconId, Path2D>();
-/** canvas に描く（x, y は左上、s は一辺） */
-export function drawIcon(
-  g: CanvasRenderingContext2D,
-  k: IconId,
-  x: number,
-  y: number,
-  s: number,
-  col: string,
-  lw = 1.8,
-): void {
-  let p = cache.get(k);
-  if (!p) {
-    p = new Path2D(ICON[k]);
-    cache.set(k, p);
-  }
-  g.save();
-  g.translate(x, y);
-  g.scale(s / 24, s / 24);
-  g.strokeStyle = col;
-  g.lineWidth = (lw * 24) / s;
-  g.lineCap = 'round';
-  g.lineJoin = 'round';
-  g.stroke(p);
-  g.restore();
-}
+export const { iconSvg, drawIcon } = defineIcons(ICON, 'sp-ic');

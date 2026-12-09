@@ -131,7 +131,6 @@ export interface Sim {
   want: Map<number, number[]>;
 }
 
-export const hex = (v: number): string => `0x${v.toString(16).toUpperCase().padStart(2, '0')}`;
 export const bin = (v: number): string => v.toString(2).padStart(8, '0');
 /** 読む辺が立ち上がりか（モード 0・3 は立ち上がりで読む） */
 export const sampleRising = (m: Mode): boolean => ((m >> 1) ^ (m & 1)) === 0;
