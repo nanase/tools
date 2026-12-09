@@ -4,6 +4,7 @@
  * 段は 1 つ下がるごとにちょうど 1 オクターブ下がるので、重ねるとオクターブの和音になる。
  * 耳に痛い倍音を避けて正弦波にし、段ごとの大きさは A 特性の逆でおおよそそろえる（ユーザーの判断、2026-11-27）
  */
+import { makeContext } from '@lib/audio/context';
 import { edges, F32, qv, STAGES, stF } from './model';
 
 /** 正弦波にする下限 [Hz]。これより遅い段は変わり目ごとに短い音で鳴らす */
@@ -41,10 +42,12 @@ export class StageAudio {
   private tones = new Map<number, Tone>();
   private vol = 1;
 
-  private context(): AudioContext {
+  /** AudioContext の無い環境では null（鳴らさない） */
+  private context(): AudioContext | null {
     if (!this.ctx) {
-      const c = new AudioContext(),
-        out = c.createGain();
+      const c = makeContext();
+      if (!c) return null;
+      const out = c.createGain();
       out.gain.value = this.vol;
       out.connect(c.destination);
       this.ctx = c;

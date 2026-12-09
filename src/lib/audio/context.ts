@@ -48,23 +48,32 @@ export interface WorkletHostOptions {
 
 /** AudioContext と、そこへ読み込むワークレット 1 つ */
 export class WorkletHost {
-  /**
-   * 作った AudioContext。ほかのページの AudioContext に相乗りするときは、ready() の前に入れておく。
-   * ワークレットは最初の AudioContext へ読み込むので、読み込みを始めたあとは別のものに替えない
-   */
-  ac: AudioContext | null = null;
+  private cur: AudioContext | null = null;
   private loading: Promise<boolean> | null = null;
 
   constructor(private readonly o: WorkletHostOptions) {}
 
-  /** AudioContext を作り（まだ無ければ）、ワークレットを読み込む。resume はしない。読み込めなければ false */
+  /**
+   * 作った AudioContext。ほかのページの AudioContext に相乗りするときは、ready() の前に入れておく。
+   * ワークレットは最初の AudioContext へ読み込むので、読み込みを始めたあとに別のものを入れると例外を投げる
+   * （読み込めなかったあとは替えられる）
+   */
+  get ac(): AudioContext | null {
+    return this.cur;
+  }
+  set ac(ac: AudioContext | null) {
+    if (this.loading && ac !== this.cur) throw new Error('読み込みを始めた AudioContext は替えられない');
+    this.cur = ac;
+  }
+
+  /** AudioContext を作り（まだ無ければ）、ワークレットを読み込む。resume はしない。作れない・読み込めないときは false */
   load(): Promise<boolean> {
     const ac = this.open();
     if (!ac) return Promise.resolve(false);
     return this.fetchModule(ac);
   }
 
-  /** 使える状態にする（押した操作の中で呼ぶ）。鳴らせなければ false */
+  /** 使える状態にする（押した操作の中で呼ぶ）。AudioContext を作れないときも含め、鳴らせなければ false（拒否しない） */
   async ready(): Promise<boolean> {
     const ac = this.open();
     if (!ac) return false;
@@ -81,16 +90,35 @@ export class WorkletHost {
     return ac.state === 'running';
   }
 
+  /** AudioContext を作る（まだ無ければ）。作れなければ null（数の上限など）。作れなかったことは覚えない */
   private open(): AudioContext | null {
-    this.ac ??= (this.o.make ?? makeContext)();
-    return this.ac;
+    if (!this.cur) {
+      try {
+        this.cur = (this.o.make ?? makeContext)();
+      } catch {
+        return null;
+      }
+    }
+    return this.cur;
   }
 
   private fetchModule(ac: AudioContext): Promise<boolean> {
-    this.loading ??= ac.audioWorklet
-      .addModule(this.o.url)
-      .then(() => this.o.build(ac))
-      .catch(() => false);
-    return this.loading;
+    if (this.loading) return this.loading;
+    /* addModule の失敗は覚えない（一時的な回線の失敗でも、次に頼まれたときに読み込み直す）。build の失敗は覚える */
+    const p: Promise<boolean> = ac.audioWorklet.addModule(this.o.url).then(
+      () => {
+        try {
+          return this.o.build(ac);
+        } catch {
+          return false;
+        }
+      },
+      () => {
+        if (this.loading === p) this.loading = null;
+        return false;
+      },
+    );
+    this.loading = p;
+    return p;
   }
 }

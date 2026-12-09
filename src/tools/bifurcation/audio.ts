@@ -64,17 +64,9 @@ export class MapAudio {
       }, 300);
       return true;
     }
-    /* AudioContext は押した操作の中で作る（自動再生の制限）。iPhone の Safari は、押した操作の中で最初の await より前に
-     * resume しないと鳴らない */
-    const ready = this.wk.load();
-    void this.ac?.resume().catch(() => {});
-    if (!(await ready) || !this.ac) return false;
-    try {
-      await this.ac.resume();
-    } catch {
-      /* 再生できない環境 */
-    }
-    if (this.ac.state !== 'running') return false;
+    /* AudioContext は押した操作の中で作る（自動再生の制限）。ready() は、最初の await より前に作って resume し、そのあとに
+     * 読み込む（iPhone の Safari は、押した操作の中で最初の await より前に resume しないと鳴らない） */
+    if (!(await this.wk.ready())) return false;
     this.gain();
     return true;
   }

@@ -3,6 +3,7 @@
  * 「音」は初めから入で、ページで最初に何か操作した時点（unlockSound）で AudioContext を作って鳴り始める。
  * それまでと、「音」を切っている間は何もしない
  */
+import { makeContext } from '@lib/audio/context';
 import { random } from '@lib/num/rng';
 
 let ctx: AudioContext | null = null;
@@ -21,10 +22,12 @@ const live = (): AudioContext | null => (on && armed ? ac() : null);
 function ac(): AudioContext | null {
   if (!ctx) {
     try {
-      ctx = new AudioContext();
-      out = ctx.createGain();
+      const c = makeContext();
+      if (!c) return null;
+      ctx = c;
+      out = c.createGain();
       out.gain.value = MASTER;
-      out.connect(ctx.destination);
+      out.connect(c.destination);
     } catch {
       return null;
     }
