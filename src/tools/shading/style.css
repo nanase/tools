@@ -17,7 +17,7 @@
 .sh-four{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 @media (--min-720){.sh-four{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .sh-four figure,.sh-int figure,.sh-fur figure,.sh-tm{margin:0;min-width:0}
-.sh-st{position:relative;background:#000;border-radius:3px;overflow:hidden;line-height:0;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.sh-st{position:relative;background:var(--vf-black);border-radius:3px;overflow:hidden;line-height:0;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .sh-st.drag{cursor:grabbing}
 .sh-still{cursor:default;touch-action:auto}
 .sh-st canvas{display:block;width:100%;height:auto;aspect-ratio:1}

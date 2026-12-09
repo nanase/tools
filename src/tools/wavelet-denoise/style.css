@@ -47,12 +47,12 @@
 .busy.off{visibility:hidden}
 
 /* スカログラム: 黒い地の表示窓。色は強度の弱い順に 黒 → 紫 → 青 → 緑 → 赤 → 白（スペクトラムアナライザと同じ） */
-#wd{--sg0:#000000;--sg1:#5b1a8f;--sg2:#2050e0;--sg3:#1fb04a;--sg4:#e3261f;--sg5:#ffffff}
+#wd{--sg0:var(--vf-sg0);--sg1:var(--vf-sg1);--sg2:var(--vf-sg2);--sg3:var(--vf-sg3);--sg4:var(--vf-sg4);--sg5:var(--vf-sg5)}
 .sc2{display:grid;gap:12px}
 .a-sc figure{margin:0;min-width:0}
 .vh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px;margin:0 0 5px;font-size:12.5px;color:var(--ink-3)}
 .vh b{color:var(--ink-2)}
-.scope.dk{--screen:#000000;--grid-2:#3b474e;--screen-ink:#aab3b8;border-color:#2b3237}
+.scope.dk{--screen:var(--vf-black);--grid-2:var(--vf-grid-2);--screen-ink:var(--vf-ink-2);border-color:var(--vf-line)}
 .cv{position:relative}
 .cv canvas{position:absolute;left:calc(100% * 50 / 462);top:calc(100% * 14 / 202);width:calc(100% * 400 / 462);height:calc(100% * 160 / 202)}
 .cv svg{position:relative;touch-action:pan-y}

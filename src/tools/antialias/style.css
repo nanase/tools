@@ -21,7 +21,7 @@
 .aa-view.split #aa-cv{cursor:ew-resize}
 .aa-view.loupe #aa-cv{cursor:crosshair}
 #aa-cv:focus-visible{box-shadow:inset 0 0 0 2px var(--focus)}
-.aa-tag{position:absolute;left:8px;top:8px;padding:2px 7px;border-radius:3px;background:rgb(0 0 0 / .72);color:#f2f2ee;font:500 13px/1.5 var(--mono);pointer-events:none;white-space:nowrap}
+.aa-tag{position:absolute;left:8px;top:8px;padding:2px 7px;border-radius:3px;background:var(--vf-veil-2);color:var(--vf-tag-ink);font:500 13px/1.5 var(--mono);pointer-events:none;white-space:nowrap}
 .aa-tag.r{left:auto;right:48px}
 .aa-split{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 0 1px rgb(0 0 0 / .5);pointer-events:none}
 .aa-tag[hidden],.aa-split[hidden],.aa-lpw[hidden],.aa-hint[hidden]{display:none}
@@ -30,7 +30,7 @@
 .aa-lpw{position:absolute;left:8px;bottom:8px;width:34%;padding:4px;border-radius:4px;background:rgb(0 0 0 / .7);pointer-events:none}
 .aa-lpw canvas{width:100%;aspect-ratio:4/3}
 @media (--max-560){.aa-lpw{width:50%}}
-.aa-hint{position:absolute;right:8px;bottom:8px;padding:2px 8px;border-radius:3px;background:rgb(0 0 0 / .6);color:#f2f2ee;font:500 13px/1.6 var(--sans);pointer-events:none}
+.aa-hint{position:absolute;right:8px;bottom:8px;padding:2px 8px;border-radius:3px;background:var(--vf-veil);color:var(--vf-tag-ink);font:500 13px/1.6 var(--sans);pointer-events:none}
 @media (--max-560){.aa-hint{display:none}}
 
 /* 工程のボタン。初めの「映像」は工程ではないので番号の代わりに ▶ を白抜きで */

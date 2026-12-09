@@ -3,7 +3,7 @@
 /* 断面と収差の図（.lsk）: 光を描くので、地はテーマによらず黒にし、図の中は暗いテーマの色で描く。
    波長の色は F・d・C 線（収差の図）と、断面の拡大図の印の h・g・F・e・d・C・r 線 */
 .lsk{
-  --screen:#000;--grid:#1c2428;--grid-2:#3b474e;--screen-ink:#aab3b8;--ink:#e6e8e4;--ch1:#f2c230;--ch2:#52c4dd;
+  --screen:var(--vf-black);--grid:var(--vf-grid);--grid-2:var(--vf-grid-2);--screen-ink:var(--vf-ink-2);--ink:var(--vf-ink);--ch1:var(--vf-ch1);--ch2:var(--vf-ch2);
   --wl-f:#7ea2ff;--wl-d:#6cd085;--wl-c:#ff7d70;
   --sp-h:#d77ce0;--sp-g:#8c94ff;--sp-F:#3fc0dc;--sp-e:#62c866;--sp-d:#d9b43a;--sp-C:#ff7a52;--sp-r:#f0607c;
 }
@@ -19,11 +19,11 @@
 }
 
 /* レンズ越しの映像（映像そのものはテーマに依らない） */
-.lv{position:relative;aspect-ratio:3/2;border:1px solid var(--line);border-radius:var(--r);background:#000;overflow:hidden}
+.lv{position:relative;aspect-ratio:3/2;border:1px solid var(--line);border-radius:var(--r);background:var(--vf-black);overflow:hidden}
 .lv canvas{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none;user-select:none;-webkit-user-select:none}
 .lv canvas:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
 .lv.nogl canvas,.lv.nogl .af{visibility:hidden}
-.lv-msg{position:absolute;inset:0;display:grid;place-items:center;padding:20px;color:#e6e8e4;font-size:14px;line-height:1.8;text-align:center}
+.lv-msg{position:absolute;inset:0;display:grid;place-items:center;padding:20px;color:var(--vf-ink);font-size:14px;line-height:1.8;text-align:center}
 /* AF の枠（ピントを合わせた点）: 角だけの四角 */
 .af{position:absolute;width:34px;height:24px;transform:translate(-50%,-50%);pointer-events:none;
   background:linear-gradient(#fff,#fff) 0 0/9px 2px,linear-gradient(#fff,#fff) 0 0/2px 7px,linear-gradient(#fff,#fff) 100% 0/9px 2px,linear-gradient(#fff,#fff) 100% 0/2px 7px,
@@ -40,7 +40,7 @@
 
 /* 全画面: 左に映像（3:2 で収まる大きさ）と左下の見取り図、右に入力の行 */
 .fs{position:fixed;inset:0;z-index:40;display:grid;grid-template-columns:minmax(0,1fr) 360px;background:var(--bg)}
-.fs-v{position:relative;min-width:0;min-height:0;background:#000;container-type:size}
+.fs-v{position:relative;min-width:0;min-height:0;background:var(--vf-black);container-type:size}
 .fs-v>.lv{width:100%;height:100%;aspect-ratio:auto;border:0;border-radius:0}
 .fs-map{position:absolute;left:12px;bottom:12px;z-index:3;width:min(240px,34cqw);padding:4px;border-radius:6px;background:var(--screen);opacity:.92}
 .fs-map .scope{margin:0}

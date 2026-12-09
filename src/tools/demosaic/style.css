@@ -19,7 +19,7 @@
 .dm-aux{font:500 11.5px/1.4 var(--mono);color:var(--ink-3)}
 
 /* 画像と拡大鏡。画像はテーマに依らず黒い地 */
-.dm-stage{position:relative;border:1px solid var(--line);border-radius:4px;background:#000;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.dm-stage{position:relative;border:1px solid var(--line);border-radius:4px;background:var(--vf-black);touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .dm-stage.drop{outline:2px dashed var(--focus);outline-offset:2px}
 .dm-stage:focus-visible{outline-offset:2px}
 .dm-stage canvas#cv{display:block;width:100%;height:auto;image-rendering:pixelated;cursor:crosshair;touch-action:none}

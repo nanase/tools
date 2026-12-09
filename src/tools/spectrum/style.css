@@ -16,8 +16,8 @@
 .hold{stroke-width:1;stroke-dasharray:2 3;opacity:.75}
 
 /* スペクトログラム: テーマに依らず黒い地。色は強度の弱い順に 黒 → 紫 → 青 → 緑 → 赤 → 白 */
-.a-sg{--sg0:#000000;--sg1:#5b1a8f;--sg2:#2050e0;--sg3:#1fb04a;--sg4:#e3261f;--sg5:#ffffff}
-.a-sg .scope{--screen:#000000;--grid-2:#3b474e;--screen-ink:#aab3b8;border-color:#2b3237}
+.a-sg{--sg0:var(--vf-sg0);--sg1:var(--vf-sg1);--sg2:var(--vf-sg2);--sg3:var(--vf-sg3);--sg4:var(--vf-sg4);--sg5:var(--vf-sg5)}
+.a-sg .scope{--screen:var(--vf-black);--grid-2:var(--vf-grid-2);--screen-ink:var(--vf-ink-2);border-color:var(--vf-line)}
 .cv-sg canvas{left:calc(100% * 50 / 462);top:calc(100% * 14 / 282);width:calc(100% * 400 / 462);height:calc(100% * 240 / 282)}
 .cbar{display:inline-block;width:72px;height:8px;border:1px solid var(--line);border-radius:2px;background:linear-gradient(90deg,var(--sg0),var(--sg1),var(--sg2),var(--sg3),var(--sg4),var(--sg5))}
 .m-sub{letter-spacing:0}

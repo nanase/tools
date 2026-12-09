@@ -486,16 +486,20 @@ describe('スペクトログラムの色表', () => {
     css: readFileSync(new URL(`../../src/tools/${t}/style.css`, import.meta.url), 'utf8'),
   }));
 
-  it('4 ページの CSS の 6 色から作った色表は、写しと同じ 768 バイト', () => {
+  it('4 ページの CSS は 6 色を site.css の --vf-sg0〜--vf-sg5 から引き、作った色表は写しと同じ 768 バイト', () => {
+    const site = readFileSync(new URL('../../src/styles/site.css', import.meta.url), 'utf8');
+    const m = site.match(
+      /--vf-sg0:(#[0-9a-f]{6});--vf-sg1:(#[0-9a-f]{6});--vf-sg2:(#[0-9a-f]{6});--vf-sg3:(#[0-9a-f]{6});--vf-sg4:(#[0-9a-f]{6});--vf-sg5:(#[0-9a-f]{6})/i,
+    );
+    expect(m).not.toBeNull();
+    const st = (m ?? []).slice(1).map(rgbOf),
+      got = lutOfStops(st);
+    expect(got.length).toBe(LUT_STEPS * 3);
+    expect(Array.from(got)).toEqual(Array.from(legacyLut(st)));
     for (const { tool, css } of CSS) {
-      const m = css.match(
-        /--sg0:(#[0-9a-f]{6});--sg1:(#[0-9a-f]{6});--sg2:(#[0-9a-f]{6});--sg3:(#[0-9a-f]{6});--sg4:(#[0-9a-f]{6});--sg5:(#[0-9a-f]{6})/i,
+      expect(css, tool).toContain(
+        '--sg0:var(--vf-sg0);--sg1:var(--vf-sg1);--sg2:var(--vf-sg2);--sg3:var(--vf-sg3);--sg4:var(--vf-sg4);--sg5:var(--vf-sg5)',
       );
-      expect(m, tool).not.toBeNull();
-      const st = (m ?? []).slice(1).map(rgbOf),
-        got = lutOfStops(st);
-      expect(got.length, tool).toBe(LUT_STEPS * 3);
-      expect(Array.from(got), tool).toEqual(Array.from(legacyLut(st)));
     }
   });
 
