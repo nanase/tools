@@ -162,9 +162,9 @@ const CENTS = TEMPERAMENTS.map((t) => ({ name: t.name, c: cents(t) }));
   <li><b>正弦波</b>: 部分音が第 1 だけなので、一致する部分音がない。それでも比が純正からずれた音程では、同じ速さ <math><mi>β</mi></math> の 2 次のうなりが聞こえる（下の「2 次のうなり」）</li>
 </ul>
 <h4>純正の目盛り</h4>
-<p>上の図は周波数を等間隔に並べます。部分音は第 1 部分音の整数倍なので、どの音の部分音も等間隔に並びます。和音を純正にしたときの周波数の比（長三和音なら 4:5:6）を <math><msub><mi>r</mi><mi>k</mi></msub></math> とすると、音 <math><mi>k</mi></math> の第 <math><mi>n</mi></math> 部分音は、純正なら <math><msub><mi>F</mi><mn>0</mn></msub></math> の <math><mi>n</mi><msub><mi>r</mi><mi>k</mi></msub></math> 倍の目盛りに来ます。2 つの音の部分音が同じ目盛りに来る所が、一致する部分音です。点は実際の部分音で、目盛りからのずれを {KX} 倍にして描きます。</p>
+<p>上の図は周波数を等間隔に並べます。部分音は第 1 部分音の整数倍なので、どの音の部分音も等間隔に並びます。和音を純正にしたときの周波数の比（長三和音なら 4:5:6）を <math set:html={`<msub><mi>r</mi><mi>k</mi></msub>`} /> とすると、音 <math set:html={`<mi>k</mi>`} /> の第 <math set:html={`<mi>n</mi>`} /> 部分音は、純正なら <math set:html={`<msub><mi>F</mi><mn>0</mn></msub>`} /> の <math set:html={`<mi>n</mi><msub><mi>r</mi><mi>k</mi></msub>`} /> 倍の目盛りに来ます。2 つの音の部分音が同じ目盛りに来る所が、一致する部分音です。点は実際の部分音で、目盛りからのずれを {KX} 倍にして描きます。</p>
 <div class="eqs">
-  <math display="block"><msub><mi>F</mi><mn>0</mn></msub><mo>=</mo><mfrac><msub><mi>f</mi><mn>1</mn></msub><msub><mi>r</mi><mn>1</mn></msub></mfrac><mo>,</mo><mspace width="1em"/><msub><mi>u</mi><mrow><mi>k</mi><mo>,</mo><mi>n</mi></mrow></msub><mo>=</mo><mi>n</mi><msub><mi>r</mi><mi>k</mi></msub><mo>+</mo><mn>{KX}</mn><mrow><mo>(</mo><mfrac><msub><mi>f</mi><mrow><mi>k</mi><mo>,</mo><mi>n</mi></mrow></msub><msub><mi>F</mi><mn>0</mn></msub></mfrac><mo>−</mo><mi>n</mi><msub><mi>r</mi><mi>k</mi></msub><mo>)</mo></mrow></math>
+  <math display="block" set:html={`<msub><mi>F</mi><mn>0</mn></msub><mo>=</mo><mfrac><msub><mi>f</mi><mn>1</mn></msub><msub><mi>r</mi><mn>1</mn></msub></mfrac><mo>,</mo><mspace width="1em"/><msub><mi>u</mi><mrow><mi>k</mi><mo>,</mo><mi>n</mi></mrow></msub><mo>=</mo><mi>n</mi><msub><mi>r</mi><mi>k</mi></msub><mo>+</mo><mn>${KX}</mn><mrow><mo>(</mo><mfrac><msub><mi>f</mi><mrow><mi>k</mi><mo>,</mo><mi>n</mi></mrow></msub><msub><mi>F</mi><mn>0</mn></msub></mfrac><mo>−</mo><mi>n</mi><msub><mi>r</mi><mi>k</mi></msub><mo>)</mo></mrow>`} />
 </div>
 <dl class="syms">
   <dt><math><msub><mi>r</mi><mi>k</mi></msub></math></dt><dd>和音の音 <math><mi>k</mi></math> の純正な比（根音が <math><msub><mi>r</mi><mn>1</mn></msub></math>）。部分音が一致する組をたどって決める。属七の和音は 20:25:30:36（B♭ は G の短 3 度上）</dd>
