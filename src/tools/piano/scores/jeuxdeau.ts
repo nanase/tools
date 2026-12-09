@@ -14,6 +14,7 @@
  *
  * SPDX-License-Identifier: CC0-1.0
  */
+import { unpackNotes } from '@lib/music/score-pack';
 import type { ScoreNote } from './types';
 
 /** 1 拍（4 分音符）を 480 に分けた時刻・長さ。1 音 11 文字: 前の音からの間（3）、長さ（3）、音の高さ（2）、譜表（1）、ベロシティ（2） */
@@ -381,9 +382,6 @@ const DATA =
   'AAeAAdA9BA2AAeAAdBABA2AAeAAdBEBA2AAeAAdA7BA2AAeAAdA9BA2AAeAAdBABA2AAeAAdBEBA2AAeAAdBHBA2AAeAAdBJBA2AAeAAdBMBA2AAeAAdBQBA2AAeAAdBHBA2' +
   'AAeAAdBJBA2AAeAAdBMBA2AAeAAdBQBA2AAeAAdBYBA2AAeAAdBcBA2AAeAAdBfBA2AAeAAdBhBA2AAeADjA9BA2AAAADjBEBA2AAAADjBXBA2AAAADjBcBA2AAAADjBjBA2';
 
-const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
-const v = (s: string) => [...s].reduce((x, c) => x * 64 + A.indexOf(c), 0);
-
 /** テンポの変化: [拍, 基本のテンポに対する比]。最初の項より前の比は 1 */
 export const TEMPO: readonly [number, number][] = [
   [21, 0.8889],
@@ -492,17 +490,5 @@ export const METER: readonly [number, number][] = [
 ];
 /** 音符（4344 音、87 小節と 0.473 拍。4/4 拍子（途中で変わる）） */
 export function notes(): ScoreNote[] {
-  const out: ScoreNote[] = [];
-  let t = 0;
-  for (let i = 0; i < DATA.length; i += 11) {
-    t += v(DATA.slice(i, i + 3));
-    out.push({
-      t: t / 480,
-      d: v(DATA.slice(i + 3, i + 6)) / 480,
-      n: v(DATA.slice(i + 6, i + 8)),
-      h: v(DATA[i + 8]),
-      v: v(DATA.slice(i + 9, i + 11)),
-    });
-  }
-  return out;
+  return unpackNotes(DATA, true);
 }

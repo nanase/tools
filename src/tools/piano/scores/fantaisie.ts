@@ -13,6 +13,7 @@
  *
  * SPDX-License-Identifier: CC0-1.0
  */
+import { unpackNotes } from '@lib/music/score-pack';
 import type { ScoreNote } from './types';
 
 /** 1 拍（4 分音符）を 480 に分けた時刻・長さ。1 音 11 文字: 前の音からの間（3）、長さ（3）、音の高さ（2）、譜表（1）、ベロシティ（2） */
@@ -272,9 +273,6 @@ const DATA =
   'AB4AB3BEAAsAB4ABxA2AAsAB4AB3BBAArAB4AB3A_AArAB4AB3BEAAqAB4ABxA2AAqAB4AB3BBAApAB4AB3A_AAoAB4AB3BEAAoAB4ABxA2AAnAB4AB3BBAAnAB4AB3A_AAm' +
   'AB4AB3BEAAmAB4ABxA2AAlAB4AcfAlBAkACnAZ3AsBAkACnAXQA2AAkACnAxhA4AAkACnASCA8AAkACnAPbA_AAkAQ9AcfAlBAkACnAZ3AsBAkACnAXQA1AAkACnAUpA9AAk';
 
-const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
-const v = (s: string) => [...s].reduce((x, c) => x * 64 + A.indexOf(c), 0);
-
 /** テンポの変化: [拍, 基本のテンポに対する比]。最初の項より前の比は 1 */
 export const TEMPO: readonly [number, number][] = [
   [8, 0.2593],
@@ -326,17 +324,5 @@ export const TEMPO: readonly [number, number][] = [
 export const METER: readonly [number, number][] = [[0, 4]];
 /** 音符（3048 音、137 小節と 3.798 拍。2/2 拍子） */
 export function notes(): ScoreNote[] {
-  const out: ScoreNote[] = [];
-  let t = 0;
-  for (let i = 0; i < DATA.length; i += 11) {
-    t += v(DATA.slice(i, i + 3));
-    out.push({
-      t: t / 480,
-      d: v(DATA.slice(i + 3, i + 6)) / 480,
-      n: v(DATA.slice(i + 6, i + 8)),
-      h: v(DATA[i + 8]),
-      v: v(DATA.slice(i + 9, i + 11)),
-    });
-  }
-  return out;
+  return unpackNotes(DATA, true);
 }

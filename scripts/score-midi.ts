@@ -7,10 +7,12 @@
  * 反復を展開し、音符を 64 文字の符号で固定長に詰めて書く
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { DIV, pack } from '../src/lib/music/score-pack';
+import { readSmf } from '../src/lib/music/smf';
 import { biomeFormat } from './lib/emit';
 
 /** 1 拍（4 分音符）の分割 */
-export const DIV = 480;
+export { DIV };
 
 /** SMF の音。時刻は元の tick */
 export interface RawNote {
@@ -41,76 +43,33 @@ export interface Midi {
   pedal: { t: number; on: boolean }[];
 }
 
-/** SMF を読み、すべてのトラックの音（時刻は tick）とテンポ・拍子を返す */
+/** SMF を readSmf（src/lib/music/smf.ts）で読み、すべてのトラックの音（時刻は tick）とテンポ・拍子を返す */
 export function readMidi(buf: Uint8Array): Midi {
-  let p = 0;
-  const u32 = () => ((buf[p++] << 24) | (buf[p++] << 16) | (buf[p++] << 8) | buf[p++]) >>> 0,
-    u16 = () => (buf[p++] << 8) | buf[p++],
-    tag = () => String.fromCharCode(buf[p++], buf[p++], buf[p++], buf[p++]),
-    vlq = () => {
-      let v = 0,
-        b: number;
-      do {
-        b = buf[p++];
-        v = v * 128 + (b & 0x7f);
-      } while (b & 0x80);
-      return v;
-    };
-  if (tag() !== 'MThd') throw new Error('SMF ではありません');
-  const hl = u32(),
-    h0 = p;
-  u16();
-  const ntr = u16(),
-    ppq = u16();
-  if (ppq & 0x8000) throw new Error('SMPTE の時間単位には対応していません');
-  p = h0 + hl;
-  const m: Midi = { ppq, notes: [], tempo: [], meter: [], names: [], cc: new Map(), programs: [], pedal: [] };
-  for (let k = 0; k < ntr; k++) {
-    if (tag() !== 'MTrk') throw new Error(`トラック ${k} が壊れています`);
-    const end = u32() + p;
-    let t = 0,
-      run = 0;
+  const { ppq, tracks } = readSmf(buf),
+    m: Midi = { ppq, notes: [], tempo: [], meter: [], names: [], cc: new Map(), programs: [], pedal: [] };
+  for (const [k, msgs] of tracks.entries()) {
     const on = new Map<number, [number, number][]>();
     m.names.push('');
-    while (p < end) {
-      t += vlq();
-      let st = buf[p];
-      if (st & 0x80) p++;
-      else st = run;
-      if (st === 0xff) {
-        const ty = buf[p++],
-          len = vlq(),
-          d = buf.subarray(p, p + len);
-        p += len;
-        if (ty === 0x03) m.names[k] = new TextDecoder().decode(d);
-        else if (ty === 0x51) m.tempo.push({ t, us: (d[0] << 16) | (d[1] << 8) | d[2] });
-        else if (ty === 0x58) m.meter.push({ t, num: d[0], den: 2 ** d[1] });
+    for (const { t, ty, ch, a, v, d } of msgs) {
+      if (d) {
+        if (a === 0x03) m.names[k] = new TextDecoder().decode(d);
+        else if (a === 0x51) m.tempo.push({ t, us: (d[0] << 16) | (d[1] << 8) | d[2] });
+        else if (a === 0x58) m.meter.push({ t, num: d[0], den: 2 ** d[1] });
         continue;
       }
-      /* システムエクスクルーシブは読み飛ばす */
-      if (st === 0xf0 || st === 0xf7) {
-        p += vlq();
-        continue;
-      }
-      run = st;
-      const ty = st & 0xf0,
-        ch = st & 0x0f,
-        a = buf[p++],
-        b = ty === 0xc0 || ty === 0xd0 ? 0 : buf[p++],
-        key = ch * 128 + a;
-      if (ty === 0x90 && b > 0) {
+      const key = ch * 128 + a;
+      if (ty === 0x90 && v > 0) {
         const l = on.get(key) ?? [];
-        l.push([t, b]);
+        l.push([t, v]);
         on.set(key, l);
       } else if (ty === 0x80 || ty === 0x90) {
         const o = on.get(key)?.shift();
         if (o) m.notes.push({ tr: k, n: a, t0: o[0], t1: t, v: o[1] });
       } else if (ty === 0xb0) {
         m.cc.set(a, (m.cc.get(a) ?? 0) + 1);
-        if (a === 64) m.pedal.push({ t, on: b >= 64 });
+        if (a === 64) m.pedal.push({ t, on: v >= 64 });
       } else if (ty === 0xc0) m.programs.push({ t, tr: k, prog: a });
     }
-    p = end;
   }
   m.tempo.sort((a, b) => a.t - b.t);
   m.meter.sort((a, b) => a.t - b.t);
@@ -281,14 +240,6 @@ function snapper(ppq: number) {
   };
   return { snap, count: () => ({ inexact, moved }) };
 }
-
-const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
-const enc = (v: number, w: number) => {
-  if (!Number.isInteger(v) || v < 0 || v >= 64 ** w) throw new Error(`符号にできない値 ${v}（${w} 文字）`);
-  let s = '';
-  for (let k = 0; k < w; k++, v = Math.floor(v / 64)) s = A[v % 64] + s;
-  return s;
-};
 
 const LICENSE = {
   cc0: {
@@ -579,7 +530,7 @@ export function build(p: Piece, k: Kind): void {
   let data = '',
     prev = 0;
   for (const x of ns) {
-    data += enc(x.t - prev, 3) + enc(x.d, 3) + enc(x.n, 2) + enc(x.h, 1) + (x.v === undefined ? '' : enc(x.v, 2));
+    data += pack(x.t - prev, 3) + pack(x.d, 3) + pack(x.n, 2) + pack(x.h, 1) + (x.v === undefined ? '' : pack(x.v, 2));
     prev = x.t;
   }
   const lines = data.match(new RegExp(`.{1,${width * 12}}`, 'g')) ?? [],
@@ -617,8 +568,7 @@ export function build(p: Piece, k: Kind): void {
     '',
     ...license,
   ];
-  const velSrc = hasVel ? '\n      v: v(DATA.slice(i + 9, i + 11)),' : '',
-    tempoSrc = tempo.length ? `[\n${tempo.map(([t, r]) => `  [${t}, ${r}],`).join('\n')}\n]` : '[]',
+  const tempoSrc = tempo.length ? `[\n${tempo.map(([t, r]) => `  [${t}, ${r}],`).join('\n')}\n]` : '[]',
     list = (xs: number[][]) => `[\n${xs.map((x) => `  [${x.join(', ')}],`).join('\n')}\n]`,
     extra = [
       ...(p.meters
@@ -643,32 +593,19 @@ export const PEDAL: readonly [number, number][] = ${list(pedal)};`,
   const text = `/**
 ${head.map((l) => (l ? ` * ${l}` : ' *')).join('\n')}
  */
+import { unpackNotes } from '@lib/music/score-pack';
 import type { ScoreNote } from './types';
 
 /** 1 拍（4 分音符）を ${DIV} に分けた時刻・長さ。1 音 ${width} 文字: 前の音からの間（3）、長さ（3）、音の高さ（2）、${k.staves.length > 2 ? '鍵盤' : '譜表'}（1）${hasVel ? '、ベロシティ（2）' : ''} */
 const DATA =
 ${lines.map((l) => `  '${l}'`).join(' +\n')};
 
-const A = '${A}';
-const v = (s: string) => [...s].reduce((x, c) => x * 64 + A.indexOf(c), 0);
-
 /** テンポの変化: [拍, 基本のテンポに対する比]。最初の項より前の比は 1 */
 export const TEMPO: readonly [number, number][] = ${tempoSrc};
 ${extra}
 /** 音符（${ns.length} 音、${size}。${meter}） */
 export function notes(): ScoreNote[] {
-  const out: ScoreNote[] = [];
-  let t = 0;
-  for (let i = 0; i < DATA.length; i += ${width}) {
-    t += v(DATA.slice(i, i + 3));
-    out.push({
-      t: t / ${DIV},
-      d: v(DATA.slice(i + 3, i + 6)) / ${DIV},
-      n: v(DATA.slice(i + 6, i + 8)),
-      h: v(DATA[i + 8]),${velSrc}
-    });
-  }
-  return out;
+  return unpackNotes(DATA, ${hasVel});
 }
 `;
   writeFileSync(out, text);

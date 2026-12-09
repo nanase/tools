@@ -1,7 +1,8 @@
 /**
  * MIDI ファイル（SMF のフォーマット 0・1 と、それを RIFF に入れた RMI）を、演奏する出来事の列に直す（DOM に依存しない）。
  * 読むのはノート・プログラムチェンジ・ピッチベンド・コントロールチェンジ（7・10・11・64・121）と、テンポと拍子とトラック名。
- * 時刻は 4 分音符を 1 とする拍で持ち、テンポは最初のテンポに対する比の表にする（lib/music/tempo.ts の TempoMap に渡す）
+ * 時刻は 4 分音符を 1 とする拍で持ち、テンポは最初のテンポに対する比の表にする（lib/music/tempo.ts の TempoMap に渡す）。
+ * バイト列からトラックごとの出来事（tick）に分ける readSmf は、拍に直さずに読みたい scripts/ の楽譜の生成スクリプトも使う
  */
 
 /** 出来事の種類: 音の始まり・終わり・プログラムチェンジ・コントロールチェンジ・ピッチベンド */
@@ -78,7 +79,21 @@ function unwrapRmi(buf: Uint8Array): Uint8Array {
   throw new SmfError('RMI ファイルの中に MIDI のデータがありません');
 }
 
-export function parseSmf(src: ArrayBuffer | Uint8Array): Smf {
+/**
+ * SMF の出来事 1 つ。時刻 t は tick。ty が 0xff ならメタイベントで、a が種類、d が中身。
+ * それ以外はチャンネルの出来事で、ty は状態バイトの上位 4 ビット（0x80 など）、ch はチャンネル、a と v はデータ（0〜127。1 バイトのものの v は 0）
+ */
+export interface SmfMsg {
+  t: number;
+  ty: number;
+  ch: number;
+  a: number;
+  v: number;
+  d?: Uint8Array;
+}
+
+/** SMF を、トラックごとの出来事の列（tick）に分ける。トラックの終わり（メタイベント 0x2f）と、システムエクスクルーシブは含めない */
+export function readSmf(src: ArrayBuffer | Uint8Array): { ppq: number; tracks: SmfMsg[][] } {
   const buf = unwrapRmi(src instanceof Uint8Array ? src : new Uint8Array(src));
   let p = 0;
   const need = (n: number) => {
@@ -115,14 +130,12 @@ export function parseSmf(src: ArrayBuffer | Uint8Array): Smf {
   if (fmt > 1) throw new SmfError('フォーマット 2 の MIDI ファイルには対応していません');
   if (ppq & 0x8000 || ppq === 0) throw new SmfError('この時間の単位には対応していません');
   p = h0 + hl;
-  const ev: SmfEv[] = [],
-    tempo: { t: number; us: number }[] = [],
-    meter: { t: number; num: number; den: number }[] = [],
-    names: string[] = [];
+  const tracks: SmfMsg[][] = [];
   for (let k = 0; k < ntr && p < buf.length; k++) {
     if (tag() !== 'MTrk') throw new SmfError('MIDI ファイルが壊れています');
-    names.push('');
-    const end = Math.min(buf.length, u32() + p);
+    const msgs: SmfMsg[] = [],
+      end = Math.min(buf.length, u32() + p);
+    tracks.push(msgs);
     let t = 0,
       run = 0;
     while (p < end) {
@@ -134,15 +147,13 @@ export function parseSmf(src: ArrayBuffer | Uint8Array): Smf {
       else throw new SmfError('MIDI ファイルが壊れています');
       if (st === 0xff) {
         need(1);
-        const ty = buf[p++],
+        const a = buf[p++],
           len = vlq();
         need(len);
         const d = buf.subarray(p, p + len);
         p += len;
-        if (ty === 0x51 && len >= 3) tempo.push({ t, us: (d[0] << 16) | (d[1] << 8) | d[2] });
-        else if (ty === 0x58 && len >= 2) meter.push({ t, num: d[0], den: 2 ** d[1] });
-        else if (ty === 0x03 && !names[k]) names[k] = text(d);
-        else if (ty === 0x2f) break;
+        if (a === 0x2f) break;
+        msgs.push({ t, ty: 0xff, ch: 0, a, v: 0, d });
         continue;
       }
       if (st === 0xf0 || st === 0xf7) {
@@ -151,19 +162,37 @@ export function parseSmf(src: ArrayBuffer | Uint8Array): Smf {
       }
       run = st;
       const ty = st & 0xf0,
-        ch = st & 0x0f,
         one = ty === 0xc0 || ty === 0xd0;
       need(one ? 1 : 2);
       const a = buf[p++] & 0x7f,
-        v = one ? 0 : buf[p++] & 0x7f,
-        b = t / ppq;
-      if (ty === 0x90 && v > 0) ev.push({ b, tr: k, ch, k: ON, a, v });
+        v = one ? 0 : buf[p++] & 0x7f;
+      msgs.push({ t, ty, ch: st & 0x0f, a, v });
+    }
+    p = end;
+  }
+  return { ppq, tracks };
+}
+
+export function parseSmf(src: ArrayBuffer | Uint8Array): Smf {
+  const { ppq, tracks } = readSmf(src);
+  const ev: SmfEv[] = [],
+    tempo: { t: number; us: number }[] = [],
+    meter: { t: number; num: number; den: number }[] = [],
+    names: string[] = [];
+  for (const [k, msgs] of tracks.entries()) {
+    names.push('');
+    for (const { t, ty, ch, a, v, d } of msgs) {
+      const b = t / ppq;
+      if (d) {
+        if (a === 0x51 && d.length >= 3) tempo.push({ t, us: (d[0] << 16) | (d[1] << 8) | d[2] });
+        else if (a === 0x58 && d.length >= 2) meter.push({ t, num: d[0], den: 2 ** d[1] });
+        else if (a === 0x03 && !names[k]) names[k] = text(d);
+      } else if (ty === 0x90 && v > 0) ev.push({ b, tr: k, ch, k: ON, a, v });
       else if (ty === 0x80 || ty === 0x90) ev.push({ b, tr: k, ch, k: OFF, a, v: 0 });
       else if (ty === 0xc0) ev.push({ b, tr: k, ch, k: PC, a, v: 0 });
       else if (ty === 0xb0 && CCS.has(a)) ev.push({ b, tr: k, ch, k: CC, a, v });
       else if (ty === 0xe0) ev.push({ b, tr: k, ch, k: BEND, a: 0, v: Math.max(-1, (((v << 7) | a) - 8192) / 8191) });
     }
-    p = end;
   }
   ev.sort((x, y) => x.b - y.b || RANK[x.k] - RANK[y.k]);
   tempo.sort((x, y) => x.t - y.t);

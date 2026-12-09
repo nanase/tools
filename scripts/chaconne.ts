@@ -10,14 +10,14 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { setOf, tuningOf } from '../src/lib/acoustics/guitar/strings';
 import { noteName } from '../src/lib/music/note';
+import { DIV, pack } from '../src/lib/music/score-pack';
 import { finger, PIECES } from '../src/tools/guitar/score';
 import { readMidi, tempoSteps } from './score-midi';
 
 const SRC = new URL('../src/tools/guitar/chaconne.mid', import.meta.url),
   OUT = new URL('../src/tools/guitar/chaconne.ts', import.meta.url);
-/** 1 拍の分割、弱起の拍、1 小節の拍 */
-const DIV = 480,
-  PICKUP = 2,
+/** 弱起の拍、1 小節の拍 */
+const PICKUP = 2,
   BAR = 3;
 const open = tuningOf('std').notes,
   frets = setOf('nylon').frets;
@@ -70,13 +70,6 @@ if (errs.length) {
   process.exit(1);
 }
 
-const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
-const enc = (v: number, w: number) => {
-  if (v < 0 || v >= 64 ** w) throw new Error(`符号にできない値 ${v}`);
-  let s = '';
-  for (let k = 0; k < w; k++, v = Math.floor(v / 64)) s = A[v % 64] + s;
-  return s;
-};
 /* ベロシティは、2 つ以上の値があるときだけ入れる */
 const vels = notes.map((x) => x.v),
   hasVel = new Set(vels).size > 1,
@@ -85,7 +78,8 @@ let data = '',
   prev = 0;
 for (const x of notes) {
   if (x.n < 40) throw new Error(`${where(x.t)}: 低すぎる音 ${noteName(x.n)}`);
-  data += enc(x.t - prev, 3) + enc(x.d, 3) + enc(x.n - 40, 1) + enc(x.s * 24 + x.f, 2) + (hasVel ? enc(x.v, 2) : '');
+  data +=
+    pack(x.t - prev, 3) + pack(x.d, 3) + pack(x.n - 40, 1) + pack(x.s * 24 + x.f, 2) + (hasVel ? pack(x.v, 2) : '');
   prev = x.t;
 }
 /* テンポの変化（ページの標準のテンポに対する比） */
@@ -104,7 +98,7 @@ const edits = [
     ...(hasVel ? ['\n * ベロシティは chaconne.mid の値をそのまま入れた（弾く強さになる）。'] : []),
   ].join(''),
   tempoSrc = tempo.length ? `[\n${tempo.map(([t, r]) => `  [${t}, ${r}],`).join('\n')}\n]` : '[]',
-  velSrc = hasVel ? '\n      v: v(DATA.slice(i + 9, i + 11)),' : '';
+  velSrc = hasVel ? '\n      v: unpack(DATA.slice(i + 9, i + 11)),' : '';
 const lines = data.match(new RegExp(`.{1,${width * 12}}`, 'g')) ?? [],
   last = Math.max(...notes.map((x) => x.t + x.d)) / DIV,
   bars = Math.floor((last - PICKUP) / BAR);
@@ -125,14 +119,12 @@ const src = `/**
  *
  * SPDX-License-Identifier: CC-BY-SA-3.0
  */
+import { unpack } from '@lib/music/score-pack';
 import type { Placed } from './score';
 
 /** 1 拍（4 分音符）を ${DIV} に分けた時刻・長さ。1 音 ${width} 文字: 前の音からの間（3）、長さ（3）、音の高さ − 40（1）、弦 × 24 + フレット（2）${hasVel ? '、ベロシティ（2）' : ''} */
 const DATA =
 ${lines.map((l) => `  '${l}'`).join(' +\n')};
-
-const A = '${A}';
-const v = (s: string) => [...s].reduce((x, c) => x * 64 + A.indexOf(c), 0);
 
 /** テンポの変化: [拍, 基本のテンポに対する比]。最初の項より前の比は 1 */
 export const TEMPO: readonly [number, number][] = ${tempoSrc};
@@ -142,12 +134,12 @@ export function chaconne(): Placed[] {
   const out: Placed[] = [];
   let t = 0;
   for (let i = 0; i < DATA.length; i += ${width}) {
-    t += v(DATA.slice(i, i + 3));
-    const sf = v(DATA.slice(i + 7, i + 9));
+    t += unpack(DATA.slice(i, i + 3));
+    const sf = unpack(DATA.slice(i + 7, i + 9));
     out.push({
       t: t / ${DIV},
-      d: v(DATA.slice(i + 3, i + 6)) / ${DIV},
-      n: v(DATA[i + 6]) + 40,
+      d: unpack(DATA.slice(i + 3, i + 6)) / ${DIV},
+      n: unpack(DATA[i + 6]) + 40,
       s: Math.floor(sf / 24),
       f: sf % 24,${velSrc}
     });
