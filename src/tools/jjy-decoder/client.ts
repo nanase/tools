@@ -11,6 +11,7 @@ import { Choice } from '@lib/ui/choice';
 import { $, $$, setHtml as html, setText as txt } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { DV, GY, SW } from '@lib/ui/scope';
+import { toast } from '@lib/ui/toast';
 import { CNAME, DEFAULTS, meaning, Signal, WIDTH } from '../jjy/code';
 import { diffHtml, jst, p2, WD } from '../jjy/time';
 import { Decoder, decodeAll, evalFrame, type Frame, half, hm, hms, nn, type Res, type Sym, todOf } from './decoder';
@@ -25,18 +26,6 @@ import workletUrl from './worklet.ts?worker&url';
 
 initToolPage();
 addTip($('#srcBtn'), $('#srcTip'), $('.a-in'), true);
-
-/* ---------- 知らせ ---------- */
-let toastT: ReturnType<typeof setTimeout> | undefined;
-function toast(msg: string): void {
-  const t = $('#toast');
-  t.textContent = msg;
-  delete t.dataset.off;
-  clearTimeout(toastT);
-  toastT = setTimeout(() => {
-    t.dataset.off = '';
-  }, 2600);
-}
 
 /**
  * 復号の結果の印（項目名の後ろ）: ok は読めた、ng は読めなかった、

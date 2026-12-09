@@ -11,6 +11,7 @@ import { $, writeHtml as html, writeText as txt } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { reserveHeight } from '@lib/ui/reserve';
 import { SW } from '@lib/ui/scope';
+import { toast } from '@lib/ui/toast';
 import { Toggle } from '@lib/ui/toggle';
 import { fcList, hzT } from '../biquad/params';
 import { fixed, LV_HOT, lvX, sig } from '../biquad/plot';
@@ -25,18 +26,6 @@ import { WIN_K, type Win } from './window';
 import type { Job, Reply } from './worker';
 
 initToolPage();
-
-/* ---------- 知らせ ---------- */
-let toastT: ReturnType<typeof setTimeout> | undefined;
-function toast(msg: string): void {
-  const t = $('#toast');
-  t.textContent = msg;
-  delete t.dataset.off;
-  clearTimeout(toastT);
-  toastT = setTimeout(() => {
-    t.dataset.off = '';
-  }, 2600);
-}
 
 /* ---------- 状態 ---------- */
 const pressed = (id: string) => $(`${id} [aria-pressed="true"]`).dataset.v ?? '';

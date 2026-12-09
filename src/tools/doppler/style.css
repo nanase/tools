@@ -23,5 +23,3 @@
 /* 計算結果 */
 .m.wide{grid-column:1/-1}
 .m dd.sm{font-size:14px}
-.snd-msg{margin:6px 8px 0}
-.snd-msg:empty{display:none}

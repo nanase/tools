@@ -15,6 +15,7 @@ import { $, $$, writeHtml as html, writeText as txt } from '@lib/ui/dom';
 import { latestWorker } from '@lib/ui/latest-worker';
 import { nice } from '@lib/ui/scope';
 import { cssVars } from '@lib/ui/theme';
+import { toast } from '@lib/ui/toast';
 import { FileMap } from './filemap';
 import { Huff } from './huff';
 import { Ladder } from './ladder';
@@ -60,18 +61,6 @@ const BITS_STOPS = [
   [184, 150, 232],
   [248, 244, 255],
 ] as const;
-
-/* ---------- 知らせ ---------- */
-let toastT: ReturnType<typeof setTimeout> | undefined;
-function toast(msg: string): void {
-  const t = $('#toast');
-  t.textContent = msg;
-  delete t.dataset.off;
-  clearTimeout(toastT);
-  toastT = setTimeout(() => {
-    t.dataset.off = '';
-  }, 2600);
-}
 
 /* ---------- 状態 ---------- */
 interface Img {

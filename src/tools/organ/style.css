@@ -16,8 +16,6 @@
 
 /* 音の波形（開閉できる枠）の表示の切り替え */
 .wv-sw{margin:4px 0 12px}
-.snd-msg{margin:6px 8px 0}
-.snd-msg:empty{display:none}
 
 /* 管と鍵盤。狭い画面では横にスクロールする */
 .ppw{position:relative;overflow-x:auto;overscroll-behavior-x:contain;border:1px solid var(--line);border-radius:var(--r);background:var(--screen);box-shadow:inset 0 1px 3px rgb(0 0 0 / .12)}

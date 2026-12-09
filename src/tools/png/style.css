@@ -141,10 +141,6 @@
 .hx-raw{background:color-mix(in srgb,var(--ink-3) 22%,transparent)}
 .hx-ad{background:color-mix(in srgb,var(--f1) 30%,transparent)}
 
-/* 知らせ */
-.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:40;transform:translateX(-50%);max-width:calc(100vw - 32px);padding:9px 14px;border-radius:var(--r);background:var(--ink);color:var(--surface);font-size:13.5px;transition:opacity .2s}
-.toast[data-off]{opacity:0;pointer-events:none}
-
 /* 動作原理と式: Adam7 のパスの表 */
 .ptab7{border-collapse:collapse;font:500 12.5px/1.4 var(--mono);font-variant-numeric:tabular-nums}
 .ptab7 th,.ptab7 td{padding:4px 10px;border-top:1px solid var(--line);text-align:center;white-space:nowrap}

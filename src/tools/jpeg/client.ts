@@ -16,6 +16,7 @@ import { $, $$, writeHtml as html, writeText as txt } from '@lib/ui/dom';
 import { latestWorker } from '@lib/ui/latest-worker';
 import { ParamGroup } from '@lib/ui/param';
 import { nice } from '@lib/ui/scope';
+import { toast } from '@lib/ui/toast';
 import { type BlockInfo, blockInfo, compBlock } from './block';
 import { bitsImage, diffImage } from './metrics';
 import { HUFFS, MAX_SIDE, QUALITY, SUBS } from './params';
@@ -57,18 +58,6 @@ function bitsTop(map: Float32Array): number {
 /** DCT の基底の図: 1 つの基底の大きさと間隔 [canvas の画素] */
 const T = 32,
   GAP = 2;
-
-/* ---------- 知らせ ---------- */
-let toastT: ReturnType<typeof setTimeout> | undefined;
-function toast(msg: string): void {
-  const t = $('#toast');
-  t.textContent = msg;
-  delete t.dataset.off;
-  clearTimeout(toastT);
-  toastT = setTimeout(() => {
-    t.dataset.off = '';
-  }, 2600);
-}
 
 /* ---------- 状態 ---------- */
 interface Img {
