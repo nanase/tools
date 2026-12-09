@@ -14,8 +14,6 @@ const UNCITED: Record<string, string[]> = {
   mp3: ['thy-r8'],
   spi: ['thy-r1', 'thy-r2', 'thy-r3', 'thy-r4', 'thy-r5', 'thy-r6', 'thy-r7'],
 };
-/** 本文の番号に .rf が付いていないページ（直すのは別の issue） */
-const NO_RF = ['wire-heating'];
 
 /** ページの名前 → 描いた HTML */
 const html = new Map<string, string>();
@@ -65,7 +63,7 @@ describe('出典の番号と一覧', () => {
 
   it('本文の番号は .rf のリンク', () => {
     const bad = [...html].filter(([, h]) => cites(h).some((c) => !c.a.startsWith('<a class="rf" '))).map(([p]) => p);
-    expect(bad).toEqual(NO_RF);
+    expect(bad).toEqual([]);
   });
 
   it('一覧の項目はどれも本文から引いている（前からある例外を除く）', () => {
