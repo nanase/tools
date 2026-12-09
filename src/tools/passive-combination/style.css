@@ -36,7 +36,7 @@
 .m-q{margin-left:.5em;font:500 12.5px var(--sans);color:var(--ink-2)}
 #o-x{font-size:17px}
 .m-wide dt{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:.5em}
-.cmb-aux{margin-left:auto!important;color:var(--ink-3)}
+.m-wide .cmb-aux{margin-left:auto;color:var(--ink-3)}
 .m-st .tg{font:500 12.5px/1 var(--sans)}
 /* 中止ともう一度探索で幅を変えず、探索の行の折り返しを変えない */
 #runBtn{min-width:calc(6em + 22px)}
@@ -57,7 +57,7 @@ button.cr:focus-visible{outline-offset:-2px}
 .cr[aria-pressed="true"],.cr[aria-pressed="true"]:hover{background:var(--ink);color:var(--surface)}
 .cr[aria-pressed="true"] .e,.cr[aria-pressed="true"] .x,.cr[aria-pressed="true"] .k{color:var(--surface);opacity:.8}
 .cr-h{display:none;position:sticky;top:0;z-index:1;background:var(--bg);cursor:default;padding-top:0;padding-bottom:4px;border-bottom:1px solid var(--line-2)}
-.cr-h span{font:12px/1.4 var(--sans)!important;color:var(--ink-3)!important}
+.cr.cr-h span{font:12px/1.4 var(--sans);color:var(--ink-3)}
 @container (min-width:560px){
   .cr{grid-template-columns:9.5rem 7rem minmax(0,1fr) 3rem;grid-template-areas:"v e x k";align-items:baseline}
   .cr .e{text-align:right;padding-right:10px}
