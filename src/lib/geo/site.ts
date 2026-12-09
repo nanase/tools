@@ -6,6 +6,7 @@
 import type { Obs } from '../astro/observer';
 import { store, stored } from '../page/store';
 import { $, esc, norm } from '../ui/dom';
+import { loadLand } from './land';
 
 export interface Place {
   name: string;
@@ -211,7 +212,7 @@ export class SitePicker {
 
   private async drawMap(): Promise<void> {
     const cv = $<HTMLCanvasElement>('#loc-map');
-    if (!this.land) this.land = (await (await fetch(`${this.base}solar-eclipse/land110.json`)).json()) as number[][];
+    if (!this.land) this.land = await loadLand(this.base);
     const c = cv.getContext('2d');
     if (!c) return;
     const W = cv.width,

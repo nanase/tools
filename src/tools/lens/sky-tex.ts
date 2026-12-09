@@ -1,6 +1,7 @@
 /**
  * 月・木星・土星の模様の地図と土星の環の表を読み込み、円盤の平均の明るさが幾何アルベドになる倍率を求める
  */
+import { fetchBytes } from '@lib/page/data';
 import { ALBEDO, limb, type MapId, mapUv, RING_K, TEX } from './scene';
 
 /** 画素の並び（RGBA、sRGB の 8 ビット） */
@@ -91,18 +92,14 @@ export async function loadSky(base: string): Promise<Sky> {
     image(base + TEX.jupiter),
     image(base + TEX.saturn),
     image(base + TEX.mars),
-    fetch(base + TEX.ring).then((r) => {
-      if (!r.ok) throw new Error(`${r.status}`);
-      return r.arrayBuffer();
-    }),
+    fetchBytes(base + TEX.ring),
   ]);
-  const rb = new Uint8Array(ring);
   return {
     moon,
     jupiter,
     saturn,
     mars,
-    ring: { data: rb, w: rb.length / 4, h: 1 },
+    ring: { data: ring, w: ring.length / 4, h: 1 },
     k: gains(
       pixels(moon, 400, 360),
       pixels(jupiter, 512, 256),

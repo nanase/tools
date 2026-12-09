@@ -3,9 +3,14 @@
  *
  * 輪郭は [経度×100, 緯度×100, …] の整数の並びで持つ。±180° をまたぐ輪郭は Natural Earth の側で切ってある
  */
+import { fetchJson } from '../page/data';
 import { D2R, type Projection } from './projection';
 
 export type Rings = number[][];
+
+/** 陸地の輪郭を読む（base はサイトの BASE_URL）。detail = '110' は全球の図、'50' は拡大図。ファイルは日食のページのもの */
+export const loadLand = (base: string, detail: '110' | '50' = '110'): Promise<Rings> =>
+  fetchJson<Rings>(`${base}solar-eclipse/land${detail}.json`);
 
 /** 輪郭を投影して Path2D にする。経度で続く地図は ±360° ずらした分も足す */
 export function ringsPath(proj: Projection, rings: Rings): Path2D {

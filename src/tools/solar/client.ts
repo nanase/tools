@@ -9,6 +9,7 @@ import { nowDate } from '@lib/num/clock';
 import { initToolPage } from '@lib/page/tool-page';
 import { grsL2, MAPS } from '@lib/planet/bodies/jupiter/grs';
 import { w2 } from '@lib/planet/bodies/jupiter/model';
+import { loadRingTable } from '@lib/planet/bodies/saturn/ring-table';
 import { R0, R1, RING_N, ringSurge } from '@lib/planet/bodies/saturn/rings';
 import { cmFromNodeOfDate, subPoint } from '@lib/planet/ephem';
 import { PlanetRenderer, type PlanetU } from '@lib/planet/render';
@@ -102,13 +103,10 @@ async function loadMaps(r: PlanetRenderer): Promise<void> {
     r.texture(`${BASE}solar/mars.webp`),
     r.texture(`${BASE}jupiter/${JUP_MAP.file}.webp`),
     r.texture(`${BASE}saturn/s2025a.webp`),
-    fetch(`${BASE}saturn/rings.bin`).then((x) => {
-      if (!x.ok) throw new Error(`${x.status}`);
-      return x.arrayBuffer();
-    }),
+    loadRingTable(BASE),
   ]);
   Object.assign(tex, { ma, ju, sa });
-  r.loadRings(new Uint8Array(ring), RING_N);
+  r.loadRings(ring, RING_N);
 }
 if (gl)
   loadMaps(gl)
