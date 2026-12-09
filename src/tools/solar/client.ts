@@ -2,7 +2,7 @@
  * 太陽系のページの動作: 地球から見た 7 惑星の姿・日時・大きさの年表・上から見た位置
  */
 
-import { jdOfDate, jdToCal } from '@lib/astro/time';
+import { J2000, jdOfDate, jdToCal } from '@lib/astro/time';
 import type { Vec3 } from '@lib/astro/vec';
 import { pixelRatio } from '@lib/gfx/canvas';
 import { nowDate } from '@lib/num/clock';
@@ -122,7 +122,7 @@ function jupiterShift(L: Look): number {
   const g = L.st.geo;
   const to: Vec3 = [-L.st.P[0], -L.st.P[1], -L.st.P[2]];
   const iii = subPoint(g, to).lonW;
-  const ii = cmFromNodeOfDate(g, w2(g.jdTT - g.lt - 2451545), to);
+  const ii = cmFromNodeOfDate(g, w2(g.jdTT - g.lt - J2000), to);
   const d = grsL2(jd) + iii - ii - JUP_MAP.grsL3;
   return ((((d + 180) % 360) + 360) % 360) * D - Math.PI;
 }

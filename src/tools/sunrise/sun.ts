@@ -5,7 +5,7 @@
 import { eclToEqu, gast, nutation } from '@lib/astro/frame';
 import { altAz, refraction, site } from '@lib/astro/observer';
 import { sunEcl } from '@lib/astro/sun';
-import { deltaT } from '@lib/astro/time';
+import { centuriesJ2000, centuriesUT, J2000, jdOfMs } from '@lib/astro/time';
 import { sub, unit } from '@lib/astro/vec';
 
 const D = Math.PI / 180;
@@ -30,12 +30,10 @@ export interface SunEq {
   gha: number;
 }
 
-const jdOf = (ms: number): number => ms / 864e5 + 2440587.5;
-
 /** VSOP87 による太陽（章動・光行差を含む見かけの位置） */
 export function sunEq(ms: number): SunEq {
-  const jd = jdOf(ms);
-  const t = (jd + deltaT(jd) / 86400 - 2451545) / 36525;
+  const jd = jdOfMs(ms);
+  const t = centuriesUT(jd);
   const n = nutation(t);
   const v = eclToEqu(sunEcl(t), n);
   const r = Math.hypot(v[0], v[1], v[2]);
@@ -44,8 +42,8 @@ export function sunEq(ms: number): SunEq {
 
 /** Meeus 25 章の低精度の式による太陽（誤差 0.01° 程度。1 年の図のように点が多いときに使う） */
 export function sunEqLow(ms: number): SunEq {
-  const jd = jdOf(ms);
-  const T = (jd - 2451545) / 36525;
+  const jd = jdOfMs(ms);
+  const T = centuriesJ2000(jd);
   const L0 = 280.46646 + 36000.76983 * T + 0.0003032 * T * T;
   const M = (357.52911 + 35999.05029 * T - 0.0001537 * T * T) * D;
   const C =
@@ -56,7 +54,7 @@ export function sunEqLow(ms: number): SunEq {
   const lam = (L0 + C - 0.00569 - 0.00478 * Math.sin(om)) * D;
   const eps = (23.439291 - 0.0130042 * T + 0.00256 * Math.cos(om)) * D;
   const ra = Math.atan2(Math.cos(eps) * Math.sin(lam), Math.cos(lam));
-  const gmst = 280.46061837 + 360.98564736629 * (jd - 2451545) + 0.000387933 * T * T;
+  const gmst = 280.46061837 + 360.98564736629 * (jd - J2000) + 0.000387933 * T * T;
   return { dec: Math.asin(Math.sin(eps) * Math.sin(lam)), gha: (gmst % 360) * D - ra };
 }
 
@@ -83,8 +81,8 @@ export const apparent = (h: number): number => (h >= -1 ? h + refraction(h) : h 
 
 /** 地点から見た今の太陽（地心でなく地点からの向き）: 見かけの高度 h、大気差なしの高度 hGeo、方位 az [°] */
 export function siteSun(ms: number, lat: number, lon: number): { h: number; hGeo: number; az: number } {
-  const jd = jdOf(ms);
-  const t = (jd + deltaT(jd) / 86400 - 2451545) / 36525;
+  const jd = jdOfMs(ms);
+  const t = centuriesUT(jd);
   const n = nutation(t);
   const st = site(jd, n, { lat, lon, h: 0 });
   const a = altAz(unit(sub(eclToEqu(sunEcl(t), n), st.obs)), st.zenith);

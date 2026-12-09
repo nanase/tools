@@ -8,7 +8,7 @@ import { findPhen } from '../events';
 import { BAND_W, bandAxisY, bandRows, timeBand } from '../figs';
 import { altFast, SUN_DARK, SUN_SET, sunAlt } from '../sky';
 import type { PageClock } from './clock';
-import type { LocalTime } from './format';
+import type { LocalTime } from './local-time';
 
 export interface BandOptions {
   E: Ephem;

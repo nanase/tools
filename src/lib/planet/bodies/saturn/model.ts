@@ -5,6 +5,7 @@
  * 明るさは Mallama & Hilton (2018)。衛星の半径は JPL SSD の Planetary Satellite Physical Parameters、
  * 衛星の明るさは JPL Horizons の値に合わせた
  */
+import { centuriesJ2000, J2000 } from '@lib/astro/time';
 import type { Vec3 } from '@lib/astro/vec';
 import type { PlanetModel, Slow } from '@lib/planet/ephem';
 import { moonPos } from './meeus46';
@@ -106,12 +107,12 @@ export const INNER: [string, number, number, number, number, number, ...number[]
 /** 環のすぐ外の衛星 k の土星中心の位置（ICRF）[km]。jdTT は TT の JD */
 export function innerPos(k: number, jdTT: number): Vec3 {
   const [, , a, l0, n, per, c1, s1, c3 = 0, s3 = 0] = INNER[k];
-  const [ra, dec] = pole((jdTT - 2451545) / 36525);
+  const [ra, dec] = pole(centuriesJ2000(jdTT));
   const sa = Math.sin(ra * D),
     ca = Math.cos(ra * D),
     sd = Math.sin(dec * D),
     cd = Math.cos(dec * D);
-  const t = jdTT - 2451545;
+  const t = jdTT - J2000;
   const om = (2 * Math.PI * t) / per;
   const deg = l0 + n * t + c1 * Math.cos(om) + s1 * Math.sin(om) + c3 * Math.cos(3 * om) + s3 * Math.sin(3 * om);
   const th = (deg % 360) * D;

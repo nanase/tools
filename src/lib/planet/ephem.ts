@@ -10,7 +10,7 @@
 import { AU, type Nut, nutation, POLE, posAngle, precNut } from '../astro/frame';
 import { altAz, type Obs, site } from '../astro/observer';
 import { earthHelio } from '../astro/sun';
-import { deltaT } from '../astro/time';
+import { centuriesJ2000, deltaT, J2000 } from '../astro/time';
 import { angle, cross, dot, len, mul, sub, unit, type Vec3 } from '../astro/vec';
 import { type VsopTable, vsop } from '../astro/vsop';
 
@@ -103,7 +103,7 @@ export interface Slow {
 /** ゆっくり変わる部分を求める（jd は UT） */
 export function slowAt(m: PlanetModel, jd: number): Slow {
   const jdTT = jd + deltaT(jd) / 86400;
-  const t = (jdTT - 2451545) / 36525;
+  const t = centuriesJ2000(jdTT);
   const n = nutation(t);
   const h = 0.05 / 36525;
   const e = earthRect(t);
@@ -175,7 +175,7 @@ export interface Geo extends Slow {
 /** ゆっくり変わる部分に、自転と衛星を足す */
 function fastAt(m: PlanetModel, s: Slow): Geo {
   const tl = s.jdTT - s.lt;
-  const w = m.w(tl - 2451545) * D;
+  const w = m.w(tl - J2000) * D;
   const qe = cross(s.z, s.q);
   const x = add(scale(s.q, Math.cos(w)), scale(qe, Math.sin(w)));
   const y = cross(s.z, x);

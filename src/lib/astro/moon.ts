@@ -10,7 +10,7 @@ import { AU, deg360, type Ecl, eclToEqu, type Nut, nutation, POLE, posAngle, pre
 import { altAz, eastward, H_REFR, type Obs, R_EARTH, riseTransitSet, site } from '@lib/astro/observer';
 import { bisect, golden } from '@lib/astro/solve';
 import { sunEcl } from '@lib/astro/sun';
-import { deltaT } from '@lib/astro/time';
+import { centuriesJ2000, centuriesUT, deltaT, J2000 } from '@lib/astro/time';
 import { angle, cross, dot, len, mul, sub, unit, type Vec3 } from '@lib/astro/vec';
 import { moonEcl } from './moon-series';
 
@@ -31,7 +31,7 @@ interface Core {
 
 function core(jd: number): Core {
   const jdTT = jd + deltaT(jd) / 86400;
-  const t = (jdTT - 2451545) / 36525;
+  const t = centuriesJ2000(jdTT);
   const n = nutation(t);
   const mEcl = moonEcl(t);
   const sEcl = sunEcl(t);
@@ -55,7 +55,7 @@ const PM = [3.561, 0.1208, -0.0642, 0.0158, 0.0252, -0.0066, -0.0047, -0.0046, 0
 
 /** 月固定の座標（平均地球方向・自転軸）の軸を、真の赤道と分点 of date で表したもの */
 function moonAxes(c: Core): [Vec3, Vec3, Vec3] {
-  const d = c.jdTT - 2451545;
+  const d = c.jdTT - J2000;
   const t = d / 36525;
   let a0 = 269.9949 + 0.0031 * t;
   let d0 = 66.5392 + 0.013 * t;
@@ -174,7 +174,7 @@ export function moonState(jd: number, o: Obs | null): MoonState {
 
 /** 地心の黄経の差 月 − 太陽 [°]（0〜360） */
 function elongAt(jd: number): number {
-  const t = (jd + deltaT(jd) / 86400 - 2451545) / 36525;
+  const t = centuriesUT(jd);
   return deg360(moonEcl(t).lon - sunEcl(t).lon);
 }
 
@@ -207,7 +207,7 @@ export function phaseTimes(jd0: number, jd1: number): { jd: number; q: 0 | 1 | 2
 }
 
 const distAt = (jd: number) => {
-  const t = (jd + deltaT(jd) / 86400 - 2451545) / 36525;
+  const t = centuriesUT(jd);
   return moonEcl(t).dist;
 };
 

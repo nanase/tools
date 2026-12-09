@@ -7,7 +7,7 @@
  */
 import { AU } from '@lib/astro/frame';
 import { golden } from '@lib/astro/solve';
-import { deltaT } from '@lib/astro/time';
+import { centuriesUT } from '@lib/astro/time';
 import { len, sub, type Vec3 } from '@lib/astro/vec';
 import { JUPITER_MODEL } from '@lib/planet/bodies/jupiter/model';
 import { SATURN_MODEL } from '@lib/planet/bodies/saturn/model';
@@ -120,16 +120,13 @@ export const ORBIT: Record<Id, [number, number]> = {
   ne: [30.07, 0.009],
 };
 
-/** UT の JD から、J2000.0 からの TT のユリウス世紀 */
-export const centuries = (jd: number): number => (jd + deltaT(jd) / 86400 - 2451545) / 36525;
-
 /** 日心位置（日付の黄道の直交座標）[au] */
 export const helio = (id: Id | 'ea', jd: number): Vec3 =>
-  id === 'ea' ? earthRect(centuries(jd)) : planetRect(MODELS[id].vsop, centuries(jd));
+  id === 'ea' ? earthRect(centuriesUT(jd)) : planetRect(MODELS[id].vsop, centuriesUT(jd));
 
 /** 地心距離 [au]（光行時間は入れない。年表と最接近の探索に使う） */
 export function distance(id: Id, jd: number): number {
-  const t = centuries(jd);
+  const t = centuriesUT(jd);
   return len(sub(planetRect(MODELS[id].vsop, t), earthRect(t)));
 }
 

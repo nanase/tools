@@ -17,14 +17,30 @@ import type { Obs } from '@lib/astro/observer';
 import { calToJd, jdToCal } from '@lib/astro/time';
 import type { Vec3 } from '@lib/astro/vec';
 import { loadLand } from '@lib/geo/land';
-import { epochNow, perfNow } from '@lib/num/clock';
+import {
+  coordText,
+  drawLandMap,
+  loadPlaces,
+  locateHere,
+  okPlace,
+  type Place,
+  placeAtMap,
+  placeOfParams,
+  placeOfRow,
+  type Row,
+  searchPlaces,
+  stepHit,
+  TOKYO,
+} from '@lib/geo/site';
+import { perfNow } from '@lib/num/clock';
 import { comma } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
-import { clockPicker, PageClock } from '@lib/planet/page/clock';
+import { clockPicker, nowJd, PageClock } from '@lib/planet/page/clock';
 import { dms } from '@lib/planet/page/format';
+import { localTime } from '@lib/planet/page/local-time';
 import { Choice } from '@lib/ui/choice';
 import { secOfDay } from '@lib/ui/date-picker-core';
-import { $, esc, norm, writeText } from '@lib/ui/dom';
+import { $, esc, writeText } from '@lib/ui/dom';
 import { initFullscreen } from '@lib/ui/fullscreen';
 import { reserveHeight } from '@lib/ui/keep-height';
 import { ParamGroup } from '@lib/ui/param';
@@ -38,30 +54,10 @@ const D = Math.PI / 180;
 const p2 = (n: number) => String(n).padStart(2, '0');
 const txt = (id: string, s: string) => writeText(document.querySelector(id), s);
 const minus = (s: string) => s.replace(/-/g, '−');
-const nowJd = () => epochNow() / 86400000 + 2440587.5;
 /** 拡大の倍率 */
 const ZOOM = 2.8;
 
 /* ---------- 観測地 ---------- */
-interface Place {
-  name: string;
-  sub: string;
-  lat: number;
-  lon: number;
-  h: number;
-}
-const TOKYO: Place = { name: '東京', sub: '東京都庁', lat: 35.6895, lon: 139.6917, h: 0 };
-const okPlace = (v: unknown): v is Place => {
-  const p = v as Place;
-  return (
-    !!p &&
-    typeof p.name === 'string' &&
-    typeof p.lat === 'number' &&
-    typeof p.lon === 'number' &&
-    Math.abs(p.lat) <= 90 &&
-    Math.abs(p.lon) <= 180
-  );
-};
 const savedSite = stored('site');
 let site: Place = okPlace(savedSite) ? savedSite : TOKYO;
 const obs = (): Obs => ({ lat: site.lat, lon: site.lon, h: site.h || 0 });
@@ -89,9 +85,7 @@ const G = new ParamGroup<Key>(
   PARAMS,
   (v, k) => {
     if (!k) return;
-    // 既定値（東京）に戻したときは東京にする
-    const tokyo = v.lat === TOKYO.lat && v.lon === TOKYO.lon;
-    setSite(tokyo ? { ...TOKYO, h: v.h } : { name: '指定した地点', sub: '', lat: v.lat, lon: v.lon, h: v.h }, false);
+    setSite(placeOfParams(v), false);
   },
   null,
   { save: false },
@@ -100,23 +94,7 @@ initToolPage();
 
 const tzh = () => (tz$.value === 'ut' ? 0 : 9);
 const tzName = () => (tz$.value === 'ut' ? 'UT' : 'JST');
-const WD = ['日', '月', '火', '水', '木', '金', '土'];
-const local = (jd: number) => jdToCal(jd + tzh() / 24);
-const dateStr = (jd: number) => {
-  const c = local(jd);
-  return `${c.year}-${p2(c.month)}-${p2(c.day)}（${WD[((Math.floor(jd + 1.5 + tzh() / 24) % 7) + 7) % 7]}）`;
-};
-const hm = (jd: number) => {
-  const c = local(jd);
-  const m = Math.round(c.hour * 60) % 1440;
-  return `${Math.floor(m / 60)}:${p2(m % 60)}`;
-};
-const md = (jd: number) => {
-  const c = local(jd);
-  return `${c.month}/${c.day}`;
-};
-/** その日（表示の時刻帯）の 0 時の JD */
-const dayStart = (jd: number) => Math.floor(jd + 0.5 + tzh() / 24) - 0.5 - tzh() / 24;
+const { local, dateStr, hm, md, dayStart } = localTime(tzh);
 const kmStr = (km: number) => `${comma(Math.round(km))} km`;
 const sgn = (v: number, d = 2) => minus(v.toFixed(d));
 
@@ -1074,10 +1052,7 @@ function setSite(p: Place, syncRows = true): void {
   store('site', p);
   txt('#hd-moon', `${p.name}から見た月`);
   txt('#loc-name', p.sub ? `${p.name}（${p.sub}）` : p.name);
-  txt(
-    '#loc-coord',
-    `${Math.abs(p.lat).toFixed(3)}°${p.lat >= 0 ? 'N' : 'S'} ${Math.abs(p.lon).toFixed(3)}°${p.lon >= 0 ? 'E' : 'W'}`,
-  );
+  txt('#loc-coord', coordText(p.lat, p.lon));
   if (syncRows) {
     G.set('lat', p.lat, { silent: true });
     G.set('lon', p.lon, { silent: true });
@@ -1091,36 +1066,12 @@ function setSite(p: Place, syncRows = true): void {
   clock.later(true);
 }
 
-type Row = [string, string, string, number, number, string];
-let places: Row[] | null = null;
-async function loadPlaces(): Promise<Row[]> {
-  if (!places) places = (await import('@lib/geo/places.json')).default as Row[];
-  return places;
-}
-const kata2hira = (s: string) => s.replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
-async function nearestPlace(lat: number, lon: number, km: number): Promise<Place | null> {
-  const list = await loadPlaces();
-  let best: Row | null = null;
-  let bd = km;
-  for (const r of list) {
-    const d = 6371 * Math.hypot((r[3] - lat) * D, (r[4] - lon) * D * Math.cos(lat * D));
-    if (d < bd) {
-      bd = d;
-      best = r;
-    }
-  }
-  return best && { name: best[0], sub: best[2], lat: best[3], lon: best[4], h: 0 };
-}
 const q = $<HTMLInputElement>('#q');
 const sugg = $('#sugg');
 let hits: Row[] = [];
 let active = -1;
 async function showSugg(): Promise<void> {
-  const list = await loadPlaces();
-  const s = kata2hira(norm(q.value.trim()));
-  hits = (
-    s ? list.filter((r) => norm(r[0]).includes(s) || r[1].startsWith(s) || (r[5] && norm(r[5]).startsWith(s))) : []
-  ).slice(0, 10);
+  hits = searchPlaces(await loadPlaces(), q.value);
   active = -1;
   if (!hits.length) {
     sugg.hidden = true;
@@ -1139,7 +1090,7 @@ async function showSugg(): Promise<void> {
 function pickPlace(k: number): void {
   const r = hits[k];
   if (!r) return;
-  setSite({ name: r[0], sub: r[2], lat: r[3], lon: r[4], h: 0 });
+  setSite(placeOfRow(r));
   q.value = '';
   sugg.hidden = true;
   q.setAttribute('aria-expanded', 'false');
@@ -1151,7 +1102,7 @@ q.addEventListener('keydown', (ev) => {
   const n = hits.length;
   if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
     ev.preventDefault();
-    active = (active + (ev.key === 'ArrowDown' ? 1 : n - 1) + n) % n;
+    active = stepHit(active, n, ev.key);
     sugg.querySelectorAll('.sg').forEach((b, k) => {
       b.setAttribute('aria-selected', String(k === active));
     });
@@ -1170,58 +1121,14 @@ sugg.addEventListener('click', (e) => {
 document.addEventListener('click', (e) => {
   if (!(e.target as Element).closest('.lsearch')) sugg.hidden = true;
 });
-$('#here').addEventListener('click', () => {
-  if (!navigator.geolocation) return txt('#loc-msg', 'このブラウザでは現在地を使えません');
-  txt('#loc-msg', '現在地を調べています…');
-  navigator.geolocation.getCurrentPosition(
-    async (pos) => {
-      const lat = pos.coords.latitude;
-      const lon = pos.coords.longitude;
-      txt('#loc-msg', '');
-      const near = await nearestPlace(lat, lon, 10);
-      setSite({
-        name: '現在地',
-        sub: near ? `${near.name}付近` : '',
-        lat: +lat.toFixed(4),
-        lon: +lon.toFixed(4),
-        h: Math.max(0, Math.round(pos.coords.altitude ?? 0)),
-      });
-    },
-    () => txt('#loc-msg', '現在地を使えませんでした（位置情報の許可を確かめてください）'),
-    { maximumAge: 600000, timeout: 15000 },
-  );
-});
+$('#here').addEventListener('click', () => locateHere((t) => txt('#loc-msg', t), setSite));
 
 /* 地図から選ぶ: 正距円筒の世界地図（Natural Earth の陸地、日食のページと同じデータ） */
 const mapC = $<HTMLCanvasElement>('#map');
 let land: number[][] | null = null;
 async function drawMap(): Promise<void> {
   if (!land) land = await loadLand(BASE);
-  const c = mapC.getContext('2d');
-  if (!c) return;
-  const W = mapC.width,
-    H = mapC.height;
-  c.fillStyle = '#0d1b2a';
-  c.fillRect(0, 0, W, H);
-  c.fillStyle = '#3b4a3f';
-  c.beginPath();
-  for (const r of land) {
-    for (let n = 0; n < r.length; n += 2) {
-      const x = ((r[n] / 100 + 180) / 360) * W,
-        y = ((90 - r[n + 1] / 100) / 180) * H;
-      if (n) c.lineTo(x, y);
-      else c.moveTo(x, y);
-    }
-    c.closePath();
-  }
-  c.fill('evenodd');
-  const x = ((site.lon + 180) / 360) * W,
-    y = ((90 - site.lat) / 180) * H;
-  c.strokeStyle = '#f2c230';
-  c.lineWidth = 2;
-  c.beginPath();
-  c.arc(x, y, 6, 0, 2 * Math.PI);
-  c.stroke();
+  drawLandMap(mapC, land, site);
 }
 $('#mapbtn').addEventListener('click', () => {
   const box = $('#mapbox');
@@ -1230,11 +1137,7 @@ $('#mapbtn').addEventListener('click', () => {
   if (!box.hidden) void drawMap();
 });
 mapC.addEventListener('click', async (e) => {
-  const r = mapC.getBoundingClientRect();
-  const lon = ((e.clientX - r.left) / r.width) * 360 - 180,
-    lat = 90 - ((e.clientY - r.top) / r.height) * 180;
-  const near = await nearestPlace(lat, lon, 60);
-  setSite(near ?? { name: '地図で選んだ地点', sub: '', lat: +lat.toFixed(2), lon: +lon.toFixed(2), h: 0 });
+  setSite(await placeAtMap(e, mapC));
   void drawMap();
 });
 

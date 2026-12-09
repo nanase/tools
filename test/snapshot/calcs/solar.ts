@@ -3,9 +3,9 @@
  * 時刻は 2000 年・2020 年・2026 年の日付。地心から見るので、高度・方位・明るさは NaN になる（模型が明るさを持たない）ため取り出さない。
  * 対象外は vsop（項の表）・client・style（画面）。木星・土星の模型は別ツールで固定する
  */
+import { centuriesUT } from '../../../src/lib/astro/time';
 import {
   ALL_NIGHT,
-  centuries,
   diamAt,
   distance,
   HIDE,
@@ -50,7 +50,7 @@ scenes['model/惑星の模型'] = () =>
       ];
     }),
   );
-scenes['model/世紀'] = () => Object.fromEntries(Object.entries(JDS).map(([k, jd]) => [k, centuries(jd)]));
+scenes['model/世紀'] = () => Object.fromEntries(Object.entries(JDS).map(([k, jd]) => [k, centuriesUT(jd)]));
 scenes['model/日心位置'] = () =>
   Object.fromEntries(
     Object.entries(JDS).map(([k, jd]) => [k, Object.fromEntries(ALL.map((id) => [id, helio(id, jd)]))]),

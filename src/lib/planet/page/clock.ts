@@ -2,11 +2,14 @@
  * 天体のページの日時: 表示する時刻、「現在」に合わせて進む状態、再生、描画のフレームの依頼。
  * 「現在」（#nowbtn・#nowLed）・再生（#play）・刻み（#tstep）のボタンと、日時の入力（#dp）をつなぐ
  */
-import type { Cal } from '../../astro/time';
-import { perfNow } from '../../num/clock';
+import { type Cal, jdOfMs } from '../../astro/time';
+import { epochNow, perfNow } from '../../num/clock';
 import { DatePicker } from '../../ui/date-picker';
 import { dateTimeToJd, toDateTime } from '../../ui/date-picker-core';
 import { $ } from '../../ui/dom';
+
+/** 今の JD */
+export const nowJd = (): number => jdOfMs(epochNow());
 
 export interface ClockOptions {
   /** 今の JD */

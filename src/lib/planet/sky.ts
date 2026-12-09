@@ -4,13 +4,13 @@
 import { eclToEqu, nutation } from '../astro/frame';
 import { altAz, type Obs, site } from '../astro/observer';
 import { sunEcl } from '../astro/sun';
-import { deltaT } from '../astro/time';
+import { centuriesUT } from '../astro/time';
 import { sub, unit } from '../astro/vec';
 import type { Ephem } from './ephem';
 
 /** 太陽の中心の高度（大気差なし）[°] */
 export function sunAlt(jd: number, o: Obs): number {
-  const t = (jd + deltaT(jd) / 86400 - 2451545) / 36525;
+  const t = centuriesUT(jd);
   const n = nutation(t);
   const s = eclToEqu(sunEcl(t), n);
   const st = site(jd, n, o);
