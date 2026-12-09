@@ -4,6 +4,7 @@
  */
 import { ampDbPlus } from '@lib/num/db';
 import { fmt } from '@lib/num/format';
+import { logAxis } from '@lib/plot/log-axis';
 import { logGridSvg } from '@lib/plot/log-grid';
 import { DV, SW } from '@lib/ui/scope';
 import { type Air, air, profile, SPEC, VALVE_LEN } from './bore';
@@ -13,8 +14,9 @@ import { boreSteps, inputImpedance, type Peak, peaksOf, type Steps } from './tmm
 export const ZH = 6 * DV;
 const F0 = 60,
   F1 = 2000;
-export const LX = (f: number): number => (Math.log10(f / F0) / Math.log10(F1 / F0)) * SW;
-export const fAtX = (x: number): number => F0 * (F1 / F0) ** (x / SW);
+const axis = logAxis(F0, F1, SW);
+export const LX = axis.x;
+export const fAtX = axis.f;
 
 /** 目盛り（ビルド時に使う） */
 export function zGrid(): string {

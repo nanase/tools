@@ -12,7 +12,7 @@
  *  - 強弱: 予定の折れ線に、楽句の弧・長い音の中のふくらみ・高い音ほど大きく（High loud）を足す
  *  - 弓を返す音の出だしを少しばらつかせる（Noise の規則）
  */
-import { DYN_DB, keyAlt, upperNeighbor } from '@lib/music/expression';
+import { arch, DYN_DB, keyAlt, upperNeighbor } from '@lib/music/expression';
 import { gaussEps12, lcgNr } from '@lib/num/rng';
 import type { ScoreNote } from './scores/types';
 
@@ -88,8 +88,6 @@ export interface PolyPerf {
   beat: (t: number) => number;
 }
 
-/** 楽句の弧: x ∈ [0,1] で 0 から上がり、0.65 で最大 1、1 で 0 に戻る（頂点を後ろに寄せた正弦） */
-const arch = (x: number) => Math.sin(Math.PI * Math.min(1, Math.max(0, x)) ** 1.61);
 const sm = (y: number) => (y <= 0 ? 0 : y >= 1 ? 1 : 0.5 - 0.5 * Math.cos(Math.PI * y));
 
 /**

@@ -11,6 +11,7 @@ import { MidiBox, touchOf } from '@lib/music/midi';
 import { pickSingle } from '@lib/music/midi-file';
 import { NO_PART } from '@lib/music/midi-file-box';
 import { noteHz as mtof } from '@lib/music/note';
+import { NoteStack } from '@lib/music/note-stack';
 import { PiecePlayer } from '@lib/music/piece-player';
 import { movePlayStore, outVol, type PlayKey, TEMPO } from '@lib/music/play-params';
 import { type Line, Transport, tableLine } from '@lib/music/transport';
@@ -236,7 +237,7 @@ window.addEventListener('blur', () => {
  * 押したまま別の鍵を押すと、息を止めずに指使いだけ変える。離すと、まだ押している最後の音へ戻る。
  * 吹ける範囲（E3〜D6）の外の音は鳴らさない
  */
-const midiStack: number[] = [];
+const midiStack = new NoteStack();
 const D_LO = DYNS[0][2],
   D_HI = DYNS[DYNS.length - 1][2];
 /** 強弱（0〜1）にいちばん近い記号 */
@@ -249,7 +250,7 @@ function midiPlay(m: number): void {
   /* 音の準備の間に離していたら、吹き始めてすぐ止める */
   if (!M.blow)
     void blow(true).then(() => {
-      if (!midiStack.length) void blow(false);
+      if (!midiStack.held) void blow(false);
     });
 }
 const midiBox = new MidiBox(
@@ -258,23 +259,16 @@ const midiBox = new MidiBox(
       const d = D_LO + (D_HI - D_LO) * touchOf(vel, 'std');
       midiBox.show(nm(m), vel, m < LOW || m > HIGH ? '' : dynName(d));
       if (m < LOW || m > HIGH) return;
-      const i = midiStack.indexOf(m);
-      if (i >= 0) midiStack.splice(i, 1);
       midiStack.push(m);
       midiD = d;
       midiPlay(m);
     },
     off: (m) => {
-      const i = midiStack.indexOf(m);
-      if (i < 0) return;
-      midiStack.splice(i, 1);
-      const top = midiStack.at(-1);
-      if (top !== undefined) {
-        if (i === midiStack.length) midiPlay(top);
-        return;
-      }
+      const r = midiStack.release(m);
+      if (r.kind === 'back') midiPlay(r.n);
+      if (r.kind !== 'empty') return;
       void blow(false).then(() => {
-        if (!midiStack.length) midiD = null;
+        if (!midiStack.held) midiD = null;
       });
     },
   },

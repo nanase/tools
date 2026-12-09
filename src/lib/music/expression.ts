@@ -1,6 +1,6 @@
 /**
  * 楽譜から演奏を組み立てる規則のうち、ヴァイオリンとトランペットで共有するもの（DOM に依存しない）:
- * 強弱記号とベロシティ・音量、スラー、テンポの表、調の中の隣の音
+ * 強弱記号とベロシティ・音量、スラー、テンポの表、楽句の弧、調の中の隣の音
  */
 import type { Smf } from './smf';
 
@@ -63,6 +63,9 @@ export const DYN_DB: Record<string, number> = {
   sf: 6,
   sfz: 6,
 };
+
+/** 楽句の弧: x ∈ [0,1] で 0 から上がり、0.65 で最大 1、1 で 0 に戻る（頂点を後ろに寄せた正弦） */
+export const arch = (x: number): number => Math.sin(Math.PI * Math.min(1, Math.max(0, x)) ** 1.61);
 
 /** 調号（♭ の数。負なら ♯）から、音階の段ごとの半音のずれ */
 export function keyAlt(flats: number): number[] {

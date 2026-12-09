@@ -9,6 +9,7 @@ import { parts } from '../../src/lib/num/format';
 import { mulberry32 } from '../../src/lib/num/rng';
 import { LUT_STEPS, lutOfStops } from '../../src/lib/plot/colormap';
 import { DB_DIVS, dbPerDiv } from '../../src/lib/plot/db-div';
+import { logAxis } from '../../src/lib/plot/log-axis';
 import { decadeLines, decadePowers, logGridSvg } from '../../src/lib/plot/log-grid';
 import { decimatedPath } from '../../src/lib/plot/trace';
 import { DV, SH, SW } from '../../src/lib/ui/scope';
@@ -535,6 +536,36 @@ describe('スペクトログラムの色表', () => {
     for (let n = 0; n < 50; n++) {
       const st = Array.from({ length: 6 }, () => [0, 0, 0].map(() => Math.floor(r() * 256)));
       expect(Array.from(lutOfStops(st))).toEqual(Array.from(legacyLut(st)));
+    }
+  });
+});
+
+describe('対数の周波数軸', () => {
+  const SW = 400;
+
+  it('f0 が左端、f1 が右端に来る', () => {
+    const a = logAxis(60, 2000, SW);
+    expect(a.x(60)).toBe(0);
+    expect(a.x(2000)).toBe(SW);
+    expect(a.f(0)).toBe(60);
+    expect(a.f(SW)).toBeCloseTo(2000, 9);
+  });
+
+  it('x と f は互いの逆になる', () => {
+    const a = logAxis(100, 10000, SW);
+    for (const f of [100, 220, 1000, 4500, 10000]) expect(a.f(a.x(f))).toBeCloseTo(f, 9);
+  });
+
+  it('ページに書いていた式と同じ値を返す', () => {
+    for (const [f0, f1] of [
+      [60, 2000],
+      [100, 10000],
+    ]) {
+      const a = logAxis(f0, f1, SW);
+      for (const f of [f0, 123.4, 440, 1500, f1]) {
+        expect(a.x(f)).toBe((Math.log10(f / f0) / Math.log10(f1 / f0)) * SW);
+        expect(a.f(f / 7)).toBe(f0 * (f1 / f0) ** (f / 7 / SW));
+      }
     }
   });
 });
