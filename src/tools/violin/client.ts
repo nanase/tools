@@ -10,6 +10,7 @@ import { logMap, MidiBox, touchOf } from '@lib/music/midi';
 import { pickSingle } from '@lib/music/midi-file';
 import { NO_PART } from '@lib/music/midi-file-box';
 import { noteHz } from '@lib/music/note';
+import { NoteStack } from '@lib/music/note-stack';
 import { PieceCache } from '@lib/music/piece';
 import { PiecePlayer } from '@lib/music/piece-player';
 import { movePlayStore, outVol, type PlayKey, TEMPO } from '@lib/music/play-params';
@@ -235,7 +236,7 @@ for (const id of ['#vw-top', '#vw-pl'])
  * 同じ倍率で変える（比を保つので、鳴る範囲から外れにくい）。押したまま別の鍵を押すと、弓を返さず左手だけ変える。
  * 離すと、まだ押している最後の音へ戻り、すべて離すと弓を離す。弾ける範囲の外の音は鳴らさない
  */
-const midiStack: number[] = [];
+const midiStack = new NoteStack();
 /** 押さえる位置の上限（開放弦から半音いくつ。鍵盤の操作と同じ） */
 const STOP_MAX = 24;
 /** 音 n を弾く弦（弾けなければ −1） */
@@ -252,7 +253,7 @@ function midiPlay(n: number): void {
   lv.set(String(levelOf(si)));
   /* 音の準備の間に離していたら、弾き始めてすぐ弓を離す */
   void press(si, n).then(() => {
-    if (!midiStack.length) lift();
+    if (!midiStack.held) lift();
   });
 }
 const midiBox = new MidiBox(
@@ -261,21 +262,14 @@ const midiBox = new MidiBox(
       const si = midiString(n);
       midiBox.show(noteName(n), vel, si < 0 ? '' : `${NAMES[si]} 線`);
       if (si < 0) return;
-      const i = midiStack.indexOf(n);
-      if (i >= 0) midiStack.splice(i, 1);
       midiStack.push(n);
       midiK = logMap(touchOf(vel, 'std'), 0.4, 2);
       midiPlay(n);
     },
     off: (n) => {
-      const i = midiStack.indexOf(n);
-      if (i < 0) return;
-      midiStack.splice(i, 1);
-      const top = midiStack.at(-1);
-      if (top !== undefined) {
-        if (i === midiStack.length) midiPlay(top);
-        return;
-      }
+      const r = midiStack.release(n);
+      if (r.kind === 'back') midiPlay(r.n);
+      if (r.kind !== 'empty') return;
       lift();
       midiK = null;
     },

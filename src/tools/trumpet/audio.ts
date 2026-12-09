@@ -4,13 +4,12 @@
  */
 
 import { makeContext, WorkletHost } from '@lib/audio/context';
+import { IdleSuspend } from '@lib/audio/idle-suspend';
+import { MasterOut } from '@lib/audio/master-out';
 import type { ReverbSpec } from '@lib/audio/reverb';
 import type { Manual, PNote } from './player';
 import type { Opts, TpMsg, TpOut } from './worklet';
 import workletUrl from './worklet.ts?worker&url';
-
-/** 最後に吹いてから止めるまでの時間 [ms] */
-const IDLE_MS = 30000;
 
 export type Frame = Extract<TpOut, { type: 'frame' }>;
 
@@ -20,12 +19,13 @@ export class TrumpetAudio {
     make: () => makeContext({ latencyHint: 'interactive' }),
     wake: true,
     build: (ac) => this.build(ac),
-    resumed: () => this.keep(),
+    resumed: () => this.idle.keep(),
   });
   private node: AudioWorkletNode | null = null;
-  private master: GainNode | null = null;
+  private out: MasterOut | null = null;
   private db = -28;
-  private idle: ReturnType<typeof setTimeout> | undefined;
+  /** しばらく鳴らさなければ止める（吹いている間と曲の間は止めない） */
+  private readonly idle = new IdleSuspend({ ac: () => this.ac, busy: () => this.blowing || this.inPiece });
   private pts: Float32Array = new Float32Array(0);
   private opts: Opts = { temp: 27, brass: 1, onAxis: true, vib: false, noise: 0.01, slides: true };
   private room: ReverbSpec | null = null;
@@ -54,17 +54,8 @@ export class TrumpetAudio {
 
   /** ワークレットを読み込んだあとに、音の経路を作る */
   private build(ac: AudioContext): boolean {
-    const node = new AudioWorkletNode(ac, 'trumpet-model', { numberOfInputs: 0, outputChannelCount: [2] }),
-      master = ac.createGain(),
-      /* フルスケールを超えそうなときだけ働く安全のためのリミッタ */
-      lim = ac.createDynamicsCompressor();
-    lim.threshold.value = -3;
-    lim.knee.value = 0;
-    lim.ratio.value = 20;
-    lim.attack.value = 0.002;
-    lim.release.value = 0.15;
-    master.gain.value = 10 ** (this.db / 20);
-    node.connect(master).connect(lim).connect(ac.destination);
+    const node = new AudioWorkletNode(ac, 'trumpet-model', { numberOfInputs: 0, outputChannelCount: [2] });
+    this.out = new MasterOut(ac, node, this.db);
     node.port.onmessage = (e: MessageEvent<TpOut>) => {
       const m = e.data;
       if (m.type === 'frame') this.onFrame?.(m);
@@ -75,7 +66,6 @@ export class TrumpetAudio {
       }
     };
     this.node = node;
-    this.master = master;
     ac.addEventListener('statechange', () => {
       if (ac.state !== 'running') this.onLost?.();
     });
@@ -83,15 +73,6 @@ export class TrumpetAudio {
     if (this.room) this.post({ type: 'room', r: this.room });
     this.post({ type: 'scope', on: this.scopeOn });
     return true;
-  }
-
-  /** しばらく鳴らさなければ止める（吹いている間と曲の間は止めない） */
-  private keep(): void {
-    clearTimeout(this.idle);
-    this.idle = setTimeout(() => {
-      if (this.blowing || this.inPiece) this.keep();
-      else void this.ac?.suspend();
-    }, IDLE_MS);
   }
 
   private post(m: TpMsg): void {
@@ -122,7 +103,7 @@ export class TrumpetAudio {
 
   /** 手で吹く入力（null で手を離す）。吹き始めたときだけ曲をやめる */
   manual(m: Manual | null): void {
-    this.keep();
+    this.idle.keep();
     this.blowing = !!m?.blow;
     if (m?.blow) this.inPiece = false;
     this.post({ type: 'manual', m });
@@ -130,7 +111,7 @@ export class TrumpetAudio {
 
   /** 曲を始める（from [s] から） */
   playPiece(notes: PNote[], from: number): void {
-    this.keep();
+    this.idle.keep();
     this.inPiece = true;
     this.post({ type: 'piece', notes, from });
   }
@@ -149,7 +130,6 @@ export class TrumpetAudio {
 
   vol(db: number): void {
     this.db = db;
-    const { ac, master } = this;
-    if (ac && master) master.gain.setTargetAtTime(10 ** (db / 20), ac.currentTime, 0.01);
+    this.out?.vol(db);
   }
 }

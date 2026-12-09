@@ -5,6 +5,8 @@
  */
 
 import { makeContext, WorkletHost } from '@lib/audio/context';
+import { IdleSuspend } from '@lib/audio/idle-suspend';
+import { MasterOut } from '@lib/audio/master-out';
 import type { ReverbSpec } from '@lib/audio/reverb';
 import type { BodySpec } from './body';
 import type { Frame, Manual, Vib } from './player';
@@ -13,25 +15,23 @@ import type { SynthIn, SynthOut } from './synth';
 import type { PosMsg, VnMsg } from './worklet';
 import workletUrl from './worklet.ts?worker&url';
 
-/** 最後に弾いてから止めるまでの時間 [ms] */
-const IDLE_MS = 30000;
-
 export class ViolinAudio {
   private readonly wk = new WorkletHost({
     url: workletUrl,
     make: () => makeContext({ latencyHint: 'interactive' }),
     wake: true,
     build: (ac) => this.build(ac),
-    resumed: () => this.keep(),
+    resumed: () => this.idle.keep(),
   });
   private node: AudioWorkletNode | null = null;
-  private master: GainNode | null = null;
+  private out: MasterOut | null = null;
   private synth: Worker | null = null;
   private body: BodySpec | null = null;
   private vib: Vib | null = null;
   private room: ReverbSpec | null = null;
   private db = -10;
-  private idle: ReturnType<typeof setTimeout> | undefined;
+  /** しばらく鳴らさなければ止める（弓を当てている間と曲の間は止めない） */
+  private readonly idle = new IdleSuspend({ ac: () => this.ac, busy: () => this.bowing || this.inPiece });
   /** 最後に知らせてきた、鳴らしている標本の番号と AudioContext の時刻 */
   private pos: { at: number; t: number } | null = null;
   private bowing = false;
@@ -71,22 +71,12 @@ export class ViolinAudio {
 
   /** ワークレットを読み込んだあとに、音の経路を作る */
   private build(ac: AudioContext): boolean {
-    const node = new AudioWorkletNode(ac, 'violin-model', { numberOfInputs: 0, outputChannelCount: [2] }),
-      master = ac.createGain(),
-      /* フルスケールを超えそうなときだけ働く安全のためのリミッタ */
-      lim = ac.createDynamicsCompressor();
-    lim.threshold.value = -3;
-    lim.knee.value = 0;
-    lim.ratio.value = 20;
-    lim.attack.value = 0.002;
-    lim.release.value = 0.15;
-    master.gain.value = 10 ** (this.db / 20);
-    node.connect(master).connect(lim).connect(ac.destination);
+    const node = new AudioWorkletNode(ac, 'violin-model', { numberOfInputs: 0, outputChannelCount: [2] });
+    this.out = new MasterOut(ac, node, this.db);
     node.port.onmessage = (e: MessageEvent<PosMsg>) => {
       if (e.data.type === 'pos' && e.data.at !== null) this.pos = { at: e.data.at, t: e.data.t };
     };
     this.node = node;
-    this.master = master;
     ac.addEventListener('statechange', () => {
       if (ac.state !== 'running') this.onLost?.();
     });
@@ -124,15 +114,6 @@ export class ViolinAudio {
     } catch {
       return false;
     }
-  }
-
-  /** しばらく鳴らさなければ止める（弓を当てている間と曲の間は止めない） */
-  private keep(): void {
-    clearTimeout(this.idle);
-    this.idle = setTimeout(() => {
-      if (this.bowing || this.inPiece) this.keep();
-      else void this.ac?.suspend();
-    }, IDLE_MS);
   }
 
   private post(m: VnMsg): void {
@@ -186,7 +167,7 @@ export class ViolinAudio {
 
   /** 手で弾く弓と左手（弦が空なら弓を離す） */
   manual(m: Manual): void {
-    this.keep();
+    this.idle.keep();
     this.bowing = m.strings.length > 0;
     if (this.bowing) this.inPiece = false;
     this.send({ type: 'manual', m });
@@ -194,7 +175,7 @@ export class ViolinAudio {
 
   /** 曲を始める（beat から。null なら頭から） */
   playPiece(piece: Piece, data: PieceData, expr: Expr, tempo: number, beat: number | null): void {
-    this.keep();
+    this.idle.keep();
     this.bowing = false;
     this.send({ type: 'piece', piece, data, expr, tempo, beat });
   }
@@ -230,7 +211,6 @@ export class ViolinAudio {
 
   vol(db: number): void {
     this.db = db;
-    const { ac, master } = this;
-    if (ac && master) master.gain.setTargetAtTime(10 ** (db / 20), ac.currentTime, 0.01);
+    this.out?.vol(db);
   }
 }
