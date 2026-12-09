@@ -3,9 +3,10 @@
 import { audioCtor } from '@lib/audio/context';
 import { onPick, pickAct } from '@lib/audio/gesture';
 import { LevelMeter, levelDb, playWithMeter } from '@lib/audio/level';
+import { drawLv } from '@lib/audio/level-meter';
 import { epochNow } from '@lib/num/clock';
 import { prevOf } from '@lib/num/eseries';
-import { fmt, fmtR, ro } from '@lib/num/format';
+import { fixed, fmt, fmtR, ro } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$, writeHtml as html, writeText as txt } from '@lib/ui/dom';
@@ -17,9 +18,8 @@ import { storedString } from '@lib/ui/stored';
 import { toast } from '@lib/ui/toast';
 import { type Analysis, analyze, coef, type FilterParams, type Summary } from './filter';
 import { hzMath, substHtml } from './math';
-import { drawLv } from './meter';
 import { fcPatch, hzT, type Key, L0, LENS, PARAMS, sup, type TypeDef, typeOf } from './params';
-import { type FrPlot, fixed, frIndex, frPlot, IH, type ImpPlot, impPlot, sig } from './plot';
+import { type FrPlot, frIndex, frPlot, IH, type ImpPlot, impPlot, sig } from './plot';
 import { fileLoop, isRecording, type Loop, makeLoop, SRC0, sourceOf, toLoop } from './source';
 import type { Job, Reply } from './worker';
 

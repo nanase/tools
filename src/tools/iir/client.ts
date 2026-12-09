@@ -6,6 +6,7 @@
 import { audioCtor } from '@lib/audio/context';
 import { onPick, pickAct } from '@lib/audio/gesture';
 import { LevelMeter, levelDb, playWithMeter, whiteNoiseLoop } from '@lib/audio/level';
+import { drawLv } from '@lib/audio/level-meter';
 import { same } from '@lib/num/eseries';
 import { fmt, fmtR, parts, ro } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
@@ -15,7 +16,6 @@ import { ParamGroup } from '@lib/ui/param';
 import { DV, SW } from '@lib/ui/scope';
 import { bindChannel, bindCursorX } from '@lib/ui/scope-input';
 import { toast } from '@lib/ui/toast';
-import { drawLv } from '../biquad/meter';
 import { type Kind, NMAX, type Resp } from './analog';
 import { abs, type C, scale } from './complex';
 import { type Design, design, isBand, type Metrics, type Mode, metrics, type Spec } from './design';

@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import { lvX } from '../src/lib/audio/level-meter';
 import { fftArrays as fft } from '../src/lib/dsp/fft';
+import { fixed } from '../src/lib/num/format';
 import { decimatedPath } from '../src/lib/plot/trace';
 import { formatter, resolve } from '../src/lib/ui/param-core';
 import { analyze, coef, type FilterType } from '../src/tools/biquad/filter';
 import { fcList, fcPatch, PARAMS, sup, TYPES } from '../src/tools/biquad/params';
-import { fixed, frIndex, frPlot, impPlot, lvX } from '../src/tools/biquad/plot';
+import { frIndex, frPlot, impPlot } from '../src/tools/biquad/plot';
 
 const S2 = Math.SQRT1_2;
 

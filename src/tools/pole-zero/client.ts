@@ -5,8 +5,9 @@
 
 import { onPick, pickAct } from '@lib/audio/gesture';
 import { LevelMeter } from '@lib/audio/level';
+import { drawLv } from '@lib/audio/level-meter';
 import { ampDb } from '@lib/num/db';
-import { fmt, fmtR, minus, parts, ro } from '@lib/num/format';
+import { fixed, fmt, fmtR, minus, parts, ro } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, writeHtml as html, writeText as txt } from '@lib/ui/dom';
@@ -17,8 +18,7 @@ import { bindChannel } from '@lib/ui/scope-input';
 import { store, stored, storeToggle } from '@lib/ui/store';
 import { svgPt } from '@lib/ui/svg-point';
 import { toast } from '@lib/ui/toast';
-import { drawLv } from '../biquad/meter';
-import { fixed, IH, type ImpPlot, impPlot, sig } from '../biquad/plot';
+import { IH, type ImpPlot, impPlot, sig } from '../biquad/plot';
 import { PzAudio } from './audio';
 import { geoMath, sosMath, tfMath } from './math';
 import { type Key, L0, PARAMS, PRESET0, PRESETS, presetOf, RMAX, SEL, type SelKey, type Src } from './params';
