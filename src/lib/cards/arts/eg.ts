@@ -1,4 +1,5 @@
-import { clamp, fx, mod, P, r1, TAU } from '../draw';
+import { clamp } from '../../num/clamp';
+import { fx, mod, P, r1, TAU } from '../draw';
 
 /* ---------- エレキギター: 上から見たソリッドボディ（特定の製品の形ではない） ---------- */
 /** 点を通るなめらかな線（Catmull-Rom を 3 次ベジエに。両端は端点の向き） */

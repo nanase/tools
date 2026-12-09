@@ -1,4 +1,5 @@
-import { clamp, mod, P, pl, r1 } from '../draw';
+import { clamp } from '../../num/clamp';
+import { mod, P, pl, r1 } from '../draw';
 
 /** 折れ線を先頭から割合 r だけ描く */
 function partial(pts: [number, number][], r: number): string {

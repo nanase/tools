@@ -1,4 +1,5 @@
-import { clamp, mod, P, r1, TAU } from '../draw';
+import { clamp } from '../../num/clamp';
+import { mod, P, r1, TAU } from '../draw';
 import { FEAT, PG2, PG3, PW2, PW3, Q_FIG } from '../shared/piano-action-geom';
 import { OUTLINE as PA_OUT } from '../shared/piano-action-outline';
 

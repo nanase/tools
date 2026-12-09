@@ -26,8 +26,6 @@ export const r1 = (v: number): number => Math.round(v * 10) / 10;
 
 export const mod = (a: number, n: number): number => ((a % n) + n) % n;
 
-export const clamp = (v: number, a: number, b: number): number => Math.min(b, Math.max(a, v));
-
 export const pl = (pts: [number, number][]): string => `M${pts.map(([x, y]) => `${r1(x)} ${r1(y)}`).join('L')}`;
 
 /** y = g(x) を x0〜x1 の n 区間で折れ線にする */

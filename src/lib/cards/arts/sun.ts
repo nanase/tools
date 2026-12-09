@@ -1,4 +1,5 @@
-import { clamp, mod, P, pl, r1 } from '../draw';
+import { clamp } from '../../num/clamp';
+import { mod, P, pl, r1 } from '../draw';
 
 /**
  * 日の出と日の入りの図柄の陸地: Natural Earth 110 m の陸地を緯度 78°〜−58° の正距円筒で枠（4〜116・4〜44）に写し、

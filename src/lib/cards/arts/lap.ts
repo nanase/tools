@@ -1,4 +1,5 @@
-import { clamp, fx, P, r1, TAU } from '../draw';
+import { clamp } from '../../num/clamp';
+import { fx, P, r1, TAU } from '../draw';
 
 export const loop = 4;
 

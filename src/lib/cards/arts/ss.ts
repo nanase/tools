@@ -1,4 +1,5 @@
-import { clamp, P, r1, TAU } from '../draw';
+import { clamp } from '../../num/clamp';
+import { P, r1, TAU } from '../draw';
 
 /* ---------- 太陽系: 地球から見た 7 惑星を同じ倍率で並べる ---------- */
 /**
