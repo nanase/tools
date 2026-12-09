@@ -2,44 +2,37 @@
  * 値の列を Web Audio API で鳴らす: AudioWorklet（worklet.ts）→ 音量 → 出力。
  * 鳴らしている間に送った条件（r・写像・音の種類）は、次の処理の区切り（128 標本）から効く
  */
+import { WorkletHost } from '@lib/audio/context';
 import type { SoundParams } from './sound';
 import workletUrl from './worklet.ts?worker&url';
 
-type Ctor = typeof AudioContext;
-const AC: Ctor | undefined =
-  globalThis.AudioContext ?? (globalThis as unknown as { webkitAudioContext?: Ctor }).webkitAudioContext;
-
 export class MapAudio {
   on = false;
-  private ac: AudioContext | null = null;
+  private readonly wk = new WorkletHost({
+    url: workletUrl,
+    build: (ac) => this.build(ac),
+  });
   private node: AudioWorkletNode | null = null;
   private master: GainNode | null = null;
-  private loading: Promise<boolean> | null = null;
   private msg: SoundParams | null = null;
   /** 音量（dB、0 dB = フルスケール） */
   private db = -18;
   private timer: ReturnType<typeof setTimeout> | undefined;
 
-  /** AudioContext は押した操作の中で作る（自動再生の制限） */
-  private ensure(): Promise<boolean> {
-    if (this.node) return Promise.resolve(true);
-    if (!AC) return Promise.resolve(false);
-    const ac = this.ac ?? new AC();
-    this.ac = ac;
-    this.loading ??= ac.audioWorklet
-      .addModule(workletUrl)
-      .then(() => {
-        const node = new AudioWorkletNode(ac, 'bifurcation', { numberOfInputs: 0, outputChannelCount: [1] }),
-          master = ac.createGain();
-        master.gain.value = 0;
-        node.connect(master).connect(ac.destination);
-        this.node = node;
-        this.master = master;
-        if (this.msg) node.port.postMessage(this.msg);
-        return true;
-      })
-      .catch(() => false);
-    return this.loading;
+  private get ac(): AudioContext | null {
+    return this.wk.ac;
+  }
+
+  /** ワークレットを読み込んだあとに、音の経路を作る */
+  private build(ac: AudioContext): boolean {
+    const node = new AudioWorkletNode(ac, 'bifurcation', { numberOfInputs: 0, outputChannelCount: [1] }),
+      master = ac.createGain();
+    master.gain.value = 0;
+    node.connect(master).connect(ac.destination);
+    this.node = node;
+    this.master = master;
+    if (this.msg) node.port.postMessage(this.msg);
+    return true;
   }
 
   /** 鳴らす条件を送る */
@@ -71,8 +64,9 @@ export class MapAudio {
       }, 300);
       return true;
     }
-    /* iPhone の Safari は、押した操作の中で最初の await より前に resume しないと鳴らない */
-    const ready = this.ensure();
+    /* AudioContext は押した操作の中で作る（自動再生の制限）。iPhone の Safari は、押した操作の中で最初の await より前に
+     * resume しないと鳴らない */
+    const ready = this.wk.load();
     void this.ac?.resume().catch(() => {});
     if (!(await ready) || !this.ac) return false;
     try {

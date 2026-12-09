@@ -1,0 +1,201 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { audioCtor, makeContext, WorkletHost } from '../../src/lib/audio/context';
+
+/** 呼ばれた順の記録 */
+let log: string[] = [];
+/** sampleRate を指定されたら作れない環境にする */
+let rejectRate = false;
+/** addModule を失敗させる */
+let failModule = false;
+
+/** 作る・resume・addModule の順だけを記録する AudioContext の代わり */
+class FakeAc {
+  state: AudioContextState = 'suspended';
+  readonly audioWorklet = {
+    addModule: (url: string): Promise<void> => {
+      log.push(`addModule(${url})`);
+      return failModule ? Promise.reject(new Error('load')) : Promise.resolve();
+    },
+  };
+  constructor(...args: unknown[]) {
+    log.push(`new(${args.map((a) => JSON.stringify(a)).join(', ')})`);
+    if (rejectRate && (args[0] as AudioContextOptions | undefined)?.sampleRate) throw new Error('rate');
+  }
+  resume(): Promise<void> {
+    log.push('resume');
+    this.state = 'running';
+    return Promise.resolve();
+  }
+}
+
+beforeEach(() => {
+  log = [];
+  rejectRate = false;
+  failModule = false;
+  vi.stubGlobal('AudioContext', FakeAc);
+});
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+describe('AudioContext のコンストラクタ', () => {
+  it('AudioContext があればそれを使う', () => {
+    vi.stubGlobal('webkitAudioContext', class {});
+    expect(audioCtor()).toBe(FakeAc);
+  });
+
+  it('無ければ webkitAudioContext を使う（古い Safari）', () => {
+    vi.stubGlobal('AudioContext', undefined);
+    vi.stubGlobal('webkitAudioContext', FakeAc);
+    expect(audioCtor()).toBe(FakeAc);
+  });
+
+  it('どちらも無ければ undefined', () => {
+    vi.stubGlobal('AudioContext', undefined);
+    expect(audioCtor()).toBeUndefined();
+  });
+});
+
+describe('AudioContext を作る', () => {
+  it('指定を省くと引数なしで作る', () => {
+    makeContext();
+    expect(log).toEqual(['new()']);
+  });
+
+  it('sampleRate を指定しなければ、指定をそのまま渡して 1 度だけ作る', () => {
+    makeContext({ latencyHint: 'interactive' });
+    expect(log).toEqual(['new({"latencyHint":"interactive"})']);
+  });
+
+  it('sampleRate を指定して作れれば、そのまま使う', () => {
+    makeContext({ latencyHint: 'interactive', sampleRate: 32000 });
+    expect(log).toEqual(['new({"latencyHint":"interactive","sampleRate":32000})']);
+  });
+
+  it('sampleRate を指定して作れなければ、sampleRate だけを外して作り直す', () => {
+    rejectRate = true;
+    expect(makeContext({ latencyHint: 'interactive', sampleRate: 32000 })).toBeInstanceOf(FakeAc);
+    expect(log).toEqual([
+      'new({"latencyHint":"interactive","sampleRate":32000})',
+      'new({"latencyHint":"interactive"})',
+    ]);
+  });
+
+  it('sampleRate のほかに指定が無ければ、引数なしで作り直す', () => {
+    rejectRate = true;
+    makeContext({ sampleRate: 48000 });
+    expect(log).toEqual(['new({"sampleRate":48000})', 'new()']);
+  });
+
+  it('AudioContext の無い環境では null', () => {
+    vi.stubGlobal('AudioContext', undefined);
+    expect(makeContext({ sampleRate: 48000 })).toBeNull();
+  });
+});
+
+describe('ワークレットを読み込んで鳴らし始める', () => {
+  const host = (o: Partial<ConstructorParameters<typeof WorkletHost>[0]> = {}) =>
+    new WorkletHost({
+      url: 'w.js',
+      build: () => {
+        log.push('build');
+        return true;
+      },
+      ...o,
+    });
+
+  it('最初の await より前に、作って resume してから読み込む（iPhone の Safari の対策）', async () => {
+    const p = host().ready();
+    /* ready() が最初の await で戻った時点 */
+    expect(log).toEqual(['new()', 'resume', 'addModule(w.js)']);
+    expect(await p).toBe(true);
+    expect(log).toEqual(['new()', 'resume', 'addModule(w.js)', 'build', 'resume']);
+  });
+
+  it('make を渡せば、その作り方で 1 度だけ作る', async () => {
+    const make = vi.fn(() => makeContext({ latencyHint: 'interactive' })),
+      h = host({ make });
+    await h.ready();
+    await h.ready();
+    expect(make).toHaveBeenCalledTimes(1);
+    expect(log.filter((l) => l.startsWith('new'))).toEqual(['new({"latencyHint":"interactive"})']);
+  });
+
+  it('2 度目からは読み込まず、resume だけをする', async () => {
+    const h = host();
+    await h.ready();
+    log = [];
+    const p = h.ready();
+    expect(log).toEqual(['resume']);
+    expect(await p).toBe(true);
+    expect(log).toEqual(['resume', 'resume']);
+  });
+
+  it('読み込めて 2 度目の resume を済ませたあとに resumed を呼ぶ', async () => {
+    await host({ resumed: () => log.push('resumed') }).ready();
+    expect(log.at(-2)).toBe('resume');
+    expect(log.at(-1)).toBe('resumed');
+  });
+
+  it('読み込めなければ false。build・2 度目の resume・resumed を呼ばず、読み込み直さない', async () => {
+    failModule = true;
+    const resumed = vi.fn(),
+      h = host({ resumed });
+    expect(await h.ready()).toBe(false);
+    expect(log).toEqual(['new()', 'resume', 'addModule(w.js)']);
+    failModule = false;
+    expect(await h.ready()).toBe(false);
+    expect(log.filter((l) => l.startsWith('addModule'))).toHaveLength(1);
+    expect(resumed).not.toHaveBeenCalled();
+  });
+
+  it('build が false を返すか投げたら、読み込めなかったものとする', async () => {
+    expect(await host({ build: () => false }).ready()).toBe(false);
+    expect(
+      await host({
+        build: () => {
+          throw new Error('node');
+        },
+      }).ready(),
+    ).toBe(false);
+  });
+
+  it('AudioContext の無い環境では false', async () => {
+    vi.stubGlobal('AudioContext', undefined);
+    expect(await host().ready()).toBe(false);
+    expect(await host().load()).toBe(false);
+  });
+
+  it('入れておいた AudioContext に相乗りし、作らない', async () => {
+    const make = vi.fn(() => null),
+      h = host({ make }),
+      ac = new FakeAc() as unknown as AudioContext;
+    h.ac = ac;
+    log = [];
+    expect(await h.ready()).toBe(true);
+    expect(make).not.toHaveBeenCalled();
+    expect(log).toEqual(['resume', 'addModule(w.js)', 'build', 'resume']);
+  });
+
+  it('動いていなければ wake で、指を離したときにもう一度 resume する', async () => {
+    vi.stubGlobal('document', new EventTarget());
+    const h = host({ wake: true });
+    /* 最初の resume で動かなかった（指で押したとき）ことにする */
+    vi.spyOn(FakeAc.prototype, 'resume').mockImplementation(function (this: FakeAc) {
+      log.push('resume');
+      return Promise.resolve();
+    });
+    expect(await h.ready()).toBe(false);
+    log = [];
+    document.dispatchEvent(new Event('pointerup'));
+    expect(log).toEqual(['resume']);
+    vi.restoreAllMocks();
+  });
+
+  it('load は作って読み込むだけで、resume しない', async () => {
+    const h = host();
+    expect(await h.load()).toBe(true);
+    expect(await h.load()).toBe(true);
+    expect(log).toEqual(['new()', 'addModule(w.js)', 'build']);
+  });
+});

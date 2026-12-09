@@ -3,24 +3,24 @@
  * 波形とスペクトラムは、音量の前の AnalyserNode から取る（単位は Pa のまま）。
  * AudioContext は「運転」・スロットル・変速を押した操作の中で作る（自動再生の制限）。止めたら AudioContext も止めて CPU を休ませる
  */
+import { makeContext, WorkletHost } from '@lib/audio/context';
 import type { EngineId, MufflerId } from './spec';
 import type { EngMsg, RunSet, StatMsg, WaveMsg } from './worklet';
 import workletUrl from './worklet.ts?worker&url';
-
-type Ctor = typeof AudioContext;
-const AC: Ctor | undefined =
-  globalThis.AudioContext ?? (globalThis as unknown as { webkitAudioContext?: Ctor }).webkitAudioContext;
 
 /** 音量 0 dB でフルスケールにする音圧 [Pa]（20 Pa は 120 dB SPL） */
 const P_FS = 20;
 
 export class EngineAudio {
-  private ac: AudioContext | null = null;
+  private readonly wk = new WorkletHost({
+    url: workletUrl,
+    make: () => makeContext({ latencyHint: 'interactive' }),
+    build: (ac) => this.build(ac),
+  });
   private node: AudioWorkletNode | null = null;
   private master: GainNode | null = null;
   /** 音量の前の音圧（波形・スペクトラム用） */
   analyser: AnalyserNode | null = null;
-  private loading: Promise<boolean> | null = null;
   private db = -10;
   private stopT: ReturnType<typeof setTimeout> | undefined;
   /** サイクルの集計を受け取る */
@@ -32,49 +32,41 @@ export class EngineAudio {
     return this.ac?.sampleRate ?? 48000;
   }
 
+  private get ac(): AudioContext | null {
+    return this.wk.ac;
+  }
+
   /** 使える状態にする。鳴らせなければ false */
-  async ready(): Promise<boolean> {
-    if (!AC) return false;
-    const ac = this.ac ?? new AC({ latencyHint: 'interactive' });
-    this.ac = ac;
-    /* iPhone の Safari は、操作の処理の中で最初の await より前に resume しないと動かさない */
-    void ac.resume().catch(() => {});
-    this.loading ??= ac.audioWorklet
-      .addModule(workletUrl)
-      .then(() => {
-        const node = new AudioWorkletNode(ac, 'engine-model', { numberOfInputs: 0, outputChannelCount: [2] }),
-          master = ac.createGain(),
-          lim = ac.createDynamicsCompressor(),
-          an = ac.createAnalyser();
-        /* 速いピークだけを抑える制限器（音量を上げすぎたときの割れを防ぐ） */
-        lim.threshold.value = -3;
-        lim.knee.value = 0;
-        lim.ratio.value = 20;
-        lim.attack.value = 0.002;
-        lim.release.value = 0.1;
-        an.fftSize = 16384;
-        an.smoothingTimeConstant = 0.6;
-        master.gain.value = this.gain();
-        node.connect(an);
-        node.connect(master).connect(lim).connect(ac.destination);
-        node.port.onmessage = (e: MessageEvent<StatMsg | WaveMsg>) => {
-          const d = e.data;
-          if (d.type === 'wave') this.onWave?.(d);
-          else this.onStat?.(d);
-        };
-        this.node = node;
-        this.master = master;
-        this.analyser = an;
-        return true;
-      })
-      .catch(() => false);
-    if (!(await this.loading)) return false;
-    try {
-      await ac.resume();
-    } catch {
-      /* 再生できない環境 */
-    }
-    return ac.state === 'running';
+  ready(): Promise<boolean> {
+    return this.wk.ready();
+  }
+
+  /** ワークレットを読み込んだあとに、音の経路を作る */
+  private build(ac: AudioContext): boolean {
+    const node = new AudioWorkletNode(ac, 'engine-model', { numberOfInputs: 0, outputChannelCount: [2] }),
+      master = ac.createGain(),
+      lim = ac.createDynamicsCompressor(),
+      an = ac.createAnalyser();
+    /* 速いピークだけを抑える制限器（音量を上げすぎたときの割れを防ぐ） */
+    lim.threshold.value = -3;
+    lim.knee.value = 0;
+    lim.ratio.value = 20;
+    lim.attack.value = 0.002;
+    lim.release.value = 0.1;
+    an.fftSize = 16384;
+    an.smoothingTimeConstant = 0.6;
+    master.gain.value = this.gain();
+    node.connect(an);
+    node.connect(master).connect(lim).connect(ac.destination);
+    node.port.onmessage = (e: MessageEvent<StatMsg | WaveMsg>) => {
+      const d = e.data;
+      if (d.type === 'wave') this.onWave?.(d);
+      else this.onStat?.(d);
+    };
+    this.node = node;
+    this.master = master;
+    this.analyser = an;
+    return true;
   }
 
   private gain(): number {

@@ -3,15 +3,11 @@
  * AudioContext は吹く操作の中で作る（自動再生の制限）。鳴らしていない間は止めて CPU を休ませる
  */
 
-import { wakeOnRelease } from '@lib/audio/gesture';
+import { makeContext, WorkletHost } from '@lib/audio/context';
 import type { ReverbSpec } from '@lib/audio/reverb';
 import type { Manual, PNote } from './player';
 import type { Opts, TpMsg, TpOut } from './worklet';
 import workletUrl from './worklet.ts?worker&url';
-
-type Ctor = typeof AudioContext;
-const AC: Ctor | undefined =
-  globalThis.AudioContext ?? (globalThis as unknown as { webkitAudioContext?: Ctor }).webkitAudioContext;
 
 /** 最後に吹いてから止めるまでの時間 [ms] */
 const IDLE_MS = 30000;
@@ -19,10 +15,15 @@ const IDLE_MS = 30000;
 export type Frame = Extract<TpOut, { type: 'frame' }>;
 
 export class TrumpetAudio {
-  private ac: AudioContext | null = null;
+  private readonly wk = new WorkletHost({
+    url: workletUrl,
+    make: () => makeContext({ latencyHint: 'interactive' }),
+    wake: true,
+    build: (ac) => this.build(ac),
+    resumed: () => this.keep(),
+  });
   private node: AudioWorkletNode | null = null;
   private master: GainNode | null = null;
-  private loading: Promise<boolean> | null = null;
   private db = -28;
   private idle: ReturnType<typeof setTimeout> | undefined;
   private pts: Float32Array = new Float32Array(0);
@@ -42,56 +43,46 @@ export class TrumpetAudio {
     void this.ac?.suspend();
   }
 
+  private get ac(): AudioContext | null {
+    return this.wk.ac;
+  }
+
   /** 使える状態にする。鳴らせなければ false */
-  async ready(): Promise<boolean> {
-    if (!AC) return false;
-    const ac = this.ac ?? new AC({ latencyHint: 'interactive' });
-    this.ac = ac;
-    /* iPhone の Safari は、押した操作の中で最初の await より前に resume しないと音を出さない */
-    void ac.resume().catch(() => undefined);
-    wakeOnRelease(ac);
-    this.loading ??= ac.audioWorklet
-      .addModule(workletUrl)
-      .then(() => {
-        const node = new AudioWorkletNode(ac, 'trumpet-model', { numberOfInputs: 0, outputChannelCount: [2] }),
-          master = ac.createGain(),
-          /* フルスケールを超えそうなときだけ働く安全のためのリミッタ */
-          lim = ac.createDynamicsCompressor();
-        lim.threshold.value = -3;
-        lim.knee.value = 0;
-        lim.ratio.value = 20;
-        lim.attack.value = 0.002;
-        lim.release.value = 0.15;
-        master.gain.value = 10 ** (this.db / 20);
-        node.connect(master).connect(lim).connect(ac.destination);
-        node.port.onmessage = (e: MessageEvent<TpOut>) => {
-          const m = e.data;
-          if (m.type === 'frame') this.onFrame?.(m);
-          else if (m.type === 'wave') this.onWave?.(m.y, m.fs);
-          else {
-            this.inPiece = false;
-            this.onDone?.();
-          }
-        };
-        this.node = node;
-        this.master = master;
-        ac.addEventListener('statechange', () => {
-          if (ac.state !== 'running') this.onLost?.();
-        });
-        this.post({ type: 'init', pts: this.pts, opts: this.opts });
-        if (this.room) this.post({ type: 'room', r: this.room });
-        this.post({ type: 'scope', on: this.scopeOn });
-        return true;
-      })
-      .catch(() => false);
-    if (!(await this.loading)) return false;
-    try {
-      await ac.resume();
-    } catch {
-      /* 再生できない環境 */
-    }
-    this.keep();
-    return ac.state === 'running';
+  ready(): Promise<boolean> {
+    return this.wk.ready();
+  }
+
+  /** ワークレットを読み込んだあとに、音の経路を作る */
+  private build(ac: AudioContext): boolean {
+    const node = new AudioWorkletNode(ac, 'trumpet-model', { numberOfInputs: 0, outputChannelCount: [2] }),
+      master = ac.createGain(),
+      /* フルスケールを超えそうなときだけ働く安全のためのリミッタ */
+      lim = ac.createDynamicsCompressor();
+    lim.threshold.value = -3;
+    lim.knee.value = 0;
+    lim.ratio.value = 20;
+    lim.attack.value = 0.002;
+    lim.release.value = 0.15;
+    master.gain.value = 10 ** (this.db / 20);
+    node.connect(master).connect(lim).connect(ac.destination);
+    node.port.onmessage = (e: MessageEvent<TpOut>) => {
+      const m = e.data;
+      if (m.type === 'frame') this.onFrame?.(m);
+      else if (m.type === 'wave') this.onWave?.(m.y, m.fs);
+      else {
+        this.inPiece = false;
+        this.onDone?.();
+      }
+    };
+    this.node = node;
+    this.master = master;
+    ac.addEventListener('statechange', () => {
+      if (ac.state !== 'running') this.onLost?.();
+    });
+    this.post({ type: 'init', pts: this.pts, opts: this.opts });
+    if (this.room) this.post({ type: 'room', r: this.room });
+    this.post({ type: 'scope', on: this.scopeOn });
+    return true;
   }
 
   /** しばらく鳴らさなければ止める（吹いている間と曲の間は止めない） */

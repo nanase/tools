@@ -2,15 +2,14 @@
  * 聴き比べの再生: 選んだ音を同じ時刻から繰り返して鳴らす。音を替えるときは位置を保ったまま 12 ms で入れ替えるので、
  * 値をドラッグしている間も音が途切れない。1 つの音は 1 本の列か、チャンネルごとの列の配列
  */
+import { audioCtor } from '@lib/audio/context';
 import { mod } from '@lib/num/mod';
 
-type Ctor = typeof AudioContext;
 export type Track = Float32Array | readonly Float32Array[];
 const first = (t: Track | undefined): Float32Array | null =>
   !t ? null : t instanceof Float32Array ? t : (t[0] ?? null);
 
-const AC: Ctor | undefined =
-  globalThis.AudioContext ?? (globalThis as unknown as { webkitAudioContext?: Ctor }).webkitAudioContext;
+const AC = audioCtor();
 
 /** 鳴らし始めるまでの余裕と、入れ替えの時間 [s] */
 const LEAD = 0.012,

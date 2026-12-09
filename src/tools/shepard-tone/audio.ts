@@ -3,14 +3,11 @@
  * スペクトログラムは音量の前から取るので、音量を変えても図は変わらない。
  * AudioContext は「再生」を押した操作の中で作る（自動再生の制限）
  */
+import { makeContext, WorkletHost } from '@lib/audio/context';
 import { REVERBS, type ReverbId } from './params';
 import { roomIr } from './shepard';
 import type { PosMsg, ShMsg } from './worklet';
 import workletUrl from './worklet.ts?worker&url';
-
-type Ctor = typeof AudioContext;
-const AC: Ctor | undefined =
-  globalThis.AudioContext ?? (globalThis as unknown as { webkitAudioContext?: Ctor }).webkitAudioContext;
 
 /** 低い音の図に使う長い分析の FFT の点数（半音の間隔を分ける） */
 const FFT_LOW = 16384;
@@ -18,13 +15,16 @@ const FFT_LOW = 16384;
 const FFT_HIGH = 4096;
 
 export class ShepardAudio {
-  private ac: AudioContext | null = null;
+  private readonly wk = new WorkletHost({
+    url: workletUrl,
+    make: () => makeContext({ latencyHint: 'interactive' }),
+    build: (ac) => this.build(ac),
+  });
   private node: AudioWorkletNode | null = null;
   private master: GainNode | null = null;
   private dry: GainNode | null = null;
   private wet: GainNode | null = null;
   private conv: ConvolverNode | null = null;
-  private loading: Promise<boolean> | null = null;
   private db = -12;
   private kind: ReverbId = 'church';
   private amount = 1;
@@ -36,54 +36,46 @@ export class ShepardAudio {
   high: AnalyserNode | null = null;
   onPos: ((m: PosMsg) => void) | null = null;
 
+  private get ac(): AudioContext | null {
+    return this.wk.ac;
+  }
+
   /** 使える状態にする。鳴らせなければ false */
-  async ready(): Promise<boolean> {
-    if (!AC) return false;
-    const ac = this.ac ?? new AC({ latencyHint: 'interactive' });
-    this.ac = ac;
-    /* iPhone の Safari は、押した操作の中で最初の await より前に resume しないと鳴らない */
-    void ac.resume().catch(() => {});
-    this.loading ??= ac.audioWorklet
-      .addModule(workletUrl)
-      .then(() => {
-        const node = new AudioWorkletNode(ac, 'shepard-tone', {
-            numberOfInputs: 0,
-            numberOfOutputs: 1,
-            outputChannelCount: [1],
-          }),
-          dry = ac.createGain(),
-          wet = ac.createGain(),
-          conv = ac.createConvolver(),
-          bus = ac.createGain(),
-          master = ac.createGain(),
-          low = ac.createAnalyser(),
-          high = ac.createAnalyser();
-        conv.normalize = false;
-        low.fftSize = FFT_LOW;
-        high.fftSize = FFT_HIGH;
-        low.smoothingTimeConstant = 0;
-        high.smoothingTimeConstant = 0;
-        master.gain.value = 10 ** (this.db / 20);
-        node.connect(dry).connect(bus);
-        node.connect(conv).connect(wet).connect(bus);
-        bus.connect(low);
-        bus.connect(high);
-        bus.connect(master).connect(ac.destination);
-        node.port.onmessage = (e: MessageEvent<PosMsg>) => this.onPos?.(e.data);
-        Object.assign(this, { node, master, dry, wet, conv, low, high });
-        for (const m of this.first) node.port.postMessage(m);
-        this.first = [];
-        this.applyReverb();
-        return true;
-      })
-      .catch(() => false);
-    if (!(await this.loading)) return false;
-    try {
-      await ac.resume();
-    } catch {
-      /* 再生できない環境 */
-    }
-    return ac.state === 'running';
+  ready(): Promise<boolean> {
+    return this.wk.ready();
+  }
+
+  /** ワークレットを読み込んだあとに、音の経路を作る */
+  private build(ac: AudioContext): boolean {
+    const node = new AudioWorkletNode(ac, 'shepard-tone', {
+        numberOfInputs: 0,
+        numberOfOutputs: 1,
+        outputChannelCount: [1],
+      }),
+      dry = ac.createGain(),
+      wet = ac.createGain(),
+      conv = ac.createConvolver(),
+      bus = ac.createGain(),
+      master = ac.createGain(),
+      low = ac.createAnalyser(),
+      high = ac.createAnalyser();
+    conv.normalize = false;
+    low.fftSize = FFT_LOW;
+    high.fftSize = FFT_HIGH;
+    low.smoothingTimeConstant = 0;
+    high.smoothingTimeConstant = 0;
+    master.gain.value = 10 ** (this.db / 20);
+    node.connect(dry).connect(bus);
+    node.connect(conv).connect(wet).connect(bus);
+    bus.connect(low);
+    bus.connect(high);
+    bus.connect(master).connect(ac.destination);
+    node.port.onmessage = (e: MessageEvent<PosMsg>) => this.onPos?.(e.data);
+    Object.assign(this, { node, master, dry, wet, conv, low, high });
+    for (const m of this.first) node.port.postMessage(m);
+    this.first = [];
+    this.applyReverb();
+    return true;
   }
 
   /** 送る。読み込む前なら、読み込んだときに送る */

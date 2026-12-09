@@ -4,22 +4,29 @@
  * 自然の音は終わりと初めを重ねてつなぎ、声は終わりに無音を足す。大きさは鳴っている区間の実効値でそろえる。
  * AudioContext は再生を押した操作の中で作る（自動再生の制限）
  */
+import { makeContext, WorkletHost } from '@lib/audio/context';
 import { prepareClip } from './clip';
 import { soundOf } from './model';
 import type { SceneSpec } from './render';
 import type { SpMsg } from './worklet';
 import workletUrl from './worklet.ts?worker&url';
 
-type Ctor = typeof AudioContext;
-const AC: Ctor | undefined =
-  globalThis.AudioContext ?? (globalThis as unknown as { webkitAudioContext?: Ctor }).webkitAudioContext;
 const BASE = import.meta.env.BASE_URL;
 
 export class SpatialAudio {
-  private ac: AudioContext | null = null;
+  private readonly wk = new WorkletHost({
+    url: workletUrl,
+    make: () => {
+      const ac = makeContext({ latencyHint: 'interactive' });
+      ac?.addEventListener('statechange', () => {
+        if (ac.state !== 'running' && this.node) this.onLost?.();
+      });
+      return ac;
+    },
+    build: (ac) => this.build(ac),
+  });
   private node: AudioWorkletNode | null = null;
   private master: GainNode | null = null;
-  private loading: Promise<boolean> | null = null;
   private db = -6;
   private readonly sent = new Set<string>();
   private readonly pending = new Map<string, Promise<void>>();
@@ -30,44 +37,31 @@ export class SpatialAudio {
     return this.ac?.state === 'running' && !!this.node;
   }
 
+  private get ac(): AudioContext | null {
+    return this.wk.ac;
+  }
+
   /** 使える状態にする。鳴らせなければ false */
-  async ready(): Promise<boolean> {
-    if (!AC) return false;
-    const ac = this.ac ?? new AC({ latencyHint: 'interactive' });
-    if (!this.ac) {
-      this.ac = ac;
-      ac.addEventListener('statechange', () => {
-        if (ac.state !== 'running' && this.node) this.onLost?.();
-      });
-    }
-    /* iPhone の Safari は、押した操作の中で最初の await より前に resume しないと鳴らない */
-    void ac.resume().catch(() => {});
-    this.loading ??= ac.audioWorklet
-      .addModule(workletUrl)
-      .then(() => {
-        const node = new AudioWorkletNode(ac, 'spatial-audio', { numberOfInputs: 0, outputChannelCount: [2] }),
-          master = ac.createGain(),
-          lim = ac.createDynamicsCompressor();
-        lim.threshold.value = -3;
-        lim.knee.value = 0;
-        lim.ratio.value = 20;
-        lim.attack.value = 0.002;
-        lim.release.value = 0.1;
-        master.gain.value = 0;
-        node.connect(master).connect(lim).connect(ac.destination);
-        this.node = node;
-        this.master = master;
-        if (this.scene) this.post({ type: 'scene', scene: this.scene });
-        return true;
-      })
-      .catch(() => false);
-    if (!(await this.loading)) return false;
-    try {
-      await ac.resume();
-    } catch {
-      /* 再生できない環境 */
-    }
-    return ac.state === 'running';
+  ready(): Promise<boolean> {
+    return this.wk.ready();
+  }
+
+  /** ワークレットを読み込んだあとに、音の経路を作る */
+  private build(ac: AudioContext): boolean {
+    const node = new AudioWorkletNode(ac, 'spatial-audio', { numberOfInputs: 0, outputChannelCount: [2] }),
+      master = ac.createGain(),
+      lim = ac.createDynamicsCompressor();
+    lim.threshold.value = -3;
+    lim.knee.value = 0;
+    lim.ratio.value = 20;
+    lim.attack.value = 0.002;
+    lim.release.value = 0.1;
+    master.gain.value = 0;
+    node.connect(master).connect(lim).connect(ac.destination);
+    this.node = node;
+    this.master = master;
+    if (this.scene) this.post({ type: 'scene', scene: this.scene });
+    return true;
   }
 
   private post(m: SpMsg, transfer: Transferable[] = []): void {

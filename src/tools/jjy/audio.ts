@@ -2,6 +2,7 @@
  * JJY の信号を Web Audio API で鳴らす。
  * 発振器 → 包絡線（高 1・低 0.1）→ 音量 → 出力。包絡線の変化は先読みして予約する
  */
+import { audioCtor } from '@lib/audio/context';
 import { LOW, type Signal } from './code';
 
 /** 時刻合わせの搬送波: 13.333 kHz の矩形波の第 3 高調波が 40 kHz になる */
@@ -10,9 +11,7 @@ const SYNC_F = 40000 / 3;
 const AHEAD = 600,
   TC = 0.004;
 
-type Ctor = typeof AudioContext;
-const AC: Ctor | undefined =
-  globalThis.AudioContext ?? (globalThis as unknown as { webkitAudioContext?: Ctor }).webkitAudioContext;
+const AC = audioCtor();
 
 export interface Clock {
   /** 表示している時刻（UTC のミリ秒） */

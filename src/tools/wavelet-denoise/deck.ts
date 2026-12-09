@@ -2,10 +2,9 @@
  * 聴き比べの再生: どの音も同じ時刻から繰り返して鳴らし、音量だけを切り替える。
  * 切り替えても位置は変わらず、10 ms ほどで音量を入れ替える
  */
+import { audioCtor } from '@lib/audio/context';
 
-type Ctor = typeof AudioContext;
-const AC: Ctor | undefined =
-  globalThis.AudioContext ?? (globalThis as unknown as { webkitAudioContext?: Ctor }).webkitAudioContext;
+const AC = audioCtor();
 
 /** 鳴らし始めるまでの余裕 [s] */
 const LEAD = 0.03;

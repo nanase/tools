@@ -3,16 +3,12 @@
  * 音量 → リミッタ → 波形を読むアナライザ → 出力。
  * 曲の音は AudioContext の時刻で予約し、MIDI 機器の音はすぐ鳴らす。何も鳴らしていない間は AudioContext を止めて CPU を休ませる
  */
-import { wakeOnRelease } from '@lib/audio/gesture';
+import { WorkletHost } from '@lib/audio/context';
 import type { ReverbSpec } from '@lib/audio/reverb';
 import { BEND, CC, PC } from '@lib/music/smf';
 import { type Src, type Tone, VOL0 } from './engine';
 import type { SynthEv, SynthMsg } from './worklet';
 import workletUrl from './worklet.ts?worker&url';
-
-type Ctor = typeof AudioContext;
-const AC: Ctor | undefined =
-  globalThis.AudioContext ?? (globalThis as unknown as { webkitAudioContext?: Ctor }).webkitAudioContext;
 
 /** 最後の音を離してから AudioContext を止めるまでの時間 [ms]（リリースの長い音を切らない） */
 const IDLE_MS = 4000;
@@ -34,14 +30,17 @@ export class SynthAudio {
   hand = false;
   /** AudioContext が止まったときに呼ぶ */
   onLost: (() => void) | null = null;
-  private ac: AudioContext | null = null;
+  private readonly wk = new WorkletHost({
+    url: workletUrl,
+    wake: true,
+    build: (ac) => this.build(ac),
+  });
   private node: AudioWorkletNode | null = null;
   private master: GainNode | null = null;
   private comp: DynamicsCompressorNode | null = null;
   private makeup: GainNode | null = null;
   private scopeNode: AnalyserNode | null = null;
   private compOn = true;
-  private loading: Promise<boolean> | null = null;
   private db = VOL0;
   private timer: ReturnType<typeof setTimeout> | undefined;
   /** 準備の前に送った設定（音色・パート）。準備ができたら送る */
@@ -62,6 +61,10 @@ export class SynthAudio {
     if (!this.host) void this.ac?.suspend();
   }
 
+  private get ac(): AudioContext | null {
+    return this.wk.ac;
+  }
+
   /** AudioContext を作って動かす（押した操作の中で呼ぶ）。鳴らせなかったら false */
   async ready(): Promise<boolean> {
     clearTimeout(this.timer);
@@ -69,61 +72,49 @@ export class SynthAudio {
     if (host) {
       const ac = await host.ready();
       if (!ac || (this.ac && this.ac !== ac)) return false;
-      this.ac = ac;
+      this.wk.ac = ac;
     }
-    if (!AC && !this.ac) return false;
-    const ac = this.ac ?? new (AC as Ctor)();
-    this.ac = ac;
-    /* iPhone の Safari は、押した操作の中で最初の await より前に resume しないと音を出さない */
-    void ac.resume().catch(() => undefined);
-    wakeOnRelease(ac);
-    this.loading ??= ac.audioWorklet
-      .addModule(workletUrl)
-      .then(() => {
-        const node = new AudioWorkletNode(ac, 'fm-synthesizer', { numberOfInputs: 0, outputChannelCount: [2] }),
-          comp = ac.createDynamicsCompressor(),
-          makeup = ac.createGain(),
-          master = ac.createGain(),
-          /* 和音でフルスケールを超えそうなときだけ働く、安全のためのリミッタ */
-          lim = ac.createDynamicsCompressor(),
-          /* マスターの波形とメーター（素通しで出力へ流す） */
-          scope = ac.createAnalyser();
-        scope.fftSize = SCOPE_N;
-        lim.threshold.value = -3;
-        lim.knee.value = 0;
-        lim.ratio.value = 20;
-        lim.attack.value = 0.002;
-        lim.release.value = 0.15;
-        master.gain.value = 10 ** (this.db / 20);
-        node
-          .connect(comp)
-          .connect(makeup)
-          .connect(master)
-          .connect(lim)
-          .connect(scope)
-          .connect(host?.out() ?? ac.destination);
-        this.node = node;
-        this.scopeNode = scope;
-        this.master = master;
-        this.comp = comp;
-        this.makeup = makeup;
-        this.applyComp();
-        if (!host)
-          ac.addEventListener('statechange', () => {
-            if (ac.state !== 'running') this.onLost?.();
-          });
-        for (const m of this.pending.values()) node.port.postMessage(m);
-        this.pending.clear();
-        return true;
-      })
-      .catch(() => false);
-    if (!(await this.loading)) return false;
-    try {
-      await ac.resume();
-    } catch {
-      /* 再生できない環境 */
-    }
-    return ac.state === 'running';
+    return this.wk.ready();
+  }
+
+  /** ワークレットを読み込んだあとに、音の経路を作る */
+  private build(ac: AudioContext): boolean {
+    const { host } = this;
+    const node = new AudioWorkletNode(ac, 'fm-synthesizer', { numberOfInputs: 0, outputChannelCount: [2] }),
+      comp = ac.createDynamicsCompressor(),
+      makeup = ac.createGain(),
+      master = ac.createGain(),
+      /* 和音でフルスケールを超えそうなときだけ働く、安全のためのリミッタ */
+      lim = ac.createDynamicsCompressor(),
+      /* マスターの波形とメーター（素通しで出力へ流す） */
+      scope = ac.createAnalyser();
+    scope.fftSize = SCOPE_N;
+    lim.threshold.value = -3;
+    lim.knee.value = 0;
+    lim.ratio.value = 20;
+    lim.attack.value = 0.002;
+    lim.release.value = 0.15;
+    master.gain.value = 10 ** (this.db / 20);
+    node
+      .connect(comp)
+      .connect(makeup)
+      .connect(master)
+      .connect(lim)
+      .connect(scope)
+      .connect(host?.out() ?? ac.destination);
+    this.node = node;
+    this.scopeNode = scope;
+    this.master = master;
+    this.comp = comp;
+    this.makeup = makeup;
+    this.applyComp();
+    if (!host)
+      ac.addEventListener('statechange', () => {
+        if (ac.state !== 'running') this.onLost?.();
+      });
+    for (const m of this.pending.values()) node.port.postMessage(m);
+    this.pending.clear();
+    return true;
   }
 
   /** 設定を送る（準備の前なら、準備ができたときに送る。同じ key は最後のものだけ） */

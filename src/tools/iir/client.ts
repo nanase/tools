@@ -3,6 +3,7 @@
  * 試聴（Web Audio。再生装置のサンプリング周波数で設計し直した双2次の縦続）
  */
 
+import { audioCtor } from '@lib/audio/context';
 import { onPick, pickAct } from '@lib/audio/gesture';
 import { powerDb } from '@lib/num/db';
 import { same } from '@lib/num/eseries';
@@ -745,8 +746,7 @@ function meter(): void {
   raf = requestAnimationFrame(meter);
 }
 function open(): Sound | null {
-  const AC =
-    window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  const AC = audioCtor();
   if (!AC) return null;
   const c = new AC(),
     n = c.sampleRate * 2,

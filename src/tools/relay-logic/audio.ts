@@ -2,13 +2,12 @@
  * リレーの音を鳴らす。音は sfx.ts で前もって作り、出来事の時刻に合わせて予約する。
  * AudioContext は初めて押したときに作る（ブラウザは押すまで音を出させない）
  */
+import { audioCtor } from '@lib/audio/context';
 import { asleep } from '@lib/ui/device';
 import type { RelayEvent } from './relay';
 import { click, GAIN } from './sfx';
 
-type Ctor = typeof AudioContext;
-const ACtor: Ctor | undefined =
-  globalThis.AudioContext ?? (globalThis as unknown as { webkitAudioContext?: Ctor }).webkitAudioContext;
+const ACtor = audioCtor();
 
 /** 出口の大きさ（sfx.ts の GAIN と合わせて −26 LUFS） */
 const OUT = 1;

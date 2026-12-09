@@ -4,14 +4,11 @@
  * VVVF の反響は全部の音と一緒に地上・トンネルの反響にも入る。スペクトログラムは音量の前から取る。
  * AudioContext は「自動」か運転のボタンを押した操作の中で作る（自動再生の制限）
  */
+import { makeContext, WorkletHost } from '@lib/audio/context';
 import type { CarId } from './cars';
 import { ECHO, type EchoKind, MOTOR_MIX, type MotorEcho, makeIr, makeMotorIr } from './echo';
 import type { RunMsg, VvMsg } from './worklet';
 import workletUrl from './worklet.ts?worker&url';
-
-type Ctor = typeof AudioContext;
-const AC: Ctor | undefined =
-  globalThis.AudioContext ?? (globalThis as unknown as { webkitAudioContext?: Ctor }).webkitAudioContext;
 
 /** インパルス応答から畳み込みを作る */
 function convolver(ac: AudioContext, [L, R]: [Float32Array, Float32Array]): ConvolverNode {
@@ -25,10 +22,13 @@ function convolver(ac: AudioContext, [L, R]: [Float32Array, Float32Array]): Conv
 }
 
 export class VvvfAudio {
-  private ac: AudioContext | null = null;
+  private readonly wk = new WorkletHost({
+    url: workletUrl,
+    make: () => makeContext({ latencyHint: 'interactive' }),
+    build: (ac) => this.build(ac),
+  });
   private node: AudioWorkletNode | null = null;
   private master: GainNode | null = null;
-  private loading: Promise<boolean> | null = null;
   private db = -12;
   private wet: GainNode | null = null;
   private conv: ConvolverNode | null = null;
@@ -42,54 +42,46 @@ export class VvvfAudio {
   /** ワークレットへ最初に送るもの（読み込む前に選んだ車種と音源の割合） */
   private first: VvMsg[] = [];
 
+  private get ac(): AudioContext | null {
+    return this.wk.ac;
+  }
+
   /** 使える状態にする。鳴らせなければ false */
-  async ready(): Promise<boolean> {
-    if (!AC) return false;
-    const ac = this.ac ?? new AC({ latencyHint: 'interactive' });
-    this.ac = ac;
-    /* iPhone の Safari は、操作の処理の中で最初の await より前に resume しないと動かさない */
-    void ac.resume().catch(() => {});
-    this.loading ??= ac.audioWorklet
-      .addModule(workletUrl)
-      .then(() => {
-        const node = new AudioWorkletNode(ac, 'vvvf-model', {
-            numberOfInputs: 0,
-            numberOfOutputs: 2,
-            outputChannelCount: [2, 2],
-          }),
-          bus = ac.createGain(),
-          wet = ac.createGain(),
-          motorWet = ac.createGain(),
-          master = ac.createGain(),
-          an = ac.createAnalyser();
-        an.fftSize = 4096;
-        an.smoothingTimeConstant = 0;
-        master.gain.value = 10 ** (this.db / 20);
-        node.connect(bus);
-        wet.connect(bus);
-        motorWet.connect(bus);
-        bus.connect(an);
-        bus.connect(master).connect(ac.destination);
-        node.port.onmessage = (e: MessageEvent<RunMsg>) => this.onRun?.(e.data);
-        this.node = node;
-        this.wet = wet;
-        this.motorWet = motorWet;
-        this.master = master;
-        this.analyser = an;
-        for (const m of this.first) node.port.postMessage(m);
-        this.first = [];
-        this.applyEcho();
-        this.applyMotor();
-        return true;
-      })
-      .catch(() => false);
-    if (!(await this.loading)) return false;
-    try {
-      await ac.resume();
-    } catch {
-      /* 再生できない環境 */
-    }
-    return ac.state === 'running';
+  ready(): Promise<boolean> {
+    return this.wk.ready();
+  }
+
+  /** ワークレットを読み込んだあとに、音の経路を作る */
+  private build(ac: AudioContext): boolean {
+    const node = new AudioWorkletNode(ac, 'vvvf-model', {
+        numberOfInputs: 0,
+        numberOfOutputs: 2,
+        outputChannelCount: [2, 2],
+      }),
+      bus = ac.createGain(),
+      wet = ac.createGain(),
+      motorWet = ac.createGain(),
+      master = ac.createGain(),
+      an = ac.createAnalyser();
+    an.fftSize = 4096;
+    an.smoothingTimeConstant = 0;
+    master.gain.value = 10 ** (this.db / 20);
+    node.connect(bus);
+    wet.connect(bus);
+    motorWet.connect(bus);
+    bus.connect(an);
+    bus.connect(master).connect(ac.destination);
+    node.port.onmessage = (e: MessageEvent<RunMsg>) => this.onRun?.(e.data);
+    this.node = node;
+    this.wet = wet;
+    this.motorWet = motorWet;
+    this.master = master;
+    this.analyser = an;
+    for (const m of this.first) node.port.postMessage(m);
+    this.first = [];
+    this.applyEcho();
+    this.applyMotor();
+    return true;
   }
 
   /** 送る。読み込む前なら、読み込んだときに送る */

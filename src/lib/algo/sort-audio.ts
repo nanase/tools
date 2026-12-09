@@ -2,9 +2,9 @@
  * 操作の音: 値ごとに短い音を 1 つ鳴らす。音の高さはバーの高さで決める。
  * 速いときは 1 コマに鳴らす音の数を抑える
  */
-type Ctor = typeof AudioContext;
-const AC: Ctor | undefined =
-  globalThis.AudioContext ?? (globalThis as unknown as { webkitAudioContext?: Ctor }).webkitAudioContext;
+import { audioCtor } from '@lib/audio/context';
+
+const AC = audioCtor();
 
 /** 1 コマに鳴らす音の上限 */
 export const TONE_MAX = 8;
