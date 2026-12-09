@@ -282,6 +282,34 @@ describe('BusPlayer', () => {
     expect(els['#x-led'].className).toBe('led');
   });
 
+  it('一時停止・再生のボタンを押すと、次の描き直しを待たずに状態の文字と LED が変わる', async () => {
+    await make();
+    runFrame(1000);
+    expect(els['#x-st'].textContent).toBe('再生中');
+    expect(els['#x-led'].className).toBe('led on');
+    els['#tp-pp'].click();
+    expect(els['#x-st'].textContent).toBe('一時停止中');
+    expect(els['#x-led'].className).toBe('led');
+    els['#tp-pp'].click();
+    expect(els['#x-st'].textContent).toBe('再生中');
+    expect(els['#x-led'].className).toBe('led on');
+  });
+
+  it('終わりで止まっている間に通信が短くなると、位置を頭へ戻して止まりを解く', async () => {
+    let dur = 10;
+    const p = await make({ simulate: () => ({ dur, T: 1, tag: ++simTag }) });
+    runFrame(1000);
+    p.pt = 9.9;
+    runFrame(1100);
+    expect(p.hold).toBe(1.6);
+    dur = 3;
+    p.recompute();
+    await flush();
+    expect([p.pt, p.hold]).toEqual([0, 0]);
+    runFrame(1200);
+    expect(p.pt).toBeCloseTo(0.2);
+  });
+
   it('前後のボタンは止まる時刻へ動き、再生を止める', async () => {
     const p = await make();
     els['#tp-step'].click();
