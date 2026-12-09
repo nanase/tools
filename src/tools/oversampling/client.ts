@@ -7,7 +7,7 @@ import { onPick, pickAct } from '@lib/audio/gesture';
 import { handheld } from '@lib/audio/pause';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
-import { $ } from '@lib/ui/dom';
+import { $, setText as txt } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { onThemeChange } from '@lib/ui/theme';
 import { OsAudio } from './audio';
@@ -40,10 +40,6 @@ const S = {
 let dirty = true;
 
 const send = (): void => audio.set({ wave: S.wave, n: S.n, lpf: S.lpf, f: S.f, sweep: S.sweep, swd: S.swd });
-const txt = (id: string, s: string) => {
-  const n = $(id);
-  if (n.textContent !== s) n.textContent = s;
-};
 
 /* ---------- 設定 ---------- */
 const params = new ParamGroup<PKey>(PARAMS, (v) => {

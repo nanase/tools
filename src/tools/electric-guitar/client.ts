@@ -13,7 +13,7 @@ import { perfNow } from '@lib/num/clock';
 import { forget, store, stored } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
-import { $, $$ } from '@lib/ui/dom';
+import { $, $$, setText as txt } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { onThemeChange } from '@lib/ui/theme';
 import { EgAudio } from './audio';
@@ -41,9 +41,6 @@ import {
 
 initToolPage();
 
-const txt = (el: Element, s: string) => {
-  if (el.textContent !== s) el.textContent = s;
-};
 const EAR =
   '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 9a5 5 0 0 1 10 0v4h-2.5V9.5H13M3 9v4h2.5V9.5H3"/></svg>';
 const SPK =

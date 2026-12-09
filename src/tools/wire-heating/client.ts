@@ -5,7 +5,7 @@
 
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
-import { $ } from '@lib/ui/dom';
+import { $, setHtml as html, setText as txt } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
@@ -105,13 +105,6 @@ const fmtV = (v: number): string =>
 const fmtP = (p: number): string =>
   p < 1 ? `${Number((p * 1e3).toPrecision(3))} mW` : `${Number(p.toPrecision(3))} W`;
 const fmtA = (a: number): string => `${Number(a.toPrecision(3))} A`;
-const html = (el: HTMLElement, h: string) => {
-  if (el.innerHTML !== h) el.innerHTML = h;
-};
-const txt = (id: string, s: string) => {
-  const n = $(id);
-  if (n.textContent !== s) n.textContent = s;
-};
 
 /* ---------- 計算 ---------- */
 /** 解き直しの予約と、前回解いた設定 */

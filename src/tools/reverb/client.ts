@@ -7,7 +7,7 @@ import { onPick, pickAct } from '@lib/audio/gesture';
 import { autoPause } from '@lib/audio/pause';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
-import { $ } from '@lib/ui/dom';
+import { $, setHtml as html, setText as txt } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
@@ -40,14 +40,6 @@ import type { DryJob, DryReply, Job, Reply } from './worker';
 initToolPage();
 
 const DASH = '—';
-const txt = (id: string, s: string) => {
-  const el = $(id);
-  if (el.textContent !== s) el.textContent = s;
-};
-const html = (id: string, s: string) => {
-  const el = $(id);
-  if (el.innerHTML !== s) el.innerHTML = s;
-};
 const f2 = (v: number) => (Number.isFinite(v) ? v.toFixed(2) : DASH);
 const ms = (t: number) => `${(t * 1000).toFixed(t < 0.1 ? 1 : 0)} ms`;
 const minus = (s: string) => s.replace(/^-/, '−');

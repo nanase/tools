@@ -6,16 +6,12 @@
 import { fmt, minus } from '@lib/num/format';
 import { forget, store, stored } from '@lib/page/store';
 import { Choice } from '@lib/ui/choice';
-import { $ } from '@lib/ui/dom';
+import { $, setText as txt } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { AudioIn, NB, type Src } from './capture';
 import { type InKey, TF_PARAM, VOL_PARAM } from './params';
 import { PERIODIC, type Wave } from './signal';
 
-const txt = (id: string, s: string) => {
-  const el = $(id);
-  if (el.textContent !== s) el.textContent = s;
-};
 const tms = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 const RUN_TITLE: Record<Src, string> = {
   mic: 'マイク入力の開始・停止',

@@ -7,7 +7,7 @@ import { minus } from '@lib/num/format';
 import { forget, store, stored } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
-import { $, $$, esc } from '@lib/ui/dom';
+import { $, $$, esc, setHtml as html, setText as txt } from '@lib/ui/dom';
 import { initFullscreen } from '@lib/ui/fullscreen';
 import { ParamGroup } from '@lib/ui/param';
 import { reserveHeight } from '@lib/ui/reserve';
@@ -39,15 +39,7 @@ import { nIce, type Orient, type Population } from './trace';
 
 initToolPage();
 
-const txt = (sel: string, s: string) => {
-  const e = $(sel);
-  if (e.textContent !== s) e.textContent = s;
-};
 const rv = (s: string, u: string) => `${esc(s)}<span class="u">${u}</span>`;
-const html = (sel: string, s: string) => {
-  const e = $(sel);
-  if (e.innerHTML !== s) e.innerHTML = s;
-};
 const ORI_NAME: Record<Orient, string> = {
   random: 'ランダム',
   plate: '板',

@@ -8,7 +8,7 @@ import { lcgNr } from '@lib/num/rng';
 import { store, stored, storeToggle } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
-import { $, $$ } from '@lib/ui/dom';
+import { $, $$, setText } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
@@ -353,8 +353,7 @@ function paintOne(): void {
   for (const b of $$('.cl-step')) b.setAttribute('aria-pressed', String(Number(b.dataset.st) === fr.st));
 }
 function setSay(s: string): void {
-  const el = $('#cl-say');
-  if (el.textContent !== s) el.textContent = s;
+  setText('#cl-say', s);
 }
 
 /* ---------- 単独: 計算結果としくみ ---------- */
@@ -738,9 +737,7 @@ function requestCell(b: HTMLElement): void {
   });
 }
 function syncListSay(): void {
-  const s = listLeft > 0 ? `計算中　残り ${listLeft} マス` : '';
-  const el = $('#cl-lsay');
-  if (el.textContent !== s) el.textContent = s;
+  setText('#cl-lsay', listLeft > 0 ? `計算中　残り ${listLeft} マス` : '');
 }
 function paintCell(b: HTMLElement, u: number): void {
   const r = cellRun.get(b);

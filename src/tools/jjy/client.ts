@@ -6,7 +6,7 @@ import { epochNow } from '@lib/num/clock';
 import { fmt } from '@lib/num/format';
 import { addTip, initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
-import { $, $$ } from '@lib/ui/dom';
+import { $, $$, writeHtml as html, writeText as txt } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { JjyAudio } from './audio';
 import { CNAME, CSIG, callSignOn, DEFAULTS, type Minute, meaning, type Options, Signal, stopOn } from './code';
@@ -50,13 +50,6 @@ function syncOpts(t: Minute['t']): void {
     r.c.note(notes[k]);
   }
 }
-
-const txt = (id: string, s: string) => {
-  $(id).textContent = s;
-};
-const html = (id: string, s: string) => {
-  $(id).innerHTML = s;
-};
 
 /* ---------- 音 ---------- */
 const g = new ParamGroup<Key>(PARAMS, (v) => {

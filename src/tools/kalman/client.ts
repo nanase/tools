@@ -6,7 +6,7 @@
 import { fmtR, plain, ro } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
-import { $, $$ } from '@lib/ui/dom';
+import { $, $$, setHtml as html, setText as txt } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
@@ -18,14 +18,6 @@ import { type Phase, type Setup, SPAN, Tracker } from './sim';
 initToolPage();
 
 const DASH = '—';
-const txt = (id: string, s: string) => {
-  const el = $(id);
-  if (el.textContent !== s) el.textContent = s;
-};
-const html = (id: string, s: string) => {
-  const el = $(id);
-  if (el.innerHTML !== s) el.innerHTML = s;
-};
 const num = (v: number, sig = 4) => plain(v, sig, true);
 
 /* ---------- 入力 ---------- */

@@ -5,7 +5,7 @@
 
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
-import { $, $$ } from '@lib/ui/dom';
+import { $, $$, setText as txt } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
@@ -14,10 +14,6 @@ import { type Fig, fmt3, frameOf, inputSide, mini, nice, output, overlay, spec }
 import { GRID, type Kind, type Mode, SPEED, STEP, T0, type Which, WIDTHS, type WKey } from './params';
 
 initToolPage();
-
-const txt = (el: Element, s: string) => {
-  if (el.textContent !== s) el.textContent = s;
-};
 
 /* ---------- 入力 ---------- */
 let W = {} as Record<WKey, number>;

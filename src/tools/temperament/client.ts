@@ -8,7 +8,7 @@ import { fmtR } from '@lib/num/format';
 import { forget, store, stored } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
-import { $, $$ } from '@lib/ui/dom';
+import { $, $$, setText as txt } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { reserveHeight } from '@lib/ui/reserve';
 import { addRow } from '@lib/ui/reset';
@@ -40,10 +40,6 @@ import {
 import { lampOpacity, ruler, sg, swellPath, zoomX } from './view';
 
 initToolPage();
-
-const txt = (el: Element, s: string) => {
-  if (el.textContent !== s) el.textContent = s;
-};
 
 /* ---------- 状態 ---------- */
 const S = {
@@ -281,7 +277,7 @@ function draw(): void {
     const m = Number(b.dataset.m);
     b.classList.toggle('on', inCh.has(m));
     b.classList.toggle('rt', m === rm);
-    txt(b.querySelector('.dv') as Element, sg(r.dev[pcOf(m)]));
+    txt($('.dv', b), sg(r.dev[pcOf(m)]));
     b.setAttribute('aria-label', `${noteName(m)}（平均律から ${sg(r.dev[pcOf(m)])} セント）`);
     b.setAttribute('aria-pressed', String(m === rm));
   }
@@ -293,8 +289,8 @@ function draw(): void {
     const p = Number(b.dataset.p),
       k = ks[p];
     b.setAttribute('aria-pressed', String(p === S.root));
-    txt(b.querySelector('b') as Element, minor ? NAMES[p].toLowerCase() : NAMES[p]);
-    txt(b.querySelector('.v') as Element, sg(k.t3));
+    txt($('b', b), minor ? NAMES[p].toLowerCase() : NAMES[p]);
+    txt($('.v', b), sg(k.t3));
     (b.querySelector('.bx i') as HTMLElement).style.height =
       `${Math.max(2, Math.min(100, (Math.abs(k.t3) / 42) * 100)).toFixed(1)}%`;
   }
@@ -311,7 +307,7 @@ function draw(): void {
       [`.v5[data-t="${t.v}"]`, k.p5],
     ] as const) {
       const el = $(sel);
-      txt(el.querySelector('span') as Element, sg(v));
+      txt($('span', el), sg(v));
       (el.querySelector('i') as HTMLElement).style.width = `${Math.min(100, Math.abs(v) * 4).toFixed(0)}%`;
     }
   }

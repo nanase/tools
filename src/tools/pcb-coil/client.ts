@@ -3,7 +3,7 @@
 import { fmt, fmtR, ro } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
-import { $, $$, esc } from '@lib/ui/dom';
+import { $, $$, esc, writeHtml as html, writeText as txt } from '@lib/ui/dom';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
 import { SH, SW } from '@lib/ui/scope';
@@ -28,12 +28,6 @@ import {
 } from './params';
 import { coil3d, figPlot, frPlot, frRead } from './plot';
 
-const html = (id: string, s: string) => {
-  $(id).innerHTML = s;
-};
-const txt = (id: string, s: string) => {
-  $(id).textContent = s;
-};
 initToolPage();
 
 /* ---------- 状態 ---------- */

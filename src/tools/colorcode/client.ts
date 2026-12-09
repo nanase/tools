@@ -4,7 +4,7 @@ import type { Series } from '@lib/num/eseries';
 import { fmt, ro } from '@lib/num/format';
 import { store, stored } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
-import { $, $$ } from '@lib/ui/dom';
+import { $, $$, writeHtml as html, writeText as txt } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { reserveHeight } from '@lib/ui/reserve';
 import { addRow } from '@lib/ui/reset';
@@ -33,13 +33,6 @@ import { R_DEF, seriesPatch } from './params';
 import { bandButtons, bandsSvg, ccChip, colorSeq, eRowsHtml, figLabel, overlaySvg, substHtml } from './view';
 
 initToolPage();
-
-const html = (id: string, s: string) => {
-  $(id).innerHTML = s;
-};
-const txt = (id: string, s: string) => {
-  $(id).textContent = s;
-};
 
 /* 色帯はブラウザに保存し、開き直したときに戻す（抵抗値の欄は色帯から決まるので保存しない） */
 const sc = stored('code');

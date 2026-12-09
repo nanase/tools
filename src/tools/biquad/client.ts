@@ -7,7 +7,7 @@ import { fmt, fmtR, ro } from '@lib/num/format';
 import { forget, store, stored, storeToggle } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
-import { $, $$ } from '@lib/ui/dom';
+import { $, $$, writeHtml as html, writeText as txt } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { DV, SH, SW } from '@lib/ui/scope';
 import { type Analysis, analyze, coef, type FilterParams, type Summary } from './filter';
@@ -17,12 +17,6 @@ import { type FrPlot, fixed, frIndex, frPlot, IH, type ImpPlot, impPlot, LV_HOT,
 import { fileLoop, isRecording, type Loop, makeLoop, SRC0, sourceOf, toLoop } from './source';
 import type { Job, Reply } from './worker';
 
-const html = (id: string, s: string) => {
-  $(id).innerHTML = s;
-};
-const txt = (id: string, s: string) => {
-  $(id).textContent = s;
-};
 initToolPage();
 
 /* ---------- 知らせ ---------- */

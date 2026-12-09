@@ -42,7 +42,7 @@ import { fmt, fmtR, minus, plain, ro } from '@lib/num/format';
 import { store, stored } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
-import { $ } from '@lib/ui/dom';
+import { $, setHtml as html, setText as txt } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { SW } from '@lib/ui/scope';
 import { HI as FILE_HI, LO as FILE_LO, fileSong } from './file';
@@ -67,14 +67,6 @@ import { renderStrike } from './worker';
 
 initToolPage();
 
-const txt = (id: string, s: string) => {
-  const el = $(id);
-  if (el.textContent !== s) el.textContent = s;
-};
-const html = (id: string, s: string) => {
-  const el = $(id);
-  if (el.innerHTML !== s) el.innerHTML = s;
-};
 /** ハンマーの速さの刻み [m/s]（衝突を覚えておく単位） */
 const V_STEP = 0.05;
 const qv = (v: number) => Math.max(V_STEP, Math.round(v / V_STEP) * V_STEP);

@@ -42,7 +42,7 @@ import { edgeDir, facing, type MoonLook, type Orient, planetUniforms, screenOf, 
 import { Choice } from '@lib/ui/choice';
 import { DatePicker } from '@lib/ui/date-picker';
 import { dateTimeToJd, secOfDay, toDateTime } from '@lib/ui/date-picker-core';
-import { $, esc } from '@lib/ui/dom';
+import { $, esc, setText } from '@lib/ui/dom';
 import { initFullscreen } from '@lib/ui/fullscreen';
 import { PanZoom } from '@lib/ui/zoom';
 
@@ -59,10 +59,7 @@ const MINN: Vec3 = [0.999, 0.95, 0.85];
 const GAIN = 1.25;
 
 const p2 = (n: number) => String(n).padStart(2, '0');
-const txt = (id: string, s: string) => {
-  const e = document.querySelector(id);
-  if (e && e.textContent !== s) e.textContent = s;
-};
+const txt = (id: string, s: string) => setText(document.querySelector(id), s);
 const minus = (s: string) => s.replace(/-/g, '−');
 const nowJd = () => epochNow() / 86400000 + 2440587.5;
 const wrap = (v: number) => ((v % 360) + 360) % 360;

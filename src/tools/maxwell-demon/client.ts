@@ -6,7 +6,7 @@
 import { storeToggle } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
-import { $, $$ } from '@lib/ui/dom';
+import { $, $$, setHtml as html, setText as txt } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
@@ -22,14 +22,6 @@ const root = $('#mxd'),
   gas = new Gas(20),
   S = { run: !RM.matches, speed: 1, ledger: true };
 
-const txt = (id: string, s: string) => {
-  const n = $(id);
-  if (n.textContent !== s) n.textContent = s;
-};
-const html = (id: string, s: string) => {
-  const n = $(id);
-  if (n.innerHTML !== s) n.innerHTML = s;
-};
 const fmt = (n: number) => n.toLocaleString('ja-JP');
 
 /* ---------- 再生 ---------- */

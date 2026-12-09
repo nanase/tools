@@ -6,7 +6,7 @@
 import { epochNow } from '@lib/num/clock';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
-import { $ } from '@lib/ui/dom';
+import { $, setText as txt } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
 import { RM } from '@lib/ui/motion';
 import { onThemeChange } from '@lib/ui/theme';
@@ -68,10 +68,6 @@ const fmtMD = (ms: number): string => {
 const fmtHM = (ms: number): string => {
   const d = jst(ms);
   return `${d.getUTCHours()}:${String(d.getUTCMinutes()).padStart(2, '0')}`;
-};
-const txt = (id: string, s: string): void => {
-  const n = $(id);
-  if (n.textContent !== s) n.textContent = s;
 };
 
 /* ---------- 今日の潮 ---------- */

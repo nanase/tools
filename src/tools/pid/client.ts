@@ -2,18 +2,12 @@
 
 import { fmt, plain } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
-import { $ } from '@lib/ui/dom';
+import { $, writeHtml as html, writeText as txt } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { Live } from './live';
 import { DT, type In, TUNE_OS, TUNE_VMAX, tune } from './model';
 import { type Key, PARAMS } from './params';
 
-const html = (id: string, s: string) => {
-  $(id).innerHTML = s;
-};
-const txt = (id: string, s: string) => {
-  $(id).textContent = s;
-};
 /** MathML の量。計算した値（keep）は末尾の 0 を残す */
 const qty = (v: number, u = '', keep = false) =>
   `<mn>${plain(v, 4, keep)}</mn>${u ? `<mspace width="0.17em"/><mi mathvariant="normal">${u}</mi>` : ''}`;

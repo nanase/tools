@@ -10,7 +10,7 @@ import { fft, plan } from '@lib/dsp/fft';
 import { perfNow } from '@lib/num/clock';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
-import { $ } from '@lib/ui/dom';
+import { $, setText as txt } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { onThemeChange } from '@lib/ui/theme';
 import { SmpAudio } from './audio';
@@ -51,10 +51,6 @@ let dirty = true;
 const sigOf = (): Sig => ({ src: S.src, f: S.f });
 const send = (): void =>
   audio.set({ type: 'set', set: { sig: sigOf(), fs: S.fs, aa: S.aa, hear: S.hear, auto: S.auto } });
-const txt = (id: string, s: string) => {
-  const n = $(id);
-  if (n.textContent !== s) n.textContent = s;
-};
 
 /* ---------- 音楽の音源（ワーカーで作る） ---------- */
 let mworker: Worker | null = null;

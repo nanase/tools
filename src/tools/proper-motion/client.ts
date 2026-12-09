@@ -8,7 +8,7 @@ import { fitContext, pixelRatio } from '@lib/gfx/canvas';
 import { perfNow } from '@lib/num/clock';
 import { store, stored } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
-import { $, $$, esc } from '@lib/ui/dom';
+import { $, $$, esc, setText } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
 import { initFullscreen } from '@lib/ui/fullscreen';
 import { cssVars } from '@lib/ui/theme';
@@ -123,9 +123,6 @@ function starName(i: number): string {
   }
   return con ? `${con}の星` : '';
 }
-const setT = (el: HTMLElement, t: string): void => {
-  if (el.textContent !== t) el.textContent = t;
-};
 
 /* ---------- 描く ---------- */
 let W = 0,
@@ -470,9 +467,9 @@ function showTip(i: number, p: [number, number] | null): void {
 }
 
 function syncTexts(): void {
-  setT($('#pm-fov'), `${Math.round(st.look.fov)}°`);
-  setT($('#pm-yv'), fmtRel(st.year));
-  setT($('#pm-ya'), fmtYear(st.year));
+  setText($('#pm-fov'), `${Math.round(st.look.fov)}°`);
+  setText($('#pm-yv'), fmtRel(st.year));
+  setText($('#pm-ya'), fmtYear(st.year));
   if (document.activeElement !== yearIn) yearIn.value = String(Math.round(st.year - NOW));
 }
 

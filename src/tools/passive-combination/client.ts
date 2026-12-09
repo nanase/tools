@@ -6,7 +6,7 @@ import { parse } from '@lib/num/parse';
 import { store, stored } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
-import { $, esc } from '@lib/ui/dom';
+import { $, esc, writeHtml as html, writeText as txt } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { reserveHeight } from '@lib/ui/reserve';
 import { addRow, mark } from '@lib/ui/reset';
@@ -17,13 +17,6 @@ import type { Found } from './search';
 import type { FromWorker, ToWorker } from './worker';
 
 initToolPage();
-
-const html = (id: string, s: string) => {
-  $(id).innerHTML = s;
-};
-const txt = (id: string, s: string) => {
-  $(id).textContent = s;
-};
 
 /* ---------- 入力の状態（種類ごとに持つ）。ブラウザに保存し、開き直したときに戻す ---------- */
 const ST: Record<Ty, TyState> = {

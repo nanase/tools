@@ -7,7 +7,7 @@ import { handheld } from '@lib/audio/pause';
 import { COL, drawOverview, readCols, trigger } from '@lib/gfx/wave-canvas';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
-import { $, $$ } from '@lib/ui/dom';
+import { $, $$, setText as txt } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
@@ -109,10 +109,6 @@ worker.onmessage = (e: MessageEvent<Out>) => {
 };
 
 /* ---------- 文と数値 ---------- */
-const txt = (id: string, s: string) => {
-  const n = $(id);
-  if (n.textContent !== s) n.textContent = s;
-};
 const minusDb = (v: number) => (v > 0 ? `+${v}` : `${v}`.replace('-', '−'));
 function show(): void {
   txt('#k-0', `${minusDb(S.lv)} dB`);

@@ -21,7 +21,7 @@ import { fmt, fmtR, minus, plain, ro } from '@lib/num/format';
 import { forget, store, stored } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
-import { $, $$ } from '@lib/ui/dom';
+import { $, $$, setHtml as html, setText as txt } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { SW } from '@lib/ui/scope';
 import { OrganAudio } from './audio';
@@ -46,15 +46,6 @@ import type { TuneIn, TuneOut } from './tuner';
 import type { Job, Reply } from './worker';
 
 initToolPage();
-
-const txt = (id: string, s: string) => {
-  const el = $(id);
-  if (el.textContent !== s) el.textContent = s;
-};
-const html = (id: string, s: string) => {
-  const el = $(id);
-  if (el.innerHTML !== s) el.innerHTML = s;
-};
 
 /* ---------- 状態 ---------- */
 const choice = <V extends string>(k: string, fn: (v: V) => void) => new Choice<V>($(`#p-${k}`), fn);

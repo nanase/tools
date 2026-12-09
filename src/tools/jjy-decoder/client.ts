@@ -8,7 +8,7 @@ import { epochNow, perfNow } from '@lib/num/clock';
 import { fmt, fmtR, minus, ro } from '@lib/num/format';
 import { addTip, initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
-import { $, $$ } from '@lib/ui/dom';
+import { $, $$, setHtml as html, setText as txt } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { DV, GY, SW } from '@lib/ui/scope';
 import { CNAME, DEFAULTS, meaning, Signal, WIDTH } from '../jjy/code';
@@ -38,14 +38,6 @@ function toast(msg: string): void {
   }, 2600);
 }
 
-const txt = (id: string, s: string) => {
-  const el = $(id);
-  if (el.textContent !== s) el.textContent = s;
-};
-const html = (id: string, h: string) => {
-  const el = $(id);
-  if (el.innerHTML !== h) el.innerHTML = h;
-};
 /**
  * 復号の結果の印（項目名の後ろ）: ok は読めた、ng は読めなかった、
  * pv は仮の値（パリティや 1 分の終わりを確かめる前）、'' はまだ受け取っていない

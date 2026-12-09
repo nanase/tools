@@ -8,7 +8,7 @@ import { fmt, fmtR, minus, parts, ro } from '@lib/num/format';
 import { store, stored, storeToggle } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
-import { $ } from '@lib/ui/dom';
+import { $, writeHtml as html, writeText as txt } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { reserveHeight } from '@lib/ui/reserve';
 import { DV, SH, SW } from '@lib/ui/scope';
@@ -58,12 +58,6 @@ import {
   wrap,
 } from './pz';
 
-const html = (id: string, s: string) => {
-  $(id).innerHTML = s;
-};
-const txt = (id: string, s: string) => {
-  $(id).textContent = s;
-};
 initToolPage();
 
 /* ---------- 知らせ ---------- */

@@ -33,7 +33,7 @@ import { fmt, fmtR, minus, plain } from '@lib/num/format';
 import { forget, store, stored } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
-import { $, $$ } from '@lib/ui/dom';
+import { $, $$, setHtml as html, setText as txt } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { DV } from '@lib/ui/scope';
 import { cssVars } from '@lib/ui/theme';
@@ -69,15 +69,6 @@ import { PRESETS, type Preset } from './presets';
 import { PIECES, type Piece, type PieceData, pieceOf } from './score';
 
 initToolPage();
-
-const txt = (id: string, s: string) => {
-  const el = $(id);
-  if (el.textContent !== s) el.textContent = s;
-};
-const html = (id: string, s: string) => {
-  const el = $(id);
-  if (el.innerHTML !== s) el.innerHTML = s;
-};
 
 /* 表示窓: 10 × 4 div（400 × 160）。波形の振幅 0 は中央、スペクトラムは上端が 0 dBFS で 20 dB/div */
 const W = 10 * DV,

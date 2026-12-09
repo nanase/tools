@@ -10,7 +10,7 @@ import { perfNow } from '@lib/num/clock';
 import { fmtR } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
-import { $, $$, esc } from '@lib/ui/dom';
+import { $, $$, esc, setText as txt } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
 import { ParamGroup } from '@lib/ui/param';
 import { reserveHeight } from '@lib/ui/reserve';
@@ -42,9 +42,6 @@ import { meterTicks, needlePath, Strobe, stripes, zonePath } from './view';
 initToolPage();
 const { a, tick: inTick } = initInput();
 
-const txt = (el: Element, s: string) => {
-  if (el.textContent !== s) el.textContent = s;
-};
 const cls = (el: Element, c: string) => {
   if (el.getAttribute('class') !== c) el.setAttribute('class', c);
 };

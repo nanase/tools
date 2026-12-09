@@ -8,7 +8,7 @@ import { drawLight, type Light } from '@lib/optics/light';
 import { store, stored } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
-import { $, esc } from '@lib/ui/dom';
+import { $, esc, writeHtml as html, setText as txt } from '@lib/ui/dom';
 import { initFullscreen } from '@lib/ui/fullscreen';
 import { ParamGroup } from '@lib/ui/param';
 import type { ParamPatch } from '@lib/ui/param-def';
@@ -38,13 +38,6 @@ import { type LensU, Renderer, type ViewU } from './render';
 import { angRadius, basis, bodyFrame, EYE, intersect, SKY, type V3 } from './scene';
 import { loadSky } from './sky-tex';
 
-const txt = (id: string, s: string) => {
-  const e = $(id);
-  if (e.textContent !== s) e.textContent = s;
-};
-const html = (id: string, s: string) => {
-  $(id).innerHTML = s;
-};
 /** 計算結果の値（末尾の 0 を残す）と単位 */
 const rv = (s: string, u: string) => `${s}<span class="u">${u}</span>`;
 const mm = (v: number) => rv(sig(v, 3, true), 'mm');

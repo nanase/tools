@@ -13,7 +13,7 @@ import { epochNow } from '@lib/num/clock';
 import { store, stored } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
-import { $, esc } from '@lib/ui/dom';
+import { $, esc, setText } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { onThemeChange } from '@lib/ui/theme';
 import { analyze, chordsOf } from './analyze';
@@ -188,8 +188,7 @@ function barOf(e: Entry): number {
 function posText(k: number): void {
   const e = entries[k],
     t = e ? `${barOf(e)} 小節 · ${roman(e.ch, e.key)}` : '–';
-  const el = $('#cp-pos');
-  if (el.textContent !== t) el.textContent = t;
+  setText('#cp-pos', t);
 }
 async function play(): Promise<void> {
   if (isPlaying()) return pause();

@@ -17,7 +17,7 @@ import { perfNow } from '@lib/num/clock';
 import { store, stored } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
-import { $, $$, esc } from '@lib/ui/dom';
+import { $, $$, esc, setText as txt } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
 import { ParamGroup } from '@lib/ui/param';
 import { reserveHeight } from '@lib/ui/reserve';
@@ -31,10 +31,6 @@ import type { SimIn } from './worker';
 
 initToolPage();
 
-const txt = (id: string, s: string) => {
-  const el = $(id);
-  if (el.textContent !== s) el.textContent = s;
-};
 const ms = (t: number, d = 1) => `${(t * 1000).toFixed(d)} ms`;
 
 /* 段階が変わるたびに説明の行数が変わり、下の枠が動く。いちばん長い説明の高さを取っておく。

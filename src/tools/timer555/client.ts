@@ -2,7 +2,7 @@
 import { fmt, fmtR, mqty, ro } from '@lib/num/format';
 import { store, stored } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
-import { $, $$ } from '@lib/ui/dom';
+import { $, $$, setHtml as html, setText } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
@@ -15,10 +15,6 @@ import { drawCircuit, SHAPE_KEYS } from './schematic';
 import { Sim } from './sim';
 
 initToolPage();
-const html = (id: string, s: string) => {
-  const n = $(id);
-  if (n.innerHTML !== s) n.innerHTML = s;
-};
 const MDOT = '<mo>&#x22C5;</mo>';
 const ONLY = 'この回路では使いません';
 const CORE: Key[] = ['r1', 'r2', 'c1'];
@@ -58,10 +54,7 @@ function redraw(): void {
 }
 let pot: ReturnType<typeof drawCircuit>['pot'] | null = null;
 function labels(): void {
-  const t = (id: string, s: string) => {
-    const e = sch.querySelector(`#${id}`);
-    if (e && e.textContent !== s) e.textContent = s;
-  };
+  const t = (id: string, s: string) => setText(sch.querySelector(`#${id}`), s);
   t('s-vcc', fmt(v.vcc, 'V', 3));
   t('s-r1', fmt(v.r1, 'Ω', 3));
   t('s-r2', fmt(v.r2, 'Ω', 3));
@@ -103,10 +96,7 @@ function buildMetrics(): void {
   }
   html('#t5-m', h);
 }
-const put = (id: string, s: string) => {
-  const e = document.getElementById(id);
-  if (e && e.innerHTML !== s) e.innerHTML = s;
-};
+const put = (id: string, s: string) => html(document.getElementById(id), s);
 const meas = (id: string, x: number | undefined, u: string) =>
   put(`m-${id}`, x == null ? '波形から —' : `波形から ${fmtR(x, u)}`);
 const pct = (x: number) => `${(x * 100).toFixed(2)}<span class="u">%</span>`;

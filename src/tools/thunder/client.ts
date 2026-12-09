@@ -11,7 +11,7 @@ import { pickAct } from '@lib/audio/gesture';
 import { handheld } from '@lib/audio/pause';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
-import { $ } from '@lib/ui/dom';
+import { $, setHtml as html, setText as txt } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { onThemeChange } from '@lib/ui/theme';
 import { ThunderAudio } from './audio';
@@ -51,14 +51,6 @@ const KEY_STEP = 0.5;
 const C = soundSpeed(AIR0.t);
 const DASH = '—';
 
-const txt = (id: string, s: string) => {
-  const el = $(id);
-  if (el.textContent !== s) el.textContent = s;
-};
-const html = (id: string, s: string) => {
-  const el = $(id);
-  if (el.innerHTML !== s) el.innerHTML = s;
-};
 const unit = (v: string, u: string) => `${v}<span class="u">${u}</span>`;
 
 /* ---------- 入力 ---------- */

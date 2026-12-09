@@ -4,8 +4,8 @@
 
 import { perfNow } from '@lib/num/clock';
 import { Choice } from '@lib/ui/choice';
-import { $ } from '@lib/ui/dom';
-import { el, lutOf, maxAbs, paint, rgb, svgPt, trace, txt } from './fig';
+import { $, setText as txt } from '@lib/ui/dom';
+import { el, lutOf, maxAbs, paint, rgb, svgPt, trace } from './fig';
 import {
   centered,
   cutSmall,

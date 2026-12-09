@@ -9,7 +9,7 @@ import { autoPause } from '@lib/audio/pause';
 import { store, stored } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
-import { $, $$ } from '@lib/ui/dom';
+import { $, $$, setText as txt } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { onThemeChange } from '@lib/ui/theme';
 import { SpatialAudio } from './audio';
@@ -71,11 +71,6 @@ let place: Place = buildPlace(kindOf(S.kind), S.space);
 const audio = new SpatialAudio(),
   cv = $<HTMLCanvasElement>('#sa-cv'),
   view = new SceneView(cv);
-
-const txt = (id: string, s: string) => {
-  const n = $(id);
-  if (n.textContent !== s) n.textContent = s;
-};
 
 /* ---------- 空間の値 ---------- */
 /** 画面の値（%）と空間の値（割合）の対応 */

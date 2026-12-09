@@ -12,7 +12,7 @@ import { FLAT, K1, type QTab, qualityScale, ZIGZAG, ZZ_OF } from '@lib/imgfmt/jp
 import { minus, plain, ro } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
-import { $, $$ } from '@lib/ui/dom';
+import { $, $$, writeHtml as html, writeText as txt } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { nice } from '@lib/ui/scope';
 import { type BlockInfo, blockInfo, compBlock } from './block';
@@ -21,12 +21,6 @@ import { HUFFS, MAX_SIDE, QUALITY, SUBS } from './params';
 import { substHtml } from './theory';
 import { type Job, type Reply, type Result, run } from './worker';
 
-const html = (id: string, s: string) => {
-  $(id).innerHTML = s;
-};
-const txt = (id: string, s: string) => {
-  $(id).textContent = s;
-};
 const ctx2d = (c: HTMLCanvasElement): CanvasRenderingContext2D => {
   const x = c.getContext('2d', { willReadFrequently: true });
   if (!x) throw new Error('canvas を使えません');

@@ -24,7 +24,7 @@ import {
   valAt,
 } from '@lib/plot/axis';
 import { Choice } from '@lib/ui/choice';
-import { $ } from '@lib/ui/dom';
+import { $, setHtml as html, setText as txt } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
 import { ParamGroup } from '@lib/ui/param';
 import { cssVars } from '@lib/ui/theme';
@@ -33,14 +33,6 @@ import { AVG, type Avg, type Key, PARAMS } from './params';
 initToolPage();
 const { a, tick: inTick } = initInput();
 
-const txt = (id: string, s: string) => {
-  const el = $(id);
-  if (el.textContent !== s) el.textContent = s;
-};
-const html = (id: string, s: string) => {
-  const el = $(id);
-  if (el.innerHTML !== s) el.innerHTML = s;
-};
 const dbT = (v: number, d = 1) => (v < -150 ? '−∞' : minus(v.toFixed(d)));
 
 /* 表示窓: 400 × 240。スペクトラムは 801 点、スペクトログラムは 600 列 × 240 行 */

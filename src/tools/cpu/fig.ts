@@ -5,6 +5,7 @@
  * 図はビルド時に両方を HTML に出し（figSvg）、見えている方をブラウザで動かす（bindFig）
  */
 import { perfNow } from '@lib/num/clock';
+import { $, setText } from '@lib/ui/dom';
 import { b4, chip, dec, type Port } from './model';
 
 export type Kind = 'wide' | 'narrow';
@@ -377,9 +378,6 @@ export function bindFig(svg: SVGSVGElement): Fig {
     tgd: svg.querySelector('.cp-tgd') as SVGTextElement,
     busl: svg.querySelector('.cp-busl') as SVGPathElement,
   };
-  const setText = (t: Element, s: string) => {
-    if (t.textContent !== s) t.textContent = s;
-  };
   /** 値の札の通り道（ブロック → バス → ブロック） */
   function path(src: Port, dst: Port): Pt[] {
     const a = stubPts(L, SRC_STUB[src] ?? '', true),
@@ -421,7 +419,7 @@ export function bindFig(svg: SVGSVGElement): Fig {
       const on = (v.inp >> (3 - i)) & 1;
       g.classList.toggle('on', !!on);
       g.setAttribute('aria-checked', String(!!on));
-      setText(g.querySelector('.cp-swv') as Element, String(on));
+      setText($('.cp-swv', g), String(on));
     });
     const now = perfNow();
     el.rows.forEach((r, i) => {

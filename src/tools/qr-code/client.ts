@@ -8,7 +8,7 @@ import { random } from '@lib/num/rng';
 import { forget, store, stored } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
-import { $, $$, esc } from '@lib/ui/dom';
+import { $, $$, esc, setHtml as html, setText as txt } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { addRow, mark } from '@lib/ui/reset';
 import { type Decoded, decode } from './decode';
@@ -19,15 +19,6 @@ import { ECCS, type Ecc, ROLE_NAME, Role } from './spec';
 import { inspect, inspectSoil, vis } from './view';
 
 initToolPage();
-
-const txt = (id: string, s: string) => {
-  const el = $(id);
-  if (el.textContent !== s) el.textContent = s;
-};
-const html = (id: string, s: string) => {
-  const el = $(id);
-  if (el.innerHTML !== s) el.innerHTML = s;
-};
 
 /* ---------- 入力 ---------- */
 /** 入力の部品が保存した値を戻すときの呼び出しは、すべて作り終えてから 1 回にまとめる */
