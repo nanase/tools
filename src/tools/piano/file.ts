@@ -3,6 +3,7 @@
  * 音・長さ・ベロシティはそのまま使い、CC 64 があればペダルの記録にする。右手と左手は C4 で分ける
  */
 import { type FilePart, fold, meterOf } from '@lib/music/midi-file';
+import { fileBar } from '@lib/music/piece';
 import { CC, type Smf } from '@lib/music/smf';
 import type { Piece, PieceData, ScoreNote } from './score';
 
@@ -51,7 +52,7 @@ export function fileSong(
     by: '',
     bpm: smf.bpm,
     tempo: '',
-    bar: smf.starts.length > 1 ? smf.starts[1] - smf.starts[0] : 4,
+    bar: fileBar(smf),
     pickup: 0,
     lv: 1,
     tempoMap: [],

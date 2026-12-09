@@ -3,6 +3,7 @@
  * パートごとに選んだ鍵盤（第 1 手鍵盤・第 2 手鍵盤・ペダル）へ入れる。ベロシティは使わない
  */
 import { type FilePart, fold, meterOf } from '@lib/music/midi-file';
+import { fileBar } from '@lib/music/piece';
 import type { Smf } from '@lib/music/smf';
 import type { Div, Piece, PieceData, ScoreNote } from './score';
 import { divOf } from './stops';
@@ -60,7 +61,7 @@ export function fileSong(
     by: '',
     bpm: smf.bpm,
     tempo: '',
-    bar: smf.starts.length > 1 ? smf.starts[1] - smf.starts[0] : 4,
+    bar: fileBar(smf),
     pickup: 0,
     hands: ['I', 'II', 'P'],
     stops: [],

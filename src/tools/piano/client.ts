@@ -31,8 +31,10 @@ import { spectra } from '@lib/dsp/fft';
 import { autoPause } from '@lib/music/auto-pause';
 import { barStarts } from '@lib/music/bars';
 import { logMap, MidiBox, pedalOn, type Touch, touchOf } from '@lib/music/midi';
-import { MidiFileBox, NO_PART } from '@lib/music/midi-file-box';
+import { NO_PART } from '@lib/music/midi-file-box';
 import { noteName } from '@lib/music/note';
+import { PieceCache } from '@lib/music/piece';
+import { PiecePlayer } from '@lib/music/piece-player';
 import { PlayClock } from '@lib/music/play-clock';
 import { movePlayStore, outVol, type PlayKey, TEMPO } from '@lib/music/play-params';
 import { evenLine, type Line, Transport, tableLine } from '@lib/music/transport';
@@ -53,17 +55,7 @@ import { KbCanvas, pedalSpans, type RollNote, type RollView, rollWindow } from '
 import { type KbView, Keys } from './keys';
 import { DIST, THICK, UNI, VEL, VOL0 } from './params';
 import { BH, boardPlot, fAtX, forcePlot, OH, specPlot, wavePlot, Y1_TOP, Y2_TOP } from './plot';
-import {
-  eventsFrom,
-  PIECES,
-  type Piece,
-  type PieceData,
-  type PlayEv,
-  pieceOf,
-  playEvents,
-  TempoMap,
-  tempoOf,
-} from './score';
+import { eventsFrom, type Piece, type PieceData, type PlayEv, pieceOf, playEvents, TempoMap, tempoOf } from './score';
 import { type SgKind, StrGraph } from './strgraph';
 import type { Job, Reply } from './worker';
 import { renderStrike } from './worker';
@@ -132,46 +124,24 @@ const sl = choice<string>('sl', (v) => {
 const span = choice<string>('span', () => drawOut());
 const fmax = choice<string>('fmax', () => drawOut());
 const ov = choice<'yt' | 'sp' | 'hm'>('ov', () => showOut());
-/* 曲（ドロップダウン）。選んだ曲は保存する */
+/* 曲（ドロップダウン）。選んだ曲は保存する。手持ちの MIDI ファイル: 曲の一覧の「MIDI ファイルを開く…」と、パートの一覧（複数を選べる） */
 const piece = $<HTMLSelectElement>('#piece');
-{
-  const v = storedOneOf(
-    'c:p-piece',
-    PIECES.map((p) => p.v),
-  );
-  if (v !== undefined) piece.value = v;
-}
-/* 手持ちの MIDI ファイル: 曲の一覧の「MIDI ファイルを開く…」と、パートの一覧（複数を選べる） */
-const fileBox = new MidiFileBox(piece, {
+const player = new PiecePlayer({
+  select: piece,
+  pieceOf,
   pick: 'many',
   inst: 'ピアノ',
   range: () => [FILE_LO, FILE_HI],
   defaults: (ps) => new Map(ps.filter((p) => !p.drum).map((p) => [p.id, true])),
-  changed: () => pieceChanged(),
+  fileSong: (smf, ps, box) => fileSong(smf, ps, box.shift, box.name),
+  changed: () => {
+    noteCache.dropFile();
+    if (PL) stopPiece();
+    void showLine();
+  },
   say: (s) => sndMsg(s),
-});
-/** ファイルの曲（パートを選び直すたびに作り直す） */
-let fileCur: ReturnType<typeof fileSong> | null = null;
-/** 選んでいる曲。ファイルの曲でパートを 1 つも選んでいなければ null */
-function curPiece(): Piece | null {
-  if (!fileBox.active()) return pieceOf(piece.value);
-  const ps = fileBox.selected();
-  if (!ps.length || !fileBox.smf) return null;
-  fileCur ??= fileSong(fileBox.smf, ps, fileBox.shift, fileBox.name);
-  return fileCur.piece;
-}
-function pieceChanged(): void {
-  fileCur = null;
-  noteCache.delete('file');
-  if (PL) stopPiece();
-  void showLine();
-}
-piece.addEventListener('change', (e) => {
-  store('c:p-piece', piece.value);
-  /* 選んだ曲を頭から弾く（MIDI ファイルを読み込んだときなど、利用者が選んだのでなければ弾かない）。音は押した操作の中で動かす */
-  if (e.isTrusted) void audio.ready();
-  pieceChanged();
-  if (e.isTrusted) transport.playNew();
+  ready: () => audio.ready(),
+  playNew: () => transport.playNew(),
 });
 
 /** 数値の入力（保存する） */
@@ -850,22 +820,9 @@ interface Play {
   pedalAt: number;
 }
 let PL: Play | null = null;
-const noteCache = new Map<string, PieceData>();
+const noteCache = new PieceCache<Piece, PieceData>((pc) => pc.load());
 const spbOf = (pc: Piece) => 60 / (pc.bpm * (V.tempo / 100));
 const endOf = (d: PieceData) => Math.max(...d.notes.map((x) => x.t + x.d));
-/** 曲を読み込む（読み込んだ曲は覚えておく。読めなければ null） */
-async function loadPiece(pc: Piece): Promise<PieceData | null> {
-  let data = noteCache.get(pc.v);
-  if (!data) {
-    try {
-      data = await pc.load();
-    } catch {
-      return null;
-    }
-    noteCache.set(pc.v, data);
-  }
-  return data;
-}
 /** 曲の小節（拍子の変わる曲は、拍子の変化に従う） */
 const lineOf = (pc: Piece, d: PieceData): Line => {
   const tm = new TempoMap(tempoOf(pc, d)),
@@ -877,10 +834,10 @@ const lineOf = (pc: Piece, d: PieceData): Line => {
 };
 /** 選んだ曲を読み込んで、演奏の位置の欄に小節を描く */
 async function showLine(): Promise<void> {
-  const pc = curPiece();
+  const pc = player.current();
   transport.setLine(null);
   if (!pc) return;
-  const d = await loadPiece(pc);
+  const d = await noteCache.get(pc);
   if (piece.value !== pc.v) return;
   if (d) transport.setLine(lineOf(pc, d));
   else sndMsg('曲を読み込めませんでした');
@@ -895,13 +852,13 @@ async function startPiece(b0: number): Promise<void> {
     sndMsg(NO_SOUND);
     return;
   }
-  const pc = curPiece();
+  const pc = player.current();
   if (!pc) {
     sndMsg(NO_PART);
     return;
   }
   sndMsg('');
-  const data = await loadPiece(pc);
+  const data = await noteCache.get(pc);
   if (!data) {
     sndMsg('曲を読み込めませんでした');
     return;
@@ -1039,8 +996,8 @@ let rollCache: {
 } | null = null;
 /** 楽譜の図の中身（曲を読み込んでいなければ null）。演奏中は今の音の時刻から、止まっていれば次に弾き始める拍から */
 function rollNow(): RollView | null {
-  const pc = curPiece(),
-    data = pc ? noteCache.get(pc.v) : undefined;
+  const pc = player.current(),
+    data = pc ? noteCache.peek(pc) : undefined;
   if (!pc || !data) return null;
   if (rollCache?.data !== data || rollCache.ped !== ped.value) {
     const notes = data.notes.map((x) => ({ n: x.n, t: x.t, d: x.d })).sort((a, b) => a.t - b.t),

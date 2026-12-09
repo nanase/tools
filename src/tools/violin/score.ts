@@ -3,6 +3,7 @@
  * 音符のデータは scores/ にあり、曲を選んだときに主スレッドが読み込んで（scores/load.ts）、計算用の Worker へ渡す。
  * バッハの曲の原典には強弱の記号がないので、強弱とテンポはこのツールで決めた目安（よくある演奏から選んだ仮定）
  */
+import { type PieceHead, pieceFinder } from '@lib/music/piece';
 import { type PolyOpt, type PolyPerf, performPoly, planFromMarks } from './perform';
 import type { ScoreNote } from './scores/types';
 
@@ -13,11 +14,7 @@ export interface PieceData {
   bars: number[];
 }
 
-export interface Piece {
-  v: string;
-  name: string;
-  /** 作曲者と曲集 */
-  by: string;
+export interface Piece extends PieceHead {
   /** 標準のテンポ（4 分音符 / 分）と、出典の枠に出す表記 */
   qpm: number;
   tempo: string;
@@ -200,7 +197,7 @@ export const PIECES: readonly Piece[] = [
   },
 ];
 
-export const pieceOf = (v: string): Piece => PIECES.find((p) => p.v === v) ?? PIECES[0];
+export const pieceOf = pieceFinder(PIECES);
 
 /** 区切られた値の表 [拍, 値] から、拍 b の値（最初の区切りより前は v0） */
 const stepAt = (v0: number, map: readonly (readonly [number, number])[] | undefined, b: number): number => {

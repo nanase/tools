@@ -2,6 +2,7 @@
  * 演奏する曲（著作権の切れた曲の電子楽譜から変換したもの）と、曲ごとのレジストレーション（DOM に依存しない）。
  * 音符のデータは scores/ にあり、曲を選んだときに読み込む。譜表 h は 0 = 右手、1 = 左手、2 = ペダル
  */
+import { type LoadPiece, pieceFinder } from '@lib/music/piece';
 import type { ScoreNote } from './scores/types';
 
 export type { ScoreNote };
@@ -29,17 +30,8 @@ export interface PieceData {
   reg?: readonly (readonly [number, number])[];
 }
 
-export interface Piece {
-  v: string;
-  name: string;
-  by: string;
-  /** 1 分あたりの 4 分音符の数（標準のテンポ） */
-  bpm: number;
-  /** 速さの表記（出典の枠に出す） */
-  tempo: string;
-  /** 1 小節の拍（4 分音符）の数・弱起の拍 */
-  bar: number;
-  pickup: number;
+/** 拍は 4 分音符。bpm は 1 分あたりの 4 分音符の数、bar は 1 小節の拍の数、pickup は弱起の拍 */
+export interface Piece extends LoadPiece<PieceData> {
   /** 譜表ごとに弾く鍵盤（右手・左手・ペダル） */
   hands: readonly [Div, Div, Div];
   /** 使うストップ（ストップの id）とカプラー（演奏の始めのレジストレーション） */
@@ -49,7 +41,6 @@ export interface Piece {
   regs?: Readonly<Record<number, Registration>>;
   /** テンポの変化 [拍, 標準のテンポに対する比]（曲のデータの TEMPO より先に使う。空ならデータのもの） */
   tempoMap: readonly (readonly [number, number])[];
-  load: () => Promise<PieceData>;
 }
 
 /** オルガノ・プレノ: 第 1 手鍵盤のプリンシパルの合唱（16' から ミクスチュアまで）と、ペダルの 16'・8'・4' とポザウネ */
@@ -513,7 +504,7 @@ export const PIECES: readonly Piece[] = [
     load: () => import('./scores/bwv542').then((m) => ({ notes: m.notes(), tempo: m.TEMPO })),
   },
 ];
-export const pieceOf = (v: string): Piece => PIECES.find((p) => p.v === v) ?? PIECES[0];
+export const pieceOf = pieceFinder(PIECES);
 
 /** 拍子の変化の列で、拍 b の小節の番号（1 から。弱起は 0）。meter は [拍, 1 小節の拍の数] */
 export function barOf(meter: readonly (readonly [number, number])[], pickup: number, b: number): number {

@@ -36,8 +36,10 @@ import { acoustics, ROOM_OFF_NOTE, reverbSpec, roomOf } from '@lib/audio/reverb'
 import { spectra } from '@lib/dsp/fft';
 import { autoPause } from '@lib/music/auto-pause';
 import { logMap, MidiBox, touchOf } from '@lib/music/midi';
-import { MidiFileBox, NO_PART } from '@lib/music/midi-file-box';
+import { NO_PART } from '@lib/music/midi-file-box';
 import { noteHz, noteName } from '@lib/music/note';
+import { fileBar } from '@lib/music/piece';
+import { PiecePlayer } from '@lib/music/piece-player';
 import { PlayClock } from '@lib/music/play-clock';
 import { movePlayStore, outVol, type PlayKey, TEMPO } from '@lib/music/play-params';
 import { TempoMap } from '@lib/music/tempo';
@@ -92,7 +94,7 @@ import {
   VOLUME,
 } from './params';
 import { BH, bodyPlot, fAtX, Y1_TOP, Y2_TOP } from './plot';
-import { accents, dynamics, finger, PIECES, type Piece, type PieceData, parts, pieceOf } from './score';
+import { accents, dynamics, finger, type Piece, type PieceData, parts, pieceOf } from './score';
 import type { Job, Reply } from './worker';
 import { renderPluck } from './worker';
 
@@ -179,70 +181,46 @@ const sl = choice<string>('sl', (v) => {
   neck.setSlow(Number(v));
   neckBar();
 });
-/* 曲（ドロップダウン）。選んだ曲は保存する */
+/* 曲（ドロップダウン）。選んだ曲は保存する。手持ちの MIDI ファイル: 曲の一覧の「MIDI ファイルを開く…」と、パートの一覧（複数を選べる）。
+ * 音域は調弦とフレットの数で決まる。ファイルの曲は今の調弦で弾くので、調弦かフレットの数が変わったら作り直す */
 const piece = $<HTMLSelectElement>('#piece');
-{
-  const v = storedOneOf(
-    'c:p-piece',
-    PIECES.map((p) => p.v),
-  );
-  if (v !== undefined) piece.value = v;
-}
-/* 手持ちの MIDI ファイル: 曲の一覧の「MIDI ファイルを開く…」と、パートの一覧（複数を選べる）。音域は調弦とフレットの数で決まる */
-const fileBox = new MidiFileBox(piece, {
+const player = new PiecePlayer({
+  select: piece,
+  pieceOf,
   pick: 'many',
   inst: 'ギター',
   range: () => fileRange(tuningOf(tun.value).notes, G.frets),
   defaults: (ps) => new Map(ps.filter((p) => !p.drum).map((p) => [p.id, true])),
-  changed: () => pieceChanged(),
-  say: (s) => sndMsg(s),
-});
-/** ファイルの曲と、それを作ったときの調弦とフレットの数（変わったら作り直す） */
-let fileCur: { piece: Piece; key: string } | null = null;
-/** 選んでいる曲。ファイルの曲は今の調弦で弾く。パートを 1 つも選んでいなければ null */
-function curPiece(): Piece | null {
-  const smf = fileBox.smf;
-  if (!fileBox.active() || !smf) return pieceOf(piece.value);
-  const ps = fileBox.selected();
-  if (!ps.length) return null;
-  const tuning = tun.value,
-    open = tuningOf(tuning).notes,
-    frets = G.frets,
-    key = `${tuning}|${frets}`;
-  if (fileCur?.key !== key) {
-    const [lo, hi] = fileRange(open, frets),
-      notes = fileNotes(ps, fileBox.shift, lo, hi),
-      bar = smf.starts.length > 1 ? smf.starts[1] - smf.starts[0] : 4;
-    fileCur = {
-      key,
+  key: () => `${tun.value}|${G.frets}`,
+  fileSong: (smf, ps, box) => {
+    const tuning = tun.value,
+      open = tuningOf(tuning).notes,
+      frets = G.frets,
+      [lo, hi] = fileRange(open, frets),
+      notes = fileNotes(ps, box.shift, lo, hi);
+    return {
       piece: {
         v: 'file',
-        name: fileBox.name,
+        name: box.name,
         by: '',
         tuning,
         bpm: smf.bpm,
         beat: '4 分音符',
-        bar,
+        bar: fileBar(smf),
         pickup: 0,
         notes,
         load: async () => ({ notes: finger(notes, open, frets), tempo: smf.tempo }),
       },
     };
-  }
-  return fileCur.piece;
-}
-function pieceChanged(): void {
-  fileCur = null;
-  for (const k of fingerCache.keys()) if (k.startsWith('file|')) fingerCache.delete(k);
-  if (P) stopPiece();
-  void showLine();
-}
-piece.addEventListener('change', (e) => {
-  store('c:p-piece', piece.value);
-  /* 選んだ曲を頭から弾く（MIDI ファイルを読み込んだときなど、利用者が選んだのでなければ弾かない）。音は押した操作の中で動かす */
-  if (e.isTrusted) void audio.ready();
-  pieceChanged();
-  if (e.isTrusted) transport.playNew();
+  },
+  changed: () => {
+    for (const k of fingerCache.keys()) if (k.startsWith('file|')) fingerCache.delete(k);
+    if (P) stopPiece();
+    void showLine();
+  },
+  say: (s) => sndMsg(s),
+  ready: () => audio.ready(),
+  playNew: () => transport.playNew(),
 });
 const span = choice<string>('span', () => drawOut());
 const fmax = choice<string>('fmax', () => drawOut());
@@ -416,7 +394,7 @@ function rebuild(): void {
   bodyView();
   renderOut();
   /* 調弦とフレットの数でギターの音域が変わるので、MIDI ファイルのパートの図と移す幅を求め直す */
-  fileBox.redraw();
+  player.fileBox.redraw();
 }
 
 /* ---------- 入力 ---------- */
@@ -1314,7 +1292,7 @@ const lineOf = (pc: Piece, d: PieceData): Line => {
 };
 /** 選んだ曲を読み込んで、演奏の位置の欄に小節を描く */
 async function showLine(): Promise<void> {
-  const pc = curPiece();
+  const pc = player.current();
   transport.setLine(null);
   if (!pc) return;
   let pl: PieceData;
@@ -1336,7 +1314,7 @@ async function startPiece(from: number): Promise<void> {
     sndMsg(NO_SOUND);
     return;
   }
-  const pc = curPiece();
+  const pc = player.current();
   if (!pc) {
     sndMsg(NO_PART);
     return;

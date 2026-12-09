@@ -2,6 +2,7 @@
  * 演奏する曲（著作権の切れた曲を、このツールのためにギターへ編曲したもの）と、運指（弦とフレット）の自動割り当て。
  * 音の高さは実際に鳴る高さ（ギターの楽譜は 1 オクターブ上に書くが、ここでは使わない）。DOM に依存しない
  */
+import { type BeatPiece, pieceFinder } from '@lib/music/piece';
 
 /** 音符: 開始と長さ（拍）、音の高さ（MIDI のノート番号） */
 export interface Note {
@@ -10,20 +11,11 @@ export interface Note {
   n: number;
 }
 
-export interface Piece {
-  v: string;
-  name: string;
-  /** 作曲者・出典 */
-  by: string;
+export interface Piece extends BeatPiece {
   /** 調弦（lib/acoustics/guitar/strings.ts の Tuning.v） */
   tuning: string;
-  /** 1 分あたりの拍の数（拍は beat の音符） */
-  bpm: number;
+  /** 拍の音符（bpm は 1 分あたりのその音符の数、bar は 1 小節のその音符の数） */
   beat: string;
-  /** 1 小節の拍の数 */
-  bar: number;
-  /** 最初の小節の前の拍（弱起） */
-  pickup: number;
   notes: Note[];
   /** 音符と運指を別のファイルから読む曲（notes は空）。長い曲を、選んだときだけ読み込む */
   load?: () => Promise<PieceData>;
@@ -202,7 +194,7 @@ export const PIECES: readonly Piece[] = [
     notes: green(),
   },
 ];
-export const pieceOf = (v: string): Piece => PIECES.find((p) => p.v === v) ?? PIECES[0];
+export const pieceOf = pieceFinder(PIECES);
 
 /* ---------- 運指 ---------- */
 /** 割り当てた音: 弦（0 = 1 弦）とフレット */
