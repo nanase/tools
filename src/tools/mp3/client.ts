@@ -12,6 +12,7 @@ import { Choice } from '@lib/ui/choice';
 import { asleep } from '@lib/ui/device';
 import { $, $$, setText as txt } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
+import { HowPlayer } from '@lib/ui/how-player';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
 import { onThemeChange } from '@lib/ui/theme';
@@ -96,7 +97,7 @@ function pump(): void {
   if (job || !orig) return;
   const n = orig[0].length,
     wants: [number, number][] = [[S.kbps, S.lp]];
-  if (St.seen) wants.push([S.kbps, S.lp ? 0 : cutNow()]);
+  if (how.seen) wants.push([S.kbps, S.lp ? 0 : cutNow()]);
   const want = wants.find(([k, l]) => !cache.has(keyOf(k, l)));
   if (!want) return;
   const [kbps, lp] = want;
@@ -465,15 +466,20 @@ document.addEventListener('visibilitychange', () => {
 });
 
 /* ---------- MP3 のしくみ ---------- */
-/** 1 工程の動く時間と止めて見せる時間 [s] */
-const DURA = 3.4,
-  HOLD = 1.8;
-const St = { i: 0, t: RM.matches ? DURA : 0, run: !RM.matches, seen: false };
 const cvH = $<HTMLCanvasElement>('#how-cv'),
-  cards = $$<HTMLButtonElement>('#how-steps .how-c'),
-  thumbs = cards.map((b) => $<HTMLCanvasElement>('canvas', b)),
-  hpp = $<HTMLButtonElement>('#how-pp'),
-  trk = $('#how-trk');
+  how = new HowPlayer({
+    names: STEPS.map((s) => s[0]),
+    /* 1 工程の動く時間と止めて見せる時間 [s] */
+    dura: 3.4,
+    hold: 1.8,
+    watch: cvH,
+    threshold: 0.3,
+    onSeen() {
+      storyDirty = true;
+      pump();
+    },
+  }),
+  thumbs = how.cards.map((b) => $<HTMLCanvasElement>('canvas', b));
 
 function pairNow(): LpPair | null {
   const cut = cutNow(),
@@ -492,83 +498,22 @@ function storyData(): StoryData | null {
     cut: cutNow(),
   };
 }
-function syncStep(): void {
-  cards.forEach((b, i) => {
-    const on = i === St.i;
-    b.setAttribute('aria-pressed', String(on));
-    if (on) {
-      const w = b.parentElement;
-      if (w) w.scrollLeft = b.offsetLeft - w.offsetLeft - (w.clientWidth - b.offsetWidth) / 2;
-    }
-  });
-  txt('#how-name', STEPS[St.i][0]);
-  hpp.classList.toggle('on', St.run);
-  const t = St.run ? '一時停止' : '再生';
-  hpp.setAttribute('aria-label', t);
-  hpp.title = t;
-}
-function goStep(i: number, t = St.run ? 0 : DURA): void {
-  St.i = (i + STEPS.length) % STEPS.length;
-  St.t = t;
-  syncStep();
-}
-$('#how-steps').addEventListener('click', (e) => {
-  const b = (e.target as Element).closest<HTMLElement>('#how-steps .how-c');
-  if (b) goStep(Number(b.dataset.i));
-});
-$('#how-prev').addEventListener('click', () => goStep(St.i - 1));
-hpp.addEventListener('click', () => {
-  St.run = !St.run;
-  syncStep();
-});
 $('#to-mask').addEventListener('click', () => {
   const f = $('#hd-how');
   if (f.getAttribute('aria-expanded') === 'false') f.click();
-  goStep(2);
+  how.go(2);
   $('.a-how').scrollIntoView({ block: 'start', behavior: RM.matches ? 'auto' : 'smooth' });
 });
-const trkAt = (e: PointerEvent) => {
-  const r = trk.getBoundingClientRect(),
-    v = Math.max(0, Math.min(0.9999, (e.clientX - r.left) / r.width)) * STEPS.length,
-    i = Math.floor(v);
-  goStep(i, (v - i) * DURA);
-};
-trk.addEventListener('pointerdown', (e) => {
-  trk.setPointerCapture(e.pointerId);
-  trkAt(e);
-});
-trk.addEventListener('pointermove', (e) => {
-  if (trk.hasPointerCapture(e.pointerId)) trkAt(e);
-});
-trk.addEventListener('keydown', (e) => {
-  const d = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0;
-  if (!d) return;
-  goStep(St.i + d);
-  e.preventDefault();
-});
-/* 枠を閉じたときと画面の外にあるときは止める */
-new IntersectionObserver(
-  ([e]) => {
-    St.seen = e.isIntersecting;
-    storyDirty = true;
-    pump();
-  },
-  { threshold: 0.3 },
-).observe(cvH);
 let lastI = -1;
 function drawHow(dt: number): void {
   /* 結果が変わったら、画面の外でも描いておく（スクロールしたときに空にならないように） */
-  if (!St.seen && !storyDirty) return;
-  if (St.seen && St.run) {
-    St.t += dt;
-    if (St.t >= DURA + HOLD) goStep(St.i + 1);
-  }
-  const u = Math.min(1, St.t / DURA),
-    d = storyData();
-  drawStory(cvH, St.i, u, d);
-  if (storyDirty || lastI !== St.i) {
-    txt('#how-cap', caption(St.i, d));
-    lastI = St.i;
+  if (!how.seen && !storyDirty) return;
+  how.advance(dt);
+  const d = storyData();
+  drawStory(cvH, how.i, how.u, d);
+  if (storyDirty || lastI !== how.i) {
+    txt('#how-cap', caption(how.i, d));
+    lastI = how.i;
   }
   if (storyDirty) {
     storyDirty = false;
@@ -576,10 +521,7 @@ function drawHow(dt: number): void {
       drawStory(c, i, 1, d, true);
     });
   }
-  const p = ((St.i + u) / STEPS.length) * 100;
-  $('#how-fill').style.width = `${p}%`;
-  $('#how-th').style.left = `${p}%`;
-  trk.setAttribute('aria-valuenow', String(St.i + 1));
+  how.paintBar();
 }
 
 /* ---------- 毎フレーム ---------- */
@@ -614,7 +556,7 @@ function loop(dt: number): void {
 }
 readCols(root);
 tab.dataset.src = S.kind;
-syncStep();
+how.sync();
 ready = true;
 queueMicrotask(() => {
   setSource();
