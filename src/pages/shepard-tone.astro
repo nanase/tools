@@ -1,19 +1,16 @@
 ---
 import ChoiceRow from '@components/ChoiceRow.astro';
 import LedToggle from '@components/LedToggle.astro';
-import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
-import RelatedTools from '@components/RelatedTools.astro';
-import SiteLayout from '../layouts/SiteLayout.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import '../tools/shepard-tone/style.css';
 import { CHORD_OPT, DIR_OPT, PARAMS, REVERB_OPT, STEP_OPT, TIMBRE_OPT } from '../tools/shepard-tone/params';
 
-const name = '無限音階';
 const P = Object.fromEntries(PARAMS.map((d) => [d.k, d]));
 ---
-<SiteLayout title={name} tool={{ id: 'shepard-tone', name }}>
-  <PageTitle title={name}>どこまでも上がり続けて聞こえる音を鳴らします。</PageTitle>
+<ToolLayout id="shepard-tone">
+  <Fragment slot="desc">どこまでも上がり続けて聞こえる音を鳴らします。</Fragment>
 
   <div class="tgrid" id="shepard-tone">
     <div class="sht-view" id="sht-view">
@@ -78,8 +75,9 @@ const P = Object.fromEntries(PARAMS.map((d) => [d.k, d]));
     </div>
   </div>
 
-  <RelatedTools current="shepard-tone" />
-  <script>
-    import '../tools/shepard-tone/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/shepard-tone/client';
+    </script>
+  </Fragment>
+</ToolLayout>

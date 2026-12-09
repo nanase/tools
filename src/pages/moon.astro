@@ -6,21 +6,17 @@ import DatePicker from '@components/DatePicker.astro';
 import FsButton from '@components/FsButton.astro';
 import LedToggle from '@components/LedToggle.astro';
 import More from '@components/More.astro';
-import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
-import RelatedTools from '@components/RelatedTools.astro';
-import SiteLayout from '../layouts/SiteLayout.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import '../tools/moon/style.css';
 import { ELEV, LAT, LON, SPEEDS } from '../tools/moon/params';
 import Theory from '../tools/moon/Theory.astro';
 
-const name = '月';
-/* 同じカテゴリの後ろに、ほかのカテゴリのツールを並べる */
 const WD = ['日', '月', '火', '水', '木', '金', '土'];
 ---
-<SiteLayout title={name} tool={{ id: 'moon', name }} note="月の位置は Meeus の式、標高は NASA LRO LOLA（PDS、NASA's Scientific Visualization Studio の CGI Moon Kit）、色は NASA's Scientific Visualization Studio の CGI Moon Kit、地名は IAU/USGS の惑星地名辞典と Wikipedia（CC BY-SA 4.0）、月食は Eclipse Predictions by Fred Espenak (NASA's GSFC)、本影の色は Mallama (2022) を加工して作成。地球照の明るさは推定です。">
-  <PageTitle title={name}>選んだ日時と観測地から見た月を、Meeus の式で計算した位置と、月の自転の向きから描きます。月面の色と標高は NASA の月探査機 LRO のデータで、欠け際ではクレーターの縁や山が影を落とします。満ち欠け・秤動（見える面のゆれ）・距離の変化、月カレンダー、月食の赤銅色も見られます。</PageTitle>
+<ToolLayout id="moon" note="月の位置は Meeus の式、標高は NASA LRO LOLA（PDS、NASA's Scientific Visualization Studio の CGI Moon Kit）、色は NASA's Scientific Visualization Studio の CGI Moon Kit、地名は IAU/USGS の惑星地名辞典と Wikipedia（CC BY-SA 4.0）、月食は Eclipse Predictions by Fred Espenak (NASA's GSFC)、本影の色は Mallama (2022) を加工して作成。地球照の明るさは推定です。">
+  <Fragment slot="desc">選んだ日時と観測地から見た月を、Meeus の式で計算した位置と、月の自転の向きから描きます。月面の色と標高は NASA の月探査機 LRO のデータで、欠け際ではクレーターの縁や山が影を落とします。満ち欠け・秤動（見える面のゆれ）・距離の変化、月カレンダー、月食の赤銅色も見られます。</Fragment>
   <div class="mini" aria-hidden="true"><b id="mT"></b><span>月齢<b id="mA"></b></span><span>輝面比<b id="mK"></b></span></div>
 
   <div class="tgrid">
@@ -144,8 +140,9 @@ const WD = ['日', '月', '火', '水', '木', '金', '土'];
     </Collapsible>
   </div>
 
-  <RelatedTools current="moon" />
-  <script>
-    import '../tools/moon/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/moon/client';
+    </script>
+  </Fragment>
+</ToolLayout>

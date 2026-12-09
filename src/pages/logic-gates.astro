@@ -4,11 +4,9 @@ import Collapsible from '@components/Collapsible.astro';
 import HowSteps from '@components/HowSteps.astro';
 import LedToggle from '@components/LedToggle.astro';
 import More from '@components/More.astro';
-import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
-import RelatedTools from '@components/RelatedTools.astro';
 import Seg from '@components/Seg.astro';
-import SiteLayout from '../layouts/SiteLayout.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import '../styles/logic-circuit.css';
 import '../tools/logic-gates/style.css';
 import { HOW } from '../tools/logic-gates/how';
@@ -16,7 +14,6 @@ import { GROUPS, SAMPLE, SAMPLES } from '../tools/logic-gates/samples';
 import { circuitSvg } from '../tools/logic-gates/svg';
 import Theory from '../tools/logic-gates/Theory.astro';
 
-const name = '論理ゲート';
 const DEF = SAMPLE.xor;
 const WAVES = [
   ['sq', '矩形波'],
@@ -25,8 +22,8 @@ const WAVES = [
   ['num', '数値'],
 ] as const;
 ---
-<SiteLayout title={name} tool={{ id: 'logic-gates', name }}>
-  <PageTitle title={name}>AND・OR・NOT などのゲートと、組み合わせた回路の入力を切り替えて動きを確かめます。入力を変えた後の信号の変化はタイミングチャートに残り、押すとその時刻の状態を回路に出します。</PageTitle>
+<ToolLayout id="logic-gates">
+  <Fragment slot="desc">AND・OR・NOT などのゲートと、組み合わせた回路の入力を切り替えて動きを確かめます。入力を変えた後の信号の変化はタイミングチャートに残り、押すとその時刻の状態を回路に出します。</Fragment>
 
   <div class="tgrid lg-grid" id="lg">
     <Panel hid="hd-ckt" title="回路" class="lg-a-ckt" fixed>
@@ -84,8 +81,9 @@ const WAVES = [
     </Collapsible>
   </div>
 
-  <RelatedTools current="logic-gates" />
-  <script>
-    import '../tools/logic-gates/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/logic-gates/client';
+    </script>
+  </Fragment>
+</ToolLayout>

@@ -3,20 +3,15 @@ import ChoiceRow from '@components/ChoiceRow.astro';
 import Collapsible from '@components/Collapsible.astro';
 import FilePick from '@components/FilePick.astro';
 import More from '@components/More.astro';
-import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
 import ReadBar from '@components/ReadBar.astro';
-import RelatedTools from '@components/RelatedTools.astro';
 import Seg from '@components/Seg.astro';
-import Toast from '@components/Toast.astro';
-import SiteLayout from '../layouts/SiteLayout.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import '../tools/jpeg/style.css';
 import { GAINS, HUFFS, MAX_SIDE, QTABS, QUALITY, SUBS, UPS, VIEWS, ZOOMS } from '../tools/jpeg/params';
 import Theory from '../tools/jpeg/Theory.astro';
 
-const name = 'JPEG';
-/* 同じカテゴリの後ろに、信号処理に近いもの、ほかのツールを並べる */
 const C64 = Array.from({ length: 64 }, (_, i) => i);
 /** 段 3〜7 の読み値の最も長い例（読み値が変わっても段の高さを保つ） */
 const RD_PH: Record<string, string> = {
@@ -36,8 +31,8 @@ const MX = {
   rec: mx('mx-rec', '復号した画素'),
 };
 ---
-<SiteLayout title={name} tool={{ id: 'jpeg', name }} note="画像はこの端末の中だけで処理し、送信しません。符号化と復号はこのツールの実装によるものです。">
-  <PageTitle title={name}>画像を JPEG（ベースライン）に符号化する過程を、色の変換と色差の間引き、8×8 のブロックの DCT と量子化、ジグザグ走査とランレングス、ハフマン符号のビット列まで順に見せます。画像の上でブロックを選ぶと、そのブロックの途中の値が並びます。符号化した画像の画質と大きさを比べ、JPEG ファイルとして保存もできます。</PageTitle>
+<ToolLayout id="jpeg" note="画像はこの端末の中だけで処理し、送信しません。符号化と復号はこのツールの実装によるものです。" toast>
+  <Fragment slot="desc">画像を JPEG（ベースライン）に符号化する過程を、色の変換と色差の間引き、8×8 のブロックの DCT と量子化、ジグザグ走査とランレングス、ハフマン符号のビット列まで順に見せます。画像の上でブロックを選ぶと、そのブロックの途中の値が並びます。符号化した画像の画質と大きさを比べ、JPEG ファイルとして保存もできます。</Fragment>
 
   <div class="tgrid">
     <div class="col c1">
@@ -181,9 +176,9 @@ const MX = {
     </Collapsible>
   </div>
 
-  <RelatedTools current="jpeg" />
-  <Toast />
-  <script>
-    import '../tools/jpeg/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/jpeg/client';
+    </script>
+  </Fragment>
+</ToolLayout>

@@ -2,11 +2,9 @@
 import ChoiceRow from '@components/ChoiceRow.astro';
 import DsPage from '@components/DsPage.astro';
 import DsShapeRow from '@components/DsShapeRow.astro';
-import PageTitle from '@components/PageTitle.astro';
 import ParamRow from '@components/ParamRow.astro';
-import RelatedTools from '@components/RelatedTools.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import { bigO } from '@lib/ui/big-o';
-import SiteLayout from '../layouts/SiteLayout.astro';
 import '../styles/ds.css';
 import '../tools/binary-heap/style.css';
 import { BIG_O, DEFS, KEYS } from '../tools/binary-heap/model';
@@ -15,8 +13,8 @@ import Theory from '../tools/binary-heap/Theory.astro';
 
 const name = '二分ヒープ';
 ---
-<SiteLayout title={name} tool={{ id: 'binary-heap', name }}>
-  <PageTitle title={name}>親の値が子の値以上になるように並べた木を、配列 1 本で持つデータ構造です。最大値がいつも根にあるので、すぐに取り出せます。</PageTitle>
+<ToolLayout id="binary-heap">
+  <Fragment slot="desc">親の値が子の値以上になるように並べた木を、配列 1 本で持つデータ構造です。最大値がいつも根にあるので、すぐに取り出せます。</Fragment>
 
   <DsPage id="hp" title={name} label={name} defs={DEFS} current="bin" matAux="n = 要素数　* 償却" avgHead="n = 31 の平均" avgTitle="31 要素で 24 通りのデータを試した平均。償却の操作は 31 回続けた 1 回あたり" speed={SPEED} vol={VOL}>
     <Fragment slot="legend">
@@ -76,8 +74,9 @@ const name = '二分ヒープ';
     <Theory slot="theory" />
   </DsPage>
 
-  <RelatedTools current="binary-heap" />
-  <script>
-    import '../tools/binary-heap/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/binary-heap/client';
+    </script>
+  </Fragment>
+</ToolLayout>

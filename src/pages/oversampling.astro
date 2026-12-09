@@ -3,24 +3,21 @@ import ChoiceRow from '@components/ChoiceRow.astro';
 import Collapsible from '@components/Collapsible.astro';
 import HowSteps from '@components/HowSteps.astro';
 import LedToggle from '@components/LedToggle.astro';
-import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
-import RelatedTools from '@components/RelatedTools.astro';
 import Seg from '@components/Seg.astro';
-import SiteLayout from '../layouts/SiteLayout.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import '../tools/oversampling/style.css';
 import { HOW } from '../tools/oversampling/how';
 import { LPF_CH, PARAMS, RATE_CH, STAGE_CH, WAVE_CH } from '../tools/oversampling/params';
 import Theory from '../tools/oversampling/Theory.astro';
 
-const name = 'オーバーサンプリング';
 const P = Object.fromEntries(PARAMS.map((d) => [d.k, d]));
 const playIcon =
   '<svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.2l7.6 4.8L3 10.8z"/></svg><svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.8" height="9"/><rect x="7.2" y="1.5" width="2.8" height="9"/></svg>';
 ---
-<SiteLayout title={name} tool={{ id: 'oversampling', name }}>
-  <PageTitle title={name}>倍率を上げると折り返し雑音が減る様子を聴きます。</PageTitle>
+<ToolLayout id="oversampling">
+  <Fragment slot="desc">倍率を上げると折り返し雑音が減る様子を聴きます。</Fragment>
 
   <div class="tgrid" id="os">
     <div class="os-main">
@@ -68,8 +65,9 @@ const playIcon =
     </Collapsible>
   </div>
 
-  <RelatedTools current="oversampling" />
-  <script>
-    import '../tools/oversampling/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/oversampling/client';
+    </script>
+  </Fragment>
+</ToolLayout>

@@ -2,14 +2,12 @@
 import Busy from '@components/Busy.astro';
 import ChoiceRow from '@components/ChoiceRow.astro';
 import Collapsible from '@components/Collapsible.astro';
-import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
-import RelatedTools from '@components/RelatedTools.astro';
 import Row from '@components/Row.astro';
 import RowReset from '@components/RowReset.astro';
 import Seg from '@components/Seg.astro';
-import SiteLayout from '../layouts/SiteLayout.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import '../tools/shading/style.css';
 import { DEFAULT_HEX, PRESETS } from '../tools/shading/material';
 import { MODELS } from '../tools/shading/models';
@@ -17,7 +15,6 @@ import { AMB, AZ, DIST, DIV, F0, INC, KELVIN, METAL, POWER, ROUGH } from '../too
 import { INTERP } from '../tools/shading/shader';
 import Theory from '../tools/shading/Theory.astro';
 
-const name = 'シェーディング';
 const short = { lambert: 'Lambert', phong: 'Phong', blinn: 'Blinn', ggx: 'GGX' } as const;
 const FUR = [0.2, 0.4, 0.6, 0.8, 1];
 const INTS = [
@@ -26,8 +23,8 @@ const INTS = [
   [INTERP.PIXEL, 'フォン'],
 ] as const;
 ---
-<SiteLayout title={name} tool={{ id: 'shading', name }}>
-  <PageTitle title={name}>同じ光と材質で反射モデルを並べて見比べます。</PageTitle>
+<ToolLayout id="shading">
+  <Fragment slot="desc">同じ光と材質で反射モデルを並べて見比べます。</Fragment>
 
   <div class="tgrid">
     <Panel hid="hd-sph" title="反射モデル" class="a-sph" fixed>
@@ -133,8 +130,9 @@ const INTS = [
     </Collapsible>
   </div>
 
-  <RelatedTools current="shading" />
-  <script>
-    import '../tools/shading/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/shading/client';
+    </script>
+  </Fragment>
+</ToolLayout>

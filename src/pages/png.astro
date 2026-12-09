@@ -2,13 +2,10 @@
 import ChoiceRow from '@components/ChoiceRow.astro';
 import Collapsible from '@components/Collapsible.astro';
 import FilePick from '@components/FilePick.astro';
-import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ReadBar from '@components/ReadBar.astro';
-import RelatedTools from '@components/RelatedTools.astro';
 import Seg from '@components/Seg.astro';
-import Toast from '@components/Toast.astro';
-import SiteLayout from '../layouts/SiteLayout.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import '@lib/imgfmt/hexdump.css';
 import '../tools/png/style.css';
 import {
@@ -24,11 +21,10 @@ import {
 } from '../tools/png/params';
 import Theory from '../tools/png/Theory.astro';
 
-const name = 'PNG';
 const CMP = ['None', 'Sub', 'Up', 'Average', 'Paeth', '適応'];
 ---
-<SiteLayout title={name} tool={{ id: 'png', name }} note="画像はこの端末の中だけで処理し、送信しません。符号化と復号はこのツールの実装によるものです。">
-  <PageTitle title={name}>PNG の行ごとのフィルタと Deflate の圧縮を、画像の上で 1 行ずつ追います。</PageTitle>
+<ToolLayout id="png" note="画像はこの端末の中だけで処理し、送信しません。符号化と復号はこのツールの実装によるものです。" toast>
+  <Fragment slot="desc">PNG の行ごとのフィルタと Deflate の圧縮を、画像の上で 1 行ずつ追います。</Fragment>
 
   <div class="tgrid pgrid">
     <div class="col c1">
@@ -131,9 +127,9 @@ const CMP = ['None', 'Sub', 'Up', 'Average', 'Paeth', '適応'];
     </Collapsible>
   </div>
 
-  <RelatedTools current="png" />
-  <Toast />
-  <script>
-    import '../tools/png/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/png/client';
+    </script>
+  </Fragment>
+</ToolLayout>

@@ -3,12 +3,10 @@ import ChoiceRow from '@components/ChoiceRow.astro';
 import Collapsible from '@components/Collapsible.astro';
 import HowSteps from '@components/HowSteps.astro';
 import LedToggle from '@components/LedToggle.astro';
-import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
-import RelatedTools from '@components/RelatedTools.astro';
 import Row from '@components/Row.astro';
-import SiteLayout from '../layouts/SiteLayout.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import '../tools/i2c/style.css';
 import { hex } from '@lib/bus/format';
 import { HOW } from '../tools/i2c/how';
@@ -16,13 +14,12 @@ import { iconSvg } from '../tools/i2c/icons';
 import { ADDR_OPT, MODE_OPT, OP_OPT, PARAMS, VDD_OPT } from '../tools/i2c/params';
 import Theory from '../tools/i2c/Theory.astro';
 
-const name = 'I2C';
 const P = Object.fromEntries(PARAMS.map((d) => [d.k, d]));
 const playIcon =
   '<svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.2l7.6 4.8L3 10.8z"/></svg><svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.8" height="9"/><rect x="7.2" y="1.5" width="2.8" height="9"/></svg>';
 ---
-<SiteLayout title={name} tool={{ id: 'i2c', name }}>
-  <PageTitle title={name}>2 本の線で機器がやり取りする I2C の信号を追います。</PageTitle>
+<ToolLayout id="i2c">
+  <Fragment slot="desc">2 本の線で機器がやり取りする I2C の信号を追います。</Fragment>
 
   <div class="tgrid i2-grid" id="i2c">
     <div class="i2-main">
@@ -115,8 +112,9 @@ const playIcon =
     </Collapsible>
   </div>
 
-  <RelatedTools current="i2c" />
-  <script>
-    import '../tools/i2c/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/i2c/client';
+    </script>
+  </Fragment>
+</ToolLayout>

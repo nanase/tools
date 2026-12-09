@@ -4,22 +4,18 @@ import ChoiceRow from '@components/ChoiceRow.astro';
 import Collapsible from '@components/Collapsible.astro';
 import FsButton from '@components/FsButton.astro';
 import More from '@components/More.astro';
-import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
-import RelatedTools from '@components/RelatedTools.astro';
 import Row from '@components/Row.astro';
 import RowReset from '@components/RowReset.astro';
 import Seg from '@components/Seg.astro';
-import SiteLayout from '../layouts/SiteLayout.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import '../tools/halo/style.css';
 import { FIG } from '../tools/halo/figure';
 import { AGE, CA, ELEV, EV, FOV, HC, P2, PYR, ROT, ROUGH, SIZE, TAU, TILT, W } from '../tools/halo/params';
 import { MAX_POP, PRESETS } from '../tools/halo/scene';
 import Theory from '../tools/halo/Theory.astro';
 
-const name = 'ハロ（暈）';
-/* 同じカテゴリの後ろに、ほかのカテゴリのツールを並べる */
 const ORIENTS = [
   ['random', 'ランダム', 'そろわない向き'],
   ['plate', '板', 'c 軸が鉛直（底面が水平）。幻日・環天頂アーク・環水平アーク・太陽柱'],
@@ -28,8 +24,8 @@ const ORIENTS = [
   ['lowitz', 'Lowitz', '長い対角線のまわりに傾く板。ローウィッツアーク'],
 ] as const;
 ---
-<SiteLayout title={name} tool={{ id: 'halo', name }} note="空の映像は氷晶の中を通る光線を幾何光学で追跡したものです（回折・大気・雲は近似）。">
-  <PageTitle title={name}>上空の巻雲に浮かぶ氷晶（六角柱の結晶）に太陽や月の光線を何千万本も通し、出ていく向きを空に足し合わせます。結晶の面がプリズムになって光を曲げたり反射したりするので、結晶の形と向きと太陽の高度によって、内暈・幻日・環天頂アークなどのハロが現れます。結晶の中の光の通り道も図で確かめられます。</PageTitle>
+<ToolLayout id="halo" note="空の映像は氷晶の中を通る光線を幾何光学で追跡したものです（回折・大気・雲は近似）。">
+  <Fragment slot="desc">上空の巻雲に浮かぶ氷晶（六角柱の結晶）に太陽や月の光線を何千万本も通し、出ていく向きを空に足し合わせます。結晶の面がプリズムになって光を曲げたり反射したりするので、結晶の形と向きと太陽の高度によって、内暈・幻日・環天頂アークなどのハロが現れます。結晶の中の光の通り道も図で確かめられます。</Fragment>
 
   <div class="tgrid">
     <div class="col c1">
@@ -149,8 +145,9 @@ const ORIENTS = [
     </div>
   </div>
 
-  <RelatedTools current="halo" />
-  <script>
-    import '../tools/halo/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/halo/client';
+    </script>
+  </Fragment>
+</ToolLayout>

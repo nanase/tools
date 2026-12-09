@@ -6,20 +6,16 @@ import DatePicker from '@components/DatePicker.astro';
 import FsButton from '@components/FsButton.astro';
 import LedToggle from '@components/LedToggle.astro';
 import More from '@components/More.astro';
-import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import PlanetSite from '@components/PlanetSite.astro';
-import RelatedTools from '@components/RelatedTools.astro';
 import Seg from '@components/Seg.astro';
-import SiteLayout from '../layouts/SiteLayout.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import '@lib/planet/planet.css';
 import { SPEEDS } from '../tools/jupiter/params';
 import Theory from '../tools/jupiter/Theory.astro';
-
-const name = '木星';
 ---
-<SiteLayout title={name} tool={{ id: 'jupiter', name }} note="模様: NASA/ESA Hubble OPAL（PI: Simon, GO13937, STScI, DOI 10.17909/T9G593, CC BY 4.0）を加工 · ガリレオ衛星: Astronomy Engine（MIT, Copyright (c) 2019-2025 Don Cross）· ほかの衛星: JPL Horizons · 名前と群: ウィキペディア日本語版（CC BY-SA 4.0）· 大赤斑: JUPOS, BAA, OPAL">
-  <PageTitle title={name}>選んだ日時と観測地から見た木星と衛星を描きます。</PageTitle>
+<ToolLayout id="jupiter" note="模様: NASA/ESA Hubble OPAL（PI: Simon, GO13937, STScI, DOI 10.17909/T9G593, CC BY 4.0）を加工 · ガリレオ衛星: Astronomy Engine（MIT, Copyright (c) 2019-2025 Don Cross）· ほかの衛星: JPL Horizons · 名前と群: ウィキペディア日本語版（CC BY-SA 4.0）· 大赤斑: JUPOS, BAA, OPAL">
+  <Fragment slot="desc">選んだ日時と観測地から見た木星と衛星を描きます。</Fragment>
 
   <div class="tgrid pn-grid">
 
@@ -115,8 +111,9 @@ const name = '木星';
     </Collapsible>
   </div>
 
-  <RelatedTools current="jupiter" />
-  <script>
-    import '../tools/jupiter/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/jupiter/client';
+    </script>
+  </Fragment>
+</ToolLayout>

@@ -3,25 +3,22 @@ import ChoiceRow from '@components/ChoiceRow.astro';
 import Collapsible from '@components/Collapsible.astro';
 import LedToggle from '@components/LedToggle.astro';
 import More from '@components/More.astro';
-import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
-import RelatedTools from '@components/RelatedTools.astro';
 import Row from '@components/Row.astro';
 import RowReset from '@components/RowReset.astro';
-import SiteLayout from '../layouts/SiteLayout.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import '../tools/temperament/style.css';
 import { A4, PIANOS, VOL } from '../tools/temperament/params';
 import Theory from '../tools/temperament/Theory.astro';
 import { CHORDS, FIFTHS, INTERVALS, NAMES, TEMPERAMENTS, TIMBRES } from '../tools/temperament/tem';
 import { KX, keyboard, LH, LW } from '../tools/temperament/view';
 
-const name = '音律とうなり';
 /* チューナー・オルガン・ピアノを先に、続けて同じカテゴリ、ほかのカテゴリのツール */
 const KEYS = keyboard();
 ---
-<SiteLayout title={name} tool={{ id: 'temperament', name }} note="音はこの端末の中で作り、送信しません。">
-  <PageTitle title={name}>平均律・純正律・ミーントーン・ヴェルクマイスターなどの音律で和音を鳴らし、うなりの速さを数値と音で比べます。</PageTitle>
+<ToolLayout id="temperament" note="音はこの端末の中で作り、送信しません。">
+  <Fragment slot="desc">平均律・純正律・ミーントーン・ヴェルクマイスターなどの音律で和音を鳴らし、うなりの速さを数値と音で比べます。</Fragment>
 
   <div class="tgrid">
     <Panel hid="hd-fig" title="部分音" class="a-fig" fixed>
@@ -128,8 +125,9 @@ const KEYS = keyboard();
     </Collapsible>
   </div>
 
-  <RelatedTools current="temperament" />
-  <script>
-    import '../tools/temperament/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/temperament/client';
+    </script>
+  </Fragment>
+</ToolLayout>

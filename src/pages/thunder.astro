@@ -2,11 +2,9 @@
 import ChoiceRow from '@components/ChoiceRow.astro';
 import Collapsible from '@components/Collapsible.astro';
 import More from '@components/More.astro';
-import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
-import RelatedTools from '@components/RelatedTools.astro';
-import SiteLayout from '../layouts/SiteLayout.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import {
   DIST,
   ENERGIES,
@@ -24,12 +22,9 @@ import '../tools/thunder/style.css';
 import { SURROUNDS } from '../tools/thunder/surround';
 import Theory from '../tools/thunder/Theory.astro';
 import { TERRAINS } from '../tools/thunder/terrain';
-
-const name = '雷鳴';
-/* 同じカテゴリの後ろに、ほかのカテゴリのツールを並べる */
 ---
-<SiteLayout title={name} tool={{ id: 'thunder', name }} note="放電路は乱数で作った模型で、エネルギーと音になる割合は文献の値の 1 つです。大きさは同じ雷を 1 km 先で聞いたときとの差だけを出します。">
-  <PageTitle title={name}>稲妻の放電路の衝撃波を再現し、雷鳴として試聴できます。</PageTitle>
+<ToolLayout id="thunder" note="放電路は乱数で作った模型で、エネルギーと音になる割合は文献の値の 1 つです。大きさは同じ雷を 1 km 先で聞いたときとの差だけを出します。">
+  <Fragment slot="desc">稲妻の放電路の衝撃波を再現し、雷鳴として試聴できます。</Fragment>
   <div class="mini" data-mini="op" aria-hidden="true"><span>WAIT<b id="m-wait">—</b></span><span>DIST<b id="m-dist">—</b></span><span>LEN<b id="m-len">—</b></span></div>
 
   <div class="tgrid">
@@ -105,8 +100,9 @@ const name = '雷鳴';
     </Collapsible>
   </div>
 
-  <RelatedTools current="thunder" />
-  <script>
-    import '../tools/thunder/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/thunder/client';
+    </script>
+  </Fragment>
+</ToolLayout>

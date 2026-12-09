@@ -3,23 +3,20 @@ import ChoiceRow from '@components/ChoiceRow.astro';
 import Collapsible from '@components/Collapsible.astro';
 import HowSteps from '@components/HowSteps.astro';
 import LedToggle from '@components/LedToggle.astro';
-import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
-import RelatedTools from '@components/RelatedTools.astro';
-import SiteLayout from '../layouts/SiteLayout.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import '../tools/sampling-theorem/style.css';
 import { HOW } from '../tools/sampling-theorem/how';
 import { AA, PARAMS, SRC } from '../tools/sampling-theorem/params';
 import Theory from '../tools/sampling-theorem/Theory.astro';
 
-const name = '標本化定理';
 const P = Object.fromEntries(PARAMS.map((d) => [d.k, d]));
 const playIcon =
   '<svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.2l7.6 4.8L3 10.8z"/></svg><svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.8" height="9"/><rect x="7.2" y="1.5" width="2.8" height="9"/></svg>';
 ---
-<SiteLayout title={name} tool={{ id: 'sampling-theorem', name }}>
-  <PageTitle title={name}>波を復元できるサンプリング周波数の下限を確かめます。</PageTitle>
+<ToolLayout id="sampling-theorem">
+  <Fragment slot="desc">波を復元できるサンプリング周波数の下限を確かめます。</Fragment>
 
   <div class="tgrid" id="smp">
     <div class="smp-main">
@@ -74,8 +71,9 @@ const playIcon =
     </Collapsible>
   </div>
 
-  <RelatedTools current="sampling-theorem" />
-  <script>
-    import '../tools/sampling-theorem/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/sampling-theorem/client';
+    </script>
+  </Fragment>
+</ToolLayout>

@@ -3,10 +3,8 @@ import Busy from '@components/Busy.astro';
 import Collapsible from '@components/Collapsible.astro';
 import FsButton from '@components/FsButton.astro';
 import HowSteps from '@components/HowSteps.astro';
-import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
-import RelatedTools from '@components/RelatedTools.astro';
-import SiteLayout from '../layouts/SiteLayout.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import '../tools/mandelbrot/style.css';
 import { FAMS } from '@lib/cards/shared/mandelbrot-formula';
 import { PALS, swatch } from '../tools/mandelbrot/palette';
@@ -15,7 +13,6 @@ import { STEPS } from '../tools/mandelbrot/steps';
 import Theory from '../tools/mandelbrot/Theory.astro';
 import { fmtZoom } from '../tools/mandelbrot/view';
 
-const name = 'マンデルブロ集合';
 const PANS = [
   ['fm', '式'],
   ['ju', 'ジュリア集合'],
@@ -28,8 +25,8 @@ const SLIDERS = [
   ['mb-shade', '陰影', 0, 1, 0.01, 0.5],
 ] as const;
 ---
-<SiteLayout title={name} tool={{ id: 'mandelbrot', name }} note="GPU の単精度と摂動法で描いた絵です。">
-  <PageTitle title={name}>式を変えながら、フラクタルを深く拡大します。</PageTitle>
+<ToolLayout id="mandelbrot" note="GPU の単精度と摂動法で描いた絵です。">
+  <Fragment slot="desc">式を変えながら、フラクタルを深く拡大します。</Fragment>
 
   <div class="tgrid">
     <Panel hid="hd-fig" title="複素平面" class="a-fig" fixed>
@@ -94,8 +91,9 @@ const SLIDERS = [
     </Collapsible>
   </div>
 
-  <RelatedTools current="mandelbrot" />
-  <script>
-    import '../tools/mandelbrot/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/mandelbrot/client';
+    </script>
+  </Fragment>
+</ToolLayout>

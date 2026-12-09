@@ -5,18 +5,15 @@ import FsButton from '@components/FsButton.astro';
 import HowSteps from '@components/HowSteps.astro';
 import LedToggle from '@components/LedToggle.astro';
 import More from '@components/More.astro';
-import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
-import RelatedTools from '@components/RelatedTools.astro';
 import Seg from '@components/Seg.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import { VOL } from '@lib/acoustics/engine/params';
-import SiteLayout from '../layouts/SiteLayout.astro';
 import '../tools/transmission/style.css';
 import { SCENES, SPEC } from '../tools/transmission/model';
 import Theory from '../tools/transmission/Theory.astro';
 
-const name = '変速機';
 const ONOFF = [
   ['1', 'オン'],
   ['0', 'オフ'],
@@ -48,8 +45,8 @@ const DOG = ['C3 → C1', 'C3 → C2', 'M2 → M3', 'M2 → M4'];
 const playIcon =
   '<svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.2l7.6 4.8L3 10.8z"/></svg><svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.8" height="9"/><rect x="7.2" y="1.5" width="2.8" height="9"/></svg>';
 ---
-<SiteLayout title={name} tool={{ id: 'transmission', name }}>
-  <PageTitle title={name}>CT125 の遠心クラッチから後輪のスプロケットまでの動きを追います。歯数は Honda の部品表、仕組みは特許、クラッチの効き方は実車の録音に合わせました。</PageTitle>
+<ToolLayout id="transmission">
+  <Fragment slot="desc">CT125 の遠心クラッチから後輪のスプロケットまでの動きを追います。歯数は Honda の部品表、仕組みは特許、クラッチの効き方は実車の録音に合わせました。</Fragment>
 
   <div class="tgrid tm-g" id="tm">
     <Panel hid="hd-fig" title="駆動系" fixed>
@@ -206,8 +203,9 @@ const playIcon =
     </div>
   </div>
 
-  <RelatedTools current="transmission" />
-  <script>
-    import '../tools/transmission/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/transmission/client';
+    </script>
+  </Fragment>
+</ToolLayout>

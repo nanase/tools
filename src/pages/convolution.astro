@@ -2,18 +2,14 @@
 import ChoiceRow from '@components/ChoiceRow.astro';
 import Collapsible from '@components/Collapsible.astro';
 import LedToggle from '@components/LedToggle.astro';
-import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
-import RelatedTools from '@components/RelatedTools.astro';
 import Seg from '@components/Seg.astro';
-import SiteLayout from '../layouts/SiteLayout.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import '../tools/convolution/style.css';
 import { DICE, SHAPES, WIDTHS } from '../tools/convolution/params';
 import Theory from '../tools/convolution/Theory.astro';
 
-const name = '畳み込み';
-/* 同じカテゴリの後ろに、ほかのカテゴリのツールを並べる */
 const W = (k: string) => {
   const d = WIDTHS.find((x) => x.k === k);
   if (!d) throw new Error(k);
@@ -21,8 +17,8 @@ const W = (k: string) => {
 };
 const SH = SHAPES.map(([v, l, t]) => [v, l, t] as const);
 ---
-<SiteLayout title={name} tool={{ id: 'convolution', name }} note="連続の信号は刻み 0.01 の格子で近似した計算です。">
-  <PageTitle title={name}>核 <i>h</i> を反転して入力 <i>x</i> の上を滑らせ、重なった部分の積の面積を出力 <i>y</i> の 1 点にします。入力と核は形を選ぶか、図をなぞって描けます。</PageTitle>
+<ToolLayout id="convolution" note="連続の信号は刻み 0.01 の格子で近似した計算です。">
+  <Fragment slot="desc">核 <i>h</i> を反転して入力 <i>x</i> の上を滑らせ、重なった部分の積の面積を出力 <i>y</i> の 1 点にします。入力と核は形を選ぶか、図をなぞって描けます。</Fragment>
   <div class="mini" data-mini="op" aria-hidden="true"><span><i>t</i><b id="m-t"></b></span><span><i>y</i>(<i>t</i>)<b id="m-yt"></b></span><span>∫<i>y</i><b id="m-ay"></b></span></div>
 
   <div class="tgrid">
@@ -113,8 +109,9 @@ const SH = SHAPES.map(([v, l, t]) => [v, l, t] as const);
     </Collapsible>
   </div>
 
-  <RelatedTools current="convolution" />
-  <script>
-    import '../tools/convolution/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/convolution/client';
+    </script>
+  </Fragment>
+</ToolLayout>

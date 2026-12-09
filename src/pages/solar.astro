@@ -4,20 +4,16 @@ import Collapsible from '@components/Collapsible.astro';
 import DatePicker from '@components/DatePicker.astro';
 import HowSteps from '@components/HowSteps.astro';
 import LedToggle from '@components/LedToggle.astro';
-import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
-import RelatedTools from '@components/RelatedTools.astro';
 import Seg from '@components/Seg.astro';
-import SiteLayout from '../layouts/SiteLayout.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import '../tools/solar/style.css';
 import { IDS, NAME } from '../tools/solar/model';
 import { STEPS } from '../tools/solar/steps';
 import Theory from '../tools/solar/Theory.astro';
-
-const name = '太陽系';
 ---
-<SiteLayout title={name} tool={{ id: 'solar', name }} note="火星の模様: NASA/JPL/USGS Viking MDIM 2.1（パブリックドメイン）· 木星・土星の模様: NASA/ESA Hubble OPAL（PI: Simon, GO13937, STScI, DOI 10.17909/T9G593, CC BY 4.0）を加工 · 土星の環: NASA PDS Cassini VIMS・NASA/JPL/Space Science Institute（PIA11142）">
-  <PageTitle title={name}>地球から見た 7 惑星の大きさと欠けを日付ごとに比べます。</PageTitle>
+<ToolLayout id="solar" note="火星の模様: NASA/JPL/USGS Viking MDIM 2.1（パブリックドメイン）· 木星・土星の模様: NASA/ESA Hubble OPAL（PI: Simon, GO13937, STScI, DOI 10.17909/T9G593, CC BY 4.0）を加工 · 土星の環: NASA PDS Cassini VIMS・NASA/JPL/Space Science Institute（PIA11142）">
+  <Fragment slot="desc">地球から見た 7 惑星の大きさと欠けを日付ごとに比べます。</Fragment>
 
   <div class="tgrid ss-grid">
     <Panel hid="hd-view" title="地球から見た姿" class="ss-viewp" fixed>
@@ -66,8 +62,9 @@ const name = '太陽系';
     </Collapsible>
   </div>
 
-  <RelatedTools current="solar" />
-  <script>
-    import '../tools/solar/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/solar/client';
+    </script>
+  </Fragment>
+</ToolLayout>

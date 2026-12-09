@@ -1,18 +1,14 @@
 ---
 import Collapsible from '@components/Collapsible.astro';
-import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ReadBar from '@components/ReadBar.astro';
-import RelatedTools from '@components/RelatedTools.astro';
 import Seg from '@components/Seg.astro';
-import SiteLayout from '../layouts/SiteLayout.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import '../styles/audio-input.css';
 import '../tools/wavelet/style.css';
 import { sigs, WAV3 } from '../tools/wavelet/params';
 import Theory from '../tools/wavelet/Theory.astro';
 
-const name = 'ウェーブレット変換';
-/* 同じカテゴリの後ろに、ほかのカテゴリのツールを並べる */
 /** 応用（雑音除去と圧縮）のページ。できたら先頭に置く */
 type Opt = readonly (readonly [string, string])[];
 /** 見出しのない選択肢の群（図の上の帯に置く）。id は保存に使う */
@@ -54,8 +50,8 @@ const T_PH = 'DWT d3  t 0.000〜0.000 s  f 000.0〜000.0 Hz  |c| 0.000';
 const SL_PH = 't 0.00 s  00.0 Hz  幅 000 ms  合計 0.00';
 const H8_PH = '平均 (00 + 00) / 2 = 00  差 (00 − 00) / 2 = −0.0  復元 00 ± −0.0 → 00, 00';
 ---
-<SiteLayout title={name} tool={{ id: 'wavelet', name }}>
-  <PageTitle title={name}>短い波（ウェーブレット）を信号のあちこちに重ね、幅を変えながら似ている度合いを測ります。いつ・どの高さの音が鳴ったかが同時にわかります。</PageTitle>
+<ToolLayout id="wavelet">
+  <Fragment slot="desc">短い波（ウェーブレット）を信号のあちこちに重ね、幅を変えながら似ている度合いを測ります。いつ・どの高さの音が鳴ったかが同時にわかります。</Fragment>
 
   <div class="tgrid">
     <Panel hid="hd-or" title="1 同じ 1 秒の変換: フーリエ変換では「いつ」が消える" class="a-or">
@@ -155,8 +151,9 @@ const H8_PH = '平均 (00 + 00) / 2 = 00  差 (00 − 00) / 2 = −0.0  復元 0
     </Collapsible>
   </div>
 
-  <RelatedTools current="wavelet" />
-  <script>
-    import '../tools/wavelet/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/wavelet/client';
+    </script>
+  </Fragment>
+</ToolLayout>

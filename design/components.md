@@ -80,7 +80,7 @@
 | `src/lib/page/` | ページ全体に効くもの（`tool-page.ts`・`cite.ts`・`credits.ts`・`chapter-page.ts`） |
 | `src/lib/planet/page/` | 天体のページが共有する日時・描画の部品（`clock.ts` の `PageClock` など） |
 | `src/tools/<id>/` | そのページだけの部品。入口の `client.ts`、`params.ts`、`style.css`、`Theory.astro`、`Schematic.astro` など |
-| `src/pages/<id>.astro` | 部品を並べ、`<script>` で `tools/<id>/client` を読む |
+| `src/pages/<id>.astro` | `ToolLayout` の中に部品を並べ、`<script>` で `tools/<id>/client` を読む |
 
 - 読む向きは、ページ → 部品 → `lib/` の一方向にする。`lib/` は `.astro` を読まない
   - `.astro` は `lib/` の型と関数を読んでよい（`ParamDef`・`HowStep`・`gridSvg`・`cite()`）
@@ -117,6 +117,12 @@
 - `Collapsible.astro`・`Panel.astro`・`More.astro`・`PageTitle.astro`・`RelatedTools.astro`
   - 動作は `lib/page/tool-page.ts` の `initToolPage()` が、ページに 1 度だけまとめて受け持つ
   - 部品は `data-fold` などの目印だけを持つ
+- `ToolLayout.astro`
+  - ツールのページの枠で、`SiteLayout` に `PageTitle`・`RelatedTools`・`Toast` を足す
+  - ページは `id` を渡し、ページ名は `data/tools.ts` の `t` から引く
+  - 見出しの説明文は `slot="desc"`、入口のスクリプトは `<Fragment slot="script">` の中に書く
+  - `initToolPage()` は呼ばない。呼ぶ時機がページごとに違い、`client.ts` の途中で呼ぶページがあるからである
+  - 動作原理の枠（`Collapsible` と `Theory`）はページに残す。ページごとに違う並び（多くは `.tgrid`）の中に置くからである
 - `Cite.astro`・`Refs.astro`・`Sources.astro`・`License.astro`
   - 動きを持たず、ビルド時に HTML を出すだけである。相手の `lib/page/cite.ts`・`lib/page/credits.ts` は、リンクの形と表の値だけを持つ
 - `ReadBar.astro`・`Row.astro`・`FilePick.astro`

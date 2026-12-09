@@ -1,22 +1,18 @@
 ---
 import Collapsible from '@components/Collapsible.astro';
-import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
-import RelatedTools from '@components/RelatedTools.astro';
-import SiteLayout from '../layouts/SiteLayout.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import '../tools/svg-theme-checker/style.css';
 import { gutterHtml, hlHtml, lineCount } from '../tools/svg-theme-checker/code';
 import { SAMPLE_GROUPS, SAMPLES } from '../tools/svg-theme-checker/samples';
 import Theory from '../tools/svg-theme-checker/Theory.astro';
 
-const id = 'svg-theme-checker';
-const name = 'SVG テーマ';
 const view = 'ドラッグで移動、ホイールで拡大縮小';
 /* 初期表示の例 */
 const first = SAMPLES[0]?.svg ?? '';
 ---
-<SiteLayout title={name} tool={{ id, name }} note="SVG コードは外部には送信されません。">
-  <PageTitle title={name}>SVG の見た目をライトとダークのテーマで比べます。</PageTitle>
+<ToolLayout id="svg-theme-checker" note="SVG コードは外部には送信されません。">
+  <Fragment slot="desc">SVG の見た目をライトとダークのテーマで比べます。</Fragment>
 
   <div class="tgrid">
     <Panel hid="hd-view" title="プレビュー" class="a-view">
@@ -67,8 +63,9 @@ const first = SAMPLES[0]?.svg ?? '';
     </Collapsible>
   </div>
 
-  <RelatedTools current={id} />
-  <script>
-    import '../tools/svg-theme-checker/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/svg-theme-checker/client';
+    </script>
+  </Fragment>
+</ToolLayout>

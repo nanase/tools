@@ -3,21 +3,18 @@ import ChoiceRow from '@components/ChoiceRow.astro';
 import Collapsible from '@components/Collapsible.astro';
 import HowSteps from '@components/HowSteps.astro';
 import LedToggle from '@components/LedToggle.astro';
-import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
-import RelatedTools from '@components/RelatedTools.astro';
-import SiteLayout from '../layouts/SiteLayout.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import '../tools/maxwell-demon/style.css';
 import { MODE_HINT, MODE_OPT, PARAMS } from '../tools/maxwell-demon/params';
 import { STEPS_HOW, STEPS_WHY } from '../tools/maxwell-demon/steps';
 import Theory from '../tools/maxwell-demon/Theory.astro';
 
-const name = 'マクスウェルの悪魔';
 const P = Object.fromEntries(PARAMS.map((d) => [d.k, d]));
 ---
-<SiteLayout title={name} tool={{ id: 'maxwell-demon', name }}>
-  <PageTitle title={name}>仕切りの扉を開け閉めして、速い分子と遅い分子をより分ける悪魔を動かします。悪魔の記録を消すときの熱まで数えると、エントロピーは減りません。</PageTitle>
+<ToolLayout id="maxwell-demon">
+  <Fragment slot="desc">仕切りの扉を開け閉めして、速い分子と遅い分子をより分ける悪魔を動かします。悪魔の記録を消すときの熱まで数えると、エントロピーは減りません。</Fragment>
 
   <div class="tgrid" id="mxd">
     <div class="mxd-top" id="mxd-top">
@@ -96,8 +93,9 @@ const P = Object.fromEntries(PARAMS.map((d) => [d.k, d]));
     </Collapsible>
   </div>
 
-  <RelatedTools current="maxwell-demon" />
-  <script>
-    import '../tools/maxwell-demon/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/maxwell-demon/client';
+    </script>
+  </Fragment>
+</ToolLayout>

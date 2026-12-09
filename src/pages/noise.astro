@@ -3,15 +3,13 @@ import ChoiceRow from '@components/ChoiceRow.astro';
 import Collapsible from '@components/Collapsible.astro';
 import LedToggle from '@components/LedToggle.astro';
 import More from '@components/More.astro';
-import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
 import ReadBar from '@components/ReadBar.astro';
-import RelatedTools from '@components/RelatedTools.astro';
 import Seg from '@components/Seg.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import { VOL } from '@lib/audio/params';
 import { gridSvg } from '@lib/ui/scope';
-import SiteLayout from '../layouts/SiteLayout.astro';
 import '../styles/audio-input.css';
 import '../tools/noise/style.css';
 import { DH, DW } from '../tools/noise/diagram';
@@ -19,12 +17,9 @@ import { KINDS } from '../tools/noise/gen';
 import { PRESETS } from '../tools/noise/lfsr';
 import { AVGS, P, RANGES, SPANS, SPEEDS } from '../tools/noise/params';
 import Theory from '../tools/noise/Theory.astro';
-
-const name = 'ノイズジェネレータ';
-/* 同じカテゴリの後ろに、ほかのカテゴリのツールを並べる */
 ---
-<SiteLayout title={name} tool={{ id: 'noise', name }} note="実在の音源のプリセットはシフトレジスタの動きだけをまねたもので、音量の包絡や出力の回路は含みません。">
-  <PageTitle title={name}>ホワイト・ピンク・ブラウン・ブルー・バイオレット・グレー・ベルベットの各ノイズと、線形帰還シフトレジスタ（LFSR）によるノイズを作ります。波形・振幅の分布・平均したスペクトラム・スペクトログラムで表示し、スペクトラムの傾きを測ります。どのノイズも実効値を −20 dBFS にそろえるので、切り替えても大きさは変わりません。</PageTitle>
+<ToolLayout id="noise" note="実在の音源のプリセットはシフトレジスタの動きだけをまねたもので、音量の包絡や出力の回路は含みません。">
+  <Fragment slot="desc">ホワイト・ピンク・ブラウン・ブルー・バイオレット・グレー・ベルベットの各ノイズと、線形帰還シフトレジスタ（LFSR）によるノイズを作ります。波形・振幅の分布・平均したスペクトラム・スペクトログラムで表示し、スペクトラムの傾きを測ります。どのノイズも実効値を −20 dBFS にそろえるので、切り替えても大きさは変わりません。</Fragment>
 
   <div class="tgrid">
     <div class="col c1">
@@ -196,8 +191,9 @@ const name = 'ノイズジェネレータ';
     </Collapsible>
   </div>
 
-  <RelatedTools current="noise" />
-  <script>
-    import '../tools/noise/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/noise/client';
+    </script>
+  </Fragment>
+</ToolLayout>

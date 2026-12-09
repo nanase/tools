@@ -2,11 +2,9 @@
 import Collapsible from '@components/Collapsible.astro';
 import HowSteps from '@components/HowSteps.astro';
 import LedToggle from '@components/LedToggle.astro';
-import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
-import RelatedTools from '@components/RelatedTools.astro';
 import Seg from '@components/Seg.astro';
-import SiteLayout from '../layouts/SiteLayout.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import '../tools/karnaugh/style.css';
 import { HOW } from '../tools/karnaugh/how';
 import { MAX_N } from '../tools/karnaugh/logic';
@@ -24,13 +22,12 @@ import {
   ttHtml,
 } from '../tools/karnaugh/view';
 
-const name = 'カルノー図';
 const st = initState();
 const r = solve(st);
 const NS = Array.from({ length: MAX_N - 1 }, (_, i) => i + 2);
 ---
-<SiteLayout title={name} tool={{ id: 'karnaugh', name }}>
-  <PageTitle title={name}>真理値表から最小の論理式と回路を求めます。出力の 0・1・X を押して切り替えると、カルノー図の囲み・式・回路がその場で変わります。</PageTitle>
+<ToolLayout id="karnaugh">
+  <Fragment slot="desc">真理値表から最小の論理式と回路を求めます。出力の 0・1・X を押して切り替えると、カルノー図の囲み・式・回路がその場で変わります。</Fragment>
 
   <div class="tgrid km-grid" id="km">
     <Panel hid="hd-tt" title="真理値表" class="km-a-tt" fixed>
@@ -101,8 +98,9 @@ const NS = Array.from({ length: MAX_N - 1 }, (_, i) => i + 2);
     </Collapsible>
   </div>
 
-  <RelatedTools current="karnaugh" />
-  <script>
-    import '../tools/karnaugh/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/karnaugh/client';
+    </script>
+  </Fragment>
+</ToolLayout>

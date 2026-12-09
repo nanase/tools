@@ -2,10 +2,8 @@
 import ChoiceRow from '@components/ChoiceRow.astro';
 import DsPage from '@components/DsPage.astro';
 import DsShapeRow from '@components/DsShapeRow.astro';
-import PageTitle from '@components/PageTitle.astro';
 import ParamRow from '@components/ParamRow.astro';
-import RelatedTools from '@components/RelatedTools.astro';
-import SiteLayout from '../layouts/SiteLayout.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import '../styles/ds.css';
 import '../tools/red-black-tree/style.css';
 import { DEFS, STAGES } from '../tools/red-black-tree/model';
@@ -14,8 +12,8 @@ import Theory from '../tools/red-black-tree/Theory.astro';
 
 const name = '赤黒木';
 ---
-<SiteLayout title={name} tool={{ id: 'red-black-tree', name }}>
-  <PageTitle title={name}>ノードを赤と黒に塗り分け、回転と色の変更で木を低く保つ二分探索木です。順に並んだキーを入れても傾きません。</PageTitle>
+<ToolLayout id="red-black-tree">
+  <Fragment slot="desc">ノードを赤と黒に塗り分け、回転と色の変更で木を低く保つ二分探索木です。順に並んだキーを入れても傾きません。</Fragment>
 
   <DsPage id="rb" title={name} label={name} defs={DEFS} current="rb" matAux="n = キーの数" avgHead="n = 31 の平均" avgTitle="キー 31 個で 8 通りのデータを試した 1 回の平均" speed={SPEED} vol={VOL}>
     <Fragment slot="legend">
@@ -53,8 +51,9 @@ const name = '赤黒木';
     <Theory slot="theory" />
   </DsPage>
 
-  <RelatedTools current="red-black-tree" />
-  <script>
-    import '../tools/red-black-tree/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/red-black-tree/client';
+    </script>
+  </Fragment>
+</ToolLayout>

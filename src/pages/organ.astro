@@ -5,20 +5,18 @@ import Collapsible from '@components/Collapsible.astro';
 import MidiFileParts from '@components/MidiFileParts.astro';
 import MidiPanel from '@components/MidiPanel.astro';
 import More from '@components/More.astro';
-import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
 import ReadBar from '@components/ReadBar.astro';
-import RelatedTools from '@components/RelatedTools.astro';
 import Row from '@components/Row.astro';
 import Seg from '@components/Seg.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import Transport from '@components/Transport.astro';
 import TransportButton from '@components/TransportButton.astro';
 import TransportState from '@components/TransportState.astro';
 import { ROOMS } from '@lib/audio/reverb';
 import { outVol, TEMPO } from '@lib/music/play-params';
 import { gridSvg } from '@lib/ui/scope';
-import SiteLayout from '../layouts/SiteLayout.astro';
 import '../tools/organ/style.css';
 import Credits from '../tools/organ/Credits.astro';
 import { A4S, CUT, DIST, EXAG, FMAX, SCALE, SLOW, SPANS, SWELL, VOL0, WIND } from '../tools/organ/params';
@@ -27,8 +25,6 @@ import { DIVS, divOf, STOPS, VIEW0 } from '../tools/organ/stops';
 import Theory from '../tools/organ/Theory.astro';
 import { TEMPERAMENTS } from '../tools/organ/tuning';
 
-const name = 'オルガン';
-/* 同じカテゴリの後ろに、ほかのカテゴリのツールを並べる */
 /* 鍵盤は実際のコンソールと同じく、上から第 2 手鍵盤・第 1 手鍵盤・ペダルの順に並べる */
 const CONSOLE = (['II', 'I', 'P'] as const).map(divOf);
 const COUPLERS = [
@@ -37,8 +33,8 @@ const COUPLERS = [
   ['II/P', 'ペダルの鍵で第 2 手鍵盤のストップ'],
 ] as const;
 ---
-<SiteLayout title={name} tool={{ id: 'organ', name }} note="音と計算結果は論文の模型を簡略化した物理モデルによるものです。">
-  <PageTitle title={name}>フルー管（唇管）は、口から吹き出す空気の薄い流れ（ジェット）が管の中の音で揺れ、唇の内と外へ振り分けられて音を保つ自励振動として、リード管（舌管）は、真鍮の舌がシャロットに当たって風を断続させる自励振動として計算します。管の長さと太さ、口の寸法、風圧から、管ごとの音が決まります。ストップを選んで鍵を押すと、その管が鳴ります。教会の残響を付けて、曲の演奏もできます。</PageTitle>
+<ToolLayout id="organ" note="音と計算結果は論文の模型を簡略化した物理モデルによるものです。">
+  <Fragment slot="desc">フルー管（唇管）は、口から吹き出す空気の薄い流れ（ジェット）が管の中の音で揺れ、唇の内と外へ振り分けられて音を保つ自励振動として、リード管（舌管）は、真鍮の舌がシャロットに当たって風を断続させる自励振動として計算します。管の長さと太さ、口の寸法、風圧から、管ごとの音が決まります。ストップを選んで鍵を押すと、その管が鳴ります。教会の残響を付けて、曲の演奏もできます。</Fragment>
 
   <div class="tgrid">
     <Panel hid="hd-pp" title="管と鍵盤" class="a-pp" fixed>
@@ -221,8 +217,9 @@ const COUPLERS = [
     </Collapsible>
   </div>
 
-  <RelatedTools current="organ" />
-  <script>
-    import '../tools/organ/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/organ/client';
+    </script>
+  </Fragment>
+</ToolLayout>

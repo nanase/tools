@@ -3,11 +3,9 @@ import ChoiceRow from '@components/ChoiceRow.astro';
 import Collapsible from '@components/Collapsible.astro';
 import LedToggle from '@components/LedToggle.astro';
 import More from '@components/More.astro';
-import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
-import RelatedTools from '@components/RelatedTools.astro';
-import SiteLayout from '../layouts/SiteLayout.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import '../styles/audio-input.css';
 import '../tools/tuner/style.css';
 import InputPanel from '@components/InputPanel.astro';
@@ -19,8 +17,6 @@ import { REF, TEMPERAMENTS, TOLS, TONICS, TRANSPOSE } from '../tools/tuner/param
 import Theory from '../tools/tuner/Theory.astro';
 import { bandY, MR, meterTicks, zonePath } from '../tools/tuner/view';
 
-const name = 'チューナー';
-/* 同じカテゴリの後ろに、ほかのカテゴリのツールを並べる */
 /* 目盛りの数字（−50・−14・0・+16・+50。±20 のときは −20・−14・0・+16・+20）と純正律の ▼ の位置。半径 265（数字）と MR + 2〜11（▼） */
 const at = (r: number, a: number) => [300 + r * Math.sin((a * Math.PI) / 180), 300 - r * Math.cos((a * Math.PI) / 180)];
 const JM = 1200 * Math.log2(5 / 4) - 400,
@@ -57,8 +53,8 @@ const S50 = scaleMarks(50),
 const INSTS = [['chr', 'クロマチック'] as const, ...INSTRUMENTS.map((i) => [i.v, i.name] as const)];
 const PCS = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
 ---
-<SiteLayout title={name} tool={{ id: 'tuner', name }} note="音声はこの端末の中だけで処理し、送信しません。">
-  <PageTitle title={name}>楽器の音をマイクで聴き、いちばん近い音名と、そこからのずれ（セント）を針で示します。ストロボに切り替えると、12 の音名の窓のうち、鳴っている音の窓の縞が止まって見えます。</PageTitle>
+<ToolLayout id="tuner" note="音声はこの端末の中だけで処理し、送信しません。">
+  <Fragment slot="desc">楽器の音をマイクで聴き、いちばん近い音名と、そこからのずれ（セント）を針で示します。ストロボに切り替えると、12 の音名の窓のうち、鳴っている音の窓の縞が止まって見えます。</Fragment>
   <div class="mini" aria-hidden="true"><span>NOTE<b id="mn">—</b></span><span>CENT<b id="mc">—</b></span><span><i>f</i><b id="mf">—</b></span></div>
 
   <div class="tgrid">
@@ -181,8 +177,9 @@ const PCS = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯
     </Collapsible>
   </div>
 
-  <RelatedTools current="tuner" />
-  <script>
-    import '../tools/tuner/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/tuner/client';
+    </script>
+  </Fragment>
+</ToolLayout>

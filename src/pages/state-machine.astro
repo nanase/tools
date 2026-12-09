@@ -2,10 +2,8 @@
 import Collapsible from '@components/Collapsible.astro';
 import HowSteps from '@components/HowSteps.astro';
 import LedToggle from '@components/LedToggle.astro';
-import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
-import RelatedTools from '@components/RelatedTools.astro';
-import SiteLayout from '../layouts/SiteLayout.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import '../tools/state-machine/style.css';
 import { diagramSvg } from '../tools/state-machine/diagram';
 import { HOW } from '../tools/state-machine/how';
@@ -13,11 +11,10 @@ import { DEF_ID, SCENE, stateName } from '../tools/state-machine/scenes';
 import Theory from '../tools/state-machine/Theory.astro';
 import { evButtons, LONGEST_EVENT, LONGEST_STATE, menuHtml, pickerFace, sceneSvg } from '../tools/state-machine/view';
 
-const name = 'ステートマシン';
 const DEF = SCENE[DEF_ID];
 ---
-<SiteLayout title={name} tool={{ id: 'state-machine', name }}>
-  <PageTitle title={name}>信号機・踏切・自動販売機など身の回りの機械を、状態と遷移で表します。入力のボタンか絵の中の部品を押すと、場面が動き、状態遷移図の今の状態とたどった矢印が光ります。</PageTitle>
+<ToolLayout id="state-machine">
+  <Fragment slot="desc">信号機・踏切・自動販売機など身の回りの機械を、状態と遷移で表します。入力のボタンか絵の中の部品を押すと、場面が動き、状態遷移図の今の状態とたどった矢印が光ります。</Fragment>
 
   <div class="tgrid sm-grid" id="sm">
     <Panel hid="hd-scn" title="場面" class="sm-a-scn" fixed>
@@ -56,8 +53,9 @@ const DEF = SCENE[DEF_ID];
     </Collapsible>
   </div>
 
-  <RelatedTools current="state-machine" />
-  <script>
-    import '../tools/state-machine/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/state-machine/client';
+    </script>
+  </Fragment>
+</ToolLayout>

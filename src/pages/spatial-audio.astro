@@ -4,22 +4,18 @@ import Collapsible from '@components/Collapsible.astro';
 import HowSteps from '@components/HowSteps.astro';
 import LedToggle from '@components/LedToggle.astro';
 import More from '@components/More.astro';
-import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
-import RelatedTools from '@components/RelatedTools.astro';
-import SiteLayout from '../layouts/SiteLayout.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import '../tools/spatial-audio/style.css';
 import Credits from '../tools/spatial-audio/Credits.astro';
 import { HOW } from '../tools/spatial-audio/how';
 import { OBS_PRESETS, SCENES, SOUNDS } from '../tools/spatial-audio/model';
 import { MODE_OPT, OBS_P, ONOFF, PARAMS, PLACE_OPT, SPACE, SRC_VOL } from '../tools/spatial-audio/params';
 import Theory from '../tools/spatial-audio/Theory.astro';
-
-const name = '立体音響';
 ---
-<SiteLayout title={name} tool={{ id: 'spatial-audio', name }} note="音はこの端末の中で作り、送信しません。">
-  <PageTitle title={name}>両耳に届く音の違いから、頭のまわりの音の向きを聞き分けます。音源と聞き手を自由に動かし、場所による響きの違いもヘッドホンで聞けます。</PageTitle>
+<ToolLayout id="spatial-audio" note="音はこの端末の中で作り、送信しません。">
+  <Fragment slot="desc">両耳に届く音の違いから、頭のまわりの音の向きを聞き分けます。音源と聞き手を自由に動かし、場所による響きの違いもヘッドホンで聞けます。</Fragment>
 
   <div class="tgrid sa-grid" id="sa">
     <div class="sa-main">
@@ -105,8 +101,9 @@ const name = '立体音響';
     </Collapsible>
   </div>
 
-  <RelatedTools current="spatial-audio" />
-  <script>
-    import '../tools/spatial-audio/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/spatial-audio/client';
+    </script>
+  </Fragment>
+</ToolLayout>

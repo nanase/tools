@@ -2,11 +2,9 @@
 import ChoiceRow from '@components/ChoiceRow.astro';
 import DsPage from '@components/DsPage.astro';
 import DsShapeRow from '@components/DsShapeRow.astro';
-import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
-import RelatedTools from '@components/RelatedTools.astro';
-import SiteLayout from '../layouts/SiteLayout.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import '../styles/ds.css';
 import '../tools/b-tree/style.css';
 import { DEFS, STAGES } from '../tools/b-tree/defs';
@@ -15,8 +13,8 @@ import Theory from '../tools/b-tree/Theory.astro';
 
 const name = 'B木';
 ---
-<SiteLayout title={name} tool={{ id: 'b-tree', name }}>
-  <PageTitle title={name}>1 つのノードに多くのキーを入れた、段の少ない探索木です。ディスクを読む回数が少ないので、データベースやファイルシステムで使われます。</PageTitle>
+<ToolLayout id="b-tree">
+  <Fragment slot="desc">1 つのノードに多くのキーを入れた、段の少ない探索木です。ディスクを読む回数が少ないので、データベースやファイルシステムで使われます。</Fragment>
 
   <DsPage id="bt" title={name} label={name} defs={DEFS} current="b" matAux="n = キーの数　m = 次数　k = 読むキーの数　* 償却" avgHead="n = 31 の平均" avgTitle="キー 31 個で 8 通りのデータを試した 1 回の平均。読み込みと書き込みの合計" speed={SPEED} vol={VOL}>
     <Fragment slot="legend">
@@ -63,8 +61,9 @@ const name = 'B木';
     <Theory slot="theory" />
   </DsPage>
 
-  <RelatedTools current="b-tree" />
-  <script>
-    import '../tools/b-tree/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/b-tree/client';
+    </script>
+  </Fragment>
+</ToolLayout>

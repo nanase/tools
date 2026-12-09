@@ -6,20 +6,16 @@ import DatePicker from '@components/DatePicker.astro';
 import FsButton from '@components/FsButton.astro';
 import LedToggle from '@components/LedToggle.astro';
 import More from '@components/More.astro';
-import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import PlanetSite from '@components/PlanetSite.astro';
-import RelatedTools from '@components/RelatedTools.astro';
 import Seg from '@components/Seg.astro';
-import SiteLayout from '../layouts/SiteLayout.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import '@lib/planet/planet.css';
 import { SPEEDS } from '../tools/saturn/params';
 import Theory from '../tools/saturn/Theory.astro';
-
-const name = '土星';
 ---
-<SiteLayout title={name} tool={{ id: 'saturn', name }} note="模様: NASA/ESA Hubble OPAL（PI: Simon, GO13937, STScI, DOI 10.17909/T9G593, CC BY 4.0）を加工 · 環の透け具合: NASA PDS Cassini VIMS · 環の色: NASA/JPL/Space Science Institute（PIA11142）· 8 衛星: astronomia（MIT, Copyright (c) 2013 Sonia Keys, 2016 commenthol）· ほかの衛星: JPL Horizons · 名前と群: ウィキペディア日本語版（CC BY-SA 4.0）">
-  <PageTitle title={name}>選んだ日時と観測地から見た土星と環と衛星を描きます。</PageTitle>
+<ToolLayout id="saturn" note="模様: NASA/ESA Hubble OPAL（PI: Simon, GO13937, STScI, DOI 10.17909/T9G593, CC BY 4.0）を加工 · 環の透け具合: NASA PDS Cassini VIMS · 環の色: NASA/JPL/Space Science Institute（PIA11142）· 8 衛星: astronomia（MIT, Copyright (c) 2013 Sonia Keys, 2016 commenthol）· ほかの衛星: JPL Horizons · 名前と群: ウィキペディア日本語版（CC BY-SA 4.0）">
+  <Fragment slot="desc">選んだ日時と観測地から見た土星と環と衛星を描きます。</Fragment>
 
   <div class="tgrid pn-grid pn-sat">
 
@@ -119,8 +115,9 @@ const name = '土星';
     </Collapsible>
   </div>
 
-  <RelatedTools current="saturn" />
-  <script>
-    import '../tools/saturn/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/saturn/client';
+    </script>
+  </Fragment>
+</ToolLayout>

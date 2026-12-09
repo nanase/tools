@@ -2,19 +2,15 @@
 import ChoiceRow from '@components/ChoiceRow.astro';
 import Collapsible from '@components/Collapsible.astro';
 import More from '@components/More.astro';
-import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
-import RelatedTools from '@components/RelatedTools.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import type { ParamDef } from '@lib/ui/param-def';
 import { gridSvg } from '@lib/ui/scope';
-import SiteLayout from '../layouts/SiteLayout.astro';
 import '../tools/kalman/style.css';
 import { FILT, SCENES, SPEEDS, TRUE, TS } from '../tools/kalman/params';
 import Theory from '../tools/kalman/Theory.astro';
 
-const name = 'カルマンフィルタ';
-/* 同じカテゴリの後ろに、ほかのカテゴリのツールを並べる */
 /** 定義の一覧から、キーの順に行を取り出す */
 const pick = (L: readonly ParamDef[], ks: readonly string[]) =>
   ks.map((k) => {
@@ -25,8 +21,8 @@ const pick = (L: readonly ParamDef[], ks: readonly string[]) =>
 const PH =
   '<span data-p="pred">予測</span><i aria-hidden="true">→</i><span data-p="obs">観測</span><i aria-hidden="true">→</i><span data-p="upd">更新</span>';
 ---
-<SiteLayout title={name} tool={{ id: 'kalman', name }} note="台車の加速度と観測の雑音を、平均 0 の正規分布の白色雑音とした模型による参考値です。">
-  <PageTitle title={name}>線路を走る台車の位置を、雑音のある距離計の値から推定するカルマンフィルタです。予測の分布と観測の分布を掛け合わせて推定を更新する仕組みを、位置の山で確かめられます。位置と速度の平面では、不確かさの楕円が予測で膨らみ、観測で縮みます。フィルタの雑音の見積りを本当の値からずらすと、推定がどう崩れるかを誤差のグラフと正規化イノベーション 2 乗で比べられます。</PageTitle>
+<ToolLayout id="kalman" note="台車の加速度と観測の雑音を、平均 0 の正規分布の白色雑音とした模型による参考値です。">
+  <Fragment slot="desc">線路を走る台車の位置を、雑音のある距離計の値から推定するカルマンフィルタです。予測の分布と観測の分布を掛け合わせて推定を更新する仕組みを、位置の山で確かめられます。位置と速度の平面では、不確かさの楕円が予測で膨らみ、観測で縮みます。フィルタの雑音の見積りを本当の値からずらすと、推定がどう崩れるかを誤差のグラフと正規化イノベーション 2 乗で比べられます。</Fragment>
 
   <div class="tgrid">
     <Panel hid="hd-fig" title="線路と推定" class="a-fig" fixed>
@@ -103,8 +99,9 @@ const PH =
     </Collapsible>
   </div>
 
-  <RelatedTools current="kalman" />
-  <script>
-    import '../tools/kalman/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/kalman/client';
+    </script>
+  </Fragment>
+</ToolLayout>

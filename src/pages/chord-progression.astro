@@ -2,13 +2,11 @@
 import ChoiceRow from '@components/ChoiceRow.astro';
 import Collapsible from '@components/Collapsible.astro';
 import LedToggle from '@components/LedToggle.astro';
-import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
-import RelatedTools from '@components/RelatedTools.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import { ROOMS } from '@lib/audio/reverb';
 import { outVol } from '@lib/music/play-params';
-import SiteLayout from '../layouts/SiteLayout.astro';
 import '../tools/chord-progression/style.css';
 import How from '../tools/chord-progression/How.astro';
 import { ICON } from '../tools/chord-progression/icons';
@@ -17,13 +15,12 @@ import { SAMPLES } from '../tools/chord-progression/samples';
 import { STYLE_NAMES, STYLE_ORDER } from '../tools/chord-progression/song';
 import Theory from '../tools/chord-progression/Theory.astro';
 
-const name = 'コード進行';
 const samples = SAMPLES;
 const rooms = ROOMS.map((r) => [r.v, r.name] as [string, string]);
 const styles = STYLE_ORDER.map((s) => [s, STYLE_NAMES[s]] as [string, string]);
 ---
-<SiteLayout title={name} tool={{ id: 'chord-progression', name }}>
-  <PageTitle title={name}>和音の地図を歩いて進行を作り、バンドで鳴らします。</PageTitle>
+<ToolLayout id="chord-progression">
+  <Fragment slot="desc">和音の地図を歩いて進行を作り、バンドで鳴らします。</Fragment>
 
   <div class="tgrid" id="cp-page">
     <Panel hid="hd-map" title="和音の地図" class="cp-mapp" fixed>
@@ -95,8 +92,9 @@ const styles = STYLE_ORDER.map((s) => [s, STYLE_NAMES[s]] as [string, string]);
     </Collapsible>
   </div>
 
-  <RelatedTools current="chord-progression" />
-  <script>
-    import '../tools/chord-progression/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/chord-progression/client';
+    </script>
+  </Fragment>
+</ToolLayout>

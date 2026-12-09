@@ -3,12 +3,10 @@ import ChoiceRow from '@components/ChoiceRow.astro';
 import Collapsible from '@components/Collapsible.astro';
 import LedToggle from '@components/LedToggle.astro';
 import More from '@components/More.astro';
-import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
-import RelatedTools from '@components/RelatedTools.astro';
 import Seg from '@components/Seg.astro';
-import SiteLayout from '../layouts/SiteLayout.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import '../tools/jjy/style.css';
 import { DEFAULTS } from '../tools/jjy/code';
 import Fan from '../tools/jjy/Fan.astro';
@@ -17,13 +15,11 @@ import { PARAMS } from '../tools/jjy/params';
 import Theory from '../tools/jjy/Theory.astro';
 import Timecode from '../tools/jjy/Timecode.astro';
 
-const name = 'JJY';
 const off = offRows(DEFAULTS);
 const rows = (tab: OptRow['tab']) => OPT_ROWS.filter((r) => r.tab === tab);
-/* 同じカテゴリの後ろに、ほかのカテゴリのツールを並べる */
 ---
-<SiteLayout title={name} tool={{ id: 'jjy', name }} note="時刻はこの端末の時計をもとにしています。">
-  <PageTitle title={name}>電波時計などで利用されている標準電波 JJY の信号をシミュレートします。日本標準時から 1 分ごとのタイムコードを作り、符号の種類で色分けして表示します。音で鳴らして、電波時計の時刻合わせにも使えます。</PageTitle>
+<ToolLayout id="jjy" note="時刻はこの端末の時計をもとにしています。">
+  <Fragment slot="desc">電波時計などで利用されている標準電波 JJY の信号をシミュレートします。日本標準時から 1 分ごとのタイムコードを作り、符号の種類で色分けして表示します。音で鳴らして、電波時計の時刻合わせにも使えます。</Fragment>
   <div class="mini" aria-hidden="true"><span>JST<b id="mt"></b></span><span>SEC<b id="ms"></b></span><span>CODE<b id="mc"></b></span></div>
 
   <div class="tgrid">
@@ -76,8 +72,9 @@ const rows = (tab: OptRow['tab']) => OPT_ROWS.filter((r) => r.tab === tab);
     </Collapsible>
   </div>
 
-  <RelatedTools current="jjy" />
-  <script>
-    import '../tools/jjy/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/jjy/client';
+    </script>
+  </Fragment>
+</ToolLayout>

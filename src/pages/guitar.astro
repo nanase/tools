@@ -5,20 +5,18 @@ import LedToggle from '@components/LedToggle.astro';
 import MidiFileParts from '@components/MidiFileParts.astro';
 import MidiPanel from '@components/MidiPanel.astro';
 import More from '@components/More.astro';
-import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
 import ReadBar from '@components/ReadBar.astro';
-import RelatedTools from '@components/RelatedTools.astro';
 import Row from '@components/Row.astro';
 import Seg from '@components/Seg.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import Transport from '@components/Transport.astro';
 import TransportButton from '@components/TransportButton.astro';
 import TransportState from '@components/TransportState.astro';
 import { ROOMS } from '@lib/audio/reverb';
 import { outVol, TEMPO } from '@lib/music/play-params';
 import { gridSvg } from '@lib/ui/scope';
-import SiteLayout from '../layouts/SiteLayout.astro';
 import '../tools/guitar/style.css';
 import { BODY_TYPES, WOODS } from '@lib/acoustics/guitar/body';
 import { TOOLS as PICKS } from '@lib/acoustics/guitar/model';
@@ -50,8 +48,6 @@ import { bodyGrid } from '../tools/guitar/plot';
 import { PIECES } from '../tools/guitar/score';
 import Theory from '../tools/guitar/Theory.astro';
 
-const name = 'ギター';
-/* 同じカテゴリの後ろに、ほかのカテゴリのツールを並べる */
 const tunName = (n: readonly number[]) => {
   const L = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
   return [...n]
@@ -71,8 +67,8 @@ const PIANO = ROOTS.map((_, i) => {
   return k;
 });
 ---
-<SiteLayout title={name} tool={{ id: 'guitar', name }} note="音と計算結果は論文の模型を簡略化した物理モデルによるものです。">
-  <PageTitle title={name}>弦の振動と駒でつながった胴（表板とサウンドホールの空気の共振、高い周波数の多数のモード）を計算して、ギターの音を作ります。弦を押すとそのフレットを押さえて弾きます。押したまま動かすとビブラート、胴の上でなでると横切った弦が鳴ります。部屋の残響を付けて、曲の演奏もできます。</PageTitle>
+<ToolLayout id="guitar" note="音と計算結果は論文の模型を簡略化した物理モデルによるものです。">
+  <Fragment slot="desc">弦の振動と駒でつながった胴（表板とサウンドホールの空気の共振、高い周波数の多数のモード）を計算して、ギターの音を作ります。弦を押すとそのフレットを押さえて弾きます。押したまま動かすとビブラート、胴の上でなでると横切った弦が鳴ります。部屋の残響を付けて、曲の演奏もできます。</Fragment>
 
   <div class="tgrid">
     <Panel hid="hd-neck" title="指板" class="a-neck" fixed>
@@ -307,8 +303,9 @@ const PIANO = ROOTS.map((_, i) => {
     </Collapsible>
   </div>
 
-  <RelatedTools current="guitar" />
-  <script>
-    import '../tools/guitar/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/guitar/client';
+    </script>
+  </Fragment>
+</ToolLayout>

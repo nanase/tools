@@ -1,15 +1,12 @@
 ---
 import Collapsible from '@components/Collapsible.astro';
-import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
-import RelatedTools from '@components/RelatedTools.astro';
 import Seg from '@components/Seg.astro';
-import SiteLayout from '../layouts/SiteLayout.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import '../tools/image-corruption/style.css';
 import { COUNT_CHOICES, OP_CHOICES, PLACE_CHOICES, SAMPLE_CHOICES } from '../tools/image-corruption/params';
 import Theory from '../tools/image-corruption/Theory.astro';
 
-const name = '画像の破損';
 const ROWS: readonly {
   id: string;
   label: string;
@@ -81,8 +78,8 @@ const ENC = {
   ],
 };
 ---
-<SiteLayout title={name} tool={{ id: 'image-corruption', name }} note="画像はこの端末の中だけで処理し、送信しません。符号化と復号はこのツールの実装によるものです。">
-  <PageTitle title={name}>PNG・JPEG・GIF を同じ操作で壊して崩れ方を比べます。</PageTitle>
+<ToolLayout id="image-corruption" note="画像はこの端末の中だけで処理し、送信しません。符号化と復号はこのツールの実装によるものです。">
+  <Fragment slot="desc">PNG・JPEG・GIF を同じ操作で壊して崩れ方を比べます。</Fragment>
 
   <div class="ic-root" id="ic-root">
     <div class="ic-src">
@@ -147,8 +144,9 @@ const ENC = {
     </Collapsible>
   </div>
 
-  <RelatedTools current="image-corruption" />
-  <script>
-    import '../tools/image-corruption/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/image-corruption/client';
+    </script>
+  </Fragment>
+</ToolLayout>

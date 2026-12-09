@@ -3,11 +3,9 @@ import ChoiceRow from '@components/ChoiceRow.astro';
 import Collapsible from '@components/Collapsible.astro';
 import FsButton from '@components/FsButton.astro';
 import HowSteps from '@components/HowSteps.astro';
-import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
-import RelatedTools from '@components/RelatedTools.astro';
-import SiteLayout from '../layouts/SiteLayout.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import '../tools/prism-lens/style.css';
 import { ICON } from '../tools/prism-lens/icons';
 import { NAMES, ORDER } from '../tools/prism-lens/optics';
@@ -16,12 +14,11 @@ import { SCENE_KEYS, SCENES } from '../tools/prism-lens/scenes';
 import { STEPS } from '../tools/prism-lens/steps';
 import Theory from '../tools/prism-lens/Theory.astro';
 
-const name = 'プリズムとレンズ';
 const caps = SCENE_KEYS.map((k) => SCENES[k].cap);
 const longest = caps.reduce((a, b) => (b.length > a.length ? b : a), '');
 ---
-<SiteLayout title={name} tool={{ id: 'prism-lens', name }}>
-  <PageTitle title={name}>光源とプリズム・レンズ・鏡を自由に置いて回し、光が曲がり、色ごとに分かれ、跳ね返る様子を見ます。</PageTitle>
+<ToolLayout id="prism-lens">
+  <Fragment slot="desc">光源とプリズム・レンズ・鏡を自由に置いて回し、光が曲がり、色ごとに分かれ、跳ね返る様子を見ます。</Fragment>
 
   <div class="tgrid" id="pl">
     <Panel hid="hd-stage" title="光と部品" fixed>
@@ -56,8 +53,9 @@ const longest = caps.reduce((a, b) => (b.length > a.length ? b : a), '');
     </Collapsible>
   </div>
 
-  <RelatedTools current="prism-lens" />
-  <script>
-    import '../tools/prism-lens/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/prism-lens/client';
+    </script>
+  </Fragment>
+</ToolLayout>

@@ -2,28 +2,25 @@
 import ChoiceRow from '@components/ChoiceRow.astro';
 import Collapsible from '@components/Collapsible.astro';
 import LedToggle from '@components/LedToggle.astro';
-import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
-import RelatedTools from '@components/RelatedTools.astro';
 import Row from '@components/Row.astro';
 import Seg from '@components/Seg.astro';
 import StepTransport from '@components/StepTransport.astro';
-import SiteLayout from '../layouts/SiteLayout.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import '../tools/sort/style.css';
 import { ALGS, algOf, GROUPS } from '../tools/sort/algorithms';
 import { DISTS, shapeSvg } from '../tools/sort/data';
 import { SIZE, SPEED, VOL } from '../tools/sort/params';
 import Theory from '../tools/sort/Theory.astro';
 
-const name = 'ソート';
 const DEF = algOf('quick-last');
 /* 組み合わせの表の見出しは、語の切れ目で折り返す */
 const wrapHead = (s: string) => s.replace(/(に偏り|並び替え|済み|が少ない)/g, '<wbr>$1');
 const firstOfGroup = new Set(GROUPS.map((g) => ALGS.find((a) => a.g === g)?.id));
 ---
-<SiteLayout title={name} tool={{ id: 'sort', name }}>
-  <PageTitle title={name}>バーが小さい順に並ぶ様子を音とともに追います。アルゴリズムどうし、データどうしを並べて比べられます。</PageTitle>
+<ToolLayout id="sort">
+  <Fragment slot="desc">バーが小さい順に並ぶ様子を音とともに追います。アルゴリズムどうし、データどうしを並べて比べられます。</Fragment>
 
   <div class="tgrid" id="so" data-mode="one">
     <Panel hid="hd-fig" title={DEF.f} class="a-fig" fixed>
@@ -129,8 +126,9 @@ const firstOfGroup = new Set(GROUPS.map((g) => ALGS.find((a) => a.g === g)?.id))
     </Collapsible>
   </div>
 
-  <RelatedTools current="sort" />
-  <script>
-    import '../tools/sort/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/sort/client';
+    </script>
+  </Fragment>
+</ToolLayout>

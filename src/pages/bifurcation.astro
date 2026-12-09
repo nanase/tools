@@ -3,21 +3,16 @@ import ChoiceRow from '@components/ChoiceRow.astro';
 import Collapsible from '@components/Collapsible.astro';
 import LedToggle from '@components/LedToggle.astro';
 import More from '@components/More.astro';
-import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
-import RelatedTools from '@components/RelatedTools.astro';
 import Seg from '@components/Seg.astro';
-import SiteLayout from '../layouts/SiteLayout.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import '../tools/bifurcation/style.css';
 import { MAP_CHOICES, R, SCALES, SND_MODES, SPEEDS, VOL, X0, ZOOMS } from '../tools/bifurcation/params';
 import Theory from '../tools/bifurcation/Theory.astro';
-
-const name = '分岐図';
-/* 同じカテゴリの後ろに、ほかのカテゴリのツールを並べる */
 ---
-<SiteLayout title={name} tool={{ id: 'bifurcation', name }} note="倍精度の浮動小数点で計算した参考値です。音はこの端末の中で作り、送信しません。">
-  <PageTitle title={name}>ロジスティック写像など 9 つの写像のパラメータを動かし、周期倍分岐からカオスへ至る様子をクモの巣図・時系列・分岐図・リアプノフ指数で見ます。</PageTitle>
+<ToolLayout id="bifurcation" note="倍精度の浮動小数点で計算した参考値です。音はこの端末の中で作り、送信しません。">
+  <Fragment slot="desc">ロジスティック写像など 9 つの写像のパラメータを動かし、周期倍分岐からカオスへ至る様子をクモの巣図・時系列・分岐図・リアプノフ指数で見ます。</Fragment>
   <div class="mini" data-mini="op" aria-hidden="true"><span><i id="m-sym">r</i><b id="m-r"></b></span><span>PERIOD<b id="m-p"></b></span><span><i>λ</i><b id="m-lam"></b></span></div>
 
   <div class="tgrid">
@@ -99,8 +94,9 @@ const name = '分岐図';
     </Collapsible>
   </div>
 
-  <RelatedTools current="bifurcation" />
-  <script>
-    import '../tools/bifurcation/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/bifurcation/client';
+    </script>
+  </Fragment>
+</ToolLayout>

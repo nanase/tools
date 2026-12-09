@@ -1,21 +1,18 @@
 ---
 import Collapsible from '@components/Collapsible.astro';
 import More from '@components/More.astro';
-import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
-import RelatedTools from '@components/RelatedTools.astro';
 import Scope from '@components/Scope.astro';
 import Seg from '@components/Seg.astro';
 import SeriesSwitch from '@components/SeriesSwitch.astro';
-import SiteLayout from '../layouts/SiteLayout.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import '../tools/timer555/style.css';
 import { CIRCUITS } from '../tools/timer555/circuits';
 import { PARAMS } from '../tools/timer555/params';
 import Schematic from '../tools/timer555/Schematic.astro';
 import Theory from '../tools/timer555/Theory.astro';
 
-const name = 'タイマIC 555';
 const GROUPS: [string, string[]][] = [
   ['発振する回路', ['astable', 'diode', 'pwm', 'alt', 'vco', 'dark']],
   ['押すと動く回路', ['mono', 'bistable']],
@@ -26,8 +23,8 @@ const main = ORDER.map((k) => PARAMS.find((d) => d.k === k)).filter((d) => d !==
 const playIcon =
   '<svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.2l7.6 4.8L3 10.8z"/></svg><svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.8" height="9"/><rect x="7.2" y="1.5" width="2.8" height="9"/></svg>';
 ---
-<SiteLayout title={name} tool={{ id: 'timer555', name }} note="計算結果は理想素子モデルによる参考値です。">
-  <PageTitle title={name}>555 の応用回路 9 種を動かし、出力波形と回路の電圧・電流を見ます。抵抗とコンデンサの値、電源電圧を変えると、計算結果と波形がすぐに変わります。</PageTitle>
+<ToolLayout id="timer555" note="計算結果は理想素子モデルによる参考値です。">
+  <Fragment slot="desc">555 の応用回路 9 種を動かし、出力波形と回路の電圧・電流を見ます。抵抗とコンデンサの値、電源電圧を変えると、計算結果と波形がすぐに変わります。</Fragment>
 
   <div class="tgrid t5-grid">
     <div class="col">
@@ -80,8 +77,9 @@ const playIcon =
     </Collapsible>
   </div>
 
-  <RelatedTools current="timer555" />
-  <script>
-    import '../tools/timer555/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/timer555/client';
+    </script>
+  </Fragment>
+</ToolLayout>

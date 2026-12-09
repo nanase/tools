@@ -4,19 +4,16 @@ import ChoiceRow from '@components/ChoiceRow.astro';
 import Collapsible from '@components/Collapsible.astro';
 import FsButton from '@components/FsButton.astro';
 import LedToggle from '@components/LedToggle.astro';
-import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
-import RelatedTools from '@components/RelatedTools.astro';
 import Seg from '@components/Seg.astro';
-import SiteLayout from '../layouts/SiteLayout.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import '../styles/how.css';
 import '../tools/texture-filter/style.css';
 import { PITCH, VOL } from '../tools/texture-filter/params';
 import { STEPS } from '../tools/texture-filter/steps';
 import Theory from '../tools/texture-filter/Theory.astro';
 
-const name = 'テクスチャのフィルタ';
 const FILTERS = [
   ['0', '最近傍'],
   ['1', 'バイリニア'],
@@ -33,8 +30,8 @@ const SETS = [
 ];
 const longest = STEPS.reduce((a, s) => (s[2].length > a.length ? s[2] : a), '');
 ---
-<SiteLayout title={name} tool={{ id: 'texture-filter', name }}>
-  <PageTitle title={name}>遠くの道路の白線がちらつく理由とフィルタの効き目を見ます。遠い所ほど小さく縮めた絵から色を読むのがミップマップです。</PageTitle>
+<ToolLayout id="texture-filter">
+  <Fragment slot="desc">遠くの道路の白線がちらつく理由とフィルタの効き目を見ます。遠い所ほど小さく縮めた絵から色を読むのがミップマップです。</Fragment>
 
   <div class="tgrid" id="tf" data-mode="one">
     <Panel hid="hd-fl" title="映像" class="a-fl" fixed>
@@ -101,8 +98,9 @@ const longest = STEPS.reduce((a, s) => (s[2].length > a.length ? s[2] : a), '');
     </Collapsible>
   </div>
 
-  <RelatedTools current="texture-filter" />
-  <script>
-    import '../tools/texture-filter/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/texture-filter/client';
+    </script>
+  </Fragment>
+</ToolLayout>

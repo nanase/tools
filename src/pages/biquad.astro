@@ -4,15 +4,12 @@ import ChoiceRow from '@components/ChoiceRow.astro';
 import Collapsible from '@components/Collapsible.astro';
 import LedToggle from '@components/LedToggle.astro';
 import More from '@components/More.astro';
-import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
 import ReadBar from '@components/ReadBar.astro';
-import RelatedTools from '@components/RelatedTools.astro';
 import Row from '@components/Row.astro';
 import Seg from '@components/Seg.astro';
-import Toast from '@components/Toast.astro';
-import SiteLayout from '../layouts/SiteLayout.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import '../tools/biquad/style.css';
 import { gridSvg } from '@lib/ui/scope';
 import { hzMath } from '../tools/biquad/math';
@@ -22,13 +19,11 @@ import { GROUPS, SOURCES, SRC0 } from '../tools/biquad/source';
 import Theory from '../tools/biquad/Theory.astro';
 import Credits from '../tools/spatial-audio/Credits.astro';
 
-const name = '双2次フィルタ';
 const row = (ks: string[]) => PARAMS.filter((d) => ks.includes(d.k));
 const t0 = TYPES[0];
-/* 同じカテゴリの後ろに、ほかのカテゴリのツールを並べる */
 ---
-<SiteLayout title={name} tool={{ id: 'biquad', name }} note="係数と特性は倍精度の数値計算による参考値です。">
-  <PageTitle title={name}>双2次フィルタ（バイクアッドフィルタ）の係数を、フィルタの種類・カットオフ周波数・Q・増幅量・サンプリング周波数から求めます。周波数特性とインパルス応答を描き、ノイズ・楽器・自然の音・声や手持ちの音のファイルに掛けた音も聞けます。</PageTitle>
+<ToolLayout id="biquad" note="係数と特性は倍精度の数値計算による参考値です。" toast>
+  <Fragment slot="desc">双2次フィルタ（バイクアッドフィルタ）の係数を、フィルタの種類・カットオフ周波数・Q・増幅量・サンプリング周波数から求めます。周波数特性とインパルス応答を描き、ノイズ・楽器・自然の音・声や手持ちの音のファイルに掛けた音も聞けます。</Fragment>
   <div class="mini" data-mini="op" aria-hidden="true"><span id="mt"></span><span><i>f</i><sub>c</sub><b id="mfc"></b></span><span><i>Q</i><b id="mq2"></b></span><span><i>A</i>(<i>f</i><sub>c</sub>)<b id="ma"></b></span></div>
 
   <div class="tgrid">
@@ -154,9 +149,9 @@ const t0 = TYPES[0];
     </Collapsible>
   </div>
 
-  <RelatedTools current="biquad" />
-  <Toast />
-  <script>
-    import '../tools/biquad/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/biquad/client';
+    </script>
+  </Fragment>
+</ToolLayout>

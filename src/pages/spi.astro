@@ -3,25 +3,22 @@ import ChoiceRow from '@components/ChoiceRow.astro';
 import Collapsible from '@components/Collapsible.astro';
 import HowSteps from '@components/HowSteps.astro';
 import LedToggle from '@components/LedToggle.astro';
-import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
-import RelatedTools from '@components/RelatedTools.astro';
 import Row from '@components/Row.astro';
-import SiteLayout from '../layouts/SiteLayout.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import '../tools/spi/style.css';
 import { HOW } from '../tools/spi/how';
 import { iconSvg } from '../tools/spi/icons';
 import { CONN_OPT, DEST_OPT, MODE_OPT, ORDER_OPT, PARAMS } from '../tools/spi/params';
 import Theory from '../tools/spi/Theory.astro';
 
-const name = 'SPI';
 const P = Object.fromEntries(PARAMS.map((d) => [d.k, d]));
 const playIcon =
   '<svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.2l7.6 4.8L3 10.8z"/></svg><svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.8" height="9"/><rect x="7.2" y="1.5" width="2.8" height="9"/></svg>';
 ---
-<SiteLayout title={name} tool={{ id: 'spi', name }}>
-  <PageTitle title={name}>4 本の線で機器がデータを交換する SPI の信号を追います。</PageTitle>
+<ToolLayout id="spi">
+  <Fragment slot="desc">4 本の線で機器がデータを交換する SPI の信号を追います。</Fragment>
 
   <div class="tgrid sp-grid" id="spi">
     <div class="sp-main">
@@ -114,8 +111,9 @@ const playIcon =
     </Collapsible>
   </div>
 
-  <RelatedTools current="spi" />
-  <script>
-    import '../tools/spi/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/spi/client';
+    </script>
+  </Fragment>
+</ToolLayout>

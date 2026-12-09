@@ -4,20 +4,18 @@ import Collapsible from '@components/Collapsible.astro';
 import MidiFileParts from '@components/MidiFileParts.astro';
 import MidiPanel from '@components/MidiPanel.astro';
 import More from '@components/More.astro';
-import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
 import ReadBar from '@components/ReadBar.astro';
-import RelatedTools from '@components/RelatedTools.astro';
 import Row from '@components/Row.astro';
 import Seg from '@components/Seg.astro';
+import ToolLayout from '@components/ToolLayout.astro';
 import Transport from '@components/Transport.astro';
 import TransportButton from '@components/TransportButton.astro';
 import TransportState from '@components/TransportState.astro';
 import { ROOMS } from '@lib/audio/reverb';
 import { outVol, TEMPO } from '@lib/music/play-params';
 import { gridSvg } from '@lib/ui/scope';
-import SiteLayout from '../layouts/SiteLayout.astro';
 import '../tools/trumpet/style.css';
 import Credits from '../tools/trumpet/Credits.astro';
 import { FINGERS, PARTIALS } from '../tools/trumpet/notes';
@@ -28,13 +26,11 @@ import { MP_STATIC, MP_VIEW } from '../tools/trumpet/shapes';
 import { AIR_FILLS, SIDE_ITEMS, SIDE_TEXT, SIDE_VIEW } from '../tools/trumpet/side';
 import Theory from '../tools/trumpet/Theory.astro';
 
-const name = 'トランペット';
-/* 同じカテゴリの後ろに、ほかのカテゴリのツールを並べる */
 /** はしご の段（高い倍音から） */
 const ROWS = [...PARTIALS].reverse().filter((n) => n <= 8);
 ---
-<SiteLayout title={name} tool={{ id: 'trumpet', name }} note="音と計算結果は論文の模型を簡略化した物理モデルによるものです。">
-  <PageTitle title={name}>唇の振動（外へ開く弁）、マウスピースからリードパイプ・3 本のピストン・ベルまでの管の中を行き来する波、強く吹いたときに波が切り立つ非線形の伝搬、ベルからの放射を計算して、トランペットの音を作ります。ピストンを押して倍音を選び、「吹く」で鳴らせます。倍音のはしごで、同じ指使いのまま唇の張りで鳴る音が変わる様子を確かめられます。曲の演奏もできます。</PageTitle>
+<ToolLayout id="trumpet" note="音と計算結果は論文の模型を簡略化した物理モデルによるものです。">
+  <Fragment slot="desc">唇の振動（外へ開く弁）、マウスピースからリードパイプ・3 本のピストン・ベルまでの管の中を行き来する波、強く吹いたときに波が切り立つ非線形の伝搬、ベルからの放射を計算して、トランペットの音を作ります。ピストンを押して倍音を選び、「吹く」で鳴らせます。倍音のはしごで、同じ指使いのまま唇の張りで鳴る音が変わる様子を確かめられます。曲の演奏もできます。</Fragment>
 
   <div class="tgrid">
     <Panel hid="hd-fig" title="トランペット" class="a-fig" fixed>
@@ -272,8 +268,9 @@ const ROWS = [...PARTIALS].reverse().filter((n) => n <= 8);
     </Collapsible>
   </div>
 
-  <RelatedTools current="trumpet" />
-  <script>
-    import '../tools/trumpet/client';
-  </script>
-</SiteLayout>
+  <Fragment slot="script">
+    <script>
+      import '../tools/trumpet/client';
+    </script>
+  </Fragment>
+</ToolLayout>
