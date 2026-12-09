@@ -30,7 +30,7 @@ export interface ViewCtx {
   V: { readonly vel: number };
   audio: PianoAudio;
   /** 模型（設定を変えるたびに作り直す） */
-  model: { readonly PM: Piano; readonly BD: BoardDesc };
+  M: { readonly PM: Piano; readonly BD: BoardDesc };
   nowS: () => number;
   qv: (v: number) => number;
   strikeOf: (key: number, v: number) => Strike;
@@ -48,7 +48,7 @@ export interface ViewCtx {
 }
 
 export function createView(c: ViewCtx) {
-  const { S, V, audio, model: M, nowS, qv, strikeOf, press, lift, rollNow, kv, sym, nv, ex, sl, sg, a4, tun } = c;
+  const { S, V, audio, M, nowS, qv, strikeOf, press, lift, rollNow, kv, sym, nv, ex, sl, sg, a4, tun } = c;
 
   /* ---------- 鍵盤と弦 ---------- */
   const keys = new Keys($<SVGSVGElement>('#kbd'), {

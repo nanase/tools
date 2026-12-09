@@ -150,7 +150,7 @@ function strikeOf(key: number, v: number, free: (k: number) => boolean = () => f
   return s;
 }
 /** 図が読む模型 */
-const model = {
+const M = {
   get PM() {
     return PM;
   },
@@ -164,7 +164,7 @@ const { keys, setKbView, kbBar, graph, table, graphData, results, boardView, wav
   S,
   V,
   audio,
-  model,
+  M,
   nowS,
   qv,
   strikeOf,

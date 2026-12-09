@@ -3,7 +3,7 @@
  * model（結合したモード・撥弦・共鳴・ビブラート）・noise（すべる音）・chords（押さえ方と次のコードと推定）・
  * score（曲の解析関数と運指）・file（MIDI の音符の寄せ集め）・engine（胴の模型を渡す形と定位の重みだけ）。
  * 対象外は engine.ts の Engine・Voice など音を作るクラス、worklet.ts、worker.ts、audio.ts（音の出力）、
- * score.ts の PIECES と chaconne.ts（曲のデータ）、client・model・view・play・midi・chord-box・neck・plot・params（描画と状態）
+ * score.ts の PIECES と chaconne.ts（曲のデータ）、このフォルダの client・model（模型の作り直し）・view・play・midi・chord-box と neck・plot・params（描画と状態）
  */
 
 import { AIR, etaAir } from '../../../src/lib/acoustics/air';
