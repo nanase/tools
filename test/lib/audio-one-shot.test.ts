@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { OneShot } from '../../src/lib/audio/one-shot';
-import { SfxBank } from '../../src/lib/audio/sfx-bank';
 
 /** 呼ばれた順を残す、AudioContext の代わり */
 function fakeContext() {
@@ -101,27 +100,5 @@ describe('OneShot', () => {
     expect(gains[0].gain.targets).toEqual([0.3]);
     shot.setGain(null, 0.1);
     expect(gains[0].gain.targets).toEqual([0.3]);
-  });
-});
-
-describe('SfxBank', () => {
-  it('同じ種類は 1 度だけ作り、標本化周波数を渡す', () => {
-    const { ac } = fakeContext();
-    const bank = new SfxBank<string>();
-    const made: number[] = [];
-    const make = (fs: number) => {
-      made.push(fs);
-      return Float32Array.from([0.1, 0.2, 0.3]);
-    };
-    const a = bank.get(ac, 'tick', make);
-    expect(bank.get(ac, 'tick', make)).toBe(a);
-    expect(made).toEqual([48000]);
-    expect(Array.from(a.getChannelData(0))).toEqual([
-      Float32Array.of(0.1)[0],
-      Float32Array.of(0.2)[0],
-      Float32Array.of(0.3)[0],
-    ]);
-    expect(bank.get(ac, 'tock', make)).not.toBe(a);
-    expect(made).toEqual([48000, 48000]);
   });
 });

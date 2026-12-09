@@ -279,6 +279,7 @@ let snd: Sound | null = null,
   bypass = false;
 /** ノイズ・楽器は作る標本化周波数を決めておく */
 const GEN_FS = 48000;
+const BASE = import.meta.env.BASE_URL;
 const srcSel = $<HTMLSelectElement>('#src'),
   fileOpt = $<HTMLOptionElement>('#src-file'),
   fileIn = $<HTMLInputElement>('#src-in'),
@@ -303,7 +304,7 @@ function clipOf(v: string): Promise<Clip> {
   if (p) return p;
   const s = sourceOf(v) ?? SRC0;
   if (isRecording(s))
-    p = fetch(soundUrl(s.v))
+    p = fetch(soundUrl(BASE, s.v))
       .then((r) => {
         if (!r.ok) throw new Error(String(r.status));
         return r.arrayBuffer();

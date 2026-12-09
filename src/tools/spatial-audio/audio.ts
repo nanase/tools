@@ -11,6 +11,8 @@ import type { SceneSpec } from './render';
 import type { SpMsg } from './worklet';
 import workletUrl from './worklet.ts?worker&url';
 
+const BASE = import.meta.env.BASE_URL;
+
 export class SpatialAudio {
   private readonly wk = new WorkletHost({
     url: workletUrl,
@@ -72,7 +74,7 @@ export class SpatialAudio {
     if (!ac || this.sent.has(id)) return Promise.resolve();
     let p = this.pending.get(id);
     if (!p) {
-      p = fetch(soundUrl(id))
+      p = fetch(soundUrl(BASE, id))
         .then((r) => {
           if (!r.ok) throw new Error(String(r.status));
           return r.arrayBuffer();

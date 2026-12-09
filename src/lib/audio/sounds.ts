@@ -33,5 +33,5 @@ export const SOUNDS: readonly Sound[] = [
 ];
 export const soundOf = (id: string): Sound => SOUNDS.find((s) => s.id === id) ?? SOUNDS[0];
 
-/** 録音のファイルの URL（サイトの base を付ける） */
-export const soundUrl = (id: string): string => `${import.meta.env.BASE_URL}spatial-audio/${id}.mp3`;
+/** 録音のファイルの URL。base はサイトの base（import.meta.env.BASE_URL） */
+export const soundUrl = (base: string, id: string): string => `${base}spatial-audio/${id}.mp3`;
