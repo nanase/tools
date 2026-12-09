@@ -139,6 +139,7 @@
 | 部品 | 合わない所 |
 | --- | --- |
 | 再生バーの手書き（`pages/clustering.astro`・`convolution.astro`・`fft.astro`・`i2c.astro`・`image-resize.astro`・`piano-action.astro`・`spi.astro`・`transmission.astro`・`wire-heating.astro`） | `StepTransport` も `Transport` も使わず、`#tp-pp` などをページが手で書く。`i2c.astro`・`spi.astro` の再生バーは、`lib/bus/player.ts` の先頭のコメントが「`id` を合わせてページが持つ」と書く形である。同じ `#tp-*` の再生バーに、制御が 3 種類（`step-player.ts`・`music/transport.ts`・`bus/player.ts`）ある |
+| しくみの工程の再生バーの手書き（`pages/pcm.astro`・`adpcm.astro`・`mp3.astro`・`vvvf.astro`） | `HowSteps` を使わず、工程のカードと `#how-pp`・`#how-prev`・`#how-trk` などをページが手で書く。制御は `lib/ui/how-player.ts` の `HowPlayer` がまとめ、`id` はページが合わせる。`#tp-*` の再生バーとは別のもの |
 | 日時の操作（`pages/moon.astro`・`jupiter.astro`・`saturn.astro`・`sunrise.astro`） | `lib/planet/page/clock.ts` の `PageClock` が使う `#nowbtn`・`#play`・`#tstep` を、ページが手で書く。「現在」のボタンのクラスも `.nowbtn`（月）と `.pn-nowbtn`（ほか）に分かれている。`DatePicker.astro` だけが部品になっている |
 | `components/ToolCard.astro` | 部品の中に `<script>`（`scripts/card-motion.ts` の読み込み）を持つ。ほかの部品は持たない |
 | `components/DatePicker.astro` | CSS を `@lib/ui/date-picker.css` から読む。ほかの部品の CSS は `styles/` にある |

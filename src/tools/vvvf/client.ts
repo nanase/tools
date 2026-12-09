@@ -9,6 +9,7 @@ import { Choice } from '@lib/ui/choice';
 import { asleep } from '@lib/ui/device';
 import { $, $$, setText as txt } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
+import { HowPlayer } from '@lib/ui/how-player';
 import { reserveHeight } from '@lib/ui/keep-height';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
@@ -124,14 +125,17 @@ document.addEventListener('visibilitychange', () => {
 });
 
 /* ---------- VVVF のしくみ ---------- */
-/** 1 工程の時間 [s] */
-const DURA = 7;
-const St = { i: 0, t: 0, run: !RM.matches, seen: false, thumbs: true };
 const cvH = $<HTMLCanvasElement>('#how-cv'),
-  cards = $$<HTMLButtonElement>('#how-steps .how-c'),
-  thumbs = cards.map((b) => $<HTMLCanvasElement>('canvas', b)),
-  hpp = $<HTMLButtonElement>('#how-pp'),
-  trk = $('#how-trk');
+  how = new HowPlayer({
+    names: STEPS.map((s) => s[0]),
+    /* 1 工程の時間 [s]。止めて見せる間は置かず、止まっているときは工程の頭を見せる */
+    dura: 7,
+    still: 'start',
+    captions: CAPTIONS,
+    watch: $('.a-how'),
+  }),
+  thumbs = how.cards.map((b) => $<HTMLCanvasElement>('canvas', b));
+let thumbsDirty = true;
 /* 走り方で変わる図の下の文は、いちばん長くなる形（数値の桁がいちばん多い形）の高さを取っておく */
 reserveHeight($('#vv-ratio'), [
   '停止中: 「自動」か「加速」で発車',
@@ -140,78 +144,17 @@ reserveHeight($('#vv-ratio'), [
   '同期: キャリア 1050 Hz ÷ 基本波 99.9 Hz = ちょうど 45 倍',
   '非同期: キャリア 1050 Hz ÷ 基本波 99.9 Hz = 999.99 倍',
 ]);
-/* 工程を進めても下の図を動かさないよう、いちばん長い説明の高さを取っておく */
-reserveHeight($('#how-cap'), CAPTIONS);
-function syncStep(): void {
-  cards.forEach((b, i) => {
-    const on = i === St.i;
-    b.setAttribute('aria-pressed', String(on));
-    if (on) {
-      const w = b.parentElement;
-      if (w) w.scrollLeft = b.offsetLeft - w.offsetLeft - (w.clientWidth - b.offsetWidth) / 2;
-    }
-  });
-  txt('#how-cap', CAPTIONS[St.i]);
-  txt('#how-name', STEPS[St.i][0]);
-  hpp.classList.toggle('on', St.run);
-  const t = St.run ? '一時停止' : '再生';
-  hpp.setAttribute('aria-label', t);
-  hpp.title = t;
-}
-function goStep(i: number, t = 0): void {
-  St.i = (i + STEPS.length) % STEPS.length;
-  St.t = t;
-  syncStep();
-}
-$('#how-steps').addEventListener('click', (e) => {
-  const b = (e.target as Element).closest<HTMLElement>('#how-steps .how-c');
-  if (b) goStep(Number(b.dataset.i));
-});
-$('#how-prev').addEventListener('click', () => goStep(St.i - 1));
-hpp.addEventListener('click', () => {
-  St.run = !St.run;
-  syncStep();
-});
-const trkAt = (e: PointerEvent) => {
-  const r = trk.getBoundingClientRect(),
-    v = Math.max(0, Math.min(0.9999, (e.clientX - r.left) / r.width)) * STEPS.length,
-    i = Math.floor(v);
-  goStep(i, (v - i) * DURA);
-};
-trk.addEventListener('pointerdown', (e) => {
-  trk.setPointerCapture(e.pointerId);
-  trkAt(e);
-});
-trk.addEventListener('pointermove', (e) => {
-  if (trk.hasPointerCapture(e.pointerId)) trkAt(e);
-});
-trk.addEventListener('keydown', (e) => {
-  const d = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0;
-  if (!d) return;
-  goStep(St.i + d);
-  e.preventDefault();
-});
-/* 枠を閉じたときと画面の外にあるときは止める */
-new IntersectionObserver(([e]) => {
-  St.seen = e.isIntersecting;
-}).observe($('.a-how'));
 function drawHow(dt: number): void {
-  if (!St.seen) return;
-  if (St.run) {
-    St.t += dt;
-    if (St.t >= DURA) goStep(St.i + 1);
-  }
-  drawStory(cvH, St.i, St.t);
-  if (St.thumbs) {
-    St.thumbs = false;
+  if (!how.seen) return;
+  how.advance(dt);
+  drawStory(cvH, how.i, how.t);
+  if (thumbsDirty) {
+    thumbsDirty = false;
     thumbs.forEach((c, i) => {
       drawThumb(c, i);
     });
   }
-  const p = ((St.i + Math.min(1, St.t / DURA)) / STEPS.length) * 100;
-  $('#how-fill').style.width = `${p}%`;
-  $('#how-th').style.left = `${p}%`;
-  trk.setAttribute('aria-valuenow', String(St.i + 1));
+  how.paintBar();
 }
 
 /* ---------- 毎フレーム ---------- */
@@ -223,13 +166,13 @@ const recolor = () => {
   readCols(root);
   dirtyMap = true;
   dirtyCycle = true;
-  St.thumbs = true;
+  thumbsDirty = true;
 };
 onThemeChange(recolor);
 new ResizeObserver(() => {
   dirtyMap = true;
   dirtyCycle = true;
-  St.thumbs = true;
+  thumbsDirty = true;
 }).observe(root);
 
 let lastV = -1;
@@ -257,5 +200,5 @@ function loop(dt: number): void {
 }
 readCols(root);
 syncUi();
-syncStep();
+how.sync();
 frameLoop(loop, { maxDt: 0.1, from: 'origin' }).start();

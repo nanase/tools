@@ -10,6 +10,7 @@ import { Choice } from '@lib/ui/choice';
 import { asleep } from '@lib/ui/device';
 import { $, $$, setText as txt } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
+import { HowPlayer } from '@lib/ui/how-player';
 import { reserveHeight } from '@lib/ui/keep-height';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
@@ -397,86 +398,24 @@ document.addEventListener('visibilitychange', () => {
 });
 
 /* ---------- PCM のしくみ ---------- */
-/** 1 工程の動く時間と止めて見せる時間 [s] */
-const DURA = 3.4,
-  HOLD = 1.8;
-const St = { i: 0, t: RM.matches ? DURA : 0, run: !RM.matches, seen: false };
 const cvH = $<HTMLCanvasElement>('#how-cv'),
-  cards = $$<HTMLButtonElement>('#how-steps .how-c'),
-  thumbs = cards.map((b) => $<HTMLCanvasElement>('canvas', b)),
-  hpp = $<HTMLButtonElement>('#how-pp'),
-  trk = $('#how-trk');
-/* 工程の説明は長さが違うので、いちばん長い説明の高さを取っておく */
-reserveHeight($('#how-cap'), CAPTIONS);
-function syncStep(): void {
-  cards.forEach((b, i) => {
-    const on = i === St.i;
-    b.setAttribute('aria-pressed', String(on));
-    if (on) {
-      const w = b.parentElement;
-      if (w) w.scrollLeft = b.offsetLeft - w.offsetLeft - (w.clientWidth - b.offsetWidth) / 2;
-    }
-  });
-  txt('#how-cap', CAPTIONS[St.i]);
-  txt('#how-name', STEPS[St.i][0]);
-  hpp.classList.toggle('on', St.run);
-  const t = St.run ? '一時停止' : '再生';
-  hpp.setAttribute('aria-label', t);
-  hpp.title = t;
-}
-function goStep(i: number, t = St.run ? 0 : DURA): void {
-  St.i = (i + STEPS.length) % STEPS.length;
-  St.t = t;
-  syncStep();
-}
-$('#how-steps').addEventListener('click', (e) => {
-  const b = (e.target as Element).closest<HTMLElement>('#how-steps .how-c');
-  if (b) goStep(Number(b.dataset.i));
-});
-$('#how-prev').addEventListener('click', () => goStep(St.i - 1));
-hpp.addEventListener('click', () => {
-  St.run = !St.run;
-  syncStep();
-});
-const trkAt = (e: PointerEvent) => {
-  const r = trk.getBoundingClientRect(),
-    v = Math.max(0, Math.min(0.9999, (e.clientX - r.left) / r.width)) * STEPS.length,
-    i = Math.floor(v);
-  goStep(i, (v - i) * DURA);
-};
-trk.addEventListener('pointerdown', (e) => {
-  trk.setPointerCapture(e.pointerId);
-  trkAt(e);
-});
-trk.addEventListener('pointermove', (e) => {
-  if (trk.hasPointerCapture(e.pointerId)) trkAt(e);
-});
-trk.addEventListener('keydown', (e) => {
-  const d = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0;
-  if (!d) return;
-  goStep(St.i + d);
-  e.preventDefault();
-});
-/* 枠を閉じたときと画面の外にあるときは止める */
-new IntersectionObserver(([e]) => {
-  St.seen = e.isIntersecting;
-}).observe(cvH);
+  how = new HowPlayer({
+    names: STEPS.map((s) => s[0]),
+    dura: 3.4,
+    hold: 1.8,
+    captions: CAPTIONS,
+    watch: cvH,
+  }),
+  thumbs = how.cards.map((b) => $<HTMLCanvasElement>('canvas', b));
 function drawHow(now: number, dt: number): void {
-  if (!St.seen) return;
-  if (St.run) {
-    St.t += dt;
-    if (St.t >= DURA + HOLD) goStep(St.i + 1);
-  }
-  const u = Math.min(1, St.t / DURA);
-  drawStory(cvH, St.i, u);
+  if (!how.seen) return;
+  how.advance(dt);
+  drawStory(cvH, how.i, how.u);
   const tm = RM.matches ? 2.4 : now / 1000;
   thumbs.forEach((c, i) => {
     drawThumb(c, i, tm);
   });
-  const p = ((St.i + u) / STEPS.length) * 100;
-  $('#how-fill').style.width = `${p}%`;
-  $('#how-th').style.left = `${p}%`;
-  trk.setAttribute('aria-valuenow', String(St.i + 1));
+  how.paintBar();
 }
 
 /* ---------- 毎フレーム ---------- */
@@ -511,7 +450,7 @@ function loop(dt: number, now: number): void {
 }
 readCols(root);
 syncTab();
-syncStep();
+how.sync();
 ready = true;
 queueMicrotask(() => {
   applyLaw();
