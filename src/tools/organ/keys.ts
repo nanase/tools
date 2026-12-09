@@ -6,6 +6,7 @@
  * 鍵を押したまま動かすとグリッサンドになる（押し始めた鍵盤の中で。ポインタごとに別々に動く）
  */
 
+import { keySpan } from '@lib/music/keyboard';
 import { isBlack } from '@lib/music/note';
 import { svgEl } from '@lib/ui/dom';
 import { svgPt } from '@lib/ui/svg-point';
@@ -104,18 +105,9 @@ interface Rank {
 /** 鍵の矩形 [x, y, 幅, 高さ]（鍵盤 d の範囲で、白鍵を等しく並べる） */
 function keyRect(d: Div, key: number): [number, number, number, number] {
   const { lo, hi } = divOf(d),
-    r = rowOf(d);
-  let n = 0,
-    wi = 0;
-  for (let k = lo; k <= hi; k++)
-    if (!isBlack(k)) {
-      n++;
-      if (k < key) wi++;
-    }
-  const ww = (KX1 - KX0) / n;
-  if (!isBlack(key)) return [KX0 + wi * ww, r.y, ww, r.wh];
-  const bw = ww * (d === 'P' ? 0.5 : 0.58);
-  return [KX0 + wi * ww - bw / 2, r.y, bw, r.bh];
+    r = rowOf(d),
+    [x, w] = keySpan(lo, hi, key, KX0, KX1, d === 'P' ? 0.5 : 0.58);
+  return [x, r.y, w, isBlack(key) ? r.bh : r.wh];
 }
 
 export class Keys {

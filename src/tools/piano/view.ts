@@ -6,21 +6,22 @@
 import type { PianoAudio } from '@lib/acoustics/piano/audio';
 import type { BoardDesc } from '@lib/acoustics/piano/engine';
 import { damperRate, NO_DAMPER, type Piano, type Strike } from '@lib/acoustics/piano/model';
-import { admittance, pressure, yMeanOf } from '@lib/acoustics/piano/soundboard';
+import { admittance, yMeanOf } from '@lib/acoustics/piano/soundboard';
 import { inharm, KEY_LO, KEYS, keyString, noteHz, PIANO_TYPES, tuning } from '@lib/acoustics/piano/strings';
 import { WaveJobs } from '@lib/acoustics/wave-job';
 import { WaveView } from '@lib/acoustics/wave-view';
+import { cents, signedCents } from '@lib/music/cents';
 import { noteName } from '@lib/music/note';
 import { C, cabs } from '@lib/num/complex';
-import { ampDb } from '@lib/num/db';
 import { fmt, fmtR, minus, plain, ro } from '@lib/num/format';
+import { mexp, mn } from '@lib/page/mathml';
 import type { Choice } from '@lib/ui/choice';
 import { $, setHtml as html, setText as txt } from '@lib/ui/dom';
 import { SW } from '@lib/ui/scope';
 import { bindWindowCursor } from '@lib/ui/scope-input';
 import { KbCanvas, type RollView } from './kbview';
 import { type KbView, Keys } from './keys';
-import { BH, boardPlot, fAtX, forcePlot, OH, Y1_TOP, Y2_TOP } from './plot';
+import { BH, boardPlot, boardRead, forcePlot, OH, Y1_TOP, Y2_TOP } from './plot';
 import { type SgKind, StrGraph } from './strgraph';
 import { type Job, renderStrike } from './worker';
 
@@ -79,14 +80,14 @@ export function createView(c: ViewCtx) {
   }
 
   /* ---------- 弦の一覧（C の鍵と A0） ---------- */
-  const cents = (f: number, n: number) => 1200 * Math.log2(f / noteHz(n, Number(a4.value)));
-  const signed = (v: number, d = 1) => (v >= 0.05 ? '+' : v <= -0.05 ? '−' : '±') + Math.abs(v).toFixed(d);
+  /** 鍵 n の平均律の高さ（今の基準の高さ）からのずれ [セント] */
+  const centsOf = (f: number, n: number) => cents(f, noteHz(n, Number(a4.value)));
   function table(): void {
     let h = '';
     for (const k of [21, 24, 36, 48, 60, 72, 84, 96, 108]) {
       const km = M.PM.keys[k - KEY_LO],
         s = km.s;
-      h += `<tr data-k="${k}" aria-selected="${k === S.last}"><td>${noteName(k)}</td><td>${(s.L * 1000).toFixed(0)} mm</td><td>${s.ns}</td><td>${(s.d * 1000).toFixed(2)}${s.wound ? ' 巻' : ''}</td><td>${s.T.toFixed(0)} N</td><td>${plain(inharm(s), 2, true)}</td><td>${signed(cents(M.PM.f1[k - KEY_LO], k))}</td></tr>`;
+      h += `<tr data-k="${k}" aria-selected="${k === S.last}"><td>${noteName(k)}</td><td>${(s.L * 1000).toFixed(0)} mm</td><td>${s.ns}</td><td>${(s.d * 1000).toFixed(2)}${s.wound ? ' 巻' : ''}</td><td>${s.T.toFixed(0)} N</td><td>${plain(inharm(s), 2, true)}</td><td>${signedCents(centsOf(M.PM.f1[k - KEY_LO], k))}</td></tr>`;
     }
     html('#stab tbody', h);
     graph.setSel(S.last);
@@ -115,7 +116,7 @@ export function createView(c: ViewCtx) {
           s = Array.from({ length: KEYS }, (_, i) =>
             t.v === S.type ? M.PM.keys[i].s : keyString(i + KEY_LO, t, f[i]),
           );
-        return { name: TYPE_NAME[t.v] ?? t.name, s, cents: Float64Array.from(f, (x, i) => cents(x, i + KEY_LO)) };
+        return { name: TYPE_NAME[t.v] ?? t.name, s, cents: Float64Array.from(f, (x, i) => centsOf(x, i + KEY_LO)) };
       }),
       Math.max(
         0,
@@ -143,7 +144,7 @@ export function createView(c: ViewCtx) {
         cell('外径', `${(s.d * 1000).toFixed(2)} mm${s.wound ? ' 巻' : ''}`) +
         cell('張力', `${s.T.toFixed(0)} N`) +
         cell('<i>B</i>', plain(inharm(s), 2, true)) +
-        cell('調律', `${signed(cents(M.PM.f1[key - KEY_LO], key))}`),
+        cell('調律', `${signedCents(centsOf(M.PM.f1[key - KEY_LO], key))}`),
     );
   }
   $('#stab').addEventListener('click', (e) => {
@@ -157,11 +158,6 @@ export function createView(c: ViewCtx) {
   });
 
   /* ---------- 計算結果 ---------- */
-  const mn = (s: string) => `<mn>${s}</mn>`;
-  const mexp = (v: number, d = 2) => {
-    const e = Math.floor(Math.log10(Math.abs(v)));
-    return `<mrow>${mn((v / 10 ** e).toFixed(d))}<mo>×</mo><msup><mn>10</mn><mn>${minus(String(e))}</mn></msup></mrow>`;
-  };
   const t60 = (s: number) => Math.log(1000) / s;
   /**
    * 第 1 部分音の付近のモードから、初めと後の減衰時間を求める。初めは最も大きいモード（弦がそろって揺れる）、
@@ -195,7 +191,7 @@ export function createView(c: ViewCtx) {
       td = km.s.key < NO_DAMPER ? t60(damperRate(km, 1)) : 0;
     lastStrike = st;
     html('#o-f1', ro(f1, 'Hz', 5));
-    txt('#o-f1s', `${noteName(k)}（平均律から ${signed(cents(f1, k))} セント）`);
+    txt('#o-f1s', `${noteName(k)}（平均律から ${signedCents(centsOf(f1, k))} セント）`);
     html('#o-l', ro(s.L * 1000, 'mm', 4).replace('kmm', 'm'));
     txt(
       '#o-ls',
@@ -208,7 +204,7 @@ export function createView(c: ViewCtx) {
       '#o-b',
       `${(B / 10 ** Math.floor(Math.log10(B))).toFixed(2)}<span class="u">× 10<sup>${minus(String(Math.floor(Math.log10(B))))}</sup></span>`,
     );
-    txt('#o-bs', `10 倍音が ${signed(1200 * Math.log2(Math.sqrt((1 + 100 * B) / (1 + B))), 1)} セント高い`);
+    txt('#o-bs', `10 倍音が ${signedCents(1200 * Math.log2(Math.sqrt((1 + 100 * B) / (1 + B))), 1)} セント高い`);
     html('#o-mh', `${(hm.m * 1000).toFixed(1)}<span class="u">g</span>`);
     txt('#o-mhs', `速さ ${hm.v.toFixed(2)} m/s、p = ${hm.p.toFixed(2)}`);
     html('#o-tc', ro(c.tc, 's', 3));
@@ -262,11 +258,9 @@ export function createView(c: ViewCtx) {
       txt('#b-rd', '');
       return;
     }
-    const f = fAtX(x),
-      y = cabs(admittance(M.PM.board, C.cx(2 * Math.PI * f))),
-      p = cabs(pressure(M.PM.board, f));
-    $('#b-cur').setAttribute('d', `M${x.toFixed(1)} 0V${BH}`);
-    txt('#b-rd', `f ${fmtR(f, 'Hz', 4)}   CH1 ${minus(ampDb(y).toFixed(1))} dB   CH2 ${minus(ampDb(p).toFixed(1))} dB`);
+    const r = boardRead(M.PM.board, x);
+    $('#b-cur').setAttribute('d', r.d);
+    txt('#b-rd', r.text);
   });
 
   /* ---------- 音の波形（Web Worker で計算） ---------- */

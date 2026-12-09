@@ -13,6 +13,11 @@ export const mi = (x: string, up?: boolean): string => `<mi${up ? ' mathvariant=
 /** 数。先頭の - は − に直す */
 export const mn = (x: string | number): string => `<mn>${String(x).replace(/^-/, '−')}</mn>`;
 export const mo = (x: string): string => `<mo>${x}</mo>`;
+/** 指数表記の数（3.80 × 10⁻⁴）。仮数は小数 d 桁（toFixed のまま）、指数の負は − にする */
+export const mexp = (v: number, d = 2): string => {
+  const e = Math.floor(Math.log10(Math.abs(v)));
+  return `<mrow><mn>${(v / 10 ** e).toFixed(d)}</mn><mo>×</mo><msup><mn>10</mn>${mn(e)}</msup></mrow>`;
+};
 export const one = mn(1),
   two = mn(2);
 /** 太字の mi */

@@ -4,6 +4,7 @@
  * 周波数は YIN の差分関数（de Cheveigné・Kawahara 2002）で周期を求め、何周期も離れた遅れでの差分関数の谷を
  * 放物線で補間して精度を上げる
  */
+import { cents } from '@lib/music/cents';
 import { FluePipe, type FlueSpec, ReedPipe, type ReedSpec } from './pipes';
 
 /** 1 回の処理の標本の数（AudioWorklet と同じ） */
@@ -116,9 +117,6 @@ export function measureF0(x: Float64Array, fs: number, fMin: number, fMax: numbe
   }
   return { f: fs / P, ap: dn[L0] };
 }
-
-/** 2 つの周波数の比 [セント] */
-export const cents = (f: number, ref: number): number => 1200 * Math.log2(f / ref);
 
 /** 調律の結果 */
 export interface Tuned<S> {

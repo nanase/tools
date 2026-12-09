@@ -3,17 +3,16 @@
  * 指板の図で弦を弾く・押さえ直す・弾く位置を動かす操作と、弦の一覧の操作を受ける（弾くのは play.ts へ渡す）
  */
 
-import { admittance, pressure } from '@lib/acoustics/guitar/body';
 import type { BodyDesc, PluckMsg, VibSpec } from '@lib/acoustics/guitar/engine';
 import type { Pluck } from '@lib/acoustics/guitar/model';
 import { bendRatio, type Guitar, type Modes, type PluckSpec, pluckOf, t60 } from '@lib/acoustics/guitar/model';
 import { betaOf, f1Of, matOf, type StringSpec, tuningOf } from '@lib/acoustics/guitar/strings';
 import { WaveJobs } from '@lib/acoustics/wave-job';
 import { WaveView } from '@lib/acoustics/wave-view';
+import { cents, signedCents } from '@lib/music/cents';
 import { noteHz, noteName } from '@lib/music/note';
-import { C, cabs } from '@lib/num/complex';
-import { ampDb } from '@lib/num/db';
 import { fmt, fmtR, minus, plain, ro } from '@lib/num/format';
+import { mexp, mn } from '@lib/page/mathml';
 import type { Choice } from '@lib/ui/choice';
 import { $, esc, setHtml as html, setText as txt } from '@lib/ui/dom';
 import type { ParamGroup } from '@lib/ui/param';
@@ -21,7 +20,7 @@ import { bindWindowCursor } from '@lib/ui/scope-input';
 import type { GuitarAudio } from './audio';
 import { Neck } from './neck';
 import { POS } from './params';
-import { BH, bodyPlot, fAtX, Y1_TOP, Y2_TOP } from './plot';
+import { BH, bodyPlot, bodyRead, Y1_TOP, Y2_TOP } from './plot';
 import { type Job, renderPluck } from './worker';
 
 /** 図が読むページの状態と、ほかの部分の操作（client.ts が渡す） */
@@ -93,8 +92,8 @@ export function createView(c: ViewCtx) {
   }
 
   /* ---------- 弦の一覧 ---------- */
-  const cents = (f: number, n: number) => 1200 * Math.log2(f / noteHz(n));
-  const signed = (v: number, d = 1) => (v >= 0.05 ? '+' : v <= -0.05 ? '−' : '±') + Math.abs(v).toFixed(d);
+  /** 音 n の平均律の高さからのずれ [セント] */
+  const centsOf = (f: number, n: number) => cents(f, noteHz(n));
   function table(): void {
     const notes = tuningOf(tun.value).notes;
     let h = '';
@@ -102,8 +101,8 @@ export function createView(c: ViewCtx) {
       const sp = specs()[i],
         /* 胴と結合したあとの第 1 部分音（垂直の偏波） */
         f = modes(i, 0).w[0] / (2 * Math.PI),
-        c = cents(f, notes[i]);
-      h += `<tr data-i="${i}" aria-selected="${i === selI()}"><td>${i + 1}</td><td>${noteName(notes[i])}</td><td>${esc(matOf(sp.m).name)}</td><td>${(sp.d * 1000).toFixed(3)}</td><td>${sp.T.toFixed(1)} N</td><td>${fmtR(f, 'Hz', 4)}</td><td class="${Math.abs(c) > 5 ? 'off' : ''}">${signed(c)}</td></tr>`;
+        c = centsOf(f, notes[i]);
+      h += `<tr data-i="${i}" aria-selected="${i === selI()}"><td>${i + 1}</td><td>${noteName(notes[i])}</td><td>${esc(matOf(sp.m).name)}</td><td>${(sp.d * 1000).toFixed(3)}</td><td>${sp.T.toFixed(1)} N</td><td>${fmtR(f, 'Hz', 4)}</td><td class="${Math.abs(c) > 5 ? 'off' : ''}">${signedCents(c)}</td></tr>`;
     }
     html('#stab tbody', h);
   }
@@ -120,12 +119,6 @@ export function createView(c: ViewCtx) {
   const sci = (v: number) => {
     const e = Math.floor(Math.log10(Math.abs(v)));
     return `${(v / 10 ** e).toFixed(2)}<span class="u">× 10<sup>${minus(String(e))}</sup></span>`;
-  };
-  const mn = (s: string) => `<mn>${s}</mn>`;
-  /** 指数表記の数（3.80 × 10⁻⁴）の MathML */
-  const mexp = (v: number, d = 2) => {
-    const e = Math.floor(Math.log10(Math.abs(v)));
-    return `<mrow>${mn((v / 10 ** e).toFixed(d))}<mo>×</mo><msup><mn>10</mn><mn>${minus(String(e))}</mn></msup></mrow>`;
   };
   function results(): void {
     const { si, fret } = S.last,
@@ -147,7 +140,7 @@ export function createView(c: ViewCtx) {
     html('#o-f1', ro(f1, 'Hz', 5));
     txt(
       '#o-f1s',
-      `${noteName(n0)} ${signed(cents(f1, n0))} セント（${si + 1} 弦・${fret ? `${fret} フレット` : '開放'}）`,
+      `${noteName(n0)} ${signedCents(centsOf(f1, n0))} セント（${si + 1} 弦・${fret ? `${fret} フレット` : '開放'}）`,
     );
     html('#o-lv', ro(Lv * 1000, 'mm', 4).replace('kmm', 'm'));
     html('#o-mu', `${(p.mu * 1000).toFixed(3)}<span class="u">g/m</span>`);
@@ -156,7 +149,7 @@ export function createView(c: ViewCtx) {
     html('#o-b', sci(beta));
     html(
       '#o-b10',
-      `${signed(1200 * Math.log2(Math.sqrt(1 + 100 * beta) / Math.sqrt(1 + beta)), 2)}<span class="u">セント</span>`,
+      `${signedCents(1200 * Math.log2(Math.sqrt(1 + 100 * beta) / Math.sqrt(1 + beta)), 2)}<span class="u">セント</span>`,
     );
     html('#o-tv', ro(tv, 's', 3));
     txt('#o-tvs', `弦だけなら ${fmtR(t0, 's', 3)}`);
@@ -204,11 +197,9 @@ export function createView(c: ViewCtx) {
       txt('#b-rd', '');
       return;
     }
-    const f = fAtX(x),
-      y = cabs(admittance(M.G.body, C.cx(2 * Math.PI * f), 0)),
-      p = cabs(pressure(M.G.body, f));
-    $('#b-cur').setAttribute('d', `M${x.toFixed(1)} 0V${BH}`);
-    txt('#b-rd', `f ${fmtR(f, 'Hz', 4)}   CH1 ${minus(ampDb(y).toFixed(1))} dB   CH2 ${minus(ampDb(p).toFixed(1))} dB`);
+    const r = bodyRead(M.G.body, x);
+    $('#b-cur').setAttribute('d', r.d);
+    txt('#b-rd', r.text);
   });
 
   /* ---------- 音の波形（Web Worker で計算） ---------- */
