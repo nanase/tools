@@ -156,8 +156,11 @@ CSS の `@media` の幅には名前を付ける。名前と条件の表は [scri
 - `data-l` を付けた `.tgrid` には、PC で次の規則が効く
   - `align-items:start`
   - 直下の `.a-fig`・`.c1`・`.c2`・`.a-thy`・`.a-src` を、同じ名前の区画（`fig`・`c1`・`c2`・`thy`・`src`）へ置く
-- `own` のページは、`grid-template-areas` と、上の 5 つにない区画の `grid-area` だけをページに書く
+  - この 5 つのクラスの枠を直下に置くと、型にその区画が無くても区画の名前が当たり、並びが崩れる。音源や光源の枠に `.a-src` を使うページ（doppler・thunder・focusing-mask）は、列（`.col`）の中に置いているので当たらない
+- `own` のページは、`grid-template-areas` と、上の 5 つにない区画の `grid-area` をページに書く。上の 5 つの `grid-area` と `align-items` は書かない
+  - 行の高さ（`grid-template-rows`）や列の中の並べ方のように、型が決めないものはページに書いてよい
 - 型に足すのは、2 ページ以上で同じになる並びだけにする
+  - `cols-src` は 1 ページだけだが、`fig-cols-src` と対にして型に入れた
 - 型が決めないものは、ページの style.css に書く
   - スマホの順（`order`）。枠の組がページごとに違う
   - PC の列の幅（`grid-template-columns`）。比がページごとに違う
