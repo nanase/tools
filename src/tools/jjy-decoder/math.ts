@@ -1,5 +1,5 @@
 /** 動作原理と式の MathML。一般の式（EQS）はビルド時に、この分の符号を代入した式は画面で作る */
-import { brkFixed, CM, DOT, fracRow, symMn, symUp } from '@lib/page/mathml';
+import { brkFixed, CM, DOT, fracRow, symMi, symMn, symUp } from '@lib/page/mathml';
 import { FIELDS, PA1, PA2 } from '../jjy/code';
 import { IT, pa, sec, wsum, xsum } from '../jjy/math';
 import type { Res, Sym } from './decoder';
@@ -35,7 +35,7 @@ export const EQG = {
   ].join(''),
   /** 分への同期 */
   sync: [
-    `<math display="block">${symMn('t', 's')}<mo>=</mo>${symMn('t', 0)}<mo>+</mo><mi>s</mi>${DOT}<mn>1</mn>${sec}${CM}<mo>|</mo>${symMn('r', 's')}<mo>&#x2212;</mo>${symMn('t', 's')}<mo>|</mo><mo>&#x2264;</mo><mn>60</mn>${msec}${CM}${symMn('t', 0)}<mo>&#x2190;</mo>${symMn('t', 0)}<mo>+</mo>${fracRow('<mn>1</mn>', '<mn>10</mn>')}${IT}<mrow><mo>(</mo>${symMn('r', 's')}<mo>&#x2212;</mo>${symMn('t', 's')}<mo>)</mo></mrow></math>`,
+    `<math display="block">${symMi('t', 's')}<mo>=</mo>${symMn('t', 0)}<mo>+</mo><mi>s</mi>${DOT}<mn>1</mn>${sec}${CM}<mo>|</mo>${symMi('r', 's')}<mo>&#x2212;</mo>${symMi('t', 's')}<mo>|</mo><mo>&#x2264;</mo><mn>60</mn>${msec}${CM}${symMn('t', 0)}<mo>&#x2190;</mo>${symMn('t', 0)}<mo>+</mo>${fracRow('<mn>1</mn>', '<mn>10</mn>')}${IT}<mrow><mo>(</mo>${symMi('r', 's')}<mo>&#x2212;</mo>${symMi('t', 's')}<mo>)</mo></mrow></math>`,
   ].join(''),
   /** 時刻と時計のずれ */
   time: [

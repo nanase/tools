@@ -1156,10 +1156,10 @@
   EQG: {
     code: "1777 chars sha c2459973f2f3 \"<math display=\\\"block\\\"><mi>θ</mi><mo>=</mo><mfrac><mrow><msub><mi>A</mi><mi mathv\"",
     env: "2705 chars sha 9bea903be7f6 \"<math display=\\\"block\\\"><mi>I</mi><mo stretchy=\\\"false\\\">[</mo><mi>n</mi><mo stretch\"",
-    sync: "744 chars sha aa3aea017603 \"<math display=\\\"block\\\"><msub><mi>t</mi><mn>s</mn></msub><mo>=</mo><msub><mi>t</mi\"",
+    sync: "744 chars sha 91f53f9b82a9 \"<math display=\\\"block\\\"><msub><mi>t</mi><mi>s</mi></msub><mo>=</mo><msub><mi>t</mi\"",
     time: "3431 chars sha 21a94b3003bf \"<math display=\\\"block\\\"><mi>m</mi><mo>=</mo><mn>40</mn><mo>&#x2062;</mo><msub><mi>\""
   },
-  EQS: "8657 chars sha d84aeeb20d69 \"<math display=\\\"block\\\"><mi>I</mi><mo stretchy=\\\"false\\\">[</mo><mi>n</mi><mo stretch\""
+  EQS: "8657 chars sha a25a2d1f4a7a \"<math display=\\\"block\\\"><mi>I</mi><mo stretchy=\\\"false\\\">[</mo><mi>n</mi><mo stretch\""
 }
 
 ## math/符号を代入した式
