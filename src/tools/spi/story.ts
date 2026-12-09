@@ -1,5 +1,6 @@
 /** 今の位置で起きていることの一言（配線図の下に出す）。w は色分け（m マスタ、s スレーブ、x 失敗） */
-import { DEVS, hex, type Level, type Sim, sampleRising, valAt } from './bus';
+import { hex } from '@lib/bus/format';
+import { DEVS, type Level, type Sim, sampleRising, valAt } from './bus';
 
 export interface Say {
   t: string;

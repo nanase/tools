@@ -1,41 +1,16 @@
 /** SPI のページの入力の定義 */
+
+import { byteParam, type Opt, plain } from '@lib/bus/params';
 import type { ParamDef } from '@lib/ui/param-def';
-import { DEVS, hex } from './bus';
+import { DEVS } from './bus';
 import type { IconId } from './icons';
 
 export type PKey = 'd0' | 'd1' | 'd2' | 'f' | 'len' | 'rate';
 
-const plain = { input: String, view: String, step: String, text: String };
-/** データの 1 バイト。欄は 16 進、入力は 10 進 */
-const byte = (k: 'd0' | 'd1' | 'd2', nm: string, v: number): ParamDef & { k: PKey } => ({
-  k,
-  nm,
-  sym: '',
-  name: nm,
-  sub: '',
-  unit: '',
-  min: 0,
-  max: 255,
-  v,
-  ph: '例 42',
-  lin: { step: 1, big: 16 },
-  sign: 'nonneg',
-  notation: 'plain',
-  inputmode: 'decimal',
-  format: { input: String, view: hex, step: hex, text: (x) => `${hex(x)}（${x}）` },
-  bad: '0〜255 の数を入れてください（例 42）',
-  pre: [
-    [0, '0x00'],
-    [42, '0x2A'],
-    [128, '0x80'],
-    [255, '0xFF'],
-  ],
-});
-
 export const PARAMS: (ParamDef & { k: PKey })[] = [
-  byte('d0', 'データ 1', 0x2a),
-  byte('d1', 'データ 2', 0x07),
-  byte('d2', 'データ 3', 0x5a),
+  byteParam('d0', 'データ 1', 0x2a),
+  byteParam('d1', 'データ 2', 0x07),
+  byteParam('d2', 'データ 3', 0x5a),
   {
     k: 'f',
     nm: 'f',
@@ -102,7 +77,6 @@ export const PARAMS: (ParamDef & { k: PKey })[] = [
   },
 ];
 
-type Opt = readonly (readonly [string, string] | readonly [string, string, string])[];
 export const CONN_OPT: Opt = [
   ['cs', '個別の CS'],
   ['chain', 'デイジーチェーン'],

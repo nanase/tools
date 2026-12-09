@@ -1,4 +1,4 @@
-/** 色の計算（DOM に依存しない）: 色温度の色 */
+/** 色の計算（DOM に依存しない）: 色温度の色、2 色の混色 */
 import type { Vec3 } from './brdf';
 
 /**
@@ -26,4 +26,17 @@ export function kelvinRgb(T: number): Vec3 {
     bl = Math.max(0, 0.0557 * X - 0.204 + 1.057 * Z),
     l = 0.2126 * r + 0.7152 * g + 0.0722 * bl;
   return [r / l, g / l, bl / l];
+}
+
+/** a と b を u で混ぜる（#rrggbb か #rgb。結果は rgb(r,g,b)） */
+export function mix(a: string, b: string, u: number): string {
+  const p = (h: string) => {
+    const x = h.replace('#', '');
+    return x.length === 3
+      ? [...x].map((ch) => Number.parseInt(ch + ch, 16))
+      : [0, 2, 4].map((i) => Number.parseInt(x.slice(i, i + 2), 16));
+  };
+  const A = p(a),
+    B = p(b);
+  return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * u)).join(',')})`;
 }

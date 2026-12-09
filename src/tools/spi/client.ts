@@ -3,15 +3,14 @@
  * 開いた直後から再生し、終わりで少し止まってから頭へ戻る
  */
 
+import { fmtF, hex, resultMark } from '@lib/bus/format';
+import { BusPlayer } from '@lib/bus/player';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
-import { $, setHtml as html, setText as txt } from '@lib/ui/dom';
-import { frameLoop } from '@lib/ui/frame-loop';
-import { RM } from '@lib/ui/motion';
+import { $, setHtml as html } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
-import { onThemeChange } from '@lib/ui/theme';
 import { Toggle } from '@lib/ui/toggle';
-import { type Config, DEVS, hex, type Mode, resultOf, type Sim, simulate } from './bus';
+import { type Config, DEVS, type Mode, resultOf, type Sim, simulate } from './bus';
 import { COL_W, colHeight, drawBus, drawWhole, drawZoom, readCols, sayColor, wholeAt } from './fig';
 import { PARAMS, type PKey } from './params';
 import { say } from './story';
@@ -23,8 +22,6 @@ const root = $('#spi'),
   cvWhole = $<HTMLCanvasElement>('#sp-whole'),
   cvZoom = $<HTMLCanvasElement>('#sp-zoom');
 
-/** 終わりで止まる時間 [s] */
-const HOLD = 1.6;
 const C: Config = {
   mode: 0,
   order: 'msb',
@@ -35,16 +32,6 @@ const C: Config = {
   both: false,
   data: [0x2a, 0x07, 0x5a],
 };
-const S = {
-  sim: null as Sim | null,
-  pt: 0,
-  playing: !RM.matches,
-  hold: 0,
-  rate: 1,
-  /** 前後のボタンで止まる時刻（CS とすべてのエッジ） */
-  stops: [] as number[],
-  dirty: true,
-};
 
 const fmtT = (s: number): string => {
   const a = Math.abs(s);
@@ -54,25 +41,35 @@ const fmtT = (s: number): string => {
       ? `${Number((s * 1e6).toPrecision(3))} µs`
       : `${Number((s * 1e3).toPrecision(3))} ms`;
 };
-const fmtF = (f: number): string =>
-  f < 1e6 ? `${Number((f / 1e3).toPrecision(3))} kHz` : `${Number((f / 1e6).toPrecision(3))} MHz`;
 
-/* ---------- 模擬と結果 ---------- */
-let queued = false;
-/** 設定が変わったら、同じフレームの変更をまとめて 1 回だけ模擬する */
-function recompute(): void {
-  if (queued) return;
-  queued = true;
-  queueMicrotask(() => {
-    queued = false;
-    const s = simulate(C);
-    S.sim = s;
-    S.stops = [s.tCs, ...s.edges.map((e) => e.t), s.tUp];
-    if (S.pt > s.dur) S.pt = 0;
-    showResult(s);
-    S.dirty = true;
-  });
-}
+/* ---------- 再生と模擬 ---------- */
+const player = new BusPlayer<Sim>({
+  root,
+  status: { text: '#sp-st', led: '#sp-led' },
+  rate: 1,
+  simulate: () => simulate(C),
+  /* 前後のボタンで止まる時刻: CS とすべてのエッジ */
+  stops: (s) => [s.tCs, ...s.edges.map((e) => e.t), s.tUp],
+  show: showResult,
+  /* 読み取りのエッジを数えたものがクロック数 */
+  clocks: (s, pt) => [Math.min(s.nb * 8, s.samples.filter((x) => x.i === 0 && x.t <= pt).length), s.nb * 8],
+  fmtT,
+  draw: (s, pt) => {
+    /* 狭い画面では箱を縦に積むので、配線図を高くする */
+    const hb = cvBus.getBoundingClientRect().width < COL_W ? `${colHeight(s.chain)}px` : '';
+    if (cvBus.style.height !== hb) cvBus.style.height = hb;
+    drawBus(cvBus, s, pt);
+    drawWhole(cvWhole, s, pt, cvZoom.getBoundingClientRect().width);
+    drawZoom(cvZoom, s, pt);
+    const n = say(s, pt),
+      el = $('#sp-say');
+    if (el.textContent !== n.t) el.textContent = n.t;
+    el.style.color = sayColor(n.w);
+  },
+  readCols,
+});
+
+/* ---------- 結果 ---------- */
 const RES = {
   ok: '成功',
   both: '衝突 ― 2 台が MISO に出力',
@@ -81,11 +78,10 @@ const RES = {
   order: 'ビットの順の不一致',
   bad: '読み違い',
 } as const;
-const mark = (ok: boolean) => `<span class="sp-mk-${ok ? 'ok' : 'ng'}" aria-hidden="true">${ok ? '✓' : '✗'}</span>`;
 function showResult(s: Sim): void {
   const r = resultOf(s),
     ok = r === 'ok';
-  html('#o-res', `${mark(ok)}<span class="${ok ? 'sp-ok' : 'sp-ng'}">${RES[r]}</span>`);
+  html('#o-res', `${resultMark('sp', ok)}<span class="${ok ? 'sp-ok' : 'sp-ng'}">${RES[r]}</span>`);
   const wM = s.want.get(0) ?? [];
   html(
     '#o-gm',
@@ -111,8 +107,8 @@ const params = new ParamGroup<PKey>(PARAMS, (v) => {
   C.data = [v.d0, v.d1, v.d2];
   C.f = v.f;
   C.len = v.len;
-  S.rate = v.rate;
-  recompute();
+  player.rate = v.rate;
+  player.recompute();
 });
 const both = $<HTMLButtonElement>('#tg-both');
 const syncBoth = () => {
@@ -120,8 +116,8 @@ const syncBoth = () => {
 };
 const dest = new Choice<string>($('#p-dest'), (v) => {
   C.dest = Math.max(0, Math.min(DEVS.length - 1, Number(v) || 0));
-  S.pt = 0;
-  recompute();
+  player.pt = 0;
+  player.recompute();
 });
 const syncConn = () => {
   const ch = C.conn === 'chain';
@@ -132,151 +128,30 @@ const syncConn = () => {
 new Choice<string>($('#p-conn'), (v) => {
   C.conn = v === 'chain' ? 'chain' : 'cs';
   syncConn();
-  S.pt = 0;
-  recompute();
+  player.pt = 0;
+  player.recompute();
 });
 new Choice<string>($('#p-mode'), (v) => {
   const m = Number(v);
   C.mode = (m >= 0 && m <= 3 ? m : 0) as Mode;
-  recompute();
+  player.recompute();
 });
 new Choice<string>($('#p-order'), (v) => {
   C.order = v === 'lsb' ? 'lsb' : 'msb';
-  recompute();
+  player.recompute();
 });
 const bothTg = new Toggle(both, {
   key: 'v:both',
   led: true,
   onChange: (on) => {
     C.both = on;
-    S.pt = 0;
-    S.hold = 0;
-    recompute();
+    player.pt = 0;
+    player.hold = 0;
+    player.recompute();
   },
 });
 C.both = bothTg.on;
 syncConn();
 
-/* ---------- 再生 ---------- */
-const pp = $<HTMLButtonElement>('#tp-pp'),
-  trk = $('#tp-trk');
-function syncPlay(): void {
-  pp.classList.toggle('on', S.playing);
-  const l = S.playing ? '一時停止' : '再生';
-  pp.title = l;
-  pp.setAttribute('aria-label', l);
-}
-function seek(t: number): void {
-  if (!S.sim) return;
-  S.pt = Math.max(0, Math.min(S.sim.dur, t));
-  S.hold = 0;
-  S.dirty = true;
-}
-pp.addEventListener('click', () => {
-  S.playing = !S.playing;
-  if (S.playing && S.sim && S.pt >= S.sim.dur) seek(0);
-  syncPlay();
-});
-$('#tp-home').addEventListener('click', () => seek(0));
-/* 前後のエッジ: CS の上げ下げと SCK のエッジへ */
-$('#tp-back').addEventListener('click', () => {
-  S.playing = false;
-  syncPlay();
-  const prev = S.stops.filter((t) => t < S.pt - 1e-12);
-  seek(prev.length ? prev[prev.length - 1] : 0);
-});
-$('#tp-step').addEventListener('click', () => {
-  S.playing = false;
-  syncPlay();
-  seek(S.stops.find((t) => t > S.pt + 1e-12) ?? S.sim?.dur ?? 0);
-});
-function dragOn(el: HTMLElement, at: (x: number) => number): void {
-  el.addEventListener('pointerdown', (e) => {
-    el.setPointerCapture(e.pointerId);
-    seek(at(e.clientX));
-    const move = (m: PointerEvent) => seek(at(m.clientX));
-    const up = () => {
-      el.removeEventListener('pointermove', move);
-      el.removeEventListener('pointerup', up);
-      el.removeEventListener('pointercancel', up);
-    };
-    el.addEventListener('pointermove', move);
-    el.addEventListener('pointerup', up);
-    el.addEventListener('pointercancel', up);
-  });
-}
-dragOn(trk, (x) => {
-  const r = trk.getBoundingClientRect();
-  return Math.max(0, Math.min(1, (x - r.left) / r.width)) * (S.sim?.dur ?? 0);
-});
-dragOn(cvWhole, (x) => (S.sim ? wholeAt(cvWhole, S.sim, x) : 0));
-trk.addEventListener('keydown', (e) => {
-  const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-  if (!d || !S.sim) return;
-  e.preventDefault();
-  $<HTMLButtonElement>(d > 0 ? '#tp-step' : '#tp-back').click();
-});
-
-/* ---------- 描画 ---------- */
-function syncTransport(s: Sim): void {
-  const u = s.dur ? S.pt / s.dur : 0,
-    pc = `${(u * 100).toFixed(2)}%`;
-  $('#tp-fill').style.width = pc;
-  $('#tp-th').style.left = pc;
-  trk.setAttribute('aria-valuenow', String(Math.round(u * 100)));
-  /* 読み取りのエッジを数えたものがクロック数 */
-  txt('#tp-a', String(Math.min(s.nb * 8, s.samples.filter((x) => x.i === 0 && x.t <= S.pt).length)));
-  txt('#tp-b', String(s.nb * 8));
-  txt('#tp-t', `${fmtT(S.pt)} / ${fmtT(s.dur)}`);
-  txt('#sp-st', S.playing ? (S.hold > 0 ? '完了' : '再生中') : '一時停止中');
-  $('#sp-led').className = `led${S.playing ? (S.hold > 0 ? ' half' : ' on') : ''}`;
-}
-function draw(s: Sim): void {
-  /* 狭い画面では箱を縦に積むので、配線図を高くする */
-  const hb = cvBus.getBoundingClientRect().width < COL_W ? `${colHeight(s.chain)}px` : '';
-  if (cvBus.style.height !== hb) cvBus.style.height = hb;
-  drawBus(cvBus, s, S.pt);
-  drawWhole(cvWhole, s, S.pt, cvZoom.getBoundingClientRect().width);
-  drawZoom(cvZoom, s, S.pt);
-  const n = say(s, S.pt),
-    el = $('#sp-say');
-  if (el.textContent !== n.t) el.textContent = n.t;
-  el.style.color = sayColor(n.w);
-  syncTransport(s);
-}
-
-const recolor = () => {
-  readCols(root);
-  S.dirty = true;
-};
-onThemeChange(recolor);
-new ResizeObserver(() => {
-  S.dirty = true;
-}).observe(root);
-
-function loop(dt: number): void {
-  const s = S.sim;
-  if (s) {
-    if (S.playing) {
-      if (S.hold > 0) {
-        S.hold -= dt;
-        if (S.hold <= 0) S.pt = 0;
-      } else {
-        S.pt += dt * S.rate * s.T;
-        if (S.pt >= s.dur) {
-          S.pt = s.dur;
-          S.hold = HOLD;
-        }
-      }
-      S.dirty = true;
-    }
-    if (S.dirty) {
-      S.dirty = false;
-      draw(s);
-    }
-  }
-}
-recolor();
-syncPlay();
-recompute();
-frameLoop(loop, { maxDt: 0.1 }).start();
+player.dragOn(cvWhole, (x) => (player.sim ? wholeAt(cvWhole, player.sim, x) : 0));
+player.start();

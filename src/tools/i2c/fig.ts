@@ -1,8 +1,11 @@
 /** I2C のページの図（canvas）: 配線図・波形・解読の帯。色はサイトとページの変数から読む */
 
+import { hex } from '@lib/bus/format';
+import { timeAtX, zoomWin as zoomWindow } from '@lib/bus/wave';
+import { mix } from '@lib/gfx/color';
 import { surface } from '@lib/gfx/wave-canvas';
 import { cssVars } from '@lib/ui/theme';
-import { bin, DEVS, devState, type Frame, hex, idxAt, type Role, roleOf, type Sim, SLAVE0 } from './bus';
+import { bin, DEVS, devState, type Frame, idxAt, type Role, roleOf, type Sim, SLAVE0 } from './bus';
 import { drawIcon, type IconId } from './icons';
 
 const COL = {
@@ -53,18 +56,6 @@ const font = (g: CanvasRenderingContext2D, px: number, w = 500, mono = false) =>
 };
 export const roleColor = (r: Role | 'x'): string =>
   r === 'm' ? COL.m : r === 'm2' ? COL.m2 : r === 's' ? COL.s : r === 'x' ? COL.warn : COL.sink;
-/** a と b を u で混ぜる（#rrggbb） */
-function mix(a: string, b: string, u: number): string {
-  const p = (h: string) => {
-    const x = h.replace('#', '');
-    return x.length === 3
-      ? [...x].map((ch) => Number.parseInt(ch + ch, 16))
-      : [0, 2, 4].map((i) => Number.parseInt(x.slice(i, i + 2), 16));
-  };
-  const A = p(a),
-    B = p(b);
-  return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * u)).join(',')})`;
-}
 
 /* ---------- 波形 ---------- */
 interface Row {
@@ -337,11 +328,8 @@ function labels(f: Frame): string[] {
 }
 
 /** 拡大の範囲。幅 95 px に 1 クロックを目安に 6〜14 クロック、今の位置は左から 55 % */
-export function zoomWin(s: Sim, pt: number, w: number): { tA: number; tB: number } {
-  const span = Math.max(6, Math.min(14, Math.round(w / 95))) * s.T,
-    tA = pt - span * 0.55;
-  return { tA, tB: tA + span };
-}
+export const zoomWin = (s: Sim, pt: number, w: number): { tA: number; tB: number } =>
+  zoomWindow(s.T, pt, w, { px: 95, min: 6, max: 14 });
 
 /** 通信全体の波形と解読。拡大している範囲を破線の枠で示す */
 export function drawWhole(c: HTMLCanvasElement, s: Sim, pt: number, zoomW: number): void {
@@ -363,10 +351,7 @@ export function drawWhole(c: HTMLCanvasElement, s: Sim, pt: number, zoomW: numbe
   });
 }
 /** 全体の図で押した位置の時刻 */
-export const wholeAt = (c: HTMLCanvasElement, s: Sim, clientX: number): number => {
-  const r = c.getBoundingClientRect();
-  return Math.max(0, Math.min(1, (clientX - r.left - LEFT) / (r.width - LEFT - 8))) * s.dur;
-};
+export const wholeAt = (c: HTMLCanvasElement, s: Sim, clientX: number): number => timeAtX(c, s.dur, clientX, LEFT);
 
 /** 今の位置の前後の拡大。VIH・VIL とビットの値つき */
 export function drawZoom(c: HTMLCanvasElement, s: Sim, pt: number): void {

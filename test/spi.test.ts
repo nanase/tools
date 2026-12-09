@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { type Config, DEVS, hex, LEDS, resultOf, sampleRising, simulate, stateAt, TSU, VP } from '../src/tools/spi/bus';
+import { hex } from '../src/lib/bus/format';
+import { type Config, DEVS, LEDS, resultOf, sampleRising, simulate, stateAt, TSU, VP } from '../src/tools/spi/bus';
 import { say } from '../src/tools/spi/story';
 
 const base: Config = {
