@@ -401,7 +401,6 @@ document.addEventListener('visibilitychange', () => {
 const cvH = $<HTMLCanvasElement>('#how-cv'),
   how = new HowPlayer({
     names: STEPS.map((s) => s[0]),
-    /* 1 工程の動く時間と止めて見せる時間 [s] */
     dura: 3.4,
     hold: 1.8,
     captions: CAPTIONS,
@@ -411,8 +410,7 @@ const cvH = $<HTMLCanvasElement>('#how-cv'),
 function drawHow(now: number, dt: number): void {
   if (!how.seen) return;
   how.advance(dt);
-  const u = how.u;
-  drawStory(cvH, how.i, u);
+  drawStory(cvH, how.i, how.u);
   const tm = RM.matches ? 2.4 : now / 1000;
   thumbs.forEach((c, i) => {
     drawThumb(c, i, tm);

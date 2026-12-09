@@ -27,6 +27,17 @@ describe('しくみの枠', () => {
     expect(toolCss.filter((f) => read(f).includes(badge))).toEqual([]);
   });
 
+  it('工程の再生の配線は how-player.ts だけが持ち、ページの client.ts に手書きしない', () => {
+    const own = /#how-(pp|prev|trk)'/;
+    const tools = readdirSync(new URL('tools/', SRC), { withFileTypes: true }).filter((d) => d.isDirectory());
+    const bad = tools.flatMap((d) =>
+      readdirSync(new URL(`tools/${d.name}/`, SRC))
+        .filter((f) => f.endsWith('.ts') && own.test(read(`tools/${d.name}/${f}`)))
+        .map((f) => `tools/${d.name}/${f}`),
+    );
+    expect(bad).toEqual([]);
+  });
+
   it('工程の枠のスタイルをページごとの CSS に書かない', () => {
     const own = /\.[a-z0-9]+-how (h3|li)\b|\.[a-z0-9]+-hw>b|\.(mp3|pcm)-st\b/;
     expect(toolCss.filter((f) => own.test(read(f)))).toEqual([]);

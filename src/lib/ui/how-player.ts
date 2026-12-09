@@ -1,7 +1,9 @@
 /**
- * しくみの枠（components/HowSteps.astro）の工程を、時間で順に再生する部分。
- * 工程のカード・再生ボタン・戻るボタン・進みのバーを配線し、工程の番号と経過時間を持つ。
- * 図の描き方はページが決める（毎フレーム advance() で進めて、i・t・u を読んで描く）。
+ * しくみの枠の工程を、時間で順に再生する部分。押して選ぶ工程（design/page.md の「しくみの枠」）を手書きする
+ * ページが使う。工程のカード（#how-steps の .how-c）・再生ボタン（#how-pp）・戻るボタン（#how-prev）・
+ * 進みのバー（#how-trk・#how-fill・#how-th）・名前（#how-name）・説明（#how-cap）は、ページが `id` を合わせて持つ。
+ * 固定の `id` を引くので、1 ページに 1 本だけ作る。
+ * 工程の番号と経過時間を持ち、図の描き方はページが決める（毎フレーム advance() で進めて、i・t・u を読んで描く）。
  * カードに指を乗せて動かす lib/ui/how-anim.ts とは別のもの
  */
 
@@ -119,7 +121,7 @@ export class HowPlayer {
     this.trk.setAttribute('aria-valuenow', String(this.i + 1));
   }
 
-  /** カード・名前・説明・再生ボタンを今の工程と再生の状態に合わせる */
+  /** カード・名前・説明・再生ボタンを今の工程と再生の状態に合わせる。作った後の初期表示は、ページが図の用意を終えてから呼ぶ */
   sync(): void {
     const { hpp, o } = this;
     this.cards.forEach((b, i) => {
