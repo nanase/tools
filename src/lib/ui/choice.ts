@@ -1,17 +1,17 @@
 /**
  * 選択肢の群: button[data-v] のうち 1 つを aria-pressed で選ぶ。
  * 選択肢だけの行（components/ChoiceRow.astro）にも、枠の右上に載せる .seg にも使える。
- * 押して選んだ値はブラウザに保存し（lib/page/store.ts、群の要素の id ごと）、開き直したときに戻す。
+ * 押して選んだ値はブラウザに保存し（lib/ui/store.ts、群の要素の id ごと）、開き直したときに戻す。
  * 動作の状態（動作・停止など）のように保存しない群は、要素に data-nosave を付ける。
  * 行（.prow）なら、初めに選んでいる値を既定値とし、違う間は印と行末の ↺ を出す（lib/ui/reset.ts）。
  * 保存しない行（ほかの状態で決まる行）と data-noreset の行は数えない
  */
 
-import { forget, store, stored } from '../page/store';
 import { rowNote } from './bubble';
 import { $$ } from './dom';
 import type { MsgKind } from './param';
 import { addRow, mark } from './reset';
+import { forget, store, stored } from './store';
 
 export class Choice<V extends string = string> {
   readonly root: HTMLElement;

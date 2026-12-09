@@ -4,7 +4,7 @@
  * 型の文字: x は打つ・. は休み・g は小さく打つ（ゴーストノート）・o はハイハットを開いて打つ。
  * ベースの 1 は根音、3 は 3 度、5 は 5 度、6 は長 6 度、7 は 7 度（なければ短 7 度）、8 はオクターブ上
  */
-import { lookahead } from '@lib/audio/pause';
+import { lookahead } from '@lib/music/auto-pause';
 import type { CpAudio, NoteEv, Voice } from './audio';
 import { compute, type Entry, type Meter, type Song, type StyleId } from './song';
 import { QUALS, voicing } from './theory';

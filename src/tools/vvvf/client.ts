@@ -3,15 +3,15 @@
  * 下は「VVVF のしくみ」（固定の値で 8 つの工程を順に動かす）。音と運転はワークレットで計算し、図は送られた値で描く
  */
 
-import { asleep } from '@lib/audio/pause';
 import { readCols } from '@lib/gfx/wave-canvas';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
+import { asleep } from '@lib/ui/device';
 import { $, $$, setText as txt } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
+import { reserveHeight } from '@lib/ui/keep-height';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
-import { reserveHeight } from '@lib/ui/reserve';
 import { onThemeChange } from '@lib/ui/theme';
 import { VvvfAudio } from './audio';
 import { CARS, type CarId, modeOf } from './cars';

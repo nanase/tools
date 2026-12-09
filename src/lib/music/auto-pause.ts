@@ -3,15 +3,7 @@
  * 一時停止は曲の演奏を止めるだけで、AudioContext は止めない（一時停止の間も手で弾ける。スマートフォンで画面が隠れたときは除く）。
  * 鳴っている音は楽器ごとに自然に離し、再開すると止めた拍から弾く（lib/music/transport.ts と各ページ）
  */
-
-/**
- * スマートフォンとタブレットか（おもな入力が指であることで見分ける）。画面が隠れるとブラウザごとすぐ止められ、
- * PC より計算も遅い。PC は、隠れたタブでも音が鳴り続け、タイマが間引かれるだけなので当たらない
- */
-export const handheld = (): boolean => matchMedia('(pointer: coarse)').matches;
-
-/** 画面が隠れていて、演奏を一時停止しておくときか（スマートフォンとタブレット） */
-export const asleep = (): boolean => document.hidden && handheld();
+import { handheld } from '../ui/device';
 
 /** 画面が隠れている間に、先に予約する時間 [s]。隠れたタブのタイマは、1 秒に 1 回までに間引かれる */
 const HIDDEN_AHEAD = 2;

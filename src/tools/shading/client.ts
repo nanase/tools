@@ -5,14 +5,14 @@
 import type { Vec3 } from '@lib/gfx/brdf';
 import { pixelRatio } from '@lib/gfx/canvas';
 import { kelvinRgb } from '@lib/gfx/color';
-import { forget, store } from '@lib/page/store';
-import { storedArray, storedString } from '@lib/page/stored';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
+import { reserveHeight } from '@lib/ui/keep-height';
 import { ParamGroup } from '@lib/ui/param';
-import { reserveHeight } from '@lib/ui/reserve';
 import { addRow, mark } from '@lib/ui/reset';
+import { forget, store } from '@lib/ui/store';
+import { storedArray, storedString } from '@lib/ui/stored';
 import { polarSvg } from './lobe';
 import { DEFAULT_HEX, hexToLinear, PRESETS } from './material';
 import {

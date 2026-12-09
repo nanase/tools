@@ -6,7 +6,7 @@
  * 利用者が曲を選び直すと、演奏中・一時停止の間・止まっている間のどれでも、新しい曲を頭から弾く（playNew）
  */
 
-import { asleep } from '../audio/pause';
+import { asleep } from '../ui/device';
 import { $ } from '../ui/dom';
 
 /** 曲の小節と時間（曲を読み込んだあとで作る） */

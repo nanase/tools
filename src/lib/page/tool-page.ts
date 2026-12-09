@@ -8,9 +8,9 @@ import { perfNow } from '../num/clock';
 import { initClip } from '../ui/bubble';
 import { $, $$ } from '../ui/dom';
 import { FADE_IN, fx, POP_IN, POP_OUT, RM } from '../ui/motion';
+import { forget, resetAll, store, stored } from '../ui/store';
 import { RELATED_MAX } from './related';
 import { initSite } from './site';
-import { forget, resetAll, store, stored } from './store';
 
 /* ---------- 吹き出し（「?」ボタンと項目名） ---------- */
 interface Tip {

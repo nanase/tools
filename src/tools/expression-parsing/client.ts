@@ -5,16 +5,16 @@
  */
 
 import { SortAudio, TONE_MAX } from '@lib/algo/sort-audio';
-import { autoPause } from '@lib/audio/pause';
+import { autoPause } from '@lib/music/auto-pause';
 import { comma } from '@lib/num/format';
-import { store, stored, storeToggle } from '@lib/page/store';
-import { storedString } from '@lib/page/stored';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
 import { bindStepTransport, StepClock } from '@lib/ui/step-player';
+import { store, stored, storeToggle } from '@lib/ui/store';
+import { storedString } from '@lib/ui/stored';
 import { onThemeChange } from '@lib/ui/theme';
 import { MAX_LEN, METHODS, type MethodId, methodOf, RULES, type RuleDef, ruleOf, SAMPLES, SYM } from './defs';
 import { type Cell, drawFig, framesOf, readColors, type Stage } from './fig';

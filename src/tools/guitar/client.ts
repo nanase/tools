@@ -33,25 +33,25 @@ import {
   tuningOf,
 } from '@lib/acoustics/guitar/strings';
 import { OH, specPlot, wavePlot } from '@lib/acoustics/plot';
-import { autoPause, lookahead } from '@lib/audio/pause';
 import { acoustics, ROOM_OFF_NOTE, reverbSpec, roomOf } from '@lib/audio/reverb';
 import { spectra } from '@lib/dsp/fft';
+import { autoPause, lookahead } from '@lib/music/auto-pause';
 import { logMap, MidiBox, touchOf } from '@lib/music/midi';
 import { MidiFileBox, NO_PART } from '@lib/music/midi-file-box';
 import { noteHz, noteName } from '@lib/music/note';
-import { movePlayStore, outVol, type PlayKey, TEMPO } from '@lib/music/play';
+import { movePlayStore, outVol, type PlayKey, TEMPO } from '@lib/music/play-params';
 import { TempoMap } from '@lib/music/tempo';
 import { evenLine, type Line, Transport } from '@lib/music/transport';
 import { perfNow } from '@lib/num/clock';
 import { toDb } from '@lib/num/db';
 import { fmt, fmtR, minus, plain, ro } from '@lib/num/format';
-import { store, stored } from '@lib/page/store';
-import { storedOneOf } from '@lib/page/stored';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$, esc, setHtml as html, setText as txt } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { SW } from '@lib/ui/scope';
+import { store, stored } from '@lib/ui/store';
+import { storedOneOf } from '@lib/ui/stored';
 import { GuitarAudio } from './audio';
 import {
   CHORD_CODES,

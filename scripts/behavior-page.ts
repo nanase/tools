@@ -855,7 +855,7 @@ export function derive(key: string, dir: 1 | -1, times: number): string | null {
       if (to && !to.disabled) to.click();
     }
   }
-  /* lib/page/store.ts は少し待ってまとめて書く。ページを離れるときの書き込みを呼んで、今すぐ書かせる */
+  /* lib/ui/store.ts は少し待ってまとめて書く。ページを離れるときの書き込みを呼んで、今すぐ書かせる */
   dispatchEvent(new Event('pagehide'));
   return localStorage.getItem(key);
 }

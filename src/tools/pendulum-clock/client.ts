@@ -5,17 +5,17 @@
  */
 
 import { activates } from '@lib/audio/gesture';
-import { asleep } from '@lib/audio/pause';
 import { clamp } from '@lib/num/clamp';
 import { epochNow, perfNow } from '@lib/num/clock';
 import { lcgAnsiC32Step } from '@lib/num/rng';
-import { flush, forget, store, stored } from '@lib/page/store';
-import { storedOneOf } from '@lib/page/stored';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
+import { asleep } from '@lib/ui/device';
 import { $, $$, esc, setText } from '@lib/ui/dom';
 import { initFullscreen } from '@lib/ui/fullscreen';
 import { ParamGroup } from '@lib/ui/param';
+import { flush, forget, store, stored } from '@lib/ui/store';
+import { storedOneOf } from '@lib/ui/stored';
 import { onThemeChange } from '@lib/ui/theme';
 import { BOX, type Colors, drawDial, drawFront, drawSection, hitAt, minutesOf, readColors, viewOf } from './fig';
 import { Clock, type EscType, GEO, isSaved, type Pt, rateOf, type Snap, SPRING, springF, TABLES } from './model';

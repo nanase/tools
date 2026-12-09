@@ -5,13 +5,13 @@
 
 import { perfNow } from '@lib/num/clock';
 import { fmt, fmtR, minus, plain, ro } from '@lib/num/format';
-import { forget, store } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$, setHtml as html, setText as txt } from '@lib/ui/dom';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
 import { DV, ScopeView, SH, SW } from '@lib/ui/scope';
+import { forget, store } from '@lib/ui/store';
 import { BAND_HOLD, BAND_TH, BAND_X, type Ctrl, type EvKind, type Kind, REC_N, type Sense, Sim } from './control';
 import { Figure, type Target } from './fig';
 import type { C } from './linalg';

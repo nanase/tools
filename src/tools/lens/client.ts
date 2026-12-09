@@ -5,15 +5,15 @@
 import { fmtR } from '@lib/num/format';
 import { LD } from '@lib/optics/glass';
 import { drawLight, type Light } from '@lib/optics/light';
-import { store } from '@lib/page/store';
-import { storedNumbers } from '@lib/page/stored';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, esc, writeHtml as html, setText as txt } from '@lib/ui/dom';
 import { initFullscreen } from '@lib/ui/fullscreen';
+import { reserveHeight } from '@lib/ui/keep-height';
 import { ParamGroup } from '@lib/ui/param';
 import type { ParamPatch } from '@lib/ui/param-def';
-import { reserveHeight } from '@lib/ui/reserve';
+import { store } from '@lib/ui/store';
+import { storedNumbers } from '@lib/ui/stored';
 import { distortion, dof, halfAngle, illum, type PupilTable, pupilTable, spot } from './analysis';
 import { LENSES, type LensId, lensOf, type Rx } from './lenses';
 import {

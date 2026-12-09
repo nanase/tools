@@ -56,7 +56,7 @@ async function open(saved?: Record<string, unknown>) {
   vi.stubGlobal('addEventListener', vi.fn());
   vi.resetModules();
   const { Toggle } = await import('../../src/lib/ui/toggle');
-  const { storeToggle } = await import('../../src/lib/page/store');
+  const { storeToggle } = await import('../../src/lib/ui/store');
   const read = () => {
     vi.advanceTimersByTime(300);
     const s = ls.getItem(KEY);

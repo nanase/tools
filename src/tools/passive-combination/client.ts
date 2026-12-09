@@ -3,13 +3,13 @@
 import { eList, inSeries, type Series, same } from '@lib/num/eseries';
 import { fmt, fmtR, parts, ro } from '@lib/num/format';
 import { parse } from '@lib/num/parse';
-import { store, stored } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, esc, writeHtml as html, writeText as txt } from '@lib/ui/dom';
+import { reserveHeight } from '@lib/ui/keep-height';
 import { ParamGroup } from '@lib/ui/param';
-import { reserveHeight } from '@lib/ui/reserve';
 import { addRow, mark } from '@lib/ui/reset';
+import { store, stored } from '@lib/ui/store';
 import { BOX_H, BOX_W, circuitSvg } from './circuit';
 import { type Cand, cand, errTxt, type TyState, usable } from './model';
 import { K, type N, NS, NUM_KEYS, type NumKey, numDef, numPatch, STOPS, TY, TYPES, type Ty } from './params';

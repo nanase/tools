@@ -8,8 +8,8 @@ import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, setHtml as html, setText as txt } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
+import { reserveHeight } from '@lib/ui/keep-height';
 import { RM } from '@lib/ui/motion';
-import { reserveHeight } from '@lib/ui/reserve';
 import { fftOps } from './count';
 import {
   type BfFig,

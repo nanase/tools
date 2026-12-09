@@ -3,15 +3,15 @@
  * 下は「ADPCM のしくみ」（固定の値で 6 つの工程を順に動かす）。音の計算はワーカーで行う
  */
 
-import { asleep } from '@lib/audio/pause';
 import { COL, drawOverview, readCols, trigger } from '@lib/gfx/wave-canvas';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
+import { asleep } from '@lib/ui/device';
 import { $, $$, setText as txt } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
+import { reserveHeight } from '@lib/ui/keep-height';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
-import { reserveHeight } from '@lib/ui/reserve';
 import { onThemeChange } from '@lib/ui/theme';
 import { Deck } from '../pcm/deck';
 import { hasFreq, type SrcName, TEST_FS } from '../pcm/sources';

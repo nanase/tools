@@ -6,14 +6,14 @@
 
 import { comma } from '@lib/num/format';
 import { lcgNr } from '@lib/num/rng';
-import { store, storeToggle } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$, setText } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
+import { reserveHeight } from '@lib/ui/keep-height';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
-import { reserveHeight } from '@lib/ui/reserve';
+import { store, storeToggle } from '@lib/ui/store';
 import { onThemeChange } from '@lib/ui/theme';
 import { dataCache, dropQueue, getData, P, paramsOf, request } from './compute';
 import { type Data, frameAt, type Run } from './core';

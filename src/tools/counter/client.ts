@@ -4,9 +4,10 @@
  * スピーカーのボタンで段ごとの音を鳴らす
  */
 
-import { autoPause, handheld } from '@lib/audio/pause';
+import { autoPause } from '@lib/music/auto-pause';
 import { nowDate, perfNow } from '@lib/num/clock';
 import { initToolPage } from '@lib/page/tool-page';
+import { handheld } from '@lib/ui/device';
 import { $ } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
 import { ParamGroup } from '@lib/ui/param';

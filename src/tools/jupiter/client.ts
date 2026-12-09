@@ -7,8 +7,6 @@ import { dot, len, mul, sub, unit, type Vec3 } from '@lib/astro/vec';
 import { SitePicker } from '@lib/geo/site';
 import { fitContext, pixelRatio, resizeCanvas } from '@lib/gfx/canvas';
 import { epochNow, perfNow } from '@lib/num/clock';
-import { store } from '@lib/page/store';
-import { storedNumber } from '@lib/page/stored';
 import { initToolPage } from '@lib/page/tool-page';
 import { GRS_LAST, GRS_LAST_JD, grsL2, MAPS, type MapInfo, nearestMap } from '@lib/planet/bodies/jupiter/grs';
 import { GM_JUP, INNER, innerPos, JUPITER_MODEL as M, MOONS, w1, w2 } from '@lib/planet/bodies/jupiter/model';
@@ -45,6 +43,8 @@ import { DatePicker } from '@lib/ui/date-picker';
 import { dateTimeToJd, secOfDay, toDateTime } from '@lib/ui/date-picker-core';
 import { $, esc, setText } from '@lib/ui/dom';
 import { initFullscreen } from '@lib/ui/fullscreen';
+import { store } from '@lib/ui/store';
+import { storedNumber } from '@lib/ui/stored';
 import { PanZoom } from '@lib/ui/zoom';
 
 const BASE = import.meta.env.BASE_URL;

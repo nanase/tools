@@ -5,8 +5,8 @@
  */
 
 import { wakeOnRelease } from '@lib/audio/gesture';
-import { handheld } from '@lib/audio/pause';
 import type { ReverbSpec } from '@lib/audio/reverb';
+import { handheld } from '@lib/ui/device';
 import type { BoardDesc } from './engine';
 import { makePiano, type Piano, type PianoSpec, type StringView, strikeKey } from './model';
 import { KEY_LO } from './strings';

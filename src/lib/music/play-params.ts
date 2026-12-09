@@ -4,9 +4,9 @@
  */
 import { linList } from '../num/eseries';
 import { minus } from '../num/format';
-import { forget, store, stored } from '../page/store';
-import { storedNumber } from '../page/stored';
 import type { ParamDef } from '../ui/param-def';
+import { forget, store, stored } from '../ui/store';
+import { storedNumber } from '../ui/stored';
 
 export type PlayKey = 'tempo' | 'vol';
 

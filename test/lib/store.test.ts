@@ -25,7 +25,7 @@ async function open(saved?: string) {
   vi.stubGlobal('localStorage', ls);
   vi.stubGlobal('addEventListener', vi.fn());
   vi.resetModules();
-  const m = await import('../../src/lib/page/store');
+  const m = await import('../../src/lib/ui/store');
   const read = () => {
     const s = ls.getItem(KEY);
     return s == null ? null : JSON.parse(s);
@@ -135,7 +135,7 @@ describe('設定の保存', () => {
     vi.stubGlobal('localStorage', ls);
     vi.stubGlobal('addEventListener', on);
     vi.resetModules();
-    const m = await import('../../src/lib/page/store');
+    const m = await import('../../src/lib/ui/store');
     expect(get).not.toHaveBeenCalled();
     expect(on).not.toHaveBeenCalled();
     expect(m.stored('p:r1')).toBe(4700);
@@ -147,7 +147,7 @@ describe('設定の保存', () => {
 
   it('location の無い Node でも import でき、保存せずに動く', async () => {
     vi.resetModules();
-    const m = await import('../../src/lib/page/store');
+    const m = await import('../../src/lib/ui/store');
     m.store('p:r1', 1);
     expect(m.stored('p:r1')).toBeUndefined();
     expect(vi.getTimerCount()).toBe(0);

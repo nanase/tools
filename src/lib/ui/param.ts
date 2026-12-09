@@ -7,8 +7,6 @@
 
 import { type Series, same } from '../num/eseries';
 import { parse } from '../num/parse';
-import { forget, store, stored } from '../page/store';
-import { storedFinite } from '../page/stored';
 import { rowNote } from './bubble';
 import { $, $$, esc } from './dom';
 import { fx, POP_IN } from './motion';
@@ -35,6 +33,8 @@ import {
 import type { ParamDef, ParamPatch } from './param-def';
 import { bindRepeat } from './repeat';
 import { addRow, mark } from './reset';
+import { forget, store, stored } from './store';
+import { storedFinite } from './stored';
 
 export type MsgKind = '' | 'pv' | 'er';
 
@@ -484,7 +484,7 @@ class Param {
 /**
  * 入力の行のまとまり。E 系列の切替を共有し、値が確定するたびに onChange を呼ぶ。
  * 行は id="p-{k}" で探すので、複数の .ptab・枠に分かれていてよい。
- * 確定した値と E 系列はブラウザに保存し（lib/page/store.ts）、開き直したときに戻す。既定値（定義の v）に戻した項目は保存から消す
+ * 確定した値と E 系列はブラウザに保存し（lib/ui/store.ts）、開き直したときに戻す。既定値（定義の v）に戻した項目は保存から消す
  */
 export class ParamGroup<K extends string = string> {
   series: Series = 12;

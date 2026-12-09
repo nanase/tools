@@ -5,17 +5,17 @@
  */
 
 import { SynthAudio } from '@lib/acoustics/fm/audio';
-import { autoPause } from '@lib/audio/pause';
+import { autoPause } from '@lib/music/auto-pause';
 import { type FNote, partsOf } from '@lib/music/midi-file';
-import { outVol, type PlayKey } from '@lib/music/play';
+import { outVol, type PlayKey } from '@lib/music/play-params';
 import { parseSmf } from '@lib/music/smf';
 import { epochNow } from '@lib/num/clock';
-import { store, stored } from '@lib/page/store';
-import { storedRecord } from '@lib/page/stored';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, esc, setText } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
+import { store, stored } from '@lib/ui/store';
+import { storedRecord } from '@lib/ui/stored';
 import { onThemeChange } from '@lib/ui/theme';
 import { analyze, chordsOf } from './analyze';
 import { CpAudio } from './audio';

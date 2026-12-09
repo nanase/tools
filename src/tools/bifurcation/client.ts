@@ -3,14 +3,14 @@
  * r は分岐図とリアプノフ指数の上のドラッグ、数値の行、掃引の再生のどれからでも変わり、4 面と音が同じ r を使う
  */
 
-import { asleep } from '@lib/audio/pause';
 import { perfNow } from '@lib/num/clock';
 import { minus } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
+import { asleep } from '@lib/ui/device';
 import { $, $$, setHtml as html, setText as txt } from '@lib/ui/dom';
+import { reserveHeight } from '@lib/ui/keep-height';
 import { ParamGroup } from '@lib/ui/param';
-import { reserveHeight } from '@lib/ui/reserve';
 import { onThemeChange } from '@lib/ui/theme';
 import { MapAudio } from './audio';
 import { BifFig, type BifState, type Col, drawCob, drawTs, LyFig, lamAt, readCol } from './fig';
@@ -535,7 +535,7 @@ async function setSound(on: boolean): Promise<void> {
   if (on && !ok) await audio.set(false);
 }
 playBtn.addEventListener('click', () => void setSound(!audio.on));
-/* スマートフォンとタブレットでは、画面が隠れたら止める（lib/audio/pause.ts の理由と同じ） */
+/* スマートフォンとタブレットでは、画面が隠れたら止める（lib/ui/device.ts の理由と同じ） */
 document.addEventListener('visibilitychange', () => {
   if (asleep() && audio.on) void setSound(false);
 });

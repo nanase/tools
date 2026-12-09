@@ -14,7 +14,7 @@ function hzOf(v: number): number {
 }
 
 export class CpuAudio {
-  /** ブラウザや OS に止められたとき（lib/audio/pause.ts の autoPause が設定する） */
+  /** ブラウザや OS に止められたとき（lib/music/auto-pause.ts の autoPause が設定する） */
   onLost: (() => void) | null = null;
   on = true;
   private ac: AudioContext | null = null;

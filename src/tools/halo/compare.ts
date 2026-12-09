@@ -3,9 +3,9 @@
  * 空を計算し、写真の隣に並べる。描画は本体とは別の WebGL2 の画面で、枠を開いている間だけ動かす
  */
 
-import { store, stored } from '@lib/page/store';
 import { $, esc } from '@lib/ui/dom';
-import { reserveHeight } from '@lib/ui/reserve';
+import { reserveHeight } from '@lib/ui/keep-height';
+import { store, stored } from '@lib/ui/store';
 import { PHOTOS, type Photo } from './photos';
 import { HaloRenderer } from './render';
 

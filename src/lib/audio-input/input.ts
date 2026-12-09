@@ -4,10 +4,10 @@
  */
 
 import { fmt, minus } from '@lib/num/format';
-import { forget, store, stored } from '@lib/page/store';
 import { Choice } from '@lib/ui/choice';
 import { $, setText as txt } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
+import { forget, store, stored } from '@lib/ui/store';
 import { AudioIn, NB, type Src } from './capture';
 import { type InKey, TF_PARAM, VOL_PARAM } from './params';
 import { PERIODIC, type Wave } from './signal';

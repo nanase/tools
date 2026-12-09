@@ -1,5 +1,5 @@
 /**
- * 振り子時計のページを離れるときの保存。ページの入口（client.ts）と lib/page/store.ts をそのまま読み込み、
+ * 振り子時計のページを離れるときの保存。ページの入口（client.ts）と lib/ui/store.ts をそのまま読み込み、
  * 画面の部品だけを偽物にする。pagehide の処理は、ブラウザと同じく登録した順に走る
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -46,7 +46,7 @@ async function openPage() {
   vi.stubGlobal('requestAnimationFrame', () => 0);
   vi.resetModules();
   await import('../src/tools/pendulum-clock/client');
-  const store = await import('../src/lib/page/store');
+  const store = await import('../src/lib/ui/store');
   return {
     store,
     /** 保存した時計の状態を書いた時刻 */

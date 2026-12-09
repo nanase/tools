@@ -2,7 +2,7 @@
  * リレーの音を鳴らす。音は sfx.ts で前もって作り、出来事の時刻に合わせて予約する。
  * AudioContext は初めて押したときに作る（ブラウザは押すまで音を出させない）
  */
-import { asleep } from '@lib/audio/pause';
+import { asleep } from '@lib/ui/device';
 import type { RelayEvent } from './relay';
 import { click, GAIN } from './sfx';
 

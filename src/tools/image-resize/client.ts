@@ -6,12 +6,12 @@
 import { pixelRatio, resizeCanvas } from '@lib/gfx/canvas';
 import { clamp } from '@lib/num/clamp';
 import { perfNow } from '@lib/num/clock';
-import { store, stored } from '@lib/page/store';
-import { storedNumber, storedString } from '@lib/page/stored';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$, esc } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
+import { store, stored } from '@lib/ui/store';
+import { storedNumber, storedString } from '@lib/ui/stored';
 import { cssVars, onThemeChange } from '@lib/ui/theme';
 import { mountMech } from './mech';
 import {

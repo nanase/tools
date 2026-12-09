@@ -5,17 +5,17 @@
  * 波形と指板は、音を出すまで空のままにする（演奏を始める前に動いて見えないように）
  */
 
-import { autoPause } from '@lib/audio/pause';
+import { autoPause } from '@lib/music/auto-pause';
 import { MidiBox, touchOf } from '@lib/music/midi';
-import { outVol, type PlayKey, TEMPO } from '@lib/music/play';
+import { outVol, type PlayKey, TEMPO } from '@lib/music/play-params';
 import { evenLine, Transport } from '@lib/music/transport';
 import { perfNow } from '@lib/num/clock';
-import { forget, store } from '@lib/page/store';
-import { storedRecord } from '@lib/page/stored';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$, setText as txt } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
+import { forget, store } from '@lib/ui/store';
+import { storedRecord } from '@lib/ui/stored';
 import { onThemeChange } from '@lib/ui/theme';
 import { EgAudio } from './audio';
 import { ANY, type Any, defOf, KEY, KNOB_ROWS, keyOf, knobOff, PICK_ROWS, scaleOf, VOL0 } from './params';

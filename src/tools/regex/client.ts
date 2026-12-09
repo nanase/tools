@@ -5,14 +5,14 @@
  */
 
 import { comma } from '@lib/num/format';
-import { store, stored } from '@lib/page/store';
-import { storedString } from '@lib/page/stored';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$, esc } from '@lib/ui/dom';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
 import { bindStepTransport, StepClock } from '@lib/ui/step-player';
+import { store, stored } from '@lib/ui/store';
+import { storedString } from '@lib/ui/stored';
 import { onThemeChange } from '@lib/ui/theme';
 import { type FigData, narrate, paint, readColors, type View } from './fig';
 import {

@@ -4,8 +4,8 @@
  */
 
 import { fmt } from '../num/format';
-import { storeToggle } from '../page/store';
 import { $ } from './dom';
+import { storeToggle } from './store';
 import { Toggle } from './toggle';
 
 export const SW = 400,

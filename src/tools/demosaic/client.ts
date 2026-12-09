@@ -7,7 +7,7 @@
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
-import { reserveHeight } from '@lib/ui/reserve';
+import { reserveHeight } from '@lib/ui/keep-height';
 import { cssVars } from '@lib/ui/theme';
 import { CHART_H as H, makeChart, TILE, CHART_W as W } from './chart';
 import {

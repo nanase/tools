@@ -9,8 +9,6 @@ import { onPick, pickAct } from '@lib/audio/gesture';
 import { VOL as FM_VOL } from '@lib/audio/params';
 import { fmt, fmtR, minus, plain, ro } from '@lib/num/format';
 import { random } from '@lib/num/rng';
-import { store } from '@lib/page/store';
-import { storedNumber } from '@lib/page/stored';
 import { initToolPage } from '@lib/page/tool-page';
 import {
   type Axis,
@@ -30,6 +28,8 @@ import { frameLoop } from '@lib/ui/frame-loop';
 import { fx, RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
 import { DV } from '@lib/ui/scope';
+import { store } from '@lib/ui/store';
+import { storedNumber } from '@lib/ui/stored';
 import { cssVars } from '@lib/ui/theme';
 import { bands, dbfs, FIT_HI, FIT_LO, type Fit, fitSlope, hist, psdOffset, rawPower, stats, Welch } from './analysis';
 import { AFS, NoiseAudio } from './audio';

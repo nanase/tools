@@ -2,12 +2,12 @@
 import { COLORS, type ColorKey } from '@lib/num/colorcode';
 import type { Series } from '@lib/num/eseries';
 import { fmt, ro } from '@lib/num/format';
-import { store, stored } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { $, $$, writeHtml as html, writeText as txt } from '@lib/ui/dom';
+import { reserveHeight } from '@lib/ui/keep-height';
 import { ParamGroup } from '@lib/ui/param';
-import { reserveHeight } from '@lib/ui/reserve';
 import { addRow } from '@lib/ui/reset';
+import { store, stored } from '@lib/ui/store';
 import {
   BAND_COUNTS,
   type Bands,

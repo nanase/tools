@@ -4,11 +4,11 @@
  */
 
 import type { SymStyle } from '@lib/logic/gate-shape';
-import { forget, store } from '@lib/page/store';
-import { storedString } from '@lib/page/stored';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
+import { forget, store } from '@lib/ui/store';
+import { storedString } from '@lib/ui/stored';
 import { fmtV, type Notation } from './kmap';
 import { type Form, MAX_N, type Val } from './logic';
 import { DEF_ID, SAMPLE, SAMPLES } from './samples';

@@ -3,13 +3,13 @@
  * 再生中は走査線より上に撮れた像、下に今の様子を暗く描く。1 回の走査が終わると少し止めて、次のコマへ進む
  */
 
-import { storeToggle } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
+import { storeToggle } from '@lib/ui/store';
 import { Toggle } from '@lib/ui/toggle';
 import { fastest, flicker, type Inputs, metrics, type Subject, T_RANGE } from './motion';
 import { CAMS, type Key, PARAMS, SUBJECT_ROWS, sig3 } from './params';
