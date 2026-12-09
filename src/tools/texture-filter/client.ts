@@ -6,7 +6,7 @@
  */
 
 import { EngineAudio } from '@lib/acoustics/engine/audio';
-import { handheld } from '@lib/audio/pause';
+import { asleep } from '@lib/audio/pause';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$, setText } from '@lib/ui/dom';
@@ -409,7 +409,7 @@ new ParamGroup<'vol'>([VOL], (v) => {
 });
 /* スマートフォンで画面が隠れたら音を止める（lib/audio/pause.ts と同じ考え） */
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && handheld() && S.snd) {
+  if (asleep() && S.snd) {
     audio.stop();
     setSnd(false);
   }

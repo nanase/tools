@@ -4,10 +4,11 @@
  */
 
 import { surface } from '@lib/gfx/wave-canvas';
-import { minus } from '@lib/num/format';
+import { clamp } from '@lib/num/clamp';
+import { comma, minus } from '@lib/num/format';
 import type { Capture, Stats } from './encoder';
 import { FS, SFB_L } from './encoder';
-import { alpha, COL, clamp, label } from './fig';
+import { alpha, COL, label } from './fig';
 import { LIN, tabOf } from './huffman';
 
 export const STEPS: readonly (readonly [string, string])[] = [
@@ -39,7 +40,7 @@ export interface StoryData {
   cut: number;
 }
 
-const num = (v: number) => Math.round(v).toLocaleString('en-US');
+const num = (v: number) => comma(Math.round(v));
 const dB = (p: number) => 10 * Math.log10(p + 1e-14);
 const kHz = (f: number) => Number((f / 1000).toFixed(1));
 /** 1 本の線の周波数の幅 [Hz] */

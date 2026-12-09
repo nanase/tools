@@ -17,6 +17,7 @@ import type { Obs } from '@lib/astro/observer';
 import { calToJd, jdToCal } from '@lib/astro/time';
 import type { Vec3 } from '@lib/astro/vec';
 import { epochNow, perfNow } from '@lib/num/clock';
+import { comma } from '@lib/num/format';
 import { store, stored } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
@@ -113,7 +114,7 @@ const md = (jd: number) => {
 };
 /** その日（表示の時刻帯）の 0 時の JD */
 const dayStart = (jd: number) => Math.floor(jd + 0.5 + tzh() / 24) - 0.5 - tzh() / 24;
-const kmStr = (km: number) => `${Math.round(km).toLocaleString('en-US')} km`;
+const kmStr = (km: number) => `${comma(Math.round(km))} km`;
 const dms = (as: number) => {
   const m = Math.floor(as / 60);
   return `${m}′${p2(Math.round(as - m * 60))}″`;

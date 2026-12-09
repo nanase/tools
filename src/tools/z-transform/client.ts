@@ -1,4 +1,5 @@
 /* z 変換のページの動き */
+import { clampLoWins } from '@lib/num/clamp';
 import { bindEq, initChapterNav } from '@lib/page/chapter-page';
 import { initToolPage } from '@lib/page/tool-page';
 import { $, $$ } from '@lib/ui/dom';
@@ -12,7 +13,6 @@ import {
   cabs,
   carg,
   cdiv,
-  clamp,
   cmul,
   cpol,
   degOf,
@@ -138,7 +138,7 @@ function q1(root: HTMLElement): void {
     const v = seq(S.r, S.t, K)[0];
     s += TX(
       f.X(K) + (f.X(K) + 130 > f.r ? -8 : 8),
-      f.Y(clamp(v, -ym, ym)) + (v >= 0 ? -10 : 20),
+      f.Y(clampLoWins(v, -ym, ym)) + (v >= 0 ? -10 : 20),
       `n = ${K} : ${num(v)}`,
       'v h',
       f.X(K) + 130 > f.r ? 'end' : '',
@@ -174,7 +174,7 @@ function q1(root: HTMLElement): void {
   const setZ = (x: number, y: number) => {
     let r = Math.hypot(x, y);
     if (Math.abs(r - 1) < 0.03) r = 1;
-    S.r = clamp(r, 0.05, 1.45);
+    S.r = clampLoWins(r, 0.05, 1.45);
     S.t = Math.atan2(y, x);
     if (Math.abs(S.t) < 0.04) S.t = 0;
     if (Math.abs(Math.abs(S.t) - PI) < 0.04) S.t = PI;
@@ -471,7 +471,7 @@ function q3(root: HTMLElement): void {
   hz3.interact({
     move: (n, x, y) => {
       const r = Math.hypot(x, y);
-      U.r = clamp(Math.abs(r - 1) < 0.03 ? 1 : r, 0.3, 1.04);
+      U.r = clampLoWins(Math.abs(r - 1) < 0.03 ? 1 : r, 0.3, 1.04);
       U.t = Math.abs(Math.atan2(n === 'a' ? y : -y, x));
       all3();
     },
@@ -573,7 +573,7 @@ function q4(root: HTMLElement): void {
     const pts: Pt[] = [];
     for (let i = 0; i <= 12 * 40; i++) {
       const t = i / 40;
-      pts.push([f.X(t), f.Y(clamp(Math.exp(S.sg * t) * Math.cos(S.om * t), -ym * 1.1, ym * 1.1))]);
+      pts.push([f.X(t), f.Y(clampLoWins(Math.exp(S.sg * t) * Math.cos(S.om * t), -ym * 1.1, ym * 1.1))]);
     }
     s += PL(pts, 'ln c2');
     for (let n = 0; n <= 12; n++) s += stem(f, n, Math.exp(S.sg * n) * Math.cos(S.om * n), 'c1', ym * 1.08);
@@ -606,8 +606,8 @@ function q4(root: HTMLElement): void {
     text();
   };
   const setS = (x: number, y: number) => {
-    S.sg = clamp(Math.abs(x) < 0.03 ? 0 : x, -1.55, 0.55);
-    S.om = clamp(Math.abs(y) < 0.06 ? 0 : y, -1.2 * PI, 1.2 * PI);
+    S.sg = clampLoWins(Math.abs(x) < 0.03 ? 0 : x, -1.55, 0.55);
+    S.om = clampLoWins(Math.abs(y) < 0.06 ? 0 : y, -1.2 * PI, 1.2 * PI);
   };
   p4.interact({
     move: (_, x, y) => {
@@ -623,7 +623,7 @@ function q4(root: HTMLElement): void {
   });
   z4.interact({
     move: (_, x, y) => {
-      const r = clamp(Math.hypot(x, y), Math.exp(-1.55), Math.exp(0.55));
+      const r = clampLoWins(Math.hypot(x, y), Math.exp(-1.55), Math.exp(0.55));
       let a = Math.atan2(y, x);
       if (Math.abs(a) < 0.04) a = 0;
       setS(Math.log(Math.abs(r - 1) < 0.03 ? 1 : r), a);
@@ -908,7 +908,7 @@ function q7(root: HTMLElement): void {
       CI(xn, yA, 3, 'dot ci') +
       AR(xn, yA, W - 8, yA, 'wire', 7) +
       TX(W - 8, yA - 14, 'y[n]', 'm', 'end');
-    s += TX(W - 8, yA + 26, num(clamp(yn, -999, 999), 2), 'v c2', 'end');
+    s += TX(W - 8, yA + 26, num(clampLoWins(yn, -999, 999), 2), 'v c2', 'end');
     s += L(xn, yA, xn, yB, 'wire fb k-fb') + AR(xn, yB, xb + 24, yB, 'wire fb k-fb', 7);
     s +=
       `<rect class="box k-fb" x="${r1(xb - 24)}" y="${yB - 17}" width="48" height="34" rx="3"/>` +
@@ -916,8 +916,8 @@ function q7(root: HTMLElement): void {
     s += AR(xb - 24, yB, xa + 14, yB, 'wire fb k-fb', 7) + tri(xa, yB, 'l', 'k-fb');
     s += TX(xa + 4, yB + 32, `a = ${num(U.a)}`, 'm', 'middle');
     s += AR(xa, yB - 13, xa, yA + 11, 'wire fb k-fb', 7);
-    s += TX(xb, yB - 24, num(clamp(yp, -999, 999), 2), 'c3', 'middle');
-    s += TX(xa - 8, (yA + yB) / 2 + 4, num(clamp(U.a * yp, -999, 999), 2), 'c3', 'end');
+    s += TX(xb, yB - 24, num(clampLoWins(yp, -999, 999), 2), 'c3', 'middle');
+    s += TX(xa - 8, (yA + yB) / 2 + 4, num(clampLoWins(U.a * yp, -999, 999), 2), 'c3', 'end');
     s += TX(8, f.H - 10, `n = ${n}　入力はインパルス`, 'hint');
     f.set(s);
   }
@@ -967,7 +967,7 @@ function q7(root: HTMLElement): void {
     range.value = String(U.a);
   };
   const setA = (v: number) => {
-    U.a = Math.round(clamp(v, -1.2, 1.2) * 20) / 20;
+    U.a = Math.round(clampLoWins(v, -1.2, 1.2) * 20) / 20;
     U.n = NM - 1;
     all();
     if (isOn(root, '#q7snd')) snd();
@@ -996,7 +996,7 @@ function q7(root: HTMLElement): void {
     const y = new Float32Array(n);
     let p = 0;
     for (let i = 0; i < n; i++) {
-      p = clamp(x[i] + U.a * p, -1e6, 1e6);
+      p = clampLoWins(x[i] + U.a * p, -1e6, 1e6);
       y[i] = p;
     }
     if (Math.abs(U.a) < 1) rmsNorm(y, 0.14);
@@ -1005,7 +1005,7 @@ function q7(root: HTMLElement): void {
       let s = 0;
       for (let i = 0; i < 400; i++) s += y[i] * y[i];
       const g = 0.05 / Math.sqrt(s / 400 + 1e-12);
-      for (let i = 0; i < n; i++) y[i] = clamp(y[i] * g, -0.5, 0.5);
+      for (let i = 0; i < n; i++) y[i] = clampLoWins(y[i] * g, -0.5, 0.5);
     }
     AU.play(fade(y), { loop: true, onstop: () => btn.setAttribute('aria-pressed', 'false') });
     btn.setAttribute('aria-pressed', 'true');
@@ -1118,7 +1118,7 @@ function q8(root: HTMLElement): void {
     move: (n, x, y) => {
       if (n === 'w') {
         $('#q8run', root).setAttribute('aria-pressed', 'false');
-        S.w = clamp(Math.abs(Math.atan2(y, x)), 0, PI);
+        S.w = clampLoWins(Math.abs(Math.atan2(y, x)), 0, PI);
         all();
         return;
       }
@@ -1136,7 +1136,7 @@ function q8(root: HTMLElement): void {
     if (S.sw) {
       const t = AU.elapsed();
       if (t >= 0) {
-        S.w = clamp(t / 4, 0, 1) * PI;
+        S.w = clampLoWins(t / 4, 0, 1) * PI;
         all();
       }
       return;

@@ -3,7 +3,9 @@
  * 波形は入力の位相 0 から描き、幅は入力の周波数で決める（標本化周波数では変えない）。
  * スペクトルの横軸も入力で決め、標本化周波数を動かすと fs と複製だけが動く。fs の半分の線は描かない
  */
+
 import { clearedSurface } from '@lib/gfx/wave-canvas';
+import { clampLoWins } from '@lib/num/clamp';
 import { cssVars } from '@lib/ui/theme';
 import { binHz, MUSIC_RATE, SPEC_N } from './music';
 import { AMP, copyName, fold, isMusic, judge, reconAt, type Sig, SW0, SW1, samplesAt, source } from './signal';
@@ -87,7 +89,6 @@ function pill(g: G, s: string, x: number, y: number, fg: string, bg: string, px 
   txt(g, s, x, y + 0.5, fg, px, 'center', 700);
   return w;
 }
-const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 
 /* ---------- 波形 ---------- */
 export interface View {
@@ -366,17 +367,17 @@ export function drawSpec(cv: HTMLCanvasElement, sp: Spec): void {
     g.lineTo(x + 7, yb + 11);
     g.closePath();
     g.fill();
-    pill(g, `fs ${hz(fs)}`, clamp(x, x0 + 64, x1 - 64), yb + 38, COL.screen, COL.ink);
+    pill(g, `fs ${hz(fs)}`, clampLoWins(x, x0 + 64, x1 - 64), yb + 38, COL.screen, COL.ink);
   } else txt(g, `fs ${hz(fs)} →`, x1, yb + 38, COL.ink, 15, 'right', 700);
   /* 範囲の外の成分 */
   const outs = list.filter((c) => c.f > F && !cut(c.f));
   if (outs.length && sp.sig.src !== 'sweep')
     txt(g, `${hz(outs[0].f)}${outs.length > 1 ? ` ほか ${outs.length - 1}` : ''} →`, x1, 39, COL.ch2, 13, 'right', 700);
   /* 札: 入力と、折り返したときは聞こえる複製 */
-  const pf = pill(g, `f ${hz(m.f)}`, clamp(X(m.f), x0 + 60, x1 - 60), 15, COL.screen, COL.ch2);
+  const pf = pill(g, `f ${hz(m.f)}`, clampLoWins(X(m.f), x0 + 60, x1 - 60), 15, COL.screen, COL.ch2);
   if (!cut(m.f) && 2 * m.f >= fs) {
-    const xa = clamp(X(J.fa), x0 + 90, x1 - 90),
-      xf = clamp(X(m.f), x0 + 60, x1 - 60),
+    const xa = clampLoWins(X(J.fa), x0 + 90, x1 - 90),
+      xf = clampLoWins(X(m.f), x0 + 60, x1 - 60),
       label = `${copyName(m.f, fs)} ${hz(J.fa)}`;
     g.font = `700 15px ${COL.mono}`;
     const overlap = Math.abs(xa - xf) < (pf + g.measureText(label).width + 12) / 2 + 4;
@@ -436,7 +437,7 @@ function fsKnob(g: G, w: number, h: number, F: number, fs: number, X: (f: number
   g.lineTo(x + 7, yb + 11);
   g.closePath();
   g.fill();
-  pill(g, `fs ${hz(fs)}`, clamp(x, x0 + 64, x1 - 64), yb + 38, COL.screen, COL.ink);
+  pill(g, `fs ${hz(fs)}`, clampLoWins(x, x0 + 64, x1 - 64), yb + 38, COL.screen, COL.ink);
 }
 
 /**

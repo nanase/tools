@@ -4,6 +4,7 @@
  */
 
 import { fitContext, pixelRatio } from '@lib/gfx/canvas';
+import { commaJa } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$, setText as txt } from '@lib/ui/dom';
@@ -59,7 +60,7 @@ function buildSpeed(): void {
   spBox.innerHTML = sc.speeds
     .map(
       (x) =>
-        `<button type="button" data-v="${x}" aria-pressed="${x === cur}">${x < 1 ? `1/${1 / x} 倍` : x === 1 ? '実時間' : `${x.toLocaleString('ja-JP')} 倍`}</button>`,
+        `<button type="button" data-v="${x}" aria-pressed="${x === cur}">${x < 1 ? `1/${1 / x} 倍` : x === 1 ? '実時間' : `${commaJa(x)} 倍`}</button>`,
     )
     .join('');
 }

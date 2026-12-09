@@ -8,6 +8,7 @@ import type { BarShape } from '@lib/algo/bar-shapes';
 import { SHAPES } from '@lib/algo/bar-shapes';
 import { SortAudio, TONE_MAX } from '@lib/algo/sort-audio';
 import { autoPause } from '@lib/audio/pause';
+import { comma } from '@lib/num/format';
 import { store, stored, storeToggle } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { bigO } from '@lib/ui/big-o';
@@ -64,7 +65,6 @@ interface HeapCell extends Cell {
   totSort: number;
 }
 
-const fmt = (v: number): string => v.toLocaleString('en-US');
 const lastCount = (t: Trace): number => {
   const z = t.frames[t.frames.length - 1];
   return z.cmp + z.mov;
@@ -299,7 +299,7 @@ function syncStages(): void {
   for (const b of $$<HTMLButtonElement>('#hp-steps button')) {
     const s = b.dataset.s as Stage;
     b.setAttribute('aria-pressed', String(stage === s));
-    $('em', b).textContent = one && c ? `${fmt(s === 'store' ? c.totStore : c.totSort)} 回` : '';
+    $('em', b).textContent = one && c ? `${comma(s === 'store' ? c.totStore : c.totSort)} 回` : '';
     $('span', b).textContent =
       s === 'store'
         ? one && tree
@@ -318,18 +318,18 @@ function syncResults(): void {
         tr = $(`#hp-rt tr[data-i="${i}"]`),
         cell = $$('.hp-cell')[i];
       if (!tr || !cell) return;
-      $('em', cell).textContent = `${fmt(f.cmp + f.mov)} 回`;
+      $('em', cell).textContent = `${comma(f.cmp + f.mov)} 回`;
       cell.toggleAttribute('data-done', step >= c.trace.frames.length - 1);
       $<HTMLElement>('.hp-cb b', cell).style.width = `${((f.cmp + f.mov) / maxTotal()) * 100}%`;
       const td = $$('td', tr);
-      td[0].textContent = fmt(f.cmp + f.mov);
-      td[1].textContent = fmt(f.cmp);
-      td[2].textContent = fmt(f.mov);
+      td[0].textContent = comma(f.cmp + f.mov);
+      td[1].textContent = comma(f.cmp);
+      td[2].textContent = comma(f.mov);
       td[3].textContent = String(f.h.length);
       td[4].textContent = c.trace.def.kind === 'array' ? '–' : String(f.bad);
-      td[5].textContent = fmt(c.totStore);
-      td[6].textContent = fmt(c.totSort);
-      td[7].textContent = fmt(c.totStore + c.totSort);
+      td[5].textContent = comma(c.totStore);
+      td[6].textContent = comma(c.totSort);
+      td[7].textContent = comma(c.totStore + c.totSort);
     });
     return;
   }
@@ -337,18 +337,18 @@ function syncResults(): void {
     f = frameOf(c),
     t = c.trace,
     d = t.def;
-  $('#o-t').textContent = fmt(f.cmp + f.mov);
-  $('#o-c').textContent = fmt(f.cmp);
-  $('#o-m').textContent = fmt(f.mov);
+  $('#o-t').textContent = comma(f.cmp + f.mov);
+  $('#o-c').textContent = comma(f.cmp);
+  $('#o-m').textContent = comma(f.mov);
   $('#o-l').textContent = String(f.h.length);
   $('#o-v').textContent = d.kind === 'array' ? '–' : String(f.depth);
   $('#o-b').textContent = d.kind === 'array' ? '–' : String(f.bad);
   const vals = f.h.map((id) => t.vals[id]);
   $('#o-pkL').textContent = isMax() ? '最大値' : '最小値';
   $('#o-pk').textContent = vals.length ? String(isMax() ? Math.max(...vals) : Math.min(...vals)) : '–';
-  $('#o-s1').textContent = fmt(c.totStore);
-  $('#o-s2').textContent = fmt(c.totSort);
-  $('#o-s').textContent = fmt(c.totStore + c.totSort);
+  $('#o-s1').textContent = comma(c.totStore);
+  $('#o-s2').textContent = comma(c.totSort);
+  $('#o-s').textContent = comma(c.totStore + c.totSort);
 }
 
 /* ---------- 見出しと選択の表示 ---------- */

@@ -9,6 +9,7 @@ import type { BarShape } from '@lib/algo/bar-shapes';
 import { SHAPES } from '@lib/algo/bar-shapes';
 import { SortAudio, TONE_MAX } from '@lib/algo/sort-audio';
 import { autoPause } from '@lib/audio/pause';
+import { comma } from '@lib/num/format';
 import { mulberry32 as rng } from '@lib/num/rng';
 import { store, stored, storeToggle } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
@@ -47,7 +48,6 @@ initToolPage();
 type Mode = 'one' | 'cmp' | 'list';
 type By = 'str' | 'shape';
 
-const fmt = (v: number): string => v.toLocaleString('en-US');
 const def = (id: string): Def => defOf(id) ?? DEFS[0];
 const isShape = (v: unknown): v is BarShape => SHAPES.some((s) => s[0] === v);
 /** 手で足せるキーの数の上限 */
@@ -235,7 +235,7 @@ function syncStages(): void {
     const s = Number(b.dataset.s) as Stage,
       v = c?.trace.totals[s];
     b.setAttribute('aria-pressed', String(stage === s));
-    $('em', b).textContent = one && v ? `${fmt(v.c + v.rot)} 回` : '';
+    $('em', b).textContent = one && v ? `${comma(v.c + v.rot)} 回` : '';
     b.classList.toggle('next', s === stage + 1 && step >= maxStep());
   }
 }
@@ -256,17 +256,17 @@ function syncResults(): void {
       if (!tr || !cell) return;
       const sum = f.cnt.c + f.cnt.rot,
         z = shapeOf(f);
-      $('em', cell).textContent = `${fmt(sum)} 回`;
+      $('em', cell).textContent = `${comma(sum)} 回`;
       cell.toggleAttribute('data-done', c.trace.starts[stage] + step >= end);
       $<HTMLElement>('.rb-cb b', cell).style.width = `${(sum / top) * 100}%`;
       const td = $$('td', tr),
         tot = c.trace.totals;
-      td[0].textContent = fmt(sum);
-      td[1].textContent = fmt(f.cnt.c);
-      td[2].textContent = fmt(f.cnt.rot);
-      td[3].textContent = c.trace.def.fam ? fmt(f.cnt.pt) : '–';
+      td[0].textContent = comma(sum);
+      td[1].textContent = comma(f.cnt.c);
+      td[2].textContent = comma(f.cnt.rot);
+      td[3].textContent = c.trace.def.fam ? comma(f.cnt.pt) : '–';
       td[4].textContent = z.n ? String(z.h) : '–';
-      for (const s of [0, 1, 2] as const) td[5 + s].textContent = fmt(tot[s].c + tot[s].rot);
+      for (const s of [0, 1, 2] as const) td[5 + s].textContent = comma(tot[s].c + tot[s].rot);
     });
     return;
   }
@@ -274,15 +274,15 @@ function syncResults(): void {
     f = frameOf(c),
     z = shapeOf(f),
     d = c.trace.def;
-  $('#o-t').textContent = fmt(f.cnt.c + f.cnt.rot);
-  $('#o-c').textContent = fmt(f.cnt.c);
-  $('#o-r').textContent = fmt(f.cnt.rot);
-  $('#o-p').textContent = d.fam ? fmt(f.cnt.pt) : '–';
+  $('#o-t').textContent = comma(f.cnt.c + f.cnt.rot);
+  $('#o-c').textContent = comma(f.cnt.c);
+  $('#o-r').textContent = comma(f.cnt.rot);
+  $('#o-p').textContent = d.fam ? comma(f.cnt.pt) : '–';
   $('#o-h').textContent = z.n ? String(z.h) : '–';
   $('#o-b').textContent = z.n ? (d.kind === 'bst' ? String(z.n) : boundOf(d.kind, z.n).toFixed(1)) : '–';
   $('#o-lo').textContent = z.n ? String(Math.ceil(Math.log2(z.n + 1))) : '–';
   $('#o-bh').textContent = d.fam && z.n ? String(z.bh) : '–';
-  $('#o-n').textContent = fmt(z.n);
+  $('#o-n').textContent = comma(z.n);
 }
 
 /* ---------- 見出しと選択の表示 ---------- */

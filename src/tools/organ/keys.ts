@@ -5,7 +5,9 @@
  * 鳴っている管には、管の中の音圧の分布（定在波）を描く。残像は振れる範囲、スローは瞬間の分布。
  * 鍵を押したまま動かすとグリッサンドになる（押し始めた鍵盤の中で。ポインタごとに別々に動く）
  */
+
 import { isBlack } from '@lib/music/note';
+import { svgEl } from '@lib/ui/dom';
 import { type Div, divOf } from './stops';
 
 /** 図の座標: 幅、鍵盤の左右の端（左に鍵盤の札）と風箱の厚さ */
@@ -74,12 +76,8 @@ export interface KeysOpt {
   now(): number;
 }
 
-const NS = 'http://www.w3.org/2000/svg';
 const el = <K extends keyof SVGElementTagNameMap>(tag: K, cls: string, parent: Element): SVGElementTagNameMap[K] => {
-  const e = document.createElementNS(NS, tag);
-  e.setAttribute('class', cls);
-  parent.appendChild(e);
-  return e;
+  return svgEl(tag, { class: cls }, parent);
 };
 const rowOf = (d: Div) => L.rows.find((r) => r.div === d) ?? L.rows[0];
 const kk = (d: Div, key: number) => `${d}:${key}`;

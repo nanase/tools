@@ -4,8 +4,10 @@
  * 弾く位置の印をつかんで動かす）を受ける。振動は弦のモードの和で描き、振幅は強調できる。
  * 弦の間隔は見やすいように実際より広げて描く（横は弦長に比例）
  */
+
 import { coefAt, type Pluck, shapeOf } from '@lib/acoustics/guitar/model';
 import { fretX } from '@lib/acoustics/guitar/strings';
+import { svgEl } from '@lib/ui/dom';
 
 /** 図の座標: 幅・高さ、ナットと駒の x、弦の中心の y、ナットと駒での弦の間隔 */
 const W = 1000,
@@ -86,12 +88,8 @@ type Drag =
   | { k: 'strum'; x: number; y: number; armed: boolean[]; hist: { t: number; y: number }[] }
   | { k: 'bend'; si: number; fret: number; x0: number; y0: number };
 
-const NS = 'http://www.w3.org/2000/svg';
 const el = <K extends keyof SVGElementTagNameMap>(tag: K, cls: string, parent: Element): SVGElementTagNameMap[K] => {
-  const e = document.createElementNS(NS, tag);
-  e.setAttribute('class', cls);
-  parent.appendChild(e);
-  return e;
+  return svgEl(tag, { class: cls }, parent);
 };
 
 export class Neck {

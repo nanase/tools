@@ -1,11 +1,12 @@
 /** ソートのページの入力の定義（速さ・要素数・音量） */
+
 import { linList } from '@lib/num/eseries';
+import { comma } from '@lib/num/format';
 import { intMinus as dbIn, type ParamDef } from '@lib/ui/param-def';
 
 export type Key = 'sp' | 'n' | 'vol';
 
-const group = (v: number): string => v.toLocaleString('en-US');
-const plain = { input: String, view: group, step: group, text: group };
+const plain = { input: String, view: comma, step: comma, text: comma };
 
 export const SPEED: ParamDef & { k: Key } = {
   k: 'sp',

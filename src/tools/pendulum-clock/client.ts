@@ -5,7 +5,8 @@
  */
 
 import { activates } from '@lib/audio/gesture';
-import { handheld } from '@lib/audio/pause';
+import { asleep } from '@lib/audio/pause';
+import { clamp } from '@lib/num/clamp';
 import { epochNow, perfNow } from '@lib/num/clock';
 import { lcgAnsiC32Step } from '@lib/num/rng';
 import { flush, forget, store, stored } from '@lib/page/store';
@@ -16,7 +17,7 @@ import { initFullscreen } from '@lib/ui/fullscreen';
 import { ParamGroup } from '@lib/ui/param';
 import { onThemeChange } from '@lib/ui/theme';
 import { BOX, type Colors, drawDial, drawFront, drawSection, hitAt, minutesOf, readColors, viewOf } from './fig';
-import { Clock, clamp, type EscType, GEO, isSaved, type Pt, rateOf, type Snap, SPRING, springF, TABLES } from './model';
+import { Clock, type EscType, GEO, isSaved, type Pt, rateOf, type Snap, SPRING, springF, TABLES } from './model';
 import { sndAtOpen, VOL } from './params';
 import { caseIR, roomIR } from './room';
 import { cue, makeSfx, SFX_PRELOAD, type SfxKind, whirOf } from './sfx';
@@ -582,7 +583,7 @@ document.addEventListener('visibilitychange', () => {
   /* 隠れたまま閉じられても、開き直したときに続きから進められるよう残す */
   if (document.hidden) saveNow();
   /* まだ鳴らし始めていなければ（AudioContext がなければ）入のまま残す */
-  if (document.hidden && handheld() && S.snd && ac) {
+  if (asleep() && S.snd && ac) {
     void ac?.suspend();
     setSnd(false);
   }

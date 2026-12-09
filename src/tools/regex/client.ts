@@ -4,6 +4,7 @@
  * 図の描き方（状態図・対応の線・表）は比較の枠としくみの小さな図にも使う
  */
 
+import { comma } from '@lib/num/format';
 import { store, stored } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
@@ -32,7 +33,6 @@ initToolPage();
 
 type Mode = 'one' | 'cmp' | 'list';
 type Table = 'steps' | 'feat';
-const num = (v: number): string => v.toLocaleString('en-US');
 const str = (k: string, d: string, max: number): string => {
   const v = stored(k);
   return typeof v === 'string' && v.length <= max ? v : d;
@@ -261,7 +261,7 @@ function syncResults(): void {
       }
       const done = step >= r.steps,
         v = done ? r.steps : r.fr[frameBySteps(r, step)].steps;
-      em.textContent = `${num(v)}${r.aborted && done ? '+' : ''} 回`;
+      em.textContent = `${comma(v)}${r.aborted && done ? '+' : ''} 回`;
       c.el.toggleAttribute('data-done', done && !r.aborted);
       $<HTMLElement>('.rx-cb b', c.el).style.width = `${Math.min(100, (v / mx) * 100)}%`;
     }
@@ -278,10 +278,10 @@ function syncResults(): void {
     return;
   }
   const f = r.fr[Math.min(step, r.fr.length - 1)];
-  $('#o-s').textContent = `${num(f.steps)}${r.aborted && step >= r.fr.length - 1 ? '+' : ''}`;
+  $('#o-s').textContent = `${comma(f.steps)}${r.aborted && step >= r.fr.length - 1 ? '+' : ''}`;
   $('#o-m').textContent = `${f.mc} 件`;
-  $('#o-a').textContent = bt ? num(f.back) : num(f.th?.length ?? 0);
-  $('#o-b').textContent = bt ? num(f.d) : f.states !== undefined ? num(f.states) : '–';
+  $('#o-a').textContent = bt ? comma(f.back) : comma(f.th?.length ?? 0);
+  $('#o-b').textContent = bt ? comma(f.d) : f.states !== undefined ? comma(f.states) : '–';
   $('#rx-say').textContent = narrate(A.re, text, f, r.alpha);
 }
 function buildRank(): void {
@@ -293,7 +293,7 @@ function buildRank(): void {
     tr.innerHTML = `<th class="l" scope="row"></th>${
       r.unsup
         ? `<td class="na" colspan="5"></td>`
-        : `<td>${num(r.steps)}${r.aborted ? '+' : ''}</td><td>${e.id === 'bt' || e.id === 'memo' ? num(r.back) : '–'}</td><td>${num(r.maxTh)}</td><td>${r.states !== undefined ? num(r.states) : '–'}</td><td>${r.matches.length} 件</td>`
+        : `<td>${comma(r.steps)}${r.aborted ? '+' : ''}</td><td>${e.id === 'bt' || e.id === 'memo' ? comma(r.back) : '–'}</td><td>${comma(r.maxTh)}</td><td>${r.states !== undefined ? comma(r.states) : '–'}</td><td>${r.matches.length} 件</td>`
     }<td class="l w"></td>`;
     $('th', tr).textContent = e.name;
     if (r.unsup) $('.na', tr).textContent = r.unsup;
@@ -333,7 +333,7 @@ function buildList(): void {
               return `<td><button type="button" class="rx-c na" data-e="${e.id}" data-p="${k}" title="${esc(r.unsup)}">×</button></td>`;
             const x = Math.log10(Math.max(1, r.steps)) / lmax,
               hot = r.steps >= 1000;
-            return `<td><button type="button" class="rx-c${hot ? ' hot' : ''}${cur === k && eng === e.id ? ' sel' : ''}" style="--rx-c-bg:color-mix(in srgb,var(--rx-mov) ${Math.round(8 + 60 * x * x)}%,transparent)" data-e="${e.id}" data-p="${k}" title="${esc(PRESETS[k].name)}: ${e.name}">${num(r.steps)}${r.aborted ? '+' : ''}</button></td>`;
+            return `<td><button type="button" class="rx-c${hot ? ' hot' : ''}${cur === k && eng === e.id ? ' sel' : ''}" style="--rx-c-bg:color-mix(in srgb,var(--rx-mov) ${Math.round(8 + 60 * x * x)}%,transparent)" data-e="${e.id}" data-p="${k}" title="${esc(PRESETS[k].name)}: ${e.name}">${comma(r.steps)}${r.aborted ? '+' : ''}</button></td>`;
           })
           .join('')}</tr>`,
     ).join('')}</tbody>`;

@@ -4,7 +4,7 @@
  */
 
 import { onPick, pickAct } from '@lib/audio/gesture';
-import { handheld } from '@lib/audio/pause';
+import { asleep } from '@lib/audio/pause';
 import { readCols } from '@lib/gfx/wave-canvas';
 import { perfNow } from '@lib/num/clock';
 import { initToolPage } from '@lib/page/tool-page';
@@ -173,7 +173,7 @@ for (const b of $$<HTMLButtonElement>('#sht-opts [data-view]')) {
 }
 
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && handheld()) {
+  if (asleep()) {
     stop();
     audio.sleep();
   }

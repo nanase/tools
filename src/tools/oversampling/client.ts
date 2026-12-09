@@ -4,7 +4,7 @@
  */
 
 import { onPick, pickAct } from '@lib/audio/gesture';
-import { handheld } from '@lib/audio/pause';
+import { asleep } from '@lib/audio/pause';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, setText as txt } from '@lib/ui/dom';
@@ -174,7 +174,7 @@ new ResizeObserver(() => {
   dirty = true;
 }).observe(cvS);
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && handheld()) {
+  if (asleep()) {
     stop();
     audio.sleep();
   }

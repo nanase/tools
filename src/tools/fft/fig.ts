@@ -7,7 +7,6 @@ import { twKind } from './count';
 import { type Bf, type Flow, group, type Kind, tw } from './radix2';
 
 /* ---------- 表記 ---------- */
-export const big = (n: number): string => n.toLocaleString('ja-JP');
 const bin = (i: number, m: number) => i.toString(2).padStart(m, '0');
 /** 小数 2 桁（−0 は 0） */
 const f2 = (v: number) => {

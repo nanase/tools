@@ -3,6 +3,7 @@
  * エネルギー法の振り上げ、離散時間の制御（制御周期・エンコーダの量子化・雑音・速度の推定・入力の飽和）、
  * 整定時間などの測定
  */
+import { clamp } from '@lib/num/clamp';
 import { gaussOneMinus, mulberry32 } from '@lib/num/rng';
 import { acker, type C, eig, lqr, type Mat } from './linalg';
 import { type Drive, driveOf, forceOf, G, impulse, linearize, type Plant, pendEnergy, railStop, rk4 } from './model';
@@ -209,7 +210,6 @@ export type EvKind = 'start' | 'catch' | 'push' | 'fall';
 
 const wrap = (a: number) => a - 2 * Math.PI * Math.round(a / (2 * Math.PI));
 const sgn = (v: number) => (v >= 0 ? 1 : -1);
-const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
 /** 安定化をやめる角度: 切り替えの角度より 10° 大きく、30° 以上 */
 export const fallAngle = (c: Ctrl): number => Math.max((30 * Math.PI) / 180, c.thsw + (10 * Math.PI) / 180);

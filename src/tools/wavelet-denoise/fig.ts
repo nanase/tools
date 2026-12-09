@@ -2,15 +2,11 @@
 
 import { pixelRatio } from '@lib/gfx/canvas';
 import { minus } from '@lib/num/format';
-import { $ } from '@lib/ui/dom';
+import { $, svgEl } from '@lib/ui/dom';
 import { cssVars } from '@lib/ui/theme';
 
-const NS = 'http://www.w3.org/2000/svg';
 export function el(tag: string, at: Record<string, string | number> = {}, txt?: string): SVGElement {
-  const e = document.createElementNS(NS, tag);
-  for (const k in at) e.setAttribute(k, String(at[k]));
-  if (txt != null) e.textContent = txt;
-  return e;
+  return svgEl(tag, at, null, txt);
 }
 
 /** 小数 d 桁で、負の符号は −。数でなければ — */

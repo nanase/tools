@@ -1,5 +1,8 @@
 /* z 変換のページの図（SVG）と音の部品 */
+
+import { clampLoWins } from '@lib/num/clamp';
 import { lcgAnsiC31Step } from '@lib/num/rng';
+import { svgEl } from '@lib/ui/dom';
 
 /** 複素数 [実部, 虚部] */
 export type C = [number, number];
@@ -7,10 +10,8 @@ export type C = [number, number];
 export type Pt = [number, number];
 export type Timer = ReturnType<typeof setTimeout>;
 
-const NS = 'http://www.w3.org/2000/svg';
 export const PI = Math.PI;
 export const TAU = PI * 2;
-export const clamp = (v: number, a: number, b: number): number => Math.max(a, Math.min(b, v));
 export const num = (v: number, d = 2): string => {
   const s = Math.abs(v).toFixed(d);
   return (v < 0 && Number(s) !== 0 ? '−' : '') + s;
@@ -166,7 +167,7 @@ export class Fig {
   constructor(host: HTMLElement, o: FigOpts) {
     this.host = host;
     this.o = { eq: false, m: [8, 8, 8, 8], ratio: 1, minH: 120, maxH: 9999, ...o };
-    this.svg = document.createElementNS(NS, 'svg');
+    this.svg = svgEl('svg');
     host.appendChild(this.svg);
     // 描き直すと高さが変わり、同じフレームで通知が重なる。次のフレームへ回して ResizeObserver の警告を避ける
     let raf = 0;
@@ -188,7 +189,7 @@ export class Fig {
     const o = this.o;
     this.W = w;
     const H = typeof o.h === 'function' ? o.h(w) : (o.h ?? w * o.ratio);
-    this.H = Math.round(clamp(H, o.minH, o.maxH));
+    this.H = Math.round(clampLoWins(H, o.minH, o.maxH));
     const [mt, mr, mb, ml] = o.m;
     const iw = w - ml - mr;
     const ih = this.H - mt - mb;
@@ -335,7 +336,7 @@ export function stemBase(f: Fig, o: { yt?: number[]; xl?: string; xs?: number } 
   return s;
 }
 export function stem(f: Fig, n: number, v: number, c = 'c1', ymax = Infinity, big = false): string {
-  const vv = clamp(v, -ymax, ymax);
+  const vv = clampLoWins(v, -ymax, ymax);
   const x = f.X(n);
   const y0 = f.Y(0);
   const y = f.Y(vv);
@@ -394,7 +395,7 @@ export function rmsNorm<T extends Float32Array>(x: T, r = 0.16, cap = 0.9): T {
   let s = 0;
   for (const v of x) s += v * v;
   s = Math.sqrt(s / x.length);
-  if (s > 0) for (let i = 0; i < x.length; i++) x[i] = clamp((x[i] * r) / s, -cap, cap);
+  if (s > 0) for (let i = 0; i < x.length; i++) x[i] = clampLoWins((x[i] * r) / s, -cap, cap);
   return x;
 }
 export function noise(n: number, seed = 7): Float32Array<ArrayBuffer> {

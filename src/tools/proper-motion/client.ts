@@ -6,6 +6,7 @@
 import type { Vec3 } from '@lib/astro/vec';
 import { fitContext, pixelRatio } from '@lib/gfx/canvas';
 import { perfNow } from '@lib/num/clock';
+import { commaJa } from '@lib/num/format';
 import { store, stored } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { $, $$, esc, setText } from '@lib/ui/dom';
@@ -108,7 +109,7 @@ const fmtYear = (y: number): string => {
 const fmtDeg = (a: number): string => `${a < 1 ? a.toFixed(2) : a < 10 ? a.toFixed(1) : Math.round(a)}°`;
 const fmtLy = (pc: number): string => {
   const ly = pc * LY;
-  return ly < 100 ? ly.toFixed(1) : Math.round(ly).toLocaleString('ja-JP');
+  return ly < 100 ? ly.toFixed(1) : commaJa(Math.round(ly));
 };
 function starName(i: number): string {
   if (!SKY || !S) return '';

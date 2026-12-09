@@ -6,13 +6,13 @@
 
 import { absorption, soundSpeed } from '@lib/audio/air';
 import { onPick, pickAct } from '@lib/audio/gesture';
-import { handheld } from '@lib/audio/pause';
+import { asleep } from '@lib/audio/pause';
 import { pixelRatio, resizeCanvas } from '@lib/gfx/canvas';
 import { perfNow } from '@lib/num/clock';
 import { minus } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
-import { $ } from '@lib/ui/dom';
+import { $, svgEl } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { DV, nice } from '@lib/ui/scope';
 import { cssVars, onThemeChange } from '@lib/ui/theme';
@@ -25,7 +25,6 @@ import { engineRpm, HORN, SIREN, type SourceId, sourceOf } from './sources';
 initToolPage();
 
 const u = (v: string, unit: string) => `${v}<span class="u">${unit}</span>`;
-const NS = 'http://www.w3.org/2000/svg';
 
 /* ---------- 状態 ---------- */
 const audio = new DopplerAudio();
@@ -238,7 +237,7 @@ function start(): void {
 }
 /* スマートフォンで画面が隠れたら止める（lib/audio/pause.ts と同じ考え） */
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && handheld() && playing) {
+  if (asleep() && playing) {
     audio.stop();
     setPlay(false);
   }
@@ -474,8 +473,8 @@ function mkGraph(id: string): Graph {
   const svg = $<SVGSVGElement>(id),
     g = svg.querySelector('.cv') as SVGGElement,
     ax = svg.querySelector('.ax') as SVGGElement,
-    now = document.createElementNS(NS, 'path'),
-    dots = document.createElementNS(NS, 'g');
+    now = svgEl('path'),
+    dots = svgEl('g');
   now.setAttribute('class', 'nowl');
   svg.append(now, dots);
   return { g, ax, now, dots, td: 1, vd: 1, y0: 0 };

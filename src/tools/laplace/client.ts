@@ -6,6 +6,7 @@
  */
 
 import { pixelRatio } from '@lib/gfx/canvas';
+import { clampLoWins } from '@lib/num/clamp';
 import { bindEq, initChapterNav } from '@lib/page/chapter-page';
 import { initToolPage } from '@lib/page/tool-page';
 import { frameLoop } from '@lib/ui/frame-loop';
@@ -36,7 +37,6 @@ const fmtC = (p: Cx, d = 2): string =>
 /** 目盛り: 整数なら小数なし、0.1 刻みなら 1 桁 */
 const fmtT = (y: number): string =>
   fmt(y, Math.abs(y - Math.round(y)) < 1e-9 ? 0 : Math.abs(y * 10 - Math.round(y * 10)) < 1e-9 ? 1 : 2);
-const clamp = (v: number, a: number, b: number): number => Math.max(a, Math.min(b, v));
 /** 1・1.5・2・3・4・5・6・8 の刻みへ切り上げる */
 function nice2(v: number): number {
   const e = 10 ** Math.floor(Math.log10(v)),
@@ -363,7 +363,7 @@ function sPlane(ch: Ch, i: number, o: SOpt = {}): Fig {
   const f = fig(
     ch,
     i,
-    (w) => clamp(w * 0.86, 230, 340),
+    (w) => clampLoWins(w * 0.86, 230, 340),
     (c, w, hh) => {
       pl.set(w, hh);
       const s = S.s;
@@ -506,7 +506,8 @@ function sPlane(ch: Ch, i: number, o: SOpt = {}): Fig {
 }
 
 /* ---------- |H(s)| の曲面。cut なら σ > 0 を切り落として断面を塗る ---------- */
-const shade = (c: number[], f: number): string => `rgb(${c.map((v) => Math.round(clamp(v * f, 0, 255))).join(',')})`;
+const shade = (c: number[], f: number): string =>
+  `rgb(${c.map((v) => Math.round(clampLoWins(v * f, 0, 255))).join(',')})`;
 const dB = (x: Cx): number => 20 * Math.log10(C.abs(H(S.s, x)) + 1e-12);
 function surface(c: G, w: number, hh: number, cut: boolean, phi: number, hl: string | null): void {
   const [S0, S1, W0, W1] = RANGE;
@@ -528,7 +529,7 @@ function surface(c: G, w: number, hh: number, cut: boolean, phi: number, hl: str
     const sg = S0 + ((s1 - S0) * i) / nx;
     for (let j = 0; j <= ny; j++) {
       const v = dB([sg, W0 + ((W1 - W0) * j) / ny]);
-      row.push((clamp(Number.isFinite(v) ? v : hi, lo, hi) - lo) / (hi - lo));
+      row.push((clampLoWins(Number.isFinite(v) ? v : hi, lo, hi) - lo) / (hi - lo));
     }
     Z.push(row);
   }
@@ -604,7 +605,7 @@ function surface(c: G, w: number, hh: number, cut: boolean, phi: number, hl: str
       const n = [-dzx * vy, -dzy * ux, ux * vy],
         nl = Math.hypot(n[0], n[1], n[2]),
         lit = Math.max(0, (n[0] * L[0] + n[1] * L[1] + n[2] * L[2]) / nl);
-      const band = clamp(Math.floor(((z[0] + z[1] + z[2] + z[3]) / 4) * 7), 0, 6);
+      const band = clampLoWins(Math.floor(((z[0] + z[1] + z[2] + z[3]) / 4) * 7), 0, 6);
       q.push({
         d: pr((Xa + Xb) / 2, (Ya + Yb) / 2, 0)[2],
         pts: [P2(Xa, Ya, z[0]), P2(Xb, Ya, z[1]), P2(Xb, Yb, z[2]), P2(Xa, Yb, z[3])],
@@ -669,7 +670,7 @@ function surfFig(ch: Ch, i: number, cut: boolean, k: number): Fig {
   const f = fig(
     ch,
     i,
-    (w) => clamp(w * 0.62, 250, 360),
+    (w) => clampLoWins(w * 0.62, 250, 360),
     (c, w, hh) => {
       surface(c, w, hh, cut, S.phi[k], ch.hl);
       tx(c, '横にドラッグで回転', w - 8, hh - 8, { font: fS(11.5), col: K.ink3, al: 'right', halo: false });
@@ -689,7 +690,7 @@ function surfFig(ch: Ch, i: number, cut: boolean, k: number): Fig {
   });
   f.cv.addEventListener('pointermove', (e) => {
     if (x0 == null) return;
-    S.phi[k] = clamp(p0 + (e.clientX - x0) * 0.008, cut ? -1 : -1.3, cut ? 1 : 1.3);
+    S.phi[k] = clampLoWins(p0 + (e.clientX - x0) * 0.008, cut ? -1 : -1.3, cut ? 1 : 1.3);
     f.dirty = true;
   });
   const up = () => {
@@ -700,7 +701,7 @@ function surfFig(ch: Ch, i: number, cut: boolean, k: number): Fig {
   f.cv.addEventListener('keydown', (e) => {
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
     e.preventDefault();
-    S.phi[k] = clamp(S.phi[k] + (e.key === 'ArrowRight' ? 0.1 : -0.1), cut ? -1 : -1.3, cut ? 1 : 1.3);
+    S.phi[k] = clampLoWins(S.phi[k] + (e.key === 'ArrowRight' ? 0.1 : -0.1), cut ? -1 : -1.3, cut ? 1 : 1.3);
     f.dirty = true;
   });
   return f;
@@ -714,7 +715,7 @@ let t1 = still ? T1 : 0;
 const wv = fig(
   c1,
   1,
-  (w) => clamp(w * 0.62, 230, 340),
+  (w) => clampLoWins(w * 0.62, 230, 340),
   (c, w, hh) => {
     const [a, b] = S.s,
       em = Math.max(1, Math.exp(a * T1)),
@@ -784,7 +785,7 @@ let t2 = still ? T2 : 0;
 const ar = fig(
   c2,
   1,
-  (w) => clamp(w * 0.5, 170, 230) + 250,
+  (w) => clampLoWins(w * 0.5, 170, 230) + 250,
   (c, w, hh) => {
     const [a, b] = S.s,
       em = Math.max(1, Math.exp(a * T2));
@@ -881,7 +882,7 @@ let t3 = still ? 1.3 : 0;
 const pr = fig(
   c3,
   1,
-  (w) => clamp(w * 0.75, 240, 320),
+  (w) => clampLoWins(w * 0.75, 240, 320),
   (c, w, hh) => {
     const [a, b] = S.s,
       em = Math.max(1, Math.exp(a * T3));
@@ -953,7 +954,7 @@ surfFig(c5, 1, true, 1);
 fig(
   c5,
   2,
-  (w) => clamp(w * 0.75, 220, 300),
+  (w) => clampLoWins(w * 0.75, 220, 300),
   (c, w, hh) => {
     const [a, b] = pole(),
       N = 800;
@@ -1025,7 +1026,7 @@ let t6 = still ? T6 : 0,
 const wf = fig(
   c6,
   1,
-  (w) => clamp(w * 0.62, 230, 320),
+  (w) => clampLoWins(w * 0.62, 230, 320),
   (c, w, hh) => {
     let mx = 1e-9;
     for (let i = 0; i <= N6; i++) mx = Math.max(mx, Math.abs(h(S.s, (T6 * i) / N6)));
@@ -1062,7 +1063,7 @@ const wf = fig(
     c.stroke();
     ln(c, pl.X(te), pl.T, pl.X(te), pl.B, K.ink3, 1, [3, 3]);
     const A = area[ie] ?? 0;
-    tx(c, `面積 ${fmt(A, A >= 100 ? 0 : 2)}`, clamp(pl.X(te) + 6, pl.L + 4, pl.R - 100), pl.T + 16, {
+    tx(c, `面積 ${fmt(A, A >= 100 ? 0 : 2)}`, clampLoWins(pl.X(te) + 6, pl.L + 4, pl.R - 100), pl.T + 16, {
       font: fN(15),
       col: K.ink,
     });

@@ -8,7 +8,7 @@ import { perfNow } from '@lib/num/clock';
 import { forget, store, stored } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
-import { $, $$ } from '@lib/ui/dom';
+import { $, $$, svgEl } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
 import { ensure, play, setSound, soundOn } from './audio';
 import { DEF, DEFS, type Def } from './circuits';
@@ -36,7 +36,6 @@ const WIN = 10000;
 /** 電流の粒の間隔と速さ [図の単位/秒] */
 const GAP = 18,
   PX_S = 60;
-const NS = 'http://www.w3.org/2000/svg';
 
 const sel = $<HTMLSelectElement>('#ry-sel'),
   bench = $('#ry-bench'),
@@ -106,7 +105,7 @@ function draw(): void {
       len = seg.reduce((a, b) => a + b, 0),
       dots: SVGCircleElement[] = [];
     for (let k = Math.max(1, Math.round(len / GAP)); k > 0; k--) {
-      const c = document.createElementNS(NS, 'circle');
+      const c = svgEl('circle');
       c.setAttribute('r', '2.6');
       c.setAttribute('class', 'pt');
       c.setAttribute('visibility', 'hidden');

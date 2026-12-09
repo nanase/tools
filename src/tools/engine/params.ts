@@ -1,9 +1,11 @@
 /** エンジンのページの入力の定義（数値の行・選択肢・表示の設定） */
+
 import { lin } from '@lib/acoustics/engine/params';
+import { comma } from '@lib/num/format';
 import { intMinus as dbIn, type ParamDef, type ParamFormat } from '@lib/ui/param-def';
 
 /** 3 桁ごとのカンマ（rpm） */
-const grp = (v: number): string => Math.round(v).toLocaleString('en-US');
+const grp = (v: number): string => comma(Math.round(v));
 const rpmF: ParamFormat = { input: grp, step: grp, text: (v) => `${grp(v)} rpm` };
 
 /* ---------- 運転 ---------- */

@@ -4,6 +4,7 @@
  * データの「描画」では、描いた色を正解として同じ 3 つの表示で調べられる
  */
 
+import { comma } from '@lib/num/format';
 import { lcgNr } from '@lib/num/rng';
 import { store, stored, storeToggle } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
@@ -340,7 +341,7 @@ function paintOne(): void {
   if (isDrawing()) {
     drawCanvas(mainCv, draw.x, draw.y, draw.t);
     const cnt = $('#cl-cnt');
-    cnt.textContent = `${fmtN(draw.x.length)} / ${fmtN(MAX_DRAW)} 点`;
+    cnt.textContent = `${comma(draw.x.length)} / ${comma(MAX_DRAW)} 点`;
     cnt.classList.toggle('max', draw.x.length >= MAX_DRAW);
     setSay('');
     return;
@@ -376,16 +377,15 @@ function addKey(host: HTMLElement, cls: string, t: string): void {
   s.append(i, t);
   host.append(s);
 }
-const fmtN = (v: number): string => v.toLocaleString('en-US');
 function syncResult(r: Run): void {
   const samp = $('#cl-samp');
   samp.hidden = !r.full;
-  if (r.full) samp.textContent = `全 ${fmtN(r.full.n)} 点から ${fmtN(r.d.n)} 点を抽出して計算`;
+  if (r.full) samp.textContent = `全 ${comma(r.full.n)} 点から ${comma(r.d.n)} 点を抽出して計算`;
   $('#o-ari').textContent = r.ari === null ? '–' : r.ari.toFixed(2);
   $('#o-nc').textContent = String(r.nc);
   $('#o-nz').textContent = String(r.noise);
-  $('#o-it').textContent = fmtN(r.iters);
-  $('#o-di').textContent = fmtN(r.dist);
+  $('#o-it').textContent = comma(r.iters);
+  $('#o-di').textContent = comma(r.dist);
   $('#m-sse').hidden = r.sse === undefined;
   $('#m-ll').hidden = r.ll === undefined;
   if (r.sse !== undefined) $('#o-sse').textContent = r.sse.toFixed(2);
@@ -397,7 +397,7 @@ function syncResult(r: Run): void {
     rest = rows.filter(([c]) => c >= 8).reduce((s, x) => s + x[1], 0),
     max = Math.max(1, ...rows.map((x) => x[1]));
   $('#o-sz').innerHTML =
-    show.map(([c, n]) => szRow(c, n / max, fmtN(n))).join('') + (rest ? szRow(-1, rest / max, fmtN(rest)) : '');
+    show.map(([c, n]) => szRow(c, n / max, comma(n))).join('') + (rest ? szRow(-1, rest / max, comma(rest)) : '');
 }
 /** クラスタの大きさの 1 行（c < 0 はその他） */
 function szRow(c: number, f: number, n: string): string {
@@ -640,7 +640,7 @@ function syncRanks(): void {
     `<thead><tr><th>順位</th><th class="l">${byData() ? 'データ' : '手法'}</th><th>一致度</th><th>クラスタ数</th><th>ノイズ</th><th>反復回数</th><th>距離の計算</th></tr></thead><tbody>${rows
       .map((c) => {
         const r = c.run as Run;
-        return `<tr><td>${c.rank ?? '–'}</td><td class="l">${c.title}</td><td>${r.ari === null ? '–' : r.ari.toFixed(2)}</td><td>${r.nc}</td><td>${r.noise}</td><td>${fmtN(r.iters)}</td><td>${fmtN(r.dist)}</td></tr>`;
+        return `<tr><td>${c.rank ?? '–'}</td><td class="l">${c.title}</td><td>${r.ari === null ? '–' : r.ari.toFixed(2)}</td><td>${r.nc}</td><td>${r.noise}</td><td>${comma(r.iters)}</td><td>${comma(r.dist)}</td></tr>`;
       })
       .join('')}</tbody>`;
 }

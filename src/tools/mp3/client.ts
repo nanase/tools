@@ -4,9 +4,9 @@
  */
 
 import { onPick, pickAct } from '@lib/audio/gesture';
-import { handheld } from '@lib/audio/pause';
+import { asleep } from '@lib/audio/pause';
 import { drawOverview } from '@lib/gfx/wave-canvas';
-import { minus } from '@lib/num/format';
+import { comma, minus } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$, setText as txt } from '@lib/ui/dom';
@@ -191,7 +191,7 @@ function showBusy(p: number): void {
   $('#mp3-busy').hidden = false;
   $('#mp3-prog').style.width = `${p * 100}%`;
 }
-const num = (v: number) => Math.round(v).toLocaleString('en-US');
+const num = (v: number) => comma(Math.round(v));
 function dbOfDiff(r: Result, x: Float32Array): string {
   let s = 0,
     e = 0;
@@ -460,7 +460,7 @@ pnl.addEventListener('drop', (e) => {
 });
 
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && handheld()) deck.suspend();
+  if (asleep()) deck.suspend();
 });
 
 /* ---------- MP3 のしくみ ---------- */

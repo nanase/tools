@@ -2,10 +2,10 @@
  * 回路図の動き: 配線と部品を電圧の色で塗り、電流を黄色い粒で流す。
  * 粒は枝の電流を線分ごとに足した値で動き、速さは電流の大きさで決まる（pxPerSec）
  */
+import { svgEl } from '@lib/ui/dom';
 import type { State } from './circuits';
 import { type Drawing, type Seg, segments } from './schematic';
 
-const NS = 'http://www.w3.org/2000/svg';
 /** 粒の間隔 */
 const GAP = 14;
 
@@ -51,7 +51,7 @@ export class FlowView {
       const n = Math.max(1, Math.round(seg.len / GAP)),
         dots: SVGCircleElement[] = [];
       for (let i = 0; i < n; i++) {
-        const c = document.createElementNS(NS, 'circle');
+        const c = svgEl('circle');
         c.setAttribute('r', '2.6');
         c.setAttribute('class', 't5-pt');
         c.setAttribute('visibility', 'hidden');

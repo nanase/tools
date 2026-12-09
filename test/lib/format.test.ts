@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fmt, fmtR, minus, parts, plain, ro } from '../../src/lib/num/format';
+import { comma, commaJa, fmt, fmtR, minus, parts, plain, ro } from '../../src/lib/num/format';
 import { nice } from '../../src/lib/ui/scope';
 
 describe('SI 接頭辞つきの整形', () => {
@@ -97,5 +97,18 @@ describe('接頭辞なしの表記', () => {
   it('minus は先頭のハイフンをマイナス記号にする', () => {
     expect(minus('-3')).toBe('−3');
     expect(minus('3-1')).toBe('3-1');
+  });
+});
+
+describe('桁区切り', () => {
+  it.each([
+    [0, '0'],
+    [999, '999'],
+    [1234, '1,234'],
+    [1234567.891, '1,234,567.891'],
+    [-65536, '-65,536'],
+  ])('comma(%d) は %s', (v, want) => {
+    expect(comma(v)).toBe(want);
+    expect(commaJa(v)).toBe(want);
   });
 });

@@ -7,6 +7,7 @@
 
 import { SortAudio, TONE_MAX } from '@lib/algo/sort-audio';
 import { autoPause } from '@lib/audio/pause';
+import { comma } from '@lib/num/format';
 import { store, stored, storeToggle } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { bigO } from '@lib/ui/big-o';
@@ -50,7 +51,6 @@ initToolPage();
 type Mode = 'one' | 'cmp' | 'list';
 type By = 'str' | 'hash';
 
-const fmt = (v: number): string => v.toLocaleString('en-US');
 const def = (id: string): Def => defOf(id) ?? DEFS[0];
 /** 手で足せるキーの数の上限 */
 const addMax = (): number => 2 * n + 8;
@@ -252,7 +252,7 @@ function syncStages(): void {
     const s = Number(b.dataset.s) as Stage,
       v = c?.trace.totals[s];
     b.setAttribute('aria-pressed', String(stage === s));
-    $('em', b).textContent = one && v ? `${fmt(v.p + v.mv)} 回` : '';
+    $('em', b).textContent = one && v ? `${comma(v.p + v.mv)} 回` : '';
     b.classList.toggle('next', s === stage + 1 && step >= maxStep());
   }
 }
@@ -274,17 +274,17 @@ function syncResults(): void {
       const sum = f.cnt.p + f.cnt.mv,
         z = shapeOf(f, c.trace),
         list = c.trace.def.kind === 'list';
-      $('em', cell).textContent = `${fmt(sum)} 回`;
+      $('em', cell).textContent = `${comma(sum)} 回`;
       cell.toggleAttribute('data-done', c.trace.starts[stage] + step >= end);
       $<HTMLElement>('.dc-cb b', cell).style.width = `${(sum / top) * 100}%`;
       const td = $$('td', tr),
         tot = c.trace.totals;
-      td[0].textContent = fmt(sum);
-      td[1].textContent = fmt(f.cnt.p);
-      td[2].textContent = fmt(f.cnt.mv);
+      td[0].textContent = comma(sum);
+      td[1].textContent = comma(f.cnt.p);
+      td[2].textContent = comma(f.cnt.mv);
       td[3].textContent = list ? '–' : z.load.toFixed(2);
       td[4].textContent = z.n ? String(z.max) : '–';
-      for (const s of [0, 1, 2] as const) td[5 + s].textContent = fmt(tot[s].p + tot[s].mv);
+      for (const s of [0, 1, 2] as const) td[5 + s].textContent = comma(tot[s].p + tot[s].mv);
     });
     return;
   }
@@ -293,15 +293,15 @@ function syncResults(): void {
     z = shapeOf(f, c.trace),
     d = c.trace.def,
     list = d.kind === 'list';
-  $('#o-p').textContent = fmt(f.cnt.p);
-  $('#o-mv').textContent = fmt(f.cnt.mv);
-  $('#o-n').textContent = fmt(z.n);
-  $('#o-m').textContent = list ? '–' : fmt(f.M);
+  $('#o-p').textContent = comma(f.cnt.p);
+  $('#o-mv').textContent = comma(f.cnt.mv);
+  $('#o-n').textContent = comma(z.n);
+  $('#o-m').textContent = list ? '–' : comma(f.M);
   $('#o-lf').textContent = list ? '–' : z.load.toFixed(2);
   $('#o-lm').textContent = list ? '–' : growCh.value === '1' ? loadText(d) : 'なし';
   $('#o-mean').textContent = z.n ? z.mean.toFixed(2) : '–';
   $('#o-max').textContent = z.n ? String(z.max) : '–';
-  $('#o-tb').textContent = d.kind === 'open' || d.kind === 'compact' ? fmt(z.tomb) : '–';
+  $('#o-tb').textContent = d.kind === 'open' || d.kind === 'compact' ? comma(z.tomb) : '–';
 }
 
 /* ---------- 見出しと選択の表示 ---------- */

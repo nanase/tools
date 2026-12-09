@@ -8,6 +8,7 @@ import type { BarShape } from '@lib/algo/bar-shapes';
 import { SHAPES } from '@lib/algo/bar-shapes';
 import { SortAudio, TONE_MAX } from '@lib/algo/sort-audio';
 import { autoPause } from '@lib/audio/pause';
+import { comma } from '@lib/num/format';
 import { mulberry32 as rng } from '@lib/num/rng';
 import { store, stored, storeToggle } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
@@ -52,7 +53,6 @@ initToolPage();
 type Mode = 'one' | 'cmp' | 'list';
 type By = 'str' | 'm' | 'shape';
 
-const fmt = (v: number): string => v.toLocaleString('en-US');
 const def = (id: string): Def => defOf(id) ?? DEFS[0];
 const isShape = (v: unknown): v is BarShape => SHAPES.some((s) => s[0] === v);
 const canBulk = (d: Def): boolean => d.kind === 'b' || d.kind === 'bp';
@@ -274,7 +274,7 @@ function syncStages(): void {
     const s = Number(b.dataset.s) as Stage,
       v = c?.trace.totals[s];
     b.setAttribute('aria-pressed', String(stage === s));
-    $('em', b).textContent = one && v ? `${fmt(v.r + v.w)} 回` : '';
+    $('em', b).textContent = one && v ? `${comma(v.r + v.w)} 回` : '';
     b.classList.toggle('next', s === stage + 1 && step >= maxStep());
   }
 }
@@ -295,32 +295,32 @@ function syncResults(): void {
       if (!tr || !cell) return;
       const sum = f.cnt.r + f.cnt.w,
         z = shapeOf(c, f);
-      $('em', cell).textContent = `${fmt(sum)} 回`;
+      $('em', cell).textContent = `${comma(sum)} 回`;
       cell.toggleAttribute('data-done', c.trace.starts[stage] + step >= end);
       $<HTMLElement>('.bt-cb b', cell).style.width = `${(sum / top) * 100}%`;
       const td = $$('td', tr),
         tot = c.trace.totals;
-      td[0].textContent = fmt(sum);
-      td[1].textContent = fmt(f.cnt.r);
-      td[2].textContent = fmt(f.cnt.w);
+      td[0].textContent = comma(sum);
+      td[1].textContent = comma(f.cnt.r);
+      td[2].textContent = comma(f.cnt.w);
       td[3].textContent = String(z.depth);
       td[4].textContent = `${Math.round(z.fill * 100)} %`;
-      for (const s of [0, 1, 2, 3] as const) td[5 + s].textContent = fmt(tot[s].r + tot[s].w);
+      for (const s of [0, 1, 2, 3] as const) td[5 + s].textContent = comma(tot[s].r + tot[s].w);
     });
     return;
   }
   const c = cells[0],
     f = frameOf(c),
     z = shapeOf(c, f);
-  $('#o-t').textContent = fmt(f.cnt.r + f.cnt.w);
-  $('#o-r').textContent = fmt(f.cnt.r);
-  $('#o-w').textContent = fmt(f.cnt.w);
-  $('#o-c').textContent = fmt(f.cnt.c);
-  $('#o-s').textContent = fmt(f.cnt.s);
-  $('#o-m').textContent = fmt(f.cnt.m);
+  $('#o-t').textContent = comma(f.cnt.r + f.cnt.w);
+  $('#o-r').textContent = comma(f.cnt.r);
+  $('#o-w').textContent = comma(f.cnt.w);
+  $('#o-c').textContent = comma(f.cnt.c);
+  $('#o-s').textContent = comma(f.cnt.s);
+  $('#o-m').textContent = comma(f.cnt.m);
   $('#o-d').textContent = z.depth ? String(z.depth) : '–';
-  $('#o-n').textContent = fmt(z.nodes);
-  $('#o-k').textContent = fmt(new Set(z.keys).size);
+  $('#o-n').textContent = comma(z.nodes);
+  $('#o-k').textContent = comma(new Set(z.keys).size);
   $('#o-f').textContent = z.nodes ? `${Math.round(z.fill * 100)} %` : '–';
 }
 

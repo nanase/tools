@@ -1,16 +1,12 @@
 /** 図の共通の部品: SVG の要素と折れ線、黒い地の表示窓の色、数の表記 */
 
 import { minus } from '@lib/num/format';
-import { $ } from '@lib/ui/dom';
+import { $, svgEl } from '@lib/ui/dom';
 import { cssVars } from '@lib/ui/theme';
 
-const NS = 'http://www.w3.org/2000/svg';
 /** SVG の要素を作る */
 export function el(tag: string, at: Record<string, string | number> = {}, txt?: string): SVGElement {
-  const e = document.createElementNS(NS, tag);
-  for (const k in at) e.setAttribute(k, String(at[k]));
-  if (txt != null) e.textContent = txt;
-  return e;
+  return svgEl(tag, at, null, txt);
 }
 
 /** 幅 w に n 点を並べた折れ線（y は中心 yc から上へ k 倍）。step なら階段 */

@@ -3,7 +3,7 @@
  * 下は「ADPCM のしくみ」（固定の値で 6 つの工程を順に動かす）。音の計算はワーカーで行う
  */
 
-import { handheld } from '@lib/audio/pause';
+import { asleep } from '@lib/audio/pause';
 import { COL, drawOverview, readCols, trigger } from '@lib/gfx/wave-canvas';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
@@ -359,7 +359,7 @@ $('#ls-rec').addEventListener('click', () => {
 });
 
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden || !handheld()) return;
+  if (!asleep()) return;
   deck.suspend();
   rec.stop();
 });

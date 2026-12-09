@@ -4,7 +4,7 @@
  * ファイルの曲を選んでいる間は、曲の行の下にパートの一覧（選ぶ欄・チャンネル・名前・音域の図）を出す。
  * 音域の図は、灰の帯が楽器の音域、線が 1 段目で移した後のパートの音域で、はみ出す所を橙にする
  */
-import { $ } from '../ui/dom';
+import { $, svgEl } from '../ui/dom';
 import { type FilePart, octaveShift, partsOf, shiftLabel } from './midi-file';
 import { parseSmf, type Smf } from './smf';
 import { TempoMap } from './tempo';
@@ -37,7 +37,6 @@ const xOf = (n: number) => (100 * (Math.min(AX_HI, Math.max(AX_LO, n)) - AX_LO))
 const NONE = 'none';
 /** パートを 1 つも選んでいないときのメッセージ（演奏できないので、再生ボタンが効かない理由を出す） */
 export const NO_PART = 'パートを選んでください';
-const SVG = 'http://www.w3.org/2000/svg';
 
 export class MidiFileBox {
   smf: Smf | null = null;
@@ -155,7 +154,7 @@ export class MidiFileBox {
       const nm = document.createElement('span');
       nm.className = 'mf-nm';
       nm.textContent = p.name;
-      const fig = document.createElementNS(SVG, 'svg');
+      const fig = svgEl('svg');
       fig.setAttribute('class', 'mf-rng');
       fig.setAttribute('viewBox', '0 0 100 12');
       fig.setAttribute('preserveAspectRatio', 'none');
@@ -243,7 +242,7 @@ export class MidiFileBox {
       a = p.lo + sh,
       b = p.hi + sh,
       el = (cls: string, x0: number, x1: number) => {
-        const r = document.createElementNS(SVG, 'rect');
+        const r = svgEl('rect');
         r.setAttribute('class', cls);
         /* 縦の位置と高さは属性で入れる（rect の y・height を CSS で指定できないブラウザがある） */
         const band = cls === 'mf-band';

@@ -1,7 +1,7 @@
 /** キャンバスの図: 発振する範囲（2 つの値の平面を状態で塗る）と、共振の鋭さ（水晶の電流の周波数特性と Q） */
 
 import { fitContext, pixelRatio } from '@lib/gfx/canvas';
-import { fmt } from '@lib/num/format';
+import { comma, fmt } from '@lib/num/format';
 import { cssVars } from '@lib/ui/theme';
 import type { Crystal } from './crystals';
 import { admittance, CS, type Parts, type Result, solve } from './model';
@@ -186,7 +186,7 @@ export function drawQ(cv: HTMLCanvasElement, r: Result): void {
   g.font = `600 13px ${sans}`;
   g.fillText(`幅 ${fmt(bw, 'Hz', 3)}`, xb + 8, y2 + 4);
   g.font = `700 15px ${mono}`;
-  g.fillText(`Q = ${Math.round(r.q).toLocaleString('en-US')}`, 8, pt + 18);
+  g.fillText(`Q = ${comma(Math.round(r.q))}`, 8, pt + 18);
   g.fillStyle = ink3;
   g.font = `13px ${mono}`;
   const l = `−${fmt(span / 2, 'Hz', 2)}`,

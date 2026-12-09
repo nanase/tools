@@ -3,6 +3,7 @@
  * 進み具合 pos（バタフライの数）は再生（requestAnimationFrame）・帯のドラッグ・キーで動かす
  */
 
+import { commaJa } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, setHtml as html, setText as txt } from '@lib/ui/dom';
@@ -12,7 +13,6 @@ import { reserveHeight } from '@lib/ui/reserve';
 import { fftOps } from './count';
 import {
   type BfFig,
-  big,
   buildBf,
   drawBf,
   fxHtml,
@@ -127,8 +127,8 @@ function drawStatic(): void {
   txt($('#o-cm'), String(nbf()));
   txt($('#o-st'), String(R.f.m));
   txt($('#o-bf'), String(nbf()));
-  txt($('#o-mul'), big(f.mul));
-  txt($('#o-add'), big(f.add));
+  txt($('#o-mul'), commaJa(f.mul));
+  txt($('#o-add'), commaJa(f.add));
 }
 /** 再生の帯の目盛り: 段の区切り */
 function ticks(): void {

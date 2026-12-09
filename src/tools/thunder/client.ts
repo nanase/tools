@@ -8,7 +8,7 @@
 
 import { AIR0, soundSpeed } from '@lib/audio/air';
 import { pickAct } from '@lib/audio/gesture';
-import { handheld } from '@lib/audio/pause';
+import { asleep } from '@lib/audio/pause';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, setHtml as html, setText as txt } from '@lib/ui/dom';
@@ -486,7 +486,7 @@ $('#th-seed').addEventListener('click', (e) => {
   request();
 });
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && handheld()) {
+  if (asleep()) {
     flashNext = false;
     pause();
     audio.suspend();

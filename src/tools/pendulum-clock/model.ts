@@ -4,13 +4,13 @@
  * 時打ちの輪列: 香箱 → 中間車 → ピン車（ハンマー）→ 止め車 → 予告車 → 風切り。数取り車は裏板の外。
  * 実際の速さ以下では歯と爪の接触まで解き（live）、早送りでは表の振り角と周期で進める（avg）
  */
+import { clamp } from '@lib/num/clamp';
 import { epochNow } from '@lib/num/clock';
 import { lcgAnsiC32Step } from '@lib/num/rng';
 import { DEG, D as ED, R as ER, ESC_DT, EscSim, type EscType, PEND, PITCH, TAU, TYPES } from './esc';
 import { RAW, type RawTable, type Row } from './tables';
 
 export { DEG, type EscType, TAU, TYPES };
-export const clamp = (v: number, a: number, b: number): number => Math.min(b, Math.max(a, v));
 export type Pt = [number, number];
 const add = (a: Pt, r: number, ang: number): Pt => [a[0] + r * Math.cos(ang), a[1] + r * Math.sin(ang)];
 /** a から ra、b から rb の距離にある点（side で左右を選ぶ） */
