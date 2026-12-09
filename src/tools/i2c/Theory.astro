@@ -1,4 +1,6 @@
 ---
+import Refs from '@components/Refs.astro';
+
 // 動作原理と式
 type Ref = { for: string; src: string };
 const REFS: readonly Ref[] = [
@@ -37,14 +39,7 @@ const REFS: readonly Ref[] = [
 </ul>
 
 <h3>出典</h3>
-<ol class="refs">
-  {REFS.map((r, i) => (
-    <li id={`thy-r${i + 1}`}>
-      <span class="rf-for">{r.for}</span>
-      <span class="rf-src">{r.src}</span>
-    </li>
-  ))}
-</ol>
+<Refs items={REFS} />
 
 <h3>このツールで決めたこと</h3>
 <ul class="tl">

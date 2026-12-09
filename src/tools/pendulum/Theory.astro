@@ -1,4 +1,9 @@
 ---
+import Cite from '@components/Cite.astro';
+import Ref from '@components/Ref.astro';
+import Refs from '@components/Refs.astro';
+import { cite } from '@lib/page/cite';
+
 // 動作原理と式。代入した式（#subst）は client.ts が入れる
 const d = (s: string) => `<mover><mi>${s}</mi><mo>˙</mo></mover>`;
 const dd = (s: string) => `<mover><mi>${s}</mi><mo>¨</mo></mover>`;
@@ -13,11 +18,9 @@ const fr = (a: string, b: string) => `<mfrac><mrow>${a}</mrow><mrow>${b}</mrow><
 const Jl =
   '<mrow><mo stretchy="false">(</mo><mi>J</mi><mo>+</mo><mi>m</mi><msup><mi>l</mi><mn>2</mn></msup><mo stretchy="false">)</mo></mrow>';
 const Mm = `<mrow><mo stretchy="false">(</mo>${Me}<mo>+</mo><mi>m</mi><mo stretchy="false">)</mo></mrow>`;
-/* 本文の出典番号 */
-const rf = (n: number) => `<a class="rf" href="#thy-r${n}">[${n}]</a>`;
 ---
 <h3>台車と振子</h3>
-<p>レールの上を動く台車に軸を付け、振子を下げます。ラグランジュの方程式から、次の運動方程式が出ます<Fragment set:html={rf(1)} />。</p>
+<p>レールの上を動く台車に軸を付け、振子を下げます。ラグランジュの方程式から、次の運動方程式が出ます<Cite n={1} />。</p>
 <dl class="syms">
   <dt><math><mi>M</mi></math></dt><dd>台車の質量</dd>
   <dt><math><mi>m</mi></math></dt><dd>振子の質量</dd>
@@ -49,7 +52,7 @@ const rf = (n: number) => `<a class="rf" href="#thy-r${n}">[${n}]</a>`;
 <p>入力 <math><mi>u</mi></math> は電圧か力です。力で駆動するときは <math><mi>F</mi><mo>=</mo><mi>u</mi></math> です。どちらも入力は上限で切ります。</p>
 
 <h3>線形の模型</h3>
-<p>真上（<math><mi>θ</mi><mo>=</mo><mn>0</mn></math>）の近くで <math><mi>sin</mi><mo>⁡</mo><mi>θ</mi><mo>≈</mo><mi>θ</mi></math>、<math><mi>cos</mi><mo>⁡</mo><mi>θ</mi><mo>≈</mo><mn>1</mn></math> とし、<math><msup><mover><mi>θ</mi><mo>˙</mo></mover><mn>2</mn></msup></math> とクーロン摩擦を落とします。すると、状態 <math><mi mathvariant="bold">x</mi><mo>=</mo><msup><mrow><mo stretchy="false">[</mo><mi>x</mi><mspace width="0.3em"/><mi>θ</mi><mspace width="0.3em"/><mover><mi>x</mi><mo>˙</mo></mover><mspace width="0.3em"/><mover><mi>θ</mi><mo>˙</mo></mover><mo stretchy="false">]</mo></mrow><mi mathvariant="normal">T</mi></msup></math> の線形の模型になります<Fragment set:html={rf(1)} />。</p>
+<p>真上（<math><mi>θ</mi><mo>=</mo><mn>0</mn></math>）の近くで <math><mi>sin</mi><mo>⁡</mo><mi>θ</mi><mo>≈</mo><mi>θ</mi></math>、<math><mi>cos</mi><mo>⁡</mo><mi>θ</mi><mo>≈</mo><mn>1</mn></math> とし、<math><msup><mover><mi>θ</mi><mo>˙</mo></mover><mn>2</mn></msup></math> とクーロン摩擦を落とします。すると、状態 <math><mi mathvariant="bold">x</mi><mo>=</mo><msup><mrow><mo stretchy="false">[</mo><mi>x</mi><mspace width="0.3em"/><mi>θ</mi><mspace width="0.3em"/><mover><mi>x</mi><mo>˙</mo></mover><mspace width="0.3em"/><mover><mi>θ</mi><mo>˙</mo></mover><mo stretchy="false">]</mo></mrow><mi mathvariant="normal">T</mi></msup></math> の線形の模型になります<Cite n={1} />。</p>
 <div class="eqs">
   <math display="block"><mover><mi mathvariant="bold">x</mi><mo>˙</mo></mover><mo>=</mo><mi>A</mi><mi mathvariant="bold">x</mi><mo>+</mo><mi>B</mi><mi>u</mi></math>
   <math display="block" set:html={`<mi>A</mi><mo>=</mo>${mat([
@@ -63,10 +66,10 @@ const rf = (n: number) => `<a class="rf" href="#thy-r${n}">[${n}]</a>`;
   <math display="block" set:html={`<mi>b</mi><mo>=</mo><mi>β</mi><mo>+</mo>${sub('b', 'c')}`} />
   <math display="block" set:html={`${subi('p', '+')}<mo>≈</mo><msqrt><mfrac><mrow>${Mm}<mi>m</mi><mi>g</mi><mi>l</mi></mrow><mi>D</mi></mfrac></msqrt>`} />
 </div>
-<p><math><mi>A</mi></math> の固有値のうち正の 1 つ <math><msub><mi>p</mi><mi>+</mi></msub></math> が、振子が倒れていく速さです。これが開ループの不安定な極です。台車が振子よりずっと重く <math><mi>J</mi><mo>=</mo><mn>0</mn></math> なら、<math><msqrt><mrow><mi>g</mi><mo>/</mo><mi>l</mi></mrow></msqrt></math> に近づきます。固有値はヘッセンベルク化と QR 法で求めます<Fragment set:html={rf(2)} />。</p>
+<p><math><mi>A</mi></math> の固有値のうち正の 1 つ <math><msub><mi>p</mi><mi>+</mi></msub></math> が、振子が倒れていく速さです。これが開ループの不安定な極です。台車が振子よりずっと重く <math><mi>J</mi><mo>=</mo><mn>0</mn></math> なら、<math><msqrt><mrow><mi>g</mi><mo>/</mo><mi>l</mi></mrow></msqrt></math> に近づきます。固有値はヘッセンベルク化と QR 法で求めます<Cite n={2} />。</p>
 
 <h3>状態フィードバック</h3>
-<p>入力 1 つで 4 つの状態をすべて動かせる（可制御）のは、可制御性行列 <math><mi mathvariant="script">C</mi></math> の階数が 4 のときです<Fragment set:html={rf(1)} />。振子と台車ではいつも可制御です。そのため、状態フィードバック <math><mi>u</mi><mo>=</mo><mo>−</mo><mi>K</mi><mi mathvariant="bold">x</mi></math> によって閉ループの極、つまり <math><mi>A</mi><mo>−</mo><mi>B</mi><mi>K</mi></math> の固有値をどこへでも置けます。</p>
+<p>入力 1 つで 4 つの状態をすべて動かせる（可制御）のは、可制御性行列 <math><mi mathvariant="script">C</mi></math> の階数が 4 のときです<Cite n={1} />。振子と台車ではいつも可制御です。そのため、状態フィードバック <math><mi>u</mi><mo>=</mo><mo>−</mo><mi>K</mi><mi mathvariant="bold">x</mi></math> によって閉ループの極、つまり <math><mi>A</mi><mo>−</mo><mi>B</mi><mi>K</mi></math> の固有値をどこへでも置けます。</p>
 <figure class="fig">
   <svg viewBox="0 0 360 122" width="360" role="img" aria-label="状態フィードバックのブロック線図。入力 u が台車と振子に入り、出てきた状態 x に −K を掛けて入力 u に戻す">
     <rect class="b" x="120" y="10" width="140" height="54" rx="3" />
@@ -87,21 +90,21 @@ const rf = (n: number) => `<a class="rf" href="#thy-r${n}">[${n}]</a>`;
 </div>
 
 <h3>極配置</h3>
-<p>固有角周波数 <math><msub><mi>ω</mi><mi>i</mi></msub></math> と減衰比 <math><msub><mi>ζ</mi><mi>i</mi></msub></math> の 2 組で、4 つの極を決めます。その特性多項式 <math><mi>φ</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo></math> から、アッカーマンの式でゲインを求めます<Fragment set:html={rf(3)} />。</p>
+<p>固有角周波数 <math><msub><mi>ω</mi><mi>i</mi></msub></math> と減衰比 <math><msub><mi>ζ</mi><mi>i</mi></msub></math> の 2 組で、4 つの極を決めます。その特性多項式 <math><mi>φ</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo></math> から、アッカーマンの式でゲインを求めます<Cite n={3} />。</p>
 <div class="eqs">
   <math display="block"><mi>φ</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo>=</mo><munderover><mo>∏</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mn>2</mn></munderover><mrow><mo stretchy="false">(</mo><msup><mi>s</mi><mn>2</mn></msup><mo>+</mo><mn>2</mn><msub><mi>ζ</mi><mi>i</mi></msub><msub><mi>ω</mi><mi>i</mi></msub><mi>s</mi><mo>+</mo><msubsup><mi>ω</mi><mi>i</mi><mn>2</mn></msubsup><mo stretchy="false">)</mo></mrow></math>
   <math display="block"><mi>K</mi><mo>=</mo><mrow><mo stretchy="false">[</mo><mn>0</mn><mspace width="0.4em"/><mn>0</mn><mspace width="0.4em"/><mn>0</mn><mspace width="0.4em"/><mn>1</mn><mo stretchy="false">]</mo></mrow><msup><mi mathvariant="script">C</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mi>φ</mi><mo stretchy="false">(</mo><mi>A</mi><mo stretchy="false">)</mo></math>
 </div>
 
 <h3>LQR</h3>
-<p>LQR は状態のずれと入力の大きさの重み付きの和 <math><mi>𝒥</mi></math> を最小にするゲインです<Fragment set:html={rf(1) + rf(4)} />。重み <math><mi>Q</mi><mo>=</mo><mi>diag</mi><mo stretchy="false">(</mo><msub><mi>q</mi><mi>x</mi></msub><mo>,</mo><msub><mi>q</mi><mi>θ</mi></msub><mo>,</mo><msub><mi>q</mi><mover><mi>x</mi><mo>˙</mo></mover></msub><mo>,</mo><msub><mi>q</mi><mover><mi>θ</mi><mo>˙</mo></mover></msub><mo stretchy="false">)</mo></math> と <math><mi>R</mi></math> から、代数リカッチ方程式の解 <math><mi>P</mi></math> を求めます。</p>
+<p>LQR は状態のずれと入力の大きさの重み付きの和 <math><mi>𝒥</mi></math> を最小にするゲインです<Fragment set:html={cite(1) + cite(4)} />。重み <math><mi>Q</mi><mo>=</mo><mi>diag</mi><mo stretchy="false">(</mo><msub><mi>q</mi><mi>x</mi></msub><mo>,</mo><msub><mi>q</mi><mi>θ</mi></msub><mo>,</mo><msub><mi>q</mi><mover><mi>x</mi><mo>˙</mo></mover></msub><mo>,</mo><msub><mi>q</mi><mover><mi>θ</mi><mo>˙</mo></mover></msub><mo stretchy="false">)</mo></math> と <math><mi>R</mi></math> から、代数リカッチ方程式の解 <math><mi>P</mi></math> を求めます。</p>
 <div class="eqs">
   <math display="block"><mi>𝒥</mi><mo>=</mo><msubsup><mo>∫</mo><mn>0</mn><mi>∞</mi></msubsup><mrow><mo stretchy="false">(</mo><msup><mi mathvariant="bold">x</mi><mi mathvariant="normal">T</mi></msup><mi>Q</mi><mi mathvariant="bold">x</mi><mo>+</mo><mi>R</mi><msup><mi>u</mi><mn>2</mn></msup><mo stretchy="false">)</mo></mrow><mspace width="0.17em"/><mi>d</mi><mi>t</mi></math>
   <math display="block"><msup><mi>A</mi><mi mathvariant="normal">T</mi></msup><mi>P</mi><mo>+</mo><mi>P</mi><mi>A</mi><mo>−</mo><mi>P</mi><mi>B</mi><msup><mi>R</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><msup><mi>B</mi><mi mathvariant="normal">T</mi></msup><mi>P</mi><mo>+</mo><mi>Q</mi><mo>=</mo><mn>0</mn></math>
   <math display="block"><mi>K</mi><mo>=</mo><msup><mi>R</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><msup><mi>B</mi><mi mathvariant="normal">T</mi></msup><mi>P</mi></math>
 </div>
 <h4>リカッチ方程式の解き方</h4>
-<p>ハミルトン行列 <math><mi>H</mi></math> の符号関数 <math><mi>W</mi></math> を使って解きます<Fragment set:html={rf(5) + rf(6)} />。</p>
+<p>ハミルトン行列 <math><mi>H</mi></math> の符号関数 <math><mi>W</mi></math> を使って解きます<Fragment set:html={cite(5) + cite(6)} />。</p>
 <ol class="flow" aria-label="リカッチ方程式の解き方">
   <li><b>ハミルトン行列 <math><mi>H</mi></math></b></li>
   <li><b>符号関数 <math><mi>W</mi></math></b><span>行列式で尺度を合わせたニュートン法</span></li>
@@ -154,7 +157,7 @@ const rf = (n: number) => `<a class="rf" href="#thy-r${n}">[${n}]</a>`;
 </div>
 
 <h3>振り上げ</h3>
-<p>振り上げは Åström・Furuta のエネルギー法です<Fragment set:html={rf(7)} />。振子のエネルギー <math><mi>E</mi></math> は台車の加速度 <math><mover><mi>x</mi><mo>¨</mo></mover></math> を通してだけ変わります。<math><mover><mi>θ</mi><mo>˙</mo></mover><mi>cos</mi><mo>⁡</mo><mi>θ</mi></math> と逆の向きに加速すればエネルギーが増え、目標に近づくと加速をやめます。</p>
+<p>振り上げは Åström・Furuta のエネルギー法です<Cite n={7} />。振子のエネルギー <math><mi>E</mi></math> は台車の加速度 <math><mover><mi>x</mi><mo>¨</mo></mover></math> を通してだけ変わります。<math><mover><mi>θ</mi><mo>˙</mo></mover><mi>cos</mi><mo>⁡</mo><mi>θ</mi></math> と逆の向きに加速すればエネルギーが増え、目標に近づくと加速をやめます。</p>
 <p><math><mi>E</mi></math> は、直立して止まっていると 0、真下で止まっていると <math><mo>−</mo><mn>2</mn><mi>m</mi><mi>g</mi><mi>l</mi></math> です。</p>
 <div class="eqs">
   <math display="block" set:html={`<mi>E</mi><mo>=</mo>${fr('<mn>1</mn>', '<mn>2</mn>')}${Jl}<msup>${d('θ')}<mn>2</mn></msup><mo>+</mo><mi>m</mi><mi>g</mi><mi>l</mi><mo stretchy="false">(</mo><mi>cos</mi><mo>⁡</mo><mi>θ</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo>`} />
@@ -214,10 +217,10 @@ const rf = (n: number) => `<a class="rf" href="#thy-r${n}">[${n}]</a>`;
 <h3>教材の値</h3>
 <p>教材の値は次の 2 つから取りました。</p>
 <ul class="tl">
-  <li><b>Quanser の IP02 と SIP の設定ファイル</b><Fragment set:html={rf(8)} />: 台車・おもり・粘性摩擦・モータ・歯車・ピニオン・台車が動ける範囲 814 mm・エンコーダの分解能・D/A の上限 10 V・振子・LQR の重みの初期値</li>
-  <li><b>Control Tutorials for MATLAB and Simulink の Inverted Pendulum: System Modeling</b><Fragment set:html={rf(9)} /></li>
+  <li><b>Quanser の IP02 と SIP の設定ファイル</b><Cite n={8} />: 台車・おもり・粘性摩擦・モータ・歯車・ピニオン・台車が動ける範囲 814 mm・エンコーダの分解能・D/A の上限 10 V・振子・LQR の重みの初期値</li>
+  <li><b>Control Tutorials for MATLAB and Simulink の Inverted Pendulum: System Modeling</b><Cite n={9} /></li>
 </ul>
-<p>おもりを載せた台車・粘性摩擦・モータ・歯車・ピニオン・長い振子の値は、Bates の論文の付録の表 1 にもあります<Fragment set:html={rf(10)} />。ただし、振子の慣性モーメントだけは表 1 と異なります。</p>
+<p>おもりを載せた台車・粘性摩擦・モータ・歯車・ピニオン・長い振子の値は、Bates の論文の付録の表 1 にもあります<Cite n={10} />。ただし、振子の慣性モーメントだけは表 1 と異なります。</p>
 
 <h3>このツールで決めたこと</h3>
 <ul class="tl">
@@ -230,15 +233,15 @@ const rf = (n: number) => `<a class="rf" href="#thy-r${n}">[${n}]</a>`;
 </ul>
 
 <h3>出典</h3>
-<ol class="refs">
-  <li id="thy-r1"><span class="rf-for">台車と振子の模型、可制御性、状態フィードバック、LQR</span><span class="rf-src">K. J. Åström and R. M. Murray, <a href="https://fbswiki.org/wiki/index.php/Feedback_Systems:_An_Introduction_for_Scientists_and_Engineers" target="_blank" rel="noopener">Feedback Systems: An Introduction for Scientists and Engineers</a>, 2nd ed., Princeton University Press, 2021</span></li>
-  <li id="thy-r2"><span class="rf-for">固有値を求めるヘッセンベルク化と QR 法</span><span class="rf-src">W. H. Press et al., <i>Numerical Recipes in C</i>, 2nd ed., Cambridge University Press, 1992, 11.5・11.6 節</span></li>
-  <li id="thy-r3"><span class="rf-for">アッカーマンの式、極配置</span><span class="rf-src">K. Ogata, <i>Modern Control Engineering</i>, 5th ed., Prentice Hall, 2010</span></li>
-  <li id="thy-r4"><span class="rf-for">LQR</span><span class="rf-src">R. E. Kalman, “Contributions to the theory of optimal control,” <i>Boletín de la Sociedad Matemática Mexicana</i>, vol. 5, pp. 102–119, 1960</span></li>
-  <li id="thy-r5"><span class="rf-for">符号関数によるリカッチ方程式の解法</span><span class="rf-src">J. D. Roberts, “Linear model reduction and solution of the algebraic Riccati equation by use of the sign function,” <i>Int. J. Control</i>, vol. 32, no. 4, pp. 677–687, 1980</span></li>
-  <li id="thy-r6"><span class="rf-for">符号関数によるリカッチ方程式の解法</span><span class="rf-src">R. Byers, “Solving the algebraic Riccati equation with the matrix sign function,” <i>Linear Algebra Appl.</i>, vol. 85, pp. 267–279, 1987</span></li>
-  <li id="thy-r7"><span class="rf-for">振り上げのエネルギー法</span><span class="rf-src">K. J. Åström and K. Furuta, “Swinging up a pendulum by energy control,” <i>Automatica</i>, vol. 36, no. 2, pp. 287–295, 2000</span></li>
-  <li id="thy-r8"><span class="rf-for">教材の値</span><span class="rf-src">Quanser Consulting, IP02 と SIP の設定ファイル（config_ip02.m・config_sp.m・setup_ip02_sip.m）</span></li>
-  <li id="thy-r9"><span class="rf-for">教材の値</span><span class="rf-src">Control Tutorials for MATLAB and Simulink, <a href="https://ctms.engin.umich.edu/CTMS/index.php?example=InvertedPendulum&amp;section=SystemModeling" target="_blank" rel="noopener">Inverted Pendulum: System Modeling</a>, University of Michigan ほか</span></li>
-  <li id="thy-r10"><span class="rf-for">教材の値と同じ値（付録の表 1）</span><span class="rf-src">D. Bates, “A Hybrid Approach for Reinforcement Learning Using Virtual Policy Gradient for Balancing an Inverted Pendulum,” <a href="https://arxiv.org/abs/2102.08362" target="_blank" rel="noopener">arXiv:2102.08362</a>, 2021</span></li>
-</ol>
+<Refs>
+  <Ref for="台車と振子の模型、可制御性、状態フィードバック、LQR">K. J. Åström and R. M. Murray, <a href="https://fbswiki.org/wiki/index.php/Feedback_Systems:_An_Introduction_for_Scientists_and_Engineers" target="_blank" rel="noopener">Feedback Systems: An Introduction for Scientists and Engineers</a>, 2nd ed., Princeton University Press, 2021</Ref>
+  <Ref for="固有値を求めるヘッセンベルク化と QR 法">W. H. Press et al., <i>Numerical Recipes in C</i>, 2nd ed., Cambridge University Press, 1992, 11.5・11.6 節</Ref>
+  <Ref for="アッカーマンの式、極配置">K. Ogata, <i>Modern Control Engineering</i>, 5th ed., Prentice Hall, 2010</Ref>
+  <Ref for="LQR">R. E. Kalman, “Contributions to the theory of optimal control,” <i>Boletín de la Sociedad Matemática Mexicana</i>, vol. 5, pp. 102–119, 1960</Ref>
+  <Ref for="符号関数によるリカッチ方程式の解法">J. D. Roberts, “Linear model reduction and solution of the algebraic Riccati equation by use of the sign function,” <i>Int. J. Control</i>, vol. 32, no. 4, pp. 677–687, 1980</Ref>
+  <Ref for="符号関数によるリカッチ方程式の解法">R. Byers, “Solving the algebraic Riccati equation with the matrix sign function,” <i>Linear Algebra Appl.</i>, vol. 85, pp. 267–279, 1987</Ref>
+  <Ref for="振り上げのエネルギー法">K. J. Åström and K. Furuta, “Swinging up a pendulum by energy control,” <i>Automatica</i>, vol. 36, no. 2, pp. 287–295, 2000</Ref>
+  <Ref for="教材の値">Quanser Consulting, IP02 と SIP の設定ファイル（config_ip02.m・config_sp.m・setup_ip02_sip.m）</Ref>
+  <Ref for="教材の値">Control Tutorials for MATLAB and Simulink, <a href="https://ctms.engin.umich.edu/CTMS/index.php?example=InvertedPendulum&amp;section=SystemModeling" target="_blank" rel="noopener">Inverted Pendulum: System Modeling</a>, University of Michigan ほか</Ref>
+  <Ref for="教材の値と同じ値（付録の表 1）">D. Bates, “A Hybrid Approach for Reinforcement Learning Using Virtual Policy Gradient for Balancing an Inverted Pendulum,” <a href="https://arxiv.org/abs/2102.08362" target="_blank" rel="noopener">arXiv:2102.08362</a>, 2021</Ref>
+</Refs>

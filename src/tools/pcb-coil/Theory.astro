@@ -1,4 +1,6 @@
 ---
+import Ref from '@components/Ref.astro';
+import Refs from '@components/Refs.astro';
 // 動作原理と式。代入した式（#subst）は client.ts が入れる
 import {
   EQS_CP,
@@ -46,14 +48,14 @@ import {
   <div class="subst" id="subst" role="group" aria-label="現在の値を代入した式"></div>
 </div>
 <h3>出典</h3>
-<ol class="refs">
-  <li id="thy-r1"><span class="rf-for">インダクタンスの 3 式と係数、内径の定義</span><span class="rf-src">S. S. Mohan, M. del Mar Hershenson, S. P. Boyd, T. H. Lee, “<a href="https://web.stanford.edu/~boyd/papers/pdf/inductance_expressions.pdf" target="_blank" rel="noopener">Simple Accurate Expressions for Planar Spiral Inductances</a>,” <i>IEEE J. Solid-State Circuits</i>, vol. 34, no. 10, pp. 1419–1424, 1999. 式 (1)〜(3)、表 I〜III</span></li>
-  <li id="thy-r2"><span class="rf-for">銅の抵抗率（焼きなまし銅の標準、20 °C）</span><span class="rf-src">IEC 60028</span></li>
-  <li id="thy-r3"><span class="rf-for">表皮の深さ・実効厚さ・交流抵抗</span><span class="rf-src">C. P. Yue, S. S. Wong, “Physical Modeling of Spiral Inductors on Silicon,” <i>IEEE Trans. Electron Devices</i>, vol. 47, no. 3, pp. 560–568, 2000. 式 (6)・(13)・(14)</span></li>
-  <li id="thy-r4"><span class="rf-for">Q・共振・帯域幅</span><span class="rf-src">D. M. Pozar, <i>Microwave Engineering</i>, 4th ed., Wiley, 2012. 6.1 節 直列・並列共振回路</span></li>
-  <li id="thy-r5"><span class="rf-for" set:html={RF_GROVER} /><span class="rf-src">F. W. Grover, <i>Inductance Calculations</i>, Dover, 2004（初版 1946）</span></li>
-  <li id="thy-r6"><span class="rf-for">2 層を直列につないだときの層の間の等価容量</span><span class="rf-src">A. Zolfaghari, A. Chan, B. Razavi, “Stacked Inductors and Transformers in CMOS Technology,” <i>IEEE J. Solid-State Circuits</i>, vol. 36, no. 4, pp. 620–628, 2001</span></li>
-  <li id="thy-r7"><span class="rf-for">磁気双極子の軸上の磁界</span><span class="rf-src">J. D. Jackson, <i>Classical Electrodynamics</i>, 3rd ed., Wiley, 1999. 5.6 節</span></li>
-</ol>
+<Refs>
+  <Ref for="インダクタンスの 3 式と係数、内径の定義">S. S. Mohan, M. del Mar Hershenson, S. P. Boyd, T. H. Lee, “<a href="https://web.stanford.edu/~boyd/papers/pdf/inductance_expressions.pdf" target="_blank" rel="noopener">Simple Accurate Expressions for Planar Spiral Inductances</a>,” <i>IEEE J. Solid-State Circuits</i>, vol. 34, no. 10, pp. 1419–1424, 1999. 式 (1)〜(3)、表 I〜III</Ref>
+  <Ref for="銅の抵抗率（焼きなまし銅の標準、20 °C）">IEC 60028</Ref>
+  <Ref for="表皮の深さ・実効厚さ・交流抵抗">C. P. Yue, S. S. Wong, “Physical Modeling of Spiral Inductors on Silicon,” <i>IEEE Trans. Electron Devices</i>, vol. 47, no. 3, pp. 560–568, 2000. 式 (6)・(13)・(14)</Ref>
+  <Ref for="Q・共振・帯域幅">D. M. Pozar, <i>Microwave Engineering</i>, 4th ed., Wiley, 2012. 6.1 節 直列・並列共振回路</Ref>
+  <Ref><Fragment slot="for" set:html={RF_GROVER} />F. W. Grover, <i>Inductance Calculations</i>, Dover, 2004（初版 1946）</Ref>
+  <Ref for="2 層を直列につないだときの層の間の等価容量">A. Zolfaghari, A. Chan, B. Razavi, “Stacked Inductors and Transformers in CMOS Technology,” <i>IEEE J. Solid-State Circuits</i>, vol. 36, no. 4, pp. 620–628, 2001</Ref>
+  <Ref for="磁気双極子の軸上の磁界">J. D. Jackson, <i>Classical Electrodynamics</i>, 3rd ed., Wiley, 1999. 5.6 節</Ref>
+</Refs>
 <h3>このツールで決めたこと</h3>
 <Fragment set:html={THY_OWN} />

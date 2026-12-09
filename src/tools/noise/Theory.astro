@@ -1,4 +1,7 @@
 ---
+import Cite from '@components/Cite.astro';
+import Ref from '@components/Ref.astro';
+import Refs from '@components/Refs.astro';
 // 動作原理と式
 ---
 <h3>ノイズの色</h3>
@@ -19,7 +22,7 @@
 
 <h3>大きさをそろえる</h3>
 <p>どのノイズも白色雑音を通すフィルタのインパルス応答のエネルギーで割って、実効値を −20 dBFS にそろえます。</p>
-<p>dBFS はフルスケールの正弦波を 0 dBFS とする決め方です<a class="rf" href="#thy-r1">[1]</a>。</p>
+<p>dBFS はフルスケールの正弦波を 0 dBFS とする決め方です<Cite n={1} />。</p>
 <ul class="tl">
   <li><b>実効値</b>: <math><msqrt><mn>2</mn></msqrt></math> 倍してから dB にする</li>
   <li><b>ピーク</b>: 振幅の絶対値の最大をそのまま dB にする</li>
@@ -30,12 +33,12 @@
 </div>
 
 <h3>乱数</h3>
-<p>白色雑音の元になる乱数は xorshift128 で作ります<a class="rf" href="#thy-r2">[2]</a>。周期は <math><msup><mn>2</mn><mn>128</mn></msup><mo>−</mo><mn>1</mn></math> です。xorshift もシフトと排他的論理和だけで状態を進める、線形帰還シフトレジスタの仲間です。</p>
+<p>白色雑音の元になる乱数は xorshift128 で作ります<Cite n={2} />。周期は <math><msup><mn>2</mn><mn>128</mn></msup><mo>−</mo><mn>1</mn></math> です。xorshift もシフトと排他的論理和だけで状態を進める、線形帰還シフトレジスタの仲間です。</p>
 <div class="tt-w"><table class="tt">
   <thead><tr><th scope="col">分布</th><th scope="col">作り方</th><th scope="col">ピーク</th><th scope="col" class="num">尖度</th></tr></thead>
   <tbody>
     <tr><th scope="row">一様分布</th><td><math><mo stretchy="false">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false">)</mo></math> の乱数 <math><mi>u</mi></math> を広げる</td><td>実効値の <math><msqrt><mn>3</mn></msqrt></math> 倍で止まる。波高率 4.77 dB</td><td class="num">1.8</td></tr>
-    <tr><th scope="row">正規分布</th><td>Box–Muller 法で 2 つの一様乱数から作る<a class="rf" href="#thy-r3">[3]</a></td><td>上限がない</td><td class="num">3</td></tr>
+    <tr><th scope="row">正規分布</th><td>Box–Muller 法で 2 つの一様乱数から作る<Cite n={3} /></td><td>上限がない</td><td class="num">3</td></tr>
   </tbody>
 </table></div>
 <p>尖度は 4 次のモーメントを分散の 2 乗で割った値です。</p>
@@ -46,7 +49,7 @@
 <h3>ピンク</h3>
 <p>作り方は 2 つあります。どちらも 1/f のパワーに近づけますが、ずれの大きさが違います。</p>
 <h4>Kellett のフィルタ</h4>
-<p>極をずらした 6 つの 1 次のフィルタ（うち 5 つは低域通過）の和で、<math><mn>1</mn><mo>/</mo><msqrt><mi>f</mi></msqrt></math> の振幅に近づけます<a class="rf" href="#thy-r4">[4]</a>。<math><mo stretchy="false">|</mo><mi>H</mi><mo stretchy="false">|</mo></math> から求めた 1/f からのずれは、20 Hz〜20 kHz で ±0.03 dB です。</p>
+<p>極をずらした 6 つの 1 次のフィルタ（うち 5 つは低域通過）の和で、<math><mn>1</mn><mo>/</mo><msqrt><mi>f</mi></msqrt></math> の振幅に近づけます<Cite n={4} />。<math><mo stretchy="false">|</mo><mi>H</mi><mo stretchy="false">|</mo></math> から求めた 1/f からのずれは、20 Hz〜20 kHz で ±0.03 dB です。</p>
 <p>係数は 44.1 kHz 用です。48 kHz では周波数が 48/44.1 倍にずれるだけなので、1/f の形は変わりません。</p>
 <div class="eqs">
   <math display="block"><msub><mi>H</mi><mtext>pink</mtext></msub><mo stretchy="false">(</mo><mi>z</mi><mo stretchy="false">)</mo><mo>=</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mn>6</mn></munderover><mfrac><msub><mi>w</mi><mi>k</mi></msub><mrow><mn>1</mn><mo>−</mo><msub><mi>p</mi><mi>k</mi></msub><msup><mi>z</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup></mrow></mfrac><mo>+</mo><mn>0.5362</mn><mo>+</mo><mn>0.115926</mn><mspace width="0.1em"/><msup><mi>z</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup></math>
@@ -54,7 +57,7 @@
   <math display="block"><msub><mi>w</mi><mi>k</mi></msub><mo>=</mo><mn>0.0555179</mn><mo>,</mo><mspace width="0.3em"/><mn>0.0750759</mn><mo>,</mo><mspace width="0.3em"/><mn>0.1538520</mn><mo>,</mo><mspace width="0.3em"/><mn>0.3104856</mn><mo>,</mo><mspace width="0.3em"/><mn>0.5329522</mn><mo>,</mo><mspace width="0.3em"/><mo>−</mo><mn>0.0168980</mn></math>
 </div>
 <h4>Voss–McCartney</h4>
-<p>白色の 1 行と、<math><mi>K</mi><mo>=</mo><mn>12</mn></math> 行の乱数を足します<a class="rf" href="#thy-r4">[4]</a><a class="rf" href="#thy-r5">[5]</a>。</p>
+<p>白色の 1 行と、<math><mi>K</mi><mo>=</mo><mn>12</mn></math> 行の乱数を足します<Cite n={[4, 5]} />。</p>
 <ul class="tl">
   <li>行 <math><mi>k</mi></math> は <math><msup><mn>2</mn><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msup></math> 標本ごとに引き直す</li>
   <li>引き直すのは、標本の番号の末尾の 0 の数が <math><mi>k</mi></math> のとき。1 標本で引き直すのは 1 行だけ</li>
@@ -77,7 +80,7 @@
 </div>
 
 <h3>グレー</h3>
-<p>グレーは人が同じ大きさに感じるよう、A 特性<a class="rf" href="#thy-r6">[6]</a>の逆数の形にしたノイズです。A 特性の逆数は 0 Hz に向かって <math><msup><mi>f</mi><mrow><mo>−</mo><mn>4</mn></mrow></msup></math> で大きくなるので、20 Hz の 4 次バターワースの高域通過を掛けて止めます。</p>
+<p>グレーは人が同じ大きさに感じるよう、A 特性<Cite n={6} />の逆数の形にしたノイズです。A 特性の逆数は 0 Hz に向かって <math><msup><mi>f</mi><mrow><mo>−</mo><mn>4</mn></mrow></msup></math> で大きくなるので、20 Hz の 4 次バターワースの高域通過を掛けて止めます。</p>
 <p>この形の 20 Hz の値は 1 kHz より 47 dB 大きくなります。パワーの 9 割は 50 Hz より下にあります。</p>
 <p>フィルタの作り方は次のとおりで、目標からのずれは ±0.04 dB です。</p>
 <ul class="tl">
@@ -90,7 +93,7 @@
 </div>
 
 <h3>ベルベットノイズ</h3>
-<p>ベルベットノイズは、平均の間隔 <math><msub><mi>T</mi><mi>d</mi></msub><mo>=</mo><msub><mi>f</mi><mi mathvariant="normal">s</mi></msub><mo>/</mo><mi>ρ</mi></math> の区間ごとに、ランダムな位置に符号もランダムなパルスを 1 つだけ置き、ほかは 0 にした疎な列です<a class="rf" href="#thy-r7">[7]</a><a class="rf" href="#thy-r8">[8]</a>。</p>
+<p>ベルベットノイズは、平均の間隔 <math><msub><mi>T</mi><mi>d</mi></msub><mo>=</mo><msub><mi>f</mi><mi mathvariant="normal">s</mi></msub><mo>/</mo><mi>ρ</mi></math> の区間ごとに、ランダムな位置に符号もランダムなパルスを 1 つだけ置き、ほかは 0 にした疎な列です<Cite n={[7, 8]} />。</p>
 <p>スペクトルは白色ですが、ほとんどの標本が 0 なので、振幅の分布は正規分布と大きく違い、尖度が大きくなります。</p>
 <p>実効値は <math><mi>A</mi><msqrt><mrow><mi>ρ</mi><mo>/</mo><msub><mi>f</mi><mi mathvariant="normal">s</mi></msub></mrow></msqrt></math> です。そこで、密度 <math><mi>ρ</mi></math> を下げるほどパルスの高さ <math><mi>A</mi></math> を上げてそろえます。<math><mi>A</mi></math> が 1 を超えるところ、つまり 48 kHz で毎秒 240 個より疎なときは、1 に抑えます。</p>
 <dl class="syms">
@@ -114,14 +117,14 @@
   <math display="block"><msubsup><mi>b</mi><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><mo>′</mo></msubsup><mo>=</mo><msub><mi>b</mi><mn>0</mn></msub><mo>,</mo><mspace width="1em"/><msubsup><mi>b</mi><mi>i</mi><mo>′</mo></msubsup><mo>=</mo><msub><mi>b</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>⊕</mo><mrow><mo stretchy="false">[</mo><mi>i</mi><mo>+</mo><mn>1</mn><mo>∈</mo><mi>E</mi><mo stretchy="false">]</mo></mrow><mspace width="0.1em"/><msub><mi>b</mi><mn>0</mn></msub><mspace width="1em"/><mtext>（ガロア形）</mtext></math>
 </div>
 <h4>周期</h4>
-<p>どちらの形も帰還の多項式 <math><mi>P</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></math> で決まります。<math><mi>P</mi></math> が原始多項式なら、すべて 0（XNOR ではすべて 1）以外の状態を残らず回り、周期は最大の <math><msup><mn>2</mn><mi>n</mi></msup><mo>−</mo><mn>1</mn></math> になります。これを M 系列といいます<a class="rf" href="#thy-r9">[9]</a>。</p>
+<p>どちらの形も帰還の多項式 <math><mi>P</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></math> で決まります。<math><mi>P</mi></math> が原始多項式なら、すべて 0（XNOR ではすべて 1）以外の状態を残らず回り、周期は最大の <math><msup><mn>2</mn><mi>n</mi></msup><mo>−</mo><mn>1</mn></math> になります。これを M 系列といいます<Cite n={9} />。</p>
 <div class="eqs">
   <math display="block"><mi>P</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><msup><mi>x</mi><mi>n</mi></msup><mo>+</mo><munder><mo>∑</mo><mrow><mi>e</mi><mo>∈</mo><mi>E</mi></mrow></munder><msup><mi>x</mi><mi>e</mi></msup><mo>+</mo><mn>1</mn><mo>,</mo><mspace width="1em"/><mi>P</mi><mo>=</mo><msup><mn>2</mn><mi>n</mi></msup><mo>−</mo><mn>1</mn><mspace width="0.5em"/><mo>⇔</mo><mspace width="0.5em"/><mi>P</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mtext> が原始多項式</mtext></math>
 </div>
-<p>原始多項式でなければ、周期は短くなり、初期値で変わることもあります。NES の短周期モードは、初期値 1 からは 93 ステップで、ほかに 31 ステップの輪があります<a class="rf" href="#thy-r10">[10]</a>。</p>
-<p>タップの「最大周期の表」は 3〜32 ビットの最大周期のタップの表<a class="rf" href="#thy-r11">[11]</a>によります。「実在の音源」は、NES<a class="rf" href="#thy-r10">[10]</a>、ゲームボーイ<a class="rf" href="#thy-r12">[12]</a>、SN76489 とセガの互換品<a class="rf" href="#thy-r13">[13]</a>の資料によります。</p>
+<p>原始多項式でなければ、周期は短くなり、初期値で変わることもあります。NES の短周期モードは、初期値 1 からは 93 ステップで、ほかに 31 ステップの輪があります<Cite n={10} />。</p>
+<p>タップの「最大周期の表」は 3〜32 ビットの最大周期のタップの表<Cite n={11} />によります。「実在の音源」は、NES<Cite n={10} />、ゲームボーイ<Cite n={12} />、SN76489 とセガの互換品<Cite n={13} />の資料によります。</p>
 <h4>スペクトル</h4>
-<p>M 系列の出力を ±1 にすると、自己相関は 2 値になります。0 のずれで 1、それ以外で <math><mo>−</mo><mn>1</mn><mo>/</mo><mi>P</mi></math> です<a class="rf" href="#thy-r9">[9]</a>。</p>
+<p>M 系列の出力を ±1 にすると、自己相関は 2 値になります。0 のずれで 1、それ以外で <math><mo>−</mo><mn>1</mn><mo>/</mo><mi>P</mi></math> です<Cite n={9} />。</p>
 <ul class="tl">
   <li>スペクトルは繰り返しの周波数 <math><msub><mi>f</mi><mi>c</mi></msub><mo>/</mo><mi>P</mi></math> おきの線に分かれる</li>
   <li>線の高さは、出力をクロックの間保持する矩形の <math><msup><mi>sinc</mi><mn>2</mn></msup></math> で決まり、クロック周波数 <math><msub><mi>f</mi><mi>c</mi></msub></math> の整数倍で 0 になる</li>
@@ -137,7 +140,7 @@
 </div>
 
 <h3>スペクトラムの表示</h3>
-<p>スペクトラムは Welch 法で求めたパワースペクトル密度です<a class="rf" href="#thy-r14">[14]</a>。1 Hz あたりの dBFS で表します。</p>
+<p>スペクトラムは Welch 法で求めたパワースペクトル密度です<Cite n={14} />。1 Hz あたりの dBFS で表します。</p>
 <ol class="flow" aria-label="パワースペクトル密度を求める流れ">
   <li><b>直近の <math><mi>N</mi></math> 点</b><span>半分ずつ重ねた区間</span></li>
   <li><b>ハン窓</b><span>区間ごとに掛ける</span></li>
@@ -155,22 +158,22 @@
 </div>
 
 <h3>出典</h3>
-<ol class="refs">
-  <li id="thy-r1"><span class="rf-for">フルスケールの振幅の定義</span><span class="rf-src">Audio Engineering Society, AES17-2020 <a href="https://www.aes.org/publications/standards/search.cfm?docID=21" target="_blank" rel="noopener">AES standard method for digital audio engineering — Measurement of digital audio equipment</a></span></li>
-  <li id="thy-r2"><span class="rf-for">xorshift128</span><span class="rf-src">G. Marsaglia, “Xorshift RNGs,” <i>Journal of Statistical Software</i>, vol. 8, no. 14, 2003</span></li>
-  <li id="thy-r3"><span class="rf-for">正規分布の乱数（Box–Muller 法）</span><span class="rf-src">G. E. P. Box and M. E. Muller, “A Note on the Generation of Random Normal Deviates,” <i>The Annals of Mathematical Statistics</i>, vol. 29, no. 2, pp. 610–611, 1958</span></li>
-  <li id="thy-r4"><span class="rf-for">P. Kellett のフィルタの精密版の係数、J. McCartney の方式</span><span class="rf-src">R. Whittle, <a href="https://www.firstpr.com.au/dsp/pink-noise/" target="_blank" rel="noopener">“DSP generation of Pink (1/f) Noise”</a></span></li>
-  <li id="thy-r5"><span class="rf-for">Voss の方式</span><span class="rf-src">M. Gardner, “Mathematical Games: White and brown music, fractal curves and one-over-f fluctuations,” <i>Scientific American</i>, vol. 238, no. 4, pp. 16–32, 1978</span></li>
-  <li id="thy-r6"><span class="rf-for">A 特性</span><span class="rf-src">IEC 61672-1:2013, <i>Electroacoustics — Sound level meters — Part 1: Specifications</i></span></li>
-  <li id="thy-r7"><span class="rf-for">ベルベットノイズ</span><span class="rf-src">M. Karjalainen and H. Järveläinen, “Reverberation Modeling Using Velvet Noise,” <i>AES 30th International Conference</i>, 2007</span></li>
-  <li id="thy-r8"><span class="rf-for">ベルベットノイズ</span><span class="rf-src">V. Välimäki, H.-M. Lehtonen, and M. Takanen, “A Perceptual Study on Velvet Noise and Its Variants at Different Pulse Densities,” <i>IEEE Transactions on Audio, Speech, and Language Processing</i>, vol. 21, no. 7, pp. 1481–1488, 2013</span></li>
-  <li id="thy-r9"><span class="rf-for">M 系列の周期と自己相関</span><span class="rf-src">S. W. Golomb, <i>Shift Register Sequences</i>, Holden-Day, 1967</span></li>
-  <li id="thy-r10"><span class="rf-for">NES</span><span class="rf-src"><a href="https://www.nesdev.org/wiki/APU_Noise" target="_blank" rel="noopener">NESdev Wiki “APU Noise”</a></span></li>
-  <li id="thy-r11"><span class="rf-for">3〜32 ビットの最大周期のタップ（表 3）</span><span class="rf-src">P. Alfke, “Efficient Shift Registers, LFSR Counters, and Long Pseudo-Random Sequence Generators,” Xilinx XAPP052, 1996</span></li>
-  <li id="thy-r12"><span class="rf-for">ゲームボーイの NR43 と LFSR</span><span class="rf-src"><a href="https://gbdev.io/pandocs/Audio_Registers.html" target="_blank" rel="noopener">Pan Docs “Audio Registers”</a>・<a href="https://gbdev.io/pandocs/Audio_details.html#noise-channel-ch4" target="_blank" rel="noopener">“Audio Details”</a></span></li>
-  <li id="thy-r13"><span class="rf-for">SN76489 とセガの互換品</span><span class="rf-src"><a href="https://www.smspower.org/Development/SN76489" target="_blank" rel="noopener">SMS Power! “SN76489”</a></span></li>
-  <li id="thy-r14"><span class="rf-for">Welch 法</span><span class="rf-src">P. D. Welch, “The use of fast Fourier transform for the estimation of power spectra: A method based on time averaging over short, modified periodograms,” <i>IEEE Transactions on Audio and Electroacoustics</i>, vol. 15, no. 2, pp. 70–73, 1967</span></li>
-</ol>
+<Refs>
+  <Ref for="フルスケールの振幅の定義">Audio Engineering Society, AES17-2020 <a href="https://www.aes.org/publications/standards/search.cfm?docID=21" target="_blank" rel="noopener">AES standard method for digital audio engineering — Measurement of digital audio equipment</a></Ref>
+  <Ref for="xorshift128">G. Marsaglia, “Xorshift RNGs,” <i>Journal of Statistical Software</i>, vol. 8, no. 14, 2003</Ref>
+  <Ref for="正規分布の乱数（Box–Muller 法）">G. E. P. Box and M. E. Muller, “A Note on the Generation of Random Normal Deviates,” <i>The Annals of Mathematical Statistics</i>, vol. 29, no. 2, pp. 610–611, 1958</Ref>
+  <Ref for="P. Kellett のフィルタの精密版の係数、J. McCartney の方式">R. Whittle, <a href="https://www.firstpr.com.au/dsp/pink-noise/" target="_blank" rel="noopener">“DSP generation of Pink (1/f) Noise”</a></Ref>
+  <Ref for="Voss の方式">M. Gardner, “Mathematical Games: White and brown music, fractal curves and one-over-f fluctuations,” <i>Scientific American</i>, vol. 238, no. 4, pp. 16–32, 1978</Ref>
+  <Ref for="A 特性">IEC 61672-1:2013, <i>Electroacoustics — Sound level meters — Part 1: Specifications</i></Ref>
+  <Ref for="ベルベットノイズ">M. Karjalainen and H. Järveläinen, “Reverberation Modeling Using Velvet Noise,” <i>AES 30th International Conference</i>, 2007</Ref>
+  <Ref for="ベルベットノイズ">V. Välimäki, H.-M. Lehtonen, and M. Takanen, “A Perceptual Study on Velvet Noise and Its Variants at Different Pulse Densities,” <i>IEEE Transactions on Audio, Speech, and Language Processing</i>, vol. 21, no. 7, pp. 1481–1488, 2013</Ref>
+  <Ref for="M 系列の周期と自己相関">S. W. Golomb, <i>Shift Register Sequences</i>, Holden-Day, 1967</Ref>
+  <Ref for="NES"><a href="https://www.nesdev.org/wiki/APU_Noise" target="_blank" rel="noopener">NESdev Wiki “APU Noise”</a></Ref>
+  <Ref for="3〜32 ビットの最大周期のタップ（表 3）">P. Alfke, “Efficient Shift Registers, LFSR Counters, and Long Pseudo-Random Sequence Generators,” Xilinx XAPP052, 1996</Ref>
+  <Ref for="ゲームボーイの NR43 と LFSR"><a href="https://gbdev.io/pandocs/Audio_Registers.html" target="_blank" rel="noopener">Pan Docs “Audio Registers”</a>・<a href="https://gbdev.io/pandocs/Audio_details.html#noise-channel-ch4" target="_blank" rel="noopener">“Audio Details”</a></Ref>
+  <Ref for="SN76489 とセガの互換品"><a href="https://www.smspower.org/Development/SN76489" target="_blank" rel="noopener">SMS Power! “SN76489”</a></Ref>
+  <Ref for="Welch 法">P. D. Welch, “The use of fast Fourier transform for the estimation of power spectra: A method based on time averaging over short, modified periodograms,” <i>IEEE Transactions on Audio and Electroacoustics</i>, vol. 15, no. 2, pp. 70–73, 1967</Ref>
+</Refs>
 
 <h3>このツールで決めたこと</h3>
 <ul class="tl">

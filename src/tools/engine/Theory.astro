@@ -1,4 +1,7 @@
 ---
+import Cite from '@components/Cite.astro';
+import Ref from '@components/Ref.astro';
+import Refs from '@components/Refs.astro';
 // 動作原理と式
 ---
 <h3>音の流れ</h3>
@@ -14,7 +17,7 @@
 <p>計算は音の標本ごと（48 kHz なら 1 秒に 48,000 回）に進めます。音を出す模型と図を描く模型は別で、図の模型は音の模型と同じ回転数とスロットルで回転数を保ち、スローのときはゆっくり進めます。</p>
 
 <h3>シリンダー</h3>
-<p>シリンダーの中のガスを一様とみなし、質量 <math><mi>m</mi></math> と内部エネルギーの式を解きます（0 次元の模型<a class="rf" href="#thy-r1">[1]</a>）。容積はクランクと連接棒の幾何で決まります。</p>
+<p>シリンダーの中のガスを一様とみなし、質量 <math><mi>m</mi></math> と内部エネルギーの式を解きます（0 次元の模型<Cite n={1} />）。容積はクランクと連接棒の幾何で決まります。</p>
 <dl class="syms">
   <dt><math><mi>θ</mi></math></dt><dd>クランク角（燃焼の上死点を 0）</dd>
   <dt><math><mi>a</mi><mo>,</mo><mi>l</mi></math></dt><dd>クランクの半径（行程の半分）、連接棒の長さ</dd>
@@ -28,10 +31,10 @@
   <math display="block"><mi>p</mi><mo>=</mo><mfrac><mrow><mi>m</mi><mi>R</mi><mi>T</mi></mrow><mi>V</mi></mfrac></math>
   <math display="block"><mi>γ</mi><mo>=</mo><mn>1.338</mn><mo>−</mo><mn>6.0</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>5</mn></mrow></msup><mi>T</mi><mo>+</mo><mn>1.0</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>8</mn></mrow></msup><msup><mi>T</mi><mn>2</mn></msup></math>
 </div>
-<p>比熱比 <math><mi>γ</mi></math> は温度で変え、Brunt らの式を使います<a class="rf" href="#thy-r2">[2]</a>。新気（混合気）と燃焼ガスの量を分けて追い、吸気弁が閉じた時点の新気の量から、そのサイクルで燃える熱を決めます。</p>
+<p>比熱比 <math><mi>γ</mi></math> は温度で変え、Brunt らの式を使います<Cite n={2} />。新気（混合気）と燃焼ガスの量を分けて追い、吸気弁が閉じた時点の新気の量から、そのサイクルで燃える熱を決めます。</p>
 
 <h3>燃焼</h3>
-<p>熱の出方は Wiebe 関数で表します<a class="rf" href="#thy-r1">[1]</a>。燃える熱の総量は新気の質量に、ガソリンの低位発熱量 43.4 MJ/kg、理論空燃比 14.6、燃焼の効率を掛けたものです。</p>
+<p>熱の出方は Wiebe 関数で表します<Cite n={1} />。燃える熱の総量は新気の質量に、ガソリンの低位発熱量 43.4 MJ/kg、理論空燃比 14.6、燃焼の効率を掛けたものです。</p>
 <div class="eqs">
   <math display="block"><msub><mi>x</mi><mi mathvariant="normal">b</mi></msub><mo>=</mo><mn>1</mn><mo>−</mo><mi>exp</mi><mrow><mo>[</mo><mo>−</mo><mn>5</mn><msup><mrow><mo>(</mo><mfrac><mrow><mi>θ</mi><mo>−</mo><msub><mi>θ</mi><mi mathvariant="normal">s</mi></msub></mrow><mrow><mi>Δ</mi><mi>θ</mi></mrow></mfrac><mo>)</mo></mrow><mn>3</mn></msup><mo>]</mo></mrow></math>
   <math display="block"><msub><mi>Q</mi><mi mathvariant="normal">c</mi></msub><mo>=</mo><msub><mi>η</mi><mi mathvariant="normal">c</mi></msub><mfrac><msub><mi>m</mi><mi mathvariant="normal">f</mi></msub><mrow><mn>1</mn><mo>+</mo><mi mathvariant="normal">AFR</mi></mrow></mfrac><msub><mi>Q</mi><mi mathvariant="normal">LHV</mi></msub></math>
@@ -39,14 +42,14 @@
 <p>点火時期は回転数と負荷で決め、燃焼期間 <math><mi>Δ</mi><mi>θ</mi></math> は残留ガスが多いほど長くします。燃える量と燃焼期間はサイクルごとに少しずつ揺らします。残留ガスの多いアイドリングほど大きく揺れ、これが「トコトコ」という不規則さになります。</p>
 
 <h3>壁への熱</h3>
-<p>壁への熱伝達率は Woschni の相関で求めます<a class="rf" href="#thy-r3">[3]</a>（Heywood の単位の形<a class="rf" href="#thy-r1">[1]</a>。圧力は kPa）。燃焼の項は、吸気弁が閉じてから燃やさずに圧縮・膨張したときの圧力 <math><msub><mi>p</mi><mi mathvariant="normal">mot</mi></msub></math> との差です。空冷なので壁の温度は 450 K とします。</p>
+<p>壁への熱伝達率は Woschni の相関で求めます<Cite n={3} />（Heywood の単位の形<Cite n={1} />。圧力は kPa）。燃焼の項は、吸気弁が閉じてから燃やさずに圧縮・膨張したときの圧力 <math><msub><mi>p</mi><mi mathvariant="normal">mot</mi></msub></math> との差です。空冷なので壁の温度は 450 K とします。</p>
 <div class="eqs">
   <math display="block"><mi>h</mi><mo>=</mo><mn>3.26</mn><msup><mi>B</mi><mrow><mo>−</mo><mn>0.2</mn></mrow></msup><msup><mi>p</mi><mn>0.8</mn></msup><msup><mi>T</mi><mrow><mo>−</mo><mn>0.55</mn></mrow></msup><msup><mi>w</mi><mn>0.8</mn></msup></math>
   <math display="block"><mi>w</mi><mo>=</mo><msub><mi>C</mi><mn>1</mn></msub><msub><mover><mi>S</mi><mo>‾</mo></mover><mi mathvariant="normal">p</mi></msub><mo>+</mo><msub><mi>C</mi><mn>2</mn></msub><mfrac><mrow><msub><mi>V</mi><mi mathvariant="normal">d</mi></msub><msub><mi>T</mi><mi mathvariant="normal">r</mi></msub></mrow><mrow><msub><mi>p</mi><mi mathvariant="normal">r</mi></msub><msub><mi>V</mi><mi mathvariant="normal">r</mi></msub></mrow></mfrac><mrow><mo stretchy="false">(</mo><mi>p</mi><mo>−</mo><msub><mi>p</mi><mi mathvariant="normal">mot</mi></msub><mo stretchy="false">)</mo></mrow></math>
 </div>
 
 <h3>弁とスロットル</h3>
-<p>弁とスロットルを通る流れは、圧縮性の絞りの流れとして求めます<a class="rf" href="#thy-r1">[1]</a>。下流の圧力が上流の約 0.53 倍より低いと、音速で詰まり（チョーク）、流量は下流によらなくなります。アイドリングのスロットルはこの状態です。</p>
+<p>弁とスロットルを通る流れは、圧縮性の絞りの流れとして求めます<Cite n={1} />。下流の圧力が上流の約 0.53 倍より低いと、音速で詰まり（チョーク）、流量は下流によらなくなります。アイドリングのスロットルはこの状態です。</p>
 <div class="eqs">
   <math display="block"><mover><mi>m</mi><mo>˙</mo></mover><mo>=</mo><mfrac><mrow><msub><mi>C</mi><mi mathvariant="normal">d</mi></msub><mi>A</mi><msub><mi>p</mi><mi mathvariant="normal">u</mi></msub></mrow><msqrt><mrow><mi>R</mi><msub><mi>T</mi><mi mathvariant="normal">u</mi></msub></mrow></msqrt></mfrac><mi>Φ</mi><mrow><mo>(</mo><mfrac><msub><mi>p</mi><mi mathvariant="normal">d</mi></msub><msub><mi>p</mi><mi mathvariant="normal">u</mi></msub></mfrac><mo>)</mo></mrow></math>
   <math display="block"><mi>Φ</mi><mo stretchy="false">(</mo><mi>r</mi><mo stretchy="false">)</mo><mo>=</mo><msqrt><mrow><mfrac><mrow><mn>2</mn><mi>γ</mi></mrow><mrow><mi>γ</mi><mo>−</mo><mn>1</mn></mrow></mfrac><mrow><mo stretchy="false">(</mo><msup><mi>r</mi><mrow><mn>2</mn><mo>/</mo><mi>γ</mi></mrow></msup><mo>−</mo><msup><mi>r</mi><mrow><mo stretchy="false">(</mo><mi>γ</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo><mo>/</mo><mi>γ</mi></mrow></msup><mo stretchy="false">)</mo></mrow></mrow></msqrt></math>
@@ -55,7 +58,7 @@
 <p>弁の通り道の面積はカーテン面積（傘の周 × リフト）とポートの喉の面積の小さいほうです。リフトの形は、開き始めと閉じ際が緩やかなカムのランプに近い形にしました（<math><mi>s</mi></math> は開いている間の位置 0〜1）。</p>
 
 <h3>管の中の圧力の波</h3>
-<p>吸気管・排気管・マフラーは、断面と温度が一定の区間を直列につなぎ、デジタル導波管で表します<a class="rf" href="#thy-r4">[4]</a>。区間の中を右へ進む波 <math><msup><mi>w</mi><mo>+</mo></msup></math> と左へ進む波 <math><msup><mi>w</mi><mo>−</mo></msup></math> を遅延線で運び、圧力と質量流量はその和と差で決まります。</p>
+<p>吸気管・排気管・マフラーは、断面と温度が一定の区間を直列につなぎ、デジタル導波管で表します<Cite n={4} />。区間の中を右へ進む波 <math><msup><mi>w</mi><mo>+</mo></msup></math> と左へ進む波 <math><msup><mi>w</mi><mo>−</mo></msup></math> を遅延線で運び、圧力と質量流量はその和と差で決まります。</p>
 <div class="eqs">
   <math display="block"><mi>p</mi><mo>=</mo><msub><mi>p</mi><mi mathvariant="normal">m</mi></msub><mo>+</mo><msup><mi>w</mi><mo>+</mo></msup><mo>+</mo><msup><mi>w</mi><mo>−</mo></msup></math>
   <math display="block"><mover><mi>m</mi><mo>˙</mo></mover><mo>=</mo><mfrac><mrow><msup><mi>w</mi><mo>+</mo></msup><mo>−</mo><msup><mi>w</mi><mo>−</mo></msup></mrow><msub><mi>z</mi><mi mathvariant="normal">c</mi></msub></mfrac><mo>,</mo><mspace width="1em"/><msub><mi>z</mi><mi mathvariant="normal">c</mi></msub><mo>=</mo><mfrac><mi>c</mi><mi>A</mi></mfrac></math>
@@ -63,11 +66,11 @@
 </div>
 <ul class="tl">
   <li>弁やスロットルとの境は、絞りの流れと管の波を同時に満たす管の端の圧力 <math><msub><mi>p</mi><mi mathvariant="normal">e</mi></msub></math> を Newton 法で解きます（3 つ目の式）</li>
-  <li>区間の境目では質量流量が続きます。断面が急に広がるところは Borda–Carnot の損失、急に狭まるところは縮流の損失を入れます<a class="rf" href="#thy-r5">[5]</a></li>
+  <li>区間の境目では質量流量が続きます。断面が急に広がるところは Borda–Carnot の損失、急に狭まるところは縮流の損失を入れます<Cite n={5} /></li>
   <li>触媒とパンチングの穴は、流量に比例する抵抗で表します</li>
-  <li>壁の粘性と熱の損失は周波数の平方根に比例するので、1 次の低域通過で入れます<a class="rf" href="#thy-r6">[6]</a></li>
+  <li>壁の粘性と熱の損失は周波数の平方根に比例するので、1 次の低域通過で入れます<Cite n={6} /></li>
   <li>音速は区間の温度から求めます。排気の温度はサイクルごとに排気弁から出たガスの平均温度から決めます</li>
-  <li>出口は大気へ開いた端で、反射の大きさは Levine と Schwinger の解に合う近似式<a class="rf" href="#thy-r7">[7]</a><a class="rf" href="#thy-r8">[8]</a>で決めます</li>
+  <li>出口は大気へ開いた端で、反射の大きさは Levine と Schwinger の解に合う近似式<Cite n={[7, 8]} />で決めます</li>
 </ul>
 <p>線形の波だけでは、アイドリングのように流量の小さいとき、マフラーの低い共鳴が鳴り続けます。流れの損失と穴の抵抗はこの共鳴を抑えて脈ごとに音が切れる形にするのに必要でした。</p>
 
@@ -78,7 +81,7 @@
   <math display="block"><mi>W</mi><mo>=</mo><mi>K</mi><mfrac><mrow><msub><mi>ρ</mi><mi mathvariant="normal">j</mi></msub><msup><mi>u</mi><mn>8</mn></msup><msup><mi>D</mi><mn>2</mn></msup></mrow><msup><mi>c</mi><mn>5</mn></msup></mfrac></math>
 </div>
 <ul class="tl">
-  <li>出口の噴流の乱れの音として、Lighthill の 8 乗則<a class="rf" href="#thy-r9">[9]</a>の大きさの雑音を加えます。脈動する高温の噴流なので、係数 <math><mi>K</mi></math> は定常の噴流の実測<a class="rf" href="#thy-r10">[10]</a>より小さくし、録音の高い音域に合わせました</li>
+  <li>出口の噴流の乱れの音として、Lighthill の 8 乗則<Cite n={9} />の大きさの雑音を加えます。脈動する高温の噴流なので、係数 <math><mi>K</mi></math> は定常の噴流の実測<Cite n={10} />より小さくし、録音の高い音域に合わせました</li>
   <li>排気弁のすき間の噴流の乱れも、管へ入る圧力の雑音として加えます</li>
   <li>エンジン本体の機械音は、弁の打音と燃焼の圧力の立ち上がりで、本体の固有振動を鳴らして作ります。打音の大きさはアイドリングの録音（トコトコという音）に合わせてから、乗っている位置で聞く印象に近づけて 4 dB 上げます。回転が上がったときは角速度の平方根で強めます（比例させると、高い回転で打音が続けて鳴り、雑音のように目立つため）</li>
   <li>吸気の音は、スロットルを通る流量をエアクリーナーの箱の共鳴に通して作ります</li>
@@ -139,15 +142,15 @@
 </ul>
 
 <h3>出典</h3>
-<ol class="refs">
-  <li id="thy-r1"><span class="rf-for">0 次元の模型、Wiebe 関数、絞りの流れ、Woschni の式の形</span><span class="rf-src">J. B. Heywood, <i>Internal Combustion Engine Fundamentals</i>, McGraw-Hill, 1988</span></li>
-  <li id="thy-r2"><span class="rf-for">比熱比の温度の式</span><span class="rf-src">M. F. J. Brunt, H. Rai and A. L. Emtage, “The calculation of heat release energy from engine cylinder pressure data,” SAE Technical Paper 981052, 1998</span></li>
-  <li id="thy-r3"><span class="rf-for">壁への熱伝達</span><span class="rf-src">G. Woschni, “A universally applicable equation for the instantaneous heat transfer coefficient in the internal combustion engine,” SAE Technical Paper 670931, 1967</span></li>
-  <li id="thy-r4"><span class="rf-for">デジタル導波管</span><span class="rf-src">J. O. Smith III, <i>Physical Audio Signal Processing</i>, W3K Publishing, 2010</span></li>
-  <li id="thy-r5"><span class="rf-for">急拡大・急縮小の損失</span><span class="rf-src">I. E. Idelchik, <i>Handbook of Hydraulic Resistance</i>, 3rd ed., Begell House, 1994</span></li>
-  <li id="thy-r6"><span class="rf-for">管壁の損失</span><span class="rf-src">D. H. Keefe, “Acoustical wave propagation in cylindrical ducts,” <i>J. Acoust. Soc. Am.</i>, vol. 75, no. 1, pp. 58–62, 1984</span></li>
-  <li id="thy-r7"><span class="rf-for">開口端の反射と端補正</span><span class="rf-src">H. Levine and J. Schwinger, “On the radiation of sound from an unflanged circular pipe,” <i>Phys. Rev.</i>, vol. 73, no. 4, pp. 383–406, 1948</span></li>
-  <li id="thy-r8"><span class="rf-for">反射の大きさの近似式</span><span class="rf-src">F. Silva, P. Guillemain, J. Kergomard, B. Mallaroni and A. N. Norris, “Approximation formulae for the acoustic radiation impedance of a cylindrical pipe,” <i>J. Sound Vib.</i>, vol. 322, no. 1–2, pp. 255–263, 2009</span></li>
-  <li id="thy-r9"><span class="rf-for">噴流の音の 8 乗則</span><span class="rf-src">M. J. Lighthill, “On sound generated aerodynamically. I. General theory,” <i>Proc. R. Soc. Lond. A</i>, vol. 211, pp. 564–587, 1952</span></li>
-  <li id="thy-r10"><span class="rf-for">亜音速の噴流の係数の実測</span><span class="rf-src">U. H. von Glahn, “Correlation of total sound power and peak sideline OASPL from jet exhausts,” NASA TM X-68059, 1972</span></li>
-</ol>
+<Refs>
+  <Ref for="0 次元の模型、Wiebe 関数、絞りの流れ、Woschni の式の形">J. B. Heywood, <i>Internal Combustion Engine Fundamentals</i>, McGraw-Hill, 1988</Ref>
+  <Ref for="比熱比の温度の式">M. F. J. Brunt, H. Rai and A. L. Emtage, “The calculation of heat release energy from engine cylinder pressure data,” SAE Technical Paper 981052, 1998</Ref>
+  <Ref for="壁への熱伝達">G. Woschni, “A universally applicable equation for the instantaneous heat transfer coefficient in the internal combustion engine,” SAE Technical Paper 670931, 1967</Ref>
+  <Ref for="デジタル導波管">J. O. Smith III, <i>Physical Audio Signal Processing</i>, W3K Publishing, 2010</Ref>
+  <Ref for="急拡大・急縮小の損失">I. E. Idelchik, <i>Handbook of Hydraulic Resistance</i>, 3rd ed., Begell House, 1994</Ref>
+  <Ref for="管壁の損失">D. H. Keefe, “Acoustical wave propagation in cylindrical ducts,” <i>J. Acoust. Soc. Am.</i>, vol. 75, no. 1, pp. 58–62, 1984</Ref>
+  <Ref for="開口端の反射と端補正">H. Levine and J. Schwinger, “On the radiation of sound from an unflanged circular pipe,” <i>Phys. Rev.</i>, vol. 73, no. 4, pp. 383–406, 1948</Ref>
+  <Ref for="反射の大きさの近似式">F. Silva, P. Guillemain, J. Kergomard, B. Mallaroni and A. N. Norris, “Approximation formulae for the acoustic radiation impedance of a cylindrical pipe,” <i>J. Sound Vib.</i>, vol. 322, no. 1–2, pp. 255–263, 2009</Ref>
+  <Ref for="噴流の音の 8 乗則">M. J. Lighthill, “On sound generated aerodynamically. I. General theory,” <i>Proc. R. Soc. Lond. A</i>, vol. 211, pp. 564–587, 1952</Ref>
+  <Ref for="亜音速の噴流の係数の実測">U. H. von Glahn, “Correlation of total sound power and peak sideline OASPL from jet exhausts,” NASA TM X-68059, 1972</Ref>
+</Refs>

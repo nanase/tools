@@ -1,7 +1,9 @@
 ---
+import Cite from '@components/Cite.astro';
+import Ref from '@components/Ref.astro';
+import Refs from '@components/Refs.astro';
+
 // 動作原理と式
-/* 本文の出典番号 */
-const rf = (...ns: number[]) => ns.map((n) => `<a class="rf" href="#thy-r${n}">[${n}]</a>`).join('');
 /* MathML の部品 */
 const sp = '<mspace width="0.17em"/>';
 const par = (x: string) => `<mrow><mo>(</mo>${x}<mo>)</mo></mrow>`;
@@ -17,7 +19,7 @@ const sq = (x: string) => `<msup>${x}<mn>2</mn></msup>`;
 </ol>
 
 <h3>惑星の位置</h3>
-<p>惑星と地球の日心位置は VSOP87D の級数で求めます<Fragment set:html={rf(2)} />。木星・土星・地球は木星・土星のページと同じ表です。ほかの 5 惑星は振幅 × 0.1<sup><i>p</i></sup> が 3 × 10<sup>−7</sup> 以上の項だけを残しました（<i>p</i> は時間のべき）。</p>
+<p>惑星と地球の日心位置は VSOP87D の級数で求めます<Cite n={2} />。木星・土星・地球は木星・土星のページと同じ表です。ほかの 5 惑星は振幅 × 0.1<sup><i>p</i></sup> が 3 × 10<sup>−7</sup> 以上の項だけを残しました（<i>p</i> は時間のべき）。</p>
 <div class="tt-w"><table class="tt">
   <thead><tr><th>惑星</th><th>残した項</th><th>地心の向きの差の最大</th></tr></thead>
   <tbody>
@@ -28,14 +30,14 @@ const sq = (x: string) => `<msup>${x}<mn>2</mn></msup>`;
     <tr><td>海王星</td><td>273 / 1929</td><td>0.3″</td></tr>
   </tbody>
 </table></div>
-<p>差は全項と比べた 1900〜2100 年の値です。手順は Meeus 33 章のとおりで<Fragment set:html={rf(1)} />、光行時間だけ前の惑星と今の地球の差をとり、FK5 への補正・年周光行差・章動を入れます。</p>
+<p>差は全項と比べた 1900〜2100 年の値です。手順は Meeus 33 章のとおりで<Cite n={1} />、光行時間だけ前の惑星と今の地球の差をとり、FK5 への補正・年周光行差・章動を入れます。</p>
 
 <h3>見かけの大きさ</h3>
 <p>赤道半径 <math><mi>a</mi></math> の惑星を距離 <math><mi>Δ</mi></math> から見た視直径です。</p>
 <div class="eqs">
   <math display="block" set:html={`<mi>θ</mi><mo>=</mo><mn>2</mn>${sp}<mi>asin</mi>${par(frac('<mi>a</mi>', '<mi>Δ</mi>'))}`} />
 </div>
-<p>赤道半径は IAU WGCCRE 2015 の値です<Fragment set:html={rf(3)} />。土星の値は本体だけで、環の外縁は赤道半径の 2.27 倍です。7 惑星の姿は同じ倍率で描くので、画面の上での直径は <math><mi>θ</mi></math> に比例します。</p>
+<p>赤道半径は IAU WGCCRE 2015 の値です<Cite n={3} />。土星の値は本体だけで、環の外縁は赤道半径の 2.27 倍です。7 惑星の姿は同じ倍率で描くので、画面の上での直径は <math><mi>θ</mi></math> に比例します。</p>
 <p>地球の内側を回る水星と金星は、地球と同じ側に来たとき（内合）に最も大きくなります。外側の惑星は、太陽と反対側に来たとき（衝）の前後で最も大きくなります。</p>
 <ul class="tl">
   <li>金星: 10″ から 63″ まで 6 倍ほど変わる</li>
@@ -63,14 +65,14 @@ const sq = (x: string) => `<msup>${x}<mn>2</mn></msup>`;
 </ul>
 
 <h3>描画</h3>
-<p>木星・土星のページと同じ描画を使います。画素ごとに視線と惑星の楕円体の交点を求め、模様の地図を貼り、Minnaert の式で周縁減光を付けます<Fragment set:html={rf(4)} />。</p>
+<p>木星・土星のページと同じ描画を使います。画素ごとに視線と惑星の楕円体の交点を求め、模様の地図を貼り、Minnaert の式で周縁減光を付けます<Cite n={4} />。</p>
 <div class="eqs">
   <math display="block" set:html={`<mi>I</mi><mo>=</mo><mi>A</mi>${sp}<msubsup><mi>μ</mi><mn>0</mn><mi>k</mi></msubsup>${sp}<msup><mi>μ</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msup>`} />
 </div>
 <p><math><mi>A</mi></math> は地図の色、<math><msub><mi>μ</mi><mn>0</mn></msub></math>・<math><mi>μ</mi></math> は面の法線と太陽・地球の向きの余弦です。</p>
 <ul class="tl">
-  <li>火星: Viking の色付きモザイク<Fragment set:html={rf(5)} /></li>
-  <li>木星・土星: Hubble の OPAL の全球の地図<Fragment set:html={rf(6)} />。木星の模様は大赤斑の経度に合わせて回す</li>
+  <li>火星: Viking の色付きモザイク<Cite n={5} /></li>
+  <li>木星・土星: Hubble の OPAL の全球の地図<Cite n={6} />。木星の模様は大赤斑の経度に合わせて回す</li>
   <li>土星の環: 土星のページと同じ透け具合と色の表</li>
   <li>水星・金星・天王星・海王星: 1 色。地球から望遠鏡で見ても模様はほとんど見えない</li>
 </ul>
@@ -90,11 +92,11 @@ const sq = (x: string) => `<msup>${x}<mn>2</mn></msup>`;
 </ul>
 
 <h3>出典</h3>
-<ol class="refs">
-  <li id="thy-r1"><span class="rf-for">惑星の見かけの位置（33 章）、FK5 への補正（32 章）、章動・歳差</span><span class="rf-src">J. Meeus, <i>Astronomical Algorithms</i>, 2nd ed., Willmann-Bell, 1998</span></li>
-  <li id="thy-r2"><span class="rf-for">惑星と地球の位置の級数 VSOP87D</span><span class="rf-src">P. Bretagnon and G. Francou, “Planetary theories in rectangular and spherical variables. VSOP 87 solutions,” <i>Astron. Astrophys.</i>, vol. 202, pp. 309–315, 1988; IMCCE, <a href="https://ftp.imcce.fr/pub/ephem/planets/vsop87/" target="_blank" rel="noopener">VSOP87</a></span></li>
-  <li id="thy-r3"><span class="rf-for">惑星の形・自転軸・本初子午線</span><span class="rf-src">B. A. Archinal et al., “Report of the IAU Working Group on Cartographic Coordinates and Rotational Elements: 2015,” <i>Celest. Mech. Dyn. Astr.</i>, vol. 130, 22, 2018</span></li>
-  <li id="thy-r4"><span class="rf-for">周縁減光の式</span><span class="rf-src">M. Minnaert, “The reciprocity principle in lunar photometry,” <i>Astrophys. J.</i>, vol. 93, pp. 403–410, 1941</span></li>
-  <li id="thy-r5"><span class="rf-for">火星の地図（パブリックドメイン）</span><span class="rf-src">NASA/JPL/USGS, “<a href="https://astrogeology.usgs.gov/search/details/Mars/Viking/MDIM21/Mars_Viking_MDIM21_ClrMosaic_global_232m/cub" target="_blank" rel="noopener">Mars Viking MDIM 2.1 Colorized Global Mosaic</a>”; Wikimedia Commons, “<a href="https://commons.wikimedia.org/wiki/File:Mars_Viking_MDIM21_ClrMosaic_1km.jpg" target="_blank" rel="noopener">Mars Viking MDIM21 ClrMosaic 1km.jpg</a>”</span></li>
-  <li id="thy-r6"><span class="rf-for">木星・土星の全球の地図（CC BY 4.0）</span><span class="rf-src">A. A. Simon, M. H. Wong and G. S. Orton, “First results from the Hubble OPAL program: Jupiter in 2015,” <i>Astrophys. J.</i>, vol. 812, 55, 2015; MAST, <a href="https://doi.org/10.17909/T9G593" target="_blank" rel="noopener">OPAL, DOI 10.17909/T9G593</a></span></li>
-</ol>
+<Refs>
+  <Ref for="惑星の見かけの位置（33 章）、FK5 への補正（32 章）、章動・歳差">J. Meeus, <i>Astronomical Algorithms</i>, 2nd ed., Willmann-Bell, 1998</Ref>
+  <Ref for="惑星と地球の位置の級数 VSOP87D">P. Bretagnon and G. Francou, “Planetary theories in rectangular and spherical variables. VSOP 87 solutions,” <i>Astron. Astrophys.</i>, vol. 202, pp. 309–315, 1988; IMCCE, <a href="https://ftp.imcce.fr/pub/ephem/planets/vsop87/" target="_blank" rel="noopener">VSOP87</a></Ref>
+  <Ref for="惑星の形・自転軸・本初子午線">B. A. Archinal et al., “Report of the IAU Working Group on Cartographic Coordinates and Rotational Elements: 2015,” <i>Celest. Mech. Dyn. Astr.</i>, vol. 130, 22, 2018</Ref>
+  <Ref for="周縁減光の式">M. Minnaert, “The reciprocity principle in lunar photometry,” <i>Astrophys. J.</i>, vol. 93, pp. 403–410, 1941</Ref>
+  <Ref for="火星の地図（パブリックドメイン）">NASA/JPL/USGS, “<a href="https://astrogeology.usgs.gov/search/details/Mars/Viking/MDIM21/Mars_Viking_MDIM21_ClrMosaic_global_232m/cub" target="_blank" rel="noopener">Mars Viking MDIM 2.1 Colorized Global Mosaic</a>”; Wikimedia Commons, “<a href="https://commons.wikimedia.org/wiki/File:Mars_Viking_MDIM21_ClrMosaic_1km.jpg" target="_blank" rel="noopener">Mars Viking MDIM21 ClrMosaic 1km.jpg</a>”</Ref>
+  <Ref for="木星・土星の全球の地図（CC BY 4.0）">A. A. Simon, M. H. Wong and G. S. Orton, “First results from the Hubble OPAL program: Jupiter in 2015,” <i>Astrophys. J.</i>, vol. 812, 55, 2015; MAST, <a href="https://doi.org/10.17909/T9G593" target="_blank" rel="noopener">OPAL, DOI 10.17909/T9G593</a></Ref>
+</Refs>

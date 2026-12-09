@@ -1,4 +1,5 @@
 /** 動作原理と式の固定部分（ビルド時だけ使い、ブラウザへは送らない） */
+import { cite } from '@lib/page/cite';
 import type { FilterType } from './filter';
 import {
   AA,
@@ -34,8 +35,6 @@ import {
 } from './math';
 
 /* ---------- 動作原理（節ごとの本文。見出しと式の箱は Theory.astro） ---------- */
-/** 本文の出典番号 */
-const rf = (n: number) => `<a class="rf" href="#thy-r${n}">[${n}]</a>`;
 
 /** 双2次フィルタとは */
 export const THY_WHAT =
@@ -44,7 +43,7 @@ export const THY_WHAT =
 
 /** 係数の求め方 */
 export const THY_COEF =
-  `<p>係数は Audio EQ Cookbook の式${rf(1)}で、フィルタの種類${rf(2)}ごとに次の 4 つの値から求めます。</p>` +
+  `<p>係数は Audio EQ Cookbook の式${cite(1)}で、フィルタの種類${cite(2)}ごとに次の 4 つの値から求めます。</p>` +
   '<dl class="syms">' +
   `<dt>${inl(fcS)}</dt><dd>カットオフ周波数</dd>` +
   `<dt>${inl(mi('Q'))}</dt><dd>Q 値</dd>` +

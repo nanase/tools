@@ -1,6 +1,8 @@
 ---
+import Cite from '@components/Cite.astro';
+import Refs from '@components/Refs.astro';
+
 // 動作原理と式
-const rf = (i: number) => `<a class="rf" href="#thy-r${i}">[${i}]</a>`;
 const mi = (s: string) => `<mi>${s}</mi>`;
 /** 上線（否定）。同梱の数式の書体では上線の文字が伸びないので、行の上に罫線を引く（style.css の .sm-ov） */
 const ov = (inner: string) => `<mrow class="sm-ov">${inner}</mrow>`;
@@ -38,7 +40,7 @@ const REFS: readonly Ref[] = [
 ];
 ---
 <h3>状態と遷移</h3>
-<p>ステートマシン（有限状態機械）は、決まった数の状態のどれか 1 つにいて、入力を受けると決まった次の状態へ移る機械です<Fragment set:html={rf(3)} />。状態遷移図では状態を円、遷移を矢印で描き、矢印に移るきっかけを書きます。</p>
+<p>ステートマシン（有限状態機械）は、決まった数の状態のどれか 1 つにいて、入力を受けると決まった次の状態へ移る機械です<Cite n={3} />。状態遷移図では状態を円、遷移を矢印で描き、矢印に移るきっかけを書きます。</p>
 <ul class="tl">
   <li>状態の集合 <math><mi>S</mi></math>、入力の集合 <math><mi>Σ</mi></math>、初めの状態 <math set:html={sub(mi('s'), '0')} /> を決める</li>
   <li>遷移は今の状態と入力から次の状態を決める関数 <math><mi>δ</mi><mo>:</mo><mi>S</mi><mo>×</mo><mi>Σ</mi><mo>→</mo><mi>S</mi></math></li>
@@ -50,10 +52,10 @@ const REFS: readonly Ref[] = [
   <math display="block"><mi>λ</mi><mo>:</mo><mi>S</mi><mo>→</mo><mi>Λ</mi></math>
   <math display="block"><mi>λ</mi><mo>:</mo><mi>S</mi><mo>×</mo><mi>Σ</mi><mo>→</mo><mi>Λ</mi></math>
 </div>
-<p>出力 <math><mi>λ</mi></math> が状態だけで決まるものをムーア型<Fragment set:html={rf(2)} />、状態と入力で決まるものをミーリ型<Fragment set:html={rf(1)} />と呼びます。信号機の灯火は今の状態だけで決まるのでムーア型です。自動販売機の缶とおつりは「100 円の状態で 100 円を入れた」ときにだけ出るので、ミーリ型として書くこともできます。</p>
+<p>出力 <math><mi>λ</mi></math> が状態だけで決まるものをムーア型<Cite n={2} />、状態と入力で決まるものをミーリ型<Cite n={1} />と呼びます。信号機の灯火は今の状態だけで決まるのでムーア型です。自動販売機の缶とおつりは「100 円の状態で 100 円を入れた」ときにだけ出るので、ミーリ型として書くこともできます。</p>
 
 <h3>時間で移る遷移</h3>
-<p>「2.5 秒」のような矢印は、状態に入ったときにタイマを動かし、時間になったことを入力として受け取る遷移です。タイマはクロックを数えるカウンタで作ります<Fragment set:html={rf(3)} />。</p>
+<p>「2.5 秒」のような矢印は、状態に入ったときにタイマを動かし、時間になったことを入力として受け取る遷移です。タイマはクロックを数えるカウンタで作ります<Cite n={3} />。</p>
 
 <h3>状態遷移表</h3>
 <p>状態遷移図と同じことを表にしたものです。ストップウォッチの場合は次のようになります。</p>
@@ -65,7 +67,7 @@ const REFS: readonly Ref[] = [
 </table></div>
 
 <h3>回路にする</h3>
-<p>状態に 2 進数の番号を割り当て、番号の各桁を D フリップフロップに覚えさせます。状態が <math><mi>n</mi></math> 個なら、フリップフロップは <math><mo stretchy="false">⌈</mo><msub><mi>log</mi><mn>2</mn></msub><mi>n</mi><mo stretchy="false">⌉</mo></math> 個で足ります。今の番号と入力から次の番号を求めるのは組み合わせ回路で、クロックが来るたびにフリップフロップが次の番号を取り込みます<Fragment set:html={rf(3)} />。</p>
+<p>状態に 2 進数の番号を割り当て、番号の各桁を D フリップフロップに覚えさせます。状態が <math><mi>n</mi></math> 個なら、フリップフロップは <math><mo stretchy="false">⌈</mo><msub><mi>log</mi><mn>2</mn></msub><mi>n</mi><mo stretchy="false">⌉</mo></math> 個で足ります。今の番号と入力から次の番号を求めるのは組み合わせ回路で、クロックが来るたびにフリップフロップが次の番号を取り込みます<Cite n={3} />。</p>
 <p>ストップウォッチの 3 つの状態を ゼロ = 00、計測 = 01、停止 = 10 とし、スタート・ストップを <math><mi>S</mi></math>、リセットを <math><mi>R</mi></math>（押した 1 クロックだけ 1）とすると、次の番号の各桁は次の式になります。11 は使わない番号として簡単にしています。</p>
 <div class="eqs">
   <math display="block" set:html={`${nx('0')}${eq}${Q0}<mo>⊕</mo>${S}`} />
@@ -74,14 +76,7 @@ const REFS: readonly Ref[] = [
 <p>ゲートの式の簡単にし方はカルノー図のページ、フリップフロップの動きは論理ゲートのページで確かめられます。</p>
 
 <h3>出典</h3>
-<ol class="refs">
-  {REFS.map((r, i) => (
-    <li id={`thy-r${i + 1}`}>
-      <span class="rf-for">{r.for}</span>
-      <span class="rf-src">{r.src}</span>
-    </li>
-  ))}
-</ol>
+<Refs items={REFS} />
 
 <h3>このツールで決めたこと</h3>
 <ul class="tl">

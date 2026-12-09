@@ -1,4 +1,5 @@
 /** 動作原理と式の固定部分（ビルド時だけ使い、ブラウザへは送らない） */
+import { cite } from '@lib/page/cite';
 import {
   blk,
   EQ,
@@ -38,9 +39,6 @@ const om = mi('Ω'),
   inv1 = (x: string) => frac(one, x),
   geq = mo('&#x2265;');
 
-/** 本文の出典番号 */
-const rf = (i: number) => `<a class="rf" href="#thy-r${i}">[${i}]</a>`;
-
 /* ---------- 設計の流れ ---------- */
 export const THY_FLOW =
   '<p>古典的な IIR フィルタは振幅の形が分かっているアナログフィルタから作ります。この元になるフィルタを原型といいます。</p>' +
@@ -56,10 +54,10 @@ export const THY_PROTO =
   `<p>原型は基準の端を ${inl(row(om, EQ, mn(1)))} rad/s に置いた LPF で、近似ごとに振幅の 2 乗を次の形にします。</p>` +
   '<dl class="syms">' +
   `<dt>${inl(sub(mi('T'), N))}</dt><dd>チェビシェフ多項式</dd>` +
-  `<dt>${inl(sub(mi('R'), N))}</dt><dd>ヤコビの楕円関数で表すチェビシェフ有理関数${rf(1)}</dd>` +
+  `<dt>${inl(sub(mi('R'), N))}</dt><dd>ヤコビの楕円関数で表すチェビシェフ有理関数${cite(1)}</dd>` +
   `<dt>${inl(sub(mi('θ'), N))}</dt><dd>逆 Bessel 多項式</dd>` +
   '</dl>' +
-  `<p>ベッセルフィルタだけは振幅でなく群遅延を平坦にしたものです${rf(2)}。群遅延は位相の傾きです。直流の近くで遅延がそろい、波形が崩れにくくなります。</p>`;
+  `<p>ベッセルフィルタだけは振幅でなく群遅延を平坦にしたものです${cite(2)}。群遅延は位相の傾きです。直流の近くで遅延がそろい、波形が崩れにくくなります。</p>`;
 
 export const EQ_PROTO = [
   blk(row(abs2(HjO), EQ, inv1(row(one, PL, sup(mi('ε'), two), sup(om, row(two, N)))))),
@@ -107,10 +105,10 @@ const kk = mi('k'),
 
 export const THY_ORDER =
   `<p>仕様から設計するときは、選択度 ${inl(Os)} と ${inl(row(es, SLASH, ep))} から最小の次数を求めます。選択度 ${inl(Os)} は阻止域端を原型の周波数にしたものです。</p>` +
-  `<p>楕円フィルタの次数は第 1 種完全楕円積分 ${inl(K(kk))} の比で表されます${rf(1)}。</p>` +
+  `<p>楕円フィルタの次数は第 1 種完全楕円積分 ${inl(K(kk))} の比で表されます${cite(1)}。</p>` +
   '<p>次数を整数に切り上げたら、選択度を求め直します。通過域と阻止域の減衰はそのままにして、遷移域が仕様より狭くなるようにします。' +
   `それには、次数の式を ${inl(kk)} について解きます。</p>` +
-  `<p>楕円関数と完全楕円積分は、降下 Landen 変換の母数の列 ${inl(row(sub(kk, mi('n')), EQ, sup(par(row(sub(kk, row(mi('n'), MI, one)), SLASH, par(row(one, PL, `<msubsup>${kk}${row(mi('n'), MI, one)}<mo>′</mo></msubsup>`)))), two)))} で求めます${rf(1)}。</p>`;
+  `<p>楕円関数と完全楕円積分は、降下 Landen 変換の母数の列 ${inl(row(sub(kk, mi('n')), EQ, sup(par(row(sub(kk, row(mi('n'), MI, one)), SLASH, par(row(one, PL, `<msubsup>${kk}${row(mi('n'), MI, one)}<mo>′</mo></msubsup>`)))), two)))} で求めます${cite(1)}。</p>`;
 
 export const EQ_ORDER = [
   blk(row(N, geq, frac(fn('log', par(row(es, SLASH, ep))), fn('log', Os)))),
@@ -152,7 +150,7 @@ export const EQ_ORDER = [
 const s = mi('s'),
   arrow = mo('&#x2192;');
 export const THY_XFORM =
-  `<p>原型を周波数変換で目的の応答にし、双一次変換でデジタルフィルタにします${rf(3)}${rf(4)}。</p>` +
+  `<p>原型を周波数変換で目的の応答にし、双一次変換でデジタルフィルタにします${cite(3)}${cite(4)}。</p>` +
   `<p>双一次変換は周波数軸を ${inl('<mi>tan</mi>')} で縮めて ${inl(row(fsS, SLASH, two))} に収めます。そこで、端の周波数をあらかじめ逆向きに伸ばしておきます。これをプリワーピングといいます。</p>` +
   '<p>こうすると端の周波数と減衰は仕様どおりになりますが、その間の形は縮みに合わせて歪みます。ベッセルフィルタの平坦な群遅延はこの歪みで崩れます。</p>';
 
@@ -209,7 +207,7 @@ const T = mi('T'),
   pk = sub(mi('p'), mi('k')),
   rk = sub(mi('r'), mi('k'));
 export const THY_IMP =
-  `<p>インパルス不変法はアナログのインパルス応答を標本化して ${inl(row(sq('h'), EQ, T, sub(mi('h'), mi('a')), par(row(mi('n'), T))))} とします${rf(3)}。${inl(row(T, EQ, one, SLASH, fsS))} です。</p>` +
+  `<p>インパルス不変法はアナログのインパルス応答を標本化して ${inl(row(sq('h'), EQ, T, sub(mi('h'), mi('a')), par(row(mi('n'), T))))} とします${cite(3)}。${inl(row(T, EQ, one, SLASH, fsS))} です。</p>` +
   `<p>周波数軸は縮みませんが、${inl(row(fsS, SLASH, two))} を越える成分が折り返します。そのため、高域で減衰しない HPF と BSF には使えません。</p>`;
 
 export const EQ_IMP = blk(
@@ -233,7 +231,7 @@ export const EQ_IMP = blk(
 const bi = (j: number) => sub(mi('b'), row(mn(j), mi('i'))),
   ai = (j: number) => sub(mi('a'), row(mn(j), mi('i')));
 export const THY_SOS =
-  `<p>実装では極と零点を 2 つずつ組んだ双2次の縦続（SOS）にします${rf(4)}${rf(5)}。</p>` +
+  `<p>実装では極と零点を 2 つずつ組んだ双2次の縦続（SOS）にします${cite(4)}${cite(5)}。</p>` +
   '<ul class="tl">' +
   '<li><b>組み方:</b> 単位円に最も近い極から順に、それに最も近い零点と組む</li>' +
   '<li><b>段のゲイン:</b> 各段の出力の振幅の最大が 1 になるように配る（固定小数点でも途中であふれにくい）</li>' +

@@ -169,6 +169,9 @@ bun run layout-shift --width 360 pcm # 幅を 1 つにする（既定は 360 と
 
 - ツールのテストは `test/<ツール>.test.ts` に置く
 - `src/lib/` のテストは `test/lib/`、`scripts/` のテストは `test/scripts/` に置く
+- ページを描いて確かめるテストは `test/pages/` に置く
+  - Astro の container API で `.astro` を描くので、[vitest.pages.config.ts](vitest.pages.config.ts) の Astro の設定で動く
+  - ほかのテストは [vitest.config.ts](vitest.config.ts) の `unit` で動く
 - 複数のテストで使う補助は `test/helpers/` に置く
   - `audio.ts`: 標本化周波数 `FS`、実効値 `rms`・`rmsSec`、`db`・`dbPower`、`cents`、`sine`
   - `matchers.ts`: 配列の近さを比べる `toBeCloseToArray(expected, tol)`。全テストで使える
@@ -186,6 +189,7 @@ bun run coverage
 - 画面に出るのは全体の割合
 - 1 ファイルずつの割合は `coverage/index.html` を開いて見る。`coverage/coverage-summary.json` にも出る
 - `.astro` の中のスクリプトは数えない
+- ページを描くテスト（`test/pages/`）は流さない。ページを描くだけで通る行を数えないため
 
 ## 出力 HTML の比較
 

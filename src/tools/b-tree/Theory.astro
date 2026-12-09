@@ -1,4 +1,6 @@
 ---
+import Cite from '@components/Cite.astro';
+import Refs from '@components/Refs.astro';
 // 動作原理と式
 import { bigO } from '@lib/ui/big-o';
 import { ENTRY, FILL } from './analysis';
@@ -47,50 +49,49 @@ const REFS: readonly Ref[] = [
     src: 'G. Graefe, Modern B-Tree Techniques, Foundations and Trends in Databases, Vol. 3, No. 4, pp. 203–402, 2011',
   },
 ];
-const Rf = (i: number) => `<a class="rf" href="#thy-r${i}">[${i}]</a>`;
 const LOGM = '<math><msub><mi>log</mi><mi>m</mi></msub><mspace width="0.2em"/><mi>n</mi></math>';
 const FAN = `<div class="eqs"><math display="block"><mrow><mi>m</mi><mo>=</mo><mo>⌊</mo><mfrac><mtext>ページの大きさ</mtext><mn>${ENTRY}</mn></mfrac><mo>⌋</mo><mspace width="1.2em"/><mi>h</mi><mo>=</mo><mo>⌈</mo><msub><mi>log</mi><mrow><mn>${FILL}</mn><mi>m</mi></mrow></msub><mi>n</mi><mo>⌉</mo></mrow></math></div>`;
 ---
 <h3>ノードの条件</h3>
-<p>次数 <math><mi>m</mi></math> の B木は 1 つのノードに最大 <math><mi>m</mi><mo>−</mo><mn>1</mn></math> 個のキーと <math><mi>m</mi></math> 本の枝を持ちます。根以外のノードは枠の半分以上を埋め、全部の葉を同じ段に置きます <Fragment set:html={Rf(1)} />。ノードの中のキーは昇順で、枝はキーの間から下の段へ伸びます。</p>
+<p>次数 <math><mi>m</mi></math> の B木は 1 つのノードに最大 <math><mi>m</mi><mo>−</mo><mn>1</mn></math> 個のキーと <math><mi>m</mi></math> 本の枝を持ちます。根以外のノードは枠の半分以上を埋め、全部の葉を同じ段に置きます <Cite n={1} />。ノードの中のキーは昇順で、枝はキーの間から下の段へ伸びます。</p>
 <div class="eqs"><math display="block"><mrow><mo stretchy="false">⌈</mo><mi>m</mi><mo>/</mo><mn>2</mn><mo stretchy="false">⌉</mo><mo>−</mo><mn>1</mn><mo>≤</mo><mtext>キーの数</mtext><mo>≤</mo><mi>m</mi><mo>−</mo><mn>1</mn></mrow></math></div>
 
 <h3>段数</h3>
-<p>1 段下りるごとに、探す範囲は枝の数だけ狭まります。段数は <Fragment set:html={LOGM} /> に比例するので、枝が多いほど木は浅くなります <Fragment set:html={Rf(4)} />。ディスクではノード 1 つを 1 ページに入れるので、読み込みの回数は段数と同じです。</p>
+<p>1 段下りるごとに、探す範囲は枝の数だけ狭まります。段数は <Fragment set:html={LOGM} /> に比例するので、枝が多いほど木は浅くなります <Cite n={4} />。ディスクではノード 1 つを 1 ページに入れるので、読み込みの回数は段数と同じです。</p>
 <div class="eqs"><math display="block"><mrow><mi>h</mi><mo>≤</mo><msub><mi>log</mi><mrow><mo stretchy="false">⌈</mo><mi>m</mi><mo>/</mo><mn>2</mn><mo stretchy="false">⌉</mo></mrow></msub><mfrac><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow><mn>2</mn></mfrac><mo>+</mo><mn>1</mn></mrow></math></div>
 <p>記号: <math><mi>h</mi></math> は段数、<math><mi>n</mi></math> はキーの数です。</p>
 
 <h3>ページの大きさと次数</h3>
-<p>次数はページに入るキーとポインタの組の数で決まります。「データベースの段数」の枠は組の大きさを {ENTRY} バイトとし、枠の {Math.round(FILL * 100)} % が埋まるとして求めています。ランダムな順に追加すると、次数の大きい B木の充填率は <math><mi>ln</mi><mspace width="0.2em"/><mn>2</mn><mo>≈</mo><mn>0.69</mn></math> に近づきます <Fragment set:html={Rf(6)} />。</p>
+<p>次数はページに入るキーとポインタの組の数で決まります。「データベースの段数」の枠は組の大きさを {ENTRY} バイトとし、枠の {Math.round(FILL * 100)} % が埋まるとして求めています。ランダムな順に追加すると、次数の大きい B木の充填率は <math><mi>ln</mi><mspace width="0.2em"/><mn>2</mn><mo>≈</mo><mn>0.69</mn></math> に近づきます <Cite n={6} />。</p>
 <Fragment set:html={FAN} />
 
 <h3>追加と分割</h3>
-<p>根から葉へ下り、葉にキーを入れます。枠を超えたら中央のキーを親へ上げ、ノードを 2 つに分けます。親があふれたら同じことを繰り返し、根が分かれたときだけ段数が 1 増えます。木は根の側へ伸びるので、全部の葉は同じ段のままです <Fragment set:html={Rf(1)} />。</p>
+<p>根から葉へ下り、葉にキーを入れます。枠を超えたら中央のキーを親へ上げ、ノードを 2 つに分けます。親があふれたら同じことを繰り返し、根が分かれたときだけ段数が 1 増えます。木は根の側へ伸びるので、全部の葉は同じ段のままです <Cite n={1} />。</p>
 
 <h3>削除と併合</h3>
-<p>途中のノードのキーは左の部分木の最大と入れ替え、葉から消します。キーが下限を割ったら、隣に余裕があれば親を通して 1 個借ります。余裕がなければ親のキーを下ろして 2 つを 1 つへ併合します <Fragment set:html={Rf(4)} />。根のキーがなくなると段数が 1 減ります。</p>
+<p>途中のノードのキーは左の部分木の最大と入れ替え、葉から消します。キーが下限を割ったら、隣に余裕があれば親を通して 1 個借ります。余裕がなければ親のキーを下ろして 2 つを 1 つへ併合します <Cite n={4} />。根のキーがなくなると段数が 1 減ります。</p>
 
 <h3>種類ごとの違い</h3>
 <ul class="tl">
-  <li>2-3 木・2-3-4 木: 次数 3・4 の B木。2-3-4 木は赤黒木と同じ形を表せる <Fragment set:html={Rf(5)} /></li>
-  <li>B+木: 値を葉だけに置き、途中のノードは道案内のキーの複製だけを持つ。葉を横につなぐので、範囲を親へ戻らずに読める <Fragment set:html={Rf(2)} /></li>
-  <li>B*木: あふれたらまず隣へ分け、隣も満杯なら 2 つを 3 つへ分ける。根以外のノードの枠を 2/3 以上埋める <Fragment set:html={Rf(3)} /></li>
-  <li>トップダウン分割: 下りる途中で満杯のノードを先に分ける。親に空きが残るので、葉から親へ戻らない <Fragment set:html={Rf(4)} /></li>
-  <li>コピーオンライト: ページを書き換えず別のページへ書く。親のポインタも変わるので根まで書き直し、古い版を読み続けられる <Fragment set:html={Rf(8)} /></li>
-  <li>Bε木: 途中のノードにバッファを置き、追加と削除の印をためてまとめて下へ流す。1 回の書き込みで多くのキーが動く <Fragment set:html={Rf(9)} /></li>
+  <li>2-3 木・2-3-4 木: 次数 3・4 の B木。2-3-4 木は赤黒木と同じ形を表せる <Cite n={5} /></li>
+  <li>B+木: 値を葉だけに置き、途中のノードは道案内のキーの複製だけを持つ。葉を横につなぐので、範囲を親へ戻らずに読める <Cite n={2} /></li>
+  <li>B*木: あふれたらまず隣へ分け、隣も満杯なら 2 つを 3 つへ分ける。根以外のノードの枠を 2/3 以上埋める <Cite n={3} /></li>
+  <li>トップダウン分割: 下りる途中で満杯のノードを先に分ける。親に空きが残るので、葉から親へ戻らない <Cite n={4} /></li>
+  <li>コピーオンライト: ページを書き換えず別のページへ書く。親のポインタも変わるので根まで書き直し、古い版を読み続けられる <Cite n={8} /></li>
+  <li>Bε木: 途中のノードにバッファを置き、追加と削除の印をためてまとめて下へ流す。1 回の書き込みで多くのキーが動く <Cite n={9} /></li>
 </ul>
-<p>B*木の根は分けたときに両方が下限を満たすよう、他のノードより多いキーを持ちます。枠の下限と根の上限は次の式です <Fragment set:html={Rf(3)} />。</p>
+<p>B*木の根は分けたときに両方が下限を満たすよう、他のノードより多いキーを持ちます。枠の下限と根の上限は次の式です <Cite n={3} />。</p>
 <div class="eqs"><math display="block"><mrow><mo>⌈</mo><mfrac><mrow><mn>2</mn><mi>m</mi><mo>−</mo><mn>1</mn></mrow><mn>3</mn></mfrac><mo>⌉</mo><mo>−</mo><mn>1</mn><mo>≤</mo><mtext>キーの数</mtext><mo>≤</mo><mi>m</mi><mo>−</mo><mn>1</mn><mspace width="1.2em"/><mtext>根</mtext><mo>≤</mo><mn>2</mn><mo>⌊</mo><mfrac><mrow><mn>2</mn><mi>m</mi><mo>−</mo><mn>2</mn></mrow><mn>3</mn></mfrac><mo>⌋</mo></mrow></math></div>
 
 <h3>追加と削除の方法</h3>
 <ul class="tl">
-  <li>まとめて構築: キーを整列してから葉を左から詰める。分割がなく、ページがほぼ埋まる <Fragment set:html={Rf(10)} /></li>
+  <li>まとめて構築: キーを整列してから葉を左から詰める。分割がなく、ページがほぼ埋まる <Cite n={10} /></li>
   <li>半分で併合: キーが下限を割ったら借りるか併合する。充填率は保たれるが、構造の変更が増える</li>
-  <li>空で解放: 葉が空になるまで放っておき、空になったら親から外す。追加が削除より多ければ充填率はあまり下がらず、構造の変更は少ない <Fragment set:html={Rf(7)} /></li>
+  <li>空で解放: 葉が空になるまで放っておき、空になったら親から外す。追加が削除より多ければ充填率はあまり下がらず、構造の変更は少ない <Cite n={7} /></li>
 </ul>
 
 <h3>計算量</h3>
-<p>ノードを読み書きする回数で表します。<math><mi>k</mi></math> は範囲で読むキーの数です。* は償却で、操作を続けたときの 1 回あたりを表します。Bε木はバッファをページの大きさ <math><msup><mi>m</mi><mn>2</mn></msup></math> ほどまで広げたときの値です <Fragment set:html={Rf(9)} />。二分探索木は整列したデータで 1 本に伸びるので、最も遅い場合を載せています。</p>
+<p>ノードを読み書きする回数で表します。<math><mi>k</mi></math> は範囲で読むキーの数です。* は償却で、操作を続けたときの 1 回あたりを表します。Bε木はバッファをページの大きさ <math><msup><mi>m</mi><mn>2</mn></msup></math> ほどまで広げたときの値です <Cite n={9} />。二分探索木は整列したデータで 1 本に伸びるので、最も遅い場合を載せています。</p>
 <div class="tt-w"><table class="tt bt-cx">
   <thead><tr><th></th>{STAGES.map(([, t]) => <th scope="col">{t}</th>)}</tr></thead>
   <tbody>
@@ -108,14 +109,7 @@ const FAN = `<div class="eqs"><math display="block"><mrow><mi>m</mi><mo>=</mo><m
 <div class="eqs"><math display="block"><mrow><mi>f</mi><mo>=</mo><mn>110</mn><mo>×</mo><msup><mn>2</mn><mrow><mn>4</mn><mo stretchy="false">(</mo><mi>v</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mo>/</mo><mo stretchy="false">(</mo><msub><mi>v</mi><mi>max</mi></msub><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msup><mspace width="0.3em"/><mtext>Hz</mtext></mrow></math></div>
 
 <h3>出典</h3>
-<ol class="refs">
-  {REFS.map((r, i) => (
-    <li id={`thy-r${i + 1}`}>
-      <span class="rf-for">{r.for}</span>
-      <span class="rf-src">{r.src}</span>
-    </li>
-  ))}
-</ol>
+<Refs items={REFS} />
 
 <h3>このツールで決めたこと</h3>
 <ul class="tl">

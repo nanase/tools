@@ -1,10 +1,9 @@
-import { defineConfig } from 'vitest/config';
+import { configDefaults, defineConfig } from 'vitest/config';
 
 export default defineConfig({
   /* @lib/・@components/ は tsconfig.json の paths から解決する */
   resolve: { tsconfigPaths: true },
   test: {
-    include: ['test/**/*.test.ts'],
     /* 独自の matcher（toBeCloseToArray）を登録する */
     setupFiles: ['test/helpers/setup.ts'],
     /* 計算の重い試験は、全体を並列に動かすと既定の 5 秒を超えることがある */
@@ -16,5 +15,13 @@ export default defineConfig({
       reporter: ['text-summary', 'json-summary', 'html'],
       reportsDirectory: 'coverage',
     },
+    /* ページを描くテスト（test/pages/）だけは .astro を読むので、Astro の Vite の設定で動かす（vitest.pages.config.ts） */
+    projects: [
+      {
+        extends: true,
+        test: { name: 'unit', include: ['test/**/*.test.ts'], exclude: [...configDefaults.exclude, 'test/pages/**'] },
+      },
+      'vitest.pages.config.ts',
+    ],
   },
 });

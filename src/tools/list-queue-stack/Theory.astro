@@ -1,4 +1,6 @@
 ---
+import Cite from '@components/Cite.astro';
+import Refs from '@components/Refs.astro';
 // 動作原理と式
 import { DEFS, KEYS } from './model';
 
@@ -17,30 +19,29 @@ const REFS: readonly Ref[] = [
     src: 'U. Drepper, What Every Programmer Should Know About Memory, Red Hat, 2007',
   },
 ];
-const Rf = (i: number) => `<a class="rf" href="#thy-r${i}">[${i}]</a>`;
 const O1 = '<math><mi>O</mi><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></math>';
 const ON = '<math><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></math>';
 ---
 <h3>スタックとキュー</h3>
 <ul class="tl">
-  <li>スタック: 同じ端で追加と取り出しを行う。最後に追加したバーが最初に出る <Fragment set:html={Rf(1)} /></li>
-  <li>キュー: 一方の端で追加し、反対の端から取り出す。最初に追加したバーが最初に出る <Fragment set:html={Rf(1)} /></li>
-  <li>両端キュー: 両方の端で追加と取り出しを行う <Fragment set:html={Rf(1)} /></li>
+  <li>スタック: 同じ端で追加と取り出しを行う。最後に追加したバーが最初に出る <Cite n={1} /></li>
+  <li>キュー: 一方の端で追加し、反対の端から取り出す。最初に追加したバーが最初に出る <Cite n={1} /></li>
+  <li>両端キュー: 両方の端で追加と取り出しを行う <Cite n={1} /></li>
 </ul>
-<p>この 3 つは追加と取り出しの位置を決めたもので、メモリ上の並べ方は決めていません。配列でもリストでも実装できます <Fragment set:html={Rf(2)} />。</p>
+<p>この 3 つは追加と取り出しの位置を決めたもので、メモリ上の並べ方は決めていません。配列でもリストでも実装できます <Cite n={2} />。</p>
 
 <h3>配列とリスト</h3>
 <ul class="tl">
   <li>配列: 連続した領域に並べる。n 番目の位置は計算で求まる。途中に追加すると後ろのバーをすべてずらす</li>
   <li>片方向リスト: 各要素が次の要素の位置を持つ。ポインタのつなぎ替えだけで追加できるが、n 番目へは先頭からたどる</li>
   <li>双方向リスト: 前の要素の位置も持つ。末尾を削除するときに 1 つ前をたどらなくてよい</li>
-  <li>リングバッファ: 配列の両端をつないで輪として使う。バーをずらさず、先頭と末尾の位置だけを進める <Fragment set:html={Rf(1)} /></li>
+  <li>リングバッファ: 配列の両端をつないで輪として使う。バーをずらさず、先頭と末尾の位置だけを進める <Cite n={1} /></li>
 </ul>
 <div class="eqs"><math display="block"><mrow><mi>h</mi><mo>←</mo><mo stretchy="false">(</mo><mi>h</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo><mspace width="0.3em"/><mi>mod</mi><mspace width="0.3em"/><mi>c</mi></mrow></math></div>
 <p>記号: <math><mi>h</mi></math> は先頭の位置、<math><mi>c</mi></math> は容量です。</p>
 
 <h3>計算量</h3>
-<p>要素数 <math><mi>n</mi></math> が増えたときに、1 回の操作の読み書きがどう増えるかを表します。<Fragment set:html={O1} /> は要素数によらず一定で、<Fragment set:html={ON} /> は要素数に比例します <Fragment set:html={Rf(2)} />。「–」はその操作がないことを表します。</p>
+<p>要素数 <math><mi>n</mi></math> が増えたときに、1 回の操作の読み書きがどう増えるかを表します。<Fragment set:html={O1} /> は要素数によらず一定で、<Fragment set:html={ON} /> は要素数に比例します <Cite n={2} />。「–」はその操作がないことを表します。</p>
 <div class="tt-w"><table class="tt ls-cx">
   <thead><tr><th></th>{KEYS.map(([, t]) => <th scope="col">{t}</th>)}</tr></thead>
   <tbody>
@@ -54,26 +55,19 @@ const ON = '<math><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="f
 </table></div>
 
 <h3>配列の再確保</h3>
-<p>配列が満杯になると、2 倍の容量の領域を確保してすべての要素をコピーします。この 1 回は要素数に比例します。ただし容量が倍々に増えるので、末尾への追加を <math><mi>n</mi></math> 回続けても、コピーする要素数の合計は <math><mn>2</mn><mi>n</mi></math> 未満に収まります。1 回あたりは一定なので、償却 <Fragment set:html={O1} /> と書きます <Fragment set:html={Rf(2)} />。</p>
+<p>配列が満杯になると、2 倍の容量の領域を確保してすべての要素をコピーします。この 1 回は要素数に比例します。ただし容量が倍々に増えるので、末尾への追加を <math><mi>n</mi></math> 回続けても、コピーする要素数の合計は <math><mn>2</mn><mi>n</mi></math> 未満に収まります。1 回あたりは一定なので、償却 <Fragment set:html={O1} /> と書きます <Cite n={2} />。</p>
 <div class="eqs"><math display="block"><mrow><mn>4</mn><mo>+</mo><mn>8</mn><mo>+</mo><mo>⋯</mo><mo>+</mo><mi>c</mi><mo>&lt;</mo><mn>2</mn><mi>c</mi><mo>&lt;</mo><mn>2</mn><mi>n</mi></mrow></math></div>
 <p>記号: <math><mi>c</mi></math> は最後にコピーした要素数で、<math><mi>n</mi></math> より小さい値です。</p>
 
 <h3>同じ計算量でも速さは違う</h3>
-<p>先頭から順に読むだけなら、配列もリストも <Fragment set:html={ON} /> です。ただし CPU はメモリをキャッシュラインという単位で読むので、連続した配列では続きの要素がすでにキャッシュにあります。要素が散らばったリストではその効果が小さく、実際の時間は長くなりがちです <Fragment set:html={Rf(3)} />。</p>
+<p>先頭から順に読むだけなら、配列もリストも <Fragment set:html={ON} /> です。ただし CPU はメモリをキャッシュラインという単位で読むので、連続した配列では続きの要素がすでにキャッシュにあります。要素が散らばったリストではその効果が小さく、実際の時間は長くなりがちです <Cite n={3} />。</p>
 
 <h3>音</h3>
 <p>音の高さはバーの高さで決めます。<math><mi>v</mi></math> はバーの値（1〜1000）です。</p>
 <div class="eqs"><math display="block"><mrow><mi>f</mi><mo>=</mo><mn>110</mn><mo>×</mo><msup><mn>2</mn><mrow><mn>4</mn><mo stretchy="false">(</mo><mi>v</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mo>/</mo><mn>999</mn></mrow></msup><mspace width="0.3em"/><mtext>Hz</mtext></mrow></math></div>
 
 <h3>出典</h3>
-<ol class="refs">
-  {REFS.map((r, i) => (
-    <li id={`thy-r${i + 1}`}>
-      <span class="rf-for">{r.for}</span>
-      <span class="rf-src">{r.src}</span>
-    </li>
-  ))}
-</ol>
+<Refs items={REFS} />
 
 <h3>このツールで決めたこと</h3>
 <ul class="tl">

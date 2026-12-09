@@ -1,4 +1,5 @@
 /** 動作原理と式の固定部分（ビルド時だけ使い、ブラウザへは送らない） */
+import { cite } from '@lib/page/cite';
 import {
   APPROX,
   blk,
@@ -52,13 +53,11 @@ const tx = (s: string) => `<mtext>${s}</mtext>`,
   mtext = (s: string) => tx(`（${s}）`);
 
 /* ---------- 動作原理（節ごとの本文。見出しと式の箱は Theory.astro） ---------- */
-/** 本文の出典番号 */
-const rf = (i: number) => `<a class="rf" href="#thy-r${i}">[${i}]</a>`;
 const Np2 = row(N, PL, two);
 
 /** FIR フィルタと直線位相 */
 export const THY_FIR =
-  `<p>FIR フィルタは入力 ${inl(idx(mi('x'), n))} の今と過去 ${inl(Nm1)} サンプルの値に係数 ${inl(hS(k))} を掛けて足し、出力を求めるフィルタです。出力を戻さないので常に安定です${rf(1)}。</p>` +
+  `<p>FIR フィルタは入力 ${inl(idx(mi('x'), n))} の今と過去 ${inl(Nm1)} サンプルの値に係数 ${inl(hS(k))} を掛けて足し、出力を求めるフィルタです。出力を戻さないので常に安定です${cite(1)}。</p>` +
   `<p>係数を中央で左右対称にすると、すべての周波数が ${inl(row(M, EQ, par(Nm1), SLASH, two))} サンプルだけ遅れる直線位相になります。</p>` +
   `<p>${inl(N)} が偶数のフィルタは ${inl(row(mi('z'), EQ, MI, one))} に零点があります。${inl(row(mi('z'), EQ, MI, one))} は ${inl(row(fsS, SLASH, two))} に当たるので、HPF と BSF は ${inl(N)} を奇数にします。</p>`;
 
@@ -74,7 +73,7 @@ export const THY_SPEC =
 
 /** 窓関数法 */
 export const THY_WIN =
-  `<p>窓関数法は理想のフィルタのインパルス応答 ${inl(hdS(n))} を ${inl(N)} 点で切り出し、窓 ${inl(wS(n))} を掛けて両端をなだらかにします${rf(1)}。${inl(hdS(n))} は無限に続く sinc 関数です。</p>` +
+  `<p>窓関数法は理想のフィルタのインパルス応答 ${inl(hdS(n))} を ${inl(N)} 点で切り出し、窓 ${inl(wS(n))} を掛けて両端をなだらかにします${cite(1)}。${inl(hdS(n))} は無限に続く sinc 関数です。</p>` +
   '<ol class="flow" aria-label="窓関数法の手順">' +
   `<li><b>理想の応答 ${inl(hdS(n))}</b><span>無限に続く sinc 関数</span></li>` +
   `<li><b>${inl(N)} 点で切り出す</b></li>` +
@@ -83,11 +82,11 @@ export const THY_WIN =
   '<p>窓の形で阻止域の深さと遷移帯域の幅が決まります。</p>';
 
 /** カイザー窓 */
-export const THY_KAISER = `<p>カイザー窓は ${inl(mi('β'))} で形を変えられます。Kaiser の式で、仕様から ${inl(mi('β'))} と ${inl(N)} を求めます${rf(2)}。</p>`;
+export const THY_KAISER = `<p>カイザー窓は ${inl(mi('β'))} で形を変えられます。Kaiser の式で、仕様から ${inl(mi('β'))} と ${inl(N)} を求めます${cite(2)}。</p>`;
 
 /** ほかの窓 */
 export const THY_WINS =
-  `<p>ほかの窓の阻止域の減衰は窓ごとにほぼ決まっています${rf(3)}。タップ数は遷移帯域幅から求めます。</p>` +
+  `<p>ほかの窓の阻止域の減衰は窓ごとにほぼ決まっています${cite(3)}。タップ数は遷移帯域幅から求めます。</p>` +
   '<div class="tt-w"><table class="tt">' +
   `<thead><tr><th>窓</th><th class="num">阻止域の減衰</th><th class="num">${inl(k)}</th></tr></thead><tbody>` +
   [
@@ -103,10 +102,10 @@ export const THY_WINS =
 
 /** 等リップルと最小二乗 */
 export const THY_OPT =
-  `<p>等リップル（Parks–McClellan 法）は重み付き誤差 ${inl(row(mi('E'), par(w)))} の最大値を最小にします${rf(4)}。</p>` +
+  `<p>等リップル（Parks–McClellan 法）は重み付き誤差 ${inl(row(mi('E'), par(w)))} の最大値を最小にします${cite(4)}。</p>` +
   `<p>最適な解では、誤差の大きさが ${inl(row(mi('r'), PL, one))} 個以上の周波数で等しく、符号が交互に変わります。これを交代定理といいます。${inl(mi('r'))} は余弦の項の数です。</p>` +
-  `<p>Remez の交換法は、その周波数の組を誤差が最大になる周波数へ入れ替えながら求めます${rf(5)}。</p>` +
-  `<p>最小二乗法は誤差の二乗を帯域で積分した値を最小にします${rf(6)}。</p>` +
+  `<p>Remez の交換法は、その周波数の組を誤差が最大になる周波数へ入れ替えながら求めます${cite(5)}。</p>` +
+  `<p>最小二乗法は誤差の二乗を帯域で積分した値を最小にします${cite(6)}。</p>` +
   '<ul class="tl">' +
   '<li>どちらも遷移帯域は誤差に数えない</li>' +
   `<li>仕様から求めるときは、仕様を満たす最小の ${inl(N)} を探す</li>` +
@@ -118,7 +117,7 @@ export const THY_REAL =
   '<p>遷移帯域幅は通過域の許容を外れる周波数から、阻止域の許容を下回る周波数までの幅です。通過域の許容には仕様と実際の大きい方を使います。</p>';
 
 /** 同じ仕様の IIR フィルタ */
-export const THY_IIR = `<p>同じ仕様の IIR フィルタの次数は、帯域の端を双一次変換で写したアナログの楕円フィルタとバターワースフィルタの次数の式で求めます${rf(7)}。</p>`;
+export const THY_IIR = `<p>同じ仕様の IIR フィルタの次数は、帯域の端を双一次変換で写したアナログの楕円フィルタとバターワースフィルタの次数の式で求めます${cite(7)}。</p>`;
 
 /* ---------- 式 ---------- */
 /** 畳み込み */

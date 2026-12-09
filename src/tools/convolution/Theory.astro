@@ -1,4 +1,7 @@
 ---
+import Cite from '@components/Cite.astro';
+import Ref from '@components/Ref.astro';
+import Refs from '@components/Refs.astro';
 import type { ToolId } from '../../data/tools';
 
 // 動作原理と式
@@ -15,8 +18,6 @@ const sum = (lo: string, hi = '') =>
 const int = '<msubsup><mo>∫</mo><mrow><mo>−</mo><mi>∞</mi></mrow><mi>∞</mi></msubsup>';
 const tm = '<mi>t</mi><mo>−</mo><mi>τ</mi>';
 const nk = '<mi>n</mi><mo>−</mo><mi>k</mi>';
-/* 本文の出典番号 */
-const rf = (n: number) => `<a class="rf" href="#thy-r${n}">[${n}]</a>`;
 /** ほかのページへのリンク */
 const ln = (id: ToolId, label: string) => `<a href="../${id}/">${label}</a>`;
 ---
@@ -30,7 +31,7 @@ const ln = (id: ToolId, label: string) => `<a href="../${id}/">${label}</a>`;
   <dt><math><mi>h</mi></math></dt><dd>核（インパルス応答）</dd>
   <dt><math><mi>y</mi></math></dt><dd>出力</dd>
 </dl>
-<p>連続は積分、離散は和である<Fragment set:html={rf(1)} /><Fragment set:html={rf(5)} />。長さ <math><mi>N</mi></math> と <math><mi>M</mi></math> の離散の信号の畳み込みは <math><mi>N</mi><mo>+</mo><mi>M</mi><mo>−</mo><mn>1</mn></math> 点になる<Fragment set:html={rf(1)} />。</p>
+<p>連続は積分、離散は和である<Cite n={1} /><Cite n={5} />。長さ <math><mi>N</mi></math> と <math><mi>M</mi></math> の離散の信号の畳み込みは <math><mi>N</mi><mo>+</mo><mi>M</mi><mo>−</mo><mn>1</mn></math> 点になる<Cite n={1} />。</p>
 
 <h3>出力の側から: 反転して滑らせる</h3>
 <ol class="flow">
@@ -39,7 +40,7 @@ const ln = (id: ToolId, label: string) => `<a href="../${id}/">${label}</a>`;
   <li>入力と掛ける</li>
   <li>面積（和）が <math set:html={fn('y', it('t'))} /></li>
 </ol>
-<p>出力の 1 点ごとに、重なった部分の積の面積を求める<Fragment set:html={rf(1)} />。</p>
+<p>出力の 1 点ごとに、重なった部分の積の面積を求める<Cite n={1} />。</p>
 
 <h3>入力の側から: 核の写しを重ねる</h3>
 <div class="eqs">
@@ -47,7 +48,7 @@ const ln = (id: ToolId, label: string) => `<a href="../${id}/">${label}</a>`;
 </div>
 <ul class="tl">
   <li>入力はずらしたインパルスの重ね合わせ</li>
-  <li>線形で時不変の系は、インパルス <math><mi>δ</mi></math> に <math><mi>h</mi></math> で応える。だから出力は、入力の各点が出す高さ <math set:html={fn('x', it('τ'))} /> の <math><mi>h</mi></math> の写しの和<Fragment set:html={rf(1)} /></li>
+  <li>線形で時不変の系は、インパルス <math><mi>δ</mi></math> に <math><mi>h</mi></math> で応える。だから出力は、入力の各点が出す高さ <math set:html={fn('x', it('τ'))} /> の <math><mi>h</mi></math> の写しの和<Cite n={1} /></li>
   <li>部屋の残響（<Fragment set:html={ln('reverb', '残響')} />）と FIR フィルタ（<Fragment set:html={ln('fir', 'FIR フィルタ')} />）の出力は、この形の畳み込み</li>
 </ul>
 
@@ -55,17 +56,17 @@ const ln = (id: ToolId, label: string) => `<a href="../${id}/">${label}</a>`;
 <div class="tt-w"><table class="tt">
   <thead><tr><th>性質</th><th>式</th><th>出典</th></tr></thead>
   <tbody>
-    <tr><td>恒等</td><td><math><mi>x</mi><mo>∗</mo><mi>δ</mi><mo>=</mo><mi>x</mi></math></td><td>式 7-1<Fragment set:html={rf(2)} /></td></tr>
-    <tr><td>ずらし</td><td><math set:html={`${sq('x', it('n'))}${conv}${sq('δ', '<mi>n</mi><mo>+</mo><mi>s</mi>')}<mo>=</mo>${sq('x', '<mi>n</mi><mo>+</mo><mi>s</mi>')}`} /></td><td>式 7-3<Fragment set:html={rf(2)} /></td></tr>
-    <tr><td>交換</td><td><math><mi>a</mi><mo>∗</mo><mi>b</mi><mo>=</mo><mi>b</mi><mo>∗</mo><mi>a</mi></math></td><td>式 7-6<Fragment set:html={rf(2)} /></td></tr>
-    <tr><td>結合</td><td><math><mo stretchy="false">(</mo><mi>a</mi><mo>∗</mo><mi>b</mi><mo stretchy="false">)</mo><mo>∗</mo><mi>c</mi><mo>=</mo><mi>a</mi><mo>∗</mo><mo stretchy="false">(</mo><mi>b</mi><mo>∗</mo><mi>c</mi><mo stretchy="false">)</mo></math></td><td>式 7-7<Fragment set:html={rf(2)} /></td></tr>
-    <tr><td>分配</td><td><math><mi>a</mi><mo>∗</mo><mi>b</mi><mo>+</mo><mi>a</mi><mo>∗</mo><mi>c</mi><mo>=</mo><mi>a</mi><mo>∗</mo><mo stretchy="false">(</mo><mi>b</mi><mo>+</mo><mi>c</mi><mo stretchy="false">)</mo></math></td><td>式 7-8<Fragment set:html={rf(2)} /></td></tr>
+    <tr><td>恒等</td><td><math><mi>x</mi><mo>∗</mo><mi>δ</mi><mo>=</mo><mi>x</mi></math></td><td>式 7-1<Cite n={2} /></td></tr>
+    <tr><td>ずらし</td><td><math set:html={`${sq('x', it('n'))}${conv}${sq('δ', '<mi>n</mi><mo>+</mo><mi>s</mi>')}<mo>=</mo>${sq('x', '<mi>n</mi><mo>+</mo><mi>s</mi>')}`} /></td><td>式 7-3<Cite n={2} /></td></tr>
+    <tr><td>交換</td><td><math><mi>a</mi><mo>∗</mo><mi>b</mi><mo>=</mo><mi>b</mi><mo>∗</mo><mi>a</mi></math></td><td>式 7-6<Cite n={2} /></td></tr>
+    <tr><td>結合</td><td><math><mo stretchy="false">(</mo><mi>a</mi><mo>∗</mo><mi>b</mi><mo stretchy="false">)</mo><mo>∗</mo><mi>c</mi><mo>=</mo><mi>a</mi><mo>∗</mo><mo stretchy="false">(</mo><mi>b</mi><mo>∗</mo><mi>c</mi><mo stretchy="false">)</mo></math></td><td>式 7-7<Cite n={2} /></td></tr>
+    <tr><td>分配</td><td><math><mi>a</mi><mo>∗</mo><mi>b</mi><mo>+</mo><mi>a</mi><mo>∗</mo><mi>c</mi><mo>=</mo><mi>a</mi><mo>∗</mo><mo stretchy="false">(</mo><mi>b</mi><mo>+</mo><mi>c</mi><mo stretchy="false">)</mo></math></td><td>式 7-8<Cite n={2} /></td></tr>
     <tr><td>面積</td><td><math><mo>∫</mo><mi>y</mi><mo>=</mo><mo>∫</mo><mi>x</mi><mo>·</mo><mo>∫</mo><mi>h</mi></math></td><td>定義から</td></tr>
   </tbody>
 </table></div>
 
 <h3>確率: 和の分布</h3>
-<p>独立な確率変数の和の分布は分布の畳み込みになる<Fragment set:html={rf(5)} />。</p>
+<p>独立な確率変数の和の分布は分布の畳み込みになる<Cite n={5} />。</p>
 <div class="tt-w"><table class="tt">
   <thead><tr><th>例</th><th>分布</th><th>和の分布</th></tr></thead>
   <tbody>
@@ -75,7 +76,7 @@ const ln = (id: ToolId, label: string) => `<a href="../${id}/">${label}</a>`;
     <tr><td>正規 2 つ（例 7.5）</td><td><math><msubsup><mi>σ</mi><mn>1</mn><mn>2</mn></msubsup><mo>,</mo><msubsup><mi>σ</mi><mn>2</mn><mn>2</mn></msubsup></math></td><td>正規、分散 <math><msubsup><mi>σ</mi><mn>1</mn><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>σ</mi><mn>2</mn><mn>2</mn></msubsup></math></td></tr>
   </tbody>
 </table></div>
-<p>何度も畳み込むと正規分布に近づく（中心極限定理）<Fragment set:html={rf(2)} />。</p>
+<p>何度も畳み込むと正規分布に近づく（中心極限定理）<Cite n={2} />。</p>
 
 <h3>相関</h3>
 <div class="eqs">
@@ -83,7 +84,7 @@ const ln = (id: ToolId, label: string) => `<a href="../${id}/">${label}</a>`;
 </div>
 <ul class="tl">
   <li>核を反転せずに滑らせると相関</li>
-  <li>畳み込みニューラルネットワークの「畳み込み」の多くは相関（式 9.6）<Fragment set:html={rf(7)} /></li>
+  <li>畳み込みニューラルネットワークの「畳み込み」の多くは相関（式 9.6）<Cite n={7} /></li>
   <li>左右対称の核（矩形・ガウス）では同じ。指数・こだまでは向きが逆になる</li>
   <li>2 次元（画像）の畳み込みと相関: <Fragment set:html={ln('image-convolution', '画像の畳み込み')} /></li>
 </ul>
@@ -93,9 +94,9 @@ const ln = (id: ToolId, label: string) => `<a href="../${id}/">${label}</a>`;
   <math display="block" set:html={`<mi>x</mi>${conv}<mi>h</mi><mspace width="0.6em"/><mo>⟷</mo><mspace width="0.6em"/>${fn('X', it('f'))}<mspace width="0.2em"/>${fn('H', it('f'))}`} />
 </div>
 <ul class="tl">
-  <li>時間の畳み込みは周波数の積<Fragment set:html={rf(3)} /><Fragment set:html={rf(6)} />。核の周波数特性が入力の各周波数を何倍にするかを決める</li>
-  <li><math><mi>L</mi></math> 点の DFT の積は長さ <math><mi>L</mi></math> の円状畳み込みに当たる。はみ出した分が頭へ回るので、<math><mi>L</mi><mo>≥</mo><mi>N</mi><mo>+</mo><mi>M</mi><mo>−</mo><mn>1</mn></math> まで 0 で埋める<Fragment set:html={rf(3)} /></li>
-  <li>FFT で変換して掛けて戻すと速い。核が約 64 点より長いと直接の和より速い<Fragment set:html={rf(4)} /><Fragment set:html={rf(8)} />。アルゴリズムは <Fragment set:html={ln('fft', 'FFT')} /></li>
+  <li>時間の畳み込みは周波数の積<Cite n={3} /><Cite n={6} />。核の周波数特性が入力の各周波数を何倍にするかを決める</li>
+  <li><math><mi>L</mi></math> 点の DFT の積は長さ <math><mi>L</mi></math> の円状畳み込みに当たる。はみ出した分が頭へ回るので、<math><mi>L</mi><mo>≥</mo><mi>N</mi><mo>+</mo><mi>M</mi><mo>−</mo><mn>1</mn></math> まで 0 で埋める<Cite n={3} /></li>
+  <li>FFT で変換して掛けて戻すと速い。核が約 64 点より長いと直接の和より速い<Cite n={4} /><Cite n={8} />。アルゴリズムは <Fragment set:html={ln('fft', 'FFT')} /></li>
 </ul>
 
 <h3>このツールで決めたこと</h3>
@@ -109,13 +110,13 @@ const ln = (id: ToolId, label: string) => `<a href="../${id}/">${label}</a>`;
 </ul>
 
 <h3>出典</h3>
-<ol class="refs">
-  <li id="thy-r1"><span class="rf-for">畳み込みの和（式 6-1）、出力の点数、畳み込みの機械（図 6-8）、入力の側と出力の側の見方（6 章）</span><span class="rf-src">S. W. Smith, <a href="https://www.dspguide.com/ch6.htm" target="_blank" rel="noopener"><i>The Scientist and Engineer’s Guide to Digital Signal Processing</i></a>, California Technical Publishing, 1997, ch. 6 Convolution</span></li>
-  <li id="thy-r2"><span class="rf-for">デルタ・ずらし・交換・結合・分配（式 7-1〜7-8）、中心極限定理（7 章）</span><span class="rf-src">同, <a href="https://www.dspguide.com/ch7.htm" target="_blank" rel="noopener">ch. 7 Properties of Convolution</a></span></li>
-  <li id="thy-r3"><span class="rf-for">周波数領域での畳み込み、円状畳み込み（9 章）</span><span class="rf-src">同, <a href="https://www.dspguide.com/ch9.htm" target="_blank" rel="noopener">ch. 9 Applications of the DFT</a></span></li>
-  <li id="thy-r4"><span class="rf-for">FFT 畳み込みが速くなる核の長さ（18 章）</span><span class="rf-src">同, <a href="https://www.dspguide.com/ch18.htm" target="_blank" rel="noopener">ch. 18 FFT Convolution</a></span></li>
-  <li id="thy-r5"><span class="rf-for">分布の畳み込み（定義 7.1・7.2）と例 7.1・7.3〜7.5（285〜291 頁）</span><span class="rf-src">C. M. Grinstead and J. L. Snell, <a href="https://math.dartmouth.edu/~prob/prob/prob.pdf" target="_blank" rel="noopener"><i>Introduction to Probability</i></a>, 2nd ed., American Mathematical Society, 2003（The CHANCE Project 版、2006 年 7 月 4 日、GNU FDL）, ch. 7 Sums of Independent Random Variables</span></li>
-  <li id="thy-r6"><span class="rf-for">DFT の畳み込み定理</span><span class="rf-src">J. O. Smith III, <i>Mathematics of the Discrete Fourier Transform (DFT), with Audio Applications</i>, 2nd ed., W3K Publishing, 2007, <a href="https://ccrma.stanford.edu/~jos/mdft/Convolution_Theorem.html" target="_blank" rel="noopener">Convolution Theorem</a></span></li>
-  <li id="thy-r7"><span class="rf-for">相互相関と畳み込みの呼び分け（9.1 節、式 9.6）</span><span class="rf-src">I. Goodfellow, Y. Bengio, and A. Courville, <a href="https://www.deeplearningbook.org/contents/convnets.html" target="_blank" rel="noopener"><i>Deep Learning</i></a>, MIT Press, 2016, ch. 9 Convolutional Networks</span></li>
-  <li id="thy-r8"><span class="rf-for">FFT による速い畳み込み</span><span class="rf-src">T. G. Stockham Jr., “High-speed convolution and correlation,” <i>Proc. AFIPS Spring Joint Computer Conference</i>, pp. 229–233, 1966, <a href="https://doi.org/10.1145/1464182.1464209" target="_blank" rel="noopener">doi:10.1145/1464182.1464209</a></span></li>
-</ol>
+<Refs>
+  <Ref for="畳み込みの和（式 6-1）、出力の点数、畳み込みの機械（図 6-8）、入力の側と出力の側の見方（6 章）">S. W. Smith, <a href="https://www.dspguide.com/ch6.htm" target="_blank" rel="noopener"><i>The Scientist and Engineer’s Guide to Digital Signal Processing</i></a>, California Technical Publishing, 1997, ch. 6 Convolution</Ref>
+  <Ref for="デルタ・ずらし・交換・結合・分配（式 7-1〜7-8）、中心極限定理（7 章）">同, <a href="https://www.dspguide.com/ch7.htm" target="_blank" rel="noopener">ch. 7 Properties of Convolution</a></Ref>
+  <Ref for="周波数領域での畳み込み、円状畳み込み（9 章）">同, <a href="https://www.dspguide.com/ch9.htm" target="_blank" rel="noopener">ch. 9 Applications of the DFT</a></Ref>
+  <Ref for="FFT 畳み込みが速くなる核の長さ（18 章）">同, <a href="https://www.dspguide.com/ch18.htm" target="_blank" rel="noopener">ch. 18 FFT Convolution</a></Ref>
+  <Ref for="分布の畳み込み（定義 7.1・7.2）と例 7.1・7.3〜7.5（285〜291 頁）">C. M. Grinstead and J. L. Snell, <a href="https://math.dartmouth.edu/~prob/prob/prob.pdf" target="_blank" rel="noopener"><i>Introduction to Probability</i></a>, 2nd ed., American Mathematical Society, 2003（The CHANCE Project 版、2006 年 7 月 4 日、GNU FDL）, ch. 7 Sums of Independent Random Variables</Ref>
+  <Ref for="DFT の畳み込み定理">J. O. Smith III, <i>Mathematics of the Discrete Fourier Transform (DFT), with Audio Applications</i>, 2nd ed., W3K Publishing, 2007, <a href="https://ccrma.stanford.edu/~jos/mdft/Convolution_Theorem.html" target="_blank" rel="noopener">Convolution Theorem</a></Ref>
+  <Ref for="相互相関と畳み込みの呼び分け（9.1 節、式 9.6）">I. Goodfellow, Y. Bengio, and A. Courville, <a href="https://www.deeplearningbook.org/contents/convnets.html" target="_blank" rel="noopener"><i>Deep Learning</i></a>, MIT Press, 2016, ch. 9 Convolutional Networks</Ref>
+  <Ref for="FFT による速い畳み込み">T. G. Stockham Jr., “High-speed convolution and correlation,” <i>Proc. AFIPS Spring Joint Computer Conference</i>, pp. 229–233, 1966, <a href="https://doi.org/10.1145/1464182.1464209" target="_blank" rel="noopener">doi:10.1145/1464182.1464209</a></Ref>
+</Refs>

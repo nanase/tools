@@ -1,4 +1,8 @@
 ---
+import Cite from '@components/Cite.astro';
+import Ref from '@components/Ref.astro';
+import Refs from '@components/Refs.astro';
+
 // 動作原理と式。代入した式（#subst）は client.ts が入れる
 interface Props {
   /** 整定とみなすまで帯の中に留まる時間 [s] */
@@ -10,7 +14,7 @@ interface Props {
 const { hold, os, vmax } = Astro.props;
 ---
 <h3>PID 制御</h3>
-<p>目標位置 <math><mi>r</mi></math> と現在の位置 <math><mi>x</mi></math> の差 <math><mi>e</mi><mo>=</mo><mi>r</mi><mo>−</mo><mi>x</mi></math> から、操作量 <math><mi>u</mi></math> を決めます<a class="rf" href="#thy-r1">[1]</a>。</p>
+<p>目標位置 <math><mi>r</mi></math> と現在の位置 <math><mi>x</mi></math> の差 <math><mi>e</mi><mo>=</mo><mi>r</mi><mo>−</mo><mi>x</mi></math> から、操作量 <math><mi>u</mi></math> を決めます<Cite n={1} />。</p>
 <figure class="fig">
   <svg viewBox="0 0 428 158" width="480" role="img" aria-label="フィードバック制御のブロック線図。目標位置 r から位置 x を引いた誤差 e を、比例・積分・微分の 3 つの項に分けて通し、その和が操作量 u になる。u は応答性 α の 1 次遅れを経て速度 v になり、v に流速 w を足して積分したものが位置 x になる。x を入力側へ戻す。">
     <path class="w" d="M14 64H29M49 64H80M66 24V104M66 24H78M66 104H78M140 24H179V53M140 64H168M140 104H179V75M188 64H204M270 64H290M301 26V53M310 64H324M356 64H416M388 64V146H40V75"/>
@@ -93,9 +97,9 @@ const { hold, os, vmax } = Astro.props;
 </ul>
 
 <h3>出典</h3>
-<ol class="refs">
-  <li id="thy-r1"><span class="rf-for">PID 制御（11 章 PID Control）</span><span class="rf-src">K. J. Åström, R. M. Murray, <a href="https://fbswiki.org/wiki/index.php/Feedback_Systems:_An_Introduction_for_Scientists_and_Engineers" target="_blank" rel="noopener">Feedback Systems: An Introduction for Scientists and Engineers</a>, 2nd ed., Princeton University Press</span></li>
-</ol>
+<Refs>
+  <Ref for="PID 制御（11 章 PID Control）">K. J. Åström, R. M. Murray, <a href="https://fbswiki.org/wiki/index.php/Feedback_Systems:_An_Introduction_for_Scientists_and_Engineers" target="_blank" rel="noopener">Feedback Systems: An Introduction for Scientists and Engineers</a>, 2nd ed., Princeton University Press</Ref>
+</Refs>
 
 <h3>このツールで決めたこと</h3>
 <ul class="tl">

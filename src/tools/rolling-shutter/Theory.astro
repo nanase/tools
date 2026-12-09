@@ -1,10 +1,12 @@
 ---
+import Cite from '@components/Cite.astro';
+import Ref from '@components/Ref.astro';
+import Refs from '@components/Refs.astro';
+import { cite } from '@lib/page/cite';
 import type { ToolId } from '../../data/tools';
 import { CAR_VIEW, GOLF, HELI, MOTO, MOTO_W, TRAIN, TRAIN_VIEW } from './motion';
 import { CAMS } from './params';
 
-/* 本文の出典番号 */
-const rf = (n: number) => `<a class="rf" href="#thy-r${n}">[${n}]</a>`;
 /** ほかのページへのリンク */
 const to = (id: ToolId, t: string) => `<a href="../${id}/">${t}</a>`;
 const sub = (b: string, s: string) => `<msub><mi>${b}</mi><mrow>${s}</mrow></msub>`;
@@ -30,7 +32,7 @@ const deg = (r: number) => Math.round((r * 180) / Math.PI);
     <text x="180" y="146" text-anchor="middle" class="m">Tr</text>
   </svg>
   <ul class="tl">
-    <li>行 <math><mi>i</mi></math>（<math><mn>0</mn><mo>≤</mo><mi>i</mi><mo>&lt;</mo><mi>N</mi></math>）の露光は <math set:html={`${ti}<mo>=</mo>${sub('t', '<mn>0</mn>')}<mo>+</mo>${frac('<mi>i</mi>', '<mi>N</mi>')}${Tr}`} /> から <math set:html={`${ti}<mo>+</mo>${Te}`} /> まで<Fragment set:html={rf(1) + rf(2)} /></li>
+    <li>行 <math><mi>i</mi></math>（<math><mn>0</mn><mo>≤</mo><mi>i</mi><mo>&lt;</mo><mi>N</mi></math>）の露光は <math set:html={`${ti}<mo>=</mo>${sub('t', '<mn>0</mn>')}<mo>+</mo>${frac('<mi>i</mi>', '<mi>N</mi>')}${Tr}`} /> から <math set:html={`${ti}<mo>+</mo>${Te}`} /> まで<Fragment set:html={cite(1) + cite(2)} /></li>
     <li>走査時間 <math set:html={Tr} /> と露光時間 <math set:html={Te} /> は別々に決まる</li>
     <li>画素の値は露光の間の明るさの平均</li>
   </ul>
@@ -51,8 +53,8 @@ const deg = (r: number) => Math.round((r * 180) / Math.PI);
 </div>
 <ul class="tl">
   <li>横に速さ <math><mi>v</mi></math> で動くもの: 上端と下端が <math><mi mathvariant="normal">Δ</mi><mi>x</mi></math> ずれ、縦の線が <math><mi>θ</mi></math> 傾く（<math><mi>H</mi></math> は画面の高さ）</li>
-  <li>角速度 <math><mi>ω</mi></math> で回るもの: 1 走査の間に <math><mi mathvariant="normal">Δ</mi><mi>φ</mi></math> 回る。羽が曲がり、速いと切れて浮く<Fragment set:html={rf(3)} /></li>
-  <li>プロペラの写り方は羽の形 <math><mi>f</mi></math> を極座標で <math set:html={`<mi>I</mi><mo stretchy="false">(</mo><mi>r</mi><mo>,</mo><mi>θ</mi><mo stretchy="false">)</mo><mo>=</mo><mi>f</mi><mo stretchy="false">(</mo><mi>r</mi><mo>,</mo><mi>θ</mi><mo>+</mo>${frac(`<mi>ω</mi>${Tr}`, '<mi>H</mi>')}<mi>r</mi><mi>sin</mi><mi>θ</mi><mo stretchy="false">)</mo>`} /> と移したもの<Fragment set:html={rf(3)} />。効くのは <math set:html={`<mi>ω</mi>${Tr}`} /> だけ</li>
+  <li>角速度 <math><mi>ω</mi></math> で回るもの: 1 走査の間に <math><mi mathvariant="normal">Δ</mi><mi>φ</mi></math> 回る。羽が曲がり、速いと切れて浮く<Cite n={3} /></li>
+  <li>プロペラの写り方は羽の形 <math><mi>f</mi></math> を極座標で <math set:html={`<mi>I</mi><mo stretchy="false">(</mo><mi>r</mi><mo>,</mo><mi>θ</mi><mo stretchy="false">)</mo><mo>=</mo><mi>f</mi><mo stretchy="false">(</mo><mi>r</mi><mo>,</mo><mi>θ</mi><mo>+</mo>${frac(`<mi>ω</mi>${Tr}`, '<mi>H</mi>')}<mi>r</mi><mi>sin</mi><mi>θ</mi><mo stretchy="false">)</mo>`} /> と移したもの<Cite n={3} />。効くのは <math set:html={`<mi>ω</mi>${Tr}`} /> だけ</li>
   <li>走査を左→右にすると、回るもののゆがみは 90° 回り、右へ動くものは傾かずに <math set:html={`${frac('<mn>1</mn>', `<mn>1</mn><mo>−</mo><mi>v</mi>${Tr}<mo>/</mo><mi>W</mi>`)}`} /> 倍に伸びる（<math><mi>W</mi></math> は画面の幅）</li>
 </ul>
 
@@ -60,7 +62,7 @@ const deg = (r: number) => Math.round((r * 180) / Math.PI);
 <div class="tt-w"><table class="tt">
   <thead><tr><th>機種</th><th>走査時間</th><th>出典</th></tr></thead>
   <tbody>
-    {CAMS.filter((c) => c[2] > 0).map(([k, l, v]) => <tr><td>{l}</td><td>{ms(v)} ms</td><td><Fragment set:html={rf(k === 'ip' ? 5 : 4)} /></td></tr>)}
+    {CAMS.filter((c) => c[2] > 0).map(([k, l, v]) => <tr><td>{l}</td><td>{ms(v)} ms</td><td><Fragment set:html={cite(k === 'ip' ? 5 : 4)} /></td></tr>)}
   </tbody>
 </table></div>
 <ul class="tl">
@@ -82,10 +84,10 @@ const deg = (r: number) => Math.round((r * 180) / Math.PI);
 </ul>
 
 <h3>出典</h3>
-<ol class="refs">
-  <li id="thy-r1"><span class="rf-for">行ごとに遅れる露光の模型</span><span class="rf-src">C.-K. Liang, L.-W. Chang, and H. H. Chen, “Analysis and compensation of rolling shutter effect,” <i>IEEE Trans. Image Processing</i>, vol. 17, no. 8, pp. 1323–1330, 2008</span></li>
-  <li id="thy-r2"><span class="rf-for">ローリングシャッターの幾何</span><span class="rf-src">M. Meingast, C. Geyer, and S. Sastry, “<a href="https://arxiv.org/abs/cs/0503076" target="_blank" rel="noopener">Geometric models of rolling-shutter cameras</a>,” arXiv:cs/0503076, 2005</span></li>
-  <li id="thy-r3"><span class="rf-for">プロペラの写り方</span><span class="rf-src">J. Cole, “<a href="https://jasmcole.com/2014/10/12/rolling-shutters" target="_blank" rel="noopener">Rolling shutters</a>,” 2014</span></li>
-  <li id="thy-r4"><span class="rf-for">カメラの読み出し時間の計測</span><span class="rf-src">horshack-dpreview, “<a href="https://horshack-dpreview.github.io/RollingShutter/" target="_blank" rel="noopener">Camera Sensor Readout Speeds</a>”</span></li>
-  <li id="thy-r5"><span class="rf-for">iPhone 15 Pro の主カメラ</span><span class="rf-src">CineD, “<a href="https://cined.com/iphone-15-pro-lab-test-rolling-shutter-dynamic-range-and-exposure-latitude/" target="_blank" rel="noopener">iPhone 15 Pro Lab Test – Rolling Shutter, Dynamic Range and Exposure Latitude</a>,” 2023</span></li>
-</ol>
+<Refs>
+  <Ref for="行ごとに遅れる露光の模型">C.-K. Liang, L.-W. Chang, and H. H. Chen, “Analysis and compensation of rolling shutter effect,” <i>IEEE Trans. Image Processing</i>, vol. 17, no. 8, pp. 1323–1330, 2008</Ref>
+  <Ref for="ローリングシャッターの幾何">M. Meingast, C. Geyer, and S. Sastry, “<a href="https://arxiv.org/abs/cs/0503076" target="_blank" rel="noopener">Geometric models of rolling-shutter cameras</a>,” arXiv:cs/0503076, 2005</Ref>
+  <Ref for="プロペラの写り方">J. Cole, “<a href="https://jasmcole.com/2014/10/12/rolling-shutters" target="_blank" rel="noopener">Rolling shutters</a>,” 2014</Ref>
+  <Ref for="カメラの読み出し時間の計測">horshack-dpreview, “<a href="https://horshack-dpreview.github.io/RollingShutter/" target="_blank" rel="noopener">Camera Sensor Readout Speeds</a>”</Ref>
+  <Ref for="iPhone 15 Pro の主カメラ">CineD, “<a href="https://cined.com/iphone-15-pro-lab-test-rolling-shutter-dynamic-range-and-exposure-latitude/" target="_blank" rel="noopener">iPhone 15 Pro Lab Test – Rolling Shutter, Dynamic Range and Exposure Latitude</a>,” 2023</Ref>
+</Refs>

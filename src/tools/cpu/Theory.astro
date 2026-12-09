@@ -1,8 +1,9 @@
 ---
+import Cite from '@components/Cite.astro';
+import Refs from '@components/Refs.astro';
 // 動作原理と式
 import { OPS, USES_N, USES_R } from './model';
 
-const rf = (i: number) => `<a class="rf" href="#thy-r${i}">[${i}]</a>`;
 const mi = (s: string) => `<mi>${s}</mi>`;
 const mo = (s: string) => `<mo>${s}</mo>`;
 const mn = (s: string | number) => `<mn>${s}</mn>`;
@@ -30,10 +31,10 @@ const REFS: readonly Ref[] = [
 const opBits = (i: number) => [2, 1, 0].map((j) => (i >> j) & 1).join('');
 ---
 <h3>プログラムを記憶装置に置く</h3>
-<p>命令を数として ROM に並べ、PC（プログラムカウンタ）の指す行を 1 つずつ読んで実行します<Fragment set:html={rf(1)} />。命令も数なので、ビットを書き換えればプログラムが変わり、配線を変えずに ROM の中身だけで働きを変えられます。</p>
+<p>命令を数として ROM に並べ、PC（プログラムカウンタ）の指す行を 1 つずつ読んで実行します<Cite n={1} />。命令も数なので、ビットを書き換えればプログラムが変わり、配線を変えずに ROM の中身だけで働きを変えられます。</p>
 
 <h3>命令の形</h3>
-<p>1 語は 8 ビットで、上から種類の 3 ビット・A か B を選ぶ 1 ビット・数の 4 ビットに分けます<Fragment set:html={rf(2)} />。種類の 3 ビットで 8 種の命令を区別します。</p>
+<p>1 語は 8 ビットで、上から種類の 3 ビット・A か B を選ぶ 1 ビット・数の 4 ビットに分けます<Cite n={2} />。種類の 3 ビットで 8 種の命令を区別します。</p>
 <div class="tt-w"><table class="tt">
   <thead><tr><th scope="col">種類</th><th scope="col">命令</th><th scope="col">働き</th><th scope="col">A・B</th><th scope="col">数</th></tr></thead>
   <tbody>
@@ -50,7 +51,7 @@ const opBits = (i: number) => [2, 1, 0].map((j) => (i >> j) & 1).join('');
   <li><b>実行</b><span>バスで値を 1 つ運ぶ</span></li>
   <li><b>PC を進める</b><span>1 を足すかジャンプ先</span></li>
 </ol>
-<p>命令を読んでから実行するまでを、フェッチ・デコード・実行の段に分けて考えます<Fragment set:html={rf(3)} />。このページのバスは 1 本だけなので、1 クロックで運べる値は 1 つです。</p>
+<p>命令を読んでから実行するまでを、フェッチ・デコード・実行の段に分けて考えます<Cite n={3} />。このページのバスは 1 本だけなので、1 クロックで運べる値は 1 つです。</p>
 
 <h3>加算と桁上げ</h3>
 <div class="eqs">
@@ -68,14 +69,7 @@ const opBits = (i: number) => [2, 1, 0].map((j) => (i >> j) & 1).join('');
 </div>
 
 <h3>出典</h3>
-<ol class="refs">
-  {REFS.map((r, i) => (
-    <li id={`thy-r${i + 1}`}>
-      <span class="rf-for">{r.for}</span>
-      <span class="rf-src">{r.src}</span>
-    </li>
-  ))}
-</ol>
+<Refs items={REFS} />
 
 <h3>このツールで決めたこと</h3>
 <ul class="tl">

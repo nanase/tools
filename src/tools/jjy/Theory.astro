@@ -1,9 +1,12 @@
 ---
+import Cite from '@components/Cite.astro';
+import Ref from '@components/Ref.astro';
+import Refs from '@components/Refs.astro';
 // 動作原理と式。この分の符号を代入した式（#subst）は client.ts が入れる
 import { EQG } from './math';
 ---
 <h3>標準電波 JJY</h3>
-<p>JJY は情報通信研究機構が送信する標準電波です<a class="rf" href="#thy-r1">[1]</a>。2 か所から送られます。</p>
+<p>JJY は情報通信研究機構が送信する標準電波です<Cite n={1} />。2 か所から送られます。</p>
 <div class="tt-w"><table class="tt">
   <thead><tr><th scope="col">送信所</th><th scope="col">場所</th><th scope="col" class="num">周波数</th></tr></thead>
   <tbody>
@@ -13,11 +16,11 @@ import { EQG } from './math';
 </table></div>
 
 <h3>1 秒の符号</h3>
-<p>搬送波の振幅を毎秒の正秒で高出力（100 %）に上げ、一定の時間 <math><mi>τ</mi></math> のあと低出力（10 %）に下げます<a class="rf" href="#thy-r1">[1]</a>。この <math><mi>τ</mi></math> の長さが 1 秒ぶんの符号です。</p>
+<p>搬送波の振幅を毎秒の正秒で高出力（100 %）に上げ、一定の時間 <math><mi>τ</mi></math> のあと低出力（10 %）に下げます<Cite n={1} />。この <math><mi>τ</mi></math> の長さが 1 秒ぶんの符号です。</p>
 <div class="eqs"><Fragment set:html={EQG.sec} /></div>
 
 <h3>1 分の符号</h3>
-<p>59 秒の P0 と 0 秒の M のマーカが続くところが分の始まりです<a class="rf" href="#thy-r1">[1]</a>。続く 60 個の符号がその分の時・分・通算日・年・曜日を表します。</p>
+<p>59 秒の P0 と 0 秒の M のマーカが続くところが分の始まりです<Cite n={1} />。続く 60 個の符号がその分の時・分・通算日・年・曜日を表します。</p>
 <ul class="tl">
   <li><b>数値</b>: 10 進の桁ごとの 2 進数（BCD）。ビットに重みを掛けて足すと元の値に戻る</li>
   <li><b>PA1・PA2</b>: 時と分のビットの偶数パリティ</li>
@@ -33,9 +36,9 @@ import { EQG } from './math';
 </div>
 
 <h3>出典</h3>
-<ol class="refs">
-  <li id="thy-r1"><span class="rf-for">JJY の送信所と符号</span><span class="rf-src">情報通信研究機構 日本標準時グループ「<a href="https://jjy.nict.go.jp/jjy/trans/index.html" target="_blank" rel="noopener">標準電波の出し方</a>」</span></li>
-</ol>
+<Refs>
+  <Ref for="JJY の送信所と符号">情報通信研究機構 日本標準時グループ「<a href="https://jjy.nict.go.jp/jjy/trans/index.html" target="_blank" rel="noopener">標準電波の出し方</a>」</Ref>
+</Refs>
 
 <h3>参考</h3>
 <ul class="refs">

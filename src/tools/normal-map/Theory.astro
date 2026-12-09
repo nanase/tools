@@ -1,9 +1,11 @@
 ---
+import Cite from '@components/Cite.astro';
+import Ref from '@components/Ref.astro';
+import Refs from '@components/Refs.astro';
+import { cite } from '@lib/page/cite';
 import type { ToolId } from '../../data/tools';
 import { HR, PATS } from './heights';
 
-/* 本文の出典番号 */
-const rf = (n: number) => `<a class="rf" href="#thy-r${n}">[${n}]</a>`;
 /** ほかのページへのリンク */
 const to = (id: ToolId, t: string) => `<a href="../${id}/">${t}</a>`;
 const sub = (b: string, s: string) => `<msub><mi>${b}</mi><mrow>${s}</mrow></msub>`;
@@ -22,8 +24,8 @@ const tri = Math.round((2 * (HR - 1) ** 2) / 1e4);
 ---
 <h3>法線マップ</h3>
 <ul class="tl">
-  <li>光の当たり方は面の向き（法線）で決まる<Fragment set:html={rf(1)} /></li>
-  <li>法線マップ: 面の向きを画素ごとに色で記録した画像<Fragment set:html={rf(2) + rf(3)} />
+  <li>光の当たり方は面の向き（法線）で決まる<Cite n={1} /></li>
+  <li>法線マップ: 面の向きを画素ごとに色で記録した画像<Fragment set:html={cite(2) + cite(3)} />
     <ul class="tl">
       <li>光を計算するときだけ、面の向きの代わりに画像の向きを使う</li>
       <li>形は平らな板（三角形 2 枚）のままで、凹凸の陰影だけが付く</li>
@@ -61,14 +63,14 @@ const tri = Math.round((2 * (HR - 1) ** 2) / 1e4);
   <math display="block" set:html={`<mi>I</mi><mo>=</mo><mi>ρ</mi>${P(`${sub('k', '<mi>a</mi>')}<mo>+</mo>${max0(dot(n, l))}<mi>a</mi>${P('<mi>d</mi>')}`)}<mo>+</mo>${sub('k', '<mi>s</mi>')}<msup><mrow>${max0(dot(n, h))}</mrow><mi>m</mi></msup>${max0(dot(n, l))}<mi>a</mi>${P('<mi>d</mi>')}`} />
 </div>
 <ul class="tl">
-  <li>拡散反射は Lambert、鏡面反射は Blinn-Phong<Fragment set:html={rf(1)} />
+  <li>拡散反射は Lambert、鏡面反射は Blinn-Phong<Cite n={1} />
     <ul class="tl">
       <li><math set:html={l} />: 光への向き、<math set:html={h} />: 光と視線の中間の向き、<math><mi>ρ</mi></math>: 面の色</li>
       <li><math set:html={`<mi>a</mi>${P('<mi>d</mi>')}`} />: 光からの距離 <math><mi>d</mi></math> による減衰</li>
     </ul>
   </li>
   <li>法線マップでは <math set:html={n} /> を画像から読み、ほかは同じ式で計算する</li>
-  <li>つやの画像の粗さ <math><mi>r</mi></math> から、ハイライトの鋭さ <math><mi>m</mi></math> と強さ <math set:html={sub('k', '<mi>s</mi>')} /> を決める<Fragment set:html={rf(8) + rf(9)} />
+  <li>つやの画像の粗さ <math><mi>r</mi></math> から、ハイライトの鋭さ <math><mi>m</mi></math> と強さ <math set:html={sub('k', '<mi>s</mi>')} /> を決める<Fragment set:html={cite(8) + cite(9)} />
     <ul class="tl">
       <li><math set:html={`<mi>α</mi><mo>=</mo><msup><mi>r</mi><mn>2</mn></msup>`} />、<math set:html={`<mi>m</mi><mo>=</mo><mn>2</mn><mo>/</mo><msup><mi>α</mi><mn>2</mn></msup><mo>−</mo><mn>2</mn>`} />、<math set:html={`${sub('k', '<mi>s</mi>')}<mo>=</mo><mn>0.05</mn>${frac('<mi>m</mi><mo>+</mo><mn>8</mn>', '<mn>8</mn><mi>π</mi>')}`} /></li>
       <li>粗いほどハイライトは広く暗く、滑らかなほど狭く明るい</li>
@@ -78,7 +80,7 @@ const tri = Math.round((2 * (HR - 1) ** 2) / 1e4);
 
 <h3>色とつやを重ねる</h3>
 <ul class="tl">
-  <li>ゲームの素材は、役割ごとの画像を同じ座標で重ねて作る<Fragment set:html={rf(8)} />
+  <li>ゲームの素材は、役割ごとの画像を同じ座標で重ねて作る<Cite n={8} />
     <ul class="tl">
       <li>色: 面の色 <math><mi>ρ</mi></math>（ベースカラー）</li>
       <li>法線: 面の向き <math set:html={n} /></li>
@@ -93,7 +95,7 @@ const tri = Math.round((2 * (HR - 1) ** 2) / 1e4);
   <math display="block" set:html={`<mi>h</mi><mo>∝</mo><mn>0.2126</mn><mi>R</mi><mo>+</mo><mn>0.7152</mn><mi>G</mi><mo>+</mo><mn>0.0722</mn><mi>B</mi>`} />
 </div>
 <ul class="tl">
-  <li>画像の明るさ<Fragment set:html={rf(10)} />を高さとみなし、法線マップを作る。色の画像には元の色を使う</li>
+  <li>画像の明るさ<Cite n={10} />を高さとみなし、法線マップを作る。色の画像には元の色を使う</li>
   <li>ロゴや文字は形どおりの浮き彫りになる</li>
   <li>写真では明るさが高さを表さないので、模様や影も凹凸になる</li>
 </ul>
@@ -103,7 +105,7 @@ const tri = Math.round((2 * (HR - 1) ** 2) / 1e4);
   <math display="block" set:html={`${sub(n, '<mi>world</mi>')}<mo>=</mo>${sub('n', '<mi>x</mi>')}${t}<mo>+</mo>${sub('n', '<mi>y</mi>')}${b}<mo>+</mo>${sub('n', '<mi>z</mi>')}${n}`} />
 </div>
 <ul class="tl">
-  <li>法線マップの向きは面に沿った座標（接空間）で記録する<Fragment set:html={rf(4) + rf(5)} />
+  <li>法線マップの向きは面に沿った座標（接空間）で記録する<Fragment set:html={cite(4) + cite(5)} />
     <ul class="tl">
       <li><math set:html={t} />: 画像の右の向き（接線）、<math set:html={b} />: 画像の上の向き（従法線）、<math set:html={n} />: 面の向き</li>
       <li>曲がった面でも、同じ画像を貼れば面に沿って凹凸が付く</li>
@@ -127,8 +129,8 @@ const tri = Math.round((2 * (HR - 1) ** 2) / 1e4);
   <li>板を低い角度から見るほど、法線マップと本物の違いが目立つ</li>
   <li>補う手法
     <ul class="tl">
-      <li>視差マッピング: 見る向きに合わせて読む画素をずらし、高い所が手前に寄って見えるようにする<Fragment set:html={rf(6)} /></li>
-      <li>ディスプレイスメントマッピング: 面を細かく分け、高さの画像どおりに頂点を動かす<Fragment set:html={rf(7)} /></li>
+      <li>視差マッピング: 見る向きに合わせて読む画素をずらし、高い所が手前に寄って見えるようにする<Cite n={6} /></li>
+      <li>ディスプレイスメントマッピング: 面を細かく分け、高さの画像どおりに頂点を動かす<Cite n={7} /></li>
     </ul>
   </li>
 </ul>
@@ -161,15 +163,15 @@ const tri = Math.round((2 * (HR - 1) ** 2) / 1e4);
 </ul>
 
 <h3>出典</h3>
-<ol class="refs">
-  <li id="thy-r1"><span class="rf-for">面の向きによる明るさと Blinn-Phong</span><span class="rf-src">J. F. Blinn, “Models of light reflection for computer synthesized pictures,” <i>SIGGRAPH ’77</i>, pp. 192–198, 1977. <a href="https://doi.org/10.1145/563858.563893" target="_blank" rel="noopener">doi:10.1145/563858.563893</a></span></li>
-  <li id="thy-r2"><span class="rf-for">高さから向きを変えるバンプマッピング</span><span class="rf-src">J. F. Blinn, “Simulation of wrinkled surfaces,” <i>SIGGRAPH ’78</i>, pp. 286–292, 1978. <a href="https://doi.org/10.1145/965139.507101" target="_blank" rel="noopener">doi:10.1145/965139.507101</a></span></li>
-  <li id="thy-r3"><span class="rf-for">向きを画像に記録する法線マップ</span><span class="rf-src">J. Cohen, M. Olano, and D. Manocha, “Appearance-preserving simplification,” <i>SIGGRAPH ’98</i>, pp. 115–122, 1998. <a href="https://doi.org/10.1145/280814.280832" target="_blank" rel="noopener">doi:10.1145/280814.280832</a></span></li>
-  <li id="thy-r4"><span class="rf-for">接空間での計算</span><span class="rf-src">M. Peercy, J. Airey, and B. Cabral, “Efficient bump mapping hardware,” <i>SIGGRAPH ’97</i>, pp. 303–306, 1997. <a href="https://doi.org/10.1145/258734.258873" target="_blank" rel="noopener">doi:10.1145/258734.258873</a></span></li>
-  <li id="thy-r5"><span class="rf-for">接空間の決め方</span><span class="rf-src">M. S. Mikkelsen, “Simulation of wrinkled surfaces revisited,” Master’s thesis, University of Copenhagen, 2008</span></li>
-  <li id="thy-r6"><span class="rf-for">視差マッピング</span><span class="rf-src">T. Kaneko, T. Takahei, M. Inami, N. Kawakami, Y. Yanagida, T. Maeda, and S. Tachi, “Detailed shape representation with parallax mapping,” <i>Proc. ICAT 2001</i>, pp. 205–208, 2001</span></li>
-  <li id="thy-r7"><span class="rf-for">ディスプレイスメントマッピング</span><span class="rf-src">R. L. Cook, “Shade trees,” <i>SIGGRAPH ’84</i>, pp. 223–231, 1984. <a href="https://doi.org/10.1145/964965.808602" target="_blank" rel="noopener">doi:10.1145/964965.808602</a></span></li>
-  <li id="thy-r8"><span class="rf-for">色・粗さの画像と α = r²</span><span class="rf-src">B. Burley, “Physically-based shading at Disney,” SIGGRAPH 2012 course: Practical Physically Based Shading in Film and Game Production</span></li>
-  <li id="thy-r9"><span class="rf-for">粗さと Blinn-Phong の指数の対応</span><span class="rf-src">B. Walter, S. R. Marschner, H. Li, and K. E. Torrance, “Microfacet models for refraction through rough surfaces,” <i>EGSR 2007</i>, pp. 195–206. <a href="https://doi.org/10.2312/EGWR/EGSR07/195-206" target="_blank" rel="noopener">doi:10.2312/EGWR/EGSR07/195-206</a></span></li>
-  <li id="thy-r10"><span class="rf-for">明るさの係数</span><span class="rf-src">ITU-R Recommendation BT.709-6, “Parameter values for the HDTV standards for production and international programme exchange,” 2015</span></li>
-</ol>
+<Refs>
+  <Ref for="面の向きによる明るさと Blinn-Phong">J. F. Blinn, “Models of light reflection for computer synthesized pictures,” <i>SIGGRAPH ’77</i>, pp. 192–198, 1977. <a href="https://doi.org/10.1145/563858.563893" target="_blank" rel="noopener">doi:10.1145/563858.563893</a></Ref>
+  <Ref for="高さから向きを変えるバンプマッピング">J. F. Blinn, “Simulation of wrinkled surfaces,” <i>SIGGRAPH ’78</i>, pp. 286–292, 1978. <a href="https://doi.org/10.1145/965139.507101" target="_blank" rel="noopener">doi:10.1145/965139.507101</a></Ref>
+  <Ref for="向きを画像に記録する法線マップ">J. Cohen, M. Olano, and D. Manocha, “Appearance-preserving simplification,” <i>SIGGRAPH ’98</i>, pp. 115–122, 1998. <a href="https://doi.org/10.1145/280814.280832" target="_blank" rel="noopener">doi:10.1145/280814.280832</a></Ref>
+  <Ref for="接空間での計算">M. Peercy, J. Airey, and B. Cabral, “Efficient bump mapping hardware,” <i>SIGGRAPH ’97</i>, pp. 303–306, 1997. <a href="https://doi.org/10.1145/258734.258873" target="_blank" rel="noopener">doi:10.1145/258734.258873</a></Ref>
+  <Ref for="接空間の決め方">M. S. Mikkelsen, “Simulation of wrinkled surfaces revisited,” Master’s thesis, University of Copenhagen, 2008</Ref>
+  <Ref for="視差マッピング">T. Kaneko, T. Takahei, M. Inami, N. Kawakami, Y. Yanagida, T. Maeda, and S. Tachi, “Detailed shape representation with parallax mapping,” <i>Proc. ICAT 2001</i>, pp. 205–208, 2001</Ref>
+  <Ref for="ディスプレイスメントマッピング">R. L. Cook, “Shade trees,” <i>SIGGRAPH ’84</i>, pp. 223–231, 1984. <a href="https://doi.org/10.1145/964965.808602" target="_blank" rel="noopener">doi:10.1145/964965.808602</a></Ref>
+  <Ref for="色・粗さの画像と α = r²">B. Burley, “Physically-based shading at Disney,” SIGGRAPH 2012 course: Practical Physically Based Shading in Film and Game Production</Ref>
+  <Ref for="粗さと Blinn-Phong の指数の対応">B. Walter, S. R. Marschner, H. Li, and K. E. Torrance, “Microfacet models for refraction through rough surfaces,” <i>EGSR 2007</i>, pp. 195–206. <a href="https://doi.org/10.2312/EGWR/EGSR07/195-206" target="_blank" rel="noopener">doi:10.2312/EGWR/EGSR07/195-206</a></Ref>
+  <Ref for="明るさの係数">ITU-R Recommendation BT.709-6, “Parameter values for the HDTV standards for production and international programme exchange,” 2015</Ref>
+</Refs>

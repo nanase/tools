@@ -1,5 +1,5 @@
 /* ラプラス変換のページの章（ビルド時に HTML にする）。形は z 変換のページと同じ（lib/page/chapter-html.ts） */
-import { finishChapters, makeChapters, type Part, refsBox, rf } from '@lib/page/chapter-html';
+import { finishChapters, makeChapters, type Part, rf } from '@lib/page/chapter-html';
 
 export const TOC: Part[] = [
   [
@@ -37,7 +37,7 @@ const sCv = (label: string) =>
 const live = (id: string, ph: string) => `<p class="live hh" id="${id}" data-ph="${ph}"></p>`;
 
 /** 出典（番号は本文の rf(n) と同じ並び） */
-const REFS: [string, string][] = [
+export const REFS: [string, string][] = [
   [
     'ラプラス変換・s 平面・収束域・伝達関数',
     'A. V. Oppenheim, A. S. Willsky, S. H. Nawab, <i>Signals and Systems</i>, 2nd ed., Prentice Hall, 1997, 9 章',
@@ -145,7 +145,7 @@ ${part(1)}
   <p class="take">虚軸が収束域に入るのは、極がすべて左半分にあるときだけです。そのときだけ断面がフーリエ変換になります。</p>
 </section>
 ${qnav()}
-${refsBox(REFS)}`;
+`;
 
 /** 章の HTML */
 export const chaptersHtml = (): string => finishChapters(raw());

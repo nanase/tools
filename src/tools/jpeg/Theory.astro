@@ -1,4 +1,7 @@
 ---
+import Cite from '@components/Cite.astro';
+import Ref from '@components/Ref.astro';
+import Refs from '@components/Refs.astro';
 // 動作原理と式。代入した式（#subst）は client.ts が入れる
 import { EQS } from './theory';
 ---
@@ -15,17 +18,17 @@ import { EQS } from './theory';
 <p>情報が失われるのは、色差の間引きと量子化、それに途中の丸めだけです。そのあとの記号化とハフマン符号は可逆です。</p>
 
 <h3>色の変換と間引き</h3>
-<p>色は JFIF の式で、RGB から輝度 <math><mi>Y</mi></math> と色差 <math><msub><mi>C</mi><mi>b</mi></msub></math>・<math><msub><mi>C</mi><mi>r</mi></msub></math> に変えます<a class="rf" href="#thy-r1">[1]</a>。人の目は明るさに比べて色の細かさに鈍いため、色差の標本は次のどちらかで 1/2 に間引きます。</p>
+<p>色は JFIF の式で、RGB から輝度 <math><mi>Y</mi></math> と色差 <math><msub><mi>C</mi><mi>b</mi></msub></math>・<math><msub><mi>C</mi><mi>r</mi></msub></math> に変えます<Cite n={1} />。人の目は明るさに比べて色の細かさに鈍いため、色差の標本は次のどちらかで 1/2 に間引きます。</p>
 <ul class="tl">
   <li>4:2:2: 横に 1/2</li>
   <li>4:2:0: 縦横に 1/2</li>
 </ul>
-<p>間引いた標本は受け持つ画素の平均で、その中心にあるとみなします<a class="rf" href="#thy-r1">[1]</a>。</p>
+<p>間引いた標本は受け持つ画素の平均で、その中心にあるとみなします<Cite n={1} />。</p>
 <p>輝度のブロックと、同じ範囲の色差のブロックをまとめたものを MCU（最小符号化単位）といいます。画像の端は MCU の大きさまで端の画素を繰り返して埋めます。</p>
 <div class="eqs"><Fragment set:html={EQS.color} /></div>
 
 <h3>DCT</h3>
-<p>DCT（離散コサイン変換）はブロックの 64 個の標本を、64 個の基底の模様の重み <math><mrow><mi>F</mi><mo stretchy="false">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="false">)</mo></mrow></math> に置き換えます<a class="rf" href="#thy-r2">[2]</a>。</p>
+<p>DCT（離散コサイン変換）はブロックの 64 個の標本を、64 個の基底の模様の重み <math><mrow><mi>F</mi><mo stretchy="false">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="false">)</mo></mrow></math> に置き換えます<Cite n={2} />。</p>
 <ul class="tl">
   <li><b>DC 係数</b>: 左上の係数。平均の明るさから 128 を引いたものの 8 倍</li>
   <li><b>AC 係数</b>: ほかの係数</li>
@@ -34,8 +37,8 @@ import { EQS } from './theory';
 <div class="eqs"><Fragment set:html={EQS.dct} /></div>
 
 <h3>量子化</h3>
-<p>量子化は係数を量子化テーブルの値 <math><mrow><mi>Q</mi><mo stretchy="false">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="false">)</mo></mrow></math> で割って丸めます<a class="rf" href="#thy-r2">[2]</a>。高い周波数ほど <math><mrow><mi>Q</mi><mo stretchy="false">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="false">)</mo></mrow></math> が大きく、細かい模様の小さな係数の多くが 0 になります。</p>
-<p>品質は IJG（libjpeg）の決め方で、基準の表<a class="rf" href="#thy-r2">[2]</a>を倍率 <math><mi>s</mi></math> [%] で拡大縮小し、1〜255 に収めます<a class="rf" href="#thy-r3">[3]</a>。品質 50 で基準の表のまま、100 ですべて 1 です。</p>
+<p>量子化は係数を量子化テーブルの値 <math><mrow><mi>Q</mi><mo stretchy="false">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="false">)</mo></mrow></math> で割って丸めます<Cite n={2} />。高い周波数ほど <math><mrow><mi>Q</mi><mo stretchy="false">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="false">)</mo></mrow></math> が大きく、細かい模様の小さな係数の多くが 0 になります。</p>
+<p>品質は IJG（libjpeg）の決め方で、基準の表<Cite n={2} />を倍率 <math><mi>s</mi></math> [%] で拡大縮小し、1〜255 に収めます<Cite n={3} />。品質 50 で基準の表のまま、100 ですべて 1 です。</p>
 <p>量子化テーブルはファイルに入れて送るため、復号器は同じ値を掛けて係数を戻せます。</p>
 <div class="eqs">
   <Fragment set:html={EQS.quant} />
@@ -43,7 +46,7 @@ import { EQS } from './theory';
 </div>
 
 <h3>記号化</h3>
-<p>量子化した係数は低い周波数から高い周波数へジグザグに並べます<a class="rf" href="#thy-r2">[2]</a>。</p>
+<p>量子化した係数は低い周波数から高い周波数へジグザグに並べます<Cite n={2} />。</p>
 <h4>DC 係数</h4>
 <p>走査の順で 1 つ前の同じ成分のブロックとの差分を、次の 2 つで表します。</p>
 <ul class="tl">
@@ -59,15 +62,15 @@ import { EQS } from './theory';
 <div class="eqs"><Fragment set:html={EQS.code} /></div>
 
 <h3>ハフマン符号</h3>
-<p>記号はハフマン符号にします。輝度と色差に別の表を使います<a class="rf" href="#thy-r2">[2]</a>。</p>
+<p>記号はハフマン符号にします。輝度と色差に別の表を使います<Cite n={2} />。</p>
 <ul class="tl">
   <li><b>標準の表</b>: Annex K の K.3〜K.6</li>
-  <li><b>最適化</b>: この画像の記号の出現回数から、長さ 16 ビット以下という制限つきでハフマン木を作る。K.2 の手順<a class="rf" href="#thy-r2">[2]</a><a class="rf" href="#thy-r4">[4]</a></li>
+  <li><b>最適化</b>: この画像の記号の出現回数から、長さ 16 ビット以下という制限つきでハフマン木を作る。K.2 の手順<Cite n={[2, 4]} /></li>
 </ul>
 <p>符号化したデータの中に 0xFF のバイトが現れたら、マーカと区別するため後に 0x00 を挟みます。最後のバイトの余りは 1 で埋めます。</p>
 
 <h3>ファイルの構成</h3>
-<p>ファイルは次の並びです<a class="rf" href="#thy-r1">[1]</a><a class="rf" href="#thy-r2">[2]</a>。</p>
+<p>ファイルは次の並びです<Cite n={[1, 2]} />。</p>
 <ol class="flow" aria-label="ファイルの並び">
   <li><b>SOI</b><span>始まり</span></li>
   <li><b>APP0</b><span>JFIF</span></li>
@@ -78,21 +81,21 @@ import { EQS } from './theory';
   <li><b>データ</b><span>符号化したデータ</span></li>
   <li><b>EOI</b><span>終わり</span></li>
 </ol>
-<p>このツールはこの並びのファイルを自前の符号器で作り、自前の復号器で画素に戻して表示します。復号では色差を最近傍か線形の補間で画素の数に戻します<a class="rf" href="#thy-r5">[5]</a>。</p>
+<p>このツールはこの並びのファイルを自前の符号器で作り、自前の復号器で画素に戻して表示します。復号では色差を最近傍か線形の補間で画素の数に戻します<Cite n={5} />。</p>
 
 <h3>PSNR</h3>
-<p>PSNR は元の画像と復号した画像の平均二乗誤差 <math><mi mathvariant="normal">MSE</mi></math> から求めます<a class="rf" href="#thy-r6">[6]</a>。<math><mi>Y</mi></math> は両方の画像の RGB から JFIF の式で求めた輝度で比べます。</p>
+<p>PSNR は元の画像と復号した画像の平均二乗誤差 <math><mi mathvariant="normal">MSE</mi></math> から求めます<Cite n={6} />。<math><mi>Y</mi></math> は両方の画像の RGB から JFIF の式で求めた輝度で比べます。</p>
 <div class="eqs"><Fragment set:html={EQS.psnr} /></div>
 
 <h3>出典</h3>
-<ol class="refs">
-  <li id="thy-r1"><span class="rf-for">色の変換、色差の標本の位置、APP0</span><span class="rf-src">E. Hamilton, <a href="https://www.w3.org/Graphics/JPEG/jfif3.pdf" target="_blank" rel="noopener">JPEG File Interchange Format, Version 1.02</a>, C-Cube Microsystems, 1992</span></li>
-  <li id="thy-r2"><span class="rf-for">DCT・逆 DCT・量子化・ジグザグ順・DC の差分と AC のランレングス・ハフマン符号・マーカ（A.3.3・A.3.4・図 A.6・F.1.2・Annex B・Annex C）、量子化テーブルとハフマン表の標準（Annex K の表 K.1〜K.6）、最適なハフマン表の作り方（K.2）</span><span class="rf-src">ITU-T Recommendation T.81 | ISO/IEC 10918-1, <a href="https://www.w3.org/Graphics/JPEG/itu-t81.pdf" target="_blank" rel="noopener">Digital compression and coding of continuous-tone still images – Requirements and guidelines</a>, 1992</span></li>
-  <li id="thy-r3"><span class="rf-for">品質の式</span><span class="rf-src">Independent JPEG Group, <a href="https://ijg.org/" target="_blank" rel="noopener">libjpeg</a>, jcparam.c の jpeg_quality_scaling と jpeg_add_quant_table</span></li>
-  <li id="thy-r4"><span class="rf-for">最適なハフマン表</span><span class="rf-src">Independent JPEG Group, <a href="https://ijg.org/" target="_blank" rel="noopener">libjpeg</a> 版 6b, jchuff.c の jpeg_gen_optimal_table</span></li>
-  <li id="thy-r5"><span class="rf-for">色差の線形補間</span><span class="rf-src">Independent JPEG Group, <a href="https://ijg.org/" target="_blank" rel="noopener">libjpeg</a> 版 6b, jdsample.c の fancy upsampling。版 7 で DCT による拡大に替わった</span></li>
-  <li id="thy-r6"><span class="rf-for">PSNR</span><span class="rf-src">Q. Huynh-Thu, M. Ghanbari, “Scope of validity of PSNR in image/video quality assessment,” <i>Electronics Letters</i>, vol. 44, no. 13, pp. 800–801, 2008</span></li>
-</ol>
+<Refs>
+  <Ref for="色の変換、色差の標本の位置、APP0">E. Hamilton, <a href="https://www.w3.org/Graphics/JPEG/jfif3.pdf" target="_blank" rel="noopener">JPEG File Interchange Format, Version 1.02</a>, C-Cube Microsystems, 1992</Ref>
+  <Ref for="DCT・逆 DCT・量子化・ジグザグ順・DC の差分と AC のランレングス・ハフマン符号・マーカ（A.3.3・A.3.4・図 A.6・F.1.2・Annex B・Annex C）、量子化テーブルとハフマン表の標準（Annex K の表 K.1〜K.6）、最適なハフマン表の作り方（K.2）">ITU-T Recommendation T.81 | ISO/IEC 10918-1, <a href="https://www.w3.org/Graphics/JPEG/itu-t81.pdf" target="_blank" rel="noopener">Digital compression and coding of continuous-tone still images – Requirements and guidelines</a>, 1992</Ref>
+  <Ref for="品質の式">Independent JPEG Group, <a href="https://ijg.org/" target="_blank" rel="noopener">libjpeg</a>, jcparam.c の jpeg_quality_scaling と jpeg_add_quant_table</Ref>
+  <Ref for="最適なハフマン表">Independent JPEG Group, <a href="https://ijg.org/" target="_blank" rel="noopener">libjpeg</a> 版 6b, jchuff.c の jpeg_gen_optimal_table</Ref>
+  <Ref for="色差の線形補間">Independent JPEG Group, <a href="https://ijg.org/" target="_blank" rel="noopener">libjpeg</a> 版 6b, jdsample.c の fancy upsampling。版 7 で DCT による拡大に替わった</Ref>
+  <Ref for="PSNR">Q. Huynh-Thu, M. Ghanbari, “Scope of validity of PSNR in image/video quality assessment,” <i>Electronics Letters</i>, vol. 44, no. 13, pp. 800–801, 2008</Ref>
+</Refs>
 
 <h3>このツールで決めたこと</h3>
 <ul class="tl">

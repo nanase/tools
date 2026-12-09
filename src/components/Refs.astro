@@ -1,0 +1,37 @@
+---
+/**
+ * 出典の番号付きの一覧。並び順に 1 から番号を振り、id（lib/page/cite.ts の refId）を付ける。
+ * 中に Ref を並べるか、文字だけの出典なら items で渡す（url があれば書誌をリンクにする）。
+ * 部品は自分が何番目かを知らないので、Ref を並べたときは slot を描いてから、Ref の目印（data-ref）を並び順の id に置き換える。
+ * 本文からは Cite（文字列の中では cite()）で番号を指す。見た目は site.css の .refs
+ */
+import { type RefItem, refId, THY } from '@lib/page/cite';
+import Ref from './Ref.astro';
+
+interface Props {
+  items?: readonly RefItem[];
+  /** id の頭。章立てのページは ref- */
+  pre?: string;
+}
+const { items, pre = THY } = Astro.props;
+if (items && Astro.slots.has('default')) throw new Error('Refs: items と中の Ref は一緒に渡せません');
+let n = 0;
+const html = items
+  ? ''
+  : (await Astro.slots.render('default')).replace(/<li data-ref>/g, () => `<li id="${refId(++n, pre)}">`);
+/* 目印の形が変わって置き換え損ねたり、n を渡した Ref が混ざったりすると、番号と id がずれる */
+if (!items && (html.includes('data-ref') || (html.match(/<li\b/g) ?? []).length !== n)) {
+  throw new Error('Refs: 中の Ref に並び順の id を振れませんでした');
+}
+---
+{
+  items ? (
+    <ol class="refs">
+      {items.map((r, i) => (
+        <Ref n={i + 1} pre={pre} for={r.for}>{r.url ? <a href={r.url} target="_blank" rel="noopener">{r.src}</a> : r.src}</Ref>
+      ))}
+    </ol>
+  ) : (
+    <ol class="refs" set:html={html} />
+  )
+}

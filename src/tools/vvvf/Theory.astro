@@ -1,18 +1,22 @@
 ---
+import Cite from '@components/Cite.astro';
+import Ref from '@components/Ref.astro';
+import Refs from '@components/Refs.astro';
+import { cite } from '@lib/page/cite';
+
 // 動作原理と式
 const sub = (b: string, s: string) => `<msub>${b}<mrow>${s}</mrow></msub>`;
 const fr = (a: string, b: string) => `<mfrac><mrow>${a}</mrow><mrow>${b}</mrow></mfrac>`;
 const f1 = sub('<mi>f</mi>', '<mn>1</mn>');
 const fc = sub('<mi>f</mi>', '<mi>c</mi>');
 const fs = sub('<mi>f</mi>', '<mi>s</mi>');
-const rf = (i: number) => `<a class="rf" href="#thy-r${i}">[${i}]</a>`;
 ---
 <h3>全体の流れ</h3>
 <ol class="flow"><li>架線の直流</li><li>インバータのスイッチ</li><li>3 本の交流</li><li>モータ</li><li>車輪</li></ol>
 <ul class="tl">
-  <li>VVVF は電圧と周波数を変える制御（Variable Voltage Variable Frequency）で、インバータのスイッチのオン・オフで交流を作る<Fragment set:html={rf(1)} /></li>
+  <li>VVVF は電圧と周波数を変える制御（Variable Voltage Variable Frequency）で、インバータのスイッチのオン・オフで交流を作る<Cite n={1} /></li>
   <li>図の出力は 3 相のうちの 1 相で、音の線間電圧は 2 相の差</li>
-  <li>オン・オフの細かい揺れで磁力が変わり、モータの鉄心が振動して音になる<Fragment set:html={`${rf(2)}${rf(3)}`} /></li>
+  <li>オン・オフの細かい揺れで磁力が変わり、モータの鉄心が振動して音になる<Fragment set:html={`${cite(2)}${cite(3)}`} /></li>
 </ul>
 
 <h3>速度と基本波</h3>
@@ -45,8 +49,8 @@ const rf = (i: number) => `<a class="rf" href="#thy-r${i}">[${i}]</a>`;
 <ul class="tl">
   <li>同期: キャリアを基本波の整数 <math><mi>N</mi></math> 倍に固定する</li>
   <li>非同期: キャリアの周波数を基本波と無関係に決める</li>
-  <li>倍率が小さいまま非同期を続けると、うなりが出る<Fragment set:html={rf(4)} /></li>
-  <li>スイッチの回数に上限があるので、速くなると倍率を下げ、同期へ移る<Fragment set:html={rf(1)} /></li>
+  <li>倍率が小さいまま非同期を続けると、うなりが出る<Cite n={4} /></li>
+  <li>スイッチの回数に上限があるので、速くなると倍率を下げ、同期へ移る<Cite n={1} /></li>
   <li>1 パルスは最も高い電圧を出すモードで、基本波 1 周期にオン・オフが 1 回</li>
 </ul>
 
@@ -55,12 +59,12 @@ const rf = (i: number) => `<a class="rf" href="#thy-r${i}">[${i}]</a>`;
   <math display="block" set:html={`<mi>f</mi><mo>=</mo><mi>k</mi>${fc}<mo>±</mo><mi>l</mi>${f1}`} />
 </div>
 <ul class="tl">
-  <li>線間電圧の成分はキャリアの整数倍の両脇に基本波の整数倍の間隔で並ぶ<Fragment set:html={`${rf(5)}${rf(6)}`} /></li>
+  <li>線間電圧の成分はキャリアの整数倍の両脇に基本波の整数倍の間隔で並ぶ<Fragment set:html={`${cite(5)}${cite(6)}`} /></li>
   <li>変調率が小さい低速は <math set:html={`<mn>2</mn>${fc}<mo>±</mo>${f1}`} /> が強い</li>
   <li>変調率が上がると <math set:html={`${fc}<mo>±</mo><mn>2</mn>${f1}`} /> が強くなり、音の幅が広がる</li>
   <li>1 パルスの成分は基本波の 5・7・11・13 倍…</li>
-  <li>京急の音階は発車直後にキャリアを段階的に変えて作られている<Fragment set:html={rf(7)} /></li>
-  <li>キャリアの選び方でモータの共振に当たるかが変わり、音の大きさが大きく変わる<Fragment set:html={rf(3)} /></li>
+  <li>京急の音階は発車直後にキャリアを段階的に変えて作られている<Cite n={7} /></li>
+  <li>キャリアの選び方でモータの共振に当たるかが変わり、音の大きさが大きく変わる<Cite n={3} /></li>
 </ul>
 
 <h3>レールの音</h3>
@@ -69,32 +73,32 @@ const rf = (i: number) => `<a class="rf" href="#thy-r${i}">[${i}]</a>`;
 </div>
 <dl class="syms">
   <dt><math><mi>t</mi></math></dt><dd>同じ車軸が継ぎ目を踏む間隔</dd>
-  <dt><math><mi>L</mi></math></dt><dd>継ぎ目の間隔（定尺レールは 25 m、ロングレールは 200 m 以上）<Fragment set:html={rf(13)} /></dd>
+  <dt><math><mi>L</mi></math></dt><dd>継ぎ目の間隔（定尺レールは 25 m、ロングレールは 200 m 以上）<Cite n={13} /></dd>
 </dl>
 <ul class="tl">
-  <li>25 m のレールで 90 km/h なら、1 秒に 1 回踏む<Fragment set:html={rf(13)} /></li>
+  <li>25 m のレールで 90 km/h なら、1 秒に 1 回踏む<Cite n={13} /></li>
   <li>編成の全車軸が 1 つの継ぎ目を前から順に踏む</li>
-  <li>録音では、連結部をはさむ 2 つの台車の 4 本が 2.1・4.1・2.1 m の間隔で 1 組に聞こえる<Fragment set:html={rf(14)} /></li>
-  <li>台車の真上の車内は音が大きく、台車から床へ伝わる振動の寄与が大きい<Fragment set:html={rf(16)} /></li>
+  <li>録音では、連結部をはさむ 2 つの台車の 4 本が 2.1・4.1・2.1 m の間隔で 1 組に聞こえる<Cite n={14} /></li>
+  <li>台車の真上の車内は音が大きく、台車から床へ伝わる振動の寄与が大きい<Cite n={16} /></li>
   <li>遠い車両の音は小さく、遅れて届く</li>
 </ul>
 
 <h3>車種</h3>
 <ul class="tl">
-  <li>東急 5000系: 日立の IGBT。2011 年度以降の装置はスペクトラム拡散で磁励音が静か<Fragment set:html={rf(8)} /></li>
-  <li>東急 5000系と 5050系は全電気ブレーキで、停止直前に独特の音が出る<Fragment set:html={rf(9)} /></li>
-  <li>東急 9000系: 日立の GTO<Fragment set:html={rf(10)} /></li>
-  <li>京急 新1000形: 1・2 次車がシーメンスの GTO。音階が流れた編成は 2021 年 7 月に運用を終えた<Fragment set:html={rf(11)} /></li>
-  <li>E233系 1000番台: 三菱などの IGBT で 2 レベル。発車から一定のキャリアで走る<Fragment set:html={`${rf(12)}${rf(17)}`} /></li>
-  <li>207系 1000番台: 東芝の GTO。一部に三菱製もあるが磁励音は同じ<Fragment set:html={rf(18)} /></li>
-  <li>阪急 8300系: 東洋電機製造の GTO。製造時期で磁励音が異なる<Fragment set:html={rf(19)} /></li>
-  <li>阪神 5500系: 三菱の GTO。加速と減速の大きいジェットカー<Fragment set:html={rf(20)} /></li>
-  <li>名古屋市営 6000形: 更新前は東芝・三菱・日立の GTO。発車から同期で走る<Fragment set:html={`${rf(12)}${rf(21)}`} /></li>
+  <li>東急 5000系: 日立の IGBT。2011 年度以降の装置はスペクトラム拡散で磁励音が静か<Cite n={8} /></li>
+  <li>東急 5000系と 5050系は全電気ブレーキで、停止直前に独特の音が出る<Cite n={9} /></li>
+  <li>東急 9000系: 日立の GTO<Cite n={10} /></li>
+  <li>京急 新1000形: 1・2 次車がシーメンスの GTO。音階が流れた編成は 2021 年 7 月に運用を終えた<Cite n={11} /></li>
+  <li>E233系 1000番台: 三菱などの IGBT で 2 レベル。発車から一定のキャリアで走る<Fragment set:html={`${cite(12)}${cite(17)}`} /></li>
+  <li>207系 1000番台: 東芝の GTO。一部に三菱製もあるが磁励音は同じ<Cite n={18} /></li>
+  <li>阪急 8300系: 東洋電機製造の GTO。製造時期で磁励音が異なる<Cite n={19} /></li>
+  <li>阪神 5500系: 三菱の GTO。加速と減速の大きいジェットカー<Cite n={20} /></li>
+  <li>名古屋市営 6000形: 更新前は東芝・三菱・日立の GTO。発車から同期で走る<Fragment set:html={`${cite(12)}${cite(21)}`} /></li>
 </ul>
 
 <h3>このツールで決めたこと</h3>
 <ul class="tl">
-  <li>車種ごとのモードの切り替えとキャリアの値は、公開されている推定値をそのまま使う<Fragment set:html={rf(12)} /></li>
+  <li>車種ごとのモードの切り替えとキャリアの値は、公開されている推定値をそのまま使う<Cite n={12} /></li>
   <li>メーカーの公表値でも実車の録音でもないので、実車と違う可能性がある</li>
   <li>推定値にある特別な波形は普通の同期 PWM に近似する（3 パルスの変種、シーメンスの電流の高調波を抑える波形）</li>
   <li>同じ理由で、線間電圧の音は電圧の波形をそのまま鳴らしたもので、車内で聞こえる音の測定ではない</li>
@@ -108,18 +112,18 @@ const rf = (i: number) => `<a class="rf" href="#thy-r${i}">[${i}]</a>`;
   <li>線間電圧の音と磁力の音は割合を決めて同時に鳴らす。実車で両方が聞こえるという試聴の印象に基づくもので、割合の既定の 50 % は測定ではない</li>
   <li>インバータは 2 台で、2 台目は速度を 0.4 % 変えて半分の大きさで重ねる</li>
   <li>走行音は歯車のかみ合いの音、雑音、低いうなりで作る。速いほど大きく、高速ではスイッチの音より大きくする</li>
-  <li>レールの音の音色と 1 組の並びは、秩父鉄道の車内の録音を約 70 km/h の区間で解析して決める。録音の音そのものは使わない<Fragment set:html={rf(14)} /></li>
+  <li>レールの音の音色と 1 組の並びは、秩父鉄道の車内の録音を約 70 km/h の区間で解析して決める。録音の音そのものは使わない<Cite n={14} /></li>
   <li>打音は雑音を 185・380・700・2700 Hz の帯域に分け、速い減衰と弱い余韻で鳴らす</li>
   <li>録音にない 72 Hz の音と 185 Hz の +4 dB は、体に伝わる振動の代わりに試聴で足す</li>
   <li>距離による減りは、近い範囲の 3 dB/m と、−9 dB から始まる 0.3 dB/m の和とする。録音の 1 か所から推定し、遠い車両の強さは試聴で決める</li>
   <li>打音の大きさは録音の走行音との比から決め、−3 dB の走行音を基準にする。車種によって音色は変えない</li>
-  <li>打音は速度の 1.25 乗で大きくする。解析した速度は 68〜75 km/h だけで、ほかの速度は測っていない。分岐器の衝撃音の文献では山がほぼ 20 log<sub>10</sub> V で増える<Fragment set:html={rf(15)} /></li>
+  <li>打音は速度の 1.25 乗で大きくする。解析した速度は 68〜75 km/h だけで、ほかの速度は測っていない。分岐器の衝撃音の文献では山がほぼ 20 log<sub>10</sub> V で増える<Cite n={15} /></li>
   <li>聞く車両は編成の真ん中あたりとする。連結部寄りの席は車端から 0.5 m で、録音の打音の大きさから推定した</li>
-  <li>編成は東急 5000系と E233系が 10 両、東急 9000系・京急 新1000形・阪急 8300系が 8 両、207系が 7 両、名古屋市営 6000形が 5 両、阪神 5500系が 4 両<Fragment set:html={`${rf(8)}${rf(10)}${rf(11)}${rf(17)}${rf(18)}${rf(19)}${rf(20)}${rf(21)}`} /></li>
+  <li>編成は東急 5000系と E233系が 10 両、東急 9000系・京急 新1000形・阪急 8300系が 8 両、207系が 7 両、名古屋市営 6000形が 5 両、阪神 5500系が 4 両<Fragment set:html={`${cite(8)}${cite(10)}${cite(11)}${cite(17)}${cite(18)}${cite(19)}${cite(20)}${cite(21)}`} /></li>
   <li>車体の長さは 20 m（京急 新1000形は 18 m、阪急 8300系と阪神 5500系は 19 m）で、台車の中心の間隔 13.8 m（同 12 m、12.6 m）と車軸の間隔 2.1 m は仮定する。録音の打音の間隔はこの値に合うが、秩父鉄道の車両での話で、各車種の値の確認にはならない</li>
   <li>阪急 8300系の推定値は装置を日立としているが、諸元の出典では東洋電機製造なので、東洋電機製造と書く</li>
-  <li>車内の機器の音は、電源装置の 120 Hz と 60 Hz のうなりに空調の送風を足して作る。停車中の新幹線の車内の録音の山と帯域に合わせたもので、通勤電車の装置とは違う可能性がある<Fragment set:html={rf(22)} /></li>
-  <li>機器の音の大きさは東京の地下鉄の車内の録音に合わせ、停車中の音を電気ブレーキ中より 11〜13 dB 小さくする。運転を始めると鳴り、緊急停止で消える<Fragment set:html={rf(23)} /></li>
+  <li>車内の機器の音は、電源装置の 120 Hz と 60 Hz のうなりに空調の送風を足して作る。停車中の新幹線の車内の録音の山と帯域に合わせたもので、通勤電車の装置とは違う可能性がある<Cite n={22} /></li>
+  <li>機器の音の大きさは東京の地下鉄の車内の録音に合わせ、停車中の音を電気ブレーキ中より 11〜13 dB 小さくする。運転を始めると鳴り、緊急停止で消える<Cite n={23} /></li>
   <li>反響の値は実測ではない。地上は残響時間 0.45 秒、トンネルは 2.4 秒で、トンネルでは走行音を 1.35 倍にする</li>
   <li>VVVF の反響はスイッチの音だけに付け、残響時間 0.5 秒。音が急に出たり消えたりせず聞こえるのは反響のためという考えを試すもので、実測ではない。強いは直接音 0.6 倍・反響 0.9 倍、弱いは 0.85 倍・0.5 倍</li>
   <li>ステレオは 2 台のインバータを左右へ振り、継ぎ目の音を席より前（左）から後ろ（右）へ移す。遠い音ほど中央へ寄せる</li>
@@ -130,28 +134,28 @@ const rf = (i: number) => `<a class="rf" href="#thy-r${i}">[${i}]</a>`;
 </ul>
 
 <h3>出典</h3>
-<ol class="refs">
-  <li id="thy-r1"><span class="rf-for">VVVF の制御・スイッチの素子</span><span class="rf-src">「鉄道車両のVVVFインバータ制御」、Wikipedia、<a href="https://ja.wikipedia.org/wiki/鉄道車両のVVVFインバータ制御">ja.wikipedia.org</a></span></li>
-  <li id="thy-r2"><span class="rf-for">磁励音のしくみ</span><span class="rf-src">「京急『歌う電車』なぜ生まれた？ 最近は歌わないどころか『静かな電車』ばかりのワケ」、乗りものニュース、<a href="https://trafficnews.jp/post/108487">trafficnews.jp</a></span></li>
-  <li id="thy-r3"><span class="rf-for">PWM の磁気騒音とキャリアの選び方</span><span class="rf-src">J. Le Besnerais, V. Lanfranchi, M. Hecquet, and P. Brochet, “Characterization and Reduction of Audible Magnetic Noise Due to PWM Supply in Induction Machines,” <i>IEEE Transactions on Industrial Electronics</i>, vol. 57, no. 4, pp. 1288–1295, 2010, <a href="https://doi.org/10.1109/TIE.2009.2029529">doi:10.1109/TIE.2009.2029529</a></span></li>
-  <li id="thy-r4"><span class="rf-for">倍率の小さい非同期のうなり</span><span class="rf-src">Y. Iwaji, T. Sukegawa, T. Okuyama, T. Ikimi, M. Shigyo, and M. Tobise, “A new PWM method to reduce beat phenomenon in large-capacity inverters with low switching frequency,” <i>IEEE Transactions on Industry Applications</i>, vol. 35, no. 3, pp. 606–612, 1999, <a href="https://doi.org/10.1109/28.767011">doi:10.1109/28.767011</a></span></li>
-  <li id="thy-r5"><span class="rf-for">PWM の周波数成分の解析</span><span class="rf-src">S. R. Bowes and B. M. Bird, “Novel approach to the analysis and synthesis of modulation processes in power convertors,” <i>Proceedings of the Institution of Electrical Engineers</i>, vol. 122, no. 5, p. 507, 1975, <a href="https://doi.org/10.1049/piee.1975.0141">doi:10.1049/piee.1975.0141</a></span></li>
-  <li id="thy-r6"><span class="rf-for">PWM の教科書</span><span class="rf-src">D. G. Holmes and T. A. Lipo, <i>Pulse Width Modulation for Power Converters</i>, IEEE Press, 2003, <a href="https://doi.org/10.1109/9780470546284">doi:10.1109/9780470546284</a></span></li>
-  <li id="thy-r7"><span class="rf-for">京急の音階</span><span class="rf-src">「京急『歌う電車』なぜ生まれた？」、乗りものニュース、<a href="https://trafficnews.jp/post/108487">trafficnews.jp</a>。段階の値は [12] の推定</span></li>
-  <li id="thy-r8"><span class="rf-for">東急 5000系の装置と諸元</span><span class="rf-src">「東急5000系電車 (2代)」、Wikipedia、<a href="https://ja.wikipedia.org/wiki/東急5000系電車_(2代)">ja.wikipedia.org</a></span></li>
-  <li id="thy-r9"><span class="rf-for">5000系の停止直前の音</span><span class="rf-src">「通勤電車図鑑」、<a href="https://www.asahi-net.or.jp/~eg6f-tkhs/tetu/tokyu_20m.htm">asahi-net.or.jp</a></span></li>
-  <li id="thy-r10"><span class="rf-for">東急 9000系の諸元</span><span class="rf-src">「東急9000系電車」、Wikipedia、<a href="https://ja.wikipedia.org/wiki/東急9000系電車">ja.wikipedia.org</a></span></li>
-  <li id="thy-r11"><span class="rf-for">京急 新1000形の諸元と音階</span><span class="rf-src">「京急新1000形電車」、Wikipedia、<a href="https://ja.wikipedia.org/wiki/京急新1000形電車">ja.wikipedia.org</a></span></li>
-  <li id="thy-r12"><span class="rf-for">モードの切り替えとキャリアの推定値</span><span class="rf-src">VvvfGeeks, “YAML-Files”（VVVF Simulator のサンプル）, <a href="https://github.com/VvvfGeeks/YAML-Files">github.com/VvvfGeeks/YAML-Files</a>。数値だけを参照し、コードは使っていない</span></li>
-  <li id="thy-r13"><span class="rf-for">レールの長さと継ぎ目の音</span><span class="rf-src">「列車の『ガタンゴトン』、なぜあまり聞けなくなった？ 鍵は『ロング』と『斜め』」、乗りものニュース、<a href="https://trafficnews.jp/post/79702">trafficnews.jp</a></span></li>
-  <li id="thy-r14"><span class="rf-for">レールの音の解析に使った車内の録音</span><span class="rf-src">Heigh-hoo, “chichibu.wav”, Freesound（CC0）, <a href="https://freesound.org/s/88409/">freesound.org/s/88409</a>。解析にだけ使い、音は含めていない</span></li>
-  <li id="thy-r15"><span class="rf-for">衝撃音の速度による変化（分岐器）</span><span class="rf-src">P. T. Torstensson, G. Squicciarini, M. Krüger, B. A. Pålsson, J. C. O. Nielsen, and D. J. Thompson, “Wheel–rail impact loads and noise generated at railway crossings – Influence of vehicle speed and crossing dip angle,” <i>Journal of Sound and Vibration</i>, vol. 456, pp. 119–136, 2019, <a href="https://doi.org/10.1016/j.jsv.2019.04.034">doi:10.1016/j.jsv.2019.04.034</a></span></li>
-  <li id="thy-r16"><span class="rf-for">台車から車内へ伝わる音</span><span class="rf-src">M. Asahina, T. Tomioka, S. Matsuo, and T. Yoshimura,「伝達経路解析の鉄道車両の車内騒音・振動への適用検討」, <i>Transactions of the JSME</i>, vol. 90, no. 929, 23-00030, 2024, <a href="https://doi.org/10.1299/transjsme.23-00030">doi:10.1299/transjsme.23-00030</a></span></li>
-  <li id="thy-r17"><span class="rf-for">E233系の装置と諸元</span><span class="rf-src">「JR東日本E233系電車」、Wikipedia、<a href="https://ja.wikipedia.org/wiki/JR東日本E233系電車">ja.wikipedia.org</a></span></li>
-  <li id="thy-r18"><span class="rf-for">207系の装置と諸元</span><span class="rf-src">「JR西日本207系電車」、Wikipedia、<a href="https://ja.wikipedia.org/wiki/JR西日本207系電車">ja.wikipedia.org</a></span></li>
-  <li id="thy-r19"><span class="rf-for">阪急 8300系の装置と諸元</span><span class="rf-src">「阪急8300系電車」、Wikipedia、<a href="https://ja.wikipedia.org/wiki/阪急8300系電車">ja.wikipedia.org</a></span></li>
-  <li id="thy-r20"><span class="rf-for">阪神 5500系の装置と諸元</span><span class="rf-src">「阪神5500系電車」、Wikipedia、<a href="https://ja.wikipedia.org/wiki/阪神5500系電車">ja.wikipedia.org</a></span></li>
-  <li id="thy-r21"><span class="rf-for">名古屋市営 6000形の装置と諸元</span><span class="rf-src">「名古屋市交通局6000形電車」、Wikipedia、<a href="https://ja.wikipedia.org/wiki/名古屋市交通局6000形電車">ja.wikipedia.org</a></span></li>
-  <li id="thy-r22"><span class="rf-for">車内の機器の音の解析に使った録音</span><span class="rf-src">KoimeMatsuchiya, “Shinkansen Hikari Green Car Interior Ambience Stopped”, Freesound（CC0）, <a href="https://freesound.org/s/872230/">freesound.org/s/872230</a>。解析にだけ使い、音は含めていない</span></li>
-  <li id="thy-r23"><span class="rf-for">停車中の音の大きさの解析に使った録音</span><span class="rf-src">florianreichelt, “ambience noises of a metro train in tokyo while driving”, Freesound（CC0）, <a href="https://freesound.org/s/440602/">freesound.org/s/440602</a>。解析にだけ使い、音は含めていない</span></li>
-</ol>
+<Refs>
+  <Ref for="VVVF の制御・スイッチの素子">「鉄道車両のVVVFインバータ制御」、Wikipedia、<a href="https://ja.wikipedia.org/wiki/鉄道車両のVVVFインバータ制御">ja.wikipedia.org</a></Ref>
+  <Ref for="磁励音のしくみ">「京急『歌う電車』なぜ生まれた？ 最近は歌わないどころか『静かな電車』ばかりのワケ」、乗りものニュース、<a href="https://trafficnews.jp/post/108487">trafficnews.jp</a></Ref>
+  <Ref for="PWM の磁気騒音とキャリアの選び方">J. Le Besnerais, V. Lanfranchi, M. Hecquet, and P. Brochet, “Characterization and Reduction of Audible Magnetic Noise Due to PWM Supply in Induction Machines,” <i>IEEE Transactions on Industrial Electronics</i>, vol. 57, no. 4, pp. 1288–1295, 2010, <a href="https://doi.org/10.1109/TIE.2009.2029529">doi:10.1109/TIE.2009.2029529</a></Ref>
+  <Ref for="倍率の小さい非同期のうなり">Y. Iwaji, T. Sukegawa, T. Okuyama, T. Ikimi, M. Shigyo, and M. Tobise, “A new PWM method to reduce beat phenomenon in large-capacity inverters with low switching frequency,” <i>IEEE Transactions on Industry Applications</i>, vol. 35, no. 3, pp. 606–612, 1999, <a href="https://doi.org/10.1109/28.767011">doi:10.1109/28.767011</a></Ref>
+  <Ref for="PWM の周波数成分の解析">S. R. Bowes and B. M. Bird, “Novel approach to the analysis and synthesis of modulation processes in power convertors,” <i>Proceedings of the Institution of Electrical Engineers</i>, vol. 122, no. 5, p. 507, 1975, <a href="https://doi.org/10.1049/piee.1975.0141">doi:10.1049/piee.1975.0141</a></Ref>
+  <Ref for="PWM の教科書">D. G. Holmes and T. A. Lipo, <i>Pulse Width Modulation for Power Converters</i>, IEEE Press, 2003, <a href="https://doi.org/10.1109/9780470546284">doi:10.1109/9780470546284</a></Ref>
+  <Ref for="京急の音階">「京急『歌う電車』なぜ生まれた？」、乗りものニュース、<a href="https://trafficnews.jp/post/108487">trafficnews.jp</a>。段階の値は [12] の推定</Ref>
+  <Ref for="東急 5000系の装置と諸元">「東急5000系電車 (2代)」、Wikipedia、<a href="https://ja.wikipedia.org/wiki/東急5000系電車_(2代)">ja.wikipedia.org</a></Ref>
+  <Ref for="5000系の停止直前の音">「通勤電車図鑑」、<a href="https://www.asahi-net.or.jp/~eg6f-tkhs/tetu/tokyu_20m.htm">asahi-net.or.jp</a></Ref>
+  <Ref for="東急 9000系の諸元">「東急9000系電車」、Wikipedia、<a href="https://ja.wikipedia.org/wiki/東急9000系電車">ja.wikipedia.org</a></Ref>
+  <Ref for="京急 新1000形の諸元と音階">「京急新1000形電車」、Wikipedia、<a href="https://ja.wikipedia.org/wiki/京急新1000形電車">ja.wikipedia.org</a></Ref>
+  <Ref for="モードの切り替えとキャリアの推定値">VvvfGeeks, “YAML-Files”（VVVF Simulator のサンプル）, <a href="https://github.com/VvvfGeeks/YAML-Files">github.com/VvvfGeeks/YAML-Files</a>。数値だけを参照し、コードは使っていない</Ref>
+  <Ref for="レールの長さと継ぎ目の音">「列車の『ガタンゴトン』、なぜあまり聞けなくなった？ 鍵は『ロング』と『斜め』」、乗りものニュース、<a href="https://trafficnews.jp/post/79702">trafficnews.jp</a></Ref>
+  <Ref for="レールの音の解析に使った車内の録音">Heigh-hoo, “chichibu.wav”, Freesound（CC0）, <a href="https://freesound.org/s/88409/">freesound.org/s/88409</a>。解析にだけ使い、音は含めていない</Ref>
+  <Ref for="衝撃音の速度による変化（分岐器）">P. T. Torstensson, G. Squicciarini, M. Krüger, B. A. Pålsson, J. C. O. Nielsen, and D. J. Thompson, “Wheel–rail impact loads and noise generated at railway crossings – Influence of vehicle speed and crossing dip angle,” <i>Journal of Sound and Vibration</i>, vol. 456, pp. 119–136, 2019, <a href="https://doi.org/10.1016/j.jsv.2019.04.034">doi:10.1016/j.jsv.2019.04.034</a></Ref>
+  <Ref for="台車から車内へ伝わる音">M. Asahina, T. Tomioka, S. Matsuo, and T. Yoshimura,「伝達経路解析の鉄道車両の車内騒音・振動への適用検討」, <i>Transactions of the JSME</i>, vol. 90, no. 929, 23-00030, 2024, <a href="https://doi.org/10.1299/transjsme.23-00030">doi:10.1299/transjsme.23-00030</a></Ref>
+  <Ref for="E233系の装置と諸元">「JR東日本E233系電車」、Wikipedia、<a href="https://ja.wikipedia.org/wiki/JR東日本E233系電車">ja.wikipedia.org</a></Ref>
+  <Ref for="207系の装置と諸元">「JR西日本207系電車」、Wikipedia、<a href="https://ja.wikipedia.org/wiki/JR西日本207系電車">ja.wikipedia.org</a></Ref>
+  <Ref for="阪急 8300系の装置と諸元">「阪急8300系電車」、Wikipedia、<a href="https://ja.wikipedia.org/wiki/阪急8300系電車">ja.wikipedia.org</a></Ref>
+  <Ref for="阪神 5500系の装置と諸元">「阪神5500系電車」、Wikipedia、<a href="https://ja.wikipedia.org/wiki/阪神5500系電車">ja.wikipedia.org</a></Ref>
+  <Ref for="名古屋市営 6000形の装置と諸元">「名古屋市交通局6000形電車」、Wikipedia、<a href="https://ja.wikipedia.org/wiki/名古屋市交通局6000形電車">ja.wikipedia.org</a></Ref>
+  <Ref for="車内の機器の音の解析に使った録音">KoimeMatsuchiya, “Shinkansen Hikari Green Car Interior Ambience Stopped”, Freesound（CC0）, <a href="https://freesound.org/s/872230/">freesound.org/s/872230</a>。解析にだけ使い、音は含めていない</Ref>
+  <Ref for="停車中の音の大きさの解析に使った録音">florianreichelt, “ambience noises of a metro train in tokyo while driving”, Freesound（CC0）, <a href="https://freesound.org/s/440602/">freesound.org/s/440602</a>。解析にだけ使い、音は含めていない</Ref>
+</Refs>

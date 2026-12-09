@@ -1,5 +1,5 @@
 /* z 変換のページの章（ビルド時に HTML にする） */
-import { finishChapters, makeChapters, type Part, refsBox, rf } from '@lib/page/chapter-html';
+import { finishChapters, makeChapters, type Part, rf } from '@lib/page/chapter-html';
 
 export const TOC: Part[] = [
   [
@@ -36,7 +36,7 @@ const qnav = C.nav;
 /** 出典（番号は本文の rf(n) と同じ並び）。節は MIT OpenCourseWare の PDF の目次で確かめた */
 const BOOK = (sec: string): string =>
   `A. V. Oppenheim, R. W. Schafer, <i>Discrete-Time Signal Processing</i>, 3rd ed., Pearson, 2010, ${sec}（MIT OpenCourseWare で公開: <a href="https://ocw.mit.edu/courses/res-6-dtsp-discrete-time-signal-processing/">ocw.mit.edu</a>）`;
-const REFS: [string, string][] = [
+export const REFS: [string, string][] = [
   ['z 変換・収束域・時間のずれ', BOOK('3 章（3.1・3.2・3.4.2・3.6 節）')],
   ['標本化と折り返し', BOOK('4.2 節')],
   ['z = e<sup>sT</sup> の写像（インパルス不変法）', BOOK('4.4.2 節・7.2.1 節')],
@@ -198,7 +198,7 @@ ${part(2)}
   <p class="take">単位円の上を歩くことは周波数を上げることで、極の近くを通ると距離が縮んで |H| に山ができます。</p>
 </section>
 ${qnav()}
-${refsBox(REFS)}`;
+`;
 
 /** 章の HTML */
 export const chaptersHtml = (): string => finishChapters(raw());

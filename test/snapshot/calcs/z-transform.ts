@@ -3,7 +3,7 @@
  * 章の HTML は長さとハッシュ・節の並び・要素の数・出典番号の使われ方で固定する。
  * client・fig（描画と音）は対象外
  */
-import { chaptersHtml, QS, TOC } from '../../../src/tools/z-transform/chapters';
+import { chaptersHtml, QS, REFS, TOC } from '../../../src/tools/z-transform/chapters';
 import { type Scenes, str } from '../support';
 
 const scenes: Scenes = {};
@@ -47,9 +47,11 @@ scenes['chapters/章の HTML 出典'] = () => {
   const used = all(html, /<a class="rf" href="#ref-(\d+)">/g).map(Number);
   return {
     参照: used,
-    一覧: all(html, /<li id="ref-(\d+)">/g),
-    出典の題: all(html, /<span class="rf-for">(.*?)<\/span><span class="rf-src">/g),
-    欠けた参照: used.filter((n) => !html.includes(`id="ref-${n}"`)),
+    /* 一覧はページが Panel と Refs で描く（番号は並び順） */
+    一覧: REFS.map((_, i) => String(i + 1)),
+    出典の題: REFS.map(([f]) => f),
+    書誌: str(REFS.map(([, s]) => s).join('\n')),
+    欠けた参照: used.filter((n) => n > REFS.length),
     ナビ: str(html.slice(html.indexOf('<nav class="qnav"'), html.indexOf('</nav>') + 6)),
     ナビの項目: all(html, /<li><a href="#(q\d+)" data-q/g),
   };

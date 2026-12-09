@@ -1,4 +1,7 @@
 ---
+import Cite from '@components/Cite.astro';
+import Refs from '@components/Refs.astro';
+import { cite } from '@lib/page/cite';
 // 動作原理と式
 import { bigO } from '@lib/ui/big-o';
 import { ALGS } from './algorithms';
@@ -203,7 +206,7 @@ const REFS_OF: Record<string, K[]> = {
 const order: K[] = ['knuth', 'bingmann'];
 for (const a of ALGS) for (const k of REFS_OF[a.id] ?? []) if (!order.includes(k)) order.push(k);
 const num = (k: K) => order.indexOf(k) + 1;
-const Rf = (k: K) => `<a class="rf" href="#thy-r${num(k)}">[${num(k)}]</a>`;
+const Rf = (k: K) => cite(num(k));
 ---
 <h3>操作の数え方</h3>
 <ul class="tl">
@@ -214,7 +217,7 @@ const Rf = (k: K) => `<a class="rf" href="#thy-r${num(k)}">[${num(k)}]</a>`;
 </ul>
 
 <h3>比較の回数の下限</h3>
-<p>比較だけで並べ替えるには、<math><mi>n</mi><mo>!</mo></math> 通りの並びを見分ける必要があります<Fragment set:html={Rf('knuth')} />。</p>
+<p>比較だけで並べ替えるには、<math><mi>n</mi><mo>!</mo></math> 通りの並びを見分ける必要があります<Cite n={num('knuth')} />。</p>
 <div class="eqs"><math display="block"><mrow><msub><mi>C</mi><mi>min</mi></msub><mo>≥</mo><mo stretchy="false">⌈</mo><msub><mi>log</mi><mn>2</mn></msub><mi>n</mi><mo>!</mo><mo stretchy="false">⌉</mo><mo>≈</mo><mi>n</mi><msub><mi>log</mi><mn>2</mn></msub><mi>n</mi><mo>−</mo><mn>1.44</mn><mi>n</mi></mrow></math></div>
 <p>計数・基数などの非比較のソートは値そのものを使うのでこの下限を受けません。</p>
 
@@ -228,7 +231,7 @@ const Rf = (k: K) => `<a class="rf" href="#thy-r${num(k)}">[${num(k)}]</a>`;
 </ul>
 
 <h3>音</h3>
-<p>値 <math><mi>v</mi></math> の音の高さを次の式で決めます。比較では 2 つの値、交換では入れ替えた 2 つの値を鳴らします。値を音にする発想は The Sound of Sorting にならいました<Fragment set:html={Rf('bingmann')} />。</p>
+<p>値 <math><mi>v</mi></math> の音の高さを次の式で決めます。比較では 2 つの値、交換では入れ替えた 2 つの値を鳴らします。値を音にする発想は The Sound of Sorting にならいました<Cite n={num('bingmann')} />。</p>
 <div class="eqs"><math display="block"><mrow><mi>f</mi><mo>=</mo><mn>110</mn><mo>×</mo><msup><mn>2</mn><mrow><mn>4</mn><mo stretchy="false">(</mo><mi>v</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mo>/</mo><mo stretchy="false">(</mo><msub><mi>v</mi><mi>max</mi></msub><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msup><mtext> Hz</mtext></mrow></math></div>
 
 <h3>計算量</h3>
@@ -251,17 +254,7 @@ const Rf = (k: K) => `<a class="rf" href="#thy-r${num(k)}">[${num(k)}]</a>`;
 </table></div>
 
 <h3>出典</h3>
-<ol class="refs">
-  {order.map((k, i) => {
-    const r: Ref = R[k];
-    return (
-      <li id={`thy-r${i + 1}`}>
-        <span class="rf-for">{r.for}</span>
-        <span class="rf-src">{r.url ? <a href={r.url} target="_blank" rel="noopener">{r.src}</a> : r.src}</span>
-      </li>
-    );
-  })}
-</ol>
+<Refs items={order.map((k) => R[k])} />
 
 <h3>このツールで決めたこと</h3>
 <ul class="tl">
