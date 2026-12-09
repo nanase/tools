@@ -2,6 +2,7 @@
  * 演奏する曲（著作権の切れた曲の電子楽譜から変換したもの）と、ベロシティとペダルの付け方（DOM に依存しない）。
  * 音符のデータは scores/ にあり、曲を選んだときに読み込む
  */
+import { dynamics } from '@lib/music/expression';
 import { type LoadPiece, pieceFinder } from '@lib/music/piece';
 import { mulberry32 as rng } from '@lib/num/rng';
 import type { ScoreNote } from './scores/types';
@@ -259,21 +260,6 @@ export function voicing(notes: readonly ScoreNote[]): Float64Array {
     for (const i of g) k[i] = i === hi && notes[i].h === 0 ? 1.15 : i === lo ? 1.05 : 0.88;
   }
   return k;
-}
-
-/** 楽譜のベロシティの比を、ハンマーの速さの比にするときの指数 */
-const DYN_EXP = 1.5;
-
-/**
- * 楽譜の強弱: 音符のベロシティ（LilyPond が強弱記号と松葉から付けた値か、MIDI を編集して付けた値）を、曲の中央の値に対する比にして、
- * ハンマーの速さの倍率にする。LilyPond の松葉は幅が一律に大きい（pp から mf を超える）ので、強弱記号を
- * そのまま pp〜ff の速さに当てはめず、比の DYN_EXP 乗に縮める。ベロシティのない曲は null
- */
-export function dynamics(notes: readonly ScoreNote[]): Float64Array | null {
-  const vs = notes.map((x) => x.v ?? 0);
-  if (vs.some((v) => v <= 0)) return null;
-  const mid = [...vs].sort((a, b) => a - b)[vs.length >> 1];
-  return Float64Array.from(vs, (v) => (v / mid) ** DYN_EXP);
 }
 
 /**

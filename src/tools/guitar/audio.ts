@@ -7,10 +7,8 @@ import type { BodyDesc, PluckMsg } from '@lib/acoustics/guitar/engine';
 import type { GtMsg } from '@lib/acoustics/guitar/worklet';
 import workletUrl from '@lib/acoustics/guitar/worklet.ts?worker&url';
 import { makeContext, WorkletHost } from '@lib/audio/context';
+import { IdleSuspend } from '@lib/audio/idle-suspend';
 import type { ReverbSpec } from '@lib/audio/reverb';
-
-/** 最後の音から止めるまでの時間 [ms] */
-const IDLE_MS = 30000;
 
 export class GuitarAudio {
   private readonly wk = new WorkletHost({
@@ -18,14 +16,14 @@ export class GuitarAudio {
     make: () => makeContext({ latencyHint: 'interactive' }),
     wake: true,
     build: (ac) => this.build(ac),
-    resumed: () => this.keep(),
+    resumed: () => this.idle.keep(),
   });
   private node: AudioWorkletNode | null = null;
   private master: GainNode | null = null;
   private body: BodyDesc | null = null;
   private room: ReverbSpec | null = null;
   private db = -30;
-  private idle: ReturnType<typeof setTimeout> | undefined;
+  private readonly idle = new IdleSuspend({ ac: () => this.ac, busy: () => false });
   /** AudioContext が止まったときに呼ぶ（ブラウザや OS が止めたとき。鳴らしていない間に止めたときも） */
   onLost: (() => void) | null = null;
   /** 撥弦の番号 */
@@ -71,12 +69,6 @@ export class GuitarAudio {
     return true;
   }
 
-  /** しばらく鳴らさなければ止める */
-  private keep(): void {
-    clearTimeout(this.idle);
-    this.idle = setTimeout(() => void this.ac?.suspend(), IDLE_MS);
-  }
-
   private post(m: GtMsg, tr?: Transferable[]): void {
     this.node?.port.postMessage(m, tr ?? []);
   }
@@ -95,7 +87,7 @@ export class GuitarAudio {
 
   /** 弦を弾く（at は AudioContext の時刻。0 ならすぐ。pan は定位で、−1 が左、1 が右）。撥弦の番号を返す */
   pluck(p: PluckMsg, at = 0, pan = 0): number {
-    this.keep();
+    this.idle.keep();
     const id = ++this.seq;
     this.post({ type: 'pluck', at, p, pan, id });
     return id;

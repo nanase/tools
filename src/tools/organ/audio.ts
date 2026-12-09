@@ -4,6 +4,8 @@
  */
 
 import { makeContext, WorkletHost } from '@lib/audio/context';
+import { IdleSuspend } from '@lib/audio/idle-suspend';
+import { MasterOut } from '@lib/audio/master-out';
 import type { ReverbSpec } from '@lib/audio/reverb';
 import type { PipeMsg, WindDesc } from './engine';
 import type { OgMsg, OgOut } from './worklet';
@@ -24,15 +26,15 @@ export class OrganAudio {
     make: () => makeContext({ latencyHint: 'interactive', sampleRate: FS }),
     wake: true,
     build: (ac) => this.build(ac),
-    resumed: () => this.keep(),
+    resumed: () => this.idle.keep(),
   });
   private node: AudioWorkletNode | null = null;
-  private master: GainNode | null = null;
+  private out: MasterOut | null = null;
   private wind: WindDesc | null = null;
   private room: ReverbSpec | null = null;
   private swell = 1;
   private db = -30;
-  private idle: ReturnType<typeof setTimeout> | undefined;
+  private readonly idle = new IdleSuspend({ ac: () => this.ac, busy: () => false, ms: IDLE_MS });
   /** AudioContext が止まったときに呼ぶ（ブラウザや OS が止めたとき。鳴らしていない間に止めたときも） */
   onLost: (() => void) | null = null;
   /** 弁の開いている管のストップが変わったときに呼ぶ */
@@ -62,23 +64,14 @@ export class OrganAudio {
 
   /** ワークレットを読み込んだあとに、音の経路を作る */
   private build(ac: AudioContext): boolean {
-    const node = new AudioWorkletNode(ac, 'organ-model', { numberOfInputs: 0, outputChannelCount: [2] }),
-      master = ac.createGain(),
-      /* フルスケールを超えそうなときだけ働く安全のためのリミッタ */
-      lim = ac.createDynamicsCompressor();
-    lim.threshold.value = -3;
-    lim.knee.value = 0;
-    lim.ratio.value = 20;
-    lim.attack.value = 0.002;
-    lim.release.value = 0.15;
-    master.gain.value = 10 ** (this.db / 20);
-    node.connect(master).connect(lim).connect(ac.destination);
+    const node = new AudioWorkletNode(ac, 'organ-model', { numberOfInputs: 0, outputChannelCount: [2] });
+    /* 音量とリミッタ */
+    this.out = new MasterOut(ac, node, this.db);
     node.port.onmessage = (e: MessageEvent<OgOut>) => {
       if (e.data.type === 'stops') this.onStops?.(e.data.ids);
       else if (e.data.type === 'budget') this.onBudget?.(e.data.n);
     };
     this.node = node;
-    this.master = master;
     ac.addEventListener('statechange', () => {
       if (ac.state !== 'running') this.onLost?.();
     });
@@ -86,11 +79,6 @@ export class OrganAudio {
     if (this.room) this.post({ type: 'room', r: this.room });
     this.post({ type: 'swell', s: this.swell });
     return true;
-  }
-
-  private keep(): void {
-    clearTimeout(this.idle);
-    this.idle = setTimeout(() => void this.ac?.suspend(), IDLE_MS);
   }
 
   private post(m: OgMsg): void {
@@ -113,7 +101,7 @@ export class OrganAudio {
   /** 管の弁を開く（at は AudioContext の時刻。0 ならすぐ） */
   on(p: PipeMsg[], at = 0): void {
     if (!p.length) return;
-    this.keep();
+    this.idle.keep();
     this.post({ type: 'on', at, p });
   }
   off(ids: string[], at = 0): void {
@@ -129,7 +117,6 @@ export class OrganAudio {
   }
   vol(db: number): void {
     this.db = db;
-    const { ac, master } = this;
-    if (ac && master) master.gain.setTargetAtTime(10 ** (db / 20), ac.currentTime, 0.01);
+    this.out?.vol(db);
   }
 }

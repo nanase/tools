@@ -5,6 +5,7 @@
 
 import { ampDb } from '@lib/num/db';
 import { fmt, fmtR, minus } from '@lib/num/format';
+import { type LogAxis, logAxis } from '@lib/plot/log-axis';
 import { logGridSvg } from '@lib/plot/log-grid';
 import { DV, SW } from '@lib/ui/scope';
 
@@ -40,23 +41,25 @@ export interface ResponseCurves {
 }
 
 export class ResponsePlot {
-  constructor(private readonly s: ResponseSpec) {}
+  private readonly ax: LogAxis;
+
+  constructor(private readonly s: ResponseSpec) {
+    this.ax = logAxis(s.f0, s.f1, SW);
+  }
 
   /** 周波数 [Hz] → 横位置 */
   x(f: number): number {
-    const { f0, f1 } = this.s;
-    return (Math.log10(f / f0) / Math.log10(f1 / f0)) * SW;
+    return this.ax.x(f);
   }
 
   /** 横位置 → 周波数 [Hz] */
   f(x: number): number {
-    const { f0, f1 } = this.s;
-    return f0 * (f1 / f0) ** (x / SW);
+    return this.ax.f(x);
   }
 
   /** 目盛り（ビルド時に使う） */
   grid(): string {
-    return logGridSvg(this.s.f0, this.s.f1, RESP_H, (f) => this.x(f));
+    return logGridSvg(this.s.f0, this.s.f1, RESP_H, this.ax.x);
   }
 
   /** 縦位置（図の上下に少しはみ出すところで止める） */

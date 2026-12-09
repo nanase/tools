@@ -205,19 +205,6 @@ export interface Placed extends Note {
   v?: number;
 }
 
-/** ベロシティの比を、弦を引く量の比にするときの指数 */
-const DYN_EXP = 1.5;
-/**
- * 曲の強弱: 音符のベロシティを、曲の中央の値に対する比にして、弦を引く量（強さ）の倍率にする。
- * ベロシティのない曲は null
- */
-export function dynamics(notes: readonly Placed[]): Float64Array | null {
-  const vs = notes.map((x) => x.v ?? 0);
-  if (vs.some((v) => v <= 0)) return null;
-  const mid = [...vs].sort((a, b) => a - b)[vs.length >> 1];
-  return Float64Array.from(vs, (v) => (v / mid) ** DYN_EXP);
-}
-
 /** 音符の声部: 鳴り始めた時点で鳴っている音の中で最も高い（旋律。ほかに音がなければこれ）、最も低い（低音）、その間 */
 export type Part = 'top' | 'bass' | 'mid';
 /** 少しずらして弾く和音を同時とみなす幅 [拍] */
