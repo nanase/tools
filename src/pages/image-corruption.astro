@@ -3,6 +3,7 @@ import Collapsible from '@components/Collapsible.astro';
 import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import RelatedTools from '@components/RelatedTools.astro';
+import Seg from '@components/Seg.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import '../tools/image-corruption/style.css';
 import { COUNT_CHOICES, OP_CHOICES, PLACE_CHOICES, SAMPLE_CHOICES } from '../tools/image-corruption/params';
@@ -97,16 +98,12 @@ const ENC = {
     </div>
 
     <Panel hid="hd-hit" title="壊す" fixed>
-      <div slot="aux" class="seg" id="p-view" role="group" aria-label="表示">
-        <button type="button" data-v="0" aria-pressed="true" title="このツールの復号器での描画">このツール</button><button type="button" data-v="1" aria-pressed="false" title="いま使っているブラウザでの表示">ブラウザ</button>
-      </div>
+      <Seg slot="aux" id="p-view" label="表示" choices={[['0', 'このツール', 'このツールの復号器での描画'], ['1', 'ブラウザ', 'いま使っているブラウザでの表示']]} value="0" />
       <div class="ic-ctl">
         {ROWS.map((r) => (
           <div class="ic-gp">
             <span id={`${r.id}-l`}>{r.label}</span>
-            <div class="seg" id={r.id} role="group" aria-labelledby={`${r.id}-l`}>
-              {r.items.map(([v, t, tip]) => <button type="button" data-v={String(v)} aria-pressed={String(v) === r.on ? 'true' : 'false'} title={tip}>{t}</button>)}
-            </div>
+            <Seg id={r.id} labelledby={`${r.id}-l`} choices={r.items.map(([v, t, tip]) => [String(v), t, tip] as const)} value={r.on} />
           </div>
         ))}
       </div>
@@ -137,9 +134,7 @@ const ENC = {
             {ENC[f].map((s) => (
               <div class="ic-er">
                 <span id={`${s.id}-l`}>{s.label}</span>
-                <div class="seg" id={s.id} role="group" aria-labelledby={`${s.id}-l`}>
-                  {s.items.map(([v, t]) => <button type="button" data-v={v} aria-pressed={v === s.on ? 'true' : 'false'}>{t}</button>)}
-                </div>
+                <Seg id={s.id} labelledby={`${s.id}-l`} choices={s.items} value={s.on} />
               </div>
             ))}
           </div>

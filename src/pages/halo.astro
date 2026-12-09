@@ -8,7 +8,9 @@ import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
 import RelatedTools from '@components/RelatedTools.astro';
+import Row from '@components/Row.astro';
 import RowReset from '@components/RowReset.astro';
+import Seg from '@components/Seg.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import '../tools/halo/style.css';
 import { FIG } from '../tools/halo/figure';
@@ -32,7 +34,7 @@ const ORIENTS = [
   <div class="tgrid">
     <div class="col c1">
       <Panel hid="hd-view" title="空" class="a-view">
-        <div slot="aux" class="seg" id="p-mode" role="group" aria-label="映像"><button type="button" data-v="photo" aria-pressed="true" title="青空と巻雲のベールの上にハロの光を足した見え方">写真風</button><button type="button" data-v="only" aria-pressed="false" title="結晶で曲がった光だけ（黒い地）">ハロだけ</button></div>
+        <Seg slot="aux" id="p-mode" label="映像" choices={[['photo', '写真風', '青空と巻雲のベールの上にハロの光を足した見え方'], ['only', 'ハロだけ', '結晶で曲がった光だけ（黒い地）']]} value="photo" />
         <div class="sbar">
           <span class="stag"><span id="v-src">SUN</span> <b id="v-e"></b></span>
           <span class="stag">VIEW <b id="v-view"></b></span>
@@ -73,7 +75,7 @@ const ORIENTS = [
 
     <div class="col c2">
       <Panel hid="hd-sun" title="光源" class="a-sun">
-        <div slot="aux" class="seg" id="p-src" role="group" aria-label="光源"><button type="button" data-v="sun" aria-pressed="true">太陽</button><button type="button" data-v="moon" aria-pressed="false" title="月の光（太陽の約 40 万分の 1）。写真のように長く露出したときの見え方">月</button></div>
+        <Seg slot="aux" id="p-src" label="光源" choices={[['sun', '太陽'], ['moon', '月', '月の光（太陽の約 40 万分の 1）。写真のように長く露出したときの見え方']]} value="sun" />
         <div class="ptab">
           <ParamRow d={ELEV} />
           <ParamRow d={AGE} />
@@ -83,15 +85,13 @@ const ORIENTS = [
       <Panel hid="hd-cry" title="氷晶" class="a-cry">
         <div class="ptab">
           <ChoiceRow k="pre" name="プリセット" sub="文献で再現された結晶の組み合わせなど（光源の高度も連動）" choices={PRESETS.map((p) => [p.k, p.name, p.title] as const)} value="cirrus" layout="chips" />
-          <div class="prow chr wide popc" id="p-pop" data-nm="母集団">
-            <div class="c-sym" aria-hidden="true"></div>
-            <div class="c-name"><span class="pn" id="n-pop">母集団</span></div>
+          <Row k="pop" name="母集団" nm="母集団" class="chr wide popc">
             <RowReset label="母集団をプリセットに戻す" />
             <div class="c-sub"><div class="chips" role="group" aria-labelledby="n-pop">
               {Array.from({ length: MAX_POP }, (_, i) => <button type="button" class="chip" data-i={i} aria-pressed="false" hidden></button>)}
               <button type="button" class="chip add" id="pop-add" title="母集団の追加">＋</button>
             </div></div>
-          </div>
+          </Row>
           <ChoiceRow k="ori" name="姿勢" sub="選んでいる母集団の結晶の向き" choices={ORIENTS} value="plate" layout="chips" />
           <ParamRow d={W} />
           <ParamRow d={TILT} />

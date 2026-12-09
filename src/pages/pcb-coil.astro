@@ -4,7 +4,9 @@ import Collapsible from '@components/Collapsible.astro';
 import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
+import ReadBar from '@components/ReadBar.astro';
 import RelatedTools from '@components/RelatedTools.astro';
+import Seg from '@components/Seg.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import '../tools/pcb-coil/style.css';
 import { gridSvg } from '@lib/ui/scope';
@@ -25,15 +27,11 @@ const row = (ks: string[]) => PARAMS.filter((d) => ks.includes(d.k));
   <div class="tgrid">
     <div class="col">
       <Panel hid="hd-dim" title="形と寸法" class="a-dim">
-        <div slot="aux" class="seg" id="p-shape" role="group" aria-label="形">
-          {SHAPES.map((s, i) => <button type="button" data-v={s.v} aria-pressed={i === 0 ? 'true' : 'false'} title={shapeSub(s)}>{s.ab}</button>)}
-        </div>
+        <Seg slot="aux" id="p-shape" label="形" choices={SHAPES.map((s) => [s.v, s.ab, shapeSub(s)] as const)} value={SHAPES[0].v} />
         <div class="ptab">{row(['n', 'dout', 'w', 's']).map((d) => <ParamRow d={d} />)}</div>
       </Panel>
       <Panel hid="hd-mat" title="基板と周波数" class="a-mat">
-        <div slot="aux" class="seg" id="p-nl" role="group" aria-label="層数">
-          {LAYERS.map((n) => <button type="button" data-v={n} aria-pressed={n === 1 ? 'true' : 'false'} title={n === 1 ? '片面の 1 層だけに巻く' : `${n} 層に同じ渦巻きを重ねる`}>{n} 層</button>)}
-        </div>
+        <Seg slot="aux" id="p-nl" label="層数" choices={LAYERS.map((n) => [n, `${n} 層`, n === 1 ? '片面の 1 層だけに巻く' : `${n} 層に同じ渦巻きを重ねる`] as const)} value={1} />
         <div class="ptab">
           <ChoiceRow k="stack" name="基板の構成" sub="板厚と隣り合う銅箔の間の誘電体（FR-4、比誘電率 4.4）の厚さ。一般的な構成の概数" choices={STACKS.filter((s) => s.n > 1).map((s) => [s.v, s.ab, `層の間 ${gapsText(s)}`] as const)} value="2-16" layout="chips" wide msg class="multi" />
           <ChoiceRow k="conn" name="層の接続" sub="直列: インダクタンスが増える。並列: 抵抗が下がる" choices={[['ser', '直列'], ['par', '並列']]} value="ser" msg class="multi" />
@@ -44,9 +42,7 @@ const row = (ks: string[]) => PARAMS.filter((d) => ks.includes(d.k));
 
     <div class="col">
       <Panel hid="hd-fig" title="コイルの形" class="a-fig">
-        <div slot="aux" class="seg" id="fview" role="group" aria-label="図の見せ方">
-          <button type="button" data-v="3d" aria-pressed="true" title="斜めから見た立体（ドラッグで回転、ホイールかピンチで拡大縮小）">3D</button><button type="button" data-v="top" aria-pressed="false" title="表面から見た形（縮尺どおり、寸法つき）">2D</button>
-        </div>
+        <Seg slot="aux" id="fview" label="図の見せ方" choices={[['3d', '3D', '斜めから見た立体（ドラッグで回転、ホイールかピンチで拡大縮小）'], ['top', '2D', '表面から見た形（縮尺どおり、寸法つき）']]} value="3d" />
         <div id="v3d">
           <div class="c3w" id="c3w">
             <svg class="c3d" id="c3d" viewBox="0 0 400 280" role="img" aria-label="コイルの立体図"><g id="c3d-g"></g></svg>
@@ -95,7 +91,7 @@ const row = (ks: string[]) => PARAMS.filter((d) => ks.includes(d.k));
             <g id="fr-ax"></g>
           </svg>
         </div>
-        <div class="sbar rdbar" data-ph="CUR 123.4 MHz Q 123 R 123 mΩ"><span class="rd" id="fr-cur"></span></div>
+        <ReadBar id="fr-cur" ph="CUR 123.4 MHz Q 123 R 123 mΩ" />
       </Panel>
 
       <Panel hid="hd-out" title="計算結果" class="a-out">

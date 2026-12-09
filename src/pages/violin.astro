@@ -7,7 +7,10 @@ import More from '@components/More.astro';
 import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
+import ReadBar from '@components/ReadBar.astro';
 import RelatedTools from '@components/RelatedTools.astro';
+import Row from '@components/Row.astro';
+import Seg from '@components/Seg.astro';
 import Transport from '@components/Transport.astro';
 import TransportButton from '@components/TransportButton.astro';
 import TransportState from '@components/TransportState.astro';
@@ -72,8 +75,8 @@ const METERS = [
   <div class="tgrid">
     <Panel hid="hd-fig" title="ヴァイオリン" class="a-fig" fixed>
       <Fragment slot="aux">
-        <div class="seg" id="p-view" role="group" aria-label="見る位置"><button type="button" data-v="top" aria-pressed="true" title="指板・弦・弓の位置が正確な図">上から</button><button type="button" data-v="player" aria-pressed="false">演奏者の目線</button></div>
-        <div class="seg" id="p-nv" role="group" aria-label="振動の見せ方"><button type="button" data-v="blur" aria-pressed="true" title="実際の速さの残像（振れる範囲）">残像</button><button type="button" data-v="slow" aria-pressed="false" title="ゆっくりにした弦の形（折れ目の往復）">スロー</button></div>
+        <Seg id="p-view" label="見る位置" choices={[['top', '上から', '指板・弦・弓の位置が正確な図'], ['player', '演奏者の目線']]} value="top" />
+        <Seg id="p-nv" label="振動の見せ方" choices={[['blur', '残像', '実際の速さの残像（振れる範囲）'], ['slow', 'スロー', 'ゆっくりにした弦の形（折れ目の往復）']]} value="blur" />
       </Fragment>
       <div class="sbar">
         <span class="stag"><i class="sw" aria-hidden="true"></i>弦の変位 <b id="vf-ex"></b></span>
@@ -127,11 +130,9 @@ const METERS = [
       <Panel hid="hd-play" title="演奏" class="a-play">
         <TransportState slot="aux" />
         <div class="ptab">
-          <div class="prow pick" id="p-piece">
-            <div class="c-sym" aria-hidden="true"></div>
-            <div class="c-name"><label class="pn" id="n-piece" for="piece">曲</label><p class="desc tip" id="t-piece" role="tooltip" hidden>著作権の切れた無伴奏の曲。弦・弓の向き・重音や和音の弾き方はこのツールで決定</p></div>
+          <Row k="piece" for="piece" name="曲" sub="著作権の切れた無伴奏の曲。弦・弓の向き・重音や和音の弾き方はこのツールで決定" class="pick">
             <div class="c-val selbox"><select id="piece" autocomplete="off" aria-describedby="t-piece">{PIECES.map((p) => <option value={p.v} title={p.by}>{p.name}</option>)}</select></div>
-          </div>
+          </Row>
           <MidiFileParts />
         </div>
         <Transport>
@@ -150,7 +151,7 @@ const METERS = [
       <MidiPanel />
 
       <Panel hid="hd-bow" title="弓" class="a-bow">
-        <div slot="aux" class="seg" id="p-dir" role="group" aria-label="弓の向き" data-nosave><button type="button" data-v="1" aria-pressed="true" title="毛箱の側（元）から先の側へ">下げ弓</button><button type="button" data-v="-1" aria-pressed="false" title="先の側から毛箱の側（元）へ">上げ弓</button></div>
+        <Seg slot="aux" id="p-dir" label="弓の向き" choices={[['1', '下げ弓', '毛箱の側（元）から先の側へ'], ['-1', '上げ弓', '先の側から毛箱の側（元）へ']]} value="1" nosave />
         <div class="ptab">
           <ChoiceRow k="lv" name="弾く弦" sub="弓の傾きで決まる弦。隣の 2 本で重音" choices={LEVELS.map((l, i) => [i, l.n, l.s.length > 1 ? '2 本を同時に（重音）' : `${l.n} 線だけ`] as const)} value={4} layout="chips" />
           <ParamRow d={BOW_V} />
@@ -191,7 +192,7 @@ const METERS = [
 
     <div class="col c2">
       <Panel hid="hd-body" title="胴" class="a-body">
-        <div slot="aux" class="seg" id="p-hold" role="group" aria-label="支え方"><button type="button" data-v="0" aria-pressed="false" title="糸で吊るして測ったときの減衰">支えなし</button><button type="button" data-v="1" aria-pressed="true" title="あごと肩、左手で支えたときの減衰（低いモードの減衰が増える）">構えたとき</button></div>
+        <Seg slot="aux" id="p-hold" label="支え方" choices={[['0', '支えなし', '糸で吊るして測ったときの減衰'], ['1', '構えたとき', 'あごと肩、左手で支えたときの減衰（低いモードの減衰が増える）']]} value="1" />
         <div class="ptab">
           <ChoiceRow k="mute" name="弱音器" sub="駒の上端に載せる重り。駒の揺れの共振を下げ、高い音を弱める（ゴムは約 1 g、金属は 5 g とした）" choices={MUTES.map(([v, l, m]) => [v, l, m ? `${m * 1000} g` : '弱音器なし'] as const)} value="0" />
           <ChoiceRow k="inst" name="個体" sub="760 Hz より上の胴のモードを作る乱数（シグネチャモードはどの個体も同じ）" choices={SEEDS.map((s, i) => [String(s), String(i + 1)] as const)} value="40" />
@@ -220,7 +221,7 @@ const METERS = [
             <g id="b-axes"></g>
           </svg>
         </div>
-        <div class="sbar rdbar" data-ph="1.76 kHz  CH1 −33.4 dB  CH2 −20.6 dB"><span class="rd" id="b-rd"></span></div>
+        <ReadBar id="b-rd" ph="1.76 kHz  CH1 −33.4 dB  CH2 −20.6 dB" />
       </Panel>
 
       <Panel hid="hd-room" title="残響" class="a-room">
@@ -237,7 +238,7 @@ const METERS = [
       </Panel>
 
       <Collapsible hid="hd-wave" title="音の波形" class="a-wave">
-        <div class="seg wv-sw" id="p-ov" role="group" aria-label="表示"><button type="button" data-v="yt" aria-pressed="true" title="1 m 先の音圧の時間変化（残響を除く）">波形</button><button type="button" data-v="sp" aria-pressed="false" title="周波数ごとの大きさ（直前の 0.17 秒）">スペクトル</button></div>
+        <Seg id="p-ov" label="表示" choices={[['yt', '波形', '1 m 先の音圧の時間変化（残響を除く）'], ['sp', 'スペクトル', '周波数ごとの大きさ（直前の 0.17 秒）']]} value="yt" class="wv-sw" />
         <div id="v-yt">
           <div class="sbar">
             <span class="stag"><i class="sw" aria-hidden="true"></i>CH1 音圧 <b class="hw" id="w-vd" data-ph="0.005 Pa"></b>/div</span>

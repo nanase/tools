@@ -1,0 +1,18 @@
+---
+/**
+ * カーソル位置の読み値の行。表示窓の下に右寄せで出す（見た目は site.css の .rdbar）。
+ * 読み値はページの client.ts が .rd の id で引いて入れる。部品は状態を持たないので、組む制御側は無い。
+ * ph（data-ph）に最も長い読み値の例を書き、読み値が空の間も高さを保つ（design/page.md の「動いても場所を変えない」）
+ */
+interface Props {
+  /** 読み値を入れる .rd の id */
+  id: string;
+  /** 最も長い読み値の例 */
+  ph: string;
+  /** 読み値が変わるたびに読み上げる（aria-live="polite"） */
+  live?: boolean;
+  class?: string;
+}
+const { id, ph, live, class: cls } = Astro.props;
+---
+<div class:list={['sbar', 'rdbar', cls]} data-ph={ph}><span class="rd" id={id} aria-live={live ? 'polite' : undefined}></span></div>

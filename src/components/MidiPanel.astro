@@ -6,6 +6,7 @@
  */
 import LedToggle from './LedToggle.astro';
 import Panel from './Panel.astro';
+import Row from './Row.astro';
 
 interface Props {
   /** ダンパーペダル・ソフトペダルの灯りを出す */
@@ -20,20 +21,14 @@ const { pedals, open, monitor = true } = Astro.props;
 <Panel hid="hd-midi" title="MIDI" class="a-midi" shut={!open} hidden>
   <LedToggle slot="aux" id="midiBtn" label="MIDI" title="MIDI 機器の鍵盤で演奏" />
   <div class="ptab">
-    <div class="prow pick">
-      <div class="c-sym" aria-hidden="true"></div>
-      <div class="c-name"><label class="pn" for="midi-dev">機器</label></div>
+    <Row for="midi-dev" name="機器" class="pick">
       <div class="c-val selbox"><select id="midi-dev" autocomplete="off" disabled><option value="">すべての機器</option></select></div>
-    </div>
-    <div class="prow pick">
-      <div class="c-sym" aria-hidden="true"></div>
-      <div class="c-name"><label class="pn" for="midi-ch">チャンネル</label></div>
+    </Row>
+    <Row for="midi-ch" name="チャンネル" class="pick">
       <div class="c-val selbox"><select id="midi-ch" autocomplete="off"><option value="0">すべて</option>{Array.from({ length: 16 }, (_, i) => <option value={i + 1}>{i + 1}</option>)}</select></div>
-    </div>
+    </Row>
     <slot />
-    {monitor && <div class="prow wide mi-in">
-      <div class="c-sym" aria-hidden="true"></div>
-      <div class="c-name"><span class="pn">入力</span></div>
+    {monitor && <Row name="入力" class="wide mi-in">
       <div class="c-sub mi-mon">
         <b id="mi-note">—</b>
         <span class="mi-bar" aria-hidden="true"><i id="mi-bar"></i></span>
@@ -41,7 +36,7 @@ const { pedals, open, monitor = true } = Astro.props;
         {pedals && <span class="mi-pd"><span class="led" id="mi-ped" aria-hidden="true"></span>ダンパー</span>}
         {pedals && <span class="mi-pd"><span class="led" id="mi-soft" aria-hidden="true"></span>ソフト</span>}
       </div>
-    </div>}
+    </Row>}
   </div>
   <p class="msg midi-msg" id="midi-msg" aria-live="polite"></p>
 </Panel>

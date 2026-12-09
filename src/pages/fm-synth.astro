@@ -9,7 +9,10 @@ import OctaveKeyboard from '@components/OctaveKeyboard.astro';
 import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
+import ReadBar from '@components/ReadBar.astro';
 import RelatedTools from '@components/RelatedTools.astro';
+import Row from '@components/Row.astro';
+import Seg from '@components/Seg.astro';
 import Transport from '@components/Transport.astro';
 import TransportState from '@components/TransportState.astro';
 import { TEMPO } from '@lib/music/play-params';
@@ -41,11 +44,9 @@ const chain = (a: number) =>
     <div class="col c1">
       <Panel hid="hd-alg" title="アルゴリズム" class="a-alg">
         <div class="ptab">
-          <div class="prow pick" id="p-tone">
-            <div class="c-sym" aria-hidden="true"></div>
-            <div class="c-name"><label class="pn" id="n-tone" for="tone">音色</label><p class="desc tip" id="t-tone" role="tooltip" hidden>FMシンセサイザの音色からアルゴリズム・オペレータ・エンベロープの値を写す</p></div>
+          <Row k="tone" for="tone" name="音色" sub="FMシンセサイザの音色からアルゴリズム・オペレータ・エンベロープの値を写す" class="pick">
             <div class="c-val selbox"><select id="tone" autocomplete="off" aria-describedby="t-tone">{PRESETS.map((p) => <option value={p.v}>{p.name}</option>)}<option value="custom" hidden>自作</option></select></div>
-          </div>
+          </Row>
           <ChoiceRow k="alg" name="アルゴリズム" sub="オペレータのつなぎ方。右端の列（キャリア）の和が出力、ほか（モジュレータ）は矢印の先の位相を変調" choices={ALGS.map((_, a) => [a, String(a), chain(a)] as const)} value={ALG0} layout="chips" wide />
           <ChoiceRow k="fb" name="帰還量" sub="OP1 の出力を自身の位相へ戻す量（位相のずれの最大値）。OPN の FB 0〜7 と同じ値" choices={FB_LABEL.map((l, i) => [i, l, `FB ${i}`] as const)} value={FB0} layout="chips" wide />
           <ChoiceRow k="norm" name="音量の調整" sub="振幅の合計が 1 を超えると出力を合計で割る" choices={[['on', 'あり'], ['off', 'なし']]} value={NORM0} />
@@ -66,11 +67,9 @@ const chain = (a: number) =>
       <Panel hid="hd-play" title="演奏" class="a-play">
         <TransportState slot="aux" />
         <div class="ptab">
-          <div class="prow pick" id="p-piece">
-            <div class="c-sym" aria-hidden="true"></div>
-            <div class="c-name"><label class="pn" id="n-piece" for="piece">曲</label><p class="desc tip" id="t-piece" role="tooltip" hidden>著作権の切れた曲の電子楽譜から変換。全パートを今の音色で演奏</p></div>
+          <Row k="piece" for="piece" name="曲" sub="著作権の切れた曲の電子楽譜から変換。全パートを今の音色で演奏" class="pick">
             <div class="c-val selbox"><select id="piece" autocomplete="off" aria-describedby="t-piece">{PIECES.map((p) => <option value={p.v} title={p.by}>{p.name}</option>)}</select></div>
-          </div>
+          </Row>
           <MidiFileParts />
         </div>
         <Transport>
@@ -84,17 +83,15 @@ const chain = (a: number) =>
       </Panel>
 
       <MidiPanel>
-        <div class="prow wide">
-          <div class="c-sym" aria-hidden="true"></div>
-          <div class="c-name"><span class="pn">受信</span></div>
+        <Row name="受信" class="wide">
           <div class="c-sub mi-leds" id="m-chs" aria-hidden="true">{Array.from({ length: 16 }, (_, i) => <span data-c={i}><i></i>{i + 1}</span>)}</div>
-        </div>
+        </Row>
       </MidiPanel>
     </div>
 
     <div class="col c2">
       <Panel hid="hd-wave" title="波形" class="a-wave">
-        <div slot="aux" class="seg" id="p-view" role="group" aria-label="表示"><button type="button" data-v="yt" aria-pressed="true" title="時間に対する波形">波形</button><button type="button" data-v="sp" aria-pressed="false" title="周波数ごとの大きさ">スペクトル</button><button type="button" data-v="tv" aria-pressed="false" title="鍵を押して離すまでの周波数ごとの大きさ">時間変化</button></div>
+        <Seg slot="aux" id="p-view" label="表示" choices={[['yt', '波形', '時間に対する波形'], ['sp', 'スペクトル', '周波数ごとの大きさ'], ['tv', '時間変化', '鍵を押して離すまでの周波数ごとの大きさ']]} value="yt" />
 
         <div id="v-yt">
           <div class="sbar">
@@ -112,7 +109,7 @@ const chain = (a: number) =>
               <g id="w-axes"></g>
             </svg>
           </div>
-          <div class="sbar rdbar" data-ph="t 12.34 ms   CH1 −0.123"><span class="rd" id="w-rd"></span></div>
+          <ReadBar id="w-rd" ph="t 12.34 ms   CH1 −0.123" />
           <More id="g-yt" title="表示の設定"><div class="ana2">
             <div class="ptab"><ChoiceRow k="per" name="表示する周期" sub="基本周波数の何周期ぶんを表示窓の幅に入れるか" choices={PERIODS.map((v) => [v, String(v)] as const)} value={2} /></div>
             <div class="ptab"><ChoiceRow k="rng" name="表示範囲" sub="中心から端までの振幅（フルスケールを 1 とする）" choices={RANGES.map((v) => [v, `±${v}`] as const)} value={1} /></div>
@@ -134,7 +131,7 @@ const chain = (a: number) =>
               <g id="s-axes"></g>
             </svg>
           </div>
-          <div class="sbar rdbar" data-ph="f 12.34 kHz   CH1 −123.45 dBFS"><span class="rd" id="s-rd"></span></div>
+          <ReadBar id="s-rd" ph="f 12.34 kHz   CH1 −123.45 dBFS" />
           <More id="g-sp" title="表示の設定"><div class="ptab">
             <ChoiceRow k="hm" name="横軸の範囲" sub="基本周波数の何倍までを表示窓の幅に入れるか" choices={HMAX.map((v) => [v, `${v} 倍`] as const)} value={16} />
           </div></More>
@@ -156,7 +153,7 @@ const chain = (a: number) =>
               <g id="t-axes"></g>
             </svg>
           </div>
-          <div class="sbar rdbar" data-ph="t 1.234 s   f 12.34 kHz   −123.4 dB"><span class="rd" id="t-rd"></span></div>
+          <ReadBar id="t-rd" ph="t 1.234 s   f 12.34 kHz   −123.4 dB" />
           <More id="g-tv" title="表示の設定"><div class="ana2">
             <div class="ptab"><ChoiceRow k="span" name="表示する時間" sub="鍵を押してからの時間（3/4 の所で離す）" choices={SPANS.map((v) => [v, `${v} s`] as const)} value={2} /></div>
             <div class="ptab"><ChoiceRow k="vh" name="縦軸の範囲" sub="基本周波数の何倍までを表示窓の高さに入れるか" choices={HMAX.map((v) => [v, `${v} 倍`] as const)} value={16} /></div>

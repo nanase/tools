@@ -6,7 +6,9 @@ import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
 import RelatedTools from '@components/RelatedTools.astro';
+import Row from '@components/Row.astro';
 import RowReset from '@components/RowReset.astro';
+import Seg from '@components/Seg.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import '../tools/shading/style.css';
 import { DEFAULT_HEX, PRESETS } from '../tools/shading/material';
@@ -29,9 +31,7 @@ const INTS = [
 
   <div class="tgrid">
     <Panel hid="hd-sph" title="反射モデル" class="a-sph" fixed>
-      <div slot="aux" class="seg" id="p-shape" role="group" aria-label="形">
-        <button type="button" data-v="sphere" aria-pressed="true">球</button><button type="button" data-v="floor" aria-pressed="false">床</button>
-      </div>
+      <Seg slot="aux" id="p-shape" label="形" choices={[['sphere', '球'], ['floor', '床']]} value="sphere" />
       <div class="sh-four">
         <Busy id="sh-busy" text="計算中…" center />
         {MODELS.map((m) => (
@@ -62,12 +62,10 @@ const INTS = [
       </div>
       <div class="ptab">
         <ParamRow d={ROUGH} />
-        <div class="prow segr" id="p-color">
-          <div class="c-sym" aria-hidden="true"></div>
-          <div class="c-name"><span class="pn" id="n-color">色</span></div>
+        <Row k="color" name="色" class="segr">
           <div class="c-val"><input class="sh-color" id="in-color" type="color" value={DEFAULT_HEX} aria-labelledby="n-color"></div>
           <RowReset label="色を既定値に戻す" />
-        </div>
+        </Row>
         <ParamRow d={METAL} />
         <ParamRow d={F0} />
         <ChoiceRow k="expo" name="Phong の指数" sub="同じ指数だと Phong の方が太くなる" value="q" choices={[['q', 'Blinn の 1/4'], ['s', 'Blinn と同じ']]} />
@@ -76,9 +74,7 @@ const INTS = [
     </Panel>
 
     <Panel hid="hd-lob" title="ローブ" class="a-lob">
-      <div slot="aux" class="seg" id="p-scale" role="group" aria-label="半径の目盛り">
-        <button type="button" data-v="log" aria-pressed="true">対数</button><button type="button" data-v="lin" aria-pressed="false">線形</button>
-      </div>
+      <Seg slot="aux" id="p-scale" label="半径の目盛り" choices={[['log', '対数'], ['lin', '線形']]} value="log" />
       <div class="sh-show" id="p-show" role="group" aria-label="ローブに出す反射モデル">
         {MODELS.map((m) => <button type="button" class="chip" data-v={m.id} aria-pressed="true"><i style={`background:var(${m.color})`}></i>{m.name}</button>)}
       </div>
@@ -99,9 +95,7 @@ const INTS = [
       </Panel>
 
       <Panel hid="hd-int" title="シェーディングの補間" class="a-int">
-        <div slot="aux" class="seg" id="p-im" role="group" aria-label="反射モデル">
-          {MODELS.map((m) => <button type="button" data-v={m.id} aria-pressed={m.id === 'blinn' ? 'true' : 'false'}>{short[m.id]}</button>)}
-        </div>
+        <Seg slot="aux" id="p-im" label="反射モデル" choices={MODELS.map((m) => [m.id, short[m.id]] as const)} value="blinn" />
         <div class="sh-int">
           {INTS.map(([v, l]) => (
             <figure>
@@ -115,16 +109,12 @@ const INTS = [
     </div>
 
     <Panel hid="hd-trm" title="項の内訳" class="a-trm">
-      <div slot="aux" class="seg" id="p-tm" role="group" aria-label="反射モデル">
-        {MODELS.map((m) => <button type="button" data-v={m.id} aria-pressed={m.id === 'ggx' ? 'true' : 'false'}>{short[m.id]}</button>)}
-      </div>
+      <Seg slot="aux" id="p-tm" label="反射モデル" choices={MODELS.map((m) => [m.id, short[m.id]] as const)} value="ggx" />
       <div class="sh-terms" id="terms"></div>
     </Panel>
 
     <Panel hid="hd-fur" title="ファーネステスト" class="a-fur">
-      <div slot="aux" class="seg" id="p-fm" role="group" aria-label="反射モデル">
-        {MODELS.map((m) => <button type="button" data-v={m.id} aria-pressed={m.id === 'ggx' ? 'true' : 'false'}>{short[m.id]}</button>)}
-      </div>
+      <Seg slot="aux" id="p-fm" label="反射モデル" choices={MODELS.map((m) => [m.id, short[m.id]] as const)} value="ggx" />
       <div class="sh-fur">
         {FUR.map((r) => (
           <figure>

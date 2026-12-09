@@ -6,7 +6,9 @@ import More from '@components/More.astro';
 import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
+import ReadBar from '@components/ReadBar.astro';
 import RelatedTools from '@components/RelatedTools.astro';
+import Seg from '@components/Seg.astro';
 import { VOL } from '@lib/audio/params';
 import { gridSvg } from '@lib/ui/scope';
 import SiteLayout from '../layouts/SiteLayout.astro';
@@ -28,7 +30,7 @@ const name = 'ノイズジェネレータ';
     <div class="col c1">
       <Panel hid="hd-gen" title="ノイズ" class="a-gen">
         <div class="ptab">
-          <ChoiceRow k="kind" name="種類" sub="色の名前はパワースペクトル密度の傾き（周波数が 2 倍になるごとの dB）で決まる" choices={KINDS.map(([v, l, t]) => [v, l, t] as const)} value="pink" layout="chips" />
+          <ChoiceRow k="kind" name="種類" sub="色の名前はパワースペクトル密度の傾き（周波数が 2 倍になるごとの dB）で決まる" choices={KINDS} value="pink" layout="chips" />
           <ParamRow d={P.den} />
         </div>
         <!-- ピンクのときだけ -->
@@ -46,7 +48,7 @@ const name = 'ノイズジェネレータ';
       </Panel>
 
       <Panel hid="hd-lfsr" title="LFSR" class="a-lfsr">
-        <div slot="aux" class="seg" id="p-form" role="group" aria-label="帰還の形"><button type="button" data-v="fib" aria-pressed="true" title="フィボナッチ形: タップのビットを外で排他的論理和し、左端（ビット n−1）に入れる">フィボナッチ</button><button type="button" data-v="gal" aria-pressed="false" title="ガロア形: 右端（ビット 0）の出力を、途中のタップのビットへ排他的論理和で足す">ガロア</button></div>
+        <Seg slot="aux" id="p-form" label="帰還の形" choices={[['fib', 'フィボナッチ', 'フィボナッチ形: タップのビットを外で排他的論理和し、左端（ビット n−1）に入れる'], ['gal', 'ガロア', 'ガロア形: 右端（ビット 0）の出力を、途中のタップのビットへ排他的論理和で足す']]} value="fib" />
         <div class="ptab">
           <ChoiceRow k="pre" name="実在の音源" sub="ゲーム機などの音源 IC のノイズのシフトレジスタ" choices={PRESETS.map((p) => [p.v, p.l, p.t] as const)} value="" layout="chips" />
           <ParamRow d={P.n} />
@@ -87,7 +89,7 @@ const name = 'ノイズジェネレータ';
     <div class="col c2">
       <Panel hid="hd-wave" title="波形" class="a-wave">
         <div slot="aux" class="pbar">
-          <div class="seg" id="p-wv" role="group" aria-label="表示"><button type="button" data-v="yt" aria-pressed="true" title="時間に対する波形">波形</button><button type="button" data-v="hist" aria-pressed="false" title="振幅の分布（ヒストグラム）">分布</button></div>
+          <Seg id="p-wv" label="表示" choices={[['yt', '波形', '時間に対する波形'], ['hist', '分布', '振幅の分布（ヒストグラム）']]} value="yt" />
           <LedToggle id="runBtn" label="RUN" on title="表示の停止・再開（音は止めない）" />
         </div>
 
@@ -106,7 +108,7 @@ const name = 'ノイズジェネレータ';
               <g id="w-axes"></g>
             </svg>
           </div>
-          <div class="sbar rdbar" data-ph="t 12.34 ms   CH1 −0.0149"><span class="rd" id="w-rd"></span></div>
+          <ReadBar id="w-rd" ph="t 12.34 ms   CH1 −0.0149" />
         </div>
 
         <div id="v-hist" hidden>
@@ -122,7 +124,7 @@ const name = 'ノイズジェネレータ';
               <path class="cur" id="h-cur"/>
             </svg>
           </div>
-          <div class="sbar rdbar" data-ph="x −0.123   p 0.1234"><span class="rd" id="h-rd"></span></div>
+          <ReadBar id="h-rd" ph="x −0.123   p 0.1234" />
         </div>
 
         <More id="g-wv" title="表示の設定"><div class="ana2">
@@ -137,7 +139,7 @@ const name = 'ノイズジェネレータ';
       </Panel>
 
       <Panel hid="hd-sp" title="スペクトラム" class="a-sp">
-        <div slot="aux" class="seg" id="p-sv" role="group" aria-label="表示"><button type="button" data-v="sp" aria-pressed="true" title="平均したパワースペクトル密度">スペクトラム</button><button type="button" data-v="sg" aria-pressed="false" title="パワースペクトル密度の時間の変化">スペクトログラム</button></div>
+        <Seg slot="aux" id="p-sv" label="表示" choices={[['sp', 'スペクトラム', '平均したパワースペクトル密度'], ['sg', 'スペクトログラム', 'パワースペクトル密度の時間の変化']]} value="sp" />
 
         <div id="v-sp">
           <div class="sbar">
@@ -155,7 +157,7 @@ const name = 'ノイズジェネレータ';
               <path class="cur" id="sp-cur"/>
             </svg>
           </div>
-          <div class="sbar rdbar" data-ph="f 12.34 kHz   PSD −123.45 dBFS/Hz   REF −123.45"><span class="rd" id="sp-rd"></span></div>
+          <ReadBar id="sp-rd" ph="f 12.34 kHz   PSD −123.45 dBFS/Hz   REF −123.45" />
         </div>
 
         <div id="v-sg" class="a-sg" hidden>
@@ -170,7 +172,7 @@ const name = 'ノイズジェネレータ';
               <svg viewBox="-50 -14 462 282" id="sg-svg" role="img" aria-label="スペクトログラム"><g id="sg-grid"></g><path class="cur" id="sg-cur"/></svg>
             </div>
           </div>
-          <div class="sbar rdbar" data-ph="t −1.23 s   f 12.34 kHz   −123.4 dBFS/Hz"><span class="rd" id="sg-rd"></span></div>
+          <ReadBar id="sg-rd" ph="t −1.23 s   f 12.34 kHz   −123.4 dBFS/Hz" />
         </div>
 
         <!-- 周波数軸・FFT の長さ・強度の範囲はどちらの表示にも使う。平均はスペクトラム、時間の幅はスペクトログラムだけ -->

@@ -6,6 +6,7 @@ import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
 import RelatedTools from '@components/RelatedTools.astro';
+import Seg from '@components/Seg.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import '../tools/convolution/style.css';
 import { DICE, SHAPES, WIDTHS } from '../tools/convolution/params';
@@ -27,14 +28,8 @@ const SH = SHAPES.map(([v, l, t]) => [v, l, t] as const);
   <div class="tgrid">
     <Panel hid="hd-fig" title="2 つの見方" class="a-fig" fixed>
       <div slot="aux" class="cv-aux">
-        <div class="seg" id="cv-view" role="group" aria-label="見方">
-          <button type="button" data-v="out" aria-pressed="true" title="核を反転して滑らせ、重なりの面積を出力にする">出力の側から</button>
-          <button type="button" data-v="in" aria-pressed="false" title="入力の各点が核の写しを出し、それが重なって出力になる">入力の側から</button>
-        </div>
-        <div class="seg" id="cv-mode" role="group" aria-label="連続と離散">
-          <button type="button" data-v="c" aria-pressed="true">連続</button>
-          <button type="button" data-v="d" aria-pressed="false">離散</button>
-        </div>
+        <Seg id="cv-view" label="見方" choices={[['out', '出力の側から', '核を反転して滑らせ、重なりの面積を出力にする'], ['in', '入力の側から', '入力の各点が核の写しを出し、それが重なって出力になる']]} value="out" />
+        <Seg id="cv-mode" label="連続と離散" choices={[['c', '連続'], ['d', '離散']]} value="c" />
       </div>
       <div id="v-out">
         <div class="sbar lg">

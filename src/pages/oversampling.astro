@@ -7,6 +7,7 @@ import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
 import RelatedTools from '@components/RelatedTools.astro';
+import Seg from '@components/Seg.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import '../tools/oversampling/style.css';
 import { HOW } from '../tools/oversampling/how';
@@ -29,7 +30,7 @@ const playIcon =
           <div class="sbar lg os-lg"><span class="stag"><i class="sw os-g"></i>本来の倍音</span><span class="stag"><i class="sw os-a"></i>折り返した成分</span><span class="stag"><i class="sw os-k"></i>ローパスフィルタの特性</span><span class="stag"><i class="os-band"></i>表せない周波数</span></div>
         </Panel>
         <Panel hid="hd-w" title="波形" class="a-w" fixed>
-          <Fragment slot="aux"><div class="seg" id="os-stage" role="group" aria-label="表示する工程">{STAGE_CH.map(([v, l]) => <button type="button" data-v={v} aria-pressed={v === 'out' ? 'true' : 'false'}>{l}</button>)}</div></Fragment>
+          <Fragment slot="aux"><Seg id="os-stage" label="表示する工程" choices={STAGE_CH} value="out" /></Fragment>
           <div class="scope os-scr"><canvas class="os-cv os-hw" id="os-w" role="img" aria-label="本来の波形と標本"></canvas></div>
           <div class="sbar lg os-lg"><span class="stag"><i class="sw os-i"></i>本来の波形</span><span class="stag"><i class="os-dot"></i>標本</span></div>
         </Panel>

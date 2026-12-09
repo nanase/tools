@@ -7,6 +7,7 @@ import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
 import RelatedTools from '@components/RelatedTools.astro';
+import Seg from '@components/Seg.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import '../tools/bifurcation/style.css';
 import { MAP_CHOICES, R, SCALES, SND_MODES, SPEEDS, VOL, X0, ZOOMS } from '../tools/bifurcation/params';
@@ -34,10 +35,7 @@ const name = '分岐図';
         </div>
         <button type="button" class="chip" id="b-feig" title="Feigenbaum の段を 1 つ進めて δ 倍に拡大">δ 倍 ▸</button>
         <button type="button" class="chip" id="b-back" title="1 つ前の範囲へ" disabled>◂ 1 つ前</button>
-        <div class="seg zmode" id="b-mode" data-nosave role="group" aria-label="分岐図のドラッグ">
-          <button type="button" data-v="r" aria-pressed="true" title="ドラッグで r を変更">r</button>
-          <button type="button" data-v="z" aria-pressed="false" title="ドラッグで囲んだ範囲を拡大">範囲</button>
-        </div>
+        <Seg id="b-mode" label="分岐図のドラッグ" choices={[['r', 'r', 'ドラッグで r を変更'], ['z', '範囲', 'ドラッグで囲んだ範囲を拡大']]} value="r" nosave class="zmode" />
       </div>
       <div class="quad">
         <div class="q q-cob"><h3 class="vh"><span class="vt" id="b-cobt">クモの巣図</span><span><i>x</i><sub><i>n</i></sub> → <i>x</i><sub><i>n</i>+1</sub></span></h3><canvas id="cv-cob" role="img" aria-label="クモの巣図"></canvas></div>

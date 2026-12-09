@@ -8,6 +8,7 @@ import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
 import RelatedTools from '@components/RelatedTools.astro';
+import Seg from '@components/Seg.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import '../styles/how.css';
 import '../tools/texture-filter/style.css';
@@ -38,9 +39,7 @@ const longest = STEPS.reduce((a, s) => (s[2].length > a.length ? s[2] : a), '');
   <div class="tgrid" id="tf" data-mode="one">
     <Panel hid="hd-fl" title="映像" class="a-fl" fixed>
       <div slot="aux" class="tf-aux" id="tf-aux">
-        <div class="seg" id="tf-mode" role="group" aria-label="表示">
-          <button type="button" data-v="one" aria-pressed="true">単独</button><button type="button" data-v="cmp" aria-pressed="false">比較</button>
-        </div>
+        <Seg id="tf-mode" label="表示" choices={[['one', '単独'], ['cmp', '比較']]} value="one" />
       </div>
       <div class="tf-stage" id="tf-stage">
         <p class="tf-cap hh" id="tf-cap" data-ph={longest}>{STEPS[0][2]}</p>

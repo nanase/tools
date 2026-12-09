@@ -6,6 +6,8 @@ import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
 import RelatedTools from '@components/RelatedTools.astro';
+import Row from '@components/Row.astro';
+import Seg from '@components/Seg.astro';
 import StepTransport from '@components/StepTransport.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import '../tools/sort/style.css';
@@ -26,11 +28,7 @@ const firstOfGroup = new Set(GROUPS.map((g) => ALGS.find((a) => a.g === g)?.id))
   <div class="tgrid" id="so" data-mode="one">
     <Panel hid="hd-fig" title={DEF.f} class="a-fig" fixed>
       <span slot="aux" class="aux tp-st" id="so-st" hidden><span class="led" id="so-led" aria-hidden="true"></span><span id="so-stT"></span></span>
-      <div slot="aux" class="seg" id="so-mode" role="group" aria-label="表示">
-        <button type="button" data-v="one" aria-pressed="true">単独</button>
-        <button type="button" data-v="cmp" aria-pressed="false">比較</button>
-        <button type="button" data-v="list" aria-pressed="false">一覧</button>
-      </div>
+      <Seg slot="aux" id="so-mode" label="表示" choices={[['one', '単独'], ['cmp', '比較'], ['list', '一覧']]} value="one" />
       <div class="sbar lg so-lg">
         <span class="stag"><i class="sw c2" aria-hidden="true"></i>比較・読み取り</span>
         <span class="stag"><i class="sw" aria-hidden="true"></i>交換・書き込み</span>
@@ -39,10 +37,7 @@ const firstOfGroup = new Set(GROUPS.map((g) => ALGS.find((a) => a.g === g)?.id))
         <button type="button" class="tg" id="so-t-fix" aria-pressed="true" hidden><i class="so-sw fx" aria-hidden="true"></i><span>確定</span></button>
         <button type="button" class="tg" id="so-t-info" aria-pressed="true" hidden><i class="so-sw nf" aria-hidden="true"></i><span>ギャップ</span></button>
         <button type="button" class="tg" id="so-t-aux" aria-pressed="true" hidden><i class="so-sw au" aria-hidden="true"></i><span>補助配列</span></button>
-        <div class="seg so-axis" id="so-axis" role="group" aria-label="比べるもの" hidden>
-          <button type="button" data-v="alg" aria-pressed="true">アルゴリズムを比較</button>
-          <button type="button" data-v="data" aria-pressed="false">データを比較</button>
-        </div>
+        <Seg id="so-axis" label="比べるもの" choices={[['alg', 'アルゴリズムを比較'], ['data', 'データを比較']]} value="alg" hidden class="so-axis" />
       </div>
       <div class="so-solo">
         <div class="scope so-scr">
@@ -56,11 +51,7 @@ const firstOfGroup = new Set(GROUPS.map((g) => ALGS.find((a) => a.g === g)?.id))
     </Panel>
 
     <Panel hid="hd-mat" title="組み合わせ" class="a-mat">
-      <div slot="aux" class="seg" id="so-metric" role="group" aria-label="表の値">
-        <button type="button" data-v="total" aria-pressed="true">全操作</button>
-        <button type="button" data-v="cmp" aria-pressed="false">比較</button>
-        <button type="button" data-v="mv" aria-pressed="false">移動</button>
-      </div>
+      <Seg slot="aux" id="so-metric" label="表の値" choices={[['total', '全操作'], ['cmp', '比較'], ['mv', '移動']]} value="total" />
       <div class="so-mx">
         <table class="so-tb" id="so-tb">
           <thead><tr><th></th>{DISTS.map(([k, nm]) => <th scope="col"><button type="button" class="so-mh" data-d={k} title="少ない順の 6 種を比較"><Fragment set:html={shapeSvg(k)} /><Fragment set:html={wrapHead(nm)} /></button></th>)}</tr></thead>
@@ -119,16 +110,14 @@ const firstOfGroup = new Set(GROUPS.map((g) => ALGS.find((a) => a.g === g)?.id))
         <LedToggle slot="aux" id="so-snd" label="音" on />
         <div class="ptab so-row">
           <ParamRow d={VOL} />
-          <div class="prow chr wide">
-            <div class="c-sym" aria-hidden="true"></div>
-            <div class="c-name"><span class="pn" id="n-kinds">鳴らす操作</span></div>
+          <Row nameId="n-kinds" name="鳴らす操作" class="chr wide">
             <div class="c-rst"></div>
             <div class="c-sub"><div class="chips" id="so-kinds" role="group" aria-labelledby="n-kinds">
               <button type="button" class="chip" data-v="c" aria-pressed="true">比較</button>
               <button type="button" class="chip" data-v="r" aria-pressed="true">読み取り</button>
               <button type="button" class="chip" data-v="w" aria-pressed="true">交換・書き込み</button>
             </div></div>
-          </div>
+          </Row>
           <ChoiceRow k="wave" name="音色" choices={[['triangle', '三角波'], ['square', '矩形波'], ['sine', '正弦波']]} value="triangle" />
           <ChoiceRow k="scale" name="高さ" choices={[['cont', '連続'], ['penta', '五音音階']]} value="cont" />
         </div>

@@ -5,6 +5,7 @@ import FsButton from '@components/FsButton.astro';
 import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import RelatedTools from '@components/RelatedTools.astro';
+import Seg from '@components/Seg.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import '../styles/how.css';
 import '../tools/antialias/style.css';
@@ -26,9 +27,7 @@ const first = steps('none', 4);
   <div class="tgrid" id="aa" data-mode="one">
     <Panel hid="hd-fl" title="映像" class="a-fl" fixed>
       <div slot="aux" class="aa-aux" id="aa-aux">
-        <div class="seg" id="aa-mode" role="group" aria-label="表示">
-          <button type="button" data-v="one" aria-pressed="true">単独</button><button type="button" data-v="cmp" aria-pressed="false">比較</button>
-        </div>
+        <Seg id="aa-mode" label="表示" choices={[['one', '単独'], ['cmp', '比較']]} value="one" />
       </div>
       <div class="aa-stage" id="aa-stage">
         <p class="aa-cap hh" id="aa-cap" data-ph={LONGEST}>{first[0][2]}</p>

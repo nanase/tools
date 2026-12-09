@@ -6,7 +6,9 @@ import More from '@components/More.astro';
 import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
+import ReadBar from '@components/ReadBar.astro';
 import RelatedTools from '@components/RelatedTools.astro';
+import Seg from '@components/Seg.astro';
 import Toast from '@components/Toast.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import '../tools/pole-zero/style.css';
@@ -49,7 +51,7 @@ const prm = (k: string) => {
             <g id="z-cur"></g>
           </svg>
         </div>
-        <div class="sbar rdbar" data-ph="極 p12 共役の対 r 0.9999 θ −123.45° f 12.34 kHz Q 1234"><span class="rd" id="z-rd"></span></div>
+        <ReadBar id="z-rd" ph="極 p12 共役の対 r 0.9999 θ −123.45° f 12.34 kHz Q 1234" />
         <p class="msg er z-msg" id="z-msg" aria-live="polite"></p>
         <div class="ptab">
           <ChoiceRow k="pre" name="プリセット" sub="よく使う配置" choices={PRESETS.map((p) => [p.v, p.name, p.t] as const)} value={PRESET0} layout="chips" />
@@ -61,9 +63,7 @@ const prm = (k: string) => {
 
       <Panel hid="hd-snd" title="試聴" class="a-snd">
         <div slot="aux" class="srcbar">
-          <div class="seg" id="p-src" role="group" aria-label="入力の音">
-            {SRCS.map(([v, l, t]) => <button type="button" data-v={v} aria-pressed={v === 'noise' ? 'true' : 'false'} title={t}>{l}</button>)}
-          </div>
+          <Seg id="p-src" label="入力の音" choices={SRCS} value="noise" />
           <LedToggle id="playBtn" label="再生" title="このフィルタを掛けた入力の音" />
         </div>
         <div class="sbar">
@@ -108,9 +108,7 @@ const prm = (k: string) => {
 
     <div class="col c-b">
       <Panel hid="hd-fr" title="周波数特性" class="a-fr">
-        <div slot="aux" class="seg" id="p-ch2" role="group" aria-label="CH2 に描くもの">
-          <button type="button" data-v="ph" aria-pressed="true" title="位相 ∠H">位相</button><button type="button" data-v="gd" aria-pressed="false" title="群遅延 τ = −dφ/dω（サンプル）">群遅延</button>
-        </div>
+        <Seg slot="aux" id="p-ch2" label="CH2 に描くもの" choices={[['ph', '位相', '位相 ∠H'], ['gd', '群遅延', '群遅延 τ = −dφ/dω（サンプル）']]} value="ph" />
         <div class="sbar">
           <button type="button" class="tg" id="ch1f" aria-pressed="true" title="振幅"><i class="sw" aria-hidden="true"></i>CH1 MAG <b id="fr-vd"></b>/div</button>
           <button type="button" class="tg" id="ch2f" aria-pressed="true" title="位相か群遅延"><i class="sw c2" aria-hidden="true"></i>CH2 <span id="fr-c2"></span> <b id="fr-vd2"></b>/div</button>
@@ -125,7 +123,7 @@ const prm = (k: string) => {
             <g id="fr-axes"></g>
           </svg>
         </div>
-        <div class="sbar rdbar" data-ph="CUR 12.34 kHz |H| −123.45 dB ∠H −180.0° τ −123.4 S"><span class="rd" id="fr-rd"></span></div>
+        <ReadBar id="fr-rd" ph="CUR 12.34 kHz |H| −123.45 dB ∠H −180.0° τ −123.4 S" />
         <More id="g-fr" title="表示の設定"><div class="ana2">
           <div class="ptab"><ChoiceRow k="fx" name="横軸" sub="線形なら単位円の角度と同じ並び" choices={[['lin', '線形'], ['log', '対数']]} value="lin" /></div>
           <div class="ptab"><ParamRow d={prm('bot')} /></div>
@@ -160,16 +158,14 @@ const prm = (k: string) => {
             <g id="im-axes"></g>
           </svg>
         </div>
-        <div class="sbar rdbar" data-ph="CUR n = 1023 h = −0.123456"><span class="rd" id="im-rd"></span></div>
+        <ReadBar id="im-rd" ph="CUR n = 1023 h = −0.123456" />
         <More id="g-imp" title="表示の設定"><div class="ptab">
           <ChoiceRow k="len" sym="<i>L</i>" nm="L" name="表示長" sub="インパルス応答のグラフの 8 div に入れるサンプル数" choices={LENS.map((v) => [v, String(v)] as const)} value={L0} layout="chips" />
         </div></More>
       </Panel>
 
       <Panel hid="hd-coef" title="係数" class="a-coef">
-        <div slot="aux" class="seg" id="cview" role="group" aria-label="表し方">
-          <button type="button" data-v="tf" aria-pressed="true" title="伝達関数の分子と分母の係数（直接形）">伝達関数</button><button type="button" data-v="sos" aria-pressed="false" title="双2次の段に分けた係数">双2次の縦続</button>
-        </div>
+        <Seg slot="aux" id="cview" label="表し方" choices={[['tf', '伝達関数', '伝達関数の分子と分母の係数（直接形）'], ['sos', '双2次の縦続', '双2次の段に分けた係数']]} value="tf" />
         <div id="v-tf">
           <div class="hz" id="tf-hz"></div>
           <div class="stw pz-sc"><table class="stab ctab" id="tf-tab">

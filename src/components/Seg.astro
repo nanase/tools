@@ -1,0 +1,40 @@
+---
+/**
+ * 区切りボタンの群（.seg）。枠の右上（slot="aux"）や図の上に置き、button[data-v] のうち 1 つを aria-pressed で選ぶ。
+ * 動作は lib/ui/choice.ts の Choice（new Choice($('#{id}'), fn)）。見た目は site.css の .seg。
+ * 項目名と ↺ を持つパラメータ表の行は ChoiceRow を使う（ChoiceRow も区切りボタンはこの部品で描く）。
+ * 押して動かすだけのボタン（保存など）を包む .seg は、この部品の外で書く
+ */
+import type { ChoiceList, ChoiceValue } from '@lib/ui/choice';
+
+interface Props {
+  id?: string;
+  /** 群の読み上げ（aria-label） */
+  label?: string;
+  /** 群の名前を指す要素の id（aria-labelledby。label の代わり） */
+  labelledby?: string;
+  describedby?: string;
+  choices: ChoiceList;
+  /** 初めに選んでいる値。どれにも当たらなければ、どのボタンも押していない状態で出す */
+  value?: ChoiceValue;
+  /** 選んだ値を保存しない（data-nosave） */
+  nosave?: boolean;
+  hidden?: boolean;
+  /** 文の中に置くときは span */
+  as?: 'div' | 'span';
+  class?: string;
+}
+const { id, label, labelledby, describedby, choices, value, nosave, hidden, as: Tag = 'div', class: cls } = Astro.props;
+const btns = choices.map(([v, l, t]) => ({
+  v: String(v),
+  l,
+  t,
+  on: value !== undefined && String(v) === String(value),
+}));
+---
+{/* 属性の並びを手書きのときと同じに保つため、タグを変数にせず 2 つに分けて書く（変数のタグでは class が末尾へ移る） */}
+{Tag === 'span' ? (
+  <span class:list={['seg', cls]} id={id} role="group" aria-label={label} aria-labelledby={labelledby} aria-describedby={describedby} data-nosave={nosave ? '' : undefined} hidden={hidden}>{btns.map((b) => <button type="button" data-v={b.v} aria-pressed={b.on ? 'true' : 'false'} title={b.t}>{b.l}</button>)}</span>
+) : (
+  <div class:list={['seg', cls]} id={id} role="group" aria-label={label} aria-labelledby={labelledby} aria-describedby={describedby} data-nosave={nosave ? '' : undefined} hidden={hidden}>{btns.map((b) => <button type="button" data-v={b.v} aria-pressed={b.on ? 'true' : 'false'} title={b.t}>{b.l}</button>)}</div>
+)}

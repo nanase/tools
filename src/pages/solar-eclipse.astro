@@ -8,6 +8,7 @@ import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
 import RelatedTools from '@components/RelatedTools.astro';
+import Seg from '@components/Seg.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import '../tools/solar-eclipse/style.css';
 import { ELEV, LAT, LON, SPEEDS, ZOOMS } from '../tools/solar-eclipse/params';
@@ -78,7 +79,7 @@ const name = '日食';
       </Panel>
 
       <Panel hid="hd-space" title="宇宙から" class="a-space">
-        <div slot="aux" class="seg" id="p-view" role="group" aria-label="視点"><button type="button" data-v="l1" aria-pressed="true" title="太陽と地球の間の L1（DSCOVR の位置）から">L1</button><button type="button" data-v="geo" aria-pressed="false" title="静止軌道 東経 140.7°（ひまわりの位置）から">ひまわり</button><button type="button" data-v="moon" aria-pressed="false">月</button></div>
+        <Seg slot="aux" id="p-view" label="視点" choices={[['l1', 'L1', '太陽と地球の間の L1（DSCOVR の位置）から'], ['geo', 'ひまわり', '静止軌道 東経 140.7°（ひまわりの位置）から'], ['moon', '月']]} value="l1" />
         <div class="spw">
           <div class="vw sq globew"><canvas id="globe" width="300" height="300" role="img" aria-label="宇宙から見た地球と月の影。ドラッグで地球が回る"></canvas><button type="button" class="vbtn" id="globe-home" hidden>元の視点</button></div>
           <p class="vcap" id="globe-cap"></p>
@@ -124,7 +125,7 @@ const name = '日食';
         </div>
         <More id="g-find" title="ほかの日食の検索"><div class="find">
           <div class="fbar">
-            <div class="seg" id="p-fk" role="group" aria-label="探し方" data-nosave><button type="button" data-v="y" aria-pressed="true">年</button><button type="button" data-v="s" aria-pressed="false">サロス番号</button></div>
+            <Seg id="p-fk" label="探し方" choices={[['y', '年'], ['s', 'サロス番号']]} value="y" nosave />
             <input type="number" id="fq" inputmode="numeric" aria-label="年かサロス番号" placeholder="例 2035">
             <span class="aux" id="f-note">−1999〜3000 年</span>
           </div>
@@ -134,7 +135,7 @@ const name = '日食';
     </div>
 
     <Panel hid="hd-saros" title="サロス" class="a-saros">
-      <div slot="aux" class="seg" id="p-sm" role="group" aria-label="描き方"><button type="button" data-v="all" aria-pressed="true">重ね描き</button><button type="button" data-v="one" aria-pressed="false">1 回ずつ</button></div>
+      <Seg slot="aux" id="p-sm" label="描き方" choices={[['all', '重ね描き'], ['one', '1 回ずつ']]} value="all" />
       {/* 凡例（観測地を変えたときだけ変わる）なので折り返す */}
       <div class="sbar lg"><span class="stag">投影 <b>Equal Earth</b></span><span class="stag">灰 <b>過去</b></span><span class="stag">茶 <b>未来</b></span><span class="stag">枠付きの年 <b id="s-here">観測地で欠けて見える回</b></span></div>
       <div class="smap">
