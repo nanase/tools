@@ -292,7 +292,7 @@ function syncStatus(): void {
   const end = step >= maxStep(),
     txt = clock.playing ? '実行中' : end && step > 0 ? '完了' : step > 0 ? '一時停止中' : '',
     t = $('#hp-stT');
-  $('#hp-led').className = `led${clock.playing ? ' on' : end && step > 0 ? ' hp-ok' : txt ? ' half' : ''}`;
+  $('#hp-led').className = `led${clock.playing ? ' on' : end && step > 0 ? ' ds-ok' : txt ? ' half' : ''}`;
   if (t.textContent !== txt) t.textContent = txt;
   $('#hp-st').hidden = !txt;
 }
@@ -321,11 +321,11 @@ function syncResults(): void {
     cells.forEach((c, i) => {
       const f = frameOf(c),
         tr = $(`#hp-rt tr[data-i="${i}"]`),
-        cell = $$('.hp-cell')[i];
+        cell = $$('.ds-cell')[i];
       if (!tr || !cell) return;
       $('em', cell).textContent = `${comma(f.cmp + f.mov)} 回`;
       cell.toggleAttribute('data-done', step >= c.trace.frames.length - 1);
-      $<HTMLElement>('.hp-cb b', cell).style.width = `${((f.cmp + f.mov) / maxTotal()) * 100}%`;
+      $<HTMLElement>('.ds-cb b', cell).style.width = `${((f.cmp + f.mov) / maxTotal()) * 100}%`;
       const td = $$('td', tr);
       td[0].textContent = comma(f.cmp + f.mov);
       td[1].textContent = comma(f.cmp);
@@ -387,8 +387,8 @@ function syncReset(): void {
 }
 let lastKey = '';
 function syncSel(): void {
-  for (const b of $$('.hp-c.sel')) b.classList.remove('sel');
-  document.querySelector(`.hp-c[data-a="${cur}"][data-k="${lastKey}"]`)?.classList.add('sel');
+  for (const b of $$('.ds-c.sel')) b.classList.remove('sel');
+  document.querySelector(`.ds-c[data-a="${cur}"][data-k="${lastKey}"]`)?.classList.add('sel');
 }
 
 /* ---------- 操作の枠 ---------- */
@@ -407,7 +407,7 @@ function buildOps(): void {
   const d = def(cur);
   $('#hp-ops').innerHTML = KEYS.map(
     ([k]) =>
-      `<tr data-k="${k}"><td class="hp-ob"><button type="button">${opName(k, isMax())}</button></td><td class="hp-how">${howOf(d, k)}</td><td class="hp-oo">${bigO(BIG_O[d.id][k])}</td><td class="hp-on">${countText(countOf(d, k))}</td></tr>`,
+      `<tr data-k="${k}"><td class="ds-ob"><button type="button">${opName(k, isMax())}</button></td><td class="ds-how">${howOf(d, k)}</td><td class="ds-oo">${bigO(BIG_O[d.id][k])}</td><td class="ds-on">${countText(countOf(d, k))}</td></tr>`,
   ).join('');
 }
 function syncOps(): void {
@@ -469,19 +469,19 @@ function buildRace(): void {
       bar = document.createElement('i'),
       cvs = document.createElement('canvas');
     b.type = 'button';
-    b.className = 'hp-cell';
+    b.className = 'ds-cell';
     b.setAttribute('aria-pressed', String(i === hear));
     b.title = '音を聞く';
-    head.className = 'hp-ch';
+    head.className = 'ds-ch';
     led.className = `led${i === hear ? ' on' : ''}`;
     led.setAttribute('aria-hidden', 'true');
-    name.className = 'hp-cn';
+    name.className = 'ds-cn';
     name.textContent = c.name;
     em.textContent = '0 回';
-    done.className = 'hp-dn';
+    done.className = 'ds-dn';
     done.innerHTML = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.5l2.8 2.8L10 3.5"/></svg>完了';
     head.append(led, name, done, em);
-    bar.className = 'hp-cb';
+    bar.className = 'ds-cb';
     bar.append(document.createElement('b'));
     b.append(head, bar, cvs);
     b.addEventListener('click', () => setHear(i));
@@ -496,7 +496,7 @@ function buildRank(): void {
     `<thead><tr><th class="l"></th><th>比較と移動</th><th>比較</th><th>移動</th><th>要素数</th><th>条件違反の枝</th><th>格納の合計</th><th>ソートの合計</th><th>合計</th></tr></thead><tbody>${cells
       .map(
         (c, i) =>
-          `<tr data-i="${i}"><th class="l" scope="row"><button type="button" class="hp-hear" aria-pressed="${i === hear}"><span class="led${i === hear ? ' on' : ''}" aria-hidden="true"></span>${c.name}</button></th><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`,
+          `<tr data-i="${i}"><th class="l" scope="row"><button type="button" class="ds-hear" aria-pressed="${i === hear}"><span class="led${i === hear ? ' on' : ''}" aria-hidden="true"></span>${c.name}</button></th><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`,
       )
       .join('')}</tbody>`;
 }
@@ -504,10 +504,10 @@ function setHear(i: number): void {
   hear = i;
   audio.ready();
   $$('#hp-rt tr[data-i]').forEach((tr, k) => {
-    $('.hp-hear', tr).setAttribute('aria-pressed', String(k === i));
+    $('.ds-hear', tr).setAttribute('aria-pressed', String(k === i));
     $('.led', tr).classList.toggle('on', k === i);
   });
-  $$('.hp-cell').forEach((c, k) => {
+  $$('.ds-cell').forEach((c, k) => {
     c.setAttribute('aria-pressed', String(k === i));
     $('.led', c).classList.toggle('on', k === i);
   });
@@ -515,7 +515,7 @@ function setHear(i: number): void {
 }
 $('#hp-rt').addEventListener('click', (e) => {
   const tr = (e.target as Element).closest<HTMLElement>('tr[data-i]');
-  if (tr && (e.target as Element).closest('.hp-hear')) setHear(Number(tr.dataset.i));
+  if (tr && (e.target as Element).closest('.ds-hear')) setHear(Number(tr.dataset.i));
 });
 
 /* ---------- なぞると親と子が光る ---------- */
@@ -594,9 +594,9 @@ function showOp(key: OpKey): void {
 }
 $('#hp-mx').addEventListener('click', (e) => {
   const t = e.target as Element,
-    cell = t.closest<HTMLElement>('.hp-c'),
-    row = t.closest<HTMLElement>('.hp-mr'),
-    col = t.closest<HTMLElement>('.hp-mh');
+    cell = t.closest<HTMLElement>('.ds-c'),
+    row = t.closest<HTMLElement>('.ds-mr'),
+    col = t.closest<HTMLElement>('.ds-mh');
   clock.set(false);
   if (cell) {
     cur = cell.dataset.a as string;

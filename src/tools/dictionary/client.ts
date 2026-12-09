@@ -240,7 +240,7 @@ function syncStatus(): void {
   const end = step >= maxStep(),
     txt = clock.playing ? '実行中' : end && step > 0 ? '完了' : step > 0 ? '一時停止中' : '',
     t = $('#dc-stT');
-  $('#dc-led').className = `led${clock.playing ? ' on' : end && step > 0 ? ' dc-ok' : txt ? ' half' : ''}`;
+  $('#dc-led').className = `led${clock.playing ? ' on' : end && step > 0 ? ' ds-ok' : txt ? ' half' : ''}`;
   if (t.textContent !== txt) t.textContent = txt;
   $('#dc-st').hidden = !txt;
 }
@@ -268,7 +268,7 @@ function syncResults(): void {
     cells.forEach((c, i) => {
       const f = frameOf(c),
         tr = $(`#dc-rt tr[data-i="${i}"]`),
-        cell = $$('.dc-cell')[i],
+        cell = $$('.ds-cell')[i],
         [, end] = span(c);
       if (!tr || !cell) return;
       const sum = f.cnt.p + f.cnt.mv,
@@ -276,7 +276,7 @@ function syncResults(): void {
         list = c.trace.def.kind === 'list';
       $('em', cell).textContent = `${comma(sum)} 回`;
       cell.toggleAttribute('data-done', c.trace.starts[stage] + step >= end);
-      $<HTMLElement>('.dc-cb b', cell).style.width = `${(sum / top) * 100}%`;
+      $<HTMLElement>('.ds-cb b', cell).style.width = `${(sum / top) * 100}%`;
       const td = $$('td', tr),
         tot = c.trace.totals;
       td[0].textContent = comma(sum);
@@ -333,8 +333,8 @@ function syncReset(): void {
 }
 let lastKey = '';
 function syncSel(): void {
-  for (const b of $$('.dc-c.sel')) b.classList.remove('sel');
-  document.querySelector(`.dc-c[data-a="${cur}"][data-k="${lastKey}"]`)?.classList.add('sel');
+  for (const b of $$('.ds-c.sel')) b.classList.remove('sel');
+  document.querySelector(`.ds-c[data-a="${cur}"][data-k="${lastKey}"]`)?.classList.add('sel');
 }
 
 /* ---------- 操作の枠 ---------- */
@@ -353,7 +353,7 @@ function buildOps(): void {
     a = avgOf(d);
   $('#dc-ops').innerHTML = STAGES.map(
     ([k, t]) =>
-      `<tr data-k="${k}"><td class="dc-ob"><button type="button">${t}</button></td><td class="dc-how">${howOf(d, k)}</td><td class="dc-oo">${bigO(BIG_O[d.kind][k][0])}</td><td class="dc-on">調べた ${a[k].p.toFixed(1)}<br>移動 ${a[k].mv.toFixed(1)}</td></tr>`,
+      `<tr data-k="${k}"><td class="ds-ob"><button type="button">${t}</button></td><td class="ds-how">${howOf(d, k)}</td><td class="ds-oo">${bigO(BIG_O[d.kind][k][0])}</td><td class="ds-on">調べた ${a[k].p.toFixed(1)}<br>移動 ${a[k].mv.toFixed(1)}</td></tr>`,
   ).join('');
 }
 /** 入力のキー。英小文字と数字だけにそろえる */
@@ -449,19 +449,19 @@ function buildRace(): void {
       bar = document.createElement('i'),
       cvs = document.createElement('canvas');
     b.type = 'button';
-    b.className = 'dc-cell';
+    b.className = 'ds-cell';
     b.setAttribute('aria-pressed', String(i === hear));
     b.title = '音を聞く';
-    head.className = 'dc-ch';
+    head.className = 'ds-ch';
     led.className = `led${i === hear ? ' on' : ''}`;
     led.setAttribute('aria-hidden', 'true');
-    name.className = 'dc-cn';
+    name.className = 'ds-cn';
     name.textContent = c.name;
     em.textContent = '0 回';
-    done.className = 'dc-dn';
+    done.className = 'ds-dn';
     done.innerHTML = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.5l2.8 2.8L10 3.5"/></svg>完了';
     head.append(led, name, done, em);
-    bar.className = 'dc-cb';
+    bar.className = 'ds-cb';
     bar.append(document.createElement('b'));
     b.append(head, bar, cvs);
     b.addEventListener('click', () => setHear(i));
@@ -477,7 +477,7 @@ function buildRank(): void {
     `<thead><tr><th class="l"></th>${head.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${cells
       .map(
         (c, i) =>
-          `<tr data-i="${i}"><th class="l" scope="row"><button type="button" class="dc-hear" aria-pressed="${i === hear}"><span class="led${i === hear ? ' on' : ''}" aria-hidden="true"></span>${c.name}</button></th>${'<td></td>'.repeat(head.length)}</tr>`,
+          `<tr data-i="${i}"><th class="l" scope="row"><button type="button" class="ds-hear" aria-pressed="${i === hear}"><span class="led${i === hear ? ' on' : ''}" aria-hidden="true"></span>${c.name}</button></th>${'<td></td>'.repeat(head.length)}</tr>`,
       )
       .join('')}</tbody>`;
 }
@@ -485,10 +485,10 @@ function setHear(i: number): void {
   hear = i;
   audio.ready();
   $$('#dc-rt tr[data-i]').forEach((tr, k) => {
-    $('.dc-hear', tr).setAttribute('aria-pressed', String(k === i));
+    $('.ds-hear', tr).setAttribute('aria-pressed', String(k === i));
     $('.led', tr).classList.toggle('on', k === i);
   });
-  $$('.dc-cell').forEach((c, k) => {
+  $$('.ds-cell').forEach((c, k) => {
     c.setAttribute('aria-pressed', String(k === i));
     $('.led', c).classList.toggle('on', k === i);
   });
@@ -496,7 +496,7 @@ function setHear(i: number): void {
 }
 $('#dc-rt').addEventListener('click', (e) => {
   const tr = (e.target as Element).closest<HTMLElement>('tr[data-i]');
-  if (tr && (e.target as Element).closest('.dc-hear')) setHear(Number(tr.dataset.i));
+  if (tr && (e.target as Element).closest('.ds-hear')) setHear(Number(tr.dataset.i));
 });
 
 /* ---------- なぞるとキーの値と場所が出る ---------- */
@@ -562,10 +562,10 @@ const COLS: readonly (readonly [OpKey, string, Stage])[] = [
   ['del', '削除', 2],
 ];
 function buildMatrix(): void {
-  const head = `<thead><tr><th></th>${COLS.map(([k, t]) => `<th scope="col"><button type="button" class="dc-mh" data-k="${k}" title="データ構造を比較">${t}</button></th>`).join('')}<th scope="col">負荷率の<br>上限</th><th scope="col">入れた順</th><th scope="col" title="英単語 24 個を 8 通り試した検索 1 回の平均">検索の<br>調べた回数</th></tr></thead>`,
+  const head = `<thead><tr><th></th>${COLS.map(([k, t]) => `<th scope="col"><button type="button" class="ds-mh" data-k="${k}" title="データ構造を比較">${t}</button></th>`).join('')}<th scope="col">負荷率の<br>上限</th><th scope="col">入れた順</th><th scope="col" title="英単語 24 個を 8 通り試した検索 1 回の平均">検索の<br>調べた回数</th></tr></thead>`,
     body = DEFS.map((d) => {
       const o = BIG_O[d.kind];
-      return `<tr><th scope="row"><button type="button" class="dc-mr" data-a="${d.id}">${d.name}</button></th>${COLS.map(([k]) => `<td><button type="button" class="dc-c${o[k][0] === 'O(n)' ? ' on' : ''}" data-a="${d.id}" data-k="${k}" title="${d.name}: ${k}">${bigO(o[k][0])}<small>最悪 ${bigO(o[k][1])}</small></button></td>`).join('')}<td class="dc-st">${loadText(d)}</td><td class="dc-st">${o.ord}</td><td class="dc-st">${avgOf(d).find.p.toFixed(1)}</td></tr>`;
+      return `<tr><th scope="row"><button type="button" class="ds-mr" data-a="${d.id}">${d.name}</button></th>${COLS.map(([k]) => `<td><button type="button" class="ds-c${o[k][0] === 'O(n)' ? ' on' : ''}" data-a="${d.id}" data-k="${k}" title="${d.name}: ${k}">${bigO(o[k][0])}<small>最悪 ${bigO(o[k][1])}</small></button></td>`).join('')}<td class="ds-st">${loadText(d)}</td><td class="ds-st">${o.ord}</td><td class="ds-st">${avgOf(d).find.p.toFixed(1)}</td></tr>`;
     }).join('');
   $('#dc-mx').innerHTML = `${head}<tbody>${body}</tbody>`;
 }
@@ -573,9 +573,9 @@ const figTop = () => $('.a-fig').scrollIntoView({ block: 'start', behavior: RM.m
 const stageOfKey = (k: string): Stage => (COLS.find((c) => c[0] === k)?.[2] ?? 0) as Stage;
 $('#dc-mx').addEventListener('click', (e) => {
   const t = e.target as Element,
-    cell = t.closest<HTMLElement>('.dc-c'),
-    row = t.closest<HTMLElement>('.dc-mr'),
-    col = t.closest<HTMLElement>('.dc-mh');
+    cell = t.closest<HTMLElement>('.ds-c'),
+    row = t.closest<HTMLElement>('.ds-mr'),
+    col = t.closest<HTMLElement>('.ds-mh');
   if (!cell && !row && !col) return;
   clock.set(false);
   if (cell) {

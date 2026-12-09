@@ -1,0 +1,38 @@
+---
+/**
+ * データ構造のページ（B木・二分ヒープ・赤黒木）の「キーの順番」の行。小さな棒の絵を付けた選択肢を並べる。
+ * 選んだ値は `#<id>-shape` の [data-v] を client が読む
+ */
+import { SHAPES, shapeAt } from '@lib/algo/bar-shapes';
+import { mulberry32 as rng } from '@lib/num/rng';
+
+interface Props {
+  /** ページの根の id（bt・hp・rb）。選択肢の群の id は `<id>-shape` */
+  id: string;
+  /** 行の名前（キーの順番・バー） */
+  label: string;
+}
+const { id, label } = Astro.props;
+
+/** 選択肢の小さな絵 */
+const shapeSvg = (k: (typeof SHAPES)[number][0]): string => {
+  const r = rng(5),
+    bars = Array.from({ length: 8 }, (_, i) => {
+      const h = shapeAt(k, i / 7, r) * 11;
+      return `<rect x="${(i * 3.2).toFixed(1)}" y="${(12 - h).toFixed(1)}" width="2.3" height="${h.toFixed(1)}"/>`;
+    }).join('');
+  return `<svg viewBox="0 0 26 12" aria-hidden="true">${bars}</svg>`;
+};
+/* 初めはランダムを先頭に置く */
+const BARS = [...SHAPES]
+  .sort((a, b) => Number(b[0] === 'rand') - Number(a[0] === 'rand'))
+  .map(([k, t]) => ({ k, t, svg: shapeSvg(k) }));
+---
+<div class="prow chr wide">
+  <div class="c-sym" aria-hidden="true"></div>
+  <div class="c-name"><span class="pn" id="n-shape">{label}</span></div>
+  <div class="c-rst"></div>
+  <div class="c-sub"><div class="chips" id={`${id}-shape`} role="group" aria-labelledby="n-shape">
+    {BARS.map(({ k, t, svg }) => <button type="button" class="chip" data-v={k} aria-pressed={k === 'rand' ? 'true' : 'false'}><Fragment set:html={svg} />{t}</button>)}
+  </div></div>
+</div>

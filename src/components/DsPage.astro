@@ -1,0 +1,118 @@
+---
+/**
+ * データ構造のページ（B木・二分ヒープ・ディクショナリ・赤黒木）の枠の並び。
+ * 図（単独・比較）・計算量の表（一覧）・比較の表・データ構造の選択・データ・操作・計算結果・音・動作原理を、
+ * 4 ページで同じ id・同じクラスで並べる。要素の id は `<id>-st` のように、根の id を前に付ける。
+ * スタイルは styles/ds.css。site.css の後に読む必要があるので、部品ではなく各ページが SiteLayout の後に import する
+ * ページごとに違う所は slot で受ける。動きは各ページの client.ts
+ *
+ * slot: legend 図の上の凡例 / steps 工程のボタン / matrix 一覧の表（なければ client が組み立てる）/
+ *   str-after データ構造の選択の下 / by 比較の対象の行 / data データの入力の行 / col-after データの枠の下 /
+ *   ops-before 操作の表の上 / metrics 計算結果の項目 / theory 動作原理と式
+ */
+import Collapsible from '@components/Collapsible.astro';
+import LedToggle from '@components/LedToggle.astro';
+import Panel from '@components/Panel.astro';
+import ParamRow from '@components/ParamRow.astro';
+import StepTransport from '@components/StepTransport.astro';
+import type { ParamDef } from '@lib/ui/param-def';
+
+interface Props {
+  /** ページの根の id（bt・hp・dc・rb） */
+  id: string;
+  /** 図の枠の見出し（開いたあとは client が選んだデータ構造の名前へ書き替える） */
+  title: string;
+  /** 図の読み上げの名前 */
+  label: string;
+  /** データ構造の選択肢と、初めに選んでいるもの */
+  defs: readonly { id: string; name: string }[];
+  current: string;
+  /** 一覧の表の見出しの右に出す補足 */
+  matAux: string;
+  /** 操作の表の「n = 31 の平均」の列の見出しと、その補足 */
+  avgHead: string;
+  avgTitle: string;
+  speed: ParamDef;
+  vol: ParamDef;
+}
+const { id, title, label, defs, current, matAux, avgHead, avgTitle, speed, vol } = Astro.props;
+---
+<div class="tgrid" id={id} data-mode="one">
+  <Panel hid="hd-fig" title={title} class="a-fig" fixed>
+    <span slot="aux" class="aux tp-st" id={`${id}-st`} hidden><span class="led" id={`${id}-led`} aria-hidden="true"></span><span id={`${id}-stT`}></span></span>
+    <div slot="aux" class="seg" id={`${id}-mode`} role="group" aria-label="表示">
+      <button type="button" data-v="one" aria-pressed="true">単独</button>
+      <button type="button" data-v="cmp" aria-pressed="false">比較</button>
+      <button type="button" data-v="list" aria-pressed="false">一覧</button>
+    </div>
+    <div class="sbar lg ds-lg">
+      <span class="ds-lgl">
+        <slot name="legend" />
+      </span>
+      <span class="ds-end"><span class="sr" id={`${id}-say`}></span><button type="button" class="prst" id={`${id}-reset2`} hidden>リセット</button></span>
+    </div>
+    <div class="ds-steps" id={`${id}-steps`} role="group" aria-label="工程">
+      <slot name="steps" />
+    </div>
+    <div class="scope ds-scr ds-solo"><canvas id={`${id}-cv`} role="img" aria-label={label}></canvas></div>
+    <div class="ds-race" id={`${id}-race`}></div>
+    <StepTransport />
+    <div class="ptab ds-row"><ParamRow d={speed} /></div>
+  </Panel>
+
+  <Panel hid="hd-mat" title="操作と計算量" class="a-mat">
+    <span slot="aux" class="aux">{matAux}</span>
+    <slot name="matrix"><div class="ds-mx"><table class="ds-mt" id={`${id}-mx`}></table></div></slot>
+  </Panel>
+
+  <Panel hid="hd-cmp" title="計算結果" class="a-cmp">
+    <div class="ds-rw"><table class="ds-rt" id={`${id}-rt`}></table></div>
+  </Panel>
+
+  <div class="col">
+    <Panel hid="hd-str" title="データ構造" class="a-str">
+      <span slot="aux" class="aux" id={`${id}-an`}></span>
+      <div id={`${id}-str`}>
+        <div class="chips">
+          {defs.map((d) => <button type="button" class="chip" data-v={d.id} aria-pressed={d.id === current ? 'true' : 'false'}>{d.name}</button>)}
+        </div>
+      </div>
+      <slot name="str-after" />
+      <div class="ptab ds-row" id={`${id}-byw`} hidden>
+        <slot name="by" />
+      </div>
+    </Panel>
+    <Panel hid="hd-data" title="データ" class="a-data">
+      <button slot="aux" type="button" class="prst" id={`${id}-new`}>新しいデータ</button>
+      <div class="ptab ds-row">
+        <slot name="data" />
+      </div>
+    </Panel>
+    <slot name="col-after" />
+  </div>
+  <div class="col">
+    <Panel hid="hd-ops" title="操作" class="a-ops">
+      <button slot="aux" type="button" class="prst" id={`${id}-reset`} hidden>リセット</button>
+      <slot name="ops-before" />
+      <div class="ds-ow">
+        <table class="ds-ot">
+          <thead><tr><th scope="col">実行</th><th scope="col" class="ds-how">内容</th><th scope="col" class="r">計算量</th><th scope="col" class="r" title={avgTitle}>{avgHead}</th></tr></thead>
+          <tbody id={`${id}-ops`}></tbody>
+        </table>
+      </div>
+    </Panel>
+    <Panel hid="hd-out" title="計算結果" class="a-out">
+      <dl class="metrics ds-res">
+        <slot name="metrics" />
+      </dl>
+    </Panel>
+    <Panel hid="hd-snd" title="音" class="a-snd">
+      <LedToggle slot="aux" id={`${id}-snd`} label="音" on />
+      <div class="ptab ds-row"><ParamRow d={vol} /></div>
+    </Panel>
+  </div>
+
+  <Collapsible hid="hd-thy" title="動作原理と式">
+    <slot name="theory" />
+  </Collapsible>
+</div>
