@@ -19,7 +19,6 @@
 .sel::after{content:"";position:absolute;top:50%;right:12px;width:7px;height:7px;border-right:1.6px solid var(--ink-2);border-bottom:1.6px solid var(--ink-2);transform:translateY(-70%) rotate(45deg);pointer-events:none}
 
 .snd-msg{margin:0 8px 6px}
-.snd-msg:empty{display:none}
 
 /* オペレータ: 上の段に 波形 | 周波数比 | 強さ、下の段に ADSR | デチューン。狭い枠では 3 段にする */
 .ops{container-type:inline-size}

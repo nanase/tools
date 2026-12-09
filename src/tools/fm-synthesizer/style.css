@@ -17,7 +17,6 @@
 .fy-open{flex:none;height:30px;padding:0 10px;border:1px solid var(--line-2);border-radius:4px;background:var(--surface);color:var(--ink);font:500 12.5px/1 var(--sans);white-space:nowrap;cursor:pointer}
 .fy-open:hover{border-color:var(--ink-3)}
 .snd-msg{margin:0 8px 6px}
-.snd-msg:empty{display:none}
 
 /* 本体: 左にパートの一覧、右にサイドバー。狭い画面ではサイドバーを下へ */
 .fy-body{display:grid;gap:26px 16px;grid-template-columns:minmax(0,1fr);align-items:start}

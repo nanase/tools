@@ -4,6 +4,7 @@ import Collapsible from '@components/Collapsible.astro';
 import PageTitle from '@components/PageTitle.astro';
 import Panel from '@components/Panel.astro';
 import RelatedTools from '@components/RelatedTools.astro';
+import Toast from '@components/Toast.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import '@lib/imgfmt/hexdump.css';
 import '../tools/png/style.css';
@@ -141,7 +142,7 @@ const CMP = ['None', 'Sub', 'Up', 'Average', 'Paeth', '適応'];
   </div>
 
   <RelatedTools current="png" />
-  <div class="toast" id="toast" role="status" aria-live="polite" data-off></div>
+  <Toast />
   <script>
     import '../tools/png/client';
   </script>

@@ -10,6 +10,7 @@ import { Choice } from '@lib/ui/choice';
 import { $, $$, writeHtml as html, writeText as txt } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { DV, SH, SW } from '@lib/ui/scope';
+import { toast } from '@lib/ui/toast';
 import { Toggle } from '@lib/ui/toggle';
 import { type Analysis, analyze, coef, type FilterParams, type Summary } from './filter';
 import { hzMath, substHtml } from './math';
@@ -19,18 +20,6 @@ import { fileLoop, isRecording, type Loop, makeLoop, SRC0, sourceOf, toLoop } fr
 import type { Job, Reply } from './worker';
 
 initToolPage();
-
-/* ---------- 知らせ ---------- */
-let toastT: ReturnType<typeof setTimeout> | undefined;
-function toast(msg: string): void {
-  const t = $('#toast');
-  t.textContent = msg;
-  delete t.dataset.off;
-  clearTimeout(toastT);
-  toastT = setTimeout(() => {
-    t.dataset.off = '';
-  }, 2600);
-}
 
 /* ---------- 状態 ---------- */
 let type: TypeDef = typeOf($('#p-type [aria-pressed="true"]').dataset.v ?? '');

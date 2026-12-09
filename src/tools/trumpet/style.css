@@ -8,8 +8,6 @@
   .a-fig{grid-area:fig}.c1{grid-area:c1}.c2{grid-area:c2}.a-thy{grid-area:thy}.a-src{grid-area:src}
 }
 .wv-sw{margin:4px 0 12px}
-.snd-msg{margin:6px 8px 0}
-.snd-msg:empty{display:none}
 .res-aux{margin:0 0 10px;text-align:right}
 .m-sub{display:block;margin-top:2px;font:12px/1.5 var(--sans);color:var(--ink-3)}
 .bmet,.rmet{margin-top:12px}

@@ -12,6 +12,7 @@ import { $, writeHtml as html, writeText as txt } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { reserveHeight } from '@lib/ui/reserve';
 import { DV, SH, SW } from '@lib/ui/scope';
+import { toast } from '@lib/ui/toast';
 import { Toggle } from '@lib/ui/toggle';
 import { fixed, IH, type ImpPlot, impPlot, LV_HOT, lvX, sig } from '../biquad/plot';
 import { PzAudio } from './audio';
@@ -60,18 +61,6 @@ import {
 } from './pz';
 
 initToolPage();
-
-/* ---------- 知らせ ---------- */
-let toastT: ReturnType<typeof setTimeout> | undefined;
-function toast(msg: string): void {
-  const t = $('#toast');
-  t.textContent = msg;
-  delete t.dataset.off;
-  clearTimeout(toastT);
-  toastT = setTimeout(() => {
-    t.dataset.off = '';
-  }, 2600);
-}
 
 /* ---------- 表記 ---------- */
 const D = Math.PI / 180;

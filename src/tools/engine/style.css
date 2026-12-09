@@ -36,8 +36,6 @@
 .thr-t{position:absolute;left:0;right:0;top:12px;text-align:center;font:500 12.5px var(--mono);color:var(--ink-2);pointer-events:none}
 .thr.on .thr-t{color:var(--ink)}
 .thr-h{margin:6px 8px 0;font-size:12px;color:var(--ink-3)}
-.snd-msg{margin:6px 8px 0}
-.snd-msg:empty{display:none}
 kbd{font:500 11px var(--mono);padding:0 4px;border:1px solid var(--line-2);border-radius:3px}
 
 /* エンジンの図（断面と吸排気の管）。狭い画面は縦長の並べ方（.nar）にして、文字を大きくする */

@@ -63,5 +63,4 @@
 
 /* 音 */
 .snd-msg{margin:0 8px 6px}
-.snd-msg:empty{display:none}
 @media (max-width:759px){#cv-ts{aspect-ratio:1/1}}

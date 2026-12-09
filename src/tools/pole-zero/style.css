@@ -15,6 +15,8 @@
 .srcbar{display:flex;align-items:center;gap:8px}
 @media (max-width:479px){.srcbar{gap:6px}.srcbar .seg button,.zbar button{padding:0 6px}}
 .z-msg,.snd-msg{margin:8px 8px 0}
+/* 音の知らせは、空でも場所を取る（site.css の .snd-msg は空の間は隠す） */
+.snd-msg:empty{display:block}
 .a-z>.ptab{margin-top:10px}
 /* 記号の列（A_min が入る幅） */
 .a-fr .prow{--sw:2.2rem}
@@ -101,8 +103,3 @@
 .cap{margin:8px 0 0;font-size:12.5px;color:var(--ink-3)}
 .cap i{font-family:var(--math);font-style:italic}
 .ctab td:first-child{color:var(--ink-3)}
-
-/* 知らせ（音を鳴らせない、点を足せない） */
-.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:40;transform:translateX(-50%);max-width:calc(100vw - 32px);padding:9px 14px;border-radius:var(--r);background:var(--ink);color:var(--surface);font-size:13.5px;transition:opacity .2s}
-.toast[data-off]{opacity:0;pointer-events:none}
-@media (min-width:1000px){html.mini-on .toast{bottom:calc(var(--mini-h) + 20px)}}

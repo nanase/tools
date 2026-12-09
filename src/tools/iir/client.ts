@@ -13,6 +13,7 @@ import { Choice } from '@lib/ui/choice';
 import { $, writeHtml as html, writeText as txt } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { DV, SW } from '@lib/ui/scope';
+import { toast } from '@lib/ui/toast';
 import { Toggle } from '@lib/ui/toggle';
 import { LV_HOT, lvX } from '../biquad/plot';
 import { type Kind, NMAX, type Resp } from './analog';
@@ -67,18 +68,6 @@ import { type FView, fixed, freqAxis, frPlot, pzPlot, sig, sRange, TH, timePlot 
 import { isStable } from './poly';
 
 initToolPage();
-
-/* ---------- 知らせ ---------- */
-let toastT: ReturnType<typeof setTimeout> | undefined;
-function toast(msg: string): void {
-  const t = $('#toast');
-  t.textContent = msg;
-  delete t.dataset.off;
-  clearTimeout(toastT);
-  toastT = setTimeout(() => {
-    t.dataset.off = '';
-  }, 2600);
-}
 
 /* ---------- 選択肢（保存した値は生成のときに戻る） ---------- */
 type TView = 'imp' | 'step';
