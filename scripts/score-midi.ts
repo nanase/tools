@@ -7,6 +7,7 @@
  * 反復を展開し、音符を 64 文字の符号で固定長に詰めて書く
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { biomeFormat } from './lib/emit';
 
 /** 1 拍（4 分音符）の分割 */
 export const DIV = 480;
@@ -671,6 +672,7 @@ export function notes(): ScoreNote[] {
 }
 `;
   writeFileSync(out, text);
+  biomeFormat([out]);
 
   const lo = Math.min(...ns.map((x) => x.n)),
     hi = Math.max(...ns.map((x) => x.n)),
