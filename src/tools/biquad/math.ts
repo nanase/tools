@@ -2,10 +2,9 @@
  * ブラウザで書き換える式（係数の伝達関数、代入した式）と、フィルタの式の部品。
  * 動作原理と式の固定部分は theory.ts（ビルド時だけ使う）
  */
+import { num, numR, qty } from '@lib/dsp/filter-math';
 import { zi } from '@lib/dsp/mathml';
-import { parts } from '@lib/num/format';
 import { APPROX, blk, DOT, EQ, FN, frac, mi, mn, one, PL, par, row, SLASH, sub, sup, two } from '@lib/page/mathml';
-import { sig } from './plot';
 
 /* ---------- フィルタの式の部品 ---------- */
 export const bS = (k: number) => sub(mi('b'), mn(k)),
@@ -26,14 +25,6 @@ export function hzMath(normalized: boolean): string {
 }
 
 /* ---------- 代入した式 ---------- */
-const qty = (v: number, u: string) => {
-  const [n, x] = parts(v, u, 4);
-  return `<mrow><mn>${n}</mn><mspace width="0.17em"/><mi mathvariant="normal">${x}</mi></mrow>`;
-};
-const num = (v: number) => `<mn>${sig(v, 4)}</mn>`;
-/** 計算した値（末尾の 0 を残す） */
-const numR = (v: number) => `<mn>${sig(v, 4, true)}</mn>`;
-
 /** 今の値を ω0・α（と A）に代入した式 */
 export function substHtml(fs: number, fc: number, q: number, g: number, gain: boolean): string {
   const w = (2 * Math.PI * fc) / fs,

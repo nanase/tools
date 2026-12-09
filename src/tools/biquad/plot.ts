@@ -1,18 +1,13 @@
 /**
  * 表示窓（10 × 6 div）に描く SVG の組み立て（DOM に依存しない）:
- * 周波数特性（対数周波数軸）、インパルス応答、ブロック図
+ * 周波数特性（対数周波数軸）、ブロック図。インパルス応答は lib/plot/impulse.ts
  */
-import { minus, parts } from '@lib/num/format';
+import { parts } from '@lib/num/format';
 import { dbPerDiv } from '@lib/plot/db-div';
 import { decadeLines, decadePaths, decadePowers } from '@lib/plot/log-grid';
+import { clampY, dbLabels, phaseLabels } from '@lib/plot/scope-axis';
 import { decimatedPath } from '@lib/plot/trace';
-import { DV, nice, SH, SW, scopeFrame } from '@lib/ui/scope';
-
-/** 有効数字 s 桁、負はマイナス記号。計算結果（keep）は末尾の 0 を残す */
-export const sig = (v: number, s: number, keep = false): string => {
-  const t = v.toPrecision(s);
-  return minus(keep && !t.includes('e') ? t : String(Number(t)));
-};
+import { DV, SH, SW, scopeFrame } from '@lib/ui/scope';
 
 /* ---------- 周波数特性 ---------- */
 export interface FrIn {
@@ -56,21 +51,14 @@ export function frPlot({ N, fs, fc, mag, ph, max, bot: B }: FrIn): FrPlot {
 
   const need = Math.max(max, 0) + 3;
   const dv = dbPerDiv(need, B, 6);
-  const Y = (a: number) => {
-    const y = SH - ((a - B) / dv) * DV;
-    return Number.isNaN(y) ? SH + DV : Math.max(-DV, Math.min(SH + DV, y));
-  };
+  const Y = (a: number) => clampY(SH - ((a - B) / dv) * DV, SH);
   const Yp = (p: number) => SH / 2 - (p / 60) * DV,
     xk = (k: number) => X((k * fs) / N);
   const inX = (f: number) => f >= f0 && f <= f1;
 
-  let a = '<g class="c1x">';
-  for (let j = 0; j <= 6; j++)
-    a += `<text x="-10" y="${SH - j * DV + 4}" text-anchor="end">${sig(B + j * dv, 4)}</text>`;
+  let a = `<g class="c1x">${dbLabels(B, dv)}`;
   if (0 >= B && 0 <= B + 6 * dv) a += `<path class="mk1" d="M-8 ${Y(0) - 5}L-1 ${Y(0)}L-8 ${Y(0) + 5}Z"/>`;
-  a += '</g><g class="c2x">';
-  for (let j = 0; j <= 6; j++)
-    a += `<text class="p2" x="${SW + 11}" y="${SH - j * DV + 4}">${minus(String(-180 + 60 * j))}</text>`;
+  a += `</g><g class="c2x">${phaseLabels()}`;
   a += `<path class="mk2" d="M${SW + 1} ${SH / 2}l7 -5v10Z"/></g>`;
   for (const f of decadePowers(f0, f1))
     a += `<text x="${X(f).toFixed(1)}" y="${SH + 17}" text-anchor="middle">${parts(f, '', 3).join('')}</text>`;
@@ -95,106 +83,6 @@ export function frPlot({ N, fs, fc, mag, ph, max, bot: B }: FrIn): FrPlot {
 /** 周波数特性のカーソルの位置 x にいちばん近い点の番号（1 … N/2 − 1） */
 export const frIndex = (f: number, fs: number, N: number): number =>
   Math.max(1, Math.min(N / 2 - 1, Math.round((f / fs) * N)));
-
-/* ---------- インパルス応答 ---------- */
-export interface ImpPlot {
-  stem: string;
-  /** 軸の太さ（点の間隔で変える） */
-  width: number;
-  dots: string;
-  zero: string;
-  axes: string;
-  /** 縦軸・横軸の 1 div あたり */
-  vd: number;
-  d: number;
-  /** 描く点の数 */
-  nEnd: number;
-  /** n → x */
-  X: (n: number) => number;
-}
-
-/** インパルス応答の表示窓の縦の div の数と高さ（周波数特性より低くする） */
-export const IR = 4,
-  IH = IR * DV;
-
-/** n = 0 を 1 div 目に置き、表示長 L を 8 div に収める。縦軸は応答の符号の偏りで 0 の位置を決める */
-export function impPlot(h: Float64Array, N: number, len: number): ImpPlot {
-  const L = Math.min(len, N),
-    d = L / 8;
-  const nEnd = Math.min(N, Math.floor(9 * d) + 1);
-  let mx = 0,
-    mn = 0;
-  for (let n = 0; n < nEnd; n++) {
-    if (h[n] > mx) mx = h[n];
-    if (h[n] < mn) mn = h[n];
-  }
-  /* ほぼ正だけなら 0 を下から 1 div、ほぼ負だけなら上から 1 div、それ以外は中央に置く */
-  let zj = IR / 2,
-    vd = nice(Math.max(mx, -mn) / (IR / 2 - 0.2));
-  const vp = nice(mx / (IR - 1.4)),
-    vn = nice(-mn / (IR - 1.4));
-  if (mx > 0 && -mn <= vp * 0.95) {
-    zj = 1;
-    vd = vp;
-  } else if (mn < 0 && mx <= vn * 0.95) {
-    zj = IR - 1;
-    vd = vn;
-  }
-  if (!(vd > 0) || !Number.isFinite(vd)) vd = 1;
-  const y0 = IH - zj * DV,
-    Y = (v: number) => y0 - (v / vd) * DV,
-    X = (n: number) => DV + (n / d) * DV,
-    sp = DV / d;
-  let p = '',
-    dots = '';
-  if (sp >= 1) {
-    for (let n = 0; n < nEnd; n++) p += `M${X(n).toFixed(2)} ${y0}V${Y(h[n]).toFixed(2)}`;
-    if (sp >= 6)
-      for (let n = 0; n < nEnd; n++)
-        dots += `<circle class="dt1" cx="${X(n).toFixed(2)}" cy="${Y(h[n]).toFixed(2)}" r="2.3"/>`;
-  } else {
-    /* 1 px に複数の点が入るときは、px ごとに 0 を含む最小〜最大の縦線にする */
-    let bx = -1,
-      lo = 0,
-      hi = 0;
-    const out = () => {
-      if (bx >= 0) p += `M${bx + 0.5} ${Y(lo).toFixed(1)}V${Y(hi).toFixed(1)}`;
-    };
-    for (let n = 0; n < nEnd; n++) {
-      const b = Math.floor(X(n));
-      if (b !== bx) {
-        out();
-        bx = b;
-        lo = Math.min(0, h[n]);
-        hi = Math.max(0, h[n]);
-      } else {
-        lo = Math.min(lo, h[n]);
-        hi = Math.max(hi, h[n]);
-      }
-    }
-    out();
-  }
-  const lab = (v: number) => {
-    const r = Number(v.toPrecision(3));
-    return Math.abs(r) < vd * 1e-6 ? '0' : minus(String(r));
-  };
-  let a = '';
-  for (let j = 0; j <= IR; j++)
-    a += `<text x="-10" y="${IH - j * DV + 4}" text-anchor="end">${lab((j - zj) * vd)}</text>`;
-  for (let i = 1; i <= 9; i += 2) a += `<text x="${i * DV}" y="${IH + 17}" text-anchor="middle">${(i - 1) * d}</text>`;
-  a += `<path class="mk1" d="M-8 ${y0 - 5}L-1 ${y0}L-8 ${y0 + 5}Z"/><path class="mk1" d="M${DV - 5} -12L${DV + 5} -12L${DV} -5Z"/>`;
-  return {
-    stem: p,
-    width: sp >= 4 ? 2 : sp >= 1.5 ? 1.3 : 1,
-    dots,
-    zero: `M0 ${y0}H${SW}`,
-    axes: a,
-    vd,
-    d,
-    nEnd,
-    X,
-  };
-}
 
 /* ---------- ブロック図（直接形 I。ビルド時に使う） ---------- */
 export function blockSvg(): string {

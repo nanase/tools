@@ -1,4 +1,6 @@
 /** 動作原理と式の固定部分（ビルド時だけ使い、ブラウザへは送らない） */
+
+import type { FilterType } from '@lib/dsp/biquad';
 import { sq, zi } from '@lib/dsp/mathml';
 import { cite } from '@lib/page/cite';
 import {
@@ -22,7 +24,6 @@ import {
   sup,
   two,
 } from '@lib/page/mathml';
-import type { FilterType } from './filter';
 import { AA, al, aS, bS, cosw, fcS, fsS, sinw, w0 } from './math';
 
 /* ---------- 動作原理（節ごとの本文。見出しと式の箱は Theory.astro） ---------- */

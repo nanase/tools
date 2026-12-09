@@ -1,8 +1,8 @@
 /** FIR フィルタの入力の定義（応答の種類・設計法・窓と数値の行） */
+import { FS0, fcList, fsRow, HZ, volRow } from '@lib/dsp/filter-params';
 import { linList } from '@lib/num/eseries';
-import { minus, parts, plain } from '@lib/num/format';
+import { minus, plain } from '@lib/num/format';
 import { clampFix, type ParamDef, type ParamFormat } from '@lib/ui/param-def';
-import { fcList, hzIn, hzT } from '../biquad/params';
 import { type Method, N_MAX, N_MIN } from './design';
 import type { Resp } from './spec';
 import type { Win } from './window';
@@ -38,7 +38,6 @@ export const WINS: readonly { v: Win; ab: string }[] = [
 export const winOf = (v: string) => WINS.find((w) => w.v === v) ?? WINS[4];
 
 /* ---------- 表記 ---------- */
-const HZ: ParamFormat = { input: hzIn, step: (v) => parts(v, '', 4).join(''), text: hzT };
 /** dB: 有効数字 4 桁 */
 const dbIn = (v: number): string => plain(v, 4);
 const dbT = (v: number): string => `${dbIn(v)} dB`;
@@ -62,10 +61,8 @@ export const nList = (odd: boolean): number[] =>
 
 export type Key = 'f1' | 'f2' | 'df' | 'ap' | 'as' | 'fs' | 'n' | 'beta' | 'wp' | 'ws' | 'vol';
 
-const FS0 = 48e3;
 type Def = ParamDef & { k: Key };
 
-const FSLIST = [1e3, 2e3, 5e3, 8e3, 11025, 16e3, 22050, 24e3, 32e3, 44100, 48e3, 88200, 96e3, 176400, 192e3];
 const freq = (k: 'f1' | 'f2' | 'df', name: string, sym: string, sub: string, v: number): Def => ({
   k,
   nm: k === 'df' ? 'Δf' : k === 'f1' ? 'fc1' : 'fc2',
@@ -134,31 +131,13 @@ const DEFS: Def[] = [
       [100, '100'],
     ],
   },
-  {
-    k: 'fs',
-    nm: 'fs',
-    sym: '<i>f</i><sub>s</sub>',
-    name: 'サンプリング周波数',
-    sub: '係数を求める基準',
-    unit: 'Hz',
-    min: 1e3,
-    max: 192e3,
-    v: FS0,
-    ph: '例 44.1k',
-    list: FSLIST,
-    log: true,
-    jump: 3,
-    sig: 5,
-    format: HZ,
-    fix: clampFix(1e3, 192e3, hzT),
-    pre: [
-      [8e3, '8k'],
-      [16e3, '16k'],
-      [44100, '44.1k'],
-      [48e3, '48k'],
-      [96e3, '96k'],
-    ],
-  },
+  fsRow('係数を求める基準', 1e3, [
+    [8e3, '8k'],
+    [16e3, '16k'],
+    [44100, '44.1k'],
+    [48e3, '48k'],
+    [96e3, '96k'],
+  ]),
   {
     k: 'n',
     nm: 'N',
@@ -230,24 +209,11 @@ const DEFS: Def[] = [
     format: PLAIN,
     pre: [],
   },
-  {
-    k: 'vol',
-    nm: '音量',
-    sym: '',
-    name: '音量',
-    sub: 'ホワイトノイズの大きさ（0 dB = フルスケール）',
-    unit: 'dB',
-    min: -80,
-    max: 30,
-    v: -20,
-    ph: '例 −30',
-    list: linList(-80, 30, 1),
-    jump: 10,
-    sign: 'any',
-    format: { input: (v) => minus(String(v)), step: (v) => (v > 0 ? '+' : '') + minus(String(v)), text: dbT },
-    fix: clampFix(-80, 30, dbT),
-    pre: [],
-  },
+  volRow('ホワイトノイズの大きさ（0 dB = フルスケール）', -20, {
+    input: (v) => minus(String(v)),
+    step: (v) => (v > 0 ? '+' : '') + minus(String(v)),
+    text: dbT,
+  }),
 ];
 
 /** ‹ › の読み上げは「fc を 1 つ上の …」 */

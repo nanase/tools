@@ -2,29 +2,31 @@
 
 import { makeContext } from '@lib/audio/context';
 import { onPick, pickAct } from '@lib/audio/gesture';
-import { LevelMeter, levelDb, playWithMeter, whiteNoiseLoop } from '@lib/audio/level';
+import { whiteNoiseLoop } from '@lib/audio/level';
 import { drawLv } from '@lib/audio/level-meter';
+import { makeProbe, type Probe, playOrToast, probeMeter, setVolume } from '@lib/audio/probe';
+import { fcList } from '@lib/dsp/filter-params';
 import { ampDb } from '@lib/num/db';
 import { same } from '@lib/num/eseries';
-import { fixed, fmt, fmtR, plain, ro } from '@lib/num/format';
+import { fixed, fmt, fmtR, plain, ro, sig } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
+import { IH } from '@lib/plot/impulse';
 import { Choice } from '@lib/ui/choice';
 import { $, writeHtml as html, writeText as txt } from '@lib/ui/dom';
 import { reserveHeight } from '@lib/ui/keep-height';
 import { ParamGroup } from '@lib/ui/param';
+import { hzText as hzT } from '@lib/ui/param-def';
 import { SW } from '@lib/ui/scope';
 import { bindChannel, bindCursor } from '@lib/ui/scope-input';
 import { forget, store } from '@lib/ui/store';
 import { storedRecord } from '@lib/ui/stored';
 import { toast } from '@lib/ui/toast';
-import { fcList, hzT } from '../biquad/params';
-import { sig } from '../biquad/plot';
 import { iirMults } from './analysis';
 import { design, type Method, type Result, remezTaps, run, type Spec, specBands, windowTaps } from './design';
 import { coefText } from './export';
 import { iirSubst, substHtml } from './math';
 import { type Key, methodOf, nList, PARAMS, type TypeDef, typeOf, winOf } from './params';
-import { type Ch2, type FrPlot, frPlot, IH, type IrPlot, irPlot, type YMode, type ZPlot, zPlot } from './plot';
+import { type Ch2, type FrPlot, frPlot, type IrPlot, irPlot, type YMode, type ZPlot, zPlot } from './plot';
 import { dpOf, dsOf, type Freqs, fitHz, needsOdd, rangesHz, twoEdges } from './spec';
 import { WIN_K, type Win } from './window';
 import type { Job, Reply } from './worker';
@@ -412,18 +414,13 @@ $('#copyBtn').addEventListener('click', async () => {
 });
 
 /* ---------- 試聴（Web Audio API: ホワイトノイズ → 音量 → ConvolverNode → レベル計測） ---------- */
-interface Sound {
-  ctx: AudioContext;
-  gain: GainNode;
-  an: AnalyserNode;
+interface Sound extends Probe {
   conv: ConvolverNode | null;
-  buf: Float32Array<ArrayBuffer>;
 }
 let snd: Sound | null = null,
   playing = false;
 function setVol(): void {
-  if (!snd) return;
-  snd.gain.gain.setTargetAtTime(10 ** (val('vol') / 20), snd.ctx.currentTime, 0.02);
+  if (snd) setVolume(snd, val('vol'));
 }
 /** 係数を畳み込みの応答にする。再生装置が fs で動かないときは、その周波数で設計し直す（周波数・仕様は画面と同じ） */
 function setFir(): void {
@@ -462,21 +459,14 @@ function setFir(): void {
   snd.conv = n;
   txt('#lv-fs', fmt(rate, 'Hz', 5) + note);
 }
-const meter = new LevelMeter(() => {
-  if (!snd) return null;
-  snd.an.getFloatTimeDomainData(snd.buf);
-  return levelDb(snd.buf);
-}, drawLv);
+const meter = probeMeter(() => snd);
 function open(): Sound | null {
   /* 再生装置を fs で動かす。その周波数を使えない環境では既定の周波数で開き、設計し直す */
   const c = makeContext({ sampleRate: val('fs') });
   if (!c) return null;
   const src = whiteNoiseLoop(c);
-  const s: Sound = { ctx: c, gain: c.createGain(), an: c.createAnalyser(), conv: null, buf: new Float32Array(2048) };
-  s.an.fftSize = 2048;
+  const s: Sound = { ...makeProbe(c, val('vol')), conv: null };
   src.connect(s.gain);
-  s.an.connect(c.destination);
-  s.gain.gain.value = 10 ** (val('vol') / 20);
   snd = s;
   setFir();
   src.start();
@@ -497,9 +487,8 @@ async function reopen(): Promise<void> {
     meter.start();
   }
 }
-async function play(on: boolean): Promise<void> {
-  const ok = await playWithMeter(on, { ctx: () => snd?.ctx, open, setPlaying: (v) => (playing = v) }, meter);
-  if (!ok) toast('この環境では音を鳴らせません');
+function play(on: boolean): Promise<void> {
+  return playOrToast(on, { ctx: () => snd?.ctx, open, setPlaying: (v) => (playing = v) }, meter);
 }
 $('#playBtn').addEventListener('click', () => {
   void play(!playing);

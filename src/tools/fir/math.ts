@@ -1,24 +1,18 @@
 /** 動作原理と式のうち、今の値を代入した式（ブラウザで書き換える） */
+import { num, numR, qty } from '@lib/dsp/filter-math';
 import { ampDb, powerDb } from '@lib/num/db';
-import { mqty } from '@lib/num/format';
 import { APPROX, blk, DOT, EQ, frac, MI, mi, mn, mo, one, PL, par, row, SLASH, sub, sup } from '@lib/page/mathml';
-import { sig } from '../biquad/plot';
 import { ellipKc, type IirOrder } from './analysis';
 import { type Design, remezTaps, type Spec, windowTaps } from './design';
 import { dpOf, dsOf, twoEdges } from './spec';
 import { kaiserBeta, kaiserOrder, WIN_K } from './window';
 
-/** 入力の値 */
-const num = (v: number) => mn(sig(v, 4));
-/** 計算した値（末尾の 0 を残す） */
-const numR = (v: number) => mn(sig(v, 4, true));
 const N = mi('N'),
   Nm1 = row(N, MI, one),
   dp = sub(mi('δ'), mi('p')),
   ds = sub(mi('δ'), mi('s')),
   dW = row(mi('Δ'), mi('ω')),
   log10 = (x: string) => row(sub('<mi>log</mi>', mn(10)), '<mo>&#x2061;</mo>', x);
-const qty = (v: number) => `<mrow>${mqty(v, 'Hz')}</mrow>`;
 
 /** 今の値を代入した式 */
 export function substHtml(s: Spec, d: Design): string {
@@ -46,7 +40,7 @@ export function substHtml(s: Spec, d: Design): string {
     row(
       dW,
       EQ,
-      frac(row(mn(2), mi('π'), DOT, qty(s.df)), qty(s.fs)),
+      frac(row(mn(2), mi('π'), DOT, qty(s.df, 'Hz')), qty(s.fs, 'Hz')),
       APPROX,
       numR(dw),
       '<mspace width="0.17em"/>',
@@ -90,7 +84,7 @@ export function substHtml(s: Spec, d: Design): string {
         row(
           N,
           mo('≥'),
-          frac(row(mn(k), DOT, qty(s.fs)), qty(s.df)),
+          frac(row(mn(k), DOT, qty(s.fs, 'Hz')), qty(s.df, 'Hz')),
           APPROX,
           numR((k * s.fs) / s.df),
           mo('→'),

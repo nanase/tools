@@ -2,29 +2,16 @@
  * 表示窓に描く SVG の組み立て（DOM に依存しない）:
  * 周波数特性（振幅・位相・群遅延と仕様の枠）、s 平面・z 平面の極と零点、時間応答
  */
-import { minus, parts } from '@lib/num/format';
+import { minus, parts, sig } from '@lib/num/format';
 import { dbPerDiv } from '@lib/plot/db-div';
+import { stems, stemTicks, stemWidth, zeroPlace } from '@lib/plot/impulse';
 import { decadeLines, decadePaths } from '@lib/plot/log-grid';
+import { clampY } from '@lib/plot/scope-axis';
 import { decimatedPath } from '@lib/plot/trace';
 import { DV, nice, SH, SW } from '@lib/ui/scope';
 import type { C } from './complex';
 import type { Mask } from './design';
 import type { Curve } from './digital';
-
-/** 有効数字 s 桁、負はマイナス記号。計算結果（keep）は末尾の 0 を残す */
-export const sig = (v: number, s: number, keep = false): string => {
-  if (!Number.isFinite(v)) return Number.isNaN(v) ? '—' : v < 0 ? '−∞' : '∞';
-  const t = v.toPrecision(s);
-  return minus(keep && !t.includes('e') ? t : String(Number(t)));
-};
-
-/** 固定小数点。−0.000 は 0.000 に、±∞ と NaN は記号にする */
-export function fixed(v: number, d: number): string {
-  if (Number.isNaN(v)) return '—';
-  if (!Number.isFinite(v)) return v < 0 ? '−∞' : '∞';
-  const s = v.toFixed(d);
-  return /^-0\.?0*$/.test(s) ? s.slice(1) : minus(s);
-}
 
 /** 折れ線の間引き: NaN の点は飛ばして線を切る。brk なら 180 以上跳ぶところ（位相の折り返し）でも切る */
 export function line(
@@ -136,10 +123,7 @@ export function frPlot({ f, a, b, view, ax, bot, mask }: FrIn): FrPlot {
       y0 = 0;
     }
   }
-  const Y = (v: number) => {
-    const y = SH - ((v - y0) / dv) * DV;
-    return Number.isNaN(y) ? SH + DV : Math.max(-DV, Math.min(SH + DV, y));
-  };
+  const Y = (v: number) => clampY(SH - ((v - y0) / dv) * DV, SH);
   const X = (k: number) => ax.X(f[k]);
   const t1 = line(n, X, (k) => ca[k], Y, view === 'ph'),
     t2 = cb ? line(n, X, (k) => cb[k], Y, view === 'ph') : '';
@@ -294,18 +278,7 @@ export function timePlot(a: Float64Array, b: Float64Array | null, len: number, s
     if (a[n] > mx) mx = a[n];
     if (a[n] < mn) mn = a[n];
   }
-  let zj = TR / 2,
-    vd = nice(Math.max(mx, -mn) / (TR / 2 - 0.2));
-  const vp = nice(mx / (TR - 1.4)),
-    vn = nice(-mn / (TR - 1.4));
-  if (mx > 0 && -mn <= vp * 0.95) {
-    zj = 1;
-    vd = vp;
-  } else if (mn < 0 && mx <= vn * 0.95) {
-    zj = TR - 1;
-    vd = vn;
-  }
-  if (!(vd > 0) || !Number.isFinite(vd)) vd = 1;
+  const { zj, vd } = zeroPlace(mx, mn, TR);
   const y0 = TH - zj * DV,
     Y = (v: number) => Math.max(-DV, Math.min(TH + DV, y0 - (v / vd) * DV)),
     X = (n: number) => DV + (n / d) * DV,
@@ -313,46 +286,13 @@ export function timePlot(a: Float64Array, b: Float64Array | null, len: number, s
   let p = '',
     dots = '';
   if (!stem) p = line(nEnd, X, (n) => a[n], Y, false);
-  else if (sp >= 1) {
-    for (let n = 0; n < nEnd; n++) p += `M${X(n).toFixed(2)} ${y0}V${Y(a[n]).toFixed(2)}`;
-    if (sp >= 6)
-      for (let n = 0; n < nEnd; n++)
-        dots += `<circle class="dt1" cx="${X(n).toFixed(2)}" cy="${Y(a[n]).toFixed(2)}" r="2.3"/>`;
-  } else {
-    /* 1 px に複数の点が入るときは、px ごとに 0 を含む最小〜最大の縦線にする */
-    let bx = -1,
-      lo = 0,
-      hi = 0;
-    const out = () => {
-      if (bx >= 0) p += `M${bx + 0.5} ${Y(lo).toFixed(1)}V${Y(hi).toFixed(1)}`;
-    };
-    for (let n = 0; n < nEnd; n++) {
-      const x = Math.floor(X(n));
-      if (x !== bx) {
-        out();
-        bx = x;
-        lo = Math.min(0, a[n]);
-        hi = Math.max(0, a[n]);
-      } else {
-        lo = Math.min(lo, a[n]);
-        hi = Math.max(hi, a[n]);
-      }
-    }
-    out();
-  }
+  else ({ stem: p, dots } = stems(nEnd, a, X, Y, y0, sp));
   const t2 = b ? line(Math.min(b.length, nEnd), X, (n) => (Number.isFinite(b[n]) ? b[n] : NaN), Y, false) : '';
-  const lab = (v: number) => {
-    const r = Number(v.toPrecision(3));
-    return Math.abs(r) < vd * 1e-6 ? '0' : minus(String(r));
-  };
-  let ax = '';
-  for (let j = 0; j <= TR; j++)
-    ax += `<text x="-10" y="${TH - j * DV + 4}" text-anchor="end">${lab((j - zj) * vd)}</text>`;
-  for (let i = 1; i <= 9; i += 2) ax += `<text x="${i * DV}" y="${TH + 17}" text-anchor="middle">${(i - 1) * d}</text>`;
+  let ax = stemTicks(TR, zj, vd, d);
   ax += `<path class="mk0" d="M-8 ${y0 - 5}L-1 ${y0}L-8 ${y0 + 5}Z"/><path class="mk0" d="M${DV - 5} -12L${DV + 5} -12L${DV} -5Z"/>`;
   return {
     t1: p,
-    width: sp >= 4 ? 2 : sp >= 1.5 ? 1.3 : 1,
+    width: stemWidth(sp),
     dots,
     t2,
     zero: `M0 ${y0}H${SW}`,

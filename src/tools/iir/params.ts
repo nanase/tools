@@ -1,15 +1,8 @@
 /** IIR フィルタの入力の定義（近似・応答・設計の方法の選択肢と、数値の行） */
+import { botRow, fsRow, HZ, R10_FREQS, volRow } from '@lib/dsp/filter-params';
 import { linList, nextOf, pow2List, prevOf } from '@lib/num/eseries';
-import { parts, plain } from '@lib/num/format';
-import {
-  clampFix,
-  fixedMinus,
-  hzInput as hzIn,
-  hzText as hzT,
-  type ParamDef,
-  type ParamFormat,
-  type ParamPatch,
-} from '@lib/ui/param-def';
+import { plain } from '@lib/num/format';
+import { clampFix, hzText as hzT, type ParamDef, type ParamFormat, type ParamPatch } from '@lib/ui/param-def';
 import type { Kind, Resp } from './analog';
 import type { Mode } from './design';
 
@@ -62,22 +55,12 @@ export const QUANTS: readonly [string, string, string][] = [
 ];
 
 /* ---------- 表記 ---------- */
-const HZ: ParamFormat = { input: hzIn, step: (v) => parts(v, '', 4).join(''), text: hzT };
-/** dB: 小数 2 桁まで */
-const dbIn = (v: number): string => fixedMinus(v, 2);
-const dbT = (v: number): string => `${dbIn(v)} dB`;
-const DB: ParamFormat = { input: dbIn, step: (v) => (v > 0 ? '+' : '') + dbIn(v), text: dbT };
 /** 減衰量 [dB]: 小さい値（0.001 dB）も出す */
 const attIn = (v: number): string => plain(v, 4);
 const attT = (v: number): string => `${attIn(v)} dB`;
 const ATT: ParamFormat = { input: attIn, step: attIn, text: attT };
 
 /* ---------- 値の並び ---------- */
-/** ISO 266 の 1/3 オクターブ（R10）の 1 Hz〜100 kHz */
-const R10 = [1, 1.25, 1.6, 2, 2.5, 3.15, 4, 5, 6.3, 8];
-const FREQS: readonly number[] = Array.from({ length: 6 }, (_, d) =>
-  R10.map((b) => Number((b * 10 ** d).toPrecision(3))),
-).flat();
 
 /** 周波数の行の下限 [Hz] */
 export const FMIN = 1;
@@ -88,7 +71,7 @@ const near = (a: number, b: number) => Math.abs(a - b) <= Math.abs(b) * 1e-9;
  * 並びは R10 のうち範囲に入るものと今の値。範囲の外は、隣を越えないように直す
  */
 export function edgePatch(v: number, lo: number, hi: number, loName: string, hiName: string): ParamPatch {
-  const L = FREQS.filter((x) => x > lo * (1 + 1e-9) && x < hi * (1 - 1e-9) && x >= FMIN);
+  const L = R10_FREQS.filter((x) => x > lo * (1 + 1e-9) && x < hi * (1 - 1e-9) && x >= FMIN);
   if (!L.some((x) => near(x, v)) && v > lo && v < hi) {
     L.push(v);
     L.sort((a, b) => a - b);
@@ -114,7 +97,6 @@ export function edgePatch(v: number, lo: number, hi: number, loName: string, hiN
 }
 
 const APLIST = [0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 3, 5, 10];
-const FSLIST = [1e3, 2e3, 5e3, 8e3, 11025, 16e3, 22050, 24e3, 32e3, 44100, 48e3, 88200, 96e3, 176400, 192e3];
 
 export type Key = 'n' | 'f1' | 'f2' | 's1' | 's2' | 'ap' | 'as' | 'fs' | 'vol' | 'bot';
 /** 端の周波数の行 */
@@ -163,7 +145,6 @@ export function edgeDefaults(resp: Resp, mode: Mode): Record<EdgeKey, number> {
 export const LENS = pow2List(3, 12);
 export const L0 = 128;
 
-const FS0 = 48e3;
 const NMAX_UI = 20;
 type Def = ParamDef & { k: Key };
 
@@ -180,7 +161,7 @@ const freqDef = (k: EdgeKey, v: number): Def => ({
   max: FMAX0,
   v,
   ph: '例 1.5k',
-  list: FREQS.filter((x) => x < FMAX0),
+  list: R10_FREQS.filter((x) => x < FMAX0),
   log: true,
   jump: 10,
   sig: 5,
@@ -311,66 +292,14 @@ const DEFS: Def[] = [
       [100, '100'],
     ],
   },
-  {
-    k: 'fs',
-    nm: 'fs',
-    sym: '<i>f</i><sub>s</sub>',
-    name: 'サンプリング周波数',
-    sub: '係数を求める基準',
-    unit: 'Hz',
-    min: 1e3,
-    max: 192e3,
-    v: FS0,
-    ph: '例 44.1k',
-    list: FSLIST,
-    log: true,
-    jump: 3,
-    sig: 5,
-    format: HZ,
-    fix: clampFix(1e3, 192e3, hzT),
-    pre: [
-      [22050, '22.05k'],
-      [44100, '44.1k'],
-      [48e3, '48k'],
-      [96e3, '96k'],
-    ],
-  },
-  {
-    k: 'vol',
-    nm: '音量',
-    sym: '',
-    name: '音量',
-    sub: 'ホワイトノイズの大きさ（0 dB = フルスケール）',
-    unit: 'dB',
-    min: -80,
-    max: 30,
-    v: -10,
-    ph: '例 −30',
-    list: linList(-80, 30, 1),
-    jump: 10,
-    sign: 'any',
-    format: DB,
-    fix: clampFix(-80, 30, dbT),
-    pre: [],
-  },
-  {
-    k: 'bot',
-    nm: 'Amin',
-    sym: '<i>A</i><sub>min</sub>',
-    name: '最小振幅',
-    sub: '振幅のグラフの縦軸の下端',
-    unit: 'dB',
-    min: -200,
-    max: -10,
-    v: -100,
-    ph: '例 −120',
-    list: linList(-200, -10, 10),
-    jump: 3,
-    sign: 'any',
-    format: DB,
-    fix: clampFix(-200, -10, dbT),
-    pre: [],
-  },
+  fsRow('係数を求める基準', 1e3, [
+    [22050, '22.05k'],
+    [44100, '44.1k'],
+    [48e3, '48k'],
+    [96e3, '96k'],
+  ]),
+  volRow('ホワイトノイズの大きさ（0 dB = フルスケール）', -10),
+  botRow('振幅のグラフの縦軸の下端', -200, -10, -100, '例 −120'),
 ];
 
 /** ‹ › の読み上げは「N を 1 つ上の …」（並びの行の既定に空白を足す） */

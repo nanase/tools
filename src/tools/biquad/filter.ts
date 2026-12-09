@@ -1,22 +1,10 @@
 /**
- * 双2次フィルタの係数（Audio EQ Cookbook）と、インパルス応答の FFT による周波数特性。
+ * 双2次フィルタのインパルス応答の FFT による周波数特性（係数は lib/dsp/biquad.ts の Audio EQ Cookbook）。
  * DOM に依存しないので、ページと Worker の両方から使う
  */
+import { type Coef, coef, type FilterType } from '@lib/dsp/biquad';
 import { fftArrays } from '@lib/dsp/fft';
 import { ampDb } from '@lib/num/db';
-
-export type FilterType =
-  | 'lowpass'
-  | 'highpass'
-  | 'bandpass'
-  | 'bandstop'
-  | 'lowshelf'
-  | 'highshelf'
-  | 'peaking'
-  | 'allpass';
-
-/** [b0, b1, b2, a0, a1, a2] */
-export type Coef = [number, number, number, number, number, number];
 
 export interface FilterParams {
   t: FilterType;
@@ -27,47 +15,6 @@ export interface FilterParams {
   q: number;
   /** 増幅量 [dB]（LSF・HSF・PEQ だけで使う） */
   g: number;
-}
-
-export function coef(type: FilterType, fs: number, fc: number, q: number, gain: number): Coef {
-  const w = (2 * Math.PI * fc) / fs,
-    c = Math.cos(w),
-    s = Math.sin(w),
-    al = s / (2 * q);
-  const A = 10 ** (gain / 40),
-    be = Math.sqrt(A) / q;
-  switch (type) {
-    case 'lowpass':
-      return [(1 - c) / 2, 1 - c, (1 - c) / 2, 1 + al, -2 * c, 1 - al];
-    case 'highpass':
-      return [(1 + c) / 2, -(1 + c), (1 + c) / 2, 1 + al, -2 * c, 1 - al];
-    case 'bandpass':
-      return [al, 0, -al, 1 + al, -2 * c, 1 - al];
-    case 'bandstop':
-      return [1, -2 * c, 1, 1 + al, -2 * c, 1 - al];
-    case 'lowshelf':
-      return [
-        A * (A + 1 - (A - 1) * c + be * s),
-        2 * A * (A - 1 - (A + 1) * c),
-        A * (A + 1 - (A - 1) * c - be * s),
-        A + 1 + (A - 1) * c + be * s,
-        -2 * (A - 1 + (A + 1) * c),
-        A + 1 + (A - 1) * c - be * s,
-      ];
-    case 'highshelf':
-      return [
-        A * (A + 1 + (A - 1) * c + be * s),
-        -2 * A * (A - 1 + (A + 1) * c),
-        A * (A + 1 + (A - 1) * c - be * s),
-        A + 1 - (A - 1) * c + be * s,
-        2 * (A - 1 - (A + 1) * c),
-        A + 1 - (A - 1) * c - be * s,
-      ];
-    case 'peaking':
-      return [1 + al * A, -2 * c, 1 - al * A, 1 + al / A, -2 * c, 1 - al / A];
-    case 'allpass':
-      return [1 - al, -2 * c, 1 + al, 1 + al, -2 * c, 1 - al];
-  }
 }
 
 export interface Summary {
