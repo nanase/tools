@@ -3,7 +3,8 @@
  * 地図の三角形を押すと選んだ和音の後ろ（なければ最後）に足し、マウスでなぞると続けて足す。道の番号か駅を押すと選ぶ。
  * 曲は開き直しても戻るようにブラウザに保存し、名前を付けた保存は別のキーに持つ（設定をもとに戻しても消さない）。
  * 役割ごとのファイルをつなぐ。状態は state.ts、描画は view.ts、演奏は play.ts、編集は edit.ts、
- * 地図とレールの操作は pointer.ts、小窓は pops.ts、バンドと設定の行は controls.ts、曲の保存は library.ts、MIDI ファイルは midi.ts
+ * 地図とレールの操作は pointer.ts、小窓は pops.ts、バンドと設定の行は controls.ts、曲の保存は library.ts、MIDI ファイルは midi.ts。
+ * 操作の受け付けは、どのファイルも読み込まれたときに登録する
  */
 
 import { $ } from '@lib/ui/dom';

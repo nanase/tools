@@ -1,6 +1,6 @@
 /**
  * コード進行のページの描き分け: 地図と緊張のレールの絵、選んだ和音の小窓、MIDI ファイルのパートの表。
- * 描くだけで、押された操作の受け付けは pointer.ts・edit.ts・midi.ts が持つ
+ * 絵と、絵の元の要素（canvas・パートの表）を持つ。押された操作の受け付けは pointer.ts・edit.ts・midi.ts が持つ
  */
 
 import { $, esc, setText } from '@lib/ui/dom';

@@ -16,6 +16,7 @@ import { FM_DB } from './params';
 import { SAMPLE0, sampleSong } from './samples';
 import { compute, type Entry, fromFile, type Place, toFile } from './song';
 
+/* ほかのファイルが先に動かないよう、ページの共通の動きはここで始める（どのファイルも state.ts を先に読む） */
 initToolPage();
 
 /* ---------- 状態 ---------- */
@@ -104,7 +105,7 @@ export function remember(): void {
   redo.length = 0;
 }
 
-/* ---------- 音と演奏 ---------- */
+/* ---------- 音 ---------- */
 export const audio = new CpAudio();
 export const player = new Player(audio, () => ({ song: S.song, on: S.on, loop: S.loop, met: S.met }));
 /* MIDI ファイルの原曲は FMシンセサイザの GM 音源で、バンドと同じ AudioContext・同じ音量と残響に通す */
@@ -117,6 +118,8 @@ export const mplay = new MidiPlay(audio, fm, () => {
   return { m: m.m, song: S.song, band: m.band, use: m.use, mute: m.mute, on: S.on, loop: S.loop, met: S.met };
 });
 fm.vol(FM_DB);
+
+/* ---------- 今の演奏の位置 ---------- */
 /** 演奏しているか（MIDI ファイルか、地図の曲か） */
 export const isPlaying = (): boolean => (S.M ? mplay.playing : player.playing);
 /** MIDI ファイルの拍 b を含む和音 */
