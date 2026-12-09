@@ -2,7 +2,7 @@
 
 立体音響のページで鳴らす録音の出どころです。ファイルは [public/spatial-audio/](../../../public/spatial-audio/) にあります。
 
-どれも CC0 かパブリックドメインです。ページの「録音の出典」の枠にも出しています。中身は [sound-credits.ts](../../lib/audio/sound-credits.ts) にあり、録音を足すときは両方を直します。
+どれも CC0 かパブリックドメインです。ページの「録音の出典」の枠にも出しています。中身は [sound-credits.ts](../../lib/audio/sound-credits.ts) にあります。録音を足すときは、この文書と sound-credits.ts に加えて、一覧の [sounds.ts](../../lib/audio/sounds.ts) も直します。
 
 ## どの録音にも共通の加工
 
