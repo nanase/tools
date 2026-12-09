@@ -3,28 +3,12 @@
  * 後ろ斜め上から見て（1 cm = 9 px）、シャッターボタンは拡大の丸（1 cm = 40 px）で見せる。
  * 単位は cm。X は左下へ、Y は右下へ、Z は上。レンズは −X（右上）へ向き、背面 +X に液晶、右手側 +Y にグリップがある
  */
-import { f1, f3, isoAt, type Pt, palette, seg } from './iso';
+import { f1, f3, type Iso, isoAt, type Pt, palette, seg } from './iso';
 import { type Kit, q, qa, type Scene } from './kit';
+import { hull, magCss, magnifier } from './parts';
 
 const P = '.sc-cam';
 const ID = 'cam-';
-type Iso = ReturnType<typeof isoAt>;
-/* 点の集まりを囲む凸包（横に寝た円柱の外形を両端の円から描く） */
-function hull(ps: readonly Pt[]): Pt[] {
-  const p = ps.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-  const cr = (o: Pt, a: Pt, b: Pt): number => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
-  const lo: Pt[] = [],
-    up: Pt[] = [];
-  for (const c of p) {
-    while (lo.length > 1 && cr(lo[lo.length - 2], lo[lo.length - 1], c) <= 0) lo.pop();
-    lo.push(c);
-  }
-  for (const c of p.reverse()) {
-    while (up.length > 1 && cr(up[up.length - 2], up[up.length - 1], c) <= 0) up.pop();
-    up.push(c);
-  }
-  return lo.slice(0, -1).concat(up.slice(0, -1));
-}
 /* X に沿う円（中心 Y・Z、半径 r）の点 */
 function ring(I: Iso, X: number, Y: number, Z: number, r: number): Pt[] {
   const a: Pt[] = [];
@@ -76,7 +60,7 @@ ${P} .bg{fill:var(--bg)}${P} .sh{fill:var(--sh)}${P} .lcd{fill:var(--lcd)}${P} .
 ${P} .stem{stroke:var(--stem);stroke-width:.35;stroke-linecap:round;fill:none}${P} .pet{fill:var(--pet)}${P} .pet2{fill:var(--pet2)}${P} .cen{fill:var(--cen)}${P} .leaf{fill:var(--leaf)}
 ${P} .stemw{stroke:var(--stem);stroke-width:3;fill:none;stroke-linecap:round}${P} .afr{fill:none;stroke:var(--afw);stroke-width:2.2;stroke-linecap:square}${P} .afr.ok{stroke:var(--afg)}${P} .afd{fill:var(--afg)}
 ${P} .wall{fill:var(--wall)}${P} .tbl{fill:var(--tb-t)}${P} .vase{fill:var(--vs-x)}${P} .vase2{fill:var(--vs-y)}${P} .rib{stroke:var(--rib);stroke-width:1.1}${P} .lamp{fill:var(--lamp0)}${P} .lamp.on{fill:var(--lamp)}${P} .gls{fill:var(--gls)}${P} .gl2{fill:var(--gl2)}${P} .mkl{stroke:var(--mk);stroke-width:1}${P} .rdl{fill:var(--rd)}
-${P} .mgbg{fill:var(--bg)}${P} .mgr{fill:none;stroke:var(--ink-2);stroke-width:1.6}${P} .ld{stroke:var(--ink-2);stroke-width:1.2}
+${magCss(P, 'bg')}
 ${P} .hz0{fill:transparent}${P} .hit{cursor:pointer}${P} .hit:focus-visible{outline:none}${P} .hit:focus-visible .fr{stroke:var(--ink);stroke-width:2}${P} .fr{fill:none;stroke:none}${P} .soil{fill:var(--soil)}`;
 
 /* カメラの寸法 [cm] */
@@ -176,16 +160,14 @@ const M = (() => {
 /** ボタンの沈み [cm]: 待機 0、半押し 0.14、押し込み 0.3 */
 const DEPTH: Record<string, number> = { id: 0, af: 0.14, ok: 0.14, sh: 0.3 };
 function mag(): string {
-  const { cx, cy, r } = MG;
   const D = W.pt(SB.x, SB.y, BZ + 0.4);
-  const dx = D[0] - cx,
-    dy = D[1] - cy,
-    L = Math.hypot(dx, dy);
-  const a: Pt = [cx + (dx / L) * r, cy + (dy / L) * r],
-    b: Pt = [D[0] - (dx / L) * 9, D[1] - (dy / L) * 9];
+  const m = magnifier(MG, `${ID}mag`, D, 9);
   return (
-    `<clipPath id="${ID}mag"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath>${seg('ld', a, b)}<circle class="mgr" cx="${f1(D[0])}" cy="${f1(D[1])}" r="9"/>` +
-    `<g clip-path="url(#${ID}mag)"><g class="hit" data-ev="rel" role="button" tabindex="0" aria-label="離す"><circle class="mgbg" cx="${cx}" cy="${cy}" r="${r}"/>${M.top('tb ft', -60, -60, 60, 60)}${camera(M, false)}</g></g><circle class="mgr" cx="${cx}" cy="${cy}" r="${r}"/>`
+    `${m.clip}${m.lead}<circle class="mgr" cx="${f1(D[0])}" cy="${f1(D[1])}" r="9"/>` +
+    m.cut(
+      `<g class="hit" data-ev="rel" role="button" tabindex="0" aria-label="離す">${m.bg}${M.top('tb ft', -60, -60, 60, 60)}${camera(M, false)}</g>`,
+    ) +
+    m.ring
   );
 }
 /* 押せる所: ボタン（本体と丸の中）は 1 段深く押す（待機なら半押し、ほかは押し込む）。丸の中のボタンの外は離す */

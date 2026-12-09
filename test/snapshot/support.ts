@@ -6,7 +6,7 @@
  * - 乱数と時刻は lib/num/rng.ts・lib/num/clock.ts の差し替え口で固定する（pin）
  * - DOM の代わりに、描画に要るだけの最小の偽物を globalThis に置く（installDom）
  *
- * スナップショットの置き場所は test/snapshot/__file_snapshots__/ の 1 か所（params・fig・calc・chart の下）
+ * スナップショットの置き場所は test/snapshot/__file_snapshots__/ の 1 か所（params・fig・calc・chart・art の下）
  */
 import { createHash } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -133,7 +133,7 @@ export function doc(parts: [string, unknown][]): string {
 }
 
 /** スナップショットの置き場所 */
-export const snapPath = (kind: 'params' | 'fig' | 'calc' | 'chart', name: string): string =>
+export const snapPath = (kind: 'params' | 'fig' | 'calc' | 'chart' | 'art', name: string): string =>
   `./__file_snapshots__/${kind}/${name}.txt`;
 
 /* ---------- 乱数と時刻の固定 ---------- */

@@ -6,12 +6,14 @@
  * +Y へ進む車は X < 0 の車線、−Y へ進む車は X > 0 の車線を通る
  */
 import { parkMillerStep } from '@lib/num/rng';
-import { f1, f3, isoAt, type Pt, palette, seg, type Vec3 } from './iso';
+import { f1, f3, isoAt, type Pt, palette, type Vec3 } from './iso';
 import { type Kit, q, qa, type Scene } from './kit';
+import { carAlongY, type DepthItem, depthCmp, magCss, magnifier } from './parts';
 
 const P = '.sc-rail';
 const S = 15;
-const { cx: CX, cy: CY, pt, pa, top, qY, qX, box, mX, mY, cyl } = isoAt(236, 132, S);
+const ISO = isoAt(236, 132, S);
+const { cx: CX, cy: CY, pt, pa, top, qY, qX, box, mX, mY, cyl } = ISO;
 
 /* 色。材質は 上・+X・+Y の 3 段（明るい / 暗い） */
 const MAT: Record<string, readonly [string, string]> = {
@@ -58,7 +60,7 @@ const CSS = `${palette(P, MAT, ONE)}${Object.keys(ONE)
 ${P} .rlx{stroke:var(--rl-t);stroke-width:1.3}
 ${P} .armw{stroke:var(--yl-t);stroke-width:3;stroke-linecap:round}${P} .armk{stroke:var(--bk-t);stroke-width:3;stroke-dasharray:7.5 7.5}
 ${P} .lp .ln{fill:var(--lr0)}${P} .lp .halo{display:none}${P} .lp.on .ln{fill:var(--lr)}${P} .lp.on .halo{display:inline;fill:var(--hr2)}
-${P} .mgbg{fill:var(--gr)}${P} .mgr{fill:none;stroke:var(--ink-2);stroke-width:1.6}${P} .ld{stroke:var(--ink-2);stroke-width:1.2}
+${magCss(P, 'gr')}
 ${P} .hit{cursor:pointer}${P} .hit:focus-visible{outline:none}`;
 
 /* 場面の寸法 [m]: 線路は Y −4.2〜4.2（バラスト）、線路の中心 Y ±1.9。道路は X −3〜3。停止線 Y ±6.6 */
@@ -174,18 +176,13 @@ function eqSvg(E: Eq, i: number): string {
 const MG = { cx: 424, cy: 142, r: 46, k: 3.1 };
 const LC = pt(EQ[1].px, EQ[1].py + 0.12, 3.75);
 function mag(): string {
-  const { cx, cy, r, k } = MG;
-  const dx = LC[0] - cx,
-    dy = LC[1] - cy,
-    L = Math.hypot(dx, dy);
-  const a: Pt = [cx + (dx / L) * r, cy + (dy / L) * r],
-    b: Pt = [LC[0] - (dx / L) * 13, LC[1] - (dy / L) * 13];
+  const m = magnifier(MG, 'rail-mag', LC, 13);
   const E = EQ[1];
   let inner = `<rect class="gr" x="${f1(LC[0] - 60)}" y="${f1(LC[1] - 60)}" width="120" height="120"/>`;
   inner += cyl('yl', E.px, E.py, 0.09, 2.6, 4.2);
   inner += `<g transform="${mY(E.px, E.py + 0.12, 3.5)}">${lampHead()}</g><g transform="${mY(E.px, E.py + 0.12, 4.35)}">${crossbuck()}</g>`;
-  return `<clipPath id="rail-mag"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath>${seg('ld', a, b)}<circle class="mgr" cx="${f1(LC[0])}" cy="${f1(LC[1] - 1)}" r="13"/>
-<circle class="mgbg" cx="${cx}" cy="${cy}" r="${r}"/><g clip-path="url(#rail-mag)"><g data-mg transform="translate(${cx} ${cy}) scale(${k}) translate(${f1(-LC[0])} ${f1(-LC[1])})">${inner}</g></g><circle class="mgr" cx="${cx}" cy="${cy}" r="${r}"/>`;
+  return `${m.clip}${m.lead}<circle class="mgr" cx="${f1(LC[0])}" cy="${f1(LC[1] - 1)}" r="13"/>
+${m.bg}${m.cut(m.zoom(inner, ' data-mg'))}${m.ring}`;
 }
 
 /* 電車: 1 両 18 m・幅 2.9 m、3 両。+X へ進む電車は前の顔（窓と前照灯）、−X へ進む電車は後ろの顔（尾灯）が見える */
@@ -241,23 +238,8 @@ function trainSvg(n: number, j: number): string {
 
 /* 車 */
 const CL = 4.4;
-function carY(k: number, xc: number, fwdPlusY: boolean): string {
-  const x0 = xc - 0.85,
-    x1 = xc + 0.85;
-  let s = top('sh', x0 - 0.05, -0.12, x1 + 0.1, CL + 0.12);
-  s += box(`k${k}`, x0, 0, 0.3, x1, CL, 0.95);
-  const c0 = fwdPlusY ? 0.75 : 1.45,
-    c1 = c0 + 2.2;
-  s += box(`k${k}`, x0 + 0.1, c0, 0.95, x1 - 0.1, c1, 1.52);
-  s += qX('gl', x1 - 0.1, c0 + 0.14, c1 - 0.14, 1.0, 1.44);
-  s += qX(`k${k} fx`, x1 - 0.1, (c0 + c1) / 2 - 0.06, (c0 + c1) / 2 + 0.06, 1.0, 1.44);
-  s += qY('gl', c1, x0 + 0.22, x1 - 0.22, 1.0, 1.44);
-  for (const wy of [0.85, CL - 0.85])
-    s += `<g transform="${mX(x1 + 0.01, wy, 0.33)}"><circle class="ty" r="0.33"/><circle class="hub" r="0.13"/></g>`;
-  const lc = fwdPlusY ? 'hl' : 'tl';
-  s += qY(lc, CL, x0 + 0.12, x0 + 0.45, 0.62, 0.8) + qY(lc, CL, x1 - 0.45, x1 - 0.12, 0.62, 0.8);
-  return s;
-}
+const carY = (k: number, xc: number, fwdPlusY: boolean): string =>
+  carAlongY(ISO, `k${k}`, xc, CL, fwdPlusY, fwdPlusY ? 'hl' : 'tl');
 /* 車線: 0 は +Y へ（X −1.5）、1 は −Y へ（X 1.5）。s は停止線からの進み [m]、y0 は車の Y の小さい端 */
 interface LaneGeo {
   xc: number;
@@ -385,22 +367,6 @@ function spawn(W: RailState, arr: number): void {
 }
 /** 電車の後ろの端が踏切を抜けたか */
 const cleared = (t: Train): boolean => t.d < -(2 * RW + 0.4 + TL);
-interface Item {
-  el: SVGGElement;
-  k: string;
-  x0: number;
-  x1: number;
-  y0: number;
-  y1: number;
-}
-/* 奥行きの比べ方（重ならない向きでは位置、重なる向きでは中心の和） */
-function cmp(a: Item, b: Item): number {
-  const ox = a.x0 < b.x1 && b.x0 < a.x1,
-    oy = a.y0 < b.y1 && b.y0 < a.y1;
-  if (oy && !ox) return a.x0 - b.x0;
-  if (ox && !oy) return a.y0 - b.y0;
-  return a.x0 + a.x1 + a.y0 + a.y1 - (b.x0 + b.x1 + b.y0 + b.y1);
-}
 /* 遮断桿の角度（AUP は上がりきり、0 は下りきり）と線の端 */
 function armPts(E: Eq, ang: number): [Pt, Pt] {
   const a = (ang * Math.PI) / 180;
@@ -449,7 +415,7 @@ function frame(svg: SVGSVGElement, s: string, now: number, k: Kit): void {
     if (tgt === 0 && !under) W.armE[i] = Math.max(0, a - (AUP / 2.2) * dt);
     else if (tgt === AUP) W.armE[i] = Math.min(AUP, a + (AUP / 1.6) * dt);
   });
-  const items: Item[] = [];
+  const items: DepthItem[] = [];
   for (const x of W.trains) {
     /* 先頭の X。+X へ進む電車は道路の手前の端が X −RW−0.2、−X へ進む電車は X RW+0.2 */
     const plusX = x.n === 1;
@@ -529,7 +495,7 @@ function frame(svg: SVGSVGElement, s: string, now: number, k: Kit): void {
       y1: Math.max(E.by, E.py) + 0.25,
     });
   });
-  items.sort(cmp);
+  items.sort(depthCmp);
   const key = items.map((it) => it.k).join(',');
   if (key !== R.order) {
     R.order = key;
