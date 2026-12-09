@@ -3,6 +3,7 @@
  * 動きを減らす設定のときは停止した状態で開く
  */
 
+import { commaJa } from '@lib/num/format';
 import { storeToggle } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
@@ -21,8 +22,6 @@ initToolPage();
 const root = $('#mxd'),
   gas = new Gas(20),
   S = { run: !RM.matches, speed: 1, ledger: true };
-
-const fmt = (n: number) => n.toLocaleString('ja-JP');
 
 /* ---------- 再生 ---------- */
 const playBtn = $<HTMLButtonElement>('#mxd-play'),
@@ -127,13 +126,13 @@ function meters(): void {
   html('#m-tl', t(0));
   html('#m-tr', t(1));
   txt('#m-nn', `${N[0]} / ${N[1]}`);
-  html('#m-bits', gas.mode === 'none' ? '—' : `${fmt(gas.meas)} <small>回</small>`);
+  html('#m-bits', gas.mode === 'none' ? '—' : `${commaJa(gas.meas)} <small>回</small>`);
   if (!S.ledger) return;
-  txt('#m-tape', `${fmt(gas.tape.length)} / ${fmt(gas.cap)} ビット`);
+  txt('#m-tape', `${commaJa(gas.tape.length)} / ${commaJa(gas.cap)} ビット`);
   txt(
     '#m-erased',
     gas.erased
-      ? `消したビット ${fmt(gas.erased)}・出した熱 ${sci(gas.erased * J_PER_BIT)} J 以上`
+      ? `消したビット ${commaJa(gas.erased)}・出した熱 ${sci(gas.erased * J_PER_BIT)} J 以上`
       : '1 ビットあたり kT ln 2 以上の熱',
   );
 }

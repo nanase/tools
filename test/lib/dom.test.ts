@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { setHtml, setText, writeHtml, writeText } from '../../src/lib/ui/dom';
+import { SVG_NS, setHtml, setText, svgEl, writeHtml, writeText } from '../../src/lib/ui/dom';
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -72,5 +72,54 @@ describe.each([
 
   it('null には何もしない', () => {
     expect(() => write(null, 'y')).not.toThrow();
+  });
+});
+
+describe('svgEl', () => {
+  /** createElementNS の呼び出しを控える document を置き、作った要素の代わりを返す */
+  function stubSvg() {
+    const calls: [string, string][] = [];
+    const make = (tag: string) => {
+      const attrs: Record<string, string> = {};
+      const children: unknown[] = [];
+      return {
+        tag,
+        attrs,
+        children,
+        textContent: '',
+        setAttribute: (k: string, v: string) => {
+          attrs[k] = v;
+        },
+        appendChild: (c: unknown) => children.push(c),
+      };
+    };
+    vi.stubGlobal('document', {
+      createElementNS: (ns: string, tag: string) => {
+        calls.push([ns, tag]);
+        return make(tag);
+      },
+    });
+    return { calls, make };
+  }
+
+  it('SVG の名前空間で作り、属性を文字列にして付ける', () => {
+    const { calls } = stubSvg();
+    const e = svgEl('rect', { x: 1.5, class: 'a' }) as unknown as { attrs: Record<string, string> };
+    expect(calls).toEqual([[SVG_NS, 'rect']]);
+    expect(SVG_NS).toBe('http://www.w3.org/2000/svg');
+    expect(e.attrs).toEqual({ x: '1.5', class: 'a' });
+  });
+
+  it('文字列と親があるときは、文字列にして親の末尾へ足す', () => {
+    const { make } = stubSvg();
+    const parent = make('g');
+    const e = svgEl('text', {}, parent as unknown as Element, '0') as unknown as { textContent: string };
+    expect(e.textContent).toBe('0');
+    expect(parent.children).toEqual([e]);
+  });
+
+  it('親が null のときは足さない', () => {
+    stubSvg();
+    expect(() => svgEl('g', {}, null)).not.toThrow();
   });
 });

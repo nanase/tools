@@ -1,4 +1,5 @@
 /** 天体衝突のページの入力の定義 */
+import { comma } from '@lib/num/format';
 import type { ParamDef } from '@lib/ui/param-def';
 import type { BodyKey, ImpactorKey, TargetKey } from './model';
 
@@ -7,7 +8,7 @@ export type PKey = 'L' | 'v' | 'th';
 /** 長さの表記（例 500 m、1.75 km、12300 km） */
 export const fmtLen = (m: number): string =>
   m >= 1e5
-    ? `${Math.round(m / 1000).toLocaleString('en-US')} km`
+    ? `${comma(Math.round(m / 1000))} km`
     : m >= 1000
       ? `${Number((m / 1000).toFixed(m >= 1e4 ? 1 : 2))} km`
       : `${Number(m.toFixed(m >= 100 ? 0 : 1))} m`;

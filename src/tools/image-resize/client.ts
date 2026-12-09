@@ -4,6 +4,7 @@
  */
 
 import { pixelRatio, resizeCanvas } from '@lib/gfx/canvas';
+import { clamp } from '@lib/num/clamp';
 import { perfNow } from '@lib/num/clock';
 import { store, stored } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
@@ -43,7 +44,6 @@ const SNAP = 0.09;
 
 type Mode = 'one' | 'cmp' | 'list';
 
-const clamp = (v: number, a: number, b: number): number => Math.min(b, Math.max(a, v));
 const dpr = (): number => pixelRatio(Infinity);
 const cssv = (n: string): string => cssVars()(n);
 /** 分数は 1/n、それ以外は末尾の 0 を落とす */

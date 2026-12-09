@@ -1,5 +1,5 @@
 /** 555 ページの入口: 回路の選択 → 入力 → 時間を進める計算 → 波形・回路図の動き・計算結果・代入式 */
-import { fmt, fmtR, mqty, ro } from '@lib/num/format';
+import { commaJa, fmt, fmtR, mqty, ro } from '@lib/num/format';
 import { store, stored } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { $, $$, setHtml as html, setText } from '@lib/ui/dom';
@@ -539,7 +539,7 @@ function frame(dt: number): void {
   lit('led1', true);
   const aux = drawWave(tm);
   const ra = $('#t5-rate');
-  const txt = aux || (rate >= 0.999 ? '実時間' : `実際の 1/${Math.round(1 / rate).toLocaleString('ja-JP')} の速さ`);
+  const txt = aux || (rate >= 0.999 ? '実時間' : `実際の 1/${commaJa(Math.round(1 / rate))} の速さ`);
   if (ra.textContent !== txt) ra.textContent = txt;
   resT += dt;
   if (resT > 0.2) {

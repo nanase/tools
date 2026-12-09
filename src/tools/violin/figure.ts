@@ -26,7 +26,7 @@ import {
   STR_NUT,
   STR_U,
 } from '@lib/cards/shared/violin-shapes';
-import { esc } from '@lib/ui/dom';
+import { esc, svgEl } from '@lib/ui/dom';
 import { LEVELS } from './params';
 import { OPEN } from './perform';
 import { HAIR } from './player';
@@ -54,7 +54,6 @@ export interface View {
   rest: readonly number[];
 }
 
-const NS = 'http://www.w3.org/2000/svg';
 const f1 = (v: number) => String(Math.round(v * 10) / 10);
 const p = (x: number, y: number) => `${f1(x)} ${f1(y)}`;
 const polyD = (pts: Pts) => `M${pts.map((q) => p(q[0], q[1])).join('L')}Z`;
@@ -92,10 +91,7 @@ function mk<K extends keyof SVGElementTagNameMap>(
   attrs: Record<string, string | number>,
   parent?: Element,
 ): SVGElementTagNameMap[K] {
-  const e = document.createElementNS(NS, tag);
-  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v));
-  parent?.appendChild(e);
-  return e;
+  return svgEl(tag, attrs, parent);
 }
 const setD = (e: SVGElement, d: string) => {
   if (e.getAttribute('d') !== d) e.setAttribute('d', d);

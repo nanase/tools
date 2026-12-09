@@ -29,6 +29,34 @@ export function writeHtml(to: string | Element | null, s: string): void {
   if (el) el.innerHTML = s;
 }
 
+/** SVG の名前空間 */
+export const SVG_NS = 'http://www.w3.org/2000/svg';
+/** SVG の要素を作る。attrs の属性を付け、text があれば文字列にし、parent があればその末尾へ足す */
+export function svgEl<K extends keyof SVGElementTagNameMap>(
+  tag: K,
+  attrs?: Record<string, string | number>,
+  parent?: Element | null,
+  text?: string,
+): SVGElementTagNameMap[K];
+export function svgEl<T extends SVGElement = SVGElement>(
+  tag: string,
+  attrs?: Record<string, string | number>,
+  parent?: Element | null,
+  text?: string,
+): T;
+export function svgEl(
+  tag: string,
+  attrs: Record<string, string | number> = {},
+  parent?: Element | null,
+  text?: string,
+): SVGElement {
+  const e = document.createElementNS(SVG_NS, tag);
+  for (const k in attrs) e.setAttribute(k, String(attrs[k]));
+  if (text != null) e.textContent = text;
+  parent?.appendChild(e);
+  return e;
+}
+
 export const norm = (s: string): string => s.normalize('NFKC').toLowerCase();
 /** ツールの絞り込みで比べる形。「モーター」と「モータ」のように長音の有無が違っても当たるよう「ー」を除く */
 export const foldKey = (s: string): string => norm(s).replace(/ー/g, '');

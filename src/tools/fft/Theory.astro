@@ -1,4 +1,6 @@
 ---
+import { commaJa } from '@lib/num/format';
+
 // 動作原理と式
 const fr = (a: string, b: string) => `<mfrac><mrow>${a}</mrow><mrow>${b}</mrow></mfrac>`;
 const it = (s: string) => `<mi>${s}</mi>`;
@@ -23,7 +25,6 @@ const OPS = [8, 16, 64, 1024, 65536].map((n) => {
   const m = Math.log2(n);
   return [n, n * n, (n / 2) * m, 2 * n * m - 7 * n + 12, 3 * n * m - 3 * n + 4] as const;
 });
-const big = (v: number) => v.toLocaleString('ja-JP');
 ---
 <h3>定義</h3>
 <div class="eqs">
@@ -94,7 +95,7 @@ const big = (v: number) => v.toLocaleString('ja-JP');
 <div class="tt-w"><table class="tt">
   <thead><tr><th><math><mi>N</mi></math></th><th>定義どおり <math><msup><mi>N</mi><mn>2</mn></msup></math></th><th>FFT <math set:html={`<mo stretchy="false">(</mo>${N2}<mo stretchy="false">)</mo>${lg}`} /></th><th>比</th><th>実数の掛け算</th><th>実数の足し算</th></tr></thead>
   <tbody>
-    {OPS.map(([n, a, b, mu, ad]) => <tr><td>{big(n)}</td><td>{big(a)}</td><td>{big(b)}</td><td>{big(Math.round((a / b) * 10) / 10)}</td><td>{big(mu)}</td><td>{big(ad)}</td></tr>)}
+    {OPS.map(([n, a, b, mu, ad]) => <tr><td>{commaJa(n)}</td><td>{commaJa(a)}</td><td>{commaJa(b)}</td><td>{commaJa(Math.round((a / b) * 10) / 10)}</td><td>{commaJa(mu)}</td><td>{commaJa(ad)}</td></tr>)}
   </tbody>
 </table></div>
 <ul class="tl">

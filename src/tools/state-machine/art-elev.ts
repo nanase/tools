@@ -2,6 +2,7 @@
  * エレベータの絵: かごについていく視点（2026-11-28 の案 b、ユーザーの判断）。1 m = 50 px。
  * かごの手前の 2 面と天井を切って中を見せ、かごは画面に止めたまま昇降路の奥の壁と乗場の戸を上下に流す
  */
+import { clamp } from '@lib/num/clamp';
 import { f1, f3, isoAt, type Pt, palette, seg } from './iso';
 import { type Kit, q, qa, type Scene } from './kit';
 
@@ -187,7 +188,6 @@ const svg = (): string =>
   `<rect class="cut" width="480" height="300"/><g data-bld>${shaft()}</g><g data-cwt>${cwt()}</g><line class="rope" data-cr/>${car()}${mag()}`;
 
 /* ---------- 動き ---------- */
-const clamp = (v: number, a: number, b: number): number => Math.min(b, Math.max(a, v));
 const ease = (p: number): number => (p < 0.5 ? 2 * p * p : 1 - 2 * (1 - p) * (1 - p));
 /** 場面の動きの値（an.elev に持つ） */
 interface ElevState {

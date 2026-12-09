@@ -2,18 +2,15 @@
  * 畳み込みのページの図（SVG を組み立てる）: 重ねて滑らせる図・入力の側からの図・出力 y(t)・
  * 入力と核の小さい図・振幅スペクトル。連続のインパルス（高さ 1/dt）は矢印で、高さは面積で描く
  */
+import { clamp } from '@lib/num/clamp';
+import { svgEl } from '@lib/ui/dom';
 import { at, type Sig, slide, spectrum } from './conv';
 import type { Mode, Which } from './params';
 
-const NS = 'http://www.w3.org/2000/svg';
 type Attrs = Record<string, string | number>;
 function el(tag: string, a: Attrs, parent?: Element): SVGElement {
-  const e = document.createElementNS(NS, tag);
-  for (const k in a) e.setAttribute(k, String(a[k]));
-  parent?.appendChild(e);
-  return e;
+  return svgEl(tag, a, parent);
 }
-const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 /** 軸の数値 */
 const fmt = (v: number) =>
   (Math.abs(v) >= 10 ? v.toFixed(0) : Math.abs(v) >= 1 ? String(+v.toFixed(2)) : String(+v.toPrecision(2))).replace(

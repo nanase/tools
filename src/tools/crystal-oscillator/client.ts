@@ -1,9 +1,9 @@
 /** 水晶発振回路のページの入口: 水晶の選択 → 入力 → 計算 → 回路図の動き・地点の札・波形・発振する範囲・計算結果・共振の鋭さ */
 
-import { fmt, fmtR, ro } from '@lib/num/format';
+import { comma, fmt, fmtR, ro } from '@lib/num/format';
 import { store, stored } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
-import { $, $$, setHtml, setText } from '@lib/ui/dom';
+import { $, $$, setHtml, setText, svgEl } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
@@ -164,7 +164,7 @@ function labels(): void {
 }
 
 /* ---------- 計算結果 ---------- */
-const sig = (v: number) => (v >= 100 ? Math.round(v).toLocaleString('en-US') : v.toPrecision(2));
+const sig = (v: number) => (v >= 100 ? comma(Math.round(v)) : v.toPrecision(2));
 function showResults(): void {
   const r = res,
     osc = r.st !== 0;
@@ -187,7 +187,7 @@ function showResults(): void {
   put('o-rn', r.rneg > 0 ? ro(r.rneg, 'Ω', 3) : 'なし');
   put('m-rn', `水晶の Rm ${fmtR(xt.rm, 'Ω', 3)}`);
   mark('o-rn', r.rneg < xt.rm ? 'ng' : '');
-  put('o-q', Math.round(r.q).toLocaleString('en-US'));
+  put('o-q', comma(Math.round(r.q)));
   put('m-q', `帯域幅 ${fmtR(r.fs / r.q, 'Hz', 3)}`);
   put('o-ts', osc ? ro(r.ts, 's', 3) : '—');
   put('m-ts', `時定数 ${osc ? fmtR(1 / r.alpha, 's', 3) : '—'}`);
@@ -363,7 +363,6 @@ sch.addEventListener('keydown', (e) => {
 syncCh();
 
 /* ---------- 回路図の色と粒 ---------- */
-const NS = 'http://www.w3.org/2000/svg';
 const nets = [...sch.querySelectorAll<SVGElement>('[data-n]')];
 const rgbOf = (s: string): [number, number, number] => {
   const h = s.trim().replace('#', '');
@@ -386,13 +385,13 @@ const pxPerSec = (i: number) => {
   const a = Math.abs(i);
   return a < 1e-7 ? 0 : Math.max(3, 160 * (a / 0.02) ** 0.35);
 };
-const ptsG = document.createElementNS(NS, 'g');
+const ptsG = svgEl('g');
 sch.insertBefore(ptsG, sch.querySelector('.xo-lead'));
 const runs = SEGS.map((s) => {
   const len = Math.hypot(s.b[0] - s.a[0], s.b[1] - s.a[1]),
     n = Math.max(1, Math.round(len / GAP)),
     dots = Array.from({ length: n }, () => {
-      const c = document.createElementNS(NS, 'circle');
+      const c = svgEl('circle');
       c.setAttribute('r', '2.6');
       c.setAttribute('class', 'xo-pt');
       ptsG.appendChild(c);

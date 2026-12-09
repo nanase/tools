@@ -7,16 +7,13 @@
  * 並べ方は 2 通り: 広い画面は管を右へまっすぐ伸ばし、弁のリフトの図を断面の右に置く（横長）。狭い画面は管を
  * 右へ出してから下へ折り、弁のリフトの図を下に置く（縦長）
  */
-import type { SegSpec } from '@lib/acoustics/engine/duct';
 
-const NS = 'http://www.w3.org/2000/svg';
+import type { SegSpec } from '@lib/acoustics/engine/duct';
+import { svgEl } from '@lib/ui/dom';
+
 type Attrs = Record<string, string | number>;
 function mk<T extends SVGElement = SVGElement>(tag: string, a: Attrs, parent?: Element, text?: string): T {
-  const e = document.createElementNS(NS, tag) as T;
-  for (const [k, v] of Object.entries(a)) e.setAttribute(k, String(v));
-  if (text != null) e.textContent = text;
-  parent?.appendChild(e);
-  return e;
+  return svgEl<T>(tag, a, parent, text);
 }
 const f1 = (v: number) => v.toFixed(1);
 

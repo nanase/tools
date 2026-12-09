@@ -3,7 +3,7 @@
  * 下は「VVVF のしくみ」（固定の値で 8 つの工程を順に動かす）。音と運転はワークレットで計算し、図は送られた値で描く
  */
 
-import { handheld } from '@lib/audio/pause';
+import { asleep } from '@lib/audio/pause';
 import { readCols } from '@lib/gfx/wave-canvas';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
@@ -120,7 +120,7 @@ new Choice<string>($('#p-st'), (v) => {
 });
 
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && handheld()) audio.sleep();
+  if (asleep()) audio.sleep();
 });
 
 /* ---------- VVVF のしくみ ---------- */

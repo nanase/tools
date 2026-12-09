@@ -9,9 +9,10 @@ import { type EngineId, liftAt, type MufflerId, specOf } from '@lib/acoustics/en
 import { WAVE_DEG, WAVE_NB } from '@lib/acoustics/engine/wave';
 import type { StatMsg, WaveMsg } from '@lib/acoustics/engine/worklet';
 import { activates } from '@lib/audio/gesture';
+import { comma } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
-import { $, writeHtml } from '@lib/ui/dom';
+import { $, svgEl, writeHtml } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
 import { ParamGroup } from '@lib/ui/param';
 import { DV, SW } from '@lib/ui/scope';
@@ -21,14 +22,10 @@ import type { CurveJob, CurveReply } from './worker';
 
 initToolPage();
 
-const grp = (v: number) => Math.round(v).toLocaleString('en-US');
+const grp = (v: number) => comma(Math.round(v));
 const fx = (v: number, d: number) => v.toFixed(d);
-const NS = 'http://www.w3.org/2000/svg';
 const el = (tag: string, a: Record<string, string | number>, text?: string): SVGElement => {
-  const e = document.createElementNS(NS, tag);
-  for (const [k, v] of Object.entries(a)) e.setAttribute(k, String(v));
-  if (text != null) e.textContent = text;
-  return e;
+  return svgEl(tag, a, null, text);
 };
 const u = (v: string, unit: string) => `${v}<span class="u">${unit}</span>`;
 

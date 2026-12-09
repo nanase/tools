@@ -2,7 +2,9 @@
  * 手順を 1 つずつ再生するバー（StepTransport.astro）の時計と配線。
  * アルゴリズムとデータ構造のページが使う。楽器の演奏の枠（lib/music/transport.ts）とは別物
  */
+
 import { perfNow } from '@lib/num/clock';
+import { comma } from '@lib/num/format';
 import { $ } from '@lib/ui/dom';
 
 export interface StepClockHooks {
@@ -113,7 +115,6 @@ const mmss = (v: number): string => {
   const s = Math.floor(v);
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 };
-const fmt = (v: number): string => v.toLocaleString('en-US');
 
 /** 再生バーのボタン・つまみ・キー操作を時計につなぐ。返す sync() はバーの表示を今の手に合わせる */
 export function bindStepTransport(
@@ -210,13 +211,13 @@ export function bindStepTransport(
         pc = `${((tot ? p / tot : 0) * 100).toFixed(2)}%`;
       fill.style.width = pc;
       th.style.left = pc;
-      a.textContent = fmt(p);
-      b.textContent = fmt(tot);
+      a.textContent = comma(p);
+      b.textContent = comma(tot);
       if (u) u.textContent = n;
       t.textContent = tot / rate < minTime ? '' : `${mmss(p / rate)} / ${mmss(tot / rate)}`;
       trk.setAttribute('aria-valuemax', String(tot));
       trk.setAttribute('aria-valuenow', String(p));
-      trk.setAttribute('aria-valuetext', `${fmt(p)} / ${fmt(tot)} ${n}`);
+      trk.setAttribute('aria-valuetext', `${comma(p)} / ${comma(tot)} ${n}`);
     },
   };
 }

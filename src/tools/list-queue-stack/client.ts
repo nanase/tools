@@ -6,6 +6,7 @@
 import { type BarShape, SHAPES } from '@lib/algo/bar-shapes';
 import { SortAudio, TONE_MAX } from '@lib/algo/sort-audio';
 import { autoPause } from '@lib/audio/pause';
+import { comma } from '@lib/num/format';
 import { store, stored, storeToggle } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { bigO } from '@lib/ui/big-o';
@@ -41,7 +42,6 @@ initToolPage();
 type Mode = 'one' | 'cmp' | 'list';
 type Pat = 'bulk' | 'mix';
 
-const fmt = (v: number): string => v.toLocaleString('en-US');
 const def = (id: string): Def => defOf(id) ?? DEFS[0];
 const isShape = (v: unknown): v is BarShape => SHAPES.some((s) => s[0] === v);
 /** 操作の表で回数を見せるバーの数 */
@@ -233,7 +233,7 @@ function syncResults(): void {
         tr = $(`#ls-rt tr[data-i="${i}"]`);
       if (!tr) return;
       const td = $$('td', tr);
-      td[0].textContent = fmt(f.reads + f.writes);
+      td[0].textContent = comma(f.reads + f.writes);
       td[1].textContent = String(lenOf(f));
       td[2].textContent = String(f.max);
       td[3].textContent = avgOf(f);
@@ -244,9 +244,9 @@ function syncResults(): void {
   }
   const f = frameOf(cells[0]);
   $('#ls-say').textContent = f.say;
-  $('#o-t').textContent = fmt(f.reads + f.writes);
-  $('#o-r').textContent = fmt(f.reads);
-  $('#o-w').textContent = fmt(f.writes);
+  $('#o-t').textContent = comma(f.reads + f.writes);
+  $('#o-r').textContent = comma(f.reads);
+  $('#o-w').textContent = comma(f.writes);
   $('#o-l').textContent = String(lenOf(f));
   $('#o-m').textContent = String(f.max);
   $('#o-a').textContent = avgOf(f);

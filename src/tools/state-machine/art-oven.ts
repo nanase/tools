@@ -4,6 +4,7 @@
  * 投影は iso.ts のアイソメトリック（方位 45°・仰角 35°）ではなく、方位 26°（+X から +Y へ）・仰角 25° の平行投影にする。
  * アイソメトリックでは窓の上の枠と操作部に庫内の中央が隠れ、窓から中央のマグが見えないため。原点は本体の奥・左・下の角（棚板の上面）
  */
+import { clampLoWins } from '@lib/num/clamp';
 import { f1, f3, type Pt, palette, type Vec3 } from './iso';
 import { type Kit, q, type Scene } from './kit';
 
@@ -203,7 +204,6 @@ const svg = (): string =>
   `<defs>${meshPat}<clipPath id="${ID}-cw"><path data-k="clip"/></clipPath></defs>${room()}${body()}${front()}<g clip-path="url(#${ID}-cw)">${inside()}</g>${posts()}${door()}`;
 
 /* ---------- 動き ---------- */
-const clamp = (v: number, a: number, b: number): number => Math.max(a, Math.min(b, v));
 /* 扉: 蝶番は正面の左の縁（X 0.37・Y 0）。φ だけ手前へ回る。外の面は 45° まで、その先は内の面が見える */
 const dU = (ph: number): Vec3 => [Math.sin(ph), Math.cos(ph), 0];
 const dN = (ph: number): Vec3 => [Math.cos(ph), -Math.sin(ph), 0];
@@ -320,7 +320,7 @@ function frame(svg: SVGSVGElement, s: string, now: number, k: Kit): void {
   const t = now - k.t0;
   /* 扉 */
   const tg = s === 'op' ? 1.75 : 0;
-  W.door += clamp(tg - W.door, -4 * dt, 4 * dt);
+  W.door += clampLoWins(tg - W.door, -4 * dt, 4 * dt);
   if (Math.abs(W.door - R.ph) > 1e-4) {
     const ph = W.door;
     R.ph = ph;
@@ -370,7 +370,7 @@ function frame(svg: SVGSVGElement, s: string, now: number, k: Kit): void {
   R.mh.style.stroke = `var(--${R.lit ? 'mgt1' : 'mgt0'})`;
   R.mh.style.strokeWidth = '4.5';
   /* 湯気: 温まった後、しばらく立つ（加熱の後半から） */
-  if (s === 'ht') W.hot = Math.max(W.hot, clamp((t - 2000) / 2000, 0, 1));
+  if (s === 'ht') W.hot = Math.max(W.hot, clampLoWins((t - 2000) / 2000, 0, 1));
   else if (s !== 'dn') W.hot = Math.max(0, W.hot - dt / 9);
   const hv = W.hot;
   R.stm.forEach((e, i) => {

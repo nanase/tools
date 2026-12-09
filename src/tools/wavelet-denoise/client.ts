@@ -5,7 +5,7 @@
  */
 
 import { onPick, pickAct } from '@lib/audio/gesture';
-import { handheld } from '@lib/audio/pause';
+import { asleep } from '@lib/audio/pause';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$, setHtml as html, setText as txt } from '@lib/ui/dom';
@@ -555,7 +555,7 @@ $('#ab-rec').addEventListener('click', () => {
 
 /* スマートフォンで画面が隠れたら止める */
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden || !handheld()) return;
+  if (!asleep()) return;
   deck.suspend();
   rec.stop();
 });

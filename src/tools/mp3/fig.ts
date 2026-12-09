@@ -2,6 +2,7 @@
 
 import { pixelRatio } from '@lib/gfx/canvas';
 import { surface } from '@lib/gfx/wave-canvas';
+import { clamp } from '@lib/num/clamp';
 import { cssVars } from '@lib/ui/theme';
 import { FS } from './encoder';
 import { bandOf, type Spectrogram } from './evaluate';
@@ -65,7 +66,6 @@ export const alpha = (h: string, a: number): string => {
   const [r, g, b] = rgb(h);
   return `rgba(${r},${g},${b},${a})`;
 };
-export const clamp = (v: number, a: number, b: number): number => Math.min(b, Math.max(a, v));
 
 interface LabelOpt {
   w?: number;

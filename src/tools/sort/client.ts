@@ -6,6 +6,7 @@
 import { type Scale, SortAudio, TONE_MAX, type Wave } from '@lib/algo/sort-audio';
 import { autoPause } from '@lib/audio/pause';
 import { perfNow } from '@lib/num/clock';
+import { comma } from '@lib/num/format';
 import { store, stored, storeToggle } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { bigO } from '@lib/ui/big-o';
@@ -31,7 +32,6 @@ const MAX_CMP = 9;
 const DEF_RACE = ['bubble', 'insertion', 'shell', 'heap', 'merge', 'quick-med'];
 const DEF_RACE_D: Dist[] = ['random', 'nearly', 'sorted', 'reversed', 'center', 'few'];
 const isDist = (v: unknown): v is Dist => DISTS.some((d) => d[0] === v);
-const fmt = (v: number): string => v.toLocaleString('en-US');
 
 /* ---------- 状態 ---------- */
 const root = $('#so');
@@ -211,7 +211,7 @@ function draw(): void {
       const r = runs[i];
       if (!r) return;
       drawBars($<HTMLCanvasElement>('canvas', el), r, show, true);
-      $('em', el).textContent = fmt(r.pos);
+      $('em', el).textContent = comma(r.pos);
     });
     syncRanks();
   } else {
@@ -221,11 +221,11 @@ function draw(): void {
     drawBars(mainCv, r, show, false);
     if (showAux) drawAux(auxCv, r);
     const c = r.c;
-    $('#o-t').textContent = fmt(c.cmp + c.swap + c.read + c.write);
-    $('#o-c').textContent = fmt(c.cmp);
-    $('#o-s').textContent = fmt(c.swap);
-    $('#o-r').textContent = fmt(c.read);
-    $('#o-w').textContent = fmt(c.write);
+    $('#o-t').textContent = comma(c.cmp + c.swap + c.read + c.write);
+    $('#o-c').textContent = comma(c.cmp);
+    $('#o-s').textContent = comma(c.swap);
+    $('#o-r').textContent = comma(c.read);
+    $('#o-w').textContent = comma(c.write);
   }
   bar.sync();
   syncStatus();
@@ -338,7 +338,7 @@ function buildRank(): void {
       .sort((a, b) => a.rank - b.rank)
       .map(({ r, rank }) => {
         const c = r.final;
-        return `<tr><td>${rank}</td><td class="l">${r.label}</td><td><b>${fmt(r.total)}${r.trunc ? '+' : ''}</b></td><td>${fmt(c.cmp)}</td><td>${fmt(c.swap)}</td><td>${fmt(c.read)}</td><td>${fmt(c.write)}</td></tr>`;
+        return `<tr><td>${rank}</td><td class="l">${r.label}</td><td><b>${comma(r.total)}${r.trunc ? '+' : ''}</b></td><td>${comma(c.cmp)}</td><td>${comma(c.swap)}</td><td>${comma(c.read)}</td><td>${comma(c.write)}</td></tr>`;
       })
       .join('');
   $('#so-rt').innerHTML =

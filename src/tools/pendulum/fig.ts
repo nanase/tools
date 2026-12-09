@@ -2,6 +2,7 @@
  * 台車・レール・振子・力の矢印の図（SVG）。座標は実際の寸法 [m] を一様に縮めたもの。
  * 図を押すと、押した側から振子か台車を押す（onPush）
  */
+import { svgEl } from '@lib/ui/dom';
 export interface Geo {
   /** 台車が動ける範囲 [m] */
   rail: number;
@@ -12,7 +13,6 @@ export interface Geo {
 /** 押す先: 台車か、振子の軸からの長さ [m] */
 export type Target = { cart: true } | { cart: false; r: number };
 
-const NS = 'http://www.w3.org/2000/svg';
 const f1 = (v: number) => v.toFixed(1);
 
 export class Figure {
@@ -34,9 +34,7 @@ export class Figure {
     onPush: (t: Target, dir: 1 | -1, at: [number, number]) => void,
   ) {
     const mk = (tag: string, cls: string) => {
-      const e = document.createElementNS(NS, tag) as SVGElement;
-      e.setAttribute('class', cls);
-      return e;
+      return svgEl(tag, { class: cls });
     };
     this.el = {
       cart: mk('g', 'pf-cg'),

@@ -1,4 +1,5 @@
 /** 手法の id と計算の対応。計算の本体は Worker とテストからだけ読む */
+import { comma } from '@lib/num/format';
 import { ari, type Data, type Params, type Run, rng, shuffle } from './core';
 import { dbscan, denclue, densityPeaks, hdbscan, meanshift, optics, quickshift } from './density';
 import { gmm, vbgmm } from './distribution';
@@ -84,7 +85,7 @@ export function runLimited(mid: string, d: Data, p: Params, lim = 0): Run {
       ...r.frames,
       {
         st: last.st,
-        say: `残り ${(n - cap).toLocaleString('en-US')} 点を最も近い点のクラスタへ`,
+        say: `残り ${comma(n - cap)} 点を最も近い点のクラスタへ`,
         ms: 1200,
         l: labels,
         all: true,

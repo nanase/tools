@@ -6,11 +6,12 @@
 
 import { fitContext, pixelRatio } from '@lib/gfx/canvas';
 import { perfNow } from '@lib/num/clock';
+import { comma } from '@lib/num/format';
 import { cssVars } from '@lib/ui/theme';
 import { clamp, FC, FM, groove, POS, type Snap, SPEC } from './model';
 
 const TAU = Math.PI * 2;
-export const fmt = (x: number): string => Math.round(x).toLocaleString('en-US');
+export const fmt = (x: number): string => comma(Math.round(x));
 
 export interface Colors {
   ink: string;

@@ -5,6 +5,12 @@
  */
 const PFX: Record<number, string> = { [-12]: 'p', [-9]: 'n', [-6]: 'μ', [-3]: 'm', 0: '', 3: 'k', 6: 'M', 9: 'G' };
 
+/** 3 桁ごとにコンマで区切った数の表記（en-US） */
+export const comma = (v: number): string => v.toLocaleString('en-US');
+
+/** comma と同じ区切りを ja-JP の書式で出す */
+export const commaJa = (v: number): string => v.toLocaleString('ja-JP');
+
 /** 先頭の ASCII のハイフンをマイナス記号（U+2212）にする */
 export const minus = (s: string): string => s.replace(/^-/, '−');
 

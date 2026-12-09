@@ -7,7 +7,7 @@ import { EngineAudio } from '@lib/acoustics/engine/audio';
 import { VOL as ENGINE_VOL } from '@lib/acoustics/engine/params';
 import type { MufflerId } from '@lib/acoustics/engine/spec';
 import { activates } from '@lib/audio/gesture';
-import { handheld } from '@lib/audio/pause';
+import { asleep } from '@lib/audio/pause';
 import { store, stored } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
@@ -737,7 +737,7 @@ new ParamGroup<'vol'>([VOL], (v) => {
 });
 /* スマートフォンで画面が隠れたら音を止める（lib/audio/pause.ts と同じ考え） */
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && handheld() && S.snd) {
+  if (asleep() && S.snd) {
     audio.stop();
     setSnd(false);
   }

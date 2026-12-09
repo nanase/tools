@@ -4,6 +4,7 @@
  */
 
 import { FAMS, type FamId, type Formula, famOf, isInt, maxIter, q1024 } from '@lib/cards/shared/mandelbrot-formula';
+import { clamp } from '@lib/num/clamp';
 import { perfNow } from '@lib/num/clock';
 import { store, stored } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
@@ -36,7 +37,6 @@ const CYC_RATE = 0.08;
 /** 粗い絵 1 回の描画の重さの上限（画素数 × 反復の上限） */
 const FRAME_WORK = 3e9;
 
-const clamp = (v: number, a: number, b: number): number => Math.min(b, Math.max(a, v));
 const dpr = (): number => Math.min(2, devicePixelRatio || 1);
 const num = (v: unknown, a: number, b: number, d: number): number =>
   typeof v === 'number' && Number.isFinite(v) ? clamp(v, a, b) : d;

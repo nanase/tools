@@ -1,7 +1,9 @@
 /**
  * 日時の選択の計算（DOM に依存しない）。暦は astro/time.ts と同じで、1582-10-15 より前はユリウス暦
  */
+
 import { type Cal, calToJd, jdToCal } from '../astro/time';
+import { clamp } from '../num/clamp';
 
 export interface DateTime {
   year: number;
@@ -15,8 +17,6 @@ export type DateField = 'year' | 'month' | 'day' | 'hour' | 'minute';
 
 const MIN_YEAR = 1;
 const MAX_YEAR = 9999;
-
-const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
 /** 暦の変わり目で存在しない 1582-10-05〜14 を 15 日へ送り、末日を超えた日を収める */
 function validDay(year: number, month: number, day: number): number {

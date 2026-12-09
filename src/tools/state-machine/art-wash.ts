@@ -2,6 +2,7 @@
  * 洗濯機の絵: 縦型を斜め上から大きく（2026-11-28 の案 a、ユーザーの判断）。1 m = 290 px。
  * ふたのガラス越しに槽の中（水位・水流・脱水）を見せる。格子は X が左下へ（本体の正面が +X）、Y が右下へ、Z が上
  */
+import { clampLoWins } from '@lib/num/clamp';
 import { f1, f3, isoAt, type Pt, palette } from './iso';
 import { type Kit, q, qa, type Scene } from './kit';
 
@@ -200,21 +201,20 @@ function lidD(ph: number): LidD {
 }
 
 /* ---------- 動き ---------- */
-const clamp = (v: number, a: number, b: number): number => Math.max(a, Math.min(b, v));
 const sm = (x: number): number => {
-  const c = clamp(x, 0, 1);
+  const c = clampLoWins(x, 0, 1);
   return c * c * (3 - 2 * c);
 };
 /** 水位 [m]（槽の口は H） */
 const LV = { empty: 0.55, full: 0.93, low: 0.79 };
 function level(s: string, t: number): number {
-  if (s === 'w1') return LV.empty + (LV.full - LV.empty) * clamp(t / 2000, 0, 1);
+  if (s === 'w1') return LV.empty + (LV.full - LV.empty) * clampLoWins(t / 2000, 0, 1);
   if (s === 'w2') return LV.full;
   if (s === 'w3') {
     if (t < 1000) return LV.full - (LV.full - LV.low) * sm(t / 1000);
-    return LV.low + (LV.full - LV.low) * clamp((t - 1400) / 1600, 0, 1);
+    return LV.low + (LV.full - LV.low) * clampLoWins((t - 1400) / 1600, 0, 1);
   }
-  if (s === 'w4') return LV.full - (LV.full - LV.empty) * clamp(t / 800, 0, 1) * 1.2;
+  if (s === 'w4') return LV.full - (LV.full - LV.empty) * clampLoWins(t / 800, 0, 1) * 1.2;
   return 0;
 }
 /** 各状態に入るまでの時間 [ms]（残りの秒の表示に使う。全部で 11 秒） */
@@ -320,7 +320,7 @@ function frame(svg: SVGSVGElement, s: string, now: number, k: Kit): void {
   const t = now - k.t0;
   /* ふた */
   const lt = s === 'w0' ? 1.62 : 0;
-  W.lid += clamp(lt - W.lid, -3.2 * dt, 3.2 * dt);
+  W.lid += clampLoWins(lt - W.lid, -3.2 * dt, 3.2 * dt);
   if (Math.abs(W.lid - R.ph) > 1e-4) {
     R.ph = W.lid;
     const L = lidD(W.lid);
@@ -343,7 +343,7 @@ function frame(svg: SVGSVGElement, s: string, now: number, k: Kit): void {
   W.wa += wv * dt;
   W.ta += tv * dt;
   const cmT = s === 'w5' || (s === 'w4' && t > 600) ? 1 : 0;
-  W.cm += clamp(cmT - W.cm, -2.2 * dt, 2.2 * dt);
+  W.cm += clampLoWins(cmT - W.cm, -2.2 * dt, 2.2 * dt);
   /* 槽の壁の穴（脱水で回る）。奥の半分だけ描き、水に沈んだ段は隠す */
   let hi = 0;
   ROWS.forEach((z, r) => {

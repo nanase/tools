@@ -1,4 +1,5 @@
 /** 階層の手法: 凝集型の 4 結合法・DIANA・BIRCH・CURE */
+import { comma } from '@lib/num/format';
 import {
   ACC,
   aligner,
@@ -129,7 +130,7 @@ export function agglomerative(d: Data, p: Params, link: Link): Run {
     const left = n - m;
     run.frames.push({
       st: m === 0 ? 0 : left > k ? 1 : 2,
-      say: m === 0 ? `${n.toLocaleString('en-US')} 点がそれぞれ 1 つのクラスタ` : `${m} 回目の結合　残り ${left} 個`,
+      say: m === 0 ? `${comma(n)} 点がそれぞれ 1 つのクラスタ` : `${m} 回目の結合　残り ${left} 個`,
       ms: m === 0 ? 800 : left > k ? 26 : 16,
       m,
     });

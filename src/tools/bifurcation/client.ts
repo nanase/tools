@@ -3,7 +3,7 @@
  * r は分岐図とリアプノフ指数の上のドラッグ、数値の行、掃引の再生のどれからでも変わり、4 面と音が同じ r を使う
  */
 
-import { handheld } from '@lib/audio/pause';
+import { asleep } from '@lib/audio/pause';
 import { perfNow } from '@lib/num/clock';
 import { minus } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
@@ -537,7 +537,7 @@ async function setSound(on: boolean): Promise<void> {
 playBtn.addEventListener('click', () => void setSound(!audio.on));
 /* スマートフォンとタブレットでは、画面が隠れたら止める（lib/audio/pause.ts の理由と同じ） */
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && handheld() && audio.on) void setSound(false);
+  if (asleep() && audio.on) void setSound(false);
 });
 
 /* ---------- 色と大きさ ---------- */

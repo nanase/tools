@@ -6,6 +6,7 @@
 
 import { SortAudio, TONE_MAX } from '@lib/algo/sort-audio';
 import { autoPause } from '@lib/audio/pause';
+import { comma } from '@lib/num/format';
 import { store, stored, storeToggle } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
@@ -45,9 +46,8 @@ type By = 'rule' | 'method';
 type Table = 'ans' | 'steps';
 const STAGES: readonly Stage[] = ['lex', 'parse', 'calc'];
 
-const num = (v: number): string => v.toLocaleString('en-US');
 const ansOf = (t: Trace): string => (t.err ? 'エラー' : t.aborted ? '打ち切り' : fmt(t.ans));
-const stepsOf = (t: Trace): string => `${num(t.steps)}${t.aborted ? '+' : ''}`;
+const stepsOf = (t: Trace): string => `${comma(t.steps)}${t.aborted ? '+' : ''}`;
 
 /* ---------- 状態 ---------- */
 const root = $('#ep');
@@ -227,7 +227,7 @@ function syncResults(): void {
         em.textContent = t.err || t.aborted ? ans : `= ${ans}`;
         em.classList.toggle('diff', ans !== base);
       } else {
-        em.textContent = `${num(st)}${t.aborted && step >= L.length - 1 ? '+' : ''} 手順`;
+        em.textContent = `${comma(st)}${t.aborted && step >= L.length - 1 ? '+' : ''} 手順`;
         em.classList.remove('diff');
       }
       $<HTMLElement>('.ep-cb b', el).style.width = `${Math.min(100, (st / maxSteps) * 100)}%`;
@@ -238,10 +238,11 @@ function syncResults(): void {
     pf =
       stage === 'parse' ? t.parse[Math.min(step, t.parse.length - 1)] : stage === 'calc' ? t.parse.at(-1) : t.parse[0];
   $('#o-a').textContent = ansOf(t);
-  $('#o-s').textContent = t.trunc && stage === 'parse' ? `${num(pf?.step ?? 0)} / ${stepsOf(t)}` : num(pf?.step ?? 0);
-  $('#o-c').textContent = num(pf?.cmp ?? 0);
-  $('#o-m').textContent = num(pf?.maxS ?? 0);
-  $('#o-b').textContent = num(pf?.back ?? 0);
+  $('#o-s').textContent =
+    t.trunc && stage === 'parse' ? `${comma(pf?.step ?? 0)} / ${stepsOf(t)}` : comma(pf?.step ?? 0);
+  $('#o-c').textContent = comma(pf?.cmp ?? 0);
+  $('#o-m').textContent = comma(pf?.maxS ?? 0);
+  $('#o-b').textContent = comma(pf?.back ?? 0);
   $('#o-t').textContent = String(t.toks.length);
   $('#o-d').textContent = t.err || t.aborted ? '–' : String(t.depth);
 }
@@ -338,9 +339,9 @@ function buildRank(): void {
       vals = [
         ansOf(t),
         stepsOf(t),
-        num(t.cmp),
+        comma(t.cmp),
         String(t.maxS),
-        num(t.back),
+        comma(t.back),
         t.err || t.aborted ? '–' : String(t.depth),
       ];
     tr.dataset.i = String(i);

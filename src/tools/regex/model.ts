@@ -5,6 +5,8 @@
  * DFA は表を引く 1 回も 1 回と数える
  */
 
+import { comma } from '@lib/num/format';
+
 /** 手順の打ち切り（破滅的バックトラックで止まらないため） */
 export const STEP_MAX = 120_000;
 /** 記録するコマの上限 */
@@ -706,8 +708,7 @@ export function runNFA(re: Regex, text: string, kind: NfaKind = 'nfa'): Run {
         }
       }
     }
-    if (aborted)
-      return { ...empty, steps, states, aborted, unsup: `状態が ${DFA_MAX.toLocaleString('en-US')} 個を超えました。` };
+    if (aborted) return { ...empty, steps, states, aborted, unsup: `状態が ${comma(DFA_MAX)} 個を超えました。` };
   }
   while (from <= n && !aborted) {
     let clist: Th2[] = [],

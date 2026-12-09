@@ -22,6 +22,7 @@ import {
   inspect as rbInspect,
   runTrace as rbRun,
 } from '../../tools/red-black-tree/model';
+import { clamp } from '../num/clamp';
 import { field as mbField, iso as mbIso } from './mandelbrot-contour';
 import { fanPath } from './shared/jjy-fan';
 import { FEAT, PG2, PG3, PW2, PW3, Q_FIG } from './shared/piano-action-geom';
@@ -374,7 +375,6 @@ const SUN_LAND =
 const TAU = 2 * Math.PI;
 const r1 = (v: number): number => Math.round(v * 10) / 10;
 const mod = (a: number, n: number): number => ((a % n) + n) % n;
-const clamp = (v: number, a: number, b: number): number => Math.min(b, Math.max(a, v));
 const pl = (pts: [number, number][]): string => `M${pts.map(([x, y]) => `${r1(x)} ${r1(y)}`).join('L')}`;
 /** y = g(x) を x0〜x1 の n 区間で折れ線にする */
 const fx = (g: (x: number) => number, x0: number, x1: number, n: number): string => {
