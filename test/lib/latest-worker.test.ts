@@ -6,6 +6,10 @@ class FakeWorker {
   sent: { message: unknown; transfer?: Transferable[] }[] = [];
   onmessage: ((e: MessageEvent) => void) | null = null;
   onerror: ((e: ErrorEvent) => void) | null = null;
+  terminated = false;
+  terminate(): void {
+    this.terminated = true;
+  }
   postMessage(message: unknown, transfer?: Transferable[]): void {
     this.sent.push({ message, transfer });
   }
@@ -32,7 +36,7 @@ afterEach(() => {
 });
 
 /** latestWorker と、作った Worker・受けた返事・呼ばれた順の記録の組 */
-function setup(spawn?: () => Worker) {
+function setup(spawn?: () => Worker, onSpawn?: () => void) {
   const workers: FakeWorker[] = [];
   const replies: unknown[] = [];
   const log: string[] = [];
@@ -45,8 +49,13 @@ function setup(spawn?: () => Worker) {
         return w as unknown as Worker;
       }),
     onReply: (r) => replies.push(r),
-    onSpawn: () => log.push('spawn'),
+    onSpawn:
+      onSpawn ??
+      (() => {
+        log.push('spawn');
+      }),
     onFail: () => log.push('fail'),
+    onError: () => log.push('error'),
   });
   return { lw, workers, replies, log };
 }
@@ -154,12 +163,133 @@ describe('latestWorker', () => {
     expect(ev.prevented).toBe(true);
     expect(lw.alive).toBe(false);
     expect(log).toEqual(['spawn', 'fail']);
-    /* 待たせた印は残るので、onFail の中で頼み直した分が終わると 1 度だけ続きが出る */
+    /* 待たせた印は、onFail の頼み直しが引き受けるので残さない */
     const local = vi.fn();
     lw.request(() => 3, local);
     vi.advanceTimersByTime(16);
     expect(local).toHaveBeenCalledWith(3);
     expect(workers).toHaveLength(1);
+    expect(lw.settle()).toBe(false);
+  });
+
+  it('Worker のエラーの後、頼み直しが release で戻っても、待たせた印は次の計算へ持ち越さない', () => {
+    const { lw, workers } = setup();
+    lw.request(() => 1, vi.fn());
+    lw.request(() => 2, vi.fn());
+    workers[0].fail();
+    lw.request(() => 3, vi.fn());
+    vi.advanceTimersByTime(16);
+    lw.release();
+    lw.request(() => 4, vi.fn());
+    vi.advanceTimersByTime(16);
+    expect(lw.settle()).toBe(false);
+  });
+
+  it('Worker のエラーの後、落ちた Worker の遅れた返事は受け取らない', () => {
+    const { lw, workers, replies } = setup();
+    lw.request(() => 1, vi.fn());
+    const dead = workers[0];
+    dead.fail();
+    expect(dead.terminated).toBe(true);
+    lw.request(() => 2, vi.fn());
+    dead.reply('late');
+    expect(replies).toEqual([]);
+    expect(lw.alive).toBe(false);
+  });
+
+  it('Worker のエラーの後、落ちた Worker の遅れたエラーで onFail を重ねて呼ばない', () => {
+    const { lw, workers, log } = setup();
+    lw.request(() => 1, vi.fn());
+    workers[0].fail();
+    workers[0].fail();
+    expect(log).toEqual(['spawn', 'fail']);
+  });
+
+  it('begin が例外を投げたら、例外を伝え、計算中と待たせた印を外し、onError を呼んで次の依頼を通す', () => {
+    const { lw, workers, log } = setup();
+    expect(() =>
+      lw.request(() => {
+        throw new Error('begin');
+      }, vi.fn()),
+    ).toThrow('begin');
+    expect(log).toEqual(['error']);
+    expect(workers).toHaveLength(0);
+    lw.request(() => 1, vi.fn());
+    expect(workers[0].sent.map((s) => s.message)).toEqual([1]);
+  });
+
+  it('Worker へ送るときに例外が起きても、計算中を解く', () => {
+    const { lw, workers, log } = setup();
+    lw.request(() => 1, vi.fn());
+    lw.settle();
+    workers[0].postMessage = () => {
+      throw new Error('clone');
+    };
+    expect(() => lw.request(() => 2, vi.fn())).toThrow('clone');
+    expect(log).toEqual(['spawn', 'error']);
+    workers[0].postMessage = FakeWorker.prototype.postMessage;
+    lw.request(() => 3, vi.fn());
+    expect(workers[0].sent.map((s) => s.message)).toEqual([1, 3]);
+  });
+
+  it('local が例外を投げたら、計算中を解く。例外は伝える', () => {
+    const spawn = vi.fn(() => {
+      throw new Error('no worker');
+    });
+    const { lw, log } = setup(spawn);
+    lw.request(
+      () => 1,
+      () => {
+        throw new Error('local');
+      },
+    );
+    lw.request(() => 9, vi.fn());
+    expect(() => vi.advanceTimersByTime(16)).toThrow('local');
+    expect(log).toEqual(['error']);
+    const local = vi.fn();
+    lw.request(() => 2, local);
+    vi.advanceTimersByTime(16);
+    expect(local).toHaveBeenCalledWith(2);
+    /* 待たせていた依頼（9）は捨てる */
+    expect(lw.settle()).toBe(false);
+  });
+
+  it('onSpawn が例外を投げたら、その Worker は捨て、次の依頼で作り直して onSpawn をやり直す', () => {
+    let n = 0;
+    const { lw, workers, log } = setup(undefined, () => {
+      if (n++ === 0) throw new Error('spawn');
+    });
+    expect(() => lw.request(() => 1, vi.fn())).toThrow('spawn');
+    expect(workers[0].terminated).toBe(true);
+    expect(lw.alive).toBe(false);
+    expect(log).toEqual(['error']);
+    lw.request(() => 2, vi.fn());
+    expect(workers).toHaveLength(2);
+    expect(workers[1].sent.map((s) => s.message)).toEqual([2]);
+    expect(n).toBe(2);
+  });
+
+  it('local が計算を終えて頼み直した後で例外を投げても、その新しい計算は解かない', () => {
+    const spawn = vi.fn(() => {
+      throw new Error('no worker');
+    });
+    const { lw } = setup(spawn);
+    const second = vi.fn();
+    lw.request(
+      () => 1,
+      () => {
+        lw.settle();
+        lw.request(() => 2, second);
+        throw new Error('late');
+      },
+    );
+    expect(() => vi.advanceTimersByTime(16)).toThrow('late');
+    const third = vi.fn();
+    lw.request(() => 3, third);
+    expect(third).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(16);
+    expect(second).toHaveBeenCalledWith(2);
+    expect(third).not.toHaveBeenCalled();
     expect(lw.settle()).toBe(true);
   });
 });

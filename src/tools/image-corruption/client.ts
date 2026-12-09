@@ -174,7 +174,7 @@ function request(): void {
     (j) => {
       const r = local.run(j);
       if (r) done(r);
-      else lw.release();
+      else if (lw.settle()) request();
     },
   );
 }
