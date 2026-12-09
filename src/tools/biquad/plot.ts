@@ -1,20 +1,12 @@
 /**
  * 表示窓（10 × 6 div）に描く SVG の組み立て（DOM に依存しない）:
- * 周波数特性（対数周波数軸）、インパルス応答、レベルメータ、ブロック図
+ * 周波数特性（対数周波数軸）、インパルス応答、ブロック図
  */
 import { minus, parts } from '@lib/num/format';
 import { dbPerDiv } from '@lib/plot/db-div';
 import { decadeLines, decadePaths, decadePowers } from '@lib/plot/log-grid';
 import { decimatedPath } from '@lib/plot/trace';
 import { DV, nice, SH, SW, scopeFrame } from '@lib/ui/scope';
-
-/** 固定小数点。−0.000 は 0.000 に、±∞ と NaN は記号にする */
-export function fixed(v: number, d: number): string {
-  if (Number.isNaN(v)) return '—';
-  if (!Number.isFinite(v)) return v < 0 ? '−∞' : '∞';
-  const s = v.toFixed(d);
-  return /^-0\.?0*$/.test(s) ? s.slice(1) : minus(s);
-}
 
 /** 有効数字 s 桁、負はマイナス記号。計算結果（keep）は末尾の 0 を残す */
 export const sig = (v: number, s: number, keep = false): string => {
@@ -202,22 +194,6 @@ export function impPlot(h: Float64Array, N: number, len: number): ImpPlot {
     nEnd,
     X,
   };
-}
-
-/* ---------- レベルメータ（−50 … 0 dBFS を横 10 div） ---------- */
-const LV0 = -50;
-/** 赤く塗る始まり [dBFS] */
-export const LV_HOT = -9;
-export const lvX = (v: number): number => Math.max(0, Math.min(SW, ((v - LV0) / -LV0) * SW));
-
-/** 目盛り（ビルド時に使う） */
-export function lvGrid(): string {
-  let g = '';
-  for (let i = 0; i <= 10; i++) g += `<path class="gl" d="M${i * DV} 0V22"/>`;
-  g += `<rect class="gb" x="0" y="0" width="${SW}" height="22"/>`;
-  for (let i = 0; i <= 10; i += 2)
-    g += `<text x="${i * DV}" y="35" text-anchor="middle">${i === 10 ? '0' : minus(String(LV0 + i * 5))}</text>`;
-  return g;
 }
 
 /* ---------- ブロック図（直接形 I。ビルド時に使う） ---------- */

@@ -4,8 +4,10 @@
  */
 
 import { onPick, pickAct } from '@lib/audio/gesture';
+import { LevelMeter } from '@lib/audio/level';
+import { drawLv } from '@lib/audio/level-meter';
 import { ampDb } from '@lib/num/db';
-import { fmt, fmtR, minus, parts, ro } from '@lib/num/format';
+import { fixed, fmt, fmtR, minus, parts, ro } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, writeHtml as html, writeText as txt } from '@lib/ui/dom';
@@ -16,7 +18,7 @@ import { bindChannel } from '@lib/ui/scope-input';
 import { store, stored, storeToggle } from '@lib/ui/store';
 import { svgPt } from '@lib/ui/svg-point';
 import { toast } from '@lib/ui/toast';
-import { fixed, IH, type ImpPlot, impPlot, LV_HOT, lvX, sig } from '../biquad/plot';
+import { IH, type ImpPlot, impPlot, sig } from '../biquad/plot';
 import { PzAudio } from './audio';
 import { geoMath, sosMath, tfMath } from './math';
 import { type Key, L0, PARAMS, PRESET0, PRESETS, presetOf, RMAX, SEL, type SelKey, type Src } from './params';
@@ -688,8 +690,6 @@ zsvg.addEventListener('keydown', (e) => {
 /* ---------- 試聴 ---------- */
 const au = new PzAudio();
 let playing = false,
-  raf = 0,
-  level = -Infinity,
   src: Src = 'noise';
 function sendAudio(): void {
   if (!A) return;
@@ -706,20 +706,7 @@ function showRate(): void {
   const r = au.rate;
   txt('#lv-fs', r ? fmt(r, 'Hz', 4) + (Math.abs(r - fs) > 0.5 ? `（図は ${fmt(fs, 'Hz', 4)}）` : '') : '---');
 }
-function drawLv(v: number): void {
-  const x = Number.isFinite(v) ? lvX(v) : 0,
-    hot = lvX(LV_HOT);
-  $('#lv-bar').setAttribute('width', Math.min(x, hot).toFixed(1));
-  const h = $('#lv-hot');
-  h.setAttribute('x', String(hot));
-  h.setAttribute('width', Math.max(0, x - hot).toFixed(1));
-  txt('#lv-t', Number.isFinite(v) && v > -120 ? fixed(v, 1) : '---');
-}
-function meter(): void {
-  level = Math.max(au.level(), level - 0.6);
-  drawLv(level);
-  raf = requestAnimationFrame(meter);
-}
+const meter = new LevelMeter(() => au.level(), drawLv);
 async function play(on: boolean): Promise<void> {
   if (!(await au.play(on)) && on) {
     toast('この環境では音を鳴らせません');
@@ -728,13 +715,10 @@ async function play(on: boolean): Promise<void> {
   playing = on;
   const btn = $('#playBtn');
   btn.setAttribute('aria-pressed', String(on));
-  cancelAnimationFrame(raf);
+  meter.stop();
   showRate();
-  if (on) raf = requestAnimationFrame(meter);
-  else {
-    level = -Infinity;
-    drawLv(-Infinity);
-  }
+  if (on) meter.start();
+  else meter.clear();
 }
 $('#playBtn').addEventListener('click', () => {
   void play(!playing);

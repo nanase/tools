@@ -14,6 +14,14 @@ export const commaJa = (v: number): string => v.toLocaleString('ja-JP');
 /** 先頭の ASCII のハイフンをマイナス記号（U+2212）にする */
 export const minus = (s: string): string => s.replace(/^-/, '−');
 
+/** 固定小数点。−0.000 は 0.000 に、±∞ と NaN は記号にする */
+export function fixed(v: number, d: number): string {
+  if (Number.isNaN(v)) return '—';
+  if (!Number.isFinite(v)) return v < 0 ? '−∞' : '∞';
+  const s = v.toFixed(d);
+  return /^-0\.?0*$/.test(s) ? s.slice(1) : minus(s);
+}
+
 /** 有効数字 sig 桁に丸めた数の表記。keep なら末尾の 0 を残す（桁が整数部より少ないときは丸めた整数） */
 const sigStr = (x: number, sig: number, keep: boolean): string => {
   const s = x.toPrecision(sig);
