@@ -14,10 +14,11 @@ import '../styles/filter.css';
 import '../tools/biquad/style.css';
 import SoundCredits from '@components/SoundCredits.astro';
 import { lvGrid } from '@lib/audio/level-meter';
+import { IH, IR } from '@lib/plot/impulse';
 import { gridSvg } from '@lib/ui/scope';
 import { hzMath } from '../tools/biquad/math';
 import { L0, LENS, PARAMS, TYPES } from '../tools/biquad/params';
-import { blockSvg, IH, IR } from '../tools/biquad/plot';
+import { blockSvg } from '../tools/biquad/plot';
 import { GROUPS, SOURCES, SRC0 } from '../tools/biquad/source';
 import Theory from '../tools/biquad/Theory.astro';
 

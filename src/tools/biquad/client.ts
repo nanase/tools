@@ -2,25 +2,28 @@
 
 import { audioCtor } from '@lib/audio/context';
 import { onPick, pickAct } from '@lib/audio/gesture';
-import { LevelMeter, levelDb, playWithMeter } from '@lib/audio/level';
 import { drawLv } from '@lib/audio/level-meter';
+import { makeProbe, type Probe, playOrToast, probeMeter, setVolume } from '@lib/audio/probe';
 import { soundUrl } from '@lib/audio/sounds';
+import { coef } from '@lib/dsp/biquad';
 import { epochNow } from '@lib/num/clock';
 import { prevOf } from '@lib/num/eseries';
-import { fixed, fmt, fmtR, ro } from '@lib/num/format';
+import { fixed, fmt, fmtR, ro, sig } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
+import { IH, type ImpPlot, impPlot } from '@lib/plot/impulse';
 import { Choice } from '@lib/ui/choice';
 import { $, $$, writeHtml as html, writeText as txt } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
+import { hzText as hzT } from '@lib/ui/param-def';
 import { DV, SH, SW } from '@lib/ui/scope';
 import { bindChannel, bindCursorX } from '@lib/ui/scope-input';
 import { forget, store, storeToggle } from '@lib/ui/store';
 import { storedString } from '@lib/ui/stored';
 import { toast } from '@lib/ui/toast';
-import { type Analysis, analyze, coef, type FilterParams, type Summary } from './filter';
+import { type Analysis, analyze, type FilterParams, type Summary } from './filter';
 import { hzMath, substHtml } from './math';
-import { fcPatch, hzT, type Key, L0, LENS, PARAMS, sup, type TypeDef, typeOf } from './params';
-import { type FrPlot, frIndex, frPlot, IH, type ImpPlot, impPlot, sig } from './plot';
+import { fcPatch, type Key, L0, LENS, PARAMS, sup, type TypeDef, typeOf } from './params';
+import { type FrPlot, frIndex, frPlot } from './plot';
 import { fileLoop, isRecording, type Loop, makeLoop, SRC0, sourceOf, toLoop } from './source';
 import type { Job, Reply } from './worker';
 
@@ -262,15 +265,11 @@ precBtn.addEventListener('click', () => {
 interface Clip extends Loop {
   fs: number;
 }
-interface Sound {
-  ctx: AudioContext;
-  gain: GainNode;
+interface Sound extends Probe {
   /** フィルタを通した音・通さない音（原音） */
   wet: GainNode;
   dry: GainNode;
-  an: AnalyserNode;
   iir: IIRFilterNode | null;
-  buf: Float32Array<ArrayBuffer>;
   /** 鳴らしている入力（切り替えるときは前の音を絞ってから止める） */
   cur: { src: AudioBufferSourceNode; g: GainNode } | null;
 }
@@ -325,8 +324,7 @@ function clipOf(v: string): Promise<Clip> {
 }
 
 function setVol(): void {
-  if (!snd) return;
-  snd.gain.gain.setTargetAtTime(10 ** (val('vol') / 20), snd.ctx.currentTime, 0.02);
+  if (snd) setVolume(snd, val('vol'));
 }
 /** 原音: フィルタを通した音と通さない音を重ねて切り替える */
 function setBypass(): void {
@@ -409,31 +407,15 @@ async function feed(): Promise<void> {
     if (v === srcV) busy.hidden = true;
   }
 }
-const meter = new LevelMeter(() => {
-  if (!snd) return null;
-  snd.an.getFloatTimeDomainData(snd.buf);
-  return levelDb(snd.buf);
-}, drawLv);
+const meter = probeMeter(() => snd);
 function open(): Sound | null {
   const AC = audioCtor();
   if (!AC) return null;
   const c = new AC();
-  const s: Sound = {
-    ctx: c,
-    gain: c.createGain(),
-    wet: c.createGain(),
-    dry: c.createGain(),
-    an: c.createAnalyser(),
-    iir: null,
-    buf: new Float32Array(2048),
-    cur: null,
-  };
-  s.an.fftSize = 2048;
+  const s: Sound = { ...makeProbe(c, val('vol')), wet: c.createGain(), dry: c.createGain(), iir: null, cur: null };
   s.gain.connect(s.dry);
   s.wet.connect(s.an);
   s.dry.connect(s.an);
-  s.an.connect(c.destination);
-  s.gain.gain.value = 10 ** (val('vol') / 20);
   s.wet.gain.value = bypass ? 0 : 1;
   s.dry.gain.value = bypass ? 1 : 0;
   snd = s;
@@ -443,9 +425,8 @@ function open(): Sound | null {
   void feed();
   return s;
 }
-async function play(on: boolean): Promise<void> {
-  const ok = await playWithMeter(on, { ctx: () => snd?.ctx, open, setPlaying: (v) => (playing = v) }, meter);
-  if (!ok) toast('この環境では音を鳴らせません');
+function play(on: boolean): Promise<void> {
+  return playOrToast(on, { ctx: () => snd?.ctx, open, setPlaying: (v) => (playing = v) }, meter);
 }
 $('#playBtn').addEventListener('click', () => {
   void play(!playing);

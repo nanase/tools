@@ -4,11 +4,13 @@
  */
 
 import { lvGrid, lvX } from '../../../src/lib/audio/level-meter';
+import { coef, type FilterType } from '../../../src/lib/dsp/biquad';
 import { fftArrays as fft } from '../../../src/lib/dsp/fft';
-import { fixed } from '../../../src/lib/num/format';
+import { fixed, sig } from '../../../src/lib/num/format';
+import { impPlot } from '../../../src/lib/plot/impulse';
 import { decimatedPath } from '../../../src/lib/plot/trace';
-import { analyze, coef, type FilterParams, type FilterType } from '../../../src/tools/biquad/filter';
-import { frIndex, frPlot, impPlot, sig } from '../../../src/tools/biquad/plot';
+import { analyze, type FilterParams } from '../../../src/tools/biquad/filter';
+import { frIndex, frPlot } from '../../../src/tools/biquad/plot';
 import {
   fileLoop,
   GROUPS,

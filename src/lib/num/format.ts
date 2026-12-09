@@ -1,5 +1,5 @@
 /**
- * 数値の整形: SI 接頭辞つき（parts・fmt・ro・fmtR・mqty）と接頭辞なし（plain）。
+ * 数値の整形: SI 接頭辞つき（parts・fmt・ro・fmtR・mqty）と接頭辞なし（plain）、有効数字の桁数で丸める（sig）。
  * 入力欄・目盛り・メッセージは末尾の 0 を落とし（4.7 kΩ）、計算結果・測定値（ro・fmtR、keep）は
  * 有効数字の桁をそろえて末尾の 0 も残す（4.700 kΩ・440.30 Hz）
  */
@@ -27,6 +27,10 @@ const sigStr = (x: number, sig: number, keep: boolean): string => {
   const s = x.toPrecision(sig);
   return keep && !s.includes('e') ? s : String(Number(s));
 };
+
+/** 有効数字 s 桁、負はマイナス記号。計算結果（keep）は末尾の 0 を残す。±∞ と NaN は記号にする */
+export const sig = (v: number, s: number, keep = false): string =>
+  Number.isFinite(v) ? minus(sigStr(v, s, keep)) : Number.isNaN(v) ? '—' : v < 0 ? '−∞' : '∞';
 
 export function parts(v: number, unit: string, sig = 4, keep = false): [string, string] {
   if (!Number.isFinite(v)) return ['—', ''];

@@ -3,11 +3,12 @@
  * インパルス応答（係数の棒・理想の応答・窓）、z 平面の零点
  */
 import { ampDb } from '@lib/num/db';
-import { parts } from '@lib/num/format';
+import { parts, sig } from '@lib/num/format';
 import { dbPerDiv } from '@lib/plot/db-div';
+import { IH, IR, stems, stemTicks, stemWidth, zeroPlace } from '@lib/plot/impulse';
+import { clampY } from '@lib/plot/scope-axis';
 import { decimatedPath } from '@lib/plot/trace';
 import { DV, nice, SH, SW } from '@lib/ui/scope';
-import { sig } from '../biquad/plot';
 import type { Freq, Zeros } from './analysis';
 import type { Band } from './spec';
 
@@ -19,9 +20,6 @@ export type Ch2 = 'ph' | 'gd';
 const ZOOM_DIVS = [0.0005, 0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2];
 /** 線形の縦軸の 1 div */
 const LIN_DV = 0.2;
-
-/** 表示窓の外へ出た点は窓のすぐ外に置く（クリップで消す） */
-const clampY = (y: number, h: number): number => (Number.isNaN(y) ? h + DV : Math.max(-DV, Math.min(h + DV, y)));
 
 export interface FrIn {
   fr: Freq;
@@ -145,10 +143,6 @@ export function frPlot(p: FrIn): FrPlot {
 }
 
 /* ---------- インパルス応答 ---------- */
-/** 表示窓の縦の div の数と高さ */
-export const IR = 4,
-  IH = IR * DV;
-
 /** 1 div あたりのサンプル数: 1・2・2.5・4・5・8 × 10ⁿ で x 以上の最小 */
 export function stepDiv(x: number): number {
   if (x <= 1) return 1;
@@ -186,70 +180,23 @@ export function irPlot(h: Float64Array, hd?: Float64Array, w?: Float64Array): Ir
   let mx = 0,
     mn = 0;
   for (const a of [h, hd]) if (a) for (const v of a) [mx, mn] = [Math.max(mx, v), Math.min(mn, v)];
-  /* ほぼ正だけなら 0 を下から 1 div、ほぼ負だけなら上から 1 div、それ以外は中央に置く */
-  let zj = IR / 2,
-    vd = nice(Math.max(mx, -mn) / (IR / 2 - 0.2));
-  const vp = nice(mx / (IR - 1.4)),
-    vn = nice(-mn / (IR - 1.4));
-  if (mx > 0 && -mn <= vp * 0.95) {
-    zj = 1;
-    vd = vp;
-  } else if (mn < 0 && mx <= vn * 0.95) {
-    zj = IR - 1;
-    vd = vn;
-  }
-  if (!(vd > 0) || !Number.isFinite(vd)) vd = 1;
+  const { zj, vd } = zeroPlace(mx, mn, IR);
   const y0 = IH - zj * DV,
     Y = (v: number) => y0 - (v / vd) * DV,
     X = (n: number) => DV + (n / d) * DV,
     sp = DV / d;
-  let p = '',
-    dots = '';
-  if (sp >= 1) {
-    for (let n = 0; n < N; n++) p += `M${X(n).toFixed(2)} ${y0}V${Y(h[n]).toFixed(2)}`;
-    if (sp >= 6)
-      for (let n = 0; n < N; n++)
-        dots += `<circle class="dt1" cx="${X(n).toFixed(2)}" cy="${Y(h[n]).toFixed(2)}" r="2.3"/>`;
-  } else {
-    /* 1 px に複数の点が入るときは、px ごとに 0 を含む最小〜最大の縦線にする */
-    let bx = -1,
-      lo = 0,
-      hi = 0;
-    const out = () => {
-      if (bx >= 0) p += `M${bx + 0.5} ${Y(lo).toFixed(1)}V${Y(hi).toFixed(1)}`;
-    };
-    for (let n = 0; n < N; n++) {
-      const b = Math.floor(X(n));
-      if (b !== bx) {
-        out();
-        bx = b;
-        lo = Math.min(0, h[n]);
-        hi = Math.max(0, h[n]);
-      } else {
-        lo = Math.min(lo, h[n]);
-        hi = Math.max(hi, h[n]);
-      }
-    }
-    out();
-  }
+  const { stem, dots } = stems(N, h, X, Y, y0, sp);
   const line = (v: (n: number) => number) =>
     Array.from({ length: N }, (_, n) => `${n ? 'L' : 'M'}${X(n).toFixed(1)} ${Y(v(n)).toFixed(1)}`).join('');
   let A = 0;
   if (hd) for (const v of hd) A = Math.max(A, Math.abs(v));
-  const lab = (v: number) => {
-    const r = Number(v.toPrecision(3));
-    return Math.abs(r) < vd * 1e-6 ? '0' : sig(r, 3);
-  };
-  let a = '';
-  for (let j = 0; j <= IR; j++)
-    a += `<text x="-10" y="${IH - j * DV + 4}" text-anchor="end">${lab((j - zj) * vd)}</text>`;
-  for (let i = 1; i <= 9; i += 2) a += `<text x="${i * DV}" y="${IH + 17}" text-anchor="middle">${(i - 1) * d}</text>`;
+  let a = stemTicks(IR, zj, vd, d);
   const xc = X((N - 1) / 2).toFixed(1);
   a += `<path class="mk1" d="M-8 ${y0 - 5}L-1 ${y0}L-8 ${y0 + 5}Z"/>`;
   a += `<text x="${xc}" y="-5" text-anchor="middle">(N−1)/2</text>`;
   return {
-    stem: p,
-    width: sp >= 4 ? 2 : sp >= 1.5 ? 1.3 : 1,
+    stem,
+    width: stemWidth(sp),
     dots,
     zero: `M0 ${y0}H${SW}`,
     ideal: hd ? line((n) => hd[n]) : '',

@@ -5,8 +5,8 @@
  * 残響時間・帯の境・響きの大きさは仮の値
  */
 
+import { type Coef, coef } from '@lib/dsp/biquad';
 import { fftArrays } from '@lib/dsp/fft';
-import { type Coef, coef } from '../biquad/filter';
 import { mulberry, normal } from '../kalman/kf';
 
 /** 地形の例: 最も低い帯の残響時間 [s]、立ち上がりの時定数 [s]、最も低い帯の響きの大きさ（直接の音に対するエネルギーの比の平方根） */

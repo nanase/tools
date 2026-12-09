@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { comma, commaJa, fmt, fmtR, minus, parts, plain, ro } from '../../src/lib/num/format';
+import { comma, commaJa, fmt, fmtR, minus, parts, plain, ro, sig } from '../../src/lib/num/format';
 import { nice } from '../../src/lib/ui/scope';
 
 describe('SI 接頭辞つきの整形', () => {
@@ -110,5 +110,29 @@ describe('桁区切り', () => {
   ])('comma(%d) は %s', (v, want) => {
     expect(comma(v)).toBe(want);
     expect(commaJa(v)).toBe(want);
+  });
+});
+
+describe('有効数字の表記（sig）', () => {
+  it.each([
+    [123.456, 4, false, '123.5'],
+    [123.456, 3, false, '123'],
+    [1.5, 4, false, '1.5'],
+    [1.5, 4, true, '1.500'],
+    [-0.000123456, 2, false, '−0.00012'],
+    [-0.5, 3, true, '−0.500'],
+    [0, 3, false, '0'],
+    [0, 3, true, '0.00'],
+    [1234567, 3, false, '1230000'],
+    [1234567, 3, true, '1230000'],
+    [1e-9, 3, false, '1e-9'],
+  ])('sig(%d, %d, %s) は %s', (v, s, keep, want) => {
+    expect(sig(v, s, keep)).toBe(want);
+  });
+
+  it('NaN は —、±∞ は ∞ の記号（keep でも）', () => {
+    expect(sig(Number.NaN, 4)).toBe('—');
+    expect(sig(Number.POSITIVE_INFINITY, 4, true)).toBe('∞');
+    expect(sig(Number.NEGATIVE_INFINITY, 4)).toBe('−∞');
   });
 });

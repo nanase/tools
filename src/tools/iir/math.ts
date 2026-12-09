@@ -1,16 +1,8 @@
 /** 動作原理と式のうち、今の値を代入した式（ブラウザで書き換える） */
-import { parts } from '@lib/num/format';
+import { numR, qty } from '@lib/dsp/filter-math';
 import { APPROX, blk, DOT, EQ, FN, frac, mi, mn, mo, par, row, sub, two } from '@lib/page/mathml';
 import { epsOf } from './analog';
 import { type Design, isBand } from './design';
-import { sig } from './plot';
-
-/** 量（数値 + 単位）。計算した値は keep で末尾の 0 を残す */
-const qty = (v: number, u: string, s = 4, keep = false) => {
-  const [n, x] = parts(v, u, s, keep);
-  return `<mrow><mn>${n}</mn><mspace width="0.17em"/><mi mathvariant="normal">${x}</mi></mrow>`;
-};
-const numR = (v: number, s = 5) => `<mn>${sig(v, s, true)}</mn>`;
 
 /** 基準の端のプリワーピング、ε と選択度、最小の次数を代入した式 */
 export function substHtml(D: Design, sym: (k: 'f1' | 'f2') => [string, string]): string {
@@ -48,20 +40,20 @@ export function substHtml(D: Design, sym: (k: 'f1' | 'f2') => [string, string]):
       row(
         sub(mi('ε'), mi('p')),
         APPROX,
-        numR(ep),
+        numR(ep, 5),
         mo(','),
         '<mspace width="1em"/>',
         sub(mi('ε'), mi('s')),
         APPROX,
-        numR(es),
+        numR(es, 5),
         mo(','),
         '<mspace width="1em"/>',
         sub(mi('Ω'), mi('s')),
         APPROX,
-        numR(D.sel),
+        numR(D.sel, 5),
       ),
     );
-    if (D.exact != null) h += blk(row(mi('N'), mo('&#x2265;'), numR(D.exact), mo('&#x2192;'), mi('N'), EQ, mn(D.N)));
+    if (D.exact != null) h += blk(row(mi('N'), mo('&#x2265;'), numR(D.exact, 5), mo('&#x2192;'), mi('N'), EQ, mn(D.N)));
   }
   return h;
 }

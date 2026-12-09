@@ -5,17 +5,17 @@
 
 import { audioCtor } from '@lib/audio/context';
 import { onPick, pickAct } from '@lib/audio/gesture';
-import { LevelMeter, levelDb, playWithMeter, whiteNoiseLoop } from '@lib/audio/level';
+import { whiteNoiseLoop } from '@lib/audio/level';
 import { drawLv } from '@lib/audio/level-meter';
+import { makeProbe, type Probe, playOrToast, probeMeter, setVolume } from '@lib/audio/probe';
 import { same } from '@lib/num/eseries';
-import { fmt, fmtR, parts, ro } from '@lib/num/format';
+import { fixed, fmt, fmtR, parts, ro, sig } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, writeHtml as html, writeText as txt } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { DV, SW } from '@lib/ui/scope';
 import { bindChannel, bindCursorX } from '@lib/ui/scope-input';
-import { toast } from '@lib/ui/toast';
 import { type Kind, NMAX, type Resp } from './analog';
 import { abs, type C, scale } from './complex';
 import { type Design, design, isBand, type Metrics, type Mode, metrics, type Spec } from './design';
@@ -64,7 +64,7 @@ import {
   RESPS,
   respAb,
 } from './params';
-import { type FView, fixed, freqAxis, frPlot, pzPlot, sig, sRange, TH, timePlot } from './plot';
+import { type FView, freqAxis, frPlot, pzPlot, sRange, TH, timePlot } from './plot';
 import { isStable } from './poly';
 
 initToolPage();
@@ -670,18 +670,13 @@ bindChannel($('#tm-c1'), $('#tm-scope'), 'hide1', true);
 bindChannel($('#tm-c2'), $('#tm-scope'), 'hide2', true);
 
 /* ---------- 試聴（ホワイトノイズ → 音量 → 双2次の縦続（IIRFilterNode）→ レベル計測） ---------- */
-interface Sound {
-  ctx: AudioContext;
-  gain: GainNode;
-  an: AnalyserNode;
+interface Sound extends Probe {
   nodes: AudioNode[];
-  buf: Float32Array<ArrayBuffer>;
 }
 let snd: Sound | null = null,
   playing = false;
 function setVol(): void {
-  if (!snd) return;
-  snd.gain.gain.setTargetAtTime(10 ** (val('vol') / 20), snd.ctx.currentTime, 0.02);
+  if (snd) setVolume(snd, val('vol'));
 }
 /** 再生装置のサンプリング周波数で、画面と同じ次数のフィルタを設計し直す。端が高すぎれば比を保って下げる */
 function setIIR(): void {
@@ -724,29 +719,21 @@ function setIIR(): void {
   snd.nodes = nodes;
   txt('#lv-fs', fmt(r, 'Hz', 4) + (k < 1 ? `（周波数を ${sig(k, 3)} 倍に制限）` : ''));
 }
-const meter = new LevelMeter(() => {
-  if (!snd) return null;
-  snd.an.getFloatTimeDomainData(snd.buf);
-  return levelDb(snd.buf);
-}, drawLv);
+const meter = probeMeter(() => snd);
 function open(): Sound | null {
   const AC = audioCtor();
   if (!AC) return null;
   const c = new AC(),
     src = whiteNoiseLoop(c);
-  const s: Sound = { ctx: c, gain: c.createGain(), an: c.createAnalyser(), nodes: [], buf: new Float32Array(2048) };
-  s.an.fftSize = 2048;
+  const s: Sound = { ...makeProbe(c, val('vol')), nodes: [] };
   src.connect(s.gain);
-  s.an.connect(c.destination);
-  s.gain.gain.value = 10 ** (val('vol') / 20);
   snd = s;
   setIIR();
   src.start();
   return s;
 }
-async function play(on: boolean): Promise<void> {
-  const ok = await playWithMeter(on, { ctx: () => snd?.ctx, open, setPlaying: (v) => (playing = v) }, meter);
-  if (!ok) toast('この環境では音を鳴らせません');
+function play(on: boolean): Promise<void> {
+  return playOrToast(on, { ctx: () => snd?.ctx, open, setPlaying: (v) => (playing = v) }, meter);
 }
 $('#playBtn').addEventListener('click', () => {
   void play(!playing);

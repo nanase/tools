@@ -1,18 +1,8 @@
 /** 双2次フィルタの入力の定義（フィルタの種類と数値の行） */
+import type { FilterType } from '@lib/dsp/biquad';
+import { botRow, DB, dbT, FS0, fcList, fsRow, HZ, volRow } from '@lib/dsp/filter-params';
 import { linList, pow2List, prevOf } from '@lib/num/eseries';
-import { parts } from '@lib/num/format';
-import {
-  clampFix,
-  fixedMinus,
-  hzInput as hzIn,
-  hzText as hzT,
-  type ParamDef,
-  type ParamFormat,
-  type ParamPatch,
-} from '@lib/ui/param-def';
-import type { FilterType } from './filter';
-
-export { hzIn, hzT };
+import { clampFix, hzText as hzT, type ParamDef, type ParamFormat, type ParamPatch } from '@lib/ui/param-def';
 
 export interface TypeDef {
   v: FilterType;
@@ -39,30 +29,11 @@ export const typeOf = (v: string): TypeDef => TYPES.find((t) => t.v === v) ?? TY
 const SUPS = '⁰¹²³⁴⁵⁶⁷⁸⁹';
 /** 上付きの数字（2¹⁶ など） */
 export const sup = (n: number): string => String(n).replace(/\d/g, (c) => SUPS[Number(c)]);
-const HZ: ParamFormat = { input: hzIn, step: (v) => parts(v, '', 4).join(''), text: hzT };
-/** dB: 小数 2 桁まで */
-const dbIn = (v: number): string => fixedMinus(v, 2);
-const dbT = (v: number): string => `${dbIn(v)} dB`;
-const DB: ParamFormat = { input: dbIn, step: (v) => (v > 0 ? '+' : '') + dbIn(v), text: dbT };
 /** 点数: 65536 以上は 2 の累乗で短く書く */
 const nS = (v: number): string => (v >= 65536 ? `2${sup(Math.round(Math.log2(v)))}` : String(v));
 const COUNT: ParamFormat = { input: String, step: nS, text: String };
 
 /* ---------- 値の並び ---------- */
-/** ISO 266 の 1/3 オクターブ（R10） */
-const R10 = [1, 1.25, 1.6, 2, 2.5, 3.15, 4, 5, 6.3, 8];
-/** fc の並び: 1 Hz 以上 fs/2 未満の R10 */
-export function fcList(fs: number): number[] {
-  const o: number[] = [],
-    h = fs / 2;
-  for (let d = 0; d <= 5; d++)
-    for (const b of R10) {
-      const x = Number((b * 10 ** d).toPrecision(3));
-      if (x < h * (1 - 1e-9)) o.push(x);
-    }
-  return o;
-}
-
 /** fc の範囲・並び・補正は fs で決まる（fs が変わるたびに update する） */
 export function fcPatch(fs: number): ParamPatch {
   const h = fs / 2,
@@ -84,18 +55,12 @@ export function fcPatch(fs: number): ParamPatch {
 
 /** Q: √2 刻み 0.011 … 128 */
 const QLIST = Array.from({ length: 28 }, (_, i) => 2 ** ((i - 13) / 2));
-const FSLIST = [
-  10, 20, 50, 100, 200, 500, 1e3, 2e3, 5e3, 8e3, 11025, 16e3, 22050, 24e3, 32e3, 44100, 48e3, 88200, 96e3, 176400,
-  192e3,
-];
-
 export type Key = 'fc' | 'q' | 'g' | 'fs' | 'vol' | 'n' | 'bot' | 'np';
 
 /** インパルス応答の表示長 L の選択肢（グラフの 8 div に入れるサンプル数）と初期値。解析長 N を超えるものは選べない */
 export const LENS = pow2List(3, 12);
 export const L0 = 256;
 
-const FS0 = 48e3;
 type Def = ParamDef & { k: Key };
 
 const DEFS: Def[] = [
@@ -176,51 +141,16 @@ const DEFS: Def[] = [
       [9, '+9'],
     ],
   },
-  {
-    k: 'fs',
-    nm: 'fs',
-    sym: '<i>f</i><sub>s</sub>',
-    name: 'サンプリング周波数',
-    sub: '係数を求める基準',
-    unit: 'Hz',
-    min: 10,
-    max: 192e3,
-    v: FS0,
-    ph: '例 44.1k',
-    list: FSLIST,
-    log: true,
-    jump: 3,
-    sig: 5,
-    format: HZ,
-    fix: clampFix(10, 192e3, hzT),
-    pre: [
-      [22050, '22.05k'],
-      [32e3, '32k'],
-      [44100, '44.1k'],
-      [48e3, '48k'],
-      [88200, '88.2k'],
-      [96e3, '96k'],
-      [192e3, '192k'],
-    ],
-  },
-  {
-    k: 'vol',
-    nm: '音量',
-    sym: '',
-    name: '音量',
-    sub: '入力の大きさ（0 dB = フルスケールのホワイトノイズと同じ実効値）',
-    unit: 'dB',
-    min: -80,
-    max: 30,
-    v: -10,
-    ph: '例 −30',
-    list: linList(-80, 30, 1),
-    jump: 10,
-    sign: 'any',
-    format: DB,
-    fix: clampFix(-80, 30, dbT),
-    pre: [],
-  },
+  fsRow('係数を求める基準', 10, [
+    [22050, '22.05k'],
+    [32e3, '32k'],
+    [44100, '44.1k'],
+    [48e3, '48k'],
+    [88200, '88.2k'],
+    [96e3, '96k'],
+    [192e3, '192k'],
+  ]),
+  volRow('入力の大きさ（0 dB = フルスケールのホワイトノイズと同じ実効値）', -10),
   {
     k: 'n',
     nm: 'N',
@@ -239,24 +169,7 @@ const DEFS: Def[] = [
     format: COUNT,
     pre: [],
   },
-  {
-    k: 'bot',
-    nm: 'Amin',
-    sym: '<i>A</i><sub>min</sub>',
-    name: '最小振幅',
-    sub: '周波数特性のグラフの縦軸の下端',
-    unit: 'dB',
-    min: -150,
-    max: 0,
-    v: -60,
-    ph: '例 −90',
-    list: linList(-150, 0, 10),
-    jump: 3,
-    sign: 'any',
-    format: DB,
-    fix: clampFix(-150, 0, dbT),
-    pre: [],
-  },
+  botRow('周波数特性のグラフの縦軸の下端', -150, 0, -60, '例 −90'),
   {
     k: 'np',
     nm: 'N′',

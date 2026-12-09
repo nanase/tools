@@ -4,6 +4,7 @@
  * math（biquad の式の組み立て）・params・theory・client は対象外
  */
 
+import { fixed, sig } from '../../../src/lib/num/format';
 import { mulberry32 } from '../../../src/lib/num/rng';
 import {
   A3,
@@ -98,7 +99,7 @@ import {
   sne,
   sneR,
 } from '../../../src/tools/iir/elliptic';
-import { fixed, freqAxis, frPlot, line, PZ, pzPlot, sig, sRange, TH, TR, timePlot } from '../../../src/tools/iir/plot';
+import { freqAxis, frPlot, line, PZ, pzPlot, sRange, TH, TR, timePlot } from '../../../src/tools/iir/plot';
 import { evalZ, evalZd, fromRoots, isStable, polyMul, roots } from '../../../src/tools/iir/poly';
 import { r9, roundNums, type Scenes, str } from '../support';
 

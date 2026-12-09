@@ -2,12 +2,12 @@
  * 図の SVG の組み立て（DOM に依存しない）: z 平面（格子・単位円・極と零点・e^{jω} からの線）と、
  * 周波数特性（振幅と、位相か群遅延。横軸は線形か対数）
  */
-import { minus, parts } from '@lib/num/format';
+import { minus, parts, sig } from '@lib/num/format';
 import { dbPerDiv } from '@lib/plot/db-div';
 import { decadeLines, decadePaths, decadePowers } from '@lib/plot/log-grid';
+import { dbLabels, phaseLabels } from '@lib/plot/scope-axis';
 import { decimatedPath } from '@lib/plot/trace';
 import { DV, nice, SH, SW, scopeFrame } from '@lib/ui/scope';
-import { sig } from '../biquad/plot';
 import { type Curves, EPS, type Kind, order, type Pt, rad } from './pz';
 
 const f1 = (v: number) => v.toFixed(1);
@@ -239,9 +239,7 @@ export function frPlot({ ax, ws, c, bot: B, ch2 }: FrIn): FrPlot {
   const Ym = (v: number) => lim(SH - ((v - B) / dv) * DV);
   const n = ws.length,
     xk = (k: number) => X(ws[k]);
-  a += '<g class="c1x">';
-  for (let j = 0; j <= 6; j++)
-    a += `<text x="-10" y="${SH - j * DV + 4}" text-anchor="end">${sig(B + j * dv, 4)}</text>`;
+  a += `<g class="c1x">${dbLabels(B, dv)}`;
   if (0 >= B && 0 <= B + 6 * dv) a += `<path class="mk1" d="M-8 ${Ym(0) - 5}L-1 ${Ym(0)}L-8 ${Ym(0) + 5}Z"/>`;
   a += '</g><g class="c2x">';
 
@@ -250,8 +248,7 @@ export function frPlot({ ax, ws, c, bot: B, ch2 }: FrIn): FrPlot {
     dv2 = 60;
     const Yp = (p: number) => SH / 2 - (p / 60) * DV;
     p2 = decimatedPath(n, xk, (k) => c.deg[k], Yp, { brk: true });
-    for (let j = 0; j <= 6; j++)
-      a += `<text class="p2" x="${SW + 11}" y="${SH - j * DV + 4}">${minus(String(-180 + 60 * j))}</text>`;
+    a += phaseLabels();
     a += `<path class="mk2" d="M${SW + 1} ${SH / 2}l7 -5v10Z"/>`;
   } else {
     let lo = 0,
