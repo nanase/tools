@@ -6,6 +6,7 @@
 
 import type { Formula } from '@lib/cards/shared/mandelbrot-formula';
 import { BAIL, isInt } from '@lib/cards/shared/mandelbrot-formula';
+import { createFullscreenTriangle, getGL2 } from '@lib/gfx/gl';
 import { programReady, startProgram } from '@lib/gfx/gl-program';
 import type { Orbit } from './orbit';
 import { palOf } from './palette';
@@ -67,15 +68,13 @@ export class Renderer {
 
   /** WebGL2 か浮動小数点のテクスチャへの描画がなければ null */
   static async create(cv: HTMLCanvasElement): Promise<Renderer | null> {
-    const gl = cv.getContext('webgl2', { antialias: false, alpha: false, depth: false, preserveDrawingBuffer: true });
-    if (!gl?.getExtension('EXT_color_buffer_float')) return null;
-    const vao = gl.createVertexArray(),
-      buf = gl.createBuffer();
-    gl.bindVertexArray(vao);
-    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    gl.enableVertexAttribArray(0);
-    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    let gl: WebGL2RenderingContext;
+    try {
+      gl = getGL2(cv, { antialias: false, alpha: false, depth: false, preserveDrawingBuffer: true }, { float: true });
+    } catch {
+      return null;
+    }
+    createFullscreenTriangle(gl);
     const mk = async (frag: string): Promise<Prog> => {
       const p = startProgram(gl, VERT, frag, 'aPos');
       await programReady(gl, p);

@@ -3,6 +3,17 @@
  * 毎回の描画は全画面の三角形 1 枚で済ませる。小さな月（暦の欄）は別の枠に描いて読み出す
  */
 import type { Vec3 } from '@lib/astro/vec';
+import {
+  bindIconTarget,
+  buildProgram,
+  clearScreen,
+  createFullscreenTriangle,
+  drawInPlace,
+  getGL2,
+  type IconTarget,
+  type Place,
+  readIconPixels,
+} from '@lib/gfx/gl';
 import { HORIZON_FRAG, MOON_FRAG, SLOPE_FRAG, TH, TW, VERT } from './shader';
 
 /** Mallama (2022) 表 B.1: 影の位置（0 = 半影の外縁、1 = 中心）と B・V・R の減光 [等] */
@@ -96,17 +107,7 @@ export interface MoonU {
   ecl?: { mc: Vec3; b2f: number[]; ax: Vec3; Ru: number; Rp: number };
 }
 
-/** 描く場所（キャンバスの画素、左下が原点）と円盤 */
-export interface Place {
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-  /** 円盤の中心（場所の左下から）と半径 [px] */
-  cx: number;
-  cy: number;
-  rad: number;
-}
+export type { Place };
 
 type Prog = { p: WebGLProgram; u: Map<string, WebGLUniformLocation | null> };
 
@@ -118,28 +119,18 @@ export class MoonRenderer {
   /** 傾き、地平線（東〜北西）、地平線（西〜南東） */
   private terr: WebGLTexture[] = [];
   private aniso: EXT_texture_filter_anisotropic | null;
-  private iconFb: { fb: WebGLFramebuffer; tex: WebGLTexture; n: number } | null = null;
+  private iconFb: IconTarget | null = null;
   ready = false;
 
   constructor(readonly canvas: HTMLCanvasElement) {
-    const gl = canvas.getContext('webgl2', {
-      antialias: false,
-      depth: false,
-      alpha: false,
-      preserveDrawingBuffer: true,
-    });
-    if (!gl) throw new Error('webgl2');
-    if (!gl.getExtension('EXT_color_buffer_float')) throw new Error('float');
+    const gl = getGL2(
+      canvas,
+      { antialias: false, depth: false, alpha: false, preserveDrawingBuffer: true },
+      { float: true },
+    );
     this.gl = gl;
     this.aniso = gl.getExtension('EXT_texture_filter_anisotropic');
-    const vao = gl.createVertexArray(),
-      buf = gl.createBuffer();
-    gl.bindVertexArray(vao);
-    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    gl.enableVertexAttribArray(0);
-    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-    this.vao = vao;
+    this.vao = createFullscreenTriangle(gl);
     this.moon = this.program(MOON_FRAG, [
       'uC',
       'uT',
@@ -169,19 +160,7 @@ export class MoonRenderer {
 
   private program(frag: string, names: string[]): Prog {
     const gl = this.gl;
-    const sh = (type: number, src: string) => {
-      const s = gl.createShader(type) as WebGLShader;
-      gl.shaderSource(s, src);
-      gl.compileShader(s);
-      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) ?? 'shader');
-      return s;
-    };
-    const p = gl.createProgram() as WebGLProgram;
-    gl.attachShader(p, sh(gl.VERTEX_SHADER, VERT));
-    gl.attachShader(p, sh(gl.FRAGMENT_SHADER, frag));
-    gl.bindAttribLocation(p, 0, 'p');
-    gl.linkProgram(p);
-    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) ?? 'link');
+    const p = buildProgram(gl, VERT, frag, 'p');
     return { p, u: new Map(names.map((n) => [n, gl.getUniformLocation(p, n)])) };
   }
 
@@ -281,12 +260,7 @@ export class MoonRenderer {
 
   /** 画面を黒で消す */
   clear(): void {
-    const gl = this.gl;
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    gl.disable(gl.SCISSOR_TEST);
-    gl.viewport(0, 0, this.canvas.width, this.canvas.height);
-    gl.clearColor(0, 0, 0, 1);
-    gl.clear(gl.COLOR_BUFFER_BIT);
+    clearScreen(this.gl, this.canvas);
   }
 
   /** 1 枚の月を、場所の中だけに描く */
@@ -323,11 +297,7 @@ export class MoonRenderer {
       gl.uniformMatrix3fv(g('uB2F'), false, m.ecl.b2f);
       gl.uniform2f(g('uSh'), m.ecl.Ru, m.ecl.Rp);
     }
-    gl.enable(gl.SCISSOR_TEST);
-    gl.scissor(at.x, at.y, at.w, at.h);
-    gl.viewport(at.x, at.y, at.w, at.h);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
-    gl.disable(gl.SCISSOR_TEST);
+    drawInPlace(gl, at);
   }
 
   /** 小さな月を描いて、2D のキャンバスに写す（暦の欄） */
@@ -335,24 +305,9 @@ export class MoonRenderer {
     if (!this.ready) return;
     const gl = this.gl,
       n = out.width;
-    if (!this.iconFb || this.iconFb.n !== n) {
-      if (this.iconFb) {
-        gl.deleteFramebuffer(this.iconFb.fb);
-        gl.deleteTexture(this.iconFb.tex);
-      }
-      const tex = gl.createTexture() as WebGLTexture;
-      gl.bindTexture(gl.TEXTURE_2D, tex);
-      gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, n, n);
-      const fb = gl.createFramebuffer() as WebGLFramebuffer;
-      gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
-      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
-      this.iconFb = { fb, tex, n };
-    }
-    gl.bindFramebuffer(gl.FRAMEBUFFER, this.iconFb.fb);
+    this.iconFb = bindIconTarget(gl, this.iconFb, n, n);
     this.draw(m, { x: 0, y: 0, w: n, h: n, cx: n / 2, cy: n / 2, rad: n / 2 - 0.5 });
-    const px = new Uint8Array(n * n * 4);
-    gl.readPixels(0, 0, n, n, gl.RGBA, gl.UNSIGNED_BYTE, px);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    const px = readIconPixels(gl, n, n);
     /* 読み出しは下の行から。円の外は透明にする */
     const img = new ImageData(n, n);
     for (let y = 0; y < n; y++) {

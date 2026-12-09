@@ -6,6 +6,17 @@
  * 惑星の影が環に・環の影が惑星に落ちる。半径ごとの色と透け具合は 1 次元の表で受ける
  */
 import type { Vec3 } from '../astro/vec';
+import {
+  bindIconTarget,
+  buildProgram,
+  clearScreen,
+  createFullscreenTriangle,
+  drawInPlace,
+  getGL2,
+  type IconTarget,
+  type Place,
+  readIconPixels,
+} from '../gfx/gl';
 
 /** 1 回に描ける衛星の数（土星の 8 衛星まで） */
 const MAX_MOONS = 8;
@@ -251,17 +262,6 @@ export interface PlanetU {
   ring?: { r0: number; r1: number; gain: number; surge: number; muMin: number };
 }
 
-/** 描く場所（キャンバスの画素、左下が原点）と、惑星の中心と赤道半径 [px] */
-export interface Place {
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-  cx: number;
-  cy: number;
-  rad: number;
-}
-
 export class PlanetRenderer {
   readonly gl: WebGL2RenderingContext;
   private prog: WebGLProgram;
@@ -270,33 +270,15 @@ export class PlanetRenderer {
   private tex: WebGLTexture | null = null;
   private ringTex: WebGLTexture | null = null;
   private ringN = 1;
-  private iconFb: { fb: WebGLFramebuffer; tex: WebGLTexture; w: number; h: number } | null = null;
+  private iconFb: IconTarget | null = null;
 
   constructor(
     readonly canvas: HTMLCanvasElement,
     opt: { rings?: boolean } = {},
   ) {
-    const gl = canvas.getContext('webgl2', {
-      antialias: false,
-      depth: false,
-      alpha: false,
-      preserveDrawingBuffer: true,
-    });
-    if (!gl) throw new Error('webgl2');
+    const gl = getGL2(canvas, { antialias: false, depth: false, alpha: false, preserveDrawingBuffer: true });
     this.gl = gl;
-    const sh = (type: number, src: string) => {
-      const s = gl.createShader(type) as WebGLShader;
-      gl.shaderSource(s, src);
-      gl.compileShader(s);
-      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) ?? 'shader');
-      return s;
-    };
-    const p = gl.createProgram() as WebGLProgram;
-    gl.attachShader(p, sh(gl.VERTEX_SHADER, VERT));
-    gl.attachShader(p, sh(gl.FRAGMENT_SHADER, frag(!!opt.rings)));
-    gl.bindAttribLocation(p, 0, 'p');
-    gl.linkProgram(p);
-    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) ?? 'link');
+    const p = buildProgram(gl, VERT, frag(!!opt.rings), 'p');
     this.prog = p;
     for (const n of [
       'uMap',
@@ -321,14 +303,7 @@ export class PlanetRenderer {
       'uRingL',
     ])
       this.u.set(n, gl.getUniformLocation(p, n));
-    const vao = gl.createVertexArray(),
-      buf = gl.createBuffer();
-    gl.bindVertexArray(vao);
-    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    gl.enableVertexAttribArray(0);
-    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-    this.vao = vao;
+    this.vao = createFullscreenTriangle(gl);
   }
 
   /** 地図（正距円筒、左端が経度 0 で西経が右へ減る、上が北）を読み、描く地図にする */
@@ -409,12 +384,7 @@ export class PlanetRenderer {
   }
 
   clear(): void {
-    const gl = this.gl;
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    gl.disable(gl.SCISSOR_TEST);
-    gl.viewport(0, 0, this.canvas.width, this.canvas.height);
-    gl.clearColor(0, 0, 0, 1);
-    gl.clear(gl.COLOR_BUFFER_BIT);
+    clearScreen(this.gl, this.canvas);
   }
 
   draw(m: PlanetU, at: Place): void {
@@ -459,11 +429,7 @@ export class PlanetRenderer {
         gl.uniform2f(g('uRingL'), m.ring.gain, m.ring.surge);
       }
     }
-    gl.enable(gl.SCISSOR_TEST);
-    gl.scissor(at.x, at.y, at.w, at.h);
-    gl.viewport(at.x, at.y, at.w, at.h);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
-    gl.disable(gl.SCISSOR_TEST);
+    drawInPlace(gl, at);
   }
 
   /** 小さな絵を描いて 2D のキャンバスに写す（衛星の並びの惑星など）。円盤の外は透明にしない */
@@ -471,26 +437,11 @@ export class PlanetRenderer {
     const gl = this.gl,
       w = out.width,
       h = out.height;
-    if (!this.iconFb || this.iconFb.w !== w || this.iconFb.h !== h) {
-      if (this.iconFb) {
-        gl.deleteFramebuffer(this.iconFb.fb);
-        gl.deleteTexture(this.iconFb.tex);
-      }
-      const tex = gl.createTexture() as WebGLTexture;
-      gl.bindTexture(gl.TEXTURE_2D, tex);
-      gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, w, h);
-      const fb = gl.createFramebuffer() as WebGLFramebuffer;
-      gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
-      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
-      this.iconFb = { fb, tex, w, h };
-    }
-    gl.bindFramebuffer(gl.FRAMEBUFFER, this.iconFb.fb);
+    this.iconFb = bindIconTarget(gl, this.iconFb, w, h);
     gl.clearColor(0, 0, 0, 1);
     gl.clear(gl.COLOR_BUFFER_BIT);
     this.draw(m, { x: 0, y: 0, w, h, cx: w / 2, cy: h / 2, rad });
-    const px = new Uint8Array(w * h * 4);
-    gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    const px = readIconPixels(gl, w, h);
     const img = new ImageData(w, h);
     for (let y = 0; y < h; y++) img.data.set(px.subarray((h - 1 - y) * w * 4, (h - y) * w * 4), y * w * 4);
     out.getContext('2d')?.putImageData(img, 0, 0);

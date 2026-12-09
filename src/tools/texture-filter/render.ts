@@ -1,4 +1,5 @@
 /** 映像の描画（WebGL2）。道路を画面いっぱいに描き、その上に木を遠い順に重ねる */
+import { getGL2 } from '@lib/gfx/gl';
 import { programReady, startProgram } from '@lib/gfx/gl-program';
 import { CAM, LANE_X, ROAD_L, ROAD_W, treesAhead } from './drive';
 import type { Filter } from './filter';
@@ -39,8 +40,7 @@ export class DriveView {
   readonly ready: Promise<void>;
 
   constructor(readonly canvas: HTMLCanvasElement) {
-    const gl = canvas.getContext('webgl2', { antialias: false, alpha: false });
-    if (!gl) throw new Error('webgl2');
+    const gl = getGL2(canvas, { antialias: false, alpha: false });
     this.gl = gl;
     const pg = startProgram(gl, VERT, GROUND, 'a'),
       pt = startProgram(gl, TREE_VERT, TREE_FRAG, 'a');

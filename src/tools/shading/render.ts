@@ -3,6 +3,7 @@
  * 計算は入力が変わったときだけで、毎フレームは描かない
  */
 import type { Vec3 } from '@lib/gfx/brdf';
+import { buildProgram, getGL2 } from '@lib/gfx/gl';
 import { type Camera, STRIDE } from './mesh';
 import { LUT_N, type LutSet } from './models';
 import { FRAG, VERT } from './shader';
@@ -53,10 +54,9 @@ export class ShadeRenderer {
   private readonly u: Record<string, WebGLUniformLocation | null> = {};
 
   constructor(private readonly canvas: HTMLCanvasElement) {
-    const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, depth: true, preserveDrawingBuffer: true });
-    if (!gl) throw new Error('WebGL2');
+    const gl = getGL2(canvas, { antialias: true, alpha: false, depth: true, preserveDrawingBuffer: true });
     this.gl = gl;
-    this.prog = this.build(VERT, FRAG);
+    this.prog = buildProgram(gl, VERT, FRAG);
     gl.useProgram(this.prog);
     for (const n of [
       'uModel',
@@ -93,25 +93,6 @@ export class ShadeRenderer {
     gl.uniform1i(this.u.uLut, 0);
     gl.enable(gl.DEPTH_TEST);
     gl.enable(gl.SCISSOR_TEST);
-  }
-
-  private build(vs: string, fs: string): WebGLProgram {
-    const { gl } = this,
-      p = gl.createProgram();
-    for (const [type, src] of [
-      [gl.VERTEX_SHADER, vs],
-      [gl.FRAGMENT_SHADER, fs],
-    ] as const) {
-      const s = gl.createShader(type);
-      if (!s) throw new Error('shader');
-      gl.shaderSource(s, src);
-      gl.compileShader(s);
-      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) ?? 'shader');
-      gl.attachShader(p, s);
-    }
-    gl.linkProgram(p);
-    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) ?? 'link');
-    return p;
   }
 
   setLuts(l: LutSet): void {
