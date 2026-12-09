@@ -4,6 +4,7 @@
  * 出口に速いリミッタを置き、近い雷の「バリッ」の山だけを抑える
  */
 
+import { makeContext } from '@lib/audio/context';
 import { OneShot } from '@lib/audio/one-shot';
 
 /** 鳴らし直すときに前の音を消す時間 [s] */
@@ -15,14 +16,21 @@ export class ThunderAudio {
   private ctx: AudioContext | null = null;
   private out: GainNode | null = null;
   private readonly shot = new OneShot(FADE);
+  /** AudioContext を作れなかった（音は無く、時計だけ進める） */
+  private silent = false;
 
   get fs(): number {
     return this.ctx?.sampleRate ?? 48000;
   }
 
-  private context(): AudioContext {
+  /** AudioContext の無い環境では null（音は鳴らさず、光と図だけ進める） */
+  private context(): AudioContext | null {
     if (!this.ctx) {
-      const c = new AudioContext();
+      const c = makeContext();
+      if (!c) {
+        this.silent = true;
+        return null;
+      }
       this.ctx = c;
       this.out = c.createGain();
       const lim = c.createDynamicsCompressor();
@@ -39,7 +47,8 @@ export class ThunderAudio {
 
   /** 先に AudioContext を作る（標本化周波数を知るため。押した操作の中で呼ぶ） */
   open(): number {
-    return this.context().sampleRate;
+    this.context();
+    return this.fs;
   }
 
   /**
@@ -48,7 +57,8 @@ export class ThunderAudio {
    */
   play(yl: Float32Array, yr: Float32Array, fs: number, wait: number, gain: number): number {
     const c = this.context(),
-      flash = c.currentTime + LEAD;
+      flash = this.now() + LEAD;
+    if (!c) return flash;
     if (wait >= 0) this.shot.play(c, [yl, yr], fs, this.out as GainNode, gain, flash + wait);
     else this.shot.play(c, [yl, yr], fs, this.out as GainNode, gain, flash, -wait);
     return flash;
@@ -65,7 +75,8 @@ export class ThunderAudio {
 
   /** 今の時刻（AudioContext の目盛り [s]） */
   now(): number {
-    return this.ctx?.currentTime ?? 0;
+    if (this.ctx) return this.ctx.currentTime;
+    return this.silent ? performance.now() / 1000 : 0;
   }
 
   /** 画面が隠れたら止める（スリープの後に時計が先走らないように） */

@@ -4,6 +4,7 @@
  * 大きさは応答のエネルギーで割ってそろえる（部屋や位置を変えても全体の大きさが大きく変わらないように）
  */
 
+import { makeContext } from '@lib/audio/context';
 import { OneShot } from '@lib/audio/one-shot';
 
 /** 鳴らし直すときに前の音を消す時間 [s] */
@@ -33,9 +34,11 @@ export class RoomAudio {
     return this.ctx?.sampleRate ?? 48000;
   }
 
-  private context(): AudioContext {
+  /** AudioContext の無い環境では null（鳴らさない） */
+  private context(): AudioContext | null {
     if (!this.ctx) {
-      const c = new AudioContext();
+      const c = makeContext();
+      if (!c) return null;
       this.ctx = c;
       this.out = c.createGain();
       this.out.connect(c.destination);
@@ -49,7 +52,8 @@ export class RoomAudio {
 
   /** 先に AudioContext を作る（標本化周波数を知るため。押した操作の中で呼ぶ） */
   open(): number {
-    return this.context().sampleRate;
+    this.context();
+    return this.fs;
   }
 
   /**
@@ -57,8 +61,9 @@ export class RoomAudio {
    * 標本化周波数は AudioContext と同じであること
    */
   setIR(ch: readonly Float32Array[]): void {
-    const c = this.context(),
-      n = ch[0].length,
+    const c = this.context();
+    if (!c) return;
+    const n = ch[0].length,
       b = c.createBuffer(ch.length, n, c.sampleRate);
     let e = 0;
     ch.forEach((x, k) => {
@@ -83,8 +88,9 @@ export class RoomAudio {
    * vol [dB] は音量。戻り値は鳴り始めの時刻（AudioContext の目盛り [s]）
    */
   play(x: Float32Array, mode: Listen, vol: number): number {
-    const c = this.context(),
-      t = c.currentTime + LEAD,
+    const c = this.context();
+    if (!c) return 0;
+    const t = c.currentTime + LEAD,
       dest = mode === 'dry' || !this.conv ? (this.out as GainNode) : this.conv;
     this.shot.play(c, [x], c.sampleRate, dest, 10 ** (vol / 20) * (mode === 'dry' ? GAIN : this.norm), t);
     this.t0 = t;
@@ -109,8 +115,9 @@ export class RoomAudio {
 
   /** 手持ちの音のファイルを、AudioContext の標本化周波数のモノラルにする */
   async decode(file: ArrayBuffer): Promise<Float32Array> {
-    const c = this.context(),
-      b = await c.decodeAudioData(file),
+    const c = this.context();
+    if (!c) throw new Error('AudioContext がありません');
+    const b = await c.decodeAudioData(file),
       n = b.length,
       y = new Float32Array(n);
     for (let k = 0; k < b.numberOfChannels; k++) {
