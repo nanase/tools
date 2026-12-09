@@ -1,5 +1,6 @@
 /**
- * red-black-tree の計算の固定。model（5 種類の木の追加・検索・削除の記録、キーと操作の生成、木の形の検査、平均）。
+ * red-black-tree の計算の固定。model（5 種類の木の追加・検索・削除の記録、操作の生成、木の形の検査、平均）と、
+ * B木と共通の lib/algo/tree-keys.ts（キーの生成）。
  * コマの全部は JSON のハッシュで固定し、数と代表のコマも読める形で残す。fig・params（描画と設定）は対象外
  */
 import { makeKeys, vmOf } from '../../../src/lib/algo/tree-keys';
