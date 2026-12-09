@@ -15,6 +15,11 @@ export const f3 = (v: number): string => String(Math.round(v * 1000) / 1000);
 
 export type Vec3 = readonly [number, number, number];
 
+/** 点の列を閉じた折れ線の d にする */
+export const dd = (ps: readonly Pt[]): string => `M${ps.map((p) => `${f1(p[0])} ${f1(p[1])}`).join('L')}Z`;
+/** 点の列を閉じた折れ線の path にする */
+export const pa = (cls: string, ps: readonly Pt[]): string => `<path class="${cls}" d="${dd(ps)}"/>`;
+
 /** 原点の位置を決めた投影の補助一式 */
 export function iso(ox: number, oy: number) {
   return isoAt(ox, oy, S);
@@ -30,8 +35,6 @@ export function isoAt(ox: number, oy: number, s: number) {
   const pt = (X: number, Y: number, Z = 0): Pt => [ox - (X - Y) * cx, oy + (X + Y) * cy - Z * s];
   /** 向き（m）を画面の上の向き（px）へ */
   const vec = (X: number, Y: number, Z = 0): Pt => [-(X - Y) * cx, (X + Y) * cy - Z * s];
-  const dd = (ps: readonly Pt[]): string => `M${ps.map((p) => `${f1(p[0])} ${f1(p[1])}`).join('L')}Z`;
-  const pa = (cls: string, ps: readonly Pt[]): string => `<path class="${cls}" d="${dd(ps)}"/>`;
   /** 水平な面 */
   const top = (cls: string, x0: number, y0: number, x1: number, y1: number, z = 0): string =>
     pa(cls, [pt(x0, y0, z), pt(x1, y0, z), pt(x1, y1, z), pt(x0, y1, z)]);
@@ -75,6 +78,9 @@ export function isoAt(ox: number, oy: number, s: number) {
   };
   return { s, cx, cy, pt, vec, dd, pa, top, qY, qX, box, mX, mY, mW, cyl };
 }
+
+/** 投影の補助一式（iso・isoAt の戻り値） */
+export type Iso = ReturnType<typeof isoAt>;
 
 export const seg = (cls: string, a: Pt, b: Pt): string =>
   `<line class="${cls}" x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}"/>`;

@@ -4,8 +4,9 @@
  * 投影は押しボタン式信号機と同じアイソメトリック 30° を、本体の上の縁が奥を向くように 45° 回した向き。
  * 単位は mm で、u は右、v は手前（下）、z は上
  */
-import { f1, f3, type Pt, palette } from './iso';
+import { dd, f1, f3, type Pt, pa, palette } from './iso';
 import { type Kit, q, qa, type Scene } from './kit';
+import { hull } from './parts';
 
 const P = '.sc-sw';
 /** 1 mm の大きさ [px] */
@@ -18,24 +19,6 @@ const CXp = 240,
 /** 本体の厚み [mm] */
 const H = 11;
 const pt = (u: number, v: number, z = H): Pt => [CXp + u * KU, CYp + v * KV - (z - H) * K];
-const dd = (ps: readonly Pt[]): string => `M${ps.map((p) => `${f1(p[0])} ${f1(p[1])}`).join('L')}Z`;
-const pa = (cls: string, ps: readonly Pt[]): string => `<path class="${cls}" d="${dd(ps)}"/>`;
-/* 点の集まりを囲む凸包（側面とボタンの胴を輪郭から描く） */
-function hull(ps: readonly Pt[]): Pt[] {
-  const p = ps.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-  const cr = (o: Pt, a: Pt, b: Pt): number => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
-  const lo: Pt[] = [],
-    up: Pt[] = [];
-  for (const c of p) {
-    while (lo.length > 1 && cr(lo[lo.length - 2], lo[lo.length - 1], c) <= 0) lo.pop();
-    lo.push(c);
-  }
-  for (const c of p.reverse()) {
-    while (up.length > 1 && cr(up[up.length - 2], up[up.length - 1], c) <= 0) up.pop();
-    up.push(c);
-  }
-  return lo.slice(0, -1).concat(up.slice(0, -1));
-}
 /* 上の面（高さ z）に描く行列。中の単位は 0.1 mm */
 function mTop(z: number): string {
   const [e, f] = pt(0, 0, z);

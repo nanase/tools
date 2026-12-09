@@ -4,27 +4,12 @@
  */
 import { f1, f3, isoAt, type Pt, palette, seg } from './iso';
 import { type Kit, q, qa, type Scene } from './kit';
+import { hull, magCss, magnifier } from './parts';
 
 const P = '.sc-fan';
 const ID = 'fan-';
 const S = 250;
 const { cx: CX, cy: CY, pt, dd, pa, top, qY, qX, mX, cyl } = isoAt(196, 262, S);
-/* 点の集まりを囲む凸包（モーターの胴を 2 つの輪から描く） */
-function hull(ps: readonly Pt[]): Pt[] {
-  const p = ps.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-  const cr = (o: Pt, a: Pt, b: Pt): number => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
-  const lo: Pt[] = [],
-    up: Pt[] = [];
-  for (const c of p) {
-    while (lo.length > 1 && cr(lo[lo.length - 2], lo[lo.length - 1], c) <= 0) lo.pop();
-    lo.push(c);
-  }
-  for (const c of p.reverse()) {
-    while (up.length > 1 && cr(up[up.length - 2], up[up.length - 1], c) <= 0) up.pop();
-    up.push(c);
-  }
-  return lo.slice(0, -1).concat(up.slice(0, -1));
-}
 
 /* 扇風機の向き: 前は +X から 62° だけ +Y へ回した向き（見る人のやや右手前を向く） */
 const PHI = (62 * Math.PI) / 180;
@@ -89,7 +74,7 @@ ${P} .sock{fill:var(--sock);stroke:var(--bb-y);stroke-width:.8;vector-effect:non
 ${P} .pnl{fill:var(--pnl)}${P} .ptx{fill:var(--ptx);font:700 16px/1 system-ui,sans-serif;text-anchor:middle}
 ${P} .lp{fill:var(--lamp0)}${P} .lp.on{fill:var(--lamp)}${P} .lh{fill:var(--halo);display:none}${P} .lh.on{display:inline}
 ${P} .bt{fill:var(--btn)}${P} .bte{fill:var(--btne)}${P} .dn .bt{fill:var(--btnd)}${P} .btx{fill:var(--btx);font:700 18px/1 system-ui,sans-serif;text-anchor:middle}
-${P} .mgbg{fill:var(--fl-t)}${P} .mgr{fill:none;stroke:var(--ink-2);stroke-width:1.6}${P} .ld{stroke:var(--ink-2);stroke-width:1.2}
+${magCss(P, 'fl-t')}
 ${P} .hit:focus-visible{outline:none}${P} .hit:focus-visible>*{stroke:none}${P} .hit:focus-visible .bt{stroke:var(--focus,#2a64b0);stroke-width:2.2;vector-effect:non-scaling-stroke}`;
 
 /* 部屋の隅（奥の 2 枚の壁と床） */
@@ -206,15 +191,10 @@ function head(): string {
 const PC = L(0, (PN.b0 + PN.b1) / 2, (PN.zb + PN.zf) / 2);
 const MG = { cx: 402, cy: 214, r: 68, k: 3.4 };
 function mag(): string {
-  const { cx, cy, r, k } = MG;
-  const dx = PC[0] - cx,
-    dy = PC[1] - cy,
-    Ln = Math.hypot(dx, dy);
-  const a: Pt = [cx + (dx / Ln) * r, cy + (dy / Ln) * r],
-    b: Pt = [PC[0] - (dx / Ln) * 27, PC[1] - (dy / Ln) * 27];
+  const m = magnifier(MG, `${ID}mag`, PC, 27);
   const inner = cyl('bo', 0, 0, 0.17, 0, 0.045) + cyl('pl', 0, 0, 0.019, 0.045, 0.42) + panel(true);
-  return `<clipPath id="${ID}mag"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath>${seg('ld', a, b)}<ellipse class="mgr" cx="${f1(PC[0])}" cy="${f1(PC[1])}" rx="27" ry="18"/>
-<circle class="mgbg" cx="${cx}" cy="${cy}" r="${r}"/><g clip-path="url(#${ID}mag)"><g transform="translate(${cx} ${cy}) scale(${k}) translate(${f1(-PC[0])} ${f1(-PC[1])})">${inner}</g></g><circle class="mgr" cx="${cx}" cy="${cy}" r="${r}"/>`;
+  return `${m.clip}${m.lead}<ellipse class="mgr" cx="${f1(PC[0])}" cy="${f1(PC[1])}" rx="27" ry="18"/>
+${m.bg}${m.cut(m.zoom(inner))}${m.ring}`;
 }
 
 const svg = (): string => `${room()}${head()}<g aria-hidden="true">${panel(false)}</g>${mag()}`;

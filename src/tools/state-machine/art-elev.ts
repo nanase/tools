@@ -5,6 +5,7 @@
 import { clamp } from '@lib/num/clamp';
 import { f1, f3, isoAt, type Pt, palette, seg } from './iso';
 import { type Kit, q, qa, type Scene } from './kit';
+import { magCss, magnifier } from './parts';
 
 const P = '.sc-elev',
   ID = 'elev-';
@@ -65,7 +66,7 @@ ${P} .rail{stroke:var(--rail);stroke-width:2.4}${P} .jt{stroke:var(--f1-y);strok
 ${P} .led{fill:var(--led0)}${P} .led.on{fill:var(--led)}${P} .ledt{fill:var(--led);font-weight:700;font-family:var(--sans)}
 ${P} .fbr{fill:var(--btnr)}${P} .fbb{fill:var(--btn)}${P} .fbb.on{fill:var(--btnp)}${P} .fbt{fill:#15191c;font-weight:700;font-family:var(--sans)}${P} .wt{fill:#fff;font-weight:700;font-family:var(--sans)}
 ${P} .pl{stroke:var(--pn);stroke-width:3;stroke-linecap:round}${P} .pa{stroke:var(--s1);stroke-width:2.4;stroke-linecap:round}${P} .pt{fill:var(--s1)}${P} .ps{fill:var(--sk)}${P} .ph{fill:var(--hr)}
-${P} .mgbg{fill:var(--ct-y)}${P} .mgr{fill:none;stroke:var(--ink-2);stroke-width:1.6}${P} .ld{stroke:var(--ink-2);stroke-width:1.2}
+${magCss(P, 'ct-y')}
 ${P} .hit{cursor:pointer}${P} .hit:focus{outline:none}${P} .hit:focus-visible>*{stroke:none}${P} .hit:focus-visible .fbr{stroke:var(--ink);stroke-width:.03}${P} .hit:hover .fbr{fill:var(--ink-3)}`;
 
 /* 寸法 [m]。かごの内側 X 0〜1.4・Y 0〜1.35・高さ 2.3（手前の +X・+Y の壁と天井を切った）。戸は −Y の壁（左上の奥） */
@@ -153,7 +154,7 @@ function car(): string {
 /* 拡大の丸: 操作盤（正面から見た盤を 1 m = 100 px で描く） */
 const MG = { cx: 76, cy: 228, r: 58 };
 function mag(): string {
-  const { cx, cy, r } = MG;
+  const { cx, cy } = MG;
   const k = 100,
     c6 = Math.cos(Math.PI / 6);
   const M = (u: number, v: number): Pt => [cx + (u - 0.3) * c6 * k, cy + (v - 0.48) * k - (u - 0.3) * 0.5 * k];
@@ -163,14 +164,9 @@ function mag(): string {
     const [e, f] = M(u, v);
     return `matrix(${f3(c6 * k)} ${f3(-0.5 * k)} 0 ${k} ${f1(e)} ${f1(f)})`;
   };
-  let s = `<clipPath id="${ID}mag"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath>`;
   const pc = pt((PANEL.x0 + PANEL.x1) / 2, 0.01, (PANEL.z0 + PANEL.z1) / 2);
-  const dx = pc[0] - cx,
-    dy = pc[1] - cy,
-    L = Math.hypot(dx, dy);
-  s += `${seg('ld', [cx + (dx / L) * r, cy + (dy / L) * r], [pc[0] - (dx / L) * 14, pc[1] - (dy / L) * 14])}<circle class="mgr" cx="${f1(pc[0])}" cy="${f1(pc[1])}" r="14"/>`;
-  s += `<circle class="mgbg" cx="${cx}" cy="${cy}" r="${r}"/><g clip-path="url(#${ID}mag)">`;
-  s += `<path class="ct fy" d="${face(-0.6, -0.5, 1.2, 1.6)}"/>`;
+  const m = magnifier(MG, `${ID}mag`, pc, 14);
+  let s = `<path class="ct fy" d="${face(-0.6, -0.5, 1.2, 1.6)}"/>`;
   s += `<path class="st fy" d="${face(0, 0, 0.6, 1.1)}"/>`;
   s += `<path class="ind" d="${face(0.1, 0.07, 0.5, 0.27)}"/>`;
   s += `<g transform="${mat(0.1, 0.07)}"><text class="ledt" data-ind x="0.13" y="0.165" text-anchor="middle" font-size="0.16">1</text><path class="led" data-ar="u" d="M0.25 0.09L0.3 0.04L0.35 0.09Z"/><path class="led" data-ar="d" d="M0.25 0.11L0.3 0.16L0.35 0.11Z"/></g>`;
@@ -180,8 +176,7 @@ function mag(): string {
   s += btn('b1', '1', 0.3, 0.68);
   s += `<g transform="${mat(0.17, 0.9)}"><circle class="btnr" r="0.06"/><text class="wt" y="0.024" text-anchor="middle" font-size="0.065">開</text></g>`;
   s += `<g transform="${mat(0.43, 0.9)}"><circle class="btnr" r="0.06"/><text class="wt" y="0.024" text-anchor="middle" font-size="0.065">閉</text></g>`;
-  s += `</g><circle class="mgr" cx="${cx}" cy="${cy}" r="${r}"/>`;
-  return s;
+  return `${m.clip}${m.lead}<circle class="mgr" cx="${f1(pc[0])}" cy="${f1(pc[1])}" r="14"/>${m.bg}${m.cut(s)}${m.ring}`;
 }
 
 const svg = (): string =>

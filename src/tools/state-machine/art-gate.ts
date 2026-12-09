@@ -4,6 +4,7 @@
  */
 import { f1, f3, isoAt, type Pt, palette, seg } from './iso';
 import { type Kit, q, qa, type Scene } from './kit';
+import { type DepthItem, depthCmp, magCss, magnifier, walker, walkerCss } from './parts';
 
 const P = '.sc-gate';
 const S = 40;
@@ -58,10 +59,8 @@ ${P} .sm{display:none}${P} [data-st="g0"] .sm0,${P} [data-st="g1"] .sm1,${P} [da
 ${P} .smk{fill:none;stroke:var(--wtx);stroke-width:.03;stroke-linecap:round;stroke-linejoin:round}${P} .smf{fill:var(--wtx)}
 ${P} .ind{fill:var(--ind)}${P} .iog{fill:none;stroke:var(--lg);stroke-width:.045;stroke-linecap:round;stroke-linejoin:round}${P} .ior{fill:none;stroke:var(--lr);stroke-width:.045;stroke-linecap:round}
 ${P} .tms{fill:var(--tms)}${P} .map{fill:var(--map)}${P} .ml1,${P} .ml2,${P} .ml3{fill:none;stroke-width:.05;stroke-linejoin:round}${P} .ml1{stroke:var(--m1)}${P} .ml2{stroke:var(--m2)}${P} .ml3{stroke:var(--m3)}${P} .tmk{fill:var(--tmk)}
-${P} .pl{stroke:var(--pn);stroke-width:3;stroke-linecap:round}${P} .pa{stroke-width:2.4;stroke-linecap:round}${P} .ps{fill:var(--sk)}${P} .ph,${P} .phb{fill:var(--hr)}${P} .cd{fill:var(--cd)}
-${P} .pp .phb{display:none}${P} .pp.bk .phb{display:inline}${P} .pp.bk .ph{display:none}
-${[0, 1, 2, 3].map((i) => `${P} .pp.c${i} .pt{fill:var(--s${i})}${P} .pp.c${i} .pa{stroke:var(--s${i})}`).join('')}
-${P} .mgbg{fill:var(--fl)}${P} .mgr{fill:none;stroke:var(--ink-2);stroke-width:1.6}${P} .ld{stroke:var(--ink-2);stroke-width:1.2}${P} .ldd{fill:var(--ink-2)}
+${walkerCss(P, `${P} .cd{fill:var(--cd)}`)}
+${magCss(P, 'fl')}${P} .ldd{fill:var(--ink-2)}
 ${P} .hz{fill:transparent}${P} .hit:focus-visible{outline:none}${P} .hit:focus-visible>*{stroke:none}${P} .hit:focus-visible .hz{stroke:var(--ink);stroke-width:1.6;stroke-dasharray:4 3}${P} .hit:focus-visible .mgr{stroke:var(--ink);stroke-width:2.6}`;
 
 /* 寸法 [m]: 筐体は X 0〜L、幅 W、高さ 1。通路の幅は 0.58 m、いちばん手前は車いすも通れる 0.9 m */
@@ -180,23 +179,17 @@ function ground(): string {
 
 /* 人（足もとを 0,0。身長は約 1.7 m）。絵は 1 m = 22 px で描き、S / 22 倍する */
 const SC_P = S / 22;
-const figure = (i: number): string =>
-  `<g class="pp c${i % 4}" data-p="${i}" display="none"><line class="pl" data-k="l1"/><line class="pl" data-k="l2"/><line class="pa" data-k="a2"/><path class="pt" d="M-4 -28.6Q-4 -30.2 -2.4 -30.2H2.4Q4 -30.2 4 -28.6V-15H-4Z"/><line class="pa" data-k="a1"/><rect class="cd" data-k="cd" width="3.6" height="2.6" rx=".4"/><circle class="ps" cy="-33.6" r="3.7"/><path class="ph" d="M-3.9 -33.4A3.9 3.9 0 0 1 3.9 -33.4Q0 -35.4 -3.9 -33.4Z"/><circle class="phb" cy="-33.8" r="3.8"/></g>`;
+const figure = (i: number): string => walker(i, '<rect class="cd" data-k="cd" width="3.6" height="2.6" rx=".4"/>');
 const NP = 6;
 
 /* 拡大の丸（読み取り部と案内表示） */
 const MG = { cx: 416, cy: 238, r: 50, k: 3.4 };
 const MC = pt(L - 0.55, (CAB[AP + 1].y0 + CAB[AP + 1].y1) / 2, 1.05);
 function mag(): string {
-  const { cx, cy, r, k } = MG;
-  const dx = MC[0] - cx,
-    dy = MC[1] - cy,
-    Ld = Math.hypot(dx, dy);
-  const a: Pt = [cx + (dx / Ld) * r, cy + (dy / Ld) * r],
-    b: Pt = [MC[0] - (dx / Ld) * 9, MC[1] - (dy / Ld) * 9];
+  const m = magnifier(MG, 'gate-mag', MC, 9);
   const inner = top('fl', -2, 0, 5, 6) + cabinet(AP + 1);
-  return `<clipPath id="gate-mag"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath>${seg('ld', a, b)}<circle class="ldd" cx="${f1(b[0])}" cy="${f1(b[1])}" r="2"/>
-<g class="hit" data-ev="touch" role="button" tabindex="0" aria-label="タッチ"><circle class="mgbg" cx="${cx}" cy="${cy}" r="${r}"/><g clip-path="url(#gate-mag)"><g transform="translate(${cx} ${cy}) scale(${k}) translate(${f1(-MC[0])} ${f1(-MC[1])})">${inner}</g></g><circle class="mgr" cx="${cx}" cy="${cy}" r="${r}"/></g>`;
+  return `${m.clip}${m.lead}<circle class="ldd" cx="${f1(m.b[0])}" cy="${f1(m.b[1])}" r="2"/>
+<g class="hit" data-ev="touch" role="button" tabindex="0" aria-label="タッチ">${m.bg}${m.cut(m.zoom(inner))}${m.ring}</g>`;
 }
 /* 押せる所: 通路（通る）、通路の手前の床（戻る）、読み取り部（タッチ） */
 function hits(): string {
@@ -309,22 +302,6 @@ const st = (k: Kit): GateState => {
   return k.an.gate as GateState;
 };
 const front = (W: GateState): Ped | undefined => W.P.find((p) => p.m !== 'go');
-interface Item {
-  el: SVGGElement;
-  k: string;
-  x0: number;
-  x1: number;
-  y0: number;
-  y1: number;
-}
-/* 奥行きの比べ方（重ならない向きでは位置、重なる向きでは中心の和） */
-function cmp(a: Item, b: Item): number {
-  const ox = a.x0 < b.x1 && b.x0 < a.x1,
-    oy = a.y0 < b.y1 && b.y0 < a.y1;
-  if (oy && !ox) return a.x0 - b.x0;
-  if (ox && !oy) return a.y0 - b.y0;
-  return a.x0 + a.x1 + a.y0 + a.y1 - (b.x0 + b.x1 + b.y0 + b.y1);
-}
 
 function frame(svg: SVGSVGElement, s: string, _now: number, k: Kit): void {
   const W = st(k);
@@ -382,7 +359,7 @@ function frame(svg: SVGSVGElement, s: string, _now: number, k: Kit): void {
   W.P = W.P.filter((p) => !p.gone);
   if (W.P.filter((p) => p.m !== 'go').length < 3) spawn(W, XS);
   /* 描く */
-  const items: Item[] = [];
+  const items: DepthItem[] = [];
   const used = new Set<number>();
   const fr = front(W);
   for (const p of W.P) {
@@ -447,7 +424,7 @@ function frame(svg: SVGSVGElement, s: string, _now: number, k: Kit): void {
   const mid = (PY0 + PY1) / 2;
   items.push({ el: R.flg[0], k: 'f0', x0: FX - FT, x1: FX + FT, y0: PY0, y1: mid });
   items.push({ el: R.flg[1], k: 'f1', x0: FX - FT, x1: FX + FT, y0: mid, y1: PY1 });
-  items.sort(cmp);
+  items.sort(depthCmp);
   const key = items.map((it) => it.k).join(',');
   if (key !== R.order) {
     R.order = key;

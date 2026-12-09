@@ -1,0 +1,122 @@
+xwalk svg 29106 bddd3cc01be2fb5b
+xwalk css 6789 6dde773f0dee5b5a
+rail svg 109269 aebb5c3a372708ec
+rail css 5833 a4dc0caeee6a153c
+gate svg 21681 239bb30cd524dfcd
+gate css 4929 772a18f42018e628
+door svg 6901 82b745e618e8ef3d
+door css 3244 8d9475f7ca3c90aa
+park svg 17606 af8151382147907a
+park css 5599 8ca04f9a9c6862df
+elev svg 8368 0cf91bd90a7a04e8
+elev css 4409 9e60104d055b9704
+vend svg 17050 08083620ff048671
+vend css 4882 753ff495f486d561
+wash svg 11400 c311c34ad5f964d6
+wash css 4136 6c85162b2824a6c8
+oven svg 5687 c3323aa0beced933
+oven css 4414 74ac8a6bb809b521
+fan svg 17853 a6c454c67dea93b4
+fan css 3683 b5776f1b96eac828
+turn svg 15937 e693bfc494a385c6
+turn css 5657 7327a0c85215d4c3
+sw svg 12171 4ffd4ad184463f9d
+sw css 2450 9db4618bf5c2c057
+cam svg 15997 eb360c878e3c2c70
+cam css 3776 6ec2b57c0b103b4a
+
+<defs>
+<pattern id="oven-mesh" width="0.009" height="0.009" patternUnits="userSpaceOnUse">
+<circle class="meshd" cx="0.0045" cy="0.0045" r="0.0029"/>
+</pattern>
+<clipPath id="oven-cw">
+<path data-k="clip"/>
+</clipPath>
+</defs>
+<rect class="wl fx" width="480" height="300"/>
+<g transform="matrix(269.638 55.579 0 271.892 -308.9 -330.6)">
+<path class="grout" d="M0 0.05H5M0 0.15H5M0 0.25H5M0 0.35H5M0 0.45H5M0 0.55H5M0 0.65H5M0 0.75H5M0 0.85H5M0 0.95H5M0 1.05H5M0 1.15H5M0 1.25H5M0 1.35H5M0 1.45H5M0 1.55H5M0 1.65H5M0 1.75H5M0 1.85H5M0 1.95H5M0 2.05H5M0 2.15H5M0 2.25H5M0 2.35H5M0 2.45H5M0 2.55H5M0 2.65H5M0 2.75H5M0 2.85H5M0 2.95H5M0.05 0V3M0.15 0V3M0.25 0V3M0.35 0V3M0.45 0V3M0.55 0V3M0.65 0V3M0.75 0V3M0.85 0V3M0.95 0V3M1.05 0V3M1.15 0V3M1.25 0V3M1.35 0V3M1.45 0V3M1.55 0V3M1.65 0V3M1.75 0V3M1.85 0V3M1.95 0V3M2.05 0V3M2.15 0V3M2.25 0V3M2.35 0V3M2.45 0V3M2.55 0V3M2.65 0V3M2.75 0V3M2.85 0V3M2.95 0V3M3.05 0V3M3.15 0V3M3.25 0V3M3.35 0V3M3.45 0V3M3.55 0V3M3.65 0V3M3.75 0V3M3.85 0V3M3.95 0V3M4.05 0V3M4.15 0V3M4.25 0V3M4.35 0V3M4.45 0V3M4.55 0V3M4.65 0V3M4.75 0V3M4.85 0V3M4.95 0V3"/>
+</g>
+<path class="pst fy" d="M213.3 462.4L209.9 465.4L209.9 -56.6L213.3 -59.6Z"/>
+<path class="pst fx" d="M202.9 463.9L209.9 465.4L209.9 -56.6L202.9 -58.1Z"/>
+<path class="pst ft" d="M206.3 -61L202.9 -58.1L209.9 -56.6L213.3 -59.6Z"/>
+<path class="pst fy" d="M392.3 499.3L388.9 502.3L388.9 -19.7L392.3 -22.7Z"/>
+<path class="pst fx" d="M381.9 500.9L388.9 502.3L388.9 -19.7L381.9 -21.2Z"/>
+<path class="pst ft" d="M385.3 -24.1L381.9 -21.2L388.9 -19.7L392.3 -22.7Z"/>
+<path class="rk fy" d="M392.3 17L317.4 82L317.4 74.9L392.3 9.9Z"/>
+<path class="rk fx" d="M131.3 43.6L317.4 82L317.4 74.9L131.3 36.5Z"/>
+<path class="rk ft" d="M206.3 -28.4L131.3 36.5L317.4 74.9L392.3 9.9Z"/>
+<path class="rk fy" d="M392.3 180.1L317.4 245.1L317.4 238L392.3 173.1Z"/>
+<path class="rk fx" d="M131.3 206.7L317.4 245.1L317.4 238L131.3 199.7Z"/>
+<path class="rk ft" d="M206.3 134.7L131.3 199.7L317.4 238L392.3 173.1Z"/>
+<path class="dk fy" d="M187.4 188.7L182.1 193.2L182.1 190L187.4 185.4Z"/>
+<path class="dk fx" d="M171.4 191L182.1 193.2L182.1 190L171.4 187.7Z"/>
+<path class="dk ft" d="M176.6 183.2L171.4 187.7L182.1 190L187.4 185.4Z"/>
+<path class="dk fy" d="M298 211.4L292.7 216L292.7 212.7L298 208.2Z"/>
+<path class="dk fx" d="M281.9 213.8L292.7 216L292.7 212.7L281.9 210.5Z"/>
+<path class="dk ft" d="M287.2 206L281.9 210.5L292.7 212.7L298 208.2Z"/>
+<path class="mw fy" d="M344.1 174L295.5 216.1L295.5 143.3L344.1 101.1Z"/>
+<path class="mw fx" d="M163.3 188.9L295.5 216.1L295.5 143.3L163.3 116Z"/>
+<path class="mw ft" d="M212 73.9L163.3 116L295.5 143.3L344.1 101.1Z"/>
+<g transform="matrix(131.511 -113.954 0 271.892 304.7 146.2)">
+<path class="vent" d="M0.03 0.0V0.06M0.052 0.0V0.06M0.074 0.0V0.06M0.096 0.0V0.06M0.118 0.0V0.06M0.14 0.0V0.06"/>
+</g>
+<g transform="matrix(269.638 55.579 0 271.892 163.3 116)">
+<rect class="dk fx" x="0.022" y="0.025" width="0.313" height="0.225"/>
+<rect class="lcd" x="0.378" y="0.03" width="0.094" height="0.048" rx="0.005"/>
+<text class="dig" data-k="dig" x="0.425" y="0.066">0:04
+</text>
+<circle class="knob2" cx="0.425" cy="0.138" r="0.036"/>
+<circle class="knob" cx="0.425" cy="0.134" r="0.033"/>
+<path class="kn" d="M0.425 0.11V0.124"/>
+<rect class="sbtn" x="0.385" y="0.184" width="0.08" height="0.024" rx="0.005"/>
+<path class="sbi" d="M0.418 0.19L0.432 0.202M0.432 0.19L0.418 0.202"/>
+<g class="hit" data-ev="start" role="button" tabindex="0" aria-label="スタート">
+<rect class="btn2" x="0.383" y="0.216" width="0.084" height="0.036" rx="0.007"/>
+<rect class="btn fo" data-k="btn" x="0.383" y="0.213" width="0.084" height="0.034" rx="0.007"/>
+<path class="bti" d="M0.418 0.221L0.418 0.239L0.433 0.23Z"/>
+</g>
+</g>
+<g clip-path="url(#oven-cw)">
+<g data-k="cav">
+<path class="cvb" d="M214.6 145.9L299 163.3L299 102.1L214.6 84.7Z"/>
+<path class="cvl" d="M214.6 145.9L169.3 185.2L169.3 124.1L214.6 84.7Z"/>
+<path class="cvf" d="M214.6 145.9L169.3 185.2L253.7 202.6L299 163.3Z"/>
+<ellipse class="plr"  cx="228.9" cy="173" rx="32" ry="13.5"/>
+<ellipse class="pl"  cx="228.9" cy="170.9" rx="39" ry="16.5"/>
+<ellipse class="plg"  cx="228.9" cy="170.6" rx="33.5" ry="14.2"/>
+<g data-k="mug">
+<path class="mgt" data-k="mh"/>
+<path class="mg" data-k="mb"/>
+<ellipse class="mgt" data-k="mt"/>
+<ellipse class="milk" data-k="mm"/>
+<path class="mg" data-k="mh2"/>
+</g>
+<g data-k="steam">
+<path class="stm"/>
+<path class="stm"/>
+<path class="stm"/>
+</g>
+</g>
+</g>
+<path class="pst fy" d="M141.7 524.4L138.3 527.4L138.3 5.4L141.7 2.4Z"/>
+<path class="pst fx" d="M131.3 525.9L138.3 527.4L138.3 5.4L131.3 3.9Z"/>
+<path class="pst ft" d="M134.7 0.9L131.3 3.9L138.3 5.4L141.7 2.4Z"/>
+<path class="pst fy" d="M320.8 561.3L317.4 564.3L317.4 42.3L320.8 39.3Z"/>
+<path class="pst fx" d="M310.4 562.8L317.4 564.3L317.4 42.3L310.4 40.8Z"/>
+<path class="pst ft" d="M313.8 37.8L310.4 40.8L317.4 42.3L320.8 39.3Z"/>
+<g data-k="door">
+<path class="mw fy" data-k="dedge"/>
+<g data-k="dout" class="hit" data-ev="open" role="button" tabindex="0" aria-label="扉を開ける">
+<path class="ring dk ft fo" d="M0 0H0.355V0.268H0ZM0.03 0.03V0.24H0.325V0.03Z"/>
+<rect fill="url(#oven-mesh)" data-k="dmesh" x="0.03" y="0.03" width="0.295" height="0.21"/>
+<rect class="dk fy" data-k="dwin" x="0.03" y="0.03" width="0.295" height="0.21" display="none"/>
+<rect class="mw fy" x="0.332" y="0.07" width="0.014" height="0.13" rx="0.005"/>
+</g>
+<g data-k="din" class="hit" data-ev="close" role="button" tabindex="0" aria-label="扉を閉める" display="none">
+<rect class="mw ft" width="0.355" height="0.268"/>
+<rect class="seal" x="0.02" y="0.02" width="0.315" height="0.228" rx="0.008"/>
+<rect class="dk fx" x="0.03" y="0.03" width="0.295" height="0.21"/>
+<rect fill="url(#oven-mesh)" x="0.03" y="0.03" width="0.295" height="0.21"/>
+</g>
+</g>

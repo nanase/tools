@@ -3,12 +3,14 @@
  * 格子は X が左下へ、Y が右下へ、Z が上。車は −Y へ（左上へ）進んで入る。運転席は右（−X の側）なので、
  * 発券機とゲートは車線の −X の側の島に置き、発券口は +X（車の側。こちらから見える）を向ける
  */
-import { f1, isoAt, type Pt, palette, seg, type Vec3 } from './iso';
+import { f1, isoAt, type Pt, palette, type Vec3 } from './iso';
 import { type Kit, q, qa, type Scene } from './kit';
+import { carAlongY, type DepthItem, depthCmp, magCss, magnifier } from './parts';
 
 const P = '.sc-park';
 const S = 22;
-const { cx: CX, cy: CY, pt, top, qY, qX, box, mX, mY, cyl } = isoAt(300, 285, S);
+const ISO = isoAt(300, 285, S);
+const { cx: CX, cy: CY, pt, top, box, mX, mY, cyl } = ISO;
 
 const MAT: Record<string, readonly [string, string]> = {
   sw: ['#dfdbd1 #cfcabe #b7b0a2', '#4a4d50 #404346 #34373a'],
@@ -53,7 +55,7 @@ const CSS = `${palette(P, MAT, ONE)}${Object.keys(ONE)
 ${P} .barw{stroke:var(--yl-t);stroke-width:4.6;stroke-linecap:round}${P} .bark{stroke:var(--bk-t);stroke-width:4.6;stroke-dasharray:11 11}
 ${P} .disp{fill:var(--lcd0)}${P} .disp.on{fill:var(--lcd)}${P} .led{fill:var(--led0)}${P} .led.on{fill:var(--led)}
 ${P} .arm{stroke:var(--sk);stroke-linecap:round}${P} .thd{stroke:var(--tk-t)}${P} .sptx{fill:var(--spt);font:700 0.62px/1 system-ui,sans-serif}
-${P} .mgbg{fill:var(--gr)}${P} .mgr{fill:none;stroke:var(--ink-2);stroke-width:1.6}${P} .ld{stroke:var(--ink-2);stroke-width:1.2}
+${magCss(P, 'gr')}
 ${P} .hit{cursor:pointer}${P} .hit:focus-visible{outline:none}${P} .hit:focus-visible .mgr{stroke:var(--ink);stroke-width:2.6}`;
 
 /* 寸法 [m]: 車線 X −1.3〜1.3（車の中心 X 0）。島 X −2.4〜−1.3。発券機の発券口は Y 0、ゲートの腕は Y −2.75。
@@ -128,23 +130,8 @@ function sign(): string {
 }
 
 /* 車（Y に沿う。fwdPlusY でなければ前は Y の小さい端） */
-function carY(k: number, xc: number, fwdPlusY: boolean): string {
-  const x0 = xc - 0.85,
-    x1 = xc + 0.85;
-  let s = top('sh', x0 - 0.05, -0.12, x1 + 0.1, CL + 0.12);
-  s += box(`k${k}`, x0, 0, 0.3, x1, CL, 0.95);
-  const c0 = fwdPlusY ? 0.75 : 1.45,
-    c1 = c0 + 2.2;
-  s += box(`k${k}`, x0 + 0.1, c0, 0.95, x1 - 0.1, c1, 1.52);
-  s += qX('gl', x1 - 0.1, c0 + 0.14, c1 - 0.14, 1.0, 1.44);
-  s += qX(`k${k} fx`, x1 - 0.1, (c0 + c1) / 2 - 0.06, (c0 + c1) / 2 + 0.06, 1.0, 1.44);
-  s += qY('gl', c1, x0 + 0.22, x1 - 0.22, 1.0, 1.44);
-  for (const wy of [0.85, CL - 0.85])
-    s += `<g transform="${mX(x1 + 0.01, wy, 0.33)}"><circle class="ty" r="0.33"/><circle class="hub" r="0.13"/></g>`;
-  const lc = fwdPlusY ? 'hl' : 'tl';
-  s += qY(lc, CL, x0 + 0.12, x0 + 0.45, 0.62, 0.8) + qY(lc, CL, x1 - 0.45, x1 - 0.12, 0.62, 0.8);
-  return s;
-}
+const carY = (k: number, xc: number, fwdPlusY: boolean): string =>
+  carAlongY(ISO, `k${k}`, xc, CL, fwdPlusY, fwdPlusY ? 'hl' : 'tl');
 
 /* 拡大の丸（発券口と券） */
 const MG = { cx: 400, cy: 84, r: 60, k: 4.2 };
@@ -152,16 +139,11 @@ const SC = pt(MC.x1, 0, ZS + 0.05);
 /** 入ってくる車の色 */
 const CC = [1, 2, 4];
 function mag(): string {
-  const { cx, cy, r, k } = MG;
-  const dx = SC[0] - cx,
-    dy = SC[1] - cy,
-    L = Math.hypot(dx, dy);
-  const a: Pt = [cx + (dx / L) * r, cy + (dy / L) * r],
-    b: Pt = [SC[0] - (dx / L) * 13, SC[1] - (dy / L) * 13];
+  const m = magnifier(MG, 'park-mag', SC, 13);
   /* 中身: 島・発券機・券と、券を取る腕。車の屋根は発券口を隠すので、丸の中では車を描かない */
   const inner = `<rect class="lt" x="${f1(SC[0] - 40)}" y="${f1(SC[1] - 40)}" width="80" height="80"/>${box('is', IS.x0, -1.5, 0, IS.x1, IS.y1, IS.z)}${machine()}`;
-  return `<clipPath id="park-mag"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath>${seg('ld', a, b)}<circle class="mgr" cx="${f1(SC[0])}" cy="${f1(SC[1])}" r="13"/>
-<g class="hit" data-ev="take" role="button" tabindex="0" aria-label="券を取る"><circle class="mgbg" cx="${cx}" cy="${cy}" r="${r}"/><g clip-path="url(#park-mag)"><g transform="translate(${cx} ${cy}) scale(${k}) translate(${f1(-SC[0])} ${f1(-SC[1])})">${inner}</g></g><circle class="mgr" cx="${cx}" cy="${cy}" r="${r}"/></g>`;
+  return `${m.clip}${m.lead}<circle class="mgr" cx="${f1(SC[0])}" cy="${f1(SC[1])}" r="13"/>
+<g class="hit" data-ev="take" role="button" tabindex="0" aria-label="券を取る">${m.bg}${m.cut(m.zoom(inner))}${m.ring}</g>`;
 }
 
 function svg(): string {
@@ -298,18 +280,6 @@ function spawn(W: ParkState): void {
   W.nx++;
   W.cars.push({ slot, p: P0, v: V0, ph: 'in' });
 }
-interface Item extends Box2 {
-  el: SVGGElement;
-  k: string;
-}
-/* 奥行きの比べ方（重ならない向きでは位置、重なる向きでは中心の和） */
-function cmp(a: Item, b: Item): number {
-  const ox = a.x0 < b.x1 && b.x0 < a.x1,
-    oy = a.y0 < b.y1 && b.y0 < a.y1;
-  if (oy && !ox) return a.x0 - b.x0;
-  if (ox && !oy) return a.y0 - b.y0;
-  return a.x0 + a.x1 + a.y0 + a.y1 - (b.x0 + b.x1 + b.y0 + b.y1);
-}
 function setLine(l: Element, a: Pt, b: Pt): void {
   l.setAttribute('x1', f1(a[0]));
   l.setAttribute('y1', f1(a[1]));
@@ -396,7 +366,7 @@ function frame(svg: SVGSVGElement, s: string, now: number, k: Kit): void {
     }
   } else for (const l of [...R.arm, ...R.th]) l.setAttribute('display', 'none');
   /* 車と、奥行きの順 */
-  const items: Item[] = [];
+  const items: DepthItem[] = [];
   const on = new Set<number>();
   for (const c of W.cars) {
     const V = R.cars[c.slot];
@@ -409,7 +379,7 @@ function frame(svg: SVGSVGElement, s: string, now: number, k: Kit): void {
   for (const x of R.st) items.push({ el: x.g, k: x.k, ...x.b });
   items.push({ el: R.mc, k: 'm', x0: MC.x0, x1: MC.x1, y0: MC.y0, y1: MC.y1 });
   items.push({ el: R.gh, k: 'g', ...PATH.gbb(W.bar) });
-  items.sort(cmp);
+  items.sort(depthCmp);
   const key = items.map((it) => it.k).join(',');
   if (key !== R.order) {
     R.order = key;

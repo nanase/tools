@@ -4,6 +4,7 @@
  */
 import { f1, f3, isoAt, type Pt, palette, seg } from './iso';
 import { type Kit, q, qa, type Scene } from './kit';
+import { magCss, magnifier } from './parts';
 
 const P = '.sc-vend',
   ID = 'vend-';
@@ -80,7 +81,7 @@ ${FILLS.map((k) => `${P} .${k}{fill:var(--${k})}`).join('')}
 ${P} .jt{stroke:var(--jt);stroke-width:.8}${P} .pl{stroke:var(--pn);stroke-width:3;stroke-linecap:round}${P} .pa{stroke:var(--s0);stroke-width:2.4;stroke-linecap:round}${P} .pt{fill:var(--s0)}${P} .phb{fill:var(--hr)}${P} .pk{fill:var(--sk)}${P} .skn{fill:var(--sk);stroke:var(--sk2);stroke-width:.9}${P} .skn *{vector-effect:non-scaling-stroke}${P} .crs{fill:none;stroke:var(--sk2);stroke-width:.8;stroke-linecap:round;vector-effect:non-scaling-stroke}${P} .jw{stroke:var(--jw);stroke-width:.8}
 ${P} .bt.on{fill:var(--bton)}${P} .ledt{fill:var(--led);font-weight:700;font-family:var(--mono)}${P} .cointx{fill:var(--cointx);font-weight:700;font-family:var(--sans)}
 ${P} .cedge{fill:none;stroke:var(--coin2);stroke-width:1}
-${P} .mgbg{fill:var(--wl-x)}${P} .mgr{fill:none;stroke:var(--ink-2);stroke-width:1.6}${P} .ld{stroke:var(--ink-2);stroke-width:1.2}
+${magCss(P, 'wl-x')}
 ${P} .hit{cursor:pointer}${P} .hit:focus{outline:none}${P} .hit:focus-visible .hl{stroke:var(--focus);stroke-width:2.5}${P} .hit:hover .hl{stroke:var(--ink-3);stroke-width:1.5}
 ${P} .hit:focus-visible .lev{stroke:var(--focus);stroke-width:.012}`;
 
@@ -235,15 +236,9 @@ function hand(): string {
 const BC = pt(MD, 0.72, MH - 0.98);
 const MG = { cx: 384, cy: 124, r: 88, k: 6.6 };
 function mag(): string {
-  const { cx, cy, r, k } = MG;
-  const dx = BC[0] - cx,
-    dy = BC[1] - cy,
-    L = Math.hypot(dx, dy);
-  let s = `<clipPath id="${ID}mag"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath>`;
-  s += `${seg('ld', [cx + (dx / L) * r, cy + (dy / L) * r], [BC[0] - (dx / L) * 13, BC[1] - (dy / L) * 13])}<circle class="mgr" cx="${f1(BC[0])}" cy="${f1(BC[1])}" r="13"/>`;
-  s += `<circle class="mgbg" cx="${cx}" cy="${cy}" r="${r}"/><g clip-path="url(#${ID}mag)"><g transform="translate(${cx} ${cy}) scale(${k}) translate(${f1(-BC[0])} ${f1(-BC[1])})">${box('vm', 0, 0, 0, MD, MW, MH)}<g transform="${mX(MD, 0, MH)}">${face(true)}</g>`;
-  s += `</g>${hand()}</g><circle class="mgr" cx="${cx}" cy="${cy}" r="${r}"/>`;
-  return s;
+  const m = magnifier(MG, `${ID}mag`, BC, 13);
+  const inner = `${box('vm', 0, 0, 0, MD, MW, MH)}<g transform="${mX(MD, 0, MH)}">${face(true)}</g>`;
+  return `${m.clip}${m.lead}<circle class="mgr" cx="${f1(BC[0])}" cy="${f1(BC[1])}" r="13"/>${m.bg}${m.cut(m.zoom(inner) + hand())}${m.ring}`;
 }
 /** 投入口の位置（画面、拡大の丸の中） */
 const SLOT: Pt = (() => {
