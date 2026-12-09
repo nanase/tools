@@ -1,7 +1,7 @@
 /**
  * fm-synth の計算の固定。synth（アルゴリズム表・波形・エンベロープ・強さ・Voice の音の計算・表示用の波形と音の時間変化）・
  * presets（音色の例の値）・diagram（結線図の SVG と読み上げの文）。
- * audio・worklet（音を出す部分）・file・score・scores（曲の解析とデータ）・client・params は対象外
+ * audio・worklet（音を出す部分）・file・score・scores（曲の解析とデータ）と、DOM の client・tone・view・play・midi・params は対象外
  */
 import {
   ALGS,

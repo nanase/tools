@@ -1,7 +1,7 @@
 /**
  * fm-synthesizer の計算の固定。gm（音色名・打楽器の表）・tones（128 音色と打楽器の音色の組み立て）・tones-picked・tones-sens（音色の表）と、
  * engine の計算の関数（周波数・時間・エンベロープ・帰還・パートの左右の大きさ・表示用の波形）。
- * 音を作る Synth・Voice のクラスと audio.ts・worklet.ts・曲（songs）は別の担当で、DOM の client・draw・icons・params も対象外。
+ * 音を作る Synth・Voice のクラスと audio.ts・worklet.ts・曲（songs）は別の担当で、DOM の client・parts・view・side・fold・play・midi・draw・icons・params も対象外。
  * 音色の表は大きいので、1 音色ごとの値のハッシュと、代表の音色の全部の値で固定する
  */
 import { createHash } from 'node:crypto';
