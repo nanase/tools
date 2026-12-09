@@ -1,15 +1,8 @@
 import { type Config, simulate } from '../../../src/tools/spi/bus';
-import {
-  COL_W,
-  colHeight,
-  drawBus,
-  drawWhole,
-  drawZoom,
-  readCols,
-  sayColor,
-  wholeAt,
-  zoomWin,
-} from '../../../src/tools/spi/fig';
+import { COL_W, colHeight } from '../../../src/tools/spi/column';
+import { drawBus } from '../../../src/tools/spi/fig';
+import { readCols, sayColor } from '../../../src/tools/spi/paint';
+import { drawWhole, drawZoom, wholeAt, zoomWin } from '../../../src/tools/spi/waveform';
 import { canvas, type Scenes } from '../support';
 
 const BASE: Config = {

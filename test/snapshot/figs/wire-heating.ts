@@ -1,20 +1,26 @@
 /*
- * 取り込み時に、fig.ts がキャンバスを 2 つ（空気の場・基板の升）作る。作る番号が前の場面の記録に左右されないよう、
- * 記録を空にしてから fig.ts を読む（トップレベルの await）。
+ * 取り込み時に、particles.ts（fig.ts が読む）と board-fig.ts がキャンバスを 1 つずつ（空気の場・基板の升）作る。
+ * 作る番号が前の場面の記録に左右されないよう、記録を空にしてから読む（トップレベルの await）。
  * 基板は、時刻の代わりに数える偽の now で 1 歩ずつ進める（実時間に頼らない）。ワーカーの経由はしない
  */
 import { resetLog, type Scenes } from '../support';
 
 resetLog();
 const fig = await import('../../../src/tools/wire-heating/fig');
+const boardFig = await import('../../../src/tools/wire-heating/board-fig');
+const graph = await import('../../../src/tools/wire-heating/graph');
+const pathFig = await import('../../../src/tools/wire-heating/path');
+const section = await import('../../../src/tools/wire-heating/section');
 const { boardSim, BD } = await import('../../../src/tools/wire-heating/board');
 const { PARAMS, PRESET } = await import('../../../src/tools/wire-heating/params');
 const { wireSim } = await import('../../../src/tools/wire-heating/sim');
 const { pathOf, PVC } = await import('../../../src/tools/wire-heating/wire');
 const { canvas } = await import('../support');
 
-import type { BoardRec, Ctx, Particle, TMap, WireOpt } from '../../../src/tools/wire-heating/fig';
+import type { Particle } from '../../../src/tools/wire-heating/particles';
 import type { WireSim } from '../../../src/tools/wire-heating/sim';
+import type { TMap } from '../../../src/tools/wire-heating/time';
+import type { BoardRec, Ctx, WireOpt } from '../../../src/tools/wire-heating/types';
 import type { WireIn } from '../../../src/tools/wire-heating/wire';
 
 /** ページの入力の既定値（client.ts の val と同じ単位の換算の前の値） */
@@ -113,10 +119,10 @@ function lineScene(o: Partial<WireIn>, wopt: Partial<WireOpt> = {}) {
     const c = ctxOf(s.times, s.frames, i, lim, q === 1);
     fig.drawWire(canvas(520, 180), s, c, wo, parts.wire);
     fig.drawAir(canvas(520, 260), s, c, wo, parts.air);
-    fig.drawProf(canvas(420, 160), c, xs, cm ? 'cm' : 'm');
-    fig.drawTime(canvas(420, 160), c, s.times, s.frames, null, s.tOff, s.tMelt);
-    fig.drawXs(canvas(260, 220), s, c, wo);
-    fig.drawBal(canvas(300, 170), s.bal[i]);
+    graph.drawProf(canvas(420, 160), c, xs, cm ? 'cm' : 'm');
+    graph.drawTime(canvas(420, 160), c, s.times, s.frames, null, s.tOff, s.tMelt);
+    section.drawXs(canvas(260, 220), s, c, wo);
+    section.drawBal(canvas(300, 170), s.bal[i]);
   }
   return {
     n: s.times.length,
@@ -144,12 +150,12 @@ export default (): Scenes => ({
     const wo = { d: V.d, ends: 'sink' as const, scale: V.scale, air: true };
     for (const i of pick(s.times.length, 0.2, 1)) {
       const c = ctxOf(s.times, s.frames, i, lim);
-      fig.drawPath(canvas(420, 300), s, c, wo, ctrl, null, parts);
-      fig.drawPath(canvas(420, 300), s, c, { ...wo, air: false }, ctrl, null, parts);
+      pathFig.drawPath(canvas(420, 300), s, c, wo, ctrl, null, parts);
+      pathFig.drawPath(canvas(420, 300), s, c, { ...wo, air: false }, ctrl, null, parts);
     }
     const drag = { k: 2, path: pathOf(ctrl, 120) };
-    fig.drawPath(canvas(420, 300), null, null, { ...wo, air: false }, ctrl, drag, parts);
-    return { n: s.times.length, tMelt: s.tMelt, len: s.len, box: fig.pathBox(420, 300) };
+    pathFig.drawPath(canvas(420, 300), null, null, { ...wo, air: false }, ctrl, drag, parts);
+    return { n: s.times.length, tMelt: s.tMelt, len: s.len, box: pathFig.pathBox(420, 300) };
   },
   /** 基板（くびれ・ミアンダ）を 20 歩進め、温度と電流密度の 2 つの見え方・プロファイル・グラフ */
   ...Object.fromEntries(
@@ -177,18 +183,18 @@ export default (): Scenes => ({
         const cv = canvas(520, 340);
         for (const i of hist) {
           const c = ctxOf(b.times, b.frames, i, lim, false, idx);
-          fig.drawBoard(cv, b, c, b.Ion[i] ?? 0, 'T', [10, 20]);
-          fig.drawBoard(cv, b, c, b.Ion[i] ?? 0, 'J', [10, 20]);
-          fig.drawBprof(canvas(420, 160), b, c);
-          fig.drawTime(canvas(420, 160), c, b.times, b.frames, b.idx, b.tOff, b.tOpen);
+          boardFig.drawBoard(cv, b, c, b.Ion[i] ?? 0, 'T', [10, 20]);
+          boardFig.drawBoard(cv, b, c, b.Ion[i] ?? 0, 'J', [10, 20]);
+          boardFig.drawBprof(canvas(420, 160), b, c);
+          graph.drawTime(canvas(420, 160), c, b.times, b.frames, b.idx, b.tOff, b.tOpen);
         }
         const c = ctxOf(b.times, b.frames, b.times.length - 1, lim, false, idx);
         return {
           steps: n,
           frames: b.times.length,
           t: b.t,
-          jmax: fig.jMax(b, 12),
-          cell: fig.boardCell(cv, 100, 100),
+          jmax: boardFig.jMax(b, 12),
+          cell: boardFig.boardCell(cv, 100, 100),
           top: c.top,
         };
       },
