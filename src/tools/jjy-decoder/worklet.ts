@@ -1,14 +1,6 @@
 /** ライブ入力の包絡線を取り出す AudioWorklet。client.ts が ?worker&url で読み込み、'jjy-env' として使う */
 import { type ProcIn, procInit, procMsg, procStep } from './proc';
 
-/* AudioWorkletGlobalScope の名前（TypeScript の DOM の型にはない） */
-declare const sampleRate: number;
-declare const currentTime: number;
-declare class AudioWorkletProcessor {
-  readonly port: MessagePort;
-}
-declare function registerProcessor(name: string, ctor: new () => AudioWorkletProcessor): void;
-
 registerProcessor(
   'jjy-env',
   class extends AudioWorkletProcessor {

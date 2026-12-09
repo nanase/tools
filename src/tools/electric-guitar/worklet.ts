@@ -4,13 +4,6 @@
  */
 import { type Msg, Proc } from './proc';
 
-/* AudioWorkletGlobalScope の名前（TypeScript の DOM の型にはない） */
-declare const sampleRate: number;
-declare class AudioWorkletProcessor {
-  readonly port: MessagePort;
-}
-declare function registerProcessor(name: string, ctor: new () => AudioWorkletProcessor): void;
-
 class EgProc extends AudioWorkletProcessor {
   private readonly p: Proc;
   constructor() {

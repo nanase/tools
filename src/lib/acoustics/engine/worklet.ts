@@ -9,14 +9,6 @@ import { type CycleStat, EngineSim } from './engine';
 import { type EngineId, type MufflerId, specOf } from './spec';
 import { WAVE_DEG, WAVE_NB } from './wave';
 
-/* AudioWorkletGlobalScope の名前（TypeScript の DOM の型にはない） */
-declare const sampleRate: number;
-declare const currentTime: number;
-declare class AudioWorkletProcessor {
-  readonly port: MessagePort;
-}
-declare function registerProcessor(name: string, ctor: new () => AudioWorkletProcessor): void;
-
 /** 運転の設定（init で全部、set で変わったものだけ） */
 export interface RunSet {
   /** スロットルの開き（0〜1） */

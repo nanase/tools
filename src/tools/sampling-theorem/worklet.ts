@@ -6,13 +6,6 @@ import type { MusicName } from '@lib/audio/sample-music';
 import { setMusic } from './music';
 import { Stream, type StreamSet } from './stream';
 
-/* AudioWorkletGlobalScope の名前（TypeScript の DOM の型にはない） */
-declare const sampleRate: number;
-declare class AudioWorkletProcessor {
-  readonly port: MessagePort;
-}
-declare function registerProcessor(name: string, ctor: new () => AudioWorkletProcessor): void;
-
 /** 主スレッドから送るもの */
 export type SmpMsg =
   | { type: 'set'; set: StreamSet }

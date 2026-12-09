@@ -9,14 +9,6 @@ import { PHASES, SCOPE_N } from './frame';
 import { Trumpet } from './instrument';
 import { type Manual, Player, type PNote } from './player';
 
-/* AudioWorkletGlobalScope の名前（TypeScript の DOM の型にはない） */
-declare const sampleRate: number;
-declare const currentTime: number;
-declare class AudioWorkletProcessor {
-  readonly port: MessagePort;
-}
-declare function registerProcessor(name: string, ctor: new () => AudioWorkletProcessor): void;
-
 export interface Opts {
   temp: number;
   brass: number;

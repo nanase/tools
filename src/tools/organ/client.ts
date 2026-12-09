@@ -8,11 +8,12 @@
 import { OH, specPlot, wavePlot } from '@lib/acoustics/plot';
 import { acoustics, ROOM_OFF_NOTE, reverbSpec, roomOf } from '@lib/audio/reverb';
 import { spectra } from '@lib/dsp/fft';
-import { autoPause, lookahead } from '@lib/music/auto-pause';
+import { autoPause } from '@lib/music/auto-pause';
 import { barStarts } from '@lib/music/bars';
 import { MidiBox } from '@lib/music/midi';
 import { MidiFileBox, NO_PART } from '@lib/music/midi-file-box';
 import { noteName } from '@lib/music/note';
+import { PlayClock } from '@lib/music/play-clock';
 import { movePlayStore, outVol, type PlayKey, TEMPO } from '@lib/music/play-params';
 import { type Line, Transport, tableLine } from '@lib/music/transport';
 import { perfNow } from '@lib/num/clock';
@@ -885,8 +886,7 @@ $('#muteBtn').addEventListener('click', () => {
     x.vis = 2;
   }
   p.down.clear();
-  while (p.i > 0 && atOf(p, p.ev[p.i - 1].b) >= an) {
-    const e = p.ev[--p.i];
+  p.clock.rewind(an, (e) => {
     if (e.type === 'on') {
       e.n.st = 0;
       e.n.vis = 0;
@@ -894,9 +894,8 @@ $('#muteBtn').addEventListener('click', () => {
       e.n.st = 2;
       e.n.vis = 2;
     }
-  }
-  setRegistration(regAt(p.piece, p.ev, p.i));
-  p.until = an;
+  });
+  setRegistration(regAt(p.piece, p.clock.ev, p.clock.i));
   tick();
 });
 /**
@@ -949,14 +948,9 @@ interface Note {
 }
 type Ev = { b: number; type: 'on' | 'off'; n: Note } | { b: number; type: 'reg'; reg: number };
 interface Play {
-  ev: Ev[];
-  i: number;
+  /** 拍と AudioContext の時刻の対応と、出来事の予約 */
+  clock: PlayClock<Ev>;
   tm: TempoMap;
-  at0: number;
-  tau0: number;
-  spb: number;
-  /** 予約を済ませた先の AudioContext の時刻 */
-  until: number;
   last: number;
   timer: ReturnType<typeof setInterval>;
   piece: Piece;
@@ -988,8 +982,6 @@ function eventsOf(pc: Piece, notes: ScoreNote[], reg: readonly (readonly [number
 const rank = { off: 0, reg: 1, on: 2 };
 /** 拍の順。同じ拍では 終わり → 切り替え → 始まり の順 */
 const byBeat = (a: Ev, b: Ev) => a.b - b.b || rank[a.type] - rank[b.type];
-/** 拍 b の AudioContext の時刻 */
-const atOf = (p: Play, b: number) => p.at0 + (p.tm.tau(b) - p.tau0) * p.spb;
 const endOf = (d: PieceData) => Math.max(...d.notes.map((x) => x.t + x.d));
 const firstOf = (d: PieceData) => Math.min(...d.notes.map((x) => x.t));
 const tempoOf = (pc: Piece, d: PieceData) => new TempoMap(pc.tempoMap.length ? pc.tempoMap : d.tempo);
@@ -1082,13 +1074,17 @@ async function startPiece(b0: number): Promise<void> {
   setRegistration(regAt(pc, ev, i));
   audio.setWind(windDesc());
   PL = {
-    ev,
-    i,
+    clock: new PlayClock({
+      ev,
+      i,
+      tauOf: (b) => tm.tau(b),
+      tau0: tm.tau(Math.max(b0, firstOf(data))),
+      now,
+      lead: 0.3,
+      ahead: AHEAD,
+      spb: spbOf(pc),
+    }),
     tm,
-    at0: now + 0.3,
-    tau0: tm.tau(Math.max(b0, firstOf(data))),
-    spb: spbOf(pc),
-    until: now + AHEAD,
     last: endOf(data),
     timer: setInterval(tick, 40),
     piece: pc,
@@ -1112,12 +1108,12 @@ function stopPiece(): void {
 function pausePiece(): number {
   const p = PL;
   if (!p) return 0;
-  const beat = Math.min(p.last, beatOf(p, audio.now() ?? p.at0));
+  const beat = Math.min(p.last, beatOf(p, audio.now() ?? p.clock.at0));
   stopPiece();
   return beat;
 }
 /** AudioContext の時刻 an での曲の拍（鳴り始める前は、弾き始める位置） */
-const beatOf = (p: Play, an: number) => p.tm.beat(p.tau0 + Math.max(0, an - p.at0) / p.spb);
+const beatOf = (p: Play, an: number) => p.tm.beat(p.clock.tau(an));
 const later = (t: number, fn: () => void) => setTimeout(fn, Math.max(0, (t - nowS()) * 1000));
 const AHEAD = 0.4;
 function tick(): void {
@@ -1125,27 +1121,13 @@ function tick(): void {
   if (!p) return;
   const an = audio.now();
   if (an === null) return;
-  /* 画面が隠れている間は、タイマが間引かれるぶん先まで予約する */
-  const ahead = lookahead(AHEAD);
-  /* タイマが止まっていた間（スリープ、重い処理）に過ぎた分は、後ろへずらして続きから弾く（遅れた音をまとめて鳴らさない） */
-  if (an > p.until) p.at0 += an - p.until;
-  p.until = Math.max(p.until, an + ahead);
-  const spb = spbOf(p.piece);
-  if (spb !== p.spb) {
-    p.tau0 += Math.max(0, an - p.at0) / p.spb;
-    p.at0 = Math.max(an, p.at0);
-    p.spb = spb;
-  }
-  const toPerf = (a: number) => nowS() + (a - an);
-  while (p.i < p.ev.length && atOf(p, p.ev[p.i].b) < an + ahead) {
-    const e = p.ev[p.i++],
-      at = Math.max(an, atOf(p, e.b)),
-      tp = toPerf(at);
+  p.clock.tick(an, spbOf(p.piece), (e, at, toPerf) => {
+    const tp = toPerf(at);
     /* レジストレーションの切り替え: 押している鍵の管も、その時刻に開け閉めする */
     if (e.type === 'reg') {
       const r = p.piece.regs?.[e.reg];
       if (r) setRegistration(r, at);
-      continue;
+      return;
     }
     const x = e.n;
     if (e.type === 'on') {
@@ -1160,7 +1142,7 @@ function tick(): void {
       });
     } else {
       /* リリースで離した音は何もしない */
-      if (x.st !== 1) continue;
+      if (x.st !== 1) return;
       x.st = 2;
       p.down.delete(x);
       keyOff(x.div, x.key, at);
@@ -1170,11 +1152,11 @@ function tick(): void {
         show(x.div, x.key, false, tp);
       });
     }
-  }
+  });
   /* 鳴り始める前（予約の 0.3 秒）は、弾き始める位置に置く */
   const beat = beatOf(p, an);
   transport.setPos(Math.min(beat, p.last));
-  if (p.i >= p.ev.length && beat > p.last + 3) {
+  if (p.clock.done && beat > p.last + 3) {
     clearInterval(p.timer);
     PL = null;
     transport.stopped(true);

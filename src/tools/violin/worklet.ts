@@ -7,14 +7,6 @@
 import { Reverb, type ReverbSpec } from '@lib/audio/reverb';
 import type { UsedMsg } from './synth';
 
-/* AudioWorkletGlobalScope の名前（TypeScript の DOM の型にはない） */
-declare const sampleRate: number;
-declare const currentTime: number;
-declare class AudioWorkletProcessor {
-  readonly port: MessagePort;
-}
-declare function registerProcessor(name: string, ctor: new () => AudioWorkletProcessor): void;
-
 /** Worker から（MessagePort で）と主スレッドから送るもの */
 export type VnMsg =
   | { type: 'port'; port: MessagePort }

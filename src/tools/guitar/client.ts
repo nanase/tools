@@ -34,10 +34,11 @@ import {
 import { OH, specPlot, wavePlot } from '@lib/acoustics/plot';
 import { acoustics, ROOM_OFF_NOTE, reverbSpec, roomOf } from '@lib/audio/reverb';
 import { spectra } from '@lib/dsp/fft';
-import { autoPause, lookahead } from '@lib/music/auto-pause';
+import { autoPause } from '@lib/music/auto-pause';
 import { logMap, MidiBox, touchOf } from '@lib/music/midi';
 import { MidiFileBox, NO_PART } from '@lib/music/midi-file-box';
 import { noteHz, noteName } from '@lib/music/note';
+import { PlayClock } from '@lib/music/play-clock';
 import { movePlayStore, outVol, type PlayKey, TEMPO } from '@lib/music/play-params';
 import { TempoMap } from '@lib/music/tempo';
 import { evenLine, type Line, Transport } from '@lib/music/transport';
@@ -1209,8 +1210,7 @@ $('#muteBtn').addEventListener('click', () => {
   const p = P,
     an = audio.now();
   if (!p || an === null) return;
-  while (p.i > 0 && atOf(p, p.ev[p.i - 1].b) + p.ev[p.i - 1].jit >= an) p.i--;
-  p.until = an;
+  p.clock.rewind(an);
   neck.clearPending();
   tick();
 });
@@ -1239,14 +1239,8 @@ interface Ev {
   vr: number;
 }
 interface Play {
-  ev: Ev[];
-  i: number;
-  /** 拍と AudioContext の時刻の対応（テンポを変えたら、その時点で付け直す） */
-  at0: number;
-  b0: number;
-  spb: number;
-  /** 予約を済ませた先の AudioContext の時刻 */
-  until: number;
+  /** 拍（τ）と AudioContext の時刻の対応と、出来事の予約 */
+  clock: PlayClock<Ev>;
   /** 最後の音の拍（τ）と、曲の終わりの拍（楽譜の拍。演奏の位置の表示の上限） */
   last: number;
   end: number;
@@ -1261,8 +1255,6 @@ interface Play {
 let P: Play | null = null;
 const fingerCache = new Map<string, PieceData>();
 const spbOf = (pc: Piece) => 60 / (pc.bpm * (V.tempo / 100));
-/** 拍 b（τ）の AudioContext の時刻 */
-const atOf = (p: Play, b: number) => p.at0 + (b - p.b0) * p.spb;
 /** 曲の音符と運指（読み込む曲は読み込み、ほかは運指を求める）と、テンポの変化 */
 async function placedOf(pc: Piece): Promise<PieceData> {
   const open = tuningOf(pc.tuning).notes,
@@ -1385,12 +1377,17 @@ async function startPiece(from: number): Promise<void> {
   for (const e of ev) modes(e.si, e.f);
   const now = audio.now() ?? 0;
   P = {
-    ev,
-    i: 0,
-    at0: now + 0.15,
-    b0,
-    spb: spbOf(pc),
-    until: now + AHEAD,
+    clock: new PlayClock({
+      ev,
+      tauOf: (b) => b,
+      tau0: b0,
+      now,
+      lead: 0.15,
+      ahead: AHEAD,
+      spb: spbOf(pc),
+      jit: (e) => e.jit,
+      jitDue: true,
+    }),
     last: Math.max(...ev.map((e) => e.b)),
     end: endOf(pl),
     timer: setInterval(tick, 40),
@@ -1420,7 +1417,7 @@ function stopPiece(): void {
 function pausePiece(): number {
   const p = P;
   if (!p) return 0;
-  const beat = Math.min(p.end, p.tm.beat(tauOf(p, audio.now() ?? p.at0)));
+  const beat = Math.min(p.end, p.tm.beat(p.clock.tau(audio.now() ?? p.clock.at0)));
   clearInterval(p.timer);
   P = null;
   audio.pause();
@@ -1434,8 +1431,6 @@ function pausePiece(): number {
   estimate();
   return beat;
 }
-/** AudioContext の時刻 an での拍（τ。鳴り始める前は、弾き始める位置） */
-const tauOf = (p: Play, an: number) => p.b0 + Math.max(0, an - p.at0) / p.spb;
 /** 先に予約する時間 [s] */
 const AHEAD = 0.3;
 /** ビブラートを掛ける音の長さの下限と、掛け始めるまでの時間 [s] */
@@ -1460,34 +1455,20 @@ function tick(): void {
   if (!p) return;
   const an = audio.now();
   if (an === null) return;
-  /* 画面が隠れている間は、タイマが間引かれるぶん先まで予約する */
-  const ahead = lookahead(AHEAD);
-  /* タイマが止まっていた間（スリープ、重い処理）に過ぎた分は、後ろへずらして続きから弾く（遅れた音をまとめて鳴らさない） */
-  if (an > p.until) p.at0 += an - p.until;
-  p.until = Math.max(p.until, an + ahead);
-  /* テンポが変わったら、今の拍を基準に付け直す */
-  const spb = spbOf(p.piece);
-  if (spb !== p.spb) {
-    p.b0 += Math.max(0, an - p.at0) / p.spb;
-    p.at0 = Math.max(an, p.at0);
-    p.spb = spb;
-  }
-  const toPerf = (a: number) => nowS() + (a - an);
-  while (p.i < p.ev.length && atOf(p, p.ev[p.i].b) + p.ev[p.i].jit < an + ahead) {
-    const e = p.ev[p.i++],
-      at = Math.max(an, atOf(p, e.b) + e.jit),
-      m = modes(e.si, e.f),
+  const c = p.clock;
+  c.tick(an, spbOf(p.piece), (e, at, toPerf) => {
+    const m = modes(e.si, e.f),
       pl = pluckOf(G, e.si, m, pluckSpec(e.si, e.amp));
     if (e.slide) {
-      const dur = Math.min(0.12, Math.max(0.04, e.slide.gap * spb * 0.5)),
-        buf = slideOf(e.si, e.slide.from, e.f, dur, p.i);
+      const dur = Math.min(0.12, Math.max(0.04, e.slide.gap * c.spb * 0.5)),
+        buf = slideOf(e.si, e.slide.from, e.f, dur, c.i);
       if (buf) audio.noise(e.si, buf, at - dur, slidePan(e.si, e.slide.from, e.f));
     }
     /* 指を離すのは、この音だけ（離す前に同じ弦をずらした和音で弾き直していても、その音は止めない） */
-    const off = e.off !== null ? atOf(p, e.off) + 0.02 : null,
+    const off = e.off !== null ? c.at(e.off) + 0.02 : null,
       /* ほかの弦は、指を離す前なら最後の音のフレット、離したあとは開放弦 */
       frets = p.fr.map((f, j) => (p.offAt[j] > at ? f : 0)),
-      id = audio.pluck(msgOf(e.si, m, pl, frets, vibOf(e, atOf(p, e.end) - at)), at, panOf(e.si, e.f));
+      id = audio.pluck(msgOf(e.si, m, pl, frets, vibOf(e, c.at(e.end) - at)), at, panOf(e.si, e.f));
     p.fr[e.si] = e.f;
     p.offAt[e.si] = off ?? Infinity;
     if (off !== null) audio.damp(e.si, off, id);
@@ -1499,11 +1480,11 @@ function tick(): void {
       dir: (V.ang * Math.PI) / 180,
       xb: posOf(e.si),
     });
-  }
+  });
   /* 鳴り始める前（予約の 0.15 秒）は、弾き始める位置に置く */
-  const beat = tauOf(p, an);
+  const beat = c.tau(an);
   transport.setPos(Math.min(p.tm.beat(beat), p.end));
-  if (p.i >= p.ev.length && beat > p.last + 2) {
+  if (c.done && beat > p.last + 2) {
     clearInterval(p.timer);
     P = null;
     transport.stopped(true);

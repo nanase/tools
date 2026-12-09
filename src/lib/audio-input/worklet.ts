@@ -4,13 +4,6 @@
  */
 import { genTest, type TestParams } from './signal';
 
-/* AudioWorkletGlobalScope の名前（TypeScript の DOM の型にはない） */
-declare const sampleRate: number;
-declare class AudioWorkletProcessor {
-  readonly port: MessagePort;
-}
-declare function registerProcessor(name: string, ctor: new () => AudioWorkletProcessor): void;
-
 /** 鳴らす条件。n は次に書く標本の番号（省略時はそのまま続ける） */
 export interface TestMsg {
   p: TestParams;

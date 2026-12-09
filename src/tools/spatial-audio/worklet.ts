@@ -4,12 +4,6 @@
  */
 import { Binaural, type Clip, type SceneSpec } from './render';
 
-declare const sampleRate: number;
-declare class AudioWorkletProcessor {
-  readonly port: MessagePort;
-}
-declare function registerProcessor(name: string, ctor: new () => AudioWorkletProcessor): void;
-
 /** 主スレッドから送るもの */
 export type SpMsg = { type: 'clip'; id: string; clip: Clip } | { type: 'scene'; scene: SceneSpec };
 

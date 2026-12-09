@@ -4,15 +4,8 @@
  * 出力はステレオ（pan で弦ごとの定位を少しずらす）で、部屋の残響を足す（どちらも再生だけで、表示用の計算には使わない）
  */
 import { Reverb, type ReverbSpec } from '@lib/audio/reverb';
+import { WorkletQueue } from '@lib/audio/worklet-queue';
 import { type BodyDesc, Engine, type PluckMsg } from './engine';
-
-/* AudioWorkletGlobalScope の名前（TypeScript の DOM の型にはない） */
-declare const sampleRate: number;
-declare const currentFrame: number;
-declare class AudioWorkletProcessor {
-  readonly port: MessagePort;
-}
-declare function registerProcessor(name: string, ctor: new () => AudioWorkletProcessor): void;
 
 /** 主スレッドから送るもの。at は AudioContext の時刻 [s]（過ぎていればすぐ）、pan は定位（−1 が左、1 が右） */
 export type GtMsg =
@@ -34,7 +27,7 @@ registerProcessor(
   class extends AudioWorkletProcessor {
     private readonly e = new Engine(sampleRate, true);
     private readonly rv = new Reverb(sampleRate);
-    private q: Ev[] = [];
+    private readonly q = new WorkletQueue<Ev>(sampleRate, (m) => this.fire(m));
     /** 右の出力がないときに捨てる先 */
     private readonly spare = new Float32Array(128);
     constructor() {
@@ -44,13 +37,10 @@ registerProcessor(
         if (m.type === 'body') this.e.setBody(m.d);
         else if (m.type === 'room') this.rv.set(m.r);
         else if (m.type === 'stop') {
-          this.q = [];
+          this.q.clear();
           this.e.dampAll(m.tau);
-        } else if (m.type === 'cancel') this.q = [];
-        else {
-          this.q.push(m);
-          this.q.sort((a, b) => a.at - b.at);
-        }
+        } else if (m.type === 'cancel') this.q.clear();
+        else this.q.push(m);
       };
     }
     private fire(m: Ev): void {
@@ -65,20 +55,10 @@ registerProcessor(
       const ch = out[0],
         chR = out[1] ?? this.spare,
         n = ch.length;
-      let i = 0;
-      while (i < n) {
-        /* 次の出来事の標本まで進める */
-        let j = n;
-        while (this.q.length) {
-          const k = Math.round(this.q[0].at * sampleRate) - currentFrame;
-          if (k > i) {
-            j = Math.min(n, k);
-            break;
-          }
-          this.fire(this.q.shift() as Ev);
-        }
+      /* 次の出来事の標本まで進める */
+      for (let i = 0, j = 0; i < n; i = j) {
+        j = this.q.next(i, n, currentFrame);
         this.e.render(ch, i, j - i, chR);
-        i = j;
       }
       /* 残響（なしなら何もしない） */
       this.rv.process(ch, chR, 0, n);
