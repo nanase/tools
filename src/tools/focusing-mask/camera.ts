@@ -1,6 +1,7 @@
 /**
  * カメラの画素への積分と、大気のゆらぎ（長時間露出のシーイング）（DOM に依存しない）
  */
+import { linearToSrgb } from '@lib/gfx/color';
 import { fft2d } from './fft2';
 import type { Img } from './optics';
 
@@ -112,8 +113,7 @@ export function seeing(p: Img, fwhm: number, beta = 4.765): Img {
 }
 
 /** 線形の値 → sRGB の 8 bit */
-const enc = (c: number) =>
-  c <= 0 ? 0 : c >= 1 ? 255 : Math.round(255 * (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055));
+const enc = (c: number) => (c <= 0 ? 0 : c >= 1 ? 255 : Math.round(255 * linearToSrgb(c)));
 
 /**
  * 像を表示の画素（RGBA）にする。gain を掛けた値を、lin はそのまま 1 で飽和させ（カメラの撮って出し）、

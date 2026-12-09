@@ -2,6 +2,7 @@
  * ハロのページのシェーダ: 光線の追跡（頂点シェーダで 1 点 = 1 光線）、空と雲の照らされ方の表（大気の散乱）、
  * 表示（投影し直して合成）。座標は z が天頂、光源（太陽か月）は方位 0（+x）
  */
+import { SRGB_ENCODE_GLSL, WAVELENGTH_RGB_GLSL } from '@lib/gfx/glsl-color';
 import { MAX_POP } from './scene';
 
 /** 追跡: 結晶 1 個（錐面つきの六角柱、平面 20 枚まで）を通し、確率 p2 で 2 個目の結晶にも通す */
@@ -153,15 +154,7 @@ bool through(int k, inout vec3 dw, float n) {
   return ok;
 }
 
-/* CIE 1931 の等色関数（Wyman ほか 2013 の近似）→ 線形 sRGB */
-float g1(float x, float m, float s1, float s2) { float t = (x - m) / (x < m ? s1 : s2); return exp(-0.5 * t * t); }
-vec3 wlRgb(float nm) {
-  vec3 c = vec3(1.056 * g1(nm, 599.8, 37.9, 31.0) + 0.362 * g1(nm, 442.0, 16.0, 26.7) - 0.065 * g1(nm, 501.1, 20.4, 26.2),
-    0.821 * g1(nm, 568.8, 46.9, 40.5) + 0.286 * g1(nm, 530.9, 16.3, 31.1),
-    1.217 * g1(nm, 437.0, 11.8, 36.0) + 0.681 * g1(nm, 459.0, 26.0, 13.8));
-  return mat3(3.2406, -0.9689, 0.0557, -1.5372, 1.8758, -0.204, -0.4986, 0.0415, 1.057) * c;
-}
-
+${WAVELENGTH_RGB_GLSL}
 void main() {
   st = uint(gl_VertexID) * 2654435761u + uSeed * 2246822519u;
   pcg();
@@ -428,7 +421,7 @@ float trueAlt(float a) {
   float b = max(a, -1.0), r = 1.0 / tan((b + 7.31 / (b + 4.4)) * PI / 180.0) / 60.0;
   return a - r * clamp(a + 2.0, 0.0, 1.0);
 }
-
+${SRGB_ENCODE_GLSL}
 void main() {
   vec2 q = (vUv * 2.0 - 1.0) * vec2(1.0, uAspect);
   vec3 s;
@@ -483,5 +476,5 @@ void main() {
     col = y + (y / (y - m)) * (col - y);
   }
   vec3 v = 1.0 - exp(-max(col, 0.0));
-  o = vec4(mix(12.92 * v, 1.055 * pow(v, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, v)), 1.0);
+  o = vec4(srgbEncode(v), 1.0);
 }`;

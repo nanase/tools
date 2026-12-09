@@ -2,6 +2,7 @@
  * 月を描くシェーダ。地形のテクスチャは表側（経度 −100°〜+100°、全緯度、8 px/度）で、
  * 行 0 が北緯 90°。標高は 10 m 刻みの値を R（上位）・G（下位）の 2 バイトに分けた PNG
  */
+import { SRGB_ENCODE_GLSL } from '@lib/gfx/glsl-color';
 
 /** テクスチャの範囲と解像度 */
 export const TW = 1600,
@@ -108,6 +109,7 @@ uniform mat3 uB2F;
 uniform vec2 uSh;
 uniform vec4 uMal[50];
 out vec4 o;
+${SRGB_ENCODE_GLSL}
 vec3 att(float th) {
   float pu = ${0.429};
   float pos = th > uSh.x ? pu * (uSh.y - th) / (uSh.y - uSh.x) : pu + (1.0 - pu) * (uSh.x - th) / uSh.x;
@@ -163,7 +165,7 @@ void main() {
   }
   vec3 c = (direct + alb * uEs * max(dot(N, uO), 0.0)) * uGain;
   c = c / (1.0 + 0.25 * c);
-  c = mix(12.92 * c, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c));
+  c = srgbEncode(c);
   o = vec4(c * cov, 1.0);
 }
 `;

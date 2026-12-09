@@ -2,9 +2,10 @@
  * WebGL2 の描画: 光線を全天図（等立体角の円盤 2 枚、浮動小数のテクスチャ）に加算でためる。空と雲の照らされ方は
  * 光源の高度・雲の高さが変わったときだけ表に計算し直し、表示のたびに全天図と表を引いて合成する
  */
+
+import { cmf, xyzToRgb } from '@lib/gfx/color';
 import { createFullscreenTriangle, getGL2 } from '@lib/gfx/gl';
 import { programReady, startProgram } from '@lib/gfx/gl-program';
-import { cmf, toRgb } from '@lib/optics/light';
 import { AOD, apparent, groundT, MAX_POP, moonRatio } from './scene';
 import { FULL_VERT, MS_FRAG, MS_H, MS_W, SHOW_FRAG, SKY_FRAG, TRACE_FRAG, TRACE_VERT } from './shader';
 import { dims, type Orient, type Population } from './trace';
@@ -21,7 +22,7 @@ const srcR = (moon: boolean) => (moon ? 0.259 : 0.2679) * D2R;
 const NORM = (() => {
   const s = [0, 0, 0];
   for (let nm = 380; nm <= 780; nm++) {
-    const v = toRgb(cmf(nm));
+    const v = xyzToRgb(cmf(nm));
     for (let k = 0; k < 3; k++) s[k] += v[k] / 401;
   }
   return s.map((v) => 1 / v);

@@ -2,6 +2,7 @@
  * 画像の拡大縮小の計算。フィルタの手法は 1 軸ごとに重みの表を作り、横 → 縦の順に重み付きの和をとる。
  * ドット絵向けの手法は窓の周りの元の画素を切り出し、色の一致の規則で 2・3 倍をくり返す
  */
+import { linearToSrgb, srgbToLinear } from '@lib/gfx/color';
 
 export type Px = Uint8ClampedArray<ArrayBuffer>;
 
@@ -144,12 +145,12 @@ export const methodOf = (id: string): Method => METHODS.find((m) => m.id === id)
 const LIN = new Float32Array(256);
 for (let i = 0; i < 256; i++) {
   const c = i / 255;
-  LIN[i] = c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  LIN[i] = srgbToLinear(c);
 }
 const ENC = new Uint8Array(4097);
 for (let i = 0; i <= 4096; i++) {
   const v = i / 4096;
-  ENC[i] = Math.round(255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055));
+  ENC[i] = Math.round(255 * linearToSrgb(v));
 }
 
 function floats(img: Img, lin: 0 | 1): Float32Array {

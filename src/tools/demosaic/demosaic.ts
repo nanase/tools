@@ -2,6 +2,7 @@
  * ベイヤー配列のデモザイク。1 画素 1 色の値（モザイク）から全画素の RGB を復元する。
  * 値は 0〜1 の浮動小数で、画像の端は 1 画素目を軸に折り返す（色の並びの偶奇が保たれる）。
  */
+import { srgbToLinear } from '@lib/gfx/color';
 
 /** 3 枚の色の面（0〜1） */
 export interface Rgb {
@@ -494,10 +495,9 @@ export function vng(m: Mosaic): Rgb {
 
 /** sRGB の値（0〜1）から CIELAB（D65） */
 export function srgbToLab(r: number, g: number, b: number): [number, number, number] {
-  const lin = (u: number) => (u <= 0.04045 ? u / 12.92 : ((u + 0.055) / 1.055) ** 2.4);
-  const R = lin(clamp01(r)),
-    G = lin(clamp01(g)),
-    B = lin(clamp01(b));
+  const R = srgbToLinear(clamp01(r)),
+    G = srgbToLinear(clamp01(g)),
+    B = srgbToLinear(clamp01(b));
   const X = (0.4124564 * R + 0.3575761 * G + 0.1804375 * B) / 0.95047,
     Y = 0.2126729 * R + 0.7151522 * G + 0.072175 * B,
     Z = (0.0193339 * R + 0.119192 * G + 0.9503041 * B) / 1.08883;

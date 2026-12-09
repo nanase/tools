@@ -17,6 +17,7 @@ import {
   type Place,
   readIconPixels,
 } from '../gfx/gl';
+import { SRGB_GLSL } from '../gfx/glsl-color';
 
 /** 1 回に描ける衛星の数（土星の 8 衛星まで） */
 const MAX_MOONS = 8;
@@ -220,11 +221,7 @@ vec4 shade(vec2 q) {
   return vec4(col, hit);
 }
 
-vec3 toSrgb(vec3 c) {
-  c = clamp(c, 0.0, 1.0);
-  return mix(12.92 * c, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c));
-}
-
+${SRGB_GLSL}
 void main() {
   vec3 acc = vec3(0.0);
   for (int k = 0; k < 4; k++) {
@@ -232,7 +229,7 @@ void main() {
     vec2 q = (gl_FragCoord.xy + off * 0.5 - uDisk.xy) / uDisk.z;
     acc += shade(q).rgb;
   }
-  o = vec4(toSrgb(acc * 0.25 * uGain), 1.0);
+  o = vec4(srgb(acc * 0.25 * uGain), 1.0);
 }
 `;
 

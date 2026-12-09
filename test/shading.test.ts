@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { lum, METALS, surfEval, type Vec3 } from '../src/lib/gfx/brdf';
+import { hexToLinear } from '../src/lib/gfx/color';
 import { polarSvg, scaleOf } from '../src/tools/shading/lobe';
-import { hexToLinear, linearToHex, PRESETS } from '../src/tools/shading/material';
+import { linearToHex, PRESETS } from '../src/tools/shading/material';
 import {
   FLOOR_CAM,
   FLOOR_TOP,

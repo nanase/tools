@@ -1,18 +1,11 @@
 /** 材質のプリセットと色の変換 */
 import { METALS, type Vec3 } from '@lib/gfx/brdf';
-
-export function hexToLinear(hex: string): Vec3 {
-  const c = (i: number): number => {
-    const v = Number.parseInt(hex.slice(i, i + 2), 16) / 255;
-    return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
-  };
-  return [c(1), c(3), c(5)];
-}
+import { linearToSrgb } from '@lib/gfx/color';
 
 export function linearToHex(v: Vec3): string {
   const c = (x: number): string => {
     const t = Math.min(1, Math.max(0, x)),
-      s = t <= 0.0031308 ? 12.92 * t : 1.055 * t ** (1 / 2.4) - 0.055;
+      s = linearToSrgb(t);
     return Math.round(s * 255)
       .toString(16)
       .padStart(2, '0');

@@ -1,6 +1,7 @@
 /**
  * 月・木星・土星の模様の地図と土星の環の表を読み込み、円盤の平均の明るさが幾何アルベドになる倍率を求める
  */
+import { srgbToLinear } from '@lib/gfx/color';
 import { fetchBytes } from '@lib/page/data';
 import { ALBEDO, limb, type MapId, mapUv, RING_K, TEX } from './scene';
 
@@ -22,10 +23,7 @@ export interface Sky {
   k: [number, number, number, number, number];
 }
 
-const lin = (c: number): number => {
-  const x = c / 255;
-  return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
-};
+const lin = (c: number): number => srgbToLinear(c / 255);
 
 /** 円盤の平均の輝度（線形、周縁減光を含む）。64×64 の点で地図を読む */
 function meanLum(id: MapId, px: Raw): number {

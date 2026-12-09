@@ -3,7 +3,7 @@
  * 横に並べる（幅 2N × 高さ N）。どの画素も同じ立体角を覆うので、足した光線の数がそのまま輝度になる。
  * 方位は太陽を基準にとる（太陽は +x）
  */
-import { cmf, toRgb } from '@lib/optics/light';
+import { cmf, xyzToRgb } from '@lib/gfx/color';
 import { type Crystal, crystal, family, nIce, orient, type Population, Rng, sunRay, traceRay } from './trace';
 
 /** 空の向き (x, y, z) → 全天図の画素の番号 */
@@ -26,7 +26,7 @@ export const WL_RGB: Float64Array = (() => {
     c = new Float64Array(3 * n),
     sum = [0, 0, 0];
   for (let i = 0; i < n; i++) {
-    const v = toRgb(cmf(WL0 + i));
+    const v = xyzToRgb(cmf(WL0 + i));
     for (let k = 0; k < 3; k++) {
       c[3 * i + k] = v[k];
       sum[k] += v[k];

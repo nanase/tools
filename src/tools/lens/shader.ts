@@ -3,6 +3,7 @@
  * 射出瞳の面の点へ向けて出し、レンズの面を後ろから順に屈折させて（波長ごとの屈折率）物体側へ出し、
  * 被写体と交差させた放射輝度を足していく。前の回までの和に足して返し、表示のシェーダが平均を出す
  */
+import { SRGB_GLSL } from '@lib/gfx/glsl-color';
 import { sceneGlsl } from './scene';
 
 /** 瞳の範囲の表の行数（analysis.ts の pupilTable と同じ） */
@@ -190,10 +191,7 @@ vec3 at(ivec2 p) {
 vec3 tone(vec3 x) {
   return mix(x, 0.8 + 0.2 * (1.0 - exp(-(x - 0.8) / 0.2)), step(0.8, x));
 }
-vec3 srgb(vec3 c) {
-  c = clamp(c, 0.0, 1.0);
-  return mix(12.92 * c, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c));
-}
+${SRGB_GLSL}
 void main() {
   vec2 uv = gl_FragCoord.xy / uDst * uSrc - 0.5;
   ivec2 i = ivec2(floor(uv));

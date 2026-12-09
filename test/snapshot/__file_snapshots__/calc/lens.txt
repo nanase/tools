@@ -961,7 +961,7 @@
 ## shader/GLSL
 {
   NP: 24,
-  display: "828 chars sha 7b34cbfe331d \"#version 300 es\\nprecision highp float;\\nprecision highp int;\\nprecision highp samp\"",
+  display: "874 chars sha 2526bfe3ae10 \"#version 300 es\\nprecision highp float;\\nprecision highp int;\\nprecision highp samp\"",
   trace: ["22834 chars sha 314775d5d919 \"#version 300 es\\nprecision highp float;\\nprecision highp int;\\nprecision highp samp\"", "22834 chars sha 5155e655e2db \"#version 300 es\\nprecision highp float;\\nprecision highp int;\\nprecision highp samp\"", "22835 chars sha 267b1f42b33f \"#version 300 es\\nprecision highp float;\\nprecision highp int;\\nprecision highp samp\""],
   vert: "82 chars sha 38a252323d37 \"#version 300 es\\nin vec2 aPos;\\nvoid main() { gl_Position = vec4(aPos, 0.0, 1.0); \""
 }
