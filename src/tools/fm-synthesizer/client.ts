@@ -22,12 +22,13 @@ import { onThemeChange } from '@lib/ui/theme';
 import { initMidiIn, initSongFile } from './midi';
 import { initParts, type Part, type State } from './parts';
 import { initHand, initPlay } from './play';
-import { initSide, minus } from './side';
+import { initSide } from './side';
 import { initView } from './view';
 
 initToolPage();
 
 const audio = new SynthAudio();
+const minus = (s: string) => s.replace(/^-/, '−');
 
 /* ---------- 音色の表（直した音色はブラウザに保存する） ---------- */
 /** 保存した音色を読む（形が違えば捨てる） */

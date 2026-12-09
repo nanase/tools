@@ -23,7 +23,7 @@ import { KEYS, noteName, OCT, TR } from './params';
 import { type Piece, type PieceData, pieceOf } from './score';
 
 export const NO_SOUND = '音を出せませんでした';
-export const nowS = () => perfNow() / 1000;
+const nowS = () => perfNow() / 1000;
 const later = (t: number, fn: () => void) => setTimeout(fn, Math.max(0, (t - nowS()) * 1000));
 
 /** 鍵盤の音の id（曲の音は 0 以上、MIDI の音は −1〜−128） */

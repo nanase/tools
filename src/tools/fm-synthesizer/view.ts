@@ -14,8 +14,8 @@ import { cssVars } from '@lib/ui/theme';
 import { algSvg, bindAlg, drawEnv, drawKeys, drawPads, fitCanvas, liveAlg, mainCarrier } from './draw';
 import type { Part, State } from './parts';
 
-export const nowS = () => perfNow() / 1000;
-export const css = (el: Element, k: string) => cssVars(el)(k);
+const nowS = () => perfNow() / 1000;
+const css = (el: Element, k: string) => cssVars(el)(k);
 
 interface Colors {
   white: string;

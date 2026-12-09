@@ -8,53 +8,20 @@ import { DRUM_PART } from '@lib/acoustics/fm/engine';
 import { PADS } from '@lib/music/gm';
 import { PlayClock } from '@lib/music/play-clock';
 import { type PlayKey, TEMPO } from '@lib/music/play-params';
-import { BEND, CC, OFF, ON, PC, type Smf, type SmfEv } from '@lib/music/smf';
-import { TempoMap } from '@lib/music/tempo';
-import { type Line, Transport, tableLine } from '@lib/music/transport';
+import { BEND, CC, OFF, ON, PC, type SmfEv } from '@lib/music/smf';
+import { Transport } from '@lib/music/transport';
+import { perfNow } from '@lib/num/clock';
 import { $, $$, setText } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { keyAt, padAt } from './draw';
+import type { SongData } from './midi';
 import { TRANSPOSE } from './params';
 import type { Part, State } from './parts';
-import { type Notify, nowS } from './view';
+import type { Notify } from './view';
 
-export const NO_SOUND = '音を出せませんでした';
-export const plMsg = (s: string) => setText('#pl-msg', s);
-/** 曲のデータ: 出来事・ON の終わりの拍・テンポ・小節 */
-export interface SongData {
-  smf: Smf;
-  /** ON の出来事の、対になる OFF の拍 */
-  offB: Map<SmfEv, number>;
-  tm: TempoMap;
-  line: Line;
-  progs: Map<number, number>;
-}
-export function prepare(smf: Smf): SongData {
-  const offB = new Map<SmfEv, number>(),
-    open = new Map<number, SmfEv[]>();
-  for (const e of smf.ev) {
-    const key = e.ch * 128 + e.a;
-    if (e.k === ON) {
-      const l = open.get(key) ?? [];
-      l.push(e);
-      open.set(key, l);
-    } else if (e.k === OFF) {
-      const on = open.get(key)?.shift();
-      if (on) offB.set(on, e.b);
-    }
-  }
-  const tm = new TempoMap(smf.tempo),
-    progs = new Map<number, number>();
-  for (const e of smf.ev) if (e.k === PC && !progs.has(e.ch)) progs.set(e.ch, e.a);
-  return {
-    smf,
-    offB,
-    tm,
-    progs,
-    line: tableLine({ starts: smf.starts, end: smf.end, sec: (b) => (tm.tau(b) * 60) / smf.bpm }),
-  };
-}
-
+const NO_SOUND = '音を出せませんでした';
+const plMsg = (s: string) => setText('#pl-msg', s);
+const nowS = () => perfNow() / 1000;
 interface Play {
   d: SongData;
   /** 拍と AudioContext の時刻の対応と、出来事の予約 */
