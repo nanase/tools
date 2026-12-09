@@ -16,6 +16,7 @@
  *
  * SPDX-License-Identifier: CC-BY-SA-2.5
  */
+import { unpackNotes } from '@lib/music/score-pack';
 import type { ScoreNote } from './types';
 
 /** 1 拍（4 分音符）を 480 に分けた時刻・長さ。1 音 9 文字: 前の音からの間（3）、長さ（3）、音の高さ（2）、鍵盤（1） */
@@ -127,24 +128,10 @@ const DATA =
   'AB4AB4A_AAAAADwAwCAB4AB4BEAAB4AB4BDAAAAADwAyCAB4AB4BBAAB4ADwBDAAAAADwAzCADwADwA_AAAAADwA3CACxAA_A-AAA_AFoA8A' +
   'AAAADwA4CADwADwA1CAB4AB4A-AAB4AFoA-AAAAADwA6CADwADwAuCAB4AB4A_AAB4AeAA_AAAAAeAAzC';
 
-const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
-const v = (s: string) => [...s].reduce((x, c) => x * 64 + A.indexOf(c), 0);
-
 /** テンポの変化: [拍, 基本のテンポに対する比]。最初の項より前の比は 1 */
 export const TEMPO: readonly [number, number][] = [];
 
 /** 音符（1269 音、74 小節。4/4 拍子、最初の 0.5 拍は弱起） */
 export function notes(): ScoreNote[] {
-  const out: ScoreNote[] = [];
-  let t = 0;
-  for (let i = 0; i < DATA.length; i += 9) {
-    t += v(DATA.slice(i, i + 3));
-    out.push({
-      t: t / 480,
-      d: v(DATA.slice(i + 3, i + 6)) / 480,
-      n: v(DATA.slice(i + 6, i + 8)),
-      h: v(DATA[i + 8]),
-    });
-  }
-  return out;
+  return unpackNotes(DATA, false);
 }

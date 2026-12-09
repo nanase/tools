@@ -6,8 +6,10 @@
  * 実際には両手とも同じ手鍵盤で弾くことが多い曲でも、データは譜表で分けておく。
  * 同じ時刻・同じ高さの音は同じ鍵盤の中でだけ 1 つにまとめ、2 つの手鍵盤で同時に鳴る同じ音は両方残す
  */
+
+import { DIV } from '../src/lib/music/score-pack';
 import { PIECES } from '../src/tools/organ/score';
-import { build, DIV, type Kind, type Midi, type Note, noteName, type Piece, type RawNote } from './score-midi';
+import { build, type Kind, type Midi, type Note, noteName, type Piece, type RawNote } from './score-midi';
 
 const kind: Kind = {
   dir: new URL('../src/tools/organ/scores/', import.meta.url),

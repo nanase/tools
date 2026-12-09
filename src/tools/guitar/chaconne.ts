@@ -16,6 +16,7 @@
  *
  * SPDX-License-Identifier: CC-BY-SA-3.0
  */
+import { unpack } from '@lib/music/score-pack';
 import type { Placed } from './score';
 
 /** 1 拍（4 分音符）を 480 に分けた時刻・長さ。1 音 11 文字: 前の音からの間（3）、長さ（3）、音の高さ − 40（1）、弦 × 24 + フレット（2）、ベロシティ（2） */
@@ -335,9 +336,6 @@ const DATA =
   'AB4AB4MBKBgAB4AB4PAwBgAB4AB4SAzBfAB4AB4RAyBeAB4AB4PAwBgAB4AB4YAABeAB4AB4PAwBhAB4AHgKBlBbAAWAHKNBLBbAHKAHgDB7BaAAWADaKBlBbAAeAC8NBLBc' +
   'ADaADSKBlBXAAlACtMBKBYACtAPAFB9BXAAPABpMBKBXABpAA8NBLBaAA8AAtMBKBYAAtAAlNBLBXAAeAAlMBnBXAAlAAlNBLBWAAmAAlMBKBVAAlAAlNBLBUAAmAAlMBKBT' +
   'AAlAAlNBLBSAAmAAlMBKBSAAlAA8NBLBQAA1AA0MBnBPAAtAAtNBLBTAAtAA8MBKBUAA8ADwKBIBWADwAWgKBlBjAAWAWKNBLBkAA1AVVWAbBm';
-
-const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
-const v = (s: string) => [...s].reduce((x, c) => x * 64 + A.indexOf(c), 0);
 
 /** テンポの変化: [拍, 基本のテンポに対する比]。最初の項より前の比は 1 */
 export const TEMPO: readonly [number, number][] = [
@@ -1520,15 +1518,15 @@ export function chaconne(): Placed[] {
   const out: Placed[] = [];
   let t = 0;
   for (let i = 0; i < DATA.length; i += 11) {
-    t += v(DATA.slice(i, i + 3));
-    const sf = v(DATA.slice(i + 7, i + 9));
+    t += unpack(DATA.slice(i, i + 3));
+    const sf = unpack(DATA.slice(i + 7, i + 9));
     out.push({
       t: t / 480,
-      d: v(DATA.slice(i + 3, i + 6)) / 480,
-      n: v(DATA[i + 6]) + 40,
+      d: unpack(DATA.slice(i + 3, i + 6)) / 480,
+      n: unpack(DATA[i + 6]) + 40,
       s: Math.floor(sf / 24),
       f: sf % 24,
-      v: v(DATA.slice(i + 9, i + 11)),
+      v: unpack(DATA.slice(i + 9, i + 11)),
     });
   }
   return out;

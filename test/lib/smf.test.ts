@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BEND, barStarts, CC, OFF, ON, PC, parseSmf, SmfError } from '../../src/lib/music/smf';
+import { BEND, barStarts, CC, OFF, ON, PC, parseSmf, readSmf, SmfError } from '../../src/lib/music/smf';
 import { smfBytes } from '../smf-bytes';
 
 describe('MIDI ファイル', () => {
@@ -124,5 +124,70 @@ describe('トラック', () => {
       [1, 48],
     ]);
     expect(s.names).toEqual(['Violin', '']);
+  });
+});
+
+describe('トラックごとの出来事', () => {
+  it('時刻は tick のまま、チャンネルの出来事とメタイベントに分ける（トラックの終わりは含めない）', () => {
+    const r = readSmf(
+      smfBytes(1, 96, [
+        [
+          [0, 0xff, 0x51, 3, 0x07, 0xa1, 0x20],
+          [96, 0xff, 0x03, 2, 0x41, 0x42],
+        ],
+        [
+          [0, 0x92, 60, 100],
+          [48, 60, 0],
+          [0, 0xc2, 5],
+        ],
+      ]),
+    );
+    expect(r.ppq).toBe(96);
+    expect(r.tracks.map((t) => t.length)).toEqual([2, 3]);
+    expect(r.tracks[0][0]).toMatchObject({ t: 0, ty: 0xff, a: 0x51 });
+    expect([...(r.tracks[0][1].d ?? [])]).toEqual([0x41, 0x42]);
+    expect(r.tracks[0][1].t).toBe(96);
+    expect(r.tracks[1]).toEqual([
+      { t: 0, ty: 0x90, ch: 2, a: 60, v: 100 },
+      { t: 48, ty: 0x90, ch: 2, a: 60, v: 0 },
+      { t: 48, ty: 0xc0, ch: 2, a: 5, v: 0 },
+    ]);
+  });
+  it('MIDI ファイルでないものは読めない', () => {
+    expect(() => readSmf(new Uint8Array([1, 2, 3]))).toThrow(SmfError);
+  });
+  it('ランニングステータスは前の状態バイトを引き継ぎ、同じ時刻の出来事は書かれた順に並ぶ', () => {
+    const [msgs] = readSmf(
+      smfBytes(0, 480, [
+        [
+          [0, 0x90, 60, 100],
+          [480, 60, 0],
+          [0, 62, 90],
+        ],
+      ]),
+    ).tracks;
+    expect(msgs.map((m) => [m.t, m.ty, m.a, m.v])).toEqual([
+      [0, 0x90, 60, 100],
+      [480, 0x90, 60, 0],
+      [480, 0x90, 62, 90],
+    ]);
+  });
+  it('トラックの終わりより後ろは読まず、出来事のないトラックは空の列になる', () => {
+    const r = readSmf(
+      smfBytes(1, 480, [
+        [
+          [0, 0x90, 60, 100],
+          [480, 0xff, 0x2f, 0],
+          [480, 0x80, 60, 0],
+        ],
+        [],
+      ]),
+    );
+    expect(r.tracks.map((t) => t.length)).toEqual([1, 0]);
+  });
+  it('途中で切れたファイルと、フォーマット 2 は読めない', () => {
+    const smf = smfBytes(1, 480, [[[0, 0x90, 60, 100]]]);
+    expect(() => readSmf(smf.subarray(0, smf.length - 6))).toThrow(SmfError);
+    expect(() => readSmf(smfBytes(2, 480, [[[0, 0x90, 60, 100]]]))).toThrow(SmfError);
   });
 });

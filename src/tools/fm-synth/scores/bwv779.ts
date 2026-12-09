@@ -8,6 +8,7 @@
  *
  * 原作はパブリックドメイン（Mutopia の表記は Public Domain）。このファイルと bwv779.mid も著作権を主張しない。
  */
+import { unpackNotes } from '@lib/music/score-pack';
 import type { ScoreNote } from './types';
 
 /** 1 拍（4 分音符）を 480 に分けた時刻・長さ。1 音 9 文字: 前の音からの間（3）、長さ（3）、音の高さ（2）、鍵盤（1） */
@@ -63,24 +64,10 @@ const DATA =
   'AB4ADwA6AAAAAB4ArBAB4AB4AtBAB4ADwBBAAAAAB4ArBAB4AB4ApBAB4ADwA5AAAAAB4AwBAB4AB4AuBAB4ADwBBAAAAAB4AtBAB4AB4AuB' +
   'AB4ADwA3AAAAADwAwBADwADwBAAAAAADwAkBADwAHgA5AAAAAHgA8AAAAAHgBBAAAAAHgApB';
 
-const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
-const v = (s: string) => [...s].reduce((x, c) => x * 64 + A.indexOf(c), 0);
-
 /** テンポの変化: [拍, 基本のテンポに対する比]。最初の項より前の比は 1 */
 export const TEMPO: readonly [number, number][] = [];
 
 /** 音符（596 音、33 小節と 1 拍。3/4 拍子） */
 export function notes(): ScoreNote[] {
-  const out: ScoreNote[] = [];
-  let t = 0;
-  for (let i = 0; i < DATA.length; i += 9) {
-    t += v(DATA.slice(i, i + 3));
-    out.push({
-      t: t / 480,
-      d: v(DATA.slice(i + 3, i + 6)) / 480,
-      n: v(DATA.slice(i + 6, i + 8)),
-      h: v(DATA[i + 8]),
-    });
-  }
-  return out;
+  return unpackNotes(DATA, false);
 }
