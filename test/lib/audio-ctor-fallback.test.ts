@@ -16,7 +16,20 @@ function node(): unknown {
   });
 }
 
-/** create で始まるメソッドはどれもノードを返す AudioContext の代わり */
+/** ページが呼ぶ create 系のメソッド */
+const CREATE = [
+  'createGain',
+  'createOscillator',
+  'createBuffer',
+  'createBufferSource',
+  'createBiquadFilter',
+  'createDynamicsCompressor',
+  'createConvolver',
+  'createStereoPanner',
+  'createAnalyser',
+];
+
+/** create 系のメソッドがどれもノードを返す AudioContext の代わり */
 class FakeAc {
   state: AudioContextState = 'running';
   sampleRate = 48000;
@@ -24,10 +37,7 @@ class FakeAc {
   readonly destination = node();
   constructor() {
     made++;
-    return new Proxy(this, {
-      get: (t, k, r) =>
-        k in t ? Reflect.get(t, k, r) : typeof k === 'string' && k.startsWith('create') ? () => node() : undefined,
-    });
+    for (const k of CREATE) (this as unknown as Record<string, unknown>)[k] = () => node();
   }
   resume(): Promise<void> {
     return Promise.resolve();
@@ -126,5 +136,28 @@ describe.each(Object.entries(ENVS))('%s の環境', (name, env) => {
     /* 音が無くても、光ってからの時間は進む */
     if (!sound) expect(a.now()).toBeGreaterThan(0);
     expectMade();
+  });
+
+  it('z 変換: 音を鳴らしても止まらない', async () => {
+    const { AU } = await import('../../src/tools/z-transform/fig');
+    const x = new Float32Array(800);
+    expect(() => {
+      AU.play(x, { loop: true });
+      AU.osc(440);
+      AU.elapsed();
+      AU.stop();
+    }).not.toThrow();
+    expectMade();
+  });
+
+  it.skipIf(sound)('z 変換: 鳴らせないときは、押した状態のあとで onstop を呼んで戻す', async () => {
+    const { AU } = await import('../../src/tools/z-transform/fig');
+    const onstop = vi.fn();
+    AU.play(new Float32Array(800), { onstop });
+    AU.osc(440, { onstop });
+    /* 呼び出しの直後はまだ呼ばず、呼んだ側が押した状態にしたあとで呼ぶ */
+    expect(onstop).not.toHaveBeenCalled();
+    await Promise.resolve();
+    expect(onstop).toHaveBeenCalledTimes(2);
   });
 });

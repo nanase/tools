@@ -422,11 +422,14 @@ class Player {
   private t0 = 0;
   dur = 0;
 
-  get(): { c: AudioContext; out: GainNode } {
+  /** AudioContext の無い環境では null（鳴らさない） */
+  get(): { c: AudioContext; out: GainNode } | null {
     let c = this.ctx;
     let out = this.out;
     if (!c || !out) {
-      c = new (audioCtor() as typeof AudioContext)();
+      const AC = audioCtor();
+      if (!AC) return null;
+      c = new AC();
       out = c.createGain();
       out.gain.value = 0.8;
       out.connect(c.destination);
@@ -435,6 +438,11 @@ class Player {
     }
     if (c.state === 'suspended') c.resume();
     return { c, out };
+  }
+  /** AudioContext が無いとき。呼んだ側が押した状態にしたあとで onstop を呼び、すぐ止まったことにする */
+  private silent(o: PlayOpts): null {
+    if (o.onstop) queueMicrotask(o.onstop);
+    return null;
   }
   stop(fd = 0.03): void {
     if (this.src && this.g && this.ctx) {
@@ -457,8 +465,10 @@ class Player {
     f?.();
   }
   // x: 8000 標本/秒の列
-  play(x: Float32Array, o: PlayOpts = {}): AudioBufferSourceNode {
-    const { c, out } = this.get();
+  play(x: Float32Array, o: PlayOpts = {}): AudioBufferSourceNode | null {
+    const a = this.get();
+    if (!a) return this.silent(o);
+    const { c, out } = a;
     this.stop(0.02);
     const y = upsample(x, FS, c.sampleRate, !!o.periodic);
     const b = c.createBuffer(1, y.length, c.sampleRate);
@@ -488,8 +498,10 @@ class Player {
     };
     return s;
   }
-  osc(freq: number, o: PlayOpts = {}): OscillatorNode {
-    const { c, out } = this.get();
+  osc(freq: number, o: PlayOpts = {}): OscillatorNode | null {
+    const a = this.get();
+    if (!a) return this.silent(o);
+    const { c, out } = a;
     this.stop(0.02);
     const s = c.createOscillator();
     s.frequency.value = freq;
