@@ -7,7 +7,6 @@ import { initInput } from '@lib/audio-input/input';
 import { spectra, type Win, winData, winOf } from '@lib/dsp/fft';
 import { toDb } from '@lib/num/db';
 import { fmtR, minus, ro } from '@lib/num/format';
-import { storeToggle } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import {
   type Axis,
@@ -27,6 +26,7 @@ import { Choice } from '@lib/ui/choice';
 import { $, setHtml as html, setText as txt } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
 import { ParamGroup } from '@lib/ui/param';
+import { storeToggle } from '@lib/ui/store';
 import { cssVars } from '@lib/ui/theme';
 import { Toggle } from '@lib/ui/toggle';
 import { AVG, type Avg, type Key, PARAMS } from './params';

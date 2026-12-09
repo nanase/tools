@@ -7,17 +7,17 @@ import { EngineAudio } from '@lib/acoustics/engine/audio';
 import { VOL as ENGINE_VOL } from '@lib/acoustics/engine/params';
 import type { MufflerId } from '@lib/acoustics/engine/spec';
 import { activates } from '@lib/audio/gesture';
-import { asleep } from '@lib/audio/pause';
-import { store } from '@lib/page/store';
-import { storedBoolean } from '@lib/page/stored';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
+import { asleep } from '@lib/ui/device';
 import { $, $$, esc, setText } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
 import { initFullscreen } from '@lib/ui/fullscreen';
+import { reserveHeight } from '@lib/ui/keep-height';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
-import { reserveHeight } from '@lib/ui/reserve';
+import { store } from '@lib/ui/store';
+import { storedBoolean } from '@lib/ui/stored';
 import { onThemeChange } from '@lib/ui/theme';
 import {
   cfLabel,
@@ -735,7 +735,7 @@ new ParamGroup<'vol'>([VOL], (v) => {
   volDb = v.vol;
   audio.vol(v.vol);
 });
-/* スマートフォンで画面が隠れたら音を止める（lib/audio/pause.ts と同じ考え） */
+/* スマートフォンで画面が隠れたら音を止める（lib/ui/device.ts と同じ考え） */
 document.addEventListener('visibilitychange', () => {
   if (asleep() && S.snd) {
     audio.stop();

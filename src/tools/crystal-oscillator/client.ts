@@ -1,8 +1,6 @@
 /** 水晶発振回路のページの入口: 水晶の選択 → 入力 → 計算 → 回路図の動き・地点の札・波形・発振する範囲・計算結果・共振の鋭さ */
 
 import { comma, fmt, fmtR, ro } from '@lib/num/format';
-import { store, stored } from '@lib/page/store';
-import { storedOneOf, storedString } from '@lib/page/stored';
 import { initToolPage } from '@lib/page/tool-page';
 import { $, $$, setHtml, setText, svgEl } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
@@ -10,6 +8,8 @@ import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
 import { posOf } from '@lib/ui/param-core';
 import { DV, nice, SW } from '@lib/ui/scope';
+import { store, stored } from '@lib/ui/store';
+import { storedOneOf, storedString } from '@lib/ui/stored';
 import { onThemeChange } from '@lib/ui/theme';
 import { CRYSTALS, type Crystal, XT } from './crystals';
 import { drawMap, drawQ, type MapAxis, type MapInfo, mapPick, stateColors } from './fig';

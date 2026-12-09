@@ -4,11 +4,9 @@
  */
 
 import { type Scale, SortAudio, TONE_MAX, type Wave } from '@lib/algo/sort-audio';
-import { autoPause } from '@lib/audio/pause';
+import { autoPause } from '@lib/music/auto-pause';
 import { perfNow } from '@lib/num/clock';
 import { comma } from '@lib/num/format';
-import { store, stored, storeToggle } from '@lib/page/store';
-import { storedArray } from '@lib/page/stored';
 import { initToolPage } from '@lib/page/tool-page';
 import { bigO } from '@lib/ui/big-o';
 import { Choice } from '@lib/ui/choice';
@@ -16,6 +14,8 @@ import { $, $$ } from '@lib/ui/dom';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
 import { bindStepTransport, StepClock } from '@lib/ui/step-player';
+import { store, stored, storeToggle } from '@lib/ui/store';
+import { storedArray } from '@lib/ui/stored';
 import { onThemeChange } from '@lib/ui/theme';
 import { ALGS, algOf, findAlg } from './algorithms';
 import { type DataKind, DISTS, type Dist, distName, gen, resample } from './data';

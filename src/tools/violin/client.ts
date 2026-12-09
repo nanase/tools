@@ -4,24 +4,24 @@
  */
 
 import { specPlot, wavePlot } from '@lib/acoustics/plot';
-import { autoPause } from '@lib/audio/pause';
 import { acoustics, ROOM_OFF_NOTE, reverbSpec, roomOf } from '@lib/audio/reverb';
 import { spectra } from '@lib/dsp/fft';
+import { autoPause } from '@lib/music/auto-pause';
 import { logMap, MidiBox, touchOf } from '@lib/music/midi';
 import { pickSingle } from '@lib/music/midi-file';
 import { MidiFileBox, NO_PART } from '@lib/music/midi-file-box';
 import { noteHz } from '@lib/music/note';
-import { movePlayStore, outVol, type PlayKey, TEMPO } from '@lib/music/play';
+import { movePlayStore, outVol, type PlayKey, TEMPO } from '@lib/music/play-params';
 import { type Line, Transport, tableLine } from '@lib/music/transport';
 import { perfNow } from '@lib/num/clock';
 import { fmt, fmtR, minus, plain, ro } from '@lib/num/format';
-import { store } from '@lib/page/store';
-import { storedOneOf } from '@lib/page/stored';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, setHtml as html, setText as txt } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { SW } from '@lib/ui/scope';
+import { store } from '@lib/ui/store';
+import { storedOneOf } from '@lib/ui/stored';
 import { ViolinAudio } from './audio';
 import { BODY_DEFAULT, type BodySpec, BRIDGE, makeBody, radiation, yTop } from './body';
 import { MU_INF, MU_S } from './bow';

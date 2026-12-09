@@ -4,14 +4,14 @@
  */
 
 import { commaJa } from '@lib/num/format';
-import { storeToggle } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$, setHtml as html, setText as txt } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
+import { reserveHeight } from '@lib/ui/keep-height';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
-import { reserveHeight } from '@lib/ui/reserve';
+import { storeToggle } from '@lib/ui/store';
 import { onThemeChange } from '@lib/ui/theme';
 import { drawBox, drawLedger, drawTape, drawTemp, fitBox, J_PER_BIT, kelvin, readCols } from './fig';
 import { Gas, type Mode, MS } from './gas';

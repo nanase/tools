@@ -6,9 +6,9 @@
  */
 
 import { EngineAudio } from '@lib/acoustics/engine/audio';
-import { asleep } from '@lib/audio/pause';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
+import { asleep } from '@lib/ui/device';
 import { $, $$, setText } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
 import { initFullscreen } from '@lib/ui/fullscreen';
@@ -407,7 +407,7 @@ sndBtn.addEventListener('click', async () => {
 new ParamGroup<'vol'>([VOL], (v) => {
   audio.vol(v.vol);
 });
-/* スマートフォンで画面が隠れたら音を止める（lib/audio/pause.ts と同じ考え） */
+/* スマートフォンで画面が隠れたら音を止める（lib/ui/device.ts と同じ考え） */
 document.addEventListener('visibilitychange', () => {
   if (asleep() && S.snd) {
     audio.stop();

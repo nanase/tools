@@ -14,7 +14,7 @@ async function open(saved: Record<string, unknown> | string) {
   });
   vi.stubGlobal('addEventListener', vi.fn());
   vi.resetModules();
-  return import('../../src/lib/page/stored');
+  return import('../../src/lib/ui/stored');
 }
 
 beforeEach(() => {

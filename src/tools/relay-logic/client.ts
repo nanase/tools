@@ -5,12 +5,12 @@
  */
 
 import { perfNow } from '@lib/num/clock';
-import { forget, store } from '@lib/page/store';
-import { storedString } from '@lib/page/stored';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$, svgEl } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
+import { forget, store } from '@lib/ui/store';
+import { storedString } from '@lib/ui/stored';
 import { ensure, play, setSound, soundOn } from './audio';
 import { DEF, DEFS, type Def } from './circuits';
 import { buildCircuit, type Circuit, conduct, ideal, loadsOn, type Pt } from './net';

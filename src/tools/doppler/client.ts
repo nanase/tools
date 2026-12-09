@@ -6,12 +6,12 @@
 
 import { absorption, soundSpeed } from '@lib/audio/air';
 import { onPick, pickAct } from '@lib/audio/gesture';
-import { asleep } from '@lib/audio/pause';
 import { pixelRatio, resizeCanvas } from '@lib/gfx/canvas';
 import { perfNow } from '@lib/num/clock';
 import { minus } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
+import { asleep } from '@lib/ui/device';
 import { $, svgEl } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { DV, nice } from '@lib/ui/scope';
@@ -235,7 +235,7 @@ function start(): void {
   sentS = sentL = 0;
   key(clock());
 }
-/* スマートフォンで画面が隠れたら止める（lib/audio/pause.ts と同じ考え） */
+/* スマートフォンで画面が隠れたら止める（lib/ui/device.ts と同じ考え） */
 document.addEventListener('visibilitychange', () => {
   if (asleep() && playing) {
     audio.stop();

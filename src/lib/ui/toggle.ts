@@ -1,7 +1,7 @@
 /**
  * 押すたびに入り・切りを入れ替えるボタン（.tg、components/LedToggle.astro）。
  * 状態は aria-pressed が持ち、押すと入れ替えて、表示を合わせてから onChange(on) を呼ぶ。
- * key を渡すと、入りのときだけ true を保存し（lib/page/store.ts。切りに戻したら消す）、開き直したときに戻す。
+ * key を渡すと、入りのときだけ true を保存し（lib/ui/store.ts。切りに戻したら消す）、開き直したときに戻す。
  * 戻すときは onChange を呼ばないので、呼び出し側で on を読んで状態を合わせる。
  * 初めの状態は、マークアップの aria-pressed（LedToggle の on）。
  *
@@ -10,7 +10,7 @@
  * storeToggle は保存した値に戻すとき click するので、このときは onChange が呼ばれる
  */
 
-import { forget, store, stored } from '../page/store';
+import { forget, store, stored } from './store';
 
 export interface ToggleOptions {
   /** 保存のキー。入りのときだけ true を保存する。なければ保存しない */

@@ -4,9 +4,9 @@
  */
 
 import { initSite } from '@lib/page/site';
-import { forget, store } from '@lib/page/store';
 import { $, $$, foldKey } from '@lib/ui/dom';
 import { FADE_IN, fx } from '@lib/ui/motion';
+import { forget, store } from '@lib/ui/store';
 import { drop, play } from './card-motion';
 
 initSite();

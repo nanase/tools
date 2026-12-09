@@ -4,8 +4,8 @@
  * 要素は jupiter.astro などの SitePicker の部分（id は loc-…）
  */
 import type { Obs } from '../astro/observer';
-import { store, stored } from '../page/store';
 import { $, esc, norm } from '../ui/dom';
+import { store, stored } from '../ui/store';
 import { loadLand } from './land';
 
 export interface Place {

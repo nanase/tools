@@ -5,12 +5,12 @@
  */
 
 import { onPick, pickAct } from '@lib/audio/gesture';
-import { asleep } from '@lib/audio/pause';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
+import { asleep } from '@lib/ui/device';
 import { $, $$, setHtml as html, setText as txt } from '@lib/ui/dom';
+import { reserveHeight } from '@lib/ui/keep-height';
 import { ParamGroup } from '@lib/ui/param';
-import { reserveHeight } from '@lib/ui/reserve';
 import { cssVars } from '@lib/ui/theme';
 import type { Wav } from '../wavelet/dwt';
 import { type Clip, clip, type Noise, quietest, rms } from './clips';

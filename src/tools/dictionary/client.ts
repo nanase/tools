@@ -6,9 +6,8 @@
  */
 
 import { SortAudio, TONE_MAX } from '@lib/algo/sort-audio';
-import { autoPause } from '@lib/audio/pause';
+import { autoPause } from '@lib/music/auto-pause';
 import { comma } from '@lib/num/format';
-import { store, stored, storeToggle } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { bigO } from '@lib/ui/big-o';
 import { Choice } from '@lib/ui/choice';
@@ -16,6 +15,7 @@ import { $, $$ } from '@lib/ui/dom';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
 import { bindStepTransport, StepClock } from '@lib/ui/step-player';
+import { store, stored, storeToggle } from '@lib/ui/store';
 import { onThemeChange } from '@lib/ui/theme';
 import { type Cell, describe, drawFig, hitAt, readColors, shapeOf } from './fig';
 import {

@@ -6,7 +6,7 @@ import { bitStr, hex2 } from '@lib/imgfmt/bits';
 import { canonicalCodes } from '@lib/imgfmt/png/huffman';
 import { LEN_BASE, LEN_EXTRA } from '@lib/imgfmt/png/tables';
 import { TK_END, TK_LIT, TK_MATCH } from '@lib/imgfmt/png/trace';
-import { reserveHeight } from '@lib/ui/reserve';
+import { reserveHeight } from '@lib/ui/keep-height';
 import type { Model } from './model';
 
 const X0 = 56,

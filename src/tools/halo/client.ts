@@ -4,14 +4,14 @@
 
 import { perfNow } from '@lib/num/clock';
 import { minus } from '@lib/num/format';
-import { forget, store, stored } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$, esc, setHtml as html, setText as txt } from '@lib/ui/dom';
 import { initFullscreen } from '@lib/ui/fullscreen';
+import { reserveHeight } from '@lib/ui/keep-height';
 import { ParamGroup } from '@lib/ui/param';
-import { reserveHeight } from '@lib/ui/reserve';
 import { addRow, mark } from '@lib/ui/reset';
+import { forget, store, stored } from '@lib/ui/store';
 import { initCompare } from './compare';
 import { caption, FIG, type FigHalo, type FigRay, figOf, figureSvg, findRay } from './figure';
 import {

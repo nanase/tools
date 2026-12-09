@@ -5,12 +5,12 @@
 
 import { pixelRatio } from '@lib/gfx/canvas';
 import { perfNow } from '@lib/num/clock';
-import { forget, store, stored } from '@lib/page/store';
-import { storedNumber, storedString } from '@lib/page/stored';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$, setHtml, setText } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
+import { forget, store, stored } from '@lib/ui/store';
+import { storedNumber, storedString } from '@lib/ui/stored';
 import { cssVars, onThemeChange } from '@lib/ui/theme';
 import { mountHow } from './how';
 import { LP, TINT } from './params';

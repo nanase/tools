@@ -8,8 +8,8 @@
  * root が hidden の要素なら、開いている間だけ出す（全画面専用の枠）
  */
 
-import { store, stored } from '../page/store';
 import { hide as hideBubble } from './bubble';
+import { store, stored } from './store';
 
 export interface FsOptions {
   root: HTMLElement;

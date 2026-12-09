@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { asleep, autoPause, lookahead } from '../../src/lib/audio/pause';
+import { autoPause, lookahead } from '../../src/lib/music/auto-pause';
+import { asleep } from '../../src/lib/ui/device';
 
 afterEach(() => {
   vi.unstubAllGlobals();

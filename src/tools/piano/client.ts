@@ -27,25 +27,25 @@ import {
   pianoTypeOf,
   tuning,
 } from '@lib/acoustics/piano/strings';
-import { autoPause, lookahead } from '@lib/audio/pause';
 import { acoustics, ROOM_OFF_NOTE, reverbSpec, roomOf } from '@lib/audio/reverb';
 import { spectra } from '@lib/dsp/fft';
+import { autoPause, lookahead } from '@lib/music/auto-pause';
 import { barStarts } from '@lib/music/bars';
 import { logMap, MidiBox, pedalOn, type Touch, touchOf } from '@lib/music/midi';
 import { MidiFileBox, NO_PART } from '@lib/music/midi-file-box';
 import { noteName } from '@lib/music/note';
-import { movePlayStore, outVol, type PlayKey, TEMPO } from '@lib/music/play';
+import { movePlayStore, outVol, type PlayKey, TEMPO } from '@lib/music/play-params';
 import { evenLine, type Line, Transport, tableLine } from '@lib/music/transport';
 import { perfNow } from '@lib/num/clock';
 import { toDb } from '@lib/num/db';
 import { fmt, fmtR, minus, plain, ro } from '@lib/num/format';
-import { store } from '@lib/page/store';
-import { storedOneOf } from '@lib/page/stored';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, setHtml as html, setText as txt } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { SW } from '@lib/ui/scope';
+import { store } from '@lib/ui/store';
+import { storedOneOf } from '@lib/ui/stored';
 import { HI as FILE_HI, LO as FILE_LO, fileSong } from './file';
 import { KbCanvas, pedalSpans, type RollNote, type RollView, rollWindow } from './kbview';
 import { type KbView, Keys } from './keys';

@@ -4,11 +4,11 @@
  * 「自動」の間は場面ごとに決めた順で入力を押し続ける。手で押すと「自動」を切る
  */
 import { perfNow } from '@lib/num/clock';
-import { forget, store } from '@lib/page/store';
-import { storedString } from '@lib/page/stored';
 import { initToolPage } from '@lib/page/tool-page';
 import { $, $$ } from '@lib/ui/dom';
 import { RM } from '@lib/ui/motion';
+import { forget, store } from '@lib/ui/store';
+import { storedString } from '@lib/ui/stored';
 import { setSound, sfx, soundHidden, soundOn, unlockSound } from './audio';
 import { diagramSvg, lightDiagram, ringPath } from './diagram';
 import type { Anim, Kit, Scene, Tr } from './kit';

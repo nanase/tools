@@ -5,11 +5,11 @@
 
 import { perfNow } from '@lib/num/clock';
 import { fmt, fmtR, plain, ro } from '@lib/num/format';
-import { storeToggle } from '@lib/page/store';
 import { Choice } from '@lib/ui/choice';
 import { $, setHtml as html, setText as txt } from '@lib/ui/dom';
 import { RM } from '@lib/ui/motion';
 import { DV, SW } from '@lib/ui/scope';
+import { storeToggle } from '@lib/ui/store';
 import { onThemeChange } from '@lib/ui/theme';
 import { Toggle } from '@lib/ui/toggle';
 import {

@@ -5,14 +5,14 @@
 
 import { perfNow } from '@lib/num/clock';
 import { fmtR } from '@lib/num/format';
-import { forget, store } from '@lib/page/store';
-import { storedOneOf, storedString } from '@lib/page/stored';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$, setText as txt } from '@lib/ui/dom';
+import { reserveHeight } from '@lib/ui/keep-height';
 import { ParamGroup } from '@lib/ui/param';
-import { reserveHeight } from '@lib/ui/reserve';
 import { addRow } from '@lib/ui/reset';
+import { forget, store } from '@lib/ui/store';
+import { storedOneOf, storedString } from '@lib/ui/stored';
 import { Synth } from './audio';
 import { A4, AB_MS, type Key, REHIT_MS, VOL } from './params';
 import {

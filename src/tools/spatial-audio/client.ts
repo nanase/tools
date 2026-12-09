@@ -5,12 +5,12 @@
  */
 
 import { onPick, pickAct } from '@lib/audio/gesture';
-import { autoPause } from '@lib/audio/pause';
-import { store, stored } from '@lib/page/store';
+import { autoPause } from '@lib/music/auto-pause';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$, setText as txt } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
+import { store, stored } from '@lib/ui/store';
 import { onThemeChange } from '@lib/ui/theme';
 import { SpatialAudio } from './audio';
 import { SceneView } from './fig';

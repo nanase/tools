@@ -6,11 +6,11 @@
 
 import type { GateType, SymStyle } from '@lib/logic/gate-shape';
 import { random } from '@lib/num/rng';
-import { forget, store, stored } from '@lib/page/store';
-import { storedString } from '@lib/page/stored';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
+import { forget, store, stored } from '@lib/ui/store';
+import { storedString } from '@lib/ui/stored';
 import { Toggle } from '@lib/ui/toggle';
 import { GNAME } from './gates';
 import { SAMPLE, SAMPLES } from './samples';

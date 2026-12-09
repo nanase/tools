@@ -54,7 +54,7 @@ const base = import.meta.env.BASE_URL;
 <Rail current={tool?.id} page={tool?.name} />
 <main class="wrap">
   <slot />
-  {/* 保存した枠の開閉（lib/page/store.ts の o:<見出しの id>）を、描く前に戻す。動作は lib/page/tool-page.ts */}
+  {/* 保存した枠の開閉（lib/ui/store.ts の o:<見出しの id>）を、描く前に戻す。動作は lib/page/tool-page.ts */}
   <script is:inline data-cfasync="false">try{var s=JSON.parse(localStorage.getItem('settings:'+location.pathname)||'{}');document.querySelectorAll('[data-fold]').forEach(function(p){var v=s['o:'+p.dataset.fold];if(typeof v!=='boolean')return;if(p.tagName==='DETAILS')p.open=v;else{p.classList.toggle('shut',!v);p.querySelector('.fold').setAttribute('aria-expanded',String(v))}})}catch(e){}</script>
 </main>
 <Footer note={note} />

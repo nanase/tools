@@ -18,25 +18,25 @@ import {
   waveIndex,
   waveOf,
 } from '@lib/acoustics/fm/synth';
-import { autoPause, lookahead } from '@lib/audio/pause';
 import { spectra } from '@lib/dsp/fft';
+import { autoPause, lookahead } from '@lib/music/auto-pause';
 import { MidiBox } from '@lib/music/midi';
 import { MidiFileBox, NO_PART } from '@lib/music/midi-file-box';
 import { noteHz } from '@lib/music/note';
-import { type PlayKey, TEMPO } from '@lib/music/play';
+import { type PlayKey, TEMPO } from '@lib/music/play-params';
 import { TempoMap } from '@lib/music/tempo';
 import { evenLine, type Line, Transport, tableLine } from '@lib/music/transport';
 import { perfNow } from '@lib/num/clock';
 import { toDb } from '@lib/num/db';
 import { same } from '@lib/num/eseries';
 import { fmt, fmtR, minus, plain } from '@lib/num/format';
-import { forget, store } from '@lib/page/store';
-import { storedNumber, storedOneOf } from '@lib/page/stored';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$, setHtml as html, setText as txt } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { DV } from '@lib/ui/scope';
+import { forget, store } from '@lib/ui/store';
+import { storedNumber, storedOneOf } from '@lib/ui/stored';
 import { cssVars } from '@lib/ui/theme';
 import { FmAudio } from './audio';
 import { algH, algSvg, algText, BOX_H, DW, fillOf, modW } from './diagram';

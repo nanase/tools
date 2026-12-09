@@ -8,11 +8,9 @@
 import type { BarShape } from '@lib/algo/bar-shapes';
 import { SHAPES } from '@lib/algo/bar-shapes';
 import { SortAudio, TONE_MAX } from '@lib/algo/sort-audio';
-import { autoPause } from '@lib/audio/pause';
+import { autoPause } from '@lib/music/auto-pause';
 import { comma } from '@lib/num/format';
 import { mulberry32 as rng } from '@lib/num/rng';
-import { store, stored, storeToggle } from '@lib/page/store';
-import { storedOneOf } from '@lib/page/stored';
 import { initToolPage } from '@lib/page/tool-page';
 import { bigO } from '@lib/ui/big-o';
 import { Choice } from '@lib/ui/choice';
@@ -20,6 +18,8 @@ import { $, $$ } from '@lib/ui/dom';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
 import { bindStepTransport, StepClock } from '@lib/ui/step-player';
+import { store, stored, storeToggle } from '@lib/ui/store';
+import { storedOneOf } from '@lib/ui/stored';
 import { onThemeChange } from '@lib/ui/theme';
 import { type Cell, drawFig, hitAt, readColors, shapeOf } from './fig';
 import {

@@ -7,13 +7,13 @@
 import { loadLand } from '@lib/geo/land';
 import { type Place, SitePicker, TOKYO } from '@lib/geo/site';
 import { epochNow, perfNow } from '@lib/num/clock';
-import { store } from '@lib/page/store';
-import { storedBoolean, storedRecord } from '@lib/page/stored';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { DatePicker } from '@lib/ui/date-picker';
 import { $, setText } from '@lib/ui/dom';
 import { bindRepeat } from '@lib/ui/repeat';
+import { store } from '@lib/ui/store';
+import { storedBoolean, storedRecord } from '@lib/ui/stored';
 import { PanZoom } from '@lib/ui/zoom';
 import { type Day, dayOf } from './day';
 import { boundView, coastPath, drawMap, lonLatAt } from './map';

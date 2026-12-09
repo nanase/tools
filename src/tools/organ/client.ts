@@ -6,25 +6,25 @@
  */
 
 import { OH, specPlot, wavePlot } from '@lib/acoustics/plot';
-import { autoPause, lookahead } from '@lib/audio/pause';
 import { acoustics, ROOM_OFF_NOTE, reverbSpec, roomOf } from '@lib/audio/reverb';
 import { spectra } from '@lib/dsp/fft';
+import { autoPause, lookahead } from '@lib/music/auto-pause';
 import { barStarts } from '@lib/music/bars';
 import { MidiBox } from '@lib/music/midi';
 import { MidiFileBox, NO_PART } from '@lib/music/midi-file-box';
 import { noteName } from '@lib/music/note';
-import { movePlayStore, outVol, type PlayKey, TEMPO } from '@lib/music/play';
+import { movePlayStore, outVol, type PlayKey, TEMPO } from '@lib/music/play-params';
 import { type Line, Transport, tableLine } from '@lib/music/transport';
 import { perfNow } from '@lib/num/clock';
 import { toDb } from '@lib/num/db';
 import { fmt, fmtR, minus, plain, ro } from '@lib/num/format';
-import { forget, store, stored } from '@lib/page/store';
-import { storedNumber, storedOneOf, storedRecord, storedString, storedStrings } from '@lib/page/stored';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$, setHtml as html, setText as txt } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { SW } from '@lib/ui/scope';
+import { forget, store, stored } from '@lib/ui/store';
+import { storedNumber, storedOneOf, storedRecord, storedString, storedStrings } from '@lib/ui/stored';
 import { OrganAudio } from './audio';
 import type { PipeMsg, WindDesc } from './engine';
 import { fileDefaults, fileSong } from './file';

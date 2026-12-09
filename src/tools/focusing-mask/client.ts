@@ -4,15 +4,15 @@
  */
 
 import { pixelRatio } from '@lib/gfx/canvas';
-import { forget, store, stored } from '@lib/page/store';
-import { storedFinite } from '@lib/page/stored';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, setHtml as html, setText as txt } from '@lib/ui/dom';
 import { initFullscreen } from '@lib/ui/fullscreen';
+import { reserveHeight } from '@lib/ui/keep-height';
 import { ParamGroup } from '@lib/ui/param';
-import { reserveHeight } from '@lib/ui/reserve';
 import { mark } from '@lib/ui/reset';
+import { forget, store, stored } from '@lib/ui/store';
+import { storedFinite } from '@lib/ui/stored';
 import { toRgba } from './camera';
 import { starBands } from './color';
 import { type Cam, expose, type Scene } from './engine';

@@ -1,6 +1,6 @@
 /** クラスタリングのページの状態: 選んだ手法・データ・描いた点と、表示と計算の上限。保存した値から戻す */
 
-import { stored } from '@lib/page/store';
+import { stored } from '@lib/ui/store';
 import { DATA, dataOf } from './data';
 import { DEF_SEL, findMethod } from './methods';
 import { SIZE } from './params';

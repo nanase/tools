@@ -5,10 +5,10 @@
  */
 
 import { pixelRatio } from '@lib/gfx/canvas';
-import { forget, store } from '@lib/page/store';
-import { storedOneOf } from '@lib/page/stored';
 import { initToolPage } from '@lib/page/tool-page';
 import { $, $$, esc } from '@lib/ui/dom';
+import { forget, store } from '@lib/ui/store';
+import { storedOneOf } from '@lib/ui/stored';
 import { onThemeChange } from '@lib/ui/theme';
 import { PRESET, PRESET_LABELS } from './data';
 import {

@@ -3,14 +3,14 @@
  * 図の中の ROM のビットを押すと、動かしたまま命令を書き換えられる。次にその行を読むと値の流れが変わる
  */
 
-import { autoPause } from '@lib/audio/pause';
+import { autoPause } from '@lib/music/auto-pause';
 import { perfNow } from '@lib/num/clock';
-import { storeToggle } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$, setText } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
 import { ParamGroup } from '@lib/ui/param';
+import { storeToggle } from '@lib/ui/store';
 import { bindFig, type Fig, type FigVals, type Lit } from './fig';
 import { type Cpu, chip, DEF_PROG, dec, type Exec, HLT, makeCpu, PROG, romOf, type Snap, snap, step } from './model';
 import { type Key, VOL } from './params';

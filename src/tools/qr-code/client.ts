@@ -5,13 +5,13 @@
 
 import { hex2 } from '@lib/imgfmt/bits';
 import { random } from '@lib/num/rng';
-import { forget, store } from '@lib/page/store';
-import { storedNumber, storedString } from '@lib/page/stored';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$, esc, setHtml as html, setText as txt } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { addRow, mark } from '@lib/ui/reset';
+import { forget, store } from '@lib/ui/store';
+import { storedNumber, storedString } from '@lib/ui/stored';
 import { type Decoded, decode } from './decode';
 import { type Cat, catOf, cwEdges, drawMap, drawMask, drawPlain, QZ, STAGE } from './draw';
 import { capBits, ccBits, type Encoded, type EncodeError, encode, MODE_NAME, type Mode } from './encode';

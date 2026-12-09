@@ -5,22 +5,22 @@
  */
 
 import { specPlot, wavePlot } from '@lib/acoustics/plot';
-import { autoPause } from '@lib/audio/pause';
 import { acoustics, ROOM_OFF_NOTE, reverbSpec, roomOf } from '@lib/audio/reverb';
 import { spectra } from '@lib/dsp/fft';
+import { autoPause } from '@lib/music/auto-pause';
 import { MidiBox, touchOf } from '@lib/music/midi';
 import { pickSingle } from '@lib/music/midi-file';
 import { MidiFileBox, NO_PART } from '@lib/music/midi-file-box';
 import { noteHz as mtof } from '@lib/music/note';
-import { movePlayStore, outVol, type PlayKey, TEMPO } from '@lib/music/play';
+import { movePlayStore, outVol, type PlayKey, TEMPO } from '@lib/music/play-params';
 import { type Line, Transport, tableLine } from '@lib/music/transport';
 import { fmt, fmtR, minus, plain, ro } from '@lib/num/format';
-import { store } from '@lib/page/store';
-import { storedOneOf } from '@lib/page/stored';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, setHtml as html, setText as txt } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
+import { store } from '@lib/ui/store';
+import { storedOneOf } from '@lib/ui/stored';
 import { type Frame, TrumpetAudio } from './audio';
 import { VALVE_LEN } from './bore';
 import { CALIB, RES_DEV } from './calib';

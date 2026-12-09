@@ -5,13 +5,13 @@
 
 import { onPick, pickAct } from '@lib/audio/gesture';
 import { fmt, fmtR, minus, parts, ro } from '@lib/num/format';
-import { store, stored, storeToggle } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, writeHtml as html, writeText as txt } from '@lib/ui/dom';
+import { reserveHeight } from '@lib/ui/keep-height';
 import { ParamGroup } from '@lib/ui/param';
-import { reserveHeight } from '@lib/ui/reserve';
 import { DV, SH, SW } from '@lib/ui/scope';
+import { store, stored, storeToggle } from '@lib/ui/store';
 import { toast } from '@lib/ui/toast';
 import { Toggle } from '@lib/ui/toggle';
 import { fixed, IH, type ImpPlot, impPlot, LV_HOT, lvX, sig } from '../biquad/plot';

@@ -5,7 +5,7 @@
 import { bitStr, hex2 } from '@lib/imgfmt/bits';
 import { paeth } from '@lib/imgfmt/png/filter';
 import { TK_END, TK_LIT, TK_MATCH, TK_STORED, tokenAtPos } from '@lib/imgfmt/png/trace';
-import { reserveHeight } from '@lib/ui/reserve';
+import { reserveHeight } from '@lib/ui/keep-height';
 import {
   bytePixels,
   channelOf,

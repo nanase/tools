@@ -6,12 +6,12 @@
 import { FAMS, type FamId, type Formula, famOf, isInt, maxIter, q1024 } from '@lib/cards/shared/mandelbrot-formula';
 import { clamp } from '@lib/num/clamp';
 import { perfNow } from '@lib/num/clock';
-import { store, stored } from '@lib/page/store';
-import { storedRecord } from '@lib/page/stored';
 import { initToolPage } from '@lib/page/tool-page';
 import { $, $$ } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
 import { initFullscreen } from '@lib/ui/fullscreen';
+import { store, stored } from '@lib/ui/store';
+import { storedRecord } from '@lib/ui/stored';
 import { fromDec, fromFix, toFix } from './fixed';
 import { mountHow } from './how';
 import { MORPH_MS, type Morph, morphAt, REAL_P_MAX, snapMix, snapPower } from './morph';

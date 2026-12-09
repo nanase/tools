@@ -2,7 +2,7 @@
 
 import { dictAt, type LzwTrace } from '@lib/imgfmt/gif/lzw';
 import { $ } from '@lib/ui/dom';
-import { reserveHeight } from '@lib/ui/reserve';
+import { reserveHeight } from '@lib/ui/keep-height';
 import { buildTree, type FrameView, stopLabel } from './model';
 
 /** 辞書の木に描く項目の数 */

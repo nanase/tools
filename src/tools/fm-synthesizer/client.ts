@@ -17,22 +17,22 @@ import {
   velGain,
 } from '@lib/acoustics/fm/engine';
 import { DRUM_DEFAULT, DRUM_TONES, GM_TONES } from '@lib/acoustics/fm/tones';
-import { autoPause, lookahead } from '@lib/audio/pause';
 import { reverbSpec, roomOf } from '@lib/audio/reverb';
+import { autoPause, lookahead } from '@lib/music/auto-pause';
 import { DRUM_HI, DRUM_LO, DRUM_NAMES, familyOf, GM_NAMES, PADS, padOf } from '@lib/music/gm';
 import { MidiBox } from '@lib/music/midi';
-import { outVol, type PlayKey, TEMPO } from '@lib/music/play';
+import { outVol, type PlayKey, TEMPO } from '@lib/music/play-params';
 import { BEND, CC, OFF, ON, PC, parseSmf, type Smf, type SmfEv } from '@lib/music/smf';
 import { TempoMap } from '@lib/music/tempo';
 import { type Line, Transport, tableLine } from '@lib/music/transport';
 import { perfNow } from '@lib/num/clock';
-import { forget, store, stored } from '@lib/page/store';
-import { storedNumbers, storedString } from '@lib/page/stored';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$, setText } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { addRow, mark } from '@lib/ui/reset';
+import { forget, store, stored } from '@lib/ui/store';
+import { storedNumbers, storedString } from '@lib/ui/stored';
 import { cssVars, onThemeChange } from '@lib/ui/theme';
 import {
   type AlgLive,

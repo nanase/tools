@@ -32,7 +32,7 @@ import { DatePicker } from '@lib/ui/date-picker';
 import { dateTimeToJd, secOfDay, toDateTime } from '@lib/ui/date-picker-core';
 import { $, esc, setText } from '@lib/ui/dom';
 import { initFullscreen } from '@lib/ui/fullscreen';
-import { reserveHeight } from '@lib/ui/reserve';
+import { reserveHeight } from '@lib/ui/keep-height';
 import { PanZoom } from '@lib/ui/zoom';
 import { orbitSat, TILT, tiltChart, tiltYear } from './figs';
 import { PHOEBE } from './phoebe';
