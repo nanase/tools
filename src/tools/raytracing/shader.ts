@@ -4,6 +4,7 @@
  * 2 つの半分の差から誤差を見積もる
  */
 import { BRDF_GLSL } from '@lib/gfx/brdf';
+import { SRGB_GLSL } from '@lib/gfx/glsl-color';
 import { MAX_MATS, MAX_QUADS, MAX_SPHERES } from './scene';
 
 /** 積分のやり方（uInteg） */
@@ -338,10 +339,7 @@ out vec4 outColor;
 vec3 tone(vec3 x) {
   return mix(x, 0.8 + 0.2 * (1.0 - exp(-(x - 0.8) / 0.2)), step(0.8, x));
 }
-vec3 srgb(vec3 c) {
-  c = clamp(c, 0.0, 1.0);
-  return mix(12.92 * c, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c));
-}
+${SRGB_GLSL}
 void main() {
   vec4 a = texelFetch(uAcc, ivec2(gl_FragCoord.xy), 0);
   vec3 c = a.a > 0.0 ? a.rgb / a.a : vec3(0.0);

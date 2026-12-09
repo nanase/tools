@@ -2,22 +2,12 @@
  * 波長の色。CIE 1931 の等色関数の近似（Wyman・Sloan・Shirley 2013）から線形 sRGB にし、負の成分は 0 にする。
  * 白色光は 400〜700 nm を一様に選び、平均が白（各成分 1）になるよう重みを決める
  */
+import { cmf, linearToSrgb, xyzToRgb } from '@lib/gfx/color';
 
-/** 区分ガウス関数 */
-function g(x: number, m: number, a: number, b: number): number {
-  const t = (x - m) / (x < m ? a : b);
-  return Math.exp(-0.5 * t * t);
-}
 /** 波長 [nm] の線形 sRGB（負の成分は 0） */
 export function spec(l: number): [number, number, number] {
-  const X = 1.056 * g(l, 599.8, 37.9, 31) + 0.362 * g(l, 442, 16, 26.7) - 0.065 * g(l, 501.1, 20.4, 26.2),
-    Y = 0.821 * g(l, 568.8, 46.9, 40.5) + 0.286 * g(l, 530.9, 16.3, 31.1),
-    Z = 1.217 * g(l, 437, 11.8, 36) + 0.681 * g(l, 459, 26, 13.8);
-  return [
-    Math.max(0, 3.2406 * X - 1.5372 * Y - 0.4986 * Z),
-    Math.max(0, -0.9689 * X + 1.8758 * Y + 0.0415 * Z),
-    Math.max(0, 0.0557 * X - 0.204 * Y + 1.057 * Z),
-  ];
+  const [r, g, b] = xyzToRgb(cmf(l));
+  return [Math.max(0, r), Math.max(0, g), Math.max(0, b)];
 }
 /** 400〜700 nm で平均した色（白色光の重みの分母） */
 export const MEAN: readonly number[] = (() => {
@@ -50,7 +40,7 @@ export function weight(l: number, white: boolean): readonly number[] {
 /** 線形の値を sRGB の 0〜1 に */
 export function enc(v: number): number {
   const x = Math.min(1, Math.max(0, v));
-  return x <= 0.0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - 0.055;
+  return linearToSrgb(x);
 }
 /** 単色の CSS の色 */
 export function cssOf(l: number): string {

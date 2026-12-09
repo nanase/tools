@@ -3,6 +3,7 @@
  * uMode は全体のほか、項（D・F・G など）を 1 つずつ描くのに使う
  */
 import { BRDF_GLSL } from '@lib/gfx/brdf';
+import { SRGB_GLSL } from '@lib/gfx/glsl-color';
 import { MIN_NOL, MIN_ROUGH } from './models';
 
 export const MODE = {
@@ -122,11 +123,7 @@ in vec3 vC;
 flat in vec3 vF;
 out vec4 outC;
 
-vec3 srgb(vec3 x) {
-  x = clamp(x, 0.0, 1.0);
-  return mix(12.92 * x, 1.055 * pow(x, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, x));
-}
-
+${SRGB_GLSL}
 /* 0.8 までは線形のまま、その上をなだらかに 1 へ寄せる（ハイライトの形を残す） */
 vec3 shoulder(vec3 v) {
   return mix(v, 0.8 + 0.2 * (1.0 - exp(-(v - 0.8) / 0.2)), step(0.8, v));

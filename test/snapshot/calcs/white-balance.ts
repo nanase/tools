@@ -4,6 +4,7 @@
  * 場面は 32×20 画素の小さな表にして、光は 1 つか 2 つを当てる。how・icons・params（描画と設定）・client は対象外
  */
 
+import { XYZ_TO_SRGB } from '../../../src/lib/gfx/color';
 import {
   brightest,
   DW,
@@ -61,7 +62,6 @@ import {
   type Vec3,
   WD65,
   XB,
-  XYZ_TO_SRGB,
   xyzOf,
   YB,
   ZB,

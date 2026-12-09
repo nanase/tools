@@ -2,8 +2,9 @@
  * 図の SVG（DOM に依存しない文字列）: 上から見た見取り図、レンズの断面と光線、スポットダイアグラムと収差の曲線
  */
 
+import { hexToLinear } from '@lib/gfx/color';
 import { LD, SPECTRAL } from '@lib/optics/glass';
-import { hexRgb, type Light, SPEC_NM, SPEC_RGB } from '@lib/optics/light';
+import { type Light, SPEC_NM, SPEC_RGB } from '@lib/optics/light';
 import { distCurve, fieldCurve, type Spot, sphCurve } from './analysis';
 import { aimChief, fieldU, HALF_DIAG, objRay, type State, traceFwd } from './optics';
 import { BOARDS, CYLS, SKY, STRINGS, WALL } from './scene';
@@ -171,7 +172,7 @@ interface Wave {
 const lightWaves = (spec: boolean): Wave[] =>
   spec ? SPEC_NM.map((nm, i) => ({ l: nm / 1000, rgb: SPEC_RGB[i] })) : [{ l: LD, rgb: null }];
 /** d 線だけのときの光束の色（軸上・隅）。図の地はテーマによらず黒なので、暗いテーマの CH1・CH2 の色 */
-const BEAM = [hexRgb('#f2c230'), hexRgb('#52c4dd')] as const;
+const BEAM = [hexToLinear('#f2c230'), hexToLinear('#52c4dd')] as const;
 /** 光束 1 つの光線の数（瞳の端から端まで。奇数にして瞳の中心を通る光線を含める） */
 const NR = 41;
 const fanAt = (j: number) => (2 * j) / (NR - 1) - 1;

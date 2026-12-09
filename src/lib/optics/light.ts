@@ -4,6 +4,7 @@
  * 一定にする（エネルギーの保存）ので、光線が集まる所（ピント）ほど明るく、波長で分かれた所だけ色が見える。
  * 浮動小数の画素に足し合わせ、最後に露出をかけて表示する
  */
+import { cmf, linearToSrgb, xyzToRgb } from '../gfx/color';
 
 /** 描く光の集まり。座標は SVG の viewBox の単位 */
 export interface Light {
@@ -27,40 +28,12 @@ export interface Fan {
 /** 断面図の連続スペクトル: 400〜700 nm を 20 nm ごと（描く時間との兼ね合い） */
 export const SPEC_NM = Array.from({ length: 16 }, (_, i) => 400 + 20 * i);
 
-/** CIE 1931 の等色関数の多峰ガウスの近似（Wyman・Sloan・Shirley, 2013） */
-export function cmf(nm: number): [number, number, number] {
-  const g = (m: number, s1: number, s2: number) => {
-    const t = (nm - m) / (nm < m ? s1 : s2);
-    return Math.exp(-0.5 * t * t);
-  };
-  return [
-    1.056 * g(599.8, 37.9, 31.0) + 0.362 * g(442.0, 16.0, 26.7) - 0.065 * g(501.1, 20.4, 26.2),
-    0.821 * g(568.8, 46.9, 40.5) + 0.286 * g(530.9, 16.3, 31.1),
-    1.217 * g(437.0, 11.8, 36.0) + 0.681 * g(459.0, 26.0, 13.8),
-  ];
-}
-/** XYZ → 線形 sRGB */
-export const toRgb = ([X, Y, Z]: [number, number, number]): [number, number, number] => [
-  3.2406 * X - 1.5372 * Y - 0.4986 * Z,
-  -0.9689 * X + 1.8758 * Y + 0.0415 * Z,
-  0.0557 * X - 0.204 * Y + 1.057 * Z,
-];
-
 /** SPEC_NM の波長ごとの色。全部を足すと (1, 1, 1)。単色の光は sRGB の外なので負の成分を含む */
 export const SPEC_RGB: readonly (readonly [number, number, number])[] = (() => {
-  const c = SPEC_NM.map((nm) => toRgb(cmf(nm))),
+  const c = SPEC_NM.map((nm) => xyzToRgb(cmf(nm))),
     sum = [0, 1, 2].map((k) => c.reduce((a, v) => a + v[k], 0));
   return c.map((v) => [v[0] / sum[0], v[1] / sum[1], v[2] / sum[2]] as const);
 })();
-
-/** 表示の色（#rrggbb）を線形 sRGB に */
-export function hexRgb(hex: string): [number, number, number] {
-  const v = (i: number) => {
-    const c = Number.parseInt(hex.slice(i, i + 2), 16) / 255;
-    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-  };
-  return [v(1), v(3), v(5)];
-}
 
 /** 入ってくる一様な光束の明るさ（線形の値）。露出は 1 − e^(−x) で丸める */
 const LEVEL = 0.4;
@@ -114,7 +87,7 @@ export function drawLight(cv: HTMLCanvasElement, L: Light): void {
 function enc(x: number): number {
   if (x <= 0) return 0;
   const v = 1 - Math.exp(-x);
-  return Math.round(255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055));
+  return Math.round(255 * linearToSrgb(v));
 }
 
 /**

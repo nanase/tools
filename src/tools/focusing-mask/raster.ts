@@ -1,5 +1,6 @@
 /** フォーカシングマスクのページの画像: 読み込んだ画像を明るさや線形 sRGB の配列にする */
 
+import { linearToSrgb, srgbToLinear } from '@lib/gfx/color';
 import type { Img } from './optics';
 import type { Raster } from './source';
 
@@ -19,14 +20,11 @@ export function luminance(img: CanvasImageSource, w: number, h: number): Float32
     dh = h * k;
   ctx.drawImage(img, (SRC_N - dw) / 2, (SRC_N - dh) / 2, dw, dh);
   const d = ctx.getImageData(0, 0, SRC_N, SRC_N).data,
-    lin = (c: number) => {
-      const x = c / 255;
-      return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
-    };
+    lin = (c: number) => srgbToLinear(c / 255);
   /* 明るさは sRGB を線形に戻した輝度を、もう一度 sRGB の明るさの尺度にしたもの（見た目の明るさに近い） */
   for (let i = 0; i < L.length; i++) {
     const Y = 0.2126 * lin(d[i * 4]) + 0.7152 * lin(d[i * 4 + 1]) + 0.0722 * lin(d[i * 4 + 2]);
-    L[i] = Y <= 0.0031308 ? 12.92 * Y : 1.055 * Y ** (1 / 2.4) - 0.055;
+    L[i] = linearToSrgb(Y);
   }
   return L;
 }
@@ -52,7 +50,7 @@ export function toRaster(img: CanvasImageSource, w: number, h: number, m = SRC_M
     lin = new Float32Array(256);
   for (let i = 0; i < 256; i++) {
     const x = i / 255;
-    lin[i] = x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+    lin[i] = srgbToLinear(x);
   }
   for (let i = 0; i < W * H; i++) {
     r[i] = lin[d[i * 4]];

@@ -5,8 +5,10 @@
  * 点像は FFT の大きさ 64・像 32×32・波長 3 帯に絞る。
  * 対象外: engine・pool・worker（計算の実行と並列化）・plot（描画）・params
  */
+
+import { cmf } from '../../../src/lib/gfx/color';
 import { bin, seeing, toRgba } from '../../../src/tools/focusing-mask/camera';
-import { cmf, planck, starBands } from '../../../src/tools/focusing-mask/color';
+import { planck, starBands } from '../../../src/tools/focusing-mask/color';
 import { fft2d, psfAdd } from '../../../src/tools/focusing-mask/fft2';
 import { reading, sections, spot } from '../../../src/tools/focusing-mask/geometry';
 import {

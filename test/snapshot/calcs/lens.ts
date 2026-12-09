@@ -5,8 +5,9 @@
  * render（WebGL）・sky-tex（画像の読み込み）・client・params は対象外（描画・ネットワーク・入力の定義）
  */
 
+import { cmf, hexToLinear, xyzToRgb } from '../../../src/lib/gfx/color';
 import { AIR, CATALOG, glass, LC, LD, LF, model, nAt, SPECTRAL, sellmeier } from '../../../src/lib/optics/glass';
-import { cmf, drawLight, hexRgb, type Light, SPEC_NM, SPEC_RGB, toRgb } from '../../../src/lib/optics/light';
+import { drawLight, type Light, SPEC_NM, SPEC_RGB } from '../../../src/lib/optics/light';
 import {
   distCurve,
   distortion,
@@ -452,11 +453,11 @@ const scenes: Scenes = {
       [0.95, 1, 1.09],
       [1, 0, 0],
       [0, 0, 0],
-    ].map((v) => toRgb(v as V3)),
+    ].map((v) => xyzToRgb(v as V3)),
     spec: SPEC_RGB.map((c) => [...c]),
     white: [0, 1, 2].map((k) => SPEC_RGB.reduce((a, c) => a + c[k], 0)),
   }),
-  'light/hexRgb': () => ['#000000', '#ffffff', '#f2c230', '#52c4dd', '#808080', '#0a0b0c'].map(hexRgb),
+  'light/hexRgb': () => ['#000000', '#ffffff', '#f2c230', '#52c4dd', '#808080', '#0a0b0c'].map(hexToLinear),
   'light/drawLight 手で作った光': () => {
     const L: Light = {
       w: 40,

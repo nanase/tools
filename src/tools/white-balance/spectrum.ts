@@ -3,6 +3,7 @@
  * 写真の色は「物の分光反射率 × 光の分光分布 × カメラの R・G・B の感度」の和で決まる（RAW）。
  * カメラの感度はガウスで近似した仮のもので、実在の機種の値ではない
  */
+import { cmf, linearToSrgb, srgbToLinear, XYZ_TO_SRGB } from '@lib/gfx/color';
 
 export type Spec = Float64Array;
 export type Vec3 = [number, number, number];
@@ -32,11 +33,9 @@ export const flat = (v: number): Spec => arr(() => v);
 export const ONE = flat(1);
 
 /* CIE 1931 等色関数（Wyman・Sloan・Shirley 2013 の多峰の近似） */
-export const XB = arr(
-  (l) => 1.056 * gp(l, 599.8, 37.9, 31.0) + 0.362 * gp(l, 442.0, 16.0, 26.7) - 0.065 * gp(l, 501.1, 20.4, 26.2),
-);
-export const YB = arr((l) => 0.821 * gp(l, 568.8, 46.9, 40.5) + 0.286 * gp(l, 530.9, 16.3, 31.1));
-export const ZB = arr((l) => 1.217 * gp(l, 437.0, 11.8, 36.0) + 0.681 * gp(l, 459.0, 26.0, 13.8));
+export const XB = arr((l) => cmf(l)[0]);
+export const YB = arr((l) => cmf(l)[1]);
+export const ZB = arr((l) => cmf(l)[2]);
 
 /** 赤外を切るフィルタ（650 nm から落とす） */
 const IRC = arr((l) => 1 / (1 + Math.exp((l - 655) / 8)));
@@ -140,11 +139,6 @@ export const xyzOf = (R: Spec, E: Spec): Vec3 => [dot3(R, E, XB), dot3(R, E, YB)
 /** RAW（カメラの R・G・B の値） */
 export const rawOf = (R: Spec, E: Spec): Vec3 => [dot3(R, E, CAM[0]), dot3(R, E, CAM[1]), dot3(R, E, CAM[2])];
 
-export const XYZ_TO_SRGB: M3 = [
-  [3.2406, -1.5372, -0.4986],
-  [-0.9689, 1.8758, 0.0415],
-  [0.0557, -0.204, 1.057],
-];
 export const SRGB_TO_XYZ: M3 = [
   [0.4124, 0.3576, 0.1805],
   [0.2126, 0.7152, 0.0722],
@@ -188,7 +182,6 @@ export function inv(A: readonly (readonly number[])[]): number[][] {
   }
   return I;
 }
-const s2l = (v: number): number => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
 
 /**
  * sRGB の色（昼光で見た色）から、滑らかな分光反射率を作る。
@@ -227,7 +220,7 @@ export const smoothFit: (rgb: readonly [number, number, number]) => Spec = (() =
   return (rgb) => {
     const t = mv(
       SRGB_TO_XYZ,
-      rgb.map((v) => s2l(v / 255)),
+      rgb.map((v) => srgbToLinear(v / 255)),
     );
     const w = mv(K, t);
     return arr((_, i) => {
@@ -312,7 +305,7 @@ export const KX = 0.82;
 const LUT = new Uint8ClampedArray(4097);
 for (let i = 0; i <= 4096; i++) {
   const v = i / 4096;
-  LUT[i] = Math.round(255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055));
+  LUT[i] = Math.round(255 * linearToSrgb(v));
 }
 export const enc = (v: number): number => LUT[v <= 0 ? 0 : v >= 1 ? 4096 : (v * 4096) | 0] as number;
 
