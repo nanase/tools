@@ -4,6 +4,8 @@
  * 出口に速いリミッタを置き、近い雷の「バリッ」の山だけを抑える
  */
 
+import { OneShot } from '@lib/audio/one-shot';
+
 /** 鳴らし直すときに前の音を消す時間 [s] */
 const FADE = 0.05;
 /** 光るまでの余裕 [s] */
@@ -12,7 +14,7 @@ const LEAD = 0.05;
 export class ThunderAudio {
   private ctx: AudioContext | null = null;
   private out: GainNode | null = null;
-  private live: { s: AudioBufferSourceNode; g: GainNode }[] = [];
+  private readonly shot = new OneShot(FADE);
 
   get fs(): number {
     return this.ctx?.sampleRate ?? 48000;
@@ -46,45 +48,19 @@ export class ThunderAudio {
    */
   play(yl: Float32Array, yr: Float32Array, fs: number, wait: number, gain: number): number {
     const c = this.context(),
-      flash = c.currentTime + LEAD,
-      buf = c.createBuffer(2, yl.length, fs);
-    this.stop();
-    buf.copyToChannel(yl as Float32Array<ArrayBuffer>, 0);
-    buf.copyToChannel(yr as Float32Array<ArrayBuffer>, 1);
-    const s = c.createBufferSource(),
-      g = c.createGain();
-    s.buffer = buf;
-    s.connect(g);
-    g.gain.value = gain;
-    g.connect(this.out as GainNode);
-    if (wait >= 0) s.start(flash + wait);
-    else s.start(flash, -wait);
-    const item = { s, g };
-    this.live.push(item);
-    s.onended = () => {
-      this.live = this.live.filter((u) => u !== item);
-    };
+      flash = c.currentTime + LEAD;
+    if (wait >= 0) this.shot.play(c, [yl, yr], fs, this.out as GainNode, gain, flash + wait);
+    else this.shot.play(c, [yl, yr], fs, this.out as GainNode, gain, flash, -wait);
     return flash;
   }
 
   stop(fade = FADE): void {
-    const c = this.ctx;
-    if (!c) return;
-    const t = c.currentTime;
-    for (const { s, g } of this.live) {
-      g.gain.cancelScheduledValues(t);
-      g.gain.setValueAtTime(g.gain.value, t);
-      g.gain.linearRampToValueAtTime(0, t + fade);
-      s.stop(t + fade + 0.01);
-    }
-    this.live = [];
+    this.shot.stop(this.ctx, fade);
   }
 
   /** 鳴らしている音の大きさを変える（音量を動かしたとき） */
   gain(v: number): void {
-    const c = this.ctx;
-    if (!c) return;
-    for (const { g } of this.live) g.gain.setTargetAtTime(v, c.currentTime, 0.02);
+    this.shot.setGain(this.ctx, v);
   }
 
   /** 今の時刻（AudioContext の目盛り [s]） */

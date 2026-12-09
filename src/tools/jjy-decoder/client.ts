@@ -4,6 +4,7 @@
  */
 
 import { audioCtor } from '@lib/audio/context';
+import { micErrorMessage } from '@lib/audio-input/mic-error';
 import { drawFan } from '@lib/cards/shared/jjy-fan';
 import { epochNow, perfNow } from '@lib/num/clock';
 import { ampDb } from '@lib/num/db';
@@ -218,12 +219,6 @@ async function makeNode(ac: AudioContext, on: (d: ProcOut) => void): Promise<Pro
   };
 }
 
-const MIC_ERR: Record<string, string> = {
-  NotAllowedError: 'マイクの使用が許可されませんでした',
-  SecurityError: 'マイクの使用が許可されませんでした',
-  NotFoundError: 'マイクが見つかりません',
-  NotReadableError: 'マイクをほかのアプリが使っています',
-};
 async function liveStart(kind: Src): Promise<void> {
   if (!AC) {
     mRun.textContent = 'この環境では音声を扱えません';
@@ -241,8 +236,7 @@ async function liveStart(kind: Src): Promise<void> {
         audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 },
       });
     } catch (e) {
-      const n = e instanceof Error ? e.name : String(e);
-      mRun.textContent = MIC_ERR[n] || `マイクを使えませんでした（${n}）`;
+      mRun.textContent = micErrorMessage(e);
       return;
     }
   }

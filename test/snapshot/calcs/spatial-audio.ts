@@ -4,9 +4,11 @@
  * render は音を作るクラスだが、乱数を種付きで固定した決定的な計算なので短く通す。
  * worklet・audio（Web Audio）・fig・how・params は対象外
  */
+
+import { CREDITS } from '../../../src/lib/audio/sound-credits';
+import { SOUNDS, soundOf } from '../../../src/lib/audio/sounds';
 import { mulberry32 } from '../../../src/lib/num/rng';
 import { prepareClip } from '../../../src/tools/spatial-audio/clip';
-import { CREDITS } from '../../../src/tools/spatial-audio/credits';
 import {
   ALL_CUES,
   azimuthDeg,
@@ -35,11 +37,9 @@ import {
   type Place,
   paths,
   SCENES,
-  SOUNDS,
   sceneOf,
   sceneSpace,
   shadowGain,
-  soundOf,
   TAU,
   TREES,
   toHead,

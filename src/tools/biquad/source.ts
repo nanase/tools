@@ -1,13 +1,13 @@
 /**
  * 試聴の入力の音（DOM に依存しない）: 一覧と、くり返し鳴らせる形に整える処理。
  * ノイズはノイズジェネレータの色のフィルタ、楽器は PCM のページの合成音、自然の音と声は立体音響のページの録音
- * （public/spatial-audio/<id>.mp3。出どころは src/tools/spatial-audio/SOURCES.md）を使う
+ * （@lib/audio/sounds の SOUNDS。public/spatial-audio/<id>.mp3）を使う
  */
 
 import { MUSIC, type MusicName, makeMusic } from '@lib/audio/sample-music';
+import { SOUNDS } from '@lib/audio/sounds';
 import { makeFilt } from '../noise/color';
 import { Rng } from '../noise/rng';
-import { SOUNDS } from '../spatial-audio/model';
 
 export type Group = 'noise' | 'inst' | 'nature' | 'voice';
 export type NoiseKind = 'white' | 'pink' | 'brown';

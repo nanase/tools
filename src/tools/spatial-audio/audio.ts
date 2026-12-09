@@ -5,13 +5,11 @@
  * AudioContext は再生を押した操作の中で作る（自動再生の制限）
  */
 import { makeContext, WorkletHost } from '@lib/audio/context';
+import { soundOf, soundUrl } from '@lib/audio/sounds';
 import { prepareClip } from './clip';
-import { soundOf } from './model';
 import type { SceneSpec } from './render';
 import type { SpMsg } from './worklet';
 import workletUrl from './worklet.ts?worker&url';
-
-const BASE = import.meta.env.BASE_URL;
 
 export class SpatialAudio {
   private readonly wk = new WorkletHost({
@@ -74,7 +72,7 @@ export class SpatialAudio {
     if (!ac || this.sent.has(id)) return Promise.resolve();
     let p = this.pending.get(id);
     if (!p) {
-      p = fetch(`${BASE}spatial-audio/${id}.mp3`)
+      p = fetch(soundUrl(id))
         .then((r) => {
           if (!r.ok) throw new Error(String(r.status));
           return r.arrayBuffer();

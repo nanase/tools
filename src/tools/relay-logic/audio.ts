@@ -3,6 +3,7 @@
  * AudioContext は初めて押したときに作る（ブラウザは押すまで音を出させない）
  */
 import { audioCtor } from '@lib/audio/context';
+import { SfxBank } from '@lib/audio/sfx-bank';
 import { asleep } from '@lib/ui/device';
 import type { RelayEvent } from './relay';
 import { click, GAIN } from './sfx';
@@ -16,7 +17,7 @@ const VARIANTS = 6;
 
 let ac: AudioContext | null = null,
   out: GainNode | null = null;
-const bufs = new Map<string, AudioBuffer>();
+const bank = new SfxBank();
 let on = true;
 
 export function soundOn(): boolean {
@@ -51,14 +52,7 @@ function buf(kind: RelayEvent['k'], seed: number): AudioBuffer | null {
   if (!ac) return null;
   const v = seed % VARIANTS,
     key = `${kind}${v}`;
-  let b = bufs.get(key);
-  if (!b) {
-    const y = click(kind, v, ac.sampleRate);
-    b = ac.createBuffer(1, y.length, ac.sampleRate);
-    b.getChannelData(0).set(y);
-    bufs.set(key, b);
-  }
-  return b;
+  return bank.get(ac, key, (fs) => click(kind, v, fs));
 }
 
 /** 直近に鳴らした on の音の時刻（AudioContext の時刻）。込み合うほど小さくする */

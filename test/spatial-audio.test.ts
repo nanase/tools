@@ -1,8 +1,7 @@
-import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ART, LOOP } from '../src/data/card-art';
+import { SOUNDS } from '../src/lib/audio/sounds';
 import { prepareClip } from '../src/tools/spatial-audio/clip';
-import { CREDITS } from '../src/tools/spatial-audio/credits';
 import {
   buildPlace,
   CS,
@@ -17,7 +16,6 @@ import {
   occlusion,
   paths,
   SCENES,
-  SOUNDS,
   sceneSpace,
   shadowGain,
   toHead,
@@ -96,14 +94,6 @@ describe('場所と鏡像', () => {
       const p = buildPlace(k, k.def);
       expect(p.box[0]).toBeGreaterThanOrEqual(p.view[0]);
     }
-  });
-
-  it('録音のファイルがそろっている', () => {
-    for (const s of SOUNDS) expect(existsSync(`public/spatial-audio/${s.id}.mp3`), s.id).toBe(true);
-  });
-
-  it('どの録音にも出典がある', () => {
-    expect(CREDITS.map((c) => c.id).sort()).toEqual(SOUNDS.map((s) => s.id).sort());
   });
 });
 

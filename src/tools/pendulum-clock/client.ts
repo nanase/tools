@@ -6,6 +6,7 @@
 
 import { audioCtor } from '@lib/audio/context';
 import { activates } from '@lib/audio/gesture';
+import { SfxBank } from '@lib/audio/sfx-bank';
 import { clamp } from '@lib/num/clamp';
 import { epochNow, perfNow } from '@lib/num/clock';
 import { lcgAnsiC32Step } from '@lib/num/rng';
@@ -454,17 +455,8 @@ const ACtor = audioCtor();
 let ac: AudioContext | null = null,
   out: GainNode | null = null,
   whir: { bp: BiquadFilterNode; g: GainNode } | null = null;
-const bufs = new Map<SfxKind, AudioBuffer>();
-function buf(a: AudioContext, kind: SfxKind): AudioBuffer {
-  let b = bufs.get(kind);
-  if (!b) {
-    const y = makeSfx(kind, a.sampleRate);
-    b = a.createBuffer(1, y.length, a.sampleRate);
-    b.getChannelData(0).set(y);
-    bufs.set(kind, b);
-  }
-  return b;
-}
+const bank = new SfxBank<SfxKind>();
+const buf = (a: AudioContext, kind: SfxKind): AudioBuffer => bank.get(a, kind, (fs) => makeSfx(kind, fs));
 /** 予約した音。鳴り終わるまで持つ */
 const queued = new Set<AudioBufferSourceNode>();
 /** at: 鳴らす時刻（AudioContext の時刻） */
