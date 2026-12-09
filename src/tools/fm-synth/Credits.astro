@@ -1,8 +1,11 @@
 ---
 // 楽譜の出典と、各曲の標準のテンポ。どの曲も Mutopia Project のパブリックドメインの楽譜で、帰属の表示は要らないが出所を書く
+import Fact from '@components/Fact.astro';
+import Source from '@components/Source.astro';
+import Sources from '@components/Sources.astro';
+import { mutopia } from '@lib/page/credits';
 import { pieceOf } from './score';
 
-const MU = 'https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=';
 /* id は Mutopia の番号、who は入力、base は底本、how は変換のほかに加えたこと */
 const LIST = [
   {
@@ -28,21 +31,20 @@ const LIST = [
   },
 ];
 ---
-<ul class="srcs">
+<Sources>
   {LIST.map((x) => {
     const p = pieceOf(x.v);
     return (
-      <li>
-        <h3>{p.name} <small>{p.by}</small></h3>
-        <p>音符は <a href={`${MU}${x.id}`}>Mutopia Project の楽譜</a>の MIDI から変換しました。{x.how}</p>
+      <Source title={p.name} sub={p.by}>
+        <p>音符は <a href={mutopia(x.id)}>Mutopia Project の楽譜</a>の MIDI から変換しました。{x.how}</p>
         <ul class="tl">
-          <li><b>入力:</b> {x.who}</li>
-          <li><b>底本:</b> {x.base}</li>
-          <li><b>楽譜の番号:</b> {x.no}</li>
-          <li><b>ライセンス:</b> パブリックドメイン</li>
-          <li><b>標準のテンポ:</b> {p.tempo}</li>
+          <Fact k="入力">{x.who}</Fact>
+          <Fact k="底本">{x.base}</Fact>
+          <Fact k="楽譜の番号">{x.no}</Fact>
+          <Fact k="ライセンス">パブリックドメイン</Fact>
+          <Fact k="標準のテンポ">{p.tempo}</Fact>
         </ul>
-      </li>
+      </Source>
     );
   })}
-</ul>
+</Sources>

@@ -1,0 +1,12 @@
+---
+/**
+ * 出典の箇条書き（ul.tl）の 1 行。「項目名: 値」の形で、値は slot。
+ * 値が「名前: 値」の入れ子の箇条書きになるときは、slot の代わりに rows で渡す
+ */
+interface Props {
+  k: string;
+  rows?: readonly (readonly [string, string])[];
+}
+const { k, rows } = Astro.props;
+---
+<li><b>{k}:</b>{rows ? '\n' : ' '}{rows ? <ul class="tl">{rows.map(([name, value]) => <li>{name}: {value}</li>)}</ul> : <slot />}</li>

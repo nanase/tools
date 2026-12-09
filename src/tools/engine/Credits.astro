@@ -1,9 +1,10 @@
 ---
 // 諸元と、寸法を合わせた録音の出典
+import Source from '@components/Source.astro';
+import Sources from '@components/Sources.astro';
 ---
-<ul class="srcs">
-  <li>
-    <h3>諸元 <small>JA65E・JA55E</small></h3>
+<Sources>
+  <Source title="諸元" sub="JA65E・JA55E">
     <p>内径・行程・圧縮比・最高出力・最大トルク・変速比・減速比・車両重量は、Honda の公表値です。</p>
     <ul class="tl">
       <li>JA65E: <a href="https://global.honda/content/dam/site/global-jp/news/cq_img/2023-new/11/2231109-ct125_link.pdf">CT125・ハンターカブの主要諸元（Honda ニュースリリース、2023 年 11 月 9 日）</a></li>
@@ -11,13 +12,12 @@
       <li>アイドリングの回転数 1,400 ± 100 rpm は JA55 の取扱説明書の値です（JA65 の値は確かめていません）</li>
     </ul>
     <p>弁・吸排気・マフラーの寸法は公表されていないので、このツールで決めました（動作原理と式の「このツールで決めたこと」）。</p>
-  </li>
-  <li>
-    <h3>録音 <small>吸排気とマフラーの寸法の当てはめ</small></h3>
+  </Source>
+  <Source title="録音" sub="吸排気とマフラーの寸法の当てはめ">
     <p>CT125（JA65、エンジンと変速機は改造なし）の実車の録音（排気口の近く）に合わせました。</p>
     <ul class="tl">
       <li>純正のマフラー: アイドリング、4 速の定速、3 速の全開の登坂、エンジンブレーキ</li>
       <li>社外品のマフラー: アイドリング、4 速の定速、4 速の登坂、エンジンブレーキ。マフラーは DELTA バレル4-S MINI サイレンサー（JA65 用、DL30-5109）です</li>
     </ul>
-  </li>
-</ul>
+  </Source>
+</Sources>

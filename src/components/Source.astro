@@ -1,0 +1,14 @@
+---
+/**
+ * 出典の一覧（Sources）の 1 件。title は題、sub は題の脇に小さく添える補足（作曲者など）、本文は slot
+ */
+interface Props {
+  title: string;
+  sub?: string;
+}
+const { title, sub } = Astro.props;
+---
+<li>
+  <h3>{title}{sub && <> <small>{sub}</small></>}</h3>
+  <slot />
+</li>
