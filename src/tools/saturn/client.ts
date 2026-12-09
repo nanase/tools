@@ -1395,7 +1395,10 @@ try {
     })
     .finally(loaded);
   fetch(`${BASE}saturn/rings.bin`)
-    .then((x) => x.arrayBuffer())
+    .then((x) => {
+      if (!x.ok) throw new Error(`${x.status}`);
+      return x.arrayBuffer();
+    })
     .then((b) => {
       ringTab = new Uint8Array(b);
       r.loadRings(ringTab, RING_N);

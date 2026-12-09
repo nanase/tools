@@ -102,7 +102,10 @@ async function loadMaps(r: PlanetRenderer): Promise<void> {
     r.texture(`${BASE}solar/mars.webp`),
     r.texture(`${BASE}jupiter/${JUP_MAP.file}.webp`),
     r.texture(`${BASE}saturn/s2025a.webp`),
-    fetch(`${BASE}saturn/rings.bin`).then((x) => x.arrayBuffer()),
+    fetch(`${BASE}saturn/rings.bin`).then((x) => {
+      if (!x.ok) throw new Error(`${x.status}`);
+      return x.arrayBuffer();
+    }),
   ]);
   Object.assign(tex, { ma, ju, sa });
   r.loadRings(new Uint8Array(ring), RING_N);
