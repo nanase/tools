@@ -13,10 +13,12 @@ import { reserveHeight } from '@lib/ui/keep-height';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
 import { onThemeChange } from '@lib/ui/theme';
-import { drawScene, drawTime, dur, len, qConv, readCols, status } from './fig';
+import { dur, len, qConv, readCols } from './fig';
+import { drawTime } from './graph';
 import type { Siphon } from './model';
 import { PARAMS } from './params';
 import { type PKey, SCENES, type Scene, sceneOf } from './scenes';
+import { drawScene, status } from './section';
 import { DEFAULTS, makeSim, rebuild, retune, run, start, type Vals } from './sim';
 
 initToolPage();

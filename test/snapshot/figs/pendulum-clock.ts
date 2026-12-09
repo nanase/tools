@@ -1,16 +1,8 @@
 import { epochNow } from '../../../src/lib/num/clock';
 import { TYPES } from '../../../src/tools/pendulum-clock/esc';
-import {
-  BOX,
-  drawDial,
-  drawFront,
-  drawSection,
-  hitAt,
-  hitsOf,
-  minutesOf,
-  readColors,
-  viewOf,
-} from '../../../src/tools/pendulum-clock/fig';
+import { hitAt, hitsOf, minutesOf, readColors, viewOf } from '../../../src/tools/pendulum-clock/fig';
+import { BOX, drawDial, drawFront } from '../../../src/tools/pendulum-clock/fig-front';
+import { drawSection } from '../../../src/tools/pendulum-clock/fig-section';
 import { Clock, type EscType, type Pt } from '../../../src/tools/pendulum-clock/model';
 import { canvas, type Scenes } from '../support';
 

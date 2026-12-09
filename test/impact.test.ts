@@ -12,7 +12,8 @@ import {
 } from '../src/tools/impact/model';
 import { fmtLen, fmtT, sci } from '../src/tools/impact/params';
 import { analyze, measureCrater, type Run, smooth } from '../src/tools/impact/run';
-import { createSim, type SimFrame } from '../src/tools/impact/sim';
+import { createSim } from '../src/tools/impact/sim';
+import type { SimFrame } from '../src/tools/impact/types';
 
 const base: Condition = { L: 1000, v: 20, th: 45, body: 'earth', air: true, imp: 'stone', tgt: 'rock', q: 70 };
 

@@ -1,5 +1,7 @@
-import { drawScene, drawTime, dur, len, qConv, readCols, status } from '../../../src/tools/siphon/fig';
+import { dur, len, qConv, readCols } from '../../../src/tools/siphon/fig';
+import { drawTime } from '../../../src/tools/siphon/graph';
 import { SCENES } from '../../../src/tools/siphon/scenes';
+import { drawScene, status } from '../../../src/tools/siphon/section';
 import { DEFAULTS, makeSim, run, start } from '../../../src/tools/siphon/sim';
 import { canvas, type Scenes } from '../support';
 
