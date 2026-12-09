@@ -2,10 +2,10 @@
 
 import { makeContext } from '@lib/audio/context';
 import { onPick, pickAct } from '@lib/audio/gesture';
-import { ampDb, powerDb } from '@lib/num/db';
+import { LevelMeter, levelDb, playWithMeter, whiteNoiseLoop } from '@lib/audio/level';
+import { ampDb } from '@lib/num/db';
 import { same } from '@lib/num/eseries';
 import { fmt, fmtR, plain, ro } from '@lib/num/format';
-import { random } from '@lib/num/rng';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, writeHtml as html, writeText as txt } from '@lib/ui/dom';
@@ -16,8 +16,9 @@ import { bindChannel, bindCursor } from '@lib/ui/scope-input';
 import { forget, store } from '@lib/ui/store';
 import { storedRecord } from '@lib/ui/stored';
 import { toast } from '@lib/ui/toast';
+import { drawLv } from '../biquad/meter';
 import { fcList, hzT } from '../biquad/params';
-import { fixed, LV_HOT, lvX, sig } from '../biquad/plot';
+import { fixed, sig } from '../biquad/plot';
 import { iirMults } from './analysis';
 import { design, type Method, type Result, remezTaps, run, type Spec, specBands, windowTaps } from './design';
 import { coefText } from './export';
@@ -419,9 +420,7 @@ interface Sound {
   buf: Float32Array<ArrayBuffer>;
 }
 let snd: Sound | null = null,
-  playing = false,
-  raf = 0,
-  level = -Infinity;
+  playing = false;
 function setVol(): void {
   if (!snd) return;
   snd.gain.gain.setTargetAtTime(10 ** (val('vol') / 20), snd.ctx.currentTime, 0.02);
@@ -463,35 +462,16 @@ function setFir(): void {
   snd.conv = n;
   txt('#lv-fs', fmt(rate, 'Hz', 5) + note);
 }
-function drawLv(v: number): void {
-  const x = Number.isFinite(v) ? lvX(v) : 0,
-    hot = lvX(LV_HOT);
-  $('#lv-bar').setAttribute('width', Math.min(x, hot).toFixed(1));
-  const h = $('#lv-hot');
-  h.setAttribute('x', String(hot));
-  h.setAttribute('width', Math.max(0, x - hot).toFixed(1));
-  txt('#lv-t', Number.isFinite(v) && v > -120 ? fixed(v, 1) : '---');
-}
-function meter(): void {
-  if (!snd) return;
+const meter = new LevelMeter(() => {
+  if (!snd) return null;
   snd.an.getFloatTimeDomainData(snd.buf);
-  let s = 0;
-  for (const x of snd.buf) s += x * x;
-  level = Math.max(powerDb((2 * s) / snd.buf.length), level - 0.6);
-  drawLv(level);
-  raf = requestAnimationFrame(meter);
-}
+  return levelDb(snd.buf);
+}, drawLv);
 function open(): Sound | null {
   /* 再生装置を fs で動かす。その周波数を使えない環境では既定の周波数で開き、設計し直す */
   const c = makeContext({ sampleRate: val('fs') });
   if (!c) return null;
-  const len = c.sampleRate * 2,
-    b = c.createBuffer(1, len, c.sampleRate),
-    d = b.getChannelData(0);
-  for (let i = 0; i < len; i++) d[i] = random() * 2 - 1;
-  const src = c.createBufferSource();
-  src.buffer = b;
-  src.loop = true;
+  const src = whiteNoiseLoop(c);
   const s: Sound = { ctx: c, gain: c.createGain(), an: c.createAnalyser(), conv: null, buf: new Float32Array(2048) };
   s.an.fftSize = 2048;
   src.connect(s.gain);
@@ -507,33 +487,19 @@ async function reopen(): Promise<void> {
   if (!snd || snd.ctx.sampleRate === val('fs')) return;
   const old = snd;
   snd = null;
-  cancelAnimationFrame(raf);
+  meter.stop();
   /* 新しい再生装置は、最初の await より前に作って resume する（iPhone の Safari） */
   const s = playing ? open() : null,
     on = s?.ctx.resume();
   await old.ctx.close();
   if (s) {
     await on;
-    raf = requestAnimationFrame(meter);
+    meter.start();
   }
 }
 async function play(on: boolean): Promise<void> {
-  if (on && !snd && !open()) {
-    toast('この環境では音を鳴らせません');
-    return;
-  }
-  playing = on;
-  const btn = $('#playBtn');
-  btn.setAttribute('aria-pressed', String(on));
-  cancelAnimationFrame(raf);
-  if (on) {
-    await snd?.ctx.resume();
-    raf = requestAnimationFrame(meter);
-  } else {
-    await snd?.ctx.suspend();
-    level = -Infinity;
-    drawLv(-Infinity);
-  }
+  const ok = await playWithMeter(on, { ctx: () => snd?.ctx, open, setPlaying: (v) => (playing = v) }, meter);
+  if (!ok) toast('この環境では音を鳴らせません');
 }
 $('#playBtn').addEventListener('click', () => {
   void play(!playing);

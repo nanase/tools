@@ -2,8 +2,8 @@
 
 import { audioCtor } from '@lib/audio/context';
 import { onPick, pickAct } from '@lib/audio/gesture';
+import { LevelMeter, levelDb, playWithMeter } from '@lib/audio/level';
 import { epochNow } from '@lib/num/clock';
-import { powerDb } from '@lib/num/db';
 import { prevOf } from '@lib/num/eseries';
 import { fmt, fmtR, ro } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
@@ -17,8 +17,9 @@ import { storedString } from '@lib/ui/stored';
 import { toast } from '@lib/ui/toast';
 import { type Analysis, analyze, coef, type FilterParams, type Summary } from './filter';
 import { hzMath, substHtml } from './math';
+import { drawLv } from './meter';
 import { fcPatch, hzT, type Key, L0, LENS, PARAMS, sup, type TypeDef, typeOf } from './params';
-import { type FrPlot, fixed, frIndex, frPlot, IH, type ImpPlot, impPlot, LV_HOT, lvX, sig } from './plot';
+import { type FrPlot, fixed, frIndex, frPlot, IH, type ImpPlot, impPlot, sig } from './plot';
 import { fileLoop, isRecording, type Loop, makeLoop, SRC0, sourceOf, toLoop } from './source';
 import type { Job, Reply } from './worker';
 
@@ -274,9 +275,7 @@ interface Sound {
 }
 let snd: Sound | null = null,
   playing = false,
-  bypass = false,
-  raf = 0,
-  level = -Infinity;
+  bypass = false;
 /** ノイズ・楽器は作る標本化周波数を決めておく */
 const GEN_FS = 48000;
 const BASE = import.meta.env.BASE_URL;
@@ -409,24 +408,11 @@ async function feed(): Promise<void> {
     if (v === srcV) busy.hidden = true;
   }
 }
-function drawLv(v: number): void {
-  const x = Number.isFinite(v) ? lvX(v) : 0,
-    hot = lvX(LV_HOT);
-  $('#lv-bar').setAttribute('width', Math.min(x, hot).toFixed(1));
-  const h = $('#lv-hot');
-  h.setAttribute('x', String(hot));
-  h.setAttribute('width', Math.max(0, x - hot).toFixed(1));
-  txt('#lv-t', Number.isFinite(v) && v > -120 ? fixed(v, 1) : '---');
-}
-function meter(): void {
-  if (!snd) return;
+const meter = new LevelMeter(() => {
+  if (!snd) return null;
   snd.an.getFloatTimeDomainData(snd.buf);
-  let s = 0;
-  for (const x of snd.buf) s += x * x;
-  level = Math.max(powerDb((2 * s) / snd.buf.length), level - 0.6);
-  drawLv(level);
-  raf = requestAnimationFrame(meter);
-}
+  return levelDb(snd.buf);
+}, drawLv);
 function open(): Sound | null {
   const AC = audioCtor();
   if (!AC) return null;
@@ -457,22 +443,8 @@ function open(): Sound | null {
   return s;
 }
 async function play(on: boolean): Promise<void> {
-  if (on && !snd && !open()) {
-    toast('この環境では音を鳴らせません');
-    return;
-  }
-  playing = on;
-  const btn = $('#playBtn');
-  btn.setAttribute('aria-pressed', String(on));
-  cancelAnimationFrame(raf);
-  if (on) {
-    await snd?.ctx.resume();
-    raf = requestAnimationFrame(meter);
-  } else {
-    await snd?.ctx.suspend();
-    level = -Infinity;
-    drawLv(-Infinity);
-  }
+  const ok = await playWithMeter(on, { ctx: () => snd?.ctx, open, setPlaying: (v) => (playing = v) }, meter);
+  if (!ok) toast('この環境では音を鳴らせません');
 }
 $('#playBtn').addEventListener('click', () => {
   void play(!playing);

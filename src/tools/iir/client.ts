@@ -5,10 +5,9 @@
 
 import { audioCtor } from '@lib/audio/context';
 import { onPick, pickAct } from '@lib/audio/gesture';
-import { powerDb } from '@lib/num/db';
+import { LevelMeter, levelDb, playWithMeter, whiteNoiseLoop } from '@lib/audio/level';
 import { same } from '@lib/num/eseries';
 import { fmt, fmtR, parts, ro } from '@lib/num/format';
-import { random } from '@lib/num/rng';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, writeHtml as html, writeText as txt } from '@lib/ui/dom';
@@ -16,7 +15,7 @@ import { ParamGroup } from '@lib/ui/param';
 import { DV, SW } from '@lib/ui/scope';
 import { bindChannel, bindCursorX } from '@lib/ui/scope-input';
 import { toast } from '@lib/ui/toast';
-import { LV_HOT, lvX } from '../biquad/plot';
+import { drawLv } from '../biquad/meter';
 import { type Kind, NMAX, type Resp } from './analog';
 import { abs, type C, scale } from './complex';
 import { type Design, design, isBand, type Metrics, type Mode, metrics, type Spec } from './design';
@@ -679,9 +678,7 @@ interface Sound {
   buf: Float32Array<ArrayBuffer>;
 }
 let snd: Sound | null = null,
-  playing = false,
-  raf = 0,
-  level = -Infinity;
+  playing = false;
 function setVol(): void {
   if (!snd) return;
   snd.gain.gain.setTargetAtTime(10 ** (val('vol') / 20), snd.ctx.currentTime, 0.02);
@@ -727,35 +724,16 @@ function setIIR(): void {
   snd.nodes = nodes;
   txt('#lv-fs', fmt(r, 'Hz', 4) + (k < 1 ? `（周波数を ${sig(k, 3)} 倍に制限）` : ''));
 }
-function drawLv(v: number): void {
-  const x = Number.isFinite(v) ? lvX(v) : 0,
-    hot = lvX(LV_HOT);
-  $('#lv-bar').setAttribute('width', Math.min(x, hot).toFixed(1));
-  const h = $('#lv-hot');
-  h.setAttribute('x', String(hot));
-  h.setAttribute('width', Math.max(0, x - hot).toFixed(1));
-  txt('#lv-t', Number.isFinite(v) && v > -120 ? fixed(v, 1) : '---');
-}
-function meter(): void {
-  if (!snd) return;
+const meter = new LevelMeter(() => {
+  if (!snd) return null;
   snd.an.getFloatTimeDomainData(snd.buf);
-  let s = 0;
-  for (const x of snd.buf) s += x * x;
-  level = Math.max(powerDb((2 * s) / snd.buf.length), level - 0.6);
-  drawLv(level);
-  raf = requestAnimationFrame(meter);
-}
+  return levelDb(snd.buf);
+}, drawLv);
 function open(): Sound | null {
   const AC = audioCtor();
   if (!AC) return null;
   const c = new AC(),
-    n = c.sampleRate * 2,
-    b = c.createBuffer(1, n, c.sampleRate),
-    d = b.getChannelData(0);
-  for (let i = 0; i < n; i++) d[i] = random() * 2 - 1;
-  const src = c.createBufferSource();
-  src.buffer = b;
-  src.loop = true;
+    src = whiteNoiseLoop(c);
   const s: Sound = { ctx: c, gain: c.createGain(), an: c.createAnalyser(), nodes: [], buf: new Float32Array(2048) };
   s.an.fftSize = 2048;
   src.connect(s.gain);
@@ -767,22 +745,8 @@ function open(): Sound | null {
   return s;
 }
 async function play(on: boolean): Promise<void> {
-  if (on && !snd && !open()) {
-    toast('この環境では音を鳴らせません');
-    return;
-  }
-  playing = on;
-  const btn = $('#playBtn');
-  btn.setAttribute('aria-pressed', String(on));
-  cancelAnimationFrame(raf);
-  if (on) {
-    await snd?.ctx.resume();
-    raf = requestAnimationFrame(meter);
-  } else {
-    await snd?.ctx.suspend();
-    level = -Infinity;
-    drawLv(-Infinity);
-  }
+  const ok = await playWithMeter(on, { ctx: () => snd?.ctx, open, setPlaying: (v) => (playing = v) }, meter);
+  if (!ok) toast('この環境では音を鳴らせません');
 }
 $('#playBtn').addEventListener('click', () => {
   void play(!playing);

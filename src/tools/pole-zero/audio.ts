@@ -4,7 +4,7 @@
  */
 
 import { WorkletHost } from '@lib/audio/context';
-import { powerDb } from '@lib/num/db';
+import { levelDb } from '@lib/audio/level';
 import type { PzMsg, UnitMsg } from './filter';
 import { factor, type Pt } from './pz';
 import workletUrl from './worklet.ts?worker&url';
@@ -120,8 +120,6 @@ export class PzAudio {
   level(): number {
     if (!this.an || !this.playing) return -Infinity;
     this.an.getFloatTimeDomainData(this.buf);
-    let s = 0;
-    for (const x of this.buf) s += x * x;
-    return powerDb((2 * s) / this.buf.length);
+    return levelDb(this.buf);
   }
 }
