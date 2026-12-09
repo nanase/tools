@@ -3,7 +3,7 @@
  * model（ピアノ 1 台の組み立てと打鍵 1 回）・engine の純粋な式（響板の渡し方・最小位相の FIR・定位）・file（MIDI から曲）・
  * score（声部・強弱・ペダル・演奏の出来事）・keys の式と Gliss・DamperLog・kbview の式・strgraph の目盛り。
  * 標本化周波数は 16 kHz にして重さを抑える。Engine（音を作るクラス）・Keys・KbCanvas・StrGraph（描画）・audio・synth・worker・worklet・
- * 曲の音符（scores/ と PIECES の中身）は対象外
+ * 曲の音符（scores/ と PIECES の中身）・client・view・play・midi（ページの状態と画面の操作）は対象外
  */
 
 import { createHash } from 'node:crypto';

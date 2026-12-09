@@ -1,64 +1,28 @@
 /**
  * ピアノのページの入口: 弦・打鍵・響板・部屋の入力 → ピアノの模型 → 鍵盤と弦の図・計算結果・響板の応答・
- * 音の波形・音。鍵や弦を押すとその鍵を打ち、離すとダンパーが下りる。曲の演奏は先の音を少しずつ予約する
+ * 音の波形・音。鍵や弦を押すとその鍵を打ち、離すとダンパーが下りる。曲の演奏は先の音を少しずつ予約する。
+ * 図は view.ts、演奏と鍵盤からの打鍵は play.ts、MIDI 機器の入力は midi.ts にあり、ここでつなぐ
  */
 
 import { PianoAudio } from '@lib/acoustics/piano/audio';
 import { type BoardDesc, boardDesc } from '@lib/acoustics/piano/engine';
-import {
-  damperRate,
-  makePiano,
-  NO_DAMPER,
-  type Piano,
-  type PianoSpec,
-  type Strike,
-  strikeKey,
-} from '@lib/acoustics/piano/model';
-import { admittance, pressure, yMeanOf } from '@lib/acoustics/piano/soundboard';
-import {
-  inharm,
-  KEY_HI,
-  KEY_LO,
-  KEYS,
-  keyString,
-  noteHz,
-  PIANO_TYPES,
-  pianoTypeOf,
-  tuning,
-} from '@lib/acoustics/piano/strings';
-import { WaveJobs } from '@lib/acoustics/wave-job';
-import { WaveView } from '@lib/acoustics/wave-view';
+import { makePiano, NO_DAMPER, type Piano, type PianoSpec, type Strike, strikeKey } from '@lib/acoustics/piano/model';
+import { PIANO_TYPES, pianoTypeOf } from '@lib/acoustics/piano/strings';
 import { bindRoom } from '@lib/audio/room-panel';
-import { autoPause } from '@lib/music/auto-pause';
-import { barStarts } from '@lib/music/bars';
-import { logMap, MidiBox, pedalOn, type Touch, touchOf } from '@lib/music/midi';
-import { NO_PART } from '@lib/music/midi-file-box';
-import { noteName } from '@lib/music/note';
-import { PieceCache } from '@lib/music/piece';
-import { PiecePlayer } from '@lib/music/piece-player';
-import { PlayClock } from '@lib/music/play-clock';
 import { movePlayStore, outVol, type PlayKey, TEMPO } from '@lib/music/play-params';
-import { evenLine, type Line, Transport, tableLine } from '@lib/music/transport';
 import { perfNow } from '@lib/num/clock';
-import { C, cabs } from '@lib/num/complex';
-import { ampDb } from '@lib/num/db';
-import { fmt, fmtR, minus, plain, ro } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
-import { $, setHtml as html, setText as txt } from '@lib/ui/dom';
+import { $ } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
-import { SW } from '@lib/ui/scope';
-import { bindWindowCursor } from '@lib/ui/scope-input';
 import { store } from '@lib/ui/store';
 import { storedOneOf } from '@lib/ui/stored';
-import { HI as FILE_HI, LO as FILE_LO, fileSong } from './file';
-import { KbCanvas, pedalSpans, type RollNote, type RollView, rollWindow } from './kbview';
-import { type KbView, Keys } from './keys';
+import type { KbView } from './keys';
+import { createMidi } from './midi';
 import { DIST, THICK, UNI, VEL, VOL0 } from './params';
-import { BH, boardPlot, fAtX, forcePlot, OH, Y1_TOP, Y2_TOP } from './plot';
-import { eventsFrom, type Piece, type PieceData, type PlayEv, pieceOf, playEvents, TempoMap, tempoOf } from './score';
-import { type SgKind, StrGraph } from './strgraph';
-import { type Job, renderStrike } from './worker';
+import { createPlay } from './play';
+import type { SgKind } from './strgraph';
+import { createView } from './view';
 
 initToolPage();
 
@@ -125,58 +89,11 @@ const sl = choice<string>('sl', (v) => {
   keys.setSlow(Number(v));
   kbBar();
 });
-/* 曲（ドロップダウン）。選んだ曲は保存する。手持ちの MIDI ファイル: 曲の一覧の「MIDI ファイルを開く…」と、パートの一覧（複数を選べる） */
-const piece = $<HTMLSelectElement>('#piece');
-const player = new PiecePlayer({
-  select: piece,
-  pieceOf,
-  pick: 'many',
-  inst: 'ピアノ',
-  range: () => [FILE_LO, FILE_HI],
-  defaults: (ps) => new Map(ps.filter((p) => !p.drum).map((p) => [p.id, true])),
-  fileSong: (smf, ps, box) => fileSong(smf, ps, box.shift, box.name),
-  changed: () => {
-    noteCache.dropFile();
-    if (PL) stopPiece();
-    void showLine();
-  },
-  say: (s) => sndMsg(s),
-  ready: () => audio.ready(),
-  playNew: () => transport.playNew(),
-});
 
 /** 数値の入力（保存する） */
 const V = { vel: VEL.v, uni: UNI.v, h: THICK.v, dist: DIST.v, tempo: 100 };
 const audio = new PianoAudio();
 const nowS = () => perfNow() / 1000;
-
-/* ---------- 鍵盤と弦 ---------- */
-const keys = new Keys($<SVGSVGElement>('#kbd'), {
-  onKey: (k, down) => (down ? void press(k) : lift(k)),
-  now: nowS,
-  sd: (k) => sdOf(k),
-});
-keys.setMode(nv.value);
-keys.setExag(Number(ex.value));
-keys.setSlow(Number(sl.value));
-keys.setSym(sym.value === 'on');
-const kbc = new KbCanvas($<HTMLCanvasElement>('#kbc'), {
-  vels: () => keys.vels(nowS()),
-  roll: () => rollNow(),
-});
-function setKbView(v: KbView): void {
-  keys.setView(v);
-  kbc.setMode(v);
-  kbBar();
-}
-function kbBar(): void {
-  const v = kv.value;
-  for (const el of document.querySelectorAll<HTMLElement>('.a-kb .sbar [class*="v-"]'))
-    el.hidden = !el.classList.contains(`v-${v}`) || (el.classList.contains('v-sym') && sym.value !== 'on');
-  $('#sl-row').hidden = nv.value !== 'slow';
-  txt('#kb-ex', `×${ex.value}`);
-  txt('#kb-tm', nv.value === 'slow' ? `スロー 1/${sl.value}` : '実時間（残像）');
-}
 
 /* ---------- 模型 ---------- */
 let PM: Piano, BD: BoardDesc;
@@ -232,6 +149,37 @@ function strikeOf(key: number, v: number, free: (k: number) => boolean = () => f
   contacts.set(ck, s.contact);
   return s;
 }
+/** 図が読む模型 */
+const model = {
+  get PM() {
+    return PM;
+  },
+  get BD() {
+    return BD;
+  },
+};
+
+/* ---------- 図 ---------- */
+const { keys, setKbView, kbBar, graph, table, graphData, results, boardView, wave, renderOut, sdOf } = createView({
+  S,
+  V,
+  audio,
+  model,
+  nowS,
+  qv,
+  strikeOf,
+  press: (k) => void press(k),
+  lift: (k) => lift(k),
+  rollNow: () => rollNow(),
+  kv,
+  sym,
+  nv,
+  ex,
+  sl,
+  sg,
+  a4,
+  tun,
+});
 
 /* ---------- 入力 ---------- */
 const P1 = new ParamGroup<string>([VEL, UNI, THICK, DIST], (v, k) => {
@@ -248,391 +196,20 @@ const P1 = new ParamGroup<string>([VEL, UNI, THICK, DIST], (v, k) => {
   else if (k === 'dist') roomView();
 });
 
-/* ---------- 弦の一覧（C の鍵と A0） ---------- */
-const cents = (f: number, n: number) => 1200 * Math.log2(f / noteHz(n, Number(a4.value)));
-const signed = (v: number, d = 1) => (v >= 0.05 ? '+' : v <= -0.05 ? '−' : '±') + Math.abs(v).toFixed(d);
-function table(): void {
-  let h = '';
-  for (const k of [21, 24, 36, 48, 60, 72, 84, 96, 108]) {
-    const km = PM.keys[k - KEY_LO],
-      s = km.s;
-    h += `<tr data-k="${k}" aria-selected="${k === S.last}"><td>${noteName(k)}</td><td>${(s.L * 1000).toFixed(0)} mm</td><td>${s.ns}</td><td>${(s.d * 1000).toFixed(2)}${s.wound ? ' 巻' : ''}</td><td>${s.T.toFixed(0)} N</td><td>${plain(inharm(s), 2, true)}</td><td>${signed(cents(PM.f1[k - KEY_LO], k))}</td></tr>`;
-  }
-  html('#stab tbody', h);
-  graph.setSel(S.last);
-  sgRead(null);
-}
-
-/* ---------- 弦のグラフ（3 つの大きさを重ね、選んでいる大きさを太く） ---------- */
-const graph = new StrGraph($<HTMLCanvasElement>('#sgc'), {
-  cursor: (k) => sgRead(k),
-  pick: (k) => {
-    S.last = k;
-    table();
-    results();
-    boardView();
-    renderOut();
-  },
-});
-graph.setKind(sg.value);
-/** 3 つの大きさのピアノの弦（今の基準の高さと調律で） */
-function graphData(): void {
-  const A4 = Number(a4.value),
-    st = tun.value === 'stretch';
-  graph.setData(
-    PIANO_TYPES.map((t) => {
-      const f = t.v === S.type ? PM.f1 : tuning(t, A4, st),
-        s = Array.from({ length: KEYS }, (_, i) => (t.v === S.type ? PM.keys[i].s : keyString(i + KEY_LO, t, f[i])));
-      return { name: TYPE_NAME[t.v] ?? t.name, s, cents: Float64Array.from(f, (x, i) => cents(x, i + KEY_LO)) };
-    }),
-    Math.max(
-      0,
-      PIANO_TYPES.findIndex((t) => t.v === S.type),
-    ),
-  );
-  sgLegend();
-}
-const TYPE_NAME: Record<string, string> = { concert: 'コンサート', grand: 'グランド', upright: 'アップライト' };
-/** 凡例: 選んでいる大きさを太字に */
-const sgLegend = () => {
-  for (const el of document.querySelectorAll<HTMLElement>('#sg-lg [data-t]'))
-    el.classList.toggle('cur', el.dataset.t === S.type);
-};
-/** 指している鍵（なければ選んでいる鍵）の弦の値 */
-function sgRead(k: number | null): void {
-  const key = k ?? S.last,
-    s = PM.keys[key - KEY_LO].s,
-    cell = (n: string, v: string) => `<span class="stag">${n}<b>${v}</b></span>`;
-  html(
-    '#sg-rd',
-    cell('鍵', noteName(key)) +
-      cell('弦長', `${(s.L * 1000).toFixed(0)} mm`) +
-      cell('本数', String(s.ns)) +
-      cell('外径', `${(s.d * 1000).toFixed(2)} mm${s.wound ? ' 巻' : ''}`) +
-      cell('張力', `${s.T.toFixed(0)} N`) +
-      cell('<i>B</i>', plain(inharm(s), 2, true)) +
-      cell('調律', `${signed(cents(PM.f1[key - KEY_LO], key))}`),
-  );
-}
-$('#stab').addEventListener('click', (e) => {
-  const tr = (e.target as Element).closest<HTMLElement>('tr[data-k]');
-  if (!tr) return;
-  S.last = Number(tr.dataset.k);
-  table();
-  results();
-  boardView();
-  renderOut();
-});
-
-/* ---------- 計算結果 ---------- */
-const mn = (s: string) => `<mn>${s}</mn>`;
-const mexp = (v: number, d = 2) => {
-  const e = Math.floor(Math.log10(Math.abs(v)));
-  return `<mrow>${mn((v / 10 ** e).toFixed(d))}<mo>×</mo><msup><mn>10</mn><mn>${minus(String(e))}</mn></msup></mrow>`;
-};
-const t60 = (s: number) => Math.log(1000) / s;
-/**
- * 第 1 部分音の付近のモードから、初めと後の減衰時間を求める。初めは最も大きいモード（弦がそろって揺れる）、
- * 後は最大の 1/100 より大きいモードのうち最も遅く減るもの（弦が互い違いに揺れる、または水平の偏波）
- */
-function decays(st: Strike, km: Piano['keys'][number]): [number, number] {
-  const w1 = km.w[0][0],
-    m = st.msg,
-    near: number[] = [];
-  for (let i = 0; i < m.N; i++) if (Math.abs(m.w[i] - w1) < 0.02 * w1 && m.own[i] === km.s.key) near.push(i);
-  if (!near.length) return [Number.NaN, Number.NaN];
-  const amp = (i: number) => Math.hypot(m.fr[i], m.fi[i]),
-    top = near.reduce((a, b) => (amp(b) > amp(a) ? b : a));
-  let slow = m.s[top];
-  for (const i of near) if (amp(i) > amp(top) / 100 && m.s[i] < slow) slow = m.s[i];
-  return [t60(m.s[top]), t60(slow)];
-}
-let lastStrike: Strike | null = null;
-function results(): void {
-  const k = S.last,
-    km = PM.keys[k - KEY_LO],
-    s = km.s,
-    st = strikeOf(k, shownV()),
-    f1 = PM.f1[k - KEY_LO],
-    B = inharm(s),
-    [ta, tb] = decays(st, km),
-    hm = st.hammer,
-    c = st.contact,
-    ratio = km.x0 / s.L,
-    y = admittance(PM.board, C.cx(km.w[0][0])),
-    td = km.s.key < NO_DAMPER ? t60(damperRate(km, 1)) : 0;
-  lastStrike = st;
-  html('#o-f1', ro(f1, 'Hz', 5));
-  txt('#o-f1s', `${noteName(k)}（平均律から ${signed(cents(f1, k))} セント）`);
-  html('#o-l', ro(s.L * 1000, 'mm', 4).replace('kmm', 'm'));
-  txt(
-    '#o-ls',
-    `${s.ns} 本、外径 ${(s.d * 1000).toFixed(2)} mm${s.wound ? `（芯線 ${(s.dc * 1000).toFixed(2)} mm の巻弦）` : ''}`,
-  );
-  html('#o-t', ro(s.T, 'N', 4));
-  txt('#o-ts', `1 本あたり、線密度 ${(s.mu * 1000).toFixed(2)} g/m`);
-  html('#o-z0', `${Math.sqrt(s.T * s.mu).toFixed(2)}<span class="u">N·s/m</span>`);
-  html(
-    '#o-b',
-    `${(B / 10 ** Math.floor(Math.log10(B))).toFixed(2)}<span class="u">× 10<sup>${minus(String(Math.floor(Math.log10(B))))}</sup></span>`,
-  );
-  txt('#o-bs', `10 倍音が ${signed(1200 * Math.log2(Math.sqrt((1 + 100 * B) / (1 + B))), 1)} セント高い`);
-  html('#o-mh', `${(hm.m * 1000).toFixed(1)}<span class="u">g</span>`);
-  txt('#o-mhs', `速さ ${hm.v.toFixed(2)} m/s、p = ${hm.p.toFixed(2)}`);
-  html('#o-tc', ro(c.tc, 's', 3));
-  txt(
-    '#o-tcs',
-    `最大の力 ${fmtR(c.fmax * st.msg.att.length ? c.fmax : 0, 'N', 3)}（弦 1 本）、圧縮 ${(c.dmax * 1000).toFixed(2)} mm`,
-  );
-  html('#o-x0', `1/${(1 / ratio).toFixed(2)}`);
-  txt('#o-x0s', `端から ${(km.x0 * 1000).toFixed(1)} mm`);
-  html('#o-t1', ro(ta, 's', 3));
-  txt('#o-t1s', s.ns > 1 ? '弦がそろった揺れ' : '第 1 部分音');
-  html('#o-t2', ro(tb, 's', 3));
-  txt('#o-t2s', s.ns > 1 ? '弦が互い違いの揺れ' : '水平の偏波');
-  html('#o-td', td ? ro(td, 's', 3) : '—');
-  txt('#o-tds', td ? '鍵を離したあとの第 1 部分音の T60' : 'ダンパーなし');
-  html('#o-y', `${(cabs(y) * 1000).toFixed(3)}<span class="u">mm/(s·N)</span>`);
-  txt('#o-ys', `第 1 部分音の周波数で、実部 ${(y.re * 1000).toFixed(3)} mm/(s·N)`);
-  txt('#kb-note', `${noteName(k)}  ${fmtR(f1, 'Hz', 4)}`);
-  /* 代入した式 */
-  const f0 = Math.sqrt(s.T / s.mu) / (2 * s.L);
-  let h = `<math display="block"><msub><mi>f</mi><mn>1</mn></msub><mo>=</mo><mfrac><mn>1</mn><mrow><mn>2</mn><mo>×</mo>${mn(s.L.toFixed(4))}</mrow></mfrac><msqrt><mfrac>${mn(s.T.toFixed(1))}${mexp(s.mu, 3)}</mfrac></msqrt><msqrt><mrow><mn>1</mn><mo>+</mo>${mexp(B, 2)}</mrow></msqrt><mo>=</mo>${mn((f0 * Math.sqrt(1 + B)).toFixed(2))}<mi mathvariant="normal">Hz</mi></math>`;
-  h += `<math display="block"><msub><mi>t</mi><mi mathvariant="normal">c</mi></msub><mo>=</mo>${mn((c.tc * 1000).toFixed(2))}<mi mathvariant="normal">ms</mi><mo>,</mo><mspace width="1em"/><msub><mi>F</mi><mi>max</mi></msub><mo>=</mo>${mn(c.fmax.toFixed(1))}<mi mathvariant="normal">N</mi><mo>,</mo><mspace width="1em"/><msub><mi>T</mi><mn>60</mn></msub><mo>=</mo>${mn(ta.toFixed(2))}<mi mathvariant="normal">s</mi><mo>,</mo>${mn(tb.toFixed(1))}<mi mathvariant="normal">s</mi></math>`;
-  html('#subst', h);
-}
-
-/* ---------- 響板 ---------- */
-let boardPartials: number[] = [];
-function boardView(): void {
-  const b = PM.board,
-    km = PM.keys[S.last - KEY_LO];
-  html('#b-f1', ro(b.f1, 'Hz', 3));
-  html('#b-df', ro(b.df, 'Hz', 3));
-  html('#b-fc', ro(b.fc, 'Hz', 3));
-  html('#b-y', `${(yMeanOf(b, 0) * 1000).toFixed(3)}<span class="u">mm/(s·N)</span>`);
-  html('#b-a', `${b.spec.area.toFixed(1)}<span class="u">m²</span>`);
-  html('#b-rh', `${b.rhoh.toFixed(2)}<span class="u">kg/m²</span>`);
-  boardPartials = Array.from(km.w[0].subarray(0, Math.min(km.N, 60)), (w) => w / (2 * Math.PI));
-  const pl = boardPlot(b, boardPartials);
-  $('#b-t1').setAttribute('d', pl.y);
-  $('#b-t2').setAttribute('d', pl.p);
-  html('#b-pt', pl.partials);
-  html('#b-axes', pl.axes);
-  $('#b-svg').setAttribute(
-    'aria-label',
-    `響板の応答。横軸 20 Hz から 10 kHz の対数、CH1 は駒のアドミタンス（上端 ${minus(String(Y1_TOP))} dB）、CH2 は 1 m 先の音圧 ÷ 力（上端 ${Y2_TOP} dB）。下端の印は ${noteName(S.last)} の部分音`,
-  );
-}
-bindWindowCursor($<SVGSVGElement>('#b-svg'), BH, (x) => {
-  if (x === null) {
-    $('#b-cur').setAttribute('d', '');
-    txt('#b-rd', '');
-    return;
-  }
-  const f = fAtX(x),
-    y = cabs(admittance(PM.board, C.cx(2 * Math.PI * f))),
-    p = cabs(pressure(PM.board, f));
-  $('#b-cur').setAttribute('d', `M${x.toFixed(1)} 0V${BH}`);
-  txt('#b-rd', `f ${fmtR(f, 'Hz', 4)}   CH1 ${minus(ampDb(y).toFixed(1))} dB   CH2 ${minus(ampDb(p).toFixed(1))} dB`);
-});
-
-/* ---------- 音の波形（Web Worker で計算） ---------- */
-const OUT_S = 2,
-  NFFT = 65536;
-const wave = new WaveView({
-  nfft: NFFT,
-  label: (span, pk) => `1 m 先の音圧の波形。打ってから ${fmt(span, 's')} まで、ピーク ${fmt(pk, 'Pa', 3)}`,
-  f1: () => boardPartials[0] ?? 0,
-  extra: { v: 'hm', id: 'h', draw: drawForce, cursor: forceCursor },
-});
-const waveJobs = new WaveJobs<Job>({
-  view: wave,
-  spawn: () => new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' }),
-  job: (id) => {
-    const st = strikeOf(S.last, shownV()),
-      p = st.msg;
-    lastStrike = st;
-    return {
-      id,
-      board: BD,
-      p: {
-        ...p,
-        w: p.w.slice(),
-        s: p.s.slice(),
-        fr: p.fr.slice(),
-        fi: p.fi.slice(),
-        own: p.own.slice(),
-        sd: p.sd.slice(),
-        att: p.att.slice(),
-      },
-      fs: audio.fs,
-      dur: OUT_S,
-    };
-  },
-  local: renderStrike,
-});
-const renderOut = () => waveJobs.render();
-/** ハンマーの力の表示（直前の打鍵の接触の計算から） */
-function drawForce(): boolean {
-  const st = lastStrike;
-  if (!st) return false;
-  const c = st.contact,
-    h = forcePlot(c.force, c.dtF);
-  $('#h-t1').setAttribute('d', h.d);
-  html('#h-axes', h.axes);
-  txt('#h-vd', fmt(h.vd, 'N', 3));
-  txt('#h-hd', fmt(h.hd, 's', 3));
-  txt('#h-st', `PEAK ${fmtR(c.fmax, 'N', 3)}`);
-  return true;
-}
-function forceCursor(x: number): void {
-  const st = lastStrike;
-  if (!st) return;
-  const h = forcePlot(st.contact.force, st.contact.dtF),
-    t = (x / SW) * 10 * h.hd,
-    i = Math.min(st.contact.force.length - 1, Math.round(t / st.contact.dtF));
-  $('#h-cur').setAttribute('d', `M${x.toFixed(1)} 0V${OH}`);
-  txt('#h-rd', `t ${t ? fmtR(t, 's', 4) : '0'}   CH1 ${fmtR(st.contact.force[Math.max(0, i)] ?? 0, 'N', 4)}`);
-}
-
-/* ---------- 打鍵（鍵盤） ---------- */
-const NO_SOUND = '音を出せませんでした';
-const sndMsg = (s: string) => txt('#snd-msg', s);
-/** MIDI から受けたダンパーペダル・ソフトペダル（受けるまでは null で、画面の設定に従う） */
-let midiPed: boolean | null = null,
-  midiSoft: boolean | null = null;
-/** 鍵盤で弾くときのペダル（MIDI のペダルを受けたら、そちらに従う） */
-const livePedal = () => midiPed ?? ped.value === 'on';
-/** ソフトペダル（MIDI のペダルを受けたら、そちらに従う） */
-function softOn(): boolean {
-  return midiSoft ?? soft.value === 'on';
-}
-/** 計算結果と音の波形に使うハンマーの速さ */
-const shownV = () => qv(S.lastV ?? V.vel);
-/** 鍵ごとにダンパーが上がっているか（held は押している鍵、pedal はペダル） */
-function freeOf(held: Set<number>, pedal: boolean): Uint8Array {
-  const f = new Uint8Array(KEYS);
-  for (let k = KEY_LO; k <= KEY_HI; k++) f[k - KEY_LO] = +(pedal || held.has(k) || k >= NO_DAMPER);
-  return f;
-}
-function syncPedal(): void {
-  if (PL) return;
-  const on = livePedal();
-  audio.pedal(on);
-  keys.setPedal(on);
-  $('#pedLed').classList.toggle('on', on);
-}
-/** 表示用のダンパーの減衰率（第 1 部分音） */
-const sdOf = (k: number) => (k < NO_DAMPER ? damperRate(PM.keys[k - KEY_LO], 1) : 0);
-
-/**
- * 鍵 k を打つ。vel は MIDI で打つときのハンマーの速さ [m/s]（なければ打鍵の枠のベロシティ）。
- * 曲の演奏中は、MIDI の鍵だけ曲に重ねて弾ける
- */
-async function press(k: number, vel?: number): Promise<void> {
-  const midi = vel !== undefined;
-  if (PL && !midi) return;
-  S.held.add(k);
-  keys.setDown(k, true);
-  const ok = await audio.ready();
-  sndMsg(ok ? '' : NO_SOUND);
-  if (!ok) return;
-  /*
-   * 準備の間に離したときも打ち、すぐダンパーを下ろす。指で押したときは、離すまで AudioContext が動かない
-   * （ブラウザは指の pointerdown を利用者の操作として扱わない。lib/audio/gesture.ts の wakeOnRelease）
-   */
-  const gone = !S.held.has(k);
-  /* AudioWorklet を作った直後や、リリースでペダルを離したあとでも、ペダルの状態をそろえる（曲の演奏中は曲のペダル） */
-  syncPedal();
-  const p = PL,
-    free = p ? freeOf(new Set([...S.held, ...p.held.keys()]), p.pedal || livePedal()) : freeOf(S.held, livePedal()),
-    t = nowS(),
-    v = qv(vel ?? V.vel),
-    view = audio.strike(k, v, softOn(), Number(thump.value), free);
-  /* 打つ計算（Worker）が届いてから離す。先に離すと、ダンパーが下りずに鳴り続ける */
-  if (gone) void view.then(() => S.held.has(k) || audio.release(k));
-  S.lastV = midi ? v : null;
-  txt('#kb-live', noteName(k));
-  /* ダンパーは図が鍵とペダルの状態から決める（表示が届く前に離していても、離した時刻から止める） */
-  void view.then((vw) => keys.set(k, { view: vw, t0: t, v, damp: Infinity, sd: sdOf(k) }));
-  S.last = k;
-  showLastSoon();
-}
-/** 最後に打った鍵の表・計算結果・響板・音の波形（グリッサンドで続けて打つときは、まとめて 1 回描く） */
-let shown = -1,
-  showTimer: ReturnType<typeof setTimeout> | undefined;
-function showLastSoon(): void {
-  clearTimeout(showTimer);
-  showTimer = setTimeout(() => {
-    if (shown !== S.last) {
-      shown = S.last;
-      table();
-      results();
-      boardView();
-    }
-    renderOut();
-  }, 60);
-}
-/** 鍵 k から手を離す。midi なら曲の演奏中も離す */
-function lift(k: number, midi = false): void {
-  if (PL && !midi) return;
-  if (midi && !S.held.has(k)) return;
-  S.held.delete(k);
-  keys.setDown(k, false);
-  audio.release(k);
-}
-
 /* ---------- MIDI ---------- */
-const mv = choice<'key' | 'fix'>('mv', () => syncTouch());
-const mt = choice<Touch>('mt', () => {});
-const PED_NOTE = 'MIDI のペダルに従います';
-function syncTouch(): void {
-  mt.setOff(mv.value === 'fix', '固定では使いません');
-}
-syncTouch();
-/** MIDI のベロシティ（1〜127）からハンマーの速さ [m/s] */
-const hammerOf = (vel: number) => (mv.value === 'fix' ? V.vel : logMap(touchOf(vel, mt.value), VEL.min, VEL.max));
-/** MIDI のダンパーペダル: 曲の演奏中は曲のペダルより優先して、すぐ踏みかえる */
-function midiPedal(on: boolean): void {
-  if (midiPed === null) ped.setOff(true, PED_NOTE);
-  midiPed = on;
-  if (PL) {
-    audio.pedal(on);
-    keys.setPedal(on);
-    $('#pedLed').classList.toggle('on', on);
-  } else syncPedal();
-  midiBox.pedals(midiPed, midiSoft);
-}
-const midiBox = new MidiBox(
-  {
-    on: (n, vel) => {
-      if (n < KEY_LO || n > KEY_HI) return;
-      const v = hammerOf(vel);
-      midiBox.show(noteName(n), vel, `${qv(v).toFixed(2)} m/s`);
-      void press(n, v);
-    },
-    off: (n) => lift(n, true),
-    cc: (num, v) => {
-      if (num === 64) midiPedal(pedalOn(v));
-      else if (num === 67) {
-        if (midiSoft === null) soft.setOff(true, PED_NOTE);
-        midiSoft = pedalOn(v);
-        midiBox.pedals(midiPed, midiSoft);
-      }
-    },
-  },
-  {
-    ready: () => audio.ready(),
-    stopped: () => {
-      midiPed = null;
-      midiSoft = null;
-      ped.setOff(false);
-      soft.setOff(false);
-      syncPedal();
-    },
-  },
-);
+const { livePedal, softOn } = createMidi({
+  choice,
+  ped,
+  soft,
+  V,
+  qv,
+  audio,
+  keys,
+  press: (k, vel) => void press(k, vel),
+  lift: (k, midi) => lift(k, midi),
+  syncPedal: () => syncPedal(),
+  playing: () => playing(),
+});
 
 /* テンポと音量（演奏中も効く） */
 movePlayStore();
@@ -643,277 +220,25 @@ new ParamGroup<PlayKey>([TEMPO, outVol(VOL0)], (v, k) => {
   if (k) transport.refresh();
 });
 
-/* リリース: 押しているすべての鍵（手でも曲でも）から手を離し、ペダルで上がっているダンパーも下ろす。
-   演奏は続け、曲なら次の打鍵・ペダルからまた効く。曲があとで離す鍵は、もう離れていても問題ない */
-$('#relBtn').addEventListener('click', () => {
-  const an = audio.now() ?? 0;
-  S.held.clear();
-  audio.releaseAll(an);
-  keys.upAll();
-  keys.setPedal(false);
-  $('#pedLed').classList.remove('on');
-  const p = PL;
-  if (!p) return;
-  /* 予約済みの出来事のうち、今より前に打った鍵とペダルを離したことにする（今より後の予約はそのまま） */
-  for (const k of [...p.held.keys()]) if ((p.lastOn.get(k) ?? 0) <= an) p.held.delete(k);
-  if (p.pedalAt <= an) p.pedal = false;
-});
-
-/* 消音: 鳴っている弦をすべて止める。演奏は続け、止めたときに消えた先の予約は、今から先の出来事として予約し直す */
-$('#muteBtn').addEventListener('click', () => {
-  audio.stop(0.06);
-  const t = nowS();
-  for (const k of keys.sounding()) keys.dampAt(k, t, 40);
-  const p = PL,
-    an = audio.now();
-  if (!p || an === null) return;
-  p.clock.rewind(an);
-  p.held.clear();
-  keys.upAll();
-  tick();
-});
-
 /* ---------- 演奏 ---------- */
-type Ev = PlayEv;
-interface Play {
-  /** 拍と AudioContext の時刻の対応と、出来事の予約 */
-  clock: PlayClock<Ev>;
-  /** テンポの比の表（τ を拍へ戻す） */
-  tm: TempoMap;
-  last: number;
-  timer: ReturnType<typeof setInterval>;
-  piece: Piece;
-  /** 予約した時点での、押している鍵とペダル（共鳴する弦を決める） */
-  held: Map<number, number>;
-  pedal: boolean;
-  /** 鍵ごとの最後に打った時刻と、最後のペダルの出来事の時刻（AudioContext の時刻。リリースで使う） */
-  lastOn: Map<number, number>;
-  pedalAt: number;
-}
-let PL: Play | null = null;
-const noteCache = new PieceCache<Piece, PieceData>((pc) => pc.load());
-const spbOf = (pc: Piece) => 60 / (pc.bpm * (V.tempo / 100));
-const endOf = (d: PieceData) => Math.max(...d.notes.map((x) => x.t + x.d));
-/** 曲の小節（拍子の変わる曲は、拍子の変化に従う） */
-const lineOf = (pc: Piece, d: PieceData): Line => {
-  const tm = new TempoMap(tempoOf(pc, d)),
-    end = endOf(d),
-    sec = (b: number) => (tm.tau(b) * 60) / pc.bpm;
-  return d.meter
-    ? tableLine({ starts: barStarts(d.meter, pc.pickup, end), end, sec })
-    : evenLine({ bar: pc.bar, pickup: pc.pickup, end, sec });
-};
-/** 選んだ曲を読み込んで、演奏の位置の欄に小節を描く */
-async function showLine(): Promise<void> {
-  const pc = player.current();
-  transport.setLine(null);
-  if (!pc) return;
-  const d = await noteCache.get(pc);
-  if (piece.value !== pc.v) return;
-  if (d) transport.setLine(lineOf(pc, d));
-  else sndMsg('曲を読み込めませんでした');
-}
-function syncPlay(): void {
-  transport.sync();
-}
-/** 拍 b0 から演奏する */
-async function startPiece(b0: number): Promise<void> {
-  const ok = await audio.ready();
-  if (!ok) {
-    sndMsg(NO_SOUND);
-    return;
-  }
-  const pc = player.current();
-  if (!pc) {
-    sndMsg(NO_PART);
-    return;
-  }
-  sndMsg('');
-  const data = await noteCache.get(pc);
-  if (!data) {
-    sndMsg('曲を読み込めませんでした');
-    return;
-  }
-  if (PL || piece.value !== pc.v) return;
-  /* 鍵盤で押している鍵とペダルを離す */
-  for (const k of S.held) lift(k);
-  audio.pedal(false);
-  keys.setPedal(false);
-  /* 途中から弾くときは、その拍より前の出来事を飛ばし、押している鍵は打ち直す。ペダルはその時点の状態にする */
-  const { ev, pedal } = eventsFrom(playEvents(pc, data.notes, VEL.v, ped.value, data.pedal), b0),
-    now = audio.now() ?? 0,
-    tm = new TempoMap(tempoOf(pc, data));
-  PL = {
-    clock: new PlayClock({
-      ev,
-      tauOf: (b) => tm.tau(b),
-      tau0: tm.tau(b0),
-      now,
-      lead: 0.25,
-      ahead: AHEAD,
-      spb: spbOf(pc),
-      jit: (e) => (e.type === 'on' ? e.jit : 0),
-    }),
-    tm,
-    last: endOf(data),
-    timer: setInterval(tick, 40),
-    piece: pc,
-    held: new Map(),
-    pedal,
-    lastOn: new Map(),
-    pedalAt: now,
-  };
-  if (pedal) {
-    audio.pedal(true, now);
-    keys.setPedal(true);
-    $('#pedLed').classList.add('on');
-  }
-  syncPlay();
-  tick();
-}
-function stopPiece(): void {
-  if (!PL) return;
-  clearInterval(PL.timer);
-  PL = null;
-  audio.stop(0.08);
-  keys.clear();
-  keys.upAll();
-  keys.setPedal(false);
-  $('#pedLed').classList.remove('on');
-  syncPlay();
-  syncPedal();
-}
-/**
- * 一時停止: 予約を消して、押している鍵とペダルを離す（鳴っている音は自然に減衰し、その間も手で弾ける）。止めた拍を返す
- */
-function pausePiece(): number {
-  const p = PL;
-  if (!p) return 0;
-  const beat = Math.min(p.last, beatOf(p, audio.now() ?? p.clock.at0));
-  clearInterval(p.timer);
-  PL = null;
-  audio.pause();
-  keys.clearPending();
-  keys.upAll();
-  keys.setPedal(false);
-  $('#pedLed').classList.remove('on');
-  syncPlay();
-  syncPedal();
-  return beat;
-}
-/** AudioContext の時刻 an での曲の拍（鳴り始める前は、弾き始める位置） */
-const beatOf = (p: Play, an: number) => p.tm.beat(p.clock.tau(an));
-/** 時刻 t（表示の時計の秒）に表示を変える（止めたあとの、予約済みの表示は捨てる） */
-const later = (p: Play, t: number, fn: () => void) =>
-  setTimeout(() => PL === p && fn(), Math.max(0, (t - nowS()) * 1000));
-/** 先に予約する時間 [s] */
-const AHEAD = 0.5;
-function tick(): void {
-  const p = PL;
-  if (!p) return;
-  const an = audio.now();
-  if (an === null) return;
-  p.clock.tick(an, spbOf(p.piece), (e, at, toPerf) => {
-    const tp = toPerf(at);
-    if (e.type === 'pedal') {
-      p.pedal = e.on;
-      p.pedalAt = at;
-      audio.pedal(e.on, at);
-      later(p, tp, () => {
-        keys.setPedal(e.on);
-        $('#pedLed').classList.toggle('on', e.on);
-      });
-    } else if (e.type === 'off') {
-      const n = (p.held.get(e.key) ?? 1) - 1;
-      if (n > 0) p.held.set(e.key, n);
-      else p.held.delete(e.key);
-      if (n > 0) return;
-      audio.release(e.key, at);
-      later(p, tp, () => keys.setDown(e.key, false));
-    } else {
-      p.held.set(e.key, (p.held.get(e.key) ?? 0) + 1);
-      p.lastOn.set(e.key, at);
-      const free = freeOf(new Set(p.held.keys()), p.pedal),
-        key = e.key,
-        v = qv(pv.value === 'fix' ? V.vel : e.v);
-      void audio.strike(key, v, softOn(), Number(thump.value), free, at).then((view) => {
-        if (PL !== p) return;
-        keys.set(key, { view, t0: tp, v, damp: Infinity, sd: sdOf(key) });
-      });
-      later(p, tp, () => keys.setDown(key, true));
-    }
-  });
-  /* 鳴り始める前（予約の 0.25 秒）は、弾き始める位置に置く */
-  const beat = beatOf(p, an);
-  transport.setPos(Math.min(beat, p.last));
-  if (p.clock.done && beat > p.last + 3) {
-    clearInterval(p.timer);
-    PL = null;
-    transport.stopped(true);
-    syncPlay();
-    syncPedal();
-  }
-}
-/* ---------- 楽譜の図 ---------- */
-/** 楽譜の図に使う、曲ごとの音符・小節の頭・ペダルの区間（曲かペダルの設定が変わったら作り直す） */
-let rollCache: {
-  data: PieceData;
-  ped: string;
-  notes: RollNote[];
-  starts: number[];
-  maxD: number;
-  spans: [number, number][];
-  tm: TempoMap;
-} | null = null;
-/** 楽譜の図の中身（曲を読み込んでいなければ null）。演奏中は今の音の時刻から、止まっていれば次に弾き始める拍から */
-function rollNow(): RollView | null {
-  const pc = player.current(),
-    data = pc ? noteCache.peek(pc) : undefined;
-  if (!pc || !data) return null;
-  if (rollCache?.data !== data || rollCache.ped !== ped.value) {
-    const notes = data.notes.map((x) => ({ n: x.n, t: x.t, d: x.d })).sort((a, b) => a.t - b.t),
-      line = lineOf(pc, data),
-      end = endOf(data),
-      pev = playEvents(pc, data.notes, VEL.v, ped.value, data.pedal).flatMap((e) =>
-        e.type === 'pedal' ? [{ b: e.b, on: e.on }] : [],
-      );
-    rollCache = {
-      data,
-      ped: ped.value,
-      notes,
-      starts: Array.from({ length: line.bars }, (_, i) => line.start(i + 1)),
-      maxD: Math.max(0, ...notes.map((x) => x.d)),
-      spans: pedalSpans(pev, end + 2),
-      tm: new TempoMap(tempoOf(pc, data)),
-    };
-  }
-  const c = rollCache,
-    p = PL && PL.piece === pc ? PL : null;
-  let beat: number, sec: (b: number) => number;
-  if (p) {
-    /* 鳴り始める前（予約の 0.25 秒）は、その分だけ先にずらす */
-    const an = audio.now() ?? p.clock.at0,
-      wait = Math.max(0, p.clock.at0 - an);
-    beat = beatOf(p, an);
-    const tau = p.tm.tau(beat);
-    sec = (b) => wait + (p.tm.tau(b) - tau) * p.clock.spb;
-  } else {
-    beat = transport.at;
-    const tau = c.tm.tau(beat),
-      spb = spbOf(pc);
-    sec = (b) => (c.tm.tau(b) - tau) * spb;
-  }
-  return rollWindow(c.notes, c.starts, c.maxD, c.spans, beat, sec);
-}
-
-const transport = new Transport({
-  active: () => !!PL,
-  start: startPiece,
-  stop: stopPiece,
-  pause: pausePiece,
-  tempo: () => V.tempo,
+const { press, lift, syncPedal, showLine, rollNow, transport, playing } = createPlay({
+  S,
+  V,
+  audio,
+  keys,
+  nowS,
+  qv,
+  ped,
+  pv,
+  thump,
+  livePedal,
+  softOn,
+  sdOf,
+  table,
+  results,
+  boardView,
+  renderOut,
 });
-autoPause(audio, { pause: () => transport.pause(), hidden: tick });
 
 /* ---------- 起動 ---------- */
 rebuildNow();
