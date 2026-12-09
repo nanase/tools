@@ -12,6 +12,7 @@ import { $, writeHtml as html, writeText as txt } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { reserveHeight } from '@lib/ui/reserve';
 import { DV, SH, SW } from '@lib/ui/scope';
+import { Toggle } from '@lib/ui/toggle';
 import { fixed, IH, type ImpPlot, impPlot, LV_HOT, lvX, sig } from '../biquad/plot';
 import { PzAudio } from './audio';
 import { geoMath, sosMath, tfMath } from './math';
@@ -318,11 +319,7 @@ function frAt(e: PointerEvent): void {
   if (x >= 0 && x <= SW) setW(ax.W(x));
 }
 function bindChannel(btn: HTMLElement, scope: HTMLElement, cls: string): void {
-  btn.addEventListener('click', () => {
-    const on = btn.getAttribute('aria-pressed') !== 'true';
-    btn.setAttribute('aria-pressed', String(on));
-    scope.classList.toggle(cls, !on);
-  });
+  new Toggle(btn, { onChange: (on) => scope.classList.toggle(cls, !on) });
 }
 bindChannel($('#ch1f'), $('#fr-scope'), 'hide1');
 bindChannel($('#ch2f'), $('#fr-scope'), 'hide2');

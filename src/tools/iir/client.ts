@@ -13,6 +13,7 @@ import { Choice } from '@lib/ui/choice';
 import { $, writeHtml as html, writeText as txt } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { DV, SW } from '@lib/ui/scope';
+import { Toggle } from '@lib/ui/toggle';
 import { LV_HOT, lvX } from '../biquad/plot';
 import { type Kind, NMAX, type Resp } from './analog';
 import { abs, type C, scale } from './complex';
@@ -519,11 +520,7 @@ function bindCursor(svg: SVGSVGElement, at: (x: number | null) => void): void {
   svg.addEventListener('pointerleave', () => at(null));
 }
 function bindChannel(btn: HTMLElement, box: HTMLElement, cls: string): void {
-  btn.addEventListener('click', () => {
-    const on = btn.getAttribute('aria-pressed') !== 'true';
-    btn.setAttribute('aria-pressed', String(on));
-    box.classList.toggle(cls, !on);
-  });
+  new Toggle(btn, { onChange: (on) => box.classList.toggle(cls, !on) });
   storeToggle(btn);
 }
 

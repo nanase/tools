@@ -7,6 +7,7 @@ import { $, $$, esc, writeHtml as html, writeText as txt } from '@lib/ui/dom';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
 import { SH, SW } from '@lib/ui/scope';
+import { Toggle } from '@lib/ui/toggle';
 import { C0, fRes, nearE24, nMax, type Shape, shapeOf } from './coil';
 import { type Cand, search } from './design';
 import { type Conn, calcStack, gapsText, type Stack, type Stacked, stackFor, stackOf } from './layers';
@@ -197,11 +198,7 @@ function draw3d(): void {
     draw3d();
   });
   const cur = $('#c3cur');
-  cur.addEventListener('click', () => {
-    const on = cur.getAttribute('aria-pressed') !== 'true';
-    cur.setAttribute('aria-pressed', String(on));
-    $('#c3w').classList.toggle('nocur', !on);
-  });
+  new Toggle(cur, { onChange: (on) => $('#c3w').classList.toggle('nocur', !on) });
 }
 new Choice($('#fview'), (v) => {
   $('#v3d').hidden = v !== '3d';

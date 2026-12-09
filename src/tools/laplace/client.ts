@@ -10,6 +10,7 @@ import { bindEq, initChapterNav } from '@lib/page/chapter-page';
 import { initToolPage } from '@lib/page/tool-page';
 import { frameLoop } from '@lib/ui/frame-loop';
 import { cssVars, onThemeChange } from '@lib/ui/theme';
+import { Toggle } from '@lib/ui/toggle';
 import { areaAll, areaCum, C, type Cx, H, h, RANGE, reWave, snap } from './math';
 
 initToolPage();
@@ -315,9 +316,7 @@ function chapter(n: number): Ch {
   if (ch.run) {
     const b = ch.run;
     if (still) b.setAttribute('aria-pressed', 'false');
-    b.addEventListener('click', () =>
-      b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')),
-    );
+    new Toggle(b);
   }
   new MutationObserver(() => redraw(ch)).observe(el, { attributes: true, attributeFilter: ['data-hl'] });
   new IntersectionObserver(

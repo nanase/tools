@@ -10,6 +10,7 @@ import { $, $$ } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
+import { Toggle } from '@lib/ui/toggle';
 import { fastest, flicker, type Inputs, metrics, type Subject, T_RANGE } from './motion';
 import { CAMS, type Key, PARAMS, SUBJECT_ROWS, sig3 } from './params';
 import { type Frame, RsRenderer } from './render';
@@ -60,10 +61,11 @@ const cam$ = new Choice<string>($('#p-cam'), (v) => {
 });
 const tes$ = new Choice<string>($('#p-tes'), (v) => G.set('te', 1 / Number(v)));
 const rev = $('#t-rev');
-rev.addEventListener('click', () => {
-  S.rev = rev.getAttribute('aria-pressed') !== 'true';
-  rev.setAttribute('aria-pressed', String(S.rev));
-  frames.start();
+new Toggle(rev, {
+  onChange: (on) => {
+    S.rev = on;
+    frames.start();
+  },
 });
 storeToggle(rev);
 const G = new ParamGroup<Key>(PARAMS, (v) => {

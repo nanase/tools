@@ -3,7 +3,6 @@
  * 開いた直後から再生し、終わりで少し止まってから頭へ戻る
  */
 
-import { forget, store, stored } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, setHtml as html, setText as txt } from '@lib/ui/dom';
@@ -11,6 +10,7 @@ import { frameLoop } from '@lib/ui/frame-loop';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
 import { onThemeChange } from '@lib/ui/theme';
+import { Toggle } from '@lib/ui/toggle';
 import { type Config, DEVS, hex, type Mode, resultOf, type Sim, simulate } from './bus';
 import { COL_W, colHeight, drawBus, drawWhole, drawZoom, readCols, sayColor, wholeAt } from './fig';
 import { PARAMS, type PKey } from './params';
@@ -116,8 +116,6 @@ const params = new ParamGroup<PKey>(PARAMS, (v) => {
 });
 const both = $<HTMLButtonElement>('#tg-both');
 const syncBoth = () => {
-  both.setAttribute('aria-pressed', String(C.both));
-  $('.led', both).classList.toggle('on', C.both);
   both.disabled = C.conn === 'chain';
 };
 const dest = new Choice<string>($('#p-dest'), (v) => {
@@ -146,16 +144,17 @@ new Choice<string>($('#p-order'), (v) => {
   C.order = v === 'lsb' ? 'lsb' : 'msb';
   recompute();
 });
-C.both = stored('v:both') === true;
-both.addEventListener('click', () => {
-  C.both = !C.both;
-  if (C.both) store('v:both', true);
-  else forget('v:both');
-  syncBoth();
-  S.pt = 0;
-  S.hold = 0;
-  recompute();
+const bothTg = new Toggle(both, {
+  key: 'v:both',
+  led: true,
+  onChange: (on) => {
+    C.both = on;
+    S.pt = 0;
+    S.hold = 0;
+    recompute();
+  },
 });
+C.both = bothTg.on;
 syncConn();
 
 /* ---------- 再生 ---------- */

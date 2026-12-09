@@ -7,7 +7,6 @@ import { onPick, pickAct } from '@lib/audio/gesture';
 import { handheld } from '@lib/audio/pause';
 import { readCols } from '@lib/gfx/wave-canvas';
 import { perfNow } from '@lib/num/clock';
-import { forget, store, stored } from '@lib/page/store';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$, setText as txt } from '@lib/ui/dom';
@@ -15,6 +14,7 @@ import { frameLoop } from '@lib/ui/frame-loop';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
 import { cssVars, onThemeChange } from '@lib/ui/theme';
+import { Toggle } from '@lib/ui/toggle';
 import { ShepardAudio } from './audio';
 import { centText, chordName, drawLevels, drawRing, octText, ShepardSpec } from './fig';
 import { PARAMS, type PKey, REVERBS, type ReverbId } from './params';
@@ -154,27 +154,23 @@ const view = $('#sht-view'),
   ringPanel = $('.sht-ringp'),
   legend = $('#sht-lg');
 function syncView(): void {
-  for (const b of $$<HTMLButtonElement>('[data-view]')) {
-    const on = b.dataset.view === 'levels' ? S.levels : S.ring;
-    b.setAttribute('aria-pressed', String(on));
-    $('.led', b).classList.toggle('on', on);
-  }
   view.classList.toggle('ring', S.ring);
   specBox.classList.toggle('levels', S.levels);
   ringPanel.hidden = !S.ring;
   legend.hidden = !S.levels && !S.ring;
 }
-S.levels = stored('v:levels') === true;
-S.ring = stored('v:ring') === true;
-$('#sht-opts').addEventListener('click', (e) => {
-  const b = (e.target as Element).closest<HTMLButtonElement>('[data-view]');
-  if (!b) return;
+for (const b of $$<HTMLButtonElement>('#sht-opts [data-view]')) {
   const k = b.dataset.view === 'levels' ? 'levels' : 'ring';
-  S[k] = !S[k];
-  if (S[k]) store(`v:${k}`, true);
-  else forget(`v:${k}`);
-  syncView();
-});
+  const toggle = new Toggle(b, {
+    key: `v:${k}`,
+    led: true,
+    onChange: (on) => {
+      S[k] = on;
+      syncView();
+    },
+  });
+  S[k] = toggle.on;
+}
 
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && handheld()) {
