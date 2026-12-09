@@ -1,0 +1,58 @@
+/*
+ * 回路と論理のページ（リレー回路 .ry-・論理ゲート .lg-）の共通のスタイル。ページごとの違いは各ページの style.css に置く。
+ * ページの頭（.ry-・.lg-）で始まるクラスの規則は、詳しさを変えないよう :is() にクラスを並べる。
+ * 新しいページを足すときは、この並びにそのページのクラスを足す。
+ * 色のうち 2 ページで値が同じものは --lc-* に置く。--lc-on 1 の線とランプ・--lc-on-soft その地・--lc-off 0 の線・
+ * --lc-tbg 表とチャートの地・--lc-tgrid チャートの罫線・--lc-bench 作業台の地
+ */
+:root{--lc-on:#d9480f;--lc-on-soft:#fbe3d3;--lc-off:#8d959c;--lc-tbg:#fff;--lc-tgrid:#e4e7e1;--lc-bench:#fff}
+@media (--dark){:root{--lc-on:#ff8a4c;--lc-on-soft:#4a2a18;--lc-off:#5d666d;--lc-tbg:var(--screen);--lc-tgrid:#1c2428;--lc-bench:transparent}}
+
+:is(.ry-grid,.lg-grid)>.a-thy{grid-area:thy}
+
+/* 回路の選択: ‹ 選択欄 › と回路の説明を 1 行に */
+:is(.ry-pick,.lg-pick){display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:0 0 10px}
+:is(.ry-pv,.lg-pv){display:inline-grid;place-items:center;width:30px;height:30px;padding:0;border:1px solid var(--line-2);border-radius:4px;background:var(--surface);color:var(--ink-2);cursor:pointer}
+:is(.ry-pv,.lg-pv):hover{border-color:var(--ink-3);color:var(--ink)}
+:is(.ry-pv,.lg-pv) svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+:is(.ry-selw,.lg-selw){width:min(240px,calc(100% - 76px))}
+@media (pointer:coarse){:is(.ry-pv,.lg-pv){width:36px;height:36px}}
+:is(.ry-sub,.lg-sub){font-size:12.5px;color:var(--ink-3)}
+
+/* 回路の図の電流の通る線 */
+:is(.ry-ckt,.lg-ckt) .w.on{stroke:var(--lc-on);stroke-width:2.6}
+
+/* 真理値表（スクロールの枠の高さは各ページ） */
+:is(.ry-ttw,.lg-ttw){overflow:auto;background:var(--lc-tbg);border:1px solid var(--line);border-radius:3px}
+:is(.ry-tt,.lg-tt){border-collapse:collapse;margin:0 auto;font:500 14px/1 var(--mono)}
+:is(.ry-tt,.lg-tt) th{position:sticky;top:0;z-index:1;background:var(--lc-tbg);padding:7px 8px;font:700 13px var(--sans);border-bottom:1.5px solid var(--ink-3);white-space:nowrap}
+:is(.ry-tt,.lg-tt) td{padding:6px 8px;text-align:center;border-bottom:1px solid var(--line)}
+:is(.ry-tt,.lg-tt) .to{color:var(--ink-3)}
+:is(.ry-tt,.lg-tt) th.to{color:var(--ink)}
+:is(.ry-tt,.lg-tt) .ti+.to{border-left:1.5px solid var(--ink-3)}
+:is(.ry-tt,.lg-tt) td.one{color:var(--lc-on);font-weight:700}
+:is(.ry-tt,.lg-tt) tbody tr{cursor:pointer}
+:is(.ry-tt,.lg-tt) tbody tr:hover td{background:var(--inset)}
+:is(.ry-tt,.lg-tt) tr.now td{background:var(--lc-on-soft)}
+:is(.ry-tt,.lg-tt) tr.now td.ti{font-weight:700;color:var(--ink)}
+
+/* タイミングチャート */
+:is(.ry-chart,.lg-chart){overflow:hidden;background:var(--lc-tbg);border:1px solid var(--line);border-radius:3px}
+:is(.ry-chart,.lg-chart) svg{display:block}
+:is(.ry-chart,.lg-chart) .cg{stroke:var(--lc-tgrid);stroke-width:1}
+:is(.ry-chart,.lg-chart) .cs{stroke:var(--line-2);stroke-width:1}
+:is(.ry-chart,.lg-chart) .ca{font:500 11px var(--mono);fill:var(--ink-3)}
+:is(.ry-chart,.lg-chart) .cl{font:600 12.5px var(--sans);fill:var(--ink-2)}
+:is(.ry-chart,.lg-chart) .cl.out{fill:var(--ink)}
+:is(.ry-chart,.lg-chart) .cv{font:700 13px var(--mono);fill:var(--ink-2)}
+:is(.ry-chart,.lg-chart) .cv.in{fill:var(--ch2)}
+:is(.ry-chart,.lg-chart) .cv.out{fill:var(--lc-on)}
+:is(.ry-chart,.lg-chart) .cw{fill:none;stroke:var(--ink-3);stroke-width:1.6;stroke-linejoin:round}
+:is(.ry-chart,.lg-chart) .cw.in{stroke:var(--ch2)}
+:is(.ry-chart,.lg-chart) .cw.out{stroke:var(--lc-on);stroke-width:2}
+
+/* しくみ */
+:is(.ry-mini,.lg-mini) .hg{fill:none;stroke:var(--line-2);stroke-width:1.2}
+
+/* 動作原理と式の否定の上線 */
+math :is(.ry-ov,.lg-ov){border-top:.065em solid currentColor;padding-top:.1em;margin-inline:.05em}

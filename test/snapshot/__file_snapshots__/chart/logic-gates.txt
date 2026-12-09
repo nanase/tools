@@ -1,0 +1,379 @@
+not sq 01 1336 417b6f08cfd418c8
+not sq 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+not tr 01 1360 4d77f14e8343373a
+not tr 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+not fill 01 1524 ac08e1dafb89cd28
+not fill 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+not num 01 1787 85bb4559b68ab5c1
+not num 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+not sq LH 途中の信号 選択 指す 1328 38fb820787f6054d
+not sq LH 途中の信号 選択 指す geo {"lw":56,"dx":11,"n":28}
+not num LH 狭い 1721 8648a6f5e4d0bf66
+not num LH 狭い geo {"lw":56,"dx":5.285714285714286,"n":28}
+not hazards []
+and sq 01 1656 b6ebe4a1b91e7ace
+and sq 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+and tr 01 1692 e3e64829d7f2d296
+and tr 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+and fill 01 1845 26db197746480a7f
+and fill 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+and num 01 2320 1edad44d32387c82
+and num 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+and sq LH 途中の信号 選択 指す 1599 1a88f94a1d0d000b
+and sq LH 途中の信号 選択 指す geo {"lw":56,"dx":11,"n":28}
+and num LH 狭い 2329 a8368965ad7621f2
+and num LH 狭い geo {"lw":56,"dx":5.285714285714286,"n":28}
+and hazards []
+or sq 01 1656 97861a9ab10a30ea
+or sq 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+or tr 01 1692 4081af7353b5a0d9
+or tr 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+or fill 01 1846 0910a7bdaa645036
+or fill 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+or num 01 2322 c3f6cef1944686e6
+or num 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+or sq LH 途中の信号 選択 指す 1599 7e4d51b3ebcd9ca9
+or sq LH 途中の信号 選択 指す geo {"lw":56,"dx":11,"n":28}
+or num LH 狭い 2260 9f914ae14e4a114f
+or num LH 狭い geo {"lw":56,"dx":5.285714285714286,"n":28}
+or hazards []
+nand sq 01 1656 dfd7fd3101c6fefc
+nand sq 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+nand tr 01 1692 a263bd07e8ecfff6
+nand tr 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+nand fill 01 1907 cc05a3c9df67daca
+nand fill 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+nand num 01 2326 b8cafde167875b7d
+nand num 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+nand sq LH 途中の信号 選択 指す 1599 f053b643833bcc43
+nand sq LH 途中の信号 選択 指す geo {"lw":56,"dx":11,"n":28}
+nand num LH 狭い 2335 7e31d3f640abc4bd
+nand num LH 狭い geo {"lw":56,"dx":5.285714285714286,"n":28}
+nand hazards []
+nor sq 01 1656 a926d437c54f4f04
+nor sq 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+nor tr 01 1692 392e108460618c71
+nor tr 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+nor fill 01 1907 64ad48b1de61110f
+nor fill 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+nor num 01 2328 dd6ad8cdbbec9e5b
+nor num 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+nor sq LH 途中の信号 選択 指す 1599 8d4d131ba0e2004b
+nor sq LH 途中の信号 選択 指す geo {"lw":56,"dx":11,"n":28}
+nor num LH 狭い 2263 053d381c515c5e7b
+nor num LH 狭い geo {"lw":56,"dx":5.285714285714286,"n":28}
+nor hazards []
+xor sq 01 1662 9c3b4d15118aa22e
+xor sq 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+xor tr 01 1708 f00a0e4423a8394b
+xor tr 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+xor fill 01 1915 286fa4af2971da98
+xor fill 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+xor num 01 2600 ccd57c84cee97c64
+xor num 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+xor sq LH 途中の信号 選択 指す 1605 606e00ea916d0176
+xor sq LH 途中の信号 選択 指す geo {"lw":56,"dx":11,"n":28}
+xor num LH 狭い 2547 edd495963ccee726
+xor num LH 狭い geo {"lw":56,"dx":5.285714285714286,"n":28}
+xor hazards []
+xnor sq 01 1662 90fda7e9442bbfc4
+xnor sq 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+xnor tr 01 1708 6df2121488143936
+xnor tr 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+xnor fill 01 1977 8be3af75e82fa590
+xnor fill 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+xnor num 01 2606 3615860467e5686b
+xnor num 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+xnor sq LH 途中の信号 選択 指す 1605 a7538d85d3724828
+xnor sq LH 途中の信号 選択 指す geo {"lw":56,"dx":11,"n":28}
+xnor num LH 狭い 2550 ea45e43c9ffeab5e
+xnor num LH 狭い geo {"lw":56,"dx":5.285714285714286,"n":28}
+xnor hazards []
+ha sq 01 1993 a6954284c9bc7686
+ha sq 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+ha tr 01 2051 89864c595382c962
+ha tr 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+ha fill 01 2310 1319b16e83be488b
+ha fill 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+ha num 01 3153 bb4c831b800b0cb1
+ha num 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+ha sq LH 途中の信号 選択 指す 1887 49fdd08ad0a5cede
+ha sq LH 途中の信号 選択 指す geo {"lw":56,"dx":11,"n":28}
+ha num LH 狭い 3110 b4a835e487a3641c
+ha num LH 狭い geo {"lw":56,"dx":5.285714285714286,"n":28}
+ha hazards []
+fa sq 01 2406 a476f4e8b9fb64c7
+fa sq 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+fa tr 01 2490 fa67f01e62017f66
+fa tr 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+fa fill 01 2911 a32a55b66b3c137f
+fa fill 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+fa num 01 4215 a64584a38ed70e16
+fa num 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+fa sq LH 途中の信号 選択 指す 2823 6412c24cd0d7ea89
+fa sq LH 途中の信号 選択 指す geo {"lw":56,"dx":11,"n":28}
+fa num LH 狭い 5407 6be80e97ef1f6527
+fa num LH 狭い geo {"lw":56,"dx":5.285714285714286,"n":28}
+fa hazards [["Cout",16,1]]
+add2 sq 01 2981 f9c376d9fce096ac
+add2 sq 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+add2 tr 01 3065 507c5b1b2f47f55e
+add2 tr 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+add2 fill 01 3549 a657571f0bef1614
+add2 fill 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+add2 num 01 4600 042d662ec97a864f
+add2 num 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+add2 sq LH 途中の信号 選択 指す 3006 02bd300b7cc582d7
+add2 sq LH 途中の信号 選択 指す geo {"lw":56,"dx":11,"n":28}
+add2 num LH 狭い 4956 b85c92df897f7091
+add2 num LH 狭い geo {"lw":56,"dx":5.285714285714286,"n":28}
+add2 hazards []
+mux sq 01 1984 7fc60505dbcffad4
+mux sq 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+mux tr 01 2028 f6f9be3ccc23083f
+mux tr 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+mux fill 01 2238 15da96bbbb226158
+mux fill 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+mux num 01 2845 63ba45a3a4f6e6e9
+mux num 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+mux sq LH 途中の信号 選択 指す 2811 6d3652941cb9e9b3
+mux sq LH 途中の信号 選択 指す geo {"lw":56,"dx":11,"n":28}
+mux num LH 狭い 4587 bfcfb60735749714
+mux num LH 狭い geo {"lw":56,"dx":5.285714285714286,"n":28}
+mux hazards []
+dec sq 01 2655 8893f759541c1d20
+dec sq 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+dec tr 01 2725 8d7bb0ea551adfd5
+dec tr 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+dec fill 01 3102 bb2917b722ac609a
+dec fill 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+dec num 01 4013 5fc7c3789f5e9a84
+dec num 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+dec sq LH 途中の信号 選択 指す 3096 aeaa9c7f40aea5e3
+dec sq LH 途中の信号 選択 指す geo {"lw":56,"dx":11,"n":28}
+dec num LH 狭い 5126 581420abd050ad1e
+dec num LH 狭い geo {"lw":56,"dx":5.285714285714286,"n":28}
+dec hazards []
+cmp sq 01 2339 bb96236bc09896dc
+cmp sq 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+cmp tr 01 2409 ccc128a1bfe1a459
+cmp tr 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+cmp fill 01 2784 5a7706af3df45ba8
+cmp fill 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+cmp num 01 3745 46f63b507e676718
+cmp num 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+cmp sq LH 途中の信号 選択 指す 2830 de4c2cf0f231c1e6
+cmp sq LH 途中の信号 選択 指す geo {"lw":56,"dx":11,"n":28}
+cmp num LH 狭い 4810 ce7f4461b76d05de
+cmp num LH 狭い geo {"lw":56,"dx":5.285714285714286,"n":28}
+cmp hazards []
+par sq 01 2324 0c8c9622292182d5
+par sq 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+par tr 01 2388 2f71e497d3a4bc61
+par tr 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+par fill 01 2761 9f2f511115101f2e
+par fill 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+par num 01 3595 9fe6653818cdca52
+par num 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+par sq LH 途中の信号 選択 指す 2171 5d6d05c278c71678
+par sq LH 途中の信号 選択 指す geo {"lw":56,"dx":11,"n":28}
+par num LH 狭い 3537 c1ae5c48b8464548
+par num LH 狭い geo {"lw":56,"dx":5.285714285714286,"n":28}
+par hazards []
+maj sq 01 1984 5f4a5c9b10ad9138
+maj sq 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+maj tr 01 2030 e99a8b20ee707af2
+maj tr 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+maj fill 01 2238 b611ed94f5c46f8a
+maj fill 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+maj num 01 2857 81caa39b54a8ba49
+maj num 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+maj sq LH 途中の信号 選択 指す 1878 0fe6a3016a0b7332
+maj sq LH 途中の信号 選択 指す geo {"lw":56,"dx":11,"n":28}
+maj num LH 狭い 2861 cfc3b0f33eaae9a3
+maj num LH 狭い geo {"lw":56,"dx":5.285714285714286,"n":28}
+maj hazards []
+nandb sq 01 2367 ea4408509c2142d5
+nandb sq 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+nandb tr 01 2425 65fd3ffae5085036
+nandb tr 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+nandb fill 01 2746 4762ac953174b71e
+nandb fill 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+nandb num 01 3489 2332be09d288a7a4
+nandb num 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+nandb sq LH 途中の信号 選択 指す 3180 b258c565e74484f8
+nandb sq LH 途中の信号 選択 指す geo {"lw":56,"dx":11,"n":28}
+nandb num LH 狭い 5285 136565ebabfa8090
+nandb num LH 狭い geo {"lw":56,"dx":5.285714285714286,"n":28}
+nandb hazards []
+nandx sq 01 1662 faf7378f98437de3
+nandx sq 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+nandx tr 01 1710 b88b189a46c74c2f
+nandx tr 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+nandx fill 01 1918 df29d4b774661d27
+nandx fill 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+nandx num 01 2614 ec6c8ab82ad451f8
+nandx num 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+nandx sq LH 途中の信号 選択 指す 1933 246447e373769071
+nandx sq LH 途中の信号 選択 指す geo {"lw":56,"dx":11,"n":28}
+nandx num LH 狭い 3222 f43b4b02bb0eb5e4
+nandx num LH 狭い geo {"lw":56,"dx":5.285714285714286,"n":28}
+nandx hazards []
+xaon sq 01 1662 faf7378f98437de3
+xaon sq 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+xaon tr 01 1710 b88b189a46c74c2f
+xaon tr 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+xaon fill 01 1918 df29d4b774661d27
+xaon fill 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+xaon num 01 2614 ec6c8ab82ad451f8
+xaon num 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+xaon sq LH 途中の信号 選択 指す 2865 941ab76f9ed00d0a
+xaon sq LH 途中の信号 選択 指す geo {"lw":56,"dx":11,"n":28}
+xaon num LH 狭い 4905 8b2855b7db971b32
+xaon num LH 狭い geo {"lw":56,"dx":5.285714285714286,"n":28}
+xaon hazards []
+norx sq 01 1662 895f6d595ff70cf6
+norx sq 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+norx tr 01 1708 7d1577a62060f908
+norx tr 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+norx fill 01 1917 79506fa585036be5
+norx fill 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+norx num 01 2603 22bfb2cbb703fd58
+norx num 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+norx sq LH 途中の信号 選択 指す 2230 350380be872e95b9
+norx sq LH 途中の信号 選択 指す geo {"lw":56,"dx":11,"n":28}
+norx num LH 狭い 4010 81308b6313286fe9
+norx num LH 狭い geo {"lw":56,"dx":5.285714285714286,"n":28}
+norx hazards []
+dem sq 01 1989 7b2a54b7a1301205
+dem sq 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+dem tr 01 2035 e0257a6d955cb260
+dem tr 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+dem fill 01 2369 f4c3240f4c114752
+dem fill 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+dem num 01 2877 3eb1d163cb051b40
+dem num 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+dem sq LH 途中の信号 選択 指す 2532 a3fb546203864564
+dem sq LH 途中の信号 選択 指す geo {"lw":56,"dx":11,"n":28}
+dem num LH 狭い 4067 e127bd89c9a16a5e
+dem num LH 狭い geo {"lw":56,"dx":5.285714285714286,"n":28}
+dem hazards []
+haz sq 01 2057 8d450952cc37f5dd
+haz sq 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+haz tr 01 2117 0e4ddbba66b44e1e
+haz tr 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+haz fill 01 2376 fa4248a98e039f7b
+haz fill 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+haz num 01 3229 dfeb3323c2d20cbc
+haz num 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+haz sq LH 途中の信号 選択 指す 2883 5ba081cb038d7e47
+haz sq LH 途中の信号 選択 指す geo {"lw":56,"dx":11,"n":28}
+haz num LH 狭い 4889 49a4fc2d2f32ab88
+haz num LH 狭い geo {"lw":56,"dx":5.285714285714286,"n":28}
+haz hazards [["Y",18,1]]
+sr sq 01 2023 b833ad58712a5e6d
+sr sq 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+sr tr 01 2059 8a17e0b8f15a36f0
+sr tr 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+sr fill 01 2274 8b306f9b19abc2cb
+sr fill 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+sr num 01 2631 a382b272fa5ec28a
+sr num 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+sr sq LH 途中の信号 選択 指す 1917 b2311bb3912274d3
+sr sq LH 途中の信号 選択 指す geo {"lw":56,"dx":11,"n":28}
+sr num LH 狭い 2648 86d0c3b1586f4e80
+sr num LH 狭い geo {"lw":56,"dx":5.285714285714286,"n":28}
+sr hazards []
+srn sq 01 2112 7aeaf64673b65256
+srn sq 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+srn tr 01 2158 9ae93868a9f9e4be
+srn tr 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+srn fill 01 2548 465171e6a8b770b2
+srn fill 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+srn num 01 3007 930564fcd0039c72
+srn num 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+srn sq LH 途中の信号 選択 指す 2006 b7975267ffe4344a
+srn sq LH 途中の信号 選択 指す geo {"lw":56,"dx":11,"n":28}
+srn num LH 狭い 3027 13329261e718a0eb
+srn num LH 狭い geo {"lw":56,"dx":5.285714285714286,"n":28}
+srn hazards []
+gsr sq 01 2353 4c8455b39e95d79e
+gsr sq 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+gsr tr 01 2401 e6615c36aa638d1a
+gsr tr 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+gsr fill 01 2667 b00157e5cf3036b2
+gsr fill 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+gsr num 01 3191 39db8c1a4a213bd4
+gsr num 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+gsr sq LH 途中の信号 選択 指す 2761 9ec7e8848c1e561c
+gsr sq LH 途中の信号 選択 指す geo {"lw":56,"dx":11,"n":28}
+gsr num LH 狭い 4336 1fd217d1d435ecbc
+gsr num LH 狭い geo {"lw":56,"dx":5.285714285714286,"n":28}
+gsr hazards []
+dl sq 01 2029 57998c6dcf3bc374
+dl sq 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+dl tr 01 2077 fee0ebaa0a7eb9db
+dl tr 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+dl fill 01 2347 1bcf5f4ae4e4e913
+dl fill 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+dl num 01 2923 dfc6f18491e7ce3d
+dl num 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+dl sq LH 途中の信号 選択 指す 1923 974bb5c3e25f48de
+dl sq LH 途中の信号 選択 指す geo {"lw":56,"dx":11,"n":28}
+dl num LH 狭い 2941 7c28103b6ee3026d
+dl num LH 狭い geo {"lw":56,"dx":5.285714285714286,"n":28}
+dl hazards []
+dff sq 01 2025 01010801b8c119eb
+dff sq 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+dff tr 01 2059 042fad6038e6925e
+dff tr 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+dff fill 01 2277 86cde6cb60738a02
+dff fill 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+dff num 01 2621 d72dbbc5896a4a2f
+dff num 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+dff sq LH 途中の信号 選択 指す 2249 23bce199a077b146
+dff sq LH 途中の信号 選択 指す geo {"lw":56,"dx":11,"n":28}
+dff num LH 狭い 3321 e6ba22cdec0cdc10
+dff num LH 狭い geo {"lw":56,"dx":5.285714285714286,"n":28}
+dff hazards []
+jk sq 01 2352 5154d2aec3734261
+jk sq 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+jk tr 01 2392 c47b7bef8650eaf1
+jk tr 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+jk fill 01 2665 fe4d9a0a50f4ac07
+jk fill 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+jk num 01 3039 c918da67e75c0bc8
+jk num 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+jk sq LH 途中の信号 選択 指す 3120 b2b45c73c7597795
+jk sq LH 途中の信号 選択 指す geo {"lw":56,"dx":11,"n":28}
+jk num LH 狭い 4832 0a18b0bc7659f020
+jk num LH 狭い geo {"lw":56,"dx":5.285714285714286,"n":28}
+jk hazards []
+tff sq 01 2025 17c1cb11fc79b434
+tff sq 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+tff tr 01 2059 f20e582b06ab22d0
+tff tr 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+tff fill 01 2277 91b44641eb2d88c2
+tff fill 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+tff num 01 2617 2957b315c4758979
+tff num 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+tff sq LH 途中の信号 選択 指す 2530 0c34f0bba0ffd582
+tff sq LH 途中の信号 選択 指す geo {"lw":56,"dx":11,"n":28}
+tff num LH 狭い 3961 6a98822a33f30f0c
+tff num LH 狭い geo {"lw":56,"dx":5.285714285714286,"n":28}
+tff hazards []
+ring sq 01 1352 c96dc4a8256f488f
+ring sq 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+ring tr 01 1404 25ad1086f774eed6
+ring tr 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+ring fill 01 1729 5691adfe340bb977
+ring fill 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+ring num 01 2514 d06a636c82729fa1
+ring num 01 geo {"lw":56,"dx":19.571428571428573,"n":28}
+ring sq LH 途中の信号 選択 指す 1344 3b4b30d54308c5d1
+ring sq LH 途中の信号 選択 指す geo {"lw":56,"dx":11,"n":28}
+ring num LH 狭い 2498 7ce47eaddfeff4c5
+ring num LH 狭い geo {"lw":56,"dx":5.285714285714286,"n":28}
+ring hazards []
+
+<svg viewBox="0 0 640 112" width="640" height="112" aria-hidden="true"><path class="cg" d="M114.7 0V94"/><text class="ca" x="114.7" y="108" text-anchor="middle">−25</text><path class="cg" d="M212.6 0V94"/><text class="ca" x="212.6" y="108" text-anchor="middle">−20</text><path class="cg" d="M310.4 0V94"/><text class="ca" x="310.4" y="108" text-anchor="middle">−15</text><path class="cg" d="M408.3 0V94"/><text class="ca" x="408.3" y="108" text-anchor="middle">−10</text><path class="cg" d="M506.1 0V94"/><text class="ca" x="506.1" y="108" text-anchor="middle">−5</text><path class="cg" d="M604 0V94"/><text class="ca" x="604" y="108" text-anchor="middle">今</text><path class="cs" d="M604 0V94"/><text class="cl in" x="49" y="19" text-anchor="end">D</text><path class="cw in" d="M56 21H75.6H95.1H114.7H134.3H153.9H173.4H193V7H212.6H232.1H251.7H271.3H290.9H310.4H330H349.6H369.1H388.7H408.3H427.9V21H447.4H467H486.6H506.1H525.7H545.3H564.9H584.4H604"/><text class="cv in" x="622" y="19" text-anchor="middle">0</text><text class="cl in" x="49" y="41" text-anchor="end">CLK</text><path class="cw in" d="M56 43H75.6H95.1H114.7H134.3H153.9H173.4H193H212.6H232.1H251.7H271.3H290.9H310.4V29H330H349.6H369.1H388.7H408.3H427.9H447.4H467H486.6H506.1V43H525.7H545.3H564.9H584.4H604"/><text class="cv in" x="622" y="41" text-anchor="middle">0</text><text class="cl out" x="49" y="63" text-anchor="end">Q</text><path class="cw out" d="M56 65H75.6H95.1H114.7H134.3H153.9H173.4H193H212.6H232.1H251.7H271.3H290.9H310.4H330H349.6H369.1V51H388.7H408.3H427.9H447.4H467H486.6H506.1H525.7H545.3H564.9H584.4H604"/><text class="cv out" x="622" y="63" text-anchor="middle">1</text><text class="cl out" x="49" y="85" text-anchor="end"><tspan text-decoration="overline">Q</tspan></text><path class="cw out" d="M56 73H75.6H95.1H114.7H134.3H153.9H173.4H193H212.6H232.1H251.7H271.3H290.9H310.4H330H349.6V87H369.1H388.7H408.3H427.9H447.4H467H486.6H506.1H525.7H545.3H564.9H584.4H604"/><text class="cv out" x="622" y="85" text-anchor="middle">0</text></svg>

@@ -4,6 +4,7 @@
  */
 
 import { esc, type GateType, gateShape, gh, gw, type SymStyle } from '@lib/logic/gate-shape';
+import { CHART_LW, CHART_RV, chartCursor, chartGrid, chartWidth, timingChart } from '@lib/logic/timing-chart';
 import { GNAME, isGate } from './gates';
 import { type Prepared, prep } from './layout';
 import { hazards } from './sim';
@@ -156,52 +157,52 @@ export function chartSvg(
   hs: readonly Record<string, Bit>[],
   o: ChartOpt,
 ): { svg: string; geo: ChartGeo } {
-  const RV = 30,
-    n = hs.length,
-    lw = 56,
-    rh = 22,
-    H0 = rows.length * rh + 6,
-    H = H0 + 18;
-  const W = Math.max(240, o.w),
-    dx = (W - lw - RV - 6) / n,
-    xe = rd(lw + n * dx),
+  const n = hs.length,
+    lw = CHART_LW,
+    W = chartWidth(o.w),
+    dx = (W - lw - CHART_RV - 6) / n,
     now = hs[n - 1];
-  let s = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">`;
-  const col = (i: number | null, cls: string) =>
+  const col = (i: number | null, cls: string, H0: number) =>
     i == null ? '' : `<rect class="${cls}" x="${rd(lw + i * dx)}" y="0" width="${rd(dx)}" height="${H0}"/>`;
-  if (o.hov !== o.sel) s += col(o.hov, 'hov');
-  s += col(o.sel, 'sel');
-  for (let i = 0; i <= n; i++) {
-    const k = n - i;
-    if (k % 5) continue;
-    const x = rd(lw + i * dx);
-    s += `<path class="cg" d="M${x} 0V${H0}"/><text class="ca" x="${x}" y="${H - 4}" text-anchor="middle">${k ? `−${k}` : '今'}</text>`;
-  }
-  s += `<path class="cs" d="M${xe} 0V${H0}"/>`;
   const hz = hazards(
     hs,
     rows.filter((r) => r.k === 'out').map((r) => r.id),
   );
-  rows.forEach((r, j) => {
-    const y0 = j * rh + 4,
-      yh = y0 + 3,
-      yl = y0 + rh - 5;
-    s += `<text class="cl ${r.k}" x="${lw - 7}" y="${y0 + rh / 2 + 4}" text-anchor="end">${lbl(r.lb)}</text>`;
-    s += wave(
-      hs.map((h) => h[r.id]),
-      r.k,
-      lw,
-      dx,
-      yh,
-      yl,
-      o,
-    );
-    for (const [id, i, len] of hz)
-      if (id === r.id)
-        s += `<rect class="hz" x="${rd(lw + i * dx - 2)}" y="${y0 - 1}" width="${rd(len * dx + 4)}" height="${rh - 2}" rx="3"/>`;
-    s += `<text class="cv ${r.k}" x="${rd(xe + 3 + RV / 2)}" y="${y0 + rh / 2 + 4}" text-anchor="middle">${fmtBit(now[r.id], o.nt)}</text>`;
+  const svg = timingChart({
+    rows,
+    W,
+    rh: 22,
+    xe: rd(lw + n * dx),
+    head: (b) => {
+      let s = '';
+      if (o.hov !== o.sel) s += col(o.hov, 'hov', b.H0);
+      s += col(o.sel, 'sel', b.H0);
+      for (let i = 0; i <= n; i++) {
+        const k = n - i;
+        if (k % 5) continue;
+        s += chartGrid(b, rd(lw + i * dx), k ? `−${k}` : '今');
+      }
+      return s + chartCursor(b);
+    },
+    label: (r) => lbl(r.lb),
+    wave: (r, { y0, yh, yl }, b) => {
+      let s = wave(
+        hs.map((h) => h[r.id]),
+        r.k,
+        lw,
+        dx,
+        yh,
+        yl,
+        o,
+      );
+      for (const [id, i, len] of hz)
+        if (id === r.id)
+          s += `<rect class="hz" x="${rd(lw + i * dx - 2)}" y="${y0 - 1}" width="${rd(len * dx + 4)}" height="${b.rh - 2}" rx="3"/>`;
+      return s;
+    },
+    value: (r) => fmtBit(now[r.id], o.nt),
   });
-  return { svg: `${s}</svg>`, geo: { lw, dx, n } };
+  return { svg, geo: { lw, dx, n } };
 }
 
 /** しくみの札の小さな記号（ゲート 1 個） */
