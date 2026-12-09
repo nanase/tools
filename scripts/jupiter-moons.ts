@@ -12,11 +12,24 @@
  *   木星の赤道の面の円軌道（半径と平均運動）を当てはめ、値を表示する。src/lib/planet/bodies/jupiter/model.ts の INNER に写す
  * - 名前と群: ウィキペディア日本語版「木星の衛星」の一覧（版を固定）。一覧にない衛星の群は軌道から決める
  */
-import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pole } from '../src/lib/planet/bodies/jupiter/model';
 import { cacheDir } from './lib/cache';
-import { circleFit, meanOrbit, moonList, packState, roman, seq, states, wikiPage } from './lib/satellites';
+import {
+  circleFit,
+  logDisagree,
+  logUnlisted,
+  type MoonRow,
+  meanOrbit,
+  moonList,
+  packKnots,
+  roman,
+  seq,
+  states,
+  wikiPage,
+  wikiRow,
+  writeMoons,
+} from './lib/satellites';
 
 const WIKI =
   'https://ja.wikipedia.org/w/index.php?title=%E6%9C%A8%E6%98%9F%E3%81%AE%E8%A1%9B%E6%98%9F&action=raw&oldid=109799938';
@@ -94,24 +107,21 @@ for (const id of INNER) {
 }
 
 /* ---------- 外側の衛星 ---------- */
-const moons: { n: string; g: number; d: number; s: number[] }[] = [];
+const moons: MoonRow[] = [];
 const disagree: string[] = [];
 for (const { id, des } of rows) {
   if (INNER.includes(id) || GALILEAN.includes(id)) continue;
   const st = await statesOf(id);
   const num = Number(id) < 600 ? Number(id) - 500 : 0;
-  const w = (des && byDes.get(des)) || (num ? byNum.get(num) : undefined);
+  const w = wikiRow(byDes, byNum, des, num);
   const name = w?.[0] ?? des ?? id;
   const o = meanOrbit(st, GM);
   const og = groupOf(o.a, o.i);
   if (w && w[2] !== og) disagree.push(`${name}: 一覧 ${GROUPS[w[2]]}・軌道 ${GROUPS[og]}`);
-  const s: number[] = [];
-  for (let k = 0; k < KNOTS; k++) s.push(...packState(st[2 * k], 100, 10));
-  moons.push({ n: name, g: w?.[2] ?? og, d: w?.[1] ?? 1, s });
-  if (!w) console.log(`一覧にない: ${name} a=${(o.a / 1e6).toFixed(1)}M i=${o.i.toFixed(0)} → ${GROUPS[og]}`);
+  moons.push({ n: name, g: w?.[2] ?? og, d: w?.[1] ?? 1, s: packKnots(st, KNOTS) });
+  if (!w) logUnlisted(name, o.a, o.i, GROUPS[og]);
 }
 /* 名前を出す順: 大きな衛星から */
 moons.sort((a, b) => b.d - a.d);
-console.log(disagree.length ? `群の違い:\n${disagree.join('\n')}` : '群の違いなし');
-writeFileSync(OUT, JSON.stringify({ t0: J0, dt: 2 * STEP, n: KNOTS, groups: GROUPS, moons }));
-console.log(`moons.json: ${moons.length} 個、${Math.round(readFileSync(OUT).length / 1024)} KB`);
+logDisagree(disagree);
+writeMoons(OUT, { t0: J0, dt: 2 * STEP, n: KNOTS, groups: GROUPS, moons });

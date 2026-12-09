@@ -13,12 +13,27 @@
  * - フェーベ: 軌道の図で 1900〜2100 年に出すので、1460 日おきの状態を src/tools/saturn/phoebe.ts に書く
  * - 名前と群: ウィキペディア日本語版「土星の衛星」の一覧（版を固定）。一覧にない衛星の群は軌道から決める
  */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pole } from '../src/lib/planet/bodies/saturn/model';
 import { tablePos } from '../src/lib/planet/moons';
 import { cacheDir } from './lib/cache';
-import { circleFit, meanOrbit, moonList, packState, roman, seq, states, wikiPage } from './lib/satellites';
+import {
+  circleFit,
+  logDisagree,
+  logUnlisted,
+  type MoonRow,
+  meanOrbit,
+  moonList,
+  packKnots,
+  packState,
+  roman,
+  seq,
+  states,
+  wikiPage,
+  wikiRow,
+  writeMoons,
+} from './lib/satellites';
 
 const WIKI =
   'https://ja.wikipedia.org/w/index.php?title=%E5%9C%9F%E6%98%9F%E3%81%AE%E8%A1%9B%E6%98%9F&action=raw&oldid=111388335';
@@ -142,7 +157,7 @@ for (const id of INNER) {
 console.log(innerLines.join('\n'));
 
 /* ---------- 外側の衛星 ---------- */
-const moons: { n: string; g: number; d: number; s: number[] }[] = [];
+const moons: MoonRow[] = [];
 const fulls: number[][][] = [];
 const disagree: string[] = [];
 const failed: string[] = [];
@@ -156,17 +171,15 @@ for (const { id, des } of rows) {
     continue;
   }
   const num = Number(id) < 700 ? Number(id) - 600 : 0;
-  const w = (des && byDes.get(des)) || (num ? byNum.get(num) : undefined);
+  const w = wikiRow(byDes, byNum, des, num);
   const name = w?.[0] ?? des ?? id;
   const o = meanOrbit(st, GM);
   const og = groupOf(o.i);
   const wg = w?.[2] ?? -1;
   if (wg >= 0 && wg !== og) disagree.push(`${name}: 一覧 ${GROUPS[wg]}・軌道 ${GROUPS[og]}`);
-  const s: number[] = [];
-  for (let k = 0; k < KNOTS && 2 * k < st.length; k++) s.push(...packState(st[2 * k], 100, 10));
-  moons.push({ n: name, g: wg >= 0 ? wg : og, d: w?.[1] ?? 1, s });
+  moons.push({ n: name, g: wg >= 0 ? wg : og, d: w?.[1] ?? 1, s: packKnots(st, KNOTS, true) });
   fulls.push(st);
-  if (!w) console.log(`一覧にない: ${name} a=${(o.a / 1e6).toFixed(1)}M i=${o.i.toFixed(0)} → ${GROUPS[og]}`);
+  if (!w) logUnlisted(name, o.a, o.i, GROUPS[og]);
 }
 const table = { t0: J0, dt: 2 * STEP, n: KNOTS, groups: GROUPS, moons };
 
@@ -198,10 +211,9 @@ console.log(
 /* 名前を出す順: 大きな衛星から */
 const order = moons.map((_, i) => i).sort((a, b) => moons[b].d - moons[a].d);
 table.moons = order.map((i) => moons[i]);
-console.log(disagree.length ? `群の違い:\n${disagree.join('\n')}` : '群の違いなし');
+logDisagree(disagree);
 if (failed.length) console.log(`取れなかった衛星:\n${failed.join('\n')}`);
-writeFileSync(OUT, JSON.stringify(table));
-console.log(`moons.json: ${moons.length} 個、${Math.round(readFileSync(OUT).length / 1024)} KB`);
+writeMoons(OUT, table);
 
 /* ---------- フェーベの長い表 ---------- */
 const ph = await statesOf('609', 'long', seq(PH_J0, PH_STEP, PH_N));

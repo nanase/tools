@@ -4,7 +4,7 @@
  * 夏時間を使わないときは、現地をその年の標準時で数える
  */
 
-import type { Rings } from '@lib/geo/land';
+import { loadLand } from '@lib/geo/land';
 import { type Place, SitePicker, TOKYO } from '@lib/geo/site';
 import { epochNow, perfNow } from '@lib/num/clock';
 import { store, stored } from '@lib/page/store';
@@ -243,8 +243,7 @@ function advance(now: number): void {
 const mcv = $<HTMLCanvasElement>('#mc');
 const kcv = $<HTMLCanvasElement>('#kc');
 let coast: Path2D | null = null;
-fetch(`${BASE}solar-eclipse/land110.json`)
-  .then((r) => r.json() as Promise<Rings>)
+loadLand(BASE)
   .then((rings) => {
     coast = coastPath(rings);
   })

@@ -16,6 +16,7 @@ import {
 import type { Obs } from '@lib/astro/observer';
 import { calToJd, jdToCal } from '@lib/astro/time';
 import type { Vec3 } from '@lib/astro/vec';
+import { loadLand } from '@lib/geo/land';
 import { epochNow, perfNow } from '@lib/num/clock';
 import { comma } from '@lib/num/format';
 import { store, stored } from '@lib/page/store';
@@ -1247,7 +1248,7 @@ $('#here').addEventListener('click', () => {
 const mapC = $<HTMLCanvasElement>('#map');
 let land: number[][] | null = null;
 async function drawMap(): Promise<void> {
-  if (!land) land = (await (await fetch(`${BASE}solar-eclipse/land110.json`)).json()) as number[][];
+  if (!land) land = await loadLand(BASE);
   const c = mapC.getContext('2d');
   if (!c) return;
   const W = mapC.width,

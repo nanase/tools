@@ -4,7 +4,8 @@
  * どれも初めて要るときに読み、読んだものは覚えておく
  */
 
-import type { Rings } from '@lib/geo/land';
+import { loadLand } from '@lib/geo/land';
+import { fetchJson } from '@lib/page/data';
 import type { Entry } from './catalog';
 import type { Elements } from './elements';
 import { centuryOf, type Packed, unpack } from './pack';
@@ -17,21 +18,7 @@ export interface Eclipse {
 }
 
 const BASE = import.meta.env.BASE_URL;
-const cache = new Map<string, Promise<unknown>>();
-
-function get<T>(path: string): Promise<T> {
-  let p = cache.get(path) as Promise<T> | undefined;
-  if (!p) {
-    p = fetch(`${BASE}solar-eclipse/${path}`).then((r) => {
-      if (!r.ok) throw new Error(`${path}: ${r.status}`);
-      return r.json() as Promise<T>;
-    });
-    cache.set(path, p);
-    // 失敗したら次はやり直す
-    p.catch(() => cache.delete(path));
-  }
-  return p;
-}
+const get = <T>(path: string): Promise<T> => fetchJson<T>(`${BASE}solar-eclipse/${path}`);
 
 const idOf = (e: Entry) => `${e.year}-${e.month}-${e.day}`;
 
@@ -70,4 +57,4 @@ export async function find(id: string): Promise<Eclipse | null> {
 }
 
 /** 陸地（Natural Earth）。detail = '110' は全球の図、'50' は観測地のまわりの拡大図 */
-export const land = (detail: '110' | '50') => get<Rings>(`land${detail}.json`);
+export const land = (detail: '110' | '50') => loadLand(BASE, detail);

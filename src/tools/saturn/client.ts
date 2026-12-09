@@ -9,6 +9,7 @@ import { fitContext, pixelRatio, resizeCanvas } from '@lib/gfx/canvas';
 import { epochNow, perfNow } from '@lib/num/clock';
 import { initToolPage } from '@lib/page/tool-page';
 import { GM_SAT, INNER, innerPos, SATURN_MODEL as M, MOONS, RE, RP, ringTilt } from '@lib/planet/bodies/saturn/model';
+import { loadRingTable } from '@lib/planet/bodies/saturn/ring-table';
 import { R0, R1, RING_N, ringSurge, ringTau } from '@lib/planet/bodies/saturn/rings';
 import { Ephem, type Geo, type PlanetState, planetState, toBody } from '@lib/planet/ephem';
 import { findPhen, limb, planetShadow, skyOffset, sunHidden, toEarth } from '@lib/planet/events';
@@ -1394,10 +1395,9 @@ try {
       v.textContent = '模様を読み込めませんでした';
     })
     .finally(loaded);
-  fetch(`${BASE}saturn/rings.bin`)
-    .then((x) => x.arrayBuffer())
-    .then((b) => {
-      ringTab = new Uint8Array(b);
+  loadRingTable(BASE)
+    .then((tab) => {
+      ringTab = tab;
       r.loadRings(ringTab, RING_N);
       later(true);
     })
