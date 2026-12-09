@@ -75,10 +75,3 @@ export function wave(cv: HTMLCanvasElement, xs: { x: Float32Array; color: string
     }
   }
 }
-
-export function svgPt(svg: SVGSVGElement, e: PointerEvent): [number, number] | null {
-  const m = svg.getScreenCTM();
-  if (!m) return null;
-  const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
-  return [p.x, p.y];
-}

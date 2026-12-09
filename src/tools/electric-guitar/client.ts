@@ -16,6 +16,7 @@ import { $, $$, setText as txt } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { forget, store } from '@lib/ui/store';
 import { storedRecord } from '@lib/ui/stored';
+import { svgPt } from '@lib/ui/svg-point';
 import { onThemeChange } from '@lib/ui/theme';
 import { EgAudio } from './audio';
 import { ANY, type Any, defOf, KEY, KNOB_ROWS, keyOf, knobOff, PICK_ROWS, scaleOf, VOL0 } from './params';
@@ -751,10 +752,8 @@ $('#hearBack').addEventListener('click', () => listenAt('out'));
   const svg = $<SVGSVGElement>('#rig');
   let start: { id: number; x: number; y: number; pid: number } | null = null;
   const toSvg = (e: PointerEvent) => {
-    const m = svg.getScreenCTM();
-    if (!m) return { x: 0, y: 0 };
-    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
-    return { x: p.x, y: p.y };
+    const p = svgPt(svg, e);
+    return p ? { x: p.x, y: p.y } : { x: 0, y: 0 };
   };
   svg.addEventListener('pointerdown', (e) => {
     const g = (e.target as Element).closest<SVGElement>('[data-dev^="p"]');

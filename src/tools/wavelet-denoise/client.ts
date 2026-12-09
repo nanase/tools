@@ -12,11 +12,12 @@ import { asleep } from '@lib/ui/device';
 import { $, $$, setHtml as html, setText as txt } from '@lib/ui/dom';
 import { reserveHeight } from '@lib/ui/keep-height';
 import { ParamGroup } from '@lib/ui/param';
+import { svgXY } from '@lib/ui/svg-point';
 import { cssVars } from '@lib/ui/theme';
 import type { Wav } from '../wavelet/dwt';
 import { type Clip, clip, type Noise, quietest, rms } from './clips';
 import { Deck } from './deck';
-import { el, fx, paintGrid, svgPt, wave } from './fig';
+import { el, fx, paintGrid, wave } from './fig';
 import type { PKey } from './params';
 import { PARAMS } from './params';
 import { Recorder } from './rec';
@@ -326,7 +327,7 @@ let curP: [number, number] | null = null;
 for (const k of ['b', 'a']) {
   const ov = $<SVGSVGElement>(`#sc-s${k}`);
   ov.addEventListener('pointermove', (e) => {
-    const p = svgPt(ov, e);
+    const p = svgXY(ov, e);
     curP = p && p[0] >= 0 && p[0] <= W && p[1] >= 0 && p[1] <= H ? p : null;
     cursor();
   });

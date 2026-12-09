@@ -10,10 +10,10 @@ import { $, writeHtml as html, writeText as txt } from '@lib/ui/dom';
 import { reserveHeight } from '@lib/ui/keep-height';
 import { ParamGroup } from '@lib/ui/param';
 import { SW } from '@lib/ui/scope';
-import { forget, store, storeToggle } from '@lib/ui/store';
+import { bindChannel, bindCursor } from '@lib/ui/scope-input';
+import { forget, store } from '@lib/ui/store';
 import { storedRecord } from '@lib/ui/stored';
 import { toast } from '@lib/ui/toast';
-import { Toggle } from '@lib/ui/toggle';
 import { fcList, hzT } from '../biquad/params';
 import { fixed, LV_HOT, lvX, sig } from '../biquad/plot';
 import { iirMults } from './analysis';
@@ -210,27 +210,6 @@ function designNote(): void {
   auto$.note(parts.length ? `${s.auto ? '仕様から: ' : ''}${parts.join('・')}${tail}` : tail, er ? 'er' : '');
 }
 
-/* ---------- 表示窓の共通 ---------- */
-function svgPt(svg: SVGSVGElement, ev: PointerEvent): DOMPoint | null {
-  const m = svg.getScreenCTM();
-  return m ? new DOMPoint(ev.clientX, ev.clientY).matrixTransform(m.inverse()) : null;
-}
-/** 表示窓の上でカーソルを動かす。外へ出たら null を渡す */
-function bindCursor(svg: SVGSVGElement, at: (p: DOMPoint | null) => void): void {
-  const move = (e: PointerEvent) => {
-    const p = svgPt(svg, e);
-    if (p) at(p);
-  };
-  svg.addEventListener('pointermove', move);
-  svg.addEventListener('pointerdown', move);
-  svg.addEventListener('pointerleave', () => at(null));
-}
-/** CH の表示の切替（押すたびに保存する） */
-function bindChannel(btn: HTMLElement, scope: HTMLElement, cls: string): void {
-  new Toggle(btn, { onChange: (on) => scope.classList.toggle(cls, !on) });
-  storeToggle(btn);
-}
-
 /* ---------- 周波数特性 ---------- */
 let frF: number | null = null,
   FR: FrPlot | null = null;
@@ -283,8 +262,8 @@ bindCursor($('#fr-svg'), (p) => {
   frF = p == null || p.x < 0 || p.x > SW ? null : FR.F(p.x);
   frCursor();
 });
-bindChannel($('#ch1f'), $('#fr-scope'), 'hide1');
-bindChannel($('#ch2f'), $('#fr-scope'), 'hide2');
+bindChannel($('#ch1f'), $('#fr-scope'), 'hide1', true);
+bindChannel($('#ch2f'), $('#fr-scope'), 'hide2', true);
 new Choice<YMode>($('#p-ys'), (v) => {
   ys = v;
   drawFr();
@@ -340,8 +319,8 @@ bindCursor($('#im-svg'), (p) => {
   imN = p == null || p.x < 0 || p.x > SW ? null : Math.round((p.x - IM.X(0)) / (IM.X(1) - IM.X(0)));
   imCursor();
 });
-bindChannel($('#ch2i'), $('#im-scope'), 'hide2');
-bindChannel($('#wini'), $('#im-scope'), 'hidew');
+bindChannel($('#ch2i'), $('#im-scope'), 'hide2', true);
+bindChannel($('#wini'), $('#im-scope'), 'hidew', true);
 
 /* ---------- 零点 ---------- */
 let ZP: ZPlot | null = null;

@@ -22,6 +22,7 @@ import { ParamGroup } from '@lib/ui/param';
 import { SW } from '@lib/ui/scope';
 import { store } from '@lib/ui/store';
 import { storedOneOf } from '@lib/ui/stored';
+import { svgPt } from '@lib/ui/svg-point';
 import { ViolinAudio } from './audio';
 import { BODY_DEFAULT, type BodySpec, BRIDGE, makeBody, radiation, yTop } from './body';
 import { MU_INF, MU_S } from './bow';
@@ -377,9 +378,8 @@ function bodyCursor(): void {
 {
   const svg = $<SVGSVGElement>('#b-svg');
   svg.addEventListener('pointermove', (e) => {
-    const m = svg.getScreenCTM();
-    if (!m) return;
-    const q = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
+    const q = svgPt(svg, e);
+    if (!q) return;
     bodyCur = q.x >= 0 && q.x <= SW && q.y >= 0 && q.y <= BH ? q.x : null;
     bodyCursor();
   });

@@ -42,11 +42,3 @@ export const rgb = (L: Uint8Array, t: number): string => {
   const q = Math.round((t > 1 ? 1 : t > 0 ? t : 0) * 255) * 3;
   return `rgb(${L[q]},${L[q + 1]},${L[q + 2]})`;
 };
-
-/** 画面の点を SVG の座標へ */
-export function svgPt(svg: SVGSVGElement, e: PointerEvent): [number, number] | null {
-  const m = svg.getScreenCTM();
-  if (!m) return null;
-  const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
-  return [p.x, p.y];
-}

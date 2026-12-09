@@ -14,6 +14,7 @@ import type { StringView } from '@lib/acoustics/piano/model';
 import { KEY_HI, KEY_LO, KEYS } from '@lib/acoustics/piano/strings';
 import { isBlack } from '@lib/music/note';
 import { svgEl } from '@lib/ui/dom';
+import { svgPt } from '@lib/ui/svg-point';
 
 /** 図の座標: 幅・高さ、鍵盤の左右の端と上端、白鍵・黒鍵の長さ、弦の手前の端 */
 const W = 1000,
@@ -788,10 +789,8 @@ export class Keys {
   private bind(): void {
     const { svg } = this;
     const at = (e: PointerEvent) => {
-      const m = svg.getScreenCTM();
-      if (!m) return null;
-      const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
-      return this.hit(p.x, p.y);
+      const p = svgPt(svg, e);
+      return p ? this.hit(p.x, p.y) : null;
     };
     const up = (e: PointerEvent) => this.gl.up(e.pointerId);
     svg.addEventListener('pointerdown', (e) => {

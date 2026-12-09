@@ -27,6 +27,7 @@ import {
   STR_U,
 } from '@lib/cards/shared/violin-shapes';
 import { esc, svgEl } from '@lib/ui/dom';
+import { svgXY } from '@lib/ui/svg-point';
 import { LEVELS } from './params';
 import { OPEN } from './perform';
 import { HAIR } from './player';
@@ -733,10 +734,7 @@ export class ViolinFigure {
     });
   }
   private local(svg: SVGSVGElement, e: PointerEvent): number[] | null {
-    const m = svg.getScreenCTM();
-    if (!m) return null;
-    const q = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
-    return [q.x, q.y];
+    return svgXY(svg, e);
   }
 
   /** 表示を描き直す。t は時刻 [s]（スローの動きに使う） */

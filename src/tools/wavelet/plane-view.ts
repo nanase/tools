@@ -5,8 +5,9 @@
 import { sgLut } from '@lib/plot/colormap';
 import { Choice } from '@lib/ui/choice';
 import { $, setText as txt } from '@lib/ui/dom';
+import { svgXY } from '@lib/ui/svg-point';
 import type { Wav } from './dwt';
-import { el, fx, maxAbs, rgb, svgPt, trace } from './fig';
+import { el, fx, maxAbs, rgb, trace } from './fig';
 import { atom, dwtTiles, planeDwt, stftTiles, type Tile, tileName } from './plane';
 import { type Sig, sample } from './signals';
 
@@ -169,7 +170,7 @@ export function initPlane(): void {
   /* 触れる・押して選ぶ・矢印キー */
   ovs.forEach((ov, i) => {
     const at = (e: PointerEvent): Sel | null => {
-      const p = svgPt(ov, e);
+      const p = svgXY(ov, e);
       if (!p || p[0] < 0 || p[0] >= W || p[1] < 0 || p[1] >= H) return null;
       const b = find(i as Side, p[0] / W, yf(1 - p[1] / H));
       return b ? { side: i as Side, t: (b.t0 + b.t1) / 2, f: (b.f0 + b.f1) / 2 } : null;

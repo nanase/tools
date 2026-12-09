@@ -13,6 +13,7 @@ import { $, setHtml as html, setText as txt } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { DV } from '@lib/ui/scope';
 import { storeToggle } from '@lib/ui/store';
+import { svgXY } from '@lib/ui/svg-point';
 import { cssVars, onThemeChange } from '@lib/ui/theme';
 import { Toggle } from '@lib/ui/toggle';
 import { corr, dbfs, findTrig, freqOf, phaseDiff, type Slope, stats } from './measure';
@@ -223,12 +224,7 @@ function drawWave(now: number): void {
 
 /* カーソルの読み値と、トリガレベルのドラッグ */
 const svg = $<SVGSVGElement>('#w-svg');
-const svgPt = (e: PointerEvent): [number, number] | null => {
-  const m = svg.getScreenCTM();
-  if (!m) return null;
-  const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
-  return [p.x, p.y];
-};
+const svgAt = (e: PointerEvent) => svgXY(svg, e);
 const lerp = (arr: Float32Array, x: number) => {
   const i = Math.floor(x),
     t = x - i;
@@ -251,7 +247,7 @@ function cursor(): void {
   txt('#w-rd', `t ${Math.abs(t) < 1e-12 ? '0' : fmtR(t, 's', 3)}   CH1 ${v(fr.L)}   CH2 ${v(fr.R)}`);
 }
 svg.addEventListener('pointerdown', (e) => {
-  const p = svgPt(e);
+  const p = svgAt(e);
   if (p && p[0] > W - 20 && Math.abs(p[1] - Y(O.lv, O.ts)) < 18) {
     O.drag = true;
     svg.setPointerCapture(e.pointerId);
@@ -259,7 +255,7 @@ svg.addEventListener('pointerdown', (e) => {
   }
 });
 svg.addEventListener('pointermove', (e) => {
-  const p = svgPt(e);
+  const p = svgAt(e);
   if (!p) return;
   if (O.drag) {
     const v = Math.max(-1, Math.min(1, Math.round(((MID - yOff(O.ts) - p[1]) / DV) * O.vd * 100) / 100));
