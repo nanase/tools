@@ -4,7 +4,7 @@
  */
 
 import { pixelRatio, resizeCanvas } from '@lib/gfx/canvas';
-import { bindFileInput, loadImage } from '@lib/imgfmt/file';
+import { bindFileInput, loadPixels } from '@lib/imgfmt/file';
 import { clamp } from '@lib/num/clamp';
 import { perfNow } from '@lib/num/clock';
 import { initToolPage } from '@lib/page/tool-page';
@@ -700,7 +700,7 @@ bindFileInput(null, fileIn, [], async (f) => {
   const msg = $('#rz-msg');
   msg.textContent = '';
   try {
-    const r = await loadImage(f, { maxSide: FILE_MAX, bitmap: {}, smoothing: 'low' });
+    const r = await loadPixels(f, { maxSide: FILE_MAX, bitmap: {}, smoothing: 'low' });
     const id = `file${images.length}`;
     images.push({ id, n: f.name, img: mkImg(r.w, r.h, r.rgba) });
     addFileButton(id, 'ファイル');

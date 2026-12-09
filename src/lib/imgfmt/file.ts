@@ -3,8 +3,8 @@
  * JPEG・PNG・GIF・画像の破損・画像の縮小・畳み込み・デモザイク・法線マップのページで使う
  */
 
-/** 読み込んだ画像 */
-export interface LoadedImage {
+/** 読み込んだ画像の画素 */
+export interface LoadedPixels {
   w: number;
   h: number;
   rgba: Uint8ClampedArray<ArrayBuffer>;
@@ -13,6 +13,10 @@ export interface LoadedImage {
   H: number;
   /** 拡張子を除いたファイル名（保存するファイル名の元） */
   name: string;
+}
+
+/** 読み込んだ画像と、元のファイルのバイト列 */
+export interface LoadedImage extends LoadedPixels {
   /** ファイルのバイト列 */
   bytes: Uint8Array;
 }
@@ -28,13 +32,19 @@ export interface LoadOpts {
   smoothing?: ImageSmoothingQuality;
 }
 
-/** ファイルを画像として読む。読めなければ例外 */
+/** ファイルを画像として読む。読めなければ例外。バイト列も返すので、読む間に元のファイルの写しを持つ */
 export async function loadImage(f: File, o: LoadOpts): Promise<LoadedImage> {
   const bytes = new Uint8Array(await f.arrayBuffer());
-  const bmp = await createImageBitmap(
-    new Blob([bytes]),
-    o.bitmap ?? { premultiplyAlpha: 'none', colorSpaceConversion: 'none' },
-  );
+  return { ...(await rasterize(new Blob([bytes]), f.name, o)), bytes };
+}
+
+/** loadImage と同じに読むが、ファイルをそのままデコーダへ渡し、バイト列は返さない（大きな画像で写しを持たない） */
+export function loadPixels(f: File, o: LoadOpts): Promise<LoadedPixels> {
+  return rasterize(f, f.name, o);
+}
+
+async function rasterize(src: Blob, fileName: string, o: LoadOpts): Promise<LoadedPixels> {
+  const bmp = await createImageBitmap(src, o.bitmap ?? { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
   const W = bmp.width,
     H = bmp.height,
     s = Math.min(1, o.maxSide / Math.max(W, H)),
@@ -52,7 +62,7 @@ export async function loadImage(f: File, o: LoadOpts): Promise<LoadedImage> {
   x.imageSmoothingQuality = o.smoothing ?? 'high';
   x.drawImage(bmp, 0, 0, w, h);
   bmp.close();
-  return { w, h, W, H, rgba: x.getImageData(0, 0, w, h).data, name: f.name.replace(/\.[^.]*$/, '') || 'image', bytes };
+  return { w, h, W, H, rgba: x.getImageData(0, 0, w, h).data, name: fileName.replace(/\.[^.]*$/, '') || 'image' };
 }
 
 /** ファイルを <img> として読む。読めなければ例外。SVG など、ビットマップとして読めない画像も受ける */

@@ -4,7 +4,7 @@
  */
 
 import { hex2 } from '@lib/imgfmt/bits';
-import { bindFileInput, loadImage } from '@lib/imgfmt/file';
+import { bindFileInput, loadPixels } from '@lib/imgfmt/file';
 import { rgbToYcc, type Sub, type Up, yccToRgb } from '@lib/imgfmt/jpeg/color';
 import { basis } from '@lib/imgfmt/jpeg/dct';
 import type { EncOpts, Huff } from '@lib/imgfmt/jpeg/encoder';
@@ -922,7 +922,7 @@ async function loadFile(f: File): Promise<void> {
   m.className = 'msg';
   m.textContent = '読み込み中…';
   try {
-    const r = await loadImage(f, { maxSide: MAX_SIDE, bg: '#ffffff', bitmap: {} });
+    const r = await loadPixels(f, { maxSide: MAX_SIDE, bg: '#ffffff', bitmap: {} });
     fileImg = { id: ++nextImg, w: r.w, h: r.h, rgba: r.rgba, name: r.name };
     m.textContent = `${f.name} · ${r.W}×${r.H}${r.w < r.W || r.h < r.H ? ` を ${r.w}×${r.h} に縮小` : ''}`;
     src$.set('file');
