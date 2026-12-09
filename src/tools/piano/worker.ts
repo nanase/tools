@@ -1,6 +1,7 @@
 /** 表示用の音（1 回の打鍵の音圧の波形）を、音と同じ計算でメインスレッドの外で作る（残響なし、モノラル） */
 import { type BoardDesc, Engine } from '@lib/acoustics/piano/engine';
 import type { StrikeMsg } from '@lib/acoustics/piano/model';
+import { serveRender } from '@lib/acoustics/wave-job';
 
 export interface Job {
   id: number;
@@ -9,10 +10,6 @@ export interface Job {
   fs: number;
   /** 長さ [s] */
   dur: number;
-}
-export interface Reply {
-  id: number;
-  y: Float32Array;
 }
 
 /** 1 回の打鍵の音（呼び出し側で Worker を使えないときにも使う）。鍵は押したまま */
@@ -25,9 +22,5 @@ export function renderStrike(j: Job): Float32Array {
   return y;
 }
 
-/* Worker の中でだけ受け付ける（メインスレッドで renderStrike を使うときは何もしない） */
-if (typeof document === 'undefined')
-  self.onmessage = (e: MessageEvent<Job>) => {
-    const y = renderStrike(e.data);
-    postMessage({ id: e.data.id, y } satisfies Reply, { transfer: [y.buffer] });
-  };
+/* Worker の中でだけ、依頼を受けて計算する（メインスレッドで読み込んだときは何もしない） */
+serveRender(renderStrike);

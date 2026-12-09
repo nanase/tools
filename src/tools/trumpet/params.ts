@@ -97,5 +97,3 @@ export const VOL0 = -37;
 export const SLOW = [200, 800, 3200] as const;
 /** 出力の波形に出す長さ [s] */
 export const SPANS = [0.01, 0.05] as const;
-/** スペクトラムの横軸の右端 [Hz] */
-export const FMAX = [2000, 5000, 10000] as const;

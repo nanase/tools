@@ -150,6 +150,33 @@ describe('bindCursor・bindCursorX', () => {
   });
 });
 
+describe('bindWindowCursor', () => {
+  it('表示窓（幅 400・高さ h）の中なら x を渡し、外なら null を渡す', async () => {
+    const { bindWindowCursor } = await open();
+    const s = svgOf(ctm);
+    const at = vi.fn();
+    bindWindowCursor(s.el, 160, at);
+    /* 画面 (x, y) は SVG の ((x - 10) / 2, (y - 20) / 2) */
+    s.fire('pointermove', { clientX: 50, clientY: 100 });
+    s.fire('pointermove', { clientX: 10, clientY: 20 });
+    s.fire('pointermove', { clientX: 810, clientY: 340 });
+    s.fire('pointermove', { clientX: 812, clientY: 340 });
+    s.fire('pointermove', { clientX: 50, clientY: 342 });
+    s.fire('pointermove', { clientX: 8, clientY: 100 });
+    expect(at.mock.calls).toEqual([[20], [0], [400], [null], [null], [null]]);
+  });
+  it('離れたら null を渡す。行列が取れないときは動かしても呼ばない', async () => {
+    const { bindWindowCursor } = await open();
+    const s = svgOf(null);
+    const at = vi.fn();
+    bindWindowCursor(s.el, 160, at);
+    s.fire('pointermove', { clientX: 50, clientY: 100 });
+    expect(at).not.toHaveBeenCalled();
+    s.fire('pointerleave');
+    expect(at.mock.calls).toEqual([[null]]);
+  });
+});
+
 describe('bindChannel', () => {
   it('押して入りなら class を外し、切りなら付ける', async () => {
     const { bindChannel } = await open();

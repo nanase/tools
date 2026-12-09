@@ -179,8 +179,6 @@ export const EXAG = [1, 5, 20, 50] as const;
 export const SLOW = [50, 200, 1000] as const;
 /** 出力の波形に出す長さ [s] */
 export const SPANS = [0.02, 0.1] as const;
-/** スペクトラムの横軸の右端 [Hz] */
-export const FMAX = [2000, 5000, 10000] as const;
 /** 弱音器の質量 [kg]（駒の上端に載せる）。ゴムは約 1 g の実測（Elie ほか 2014）、金属は 5 g の計算例（Euphonics 7.5）に合わせた */
 export const MUTES = [
   ['0', 'なし', 0],

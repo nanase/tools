@@ -7,15 +7,15 @@ import More from '@components/More.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
 import ReadBar from '@components/ReadBar.astro';
+import RoomPanel from '@components/RoomPanel.astro';
 import Row from '@components/Row.astro';
 import Seg from '@components/Seg.astro';
 import ToolLayout from '@components/ToolLayout.astro';
 import Transport from '@components/Transport.astro';
 import TransportButton from '@components/TransportButton.astro';
 import TransportState from '@components/TransportState.astro';
-import { ROOMS } from '@lib/audio/reverb';
+import WavePanel from '@components/WavePanel.astro';
 import { outVol, TEMPO } from '@lib/music/play-params';
-import { gridSvg } from '@lib/ui/scope';
 import '../styles/instrument.css';
 import '../tools/violin/style.css';
 import Credits from '../tools/violin/Credits.astro';
@@ -25,7 +25,6 @@ import {
   BOW_V,
   DIST,
   EXAG,
-  FMAX,
   LEVELS,
   MUTES,
   PRESS,
@@ -221,54 +220,9 @@ const METERS = [
         <ReadBar id="b-rd" ph="1.76 kHz  CH1 −33.4 dB  CH2 −20.6 dB" />
       </Panel>
 
-      <Panel hid="hd-room" title="残響" class="a-room">
-        <div class="ptab">
-          <ChoiceRow k="room" name="部屋" sub="響きを付ける部屋。再生の音だけで、音の波形と計算結果は対象外" choices={ROOMS.map((r) => [r.v, r.name, r.v === 'off' ? '残響なし' : `${r.dim.join(' × ')} m、平均吸音率 ${r.a}`] as const)} value="small" layout="chips" wide />
-          <ParamRow d={DIST} />
-        </div>
-        <dl class="metrics rmet">
-          <div class="m"><dt>残響時間 <i>T</i><sub>60</sub>（500 Hz）</dt><dd id="r-t"></dd></div>
-          <div class="m"><dt>残響時間 <i>T</i><sub>60</sub>（4 kHz）</dt><dd id="r-th"></dd></div>
-          <div class="m"><dt>臨界距離 <i>r</i><sub>c</sub></dt><dd id="r-rc"></dd></div>
-          <div class="m"><dt>残響音 ÷ 直接音</dt><dd id="r-dr"></dd></div>
-        </dl>
-      </Panel>
+      <RoomPanel sub="響きを付ける部屋。再生の音だけで、音の波形と計算結果は対象外" value="small" dist={DIST} wide />
 
-      <Collapsible hid="hd-wave" title="音の波形" class="a-wave">
-        <Seg id="p-ov" label="表示" choices={[['yt', '波形', '1 m 先の音圧の時間変化（残響を除く）'], ['sp', 'スペクトル', '周波数ごとの大きさ（直前の 0.17 秒）']]} value="yt" class="wv-sw" />
-        <div id="v-yt">
-          <div class="sbar">
-            <span class="stag"><i class="sw" aria-hidden="true"></i>CH1 音圧 <b class="hw" id="w-vd" data-ph="0.005 Pa"></b>/div</span>
-            <span class="stag">H <b class="hw" id="w-hd" data-ph="500 ms"></b>/div</span>
-            <span class="stag hw wst" id="w-st" data-ph="PEAK 999 mPa"></span>
-          </div>
-          <div class="scope">
-            <svg viewBox="-50 -14 462 194" id="w-svg" role="img" aria-label="音の波形">
-              <defs><clipPath id="w-clip"><rect x="0" y="0" width="400" height="160"/></clipPath></defs>
-              <g set:html={gridSvg(4)} />
-              <g clip-path="url(#w-clip)"><path class="t1" id="w-t1"/></g>
-              <g id="w-axes"></g>
-            </svg>
-          </div>
-          <More id="g-yt" title="表示の設定"><div class="ptab"><ChoiceRow k="span" name="表示する長さ" sub="直前の音の長さ" choices={SPANS.map((v) => [v, `${v * 1000} ms`] as const)} value={0.02} /></div></More>
-        </div>
-        <div id="v-sp" hidden>
-          <div class="sbar">
-            <span class="stag"><i class="sw" aria-hidden="true"></i>CH1 音圧 <b>30 dB</b>/div</span>
-            <span class="stag">X <b id="s-x"></b></span>
-            <span class="stag">WIN <b>B-HARRIS</b></span>
-          </div>
-          <div class="scope">
-            <svg viewBox="-56 -14 468 194" id="s-svg" role="img" aria-label="音のスペクトル">
-              <defs><clipPath id="s-clip"><rect x="0" y="0" width="400" height="160"/></clipPath></defs>
-              <g set:html={gridSvg(4)} />
-              <g clip-path="url(#s-clip)"><path class="t1 sp" id="s-t1"/></g>
-              <g id="s-axes"></g>
-            </svg>
-          </div>
-          <More id="g-sp" title="表示の設定"><div class="ptab"><ChoiceRow k="fmax" name="横軸の範囲" sub="スペクトルの右端の周波数" choices={FMAX.map((v) => [v, `${v / 1000} kHz`] as const)} value={5000} /></div></More>
-        </div>
-      </Collapsible>
+      <WavePanel views={[['yt', '波形', '1 m 先の音圧の時間変化（残響を除く）'], ['sp', 'スペクトル', '周波数ごとの大きさ（直前の 0.17 秒）']]} spans={SPANS} spanSub="直前の音の長さ" span={0.02} />
 
       <Collapsible hid="hd-res" title="計算結果" class="a-out">
         <p class="aux res-aux" id="res-aux">弓が触れている弦（いちばん高い弦）</p>

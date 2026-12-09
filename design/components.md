@@ -16,6 +16,8 @@
 | `components/FsButton.astro` | `lib/ui/fullscreen.ts` の `initFullscreen` | 要素と設定（`FsOptions`）を渡す関数 |
 | `components/Transport.astro`・`TransportState.astro` | `lib/music/transport.ts` | 楽器のページの演奏の枠 |
 | `components/InputPanel.astro`・`MonitorPanel.astro` | `lib/audio-input/input.ts` | 音声の入力の枠 |
+| `components/RoomPanel.astro` | `lib/audio/room-panel.ts` の `bindRoom` | 楽器のページの残響の枠。聴く位置の値と無効の切り替えは、ページの `ParamGroup` がコールバックで受ける |
+| `components/WavePanel.astro` | `lib/acoustics/wave-view.ts` の `WaveView`、`lib/acoustics/wave-job.ts` の `WaveJobs`・`serveRender` | 楽器のページの音の波形の枠。描く `WaveView` と、Worker で音を作る `WaveJobs` に分ける。直前の音を受け取るページ（ヴァイオリン・トランペット）は `WaveView` だけを使う |
 | `tools/timer555/Schematic.astro` | `tools/timer555/schematic.ts` | ページ専用。ビルド時の最初の図と、ブラウザでの描き直しで同じ関数を使う |
 
 ## .astro が持つもの

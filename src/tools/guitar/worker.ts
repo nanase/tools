@@ -1,5 +1,6 @@
 /** 表示用の音（1 回の撥弦の音圧の波形）を、音と同じ計算でメインスレッドの外で作る */
 import { type BodyDesc, Engine, type PluckMsg } from '@lib/acoustics/guitar/engine';
+import { serveRender } from '@lib/acoustics/wave-job';
 
 export interface Job {
   id: number;
@@ -10,10 +11,6 @@ export interface Job {
   fs: number;
   /** 長さ [s] */
   dur: number;
-}
-export interface Reply {
-  id: number;
-  y: Float32Array;
 }
 
 /** 1 回の撥弦の音（呼び出し側で Worker を使えないときにも使う） */
@@ -27,9 +24,5 @@ export function renderPluck(j: Job): Float32Array {
   return y;
 }
 
-/* Worker の中でだけ受け付ける（メインスレッドで renderPluck を使うときは何もしない） */
-if (typeof document === 'undefined')
-  self.onmessage = (e: MessageEvent<Job>) => {
-    const y = renderPluck(e.data);
-    postMessage({ id: e.data.id, y } satisfies Reply, { transfer: [y.buffer] });
-  };
+/* Worker の中でだけ、依頼を受けて計算する（メインスレッドで読み込んだときは何もしない） */
+serveRender(renderPluck);
