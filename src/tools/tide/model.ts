@@ -8,7 +8,7 @@ import { eclToEqu, gast, nutation } from '@lib/astro/frame';
 import { ageAt, phaseTimes } from '@lib/astro/moon';
 import { moonEcl } from '@lib/astro/moon-series';
 import { sunEcl } from '@lib/astro/sun';
-import { deltaT } from '@lib/astro/time';
+import { centuriesUT, jdOfMs, msOfJd } from '@lib/astro/time';
 import { dot, len, type Vec3 } from '@lib/astro/vec';
 
 export const HOUR = 3600000;
@@ -20,8 +20,6 @@ export const K_MOON = 53.5;
 export const K_SUN = 24.6;
 const D_MOON = 384400;
 const D_SUN = 149597870.7;
-
-const jdOf = (ms: number): number => ms / DAY + 2440587.5;
 
 export interface Sky {
   /** 月・太陽の地心の位置（真の赤道と分点 of date）[km] */
@@ -35,8 +33,8 @@ export interface Sky {
 
 /** 時刻 ms の月と太陽 */
 export function sky(ms: number): Sky {
-  const jd = jdOf(ms),
-    t = (jd + deltaT(jd) / 86400 - 2451545) / 36525,
+  const jd = jdOfMs(ms),
+    t = centuriesUT(jd),
     n = nutation(t),
     moon = eclToEqu(moonEcl(t), n),
     sun = eclToEqu(sunEcl(t), n);
@@ -80,7 +78,7 @@ export function jstMidnight(ms: number): number {
 }
 
 /** 月齢（日本時間の正午） */
-export const ageNoon = (ms: number): number => ageAt(jdOf(jstMidnight(ms) + 12 * HOUR));
+export const ageNoon = (ms: number): number => ageAt(jdOfMs(jstMidnight(ms) + 12 * HOUR));
 
 const lunarCache = new Map<number, number>();
 /** 旧暦の日（朔を含む日を 1 日とする。日本時間） */
@@ -88,9 +86,9 @@ export function lunarDay(ms: number): number {
   const d0 = jstMidnight(ms),
     hit = lunarCache.get(d0);
   if (hit !== undefined) return hit;
-  const news = phaseTimes(jdOf(d0 - 31 * DAY), jdOf(d0 + DAY)).filter((p) => p.q === 0);
+  const news = phaseTimes(jdOfMs(d0 - 31 * DAY), jdOfMs(d0 + DAY)).filter((p) => p.q === 0);
   const nm = news[news.length - 1];
-  const day = nm ? Math.round((d0 - jstMidnight((nm.jd - 2440587.5) * DAY)) / DAY) + 1 : 1;
+  const day = nm ? Math.round((d0 - jstMidnight(msOfJd(nm.jd))) / DAY) + 1 : 1;
   if (lunarCache.size > 400) lunarCache.clear();
   lunarCache.set(d0, day);
   return day;
@@ -119,7 +117,7 @@ export function nextShio(want: Shio, ms: number): number {
 
 /** [jd0, jd1) の朔・上弦・望・下弦を ms で */
 export const quarters = (ms0: number, ms1: number): { ms: number; q: 0 | 1 | 2 | 3 }[] =>
-  phaseTimes(jdOf(ms0), jdOf(ms1)).map((p) => ({ ms: (p.jd - 2440587.5) * DAY, q: p.q }));
+  phaseTimes(jdOfMs(ms0), jdOfMs(ms1)).map((p) => ({ ms: msOfJd(p.jd), q: p.q }));
 
 /** 区間の満潮・干潮: f の極値を step ごとに探し、3 点の放物線で詰める */
 export function extrema(

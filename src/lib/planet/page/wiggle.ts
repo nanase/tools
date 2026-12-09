@@ -7,7 +7,7 @@ import type { Ephem, PlanetModel } from '../ephem';
 import { skyOffset } from '../events';
 import { WIG, wiggle, wiggleTime } from '../figs';
 import type { PageClock } from './clock';
-import type { LocalTime } from './format';
+import type { LocalTime } from './local-time';
 import { moonState } from './moon-state';
 import { type Nights, visibleAt } from './night';
 

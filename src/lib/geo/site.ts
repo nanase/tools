@@ -1,7 +1,10 @@
 /**
- * 観測地を選ぶ小窓（地名の検索・現在地・地図）。見出しの右の「東京 ▾」から開く。
+ * 観測地の選び方。地名の検索・現在地・地図の手順（ページの要素に触らない関数。現在地と地図だけは navigator・canvas・イベントを渡して使う）と、
+ * それを使う小窓（SitePicker）
+ *
  * 地名は日食のページの一覧（日本の市と世界の主要都市）、地図は Natural Earth の陸地（日食のページと同じデータ）。
- * 要素は jupiter.astro などの SitePicker の部分（id は loc-…）
+ * 小窓は見出しの右の「東京 ▾」から開く。要素は jupiter.astro などの SitePicker の部分（id は loc-…）。
+ * 月と日食のページは、要素を自分で持ち、論理だけをここから使う
  */
 import type { Obs } from '../astro/observer';
 import { $, esc, norm } from '../ui/dom';
@@ -18,7 +21,7 @@ export interface Place {
 
 export const TOKYO: Place = { name: '東京', sub: '東京都庁', lat: 35.6895, lon: 139.6917, h: 0 };
 
-const okPlace = (v: unknown): v is Place => {
+export const okPlace = (v: unknown): v is Place => {
   const p = v as Place;
   return (
     !!p &&
@@ -30,13 +33,155 @@ const okPlace = (v: unknown): v is Place => {
   );
 };
 
-type Row = [string, string, string, number, number, string];
+/** 標高まで数であることを確かめる（保存した値を日食のページの計算へ渡すとき） */
+export const okPlaceWithHeight = (v: unknown): v is Place => okPlace(v) && Number.isFinite((v as Place).h);
+
+/** 緯度・経度・標高の入力欄の値から観測地を作る。既定値（東京）に戻したときは東京にする */
+export const placeOfParams = (v: { lat: number; lon: number; h: number }): Place =>
+  v.lat === TOKYO.lat && v.lon === TOKYO.lon
+    ? { ...TOKYO, h: v.h }
+    : { name: '指定した地点', sub: '', lat: v.lat, lon: v.lon, h: v.h };
+
+/** 緯度・経度の書き方（35.690°N 139.692°E） */
+export const coordText = (lat: number, lon: number, digits = 3): string =>
+  `${Math.abs(lat).toFixed(digits)}°${lat >= 0 ? 'N' : 'S'} ${Math.abs(lon).toFixed(digits)}°${lon >= 0 ? 'E' : 'W'}`;
+
+/** places.json の 1 行: [名前, よみ, 補足, 緯度, 経度, 別名のよみ] */
+export type Row = [string, string, string, number, number, string];
 const D = Math.PI / 180;
 const kata2hira = (s: string) => s.replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
 
+let places: Row[] | null = null;
+/** 地名の一覧を読む（初めて呼んだときに読み、以後は同じものを返す） */
+export async function loadPlaces(): Promise<Row[]> {
+  if (!places) places = (await import('./places.json')).default as Row[];
+  return places;
+}
+
+/** 一覧の行を観測地にする */
+export const placeOfRow = (r: Row): Place => ({ name: r[0], sub: r[2], lat: r[3], lon: r[4], h: 0 });
+
+/** 入力に合う地名を、一覧の順に 10 件まで。名前の一部・よみの先頭・別名のよみの先頭で探す。空なら無し */
+export function searchPlaces(list: Row[], text: string): Row[] {
+  const s = kata2hira(norm(text.trim()));
+  return (
+    s ? list.filter((r) => norm(r[0]).includes(s) || r[1].startsWith(s) || (r[5] && norm(r[5]).startsWith(s))) : []
+  ).slice(0, 10);
+}
+
+/** 候補の中の選択を矢印キーで動かす（端でぐるりと回る）。active は選んでいないとき −1 */
+export const stepHit = (active: number, n: number, key: 'ArrowDown' | 'ArrowUp'): number =>
+  (active + (key === 'ArrowDown' ? 1 : n - 1) + n) % n;
+
+/** km 以内で最も近い地名（無ければ null） */
+export async function nearestPlace(lat: number, lon: number, km: number): Promise<Place | null> {
+  const list = await loadPlaces();
+  let best: Row | null = null;
+  let bd = km;
+  for (const r of list) {
+    const d = 6371 * Math.hypot((r[3] - lat) * D, (r[4] - lon) * D * Math.cos(lat * D));
+    if (d < bd) {
+      bd = d;
+      best = r;
+    }
+  }
+  return best && placeOfRow(best);
+}
+
+/** 現在地を使うときの案内の文 */
+export interface HereText {
+  /** 位置情報が無いブラウザ */
+  none: string;
+  /** 取得中 */
+  busy: string;
+  /** 取得できなかった */
+  denied: string;
+}
+
+/** 月と日食のページの案内 */
+export const HERE_TEXT: HereText = {
+  none: 'このブラウザでは現在地を使えません',
+  busy: '現在地を調べています…',
+  denied: '現在地を使えませんでした（位置情報の許可を確かめてください）',
+};
+
+/**
+ * 現在地を調べて観測地にする
+ * @param say 案内の文を出す（空の文字列で消す）
+ * @param set 観測地が決まったとき
+ */
+export function locateHere(say: (msg: string) => void, set: (p: Place) => void, text: HereText = HERE_TEXT): void {
+  if (!navigator.geolocation) {
+    say(text.none);
+    return;
+  }
+  say(text.busy);
+  navigator.geolocation.getCurrentPosition(
+    async (pos) => {
+      const lat = pos.coords.latitude,
+        lon = pos.coords.longitude;
+      say('');
+      const near = await nearestPlace(lat, lon, 10);
+      set({
+        name: '現在地',
+        sub: near ? `${near.name}付近` : '',
+        lat: +lat.toFixed(4),
+        lon: +lon.toFixed(4),
+        h: Math.max(0, Math.round(pos.coords.altitude ?? 0)),
+      });
+    },
+    () => say(text.denied),
+    { maximumAge: 600000, timeout: 15000 },
+  );
+}
+
+/** 正距円筒の世界地図（Natural Earth の陸地）を描き、観測地に輪を付ける */
+export function drawLandMap(cv: HTMLCanvasElement, land: number[][], p: Place): void {
+  const c = cv.getContext('2d');
+  if (!c) return;
+  const W = cv.width,
+    H = cv.height;
+  c.fillStyle = '#0d1b2a';
+  c.fillRect(0, 0, W, H);
+  c.fillStyle = '#3b4a3f';
+  c.beginPath();
+  for (const r of land) {
+    for (let n = 0; n < r.length; n += 2) {
+      const x = ((r[n] / 100 + 180) / 360) * W,
+        y = ((90 - r[n + 1] / 100) / 180) * H;
+      if (n) c.lineTo(x, y);
+      else c.moveTo(x, y);
+    }
+    c.closePath();
+  }
+  c.fill('evenodd');
+  const x = ((p.lon + 180) / 360) * W,
+    y = ((90 - p.lat) / 180) * H;
+  c.strokeStyle = '#f2c230';
+  c.lineWidth = 2;
+  c.beginPath();
+  c.arc(x, y, 6, 0, 2 * Math.PI);
+  c.stroke();
+}
+
+/** 世界地図を押した位置の観測地。60 km 以内に地名があればその地名、なければ座標だけの地点 */
+export async function placeAtMap(e: MouseEvent, cv: HTMLCanvasElement): Promise<Place> {
+  const r = cv.getBoundingClientRect();
+  const lon = ((e.clientX - r.left) / r.width) * 360 - 180,
+    lat = 90 - ((e.clientY - r.top) / r.height) * 180;
+  const near = await nearestPlace(lat, lon, 60);
+  return near ?? { name: '地図で選んだ地点', sub: '', lat: +lat.toFixed(2), lon: +lon.toFixed(2), h: 0 };
+}
+
+/** 小窓の現在地の案内 */
+const PICKER_HERE_TEXT: HereText = {
+  none: 'このブラウザでは現在地を使えません',
+  busy: '現在地を取得中…',
+  denied: '現在地を使えません。位置情報の許可を確かめてください',
+};
+
 export class SitePicker {
   place: Place;
-  private places: Row[] | null = null;
   private hits: Row[] = [];
   private active = -1;
   private land: number[][] | null = null;
@@ -69,7 +214,7 @@ export class SitePicker {
     });
     const q = $<HTMLInputElement>('#loc-q');
     q.addEventListener('input', () => void this.suggest());
-    q.addEventListener('focus', () => void this.load());
+    q.addEventListener('focus', () => void loadPlaces());
     q.addEventListener('keydown', (ev) => this.key(ev));
     $('#loc-sugg').addEventListener('click', (e) => {
       const b = (e.target as Element).closest<HTMLElement>('.pn-sg');
@@ -100,8 +245,7 @@ export class SitePicker {
     const p = this.place;
     $('#loc-name').textContent = p.name;
     $('#loc-now').textContent = p.sub ? `${p.name}（${p.sub}）` : p.name;
-    $('#loc-coord').textContent =
-      `${Math.abs(p.lat).toFixed(3)}°${p.lat >= 0 ? 'N' : 'S'} ${Math.abs(p.lon).toFixed(3)}°${p.lon >= 0 ? 'E' : 'W'}`;
+    $('#loc-coord').textContent = coordText(p.lat, p.lon);
   }
 
   set(p: Place): void {
@@ -111,19 +255,11 @@ export class SitePicker {
     this.onChange(p);
   }
 
-  private async load(): Promise<Row[]> {
-    if (!this.places) this.places = (await import('./places.json')).default as Row[];
-    return this.places;
-  }
-
   private async suggest(): Promise<void> {
-    const list = await this.load();
+    const list = await loadPlaces();
     const q = $<HTMLInputElement>('#loc-q'),
       sugg = $('#loc-sugg');
-    const s = kata2hira(norm(q.value.trim()));
-    this.hits = (
-      s ? list.filter((r) => norm(r[0]).includes(s) || r[1].startsWith(s) || (r[5] && norm(r[5]).startsWith(s))) : []
-    ).slice(0, 10);
+    this.hits = searchPlaces(list, q.value);
     this.active = -1;
     if (!this.hits.length) {
       sugg.hidden = true;
@@ -146,7 +282,7 @@ export class SitePicker {
     const n = this.hits.length;
     if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
       ev.preventDefault();
-      this.active = (this.active + (ev.key === 'ArrowDown' ? 1 : n - 1) + n) % n;
+      this.active = stepHit(this.active, n, ev.key);
       sugg.querySelectorAll('.pn-sg').forEach((b, k) => {
         b.setAttribute('aria-selected', String(k === this.active));
       });
@@ -162,91 +298,31 @@ export class SitePicker {
   private pick(k: number): void {
     const r = this.hits[k];
     if (!r) return;
-    this.set({ name: r[0], sub: r[2], lat: r[3], lon: r[4], h: 0 });
+    this.set(placeOfRow(r));
     $<HTMLInputElement>('#loc-q').value = '';
     $('#loc-sugg').hidden = true;
     this.open(false);
   }
 
-  private async nearest(lat: number, lon: number, km: number): Promise<Place | null> {
-    const list = await this.load();
-    let best: Row | null = null;
-    let bd = km;
-    for (const r of list) {
-      const d = 6371 * Math.hypot((r[3] - lat) * D, (r[4] - lon) * D * Math.cos(lat * D));
-      if (d < bd) {
-        bd = d;
-        best = r;
-      }
-    }
-    return best && { name: best[0], sub: best[2], lat: best[3], lon: best[4], h: 0 };
-  }
-
   private here(): void {
     const msg = $('#loc-msg');
-    if (!navigator.geolocation) {
-      msg.textContent = 'このブラウザでは現在地を使えません';
-      return;
-    }
-    msg.textContent = '現在地を取得中…';
-    navigator.geolocation.getCurrentPosition(
-      async (pos) => {
-        const lat = pos.coords.latitude,
-          lon = pos.coords.longitude;
-        msg.textContent = '';
-        const near = await this.nearest(lat, lon, 10);
-        this.set({
-          name: '現在地',
-          sub: near ? `${near.name}付近` : '',
-          lat: +lat.toFixed(4),
-          lon: +lon.toFixed(4),
-          h: Math.max(0, Math.round(pos.coords.altitude ?? 0)),
-        });
+    locateHere(
+      (t) => {
+        msg.textContent = t;
       },
-      () => {
-        msg.textContent = '現在地を使えません。位置情報の許可を確かめてください';
-      },
-      { maximumAge: 600000, timeout: 15000 },
+      (p) => this.set(p),
+      PICKER_HERE_TEXT,
     );
   }
 
   private async drawMap(): Promise<void> {
     const cv = $<HTMLCanvasElement>('#loc-map');
     if (!this.land) this.land = await loadLand(this.base);
-    const c = cv.getContext('2d');
-    if (!c) return;
-    const W = cv.width,
-      H = cv.height;
-    c.fillStyle = '#0d1b2a';
-    c.fillRect(0, 0, W, H);
-    c.fillStyle = '#3b4a3f';
-    c.beginPath();
-    for (const r of this.land) {
-      for (let n = 0; n < r.length; n += 2) {
-        const x = ((r[n] / 100 + 180) / 360) * W,
-          y = ((90 - r[n + 1] / 100) / 180) * H;
-        if (n) c.lineTo(x, y);
-        else c.moveTo(x, y);
-      }
-      c.closePath();
-    }
-    c.fill('evenodd');
-    const x = ((this.place.lon + 180) / 360) * W,
-      y = ((90 - this.place.lat) / 180) * H;
-    c.strokeStyle = '#f2c230';
-    c.lineWidth = 2;
-    c.beginPath();
-    c.arc(x, y, 6, 0, 2 * Math.PI);
-    c.stroke();
+    drawLandMap(cv, this.land, this.place);
   }
 
   private async mapClick(e: MouseEvent): Promise<void> {
-    const cv = e.currentTarget as HTMLCanvasElement;
-    const r = cv.getBoundingClientRect();
-    const lon = ((e.clientX - r.left) / r.width) * 360 - 180,
-      lat = 90 - ((e.clientY - r.top) / r.height) * 180;
-    const near = await this.nearest(lat, lon, 60);
-    this.set(near ?? { name: '地図で選んだ地点', sub: '', lat: +lat.toFixed(2), lon: +lon.toFixed(2), h: 0 });
+    this.set(await placeAtMap(e, e.currentTarget as HTMLCanvasElement));
     void this.drawMap();
   }
 }

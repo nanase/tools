@@ -6,10 +6,24 @@ import { observerXYZ } from '@lib/astro/earth';
 import { deltaTSigma, jdToCal } from '@lib/astro/time';
 import { type LandMask, landMask, type Rings } from '@lib/geo/land';
 import { D2R, equalEarth, equirect, orthographic, type Projection } from '@lib/geo/projection';
+import {
+  coordText,
+  loadPlaces,
+  locateHere,
+  nearestPlace,
+  okPlaceWithHeight,
+  type Place,
+  placeOfParams,
+  placeOfRow,
+  type Row,
+  searchPlaces,
+  stepHit,
+  TOKYO,
+} from '@lib/geo/site';
 import { perfNow } from '@lib/num/clock';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
-import { $, esc, norm, setText as txt } from '@lib/ui/dom';
+import { $, esc, setText as txt } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { store, stored } from '@lib/ui/store';
 import { storedString } from '@lib/ui/stored';
@@ -39,26 +53,8 @@ const p2 = (n: number) => String(n).padStart(2, '0');
 initToolPage();
 
 /* ---------- 観測地 ---------- */
-interface Place {
-  name: string;
-  sub: string;
-  lat: number;
-  lon: number;
-  h: number;
-}
-const TOKYO: Place = { name: '東京', sub: '東京都庁', lat: 35.6895, lon: 139.6917, h: 0 };
-const okPlace = (v: unknown): v is Place => {
-  const p = v as Place;
-  return (
-    !!p &&
-    typeof p.name === 'string' &&
-    [p.lat, p.lon, p.h].every((x) => typeof x === 'number' && Number.isFinite(x)) &&
-    Math.abs(p.lat) <= 90 &&
-    Math.abs(p.lon) <= 180
-  );
-};
 const savedSite = stored('site');
-let site: Place = okPlace(savedSite) ? savedSite : TOKYO;
+let site: Place = okPlaceWithHeight(savedSite) ? savedSite : TOKYO;
 const siteRad = (): Site => ({ lat: site.lat * D2R, lon: site.lon * D2R, h: site.h });
 
 /* ---------- 選択肢 ---------- */
@@ -84,9 +80,7 @@ const G = new ParamGroup<Key>(
   PARAMS.map((d) => ({ ...d, v: d.k === 'lat' ? TOKYO.lat : d.k === 'lon' ? TOKYO.lon : 0 })),
   (v, k) => {
     if (!k) return;
-    // 既定値（東京）に戻したときは東京にする
-    const tokyo = v.lat === TOKYO.lat && v.lon === TOKYO.lon;
-    setSite(tokyo ? { ...TOKYO, h: v.h } : { name: '指定した地点', sub: '', lat: v.lat, lon: v.lon, h: v.h }, false);
+    setSite(placeOfParams(v), false);
   },
   null,
   { save: false },
@@ -154,8 +148,6 @@ const DIRS = [
   '北北西',
 ];
 const dirOf = (az: number) => DIRS[Math.round(((az * R2D) % 360) / 22.5) % 16];
-const llStr = (lat: number, lon: number, d = 3) =>
-  `${Math.abs(lat).toFixed(d)}°${lat >= 0 ? 'N' : 'S'} ${Math.abs(lon).toFixed(d)}°${lon >= 0 ? 'E' : 'W'}`;
 const SUP: Record<string, string> = {
   '-': '⁻',
   '0': '⁰',
@@ -225,7 +217,7 @@ function setSite(p: Place, syncRows = true): void {
     G.set('h', p.h, { silent: true });
   }
   txt('#loc-name', p.sub && p.name !== p.sub ? `${p.name}（${p.sub}）` : p.name);
-  txt('#loc-coord', llStr(p.lat, p.lon));
+  txt('#loc-coord', coordText(p.lat, p.lon));
   dirty.list = true;
   local(true);
   later();
@@ -852,7 +844,7 @@ async function runFind(): Promise<void> {
     list
       .map(
         (e) =>
-          `<tr data-id="${e.id}"${e.id === ecl?.id ? ' class="on"' : ''}><td>${dateStr(e.entry)}</td><td class="t">${TYPE_S[e.entry.type]}</td><td>${e.entry.saros}</td><td>${e.entry.gamma.toFixed(4)}</td><td>${durShort(e.entry.duration)}</td><td>${llStr(e.entry.lat, e.entry.lon, 1)}</td></tr>`,
+          `<tr data-id="${e.id}"${e.id === ecl?.id ? ' class="on"' : ''}><td>${dateStr(e.entry)}</td><td class="t">${TYPE_S[e.entry.type]}</td><td>${e.entry.saros}</td><td>${e.entry.gamma.toFixed(4)}</td><td>${durShort(e.entry.duration)}</td><td>${coordText(e.entry.lat, e.entry.lon, 1)}</td></tr>`,
       )
       .join('') || '<tr><td class="none" colspan="6">見つかりません</td></tr>';
 }
@@ -1077,38 +1069,12 @@ $('#s-go').addEventListener('click', () => {
 });
 
 /* ---------- 地名の検索 ---------- */
-type Row = [string, string, string, number, number, string];
-let places: Row[] | null = null;
-async function loadPlaces(): Promise<Row[]> {
-  if (!places) places = (await import('@lib/geo/places.json')).default as Row[];
-  return places;
-}
-const kata2hira = (s: string) => s.replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
-async function nearestPlace(lat: number, lon: number, km: number): Promise<Place | null> {
-  const list = await loadPlaces();
-  let best: Row | null = null;
-  let bd = km;
-  for (const r of list) {
-    const d = 6371 * Math.hypot((r[3] - lat) * D2R, (r[4] - lon) * D2R * Math.cos(lat * D2R));
-    if (d < bd) {
-      bd = d;
-      best = r;
-    }
-  }
-  return best && { name: best[0], sub: best[2], lat: best[3], lon: best[4], h: 0 };
-}
 const q = $<HTMLInputElement>('#q');
 const sugg = $('#sugg');
 let hits: Row[] = [];
 let active = -1;
 async function showSugg(): Promise<void> {
-  const list = await loadPlaces();
-  const s = kata2hira(norm(q.value.trim()));
-  hits = (
-    s
-      ? list.filter((r) => norm(r[0]).includes(s) || r[1].startsWith(s) || (r[5] && norm(r[5]).startsWith(s)))
-      : list.slice(0, 0)
-  ).slice(0, 10);
+  hits = searchPlaces(await loadPlaces(), q.value);
   active = -1;
   if (!hits.length) {
     sugg.hidden = true;
@@ -1141,7 +1107,7 @@ async function showSugg(): Promise<void> {
 function pickPlace(k: number): void {
   const r = hits[k];
   if (!r) return;
-  setSite({ name: r[0], sub: r[2], lat: r[3], lon: r[4], h: 0 });
+  setSite(placeOfRow(r));
   q.value = '';
   sugg.hidden = true;
   q.setAttribute('aria-expanded', 'false');
@@ -1153,7 +1119,7 @@ q.addEventListener('keydown', (ev) => {
   const n = hits.length;
   if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
     ev.preventDefault();
-    active = (active + (ev.key === 'ArrowDown' ? 1 : n - 1) + n) % n;
+    active = stepHit(active, n, ev.key);
     sugg.querySelectorAll('.sg').forEach((b, k) => {
       b.setAttribute('aria-selected', String(k === active));
     });
@@ -1172,27 +1138,7 @@ sugg.addEventListener('click', (e) => {
 document.addEventListener('click', (e) => {
   if (!(e.target as Element).closest('.lsearch')) sugg.hidden = true;
 });
-$('#here').addEventListener('click', () => {
-  if (!navigator.geolocation) return txt('#loc-msg', 'このブラウザでは現在地を使えません');
-  txt('#loc-msg', '現在地を調べています…');
-  navigator.geolocation.getCurrentPosition(
-    async (pos) => {
-      const lat = pos.coords.latitude;
-      const lon = pos.coords.longitude;
-      txt('#loc-msg', '');
-      const near = await nearestPlace(lat, lon, 10);
-      setSite({
-        name: '現在地',
-        sub: near ? `${near.name}付近` : '',
-        lat: +lat.toFixed(4),
-        lon: +lon.toFixed(4),
-        h: Math.max(0, Math.round(pos.coords.altitude ?? 0)),
-      });
-    },
-    () => txt('#loc-msg', '現在地を使えませんでした（位置情報の許可を確かめてください）'),
-    { maximumAge: 600000, timeout: 15000 },
-  );
-});
+$('#here').addEventListener('click', () => locateHere((t) => txt('#loc-msg', t), setSite));
 
 /* ---------- 始める ---------- */
 setSite(site);

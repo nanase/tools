@@ -5,6 +5,7 @@
  * 恒星時は 12 章、歳差は 21 章（IAU 1976）。ベクトルは地心の、真の赤道と分点 of date の直交座標
  * （x が春分点、z が天の北極）で表す
  */
+import { centuriesJ2000, J2000 } from './time';
 import { cross, dot, unit, type Vec3 } from './vec';
 
 const D = Math.PI / 180;
@@ -48,8 +49,8 @@ export function nutation(t: number): Nut {
 
 /** グリニッジ視恒星時 [rad]（式 12.4 に分点差 Δψ cos ε を足す）。jd は UT */
 export function gast(jd: number, n: Nut): number {
-  const t = (jd - 2451545) / 36525;
-  const g = 280.46061837 + 360.98564736629 * (jd - 2451545) + 0.000387933 * t * t - (t * t * t) / 38710000;
+  const t = centuriesJ2000(jd);
+  const g = 280.46061837 + 360.98564736629 * (jd - J2000) + 0.000387933 * t * t - (t * t * t) / 38710000;
   return rev(g * D + n.dpsi * Math.cos(n.eps0 + n.deps));
 }
 

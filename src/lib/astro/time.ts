@@ -14,11 +14,17 @@ export interface Cal {
   hour: number;
 }
 
+/** Unix 時刻 [ms]（UTC を UT とみなす）を JD に */
+export const jdOfMs = (ms: number): number => ms / 86400000 + 2440587.5;
+
 /** Date（UTC を UT とみなす）を JD に */
-export const jdOfDate = (d: Date): number => d.getTime() / 86400000 + 2440587.5;
+export const jdOfDate = (d: Date): number => jdOfMs(d.getTime());
+
+/** JD を Unix 時刻 [ms]（端数は丸めない）に */
+export const msOfJd = (jd: number): number => (jd - 2440587.5) * 86400000;
 
 /** JD を Date に */
-export const dateOfJd = (jd: number): Date => new Date((jd - 2440587.5) * 86400000);
+export const dateOfJd = (jd: number): Date => new Date(msOfJd(jd));
 
 /** JD を暦に直す（Meeus『Astronomical Algorithms』7 章） */
 export function jdToCal(jd: number): Cal {
@@ -88,6 +94,15 @@ export function deltaT(jd: number): number {
   const c = jdToCal(jd);
   return deltaTEM(c.year + (c.month - 0.5) / 12);
 }
+
+/** 元期 J2000.0（2000-01-01 12:00 TT）の JD */
+export const J2000 = 2451545;
+
+/** J2000.0 からのユリウス世紀数（36525 日）。JD の時刻系はそのまま（TT の JD なら TT の、UT の JD なら UT の世紀数） */
+export const centuriesJ2000 = (jd: number): number => (jd - J2000) / 36525;
+
+/** UT の JD を ΔT で TT にして、J2000.0 からのユリウス世紀数（TT）に。入力は UT、戻りは TT の世紀数 */
+export const centuriesUT = (jd: number): number => centuriesJ2000(jd + deltaT(jd) / 86400);
 
 /** Huber (2000) のブラウン運動とドリフトの模型による ΔT の標準誤差 [s] */
 const huber = (n: number) => (365.25 * n * Math.sqrt(((n * 0.058) / 3) * (1 + n / 2500))) / 1000;

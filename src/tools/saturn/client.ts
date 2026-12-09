@@ -2,11 +2,11 @@
  * 土星のページ: 日時と観測地から土星と環と衛星の状態を計算し、望遠の図・衛星の並び・時刻の帯・すべての衛星・
  * 軌道・衛星の動き・タイタンの影の季節・環の傾きを描く
  */
-import { calToJd, jdToCal } from '@lib/astro/time';
+import { calToJd } from '@lib/astro/time';
 import { dot, mul, unit, type Vec3 } from '@lib/astro/vec';
 import { SitePicker } from '@lib/geo/site';
 import { pixelRatio, resizeCanvas } from '@lib/gfx/canvas';
-import { epochNow, perfNow } from '@lib/num/clock';
+import { perfNow } from '@lib/num/clock';
 import { initToolPage } from '@lib/page/tool-page';
 import { GM_SAT, INNER, innerPos, SATURN_MODEL as M, MOONS, RE, RP, ringTilt } from '@lib/planet/bodies/saturn/model';
 import { loadRingTable } from '@lib/planet/bodies/saturn/ring-table';
@@ -17,9 +17,10 @@ import { season } from '@lib/planet/figs';
 import { type MoonTable, tablePos } from '@lib/planet/moons';
 import { AllMoons } from '@lib/planet/page/all-moons';
 import { TimeBand } from '@lib/planet/page/band';
-import { clockPicker, PageClock } from '@lib/planet/page/clock';
-import { dms, idle, type LocalTime, minus, p2, txt } from '@lib/planet/page/format';
+import { clockPicker, nowJd, PageClock } from '@lib/planet/page/clock';
+import { dms, idle, minus, p2, txt } from '@lib/planet/page/format';
 import { bindKeys, opposition, showKeys } from '@lib/planet/page/keys';
+import { localTime } from '@lib/planet/page/local-time';
 import { initPlanetFullscreen, MainView, shadowLabels } from '@lib/planet/page/main-view';
 import { moonLooks, moonState } from '@lib/planet/page/moon-state';
 import { Nights, visibleAt } from '@lib/planet/page/night';
@@ -49,7 +50,6 @@ const GAIN = 1.2;
 const RING_GAIN = 1.25;
 
 const signed = (v: number, d = 1) => `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(d)}`;
-const nowJd = () => epochNow() / 86400000 + 2440587.5;
 
 /* ---------- 表示の設定 ---------- */
 const or$ = new Choice<Orient>($('#p-or'), () => clock.later(true));
@@ -76,30 +76,8 @@ initToolPage();
 
 const tzh = () => (tz$.value === 'ut' ? 0 : 9);
 const tzName = () => (tz$.value === 'ut' ? 'UT' : 'JST');
-const WD = ['日', '月', '火', '水', '木', '金', '土'];
-const local = (jd: number) => jdToCal(jd + tzh() / 24);
-const hm = (jd: number) => {
-  const c = local(jd);
-  const m = Math.round(c.hour * 60) % 1440;
-  return `${Math.floor(m / 60)}:${p2(m % 60)}`;
-};
-const md = (jd: number) => {
-  const c = local(jd);
-  return `${c.month}/${c.day}`;
-};
-const ymd = (jd: number) => {
-  const c = local(jd);
-  return `${c.year}-${p2(c.month)}-${p2(c.day)}`;
-};
-const dateStr = (jd: number) => `${ymd(jd)}（${WD[((Math.floor(jd + 1.5 + tzh() / 24) % 7) + 7) % 7]}）`;
-/** 表示の時刻帯の、その日の 0 時の JD */
-const dayStart = (jd: number) => Math.floor(jd + 0.5 + tzh() / 24) - 0.5 - tzh() / 24;
-/** jd を含む夜の始まり（表示の時刻帯の正午） */
-const nightStart = (jd: number) => {
-  const d = dayStart(jd);
-  return jd - d < 0.5 ? d - 0.5 : d + 0.5;
-};
-const time: LocalTime = { tzh, local, hm, md, dateStr, dayStart };
+const time = localTime(tzh);
+const { local, hm, md, ymd, dateStr, dayStart, nightStart } = time;
 
 /* ---------- 観測地 ---------- */
 const picker = new SitePicker(

@@ -5,6 +5,7 @@
  * System I・II の自転角は Meeus『Astronomical Algorithms』43 章。明るさは Mallama & Hilton (2018)。
  * 衛星の半径は JPL SSD の Planetary Satellite Physical Parameters、衛星の明るさは JPL Horizons の値に合わせた
  */
+import { centuriesJ2000, J2000 } from '@lib/astro/time';
 import type { Vec3 } from '@lib/astro/vec';
 import type { PlanetModel } from '@lib/planet/ephem';
 import { galilean } from './galilean';
@@ -78,12 +79,12 @@ export const INNER: [string, number, number, number, number][] = [
 /** 内側の衛星 k の木星中心の位置（ICRF）[km]。jdTT は TT の JD */
 export function innerPos(k: number, jdTT: number): Vec3 {
   const [, , a, l0, n] = INNER[k];
-  const [ra, dec] = pole((jdTT - 2451545) / 36525);
+  const [ra, dec] = pole(centuriesJ2000(jdTT));
   const sa = Math.sin(ra * D),
     ca = Math.cos(ra * D),
     sd = Math.sin(dec * D),
     cd = Math.cos(dec * D);
-  const th = ((l0 + n * (jdTT - 2451545)) % 360) * D;
+  const th = ((l0 + n * (jdTT - J2000)) % 360) * D;
   const c = a * Math.cos(th),
     s = a * Math.sin(th);
   /* 木星の赤道と ICRF の赤道の交点の向き q と、赤道の面で 90° 東の向き z × q */

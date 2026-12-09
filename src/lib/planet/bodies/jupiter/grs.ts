@@ -5,7 +5,7 @@
  * このページの式で System II に直したもの）と、JUPOS の経度の図・BAA の報告から読んだ値をつないだ表から求める。
  * 表の間は直線で補い、表より後は最後の 3 点の回帰直線でのばす。季節ごとに手で表を足す
  */
-import { calToJd } from '@lib/astro/time';
+import { calToJd, jdOfMs } from '@lib/astro/time';
 
 /** [日付（UT）, System II の経度 [°]（360 を超えても続けて数える）, 出典] */
 // biome-ignore format: 表
@@ -93,7 +93,7 @@ const MAPS_RAW: [string, string, string, number][] = [
 
 export const MAPS: MapInfo[] = MAPS_RAW.map(([file, iso, label, grsL3]) => ({
   file,
-  jd: Date.parse(`${iso}Z`) / 86400000 + 2440587.5,
+  jd: jdOfMs(Date.parse(`${iso}Z`)),
   label,
   grsL3,
 }));
