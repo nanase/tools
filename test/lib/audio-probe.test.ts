@@ -114,4 +114,31 @@ describe('playOrToast', () => {
     expect(toast).not.toHaveBeenCalled();
     expect(btn.setAttribute).toHaveBeenCalledWith('aria-pressed', 'false');
   });
+
+  it('鳴らす側は、開いた同じ操作の中で（最初の await より前に）resume を呼ぶ（iOS は操作の外の resume を受けない）', async () => {
+    const btn = { setAttribute: vi.fn() };
+    vi.stubGlobal('document', { querySelector: (q: string) => (q === '#playBtn' ? btn : null) });
+    const log: string[] = [];
+    let ctx: AudioContext | undefined;
+    const host = {
+      ctx: () => ctx,
+      open: () => {
+        log.push('open');
+        ctx = {
+          resume: () => {
+            log.push('resume');
+            return Promise.resolve();
+          },
+          suspend: () => Promise.resolve(),
+        } as never;
+        return ctx;
+      },
+      setPlaying: (on: boolean) => log.push(`playing=${on}`),
+    };
+    const done = playOrToast(true, host, meter);
+    /* await する前（同じ呼び出しの中）の記録 */
+    expect(log).toEqual(['open', 'playing=true', 'resume']);
+    await done;
+    expect(toast).not.toHaveBeenCalled();
+  });
 });
