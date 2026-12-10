@@ -471,12 +471,17 @@ const mCh = new Choice<Method>($('#p-m'), (v) => {
   S.method = v;
   render();
 });
+/** 画像として読めなかったファイルの知らせ */
+const mFile = $('#m-file');
+/** ファイルを選ぶたびに増やす。次のファイルを選んだ後に届いた前の失敗は知らせない */
+let picked = 0;
 const srcCh = new Choice<SrcName>($('#p-src'), (v) => {
   if (v === 'own') {
     srcCh.set(S.src);
     $<HTMLInputElement>('#fileIn').click();
     return;
   }
+  mFile.textContent = '';
   S.src = v;
   gen++;
   clearMemo();
@@ -490,28 +495,33 @@ S.method = mCh.value;
 
 /** 手持ちの画像を 384 × 256 に切り抜いて縮める（短い辺を合わせる） */
 function ownImage(f: File): void {
-  if (!f.type.startsWith('image/')) return;
-  loadImageElement(f).then(
-    (im) => {
-      const c = document.createElement('canvas');
-      c.width = W;
-      c.height = H;
-      const cg = c.getContext('2d');
-      if (!cg) return;
-      const s = Math.max(W / im.naturalWidth, H / im.naturalHeight),
-        w = im.naturalWidth * s,
-        h = im.naturalHeight * s;
-      cg.imageSmoothingQuality = 'high';
-      cg.drawImage(im, (W - w) / 2, (H - h) / 2, w, h);
-      OWN = fromRGBA(cg.getImageData(0, 0, W, H).data, W, H);
-      S.src = 'own';
-      srcCh.set('own');
-      gen++;
-      clearMemo();
-      changed();
-    },
-    () => {},
-  );
+  const id = ++picked;
+  mFile.textContent = '';
+  const fail = (): void => {
+    if (id === picked) mFile.textContent = `${f.name} を画像として読めませんでした`;
+  };
+  if (!f.type.startsWith('image/')) {
+    fail();
+    return;
+  }
+  loadImageElement(f).then((im) => {
+    const c = document.createElement('canvas');
+    c.width = W;
+    c.height = H;
+    const cg = c.getContext('2d');
+    if (!cg) return;
+    const s = Math.max(W / im.naturalWidth, H / im.naturalHeight),
+      w = im.naturalWidth * s,
+      h = im.naturalHeight * s;
+    cg.imageSmoothingQuality = 'high';
+    cg.drawImage(im, (W - w) / 2, (H - h) / 2, w, h);
+    OWN = fromRGBA(cg.getImageData(0, 0, W, H).data, W, H);
+    S.src = 'own';
+    srcCh.set('own');
+    gen++;
+    clearMemo();
+    changed();
+  }, fail);
 }
 bindFileInput(null, $<HTMLInputElement>('#fileIn'), [stage], ownImage, { strictDrag: false });
 
