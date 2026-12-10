@@ -569,10 +569,9 @@ function took(s: Snap): void {
 /* ---------- 指板 ---------- */
 const flash: Flash[] = [];
 async function pluck(si: number, fr: number, amp = 0.9): Promise<void> {
-  if (!(await audio.ready())) {
-    msg(NO_SOUND);
-    return;
-  }
+  const ok = await audio.ready();
+  msg(ok ? '' : NO_SOUND);
+  if (!ok) return;
   audio.post({ t: 'pluck', si, fret: fr, amp });
 }
 {
