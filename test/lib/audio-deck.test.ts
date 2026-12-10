@@ -124,6 +124,27 @@ describe('Deck', () => {
     expect(sources).toHaveLength(0);
     expect(d.dur).toBeCloseTo(100 / 8000, 12);
   });
+  it('鳴っている間に列が無くなると、前の音を止めて再生を終える', async () => {
+    const { d, sources, state } = deck();
+    d.select(0);
+    await d.play();
+    state.time += 0.5;
+    const seen: boolean[] = [];
+    d.onState = () => seen.push(d.playing);
+    d.set([], 48000);
+    expect(sources[0].stopped).toHaveLength(1);
+    expect(d.playing).toBe(false);
+    expect(d.pos()).toBe(0);
+    expect(seen.at(-1)).toBe(false);
+  });
+  it('鳴らし始めを待つ間に列が無くなったら、鳴らし始めない', async () => {
+    const { d, sources } = deck();
+    const wait = d.play();
+    d.set([], 48000);
+    await wait;
+    expect(d.playing).toBe(false);
+    expect(sources).toHaveLength(0);
+  });
   it('AudioContext が無い環境では鳴らさない', async () => {
     vi.stubGlobal('AudioContext', undefined);
     const d = new Deck();

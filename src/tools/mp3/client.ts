@@ -6,7 +6,7 @@
 import { Deck } from '@lib/audio/deck';
 import { onPick, pickAct } from '@lib/audio/gesture';
 import { bindAudioFile } from '@lib/audio-input/audio-file';
-import { drawOverview } from '@lib/gfx/wave-canvas';
+import { clearedSurface, drawOverview } from '@lib/gfx/wave-canvas';
 import { powerDbPlus } from '@lib/num/db';
 import { comma, minus } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
@@ -81,6 +81,7 @@ function setSource(): void {
   if (S.kind === 'file') {
     if (!S.file) {
       srcKey = '';
+      startNext = false;
       deck.set([], FS);
       show();
       return;
@@ -125,6 +126,8 @@ const pendings = new Map<number, { bytes: Uint8Array; stats: Stats }>();
 worker.onmessage = (e: MessageEvent<Out>) => {
   const m = e.data;
   if (m.kind === 'src') {
+    /* 準備を待つ間に、音の無い入力へ替えた */
+    if (!srcKey) return;
     orig = m.ch;
     so = m.so;
     show();
@@ -519,10 +522,12 @@ function loop(dt: number): void {
     drawFigs();
   }
   const cur = deck.cur;
-  if (cur && (overview || cur !== seen)) {
+  if (overview || cur !== seen) {
     overview = false;
     seen = cur;
-    drawOverview($<HTMLCanvasElement>('#ls-wc'), cur, deck.sel === 0 ? COL.ink3 : deck.sel === 1 ? COL.ch1 : COL.over);
+    const cv = $<HTMLCanvasElement>('#ls-wc');
+    if (cur) drawOverview(cv, cur, deck.sel === 0 ? COL.ink3 : deck.sel === 1 ? COL.ch1 : COL.over);
+    else clearedSurface(cv);
   }
   const d = deck.dur,
     t = deck.pos();

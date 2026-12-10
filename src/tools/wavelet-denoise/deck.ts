@@ -39,7 +39,7 @@ export class Deck {
     if (!this.playing || !a || !d) return this.off;
     return (((a.currentTime - this.t0) % d) + d) % d;
   }
-  /** 鳴らす音を入れ替える（鳴っていれば同じ位置から続ける） */
+  /** 鳴らす音を入れ替える（鳴っていれば同じ位置から続ける。空にしたら再生を終える） */
   set(bufs: Float32Array[], fs: number): void {
     const was = this.playing,
       p = this.pos();
@@ -48,7 +48,7 @@ export class Deck {
     this.fs = fs;
     this.off = Math.min(p, this.dur);
     if (this.sel >= bufs.length) this.sel = 0;
-    if (was) void this.play(this.off);
+    if (was && bufs.length) void this.play(this.off);
     else this.onState();
   }
   async play(from = this.off): Promise<void> {
@@ -59,6 +59,8 @@ export class Deck {
     } catch {
       /* 鳴らし始められない環境 */
     }
+    /* 待つ間に空になった */
+    if (!this.bufs.length) return;
     this.halt();
     const at = a.currentTime + LEAD;
     this.t0 = at - from;

@@ -175,6 +175,7 @@ bun run layout-shift --width 360 pcm # 幅を 1 つにする（既定は 360 と
 - 複数のテストで使う補助は `test/helpers/` に置く
   - `audio.ts`: 標本化周波数 `FS`、実効値 `rms`・`rmsSec`、`db`・`dbPower`、`cents`、`sine`
   - `fake-element.ts`: ページの入口（`client.ts`）を読み込むテストで画面の部品の代わりにする偽の要素 `fakeElement()`
+  - `fake-page.ts`: ページの入口を読み込むテストで、選択肢の操作と Worker の返事を試験から起こす代わり `fakeDom()`・`fakeChoice()`・`stubWorker()`
   - `matchers.ts`: 配列の近さを比べる `toBeCloseToArray(expected, tol)`。全テストで使える
 - 種付きの乱数は `src/lib/num/rng.ts` の算法を使う
 
