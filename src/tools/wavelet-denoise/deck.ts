@@ -47,7 +47,8 @@ export class Deck {
     this.bufs = bufs;
     this.fs = fs;
     this.off = Math.min(p, this.dur);
-    if (this.sel >= bufs.length) this.sel = 0;
+    /* 空の間は選んだ番号を残し、音が戻ったら同じ音を聴けるようにする */
+    if (bufs.length && this.sel >= bufs.length) this.sel = 0;
     if (was && bufs.length) void this.play(this.off);
     else this.onState();
   }

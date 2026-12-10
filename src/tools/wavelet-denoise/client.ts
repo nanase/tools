@@ -101,6 +101,7 @@ function post(): void {
     if (s) worker.postMessage({ kind: 'src', src: ++srcN, x: s.x, fs: s.fs, quiet: s.quiet } satisfies Job);
   }
   if (!s) {
+    $('#ab-busy').classList.add('off');
     show();
     return;
   }
@@ -170,6 +171,10 @@ function show(): void {
       html('#pr-tab', '');
       html('#pr-tab-cp', '');
       for (let i = 0; i < 4; i++) txt(`#ab-km${i}`, '');
+      txt('#m-snr', '—');
+      txt('#m-kept', '—');
+      setMiniX(dn ? '改善' : 'kbps', '—');
+      for (const k of ['b', 'a']) $(`#sc-s${k} .ax`).replaceChildren();
       drawWave();
     }
     return;
@@ -531,11 +536,11 @@ function loop(): void {
   const d = deck.dur,
     t = deck.pos(),
     f = d ? t / d : 0,
-    ph = `M${(f * W).toFixed(1)} 0V${H}`;
+    ph = d ? `M${(f * W).toFixed(1)} 0V${H}` : '';
   $('#ab-ph').style.left = `${(100 * f).toFixed(3)}%`;
   for (const k of ['b', 'a']) {
     const p = $(`#sc-ph${k}`);
-    if (p.getAttribute('d') !== ph) p.setAttribute('d', d ? ph : '');
+    if (p.getAttribute('d') !== ph) p.setAttribute('d', ph);
   }
   txt('#ab-tm', `${t.toFixed(2)} / ${d.toFixed(2)} s`);
   wv.setAttribute('aria-valuemax', d.toFixed(2));
