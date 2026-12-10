@@ -4,6 +4,7 @@
  * すべての音を部屋の残響（lib/audio/reverb.ts）に通す。予約の順と時刻は band.ts が決める
  */
 import { makeContext, WorkletHost } from '@lib/audio/context';
+import { wakeOnRelease } from '@lib/audio/gesture';
 import { Reverb, reverbSpec, roomOf } from '@lib/audio/reverb';
 import { lookahead } from '@lib/music/auto-pause';
 import { noteHz as mtof } from '@lib/music/note';
@@ -70,7 +71,6 @@ export class CpAudio {
   /** AudioContext とギターのワークレット */
   private readonly wk = new WorkletHost({
     url: gtrWorklet,
-    wake: true,
     make: () => {
       const ac = makeContext({ latencyHint: 'interactive' });
       ac?.addEventListener('statechange', () => {
@@ -78,12 +78,10 @@ export class CpAudio {
       });
       return ac;
     },
-    build: (ac) => {
-      this.init(ac);
-      setInterval(() => this.flush(), 25);
-      return true;
-    },
+    build: () => true,
   });
+  /** ギターのワークレットを読み込めなかったか。その間はギターだけを鳴らさない */
+  noGuitar = false;
   /** 音の経路を作った AudioContext（作る前は null） */
   ac: BaseAudioContext | null = null;
   private master: GainNode | null = null;
@@ -108,11 +106,30 @@ export class CpAudio {
   suspend(): void {
     void this.wk.ac?.suspend();
   }
-  /** AudioContext を作って動かす（押した操作の中で呼ぶ）。鳴らせなければ false */
-  ready(): Promise<boolean> {
-    return this.wk.ready();
+  /**
+   * AudioContext を作って動かす（押した操作の中で呼ぶ）。鳴らせなければ false。ギターのワークレットを読み込めなくても、
+   * ほかの音は鳴らせるので true を返し、noGuitar を立てる
+   */
+  async ready(): Promise<boolean> {
+    const loading = this.wk.load(),
+      ac = this.wk.ac;
+    if (!ac) return false;
+    /* iPhone の Safari は、押した操作の中で最初の await より前に resume しないと音を出さない */
+    void ac.resume().catch(() => undefined);
+    wakeOnRelease(ac);
+    this.noGuitar = !(await loading);
+    if (!this.ac) {
+      this.init(ac);
+      setInterval(() => this.flush(), 25);
+    }
+    try {
+      await ac.resume();
+    } catch {
+      /* 再生できない環境 */
+    }
+    return ac.state === 'running';
   }
-  /** 音の経路を作る: 音色 → 音量 → 部屋の残響 → リミッタ → 出力。ac には、先にギターのワークレットを読み込んでおく */
+  /** 音の経路を作る: 音色 → 音量 → 部屋の残響 → リミッタ → 出力。ギターを鳴らすには、ac に先にワークレットを読み込んでおく */
   init(ac: BaseAudioContext): void {
     const master = ac.createGain(),
       roomIn = ac.createGain(),
@@ -297,6 +314,7 @@ export class CpAudio {
     const ac = this.ac;
     if (!ac) return;
     if (x.v === 'gtr' || x.v === 'cgt') {
+      if (this.noGuitar) return;
       const ev: GtEv = {
         k: x.v === 'gtr' ? 'steel' : 'nylon',
         tones: x.tones ?? [x.m],

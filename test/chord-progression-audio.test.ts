@@ -1,4 +1,4 @@
-/** コード進行のページの音の準備: AudioContext や AudioWorklet の無い環境で、例外にせず false を返す */
+/** コード進行のページの音の準備: AudioContext や AudioWorklet の無い環境で例外にせず、ギターを読めなくてもほかの音を鳴らす */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CpAudio } from '../src/tools/chord-progression/audio';
 import { FakeAc, stubAudio } from './helpers/fake-audio';
@@ -23,8 +23,20 @@ function stub(addModule?: () => Promise<void>) {
   return made;
 }
 
+/** ギターの撥弦を予約して、ワークレットへ送る時刻を過ぎさせる。返すのは、ノードを作った回数を見る関数 */
+function pluck(a: CpAudio) {
+  const node = vi.fn(function (this: object) {
+    Object.assign(this, { port: { postMessage: () => undefined }, connect: () => undefined });
+  });
+  vi.stubGlobal('AudioWorkletNode', node);
+  a.note({ t: 0, m: 60, v: 'gtr', end: 1, vel: 1 }, 0, 1, a.bus() as GainNode);
+  vi.advanceTimersByTime(100);
+  return node;
+}
+
 beforeEach(() => {
   vi.useFakeTimers();
+  vi.stubGlobal('document', { hidden: false, addEventListener: () => undefined, removeEventListener: () => undefined });
 });
 afterEach(() => {
   vi.useRealTimers();
@@ -40,16 +52,20 @@ describe('CpAudio.ready', () => {
     await expect(a.ready()).resolves.toBe(true);
     expect(made).toHaveBeenCalledTimes(1);
     expect(addModule).toHaveBeenCalledTimes(1);
-    expect(a.bus()).not.toBeNull();
+    expect(a.noGuitar).toBe(false);
+    expect(pluck(a)).toHaveBeenCalledTimes(1);
   });
 
-  it('AudioWorklet の無い環境では、何度呼んでも false', async () => {
+  it('AudioWorklet の無い環境では、ギターだけを鳴らさずに true', async () => {
     stub();
     const a = new CpAudio();
-    await expect(a.ready()).resolves.toBe(false);
-    await expect(a.ready()).resolves.toBe(false);
-    expect(a.bus()).toBeNull();
-    expect(vi.getTimerCount()).toBe(0);
+    await expect(a.ready()).resolves.toBe(true);
+    await expect(a.ready()).resolves.toBe(true);
+    expect(a.noGuitar).toBe(true);
+    expect(a.bus()).not.toBeNull();
+    expect(pluck(a)).not.toHaveBeenCalled();
+    /* 撥弦を送るタイマーは 1 つだけ */
+    expect(vi.getTimerCount()).toBe(1);
   });
 
   it('AudioContext の無い環境では false', async () => {
@@ -58,12 +74,15 @@ describe('CpAudio.ready', () => {
     await expect(new CpAudio().ready()).resolves.toBe(false);
   });
 
-  it('ワークレットの読み込みに失敗したら false で、次に呼ぶと読み込み直す', async () => {
+  it('ワークレットの読み込みに失敗したらギターだけを鳴らさず、次に呼ぶと読み込み直す', async () => {
     const addModule = vi.fn(() => Promise.resolve()).mockRejectedValueOnce(new Error('offline'));
     stub(addModule);
     const a = new CpAudio();
-    await expect(a.ready()).resolves.toBe(false);
     await expect(a.ready()).resolves.toBe(true);
+    expect(a.noGuitar).toBe(true);
+    await expect(a.ready()).resolves.toBe(true);
+    expect(a.noGuitar).toBe(false);
     expect(addModule).toHaveBeenCalledTimes(2);
+    expect(pluck(a)).toHaveBeenCalledTimes(1);
   });
 });
