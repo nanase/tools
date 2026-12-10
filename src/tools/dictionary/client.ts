@@ -62,7 +62,7 @@ let ops: StageOps = [[], [], []];
 let pressCount = 0;
 
 /* スマートフォンの幅では 12 個から始める */
-const SIZE_NOW = { ...SIZE, v: matchMedia('(max-width:619.98px)').matches ? 12 : SIZE.v };
+const SIZE_NOW = { ...SIZE, v: matchMedia('(max-width:620px)').matches ? 12 : SIZE.v };
 const page: DsPage<Cell, Stage, string, By> = new DsPage({
   id: 'dc',
   defs: DEFS,
