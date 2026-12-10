@@ -106,7 +106,7 @@ export class ViolinAudio {
         else if (m.type === 'wave') this.onWave?.(m.y, m.fs);
         else if (m.type === 'piece') {
           /* playPiece でも立てる。前の曲の 'done' が後から届いても、ここで立て直す */
-          this.inPiece = true;
+          this.inPiece = !this.broken;
           this.starting = false;
           this.onPiece?.(m.v, m.dur, m.b0, m.b1);
         } else if (m.type === 'done') {

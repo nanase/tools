@@ -72,6 +72,17 @@ describe('ヴァイオリンの曲の演奏中の印', () => {
     expect(fakes.acs[0].suspend).toHaveBeenCalledTimes(1);
   });
 
+  it('壊れた Worker から曲を始めた知らせが届いても、止める', async () => {
+    const a = new ViolinAudio();
+    await a.ready();
+    const worker = fakes.workers[0];
+    worker.onerror?.();
+    a.playPiece({} as Piece, {} as PieceData, 'plain', 1, null);
+    worker.onmessage?.({ data: { type: 'piece', v: 'x', dur: 100, b0: 0, b1: 1 } });
+    vi.advanceTimersByTime(30000);
+    expect(fakes.acs[0].suspend).toHaveBeenCalledTimes(1);
+  });
+
   it('曲をやめたあとは、止める', async () => {
     const { a, ac } = await start();
     a.stopPiece();
@@ -81,7 +92,7 @@ describe('ヴァイオリンの曲の演奏中の印', () => {
 });
 
 describe('ヴァイオリンの計算の Worker', () => {
-  it('初期化できていないときに曲を頼まれたら、error を返す', async () => {
+  it('初期化に失敗したあとで曲を頼まれたら、同じ理由の error を返す', async () => {
     const scope: { onmessage?: (e: { data: SynthIn }) => void } = {},
       post = vi.fn();
     vi.stubGlobal('self', scope);
@@ -91,10 +102,11 @@ describe('ヴァイオリンの計算の Worker', () => {
     /* 胴が壊れていて、初期化が例外になる */
     scope.onmessage?.({ data: { type: 'init', fs: 48000 } as SynthIn });
     expect(post).toHaveBeenLastCalledWith(expect.objectContaining({ type: 'error' }));
+    const failed = post.mock.lastCall?.[0];
     post.mockClear();
     scope.onmessage?.({ data: { type: 'piece' } as SynthIn });
     expect(post).toHaveBeenCalledTimes(1);
-    expect(post).toHaveBeenLastCalledWith(expect.objectContaining({ type: 'error' }));
+    expect(post).toHaveBeenLastCalledWith(failed);
   });
 
   it('初期化の前のほかの知らせには、何も返さない', async () => {
