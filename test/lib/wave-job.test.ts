@@ -91,6 +91,43 @@ describe('WaveJobs', () => {
     expect(job).toHaveBeenCalledTimes(1);
   });
 
+  it('頼むまで待つ間に閉じたら頼まず、開いたときに頼む', () => {
+    const v = viewOf(),
+      w = workerOf(),
+      job = vi.fn((id: number): TestJob => ({ id, fs: 48000, tag: 'a' }));
+    v.box.open = true;
+    const jobs = new WaveJobs<TestJob>({ view: v.asView, spawn: () => w as unknown as Worker, job });
+    jobs.render();
+    vi.advanceTimersByTime(30);
+    v.box.open = false;
+    v.toggle();
+    vi.advanceTimersByTime(200);
+    expect(job).not.toHaveBeenCalled();
+    v.box.open = true;
+    v.toggle();
+    vi.advanceTimersByTime(60);
+    expect(w.posted.map((j) => j.id)).toEqual([1]);
+  });
+
+  it('開いている間に頼まないと決めた（null）ら、開き直したときにもう一度作る', () => {
+    const v = viewOf(),
+      w = workerOf();
+    let ask = false;
+    const job = vi.fn((id: number): TestJob | null => (ask ? { id, fs: 48000, tag: 'a' } : null));
+    v.box.open = true;
+    const jobs = new WaveJobs<TestJob>({ view: v.asView, spawn: () => w as unknown as Worker, job });
+    jobs.render();
+    vi.advanceTimersByTime(60);
+    expect(w.posted).toEqual([]);
+    ask = true;
+    v.box.open = false;
+    v.toggle();
+    v.box.open = true;
+    v.toggle();
+    vi.advanceTimersByTime(60);
+    expect(w.posted.map((j) => j.id)).toEqual([1]);
+  });
+
   it('最新の依頼への返事だけを描き、古い返事は捨てる', () => {
     const v = viewOf(),
       w = workerOf(),
