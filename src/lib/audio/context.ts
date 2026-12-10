@@ -104,6 +104,8 @@ export class WorkletHost {
 
   private fetchModule(ac: AudioContext): Promise<boolean> {
     if (this.loading) return this.loading;
+    /* 安全でない文脈（http）や古いブラウザには audioWorklet が無い。読み込みを始めないので、ac は替えられる */
+    if (!ac.audioWorklet) return Promise.resolve(false);
     /* addModule の失敗は覚えない（一時的な回線の失敗でも、次に頼まれたときに読み込み直す）。build の失敗は覚える */
     const p: Promise<boolean> = ac.audioWorklet.addModule(this.o.url).then(
       () => {
