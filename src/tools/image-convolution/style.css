@@ -10,6 +10,7 @@
 /* 画像・画像の外・描く */
 .ibar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-bottom:10px}
 .ibar .grp{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.ic-msg{margin-bottom:10px}.ic-msg:empty{min-height:0;margin:0}
 .lbl{font-size:12.5px;font-weight:700;color:var(--ink-2)}
 .ic-btn{min-height:28px;padding:0 10px;border:1px solid var(--line-2);border-radius:4px;background:var(--surface);color:var(--ink-2);font:500 12px/1 var(--mono);cursor:pointer}
 .ic-btn:not(:disabled):hover{border-color:var(--ink-3);color:var(--ink)}
