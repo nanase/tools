@@ -3,7 +3,7 @@
  * 枠の要素（#ls-pp・#ls-keys・#ls-wv・#ls-wc・#ls-ph・#ls-tm）と Deck をつなぐ。再生の中身は deck.ts の Deck。
  * 固定の id を使うので、1 ページに 1 本だけ置く
  */
-import { COL, drawOverview, readCols } from '@lib/gfx/wave-canvas';
+import { COL, clearedSurface, drawOverview, readCols } from '@lib/gfx/wave-canvas';
 import { $, $$, setText as txt } from '@lib/ui/dom';
 import { onThemeChange } from '@lib/ui/theme';
 import type { Deck } from './deck';
@@ -91,10 +91,12 @@ export class DeckPanel {
   paint(t = this.deck.pos()): void {
     const { deck, wv } = this,
       cur = deck.cur;
-    if (cur && (this.overview || cur !== this.seen)) {
+    if (this.overview || cur !== this.seen) {
       this.overview = false;
       this.seen = cur;
-      drawOverview($<HTMLCanvasElement>('#ls-wc'), cur, COL.ink3);
+      const cv = $<HTMLCanvasElement>('#ls-wc');
+      if (cur) drawOverview(cv, cur, COL.ink3);
+      else clearedSurface(cv);
     }
     const d = deck.dur;
     $('#ls-ph').style.left = `${(d ? (100 * t) / d : 0).toFixed(3)}%`;

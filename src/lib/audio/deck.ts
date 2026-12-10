@@ -48,7 +48,9 @@ export class Deck {
   get cur(): Float32Array | null {
     return first(this.tracks[this.sel]);
   }
+  /** 鳴らす音を入れ替える。空にしたら、前の音を止めて再生を終える */
   set(tracks: Track[], fs: number): void {
+    if (!tracks.length) this.pause();
     const p = this.pos();
     this.tracks = tracks;
     this.fs = fs;
@@ -104,6 +106,8 @@ export class Deck {
     } catch {
       /* 鳴らし始められない環境 */
     }
+    /* 待つ間に空になった */
+    if (!this.tracks.length) return;
     this.t0 = a.currentTime - this.off;
     this.playing = true;
     this.voice();

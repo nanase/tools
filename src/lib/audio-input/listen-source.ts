@@ -52,7 +52,7 @@ export class ListenSource {
     const { deck, run } = o;
     new Choice<SrcKind>($('#ls-src'), (v) => {
       s.kind = v;
-      if (v !== 'mic' && this.rec.on) this.rec.stop();
+      if (v !== 'mic') this.rec.stop();
       this.syncTab();
       run();
     });

@@ -193,6 +193,7 @@ const calc = new CalcLoop<Job, Out>({
   }),
   empty: () => {
     res = null;
+    startNext = false;
     deck.set([], TEST_FS);
     show();
   },
