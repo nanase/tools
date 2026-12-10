@@ -663,12 +663,17 @@ const P = new ParamGroup<ParamKey>(PARAMS, (v) => {
   recompute(true);
 });
 V = P.values();
+/** 画像として読めなかったファイルの知らせ */
+const mFile = $('#m-file');
+/** ファイルを選ぶたびに増やす。次のファイルを選んだ後に届いた前の失敗は知らせない */
+let picked = 0;
 const srcCh = new Choice<SrcName>($('#p-src'), (v) => {
   if (v === 'own') {
     srcCh.set(S.src);
     $<HTMLInputElement>('#fileIn').click();
     return;
   }
+  mFile.textContent = '';
   S.src = v;
   $('#g-brush').hidden = v !== 'draw';
   useSrc();
@@ -701,18 +706,23 @@ S.edge = edgeCh.value;
 S.kn = knCh.value || 'gauss';
 
 function ownImage(f: File): void {
-  if (!f.type.startsWith('image/')) return;
-  loadImageElement(f).then(
-    (im) => {
-      SRCIMG.own = cover(im);
-      S.src = 'own';
-      srcCh.set('own');
-      $('#g-brush').hidden = true;
-      useSrc();
-      recompute();
-    },
-    () => {},
-  );
+  const id = ++picked;
+  mFile.textContent = '';
+  const fail = (): void => {
+    if (id === picked) mFile.textContent = `${f.name} を画像として読めませんでした`;
+  };
+  if (!f.type.startsWith('image/')) {
+    fail();
+    return;
+  }
+  loadImageElement(f).then((im) => {
+    SRCIMG.own = cover(im);
+    S.src = 'own';
+    srcCh.set('own');
+    $('#g-brush').hidden = true;
+    useSrc();
+    recompute();
+  }, fail);
 }
 bindFileInput(null, $<HTMLInputElement>('#fileIn'), [stage], ownImage, { strictDrag: false });
 $('#b-clear').addEventListener('click', () => {
