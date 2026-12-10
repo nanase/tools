@@ -6,6 +6,7 @@ import {
   bendRatio,
   coefAt,
   type Guitar,
+  type Modes,
   modesOf,
   pluckOf,
   shapeOf,
@@ -219,6 +220,43 @@ describe('弦と胴のモード', () => {
       };
     expect(at(2400)).toBeLessThan(1.5);
     expect(at(250)).toBeGreaterThan(4);
+  });
+  describe('駒での結合の式を解き切る', () => {
+    /** モード（偏波 pol の i 番目）を結合の式 ω − ω₀ − i (T/L) Y(ω) に入れた残りの大きさ ÷ ω₀ */
+    const residual = (g: Guitar, si: number, m: Modes, i: number, pol: 0 | 1) => {
+      const w = C.cx(m.w[pol * m.N + i], m.s[pol * m.N + i]),
+        y = admittance(g.body, w, pol),
+        k = g.str[si].T / m.L,
+        r = C.sub(C.sub(w, C.cx(m.w0[i], m.s0[i])), C.cx(-k * y.im, k * y.re));
+      return Math.hypot(r.re, r.im) / m.w0[i];
+    };
+    it('Newton 法の反復が 8 回を超える場面でも、胴の損失は 0 にならず、第 1 部分音は式を満たす', () => {
+      /* 乱数で作った設定から見つけた例。13 回で収束する */
+      const body = makeBody({ type: 'classical', wood: 'cedar', h: 1.5723e-3, V: 26.508e-3, dh: 52.784e-3 }),
+        p = stringPhys({ m: 'nylonw', d: 0.40135e-3, T: 205.28 }),
+        g: Guitar = { L: 0.52112, frets: 20, str: [p], body },
+        m = modesOf(g, 0, 5, FS);
+      expect(m.s[0]).toBeGreaterThan(m.s0[0] * 1.5);
+      expect(residual(g, 0, m, 0, 0)).toBeLessThan(1e-8);
+    });
+    it('画面で選べる組み合わせ（スチール弦・クラシックの胴・シダー・標準の調弦）の 5 弦 13 フレットの第 2 部分音も式を満たす', () => {
+      const set = setOf('steel'),
+        notes = tuningOf('std').notes,
+        t = BODY_TYPES.find((b) => b.v === 'classical');
+      if (!t) throw new Error('classical');
+      const g: Guitar = {
+        L: set.L,
+        frets: set.frets,
+        str: set.strings.map((s, i) => {
+          const p = stringPhys(s);
+          return { ...p, T: tensionFor(p, set.L, noteHz(notes[i])) };
+        }),
+        body: makeBody({ type: 'classical', wood: 'cedar', h: t.h, V: t.V, dh: t.dh }),
+      };
+      g.str = g.str.map((p, i) => ({ ...p, T: tuneCoupled(g, i, noteHz(notes[i])) }));
+      const m = modesOf(g, 4, 13, FS);
+      expect(residual(g, 4, m, 1, 0)).toBeLessThan(1e-8);
+    });
   });
   it('指の腹（広く柔らかい）は爪より高い倍音が弱い', () => {
     const g = guitar('steel'),
