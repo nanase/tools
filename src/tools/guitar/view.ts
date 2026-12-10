@@ -47,6 +47,13 @@ export interface ViewCtx {
   sl: Choice<string>;
 }
 
+/** 非調和性係数の欄の指数表記。丸めで仮数が 10 に上がったら、代入した式の mexp と同じく指数へ繰り上げる。v は正の値 */
+export const sci = (v: number): string => {
+  let e = Math.floor(Math.log10(v));
+  if (Number((v / 10 ** e).toFixed(2)) >= 10) e++;
+  return `${(v / 10 ** e).toFixed(2)}<span class="u">× 10<sup>${minus(String(e))}</sup></span>`;
+};
+
 export function createView(c: ViewCtx) {
   const {
     S,
@@ -116,10 +123,6 @@ export function createView(c: ViewCtx) {
   sel.root.addEventListener('click', () => queueMicrotask(table));
 
   /* ---------- 計算結果 ---------- */
-  const sci = (v: number) => {
-    const e = Math.floor(Math.log10(Math.abs(v)));
-    return `${(v / 10 ** e).toFixed(2)}<span class="u">× 10<sup>${minus(String(e))}</sup></span>`;
-  };
   function results(): void {
     const { si, fret } = S.last,
       m = modes(si, fret),
