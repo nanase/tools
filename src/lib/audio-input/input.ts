@@ -128,6 +128,8 @@ export function initInput(): InputUi {
     if (!f) return;
     a.fileMsg = '';
     txt('#m-file', '読み込み中…');
+    /* er は sync でしか付け替えないので、ここで外す */
+    $('#m-file').classList.remove('er');
     void a.open(f);
   };
   $('#fileBtn').addEventListener('click', () => fin.click());
