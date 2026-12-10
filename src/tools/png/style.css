@@ -20,8 +20,6 @@
 /* 入力: ファイルの行はファイルのときだけ、対象の行は PNG ファイルのときだけ */
 :where(#in-tab:not([data-src="file"])) #p-file,:where(#in-tab:not([data-src="smp"])) #p-smp,:where(#in-tab:not([data-png])) #p-tg{display:none}
 .a-in.drop,.a-img.drop{border-color:var(--focus);box-shadow:inset 0 0 0 1px var(--focus)}
-.m-sub{letter-spacing:0}
-.m-main .m-sub{margin-top:2px}
 .ok{color:var(--ink)}
 .ng{color:var(--warn)}
 

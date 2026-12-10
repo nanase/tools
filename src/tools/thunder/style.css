@@ -7,7 +7,6 @@
   .tgrid{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
 }
 .a-out{container-type:inline-size}
-.m-sub{display:block;font:500 12px/1.4 var(--sans);color:var(--ink-3)}
 
 /* 反射の色（届く量の図） */
 .tgrid{--th-echo:#7b61c9}
