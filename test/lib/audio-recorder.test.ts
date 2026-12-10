@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { bindRecorder, type Recorder } from '../../src/lib/audio-input/recorder';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { bindRecorder, Recorder } from '../../src/lib/audio-input/recorder';
 
 type Handler = () => void;
 
@@ -8,6 +8,7 @@ function fakeRec(max = 10) {
   const calls: string[] = [];
   const rec = {
     on: false,
+    preparing: false,
     msg: '',
     sec: 0,
     max,
@@ -78,5 +79,116 @@ describe('録音のボタンと知らせの文', () => {
     rec.on = true;
     click();
     expect(calls).toEqual(['before', 'start', 'stop']);
+  });
+});
+
+/** 許可の返事を手で返せるマイクと、本物の Recorder をボタンへつないだもの */
+function micSetup() {
+  const asks: { allow: () => void; deny: () => void; stopped: number }[] = [];
+  const nodes: unknown[] = [];
+  vi.stubGlobal('navigator', {
+    mediaDevices: {
+      getUserMedia: () =>
+        new Promise((resolve, reject) => {
+          const ask = {
+            stopped: 0,
+            allow: () => resolve({ getTracks: () => [{ stop: () => ask.stopped++ }] }),
+            deny: () => reject(Object.assign(new Error(), { name: 'NotAllowedError' })),
+          };
+          asks.push(ask);
+        }),
+    },
+  });
+  vi.stubGlobal(
+    'AudioWorkletNode',
+    class {
+      port = { close() {} };
+      disconnect() {}
+      constructor() {
+        nodes.push(this);
+      }
+    },
+  );
+  const ac = {
+    sampleRate: 48000,
+    resume: async () => {},
+    audioWorklet: { addModule: async () => {} },
+    createMediaStreamSource: () => ({ connect() {} }),
+  };
+  const rec = new Recorder(() => ac as unknown as AudioContext, 10);
+  let click: Handler = () => {};
+  const msg = { textContent: '' };
+  bindRecorder(rec, {
+    button: {
+      setAttribute() {},
+      addEventListener: (_: string, f: Handler) => {
+        click = f;
+      },
+    } as unknown as Element,
+    msg: msg as unknown as Element,
+    have: () => null,
+    before: () => {},
+  });
+  return { rec, msg, asks, nodes, click: () => click() };
+}
+/** 待っている非同期の処理を進める */
+const settle = () => new Promise((r) => setTimeout(r, 0));
+
+describe('マイクの準備中の操作', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('許可されると録り始める', async () => {
+    const { rec, asks, nodes, click } = micSetup();
+    click();
+    await settle();
+    asks[0].allow();
+    await settle();
+    expect(rec.on).toBe(true);
+    expect(nodes).toHaveLength(1);
+  });
+  it('押し直すと録り始めず、後から許可されたマイクは手放す', async () => {
+    const { rec, msg, asks, nodes, click } = micSetup();
+    click();
+    await settle();
+    click();
+    await settle();
+    expect(asks).toHaveLength(1);
+    expect(msg.textContent).toBe('まだ録音がありません');
+    asks[0].allow();
+    await settle();
+    expect(rec.on).toBe(false);
+    expect(nodes).toHaveLength(0);
+    expect(asks[0].stopped).toBe(1);
+  });
+  it('やめてからもう一度押すと、後の 1 本だけを録る', async () => {
+    const { rec, asks, nodes, click } = micSetup();
+    click();
+    await settle();
+    click();
+    click();
+    await settle();
+    for (const a of asks) a.allow();
+    await settle();
+    expect(rec.on).toBe(true);
+    expect(nodes).toHaveLength(1);
+    expect(asks.map((a) => a.stopped)).toEqual([1, 0]);
+  });
+  it('やめた後に許可を拒まれても、知らせを出さない', async () => {
+    const { msg, asks, click } = micSetup();
+    click();
+    await settle();
+    click();
+    asks[0].deny();
+    await settle();
+    expect(msg.textContent).toBe('まだ録音がありません');
+  });
+  it('許可を待つ前にやめたら、マイクを求めない', async () => {
+    const { asks, click } = micSetup();
+    click();
+    click();
+    await settle();
+    expect(asks).toHaveLength(0);
   });
 });

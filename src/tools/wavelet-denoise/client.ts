@@ -162,6 +162,7 @@ function show(): void {
   txt('#hd-pr', dn ? '雑音除去' : '圧縮');
   if (!s || !r || r.kind !== S.mode) {
     if (!s) {
+      startNext = false;
       tracks = [];
       deck.set([], TEST_FS);
       for (const k of ['b', 'a']) paintGrid($(`#sc-c${k}`), lut, new Float32Array(0), R, 0, LO);
@@ -435,7 +436,7 @@ const tab = $('#ab-tab');
 function setSrc(v: SrcKind): void {
   S.src = v;
   tab.dataset.src = v;
-  if (v !== 'mic' && rec.on) rec.stop();
+  if (v !== 'mic') rec.stop();
   run();
 }
 new Choice<SrcKind>($('#ab-src'), setSrc);

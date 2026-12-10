@@ -18,6 +18,8 @@ export class Recorder {
   private st: MediaStream | null = null;
   private node: AudioWorkletNode | null = null;
   private loaded = new WeakSet<AudioContext>();
+  /** マイクの準備の回ごとの印。準備していないときと、やめたときは null */
+  private pending: object | null = null;
   onChange: () => void = () => {};
   /** 録り終えたとき（max 秒に達したときも） */
   onDone: (x: Float32Array, fs: number) => void = () => {};
@@ -27,6 +29,11 @@ export class Recorder {
     readonly max: number,
   ) {}
 
+  /** マイクを準備している（start を呼んでから、録り始めるまで） */
+  get preparing(): boolean {
+    return this.pending !== null;
+  }
+
   async start(): Promise<void> {
     const ac = this.ac();
     if (!ac || !navigator.mediaDevices?.getUserMedia || !ac.audioWorklet) {
@@ -35,24 +42,37 @@ export class Recorder {
       return;
     }
     this.msg = 'マイクを準備中…';
+    const turn = {};
+    this.pending = turn;
     this.onChange();
+    let st: MediaStream;
     try {
       await ac.resume();
       if (!this.loaded.has(ac)) {
         await ac.audioWorklet.addModule(workletUrl);
         this.loaded.add(ac);
       }
-      this.st = await navigator.mediaDevices.getUserMedia({
+      if (this.pending !== turn) return;
+      st = await navigator.mediaDevices.getUserMedia({
         audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
       });
     } catch (e) {
+      if (this.pending !== turn) return;
+      this.pending = null;
       this.msg = micErrorMessage(e);
       this.onChange();
       return;
     }
+    /* 許可を待つ間にやめていたら、マイクを手放す */
+    if (this.pending !== turn) {
+      for (const t of st.getTracks()) t.stop();
+      return;
+    }
+    this.pending = null;
+    this.st = st;
     const fs = ac.sampleRate,
       lim = Math.round(fs * this.max),
-      src = ac.createMediaStreamSource(this.st),
+      src = ac.createMediaStreamSource(st),
       node = new AudioWorkletNode(ac, 'mic-rec', { numberOfOutputs: 0 });
     this.chunks = [];
     this.n = 0;
@@ -72,7 +92,14 @@ export class Recorder {
     this.onChange();
   }
 
+  /** 録音を終える。準備中なら、録り始めずにやめる */
   stop(): void {
+    if (this.pending) {
+      this.pending = null;
+      this.msg = '';
+      this.onChange();
+      return;
+    }
     if (!this.on) return;
     this.on = false;
     const ac = this.ac();
@@ -112,7 +139,7 @@ export interface RecorderUi {
 
 /**
  * Recorder の onChange にボタンの状態と知らせの文（録音中・録った長さ・まだ無いとき・失敗）を出させ、ボタンを押したときの
- * 録り始めと止めを受け持つ。onDone は呼び出し側で入れ、録った音をしまってから rec.onChange() を呼ぶ
+ * 録り始めと止め（準備中はやめる）を受け持つ。onDone は呼び出し側で入れ、録った音をしまってから rec.onChange() を呼ぶ
  */
 export function bindRecorder(rec: Recorder, ui: RecorderUi): void {
   rec.onChange = () => {
@@ -128,7 +155,7 @@ export function bindRecorder(rec: Recorder, ui: RecorderUi): void {
     setText(ui.msg, s);
   };
   ui.button.addEventListener('click', () => {
-    if (rec.on) rec.stop();
+    if (rec.on || rec.preparing) rec.stop();
     else {
       ui.before();
       void rec.start();
