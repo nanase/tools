@@ -36,6 +36,12 @@ describe('fileBar', () => {
 
 describe('PieceCache', () => {
   const pc = (v: string) => ({ v, name: v, by: '' });
+  /** 終わらせる時を選べる読み込み。done の i 番目（0 から）を呼ぶと、その番の読み込みが渡した値で終わる */
+  const slow = () => {
+    const done: ((x: string) => void)[] = [];
+    const c = new PieceCache(() => new Promise<string>((r) => done.push(r)));
+    return { c, done };
+  };
   it('読み込んだデータは曲の id ごとに覚え、2 度は読み込まない', async () => {
     const load = vi.fn(async (p: { v: string }) => ({ of: p.v }));
     const c = new PieceCache(load);
@@ -65,5 +71,36 @@ describe('PieceCache', () => {
     expect(c.peek(pc('file'))).toBeUndefined();
     expect(c.peek(pc('a'))).toBe(1);
     expect(await c.get(pc('file'))).toBe(3);
+  });
+  it('読み込みの途中で dropFile したら、古い結果は覚えない（呼んだ側には返す）', async () => {
+    const { c, done } = slow();
+    const old = c.get(pc('file'));
+    c.dropFile();
+    done[0]('old');
+    expect(await old).toBe('old');
+    expect(c.peek(pc('file'))).toBeUndefined();
+    const next = c.get(pc('file'));
+    done[1]('new');
+    expect(await next).toBe('new');
+    expect(c.peek(pc('file'))).toBe('new');
+  });
+  it('古い読み込みが新しい読み込みより後に終わっても、新しいデータを残す', async () => {
+    const { c, done } = slow();
+    const old = c.get(pc('file'));
+    c.dropFile();
+    const next = c.get(pc('file'));
+    done[1]('new');
+    await next;
+    done[0]('old');
+    await old;
+    expect(c.peek(pc('file'))).toBe('new');
+  });
+  it('ほかの曲の読み込みは、途中で dropFile しても覚える', async () => {
+    const { c, done } = slow();
+    const a = c.get(pc('a'));
+    c.dropFile();
+    done[0]('a');
+    await a;
+    expect(c.peek(pc('a'))).toBe('a');
   });
 });
