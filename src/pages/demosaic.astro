@@ -36,6 +36,7 @@ const OFFON = [
           <Seg id="p-med" labelledby="l-med" choices={OFFON} value="off" />
         </div>
       </div>
+      <div class="msg er dm-msg" id="m-file" aria-live="polite"></div>
       <div class="dm-mrow"><span class="dm-lbl" id="l-m">手法</span>
         <div class="chips" id="p-m" role="group" aria-labelledby="l-m">
           {METHOD_L.map(([v, l, t]) => <button type="button" class="chip" data-v={v} aria-pressed={v === 'ahd' ? 'true' : 'false'} title={t}>{l}</button>)}
