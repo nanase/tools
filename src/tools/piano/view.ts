@@ -48,6 +48,13 @@ export interface ViewCtx {
   tun: Choice<'stretch' | 'equal'>;
 }
 
+/** 非調和性係数の欄の指数表記。丸めで仮数が 10 に上がったら、代入した式の mexp と同じく指数へ繰り上げる。v は正の値 */
+export const sci = (v: number): string => {
+  let e = Math.floor(Math.log10(v));
+  if (Number((v / 10 ** e).toFixed(2)) >= 10) e++;
+  return `${(v / 10 ** e).toFixed(2)}<span class="u">× 10<sup>${minus(String(e))}</sup></span>`;
+};
+
 export function createView(c: ViewCtx) {
   const { S, V, audio, M, nowS, qv, strikeOf, press, lift, rollNow, kv, sym, nv, ex, sl, sg, a4, tun } = c;
 
@@ -200,10 +207,7 @@ export function createView(c: ViewCtx) {
     html('#o-t', ro(s.T, 'N', 4));
     txt('#o-ts', `1 本あたり、線密度 ${(s.mu * 1000).toFixed(2)} g/m`);
     html('#o-z0', `${Math.sqrt(s.T * s.mu).toFixed(2)}<span class="u">N·s/m</span>`);
-    html(
-      '#o-b',
-      `${(B / 10 ** Math.floor(Math.log10(B))).toFixed(2)}<span class="u">× 10<sup>${minus(String(Math.floor(Math.log10(B))))}</sup></span>`,
-    );
+    html('#o-b', sci(B));
     txt('#o-bs', `10 倍音が ${signedCents(1200 * Math.log2(Math.sqrt((1 + 100 * B) / (1 + B))), 1)} セント高い`);
     html('#o-mh', `${(hm.m * 1000).toFixed(1)}<span class="u">g</span>`);
     txt('#o-mhs', `速さ ${hm.v.toFixed(2)} m/s、p = ${hm.p.toFixed(2)}`);
