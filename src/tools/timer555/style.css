@@ -6,7 +6,7 @@
 }
 .subst math:nth-child(2){margin-bottom:12px}
 /* 計算結果の下の「波形から」 */
-.t5-ms{font:500 12px/1.5 var(--mono);color:var(--ch2);letter-spacing:0}
+.t5-ms{color:var(--ch2)}
 
 /* 回路図の色: --t5-v0 は 0 V、--t5-v1 は VCC（灰 → 黄緑）。--t5-pt は電流の粒、--t5-led は点いた LED */
 :root{--t5-v0:#a3abb1;--t5-v1:#5d9e00;--t5-pt:#ffcc00;--t5-ptk:#5a4300;--t5-led:#f0452a}

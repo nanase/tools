@@ -75,7 +75,6 @@
 .xo-bandlg{margin-top:4px}
 
 /* 計算結果 */
-.xo-ms{font:500 12px/1.5 var(--mono);color:var(--ink-3);letter-spacing:0}
 .m dd.xo-ng>span:first-child{color:var(--warn)}
 .m dd.xo-cau>span:first-child{color:var(--xo-cau)}
 .m dd.xo-off>span:first-child{color:var(--ink-3)}

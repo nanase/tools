@@ -7,7 +7,6 @@
   .tgrid{grid-template-columns:minmax(0,7fr) minmax(0,5fr);grid-template-areas:"c1 c2" "out out" "thy thy"}
   .a-out{grid-area:out}
 }
-.m-sub,.m-main .m-sub{margin-top:0}
 .a-out .m-sub.hh{display:block}
 /* 主な結果の下の案内（ピントを送る向きと量）は省かずに折り返す。高さは data-ph の最も長い文で取っておく（.hh） */
 .a-out .m-sub.hh{white-space:normal}

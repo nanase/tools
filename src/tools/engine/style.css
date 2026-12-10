@@ -97,9 +97,6 @@ kbd{font:500 11px var(--mono);padding:0 4px;border:1px solid var(--line-2);borde
 .wv-sw{margin:4px 0 12px}
 .a-wave .t1{fill:none;stroke:var(--ch1);stroke-width:1.4;stroke-linejoin:round}
 
-/* 計算結果の値の下の補足（回転数のギア、最高圧力の角度） */
-.m-main .m-sub{letter-spacing:0}
-
 /* 計算結果の補足（共通の .thy-body>p の幅の上限を打ち消す） */
 .a-out .thy-body>p.res-aux{max-width:none;margin:0 0 10px}
 .cut-tag{color:var(--warn)}
