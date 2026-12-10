@@ -33,7 +33,7 @@ export const okPlace = (v: unknown): v is Place => {
   );
 };
 
-/** 標高まで数であることを確かめる（保存した値を日食のページの計算へ渡すとき） */
+/** 標高まで数であることを確かめる（保存した値を月と日食のページの計算へ渡すとき） */
 export const okPlaceWithHeight = (v: unknown): v is Place => okPlace(v) && Number.isFinite((v as Place).h);
 
 /** 緯度・経度・標高の入力欄の値から観測地を作る。既定値（東京）に戻したときは東京にする */
