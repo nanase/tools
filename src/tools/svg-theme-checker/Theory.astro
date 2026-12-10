@@ -1,11 +1,14 @@
 ---
+import Cite from '@components/Cite.astro';
+import Ref from '@components/Ref.astro';
+import Refs from '@components/Refs.astro';
 // 動作原理
 ---
 <h3>プレビュー</h3>
 <p>プレビューは SVG を <code>&lt;img&gt;</code> で埋め込んだときと同じ扱いで描きます。README などに置いた画像と同じく、スクリプトは動かず、外部のファイルも読み込まれません。</p>
 
 <h3>ライトとダーク</h3>
-<p>ライトとダークの違いは SVG の中の <code>@media (prefers-color-scheme: …)</code> だけです。それぞれの側で、条件を次のように置き換えます。</p>
+<p>ライトとダークの違いは SVG の中の <code>@media (prefers-color-scheme: …)</code> だけです。それぞれの側で、条件を次のように置き換えます<Cite n={1} />。</p>
 <div class="tt-w"><table class="tt">
   <thead><tr><th scope="col"></th><th scope="col">ライト側</th><th scope="col">ダーク側</th></tr></thead>
   <tbody>
@@ -25,7 +28,7 @@
   <li><b>参照</b>: ファイル内の <code>#</code> 以外を指すもの</li>
 </ul>
 
-<h3>参考</h3>
-<ul class="refs">
-  <li><span class="rf-for">技術参考記事（Zenn）</span><span class="rf-src"><a href="https://zenn.dev/nanase_t/articles/7c14092b24424c" target="_blank" rel="noopener">SVG テーマの技術参考記事</a></span></li>
-</ul>
+<h3>出典</h3>
+<Refs>
+  <Ref for="テーマを置き換えて再現する方法">Zenn「<a href="https://zenn.dev/nanase_t/articles/7c14092b24424c" target="_blank" rel="noopener">SVG テーマの技術参考記事</a>」</Ref>
+</Refs>
