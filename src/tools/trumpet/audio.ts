@@ -40,6 +40,7 @@ export class TrumpetAudio {
 
   /** AudioContext を止める（次に鳴らすときに動かし直す） */
   suspend(): void {
+    this.idle.stop();
     void this.ac?.suspend();
   }
 
@@ -66,8 +67,10 @@ export class TrumpetAudio {
       }
     };
     this.node = node;
+    /* ready() を通さずに動き直ることもある（指を離したときの resume など）ので、そのときも数え直す */
     ac.addEventListener('statechange', () => {
-      if (ac.state !== 'running') this.onLost?.();
+      if (ac.state === 'running') this.idle.keep();
+      else this.onLost?.();
     });
     this.post({ type: 'init', pts: this.pts, opts: this.opts });
     if (this.room) this.post({ type: 'room', r: this.room });

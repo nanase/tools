@@ -1,6 +1,7 @@
 /**
  * 鳴らさない間は AudioContext を止めて CPU を休ませる。
- * keep() を呼ぶたびに数え直し、ms 経っても busy() が偽なら止める。busy() が真の間は止めずに数え直す
+ * keep() を呼ぶたびに数え直し、ms 経っても busy() が偽なら止める。busy() が真の間は止めずに数え直す。
+ * stop() で数えるのをやめる（持ち主が AudioContext を止めたとき）。次の keep() でまた数える
  */
 
 /** 最後に鳴らしてから止めるまでの時間 [ms] */
@@ -27,5 +28,10 @@ export class IdleSuspend {
       if (this.o.busy()) this.keep();
       else void this.o.ac()?.suspend();
     }, this.o.ms ?? IDLE_MS);
+  }
+
+  /** 数えるのをやめる（busy() が真の間の数え直しもやめる） */
+  stop(): void {
+    clearTimeout(this.timer);
   }
 }

@@ -36,6 +36,7 @@ export class GuitarAudio {
 
   /** AudioContext を止める（次に鳴らすときに動かし直す） */
   suspend(): void {
+    this.idle.stop();
     void this.ac?.suspend();
   }
 
@@ -62,8 +63,10 @@ export class GuitarAudio {
     node.connect(master).connect(ac.destination);
     this.node = node;
     this.master = master;
+    /* ready() を通さずに動き直ることもある（指を離したときの resume など）ので、そのときも数え直す */
     ac.addEventListener('statechange', () => {
-      if (ac.state !== 'running') this.onLost?.();
+      if (ac.state === 'running') this.idle.keep();
+      else this.onLost?.();
     });
     if (this.body) this.post({ type: 'body', d: this.body });
     if (this.room) this.post({ type: 'room', r: this.room });
