@@ -196,14 +196,6 @@ function applyBody(b: 'classical' | 'dread'): void {
     P1.set(k, V[k], { silent: true });
   }
 }
-/** 既定値（行末の ↺ で戻す値）を弦のセットと胴の形に合わせる。弦長はセットの標準、表板の厚さ・容積・穴は胴の形の値 */
-function bodyDefaults(): void {
-  const t = bodyTypeOf(S.body);
-  P1.update('L', { v: setOf(S.set).L * 1000 });
-  P1.update('h', { v: t.h * 1000 });
-  P1.update('V', { v: t.V * 1000 });
-  P1.update('dh', { v: t.dh * 1000 });
-}
 function changeBody(b: 'classical' | 'dread'): void {
   applyBody(b);
   rebuild();
@@ -234,7 +226,18 @@ function syncStrRows(): void {
   );
 }
 
-const P1 = new ParamGroup<string>([POS, SLANT, AMP, ANGLE, SCALE, THICK, VOLUME, HOLE, DIST], (v, k) => {
+/*
+ * 弦長・表板の厚さ・容積・穴の定義。既定値は、弦長が弦のセットの標準、ほかが胴の形の値。
+ * 保存の無い欄はこの値で開くので、保存から戻した弦のセットと胴の形に合わせて渡す
+ */
+const body0 = bodyTypeOf(S.body);
+const bodyDefs = [
+  { ...SCALE, v: setOf(S.set).L * 1000 },
+  { ...THICK, v: body0.h * 1000 },
+  { ...VOLUME, v: body0.V * 1000 },
+  { ...HOLE, v: body0.dh * 1000 },
+];
+const P1 = new ParamGroup<string>([POS, SLANT, AMP, ANGLE, ...bodyDefs, DIST], (v, k) => {
   V.pos = v.pos;
   V.slant = v.slant;
   V.amp = v.amp;
@@ -368,7 +371,6 @@ const { player, pluck, lift, showLine, transport, playing } = createPlay({
 });
 
 /* ---------- 起動 ---------- */
-bodyDefaults();
 retune();
 rebuild();
 void showLine();
