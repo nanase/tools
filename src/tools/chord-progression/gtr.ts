@@ -12,6 +12,9 @@ import workletUrl from '@lib/acoustics/guitar/worklet.ts?worker&url';
 import { reverbSpec, roomOf } from '@lib/audio/reverb';
 import { noteHz } from '@lib/music/note';
 
+/** ギターのワークレットの URL。GtrVoices を作る前に読み込む */
+export const gtrWorklet: string = workletUrl;
+
 export type GtKind = 'steel' | 'nylon';
 const OPEN = tuningOf('std').notes;
 /** 押さえるフレットの上限（和音の割り当て） */
@@ -83,11 +86,10 @@ function fretting(tones: readonly number[]): ([number, number] | null)[] {
   return best.pick.length ? best.pick : tones.map(() => null);
 }
 
-/** ギターの音（AudioWorklet）。AudioContext ごとに作る */
+/** ギターの音（AudioWorklet）。AudioContext ごとに作る。ワークレットは呼ぶ側が先に読み込んでおく */
 export class GtrVoices {
   private readonly nodes = new Map<GtKind, AudioWorkletNode>();
   private readonly kinds = new Map<GtKind, Kind>();
-  private loaded: Promise<boolean> | null = null;
   private seq = 0;
   private readonly frets = new Map<string, ([number, number] | null)[]>();
 
@@ -95,15 +97,6 @@ export class GtrVoices {
     private readonly ac: BaseAudioContext,
     private readonly out: AudioNode,
   ) {}
-
-  /** ワークレットを読み込む。読めなければ false（その間はギターを鳴らさない） */
-  load(): Promise<boolean> {
-    this.loaded ??= this.ac.audioWorklet
-      .addModule(workletUrl)
-      .then(() => true)
-      .catch(() => false);
-    return this.loaded;
-  }
 
   private kind(k: GtKind): Kind {
     let x = this.kinds.get(k);

@@ -5,7 +5,7 @@
 import { autoPause } from '@lib/music/auto-pause';
 import { outVol, type PlayKey } from '@lib/music/play-params';
 import { Choice } from '@lib/ui/choice';
-import { $ } from '@lib/ui/dom';
+import { $, setText as txt } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { previewNotes } from './band';
 import { litAt, MidiPlay } from './midi-play';
@@ -13,12 +13,19 @@ import { CLICK, VOL0 } from './params';
 import { audio, barOf, curK, entryAt, isPlaying, mplay, player, S, soundingGroups } from './state';
 import { draw, hitParts, posText, showEd } from './view';
 
+const NO_SOUND = '音を出せませんでした';
+const NO_GUITAR = 'ギターの音を出せませんでした';
+const sndMsg = (s: string) => txt('#snd-msg', s);
+/** 鳴らそうとした結果 ok の知らせ */
+const noticeOf = (ok: boolean): string => (!ok ? NO_SOUND : audio.noGuitar ? NO_GUITAR : '');
+
 let previewBus: GainNode | null = null;
 /** 止まっている間の試聴（和音 1 つ） */
 export function preview(k: number): void {
   const e = S.entries[k];
   if (!e || isPlaying()) return;
   void audio.ready().then((ok) => {
+    sndMsg(noticeOf(ok));
     const ac = audio.ac,
       g = audio.bus();
     if (!ok || !ac || !g) return;
@@ -46,7 +53,10 @@ export async function play(): Promise<void> {
   if (isPlaying()) return pause();
   if (previewBus) audio.drop(previewBus);
   const k = S.sel ?? S.cue;
-  if (!(await (S.M ? mplay.start(k > 0 ? (S.entries[k]?.start ?? 0) : 0) : player.start(k)))) return;
+  const ok = await (S.M ? mplay.start(k > 0 ? (S.entries[k]?.start ?? 0) : 0) : player.start(k));
+  /* 和音がなくて弾かないときは、鳴らせなかったことにしない */
+  if (S.M || S.song.chords.length) sndMsg(noticeOf(ok));
+  if (!ok) return;
   syncPlay();
   requestAnimationFrame(frame);
 }

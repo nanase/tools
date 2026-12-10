@@ -22,6 +22,7 @@ import Theory from '../tools/spatial-audio/Theory.astro';
     <div class="sa-main">
       <Panel hid="hd-fig" title="聞き手と音源" fixed>
         <Fragment slot="aux"><span class="aux sa-hp"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 10V8a5.5 5.5 0 0 1 11 0v2"/><rect x="1.8" y="9.3" width="3" height="4.6" rx="1"/><rect x="11.2" y="9.3" width="3" height="4.6" rx="1"/></svg>ヘッドホン</span><LedToggle id="sa-play" label="再生" /></Fragment>
+        <p class="msg er snd-msg" id="snd-msg" aria-live="polite"></p>
         <div class="sa-scenes" id="sa-scenes" role="group" aria-label="場面" data-nosave>
           <span class="sa-sch">場面</span>
           {SCENES.map((s) => <button type="button" class="chip" data-v={s.id} aria-pressed="false">{s.name}</button>)}

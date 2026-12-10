@@ -227,10 +227,13 @@ function autoPlay(e: Event): void {
   if (pickAct(e, S.playing) === 'start') void start();
 }
 onPick($('#sa-scenes'), autoPlay);
+const NO_SOUND = '音を出せませんでした';
 async function start(): Promise<void> {
   S.playing = true;
   syncPlay();
   const ok = await audio.ready();
+  /* 失敗の知らせは再生中の分だけ出す。止めた後に届いた失敗では書き換えない */
+  if (ok || S.playing) txt('#snd-msg', ok ? '' : NO_SOUND);
   if (!ok || !S.playing) {
     S.playing = false;
     syncPlay();

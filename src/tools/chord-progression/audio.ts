@@ -3,16 +3,14 @@
  * ギターはギターのページの物理モデル（gtr.ts）、鍵盤は音色ごとの合成、ドラムは雑音と正弦波。
  * すべての音を部屋の残響（lib/audio/reverb.ts）に通す。予約の順と時刻は band.ts が決める
  */
-import { audioCtor } from '@lib/audio/context';
+import { makeContext, WorkletHost } from '@lib/audio/context';
 import { wakeOnRelease } from '@lib/audio/gesture';
 import { Reverb, reverbSpec, roomOf } from '@lib/audio/reverb';
 import { lookahead } from '@lib/music/auto-pause';
 import { noteHz as mtof } from '@lib/music/note';
 import { parkMiller } from '@lib/num/rng';
-import { type GtKind, GtrVoices } from './gtr';
+import { type GtKind, GtrVoices, gtrWorklet } from './gtr';
 import type { VoiceId } from './theory';
-
-const AC = audioCtor();
 
 export type Voice = VoiceId | 'bass' | 'cho' | 'kick' | 'snare' | 'hat' | 'rim' | 'tom' | 'crash' | 'clk';
 /** 1 つの音。t・end はコードの頭からの秒、m は MIDI のノート番号（ドラムでは使わない） */
@@ -70,6 +68,21 @@ const GT_AHEAD = 0.15;
 export class CpAudio {
   /** AudioContext が止まったときに呼ぶ（ブラウザや OS が止めたとき） */
   onLost: (() => void) | null = null;
+  /** AudioContext とギターのワークレット */
+  private readonly wk = new WorkletHost({
+    url: gtrWorklet,
+    make: () => {
+      const ac = makeContext({ latencyHint: 'interactive' });
+      ac?.addEventListener('statechange', () => {
+        if (ac.state !== 'running') this.onLost?.();
+      });
+      return ac;
+    },
+    build: () => true,
+  });
+  /** ギターのワークレットを読み込めなかったか。その間はギターだけを鳴らさない */
+  noGuitar = false;
+  /** 音の経路を作った AudioContext（作る前は null） */
   ac: BaseAudioContext | null = null;
   private master: GainNode | null = null;
   private roomIn: GainNode | null = null;
@@ -91,24 +104,24 @@ export class CpAudio {
     return this.ac?.state === 'running' ? this.ac.currentTime : null;
   }
   suspend(): void {
-    void (this.ac as AudioContext | null)?.suspend();
+    void this.wk.ac?.suspend();
   }
-  /** AudioContext を作って動かす（押した操作の中で呼ぶ）。鳴らせなければ false */
+  /**
+   * AudioContext を作って動かす（押した操作の中で呼ぶ）。鳴らせなければ false。ギターのワークレットを読み込めなくても、
+   * ほかの音は鳴らせるので true を返し、noGuitar を立てる
+   */
   async ready(): Promise<boolean> {
-    if (!AC) return false;
+    const loading = this.wk.load(),
+      ac = this.wk.ac;
+    if (!ac) return false;
+    /* iPhone の Safari は、押した操作の中で最初の await より前に resume しないと音を出さない */
+    void ac.resume().catch(() => undefined);
+    wakeOnRelease(ac);
+    this.noGuitar = !(await loading);
     if (!this.ac) {
-      const ac = new AC({ latencyHint: 'interactive' });
-      /* iPhone の Safari は、押した操作の中で最初の await より前に resume しないと音を出さない */
-      void ac.resume().catch(() => undefined);
-      wakeOnRelease(ac);
-      ac.addEventListener('statechange', () => {
-        if (ac.state !== 'running') this.onLost?.();
-      });
-      await this.init(ac);
+      this.init(ac);
       setInterval(() => this.flush(), 25);
     }
-    const ac = this.ac as AudioContext;
-    wakeOnRelease(ac);
     try {
       await ac.resume();
     } catch {
@@ -116,8 +129,8 @@ export class CpAudio {
     }
     return ac.state === 'running';
   }
-  /** 音の経路を作る: 音色 → 音量 → 部屋の残響 → リミッタ → 出力。ギターはワークレットを読み込む */
-  async init(ac: BaseAudioContext): Promise<void> {
+  /** 音の経路を作る: 音色 → 音量 → 部屋の残響 → リミッタ → 出力。ギターを鳴らすには、ac に先にワークレットを読み込んでおく */
+  init(ac: BaseAudioContext): void {
     const master = ac.createGain(),
       roomIn = ac.createGain(),
       conv = ac.createConvolver(),
@@ -139,7 +152,6 @@ export class CpAudio {
     Object.assign(this, { ac, master, roomIn, conv, lim });
     this.gtr = new GtrVoices(ac, gtrIn);
     this.setRoom(this.room);
-    await this.gtr.load();
   }
   /** 部屋の残響（lib/audio/reverb.ts の部屋。聴く位置は 3 m）。off は残響なし */
   setRoom(v: string): void {
@@ -302,6 +314,7 @@ export class CpAudio {
     const ac = this.ac;
     if (!ac) return;
     if (x.v === 'gtr' || x.v === 'cgt') {
+      if (this.noGuitar) return;
       const ev: GtEv = {
         k: x.v === 'gtr' ? 'steel' : 'nylon',
         tones: x.tones ?? [x.m],

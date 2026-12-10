@@ -310,7 +310,7 @@ function setPlaying(on: boolean): void {
   pp.title = on ? '一時停止' : '今の位置から再生';
   last = null;
   /* 再生を押した操作の中で、止まっている AudioContext を動かしておく */
-  if (on && sndOn) void audioReady();
+  if (on && sndOn) readyOrOff();
   if (on) {
     playFrames.cancel();
     playFrames.resume();
@@ -568,18 +568,29 @@ function prepAudio(): void {
   audio.setRoom(reverbSpec(room, 4.5));
   audio.vol(volDb);
 }
-/** 音の準備。押した操作の中で呼ぶと、止まっている AudioContext も動く */
+const NO_SOUND = '音を出せませんでした';
+function setSndOn(on: boolean): void {
+  sndOn = on;
+  sndBtn.setAttribute('aria-pressed', String(on));
+}
+/** 音の準備。押した操作の中で呼ぶと、止まっている AudioContext も動く。鳴らせなければ知らせる */
 async function audioReady(): Promise<boolean> {
   prepAudio();
   const ok = await audio.ready();
-  txt('#snd-msg', ok ? '' : 'この環境では音を鳴らせません');
+  /* 打弦の音を切った後に届いた失敗では、知らせを書き換えない */
+  if (ok || sndOn) txt('#snd-msg', ok ? '' : NO_SOUND);
   ready = ok;
   return ok;
 }
+/** 利用者の操作で打弦の音を用意する。off なら、鳴らせないときに打弦の音を切る */
+function readyOrOff(off = true): void {
+  void audioReady().then((ok) => {
+    if (!ok && off) setSndOn(false);
+  });
+}
 function soundOn(on: boolean): void {
-  sndOn = on;
-  sndBtn.setAttribute('aria-pressed', String(on));
-  if (on) void audioReady();
+  setSndOn(on);
+  if (on) readyOrOff();
   else audio.stop();
 }
 sndBtn.addEventListener('click', () => soundOn(!sndOn));
@@ -681,7 +692,8 @@ function liveFrame(dt: number): boolean {
   if (!a.held || rips.length) drawLive();
   return true;
 }
-function pressKey(n: number): void {
+/** 鍵 n を押す。off は readyOrOff と同じ */
+function pressKey(n: number, off: boolean): void {
   if (!run) return;
   if (S.playing) setPlaying(false);
   if (n !== KB.n) {
@@ -691,7 +703,7 @@ function pressKey(n: number): void {
     store('kb:n', n);
     syncKb();
   }
-  if (sndOn) void audioReady();
+  if (sndOn) readyOrOff(off);
   if (!live) startLive(run);
   live?.down();
   lightKey();
@@ -761,7 +773,8 @@ kb.addEventListener('pointerdown', (e) => {
   if (!b || e.button !== 0 || held !== null) return;
   b.releasePointerCapture(e.pointerId);
   held = e.pointerId;
-  pressKey(noteOf(b));
+  /* 指で触れた時点では、まだ AudioContext を動かせないことがあるので、打弦の音は切らない */
+  pressKey(noteOf(b), e.pointerType === 'mouse');
 });
 for (const t of ['pointerup', 'pointercancel'] as const)
   addEventListener(t, (e) => {
@@ -775,7 +788,7 @@ kb.addEventListener('keydown', (e) => {
   e.preventDefault();
   if (e.repeat || held !== null) return;
   held = 'key';
-  pressKey(noteOf(b));
+  pressKey(noteOf(b), true);
 });
 kb.addEventListener('keyup', (e) => {
   if (isPress(e) && held === 'key') release();

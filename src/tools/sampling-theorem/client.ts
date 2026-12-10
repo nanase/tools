@@ -134,11 +134,14 @@ function syncPlay(): void {
   $('#smp-led').classList.toggle('on', S.playing);
   txt('#smp-st', S.playing ? '再生中' : '停止中');
 }
+const NO_SOUND = '音を出せませんでした';
 function start(): void {
   S.playing = true;
   syncPlay();
   send();
   void audio.ready().then((ok) => {
+    /* 失敗の知らせは再生中の分だけ出す。止めた後に届いた失敗では書き換えない */
+    if (ok || S.playing) txt('#snd-msg', ok ? '' : NO_SOUND);
     if (!ok || !S.playing) {
       S.playing = false;
       syncPlay();

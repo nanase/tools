@@ -33,8 +33,10 @@ const S = {
   reverb: 'church' as ReverbId,
   wet: 1,
   playing: false,
-  /** まだ 1 度も再生していない */
+  /** まだ 1 度も再生していない（再生に失敗したら戻す） */
   preview: true,
+  /** 1 度でも鳴らせたか */
+  sounded: false,
   /** 残響が消えるまで図を流す時刻 [ms] */
   tailEnd: 0,
   levels: false,
@@ -69,14 +71,24 @@ playBtn.addEventListener('click', () => {
   if (S.playing) stop();
   else start();
 });
+const NO_SOUND = '音を出せませんでした';
 function start(): void {
   S.playing = true;
   S.preview = false;
   audio.post({ type: 'play', on: true, pos: model.pos });
   syncUi();
   void audio.ready().then((ok) => {
-    if (ok) return;
-    S.playing = false;
+    /* 失敗の知らせは再生中の分だけ出す。止めた後に届いた失敗では書き換えない */
+    if (ok || S.playing) txt('#snd-msg', ok ? '' : NO_SOUND);
+    if (ok) {
+      S.sounded = true;
+      return;
+    }
+    stop();
+    if (S.sounded) return;
+    /* 開いた直後の、計算で描く図に戻す */
+    S.preview = true;
+    spec.fill(model);
     syncUi();
   });
 }
