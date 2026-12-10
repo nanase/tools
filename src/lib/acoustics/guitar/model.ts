@@ -38,6 +38,11 @@ const N_MAX = 160,
   F_MAX = 16000;
 /** Newton 法で結合を解く上限の周波数 [Hz]（それより上は摂動の 1 次で十分） */
 const F_NEWTON = 1500;
+/**
+ * Newton 法の反復の上限。弦・胴・長さを乱数で作った約 230 万通りでは、収束したものはすべて 51 回以内で、
+ * 52〜200 回で収束したものはなかった
+ */
+const NEWTON_MAX = 60;
 
 /** 駒で結合したモードの複素角周波数。ω₀ は弦だけのもの、k = T / L */
 function couple(body: Body, w0: Cx, k: number, pol: 0 | 1): Cx {
@@ -51,16 +56,17 @@ function couple(body: Body, w0: Cx, k: number, pol: 0 | 1): Cx {
   if (w0.re / (2 * Math.PI) > F_NEWTON) return wp;
   let w = wp;
   const h = 1e-6 * w0.re;
-  for (let i = 0; i < 8; i++) {
+  for (let i = 0; i < NEWTON_MAX; i++) {
     const gw = g(w),
       d = C.scl(C.sub(g(C.add(w, C.cx(h))), gw), 1 / h),
       dw = C.div(gw, d);
     w = C.sub(w, dw);
     if (!Number.isFinite(w.re) || !Number.isFinite(w.im)) return wp;
-    if (cabs(dw) < 1e-10 * w0.re) break;
+    /* 収束したら根を使う。胴のモードの側の根へ移ったら、摂動の値を使う */
+    if (cabs(dw) < 1e-10 * w0.re) return cabs(C.sub(w, w0)) <= 2 * cabs(C.sub(wp, w0)) + 1e-9 && w.im > 0 ? w : wp;
   }
-  /* 胴のモードの側の根へ移ったら、摂動の値を使う */
-  return cabs(C.sub(w, w0)) <= 2 * cabs(C.sub(wp, w0)) + 1e-9 && w.im > 0 ? w : wp;
+  /* 上限までに収束しなければ、途中の値は根の近くにある保証がないので、摂動の値を使う */
+  return wp;
 }
 
 /**
