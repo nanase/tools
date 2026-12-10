@@ -473,14 +473,15 @@ const mCh = new Choice<Method>($('#p-m'), (v) => {
 });
 /** 画像として読めなかったファイルの知らせ */
 const mFile = $('#m-file');
-/** ファイルを選ぶたびに増やす。次のファイルを選んだ後に届いた前の失敗は知らせない */
+/** ファイルを選ぶかほかの画像へ切り替えるたびに増やす。その後に届いた前の読み込みは、成功も失敗も画面に出さない */
 let picked = 0;
 const srcCh = new Choice<SrcName>($('#p-src'), (v) => {
   if (v === 'own') {
+    /* 画像を読めるまで、選択は前のまま。選択の窓は下の bindFileInput が開く */
     srcCh.set(S.src);
-    $<HTMLInputElement>('#fileIn').click();
     return;
   }
+  picked++;
   mFile.textContent = '';
   S.src = v;
   gen++;
@@ -505,6 +506,7 @@ function ownImage(f: File): void {
     return;
   }
   loadImageElement(f).then((im) => {
+    if (id !== picked) return;
     const c = document.createElement('canvas');
     c.width = W;
     c.height = H;
@@ -523,7 +525,10 @@ function ownImage(f: File): void {
     changed();
   }, fail);
 }
-bindFileInput(null, $<HTMLInputElement>('#fileIn'), [stage], ownImage, { strictDrag: false });
+/* 選んでいるボタンを押しても Choice は知らせないので、選択の窓はボタンから直に開く */
+bindFileInput($('#p-src button[data-v="own"]'), $<HTMLInputElement>('#fileIn'), [stage], ownImage, {
+  strictDrag: false,
+});
 
 /* 画像を押すとその画素へ。ドラッグで動かす */
 function pick(e: PointerEvent): void {
