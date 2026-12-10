@@ -30,8 +30,7 @@ describe('MathML の部品の出力', () => {
     };
     expect(m.mexp(3.8e-4)).toBe('<mrow><mn>3.80</mn><mo>×</mo><msup><mn>10</mn><mn>−4</mn></msup></mrow>');
     expect(m.mexp(12345, 3)).toBe('<mrow><mn>1.234</mn><mo>×</mo><msup><mn>10</mn><mn>4</mn></msup></mrow>');
-    for (const v of [3.8e-4, 1.234e7, 1])
-      for (const d of [1, 2, 3]) expect(m.mexp(v, d)).toBe(legacy(v, d));
+    for (const v of [3.8e-4, 1.234e7, 1]) for (const d of [1, 2, 3]) expect(m.mexp(v, d)).toBe(legacy(v, d));
   });
 
   it('mexp は負の仮数も − にする', () => {
