@@ -30,7 +30,7 @@ export interface WaveJobsOpts<J extends WaveJob> {
    * ビルドが探せるように、ページのファイルへ書く。作れなければ例外を投げてよい（作り直しは次の依頼で試す）
    */
   spawn: () => Worker;
-  /** 依頼を作る（id は、この依頼に付ける番号）。今は頼まないなら null */
+  /** 依頼を作る（id は、この依頼に付ける番号）。今は頼まないなら null（枠を開き直したときも、もう一度呼ぶ） */
   job: (id: number) => J | null;
   /** Worker を使えないときの計算（メインスレッドで同じ計算をする）。省くと、Worker を使えないときは何も描かない */
   local?: (j: J) => Float32Array;
@@ -42,7 +42,7 @@ export class WaveJobs<J extends WaveJob> {
   private id = 0;
   private worker: Worker | null = null;
   private timer: ReturnType<typeof setTimeout> | undefined;
-  /** 枠が閉じている間に、計算し直す必要が出た */
+  /** 今の状態の依頼を、まだ作っていない（開いたときに作る） */
   private dirty = true;
 
   constructor(private readonly o: WaveJobsOpts<J>) {
@@ -55,14 +55,14 @@ export class WaveJobs<J extends WaveJob> {
   /** 音を計算し直す（状態が変わったときに呼ぶ。少し待ってから頼む） */
   render(): void {
     clearTimeout(this.timer);
-    if (!this.o.view.box.open) {
-      this.dirty = true;
-      return;
-    }
-    this.dirty = false;
+    this.dirty = true;
+    if (!this.o.view.box.open) return;
     this.timer = setTimeout(() => {
+      /* 待つ間に閉じたら頼まない */
+      if (!this.o.view.box.open) return;
       const j = this.o.job(this.id + 1);
       if (!j) return;
+      this.dirty = false;
       this.id = j.id;
       this.o.view.fs = j.fs;
       this.worker ??= this.make();
