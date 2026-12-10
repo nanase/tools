@@ -95,6 +95,8 @@ export function drawSky(cv: HTMLCanvasElement, o: SkyInput): void {
   const f = fitCanvas(cv, (w) => (w < 560 ? 200 : 250));
   const { ctx, w, h } = f;
   ctx.setTransform(f.dpr, 0, 0, f.dpr, 0, 0);
+  /* 空と地面の境目の行は塗りが画素を覆いきらないので、消さないと前に描いた色が残る */
+  ctx.clearRect(0, 0, w, h);
   const L = 34;
   const pw = w - L - 6;
   const ph = h - 8 - 30;
