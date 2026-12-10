@@ -568,17 +568,22 @@ function prepAudio(): void {
   audio.setRoom(reverbSpec(room, 4.5));
   audio.vol(volDb);
 }
-/** 音の準備。押した操作の中で呼ぶと、止まっている AudioContext も動く */
+const NO_SOUND = '音を出せませんでした';
+function setSndOn(on: boolean): void {
+  sndOn = on;
+  sndBtn.setAttribute('aria-pressed', String(on));
+}
+/** 音の準備。押した操作の中で呼ぶと、止まっている AudioContext も動く。鳴らせなければ知らせて、打弦の音を切る */
 async function audioReady(): Promise<boolean> {
   prepAudio();
   const ok = await audio.ready();
-  txt('#snd-msg', ok ? '' : 'この環境では音を鳴らせません');
+  txt('#snd-msg', ok ? '' : NO_SOUND);
   ready = ok;
+  if (!ok) setSndOn(false);
   return ok;
 }
 function soundOn(on: boolean): void {
-  sndOn = on;
-  sndBtn.setAttribute('aria-pressed', String(on));
+  setSndOn(on);
   if (on) void audioReady();
   else audio.stop();
 }

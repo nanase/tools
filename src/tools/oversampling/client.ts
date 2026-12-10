@@ -83,11 +83,14 @@ function syncPlay(): void {
   $('#os-led').classList.toggle('on', S.playing);
   txt('#os-st', S.playing ? '再生中' : '停止中');
 }
+const NO_SOUND = '音を出せませんでした';
 function start(): void {
   S.playing = true;
   syncPlay();
   send();
   void audio.ready().then((ok) => {
+    /* 結果が届く前に止めたとき（画面を隠したときなど）は知らせない */
+    txt('#snd-msg', !ok && S.playing ? NO_SOUND : '');
     if (!ok || !S.playing) {
       S.playing = false;
       syncPlay();

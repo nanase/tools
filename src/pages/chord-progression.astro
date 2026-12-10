@@ -40,6 +40,7 @@ const styles = STYLE_ORDER.map((s) => [s, STYLE_NAMES[s]] as [string, string]);
         <div class="cp-meta">
           <button type="button" class="cp-keyb cp-songb" id="cp-songb" aria-expanded="false" aria-controls="cp-songpop" title="曲の選択と保存"><span id="cp-songn">カノン進行</span><svg viewBox="0 0 10 7" aria-hidden="true"><path d="M0 0H10L5 7z"/></svg></button>
           <button type="button" class="cp-keyb" id="cp-key" aria-expanded="false" aria-controls="cp-keypop" title="曲の調">C メジャー</button>
+          <p class="msg er snd-msg" id="snd-msg" aria-live="polite"></p>
         </div>
         <div class="cp-keypop" id="cp-keypop" hidden></div>
         <div class="cp-keypop cp-songpop" id="cp-songpop" role="dialog" aria-label="曲の選択と保存" hidden>
