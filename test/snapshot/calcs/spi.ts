@@ -39,6 +39,7 @@ function sum(s: Sim, full = false) {
     時間: { T: ns(s.T), h: ns(s.h), d: ns(s.d), tCs: ns(s.tCs), tUp: ns(s.tUp), dur: ns(s.dur) },
     rt: ns(s.rt),
     margin: ns(s.margin),
+    hopLate: s.hopLate,
     modeOk: s.modeOk,
     errM: s.errM,
     errS: s.errS,
@@ -145,6 +146,8 @@ scenes['resultOf/結果の種類'] = () => {
     ['order', base({ order: 'lsb' })],
     ['chain ok', base({ conn: 'chain' })],
     ['chain mode', base({ conn: 'chain', mode: 2 })],
+    ['chain late', base({ conn: 'chain', f: 17e6 })],
+    ['chain late-hop', base({ conn: 'chain', f: 20e6 })],
     ['加速度センサ', base({ mode: 3, dest: 1 })],
   ];
   return Object.fromEntries(cases.map(([n, c]) => [n, resultOf(simulate(c))]));
@@ -170,6 +173,8 @@ const SAYS: [string, Config][] = [
   ['個別 遅れ', base({ f: 50e6, len: 1 })],
   ['同時選択', base({ both: true })],
   ['チェーン', base({ conn: 'chain' })],
+  ['チェーン 遅れ', base({ conn: 'chain', f: 20e6 })],
+  ['個別 読み取りに重なる遅れ', base({ f: 30e6, len: 1 })],
   ['モード 3 加速度', base({ mode: 3, dest: 1 })],
   ['LSB 先', base({ order: 'lsb' })],
 ];

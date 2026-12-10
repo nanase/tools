@@ -78,6 +78,7 @@ const RES = {
   both: '衝突 ― 2 台が MISO に出力',
   mode: 'モードの不一致',
   late: 'MISO の遅れで読み違い',
+  'late-hop': 'MISO と LED 間の遅れ',
   order: 'ビットの順の不一致',
   bad: '読み違い',
 } as const;

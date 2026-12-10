@@ -1,6 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { hex } from '../src/lib/bus/format';
-import { type Config, DEVS, LEDS, resultOf, sampleRising, simulate, stateAt, TSU, VP } from '../src/tools/spi/bus';
+import {
+  type Config,
+  DEVS,
+  LEDS,
+  resultOf,
+  type Sim,
+  sampleRising,
+  simulate,
+  stateAt,
+  TSU,
+  VP,
+  valAt,
+} from '../src/tools/spi/bus';
 import { say } from '../src/tools/spi/story';
 
 const base: Config = {
@@ -15,6 +27,8 @@ const base: Config = {
 };
 const run = (c: Partial<Config> = {}) => simulate({ ...base, ...c });
 const hx = (a: readonly number[]) => a.map(hex).join(' ');
+/** SCK の各エッジの時刻の一言 */
+const says = (s: Sim) => s.edges.map((e) => say(s, e.t).t);
 /** 機器の番号（DEVS） */
 const MEM = DEVS.findIndex((d) => d.mode === 0),
   M3 = DEVS.findIndex((d) => d.mode === 3),
@@ -92,6 +106,26 @@ describe('MISO の遅れ', () => {
   });
 });
 
+describe('MISO の波形', () => {
+  const cases: [string, Partial<Config>][] = [
+    ['個別の CS', { f: 20e6, len: 3 }],
+    ['デイジーチェーン', { conn: 'chain', f: 20e6, len: 3 }],
+    ['2 台の同時選択', { both: true, len: 3 }],
+  ];
+  it.each(cases)('%s: 機器の出力の変化から片道の遅れの後に変わる', (_, c) => {
+    const s = run(c),
+      src = s.chain ? [3] : s.sel.map((k) => k + 1),
+      want = [...new Set(src.flatMap((k) => s.out[k].map((x) => x.t + s.d)))].sort((a, b) => a - b);
+    expect(s.lines.miso.map((x) => x.t)).toEqual(want);
+  });
+  it.each(cases)('%s: 読み取りの時刻の波形は、マスタが読んだ値と同じ', (_, c) => {
+    const s = run(c),
+      read = s.samples.filter((x) => x.i === 0 && !x.b.why);
+    expect(read.length).toBeGreaterThan(0);
+    expect(read.map((x) => valAt(s.lines.miso, x.t).v)).toEqual(read.map((x) => x.b.v));
+  });
+});
+
 describe('デイジーチェーン', () => {
   it('最初に送ったバイトが最後の LED に、LED の値はマスタへ押し出される', () => {
     const s = run({ conn: 'chain' });
@@ -114,7 +148,17 @@ describe('デイジーチェーン', () => {
     }
     const s = run({ conn: 'chain', f: 20e6 });
     expect(s.margin).toBeLessThan(0);
-    expect(resultOf(s)).toBe('late');
+    expect(resultOf(s)).toBe('late-hop');
+  });
+  it('17 MHz は MISO だけが間に合わず、18 MHz からは LED 間の受け渡しも間に合わない', () => {
+    const a = run({ conn: 'chain', f: 17e6 });
+    expect(resultOf(a)).toBe('late');
+    expect(a.errS).toBe(false);
+    for (const f of [18e6, 20e6, 30e6, 50e6]) {
+      const b = run({ conn: 'chain', f });
+      expect(resultOf(b)).toBe('late-hop');
+      expect(b.errS).toBe(true);
+    }
   });
   it('遅れが間に合う速さで LSB からにすると、失敗の理由はビットの順', () => {
     expect(resultOf(run({ conn: 'chain', order: 'lsb', f: 10e6 }))).toBe('order');
@@ -127,6 +171,49 @@ describe('語り', () => {
     expect(say(s, 0).t).toMatch(/^待機/);
     expect(say(s, s.tCs + s.h * 0.5).t).toBe(`CS1 ↓ ― ${DEVS[MEM].name}を選択`);
     expect(say(s, s.tUp + 1e-9).t).toMatch(/^CS1 ↑ 終了/);
+  });
+  it('MISO の遅れで読み取りと重なるときは、同じエッジではなく遅れを理由にする', () => {
+    /* 余裕が約 −4 ns で、MISO の変化が読み取りの前後に入る */
+    const s = run({ f: 30e6, len: 1 });
+    expect(resultOf(s)).toBe('late');
+    const x = s.samples.find((v) => v.i === 0 && v.b.why === 'race');
+    expect(x && say(s, x.e.t).t).toBe('SCK ↑ 読み取り ― MISO の遅れで読み取りと重なり、値は不定');
+    expect(says(s).some((t) => t.includes('同じエッジ'))).toBe(false);
+  });
+  it('モードの不一致では、余裕が負でも MISO の遅れを理由にしない', () => {
+    const s = run({ mode: 0, dest: M1, f: 20e6, len: 3 });
+    expect(s.margin).toBeLessThan(0);
+    expect(resultOf(s)).toBe('mode');
+    expect(says(s).some((t) => t.includes('遅れ'))).toBe(false);
+  });
+  it('一言が LED 間の受け渡しを挙げるのは、結果が LED 間の遅れのときだけ', () => {
+    const named = (f: number) => says(run({ conn: 'chain', f })).some((t) => t.includes('LED 間'));
+    expect(named(17e6)).toBe(false);
+    for (const f of [18e6, 20e6, 30e6, 50e6]) expect(named(f)).toBe(true);
+  });
+  it('MISO も LED 間の受け渡しも失敗するエッジは、両方を理由にする', () => {
+    const s = run({ conn: 'chain', f: 20e6 });
+    expect(says(s)).toContain('SCK ↑ 読み取り ― MISO も LED 間の受け渡しも遅れで間に合わない');
+  });
+  it('LED 2・3 が正しく受け取れるときは、LED 間の遅れを理由にしない', () => {
+    /* LSB からで LED 1 の値は違うが、LED 2・3 の値は読み遅れても同じになる組み合わせ */
+    const s = run({ conn: 'chain', order: 'lsb', f: 30e6, data: [0x40, 0x00, 0x01] });
+    expect(resultOf(s)).toBe('late');
+    expect(says(s).some((t) => t.includes('LED 間'))).toBe(false);
+  });
+  it('結果が LED 間の遅れなら、一言は MISO の遅れだけを理由にしない', () => {
+    for (const f of [18e6, 20e6, 30e6, 50e6]) {
+      const t = says(run({ conn: 'chain', f })).filter((x) => x.includes('遅れ'));
+      expect(t.length).toBeGreaterThan(0);
+      expect(new Set(t.map((x) => x.split(' ― ')[1]))).toEqual(
+        new Set(['MISO も LED 間の受け渡しも遅れで間に合わない']),
+      );
+    }
+  });
+  it('MISO がまだ届かないうちの読み取りは、1 つ前のビットとは言わない', () => {
+    const s = run({ f: 30e6, len: 1 });
+    expect(s.samples.find((x) => x.i === 0)?.b.why).toBe('z');
+    expect(say(s, s.edges[0].t).t).toBe('SCK ↑ 読み取り ― MISO の遅れで、最初のビットがまだ届かない');
   });
   it('8 回目の読み取りで 1 バイト目の交換', () => {
     const s = run(),
