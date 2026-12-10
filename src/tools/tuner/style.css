@@ -98,5 +98,4 @@
 .flg b{font-weight:700;color:var(--ink)}
 
 /* 測定の枠の補足 */
-.m-sub{letter-spacing:0}
 .a-out .m-sub.hh{display:block}

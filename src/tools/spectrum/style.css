@@ -19,4 +19,3 @@
 .a-sg .scope{--screen:var(--vf-black);--grid-2:var(--vf-grid-2);--screen-ink:var(--vf-ink-2);border-color:var(--vf-line)}
 .cv-sg canvas{left:calc(100% * 50 / 462);top:calc(100% * 14 / 282);width:calc(100% * 400 / 462);height:calc(100% * 240 / 282)}
 .cbar{display:inline-block;width:72px;height:8px;border:1px solid var(--line);border-radius:2px;background:linear-gradient(90deg,var(--sg0),var(--sg1),var(--sg2),var(--sg3),var(--sg4),var(--sg5))}
-.m-sub{letter-spacing:0}
