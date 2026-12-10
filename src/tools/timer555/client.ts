@@ -67,7 +67,7 @@ function labels(): void {
 /* ---------- 計算結果 ---------- */
 const NOTE = new Set(['f', 'P', 'rst']);
 const row = (id: string, dt: string, main = false, sub = true) =>
-  `<div class="m${main ? ' m-main' : ''}"><dt>${dt}</dt><dd><span id="o-${id}"></span>${sub ? `<span class="m-sub t5-ms" id="m-${id}"></span>` : ''}${NOTE.has(id) ? `<span class="m-note" id="n-${id}"></span>` : ''}</dd></div>`;
+  `<div class="m${main ? ' m-main' : ''}"><dt>${dt}</dt><dd><span id="o-${id}"></span>${sub ? `<span class="m-sub mono t5-ms" id="m-${id}"></span>` : ''}${NOTE.has(id) ? `<span class="m-note" id="n-${id}"></span>` : ''}</dd></div>`;
 function buildMetrics(): void {
   const c = CIR[cid];
   let h = '';

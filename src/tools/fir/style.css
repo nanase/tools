@@ -33,7 +33,6 @@
 #n-f1{flex-grow:1}
 
 /* 計算結果 */
-.m-main .m-sub{margin-top:2px}
 .m-sub.ng{font-family:var(--sans);color:var(--warn)}
 
 /* 係数の書き出し */
