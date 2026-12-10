@@ -40,6 +40,7 @@ export function bindAudioFile(o: AudioFileOpts): void {
       return;
     }
     writeText(o.msg, '読み込み中…');
+    o.msg.classList.remove('er');
     try {
       const b = await a.decodeAudioData(await f.arrayBuffer());
       o.take(b, Math.min(b.length, Math.round(b.sampleRate * o.max)));
