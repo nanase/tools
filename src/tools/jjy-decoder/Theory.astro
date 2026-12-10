@@ -16,8 +16,8 @@ import { EQG } from './math';
 </ol>
 
 <h3>包絡線</h3>
-<p>包絡線は直交検波で求めます。入力に搬送波と同じ周波数の余弦と正弦を掛け、搬送波の整数周期で平均すると、搬送波の成分が消えて振幅だけが残ります。平均する長さは 5 ms 以上です。</p>
-<p>搬送波の周波数を「自動」にすると、FFT で最も振幅の大きい周波数を探し、隣り合う 3 点に放物線を当てはめて求めます<Cite n={2} />。</p>
+<p>包絡線は直交検波で求めます<Cite n={2} />。入力に搬送波と同じ周波数の余弦と正弦を掛け、搬送波の整数周期で平均すると、搬送波の成分が消えて振幅だけが残ります。平均する長さは 5 ms 以上です。</p>
+<p>搬送波の周波数を「自動」にすると、FFT で最も振幅の大きい周波数を探し、隣り合う 3 点に放物線を当てはめて求めます<Cite n={3} />。</p>
 <div class="eqs"><Fragment set:html={EQG.env} /></div>
 
 <h3>しきい値と符号</h3>
@@ -44,7 +44,7 @@ import { EQG } from './math';
 
 <h3>時刻の確定</h3>
 <p>パリティ、値の範囲、年と通算日から求めた曜日がすべて合った分だけで時計を合わせます。最初の分がそろうまでは、受信中の分の時と分から仮に表示します。</p>
-<p>コールサインの分は年を送らないため、前の分の年を引き継ぎます。</p>
+<p>コールサインの分は年を送らないため、前の分の年を引き継ぎます<Cite n={4} />。</p>
 <div class="eqs">
   <Fragment set:html={EQG.time} />
   <div class="subst" id="subst" role="group" aria-label="この分の符号を代入した式"></div>
@@ -53,11 +53,7 @@ import { EQG } from './math';
 <h3>出典</h3>
 <Refs>
   <Ref for="JJY の符号">情報通信研究機構 日本標準時グループ「<a href="https://jjy.nict.go.jp/jjy/trans/index.html" target="_blank" rel="noopener">標準電波の出し方</a>」</Ref>
+  <Ref for="直交検波の I・Q 成分">Wikipedia「<a href="https://en.wikipedia.org/wiki/In-phase_and_quadrature_components" target="_blank" rel="noopener">In-phase and quadrature components</a>」</Ref>
   <Ref for="放物線で周波数を求める">J. O. Smith III「<a href="https://ccrma.stanford.edu/~jos/sasp/Quadratic_Interpolation_Spectral_Peaks.html" target="_blank" rel="noopener">Quadratic Interpolation of Spectral Peaks</a>」（Spectral Audio Signal Processing）</Ref>
+  <Ref for="コールサインの分の符号">Wikipedia「<a href="https://ja.wikipedia.org/wiki/JJY" target="_blank" rel="noopener">JJY</a>」</Ref>
 </Refs>
-
-<h3>参考</h3>
-<ul class="refs">
-  <li><span class="rf-for">直交検波（Wikipedia）</span><span class="rf-src"><a href="https://en.wikipedia.org/wiki/In-phase_and_quadrature_components" target="_blank" rel="noopener">In-phase and quadrature components</a></span></li>
-  <li><span class="rf-for">JJY の解説（Wikipedia）</span><span class="rf-src"><a href="https://ja.wikipedia.org/wiki/JJY" target="_blank" rel="noopener">JJY</a></span></li>
-</ul>
