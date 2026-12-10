@@ -16,7 +16,6 @@ async function deck() {
       sources.push(s);
       return s;
     },
-    createGain: () => ({ gain: { value: 0 }, connect: () => {} }),
   });
   vi.resetModules();
   const { Deck } = await import('../src/tools/wavelet-denoise/deck');

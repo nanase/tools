@@ -2,10 +2,10 @@
  * MP3 のページの入力の切り替え。ページの入口（client.ts）をそのまま読み込み、再生・計算のワーカー・画面の部品を偽物にする
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { stubWorker } from './helpers/fake-page';
 
 interface FileOpts {
   take: (b: unknown, n: number) => void;
-  onLoad: () => void;
 }
 const page = vi.hoisted(() => ({
   picks: new Map<string, (v: string) => void>(),
@@ -57,22 +57,9 @@ vi.mock('../src/lib/gfx/wave-canvas', () => ({
   drawOverview: () => page.drawn.push('wave'),
   clearedSurface: () => page.drawn.push('clear'),
 }));
-vi.mock('../src/lib/ui/dom', async () => {
-  const { fakeElement } = await import('./helpers/fake-element');
-  const els = new Map<string, ReturnType<typeof fakeElement>>();
-  const $ = (s: string) => {
-    const e = els.get(s) ?? Object.assign(fakeElement(), { sel: s });
-    els.set(s, e);
-    return e;
-  };
-  return { $, $$: () => [], setText: () => {} };
-});
-vi.mock('../src/lib/ui/choice', () => ({
-  Choice: class {
-    constructor(root: { sel: string }, f: (v: string) => void) {
-      page.picks.set(root.sel, f);
-    }
-  },
+vi.mock('../src/lib/ui/dom', async () => (await import('./helpers/fake-page')).fakeDom());
+vi.mock('../src/lib/ui/choice', async () => ({
+  Choice: (await import('./helpers/fake-page')).fakeChoice(page.picks),
 }));
 vi.mock('../src/lib/ui/param', () => ({ ParamGroup: class {} }));
 vi.mock('../src/lib/ui/theme', () => ({ onThemeChange: () => {} }));
@@ -98,33 +85,20 @@ vi.mock('../src/tools/mp3/story', () => ({ STEPS: [], caption: () => '', drawSto
 
 /** 開いて、ワーカーの返事を順に渡せるようにする */
 async function open() {
-  let worker: { onmessage: (e: { data: unknown }) => void } | null = null;
-  let id = 0;
-  vi.stubGlobal(
-    'Worker',
-    class {
-      onmessage = () => {};
-      constructor() {
-        worker = this;
-      }
-      postMessage(j: { id?: number }) {
-        id = j.id ?? id;
-      }
-    },
-  );
+  const worker = stubWorker();
   vi.resetModules();
   await import('../src/tools/mp3/client');
   await Promise.resolve();
   const x = new Float32Array(8);
-  const send = (data: object) => worker?.onmessage({ data });
   return {
     /** 音源の準備ができた返事 */
-    source: () => send({ kind: 'src', ch: [x], so: {} }),
+    source: () => worker.send({ kind: 'src', ch: [x], so: {} }),
     /** 圧縮と評価の返事 */
     async result() {
-      send({ kind: 'enc', id, bytes: x, stats: {} });
+      const id = worker.id();
+      worker.send({ kind: 'enc', id, bytes: x, stats: {} });
       await new Promise((r) => setTimeout(r, 0));
-      send({ kind: 'an', id, al: [x], diff: [x], ev: { over: 0, nmr: 0 }, sd: {} });
+      worker.send({ kind: 'an', id, al: [x], diff: [x], ev: { over: 0, nmr: 0 }, sd: {} });
     },
     pickKind: (v: string) => page.picks.get('#ls-src')?.(v),
     pickSample: () => page.sample({ isTrusted: true }),

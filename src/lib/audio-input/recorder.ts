@@ -127,7 +127,7 @@ export class Recorder {
 }
 
 export interface RecorderUi {
-  /** 録音のボタン。aria-pressed に録っているかを入れ、押すと録り始める・止める */
+  /** 録音のボタン。aria-pressed に録っているかを入れ、押すと録り始める・止める（準備中はやめる） */
   button: Element;
   /** 知らせを出す要素 */
   msg: Element;

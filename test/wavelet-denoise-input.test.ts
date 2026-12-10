@@ -3,10 +3,10 @@
  * 再生（deck.ts）は、偽の AudioContext で別に確かめる
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { stubWorker } from './helpers/fake-page';
 
 interface FileOpts {
   take: (b: unknown, n: number) => void;
-  onLoad: () => void;
 }
 const page = vi.hoisted(() => ({
   picks: new Map<string, (v: string) => void>(),
@@ -35,22 +35,9 @@ vi.mock('../src/lib/audio-input/recorder', () => ({
   },
   bindRecorder: () => {},
 }));
-vi.mock('../src/lib/ui/dom', async () => {
-  const { fakeElement } = await import('./helpers/fake-element');
-  const els = new Map<string, ReturnType<typeof fakeElement>>();
-  const $ = (s: string) => {
-    const e = els.get(s) ?? Object.assign(fakeElement(), { sel: s });
-    els.set(s, e);
-    return e;
-  };
-  return { $, $$: () => [], setText: () => {}, setHtml: () => {} };
-});
-vi.mock('../src/lib/ui/choice', () => ({
-  Choice: class {
-    constructor(root: { sel: string }, f: (v: string) => void) {
-      page.picks.set(root.sel, f);
-    }
-  },
+vi.mock('../src/lib/ui/dom', async () => (await import('./helpers/fake-page')).fakeDom());
+vi.mock('../src/lib/ui/choice', async () => ({
+  Choice: (await import('./helpers/fake-page')).fakeChoice(page.picks),
 }));
 vi.mock('../src/lib/ui/param', () => ({ ParamGroup: class {} }));
 vi.mock('../src/lib/ui/theme', () => ({ cssVars: () => () => '' }));
@@ -79,20 +66,7 @@ vi.mock('../src/tools/wavelet-denoise/worker', () => ({ SC_F: [100], SC_HOP: 0.0
 
 /** 開いて、ワーカーへ頼んだ最後の依頼に結果を返せるようにする */
 async function open() {
-  let worker: { onmessage: (e: { data: unknown }) => void } | null = null;
-  let id = 0;
-  vi.stubGlobal(
-    'Worker',
-    class {
-      onmessage = () => {};
-      constructor() {
-        worker = this;
-      }
-      postMessage(j: { id?: number }) {
-        id = j.id ?? id;
-      }
-    },
-  );
+  const worker = stubWorker();
   vi.resetModules();
   await import('../src/tools/wavelet-denoise/client');
   const x = new Float32Array(8),
@@ -101,8 +75,19 @@ async function open() {
     /** ためている依頼を送らせる */
     wait: () => vi.advanceTimersByTime(20),
     reply: () => {
-      const data = { id, kind: 'dn', noisy: x, out: x, removed: x, sig: [], lam: [], keptJ: [], kept: 1, total: 1 };
-      worker?.onmessage({ data: { ...data, snrIn: 0, snrOut: 0, scBefore: sc, scAfter: sc } });
+      const data = {
+        id: worker.id(),
+        kind: 'dn',
+        noisy: x,
+        out: x,
+        removed: x,
+        sig: [],
+        lam: [],
+        keptJ: [],
+        kept: 1,
+        total: 1,
+      };
+      worker.send({ ...data, snrIn: 0, snrOut: 0, scBefore: sc, scAfter: sc });
     },
     pickSrc: (v: string) => page.picks.get('#ab-src')?.(v),
     pickClip: () => page.clip({ isTrusted: true }),
