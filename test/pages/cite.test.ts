@@ -7,11 +7,6 @@ import { BASE, ORIGIN } from '../../src/data/redirects';
 const PAGES = import.meta.glob<{ default: AstroComponentFactory }>('../../src/pages/**/*.astro');
 const name = (path: string): string => path.replace('../../src/pages/', '').replace(/\.astro$/, '');
 
-/** 本文から引いていない出典（直すのは別の issue） */
-const UNCITED: Record<string, string[]> = {
-  spi: ['thy-r1', 'thy-r2', 'thy-r3', 'thy-r4', 'thy-r5', 'thy-r6', 'thy-r7'],
-};
-
 /** ページの名前 → 描いた HTML */
 const html = new Map<string, string>();
 beforeAll(async () => {
@@ -63,7 +58,7 @@ describe('出典の番号と一覧', () => {
     expect(bad).toEqual([]);
   });
 
-  it('一覧の項目はどれも本文から引いている（前からある例外を除く）', () => {
+  it('一覧の項目はどれも本文から引いている', () => {
     const uncited = Object.fromEntries(
       pagesWithRefs()
         .map(([page, h]) => {
@@ -72,7 +67,7 @@ describe('出典の番号と一覧', () => {
         })
         .filter(([, ids]) => ids.length > 0),
     );
-    expect(uncited).toEqual(UNCITED);
+    expect(uncited).toEqual({});
   });
 });
 
