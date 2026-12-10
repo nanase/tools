@@ -22,7 +22,7 @@ import {
   drawLandMap,
   loadPlaces,
   locateHere,
-  okPlace,
+  okPlaceWithHeight,
   type Place,
   placeAtMap,
   placeOfParams,
@@ -60,7 +60,7 @@ const ZOOM = 2.8;
 
 /* ---------- 観測地 ---------- */
 const savedSite = stored('site');
-let site: Place = okPlace(savedSite) ? savedSite : TOKYO;
+let site: Place = okPlaceWithHeight(savedSite) ? savedSite : TOKYO;
 const obs = (): Obs => ({ lat: site.lat, lon: site.lon, h: site.h || 0 });
 
 /* ---------- 表示の設定 ---------- */

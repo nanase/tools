@@ -4,37 +4,9 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-const { page } = vi.hoisted(() => {
-  /**
-   * 何を読んでも呼んでも通る偽の要素。書いた値は残り、読んでいない名前は同じ偽物を返す。
-   * addEventListener で登録した処理は fire で呼ぶ
-   */
-  function fake(): Fake {
-    const kept = new Map<PropertyKey, unknown>();
-    const on = new Map<string, (e: unknown) => void>();
-    const self: Fake = new Proxy((() => {}) as unknown as Fake, {
-      get(_, k) {
-        if (k === 'addEventListener') return (type: string, f: (e: unknown) => void) => on.set(type, f);
-        if (k === 'fire') return (type: string, e?: unknown) => on.get(type)?.(e);
-        if (k === Symbol.toPrimitive) return () => 0;
-        if (k === Symbol.iterator) return [][Symbol.iterator].bind([]);
-        if (k === 'then') return undefined;
-        if (!kept.has(k)) kept.set(k, fake());
-        return kept.get(k);
-      },
-      set(_, k, v) {
-        kept.set(k, v);
-        return true;
-      },
-      apply: () => fake(),
-    });
-    return self;
-  }
-  interface Fake {
-    // biome-ignore lint/suspicious/noExplicitAny: 偽物はどの型の要素の代わりにもなる
-    [k: string]: any;
-    (...a: unknown[]): Fake;
-  }
+const { page } = await vi.hoisted(async () => {
+  const { fakeElement: fake } = await import('./helpers/fake-element');
+  type Fake = ReturnType<typeof fake>;
   const els = new Map<string, Fake>();
   const choices = new Map<Fake, (v: string) => void>();
   return {
