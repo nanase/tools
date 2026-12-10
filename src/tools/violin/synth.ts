@@ -160,7 +160,8 @@ self.onmessage = (e: MessageEvent<SynthIn>) => {
       pl.setTune(tune);
       pump();
     } else if (!pl) {
-      /* 初期化の前は何もしない */
+      /* 初期化の前は何もしない。曲は始められないので知らせる（受け手が演奏中の印を下ろす） */
+      if (m.type === 'piece') post({ type: 'error', msg: '初期化できていません' });
     } else if (m.type === 'body') pl.setBody(m.body);
     else if (m.type === 'vib') pl.setVib(m.vib);
     else if (m.type === 'manual') {

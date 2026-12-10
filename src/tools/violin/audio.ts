@@ -38,6 +38,8 @@ export class ViolinAudio {
   private inPiece = false;
   /** 曲を頼んで、'piece' の知らせがまだ来ていない */
   private starting = false;
+  /** 計算の Worker が壊れた（読み込めないなど）。曲の知らせが来ないので、演奏中の印を立てない */
+  private broken = false;
   private feelV = { fluct: 1, rough: 0.03, press: 1 };
   private tuneV = [0, 0, 0, 0];
   private scopeOn = false;
@@ -116,6 +118,10 @@ export class ViolinAudio {
           this.onError?.(m.msg);
         }
       };
+      w.onerror = () => {
+        this.broken = true;
+        this.inPiece = false;
+      };
       this.synth = w;
       this.send({ type: 'feel', ...this.feelV });
       this.send({ type: 'tune', cent: this.tuneV });
@@ -189,7 +195,7 @@ export class ViolinAudio {
     this.idle.keep();
     this.bowing = false;
     /* Worker の 'piece' の知らせを待たない（遅れる間に AudioContext を止めないように） */
-    this.inPiece = true;
+    this.inPiece = !this.broken;
     this.starting = true;
     this.send({ type: 'piece', piece, data, expr, tempo, beat });
   }

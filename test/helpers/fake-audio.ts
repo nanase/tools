@@ -49,6 +49,7 @@ class FakeWorkletNode {
 /** 送られたものを捨てる Worker の代わり。知らせは試験から onmessage へ渡す（渡さなければ、まだ届いていないことになる） */
 export class FakeWorker {
   onmessage: ((e: { data: unknown }) => void) | null = null;
+  onerror: (() => void) | null = null;
   postMessage(): void {}
 }
 
