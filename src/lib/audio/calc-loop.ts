@@ -51,6 +51,7 @@ export class CalcLoop<Job, Out> {
 
   private post(): void {
     if (!this.o.source.send(this.o.worker)) {
+      this.spin.hidden = true;
       this.o.empty();
       return;
     }
