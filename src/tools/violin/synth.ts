@@ -73,7 +73,9 @@ let port: MessagePort | null = null,
   ringPos = 0,
   sinceWave = 0,
   feel = { fluct: 1, rough: 0.03, press: 1 },
-  tune = [0, 0, 0, 0];
+  tune = [0, 0, 0, 0],
+  /** 初期化で出た例外（曲を始められない理由として返す） */
+  initError = '';
 const ring = new Float32Array(SCOPE_N);
 
 const post = (m: SynthOut) => postMessage(m);
@@ -160,7 +162,8 @@ self.onmessage = (e: MessageEvent<SynthIn>) => {
       pl.setTune(tune);
       pump();
     } else if (!pl) {
-      /* 初期化の前は何もしない */
+      /* 初期化の前は何もしない。曲は始められないので知らせる（受け手が演奏中の印を下ろす） */
+      if (m.type === 'piece') post({ type: 'error', msg: initError || '初期化できていません' });
     } else if (m.type === 'body') pl.setBody(m.body);
     else if (m.type === 'vib') pl.setVib(m.vib);
     else if (m.type === 'manual') {
@@ -192,6 +195,7 @@ self.onmessage = (e: MessageEvent<SynthIn>) => {
     } else if (m.type === 'flush') flush();
     pump();
   } catch (err) {
+    if (m.type === 'init') initError = String(err);
     post({ type: 'error', msg: String(err) });
   }
 };

@@ -47,6 +47,7 @@ export class OrganAudio {
   }
   /** AudioContext を止める（次に鳴らすときに動かし直す） */
   suspend(): void {
+    this.idle.stop();
     void this.ac?.suspend();
   }
   /** AudioContext の時刻 [s]（作る前・止めている間は null） */
@@ -72,8 +73,10 @@ export class OrganAudio {
       else if (e.data.type === 'budget') this.onBudget?.(e.data.n);
     };
     this.node = node;
+    /* ready() を通さずに動き直ることもある（指を離したときの resume など）ので、そのときも数え直す */
     ac.addEventListener('statechange', () => {
-      if (ac.state !== 'running') this.onLost?.();
+      if (ac.state === 'running') this.idle.keep();
+      else this.onLost?.();
     });
     if (this.wind) this.post({ type: 'wind', w: this.wind });
     if (this.room) this.post({ type: 'room', r: this.room });

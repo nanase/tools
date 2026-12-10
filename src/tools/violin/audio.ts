@@ -36,6 +36,10 @@ export class ViolinAudio {
   private pos: { at: number; t: number } | null = null;
   private bowing = false;
   private inPiece = false;
+  /** 曲を頼んで、'piece' の知らせがまだ来ていない */
+  private starting = false;
+  /** 計算の Worker が壊れた（読み込めないなど）。曲の知らせが来ないので、演奏中の印を立てない */
+  private broken = false;
   private feelV = { fluct: 1, rough: 0.03, press: 1 };
   private tuneV = [0, 0, 0, 0];
   private scopeOn = false;
@@ -57,6 +61,7 @@ export class ViolinAudio {
 
   /** AudioContext を止める（次に鳴らすときに動かし直す） */
   suspend(): void {
+    this.idle.stop();
     void this.ac?.suspend();
   }
 
@@ -77,8 +82,10 @@ export class ViolinAudio {
       if (e.data.type === 'pos' && e.data.at !== null) this.pos = { at: e.data.at, t: e.data.t };
     };
     this.node = node;
+    /* ready() を通さずに動き直ることもある（指を離したときの resume など）ので、そのときも数え直す */
     ac.addEventListener('statechange', () => {
-      if (ac.state !== 'running') this.onLost?.();
+      if (ac.state === 'running') this.idle.keep();
+      else this.onLost?.();
     });
     if (this.room) this.post({ type: 'room', r: this.room });
     return this.startSynth(ac.sampleRate);
@@ -98,12 +105,22 @@ export class ViolinAudio {
         if (m.type === 'frames') this.onFrames?.(m.frames);
         else if (m.type === 'wave') this.onWave?.(m.y, m.fs);
         else if (m.type === 'piece') {
-          this.inPiece = true;
+          /* playPiece でも立てる。前の曲の 'done' が後から届いても、ここで立て直す */
+          this.inPiece = !this.broken;
+          this.starting = false;
           this.onPiece?.(m.v, m.dur, m.b0, m.b1);
         } else if (m.type === 'done') {
           this.inPiece = false;
           this.onDone?.();
-        } else this.onError?.(m.msg);
+        } else {
+          /* 始められなかった曲には 'done' が来ないので、ここで印を下ろす */
+          if (this.starting) this.inPiece = false;
+          this.onError?.(m.msg);
+        }
+      };
+      w.onerror = () => {
+        this.broken = true;
+        this.inPiece = false;
       };
       this.synth = w;
       this.send({ type: 'feel', ...this.feelV });
@@ -177,6 +194,9 @@ export class ViolinAudio {
   playPiece(piece: Piece, data: PieceData, expr: Expr, tempo: number, beat: number | null): void {
     this.idle.keep();
     this.bowing = false;
+    /* Worker の 'piece' の知らせを待たない（遅れる間に AudioContext を止めないように） */
+    this.inPiece = !this.broken;
+    this.starting = true;
     this.send({ type: 'piece', piece, data, expr, tempo, beat });
   }
 

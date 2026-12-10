@@ -49,6 +49,30 @@ describe('IdleSuspend', () => {
     expect(f.suspend).toHaveBeenCalledTimes(1);
   });
 
+  it('stop を呼ぶと、busy の間の数え直しもやめる', () => {
+    const f = fake();
+    let busy = true;
+    const s = new IdleSuspend({ ac: () => f.ac, busy: () => busy, ms: 1000 });
+    s.keep();
+    vi.advanceTimersByTime(2500);
+    s.stop();
+    expect(vi.getTimerCount()).toBe(0);
+    busy = false;
+    vi.advanceTimersByTime(5000);
+    expect(f.suspend).not.toHaveBeenCalled();
+  });
+
+  it('stop のあとも、keep で数え直せる', () => {
+    const f = fake();
+    const s = new IdleSuspend({ ac: () => f.ac, busy: () => false, ms: 1000 });
+    s.stop();
+    s.keep();
+    s.stop();
+    s.keep();
+    vi.advanceTimersByTime(1000);
+    expect(f.suspend).toHaveBeenCalledTimes(1);
+  });
+
   it('AudioContext がまだ無ければ何もしない', () => {
     const s = new IdleSuspend({ ac: () => null, busy: () => false, ms: 10 });
     s.keep();

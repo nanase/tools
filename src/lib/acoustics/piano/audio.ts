@@ -61,6 +61,7 @@ export class PianoAudio {
 
   /** AudioContext を止める（次に鳴らすときに動かし直す） */
   suspend(): void {
+    this.idle.stop();
     void this.ac?.suspend();
   }
 
@@ -84,8 +85,10 @@ export class PianoAudio {
     /* 音量とリミッタ（ff の和音で割れないように） */
     this.out = new MasterOut(ac, node, this.db);
     this.node = node;
+    /* ready() を通さずに動き直ることもある（指を離したときの resume など）ので、そのときも数え直す */
     ac.addEventListener('statechange', () => {
-      if (ac.state !== 'running') this.onLost?.();
+      if (ac.state === 'running') this.idle.keep();
+      else this.onLost?.();
     });
     if (this.board) this.post({ type: 'board', d: this.board });
     if (this.room) this.post({ type: 'room', r: this.room });
