@@ -14,8 +14,7 @@ import { audio, barOf, curK, entryAt, isPlaying, mplay, player, S, soundingGroup
 import { draw, hitParts, posText, showEd } from './view';
 
 const NO_SOUND = '音を出せませんでした';
-/** 鳴らせなかったことを知らせる。鳴らせたら消す */
-const sndMsg = (ok: boolean) => txt('#snd-msg', ok ? '' : NO_SOUND);
+const sndMsg = (s: string) => txt('#snd-msg', s);
 
 let previewBus: GainNode | null = null;
 /** 止まっている間の試聴（和音 1 つ） */
@@ -23,7 +22,7 @@ export function preview(k: number): void {
   const e = S.entries[k];
   if (!e || isPlaying()) return;
   void audio.ready().then((ok) => {
-    sndMsg(ok);
+    sndMsg(ok ? '' : NO_SOUND);
     const ac = audio.ac,
       g = audio.bus();
     if (!ok || !ac || !g) return;
@@ -53,7 +52,7 @@ export async function play(): Promise<void> {
   const k = S.sel ?? S.cue;
   const ok = await (S.M ? mplay.start(k > 0 ? (S.entries[k]?.start ?? 0) : 0) : player.start(k));
   /* 和音がなくて弾かないときは、鳴らせなかったことにしない */
-  if (S.entries.length) sndMsg(ok);
+  if (S.M || S.song.chords.length) sndMsg(ok ? '' : NO_SOUND);
   if (!ok) return;
   syncPlay();
   requestAnimationFrame(frame);

@@ -35,6 +35,8 @@ const S = {
   playing: false,
   /** まだ 1 度も再生していない（再生に失敗したら戻す） */
   preview: true,
+  /** 1 度でも鳴らせたか */
+  sounded: false,
   /** 残響が消えるまで図を流す時刻 [ms] */
   tailEnd: 0,
   levels: false,
@@ -70,25 +72,23 @@ playBtn.addEventListener('click', () => {
   else start();
 });
 const NO_SOUND = '音を出せませんでした';
-/** 1 度でも鳴らせたか */
-let sounded = false;
 function start(): void {
   S.playing = true;
   S.preview = false;
   audio.post({ type: 'play', on: true, pos: model.pos });
   syncUi();
   void audio.ready().then((ok) => {
-    /* 結果が届く前に止めたとき（画面を隠したときなど）は知らせない */
-    txt('#snd-msg', !ok && S.playing ? NO_SOUND : '');
+    /* 失敗の知らせは再生中の分だけ出す。止めた後に届いた失敗では書き換えない */
+    if (ok || S.playing) txt('#snd-msg', ok ? '' : NO_SOUND);
     if (ok) {
-      sounded = true;
+      S.sounded = true;
       return;
     }
     stop();
-    if (sounded) return;
+    if (S.sounded) return;
     /* 開いた直後の、計算で描く図に戻す */
     S.preview = true;
-    filled = false;
+    spec.fill(model);
     syncUi();
   });
 }

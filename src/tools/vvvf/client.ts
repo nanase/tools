@@ -43,8 +43,8 @@ let dirtyMap = true;
 
 /* ---------- 運転 ---------- */
 const NO_SOUND = '音を出せませんでした';
-/** 音を用意する（押した操作の中で呼ぶ）。鳴らせなければ知らせる */
-function wakeSound(): void {
+/** 音の準備（押した操作の中で呼ぶ）。鳴らせなければ知らせる */
+function audioReady(): void {
   void audio.ready().then((ok) => txt('#snd-msg', ok ? '' : NO_SOUND));
 }
 const autoBtn = $<HTMLButtonElement>('#vv-auto'),
@@ -75,7 +75,7 @@ audio.onRun = (m) => {
   if (change) syncUi();
 };
 autoBtn.addEventListener('click', () => {
-  wakeSound();
+  audioReady();
   if (S.kind === 'auto') audio.post({ type: 'hand', lever: 0 });
   else audio.post({ type: 'auto' });
 });
@@ -83,7 +83,7 @@ stopBtn.addEventListener('click', () => audio.halt());
 $('#vv-lev').addEventListener('click', (e) => {
   const b = (e.target as Element).closest<HTMLButtonElement>('button[data-l]');
   if (!b) return;
-  wakeSound();
+  audioReady();
   audio.post({ type: 'hand', lever: Number(b.dataset.l) });
 });
 /* 車種を変えても速度と運転の状態は保つ（同じ速度で音を比べられる） */

@@ -8,8 +8,12 @@ import { bodyDesc, type PluckMsg } from '@lib/acoustics/guitar/engine';
 import { type Guitar, type Modes, modesOf, pluckOf, toolOf, tuneCoupled } from '@lib/acoustics/guitar/model';
 import { setOf, stringPhys, tuningOf } from '@lib/acoustics/guitar/strings';
 import type { GtMsg } from '@lib/acoustics/guitar/worklet';
+import workletUrl from '@lib/acoustics/guitar/worklet.ts?worker&url';
 import { reverbSpec, roomOf } from '@lib/audio/reverb';
 import { noteHz } from '@lib/music/note';
+
+/** ギターのワークレットの URL。GtrVoices を作る前に読み込む */
+export const gtrWorklet: string = workletUrl;
 
 export type GtKind = 'steel' | 'nylon';
 const OPEN = tuningOf('std').notes;

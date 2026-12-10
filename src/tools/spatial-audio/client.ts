@@ -232,8 +232,8 @@ async function start(): Promise<void> {
   S.playing = true;
   syncPlay();
   const ok = await audio.ready();
-  /* 結果が届く前に止めたとき（画面を隠したときなど）は知らせない */
-  txt('#snd-msg', !ok && S.playing ? NO_SOUND : '');
+  /* 失敗の知らせは再生中の分だけ出す。止めた後に届いた失敗では書き換えない */
+  if (ok || S.playing) txt('#snd-msg', ok ? '' : NO_SOUND);
   if (!ok || !S.playing) {
     S.playing = false;
     syncPlay();

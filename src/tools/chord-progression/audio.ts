@@ -3,13 +3,12 @@
  * ギターはギターのページの物理モデル（gtr.ts）、鍵盤は音色ごとの合成、ドラムは雑音と正弦波。
  * すべての音を部屋の残響（lib/audio/reverb.ts）に通す。予約の順と時刻は band.ts が決める
  */
-import workletUrl from '@lib/acoustics/guitar/worklet.ts?worker&url';
 import { makeContext, WorkletHost } from '@lib/audio/context';
 import { Reverb, reverbSpec, roomOf } from '@lib/audio/reverb';
 import { lookahead } from '@lib/music/auto-pause';
 import { noteHz as mtof } from '@lib/music/note';
 import { parkMiller } from '@lib/num/rng';
-import { type GtKind, GtrVoices } from './gtr';
+import { type GtKind, GtrVoices, gtrWorklet } from './gtr';
 import type { VoiceId } from './theory';
 
 export type Voice = VoiceId | 'bass' | 'cho' | 'kick' | 'snare' | 'hat' | 'rim' | 'tom' | 'crash' | 'clk';
@@ -70,7 +69,7 @@ export class CpAudio {
   onLost: (() => void) | null = null;
   /** AudioContext とギターのワークレット */
   private readonly wk = new WorkletHost({
-    url: workletUrl,
+    url: gtrWorklet,
     wake: true,
     make: () => {
       const ac = makeContext({ latencyHint: 'interactive' });

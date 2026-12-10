@@ -35,6 +35,7 @@ export class FakeAc extends EventTarget {
   }
   createGain = node;
   createDynamicsCompressor = node;
+  createConvolver = node;
   createAnalyser = node;
 }
 

@@ -3,21 +3,24 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CpAudio } from '../src/tools/chord-progression/audio';
 import { FakeAc, stubAudio } from './helpers/fake-audio';
 
-/** 音の経路を作るのに要るノードを足した AudioContext の代わりを置く。addModule は引数の関数にする */
-function stub(addModule?: () => Promise<void>): { acs: FakeAc[] } {
-  const { acs } = stubAudio();
+/**
+ * stubAudio() の AudioContext を、audioWorklet の addModule を引数の関数にしたものへ替える。
+ * 引数を省くと、audioWorklet の無い AudioContext になる。返すのは、作られるたびに呼ぶ関数
+ */
+function stub(addModule?: () => Promise<void>) {
+  const made = vi.fn();
+  stubAudio();
   vi.stubGlobal(
     'AudioContext',
     class extends FakeAc {
-      createConvolver = this.createGain;
       constructor() {
         super();
-        Object.assign(this, { audioWorklet: addModule ? { addModule } : undefined });
-        acs.push(this);
+        made();
+        Object.assign(this, { audioWorklet: addModule && { addModule } });
       }
     },
   );
-  return { acs };
+  return made;
 }
 
 beforeEach(() => {
@@ -31,11 +34,11 @@ afterEach(() => {
 describe('CpAudio.ready', () => {
   it('ワークレットを読み込めたら true で、2 度目は読み込み直さない', async () => {
     const addModule = vi.fn(() => Promise.resolve());
-    const { acs } = stub(addModule);
+    const made = stub(addModule);
     const a = new CpAudio();
     await expect(a.ready()).resolves.toBe(true);
     await expect(a.ready()).resolves.toBe(true);
-    expect(acs).toHaveLength(1);
+    expect(made).toHaveBeenCalledTimes(1);
     expect(addModule).toHaveBeenCalledTimes(1);
     expect(a.bus()).not.toBeNull();
   });
