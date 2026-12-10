@@ -215,7 +215,8 @@ function diamDay(id: Id, k: number): number {
   return v;
 }
 const side = () => window.matchMedia('(min-width:900px)').matches;
-const spanDays = () => (window.innerWidth < 640 ? 5 : side() ? 6 : 8) * 365.25;
+const narrow = () => window.matchMedia('(max-width:640px)').matches;
+const spanDays = () => (narrow() ? 5 : side() ? 6 : 8) * 365.25;
 const yearOf = (j: number) => jdToCal(j + TZ / 24).year;
 const jdOfYear = (y: number) => dateTimeToJd({ year: y, month: 1, day: 1, hour: 0, minute: 0, second: 0 }, TZ);
 
@@ -261,7 +262,7 @@ function text(
 function drawSize(): void {
   const W = sizeCv.clientWidth;
   if (!W) return;
-  const rh = side() ? Math.max(34, Math.floor((topCv.clientHeight + 10 - 28) / 7)) : window.innerWidth < 640 ? 30 : 34;
+  const rh = side() ? Math.max(34, Math.floor((topCv.clientHeight + 10 - 28) / 7)) : narrow() ? 30 : 34;
   const yT = 4;
   const H = yT + rh * 7 + 24;
   sizeGeo = { yT, rh };

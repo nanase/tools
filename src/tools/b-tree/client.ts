@@ -48,7 +48,7 @@ let ops: StageOps = [[], [], [], []];
 let pressCount = 0;
 
 /* スマートフォンの幅では数字が読める 15 個から始める */
-const SIZE_NOW = { ...SIZE, v: matchMedia('(max-width:619.98px)').matches ? 15 : SIZE.v };
+const SIZE_NOW = { ...SIZE, v: matchMedia('(max-width:620px)').matches ? 15 : SIZE.v };
 const page: DsPage<Cell, Stage, number, By> = new DsPage({
   id: 'bt',
   defs: DEFS,
