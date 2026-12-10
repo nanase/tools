@@ -435,7 +435,7 @@ a.unit:hover h3{text-decoration:underline;text-decoration-color:var(--ink-3);tex
 .msg.pv{color:var(--ink)}
 .msg.er{color:var(--warn)}
 /* 音の知らせ（.msg.er.snd-msg）。空の間は隠し、上に 6px の間隔を取る。間隔が違うページは各ツールの style.css で替える。
-   空でも場所を取るページには、この class を付けない（pole-zero だけは class を残し、style.css で空の間も表示する） */
+   ふだんの操作で知らせが出入りする pole-zero だけは、style.css で空の間も場所を取る */
 .snd-msg{margin:6px 8px 0}
 .snd-msg:empty{display:none}
 .chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
