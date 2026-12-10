@@ -9,7 +9,6 @@ const name = (path: string): string => path.replace('../../src/pages/', '').repl
 
 /** 本文から引いていない出典（直すのは別の issue） */
 const UNCITED: Record<string, string[]> = {
-  i2c: ['thy-r1'],
   mp3: ['thy-r8'],
   spi: ['thy-r1', 'thy-r2', 'thy-r3', 'thy-r4', 'thy-r5', 'thy-r6', 'thy-r7'],
 };
