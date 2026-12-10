@@ -121,7 +121,8 @@ export function locateHere(say: (msg: string) => void, set: (p: Place) => void, 
       const lat = pos.coords.latitude,
         lon = pos.coords.longitude;
       say('');
-      const near = await nearestPlace(lat, lon, 10);
+      // 地名は補足に使うだけなので、一覧を読めなければ付けずに現在地にする
+      const near = await nearestPlace(lat, lon, 10).catch(() => null);
       set({
         name: '現在地',
         sub: near ? `${near.name}付近` : '',
