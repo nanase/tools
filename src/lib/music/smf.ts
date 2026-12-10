@@ -157,7 +157,12 @@ export function readSmf(src: ArrayBuffer | Uint8Array): { ppq: number; tracks: S
         continue;
       }
       if (st === 0xf0 || st === 0xf7) {
-        p += vlq();
+        /* p += vlq() と書くと、vlq が進めた長さのバイトの分が失われる */
+        const len = vlq();
+        need(len);
+        p += len;
+        /* システムエクスクルーシブは、ランニングステータスを解除する。SMF の決まりではメタイベントも解除するが、そちらは省略を許して読む */
+        run = 0;
         continue;
       }
       run = st;

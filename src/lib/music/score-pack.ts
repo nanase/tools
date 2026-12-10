@@ -10,8 +10,13 @@ export const CODE = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456
 /** 時刻と長さの単位（1 拍 = 4 分音符を分ける数） */
 export const DIV = 480;
 
-/** 符号の文字列を数に戻す */
-export const unpack = (s: string): number => [...s].reduce((x, c) => x * 64 + CODE.indexOf(c), 0);
+/** 符号の文字列を数に戻す。64 文字の表にない文字は例外 */
+export const unpack = (s: string): number =>
+  [...s].reduce((x, c) => {
+    const i = CODE.indexOf(c);
+    if (i < 0) throw new Error(`符号にない文字 ${JSON.stringify(c)}`);
+    return x * 64 + i;
+  }, 0);
 
 /** 数を w 文字の符号にする。表せない値は例外 */
 export function pack(v: number, w: number): string {
