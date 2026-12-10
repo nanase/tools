@@ -93,6 +93,18 @@ describe('音声ファイルの読み込み', () => {
     expect(taken).toEqual([]);
     expect(loaded()).toBe(0);
   });
+  it('読めなかったあとに次のファイルを選ぶと、読み込み中の知らせに er を残さない', async () => {
+    let calls = 0;
+    const { pick, msg } = setup({
+      /* 1 回目は失敗し、2 回目は読み込み中のまま終わらない */
+      decode: () => (calls++ ? new Promise(() => {}) : Promise.reject(new Error('bad'))),
+    });
+    await pick(file('bad.wav'));
+    expect(msg.cls.has('er')).toBe(true);
+    await pick(file('next.wav'));
+    expect(msg.textContent).toBe('読み込み中…');
+    expect(msg.cls.has('er')).toBe(false);
+  });
   it('取り出しで例外が出ても、読めなかったものとする', async () => {
     const { pick, msg, loaded } = setup({
       take: () => {
