@@ -1,4 +1,5 @@
 ---
+import Cite from '@components/Cite.astro';
 import Refs from '@components/Refs.astro';
 
 // 動作原理と式
@@ -16,10 +17,10 @@ const REFS: readonly Ref[] = [
   <math display="block"><mrow><mi>V</mi><mo>(</mo><mi>t</mi><mo>)</mo><mo>=</mo><msub><mi>V</mi><mi>DD</mi></msub><mo>(</mo><mn>1</mn><mo>−</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>t</mi><mo>/</mo><msub><mi>R</mi><mi>p</mi></msub><msub><mi>C</mi><mi>b</mi></msub></mrow></msup><mo>)</mo></mrow></math>
   <math display="block"><mrow><msub><mi>t</mi><mi>r</mi></msub><mo>=</mo><mi>ln</mi><mfrac><mn>0.7</mn><mn>0.3</mn></mfrac><mo>·</mo><msub><mi>R</mi><mi>p</mi></msub><msub><mi>C</mi><mi>b</mi></msub><mo>≈</mo><mn>0.8473</mn><msub><mi>R</mi><mi>p</mi></msub><msub><mi>C</mi><mi>b</mi></msub></mrow></math>
 </div>
-<p>立ち上がり時間 <math><msub><mi>t</mi><mi>r</mi></msub></math> は 0.3 <math><msub><mi>V</mi><mi>DD</mi></msub></math> から 0.7 <math><msub><mi>V</mi><mi>DD</mi></msub></math> までの時間です。機器は 0.3 <math><msub><mi>V</mi><mi>DD</mi></msub></math>（VIL）より下を Low、0.7 <math><msub><mi>V</mi><mi>DD</mi></msub></math>（VIH）より上を High と読み、その間では直前の値を保ちます。</p>
+<p>立ち上がり時間 <math><msub><mi>t</mi><mi>r</mi></msub></math> は 0.3 <math><msub><mi>V</mi><mi>DD</mi></msub></math> から 0.7 <math><msub><mi>V</mi><mi>DD</mi></msub></math> までの時間です<Cite n={1} />。機器は 0.3 <math><msub><mi>V</mi><mi>DD</mi></msub></math>（VIL）より下を Low、0.7 <math><msub><mi>V</mi><mi>DD</mi></msub></math>（VIH）より上を High と読み、その間では直前の値を保ちます。</p>
 
 <h3>プルアップ抵抗の範囲</h3>
-<p>下げている機器は Low の電圧 0.4 V で <math><msub><mi>I</mi><mi>OL</mi></msub></math>（標準・ファストで 3 mA、ファストプラスで 20 mA）を流せます。抵抗が小さすぎると Low が下がりきらず、大きすぎると立ち上がりが上限（1000・300・120 ns）に間に合いません。</p>
+<p>下げている機器は Low の電圧 0.4 V で <math><msub><mi>I</mi><mi>OL</mi></msub></math>（標準・ファストで 3 mA、ファストプラスで 20 mA）を流せます。抵抗が小さすぎると Low が下がりきらず、大きすぎると立ち上がりが上限（1000・300・120 ns）に間に合いません<Cite n={1} />。</p>
 <div class="eqs">
   <math display="block"><mrow><msub><mi>R</mi><mrow><mi>p</mi><mo>(</mo><mi>min</mi><mo>)</mo></mrow></msub><mo>=</mo><mfrac><mrow><msub><mi>V</mi><mi>DD</mi></msub><mo>−</mo><msub><mi>V</mi><mrow><mi>OL</mi><mo>(</mo><mi>max</mi><mo>)</mo></mrow></msub></mrow><msub><mi>I</mi><mi>OL</mi></msub></mfrac></mrow></math>
   <math display="block"><mrow><msub><mi>R</mi><mrow><mi>p</mi><mo>(</mo><mi>max</mi><mo>)</mo></mrow></msub><mo>=</mo><mfrac><msub><mi>t</mi><mi>r</mi></msub><mrow><mn>0.8473</mn><mo>·</mo><msub><mi>C</mi><mi>b</mi></msub></mrow></mfrac></mrow></math>
@@ -28,7 +29,7 @@ const REFS: readonly Ref[] = [
 
 <h3>通信の手順</h3>
 <ul class="tl">
-  <li>開始: SCL が High のまま SDA を Low へ</li>
+  <li>開始: SCL が High のまま SDA を Low へ<Cite n={1} /></li>
   <li>ビット: SDA は SCL が Low の間に変え、SCL が High の間に読む</li>
   <li>最初の 8 ビット: 宛先の 7 ビットのアドレスと読み書きの 1 ビット（0 が書き込み）</li>
   <li>9 ビット目: 受け手が SDA を Low にすれば ACK、High のままなら NACK</li>
