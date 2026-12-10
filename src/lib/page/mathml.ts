@@ -16,7 +16,9 @@ export const mo = (x: string): string => `<mo>${x}</mo>`;
 /** 指数表記の数（3.80 × 10⁻⁴）。仮数は小数 d 桁、仮数と指数の負は − にする。0 は指数を求められないので 0 と出す */
 export const mexp = (v: number, d = 2): string => {
   if (v === 0) return mn(0);
-  const e = Math.floor(Math.log10(Math.abs(v)));
+  let e = Math.floor(Math.log10(Math.abs(v)));
+  /* 丸めで仮数が 10 に上がったら、指数へ繰り上げる */
+  if (Math.abs(Number((v / 10 ** e).toFixed(d))) >= 10) e++;
   return `<mrow>${mn((v / 10 ** e).toFixed(d))}<mo>×</mo><msup><mn>10</mn>${mn(e)}</msup></mrow>`;
 };
 export const one = mn(1),

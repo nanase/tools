@@ -30,7 +30,7 @@ describe('MathML の部品の出力', () => {
     };
     expect(m.mexp(3.8e-4)).toBe('<mrow><mn>3.80</mn><mo>×</mo><msup><mn>10</mn><mn>−4</mn></msup></mrow>');
     expect(m.mexp(12345, 3)).toBe('<mrow><mn>1.234</mn><mo>×</mo><msup><mn>10</mn><mn>4</mn></msup></mrow>');
-    for (const v of [3.8e-4, 1.234e7, 1, 0.999999, 9.9999e-5])
+    for (const v of [3.8e-4, 1.234e7, 1])
       for (const d of [1, 2, 3]) expect(m.mexp(v, d)).toBe(legacy(v, d));
   });
 
@@ -41,6 +41,16 @@ describe('MathML の部品の出力', () => {
 
   it('mexp は 0 を指数表記にせず 0 と出す', () => {
     for (const v of [0, -0]) expect(m.mexp(v, 3)).toBe('<mn>0</mn>');
+  });
+
+  it('mexp は仮数が丸めで 10 になるとき、指数を 1 つ上げる', () => {
+    const ten = (c: string, e: string) => `<mrow><mn>${c}</mn><mo>×</mo><msup><mn>10</mn><mn>${e}</mn></msup></mrow>`;
+    expect(m.mexp(9.9999e-5)).toBe(ten('1.00', '−4'));
+    expect(m.mexp(-9.9999e-5)).toBe(ten('−1.00', '−4'));
+    expect(m.mexp(0.999999, 3)).toBe(ten('1.000', '0'));
+    /* 丸めても 10 に届かない値は、そのままの指数 */
+    expect(m.mexp(9.994e-5)).toBe(ten('9.99', '−5'));
+    expect(m.mexp(9.9999e-5, 4)).toBe(ten('9.9999', '−5'));
   });
 
   it('記号と定数', () => {
