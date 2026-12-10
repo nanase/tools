@@ -18,7 +18,8 @@ function workerOf() {
 }
 
 function make(has = true) {
-  const w = workerOf(),
+  const input = { has },
+    w = workerOf(),
     sent: Worker[] = [],
     done: unknown[] = [],
     empty = vi.fn();
@@ -27,14 +28,14 @@ function make(has = true) {
     source: {
       send: (x) => {
         sent.push(x);
-        return has;
+        return input.has;
       },
     },
     job: (id) => ({ id }),
     empty,
     done: (o) => done.push(o),
   });
-  return { w, sent, done, empty, calc };
+  return { input, w, sent, done, empty, calc };
 }
 
 beforeEach(() => {
@@ -85,6 +86,19 @@ describe('CalcLoop', () => {
     calc.run();
     vi.advanceTimersByTime(20);
     expect(w.posted).toEqual([]);
+    expect(empty).toHaveBeenCalledTimes(1);
+    expect(spin.hidden).toBe(true);
+  });
+  it('計算中に音源のない入力へ切り替えたら、頼み直さず、計算中の表示を消して empty を呼ぶ', () => {
+    const { input, w, calc, done, empty } = make();
+    calc.run();
+    vi.advanceTimersByTime(20);
+    input.has = false;
+    calc.run();
+    vi.advanceTimersByTime(20);
+    w.reply('old');
+    expect(w.posted).toEqual([{ id: 1 }]);
+    expect(done).toEqual([]);
     expect(empty).toHaveBeenCalledTimes(1);
     expect(spin.hidden).toBe(true);
   });
