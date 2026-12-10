@@ -213,6 +213,32 @@ describe('現在地', () => {
       h: Math.max(0, Math.round(altitude ?? 0)),
     });
   });
+
+  it('地名の一覧を読めなくても、地名を付けずに現在地にする', async () => {
+    // 読んだ一覧はモジュールが覚えるので、読み直した別のモジュールで試す
+    vi.resetModules();
+    vi.doMock('../../src/lib/geo/places.json', () => {
+      throw new Error('読み込めない');
+    });
+    const coords = { latitude: 35.6896, longitude: 139.6918, altitude: 12.4 };
+    // vi.fn は返った Promise の拒否を受け取ってしまうので、素の関数にする（拒否が残れば vitest が落とす）
+    const getCurrentPosition = (ok: (p: unknown) => void) => ok({ coords });
+    const said: string[] = [];
+    const set = vi.fn();
+    vi.stubGlobal('navigator', { geolocation: { getCurrentPosition } });
+    try {
+      const site = await import('../../src/lib/geo/site');
+      await expect(site.loadPlaces()).rejects.toThrow();
+      site.locateHere((t) => said.push(t), set);
+      await vi.waitFor(() => expect(set).toHaveBeenCalled());
+    } finally {
+      vi.unstubAllGlobals();
+      vi.doUnmock('../../src/lib/geo/places.json');
+      vi.resetModules();
+    }
+    expect(said).toEqual([HERE_TEXT.busy, '']);
+    expect(set).toHaveBeenCalledWith({ name: '現在地', sub: '', lat: 35.6896, lon: 139.6918, h: 12 });
+  });
 });
 
 describe('世界地図', () => {
