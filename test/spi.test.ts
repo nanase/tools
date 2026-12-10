@@ -99,6 +99,26 @@ describe('デイジーチェーン', () => {
     expect([1, 2, 3].map((i) => hex(s.devs[i].got.at(-1) ?? 0))).toEqual(['0x5A', '0x07', '0x2A']);
     expect(hx(s.devs[0].got)).toBe(hx([LEDS[2].init, LEDS[1].init, LEDS[0].init]));
   });
+  it('往復の遅れに入る出力の遅れは、MISO へ出す LED 3 の 1 台分', () => {
+    const s = run({ conn: 'chain' }),
+      fall = s.edges.find((e) => !e.rise);
+    expect(s.rt).toBeCloseTo(2 * s.d + LEDS[2].tv, 15);
+    /* 模擬でも、LED 3 の出力の変化は立ち下がりからこの遅れの後にマスタへ届く */
+    expect(s.out[3].some((x) => Math.abs(x.t + s.d - (fall?.t ?? 0) - s.rt) < 1e-15)).toBe(true);
+  });
+  it('8・10・12・15 MHz は読み取りが間に合い、20 MHz は間に合わない', () => {
+    for (const f of [8e6, 10e6, 12e6, 15e6]) {
+      const s = run({ conn: 'chain', f });
+      expect(resultOf(s)).toBe('ok');
+      expect(s.margin).toBeGreaterThan(0);
+    }
+    const s = run({ conn: 'chain', f: 20e6 });
+    expect(s.margin).toBeLessThan(0);
+    expect(resultOf(s)).toBe('late');
+  });
+  it('遅れが間に合う速さで LSB からにすると、失敗の理由はビットの順', () => {
+    expect(resultOf(run({ conn: 'chain', order: 'lsb', f: 10e6 }))).toBe('order');
+  });
 });
 
 describe('語り', () => {
