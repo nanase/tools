@@ -313,7 +313,8 @@ export function simulate(c: Config): Sim {
         ]
       : [{ t: -1, v: 1, b: null }],
   );
-  const rt = 2 * d + (chain ? LEDS.reduce((s, x) => s + x.tv, 0) : DEVS[c.dest].tv);
+  /* 3 台は同じ SCK で動くので、デイジーチェーンでも MISO の遅れは出力する LED 3 の 1 台分 */
+  const rt = 2 * d + (chain ? LEDS[2].tv : DEVS[c.dest].tv);
   const modeOk = (chain ? LEDS : sel.map((s) => DEVS[s])).every((x) => sampleRising(x.mode) === sampleRising(c.mode));
   return {
     c,
