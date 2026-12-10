@@ -41,11 +41,14 @@ export const fileBar = (smf: Smf): number => (smf.starts.length > 1 ? smf.starts
 
 /**
  * 曲の音符のデータの読み込み。読み込んだデータは曲の id ごとに覚える。
- * ファイルの曲（'file'）は選び直すたびに別のデータになるので、dropFile で捨てる
+ * ファイルの曲（'file'）は選び直すたびに別のデータになるので、dropFile で捨てる。
+ * 捨てる前に始めた読み込みの結果は、呼んだ側には返すが覚えない
  */
 export class PieceCache<P extends PieceHead, D> {
   /** 曲の id → 読み込んだデータ */
   private readonly m = new Map<string, D>();
+  /** dropFile を呼んだ回数（ファイルの曲の読み込みの途中で、曲が替わったかを見る） */
+  private drops = 0;
 
   constructor(private readonly load: (pc: P) => Promise<D>) {}
 
@@ -53,12 +56,13 @@ export class PieceCache<P extends PieceHead, D> {
   async get(pc: P): Promise<D | null> {
     let d = this.m.get(pc.v);
     if (!d) {
+      const drops = this.drops;
       try {
         d = await this.load(pc);
       } catch {
         return null;
       }
-      this.m.set(pc.v, d);
+      if (pc.v !== 'file' || drops === this.drops) this.m.set(pc.v, d);
     }
     return d;
   }
@@ -70,6 +74,7 @@ export class PieceCache<P extends PieceHead, D> {
 
   /** ファイルの曲のデータを捨てる（ファイルを開いた・パートを選び直したとき） */
   dropFile(): void {
+    this.drops++;
     this.m.delete('file');
   }
 }

@@ -15,10 +15,6 @@
 :where(#in-tab:not([data-src="file"])) #p-file{display:none}
 .a-in.drop,.a-img.drop{border-color:var(--focus);box-shadow:inset 0 0 0 1px var(--focus)}
 
-/* 計算結果 */
-.m-sub{letter-spacing:0}
-.m-main .m-sub{margin-top:2px}
-
 /* ---------- 画像 ---------- */
 /* 画像そのものの上に描く印（選んだブロック・拡大の範囲）は、どの色の画像でも見えるよう黒と白を重ねる */
 .iv{position:relative;width:100%;max-width:min(100%,calc(var(--ivh,720px) * var(--ar,1.333)));margin:0 auto;border:1px solid var(--line);background:var(--inset);line-height:0;cursor:crosshair;touch-action:manipulation;-webkit-tap-highlight-color:transparent}

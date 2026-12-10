@@ -46,10 +46,6 @@
 .aa-set[hidden]{display:none}
 .a-set .aa-sets+.ptab{margin-top:6px}
 
-/* 計算結果 */
-.m-sub{letter-spacing:0}
-.m-main .m-sub{margin-top:2px}
-
 /* 年表: 選んでいる手法の行に地の色 */
 #aa-hist tr.sel td,#aa-hist tr.sel th{background:var(--inset)}
 #aa-hist td.y{font:500 13px var(--mono);white-space:nowrap}

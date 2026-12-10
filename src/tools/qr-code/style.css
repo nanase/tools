@@ -29,8 +29,6 @@
 .q-txt textarea:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
 .q-cnt{display:flex;flex-wrap:wrap;gap:2px 12px;margin:0;font:500 12px/1.5 var(--mono);color:var(--ink-3)}
 .q-cnt b{color:var(--ink-2)}
-.m-sub{letter-spacing:0}
-.m-main .m-sub{margin-top:2px}
 
 /* ---------- QR コードの構造 ---------- */
 .q-stagerow{margin:2px 0 18px}

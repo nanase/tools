@@ -67,10 +67,6 @@
 /* 音 */
 #tf-sndmsg:empty{display:none}
 
-/* 計算結果 */
-.m-sub{letter-spacing:0}
-.m-main .m-sub{margin-top:2px}
-
 /* 全画面: 説明・映像・工程のボタンを縦に並べ、映像を残りの高さいっぱいに広げる。設定は浮かぶ枠（lib/ui/fullscreen.ts） */
 .tf-stage.fs-on{display:flex;flex-direction:column;padding:8px 8px 4px;background:var(--bg)}
 .tf-stage.fs-on .tf-view{flex:1;min-height:0;aspect-ratio:auto}

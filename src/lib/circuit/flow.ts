@@ -16,7 +16,10 @@ export function flowSpeed(i: number, cutoff: number, floor: number): number {
   return a < cutoff ? 0 : Math.max(floor, 160 * (a / 0.02) ** 0.35);
 }
 
-/** 折れ線に沿って流れる粒の列。長さに応じた数の粒を gap おきに並べる */
+/**
+ * 折れ線に沿って流れる粒の列。長さに応じた数の粒を gap おきに並べる。
+ * 長さ 0 の折れ線は粒を 1 つだけその点に置き、点が無ければ粒を作らない
+ */
 export class DotRun {
   readonly len: number;
   readonly dots: SVGCircleElement[] = [];
@@ -36,7 +39,7 @@ export class DotRun {
   ) {
     this.seg = pts.slice(1).map((p, i) => Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]));
     this.len = this.seg.reduce((a, b) => a + b, 0);
-    const n = Math.max(1, Math.round(this.len / gap));
+    const n = pts.length ? Math.max(1, Math.round(this.len / gap)) : 0;
     for (let k = 0; k < n; k++) {
       const c = svgEl('circle');
       c.setAttribute('r', '2.6');
@@ -45,7 +48,7 @@ export class DotRun {
       g.appendChild(c);
       this.dots.push(c);
     }
-    this.gap = this.len / n;
+    this.gap = n ? this.len / n : 0;
   }
 
   /** 折れ線の上の距離 s の点 */
@@ -54,7 +57,7 @@ export class DotRun {
     let i = 0;
     while (i < seg.length - 1 && s > seg[i]) s -= seg[i++];
     const [x0, y0] = pts[i],
-      [x1, y1] = pts[i + 1],
+      [x1, y1] = pts[i + 1] ?? pts[i],
       f = seg[i] ? s / seg[i] : 0;
     return [x0 + (x1 - x0) * f, y0 + (y1 - y0) * f];
   }
@@ -66,12 +69,13 @@ export class DotRun {
     this.vis = false;
   }
 
-  /** 進みを ph にして、粒を置く */
+  /** 進みを ph にして、粒を置く。長さ 0 の折れ線では、渡された値を使わず進みを 0 にする */
   show(ph: number): void {
-    this.ph = ph;
     const { len, gap } = this;
+    /* 呼ぶ側は gap や len の剰余で進みを作るので、長さ 0 では NaN が届く */
+    this.ph = len ? ph : 0;
     this.dots.forEach((c, k) => {
-      const [x, y] = this.at((((ph + k * gap) % len) + len) % len);
+      const [x, y] = this.at(len ? (((ph + k * gap) % len) + len) % len : 0);
       c.setAttribute('cx', x.toFixed(1));
       c.setAttribute('cy', y.toFixed(1));
       if (!this.vis) c.setAttribute('visibility', 'visible');

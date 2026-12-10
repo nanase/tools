@@ -57,6 +57,12 @@ describe('曲データの符号', () => {
     expect(() => pack(64, 1)).toThrow();
     expect(() => pack(0.5, 3)).toThrow();
   });
+  it('64 文字の表にない文字は例外にする', () => {
+    expect(() => unpack('A+')).toThrow('符号にない文字');
+    const one = pack(0, 3) + pack(480, 3) + pack(72, 2) + pack(0, 1);
+    expect(() => unpackNotes(`${one.slice(0, 8)}=`, false)).toThrow('符号にない文字');
+    expect(() => unpackNotes(`${one} A`, true)).toThrow('符号にない文字');
+  });
   it('音符を戻す: 前の音からの間の合計が時刻になり、時刻と長さは 1 拍を DIV に分けた単位', () => {
     const data =
       pack(480, 3) + pack(240, 3) + pack(60, 2) + pack(0, 1) + pack(240, 3) + pack(480, 3) + pack(40, 2) + pack(1, 1);

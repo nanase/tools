@@ -21,7 +21,7 @@
 @media (--max-479){.presp button{padding:0 6px}}
 
 /* 計算結果 */
-.m-main .m-sub{margin-top:2px;font-family:var(--sans);font-size:12.5px;letter-spacing:0;font-weight:400}
+.m-main .m-sub{font-family:var(--sans);font-size:12.5px;font-weight:400}
 .m-main .m-note{font-size:12.5px;letter-spacing:0;font-weight:400}
 .m dd.rng{font-size:16px}
 /* BPF・BSF では下と上の 2 つの値を 2 行に出す。応答を変えても高さが変わらないよう、いつも 2 行を取る */
