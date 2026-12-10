@@ -230,7 +230,7 @@ describe('弦と胴のモード', () => {
         r = C.sub(C.sub(w, C.cx(m.w0[i], m.s0[i])), C.cx(-k * y.im, k * y.re));
       return Math.hypot(r.re, r.im) / m.w0[i];
     };
-    it('Newton 法が 8 回で収まらない場面でも、胴の損失は 0 にならず、第 1 部分音は式を満たす', () => {
+    it('Newton 法の反復が 8 回を超える場面でも、胴の損失は 0 にならず、第 1 部分音は式を満たす', () => {
       /* 乱数で作った設定から見つけた例。13 回で収束する */
       const body = makeBody({ type: 'classical', wood: 'cedar', h: 1.5723e-3, V: 26.508e-3, dh: 52.784e-3 }),
         p = stringPhys({ m: 'nylonw', d: 0.40135e-3, T: 205.28 }),
