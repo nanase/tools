@@ -257,6 +257,32 @@ describe('ワークレットを読み込んで鳴らし始める', () => {
     expect(await host().load()).toBe(false);
   });
 
+  /** audioWorklet の無い AudioContext（安全でない文脈の http・古いブラウザ） */
+  const noWorklet = (): AudioContext => {
+    const ac = new FakeAc();
+    Reflect.deleteProperty(ac, 'audioWorklet');
+    return ac as unknown as AudioContext;
+  };
+
+  it('AudioWorklet の無い環境では、何度呼んでも拒否せず false', async () => {
+    const build = vi.fn(() => true),
+      resumed = vi.fn(),
+      h = host({ make: noWorklet, build, resumed });
+    await expect(h.ready()).resolves.toBe(false);
+    await expect(h.ready()).resolves.toBe(false);
+    await expect(h.load()).resolves.toBe(false);
+    await expect(h.load()).resolves.toBe(false);
+    expect(build).not.toHaveBeenCalled();
+    expect(resumed).not.toHaveBeenCalled();
+  });
+
+  it('AudioWorklet が無くて読み込めなかったあとは、別の AudioContext へ替えられる', async () => {
+    const h = host({ make: noWorklet });
+    await expect(h.load()).resolves.toBe(false);
+    h.ac = new FakeAc() as unknown as AudioContext;
+    await expect(h.ready()).resolves.toBe(true);
+  });
+
   it('入れておいた AudioContext に相乗りし、作らない', async () => {
     const make = vi.fn(() => null),
       h = host({ make }),
