@@ -19,7 +19,7 @@ const ROWS = 5;
 const playIcon =
   '<svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.2l7.6 4.8L3 10.8z"/></svg><svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.8" height="9"/><rect x="7.2" y="1.5" width="2.8" height="9"/></svg>';
 const m = (id: string, dt: string, o: { main?: boolean; sub?: boolean; note?: boolean } = {}) =>
-  `<div class="m${o.main ? ' m-main' : ''}"><dt>${dt}</dt><dd><span id="o-${id}"></span>${o.sub ? `<span class="m-sub xo-ms" id="m-${id}"></span>` : ''}${o.note ? `<span class="m-note" id="n-${id}"></span>` : ''}</dd></div>`;
+  `<div class="m${o.main ? ' m-main' : ''}"><dt>${dt}</dt><dd><span id="o-${id}"></span>${o.sub ? `<span class="m-sub mono" id="m-${id}"></span>` : ''}${o.note ? `<span class="m-note" id="n-${id}"></span>` : ''}</dd></div>`;
 const metrics =
   m('f', '発振周波数 <i>f</i>', { main: true, sub: true, note: true }) +
   m('mg', '発振余裕度', { sub: true }) +

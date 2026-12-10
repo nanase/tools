@@ -34,8 +34,6 @@
 .wb-strip{display:block;width:100%;height:78px;margin-top:2px;touch-action:none;cursor:ew-resize}
 
 /* 結果 */
-.m-sub{letter-spacing:0}
-.m-main .m-sub{margin-top:2px}
 .a-out .m-main dd{font:600 22px/1.35 var(--sans);letter-spacing:0}
 .wb-sw{display:inline-block;width:.9em;height:.9em;margin-right:.3em;border-radius:3px;vertical-align:-.08em;box-shadow:0 0 0 1px var(--line-2)}
 .wb-gb{display:inline-flex;gap:3px;align-items:flex-end;height:.9em;margin-right:.4em;vertical-align:-.05em}
