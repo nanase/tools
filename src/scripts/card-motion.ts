@@ -2,6 +2,8 @@
  * カードの図柄: マウスを乗せている間（タッチでは指が触れている間）だけ、図柄の時刻を進めて描き直す。
  * 離すと時刻を逆に戻して止まっている絵へ帰る。1 周より長く動かしたときは、1 周で割った余りの分だけ戻す。
  * 図柄の式（lib/cards/arts/<キー>.ts と tools/<id>/card-<キー>.ts）は、その図柄に初めて乗せたときに読み込む。
+ * 読めなければ止まっている絵のまま何も知らせず、次に乗せたときに読み直す。
+ * ただし Safari は失敗した import() を覚えるので、ページを読み直すまで止まったままになる。
  * 動きを減らす設定では動かさない
  */
 import type { ArtModule } from '@lib/cards/draw';
@@ -20,7 +22,7 @@ interface Live {
   back: number;
 }
 
-/** 読み込み始めた図柄 */
+/** 読み込み中か、読み込み終えた図柄 */
 const loading = new Map<string, Promise<void>>();
 /** 読み込み終えた図柄の式 */
 const arts = new Map<string, ArtModule>();
@@ -61,7 +63,7 @@ function kick(): void {
   raf = requestAnimationFrame(step);
 }
 
-/** 図柄のファイルを読み込む（同じ図柄は 1 回だけ） */
+/** 図柄のファイルを読み込む（同じ図柄は 1 回だけ。失敗は覚えない） */
 function load(key: string): Promise<void> {
   let p = loading.get(key);
   if (!p) {
@@ -69,6 +71,7 @@ function load(key: string): Promise<void> {
       if (a) arts.set(key, a);
     });
     loading.set(key, p);
+    p.catch(() => loading.delete(key));
   }
   return p;
 }
@@ -80,7 +83,7 @@ export function play(svg: SVGSVGElement): void {
     now = perfNow();
   /* 戻している途中なら、その時刻から進め直す */
   live.set(svg, { at: now, t1: m ? (timeOf(m, now) ?? 0) : 0, back: 0 });
-  void load(svg.dataset.art ?? '').then(kick);
+  void load(svg.dataset.art ?? '').then(kick, () => {});
 }
 
 function stop(svg: SVGSVGElement): void {
