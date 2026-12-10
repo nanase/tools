@@ -761,7 +761,6 @@ a.unit:hover h3{text-decoration:underline;text-decoration-color:var(--ink-3);tex
 .refs{display:grid;margin:4px 0 0;padding:0;list-style:none;font-size:13px;line-height:1.7}
 .refs>li{display:grid;grid-template-columns:2.6em minmax(10em,16em) minmax(0,1fr);gap:2px 18px;padding:9px 0;border-top:1px solid var(--line);scroll-margin-top:calc(var(--rail-h) + 16px)}
 .refs>li:last-child{border-bottom:1px solid var(--line)}
-ul.refs>li{grid-template-columns:minmax(10em,16em) minmax(0,1fr)}
 ol.refs{counter-reset:rf}
 ol.refs>li{counter-increment:rf}
 ol.refs>li::before{content:"[" counter(rf) "]";font:12px/1.95 var(--mono);color:var(--ink-3)}
@@ -771,7 +770,6 @@ ol.refs>li::before{content:"[" counter(rf) "]";font:12px/1.95 var(--mono);color:
 .rf-src a{color:var(--ink-2)}
 @media (max-width:639px){
   .refs>li{grid-template-columns:2.6em minmax(0,1fr)}
-  ul.refs>li{grid-template-columns:minmax(0,1fr)}
   ol.refs>li>.rf-src{grid-column:2}
 }
 /* 楽器のページの「楽譜の出典」 */
