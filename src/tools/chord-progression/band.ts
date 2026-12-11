@@ -7,6 +7,7 @@
 import { lookahead } from '@lib/music/auto-pause';
 import type { CpAudio, NoteEv, Voice } from './audio';
 import { compute, type Entry, type Meter, type Song, type StyleId } from './song';
+import { StartWait } from './start-wait';
 import { QUALS, voicing } from './theory';
 
 export type MemberId = 'drums' | 'bass' | 'keys' | 'gtr' | 'cho';
@@ -389,6 +390,7 @@ export class Player {
   private nextAt = 0;
   private timer: ReturnType<typeof setInterval> | undefined;
   private done = false;
+  private readonly wait = new StartWait();
   onEnd: (() => void) | null = null;
   /** 音を鳴らした（バンドのメンバーの絵を動かす）。at は AudioContext の時刻 */
   onHit: ((m: MemberId, at: number) => void) | null = null;
@@ -401,10 +403,16 @@ export class Player {
   get playing(): boolean {
     return this.timer !== undefined;
   }
-  /** k 番目の和音から弾く。鳴らせなければ false */
-  async start(k: number): Promise<boolean> {
+  /** 音の準備を待っていて、まだ弾き始めていないか（halt で取りやめる） */
+  get starting(): boolean {
+    return this.wait.waiting;
+  }
+  /** k 番目の和音から弾く。鳴らせなければ false、弾くのを取りやめたら null */
+  async start(k: number): Promise<boolean | null> {
     this.halt();
-    if (!this.ctx().song.chords.length || !(await this.audio.ready())) return false;
+    if (!this.ctx().song.chords.length) return false;
+    const ok = await this.wait.run(() => this.audio.ready());
+    if (!ok) return ok;
     this.restart(k, (this.audio.now() ?? 0) + 0.06);
     this.timer = setInterval(() => this.tick(), 25);
     this.tick();
@@ -495,8 +503,9 @@ export class Player {
       this.onEnd?.();
     }
   }
-  /** 演奏を止める。予約していない音は捨て、鳴っている音は鍵を離すように消す（ギターの弦は鳴らしたまま）。fade なら全部消す */
+  /** 演奏を止める（弾き始めを待っていれば取りやめる）。予約していない音は捨て、鳴っている音は鍵を離すように消す（ギターの弦は鳴らしたまま）。fade なら全部消す */
   halt(fade = false): void {
+    this.wait.cancel();
     clearInterval(this.timer);
     this.timer = undefined;
     const now = this.audio.now() ?? 0;

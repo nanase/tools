@@ -13,6 +13,7 @@ import type { CpAudio, NoteEv } from './audio';
 import { bandNotes, type MemberId, memberOf } from './band';
 import { ICON } from './icons';
 import { compute, type Entry, type Song } from './song';
+import { StartWait } from './start-wait';
 import { voicing } from './theory';
 
 /** 開いた MIDI ファイル */
@@ -139,6 +140,7 @@ export class MidiPlay {
   private entries: Entry[] = [];
   private nextE = 0;
   private occ: Occ[] = [];
+  private readonly wait = new StartWait();
   onEnd: (() => void) | null = null;
   onHit: ((m: MemberId, at: number) => void) | null = null;
 
@@ -150,6 +152,10 @@ export class MidiPlay {
 
   get playing(): boolean {
     return this.timer !== undefined;
+  }
+  /** 音の準備を待っていて、まだ弾き始めていないか（halt で取りやめる） */
+  get starting(): boolean {
+    return this.wait.waiting;
   }
   /** 1 拍（4 分音符）の秒数（ファイルの最初のテンポで） */
   private spq(): number {
@@ -164,10 +170,11 @@ export class MidiPlay {
     if (now === null || !this.playing) return null;
     return this.ctx().m.tm.beat(this.tau0 + Math.max(0, now - this.at0) / this.spq());
   }
-  /** 拍 b から弾く。鳴らせなければ false */
-  async start(b: number): Promise<boolean> {
+  /** 拍 b から弾く。鳴らせなければ false、弾くのを取りやめたら null */
+  async start(b: number): Promise<boolean | null> {
     this.halt();
-    if (!(await this.audio.ready()) || !(await this.fm.ready())) return false;
+    const ok = await this.wait.run(async () => (await this.audio.ready()) && (await this.fm.ready()));
+    if (!ok) return ok;
     this.restart(b, (this.audio.now() ?? 0) + 0.08);
     this.timer = setInterval(() => this.tick(), 25);
     this.tick();
@@ -320,8 +327,9 @@ export class MidiPlay {
       }
     }
   }
-  /** 演奏を止める。fade なら鳴っている音もすぐ消す */
+  /** 演奏を止める（弾き始めを待っていれば取りやめる）。fade なら鳴っている音もすぐ消す */
   halt(fade = false): void {
+    this.wait.cancel();
     clearInterval(this.timer);
     this.timer = undefined;
     this.silence(fade);
