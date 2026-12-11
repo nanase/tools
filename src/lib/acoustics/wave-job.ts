@@ -1,11 +1,15 @@
 /**
  * 音の波形の枠（lib/acoustics/wave-view.ts の WaveView）に出す音を、Web Worker で作って渡す。
- * 枠が閉じている間は計算せず、開いたときに最新の状態で計算する。頼んだ後に次の頼みが来たら、古い返事は捨てる。
+ * 枠が閉じている間（見出しで閉じる動きの間を含む）は計算せず、開いたときに最新の状態で計算する。
+ * 頼んだ後に次の頼みが来たら、古い返事は捨てる。
+ * Worker が失敗したら（作れない・作った後のエラー）メインスレッドで計算し、それもできなければ枠に知らせる。
+ * ただし前の依頼の返事も待っていたときの失敗では、先に最新の依頼を作り直した Worker へ送り直す。
+ * 知らせた後は、次の依頼か開き直しで Worker を作り直す。
  * Worker 側は serveRender で受ける（ピアノ・オルガン・ギターの worker.ts）。
  * 組む .astro は components/WavePanel.astro（枠が開いているかは WaveView の box で見る）。
- * lib/ui/latest-worker.ts との違い: あちらは計算中の依頼を最新の 1 つだけ待たせ、Worker の失敗でメインスレッドへ切り替える。
+ * lib/ui/latest-worker.ts との違い: あちらは計算中の依頼を最新の 1 つだけ待たせ、Worker の失敗の後はメインスレッドで計算し続ける。
  * こちらは枠が開いている間の再計算で、依頼を 60 ms ためてから頼み、依頼ごとの番号で古い返事を捨てる。
- * 計算中に次を頼んでも待たせず、Worker の失敗は扱わない（失敗すると、依頼のたびに Worker を作り直す）
+ * 計算中に次を頼んでも待たせず、Worker の失敗の後も次の依頼で作り直す
  */
 
 import type { WaveView } from './wave-view';
@@ -32,7 +36,7 @@ export interface WaveJobsOpts<J extends WaveJob> {
   spawn: () => Worker;
   /** 依頼を作る（id は、この依頼に付ける番号）。今は頼まないなら null（枠を開き直したときも、もう一度呼ぶ） */
   job: (id: number) => J | null;
-  /** Worker を使えないときの計算（メインスレッドで同じ計算をする）。省くと、Worker を使えないときは何も描かない */
+  /** Worker を使えないときの計算（メインスレッドで同じ計算をする）。省くと、Worker を使えないときは枠に知らせる */
   local?: (j: J) => Float32Array;
   /** スペクトルを取る範囲。省くと初めの FFT の長さぶん */
   seg?: (y: Float32Array, fs: number) => Float32Array;
@@ -44,6 +48,8 @@ export class WaveJobs<J extends WaveJob> {
   private timer: ReturnType<typeof setTimeout> | undefined;
   /** 今の状態の依頼を、まだ作っていない（開いたときに作る） */
   private dirty = true;
+  /** Worker へ送って、返事を待っている依頼（送った順。Worker はこの順に計算する） */
+  private waiting: J[] = [];
 
   constructor(private readonly o: WaveJobsOpts<J>) {
     const box = o.view.box;
@@ -56,31 +62,92 @@ export class WaveJobs<J extends WaveJob> {
   render(): void {
     clearTimeout(this.timer);
     this.dirty = true;
-    if (!this.o.view.box.open) return;
+    if (!this.shown()) return;
     this.timer = setTimeout(() => {
       /* 待つ間に閉じたら頼まない */
-      if (!this.o.view.box.open) return;
+      if (!this.shown()) return;
       const j = this.o.job(this.id + 1);
       if (!j) return;
       this.dirty = false;
       this.id = j.id;
       this.o.view.fs = j.fs;
-      this.worker ??= this.make();
-      if (this.worker) this.worker.postMessage(j);
-      else if (this.o.local) this.done(this.o.local(j));
+      this.send(j);
     }, 60);
+  }
+
+  /** 依頼を Worker へ送る。Worker を作れなければ、メインスレッドで計算する */
+  private send(j: J): void {
+    this.worker ??= this.make();
+    if (this.worker) {
+      this.waiting.push(j);
+      this.worker.postMessage(j);
+    } else this.compute(j);
+  }
+
+  /** 枠が開いていて、閉じる動きの途中でもない（data-closing は lib/page/tool-page.ts が付ける） */
+  private shown(): boolean {
+    const box = this.o.view.box;
+    return box.open && box.dataset.closing === undefined;
   }
 
   private make(): Worker | null {
     try {
       const w = this.o.spawn();
       w.onmessage = (e: MessageEvent<WaveReply>) => {
-        if (e.data.id === this.id) this.done(e.data.y);
+        /* 捨てた Worker の返事で、作り直した Worker の返事待ちを減らさない */
+        if (this.worker !== w) return;
+        this.waiting.shift();
+        if (e.data.id !== this.id) return;
+        /* 次の状態の依頼を作る前に届いた返事は、前の状態のもの */
+        if (!this.dirty) this.done(e.data.y);
+      };
+      w.onerror = (e) => {
+        e.preventDefault();
+        this.drop(w);
       };
       return w;
     } catch {
       return null;
     }
+  }
+
+  /**
+   * 作った後に失敗した Worker を捨てる（次の依頼で作り直す）。今の状態の返事を待っていたら、代わりに計算する。
+   * 前の依頼の返事も待っていたら、失敗したのはそちらかもしれないので、最新の依頼を作り直した Worker へ送り直す
+   */
+  private drop(w: Worker): void {
+    if (this.worker !== w) return;
+    w.terminate();
+    this.worker = null;
+    const first = this.waiting[0],
+      last = this.waiting.at(-1);
+    this.waiting = [];
+    if (!last || this.dirty) return;
+    /* 閉じている間は計算せず、開き直したときに頼み直す */
+    if (!this.shown()) this.dirty = true;
+    else if (first === last) this.compute(last);
+    else this.send(last);
+  }
+
+  /** メインスレッドで計算して描く。計算できなければ知らせて、開き直したときに頼み直す */
+  private compute(j: J): void {
+    if (!this.o.local) {
+      this.fail();
+      return;
+    }
+    let y: Float32Array;
+    try {
+      y = this.o.local(j);
+    } catch (err) {
+      this.fail();
+      throw err;
+    }
+    this.done(y);
+  }
+
+  private fail(): void {
+    this.dirty = true;
+    this.o.view.fail();
   }
 
   private done(y: Float32Array): void {
