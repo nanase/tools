@@ -313,6 +313,25 @@ describe('音の準備を待つ間の位置の移動と和音の削除', () => {
     expect(p.startedId()).toBe(want);
   });
 
+  /* 弾いている最後の和音を消したときと同じく、次はくり返しで頭へ戻るか、そこで終わる */
+  it.each([
+    ['くり返すと頭から弾く', true],
+    ['くり返さないと弾かずに終わる', false],
+  ])('弾き始める和音が末尾から消えたら、%s', async (_, loop) => {
+    const p = await openPage();
+    p.S.loop = loop;
+    const last = p.S.song.chords.length - 1;
+    p.S.sel = last;
+    void p.play();
+    p.remove(last);
+    await loaded();
+    /* 偽の AudioContext の時計は進まないので、弾き始めの時刻の後へ進める */
+    Object.assign(acs[0], { currentTime: 0.1 });
+    await vi.advanceTimersByTimeAsync(100);
+    expect(p.isPlaying()).toBe(loop);
+    expect(p.startedId()).toBe(loop ? p.S.song.chords[0].id : undefined);
+  });
+
   it('和音をすべて消すと弾かない', async () => {
     const p = await openPage();
     void p.play();
@@ -401,14 +420,17 @@ describe('音の準備を待つ間の AudioContext の停止', () => {
     expect(p.previews()).toBe(0);
   });
 
-  it('スマートフォンで画面を隠して止まった分は、読み終える前に戻れば弾く', async () => {
+  it.each([
+    ['隠れている間に', true],
+    ['戻った後で', false],
+  ])('スマートフォンで画面を隠して止めた分の知らせが%s届いても、読み終える前に戻れば弾く', async (_, early) => {
     page.handheld = true;
     const p = await openPage();
     void p.play();
     hide(true);
-    /* 隠したときに止めた分の知らせ */
-    stopByOs();
+    if (early) stopByOs();
     hide(false);
+    if (!early) stopByOs();
     await loaded();
     expect(p.isPlaying()).toBe(true);
   });

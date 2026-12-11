@@ -66,7 +66,7 @@ interface GtEv {
 const GT_AHEAD = 0.15;
 
 export class CpAudio {
-  /** AudioContext が止まったときに呼ぶ（ブラウザや OS が止めたとき） */
+  /** AudioContext が止まったときに呼ぶ（ブラウザや OS が止めたとき。suspend() で止めた分は除く） */
   onLost: (() => void) | null = null;
   /** AudioContext とギターのワークレット */
   private readonly wk = new WorkletHost({
@@ -74,12 +74,18 @@ export class CpAudio {
     make: () => {
       const ac = makeContext({ latencyHint: 'interactive' });
       ac?.addEventListener('statechange', () => {
-        if (ac.state !== 'running') this.onLost?.();
+        if (ac.state === 'running') this.held = false;
+        else if (!this.held) this.onLost?.();
       });
       return ac;
     },
     build: () => true,
   });
+  /**
+   * suspend() で止めて、まだ動き直していないか。その間の知らせでは onLost を呼ばない（知らせは遅れて届くことがあり、
+   * 画面に戻った後の弾き始めを取りやめないように）
+   */
+  private held = false;
   /** ギターのワークレットを読み込めなかったか。その間はギターだけを鳴らさない */
   noGuitar = false;
   /** 音の経路を作った AudioContext（作る前は null） */
@@ -104,6 +110,7 @@ export class CpAudio {
     return this.ac?.state === 'running' ? this.ac.currentTime : null;
   }
   suspend(): void {
+    this.held = true;
     void this.wk.ac?.suspend();
   }
   /**
