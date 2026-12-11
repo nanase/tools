@@ -42,8 +42,9 @@ export class DeckPanel {
     const { wv, keys } = this,
       pp = $<HTMLButtonElement>('#ls-pp');
     deck.onState = () => {
-      pp.classList.toggle('on', deck.playing);
-      const t = deck.playing ? '一時停止' : '再生';
+      const on = deck.playing || deck.starting;
+      pp.classList.toggle('on', on);
+      const t = on ? '一時停止' : '再生';
       pp.setAttribute('aria-label', t);
       pp.title = t;
       keys.forEach((k, i) => {

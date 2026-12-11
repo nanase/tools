@@ -41,7 +41,7 @@ export interface ListenSourceOpts {
 
 export class ListenSource {
   readonly rec: Recorder;
-  /** Worker へ送った音源の鍵。空にすると次の send で送り直す */
+  /** Worker へ送った音源の鍵。空にする（forget）と次の send で送り直す */
   private key = '';
   private readonly tab = $('#ls-tab');
 
@@ -71,7 +71,7 @@ export class ListenSource {
           x: Array.from({ length: Math.min(2, b.numberOfChannels) }, (_, c) => b.getChannelData(c).slice(0, n)),
           F: b.sampleRate,
         };
-        this.key = '';
+        this.forget();
       },
       isFile: () => s.kind === 'file',
       reload: run,
@@ -86,9 +86,11 @@ export class ListenSource {
       have: () => (s.mic ? s.mic.x[0].length / s.mic.F : null),
       before: () => deck.pause(),
     });
+    /* 録音に混ざらないように、録っている間は再生ボタンでも鳴らさない */
+    deck.blocked = () => rec.on || rec.preparing;
     rec.onDone = (x, F) => {
       s.mic = { x: [x], F };
-      this.key = '';
+      this.forget();
       rec.onChange();
       if (s.kind === 'mic') run();
     };
@@ -105,6 +107,11 @@ export class ListenSource {
     this.tab.dataset.src = this.s.kind;
     this.tab.dataset.freq = String(this.s.kind === 'test' && hasFreq(this.s.src));
     this.o.tab?.(this.tab);
+  }
+
+  /** Worker へ送った音源の控えを捨てる。次の send で送り直す */
+  forget(): void {
+    this.key = '';
   }
 
   /** 計算に使う音源があるか。ファイルやマイクを選んでいて、まだ音がなければ false。あれば、前と違うときだけ Worker へ音源を送る */

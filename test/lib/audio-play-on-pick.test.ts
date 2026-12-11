@@ -6,7 +6,7 @@ import { PlayOnPick } from '../../src/lib/audio/play-on-pick';
 function fake(playing = false) {
   const resume = vi.fn(async () => {}),
     play = vi.fn(async () => {}),
-    deck = { playing, play, ctx: () => ({ resume }) };
+    deck = { playing, play, pauses: 0, ctx: () => ({ resume }) };
   return { deck, play, resume, later: new PlayOnPick(deck as unknown as Deck) };
 }
 const user = { isTrusted: true } as Event;
@@ -47,6 +47,13 @@ describe('PlayOnPick', () => {
     const f = fake();
     f.later.pick(user, true);
     f.deck.playing = true;
+    f.later.ready();
+    expect(f.play).not.toHaveBeenCalled();
+  });
+  it('予約の後に再生を止める操作があれば、音がそろっても鳴らさない', () => {
+    const f = fake();
+    f.later.pick(user, true);
+    f.deck.pauses++;
     f.later.ready();
     expect(f.play).not.toHaveBeenCalled();
   });
