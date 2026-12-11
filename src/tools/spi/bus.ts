@@ -5,6 +5,8 @@
 import type { IconId } from './icons';
 
 const NS = 1e-9;
+/** 時刻を比べるときの丸めの幅 [s]。境目ちょうどの値が、丸めで間に合わないことにならないようにする */
+const EPS = 1e-15;
 /** マスタの出力の遅れ・入力のセットアップ時間とホールド時間 [s] */
 export const TCO = 3 * NS,
   TSU = 4 * NS,
@@ -124,7 +126,7 @@ export interface Sim {
   margin: number;
   /** デイジーチェーンで、LED から次の LED への受け渡しが半周期に間に合わない */
   hopLate: boolean;
-  /** 読む辺の向きが宛先とそろっているか */
+  /** マスタのモードで、宛先を正しい位置から読めるか */
   modeOk: boolean;
   /** マスタ・機器の受け取りの誤り */
   errM: boolean;
@@ -262,7 +264,7 @@ export function simulate(c: Config): Sim {
     for (const [k, dl] of inputOf(s.i))
       for (const x of out[k]) {
         const ta = x.t + dl;
-        if (ta > s.t - TSU && ta < s.t + TH) s.b.why = 'race';
+        if (ta > s.t - TSU + EPS && ta < s.t + TH - EPS) s.b.why = 'race';
       }
   }
   /* 正しい値と比べる */
@@ -319,8 +321,12 @@ export function simulate(c: Config): Sim {
   );
   /* 3 台は同じ SCK で動くので、デイジーチェーンでも MISO の遅れは出力する LED 3 の 1 台分 */
   const rt = 2 * d + (chain ? LEDS[2].tv : DEVS[c.dest].tv);
-  const hopLate = chain && h < Math.max(LEDS[0].tv, LEDS[1].tv) + TSU;
-  const modeOk = (chain ? LEDS : sel.map((s) => DEVS[s])).every((x) => sampleRising(x.mode) === sampleRising(c.mode));
+  const spare = h - rt - TSU;
+  const hopLate = chain && h < Math.max(LEDS[0].tv, LEDS[1].tv) + TSU - EPS;
+  /* 読む辺がそろっていても、CPHA 0 のマスタは、CPHA 1 の機器が最初のビットを出す前に読む */
+  const modeOk = (chain ? LEDS : sel.map((s) => DEVS[s])).every(
+    (x) => sampleRising(x.mode) === sampleRising(c.mode) && (x.mode & 1) <= (c.mode & 1),
+  );
   return {
     c,
     T,
@@ -338,7 +344,7 @@ export function simulate(c: Config): Sim {
     samples,
     lines: { sck, mosi, miso, cs },
     rt,
-    margin: h - rt - TSU,
+    margin: Math.abs(spare) < EPS ? 0 : spare,
     hopLate,
     modeOk,
     errM,
@@ -354,14 +360,27 @@ export const sampledSince = (dv: DevSim, t0: number, pt: number): boolean =>
   dv.snaps.some((x) => x.kind === 'sample' && x.t >= t0 && x.t <= pt);
 /** 遅れで読み損ねたビット */
 export const missed = (b: Bit): boolean => b.why === 'race' || !!b.wrong;
-/** 結果の種類 */
-export type Res = 'ok' | 'both' | 'mode' | 'late' | 'late-hop' | 'order' | 'bad';
+/** MISO の遅れで、マスタが何ビット前を読むか。読み取りと重なって値が定まらないときは使わない */
+export const lagOf = (s: Sim): number => Math.ceil((s.rt - s.h) / s.T);
+const mirrored = (v: number): number => Number.parseInt([...bin(v)].reverse().join(''), 2);
+/** 順を逆に読むと値が変わるバイトがあるか。左右が同じ並びのバイトは変わらない */
+const anyMirrors = (a: readonly number[]): boolean => a.some((v) => mirrored(v) !== v);
+/** ビットの順が逆で、受け取る値が変わるか */
+const orderMatters = (s: Sim): boolean => s.c.order === 'lsb' && anyMirrors([...s.want.values()].flat());
+/** n バイト目の交換で、マスタか宛先（デイジーチェーンは LED 1）の受け取る値がビットの順で変わるか */
+export const orderMattersAt = (s: Sim, n: number): boolean =>
+  s.c.order === 'lsb' && anyMirrors([s.c.data[n], s.want.get(0)?.[n] ?? 0]);
+/** 結果の種類。late で始まる種類は MISO の遅れが、order で終わる種類はビットの順の違いが理由に入る */
+export type Res = 'ok' | 'both' | 'mode' | 'late' | 'late-hop' | 'late-order' | 'late-hop-order' | 'order' | 'bad';
 export function resultOf(s: Sim): Res {
   if (!s.chain && s.c.both) return 'both';
   if (!s.errM && !s.errS) return 'ok';
-  if (!s.modeOk || s.samples.some((x) => x.b.why === 'idle')) return 'mode';
-  /* LED 2・3 は前の LED の出力を読む */
-  if (s.margin < 0) return s.hopLate && s.samples.some((x) => x.i > 1 && missed(x.b)) ? 'late-hop' : 'late';
-  if (s.c.order === 'lsb') return 'order';
+  if (!s.modeOk) return 'mode';
+  if (s.margin < 0) {
+    /* LED 2・3 は前の LED の出力を読む */
+    const late = s.hopLate && s.samples.some((x) => x.i > 1 && missed(x.b)) ? 'late-hop' : 'late';
+    return orderMatters(s) ? `${late}-order` : late;
+  }
+  if (orderMatters(s)) return 'order';
   return s.samples.some((x) => x.b.why === 'race') ? 'mode' : 'bad';
 }

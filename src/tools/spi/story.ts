@@ -1,6 +1,6 @@
 /** 今の位置で起きていることの一言（配線図の下に出す）。w は色分け（m マスタ、s スレーブ、x 失敗） */
 import { hex } from '@lib/bus/format';
-import { DEVS, type Level, missed, resultOf, type Sim, sampleRising, valAt } from './bus';
+import { DEVS, type Level, lagOf, missed, orderMattersAt, resultOf, type Sim, sampleRising, valAt } from './bus';
 
 export interface Say {
   t: string;
@@ -30,31 +30,36 @@ export function say(s: Sim, pt: number): Say {
   const ms = s.samples.find((x) => x.i === 0 && x.e === last),
     listen = s.chain ? 1 : s.sel[0] + 1,
     ss = s.samples.find((x) => x.i === listen && x.e === last);
-  /* 遅れが理由かは結果の欄と同じ判定で決める。z は MISO がマスタへまだ届いていない */
+  /* 理由は結果の欄と同じ判定で決める。z と idle の読み取りは、最初のビットがマスタへまだ届いていない */
   const res = resultOf(s),
-    mz = ms?.b.why === 'z',
-    mBad = !!ms && (mz || missed(ms.b));
-  if (res === 'late-hop' && (mBad || s.samples.some((x) => x.e === last && x.i > 1 && missed(x.b))))
+    unsent = ms?.b.why === 'z' || ms?.b.why === 'idle',
+    mBad = !!ms && (unsent || missed(ms.b));
+  /* バイトの終わりのエッジでは、受け取った 2 つの値を並べる */
+  const bitNo = Math.floor(last.j / 2) + 1,
+    n = bitNo / 8 - 1,
+    a = s.devs[0].got[n],
+    b = s.devs[listen].got[n],
+    swap =
+      bitNo % 8 === 0 && a !== undefined && b !== undefined
+        ? `${n + 1} バイト目の交換 ― マスタ ${hex(a)}・${dn} ${hex(b)}`
+        : undefined;
+  /* ビットの順も理由のときは、このエッジの遅れより先に順を挙げる。遅れは前後のエッジで挙がる */
+  if (swap && res.endsWith('order') && orderMattersAt(s, n)) return { t: `${swap}（順が逆）`, w: 'x' };
+  if (res.startsWith('late-hop') && (mBad || s.samples.some((x) => x.e === last && x.i > 1 && missed(x.b))))
     return { t: `SCK ${arr} 読み取り ― MISO も LED 間の受け渡しも遅れで間に合わない`, w: 'x' };
-  if (res === 'late' && mBad) {
-    const why = mz
+  if (res.startsWith('late') && mBad) {
+    const lag = lagOf(s);
+    const why = unsent
       ? 'MISO の遅れで、最初のビットがまだ届かない'
       : ms?.b.why === 'race'
         ? 'MISO の遅れで読み取りと重なり、値は不定'
-        : 'MISO の遅れが半周期を超え、1 つ前のビット';
+        : `MISO の遅れが${lag > 1 ? ` ${lag - 1} クロック` : '半周期'}を超え、${lag} つ前のビット`;
     return { t: `SCK ${arr} 読み取り ― ${why}`, w: 'x' };
   }
   if (ms?.b.why === 'race') return { t: `SCK ${arr} 読み取り ― MISO が同じエッジで変わり値は不定`, w: 'x' };
   if (ms?.b.why === 'idle') return { t: `SCK ${arr} 読み取り ― ${dn}は最初のビットをまだ出していない`, w: 'x' };
   if (ss?.b.why === 'race') return { t: `SCK ${arr} 読み取り ― ${dn}の側で MOSI が同じエッジで変わり値は不定`, w: 'x' };
-  const bitNo = Math.floor(last.j / 2) + 1;
-  if (bitNo % 8 === 0) {
-    const n = bitNo / 8 - 1,
-      a = s.devs[0].got[n],
-      b = s.devs[listen].got[n];
-    if (a !== undefined && b !== undefined)
-      return { t: `${n + 1} バイト目の交換 ― マスタ ${hex(a)}・${dn} ${hex(b)}`, w: s.errM || s.errS ? 'x' : 's' };
-  }
+  if (swap) return { t: swap, w: s.errM || s.errS ? 'x' : 's' };
   const mv = ms ? (ms.b.why ? '?' : ms.b.v) : '–',
     sv = ss ? (ss.b.why ? '?' : ss.b.v) : '–';
   return { t: `SCK ${arr} 読み取り ― ${dn}が MOSI ${sv}、マスタが MISO ${mv}`, w: 's' };

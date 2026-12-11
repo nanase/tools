@@ -13,6 +13,7 @@ import { Toggle } from '@lib/ui/toggle';
 import { type Config, DEVS, type Mode, resultOf, type Sim, simulate } from './bus';
 import { COL_W, colHeight } from './column';
 import { drawBus } from './fig';
+import { fmtMargin, fmtT } from './format';
 import { readCols, sayColor } from './paint';
 import { PARAMS, type PKey } from './params';
 import { say } from './story';
@@ -34,15 +35,6 @@ const C: Config = {
   dest: 0,
   both: false,
   data: [0x2a, 0x07, 0x5a],
-};
-
-const fmtT = (s: number): string => {
-  const a = Math.abs(s);
-  return a < 1e-6
-    ? `${Number((s * 1e9).toFixed(1))} ns`
-    : a < 1e-3
-      ? `${Number((s * 1e6).toPrecision(3))} µs`
-      : `${Number((s * 1e3).toPrecision(3))} ms`;
 };
 
 /* ---------- 再生と模擬 ---------- */
@@ -73,12 +65,15 @@ const player = new BusPlayer<Sim>({
 });
 
 /* ---------- 結果 ---------- */
+/* 結果の欄は 1 行なので、どれも幅 320 px に収まる長さにする。LED 間の遅れの内訳は配線図の下の一言が挙げる */
 const RES = {
   ok: '成功',
-  both: '衝突 ― 2 台が MISO に出力',
+  both: '2 台の MISO が衝突',
   mode: 'モードの不一致',
   late: 'MISO の遅れで読み違い',
   'late-hop': 'MISO と LED 間の遅れ',
+  'late-order': 'MISO の遅れとビットの順',
+  'late-hop-order': '遅れとビットの順',
   order: 'ビットの順の不一致',
   bad: '読み違い',
 } as const;
@@ -99,7 +94,7 @@ function showResult(s: Sim): void {
   );
   html(
     '#o-mg',
-    `<span class="${s.margin < 0 ? 'sp-ng' : s.margin < 5e-9 ? 'sp-wn' : ''}">${fmtT(s.margin)}</span><small>往復 ${fmtT(s.rt)}・半周期 ${fmtT(s.h)}</small>`,
+    `<span class="${s.margin < 0 ? 'sp-ng' : s.margin < 5e-9 ? 'sp-wn' : ''}">${fmtMargin(s.margin)}</span><small>往復 ${fmtT(s.rt)}・半周期 ${fmtT(s.h)}</small>`,
   );
   html('#o-dur', `${fmtT(s.tUp - s.tCs)}<small>${s.nb * 8} クロック・${fmtF(C.f)}</small>`);
   params.note('f', `半周期 ${fmtT(s.h)}`);
