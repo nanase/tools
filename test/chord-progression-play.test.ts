@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { partsOf } from '../src/lib/music/midi-file';
 import { parseSmf } from '../src/lib/music/smf';
 import { midiSong } from '../src/tools/chord-progression/midi-play';
+import { chordSmf } from './helpers/chord-smf';
 import { FakeAc, stubAudio } from './helpers/fake-audio';
 import { smfBytes } from './smf-bytes';
 
@@ -219,11 +220,13 @@ function stopByOs(): void {
 }
 /** 小節ごとに C・F・G の和音を鳴らす MIDI ファイル */
 function chordFile() {
-  const bar = (...ns: number[]) => [
-    ...ns.map((n) => [0, 0x90, n, 100]),
-    ...ns.map((n, i) => [i ? 0 : 1920, 0x80, n, 0]),
-  ];
-  const smf = parseSmf(smfBytes(0, 480, [[...bar(48, 64, 67), ...bar(53, 69, 72), ...bar(55, 71, 74)]]));
+  const smf = parseSmf(
+    chordSmf([
+      [48, 64, 67],
+      [53, 69, 72],
+      [55, 71, 74],
+    ]),
+  );
   return midiSong('test', smf, partsOf(smf));
 }
 

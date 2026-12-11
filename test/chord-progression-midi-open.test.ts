@@ -3,7 +3,7 @@
  * midi.ts・library.ts・state.ts をそのまま読み込み、描画と画面の部品を偽物にする
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { smfBytes } from './smf-bytes';
+import { chordSmf } from './helpers/chord-smf';
 
 vi.mock('../src/lib/page/tool-page', () => ({ initToolPage: () => {} }));
 vi.mock('../src/lib/ui/dom', async () => ({
@@ -36,21 +36,13 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
-/** チャンネル ch で、小節ごとに和音を 1 つ鳴らす MIDI ファイル */
-function bytes(chords: number[][], ch = 0): Uint8Array {
-  const bar = (ns: number[]) => [
-    ...ns.map((n) => [0, 0x90 | ch, n, 100]),
-    ...ns.map((n, i) => [i ? 0 : 1920, 0x80 | ch, n, 0]),
-  ];
-  return smfBytes(0, 480, [chords.flatMap(bar)]);
-}
-const FIRST = bytes([
+const FIRST = chordSmf([
   [48, 64, 67],
   [53, 69, 72],
   [55, 71, 74],
 ]);
-const SECOND = bytes([[57, 72, 76]]);
-const DRUMS_ONLY = bytes([[36]], 9);
+const SECOND = chordSmf([[57, 72, 76]]);
+const DRUMS_ONLY = chordSmf([[36]], 9);
 
 async function open() {
   const state = await import('../src/tools/chord-progression/state');
