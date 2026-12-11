@@ -13,7 +13,7 @@ import { NO_PART } from '@lib/music/midi-file-box';
 import { fileBar } from '@lib/music/piece';
 import { PiecePlayer } from '@lib/music/piece-player';
 import { PlayClock } from '@lib/music/play-clock';
-import { retryInWorker } from '@lib/music/score-load';
+import { scoreRetry } from '@lib/music/score-load';
 import { TempoMap } from '@lib/music/tempo';
 import { evenLine, type Line, Transport } from '@lib/music/transport';
 import type { Choice } from '@lib/ui/choice';
@@ -274,7 +274,9 @@ export function createPlay(c: PlayCtx) {
   let P: Play | null = null;
   const fingerCache = new Map<string, PieceData>();
   const spbOf = (pc: Piece) => 60 / (pc.bpm * (V.tempo / 100));
-  const scoreWorker = () => new Worker(new URL('./score-worker.ts', import.meta.url), { type: 'module' });
+  const retry = scoreRetry<PieceData>(
+    () => new Worker(new URL('./score-worker.ts', import.meta.url), { type: 'module' }),
+  );
   /**
    * 曲の音符と運指（読み込む曲は読み込み、ほかは運指を求める）と、テンポの変化。
    * ファイルの曲は、読み込みの途中で曲が替わったら、結果を呼んだ側には返すが覚えない
@@ -285,9 +287,7 @@ export function createPlay(c: PlayCtx) {
     let pl = fingerCache.get(key);
     if (!pl) {
       const rev = player.revision;
-      pl = pc.load
-        ? await retryInWorker(pc.load, scoreWorker, pc.v)
-        : { notes: finger(pc.notes, open, M.G.frets), tempo: [] };
+      pl = pc.load ? await retry(pc.load, pc.v) : { notes: finger(pc.notes, open, M.G.frets), tempo: [] };
       if (pc.v !== 'file' || player.revision === rev) fingerCache.set(key, pl);
     }
     return pl;
