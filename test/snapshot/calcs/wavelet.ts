@@ -616,6 +616,4 @@ scenes['tf/stft'] = () => {
   };
 };
 
-/* 理論上 0 の誤差（sin π の 1e-16 など）は、固定する前に 0 へ寄せる */
-
 export default scenes;

@@ -75,7 +75,6 @@ const maxErr = (a: ArrayLike<number>, b: ArrayLike<number>): number => {
 const CLIP_KINDS: Clip[] = CLIPS.map(([k]) => k);
 
 /* clips */
-const cat = (rs: ArrayLike<number>[]): Float64Array => Float64Array.from(rs.flatMap((r) => Array.from(r)));
 scenes['clips/試しの音'] = () => {
   const out: Record<string, Float32Array> = {};
   for (const k of CLIP_KINDS) out[k] = clip(k, FS, 0.5);
@@ -511,6 +510,8 @@ scenes['run/基底の往復'] = () => {
 };
 
 /* live */
+/** 配列の列を 1 本につなぐ（要約とハッシュにするため） */
+const cat = (rs: ArrayLike<number>[]): Float64Array => Float64Array.from(rs.flatMap((r) => Array.from(r)));
 scenes['live/freqs'] = () => ({
   オクターブ四: freqs(100, 1600, 4),
   端: [freqs(100, 100, 4), freqs(100, 150, 1), freqs(100, 50, 4), freqs(100, 199.9, 1), freqs(100, 200, 1)],
@@ -569,6 +570,7 @@ scenes['live/ScaloBank skip'] = () => {
   return { every: b.rows.map((r) => r.every), 計算した行: log, 最後: o };
 };
 
+/* 理論上 0 の誤差（sin π の 1e-16 など）は、固定する前に 0 へ寄せる */
 cleaned(scenes, ['live/ScaloBank 行']);
 
 export default scenes;
