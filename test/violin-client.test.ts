@@ -8,29 +8,30 @@ import type { Frame } from '../src/tools/violin/player';
 import type { SynthIn } from '../src/tools/violin/synth';
 import { FakeAc, FakeWorker, stubAudio } from './helpers/fake-audio';
 import { type Fake, fakeElement } from './helpers/fake-element';
+import { fakeDom } from './helpers/fake-page';
 
 const page = vi.hoisted(() => ({
-  els: new Map<string, unknown>(),
   /** 図へ渡した最後の状態と、図の弦を押す操作 */
   view: null as null | { a: number[]; c: number[]; bowing: boolean },
   press: (_si: number, _n: number | null) => {},
 }));
-const el = (s: string): Fake => {
-  const e = (page.els.get(s) as Fake | undefined) ?? fakeElement();
-  page.els.set(s, e);
-  return e;
-};
+/** ページの要素（開くたびに作り直す） */
+let el: (s: string) => Fake;
+/** lib/ui/dom の代わりを置く。書いた文字は要素に残す */
+function mockDom(): void {
+  const dom = fakeDom();
+  el = dom.$;
+  vi.doMock('../src/lib/ui/dom', () => ({
+    ...dom,
+    setText: (s: string, v: string) => {
+      el(s).textContent = v;
+    },
+    setHtml: (s: string, v: string) => {
+      el(s).innerHTML = v;
+    },
+  }));
+}
 
-vi.mock('../src/lib/ui/dom', () => ({
-  $: (s: string) => el(s),
-  $$: () => [],
-  setText: (s: string, v: string) => {
-    el(s).textContent = v;
-  },
-  setHtml: (s: string, v: string) => {
-    el(s).innerHTML = v;
-  },
-}));
 vi.mock('../src/lib/page/tool-page', () => ({ initToolPage: () => undefined }));
 vi.mock('../src/lib/audio/room-panel', () => ({ bindRoom: () => () => undefined }));
 vi.mock('../src/lib/music/auto-pause', () => ({ autoPause: () => undefined }));
@@ -98,7 +99,8 @@ const wait = (ms = 0) => vi.advanceTimersByTimeAsync(ms);
 
 /** ページを開く。hold なら、返す release を呼ぶまで音の準備が終わらない */
 async function openPage(hold = false) {
-  stubAudio();
+  mockDom();
+  const { workers } = stubAudio();
   let release = () => {};
   const gate = hold
     ? new Promise<void>((r) => {
@@ -111,20 +113,10 @@ async function openPage(hold = false) {
       override readonly audioWorklet = { addModule: () => gate };
     },
   );
-  const sent: SynthIn[] = [],
-    workers: FakeWorker[] = [];
-  vi.stubGlobal(
-    'Worker',
-    class extends FakeWorker {
-      constructor() {
-        super();
-        workers.push(this);
-      }
-      override postMessage(m?: SynthIn): void {
-        if (m) sent.push(m);
-      }
-    },
-  );
+  const sent: SynthIn[] = [];
+  vi.spyOn(FakeWorker.prototype, 'postMessage').mockImplementation((m?: SynthIn) => {
+    if (m) sent.push(m);
+  });
   let tick = () => {};
   vi.stubGlobal('requestAnimationFrame', (f: () => void) => {
     tick = f;
@@ -189,11 +181,11 @@ const frame: Frame = {
 beforeEach(() => {
   vi.useFakeTimers();
   vi.resetModules();
-  page.els.clear();
   page.view = null;
 });
 afterEach(() => {
   vi.useRealTimers();
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
 
@@ -215,6 +207,17 @@ describe('曲と弓の失敗', () => {
     const [m] = p.pieces();
     p.tell({ type: 'error', msg: 'x', id: m.type === 'piece' && m.id });
     expect(p.manuals().at(-1)?.strings).toEqual([]);
+  });
+
+  it.each([
+    ['曲を始められなかったら', { type: 'error', msg: 'x', id: 1 }],
+    ['Worker が壊れたら', { type: 'error', msg: 'x', fatal: true }],
+  ])('弓を当てたまま始めた曲で%s、「弾いています」を残さない', async (_, told) => {
+    const p = await openPage();
+    await p.press();
+    await p.play();
+    p.tell(told);
+    expect(text('#vf-live')).not.toContain('弾いています');
   });
 
   it('演奏の途中で Worker が壊れたら、図の弦の振れと音名を消す', async () => {

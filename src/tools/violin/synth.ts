@@ -128,7 +128,10 @@ function pump(): void {
     }
     fails = 0;
   } catch (err) {
-    post({ type: 'error', msg: String(err), fatal: ++fails >= FAILS });
+    const fatal = ++fails >= FAILS;
+    /* もう作れないときは、使うのをやめる（呼ばれるたびに失敗し続けないように） */
+    if (fatal) pl = null;
+    post({ type: 'error', msg: String(err), fatal });
   }
   if (frames.length) {
     post({ type: 'frames', frames });

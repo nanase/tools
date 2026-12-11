@@ -55,7 +55,7 @@ export class ViolinAudio {
   onDone: (() => void) | null = null;
   onError: ((msg: string) => void) | null = null;
   /** 曲を始められなかったとき */
-  onFail: (() => void) | null = null;
+  onPieceFail: (() => void) | null = null;
   /** 計算の Worker が壊れたとき */
   onBroken: (() => void) | null = null;
 
@@ -117,15 +117,15 @@ export class ViolinAudio {
           if (m.id !== this.pieceId) return;
           this.pieceId = null;
           this.onDone?.();
-        } else if (m.fatal) this.fail();
+        } else if (m.fatal) this.setBroken();
         else if (m.id === undefined) this.onError?.(m.msg);
         else if (m.id === this.pieceId) {
           /* 始められなかった曲には 'done' が来ないので、ここで印を下ろす */
           this.pieceId = null;
-          this.onFail?.();
+          this.onPieceFail?.();
         }
       };
-      w.onerror = () => this.fail();
+      w.onerror = () => this.setBroken();
       this.synth = w;
       this.send({ type: 'feel', ...this.feelV });
       this.send({ type: 'tune', cent: this.tuneV });
@@ -138,7 +138,7 @@ export class ViolinAudio {
   }
 
   /** もう鳴らせないことにして知らせる */
-  private fail(): void {
+  private setBroken(): void {
     this.broken = true;
     this.bowing = false;
     this.pieceId = null;

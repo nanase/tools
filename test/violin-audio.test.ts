@@ -169,22 +169,22 @@ describe('ヴァイオリンの計算の Worker が壊れたとき', () => {
 describe('ヴァイオリンの曲を始められなかったとき・初期化に失敗したとき', () => {
   const open = async () => {
     const a = new ViolinAudio(),
-      onFail = vi.fn(),
+      onPieceFail = vi.fn(),
       onError = vi.fn(),
       onBroken = vi.fn(),
       onFrames = vi.fn();
-    Object.assign(a, { onFail, onError, onBroken, onFrames });
+    Object.assign(a, { onPieceFail, onError, onBroken, onFrames });
     await a.ready();
     const worker = fakes.workers[0],
       tell = (data: object) => worker.onmessage?.({ data });
-    return { a, tell, onFail, onError, onBroken, onFrames };
+    return { a, tell, onPieceFail, onError, onBroken, onFrames };
   };
 
   it('演奏中の曲を始められなかった知らせは、曲の失敗として渡す', async () => {
-    const { a, tell, onFail, onError } = await open();
+    const { a, tell, onPieceFail, onError } = await open();
     a.playPiece({} as Piece, {} as PieceData, 'plain', 1, null);
     tell({ type: 'error', msg: 'x', id: 1 });
-    expect(onFail).toHaveBeenCalledTimes(1);
+    expect(onPieceFail).toHaveBeenCalledTimes(1);
     expect(onError).not.toHaveBeenCalled();
   });
 
@@ -291,6 +291,9 @@ describe('ヴァイオリンの計算の Worker', () => {
     };
     for (const x of [true, true, false, true, true, true]) fail(x);
     expect(errors().map((m) => m.fatal)).toEqual([false, false, false, false, true]);
+    /* そのあとは作るのを試さない */
+    fail(true);
+    expect(errors()).toHaveLength(5);
   });
 
   it('初期化の前のほかの知らせには、何も返さない', async () => {

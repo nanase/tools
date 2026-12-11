@@ -458,6 +458,8 @@ async function startPiece(): Promise<void> {
   }
   /* 曲を読み込む間に計算の Worker が壊れたら、始めない（知らせは onBroken が出している） */
   if (id !== startSeq || P || piece.value !== pc.v || audio.broken) return;
+  /* 手で当てていた弓は曲に代わるので、「弾いています」を消す */
+  if (M.bowing) txt('#vf-live', '');
   M.bowing = false;
   const b0 = transport.at;
   P = { v: pc.v, b0, heard: false, pos: b0 };
@@ -494,7 +496,7 @@ audio.onDone = () => {
 };
 audio.onError = (msg) => sndMsg(`計算で問題が起きました（${msg}）`);
 /* 曲を始められなかったら、曲をやめて知らせる。弾き始める前に当てていた弓も離す */
-audio.onFail = () => {
+audio.onPieceFail = () => {
   breakPiece();
   audio.manual(manualMsg());
   sndMsg(NO_SOUND);
