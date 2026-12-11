@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { programReady, startProgram } from '../../src/lib/gfx/gl-program';
+import { fakeShaderGL } from '../helpers/fake-gl';
 
 const COMPLETION = 0x91b1;
 const LINK = 0x8b82;
@@ -21,6 +22,8 @@ function fake(opts: { parallel: boolean; polls?: number; linked?: boolean; log?:
     getProgramInfoLog: () => opts.log ?? '',
     getAttachedShaders: () => [{}],
     getShaderInfoLog: () => opts.shaderLog ?? '',
+    deleteShader: () => {},
+    deleteProgram: () => {},
   };
   return { gl: gl as unknown as WebGL2RenderingContext, asked };
 }
@@ -75,5 +78,34 @@ describe('startProgram', () => {
     } as unknown as WebGL2RenderingContext;
     expect(startProgram(gl, 'v', 'f', 'aPos')).toBe(P);
     expect(calls).toEqual(['source', 'compile', 'attach', 'source', 'compile', 'attach', 'bind 0 aPos', 'link']);
+  });
+});
+
+describe('失敗の後始末', () => {
+  it('成功したらシェーダを付けたままにする', async () => {
+    const { gl, left } = fakeShaderGL();
+    await programReady(gl, startProgram(gl, 'v', 'f', 'aPos'));
+    expect(left()).toEqual({ programs: 1, shaders: 2 });
+  });
+
+  it.each([
+    ['頂点シェーダのコンパイル', 'vertex', 'compile log'],
+    ['フラグメントシェーダのコンパイル', 'fragment', 'compile log'],
+    ['リンク', 'link', 'link log'],
+  ] as const)('%sに失敗したら作りかけを消して断る', async (_name, fail, message) => {
+    const { gl, left } = fakeShaderGL(fail);
+    await expect(programReady(gl, startProgram(gl, 'v', 'f', 'aPos'))).rejects.toThrow(message);
+    expect(left()).toEqual({ programs: 0, shaders: 0 });
+  });
+
+  it('シェーダを作れなかったら作りかけを消して投げる', () => {
+    const { gl, left } = fakeShaderGL('create');
+    expect(() => startProgram(gl, 'v', 'f', 'aPos')).toThrow('shader');
+    expect(left()).toEqual({ programs: 0, shaders: 0 });
+  });
+
+  it('プログラムが null でもシェーダの作成の失敗として投げる', () => {
+    const { gl } = fakeShaderGL('null');
+    expect(() => startProgram(gl, 'v', 'f')).toThrow('shader');
   });
 });
