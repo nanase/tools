@@ -1,5 +1,6 @@
 /**
- * コード進行の演奏: 演奏の開始・停止・小節の移動、止まっている間の試聴、演奏中のコマごとの描き直し、音量と残響
+ * コード進行の演奏: 演奏の開始・停止・小節の移動、止まっている間の試聴、演奏中のコマごとの描き直し、音量と残響。
+ * 音の準備を待つ間の操作は、弾き始めたあとの同じ操作と同じ結果にする。位置の移動と編集は弾き始める所を変え、試聴はしない
  */
 
 import { autoPause } from '@lib/music/auto-pause';
@@ -11,6 +12,7 @@ import { ParamGroup } from '@lib/ui/param';
 import { previewNotes } from './band';
 import { litAt, MidiPlay } from './midi-play';
 import { CLICK, VOL0 } from './params';
+import { StartWait } from './start-wait';
 import { audio, barOf, curK, entryAt, isPlaying, mplay, player, S, soundingGroups } from './state';
 import { draw, hitParts, posText, showEd } from './view';
 
@@ -20,24 +22,35 @@ const sndMsg = (s: string) => txt('#snd-msg', s);
 /** 鳴らそうとした結果 ok の知らせ */
 const noticeOf = (ok: boolean): string => (!ok ? NO_SOUND : audio.noGuitar ? NO_GUITAR : '');
 
+/** 開いている曲を弾くもの */
+const engine = () => (S.M ? mplay : player);
+
 let previewBus: GainNode | null = null;
-/** 止まっている間の試聴（和音 1 つ） */
+const previewWait = new StartWait();
+/** 止まっている間の試聴（和音 1 つ）。弾き始めを待つ間は、演奏中と同じように試聴しない */
 export function preview(k: number): void {
   const e = S.entries[k];
-  if (!e || isPlaying()) return;
-  void audio.ready().then((ok) => {
-    sndMsg(noticeOf(ok));
-    const ac = audio.ac,
-      g = audio.bus();
-    if (!ok || !ac || !g) return;
-    if (previewBus) audio.drop(previewBus);
-    previewBus = g;
-    const w = ac.currentTime + 0.02;
-    for (const x of previewNotes(e, S.song)) audio.note(x, w + x.t, w + x.end, g);
-    setTimeout(() => {
-      if (previewBus === g) audio.drop(g);
-    }, 1800);
-  });
+  if (!e || isPlaying() || engine().starting) return;
+  void previewWait
+    .run(() => audio.ready())
+    .then((ok) => {
+      if (ok === null) return resleep();
+      sndMsg(noticeOf(ok));
+      const ac = audio.ac,
+        g = audio.bus();
+      if (!ok || !ac || !g) return;
+      if (previewBus) audio.drop(previewBus);
+      previewBus = g;
+      const w = ac.currentTime + 0.02;
+      for (const x of previewNotes(e, S.song)) audio.note(x, w + x.t, w + x.end, g);
+      setTimeout(() => {
+        if (previewBus === g) audio.drop(g);
+      }, 1800);
+    });
+}
+/** 画面が隠れて取りやめたときは、準備で動き出した AudioContext を止め直す（lib/music/auto-pause.ts） */
+function resleep(): void {
+  if (asleep()) audio.suspend();
 }
 const pp = $<HTMLButtonElement>('#cp-pp');
 export function syncPlay(): void {
@@ -53,16 +66,12 @@ export function syncPlay(): void {
 export async function play(): Promise<void> {
   if (isPlaying()) return pause();
   /* 音の準備を待つ間の押し直しは、演奏中の押し直しと同じように止める */
-  const engine = S.M ? mplay : player;
-  if (engine.starting) return engine.halt();
+  if (engine().starting) return engine().halt();
+  previewWait.cancel();
   if (previewBus) audio.drop(previewBus);
   const k = S.sel ?? S.cue;
   const ok = await (S.M ? mplay.start(k > 0 ? (S.entries[k]?.start ?? 0) : 0) : player.start(k));
-  if (ok === null) {
-    /* 画面が隠れて取りやめたときは、準備で動き出した AudioContext を止め直す（lib/music/auto-pause.ts） */
-    if (asleep()) audio.suspend();
-    return;
-  }
+  if (ok === null) return resleep();
   /* 和音がなくて弾かないときは、鳴らせなかったことにしない */
   if (S.M || S.song.chords.length) sndMsg(noticeOf(ok));
   if (!ok) return;
@@ -90,24 +99,29 @@ player.onEnd = mplay.onEnd = () => {
 /** 弾き始めの位置を変える（演奏中はすぐそこへ移る） */
 export function cueTo(k: number): void {
   S.cue = k;
-  if (S.M) {
-    if (mplay.playing) mplay.jump(S.entries[k]?.start ?? 0);
-    else posText(k);
-  } else if (player.playing) player.jump(k);
-  else posText(k);
+  if (S.M) mplay.jump(S.entries[k]?.start ?? 0);
+  else player.jump(k);
+  if (!isPlaying()) posText(k);
+}
+/** 小節の移動の元になる和音: 鳴っている和音。弾き始めを待っていれば弾き始める和音、止まっていれば次に弾き始める和音 */
+function here(): number {
+  if (isPlaying()) return Math.max(0, curK());
+  if (S.M) return mplay.cued === null ? S.cue : entryAt(mplay.cued);
+  /* 弾き始める和音が末尾から消えていれば、最後の和音 */
+  return Math.min(player.cued ?? S.cue, S.entries.length - 1);
 }
 function barJump(dir: -1 | 1): void {
   if (!S.entries.length) return;
-  const cur = isPlaying() ? Math.max(0, curK()) : S.cue;
+  const cur = here();
   if (S.M) {
     /* MIDI ファイルは小節の頭から弾き直す。前へは、小節の頭から 1 拍より後ろならその小節の頭へ */
     const st = S.M.m.smf.starts,
       n = barOf(S.entries[cur]) - 1,
-      b = mplay.beat() ?? S.entries[cur].start,
+      b = mplay.beat() ?? mplay.cued ?? S.entries[cur].start,
       to = dir < 0 && b - st[n] > 1 ? st[n] : st[Math.max(0, Math.min(st.length - 1, n + dir))];
     S.cue = entryAt(to);
-    if (mplay.playing) mplay.jump(to);
-    else posText(S.cue);
+    mplay.jump(to);
+    if (!mplay.playing) posText(S.cue);
     draw();
     return;
   }
@@ -123,7 +137,15 @@ function barJump(dir: -1 | 1): void {
 pp.addEventListener('click', () => void play());
 $('#cp-prev').addEventListener('click', () => barJump(-1));
 $('#cp-next').addEventListener('click', () => barJump(1));
-autoPause(audio, { pause: () => isPlaying() && pause(), hidden: () => (S.M ? mplay.tick() : player.tick()) });
+/** 画面が隠れた・ブラウザや OS が AudioContext を止めた: 演奏を一時停止し、待っている弾き始めと試聴は取りやめる */
+function interrupt(): void {
+  if (isPlaying()) pause();
+  /* スマートフォンやタブレットで画面が隠れている間は取りやめず、準備ができた時点の画面で決める（start-wait.ts） */
+  if (asleep()) return;
+  previewWait.cancel();
+  if (engine().starting) engine().halt();
+}
+autoPause(audio, { pause: interrupt, hidden: () => engine().tick() });
 new ParamGroup<PlayKey>([outVol(VOL0)], (v) => audio.vol(v.vol));
 export const clickGroup = new ParamGroup<'clk'>([CLICK], (v) => {
   audio.click = 10 ** (v.clk / 20);

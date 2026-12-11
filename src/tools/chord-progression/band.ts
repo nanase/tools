@@ -386,7 +386,10 @@ const AHEAD = 0.25;
 /** 曲の演奏。最後まで弾いたら、くり返しなら頭へ戻る */
 export class Player {
   occ: Occ[] = [];
+  /** 次に予約する和音（音の準備を待つ間は、弾き始める和音） */
   private next = 0;
+  /** 音の準備を待つ間の、弾き始める和音の id（和音の並びが変わっても同じ和音から弾く） */
+  private nextId: number | undefined;
   private nextAt = 0;
   private timer: ReturnType<typeof setInterval> | undefined;
   private done = false;
@@ -407,19 +410,32 @@ export class Player {
   get starting(): boolean {
     return this.wait.waiting;
   }
+  /** 弾き始めを待っている和音の番号（待っていなければ null） */
+  get cued(): number | null {
+    return this.starting ? this.next : null;
+  }
+  /** k 番目の和音を弾き始める和音にする */
+  private aim(k: number): void {
+    this.next = k;
+    this.nextId = this.ctx().song.chords[k]?.id;
+  }
   /** k 番目の和音から弾く。鳴らせなければ false、弾くのを取りやめたら null */
   async start(k: number): Promise<boolean | null> {
     this.halt();
     if (!this.ctx().song.chords.length) return false;
+    this.aim(k);
     const ok = await this.wait.run(() => this.audio.ready());
     if (!ok) return ok;
-    this.restart(k, (this.audio.now() ?? 0) + 0.06);
+    /* 待つ間に和音がすべて消えたら弾かない */
+    if (!this.ctx().song.chords.length) return null;
+    this.restart(this.next, (this.audio.now() ?? 0) + 0.06);
     this.timer = setInterval(() => this.tick(), 25);
     this.tick();
     return true;
   }
-  /** 演奏中に k 番目の和音から弾き直す */
+  /** 演奏中に k 番目の和音から弾き直す。音の準備を待っていれば、弾き始める和音を変える */
   jump(k: number): void {
+    if (this.starting) this.aim(k);
     if (!this.playing) return;
     for (const o of this.occ) this.audio.drop(o.bus);
     this.audio.hush();
@@ -427,8 +443,12 @@ export class Player {
     this.restart(k, (this.audio.now() ?? 0) + 0.04);
     this.tick();
   }
-  /** 編集した: 鳴っている和音はそのまま、次の和音から並べ直す */
+  /** 編集した: 鳴っている和音はそのまま、次の和音から並べ直す。音の準備を待っていれば、同じ和音（消えたら次の和音）から弾く */
   resync(): void {
+    if (this.starting) {
+      const ix = this.ctx().song.chords.findIndex((c) => c.id === this.nextId);
+      this.aim(ix >= 0 ? ix : this.next);
+    }
     if (!this.playing) return;
     const now = this.audio.now() ?? 0,
       cur = this.current(),

@@ -141,6 +141,8 @@ export class MidiPlay {
   private nextE = 0;
   private occ: Occ[] = [];
   private readonly wait = new StartWait();
+  /** 音の準備を待つ間の、弾き始める拍 */
+  private startBeat = 0;
   onEnd: (() => void) | null = null;
   onHit: ((m: MemberId, at: number) => void) | null = null;
 
@@ -156,6 +158,10 @@ export class MidiPlay {
   /** 音の準備を待っていて、まだ弾き始めていないか（halt で取りやめる） */
   get starting(): boolean {
     return this.wait.waiting;
+  }
+  /** 弾き始めを待っている拍（待っていなければ null） */
+  get cued(): number | null {
+    return this.starting ? this.startBeat : null;
   }
   /** 1 拍（4 分音符）の秒数（ファイルの最初のテンポで） */
   private spq(): number {
@@ -173,15 +179,20 @@ export class MidiPlay {
   /** 拍 b から弾く。鳴らせなければ false、弾くのを取りやめたら null */
   async start(b: number): Promise<boolean | null> {
     this.halt();
+    this.startBeat = b;
     const ok = await this.wait.run(async () => (await this.audio.ready()) && (await this.fm.ready()));
     if (!ok) return ok;
-    this.restart(b, (this.audio.now() ?? 0) + 0.08);
+    this.restart(this.startBeat, (this.audio.now() ?? 0) + 0.08);
     this.timer = setInterval(() => this.tick(), 25);
     this.tick();
     return true;
   }
-  /** 演奏中に拍 b から弾き直す（原曲とバンドの切り替え・位置の移動） */
+  /** 演奏中に拍 b から弾き直す（原曲とバンドの切り替え・位置の移動）。音の準備を待っていれば、弾き始める拍を変える */
   jump(b: number): void {
+    if (this.starting) {
+      this.startBeat = b;
+      return;
+    }
     if (!this.playing) return;
     this.silence(true);
     this.restart(b, (this.audio.now() ?? 0) + 0.05);

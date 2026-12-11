@@ -1,6 +1,6 @@
 /**
- * コード進行のページの演奏の開始: 音の準備（ワークレットの読み込み）を待つ間の押し直しと、スマートフォンで画面を隠したとき。
- * play.ts と state.ts をそのまま読み込み、描画と画面の部品を偽物にする
+ * コード進行のページの演奏の開始: 音の準備（ワークレットの読み込み）を待つ間の押し直し・位置の移動・和音の削除・試聴・
+ * AudioContext の停止と、スマートフォンで画面を隠したとき。play.ts・edit.ts・state.ts をそのまま読み込み、描画と画面の部品を偽物にする
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { partsOf } from '../src/lib/music/midi-file';
@@ -22,11 +22,12 @@ vi.mock('../src/lib/ui/choice', async () => ({
   Choice: (await import('./helpers/fake-page')).fakeChoice(new Map()),
 }));
 vi.mock('../src/lib/ui/param', () => ({ ParamGroup: class {} }));
-vi.mock('../src/tools/chord-progression/view', () => ({
+vi.mock('../src/tools/chord-progression/view', async () => ({
   draw: () => {},
   hitParts: () => {},
   posText: () => {},
   showEd: () => {},
+  mapw: (await import('./helpers/fake-element')).fakeElement(),
 }));
 
 /** 端末と画面の状態 */
@@ -208,5 +209,192 @@ describe.each([
     hide(true);
     await loaded();
     expect(isPlaying()).toBe(true);
+  });
+});
+
+/** ブラウザや OS が AudioContext を止める */
+function stopByOs(): void {
+  acs[0].state = 'suspended';
+  acs[0].dispatchEvent(new Event('statechange'));
+}
+/** 小節ごとに C・F・G の和音を鳴らす MIDI ファイル */
+function chordFile() {
+  const bar = (...ns: number[]) => [
+    ...ns.map((n) => [0, 0x90, n, 100]),
+    ...ns.map((n, i) => [i ? 0 : 1920, 0x80, n, 0]),
+  ];
+  const smf = parseSmf(smfBytes(0, 480, [[...bar(48, 64, 67), ...bar(53, 69, 72), ...bar(55, 71, 74)]]));
+  return midiSong('test', smf, partsOf(smf));
+}
+
+/** サンプルの曲（isMidi なら chordFile の曲）を開いたページ。小節の移動と和音の削除は、画面のボタンを押して起こす */
+async function openPage(isMidi = false) {
+  const state = await import('../src/tools/chord-progression/state');
+  if (isMidi) {
+    const m = chordFile();
+    state.S.M = { m, use: new Set(m.parts.map((p) => p.id)), mute: new Set(), band: false, prog: new Map() };
+    expect(state.reanalyze()).toBe(true);
+  }
+  const note = vi.spyOn(state.audio, 'note').mockImplementation(() => {});
+  const playTs = await import('../src/tools/chord-progression/play');
+  const edit = await import('../src/tools/chord-progression/edit');
+  const { $ } = await import('../src/lib/ui/dom');
+  const { mapw } = await import('../src/tools/chord-progression/view');
+  const fire = (el: unknown, e?: unknown) => (el as { fire: (t: string, e?: unknown) => void }).fire('click', e);
+  return {
+    ...state,
+    ...playTs,
+    ...edit,
+    next: () => fire($('#cp-next')),
+    prev: () => fire($('#cp-prev')),
+    /** 選んだ和音の小窓の「削除」 */
+    remove: (k: number) => {
+      state.S.sel = k;
+      fire(mapw, { target: { closest: () => ({ dataset: { a: 'del' } }) } });
+    },
+    /** 弾き始めた和音の id */
+    startedId: () => state.player.occ[0]?.id,
+    /** 試聴で鳴らした回数（試聴のベースは、演奏のベースと強さが違う） */
+    previews: () => note.mock.calls.filter(([x]) => x.v === 'bass' && x.vel === 0.85).length,
+  };
+}
+
+describe('音の準備を待つ間の位置の移動と和音の削除', () => {
+  it('次の小節へ移ると、移った先から弾く', async () => {
+    const p = await openPage();
+    const want = p.S.entries.find((e) => e.bar === 2)?.c.id;
+    void p.play();
+    p.next();
+    await loaded();
+    expect(p.startedId()).toBe(want);
+  });
+
+  it('和音を押すと、その和音から弾く', async () => {
+    const p = await openPage();
+    const want = p.S.song.chords[3].id;
+    void p.play();
+    p.pick(3);
+    await loaded();
+    expect(p.startedId()).toBe(want);
+  });
+
+  it('弾き始める和音より前を消しても、同じ和音から弾く', async () => {
+    const p = await openPage();
+    const want = p.S.song.chords[3].id;
+    p.S.sel = 3;
+    void p.play();
+    p.remove(0);
+    await loaded();
+    expect(p.startedId()).toBe(want);
+  });
+
+  it('弾き始める和音を消すと、次の和音から弾く', async () => {
+    const p = await openPage();
+    const want = p.S.song.chords[4].id;
+    p.S.sel = 3;
+    void p.play();
+    p.remove(3);
+    await loaded();
+    expect(p.startedId()).toBe(want);
+  });
+
+  it('和音をすべて消すと弾かない', async () => {
+    const p = await openPage();
+    void p.play();
+    p.S.song.chords = [];
+    p.changed();
+    await loaded();
+    expect(p.isPlaying()).toBe(false);
+    expect(raf).not.toHaveBeenCalled();
+  });
+
+  it('MIDI ファイルで次の小節へ移ると、その小節から弾く', async () => {
+    const p = await openPage(true);
+    void p.play();
+    p.next();
+    p.next();
+    p.prev();
+    await loaded();
+    expect(p.mplay.beat()).toBe(4);
+  });
+
+  it('MIDI ファイルで和音を押すと、その和音から弾く', async () => {
+    const p = await openPage(true);
+    void p.play();
+    p.cueTo(2);
+    await loaded();
+    expect(p.mplay.beat()).toBe(p.S.entries[2].start);
+  });
+});
+
+describe('音の準備を待つ間の試聴', () => {
+  it('止まっていて何も弾き始めていなければ、試聴する', async () => {
+    const p = await openPage();
+    p.preview(1);
+    await loaded();
+    expect(p.previews()).toBe(1);
+  });
+
+  it('弾き始めを待つ間に和音を押しても、試聴は重ねない', async () => {
+    const p = await openPage();
+    void p.play();
+    p.pick(3);
+    await loaded();
+    expect(p.isPlaying()).toBe(true);
+    expect(p.previews()).toBe(0);
+  });
+
+  it('試聴を待つ間に演奏を押すと、試聴は鳴らさない', async () => {
+    const p = await openPage();
+    p.preview(1);
+    void p.play();
+    await loaded();
+    expect(p.isPlaying()).toBe(true);
+    expect(p.previews()).toBe(0);
+  });
+
+  it('スマートフォンで試聴を待つ間に画面を隠すと、鳴らさない', async () => {
+    page.handheld = true;
+    const p = await openPage();
+    p.preview(1);
+    hide(true);
+    await loaded();
+    expect(p.previews()).toBe(0);
+    expect(acs[0].state).toBe('suspended');
+  });
+});
+
+describe('音の準備を待つ間の AudioContext の停止', () => {
+  it.each([
+    ['地図の曲', false],
+    ['MIDI ファイル', true],
+  ])('%s は、ブラウザや OS が止めたら弾かず、次に押すと弾く', async (_, isMidi) => {
+    const p = await openPage(isMidi);
+    void p.play();
+    stopByOs();
+    await loaded();
+    expect(p.isPlaying()).toBe(false);
+    await p.play();
+    expect(p.isPlaying()).toBe(true);
+  });
+
+  it('試聴は鳴らさない', async () => {
+    const p = await openPage();
+    p.preview(1);
+    stopByOs();
+    await loaded();
+    expect(p.previews()).toBe(0);
+  });
+
+  it('スマートフォンで画面を隠して止まった分は、読み終える前に戻れば弾く', async () => {
+    page.handheld = true;
+    const p = await openPage();
+    void p.play();
+    hide(true);
+    /* 隠したときに止めた分の知らせ */
+    stopByOs();
+    hide(false);
+    await loaded();
+    expect(p.isPlaying()).toBe(true);
   });
 });
