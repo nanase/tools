@@ -5,7 +5,7 @@
 import { pixelRatio } from '@lib/gfx/canvas';
 import { lcgNr } from '@lib/num/rng';
 import { BODIES, type BodyKey, type TargetKey } from './model';
-import { fmtLen } from './params';
+import { fmtLen, fmtScale } from './params';
 import { type Run, smooth } from './run';
 
 type RGB = readonly [number, number, number];
@@ -917,7 +917,7 @@ export class CrossFig {
     ctx.lineTo(bx0 + bw, by0);
     ctx.stroke();
     ctx.textAlign = 'center';
-    ctx.fillText(fmtLen(bar), bx0 + bw / 2, by0 + 14 * dpr);
+    ctx.fillText(fmtScale(bar), bx0 + bw / 2, by0 + 14 * dpr);
     if (run.c.th < 90 && view.w < 12 * D) {
       ctx.textAlign = 'left';
       ctx.fillStyle = 'rgb(232 230 223 / .85)';
