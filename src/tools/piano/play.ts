@@ -57,6 +57,7 @@ export function createPlay(c: PlayCtx) {
     defaults: (ps) => new Map(ps.filter((p) => !p.drum).map((p) => [p.id, true])),
     fileSong: (smf, ps, box) => fileSong(smf, ps, box.shift, box.name),
     changed: () => {
+      pending = 0;
       noteCache.dropFile();
       if (PL) stopPiece();
       void showLine();
@@ -213,26 +214,47 @@ export function createPlay(c: PlayCtx) {
   function syncPlay(): void {
     transport.sync();
   }
-  /** 拍 b0 から演奏する */
-  async function startPiece(b0: number): Promise<void> {
+  /** 弾き始めの通し番号と、音の準備と曲の読み込みを待っている弾き始めの番号（待っていなければ 0） */
+  let startSeq = 0,
+    pending = 0;
+  /** 音の準備をして、選んでいる曲を読み込む。弾けなければ知らせて null */
+  async function loadPiece(): Promise<{ pc: Piece; data: PieceData } | null> {
     const ok = await audio.ready();
     if (!ok) {
       sndMsg(NO_SOUND);
-      return;
+      return null;
     }
     const pc = player.current();
     if (!pc) {
       sndMsg(NO_PART);
-      return;
+      return null;
     }
     sndMsg('');
     const data = await noteCache.get(pc);
     if (!data) {
       sndMsg('曲を読み込めませんでした');
+      return null;
+    }
+    return { pc, data };
+  }
+  /**
+   * 演奏の位置の拍から演奏する。待つ間の操作は弾き始めたあとの同じ操作と同じにする: 押し直しと曲やパートの
+   * 選び直しは取りやめ、位置を動かしたら動かした先から弾く（手で打つ鍵は、演奏中も曲を止めないので取りやめない）
+   */
+  async function startPiece(): Promise<void> {
+    if (pending) {
+      pending = 0;
       return;
     }
+    const id = ++startSeq;
+    pending = id;
+    const loaded = await loadPiece();
+    if (pending !== id) return;
+    pending = 0;
     /* 曲を読み込む間に計算の Worker が壊れたら、始めない（知らせは onBroken が出している） */
-    if (PL || piece.value !== pc.v || audio.broken) return;
+    if (!loaded || PL || piece.value !== loaded.pc.v || audio.broken) return;
+    const { pc, data } = loaded,
+      b0 = transport.at;
     /* 鍵盤で押している鍵とペダルを離す */
     for (const k of S.held) lift(k);
     audio.pedal(false);

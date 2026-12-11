@@ -14,6 +14,9 @@ const page = vi.hoisted(() => ({
   /** 図へ渡した最後の状態と、図の弦を押す操作 */
   view: null as null | { a: number[]; c: number[]; bowing: boolean },
   press: (_si: number, _n: number | null) => {},
+  /** 曲の選択がページへ知らせる操作と、パートを選んでいるか */
+  piece: { changed: () => {}, playNew: () => {} },
+  noPart: false,
 }));
 /** ページの要素（開くたびに作り直す） */
 let el: (s: string) => Fake;
@@ -52,7 +55,10 @@ vi.mock('../src/lib/music/piece-player', async () => {
   return {
     PiecePlayer: class {
       file = null;
-      current = () => PIECES[0];
+      constructor(o: { changed: () => void; playNew: () => void }) {
+        page.piece = o;
+      }
+      current = () => (page.noPart ? null : PIECES[0]);
     },
   };
 });
@@ -182,6 +188,7 @@ beforeEach(() => {
   vi.useFakeTimers();
   vi.resetModules();
   page.view = null;
+  page.noPart = false;
 });
 afterEach(() => {
   vi.useRealTimers();
@@ -276,5 +283,54 @@ describe('曲の準備を待つ間の操作', () => {
     const [m] = p.pieces();
     expect(m.type === 'piece' && m.beat).toBeGreaterThan(0);
     expect(p.pieces()).toHaveLength(1);
+  });
+
+  it('押し直したら始めず、もう一度押すと始める', async () => {
+    const p = await openPage(true);
+    await p.play();
+    await p.play();
+    p.release();
+    await wait();
+    expect(p.pieces()).toEqual([]);
+    await p.play();
+    expect(p.pieces()).toHaveLength(1);
+  });
+
+  it('パートを選び直したら、選び直す前の曲は始めない', async () => {
+    const p = await openPage(true);
+    await p.play();
+    page.piece.changed();
+    p.release();
+    await wait();
+    expect(p.pieces()).toEqual([]);
+  });
+
+  it('曲を選び直したら、押し直しとみなさず、選んだ曲を始める', async () => {
+    const p = await openPage(true);
+    await p.play();
+    page.piece.changed();
+    page.piece.playNew();
+    await wait();
+    p.release();
+    await wait();
+    expect(p.pieces()).toHaveLength(1);
+  });
+
+  it('弾けなかったあとに押し直すと、また始める', async () => {
+    const p = await openPage();
+    page.noPart = true;
+    await p.play();
+    page.noPart = false;
+    await p.play();
+    expect(p.pieces()).toHaveLength(1);
+  });
+
+  it('弓を当ててすぐ離したら、「弾いています」を出さない', async () => {
+    const p = await openPage(true);
+    await p.press();
+    el('#liftBtn').fire('click');
+    p.release();
+    await wait();
+    expect(text('#vf-live')).toBe('弓を離しました');
   });
 });
