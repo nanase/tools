@@ -1,6 +1,6 @@
 /**
- * 観測地の選び方。地名の検索・現在地・地図の手順（ページの要素に触らない関数。現在地と地図だけは navigator・canvas・イベントを渡して使う）と、
- * それを使う小窓（SitePicker）
+ * 観測地の選び方。地名の検索・現在地・地図の手順と、それを使う小窓（SitePicker）。手順の関数はページの要素を自分で探さず、
+ * 検索は検索欄と案内の欄、現在地と地図は navigator・canvas・イベントを渡して使う
  *
  * 地名は日食のページの一覧（日本の市と世界の主要都市）、地図は Natural Earth の陸地（日食のページと同じデータ）。
  * 小窓は見出しの右の「東京 ▾」から開く。要素は jupiter.astro などの SitePicker の部分（id は loc-…）。
@@ -33,7 +33,7 @@ export const okPlace = (v: unknown): v is Place => {
   );
 };
 
-/** 標高まで数であることを確かめる（保存した値を月と日食のページの計算へ渡すとき） */
+/** 標高まで数であることを確かめる（保存した値を計算へ渡すとき） */
 export const okPlaceWithHeight = (v: unknown): v is Place => okPlace(v) && Number.isFinite((v as Place).h);
 
 /** 緯度・経度・標高の入力欄の値から観測地を作る。既定値（東京）に戻したときは東京にする */
@@ -88,6 +88,50 @@ export async function nearestPlace(lat: number, lon: number, km: number): Promis
   return best && placeOfRow(best);
 }
 
+/** 地名の一覧を読めなかったときの案内 */
+const PLACES_FAILED = '地名の一覧を読み込めませんでした';
+
+/**
+ * 検索欄の入力に合う地名を探す。地名の一覧を読めなければ、案内を出して候補なしにする
+ * @param q 検索欄（読み込みを待つ間も打てるので、値は読んだ後に見る）
+ * @param msg 案内を出す所。ここで出した案内は、読めたときと欄を空にしたときに消す
+ */
+export async function suggestPlaces(q: { value: string }, msg: { textContent: string | null }): Promise<Row[]> {
+  const list = await loadPlaces().catch(() => null);
+  if (!list && q.value.trim()) msg.textContent = PLACES_FAILED;
+  else if (msg.textContent === PLACES_FAILED) msg.textContent = '';
+  return list ? searchPlaces(list, q.value) : [];
+}
+
+/** 検索欄に入ったときに地名の一覧を読んでおく。読めなかったことは、検索したときに知らせる */
+export const preloadPlaces = (): void => void loadPlaces().catch(() => undefined);
+
+/** 始まった観測地を選ぶ操作の数 */
+let begun = 0;
+/** 今の観測地を決めた操作の番号 */
+let decided = 0;
+/**
+ * 地名の一覧や位置を待つ操作の始まりに呼び、返る関数は観測地を決める直前に呼ぶ。後に始まった操作がもう観測地を
+ * 決めていれば false で、結果を捨てる。失敗して何も決めなかった操作は、先に始まった操作を捨てさせない
+ */
+export function claimSite(): () => boolean {
+  const n = ++begun;
+  return () => {
+    if (n < decided) return false;
+    decided = n;
+    return true;
+  };
+}
+
+/** 待たずに観測地を決める操作（検索の候補・緯度の行など）で呼ぶ。待っている先の操作の結果を捨てさせる */
+export const decideSite = (): void => void claimSite()();
+
+/** km 以内に地名があればその地名、なければ（地名の一覧を読めないときも）小数 digits 桁の座標だけの地点 */
+export async function placeNear(lat: number, lon: number, km: number, digits: number): Promise<Place> {
+  const near = await nearestPlace(lat, lon, km).catch(() => null);
+  return near ?? { name: '地図で選んだ地点', sub: '', lat: +lat.toFixed(digits), lon: +lon.toFixed(digits), h: 0 };
+}
+
 /** 現在地を使うときの案内の文 */
 export interface HereText {
   /** 位置情報が無いブラウザ */
@@ -115,6 +159,7 @@ export function locateHere(say: (msg: string) => void, set: (p: Place) => void, 
     say(text.none);
     return;
   }
+  const claim = claimSite();
   say(text.busy);
   navigator.geolocation.getCurrentPosition(
     async (pos) => {
@@ -123,6 +168,7 @@ export function locateHere(say: (msg: string) => void, set: (p: Place) => void, 
       say('');
       // 地名は補足に使うだけなので、一覧を読めなければ付けずに現在地にする
       const near = await nearestPlace(lat, lon, 10).catch(() => null);
+      if (!claim()) return;
       set({
         name: '現在地',
         sub: near ? `${near.name}付近` : '',
@@ -166,12 +212,11 @@ export function drawLandMap(cv: HTMLCanvasElement, land: number[][], p: Place): 
 }
 
 /** 世界地図を押した位置の観測地。60 km 以内に地名があればその地名、なければ座標だけの地点 */
-export async function placeAtMap(e: MouseEvent, cv: HTMLCanvasElement): Promise<Place> {
+export function placeAtMap(e: MouseEvent, cv: HTMLCanvasElement): Promise<Place> {
   const r = cv.getBoundingClientRect();
   const lon = ((e.clientX - r.left) / r.width) * 360 - 180,
     lat = 90 - ((e.clientY - r.top) / r.height) * 180;
-  const near = await nearestPlace(lat, lon, 60);
-  return near ?? { name: '地図で選んだ地点', sub: '', lat: +lat.toFixed(2), lon: +lon.toFixed(2), h: 0 };
+  return placeNear(lat, lon, 60, 2);
 }
 
 /** 小窓の現在地の案内 */
@@ -198,7 +243,7 @@ export class SitePicker {
     private readonly hint: (o: Obs) => string = () => '',
   ) {
     const sv = stored('site');
-    this.place = okPlace(sv) ? sv : TOKYO;
+    this.place = okPlaceWithHeight(sv) ? sv : TOKYO;
     const btn = $('#loc-btn'),
       pop = $('#loc-pop');
     btn.addEventListener('click', () => this.open(pop.hidden === true));
@@ -215,7 +260,7 @@ export class SitePicker {
     });
     const q = $<HTMLInputElement>('#loc-q');
     q.addEventListener('input', () => void this.suggest());
-    q.addEventListener('focus', () => void loadPlaces());
+    q.addEventListener('focus', preloadPlaces);
     q.addEventListener('keydown', (ev) => this.key(ev));
     $('#loc-sugg').addEventListener('click', (e) => {
       const b = (e.target as Element).closest<HTMLElement>('.pn-sg');
@@ -249,7 +294,13 @@ export class SitePicker {
     $('#loc-coord').textContent = coordText(p.lat, p.lon);
   }
 
+  /** 待たずに観測地を決める（検索の候補や、ページの地図から） */
   set(p: Place): void {
+    decideSite();
+    this.apply(p);
+  }
+
+  private apply(p: Place): void {
     this.place = p;
     store('site', p);
     this.show();
@@ -257,10 +308,9 @@ export class SitePicker {
   }
 
   private async suggest(): Promise<void> {
-    const list = await loadPlaces();
     const q = $<HTMLInputElement>('#loc-q'),
       sugg = $('#loc-sugg');
-    this.hits = searchPlaces(list, q.value);
+    this.hits = await suggestPlaces(q, $('#loc-msg'));
     this.active = -1;
     if (!this.hits.length) {
       sugg.hidden = true;
@@ -311,7 +361,7 @@ export class SitePicker {
       (t) => {
         msg.textContent = t;
       },
-      (p) => this.set(p),
+      (p) => this.apply(p),
       PICKER_HERE_TEXT,
     );
   }
@@ -323,7 +373,10 @@ export class SitePicker {
   }
 
   private async mapClick(e: MouseEvent): Promise<void> {
-    this.set(await placeAtMap(e, e.currentTarget as HTMLCanvasElement));
+    const claim = claimSite();
+    const p = await placeAtMap(e, e.currentTarget as HTMLCanvasElement);
+    if (!claim()) return;
+    this.apply(p);
     void this.drawMap();
   }
 }
