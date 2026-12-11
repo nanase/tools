@@ -1,14 +1,17 @@
 /**
- * ピアノ・オルガン・ヴァイオリンのページで、曲の読み込みの間に手持ちの MIDI ファイルの曲を別のファイルの曲へ替えたとき。
+ * ピアノ・オルガン・ヴァイオリン・ギター・トランペットのページで、曲の読み込みの間に手持ちの MIDI ファイルの曲を別のファイルの曲へ替えたとき。
  * ファイルの曲はどれも曲の欄の値が同じなので、曲の欄の値では見分けられない。ページの演奏と曲の選択（lib/music/piece-player.ts）・
  * 演奏の操作（lib/music/transport.ts）はそのまま読み込み、ファイルの曲の読み込みを試験が終わらせるまで待たせる。
  * 画面の部品・MIDI ファイルを開く画面・図・AudioContext・Worker は偽物にする
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { partsOf } from '../src/lib/music/midi-file';
+import type { PieceHead } from '../src/lib/music/piece';
 import { parseSmf, type Smf } from '../src/lib/music/smf';
+import type { PlayCtx as GuitarCtx } from '../src/tools/guitar/play';
 import type { PlayCtx as OrganCtx } from '../src/tools/organ/play';
 import type { PlayCtx as PianoCtx } from '../src/tools/piano/play';
+import type { PNote } from '../src/tools/trumpet/player';
 import type { SynthIn } from '../src/tools/violin/synth';
 import { FakeAc, FakeWorker, stubAudio } from './helpers/fake-audio';
 import { type Fake, fakeElement } from './helpers/fake-element';
@@ -30,10 +33,10 @@ const page = vi.hoisted(() => ({
   /** ファイルの名前 → その名前の読み込みを終わらせる関数（読み込んだ回数だけ。ok が false なら失敗させる） */
   loads: new Map<string, ((ok: boolean) => void)[]>(),
 }));
-/** 名前のファイルの曲のデータを、試験が終わらせてから返す */
-const held = <T>(name: string, data: T): Promise<T> =>
+/** 名前のファイルの読み込み。試験が終わらせるまで待つ */
+const held = (name: string): Promise<void> =>
   new Promise((r, ng) => {
-    page.loads.set(name, [...(page.loads.get(name) ?? []), (ok) => (ok ? r(data) : ng(new Error(name)))]);
+    page.loads.set(name, [...(page.loads.get(name) ?? []), (ok) => (ok ? r() : ng(new Error(name)))]);
   });
 
 vi.mock('../src/lib/music/midi-file-box', () => ({
@@ -63,34 +66,27 @@ vi.mock('../src/lib/music/midi-file-box', () => ({
     }
   },
 }));
-vi.mock('../src/tools/piano/file', async (orig) => {
-  const m = await orig<typeof import('../src/tools/piano/file')>();
+/*
+ * ファイルの曲の読み込みを待たせる。曲が読み込み（load）を持つページはその load を、
+ * 作ってあるデータを使うページ（ヴァイオリン・トランペット）はデータを待たせる
+ */
+vi.mock('../src/lib/music/piece-player', async (orig) => {
+  const m = await orig<typeof import('../src/lib/music/piece-player')>();
+  type Song = { piece: PieceHead & { load?: () => Promise<unknown> }; data?: unknown };
   return {
-    ...m,
-    fileSong: (...a: Parameters<typeof m.fileSong>) => {
-      const s = m.fileSong(...a);
-      return { ...s, piece: { ...s.piece, load: () => held(s.piece.name, s.data) } };
-    },
-  };
-});
-vi.mock('../src/tools/organ/file', async (orig) => {
-  const m = await orig<typeof import('../src/tools/organ/file')>();
-  return {
-    ...m,
-    fileSong: (...a: Parameters<typeof m.fileSong>) => {
-      const s = m.fileSong(...a);
-      return { ...s, piece: { ...s.piece, load: () => held(s.piece.name, s.data) } };
-    },
-  };
-});
-/* ヴァイオリンはファイルの曲の作ってあるデータを使うので、データのほうを待たせる */
-vi.mock('../src/tools/violin/file', async (orig) => {
-  const m = await orig<typeof import('../src/tools/violin/file')>();
-  return {
-    ...m,
-    fileSong: (...a: Parameters<typeof m.fileSong>) => {
-      const s = m.fileSong(...a);
-      return { ...s, data: held(s.piece.name, s.data) };
+    PiecePlayer: class extends m.PiecePlayer<Song['piece'], Song> {
+      constructor(o: ConstructorParameters<typeof m.PiecePlayer<Song['piece'], Song>>[0]) {
+        super({
+          ...o,
+          fileSong: (...a) => {
+            const s = o.fileSong(...a),
+              { name, load } = s.piece;
+            return load
+              ? { ...s, piece: { ...s.piece, load: () => held(name).then(load) } }
+              : { ...s, data: held(name).then(() => s.data) };
+          },
+        });
+      }
     },
   };
 });
@@ -114,12 +110,13 @@ vi.mock('../src/lib/ui/param', () => ({
       f(v);
     }
     get: (k: string) => number;
+    setOff(): void {}
   },
 }));
 vi.mock('../src/lib/ui/choice', () => ({
   choice: (name: string) => {
     const first: Record<string, string> = { view: 'top', nv: 'slow', dir: '1', lv: '3', expr: 'plain' };
-    return { value: first[name] ?? '1', set: () => undefined };
+    return { value: first[name] ?? '1', set: () => undefined, setOff: () => undefined };
   },
 }));
 vi.mock('../src/tools/violin/figure', () => ({
@@ -129,6 +126,22 @@ vi.mock('../src/tools/violin/figure', () => ({
     setSlow(): void {}
     draw(): void {}
   },
+}));
+vi.mock('../src/tools/trumpet/figure', async () => {
+  const { fakeElement } = await import('./helpers/fake-element');
+  return {
+    TrumpetFigure: class {
+      constructor() {
+        // biome-ignore lint/correctness/noConstructorReturn: 図は何を呼んでも通る偽の要素にする
+        return fakeElement();
+      }
+    },
+  };
+});
+/* ギターの撥弦の計算は、弾いた弦とフレットを見るだけなので省く */
+vi.mock('../src/lib/acoustics/guitar/model', async (orig) => ({
+  ...(await orig<object>()),
+  pluckOf: () => ({}),
 }));
 
 /** 1 小節に 1 音の、4 拍子の SMF */
@@ -147,7 +160,8 @@ const smfOf = ({ bars, note }: (typeof FILES)[Name]): Smf =>
 /** 弾いた音の高さから、ファイルの名前を引く */
 const nameOf = (note: number) => Object.entries(FILES).find(([, f]) => f.note === note)?.[0] ?? String(note);
 
-const FAILED = '曲を読み込めませんでした';
+/** 曲の読み込みの失敗の知らせ（トランペットは文言が違う） */
+const FAILED = /曲を読み込めませんでした|曲のデータを読めませんでした/;
 /** たまった処理を済ませる */
 const wait = () => vi.advanceTimersByTimeAsync(0);
 
@@ -282,6 +296,69 @@ const openViolin: Open = async () => {
   return { ...p, played: () => names };
 };
 
+const openGuitar: Open = async () => {
+  const p = stubPage(),
+    notes: number[] = [],
+    { pieceOf } = await import('../src/tools/guitar/score'),
+    { tuningOf } = await import('../src/lib/acoustics/guitar/strings'),
+    { GuitarAudio } = await import('../src/tools/guitar/audio'),
+    { createPlay } = await import('../src/tools/guitar/play'),
+    tuning = pieceOf('').tuning,
+    open = tuningOf(tuning).notes,
+    none = () => undefined;
+  vi.spyOn(GuitarAudio.prototype, 'pluck').mockImplementation((m) => {
+    const { si, fret } = m as unknown as { si: number; fret: number };
+    notes.push(open[si] + fret);
+    return 0;
+  });
+  p.el('#piece').value = pieceOf('').v;
+  createPlay({
+    S: { set: 'nylon', left: [0, 0, 0, 0, 0, 0], mute: [], last: { si: 0, fret: 0 } },
+    V: { amp: 1, ang: 0, tempo: 100 },
+    audio: new GuitarAudio(),
+    nowS: () => 0,
+    M: { G: { frets: 19, str: [] }, BD: {} },
+    modes: (si: number, fret: number) => ({ si, fret }),
+    posOf: () => 0,
+    pluckSpec: () => ({}),
+    msgOf: (_si: number, m: object) => m,
+    handFrets: () => [],
+    panOf: () => 0,
+    slidePan: () => 0,
+    retune: none,
+    rebuild: none,
+    neck: fakeElement(),
+    tun: { value: tuning, set: none },
+    nz: { value: '0' },
+    vib: { value: '0' },
+    PV: { get: () => 0 },
+    chordRetune: none,
+    releaseChord: none,
+    holdFret: none,
+    estimate: none,
+    results: none,
+    bodyView: none,
+    renderOut: none,
+  } as unknown as GuitarCtx);
+  return { ...p, played: () => notes.map(nameOf) };
+};
+
+const openTrumpet: Open = async () => {
+  const p = stubPage(),
+    notes: number[] = [];
+  vi.stubGlobal('window', { addEventListener: () => undefined });
+  const { PIECES } = await import('../src/tools/trumpet/score'),
+    { TrumpetAudio } = await import('../src/tools/trumpet/audio');
+  vi.spyOn(TrumpetAudio.prototype, 'playPiece').mockImplementation((ns: PNote[]) => {
+    notes.push(...ns.map((n) => n.m));
+  });
+  p.el('#piece').value = PIECES[0].v;
+  await import('../src/tools/trumpet/client');
+  await vi.dynamicImportSettled();
+  await wait();
+  return { ...p, played: () => notes.map(nameOf) };
+};
+
 beforeEach(() => {
   vi.useFakeTimers();
   vi.resetModules();
@@ -298,6 +375,8 @@ describe.each([
   ['ピアノ', openPiano],
   ['オルガン', openOrgan],
   ['ヴァイオリン', openViolin],
+  ['ギター', openGuitar],
+  ['トランペット', openTrumpet],
 ])('%sの曲の読み込みの間に、別のファイルの曲へ替えたとき', (_, openPage) => {
   async function start() {
     const p = await openPage();
@@ -358,7 +437,7 @@ describe.each([
     await p.open('a');
     await p.open('b');
     await p.fail('a');
-    expect(p.el('#snd-msg').textContent).not.toBe(FAILED);
+    expect(String(p.el('#snd-msg').textContent)).not.toMatch(FAILED);
     await p.load('b');
     expect(p.bars()).toBe('5');
   });
@@ -389,7 +468,18 @@ describe.each([
     await wait();
     await p.open('c');
     await p.fail('b');
-    expect(p.el('#snd-msg').textContent).not.toBe(FAILED);
+    expect(String(p.el('#snd-msg').textContent)).not.toMatch(FAILED);
+  });
+
+  it('替える前の読み込みが後に終わっても、弾くのは替えた曲', async () => {
+    const p = await start();
+    await p.open('a');
+    await p.open('b');
+    await p.load('b');
+    await p.load('a');
+    await p.click();
+    expect(p.played()).toContain('b');
+    expect(p.played()).not.toContain('a');
   });
 
   it('替えなければ、読み込んだ曲を弾く', async () => {
