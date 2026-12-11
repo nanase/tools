@@ -8,7 +8,7 @@ import { ENV0, type Env, FB_LABEL, isCarrier, normGain, type Patch } from '@lib/
 import { noteHz } from '@lib/music/note';
 import { plain } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
-import { Choice } from '@lib/ui/choice';
+import { Choice, choice } from '@lib/ui/choice';
 import { $, setText as txt } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { storedNumber } from '@lib/ui/stored';
@@ -24,7 +24,6 @@ import { envPath, initView, type View } from './view';
 initToolPage();
 
 /* ---------- 状態 ---------- */
-const choice = <V extends string>(k: string, fn: (v: V) => void) => new Choice<V>($(`#p-${k}`), fn);
 const alg = choice<string>('alg', (v) => {
   O.alg = Number(v);
   update();

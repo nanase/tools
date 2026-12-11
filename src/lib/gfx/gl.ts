@@ -4,6 +4,8 @@
  * 非同期で用意するときは gl-program.ts を使う（初めて訪れたときの固まりを避ける）
  */
 
+import { discardProgram } from './gl-program';
+
 /** 描く場所（キャンバスの画素、左下が原点）と円盤 */
 export interface Place {
   x: number;
@@ -46,7 +48,7 @@ export function createFullscreenTriangle(gl: WebGL2RenderingContext): WebGLVerte
 }
 
 /**
- * シェーダを同期でコンパイルして結ぶ。失敗したら記録を添えて断る。
+ * シェーダを同期でコンパイルして結ぶ。失敗したら作りかけを消し、記録を添えて断る。
  * 結果をその場で聞くので、コンパイルの間は呼び出し元が止まる。attrib があれば属性 0 に割り当てる
  */
 export function buildProgram(gl: WebGL2RenderingContext, vert: string, frag: string, attrib?: string): WebGLProgram {
@@ -56,15 +58,27 @@ export function buildProgram(gl: WebGL2RenderingContext, vert: string, frag: str
     [gl.FRAGMENT_SHADER, frag],
   ] as const) {
     const s = gl.createShader(type);
-    if (!s) throw new Error('shader');
+    if (!s) {
+      discardProgram(gl, p);
+      throw new Error('shader');
+    }
     gl.shaderSource(s, src);
     gl.compileShader(s);
-    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) ?? 'shader');
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+      const log = gl.getShaderInfoLog(s);
+      gl.deleteShader(s);
+      discardProgram(gl, p);
+      throw new Error(log ?? 'shader');
+    }
     gl.attachShader(p, s);
   }
   if (attrib) gl.bindAttribLocation(p, 0, attrib);
   gl.linkProgram(p);
-  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) ?? 'link');
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+    const log = gl.getProgramInfoLog(p);
+    discardProgram(gl, p);
+    throw new Error(log ?? 'link');
+  }
   return p;
 }
 

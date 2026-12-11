@@ -1,6 +1,7 @@
 /** 配線の発熱のページのグラフ: 線に沿った温度と、温度の時間変化 */
 
-import { type Box, COL, dashLine, font, type G, mix, sizeCv } from './paint';
+import { mix } from '@lib/gfx/color';
+import { type Box, COL, dashLine, font, type G, sizeCv } from './paint';
 import { type TMap, timeTicks, tOf, uOf } from './time';
 import type { Ctx } from './types';
 

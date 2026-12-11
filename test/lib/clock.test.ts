@@ -1,10 +1,17 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { epochNow, nowDate, perfNow, setEpochSource, setPerfSource } from '../../src/lib/num/clock';
+import { epochNow, nowDate, nowS, perfNow, setEpochSource, setPerfSource } from '../../src/lib/num/clock';
 import { Clock } from '../../src/tools/pendulum-clock/model';
 
 afterEach(() => {
   setPerfSource(null);
   setEpochSource(null);
+});
+
+describe('nowS', () => {
+  it('perfNow を秒にした値で、差し替えが届く', () => {
+    setPerfSource(() => 2500);
+    expect(nowS()).toBe(2.5);
+  });
 });
 
 describe('perfNow', () => {

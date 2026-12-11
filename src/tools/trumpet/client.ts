@@ -18,7 +18,7 @@ import { type Line, Transport, tableLine } from '@lib/music/transport';
 import { ampDb } from '@lib/num/db';
 import { fmt, minus, plain, ro } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
-import { Choice } from '@lib/ui/choice';
+import { choice } from '@lib/ui/choice';
 import { $, setHtml as html, setText as txt } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { type Frame, TrumpetAudio } from './audio';
@@ -40,7 +40,6 @@ initToolPage();
 
 /* ---------- 入力 ---------- */
 let started = false;
-const choice = <V extends string>(k: string, fn: (v: V) => void) => new Choice<V>($(`#p-${k}`), fn);
 const audio = new TrumpetAudio();
 const NO_SOUND = '音を出せませんでした';
 const sndMsg = (s: string) => txt('#snd-msg', s);

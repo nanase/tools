@@ -56,19 +56,6 @@ export function heatRGB(u: number): number[] {
   return HEAT[HEAT.length - 1][1];
 }
 export const heat = (u: number): string => `rgb(${heatRGB(u).join(',')})`;
-export const rgbOf = (h: string): number[] => {
-  const m = h.match(/\d+/g);
-  if (h.startsWith('rgb') && m) return m.slice(0, 3).map(Number);
-  const x = h.replace('#', '');
-  return x.length === 3
-    ? [...x].map((c) => Number.parseInt(c + c, 16))
-    : [0, 2, 4].map((i) => Number.parseInt(x.slice(i, i + 2), 16));
-};
-export const mix = (a: string, b: string, u: number): string => {
-  const A = rgbOf(a),
-    B = rgbOf(b);
-  return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * u)).join(',')})`;
-};
 export const font = (g: G, px: number, w = 500, mono = false) => {
   g.font = `${w} ${px}px ${mono ? COL.mono : COL.sans}`;
 };

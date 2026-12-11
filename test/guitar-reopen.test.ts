@@ -13,12 +13,13 @@ const seen = vi.hoisted(() => ({}) as { V: Record<string, number>; P1: ParamGrou
 vi.mock('../src/lib/ui/dom', async () => (await import('./helpers/fake-page')).fakeDom());
 vi.mock('../src/lib/page/tool-page', () => ({ initToolPage: () => undefined }));
 vi.mock('../src/lib/audio/room-panel', () => ({ bindRoom: () => () => undefined }));
-vi.mock('../src/lib/ui/choice', () => ({
-  Choice: class {
+vi.mock('../src/lib/ui/choice', () => {
+  class Choice {
     value = '';
     set(): void {}
-  },
-}));
+  }
+  return { Choice, choice: () => new Choice() };
+});
 vi.mock('../src/tools/guitar/audio', () => ({
   GuitarAudio: class {
     vol(): void {}

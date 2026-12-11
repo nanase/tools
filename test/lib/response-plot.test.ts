@@ -1,6 +1,7 @@
 /**
- * lib/acoustics/response-plot.ts の応答の図が、まとめる前のピアノ（響板）とギター（胴）の実装と同じ出力であることを固定する。
- * 参照の実装は、2 ページにあった写し（周波数の範囲・縦軸の上端・点の数・横軸の数字だけが違う）を 1 つにしたもの
+ * lib/acoustics/response-plot.ts の応答の図が、まとめる前のピアノ（響板）・ギター（胴）・ヴァイオリン（胴）の実装と同じ
+ * 出力であることを固定する。参照の実装は、3 ページにあった写し（周波数の範囲・縦軸の上端・点の数・横軸の数字が違う。
+ * ヴァイオリンは曲線の dB の下駄とカーソルの読みの書き方も違う）を 1 つにしたもの
  */
 
 import { describe, expect, it } from 'vitest';
@@ -9,12 +10,14 @@ import { makeBoard, admittance as pAdm, pressure as pPrs } from '../../src/lib/a
 import { PIANO_TYPES } from '../../src/lib/acoustics/piano/strings';
 import { RESP_H, ResponsePlot } from '../../src/lib/acoustics/response-plot';
 import { C, cabs } from '../../src/lib/num/complex';
-import { ampDb } from '../../src/lib/num/db';
+import { ampDb, ampDbPlus } from '../../src/lib/num/db';
 import { fmt, fmtR, minus } from '../../src/lib/num/format';
 import { logGridSvg } from '../../src/lib/plot/log-grid';
 import { DV, SW } from '../../src/lib/ui/scope';
 import { bodyGrid, bodyPlot, bodyRead } from '../../src/tools/guitar/plot';
 import { boardGrid, boardPlot, boardRead } from '../../src/tools/piano/plot';
+import { BODY_DEFAULT, radiation, makeBody as vMakeBody, yTop } from '../../src/tools/violin/body';
+import { bodyGrid as vGrid, bodyPlot as vPlot, bodyRead as vRead } from '../../src/tools/violin/plot';
 
 /* ---------- まとめる前の写し ---------- */
 
@@ -25,7 +28,18 @@ interface Legacy {
   Y2_TOP: number;
   n: number;
   ticks: number[];
+  /** 曲線の dB への換算（省くと ampDb） */
+  curveDb?: (a: number) => number;
 }
+const VIOLIN: Legacy = {
+  F0: 100,
+  F1: 10000,
+  Y1_TOP: -10,
+  Y2_TOP: 10,
+  n: 400,
+  ticks: [100, 200, 500, 1000, 2000, 5000, 10000],
+  curveDb: (a) => ampDbPlus(a, 1e-12),
+};
 const PIANO: Legacy = {
   F0: 20,
   F1: 10000,
@@ -48,6 +62,7 @@ function legacy(L: Legacy) {
     DB_DIV = 10,
     LX = (f: number): number => (Math.log10(f / L.F0) / Math.log10(L.F1 / L.F0)) * SW,
     fAtX = (x: number): number => L.F0 * (L.F1 / L.F0) ** (x / SW),
+    cdb = L.curveDb ?? ampDb,
     yDb = (db: number, top: number) => Math.max(-6, Math.min(BH + 6, ((top - db) / DB_DIV) * DV));
   return {
     LX,
@@ -58,8 +73,8 @@ function legacy(L: Legacy) {
       for (let i = 0; i <= L.n; i++) {
         const x = (i / L.n) * SW,
           f = fAtX(x);
-        y += `${i ? 'L' : 'M'}${x.toFixed(1)} ${yDb(ampDb(ya(f)), L.Y1_TOP).toFixed(1)}`;
-        p += `${i ? 'L' : 'M'}${x.toFixed(1)} ${yDb(ampDb(pa(f)), L.Y2_TOP).toFixed(1)}`;
+        y += `${i ? 'L' : 'M'}${x.toFixed(1)} ${yDb(cdb(ya(f)), L.Y1_TOP).toFixed(1)}`;
+        p += `${i ? 'L' : 'M'}${x.toFixed(1)} ${yDb(cdb(pa(f)), L.Y2_TOP).toFixed(1)}`;
       }
       let partials = '';
       for (const f of fs) if (f > L.F0 && f < L.F1) partials += `M${LX(f).toFixed(1)} ${BH}v-7`;
@@ -125,6 +140,47 @@ describe('響板・胴の応答の図', () => {
       }
       expect(bodyPlot(b, fs)).toEqual({ ...want, marks });
       for (const x of XS) expect(bodyRead(b, x)).toEqual(L.read(x, ya, pa));
+    }
+  });
+
+  it('ヴァイオリンの胴: 目盛り・曲線・モードの印・部分音の印・軸の数字・カーソルの読みが写しと同じ', () => {
+    const L = legacy(VIOLIN);
+    expect(vGrid()).toBe(L.grid());
+    for (const [hold, mute, seed] of [
+      [BODY_DEFAULT.hold, 0, BODY_DEFAULT.seed],
+      [0, 1.5e-3, 2],
+      [1, 0, 3],
+    ]) {
+      const b = vMakeBody({ ...BODY_DEFAULT, hold, mute, seed }),
+        ya = (f: number) => {
+          const y = yTop(b, f);
+          return Math.hypot(y.re, y.im);
+        },
+        pa = (f: number) => {
+          const r0 = radiation(b, f, 0),
+            r1 = radiation(b, f, 1);
+          return Math.sqrt((r0.re ** 2 + r0.im ** 2 + r1.re ** 2 + r1.im ** 2) / 2);
+        },
+        fs = Array.from({ length: 60 }, (_, i) => 196 * (i + 1) * 0.9);
+      let marks = '',
+        last = -1e9;
+      for (const m of b.raw.filter((r) => r.name).sort((p, q) => p.f - q.f)) {
+        const x = L.LX(m.f),
+          lab = m.name === 'B1-' ? 'B1⁻' : m.name === 'B1+' ? 'B1⁺' : m.name,
+          tx = Math.max(x, last + 24);
+        last = tx;
+        marks += `<path class="mkl" d="M${x.toFixed(1)} 0V${RESP_H}"/><text class="mkt" x="${tx.toFixed(1)}" y="-4" text-anchor="middle">${lab}</text>`;
+      }
+      expect(marks).not.toBe('');
+      expect(vPlot(b, fs)).toEqual({ ...L.plot(ya, pa, fs), marks });
+      /* カーソルの読みは、周波数が 3 桁で下駄なし（ピアノ・ギターと違う） */
+      for (const x of XS) {
+        const f = 100 * 100 ** (x / SW);
+        expect(vRead(b, x)).toEqual({
+          d: `M${x.toFixed(1)} 0V${RESP_H}`,
+          text: `${fmt(f, 'Hz', 3)}  CH1 ${minus(ampDb(ya(f)).toFixed(1))} dB  CH2 ${minus(ampDb(pa(f)).toFixed(1))} dB`,
+        });
+      }
     }
   });
 

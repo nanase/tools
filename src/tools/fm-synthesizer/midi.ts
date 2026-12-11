@@ -8,7 +8,7 @@ import { MidiBox } from '@lib/music/midi';
 import { BEND, CC, OFF, ON, PC, parseSmf, type Smf, type SmfEv } from '@lib/music/smf';
 import { TempoMap } from '@lib/music/tempo';
 import { type Line, tableLine } from '@lib/music/transport';
-import { perfNow } from '@lib/num/clock';
+import { nowS } from '@lib/num/clock';
 import { Choice } from '@lib/ui/choice';
 import { $, $$, setText } from '@lib/ui/dom';
 import type { Part, State } from './parts';
@@ -16,7 +16,6 @@ import { songOf } from './songs';
 import type { Notify } from './view';
 
 const plMsg = (s: string) => setText('#pl-msg', s);
-const nowS = () => perfNow() / 1000;
 
 /** 曲のデータ: 出来事・ON の終わりの拍・テンポ・小節 */
 export interface SongData {
