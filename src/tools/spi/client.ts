@@ -70,6 +70,7 @@ const RES = {
   ok: '成功',
   both: '2 台の MISO が衝突',
   mode: 'モードの不一致',
+  'mode-late': 'モードと MISO の遅れ',
   late: 'MISO の遅れで読み違い',
   'late-hop': 'MISO と LED 間の遅れ',
   'late-order': 'MISO の遅れとビットの順',
