@@ -210,3 +210,19 @@ describe('マイクの準備中の操作', () => {
     expect(msg.textContent).toBe('マイクを使えませんでした（NotSupportedError）');
   });
 });
+
+describe('録音を押したかを後から見る', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('since を呼んだ後に start を呼ぶと真になる', async () => {
+    const { rec, click } = micSetup();
+    const used = rec.since();
+    expect(used()).toBe(false);
+    click();
+    await settle();
+    expect(used()).toBe(true);
+    expect(rec.since()()).toBe(false);
+  });
+});
