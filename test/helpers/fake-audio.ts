@@ -52,6 +52,7 @@ export class FakeWorker {
   onmessage: ((e: { data: unknown }) => void) | null = null;
   onerror: (() => void) | null = null;
   postMessage(): void {}
+  terminate(): void {}
 }
 
 /** 代わりを置く。返すのは、その後に作られた AudioContext と Worker（作った順） */

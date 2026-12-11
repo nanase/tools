@@ -13,6 +13,7 @@ import { noteName } from '@lib/music/note';
 import { PieceCache } from '@lib/music/piece';
 import { PiecePlayer } from '@lib/music/piece-player';
 import { PlayClock } from '@lib/music/play-clock';
+import { retryInWorker } from '@lib/music/score-load';
 import { evenLine, type Line, Transport, tableLine } from '@lib/music/transport';
 import type { Choice } from '@lib/ui/choice';
 import { $, setText as txt } from '@lib/ui/dom';
@@ -189,7 +190,8 @@ export function createPlay(c: PlayCtx) {
     pedalAt: number;
   }
   let PL: Play | null = null;
-  const noteCache = new PieceCache<Piece, PieceData>((pc) => pc.load());
+  const scoreWorker = () => new Worker(new URL('./score-worker.ts', import.meta.url), { type: 'module' });
+  const noteCache = new PieceCache<Piece, PieceData>((pc) => retryInWorker(pc.load, scoreWorker, pc.v));
   const spbOf = (pc: Piece) => 60 / (pc.bpm * (V.tempo / 100));
   const endOf = (d: PieceData) => Math.max(...d.notes.map((x) => x.t + x.d));
   /** 曲の小節（拍子の変わる曲は、拍子の変化に従う） */

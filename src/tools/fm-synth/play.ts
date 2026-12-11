@@ -10,6 +10,7 @@ import { PieceCache } from '@lib/music/piece';
 import { PiecePlayer } from '@lib/music/piece-player';
 import { PlayClock } from '@lib/music/play-clock';
 import { type PlayKey, TEMPO } from '@lib/music/play-params';
+import { retryInWorker } from '@lib/music/score-load';
 import { TempoMap } from '@lib/music/tempo';
 import { evenLine, type Line, Transport, tableLine } from '@lib/music/transport';
 import { nowS } from '@lib/num/clock';
@@ -219,7 +220,8 @@ export function initPlay(ctx: PlayCtx) {
   }
 
   let PL: Play | null = null;
-  const cache = new PieceCache<Piece, PieceData>((pc) => pc.load());
+  const scoreWorker = () => new Worker(new URL('./score-worker.ts', import.meta.url), { type: 'module' });
+  const cache = new PieceCache<Piece, PieceData>((pc) => retryInWorker(pc.load, scoreWorker, pc.v));
   const spbOf = (pc: Piece) => 60 / (pc.bpm * (tempo / 100));
   /** 選んだ曲を読み込んで、演奏の位置の欄に小節を描く */
   async function showLine(): Promise<void> {
