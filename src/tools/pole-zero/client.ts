@@ -278,9 +278,14 @@ function drawGeo(): void {
   html('#geo-aux', `<i>ω</i> = ${wPi(w)}（${fmtR(fw(w), 'Hz', 4)}）`);
 }
 /* 式の高さは数値（負の数の括弧・分数の桁）で数 px 変わる。カーソルを動かしても下の表が上下しないよう、
-   これまでの最大の高さを保つ（幅が変わったら測り直す） */
+   これまでの最大の高さを保つ（幅が変わるか、書体を読み込んだら測り直す） */
 let geoH = 0,
   geoW = 0;
+/* 書体の読み込み前に測った高さは合わないので、幅を無効な値にして測り直させる */
+document.fonts?.addEventListener('loadingdone', () => {
+  geoW = -1;
+  holdGeoEq();
+});
 function holdGeoEq(): void {
   const eq = $('#geo-eq'),
     r = eq.getBoundingClientRect();
