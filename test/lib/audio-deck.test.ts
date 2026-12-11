@@ -158,6 +158,15 @@ describe('Deck', () => {
     expect(d.playing).toBe(false);
     expect(sources).toHaveLength(0);
   });
+  it('鳴らし始めを待つ間は待っていることを知らせ、取り消すとそれも知らせる', async () => {
+    const { d } = deck();
+    const seen: boolean[] = [];
+    d.onState = () => seen.push(d.starting);
+    const wait = d.play();
+    d.pause();
+    await wait;
+    expect(seen).toEqual([true, false]);
+  });
   it('待ちを取り消した後でも、もう一度鳴らせる', async () => {
     const { d, sources } = deck();
     d.select(0);

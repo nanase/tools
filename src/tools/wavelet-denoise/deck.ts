@@ -25,7 +25,7 @@ export class Deck {
   /** pause を呼んだ回数。再生を予約している側（lib/audio/play-on-pick.ts）が、予約の後に止められたかを見る */
   pauses = 0;
   /** 鳴らし始めを待っている回の印。待っていないときと、取り消したときは null */
-  private starting: object | null = null;
+  private pending: object | null = null;
   onState: () => void = () => {};
 
   ctx(): AudioContext | null {
@@ -36,6 +36,10 @@ export class Deck {
   get dur(): number {
     return this.bufs.length ? this.bufs[0].length / this.fs : 0;
   }
+  /** 鳴らし始めを待っている（play を呼んでから、鳴り始めるまで）。画面は再生中と同じにする */
+  get starting(): boolean {
+    return this.pending !== null;
+  }
   /** 今の位置 [s] */
   pos(): number {
     const a = this.a,
@@ -45,10 +49,10 @@ export class Deck {
   }
   /** 鳴らす音を入れ替える（鳴っていれば同じ位置から続ける。空にしたら再生を終える） */
   set(bufs: Float32Array[], fs: number): void {
+    if (!bufs.length) this.pause();
     const was = this.playing,
       p = this.pos();
     this.halt();
-    if (!bufs.length) this.starting = null;
     this.bufs = bufs;
     this.fs = fs;
     this.off = Math.min(p, this.dur);
@@ -61,15 +65,16 @@ export class Deck {
     const a = this.ctx();
     if (!a || !this.bufs.length) return;
     const turn = {};
-    this.starting = turn;
+    this.pending = turn;
+    this.onState();
     try {
       await a.resume();
     } catch {
       /* 鳴らし始められない環境 */
     }
     /* 待つ間に止められた（空になったときを含む）か、後の呼び出しに代わった */
-    if (this.starting !== turn) return;
-    this.starting = null;
+    if (this.pending !== turn) return;
+    this.pending = null;
     this.halt();
     const at = a.currentTime + LEAD;
     this.t0 = at - from;
@@ -105,9 +110,8 @@ export class Deck {
   /** 止める。鳴らし始めを待っていれば取り消す */
   pause(): void {
     this.pauses++;
-    /* set が鳴らし直す間は、playing が偽でも画面は再生中のままなので、取り消したら知らせる */
-    const waiting = this.starting !== null;
-    this.starting = null;
+    const waiting = this.starting;
+    this.pending = null;
     if (this.playing) {
       this.off = this.pos();
       this.halt();

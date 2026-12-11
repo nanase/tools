@@ -130,7 +130,7 @@ function run(): void {
   }, 20);
 }
 /** 頼んだ計算の返事か失敗が届いた。今の条件のものなら true */
-function settle(): boolean {
+function accept(): boolean {
   busy = false;
   if (again) {
     again = false;
@@ -141,17 +141,19 @@ function settle(): boolean {
   return !timer;
 }
 worker.onmessage = (e: MessageEvent<Out>) => {
-  if (!settle()) return;
+  if (!accept()) return;
   $('#ab-busy').classList.add('off');
   if (e.data.id !== jobN) return;
   res = e.data;
   show();
 };
+/* 計算の例外では Worker は生きているので、そのまま使う。音源の受け取りは代入だけで落ちないので、送り直さない */
 worker.onerror = (e) => {
   e.preventDefault();
-  if (!settle()) return;
+  if (!accept()) return;
   $('#ab-busy').classList.add('off');
-  starter.cancel();
+  res = null;
+  clear();
   toast('計算できませんでした。設定か入力を変えてください');
 };
 
@@ -168,6 +170,22 @@ const m = (dt: string, dd: string, u = '', main = false) =>
   `<div class="m${main ? ' m-main' : ''}"><dt>${dt}</dt><dd>${dd}${u ? `<span class="u">${u}</span>` : ''}</dd></div>`;
 const kLab = (f: number) => (f >= 1000 ? `${Number((f / 1000).toFixed(1))}k` : String(Math.round(f)));
 
+/** 鳴らす音が無い（音源がまだない・計算が落ちた）: 再生を止めて、図と数値を空にする */
+function clear(): void {
+  starter.cancel();
+  tracks = [];
+  deck.set([], TEST_FS);
+  for (const k of ['b', 'a']) paintGrid($(`#sc-c${k}`), lut, new Float32Array(0), R, 0, LO);
+  html('#pr-out', '');
+  html('#pr-tab', '');
+  html('#pr-tab-cp', '');
+  for (let i = 0; i < 4; i++) txt(`#ab-km${i}`, '');
+  txt('#m-snr', '—');
+  txt('#m-kept', '—');
+  setMiniX(S.mode === 'dn' ? '改善' : 'kbps', '—');
+  axes(0);
+  drawWave();
+}
 /** 結果がそろったら、音・キー・波形・スカログラム・数値を入れ替える */
 function show(): void {
   root.dataset.m = S.mode;
@@ -182,21 +200,7 @@ function show(): void {
   }
   txt('#hd-pr', dn ? '雑音除去' : '圧縮');
   if (!s || !r || r.kind !== S.mode) {
-    if (!s) {
-      starter.cancel();
-      tracks = [];
-      deck.set([], TEST_FS);
-      for (const k of ['b', 'a']) paintGrid($(`#sc-c${k}`), lut, new Float32Array(0), R, 0, LO);
-      html('#pr-out', '');
-      html('#pr-tab', '');
-      html('#pr-tab-cp', '');
-      for (let i = 0; i < 4; i++) txt(`#ab-km${i}`, '');
-      txt('#m-snr', '—');
-      txt('#m-kept', '—');
-      setMiniX(dn ? '改善' : 'kbps', '—');
-      axes(0);
-      drawWave();
-    }
+    if (!s) clear();
     return;
   }
   if (r.kind === 'dn') {
@@ -381,8 +385,9 @@ function cursor(): void {
 const pp = $<HTMLButtonElement>('#ab-pp'),
   wv = $('#ab-wv');
 deck.onState = () => {
-  pp.classList.toggle('on', deck.playing);
-  const t = deck.playing ? '一時停止' : '再生';
+  const on = deck.playing || deck.starting;
+  pp.classList.toggle('on', on);
+  const t = on ? '一時停止' : '再生';
   pp.setAttribute('aria-label', t);
   syncKeys();
   drawWave();
@@ -392,7 +397,8 @@ deck.onState = () => {
  * next は選んだ音がそろってから（計算中に前の音源を鳴らさない）
  */
 function autoPlay(e: Event, next = false): void {
-  if (!rec.on && !rec.preparing) starter.pick(e, next);
+  /* 計算が落ちた後は頼んでいる計算が無いので、予約したら頼み直す */
+  if (!rec.on && !rec.preparing && starter.pick(e, next)) run();
 }
 pp.addEventListener('click', () => {
   starter.cancel();

@@ -16,7 +16,8 @@ function workerOf() {
     postMessage(j: unknown) {
       w.posted.push(j);
     },
-    reply: (data: unknown) => w.onmessage?.({ data }),
+    /** 返事を渡す。id を省くと、最後に送った依頼の返事 */
+    reply: (v: string, id = (w.posted.at(-1) as { id: number }).id) => w.onmessage?.({ data: { id, v } }),
     fail: () => w.onerror?.({ preventDefault: () => {} }),
   };
   return w;
@@ -28,9 +29,8 @@ function make(has = true) {
     sent: Worker[] = [],
     done: unknown[] = [],
     empty = vi.fn(),
-    fail = vi.fn(),
     forget = vi.fn();
-  const calc = new CalcLoop<{ id: number }, string>({
+  const calc = new CalcLoop<{ id: number }, { id: number; v: string }>({
     worker: w as unknown as Worker,
     source: {
       send: (x) => {
@@ -41,10 +41,9 @@ function make(has = true) {
     },
     job: (id) => ({ id }),
     empty,
-    fail,
-    done: (o) => done.push(o),
+    done: (o) => done.push(o.v),
   });
-  return { input, w, sent, done, empty, fail, forget, calc };
+  return { input, w, sent, done, empty, forget, calc };
 }
 
 beforeEach(() => {
@@ -138,14 +137,14 @@ describe('CalcLoop', () => {
     w.reply('new');
     expect(done).toEqual(['new']);
   });
-  it('Worker の計算が落ちたら、計算中の表示を消して知らせ、次の依頼は頼める', () => {
-    const { w, calc, done, fail, forget } = make();
+  it('Worker の計算が落ちたら、計算中の表示と前の結果を消して知らせ、次の依頼は頼める', () => {
+    const { w, calc, done, empty, forget } = make();
     calc.run();
     vi.advanceTimersByTime(20);
     w.fail();
     expect(spin.hidden).toBe(true);
     expect(toast).toHaveBeenCalledTimes(1);
-    expect(fail).toHaveBeenCalledTimes(1);
+    expect(empty).toHaveBeenCalledTimes(1);
     expect(forget).toHaveBeenCalledTimes(1);
     calc.run();
     vi.advanceTimersByTime(20);
@@ -162,7 +161,7 @@ describe('CalcLoop', () => {
     expect(done).toEqual([]);
   });
   it('落ちた依頼の後に条件が変わっていれば、知らせず、最新の条件で頼み直す', () => {
-    const { w, calc, fail } = make();
+    const { w, calc, done, empty } = make();
     calc.run();
     vi.advanceTimersByTime(20);
     calc.run();
@@ -170,7 +169,11 @@ describe('CalcLoop', () => {
     w.fail();
     expect(w.posted).toEqual([{ id: 1 }, { id: 2 }]);
     expect(toast).not.toHaveBeenCalled();
-    expect(fail).not.toHaveBeenCalled();
+    expect(empty).not.toHaveBeenCalled();
     expect(spin.hidden).toBe(false);
+    w.reply('late', 1);
+    expect(done).toEqual([]);
+    w.reply('new');
+    expect(done).toEqual(['new']);
   });
 });

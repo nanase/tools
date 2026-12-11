@@ -190,7 +190,6 @@ const calc = new CalcLoop<Job, Out>({
     starter.ready();
     show();
   },
-  fail: () => starter.cancel(),
 });
 onPick($('#p-src'), (e) => autoPlay(e, true));
 new Choice<string>($('#p-aa'), (v) => {

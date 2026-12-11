@@ -246,18 +246,30 @@ describe('雑音除去と圧縮の入力の切り替え', () => {
     p.reply();
     expect(page.played).toBe(1);
   });
-  it('計算が落ちたら、計算中の表示を消して知らせ、予約を解き、次の依頼は頼める', async () => {
+  it('計算が落ちたら、計算中の表示と前の結果を消して知らせ、予約を解き、次の依頼は頼める', async () => {
     const p = await open();
     p.pickClip();
     p.wait();
+    page.text.clear();
     p.fail();
     expect(p.busy()).toBe(false);
     expect(page.toast).toHaveBeenCalledTimes(1);
+    expect(page.text.get('#m-snr')).toBe('—');
     p.pickSrc('test');
     p.wait();
     expect(p.busy()).toBe(true);
     p.reply();
     expect(p.busy()).toBe(false);
     expect(page.played).toBe(0);
+  });
+  it('計算が落ちた後に選んでいる音源をもう一度押すと、計算し直してから鳴らす', async () => {
+    const p = await open();
+    p.wait();
+    p.fail();
+    p.pickClip();
+    p.wait();
+    expect(p.busy()).toBe(true);
+    p.reply();
+    expect(page.played).toBe(1);
   });
 });

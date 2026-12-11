@@ -41,7 +41,7 @@ export interface ListenSourceOpts {
 
 export class ListenSource {
   readonly rec: Recorder;
-  /** Worker へ送った音源の鍵。空にすると次の send で送り直す */
+  /** Worker へ送った音源の鍵。空にする（forget）と次の send で送り直す */
   private key = '';
   private readonly tab = $('#ls-tab');
 
@@ -71,7 +71,7 @@ export class ListenSource {
           x: Array.from({ length: Math.min(2, b.numberOfChannels) }, (_, c) => b.getChannelData(c).slice(0, n)),
           F: b.sampleRate,
         };
-        this.key = '';
+        this.forget();
       },
       isFile: () => s.kind === 'file',
       reload: run,
@@ -88,7 +88,7 @@ export class ListenSource {
     });
     rec.onDone = (x, F) => {
       s.mic = { x: [x], F };
-      this.key = '';
+      this.forget();
       rec.onChange();
       if (s.kind === 'mic') run();
     };

@@ -1,11 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { Deck as Playable } from '../src/tools/wavelet-denoise/deck';
 import { stubAudio } from './helpers/fake-audio';
 
 afterEach(() => {
   vi.unstubAllGlobals();
 });
-
-type Playable = import('../src/tools/wavelet-denoise/deck').Deck;
 
 /** 偽の AudioContext で鳴らせる再生。AudioContext の作り方は読み込むときに決まるので、置いてから読み込む */
 async function deck() {

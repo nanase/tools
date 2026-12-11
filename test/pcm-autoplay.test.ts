@@ -112,11 +112,4 @@ describe('PCM の自動再生の予約', () => {
     calc.done(OUT);
     expect(page.played).toBe(0);
   });
-  it('計算が落ちたら予約を解き、後で音がそろっても鳴らさない', async () => {
-    const calc = await open();
-    page.pick({ isTrusted: true });
-    calc.fail?.();
-    calc.done(OUT);
-    expect(page.played).toBe(0);
-  });
 });
