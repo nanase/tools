@@ -363,6 +363,7 @@ const P = new ParamGroup<PKey>(PARAMS, (v, k) => {
 new Choice<'test' | 'file'>($('#ls-src'), (v) => {
   S.kind = v;
   tab.dataset.src = v;
+  syncFileAway();
   setSource();
 });
 new Choice<SrcName>($('#p-src'), (v) => {
@@ -376,7 +377,7 @@ $('#lp-pre').addEventListener('click', (e) => {
 });
 
 /* ファイル: 選ぶ・枠へ落とす。44.1 kHz へ直して読む */
-bindListenFile({
+const syncFileAway = bindListenFile({
   max: MAX,
   context: () => new OfflineAudioContext(2, FS, FS),
   take: (b, n) => {

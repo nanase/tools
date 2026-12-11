@@ -18,11 +18,11 @@
 @container (max-width:400px){.prow.opt{--sw:2.9rem}}
 
 
-/* 時刻の横の扇形は fan.css（Fan.astro が読み込む） */
+/* 時刻の横の扇形は src/styles/fan.css（Fan.astro が読み込む） */
 .a-wave{container-type:inline-size}
 .m dd.tx{font:14px/1.6 var(--sans)}
 .m dd .tg{margin-top:6px;display:flex;width:max-content}
-/* タイムコードは timecode.css（Timecode.astro が読み込む） */
+/* タイムコードは src/styles/timecode.css（Timecode.astro が読み込む） */
 
 /* 動作原理と式 */
 .eqs mtd{padding:2px 14px 2px 0;text-align:left}

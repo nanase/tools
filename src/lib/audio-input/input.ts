@@ -96,6 +96,10 @@ export function initInput(): InputUi {
         ? `${a.file} · ${tms(a.buf.duration)} · ${fmt(a.buf.sampleRate, 'Hz', 4)} · ${a.buf.numberOfChannels >= 2 ? 'ステレオ' : 'モノラル'}`
         : 'まだ選んでいません';
     txt('#m-file', a.loading ? '読み込み中…' : a.fileMsg || info());
+    /* ファイルの行を出していない入力元では、読み込み中と失敗を枠の上に出す */
+    const note = s === 'file' ? '' : a.loading ? 'ファイルを読み込み中…' : a.fileUnseen ? a.fileMsg : '';
+    $('#in-fileAway').className = `msg in-msg${!a.loading && a.fileUnseen ? ' er' : ''}`;
+    txt('#in-fileAway', note);
     $<HTMLInputElement>('#seek').disabled = !a.buf;
     const test = s === 'test',
       per = PERIODIC.has(a.test.wave);

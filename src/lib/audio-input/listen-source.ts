@@ -54,6 +54,7 @@ export class ListenSource {
       s.kind = v;
       if (v !== 'mic') this.rec.stop();
       this.syncTab();
+      syncFileAway();
       run();
     });
     new Choice<SrcName>($('#p-src'), (v) => {
@@ -63,7 +64,7 @@ export class ListenSource {
     });
 
     /* ファイル: 選ぶ・枠へ落とす */
-    bindListenFile({
+    const syncFileAway = bindListenFile({
       max: o.max,
       context: () => deck.ctx(),
       take: (b, n) => {
@@ -75,6 +76,11 @@ export class ListenSource {
       },
       isFile: () => s.kind === 'file',
       reload: run,
+      /* 読み込みを待つ間に録音を始めてマイクのままなら、ファイルへ切り替えない */
+      holdSwitch: () => {
+        const recorded = this.rec.since();
+        return () => s.kind === 'mic' && recorded();
+      },
     });
 
     /* マイク: 押すと録り始め、もう一度押すか上限の秒数で止める */

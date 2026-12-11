@@ -3,7 +3,7 @@
  * 発振器 → 包絡線（高 1・低 0.1）→ 音量 → 出力。包絡線の変化は先読みして予約する
  */
 import { audioCtor } from '@lib/audio/context';
-import { LOW, type Signal } from './code';
+import { LOW, type Signal } from '@lib/jjy/code';
 
 /** 時刻合わせの搬送波: 13.333 kHz の矩形波の第 3 高調波が 40 kHz になる */
 const SYNC_F = 40000 / 3;

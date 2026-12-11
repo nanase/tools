@@ -8,8 +8,9 @@ import Row from '@components/Row.astro';
 import Seg from '@components/Seg.astro';
 import ToolLayout from '@components/ToolLayout.astro';
 import '../tools/jjy-decoder/style.css';
-import Fan from '../tools/jjy/Fan.astro';
-import Timecode from '../tools/jjy/Timecode.astro';
+// Fan と Timecode はページの style.css の後に読む。timecode.css の .tg:disabled と .bi は、後から読んで site.css を上書きする
+import Fan from '@components/Fan.astro';
+import Timecode from '@components/Timecode.astro';
 import { FLAGS } from '../tools/jjy-decoder/flags';
 import { F_PARAM } from '../tools/jjy-decoder/params';
 import Scope from '../tools/jjy-decoder/Scope.astro';

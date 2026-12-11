@@ -1,6 +1,8 @@
-/** 式の構文解析のページの入力の定義。速さと音量の行は二分ヒープと同じで、音量の既定値だけ変える */
+/** 式の構文解析のページの入力の定義。速さと音量の行は lib/algo/params.ts で、音量の既定値だけ変える */
+import { VOL as SHARED_VOL, SLOW_SPEED } from '@lib/algo/params';
 import type { ParamDef } from '@lib/ui/param-def';
-import { VOL as HP_VOL, type Key } from '../binary-heap/params';
 
-export { type Key, SPEED } from '../binary-heap/params';
-export const VOL: ParamDef & { k: Key } = { ...HP_VOL, v: -4 };
+export type Key = 'sp' | 'vol';
+
+export const SPEED: ParamDef & { k: Key } = SLOW_SPEED;
+export const VOL: ParamDef & { k: Key } = { ...SHARED_VOL, v: -4 };

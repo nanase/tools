@@ -6,9 +6,13 @@ vi.mock('../../src/lib/ui/choice', () => ({
     set() {}
   },
 }));
+/** 行の知らせ（ParamGroup.note）に最後に出した文 */
+const notes = vi.hoisted(() => new Map<string, string>());
 vi.mock('../../src/lib/ui/param', () => ({
   ParamGroup: class {
-    note() {}
+    note(k: string, text: string) {
+      notes.set(k, text);
+    }
   },
 }));
 vi.mock('../../src/lib/ui/store', () => ({ forget() {}, store() {}, stored: () => undefined }));
@@ -24,6 +28,7 @@ function fakeEl() {
     textContent: '',
     value: '',
     files: undefined as File[] | undefined,
+    attr: {} as Record<string, string>,
     dataset: {} as Record<string, string>,
     lastChild: null,
     classList: {
@@ -42,7 +47,9 @@ function fakeEl() {
     addEventListener: (t: string, f: Handler) => {
       on[t] = f;
     },
-    setAttribute() {},
+    setAttribute(k: string, v: string) {
+      el.attr[k] = v;
+    },
     querySelector: () => fakeEl(),
   };
   return el;
@@ -53,11 +60,23 @@ let decodes: { ok: (sec: number) => void; fail: () => void }[] = [];
 /** 鳴らし始めた音の長さ [s] */
 let played: number[] = [];
 
+/** マイクの許可を求めた順の控え。テストが allow で許可を返す */
+let asks: { allow: () => void; stopped: number }[] = [];
+/** 表示かモニタへつないだマイクの数 */
+let micLinks = 0;
+
 class FakeAudioContext {
+  state = 'running';
   currentTime = 0;
   sampleRate = 48000;
   destination = {};
   resume = async () => {};
+  createMediaStreamSource = () => ({
+    connect: () => {
+      micLinks++;
+    },
+    disconnect() {},
+  });
   createChannelSplitter = () => ({ connect() {} });
   createAnalyser = () => ({ fftSize: 0 });
   createGain = () => ({ gain: { value: 0, setTargetAtTime() {} }, connect() {} });
@@ -97,6 +116,19 @@ async function setup(ctor: unknown = FakeAudioContext) {
   vi.stubGlobal('document', { querySelector: el, getElementById: () => null });
   /* capture.ts はコンストラクタを読み込みのときに控えるので、先に差し替える */
   vi.stubGlobal('AudioContext', ctor);
+  vi.stubGlobal('navigator', {
+    mediaDevices: {
+      getUserMedia: () =>
+        new Promise((ok) => {
+          const track = { stop: () => ask.stopped++, getSettings: () => ({ channelCount: 1 }) };
+          const ask = {
+            stopped: 0,
+            allow: () => ok({ getTracks: () => [track], getAudioTracks: () => [track] }),
+          };
+          asks.push(ask);
+        }),
+    },
+  });
   const { initInput } = await import('../../src/lib/audio-input/input');
   const { a } = initInput();
   const pick = async (name: string) => {
@@ -110,12 +142,24 @@ async function setup(ctor: unknown = FakeAudioContext) {
     await flush();
   };
   const msg = el('#m-file');
-  return { a, pick, end, msg, er: () => msg.classList.contains('er') };
+  /** マイクの開始を押す（許可の返事は allow で返す） */
+  const startMic = async () => {
+    void a.toggle();
+    await flush();
+  };
+  const allow = async (i = 0) => {
+    asks[i].allow();
+    await flush();
+  };
+  return { a, el, pick, end, startMic, allow, msg, er: () => msg.classList.contains('er') };
 }
 
 beforeEach(() => {
   decodes = [];
   played = [];
+  asks = [];
+  micLinks = 0;
+  notes.clear();
 });
 
 afterEach(() => {
@@ -200,5 +244,212 @@ describe('続けて 2 つのファイルを渡したとき', () => {
     await end(0);
     expect(msg.textContent).toMatch(/^new\.wav /);
     expect(er()).toBe(false);
+  });
+});
+
+/** 作ろうとすると例外を投げる AudioContext */
+class NoContext {
+  constructor() {
+    throw Object.assign(new Error('none'), { name: 'NotSupportedError' });
+  }
+}
+
+describe('マイクの準備の失敗', () => {
+  it('AudioContext を作れなければ、取ったマイクを手放して理由を知らせる', async () => {
+    const { a, el, startMic, allow } = await setup(NoContext);
+    await startMic();
+    await allow();
+    expect(asks[0].stopped).toBe(1);
+    expect(el('#in-msg').textContent).toBe('マイクを使えませんでした（NotSupportedError）');
+    expect(el('#runBtn').attr['aria-pressed']).toBe('false');
+    expect(a.micOn).toBe(false);
+  });
+
+  it('マイクをつなぐところで失敗しても、取ったマイクを手放して理由を知らせる', async () => {
+    const { a, el, startMic, allow } = await setup(
+      class extends FakeAudioContext {
+        override createMediaStreamSource = () => {
+          throw Object.assign(new Error('rate'), { name: 'NotSupportedError' });
+        };
+      },
+    );
+    await startMic();
+    await allow();
+    expect(asks[0].stopped).toBe(1);
+    expect(el('#in-msg').textContent).toBe('マイクを使えませんでした（NotSupportedError）');
+    expect(a.run).toBe(false);
+  });
+
+  it('AudioContext を作れなくても、モニタのボタンの表示を合わせ、鳴らせないことを知らせる', async () => {
+    const { a, el } = await setup(NoContext);
+    a.setSrc('test');
+    await a.setMon(true);
+    expect(el('#monBtn').attr['aria-pressed']).toBe('true');
+    expect(notes.get('vol')).toBe('この環境ではテスト信号を鳴らせません');
+  });
+});
+
+describe('ファイルの読み込みとマイクの重なり', () => {
+  it('読み終わっても、マイクのままにして読んだ音を持つ', async () => {
+    const { a, pick, end, startMic, allow, msg } = await setup();
+    await pick('a.wav');
+    await startMic();
+    await allow();
+    await end(0, 2);
+    expect(a.src).toBe('mic');
+    expect(a.micOn).toBe(true);
+    expect(asks[0].stopped).toBe(0);
+    expect(a.playing).toBe(false);
+    expect(played).toEqual([]);
+    expect(a.file).toBe('a.wav');
+    expect(msg.textContent).toMatch(/^a\.wav · 0:02 /);
+  });
+
+  it('マイクの許可を待つ間に読み終わっても、許可の後にマイクを使い始める', async () => {
+    const { a, pick, end, startMic, allow } = await setup();
+    await pick('a.wav');
+    await startMic();
+    await end(0, 2);
+    await allow();
+    expect(a.src).toBe('mic');
+    expect(a.micOn).toBe(true);
+    expect(played).toEqual([]);
+  });
+
+  it('マイクを使った後に別の入力元へ移っていたら、今までどおりファイルへ切り替える', async () => {
+    const { a, pick, end, startMic, allow } = await setup();
+    await pick('a.wav');
+    await startMic();
+    await allow();
+    a.setSrc('test');
+    await end(0, 2);
+    expect(a.src).toBe('file');
+    expect(played).toEqual([2]);
+  });
+
+  it('マイクを使っている間に渡したファイルは、読み終わると切り替える', async () => {
+    const { a, pick, end, startMic, allow } = await setup();
+    await startMic();
+    await allow();
+    await pick('a.wav');
+    await end(0, 2);
+    expect(a.src).toBe('file');
+    expect(asks[0].stopped).toBe(1);
+    expect(played).toEqual([2]);
+  });
+
+  it('マイクの再開を待つ間にファイルへ変わったら、マイクをつながずに手放す', async () => {
+    /** 再開の返事をためて、テストが返す */
+    let hold = false;
+    const waiting: (() => void)[] = [];
+    const { a, pick, end, startMic, allow } = await setup(
+      class extends FakeAudioContext {
+        override resume = () => (hold ? new Promise<void>((ok) => waiting.push(ok)) : Promise.resolve());
+      },
+    );
+    await pick('a.wav');
+    await end(0, 2);
+    a.setSrc('mic');
+    await startMic();
+    hold = true;
+    await allow();
+    hold = false;
+    a.setSrc('file');
+    for (const ok of waiting) ok();
+    await flush();
+    expect(micLinks).toBe(0);
+    expect(asks[0].stopped).toBe(1);
+    expect(a.micOn).toBe(false);
+  });
+});
+
+describe('一度も操作していないページへ渡したファイル', () => {
+  /** 操作がないうちは resume が終わらない AudioContext */
+  class Asleep extends FakeAudioContext {
+    override state = 'suspended';
+    override resume = () => (touched ? this.wake() : new Promise<void>(() => {}));
+    private async wake() {
+      this.state = 'running';
+    }
+  }
+  let touched = false;
+  beforeEach(() => {
+    touched = false;
+  });
+  /** 復号を終わらせ、resume の終わりを待つ時間が過ぎるまで時計を進める */
+  const decodeAndWait = async () => {
+    vi.useFakeTimers();
+    decodes[0].ok(2);
+    await vi.advanceTimersByTimeAsync(1000);
+    vi.useRealTimers();
+  };
+
+  it('読み込み中のまま止まらず、再生せずに待つ。再生を押すと鳴らす', async () => {
+    const { a, el, pick, msg } = await setup(Asleep);
+    await pick('a.wav');
+    await decodeAndWait();
+    expect(msg.textContent).toMatch(/^a\.wav · 0:02 /);
+    expect(a.src).toBe('file');
+    expect(a.run).toBe(false);
+    expect(played).toEqual([]);
+    expect(el('#runBtn').attr['aria-pressed']).toBe('false');
+    touched = true;
+    await a.toggle();
+    expect(played).toEqual([2]);
+    expect(a.playing).toBe(true);
+  });
+
+  it('再開を待つ間に再生を押し直しても、二重に鳴らさない', async () => {
+    const { a, pick } = await setup(Asleep);
+    await pick('a.wav');
+    await decodeAndWait();
+    touched = true;
+    await Promise.all([a.toggle(), a.toggle()]);
+    expect(played).toEqual([2]);
+  });
+
+  it('再開を待つ間に入力元を変えたら、鳴らさない', async () => {
+    const { a, pick } = await setup(Asleep);
+    await pick('a.wav');
+    await decodeAndWait();
+    touched = true;
+    const pressed = a.toggle();
+    a.setSrc('mic');
+    await pressed;
+    expect(played).toEqual([]);
+    expect(a.playing).toBe(false);
+  });
+});
+
+describe('ファイル以外の入力元で渡したファイルの知らせ', () => {
+  it('読み込み中と失敗を、入力元の欄の外に出す', async () => {
+    const { a, el, pick, end } = await setup();
+    const note = el('#in-fileAway');
+    a.setSrc('test');
+    await pick('bad.wav');
+    expect(note.textContent).toBe('ファイルを読み込み中…');
+    expect(note.classList.contains('er')).toBe(false);
+    await end(0);
+    expect(note.textContent).toBe('このファイルを読み込めませんでした（WAV・MP3・FLAC など）');
+    expect(note.classList.contains('er')).toBe(true);
+    a.setSrc('mic');
+    expect(note.textContent).toBe('');
+  });
+
+  it('AudioContext を作れない環境でも、その旨を出す', async () => {
+    const { el, pick } = await setup(NoContext);
+    await pick('a.wav');
+    expect(el('#in-fileAway').textContent).toBe('この環境では音声を扱えません');
+    expect(el('#in-fileAway').classList.contains('er')).toBe(true);
+  });
+
+  it('ファイルの入力元で見た失敗は、切り替えた先へ持ち越さない', async () => {
+    const { a, el, pick, end } = await setup();
+    a.setSrc('file');
+    await pick('bad.wav');
+    expect(el('#in-fileAway').textContent).toBe('');
+    await end(0);
+    a.setSrc('test');
+    expect(el('#in-fileAway').textContent).toBe('');
   });
 });

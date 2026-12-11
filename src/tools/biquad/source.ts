@@ -6,8 +6,8 @@
 
 import { MUSIC, type MusicName, makeMusic } from '@lib/audio/sample-music';
 import { SOUNDS } from '@lib/audio/sounds';
-import { makeFilt } from '../noise/color';
-import { Rng } from '../noise/rng';
+import { makeFilt } from '@lib/dsp/noise-color';
+import { Xorshift128 as Rng } from '@lib/num/rng';
 
 export type Group = 'noise' | 'inst' | 'nature' | 'voice';
 export type NoiseKind = 'white' | 'pink' | 'brown';
