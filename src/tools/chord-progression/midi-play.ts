@@ -10,7 +10,7 @@ import type { FilePart, FNote } from '@lib/music/midi-file';
 import { CC, OFF, ON, PC, type Smf, type SmfEv } from '@lib/music/smf';
 import { TempoMap } from '@lib/music/tempo';
 import type { CpAudio, NoteEv } from './audio';
-import { bandNotes, type MemberId, memberOf } from './band';
+import { bandNotes, HELD, type MemberId, memberOf } from './band';
 import { ICON } from './icons';
 import { compute, type Entry, type Song } from './song';
 import { StartWait } from './start-wait';
@@ -103,8 +103,19 @@ export function litAt(groups: readonly (readonly FNote[])[], b: number, extra: r
 
 /** 先に予約する時間 [s] */
 const AHEAD = 0.25;
+/** 伸ばす音を途中から鳴らし直すのに要る、残りの時間 [s]（音の立ち上がりより長くする） */
+const HOLD_MIN = 0.5;
+/** 和音の頭から skip 秒より後に鳴り始める音。hold なら、skip の時点で伸びている音の残りも足す */
+const notesFrom = (notes: readonly NoteEv[], skip: number, hold: boolean): NoteEv[] =>
+  notes.flatMap((x) => {
+    if (x.t >= skip - 1e-3) return [x];
+    return hold && HELD.has(x.v) && x.end - skip > HOLD_MIN ? [{ ...x, t: skip }] : [];
+  });
 /** 予約したバンドの和音 */
 interface Occ {
+  /** 和音の頭の拍と、予約したときの音の並び（並べ直すときに、変わったかを調べる） */
+  start: number;
+  sig: string;
   at: number;
   bus: GainNode;
   pending: NoteEv[];
@@ -196,23 +207,43 @@ export class MidiPlay {
     this.tick();
   }
   /**
-   * バンドとメトロノームだけを今の拍から並べ直す（メトロノームやメンバーの切り替えをすぐ効かせる）。
-   * 原曲の音はそのまま。鳴っている和音のバンドの音は鍵を離すように消し、今より後ろの音から鳴らし直す
+   * バンドとメトロノームだけを今の拍から並べ直す（メトロノームの切り替えや推し直しをすぐ効かせる）。原曲の音はそのまま。
+   * 鳴っている和音は、音の並びが変わらなければそのまま鳴らす。
+   * 変わるなら鍵を離すように消し、今より後ろの音と、伸ばす音の残りを鳴らし直す
    */
   rebar(): void {
     const b = this.beat();
     if (b === null) return;
-    const now = this.audio.now() ?? 0;
+    const now = this.audio.now() ?? 0,
+      keep: Occ[] = [];
+    /* この拍より後ろに終わる和音から並べる */
+    let keptEnd = b;
     for (const o of this.occ) {
+      const e = o.at <= now ? this.entries.find((x) => x.start === o.start) : undefined;
+      if (e && JSON.stringify(this.notesOf(e)) === o.sig) {
+        keep.push(o);
+        keptEnd = Math.max(keptEnd, e.start + e.beats);
+        continue;
+      }
       o.pending = [];
       if (o.at > now) this.audio.drop(o.bus);
       else this.audio.release(o.bus);
     }
-    this.occ = [];
-    const k = this.entries.findIndex((e) => e.start + e.beats > b + 1e-6);
+    this.occ = keep;
+    const k = this.entries.findIndex((e) => e.start + e.beats > keptEnd + 1e-6);
     this.nextE = k < 0 ? this.entries.length : k;
     this.from = b;
+    this.hold = true;
     this.tick();
+  }
+  /** 和音 e のバンドの音（原曲のときはメトロノームだけ） */
+  private notesOf(e: Entry): NoteEv[] {
+    const c = this.ctx(),
+      /* 和音の中ほどのテンポで 16 分音符の長さを決める */
+      mid = e.start + e.beats / 2,
+      spb = ((c.m.tm.tau(mid + 0.01) - c.m.tm.tau(mid)) / 0.01) * (this.spq() / 4),
+      modAt = this.entries.filter((x) => x.k > 0 && x.c.mod).map((x) => x.start);
+    return bandNotes(e, c.song, c.band ? c.on : NO_MEMBER, spb, { met: c.met, modAt });
   }
   /**
    * コード進行を推し直した: 今の小節は前の和音のまま弾き、次の小節から新しい和音にする（次の小節にまたがる和音は、
@@ -236,7 +267,7 @@ export class MidiPlay {
     this.refilter();
   }
   /**
-   * 鳴らすパートを変えた（ミュート・原曲とバンドの切り替え）: 止めたパートの鳴っている音を離し、バンドを今の拍から並べ直す。
+   * 鳴らすパートを変えた（ミュート・原曲とバンドの切り替え）: 止めたパートの鳴っている音を離し、バンドを並べ直す。
    * 鳴らし始めたパートは次の音から鳴る
    */
   refilter(): void {
@@ -292,12 +323,15 @@ export class MidiPlay {
     this.nextE = this.entries.findIndex((e) => e.start + e.beats > b + 1e-6);
     if (this.nextE < 0) this.nextE = this.entries.length;
     this.from = b;
+    this.hold = false;
     this.until = at;
   }
   /** ここまで予約した AudioContext の時刻 */
   private until = 0;
   /** 弾き始めた拍（最初の和音は、この拍より前の音を鳴らさない） */
   private from = 0;
+  /** 最初の和音の伸ばす音は、弾き始めた拍から残りを鳴らすか（並べ直したとき） */
+  private hold = false;
   /** 先の音を予約する */
   tick(): void {
     const now = this.audio.now();
@@ -319,22 +353,19 @@ export class MidiPlay {
       this.i++;
     }
     /* バンド（原曲のときはメトロノームだけ） */
-    const on = c.band ? c.on : NO_MEMBER,
-      modAt = this.entries.filter((x) => x.k > 0 && x.c.mod).map((x) => x.start);
     while (this.nextE < this.entries.length) {
       const e = this.entries[this.nextE],
         at = this.atOf(e.start);
       if (at >= horizon) break;
       const bus = this.audio.bus();
       if (!bus) return;
-      /* 和音の中ほどのテンポで 16 分音符の長さを決める */
-      const mid = e.start + e.beats / 2,
-        spb = ((c.m.tm.tau(mid + 0.01) - c.m.tm.tau(mid)) / 0.01) * (this.spq() / 4),
-        skip = this.atOf(this.from) - at;
+      const notes = this.notesOf(e);
       this.occ.push({
+        start: e.start,
+        sig: JSON.stringify(notes),
         at,
         bus,
-        pending: bandNotes(e, c.song, on, spb, { met: c.met, modAt }).filter((x) => x.t >= skip - 1e-3),
+        pending: notesFrom(notes, this.atOf(this.from) - at, this.hold),
       });
       this.nextE++;
     }
