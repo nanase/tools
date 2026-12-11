@@ -9,6 +9,7 @@ import { autoPause } from '@lib/music/auto-pause';
 import { comma } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
 import { bigO } from '@lib/ui/big-o';
+import { widthQuery } from '@lib/ui/breakpoints';
 import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
 import { RM } from '@lib/ui/motion';
@@ -456,7 +457,7 @@ $('#ls-mx').addEventListener('click', (e) => {
     store('cur', cur);
     showOp(cell.dataset.k as OpKey);
     rebuild(0);
-    if (matchMedia('(max-width:999.98px)').matches) figTop();
+    if (widthQuery('--not-pc').matches) figTop();
     clock.set(true);
   } else if (row) {
     cur = row.dataset.a as string;

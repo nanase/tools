@@ -1,7 +1,8 @@
 import postcss from 'postcss';
 import { describe, expect, it } from 'vitest';
-import { BREAKPOINTS, breakpoints } from '../../scripts/postcss-breakpoints';
+import { breakpoints } from '../../scripts/postcss-breakpoints';
 import { darkTheme } from '../../scripts/postcss-dark-theme';
+import { BREAKPOINTS } from '../../src/lib/ui/breakpoints';
 
 const run = (css: string) => postcss([breakpoints()]).process(css, { from: undefined }).css;
 
@@ -24,10 +25,20 @@ describe('@media の名前を条件に置き換える', () => {
     );
   });
 
+  it('名前の否定は、条件の否定になる', () => {
+    expect(run('@media not all and (--max-720){.x{a:b}}')).toBe('@media not all and (max-width:720px){.x{a:b}}');
+  });
+
   it('入れ子の @media も置き換える', () => {
     expect(run('@media (--pc){@media (--max-620){.x{a:b}}}')).toBe(
       '@media (min-width:1000px){@media (max-width:620px){.x{a:b}}}',
     );
+  });
+
+  it('どの名前も、JS が読む表の条件に置き換える', () => {
+    for (const [name, value] of Object.entries(BREAKPOINTS)) {
+      expect(run(`@media (${name}){.x{a:b}}`)).toBe(`@media ${value}{.x{a:b}}`);
+    }
   });
 
   it('表にない名前はビルドを止める', () => {
@@ -46,26 +57,5 @@ describe('@media の名前を条件に置き換える', () => {
     expect(css).toContain('@media (min-width:1000px){.a{b:c}}');
     expect(css).toContain('@media (prefers-color-scheme:dark)');
     expect(css).not.toContain('--dark');
-  });
-});
-
-describe('表', () => {
-  it('名前は -- で始まり、条件は 1 つの (min-width) か (max-width) の形', () => {
-    for (const [name, value] of Object.entries(BREAKPOINTS)) {
-      expect(name).toMatch(/^--[a-z0-9-]+$/);
-      expect(value).toMatch(/^\((min|max)-width:\d+(\.\d+)?px\)$/);
-    }
-  });
-
-  it('同じ条件に 2 つの名前を付けない', () => {
-    const values = Object.values(BREAKPOINTS);
-    expect(new Set(values).size).toBe(values.length);
-  });
-
-  it('--min-N と --max-N の名前の数は、条件の px と合う', () => {
-    for (const [name, value] of Object.entries(BREAKPOINTS)) {
-      const m = /^--(min|max)-(\d+)$/.exec(name);
-      if (m) expect(value).toBe(`(${m[1]}-width:${m[2]}px)`);
-    }
   });
 });

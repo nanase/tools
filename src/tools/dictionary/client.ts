@@ -9,6 +9,7 @@ import { DsPage } from '@lib/algo/ds-page';
 import { comma } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
 import { bigO } from '@lib/ui/big-o';
+import { widthQuery } from '@lib/ui/breakpoints';
 import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
 import { type Cell, describe, drawFig, hitAt, readColors, shapeOf } from './fig';
@@ -62,7 +63,7 @@ let ops: StageOps = [[], [], []];
 let pressCount = 0;
 
 /* スマートフォンの幅では 12 個から始める */
-const SIZE_NOW = { ...SIZE, v: matchMedia('(max-width:620px)').matches ? 12 : SIZE.v };
+const SIZE_NOW = { ...SIZE, v: widthQuery('--max-620').matches ? 12 : SIZE.v };
 const page: DsPage<Cell, Stage, string, By> = new DsPage({
   id: 'dc',
   defs: DEFS,

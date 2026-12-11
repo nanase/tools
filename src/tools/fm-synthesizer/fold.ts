@@ -4,12 +4,13 @@
  * 共通の開閉（lib/page/tool-page.ts。高さだけを動かす）より先に枠で受けて止める。狭い画面では共通の開閉に任せる
  */
 
+import { widthQuery } from '@lib/ui/breakpoints';
 import { $ } from '@lib/ui/dom';
 import { forget, store } from '@lib/ui/store';
 
 /** sideTitle はサイドバーの見出し（#hd-side） */
 export function foldSide(sideTitle: HTMLElement): void {
-  const WIDE = matchMedia('(min-width:1000px)'),
+  const WIDE = widthQuery('--pc'),
     RM = matchMedia('(prefers-reduced-motion:reduce)'),
     pnl = $('.a-side'),
     inner = $('.fy-side'),
