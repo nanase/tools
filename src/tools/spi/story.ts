@@ -1,6 +1,6 @@
 /** 今の位置で起きていることの一言（配線図の下に出す）。w は色分け（m マスタ、s スレーブ、x 失敗） */
 import { hex } from '@lib/bus/format';
-import { DEVS, type Level, type Sim, sampleRising, valAt } from './bus';
+import { DEVS, type Level, missed, resultOf, type Sim, sampleRising, valAt } from './bus';
 
 export interface Say {
   t: string;
@@ -30,11 +30,23 @@ export function say(s: Sim, pt: number): Say {
   const ms = s.samples.find((x) => x.i === 0 && x.e === last),
     listen = s.chain ? 1 : s.sel[0] + 1,
     ss = s.samples.find((x) => x.i === listen && x.e === last);
+  /* 遅れが理由かは結果の欄と同じ判定で決める。z は MISO がマスタへまだ届いていない */
+  const res = resultOf(s),
+    mz = ms?.b.why === 'z',
+    mBad = !!ms && (mz || missed(ms.b));
+  if (res === 'late-hop' && (mBad || s.samples.some((x) => x.e === last && x.i > 1 && missed(x.b))))
+    return { t: `SCK ${arr} 読み取り ― MISO も LED 間の受け渡しも遅れで間に合わない`, w: 'x' };
+  if (res === 'late' && mBad) {
+    const why = mz
+      ? 'MISO の遅れで、最初のビットがまだ届かない'
+      : ms?.b.why === 'race'
+        ? 'MISO の遅れで読み取りと重なり、値は不定'
+        : 'MISO の遅れが半周期を超え、1 つ前のビット';
+    return { t: `SCK ${arr} 読み取り ― ${why}`, w: 'x' };
+  }
   if (ms?.b.why === 'race') return { t: `SCK ${arr} 読み取り ― MISO が同じエッジで変わり値は不定`, w: 'x' };
   if (ms?.b.why === 'idle') return { t: `SCK ${arr} 読み取り ― ${dn}は最初のビットをまだ出していない`, w: 'x' };
   if (ss?.b.why === 'race') return { t: `SCK ${arr} 読み取り ― ${dn}の側で MOSI が同じエッジで変わり値は不定`, w: 'x' };
-  if (ms?.b.wrong && s.margin < 0)
-    return { t: `SCK ${arr} 読み取り ― MISO の遅れが半周期を超え、1 つ前のビット`, w: 'x' };
   const bitNo = Math.floor(last.j / 2) + 1;
   if (bitNo % 8 === 0) {
     const n = bitNo / 8 - 1,

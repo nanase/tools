@@ -122,6 +122,8 @@ export interface Sim {
   /** MISO の往復の遅れと、読み取りまでの余裕 */
   rt: number;
   margin: number;
+  /** デイジーチェーンで、LED から次の LED への受け渡しが半周期に間に合わない */
+  hopLate: boolean;
   /** 読む辺の向きが宛先とそろっているか */
   modeOk: boolean;
   /** マスタ・機器の受け取りの誤り */
@@ -205,13 +207,14 @@ export function simulate(c: Config): Sim {
     if (chain && i > 1) return [[i - 1, 0]];
     return [[0, d]];
   };
-  const readIn = (i: number, t: number): { v: Level; b: Bit | null } => {
-    const src = inputOf(i).map(([k, dl]) => valAt(out[k], t - dl));
+  /** 同じ線へ出している出力を合わせた値 */
+  const merge = (src: Change[]): { v: Level; b: Bit | null } => {
     const live = src.filter((e) => e.v !== 'z');
     if (!live.length) return { v: 'z', b: null };
     if (live.some((e) => e.v !== live[0].v)) return { v: 'x', b: null };
-    return live[0];
+    return { v: live[0].v, b: live[0].b };
   };
+  const readIn = (i: number, t: number) => merge(inputOf(i).map(([k, dl]) => valAt(out[k], t - dl)));
   const samples: Sample[] = [];
   const snap = (dv: Live, t: number, kind: EvKind) =>
     dv.d.snaps.push({ t, kind, reg: dv.reg.slice(), o: dv.o, cnt: dv.cnt });
@@ -302,8 +305,9 @@ export function simulate(c: Config): Sim {
   ];
   const mosi = out[0].slice();
   const misoSrc = chain ? [3] : sel.map((s) => s + 1);
-  const times = [...new Set(misoSrc.flatMap((k) => out[k].map((x) => x.t + d)))].sort((a, b) => a - b);
-  const miso: Change[] = times.map((t) => ({ t, ...readIn(0, t) }));
+  /* 値は機器の端子の時刻で合わせる。片道の遅れを足してから引き直すと、丸めで変化の前の値を拾うことがある */
+  const times = [...new Set(misoSrc.flatMap((k) => out[k].map((x) => x.t)))].sort((a, b) => a - b);
+  const miso: Change[] = times.map((t) => ({ t: t + d, ...merge(misoSrc.map((k) => valAt(out[k], t))) }));
   const cs = [0, 1, 2].map((k): Change[] =>
     (chain ? k === 0 : sel.includes(k))
       ? [
@@ -315,6 +319,7 @@ export function simulate(c: Config): Sim {
   );
   /* 3 台は同じ SCK で動くので、デイジーチェーンでも MISO の遅れは出力する LED 3 の 1 台分 */
   const rt = 2 * d + (chain ? LEDS[2].tv : DEVS[c.dest].tv);
+  const hopLate = chain && h < Math.max(LEDS[0].tv, LEDS[1].tv) + TSU;
   const modeOk = (chain ? LEDS : sel.map((s) => DEVS[s])).every((x) => sampleRising(x.mode) === sampleRising(c.mode));
   return {
     c,
@@ -334,6 +339,7 @@ export function simulate(c: Config): Sim {
     lines: { sck, mosi, miso, cs },
     rt,
     margin: h - rt - TSU,
+    hopLate,
     modeOk,
     errM,
     errS,
@@ -346,13 +352,16 @@ export const stateAt = (dv: DevSim, pt: number): Snap => valAt(dv.snaps, pt);
 /** 機器が t0 以降、pt までに読み取ったか */
 export const sampledSince = (dv: DevSim, t0: number, pt: number): boolean =>
   dv.snaps.some((x) => x.kind === 'sample' && x.t >= t0 && x.t <= pt);
+/** 遅れで読み損ねたビット */
+export const missed = (b: Bit): boolean => b.why === 'race' || !!b.wrong;
 /** 結果の種類 */
-export type Res = 'ok' | 'both' | 'mode' | 'late' | 'order' | 'bad';
+export type Res = 'ok' | 'both' | 'mode' | 'late' | 'late-hop' | 'order' | 'bad';
 export function resultOf(s: Sim): Res {
   if (!s.chain && s.c.both) return 'both';
   if (!s.errM && !s.errS) return 'ok';
   if (!s.modeOk || s.samples.some((x) => x.b.why === 'idle')) return 'mode';
-  if (s.margin < 0) return 'late';
+  /* LED 2・3 は前の LED の出力を読む */
+  if (s.margin < 0) return s.hopLate && s.samples.some((x) => x.i > 1 && missed(x.b)) ? 'late-hop' : 'late';
   if (s.c.order === 'lsb') return 'order';
   return s.samples.some((x) => x.b.why === 'race') ? 'mode' : 'bad';
 }
