@@ -179,7 +179,7 @@
 | --- | --- |
 | `site.css` の `[hidden]` | 要素の `display` すべて |
 | `site.css` の `.tp-tm>[hidden]` | 上の `[hidden]`。隠しても場所を残す |
-| `site.css` の `.pnl.shut>:not(.ph)` | 畳んだ枠の中身の `display` すべて |
+| `site.css` の `.pnl.shut>:not(.ph,.snd-msg,.in-msg)` | 畳んだ枠の中身の `display` すべて。見出しと、音と入力の知らせは除く |
 | `site.css` の `html.theming` と `.thm-k` の `transition` | 部品ごとの `transition` |
 | `site.css` の動きを減らす設定（`prefers-reduced-motion`）の `transition`・`animation`・`scroll-behavior` | 部品ごとの指定すべて |
 | `fullscreen.css` の `.fs-on` | 全画面にする枠ごとのページの CSS。JS が付ける `style` も含む |

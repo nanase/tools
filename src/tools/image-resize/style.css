@@ -77,7 +77,6 @@
 .rz-ib canvas{display:block;width:100%;height:46px;background:var(--vf-black)}
 .rz-ib[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
 .rz-ib.file{place-content:center;min-height:68px;border-style:dashed}
-#rz-msg:empty{display:none}
 
 /* 倍率のバー */
 .rz-tp{grid-template-columns:auto auto minmax(0,1fr)}

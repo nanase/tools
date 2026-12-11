@@ -88,7 +88,7 @@
 .src-f{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 0}
 .src-f input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .src-f .tg:has(+ input:focus-visible){outline:2px solid var(--focus);outline-offset:2px}
-.src-f .msg{flex-basis:100%;margin:0}.src-f .msg:empty{display:none}
+.src-f .msg{flex-basis:100%;margin:0}
 
 /* グラフ */
 .gp .cfzb{fill:var(--grid);opacity:.6}
