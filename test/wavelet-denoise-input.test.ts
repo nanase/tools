@@ -121,6 +121,13 @@ async function open() {
   $('#sc-phb').setAttribute = ((_: string, v: string) => {
     head = v;
   }) as never;
+  /* スカログラムの図の読み上げの名前 */
+  const labels = ['', ''];
+  ['#sc-sb', '#sc-sa'].forEach((s, i) => {
+    $(s).setAttribute = ((_: string, v: string) => {
+      labels[i] = v;
+    }) as never;
+  });
   const x = new Float32Array(8),
     sc = { d: x, cols: 1 };
   return {
@@ -147,6 +154,7 @@ async function open() {
     pick: (sel: string, v: string) => page.picks.get(sel)?.(v),
     /** スカログラムの 2 つの見出し */
     headings: () => ['#sc-hb', '#sc-ha'].map((s) => page.text.get(s)),
+    labels: () => [...labels],
     busy: () => busy,
     ticks: () => [...ticks],
     /** 長さ dur の音がある状態で 1 フレーム進め、再生位置の線を返す */
@@ -291,7 +299,7 @@ describe('雑音除去と圧縮の入力の切り替え', () => {
     page.preparing = true;
     expect(page.deck.blocked()).toBe(true);
   });
-  it('音の無い入力で目的や条件を替えると、スカログラムの見出しも替える', async () => {
+  it('音の無い入力で目的や条件を替えると、スカログラムの見出しと図の名前も替える', async () => {
     const p = await open();
     p.wait();
     p.reply();
@@ -300,6 +308,7 @@ describe('雑音除去と圧縮の入力の切り替え', () => {
     p.pick('#ab-mode', 'cp');
     p.wait();
     expect(p.headings()).toEqual(['原音', '圧縮後（ウェーブレット）']);
+    expect(p.labels()).toEqual(['原音のスカログラム', '圧縮後（ウェーブレット）のスカログラム']);
     p.pick('#ab-b', 'dft');
     p.wait();
     expect(p.headings()).toEqual(['原音', '圧縮後（DFT）']);

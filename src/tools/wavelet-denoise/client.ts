@@ -196,11 +196,16 @@ function clear(): void {
   axes(0);
   drawWave();
 }
-/** スカログラムの見出し。音が無くても、今の目的と条件に合わせる */
+/** スカログラムの見出しと図の読み上げの名前。音が無くても、今の目的と条件に合わせる */
 function heads(): void {
   const dn = S.mode === 'dn';
-  txt('#sc-hb', dn ? (S.set.noise === 'none' ? '処理の前' : '雑音入り') : '原音');
-  txt('#sc-ha', dn ? '除いた後' : `圧縮後（${BASES.find((b) => b[0] === S.basis)?.[1]}）`);
+  for (const [k, h] of [
+    ['b', dn ? (S.set.noise === 'none' ? '処理の前' : '雑音入り') : '原音'],
+    ['a', dn ? '除いた後' : `圧縮後（${BASES.find((b) => b[0] === S.basis)?.[1]}）`],
+  ]) {
+    txt(`#sc-h${k}`, h);
+    $(`#sc-s${k}`).setAttribute('aria-label', `${h}のスカログラム`);
+  }
 }
 /** 結果がそろったら、音・キー・波形・スカログラム・数値を入れ替える */
 function show(): void {
