@@ -69,11 +69,21 @@ export class Recorder {
       return;
     }
     this.pending = null;
+    let node: AudioWorkletNode;
+    try {
+      const src = ac.createMediaStreamSource(st);
+      node = new AudioWorkletNode(ac, 'mic-rec', { numberOfOutputs: 0 });
+      src.connect(node);
+    } catch (e) {
+      /* 組み立てられなければ、取ったマイクを手放す */
+      for (const t of st.getTracks()) t.stop();
+      this.msg = micErrorMessage(e);
+      this.onChange();
+      return;
+    }
     this.st = st;
     const fs = ac.sampleRate,
-      lim = Math.round(fs * this.max),
-      src = ac.createMediaStreamSource(st),
-      node = new AudioWorkletNode(ac, 'mic-rec', { numberOfOutputs: 0 });
+      lim = Math.round(fs * this.max);
     this.chunks = [];
     this.n = 0;
     this.sec = 0;
@@ -85,7 +95,6 @@ export class Recorder {
       if (this.n >= lim) this.stop();
       else this.onChange();
     };
-    src.connect(node);
     this.node = node;
     this.on = true;
     this.msg = '';
