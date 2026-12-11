@@ -10,10 +10,10 @@
 import { bindRoom } from '@lib/audio/room-panel';
 import { noteName } from '@lib/music/note';
 import { movePlayStore, outVol, type PlayKey, TEMPO } from '@lib/music/play-params';
-import { perfNow } from '@lib/num/clock';
+import { nowS } from '@lib/num/clock';
 import { plain } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
-import { Choice } from '@lib/ui/choice';
+import { choice } from '@lib/ui/choice';
 import { $, setHtml as html, setText as txt } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { forget, store, stored } from '@lib/ui/store';
@@ -35,7 +35,6 @@ import { createView } from './view';
 initToolPage();
 
 /* ---------- 状態 ---------- */
-const choice = <V extends string>(k: string, fn: (v: V) => void) => new Choice<V>($(`#p-${k}`), fn);
 /** 入っているストップ（保存する） */
 const on = new Set<string>(
   (storedStrings('stops') ?? ['p8', 'p4', 'g8', 'sb16', 'ob8']).filter((id) => STOPS.some((s) => s.id === id)),
@@ -89,7 +88,6 @@ const sl = choice<string>('sl', (v) => {
 
 const V = { wind: WIND.v, dist: DIST.v, tempo: 100 };
 const audio = new OrganAudio();
-const nowS = () => perfNow() / 1000;
 
 /* ---------- 管の設定と調律（Worker） ---------- */
 const S = {

@@ -15,16 +15,15 @@ import { PieceCache } from '@lib/music/piece';
 import { PiecePlayer } from '@lib/music/piece-player';
 import { movePlayStore, outVol, type PlayKey, TEMPO } from '@lib/music/play-params';
 import { type Line, Transport, tableLine } from '@lib/music/transport';
-import { perfNow } from '@lib/num/clock';
-import { ampDb } from '@lib/num/db';
-import { fmt, minus, ro } from '@lib/num/format';
+import { nowS, perfNow } from '@lib/num/clock';
+import { fmt, ro } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
-import { Choice } from '@lib/ui/choice';
+import { choice } from '@lib/ui/choice';
 import { $, setHtml as html, setText as txt } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { bindWindowCursor } from '@lib/ui/scope-input';
 import { ViolinAudio } from './audio';
-import { BODY_DEFAULT, type BodySpec, BRIDGE, makeBody, radiation, yTop } from './body';
+import { BODY_DEFAULT, type BodySpec, BRIDGE, makeBody } from './body';
 import { MU_INF, MU_S } from './bow';
 import { type FigMode, type View, ViolinFigure } from './figure';
 import { HI as FILE_HI, LO as FILE_LO, fileSong } from './file';
@@ -47,7 +46,7 @@ import {
 } from './params';
 import { OPEN } from './perform';
 import { type Frame, HAIR, type Manual } from './player';
-import { BH, bodyPlot, fAtX } from './plot';
+import { BH, bodyPlot, bodyRead } from './plot';
 import { type Expr, type Piece, type PieceData, performPiece, pieceOf } from './score';
 import { loadScore } from './scores/load';
 import { L0, muOf, STRINGS, tensionOf, z0Of } from './strings';
@@ -65,7 +64,6 @@ const noteName = (n: number) => {
 /* ---------- 入力 ---------- */
 /** 起動を終えたか（数値の行は作るときにも変化を知らせるので、それまでは何もしない） */
 let started = false;
-const choice = <V extends string>(k: string, fn: (v: V) => void) => new Choice<V>($(`#p-${k}`), fn);
 const audio = new ViolinAudio();
 const NO_SOUND = '音を出せませんでした';
 const sndMsg = (s: string) => txt('#snd-msg', s);
@@ -353,21 +351,9 @@ function bodyPartials(n: number): void {
 }
 let bodyCur: number | null = null;
 function bodyCursor(): void {
-  const x = bodyCur;
-  $('#b-cur').setAttribute('d', x === null ? '' : `M${x.toFixed(1)} 0V${BH}`);
-  if (x === null) {
-    txt('#b-rd', '');
-    return;
-  }
-  const f = fAtX(x),
-    y = yTop(body, f),
-    r0 = radiation(body, f, 0),
-    r1 = radiation(body, f, 1),
-    pa = Math.sqrt((r0.re ** 2 + r0.im ** 2 + r1.re ** 2 + r1.im ** 2) / 2);
-  txt(
-    '#b-rd',
-    `${fmt(f, 'Hz', 3)}  CH1 ${minus(ampDb(Math.hypot(y.re, y.im)).toFixed(1))} dB  CH2 ${minus(ampDb(pa).toFixed(1))} dB`,
-  );
+  const r = bodyCur === null ? null : bodyRead(body, bodyCur);
+  $('#b-cur').setAttribute('d', r?.d ?? '');
+  txt('#b-rd', r?.text ?? '');
 }
 bindWindowCursor($<SVGSVGElement>('#b-svg'), BH, (x) => {
   bodyCur = x;
@@ -693,7 +679,7 @@ function tick(): void {
     if (on.length) lastTouch = on;
   }
   const v = viewOf(f);
-  fig.draw(v, perfNow() / 1000, view.value === 'top');
+  fig.draw(v, nowS(), view.value === 'top');
   meters(f, v);
   noteBar(f && (P || M.bowing || f.c.some((c) => c > 0)) ? f : null);
   results(f, v);

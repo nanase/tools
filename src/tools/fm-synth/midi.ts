@@ -6,12 +6,11 @@
 
 import { MidiBox } from '@lib/music/midi';
 import { noteHz } from '@lib/music/note';
-import { perfNow } from '@lib/num/clock';
+import { nowS } from '@lib/num/clock';
 import { $$ } from '@lib/ui/dom';
 import type { FmAudio } from './audio';
 import { noteName } from './params';
 
-const nowS = () => perfNow() / 1000;
 /** MIDI の音の id（曲の音の id は 0 以上） */
 const midiId = (n: number) => -1 - n;
 

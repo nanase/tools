@@ -23,6 +23,9 @@ export function setPerfSource(f: (() => number) | null): void {
   perfNow = f ?? nativePerf;
 }
 
+/** perfNow の秒版 [s]。perfNow に従う。音の予約や図の時刻を秒でそろえるページが使う */
+export const nowS = (): number => perfNow() / 1000;
+
 /** 差し替えられる Date.now。UNIX 時刻 [ms]。現在の日時を使うページの「今」に使う。使い方は perfNow と同じ */
 export let epochNow: () => number = Date.now;
 

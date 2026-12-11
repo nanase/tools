@@ -1,4 +1,4 @@
-/** 色の計算（DOM に依存しない）: sRGB の変換、等色関数と XYZ → 線形 sRGB、色温度の色、2 色の混色 */
+/** 色の計算（DOM に依存しない）: sRGB の変換、等色関数と XYZ → 線形 sRGB、色温度の色、色の文字列の解析、2 色の混色 */
 import type { Vec3 } from './brdf';
 
 /** sRGB の値（0〜1）→ 線形。範囲の外は切らない（切るかどうかは呼び出し側が決める） */
@@ -93,15 +93,27 @@ export function kelvinRgb(T: number): Vec3 {
   return [r / l, g / l, bl / l];
 }
 
-/** a と b を u で混ぜる（#rrggbb か #rgb。結果は rgb(r,g,b)） */
+/**
+ * 色の文字列（#rrggbb・#rgb・rgb()）→ [r, g, b]（0〜255）。前後の空白は除き、読めない 16 進の成分は 0 にする。
+ * 空の文字列（CSS 変数を読む前など）は NaN にする。canvas は NaN を含む色の指定を無視する
+ */
+export function parseRgb(s: string): [number, number, number] {
+  const h = s.trim();
+  if (!h) return [Number.NaN, Number.NaN, Number.NaN];
+  if (h.startsWith('#')) {
+    const x = h.length === 4 ? [...h.slice(1)].map((c) => c + c).join('') : h.slice(1, 7);
+    return [0, 2, 4].map((i) => Number.parseInt(x.slice(i, i + 2), 16) || 0) as [number, number, number];
+  }
+  const m = h.match(/[\d.]+/g) ?? ['0', '0', '0'];
+  return [Number(m[0]), Number(m[1]), Number(m[2])];
+}
+
+/** [r, g, b] の a と b を u で混ぜた rgb(r,g,b) */
+export function mixRgb(a: Vec3, b: Vec3, u: number): string {
+  return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * u)).join(',')})`;
+}
+
+/** a と b を u で混ぜる（parseRgb が読める色の文字列。結果は rgb(r,g,b)） */
 export function mix(a: string, b: string, u: number): string {
-  const p = (h: string) => {
-    const x = h.replace('#', '');
-    return x.length === 3
-      ? [...x].map((ch) => Number.parseInt(ch + ch, 16))
-      : [0, 2, 4].map((i) => Number.parseInt(x.slice(i, i + 2), 16));
-  };
-  const A = p(a),
-    B = p(b);
-  return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * u)).join(',')})`;
+  return mixRgb(parseRgb(a), parseRgb(b), u);
 }

@@ -1,8 +1,9 @@
 /** 配線の発熱のページの図: 基板の温度と電流密度、配線に沿った温度 */
 
+import { parseRgb } from '@lib/gfx/color';
 import { BD } from './board';
 import { axes, limits } from './graph';
-import { COL, colorbar, fmtC, font, type G, heatRGB, label, rgbOf, sizeCv } from './paint';
+import { COL, colorbar, fmtC, font, type G, heatRGB, label, sizeCv } from './paint';
 import type { BoardRec, Ctx } from './types';
 
 const boardCv = typeof document === 'undefined' ? null : document.createElement('canvas');
@@ -50,8 +51,8 @@ export function drawBoard(
   const ig = boardCv.getContext('2d') as G,
     img = ig.createImageData(NX, NY),
     span = c.top - c.Ta,
-    bg = rgbOf(COL.screen),
-    jc = rgbOf(COL.ch2),
+    bg = parseRgb(COL.screen),
+    jc = parseRgb(COL.ch2),
     jm = view === 'J' && I > 0 ? jMax(b, I) : 1,
     /** 時刻 pt に残っている銅箔 */
     live = (k: number) => !!b.cu[k] && b.cutAt[k] > c.pt;
