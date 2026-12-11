@@ -20,6 +20,8 @@ export class Recorder {
   private loaded = new WeakSet<AudioContext>();
   /** マイクの準備の回ごとの印。準備していないときと、やめたときは null */
   private pending: object | null = null;
+  /** start を呼んだ回数 */
+  private starts = 0;
   onChange: () => void = () => {};
   /** 録り終えたとき（max 秒に達したときも） */
   onDone: (x: Float32Array, fs: number) => void = () => {};
@@ -34,7 +36,14 @@ export class Recorder {
     return this.pending !== null;
   }
 
+  /** このあとに start を呼んだかを返す関数を作る */
+  since(): () => boolean {
+    const n = this.starts;
+    return () => this.starts !== n;
+  }
+
   async start(): Promise<void> {
+    this.starts++;
     const ac = this.ac();
     if (!ac || !navigator.mediaDevices?.getUserMedia || !ac.audioWorklet) {
       this.msg = 'この環境ではマイクを使えません';

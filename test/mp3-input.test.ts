@@ -53,6 +53,7 @@ vi.mock('../src/lib/audio/gesture', () => ({
 vi.mock('../src/lib/audio-input/audio-file', () => ({
   bindAudioFile: (o: unknown) => {
     page.file = o;
+    return () => {};
   },
 }));
 vi.mock('../src/lib/gfx/wave-canvas', () => ({

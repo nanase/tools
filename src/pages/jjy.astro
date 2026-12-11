@@ -8,12 +8,13 @@ import ParamRow from '@components/ParamRow.astro';
 import Seg from '@components/Seg.astro';
 import ToolLayout from '@components/ToolLayout.astro';
 import '../tools/jjy/style.css';
-import { DEFAULTS } from '../tools/jjy/code';
-import Fan from '../tools/jjy/Fan.astro';
-import { OPT_ROWS, type OptRow, offRows } from '../tools/jjy/options';
+// Fan と Timecode はページの style.css の後に読む。timecode.css の .tg:disabled と .bi は、後から読んで site.css を上書きする
+import Fan from '@components/Fan.astro';
+import Timecode from '@components/Timecode.astro';
+import { DEFAULTS } from '@lib/jjy/code';
+import { OPT_ROWS, type OptRow, offRows } from '@lib/jjy/options';
 import { PARAMS } from '../tools/jjy/params';
 import Theory from '../tools/jjy/Theory.astro';
-import Timecode from '../tools/jjy/Timecode.astro';
 
 const off = offRows(DEFAULTS);
 const rows = (tab: OptRow['tab']) => OPT_ROWS.filter((r) => r.tab === tab);
