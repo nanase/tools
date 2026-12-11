@@ -17,6 +17,8 @@ const page = vi.hoisted(() => ({
   deck: null as unknown as { blocked: () => boolean },
   toast: vi.fn(),
   played: 0,
+  /** 再生へ渡している音の数 */
+  tracks: 0,
   /** 再生している音の長さ [s] と、毎フレームの処理 */
   dur: 0,
   loop: (() => {}) as () => void,
@@ -75,7 +77,9 @@ vi.mock('../src/tools/wavelet-denoise/deck', () => ({
     get dur() {
       return page.dur;
     }
-    set() {}
+    set(tracks: Float32Array[]) {
+      page.tracks = tracks.length;
+    }
     pos() {
       return 0;
     }
@@ -117,6 +121,13 @@ async function open() {
   $('#sc-phb').setAttribute = ((_: string, v: string) => {
     head = v;
   }) as never;
+  /* スカログラムの図の読み上げの名前 */
+  const labels = ['', ''];
+  ['#sc-sb', '#sc-sa'].forEach((s, i) => {
+    $(s).setAttribute = ((_: string, v: string) => {
+      labels[i] = v;
+    }) as never;
+  });
   const x = new Float32Array(8),
     sc = { d: x, cols: 1 };
   return {
@@ -140,6 +151,10 @@ async function open() {
     fail: () => worker.fail(),
     pickSrc: (v: string) => page.picks.get('#ab-src')?.(v),
     pickClip: () => page.clip({ isTrusted: true }),
+    pick: (sel: string, v: string) => page.picks.get(sel)?.(v),
+    /** スカログラムの 2 つの見出し */
+    headings: () => ['#sc-hb', '#sc-ha'].map((s) => page.text.get(s)),
+    labels: () => [...labels],
     busy: () => busy,
     ticks: () => [...ticks],
     /** 長さ dur の音がある状態で 1 フレーム進め、再生位置の線を返す */
@@ -157,6 +172,7 @@ async function open() {
 
 beforeEach(() => {
   page.played = 0;
+  page.tracks = 0;
   page.dur = 0;
   page.text.clear();
   page.stop.mockClear();
@@ -282,5 +298,63 @@ describe('雑音除去と圧縮の入力の切り替え', () => {
     expect(page.deck.blocked()).toBeFalsy();
     page.preparing = true;
     expect(page.deck.blocked()).toBe(true);
+  });
+  it('音の無い入力で目的や条件を替えると、スカログラムの見出しと図の名前も替える', async () => {
+    const p = await open();
+    p.wait();
+    p.reply();
+    p.pickSrc('file');
+    p.wait();
+    p.pick('#ab-mode', 'cp');
+    p.wait();
+    expect(p.headings()).toEqual(['原音', '圧縮後（ウェーブレット）']);
+    expect(p.labels()).toEqual(['原音のスカログラム', '圧縮後（ウェーブレット）のスカログラム']);
+    p.pick('#ab-b', 'dft');
+    p.wait();
+    expect(p.headings()).toEqual(['原音', '圧縮後（DFT）']);
+    p.pick('#ab-mode', 'dn');
+    p.wait();
+    expect(p.headings()).toEqual(['雑音入り', '除いた後']);
+    p.pick('#p-noise', 'none');
+    p.wait();
+    expect(p.headings()).toEqual(['処理の前', '除いた後']);
+  });
+  it('計算中に音の無い入力へ切り替えると、返事を待たずに前の音を止め、返事が届いても戻さない', async () => {
+    const p = await open();
+    p.wait();
+    p.reply();
+    expect(page.tracks).toBe(4);
+    p.pick('#p-rule', 'visu');
+    p.wait();
+    p.pickSrc('file');
+    p.wait();
+    expect(page.tracks).toBe(0);
+    expect(p.busy()).toBe(false);
+    p.reply();
+    expect(page.tracks).toBe(0);
+    expect(p.busy()).toBe(false);
+  });
+  it('音の無い入力へ切り替えた後に前の計算が落ちても、知らせない', async () => {
+    const p = await open();
+    p.wait();
+    p.pickSrc('file');
+    p.wait();
+    p.fail();
+    expect(page.toast).not.toHaveBeenCalled();
+    expect(p.busy()).toBe(false);
+  });
+  it('前の計算が返る前に音の無い入力から音のある入力へ戻すと、返事の後で頼み直す', async () => {
+    const p = await open();
+    p.wait();
+    p.pickSrc('file');
+    p.wait();
+    p.pickSrc('test');
+    p.wait();
+    expect(p.busy()).toBe(true);
+    p.reply();
+    expect(page.tracks).toBe(0);
+    expect(p.busy()).toBe(true);
+    p.reply();
+    expect(page.tracks).toBe(4);
   });
 });

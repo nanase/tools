@@ -62,8 +62,9 @@ const S = {
 /* ---------- 計算: 1 度に 1 つ。今の設定を先に、しくみが見えていれば比較の相手も計算して覚えておく ---------- */
 const cache = new Map<string, Result>();
 const CACHE_MAX = 8;
+/** srcKey は今の入力の番号で、音の無い入力では空。入力を替えるたびに進め、同じ音源へ戻しても前の返事を使わない */
 let srcKey = '',
-  fileN = 0,
+  srcN = 0,
   orig: Float32Array[] | null = null,
   so: Spectrogram | null = null,
   res: Result | null = null,
@@ -88,11 +89,11 @@ function setSource(): void {
       show();
       return;
     }
-    srcKey = `f${fileN}`;
-    post({ kind: 'src', ch: S.file });
+    srcKey = String(++srcN);
+    post({ kind: 'src', srcKey, ch: S.file });
   } else {
-    srcKey = `s${S.src}`;
-    post({ kind: 'gen', name: S.src });
+    srcKey = String(++srcN);
+    post({ kind: 'gen', srcKey, name: S.src });
   }
   showBusy(0);
 }
@@ -125,11 +126,17 @@ async function decodeMp3(bytes: Uint8Array): Promise<Float32Array[]> {
 }
 
 const pendings = new Map<number, { bytes: Uint8Array; stats: Stats }>();
+/** 入力を替える前に頼んだ圧縮の返事を捨てて、今の入力の分を頼む */
+function discard(id: number): void {
+  pendings.delete(id);
+  job = null;
+  pump();
+}
 worker.onmessage = (e: MessageEvent<Out>) => {
   const m = e.data;
   if (m.kind === 'src') {
-    /* 準備を待つ間に、音の無い入力へ替えた */
-    if (!srcKey) return;
+    /* 準備を待つ間に、入力を替えた */
+    if (m.srcKey !== srcKey) return;
     orig = m.ch;
     so = m.so;
     show();
@@ -144,8 +151,7 @@ worker.onmessage = (e: MessageEvent<Out>) => {
   const cur = job;
   if (!cur || cur.id !== m.id) return;
   if (cur.srcKey !== srcKey) {
-    job = null;
-    pump();
+    discard(m.id);
     return;
   }
   if (m.kind === 'enc') {
@@ -153,9 +159,7 @@ worker.onmessage = (e: MessageEvent<Out>) => {
     decodeMp3(m.bytes)
       .then((dec) => {
         if (cur.srcKey !== srcKey) {
-          pendings.delete(m.id);
-          job = null;
-          pump();
+          discard(m.id);
           return;
         }
         post({ kind: 'an', id: m.id, lp: cur.lp, dec });
@@ -382,7 +386,6 @@ const syncFileAway = bindListenFile({
   context: () => new OfflineAudioContext(2, FS, FS),
   take: (b, n) => {
     S.file = Array.from({ length: Math.min(2, b.numberOfChannels) }, (_, c) => b.getChannelData(c).slice(0, n));
-    fileN++;
   },
   isFile: () => S.kind === 'file',
   reload: setSource,
