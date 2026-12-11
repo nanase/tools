@@ -8,6 +8,7 @@ import { fitContext, pixelRatio } from '@lib/gfx/canvas';
 import { perfNow } from '@lib/num/clock';
 import { commaJa } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
+import { widthQuery } from '@lib/ui/breakpoints';
 import { $, $$, esc, setText } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
 import { initFullscreen } from '@lib/ui/fullscreen';
@@ -32,7 +33,7 @@ const stage = $('#pm-stage'),
   yearIn = $<HTMLInputElement>('#pm-year'),
   runBtn = $<HTMLButtonElement>('#pm-run'),
   spdSel = $<HTMLSelectElement>('#pm-spd');
-const NARROW = matchMedia('(max-width:720px)');
+const NARROW = widthQuery('--max-720');
 const D = Math.PI / 180;
 const GREEK: Record<string, string> = {
   Alp: 'α',

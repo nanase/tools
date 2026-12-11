@@ -8,6 +8,7 @@ import { SortAudio, TONE_MAX } from '@lib/algo/sort-audio';
 import { autoPause } from '@lib/music/auto-pause';
 import { comma } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
+import { widthQuery } from '@lib/ui/breakpoints';
 import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
 import { RM } from '@lib/ui/motion';
@@ -528,14 +529,14 @@ function changeMode(m: Mode): void {
   hear = 0;
   clearCells();
   rebuild(false);
-  if (m === 'list' && matchMedia('(max-width:999.98px)').matches)
+  if (m === 'list' && widthQuery('--not-pc').matches)
     $('.a-mat').scrollIntoView({ block: 'start', behavior: RM.matches ? 'auto' : 'smooth' });
 }
 const figTop = () => $('.a-fig').scrollIntoView({ block: 'start', behavior: RM.matches ? 'auto' : 'smooth' });
 $('#ep-mx').addEventListener('click', (e) => {
   const b = (e.target as Element).closest<HTMLButtonElement>('button');
   if (!b) return;
-  const narrow = matchMedia('(max-width:999.98px)').matches;
+  const narrow = widthQuery('--not-pc').matches;
   stage = 'parse';
   if (b.dataset.src != null) {
     expr = b.dataset.src;

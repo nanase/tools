@@ -10,6 +10,7 @@ import { audioCtor } from '@lib/audio/context';
 import { activates } from '@lib/audio/gesture';
 import { SfxBank } from '@lib/audio/sfx-bank';
 import { initToolPage } from '@lib/page/tool-page';
+import { widthQuery } from '@lib/ui/breakpoints';
 import { Choice } from '@lib/ui/choice';
 import { asleep } from '@lib/ui/device';
 import { $, $$, esc, setText } from '@lib/ui/dom';
@@ -226,7 +227,7 @@ function setFloat(on: boolean, save = true): void {
   if (save) store('tm-float', on);
 }
 {
-  setFloat(storedBoolean('tm-float') ?? matchMedia('(min-width: 1000px)').matches, false);
+  setFloat(storedBoolean('tm-float') ?? widthQuery('--pc').matches, false);
 }
 flBtn.addEventListener('click', () => setFloat(fl.hasAttribute('hidden')));
 $('#tm-fl-x').addEventListener('click', () => setFloat(false));
