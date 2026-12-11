@@ -7,7 +7,7 @@ import type { SynthAudio } from '@lib/acoustics/fm/audio';
 import { DRUM_PART, isCarrier, type Op, REV0, type Tone } from '@lib/acoustics/fm/engine';
 import { DRUM_DEFAULT, DRUM_TONES, GM_TONES } from '@lib/acoustics/fm/tones';
 import { DRUM_NAMES, GM_NAMES, PADS, padOf } from '@lib/music/gm';
-import { perfNow } from '@lib/num/clock';
+import { nowS } from '@lib/num/clock';
 import { $, $$ } from '@lib/ui/dom';
 import { addRow, mark } from '@lib/ui/reset';
 import { forget, store, stored } from '@lib/ui/store';
@@ -18,7 +18,6 @@ import { PAD_ICONS } from './icons';
 import { type Part, partName, type State } from './parts';
 import { algWork } from './view';
 
-const nowS = () => perfNow() / 1000;
 const css = (el: Element, k: string) => cssVars(el)(k);
 const minus = (s: string) => s.replace(/^-/, '−');
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);

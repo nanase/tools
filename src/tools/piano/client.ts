@@ -10,9 +10,9 @@ import { makePiano, NO_DAMPER, type Piano, type PianoSpec, type Strike, strikeKe
 import { PIANO_TYPES, pianoTypeOf } from '@lib/acoustics/piano/strings';
 import { bindRoom } from '@lib/audio/room-panel';
 import { movePlayStore, outVol, type PlayKey, TEMPO } from '@lib/music/play-params';
-import { perfNow } from '@lib/num/clock';
+import { nowS } from '@lib/num/clock';
 import { initToolPage } from '@lib/page/tool-page';
-import { Choice } from '@lib/ui/choice';
+import { Choice, choice } from '@lib/ui/choice';
 import { $ } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { store } from '@lib/ui/store';
@@ -45,7 +45,6 @@ const S = {
   held: new Set<number>(),
 };
 
-const choice = <V extends string>(k: string, fn: (v: V) => void) => new Choice<V>($(`#p-${k}`), fn);
 const typeCh = new Choice<TypeV>($('#p-type'), (v) => {
   S.type = v;
   store('type', v);
@@ -93,7 +92,6 @@ const sl = choice<string>('sl', (v) => {
 /** 数値の入力（保存する） */
 const V = { vel: VEL.v, uni: UNI.v, h: THICK.v, dist: DIST.v, tempo: 100 };
 const audio = new PianoAudio();
-const nowS = () => perfNow() / 1000;
 
 /* ---------- 模型 ---------- */
 let PM: Piano, BD: BoardDesc;

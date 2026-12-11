@@ -5,6 +5,7 @@
  * - flowSpeed: 電流 → 粒の速さ
  * 粒の速さ・間隔・向きの決め方は、ページごとに違うので呼ぶ側に残す
  */
+import { mixRgb, parseRgb } from '@lib/gfx/color';
 import { svgEl } from '@lib/ui/dom';
 
 /** 図の上の点 */
@@ -84,17 +85,6 @@ export class DotRun {
   }
 }
 
-/** 色の文字列（#rrggbb・#rgb・rgb()）を [r, g, b] に */
-function rgbOf(s: string): [number, number, number] {
-  const h = s.trim();
-  if (h.startsWith('#')) {
-    const x = h.length === 4 ? [...h.slice(1)].map((c) => c + c).join('') : h.slice(1, 7);
-    return [0, 2, 4].map((i) => Number.parseInt(x.slice(i, i + 2), 16) || 0) as [number, number, number];
-  }
-  const m = h.match(/[\d.]+/g) ?? ['0', '0', '0'];
-  return [Number(m[0]), Number(m[1]), Number(m[2])];
-}
-
 /** 配線と極板（data-n）の色を、電圧に応じて灰 → 黄緑で塗る。色は svg の CSS 変数 v0（0 V）・v1（最大）から読む */
 export class NetColors {
   private c0: [number, number, number] = [150, 150, 150];
@@ -117,8 +107,8 @@ export class NetColors {
   /** 色を読む（配色の切り替えのとき） */
   read(): void {
     const cs = getComputedStyle(this.svg);
-    this.c0 = rgbOf(cs.getPropertyValue(this.v0) || this.fallback[0]);
-    this.c1 = rgbOf(cs.getPropertyValue(this.v1) || this.fallback[1]);
+    this.c0 = parseRgb(cs.getPropertyValue(this.v0) || this.fallback[0]);
+    this.c1 = parseRgb(cs.getPropertyValue(this.v1) || this.fallback[1]);
   }
 
   /** 配色の切り替えに追従する（毎フレーム読むと重いので 0.5 秒ごと）。dt は経った秒数 */
@@ -131,10 +121,8 @@ export class NetColors {
 
   /** 電圧 0 → vmax を灰 → 黄緑で */
   color(v: number, vmax: number): string {
-    const t = vmax > 0 ? Math.max(0, Math.min(1, v / vmax)) : 0,
-      a = this.c0,
-      b = this.c1;
-    return `rgb(${Math.round(a[0] + (b[0] - a[0]) * t)},${Math.round(a[1] + (b[1] - a[1]) * t)},${Math.round(a[2] + (b[2] - a[2]) * t)})`;
+    const t = vmax > 0 ? Math.max(0, Math.min(1, v / vmax)) : 0;
+    return mixRgb(this.c0, this.c1, t);
   }
 
   /** nets（data-n の要素）を塗る。volt は電圧の名前 → 電圧 */

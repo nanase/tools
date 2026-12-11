@@ -5,6 +5,7 @@
  */
 
 import { pixelRatio } from '@lib/gfx/canvas';
+import { parseRgb } from '@lib/gfx/color';
 import { initToolPage } from '@lib/page/tool-page';
 import { $, $$, esc } from '@lib/ui/dom';
 import { forget, store } from '@lib/ui/store';
@@ -80,19 +81,9 @@ const COL = {
   acc: [0, 0, 0] as RGB,
   hw: [] as RGB[],
 };
-function toRGB(s: string): RGB {
-  s = s.trim();
-  if (s[0] === '#') {
-    if (s.length === 4) s = `#${[...s.slice(1)].map((c) => c + c).join('')}`;
-    const n = parseInt(s.slice(1, 7), 16);
-    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-  }
-  const m = s.match(/[\d.]+/g);
-  return m ? [Number(m[0]), Number(m[1]), Number(m[2])] : [0, 0, 0];
-}
 function readColors(): void {
   const cs = getComputedStyle(document.documentElement),
-    g = (k: string) => toRGB(cs.getPropertyValue(k));
+    g = (k: string): RGB => parseRgb(cs.getPropertyValue(k));
   Object.assign(COL, {
     scr: g('--screen'),
     ink: g('--ink'),

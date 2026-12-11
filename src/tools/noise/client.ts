@@ -24,7 +24,7 @@ import {
   valAt,
 } from '@lib/plot/axis';
 import { sgLut } from '@lib/plot/colormap';
-import { Choice } from '@lib/ui/choice';
+import { type Choice, choice } from '@lib/ui/choice';
 import { $, $$, setHtml as html, setText as txt } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
 import { fx, RM } from '@lib/ui/motion';
@@ -141,7 +141,6 @@ const g = new ParamGroup<Key | 'vol'>([VOL, ...PARAMS], (v, k) => {
       break;
   }
 });
-const choice = <V extends string>(k: string, fn: (v: V) => void) => new Choice<V>($(`#p-${k}`), fn);
 /** 選択を変えて保存する（押したときと同じく、開き直したときに戻す） */
 const setChoice = <V extends string>(c: Choice<V>, v: V) => {
   c.set(v);
