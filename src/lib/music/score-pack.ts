@@ -26,6 +26,12 @@ export function pack(v: number, w: number): string {
   return s;
 }
 
+/** 曲データの長さが、1 音の文字数 width の倍数でなければ例外 */
+export function checkLength(data: string, width: number): void {
+  if (data.length % width)
+    throw new Error(`1 音の文字数の倍数でない曲データ（${data.length} 文字。1 音は ${width} 文字）`);
+}
+
 /** 曲データから戻した音符。時刻と長さは 4 分音符を 1 とする拍、h は譜表・鍵盤、v はベロシティ（ある曲だけ） */
 export interface PackedNote {
   t: number;
@@ -42,6 +48,7 @@ export interface PackedNote {
 export function unpackNotes(data: string, vel: boolean): PackedNote[] {
   const out: PackedNote[] = [],
     width = vel ? 11 : 9;
+  checkLength(data, width);
   let t = 0;
   for (let i = 0; i < data.length; i += width) {
     t += unpack(data.slice(i, i + 3));
