@@ -168,7 +168,11 @@ export const fmtT = (s: number): string =>
 
 /** 上付きの指数で書く（例 7.4 × 10⁴） */
 export function sci(x: number): string {
-  if (x < 1e4) return x >= 100 ? x.toFixed(0) : x.toPrecision(2);
+  /* どの書き方にするかは、丸めた後の値で決める */
+  if (Math.round(x) < 1e4) {
+    const two = x.toPrecision(2);
+    return Number(two) < 100 ? two : x.toFixed(0);
+  }
   let e = Math.floor(Math.log10(x));
   /* 丸めで仮数が 10 に上がったら、指数へ繰り上げる */
   if (Number((x / 10 ** e).toFixed(1)) >= 10) e++;
@@ -176,6 +180,8 @@ export function sci(x: number): string {
   return `${(x / 10 ** e).toFixed(1)} × 10${sup}`;
 }
 export const fmtMt = (J: number): string => {
-  const Mt = J / 4.184e15;
-  return Mt >= 1 ? `${sci(Mt)} Mt` : `${(Mt * 1000).toPrecision(3)} kt`;
+  const Mt = J / 4.184e15,
+    kt = (Mt * 1000).toPrecision(3);
+  /* 3 桁に丸めて 1000 kt になる値は Mt で書く */
+  return Number(kt) < 1000 ? `${kt} kt` : `${sci(Mt)} Mt`;
 };

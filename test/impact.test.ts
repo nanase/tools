@@ -10,7 +10,7 @@ import {
   transientD,
   transitionD,
 } from '../src/tools/impact/model';
-import { fmtLen, fmtT, sci } from '../src/tools/impact/params';
+import { fmtLen, fmtMt, fmtT, sci } from '../src/tools/impact/params';
 import { analyze, measureCrater, type Run, smooth } from '../src/tools/impact/run';
 import { createSim } from '../src/tools/impact/sim';
 import type { SimFrame } from '../src/tools/impact/types';
@@ -187,6 +187,24 @@ describe('表記', () => {
     expect(sci(9.96e8)).toBe('1.0 × 10⁹');
     /* 丸めても 10 に届かない値は、そのままの指数 */
     expect(sci(99400)).toBe('9.9 × 10⁴');
+  });
+  /* 1 Mt = 4.184e15 J */
+  const mt = (x: number) => fmtMt(x * 4.184e15);
+  it('丸めて 100 になる値は、3 桁の整数で書く', () => {
+    expect(sci(99.5)).toBe('100');
+    expect(sci(99.96)).toBe('100');
+    expect(mt(99.7)).toBe('100 Mt');
+    expect(sci(99.4)).toBe('99');
+  });
+  it('丸めて 1000 kt になる値は、Mt で書く', () => {
+    expect(mt(0.9996)).toBe('1.0 Mt');
+    expect(mt(1)).toBe('1.0 Mt');
+    expect(mt(0.9994)).toBe('999 kt');
+  });
+  it('丸めて 1 万になる値は、指数で書く', () => {
+    expect(sci(9999.5)).toBe('1.0 × 10⁴');
+    expect(mt(9999.7)).toBe('1.0 × 10⁴ Mt');
+    expect(sci(9999.4)).toBe('9999');
   });
 });
 
