@@ -1,593 +1,87 @@
 /**
  * クラスタリングのページの入口。計算は Worker で行い、手順の記録（Run）を時刻に合わせて図にする。
  * 表示は 単独（大きな図 1 枚）・比較（最大 9 個を同時に）・一覧（手法 × データの格子）の 3 つ。
- * データの「描画」では、描いた色を正解として同じ 3 つの表示で調べられる
+ * データの「描画」では、描いた色を正解として同じ 3 つの表示で調べられる。
+ * 再生は playback.ts、単独の表示は one-view.ts、比較は cmp-view.ts、一覧は list-view.ts、点を打つ操作は
+ * draw-input.ts、切断線のドラッグは cut-drag.ts にあり、ここでつなぐ
  */
 
-import { comma } from '@lib/num/format';
-import { lcgNr } from '@lib/num/rng';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
-import { $, $$, setText } from '@lib/ui/dom';
-import { frameLoop } from '@lib/ui/frame-loop';
-import { reserveHeight } from '@lib/ui/keep-height';
+import { $, $$ } from '@lib/ui/dom';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
 import { store, storeToggle } from '@lib/ui/store';
 import { onThemeChange } from '@lib/ui/theme';
-import { dataCache, dropQueue, getData, P, paramsOf, request } from './compute';
-import { type Data, frameAt, type Run } from './core';
-import { BOX, ctxOf, DATA, dataOf } from './data';
-import {
-  boxMap,
-  cutHeight,
-  dendroCut,
-  dendroY,
-  drawCanvas,
-  drawRun,
-  drawTruth,
-  markerSvg,
-  prepare,
-  readColors,
-  sideBox,
-  toBox,
-} from './fig';
+import { createCmpView } from './cmp-view';
+import { dataCache, dropQueue, getData } from './compute';
+import { bindCutDrag } from './cut-drag';
+import { dataOf } from './data';
+import { createDrawInput, sketchFrom } from './draw-input';
+import { readColors } from './fig';
+import { createListView } from './list-view';
 import { METHODS, methodOf } from './methods';
-import { METHOD_PARAMS, OUTLIER, SIZE } from './params';
-import { syncResult, szRow } from './result';
-import {
-  type Axis,
-  CMP_DATA,
-  draw,
-  LIM_CMP,
-  LIM_LIST,
-  LIST_FRAMES,
-  LIST_N,
-  MAX_CMP,
-  MAX_DRAW,
-  MIN_POINTS,
-  type Mode,
-  S,
-  SYNC_T,
-} from './state';
+import { createOneView, setSay } from './one-view';
+import { OUTLIER, SIZE } from './params';
+import { createPlayback } from './playback';
+import { draw, MAX_CMP, type Mode, S } from './state';
 
 initToolPage();
 
 /* ---------- 状態 ---------- */
 const root = $('#cl');
 let booted = false;
-let run: Run | null = null;
-
-/* ---------- データ ---------- */
-const curData = (): Data => getData(S.d, S.n, S.seed, S.out);
-const hasDraw = (): boolean => draw.x.length >= MIN_POINTS;
 const isDrawing = (): boolean => S.d === 'draw' && draw.tool === 'draw' && mode === 'one';
 
-/* ---------- 再生 ---------- */
-const T = { ms: 0, on: false, sp: 1 };
-const total = (): number => (mode === 'one' ? run?.T || 1 : SYNC_T);
-function setPlay(on: boolean): void {
-  T.on = on;
-  const b = $('#tp-pp'),
-    t = on ? '一時停止' : '再生';
-  b.classList.toggle('on', on);
-  b.title = t;
-  b.setAttribute('aria-label', t);
-  if (on) {
-    if (T.ms >= total()) T.ms = 0;
-    frames.rebase();
-    frames.start();
-  }
-  syncStatus();
-}
-const frames = frameLoop(tick, { maxDt: 100, unit: 'ms', noNegative: true });
-function tick(dt: number): boolean {
-  if (!T.on) return false;
-  T.ms += dt * T.sp;
-  if (T.ms >= total()) {
-    T.ms = total();
-    setPlay(false);
-  }
-  paint();
-  return T.on;
-}
-/** 開いた直後や選び直した直後は、動きを減らす設定でなければ再生する */
-function autoStart(): void {
-  if (RM.matches) {
-    T.ms = total();
-    setPlay(false);
-  } else {
-    T.ms = 0;
-    setPlay(true);
-  }
-  paint();
-}
-function seek(ms: number): void {
-  T.ms = Math.max(0, Math.min(total(), ms));
-  paint();
-}
-function stepBy(dir: number): void {
-  setPlay(false);
-  if (mode === 'one' && run) {
-    const j = Math.max(0, Math.min(run.frames.length - 1, frameAt(run, T.ms) + dir));
-    seek(j ? run.t[j - 1] + 0.01 : 0);
-  } else seek(T.ms + (dir * SYNC_T) / 60);
-}
-$('#tp-pp').addEventListener('click', () => setPlay(!T.on));
-$('#tp-home').addEventListener('click', () => seek(0));
-$('#tp-back').addEventListener('click', () => stepBy(-1));
-$('#tp-step').addEventListener('click', () => stepBy(1));
-{
-  const trk = $('#tp-trk'),
-    at = (e: PointerEvent): number => {
-      const b = trk.getBoundingClientRect();
-      return Math.max(0, Math.min(1, (e.clientX - b.left) / Math.max(1, b.width))) * total();
-    };
-  trk.addEventListener('pointerdown', (e) => {
-    trk.setPointerCapture(e.pointerId);
-    setPlay(false);
-    seek(at(e));
-  });
-  trk.addEventListener('pointermove', (e) => {
-    if (trk.hasPointerCapture(e.pointerId)) seek(at(e));
-  });
-  trk.addEventListener('keydown', (e) => {
-    const big = total() / 20,
-      to = {
-        ArrowLeft: -1,
-        ArrowDown: -1,
-        ArrowRight: 1,
-        ArrowUp: 1,
-      }[e.key];
-    if (to !== undefined) {
-      e.preventDefault();
-      stepBy(to);
-    } else if (e.key === 'PageDown' || e.key === 'PageUp' || e.key === 'Home' || e.key === 'End') {
-      e.preventDefault();
-      setPlay(false);
-      seek(e.key === 'Home' ? 0 : e.key === 'End' ? total() : T.ms + (e.key === 'PageUp' ? big : -big));
-    }
-  });
-}
-const speedCh = new Choice<string>($('#cl-sp'), (v) => {
-  T.sp = Number(v);
+/* ---------- 部品 ---------- */
+/* 選択肢と入力の行は作った順に保存した値が戻るので、この順を変えない */
+const play = createPlayback({ mode: () => mode, run: () => one.run(), isDrawing, paint: () => paint() });
+const mainCv = $<HTMLCanvasElement>('#cl-cv');
+const one = createOneView({
+  mainCv,
+  play,
+  booted: () => booted,
+  mode: () => mode,
+  isDrawing,
+  paint: () => paint(),
 });
 
 /* ---------- 描く ---------- */
-const mainCv = $<HTMLCanvasElement>('#cl-cv');
-function syncTrack(): void {
-  const t = total(),
-    u = Math.min(1, T.ms / t),
-    pc = `${(u * 100).toFixed(2)}%`;
-  $('#tp-fill').style.width = pc;
-  $('#tp-th').style.left = pc;
-  const trk = $('#tp-trk');
-  trk.setAttribute('aria-valuenow', u.toFixed(3));
-  const a = $('#tp-a');
-  if (mode === 'one' && run) {
-    const s = `${frameAt(run, T.ms) + 1} / ${run.frames.length} 手順`;
-    if (a.textContent !== s) a.textContent = s;
-  } else {
-    const s = `${Math.round(u * 100)} %`;
-    if (a.textContent !== s) a.textContent = s;
-  }
-}
-function syncStatus(): void {
-  const t = $('#cl-stT'),
-    led = $('#cl-led'),
-    wait = mode === 'one' && !isDrawing() && !run,
-    txt = isDrawing()
-      ? ''
-      : wait
-        ? '計算中'
-        : T.on
-          ? '実行中'
-          : T.ms >= total()
-            ? '完了'
-            : T.ms > 0
-              ? '一時停止中'
-              : '';
-  led.className = `led${T.on ? ' on' : txt === '完了' ? ' cl-ok' : txt ? ' half' : ''}`;
-  if (t.textContent !== txt) t.textContent = txt;
-  $('#cl-st').hidden = !txt;
-}
 function paint(): void {
-  syncTrack();
-  syncStatus();
-  const u = Math.min(1, T.ms / total());
-  if (mode === 'one') paintOne();
-  else if (mode === 'cmp') paintCmp(u);
-  else paintList(u);
-}
-function paintOne(): void {
-  if (isDrawing()) {
-    drawCanvas(mainCv, draw.x, draw.y, draw.t);
-    const cnt = $('#cl-cnt');
-    cnt.textContent = `${comma(draw.x.length)} / ${comma(MAX_DRAW)} 点`;
-    cnt.classList.toggle('max', draw.x.length >= MAX_DRAW);
-    setSay('');
-    return;
-  }
-  if (!run) return;
-  const fi = frameAt(run, T.ms),
-    fr = run.frames[fi];
-  drawRun(mainCv, run, fi, { regions: S.regions });
-  setSay(fr.say);
-  for (const b of $$('.cl-step')) b.setAttribute('aria-pressed', String(Number(b.dataset.st) === fr.st));
-}
-function setSay(s: string): void {
-  setText('#cl-say', s);
+  play.syncTrack();
+  play.syncStatus();
+  const u = play.progress();
+  if (mode === 'one') one.paint();
+  else if (mode === 'cmp') cmp.paint(u);
+  else list.paint(u);
 }
 
-/* ---------- 単独: 計算結果としくみ ---------- */
-function syncLegend(): void {
-  const host = $('#cl-lg');
-  host.textContent = '';
-  if (isDrawing()) {
-    addKey(host, 'dot', '色ごとのまとまりが正解');
-    return;
-  }
-  const M = methodOf(S.m);
-  for (const [cls, t] of M.leg) addKey(host, cls, t);
-}
-function addKey(host: HTMLElement, cls: string, t: string): void {
-  const s = document.createElement('span'),
-    i = document.createElement('i');
-  s.className = 'stag';
-  i.className = `cl-k ${cls}`;
-  i.setAttribute('aria-hidden', 'true');
-  s.append(i, t);
-  host.append(s);
-}
-/* 大きさの行の数はクラスタの数で変わり、下の枠が動く。出せる最大（8 個とその他）の高さを取っておく */
-reserveHeight($('#o-sz'), [Array.from({ length: 9 }, (_, i) => szRow(i < 8 ? i : -1, 1, '100,000')).join('')], {
-  html: true,
-});
-function syncSteps(r: Run): void {
-  const host = $('#cl-steps'),
-    steps = methodOf(S.m).steps,
-    first = new Map<number, number>(),
-    lastF = new Map<number, number>();
-  r.frames.forEach((f, i) => {
-    if (!first.has(f.st)) first.set(f.st, i);
-    lastF.set(f.st, i);
-  });
-  host.textContent = '';
-  steps.forEach(([h, t], st) => {
-    const b = document.createElement('button'),
-      cv = document.createElement('canvas'),
-      tt = document.createElement('span'),
-      no = document.createElement('b'),
-      sp = document.createElement('span');
-    b.type = 'button';
-    b.className = 'how-c cl-step';
-    b.dataset.st = String(st);
-    b.setAttribute('aria-pressed', 'false');
-    tt.className = 'how-h';
-    no.className = 'how-n';
-    no.textContent = String(st + 1);
-    sp.className = 'how-p';
-    tt.append(no, h);
-    sp.textContent = t;
-    b.append(cv, tt, sp);
-    host.append(b);
-  });
-  /* 絵は全部のカードを並べて幅が決まってから描く */
-  $$<HTMLButtonElement>('.cl-step', host).forEach((b, st) => {
-    const cv = $<HTMLCanvasElement>('canvas', b),
-      a = first.get(st);
-    if (a === undefined) {
-      /* その段階が起きなかったとき（ノイズなしなど）は最後の図を出す */
-      b.disabled = true;
-      drawRun(cv, r, r.frames.length - 1, { thumb: true });
-      return;
-    }
-    const z = lastF.get(st) as number;
-    drawRun(cv, r, st === 0 ? z : Math.round((a + z) / 2), { thumb: true });
-    b.addEventListener('click', () => {
-      setPlay(false);
-      seek(a ? r.t[a - 1] + 0.01 : 0);
-    });
-  });
-}
-let wantOne = 0;
-function loadOne(restart: boolean): void {
-  const d = curData(),
-    tk = ++wantOne;
-  if (d.n < MIN_POINTS) {
-    run = null;
-    setPlay(false);
-    prepare(mainCv);
-    setSay(`点を ${MIN_POINTS} 個以上描画`);
-    paint();
-    return;
-  }
-  run = runIfSame(run, d);
-  request(S.m, d, paramsOf(S.m, d), 0, true, (r) => {
-    if (tk !== wantOne || mode !== 'one') return;
-    const keepEnd = !restart;
-    run = r;
-    syncResult(r);
-    syncSteps(r);
-    if (keepEnd) {
-      T.ms = r.T;
-      paint();
-    } else if (isDrawing()) paint();
-    else autoStart();
-  });
-  syncStatus();
-}
-/* 切り替えの間は前の図を残すが、別のデータの図は残さない */
-const runIfSame = (r: Run | null, d: Data): Run | null => (r && r.d.id === d.id && r.d.n === d.n ? r : null);
-/** パラメータの変更は最後の結果をすぐ見せる */
-function afterParam(): void {
-  setPlay(false);
-  loadOne(false);
-}
-
-/* ---------- パラメータの行 ---------- */
-const METHOD_KEYS = METHOD_PARAMS.map((d) => d.k);
-let syncing = false;
-const pgM = new ParamGroup<string>(
-  METHOD_PARAMS,
-  (v, k) => {
-    if (!booted || !k || syncing) return;
-    paramsOf(S.m, curData())[k] = v[k];
-    afterParam();
-  },
-  null,
-  { save: false },
-);
-const CHOICE_KEYS = ['init', 'cov'];
-const chs: Record<string, Choice<string>> = Object.fromEntries(
-  CHOICE_KEYS.map((k) => [
-    k,
-    new Choice<string>($(`#p-${k}`), (v) => {
-      if (!booted) return;
-      paramsOf(S.m, curData())[k] = Number(v);
-      afterParam();
-    }),
-  ]),
-);
-function syncParams(): void {
-  const d = curData(),
-    keys = d.n >= MIN_POINTS && mode === 'one' ? methodOf(S.m).keys : [],
-    p = d.n >= MIN_POINTS ? paramsOf(S.m, d) : {},
-    def = d.n >= MIN_POINTS ? methodOf(S.m).def(ctxOf(d)) : {};
-  syncing = true;
-  for (const k of METHOD_KEYS) {
-    const on = keys.includes(k);
-    $(`#p-${k}`).hidden = !on;
-    if (on) {
-      pgM.update(k, { v: def[k] });
-      pgM.set(k, p[k], { silent: true });
-    } else pgM.set(k, pgM.def(k).v, { silent: true });
-  }
-  for (const k of CHOICE_KEYS) {
-    const on = keys.includes(k);
-    $(`#p-${k}`).hidden = !on;
-    if (on) chs[k].set(String(p[k]));
-  }
-  syncing = false;
-  $('#cl-par').hidden = !keys.length;
-}
 const pgD = new ParamGroup<'n' | 'out'>([SIZE, OUTLIER], (v, k) => {
   S.n = v.n;
   S.out = v.out;
   if (!booted || !k) return;
   apply(true);
 });
-
-/* ---------- 比較 ---------- */
-interface Cell {
-  title: string;
-  mid: string;
-  did: string;
-  run: Run | null;
-  el: HTMLButtonElement;
-  rank?: number;
-}
-let cells: Cell[] = [];
-let cmpTok = 0;
-const axisCh = new Choice<Axis>($('#cl-axis'), () => {
-  if (booted) apply(true);
+const cmp = createCmpView({
+  play,
+  booted: () => booted,
+  apply: (restart) => apply(restart),
+  open: (mid, did) => {
+    showOne(mid, did);
+    apply(true);
+    figTop();
+  },
 });
-const byData = (): boolean => axisCh.value === 'data';
-function buildCmp(): void {
-  const host = $('#cl-cmp'),
-    tok = ++cmpTok,
-    items: [string, string, string][] = byData()
-      ? [...CMP_DATA, ...(hasDraw() ? ['draw'] : [])].map((id) => [dataOf(id)?.name ?? '描画', S.m, id])
-      : S.d === 'draw' && !hasDraw()
-        ? []
-        : S.sel.map((mid) => [methodOf(mid).name, mid, S.d]);
-  host.style.setProperty('--cols', items.length > 6 ? '4' : '3');
-  host.textContent = '';
-  cells = items.map(([title, mid, did]) => {
-    const el = document.createElement('button'),
-      cv = document.createElement('canvas'),
-      head = document.createElement('div'),
-      nm = document.createElement('span'),
-      em = document.createElement('em');
-    el.type = 'button';
-    el.className = 'cl-cell';
-    head.className = 'cl-ch';
-    nm.className = 'cl-cn';
-    nm.textContent = title;
-    head.append(nm, em);
-    el.append(cv, head);
-    host.append(el);
-    const c: Cell = { title, mid, did, run: null, el };
-    el.addEventListener('click', () => {
-      S.m = c.mid;
-      setData(c.did);
-      if (S.d === 'draw') draw.tool = 'play';
-      store('m', S.m);
-      modeCh.choose('one');
-      apply(true);
-      figTop();
-    });
-    return c;
-  });
-  $('#o-rt').textContent = '';
-  for (const c of cells) {
-    const d = getData(c.did, S.n, S.seed, S.out, LIM_CMP);
-    request(c.mid, d, paramsOf(c.mid, d), 0, false, (r) => {
-      if (tok !== cmpTok) return;
-      c.run = r;
-      syncRanks();
-      paintCmp(Math.min(1, T.ms / total()));
-    });
-  }
-  setSay(items.length ? '' : `点を ${MIN_POINTS} 個以上描画`);
-}
-function syncRanks(): void {
-  const done = cells.filter((c) => c.run),
-    scored = done
-      .filter((c) => (c.run as Run).ari !== null)
-      .sort((a, b) => ((b.run as Run).ari as number) - ((a.run as Run).ari as number));
-  let pv = '',
-    pr = 0;
-  scored.forEach((c, i) => {
-    const v = ((c.run as Run).ari as number).toFixed(2);
-    c.rank = v === pv ? pr : i + 1;
-    pv = v;
-    pr = c.rank;
-  });
-  for (const c of cells) {
-    const r = c.run;
-    if (!r) continue;
-    $('em', c.el).textContent = r.ari === null ? `${r.nc} 個` : r.ari.toFixed(2);
-    let b = c.el.querySelector<HTMLElement>('.cl-rk');
-    if (c.rank && !b) {
-      b = document.createElement('span');
-      b.className = 'cl-rk';
-      $('.cl-ch', c.el).prepend(b);
-    }
-    if (b && c.rank) {
-      b.textContent = String(c.rank);
-      b.classList.toggle('top', c.rank === 1);
-    }
-  }
-  const rows = done.slice().sort((a, b) => (a.rank ?? 99) - (b.rank ?? 99));
-  $('#o-rt').innerHTML =
-    `<thead><tr><th>順位</th><th class="l">${byData() ? 'データ' : '手法'}</th><th>一致度</th><th>クラスタ数</th><th>ノイズ</th><th>反復回数</th><th>距離の計算</th></tr></thead><tbody>${rows
-      .map((c) => {
-        const r = c.run as Run;
-        return `<tr><td>${c.rank ?? '–'}</td><td class="l">${c.title}</td><td>${r.ari === null ? '–' : r.ari.toFixed(2)}</td><td>${r.nc}</td><td>${r.noise}</td><td>${comma(r.iters)}</td><td>${comma(r.dist)}</td></tr>`;
-      })
-      .join('')}</tbody>`;
-}
-function paintCmp(u: number): void {
-  for (const c of cells) {
-    if (c.run)
-      drawRun($<HTMLCanvasElement>('canvas', c.el), c.run, frameAt(c.run, u * c.run.T), {
-        thumb: true,
-        regions: S.regions,
-      });
-  }
-}
+const list = createListView({ play, booted: () => booted, mode: () => mode });
 
-/* ---------- 一覧: 見えているマスだけ計算する ---------- */
-const famCh = new Choice<string>($('#cl-fam'), () => {
-  if (booted && mode === 'list') buildList();
-});
-const cellRun = new WeakMap<Element, Run>(),
-  cellFi = new WeakMap<Element, number>();
-let listObs: IntersectionObserver | null = null,
-  listLeft = 0,
-  listTok = 0;
-const listDatas = (): Data[] => [
-  ...DATA.map((D) => getData(D.id, LIST_N, S.seed)),
-  ...(hasDraw() ? [getData('draw', LIST_N, S.seed, 0, LIM_LIST)] : []),
-];
-function buildList(): void {
-  const ds = listDatas(),
-    fam = famCh.value,
-    ms = METHODS.filter((m) => fam === 'all' || m.g === fam),
-    head = `<thead><tr><th scope="col"></th>${ds
-      .map(
-        (d) =>
-          `<th scope="col"><button type="button" data-col="${d.id}" title="このデータの上位 6 種を比較"><canvas data-truth="${d.id}"></canvas>${dataOf(d.id)?.name ?? '描画'}</button></th>`,
-      )
-      .join('')}</tr></thead>`;
-  let body = '',
-    g0 = '';
-  for (const m of ms) {
-    if (m.g !== g0) {
-      g0 = m.g;
-      body += `<tr class="grp"><th colspan="${ds.length + 1}" scope="colgroup">${g0}</th></tr>`;
-    }
-    body += `<tr><th scope="row"><button type="button" data-row="${m.id}" title="この手法を全データで比較">${m.name}</button></th>${ds
-      .map(
-        (d) =>
-          `<td><button type="button" class="cl-c1" data-m="${m.id}" data-d="${d.id}" title="${m.name}・${dataOf(d.id)?.name ?? '描画'}"><canvas></canvas><small></small></button></td>`,
-      )
-      .join('')}</tr>`;
-  }
-  const tb = $('#cl-g');
-  tb.innerHTML = `${head}<tbody>${body}</tbody>`;
-  for (const cv of $$<HTMLCanvasElement>('[data-truth]', tb)) {
-    const d = ds.find((x) => x.id === cv.dataset.truth);
-    if (d) drawTruth(cv, d);
-  }
-  listObs?.disconnect();
-  dropQueue();
-  listLeft = 0;
-  listTok++;
-  syncListSay();
-  listObs = new IntersectionObserver(
-    (es) => {
-      for (const e of es) {
-        if (!e.isIntersecting || e.target.hasAttribute('data-req')) continue;
-        e.target.setAttribute('data-req', '');
-        listObs?.unobserve(e.target);
-        requestCell(e.target as HTMLElement);
-      }
-    },
-    { root: $('#cl-gw'), rootMargin: '160px' },
-  );
-  for (const b of $$('.cl-c1', tb)) listObs.observe(b);
-}
-function requestCell(b: HTMLElement): void {
-  const d = getData(b.dataset.d as string, LIST_N, S.seed, 0, LIM_LIST),
-    mid = b.dataset.m as string,
-    p = paramsOf(mid, d),
-    tok = listTok;
-  listLeft++;
-  syncListSay();
-  /* 手法の比べ方が初期配置の運に左右されないように、k-means は k-means++ にする */
-  request(mid, d, mid === 'kmeans' ? { ...p, init: 1 } : p, LIST_FRAMES, false, (r) => {
-    if (tok !== listTok) return;
-    listLeft--;
-    syncListSay();
-    if (!b.isConnected) return;
-    cellRun.set(b, r);
-    const s = $('small', b);
-    s.textContent = r.ari === null ? `${r.nc} 個` : r.ari.toFixed(2);
-    s.classList.toggle('lo', r.ari !== null && r.ari < 0.6);
-    b.title = `${b.title}　${r.nc} 個${r.noise ? `　ノイズ ${r.noise} 点` : ''}`;
-    paintCell(b, Math.min(1, T.ms / total()));
-  });
-}
-function syncListSay(): void {
-  setText('#cl-lsay', listLeft > 0 ? `計算中　残り ${listLeft} マス` : '');
-}
-function paintCell(b: HTMLElement, u: number): void {
-  const r = cellRun.get(b);
-  if (!r) return;
-  const fi = frameAt(r, u * r.T);
-  if (cellFi.get(b) === fi) return;
-  cellFi.set(b, fi);
-  drawRun($<HTMLCanvasElement>('canvas', b), r, fi, { thumb: true });
-}
-function paintList(u: number): void {
-  const gw = $('#cl-gw').getBoundingClientRect();
-  for (const b of $$('#cl-g .cl-c1')) {
-    const q = b.getBoundingClientRect();
-    if (q.bottom < gw.top - 60 || q.top > gw.bottom + 60) continue;
-    paintCell(b, u);
-  }
+/* ---------- 比較と一覧からの移動 ---------- */
+/** 手法とデータを選び、単独の表示に切り替える */
+function showOne(mid: string, did: string): void {
+  S.m = mid;
+  setData(did);
+  if (S.d === 'draw') draw.tool = 'play';
+  store('m', S.m);
+  modeCh.choose('one');
 }
 const figTop = (): void => $('.a-fig').scrollIntoView({ block: 'start', behavior: RM.matches ? 'auto' : 'smooth' });
 $('#cl-g').addEventListener('click', (e) => {
@@ -595,32 +89,22 @@ $('#cl-g').addEventListener('click', (e) => {
     cell = t.closest<HTMLElement>('.cl-c1'),
     row = t.closest<HTMLElement>('[data-row]'),
     col = t.closest<HTMLElement>('[data-col]');
-  if (cell) {
-    S.m = cell.dataset.m as string;
-    setData(cell.dataset.d as string);
-    if (S.d === 'draw') draw.tool = 'play';
-    store('m', S.m);
-    modeCh.choose('one');
-  } else if (row) {
+  if (cell) showOne(cell.dataset.m as string, cell.dataset.d as string);
+  else if (row) {
     S.m = row.dataset.row as string;
     store('m', S.m);
-    axisCh.choose('data');
+    cmp.axisCh.choose('data');
     modeCh.choose('cmp');
   } else if (col) {
     /* そのデータで一致度の高い 6 種を比較する */
     setData(col.dataset.col as string);
     if (S.d === 'draw') draw.tool = 'play';
-    const scored = $$(`.cl-c1[data-d="${S.d}"]`)
-      .flatMap((b) => {
-        const r = cellRun.get(b);
-        return r ? [[b.dataset.m as string, r.ari ?? 0] as const] : [];
-      })
-      .sort((a, b) => b[1] - a[1]);
+    const scored = list.scores(S.d);
     if (scored.length) {
       S.sel = scored.slice(0, 6).map((x) => x[0]);
       store('sel', S.sel);
     }
-    axisCh.choose('method');
+    cmp.axisCh.choose('method');
     modeCh.choose('cmp');
   } else return;
   apply(true);
@@ -635,7 +119,7 @@ function setData(id: string): void {
 $('#cl-ms').addEventListener('click', (e) => {
   const id = (e.target as Element).closest<HTMLElement>('[data-v]')?.dataset.v;
   if (!id) return;
-  if (mode === 'cmp' && !byData()) {
+  if (mode === 'cmp' && !cmp.byData()) {
     const i = S.sel.indexOf(id);
     if (i >= 0) {
       if (S.sel.length > 1) S.sel.splice(i, 1);
@@ -655,11 +139,7 @@ $('#cl-ds').addEventListener('click', (e) => {
   if (id === 'draw') {
     /* 初めての描画は今のデータを下絵にする */
     if (!draw.x.length) {
-      const d = getData(S.d === 'draw' ? 'blobs' : S.d, Math.min(S.n, 200), S.seed);
-      draw.x = Array.from(d.x, r4);
-      draw.y = Array.from(d.y, r4);
-      draw.t = Array.from(d.t, (q) => Math.max(0, q));
-      keepDraw();
+      sketchFrom(getData(S.d === 'draw' ? 'blobs' : S.d, Math.min(S.n, 200), S.seed));
     }
     draw.tool = 'draw';
   }
@@ -674,175 +154,16 @@ const newData = (): void => {
 $('#cl-new').addEventListener('click', newData);
 $('#cl-new2').addEventListener('click', newData);
 
-/* ---------- 描画 ---------- */
-const r4 = (v: number): number => Math.round(v * 1e4) / 1e4;
-function keepDraw(): void {
-  draw.ver++;
-  store('draw', { x: draw.x, y: draw.y, t: draw.t });
-  for (const k of P.keys()) if (k.includes(':draw:')) P.delete(k);
-}
-const brushCh = new Choice<string>($('#cl-br'), (v) => {
-  draw.brush = Number(v);
+/* ---------- 描画と切断線 ---------- */
+const input = createDrawInput({
+  mainCv,
+  booted: () => booted,
+  isDrawing,
+  apply: (restart) => apply(restart),
+  paint: () => paint(),
 });
-for (const b of $$('button[data-c]', $('#cl-br'))) b.innerHTML = markerSvg(Number(b.dataset.c), 13);
-const toolCh = new Choice<'draw' | 'play'>($('#cl-tool'), (v) => {
-  draw.tool = v;
-  apply(v === 'play');
-});
-{
-  const size = $<HTMLInputElement>('#cl-size'),
-    setSize = () => {
-      draw.size = Number(size.value);
-      size.style.setProperty('--p', String((draw.size - Number(size.min)) / (Number(size.max) - Number(size.min))));
-    };
-  /* ブラシの大きさを円で示す。マウスでは指す位置に出し、タッチでは描く間だけ出す。太さを変える間は図の中央に出す */
-  const ring = $('#cl-ring');
-  let hover: [number, number] | null = null,
-    sizing = 0;
-  const showRing = (px: number, py: number): void => {
-    const d = 2 * draw.size * boxMap(mainCv.clientWidth, mainCv.clientHeight, 14).s;
-    ring.style.width = ring.style.height = `${d}px`;
-    ring.style.transform = `translate(${mainCv.offsetLeft + px - d / 2}px,${mainCv.offsetTop + py - d / 2}px)`;
-    ring.style.setProperty('--ring', draw.brush < 0 ? '' : `var(--cl-${draw.brush})`);
-    ring.classList.toggle('er', draw.brush < 0);
-    ring.hidden = false;
-  };
-  const ringAt = (e: PointerEvent): void => {
-    const b = mainCv.getBoundingClientRect();
-    hover = [e.clientX - b.left, e.clientY - b.top];
-    if (isDrawing()) showRing(...hover);
-    else ring.hidden = true;
-  };
-  const hideRing = (): void => {
-    hover = null;
-    if (!sizing) ring.hidden = true;
-  };
-  size.addEventListener('input', () => {
-    setSize();
-    if (!booted || !isDrawing()) return;
-    if (hover) showRing(...hover);
-    else {
-      showRing(mainCv.clientWidth / 2, mainCv.clientHeight / 2);
-      clearTimeout(sizing);
-      sizing = window.setTimeout(() => {
-        sizing = 0;
-        if (!hover) ring.hidden = true;
-      }, 900);
-    }
-  });
-  setSize();
-  mainCv.addEventListener('pointermove', ringAt);
-  mainCv.addEventListener('pointerdown', ringAt);
-  mainCv.addEventListener('pointerleave', hideRing);
-  $('#cl-clear').addEventListener('click', () => {
-    draw.x = [];
-    draw.y = [];
-    draw.t = [];
-    keepDraw();
-    paint();
-  });
-  const rnd = lcgNr(99);
-  const box = (e: PointerEvent): [number, number] => {
-    const b = mainCv.getBoundingClientRect();
-    return toBox(b.width, b.height, e.clientX - b.left, e.clientY - b.top);
-  };
-  const dab = (x: number, y: number): void => {
-    if (draw.brush < 0) {
-      for (let i = draw.x.length - 1; i >= 0; i--)
-        if (Math.hypot(draw.x[i] - x, draw.y[i] - y) < draw.size) {
-          draw.x.splice(i, 1);
-          draw.y.splice(i, 1);
-          draw.t.splice(i, 1);
-        }
-      return;
-    }
-    for (let q = 0; q < 3 && draw.x.length < MAX_DRAW; q++) {
-      const a = rnd() * 2 * Math.PI,
-        u = draw.size * Math.sqrt(rnd()),
-        px = x + u * Math.cos(a),
-        py = y + u * Math.sin(a);
-      if (px < 0.01 || px > BOX.w - 0.01 || py < 0.01 || py > BOX.h - 0.01) continue;
-      draw.x.push(r4(px));
-      draw.y.push(r4(py));
-      draw.t.push(draw.brush);
-    }
-  };
-  let on = false,
-    lp: [number, number] = [0, 0];
-  mainCv.addEventListener('pointerdown', (e) => {
-    if (!isDrawing()) return;
-    e.preventDefault();
-    on = true;
-    mainCv.setPointerCapture(e.pointerId);
-    lp = box(e);
-    dab(...lp);
-    paint();
-  });
-  mainCv.addEventListener('pointermove', (e) => {
-    if (!on) return;
-    const q = box(e);
-    if (Math.hypot(q[0] - lp[0], q[1] - lp[1]) > 0.012) {
-      dab(...q);
-      lp = q;
-      paint();
-    }
-  });
-  const end = (): void => {
-    if (!on) return;
-    on = false;
-    keepDraw();
-    paint();
-  };
-  mainCv.addEventListener('pointerup', end);
-  mainCv.addEventListener('pointercancel', end);
-}
-
-/* ---------- 階層の切断線のドラッグ ---------- */
-{
-  let dragging = false;
-  const dendro = () => (mode === 'one' && !isDrawing() && run?.side?.type === 'dendro' ? run.side : null);
-  const setK = (e: PointerEvent): void => {
-    const sd = dendro();
-    if (!sd) return;
-    const b = mainCv.getBoundingClientRect(),
-      k = Math.max(2, Math.min(12, dendroCut(sd, sideBox(b.width, b.height), e.clientY - b.top))),
-      p = paramsOf(S.m, curData());
-    if (p.k === k) return;
-    p.k = k;
-    syncing = true;
-    pgM.set('k', k, { silent: true });
-    syncing = false;
-    afterParam();
-  };
-  mainCv.addEventListener('pointermove', (e) => {
-    if (dragging) {
-      setK(e);
-      return;
-    }
-    const sd = dendro();
-    if (!sd || !run) {
-      if (mainCv.style.cursor) mainCv.style.cursor = '';
-      return;
-    }
-    const b = mainCv.getBoundingClientRect(),
-      L = sideBox(b.width, b.height),
-      y = dendroY(sd.hMax, L, cutHeight(sd, run.d.n));
-    mainCv.style.cursor = e.clientX - b.left > L.sw && Math.abs(e.clientY - b.top - y) < 14 ? 'ns-resize' : '';
-  });
-  mainCv.addEventListener('pointerdown', (e) => {
-    if (!dendro()) return;
-    const b = mainCv.getBoundingClientRect();
-    if (e.clientX - b.left <= sideBox(b.width, b.height).sw) return;
-    dragging = true;
-    mainCv.setPointerCapture(e.pointerId);
-    setK(e);
-  });
-  const stop = (): void => {
-    dragging = false;
-  };
-  mainCv.addEventListener('pointerup', stop);
-  mainCv.addEventListener('pointercancel', stop);
-}
+/* 同じ図の操作を受けるので、点を打つ方を先に付ける */
+bindCutDrag({ mainCv, mode: () => mode, run: () => one.run(), isDrawing, setCut: (k) => one.setCut(k) });
 
 /* ---------- 表示の切り替え ---------- */
 const modeCh = new Choice<Mode>($('#cl-mode'), () => {
@@ -850,7 +171,7 @@ const modeCh = new Choice<Mode>($('#cl-mode'), () => {
 });
 let mode: Mode = modeCh.value;
 function syncChips(): void {
-  const multi = mode === 'cmp' && !byData();
+  const multi = mode === 'cmp' && !cmp.byData();
   for (const b of $$('#cl-ms [data-v]')) {
     const v = b.dataset.v as string;
     b.setAttribute('aria-pressed', String(multi ? S.sel.includes(v) : v === S.m));
@@ -862,7 +183,7 @@ function title(): string {
   if (mode === 'list') return '手法 × データ';
   if (isDrawing()) return '描画';
   if (mode === 'cmp')
-    return byData() ? `データを比較　${methodOf(S.m).name}` : `手法を比較　${dataOf(S.d)?.name ?? '描画'}`;
+    return cmp.byData() ? `データを比較　${methodOf(S.m).name}` : `手法を比較　${dataOf(S.d)?.name ?? '描画'}`;
   return methodOf(S.m).name;
 }
 /** 今の状態に合わせて全部を組み直す */
@@ -876,7 +197,7 @@ function apply(restart: boolean): void {
   $('#cl-tools').hidden = !drawn;
   $('#cl-brush').hidden = !drawing;
   if (!drawing) $('#cl-ring').hidden = true;
-  toolCh.set(draw.tool);
+  input.toolCh.set(draw.tool);
   $('#cl-one').hidden = mode !== 'one';
   $('#cl-cmp').hidden = mode !== 'cmp';
   $('#cl-list').hidden = mode !== 'list';
@@ -891,41 +212,42 @@ function apply(restart: boolean): void {
   $('#o-rt').hidden = mode !== 'cmp';
   $('#cl-dpar').hidden = S.d === 'draw' || mode === 'list';
   syncChips();
-  syncParams();
-  syncLegend();
+  one.syncParams();
+  one.syncLegend();
   /* 領域を描く k-means が図にあるときだけトグルを出す */
   $('#cl-reg').hidden =
-    drawing || mode === 'list' || !(mode === 'cmp' && !byData() ? S.sel.includes('kmeans') : S.m === 'kmeans');
+    drawing || mode === 'list' || !(mode === 'cmp' && !cmp.byData() ? S.sel.includes('kmeans') : S.m === 'kmeans');
   dropQueue();
-  cmpTok++;
-  listObs?.disconnect();
+  cmp.cancel();
+  list.disconnect();
   if (restart || mode !== 'one') {
-    setPlay(false);
-    T.ms = 0;
+    play.setPlay(false);
+    play.T.ms = 0;
   }
   if (mode === 'one') {
     if (drawing) {
-      setPlay(false);
-      wantOne++;
+      play.setPlay(false);
+      one.cancel();
       paint();
       return;
     }
-    if (restart) run = null;
-    loadOne(restart);
+    if (restart) one.clear();
+    one.load(restart);
     return;
   }
-  run = null;
+  one.clear();
   setSay('');
-  if (mode === 'cmp') buildCmp();
-  else buildList();
-  autoStart();
+  if (mode === 'cmp') cmp.build();
+  else list.build();
+  play.autoStart();
 }
 
 /* ---------- その他 ---------- */
 /* 閉じている間は絵を描けないので、開いたときに描く */
 $('#cl-how .more-h').addEventListener('click', () => {
+  const run = one.run();
   if (run && mode === 'one') {
-    syncSteps(run);
+    one.syncSteps(run);
     paint();
   }
 });
@@ -939,26 +261,22 @@ storeToggle($('#cl-reg'));
 readColors();
 const recolor = (): void => {
   readColors();
-  if (mode === 'one' && run) syncSteps(run);
-  if (mode === 'list') {
-    for (const b of $$('#cl-g .cl-c1')) cellFi.delete(b);
-    for (const cv of $$<HTMLCanvasElement>('[data-truth]')) {
-      const d = listDatas().find((x) => x.id === cv.dataset.truth);
-      if (d) drawTruth(cv, d);
-    }
-  }
+  const run = one.run();
+  if (mode === 'one' && run) one.syncSteps(run);
+  if (mode === 'list') list.recolor();
   paint();
 };
 onThemeChange(recolor);
 let lastW = root.clientWidth;
 new ResizeObserver(() => {
   if (!booted) return;
-  for (const b of $$('#cl-g .cl-c1')) cellFi.delete(b);
+  list.forgetFrames();
   /* しくみの絵は幅が変わったときに描き直す */
   const w = root.clientWidth;
   if (w !== lastW) {
     lastW = w;
-    if (mode === 'one' && run && !isDrawing()) syncSteps(run);
+    const run = one.run();
+    if (mode === 'one' && run && !isDrawing()) one.syncSteps(run);
   }
   paint();
 }).observe(root);
@@ -966,8 +284,8 @@ new ResizeObserver(() => {
 queueMicrotask(() => {
   booted = true;
   S.regions = $('#cl-reg').getAttribute('aria-pressed') !== 'false';
-  T.sp = Number(speedCh.value);
-  draw.brush = Number(brushCh.value);
+  play.T.sp = Number(play.speedCh.value);
+  draw.brush = Number(input.brushCh.value);
   const v = pgD.values();
   S.n = v.n;
   S.out = v.out;

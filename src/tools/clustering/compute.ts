@@ -1,9 +1,9 @@
-/** クラスタリングのページの計算の窓口: データと既定のパラメータの控え、Worker への依頼（結果の控え・順番・取り消し） */
+/** クラスタリングのページの計算の窓口: 今のデータ、データと既定のパラメータの控え、Worker への依頼（結果の控え・順番・取り消し） */
 
 import { type Data, type Params, type Run, range, rng, shuffle } from './core';
 import { ctxOf, type DataId, drawnData, makeData } from './data';
 import { methodOf } from './methods';
-import { draw, S } from './state';
+import { draw, MIN_POINTS, S } from './state';
 import type { Job, Out } from './worker';
 
 export const dataCache = new Map<string, Data>();
@@ -25,6 +25,10 @@ export function getData(id: string, n: number, seed: number, out = 0, lim = 0): 
   }
   return d;
 }
+/** 今選んでいるデータ */
+export const curData = (): Data => getData(S.d, S.n, S.seed, S.out);
+/** 描いた点が計算できる数あるか */
+export const hasDraw = (): boolean => draw.x.length >= MIN_POINTS;
 export const P = new Map<string, Params>();
 export const paramsOf = (mid: string, d: Data): Params => {
   const k = `${mid}:${d.id}:${d.n}`;
