@@ -54,6 +54,8 @@
 
 /* 予報 */
 .a-out .m-sub{display:block;font:500 15px/1.4 var(--sans);color:var(--ink-2)}
+/* 主役の欄の外の補足の上の余白は、ほかのページの補足と同じ 2px。上の規則に足すと主役の欄の 4px まで上書きする */
+#o-bds{margin-top:2px}
 @media (--pc){.a-out .metrics{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 /* 日食の一覧 */

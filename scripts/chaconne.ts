@@ -119,7 +119,7 @@ const src = `/**
  *
  * SPDX-License-Identifier: CC-BY-SA-3.0
  */
-import { unpack } from '@lib/music/score-pack';
+import { checkLength, unpack } from '@lib/music/score-pack';
 import type { Placed } from './score';
 
 /** 1 拍（4 分音符）を ${DIV} に分けた時刻・長さ。1 音 ${width} 文字: 前の音からの間（3）、長さ（3）、音の高さ − 40（1）、弦 × 24 + フレット（2）${hasVel ? '、ベロシティ（2）' : ''} */
@@ -131,6 +131,7 @@ export const TEMPO: readonly [number, number][] = ${tempoSrc};
 
 /** 音符と運指（${notes.length} 音、${bars} 小節あまり。最初の ${PICKUP} 拍は弱起） */
 export function chaconne(): Placed[] {
+  checkLength(DATA, ${width});
   const out: Placed[] = [];
   let t = 0;
   for (let i = 0; i < DATA.length; i += ${width}) {

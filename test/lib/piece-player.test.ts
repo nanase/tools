@@ -180,6 +180,19 @@ describe('PiecePlayer の曲を選んだとき', () => {
     expect(log).toEqual(['ready', 'changed', 'playNew']);
   });
 
+  it('revision は曲の欄の選び直しとパートの選び直しで changed の前に増え、current() では増えない', () => {
+    const seen: number[] = [];
+    const { pl, select } = make({ changed: () => seen.push(pl.revision) });
+    expect(pl.revision).toBe(0);
+    select.fire(false);
+    box.state = { active: true, parts: [{ id: '0:0' }], smf: {} };
+    pl.current();
+    box.opts?.changed();
+    pl.current();
+    expect(pl.revision).toBe(2);
+    expect(seen).toEqual([1, 2]);
+  });
+
   it('利用者が選んだのでなければ（ファイルを読み込んだときなど）、保存と切り替えだけで弾かない', () => {
     const { select, log } = make();
     select.fire(false);

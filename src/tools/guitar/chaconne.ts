@@ -16,7 +16,7 @@
  *
  * SPDX-License-Identifier: CC-BY-SA-3.0
  */
-import { unpack } from '@lib/music/score-pack';
+import { checkLength, unpack } from '@lib/music/score-pack';
 import type { Placed } from './score';
 
 /** 1 拍（4 分音符）を 480 に分けた時刻・長さ。1 音 11 文字: 前の音からの間（3）、長さ（3）、音の高さ − 40（1）、弦 × 24 + フレット（2）、ベロシティ（2） */
@@ -1515,6 +1515,7 @@ export const TEMPO: readonly [number, number][] = [
 
 /** 音符と運指（3778 音、256 小節あまり。最初の 2 拍は弱起） */
 export function chaconne(): Placed[] {
+  checkLength(DATA, 11);
   const out: Placed[] = [];
   let t = 0;
   for (let i = 0; i < DATA.length; i += 11) {

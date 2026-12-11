@@ -287,6 +287,14 @@ document.fonts?.addEventListener('loadingdone', () => {
   geoW = -1;
   holdGeoEq();
 });
+/* 画面の幅だけが変わったときは式を描き直さないので、欄の大きさを見て測り直す。枠を閉じると幅が 0 になって
+   高さを手放すので、開く動きは前の幅の高さを含まずに測れる。
+   通知の中で高さを書き換えると同じコマで通知が重なるので、次のコマで測る */
+let geoRaf = 0;
+new ResizeObserver(() => {
+  cancelAnimationFrame(geoRaf);
+  geoRaf = requestAnimationFrame(holdGeoEq);
+}).observe($('#geo-eq'));
 function holdGeoEq(): void {
   const eq = $('#geo-eq'),
     r = eq.getBoundingClientRect();

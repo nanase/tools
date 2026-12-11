@@ -415,11 +415,12 @@ const lineOf = (pc: Piece, d: PieceData): Line => {
 };
 /** 選んだ曲を読み込んで、演奏の位置の欄に小節を描く */
 async function showLine(): Promise<void> {
-  const pc = player.current();
+  const pc = player.current(),
+    rev = player.revision;
   transport.setLine(null);
   if (!pc) return;
   const d = await scoreCache.get(pc);
-  if (piece.value !== pc.v) return;
+  if (player.revision !== rev) return;
   if (d) transport.setLine(lineOf(pc, d));
   else sndMsg('曲を読み込めませんでした');
 }
@@ -474,7 +475,7 @@ async function startPiece(): Promise<void> {
   if (pending !== id) return;
   pending = 0;
   /* 曲を読み込む間に計算の Worker が壊れたら、始めない（知らせは onBroken が出している） */
-  if (!loaded || P || piece.value !== loaded.pc.v || audio.broken) return;
+  if (!loaded || P || audio.broken) return;
   const { pc, data } = loaded;
   /* 手で当てていた弓は曲に代わるので、「弾いています」を消す */
   if (M.bowing) txt('#vf-live', '');

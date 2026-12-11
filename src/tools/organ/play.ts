@@ -268,11 +268,12 @@ export function createPlay(c: PlayCtx) {
   }
   /** 選んだ曲を読み込んで、演奏の位置の欄に小節を描く */
   async function showLine(): Promise<void> {
-    const pc = player.current();
+    const pc = player.current(),
+      rev = player.revision;
     transport.setLine(null);
     if (!pc) return;
     const d = await cache.get(pc);
-    if (piece.value !== pc.v) return;
+    if (player.revision !== rev) return;
     if (d) transport.setLine(lineOf(pc, d));
     else sndMsg('曲を読み込めませんでした');
   }
@@ -291,7 +292,8 @@ export function createPlay(c: PlayCtx) {
       sndMsg(NO_SOUND);
       return;
     }
-    const pc = player.current();
+    const pc = player.current(),
+      rev = player.revision;
     if (!pc) {
       sndMsg(NO_PART);
       return;
@@ -299,11 +301,12 @@ export function createPlay(c: PlayCtx) {
     sndMsg('');
     if (audio.fs !== tunedFs()) retune();
     const data = await cache.get(pc);
+    if (player.revision !== rev) return;
     if (!data) {
       sndMsg('曲を読み込めませんでした');
       return;
     }
-    if (PL || piece.value !== pc.v) return;
+    if (PL) return;
     /*
      * 途中から弾くときは、その拍より前の出来事を飛ばし、レジストレーションはその時点のものにする。その拍で伸ばしている音
      * （前に始まり、まだ終わらない音）は、その拍で弾き直す。曲の頭からなら、最初の音の前の無音は飛ばす
