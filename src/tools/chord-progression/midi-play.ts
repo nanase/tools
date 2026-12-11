@@ -105,11 +105,11 @@ export function litAt(groups: readonly (readonly FNote[])[], b: number, extra: r
 const AHEAD = 0.25;
 /** 伸ばす音を途中から鳴らし直すのに要る、残りの時間 [s]（音の立ち上がりより長くする） */
 const HOLD_MIN = 0.5;
-/** 和音の頭から skip 秒より後に鳴り始める音。hold なら、skip の時点で伸びている音の残りも足す */
-const notesFrom = (notes: readonly NoteEv[], skip: number, hold: boolean): NoteEv[] =>
+/** 和音の頭から skip 秒より後に鳴り始める音と、skip の時点で伸びている音の残り */
+const notesFrom = (notes: readonly NoteEv[], skip: number): NoteEv[] =>
   notes.flatMap((x) => {
     if (x.t >= skip - 1e-3) return [x];
-    return hold && HELD.has(x.v) && x.end - skip > HOLD_MIN ? [{ ...x, t: skip }] : [];
+    return HELD.has(x.v) && x.end - skip > HOLD_MIN ? [{ ...x, t: skip }] : [];
   });
 /** 予約したバンドの和音 */
 interface Occ {
@@ -233,7 +233,6 @@ export class MidiPlay {
     const k = this.entries.findIndex((e) => e.start + e.beats > keptEnd + 1e-6);
     this.nextE = k < 0 ? this.entries.length : k;
     this.from = b;
-    this.hold = true;
     this.tick();
   }
   /** 和音 e のバンドの音（原曲のときはメトロノームだけ） */
@@ -323,15 +322,12 @@ export class MidiPlay {
     this.nextE = this.entries.findIndex((e) => e.start + e.beats > b + 1e-6);
     if (this.nextE < 0) this.nextE = this.entries.length;
     this.from = b;
-    this.hold = false;
     this.until = at;
   }
   /** ここまで予約した AudioContext の時刻 */
   private until = 0;
-  /** 弾き始めた拍（最初の和音は、この拍より前の音を鳴らさない） */
+  /** 弾き始めた拍（最初の和音は、この拍より前に鳴り始める音を鳴らさない。伸ばす音は残りを鳴らす） */
   private from = 0;
-  /** 最初の和音の伸ばす音は、弾き始めた拍から残りを鳴らすか（並べ直したとき） */
-  private hold = false;
   /** 先の音を予約する */
   tick(): void {
     const now = this.audio.now();
@@ -365,7 +361,7 @@ export class MidiPlay {
         sig: JSON.stringify(notes),
         at,
         bus,
-        pending: notesFrom(notes, this.atOf(this.from) - at, this.hold),
+        pending: notesFrom(notes, this.atOf(this.from) - at),
       });
       this.nextE++;
     }

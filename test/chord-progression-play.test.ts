@@ -1,7 +1,7 @@
 /**
  * コード進行のページの演奏の操作: 音の準備（ワークレットの読み込み）を待つ間の押し直し・位置の移動・和音の削除・試聴・
  * AudioContext の停止と、スマートフォンで画面を隠したとき。演奏中の小節の移動と「解析に使う」の切り替え、別の曲を開く操作。
- * 和音を消すか並べ替えた後と、止めて「解析に使う」を切り替えた後の位置。パートを切り替えた後の伸ばす音。
+ * 和音を消すか並べ替えた後と、止めて「解析に使う」を切り替えた後の位置。パートを切り替えた後と、和音の途中から弾くときの伸ばす音。
  * play.ts・edit.ts・state.ts などをそのまま読み込み、描画と画面の部品を偽物にする（トロッコの位置だけは view.ts を読む）
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -871,5 +871,42 @@ describe('MIDI ファイルの演奏中にパートを切り替えた後の伸�
     p.S.met = true;
     p.mplay.rebar();
     expect(p.held(LEAD + BAR)).toBe(3);
+  });
+});
+
+describe('MIDI ファイルを和音の途中の拍から弾くときの伸ばす音', () => {
+  /** 3 小節の C と 1 小節の F を、バンドで開く */
+  async function openLong() {
+    const smf = parseSmf(chordSmf([C, C, C, F]));
+    const p = await openPage(midiSong('long', smf, partsOf(smf)));
+    if (p.S.M) p.S.M.band = true;
+    return p;
+  }
+  /** 鳴らしたコーラスの音の、鳴り始めと終わりの秒 */
+  const chorus = (p: Awaited<ReturnType<typeof openLong>>) =>
+    p.note.mock.calls.filter(([x]) => x.v === 'cho').map(([, w, end]) => [w, end]);
+
+  it('止めて小節を移してから弾くと、コーラスは和音の終わりまで鳴る', async () => {
+    const p = await openLong();
+    p.next();
+    void p.play();
+    await loaded();
+    const got = chorus(p);
+    expect(got).toHaveLength(3);
+    /* 2 小節目の頭から、和音の終わりまでの 2 小節 */
+    for (const [w, end] of got) {
+      expect(w).toBeCloseTo(LEAD);
+      expect(end).toBeCloseTo(LEAD + 2 * BAR + 0.05);
+    }
+  });
+
+  it('演奏中に小節を移しても、コーラスは和音の終わりまで鳴る', async () => {
+    const p = await openLong();
+    void p.play();
+    await loaded();
+    await runTo(LEAD + BAR / 4);
+    p.note.mockClear();
+    p.next();
+    expect(chorus(p)).toHaveLength(3);
   });
 });
