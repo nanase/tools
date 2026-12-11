@@ -3,7 +3,8 @@
  * geometry（区画の重心と像の位置・読み値）・optics（瞳・波面・点像）・camera（画素への積分・シーイング・表示の色）・
  * source（二重星・星団・光源の標本化と畳み込み）・measure（光条の位置・HFD）。
  * 点像は FFT の大きさ 64・像 32×32・波長 3 帯に絞る。
- * 対象外: engine・pool・worker（計算の実行と並列化）・plot（描画）・params
+ * 対象外: engine・pool・worker（計算の実行と並列化）・plot（描画）・params、
+ * client・state・render・image-input・panels・camera-view・results・focus・zoom（DOM・描画・ページの状態）
  */
 
 import { cmf } from '../../../src/lib/gfx/color';

@@ -1,6 +1,7 @@
 /**
  * コード進行のページの演奏の操作: 音の準備（ワークレットの読み込み）を待つ間の押し直し・位置の移動・和音の削除・試聴・
  * AudioContext の停止と、スマートフォンで画面を隠したとき。演奏中の小節の移動と「解析に使う」の切り替え、別の曲を開く操作。
+ * 和音を消すか並べ替えた後と、止めて「解析に使う」を切り替えた後の位置。パートを切り替えた後と、和音の途中から弾くときの伸ばす音。
  * play.ts・edit.ts・state.ts などをそのまま読み込み、描画と画面の部品を偽物にする（トロッコの位置だけは view.ts を読む）
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -25,12 +26,14 @@ vi.mock('../src/lib/ui/choice', async () => ({
   Choice: (await import('./helpers/fake-page')).fakeChoice(new Map()),
 }));
 vi.mock('../src/lib/ui/param', () => ({ ParamGroup: class {} }));
+/** 位置の表示を書き直した和音の番号 */
+const shown = vi.hoisted(() => [] as number[]);
 vi.mock('../src/tools/chord-progression/view', async () => {
   const { fakeElement } = await import('./helpers/fake-element');
   return {
     draw: () => {},
     hitParts: () => {},
-    posText: () => {},
+    posText: (k: number) => shown.push(k),
     showEd: () => {},
     renderParts: () => {},
     reveal: () => {},
@@ -57,6 +60,7 @@ beforeEach(() => {
   acs = [];
   raf.mockClear();
   notice.text = '';
+  shown.length = 0;
   stubAudio();
   vi.stubGlobal(
     'AudioContext',
@@ -461,17 +465,27 @@ async function runTo(t: number): Promise<void> {
   }
 }
 
-describe('演奏中に和音を消した後の小節の移動', () => {
-  /** k 番目の和音を鳴らしているところ */
-  async function sounding(k: number) {
-    const p = await openPage();
-    p.S.sel = k;
-    void p.play();
-    await loaded();
-    await runTo(0.1);
-    return p;
-  }
+/** k 番目の和音を鳴らしているところ */
+async function sounding(k: number) {
+  const p = await openPage();
+  p.S.sel = k;
+  void p.play();
+  await loaded();
+  await runTo(0.1);
+  return p;
+}
 
+/** MIDI ファイルのページで、パートの表の「解析に使う」を押す手段を作る */
+async function useSwitch() {
+  await import('../src/tools/chord-progression/midi');
+  const { plistEl } = await import('../src/tools/chord-progression/view');
+  return (id: string, checked: boolean) =>
+    (plistEl as unknown as Fake).fire('change', {
+      target: { checked, dataset: { a: 'use' }, closest: () => ({ dataset: { p: id } }) },
+    });
+}
+
+describe('演奏中に和音を消した後の小節の移動', () => {
   it('鳴っている末尾の和音を消すと、くり返しで戻る先の頭を基準に移る', async () => {
     const p = await sounding(7);
     const want = p.S.entries.find((e) => e.bar === 2)?.c.id;
@@ -651,12 +665,7 @@ describe('MIDI ファイルの演奏中の「解析に使う」の切り替え',
     const m = twoParts();
     const [a, b] = m.parts.map((x) => x.id);
     const p = await openPage(m, [a]);
-    await import('../src/tools/chord-progression/midi');
-    const { plistEl } = await import('../src/tools/chord-progression/view');
-    const use = (id: string, checked: boolean) =>
-      (plistEl as unknown as Fake).fire('change', {
-        target: { checked, dataset: { a: 'use' }, closest: () => ({ dataset: { p: id } }) },
-      });
+    const use = await useSwitch();
     if (p.S.M) p.S.M.band = true;
     void p.play();
     await loaded();
@@ -691,5 +700,213 @@ describe('試聴を待つ間に別の曲を開く', () => {
     await loaded();
     expect(p.S.song.chords).toHaveLength(0);
     expect(p.previews()).toBe(0);
+  });
+});
+
+describe('演奏中に和音を消すか並べ替えた後の位置', () => {
+  /** from 番目の和音を to 番目へ移す（緊張のレールの駅のドラッグと同じ変え方） */
+  function move(p: Awaited<ReturnType<typeof sounding>>, from: number, to: number): void {
+    const [c] = p.S.song.chords.splice(from, 1);
+    p.S.song.chords.splice(to, 0, c);
+    p.changed();
+  }
+
+  it.each([
+    ['前の和音を消す', (p: Awaited<ReturnType<typeof sounding>>) => p.remove(0), 2],
+    ['鳴っている和音を後ろへ移す', (p: Awaited<ReturnType<typeof sounding>>) => move(p, 3, 5), 5],
+    ['後ろの和音を前へ移す', (p: Awaited<ReturnType<typeof sounding>>) => move(p, 6, 0), 4],
+  ])('%sと、位置と地図の強調は鳴っている和音を指し、止めてもそのまま', async (_, edit, want) => {
+    const p = await sounding(3),
+      id = p.S.song.chords[3].id;
+    edit(p);
+    expect(p.curK()).toBe(want);
+    expect(shown.at(-1)).toBe(want);
+    await p.play();
+    expect(p.S.cue).toBe(want);
+    expect(p.S.song.chords[p.S.cue].id).toBe(id);
+    expect(shown.at(-1)).toBe(want);
+  });
+
+  it('鳴っている末尾の和音を消して止めると、くり返しで戻る先の頭を指す', async () => {
+    const p = await sounding(7);
+    p.remove(7);
+    expect(p.curK()).toBe(0);
+    await p.play();
+    expect(p.S.cue).toBe(0);
+    expect(shown.at(-1)).toBe(0);
+  });
+
+  it('和音をすべて消すと、指す和音はない', async () => {
+    const p = await sounding(3);
+    p.S.song.chords = [];
+    p.changed();
+    expect(p.curK()).toBe(-1);
+  });
+});
+
+describe('MIDI ファイルを止めて「解析に使う」を切り替えた後の位置', () => {
+  /** C・C・C・F のパートと、C・F・G・G のパート。前者の和音は 2 つ、後者は 3 つ */
+  async function openTwo() {
+    const smf = parseSmf(smfBytes(1, 480, [chordTrack([C, C, C, F]), chordTrack([C, F, G, G], 1)]));
+    const m = midiSong('two', smf, partsOf(smf));
+    const [a, b] = m.parts.map((x) => x.id);
+    const p = await openPage(m, [a]);
+    const use = await useSwitch();
+    return {
+      ...p,
+      switchParts: () => {
+        use(b, true);
+        use(a, false);
+      },
+    };
+  }
+
+  it('駅で選んだ和音の頭の拍を保つ', async () => {
+    const p = await openTwo();
+    p.cueTo(1);
+    p.switchParts();
+    expect(p.hereBeat()).toBe(12);
+    void p.play();
+    await loaded();
+    expect(p.mplay.beat()).toBe(12);
+  });
+
+  it('一時停止した拍を保つ', async () => {
+    const p = await openTwo();
+    p.cueTo(1);
+    await Promise.all([p.play(), loaded()]);
+    await runTo(LEAD + 0.25);
+    await p.play();
+    p.switchParts();
+    expect(p.hereBeat()).toBe(12);
+  });
+
+  it('位置の表示を、推し直した和音で書き直す', async () => {
+    const p = await openTwo();
+    p.cueTo(1);
+    shown.length = 0;
+    p.switchParts();
+    expect(shown.at(-1)).toBe(p.S.cue);
+    expect(p.S.cue).toBe(p.entryAt(12));
+  });
+});
+
+describe('MIDI ファイルの演奏中にパートを切り替えた後の伸ばす音', () => {
+  /** 小節ごとに chords を鳴らすパートと、メロディのパートを開いて、1 小節目の 1 拍目の後まで弾く */
+  async function playing(chords: number[][], band = true) {
+    const smf = parseSmf(smfBytes(1, 480, [chordTrack(chords), chordTrack(chords, 1)]));
+    const m = midiSong('two', smf, partsOf(smf));
+    const [a, b] = m.parts.map((x) => x.id);
+    const p = await openPage(m, [a]);
+    const use = await useSwitch();
+    const { plistEl, srcEl } = await import('../src/tools/chord-progression/view');
+    if (p.S.M) p.S.M.band = band;
+    /** 消した bus */
+    const dead = new Set<unknown>();
+    for (const f of ['drop', 'release'] as const) vi.spyOn(p.audio, f).mockImplementation((g) => void dead.add(g));
+    void p.play();
+    await loaded();
+    await runTo(LEAD + BAR / 4);
+    return {
+      ...p,
+      use: () => use(b, true),
+      mute: () =>
+        (plistEl as unknown as Fake).fire('click', {
+          target: { closest: () => ({ closest: () => ({ dataset: { p: b } }) }) },
+        }),
+      source: (v: 'orig' | 'band') =>
+        (srcEl as unknown as Fake).fire('click', { target: { closest: () => ({ dataset: { v } }) } }),
+      /** 今鳴っていて、秒 until まで伸びるコーラスの音の数 */
+      held: (until: number) =>
+        p.note.mock.calls.filter(
+          ([x, w, end, g]) => x.v === 'cho' && !dead.has(g) && w <= LEAD + BAR / 4 + 1e-6 && end >= until - 1e-6,
+        ).length,
+    };
+  }
+
+  it.each([
+    ['ミュート', 'mute'],
+    ['解析に使うパート', 'use'],
+  ] as const)('%sを切り替えても、コーラスは和音の終わりまで伸びる', async (_, how) => {
+    const p = await playing([C, F, G, G]);
+    expect(p.held(LEAD + BAR)).toBe(3);
+    p[how]();
+    expect(p.held(LEAD + BAR)).toBe(3);
+  });
+
+  it('次の小節にまたがる和音は、推し直すと小節の頭までコーラスが伸びる', async () => {
+    const p = await playing([C, C, C, C]);
+    p.use();
+    expect(p.held(LEAD + BAR)).toBe(3);
+    /* 小節の頭で分けた先の和音まで重ねて伸ばさない */
+    expect(p.held(LEAD + 2 * BAR)).toBe(0);
+  });
+
+  it('原曲からバンドへ切り替えると、鳴っている和音のコーラスを伸ばす', async () => {
+    const p = await playing([C, F, G, G], false);
+    expect(p.held(LEAD + BAR)).toBe(0);
+    p.source('band');
+    expect(p.held(LEAD + BAR)).toBe(3);
+  });
+
+  it('推し直して次の和音が転調になると、鳴っている和音の終わりでドラムが弱いフィルを叩く', async () => {
+    const p = await playing([C, F, G, G]);
+    p.S.song.chords[1].mod = { t: 5, m: 'maj' };
+    p.mplay.resync();
+    await runTo(LEAD + BAR);
+    const fill = p.note.mock.calls.filter(
+      ([x, w]) => x.v === 'snare' && x.vel === 0.7 && w > LEAD + BAR / 2 && w < LEAD + BAR,
+    );
+    expect(fill).toHaveLength(1);
+  });
+
+  it('バンドから原曲へ切り替えると、コーラスは止まる', async () => {
+    const p = await playing([C, F, G, G]);
+    p.source('orig');
+    expect(p.held(LEAD + BAR)).toBe(0);
+  });
+
+  it('メトロノームを切り替えても、コーラスは和音の終わりまで伸びる', async () => {
+    const p = await playing([C, F, G, G]);
+    p.S.met = true;
+    p.mplay.rebar();
+    expect(p.held(LEAD + BAR)).toBe(3);
+  });
+});
+
+describe('MIDI ファイルを和音の途中の拍から弾くときの伸ばす音', () => {
+  /** 3 小節の C と 1 小節の F を、バンドで開く */
+  async function openLong() {
+    const smf = parseSmf(chordSmf([C, C, C, F]));
+    const p = await openPage(midiSong('long', smf, partsOf(smf)));
+    if (p.S.M) p.S.M.band = true;
+    return p;
+  }
+  /** 鳴らしたコーラスの音の、鳴り始めと終わりの秒 */
+  const chorus = (p: Awaited<ReturnType<typeof openLong>>) =>
+    p.note.mock.calls.filter(([x]) => x.v === 'cho').map(([, w, end]) => [w, end]);
+
+  it('止めて小節を移してから弾くと、コーラスは和音の終わりまで鳴る', async () => {
+    const p = await openLong();
+    p.next();
+    void p.play();
+    await loaded();
+    const got = chorus(p);
+    expect(got).toHaveLength(3);
+    /* 2 小節目の頭から、和音の終わりまでの 2 小節 */
+    for (const [w, end] of got) {
+      expect(w).toBeCloseTo(LEAD);
+      expect(end).toBeCloseTo(LEAD + 2 * BAR + 0.05);
+    }
+  });
+
+  it('演奏中に小節を移しても、コーラスは和音の終わりまで鳴る', async () => {
+    const p = await openLong();
+    void p.play();
+    await loaded();
+    await runTo(LEAD + BAR / 4);
+    p.note.mockClear();
+    p.next();
+    expect(chorus(p)).toHaveLength(3);
   });
 });

@@ -91,7 +91,7 @@ export async function play(): Promise<void> {
   /* 和音がなくて弾かないときは、鳴らせなかったことにしない */
   if (S.M || S.song.chords.length) sndMsg(noticeOf(ok));
   if (!ok) return;
-  /* 小節を移した先の拍は、弾き始めたら使い終わる（OS が音を止めると、一時停止は位置を書き戻せない） */
+  /* 止まっている間に覚えた拍（cueBeat）は、弾き始めたら使い終わる（OS が音を止めると、一時停止は位置を書き戻せない） */
   setCue(S.cue);
   syncPlay();
   requestAnimationFrame(frame);
@@ -126,13 +126,7 @@ export function cueTo(k: number): void {
  * 止まっていれば次に弾き始める和音
  */
 function here(): number {
-  let k = player.cued ?? S.cue;
-  if (player.playing) {
-    /* 鳴っている和音は、編集で番号がずれるので id で探す。消えていれば、同じ番号に来た次の和音 */
-    const o = player.current(),
-      ix = S.entries.findIndex((e) => e.c.id === o?.id);
-    k = ix >= 0 ? ix : (o?.k ?? 0);
-  }
+  const k = player.playing ? Math.max(0, curK()) : (player.cued ?? S.cue);
   /* 末尾から消えていれば、くり返しで戻る先の頭 */
   return k < S.entries.length ? k : 0;
 }
@@ -199,11 +193,13 @@ function frame(): void {
     return;
   }
   const occ = player.current(),
-    now = audio.now() ?? 0;
-  if (occ) {
+    now = audio.now() ?? 0,
+    k = curK(),
+    e = S.entries[k];
+  if (occ && e) {
     S.age = now - occ.at;
-    S.cartBeat = occ.e.start + Math.min(1, S.age / occ.dur) * occ.e.beats;
-    posText(occ.k);
+    S.cartBeat = e.start + Math.min(1, S.age / occ.dur) * e.beats;
+    posText(k);
   }
   draw();
   requestAnimationFrame(frame);

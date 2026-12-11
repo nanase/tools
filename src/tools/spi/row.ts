@@ -1,7 +1,7 @@
 /** SPI のページの配線図（横に並べる形）: 上に線、下にマスタと 3 台の箱 */
 
 import { mix } from '@lib/gfx/color';
-import { DEVS, LEDS, type Sim, sampleRising, stateAt } from './bus';
+import { DEVS, LEDS, modeFits, type Sim, stateAt } from './bus';
 import { COL, font, type G, lineCol } from './paint';
 import { flowPip, isSent, regDraw, regGeo } from './reg';
 import {
@@ -156,7 +156,7 @@ export function busCS(g: G, s: Sim, pt: number, w: number, h: number): void {
         icon: d.k,
         name: d.name,
         tag: modeTag(d.mode, Gm.narrow),
-        tagBad: sampleRising(d.mode) !== sampleRising(s.c.mode),
+        tagBad: !modeFits(d.mode, s.c.mode),
         ty: MR.cs + 26,
       }),
     );
