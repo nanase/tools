@@ -8,6 +8,7 @@
  */
 
 import { autoPause } from '../music/auto-pause';
+import { widthQuery } from '../ui/breakpoints';
 import { Choice } from '../ui/choice';
 import { $, $$ } from '../ui/dom';
 import { RM } from '../ui/motion';
@@ -260,7 +261,7 @@ export class DsPage<C extends DsCell, S, H, B extends string> {
         store('cur', this.cur);
         h.pickOp(this.lastKey);
         h.runOp();
-        if (matchMedia('(max-width:999.98px)').matches) figTop();
+        if (widthQuery('--not-pc').matches) figTop();
         this.clock.set(true);
       } else if (row) {
         this.cur = row.dataset.a as string;
@@ -574,7 +575,7 @@ export class DsPage<C extends DsCell, S, H, B extends string> {
     store('sel', this.sel);
     this.lastKey = '';
     this.startOver();
-    if (m === 'list' && matchMedia('(max-width:999.98px)').matches)
+    if (m === 'list' && widthQuery('--not-pc').matches)
       $('.a-mat').scrollIntoView({ block: 'start', behavior: RM.matches ? 'auto' : 'smooth' });
   }
 }
