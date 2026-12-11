@@ -174,7 +174,7 @@ function show(): void {
       txt('#m-snr', '—');
       txt('#m-kept', '—');
       setMiniX(dn ? '改善' : 'kbps', '—');
-      for (const k of ['b', 'a']) $(`#sc-s${k} .ax`).replaceChildren();
+      axes(0);
       drawWave();
     }
     return;
@@ -306,7 +306,7 @@ function syncKeys(): void {
   });
 }
 
-/* スカログラムの目盛り（上が高い周波数） */
+/* スカログラムの目盛り（上が高い周波数）。dur が 0 なら音が無いので、時間の目盛りを描かない */
 const yOf = (f: number) => H - ((Math.log2(f / SC_F[0]) * 8 + 0.5) / R) * H;
 function axes(dur: number): void {
   const st = dur > 6 ? 2 : dur > 3 ? 1 : 0.5;
@@ -316,7 +316,7 @@ function axes(dur: number): void {
     for (const f of [100, 300, 1000, 3000, 10000])
       g.append(el('text', { x: -6, y: yOf(f) + 4, 'text-anchor': 'end' }, kLab(f)));
     g.append(el('text', { x: -6, y: -4, 'text-anchor': 'end' }, 'Hz'));
-    for (let t = 0; t <= dur + 1e-9; t += st) {
+    for (let t = 0; dur && t <= dur + 1e-9; t += st) {
       const last = t + st > dur + 1e-9;
       g.append(
         el(

@@ -51,7 +51,8 @@ vi.mock('../src/lib/ui/param', () => ({ ParamGroup: class {} }));
 vi.mock('../src/lib/ui/theme', () => ({ cssVars: () => () => '' }));
 vi.mock('../src/lib/ui/keep-height', () => ({ reserveHeight: () => {} }));
 vi.mock('../src/tools/wavelet-denoise/fig', () => ({
-  el: () => null,
+  /* 目盛りは、書く文字（枠はタグの名前）で見分ける */
+  el: (tag: string, _: unknown, text?: string) => text ?? tag,
   fx: () => '',
   paintGrid: () => {},
   wave: () => {},
@@ -94,8 +95,11 @@ async function open() {
       busy = true;
     },
   } as never;
-  const cleared = vi.fn();
-  $('#sc-sb .ax').replaceChildren = cleared as never;
+  const ticks: string[] = [];
+  $('#sc-sb .ax').replaceChildren = (() => {
+    ticks.length = 0;
+  }) as never;
+  $('#sc-sb .ax').append = ((t: string) => ticks.push(t)) as never;
   /* スカログラムの再生位置の線 */
   let head = '';
   $('#sc-phb').getAttribute = (() => head) as never;
@@ -125,7 +129,7 @@ async function open() {
     pickSrc: (v: string) => page.picks.get('#ab-src')?.(v),
     pickClip: () => page.clip({ isTrusted: true }),
     busy: () => busy,
-    axisCleared: cleared,
+    ticks: () => [...ticks],
     /** 長さ dur の音がある状態で 1 フレーム進め、再生位置の線を返す */
     frame: (dur: number) => {
       page.dur = dur;
@@ -196,16 +200,17 @@ describe('雑音除去と圧縮の入力の切り替え', () => {
     p.reply();
     expect(p.busy()).toBe(false);
   });
-  it('音の無い入力へ切り替えると、上の帯の数値とスカログラムの目盛りを消す', async () => {
+  it('音の無い入力へ切り替えると、上の帯の数値と時間の目盛りを消し、周波数の軸と枠は残す', async () => {
     const p = await open();
+    const hz = ['100', '300', '1k', '3k', '10k', 'Hz'];
     p.wait();
     p.reply();
-    p.axisCleared.mockClear();
+    expect(p.ticks()).toEqual([...hz, '0', '1', '2', '3', '4 s', 'rect']);
     page.text.clear();
     p.pickSrc('file');
     p.wait();
     expect(['#m-snr', '#m-kept', '#m-x'].map((s) => page.text.get(s))).toEqual(['—', '—', '—']);
-    expect(p.axisCleared).toHaveBeenCalledWith();
+    expect(p.ticks()).toEqual([...hz, 'rect']);
   });
   it('音が無くなると、再生の頭にあるスカログラムの再生位置の線も消す', async () => {
     const p = await open();
