@@ -14,6 +14,7 @@ import { noteHz as mtof } from '@lib/music/note';
 import { NoteStack } from '@lib/music/note-stack';
 import { PiecePlayer } from '@lib/music/piece-player';
 import { movePlayStore, outVol, type PlayKey, TEMPO } from '@lib/music/play-params';
+import { scoreRetry } from '@lib/music/score-load';
 import { type Line, Transport, tableLine } from '@lib/music/transport';
 import { ampDb } from '@lib/num/db';
 import { fmt, minus, plain, ro } from '@lib/num/format';
@@ -460,9 +461,12 @@ const player = new PiecePlayer({
   ready: () => audio.ready(),
   playNew: () => transport.playNew(),
 });
+const retry = scoreRetry<PieceData>(
+  () => new Worker(new URL('./score-worker.ts', import.meta.url), { type: 'module' }),
+);
 /** 曲の音符のデータ（ファイルの曲は読み込み済み） */
 const dataOf = (pc: Piece): Promise<PieceData> =>
-  pc.v === 'file' && player.file ? Promise.resolve(player.file.data) : loadScore(pc.file);
+  pc.v === 'file' && player.file ? Promise.resolve(player.file.data) : retry(() => loadScore(pc.file), pc.file);
 /** 途中から弾くとき、小節の頭の音とみなす前のずれ [s]（出だしのばらつきは ±12 ms） */
 const HEAD_TOL = 0.02;
 /** 曲の頭の拍（弱起の音は負の拍から始まる）。演奏の位置の欄の拍は、ここを 0 とする */

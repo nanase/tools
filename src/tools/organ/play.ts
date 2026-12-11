@@ -10,6 +10,7 @@ import { noteName } from '@lib/music/note';
 import { PieceCache } from '@lib/music/piece';
 import { PiecePlayer } from '@lib/music/piece-player';
 import { PlayClock } from '@lib/music/play-clock';
+import { scoreRetry } from '@lib/music/score-load';
 import { type Line, Transport, tableLine } from '@lib/music/transport';
 import { $, setText as txt } from '@lib/ui/dom';
 import type { OrganAudio } from './audio';
@@ -220,7 +221,10 @@ export function createPlay(c: PlayCtx) {
     down: Set<Note>;
   }
   let PL: Play | null = null;
-  const cache = new PieceCache<Piece, PieceData>((pc) => pc.load());
+  const retry = scoreRetry<PieceData>(
+    () => new Worker(new URL('./score-worker.ts', import.meta.url), { type: 'module' }),
+  );
+  const cache = new PieceCache<Piece, PieceData>((pc) => retry(pc.load, pc.v));
   const spbOf = (pc: Piece) => 60 / (pc.bpm * (V.tempo / 100));
   /** 曲の出来事（音の始まりと終わり、レジストレーションの切り替え）。同じ拍では 終わり → 切り替え → 始まり の順 */
   function eventsOf(pc: Piece, notes: ScoreNote[], reg: readonly (readonly [number, number])[] = []): Ev[] {

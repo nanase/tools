@@ -14,6 +14,7 @@ import { NoteStack } from '@lib/music/note-stack';
 import { PieceCache } from '@lib/music/piece';
 import { PiecePlayer } from '@lib/music/piece-player';
 import { movePlayStore, outVol, type PlayKey, TEMPO } from '@lib/music/play-params';
+import { scoreRetry } from '@lib/music/score-load';
 import { type Line, Transport, tableLine } from '@lib/music/transport';
 import { nowS, perfNow } from '@lib/num/clock';
 import { fmt, ro } from '@lib/num/format';
@@ -396,9 +397,12 @@ const player = new PiecePlayer({
   ready: () => audio.ready(),
   playNew: () => transport.playNew(),
 });
+const retry = scoreRetry<PieceData>(
+  () => new Worker(new URL('./score-worker.ts', import.meta.url), { type: 'module' }),
+);
 /** 読み込んだ曲（演奏の位置の欄と、弾き始めに使う）。ファイルの曲は作ってあるデータを使う */
 const scoreCache = new PieceCache<Piece, PieceData>((pc) =>
-  pc.v === 'file' && player.file ? Promise.resolve(player.file.data) : loadScore(pc.file),
+  pc.v === 'file' && player.file ? Promise.resolve(player.file.data) : retry(() => loadScore(pc.file), pc.file),
 );
 /**
  * 曲の小節と時間。時間は表情を付けない演奏（楽譜どおり、テンポ 100 %）で求め、最初の音を 0 秒とする

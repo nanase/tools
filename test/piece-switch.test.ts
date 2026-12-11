@@ -2,7 +2,8 @@
  * ピアノ・オルガン・ヴァイオリン・ギター・トランペットのページで、曲の読み込みの間に手持ちの MIDI ファイルの曲を別のファイルの曲へ替えたとき。
  * ファイルの曲はどれも曲の欄の値が同じなので、曲の欄の値では見分けられない。ページの演奏と曲の選択（lib/music/piece-player.ts）・
  * 演奏の操作（lib/music/transport.ts）はそのまま読み込み、ファイルの曲の読み込みを試験が終わらせるまで待たせる。
- * 画面の部品・MIDI ファイルを開く画面・図・AudioContext・Worker は偽物にする
+ * 画面の部品・MIDI ファイルを開く画面・図・AudioContext・Worker は偽物にする。
+ * 同梱の曲のデータの import() が失敗したときの読み直し（lib/music/score-load.ts）も、同じ土台と FM 音源のページで確かめる
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { partsOf } from '../src/lib/music/midi-file';
@@ -359,6 +360,21 @@ const openTrumpet: Open = async () => {
   return { ...p, played: () => notes.map(nameOf) };
 };
 
+const openFmSynth: Open = async () => {
+  const p = stubPage(),
+    { pieceOf } = await import('../src/tools/fm-synth/score'),
+    { FmAudio } = await import('../src/tools/fm-synth/audio'),
+    { initPlay } = await import('../src/tools/fm-synth/play');
+  p.el('#piece').value = pieceOf('').v;
+  const { showLine } = initPlay({
+    KB: { o: 4, n: 60 },
+    S: { vel: 100, tr: 0 },
+    audio: new FmAudio(),
+  } as unknown as Parameters<typeof initPlay>[0]);
+  await showLine();
+  return { ...p, played: () => [] };
+};
+
 beforeEach(() => {
   vi.useFakeTimers();
   vi.resetModules();
@@ -489,5 +505,145 @@ describe.each([
     expect(p.bars()).toBe('2');
     await p.click();
     expect(p.played()).toContain('a');
+  });
+});
+
+/** ページが覚えている曲のデータを持たない曲を選び、その曲のファイルの import() を失敗させる */
+interface Broken {
+  /** 失敗させる曲のファイル（src/tools/ から） */
+  file: string;
+  /** 曲の欄で選ぶ値 */
+  v: string;
+  /** Worker へ頼む曲の名前 */
+  id: string;
+  /** Worker が返すデータ（別の曲のもの。選んだ曲の拍子で数えた小節の数で、このデータを使ったと分かる） */
+  data: () => Promise<unknown>;
+  bars: string;
+  /** 知らせを出す欄 */
+  msg?: string;
+}
+const beatData =
+  (path: string, v: string): Broken['data'] =>
+  async () =>
+    ((await import(path)) as { pieceOf: (v: string) => { load: () => Promise<unknown> } }).pieceOf(v).load();
+const partData =
+  (page: string, file: string): Broken['data'] =>
+  async () =>
+    ((await import(`../src/tools/${page}/scores/load.ts`)) as { loadScore: (f: string) => Promise<unknown> }).loadScore(
+      file,
+    );
+
+describe.each<[string, Open, Broken]>([
+  [
+    'ピアノ',
+    openPiano,
+    {
+      file: 'piano/scores/gymnopedie1',
+      v: 'gymno1',
+      id: 'gymno1',
+      data: beatData('../src/tools/piano/score', 'gymno2'),
+      bars: '65',
+    },
+  ],
+  [
+    'オルガン',
+    openOrgan,
+    {
+      file: 'organ/scores/bwv645',
+      v: 'bwv645',
+      id: 'bwv645',
+      data: beatData('../src/tools/organ/score', 'bwv582'),
+      bars: '220',
+    },
+  ],
+  [
+    'ヴァイオリン',
+    openViolin,
+    {
+      file: 'violin/scores/bwv1004-2',
+      v: 'corrente',
+      id: 'bwv1004-2',
+      data: partData('violin', 'bwv1004-1'),
+      bars: '67',
+    },
+  ],
+  [
+    'ギター',
+    openGuitar,
+    {
+      file: 'guitar/chaconne',
+      v: 'bwv1004',
+      id: 'bwv1004',
+      data: async () => ({ notes: [{ t: 0, d: 9, s: 0, f: 0 }], tempo: [] }),
+      bars: '3',
+    },
+  ],
+  [
+    'トランペット',
+    openTrumpet,
+    {
+      file: 'trumpet/scores/bwv-anh114',
+      v: 'minuet',
+      id: 'bwv-anh114',
+      data: partData('trumpet', 'ave-maria'),
+      bars: '36',
+    },
+  ],
+  [
+    'FM 音源',
+    openFmSynth,
+    {
+      file: 'fm-synth/scores/entertainer',
+      v: 'entertainer',
+      id: 'entertainer',
+      data: beatData('../src/tools/fm-synth/score', 'maple'),
+      bars: '144',
+      msg: '#pl-msg',
+    },
+  ],
+])('%sの曲のデータの import() が失敗したとき', (_, openPage, broken) => {
+  /** ページを開いて、読み直しの Worker が返す返事を reply にする。asked は Worker へ頼んだ曲の名前 */
+  async function start(reply: (data: unknown) => object) {
+    const p = await openPage(),
+      data = await broken.data(),
+      asked: string[] = [];
+    vi.doMock(`../src/tools/${broken.file}`, () => {
+      throw new Error(broken.file);
+    });
+    vi.spyOn(FakeWorker.prototype, 'postMessage').mockImplementation(function (this: FakeWorker, m?: unknown) {
+      if (typeof m !== 'string') return;
+      asked.push(m);
+      this.onmessage?.({ data: reply(data) });
+    });
+    return {
+      asked,
+      msg: () => String(p.el(broken.msg ?? '#snd-msg').textContent),
+      bars: () => p.el('#tp-bars').textContent,
+      select: async () => {
+        p.el(broken.msg ?? '#snd-msg').textContent = '';
+        p.el('#piece').value = broken.v;
+        p.el('#piece').fire('change', { isTrusted: false });
+        await vi.dynamicImportSettled();
+        await wait();
+      },
+    };
+  }
+
+  it('Worker で読み直して、知らせずに小節を出す', async () => {
+    const p = await start((data) => ({ data }));
+    await p.select();
+    expect(p.asked).toContain(broken.id);
+    expect(String(p.bars())).toBe(broken.bars);
+    expect(p.msg()).not.toMatch(FAILED);
+  });
+
+  it('Worker でも読めなければ知らせ、選び直すと読み直す', async () => {
+    let ok = false;
+    const p = await start((data) => (ok ? { data } : {}));
+    await p.select();
+    expect(p.msg()).toMatch(FAILED);
+    ok = true;
+    await p.select();
+    expect(String(p.bars())).toBe(broken.bars);
   });
 });
