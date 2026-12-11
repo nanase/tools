@@ -145,6 +145,52 @@ describe('Deck', () => {
     expect(d.playing).toBe(false);
     expect(sources).toHaveLength(0);
   });
+  it.each([
+    ['止める', (d: Deck) => d.pause()],
+    ['画面を隠す', (d: Deck) => d.suspend()],
+    ['再生ボタンをもう一度押す', (d: Deck) => d.toggle()],
+  ])('鳴らし始めを待つ間に%sと、鳴らし始めない', async (_, act) => {
+    const { d, sources } = deck();
+    d.select(0);
+    const wait = d.play();
+    act(d);
+    await wait;
+    expect(d.playing).toBe(false);
+    expect(sources).toHaveLength(0);
+  });
+  it('鳴らし始めを待つ間は待っていることを知らせ、取り消すとそれも知らせる', async () => {
+    const { d } = deck();
+    const seen: boolean[] = [];
+    d.onState = () => seen.push(d.starting);
+    const wait = d.play();
+    d.pause();
+    await wait;
+    expect(seen).toEqual([true, false]);
+  });
+  it('待ちを取り消した後でも、もう一度鳴らせる', async () => {
+    const { d, sources } = deck();
+    d.select(0);
+    const wait = d.play();
+    d.pause();
+    await wait;
+    await d.play();
+    expect(d.playing).toBe(true);
+    expect(sources).toHaveLength(1);
+  });
+  it('鳴らしてはいけない間は鳴らし始めず、終われば鳴らせる', async () => {
+    const { d, sources } = deck();
+    d.select(0);
+    let blocked = true;
+    d.blocked = () => blocked;
+    d.toggle();
+    await d.play();
+    expect(d.starting).toBe(false);
+    expect(d.playing).toBe(false);
+    expect(sources).toHaveLength(0);
+    blocked = false;
+    await d.play();
+    expect(d.playing).toBe(true);
+  });
   it('AudioContext が無い環境では鳴らさない', async () => {
     vi.stubGlobal('AudioContext', undefined);
     const d = new Deck();
