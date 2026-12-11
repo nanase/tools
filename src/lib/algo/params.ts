@@ -1,4 +1,4 @@
-/** 手順を追うページが共有する入力の行（速さ・音量）。ページは既定値の違う行を写して作る */
+/** データ構造・式の構文解析・4 ビット CPU のページが共有する入力の行（速さ・音量）。既定値の違うページは写して変える */
 import { linList } from '@lib/num/eseries';
 import { intMinus as dbIn, type ParamDef } from '@lib/ui/param-def';
 

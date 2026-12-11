@@ -1,5 +1,5 @@
 /**
- * noise の計算の固定。analysis（Welch 法・傾きの当てはめ・統計・分布）・color（色のフィルタと周波数応答）・
+ * noise の計算の固定。analysis（Welch 法・傾きの当てはめ・統計・分布）・lib/dsp/noise-color（色のフィルタと周波数応答）・
  * gen（ノイズの生成条件と生成器・理論のスペクトル）・lfsr（シフトレジスタ・原始多項式・プリセット）・rng（乱数の再エクスポート）。
  * 生成器には種を渡す。audio.ts・worklet.ts は音を作るので別の担当、diagram・client・params は描画で対象外
  */

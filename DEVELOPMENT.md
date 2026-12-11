@@ -37,6 +37,7 @@ import Panel from '@components/Panel.astro';
 - ほかのページの `src/tools/<id>/` は読まない
   - 2 枚以上のページが使うものは `src/lib/` か `src/components/` へ移す
   - 読むと `bun run test` が落ちる（[test/lib/tool-imports.test.ts](test/lib/tool-imports.test.ts)）
+  - 例外はカードの図柄の `tools/<id>/card-<キー>.ts` で、図柄を集めるファイルだけが読む
 
 ## CI と公開
 

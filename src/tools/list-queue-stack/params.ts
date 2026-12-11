@@ -1,4 +1,4 @@
-/** リスト・キュー・スタックのページの入力の定義（速さ・要素数・音量） */
+/** リスト・キュー・スタックのページの入力の定義（速さ・要素数・音量）。音量の行は lib/algo/params.ts */
 import { VOL as SHARED_VOL } from '@lib/algo/params';
 import type { ParamDef } from '@lib/ui/param-def';
 

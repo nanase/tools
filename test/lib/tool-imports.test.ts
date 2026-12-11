@@ -11,53 +11,68 @@ const walk = (dir: string): string[] =>
     d.isDirectory() ? walk(`${dir}${d.name}/`) : /\.(ts|astro|css)$/.test(d.name) ? [`${dir}${d.name}`] : [],
   );
 
-/** ほかのファイルを読む書き方: from・import・import()・import.meta.glob()・new URL()・@import */
-const SPEC = /(?:\bfrom|\bimport(?:\.meta\.glob)?\s*\(?|\bnew URL\(|@import)\s*\[?\s*['"]([^'"]+)['"]/g;
+/**
+ * 読み込みになりうるパス: 相対か /src/ で始まる文字列と、引用符のない url()。
+ * 書き方（import・glob の配列・new URL・script の src など）を数え上げないので、文字列はすべて拾う。リンクの href は除く
+ */
+const SPEC = /(?<!href=)(?:['"`]|url\(\s*)((?:\.{1,2}|\/src)\/[^'"`()\s]*)/g;
 
-/** file（src からの相対パス）が読む src/tools/ のページの id。相対パスだけを見る（別名は lib と components しか指さない） */
-function toolsReadBy(file: string, source: string): string[] {
-  const base = new URL(file, SRC);
+/** file（src からの相対パス）が指す src/tools/ の中のパス（`<id>/…`） */
+function toolPaths(file: string, source: string): string[] {
+  const root = new URL('tools/', SRC).href;
   return [...source.matchAll(SPEC)].flatMap(([, spec]) => {
-    if (!spec.startsWith('.')) return [];
-    const target = new URL(spec, base).href;
-    const root = new URL('tools/', SRC).href;
-    return target.startsWith(root) ? [target.slice(root.length).split('/')[0]] : [];
+    const target = spec.startsWith('/src/') ? new URL(spec.slice(5), SRC) : new URL(spec, new URL(file, SRC));
+    return target.href.startsWith(root) ? [target.href.slice(root.length)] : [];
   });
 }
 
-/** dir の下で、allowed が許さないページを読んでいるファイルを「ファイル -> id」で返す */
-const violations = (dir: string, allowed: (file: string, id: string) => boolean) =>
-  walk(dir).flatMap((f) =>
-    toolsReadBy(f, readFileSync(new URL(f, SRC), 'utf8'))
-      .filter((id) => !allowed(f, id))
-      .map((id) => `${f} -> ${id}`),
-  );
+/** カードの図柄を集めるファイル。ツールの本体を使う図柄（tools/<id>/card-<キー>.ts）だけは読んでよい */
+const CARD_REGISTRY = ['data/card-art.ts', 'scripts/card-arts.ts'];
+
+/** file が tools/<path> を読んでよいか */
+function allowed(file: string, path: string): boolean {
+  const id = path.split('/')[0];
+  const [top, name] = file.split('/');
+  if (top === 'tools') return name === id;
+  if (top === 'pages') return name.replace(/\.astro$/, '') === id;
+  return CARD_REGISTRY.includes(file) && /^[^/]+\/card-[^/]+$/.test(path);
+}
 
 describe('ページのフォルダをまたぐ読み込み', () => {
   it('読み込みの書き方を拾う', () => {
     const source = [
       "import { a } from '../b/a';",
-      "export * from '../c/a';",
-      "import '../d/a.css';",
-      "await import('../e/a');",
-      "new URL('../f/worklet.ts', import.meta.url);",
-      "import.meta.glob('../g/*.json');",
-      "@import '../h/a.css';",
-      "import { z } from './own';",
-      "import { y } from '@lib/y';",
+      "import '../c/a.css';",
+      "await import(/* @vite-ignore */ '../d/a');",
+      'await import(`../e/$' + '{name}`);',
+      "import.meta.glob<M>(['./own/*.ts', '../f/*.ts']);",
+      '<script src="../g/client.ts"></script>',
+      '@import url(../h/a.css);',
+      "import y from '/src/tools/i/y';",
+      '<a href="../j/">j</a>',
+      "import { z } from '@lib/z';",
     ].join('\n');
-    expect(toolsReadBy('tools/x/a.ts', source)).toEqual(['b', 'c', 'd', 'e', 'f', 'g', 'h', 'x']);
+    const ids = toolPaths('tools/x/a.ts', source).map((p) => p.split('/')[0]);
+    expect(ids).toEqual(['b', 'c', 'd', 'e', 'x', 'f', 'g', 'h', 'i']);
   });
 
-  it('tools/<id>/ は、ほかのページのフォルダを読まない', () => {
-    expect(violations('tools/', (f, id) => f.split('/')[1] === id)).toEqual([]);
+  it('読んでよいのは、そのページと、カードの図柄を集めるファイルだけ', () => {
+    expect(allowed('tools/a/x.ts', 'a/y')).toBe(true);
+    expect(allowed('pages/a.astro', 'a/y')).toBe(true);
+    expect(allowed('pages/a/c/[c].json.ts', 'a/y')).toBe(true);
+    expect(allowed('data/card-art.ts', 'a/card-a')).toBe(true);
+    expect(allowed('tools/a/x.ts', 'b/y')).toBe(false);
+    expect(allowed('pages/a.astro', 'b/y')).toBe(false);
+    expect(allowed('data/card-art.ts', 'a/y')).toBe(false);
+    expect(allowed('lib/x.ts', 'a/card-a')).toBe(false);
   });
 
-  it('pages/<id> は、そのページのフォルダだけを読む', () => {
-    expect(violations('pages/', (f, id) => f.split('/')[1].replace(/\.astro$/, '') === id)).toEqual([]);
-  });
-
-  it('lib/ と components/ は、ページのフォルダを読まない', () => {
-    expect([...violations('lib/', () => false), ...violations('components/', () => false)]).toEqual([]);
+  it('src/ のどのファイルも、ほかのページのフォルダを読まない', () => {
+    const found = walk('').flatMap((f) =>
+      toolPaths(f, readFileSync(new URL(f, SRC), 'utf8'))
+        .filter((p) => !allowed(f, p))
+        .map((p) => `${f} -> tools/${p}`),
+    );
+    expect(found).toEqual([]);
   });
 });
