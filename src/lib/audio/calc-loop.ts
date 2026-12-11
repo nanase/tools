@@ -1,23 +1,28 @@
 /**
  * 聴き比べのページの計算の頼み方: 動いている間に頼まれたら、終わってから最新の条件で 1 度だけ頼み直す。
- * 条件が続けて変わる間は 20 ms ためてから頼む。Worker の中は lib/audio/listen-job.ts の SourceCache が受け持つ。
+ * 条件が続けて変わる間は 20 ms ためてから頼み、その間に届いた前の条件の結果は捨てる。
+ * Worker の計算が例外で落ちたら知らせる（知らせの置き場が要るので、ページは ToolLayout の toast を付ける）。Worker の中は lib/audio/listen-job.ts の SourceCache が受け持つ。
  * 計算中の表示（#ls-busy）を使うので、1 ページに 1 本だけ置く
  */
 import { $ } from '@lib/ui/dom';
+import { toast } from '@lib/ui/toast';
 
 export interface CalcLoopOpts<Job, Out> {
   worker: Worker;
   /**
    * 音源の入り口（lib/audio-input/listen-source.ts の ListenSource）。
-   * send は、計算に使う音源があるか返し、あれば前と違うときだけ Worker へ音源を送る
+   * send は、計算に使う音源があるか返し、あれば前と違うときだけ Worker へ音源を送る。
+   * forget の後の send は、同じ音源でも送り直す
    */
-  source: { send(worker: Worker): boolean };
+  source: { send(worker: Worker): boolean; forget(): void };
   /** 条件の計算の依頼。id は依頼ごとに進む番号 */
   job: (id: number) => Job;
   /** 音源がまだないとき（ファイルやマイクを選ぶ前）: 結果を捨てて、表示を空にする */
   empty: () => void;
-  /** 計算の結果が届いた（待たせた依頼があれば、頼み直すだけでここへは来ない） */
+  /** 計算の結果が届いた（後から条件が変わっていれば、頼み直すだけでここへは来ない） */
   done: (out: Out) => void;
+  /** Worker の計算が落ちた（後から条件が変わっていれば来ない）。表示は前の結果のまま */
+  fail?: () => void;
 }
 
 export class CalcLoop<Job, Out> {
@@ -29,14 +34,18 @@ export class CalcLoop<Job, Out> {
 
   constructor(private readonly o: CalcLoopOpts<Job, Out>) {
     o.worker.onmessage = (e: MessageEvent<Out>) => {
-      this.busy = false;
-      if (this.again) {
-        this.again = false;
-        this.post();
-        return;
-      }
+      if (!this.settle()) return;
       this.spin.hidden = true;
       o.done(e.data);
+    };
+    o.worker.onerror = (e) => {
+      e.preventDefault();
+      /* 音源を作る途中で落ちたかもしれないので、次の依頼で送り直す */
+      o.source.forget();
+      if (!this.settle()) return;
+      this.spin.hidden = true;
+      toast('計算できませんでした。設定か入力を変えてください');
+      o.fail?.();
     };
   }
 
@@ -44,12 +53,30 @@ export class CalcLoop<Job, Out> {
   run(): void {
     clearTimeout(this.timer);
     this.timer = window.setTimeout(() => {
+      this.timer = 0;
       if (this.busy) this.again = true;
       else this.post();
     }, 20);
   }
 
+  /** 頼んだ計算の返事か失敗が届いた。今の条件のものなら true */
+  private settle(): boolean {
+    /* 落ちた依頼の返事が後から届くことがある */
+    if (!this.busy) return false;
+    this.busy = false;
+    if (this.again) {
+      this.again = false;
+      this.post();
+      return false;
+    }
+    /* 変わった条件をためている間は、タイマが頼むのを待つ */
+    return !this.timer;
+  }
+
   private post(): void {
+    /* 今の条件で頼むので、ためている分は要らない */
+    clearTimeout(this.timer);
+    this.timer = 0;
     if (!this.o.source.send(this.o.worker)) {
       this.spin.hidden = true;
       this.o.empty();

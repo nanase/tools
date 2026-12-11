@@ -107,6 +107,11 @@ export class ListenSource {
     this.o.tab?.(this.tab);
   }
 
+  /** Worker へ送った音源の控えを捨てる。次の send で送り直す */
+  forget(): void {
+    this.key = '';
+  }
+
   /** 計算に使う音源があるか。ファイルやマイクを選んでいて、まだ音がなければ false。あれば、前と違うときだけ Worker へ音源を送る */
   send(worker: Worker): boolean {
     const { s } = this,

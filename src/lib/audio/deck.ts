@@ -26,6 +26,10 @@ export class Deck {
   private vol = 0.1;
   sel = 3;
   playing = false;
+  /** pause を呼んだ回数。再生を予約している側（play-on-pick.ts）が、予約の後に止められたかを見る */
+  pauses = 0;
+  /** 鳴らし始めを待っている回の印。待っていないときと、取り消したときは null */
+  private starting: object | null = null;
   onState: () => void = () => {};
 
   ctx(): AudioContext | null {
@@ -101,19 +105,25 @@ export class Deck {
       this.master.gain.value = this.vol;
       this.master.connect(a.destination);
     }
+    const turn = {};
+    this.starting = turn;
     try {
       await a.resume();
     } catch {
       /* 鳴らし始められない環境 */
     }
-    /* 待つ間に空になった */
-    if (!this.tracks.length) return;
+    /* 待つ間に止められた（空になったときを含む）か、後の呼び出しに代わった */
+    if (this.starting !== turn) return;
+    this.starting = null;
     this.t0 = a.currentTime - this.off;
     this.playing = true;
     this.voice();
     this.onState();
   }
+  /** 止める。鳴らし始めを待っていれば取り消す */
   pause(): void {
+    this.pauses++;
+    this.starting = null;
     if (!this.playing) return;
     this.off = this.pos();
     this.playing = false;
@@ -121,7 +131,7 @@ export class Deck {
     this.onState();
   }
   toggle(): void {
-    if (this.playing) this.pause();
+    if (this.playing || this.starting) this.pause();
     else void this.play();
   }
   seek(t: number): void {

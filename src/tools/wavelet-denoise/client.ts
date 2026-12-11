@@ -19,6 +19,7 @@ import { reserveHeight } from '@lib/ui/keep-height';
 import { ParamGroup } from '@lib/ui/param';
 import { svgXY } from '@lib/ui/svg-point';
 import { cssVars } from '@lib/ui/theme';
+import { toast } from '@lib/ui/toast';
 import { type Clip, clip, type Noise, quietest, rms } from './clips';
 import { Deck } from './deck';
 import { el, fx, paintGrid, wave } from './fig';
@@ -77,7 +78,7 @@ let res: Out | null = null,
   cur: Source | null = null,
   tracks: Float32Array[] = [];
 
-/* ---------- 計算のワーカー: 動いている間に頼まれたら、終わってから最新の条件で 1 度だけ頼み直す ---------- */
+/* ---------- 計算のワーカー: 動いている間に頼まれたら、終わってから最新の条件で 1 度だけ頼み直す（lib/audio/calc-loop.ts と同じ流れ） ---------- */
 let srcN = 0,
   jobN = 0,
   busy = false,
@@ -96,6 +97,9 @@ function source(): Source | null {
   return s;
 }
 function post(): void {
+  /* 今の条件で頼むので、ためている分は要らない */
+  clearTimeout(timer);
+  timer = 0;
   const s = source();
   if (s !== cur) {
     cur = s;
@@ -120,21 +124,35 @@ function post(): void {
 function run(): void {
   clearTimeout(timer);
   timer = window.setTimeout(() => {
+    timer = 0;
     if (busy) again = true;
     else post();
   }, 20);
 }
-worker.onmessage = (e: MessageEvent<Out>) => {
+/** 頼んだ計算の返事か失敗が届いた。今の条件のものなら true */
+function settle(): boolean {
   busy = false;
   if (again) {
     again = false;
     post();
-    return;
+    return false;
   }
+  /* 変わった条件をためている間は、タイマが頼むのを待つ */
+  return !timer;
+}
+worker.onmessage = (e: MessageEvent<Out>) => {
+  if (!settle()) return;
   $('#ab-busy').classList.add('off');
   if (e.data.id !== jobN) return;
   res = e.data;
   show();
+};
+worker.onerror = (e) => {
+  e.preventDefault();
+  if (!settle()) return;
+  $('#ab-busy').classList.add('off');
+  starter.cancel();
+  toast('計算できませんでした。設定か入力を変えてください');
 };
 
 /* ---------- 表示 ---------- */
@@ -370,11 +388,11 @@ deck.onState = () => {
   drawWave();
 };
 /**
- * 止まっている間に聴く音・サンプル音源を選んだら鳴らし始める（利用者の操作だけ。録音中は除く）。
+ * 止まっている間に聴く音・サンプル音源を選んだら鳴らし始める（利用者の操作だけ。録音中とマイクの準備中は除く）。
  * next は選んだ音がそろってから（計算中に前の音源を鳴らさない）
  */
 function autoPlay(e: Event, next = false): void {
-  if (!rec.on) starter.pick(e, next);
+  if (!rec.on && !rec.preparing) starter.pick(e, next);
 }
 pp.addEventListener('click', () => {
   starter.cancel();

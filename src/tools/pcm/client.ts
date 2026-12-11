@@ -133,11 +133,11 @@ for (const k of panel.keys) {
   if (sm) reserveHeight(sm, KEY_PH);
 }
 /**
- * 止まっている間に試聴する音・サンプル音源・プリセットを選んだら鳴らし始める（利用者の操作だけ。録音中は除く）。
+ * 止まっている間に試聴する音・サンプル音源・プリセットを選んだら鳴らし始める（利用者の操作だけ。録音中とマイクの準備中は除く）。
  * next は計算し直した音がそろってから（前の条件の音を鳴らさない）
  */
 function autoPlay(e: Event, next = false): void {
-  if (!input.rec.on && starter.pick(e, next)) run();
+  if (!input.rec.on && !input.rec.preparing && starter.pick(e, next)) run();
 }
 
 /* ---------- 入力 ---------- */
@@ -190,6 +190,7 @@ const calc = new CalcLoop<Job, Out>({
     starter.ready();
     show();
   },
+  fail: () => starter.cancel(),
 });
 onPick($('#p-src'), (e) => autoPlay(e, true));
 new Choice<string>($('#p-aa'), (v) => {

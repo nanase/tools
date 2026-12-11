@@ -86,6 +86,8 @@ describe('録音のボタンと知らせの文', () => {
 function micSetup() {
   const asks: { allow: () => void; deny: () => void; stopped: number }[] = [];
   const nodes: unknown[] = [];
+  /** true にすると、マイクを取った後の組み立てで例外を投げる */
+  const fault = { connect: false };
   vi.stubGlobal('navigator', {
     mediaDevices: {
       getUserMedia: () =>
@@ -113,7 +115,11 @@ function micSetup() {
     sampleRate: 48000,
     resume: async () => {},
     audioWorklet: { addModule: async () => {} },
-    createMediaStreamSource: () => ({ connect() {} }),
+    createMediaStreamSource: () => ({
+      connect() {
+        if (fault.connect) throw Object.assign(new Error(), { name: 'NotSupportedError' });
+      },
+    }),
   };
   const rec = new Recorder(() => ac as unknown as AudioContext, 10);
   let click: Handler = () => {};
@@ -129,7 +135,7 @@ function micSetup() {
     have: () => null,
     before: () => {},
   });
-  return { rec, msg, asks, nodes, click: () => click() };
+  return { rec, msg, asks, nodes, fault, click: () => click() };
 }
 /** 待っている非同期の処理を進める */
 const settle = () => new Promise((r) => setTimeout(r, 0));
@@ -190,5 +196,17 @@ describe('マイクの準備中の操作', () => {
     click();
     await settle();
     expect(asks).toHaveLength(0);
+  });
+  it('組み立てに失敗したら、取ったマイクを手放して理由を知らせる', async () => {
+    const { rec, msg, asks, fault, click } = micSetup();
+    fault.connect = true;
+    click();
+    await settle();
+    asks[0].allow();
+    await settle();
+    expect(rec.on).toBe(false);
+    expect(rec.preparing).toBe(false);
+    expect(asks[0].stopped).toBe(1);
+    expect(msg.textContent).toBe('マイクを使えませんでした（NotSupportedError）');
   });
 });

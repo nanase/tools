@@ -38,3 +38,20 @@ describe('入力の切り替えと録音', () => {
     expect(stop).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('Worker へ送る音源', () => {
+  it('同じ音源は 1 度だけ送り、控えを捨てると送り直す', () => {
+    const el = fakeElement();
+    vi.stubGlobal('document', { querySelector: () => el, addEventListener: () => {} });
+    const s = { kind: 'test', src: 'mix', f: 440, file: null, mic: null } as unknown as ListenState;
+    const input = new ListenSource(s, { deck: {} as Deck, max: 10, run: () => {} });
+    const postMessage = vi.fn(),
+      worker = { postMessage } as unknown as Worker;
+    input.send(worker);
+    input.send(worker);
+    expect(postMessage).toHaveBeenCalledTimes(1);
+    input.forget();
+    input.send(worker);
+    expect(postMessage).toHaveBeenCalledTimes(2);
+  });
+});

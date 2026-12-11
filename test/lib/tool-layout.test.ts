@@ -36,9 +36,9 @@ describe('ツールのページの枠', () => {
   });
 
   it('toast() を使うページだけが知らせの置き場を出す', () => {
-    /* lib/audio/probe.ts の playOrToast も toast() を呼ぶ（再生装置を開けなかったときの知らせ） */
+    /* lib/audio/probe.ts の playOrToast（再生装置を開けなかった）と calc-loop.ts の CalcLoop（計算が落ちた）も toast() を呼ぶ */
     const uses = (id: string) =>
-      walk(`tools/${id}/`, /\.ts$/).some((f) => /from '@lib\/(?:ui\/toast|audio\/probe)'/.test(read(f)));
+      walk(`tools/${id}/`, /\.ts$/).some((f) => /from '@lib\/(?:ui\/toast|audio\/probe|audio\/calc-loop)'/.test(read(f)));
     const bad = TOOLS.filter((t) => uses(t.id) !== /\stoast(?:=\{true\})?(?=[\s/>])/.test(layoutTag(t.id))).map(
       (t) => t.id,
     );

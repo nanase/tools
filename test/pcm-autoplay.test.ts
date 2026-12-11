@@ -9,6 +9,7 @@ const page = vi.hoisted(() => ({
   calc: null as unknown,
   pick: (() => {}) as (e: unknown) => void,
   played: 0,
+  rec: { on: false, preparing: false },
 }));
 vi.mock('../src/lib/page/tool-page', () => ({ initToolPage: () => {} }));
 vi.mock('../src/lib/audio/deck', () => ({
@@ -42,7 +43,7 @@ vi.mock('../src/lib/audio/calc-loop', () => ({
 }));
 vi.mock('../src/lib/audio-input/listen-source', () => ({
   ListenSource: class {
-    rec = { on: false };
+    rec = page.rec;
     syncTab() {}
   },
 }));
@@ -83,6 +84,7 @@ async function open(): Promise<CalcLoopOpts<Job, Out>> {
 
 beforeEach(() => {
   page.played = 0;
+  page.rec.preparing = false;
   vi.stubGlobal('Worker', class {});
 });
 afterEach(() => {
@@ -100,6 +102,20 @@ describe('PCM の自動再生の予約', () => {
     const calc = await open();
     page.pick({ isTrusted: true });
     calc.empty();
+    calc.done(OUT);
+    expect(page.played).toBe(0);
+  });
+  it('マイクの準備中にサンプル音源を選んでも鳴らさない', async () => {
+    const calc = await open();
+    page.rec.preparing = true;
+    page.pick({ isTrusted: true });
+    calc.done(OUT);
+    expect(page.played).toBe(0);
+  });
+  it('計算が落ちたら予約を解き、後で音がそろっても鳴らさない', async () => {
+    const calc = await open();
+    page.pick({ isTrusted: true });
+    calc.fail?.();
     calc.done(OUT);
     expect(page.played).toBe(0);
   });
