@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   BODIES,
@@ -10,7 +11,7 @@ import {
   transientD,
   transitionD,
 } from '../src/tools/impact/model';
-import { fmtLen, fmtMt, fmtT, sci } from '../src/tools/impact/params';
+import { fmtLen, fmtMt, fmtScale, fmtT, kindNote, sci } from '../src/tools/impact/params';
 import { analyze, measureCrater, type Run, smooth } from '../src/tools/impact/run';
 import { createSim } from '../src/tools/impact/sim';
 import type { SimFrame } from '../src/tools/impact/types';
@@ -224,8 +225,46 @@ describe('表記', () => {
   });
   it('丸めて 1000 m になる長さは、km で書く', () => {
     expect(fmtLen(999.4)).toBe('999 m');
-    expect(fmtLen(999.5)).toBe('1 km');
-    expect(fmtLen(1000)).toBe('1 km');
+    expect(fmtLen(999.5)).toBe('1.00 km');
+    expect(fmtLen(1000)).toBe('1.00 km');
+  });
+  it('計算結果の長さは、桁をそろえて末尾の 0 を残す', () => {
+    expect(fmtLen(5)).toBe('5.0 m');
+    expect(fmtLen(50)).toBe('50.0 m');
+    expect(fmtLen(4800)).toBe('4.80 km');
+    expect(fmtLen(18000)).toBe('18.0 km');
+    expect(fmtLen(100000)).toBe('100 km');
+  });
+  it('丸めて 100 m・10 km・100 km になる長さは、桁を減らして書く', () => {
+    expect(fmtLen(99.94)).toBe('99.9 m');
+    expect(fmtLen(99.96)).toBe('100 m');
+    expect(fmtLen(9994)).toBe('9.99 km');
+    expect(fmtLen(9996)).toBe('10.0 km');
+    expect(fmtLen(99940)).toBe('99.9 km');
+    expect(fmtLen(99960)).toBe('100 km');
+  });
+  it('縮尺の長さは、末尾の 0 を落とす', () => {
+    expect(fmtScale(0.5)).toBe('0.5 m');
+    expect(fmtScale(50)).toBe('50 m');
+    expect(fmtScale(200)).toBe('200 m');
+    expect(fmtScale(1000)).toBe('1 km');
+    expect(fmtScale(20000)).toBe('20 km');
+    expect(fmtScale(2e6)).toBe('2,000 km');
+  });
+});
+
+describe('形の下の補足', () => {
+  const read = (p: string) => readFileSync(new URL(`../src/${p}`, import.meta.url), 'utf8');
+  it('1 行に入らないので、境の直径の後で改行する', () => {
+    expect(kindNote(transitionD(BODIES.earth.g))).toBe('4.54 km から\n複雑クレーター');
+    expect(read('tools/impact/style.css')).toMatch(/#impact #o-kinds[^{]*\{white-space:pre-line\}/);
+  });
+  it('出る前から、いちばん長い補足の高さを取る', () => {
+    const tag = read('pages/impact.astro').match(/<span[^>]* id="o-kinds"[^>]*>/)?.[0] ?? '';
+    expect(tag).toMatch(/class="[^"]*\bhh\b/);
+    /* 境の直径がいちばん長いのは、重力のいちばん小さい月 */
+    const longest = kindNote(transitionD(BODIES.moon.g)).replace(/\d/g, '0').replace('\n', '&#10;');
+    expect(tag).toContain(`data-ph="${longest}"`);
   });
 });
 

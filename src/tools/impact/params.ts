@@ -5,13 +5,21 @@ import type { BodyKey, ImpactorKey, TargetKey } from './model';
 
 export type PKey = 'L' | 'v' | 'th';
 
-/** 長さの表記（例 500 m、1.75 km、12300 km）。丸めて 1000 m になる長さは km で書く */
-export const fmtLen = (m: number): string =>
-  m >= 1e5
-    ? `${comma(Math.round(m / 1000))} km`
-    : Math.round(m) >= 1000
-      ? `${Number((m / 1000).toFixed(m >= 1e4 ? 1 : 2))} km`
-      : `${Number(m.toFixed(m >= 100 ? 0 : 1))} m`;
+/** 計算結果の長さの表記（例 50.0 m、500 m、1.00 km、12,300 km）。桁をそろえて末尾の 0 も残す */
+export function fmtLen(m: number): string {
+  /* どの単位と桁にするかは、丸めた後の値で決める */
+  const one = m.toFixed(1);
+  if (Number(one) < 100) return `${one} m`;
+  if (Math.round(m) < 1000) return `${m.toFixed(0)} m`;
+  const two = (m / 1000).toFixed(2);
+  if (Number(two) < 10) return `${two} km`;
+  const km = (m / 1000).toFixed(1);
+  return Number(km) < 100 ? `${km} km` : `${comma(Math.round(m / 1000))} km`;
+}
+/** 図の縮尺の長さの表記。切りのよい値なので末尾の 0 を落とす（例 50 m、1 km） */
+export const fmtScale = (m: number): string => fmtLen(m).replace(/^\d+\.\d+/, (n) => String(Number(n)));
+/** 形の下の補足。1 行に入らないので 2 行にする（style.css と impact.astro の data-ph にも同じ改行がある） */
+export const kindNote = (Dc: number): string => `${fmtLen(Dc)} から\n複雑クレーター`;
 const lenView = (v: number) => (v >= 1000 ? `${Number((v / 1000).toFixed(2))} km` : `${v} m`);
 
 export const PARAMS: (ParamDef & { k: PKey })[] = [
