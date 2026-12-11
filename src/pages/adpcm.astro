@@ -54,6 +54,7 @@ const playIcon =
     <div class="col pcm-side">
       <Panel hid="hd-set" title="設定" class="a-set">
         <div class="pcm-bar"><span class="pcm-bl" id="ls-src-l">入力</span><Seg id="ls-src" labelledby="ls-src-l" choices={[['test', 'サンプル音源', 'この端末の中で作る 4 秒の音'], ['file', 'ファイル', 'WAV・MP3・FLAC など。先頭 10 秒'], ['mic', 'マイク', '押している間（最大 10 秒）の録音']]} value="test" nosave /></div>
+        <p class="msg snd-msg" id="ls-fileAway" aria-live="polite"></p>
         <div class="ptab" id="ls-tab" data-src="test" data-freq="false" data-adapt="true">
           <ChoiceRow k="src" name="サンプル音源" choices={SOURCES} value="mix" layout="chips" wide />
           <FilePick btnId="ls-fileBtn" inId="ls-file" msgId="ls-fileMsg" accept="audio/*,.wav,.mp3,.m4a,.ogg,.flac" sub="WAV・MP3・FLAC など。先頭 10 秒を使用。この枠へドロップも可" />

@@ -3,8 +3,9 @@
  * design() が設定から生成の条件（Spec。実効値をそろえる倍率など、重い計算はここ）を作り、
  * Gen が Spec と乱数の種から 1 標本ずつ作る。どのノイズも実効値を LEVEL_DB（AES17 の dBFS）にそろえる
  */
+
+import { Brown, energy, type Filtered, grayTarget, makeFilt, resp, settle } from '@lib/dsp/noise-color';
 import { ampDb, powerDb, powerDbPlus } from '@lib/num/db';
-import { Brown, energy, type Filtered, grayTarget, makeFilt, resp, settle } from './color';
 import { type LfsrCfg, periodOf, stepper } from './lfsr';
 import { Rng } from './rng';
 

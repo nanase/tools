@@ -1,4 +1,4 @@
-/* JJY デコーダのページだけのスタイル（共通は src/styles/site.css、タイムコードは ../jjy/timecode.css） */
+/* JJY デコーダのページだけのスタイル（共通は src/styles/site.css、タイムコードは src/styles/timecode.css） */
 
 /* 枠の並び。スマホは 入力 → 受信 → タイムコード → 復号した時刻 → フラグ → 式。
    PC は左の列に 入力・受信、右の列に タイムコード・復号した時刻・フラグ */

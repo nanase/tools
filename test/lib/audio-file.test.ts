@@ -24,6 +24,10 @@ function fakeEl() {
     classList: {
       add: (c: string) => cls.add(c),
       remove: (c: string) => cls.delete(c),
+      toggle: (c: string, on: boolean) => {
+        if (on) cls.add(c);
+        else cls.delete(c);
+      },
     },
   };
 }
@@ -41,7 +45,7 @@ function setup(over: Partial<AudioFileOpts> & { decode?: () => Promise<unknown> 
     taken: [unknown, number][] = [];
   let loaded = 0;
   const { decode, ...rest } = over;
-  bindAudioFile({
+  const syncAway = bindAudioFile({
     input: input as unknown as HTMLInputElement,
     button: button as unknown as Element,
     drop: drop as unknown as HTMLElement,
@@ -57,7 +61,7 @@ function setup(over: Partial<AudioFileOpts> & { decode?: () => Promise<unknown> 
     input.on.change?.({});
     await flush();
   };
-  return { input, button, drop, msg, taken, pick, loaded: () => loaded };
+  return { input, button, drop, msg, taken, pick, syncAway, loaded: () => loaded };
 }
 
 describe('音声ファイルの読み込み', () => {
@@ -125,6 +129,7 @@ describe('音声ファイルの読み込み', () => {
       const { pick, msg, taken } = setup({ context });
       await pick(file('e.wav'));
       expect(msg.textContent).toBe('この環境では音声を扱えません');
+      expect(msg.cls.has('er')).toBe(true);
       expect(taken).toEqual([]);
     }
   });
@@ -197,5 +202,74 @@ describe('音声ファイルを枠へ落とす', () => {
     await flush();
     expect(taken).toHaveLength(1);
     expect(msg.textContent).toBe('f.wav・1.0 秒');
+  });
+});
+
+describe('ファイルの行を出していないとき', () => {
+  /** 行の外の知らせと、行を出しているかを持たせる */
+  function away(decode?: () => Promise<unknown>) {
+    const note = fakeEl(),
+      row = { shown: false };
+    const s = setup({ decode, away: { msg: note as unknown as Element, shown: () => row.shown } });
+    return { ...s, note, row };
+  }
+
+  it('読み込み中と失敗を、行の外にも出す', async () => {
+    let fail = () => {};
+    const { pick, note } = away(
+      () =>
+        new Promise((_, ng) => {
+          fail = () => ng(new Error('bad'));
+        }),
+    );
+    await pick(file('a.wav'));
+    expect(note.textContent).toBe('ファイルを読み込み中…');
+    expect(note.cls.has('er')).toBe(false);
+    fail();
+    await flush();
+    expect(note.textContent).toBe('このファイルを読み込めませんでした（WAV・MP3・FLAC など）');
+    expect(note.cls.has('er')).toBe(true);
+  });
+  it('読めたら、行の外の知らせを消す', async () => {
+    const { pick, note } = away();
+    await pick(file('a.wav'));
+    expect(note.textContent).toBe('');
+  });
+  it('行を出す入力へ変えると外の知らせを消し、戻っても出し直さない', async () => {
+    const { pick, note, row, syncAway } = away(async () => {
+      throw new Error('bad');
+    });
+    await pick(file('a.wav'));
+    row.shown = true;
+    syncAway();
+    expect(note.textContent).toBe('');
+    row.shown = false;
+    syncAway();
+    expect(note.textContent).toBe('');
+  });
+  it('読み込み中に行を出さない入力へ変えると、外に読み込み中を出す', async () => {
+    const { pick, note, row, syncAway } = away(() => new Promise(() => {}));
+    row.shown = true;
+    await pick(file('a.wav'));
+    expect(note.textContent).toBe('');
+    row.shown = false;
+    syncAway();
+    expect(note.textContent).toBe('ファイルを読み込み中…');
+  });
+});
+
+describe('読み込みを待つ間に、ほかの入力を使い始めたとき', () => {
+  it('取り出すが、読み込めたあとの動きは呼ばない', async () => {
+    let used = false;
+    const { pick, taken, loaded } = setup({
+      decode: async () => {
+        used = true;
+        return buf(48000, 48000);
+      },
+      holdSwitch: () => () => used,
+    });
+    await pick(file('a.wav'));
+    expect(taken).toHaveLength(1);
+    expect(loaded()).toBe(0);
   });
 });

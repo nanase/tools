@@ -453,6 +453,7 @@ function setSrc(v: SrcKind): void {
   S.src = v;
   tab.dataset.src = v;
   if (v !== 'mic') rec.stop();
+  syncFileAway();
   run();
 }
 new Choice<SrcKind>($('#ab-src'), setSrc);
@@ -498,11 +499,17 @@ new ParamGroup<PKey>(PARAMS, (v) => {
 });
 
 /* ファイル: 選ぶ・枠へ落とす */
-bindAudioFile({
+const syncFileAway = bindAudioFile({
   input: $<HTMLInputElement>('#ab-file'),
   button: $('#ab-fileBtn'),
   drop: $('.a-ab'),
   msg: $('#ab-fileMsg'),
+  away: { msg: $('#ab-fileAway'), shown: () => S.src === 'file' },
+  /* 読み込みを待つ間に録音を始めてマイクのままなら、ファイルへ切り替えない */
+  holdSwitch: () => {
+    const recorded = rec.since();
+    return () => S.src === 'mic' && recorded();
+  },
   max: MAX,
   sep: ' · ',
   context: () => deck.ctx(),

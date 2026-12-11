@@ -2,6 +2,10 @@
 
 import { onPick, pickAct } from '@lib/audio/gesture';
 import { drawFan } from '@lib/cards/shared/jjy-fan';
+import { CNAME, CSIG, callSignOn, DEFAULTS, type Minute, meaning, type Options, Signal, stopOn } from '@lib/jjy/code';
+import { substHtml } from '@lib/jjy/math';
+import { apply, OPT_ROWS, offRows, rowNotes } from '@lib/jjy/options';
+import { diffHtml, jst, p2, WD } from '@lib/jjy/time';
 import { epochNow } from '@lib/num/clock';
 import { fmt } from '@lib/num/format';
 import { addTip, initToolPage } from '@lib/page/tool-page';
@@ -9,11 +13,7 @@ import { Choice } from '@lib/ui/choice';
 import { $, $$, writeHtml as html, writeText as txt } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { JjyAudio } from './audio';
-import { CNAME, CSIG, callSignOn, DEFAULTS, type Minute, meaning, type Options, Signal, stopOn } from './code';
-import { substHtml } from './math';
-import { apply, OPT_ROWS, offRows, rowNotes } from './options';
 import { type Key, PARAMS } from './params';
-import { diffHtml, jst, p2, WD } from './time';
 
 initToolPage();
 addTip($('#syncBtn'), $('#syncTip'), $('.a-snd'), true);

@@ -4,10 +4,12 @@ import { ListenSource, type ListenState } from '../../src/lib/audio-input/listen
 import { fakeElement } from '../helpers/fake-element';
 
 /* 選択肢は群ごとの処理を控え、録音は止める指示を数えるだけの代わりにする */
-const { picks, stop, rec } = vi.hoisted(() => ({
+const { picks, stop, rec, file } = vi.hoisted(() => ({
   picks: [] as ((v: string) => void)[],
   stop: vi.fn(),
-  rec: { on: false, preparing: false },
+  rec: { on: false, preparing: false, used: false },
+  /* 読み込みへ渡した設定と、入力を変えたあとに呼ばれた回数 */
+  file: { opts: null as unknown, switched: 0 },
 }));
 vi.mock('../../src/lib/ui/choice', () => ({
   Choice: class {
@@ -16,7 +18,12 @@ vi.mock('../../src/lib/ui/choice', () => ({
     }
   },
 }));
-vi.mock('../../src/lib/audio-input/audio-file', () => ({ bindAudioFile: () => {} }));
+vi.mock('../../src/lib/audio-input/audio-file', () => ({
+  bindAudioFile: (o: unknown) => {
+    file.opts = o;
+    return () => file.switched++;
+  },
+}));
 vi.mock('../../src/lib/audio-input/recorder', () => ({
   Recorder: class {
     get on() {
@@ -26,6 +33,9 @@ vi.mock('../../src/lib/audio-input/recorder', () => ({
       return rec.preparing;
     }
     stop = stop;
+    since() {
+      return () => rec.used;
+    }
   },
   bindRecorder: () => {},
 }));
@@ -79,5 +89,33 @@ describe('録音の間の再生', () => {
     rec.on = true;
     expect(deck.blocked()).toBe(true);
     rec.on = false;
+  });
+});
+
+describe('ファイルの読み込みと入力の切り替え', () => {
+  function open(kind: string) {
+    const el = fakeElement();
+    vi.stubGlobal('document', { querySelector: () => el, addEventListener: () => {} });
+    const s = { kind, src: 'mix', f: 440, file: null, mic: null } as unknown as ListenState;
+    picks.length = 0;
+    new ListenSource(s, { deck: {} as Deck, max: 10, run: () => {} });
+    return s;
+  }
+
+  it('入力を変えたら、ファイルの行の外の知らせを合わせる', () => {
+    open('test');
+    const before = file.switched;
+    picks[0]('file');
+    expect(file.switched).toBe(before + 1);
+  });
+  it('読み込みを待つ間に録音を始めてマイクのままなら、ファイルへ切り替えない', () => {
+    const s = open('mic');
+    const held = (file.opts as { holdSwitch: () => () => boolean }).holdSwitch();
+    expect(held()).toBe(false);
+    rec.used = true;
+    expect(held()).toBe(true);
+    s.kind = 'test';
+    expect(held()).toBe(false);
+    rec.used = false;
   });
 });
