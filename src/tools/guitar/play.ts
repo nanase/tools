@@ -273,14 +273,18 @@ export function createPlay(c: PlayCtx) {
   let P: Play | null = null;
   const fingerCache = new Map<string, PieceData>();
   const spbOf = (pc: Piece) => 60 / (pc.bpm * (V.tempo / 100));
-  /** 曲の音符と運指（読み込む曲は読み込み、ほかは運指を求める）と、テンポの変化 */
+  /**
+   * 曲の音符と運指（読み込む曲は読み込み、ほかは運指を求める）と、テンポの変化。
+   * ファイルの曲は、読み込みの途中で曲が替わったら、結果を呼んだ側には返すが覚えない
+   */
   async function placedOf(pc: Piece): Promise<PieceData> {
     const open = tuningOf(pc.tuning).notes,
       key = `${pc.v}|${open.join(',')}|${M.G.frets}`;
     let pl = fingerCache.get(key);
     if (!pl) {
+      const rev = player.revision;
       pl = pc.load ? await pc.load() : { notes: finger(pc.notes, open, M.G.frets), tempo: [] };
-      fingerCache.set(key, pl);
+      if (pc.v !== 'file' || player.revision === rev) fingerCache.set(key, pl);
     }
     return pl;
   }
@@ -332,17 +336,18 @@ export function createPlay(c: PlayCtx) {
   };
   /** 選んだ曲を読み込んで、演奏の位置の欄に小節を描く */
   async function showLine(): Promise<void> {
-    const pc = player.current();
+    const pc = player.current(),
+      rev = player.revision;
     transport.setLine(null);
     if (!pc) return;
     let pl: PieceData;
     try {
       pl = await placedOf(pc);
     } catch {
-      sndMsg('曲を読み込めませんでした');
+      if (player.revision === rev) sndMsg('曲を読み込めませんでした');
       return;
     }
-    if (piece.value === pc.v) transport.setLine(lineOf(pc, pl));
+    if (player.revision === rev) transport.setLine(lineOf(pc, pl));
   }
   function syncPlay(): void {
     transport.sync();
@@ -354,7 +359,8 @@ export function createPlay(c: PlayCtx) {
       sndMsg(NO_SOUND);
       return;
     }
-    const pc = player.current();
+    const pc = player.current(),
+      rev = player.revision;
     if (!pc) {
       sndMsg(NO_PART);
       return;
@@ -371,10 +377,10 @@ export function createPlay(c: PlayCtx) {
     try {
       pl = await placedOf(pc);
     } catch {
-      sndMsg('曲を読み込めませんでした');
+      if (player.revision === rev) sndMsg('曲を読み込めませんでした');
       return;
     }
-    if (P || piece.value !== pc.v) return;
+    if (P || player.revision !== rev) return;
     /* 押さえていたコードは離す（左手は曲の運指で動く） */
     releaseChord();
     const tmap = new TempoMap(pl.tempo),

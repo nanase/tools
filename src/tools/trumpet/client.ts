@@ -481,17 +481,18 @@ const lineOf = (pc: Piece, d: PieceData): Line => {
 };
 /** 選んだ曲を読み込んで、演奏の位置の欄に小節を描く */
 async function showLine(): Promise<void> {
-  const pc = player.current();
+  const pc = player.current(),
+    rev = player.revision;
   transport.setLine(null);
   if (!pc) return;
   let data: PieceData;
   try {
     data = await dataOf(pc);
   } catch {
-    sndMsg('曲のデータを読めませんでした');
+    if (player.revision === rev) sndMsg('曲のデータを読めませんでした');
     return;
   }
-  if (piece.value === pc.v) transport.setLine(lineOf(pc, data));
+  if (player.revision === rev) transport.setLine(lineOf(pc, data));
 }
 function syncPlay(): void {
   /* 曲が続くとすぐ音が出るので、演奏中は消音を使わない */
@@ -505,7 +506,8 @@ async function startPiece(b0: number): Promise<void> {
     sndMsg(NO_SOUND);
     return;
   }
-  const pc = player.current();
+  const pc = player.current(),
+    rev = player.revision;
   if (!pc) {
     sndMsg(NO_PART);
     return;
@@ -515,10 +517,10 @@ async function startPiece(b0: number): Promise<void> {
   try {
     data = await dataOf(pc);
   } catch {
-    sndMsg('曲のデータを読めませんでした');
+    if (player.revision === rev) sndMsg('曲のデータを読めませんでした');
     return;
   }
-  if (P || piece.value !== pc.v) return;
+  if (P || player.revision !== rev) return;
   M.blow = false;
   const perf = performPiece(pc, data, tempo, expr.value),
     h = headOf(data);
