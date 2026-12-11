@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ledger } from '../src/tools/maxwell-demon/fig';
+import { J_PER_BIT, ledger, sci } from '../src/tools/maxwell-demon/fig';
 import { Gas, LN2, lnFact, MS, mb2 } from '../src/tools/maxwell-demon/gas';
 
 const energy = (g: Gas): number => {
@@ -177,5 +177,19 @@ describe('マクスウェルの悪魔の気体', () => {
   it('ln n! は対数の和', () => {
     expect(lnFact(0)).toBe(0);
     expect(lnFact(5)).toBeCloseTo(Math.log(120), 12);
+  });
+});
+
+describe('消去で出した熱の表記', () => {
+  it('仮数が丸めで 10 になるとき、指数を 1 つ上げる', () => {
+    expect(sci(9.996e-5)).toBe('1.0 × 10⁻⁴');
+    expect(sci(347 * J_PER_BIT)).toBe('1.0 × 10⁻¹⁸');
+    expect(sci(0.999999)).toBe('1.0 × 10⁰');
+  });
+
+  it('丸めても 10 に届かない値は、そのままの指数', () => {
+    expect(sci(346 * J_PER_BIT)).toBe('9.9 × 10⁻¹⁹');
+    expect(sci(3.5e-18)).toBe('3.5 × 10⁻¹⁸');
+    expect(sci(0)).toBe('0');
   });
 });

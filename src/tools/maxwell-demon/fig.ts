@@ -53,6 +53,17 @@ function surface(c: HTMLCanvasElement): { g: CanvasRenderingContext2D; w: number
 const font = (wt: number, px: number, mono = false) => `${wt} ${px}px ${mono ? COL.mono : COL.sans}`;
 /** 温度 [K] の表記 */
 export const kelvin = (T: number): number => Math.round(T * K0);
+/** 3.5 × 10⁻¹⁸ のような表記 */
+export function sci(v: number): string {
+  if (!v) return '0';
+  let e = Math.floor(Math.log10(v));
+  /* 丸めで仮数が 10 に上がったら、指数へ繰り上げる */
+  if (Number((v / 10 ** e).toFixed(1)) >= 10) e++;
+  const sup = String(e)
+    .replace('-', '⁻')
+    .replace(/\d/g, (d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[+d]);
+  return `${(v / 10 ** e).toFixed(1)} × 10${sup}`;
+}
 
 /* ---------- 2 つの部屋と扉 ---------- */
 const BOX_TOP = 40;

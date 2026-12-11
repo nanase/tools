@@ -20,6 +20,7 @@ import {
   TEMPERAMENTS,
   temperamentOf,
 } from '../src/tools/temperament/tem';
+import { sci } from '../src/tools/temperament/view';
 
 const S: Setup = { tem: 'et', ton: 0, a4: 440, tb: 'organ', pt: 'concert', st: false };
 
@@ -191,5 +192,25 @@ describe('全体の音の揺れ', () => {
       expect(x).toBeGreaterThan(0);
       expect(x).toBeLessThanOrEqual(1 + 1e-9);
     }
+  });
+});
+
+const cell = (c: string, e: string) => `${c} × 10<sup>${e}</sup>`;
+
+describe('非調和性係数の表記', () => {
+  it('仮数が丸めで 10 になるとき、指数を 1 つ上げる', () => {
+    expect(sci(9.996e-5)).toBe(cell('1.00', '−4'));
+    /* コンサートグランド・A4 = 463 Hz の E♭5 の値 */
+    expect(sci(0.0009999165237610022)).toBe(cell('1.00', '−3'));
+    expect(sci(0.999999)).toBe(cell('1.00', '0'));
+  });
+
+  it('丸めても 10 に届かない値は、そのままの指数', () => {
+    expect(sci(9.994e-5)).toBe(cell('9.99', '−5'));
+    expect(sci(3.35e-4)).toBe(cell('3.35', '−4'));
+  });
+
+  it('0 は —', () => {
+    expect(sci(0)).toBe('—');
   });
 });

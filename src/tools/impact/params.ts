@@ -169,8 +169,10 @@ export const fmtT = (s: number): string =>
 /** 上付きの指数で書く（例 7.4 × 10⁴） */
 export function sci(x: number): string {
   if (x < 1e4) return x >= 100 ? x.toFixed(0) : x.toPrecision(2);
-  const e = Math.floor(Math.log10(x)),
-    sup = String(e).replace(/\d/g, (c) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]);
+  let e = Math.floor(Math.log10(x));
+  /* 丸めで仮数が 10 に上がったら、指数へ繰り上げる */
+  if (Number((x / 10 ** e).toFixed(1)) >= 10) e++;
+  const sup = String(e).replace(/\d/g, (c) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]);
   return `${(x / 10 ** e).toFixed(1)} × 10${sup}`;
 }
 export const fmtMt = (J: number): string => {

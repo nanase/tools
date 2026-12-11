@@ -38,7 +38,7 @@ import {
   type Timbre,
   temperamentOf,
 } from './tem';
-import { lampOpacity, ruler, sg, swellPath, zoomX } from './view';
+import { lampOpacity, ruler, sci, sg, swellPath, zoomX } from './view';
 
 initToolPage();
 
@@ -180,13 +180,6 @@ for (const el of [$('#prs-b'), $('#zms')])
     S.sel = Number(b.dataset.i);
     draw();
   });
-
-/** 非調和性係数の表記（3.35 × 10⁻⁴。0 は —） */
-function sci(v: number): string {
-  if (!v) return '—';
-  const e = Math.floor(Math.log10(v));
-  return `${(v / 10 ** e).toFixed(2)} × 10<sup>−${-e}</sup>`;
-}
 
 /* ---------- 描画 ---------- */
 let pairs: Pair[] = [],
