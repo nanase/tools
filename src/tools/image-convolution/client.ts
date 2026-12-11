@@ -665,7 +665,7 @@ const P = new ParamGroup<ParamKey>(PARAMS, (v) => {
 V = P.values();
 /** 画像として読めなかったファイルの知らせ */
 const mFile = $('#m-file');
-/** ファイルを選ぶかほかの画像へ切り替えるたびに増やす。その後に届いた前の読み込みは、成功も失敗も画面に出さない */
+/** ファイルを選ぶか、手持ちでない画像の種類を押すたびに増やす。その後に届いた前の読み込みは、成功も失敗も画面に出さない */
 let picked = 0;
 const srcCh = new Choice<SrcName>($('#p-src'), (v) => {
   if (v === 'own') {
@@ -673,12 +673,17 @@ const srcCh = new Choice<SrcName>($('#p-src'), (v) => {
     srcCh.set(S.src);
     return;
   }
-  picked++;
-  mFile.textContent = '';
   S.src = v;
   $('#g-brush').hidden = v !== 'draw';
   useSrc();
   recompute();
+});
+/* 手持ちでない画像の種類を押したら、読み込みを取り消して知らせを消す。選んでいる種類の押し直しは Choice が知らせないので、押下で受ける */
+$('#p-src').addEventListener('click', (e) => {
+  const v = (e.target as Element).closest<HTMLElement>('button[data-v]')?.dataset.v;
+  if (!v || v === 'own') return;
+  picked++;
+  mFile.textContent = '';
 });
 const edgeCh = new Choice<Edge>($('#p-edge'), (v) => {
   S.edge = v;
