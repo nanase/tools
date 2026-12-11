@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { energy, type Filtered, grayTarget, makeFilt, resp } from '../src/lib/dsp/noise-color';
 import { bands, dbfs, fitSlope, hist, psdOffset, stats, Welch } from '../src/tools/noise/analysis';
-import { energy, type Filtered, grayTarget, makeFilt, resp } from '../src/tools/noise/color';
 import {
   type Cfg,
   design,

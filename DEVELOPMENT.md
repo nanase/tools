@@ -34,6 +34,9 @@ import Panel from '@components/Panel.astro';
 - 同じフォルダの `./` と、`src/lib/` の中同士の相対パスはそのまま使う
 - `src/` で相対パスの `lib/`・`components/` を読むと、`bun run lint` が止める（`noRestrictedImports`）
 - `test/` と `scripts/` は、別名ではなく `../src/lib/…` のような相対パスで読む
+- ほかのページの `src/tools/<id>/` は読まない
+  - 2 枚以上のページが使うものは `src/lib/` か `src/components/` へ移す
+  - 読むと `bun run test` が落ちる（[test/lib/tool-imports.test.ts](test/lib/tool-imports.test.ts)）
 
 ## CI と公開
 

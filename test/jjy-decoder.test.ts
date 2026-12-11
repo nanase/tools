@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { DEFAULTS, encode, type Options, Signal } from '../src/lib/jjy/code';
+import { jst } from '../src/lib/jjy/time';
 import { gaussEps12, mulberry32 } from '../src/lib/num/rng';
-import { DEFAULTS, encode, type Options, Signal } from '../src/tools/jjy/code';
-import { jst } from '../src/tools/jjy/time';
 import {
   classify,
   Decoder,

@@ -6,6 +6,8 @@
 import { audioCtor } from '@lib/audio/context';
 import { micErrorMessage } from '@lib/audio-input/mic-error';
 import { drawFan } from '@lib/cards/shared/jjy-fan';
+import { CNAME, DEFAULTS, meaning, Signal, WIDTH } from '@lib/jjy/code';
+import { diffHtml, jst, p2, WD } from '@lib/jjy/time';
 import { epochNow, perfNow } from '@lib/num/clock';
 import { ampDb } from '@lib/num/db';
 import { fmt, fmtR, minus, ro } from '@lib/num/format';
@@ -15,8 +17,6 @@ import { $, $$, setHtml as html, setText as txt } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { DV, GY, SW } from '@lib/ui/scope';
 import { toast } from '@lib/ui/toast';
-import { CNAME, DEFAULTS, meaning, Signal, WIDTH } from '../jjy/code';
-import { diffHtml, jst, p2, WD } from '../jjy/time';
 import { Decoder, decodeAll, evalFrame, type Frame, half, hm, hms, nn, type Res, type Sym, todOf } from './decoder';
 import { analyzeFile, type FileEnv, peakF } from './dsp';
 import { FLAGS, yNote } from './flags';

@@ -5,7 +5,6 @@
  * audio.ts（Web Audio の出力）、lib/cards/shared/jjy-fan.ts（描画）、client・params は対象外
  */
 
-import { symUp } from '../../../src/lib/page/mathml';
 import {
   CNAME,
   type Code,
@@ -26,10 +25,11 @@ import {
   Signal,
   stopOn,
   WIDTH,
-} from '../../../src/tools/jjy/code';
-import { bN, EQG, EQS, pa, substHtml, wsum, xsum } from '../../../src/tools/jjy/math';
-import { apply, OPT_ROWS, offRows, rowNotes } from '../../../src/tools/jjy/options';
-import { diffHtml, jst, nextCallSign, p2, WD } from '../../../src/tools/jjy/time';
+} from '../../../src/lib/jjy/code';
+import { bN, EQG, EQS, pa, substHtml, wsum, xsum } from '../../../src/lib/jjy/math';
+import { apply, OPT_ROWS, offRows, rowNotes } from '../../../src/lib/jjy/options';
+import { diffHtml, jst, nextCallSign, p2, WD } from '../../../src/lib/jjy/time';
+import { symUp } from '../../../src/lib/page/mathml';
 import { type Scenes, str } from '../support';
 
 /** 2026-12-06 12:34 JST（日曜）の分の頭（UTC のミリ秒） */

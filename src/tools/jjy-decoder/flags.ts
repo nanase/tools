@@ -1,5 +1,5 @@
 /** フラグの枠の行と、年の注記（DOM に依存しない） */
-import { OPT_ROWS } from '../jjy/options';
+import { OPT_ROWS } from '@lib/jjy/options';
 import type { Res, Val } from './decoder';
 
 /** [値の HTML, 注記, 警告か] */
