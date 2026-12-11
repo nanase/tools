@@ -14,7 +14,6 @@
 /* 選択肢だけの行（ビット名を記号の列に置く） */
 .prow.opt{--sw:3.3rem}
 .c-sym.bit{font:700 12px/1.6 var(--mono);color:var(--ink-2)}
-.prow.opt .msg:empty{display:none}
 @container (max-width:400px){.prow.opt{--sw:2.9rem}}
 
 

@@ -88,7 +88,7 @@ const WD = ['日', '月', '火', '水', '木', '金', '土'];
           <button type="button" class="evbtn" id="here"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v4M12 18v4M2 12h4M18 12h4"></path></svg>現在地</button>
           <button type="button" class="evbtn" id="mapbtn" aria-expanded="false" aria-controls="mapbox"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"></path><path d="M9 4v14M15 6v14"></path></svg>地図で選択</button>
         </div>
-        <p class="msg" id="loc-msg" aria-live="polite"></p>
+        <p class="msg sr-empty" id="loc-msg" aria-live="polite"></p>
         <div class="mapbox" id="mapbox" hidden><canvas id="map" width="720" height="360" role="img" aria-label="世界地図。押した地点を観測地にする"></canvas></div>
         <div class="locnow"><b id="loc-name"></b><span id="loc-coord"></span></div>
         <More id="g-loc" title="緯度・経度で指定"><div class="ptab"><ParamRow d={LAT} /><ParamRow d={LON} /><ParamRow d={ELEV} /></div></More>

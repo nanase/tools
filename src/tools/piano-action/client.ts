@@ -22,7 +22,7 @@ import { reserveHeight } from '@lib/ui/keep-height';
 import { ParamGroup } from '@lib/ui/param';
 import { store } from '@lib/ui/store';
 import { storedNumber } from '@lib/ui/stored';
-import { ActionFig, DAMPER_N, damperLift, PART_TIP, type PartTip, type Ripple, thumbSvg } from './fig';
+import { ActionFig, DAMPER_N, damperLift, PART_TIP, type PartTip, type Ripple, THUMB_BLANK, thumbSvg } from './fig';
 import { LiveAction } from './live';
 import { gp, pose, type Reg } from './model';
 import { NOTE0, OCT, REGS, type RegKey, VOL0 } from './params';
@@ -167,6 +167,8 @@ function setRun(R: Run): void {
 /* ---------- 段階のコマ ---------- */
 /** 高さを取っておく段階の数（ふつうの打鍵の段階の数） */
 const STAGE_HOLD = 7;
+const frameHtml = (k: number, id: StageId, thumb: string, name: string, t: string): string =>
+  `<button type="button" class="fr${BAD.has(id) ? ' bad' : ''}" data-k="${k}" aria-pressed="false"><span class="no">${k + 1}</span><span class="fth">${thumb}</span><b>${esc(name)}</b><small>${t}</small></button>`;
 function frames(): void {
   if (!run) return;
   const R = run,
@@ -175,16 +177,14 @@ function frames(): void {
   box.style.setProperty('--nf', String(Math.max(STAGE_HOLD, L.length)));
   const html = L.map((s, i) => {
     const q = qAt(R, Math.round(repT(s) / FRAME));
-    return `<button type="button" class="fr${BAD.has(s.id) ? ' bad' : ''}" data-k="${i}" aria-pressed="false"><span class="no">${i + 1}</span><span class="fth">${thumbSvg(q, R.q0, R.rig, FOCUS[s.id])}</span><b>${esc(s.name)}</b><small>${ms(s.t0)}</small></button>`;
+    return frameHtml(i, s.id, thumbSvg(q, R.q0, R.rig, FOCUS[s.id]), s.name, ms(s.t0));
   });
   box.innerHTML = html.join('');
+  /* 名前の折り返しの行数でコマの高さが変わる（幅 360 px では「レットオフ」が 2 行）。打弦距離などで段階の顔ぶれが変わっても
+     枠の高さが変わらないよう、どの名前が並んでも収まる高さを取っておく */
   reserveHeight(
     box,
-    [
-      Array(STAGE_HOLD)
-        .fill(html[0] ?? '')
-        .join(''),
-    ],
+    [...new Set(Object.values(NAME))].map((n) => frameHtml(0, 'rest', THUMB_BLANK, n, '000.0 ms').repeat(STAGE_HOLD)),
     { html: true },
   );
 }

@@ -422,6 +422,7 @@ initFullscreen({
   focus: cv,
   popTitle: '設定',
   pop: () => [$('#tf-aux'), $('#tf-snd'), $('#tf-sets'), [$('#p-px'), $('#p-tree'), $('#p-pitch')]],
+  msg: () => sndMsg,
 });
 
 buildPyramid();
