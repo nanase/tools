@@ -223,7 +223,9 @@ function initCollapsible(): void {
       if (box.dataset.busy) return;
       box.dataset.busy = '1';
       const opening = !box.open;
+      /* 閉じる動きの間は open のままなので、中身の側（lib/acoustics/wave-job.ts）が見分けられる印を付ける */
       if (opening) box.open = true;
+      else box.dataset.closing = '1';
       const h = `${body.offsetHeight}px`;
       body.classList.add('anim');
       const frames = [
@@ -234,6 +236,7 @@ function initCollapsible(): void {
         body.classList.remove('anim');
         if (!opening) box.open = false;
         delete box.dataset.busy;
+        delete box.dataset.closing;
       });
     });
   }

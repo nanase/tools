@@ -78,7 +78,7 @@ let res: Out | null = null,
   cur: Source | null = null,
   tracks: Float32Array[] = [];
 
-/* ---------- 計算のワーカー: 動いている間に頼まれたら、終わってから最新の条件で 1 度だけ頼み直す（lib/audio/calc-loop.ts と同じ流れ） ---------- */
+/* ---------- 計算のワーカー: 動いている間に頼まれたら、終わってから最新の条件で 1 度だけ頼み直す（lib/audio/calc-loop.ts と同じ流れ。音の無い入力だけは終わりを待たない） ---------- */
 let srcN = 0,
   jobN = 0,
   busy = false,
@@ -125,7 +125,16 @@ function run(): void {
   clearTimeout(timer);
   timer = window.setTimeout(() => {
     timer = 0;
-    if (busy) again = true;
+    if (!busy) {
+      post();
+      return;
+    }
+    again = true;
+    /*
+     * 音の無い入力は終わりを待たず、前の音を止めて図を空にする（前の返事は again で捨てる）。
+     * そこを通って音のある入力へ戻ったときも、待つ間は計算中を出す
+     */
+    if (source()) $('#ab-busy').classList.remove('off');
     else post();
   }, 20);
 }
@@ -170,8 +179,9 @@ const m = (dt: string, dd: string, u = '', main = false) =>
   `<div class="m${main ? ' m-main' : ''}"><dt>${dt}</dt><dd>${dd}${u ? `<span class="u">${u}</span>` : ''}</dd></div>`;
 const kLab = (f: number) => (f >= 1000 ? `${Number((f / 1000).toFixed(1))}k` : String(Math.round(f)));
 
-/** 鳴らす音が無い（音源がまだない・計算が落ちた）: 再生を止めて、図と数値を空にする */
+/** 鳴らす音が無い（音源がまだない・計算が落ちた）: 再生を止めて図と数値を空にし、見出しは今の条件に合わせる */
 function clear(): void {
+  heads();
   starter.cancel();
   tracks = [];
   deck.set([], TEST_FS);
@@ -185,6 +195,17 @@ function clear(): void {
   setMiniX(S.mode === 'dn' ? '改善' : 'kbps', '—');
   axes(0);
   drawWave();
+}
+/** スカログラムの見出しと図の読み上げの名前。音が無くても、今の目的と条件に合わせる */
+function heads(): void {
+  const dn = S.mode === 'dn';
+  for (const [k, h] of [
+    ['b', dn ? (S.set.noise === 'none' ? '処理の前' : '雑音入り') : '原音'],
+    ['a', dn ? '除いた後' : `圧縮後（${BASES.find((b) => b[0] === S.basis)?.[1]}）`],
+  ]) {
+    txt(`#sc-h${k}`, h);
+    $(`#sc-s${k}`).setAttribute('aria-label', `${h}のスカログラム`);
+  }
 }
 /** 結果がそろったら、音・キー・波形・スカログラム・数値を入れ替える */
 function show(): void {
@@ -211,8 +232,6 @@ function show(): void {
     txt('#ab-km1', none ? dbfs(d.noisy) : `SN 比 ${fx(d.snrIn)} dB`);
     txt('#ab-km2', none ? dbfs(d.out) : `SN 比 ${fx(d.snrOut)} dB`);
     txt('#ab-km3', dbfs(d.removed));
-    txt('#sc-hb', none ? '処理の前' : '雑音入り');
-    txt('#sc-ha', '除いた後');
     html(
       '#pr-out',
       (none
@@ -232,8 +251,6 @@ function show(): void {
     txt('#ab-km0', `PCM 16 ビット ${fx(pcm, 0)} kbps`);
     txt('#ab-km1', `SN 比 ${fx(row.snr)} dB・${fx(row.kbps, 0)} kbps`);
     txt('#ab-km2', dbfs(c.diff));
-    txt('#sc-hb', '原音');
-    txt('#sc-ha', `圧縮後（${BASES.find((b) => b[0] === S.basis)?.[1]}）`);
     html(
       '#pr-out',
       m('SN 比', fx(row.snr), 'dB', true) +
@@ -245,6 +262,7 @@ function show(): void {
     txt('#m-kept', `${pct(c.kept / s.x.length)} %`);
     setMiniX('kbps', fx(row.kbps, 0));
   }
+  heads();
   deck.set(tracks, s.fs);
   starter.ready();
   paintGrid($('#sc-cb'), lut, r.scBefore.d, R, r.scBefore.cols, LO);
