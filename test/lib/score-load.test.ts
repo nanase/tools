@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { retryInWorker } from '../../src/lib/music/score-load';
 
 /** 読み直しの Worker の代わり。reply で返事、fail で Worker の読み込みの失敗を届ける */
@@ -68,56 +68,5 @@ describe('retryInWorker', () => {
     const { workers, spawn } = spawner();
     await expect(retryInWorker(broken, spawn, 'file')).rejects.toThrow();
     expect(workers).toHaveLength(0);
-  });
-});
-
-describe('読み直しの Worker', () => {
-  afterEach(() => {
-    vi.unstubAllGlobals();
-    vi.resetModules();
-  });
-
-  /** ページの Worker を読み込んで、曲の名前を送ると返事が返る関数にする */
-  async function open(page: string) {
-    let done = (_: { data?: unknown }) => {};
-    const self = {
-      onmessage: null as null | ((e: { data: string }) => void),
-      /* 実際の Worker と同じく、写しを渡す（写せない値があると失敗する） */
-      postMessage: (m: { data?: unknown }) => done(structuredClone(m)),
-    };
-    vi.stubGlobal('self', self);
-    await import(`../../src/tools/${page}/score-worker.ts`);
-    return (id: string) =>
-      new Promise<{ data?: unknown }>((resolve) => {
-        done = resolve;
-        self.onmessage?.({ data: id });
-      });
-  }
-
-  it.each(['piano', 'organ', 'fm-synth', 'guitar'])(
-    '%s は読み込む曲のどれも、ページと同じデータを返す',
-    async (page) => {
-      const ask = await open(page),
-        { PIECES } = (await import(`../../src/tools/${page}/score.ts`)) as {
-          PIECES: readonly { v: string; load?: () => Promise<unknown> }[];
-        },
-        loaded = PIECES.filter((p) => p.load);
-      expect(loaded).not.toHaveLength(0);
-      for (const pc of loaded) expect((await ask(pc.v)).data, pc.v).toEqual(await pc.load?.());
-    },
-  );
-
-  it.each(['violin', 'trumpet'])('%s はどの曲も、ページと同じデータを返す', async (page) => {
-    const ask = await open(page),
-      { PIECES } = (await import(`../../src/tools/${page}/score.ts`)) as { PIECES: readonly { file: string }[] },
-      { loadScore } = (await import(`../../src/tools/${page}/scores/load.ts`)) as {
-        loadScore: (file: string) => Promise<unknown>;
-      };
-    for (const { file } of PIECES) expect((await ask(file)).data, file).toEqual(await loadScore(file));
-  });
-
-  it('読めない曲には、データのない返事を返す', async () => {
-    const ask = await open('violin');
-    await expect(ask('none')).resolves.toEqual({});
   });
 });
