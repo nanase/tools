@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { logMap, MidiIn, type MidiSink, parseMidi, pedalOn, touchOf } from '../../src/lib/music/midi';
+import { logMap, MidiBox, MidiIn, type MidiSink, parseMidi, pedalOn, touchOf } from '../../src/lib/music/midi';
+
+vi.mock('../../src/lib/ui/dom', async () => (await import('../helpers/fake-page')).fakeDom());
 
 describe('MIDI のメッセージ', () => {
   it('打鍵・離鍵・コントロールチェンジとチャンネル（1〜16）を読む', () => {
@@ -167,5 +169,156 @@ describe('MIDI 入力', () => {
     send(a, 0xb0, 64, 127);
     send(a, 0xb0, 123, 0);
     expect(log).toEqual(['on 60 90', 'on 64 90', 'cc 64 127', 'off 60', 'off 64']);
+  });
+});
+
+const NO_SOUND = '音を出せませんでした';
+const NO_DEVICE = 'MIDI 機器がつながっていません';
+
+const settle = () => new Promise((ok) => setTimeout(ok));
+
+/** MIDI の枠を開始する。sound.ok を変えると、その後の音の準備の結果が変わる */
+async function openBox({ device = true, ok = false } = {}) {
+  const a = port('a', 'A'),
+    acc = fakeMidi(device ? [a] : []);
+  const acts = new Map<string, () => void>();
+  vi.stubGlobal('isSecureContext', true);
+  vi.stubGlobal('document', {
+    addEventListener: (type: string, f: () => void) => acts.set(type, f),
+    createElement: () => ({}),
+  });
+  const { $ } = (await import('../../src/lib/ui/dom')) as unknown as {
+    $: (s: string) => { textContent: string; click: () => void; fire: (type: string) => void };
+  };
+  /* 偽の要素は前のテストから残るので、知らせを空にしてから始める */
+  $('#midi-msg').textContent = '';
+  /* 偽の枠は閉じているので、知らせを出すと見出しを押して開く */
+  const unfold = vi.fn();
+  $('#hd-midi').click = unfold;
+  const sound = { ok };
+  const ready = vi.fn(() => Promise.resolve(sound.ok));
+  new MidiBox(sink().s, { ready });
+  const press = () => $('#midiBtn').fire('click');
+  press();
+  await settle();
+  return {
+    sound,
+    ready,
+    press,
+    unfold,
+    msg: () => $('#midi-msg').textContent,
+    key: async () => {
+      send(a, 0x90, 60, 90);
+      await settle();
+    },
+    act: async (type: 'pointerup' | 'keydown') => {
+      acts.get(type)?.();
+      await settle();
+    },
+    plug: async (connected: boolean) => {
+      a.state = connected ? 'connected' : 'disconnected';
+      acc.inputs.set('a', a);
+      acc.onstatechange?.();
+      await settle();
+    },
+  };
+}
+
+describe('MIDI の枠の「音を出せませんでした」', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('後の打鍵で音の準備ができたら消す', async () => {
+    const box = await openBox();
+    expect(box.msg()).toBe(NO_SOUND);
+    box.sound.ok = true;
+    await box.key();
+    expect(box.msg()).toBe('');
+  });
+
+  it.each(['pointerup', 'keydown'] as const)('後の画面の操作（%s）で音の準備ができたら消す', async (type) => {
+    const box = await openBox();
+    box.sound.ok = true;
+    await box.act(type);
+    expect(box.msg()).toBe('');
+  });
+
+  it('音の準備ができないうちは残す', async () => {
+    const box = await openBox();
+    await box.key();
+    await box.act('pointerup');
+    expect(box.msg()).toBe(NO_SOUND);
+  });
+
+  it('機器がつながっていなければ、消した後にそのことを知らせる', async () => {
+    const box = await openBox({ device: false });
+    expect(box.msg()).toBe(NO_SOUND);
+    box.sound.ok = true;
+    await box.act('pointerup');
+    expect(box.msg()).toBe(NO_DEVICE);
+  });
+
+  it('確かめ直して知らせを替えるときは、閉じた枠を開かない', async () => {
+    const box = await openBox({ device: false });
+    box.unfold.mockClear();
+    box.sound.ok = true;
+    await box.act('pointerup');
+    expect(box.unfold).not.toHaveBeenCalled();
+  });
+
+  it('知らせを出していなければ、打鍵や操作で音の準備をしない', async () => {
+    const box = await openBox({ ok: true });
+    await box.key();
+    await box.act('pointerup');
+    await box.act('keydown');
+    expect(box.ready).toHaveBeenCalledTimes(1);
+  });
+
+  it('音の準備ができないうちは、機器を抜き差ししても残す', async () => {
+    const box = await openBox();
+    await box.plug(false);
+    expect(box.msg()).toBe(NO_SOUND);
+    await box.plug(true);
+    expect(box.msg()).toBe(NO_SOUND);
+  });
+
+  it('機器の抜き差しで音の準備ができたら消し、その後は機器の有無を知らせる', async () => {
+    const box = await openBox();
+    box.sound.ok = true;
+    await box.plug(true);
+    expect(box.msg()).toBe('');
+    await box.plug(false);
+    expect(box.msg()).toBe(NO_DEVICE);
+  });
+
+  it('抜き差しで確かめ直して、機器がないことを知らせるときは枠を開く', async () => {
+    const box = await openBox();
+    box.unfold.mockClear();
+    box.sound.ok = true;
+    await box.plug(false);
+    expect(box.msg()).toBe(NO_DEVICE);
+    expect(box.unfold).toHaveBeenCalled();
+  });
+
+  it('止めて開始し直したら、前の失敗を持ち越さない', async () => {
+    const box = await openBox();
+    box.press(); // 停止
+    box.sound.ok = true;
+    box.press(); // 開始
+    await settle();
+    await box.plug(false);
+    expect(box.msg()).toBe(NO_DEVICE);
+  });
+
+  it('音の準備の結果より先に止めたら出さない', async () => {
+    const box = await openBox({ ok: true });
+    box.press(); // 停止
+    let finish: (ok: boolean) => void = () => undefined;
+    box.ready.mockReturnValueOnce(new Promise((r) => (finish = r)));
+    box.press(); // 開始
+    await settle();
+    box.press(); // 準備の結果を待っている間に停止
+    finish(false);
+    await settle();
+    expect(box.msg()).toBe('');
   });
 });

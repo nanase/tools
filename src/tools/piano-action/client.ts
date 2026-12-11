@@ -588,6 +588,13 @@ function readyOrOff(off = true): void {
     if (!ok && off) setSndOn(false);
   });
 }
+/* 計算の Worker が壊れたら、打弦の音を切って知らせる */
+audio.onBroken = () => {
+  ready = false;
+  if (!sndOn) return;
+  txt('#snd-msg', NO_SOUND);
+  setSndOn(false);
+};
 function soundOn(on: boolean): void {
   setSndOn(on);
   if (on) readyOrOff();

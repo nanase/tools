@@ -13,6 +13,7 @@ import { comma } from '@lib/num/format';
 import { mulberry32 as rng } from '@lib/num/rng';
 import { initToolPage } from '@lib/page/tool-page';
 import { bigO } from '@lib/ui/big-o';
+import { widthQuery } from '@lib/ui/breakpoints';
 import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
 import { type Avg, average, ENTRY, FILL, inspect, levelsFor, type Shape } from './analysis';
@@ -48,7 +49,7 @@ let ops: StageOps = [[], [], [], []];
 let pressCount = 0;
 
 /* スマートフォンの幅では数字が読める 15 個から始める */
-const SIZE_NOW = { ...SIZE, v: matchMedia('(max-width:620px)').matches ? 15 : SIZE.v };
+const SIZE_NOW = { ...SIZE, v: widthQuery('--max-620').matches ? 15 : SIZE.v };
 const page: DsPage<Cell, Stage, number, By> = new DsPage({
   id: 'bt',
   defs: DEFS,

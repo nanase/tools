@@ -39,7 +39,7 @@ export class ViolinAudio {
   private pieceId: number | null = null;
   /** 頼んだ曲の数（曲の番号に使う） */
   private seq = 0;
-  /** 計算の Worker が壊れた（読み込めないなど）。もう鳴らせない */
+  /** 計算の Worker が壊れた（読み込めない、初期化できないなど）。もう鳴らせない */
   broken = false;
   private feelV = { fluct: 1, rough: 0.03, press: 1 };
   private tuneV = [0, 0, 0, 0];
@@ -54,6 +54,8 @@ export class ViolinAudio {
   onPiece: ((v: string, dur: number, b0: number, b1: number) => void) | null = null;
   onDone: (() => void) | null = null;
   onError: ((msg: string) => void) | null = null;
+  /** 曲を始められなかったとき */
+  onPieceFail: (() => void) | null = null;
   /** 計算の Worker が壊れたとき */
   onBroken: (() => void) | null = null;
 
@@ -105,6 +107,8 @@ export class ViolinAudio {
       w.postMessage({ type: 'port', port: ch.port2 } satisfies SynthIn, [ch.port2]);
       w.onmessage = (e: MessageEvent<SynthOut>) => {
         const m = e.data;
+        /* 壊れたあとの知らせは使わない（図を止めた状態のままにする） */
+        if (this.broken) return;
         if (m.type === 'frames') this.onFrames?.(m.frames);
         else if (m.type === 'wave') this.onWave?.(m.y, m.fs);
         else if (m.type === 'piece') {
@@ -113,21 +117,15 @@ export class ViolinAudio {
           if (m.id !== this.pieceId) return;
           this.pieceId = null;
           this.onDone?.();
-        } else {
-          if (m.id !== undefined) {
-            if (m.id !== this.pieceId) return;
-            /* 始められなかった曲には 'done' が来ないので、ここで印を下ろす */
-            this.pieceId = null;
-          }
-          this.onError?.(m.msg);
+        } else if (m.fatal) this.setBroken();
+        else if (m.id === undefined) this.onError?.(m.msg);
+        else if (m.id === this.pieceId) {
+          /* 始められなかった曲には 'done' が来ないので、ここで印を下ろす */
+          this.pieceId = null;
+          this.onPieceFail?.();
         }
       };
-      w.onerror = () => {
-        this.broken = true;
-        this.bowing = false;
-        this.pieceId = null;
-        this.onBroken?.();
-      };
+      w.onerror = () => this.setBroken();
       this.synth = w;
       this.send({ type: 'feel', ...this.feelV });
       this.send({ type: 'tune', cent: this.tuneV });
@@ -137,6 +135,14 @@ export class ViolinAudio {
     } catch {
       return false;
     }
+  }
+
+  /** もう鳴らせないことにして知らせる */
+  private setBroken(): void {
+    this.broken = true;
+    this.bowing = false;
+    this.pieceId = null;
+    this.onBroken?.();
   }
 
   private post(m: VnMsg): void {

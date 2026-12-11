@@ -9,6 +9,7 @@ import { perfNow } from '@lib/num/clock';
 import { comma } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
 import { bigO } from '@lib/ui/big-o';
+import { widthQuery } from '@lib/ui/breakpoints';
 import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
 import { RM } from '@lib/ui/motion';
@@ -601,7 +602,7 @@ $('#so-tb').addEventListener('click', (e) => {
     setAlg(cell.dataset.a as string);
     setDist(cell.dataset.d as Dist);
     build();
-    if (matchMedia('(max-width:999.98px)').matches) figTop();
+    if (widthQuery('--not-pc').matches) figTop();
     clock.set(true);
   }
 });

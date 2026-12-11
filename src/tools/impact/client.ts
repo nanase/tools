@@ -13,7 +13,7 @@ import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
 import { bodyView, CrossFig, craterView, defaultView, PRE_N, RATIO, type View, zoomLimits } from './fig';
 import { BODIES, type BodyKey, type Condition, EJECTA, type ImpactorKey, plan, type TargetKey } from './model';
-import { fmtLen, fmtMt, fmtT, PARAMS, type PKey, PRESETS, sci } from './params';
+import { fmtLen, fmtMt, fmtT, kindNote, PARAMS, type PKey, PRESETS, sci } from './params';
 import { addFrame, analyze, type Run } from './run';
 import type { Out } from './worker';
 
@@ -419,7 +419,7 @@ function showOut(): void {
   O.dp.textContent = m ? fmtLen(m.depth) : wait;
   O.dps.textContent = burst || !inRange ? '' : `文献の式 ${fmtLen(pl.f.dfr)}`;
   O.kind.textContent = burst || c.tgt === 'water' ? '—' : pl.f.kind;
-  O.kinds.textContent = burst || c.tgt === 'water' || !inRange ? '' : `${fmtLen(pl.f.Dc)} から複雑クレーター`;
+  O.kinds.textContent = burst || c.tgt === 'water' || !inRange ? '' : kindNote(pl.f.Dc);
   O.v.textContent = `${(pl.e.v / 1000).toFixed(1)} km/s`;
   O.vs.textContent =
     pl.e.kind === 'none'

@@ -8,6 +8,7 @@ import { WaveView } from '@lib/acoustics/wave-view';
 import { noteName } from '@lib/music/note';
 import { ampDb } from '@lib/num/db';
 import { fmtR, plain, ro } from '@lib/num/format';
+import { widthQuery } from '@lib/ui/breakpoints';
 import type { Choice } from '@lib/ui/choice';
 import { $, $$, setHtml as html, setText as txt } from '@lib/ui/dom';
 import type { OrganAudio } from './audio';
@@ -131,7 +132,7 @@ export function createView(c: ViewCtx) {
   keys.setSlow(Number(sl.value));
   /* 狭い画面では管を短くする（ページの CSS の狭い画面と同じ幅） */
   {
-    const narrow = matchMedia('(max-width:559px)');
+    const narrow = widthQuery('--max-559');
     keys.setCompact(narrow.matches);
     narrow.addEventListener('change', (e) => keys.setCompact(e.matches));
   }
