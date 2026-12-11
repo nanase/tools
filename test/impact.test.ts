@@ -206,6 +206,27 @@ describe('表記', () => {
     expect(mt(9999.7)).toBe('1.0 × 10⁴ Mt');
     expect(sci(9999.4)).toBe('9999');
   });
+  it('丸めて 1 秒・10 秒になる時間は、桁を減らして書く', () => {
+    expect(fmtT(0.994)).toBe('0.99 秒');
+    expect(fmtT(0.996)).toBe('1.0 秒');
+    expect(fmtT(1)).toBe('1.0 秒');
+    expect(fmtT(9.94)).toBe('9.9 秒');
+    expect(fmtT(9.96)).toBe('10 秒');
+    expect(fmtT(10)).toBe('10 秒');
+  });
+  it('丸めて 120 秒・60 分になる時間は、次の単位で書く', () => {
+    expect(fmtT(119.4)).toBe('119 秒');
+    expect(fmtT(119.5)).toBe('2.0 分');
+    expect(fmtT(120)).toBe('2.0 分');
+    expect(fmtT(3596)).toBe('59.9 分');
+    expect(fmtT(3598)).toBe('1.0 時間');
+    expect(fmtT(3600)).toBe('1.0 時間');
+  });
+  it('丸めて 1000 m になる長さは、km で書く', () => {
+    expect(fmtLen(999.4)).toBe('999 m');
+    expect(fmtLen(999.5)).toBe('1 km');
+    expect(fmtLen(1000)).toBe('1 km');
+  });
 });
 
 describe('計算（粗い格子）', () => {

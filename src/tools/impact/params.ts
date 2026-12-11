@@ -5,11 +5,11 @@ import type { BodyKey, ImpactorKey, TargetKey } from './model';
 
 export type PKey = 'L' | 'v' | 'th';
 
-/** 長さの表記（例 500 m、1.75 km、12300 km） */
+/** 長さの表記（例 500 m、1.75 km、12300 km）。丸めて 1000 m になる長さは km で書く */
 export const fmtLen = (m: number): string =>
   m >= 1e5
     ? `${comma(Math.round(m / 1000))} km`
-    : m >= 1000
+    : Math.round(m) >= 1000
       ? `${Number((m / 1000).toFixed(m >= 1e4 ? 1 : 2))} km`
       : `${Number(m.toFixed(m >= 100 ? 0 : 1))} m`;
 const lenView = (v: number) => (v >= 1000 ? `${Number((v / 1000).toFixed(2))} km` : `${v} m`);
@@ -155,16 +155,16 @@ export const PRESETS: readonly Preset[] = [
 ];
 
 /** 時間の表記 */
-export const fmtT = (s: number): string =>
-  s >= 3600
-    ? `${(s / 3600).toFixed(1)} 時間`
-    : s >= 120
-      ? `${(s / 60).toFixed(1)} 分`
-      : s >= 10
-        ? `${s.toFixed(0)} 秒`
-        : s >= 1
-          ? `${s.toFixed(1)} 秒`
-          : `${s.toFixed(2)} 秒`;
+export function fmtT(s: number): string {
+  /* どの単位と桁にするかは、丸めた後の値で決める */
+  const two = s.toFixed(2);
+  if (Number(two) < 1) return `${two} 秒`;
+  const one = s.toFixed(1);
+  if (Number(one) < 10) return `${one} 秒`;
+  if (Math.round(s) < 120) return `${s.toFixed(0)} 秒`;
+  const min = (s / 60).toFixed(1);
+  return Number(min) < 60 ? `${min} 分` : `${(s / 3600).toFixed(1)} 時間`;
+}
 
 /** 上付きの指数で書く（例 7.4 × 10⁴） */
 export function sci(x: number): string {
