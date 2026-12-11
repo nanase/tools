@@ -8,6 +8,8 @@ import {
   hexToLinear,
   kelvinRgb,
   linearToSrgb,
+  mix,
+  parseRgb,
   srgbToLinear,
   XYZ_TO_SRGB,
   xyzToRgb,
@@ -220,5 +222,59 @@ vec3 srgb(vec3 c) {
   return srgbEncode(clamp(c, 0.0, 1.0));
 }`),
     );
+  });
+});
+
+/** circuit/flow の rgbOf（trim・#rgb・rgb() を読み、読めない 16 進は 0） */
+function legacyRgbOf(s: string): [number, number, number] {
+  const h = s.trim();
+  if (h.startsWith('#')) {
+    const x = h.length === 4 ? [...h.slice(1)].map((c) => c + c).join('') : h.slice(1, 7);
+    return [0, 2, 4].map((i) => Number.parseInt(x.slice(i, i + 2), 16) || 0) as [number, number, number];
+  }
+  const m = h.match(/[\d.]+/g) ?? ['0', '0', '0'];
+  return [Number(m[0]), Number(m[1]), Number(m[2])];
+}
+/** mix の中にあった解析（# を除いた 16 進だけ） */
+function legacyMixParse(h: string): number[] {
+  const x = h.replace('#', '');
+  return x.length === 3
+    ? [...x].map((ch) => Number.parseInt(ch + ch, 16))
+    : [0, 2, 4].map((i) => Number.parseInt(x.slice(i, i + 2), 16));
+}
+
+/** ページの CSS 変数に実際にある形（#rrggbb・#rgb） */
+const HEX = ['#000', '#fff', '#a3abb1', '#5d9e00', '#566069', '#a8e04a', '#F2C230', '#08090a', '#c3c9c2'];
+
+describe('色の文字列の解析', () => {
+  it('parseRgb は circuit/flow の写しと同じ', () => {
+    for (const s of [
+      ...HEX,
+      ' #abc ',
+      '#11223344',
+      '#zzz',
+      'rgb(1, 2, 3)',
+      'rgba(10,20,30,0.5)',
+      'rgb(1.5 2 3)',
+      'red',
+    ])
+      expect(parseRgb(s)).toEqual(legacyRgbOf(s));
+  });
+  it('空の文字列は、mix にあった解析と同じく NaN', () => {
+    expect(parseRgb('')).toEqual(legacyMixParse(''));
+    expect(mix('', '#fff', 0.5)).toBe('rgb(NaN,NaN,NaN)');
+    expect(mix('', 'rgb(1,2,3)', 0.35)).toBe('rgb(NaN,NaN,NaN)');
+  });
+  it('#rrggbb と #rgb では、mix にあった解析とも同じ', () => {
+    for (const s of HEX) expect(parseRgb(s)).toEqual(legacyMixParse(s));
+  });
+  it('mix は写しと同じ', () => {
+    for (const a of HEX)
+      for (const b of HEX)
+        for (const u of [0, 0.14, 0.4, 0.55, 0.86, 1]) {
+          const A = legacyMixParse(a),
+            B = legacyMixParse(b);
+          expect(mix(a, b, u)).toBe(`rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * u)).join(',')})`);
+        }
   });
 });

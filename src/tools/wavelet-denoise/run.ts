@@ -2,7 +2,7 @@
  * 音を処理する流れ（DOM に依存しない）。雑音除去（閾値の規則・σ の推定・硬い／柔らかい・ずらして平均）と、
  * 同じ数の係数を残す圧縮（ウェーブレット・DCT・DFT・MDCT）。聴き比べる音と数値を返す
  */
-import { type Coeffs, maxLevel, type Shrink, snr, type Wav, wavedec, waverec } from '../wavelet/dwt';
+import { type Coeffs, maxLevel, type Shrink, snr, type Wav, wavedec, waverec } from '@lib/dsp/dwt';
 import { bits, dequantize, keepAbove, kth, quantize } from './code';
 import { dct, idct, imdct, irdft, mdct, rdft } from './fourier';
 import { apply, levelSigma, plan, type Rule, type SigmaMode } from './thresh';

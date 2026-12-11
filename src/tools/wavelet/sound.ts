@@ -1,7 +1,17 @@
 /**
  * 音で聞く: 音の列を DWT で分けて係数を捨て、戻した音を作る。DOM に依存しない
  */
-import { compress, denoise, maxLevel, type Shrink, sigmaMad, universal, type Wav, wavedec, waverec } from './dwt';
+import {
+  compress,
+  denoise,
+  maxLevel,
+  type Shrink,
+  sigmaMad,
+  universal,
+  type Wav,
+  wavedec,
+  waverec,
+} from '@lib/dsp/dwt';
 import { gauss, rng } from './signals';
 
 export type AudioTest = 'sweep' | 'mix';

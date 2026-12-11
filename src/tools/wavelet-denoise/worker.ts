@@ -3,10 +3,10 @@
  * 雑音除去・圧縮の条件ごとに、聴き比べる音・数値・スカログラム（dBFS）を返す
  */
 
+import type { Wav } from '@lib/dsp/dwt';
 import { ampDbPlus } from '@lib/num/db';
-import type { Wav } from '../wavelet/dwt';
-import { freqs, ScaloBank } from '../wavelet/live';
 import { addNoise } from './clips';
+import { freqs, ScaloBank } from './live';
 import { BASES, type Basis, compressAudio, denoiseAudio, diff, snr } from './run';
 import type { DnSet } from './set';
 

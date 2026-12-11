@@ -6,6 +6,7 @@
 import { onPick, pickAct } from '@lib/audio/gesture';
 import { LevelMeter } from '@lib/audio/level';
 import { drawLv } from '@lib/audio/level-meter';
+import { FS0 } from '@lib/dsp/filter-params';
 import { ampDb } from '@lib/num/db';
 import { fixed, fmt, fmtR, minus, parts, ro, sig } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
@@ -135,7 +136,7 @@ const save = () =>
 /** 周波数特性のカーソル（単位円の上の点 e^{jω}） */
 let w = Math.PI / 3;
 let P: Plane = plane(viewOf(pts));
-let fs = 48e3;
+let fs = FS0;
 let gm: GainMode = 'one';
 let ch2: 'ph' | 'gd' = 'ph';
 let lin = true;
@@ -278,9 +279,14 @@ function drawGeo(): void {
   html('#geo-aux', `<i>ω</i> = ${wPi(w)}（${fmtR(fw(w), 'Hz', 4)}）`);
 }
 /* 式の高さは数値（負の数の括弧・分数の桁）で数 px 変わる。カーソルを動かしても下の表が上下しないよう、
-   これまでの最大の高さを保つ（幅が変わったら測り直す） */
+   これまでの最大の高さを保つ（幅が変わるか、書体を読み込んだら測り直す） */
 let geoH = 0,
   geoW = 0;
+/* 書体の読み込み前に測った高さは合わないので、幅を無効な値にして測り直させる */
+document.fonts?.addEventListener('loadingdone', () => {
+  geoW = -1;
+  holdGeoEq();
+});
 function holdGeoEq(): void {
   const eq = $('#geo-eq'),
     r = eq.getBoundingClientRect();

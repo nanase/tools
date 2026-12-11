@@ -8,7 +8,7 @@ import { initInput } from '@lib/audio-input/input';
 import { perfNow } from '@lib/num/clock';
 import { fmt, fmtR, minus, ro } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
-import { Choice } from '@lib/ui/choice';
+import { Choice, choice } from '@lib/ui/choice';
 import { $, setHtml as html, setText as txt } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { DV } from '@lib/ui/scope';
@@ -69,7 +69,6 @@ const g = new ParamGroup<Key>(PARAMS, (v, k) => {
   if (k === 'tl') O.lvT = perfNow() + 1500;
   labels();
 });
-const choice = <V extends string>(k: string, fn: (v: V) => void) => new Choice<V>($(`#p-${k}`), fn);
 choice<'ov' | 'sp'>('lay', (v) => {
   O.lay = v;
   labels();

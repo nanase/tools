@@ -5,7 +5,7 @@
  * 大きさは包絡の和で割り、振幅 1 の正弦波がその周波数の行で 1（0 dBFS）になるようにそろえる
  * （スペクトラムアナライザの dBFS と比べられる）
  */
-import { W0 } from './cwt';
+import { W0 } from '@lib/dsp/morlet';
 
 /** 核の打ち切り（±σ の何倍まで持つか）。4 で包絡は e^(−8) ≈ −70 dB */
 export const CUT = 4;

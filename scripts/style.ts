@@ -337,8 +337,8 @@ async function record(page: string, origin: string): Promise<{ recs: Record<stri
   const t0 = Date.now();
   const recs: Record<string, StyleRec> = {};
   /*
-   * 開いたばかりのレンダラでは、そのページの 1 回目だけ寸法が違うことがある（pole-zero の #geo-eq の min-height は、
-   * フォントなどの用意ができる前に測った高さが入る）。捨てるつもりで 1 回開いて、用意を済ませてから記録する
+   * 開いたばかりのレンダラでは、そのページの 1 回目だけ寸法が違うことがある（フォントなどの用意ができる前に
+   * ページが寸法を測ると起きる）。捨てるつもりで 1 回開いて、用意を済ませてから記録する
    */
   await visit(page, COMBOS[0] as Combo, origin);
   for (const c of COMBOS) {

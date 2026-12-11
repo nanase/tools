@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { DotRun } from '../../src/lib/circuit/flow';
+import { DotRun, NetColors } from '../../src/lib/circuit/flow';
 
 /** 粒の代わり。書いた属性を残す */
 function circle() {
@@ -63,5 +63,16 @@ describe('DotRun の長さ 0 の区間', () => {
       ['7.0', '0.0', 'visible'],
       ['14.0', '7.0', 'visible'],
     ]);
+  });
+});
+
+describe('NetColors', () => {
+  it('color は、読む前の 2 色の間を電圧の割合で混ぜ、範囲の外は端で止める', () => {
+    const c = new NetColors({} as Element, '--v0', '--v1', ['#000', '#fff']);
+    expect(c.color(0, 5)).toBe('rgb(150,150,150)');
+    expect(c.color(2.5, 5)).toBe('rgb(125,165,95)');
+    expect(c.color(9, 5)).toBe('rgb(100,180,40)');
+    expect(c.color(-1, 5)).toBe('rgb(150,150,150)');
+    expect(c.color(3, 0)).toBe('rgb(150,150,150)');
   });
 });

@@ -2,78 +2,70 @@
  * 表示窓に描く SVG の組み立て（DOM に依存しない）: 胴の応答（対数の周波数軸）。
  * 音の波形とスペクトラムは、ギターのページと同じもの（lib/acoustics/plot.ts）を使う
  */
-import { ampDbPlus } from '@lib/num/db';
+import { type Mag, RESP_H, type ResponseCurves, ResponsePlot } from '@lib/acoustics/response-plot';
+import { ampDb, ampDbPlus } from '@lib/num/db';
 import { fmt, minus } from '@lib/num/format';
-import { logAxis } from '@lib/plot/log-axis';
-import { logGridSvg } from '@lib/plot/log-grid';
-import { DV, SW } from '@lib/ui/scope';
 import { type Body, radiation, yTop } from './body';
 
 /* ---------- 胴の応答: 100 Hz – 10 kHz、10 × 6 div ---------- */
-export const BH = 6 * DV;
-const F0 = 100,
-  F1 = 10000;
-const axis = logAxis(F0, F1, SW);
-const LX = axis.x;
-export const fAtX = axis.f;
-/** 縦軸の上端 [dB] と 1 div あたり [dB]: CH1 アドミタンス（dB re 1 s/kg）、CH2 音圧 ÷ 力（dB re 1 Pa/N） */
-const Y1_TOP = -10,
-  Y2_TOP = 10,
-  DB_DIV = 10;
+export const BH = RESP_H;
+/** y1Top は CH1 アドミタンス（dB re 1 s/kg）、y2Top は CH2 音圧 ÷ 力（dB re 1 Pa/N）の上端 */
+const R = new ResponsePlot({
+  f0: 100,
+  f1: 10000,
+  y1Top: -10,
+  y2Top: 10,
+  n: 400,
+  ticks: [100, 200, 500, 1000, 2000, 5000, 10000],
+  curveDb: (a) => ampDbPlus(a, 1e-12),
+});
+/** 駒の上端の水平のアドミタンス */
+const yOf =
+  (b: Body): Mag =>
+  (f) => {
+    const y = yTop(b, f);
+    return Math.hypot(y.re, y.im);
+  };
+/** 水平の力に対する音圧（1.2 m 先、左右の平均のパワー） */
+const pOf =
+  (b: Body): Mag =>
+  (f) => {
+    const r0 = radiation(b, f, 0),
+      r1 = radiation(b, f, 1);
+    return Math.sqrt((r0.re ** 2 + r0.im ** 2 + r1.re ** 2 + r1.im ** 2) / 2);
+  };
 
 /** 目盛り（ビルド時に使う） */
 export function bodyGrid(): string {
-  return logGridSvg(F0, F1, BH, LX);
+  return R.grid();
 }
 
-export interface BodyPlot {
-  y: string;
-  p: string;
+export interface BodyPlot extends ResponseCurves {
   /** シグネチャモードの縦線と名前 */
   marks: string;
-  /** 弦の部分音の印（下端） */
-  partials: string;
-  axes: string;
 }
 
-const yDb = (db: number, top: number) => Math.max(-6, Math.min(BH + 6, ((top - db) / DB_DIV) * DV));
-
-/**
- * 駒の上端の水平のアドミタンスと、水平の力に対する音圧（1.2 m 先、左右の平均のパワー）の周波数特性。
- * fs は印を付ける部分音の周波数
- */
+/** アドミタンスと音圧の周波数特性。fs は印を付ける部分音の周波数 */
 export function bodyPlot(b: Body, fs: readonly number[]): BodyPlot {
-  let y = '',
-    p = '';
-  const n = 400;
-  for (let i = 0; i <= n; i++) {
-    const x = (i / n) * SW,
-      f = fAtX(x),
-      ya = yTop(b, f),
-      r0 = radiation(b, f, 0),
-      r1 = radiation(b, f, 1),
-      pa = Math.sqrt((r0.re ** 2 + r0.im ** 2 + r1.re ** 2 + r1.im ** 2) / 2);
-    y += `${i ? 'L' : 'M'}${x.toFixed(1)} ${yDb(ampDbPlus(Math.hypot(ya.re, ya.im), 1e-12), Y1_TOP).toFixed(1)}`;
-    p += `${i ? 'L' : 'M'}${x.toFixed(1)} ${yDb(ampDbPlus(pa, 1e-12), Y2_TOP).toFixed(1)}`;
-  }
+  const c = R.plot(yOf(b), pOf(b), fs);
   let marks = '',
     /* 名前が重ならないように、前の名前から 24 px 以上離す（右へずらす） */
     last = -1e9;
   for (const m of b.raw.filter((r) => r.name).sort((p, q) => p.f - q.f)) {
-    const x = LX(m.f),
+    const x = R.x(m.f),
       lab = m.name === 'B1-' ? 'B1⁻' : m.name === 'B1+' ? 'B1⁺' : m.name,
       tx = Math.max(x, last + 24);
     last = tx;
     marks += `<path class="mkl" d="M${x.toFixed(1)} 0V${BH}"/><text class="mkt" x="${tx.toFixed(1)}" y="-4" text-anchor="middle">${lab}</text>`;
   }
-  let partials = '';
-  for (const f of fs) if (f > F0 && f < F1) partials += `M${LX(f).toFixed(1)} ${BH}v-7`;
-  let axes = '';
-  for (const f of [100, 200, 500, 1000, 2000, 5000, 10000])
-    axes += `<text x="${LX(f).toFixed(1)}" y="${BH + 17}" text-anchor="middle">${fmt(f, 'Hz', 3).replace(' ', '')}</text>`;
-  for (let j = 0; j <= 6; j += 2) {
-    axes += `<text x="-8" y="${j * DV + 4}" text-anchor="end">${minus(String(Y1_TOP - j * DB_DIV))}</text>`;
-    axes += `<text class="r2" x="${SW + 8}" y="${j * DV + 4}">${minus(String(Y2_TOP - j * DB_DIV))}</text>`;
-  }
-  return { y, p, marks, partials: `<path class="mkp" d="${partials}"/>`, axes };
+  return { ...c, marks };
+}
+
+/** 横位置 x のカーソルの縦線と読み（周波数の書き方がピアノ・ギターと違うので、R.read は使わない） */
+export function bodyRead(b: Body, x: number): { d: string; text: string } {
+  const f = R.f(x);
+  return {
+    d: `M${x.toFixed(1)} 0V${BH}`,
+    text: `${fmt(f, 'Hz', 3)}  CH1 ${minus(ampDb(yOf(b)(f)).toFixed(1))} dB  CH2 ${minus(ampDb(pOf(b)(f)).toFixed(1))} dB`,
+  };
 }

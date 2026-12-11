@@ -2,7 +2,7 @@
  * 時間と周波数の平面の箱（DOM に依存しない）。時間は長さ N の区間を 0〜1、周波数はナイキストを 1 とする。
  * STFT は L 点ごとに同じ大きさの箱、DWT は係数 1 つにつき 1 つの箱（低い段ほど横長）
  */
-import { type Coeffs, type Wav, wavedec, waverec } from './dwt';
+import { type Coeffs, type Wav, wavedec, waverec } from '@lib/dsp/dwt';
 import { stftWindow } from './tf';
 
 export interface Tile {

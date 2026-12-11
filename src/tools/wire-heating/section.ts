@@ -1,6 +1,7 @@
 /** 配線の発熱のページの図: 線の断面の電流密度と、熱の行き先 */
 
-import { COL, font, heat, lenText, mix, sizeCv } from './paint';
+import { mix } from '@lib/gfx/color';
+import { COL, font, heat, lenText, sizeCv } from './paint';
 import type { Bal, WireSim } from './sim';
 import type { Ctx, WireOpt } from './types';
 import { acFactor, rhoAt, roundJ, skinDepth } from './wire';

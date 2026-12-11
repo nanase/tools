@@ -5,9 +5,9 @@
  */
 
 import { sgLut } from '../../../src/lib/plot/colormap';
-import { freqs } from '../../../src/tools/wavelet/live';
 import { addNoise, clip } from '../../../src/tools/wavelet-denoise/clips';
 import { el, fx, paintGrid, wave } from '../../../src/tools/wavelet-denoise/fig';
+import { freqs } from '../../../src/tools/wavelet-denoise/live';
 import { canvas, dumpEl, FakeEl as El, type FakeEl, type Scenes } from '../support';
 
 const LO = -90,

@@ -3,7 +3,7 @@
  * 入力の枠（#ls-src・#p-src・#ls-tab・#ls-file・#ls-rec）の配線と、Worker へ送る音源の控えを持つ。
  * 状態（種類・音源・周波数・ファイルとマイクの音）はページの状態の入れ物に置き、ページの計算もそこから読む。
  * Worker 側は lib/audio/listen-job.ts の SourceCache、計算の頼み方は lib/audio/calc-loop.ts の CalcLoop。
- * ファイルの読み込みは audio-file.ts、録音は recorder.ts。固定の id を使うので、1 ページに 1 本だけ置く
+ * ファイルの入力は listen-file.ts、録音は recorder.ts。固定の id を使うので、1 ページに 1 本だけ置く
  */
 import type { Deck } from '@lib/audio/deck';
 import type { GenJob, SrcJob } from '@lib/audio/listen-job';
@@ -11,7 +11,7 @@ import { hasFreq, type SrcName } from '@lib/audio/test-source';
 import { Choice } from '@lib/ui/choice';
 import { asleep } from '@lib/ui/device';
 import { $ } from '@lib/ui/dom';
-import { bindAudioFile } from './audio-file';
+import { bindListenFile } from './listen-file';
 import { bindRecorder, Recorder } from './recorder';
 
 export type SrcKind = 'test' | 'file' | 'mic';
@@ -63,11 +63,7 @@ export class ListenSource {
     });
 
     /* ファイル: 選ぶ・枠へ落とす */
-    bindAudioFile({
-      input: $<HTMLInputElement>('#ls-file'),
-      button: $('#ls-fileBtn'),
-      drop: $('.a-set'),
-      msg: $('#ls-fileMsg'),
+    bindListenFile({
       max: o.max,
       context: () => deck.ctx(),
       take: (b, n) => {
@@ -77,10 +73,8 @@ export class ListenSource {
         };
         this.key = '';
       },
-      onLoad: () => {
-        if (s.kind !== 'file') $<HTMLButtonElement>('#ls-src button[data-v="file"]').click();
-        else run();
-      },
+      isFile: () => s.kind === 'file',
+      reload: run,
     });
 
     /* マイク: 押すと録り始め、もう一度押すか上限の秒数で止める */
