@@ -3,6 +3,7 @@
  * 楽器のページの音の波形の枠（開閉する枠）: 表示の切り替え（Seg）と、波形・スペクトルの表示窓、表示の設定。
  * 動作は lib/acoustics/wave-view.ts の WaveView（計算は lib/acoustics/wave-job.ts の WaveJobs か、ページ）。
  * 波形とスペクトルのほかに出す表示（ピアノのハンマーの力）は、views に足して、表示窓を <div id="v-<値>" hidden> に包んで slot に置く。
+ * #w-msg は、音を作れなかったときの知らせ（WaveView の fail）。
  * 固定の id（#p-ov・#v-yt・#v-sp・#w-*・#s-*・#g-yt・#g-sp・#p-span・#p-fmax）と、枠の class（a-wave）を使うので、1 ページに 1 本。
  * 枠の class は WaveView が details.a-wave で引く
  */
@@ -31,6 +32,7 @@ const { views, spans, spanSub, span, cursor } = Astro.props;
 ---
 <Collapsible hid="hd-wave" title="音の波形" class="a-wave">
   <Seg id="p-ov" label="表示" choices={views} value="yt" class="wv-sw" />
+  <p class="msg er snd-msg" id="w-msg" aria-live="polite"></p>
   <div id="v-yt">
     <div class="sbar">
       <span class="stag"><i class="sw" aria-hidden="true"></i>CH1 音圧 <b class="hw" id="w-vd" data-ph="0.005 Pa"></b>/div</span>
