@@ -7,7 +7,7 @@
   .a-riv{grid-area:riv}.a-side{grid-area:side}
 }
 
-.m-main .m-note{font-size:12.5px;letter-spacing:0}
+.m-main .m-note{font-size:12.5px}
 
 .sbar .wn{color:var(--warn);font-weight:700}
 
