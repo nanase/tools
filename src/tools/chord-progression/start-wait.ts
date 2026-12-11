@@ -5,29 +5,32 @@
 import { asleep } from '@lib/ui/device';
 
 export class StartWait {
-  /** 待っている弾き始め（待っていなければ null） */
-  private cur: object | null = null;
+  /** 弾き始めの通し番号 */
+  private seq = 0;
+  /** 待っている弾き始めの番号（待っていなければ 0） */
+  private pending = 0;
 
   /** 音の準備を待っている弾き始めがあるか */
   get waiting(): boolean {
-    return this.cur !== null;
+    return this.pending !== 0;
   }
 
   /** 待っている弾き始めを取りやめる */
   cancel(): void {
-    this.cur = null;
+    this.pending = 0;
   }
 
   /**
-   * ready を呼んで音の準備を待ち、鳴らせるかを返す。弾かないときは null:
-   * 待つ間に取りやめたときと、待つ間にスマートフォンやタブレットで画面が隠れて、準備ができても隠れたままのとき
+   * ready を呼んで音の準備を待ち、鳴らせるかを返す（ready が例外を投げたら false）。弾かないときは null:
+   * 待つ間に取りやめたときと、準備ができた時点でスマートフォンやタブレットの画面が隠れているとき
    */
   async run(ready: () => Promise<boolean>): Promise<boolean | null> {
-    const mine = {};
-    this.cur = mine;
-    const ok = await ready();
-    if (this.cur !== mine) return null;
-    this.cur = null;
-    return asleep() ? null : ok;
+    const id = ++this.seq;
+    this.pending = id;
+    const ok = await ready().catch(() => false);
+    if (this.pending !== id) return null;
+    this.pending = 0;
+    /* 鳴らせなかったことは、画面が隠れていても知らせる */
+    return ok && asleep() ? null : ok;
   }
 }

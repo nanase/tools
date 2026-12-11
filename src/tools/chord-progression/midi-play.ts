@@ -327,7 +327,7 @@ export class MidiPlay {
       }
     }
   }
-  /** 演奏を止める。fade なら鳴っている音もすぐ消す */
+  /** 演奏を止める（弾き始めを待っていれば取りやめる）。fade なら鳴っている音もすぐ消す */
   halt(fade = false): void {
     this.wait.cancel();
     clearInterval(this.timer);

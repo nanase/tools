@@ -10,7 +10,14 @@ import { FakeAc, stubAudio } from './helpers/fake-audio';
 import { smfBytes } from './smf-bytes';
 
 vi.mock('../src/lib/page/tool-page', () => ({ initToolPage: () => {} }));
-vi.mock('../src/lib/ui/dom', async () => (await import('./helpers/fake-page')).fakeDom());
+/** 音の知らせの欄に書いた文 */
+const notice = vi.hoisted(() => ({ text: '' }));
+vi.mock('../src/lib/ui/dom', async () => ({
+  ...(await import('./helpers/fake-page')).fakeDom(),
+  setText: (_: string, s: string) => {
+    notice.text = s;
+  },
+}));
 vi.mock('../src/lib/ui/choice', async () => ({
   Choice: (await import('./helpers/fake-page')).fakeChoice(new Map()),
 }));
@@ -36,6 +43,7 @@ beforeEach(() => {
   loads = [];
   acs = [];
   raf.mockClear();
+  notice.text = '';
   stubAudio();
   vi.stubGlobal(
     'AudioContext',
@@ -56,10 +64,11 @@ beforeEach(() => {
     },
     removeEventListener: () => {},
   });
-  vi.stubGlobal('matchMedia', () => ({ matches: page.handheld }));
+  vi.stubGlobal('matchMedia', (q: string) => ({ matches: q === '(pointer: coarse)' && page.handheld }));
   vi.stubGlobal('requestAnimationFrame', raf);
 });
 afterEach(() => {
+  vi.restoreAllMocks();
   vi.useRealTimers();
   vi.unstubAllGlobals();
 });
@@ -134,7 +143,7 @@ describe.each([
     expect(loops()).toBe(0);
   });
 
-  it('読み込み中に曲を開き直して弾いても、演奏のループは 1 本', async () => {
+  it('読み込み中に止めて弾き直しても（曲を開き直すとき）、演奏のループは 1 本', async () => {
     const { play, halt } = await open();
     void play();
     halt();
@@ -168,6 +177,27 @@ describe.each([
     void play();
     hide(true);
     hide(false);
+    await loaded();
+    expect(isPlaying()).toBe(true);
+  });
+
+  it('読み込み中に隠れて鳴らせなかったら、知らせる', async () => {
+    page.handheld = true;
+    const { play, isPlaying } = await open();
+    vi.spyOn(FakeAc.prototype, 'resume').mockImplementation(() => Promise.resolve());
+    void play();
+    hide(true);
+    await loaded();
+    expect(isPlaying()).toBe(false);
+    expect(notice.text).toBe('音を出せませんでした');
+  });
+
+  it('音の準備が例外で終わったら知らせて、次に押すと弾く', async () => {
+    const { play, isPlaying, audio } = await open();
+    vi.spyOn(audio, 'ready').mockRejectedValueOnce(new Error('init'));
+    await play();
+    expect(notice.text).toBe('音を出せませんでした');
+    void play();
     await loaded();
     expect(isPlaying()).toBe(true);
   });

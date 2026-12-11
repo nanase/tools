@@ -503,7 +503,7 @@ export class Player {
       this.onEnd?.();
     }
   }
-  /** 演奏を止める。予約していない音は捨て、鳴っている音は鍵を離すように消す（ギターの弦は鳴らしたまま）。fade なら全部消す */
+  /** 演奏を止める（弾き始めを待っていれば取りやめる）。予約していない音は捨て、鳴っている音は鍵を離すように消す（ギターの弦は鳴らしたまま）。fade なら全部消す */
   halt(fade = false): void {
     this.wait.cancel();
     clearInterval(this.timer);

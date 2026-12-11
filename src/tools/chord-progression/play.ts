@@ -53,8 +53,8 @@ export function syncPlay(): void {
 export async function play(): Promise<void> {
   if (isPlaying()) return pause();
   /* 音の準備を待つ間の押し直しは、演奏中の押し直しと同じように止める */
-  const cur = S.M ? mplay : player;
-  if (cur.starting) return cur.halt();
+  const engine = S.M ? mplay : player;
+  if (engine.starting) return engine.halt();
   if (previewBus) audio.drop(previewBus);
   const k = S.sel ?? S.cue;
   const ok = await (S.M ? mplay.start(k > 0 ? (S.entries[k]?.start ?? 0) : 0) : player.start(k));
