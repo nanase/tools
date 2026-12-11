@@ -1,10 +1,10 @@
 ---
 /**
  * タイムコードの枠の中身: 凡例、60 秒ぶんのバー、選んだ秒の説明。符号の色と説明は各ページの client.ts が入れる。
- * JJY のページと JJY デコーダで共有する。バーの前に置くもの（デコーダの分の選択など）は既定の slot
+ * JJY のページと JJY デコーダで共有する。バーの前に置くもの（デコーダの分の選択など）は既定の slot。id が固定なので 1 ページに 1 本
  */
-import { CSIG, MEAN_PH } from './code';
-import './timecode.css';
+import { CSIG, MEAN_PH } from '@lib/jjy/code';
+import '../styles/timecode.css';
 
 interface Props {
   /** 凡例に足す項目 [クラス, 表示]。クラスが '' なら枠だけ */

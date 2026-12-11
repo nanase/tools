@@ -14,7 +14,7 @@
 
 | 見出し | 音 | 元 |
 | --- | --- | --- |
-| ノイズ | ホワイト・ピンク・ブラウン | `src/tools/noise/color.ts` のフィルタ |
+| ノイズ | ホワイト・ピンク・ブラウン | `src/lib/dsp/noise-color.ts` のフィルタ |
 | 楽器 | 混ぜた音・打楽器・撥弦・持続音 | `src/lib/audio/sample-music.ts` の合成音 |
 | 自然の音 | 立体音響の録音 12 本 | `public/spatial-audio/` |
 | 声 | 朗読 3 本 | `public/spatial-audio/` |

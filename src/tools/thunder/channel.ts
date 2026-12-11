@@ -6,7 +6,7 @@
  * 1 回の雷で同じ放電路に何回も電流が流れる（多重雷）。2 回目からは枝を通らず、雲の中で分かれて新しい所まで伸びる。
  * 座標は落雷点を原点、z を上。聞き手は x 軸の上（右が +x）
  */
-import { mulberry, normal } from '../kalman/kf';
+import { mulberry32 as mulberry, gaussRetry as normal } from '@lib/num/rng';
 
 export type V3 = [number, number, number];
 

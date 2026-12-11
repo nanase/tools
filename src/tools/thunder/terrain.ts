@@ -7,7 +7,7 @@
 
 import { type Coef, coef } from '@lib/dsp/biquad';
 import { fftArrays } from '@lib/dsp/fft';
-import { mulberry, normal } from '../kalman/kf';
+import { mulberry32 as mulberry, gaussRetry as normal } from '@lib/num/rng';
 
 /** 地形の例: 最も低い帯の残響時間 [s]、立ち上がりの時定数 [s]、最も低い帯の響きの大きさ（直接の音に対するエネルギーの比の平方根） */
 interface Terrain {
