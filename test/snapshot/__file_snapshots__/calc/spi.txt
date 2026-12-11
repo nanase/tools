@@ -368,7 +368,7 @@
     errS: false,
     hopLate: false,
     margin: 488.92,
-    modeOk: true,
+    modeOk: false,
     nb: 2,
     res: "both",
     rt: 7.08,
@@ -429,7 +429,7 @@
     margin: -22.24,
     modeOk: true,
     nb: 2,
-    res: "mode",
+    res: "late",
     rt: 43.24,
     sel: [1],
     写し: ["35 10000101", "1 11101111", "35 00000000", "1 00001011"],
@@ -503,7 +503,7 @@
     errS: false,
     hopLate: false,
     margin: 488.92,
-    modeOk: true,
+    modeOk: false,
     nb: 2,
     res: "both",
     rt: 7.08,
@@ -652,6 +652,12 @@
   チェーン全0: "マスタ[0M] 0x18 0x3C 0x81 | LED 1[0M] 0x00 0x00 0x00 | LED 2[0M] 0x81 0x00 0x00 | LED 3[0M] 0x3C 0x81 0x00",
   全0: "マスタ[0M] 0xEF 0x40 | フラッシュメモリ[0M] 0x00 0x00 | 加速度センサ[3M]  | AD 変換器[1M] ",
   全255: "マスタ[0M] 0xEF 0x40 | フラッシュメモリ[0M] 0xFF 0xFF | 加速度センサ[3M]  | AD 変換器[1M] "
+}
+
+## format/時間の表記
+{
+  余裕: ["0 ns", "0 ns", "-0.002 ns", "-4.4 ns", "999 ns", "1 µs", "18.5 µs", "1 ms", "4.8 ms"],
+  時間: ["0 ns", "0 ns", "0 ns", "-4.4 ns", "999 ns", "1 µs", "18.5 µs", "1 ms", "4.8 ms"]
 }
 
 ## resultOf/結果の種類
@@ -900,7 +906,7 @@
   "s SCK ↑ 読み取り ― フラッシュメモリが MOSI 0、マスタが MISO 0",
   "m SCK ↓ 次のビットを出力 ― MOSI 0・MISO 0",
   "m SCK ↓ 次のビットを出力 ― MOSI 0・MISO 0",
-  "x 2 バイト目の交換 ― マスタ 0x02・フラッシュメモリ 0x00",
+  "x 2 バイト目の交換 ― マスタ 0x02・フラッシュメモリ 0x00（順が逆）",
   "m SCK ↓ 次のビットを出力 ― MOSI 0・MISO 0",
   "- CS1 ↑ 終了 ― フラッシュメモリは MISO から離れる",
   "- CS1 ↑ 終了 ― フラッシュメモリは MISO から離れる"

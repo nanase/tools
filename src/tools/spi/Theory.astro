@@ -59,7 +59,7 @@ const REFS: readonly Ref[] = [
   <math display="block"><mrow><msub><mi>t</mi><mi>rt</mi></msub><mo>=</mo><mn>2</mn><mi>L</mi><msub><mi>t</mi><mi>pd</mi></msub><mo>+</mo><msub><mi>t</mi><mi>v</mi></msub></mrow></math>
   <math display="block"><mrow><mtext>余裕</mtext><mo>=</mo><mfrac><mn>1</mn><mrow><mn>2</mn><mi>f</mi></mrow></mfrac><mo>−</mo><msub><mi>t</mi><mi>rt</mi></msub><mo>−</mo><msub><mi>t</mi><mi>su</mi></msub></mrow></math>
 </div>
-<p><math><mi>L</mi></math> は配線の長さ、<math><msub><mi>t</mi><mi>pd</mi></msub></math> は 1 m あたりの伝わる遅れです。余裕が負になると、マスタは機器が次のビットを出す前の値、つまり 1 つ前のビットを読みます。MOSI は SCK と同じ向きに同じ距離を進むので、配線の長さでは崩れません。</p>
+<p><math><mi>L</mi></math> は配線の長さ、<math><msub><mi>t</mi><mi>pd</mi></msub></math> は 1 m あたりの伝わる遅れです。余裕が負になると、マスタは次のビットを正しく読めません。MISO の変化が読み取りの前後に重なると値は定まらず、それより遅いと 1 つ前のビットを読みます。遅れが 1 クロック分延びるごとに、読むのは 2 つ前、3 つ前のビットへとずれます。MOSI は SCK と同じ向きに同じ距離を進むので、配線の長さでは崩れません。</p>
 
 <h3>デイジーチェーン</h3>
 <p>CS を 1 本にまとめ、前の機器の出力を次の機器の入力へつなぐと、全体が 1 本の長いシフトレジスタになります。3 台なら 24 クロック送り、最初に送ったバイトがいちばん奥の機器に届きます。CS を上げた時点で、各機器は手元のバイトを受け取った値とします<Cite n={6} />。</p>

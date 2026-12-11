@@ -1,5 +1,5 @@
 /**
- * spi の計算の固定。bus（1 回の通信の模擬・結果の分類・時刻の引き）と story（今の位置の一言）。
+ * spi の計算の固定。bus（1 回の通信の模擬・結果の分類・時刻の引き）、story（今の位置の一言）と format（時間の表記）。
  * 模擬はモード 0〜3・ビットの順・クロック・配線の長さ・個別の CS とデイジーチェーン・2 台同時選択を組み合わせ、結果の要約（受け取った値・読み取りの印・線の変化）で固定する。
  * fig・how・icons・params（描画と設定）は対象外
  */
@@ -23,6 +23,7 @@ import {
   VP,
   valAt,
 } from '../../../src/tools/spi/bus';
+import { fmtMargin, fmtT } from '../../../src/tools/spi/format';
 import { say } from '../../../src/tools/spi/story';
 import type { Scenes } from '../support';
 
@@ -135,6 +136,12 @@ scenes['simulate/データの境目'] = () => ({
   全255: sum(simulate(base({ data: [255, 255, 255] }))).受け取り,
   チェーン全0: sum(simulate(base({ conn: 'chain', data: [0, 0, 0] }))).受け取り,
 });
+
+/* format: ns・µs・ms の境目と、0 の前後の余裕 */
+scenes['format/時間の表記'] = () => {
+  const times = [0, 2e-12, -2e-12, -4.43e-9, 999e-9, 1e-6, 18.5e-6, 1e-3, 4.8e-3];
+  return { 時間: times.map(fmtT), 余裕: times.map(fmtMargin) };
+};
 
 /* resultOf: 結果の種類をひととおり */
 scenes['resultOf/結果の種類'] = () => {
