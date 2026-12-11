@@ -44,8 +44,8 @@ export type SynthOut =
   /* 曲を始めた: 長さ [s]、最初と最後の拍 */
   | { type: 'piece'; id: number; v: string; dur: number; b0: number; b1: number }
   | { type: 'done'; id: number }
-  /* id は、曲を始められなかったときの、その曲の番号 */
-  | { type: 'error'; msg: string; id?: number };
+  /* id は、曲を始められなかったときの、その曲の番号。fatal は、もう音を作れないとき */
+  | { type: 'error'; msg: string; id?: number; fatal?: boolean };
 
 /** AudioWorklet から送るもの: 区切りの番号、受け取った標本の数、残っている標本の数、足りなかった回数 */
 export interface UsedMsg {
@@ -57,6 +57,8 @@ export interface UsedMsg {
 }
 
 const BLOCK = 512;
+/** 音を作るのが続けてこの回数失敗したら、もう作れないとみなす */
+const FAILS = 3;
 let port: MessagePort | null = null,
   pl: ViolinPlayer | null = null,
   /** 区切りの番号（作っておいた音を捨てるたびに増やす）と、その区切りで送った標本の数 */
@@ -70,6 +72,8 @@ let port: MessagePort | null = null,
   lead = 0.15,
   frames: Frame[] = [],
   busy = false,
+  /** 音を作るのが続けて失敗した回数 */
+  fails = 0,
   /** 演奏中の曲（表情・テンポを変えるときに使う） */
   cur: { id: number; p: Piece; data: PieceData; perf: ReturnType<typeof performPiece>; seed: number } | null = null,
   /** 音の波形の表示: 送るか、直前の音の輪、書く位置、前に送ってからの標本の数 */
@@ -89,36 +93,42 @@ function pump(): void {
   if (!pl || !port || busy) return;
   busy = true;
   const fs = pl.fs;
-  /* まだ届いていない分と、AudioWorklet に残っている分 */
-  while (made - got + queued < lead * fs) {
-    const L = new Float32Array(BLOCK),
-      R = new Float32Array(BLOCK),
-      at = pl.count;
-    const fr = pl.render(L, R, 0, BLOCK);
-    if (scopeOn) {
-      for (let i = 0; i < BLOCK; i++) {
-        ring[ringPos] = 0.5 * (L[i] + R[i]);
-        ringPos = (ringPos + 1) % SCOPE_N;
+  /* 例外は外へ出さない（出すと Worker が壊れたとみなされ、busy も戻らない）。次に呼ばれたときに作り直す */
+  try {
+    /* まだ届いていない分と、AudioWorklet に残っている分 */
+    while (made - got + queued < lead * fs) {
+      const L = new Float32Array(BLOCK),
+        R = new Float32Array(BLOCK),
+        at = pl.count;
+      const fr = pl.render(L, R, 0, BLOCK);
+      if (scopeOn) {
+        for (let i = 0; i < BLOCK; i++) {
+          ring[ringPos] = 0.5 * (L[i] + R[i]);
+          ringPos = (ringPos + 1) % SCOPE_N;
+        }
+        sinceWave += BLOCK;
+        /* 約 0.2 s ごとに送る */
+        if (sinceWave >= 0.2 * fs) {
+          sinceWave = 0;
+          const y = new Float32Array(SCOPE_N);
+          y.set(ring.subarray(ringPos), 0);
+          y.set(ring.subarray(0, ringPos), SCOPE_N - ringPos);
+          postMessage({ type: 'wave', y, fs } satisfies SynthOut, { transfer: [y.buffer] });
+        }
       }
-      sinceWave += BLOCK;
-      /* 約 0.2 s ごとに送る */
-      if (sinceWave >= 0.2 * fs) {
-        sinceWave = 0;
-        const y = new Float32Array(SCOPE_N);
-        y.set(ring.subarray(ringPos), 0);
-        y.set(ring.subarray(0, ringPos), SCOPE_N - ringPos);
-        postMessage({ type: 'wave', y, fs } satisfies SynthOut, { transfer: [y.buffer] });
+      port.postMessage({ type: 'audio', epoch, at, L, R } satisfies VnMsg, [L.buffer, R.buffer]);
+      made += BLOCK;
+      frames.push(fr);
+      if (fr.done && cur) {
+        post({ type: 'done', id: cur.id });
+        cur = null;
       }
+      /* 先の量を見積もり直すまで、一度に作るのは 0.1 s まで */
+      if (made - got > 0.1 * fs + lead * fs) break;
     }
-    port.postMessage({ type: 'audio', epoch, at, L, R } satisfies VnMsg, [L.buffer, R.buffer]);
-    made += BLOCK;
-    frames.push(fr);
-    if (fr.done && cur) {
-      post({ type: 'done', id: cur.id });
-      cur = null;
-    }
-    /* 先の量を見積もり直すまで、一度に作るのは 0.1 s まで */
-    if (made - got > 0.1 * fs + lead * fs) break;
+    fails = 0;
+  } catch (err) {
+    post({ type: 'error', msg: String(err), fatal: ++fails >= FAILS });
   }
   if (frames.length) {
     post({ type: 'frames', frames });
@@ -160,10 +170,12 @@ self.onmessage = (e: MessageEvent<SynthIn>) => {
       scopeOn = m.on;
       sinceWave = 1e9;
     } else if (m.type === 'init') {
-      pl = new ViolinPlayer(m.fs, m.body);
-      pl.setVib(m.vib);
-      pl.setFeel(feel.fluct, feel.rough, feel.press);
-      pl.setTune(tune);
+      /* 設定まで済んでから使う（途中で例外になったら、初期化していないままにする） */
+      const p = new ViolinPlayer(m.fs, m.body);
+      p.setVib(m.vib);
+      p.setFeel(feel.fluct, feel.rough, feel.press);
+      p.setTune(tune);
+      pl = p;
       pump();
     } else if (!pl) {
       /* 初期化の前は何もしない。曲は始められないので知らせる（受け手が演奏中の印を下ろす） */
@@ -199,7 +211,8 @@ self.onmessage = (e: MessageEvent<SynthIn>) => {
     } else if (m.type === 'flush') flush();
     pump();
   } catch (err) {
-    if (m.type === 'init') initError = String(err);
-    post({ type: 'error', msg: String(err), id: m.type === 'piece' ? m.id : undefined });
+    const fatal = m.type === 'init';
+    if (fatal) initError = String(err);
+    post({ type: 'error', msg: String(err), id: m.type === 'piece' ? m.id : undefined, fatal });
   }
 };

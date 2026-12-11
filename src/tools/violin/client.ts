@@ -182,6 +182,8 @@ function sendVib(): void {
 
 /** 弦 si を、音の高さ n（null なら押さえる位置はそのまま）で弾く */
 async function press(si: number, n: number | null): Promise<void> {
+  /* 弾き始めを待っている曲は取りやめる */
+  startSeq++;
   breakPiece();
   if (n !== null) M.stop[si] = Math.max(0, n - OPEN[si]);
   if (!levelStrings().includes(si)) lv.set(String(levelOf(si)));
@@ -429,11 +431,15 @@ function syncPlay(): void {
   txt('#vf-stopT', P ? '演奏を止める' : '弓を離す');
   transport.sync();
 }
+/** 曲の弾き始めの通し番号。音の準備と曲の読み込みを待つ間に進んだら、その弾き始めはやめる */
+let startSeq = 0;
 /**
- * 拍 b0 から演奏する（0 は曲の頭から。途中からは、その拍より前のひと弾きと音符を Worker が飛ばし、
- * その拍で弾いている音は途中から弾く）
+ * 演奏の位置の拍から演奏する（0 は曲の頭から。途中からは、その拍より前のひと弾きと音符を Worker が飛ばし、
+ * その拍で弾いている音は途中から弾く）。待つ間の操作は弾き始めたあとと同じにする: 手で弾いたら始めず、
+ * 位置を動かしたら動かした先から弾く
  */
-async function startPiece(b0: number): Promise<void> {
+async function startPiece(): Promise<void> {
+  const id = ++startSeq;
   const ok = await audio.ready();
   if (!ok) {
     sndMsg(NO_SOUND);
@@ -451,8 +457,9 @@ async function startPiece(b0: number): Promise<void> {
     return;
   }
   /* 曲を読み込む間に計算の Worker が壊れたら、始めない（知らせは onBroken が出している） */
-  if (P || piece.value !== pc.v || audio.broken) return;
+  if (id !== startSeq || P || piece.value !== pc.v || audio.broken) return;
   M.bowing = false;
+  const b0 = transport.at;
   P = { v: pc.v, b0, heard: false, pos: b0 };
   audio.playPiece(pc, data, expr.value, tempo, b0 > 0 ? b0 : null);
   syncPlay();
@@ -486,10 +493,17 @@ audio.onDone = () => {
   syncPlay();
 };
 audio.onError = (msg) => sndMsg(`計算で問題が起きました（${msg}）`);
-/* 計算の Worker が壊れたら、曲と弓をやめて知らせる */
+/* 曲を始められなかったら、曲をやめて知らせる。弾き始める前に当てていた弓も離す */
+audio.onFail = () => {
+  breakPiece();
+  audio.manual(manualMsg());
+  sndMsg(NO_SOUND);
+};
+/* 計算の Worker が壊れたら、曲と弓をやめて知らせ、図を止めた状態に戻す */
 audio.onBroken = () => {
   breakPiece();
   lift();
+  frames = [];
   sndMsg(NO_SOUND);
 };
 const transport = new Transport({

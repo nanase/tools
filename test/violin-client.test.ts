@@ -1,0 +1,277 @@
+/**
+ * ヴァイオリンのページの、曲と弓の失敗の扱いと、曲の準備を待つ間の操作。
+ * ページの入口（client.ts）と演奏の操作（lib/music/transport.ts）・音の出口（audio.ts）はそのまま読み込み、
+ * 画面の部品・図・AudioContext・Worker だけを偽物にする
+ */
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Frame } from '../src/tools/violin/player';
+import type { SynthIn } from '../src/tools/violin/synth';
+import { FakeAc, FakeWorker, stubAudio } from './helpers/fake-audio';
+import { type Fake, fakeElement } from './helpers/fake-element';
+
+const page = vi.hoisted(() => ({
+  els: new Map<string, unknown>(),
+  /** 図へ渡した最後の状態と、図の弦を押す操作 */
+  view: null as null | { a: number[]; c: number[]; bowing: boolean },
+  press: (_si: number, _n: number | null) => {},
+}));
+const el = (s: string): Fake => {
+  const e = (page.els.get(s) as Fake | undefined) ?? fakeElement();
+  page.els.set(s, e);
+  return e;
+};
+
+vi.mock('../src/lib/ui/dom', () => ({
+  $: (s: string) => el(s),
+  $$: () => [],
+  setText: (s: string, v: string) => {
+    el(s).textContent = v;
+  },
+  setHtml: (s: string, v: string) => {
+    el(s).innerHTML = v;
+  },
+}));
+vi.mock('../src/lib/page/tool-page', () => ({ initToolPage: () => undefined }));
+vi.mock('../src/lib/audio/room-panel', () => ({ bindRoom: () => () => undefined }));
+vi.mock('../src/lib/music/auto-pause', () => ({ autoPause: () => undefined }));
+vi.mock('../src/lib/ui/scope-input', () => ({ bindWindowCursor: () => undefined }));
+vi.mock('../src/lib/acoustics/wave-view', () => ({
+  WaveView: class {
+    box = { open: false, addEventListener: () => undefined };
+    show(): void {}
+    set(): void {}
+  },
+}));
+vi.mock('../src/lib/music/midi', async (orig) => ({
+  ...(await orig<object>()),
+  MidiBox: class {},
+}));
+vi.mock('../src/lib/music/piece-player', async () => {
+  const { PIECES } = await import('../src/tools/violin/score');
+  return {
+    PiecePlayer: class {
+      file = null;
+      current = () => PIECES[0];
+    },
+  };
+});
+vi.mock('../src/lib/ui/param', () => ({
+  ParamGroup: class {
+    constructor(defs: { k: string; v: number }[], f: (v: Record<string, number>) => void) {
+      const v = Object.fromEntries(defs.map((d) => [d.k, d.v]));
+      this.get = (k: string) => v[k];
+      f(v);
+    }
+    get: (k: string) => number;
+  },
+}));
+vi.mock('../src/lib/ui/choice', () => ({
+  choice: (name: string) => {
+    const first: Record<string, string> = { view: 'top', nv: 'slow', dir: '1', lv: '3', expr: 'plain' };
+    const c = {
+      value: first[name] ?? '1',
+      set: (v: string) => {
+        c.value = v;
+      },
+    };
+    return c;
+  },
+}));
+vi.mock('../src/tools/violin/figure', () => ({
+  ViolinFigure: class {
+    constructor(_a: unknown, _b: unknown, _c: unknown, o: { onPress: (si: number, n: number | null) => void }) {
+      page.press = o.onPress;
+    }
+    setMode(): void {}
+    setExag(): void {}
+    setSlow(): void {}
+    draw(v: { a: number[]; c: number[]; bowing: boolean }): void {
+      page.view = v;
+    }
+  },
+}));
+
+const NO_SOUND = '音を出せませんでした';
+const text = (s: string) => el(s).textContent;
+/** たまった処理と、ms 後までのタイマーを済ませる */
+const wait = (ms = 0) => vi.advanceTimersByTimeAsync(ms);
+
+/** ページを開く。hold なら、返す release を呼ぶまで音の準備が終わらない */
+async function openPage(hold = false) {
+  stubAudio();
+  let release = () => {};
+  const gate = hold
+    ? new Promise<void>((r) => {
+        release = r;
+      })
+    : Promise.resolve();
+  vi.stubGlobal(
+    'AudioContext',
+    class extends FakeAc {
+      override readonly audioWorklet = { addModule: () => gate };
+    },
+  );
+  const sent: SynthIn[] = [],
+    workers: FakeWorker[] = [];
+  vi.stubGlobal(
+    'Worker',
+    class extends FakeWorker {
+      constructor() {
+        super();
+        workers.push(this);
+      }
+      override postMessage(m?: SynthIn): void {
+        if (m) sent.push(m);
+      }
+    },
+  );
+  let tick = () => {};
+  vi.stubGlobal('requestAnimationFrame', (f: () => void) => {
+    tick = f;
+  });
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe(): void {}
+    },
+  );
+  /* client.ts は synth.ts から定数を読むので、Worker の側の self も要る */
+  vi.stubGlobal('self', {});
+  vi.stubGlobal('document', { hidden: false });
+  vi.stubGlobal('location', { pathname: '/tools/violin/' });
+  vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => undefined, removeItem: () => undefined });
+  vi.stubGlobal('addEventListener', () => undefined);
+  const { PIECES } = await import('../src/tools/violin/score');
+  el('#piece').value = PIECES[0].v;
+  el('#tp-tk').querySelectorAll = () => [fakeElement(), fakeElement()];
+  await import('../src/tools/violin/client');
+  /* 曲の読み込み（演奏の位置の欄ができると、演奏できる） */
+  await vi.dynamicImportSettled();
+  await wait();
+  const pieces = () => sent.filter((m) => m.type === 'piece');
+  return {
+    release: () => release(),
+    sent,
+    pieces,
+    manuals: () => sent.flatMap((m) => (m.type === 'manual' ? [m.m] : [])),
+    tell: (data: object) => workers[0].onmessage?.({ data }),
+    crash: () => workers[0].onerror?.(),
+    tick: () => tick(),
+    play: async () => {
+      el('#tp-pp').fire('click');
+      await wait();
+    },
+    /** 演奏の位置の欄をキーで動かす */
+    seek: async (key: string) => {
+      el('#tp-trk').fire('keydown', { key, preventDefault: () => undefined });
+      await wait(500);
+    },
+    press: async () => {
+      page.press(1, null);
+      await wait();
+    },
+  };
+}
+
+const frame: Frame = {
+  at: 0,
+  c: [0, 1, 0, 0],
+  n: [76, 71, 62, 55],
+  a: [0, 1e-3, 0, 0],
+  b: [0.1, 0.1, 0.1, 0.1],
+  f: [0, 0.8, 0, 0],
+  vb: 0.3,
+  pos: 0.3,
+  beat: null,
+  done: false,
+};
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  vi.resetModules();
+  page.els.clear();
+  page.view = null;
+});
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+describe('曲と弓の失敗', () => {
+  it('曲を始められなかったら、演奏中の表示を下ろして知らせる', async () => {
+    const p = await openPage();
+    await p.play();
+    expect(text('#tp-stT')).toBe('演奏中');
+    const [m] = p.pieces();
+    p.tell({ type: 'error', msg: 'x', id: m.type === 'piece' && m.id });
+    expect(text('#tp-stT')).toBe('');
+    expect(text('#snd-msg')).toBe(NO_SOUND);
+  });
+
+  it('弓を当てたまま始めた曲が始まらなかったら、弓を離す', async () => {
+    const p = await openPage();
+    await p.press();
+    await p.play();
+    const [m] = p.pieces();
+    p.tell({ type: 'error', msg: 'x', id: m.type === 'piece' && m.id });
+    expect(p.manuals().at(-1)?.strings).toEqual([]);
+  });
+
+  it('演奏の途中で Worker が壊れたら、図の弦の振れと音名を消す', async () => {
+    const p = await openPage();
+    await p.play();
+    p.tell({ type: 'frames', frames: [frame] });
+    p.tick();
+    expect(page.view?.a).toEqual(frame.a);
+    expect(el('#vf-note').innerHTML).toContain('A 線');
+    p.crash();
+    p.tick();
+    expect(page.view).toMatchObject({ a: [0, 0, 0, 0], c: [0, 0, 0, 0], bowing: false });
+    expect(el('#vf-note').innerHTML).toBe('');
+    expect(text('#snd-msg')).toBe(NO_SOUND);
+  });
+
+  it('初期化に失敗したら「弾いています」を下ろし、弦を押し直しても知らせを残す', async () => {
+    const p = await openPage();
+    await p.press();
+    expect(text('#vf-live')).toContain('弾いています');
+    p.tell({ type: 'error', msg: 'x', fatal: true });
+    expect(text('#vf-live')).toBe('弓を離しました');
+    expect(text('#snd-msg')).toBe(NO_SOUND);
+    await p.press();
+    expect(text('#vf-live')).toBe('弓を離しました');
+    expect(text('#snd-msg')).toBe(NO_SOUND);
+  });
+});
+
+describe('曲の準備を待つ間の操作', () => {
+  it('操作しなければ、曲の頭から弾く', async () => {
+    const p = await openPage(true);
+    await p.play();
+    p.release();
+    await wait();
+    expect(p.pieces()).toMatchObject([{ beat: null }]);
+  });
+
+  it('手で弾いたら、曲を始めない', async () => {
+    const p = await openPage(true);
+    await p.play();
+    await p.press();
+    p.release();
+    await wait();
+    expect(p.pieces()).toEqual([]);
+    expect(text('#tp-stT')).not.toBe('演奏中');
+    expect(p.manuals().at(-1)?.strings).not.toEqual([]);
+  });
+
+  it('位置を動かしたら、動かした先から弾く', async () => {
+    const p = await openPage(true);
+    await p.play();
+    await p.seek('End');
+    p.release();
+    await wait();
+    const [m] = p.pieces();
+    expect(m.type === 'piece' && m.beat).toBeGreaterThan(0);
+    expect(p.pieces()).toHaveLength(1);
+  });
+});

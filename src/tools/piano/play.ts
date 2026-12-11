@@ -231,7 +231,8 @@ export function createPlay(c: PlayCtx) {
       sndMsg('曲を読み込めませんでした');
       return;
     }
-    if (PL || piece.value !== pc.v) return;
+    /* 曲を読み込む間に計算の Worker が壊れたら、始めない（知らせは onBroken が出している） */
+    if (PL || piece.value !== pc.v || audio.broken) return;
     /* 鍵盤で押している鍵とペダルを離す */
     for (const k of S.held) lift(k);
     audio.pedal(false);
@@ -411,6 +412,14 @@ export function createPlay(c: PlayCtx) {
     tempo: () => V.tempo,
   });
   autoPause(audio, { pause: () => transport.pause(), hidden: tick });
+  /* 計算の Worker が壊れたら、曲をやめて知らせる */
+  audio.onBroken = () => {
+    if (PL) {
+      stopPiece();
+      transport.stopped(false);
+    }
+    sndMsg(NO_SOUND);
+  };
 
   return { press, lift, syncPedal, showLine, rollNow, transport, playing: () => !!PL };
 }
