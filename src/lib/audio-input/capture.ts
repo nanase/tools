@@ -55,12 +55,16 @@ export class AudioIn {
   buf: AudioBuffer | null = null;
   file = '';
   playing = false;
+  /** ファイルを読み込んでいる途中か（入力元を切り替えても、読み込みは続く） */
+  loading = false;
   /** 入力の状態が変わったとき（画面を合わせる） */
   onChange: () => void = () => {};
   /** 入力元を変えるか、ファイルを読み込むたびに増やす（表示は前の入力の波形を消す） */
   epoch = 0;
 
   private g: Graph | null = null;
+  /** 最後に渡されたファイルの番号 */
+  private job = 0;
   private readonly rL = new Float32Array(NB);
   private readonly rR = new Float32Array(NB);
   /** テスト信号の次に書く標本の番号と、最後に作った時刻 */
@@ -247,25 +251,37 @@ export class AudioIn {
   }
 
   /* ---------- ファイル ---------- */
-  /** 読み込んで先頭から再生する */
+  /** 読み込んで先頭から再生する。読み込みの途中で次のファイルを渡されたら、前のものの結果は捨てる */
   async open(f: File): Promise<void> {
-    const g = this.graph();
+    const mine = ++this.job;
+    let g: Graph | null = null;
+    try {
+      g = this.graph();
+    } catch {
+      /* 作れない環境 */
+    }
     if (!g) {
       this.fileMsg = 'この環境では音声を扱えません';
       this.onChange();
       return;
     }
+    this.fileMsg = '';
+    this.loading = true;
+    this.onChange();
     try {
       await this.resume();
       const buf = await g.ac.decodeAudioData(await f.arrayBuffer());
+      if (mine !== this.job) return;
       this.micStop();
       this.pause();
       Object.assign(this, { buf, file: f.name, off: 0, fileMsg: '', src: 'file' as Src, monOn: true });
       this.clear();
       this.play();
     } catch {
+      if (mine !== this.job) return;
       this.fileMsg = 'このファイルを読み込めませんでした（WAV・MP3・FLAC など）';
     }
+    this.loading = false;
     this.onChange();
   }
   /** 再生位置（秒） */

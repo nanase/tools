@@ -16,6 +16,8 @@ const page = vi.hoisted(() => ({
   cur: null as Float32Array | null,
   drawn: [] as string[],
   played: 0,
+  /** 画面へ書いた文字（セレクタごとの最後の値） */
+  text: new Map<string, string>(),
 }));
 vi.mock('../src/lib/page/tool-page', () => ({ initToolPage: () => {} }));
 vi.mock('../src/lib/audio/deck', () => ({
@@ -57,7 +59,10 @@ vi.mock('../src/lib/gfx/wave-canvas', () => ({
   drawOverview: () => page.drawn.push('wave'),
   clearedSurface: () => page.drawn.push('clear'),
 }));
-vi.mock('../src/lib/ui/dom', async () => (await import('./helpers/fake-page')).fakeDom());
+vi.mock('../src/lib/ui/dom', async () => ({
+  ...(await import('./helpers/fake-page')).fakeDom(),
+  setText: (sel: string, v: string) => page.text.set(sel, v),
+}));
 vi.mock('../src/lib/ui/choice', async () => ({
   Choice: (await import('./helpers/fake-page')).fakeChoice(page.picks),
 }));
@@ -88,6 +93,7 @@ async function open() {
   const worker = stubWorker();
   vi.resetModules();
   await import('../src/tools/mp3/client');
+  const { $ } = await import('../src/lib/ui/dom');
   await Promise.resolve();
   const x = new Float32Array(8);
   return {
@@ -109,6 +115,11 @@ async function open() {
       page.picks.get('#ls-src')?.('file');
     },
     frame: () => page.loop(0),
+    /** 圧縮の途中経過の返事 */
+    progress: () => worker.send({ kind: 'prog', id: worker.id(), p: 0.5 }),
+    /** 計算中の表示と、その進み具合 */
+    busy: () => !$('#mp3-busy').hidden,
+    width: () => $('#mp3-prog').style.width,
   };
 }
 
@@ -116,6 +127,7 @@ beforeEach(() => {
   page.cur = null;
   page.drawn.length = 0;
   page.played = 0;
+  page.text.clear();
   vi.stubGlobal('document', { addEventListener: () => {} });
   vi.stubGlobal(
     'ResizeObserver',
@@ -167,5 +179,30 @@ describe('MP3 の入力の切り替え', () => {
     p.source();
     await p.result();
     expect(page.cur).toBeNull();
+  });
+  it('圧縮中の途中経過で、進み具合を出す', async () => {
+    const p = await open();
+    p.source();
+    p.progress();
+    expect(p.busy()).toBe(true);
+    expect(p.width()).toBe('50%');
+  });
+  it('圧縮中に音の無い入力へ切り替えると、後から途中経過が届いても計算中を出さない', async () => {
+    const p = await open();
+    p.source();
+    p.pickKind('file');
+    p.progress();
+    await p.result();
+    expect(p.busy()).toBe(false);
+  });
+  it('音の無い入力へ切り替えると、前の音の数値を消す', async () => {
+    const p = await open();
+    p.source();
+    await p.result();
+    const ids = ['#rd-ratio', '#rd-over', '#rd-nmr', '#k-0', '#k-1', '#k-2', '#how-set'];
+    const shown = () => ids.map((s) => page.text.get(s));
+    expect(shown()).not.toContain('—');
+    p.pickKind('file');
+    expect(shown()).toEqual(['—', '—', '—', '\u00a0', '\u00a0', '\u00a0', '']);
   });
 });

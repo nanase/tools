@@ -135,6 +135,49 @@ describe('音声ファイルの読み込み', () => {
   });
 });
 
+describe('続けて 2 つのファイルを渡したとき', () => {
+  /** 復号を頼まれた順に控え、テストが好きな順に終わらせる */
+  function pending() {
+    const jobs: { ok: (b: unknown) => void; ng: (e: Error) => void }[] = [];
+    const s = setup({ decode: () => new Promise((ok, ng) => jobs.push({ ok, ng })) });
+    return { ...s, jobs };
+  }
+
+  it('古いほうが後で読めても、取り出さず、知らせも上書きしない', async () => {
+    const { pick, msg, taken, loaded, jobs } = pending();
+    await pick(file('old.wav'));
+    await pick(file('new.wav'));
+    jobs[1].ok(buf(48000 * 5, 48000));
+    await flush();
+    jobs[0].ok(buf(48000 * 2, 48000));
+    await flush();
+    expect(taken.map((t) => t[1])).toEqual([48000 * 5]);
+    expect(loaded()).toBe(1);
+    expect(msg.textContent).toBe('new.wav・5.0 秒');
+  });
+  it('古いほうが先に読めても取り出さず、読み込み中のまま最後のファイルを待つ', async () => {
+    const { pick, msg, taken, loaded, jobs } = pending();
+    await pick(file('old.wav'));
+    await pick(file('new.wav'));
+    jobs[0].ok(buf(48000, 48000));
+    await flush();
+    expect(msg.textContent).toBe('読み込み中…');
+    expect(taken).toEqual([]);
+    expect(loaded()).toBe(0);
+  });
+  it('古いほうが後で失敗しても、知らせを上書きしない', async () => {
+    const { pick, msg, jobs } = pending();
+    await pick(file('old.wav'));
+    await pick(file('new.wav'));
+    jobs[1].ok(buf(48000, 48000));
+    await flush();
+    jobs[0].ng(new Error('bad'));
+    await flush();
+    expect(msg.textContent).toBe('new.wav・1.0 秒');
+    expect(msg.cls.has('er')).toBe(false);
+  });
+});
+
 describe('音声ファイルを枠へ落とす', () => {
   const event = (over: object = {}) => ({ preventDefault() {}, relatedTarget: null, ...over });
   it('上にあるあいだ drop クラスを付け、外へ出たら外す', () => {
