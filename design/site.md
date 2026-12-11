@@ -130,15 +130,17 @@
 
 ## 画面の幅
 
-CSS の `@media` の幅には名前を付ける。名前と条件の表は [scripts/postcss-breakpoints.ts](../scripts/postcss-breakpoints.ts) にあり、ビルドで条件に置き換える。
+画面の幅の境目には名前を付ける。名前と条件の表は [src/lib/ui/breakpoints.ts](../src/lib/ui/breakpoints.ts) にあり、CSS と JS が同じ表を読む。
 
-- 書き方は `@media (--pc){…}`
+- CSS の書き方は `@media (--pc){…}` で、[scripts/postcss-breakpoints.ts](../scripts/postcss-breakpoints.ts) がビルドで条件に置き換える
 - PC は 1000 px 以上で、`--pc` と書く。中心の図と設定を横に並べ、下の帯（`.mini`）を画面の下に留める幅
 - PC の外側は `--not-pc`（999.98 px 以下）と書く。小数の幅でも、`--pc` と隙間も重なりも作らない
   - `max-width:1000px` や `max-width:999px` は、重なりや隙間ができるので使わない
 - ページごとの詰め替えは `--max-620`・`--min-900` のように、名前の数が px の値で、max は以下、min は以上を表す
   - 560 と 559 のように 1 px だけ違う名前がある。寄せると境目ちょうどの幅で見た目が変わる
-- JS の `matchMedia` には名前が使えない。条件を直接書き、表の値とそろえる
+- JS の書き方は `widthQuery('--pc').matches`。幅の条件は直接書かない（テストが止める）
+- 名前の条件の反対側が 1 回か 2 回だけ要るときは、`@media not all and (--max-720){…}` と書く
+  - `min-width:721px` と書くと、720 px を超え 721 px 未満の幅でどちらも効かない
 
 ## 枠の並び
 
