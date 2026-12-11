@@ -4,7 +4,8 @@
  * 前後のスカログラム・段ごとの σ と λ・基底ごとの SN 比とビット数を描く
  */
 
-import { onPick, pickAct } from '@lib/audio/gesture';
+import { onPick } from '@lib/audio/gesture';
+import { PlayOnPick } from '@lib/audio/play-on-pick';
 import { bindAudioFile } from '@lib/audio-input/audio-file';
 import { bindRecorder, Recorder } from '@lib/audio-input/recorder';
 import type { Wav } from '@lib/dsp/dwt';
@@ -49,6 +50,7 @@ const TEST_FS = 48000,
 
 const root = $('#wd'),
   deck = new Deck(),
+  starter = new PlayOnPick(deck),
   worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' }),
   lut = sgLut('#wd'),
   keys = $$<HTMLButtonElement>('#ab-keys .key');
@@ -163,7 +165,7 @@ function show(): void {
   txt('#hd-pr', dn ? '雑音除去' : '圧縮');
   if (!s || !r || r.kind !== S.mode) {
     if (!s) {
-      startNext = false;
+      starter.cancel();
       tracks = [];
       deck.set([], TEST_FS);
       for (const k of ['b', 'a']) paintGrid($(`#sc-c${k}`), lut, new Float32Array(0), R, 0, LO);
@@ -222,10 +224,7 @@ function show(): void {
     setMiniX('kbps', fx(row.kbps, 0));
   }
   deck.set(tracks, s.fs);
-  if (startNext) {
-    startNext = false;
-    if (!deck.playing) void deck.play();
-  }
+  starter.ready();
   paintGrid($('#sc-cb'), lut, r.scBefore.d, R, r.scBefore.cols, LO);
   paintGrid($('#sc-ca'), lut, r.scAfter.d, R, r.scAfter.cols, LO);
   axes(s.x.length / s.fs);
@@ -370,27 +369,15 @@ deck.onState = () => {
   syncKeys();
   drawWave();
 };
-/** 止まっている間にサンプル音源を選んだとき、その音がそろったら鳴らし始める */
-let startNext = false;
 /**
  * 止まっている間に聴く音・サンプル音源を選んだら鳴らし始める（利用者の操作だけ。録音中は除く）。
  * next は選んだ音がそろってから（計算中に前の音源を鳴らさない）
  */
 function autoPlay(e: Event, next = false): void {
-  if (rec.on || pickAct(e, deck.playing) !== 'start') return;
-  if (!next) {
-    void deck.play();
-    return;
-  }
-  startNext = true;
-  /* iPhone の Safari は、押した操作の中で resume しないと鳴らない */
-  void deck
-    .ctx()
-    ?.resume()
-    .catch(() => {});
+  if (!rec.on) starter.pick(e, next);
 }
 pp.addEventListener('click', () => {
-  startNext = false;
+  starter.cancel();
   deck.toggle();
 });
 $('#ab-home').addEventListener('click', () => deck.seek(0));

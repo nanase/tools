@@ -46,7 +46,7 @@ interface Result {
 
 const root = $('#mp3'),
   deck = new Deck(),
-  later = new PlayOnPick(deck),
+  starter = new PlayOnPick(deck),
   worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
 deck.sel = 1;
 
@@ -83,7 +83,7 @@ function setSource(): void {
   if (S.kind === 'file') {
     if (!S.file) {
       srcKey = '';
-      later.cancel();
+      starter.cancel();
       deck.set([], FS);
       show();
       return;
@@ -188,7 +188,7 @@ function apply(): void {
     res = r;
     if (orig) deck.set([orig, r.al, r.diff], FS);
   }
-  if (res && orig) later.ready();
+  if (res && orig) starter.ready();
   show();
 }
 
@@ -288,14 +288,14 @@ for (const [i, [c, mode]] of figs.entries()) {
     }
     if (deck.sel !== i) {
       deck.select(i);
-      later.pick(e);
+      starter.pick(e);
       return;
     }
     const r = c.getBoundingClientRect();
     if (e.clientY - r.top <= sgBottom(mode, r.height))
       deck.seek(Math.max(0, sgTime(e.clientX - r.left, r.width)) * deck.dur);
     panel.dirty = true;
-    later.pick(e);
+    starter.pick(e);
   });
   c.addEventListener('pointermove', (e) => {
     c.style.cursor = drag || nearLine(e) ? 'ns-resize' : '';
@@ -319,7 +319,7 @@ for (const [i, [c, mode]] of figs.entries()) {
 const panes = $$<HTMLElement>('#mp3 .mp3-pane');
 const panel: DeckPanel = new DeckPanel(deck, {
   root,
-  key: 'mp3-key',
+  keyClass: 'mp3-key',
   color: () => (deck.sel === 0 ? COL.ink3 : deck.sel === 1 ? COL.ch1 : COL.over),
   onState: () => {
     panes.forEach((p, i) => {
@@ -328,8 +328,8 @@ const panel: DeckPanel = new DeckPanel(deck, {
     /* 枠を閉じていて描けなかった全体の波形を、操作のたびに描き直す */
     panel.overview = true;
   },
-  onToggle: () => later.cancel(),
-  onSelect: (e) => later.pick(e),
+  onToggle: () => starter.cancel(),
+  onSelect: (e) => starter.pick(e),
 });
 $('#ls-save').addEventListener('click', () => {
   if (!res) return;
@@ -369,7 +369,7 @@ new Choice<SrcName>($('#p-src'), (v) => {
   S.src = v;
   setSource();
 });
-onPick($('#p-src'), (e) => later.pick(e, !res));
+onPick($('#p-src'), (e) => starter.pick(e, !res));
 $('#lp-pre').addEventListener('click', (e) => {
   const b = (e.target as Element).closest<HTMLElement>('.chip');
   if (b) P.set('lp', b.dataset.v === 'none' ? LP_NONE : LAME_LP[S.kbps]);

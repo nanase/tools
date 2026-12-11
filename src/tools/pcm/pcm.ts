@@ -1,9 +1,9 @@
 /**
  * PCM のページの計算（DOM に依存しない）: 入力のローパス → 標本化 → 量子化 → 再生のうち、PCM のページに残る分
- * （設定の型・折り返しの周波数・スペクトル）。標本化・再生は lib/dsp/resample.ts、量子化は lib/dsp/quantize.ts、音源は lib/audio/test-signal.ts、FFT は lib/dsp/fft-recur.ts にある。
+ * （設定の型・折り返しの周波数・スペクトル）。標本化・再生は lib/dsp/resample.ts、量子化は lib/dsp/quantize.ts、音源は lib/audio/test-signal.ts、FFT は lib/dsp/fft-recurrence.ts にある。
  * 入力は F [Hz] の浮動小数の列で、1 周でつながるものとして扱う（端はくり返す）
  */
-import { fftRecur } from '@lib/dsp/fft-recur';
+import { fftRecurrence } from '@lib/dsp/fft-recurrence';
 import type { Law } from '@lib/dsp/quantize';
 import type { Rc } from '@lib/dsp/resample';
 import { powerDbPlus } from '@lib/num/db';
@@ -47,7 +47,7 @@ export function specAt(x: ArrayLike<number>, c: number, M: number): Float64Array
     sw += w;
     re[i] = x[mod(c0 + i, n)] * w;
   }
-  fftRecur(re, im);
+  fftRecurrence(re, im);
   const out = new Float64Array(M / 2 + 1);
   for (let k = 0; k <= M / 2; k++) out[k] = powerDbPlus(((re[k] * re[k] + im[k] * im[k]) * 4) / (sw * sw), 1e-16);
   return out;

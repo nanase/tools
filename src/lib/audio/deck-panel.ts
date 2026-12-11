@@ -12,7 +12,7 @@ export interface DeckPanelOpts {
   /** 図の根の要素。配色を読む元で、大きさが変わったら描き直す */
   root: Element;
   /** 試聴する音のキーのクラス。省くと pcm-key（styles/pcm.css） */
-  key?: string;
+  keyClass?: string;
   /** 全体の波形の色。省くと薄い文字の色。選んだ音で色を変えるページが渡す */
   color?: () => string;
   /** Deck の状態が変わったとき（再生ボタンとキーを合わせた後） */
@@ -37,7 +37,7 @@ export class DeckPanel {
     private readonly deck: Deck,
     private readonly o: DeckPanelOpts,
   ) {
-    const key = `.${o.key ?? 'pcm-key'}`;
+    const key = `.${o.keyClass ?? 'pcm-key'}`;
     this.keys = $$<HTMLButtonElement>(`#ls-keys ${key}`);
     const { wv, keys } = this,
       pp = $<HTMLButtonElement>('#ls-pp');

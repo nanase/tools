@@ -2,7 +2,7 @@
  * 心理音響モデル（DOM に依存しない）。ISO/IEC 11172-3 の Model 2 の考え方を簡略にしたもの:
  * FFT → 1/3 バークの帯 → 位相の予測で調性を見る → 広がりを畳み込む → 帯ごとの信号対マスク比
  */
-import { fftRecur } from '@lib/dsp/fft-recur';
+import { fftRecurrence } from '@lib/dsp/fft-recurrence';
 
 const PI = Math.PI;
 /** 周波数からバークへ（Zwicker と Terhardt） */
@@ -117,7 +117,7 @@ export function analyze(tab: PsyTable, x: ArrayLike<number>, center: number, pre
     const j = start + i;
     re[i] = j >= 0 && j < x.length ? x[j] * win[i] : 0;
   }
-  fftRecur(re, im);
+  fftRecurrence(re, im);
   /* 振幅 1 の正弦波の合計が約 1 になる正規化（ハン窓の利得は 0.5） */
   const g = (2 / (N * 0.5)) ** 2 * 0.5,
     r = new Float64Array(nb),

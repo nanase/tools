@@ -8,7 +8,8 @@ import { pickAct } from './gesture';
 export class PlayOnPick {
   private waiting = false;
 
-  constructor(private readonly deck: Deck) {}
+  /** deck は lib/audio/deck.ts の Deck か、同じ形のページ固有の Deck */
+  constructor(private readonly deck: Pick<Deck, 'playing' | 'play' | 'ctx'>) {}
 
   /**
    * 利用者の操作 e で何かを選んだ。next は、計算し直した音がそろってから鳴らす。

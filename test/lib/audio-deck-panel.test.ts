@@ -56,7 +56,7 @@ describe('DeckPanel のページごとの違い', () => {
     stubObserver();
     const deck = { playing: false, sel: 0, onState: () => {} },
       onState = vi.fn();
-    new DeckPanel(deck as unknown as Deck, { root: el as unknown as Element, key: 'mp3-key', onState });
+    new DeckPanel(deck as unknown as Deck, { root: el as unknown as Element, keyClass: 'mp3-key', onState });
     expect(asked).toEqual(['#ls-keys .mp3-key']);
     deck.onState();
     expect(onState).toHaveBeenCalledTimes(1);

@@ -4,6 +4,7 @@ import { noisy, rng, sample } from '../src/tools/wavelet/signals';
 import { addNoise, CLIPS, clip, noise, rms } from '../src/tools/wavelet-denoise/clips';
 import { bits, dequantize, kth, quantize } from '../src/tools/wavelet-denoise/code';
 import { dct, dct4, idct, imdct, irdft, mdct, rdft, sineWin } from '../src/tools/wavelet-denoise/fourier';
+import { freqs, ScaloBank } from '../src/tools/wavelet-denoise/live';
 import { BASES, compressAudio, dec, denoiseAudio, forward, unflat } from '../src/tools/wavelet-denoise/run';
 import { apply, bayesLam, plan, sureHybrid, sureMin } from '../src/tools/wavelet-denoise/thresh';
 
@@ -269,5 +270,27 @@ describe('音の処理', () => {
     expect(e2).toBeGreaterThan(0.99 * dropped);
     expect(o.kept).toBeGreaterThanOrEqual(Math.round(0.05 * x.length));
     expect((o.pos + o.val) / (16 * x.length)).toBeLessThan(0.1);
+  });
+});
+
+describe('音のスカログラム', () => {
+  it('振幅 1 の正弦波は、その周波数の行で 1（0 dBFS）', () => {
+    const fs = 48000,
+      f = freqs(100, 8000, 12),
+      b = new ScaloBank(fs, f, 480),
+      i = 36,
+      x = Float32Array.from({ length: 2 * b.delay + 1 }, (_, n) => Math.sin((2 * Math.PI * f[i] * n) / fs)),
+      out = new Float32Array(f.length);
+    b.column(x, b.delay, out);
+    expect(out[i]).toBeCloseTo(1, 3);
+    /* 1 オクターブ上の行（σ が半分）: 周波数の差 f は包絡の σ_ω の ω0/2 倍なので e^(−ω0²/8) */
+    expect(out[i + 12] / Math.exp(-4.5)).toBeCloseTo(1, 1);
+    /* 1 オクターブ下の行: 本来 e^(−ω0²/2) ≈ 1.5e-8 だが、核を ±4σ で切った漏れ（−70 dB 程度）で決まる */
+    expect(out[i - 12]).toBeLessThan(1e-4);
+    expect(out[i + 1]).toBeLessThan(out[i]);
+  });
+  it('列の計算量は低い周波数の行で決まる（100 Hz 〜 8 kHz・1 オクターブ 12 本で 1 列 30 万回未満）', () => {
+    const b = new ScaloBank(48000, freqs(100, 8000, 12), 480);
+    expect(b.cost).toBeLessThan(300000);
   });
 });

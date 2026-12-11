@@ -5,7 +5,7 @@
 const TAU = 2 * Math.PI;
 
 /** re・im をその場で変換する（長さは 2 の累乗） */
-export function fftRecur(re: Float64Array, im: Float64Array): void {
+export function fftRecurrence(re: Float64Array, im: Float64Array): void {
   const n = re.length;
   for (let i = 1, j = 0; i < n; i++) {
     let b = n >> 1;

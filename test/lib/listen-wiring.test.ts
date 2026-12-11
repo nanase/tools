@@ -1,5 +1,5 @@
 /**
- * 聴き比べのページ（PCM・ADPCM・MP3）が、再生の枠とファイルの入力の配線を手書きに戻していないかを、ソースで調べる
+ * 聴き比べのページが、再生の枠・ファイルの入力・鳴らし始めの予約を手書きに戻していないかを、ソースで調べる
  */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
@@ -14,5 +14,13 @@ describe.each(['pcm', 'adpcm', 'mp3'])('%s の配線', (id) => {
   });
   it('ファイルの入力の要素は、ページで引かない', () => {
     expect(s).not.toMatch(/#ls-file|bindAudioFile/);
+  });
+});
+
+describe.each(['pcm', 'mp3', 'wavelet-denoise'])('%s の鳴らし始めの予約', (id) => {
+  it('PlayOnPick に任せる', () => {
+    const s = source(id);
+    expect(s).toContain('new PlayOnPick(');
+    expect(s).not.toMatch(/pickAct|startNext/);
   });
 });
