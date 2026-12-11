@@ -546,7 +546,14 @@ new ParamGroup<'key'>([KEY], (v) => {
   S.key = v.key;
   post({ t: 'key', k: S.key });
 });
-$('#muteBtn').addEventListener('click', () => audio.post({ t: 'mute', si: -1 }));
+/** 弦ごとの打弦と消音の回数。音の準備を待つ間に増えた弦の打弦は送らない */
+const turns = TUNING.map(() => 0);
+/** 弦 si を消音する（-1 はすべての弦） */
+function mute(si: number): void {
+  for (let s = 0; s < turns.length; s++) if (si < 0 || s === si) turns[s]++;
+  audio.post({ t: 'mute', si });
+}
+$('#muteBtn').addEventListener('click', () => mute(-1));
 autoPause(audio, { pause: () => transport.pause(), hidden: () => {} });
 
 /* 音の準備ができたら、設定をまとめて送り直す */
@@ -568,17 +575,12 @@ function took(s: Snap): void {
 
 /* ---------- 指板 ---------- */
 const flash: Flash[] = [];
-/** 弦ごとの、MIDI の離鍵で消音した回数。音の準備を待つ間に増えた弦は弾かない */
-const releases = TUNING.map(() => 0);
-function release(si: number): void {
-  releases[si]++;
-  audio.post({ t: 'mute', si });
-}
 async function pluck(si: number, fr: number, amp = 0.9): Promise<void> {
-  const before = releases[si];
-  const ok = await audio.ready();
+  const turn = ++turns[si];
+  /* 鳴らせる状態なら待たない。ready() の解決が次の入力より後になると、すぐ離した打鍵が鳴らない */
+  const ok = audio.live || (await audio.ready());
   msg(ok ? '' : NO_SOUND);
-  if (!ok || releases[si] !== before) return;
+  if (!ok || turns[si] !== turn) return;
   audio.post({ t: 'pluck', si, fret: fr, amp });
 }
 {
@@ -587,7 +589,7 @@ async function pluck(si: number, fr: number, amp = 0.9): Promise<void> {
   cv.addEventListener('pointerdown', (e) => {
     const h = fretHit(cv, e.clientX, e.clientY);
     if (h.mute) {
-      audio.post({ t: 'mute', si: h.si });
+      mute(h.si);
       return;
     }
     void pluck(h.si, h.fr);
@@ -653,7 +655,7 @@ const midiBox = new MidiBox(
         return;
       }
       held.delete(note);
-      release(h.si);
+      mute(h.si);
     },
     cc(num, v) {
       if (num === 64) {
@@ -661,7 +663,7 @@ const midiBox = new MidiBox(
         if (!sustain) {
           for (const n of sustained) {
             const h = held.get(n);
-            if (h) release(h.si);
+            if (h) mute(h.si);
             held.delete(n);
           }
           sustained.clear();

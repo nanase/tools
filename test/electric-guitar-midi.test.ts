@@ -1,5 +1,5 @@
 /**
- * エレキギターのページの MIDI の打鍵と離鍵が、音の準備の間も順のとおりに効くこと。ページの入口（client.ts）を
+ * エレキギターのページの打鍵・離鍵・消音が、音の準備の間も順のとおりに効くこと。ページの入口（client.ts）を
  * そのまま読み込み、画面の部品・音・MIDI の枠だけを偽物にする
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -12,6 +12,8 @@ const fake = vi.hoisted(() => ({
   waiting: [] as (() => void)[],
   /** ワークレットへ届いた打弦と消音 */
   posted: [] as string[],
+  /** 指板で押した所の弦（消音の所） */
+  muteAt: 0,
 }));
 
 vi.mock('../src/lib/ui/dom', async () => (await import('./helpers/fake-page')).fakeDom());
@@ -42,6 +44,7 @@ vi.mock('../src/tools/electric-guitar/view', () => ({
   rigSvg: () => '',
   readColors: () => undefined,
   drawChar: () => undefined,
+  fretHit: () => ({ si: fake.muteAt, fr: 0, mute: true }),
 }));
 vi.mock('../src/lib/music/midi', async (original) => ({
   ...(await original<typeof import('../src/lib/music/midi')>()),
@@ -54,6 +57,9 @@ vi.mock('../src/lib/music/midi', async (original) => ({
 }));
 vi.mock('../src/tools/electric-guitar/audio', () => ({
   EgAudio: class {
+    get live(): boolean {
+      return fake.built;
+    }
     ready(): Promise<boolean> {
       if (fake.built) return Promise.resolve(true);
       return new Promise((ok) => fake.waiting.push(() => ok(true)));
@@ -99,7 +105,15 @@ const pedal = (m: MidiSink, down: boolean) => m.cc?.(64, down ? 127 : 0, 1);
 
 afterEach(() => vi.unstubAllGlobals());
 
-describe('音の準備の間の MIDI の打鍵と離鍵', () => {
+/** ページの要素を押す（偽の要素は、登録した処理を fire で呼ぶ） */
+async function press(sel: string, type: string, e?: unknown): Promise<void> {
+  const { $ } = (await import('../src/lib/ui/dom')) as unknown as {
+    $: (s: string) => { fire: (type: string, e?: unknown) => void };
+  };
+  $(sel).fire(type, e);
+}
+
+describe('音の準備の間の打鍵・離鍵・消音', () => {
   it('離した音は鳴らさず、押したままの音は鳴らす', async () => {
     const m = await openPage();
     m.on(E4, 100, 1);
@@ -137,12 +151,49 @@ describe('音の準備の間の MIDI の打鍵と離鍵', () => {
     expect(fake.posted).toEqual([]);
   });
 
-  it('準備ができたあとは、押すと鳴らし、離すと消音する', async () => {
+  it('消音を押したら、待っていた音はどの弦も鳴らさない', async () => {
+    const m = await openPage();
+    m.on(E4, 100, 1);
+    m.on(B3, 100, 1);
+    await press('#muteBtn', 'click');
+    await prepare();
+    expect(fake.posted).toEqual([]);
+  });
+
+  it('指板の消音の所を押したら、その弦の待っていた音は鳴らさない', async () => {
+    const m = await openPage();
+    m.on(E4, 100, 1);
+    m.on(B3, 100, 1);
+    fake.muteAt = 0;
+    await press('#fret', 'pointerdown', { clientX: 0, clientY: 0 });
+    await prepare();
+    expect(fake.posted).toEqual(['pluck 1']);
+  });
+
+  it('消音の後に押した音は鳴らす', async () => {
+    const m = await openPage();
+    await press('#muteBtn', 'click');
+    m.on(E4, 100, 1);
+    await prepare();
+    expect(fake.posted).toEqual(['pluck 0']);
+  });
+
+  it('準備ができたあとは、押してすぐ離しても、鳴らしてから消音する', async () => {
     const m = await openPage();
     await prepare();
     m.on(E4, 100, 1);
-    await settle();
     m.off(E4, 1);
     expect(fake.posted).toEqual(['pluck 0', 'mute 0']);
+  });
+
+  it('待っていた音は、同じ弦を後から弾いたら鳴らさない', async () => {
+    const m = await openPage();
+    /* E2 と F2 は 6 弦でしか出せない */
+    m.on(40, 100, 1);
+    /* 音の経路はできたが、先の打鍵はまだ準備を待っている */
+    fake.built = true;
+    m.on(41, 100, 1);
+    await prepare();
+    expect(fake.posted).toEqual(['pluck 5']);
   });
 });

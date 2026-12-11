@@ -191,7 +191,7 @@ const ALL = 'すべての機器';
 /**
  * MIDI の枠（MidiPanel.astro）。使えない環境では枠を出さない。
  * 開始を押すと、音の準備（ready）と許可の求めを同じ操作で済ませる。
- * 準備に失敗した知らせは、後の打鍵か画面の操作で準備ができたら消す
+ * 準備に失敗した知らせは、後の打鍵・画面の操作・機器の抜き差しで準備ができたら消し、できないうちは残す
  */
 export class MidiBox {
   readonly midi: MidiIn;
@@ -200,6 +200,8 @@ export class MidiBox {
   private readonly dev = $<HTMLSelectElement>('#midi-dev');
   private readonly ch = $<HTMLSelectElement>('#midi-ch');
   private readonly msg = $('#midi-msg');
+  /** 音を出せなかった知らせを出している */
+  private failed = false;
 
   constructor(
     sink: MidiSink,
@@ -213,7 +215,10 @@ export class MidiBox {
     this.midi = new MidiIn(sink);
     if (!midiOk()) return;
     this.box.hidden = false;
-    this.midi.onList = () => this.list();
+    this.midi.onList = () => {
+      this.list();
+      void this.recheck(true);
+    };
     this.midi.onNote = () => void this.recheck();
     /* ページの操作で音が出たことは分からないので、指を離したときとキーを押したときに確かめ直す */
     for (const t of ['pointerup', 'keydown']) document.addEventListener(t, () => void this.recheck(), true);
@@ -245,15 +250,21 @@ export class MidiBox {
     this.list(storedString('midi-dev') ?? '');
     this.midi.select(this.dev.value);
     this.sync();
-    if (!(await snd) && this.midi.running) this.say(NO_SOUND);
+    if (!(await snd) && this.midi.running) {
+      this.failed = true;
+      this.say(NO_SOUND);
+    }
   }
 
-  /** 音を出せなかった知らせを出していれば、音の準備を確かめ直し、できたら消す */
-  private async recheck(): Promise<void> {
-    const failed = () => this.midi.running && this.msg.textContent === NO_SOUND;
-    if (!failed() || !(await this.opt.ready()) || !failed()) return;
-    /* 利用者が閉じた枠は開き直さない（見出しを押して閉じる操作でも確かめ直しは走る） */
-    this.sayDevice(false);
+  /**
+   * 音を出せなかった知らせを出していれば、音の準備を確かめ直し、できたら消す。
+   * open は、代わりに機器がないことを知らせるときに閉じた枠を開くか。打鍵と画面の操作では開かない
+   * （見出しを押して閉じる操作でも確かめ直しは走る）
+   */
+  private async recheck(open = false): Promise<void> {
+    if (!this.failed || !(await this.opt.ready()) || !this.failed) return;
+    this.failed = false;
+    this.sayDevice(open);
   }
 
   /** 機器がつながっていなければ知らせ、つながっていれば知らせを消す */
@@ -263,6 +274,7 @@ export class MidiBox {
 
   private stop(): void {
     this.midi.stop();
+    this.failed = false;
     this.list();
     this.sync();
     this.say('');
@@ -288,7 +300,7 @@ export class MidiBox {
     );
     this.dev.value = want;
     this.dev.disabled = !this.midi.running;
-    if (this.midi.running) this.sayDevice();
+    if (this.midi.running && !this.failed) this.sayDevice();
   }
 
   private sync(): void {
