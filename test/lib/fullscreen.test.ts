@@ -60,7 +60,7 @@ class El {
 }
 
 /** 全画面の図と、その外の「音」の枠（ボタンと知らせ） */
-async function page(withNote: boolean) {
+async function page(withMsg: boolean) {
   const root = new El(),
     btn = new El(),
     panel = new El(),
@@ -82,7 +82,7 @@ async function page(withNote: boolean) {
     root: root as unknown as HTMLElement,
     btn: btn as unknown as HTMLButtonElement,
     pop: () => [snd as unknown as HTMLElement],
-    note: withNote ? () => note as unknown as HTMLElement : undefined,
+    msg: withMsg ? () => note as unknown as HTMLElement : undefined,
   });
   /** 浮かべる枠と、その本体（見出しの次） */
   const pop = () => ({ box: root.children[0], body: root.children[0]?.children[1] });

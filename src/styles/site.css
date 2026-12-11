@@ -428,7 +428,9 @@ a.unit:hover h3{text-decoration:underline;text-decoration-color:var(--ink-3);tex
 .prow.off .sc-v{font:12px/14px var(--sans);color:var(--ink-3);text-align:center}
 /* 選択肢の行（区切りボタン）も、無効の間は区切りボタンの代わりに同じ高さの破線の枠で理由を 1 行に出す */
 .c-off{margin:0}
-.prow.off .c-off:not(:empty){display:block;height:30px;padding:0 8px;border:1px dashed var(--line-2);border-radius:4px;font:12px/28px var(--sans);color:var(--ink-3);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 空の間（下の 1px の切り抜き）は値の欄の内側に置き、欄のスクロールできる高さを増やさない */
+.c-off:empty{top:0}
+.prow.off .c-off:not(:empty){height:30px;padding:0 8px;border:1px dashed var(--line-2);border-radius:4px;font:12px/28px var(--sans);color:var(--ink-3);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .prow.off .c-val:has(.c-off:not(:empty)) .seg{display:none}
 .msg{min-height:18px;margin:0;font:500 12px/18px var(--mono);color:var(--ink-3);overflow-wrap:anywhere}
 .msg.pv{color:var(--ink)}
@@ -436,7 +438,7 @@ a.unit:hover h3{text-decoration:underline;text-decoration-color:var(--ink-3);tex
 /* 音の知らせ（.msg.er.snd-msg）。上に 6px の間隔を取る。間隔が違うページは各ツールの style.css で替える */
 .snd-msg{margin:6px 8px 0}
 /* 空の知らせ（aria-live の要素）は場所を取らせない。display:none にすると読み上げの対象から外れ、最初の知らせが読まれないおそれがあるので、1px に切り抜いて流れから外す。
-   音（.snd-msg）・入力（.in-msg）・MIDI（.midi-msg）・数値欄の吹き出し（.sc-m）・使わない行の理由（.c-off）の知らせは、このままで当たる。ほかの知らせには .sr-empty を付ける。
+   音（.snd-msg）・入力（.in-msg）・MIDI（.midi-msg）・数値欄の吹き出し（.sc-m）・使わない行の理由（.c-off）の知らせは、このままで当たる。ほかの .msg と .mf-note の知らせには .sr-empty を付ける。
    .msg を重ねるのは、各ツールの余白の指定より優先させるため。ふだんの操作で知らせが出入りする pole-zero は、場所を取ったままにするのでどのクラスも使わない */
 .msg:is(.snd-msg,.in-msg,.midi-msg,.sc-m,.sr-empty):empty,.mf-note.sr-empty:empty,.c-off:empty{position:absolute;width:1px;height:1px;min-height:0;margin:0;padding:0;overflow:hidden;clip:rect(0 0 0 0)}
 .chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
@@ -691,9 +693,10 @@ a.unit:hover h3{text-decoration:underline;text-decoration-color:var(--ink-3);tex
 .clps[open]>summary::after,.pnl:not(.shut) .fold::after{transform:rotate(-135deg) translateY(-2px)}
 /* 開閉できる枠（Panel.astro）の見出しのボタン。閉じると見出しと右端の補足・ボタンだけを残す */
 .fold{padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left}
-.pnl.shut>:not(.ph){display:none!important}
 /* 音と入力の知らせは、畳んだ枠でも出す。見出しのボタンや枠の外の操作で失敗しても伝わる。空の間は 1px に切り抜いたまま読み上げの対象に残る */
-.pnl.shut>.msg:is(.snd-msg,.in-msg){display:block!important}
+.pnl.shut>:not(.ph,.snd-msg,.in-msg){display:none!important}
+/* 見出し線に載るボタン（タッチ端末では下へ約 9px）に重ならないように空ける */
+.pnl.shut>.msg:is(.snd-msg,.in-msg):not(:empty){margin-top:10px}
 .thy-body{padding-top:0}
 .thy-body.anim{overflow:hidden}
 @media (prefers-reduced-motion:no-preference){

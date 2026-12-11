@@ -125,14 +125,10 @@ describe('畳んだ枠の音と入力の知らせ', () => {
     expect(deep).toEqual([]);
   });
 
-  it('畳んだ枠でも知らせは隠さない', () => {
-    const shown = rules.filter(
-      ({ rule }) => rule.selector.startsWith('.pnl.shut>') && declares(rule, 'display', 'block'),
+  it('畳んだ枠の中身を隠す規則は、知らせを除く', () => {
+    const hide = rules.filter(
+      ({ rule }) => rule.selector.startsWith('.pnl.shut>') && declares(rule, 'display', 'none'),
     );
-    for (const c of ['snd-msg', 'in-msg'])
-      expect(
-        shown.some(({ rule }) => rule.selector.includes(`.${c}`)),
-        c,
-      ).toBe(true);
+    expect(hide.map(({ rule }) => rule.selector)).toEqual(['.pnl.shut>:not(.ph,.snd-msg,.in-msg)']);
   });
 });

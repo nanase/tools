@@ -6,22 +6,19 @@ import { NAME } from '../src/tools/piano-action/stages';
 
 const { page } = await vi.hoisted(async () => {
   const { fakeElement: fake } = await import('./helpers/fake-element');
-  const els = new Map<string, ReturnType<typeof fake>>();
+  const { fakeDom } = await import('./helpers/fake-page');
+  const dom = fakeDom();
   return {
     page: {
       fake,
-      el: (s: string) => {
-        const e = els.get(s) ?? fake();
-        els.set(s, e);
-        return e;
-      },
+      dom,
       /** reserveHeight に渡した候補（要素ごとに最後のもの） */
       held: new Map<unknown, readonly string[]>(),
     },
   };
 });
 
-vi.mock('../src/lib/ui/dom', async (original) => ({ ...(await original<object>()), $: page.el, $$: () => [] }));
+vi.mock('../src/lib/ui/dom', async (original) => ({ ...(await original<object>()), ...page.dom }));
 vi.mock('../src/lib/page/tool-page', () => ({ initToolPage: () => undefined }));
 vi.mock('../src/lib/ui/keep-height', () => ({
   reserveHeight: (el: unknown, v: readonly string[]) => page.held.set(el, v),
@@ -30,7 +27,7 @@ vi.mock('../src/lib/ui/choice', () => ({
   Choice: class {
     value: string;
     constructor(root: unknown) {
-      this.value = root === page.el('#p-touch') ? 'forte' : 'auto';
+      this.value = root === page.dom.$('#p-touch') ? 'forte' : 'auto';
     }
   },
 }));
@@ -69,7 +66,7 @@ describe('段階のコマの欄の高さ', () => {
     await import('../src/tools/piano-action/client');
     await vi.advanceTimersByTimeAsync(100);
 
-    const variants = page.held.get(page.el('#frames')) ?? [];
+    const variants = page.held.get(page.dom.$('#frames')) ?? [];
     for (const name of Object.values(NAME))
       expect(
         variants.map((v) => v.split(`<b>${name}</b>`).length - 1),

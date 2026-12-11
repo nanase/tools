@@ -101,6 +101,8 @@ function damper(q: ArrayLike<number>, q0: ArrayLike<number>, rig: Rig, cls: stri
   return `<g transform="translate(${DMP_PX},${r2(py)}) rotate(${deg(a)})"><rect class="bd damper ${cls}" x="0" y="-2.5" width="${r2(L)}" height="5" rx="1"/><rect class="ft" x="${r2(tx - DMP_PX - 4)}" y="-4.5" width="8" height="2"/><circle class="pv" cx="0" cy="0" r="1.6"/></g><g transform="translate(0,${r2(dl)})"><line class="bd damper ${cls}" x1="${DMP_WX}" x2="${DMP_WX}" y1="${r2(py + 2.5)}" y2="${r2(hy + 1)}"/><rect class="bd damper ${cls}" x="-272" y="${r2(hy)}" width="20" height="13" rx="1.5"/><rect class="ft" x="-271" y="${r2(hy)}" width="18" height="4"/></g>`;
 }
 
+/** コマの絵と同じ縦横比の空の絵（コマの高さを測るときに使う） */
+export const THUMB_BLANK = `<svg viewBox="${VB_THUMB.join(' ')}"></svg>`;
 /** 段階のコマの絵（強調する部品のほかは薄く） */
 export function thumbSvg(q: ArrayLike<number>, q0: ArrayLike<number>, rig: Rig, focus: readonly string[]): string {
   const cls = (b: string) => (focus.length ? (focus.includes(b) ? 'em' : 'dim') : '');
