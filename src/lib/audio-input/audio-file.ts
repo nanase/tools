@@ -27,8 +27,11 @@ export interface AudioFileOpts {
 
 /** 選ぶ・落とす操作を結び、ファイルを渡されるたびに読み込む */
 export function bindAudioFile(o: AudioFileOpts): void {
+  /** 最後に渡されたファイルの番号。読み込みの途中で次を渡されたら、前のものの結果は捨てる */
+  let job = 0;
   async function open(f: File | undefined): Promise<void> {
     if (!f) return;
+    const mine = ++job;
     let a: BaseAudioContext | null = null;
     try {
       a = o.context();
@@ -43,6 +46,7 @@ export function bindAudioFile(o: AudioFileOpts): void {
     o.msg.classList.remove('er');
     try {
       const b = await a.decodeAudioData(await f.arrayBuffer());
+      if (mine !== job) return;
       o.take(b, Math.min(b.length, Math.round(b.sampleRate * o.max)));
       writeText(
         o.msg,
@@ -50,6 +54,7 @@ export function bindAudioFile(o: AudioFileOpts): void {
       );
       o.msg.classList.remove('er');
     } catch {
+      if (mine !== job) return;
       writeText(o.msg, 'このファイルを読み込めませんでした（WAV・MP3・FLAC など）');
       o.msg.classList.add('er');
       return;
