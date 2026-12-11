@@ -439,9 +439,10 @@ let startSeq = 0,
 function cancelStart(): void {
   pending = 0;
 }
-/** 音の準備をして、選んでいる曲を読み込む。弾けなければ知らせて null */
-async function loadPiece(): Promise<{ pc: Piece; data: PieceData } | null> {
+/** 音の準備をして、選んでいる曲を読み込む。弾けなければ知らせて null。弾き始め id を取りやめたら、知らせずに null */
+async function loadPiece(id: number): Promise<{ pc: Piece; data: PieceData } | null> {
   const ok = await audio.ready();
+  if (pending !== id) return null;
   if (!ok) {
     sndMsg(NO_SOUND);
     return null;
@@ -453,6 +454,7 @@ async function loadPiece(): Promise<{ pc: Piece; data: PieceData } | null> {
   }
   sndMsg('');
   const data = await scoreCache.get(pc);
+  if (pending !== id) return null;
   if (!data) {
     sndMsg('曲を読み込めませんでした');
     return null;
@@ -468,7 +470,7 @@ async function startPiece(): Promise<void> {
   if (pending) return cancelStart();
   const id = ++startSeq;
   pending = id;
-  const loaded = await loadPiece();
+  const loaded = await loadPiece(id);
   if (pending !== id) return;
   pending = 0;
   /* 曲を読み込む間に計算の Worker が壊れたら、始めない（知らせは onBroken が出している） */

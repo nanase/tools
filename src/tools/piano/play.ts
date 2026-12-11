@@ -217,9 +217,10 @@ export function createPlay(c: PlayCtx) {
   /** 弾き始めの通し番号と、音の準備と曲の読み込みを待っている弾き始めの番号（待っていなければ 0） */
   let startSeq = 0,
     pending = 0;
-  /** 音の準備をして、選んでいる曲を読み込む。弾けなければ知らせて null */
-  async function loadPiece(): Promise<{ pc: Piece; data: PieceData } | null> {
+  /** 音の準備をして、選んでいる曲を読み込む。弾けなければ知らせて null。弾き始め id を取りやめたら、知らせずに null */
+  async function loadPiece(id: number): Promise<{ pc: Piece; data: PieceData } | null> {
     const ok = await audio.ready();
+    if (pending !== id) return null;
     if (!ok) {
       sndMsg(NO_SOUND);
       return null;
@@ -231,6 +232,7 @@ export function createPlay(c: PlayCtx) {
     }
     sndMsg('');
     const data = await noteCache.get(pc);
+    if (pending !== id) return null;
     if (!data) {
       sndMsg('曲を読み込めませんでした');
       return null;
@@ -248,7 +250,7 @@ export function createPlay(c: PlayCtx) {
     }
     const id = ++startSeq;
     pending = id;
-    const loaded = await loadPiece();
+    const loaded = await loadPiece(id);
     if (pending !== id) return;
     pending = 0;
     /* 曲を読み込む間に計算の Worker が壊れたら、始めない（知らせは onBroken が出している） */

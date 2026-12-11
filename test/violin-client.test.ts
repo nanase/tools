@@ -103,14 +103,16 @@ const text = (s: string) => el(s).textContent;
 /** たまった処理と、ms 後までのタイマーを済ませる */
 const wait = (ms = 0) => vi.advanceTimersByTimeAsync(ms);
 
-/** ページを開く。hold なら、返す release を呼ぶまで音の準備が終わらない */
+/** ページを開く。hold なら、返す release（できる）か refuse（失敗する）を呼ぶまで音の準備が終わらない */
 async function openPage(hold = false) {
   mockDom();
   const { workers } = stubAudio();
-  let release = () => {};
+  let release = () => {},
+    refuse = () => {};
   const gate = hold
-    ? new Promise<void>((r) => {
-        release = r;
+    ? new Promise<void>((ok, ng) => {
+        release = () => ok();
+        refuse = () => ng(new Error('x'));
       })
     : Promise.resolve();
   vi.stubGlobal(
@@ -149,6 +151,7 @@ async function openPage(hold = false) {
   const pieces = () => sent.filter((m) => m.type === 'piece');
   return {
     release: () => release(),
+    refuse: () => refuse(),
     sent,
     pieces,
     manuals: () => sent.flatMap((m) => (m.type === 'manual' ? [m.m] : [])),
@@ -294,6 +297,15 @@ describe('曲の準備を待つ間の操作', () => {
     expect(p.pieces()).toEqual([]);
     await p.play();
     expect(p.pieces()).toHaveLength(1);
+  });
+
+  it('取りやめた弾き始めは、音の準備に失敗しても知らせない', async () => {
+    const p = await openPage(true);
+    await p.play();
+    await p.play();
+    p.refuse();
+    await wait();
+    expect(text('#snd-msg')).not.toBe(NO_SOUND);
   });
 
   it('パートを選び直したら、選び直す前の曲は始めない', async () => {
