@@ -1,27 +1,10 @@
 /**
  * wavelet の計算の固定。cwt（Morlet の連続変換・再構成・Cδ・影響の円錐）・dwt（フィルタ・分解と合成・閾値と圧縮）・
- * live（音のスカログラムの核と列）・plane（時間周波数の箱と原子）・principle（原理の図の計算）・signals（試しの信号と雑音）・
+ * plane（時間周波数の箱と原子）・principle（原理の図の計算）・signals（試しの信号と雑音）・
  * sound（試しの音と係数を捨てた音の再構成）・tf（時間と周波数の広がりと STFT）を通す。長い配列は要約とハッシュで固定する。
  * 対象外: sound の play（AudioContext で鳴らす）・fig・params・client・views・plane-view・principle-view
  */
 
-import {
-  CDELTA,
-  COI,
-  type Cwt,
-  cdelta,
-  coiPeriod,
-  cwt,
-  fourierFactor,
-  icwt,
-  jMax,
-  morletHat,
-  PSI0,
-  padLen,
-  power,
-  scales,
-  W0,
-} from '../../../src/tools/wavelet/cwt';
 import {
   analyze,
   bank,
@@ -41,8 +24,24 @@ import {
   wavedec,
   waverec,
   wavOf,
-} from '../../../src/tools/wavelet/dwt';
-import { CUT, freqs, ScaloBank } from '../../../src/tools/wavelet/live';
+} from '../../../src/lib/dsp/dwt';
+import {
+  CDELTA,
+  COI,
+  type Cwt,
+  cdelta,
+  coiPeriod,
+  cwt,
+  fourierFactor,
+  icwt,
+  jMax,
+  morletHat,
+  PSI0,
+  padLen,
+  power,
+  scales,
+  W0,
+} from '../../../src/tools/wavelet/cwt';
 import { atom, dwtTiles, planeDwt, stftTiles, type Tile, tileName } from '../../../src/tools/wavelet/plane';
 import {
   centered,
@@ -67,7 +66,6 @@ import {
 import { gauss, noisy, rng, SIGS, type Sig, sample, sigAt } from '../../../src/tools/wavelet/signals';
 import { AUDIO_TESTS, type AudioTest, type Proc, processAudio, testClip } from '../../../src/tools/wavelet/sound';
 import { gaborSpread, HEISENBERG, morletSpread, stft, stftColumn, stftWindow } from '../../../src/tools/wavelet/tf';
-import { cleaned } from '../calc-util';
 import { type Scenes, str } from '../support';
 
 const scenes: Scenes = {};
@@ -347,65 +345,6 @@ scenes['dwt/snr'] = () => ({
   ゼロ: snr([0, 0], [1, 1]),
 });
 
-/* live */
-scenes['live/freqs'] = () => ({
-  オクターブ四: freqs(100, 1600, 4),
-  端: [freqs(100, 100, 4), freqs(100, 150, 1), freqs(100, 50, 4), freqs(100, 199.9, 1), freqs(100, 200, 1)],
-  CUT,
-});
-scenes['live/ScaloBank 行'] = () => {
-  const b = new ScaloBank(2000, freqs(100, 800, 2), 20);
-  return {
-    行の数: b.rows.length,
-    delay: b.delay,
-    cost: b.cost,
-    hop: b.hop,
-    w0: b.w0,
-    行: b.rows.map((r) => ({
-      f: r.f,
-      sig: r.sig,
-      K: r.K,
-      every: r.every,
-      核の和: [Array.from(r.kr).reduce((a, v) => a + v, 0), Array.from(r.ki).reduce((a, v) => a + v, 0)],
-    })),
-    核全体: cat(b.rows.flatMap((r) => [r.kr, r.ki])),
-  };
-};
-scenes['live/ScaloBank column'] = () => {
-  const fs = 2000,
-    b = new ScaloBank(fs, freqs(100, 800, 2), 20),
-    x = Float32Array.from({ length: 800 }, (_, i) => Math.sin((2 * Math.PI * 200 * i) / fs) + (i === 400 ? 4 : 0)),
-    out: Record<string, unknown> = {};
-  for (const c of [0, 100, 400, 700, 799, 900, -50]) {
-    const o = new Float32Array(b.rows.length);
-    b.column(x, c, o);
-    out[`c ${c}`] = o;
-  }
-  return out;
-};
-scenes['live/ScaloBank 正弦波の大きさ'] = () => {
-  const fs = 4000,
-    f = freqs(100, 1600, 4),
-    b = new ScaloBank(fs, f, 40),
-    x = Float32Array.from({ length: 4000 }, (_, i) => Math.sin((2 * Math.PI * 400 * i) / fs)),
-    o = new Float32Array(f.length);
-  b.column(x, 2000, o);
-  return { 行の周波数: f, 大きさ: o, 最大の行: [...o].indexOf(Math.max(...o)) };
-};
-scenes['live/ScaloBank skip'] = () => {
-  const fs = 2000,
-    b = new ScaloBank(fs, freqs(40, 800, 2), 4),
-    x = Float32Array.from({ length: 1200 }, (_, i) => Math.sin(0.4 * i)),
-    o = new Float32Array(b.rows.length).fill(-1),
-    log: unknown[] = [];
-  for (let t = 0; t < 5; t++) {
-    o.fill(-1);
-    b.column(x, 300 + 100 * t, o, true);
-    log.push(Array.from(o, (v) => (v === -1 ? 'x' : 'o')).join(''));
-  }
-  return { every: b.rows.map((r) => r.every), 計算した行: log, 最後: o };
-};
-
 /* plane */
 const tileLine = (t: Tile): string =>
   [t.t0, t.t1, t.f0, t.f1, t.v, t.j, t.k].map((v) => String(Number(v.toPrecision(6)))).join(' ');
@@ -676,8 +615,5 @@ scenes['tf/stft'] = () => {
     空: stft([], 16, 8).length,
   };
 };
-
-/* 理論上 0 の誤差（sin π の 1e-16 など）は、固定する前に 0 へ寄せる */
-cleaned(scenes, ['live/ScaloBank 行']);
 
 export default scenes;
