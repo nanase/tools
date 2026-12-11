@@ -62,6 +62,8 @@
 /* 計算結果 */
 /* 2 列の狭い枠では「中央丘クレーター」が値の欄に入らず … で切れる。形の名前だけ字を小さくする */
 @container (max-width:359.98px){#impact #o-kind{font-size:16px}}
+/* 軌道に残った物の補足は 1 行に入らないので、括弧の前で改行する。高さを取る data-ph にも同じ改行を入れる */
+#impact #o-escs{white-space:pre-line}
 
 /* 実在の例 */
 .ip-pre{padding:6px 8px 10px;border-bottom:1px solid var(--line)}

@@ -432,7 +432,8 @@ function showOut(): void {
   O.t.textContent = res ? fmtT(res.tDone) : wait;
   O.ts.textContent = res ? `崩壊の終わり ${fmtT(res.tFall)}` : '';
   O.esc.textContent = res ? `${(res.escFrac * 100).toFixed(1)}%` : wait;
-  O.escs.textContent = res ? `軌道に残った物 ${(res.orbitFrac * 100).toFixed(1)}%（${fmtT(res.t)} 後）` : '';
+  /* 改行は style.css の white-space:pre-line で出る。impact.astro の data-ph にも同じ改行がある */
+  O.escs.textContent = res ? `軌道に残った物 ${(res.orbitFrac * 100).toFixed(1)}%\n（${fmtT(res.t)} 後）` : '';
   O.e.textContent = fmtMt(pl.E);
   O.es.textContent = `広島型原爆の約 ${sci(pl.E / 6.3e13)} 倍`;
 }
