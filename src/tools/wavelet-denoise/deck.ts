@@ -27,6 +27,8 @@ export class Deck {
   /** 鳴らし始めを待っている回の印。待っていないときと、取り消したときは null */
   private pending: object | null = null;
   onState: () => void = () => {};
+  /** 鳴らしてはいけない間は真を返す。録音のあるページが、録音中とマイクの準備中を入れる */
+  blocked: () => boolean = () => false;
 
   ctx(): AudioContext | null {
     if (!this.a && AC) this.a = new AC();
@@ -63,7 +65,7 @@ export class Deck {
   }
   async play(from = this.off): Promise<void> {
     const a = this.ctx();
-    if (!a || !this.bufs.length) return;
+    if (!a || !this.bufs.length || this.blocked()) return;
     const turn = {};
     this.pending = turn;
     this.onState();

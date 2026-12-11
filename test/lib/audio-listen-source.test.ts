@@ -4,7 +4,11 @@ import { ListenSource, type ListenState } from '../../src/lib/audio-input/listen
 import { fakeElement } from '../helpers/fake-element';
 
 /* 選択肢は群ごとの処理を控え、録音は止める指示を数えるだけの代わりにする */
-const { picks, stop } = vi.hoisted(() => ({ picks: [] as ((v: string) => void)[], stop: vi.fn() }));
+const { picks, stop, rec } = vi.hoisted(() => ({
+  picks: [] as ((v: string) => void)[],
+  stop: vi.fn(),
+  rec: { on: false, preparing: false },
+}));
 vi.mock('../../src/lib/ui/choice', () => ({
   Choice: class {
     constructor(_: unknown, f: (v: string) => void) {
@@ -15,7 +19,12 @@ vi.mock('../../src/lib/ui/choice', () => ({
 vi.mock('../../src/lib/audio-input/audio-file', () => ({ bindAudioFile: () => {} }));
 vi.mock('../../src/lib/audio-input/recorder', () => ({
   Recorder: class {
-    on = false;
+    get on() {
+      return rec.on;
+    }
+    get preparing() {
+      return rec.preparing;
+    }
     stop = stop;
   },
   bindRecorder: () => {},
@@ -53,5 +62,22 @@ describe('Worker へ送る音源', () => {
     input.forget();
     input.send(worker);
     expect(postMessage).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('録音の間の再生', () => {
+  it('録音中とマイクの準備中は、鳴らし始めさせない', () => {
+    const el = fakeElement();
+    vi.stubGlobal('document', { querySelector: () => el, addEventListener: () => {} });
+    const s = { kind: 'mic', src: 'mix', f: 440, file: null, mic: null } as unknown as ListenState;
+    const deck = {} as Deck;
+    new ListenSource(s, { deck, max: 10, run: () => {} });
+    expect(deck.blocked()).toBe(false);
+    rec.preparing = true;
+    expect(deck.blocked()).toBe(true);
+    rec.preparing = false;
+    rec.on = true;
+    expect(deck.blocked()).toBe(true);
+    rec.on = false;
   });
 });

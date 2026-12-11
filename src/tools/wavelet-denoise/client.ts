@@ -528,6 +528,8 @@ bindRecorder(rec, {
   have: () => (S.mic ? S.mic.x.length / S.mic.fs : null),
   before: () => deck.pause(),
 });
+/* 録音に混ざらないように、録っている間は再生ボタンやスペースキーでも鳴らさない */
+deck.blocked = () => rec.on || rec.preparing;
 rec.onDone = (x, fs) => {
   S.mic = { x, fs, quiet: quietest(x, fs) };
   rec.onChange();

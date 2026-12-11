@@ -14,6 +14,7 @@ const page = vi.hoisted(() => ({
   file: null as unknown,
   stop: vi.fn(),
   preparing: false,
+  deck: null as unknown as { blocked: () => boolean },
   toast: vi.fn(),
   played: 0,
   /** 再生している音の長さ [s] と、毎フレームの処理 */
@@ -67,6 +68,9 @@ vi.mock('../src/tools/wavelet-denoise/deck', () => ({
   Deck: class {
     playing = false;
     sel = 0;
+    constructor() {
+      page.deck = this as never;
+    }
     get dur() {
       return page.dur;
     }
@@ -271,5 +275,11 @@ describe('雑音除去と圧縮の入力の切り替え', () => {
     expect(p.busy()).toBe(true);
     p.reply();
     expect(page.played).toBe(1);
+  });
+  it('マイクの準備中は、再生ボタンなどでも鳴らし始めさせない', async () => {
+    await open();
+    expect(page.deck.blocked()).toBeFalsy();
+    page.preparing = true;
+    expect(page.deck.blocked()).toBe(true);
   });
 });

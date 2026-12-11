@@ -86,6 +86,8 @@ export class ListenSource {
       have: () => (s.mic ? s.mic.x[0].length / s.mic.F : null),
       before: () => deck.pause(),
     });
+    /* 録音に混ざらないように、録っている間は再生ボタンでも鳴らさない */
+    deck.blocked = () => rec.on || rec.preparing;
     rec.onDone = (x, F) => {
       s.mic = { x: [x], F };
       this.forget();

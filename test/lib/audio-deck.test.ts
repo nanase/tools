@@ -177,6 +177,20 @@ describe('Deck', () => {
     expect(d.playing).toBe(true);
     expect(sources).toHaveLength(1);
   });
+  it('鳴らしてはいけない間は鳴らし始めず、終われば鳴らせる', async () => {
+    const { d, sources } = deck();
+    d.select(0);
+    let blocked = true;
+    d.blocked = () => blocked;
+    d.toggle();
+    await d.play();
+    expect(d.starting).toBe(false);
+    expect(d.playing).toBe(false);
+    expect(sources).toHaveLength(0);
+    blocked = false;
+    await d.play();
+    expect(d.playing).toBe(true);
+  });
   it('AudioContext が無い環境では鳴らさない', async () => {
     vi.stubGlobal('AudioContext', undefined);
     const d = new Deck();

@@ -97,4 +97,17 @@ describe('雑音除去と圧縮の再生', () => {
     expect(d.playing).toBe(false);
     expect(sources).toHaveLength(0);
   });
+  it('鳴らしてはいけない間は鳴らし始めず、終われば鳴らせる', async () => {
+    const { d, sources } = await deck();
+    let blocked = true;
+    d.blocked = () => blocked;
+    d.toggle();
+    await d.play();
+    expect(d.starting).toBe(false);
+    expect(d.playing).toBe(false);
+    expect(sources).toHaveLength(0);
+    blocked = false;
+    await d.play();
+    expect(d.playing).toBe(true);
+  });
 });
