@@ -55,8 +55,15 @@ vi.mock('../src/lib/music/piece-player', async () => {
   return {
     PiecePlayer: class {
       file = null;
+      revision = 0;
       constructor(o: { changed: () => void; playNew: () => void }) {
-        page.piece = o;
+        page.piece = {
+          changed: () => {
+            this.revision++;
+            o.changed();
+          },
+          playNew: o.playNew,
+        };
       }
       current = () => (page.noPart ? null : PIECES[0]);
     },
