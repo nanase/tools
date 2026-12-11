@@ -47,7 +47,9 @@ export function say(s: Sim, pt: number): Say {
   if (swap && res.endsWith('order') && orderMattersAt(s, n)) return { t: `${swap}（順が逆）`, w: 'x' };
   if (res.startsWith('late-hop') && (mBad || s.samples.some((x) => x.e === last && x.i > 1 && missed(x.b))))
     return { t: `SCK ${arr} 読み取り ― MISO も LED 間の受け渡しも遅れで間に合わない`, w: 'x' };
-  if (res.startsWith('late') && mBad) {
+  /* モードも理由のとき、最初の読み取りは遅れが無くても機器の最初のビットより前なので、モードを挙げる */
+  const first = ms === s.samples.find((x) => x.i === 0);
+  if (res.includes('late') && mBad && !(res === 'mode-late' && first)) {
     const lag = lagOf(s);
     const why = unsent
       ? 'MISO の遅れで、最初のビットがまだ届かない'
@@ -57,7 +59,8 @@ export function say(s: Sim, pt: number): Say {
     return { t: `SCK ${arr} 読み取り ― ${why}`, w: 'x' };
   }
   if (ms?.b.why === 'race') return { t: `SCK ${arr} 読み取り ― MISO が同じエッジで変わり値は不定`, w: 'x' };
-  if (ms?.b.why === 'idle') return { t: `SCK ${arr} 読み取り ― ${dn}は最初のビットをまだ出していない`, w: 'x' };
+  if (ms?.b.why === 'idle' || (res === 'mode-late' && first && unsent))
+    return { t: `SCK ${arr} 読み取り ― ${dn}は最初のビットをまだ出していない`, w: 'x' };
   if (ss?.b.why === 'race') return { t: `SCK ${arr} 読み取り ― ${dn}の側で MOSI が同じエッジで変わり値は不定`, w: 'x' };
   if (swap) return { t: swap, w: s.errM || s.errS ? 'x' : 's' };
   const mv = ms ? (ms.b.why ? '?' : ms.b.v) : '–',
