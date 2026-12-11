@@ -1,5 +1,5 @@
 /**
- * フィルタ設計のページ（biquad・fir・iir）が共有する入力の定義。ParamDef（lib/ui/param-def.ts）の形で書く。
+ * フィルタのページ（biquad・fir・iir・pole-zero）が共有する入力の定義。ParamDef（lib/ui/param-def.ts）の形で書く。
  * - 表記: 周波数（HZ）と dB（DB）
  * - 周波数の並び: R10（ISO 266 の 1/3 オクターブ）と、fs の候補
  * - 数値の行: サンプリング周波数（fsRow）・音量（volRow）・振幅グラフの下端（botRow）。ページごとの違いは引数で渡す

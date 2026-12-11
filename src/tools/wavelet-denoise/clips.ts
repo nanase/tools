@@ -1,7 +1,7 @@
 /**
  * 試しの音と、足す雑音（DOM に依存しない）。どれもこの端末の中で作り、乱数は種で決まる
  */
-import { gauss, rng } from '../wavelet/signals';
+import { gaussRetry as gauss, mulberry32 as rng } from '@lib/num/rng';
 
 export type Clip = 'drums' | 'pluck' | 'organ' | 'mix';
 export const CLIPS: readonly (readonly [Clip, string])[] = [

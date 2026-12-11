@@ -2,7 +2,7 @@
  * 閾値の決め方（DOM に依存しない）。雑音の σ の推定（全体で 1 つ・段ごと）と、
  * 普遍閾値（VisuShrink）・SURE（SureShrink）・BayesShrink の λ を段ごとに求めて詳細の係数を縮める
  */
-import { type Coeffs, type Shrink, shrink, sigmaMad, universal } from '../wavelet/dwt';
+import { type Coeffs, type Shrink, shrink, sigmaMad, universal } from '@lib/dsp/dwt';
 
 export type Rule = 'universal' | 'sure' | 'bayes';
 export type SigmaMode = 'global' | 'level' | 'quiet';

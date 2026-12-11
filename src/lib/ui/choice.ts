@@ -8,7 +8,7 @@
  */
 
 import { rowNote } from './bubble';
-import { $$ } from './dom';
+import { $, $$ } from './dom';
 import type { MsgKind } from './param';
 import { addRow, mark } from './reset';
 import { forget, store, stored } from './store';
@@ -144,3 +144,6 @@ export class Choice<V extends string = string> {
     if (s) s.textContent = text;
   }
 }
+
+/** id="p-{k}" の群（ChoiceRow の行や Seg の群）の Choice を作る */
+export const choice = <V extends string>(k: string, fn: (v: V) => void): Choice<V> => new Choice<V>($(`#p-${k}`), fn);

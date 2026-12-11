@@ -1,5 +1,5 @@
 /** 動作原理と式の固定部分（ビルド時だけ使い、ブラウザへは送らない） */
-import { sq, zi } from '@lib/dsp/mathml';
+import { prod, prodUnder, sosFrac, sq, sum, sumUnder, zi } from '@lib/dsp/mathml';
 import { cite } from '@lib/page/cite';
 import {
   blk,
@@ -74,7 +74,7 @@ export const EQ_PROTO = [
       sub(mi('θ'), N),
       par(mi('s')),
       EQ,
-      `<munderover><mo>&#x2211;</mo>${row(mi('k'), EQ, mn(0))}${N}</munderover>`,
+      sum('k', mn(0), N),
       frac(
         row(par(row(two, N, MI, mi('k'))), mo('!')),
         row(sup(two, row(N, MI, mi('k'))), mi('k'), mo('!'), par(row(N, MI, mi('k'))), mo('!')),
@@ -134,7 +134,7 @@ export const EQ_ORDER = [
       K(kk),
       EQ,
       frac(mi('π'), two),
-      `<munderover><mo>&#x220F;</mo>${row(mi('n'), EQ, one)}<mi>∞</mi></munderover>`,
+      prod('n', one, mi('∞')),
       par(row(one, PL, sub(kk, mi('n')))),
       mo(','),
       '<mspace width="1em"/>',
@@ -214,21 +214,19 @@ export const EQ_IMP = blk(
     mi('H'),
     par(mi('z')),
     EQ,
-    `<munder><mo>&#x2211;</mo>${mi('k')}</munder>`,
+    sumUnder('k'),
     frac(row(T, rk), row(one, MI, sup(mi('e'), row(pk, T)), zi(1))),
     mo(','),
     '<mspace width="1em"/>',
     sub(mi('H'), mi('a')),
     par(s),
     EQ,
-    `<munder><mo>&#x2211;</mo>${mi('k')}</munder>`,
+    sumUnder('k'),
     frac(rk, row(s, MI, pk)),
   ),
 );
 
 /* ---------- 実装 ---------- */
-const bi = (j: number) => sub(mi('b'), row(mn(j), mi('i'))),
-  ai = (j: number) => sub(mi('a'), row(mn(j), mi('i')));
 export const THY_SOS =
   `<p>実装では極と零点を 2 つずつ組んだ双2次の縦続（SOS）にします${cite(4)}${cite(5)}。</p>` +
   '<ul class="tl">' +
@@ -238,12 +236,4 @@ export const THY_SOS =
   '<p>分母を 1 つの高次の多項式にした直接形は、極が近く集まる高い次数や狭い帯域で係数の丸めに弱くなります。わずかな誤差で極が大きく動き、単位円の外へ出ることもあります。</p>' +
   `<p>群遅延 ${inl(row(mi('τ'), par(mi('ω')), EQ, MI, row('<mi>d</mi>', mi('φ')), SLASH, row('<mi>d</mi>', mi('ω'))))} は、極と零点ごとの寄与の和で求めます。</p>`;
 
-export const EQ_SOS = blk(
-  row(
-    mi('H'),
-    par(mi('z')),
-    EQ,
-    `<munder><mo>&#x220F;</mo>${mi('i')}</munder>`,
-    frac(row(bi(0), PL, bi(1), zi(1), PL, bi(2), zi(2)), row(one, PL, ai(1), zi(1), PL, ai(2), zi(2))),
-  ),
-);
+export const EQ_SOS = blk(row(mi('H'), par(mi('z')), EQ, prodUnder('i'), sosFrac()));

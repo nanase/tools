@@ -1,5 +1,5 @@
 /** 雑音除去の条件（画面と計算の受け渡しに使う） */
-import type { Shrink, Wav } from '../wavelet/dwt';
+import type { Shrink, Wav } from '@lib/dsp/dwt';
 import type { Noise } from './clips';
 import type { Rule, SigmaMode } from './thresh';
 

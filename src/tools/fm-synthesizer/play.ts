@@ -10,7 +10,7 @@ import { PlayClock } from '@lib/music/play-clock';
 import { type PlayKey, TEMPO } from '@lib/music/play-params';
 import { BEND, CC, OFF, ON, PC, type SmfEv } from '@lib/music/smf';
 import { Transport } from '@lib/music/transport';
-import { perfNow } from '@lib/num/clock';
+import { nowS } from '@lib/num/clock';
 import { $, $$, setText } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { keyAt, padAt } from './draw';
@@ -21,7 +21,6 @@ import type { Notify } from './view';
 
 const NO_SOUND = '音を出せませんでした';
 const plMsg = (s: string) => setText('#pl-msg', s);
-const nowS = () => perfNow() / 1000;
 interface Play {
   d: SongData;
   /** 拍と AudioContext の時刻の対応と、出来事の予約 */

@@ -8,6 +8,7 @@
 
 import { KEY_HI, KEY_LO } from '@lib/acoustics/piano/strings';
 import { pixelRatio } from '@lib/gfx/canvas';
+import { mixRgb, parseRgb } from '@lib/gfx/color';
 import { isBlack } from '@lib/music/note';
 import { perfNow } from '@lib/num/clock';
 import { ampDb } from '@lib/num/db';
@@ -156,9 +157,6 @@ interface Colors {
   line: string;
   ink: string;
 }
-const mix = (a: RGB, b: RGB, u: number): string =>
-  `rgb(${Math.round(a[0] + (b[0] - a[0]) * u)},${Math.round(a[1] + (b[1] - a[1]) * u)},${Math.round(a[2] + (b[2] - a[2]) * u)})`;
-
 export interface KbCanvasOpt {
   /** 鍵ごとの弦の振れ */
   vels(): Map<number, StringVel>;
@@ -233,10 +231,8 @@ export class KbCanvas {
       rgb = (s: string): RGB => {
         this.ctx.fillStyle = '#000';
         this.ctx.fillStyle = s;
-        const c = this.ctx.fillStyle;
-        if (c.startsWith('#')) return [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)) as RGB;
-        const m = c.match(/[\d.]+/g) ?? ['0', '0', '0'];
-        return [Number(m[0]), Number(m[1]), Number(m[2])];
+        /* canvas が #rrggbb か rgba() に直した色を読む */
+        return parseRgb(this.ctx.fillStyle as string);
       };
     this.col = {
       bg: rgb(v('--screen')),
@@ -293,7 +289,7 @@ export class KbCanvas {
       rows.sort((p, q) => Number(q.res) - Number(p.res));
       for (const p of rows) {
         const w = p.res ? RES_W : HIT_W;
-        oc.fillStyle = p.res ? mix(c.bg, c.res, resMix(p.l)) : mix(c.bg, c.hit, hitMix(p.l));
+        oc.fillStyle = p.res ? mixRgb(c.bg, c.res, resMix(p.l)) : mixRgb(c.bg, c.hit, hitMix(p.l));
         oc.fillRect((p.x - w / 2) * k, y, w * k, d);
       }
     }
@@ -339,9 +335,9 @@ export class KbCanvas {
     for (const [a, b] of v.ped) {
       const y0 = Math.min(BOT * k, yOf(a)),
         y1 = Math.max(0, yOf(b));
-      ctx.fillStyle = mix(c.bg, c.res, 0.08);
+      ctx.fillStyle = mixRgb(c.bg, c.res, 0.08);
       ctx.fillRect(PED_X1 * k, y1, (FIG_W - PED_X1) * k, y0 - y1);
-      ctx.fillStyle = mix(c.bg, c.res, 1);
+      ctx.fillStyle = mixRgb(c.bg, c.res, 1);
       ctx.fillRect(PED_X0 * k, y1, (PED_X1 - PED_X0) * k, y0 - y1);
     }
     /* 小節の線と番号 */
@@ -367,7 +363,8 @@ export class KbCanvas {
         y0 = Math.min(BOT * k, yOf(nt.t0)),
         y1 = Math.max(0, yOf(nt.t1));
       if (y0 <= y1) continue;
-      ctx.fillStyle = nt.t0 <= 0 ? mix(c.bg, c.on, 1) : isBlack(nt.key) ? mix(c.bg, c.hit, 0.62) : mix(c.bg, c.hit, 1);
+      ctx.fillStyle =
+        nt.t0 <= 0 ? mixRgb(c.bg, c.on, 1) : isBlack(nt.key) ? mixRgb(c.bg, c.hit, 0.62) : mixRgb(c.bg, c.hit, 1);
       ctx.fillRect(x, y1 + gap / 2, NOTE_W * k, y0 - y1 - gap);
     }
   }

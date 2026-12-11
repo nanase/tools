@@ -21,13 +21,6 @@ export function fromRoots(rs: readonly C[]): number[] {
   return re;
 }
 
-/** 実係数の多項式の積 */
-export function polyMul(a: readonly number[], b: readonly number[]): number[] {
-  const o = new Array<number>(a.length + b.length - 1).fill(0);
-  for (let i = 0; i < a.length; i++) for (let j = 0; j < b.length; j++) o[i + j] += a[i] * b[j];
-  return o;
-}
-
 /** Horner 法で p(z) と p′(z)、丸めの誤差の目安 Σ|dᵢ||z|ⁿ⁻ⁱ（d は降べきの係数） */
 function horner(d: readonly number[], z: C): [C, C, number] {
   let p: C = { re: d[0], im: 0 },

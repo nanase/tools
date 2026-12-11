@@ -1,6 +1,7 @@
 /**
- * 響板・胴の応答の図（DOM に依存しない）: 横軸は対数の周波数、CH1 は駒のアドミタンス、CH2 は 1 m 先の音圧 ÷ 力。
- * 10 × 6 div の表示窓に描く。ピアノの響板とギターの胴で使う（周波数の範囲・縦軸の上端・点の数・横軸の数字は楽器ごと）
+ * 響板・胴の応答の図（DOM に依存しない）: 横軸は対数の周波数、CH1 は駒のアドミタンス、CH2 は音圧 ÷ 力。
+ * 10 × 6 div の表示窓に描く。ピアノの響板とギター・ヴァイオリンの胴で使う。周波数の範囲・縦軸の上端・点の数・横軸の数字と、
+ * 大きさの求め方（偏波や聴く距離）は、楽器ごとに呼ぶ側が渡す
  */
 
 import { ampDb } from '@lib/num/db';
@@ -25,6 +26,8 @@ export interface ResponseSpec {
   n: number;
   /** 横軸に数字を出す周波数 [Hz] */
   ticks: readonly number[];
+  /** 曲線の大きさ → dB（省くと ampDb）。カーソルの読み（read）には使わない */
+  curveDb?: (mag: number) => number;
 }
 
 /** 周波数 f [Hz] での大きさ（アドミタンス [s/kg] か、音圧 ÷ 力 [Pa/N]） */
@@ -69,7 +72,7 @@ export class ResponsePlot {
 
   /** CH1 の大きさ y と CH2 の大きさ p の周波数特性。fs は印を付ける部分音の周波数 */
   plot(y: Mag, p: Mag, fs: readonly number[]): ResponseCurves {
-    const { f0, f1, y1Top, y2Top, n, ticks } = this.s;
+    const { f0, f1, y1Top, y2Top, n, ticks, curveDb = ampDb } = this.s;
     let dy = '',
       dp = '';
     for (let i = 0; i <= n; i++) {
@@ -77,8 +80,8 @@ export class ResponsePlot {
         f = this.f(x),
         ya = y(f),
         pa = p(f);
-      dy += `${i ? 'L' : 'M'}${x.toFixed(1)} ${this.yDb(ampDb(ya), y1Top).toFixed(1)}`;
-      dp += `${i ? 'L' : 'M'}${x.toFixed(1)} ${this.yDb(ampDb(pa), y2Top).toFixed(1)}`;
+      dy += `${i ? 'L' : 'M'}${x.toFixed(1)} ${this.yDb(curveDb(ya), y1Top).toFixed(1)}`;
+      dp += `${i ? 'L' : 'M'}${x.toFixed(1)} ${this.yDb(curveDb(pa), y2Top).toFixed(1)}`;
     }
     let partials = '';
     for (const f of fs) if (f > f0 && f < f1) partials += `M${this.x(f).toFixed(1)} ${RESP_H}v-7`;
