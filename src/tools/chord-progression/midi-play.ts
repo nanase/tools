@@ -189,10 +189,7 @@ export class MidiPlay {
   }
   /** 演奏中に拍 b から弾き直す（原曲とバンドの切り替え・位置の移動）。音の準備を待っていれば、弾き始める拍を変える */
   jump(b: number): void {
-    if (this.starting) {
-      this.startBeat = b;
-      return;
-    }
+    if (this.starting) this.startBeat = b;
     if (!this.playing) return;
     this.silence(true);
     this.restart(b, (this.audio.now() ?? 0) + 0.05);

@@ -107,8 +107,9 @@ export function cueTo(k: number): void {
 function here(): number {
   if (isPlaying()) return Math.max(0, curK());
   if (S.M) return mplay.cued === null ? S.cue : entryAt(mplay.cued);
-  /* 弾き始める和音が末尾から消えていれば、最後の和音 */
-  return Math.min(player.cued ?? S.cue, S.entries.length - 1);
+  /* 弾き始める和音が末尾から消えていれば、くり返しで戻る先の頭 */
+  const k = player.cued ?? S.cue;
+  return k < S.entries.length ? k : 0;
 }
 function barJump(dir: -1 | 1): void {
   if (!S.entries.length) return;
@@ -121,7 +122,7 @@ function barJump(dir: -1 | 1): void {
       to = dir < 0 && b - st[n] > 1 ? st[n] : st[Math.max(0, Math.min(st.length - 1, n + dir))];
     S.cue = entryAt(to);
     mplay.jump(to);
-    if (!mplay.playing) posText(S.cue);
+    if (!isPlaying()) posText(S.cue);
     draw();
     return;
   }

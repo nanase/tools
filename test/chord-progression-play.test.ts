@@ -301,6 +301,18 @@ describe('音の準備を待つ間の位置の移動と和音の削除', () => {
     expect(p.startedId()).toBe(want);
   });
 
+  it('弾き始める和音が末尾から消えると、頭を基準に小節を移す', async () => {
+    const p = await openPage();
+    const last = p.S.song.chords.length - 1,
+      want = p.S.entries.find((e) => e.bar === 2)?.c.id;
+    p.S.sel = last;
+    void p.play();
+    p.remove(last);
+    p.next();
+    await loaded();
+    expect(p.startedId()).toBe(want);
+  });
+
   it('和音をすべて消すと弾かない', async () => {
     const p = await openPage();
     void p.play();

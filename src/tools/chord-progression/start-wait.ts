@@ -1,11 +1,11 @@
 /**
- * コード進行の演奏の弾き始め: 音の準備（AudioContext とワークレットの読み込み）を待つ間の取りやめ。
- * バンド（band.ts の Player）と MIDI ファイル（midi-play.ts の MidiPlay）が使う
+ * コード進行の弾き始めと試聴: 音の準備（AudioContext とワークレットの読み込み）を待つ間の取りやめ。
+ * バンド（band.ts の Player）と MIDI ファイル（midi-play.ts の MidiPlay）の演奏と、試聴（play.ts）が使う
  */
 import { asleep } from '@lib/ui/device';
 
 export class StartWait {
-  /** 弾き始めの通し番号 */
+  /** 弾き始め（試聴を含む）の通し番号 */
   private seq = 0;
   /** 待っている弾き始めの番号（待っていなければ 0） */
   private pending = 0;
