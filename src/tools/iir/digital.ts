@@ -2,6 +2,7 @@
  * アナログからデジタルへの写像（双一次変換・インパルス不変法）、双2次の縦続（SOS）、
  * 周波数特性（振幅・位相・群遅延）と時間応答の計算
  */
+import { type Biquad, sosImpulse } from '@lib/dsp/sos';
 import { ampDb } from '@lib/num/db';
 import type { ZPK } from './analog';
 import { abs, add, type C, canon, cx, div, exp, mul, prodDiff, scale, sub } from './complex';
@@ -82,10 +83,8 @@ export function pfToBA(pf: PF): { b: number[]; a: number[] } {
 }
 
 /* ---------- 双2次の縦続 ---------- */
-export interface Section {
-  /** b₀ b₁ b₂（段のゲインを含む）、a₀ = 1 a₁ a₂ */
-  b: [number, number, number];
-  a: [number, number, number];
+/** 1 段。分子 b は段のゲインを含む */
+export interface Section extends Biquad {
   /** 段の零点・極（1 次の段は 1 つ） */
   z: C[];
   p: C[];
@@ -403,25 +402,8 @@ export function respSOS(S: readonly Section[], f: ArrayLike<number>, fs: number)
 }
 
 /* ---------- 時間応答 ---------- */
-/** 双2次の縦続（転置直接形 II）のインパルス応答 */
-export function impulseSOS(S: readonly Section[], n: number): Float64Array {
-  const x = new Float64Array(n);
-  x[0] = 1;
-  for (const s of S) {
-    let s1 = 0,
-      s2 = 0;
-    const [b0, b1, b2] = s.b,
-      [, a1, a2] = s.a;
-    for (let i = 0; i < n; i++) {
-      const v = x[i],
-        y = b0 * v + s1;
-      s1 = b1 * v - a1 * y + s2;
-      s2 = b2 * v - a2 * y;
-      x[i] = y;
-    }
-  }
-  return x;
-}
+/** 双2次の縦続のインパルス応答 */
+export const impulseSOS = (S: readonly Section[], n: number): Float64Array => sosImpulse(S, n);
 
 /** 直接形（差分方程式）のインパルス応答 */
 export function impulseBA(b: readonly number[], a: readonly number[], n: number): Float64Array {

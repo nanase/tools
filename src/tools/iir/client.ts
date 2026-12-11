@@ -10,6 +10,7 @@ import { drawLv } from '@lib/audio/level-meter';
 import { makeProbe, type Probe, playOrToast, probeMeter, setVolume } from '@lib/audio/probe';
 import { same } from '@lib/num/eseries';
 import { fixed, fmt, fmtR, parts, ro, sig } from '@lib/num/format';
+import { symMi } from '@lib/page/mathml';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, writeHtml as html, writeText as txt } from '@lib/ui/dom';
@@ -491,7 +492,7 @@ function renderBA(): void {
 /* ---------- 動作原理と式 ---------- */
 function symOf(k: 'f1' | 'f2'): [string, string] {
   const s = edgeLabel(k, kind, resp, mode).nm.slice(1);
-  return [`<msub><mi>Ω</mi><mi>${s}</mi></msub>`, `<msub><mi>f</mi><mi>${s}</mi></msub>`];
+  return [symMi('Ω', s), symMi('f', s)];
 }
 
 /* ---------- 周波数特性 ---------- */

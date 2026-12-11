@@ -2,10 +2,11 @@
  * ブラウザで書き換える式（距離と角度の式、係数の伝達関数）。
  * 動作原理と式の固定部分は theory.ts（ビルド時だけ使う）
  */
-import { zi } from '@lib/dsp/mathml';
+import { prod, prodUnder, sosFrac, sumUnder, zi } from '@lib/dsp/mathml';
 import { ampDb } from '@lib/num/db';
 import { minus } from '@lib/num/format';
 import { APPROX, blk, EQ, frac, MI, mi, mn, mo, PL, par, row, sub, sup } from '@lib/page/mathml';
+import { wrapDeg } from './pz';
 
 export const ABS = (x: string) => row('<mo>|</mo>', x, '<mo>|</mo>'),
   ANG = '<mo>&#x2220;</mo>';
@@ -15,13 +16,6 @@ const TIMES = '<mo>&#x00D7;</mo>',
 export const ejw = sup(mi('e'), row(mi('j'), mi('ω')));
 export const Hz_ = row(mi('H'), par(mi('z')));
 export const Hw = row(mi('H'), par(ejw));
-export const sum = (i: string, a: string, b: string) =>
-  `<munderover><mo>&#x2211;</mo>${row(mi(i), EQ, a)}${b}</munderover>`;
-export const prod = (i: string, a: string, b: string) =>
-  `<munderover><mo>&#x220F;</mo>${row(mi(i), EQ, a)}${b}</munderover>`;
-/** 下付きだけの ∏・Σ（∏_z など） */
-const prodU = (x: string) => `<munder><mo>&#x220F;</mo>${x}</munder>`;
-const sumU = (x: string) => `<munder><mo>&#x2211;</mo>${x}</munder>`;
 const dS = (k: string) => sub(mi('d'), mi(k)),
   phS = (k: string) => sub(mi('φ'), mi(k));
 
@@ -60,12 +54,11 @@ export function geoMath(g: GeoSum): string {
   const mag = g.k * (g.pz / g.pp),
     db = ampDb(mag),
     ph = g.sz - g.sp,
-    w = ph - 360 * Math.round(ph / 360),
-    wr = w <= -180 ? w + 360 : w,
+    wr = wrapDeg(ph),
     cont = ' class="cont"';
   const dbS = Number.isFinite(db) ? minus(db.toFixed(2)) : db < 0 ? '−∞' : '∞';
   return (
-    blk(row(ABS(Hw), EQ, mi('k'), frac(row(prodU(mi('z')), dS('z')), row(prodU(mi('p')), dS('p'))))) +
+    blk(row(ABS(Hw), EQ, mi('k'), frac(row(prodUnder('z'), dS('z')), row(prodUnder('p'), dS('p'))))) +
     blk(
       row(
         EQ,
@@ -78,7 +71,7 @@ export function geoMath(g: GeoSum): string {
       ),
       cont,
     ) +
-    blk(row(ANG, Hw, EQ, row(sumU(mi('z')), phS('z')), MI, row(sumU(mi('p')), phS('p')))) +
+    blk(row(ANG, Hw, EQ, row(sumUnder('z'), phS('z')), MI, row(sumUnder('p'), phS('p')))) +
     blk(
       row(
         EQ,
@@ -116,14 +109,5 @@ export function tfMath(M: number, N: number): string {
 
 /** 双2次の縦続の形。S は段の数 */
 export function sosMath(S: number): string {
-  const b = (j: number) => sub(mi('b'), row(mn(j), mi('i'))),
-    a = (j: number) => sub(mi('a'), row(mn(j), mi('i')));
-  return blk(
-    row(
-      Hz_,
-      EQ,
-      prod('i', mn(1), mn(S)),
-      frac(row(b(0), PL, b(1), zi(1), PL, b(2), zi(2)), row(mn(1), PL, a(1), zi(1), PL, a(2), zi(2))),
-    ),
-  );
+  return blk(row(Hz_, EQ, prod('i', mn(1), mn(S)), sosFrac()));
 }

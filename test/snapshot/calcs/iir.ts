@@ -4,6 +4,7 @@
  * math（biquad の式の組み立て）・params・theory・client は対象外
  */
 
+import { polyMul } from '../../../src/lib/dsp/poly';
 import { fixed, sig } from '../../../src/lib/num/format';
 import { mulberry32 } from '../../../src/lib/num/rng';
 import {
@@ -100,7 +101,7 @@ import {
   sneR,
 } from '../../../src/tools/iir/elliptic';
 import { freqAxis, frPlot, line, PZ, pzPlot, sRange, TH, TR, timePlot } from '../../../src/tools/iir/plot';
-import { evalZ, evalZd, fromRoots, isStable, polyMul, roots } from '../../../src/tools/iir/poly';
+import { evalZ, evalZd, fromRoots, isStable, roots } from '../../../src/tools/iir/poly';
 import { r9, roundNums, type Scenes, str } from '../support';
 
 /** 複素数を文字に（1e-12 より小さい値は 0） */

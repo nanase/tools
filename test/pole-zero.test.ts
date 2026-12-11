@@ -6,7 +6,6 @@ import { frAxis, frPlot, frWs, labels, plane, planeCursor, planePts, viewOf } fr
 import {
   at,
   coefs,
-  conv,
   curves,
   expand,
   freeSpot,
@@ -79,9 +78,6 @@ describe('多項式の展開', () => {
   });
   it('くし形の極は 1 − 0.8 z⁻⁸', () => {
     close(expand(preset('comb'), 'p'), [1, 0, 0, 0, 0, 0, 0, 0, -0.8], 1e-12);
-  });
-  it('conv は多項式の積', () => {
-    expect(conv([1, 2], [1, 3])).toEqual([1, 5, 6]);
   });
 });
 

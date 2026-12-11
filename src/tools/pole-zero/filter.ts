@@ -3,6 +3,7 @@
  * ホワイトノイズか鋸歯状波を作り、点ごとの因子（零点は分子、極は分母の 1 次・2 次式）を縦続に掛ける。
  * 係数は点の id ごとに持ち、新しい値へ時定数 10 ms で近づける（点を動かしている間も音を途切れさせない）
  */
+import { periodic } from '@lib/audio-input/signal';
 import { xorshift32Step } from '@lib/num/rng';
 
 /** 点 1 つの因子: (b0 + b1 z⁻¹ + b2 z⁻²) / (1 + a1 z⁻¹ + a2 z⁻²) */
@@ -87,17 +88,8 @@ export class PzFilter {
 
   /** 帯域を制限した鋸歯状波（PolyBLEP） */
   private saw(): number {
-    const t = this.ph,
-      dt = this.dt;
-    let v = 2 * t - 1;
-    if (t < dt) {
-      const x = t / dt;
-      v -= x + x - x * x - 1;
-    } else if (t > 1 - dt) {
-      const x = (t - 1) / dt;
-      v -= x * x + x + x + 1;
-    }
-    this.ph += dt;
+    const v = periodic('saw', this.ph, this.dt);
+    this.ph += this.dt;
     if (this.ph >= 1) this.ph -= 1;
     return v;
   }
