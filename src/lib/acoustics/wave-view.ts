@@ -76,7 +76,26 @@ export class WaveView {
     this.fs = fs;
     spectra(seg, seg, n, 'bh', px, new Float32Array(n / 2 + 1));
     this.spec = px;
+    txt('#w-msg', '');
     this.draw();
+  }
+
+  /** 音を作れなかった: 前の音の表示を消して知らせる（知らせは次の set で消える） */
+  fail(): void {
+    this.y = null;
+    for (const id of ['#w-t1', '#s-t1']) $(id).setAttribute('d', '');
+    for (const id of ['#w-axes', '#s-axes']) html(id, '');
+    for (const id of ['#w-vd', '#w-hd', '#w-st', '#s-x']) txt(id, '');
+    if (this.o.label) $('#w-svg').setAttribute('aria-label', '音の波形');
+    /* 別の表示（ハンマーの力）は音を使わないので描く。波形とスペクトルは、音がないので描かない */
+    this.draw();
+    /* ポインタの線と読み値も消す */
+    if (this.o.f1)
+      for (const id of ['w', 's']) {
+        $(`#${id}-cur`).setAttribute('d', '');
+        txt(`#${id}-rd`, '');
+      }
+    txt('#w-msg', '波形を計算できませんでした');
   }
 
   /** 表示の切り替えに合わせて表示窓を出し入れして描く */

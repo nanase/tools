@@ -184,6 +184,41 @@ describe('WaveView の描画', () => {
   });
 });
 
+describe('WaveView の計算できなかったときの表示', () => {
+  it('前の音の波形とスペクトルと読み値を消して知らせ、次の音を描くと知らせを消す', async () => {
+    const { page, view } = await open({ f1: () => 0, label: (sp, pk) => `長さ ${sp} ピーク ${pk}` });
+    view.set(sound(), FS);
+    VALUES['#p-ov'] = 'sp';
+    view.show();
+    VALUES['#p-ov'] = 'yt';
+    view.show();
+    page.move('#w-svg', 100, 10);
+    view.fail();
+    expect(page.el('#w-msg').textContent).toBe('波形を計算できませんでした');
+    for (const id of ['#w-t1', '#s-t1']) expect(page.el(id).attrs.d, id).toBe('');
+    for (const id of ['#w-axes', '#s-axes']) expect(page.el(id).innerHTML, id).toBe('');
+    for (const id of ['#w-vd', '#w-hd', '#w-st', '#w-rd', '#s-x']) expect(page.el(id).textContent, id).toBe('');
+    expect(page.el('#w-cur').attrs.d).toBe('');
+    expect(page.el('#w-svg').attrs['aria-label']).toBe('音の波形');
+    /* 消した音は、表示を切り替えても描き直さない */
+    view.show();
+    expect(page.el('#w-t1').attrs.d).toBe('');
+    view.set(sound(), FS);
+    expect(page.el('#w-msg').textContent).toBe('');
+    expect(page.el('#w-t1').attrs.d).not.toBe('');
+  });
+
+  it('音を使わない別の表示を出していれば、描き直す', async () => {
+    const extra = { v: 'hm', id: 'h', draw: vi.fn(() => true), cursor: vi.fn() };
+    const { view } = await open({ extra });
+    VALUES['#p-ov'] = 'hm';
+    view.show();
+    extra.draw.mockClear();
+    view.fail();
+    expect(extra.draw).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('WaveView のカーソル', () => {
   it('f1 がなければ、ポインタを受けない', async () => {
     const { page } = await open();
