@@ -188,10 +188,13 @@ async function openBox({ device = true, ok = false } = {}) {
     createElement: () => ({}),
   });
   const { $ } = (await import('../../src/lib/ui/dom')) as unknown as {
-    $: (s: string) => { textContent: string; fire: (type: string) => void };
+    $: (s: string) => { textContent: string; click: () => void; fire: (type: string) => void };
   };
   /* 偽の要素は前のテストから残るので、知らせを空にしてから始める */
   $('#midi-msg').textContent = '';
+  /* 偽の枠は閉じているので、知らせを出すと見出しを押して開く */
+  const unfold = vi.fn();
+  $('#hd-midi').click = unfold;
   const sound = { ok };
   const ready = vi.fn(() => Promise.resolve(sound.ok));
   new MidiBox(sink().s, { ready });
@@ -202,6 +205,7 @@ async function openBox({ device = true, ok = false } = {}) {
     sound,
     ready,
     press,
+    unfold,
     msg: () => $('#midi-msg').textContent,
     key: async () => {
       send(a, 0x90, 60, 90);
@@ -245,6 +249,14 @@ describe('MIDI の枠の「音を出せませんでした」', () => {
     box.sound.ok = true;
     await box.act('pointerup');
     expect(box.msg()).toBe(NO_DEVICE);
+  });
+
+  it('確かめ直して知らせを替えるときは、閉じた枠を開かない', async () => {
+    const box = await openBox({ device: false });
+    box.unfold.mockClear();
+    box.sound.ok = true;
+    await box.act('pointerup');
+    expect(box.unfold).not.toHaveBeenCalled();
   });
 
   it('知らせを出していなければ、打鍵や操作で音の準備をしない', async () => {

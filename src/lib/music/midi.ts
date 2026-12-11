@@ -252,12 +252,13 @@ export class MidiBox {
   private async recheck(): Promise<void> {
     const failed = () => this.midi.running && this.msg.textContent === NO_SOUND;
     if (!failed() || !(await this.opt.ready()) || !failed()) return;
-    this.sayDevice();
+    /* 利用者が閉じた枠は開き直さない（見出しを押して閉じる操作でも確かめ直しは走る） */
+    this.sayDevice(false);
   }
 
   /** 機器がつながっていなければ知らせ、つながっていれば知らせを消す */
-  private sayDevice(): void {
-    this.say(this.midi.inputs().length ? '' : NO_DEVICE);
+  private sayDevice(open = true): void {
+    this.say(this.midi.inputs().length ? '' : NO_DEVICE, open);
   }
 
   private stop(): void {
@@ -296,11 +297,11 @@ export class MidiBox {
     this.dev.disabled = !on;
   }
 
-  /** メッセージを出す。閉じた枠では見えないので、出すときは枠を開く */
-  private say(s: string): void {
+  /** メッセージを出す。閉じた枠では見えないので、出すときは枠を開く（open が false なら開かない） */
+  private say(s: string, open = true): void {
     if (this.msg.textContent !== s) this.msg.textContent = s;
     this.msg.classList.toggle('er', !!s);
-    if (s && this.box.classList.contains('shut')) $('#hd-midi').click();
+    if (open && s && this.box.classList.contains('shut')) $('#hd-midi').click();
   }
 
   /** 最後に弾いた音を出す: 音名・ベロシティ（1〜127）・楽器の値（「3.2 m/s」など）。入力の行のない枠では何もしない */
