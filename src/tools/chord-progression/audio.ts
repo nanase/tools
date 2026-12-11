@@ -8,6 +8,7 @@ import { wakeOnRelease } from '@lib/audio/gesture';
 import { Reverb, reverbSpec, roomOf } from '@lib/audio/reverb';
 import { lookahead } from '@lib/music/auto-pause';
 import { noteHz as mtof } from '@lib/music/note';
+import { dbToAmp } from '@lib/num/db';
 import { parkMiller } from '@lib/num/rng';
 import { type GtKind, GtrVoices, gtrWorklet } from './gtr';
 import type { VoiceId } from './theory';
@@ -149,7 +150,7 @@ export class CpAudio {
     lim.attack.value = 0.002;
     lim.release.value = 0.15;
     conv.normalize = false;
-    master.gain.value = 10 ** (this.db / 20);
+    master.gain.value = dbToAmp(this.db);
     master.connect(roomIn);
     lim.connect(ac.destination);
     /* ギターのページの模型は 1 m 先の音圧 [Pa]。ほかの音色と同じ実効値になる倍率 */
@@ -191,7 +192,7 @@ export class CpAudio {
   vol(db: number): void {
     this.db = db;
     const { ac, master } = this;
-    if (ac && master) master.gain.setTargetAtTime(10 ** (db / 20), ac.currentTime, 0.008);
+    if (ac && master) master.gain.setTargetAtTime(dbToAmp(db), ac.currentTime, 0.008);
   }
   /** ほかの音源（MIDI ファイルの FM 音源）をつなぐ所: 音量と部屋の残響の手前 */
   input(): AudioNode | null {

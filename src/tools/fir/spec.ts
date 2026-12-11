@@ -3,7 +3,7 @@
  * 周波数は、関数の名前に Hz とあるもの以外は fs で割った値（0 … 0.5）で扱う
  */
 
-import { ampDb } from '@lib/num/db';
+import { ampDb, dbToAmp } from '@lib/num/db';
 
 export type Resp = 'lowpass' | 'highpass' | 'bandpass' | 'bandstop';
 
@@ -14,13 +14,13 @@ export const needsOdd = (t: Resp): boolean => t === 'highpass' || t === 'bandsto
 
 /** 通過域のリップル Ap [dB]（ピーク間）から δp。20 log10((1 + δp)/(1 − δp)) = Ap */
 export const dpOf = (ap: number): number => {
-  const g = 10 ** (ap / 20);
+  const g = dbToAmp(ap);
   return (g - 1) / (g + 1);
 };
 /** δp からリップル Ap [dB]（ピーク間） */
 export const apOf = (dp: number): number => ampDb((1 + dp) / (1 - dp));
 /** 阻止域の減衰 As [dB] から δs */
-export const dsOf = (as: number): number => 10 ** (-as / 20);
+export const dsOf = (as: number): number => dbToAmp(-as);
 
 export interface Band {
   lo: number;

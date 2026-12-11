@@ -6,6 +6,7 @@
  */
 import { makeContext, WorkletHost } from '@lib/audio/context';
 import { soundOf, soundUrl } from '@lib/audio/sounds';
+import { dbToAmp } from '@lib/num/db';
 import { prepareClip } from './clip';
 import type { SceneSpec } from './render';
 import type { SpMsg } from './worklet';
@@ -101,7 +102,7 @@ export class SpatialAudio {
     const { ac, master } = this;
     if (!ac || !master) return;
     master.gain.cancelScheduledValues(ac.currentTime);
-    master.gain.setTargetAtTime(10 ** (this.db / 20), ac.currentTime, 0.05);
+    master.gain.setTargetAtTime(dbToAmp(this.db), ac.currentTime, 0.05);
   }
 
   /** 音を絞ってから AudioContext を止める */
@@ -119,7 +120,7 @@ export class SpatialAudio {
   vol(db: number, playing: boolean): void {
     this.db = db;
     const { ac, master } = this;
-    if (ac && master && playing) master.gain.setTargetAtTime(10 ** (db / 20), ac.currentTime, 0.01);
+    if (ac && master && playing) master.gain.setTargetAtTime(dbToAmp(db), ac.currentTime, 0.01);
   }
 
   suspend(): void {

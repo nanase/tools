@@ -15,6 +15,7 @@ import ToolLayout from '@components/ToolLayout.astro';
 import Transport from '@components/Transport.astro';
 import TransportState from '@components/TransportState.astro';
 import { TEMPO } from '@lib/music/play-params';
+import { dbToAmp } from '@lib/num/db';
 import { gridSvg } from '@lib/ui/scope';
 import '../tools/fm-synth/style.css';
 import { ALGS, FB_LABEL, isCarrier } from '@lib/acoustics/fm/synth';
@@ -27,7 +28,7 @@ import { PIECES } from '../tools/fm-synth/score';
 import Theory from '../tools/fm-synth/Theory.astro';
 
 /** 初期の出力の大きさ（結線図の線の太さと塗り） */
-const A0 = [0, 1, 2, 3].map((k) => (isCarrier(ALG0, k) ? 10 ** (L0[k] / 20) : I0[k]));
+const A0 = [0, 1, 2, 3].map((k) => (isCarrier(ALG0, k) ? dbToAmp(L0[k]) : I0[k]));
 const chain = (a: number) =>
   ALGS[a].e.length
     ? `${ALGS[a].e.map(([j, k]) => `${j + 1}→${k + 1}`).join('、')}、出力 ${ALGS[a].c.map((k) => k + 1).join('・')}`

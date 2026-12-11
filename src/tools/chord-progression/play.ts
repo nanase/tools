@@ -5,6 +5,7 @@
 
 import { autoPause } from '@lib/music/auto-pause';
 import { outVol, type PlayKey } from '@lib/music/play-params';
+import { dbToAmp } from '@lib/num/db';
 import { Choice } from '@lib/ui/choice';
 import { asleep } from '@lib/ui/device';
 import { $, setText as txt } from '@lib/ui/dom';
@@ -169,7 +170,7 @@ function interrupt(): void {
 autoPause(audio, { pause: interrupt, hidden: () => engine().tick() });
 new ParamGroup<PlayKey>([outVol(VOL0)], (v) => audio.vol(v.vol));
 export const clickGroup = new ParamGroup<'clk'>([CLICK], (v) => {
-  audio.click = 10 ** (v.clk / 20);
+  audio.click = dbToAmp(v.clk);
 });
 new Choice<string>($('#p-room'), (v) => audio.setRoom(v));
 

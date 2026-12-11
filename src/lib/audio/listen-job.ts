@@ -3,6 +3,8 @@
  * 依頼の形（音源を作る gen・音源を渡す src）は、ページの入口が送る lib/audio-input/listen-source.ts の ListenSource と対になる。
  * 条件ごとの計算の依頼（run）と返事の形はページが決める
  */
+
+import { dbToAmp } from '@lib/num/db';
 import { makeSource, type SrcName, TEST_FS } from './test-source';
 
 /** 試し音源を作る依頼 */
@@ -44,7 +46,7 @@ export class SourceCache {
   input(lv: number): Float32Array[] {
     const k = `${this.ver}|${lv}`;
     if (k !== this.xKey) {
-      const g = 10 ** (lv / 20);
+      const g = dbToAmp(lv);
       this.x = this.base.map((c) => Float32Array.from(c, (v) => v * g));
       this.xKey = k;
     }

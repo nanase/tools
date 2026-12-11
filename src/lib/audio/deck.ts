@@ -3,6 +3,8 @@
  * 値をドラッグしている間も音が途切れない。1 つの音は 1 本の列か、チャンネルごとの列の配列。
  * wavelet-denoise の deck.ts は、全部の列を同時に鳴らして音量だけを切り替える別のもの
  */
+
+import { dbToAmp } from '@lib/num/db';
 import { mod } from '@lib/num/mod';
 import { makeContext } from './context';
 
@@ -69,7 +71,7 @@ export class Deck {
     this.onState();
   }
   volume(db: number): void {
-    this.vol = 10 ** (db / 20);
+    this.vol = dbToAmp(db);
     if (this.a && this.master) this.master.gain.setTargetAtTime(this.vol, this.a.currentTime, 0.01);
   }
   /** 今の列の音を鳴らし始め、前の音と入れ替える */

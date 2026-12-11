@@ -3,6 +3,7 @@
  * ワークレットが送る段ごとの波形と弦の様子（Snap）を onSnap で渡す
  */
 import { makeContext, WorkletHost } from '@lib/audio/context';
+import { dbToAmp } from '@lib/num/db';
 import type { Msg, Snap } from './proc';
 import workletUrl from './worklet.ts?worker&url';
 
@@ -62,7 +63,7 @@ export class EgAudio {
     lim.ratio.value = 20;
     lim.attack.value = 0.002;
     lim.release.value = 0.15;
-    master.gain.value = 10 ** (this.db / 20);
+    master.gain.value = dbToAmp(this.db);
     node.port.onmessage = (e: MessageEvent<Snap>) => this.onSnap?.(e.data);
     node.connect(master).connect(lim).connect(ac.destination);
     this.node = node;
@@ -82,6 +83,6 @@ export class EgAudio {
   vol(db: number): void {
     this.db = db;
     const { ac, master } = this;
-    if (ac && master) master.gain.setTargetAtTime(10 ** (db / 20), ac.currentTime, 0.008);
+    if (ac && master) master.gain.setTargetAtTime(dbToAmp(db), ac.currentTime, 0.008);
   }
 }

@@ -10,6 +10,7 @@
  * 駒と胴をつないだ系の固有モードを先に求めておき、音を作る側は独立な共振器の和として回す
  */
 import type { Cx } from '@lib/num/complex';
+import { dbToAmp } from '@lib/num/db';
 import { gaussEps12, mulberry32 } from '@lib/num/rng';
 
 /** 空気: 密度 [kg/m³]・音速 [m/s] */
@@ -73,10 +74,10 @@ interface Sig {
   rPk: number;
 }
 const SIG: readonly Sig[] = [
-  { name: 'A0', f: 275, zFree: 0.025, zHeld: 0.0239, yPk: 10 ** (-30 / 20), rPk: Number.NaN },
-  { name: 'CBR', f: 407, zFree: 0.0129, zHeld: 0.02, yPk: 10 ** (-22 / 20), rPk: 0 },
-  { name: 'B1-', f: 475, zFree: 0.0122, zHeld: 0.0199, yPk: 10 ** (-15.5 / 20), rPk: 1.01 },
-  { name: 'B1+', f: 541, zFree: 0.0115, zHeld: 0.0399, yPk: 10 ** (-14.5 / 20), rPk: 0.95 },
+  { name: 'A0', f: 275, zFree: 0.025, zHeld: 0.0239, yPk: dbToAmp(-30), rPk: Number.NaN },
+  { name: 'CBR', f: 407, zFree: 0.0129, zHeld: 0.02, yPk: dbToAmp(-22), rPk: 0 },
+  { name: 'B1-', f: 475, zFree: 0.0122, zHeld: 0.0199, yPk: dbToAmp(-15.5), rPk: 1.01 },
+  { name: 'B1+', f: 541, zFree: 0.0115, zHeld: 0.0399, yPk: dbToAmp(-14.5), rPk: 0.95 },
 ];
 /** シグネチャモードの、高音側の足（魂柱の近く）の動き ÷ 低音側の足の動き（Euphonics 7.5 の図 5 から読んだ目安） */
 const SIG_TREBLE = 0.25;

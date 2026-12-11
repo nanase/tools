@@ -3,6 +3,7 @@
  * うなりの包絡は鳴り始め（start の戻り値）で最大になる。オルガンと正弦波は鳴らし続け、ピアノは部分音ごとに減衰する
  */
 import { perfNow } from '@lib/num/clock';
+import { dbToAmp } from '@lib/num/db';
 import { type Note, type Timbre, tauOf } from './tem';
 
 /** 鳴らし直すときに前の音を消す時間 [s] */
@@ -55,7 +56,7 @@ export class Synth {
     const t = c.currentTime + LEAD;
     let sum = 0;
     for (const n of notes) for (const p of n.parts) sum += p.a;
-    out.gain.setValueAtTime(10 ** (vol / 20) / Math.max(1, sum), t);
+    out.gain.setValueAtTime(dbToAmp(vol) / Math.max(1, sum), t);
     for (const n of notes) {
       const g = c.createGain(),
         os: OscillatorNode[] = [];

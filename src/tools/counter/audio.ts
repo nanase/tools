@@ -5,6 +5,7 @@
  * 耳に痛い倍音を避けて正弦波にし、段ごとの大きさは A 特性の逆でおおよそそろえる（ユーザーの判断、2026-11-27）
  */
 import { makeContext } from '@lib/audio/context';
+import { dbToAmp } from '@lib/num/db';
 import { edges, F32, qv, STAGES, stF } from './model';
 
 /** 正弦波にする下限 [Hz]。これより遅い段は変わり目ごとに短い音で鳴らす */
@@ -15,7 +16,7 @@ export function aWeight(f: number): number {
     ra =
       (12194 ** 2 * f2 * f2) /
       ((f2 + 20.6 ** 2) * Math.sqrt((f2 + 107.7 ** 2) * (f2 + 737.9 ** 2)) * (f2 + 12194 ** 2));
-  return ra * 10 ** (2 / 20);
+  return ra * dbToAmp(2);
 }
 /** 正弦波の振幅。A 特性の逆で大きさをそろえ、低い段は 1 kHz の 1/0.6 倍で止める。12 kHz より上は 12 kHz と同じ重み */
 export const toneGain = (f: number): number => 0.09 * Math.min(1, 0.6 / Math.max(0.2, aWeight(Math.min(f, 12000))));
@@ -59,7 +60,7 @@ export class StageAudio {
 
   /** 音量 [dB] */
   setVol(db: number): void {
-    this.vol = 10 ** (db / 20);
+    this.vol = dbToAmp(db);
     if (this.ctx && this.out) this.out.gain.setTargetAtTime(this.vol, this.ctx.currentTime, 0.02);
   }
 

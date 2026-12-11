@@ -4,6 +4,7 @@
  * オペレータごとに ADSR を持ち、パート（MIDI のチャンネル）ごとに音色・LFO・音量・定位・ピッチベンド・ダンパーペダルを持つ
  */
 import { noteHz } from '@lib/music/note';
+import { dbToAmp } from '@lib/num/db';
 import { ALGS, FB, WAVES, waveAt } from './synth';
 
 export { ALGS, FB };
@@ -205,12 +206,12 @@ class Voice {
     this.pitch = pitch;
     /* 音ごとの値は鳴り始めに 1 度だけ求める（標本ごとの計算は増やさない） */
     this.beta = fbBeta(tone, pitch, vel);
-    this.gain = 10 ** (tone.gain / 20);
+    this.gain = dbToAmp(tone.gain);
     for (let k = 0; k < 4; k++) {
       const op = tone.ops[k],
         [ar, dr, rr] = opTimes(op, pitch, vel),
         g = velGain(op.vs, vel);
-      this.amp[k] = this.car.includes(k) ? 10 ** (op.l / 20) * g : op.i * g;
+      this.amp[k] = this.car.includes(k) ? dbToAmp(op.l) * g : op.i * g;
       this.dInc[k] = (op.dt ?? 0) / sr;
       this.up[k] = ar > 0 ? 1 / (ar * sr) : 1;
       this.kd[k] = Math.exp(-LN60 / (Math.max(1e-4, dr) * sr));
@@ -347,7 +348,7 @@ export function partGains(p: PartState): [number, number] {
   const midiPan = (p.cc10 - 64) / 63,
     pan = Math.max(-1, Math.min(1, p.pan + midiPan)),
     a = ((pan + 1) * Math.PI) / 4,
-    g = p.mute ? 0 : 10 ** (p.vol / 20) * (p.cc7 / 127) ** 2 * (p.cc11 / 127) ** 2;
+    g = p.mute ? 0 : dbToAmp(p.vol) * (p.cc7 / 127) ** 2 * (p.cc11 / 127) ** 2;
   return [g * Math.cos(a), g * Math.sin(a)];
 }
 
@@ -513,7 +514,7 @@ export class Synth {
           w = (k === DRUM_PART ? Math.sin(TAU * lf.rate * v.age) : lfo[k]) * depth,
           cents = w * lf.vib + (k === DRUM_PART ? 0 : p.bend * BEND_RANGE * 100),
           f = noteHz(v.pitch) * 2 ** (cents / 1200),
-          am = lf.trem > 0 ? 10 ** ((lf.trem * (w - depth)) / 2 / 20) : 1,
+          am = lf.trem > 0 ? dbToAmp((lf.trem * (w - depth)) / 2) : 1,
           [gl, gr] = gains[k];
         v.render(TL, TR, len, f / this.sr, am, gl, gr);
       }

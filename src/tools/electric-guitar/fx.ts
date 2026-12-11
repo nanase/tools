@@ -3,8 +3,8 @@
  * 歪み・揺らし・コンプ・ワウは左右を足して 1 つにして処理し（実物のモノラルのペダルと同じ）、ディレイとリバーブは左右に広げる。
  * 歪みは前のフィルタ → 記憶のない非線形 → 音色のフィルタ（Yeh ほか 2007）。値はこのツールで決めた目安を含む
  */
-import { ampDbPlus } from '@lib/num/db';
-import { clamp, Delay, dbToG, IIR, OnePole, rbj, Shaper, Svf, TAU } from './filters';
+import { ampDbPlus, dbToAmp } from '@lib/num/db';
+import { clamp, Delay, IIR, OnePole, rbj, Shaper, Svf, TAU } from './filters';
 import type { Kind } from './pedals';
 
 /** ペダルの設定（つまみは 0〜1、ディレイの時間は s） */
@@ -70,7 +70,7 @@ class Comp implements Fx {
       d = ampDbPlus(Math.abs(x), 1e-9) - this.T,
       gc = d < -W / 2 ? 0 : d > W / 2 ? d / COMP_RATIO - d : ((1 / COMP_RATIO - 1) * (d + W / 2) ** 2) / (2 * W);
     this.env = gc < this.env ? this.at * this.env + (1 - this.at) * gc : this.rl * this.env + (1 - this.rl) * gc;
-    mono(o, x * dbToG(this.env + this.mk));
+    mono(o, x * dbToAmp(this.env + this.mk));
   }
   clear() {
     this.env = 0;

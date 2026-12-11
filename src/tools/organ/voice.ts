@@ -4,7 +4,7 @@
  * 既定の設定での調律の結果は tuned.ts（scripts/organ-tune.ts で作る）にあり、調律法と A4 を変えたときは、
  * 管の音響的な長さ（リード管は舌の固有振動数と共鳴管の長さ）を目標の周波数の比で伸び縮みさせて使う
  */
-import { ampDbFloor } from '@lib/num/db';
+import { ampDbFloor, dbToAmp } from '@lib/num/db';
 import { FluePipe, type FlueSpec, ReedPipe, type ReedSpec } from './pipes';
 import { divOf, type PipeDef, type PipeOpt, type Stop } from './stops';
 import { measSec, measureF0, sound, tuneFlue, tuneReed, tuneSec } from './tune';
@@ -63,7 +63,7 @@ export function analyze(x: Float64Array, f: number, fs: number, kind: 'flue' | '
   /* 立ち上がり: 1 周期の実効値が定常の −3 dB に届く時刻 */
   const Pi = Math.max(4, Math.round(P)),
     hop = Math.max(1, Math.round(Pi / 4)),
-    ref = rms * 10 ** (-3 / 20);
+    ref = rms * dbToAmp(-3);
   let rise = Number.NaN;
   for (let i = 0; i + Pi <= x.length; i += hop) {
     let q = 0;
@@ -127,7 +127,7 @@ export function applyRow(d: PipeDef, row: TunedRow): Voiced {
     spec,
     f: d.f,
     fMeas: row.fr * d.f,
-    amp: row.db.map((x) => 10 ** (x / 20)),
+    amp: row.db.map(dbToAmp),
     ph: row.ph.map((x) => (x / 64) * 2 * Math.PI),
     rise: row.rise,
     rms: row.rms,

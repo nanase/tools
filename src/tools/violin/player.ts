@@ -14,6 +14,7 @@
  *  - 弓速・弓圧・β には、ゆっくりした揺らぎ（時定数 0.05・0.3・1.5 s の和）を足す
  */
 import { noteHz } from '@lib/music/note';
+import { dbToAmp } from '@lib/num/db';
 import { gaussEps12 } from '@lib/num/rng';
 import { type BodySpec, makeBody, R_MIC, rng, stringDir } from './body';
 import { BodyBank, BowedString } from './engine';
@@ -199,7 +200,7 @@ const bMin = (q: number, open: boolean) => (open ? OPEN_BMIN[q] : BETA_MIN[q]),
  */
 function strokeSpeed(s: Stroke, t: number, cs: number, oc: boolean, level: (t: number) => number) {
   const lv = level(Math.min(Math.max(t, s.t0), s.t1)),
-    ratio = (V0 / B0) * 10 ** (lv / 20) * s.v,
+    ratio = (V0 / B0) * dbToAmp(lv) * s.v,
     bPref = Math.min(bMax(cs, oc), Math.max(bMin(cs, oc), B0 * 10 ** (-lv / 40) * BETA_F[cs]));
   return { vs: Math.max(V_MIN, Math.min(oc ? OPEN_VMAX[cs] : V_MAX, ratio * bPref)), ratio };
 }

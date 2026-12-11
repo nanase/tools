@@ -4,6 +4,7 @@
  */
 import { audioCtor } from '@lib/audio/context';
 import { LOW, type Signal } from '@lib/jjy/code';
+import { dbToAmp } from '@lib/num/db';
 
 /** 時刻合わせの搬送波: 13.333 kHz の矩形波の第 3 高調波が 40 kHz になる */
 const SYNC_F = 40000 / 3;
@@ -70,7 +71,7 @@ export class JjyAudio {
       now = ac.currentTime;
     osc.type = sync ? 'square' : 'sine';
     osc.frequency.setValueAtTime(sync ? SYNC_F : this.freq, now);
-    master.gain.setTargetAtTime(this.play ? 10 ** (this.vol / 20) : 0, now, 0.015);
+    master.gain.setTargetAtTime(this.play ? dbToAmp(this.vol) : 0, now, 0.015);
   }
 
   private latency(): number {

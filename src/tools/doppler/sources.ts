@@ -4,9 +4,10 @@
  */
 import { EngineSim } from '@lib/acoustics/engine/engine';
 import { JA65, specOf } from '@lib/acoustics/engine/spec';
+import { dbToAmp } from '@lib/num/db';
 
 /** 20 µPa を 0 dB とした音圧レベル [dB] から実効値 [Pa] */
-export const paOf = (db: number): number => 20e-6 * 10 ** (db / 20);
+export const paOf = (db: number): number => 20e-6 * dbToAmp(db);
 
 /** 音源の種類 */
 export type SourceId = 'siren' | 'horn' | 'engine' | 'tone';

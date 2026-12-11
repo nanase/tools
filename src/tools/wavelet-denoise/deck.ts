@@ -3,13 +3,14 @@
  * 切り替えても位置は変わらず、10 ms ほどで音量を入れ替える
  */
 import { audioCtor } from '@lib/audio/context';
+import { dbToAmp } from '@lib/num/db';
 
 const AC = audioCtor();
 
 /** 鳴らし始めるまでの余裕 [s] */
 const LEAD = 0.03;
 /** 聴いている音に掛ける倍率。ほかのページと同じ聞こえの大きさ（−26 LUFS）に合わせる */
-const OUT = 10 ** (-4 / 20);
+const OUT = dbToAmp(-4);
 
 export class Deck {
   private a: AudioContext | null = null;

@@ -6,6 +6,7 @@
 
 import { ENV0, type Env, FB_LABEL, isCarrier, normGain, type Patch } from '@lib/acoustics/fm/synth';
 import { noteHz } from '@lib/music/note';
+import { dbToAmp } from '@lib/num/db';
 import { plain } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice, choice } from '@lib/ui/choice';
@@ -110,7 +111,7 @@ function patch(): Patch {
     fb: O.fb,
     w: OV.w,
     r: OV.r,
-    a: OPS.map((_, k) => (isCarrier(O.alg, k) ? 10 ** (OV.l[k] / 20) : OV.i[k])),
+    a: OPS.map((_, k) => (isCarrier(O.alg, k) ? dbToAmp(OV.l[k]) : OV.i[k])),
     norm: O.norm,
     dt: OV.dt,
     env: OV.env.map((e) => ({ ...e, sl: e.sl / 100 })),

@@ -5,6 +5,8 @@
  * - probeMeter: 解析ノードの時間波形を測るレベル計
  * - playOrToast: 再生・停止ボタンの本体。level.ts の playWithMeter は知らせを呼ぶ側に任せるが、3 ページの文言が同じなので、ここで出す
  */
+
+import { dbToAmp } from '@lib/num/db';
 import { toast } from '@lib/ui/toast';
 import { LevelMeter, levelDb, type PlayHost, playWithMeter } from './level';
 import { drawLv } from './level-meter';
@@ -26,13 +28,13 @@ export function makeProbe(ctx: AudioContext, volDb: number): Probe {
   const p: Probe = { ctx, gain: ctx.createGain(), an: ctx.createAnalyser(), buf: new Float32Array(FFT) };
   p.an.fftSize = FFT;
   p.an.connect(ctx.destination);
-  p.gain.gain.value = 10 ** (volDb / 20);
+  p.gain.gain.value = dbToAmp(volDb);
   return p;
 }
 
 /** 音量を volDb [dB] にする（20 ms でなめらかに） */
 export function setVolume(p: Probe, volDb: number): void {
-  p.gain.gain.setTargetAtTime(10 ** (volDb / 20), p.ctx.currentTime, 0.02);
+  p.gain.gain.setTargetAtTime(dbToAmp(volDb), p.ctx.currentTime, 0.02);
 }
 
 /** 鳴らしている音（now が返す試聴の出力。無ければ null）の大きさを測って、レベル計に出す */

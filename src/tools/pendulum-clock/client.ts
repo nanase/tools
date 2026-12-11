@@ -9,6 +9,7 @@ import { activates } from '@lib/audio/gesture';
 import { SfxBank } from '@lib/audio/sfx-bank';
 import { clamp } from '@lib/num/clamp';
 import { epochNow, perfNow } from '@lib/num/clock';
+import { dbToAmp } from '@lib/num/db';
 import { lcgAnsiC32Step } from '@lib/num/rng';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
@@ -513,7 +514,7 @@ function startSound(): void {
     out.gain.value = 1;
     comp = ac.createGain();
     vol = ac.createGain();
-    vol.gain.value = 10 ** (SND.vol / 20);
+    vol.gain.value = dbToAmp(SND.vol);
     /* 音量を 0 dB より上げたときだけ、出口で割れないよう抑える（−2 dBFS より上） */
     lim = ac.createDynamicsCompressor();
     lim.threshold.value = -2;
@@ -637,12 +638,12 @@ function wire(): void {
     node = roomCv;
   }
   node.connect(comp);
-  comp.gain.value = 10 ** ((COMP[`${SND.case ? 'on' : 'off'}/${SND.room}`] ?? 0) / 20);
+  comp.gain.value = dbToAmp(COMP[`${SND.case ? 'on' : 'off'}/${SND.room}`] ?? 0);
 }
 /* 圧縮器は持ち上げ（メイクアップ）を掛けるので、0 dB 以下では通さない */
 function wireVol(): void {
   if (!ac || !vol || !lim) return;
-  vol.gain.value = 10 ** (SND.vol / 20);
+  vol.gain.value = dbToAmp(SND.vol);
   vol.disconnect();
   vol.connect(SND.vol > 0 ? lim : ac.destination);
 }

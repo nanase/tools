@@ -5,7 +5,7 @@
  */
 
 import { Brown, energy, type Filtered, grayTarget, makeFilt, resp, settle } from '@lib/dsp/noise-color';
-import { ampDb, powerDb, powerDbPlus } from '@lib/num/db';
+import { ampDb, dbToAmp, powerDb, powerDbPlus } from '@lib/num/db';
 import { type LfsrCfg, periodOf, stepper } from './lfsr';
 import { Rng } from './rng';
 
@@ -38,7 +38,7 @@ export interface Cfg {
 
 /** そろえる実効値（AES17 の dBFS）と、そのときの実効値（フルスケール 1） */
 export const LEVEL_DB = -20;
-export const RMS = 10 ** (LEVEL_DB / 20) / Math.SQRT2;
+export const RMS = dbToAmp(LEVEL_DB) / Math.SQRT2;
 /** Voss–McCartney の行の数 */
 export const VOSS_ROWS = 12;
 /** LFSR の実効値を測る長さ（標本） */

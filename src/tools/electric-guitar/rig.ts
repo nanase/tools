@@ -6,7 +6,8 @@
  * アンプのトーンは '59 Bassman の回路（Yeh・Smith 2006）。キャビネットの値はこのツールで決めた目安。
  * フィードバックはキャビネットの音を少し遅らせて弦へ戻す
  */
-import { bilinear, clamp, Delay, dbToG, IIR, OnePole, type Poly, rbj, Shaper } from './filters';
+import { dbToAmp } from '@lib/num/db';
+import { bilinear, clamp, Delay, IIR, OnePole, type Poly, rbj, Shaper } from './filters';
 import { type Fx, makeFx, type PedalVals } from './fx';
 import { defaults, FIXED, type Kind } from './pedals';
 import {
@@ -382,7 +383,7 @@ export class Rig {
       x *= CABS[R.cab.type].g;
     }
     this.fbD.push(x);
-    x *= dbToG((R.cab.level - 0.5) * LEVEL_DB);
+    x *= dbToAmp((R.cab.level - 0.5) * LEVEL_DB);
     tap[i++] = x;
     o[0] = x;
     o[1] = x;

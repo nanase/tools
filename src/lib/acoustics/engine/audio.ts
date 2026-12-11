@@ -4,6 +4,7 @@
  * AudioContext は「運転」・スロットル・変速を押した操作の中で作る（自動再生の制限）。止めたら AudioContext も止めて CPU を休ませる
  */
 import { makeContext, WorkletHost } from '@lib/audio/context';
+import { dbToAmp } from '@lib/num/db';
 import type { EngineId, MufflerId } from './spec';
 import type { EngMsg, RunSet, StatMsg, WaveMsg } from './worklet';
 import workletUrl from './worklet.ts?worker&url';
@@ -70,7 +71,7 @@ export class EngineAudio {
   }
 
   private gain(): number {
-    return 10 ** (this.db / 20) / P_FS;
+    return dbToAmp(this.db) / P_FS;
   }
 
   private post(m: EngMsg): void {

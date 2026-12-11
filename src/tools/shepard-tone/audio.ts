@@ -4,6 +4,7 @@
  * AudioContext は「再生」を押した操作の中で作る（自動再生の制限）
  */
 import { makeContext, WorkletHost } from '@lib/audio/context';
+import { dbToAmp } from '@lib/num/db';
 import { REVERBS, type ReverbId } from './params';
 import { roomIr } from './shepard';
 import type { PosMsg, ShMsg } from './worklet';
@@ -64,7 +65,7 @@ export class ShepardAudio {
     high.fftSize = FFT_HIGH;
     low.smoothingTimeConstant = 0;
     high.smoothingTimeConstant = 0;
-    master.gain.value = 10 ** (this.db / 20);
+    master.gain.value = dbToAmp(this.db);
     node.connect(dry).connect(bus);
     node.connect(conv).connect(wet).connect(bus);
     bus.connect(low);
@@ -129,7 +130,7 @@ export class ShepardAudio {
   vol(db: number): void {
     this.db = db;
     const { ac, master } = this;
-    if (ac && master) master.gain.setTargetAtTime(10 ** (db / 20), ac.currentTime, 0.01);
+    if (ac && master) master.gain.setTargetAtTime(dbToAmp(db), ac.currentTime, 0.01);
   }
 
   /** 画面が隠れたスマートフォンで AudioContext を止める */

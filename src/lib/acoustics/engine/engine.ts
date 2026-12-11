@@ -8,6 +8,8 @@
  *   機械音（弁の打音と燃焼の圧力の立ち上がりを、本体の固有振動で鳴らす）
  * サイクルの角度 φ は 0 が吸気の上死点（弁が重なるところ）、2π が燃焼の上死点、4π で 1 サイクル
  */
+
+import { dbToAmp } from '@lib/num/db';
 import { xorshift32Step } from '@lib/num/rng';
 import { Duct } from './duct';
 import { type EndState, gammaOf, Orifice, P_ATM, R_GAS, RHO_ATM, solveEnd, T_ATM } from './gas';
@@ -80,7 +82,7 @@ const R_MECH = 1;
  * 機械音の大きさの倍率: 録音（排気口の近く）に合わせた大きさから、聞いた印象で 4 dB 上げる
  * （乗っている人はエンジンの近くにいるため。2026-10-10 の試聴で「4 dB くらいが丁度いい」）
  */
-const MECH_GAIN = 10 ** (4 / 20);
+const MECH_GAIN = dbToAmp(4);
 
 /** 1 サイクルの集計 */
 export interface CycleStat {

@@ -3,6 +3,7 @@
  * 速いときは 1 コマに鳴らす音の数を抑える
  */
 import { audioCtor } from '@lib/audio/context';
+import { dbToAmp } from '@lib/num/db';
 
 const AC = audioCtor();
 
@@ -66,7 +67,7 @@ export class SortAudio {
 
   vol(db: number): void {
     this.db = db;
-    if (this.g) this.g.gain.value = 10 ** (db / 20);
+    if (this.g) this.g.gain.value = dbToAmp(db);
   }
 
   private tone(v: number, vm: number, t: number, d: number): void {

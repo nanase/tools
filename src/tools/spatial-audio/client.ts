@@ -7,6 +7,7 @@
 import { onPick, pickAct } from '@lib/audio/gesture';
 import { SOUNDS, soundOf } from '@lib/audio/sounds';
 import { autoPause } from '@lib/music/auto-pause';
+import { dbToAmp } from '@lib/num/db';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$, setText as txt } from '@lib/ui/dom';
@@ -193,7 +194,7 @@ const params = new ParamGroup<PKey>(PARAMS, (v) => {
 });
 S.vol = params.get('vol');
 
-const gainOf = (s: Src): number => 10 ** ((soundOf(s.sound).db + s.db) / 20);
+const gainOf = (s: Src): number => dbToAmp(soundOf(s.sound).db + s.db);
 function sendScene(): void {
   audio.setScene({
     srcs: S.srcs.map((s) => ({ key: s.key, sound: s.sound, x: s.x, y: s.y, gain: gainOf(s) })),

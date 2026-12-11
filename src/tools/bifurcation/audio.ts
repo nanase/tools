@@ -3,6 +3,7 @@
  * 鳴らしている間に送った条件（r・写像・音の種類）は、次の処理の区切り（128 標本）から効く
  */
 import { WorkletHost } from '@lib/audio/context';
+import { dbToAmp } from '@lib/num/db';
 import type { SoundParams } from './sound';
 import workletUrl from './worklet.ts?worker&url';
 
@@ -49,7 +50,7 @@ export class MapAudio {
 
   private gain(): void {
     const { ac, master } = this;
-    if (ac && master) master.gain.setTargetAtTime(this.on ? 10 ** (this.db / 20) : 0, ac.currentTime, 0.008);
+    if (ac && master) master.gain.setTargetAtTime(this.on ? dbToAmp(this.db) : 0, ac.currentTime, 0.008);
   }
 
   /** 鳴らす・止める。鳴らせなかったら false */

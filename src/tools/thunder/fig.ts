@@ -5,7 +5,7 @@
  */
 
 import { fitContext, pixelRatio } from '@lib/gfx/canvas';
-import { powerDb } from '@lib/num/db';
+import { dbToPower, powerDb } from '@lib/num/db';
 import { roundStep } from '@lib/plot/axis';
 import { cssVars } from '@lib/ui/theme';
 import type { Branch } from './channel';
@@ -740,7 +740,7 @@ export function drawSpectrum(cv: HTMLCanvasElement, h: number, r: Reply | null, 
     for (let k = 1; k < r.sf.length; k++) {
       if (r.sf[k] < a) continue;
       if (r.sf[k] > b) break;
-      s += 10 ** (r.sdb[k] / 10);
+      s += dbToPower(r.sdb[k]);
       c++;
     }
     if (!c) continue;
@@ -770,7 +770,7 @@ export function spectrumPeak(r: Reply): number {
     for (let k = 1; k < r.sf.length; k++) {
       if (r.sf[k] < a) continue;
       if (r.sf[k] > b) break;
-      s += 10 ** (r.sdb[k] / 10);
+      s += dbToPower(r.sdb[k]);
       c++;
     }
     if (c && s / c > best) {

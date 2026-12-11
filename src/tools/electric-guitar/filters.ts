@@ -4,7 +4,6 @@
  */
 export const TAU = 2 * Math.PI;
 export const clamp = (v: number, a: number, b: number): number => (v < a ? a : v > b ? b : v);
-export const dbToG = (d: number): number => 10 ** (d / 20);
 
 /** 係数（昇べき）。b が分子、a が分母 */
 export interface Poly {

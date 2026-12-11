@@ -3,7 +3,7 @@
  * （自分の答えを自分で採点しないため）。あわせて遅れの検出とスペクトログラムを置く
  */
 import { fftRecurrence } from '@lib/dsp/fft-recurrence';
-import { powerDbPlus } from '@lib/num/db';
+import { dbToPower, powerDbPlus } from '@lib/num/db';
 import { FS } from './encoder';
 import { ath, FULL_SCALE_SPL } from './psy';
 
@@ -24,7 +24,7 @@ for (let i = 1; i < NB; i++) {
   const f = (i * FS) / NF,
     b = BAND[i];
   BAND_HI[b] = Math.max(BAND_HI[b], f + FS / NF / 2);
-  QT[b] += 10 ** ((ath(f) - FULL_SCALE_SPL) / 10);
+  QT[b] += dbToPower(ath(f) - FULL_SCALE_SPL);
 }
 /** 周波数を含む帯 */
 export const bandOf = (f: number): number => {
@@ -106,12 +106,12 @@ export function evaluate(orig: Float32Array, dec: Float32Array, cutHz: number): 
       const sfm = sc > 1 && sp > 0 ? powerDbPlus(Math.exp(sl / sc) / (sp / sc), 1e-12) : 0,
         al = Math.min(1, Math.max(0, sfm / -60)),
         z = j / 2,
-        base = o[j] * 10 ** (-(al * (14.5 + z) + (1 - al) * 5.5) / 10);
+        base = o[j] * dbToPower(-(al * (14.5 + z) + (1 - al) * 5.5));
       for (let k = Math.max(0, j - 4); k < NBANDS; k++) {
         const dz = (k - j) / 2,
           db = dz < 0 ? SLOPE_LOW * dz : -SLOPE_UP * dz;
         if (db < -60) break;
-        m[k] += base * 10 ** (db / 10);
+        m[k] += base * dbToPower(db);
       }
     }
     const loud = en / NF > 1e-7;
