@@ -210,9 +210,9 @@ describe('曲と弓の失敗', () => {
   });
 
   it.each([
-    ['曲を始められなかったら', { type: 'error', msg: 'x', id: 1 }],
-    ['Worker が壊れたら', { type: 'error', msg: 'x', fatal: true }],
-  ])('弓を当てたまま始めた曲で%s、「弾いています」を残さない', async (_, told) => {
+    ['始められなかったら', { type: 'error', msg: 'x', id: 1 }],
+    ['始める前に壊れたら', { type: 'error', msg: 'x', fatal: true }],
+  ])('弓を当てたまま頼んだ曲が%s、「弾いています」を残さない', async (_, told) => {
     const p = await openPage();
     await p.press();
     await p.play();
