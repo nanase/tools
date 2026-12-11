@@ -62,8 +62,9 @@ const S = {
 /* ---------- 計算: 1 度に 1 つ。今の設定を先に、しくみが見えていれば比較の相手も計算して覚えておく ---------- */
 const cache = new Map<string, Result>();
 const CACHE_MAX = 8;
+/* srcKey は今の入力の番号で、音の無い入力では空。入力を替えるたびに進め、同じ音源へ戻しても前の返事を使わない */
 let srcKey = '',
-  fileN = 0,
+  srcN = 0,
   orig: Float32Array[] | null = null,
   so: Spectrogram | null = null,
   res: Result | null = null,
@@ -80,20 +81,16 @@ function setSource(): void {
   orig = null;
   so = null;
   res = null;
-  if (S.kind === 'file') {
-    if (!S.file) {
-      srcKey = '';
-      starter.cancel();
-      deck.set([], FS);
-      show();
-      return;
-    }
-    srcKey = `f${fileN}`;
-    post({ kind: 'src', ch: S.file });
-  } else {
-    srcKey = `s${S.src}`;
-    post({ kind: 'gen', name: S.src });
+  if (S.kind === 'file' && !S.file) {
+    srcKey = '';
+    starter.cancel();
+    deck.set([], FS);
+    show();
+    return;
   }
+  srcKey = String(++srcN);
+  if (S.kind === 'file' && S.file) post({ kind: 'src', key: srcKey, ch: S.file });
+  else post({ kind: 'gen', key: srcKey, name: S.src });
   showBusy(0);
 }
 
@@ -128,8 +125,8 @@ const pendings = new Map<number, { bytes: Uint8Array; stats: Stats }>();
 worker.onmessage = (e: MessageEvent<Out>) => {
   const m = e.data;
   if (m.kind === 'src') {
-    /* 準備を待つ間に、音の無い入力へ替えた */
-    if (!srcKey) return;
+    /* 準備を待つ間に、入力を替えた */
+    if (m.key !== srcKey) return;
     orig = m.ch;
     so = m.so;
     show();
@@ -144,6 +141,7 @@ worker.onmessage = (e: MessageEvent<Out>) => {
   const cur = job;
   if (!cur || cur.id !== m.id) return;
   if (cur.srcKey !== srcKey) {
+    pendings.delete(m.id);
     job = null;
     pump();
     return;
@@ -382,7 +380,6 @@ const syncFileAway = bindListenFile({
   context: () => new OfflineAudioContext(2, FS, FS),
   take: (b, n) => {
     S.file = Array.from({ length: Math.min(2, b.numberOfChannels) }, (_, c) => b.getChannelData(c).slice(0, n));
-    fileN++;
   },
   isFile: () => S.kind === 'file',
   reload: setSource,

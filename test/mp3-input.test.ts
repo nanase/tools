@@ -94,21 +94,45 @@ vi.mock('../src/tools/mp3/story', () => ({ STEPS: [], caption: () => '', drawSto
 /** 開いて、ワーカーの返事を順に渡せるようにする */
 async function open() {
   const worker = stubWorker();
+  /* 頼んだ仕事を順に控える（準備の返事には、頼んだ側の番号 key を付けて返す） */
+  const jobs: { kind: string; id?: number; key?: string }[] = [];
+  vi.stubGlobal(
+    'Worker',
+    class extends (globalThis.Worker as unknown as new () => { postMessage(j: object): void }) {
+      override postMessage(j: { kind: string }) {
+        jobs.push(j);
+        super.postMessage(j);
+      }
+    },
+  );
   vi.resetModules();
   await import('../src/tools/mp3/client');
   const { $ } = await import('../src/lib/ui/dom');
   await Promise.resolve();
   const x = new Float32Array(8);
+  const sources = () => jobs.filter((j) => j.kind === 'gen' || j.kind === 'src');
+  /** 圧縮の返事。復号して評価を頼むまで待つ */
+  const encoded = async (id = worker.id()) => {
+    worker.send({ kind: 'enc', id, bytes: x, stats: {} });
+    await new Promise((r) => setTimeout(r, 0));
+  };
+  /** 評価の返事 */
+  const analyzed = (id = worker.id()) =>
+    worker.send({ kind: 'an', id, al: [x], diff: [x], ev: { over: 0, nmr: 0 }, sd: {} });
   return {
-    /** 音源の準備ができた返事 */
-    source: () => worker.send({ kind: 'src', ch: [x], so: {} }),
+    /** n 番目（省くと最後）に頼んだ音源の準備ができた返事 */
+    source: (n = -1) => worker.send({ kind: 'src', key: sources().at(n)?.key, ch: [x], so: {} }),
     /** 圧縮と評価の返事 */
     async result() {
       const id = worker.id();
-      worker.send({ kind: 'enc', id, bytes: x, stats: {} });
-      await new Promise((r) => setTimeout(r, 0));
-      worker.send({ kind: 'an', id, al: [x], diff: [x], ev: { over: 0, nmr: 0 }, sd: {} });
+      await encoded(id);
+      analyzed(id);
     },
+    encoded,
+    analyzed,
+    /** 頼んだ圧縮の数 */
+    encodes: () => jobs.filter((j) => j.kind === 'enc').length,
+    pickSrc: (v: string) => page.picks.get('#p-src')?.(v),
     pickKind: (v: string) => page.picks.get('#ls-src')?.(v),
     pickSample: () => page.sample({ isTrusted: true }),
     loadFile: () => {
@@ -207,5 +231,25 @@ describe('MP3 の入力の切り替え', () => {
     expect(shown()).not.toContain('—');
     p.pickKind('file');
     expect(shown()).toEqual(['—', '—', '—', '\u00a0', '\u00a0', '\u00a0', '']);
+  });
+  it('続けて音源を切り替えると、前の音源の準備の返事は使わない', async () => {
+    const p = await open();
+    p.pickSrc('drums');
+    p.source(0);
+    expect(p.encodes()).toBe(0);
+    p.source(1);
+    expect(p.encodes()).toBe(1);
+  });
+  it('評価の返事を待つ間に音の無い入力を通って同じ音源へ戻すと、鳴らす音を入れ直す', async () => {
+    const p = await open();
+    p.source();
+    await p.encoded();
+    p.pickKind('file');
+    p.pickKind('test');
+    /* 戻す前に頼んだ評価の返事は、準備の返事より先に届く */
+    p.analyzed();
+    p.source();
+    await p.result();
+    expect(page.cur).not.toBeNull();
   });
 });

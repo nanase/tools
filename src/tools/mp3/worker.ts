@@ -7,13 +7,14 @@ import { type Evaluation, evaluate, findDelay, type Spectrogram, shifted, spectr
 import { makeSource, type SrcName } from './sources';
 
 export type Job =
-  | { kind: 'gen'; name: SrcName }
-  | { kind: 'src'; ch: Float32Array[] }
+  /* key は頼んだ側の入力の番号で、準備の返事にそのまま付ける */
+  | { kind: 'gen'; key: string; name: SrcName }
+  | { kind: 'src'; key: string; ch: Float32Array[] }
   | { kind: 'enc'; id: number; kbps: number; lp: number; capture: number }
   | { kind: 'an'; id: number; lp: number; dec: Float32Array[] };
 
 export type Out =
-  | { kind: 'src'; ch: Float32Array[]; so: Spectrogram }
+  | { kind: 'src'; key: string; ch: Float32Array[]; so: Spectrogram }
   | { kind: 'prog'; id: number; p: number }
   | { kind: 'enc'; id: number; bytes: Uint8Array; stats: Stats }
   | { kind: 'an'; id: number; al: Float32Array[]; diff: Float32Array[]; ev: Evaluation; sd: Spectrogram };
@@ -24,17 +25,17 @@ let src: Float32Array[] = [],
   /** 復号の遅れ（ブラウザごとに決まるので 1 度だけ探す） */
   delay: number | null = null;
 
-function setSrc(ch: Float32Array[]): void {
+function setSrc(key: string, ch: Float32Array[]): void {
   src = ch;
-  post({ kind: 'src', ch: ch.map((c) => c.slice()), so: spectrogram(ch[0]) });
+  post({ kind: 'src', key, ch: ch.map((c) => c.slice()), so: spectrogram(ch[0]) });
 }
 
 const hasSound = (x: Float32Array) => x.some((v) => Math.abs(v) > 1e-3);
 
 self.onmessage = (e: MessageEvent<Job>) => {
   const j = e.data;
-  if (j.kind === 'gen') setSrc(makeSource(j.name));
-  else if (j.kind === 'src') setSrc(j.ch);
+  if (j.kind === 'gen') setSrc(j.key, makeSource(j.name));
+  else if (j.kind === 'src') setSrc(j.key, j.ch);
   else if (j.kind === 'enc') {
     const { id } = j,
       r = encode(src, {
