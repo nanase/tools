@@ -47,7 +47,7 @@ export interface MapState {
    */
   lit?: readonly { pc: number; w: number }[] | null;
   prev?: number;
-  /** MIDI ファイルで鳴っている和音の小節（1 から）。鳴っている和音の点に書く */
+  /** MIDI ファイルの今いる拍の小節（1 から）。鳴っている和音の点に書く */
   bar?: number;
 }
 const css = (n: string): string => cssVars()(n);

@@ -9,12 +9,13 @@ import { ICON } from './icons';
 import { type MapState, MapView } from './map';
 import { partIcon, soundingAt, voiceName } from './midi-play';
 import { keyAt, LENGTHS } from './song';
-import { barOf, curK, isPlaying, nextOf, playing, S } from './state';
+import { barAt, cueStart, curK, hereBeat, isPlaying, nextOf, playing, S } from './state';
 import { chordName, type Key, keyName, md, QUAL_ORDER, roman } from './theory';
 
+/** 位置の表示: 小節と k 番目の和音の度数。MIDI ファイルは和音が複数の小節にまたがるので、今いる拍の小節 */
 export function posText(k: number): void {
   const e = S.entries[k],
-    t = e ? `${barOf(e)} 小節 · ${roman(e.ch, e.key)}` : '–';
+    t = e ? `${S.M ? barAt(hereBeat()) : e.bar} 小節 · ${roman(e.ch, e.key)}` : '–';
   setText('#cp-pos', t);
 }
 
@@ -33,7 +34,7 @@ export const mapState = (): MapState => {
     drag: S.ndrag?.moved ? { k: S.ndrag.k, at: S.ndrag.at } : null,
     age: S.age,
     hover: S.hover,
-    ...(S.M ? { next: -1, prev: k - 1, lit: S.lit, bar: S.entries[k] ? barOf(S.entries[k]) : undefined } : {}),
+    ...(S.M ? { next: -1, prev: k - 1, lit: S.lit, bar: S.entries[k] ? barAt(hereBeat()) : undefined } : {}),
   };
 };
 export const local = (ev: PointerEvent, el: HTMLElement): [number, number] => {
@@ -44,13 +45,13 @@ export const local = (ev: PointerEvent, el: HTMLElement): [number, number] => {
 /* ---------- 緊張のレール ---------- */
 export const rcCv = $<HTMLCanvasElement>('#cp-rc');
 export const coaster = new Coaster(rcCv);
-/** 止まっている間のトロッコは、次に弾き始める和音の頭に置く */
+/** 止まっている間のトロッコは、次に弾き始める和音の頭に置く。MIDI ファイルで小節を移した後は、その小節の頭 */
 export const coasterState = (): CoasterState => ({
   entries: S.entries,
   beats: S.beats,
   sel: S.sel,
   play: S.M ? (isPlaying() ? curK() : -1) : playing(),
-  cart: S.cartBeat ?? S.entries[S.cue]?.start ?? 0,
+  cart: S.cartBeat ?? cueStart(),
   playing: isPlaying(),
   loop: S.loop,
   caret: S.rdrag?.moved ? S.rdrag.cx : null,

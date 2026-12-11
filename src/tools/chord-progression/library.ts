@@ -5,11 +5,11 @@
 import { epochNow } from '@lib/num/clock';
 import { $, esc } from '@lib/ui/dom';
 import { syncControls, syncMidi } from './controls';
-import { play, syncPlay } from './play';
+import { play, stopPreview, syncPlay } from './play';
 import { popOpen, songBtn, songPop } from './pops';
 import { SAMPLE0, sampleSong } from './samples';
 import { fromFile, type Song, toFile } from './song';
-import { mplay, player, recompute, redo, S, saveCurrent, undo } from './state';
+import { mplay, player, recompute, redo, S, saveCurrent, setCue, undo } from './state';
 import { draw, showEd } from './view';
 
 const SAVE_KEY = 'chord-progression:saved2';
@@ -55,6 +55,7 @@ export function load(song: Song, midi: typeof S.M = null): boolean {
     return false;
   player.halt(true);
   mplay.halt(true);
+  stopPreview();
   S.M = midi;
   S.lit = [];
   syncMidi();
@@ -62,7 +63,7 @@ export function load(song: Song, midi: typeof S.M = null): boolean {
   redo.length = 0;
   S.song = song;
   S.sel = null;
-  S.cue = 0;
+  setCue(0);
   recompute();
   S.dirty = false;
   nameIn.value = song.name;

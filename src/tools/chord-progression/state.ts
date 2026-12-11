@@ -54,6 +54,8 @@ export const S = {
   sel: null as number | null,
   /** 止まっている間に次に弾き始める和音 */
   cue: 0,
+  /** MIDI ファイルで、止まっている間に小節を移した先の拍（和音の頭から弾くときは null）。setCue で cue と一緒に変える */
+  cueBeat: null as number | null,
   on: { drums: true, bass: true, keys: true, gtr: true, cho: true } as Record<MemberId, boolean>,
   loop: true,
   /** メトロノームを鳴らすか */
@@ -95,6 +97,12 @@ export function recompute(): void {
 }
 recompute();
 
+/** 弾き始めの位置を k 番目の和音にする。b は MIDI ファイルで小節を移した先の拍（なければ和音の頭） */
+export function setCue(k: number, b: number | null = null): void {
+  S.cue = k;
+  S.cueBeat = b;
+}
+
 /* ---------- 元に戻す ---------- */
 export const undo: string[] = [];
 export const redo: string[] = [];
@@ -134,12 +142,15 @@ export function curK(): number {
   const b = mplay.beat();
   return b === null ? -1 : entryAt(b);
 }
-/** 和音の小節（1 から）。MIDI ファイルはファイルの小節で数える */
-export function barOf(e: Entry): number {
-  if (!S.M) return e.bar;
-  const st = S.M.m.smf.starts;
+/** MIDI ファイルで次に弾き始める拍 */
+export const cueStart = (): number => S.cueBeat ?? S.entries[S.cue]?.start ?? 0;
+/** MIDI ファイルで今いる拍: 鳴っている拍。止まっていれば（弾き始めを待つ間も）次に弾き始める拍 */
+export const hereBeat = (): number => mplay.beat() ?? mplay.cued ?? cueStart();
+/** MIDI ファイルの拍 b の小節（1 から） */
+export function barAt(b: number): number {
+  const st = S.M?.m.smf.starts ?? [];
   let n = 0;
-  while (n + 1 < st.length && st[n + 1] <= e.start + 1e-6) n++;
+  while (n + 1 < st.length && st[n + 1] <= b + 1e-6) n++;
   return n + 1;
 }
 export const playing = (): number => (S.M ? (isPlaying() ? curK() : (S.sel ?? S.cue)) : curK());
@@ -177,5 +188,7 @@ export function reanalyze(): boolean {
   S.song.key = found.key;
   S.song.chords = found.chords;
   recompute();
+  /* 和音の並びが変わるので、小節を移した先の拍を含む和音を選び直す */
+  if (S.cueBeat !== null) S.cue = entryAt(S.cueBeat);
   return true;
 }
