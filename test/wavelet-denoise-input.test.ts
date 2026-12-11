@@ -14,6 +14,11 @@ const page = vi.hoisted(() => ({
   file: null as unknown,
   stop: vi.fn(),
   played: 0,
+  /** 再生している音の長さ [s] と、毎フレームの処理 */
+  dur: 0,
+  loop: (() => {}) as () => void,
+  /** 画面へ書いた文字（セレクタごとの最後の値） */
+  text: new Map<string, string>(),
 }));
 vi.mock('../src/lib/page/tool-page', () => ({ initToolPage: () => {} }));
 vi.mock('../src/lib/plot/colormap', () => ({ sgLut: () => null }));
@@ -35,7 +40,10 @@ vi.mock('../src/lib/audio-input/recorder', () => ({
   },
   bindRecorder: () => {},
 }));
-vi.mock('../src/lib/ui/dom', async () => (await import('./helpers/fake-page')).fakeDom());
+vi.mock('../src/lib/ui/dom', async () => ({
+  ...(await import('./helpers/fake-page')).fakeDom(),
+  setText: (sel: string, v: string) => page.text.set(sel, v),
+}));
 vi.mock('../src/lib/ui/choice', async () => ({
   Choice: (await import('./helpers/fake-page')).fakeChoice(page.picks),
 }));
@@ -43,7 +51,8 @@ vi.mock('../src/lib/ui/param', () => ({ ParamGroup: class {} }));
 vi.mock('../src/lib/ui/theme', () => ({ cssVars: () => () => '' }));
 vi.mock('../src/lib/ui/keep-height', () => ({ reserveHeight: () => {} }));
 vi.mock('../src/tools/wavelet-denoise/fig', () => ({
-  el: () => null,
+  /* 目盛りは、書く文字（枠はタグの名前）で見分ける */
+  el: (tag: string, _: unknown, text?: string) => text ?? tag,
   fx: () => '',
   paintGrid: () => {},
   wave: () => {},
@@ -52,7 +61,13 @@ vi.mock('../src/tools/wavelet-denoise/deck', () => ({
   Deck: class {
     playing = false;
     sel = 0;
+    get dur() {
+      return page.dur;
+    }
     set() {}
+    pos() {
+      return 0;
+    }
     ctx() {
       return null;
     }
@@ -69,6 +84,28 @@ async function open() {
   const worker = stubWorker();
   vi.resetModules();
   await import('../src/tools/wavelet-denoise/client');
+  const { $ } = await import('../src/lib/ui/dom');
+  /* 計算中の表示の出し入れと、スカログラムの目盛りを消したかを控える */
+  let busy = false;
+  $('#ab-busy').classList = {
+    add: () => {
+      busy = false;
+    },
+    remove: () => {
+      busy = true;
+    },
+  } as never;
+  const ticks: string[] = [];
+  $('#sc-sb .ax').replaceChildren = (() => {
+    ticks.length = 0;
+  }) as never;
+  $('#sc-sb .ax').append = ((t: string) => ticks.push(t)) as never;
+  /* スカログラムの再生位置の線 */
+  let head = '';
+  $('#sc-phb').getAttribute = (() => head) as never;
+  $('#sc-phb').setAttribute = ((_: string, v: string) => {
+    head = v;
+  }) as never;
   const x = new Float32Array(8),
     sc = { d: x, cols: 1 };
   return {
@@ -91,6 +128,14 @@ async function open() {
     },
     pickSrc: (v: string) => page.picks.get('#ab-src')?.(v),
     pickClip: () => page.clip({ isTrusted: true }),
+    busy: () => busy,
+    ticks: () => [...ticks],
+    /** 長さ dur の音がある状態で 1 フレーム進め、再生位置の線を返す */
+    frame: (dur: number) => {
+      page.dur = dur;
+      page.loop();
+      return head;
+    },
     loadFile: () => {
       const o = page.file as FileOpts;
       o.take({ numberOfChannels: 1, sampleRate: 48000, getChannelData: () => new Float32Array(48000) }, 48000);
@@ -100,12 +145,17 @@ async function open() {
 
 beforeEach(() => {
   page.played = 0;
+  page.dur = 0;
+  page.text.clear();
   page.stop.mockClear();
   vi.useFakeTimers();
   vi.stubGlobal('window', globalThis);
   vi.stubGlobal('document', { addEventListener: () => {} });
   vi.stubGlobal('addEventListener', () => {});
-  vi.stubGlobal('requestAnimationFrame', () => 0);
+  vi.stubGlobal('requestAnimationFrame', (f: () => void) => {
+    page.loop = f;
+    return 0;
+  });
   vi.stubGlobal('Node', { TEXT_NODE: 3 });
 });
 afterEach(() => {
@@ -140,5 +190,31 @@ describe('雑音除去と圧縮の入力の切り替え', () => {
     p.wait();
     p.reply();
     expect(page.played).toBe(0);
+  });
+  it('計算中に音の無い入力へ切り替えると、返事が届いたら計算中の表示を消す', async () => {
+    const p = await open();
+    p.wait();
+    expect(p.busy()).toBe(true);
+    p.pickSrc('file');
+    p.wait();
+    p.reply();
+    expect(p.busy()).toBe(false);
+  });
+  it('音の無い入力へ切り替えると、上の帯の数値と時間の目盛りを消し、周波数の軸と枠は残す', async () => {
+    const p = await open();
+    const hz = ['100', '300', '1k', '3k', '10k', 'Hz'];
+    p.wait();
+    p.reply();
+    expect(p.ticks()).toEqual([...hz, '0', '1', '2', '3', '4 s', 'rect']);
+    page.text.clear();
+    p.pickSrc('file');
+    p.wait();
+    expect(['#m-snr', '#m-kept', '#m-x'].map((s) => page.text.get(s))).toEqual(['—', '—', '—']);
+    expect(p.ticks()).toEqual([...hz, 'rect']);
+  });
+  it('音が無くなると、再生の頭にあるスカログラムの再生位置の線も消す', async () => {
+    const p = await open();
+    expect(p.frame(1)).not.toBe('');
+    expect(p.frame(0)).toBe('');
   });
 });

@@ -135,7 +135,8 @@ worker.onmessage = (e: MessageEvent<Out>) => {
     return;
   }
   if (m.kind === 'prog') {
-    if (job?.id === m.id && job.kbps === S.kbps && job.lp === S.lp) showBusy(m.p);
+    /* 入力を替える前の圧縮の途中経過では、計算中を出さない */
+    if (job?.id === m.id && job.srcKey === srcKey && job.kbps === S.kbps && job.lp === S.lp) showBusy(m.p);
     return;
   }
   const cur = job;
@@ -228,6 +229,11 @@ function show(): void {
     txt('#k-1', `${num(res.bytes.length / 1000)} KB`);
     txt('#k-2', `${dbOfDiff(res, orig[0])} dB`);
     txt('#how-set', `${res.kbps} kbps・${res.lp ? `ローパス ${lpKHz(res.lp)}` : 'ローパスなし'}`);
+  } else if (!srcKey) {
+    /* 音の無い入力では、前の音の数値を残さない（開いた直後の表示に戻す） */
+    for (const id of ['#rd-ratio', '#rd-over', '#rd-nmr']) txt(id, '—');
+    for (const id of ['#k-0', '#k-1', '#k-2']) txt(id, '\u00a0');
+    txt('#how-set', '');
   }
   for (const b of $$<HTMLButtonElement>('#lp-pre .chip'))
     b.setAttribute('aria-pressed', String(b.dataset.v === 'none' ? S.lp === 0 : S.lp === LAME_LP[S.kbps]));

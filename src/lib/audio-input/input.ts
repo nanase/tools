@@ -91,13 +91,11 @@ export function initInput(): InputUi {
     $('#in-tab').dataset.src = s;
     const fm = $('#m-file');
     fm.className = `msg${a.fileMsg ? ' er' : ''}`;
-    txt(
-      '#m-file',
-      a.fileMsg ||
-        (a.buf
-          ? `${a.file} · ${tms(a.buf.duration)} · ${fmt(a.buf.sampleRate, 'Hz', 4)} · ${a.buf.numberOfChannels >= 2 ? 'ステレオ' : 'モノラル'}`
-          : 'まだ選んでいません'),
-    );
+    const info = () =>
+      a.buf
+        ? `${a.file} · ${tms(a.buf.duration)} · ${fmt(a.buf.sampleRate, 'Hz', 4)} · ${a.buf.numberOfChannels >= 2 ? 'ステレオ' : 'モノラル'}`
+        : 'まだ選んでいません';
+    txt('#m-file', a.loading ? '読み込み中…' : a.fileMsg || info());
     $<HTMLInputElement>('#seek').disabled = !a.buf;
     const test = s === 'test',
       per = PERIODIC.has(a.test.wave);
@@ -125,12 +123,7 @@ export function initInput(): InputUi {
     seek = $<HTMLInputElement>('#seek');
   let seeking = false;
   const open = (f: File | undefined) => {
-    if (!f) return;
-    a.fileMsg = '';
-    txt('#m-file', '読み込み中…');
-    /* er は sync でしか付け替えないので、ここで外す */
-    $('#m-file').classList.remove('er');
-    void a.open(f);
+    if (f) void a.open(f);
   };
   $('#fileBtn').addEventListener('click', () => fin.click());
   fin.addEventListener('change', () => {
