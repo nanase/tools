@@ -18,18 +18,20 @@ import { calToJd, jdToCal } from '@lib/astro/time';
 import type { Vec3 } from '@lib/astro/vec';
 import { loadLand } from '@lib/geo/land';
 import {
+  claimSite,
   coordText,
+  decideSite,
   drawLandMap,
-  loadPlaces,
   locateHere,
   okPlaceWithHeight,
   type Place,
   placeAtMap,
   placeOfParams,
   placeOfRow,
+  preloadPlaces,
   type Row,
-  searchPlaces,
   stepHit,
+  suggestPlaces,
   TOKYO,
 } from '@lib/geo/site';
 import { perfNow } from '@lib/num/clock';
@@ -86,6 +88,7 @@ const G = new ParamGroup<Key>(
   PARAMS,
   (v, k) => {
     if (!k) return;
+    decideSite();
     setSite(placeOfParams(v), false);
   },
   null,
@@ -991,7 +994,7 @@ const sugg = $('#sugg');
 let hits: Row[] = [];
 let active = -1;
 async function showSugg(): Promise<void> {
-  hits = searchPlaces(await loadPlaces(), q.value);
+  hits = await suggestPlaces(q, $('#loc-msg'));
   active = -1;
   if (!hits.length) {
     sugg.hidden = true;
@@ -1010,13 +1013,14 @@ async function showSugg(): Promise<void> {
 function pickPlace(k: number): void {
   const r = hits[k];
   if (!r) return;
+  decideSite();
   setSite(placeOfRow(r));
   q.value = '';
   sugg.hidden = true;
   q.setAttribute('aria-expanded', 'false');
 }
 q.addEventListener('input', () => void showSugg());
-q.addEventListener('focus', () => void loadPlaces());
+q.addEventListener('focus', preloadPlaces);
 q.addEventListener('keydown', (ev) => {
   if (sugg.hidden) return;
   const n = hits.length;
@@ -1057,7 +1061,10 @@ $('#mapbtn').addEventListener('click', () => {
   if (!box.hidden) void drawMap();
 });
 mapC.addEventListener('click', async (e) => {
-  setSite(await placeAtMap(e, mapC));
+  const claim = claimSite();
+  const p = await placeAtMap(e, mapC);
+  if (!claim()) return;
+  setSite(p);
   void drawMap();
 });
 
