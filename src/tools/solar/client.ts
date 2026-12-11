@@ -14,6 +14,7 @@ import { R0, R1, RING_N, ringSurge } from '@lib/planet/bodies/saturn/rings';
 import { cmFromNodeOfDate, subPoint } from '@lib/planet/ephem';
 import { PlanetRenderer, type PlanetU } from '@lib/planet/render';
 import { planetUniforms } from '@lib/planet/view';
+import { widthQuery } from '@lib/ui/breakpoints';
 import { Choice } from '@lib/ui/choice';
 import { DatePicker } from '@lib/ui/date-picker';
 import { addMonths, dateTimeToJd, toDateTime } from '@lib/ui/date-picker-core';
@@ -214,8 +215,8 @@ function diamDay(id: Id, k: number): number {
   }
   return v;
 }
-const side = () => window.matchMedia('(min-width:900px)').matches;
-const narrow = () => window.matchMedia('(max-width:640px)').matches;
+const side = () => widthQuery('--min-900').matches;
+const narrow = () => widthQuery('--max-640').matches;
 const spanDays = () => (narrow() ? 5 : side() ? 6 : 8) * 365.25;
 const yearOf = (j: number) => jdToCal(j + TZ / 24).year;
 const jdOfYear = (y: number) => dateTimeToJd({ year: y, month: 1, day: 1, hour: 0, minute: 0, second: 0 }, TZ);

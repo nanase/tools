@@ -8,6 +8,7 @@ import { loadLand } from '@lib/geo/land';
 import { type Place, SitePicker, TOKYO } from '@lib/geo/site';
 import { epochNow, perfNow } from '@lib/num/clock';
 import { initToolPage } from '@lib/page/tool-page';
+import { widthQuery } from '@lib/ui/breakpoints';
 import { Choice } from '@lib/ui/choice';
 import { DatePicker } from '@lib/ui/date-picker';
 import { $, setText } from '@lib/ui/dom';
@@ -211,7 +212,7 @@ function setFloat(on: boolean, save = true): void {
   if (save) store('sr-float', on);
 }
 {
-  setFloat(storedBoolean('sr-float') ?? matchMedia('(min-width: 1000px)').matches, false);
+  setFloat(storedBoolean('sr-float') ?? widthQuery('--pc').matches, false);
 }
 flBtn.addEventListener('click', () => setFloat(fl.hasAttribute('hidden')));
 $('#sr-fl-x').addEventListener('click', () => setFloat(false));

@@ -6,6 +6,7 @@
 
 import { comma } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
+import { widthQuery } from '@lib/ui/breakpoints';
 import { Choice } from '@lib/ui/choice';
 import { $, $$, esc } from '@lib/ui/dom';
 import { RM } from '@lib/ui/motion';
@@ -511,7 +512,7 @@ function changeMode(m: Mode): void {
   clock.set(false);
   step = 0;
   rebuild();
-  if (m === 'list' && matchMedia('(max-width:999.98px)').matches)
+  if (m === 'list' && widthQuery('--not-pc').matches)
     $('.a-mat').scrollIntoView({ block: 'start', behavior: RM.matches ? 'auto' : 'smooth' });
 }
 const figTop = () => $('.a-fig').scrollIntoView({ block: 'start', behavior: RM.matches ? 'auto' : 'smooth' });
@@ -584,7 +585,7 @@ $('#rx-hl').addEventListener('click', (e) => {
 $('#rx-lt').addEventListener('click', (e) => {
   const b = (e.target as Element).closest<HTMLButtonElement>('button');
   if (!b) return;
-  const narrow = matchMedia('(max-width:999.98px)').matches;
+  const narrow = widthQuery('--not-pc').matches;
   if (b.classList.contains('rx-lh')) {
     setPreset(Number(b.dataset.p));
     mode = 'cmp';
