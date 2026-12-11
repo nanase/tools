@@ -5,6 +5,7 @@
 import { autoPause } from '@lib/music/auto-pause';
 import { outVol, type PlayKey } from '@lib/music/play-params';
 import { Choice } from '@lib/ui/choice';
+import { asleep } from '@lib/ui/device';
 import { $, setText as txt } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { previewNotes } from './band';
@@ -51,9 +52,17 @@ export function syncPlay(): void {
 }
 export async function play(): Promise<void> {
   if (isPlaying()) return pause();
+  /* 音の準備を待つ間の押し直しは、演奏中の押し直しと同じように止める */
+  const cur = S.M ? mplay : player;
+  if (cur.starting) return cur.halt();
   if (previewBus) audio.drop(previewBus);
   const k = S.sel ?? S.cue;
   const ok = await (S.M ? mplay.start(k > 0 ? (S.entries[k]?.start ?? 0) : 0) : player.start(k));
+  if (ok === null) {
+    /* 画面が隠れて取りやめたときは、準備で動き出した AudioContext を止め直す（lib/music/auto-pause.ts） */
+    if (asleep()) audio.suspend();
+    return;
+  }
   /* 和音がなくて弾かないときは、鳴らせなかったことにしない */
   if (S.M || S.song.chords.length) sndMsg(noticeOf(ok));
   if (!ok) return;
