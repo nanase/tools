@@ -9,6 +9,7 @@ import type { MufflerId } from '@lib/acoustics/engine/spec';
 import { audioCtor } from '@lib/audio/context';
 import { activates } from '@lib/audio/gesture';
 import { SfxBank } from '@lib/audio/sfx-bank';
+import { dbToAmp } from '@lib/num/db';
 import { initToolPage } from '@lib/page/tool-page';
 import { widthQuery } from '@lib/ui/breakpoints';
 import { Choice } from '@lib/ui/choice';
@@ -657,7 +658,7 @@ function hit(kind: SfxKind): void {
     g = ac.createGain();
   src.buffer = buf;
   /* 録音のピークは −4 dBFS ほど。音量の 0 dB でその大きさにする */
-  g.gain.value = 10 ** (volDb / 20) * 0.6;
+  g.gain.value = dbToAmp(volDb) * 0.6;
   src.connect(g).connect(ac.destination);
   src.start();
 }
