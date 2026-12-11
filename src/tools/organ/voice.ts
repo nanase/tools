@@ -127,7 +127,7 @@ export function applyRow(d: PipeDef, row: TunedRow): Voiced {
     spec,
     f: d.f,
     fMeas: row.fr * d.f,
-    amp: row.db.map((x) => dbToAmp(x)),
+    amp: row.db.map(dbToAmp),
     ph: row.ph.map((x) => (x / 64) * 2 * Math.PI),
     rise: row.rise,
     rms: row.rms,

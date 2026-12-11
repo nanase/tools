@@ -10,11 +10,6 @@
  * dB からの変換は dbToAmp・dbToPower
  */
 
-/** dB を振幅の倍率にする */
-export const dbToAmp = (db: number): number => 10 ** (db / 20);
-/** dB をパワーの倍率にする */
-export const dbToPower = (db: number): number => 10 ** (db / 10);
-
 /** 振幅を dB にする（0 は −∞） */
 export const ampDb = (a: number): number => 20 * Math.log10(a);
 /** パワーを dB にする（0 は −∞） */
@@ -35,3 +30,8 @@ export const toDb = (p: number): number => 10 * Math.log10(p + 1e-20);
 
 /** 信号と誤差のパワーから SN 比 [dB] を求める。誤差が 0（以下）なら +∞ */
 export const snrDb = (ps: number, pe: number): number => (pe > 0 ? 10 * Math.log10(ps / pe) : Number.POSITIVE_INFINITY);
+
+/** dB を振幅の倍率にする */
+export const dbToAmp = (db: number): number => 10 ** (db / 20);
+/** dB をパワーの倍率にする */
+export const dbToPower = (db: number): number => 10 ** (db / 10);

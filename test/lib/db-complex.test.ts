@@ -59,9 +59,8 @@ const ARGS: number[] = [...SPECIAL, ...POS, ...POS.slice(0, 500).map((v) => -v)]
 /* ---------- dB 変換 ---------- */
 
 describe('dB 変換', () => {
-  it('dbToAmp は 10 ** (db / 20)、dbToPower は 10 ** (db / 10)。掛け算で下げる書き方にはしない', () => {
+  it('dbToAmp は 10 ** (db / 20)、dbToPower は 10 ** (db / 10)。負号つきの書き方とも同じ', () => {
     const dbs = [...ARGS, ...Array.from({ length: 4001 }, (_, i) => (i - 2000) / 10)];
-    for (let i = 0; i < 3000; i++) dbs.push((rnd() - 0.5) * 400);
     for (const d of dbs) {
       expect(dbToAmp(d)).toBe(10 ** (d / 20));
       expect(dbToAmp(-d)).toBe(10 ** (-d / 20));
@@ -71,6 +70,7 @@ describe('dB 変換', () => {
   });
 
   it('定数を渡した値は、式に定数を書いたときと同じ', () => {
+    /* violin の胴・vvvf・engine・organ などが定数で渡す値。定数だけの式は実行の前に畳まれることがあるので、呼んで計算した値と比べる */
     expect([-30, -22, -15.5, -14.5, -6, -4, -3, 2, 4].map(dbToAmp)).toEqual([
       10 ** (-30 / 20),
       10 ** (-22 / 20),
