@@ -2,6 +2,7 @@
  * 図（DOM に依存しない）: 純正の目盛り（周波数を等間隔に並べ、和音を純正な比にしたときに部分音が来る位置を目盛りにして、
  * 各音の部分音を目盛りからのずれを拡大して描く）と、音の組ごとの拡大図・全体の音の揺れ・鍵盤の配置。SVG の文字列と座標を返す
  */
+import { minus } from '@lib/num/format';
 import { type Beat, type Coin, envelope, firstOrder, type Note, noteName, pure } from './tem';
 
 /** 図の大きさ */
@@ -18,6 +19,14 @@ export const KX = 10;
 export function sg(v: number, d = 1): string {
   const a = Math.abs(v).toFixed(d);
   return (Number(a) === 0 ? '±' : v < 0 ? '−' : '+') + a;
+}
+/** 非調和性係数の表記（3.35 × 10⁻⁴。0 は —） */
+export function sci(v: number): string {
+  if (!v) return '—';
+  let e = Math.floor(Math.log10(v));
+  /* 丸めで仮数が 10 に上がったら、指数へ繰り上げる */
+  if (Number((v / 10 ** e).toFixed(2)) >= 10) e++;
+  return `${(v / 10 ** e).toFixed(2)} × 10<sup>${minus(String(e))}</sup>`;
 }
 const f1 = (v: number) => v.toFixed(1);
 /** 中心 (x, y)・半径 r の円の path */

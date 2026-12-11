@@ -13,7 +13,7 @@ import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
 import { storeToggle } from '@lib/ui/store';
 import { onThemeChange } from '@lib/ui/theme';
-import { drawBox, drawLedger, drawTape, drawTemp, fitBox, J_PER_BIT, kelvin, readCols } from './fig';
+import { drawBox, drawLedger, drawTape, drawTemp, fitBox, J_PER_BIT, kelvin, readCols, sci } from './fig';
 import { Gas, type Mode, MS } from './gas';
 import { MODE_HINT, PARAMS, type PKey } from './params';
 
@@ -110,16 +110,6 @@ const deg = (T: number) => {
   const c = kelvin(T) - 273;
   return c < 0 ? `−${-c}` : `${c}`;
 };
-/** 3.5 × 10⁻¹⁸ のような表記 */
-function sci(v: number): string {
-  if (!v) return '0';
-  const e = Math.floor(Math.log10(v)),
-    m = v / 10 ** e,
-    sup = String(e)
-      .replace('-', '⁻')
-      .replace(/\d/g, (d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[+d]);
-  return `${m.toFixed(1)} × 10${sup}`;
-}
 function meters(): void {
   const { N, T } = gas.stats(),
     t = (k: 0 | 1) => (N[k] ? `${kelvin(T[k])} <small>K</small><small class="c">${deg(T[k])} ℃</small>` : '—');
