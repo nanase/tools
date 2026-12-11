@@ -11,7 +11,7 @@ import { load, say } from './library';
 import { type MidiSong, midiSong, progsOf } from './midi-play';
 import { SAMPLE0, sampleSong } from './samples';
 import { BPM_MAX, BPM_MIN, type Song } from './song';
-import { mplay, reanalyze, recompute, S } from './state';
+import { guessChords, mplay, reanalyze, S } from './state';
 import { draw, plistEl, renderParts, reveal, srcEl } from './view';
 
 const midiIn = $<HTMLInputElement>('#cp-midi');
@@ -60,8 +60,10 @@ midiIn.addEventListener('change', async () => {
   } catch {
     return say(`${f.name} は読み込めません`);
   }
-  const use = new Set(m.parts.filter((p) => !p.drum).map((p) => p.id));
-  if (!use.size) return say('打楽器のほかに音がないので、コードを推せません');
+  /* 打楽器だけのファイルは、解析に使うパートがないので推せない */
+  const use = new Set(m.parts.filter((p) => !p.drum).map((p) => p.id)),
+    found = guessChords(m, use);
+  if (!found) return say('打楽器のほかに音がないので、コードを推せません');
   const st = m.smf.starts,
     first = (st[1] ?? m.smf.end) - (st[0] ?? 0),
     base = sampleSong(SAMPLE0),
@@ -73,18 +75,9 @@ midiIn.addEventListener('change', async () => {
       style: S.song.style,
       keys: S.song.keys,
       gtr: S.song.gtr,
-      chords: [],
-    },
-    prev = S.song;
-  S.song = song;
-  const midi = { m, use, mute: new Set<string>(), band: false, prog: progsOf(m.smf) };
-  S.M = midi;
-  const ok = reanalyze();
-  S.song = prev;
-  S.M = null;
-  recompute();
-  if (!ok) return say('打楽器のほかに音がないので、コードを推せません');
-  if (load(song, midi)) {
+      ...found,
+    };
+  if (load(song, { m, use, mute: new Set<string>(), band: false, prog: progsOf(m.smf) })) {
     say('');
     reveal(0);
   }

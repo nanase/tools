@@ -164,16 +164,18 @@ export function soundingGroups(): FNote[][] {
   const { m, use, band, mute } = S.M;
   return m.parts.filter((p) => !p.drum && !mute.has(p.id) && !(band && use.has(p.id))).map((p) => p.notes);
 }
+/** パート use の音から推した調とコード進行（推せなければ null）。ページの状態は変えない */
+export function guessChords(m: MidiSong, use: ReadonlySet<string>): ReturnType<typeof chordsOf> | null {
+  const notes = m.parts.filter((p) => use.has(p.id)).flatMap((p) => p.notes),
+    segs = analyze(notes, m.smf.starts, m.smf.end);
+  return segs.length ? chordsOf(segs) : null;
+}
 /** 解析に使うパートでコード進行を推し直す */
 export function reanalyze(): boolean {
-  if (!S.M) return false;
-  const { m, use } = S.M,
-    notes = m.parts.filter((p) => use.has(p.id)).flatMap((p) => p.notes),
-    segs = analyze(notes, m.smf.starts, m.smf.end);
-  if (!segs.length) return false;
-  const { key, chords } = chordsOf(segs);
-  S.song.key = key;
-  S.song.chords = chords;
+  const found = S.M && guessChords(S.M.m, S.M.use);
+  if (!found) return false;
+  S.song.key = found.key;
+  S.song.chords = found.chords;
   recompute();
   return true;
 }
