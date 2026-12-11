@@ -1,4 +1,4 @@
-/** 曲の音符のデータを読み込む（主スレッドで使い、計算用の Worker へは読み込んだデータを渡す） */
+/** 曲の音符のデータを読み込む（主スレッドと読み直し用の score-worker.ts で使い、計算用の Worker へは読み込んだデータを渡す） */
 import type { PieceData } from '../score';
 import type { ScoreNote } from './types';
 
