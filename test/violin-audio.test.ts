@@ -166,6 +166,38 @@ describe('ヴァイオリンの計算の Worker が壊れたとき', () => {
   });
 });
 
+describe('ヴァイオリンの曲を始められなかったとき・初期化に失敗したとき', () => {
+  const open = async () => {
+    const a = new ViolinAudio(),
+      onPieceFail = vi.fn(),
+      onError = vi.fn(),
+      onBroken = vi.fn(),
+      onFrames = vi.fn();
+    Object.assign(a, { onPieceFail, onError, onBroken, onFrames });
+    await a.ready();
+    const worker = fakes.workers[0],
+      tell = (data: object) => worker.onmessage?.({ data });
+    return { a, tell, onPieceFail, onError, onBroken, onFrames };
+  };
+
+  it('演奏中の曲を始められなかった知らせは、曲の失敗として渡す', async () => {
+    const { a, tell, onPieceFail, onError } = await open();
+    a.playPiece({} as Piece, {} as PieceData, 'plain', 1, null);
+    tell({ type: 'error', msg: 'x', id: 1 });
+    expect(onPieceFail).toHaveBeenCalledTimes(1);
+    expect(onError).not.toHaveBeenCalled();
+  });
+
+  it('初期化に失敗したら、それより後は鳴らせないと返し、あとの知らせは使わない', async () => {
+    const { a, tell, onBroken, onFrames } = await open();
+    tell({ type: 'error', msg: 'x', fatal: true });
+    tell({ type: 'frames', frames: [] });
+    expect(onBroken).toHaveBeenCalledTimes(1);
+    expect(onFrames).not.toHaveBeenCalled();
+    expect(await a.ready()).toBe(false);
+  });
+});
+
 describe('ヴァイオリンの計算の Worker', () => {
   it('初期化に失敗したあとで曲を頼まれたら、同じ理由の error を返す', async () => {
     const scope: { onmessage?: (e: { data: SynthIn }) => void } = {},
@@ -176,12 +208,12 @@ describe('ヴァイオリンの計算の Worker', () => {
     await import('../src/tools/violin/synth');
     /* 胴が壊れていて、初期化が例外になる */
     scope.onmessage?.({ data: { type: 'init', fs: 48000 } as SynthIn });
-    expect(post).toHaveBeenLastCalledWith(expect.objectContaining({ type: 'error' }));
+    expect(post).toHaveBeenLastCalledWith(expect.objectContaining({ type: 'error', fatal: true }));
     const failed = post.mock.lastCall?.[0];
     post.mockClear();
     scope.onmessage?.({ data: { type: 'piece', id: 7 } as SynthIn });
     expect(post).toHaveBeenCalledTimes(1);
-    expect(post).toHaveBeenLastCalledWith({ ...failed, id: 7 });
+    expect(post).toHaveBeenLastCalledWith({ type: 'error', msg: failed.msg, id: 7 });
   });
 
   it('曲を始めた知らせと終わった知らせに、頼まれた曲の番号を付ける', async () => {
@@ -213,6 +245,55 @@ describe('ヴァイオリンの計算の Worker', () => {
     for (let i = 0; i < 100 && !told('done').length; i++)
       port.onmessage?.({ data: { type: 'used', epoch: sent.epoch, got: sent.got, queued: 0, under: 0 } });
     expect(told('done')).toEqual([{ type: 'done', id: 3 }]);
+  });
+
+  /* 初期化した Worker。fail を true にする間は、音を送るところで例外になる */
+  const openSynth = async () => {
+    const scope: { onmessage?: (e: { data: SynthIn }) => void } = {},
+      post = vi.fn(),
+      state = { fail: false, audio: 0, epoch: 0, got: 0 },
+      port: { onmessage?: (e: { data: UsedMsg }) => void; postMessage: (m: VnMsg) => void } = {
+        postMessage: (m) => {
+          if (m.type !== 'audio') return;
+          if (state.fail) throw new Error('x');
+          state.audio++;
+          state.got += m.L.length;
+        },
+      };
+    vi.stubGlobal('self', scope);
+    vi.stubGlobal('postMessage', post);
+    vi.resetModules();
+    await import('../src/tools/violin/synth');
+    scope.onmessage?.({ data: { type: 'port', port: port as unknown as MessagePort } });
+    scope.onmessage?.({ data: { type: 'init', fs: 48000, body: BODY_DEFAULT, vib: { on: false, cent: 0, hz: 6 } } });
+    /* AudioWorklet が送った分を鳴らし終えたと知らせてくる */
+    const used = () => port.onmessage?.({ data: { type: 'used', epoch: 0, got: state.got, queued: 0, under: 0 } });
+    const errors = () => post.mock.calls.map(([m]) => m).filter((m) => m.type === 'error');
+    return { state, used, errors };
+  };
+
+  it('音を作る途中の例外は知らせて、次からは音を作る', async () => {
+    const { state, used, errors } = await openSynth();
+    state.fail = true;
+    expect(used).not.toThrow();
+    expect(errors()).toEqual([{ type: 'error', msg: 'Error: x', fatal: false }]);
+    state.fail = false;
+    const n = state.audio;
+    used();
+    expect(state.audio).toBeGreaterThan(n);
+  });
+
+  it('音を作るのが続けて失敗したら、もう作れないと知らせる', async () => {
+    const { state, used, errors } = await openSynth();
+    const fail = (fail: boolean) => {
+      state.fail = fail;
+      used();
+    };
+    for (const x of [true, true, false, true, true, true]) fail(x);
+    expect(errors().map((m) => m.fatal)).toEqual([false, false, false, false, true]);
+    /* そのあとは作るのを試さない */
+    fail(true);
+    expect(errors()).toHaveLength(5);
   });
 
   it('初期化の前のほかの知らせには、何も返さない', async () => {
