@@ -101,6 +101,7 @@ function post(): void {
     if (s) worker.postMessage({ kind: 'src', src: ++srcN, x: s.x, fs: s.fs, quiet: s.quiet } satisfies Job);
   }
   if (!s) {
+    $('#ab-busy').classList.add('off');
     show();
     return;
   }
@@ -170,6 +171,10 @@ function show(): void {
       html('#pr-tab', '');
       html('#pr-tab-cp', '');
       for (let i = 0; i < 4; i++) txt(`#ab-km${i}`, '');
+      txt('#m-snr', '—');
+      txt('#m-kept', '—');
+      setMiniX(dn ? '改善' : 'kbps', '—');
+      axes(0);
       drawWave();
     }
     return;
@@ -301,7 +306,7 @@ function syncKeys(): void {
   });
 }
 
-/* スカログラムの目盛り（上が高い周波数） */
+/* スカログラムの目盛り（上が高い周波数）。dur が 0 なら音が無いので、時間の目盛りを描かない */
 const yOf = (f: number) => H - ((Math.log2(f / SC_F[0]) * 8 + 0.5) / R) * H;
 function axes(dur: number): void {
   const st = dur > 6 ? 2 : dur > 3 ? 1 : 0.5;
@@ -311,7 +316,7 @@ function axes(dur: number): void {
     for (const f of [100, 300, 1000, 3000, 10000])
       g.append(el('text', { x: -6, y: yOf(f) + 4, 'text-anchor': 'end' }, kLab(f)));
     g.append(el('text', { x: -6, y: -4, 'text-anchor': 'end' }, 'Hz'));
-    for (let t = 0; t <= dur + 1e-9; t += st) {
+    for (let t = 0; dur && t <= dur + 1e-9; t += st) {
       const last = t + st > dur + 1e-9;
       g.append(
         el(
@@ -531,11 +536,11 @@ function loop(): void {
   const d = deck.dur,
     t = deck.pos(),
     f = d ? t / d : 0,
-    ph = `M${(f * W).toFixed(1)} 0V${H}`;
+    ph = d ? `M${(f * W).toFixed(1)} 0V${H}` : '';
   $('#ab-ph').style.left = `${(100 * f).toFixed(3)}%`;
   for (const k of ['b', 'a']) {
     const p = $(`#sc-ph${k}`);
-    if (p.getAttribute('d') !== ph) p.setAttribute('d', d ? ph : '');
+    if (p.getAttribute('d') !== ph) p.setAttribute('d', ph);
   }
   txt('#ab-tm', `${t.toFixed(2)} / ${d.toFixed(2)} s`);
   wv.setAttribute('aria-valuemax', d.toFixed(2));

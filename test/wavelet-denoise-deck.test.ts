@@ -42,4 +42,20 @@ describe('雑音除去と圧縮の再生', () => {
     expect(d.playing).toBe(false);
     expect(sources).toHaveLength(0);
   });
+  it('音が無い間も、選んでいる音を変えない', async () => {
+    const { d } = await deck();
+    const x = new Float32Array(48000);
+    d.select(2);
+    d.set([], 48000);
+    expect(d.sel).toBe(2);
+    d.set([x, x, x], 48000);
+    expect(d.sel).toBe(2);
+  });
+  it('選んでいる番号の音が無くなったら、先頭の音にする', async () => {
+    const { d } = await deck();
+    const x = new Float32Array(48000);
+    d.select(3);
+    d.set([x, x, x], 48000);
+    expect(d.sel).toBe(0);
+  });
 });
