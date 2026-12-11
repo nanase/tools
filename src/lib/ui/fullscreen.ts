@@ -5,6 +5,7 @@
  * - move: 開いている間だけ移す要素と行き先。閉じると元の場所へ戻す（カメラレンズ・ハロの右の列）
  * - pop: 図の隅に浮かべる操作の枠へ移す要素。見出しで畳め、畳んだかどうかはページごとに保存する。
  *   配列で渡した入力の行（.prow）は、枠の中の 1 つの表（.ptab）にまとめる
+ * - note: pop と一緒に浮かべる枠へ移す知らせ（音の失敗など）。枠の本体の下に置くので、畳んでも見える
  * root が hidden の要素なら、開いている間だけ出す（全画面専用の枠）
  */
 
@@ -16,6 +17,8 @@ export interface FsOptions {
   btn: HTMLButtonElement;
   move?: () => [el: HTMLElement, to: HTMLElement][];
   pop?: () => (HTMLElement | HTMLElement[])[];
+  /** 浮かべる枠へ移す知らせ。pop を渡したときだけ使う */
+  note?: () => HTMLElement;
   /** 浮かべる枠の見出し */
   popTitle?: string;
   /** 開いたときにフォーカスする要素（既定はボタン） */
@@ -97,6 +100,7 @@ export function initFullscreen(o: FsOptions): Fs {
         pop.body.append(tab);
         for (const row of el) move(row, tab);
       }
+      if (o.note) move(o.note(), pop.box);
     }
     if (dialog) root.hidden = false;
     root.classList.add('fs-on');

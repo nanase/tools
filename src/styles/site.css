@@ -416,7 +416,6 @@ a.unit:hover h3{text-decoration:underline;text-decoration-color:var(--ink-3);tex
 .sc-pop{position:absolute;z-index:20;top:calc(100% + 6px);right:calc(-1 * (var(--uw) + 40px));display:grid;gap:8px;width:262px;max-width:calc(100vw - 32px);padding:10px 12px 12px;border:1px solid var(--line-2);border-radius:6px;background:var(--surface);box-shadow:0 10px 28px rgb(0 0 0 / .3)}
 .prow:not(.ed) .sc-pop{display:none}
 .sc-rg{font:500 11.5px/1.4 var(--mono);color:var(--ink-3)}
-.sc-m:empty{display:none}
 .sc-pop .chips{margin:0}
 .sc-df{justify-self:start;display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 8px;border:1px dashed var(--line-2);border-radius:4px;background:none;color:var(--ink-2);font:500 12px/1 var(--mono);cursor:pointer}
 .sc-df:hover{color:var(--ink);border-color:var(--ink-3)}
@@ -428,17 +427,18 @@ a.unit:hover h3{text-decoration:underline;text-decoration-color:var(--ink-3);tex
 .prow.off .sc-a,.prow.off .sc-f,.prow.off .sc-c,.prow.off .sc-p{display:none}
 .prow.off .sc-v{font:12px/14px var(--sans);color:var(--ink-3);text-align:center}
 /* 選択肢の行（区切りボタン）も、無効の間は区切りボタンの代わりに同じ高さの破線の枠で理由を 1 行に出す */
-.c-off{display:none;margin:0}
+.c-off{margin:0}
 .prow.off .c-off:not(:empty){display:block;height:30px;padding:0 8px;border:1px dashed var(--line-2);border-radius:4px;font:12px/28px var(--sans);color:var(--ink-3);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .prow.off .c-val:has(.c-off:not(:empty)) .seg{display:none}
 .msg{min-height:18px;margin:0;font:500 12px/18px var(--mono);color:var(--ink-3);overflow-wrap:anywhere}
 .msg.pv{color:var(--ink)}
 .msg.er{color:var(--warn)}
-/* 音の知らせ（.msg.er.snd-msg）。上に 6px の間隔を取る。間隔が違うページは各ツールの style.css で替える。
-   空の間は場所を取らせない。display:none にすると読み上げの対象から外れ、最初の知らせが読まれないおそれがあるので、1px に切り抜いて流れから外す。
-   .msg を重ねるのは、各ツールの余白の指定より優先させるため。ふだんの操作で知らせが出入りする pole-zero は、場所を取ったままにするのでこのクラスを使わない */
+/* 音の知らせ（.msg.er.snd-msg）。上に 6px の間隔を取る。間隔が違うページは各ツールの style.css で替える */
 .snd-msg{margin:6px 8px 0}
-.msg.snd-msg:empty{position:absolute;width:1px;height:1px;min-height:0;margin:0;padding:0;overflow:hidden;clip:rect(0 0 0 0)}
+/* 空の知らせ（aria-live の要素）は場所を取らせない。display:none にすると読み上げの対象から外れ、最初の知らせが読まれないおそれがあるので、1px に切り抜いて流れから外す。
+   音（.snd-msg）・入力（.in-msg）・MIDI（.midi-msg）・数値欄の吹き出し（.sc-m）・使わない行の理由（.c-off）の知らせは、このままで当たる。ほかの知らせには .sr-empty を付ける。
+   .msg を重ねるのは、各ツールの余白の指定より優先させるため。ふだんの操作で知らせが出入りする pole-zero は、場所を取ったままにするのでどのクラスも使わない */
+.msg:is(.snd-msg,.in-msg,.midi-msg,.sc-m,.sr-empty):empty,.mf-note.sr-empty:empty,.c-off:empty{position:absolute;width:1px;height:1px;min-height:0;margin:0;padding:0;overflow:hidden;clip:rect(0 0 0 0)}
 .chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
 .chip{min-height:28px;min-width:38px;padding:0 7px;border:1px solid var(--line);border-radius:4px;background:none;color:var(--ink-2);font:500 12.5px/1 var(--mono);cursor:pointer}
 .chip:hover{border-color:var(--line-2);color:var(--ink)}
@@ -522,7 +522,6 @@ a.unit:hover h3{text-decoration:underline;text-decoration-color:var(--ink-3);tex
 .mi-leds i{width:100%;max-width:20px;height:7px;border-radius:2px;background:var(--led-off)}
 .mi-leds span.on i{background:var(--accent);box-shadow:0 0 4px var(--accent)}
 .midi-msg{margin:8px 8px 0}
-.midi-msg:empty{display:none}
 
 /* MIDI ファイルのパートの一覧（MidiFileParts.astro）: 選ぶ欄・チャンネル・名前・音域の図（オルガンは鍵盤）を 1 行に並べる */
 .mf{padding:8px 8px 6px;border-bottom:1px solid var(--line)}
@@ -544,7 +543,7 @@ a.unit:hover h3{text-decoration:underline;text-decoration-color:var(--ink-3);tex
 .mf-row:not(.on) .mf-line:not(.out){fill:var(--ink-3)}
 .mf-row .seg button{height:22px;padding:0 6px;font-size:11px}
 .mf-note{margin:4px 4px 0;font-size:12px;color:var(--ink-3)}
-.mf-note:empty{display:none}
+.mf-note:empty:not(.sr-empty){display:none}
 
 /* 数値欄の外に置くスライダ（ファイルの再生位置など） */
 .sl{position:relative}
@@ -693,6 +692,8 @@ a.unit:hover h3{text-decoration:underline;text-decoration-color:var(--ink-3);tex
 /* 開閉できる枠（Panel.astro）の見出しのボタン。閉じると見出しと右端の補足・ボタンだけを残す */
 .fold{padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left}
 .pnl.shut>:not(.ph){display:none!important}
+/* 音と入力の知らせは、畳んだ枠でも出す。見出しのボタンや枠の外の操作で失敗しても伝わる。空の間は 1px に切り抜いたまま読み上げの対象に残る */
+.pnl.shut>.msg:is(.snd-msg,.in-msg){display:block!important}
 .thy-body{padding-top:0}
 .thy-body.anim{overflow:hidden}
 @media (prefers-reduced-motion:no-preference){

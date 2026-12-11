@@ -19,6 +19,8 @@
 .fs-pop.shut .fs-pop-h svg{transform:rotate(-90deg)}
 .fs-pop-b{display:flex;flex-direction:column;gap:10px;min-height:0;padding:2px 12px 12px;overflow:auto;overscroll-behavior:contain}
 .fs-pop-b>*{flex-shrink:0}
+/* 浮かべる枠の知らせ（本体の下。畳んでも見える） */
+.fs-pop>.msg{flex:none;margin:0 12px 10px}
 .fs-pop.shut .fs-pop-b{display:none}
 .fs-pop.shut{width:auto!important}
 @media (--max-559),(max-aspect-ratio:4/5){

@@ -45,4 +45,3 @@
 .locnow{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-top:6px}
 .locnow b{font-size:18px}
 .locnow span{font:500 13px var(--mono);color:var(--ink-2)}
-.a-loc .msg:empty{display:none}

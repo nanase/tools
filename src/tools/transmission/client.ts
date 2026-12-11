@@ -238,6 +238,7 @@ $('#tm-fl-x').addEventListener('click', () => setFloat(false));
     root: $('.tm-tri'),
     btn: $<HTMLButtonElement>('#tm-fs'),
     pop: () => [fl],
+    note: () => $('#tm-sndmsg'),
     popTitle: '操作盤',
     change: (on) => {
       if (on) flWas = !fl.hidden;

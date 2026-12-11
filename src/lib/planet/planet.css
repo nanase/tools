@@ -121,7 +121,6 @@
 .pn-evbtn:hover{border-color:var(--ink-3)}
 .pn-evbtn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .pn-evbtn[aria-expanded="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
-.pn-locpop .msg:empty{display:none}
 .pn-mapbox{margin-top:8px;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:#0d1b2a}
 .pn-mapbox canvas{display:block;width:100%;height:auto;cursor:crosshair}
 .pn-locnow{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-top:8px}

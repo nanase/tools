@@ -147,7 +147,7 @@ import Theory from '../tools/focusing-mask/Theory.astro';
       <Panel hid="hd-src" title="光源" class="a-src">
         <div class="ptab">
           <ChoiceRow k="src" name="光源の種類" choices={SRCS} value="star" layout="chips" />
-          <div class="src-f" id="src-f" hidden><label class="tg" for="src-in">画像を選択…</label><input type="file" id="src-in" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,image/avif"><span class="mf-n" id="src-n"></span><p class="msg" id="src-m" aria-live="polite"></p></div>
+          <div class="src-f" id="src-f" hidden><label class="tg" for="src-in">画像を選択…</label><input type="file" id="src-in" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,image/avif"><span class="mf-n" id="src-n"></span><p class="msg sr-empty" id="src-m" aria-live="polite"></p></div>
           <ParamRow d={MAG} />
           <ParamRow d={SB} />
           <ParamRow d={SW} />
