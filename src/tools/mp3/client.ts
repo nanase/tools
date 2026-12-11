@@ -62,7 +62,7 @@ const S = {
 /* ---------- 計算: 1 度に 1 つ。今の設定を先に、しくみが見えていれば比較の相手も計算して覚えておく ---------- */
 const cache = new Map<string, Result>();
 const CACHE_MAX = 8;
-/* srcKey は今の入力の番号で、音の無い入力では空。入力を替えるたびに進め、同じ音源へ戻しても前の返事を使わない */
+/** srcKey は今の入力の番号で、音の無い入力では空。入力を替えるたびに進め、同じ音源へ戻しても前の返事を使わない */
 let srcKey = '',
   srcN = 0,
   orig: Float32Array[] | null = null,
@@ -81,16 +81,20 @@ function setSource(): void {
   orig = null;
   so = null;
   res = null;
-  if (S.kind === 'file' && !S.file) {
-    srcKey = '';
-    starter.cancel();
-    deck.set([], FS);
-    show();
-    return;
+  if (S.kind === 'file') {
+    if (!S.file) {
+      srcKey = '';
+      starter.cancel();
+      deck.set([], FS);
+      show();
+      return;
+    }
+    srcKey = String(++srcN);
+    post({ kind: 'src', srcKey, ch: S.file });
+  } else {
+    srcKey = String(++srcN);
+    post({ kind: 'gen', srcKey, name: S.src });
   }
-  srcKey = String(++srcN);
-  if (S.kind === 'file' && S.file) post({ kind: 'src', key: srcKey, ch: S.file });
-  else post({ kind: 'gen', key: srcKey, name: S.src });
   showBusy(0);
 }
 
@@ -122,11 +126,17 @@ async function decodeMp3(bytes: Uint8Array): Promise<Float32Array[]> {
 }
 
 const pendings = new Map<number, { bytes: Uint8Array; stats: Stats }>();
+/** 入力を替える前に頼んだ圧縮の返事を捨てて、今の入力の分を頼む */
+function discard(id: number): void {
+  pendings.delete(id);
+  job = null;
+  pump();
+}
 worker.onmessage = (e: MessageEvent<Out>) => {
   const m = e.data;
   if (m.kind === 'src') {
     /* 準備を待つ間に、入力を替えた */
-    if (m.key !== srcKey) return;
+    if (m.srcKey !== srcKey) return;
     orig = m.ch;
     so = m.so;
     show();
@@ -141,9 +151,7 @@ worker.onmessage = (e: MessageEvent<Out>) => {
   const cur = job;
   if (!cur || cur.id !== m.id) return;
   if (cur.srcKey !== srcKey) {
-    pendings.delete(m.id);
-    job = null;
-    pump();
+    discard(m.id);
     return;
   }
   if (m.kind === 'enc') {
@@ -151,9 +159,7 @@ worker.onmessage = (e: MessageEvent<Out>) => {
     decodeMp3(m.bytes)
       .then((dec) => {
         if (cur.srcKey !== srcKey) {
-          pendings.delete(m.id);
-          job = null;
-          pump();
+          discard(m.id);
           return;
         }
         post({ kind: 'an', id: m.id, lp: cur.lp, dec });

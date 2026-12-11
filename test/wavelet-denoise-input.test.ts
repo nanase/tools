@@ -146,7 +146,7 @@ async function open() {
     pickClip: () => page.clip({ isTrusted: true }),
     pick: (sel: string, v: string) => page.picks.get(sel)?.(v),
     /** スカログラムの 2 つの見出し */
-    heads: () => ['#sc-hb', '#sc-ha'].map((s) => page.text.get(s)),
+    headings: () => ['#sc-hb', '#sc-ha'].map((s) => page.text.get(s)),
     busy: () => busy,
     ticks: () => [...ticks],
     /** 長さ dur の音がある状態で 1 フレーム進め、再生位置の線を返す */
@@ -299,16 +299,16 @@ describe('雑音除去と圧縮の入力の切り替え', () => {
     p.wait();
     p.pick('#ab-mode', 'cp');
     p.wait();
-    expect(p.heads()).toEqual(['原音', '圧縮後（ウェーブレット）']);
+    expect(p.headings()).toEqual(['原音', '圧縮後（ウェーブレット）']);
     p.pick('#ab-b', 'dft');
     p.wait();
-    expect(p.heads()).toEqual(['原音', '圧縮後（DFT）']);
+    expect(p.headings()).toEqual(['原音', '圧縮後（DFT）']);
     p.pick('#ab-mode', 'dn');
     p.wait();
-    expect(p.heads()).toEqual(['雑音入り', '除いた後']);
+    expect(p.headings()).toEqual(['雑音入り', '除いた後']);
     p.pick('#p-noise', 'none');
     p.wait();
-    expect(p.heads()).toEqual(['処理の前', '除いた後']);
+    expect(p.headings()).toEqual(['処理の前', '除いた後']);
   });
   it('計算中に音の無い入力へ切り替えると、返事を待たずに前の音を止め、返事が届いても戻さない', async () => {
     const p = await open();
@@ -341,6 +341,7 @@ describe('雑音除去と圧縮の入力の切り替え', () => {
     p.wait();
     p.pickSrc('test');
     p.wait();
+    expect(p.busy()).toBe(true);
     p.reply();
     expect(page.tracks).toBe(0);
     expect(p.busy()).toBe(true);

@@ -125,9 +125,17 @@ function run(): void {
   clearTimeout(timer);
   timer = window.setTimeout(() => {
     timer = 0;
-    if (busy) again = true;
-    /* 音の無い入力は計算を待たずに、前の音を止めて図を空にする */
-    if (!busy || !source()) post();
+    if (!busy) {
+      post();
+      return;
+    }
+    again = true;
+    /*
+     * 音の無い入力は終わりを待たず、前の音を止めて図を空にする（前の返事は again で捨てる）。
+     * そこを通って音のある入力へ戻ったときも、待つ間は計算中を出す
+     */
+    if (source()) $('#ab-busy').classList.remove('off');
+    else post();
   }, 20);
 }
 /** 頼んだ計算の返事か失敗が届いた。今の条件のものなら true */
@@ -171,7 +179,7 @@ const m = (dt: string, dd: string, u = '', main = false) =>
   `<div class="m${main ? ' m-main' : ''}"><dt>${dt}</dt><dd>${dd}${u ? `<span class="u">${u}</span>` : ''}</dd></div>`;
 const kLab = (f: number) => (f >= 1000 ? `${Number((f / 1000).toFixed(1))}k` : String(Math.round(f)));
 
-/** 鳴らす音が無い（音源がまだない・計算が落ちた）: 再生を止めて、図と数値を空にする */
+/** 鳴らす音が無い（音源がまだない・計算が落ちた）: 再生を止めて図と数値を空にし、見出しは今の条件に合わせる */
 function clear(): void {
   heads();
   starter.cancel();

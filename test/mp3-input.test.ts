@@ -94,8 +94,8 @@ vi.mock('../src/tools/mp3/story', () => ({ STEPS: [], caption: () => '', drawSto
 /** 開いて、ワーカーの返事を順に渡せるようにする */
 async function open() {
   const worker = stubWorker();
-  /* 頼んだ仕事を順に控える（準備の返事には、頼んだ側の番号 key を付けて返す） */
-  const jobs: { kind: string; id?: number; key?: string }[] = [];
+  /* 頼んだ仕事を順に控える（準備の返事には、頼んだ側の番号 srcKey を付けて返す） */
+  const jobs: { kind: string; id?: number; srcKey?: string }[] = [];
   vi.stubGlobal(
     'Worker',
     class extends (globalThis.Worker as unknown as new () => { postMessage(j: object): void }) {
@@ -121,7 +121,7 @@ async function open() {
     worker.send({ kind: 'an', id, al: [x], diff: [x], ev: { over: 0, nmr: 0 }, sd: {} });
   return {
     /** n 番目（省くと最後）に頼んだ音源の準備ができた返事 */
-    source: (n = -1) => worker.send({ kind: 'src', key: sources().at(n)?.key, ch: [x], so: {} }),
+    source: (n = -1) => worker.send({ kind: 'src', srcKey: sources().at(n)?.srcKey, ch: [x], so: {} }),
     /** 圧縮と評価の返事 */
     async result() {
       const id = worker.id();
