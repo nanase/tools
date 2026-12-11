@@ -1,23 +1,12 @@
 /** 極と零点のページの入力の定義（数値の行・選択肢・プリセット） */
+import { botRow, fsRow, HZ, R10_FREQS, volRow } from '@lib/dsp/filter-params';
 import { linList, pow2List } from '@lib/num/eseries';
-import { minus, parts } from '@lib/num/format';
-import {
-  clampFix,
-  fixedMinus,
-  hzInput as hzIn,
-  hzText as hzT,
-  type ParamDef,
-  type ParamFormat,
-} from '@lib/ui/param-def';
+import { clampFix, hzText as hzT, type ParamDef, type ParamFormat, sigMinus } from '@lib/ui/param-def';
 import { type GainMode, polar, type Spot } from './pz';
 
 /* ---------- 表記 ---------- */
-const HZ: ParamFormat = { input: hzIn, step: (v) => parts(v, '', 4).join(''), text: hzT };
-const dbIn = (v: number): string => fixedMinus(v, 2);
-const dbT = (v: number): string => `${dbIn(v)} dB`;
-const DB: ParamFormat = { input: dbIn, step: (v) => (v > 0 ? '+' : '') + dbIn(v), text: dbT };
-const num = (v: number): string => minus(String(Number(v.toPrecision(6))));
-const NUM: ParamFormat = { input: num, step: (v) => minus(String(Number(v.toPrecision(4)))), text: num };
+const num = (v: number): string => sigMinus(v, 6);
+const NUM: ParamFormat = { input: num, step: (v) => sigMinus(v), text: num };
 const degT = (v: number): string => `${num(v)}°`;
 const DEG: ParamFormat = { input: num, step: num, text: degT };
 
@@ -99,78 +88,18 @@ export const SEL: (ParamDef & { k: SelKey })[] = [
 /* ---------- 設定（保存する） ---------- */
 export type Key = 'fs' | 'bot' | 'vol' | 'sf';
 
-const FS0 = 48e3;
-const FSLIST = [
-  10, 20, 50, 100, 200, 500, 1e3, 2e3, 5e3, 8e3, 11025, 16e3, 22050, 24e3, 32e3, 44100, 48e3, 88200, 96e3, 176400,
-  192e3,
-];
-/** ISO 266 の 1/3 オクターブ（R10）で 20 Hz … 2 kHz */
-const SAWLIST = [20, 25, 31.5, 40, 50, 63, 80, 100, 125, 160, 200, 250, 315, 400, 500, 630, 800, 1e3, 1250, 1600, 2e3];
+/** 鋸歯状波の周波数の並び: R10 の 20 Hz … 2 kHz */
+const SAWLIST = R10_FREQS.filter((f) => f >= 20 && f <= 2e3);
 
-export const PARAMS: (ParamDef & { k: Key })[] = [
-  {
-    k: 'fs',
-    nm: 'fs',
-    sym: '<i>f</i><sub>s</sub>',
-    name: 'サンプリング周波数',
-    sub: '周波数の目盛りと共振の周波数の基準',
-    unit: 'Hz',
-    min: 10,
-    max: 192e3,
-    v: FS0,
-    ph: '例 44.1k',
-    list: FSLIST,
-    log: true,
-    jump: 3,
-    sig: 5,
-    format: HZ,
-    fix: clampFix(10, 192e3, hzT),
-    stepLabel: ' ',
-    pre: [
-      [22050, '22.05k'],
-      [44100, '44.1k'],
-      [48e3, '48k'],
-      [96e3, '96k'],
-    ],
-  },
-  {
-    k: 'bot',
-    nm: 'Amin',
-    sym: '<i>A</i><sub>min</sub>',
-    name: '最小振幅',
-    sub: '周波数特性のグラフの縦軸の下端',
-    unit: 'dB',
-    min: -150,
-    max: 0,
-    v: -60,
-    ph: '例 −90',
-    list: linList(-150, 0, 10),
-    jump: 3,
-    sign: 'any',
-    format: DB,
-    fix: clampFix(-150, 0, dbT),
-    stepLabel: ' ',
-    pre: [],
-  },
-  {
-    k: 'vol',
-    nm: '音量',
-    sym: '',
-    name: '音量',
-    sub: '入力の音の大きさ（0 dB = フルスケール）',
-    unit: 'dB',
-    min: -80,
-    max: 30,
-    v: -27,
-    ph: '例 −30',
-    list: linList(-80, 30, 1),
-    jump: 10,
-    sign: 'any',
-    format: DB,
-    fix: clampFix(-80, 30, dbT),
-    stepLabel: ' ',
-    pre: [],
-  },
+const DEFS: (ParamDef & { k: Key })[] = [
+  fsRow('周波数の目盛りと共振の周波数の基準', 10, [
+    [22050, '22.05k'],
+    [44100, '44.1k'],
+    [48e3, '48k'],
+    [96e3, '96k'],
+  ]),
+  botRow('周波数特性のグラフの縦軸の下端', -150, 0, -60, '例 −90'),
+  volRow('入力の音の大きさ（0 dB = フルスケール）', -27),
   {
     k: 'sf',
     nm: 'f0',
@@ -188,7 +117,6 @@ export const PARAMS: (ParamDef & { k: Key })[] = [
     sig: 5,
     format: HZ,
     fix: clampFix(20, 2e3, hzT),
-    stepLabel: ' ',
     pre: [
       [55, '55'],
       [110, '110'],
@@ -197,6 +125,9 @@ export const PARAMS: (ParamDef & { k: Key })[] = [
     ],
   },
 ];
+
+/** ‹ › の読み上げは「fs を 1 つ上の …」（並びの行の既定に空白を足す） */
+export const PARAMS: (ParamDef & { k: Key })[] = DEFS.map((d) => ({ stepLabel: ' ', ...d }));
 
 /* ---------- 選択肢 ---------- */
 export const GAINS: readonly (readonly [GainMode, string, string])[] = [

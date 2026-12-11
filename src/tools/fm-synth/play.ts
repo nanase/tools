@@ -12,7 +12,7 @@ import { PlayClock } from '@lib/music/play-clock';
 import { type PlayKey, TEMPO } from '@lib/music/play-params';
 import { TempoMap } from '@lib/music/tempo';
 import { evenLine, type Line, Transport, tableLine } from '@lib/music/transport';
-import { perfNow } from '@lib/num/clock';
+import { nowS } from '@lib/num/clock';
 import { fmt, fmtR } from '@lib/num/format';
 import { $, $$, setText as txt } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
@@ -23,7 +23,6 @@ import { KEYS, noteName, OCT, TR } from './params';
 import { type Piece, type PieceData, pieceOf } from './score';
 
 export const NO_SOUND = '音を出せませんでした';
-const nowS = () => perfNow() / 1000;
 const later = (t: number, fn: () => void) => setTimeout(fn, Math.max(0, (t - nowS()) * 1000));
 
 /** 鍵盤の音の id（曲の音は 0 以上、MIDI の音は −1〜−128） */

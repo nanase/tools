@@ -7,14 +7,13 @@
 import { SCOPE_N, type SynthAudio } from '@lib/acoustics/fm/audio';
 import { DRUM_PART, envAt, isCarrier, snapshot, type Tone, velGain } from '@lib/acoustics/fm/engine';
 import { PADS, padOf } from '@lib/music/gm';
-import { perfNow } from '@lib/num/clock';
+import { nowS } from '@lib/num/clock';
 import { powerDb } from '@lib/num/db';
 import { $ } from '@lib/ui/dom';
 import { cssVars } from '@lib/ui/theme';
 import { algSvg, bindAlg, drawEnv, drawKeys, drawPads, fitCanvas, liveAlg, mainCarrier } from './draw';
 import type { Part, State } from './parts';
 
-const nowS = () => perfNow() / 1000;
 const css = (el: Element, k: string) => cssVars(el)(k);
 
 interface Colors {

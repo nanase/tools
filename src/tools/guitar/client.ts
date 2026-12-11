@@ -11,9 +11,9 @@ import { MATERIALS, type StringSpec, setOf, tuningOf } from '@lib/acoustics/guit
 import { bindRoom } from '@lib/audio/room-panel';
 import { noteHz } from '@lib/music/note';
 import { movePlayStore, outVol, type PlayKey, TEMPO } from '@lib/music/play-params';
-import { perfNow } from '@lib/num/clock';
+import { nowS } from '@lib/num/clock';
 import { initToolPage } from '@lib/page/tool-page';
-import { Choice } from '@lib/ui/choice';
+import { Choice, choice } from '@lib/ui/choice';
 import { $ } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { store, stored } from '@lib/ui/store';
@@ -82,7 +82,6 @@ const S = {
 };
 const specs = () => S.specs[S.set];
 
-const choice = <V extends string>(k: string, fn: (v: V) => void) => new Choice<V>($(`#p-${k}`), fn);
 /* 設定する弦と材質は弦の指定（弦ごとの値）に従うので、選択肢としては保存しない */
 $('#p-mat').setAttribute('data-nosave', '');
 $('#p-sel').setAttribute('data-nosave', '');
@@ -146,7 +145,6 @@ const V = {
   tempo: 100,
 };
 const audio = new GuitarAudio();
-const nowS = () => perfNow() / 1000;
 
 /* ---------- 模型 ---------- */
 const { M, modes, posOf, posAll, pluckSpec, msgOf, handFrets, panOf, slidePan, retune, rebuild } = createModel({

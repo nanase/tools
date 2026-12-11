@@ -4,6 +4,7 @@
  * 対象外は audio.ts と worklet.ts（試聴の音）・client.ts（DOM）・params.ts（入力の定義）・theory.ts（解説）
  */
 
+import { polyMul as conv } from '../../../src/lib/dsp/poly';
 import { geoMath, mdeg, mnum, sosMath, tfMath } from '../../../src/tools/pole-zero/math';
 import {
   type FrAxis,
@@ -23,7 +24,6 @@ import {
   ang,
   at,
   coefs,
-  conv,
   curves,
   deg,
   EPS,
