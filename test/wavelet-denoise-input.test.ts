@@ -13,6 +13,9 @@ const page = vi.hoisted(() => ({
   clip: (() => {}) as (e: unknown) => void,
   file: null as unknown,
   stop: vi.fn(),
+  preparing: false,
+  deck: null as unknown as { blocked: () => boolean },
+  toast: vi.fn(),
   played: 0,
   /** 再生している音の長さ [s] と、毎フレームの処理 */
   dur: 0,
@@ -21,6 +24,7 @@ const page = vi.hoisted(() => ({
   text: new Map<string, string>(),
 }));
 vi.mock('../src/lib/page/tool-page', () => ({ initToolPage: () => {} }));
+vi.mock('../src/lib/ui/toast', () => ({ toast: (m: string) => page.toast(m) }));
 vi.mock('../src/lib/plot/colormap', () => ({ sgLut: () => null }));
 vi.mock('../src/lib/audio/gesture', () => ({
   onPick: (_: unknown, f: (e: unknown) => void) => {
@@ -36,6 +40,9 @@ vi.mock('../src/lib/audio-input/audio-file', () => ({
 vi.mock('../src/lib/audio-input/recorder', () => ({
   Recorder: class {
     on = false;
+    get preparing() {
+      return page.preparing;
+    }
     stop = page.stop;
   },
   bindRecorder: () => {},
@@ -61,6 +68,9 @@ vi.mock('../src/tools/wavelet-denoise/deck', () => ({
   Deck: class {
     playing = false;
     sel = 0;
+    constructor() {
+      page.deck = this as never;
+    }
     get dur() {
       return page.dur;
     }
@@ -126,6 +136,7 @@ async function open() {
       };
       worker.send({ ...data, snrIn: 0, snrOut: 0, scBefore: sc, scAfter: sc });
     },
+    fail: () => worker.fail(),
     pickSrc: (v: string) => page.picks.get('#ab-src')?.(v),
     pickClip: () => page.clip({ isTrusted: true }),
     busy: () => busy,
@@ -148,6 +159,8 @@ beforeEach(() => {
   page.dur = 0;
   page.text.clear();
   page.stop.mockClear();
+  page.toast.mockClear();
+  page.preparing = false;
   vi.useFakeTimers();
   vi.stubGlobal('window', globalThis);
   vi.stubGlobal('document', { addEventListener: () => {} });
@@ -216,5 +229,57 @@ describe('雑音除去と圧縮の入力の切り替え', () => {
     const p = await open();
     expect(p.frame(1)).not.toBe('');
     expect(p.frame(0)).toBe('');
+  });
+  it('マイクの準備中にサンプル音源を選んでも鳴らさない', async () => {
+    const p = await open();
+    page.preparing = true;
+    p.pickClip();
+    p.wait();
+    p.reply();
+    expect(page.played).toBe(0);
+  });
+  it('条件を変えて頼みをためている間に届いた結果は使わず、鳴らさない', async () => {
+    const p = await open();
+    p.wait();
+    p.pickClip();
+    page.picks.get('#p-clip')?.('pluck');
+    p.reply();
+    expect(page.played).toBe(0);
+    expect(p.busy()).toBe(true);
+    p.wait();
+    p.reply();
+    expect(page.played).toBe(1);
+  });
+  it('計算が落ちたら、計算中の表示と前の結果を消して知らせ、予約を解き、次の依頼は頼める', async () => {
+    const p = await open();
+    p.pickClip();
+    p.wait();
+    page.text.clear();
+    p.fail();
+    expect(p.busy()).toBe(false);
+    expect(page.toast).toHaveBeenCalledTimes(1);
+    expect(page.text.get('#m-snr')).toBe('—');
+    p.pickSrc('test');
+    p.wait();
+    expect(p.busy()).toBe(true);
+    p.reply();
+    expect(p.busy()).toBe(false);
+    expect(page.played).toBe(0);
+  });
+  it('計算が落ちた後に選んでいる音源をもう一度押すと、計算し直してから鳴らす', async () => {
+    const p = await open();
+    p.wait();
+    p.fail();
+    p.pickClip();
+    p.wait();
+    expect(p.busy()).toBe(true);
+    p.reply();
+    expect(page.played).toBe(1);
+  });
+  it('マイクの準備中は、再生ボタンなどでも鳴らし始めさせない', async () => {
+    await open();
+    expect(page.deck.blocked()).toBeFalsy();
+    page.preparing = true;
+    expect(page.deck.blocked()).toBe(true);
   });
 });

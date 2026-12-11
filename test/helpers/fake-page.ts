@@ -25,14 +25,18 @@ export function fakeChoice(picks: Map<string, (v: string) => void>) {
   };
 }
 
-/** Worker の代わりを置く。返すのは、最後に送った依頼の番号と、返事を渡す手段 */
+/** Worker の代わりを置く。返すのは、最後に送った依頼の番号と、返事と失敗を渡す手段 */
 export function stubWorker() {
-  let worker: { onmessage: (e: { data: unknown }) => void } | null = null;
+  let worker: {
+    onmessage: (e: { data: unknown }) => void;
+    onerror: (e: { preventDefault: () => void }) => void;
+  } | null = null;
   let id = 0;
   vi.stubGlobal(
     'Worker',
     class {
       onmessage = () => {};
+      onerror = () => {};
       constructor() {
         worker = this;
       }
@@ -44,5 +48,6 @@ export function stubWorker() {
   return {
     id: () => id,
     send: (data: object) => worker?.onmessage({ data }),
+    fail: () => worker?.onerror({ preventDefault: () => {} }),
   };
 }
