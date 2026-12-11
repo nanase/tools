@@ -18,7 +18,6 @@ export const BREAKPOINTS = {
   '--min-900': '(min-width:900px)',
   '--min-760': '(min-width:760px)',
   '--min-720': '(min-width:720px)',
-  '--max-899': '(max-width:899px)',
   '--max-760': '(max-width:760px)',
   '--max-759': '(max-width:759px)',
   '--max-720': '(max-width:720px)',

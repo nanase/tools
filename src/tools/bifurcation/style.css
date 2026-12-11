@@ -62,4 +62,4 @@
 
 /* 音 */
 .snd-msg{margin:0 8px 6px}
-@media (--max-759){#cv-ts{aspect-ratio:1/1}}
+@media not all and (--min-760){#cv-ts{aspect-ratio:1/1}}

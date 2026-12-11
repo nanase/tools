@@ -38,7 +38,7 @@
   .sht-bar{grid-template-columns:minmax(300px,1fr) minmax(0,1.5fr)}
   .sht-2{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
 }
-@media (--max-899){
+@media not all and (--min-900){
   /* 図を先に出し、環はその下 */
   .sht-specp{order:-1}
 }
