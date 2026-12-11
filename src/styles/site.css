@@ -434,10 +434,11 @@ a.unit:hover h3{text-decoration:underline;text-decoration-color:var(--ink-3);tex
 .msg{min-height:18px;margin:0;font:500 12px/18px var(--mono);color:var(--ink-3);overflow-wrap:anywhere}
 .msg.pv{color:var(--ink)}
 .msg.er{color:var(--warn)}
-/* 音の知らせ（.msg.er.snd-msg）。空の間は隠し、上に 6px の間隔を取る。間隔が違うページは各ツールの style.css で替える。
-   ふだんの操作で知らせが出入りする pole-zero だけは、style.css で空の間も場所を取る */
+/* 音の知らせ（.msg.er.snd-msg）。上に 6px の間隔を取る。間隔が違うページは各ツールの style.css で替える。
+   空の間は場所を取らせない。display:none にすると読み上げの対象から外れ、最初の知らせが読まれないおそれがあるので、1px に切り抜いて流れから外す。
+   .msg を重ねるのは、各ツールの余白の指定より優先させるため。ふだんの操作で知らせが出入りする pole-zero は、場所を取ったままにするのでこのクラスを使わない */
 .snd-msg{margin:6px 8px 0}
-.snd-msg:empty{display:none}
+.msg.snd-msg:empty{position:absolute;width:1px;height:1px;min-height:0;margin:0;padding:0;overflow:hidden;clip:rect(0 0 0 0)}
 .chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
 .chip{min-height:28px;min-width:38px;padding:0 7px;border:1px solid var(--line);border-radius:4px;background:none;color:var(--ink-2);font:500 12.5px/1 var(--mono);cursor:pointer}
 .chip:hover{border-color:var(--line-2);color:var(--ink)}

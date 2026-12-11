@@ -90,7 +90,7 @@ const longest = STEPS.reduce((a, s) => (s[2].length > a.length ? s[2] : a), '');
     <Panel hid="hd-snd" title="音" class="a-snd">
       <LedToggle slot="aux" id="tf-snd" label="再生" />
       <div class="ptab"><ParamRow d={VOL} /></div>
-      <p class="msg" id="tf-sndmsg" aria-live="polite"></p>
+      <p class="msg er snd-msg" id="tf-sndmsg" aria-live="polite"></p>
     </Panel>
 
     <Collapsible hid="hd-thy" title="動作原理と式">
