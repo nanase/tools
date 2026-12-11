@@ -38,6 +38,8 @@ export class PiecePlayer<P extends PieceHead, F extends { piece: P }> {
   readonly fileBox: MidiFileBox;
   /** 作ってあるファイルの曲と、作ったときの key */
   private cur: { file: F; key: string } | null = null;
+  /** revision の値 */
+  private rev = 0;
 
   constructor(private readonly o: PiecePlayerOptions<P, F>) {
     const sel = o.select,
@@ -76,6 +78,15 @@ export class PiecePlayer<P extends PieceHead, F extends { piece: P }> {
     return (this.o.toPiece ?? ((f) => f.piece))(this.cur.file);
   }
 
+  /**
+   * 選んでいる曲の版。曲を選び直す・ファイルを開く・パートを選び直すたびに増える。曲の読み込みの前と後で違えば、
+   * 読み込んだ曲はもう選んでいない（ファイルの曲はどれも曲の欄の値が 'file' で、current() が呼ぶたびに
+   * 別のオブジェクトを返すページもあるので、値やオブジェクトでは見分けられない）
+   */
+  get revision(): number {
+    return this.rev;
+  }
+
   /** 作ってある、ファイルから作った曲（まだ作っていなければ null） */
   get file(): F | null {
     return this.cur?.file ?? null;
@@ -83,6 +94,7 @@ export class PiecePlayer<P extends PieceHead, F extends { piece: P }> {
 
   private changed(): void {
     this.cur = null;
+    this.rev++;
     this.o.changed();
   }
 }

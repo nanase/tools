@@ -203,11 +203,12 @@ export function createPlay(c: PlayCtx) {
   };
   /** 選んだ曲を読み込んで、演奏の位置の欄に小節を描く */
   async function showLine(): Promise<void> {
-    const pc = player.current();
+    const pc = player.current(),
+      rev = player.revision;
     transport.setLine(null);
     if (!pc) return;
     const d = await noteCache.get(pc);
-    if (piece.value !== pc.v) return;
+    if (player.revision !== rev) return;
     if (d) transport.setLine(lineOf(pc, d));
     else sndMsg('曲を読み込めませんでした');
   }
@@ -254,7 +255,7 @@ export function createPlay(c: PlayCtx) {
     if (pending !== id) return;
     pending = 0;
     /* 曲を読み込む間に計算の Worker が壊れたら、始めない（知らせは onBroken が出している） */
-    if (!loaded || PL || piece.value !== loaded.pc.v || audio.broken) return;
+    if (!loaded || PL || audio.broken) return;
     const { pc, data } = loaded,
       b0 = transport.at;
     /* 鍵盤で押している鍵とペダルを離す */
