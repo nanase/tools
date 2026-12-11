@@ -6,6 +6,7 @@
 import { onPick, pickAct } from '@lib/audio/gesture';
 import { LevelMeter } from '@lib/audio/level';
 import { drawLv } from '@lib/audio/level-meter';
+import { FS0 } from '@lib/dsp/filter-params';
 import { ampDb } from '@lib/num/db';
 import { fixed, fmt, fmtR, minus, parts, ro, sig } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
@@ -135,7 +136,7 @@ const save = () =>
 /** 周波数特性のカーソル（単位円の上の点 e^{jω}） */
 let w = Math.PI / 3;
 let P: Plane = plane(viewOf(pts));
-let fs = 48e3;
+let fs = FS0;
 let gm: GainMode = 'one';
 let ch2: 'ph' | 'gd' = 'ph';
 let lin = true;

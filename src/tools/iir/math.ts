@@ -1,8 +1,10 @@
 /** 動作原理と式のうち、今の値を代入した式（ブラウザで書き換える） */
 import { numR, qty } from '@lib/dsp/filter-math';
+import { zi } from '@lib/dsp/mathml';
 import { APPROX, blk, DOT, EQ, FN, frac, mi, mn, mo, par, row, sub, two } from '@lib/page/mathml';
 import { epsOf } from './analog';
 import { type Design, isBand } from './design';
+import { prewarp } from './digital';
 
 /** 基準の端のプリワーピング、ε と選択度、最小の次数を代入した式 */
 export function substHtml(D: Design, sym: (k: 'f1' | 'f2') => [string, string]): string {
@@ -12,7 +14,7 @@ export function substHtml(D: Design, sym: (k: 'f1' | 'f2') => [string, string]):
   for (const k of isBand(s.resp) ? (['f1', 'f2'] as const) : (['f1'] as const)) {
     const f = s[k],
       [o, fs] = sym(k),
-      w = 2 * s.fs * Math.tan((Math.PI * f) / s.fs);
+      w = prewarp(f, s.fs);
     h += blk(
       row(
         o,
@@ -60,8 +62,7 @@ export function substHtml(D: Design, sym: (k: 'f1' | 'f2') => [string, string]):
 
 /** 直接形の伝達関数 */
 export function baMath(n: number): string {
-  const t = (c: string, k: number) =>
-    k === 0 ? sub(mi(c), mn(0)) : row(sub(mi(c), mn(k)), `<msup><mi>z</mi><mrow><mo>−</mo><mn>${k}</mn></mrow></msup>`);
+  const t = (c: string, k: number) => (k === 0 ? sub(mi(c), mn(0)) : row(sub(mi(c), mn(k)), zi(k)));
   const num = row(t('b', 0), mo('+'), t('b', 1), mo('+'), mo('⋯'), mo('+'), t('b', n)),
     den = row(mn(1), mo('+'), t('a', 1), mo('+'), mo('⋯'), mo('+'), t('a', n));
   return blk(row(mi('H'), par(mi('z')), EQ, frac(num, den)));

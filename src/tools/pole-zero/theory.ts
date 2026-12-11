@@ -1,8 +1,27 @@
 /** 動作原理と式の固定部分（ビルド時だけ使い、ブラウザへは送らない） */
-import { zi } from '@lib/dsp/mathml';
+import { prod, sum, zi } from '@lib/dsp/mathml';
 import { cite } from '@lib/page/cite';
-import { blk, EQ, FN, frac, inl, MI, mi, mn, mo, one, PL, par, row, SLASH, sub, sup, two } from '@lib/page/mathml';
-import { ABS, ANG, ejw, Hw, Hz_, prod, sum } from './math';
+import {
+  blk,
+  brkFixed,
+  EQ,
+  FN,
+  frac,
+  inl,
+  MI,
+  mi,
+  mn,
+  mo,
+  one,
+  PL,
+  par,
+  row,
+  SLASH,
+  sub,
+  sup,
+  two,
+} from '@lib/page/mathml';
+import { ABS, ANG, ejw, Hw, Hz_ } from './math';
 
 const zm = sub(mi('z'), mi('m')),
   pn = sub(mi('p'), mi('n')),
@@ -13,8 +32,7 @@ const zm = sub(mi('z'), mi('m')),
   TH = '<mspace width="0.17em"/>',
   Re = `<mi mathvariant="normal">Re</mi>${TH}`,
   ln = `<mi>ln</mi>${FN}${TH}`,
-  cos = `<mi>cos</mi>${FN}${TH}`,
-  brk = (x: string) => row('<mo stretchy="false">[</mo>', x, '<mo stretchy="false">]</mo>');
+  cos = `<mi>cos</mi>${FN}${TH}`;
 const PM = prod('m', one, mi('M')),
   PN = prod('n', one, mi('N')),
   SM = sum('m', one, mi('M')),
@@ -98,11 +116,11 @@ const B = [
       EQ,
       SN,
       Re,
-      brk(frac(pn, zw(pn))),
+      row(brkFixed(frac(pn, zw(pn)))),
       MI,
       SM,
       Re,
-      brk(frac(zm, zw(zm))),
+      row(brkFixed(frac(zm, zw(zm)))),
     ),
   ),
   blk(

@@ -5,6 +5,8 @@
  * 伝達関数は H(z) = k ∏(1 − z_m z⁻¹) / ∏(1 − p_n z⁻¹)（因果的な形）。極と零点の個数が違うときは、
  * 足りない側の根を原点に置いたのと同じになる（原点の根は H の振幅を変えず、位相に ω を足し引きする）
  */
+import { polyMul } from '@lib/dsp/poly';
+import { type Biquad, sosImpulse } from '@lib/dsp/sos';
 
 export type Kind = 'p' | 'z';
 
@@ -43,21 +45,14 @@ export function polar(k: Kind, r: number, th: number): Spot {
   return { k, re, im };
 }
 
-/* ---------- 多項式 ---------- */
-/** 多項式の積（係数は z⁻¹ の昇べき） */
-export function conv(a: readonly number[], b: readonly number[]): number[] {
-  const c = new Array<number>(a.length + b.length - 1).fill(0);
-  for (let i = 0; i < a.length; i++) for (let j = 0; j < b.length; j++) c[i + j] += a[i] * b[j];
-  return c;
-}
-
+/* ---------- 多項式（係数は z⁻¹ の昇べき） ---------- */
 /** 1 点ぶんの因子: 対なら 1 − 2Re(c) z⁻¹ + |c|² z⁻²、実軸なら 1 − c z⁻¹ */
 export const factor = (p: Spot): number[] => (p.im > 0 ? [1, -2 * p.re, p.re * p.re + p.im * p.im] : [1, -p.re]);
 
 /** 極か零点を展開した多項式 ∏(1 − c z⁻¹) の係数（先頭は 1） */
 export function expand(pts: readonly Spot[], k: Kind): number[] {
   let c = [1];
-  for (const p of pts) if (p.k === k) c = conv(c, factor(p));
+  for (const p of pts) if (p.k === k) c = polyMul(c, factor(p));
   return c;
 }
 
@@ -155,11 +150,15 @@ export function vectors(pts: readonly Pt[], w: number): Vec[] {
   return out;
 }
 
-/** 位相を −π … π に折り返す */
-export const wrap = (x: number): number => {
-  const y = x - 2 * Math.PI * Math.round(x / (2 * Math.PI));
-  return y <= -Math.PI ? y + 2 * Math.PI : y;
+/** 角度を ±半周の中に折り返す（−半周は +半周にする）。turn は 1 周 */
+const fold = (x: number, turn: number): number => {
+  const y = x - turn * Math.round(x / turn);
+  return y <= -turn / 2 ? y + turn : y;
 };
+/** 位相 [rad] を −π … π に折り返す */
+export const wrap = (x: number): number => fold(x, 2 * Math.PI);
+/** 位相 [°] を −180 … 180 に折り返す */
+export const wrapDeg = (x: number): number => fold(x, 360);
 
 export const LN2DB = 20 / Math.LN10;
 
@@ -295,11 +294,8 @@ export function resOf(p: Spot, fs: number): Res {
 }
 
 /* ---------- 双2次の縦続 ---------- */
-/** 1 段: (b0 + b1 z⁻¹ + b2 z⁻²) / (1 + a1 z⁻¹ + a2 z⁻²)。a = [1, a1, a2] */
-export interface Sec {
-  b: [number, number, number];
-  a: [number, number, number];
-}
+/** 1 段 */
+export type Sec = Biquad;
 
 /** 段に入れる根のまとまり（対 1 つか、実軸の根 1〜2 個） */
 interface Unit {
@@ -312,7 +308,7 @@ interface Unit {
 
 const toUnit = (c: Spot[]): Unit => ({
   c,
-  poly: c.reduce<number[]>((s, p) => conv(s, factor(p)), [1]),
+  poly: c.reduce<number[]>((s, p) => polyMul(s, factor(p)), [1]),
   d: Math.min(...c.map((p) => Math.abs(rad(p) - 1))),
 });
 
@@ -368,8 +364,8 @@ export function sos(pts: readonly Spot[], gain: number): Sec[] {
 /** 段を掛け合わせた多項式（確かめ用） */
 export function sosPoly(S: readonly Sec[]): { b: number[]; a: number[] } {
   return {
-    b: S.reduce<number[]>((s, x) => conv(s, x.b), [1]),
-    a: S.reduce<number[]>((s, x) => conv(s, x.a), [1]),
+    b: S.reduce<number[]>((s, x) => polyMul(s, x.b), [1]),
+    a: S.reduce<number[]>((s, x) => polyMul(s, x.a), [1]),
   };
 }
 
@@ -377,23 +373,8 @@ export function sosPoly(S: readonly Sec[]): { b: number[]; a: number[] } {
 /** 発散しても描けるように、この大きさで頭打ちにする */
 const HUGE = 1e150;
 
-/** 双2次の縦続（転置直接形 II）に単位インパルスを入れた応答 h[0 … n − 1] */
-export function impulse(S: readonly Sec[], n: number): Float64Array {
-  const x = new Float64Array(n);
-  if (n) x[0] = 1;
-  for (const { b, a } of S) {
-    let z1 = 0,
-      z2 = 0;
-    for (let i = 0; i < n; i++) {
-      const u = x[i],
-        y = Math.max(-HUGE, Math.min(HUGE, b[0] * u + z1));
-      z1 = b[1] * u - a[1] * y + z2;
-      z2 = b[2] * u - a[2] * y;
-      x[i] = y;
-    }
-  }
-  return x;
-}
+/** 双2次の縦続に単位インパルスを入れた応答 h[0 … n − 1] */
+export const impulse = (S: readonly Sec[], n: number): Float64Array => sosImpulse(S, n, HUGE);
 
 /* ---------- 点を足す場所 ---------- */
 /** ほかの点から離れた場所（半径 0.5 の円の上で、上半面の 90° から左右に探す） */
