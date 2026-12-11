@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CODE, DIV, pack, unpack, unpackNotes } from '../../src/lib/music/score-pack';
+import { CODE, checkLength, DIV, pack, unpack, unpackNotes } from '../../src/lib/music/score-pack';
 import { chaconne } from '../../src/tools/guitar/chaconne';
 
 /** 曲データを持つ .ts（楽器のフォルダの scores/ とギターのシャコンヌ）。ソースと、その notes() */
@@ -70,6 +70,10 @@ describe('曲データの符号', () => {
     expect(() => unpackNotes(one, true)).toThrow('倍数でない曲データ');
     expect(() => unpackNotes(`${one}B`, true)).toThrow('倍数でない曲データ');
   });
+  it('長さの検査は、1 音の文字数の倍数だけを通す', () => {
+    expect(() => checkLength('A'.repeat(22), 11)).not.toThrow();
+    expect(() => checkLength('A'.repeat(21), 11)).toThrow('倍数でない曲データ');
+  });
   it('音符を戻す: 前の音からの間の合計が時刻になり、時刻と長さは 1 拍を DIV に分けた単位', () => {
     const data =
       pack(480, 3) + pack(240, 3) + pack(60, 2) + pack(0, 1) + pack(240, 3) + pack(480, 3) + pack(40, 2) + pack(1, 1);
@@ -102,6 +106,9 @@ describe('全曲の曲データ', () => {
         got = modules[f].notes?.();
       expect(got, f).toEqual(want);
     }
+  });
+  it('ギターのシャコンヌは、読み出しの前に曲データの長さを検査する', () => {
+    expect(sources['../../src/tools/guitar/chaconne.ts']).toContain('checkLength(DATA, 11);');
   });
   it('ギターのシャコンヌは、音の高さ・弦とフレットを曲データから戻す', () => {
     const src = sources['../../src/tools/guitar/chaconne.ts'],

@@ -43,6 +43,17 @@ describe('MIDI ファイル', () => {
       [1, OFF, 60],
     ]);
   });
+  it('値が 0 のテンポは使わない', () => {
+    const zero = [0, 0xff, 0x51, 3, 0, 0, 0],
+      notes = [
+        [0, 0x90, 60, 100],
+        [480, 0x80, 60, 0],
+      ];
+    const first = parseSmf(smfBytes(0, 480, [[zero, ...notes]]));
+    expect([first.bpm, first.tempo]).toEqual([120, []]);
+    const later = parseSmf(smfBytes(0, 480, [[...notes, zero]]));
+    expect([later.bpm, later.tempo]).toEqual([120, []]);
+  });
   it('頭の無音は、最初の音を含む小節まで詰める', () => {
     /* 4/4 で最初の音は 9 拍目（3 小節目の頭から 1 拍あと） */
     const s = parseSmf(
@@ -309,6 +320,26 @@ describe('トラックごとの出来事', () => {
   });
   it('トラックの終わりの出来事がなくても、書かれた長さまであれば読む', () => {
     expect(readSmf(rawSmf([0, 0x90, 60, 100])).tracks.map((t) => t.length)).toEqual([1]);
+  });
+  it('最後のトラックの長さが短く、後ろに出来事が残るファイルは読めない', () => {
+    /* 長さ 4 は音の始まりだけで、音の終わりとトラックの終わりが外に残る */
+    const smf = new Uint8Array([...rawSmf([0, 0x90, 60, 100]), 0x60, 0x80, 60, 0, 0, 0xff, 0x2f, 0]);
+    expect(() => readSmf(smf)).toThrow('MIDI ファイルが壊れています');
+  });
+  it('最後のトラックの長さの外に残るのがトラックの終わりだけなら読む', () => {
+    const smf = new Uint8Array([...rawSmf([0, 0x90, 60, 100]), 0, 0xff, 0x2f, 0]);
+    expect(readSmf(smf).tracks.map((t) => t.length)).toEqual([1]);
+  });
+  it('トラックの終わりまで読めたファイルは、後ろに余分なバイトがあっても読む', () => {
+    const smf = new Uint8Array([...smfBytes(0, 480, [[[0, 0x90, 60, 100]]]), 1, 2, 3]);
+    expect(readSmf(smf).tracks.map((t) => t.length)).toEqual([1]);
+  });
+  it.each([
+    ['1 バイト目', [0, 0x90, 0x80, 100]],
+    ['2 バイト目（ベロシティが欠けて、次の状態バイトが来たもの）', [0, 0x90, 60, 0x80, 60, 0]],
+    ['1 バイトの出来事', [0, 0xc0, 0x90]],
+  ])('チャンネルの出来事のデータの%sの最上位ビットが立つファイルは読めない', (_, ev) => {
+    expect(() => readSmf(smfBytes(0, 480, [[ev]]))).toThrow('MIDI ファイルが壊れています');
   });
   it('トラックの終わりより後ろは読まず、出来事のないトラックは空の列になる', () => {
     const r = readSmf(
