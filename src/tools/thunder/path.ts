@@ -5,7 +5,7 @@
  */
 
 import { AIR0, type Air, soundSpeed } from '@lib/audio/air';
-import { powerDb } from '@lib/num/db';
+import { dbToAmp, powerDb } from '@lib/num/db';
 import type { Branch } from './channel';
 import { airDensity, ETA0, lineAmp, nDuration, nDuration0, nPeak, P0, STRETCH0, type Stretch } from './shock';
 
@@ -206,11 +206,11 @@ export function elements(ch: readonly Branch[], s: Scene): Elements {
             hd = Math.hypot(ix - ox, iy),
             lim = audibleRange(z, oz, R),
             over = Number.isFinite(lim) ? Math.min(1, Math.max(0, (hd - lim) / (0.1 * lim))) : 0,
-            sh = 10 ** ((-s.shadowDb * over) / 20);
+            sh = dbToAmp(-s.shadowDb * over);
           T.push(t0 + r / c);
           Rr.push(r);
           /* 正の側の面積 a·dl/(2r) を保って伸びる */
-          P.push((coef * amp * dl * sh * 10 ** (-bar / 20)) / (Math.max(r, 1) * Tn));
+          P.push((coef * amp * dl * sh * dbToAmp(-bar)) / (Math.max(r, 1) * Tn));
           DL.push(dl);
           X.push(x, y, z);
           V.push(via);

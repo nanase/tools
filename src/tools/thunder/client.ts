@@ -8,7 +8,7 @@
 
 import { AIR0, soundSpeed } from '@lib/audio/air';
 import { pickAct } from '@lib/audio/gesture';
-import { ampDb } from '@lib/num/db';
+import { ampDb, dbToAmp } from '@lib/num/db';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { asleep } from '@lib/ui/device';
@@ -355,7 +355,7 @@ let play: { flash: number; skip: number; r: Reply } | null = null,
   cue: number | null = null;
 /** 鳴らす大きさ: 雷ごとに 100 Hz より上（と全帯域）の強さをそろえ、音量を掛ける */
 const gainOf = (r: Reply): number =>
-  Math.min(LOUD_HP / Math.max(r.loud, 1e-12), LOUD_FULL / Math.max(r.full, 1e-12)) * 10 ** (V.vol / 20);
+  Math.min(LOUD_HP / Math.max(r.loud, 1e-12), LOUD_FULL / Math.max(r.full, 1e-12)) * dbToAmp(V.vol);
 function playTau(): number | null {
   return play ? Math.max(0, audio.now() - play.flash + play.skip) : null;
 }

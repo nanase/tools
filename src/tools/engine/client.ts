@@ -9,7 +9,7 @@ import { type EngineId, liftAt, type MufflerId, specOf } from '@lib/acoustics/en
 import { WAVE_DEG, WAVE_NB } from '@lib/acoustics/engine/wave';
 import type { StatMsg, WaveMsg } from '@lib/acoustics/engine/worklet';
 import { activates } from '@lib/audio/gesture';
-import { ampDb } from '@lib/num/db';
+import { ampDb, dbToAmp } from '@lib/num/db';
 import { comma } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
@@ -56,7 +56,7 @@ const runSet = () => ({
   rpm: rpmSet,
   idle,
   cut,
-  mech: 10 ** (mechDb / 20),
+  mech: dbToAmp(mechDb),
   slope,
   brake: brCur,
   mass: VEHICLE + rider,
@@ -104,7 +104,7 @@ new ParamGroup<EngKey>([IDLE, CUT, MECH], (v, k) => {
   idle = v.idle;
   cut = v.cut;
   mechDb = v.mech;
-  audio.set({ idle, cut, mech: 10 ** (mechDb / 20) });
+  audio.set({ idle, cut, mech: dbToAmp(mechDb) });
   vis.idleRpm = idle;
   vis.cutRpm = cut;
   if (k === 'cut') requestCurve();

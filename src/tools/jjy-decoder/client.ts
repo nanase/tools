@@ -9,7 +9,7 @@ import { drawFan } from '@lib/cards/shared/jjy-fan';
 import { CNAME, DEFAULTS, meaning, Signal, WIDTH } from '@lib/jjy/code';
 import { diffHtml, jst, p2, WD } from '@lib/jjy/time';
 import { epochNow, perfNow } from '@lib/num/clock';
-import { ampDb } from '@lib/num/db';
+import { ampDb, dbToAmp } from '@lib/num/db';
 import { fmt, fmtR, minus, ro } from '@lib/num/format';
 import { addTip, initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
@@ -49,7 +49,7 @@ type Src = 'mic' | 'file' | 'test';
 type Fm = 'auto' | 'manual';
 const ui = { src: 'mic' as Src, fm: 'auto' as Fm, mon: false };
 /** モニタ（テスト信号をスピーカで鳴らす）の音量: −30 dB */
-const MON = 10 ** (-30 / 20);
+const MON = dbToAmp(-30);
 const SRC_SUB: Record<Src, string> = {
   mic: 'マイク・ライン入力',
   file: 'WAV・MP3 など（先頭の 10 分まで）',

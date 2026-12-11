@@ -4,6 +4,7 @@
  * AudioWorklet が送り返す音を onData に渡す
  */
 import { makeContext, WorkletHost } from '@lib/audio/context';
+import { dbToAmp } from '@lib/num/db';
 import { random } from '@lib/num/rng';
 import type { Spec } from './gen';
 import type { NoiseMsg, NoiseOut } from './worklet';
@@ -65,7 +66,7 @@ export class NoiseAudio {
 
   private gain(): void {
     const { ac, master } = this;
-    if (ac && master) master.gain.setTargetAtTime(this.playing ? 10 ** (this.db / 20) : 0, ac.currentTime, 0.008);
+    if (ac && master) master.gain.setTargetAtTime(this.playing ? dbToAmp(this.db) : 0, ac.currentTime, 0.008);
   }
 
   /** 鳴らす・止める。鳴らせなかったら false */

@@ -3,6 +3,7 @@
  * 図と同じ 48 kHz で AudioContext を作る。作るのは「再生」を押した操作の中（自動再生の制限）。鳴らし始めと止めは音量で短く寄せる
  */
 import { makeContext, WorkletHost } from '@lib/audio/context';
+import { dbToAmp } from '@lib/num/db';
 import { FS } from './dsp';
 import type { OsMsg, OsPos, OsSet } from './worklet';
 import workletUrl from './worklet.ts?worker&url';
@@ -44,7 +45,7 @@ export class OsAudio {
       gate = ac.createGain(),
       master = ac.createGain();
     gate.gain.value = 0;
-    master.gain.value = 10 ** (this.db / 20);
+    master.gain.value = dbToAmp(this.db);
     node.connect(gate).connect(master).connect(ac.destination);
     node.port.onmessage = (e: MessageEvent<OsPos>) => this.onPos?.(e.data);
     Object.assign(this, { node, gate, master });
@@ -77,7 +78,7 @@ export class OsAudio {
   vol(db: number): void {
     this.db = db;
     const { ac, master } = this;
-    if (ac && master) master.gain.setTargetAtTime(10 ** (db / 20), ac.currentTime, 0.01);
+    if (ac && master) master.gain.setTargetAtTime(dbToAmp(db), ac.currentTime, 0.01);
   }
 
   /** 画面が隠れたスマートフォンで AudioContext を止める */

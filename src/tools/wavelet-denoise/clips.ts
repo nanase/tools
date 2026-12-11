@@ -1,6 +1,8 @@
 /**
  * 試しの音と、足す雑音（DOM に依存しない）。どれもこの端末の中で作り、乱数は種で決まる
  */
+
+import { dbToAmp } from '@lib/num/db';
 import { gaussRetry as gauss, mulberry32 as rng } from '@lib/num/rng';
 
 export type Clip = 'drums' | 'pluck' | 'organ' | 'mix';
@@ -175,7 +177,7 @@ export const rms = (x: ArrayLike<number>): number => {
 /** x に雑音を足して SN 比 snrDb（実効値の比）にする。返すのは [雑音入り, 足した雑音] */
 export function addNoise(x: Float32Array, kind: Noise, snrDb: number, seed = 5): [Float32Array, Float32Array] {
   const w = noise(kind, x.length, seed),
-    g = rms(x) / 10 ** (snrDb / 20);
+    g = rms(x) / dbToAmp(snrDb);
   for (let i = 0; i < w.length; i++) w[i] *= g;
   return [Float32Array.from(x, (v, i) => v + w[i]), w];
 }

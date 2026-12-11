@@ -2,9 +2,7 @@
  * 楽器の音の出口: 音源 → 音量 → リミッタ → 出力。
  * リミッタは、フルスケールを超えそうなときだけ働く安全のためのもの
  */
-
-/** dB → 振幅の倍率 */
-const gainOf = (db: number): number => 10 ** (db / 20);
+import { dbToAmp } from '@lib/num/db';
 
 export class MasterOut {
   private readonly gain: GainNode;
@@ -22,12 +20,12 @@ export class MasterOut {
     lim.ratio.value = 20;
     lim.attack.value = 0.002;
     lim.release.value = 0.15;
-    this.gain.gain.value = gainOf(db);
+    this.gain.gain.value = dbToAmp(db);
     src.connect(this.gain).connect(lim).connect(ac.destination);
   }
 
   /** 音量を変える（なめらかに） */
   vol(db: number): void {
-    this.gain.gain.setTargetAtTime(gainOf(db), this.ac.currentTime, 0.01);
+    this.gain.gain.setTargetAtTime(dbToAmp(db), this.ac.currentTime, 0.01);
   }
 }

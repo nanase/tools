@@ -9,6 +9,7 @@ import workletUrl from '@lib/acoustics/guitar/worklet.ts?worker&url';
 import { makeContext, WorkletHost } from '@lib/audio/context';
 import { IdleSuspend } from '@lib/audio/idle-suspend';
 import type { ReverbSpec } from '@lib/audio/reverb';
+import { dbToAmp } from '@lib/num/db';
 
 export class GuitarAudio {
   private readonly wk = new WorkletHost({
@@ -59,7 +60,7 @@ export class GuitarAudio {
     /* 音量だけ（リミッタは入れない）。lib/audio/master-out.ts の MasterOut はリミッタを必ず入れ、音が変わるので使わない */
     const node = new AudioWorkletNode(ac, 'guitar-model', { numberOfInputs: 0, outputChannelCount: [2] }),
       master = ac.createGain();
-    master.gain.value = 10 ** (this.db / 20);
+    master.gain.value = dbToAmp(this.db);
     node.connect(master).connect(ac.destination);
     this.node = node;
     this.master = master;
@@ -124,6 +125,6 @@ export class GuitarAudio {
   vol(db: number): void {
     this.db = db;
     const { ac, master } = this;
-    if (ac && master) master.gain.setTargetAtTime(10 ** (db / 20), ac.currentTime, 0.01);
+    if (ac && master) master.gain.setTargetAtTime(dbToAmp(db), ac.currentTime, 0.01);
   }
 }

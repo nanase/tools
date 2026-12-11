@@ -13,6 +13,7 @@ import { DRUM_DEFAULT, DRUM_TONES, GM_TONES } from '../../src/lib/acoustics/fm/t
 import { GM_NAMES } from '../../src/lib/music/gm';
 import { BEND, CC, OFF, ON, PC, parseSmf } from '../../src/lib/music/smf';
 import { TempoMap } from '../../src/lib/music/tempo';
+import { dbToAmp } from '../../src/lib/num/db';
 import { integrated, kWeight } from '../loudness-meter';
 
 const SR = 48000,
@@ -67,7 +68,7 @@ function render(only?: number): Out {
     l.set(bl, i);
     r.set(br, i);
   }
-  const g = 10 ** (VOL0 / 20);
+  const g = dbToAmp(VOL0);
   for (let i = 0; i < n; i++) {
     l[i] *= g;
     r[i] *= g;

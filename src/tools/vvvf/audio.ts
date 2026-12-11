@@ -5,6 +5,7 @@
  * AudioContext は「自動」か運転のボタンを押した操作の中で作る（自動再生の制限）
  */
 import { makeContext, WorkletHost } from '@lib/audio/context';
+import { dbToAmp } from '@lib/num/db';
 import type { CarId } from './cars';
 import { ECHO, type EchoKind, MOTOR_MIX, type MotorEcho, makeIr, makeMotorIr } from './echo';
 import type { RunMsg, VvMsg } from './worklet';
@@ -65,7 +66,7 @@ export class VvvfAudio {
       an = ac.createAnalyser();
     an.fftSize = 4096;
     an.smoothingTimeConstant = 0;
-    master.gain.value = 10 ** (this.db / 20);
+    master.gain.value = dbToAmp(this.db);
     node.connect(bus);
     wet.connect(bus);
     motorWet.connect(bus);
@@ -151,7 +152,7 @@ export class VvvfAudio {
       g = master.gain;
     g.cancelScheduledValues(T);
     g.setTargetAtTime(0, T, 0.008);
-    g.setTargetAtTime(10 ** (this.db / 20), T + 0.12, 0.01);
+    g.setTargetAtTime(dbToAmp(this.db), T + 0.12, 0.01);
     setTimeout(() => {
       this.applyEcho();
       this.applyMotor();
@@ -167,6 +168,6 @@ export class VvvfAudio {
   vol(db: number): void {
     this.db = db;
     const { ac, master } = this;
-    if (ac && master) master.gain.setTargetAtTime(10 ** (db / 20), ac.currentTime, 0.01);
+    if (ac && master) master.gain.setTargetAtTime(dbToAmp(db), ac.currentTime, 0.01);
   }
 }

@@ -6,7 +6,18 @@
 import { describe, expect, it } from 'vitest';
 import { add, cabs, cexp, cx, div, mul, scl, sub } from '../../src/lib/num/complex';
 import { cadd, cdiv, cmul, cscl, csub, cabs as pAbs, cexp as pExp } from '../../src/lib/num/complex-pair';
-import { ampDb, ampDbFloor, ampDbPlus, powerDb, powerDbFloor, powerDbPlus, snrDb, toDb } from '../../src/lib/num/db';
+import {
+  ampDb,
+  ampDbFloor,
+  ampDbPlus,
+  dbToAmp,
+  dbToPower,
+  powerDb,
+  powerDbFloor,
+  powerDbPlus,
+  snrDb,
+  toDb,
+} from '../../src/lib/num/db';
 import { mulberry32 } from '../../src/lib/num/rng';
 import { roundSig3 } from '../../src/lib/num/round';
 import { niceStep, roundStep } from '../../src/lib/plot/axis';
@@ -48,6 +59,31 @@ const ARGS: number[] = [...SPECIAL, ...POS, ...POS.slice(0, 500).map((v) => -v)]
 /* ---------- dB 変換 ---------- */
 
 describe('dB 変換', () => {
+  it('dbToAmp は 10 ** (db / 20)、dbToPower は 10 ** (db / 10)。掛け算で下げる書き方にはしない', () => {
+    const dbs = [...ARGS, ...Array.from({ length: 4001 }, (_, i) => (i - 2000) / 10)];
+    for (let i = 0; i < 3000; i++) dbs.push((rnd() - 0.5) * 400);
+    for (const d of dbs) {
+      expect(dbToAmp(d)).toBe(10 ** (d / 20));
+      expect(dbToAmp(-d)).toBe(10 ** (-d / 20));
+      expect(dbToPower(d)).toBe(10 ** (d / 10));
+      expect(dbToPower(-d)).toBe(10 ** (-d / 10));
+    }
+  });
+
+  it('定数を渡した値は、式に定数を書いたときと同じ', () => {
+    expect([-30, -22, -15.5, -14.5, -6, -4, -3, 2, 4].map(dbToAmp)).toEqual([
+      10 ** (-30 / 20),
+      10 ** (-22 / 20),
+      10 ** (-15.5 / 20),
+      10 ** (-14.5 / 20),
+      10 ** (-6 / 20),
+      10 ** (-4 / 20),
+      10 ** (-3 / 20),
+      10 ** (2 / 20),
+      10 ** (4 / 20),
+    ]);
+  });
+
   it('ampDb は 20·log10(a)。引き算の前の負号・biquad の「log10 × 20」の書き方とも同じ', () => {
     for (const a of ARGS) {
       expect(ampDb(a)).toBe(20 * Math.log10(a));

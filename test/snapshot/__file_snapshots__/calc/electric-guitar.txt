@@ -1,8 +1,7 @@
-## filters/clamp dbToG TAU
+## filters/clamp TAU
 {
   TAU: 6.28318531,
-  clamp: [0, 0, 0.5, 1, 1],
-  db: [0.001, 0.1, 0.501187234, 1, 1.99526231, 10]
+  clamp: [0, 0, 0.5, 1, 1]
 }
 
 ## filters/bilinear

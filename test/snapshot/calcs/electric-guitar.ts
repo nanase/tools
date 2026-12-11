@@ -10,7 +10,6 @@ import {
   bilinear,
   clamp,
   Delay,
-  dbToG,
   IIR,
   NL,
   type NlKind,
@@ -238,10 +237,9 @@ function runRig(
 
 const scenes: Scenes = {
   /* filters */
-  'filters/clamp dbToG TAU': () => ({
+  'filters/clamp TAU': () => ({
     TAU,
     clamp: [-3, 0, 0.5, 1, 9].map((v) => clamp(v, 0, 1)),
-    db: [-60, -20, -6, 0, 6, 20].map(dbToG),
   }),
   'filters/bilinear': () => ({
     lp1: bilinear({ b: [1], a: [1, 1 / (TAU * 1000)] }, 16000),

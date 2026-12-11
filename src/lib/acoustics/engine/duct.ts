@@ -9,6 +9,8 @@
  * 大気へ開いた端（無フランジの円管の放射）にする。
  * 進む波は区間ごとの遅延線（端数の遅延は線形補間）で運び、壁の粘性・熱の損失（と吸音材）を 1 次の低域通過で入れる
  */
+
+import { dbToAmp } from '@lib/num/db';
 import { gammaOf, P_ATM, R_GAS, T_ATM } from './gas';
 
 /** 区間の形 */
@@ -126,7 +128,7 @@ export class Duct {
       /* 1 kHz での区間 1 本の減衰（壁＋吸音材） */
       const a = ((WALL * Math.sqrt(1000)) / (s.d / 2)) * (T / 293) ** 0.85,
         db = (s.absorb ?? 0) * s.len;
-      this.pole[i] = lpPole(Math.exp(-a * s.len) * 10 ** (-db / 20), fs);
+      this.pole[i] = lpPole(Math.exp(-a * s.len) * dbToAmp(-db), fs);
       if (last) {
         /* 放射の反射の大きさを ka = 0.5 で合わせる（低い周波数で −1） */
         const f = (0.5 * c) / (Math.PI * s.d),

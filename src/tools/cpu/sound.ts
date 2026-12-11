@@ -3,6 +3,7 @@
  * クロックごとに小さな刻みを鳴らす
  */
 import { audioCtor } from '@lib/audio/context';
+import { dbToAmp } from '@lib/num/db';
 
 const AC = audioCtor();
 
@@ -49,7 +50,7 @@ export class CpuAudio {
 
   vol(db: number): void {
     this.db = db;
-    if (this.g) this.g.gain.value = 10 ** (db / 20);
+    if (this.g) this.g.gain.value = dbToAmp(db);
   }
 
   private live(): AudioContext | null {

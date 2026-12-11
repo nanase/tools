@@ -6,6 +6,7 @@
  */
 import { audioCtor } from '@lib/audio/context';
 import { perfNow } from '@lib/num/clock';
+import { dbToAmp } from '@lib/num/db';
 import { advance } from './advance';
 import { micErrorMessage } from './mic-error';
 import { genTest, type TestParams } from './signal';
@@ -394,7 +395,7 @@ export class AudioIn {
   private async syncMon(): Promise<void> {
     const g = this.g;
     if (!g) return;
-    g.mon.gain.setTargetAtTime(this.monOn ? 10 ** (this.vol / 20) : 0, g.ac.currentTime, 0.02);
+    g.mon.gain.setTargetAtTime(this.monOn ? dbToAmp(this.vol) : 0, g.ac.currentTime, 0.02);
     const want = this.monOn && this.src === 'test' && this.run;
     if (want && !this.tNode) {
       if (this.wk === undefined) {

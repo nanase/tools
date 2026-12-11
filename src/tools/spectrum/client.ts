@@ -5,7 +5,7 @@
 
 import { initInput } from '@lib/audio-input/input';
 import { spectra, type Win, winData, winOf } from '@lib/dsp/fft';
-import { ampDb, toDb } from '@lib/num/db';
+import { ampDb, dbToAmp, toDb } from '@lib/num/db';
 import { fmtR, minus, ro } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
 import {
@@ -163,7 +163,7 @@ function compute(): void {
 /* ---------- 軸と目盛り ---------- */
 /** パワー → 表示窓の y */
 function yOf(p: number): number {
-  if (S.ym === 'lin') return (1 - Math.sqrt(p) / 10 ** (S.top / 20)) * H;
+  if (S.ym === 'lin') return (1 - Math.sqrt(p) / dbToAmp(S.top)) * H;
   return ((S.top - toDb(p)) / (S.top - S.bot)) * H;
 }
 /** 軸・目盛り・写像を作り直す（設定か標本化周波数が変わったとき） */
@@ -197,7 +197,7 @@ function axes(): void {
     }
     txt('#s-y', `${st} dB`);
   } else {
-    const A = 10 ** (S.top / 20);
+    const A = dbToAmp(S.top);
     for (let i = 0; i <= 5; i++) {
       const y = H - (i * H) / 5;
       s += `<path class="gl" d="M0 ${y}H${W}"/><text x="-10" y="${y + 4}" text-anchor="end">${Number(((A * i) / 5).toPrecision(2))}</text>`;
@@ -283,11 +283,11 @@ function sgRender(): void {
     lo = S.bot,
     rg = S.top - S.bot,
     lin = S.ym === 'lin',
-    A = 10 ** (S.top / 20);
+    A = dbToAmp(S.top);
   for (let r = 0; r < SGH; r++)
     for (let c = 0; c < SGW; c++) {
       const v = sgData[r * SGW + ((head + c) % SGW)];
-      let t = lin ? 10 ** (v / 20) / A : (v - lo) / rg;
+      let t = lin ? dbToAmp(v) / A : (v - lo) / rg;
       t = t > 1 ? 1 : t > 0 ? t : 0;
       const q = Math.round(t * 255) * 3,
         o = (r * SGW + c) * 4;

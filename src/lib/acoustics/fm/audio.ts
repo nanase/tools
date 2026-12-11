@@ -6,6 +6,7 @@
 import { WorkletHost } from '@lib/audio/context';
 import type { ReverbSpec } from '@lib/audio/reverb';
 import { BEND, CC, PC } from '@lib/music/smf';
+import { dbToAmp } from '@lib/num/db';
 import { type Src, type Tone, VOL0 } from './engine';
 import type { SynthEv, SynthMsg } from './worklet';
 import workletUrl from './worklet.ts?worker&url';
@@ -96,7 +97,7 @@ export class SynthAudio {
     lim.ratio.value = 20;
     lim.attack.value = 0.002;
     lim.release.value = 0.15;
-    master.gain.value = 10 ** (this.db / 20);
+    master.gain.value = dbToAmp(this.db);
     node
       .connect(comp)
       .connect(makeup)
@@ -196,14 +197,14 @@ export class SynthAudio {
     comp.ratio.value = c.ratio;
     comp.attack.value = c.attack;
     comp.release.value = c.release;
-    makeup.gain.value = 10 ** (c.makeup / 20);
+    makeup.gain.value = dbToAmp(c.makeup);
   }
 
   /** 全体の音量 [dB] */
   vol(db: number): void {
     this.db = db;
     const { ac, master } = this;
-    if (ac && master) master.gain.setTargetAtTime(10 ** (db / 20), ac.currentTime, 0.008);
+    if (ac && master) master.gain.setTargetAtTime(dbToAmp(db), ac.currentTime, 0.008);
   }
 
   /** 何も鳴らしていなければ、少しあとで AudioContext を止める */

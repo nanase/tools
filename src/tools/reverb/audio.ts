@@ -6,6 +6,7 @@
 
 import { makeContext } from '@lib/audio/context';
 import { OneShot } from '@lib/audio/one-shot';
+import { dbToAmp } from '@lib/num/db';
 
 /** 鳴らし直すときに前の音を消す時間 [s] */
 const FADE = 0.03;
@@ -92,7 +93,7 @@ export class RoomAudio {
     if (!c) return 0;
     const t = c.currentTime + LEAD,
       dest = mode === 'dry' || !this.conv ? (this.out as GainNode) : this.conv;
-    this.shot.play(c, [x], c.sampleRate, dest, 10 ** (vol / 20) * (mode === 'dry' ? GAIN : this.norm), t);
+    this.shot.play(c, [x], c.sampleRate, dest, dbToAmp(vol) * (mode === 'dry' ? GAIN : this.norm), t);
     this.t0 = t;
     return t;
   }

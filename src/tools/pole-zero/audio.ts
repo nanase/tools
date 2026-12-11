@@ -5,6 +5,7 @@
 
 import { WorkletHost } from '@lib/audio/context';
 import { levelDb } from '@lib/audio/level';
+import { dbToAmp } from '@lib/num/db';
 import type { PzMsg, UnitMsg } from './filter';
 import { factor, type Pt } from './pz';
 import workletUrl from './worklet.ts?worker&url';
@@ -80,7 +81,7 @@ export class PzAudio {
 
   private gain(): void {
     const { ac, master } = this;
-    if (ac && master) master.gain.setTargetAtTime(this.playing ? 10 ** (this.db / 20) : 0, ac.currentTime, 0.01);
+    if (ac && master) master.gain.setTargetAtTime(this.playing ? dbToAmp(this.db) : 0, ac.currentTime, 0.01);
   }
 
   /** 鳴らす・止める。鳴らせなかったら false */

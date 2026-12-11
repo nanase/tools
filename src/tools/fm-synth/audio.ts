@@ -5,6 +5,7 @@
  */
 import type { Patch } from '@lib/acoustics/fm/synth';
 import { WorkletHost } from '@lib/audio/context';
+import { dbToAmp } from '@lib/num/db';
 import type { FmMsg, FmOut } from './worklet';
 import workletUrl from './worklet.ts?worker&url';
 
@@ -75,7 +76,7 @@ export class FmAudio {
     lim.ratio.value = 20;
     lim.attack.value = 0.002;
     lim.release.value = 0.15;
-    master.gain.value = 10 ** (this.db / 20);
+    master.gain.value = dbToAmp(this.db);
     node.connect(master).connect(lim).connect(ac.destination);
     node.port.onmessage = (e: MessageEvent<FmOut>) => {
       if (e.data.type === 'lv') this.lv = e.data.lv;
@@ -111,7 +112,7 @@ export class FmAudio {
   vol(db: number): void {
     this.db = db;
     const { ac, master } = this;
-    if (ac && master) master.gain.setTargetAtTime(10 ** (db / 20), ac.currentTime, 0.008);
+    if (ac && master) master.gain.setTargetAtTime(dbToAmp(db), ac.currentTime, 0.008);
   }
 
   /** 音 id を、時刻 at（AudioContext の時刻。0 ならすぐ）に基本周波数 f0 [Hz]・強さ vel（0〜1）で鳴らし始める */

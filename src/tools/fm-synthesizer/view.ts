@@ -8,7 +8,7 @@ import { SCOPE_N, type SynthAudio } from '@lib/acoustics/fm/audio';
 import { DRUM_PART, envAt, isCarrier, snapshot, type Tone, velGain } from '@lib/acoustics/fm/engine';
 import { PADS, padOf } from '@lib/music/gm';
 import { nowS } from '@lib/num/clock';
-import { powerDb } from '@lib/num/db';
+import { dbToAmp, powerDb } from '@lib/num/db';
 import { $ } from '@lib/ui/dom';
 import { cssVars } from '@lib/ui/theme';
 import { algSvg, bindAlg, drawEnv, drawKeys, drawPads, fitCanvas, liveAlg, mainCarrier } from './draw';
@@ -50,8 +50,8 @@ export function algWork(tone: Tone, t: number | null, hold: number, pitch: numbe
 /** 波形の表示でフルスケールにする大きさ（キャリアの出力レベルの和） */
 function fullScale(t: Tone): number {
   let s = 0;
-  for (let k = 0; k < 4; k++) if (isCarrier(t.alg, k)) s += 10 ** (t.ops[k].l / 20);
-  return Math.max(1e-6, s * 10 ** (t.gain / 20));
+  for (let k = 0; k < 4; k++) if (isCarrier(t.alg, k)) s += dbToAmp(t.ops[k].l);
+  return Math.max(1e-6, s * dbToAmp(t.gain));
 }
 
 /** 一覧の図へ鳴らした出来事を知らせる（view.ts） */

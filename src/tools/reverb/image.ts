@@ -4,6 +4,8 @@
  * 奥の面（L）に |n| 回当たる。反射の振幅は面ごとに β = √(1 − α) を当たった回数だけ掛ける。
  * 吸音率 1 の面（開放）に当たる鏡像は振幅 0 なので数えない
  */
+
+import { dbToAmp } from '@lib/num/db';
 import { airDb, alphas, BANDS, C0, NB, type Room, type Vec3 } from './room';
 
 /** 鏡像の音源の並び（構造体の配列ではなく、項目ごとの配列） */
@@ -96,7 +98,7 @@ export function images(room: Room, o: ImageOpts): Images {
         for (let b = 0; b < NB; b++) {
           let v = 1 / r;
           for (let f = 0; f < 6; f++) if (hits[f]) v *= beta[f][b] ** hits[f];
-          v *= 10 ** ((-air[b] * r) / 20);
+          v *= dbToAmp(-air[b] * r);
           g.push(v);
           if (v > 0) any = true;
         }

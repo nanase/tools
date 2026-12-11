@@ -3,7 +3,7 @@
  * 周波数特性（振幅・位相・群遅延）と時間応答の計算
  */
 import { type Biquad, sosImpulse } from '@lib/dsp/sos';
-import { ampDb } from '@lib/num/db';
+import { ampDb, dbToAmp } from '@lib/num/db';
 import type { ZPK } from './analog';
 import { abs, add, type C, canon, cx, div, exp, mul, prodDiff, scale, sub } from './complex';
 import { evalZ, evalZd, fromRoots, roots } from './poly';
@@ -182,7 +182,7 @@ export function toSOS(d: ZPK, order: SosOrder = 'up', gain: SosGain = 'linf'): S
     let g: number;
     if (gain === 'first') g = i === 0 ? d.k : 1;
     else if (i === secs.length - 1) g = d.k / G;
-    else g = 10 ** (-mx / 20) / G;
+    else g = dbToAmp(-mx) / G;
     G *= g;
     res.push({
       b: [s.b[0] * g, s.b[1] * g, s.b[2] * g],

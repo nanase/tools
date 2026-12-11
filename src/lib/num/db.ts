@@ -1,12 +1,19 @@
 /**
- * dB への変換。0 の扱いごとに名前を分けてある（式が違えば結果の最下位ビットや 0 の値が変わるので、1 つに寄せない）。
- * 振幅（電圧・音圧）は 20·log10、パワー（エネルギー）は 10·log10
+ * dB との変換。振幅（電圧・音圧）は 20·log10、パワー（エネルギー）は 10·log10。
+ * dB への変換は 0 の扱いごとに名前を分けてある（式が違えば結果の最下位ビットや 0 の値が変わるので、1 つに寄せない）
  *
  * - 名前なし（ampDb・powerDb）: 0 を足さない。0 は −∞、負は NaN
  * - Plus: 入力に下駄 eps を足してから変換する。0 は 20·log10(eps) や 10·log10(eps)
  * - Floor: 入力を下限 floor で止めてから変換する
  * - toDb は Plus の eps が 1e-20 のもの（スペクトル表示で前からある名前）。snrDb は誤差が 0 以下のとき +∞ を返す
+ *
+ * dB からの変換は dbToAmp・dbToPower
  */
+
+/** dB を振幅の倍率にする */
+export const dbToAmp = (db: number): number => 10 ** (db / 20);
+/** dB をパワーの倍率にする */
+export const dbToPower = (db: number): number => 10 ** (db / 10);
 
 /** 振幅を dB にする（0 は −∞） */
 export const ampDb = (a: number): number => 20 * Math.log10(a);

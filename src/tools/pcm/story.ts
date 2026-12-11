@@ -8,6 +8,7 @@ import { type Quant, quantize, stepOf } from '@lib/dsp/quantize';
 import { restore, sample } from '@lib/dsp/resample';
 import { ease, seg, tag } from '@lib/gfx/story-canvas';
 import { COL, readAt, surface, timeLabel, trigger, yAxisLabel } from '@lib/gfx/wave-canvas';
+import { dbToAmp } from '@lib/num/db';
 import { mod } from '@lib/num/mod';
 import { bitStr, levelList } from './fig';
 import { comma, kHzLabel } from './text';
@@ -44,7 +45,7 @@ interface Data {
 let D: Data | null = null;
 function data(): Data {
   if (D) return D;
-  const x = Float32Array.from(sine(440, F, DUR), (v) => v * 10 ** (-3 / 20)),
+  const x = Float32Array.from(sine(440, F, DUR), (v) => v * dbToAmp(-3)),
     s = sample(x, F, FS, true),
     q = quantize(s, N),
     o = restore(q.y, F, FS, x.length, 'smooth');

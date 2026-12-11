@@ -3,6 +3,7 @@
  * FFT → 1/3 バークの帯 → 位相の予測で調性を見る → 広がりを畳み込む → 帯ごとの信号対マスク比
  */
 import { fftRecurrence } from '@lib/dsp/fft-recurrence';
+import { dbToPower } from '@lib/num/db';
 
 const PI = Math.PI;
 /** 周波数からバークへ（Zwicker と Terhardt） */
@@ -15,7 +16,7 @@ export const ath = (f: number): number => {
 export const FULL_SCALE_SPL = 96;
 
 /** 広がり関数（Schroeder）。dz は影響する先までのバーク */
-const spread = (dz: number) => 10 ** ((15.81 + 7.5 * (dz + 0.474) - 17.5 * Math.sqrt(1 + (dz + 0.474) ** 2)) / 10);
+const spread = (dz: number) => dbToPower(15.81 + 7.5 * (dz + 0.474) - 17.5 * Math.sqrt(1 + (dz + 0.474) ** 2));
 /** 純音・雑音のマスカーの信号対マスク比 [dB] */
 const TMN = 29,
   NMT = 6;
@@ -88,7 +89,7 @@ export function psyTable(N: number, fs: number, sfb: readonly number[]): PsyTabl
     sLo,
     sHi,
     norm,
-    qt: Float64Array.from({ length: nb }, (_, i) => 10 ** ((ath((i * fs) / N) - FULL_SCALE_SPL) / 10)),
+    qt: Float64Array.from({ length: nb }, (_, i) => dbToPower(ath((i * fs) / N) - FULL_SCALE_SPL)),
     lim: Float64Array.from(sfb, (v) => (v / end) * (N / 2)),
     win: Float64Array.from({ length: N }, (_, i) => 0.5 - 0.5 * Math.cos((2 * PI * (i + 0.5)) / N)),
   };
@@ -157,7 +158,7 @@ export function analyze(tab: PsyTable, x: ArrayLike<number>, center: number, pre
     }
     const cb = a > 0 ? b / a : 1,
       tb = Math.min(1, Math.max(0, -0.299 - 0.43 * Math.log(Math.max(cb, 1e-6))));
-    thrP[j] = a * norm[j] * 10 ** (-(tb * TMN + (1 - tb) * NMT) / 10);
+    thrP[j] = a * norm[j] * dbToPower(-(tb * TMN + (1 - tb) * NMT));
   }
   const n = lim.length - 1,
     ratio = new Float64Array(n);

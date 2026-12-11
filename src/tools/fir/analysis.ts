@@ -4,7 +4,7 @@
  */
 
 import { fftArrays } from '@lib/dsp/fft';
-import { ampDb } from '@lib/num/db';
+import { ampDb, dbToPower } from '@lib/num/db';
 import { type Band, type Resp, twoEdges } from './spec';
 
 /* ---------- 周波数特性 ---------- */
@@ -235,7 +235,7 @@ export function iirOrder(t: Resp, f1: number, f2: number, df: number, ap: number
       map = (s: number) => (bp ? Math.abs(s * s - o2) / (B * s) : (B * s) / Math.abs(o2 - s * s));
     k = 1 / Math.min(map(s1), map(s2));
   }
-  const k1 = Math.sqrt((10 ** (ap / 10) - 1) / (10 ** (as / 10) - 1)),
+  const k1 = Math.sqrt((dbToPower(ap) - 1) / (dbToPower(as) - 1)),
     kp = Math.sqrt(1 - k * k),
     k1p = Math.sqrt(1 - k1 * k1);
   const ne = (ellipKc(kp) * ellipKc(k1)) / (ellipKc(k) * ellipKc(k1p)),

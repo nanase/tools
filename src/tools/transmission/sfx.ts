@@ -5,6 +5,7 @@
  * 表は 2 ms ごと・100 Hz から 1/3 オクターブ刻みの 22 帯域。値は最大を 0 とした dB で、1 文字が 1 値（'0' が 0 dB、1 つ進むごとに −1 dB）
  */
 import { fftArrays } from '@lib/dsp/fft';
+import { dbToAmp } from '@lib/num/db';
 import { lcgNr } from '@lib/num/rng';
 
 export type SfxKind = 'press' | 'release' | 'gear';
@@ -90,7 +91,7 @@ export function makeSfx(kind: SfxKind, fs: number): Float32Array {
         u = k - k0,
         d = row[k0] * (1 - u) + row[Math.min(BANDS - 1, k0 + 1)] * u,
         /* 100 Hz より下は絞る */
-        g = 10 ** (d / 20) * ((i * fs) / NF < F0 ? 0.1 : 1);
+        g = dbToAmp(d) * ((i * fs) / NF < F0 ? 0.1 : 1);
       re[i] *= g;
       im[i] *= g;
       if (i > 0 && i < NF / 2) {

@@ -5,6 +5,8 @@
  * 2 つは割合を決めて同時に鳴らせる。走行音（歯車と転がり）とレールの継ぎ目の音は別に足す。ステレオでは 2 台のインバータを左右へ振り、
  * 継ぎ目の音は聞く席より前の車軸（左）から後ろの車軸（右）へ移る。切り替えの折り返しを減らすため 8 倍の標本化周波数で計算して落とす
  */
+
+import { dbToAmp } from '@lib/num/db';
 import { lcgNrStep } from '@lib/num/rng';
 import { axleOffsets, type Car, f1Of, gateOn, pick, type Run, seatAt, WHEEL } from './cars';
 import { V_TOP } from './drive';
@@ -246,9 +248,8 @@ const RAIL_BANDS = [
 const SOUND = 340;
 /** 打音の鳴り終わりまでの時間 [s]。過ぎたら計算しない */
 const RAIL_RING = 2;
-const dbGain = (v: number): number => 10 ** (v / 20);
 /** 距離 d [m] での打音の大きさ: 近い範囲の急な減りと、遠くまで届く緩やかな減りの和。遠いほうの −9 dB はユーザの試聴で決めた */
-export const railLevel = (d: number): number => dbGain(-3 * d) + dbGain(-9 - 0.3 * d);
+export const railLevel = (d: number): number => dbToAmp(-3 * d) + dbToAmp(-9 - 0.3 * d);
 
 /** レールの継ぎ目の音: 車軸が継ぎ目を踏むたびに帯域ごとの音量の山を足す */
 class Thumps {
@@ -278,11 +279,11 @@ class Thumps {
   Rv = 0;
   constructor(private readonly fs: number) {
     this.bands = RAIL_BANDS.map((b) => ({
-      g: dbGain(b.db),
+      g: dbToAmp(b.db),
       dist: b.dist,
       qf: Math.exp(-1 / (b.fast * fs)),
       qs: Math.exp(-1 / (b.slow * fs)),
-      ts: dbGain(b.tail),
+      ts: dbToAmp(b.tail),
       fl: Biquad.make('bp', b.f, fs, b.q),
       fr: Biquad.make('bp', b.f, fs, b.q),
     }));
@@ -322,7 +323,7 @@ class Thumps {
       at = ((this.w + delay) % this.size) * this.nb * 2,
       over = Math.max(0, d - 5);
     this.bands.forEach((b, k) => {
-      const g = a * dbGain(-b.dist * over);
+      const g = a * dbToAmp(-b.dist * over);
       this.queue[at + k * 2] += g * pL;
       this.queue[at + k * 2 + 1] += g * pR;
     });
@@ -424,7 +425,7 @@ export class Inverter {
   motorDry = 1;
   road = true;
   /** 走行音の音量の倍率（ページの既定の −6 dB） */
-  roadLevel = 10 ** (-6 / 20);
+  roadLevel = dbToAmp(-6);
   /** 継ぎ目の間隔 [m]。0 なら音を出さない */
   rail = 25;
   /** 連結部寄りの席で聞くか（false は車両の中央） */
@@ -568,7 +569,7 @@ export class Inverter {
       this.hit[i] = k;
       if (r.v < 1) return;
       const d = Math.abs(x - seat),
-        g = amp * railLevel(d) * dbGain(this.jointDb(k) + HIT_SD * this.th.gauss());
+        g = amp * railLevel(d) * dbToAmp(this.jointDb(k) + HIT_SD * this.th.gauss());
       if (g < 2e-3) return;
       /* 前（左）から後ろ（右）へ移る。遠い音ほど左右に広がらない */
       const pos = (Math.max(-1, Math.min(1, (x - seat) / 5)) * 30) / (30 + d),
