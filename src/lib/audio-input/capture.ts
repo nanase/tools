@@ -17,6 +17,8 @@ export type Src = 'mic' | 'file' | 'test';
 export const NB = 32768;
 /** テスト信号の標本化周波数 */
 const TFS = 48000;
+/** 読み込んだあと、AudioContext の再開を待つ上限 [ms] */
+const WAKE_MS = 500;
 
 const AC = audioCtor();
 
@@ -52,6 +54,8 @@ export class AudioIn {
   micMsg = '';
   /** ファイルの知らせ（読めなかったとき） */
   fileMsg = '';
+  /** ファイル以外の入力元にいる間に読み込みに失敗した（入力元を変えるまで、ファイルの行の外でも知らせる） */
+  fileUnseen = false;
   buf: AudioBuffer | null = null;
   file = '';
   playing = false;
@@ -63,8 +67,12 @@ export class AudioIn {
   epoch = 0;
 
   private g: Graph | null = null;
+  /** モニタを入れようとして、AudioContext を作れなかった */
+  private noGraph = false;
   /** 最後に渡されたファイルの番号 */
   private job = 0;
+  /** 最後のファイルを渡されたあとに、マイクの開始を押した */
+  private micUsed = false;
   private readonly rL = new Float32Array(NB);
   private readonly rR = new Float32Array(NB);
   /** テスト信号の次に書く標本の番号と、最後に作った時刻 */
@@ -151,6 +159,7 @@ export class AudioIn {
     mon.gain.value = 0;
     mon.connect(ac.destination);
     this.g = { ac, sp, aL, aR, mon };
+    this.noGraph = false;
     return this.g;
   }
   /** 表示とモニタへつなぐ。モノラルは CH1 と CH2 に同じ音を入れる */
@@ -182,6 +191,7 @@ export class AudioIn {
     this.micStop();
     this.pause();
     this.src = v;
+    this.fileUnseen = false;
     this.clear();
     this.run = false;
     if (v === 'mic') this.monOn = false;
@@ -200,17 +210,21 @@ export class AudioIn {
       if (this.playing) this.pause();
       else {
         await this.resume();
-        this.play();
+        /* 再開を待つ間に、押し直されて鳴り始めたか、入力元が変わったら鳴らさない */
+        if (this.src === 'file' && !this.playing) this.play();
       }
     } else {
       this.run = !this.run;
       this.last = perfNow();
+      /* ファイルを落として作った AudioContext は、止まったままのことがある */
+      void this.resume();
       void this.syncMon();
     }
     this.onChange();
   }
 
   private async micStart(): Promise<void> {
+    this.micUsed = true;
     if (!AC || !navigator.mediaDevices?.getUserMedia) {
       this.micMsg = 'この環境ではマイクを使えません';
       return;
@@ -226,17 +240,36 @@ export class AudioIn {
       this.micMsg = micErrorMessage(e);
       return;
     }
-    /* 許可を待つ間に入力元を変えたら使わない */
-    if (this.src !== 'mic') {
+    const release = () => {
       for (const t of st.getTracks()) t.stop();
       this.micMsg = '';
+    };
+    /* 許可を待つ間に入力元を変えたら使わない */
+    if (this.src !== 'mic') {
+      release();
       return;
     }
-    const g = this.graph();
-    if (!g) return;
-    await this.resume();
-    const node = g.ac.createMediaStreamSource(st);
-    this.route(node, st.getAudioTracks()[0]?.getSettings().channelCount || 1);
+    let node: MediaStreamAudioSourceNode;
+    try {
+      const g = this.graph();
+      if (!g) {
+        release();
+        return;
+      }
+      await this.resume();
+      /* 再開を待つ間に入力元を変えたら使わない */
+      if (this.src !== 'mic') {
+        release();
+        return;
+      }
+      node = g.ac.createMediaStreamSource(st);
+      this.route(node, st.getAudioTracks()[0]?.getSettings().channelCount || 1);
+    } catch (e) {
+      /* 組み立てられなければ、取ったマイクを手放す */
+      release();
+      this.micMsg = micErrorMessage(e);
+      return;
+    }
     this.mic = { st, node };
     this.run = true;
     this.micMsg = '';
@@ -251,9 +284,14 @@ export class AudioIn {
   }
 
   /* ---------- ファイル ---------- */
-  /** 読み込んで先頭から再生する。読み込みの途中で次のファイルを渡されたら、前のものの結果は捨てる */
+  /**
+   * 読み込んで、入力元をファイルにして先頭から再生する。読み込みの途中で次のファイルを渡されたら、前のものの結果は捨てる。
+   * 途中でマイクの開始を押してマイクのままなら、読んだ音を持つだけにする。AudioContext を再開できないうちは再生せずに待つ
+   */
   async open(f: File): Promise<void> {
     const mine = ++this.job;
+    this.micUsed = false;
+    this.fileUnseen = false;
     let g: Graph | null = null;
     try {
       g = this.graph();
@@ -261,7 +299,7 @@ export class AudioIn {
       /* 作れない環境 */
     }
     if (!g) {
-      this.fileMsg = 'この環境では音声を扱えません';
+      this.failFile('この環境では音声を扱えません');
       this.onChange();
       return;
     }
@@ -269,20 +307,36 @@ export class AudioIn {
     this.loading = true;
     this.onChange();
     try {
-      await this.resume();
+      /* 一度も操作していないページでは resume が終わらないので、復号の前には待たない */
+      const woke = this.resume();
       const buf = await g.ac.decodeAudioData(await f.arrayBuffer());
+      if (g.ac.state !== 'running') await Promise.race([woke, new Promise((ok) => setTimeout(ok, WAKE_MS))]);
       if (mine !== this.job) return;
-      this.micStop();
-      this.pause();
-      Object.assign(this, { buf, file: f.name, off: 0, fileMsg: '', src: 'file' as Src, monOn: true });
-      this.clear();
-      this.play();
+      this.take(buf, f.name, g.ac.state === 'running');
     } catch {
       if (mine !== this.job) return;
-      this.fileMsg = 'このファイルを読み込めませんでした（WAV・MP3・FLAC など）';
+      this.failFile('このファイルを読み込めませんでした（WAV・MP3・FLAC など）');
     }
     this.loading = false;
     this.onChange();
+  }
+  /** 読めた音を持つ。canPlay が偽なら再生せず、押されるのを待つ */
+  private take(buf: AudioBuffer, file: string, canPlay: boolean): void {
+    const loaded = { buf, file, off: 0, fileMsg: '' };
+    if (this.src === 'mic' && this.micUsed) {
+      Object.assign(this, loaded);
+      return;
+    }
+    this.micStop();
+    this.pause();
+    Object.assign(this, { ...loaded, src: 'file' as Src, monOn: true, run: false });
+    this.clear();
+    if (canPlay) this.play();
+    else void this.syncMon();
+  }
+  private failFile(msg: string): void {
+    this.fileMsg = msg;
+    this.fileUnseen = this.src !== 'file';
   }
   /** 再生位置（秒） */
   get pos(): number {
@@ -319,7 +373,12 @@ export class AudioIn {
   /* ---------- モニタ ---------- */
   async setMon(on: boolean): Promise<void> {
     this.monOn = on && this.src !== 'mic';
-    if (on && this.graph()) await this.resume();
+    try {
+      if (on && this.graph()) await this.resume();
+    } catch {
+      /* 作れない環境。テスト信号を鳴らせないことは testMute で知らせる */
+      this.noGraph = true;
+    }
     await this.syncMon();
     this.onChange();
   }
@@ -357,8 +416,8 @@ export class AudioIn {
       this.tNode = null;
     }
   }
-  /** テスト信号をモニタで鳴らせない環境か（AudioWorklet を読み込めなかった） */
+  /** テスト信号をモニタで鳴らせない環境か（AudioContext を作れないか、AudioWorklet を読み込めなかった） */
   get testMute(): boolean {
-    return this.wk === false || !AC;
+    return this.wk === false || this.noGraph || !AC;
   }
 }

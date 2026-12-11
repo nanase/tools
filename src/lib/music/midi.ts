@@ -80,6 +80,8 @@ export class MidiIn {
   private readonly held = new Map<string, Set<number>>();
   /** 機器の一覧が変わったとき（抜き差し） */
   onList?: () => void;
+  /** 打鍵を渡したあと */
+  onNote?: () => void;
 
   constructor(private readonly sink: MidiSink) {}
 
@@ -159,6 +161,7 @@ export class MidiIn {
     if (m.t === 'on') {
       h.add(keyOf(m.ch, m.note));
       this.sink.on(m.note, m.vel, m.ch);
+      this.onNote?.();
     } else if (m.t === 'off') {
       if (h.delete(keyOf(m.ch, m.note))) this.sink.off(m.note, m.ch);
     } else if (m.t === 'cc') this.sink.cc?.(m.num, m.v, m.ch);
@@ -187,7 +190,8 @@ const ALL = 'すべての機器';
 
 /**
  * MIDI の枠（MidiPanel.astro）。使えない環境では枠を出さない。
- * 開始を押すと、音の準備（ready）と許可の求めを同じ操作で済ませる
+ * 開始を押すと、音の準備（ready）と許可の求めを同じ操作で済ませる。
+ * 準備に失敗した知らせは、後の打鍵・画面の操作・機器の抜き差しで準備ができたら消し、できないうちは残す
  */
 export class MidiBox {
   readonly midi: MidiIn;
@@ -196,6 +200,8 @@ export class MidiBox {
   private readonly dev = $<HTMLSelectElement>('#midi-dev');
   private readonly ch = $<HTMLSelectElement>('#midi-ch');
   private readonly msg = $('#midi-msg');
+  /** 音を出せなかった知らせを出している */
+  private failed = false;
 
   constructor(
     sink: MidiSink,
@@ -209,7 +215,13 @@ export class MidiBox {
     this.midi = new MidiIn(sink);
     if (!midiOk()) return;
     this.box.hidden = false;
-    this.midi.onList = () => this.list();
+    this.midi.onList = () => {
+      this.list();
+      void this.recheck(true);
+    };
+    this.midi.onNote = () => void this.recheck();
+    /* ページの操作で音が出たことは分からないので、指を離したときとキーを押したときに確かめ直す */
+    for (const t of ['pointerup', 'keydown']) document.addEventListener(t, () => void this.recheck(), true);
     this.btn.addEventListener('click', () => void (this.midi.running ? this.stop() : this.start()));
     this.dev.addEventListener('change', () => {
       store('midi-dev', this.dev.value);
@@ -238,11 +250,31 @@ export class MidiBox {
     this.list(storedString('midi-dev') ?? '');
     this.midi.select(this.dev.value);
     this.sync();
-    if (!(await snd)) this.say(NO_SOUND);
+    if (!(await snd) && this.midi.running) {
+      this.failed = true;
+      this.say(NO_SOUND);
+    }
+  }
+
+  /**
+   * 音を出せなかった知らせを出していれば、音の準備を確かめ直し、できたら消す。
+   * open は、代わりに機器がないことを知らせるときに閉じた枠を開くか。打鍵と画面の操作では開かない
+   * （見出しを押して閉じる操作でも確かめ直しは走る）
+   */
+  private async recheck(open = false): Promise<void> {
+    if (!this.failed || !(await this.opt.ready()) || !this.failed) return;
+    this.failed = false;
+    this.sayDevice(open);
+  }
+
+  /** 機器がつながっていなければ知らせ、つながっていれば知らせを消す */
+  private sayDevice(open = true): void {
+    this.say(this.midi.inputs().length ? '' : NO_DEVICE, open);
   }
 
   private stop(): void {
     this.midi.stop();
+    this.failed = false;
     this.list();
     this.sync();
     this.say('');
@@ -268,7 +300,7 @@ export class MidiBox {
     );
     this.dev.value = want;
     this.dev.disabled = !this.midi.running;
-    if (this.midi.running) this.say(ins.length ? '' : NO_DEVICE);
+    if (this.midi.running && !this.failed) this.sayDevice();
   }
 
   private sync(): void {
@@ -277,11 +309,11 @@ export class MidiBox {
     this.dev.disabled = !on;
   }
 
-  /** メッセージを出す。閉じた枠では見えないので、出すときは枠を開く */
-  private say(s: string): void {
+  /** メッセージを出す。閉じた枠では見えないので、出すときは枠を開く（open が false なら開かない） */
+  private say(s: string, open = true): void {
     if (this.msg.textContent !== s) this.msg.textContent = s;
     this.msg.classList.toggle('er', !!s);
-    if (s && this.box.classList.contains('shut')) $('#hd-midi').click();
+    if (open && s && this.box.classList.contains('shut')) $('#hd-midi').click();
   }
 
   /** 最後に弾いた音を出す: 音名・ベロシティ（1〜127）・楽器の値（「3.2 m/s」など）。入力の行のない枠では何もしない */

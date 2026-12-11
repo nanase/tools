@@ -50,6 +50,10 @@ export class PianoAudio {
   /** Worker を使えないときの、主スレッドの模型 */
   private local: Piano | null = null;
   private seq = 0;
+  /** 計算の Worker が壊れた（読み込めないなど）。もう鳴らせない */
+  broken = false;
+  /** 計算の Worker が壊れたとき */
+  onBroken: (() => void) | null = null;
   /** 止めた回数 */
   private gen = 0;
   private readonly waits = new Map<number, (v: StringView) => void>();
@@ -75,8 +79,8 @@ export class PianoAudio {
   }
 
   /** 使える状態にする。鳴らせなければ false */
-  ready(): Promise<boolean> {
-    return this.wk.ready();
+  async ready(): Promise<boolean> {
+    return (await this.wk.ready()) && !this.broken;
   }
 
   /** ワークレットを読み込んだあとに、音の経路を作る */
@@ -109,6 +113,10 @@ export class PianoAudio {
         const f = this.waits.get(e.data.id);
         this.waits.delete(e.data.id);
         f?.(e.data.view);
+      };
+      w.onerror = () => {
+        this.broken = true;
+        this.onBroken?.();
       };
       this.synth = w;
     } catch {

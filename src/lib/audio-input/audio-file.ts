@@ -1,6 +1,7 @@
 /**
  * 音声ファイルを選ぶ・枠へ落とすと、先頭の数秒を読み込む。ページごとの違いは、使う AudioContext と、復号した音から取り出す形
  * （take）、読み込めたあとの動き（onLoad）として受け取る。知らせの文（読み込み中・ファイル名と長さ・読めなかったとき）は共通。
+ * ファイルの行を出していない入力のときは、読み込み中と失敗を行の外（away）にも出す。
  * 1 回読み込んで持つ入力で、capture.ts の AudioIn（ファイルを再生しながら解析器へ流し続ける入力）とは別のもの
  */
 import { writeText } from '@lib/ui/dom';
@@ -13,6 +14,10 @@ export interface AudioFileOpts {
   drop: HTMLElement;
   /** 知らせを出す要素。読めなかったときは er クラスを付ける */
   msg: Element;
+  /** ファイルの行の外に知らせを出す要素と、行を出しているか。省くと行の中だけで知らせる */
+  away?: { msg: Element; shown: () => boolean };
+  /** ファイルを渡されるたびに呼ぶ。返した関数が読み込めたときに真なら、取り出すだけにして onLoad を呼ばない（入力を切り替えない） */
+  holdSwitch?: () => () => boolean;
   /** 先頭から使う長さ [s] */
   max: number;
   /** 復号に使う AudioContext。作れなければ null か例外（その環境では音声を扱えない） */
@@ -25,13 +30,31 @@ export interface AudioFileOpts {
   sep?: string;
 }
 
-/** 選ぶ・落とす操作を結び、ファイルを渡されるたびに読み込む */
-export function bindAudioFile(o: AudioFileOpts): void {
+/** 選ぶ・落とす操作を結び、ファイルを渡されるたびに読み込む。返すのは、入力の選択を変えたあとに呼ぶ関数 */
+export function bindAudioFile(o: AudioFileOpts): () => void {
   /** 最後に渡されたファイルの番号。読み込みの途中で次を渡されたら、前のものの結果は捨てる */
   let job = 0;
+  let loading = false;
+  /** ファイルの行を出していない間の失敗の文。入力の選択を変えたら下ろす */
+  let unseen = '';
+  function tellAway(): void {
+    if (!o.away) return;
+    const { msg, shown } = o.away;
+    writeText(msg, shown() ? '' : loading ? 'ファイルを読み込み中…' : unseen);
+    msg.classList.toggle('er', !loading && unseen !== '');
+  }
+  /** ファイルの行の文を書き、行の外の知らせも合わせる */
+  function tell(text: string, kind: '' | 'busy' | 'er'): void {
+    writeText(o.msg, text);
+    o.msg.classList.toggle('er', kind === 'er');
+    loading = kind === 'busy';
+    unseen = kind === 'er' && !o.away?.shown() ? text : '';
+    tellAway();
+  }
   async function open(f: File | undefined): Promise<void> {
     if (!f) return;
     const mine = ++job;
+    const held = o.holdSwitch?.();
     let a: BaseAudioContext | null = null;
     try {
       a = o.context();
@@ -39,27 +62,21 @@ export function bindAudioFile(o: AudioFileOpts): void {
       /* 作れない環境 */
     }
     if (!a) {
-      writeText(o.msg, 'この環境では音声を扱えません');
+      tell('この環境では音声を扱えません', 'er');
       return;
     }
-    writeText(o.msg, '読み込み中…');
-    o.msg.classList.remove('er');
+    tell('読み込み中…', 'busy');
     try {
       const b = await a.decodeAudioData(await f.arrayBuffer());
       if (mine !== job) return;
       o.take(b, Math.min(b.length, Math.round(b.sampleRate * o.max)));
-      writeText(
-        o.msg,
-        `${f.name}${o.sep ?? '・'}${b.duration <= o.max ? `${b.duration.toFixed(1)} 秒` : `先頭 ${o.max} 秒`}`,
-      );
-      o.msg.classList.remove('er');
+      tell(`${f.name}${o.sep ?? '・'}${b.duration <= o.max ? `${b.duration.toFixed(1)} 秒` : `先頭 ${o.max} 秒`}`, '');
     } catch {
       if (mine !== job) return;
-      writeText(o.msg, 'このファイルを読み込めませんでした（WAV・MP3・FLAC など）');
-      o.msg.classList.add('er');
+      tell('このファイルを読み込めませんでした（WAV・MP3・FLAC など）', 'er');
       return;
     }
-    o.onLoad();
+    if (!held?.()) o.onLoad();
   }
   o.button.addEventListener('click', () => o.input.click());
   o.input.addEventListener('change', () => {
@@ -78,4 +95,8 @@ export function bindAudioFile(o: AudioFileOpts): void {
     o.drop.classList.remove('drop');
     void open(e.dataTransfer?.files[0]);
   });
+  return () => {
+    unseen = '';
+    tellAway();
+  };
 }
