@@ -12,9 +12,7 @@
 /* 試聴: 入力の音と再生を枠の右上に並べる */
 .srcbar{display:flex;align-items:center;gap:8px}
 @media (--max-479){.srcbar{gap:6px}.srcbar .seg button,.zbar button{padding:0 6px}}
-.z-msg,.snd-msg{margin:8px 8px 0}
-/* 音の知らせは、空でも場所を取る（site.css の .snd-msg は空の間は隠す） */
-.snd-msg:empty{display:block}
+.z-msg{margin:8px 8px 0}
 .a-z>.ptab{margin-top:10px}
 /* 記号の列（A_min が入る幅） */
 .a-fr .prow{--sw:2.2rem}
