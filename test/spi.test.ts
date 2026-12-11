@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { hex } from '../src/lib/bus/format';
 import {
   type Config,
@@ -13,7 +13,10 @@ import {
   VP,
   valAt,
 } from '../src/tools/spi/bus';
+import { busCSCol } from '../src/tools/spi/column';
 import { fmtMargin } from '../src/tools/spi/format';
+import { COL } from '../src/tools/spi/paint';
+import { busCS } from '../src/tools/spi/row';
 import { say } from '../src/tools/spi/story';
 
 const base: Config = {
@@ -181,7 +184,7 @@ describe('語り', () => {
     expect(x && say(s, x.e.t).t).toBe('SCK ↑ 読み取り ― MISO の遅れで読み取りと重なり、値は不定');
     expect(says(s).some((t) => t.includes('同じエッジ'))).toBe(false);
   });
-  it('モードの不一致では、余裕が負でも MISO の遅れを理由にしない', () => {
+  it('読むエッジが逆のモードの不一致では、余裕が負でも MISO の遅れを理由にしない', () => {
     const s = run({ mode: 0, dest: M1, f: 20e6, len: 3 });
     expect(s.margin).toBeLessThan(0);
     expect(resultOf(s)).toBe('mode');
@@ -295,9 +298,9 @@ describe('モードの判定と遅れ', () => {
     expect(t).toContain('SCK ↓ 読み取り ― MISO の遅れで、最初のビットがまだ届かない');
     expect(t.some((x) => x.includes('まだ出していない') || x.includes('同じエッジ'))).toBe(false);
   });
-  it('CPHA 0 のマスタで CPHA 1 の機器を読むのは、遅れが大きくてもモードの不一致', () => {
-    expect(resultOf(run({ mode: 0, dest: M3, f: 50e6, len: 3 }))).toBe('mode');
-    expect(resultOf(run({ mode: 2, dest: M1, f: 50e6, len: 3 }))).toBe('mode');
+  it('CPHA 0 のマスタで CPHA 1 の機器を読むのは、遅れが大きくてもモードを理由に残す', () => {
+    expect(resultOf(run({ mode: 0, dest: M3, f: 50e6, len: 3 }))).toBe('mode-late');
+    expect(resultOf(run({ mode: 2, dest: M1, f: 50e6, len: 3 }))).toBe('mode-late');
   });
   it('余裕がちょうど 0 の周波数は成功', () => {
     /* 往復の遅れ 38.4 ns とセットアップ時間 4 ns の和が、ちょうど半周期 */
@@ -326,5 +329,103 @@ describe('モードの判定と遅れ', () => {
     expect(s.hopLate).toBe(false);
     expect(s.errS).toBe(false);
     expect(resultOf(s)).toBe('late');
+  });
+});
+
+describe('CPHA だけが違うときの遅れ', () => {
+  /** 読むエッジはそろっていて、CPHA だけが合わない組 */
+  const PAIRS = [
+    [0, M3],
+    [2, M1],
+  ] as const;
+  /** マスタが読むエッジの一言。バイトの終わりのエッジも含む */
+  const reads = (s: Sim) => s.samples.filter((x) => x.i === 0).map((x) => ({ b: x.b, say: say(s, x.e.t) }));
+
+  it.each(PAIRS)('モード %i のマスタ: 最初の読み取りはモード、届く前の読み取りは遅れを挙げる', (mode, dest) => {
+    const s = run({ mode, dest, f: 50e6, len: 3 }),
+      [first, ...rest] = reads(s),
+      unsent = rest.filter((x) => x.b.why === 'z' || x.b.why === 'idle');
+    expect(resultOf(s)).toBe('mode-late');
+    expect(first.say).toEqual({
+      t: expect.stringContaining(`${DEVS[dest].name}は最初のビットをまだ出していない`),
+      w: 'x',
+    });
+    expect(unsent.length).toBeGreaterThan(0);
+    for (const x of unsent)
+      expect(x.say).toEqual({ t: expect.stringContaining('MISO の遅れで、最初のビットがまだ届かない'), w: 'x' });
+    expect(says(s).some((t) => t.includes('同じエッジ'))).toBe(false);
+  });
+  it('読み取りと重なるビットは、同じエッジではなく遅れを理由にする', () => {
+    const x = reads(run({ mode: 0, dest: M3, f: 50e6, len: 3 })).filter((v) => v.b.why === 'race');
+    expect(x.length).toBeGreaterThan(0);
+    for (const v of x.filter((v) => !v.say.t.includes('バイト目')))
+      expect(v.say.t).toContain('MISO の遅れで読み取りと重なり、値は不定');
+  });
+  it('遅れた値を読み違えるエッジは、モードがそろうときと同じ数だけ前のビットを挙げる', () => {
+    const s = run({ mode: 2, dest: M1, f: 50e6, len: 3 }),
+      sent = DEVS[M1].rep.flatMap((v) => [7, 6, 5, 4, 3, 2, 1, 0].map((k) => (v >> k) & 1)),
+      all = reads(s);
+    /* 模擬でも、マスタが読むのは 4 ビット前に出されたビット */
+    for (const [m, x] of all.entries()) if (!x.b.why) expect(x.b.v).toBe(sent[m - 4]);
+    const wrong = all.filter((v) => !v.b.why && v.b.wrong && !v.say.t.includes('バイト目'));
+    expect(wrong.length).toBeGreaterThan(0);
+    for (const v of wrong) expect(v.say.t).toContain('4 つ前のビット');
+  });
+  it.each(PAIRS)('モード %i のマスタ: 遅れが間に合えば、理由はモードだけ', (mode, dest) => {
+    const s = run({ mode, dest });
+    expect(resultOf(s)).toBe('mode');
+    expect(says(s).some((t) => t.includes('遅れ'))).toBe(false);
+  });
+  it('どの長さと速さでも、一言が遅れを挙げるのは結果の理由に遅れがあるときだけ', () => {
+    for (const [mode, dest] of PAIRS)
+      for (const len of [0.05, 0.1, 0.5, 1, 2, 3])
+        for (const f of [1e6, 5e6, 8e6, 10e6, 12e6, 15e6, 17e6, 17.3e6, 20e6, 30e6, 50e6]) {
+          const s = run({ mode, dest, len, f }),
+            res = resultOf(s),
+            t = says(s),
+            at = [mode, len, f, res];
+          expect(res).toBe(s.margin < 0 ? 'mode-late' : 'mode');
+          expect([...at, t.some((x) => x.includes('MISO の遅れ'))]).toEqual([...at, s.margin < 0]);
+          expect([...at, t.some((x) => x.includes('まだ出していない'))]).toEqual([...at, true]);
+          expect([...at, t.some((x) => x.includes('同じエッジ'))]).toEqual([...at, false]);
+        }
+  });
+});
+
+describe('配線図の機器のモード', () => {
+  /** 描いた文字と、そのときの色を記録する文脈 */
+  function recorder() {
+    const texts: [string, unknown][] = [],
+      state: Record<string | symbol, unknown> = {};
+    const g = new Proxy(state, {
+      get: (o, k) => {
+        if (k === 'fillText') return (t: string) => texts.push([t, o.fillStyle]);
+        if (k === 'measureText') return () => ({ width: 0 });
+        return k in o ? o[k] : () => {};
+      },
+    }) as unknown as CanvasRenderingContext2D;
+    return { g, texts };
+  }
+  beforeAll(() => {
+    vi.stubGlobal('Path2D', class {});
+    for (const k of Object.keys(COL) as (keyof typeof COL)[]) COL[k] = '#000000';
+    COL.warn = '#ff0000';
+  });
+  afterAll(() => vi.unstubAllGlobals());
+
+  it.each([
+    ['横に並べる形', busCS, 640],
+    ['縦に積む形', busCSCol, 400],
+  ] as const)('%s: マスタのモードで読めない機器のモードを赤くする', (_, draw, w) => {
+    for (const mode of [0, 1, 2, 3] as const)
+      for (const dest of [0, 1, 2]) {
+        const s = run({ mode, dest }),
+          { g, texts } = recorder();
+        draw(g, s, 0, w, 260);
+        /* 文字はマスタ、機器の順に描く */
+        const red = texts.filter(([t]) => t.startsWith('モード ')).map(([, c]) => c === COL.warn);
+        expect(red).toHaveLength(4);
+        expect([mode, dest, red[dest + 1]]).toEqual([mode, dest, resultOf(s) !== 'ok']);
+      }
   });
 });

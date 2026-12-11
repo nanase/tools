@@ -138,6 +138,9 @@ export interface Sim {
 export const bin = (v: number): string => v.toString(2).padStart(8, '0');
 /** 読む辺が立ち上がりか（モード 0・3 は立ち上がりで読む） */
 export const sampleRising = (m: Mode): boolean => ((m >> 1) ^ (m & 1)) === 0;
+/** マスタのモードで機器を読めるか。読む辺がそろっていても、CPHA 0 のマスタは CPHA 1 の機器が最初のビットを出す前に読む */
+export const modeFits = (dev: Mode, master: Mode): boolean =>
+  sampleRising(dev) === sampleRising(master) && (dev & 1) <= (master & 1);
 /** 時刻 t の値（arr は時刻の順） */
 export function valAt<T extends { t: number }>(arr: readonly T[], t: number): T {
   let r = arr[0];
@@ -323,10 +326,7 @@ export function simulate(c: Config): Sim {
   const rt = 2 * d + (chain ? LEDS[2].tv : DEVS[c.dest].tv);
   const spare = h - rt - TSU;
   const hopLate = chain && h < Math.max(LEDS[0].tv, LEDS[1].tv) + TSU - EPS;
-  /* 読む辺がそろっていても、CPHA 0 のマスタは、CPHA 1 の機器が最初のビットを出す前に読む */
-  const modeOk = (chain ? LEDS : sel.map((s) => DEVS[s])).every(
-    (x) => sampleRising(x.mode) === sampleRising(c.mode) && (x.mode & 1) <= (c.mode & 1),
-  );
+  const modeOk = (chain ? LEDS : sel.map((s) => DEVS[s])).every((x) => modeFits(x.mode, c.mode));
   return {
     c,
     T,
@@ -370,12 +370,26 @@ const orderMatters = (s: Sim): boolean => s.c.order === 'lsb' && anyMirrors([...
 /** n バイト目の交換で、マスタか宛先（デイジーチェーンは LED 1）の受け取る値がビットの順で変わるか */
 export const orderMattersAt = (s: Sim, n: number): boolean =>
   s.c.order === 'lsb' && anyMirrors([s.c.data[n], s.want.get(0)?.[n] ?? 0]);
-/** 結果の種類。late で始まる種類は MISO の遅れが、order で終わる種類はビットの順の違いが理由に入る */
-export type Res = 'ok' | 'both' | 'mode' | 'late' | 'late-hop' | 'late-order' | 'late-hop-order' | 'order' | 'bad';
+/** 結果の種類。late を含む種類は MISO の遅れが、order で終わる種類はビットの順の違いが理由に入る */
+export type Res =
+  | 'ok'
+  | 'both'
+  | 'mode'
+  | 'mode-late'
+  | 'late'
+  | 'late-hop'
+  | 'late-order'
+  | 'late-hop-order'
+  | 'order'
+  | 'bad';
 export function resultOf(s: Sim): Res {
   if (!s.chain && s.c.both) return 'both';
   if (!s.errM && !s.errS) return 'ok';
-  if (!s.modeOk) return 'mode';
+  if (!s.modeOk) {
+    /* 読む辺がそろい CPHA だけが違うと、2 ビット目からはモードがそろうときと同じ時刻に読むので、遅れも理由になる */
+    const sameEdge = sampleRising(s.devs[s.sel[0] + 1].mode) === sampleRising(s.c.mode);
+    return sameEdge && s.margin < 0 ? 'mode-late' : 'mode';
+  }
   if (s.margin < 0) {
     /* LED 2・3 は前の LED の出力を読む */
     const late = s.hopLate && s.samples.some((x) => x.i > 1 && missed(x.b)) ? 'late-hop' : 'late';

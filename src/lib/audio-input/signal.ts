@@ -1,5 +1,6 @@
 /**
  * テスト信号（この端末の中で作る音）。表示（capture.ts）とモニタの AudioWorklet（worklet.ts）で同じ式を使う。
+ * 周期的な波形の 1 点（periodic）は、極と零点のページの試聴（tools/pole-zero/filter.ts）も使う。
  * CH1 = L、CH2 = R。標本の番号 n から直接求めるので、どこから書き始めても波形はつながる
  */
 import { random } from '@lib/num/rng';

@@ -6,8 +6,9 @@
 import { CalcLoop } from '@lib/audio/calc-loop';
 import { Deck } from '@lib/audio/deck';
 import { DeckPanel } from '@lib/audio/deck-panel';
-import { onPick, pickAct } from '@lib/audio/gesture';
+import { onPick } from '@lib/audio/gesture';
 import { levelLabel, snrLabel } from '@lib/audio/labels';
+import { PlayOnPick } from '@lib/audio/play-on-pick';
 import { type SrcName, TEST_FS } from '@lib/audio/test-source';
 import { ListenSource, type Rec, type SrcKind } from '@lib/audio-input/listen-source';
 import type { Law } from '@lib/dsp/quantize';
@@ -121,13 +122,10 @@ function drawBottom(): void {
 /* ---------- 試聴 ---------- */
 /* キーの値は方式とビット数で長さが変わる。いちばん長い値の高さを取っておき、折り返しで行を動かさない */
 const KEY_PH = [pcmLabel(11025, 8, 'mu'), pcmLabel(11025, 24, 'lin'), pcmLabel(192000, 8, 'a')];
-/** 止まっている間にサンプル音源・プリセットを選んだとき、計算し直した音がそろったら鳴らし始める */
-let startNext = false;
+const starter = new PlayOnPick(deck);
 const panel = new DeckPanel(deck, {
   root,
-  onToggle: () => {
-    startNext = false;
-  },
+  onToggle: () => starter.cancel(),
   onSelect: (e) => autoPlay(e),
 });
 for (const k of panel.keys) {
@@ -139,18 +137,7 @@ for (const k of panel.keys) {
  * next は計算し直した音がそろってから（前の条件の音を鳴らさない）
  */
 function autoPlay(e: Event, next = false): void {
-  if (input.rec.on || pickAct(e, deck.playing) !== 'start') return;
-  if (!next) {
-    void deck.play();
-    return;
-  }
-  startNext = true;
-  /* iPhone の Safari は、押した操作の中で resume しないと鳴らない */
-  void deck
-    .ctx()
-    ?.resume()
-    .catch(() => {});
-  run();
+  if (!input.rec.on && starter.pick(e, next)) run();
 }
 
 /* ---------- 入力 ---------- */
@@ -193,17 +180,14 @@ const calc = new CalcLoop<Job, Out>({
   }),
   empty: () => {
     res = null;
-    startNext = false;
+    starter.cancel();
     deck.set([], TEST_FS);
     show();
   },
   done: (out) => {
     res = out;
     deck.set([res.x, res.so, res.qy, res.bo], res.F);
-    if (startNext) {
-      startNext = false;
-      if (!deck.playing) void deck.play();
-    }
+    starter.ready();
     show();
   },
 });

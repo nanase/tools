@@ -11,6 +11,12 @@ import type { Deck } from './deck';
 export interface DeckPanelOpts {
   /** 図の根の要素。配色を読む元で、大きさが変わったら描き直す */
   root: Element;
+  /** 試聴する音のキーのクラス。省くと pcm-key（styles/pcm.css） */
+  keyClass?: string;
+  /** 全体の波形の色。省くと薄い文字の色。選んだ音で色を変えるページが渡す */
+  color?: () => string;
+  /** Deck の状態が変わったとき（再生ボタンとキーを合わせた後） */
+  onState?: () => void;
   /** 再生ボタンを押したとき（Deck の切り替えの前） */
   onToggle?: () => void;
   /** 試聴する音のキーを押したとき（Deck の切り替えの後） */
@@ -23,14 +29,16 @@ export class DeckPanel {
   /** 全体の波形（#ls-wc）を描き直す */
   overview = true;
   /** 試聴する音のキー */
-  readonly keys = $$<HTMLButtonElement>('#ls-keys .pcm-key');
+  readonly keys: HTMLButtonElement[];
   private readonly wv = $('#ls-wv');
   private seen: Float32Array | null = null;
 
   constructor(
     private readonly deck: Deck,
-    o: DeckPanelOpts,
+    private readonly o: DeckPanelOpts,
   ) {
+    const key = `.${o.keyClass ?? 'pcm-key'}`;
+    this.keys = $$<HTMLButtonElement>(`#ls-keys ${key}`);
     const { wv, keys } = this,
       pp = $<HTMLButtonElement>('#ls-pp');
     deck.onState = () => {
@@ -42,13 +50,14 @@ export class DeckPanel {
         k.setAttribute('aria-pressed', String(i === deck.sel));
       });
       this.dirty = true;
+      o.onState?.();
     };
     pp.addEventListener('click', () => {
       o.onToggle?.();
       deck.toggle();
     });
     $('#ls-keys').addEventListener('click', (e) => {
-      const k = (e.target as Element).closest<HTMLElement>('.pcm-key');
+      const k = (e.target as Element).closest<HTMLElement>(key);
       if (!k) return;
       deck.select(Number(k.dataset.i));
       o.onSelect?.(e);
@@ -95,7 +104,7 @@ export class DeckPanel {
       this.overview = false;
       this.seen = cur;
       const cv = $<HTMLCanvasElement>('#ls-wc');
-      if (cur) drawOverview(cv, cur, COL.ink3);
+      if (cur) drawOverview(cv, cur, this.o.color?.() ?? COL.ink3);
       else clearedSurface(cv);
     }
     const d = deck.dur;
