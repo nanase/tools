@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { CDELTA, cdelta, cwt, fourierFactor, icwt, jMax, power, scales } from '../src/tools/wavelet/cwt';
 import {
   analyze,
   bank,
@@ -14,8 +13,8 @@ import {
   WAVS,
   wavedec,
   waverec,
-} from '../src/tools/wavelet/dwt';
-import { freqs, ScaloBank } from '../src/tools/wavelet/live';
+} from '../src/lib/dsp/dwt';
+import { CDELTA, cdelta, cwt, fourierFactor, icwt, jMax, power, scales } from '../src/tools/wavelet/cwt';
 import { atom, dwtTiles, stftTiles } from '../src/tools/wavelet/plane';
 import {
   centered,
@@ -34,6 +33,7 @@ import {
 import { noisy, rng, sample, sigAt } from '../src/tools/wavelet/signals';
 import { processAudio, testClip } from '../src/tools/wavelet/sound';
 import { gaborSpread, HEISENBERG, morletSpread, stft } from '../src/tools/wavelet/tf';
+import { freqs, ScaloBank } from '../src/tools/wavelet-denoise/live';
 
 const rand = (n: number, seed = 3) => {
   const r = rng(seed);

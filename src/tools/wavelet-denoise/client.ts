@@ -7,6 +7,7 @@
 import { onPick, pickAct } from '@lib/audio/gesture';
 import { bindAudioFile } from '@lib/audio-input/audio-file';
 import { bindRecorder, Recorder } from '@lib/audio-input/recorder';
+import type { Wav } from '@lib/dsp/dwt';
 import { ampDbPlus } from '@lib/num/db';
 import { initToolPage } from '@lib/page/tool-page';
 import { sgLut } from '@lib/plot/colormap';
@@ -17,7 +18,6 @@ import { reserveHeight } from '@lib/ui/keep-height';
 import { ParamGroup } from '@lib/ui/param';
 import { svgXY } from '@lib/ui/svg-point';
 import { cssVars } from '@lib/ui/theme';
-import type { Wav } from '../wavelet/dwt';
 import { type Clip, clip, type Noise, quietest, rms } from './clips';
 import { Deck } from './deck';
 import { el, fx, paintGrid, wave } from './fig';

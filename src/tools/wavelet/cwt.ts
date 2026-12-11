@@ -3,9 +3,9 @@
  * （Torrence・Compo 1998 の式 (3)〜(6)）。尺度は 2 の分数乗で並べる（同 式 (9)・(10)）
  */
 import { fft, ifft, plan } from '@lib/dsp/fft';
+import { W0 } from '@lib/dsp/morlet';
 
-/** 無次元の周波数 ω0。6 で許容条件をほぼ満たす */
-export const W0 = 6;
+export { W0 };
 /** ψ0(0) = π^(−1/4) */
 export const PSI0 = Math.PI ** -0.25;
 /** Morlet（ω0 = 6）の再構成の係数 Cδ（Torrence・Compo の表 2） */

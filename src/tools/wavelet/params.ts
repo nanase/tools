@@ -1,5 +1,5 @@
 /** ウェーブレット変換のページの選択肢 */
-import type { Wav } from './dwt';
+import type { Wav } from '@lib/dsp/dwt';
 import { SIGS, type Sig } from './signals';
 
 /** 信号の選択肢（並べる順に） */

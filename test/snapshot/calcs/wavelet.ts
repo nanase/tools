@@ -6,23 +6,6 @@
  */
 
 import {
-  CDELTA,
-  COI,
-  type Cwt,
-  cdelta,
-  coiPeriod,
-  cwt,
-  fourierFactor,
-  icwt,
-  jMax,
-  morletHat,
-  PSI0,
-  padLen,
-  power,
-  scales,
-  W0,
-} from '../../../src/tools/wavelet/cwt';
-import {
   analyze,
   bank,
   type Coeffs,
@@ -41,8 +24,24 @@ import {
   wavedec,
   waverec,
   wavOf,
-} from '../../../src/tools/wavelet/dwt';
-import { CUT, freqs, ScaloBank } from '../../../src/tools/wavelet/live';
+} from '../../../src/lib/dsp/dwt';
+import {
+  CDELTA,
+  COI,
+  type Cwt,
+  cdelta,
+  coiPeriod,
+  cwt,
+  fourierFactor,
+  icwt,
+  jMax,
+  morletHat,
+  PSI0,
+  padLen,
+  power,
+  scales,
+  W0,
+} from '../../../src/tools/wavelet/cwt';
 import { atom, dwtTiles, planeDwt, stftTiles, type Tile, tileName } from '../../../src/tools/wavelet/plane';
 import {
   centered,
@@ -67,6 +66,7 @@ import {
 import { gauss, noisy, rng, SIGS, type Sig, sample, sigAt } from '../../../src/tools/wavelet/signals';
 import { AUDIO_TESTS, type AudioTest, type Proc, processAudio, testClip } from '../../../src/tools/wavelet/sound';
 import { gaborSpread, HEISENBERG, morletSpread, stft, stftColumn, stftWindow } from '../../../src/tools/wavelet/tf';
+import { CUT, freqs, ScaloBank } from '../../../src/tools/wavelet-denoise/live';
 import { cleaned } from '../calc-util';
 import { type Scenes, str } from '../support';
 

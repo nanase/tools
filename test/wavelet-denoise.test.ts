@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { sigmaMad, snr, universal, wavedec, waverec } from '../src/tools/wavelet/dwt';
+import { sigmaMad, snr, universal, wavedec, waverec } from '../src/lib/dsp/dwt';
 import { noisy, rng, sample } from '../src/tools/wavelet/signals';
 import { addNoise, CLIPS, clip, noise, rms } from '../src/tools/wavelet-denoise/clips';
 import { bits, dequantize, kth, quantize } from '../src/tools/wavelet-denoise/code';

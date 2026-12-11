@@ -4,8 +4,9 @@
  * 標本化周波数は 4 kHz の短い音。音は種つきの乱数で作る。
  * 対象外は fig・params・deck・set・worker・client（描画・再生・画面・ワーカー）
  */
+
+import { maxLevel, snr as snrOf, wavedec } from '../../../src/lib/dsp/dwt';
 import { mulberry32 } from '../../../src/lib/num/rng';
-import { maxLevel, snr as snrOf, wavedec } from '../../../src/tools/wavelet/dwt';
 import {
   addNoise,
   CLIPS,

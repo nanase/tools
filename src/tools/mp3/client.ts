@@ -4,9 +4,10 @@
  */
 
 import { Deck } from '@lib/audio/deck';
-import { onPick, pickAct } from '@lib/audio/gesture';
-import { bindAudioFile } from '@lib/audio-input/audio-file';
-import { clearedSurface, drawOverview } from '@lib/gfx/wave-canvas';
+import { DeckPanel } from '@lib/audio/deck-panel';
+import { onPick } from '@lib/audio/gesture';
+import { PlayOnPick } from '@lib/audio/play-on-pick';
+import { bindListenFile } from '@lib/audio-input/listen-file';
 import { powerDbPlus } from '@lib/num/db';
 import { comma, minus } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
@@ -45,6 +46,7 @@ interface Result {
 
 const root = $('#mp3'),
   deck = new Deck(),
+  later = new PlayOnPick(deck),
   worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
 deck.sel = 1;
 
@@ -81,7 +83,7 @@ function setSource(): void {
   if (S.kind === 'file') {
     if (!S.file) {
       srcKey = '';
-      startNext = false;
+      later.cancel();
       deck.set([], FS);
       show();
       return;
@@ -186,10 +188,7 @@ function apply(): void {
     res = r;
     if (orig) deck.set([orig, r.al, r.diff], FS);
   }
-  if (startNext && res && orig) {
-    startNext = false;
-    if (!deck.playing) void deck.play();
-  }
+  if (res && orig) later.ready();
   show();
 }
 
@@ -209,10 +208,7 @@ function dbOfDiff(r: Result, x: Float32Array): string {
   }
   return minus(powerDbPlus(e / (s + 1e-12), 1e-12).toFixed(1));
 }
-let storyDirty = true,
-  figDirty = true,
-  overview = true,
-  seen: Float32Array | null = null;
+let storyDirty = true;
 function show(): void {
   const r = res && res.kbps === S.kbps && res.lp === S.lp ? res : null,
     wait = !r && (!!orig || (!!srcKey && !decodeFail));
@@ -238,8 +234,7 @@ function show(): void {
   for (const b of $$<HTMLButtonElement>('#lp-pre .chip'))
     b.setAttribute('aria-pressed', String(b.dataset.v === 'none' ? S.lp === 0 : S.lp === LAME_LP[S.kbps]));
   storyDirty = true;
-  figDirty = true;
-  overview = true;
+  panel.touch();
 }
 
 /* ---------- スペクトログラム ---------- */
@@ -293,14 +288,14 @@ for (const [i, [c, mode]] of figs.entries()) {
     }
     if (deck.sel !== i) {
       deck.select(i);
-      autoPlay(e);
+      later.pick(e);
       return;
     }
     const r = c.getBoundingClientRect();
     if (e.clientY - r.top <= sgBottom(mode, r.height))
       deck.seek(Math.max(0, sgTime(e.clientX - r.left, r.width)) * deck.dur);
-    figDirty = true;
-    autoPlay(e);
+    panel.dirty = true;
+    later.pick(e);
   });
   c.addEventListener('pointermove', (e) => {
     c.style.cursor = drag || nearLine(e) ? 'ns-resize' : '';
@@ -320,71 +315,21 @@ for (const [i, [c, mode]] of figs.entries()) {
 }
 
 /* ---------- 試聴 ---------- */
-const pp = $<HTMLButtonElement>('#ls-pp'),
-  wv = $('#ls-wv'),
-  keys = $$<HTMLButtonElement>('#ls-keys .mp3-key'),
-  /* 聴く音と同じ並び: 原音・MP3・閾値を超えた雑音（原音との差に対応） */
-  panes = $$<HTMLElement>('#mp3 .mp3-pane');
-deck.onState = () => {
-  pp.classList.toggle('on', deck.playing);
-  const t = deck.playing ? '一時停止' : '再生';
-  pp.setAttribute('aria-label', t);
-  pp.title = t;
-  keys.forEach((k, i) => {
-    k.setAttribute('aria-pressed', String(i === deck.sel));
-  });
-  panes.forEach((p, i) => {
-    p.classList.toggle('on', i === deck.sel);
-  });
-  overview = true;
-  figDirty = true;
-};
-/** 止まっている間にサンプル音源を選んだとき、MP3 の結果がそろったら鳴らし始める */
-let startNext = false;
-/**
- * 止まっている間に試聴する音・スペクトログラム・サンプル音源を選んだら鳴らし始める（利用者の操作だけ）。
- * next は結果がそろってから（前の音源を鳴らさない）
- */
-function autoPlay(e: Event, next = false): void {
-  if (pickAct(e, deck.playing) !== 'start') return;
-  if (!next) {
-    void deck.play();
-    return;
-  }
-  startNext = true;
-  /* iPhone の Safari は、押した操作の中で resume しないと鳴らない */
-  void deck
-    .ctx()
-    ?.resume()
-    .catch(() => {});
-}
-pp.addEventListener('click', () => {
-  startNext = false;
-  deck.toggle();
-});
-$('#ls-keys').addEventListener('click', (e) => {
-  const k = (e.target as Element).closest<HTMLElement>('.mp3-key');
-  if (!k) return;
-  deck.select(Number(k.dataset.i));
-  autoPlay(e);
-});
-const seekAt = (e: PointerEvent) => {
-  const r = wv.getBoundingClientRect();
-  deck.seek(((e.clientX - r.left) / r.width) * deck.dur);
-};
-wv.addEventListener('pointerdown', (e) => {
-  wv.setPointerCapture(e.pointerId);
-  seekAt(e);
-});
-wv.addEventListener('pointermove', (e) => {
-  if (wv.hasPointerCapture(e.pointerId)) seekAt(e);
-});
-wv.addEventListener('keydown', (e) => {
-  const d = e.key === 'ArrowLeft' ? -0.5 : e.key === 'ArrowRight' ? 0.5 : 0;
-  if (d) deck.seek(deck.pos() + d);
-  else if (e.key === 'Home') deck.seek(0);
-  else return;
-  e.preventDefault();
+/* 聴く音と同じ並び: 原音・MP3・閾値を超えた雑音（原音との差に対応） */
+const panes = $$<HTMLElement>('#mp3 .mp3-pane');
+const panel: DeckPanel = new DeckPanel(deck, {
+  root,
+  key: 'mp3-key',
+  color: () => (deck.sel === 0 ? COL.ink3 : deck.sel === 1 ? COL.ch1 : COL.over),
+  onState: () => {
+    panes.forEach((p, i) => {
+      p.classList.toggle('on', i === deck.sel);
+    });
+    /* 枠を閉じていて描けなかった全体の波形を、操作のたびに描き直す */
+    panel.overview = true;
+  },
+  onToggle: () => later.cancel(),
+  onSelect: (e) => later.pick(e),
 });
 $('#ls-save').addEventListener('click', () => {
   if (!res) return;
@@ -424,28 +369,22 @@ new Choice<SrcName>($('#p-src'), (v) => {
   S.src = v;
   setSource();
 });
-onPick($('#p-src'), (e) => autoPlay(e, !res));
+onPick($('#p-src'), (e) => later.pick(e, !res));
 $('#lp-pre').addEventListener('click', (e) => {
   const b = (e.target as Element).closest<HTMLElement>('.chip');
   if (b) P.set('lp', b.dataset.v === 'none' ? LP_NONE : LAME_LP[S.kbps]);
 });
 
 /* ファイル: 選ぶ・枠へ落とす。44.1 kHz へ直して読む */
-bindAudioFile({
-  input: $<HTMLInputElement>('#ls-file'),
-  button: $('#ls-fileBtn'),
-  drop: $('.a-set'),
-  msg: $('#ls-fileMsg'),
+bindListenFile({
   max: MAX,
   context: () => new OfflineAudioContext(2, FS, FS),
   take: (b, n) => {
     S.file = Array.from({ length: Math.min(2, b.numberOfChannels) }, (_, c) => b.getChannelData(c).slice(0, n));
     fileN++;
   },
-  onLoad: () => {
-    if (S.kind !== 'file') $<HTMLButtonElement>('#ls-src button[data-v="file"]').click();
-    else setSource();
-  },
+  isFile: () => S.kind === 'file',
+  reload: setSource,
 });
 
 document.addEventListener('visibilitychange', () => {
@@ -517,30 +456,15 @@ const recolor = () => {
 };
 onThemeChange(recolor);
 new ResizeObserver(() => {
-  figDirty = true;
-  overview = true;
   storyDirty = true;
 }).observe(root);
 function loop(dt: number): void {
   drawHow(dt);
-  if (deck.playing || figDirty) {
-    figDirty = false;
+  if (deck.playing || panel.dirty) {
+    panel.dirty = false;
     drawFigs();
   }
-  const cur = deck.cur;
-  if (overview || cur !== seen) {
-    overview = false;
-    seen = cur;
-    const cv = $<HTMLCanvasElement>('#ls-wc');
-    if (cur) drawOverview(cv, cur, deck.sel === 0 ? COL.ink3 : deck.sel === 1 ? COL.ch1 : COL.over);
-    else clearedSurface(cv);
-  }
-  const d = deck.dur,
-    t = deck.pos();
-  $('#ls-ph').style.left = `${(d ? (100 * t) / d : 0).toFixed(3)}%`;
-  txt('#ls-tm', `${t.toFixed(2)} / ${d.toFixed(2)} s`);
-  wv.setAttribute('aria-valuemax', d.toFixed(2));
-  wv.setAttribute('aria-valuenow', t.toFixed(2));
+  panel.paint();
 }
 readCols(root);
 tab.dataset.src = S.kind;

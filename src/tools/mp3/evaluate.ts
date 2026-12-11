@@ -2,8 +2,8 @@
  * 復号した音の評価（DOM に依存しない）。NMR の閾値は Johnston (1988) の式で、エンコーダの心理モデルとは別の式にする
  * （自分の答えを自分で採点しないため）。あわせて遅れの検出とスペクトログラムを置く
  */
+import { fftRecur } from '@lib/dsp/fft-recur';
 import { powerDbPlus } from '@lib/num/db';
-import { fft } from '../pcm/pcm';
 import { FS } from './encoder';
 import { ath, FULL_SCALE_SPL } from './psy';
 
@@ -73,7 +73,7 @@ export function evaluate(orig: Float32Array, dec: Float32Array, cutHz: number): 
       re[i] = a * WIN[i];
       im[i] = (a - d) * WIN[i];
     }
-    fft(re, im);
+    fftRecur(re, im);
     o.fill(0);
     e.fill(0);
     m.fill(0);
@@ -199,7 +199,7 @@ export function spectrogram(x: Float32Array): Spectrogram {
       re[i] = (o + i < x.length ? x[o + i] : 0) * SG_WIN[i];
       im[i] = 0;
     }
-    fft(re, im);
+    fftRecur(re, im);
     for (let r = 0; r < SGR; r++) {
       const a = r * 2 + 1,
         p = (re[a] ** 2 + im[a] ** 2 + re[a + 1] ** 2 + im[a + 1] ** 2) * g * 0.5;

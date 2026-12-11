@@ -56,6 +56,8 @@ vi.mock('../src/lib/audio-input/audio-file', () => ({
   },
 }));
 vi.mock('../src/lib/gfx/wave-canvas', () => ({
+  COL: {},
+  readCols: () => {},
   drawOverview: () => page.drawn.push('wave'),
   clearedSurface: () => page.drawn.push('clear'),
 }));

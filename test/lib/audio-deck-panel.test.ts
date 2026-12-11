@@ -13,6 +13,14 @@ vi.mock('../../src/lib/gfx/wave-canvas', () => ({
 }));
 vi.mock('../../src/lib/ui/theme', () => ({ onThemeChange: () => {} }));
 
+const stubObserver = () =>
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe() {}
+    },
+  );
+
 afterEach(() => {
   vi.unstubAllGlobals();
 });
@@ -21,12 +29,7 @@ describe('DeckPanel の全体の波形', () => {
   it('鳴らす音が無くなると、前の波形を消す', () => {
     const el = fakeElement();
     vi.stubGlobal('document', { querySelector: () => el, querySelectorAll: () => [] });
-    vi.stubGlobal(
-      'ResizeObserver',
-      class {
-        observe() {}
-      },
-    );
+    stubObserver();
     const deck = { cur: new Float32Array(8) as Float32Array | null, dur: 1, pos: () => 0 };
     const panel = new DeckPanel(deck as unknown as Deck, { root: el as unknown as Element });
     panel.paint();
@@ -36,5 +39,26 @@ describe('DeckPanel の全体の波形', () => {
     panel.paint();
     panel.paint();
     expect(drawn).toEqual(['wave', 'clear']);
+  });
+});
+
+describe('DeckPanel のページごとの違い', () => {
+  it('渡したクラスのキーを引き、Deck の状態が変わるたびに知らせる', () => {
+    const el = fakeElement(),
+      asked: string[] = [];
+    vi.stubGlobal('document', {
+      querySelector: () => el,
+      querySelectorAll: (s: string) => {
+        asked.push(s);
+        return [];
+      },
+    });
+    stubObserver();
+    const deck = { playing: false, sel: 0, onState: () => {} },
+      onState = vi.fn();
+    new DeckPanel(deck as unknown as Deck, { root: el as unknown as Element, key: 'mp3-key', onState });
+    expect(asked).toEqual(['#ls-keys .mp3-key']);
+    deck.onState();
+    expect(onState).toHaveBeenCalledTimes(1);
   });
 });
