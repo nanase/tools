@@ -28,8 +28,7 @@ plistEl.addEventListener('change', (ev) => {
   }
   if (S.cue >= S.entries.length) S.cue = 0;
   renderParts();
-  /* バンドのときは、バンドが代わりに弾くパートも変わる */
-  mplay.refilter();
+  mplay.resync();
   draw();
 });
 plistEl.addEventListener('click', (ev) => {

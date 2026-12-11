@@ -13,7 +13,20 @@ import { previewNotes } from './band';
 import { litAt, MidiPlay } from './midi-play';
 import { CLICK, VOL0 } from './params';
 import { StartWait } from './start-wait';
-import { audio, barOf, curK, entryAt, isPlaying, mplay, player, S, soundingGroups } from './state';
+import {
+  audio,
+  barAt,
+  cueStart,
+  curK,
+  entryAt,
+  hereBeat,
+  isPlaying,
+  mplay,
+  player,
+  S,
+  setCue,
+  soundingGroups,
+} from './state';
 import { draw, hitParts, posText, showEd } from './view';
 
 const NO_SOUND = '音を出せませんでした';
@@ -48,6 +61,11 @@ export function preview(k: number): void {
       }, 1800);
     });
 }
+/** 試聴を止める（音の準備を待っていれば取りやめる） */
+export function stopPreview(): void {
+  previewWait.cancel();
+  if (previewBus) audio.drop(previewBus);
+}
 /** 画面が隠れて取りやめたときは、準備で動き出した AudioContext を止め直す（lib/music/auto-pause.ts） */
 function resleep(): void {
   if (asleep()) audio.suspend();
@@ -67,14 +85,14 @@ export async function play(): Promise<void> {
   if (isPlaying()) return pause();
   /* 音の準備を待つ間の押し直しは、演奏中の押し直しと同じように止める */
   if (engine().starting) return engine().halt();
-  previewWait.cancel();
-  if (previewBus) audio.drop(previewBus);
-  const k = S.sel ?? S.cue;
-  const ok = await (S.M ? mplay.start(k > 0 ? (S.entries[k]?.start ?? 0) : 0) : player.start(k));
+  stopPreview();
+  const ok = await (S.M ? mplay.start(cueStart()) : player.start(S.sel ?? S.cue));
   if (ok === null) return resleep();
   /* 和音がなくて弾かないときは、鳴らせなかったことにしない */
   if (S.M || S.song.chords.length) sndMsg(noticeOf(ok));
   if (!ok) return;
+  /* 小節を移した先の拍は、弾き始めたら使い終わる（OS が音を止めると、一時停止は位置を書き戻せない） */
+  setCue(S.cue);
   syncPlay();
   requestAnimationFrame(frame);
 }
@@ -85,12 +103,12 @@ function pause(): void {
     S.lit = [];
     hitParts(null);
   } else player.halt();
-  if (k >= 0) S.cue = k;
+  if (k >= 0) setCue(k);
   syncPlay();
   draw();
 }
 player.onEnd = mplay.onEnd = () => {
-  S.cue = 0;
+  setCue(0);
   S.lit = [];
   hitParts(null);
   syncPlay();
@@ -98,34 +116,42 @@ player.onEnd = mplay.onEnd = () => {
 };
 /** 弾き始めの位置を変える（演奏中はすぐそこへ移る） */
 export function cueTo(k: number): void {
-  S.cue = k;
+  setCue(k);
   if (S.M) mplay.jump(S.entries[k]?.start ?? 0);
   else player.jump(k);
   if (!isPlaying()) posText(k);
 }
-/** 小節の移動の元になる和音: 鳴っている和音。弾き始めを待っていれば弾き始める和音、止まっていれば次に弾き始める和音 */
+/**
+ * 手で作った曲の小節の移動の元になる和音: 鳴っている和音。弾き始めを待っていれば弾き始める和音、
+ * 止まっていれば次に弾き始める和音
+ */
 function here(): number {
-  if (isPlaying()) return Math.max(0, curK());
-  if (S.M) return mplay.cued === null ? S.cue : entryAt(mplay.cued);
-  /* 弾き始める和音が末尾から消えていれば、くり返しで戻る先の頭 */
-  const k = player.cued ?? S.cue;
+  let k = player.cued ?? S.cue;
+  if (player.playing) {
+    /* 鳴っている和音は、編集で番号がずれるので id で探す。消えていれば、同じ番号に来た次の和音 */
+    const o = player.current(),
+      ix = S.entries.findIndex((e) => e.c.id === o?.id);
+    k = ix >= 0 ? ix : (o?.k ?? 0);
+  }
+  /* 末尾から消えていれば、くり返しで戻る先の頭 */
   return k < S.entries.length ? k : 0;
 }
 function barJump(dir: -1 | 1): void {
   if (!S.entries.length) return;
-  const cur = here();
   if (S.M) {
-    /* MIDI ファイルは小節の頭から弾き直す。前へは、小節の頭から 1 拍より後ろならその小節の頭へ */
+    /* MIDI ファイルは和音が複数の小節にまたがるので、今いる拍の小節から数え、移った小節の頭から弾き直す。
+       前へは、小節の頭から 1 拍より後ろならその小節の頭へ */
     const st = S.M.m.smf.starts,
-      n = barOf(S.entries[cur]) - 1,
-      b = mplay.beat() ?? mplay.cued ?? S.entries[cur].start,
+      b = hereBeat(),
+      n = barAt(b) - 1,
       to = dir < 0 && b - st[n] > 1 ? st[n] : st[Math.max(0, Math.min(st.length - 1, n + dir))];
-    S.cue = entryAt(to);
+    setCue(entryAt(to), isPlaying() ? null : to);
     mplay.jump(to);
     if (!isPlaying()) posText(S.cue);
     draw();
     return;
   }
+  const cur = here();
   const target = S.entries[cur].bar + dir;
   let k = S.entries.findIndex((e) => e.bar >= target);
   if (target < 1) k = 0;

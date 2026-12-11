@@ -22,7 +22,11 @@ vi.mock('../src/tools/chord-progression/view', async () => {
   };
 });
 vi.mock('../src/tools/chord-progression/controls', () => ({ syncControls: () => {}, syncMidi: () => {} }));
-vi.mock('../src/tools/chord-progression/play', () => ({ play: async () => {}, syncPlay: () => {} }));
+vi.mock('../src/tools/chord-progression/play', () => ({
+  play: async () => {},
+  stopPreview: () => {},
+  syncPlay: () => {},
+}));
 vi.mock('../src/tools/chord-progression/pops', () => ({ popOpen: () => {}, songBtn: {}, songPop: {} }));
 
 /** 確認の窓で押すボタン */

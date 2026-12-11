@@ -215,6 +215,27 @@ export class MidiPlay {
     this.tick();
   }
   /**
+   * コード進行を推し直した: 今の小節は前の和音のまま弾き、次の小節から新しい和音にする（次の小節にまたがる和音は、
+   * 小節の頭で分ける）。解析に使うパートも変わるので、鳴らすパートを合わせてバンドを並べ直す
+   */
+  resync(): void {
+    const b = this.beat();
+    if (b === null) return;
+    const c = this.ctx(),
+      head = c.m.smf.starts.find((x) => x > b + 1e-6) ?? Number.POSITIVE_INFINITY,
+      before = this.entries
+        .filter((e) => e.start < head - 1e-6)
+        .map((e) => ({ ...e, beats: Math.min(e.beats, head - e.start) })),
+      after = compute(c.song)
+        .entries.filter((e) => e.start + e.beats > head + 1e-6)
+        /* 分けた和音の頭は転調する所ではないので、直前のフィルを叩かない */
+        .map((e) =>
+          e.start < head ? { ...e, c: { ...e.c, mod: null }, start: head, beats: e.start + e.beats - head } : e,
+        );
+    this.entries = [...before, ...after];
+    this.refilter();
+  }
+  /**
    * 鳴らすパートを変えた（ミュート・原曲とバンドの切り替え）: 止めたパートの鳴っている音を離し、バンドを今の拍から並べ直す。
    * 鳴らし始めたパートは次の音から鳴る
    */
