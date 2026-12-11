@@ -31,15 +31,16 @@ export class ViolinAudio {
   private room: ReverbSpec | null = null;
   private db = -10;
   /** しばらく鳴らさなければ止める（弓を当てている間と曲の間は止めない） */
-  private readonly idle = new IdleSuspend({ ac: () => this.ac, busy: () => this.bowing || this.inPiece });
+  private readonly idle = new IdleSuspend({ ac: () => this.ac, busy: () => this.bowing || this.pieceId !== null });
   /** 最後に知らせてきた、鳴らしている標本の番号と AudioContext の時刻 */
   private pos: { at: number; t: number } | null = null;
   private bowing = false;
-  private inPiece = false;
-  /** 曲を頼んで、'piece' の知らせがまだ来ていない */
-  private starting = false;
-  /** 計算の Worker が壊れた（読み込めないなど）。曲の知らせが来ないので、演奏中の印を立てない */
-  private broken = false;
+  /** 演奏中の曲の番号（演奏していなければ null）。Worker の知らせの番号が違えば、前の曲の知らせなので捨てる */
+  private pieceId: number | null = null;
+  /** 頼んだ曲の数（曲の番号に使う） */
+  private seq = 0;
+  /** 計算の Worker が壊れた（読み込めないなど）。もう鳴らせない */
+  broken = false;
   private feelV = { fluct: 1, rough: 0.03, press: 1 };
   private tuneV = [0, 0, 0, 0];
   private scopeOn = false;
@@ -53,6 +54,8 @@ export class ViolinAudio {
   onPiece: ((v: string, dur: number, b0: number, b1: number) => void) | null = null;
   onDone: (() => void) | null = null;
   onError: ((msg: string) => void) | null = null;
+  /** 計算の Worker が壊れたとき */
+  onBroken: (() => void) | null = null;
 
   /** サンプリング周波数（AudioContext を作る前は 48 kHz とみなす） */
   get fs(): number {
@@ -70,8 +73,8 @@ export class ViolinAudio {
   }
 
   /** 使える状態にする。鳴らせなければ false */
-  ready(): Promise<boolean> {
-    return this.wk.ready();
+  async ready(): Promise<boolean> {
+    return (await this.wk.ready()) && !this.broken;
   }
 
   /** ワークレットを読み込んだあとに、音の経路を作る */
@@ -105,22 +108,25 @@ export class ViolinAudio {
         if (m.type === 'frames') this.onFrames?.(m.frames);
         else if (m.type === 'wave') this.onWave?.(m.y, m.fs);
         else if (m.type === 'piece') {
-          /* playPiece でも立てる。前の曲の 'done' が後から届いても、ここで立て直す */
-          this.inPiece = !this.broken;
-          this.starting = false;
-          this.onPiece?.(m.v, m.dur, m.b0, m.b1);
+          if (m.id === this.pieceId) this.onPiece?.(m.v, m.dur, m.b0, m.b1);
         } else if (m.type === 'done') {
-          this.inPiece = false;
+          if (m.id !== this.pieceId) return;
+          this.pieceId = null;
           this.onDone?.();
         } else {
-          /* 始められなかった曲には 'done' が来ないので、ここで印を下ろす */
-          if (this.starting) this.inPiece = false;
+          if (m.id !== undefined) {
+            if (m.id !== this.pieceId) return;
+            /* 始められなかった曲には 'done' が来ないので、ここで印を下ろす */
+            this.pieceId = null;
+          }
           this.onError?.(m.msg);
         }
       };
       w.onerror = () => {
         this.broken = true;
-        this.inPiece = false;
+        this.bowing = false;
+        this.pieceId = null;
+        this.onBroken?.();
       };
       this.synth = w;
       this.send({ type: 'feel', ...this.feelV });
@@ -186,7 +192,7 @@ export class ViolinAudio {
   manual(m: Manual): void {
     this.idle.keep();
     this.bowing = m.strings.length > 0;
-    if (this.bowing) this.inPiece = false;
+    if (this.bowing) this.pieceId = null;
     this.send({ type: 'manual', m });
   }
 
@@ -194,27 +200,27 @@ export class ViolinAudio {
   playPiece(piece: Piece, data: PieceData, expr: Expr, tempo: number, beat: number | null): void {
     this.idle.keep();
     this.bowing = false;
+    const id = ++this.seq;
     /* Worker の 'piece' の知らせを待たない（遅れる間に AudioContext を止めないように） */
-    this.inPiece = !this.broken;
-    this.starting = true;
-    this.send({ type: 'piece', piece, data, expr, tempo, beat });
+    this.pieceId = this.broken ? null : id;
+    this.send({ type: 'piece', id, piece, data, expr, tempo, beat });
   }
 
   /** 演奏中の曲の表情とテンポを変える */
   retempo(expr: Expr, tempo: number): void {
-    if (this.inPiece) this.send({ type: 'retempo', expr, tempo });
+    if (this.pieceId !== null) this.send({ type: 'retempo', expr, tempo });
   }
 
   /** 曲をやめる（弦は鳴り残る） */
   stopPiece(): void {
-    this.inPiece = false;
+    this.pieceId = null;
     this.send({ type: 'stopPiece' });
     this.send({ type: 'flush' });
   }
 
   /** すべての弦を止める */
   mute(): void {
-    this.inPiece = false;
+    this.pieceId = null;
     this.bowing = false;
     this.send({ type: 'mute' });
     this.send({ type: 'flush' });
