@@ -11,8 +11,8 @@ import { load, say } from './library';
 import { type MidiSong, midiSong, progsOf } from './midi-play';
 import { SAMPLE0, sampleSong } from './samples';
 import { BPM_MAX, BPM_MIN, type Song } from './song';
-import { guessChords, mplay, reanalyze, S } from './state';
-import { draw, plistEl, renderParts, reveal, srcEl } from './view';
+import { guessChords, isPlaying, mplay, reanalyze, S } from './state';
+import { draw, plistEl, posText, renderParts, reveal, srcEl } from './view';
 
 const midiIn = $<HTMLInputElement>('#cp-midi');
 plistEl.addEventListener('change', (ev) => {
@@ -26,9 +26,10 @@ plistEl.addEventListener('change', (ev) => {
     t.checked = true;
     return;
   }
-  if (S.cue >= S.entries.length) S.cue = 0;
   renderParts();
   mplay.resync();
+  /* 演奏中の位置の表示は、コマごとに書き直す */
+  if (!isPlaying()) posText(S.cue);
   draw();
 });
 plistEl.addEventListener('click', (ev) => {

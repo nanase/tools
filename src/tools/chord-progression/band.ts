@@ -258,6 +258,9 @@ const MEMBER_OF: Partial<Record<Voice, MemberId>> = {
 export const memberOf = (v: Voice): MemberId | null =>
   v === 'clk' ? null : (MEMBER_OF[v] ?? (v === 'gtr' || v === 'cgt' ? 'gtr' : 'keys'));
 
+/** コーラスと、鍵盤の離すまで音量を保つ音色。途中から鳴らしても、伸ばしている音の続きに聞こえる（ベースは型の短い音なので除く） */
+export const HELD: ReadonlySet<Voice> = new Set<Voice>(['cho', 'org', 'str', 'pad', 'brs']);
+
 /**
  * 和音 1 つ分の音。t・end は和音の頭からの秒。spb は 16 分音符 1 つの秒。
  * 和音の頭が小節の途中でも、型は小節の頭から数える。和音の頭に鍵盤とベースの音がなければ足す（和音が変わったのが聞こえるように）。
@@ -373,7 +376,6 @@ export function bandNotes(
 export interface Occ {
   k: number;
   id: number;
-  e: Entry;
   /** 鳴り始め（AudioContext の時刻） */
   at: number;
   dur: number;
@@ -501,7 +503,6 @@ export class Player {
       this.occ.push({
         k: this.next,
         id: e.c.id,
-        e,
         at: this.nextAt,
         dur,
         bus,

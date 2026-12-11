@@ -54,7 +54,7 @@ export const S = {
   sel: null as number | null,
   /** 止まっている間に次に弾き始める和音 */
   cue: 0,
-  /** MIDI ファイルで、止まっている間に小節を移した先の拍（和音の頭から弾くときは null）。setCue で cue と一緒に変える */
+  /** MIDI ファイルで、止まっている間に小節を移した先や、推し直す前にいた拍（和音の頭から弾くときは null）。setCue で cue と一緒に変える */
   cueBeat: null as number | null,
   on: { drums: true, bass: true, keys: true, gtr: true, cho: true } as Record<MemberId, boolean>,
   loop: true,
@@ -97,7 +97,7 @@ export function recompute(): void {
 }
 recompute();
 
-/** 弾き始めの位置を k 番目の和音にする。b は MIDI ファイルで小節を移した先の拍（なければ和音の頭） */
+/** 弾き始めの位置を k 番目の和音にする。b は MIDI ファイルで和音の途中から弾くときの拍（cueBeat。なければ和音の頭） */
 export function setCue(k: number, b: number | null = null): void {
   S.cue = k;
   S.cueBeat = b;
@@ -136,9 +136,20 @@ export const entryAt = (b: number): number => {
   for (let j = 0; j < S.entries.length; j++) if (S.entries[j].start <= b + 1e-6) k = j;
   return k;
 };
+/**
+ * 地図の曲で鳴っている和音の番号。編集で番号がずれるので id で探す。消えていれば同じ番号に来た次の和音で、
+ * 末尾から消えていれば、くり返しで戻る先の頭
+ */
+function songK(): number {
+  const o = player.playing ? player.current() : null;
+  if (!o || !S.entries.length) return -1;
+  const ix = S.entries.findIndex((e) => e.c.id === o.id),
+    k = ix >= 0 ? ix : o.k;
+  return k < S.entries.length ? k : 0;
+}
 /** 鳴っている和音（止めている間は −1） */
 export function curK(): number {
-  if (!S.M) return player.playing ? (player.current()?.k ?? -1) : -1;
+  if (!S.M) return songK();
   const b = mplay.beat();
   return b === null ? -1 : entryAt(b);
 }
@@ -185,10 +196,11 @@ export function guessChords(m: MidiSong, use: ReadonlySet<string>): ReturnType<t
 export function reanalyze(): boolean {
   const found = S.M && guessChords(S.M.m, S.M.use);
   if (!found) return false;
+  /* 和音の並びが変わるので、番号ではなく今いる拍で選び直す */
+  const b = hereBeat();
   S.song.key = found.key;
   S.song.chords = found.chords;
   recompute();
-  /* 和音の並びが変わるので、小節を移した先の拍を含む和音を選び直す */
-  if (S.cueBeat !== null) S.cue = entryAt(S.cueBeat);
+  setCue(entryAt(b), isPlaying() ? null : b);
   return true;
 }

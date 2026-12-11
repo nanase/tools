@@ -65,21 +65,48 @@ async function rasterize(src: Blob, fileName: string, o: LoadOpts): Promise<Load
   return { w, h, W, H, rgba: x.getImageData(0, 0, w, h).data, name: fileName.replace(/\.[^.]*$/, '') || 'image' };
 }
 
-/** ファイルを <img> として読む。読めなければ例外。SVG など、ビットマップとして読めない画像も受ける */
-export function loadImageElement(f: File): Promise<HTMLImageElement> {
+/** 大きさを持たない SVG に、ブラウザが仮定する大きさ */
+const SVG_SIZE = { width: '300', height: '150' } as const;
+
+/**
+ * width か height が無く viewBox も無い SVG に、SVG_SIZE を書き足す。割合と auto は無いものとする。
+ * 書き足さないと、Chrome は引き伸ばして描くときに縦横の比を崩し、右や下を塗り残す。直す所が無ければ元のファイルを返す。
+ * 文字は UTF-8 として読むので、ほかの文字コードを宣言したファイルは直さない
+ */
+async function sizedSvg(f: File): Promise<Blob> {
+  const text = await f.text();
+  if (/^<\?xml[^>]*\sencoding\s*=\s*["'](?!utf-8["'])/i.test(text)) return f;
+  const doc = new DOMParser().parseFromString(text, 'image/svg+xml'),
+    svg = doc.documentElement;
+  if (svg.localName !== 'svg' || svg.hasAttribute('viewBox') || doc.querySelector('parsererror')) return f;
+  const missing = (['width', 'height'] as const).filter((k) => /^(auto|.*%)?$/.test(svg.getAttribute(k)?.trim() ?? ''));
+  if (!missing.length) return f;
+  for (const k of missing) svg.setAttribute(k, SVG_SIZE[k]);
+  return new Blob([new XMLSerializer().serializeToString(svg)], { type: f.type });
+}
+
+/** blob を <img> に読み込む。読めないか大きさが 0 なら例外 */
+function decodeImage(blob: Blob): Promise<HTMLImageElement> {
   return new Promise((ok, ng) => {
-    const url = URL.createObjectURL(f),
-      im = new Image();
+    const url = URL.createObjectURL(blob),
+      im = new Image(),
+      fail = () => ng(new Error('画像として読めません'));
     im.onload = () => {
       URL.revokeObjectURL(url);
-      ok(im);
+      if (im.naturalWidth && im.naturalHeight) ok(im);
+      else fail();
     };
     im.onerror = () => {
       URL.revokeObjectURL(url);
-      ng(new Error('画像として読めません'));
+      fail();
     };
     im.src = url;
   });
+}
+
+/** ファイルを <img> として読む。読めないか大きさが 0 なら例外。SVG など、ビットマップとして読めない画像も受ける */
+export function loadImageElement(f: File): Promise<HTMLImageElement> {
+  return f.type === 'image/svg+xml' ? sizedSvg(f).then(decodeImage) : decodeImage(f);
 }
 
 export interface BindOpts {

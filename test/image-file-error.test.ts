@@ -83,7 +83,7 @@ vi.mock('../src/lib/ui/choice', () => ({
 /** 遅い読み込みの結果が届くまで [ms] */
 const SLOW_MS = 100;
 
-/** 読み込みに成功する名前は ok か slow-ok で始める。ほかは読めない画像。slow で始まる名前は結果が SLOW_MS 後に届く */
+/** 読み込みに成功する名前は ok か slow-ok で始める。ほかは読めない画像。slow で始まる名前は結果が SLOW_MS 後に届き、zero を含む名前は大きさが 0 */
 async function openPage(tool: 'demosaic' | 'image-convolution') {
   page.clear();
   /** 図の画像にするために描いた画像の名前（古い順） */
@@ -132,8 +132,8 @@ async function openPage(tool: 'demosaic' | 'image-convolution') {
   vi.stubGlobal(
     'Image',
     class {
-      naturalWidth = 8;
-      naturalHeight = 8;
+      naturalWidth = url.includes('zero') ? 0 : 8;
+      naturalHeight = url.includes('zero') ? 0 : 8;
       onload?: () => void;
       onerror?: () => void;
       name?: string;
@@ -162,18 +162,18 @@ async function openPage(tool: 'demosaic' | 'image-convolution') {
   const input = page.el('#fileIn');
   const dialog = vi.fn();
   input.click = dialog;
-  const source = (v: string) => page.choices.get(page.el('#p-src'))?.(v);
+  /** 画像の種類のボタンを押す。すでに選んでいるボタン（chosen）を押しても、選択肢の部品は知らせを送らない */
+  const press = (v: string, chosen = false) => {
+    if (v === 'own') page.el('#p-src button[data-v="own"]').fire('click');
+    if (!chosen) page.choices.get(page.el('#p-src'))?.(v);
+    page.el('#p-src').fire('click', { target: { closest: () => ({ dataset: { v } }) } });
+  };
   return {
     drawn,
     /** 選択の窓を開いた回数 */
     opened: (): number => dialog.mock.calls.length,
     /** 画像の種類で、外から選び直した値 */
     selected: (): string | undefined => page.selected.get('#p-src'),
-    /** 「ファイル」を押す。すでに選んでいるボタンを押しても、選択肢の部品は知らせを送らない */
-    pressOwn: (chosen: boolean) => {
-      page.el('#p-src button[data-v="own"]').fire('click');
-      if (!chosen) source('own');
-    },
     msg: (): string => page.el('#m-file').textContent,
     /** 選択の窓でファイルを選ぶ */
     choose: async (name: string, type: string) => {
@@ -184,8 +184,7 @@ async function openPage(tool: 'demosaic' | 'image-convolution') {
     },
     /** 遅れている読み込みの結果を届ける */
     wait: () => vi.advanceTimersByTimeAsync(SLOW_MS),
-    /** 画像の種類のボタンで、手持ちの画像でないものを選ぶ */
-    source,
+    press,
   };
 }
 
@@ -205,6 +204,14 @@ describe.each(['demosaic', 'image-convolution'] as const)('%s の読めない画
     const p = await openPage(tool);
     await p.choose('memo.txt', 'text/plain');
     expect(p.msg()).toBe('memo.txt を画像として読めませんでした');
+  });
+
+  it('大きさが 0 の画像は、読めた画像にせずに知らせる', async () => {
+    const p = await openPage(tool);
+    await p.choose('ok-zero.png', 'image/png');
+    expect(p.msg()).toBe('ok-zero.png を画像として読めませんでした');
+    expect(p.drawn).toEqual([]);
+    expect(p.selected()).toBeUndefined();
   });
 
   it('読める画像を選び直すと知らせを消す', async () => {
@@ -228,7 +235,7 @@ describe.each(['demosaic', 'image-convolution'] as const)('%s の読めない画
     await p.choose('ok.png', 'image/png');
     await p.choose('broken.png', 'image/png');
     expect(p.msg()).not.toBe('');
-    p.source('chart');
+    p.press('chart');
     expect(p.msg()).toBe('');
   });
 });
@@ -236,21 +243,21 @@ describe.each(['demosaic', 'image-convolution'] as const)('%s の読めない画
 describe.each(['demosaic', 'image-convolution'] as const)('%s の手持ちの画像の選び直し', (tool) => {
   it('ほかの画像を表示している間に「ファイル」を押すと、選択の窓を 1 回開く', async () => {
     const p = await openPage(tool);
-    p.pressOwn(false);
+    p.press('own');
     expect(p.opened()).toBe(1);
   });
 
   it('手持ちの画像を表示している間に「ファイル」を押しても、選択の窓を開く', async () => {
     const p = await openPage(tool);
     await p.choose('ok.png', 'image/png');
-    p.pressOwn(true);
+    p.press('own', true);
     expect(p.opened()).toBe(1);
   });
 
   it('読み込み中に種類を切り替えたら、遅れて届いた画像を表示しない', async () => {
     const p = await openPage(tool);
     await p.choose('slow-ok.png', 'image/png');
-    p.source('chart');
+    p.press('chart');
     await p.wait();
     expect(p.drawn).toEqual([]);
     expect(p.selected()).toBeUndefined();
@@ -259,7 +266,7 @@ describe.each(['demosaic', 'image-convolution'] as const)('%s の手持ちの画
   it('読み込み中に種類を切り替えたら、遅れて届いた失敗を知らせない', async () => {
     const p = await openPage(tool);
     await p.choose('slow.png', 'image/png');
-    p.source('chart');
+    p.press('chart');
     await p.wait();
     expect(p.msg()).toBe('');
   });
@@ -272,10 +279,35 @@ describe.each(['demosaic', 'image-convolution'] as const)('%s の手持ちの画
     expect(p.drawn).toEqual(['ok.png']);
   });
 
+  it('読み込み中に、選んでいる種類を押し直したら、遅れて届いた画像を表示しない', async () => {
+    const p = await openPage(tool);
+    await p.choose('slow-ok.png', 'image/png');
+    p.press('chart', true);
+    await p.wait();
+    expect(p.drawn).toEqual([]);
+    expect(p.selected()).toBeUndefined();
+  });
+
+  it('読み込み中に、選んでいる種類を押し直したら、遅れて届いた失敗を知らせない', async () => {
+    const p = await openPage(tool);
+    await p.choose('slow.png', 'image/png');
+    p.press('chart', true);
+    await p.wait();
+    expect(p.msg()).toBe('');
+  });
+
+  it('選んでいる種類を押し直すと、読み込み失敗の知らせを消す', async () => {
+    const p = await openPage(tool);
+    await p.choose('broken.png', 'image/png');
+    expect(p.msg()).not.toBe('');
+    p.press('chart', true);
+    expect(p.msg()).toBe('');
+  });
+
   it('「ファイル」を押して選択の窓を閉じただけなら、読み込み中の画像を表示する', async () => {
     const p = await openPage(tool);
     await p.choose('slow-ok.png', 'image/png');
-    p.pressOwn(false);
+    p.press('own');
     await p.wait();
     expect(p.drawn).toEqual(['slow-ok.png']);
     expect(p.selected()).toBe('own');
