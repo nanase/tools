@@ -37,11 +37,13 @@ export interface PackedNote {
 
 /**
  * 曲データを音符の列に戻す。1 音は、前の音からの間（3 文字）、長さ（3）、音の高さ（2）、h（1）で、
- * 時刻と長さは 1/DIV 拍。ベロシティを持つ曲（vel）は、続けてベロシティ（2）が付く
+ * 時刻と長さは 1/DIV 拍。ベロシティを持つ曲（vel）は、続けてベロシティ（2）が付く。長さが 1 音の文字数の倍数でなければ例外
  */
 export function unpackNotes(data: string, vel: boolean): PackedNote[] {
   const out: PackedNote[] = [],
     width = vel ? 11 : 9;
+  if (data.length % width)
+    throw new Error(`1 音の文字数の倍数でない曲データ（${data.length} 文字。1 音は ${width} 文字）`);
   let t = 0;
   for (let i = 0; i < data.length; i += width) {
     t += unpack(data.slice(i, i + 3));

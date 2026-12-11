@@ -131,13 +131,16 @@ export function readSmf(src: ArrayBuffer | Uint8Array): { ppq: number; tracks: S
   if (ppq & 0x8000 || ppq === 0) throw new SmfError('この時間の単位には対応していません');
   p = h0 + hl;
   const tracks: SmfMsg[][] = [];
-  for (let k = 0; k < ntr && p < buf.length; k++) {
+  /* ヘッダーの数だけトラックがなければ、途中で切れたファイルとして tag() が例外にする */
+  for (let k = 0; k < ntr; k++) {
     if (tag() !== 'MTrk') throw new SmfError('MIDI ファイルが壊れています');
     const msgs: SmfMsg[] = [],
-      end = Math.min(buf.length, u32() + p);
+      next = u32() + p,
+      end = Math.min(buf.length, next);
     tracks.push(msgs);
     let t = 0,
-      run = 0;
+      run = 0,
+      eot = false;
     while (p < end) {
       t += vlq();
       need(1);
@@ -152,7 +155,14 @@ export function readSmf(src: ArrayBuffer | Uint8Array): { ppq: number; tracks: S
         need(len);
         const d = buf.subarray(p, p + len);
         p += len;
-        if (a === 0x2f) break;
+        if (a === 0x2f) {
+          eot = true;
+          break;
+        }
+        /*
+         * SMF の決まりではメタイベントもランニングステータスを解除するが、解除せずに読む。
+         * 決まりどおりのファイルは結果が変わらず、解除すると、状態バイトを省いたファイルが開けなくなるだけだから
+         */
         msgs.push({ t, ty: 0xff, ch: 0, a, v: 0, d });
         continue;
       }
@@ -161,10 +171,12 @@ export function readSmf(src: ArrayBuffer | Uint8Array): { ppq: number; tracks: S
         const len = vlq();
         need(len);
         p += len;
-        /* システムエクスクルーシブは、ランニングステータスを解除する。SMF の決まりではメタイベントも解除するが、そちらは省略を許して読む */
+        /* システムエクスクルーシブは、ランニングステータスを解除する */
         run = 0;
         continue;
       }
+      /* 残る F1〜FE（システムコモンとシステムリアルタイム）は、SMF のトラックに直接は書けない（F7 で包む） */
+      if (st > 0xf0) throw new SmfError('MIDI ファイルが壊れています');
       run = st;
       const ty = st & 0xf0,
         one = ty === 0xc0 || ty === 0xd0;
@@ -172,6 +184,12 @@ export function readSmf(src: ArrayBuffer | Uint8Array): { ppq: number; tracks: S
       const a = buf[p++] & 0x7f,
         v = one ? 0 : buf[p++] & 0x7f;
       msgs.push({ t, ty, ch: st & 0x0f, a, v });
+    }
+    /* トラックの終わりの出来事まで読めていれば、書かれた長さが合わなくても欠けはない */
+    if (!eot) {
+      /* 出来事がトラックの長さをまたいだ（次のチャンクのバイトを読んだ） */
+      if (p > end) throw new SmfError('MIDI ファイルが壊れています');
+      if (next > buf.length) throw new SmfError('ファイルが途中で切れています');
     }
     p = end;
   }

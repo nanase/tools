@@ -63,6 +63,13 @@ describe('曲データの符号', () => {
     expect(() => unpackNotes(`${one.slice(0, 8)}=`, false)).toThrow('符号にない文字');
     expect(() => unpackNotes(`${one} A`, true)).toThrow('符号にない文字');
   });
+  it('長さが 1 音の文字数の倍数でない曲データは例外にする', () => {
+    const one = pack(0, 3) + pack(480, 3) + pack(72, 2) + pack(0, 1);
+    expect(() => unpackNotes(`${one}A`, false)).toThrow('倍数でない曲データ');
+    /* ベロシティのある曲で、ベロシティの欠けたもの */
+    expect(() => unpackNotes(one, true)).toThrow('倍数でない曲データ');
+    expect(() => unpackNotes(`${one}B`, true)).toThrow('倍数でない曲データ');
+  });
   it('音符を戻す: 前の音からの間の合計が時刻になり、時刻と長さは 1 拍を DIV に分けた単位', () => {
     const data =
       pack(480, 3) + pack(240, 3) + pack(60, 2) + pack(0, 1) + pack(240, 3) + pack(480, 3) + pack(40, 2) + pack(1, 1);
