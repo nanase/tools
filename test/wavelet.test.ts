@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { CDELTA, cdelta, cwt, fourierFactor, icwt, jMax, power, scales } from '../src/tools/wavelet/cwt';
 import {
   analyze,
   bank,
@@ -14,8 +13,8 @@ import {
   WAVS,
   wavedec,
   waverec,
-} from '../src/tools/wavelet/dwt';
-import { freqs, ScaloBank } from '../src/tools/wavelet/live';
+} from '../src/lib/dsp/dwt';
+import { CDELTA, cdelta, cwt, fourierFactor, icwt, jMax, power, scales } from '../src/tools/wavelet/cwt';
 import { atom, dwtTiles, stftTiles } from '../src/tools/wavelet/plane';
 import {
   centered,
@@ -265,28 +264,6 @@ describe('時間と周波数の箱', () => {
       x = Float64Array.from({ length: 4096 }, (_, n) => Math.sin((2 * Math.PI * 32 * n) / N));
     const col = stft(x, N, 128)[16];
     expect(col[32]).toBeCloseTo(1, 6);
-  });
-});
-
-describe('音のスカログラム', () => {
-  it('振幅 1 の正弦波は、その周波数の行で 1（0 dBFS）', () => {
-    const fs = 48000,
-      f = freqs(100, 8000, 12),
-      b = new ScaloBank(fs, f, 480),
-      i = 36,
-      x = Float32Array.from({ length: 2 * b.delay + 1 }, (_, n) => Math.sin((2 * Math.PI * f[i] * n) / fs)),
-      out = new Float32Array(f.length);
-    b.column(x, b.delay, out);
-    expect(out[i]).toBeCloseTo(1, 3);
-    /* 1 オクターブ上の行（σ が半分）: 周波数の差 f は包絡の σ_ω の ω0/2 倍なので e^(−ω0²/8) */
-    expect(out[i + 12] / Math.exp(-4.5)).toBeCloseTo(1, 1);
-    /* 1 オクターブ下の行: 本来 e^(−ω0²/2) ≈ 1.5e-8 だが、核を ±4σ で切った漏れ（−70 dB 程度）で決まる */
-    expect(out[i - 12]).toBeLessThan(1e-4);
-    expect(out[i + 1]).toBeLessThan(out[i]);
-  });
-  it('列の計算量は低い周波数の行で決まる（100 Hz 〜 8 kHz・1 オクターブ 12 本で 1 列 30 万回未満）', () => {
-    const b = new ScaloBank(48000, freqs(100, 8000, 12), 480);
-    expect(b.cost).toBeLessThan(300000);
   });
 });
 

@@ -1,12 +1,14 @@
 /**
  * pcm の計算の固定。lib/dsp の resample（標本化・再生）と quantize（量子化・G.711）、lib/audio の test-signal（音源）・
- * test-source（音源の選択）、pcm（折り返し・理論値・FFT）・music（サンプル音源）・
+ * test-source（音源の選択）、pcm（折り返し・理論値・スペクトル。FFT は lib/dsp/fft-recurrence）・music（サンプル音源）・
  * story（しくみの図の工程名と説明・動きの式）。しくみの図そのものの描画（drawStory・drawThumb）は Canvas なので対象外で、
  * fig・deck（再生）・worker・client・params・text も対象外。長さは 0.25〜0.5 秒、標本化周波数は 8〜48 kHz に縮めてある
  */
+
 import { MUSIC, type MusicName, makeMusic } from '../../../src/lib/audio/sample-music';
 import { decay, normalize, saw, sine, sweep } from '../../../src/lib/audio/test-signal';
 import { hasFreq, makeSource, SOURCES, type SrcName, TEST_DUR, TEST_FS } from '../../../src/lib/audio/test-source';
+import { fftRecurrence } from '../../../src/lib/dsp/fft-recurrence';
 import {
   aDecode,
   aEncode,
@@ -20,7 +22,7 @@ import {
 import { AA_CUT, restore, sample } from '../../../src/lib/dsp/resample';
 import { ease } from '../../../src/lib/gfx/story-canvas';
 import { mod } from '../../../src/lib/num/mod';
-import { aliasOf, fft, idealSnr, specAt } from '../../../src/tools/pcm/pcm';
+import { aliasOf, idealSnr, specAt } from '../../../src/tools/pcm/pcm';
 import { CAPTIONS, STEPS } from '../../../src/tools/pcm/story';
 import { cleaned } from '../calc-util';
 import type { Scenes } from '../support';
@@ -149,7 +151,7 @@ scenes['pcm/往復の誤差'] = () => {
 scenes['pcm/fft・specAt'] = () => {
   const re = Float64Array.from({ length: 16 }, (_, i) => Math.sin((2 * Math.PI * 3 * i) / 16)),
     im = new Float64Array(16);
-  fft(re, im);
+  fftRecurrence(re, im);
   const x = sine(1000, 8000, 0.5);
   return {
     re,
