@@ -80,6 +80,20 @@ function unwrapRmi(buf: Uint8Array): Uint8Array {
 }
 
 /**
+ * 最後のトラックの外に残るバイト r に、出来事がないか。
+ * 当たるのは、0 の詰め物、別のチャンク（4 文字の名前と、残りに収まる大きさ）、トラックの終わり
+ */
+function hasNoEvents(r: Uint8Array): boolean {
+  if (r.every((b) => b === 0)) return true;
+  const size = ((r[4] << 24) | (r[5] << 16) | (r[6] << 8) | r[7]) >>> 0;
+  if (r.length >= 8 && r.subarray(0, 4).every((b) => b >= 0x20 && b <= 0x7e) && size <= r.length - 8) return true;
+  /* デルタタイムを飛ばした先 */
+  let i = 0;
+  while (r[i] & 0x80) i++;
+  return r[i + 1] === 0xff && r[i + 2] === 0x2f;
+}
+
+/**
  * SMF の出来事 1 つ。時刻 t は tick。ty が 0xff ならメタイベントで、a が種類、d が中身。
  * それ以外はチャンネルの出来事で、ty は状態バイトの上位 4 ビット（0x80 など）、ch はチャンネル、a と v はデータ（0〜127。1 バイトのものの v は 0）
  */
@@ -192,11 +206,9 @@ export function readSmf(src: ArrayBuffer | Uint8Array): { ppq: number; tracks: S
       /* 出来事がトラックの長さをまたいだ（次のチャンクのバイトを読んだ） */
       if (p > end) throw new SmfError('MIDI ファイルが壊れています');
       if (next > buf.length) throw new SmfError('ファイルが途中で切れています');
-      /* 最後のトラックの長さが短いと、後ろの出来事を次のトラックの頭として調べられない。残るのがトラックの終わりだけなら欠けはない */
-      if (k === ntr - 1 && end < buf.length) {
-        vlq();
-        if (buf[p] !== 0xff || buf[p + 1] !== 0x2f) throw new SmfError('MIDI ファイルが壊れています');
-      }
+      /* 最後のトラックの長さが短いと、後ろの出来事を次のトラックの頭として調べられないので、残りに出来事がないかを見る */
+      if (k === ntr - 1 && end < buf.length && !hasNoEvents(buf.subarray(end)))
+        throw new SmfError('MIDI ファイルが壊れています');
     }
     p = end;
   }

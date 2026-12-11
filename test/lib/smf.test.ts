@@ -330,6 +330,19 @@ describe('トラックごとの出来事', () => {
     const smf = new Uint8Array([...rawSmf([0, 0x90, 60, 100]), 0, 0xff, 0x2f, 0]);
     expect(readSmf(smf).tracks.map((t) => t.length)).toEqual([1]);
   });
+  it.each([
+    ['0 の詰め物 1 バイト', [0]],
+    ['0 の詰め物 3 バイト', [0, 0, 0]],
+    ['別のチャンク', [0x58, 0x46, 0x49, 0x48, 0, 0, 0, 2, 0x90, 60]],
+  ])('最後のトラックにトラックの終わりがなくても、後ろが%sなら読む', (_, rest) => {
+    const smf = new Uint8Array([...rawSmf([0, 0x90, 60, 100]), ...rest]);
+    expect(readSmf(smf).tracks.map((t) => t.length)).toEqual([1]);
+  });
+  it('最後のトラックの外に残る出来事が、チャンクの名前に見える文字でも読めない', () => {
+    /* ランニングステータスで書いた出来事は、どのバイトも英数字や記号になる */
+    const smf = new Uint8Array([...rawSmf([0, 0x90, 60, 100]), 0x30, 60, 100, 0x30, 62, 100, 0x30, 64, 100]);
+    expect(() => readSmf(smf)).toThrow('MIDI ファイルが壊れています');
+  });
   it('トラックの終わりまで読めたファイルは、後ろに余分なバイトがあっても読む', () => {
     const smf = new Uint8Array([...smfBytes(0, 480, [[[0, 0x90, 60, 100]]]), 1, 2, 3]);
     expect(readSmf(smf).tracks.map((t) => t.length)).toEqual([1]);
