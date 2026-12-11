@@ -11,7 +11,8 @@ import type { SrcKind } from './params';
 import { luminance, SRC_N, toRaster } from './raster';
 import type { Raster } from './source';
 
-interface Hooks {
+/** 画像の入力が読むページの状態と、ほかの部分の操作（client.ts が渡す） */
+export interface ImageInputCtx {
   mk$: Choice<MaskKind>;
   src$: Choice<SrcKind>;
   /** 入力を組み立て終えたか */
@@ -20,7 +21,7 @@ interface Hooks {
   setSrc(v: SrcKind): void;
 }
 
-export function createImageInput(hooks: Hooks) {
+export function createImageInput(hooks: ImageInputCtx) {
   const { mk$, src$ } = hooks;
   /* ---------- 画像のマスク ---------- */
   let src: { L: Float32Array; name: string; id: number } | null = null,

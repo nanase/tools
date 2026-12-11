@@ -1,13 +1,14 @@
-/** クラスタリングのページの再生: 時刻と再生の状態、操作の帯（再生・頭出し・1 手・つまみ・速さ）と、状態の表示 */
+/** クラスタリングのページの再生: 操作の帯（再生・頭出し・1 手・つまみ・速さ）と、状態の表示 */
 
 import { Choice } from '@lib/ui/choice';
 import { $ } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
 import { RM } from '@lib/ui/motion';
 import { frameAt, type Run } from './core';
-import { type Mode, SYNC_T } from './state';
+import { type Mode, SYNC_T, T } from './state';
 
-interface Ctx {
+/** 再生が読むページの状態と、ほかの部分の操作（client.ts が渡す） */
+export interface PlaybackCtx {
   mode(): Mode;
   /** 単独の表示の手順の記録。計算の途中は null */
   run(): Run | null;
@@ -17,8 +18,7 @@ interface Ctx {
 
 export type Playback = ReturnType<typeof createPlayback>;
 
-export function createPlayback(c: Ctx) {
-  const T = { ms: 0, on: false, sp: 1 };
+export function createPlayback(c: PlaybackCtx) {
   const total = (): number => (c.mode() === 'one' ? c.run()?.T || 1 : SYNC_T);
   function setPlay(on: boolean): void {
     T.on = on;
@@ -148,5 +148,5 @@ export function createPlayback(c: Ctx) {
 
   /** 再生の位置の割合（0〜1） */
   const progress = (): number => Math.min(1, T.ms / total());
-  return { T, total, progress, setPlay, autoStart, seek, syncTrack, syncStatus, speedCh };
+  return { total, progress, setPlay, autoStart, seek, syncTrack, syncStatus, speedCh };
 }

@@ -10,7 +10,8 @@ import { BOX } from './data';
 import { boxMap, markerSvg, toBox } from './fig';
 import { draw, MAX_DRAW } from './state';
 
-interface Ctx {
+/** 点を打つ操作が読むページの状態と、ほかの部分の操作（client.ts が渡す） */
+export interface DrawInputCtx {
   mainCv: HTMLCanvasElement;
   booted(): boolean;
   isDrawing(): boolean;
@@ -32,7 +33,7 @@ export function sketchFrom(d: Data): void {
   keepDraw();
 }
 
-export function createDrawInput(c: Ctx) {
+export function createDrawInput(c: DrawInputCtx) {
   const brushCh = new Choice<string>($('#cl-br'), (v) => {
     draw.brush = Number(v);
   });

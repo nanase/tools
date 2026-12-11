@@ -12,7 +12,8 @@ import { setSay } from './one-view';
 import type { Playback } from './playback';
 import { type Axis, CMP_DATA, LIM_CMP, MIN_POINTS, S } from './state';
 
-interface Ctx {
+/** 比較の表示が読むページの状態と、ほかの部分の操作（client.ts が渡す） */
+export interface CmpViewCtx {
   play: Playback;
   booted(): boolean;
   apply(restart: boolean): void;
@@ -20,7 +21,7 @@ interface Ctx {
   open(mid: string, did: string): void;
 }
 
-export function createCmpView(c: Ctx) {
+export function createCmpView(c: CmpViewCtx) {
   interface Cell {
     title: string;
     mid: string;
@@ -76,46 +77,46 @@ export function createCmpView(c: Ctx) {
     setSay(items.length ? '' : `点を ${MIN_POINTS} 個以上描画`);
   }
   function syncRanks(): void {
-    const done = cells.filter((c) => c.run),
+    const done = cells.filter((cell) => cell.run),
       scored = done
-        .filter((c) => (c.run as Run).ari !== null)
+        .filter((cell) => (cell.run as Run).ari !== null)
         .sort((a, b) => ((b.run as Run).ari as number) - ((a.run as Run).ari as number));
     let pv = '',
       pr = 0;
-    scored.forEach((c, i) => {
-      const v = ((c.run as Run).ari as number).toFixed(2);
-      c.rank = v === pv ? pr : i + 1;
+    scored.forEach((cell, i) => {
+      const v = ((cell.run as Run).ari as number).toFixed(2);
+      cell.rank = v === pv ? pr : i + 1;
       pv = v;
-      pr = c.rank;
+      pr = cell.rank;
     });
-    for (const c of cells) {
-      const r = c.run;
+    for (const cell of cells) {
+      const r = cell.run;
       if (!r) continue;
-      $('em', c.el).textContent = r.ari === null ? `${r.nc} 個` : r.ari.toFixed(2);
-      let b = c.el.querySelector<HTMLElement>('.cl-rk');
-      if (c.rank && !b) {
+      $('em', cell.el).textContent = r.ari === null ? `${r.nc} 個` : r.ari.toFixed(2);
+      let b = cell.el.querySelector<HTMLElement>('.cl-rk');
+      if (cell.rank && !b) {
         b = document.createElement('span');
         b.className = 'cl-rk';
-        $('.cl-ch', c.el).prepend(b);
+        $('.cl-ch', cell.el).prepend(b);
       }
-      if (b && c.rank) {
-        b.textContent = String(c.rank);
-        b.classList.toggle('top', c.rank === 1);
+      if (b && cell.rank) {
+        b.textContent = String(cell.rank);
+        b.classList.toggle('top', cell.rank === 1);
       }
     }
     const rows = done.slice().sort((a, b) => (a.rank ?? 99) - (b.rank ?? 99));
     $('#o-rt').innerHTML =
       `<thead><tr><th>順位</th><th class="l">${byData() ? 'データ' : '手法'}</th><th>一致度</th><th>クラスタ数</th><th>ノイズ</th><th>反復回数</th><th>距離の計算</th></tr></thead><tbody>${rows
-        .map((c) => {
-          const r = c.run as Run;
-          return `<tr><td>${c.rank ?? '–'}</td><td class="l">${c.title}</td><td>${r.ari === null ? '–' : r.ari.toFixed(2)}</td><td>${r.nc}</td><td>${r.noise}</td><td>${comma(r.iters)}</td><td>${comma(r.dist)}</td></tr>`;
+        .map((cell) => {
+          const r = cell.run as Run;
+          return `<tr><td>${cell.rank ?? '–'}</td><td class="l">${cell.title}</td><td>${r.ari === null ? '–' : r.ari.toFixed(2)}</td><td>${r.nc}</td><td>${r.noise}</td><td>${comma(r.iters)}</td><td>${comma(r.dist)}</td></tr>`;
         })
         .join('')}</tbody>`;
   }
   function paintCmp(u: number): void {
-    for (const c of cells) {
-      if (c.run)
-        drawRun($<HTMLCanvasElement>('canvas', c.el), c.run, frameAt(c.run, u * c.run.T), {
+    for (const cell of cells) {
+      if (cell.run)
+        drawRun($<HTMLCanvasElement>('canvas', cell.el), cell.run, frameAt(cell.run, u * cell.run.T), {
           thumb: true,
           regions: S.regions,
         });

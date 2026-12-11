@@ -24,7 +24,7 @@ import { METHODS, methodOf } from './methods';
 import { createOneView, setSay } from './one-view';
 import { OUTLIER, SIZE } from './params';
 import { createPlayback } from './playback';
-import { draw, MAX_CMP, type Mode, S } from './state';
+import { draw, MAX_CMP, type Mode, S, T } from './state';
 
 initToolPage();
 
@@ -222,7 +222,7 @@ function apply(restart: boolean): void {
   list.disconnect();
   if (restart || mode !== 'one') {
     play.setPlay(false);
-    play.T.ms = 0;
+    T.ms = 0;
   }
   if (mode === 'one') {
     if (drawing) {
@@ -284,7 +284,7 @@ new ResizeObserver(() => {
 queueMicrotask(() => {
   booted = true;
   S.regions = $('#cl-reg').getAttribute('aria-pressed') !== 'false';
-  play.T.sp = Number(play.speedCh.value);
+  T.sp = Number(play.speedCh.value);
   draw.brush = Number(input.brushCh.value);
   const v = pgD.values();
   S.n = v.n;

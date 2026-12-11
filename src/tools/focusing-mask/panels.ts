@@ -7,17 +7,14 @@ import { pixelRatio } from '@lib/gfx/canvas';
 import type { Choice } from '@lib/ui/choice';
 import { $, setHtml as html, setText as txt } from '@lib/ui/dom';
 import { reserveHeight } from '@lib/ui/keep-height';
-import { reading } from './geometry';
 import { type MaskKind, rasterize } from './mask';
 import { MASKS, sig, TH0 } from './params';
 import { type Beam, type Curve, fscSvg, gpSvg, niceMax, raySvg, sgn } from './plot';
-import { V } from './state';
+import { readAt, V } from './state';
 import { GP_L1, sg3 } from './text';
 
-/** 読み値（幾何光学）。トライは扇ごと、ほかは 1 つ */
-export const readAt = (z: number) => reading(V.C.kind, V.S, V.C.D, V.C.f, z).v;
-
-interface Hooks {
+/** 入力で決まる図が読むページの状態と、ほかの部分の操作（client.ts が渡す） */
+export interface PanelsCtx {
   gv$: Choice<'both' | 'one'>;
   /** 斜めの格子の角度（度） */
   th(): number;
@@ -25,7 +22,7 @@ interface Hooks {
   hasMaskImage(): boolean;
 }
 
-export function createPanels(hooks: Hooks) {
+export function createPanels(hooks: PanelsCtx) {
   const fsc = $<SVGSVGElement>('#fsc'),
     focB = $('#foc-b'),
     mfc = $<HTMLCanvasElement>('#mf-c');

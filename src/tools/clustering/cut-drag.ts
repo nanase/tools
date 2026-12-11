@@ -4,7 +4,8 @@ import type { Run } from './core';
 import { cutHeight, dendroCut, dendroY, sideBox } from './fig';
 import type { Mode } from './state';
 
-interface Ctx {
+/** 切断線のドラッグが読むページの状態と、ほかの部分の操作（client.ts が渡す） */
+export interface CutDragCtx {
   mainCv: HTMLCanvasElement;
   mode(): Mode;
   run(): Run | null;
@@ -12,7 +13,7 @@ interface Ctx {
   setCut(k: number): void;
 }
 
-export function bindCutDrag(c: Ctx): void {
+export function bindCutDrag(c: CutDragCtx): void {
   let dragging = false;
   const dendro = () => {
     const run = c.run();

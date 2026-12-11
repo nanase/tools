@@ -5,12 +5,13 @@ import { forget, store } from '@lib/ui/store';
 import { FSC, fscValue } from './plot';
 import { V } from './state';
 
-interface Hooks {
+/** ピントの位置の操作が読むページの状態と、ほかの部分の操作（client.ts が渡す） */
+export interface FocusCtx {
   drawStatic(): void;
   rerun(whole: boolean): void;
 }
 
-export function bindFocus(hooks: Hooks): void {
+export function bindFocus(hooks: FocusCtx): void {
   const fsc = $<SVGSVGElement>('#fsc'),
     focB = $('#foc-b');
   function setDz(v: number, commit = true): void {

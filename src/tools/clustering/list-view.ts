@@ -10,13 +10,14 @@ import { METHODS } from './methods';
 import type { Playback } from './playback';
 import { LIM_LIST, LIST_FRAMES, LIST_N, type Mode, S } from './state';
 
-interface Ctx {
+/** 一覧の表示が読むページの状態と、ほかの部分の操作（client.ts が渡す） */
+export interface ListViewCtx {
   play: Playback;
   booted(): boolean;
   mode(): Mode;
 }
 
-export function createListView(c: Ctx) {
+export function createListView(c: ListViewCtx) {
   const famCh = new Choice<string>($('#cl-fam'), () => {
     if (c.booted() && c.mode() === 'list') buildList();
   });

@@ -14,18 +14,18 @@ import type { Img } from './optics';
 import { sig } from './params';
 import { sgn } from './plot';
 import { lum } from './raster';
-import { extent } from './render';
-import { V } from './state';
+import { extent, V } from './state';
 import { zoomText } from './text';
 
-interface Hooks {
+/** カメラの映像が読むページの状態と、ほかの部分の操作（client.ts が渡す） */
+export interface CameraViewCtx {
   st$: Choice<'lin' | 'asinh'>;
   cm$: Choice<'color' | 'mono'>;
   ov$: Choice<'on' | 'off'>;
   results(meas: number | null, Y: Float64Array | null, n: number): void;
 }
 
-export function createCameraView(hooks: Hooks) {
+export function createCameraView(hooks: CameraViewCtx) {
   const { st$, cm$, ov$ } = hooks,
     svc = $<HTMLCanvasElement>('#sv-c'),
     zmc = $<HTMLCanvasElement>('#zm-c'),

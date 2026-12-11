@@ -13,9 +13,10 @@ import { methodOf } from './methods';
 import { METHOD_PARAMS } from './params';
 import type { Playback } from './playback';
 import { syncResult, szRow } from './result';
-import { draw, MAX_DRAW, MIN_POINTS, type Mode, S } from './state';
+import { draw, MAX_DRAW, MIN_POINTS, type Mode, S, T } from './state';
 
-interface Ctx {
+/** 単独の表示が読むページの状態と、ほかの部分の操作（client.ts が渡す） */
+export interface OneViewCtx {
   mainCv: HTMLCanvasElement;
   play: Playback;
   booted(): boolean;
@@ -28,7 +29,7 @@ export function setSay(s: string): void {
   setText('#cl-say', s);
 }
 
-export function createOneView(c: Ctx) {
+export function createOneView(c: OneViewCtx) {
   let run: Run | null = null;
   function paintOne(): void {
     if (c.isDrawing()) {
@@ -40,7 +41,7 @@ export function createOneView(c: Ctx) {
       return;
     }
     if (!run) return;
-    const fi = frameAt(run, c.play.T.ms),
+    const fi = frameAt(run, T.ms),
       fr = run.frames[fi];
     drawRun(c.mainCv, run, fi, { regions: S.regions });
     setSay(fr.say);
@@ -138,7 +139,7 @@ export function createOneView(c: Ctx) {
       syncResult(r);
       syncSteps(r);
       if (keepEnd) {
-        c.play.T.ms = r.T;
+        T.ms = r.T;
         c.paint();
       } else if (c.isDrawing()) c.paint();
       else c.play.autoStart();

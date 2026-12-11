@@ -21,6 +21,9 @@ export const LIM_LIST = 300;
 export const MIN_POINTS = 8;
 export const CMP_DATA = DATA.map((d) => d.id as string);
 
+/** 再生の時刻 [ms]・再生中か・速さの倍率 */
+export const T = { ms: 0, on: false, sp: 1 };
+
 export const S = {
   m: findMethod(String(stored('m')))?.id ?? 'kmeans',
   d: stored('d') === 'draw' ? 'draw' : ((dataOf(String(stored('d')))?.id ?? 'blobs') as string),

@@ -4,7 +4,7 @@
  */
 
 import { $ } from '@lib/ui/dom';
-import { BASE, betaOf, type Cond, NB_FULL, NB_QUICK, NFFT, NFFT_WIDE, objHalf, RAD_AS } from './cond';
+import { BASE, betaOf, type Cond, NB_FULL, NB_QUICK, NFFT, RAD_AS } from './cond';
 import { type Cam, expose, type Scene } from './engine';
 import { sections } from './geometry';
 import { keyOf } from './mask';
@@ -14,21 +14,9 @@ import { Pool } from './pool';
 import { lum } from './raster';
 import type { Plane } from './source';
 import { colorOf } from './star-color';
-import { V } from './state';
+import { extent, nFov, nfftOf, V } from './state';
 import type { Msg } from './worker';
 
-/** 点像の範囲（FFT の大きさ N、点像は N/2 の画素）に収まるカメラの画素の数 */
-export const nFov = (c: Cond, N = nfftOf(c)): number => {
-  const alpha = 400e-9 / (1.1 * c.D * 1e-3);
-  return Math.max(32, Math.min(1024, 2 * Math.floor(((N / 2) * alpha) / betaOf(c) / 2)));
-};
-/**
- * 今の拡大で使う FFT の大きさ: 星 1 つの像で、×1 の点像の範囲より引いたときだけ広げる
- * （光源の像は畳み込みが重くなるので広げない）
- */
-export function nfftOf(c: Cond): number {
-  return !c.obj && BASE / V.zoom > nFov(c, NFFT) + 1e-6 ? NFFT_WIDE : NFFT;
-}
 /** 星 1 つの像の 1 辺（×1 より縮小すると点像の範囲まで広げる） */
 const needN = (c: Cond): number => Math.min(nFov(c), Math.max(BASE, 2 * Math.ceil(BASE / V.zoom / 2)));
 const camOf = (c: Cond, n = Math.min(BASE, nFov(c, NFFT))): Cam => ({ ...c.cam, n });
@@ -46,13 +34,8 @@ const sceneOf = (c: Cond, nb: number, N = nb < NB_FULL ? NFFT : nfftOf(c)): Scen
   N,
 });
 
-/** 映像の中心を動かせる範囲（光軸からの画素） */
-export function extent(): number {
-  if (V.C.obj) return objHalf(V.C) + nFov(V.C) / 2;
-  return V.frame && !V.frame.key ? V.frame.n / 2 : BASE / 2;
-}
-
-interface Hooks {
+/** 像の計算が読むページの状態と、ほかの部分の操作（client.ts が渡す） */
+export interface RenderCtx {
   /** 今の入力から条件を作る */
   cond(): Cond;
   draw(): void;
@@ -60,7 +43,7 @@ interface Hooks {
   drawMask(): void;
 }
 
-export function createRender(hooks: Hooks) {
+export function createRender(hooks: RenderCtx) {
   const svc = $<HTMLCanvasElement>('#sv-c');
   const pool = new Pool();
   let secKey = '';

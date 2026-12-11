@@ -3,10 +3,9 @@
 import { $, setHtml as html, setText as txt } from '@lib/ui/dom';
 import { LAMBDA } from './cond';
 import { hfd } from './measure';
-import { readAt } from './panels';
 import { sig } from './params';
 import { sgn } from './plot';
-import { V } from './state';
+import { readAt, V } from './state';
 import { DASH, rv, sg3 } from './text';
 
 export function results(meas: number | null, Y: Float64Array | null, n: number, bf: number): void {

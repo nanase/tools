@@ -3,17 +3,17 @@
 import { $ } from '@lib/ui/dom';
 import { forget, store } from '@lib/ui/store';
 import { BASE, ZMAX, ZMIN } from './cond';
-import { nfftOf } from './render';
-import { V } from './state';
+import { nfftOf, V } from './state';
 
-interface Hooks {
+/** 拡大と移動が読むページの状態と、ほかの部分の操作（client.ts が渡す） */
+export interface ZoomCtx {
   view(): void;
   /** 見える範囲に合わせて像を作り直す */
   refresh(): void;
   rerun(whole: boolean): void;
 }
 
-export function bindZoom(hooks: Hooks) {
+export function bindZoom(hooks: ZoomCtx) {
   const svc = $<HTMLCanvasElement>('#sv-c');
 
   /**
