@@ -464,7 +464,8 @@ async function startPiece(b0: number): Promise<void> {
     sndMsg('曲を読み込めませんでした');
     return;
   }
-  if (P || piece.value !== pc.v) return;
+  /* 曲を読み込む間に計算の Worker が壊れたら、始めない（知らせは onBroken が出している） */
+  if (P || piece.value !== pc.v || audio.broken) return;
   M.bowing = false;
   P = { v: pc.v, b0, heard: false, pos: b0 };
   audio.playPiece(pc, data, expr.value, tempo, b0 > 0 ? b0 : null);
@@ -499,6 +500,12 @@ audio.onDone = () => {
   syncPlay();
 };
 audio.onError = (msg) => sndMsg(`計算で問題が起きました（${msg}）`);
+/* 計算の Worker が壊れたら、曲と弓をやめて知らせる */
+audio.onBroken = () => {
+  breakPiece();
+  lift();
+  sndMsg(NO_SOUND);
+};
 const transport = new Transport({
   active: () => !!P,
   start: startPiece,

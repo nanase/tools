@@ -1,12 +1,16 @@
 /**
  * ヴァイオリンの音の出口（src/tools/violin/audio.ts）の、曲の演奏中の印の試験。
  * 演奏中の間は、鳴らさない間に AudioContext を止めるタイマーが止めない。
- * 計算の Worker（synth.ts）が曲を始められないときは、印を下ろせるように知らせる
+ * 計算の Worker（synth.ts）の知らせは曲の番号で見分け、前の曲の知らせは捨てる。
+ * Worker が曲を始められないときは、印を下ろせるように知らせる。Worker が壊れたら、鳴らせないと知らせる
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ViolinAudio } from '../src/tools/violin/audio';
-import type { Piece, PieceData } from '../src/tools/violin/score';
-import type { SynthIn } from '../src/tools/violin/synth';
+import { BODY_DEFAULT } from '../src/tools/violin/body';
+import { PIECES, type Piece, type PieceData, performPiece } from '../src/tools/violin/score';
+import { loadScore } from '../src/tools/violin/scores/load';
+import type { SynthIn, UsedMsg } from '../src/tools/violin/synth';
+import type { VnMsg } from '../src/tools/violin/worklet';
 import { stubAudio } from './helpers/fake-audio';
 
 let fakes: ReturnType<typeof stubAudio>;
@@ -21,11 +25,25 @@ afterEach(() => {
 });
 
 describe('ヴァイオリンの曲の演奏中の印', () => {
-  const start = async () => {
+  const open = async () => {
     const a = new ViolinAudio();
     await a.ready();
-    a.playPiece({} as Piece, {} as PieceData, 'plain', 1, null);
-    return { a, ac: fakes.acs[0], worker: fakes.workers[0] };
+    const worker = fakes.workers[0],
+      /* 頼んだ曲の番号（頼んだ順） */
+      ids: number[] = [];
+    worker.postMessage = (m?: SynthIn) => {
+      if (m?.type === 'piece') ids.push(m.id);
+    };
+    const play = () => a.playPiece({} as Piece, {} as PieceData, 'plain', 1, null);
+    /* Worker から n 番目に頼んだ曲の知らせが届いたことにする */
+    const tell = (type: 'piece' | 'done' | 'error', n = 0) =>
+      worker.onmessage?.({ data: { type, id: ids[n], v: 'x', dur: 100, b0: 0, b1: 1, msg: 'x' } });
+    return { a, ac: fakes.acs[0], worker, play, tell };
+  };
+  const start = async () => {
+    const o = await open();
+    o.play();
+    return o;
   };
 
   it('曲を始めた知らせが届く前でも、AudioContext を止めない', async () => {
@@ -35,22 +53,22 @@ describe('ヴァイオリンの曲の演奏中の印', () => {
   });
 
   it('曲が終わった知らせのあとは、止める', async () => {
-    const { ac, worker } = await start();
-    worker.onmessage?.({ data: { type: 'done' } });
+    const { ac, tell } = await start();
+    tell('done');
     vi.advanceTimersByTime(30000);
     expect(ac.suspend).toHaveBeenCalledTimes(1);
   });
 
   it('曲を始められなかった知らせのあとは、止める', async () => {
-    const { ac, worker } = await start();
-    worker.onmessage?.({ data: { type: 'error', msg: 'x' } });
+    const { ac, tell } = await start();
+    tell('error');
     vi.advanceTimersByTime(30000);
     expect(ac.suspend).toHaveBeenCalledTimes(1);
   });
 
   it('演奏中の曲の途中の error では、止めない', async () => {
-    const { ac, worker } = await start();
-    worker.onmessage?.({ data: { type: 'piece', v: 'x', dur: 100, b0: 0, b1: 1 } });
+    const { ac, worker, tell } = await start();
+    tell('piece');
     worker.onmessage?.({ data: { type: 'error', msg: 'x' } });
     vi.advanceTimersByTime(90000);
     expect(ac.suspend).not.toHaveBeenCalled();
@@ -73,14 +91,12 @@ describe('ヴァイオリンの曲の演奏中の印', () => {
   });
 
   it('壊れた Worker から曲を始めた知らせが届いても、止める', async () => {
-    const a = new ViolinAudio();
-    await a.ready();
-    const worker = fakes.workers[0];
+    const { ac, worker, play, tell } = await open();
     worker.onerror?.();
-    a.playPiece({} as Piece, {} as PieceData, 'plain', 1, null);
-    worker.onmessage?.({ data: { type: 'piece', v: 'x', dur: 100, b0: 0, b1: 1 } });
+    play();
+    tell('piece');
     vi.advanceTimersByTime(30000);
-    expect(fakes.acs[0].suspend).toHaveBeenCalledTimes(1);
+    expect(ac.suspend).toHaveBeenCalledTimes(1);
   });
 
   it('曲をやめたあとは、止める', async () => {
@@ -88,6 +104,65 @@ describe('ヴァイオリンの曲の演奏中の印', () => {
     a.stopPiece();
     vi.advanceTimersByTime(30000);
     expect(ac.suspend).toHaveBeenCalledTimes(1);
+  });
+
+  it('曲をやめたあとで、その曲を始めた知らせが届いても、止める', async () => {
+    const { a, ac, tell } = await start(),
+      onPiece = vi.fn();
+    a.onPiece = onPiece;
+    a.stopPiece();
+    tell('piece');
+    vi.advanceTimersByTime(30000);
+    expect(ac.suspend).toHaveBeenCalledTimes(1);
+    expect(onPiece).not.toHaveBeenCalled();
+  });
+
+  it('前の曲が終わった知らせが次の曲を頼んだあとに届いても、次の曲は演奏中のまま', async () => {
+    const { a, ac, play, tell } = await start(),
+      onDone = vi.fn();
+    a.onDone = onDone;
+    a.stopPiece();
+    play();
+    tell('done', 0);
+    vi.advanceTimersByTime(90000);
+    expect(onDone).not.toHaveBeenCalled();
+    expect(ac.suspend).not.toHaveBeenCalled();
+    tell('done', 1);
+    expect(onDone).toHaveBeenCalledTimes(1);
+  });
+
+  it('前の曲を始められなかった知らせが次の曲を頼んだあとに届いても、何もしない', async () => {
+    const { a, ac, play, tell } = await start(),
+      onError = vi.fn();
+    a.onError = onError;
+    a.stopPiece();
+    play();
+    tell('error', 0);
+    vi.advanceTimersByTime(90000);
+    expect(onError).not.toHaveBeenCalled();
+    expect(ac.suspend).not.toHaveBeenCalled();
+  });
+});
+
+describe('ヴァイオリンの計算の Worker が壊れたとき', () => {
+  it('知らせて、それより後は鳴らせないと返す', async () => {
+    const a = new ViolinAudio(),
+      onBroken = vi.fn();
+    a.onBroken = onBroken;
+    expect(await a.ready()).toBe(true);
+    fakes.workers[0].onerror?.();
+    expect(onBroken).toHaveBeenCalledTimes(1);
+    expect(a.broken).toBe(true);
+    expect(await a.ready()).toBe(false);
+  });
+
+  it('弓を当てている間に壊れたら、止める', async () => {
+    const a = new ViolinAudio();
+    await a.ready();
+    a.manual({ strings: [1], stop: [0, 0, 0, 0], v: 0.2, F: 0.5, beta: 0.1, dir: 1 });
+    fakes.workers[0].onerror?.();
+    vi.advanceTimersByTime(30000);
+    expect(fakes.acs[0].suspend).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -104,9 +179,40 @@ describe('ヴァイオリンの計算の Worker', () => {
     expect(post).toHaveBeenLastCalledWith(expect.objectContaining({ type: 'error' }));
     const failed = post.mock.lastCall?.[0];
     post.mockClear();
-    scope.onmessage?.({ data: { type: 'piece' } as SynthIn });
+    scope.onmessage?.({ data: { type: 'piece', id: 7 } as SynthIn });
     expect(post).toHaveBeenCalledTimes(1);
-    expect(post).toHaveBeenLastCalledWith(failed);
+    expect(post).toHaveBeenLastCalledWith({ ...failed, id: 7 });
+  });
+
+  it('曲を始めた知らせと終わった知らせに、頼まれた曲の番号を付ける', async () => {
+    const scope: { onmessage?: (e: { data: SynthIn }) => void } = {},
+      post = vi.fn(),
+      sent = { epoch: 0, got: 0 },
+      port: { onmessage?: (e: { data: UsedMsg }) => void; postMessage: (m: VnMsg) => void } = {
+        postMessage: (m) => {
+          if (m.type === 'flush') Object.assign(sent, { epoch: m.epoch, got: 0 });
+          else if (m.type === 'audio') sent.got += m.L.length;
+        },
+      };
+    vi.stubGlobal('self', scope);
+    vi.stubGlobal('postMessage', post);
+    vi.resetModules();
+    await import('../src/tools/violin/synth');
+    const piece = PIECES[0],
+      data = await loadScore(piece.file),
+      perf = performPiece(piece, data, 'plain', 1),
+      told = (type: string) => post.mock.calls.map(([m]) => m).filter((m) => m.type === type);
+    scope.onmessage?.({ data: { type: 'port', port: port as unknown as MessagePort } });
+    scope.onmessage?.({ data: { type: 'init', fs: 48000, body: BODY_DEFAULT, vib: { on: false, cent: 0, hz: 6 } } });
+    /* 曲の終わりから弾いて、すぐ終わらせる */
+    scope.onmessage?.({
+      data: { type: 'piece', id: 3, piece, data, expr: 'plain', tempo: 1, beat: perf.beat(perf.end) },
+    });
+    scope.onmessage?.({ data: { type: 'retempo', expr: 'plain', tempo: 1 } });
+    expect(told('piece').map((m) => m.id)).toEqual([3, 3]);
+    for (let i = 0; i < 100 && !told('done').length; i++)
+      port.onmessage?.({ data: { type: 'used', epoch: sent.epoch, got: sent.got, queued: 0, under: 0 } });
+    expect(told('done')).toEqual([{ type: 'done', id: 3 }]);
   });
 
   it('初期化の前のほかの知らせには、何も返さない', async () => {

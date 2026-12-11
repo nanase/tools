@@ -15,8 +15,11 @@ export type SynthIn =
   | { type: 'body'; body: BodySpec }
   | { type: 'vib'; vib: Vib }
   | { type: 'manual'; m: Manual }
-  /* 曲を始める（beat は始める拍。null なら頭から）。曲は手持ちの MIDI ファイルのこともあるので、id でなく曲そのものを送る */
-  | { type: 'piece'; piece: Piece; data: PieceData; expr: Expr; tempo: number; beat: number | null }
+  /*
+   * 曲を始める（beat は始める拍。null なら頭から）。id は頼むたびに変える番号で、この曲の知らせに付けて返す。
+   * 曲は手持ちの MIDI ファイルのこともあるので、曲の名前でなく曲そのものを送る
+   */
+  | { type: 'piece'; id: number; piece: Piece; data: PieceData; expr: Expr; tempo: number; beat: number | null }
   /* 演奏中の曲の表情とテンポを変える（いまの拍から続ける） */
   | { type: 'retempo'; expr: Expr; tempo: number }
   | { type: 'stopPiece' }
@@ -39,9 +42,10 @@ export type SynthOut =
   /* 直前の音（1 m 先の音圧 [Pa]、残響なし。左右の平均） */
   | { type: 'wave'; y: Float32Array; fs: number }
   /* 曲を始めた: 長さ [s]、最初と最後の拍 */
-  | { type: 'piece'; v: string; dur: number; b0: number; b1: number }
-  | { type: 'done' }
-  | { type: 'error'; msg: string };
+  | { type: 'piece'; id: number; v: string; dur: number; b0: number; b1: number }
+  | { type: 'done'; id: number }
+  /* id は、曲を始められなかったときの、その曲の番号 */
+  | { type: 'error'; msg: string; id?: number };
 
 /** AudioWorklet から送るもの: 区切りの番号、受け取った標本の数、残っている標本の数、足りなかった回数 */
 export interface UsedMsg {
@@ -67,7 +71,7 @@ let port: MessagePort | null = null,
   frames: Frame[] = [],
   busy = false,
   /** 演奏中の曲（表情・テンポを変えるときに使う） */
-  cur: { p: Piece; data: PieceData; perf: ReturnType<typeof performPiece>; seed: number } | null = null,
+  cur: { id: number; p: Piece; data: PieceData; perf: ReturnType<typeof performPiece>; seed: number } | null = null,
   /** 音の波形の表示: 送るか、直前の音の輪、書く位置、前に送ってからの標本の数 */
   scopeOn = false,
   ringPos = 0,
@@ -109,9 +113,9 @@ function pump(): void {
     port.postMessage({ type: 'audio', epoch, at, L, R } satisfies VnMsg, [L.buffer, R.buffer]);
     made += BLOCK;
     frames.push(fr);
-    if (fr.done) {
+    if (fr.done && cur) {
+      post({ type: 'done', id: cur.id });
       cur = null;
-      post({ type: 'done' });
     }
     /* 先の量を見積もり直すまで、一度に作るのは 0.1 s まで */
     if (made - got > 0.1 * fs + lead * fs) break;
@@ -163,7 +167,7 @@ self.onmessage = (e: MessageEvent<SynthIn>) => {
       pump();
     } else if (!pl) {
       /* 初期化の前は何もしない。曲は始められないので知らせる（受け手が演奏中の印を下ろす） */
-      if (m.type === 'piece') post({ type: 'error', msg: initError || '初期化できていません' });
+      if (m.type === 'piece') post({ type: 'error', msg: initError || '初期化できていません', id: m.id });
     } else if (m.type === 'body') pl.setBody(m.body);
     else if (m.type === 'vib') pl.setVib(m.vib);
     else if (m.type === 'manual') {
@@ -173,10 +177,10 @@ self.onmessage = (e: MessageEvent<SynthIn>) => {
       const p = m.piece,
         perf = performPiece(p, m.data, m.expr, m.tempo),
         seed = 5;
-      cur = { p, data: m.data, perf, seed };
+      cur = { id: m.id, p, data: m.data, perf, seed };
       flush();
       pl.play(perf, seed, m.beat === null ? 0 : perf.sec(m.beat));
-      post({ type: 'piece', v: p.v, dur: perf.end, b0: perf.beat(0), b1: perf.beat(perf.end) });
+      post({ type: 'piece', id: m.id, v: p.v, dur: perf.end, b0: perf.beat(0), b1: perf.beat(perf.end) });
     } else if (m.type === 'retempo') {
       const t = pl.pieceTime();
       if (!cur || t === null) return;
@@ -185,7 +189,7 @@ self.onmessage = (e: MessageEvent<SynthIn>) => {
         perf = performPiece(p, cur.data, m.expr, m.tempo);
       cur = { ...cur, perf, seed: cur.seed + 1 };
       pl.play(perf, cur.seed, perf.sec(b));
-      post({ type: 'piece', v: p.v, dur: perf.end, b0: perf.beat(0), b1: perf.beat(perf.end) });
+      post({ type: 'piece', id: cur.id, v: p.v, dur: perf.end, b0: perf.beat(0), b1: perf.beat(perf.end) });
     } else if (m.type === 'stopPiece') {
       cur = null;
       pl.stopPiece();
@@ -196,6 +200,6 @@ self.onmessage = (e: MessageEvent<SynthIn>) => {
     pump();
   } catch (err) {
     if (m.type === 'init') initError = String(err);
-    post({ type: 'error', msg: String(err) });
+    post({ type: 'error', msg: String(err), id: m.type === 'piece' ? m.id : undefined });
   }
 };
