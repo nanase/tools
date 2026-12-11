@@ -1,6 +1,6 @@
-/** リスト・キュー・スタックのページの入力の定義（速さ・要素数・音量） */
-import { linList } from '@lib/num/eseries';
-import { intMinus as dbIn, type ParamDef } from '@lib/ui/param-def';
+/** リスト・キュー・スタックのページの入力の定義（速さ・要素数・音量）。音量の行は lib/algo/params.ts */
+import { VOL as SHARED_VOL } from '@lib/algo/params';
+import type { ParamDef } from '@lib/ui/param-def';
 
 export type Key = 'sp' | 'n' | 'vol';
 
@@ -47,20 +47,4 @@ export const SIZE: ParamDef & { k: Key } = {
   pre: [],
 };
 
-export const VOL: ParamDef & { k: Key } = {
-  k: 'vol',
-  nm: '音量',
-  sym: '',
-  name: '音量',
-  sub: '',
-  unit: 'dB',
-  min: -60,
-  max: 0,
-  v: -10,
-  ph: '例 −20',
-  list: linList(-60, 0, 1),
-  jump: 6,
-  sign: 'any',
-  format: { input: dbIn, step: dbIn, text: (v) => `${dbIn(v)} dB` },
-  pre: [],
-};
+export const VOL: ParamDef & { k: Key } = SHARED_VOL;

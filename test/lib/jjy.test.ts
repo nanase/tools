@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { lcgAnsiC31Step } from '../src/lib/num/rng';
 import {
   type Code,
   callSignOn,
@@ -12,10 +11,11 @@ import {
   type Options,
   Signal,
   stopOn,
-} from '../src/tools/jjy/code';
-import { EQS, substHtml } from '../src/tools/jjy/math';
-import { apply, OPT_ROWS, offRows, rowNotes } from '../src/tools/jjy/options';
-import { diffHtml, jst, nextCallSign } from '../src/tools/jjy/time';
+} from '../../src/lib/jjy/code';
+import { EQS, substHtml } from '../../src/lib/jjy/math';
+import { apply, OPT_ROWS, offRows, rowNotes } from '../../src/lib/jjy/options';
+import { diffHtml, jst, nextCallSign } from '../../src/lib/jjy/time';
+import { lcgAnsiC31Step } from '../../src/lib/num/rng';
 
 /** JST の日時を UTC のミリ秒にする（月は 1〜12） */
 const at = (y: number, mo: number, d: number, h: number, mi: number, s = 0) => Date.UTC(y, mo - 1, d, h - 9, mi, s);

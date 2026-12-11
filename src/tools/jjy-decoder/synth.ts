@@ -2,7 +2,7 @@
  * テスト信号（DOM に依存しない）: JJY のページと同じ規則で、正弦波の振幅を 100 %・10 % に切り替えた音。
  * 振幅は時定数 4 ms で変える（シミュレータの audio.ts と同じ）
  */
-import type { Signal } from '../jjy/code';
+import type { Signal } from '@lib/jjy/code';
 
 export const TEST_F = 440,
   TEST_A = 0.5;

@@ -1,7 +1,8 @@
 /** 動作原理と式の MathML。一般の式（EQS）はビルド時に、この分の符号を代入した式は画面で作る */
+
+import { FIELDS, PA1, PA2 } from '@lib/jjy/code';
+import { IT, pa, sec, wsum, xsum } from '@lib/jjy/math';
 import { brkFixed, CM, DOT, fracRow, symMi, symMn, symUp } from '@lib/page/mathml';
-import { FIELDS, PA1, PA2 } from '../jjy/code';
-import { IT, pa, sec, wsum, xsum } from '../jjy/math';
 import type { Res, Sym } from './decoder';
 
 const msec = '<mspace width="0.17em"/><mi mathvariant="normal">ms</mi>';
