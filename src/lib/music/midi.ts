@@ -80,6 +80,8 @@ export class MidiIn {
   private readonly held = new Map<string, Set<number>>();
   /** 機器の一覧が変わったとき（抜き差し） */
   onList?: () => void;
+  /** 打鍵を渡したあと */
+  onNote?: () => void;
 
   constructor(private readonly sink: MidiSink) {}
 
@@ -159,6 +161,7 @@ export class MidiIn {
     if (m.t === 'on') {
       h.add(keyOf(m.ch, m.note));
       this.sink.on(m.note, m.vel, m.ch);
+      this.onNote?.();
     } else if (m.t === 'off') {
       if (h.delete(keyOf(m.ch, m.note))) this.sink.off(m.note, m.ch);
     } else if (m.t === 'cc') this.sink.cc?.(m.num, m.v, m.ch);
@@ -187,7 +190,8 @@ const ALL = 'すべての機器';
 
 /**
  * MIDI の枠（MidiPanel.astro）。使えない環境では枠を出さない。
- * 開始を押すと、音の準備（ready）と許可の求めを同じ操作で済ませる
+ * 開始を押すと、音の準備（ready）と許可の求めを同じ操作で済ませる。
+ * 準備に失敗した知らせは、後の打鍵か画面の操作で準備ができたら消す
  */
 export class MidiBox {
   readonly midi: MidiIn;
@@ -210,6 +214,9 @@ export class MidiBox {
     if (!midiOk()) return;
     this.box.hidden = false;
     this.midi.onList = () => this.list();
+    this.midi.onNote = () => void this.recheck();
+    /* ページの操作で音が出たことは分からないので、指を離したときとキーを押したときに確かめ直す */
+    for (const t of ['pointerup', 'keydown']) document.addEventListener(t, () => void this.recheck(), true);
     this.btn.addEventListener('click', () => void (this.midi.running ? this.stop() : this.start()));
     this.dev.addEventListener('change', () => {
       store('midi-dev', this.dev.value);
@@ -238,7 +245,19 @@ export class MidiBox {
     this.list(storedString('midi-dev') ?? '');
     this.midi.select(this.dev.value);
     this.sync();
-    if (!(await snd)) this.say(NO_SOUND);
+    if (!(await snd) && this.midi.running) this.say(NO_SOUND);
+  }
+
+  /** 音を出せなかった知らせを出していれば、音の準備を確かめ直し、できたら消す */
+  private async recheck(): Promise<void> {
+    const failed = () => this.midi.running && this.msg.textContent === NO_SOUND;
+    if (!failed() || !(await this.opt.ready()) || !failed()) return;
+    this.sayDevice();
+  }
+
+  /** 機器がつながっていなければ知らせ、つながっていれば知らせを消す */
+  private sayDevice(): void {
+    this.say(this.midi.inputs().length ? '' : NO_DEVICE);
   }
 
   private stop(): void {
@@ -268,7 +287,7 @@ export class MidiBox {
     );
     this.dev.value = want;
     this.dev.disabled = !this.midi.running;
-    if (this.midi.running) this.say(ins.length ? '' : NO_DEVICE);
+    if (this.midi.running) this.sayDevice();
   }
 
   private sync(): void {

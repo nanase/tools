@@ -1,0 +1,148 @@
+/**
+ * エレキギターのページの MIDI の打鍵と離鍵が、音の準備の間も順のとおりに効くこと。ページの入口（client.ts）を
+ * そのまま読み込み、画面の部品・音・MIDI の枠だけを偽物にする
+ */
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { MidiSink } from '../src/lib/music/midi';
+
+const fake = vi.hoisted(() => ({
+  sink: null as unknown as MidiSink,
+  /** 音の経路ができたか。できる前の指示は捨てられる */
+  built: false,
+  waiting: [] as (() => void)[],
+  /** ワークレットへ届いた打弦と消音 */
+  posted: [] as string[],
+}));
+
+vi.mock('../src/lib/ui/dom', async () => (await import('./helpers/fake-page')).fakeDom());
+vi.mock('../src/lib/page/tool-page', () => ({ initToolPage: () => undefined }));
+vi.mock('../src/lib/ui/theme', () => ({ onThemeChange: () => undefined }));
+vi.mock('../src/lib/music/auto-pause', () => ({ autoPause: () => undefined }));
+vi.mock('../src/lib/ui/choice', () => ({
+  Choice: class {
+    value = '';
+    set(): void {}
+    choose(): void {}
+  },
+}));
+vi.mock('../src/lib/ui/param', () => ({
+  ParamGroup: class {
+    set(): void {}
+    setOff(): void {}
+  },
+}));
+vi.mock('../src/lib/music/transport', () => ({
+  evenLine: () => ({}),
+  Transport: class {
+    setLine(): void {}
+  },
+}));
+vi.mock('../src/tools/electric-guitar/view', () => ({
+  layout: () => ({ slots: [] }),
+  rigSvg: () => '',
+  readColors: () => undefined,
+  drawChar: () => undefined,
+}));
+vi.mock('../src/lib/music/midi', async (original) => ({
+  ...(await original<typeof import('../src/lib/music/midi')>()),
+  MidiBox: class {
+    constructor(sink: MidiSink) {
+      fake.sink = sink;
+    }
+    show(): void {}
+  },
+}));
+vi.mock('../src/tools/electric-guitar/audio', () => ({
+  EgAudio: class {
+    ready(): Promise<boolean> {
+      if (fake.built) return Promise.resolve(true);
+      return new Promise((ok) => fake.waiting.push(() => ok(true)));
+    }
+    post(m: { t: string; si: number }): void {
+      if (fake.built && (m.t === 'pluck' || m.t === 'mute')) fake.posted.push(`${m.t} ${m.si}`);
+    }
+    vol(): void {}
+  },
+}));
+
+async function openPage() {
+  fake.built = false;
+  fake.waiting = [];
+  fake.posted = [];
+  vi.stubGlobal('document', { addEventListener: () => undefined, createElement: () => ({}) });
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe(): void {}
+    },
+  );
+  vi.stubGlobal('requestAnimationFrame', () => 0);
+  vi.resetModules();
+  await import('../src/tools/electric-guitar/client');
+  return fake.sink;
+}
+
+/** 待っている処理を進める */
+const settle = () => new Promise((ok) => setTimeout(ok));
+
+/** 音の準備を終える */
+async function prepare(): Promise<void> {
+  fake.built = true;
+  for (const f of fake.waiting.splice(0)) f();
+  await settle();
+}
+
+/* E4 は 1 弦の開放、B3 は 2 弦の開放に当たる */
+const E4 = 64,
+  B3 = 59;
+const pedal = (m: MidiSink, down: boolean) => m.cc?.(64, down ? 127 : 0, 1);
+
+afterEach(() => vi.unstubAllGlobals());
+
+describe('音の準備の間の MIDI の打鍵と離鍵', () => {
+  it('離した音は鳴らさず、押したままの音は鳴らす', async () => {
+    const m = await openPage();
+    m.on(E4, 100, 1);
+    m.on(B3, 100, 1);
+    m.off(E4, 1);
+    await prepare();
+    expect(fake.posted).toEqual(['pluck 1']);
+  });
+
+  it('離して押し直した音は、1 回だけ鳴らす', async () => {
+    const m = await openPage();
+    m.on(E4, 100, 1);
+    m.off(E4, 1);
+    m.on(E4, 100, 1);
+    await prepare();
+    expect(fake.posted).toEqual(['pluck 0']);
+  });
+
+  it('ダンパーペダルを踏んでいる間に離した音は鳴らす', async () => {
+    const m = await openPage();
+    pedal(m, true);
+    m.on(E4, 100, 1);
+    m.off(E4, 1);
+    await prepare();
+    expect(fake.posted).toEqual(['pluck 0']);
+  });
+
+  it('離したあとにペダルも離した音は鳴らさない', async () => {
+    const m = await openPage();
+    pedal(m, true);
+    m.on(E4, 100, 1);
+    m.off(E4, 1);
+    pedal(m, false);
+    await prepare();
+    expect(fake.posted).toEqual([]);
+  });
+
+  it('準備ができたあとは、押すと鳴らし、離すと消音する', async () => {
+    const m = await openPage();
+    await prepare();
+    m.on(E4, 100, 1);
+    await settle();
+    m.off(E4, 1);
+    expect(fake.posted).toEqual(['pluck 0', 'mute 0']);
+  });
+});

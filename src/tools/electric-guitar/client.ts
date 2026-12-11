@@ -568,10 +568,17 @@ function took(s: Snap): void {
 
 /* ---------- 指板 ---------- */
 const flash: Flash[] = [];
+/** 弦ごとの、MIDI の離鍵で消音した回数。音の準備を待つ間に増えた弦は弾かない */
+const releases = TUNING.map(() => 0);
+function release(si: number): void {
+  releases[si]++;
+  audio.post({ t: 'mute', si });
+}
 async function pluck(si: number, fr: number, amp = 0.9): Promise<void> {
+  const before = releases[si];
   const ok = await audio.ready();
   msg(ok ? '' : NO_SOUND);
-  if (!ok) return;
+  if (!ok || releases[si] !== before) return;
   audio.post({ t: 'pluck', si, fret: fr, amp });
 }
 {
@@ -646,7 +653,7 @@ const midiBox = new MidiBox(
         return;
       }
       held.delete(note);
-      audio.post({ t: 'mute', si: h.si });
+      release(h.si);
     },
     cc(num, v) {
       if (num === 64) {
@@ -654,7 +661,7 @@ const midiBox = new MidiBox(
         if (!sustain) {
           for (const n of sustained) {
             const h = held.get(n);
-            if (h) audio.post({ t: 'mute', si: h.si });
+            if (h) release(h.si);
             held.delete(n);
           }
           sustained.clear();
