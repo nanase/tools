@@ -36,6 +36,7 @@ const HASH: Record<string, string> = {
   tp: '6e214c50ded2f320',
   pc: '95dd8a00962d606f',
   jp: 'b96851941ed6c6c3',
+  io: '0d8a1acfdda68a7f',
   icv: '4ff163d0c71f845d',
   dm: '5ee4b7657ce69afc',
   rz: '7146cc404c509060',
