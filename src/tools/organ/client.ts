@@ -28,6 +28,7 @@ import { createPlay } from './play';
 import { type Coupler, createRegistration } from './registration';
 import type { Div } from './score';
 import { divOf, STOPS, type Stop, shownStop, stopOf, VIEW0 } from './stops';
+import { runTuner } from './tune-run';
 import type { TuneIn, TuneOut } from './tuner';
 import { createValves } from './valves';
 import { createView } from './view';
@@ -102,6 +103,8 @@ const specOf = (): OrganSpec => ({
   a4: Number(a4.value),
   voicing,
 });
+/** 調律の Worker を読み込めなかったときの知らせ（鳴らせる管がないので、開き直すよう促す） */
+const TUNE_FAILED = '調律を読み込めませんでした（ページを開き直してください）';
 let tuner: Worker | null = null;
 /** 調律したサンプリング周波数（音を出すときに違っていれば、調律し直す） */
 let tunedFs = 0;
@@ -112,41 +115,41 @@ function retune(): void {
   tuned = new Map();
   txt('#pp-tune', '調律中');
   tuner?.terminate();
-  try {
-    tuner = new Worker(new URL('./tuner.ts', import.meta.url), { type: 'module' });
-  } catch {
-    tuner = null;
-    txt('#pp-tune', '');
-    return;
-  }
   /* 列に描くストップと入っているストップを先に調律する */
   const order = [...RANK_DIVS.map((d) => shown[d]), ...on, ...STOPS.map((s) => s.id)].filter(
     (v, i, a) => a.indexOf(v) === i,
   );
-  tuner.onmessage = (e: MessageEvent<TuneOut>) => {
-    if (gen !== specGen) return;
-    const m = e.data;
-    tuned.set(m.stop, m.pipes);
-    txt('#pp-tune', m.done < m.total ? `調律中 ${m.done}/${m.total}` : '');
-    /* 押している鍵で、調律がまだで開けなかった管の弁を開く */
-    if (on.has(m.stop)) {
-      const d = stopOf(m.stop).div,
-        now = audio.now() ?? 0;
-      for (const h of held.values())
-        if (sourcesOf(h.div).includes(d) && !h.ids.has(m.stop)) openStop(h, m.stop, h.at > now ? h.at : 0);
-    }
-    const d = stopOf(m.stop).div;
-    if (m.stop === shown[d]) {
-      drawRank(d);
-      syncRanks();
-    }
-    if (m.stop === voStop) syncVoice();
-    if (m.stop === S.last.stop) {
-      results();
-      renderOut();
-    }
-  };
-  tuner.postMessage({ spec, fs: audio.fs, stops: order } satisfies TuneIn);
+  tuner = runTuner(
+    () => new Worker(new URL('./tuner.ts', import.meta.url), { type: 'module' }),
+    { spec, fs: audio.fs, stops: order } satisfies TuneIn,
+    {
+      result(m: TuneOut) {
+        if (gen !== specGen) return;
+        tuned.set(m.stop, m.pipes);
+        txt('#pp-tune', m.done < m.total ? `調律中 ${m.done}/${m.total}` : '');
+        /* 押している鍵で、調律がまだで開けなかった管の弁を開く */
+        if (on.has(m.stop)) {
+          const d = stopOf(m.stop).div,
+            now = audio.now() ?? 0;
+          for (const h of held.values())
+            if (sourcesOf(h.div).includes(d) && !h.ids.has(m.stop)) openStop(h, m.stop, h.at > now ? h.at : 0);
+        }
+        const d = stopOf(m.stop).div;
+        if (m.stop === shown[d]) {
+          drawRank(d);
+          syncRanks();
+        }
+        if (m.stop === voStop) syncVoice();
+        if (m.stop === S.last.stop) {
+          results();
+          renderOut();
+        }
+      },
+      fail() {
+        if (gen === specGen) txt('#pp-tune', TUNE_FAILED);
+      },
+    },
+  );
 }
 /** ストップ id の鍵 k の管（調律がまだなら null） */
 const pipesOf = (id: string, k: number): Tuned[] | null => {
