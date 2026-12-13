@@ -14,6 +14,7 @@ import {
   type Place,
   readIconPixels,
 } from '@lib/gfx/gl';
+import { discardProgram } from '@lib/gfx/gl-program';
 import { HORIZON_FRAG, MOON_FRAG, SLOPE_FRAG, TH, TW, VERT } from './shader';
 
 /** Mallama (2022) 表 B.1: 影の位置（0 = 半影の外縁、1 = 中心）と B・V・R の減光 [等] */
@@ -226,8 +227,8 @@ export class MoonRenderer {
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.deleteFramebuffer(fb);
     gl.deleteTexture(ht);
-    gl.deleteProgram(slope.p);
-    gl.deleteProgram(hor.p);
+    discardProgram(gl, slope.p);
+    discardProgram(gl, hor.p);
     for (const t of this.terr) {
       gl.bindTexture(gl.TEXTURE_2D, t);
       gl.generateMipmap(gl.TEXTURE_2D);

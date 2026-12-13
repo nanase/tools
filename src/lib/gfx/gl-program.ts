@@ -40,10 +40,13 @@ export function startProgram(gl: WebGL2RenderingContext, vert: string, frag: str
   return p;
 }
 
-/** リンクの終わりを待つ。失敗したらプログラムを消し、記録を添えて断る。これが終わるまで uniform の場所なども聞かない */
+/**
+ * リンクの終わりを待つ。失敗したらプログラムを消し、記録を添えて断る。これが終わるまで uniform の場所なども聞かない。
+ * 待つ間に文脈を失ったら、ブラウザによっては終わりを聞いても null か false が返り続けるので、待たずにリンクの失敗として断る
+ */
 export async function programReady(gl: WebGL2RenderingContext, p: WebGLProgram): Promise<void> {
   const ext = gl.getExtension('KHR_parallel_shader_compile');
-  if (ext) while (!gl.getProgramParameter(p, ext.COMPLETION_STATUS_KHR)) await wait(POLL_MS);
+  if (ext) while (!gl.isContextLost() && !gl.getProgramParameter(p, ext.COMPLETION_STATUS_KHR)) await wait(POLL_MS);
   else await wait(PAINT_MS);
   if (gl.getProgramParameter(p, gl.LINK_STATUS)) return;
   const logs = [gl.getProgramInfoLog(p), ...(gl.getAttachedShaders(p) ?? []).map((s) => gl.getShaderInfoLog(s))];
