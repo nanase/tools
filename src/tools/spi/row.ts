@@ -230,14 +230,18 @@ export function busChain(g: G, s: Sim, pt: number, w: number, h: number): void {
     tag: modeTag(s.c.mode, Gm.narrow),
     ty: MR.cs + 26,
   });
-  for (const i of [1, 2, 3])
+  for (const i of [1, 2, 3]) {
+    const { name, mode } = LEDS[i - 1];
     devBox(g, at(i).bx, Gm.by, Gm.bw, Gm.bh, {
       on: true,
       col: COL.s,
       icon: 'led',
-      name: LEDS[i - 1].name,
+      name,
+      tag: modeTag(mode, Gm.narrow),
+      tagBad: !modeFits(mode, s.c.mode),
       ty: MR.cs + 36,
     });
+  }
   drawLanes(g, lanes, pins, Gm.ly, Gm.x0, true);
   rowLabels(g, Gm, lanes, pins);
   rowTaps(g, Gm, lanes, pins);
