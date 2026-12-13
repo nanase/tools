@@ -156,10 +156,15 @@ export class HaloRenderer {
           this.release();
           throw ng.reason;
         }
-        gl.useProgram(this.trace.p);
-        gl.uniform1i(this.loc(this.trace, 'uNB'), 17);
-        this.multiScatter(ms);
-        this.clear();
+        try {
+          gl.useProgram(this.trace.p);
+          gl.uniform1i(this.loc(this.trace, 'uNB'), 17);
+          this.multiScatter(ms);
+          this.clear();
+        } catch (e) {
+          this.release();
+          throw e;
+        }
       });
     } catch (e) {
       this.release();
