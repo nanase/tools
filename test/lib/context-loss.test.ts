@@ -136,9 +136,10 @@ describe('watchGLLoss', () => {
     expect(w.lost).toBe(false);
   });
 
-  it('準備の失敗として文脈の喪失が届いたら、失った知らせにする（失ったことを受ける前でも）', () => {
-    const { e, w } = watch(false);
+  it('準備の失敗として文脈の喪失が届いたら、失ったことを受けたときと同じく止めて、失った知らせにする', () => {
+    const { e, w, order } = watch(false);
     w.fail(new ContextLostError(), 'WebGL2 が使えません');
+    expect(order).toEqual(['kept', 'stop']);
     expect(e.msg.textContent).toBe(GL_LOST);
     expect(e.nogl()).toBe(true);
     expect(w.lost).toBe(true);

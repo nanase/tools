@@ -91,8 +91,6 @@ function fail(e: unknown, w: GLWatch): void {
   /* 失ったあとに届いた別の失敗で、読み込み直しの頼みを書き換えない */
   if (stopped) return;
   w.fail(e, 'このブラウザでは WebGL2 が使えないため表示できません');
-  /* 準備の失敗として文脈の喪失が届いたら、ほかの図も止める（失ったことを受けるのを待たない） */
-  if (w.lost) stopAll();
 }
 const v0 = makeView(c0);
 /* 比較の 2 枚は初めて比較にしたときに作る */

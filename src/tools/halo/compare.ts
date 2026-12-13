@@ -106,6 +106,7 @@ export function initCompare(): void {
     cv,
     { lost: () => say(GL_LOST), text: say },
     {
+      /* 説明の行へ出すだけで、隠すキャンバスも残す絵もない */
       kept: () => false,
       stop: () => {
         R = null;

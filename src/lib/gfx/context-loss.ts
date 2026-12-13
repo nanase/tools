@@ -70,31 +70,28 @@ export interface GLSay {
 }
 
 /**
- * 文脈を失ったら、描くのをやめて（stop）知らせを出す。戻ったあとの作り直しはしない（読み込み直しを頼む）。
- * kept は、止まった絵が画面に残っているか。stop より先に聞く。2D のキャンバスへ写した絵は、描いたあとなら残る。
+ * 文脈を失ったら、描くのをやめて（stop。失ったことを受けたときと、準備の失敗として文脈の喪失が届いたときに呼ぶ）知らせを出す。
+ * 戻ったあとの作り直しはしない（読み込み直しを頼む）。kept は、止まった絵が画面に残っているか。stop より先に聞く。2D のキャンバスへ写した絵は、描いたあとなら残る。
  * 失うと空になる WebGL のキャンバスを直接見せるページは、いつも false にする（空のキャンバスが白く出て、知らせが読めない）
  */
 export function watchGL(canvas: HTMLCanvasElement, say: GLSay, on: { kept: () => boolean; stop: () => void }): GLWatch {
   let lost = false;
-  onContextLoss(canvas, {
-    lost: () => {
-      lost = true;
-      const kept = on.kept();
-      on.stop();
-      say.lost(kept);
-    },
-  });
+  const lose = (): void => {
+    lost = true;
+    const kept = on.kept();
+    on.stop();
+    say.lost(kept);
+  };
+  onContextLoss(canvas, { lost: lose });
   return {
     get lost() {
       return lost;
     },
     fail(e, text) {
       if (lost) return;
-      if (e instanceof ContextLostError) {
-        /* 失ったことを受ける前でも、失ったと分かった。あとから届く別の失敗で、知らせを書き換えない */
-        lost = true;
-        say.lost(on.kept());
-      } else say.text(text);
+      /* 失ったことを受ける前でも、失ったと分かった。同じ止め方と知らせにし、あとから届く別の失敗で知らせを書き換えない */
+      if (e instanceof ContextLostError) lose();
+      else say.text(text);
     },
   };
 }
