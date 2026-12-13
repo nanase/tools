@@ -353,9 +353,11 @@ describe('計算結果の欄の幅', () => {
     expect(css()).toMatch(/@container \(max-width:519\.98px\)\{#impact \.ip-en\{grid-column:1\/-1\}\}/);
   });
   it('形の名前は、欄の幅に収まる字の大きさにする（いちばん長い「中央丘クレーター」は 8 字）', () => {
-    /* 2 列: 枠 360px 未満は 16px、280px 未満は 14px。3 列: 欄の幅の 1/8 から 0.5px 引く。508px 以上は 19px のまま */
+    /* 2 列: 枠 360px 未満は 16px、280px 未満は欄の幅の 1/8 から 0.5px 引く。3 列: 欄の幅の 1/8 から 0.5px 引く。508px 以上は 19px のまま */
     expect(css()).toMatch(/@container \(max-width:359\.98px\)\{#impact #o-kind\{font-size:16px\}\}/);
-    expect(css()).toMatch(/@container \(max-width:279\.98px\)\{#impact #o-kind\{font-size:14px\}\}/);
+    expect(css()).toMatch(
+      /@container \(max-width:279\.98px\)\{#impact #o-kind\{font-size:calc\(\(100cqi - 20px\) \/ 16 - \.5px\)\}\}/,
+    );
     expect(css()).toMatch(
       /@container \(min-width:360px\) and \(max-width:507\.98px\)\{#impact #o-kind\{font-size:calc\(\(100cqi - 40px\) \/ 24 - \.5px\)\}\}/,
     );

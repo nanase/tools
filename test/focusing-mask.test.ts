@@ -8,7 +8,7 @@ import { type Mask, type MaskKind, type Scope, transmit } from '../src/tools/foc
 import { fitBahtinov } from '../src/tools/focusing-mask/measure';
 import { alphaFor, type Band, type Img, psf, pupil } from '../src/tools/focusing-mask/optics';
 import { cluster, convolve, doubleStar, sample } from '../src/tools/focusing-mask/source';
-import { longestMaskNote, maskNote } from '../src/tools/focusing-mask/text';
+import { longestMaskNote, maskNote, maskNotes } from '../src/tools/focusing-mask/text';
 
 const OPEN: Scope = { obs: 0, vanes: 0, vw: 0 };
 const NONE: Mask = { kind: 'none', p: 0.1, th: 0, duty: 0.5, bar: 0, rot: 0, holes: 3, hd: 0.3, hr: 0.6 };
@@ -338,6 +338,11 @@ describe('マスクの説明の欄の高さ', () => {
   it('画像のマスクは、画像を選ぶまで案内の文を出す', () => {
     expect(maskNote('image', false)).toContain('ドロップ');
     expect(maskNote('image', true)).not.toContain('ドロップ');
+  });
+  it('説明の候補すべてを入れて高さを測る', () => {
+    const panels = readFileSync(new URL('../src/tools/focusing-mask/panels.ts', import.meta.url), 'utf8');
+    expect(panels).toMatch(/reserveHeight\(\$\('#mf-d'\), maskNotes\(\), \{ html: true \}\)/);
+    expect(maskNotes()).toHaveLength(9);
   });
   it('ページは data-ph に、その見本を置く', () => {
     const page = readFileSync(new URL('../src/pages/focusing-mask.astro', import.meta.url), 'utf8');
