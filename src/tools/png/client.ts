@@ -4,6 +4,7 @@
  */
 
 import { pixelRatio } from '@lib/gfx/canvas';
+import { parseRgb } from '@lib/gfx/color';
 import { bindFileInput, loadImage, saveBytes } from '@lib/imgfmt/file';
 import { type ColorType, decodePng } from '@lib/imgfmt/png/png';
 import { SAMPLES } from '@lib/imgfmt/png/samples';
@@ -378,11 +379,11 @@ function layerData(k: string): Uint8ClampedArray | null {
     const p = passMap(W, H);
     d = new Uint8ClampedArray(m.rgba);
     for (let i = 0; i < W * H; i++) {
-      const c = PASS_C[p[i] - 1],
+      const c = parseRgb(PASS_C[p[i] - 1]),
         g =
           (d[i * 4] * 0.3 + d[i * 4 + 1] * 0.59 + d[i * 4 + 2] * 0.11) * (d[i * 4 + 3] / 255) +
           255 * (1 - d[i * 4 + 3] / 255);
-      for (let q = 0; q < 3; q++) d[i * 4 + q] = Number.parseInt(c.slice(1 + q * 2, 3 + q * 2), 16) * 0.55 + g * 0.45;
+      for (let q = 0; q < 3; q++) d[i * 4 + q] = c[q] * 0.55 + g * 0.45;
       d[i * 4 + 3] = 255;
     }
   } else d = m.rgba;

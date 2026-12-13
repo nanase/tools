@@ -6,7 +6,6 @@
  */
 
 import { autoPause } from '@lib/music/auto-pause';
-import { MidiBox, touchOf } from '@lib/music/midi';
 import { outVol, type PlayKey, TEMPO } from '@lib/music/play-params';
 import { evenLine, Transport } from '@lib/music/transport';
 import { perfNow } from '@lib/num/clock';
@@ -19,12 +18,13 @@ import { storedRecord } from '@lib/ui/stored';
 import { svgPt } from '@lib/ui/svg-point';
 import { onThemeChange } from '@lib/ui/theme';
 import { EgAudio } from './audio';
+import { createMidi } from './midi';
 import { ANY, type Any, defOf, KEY, KNOB_ROWS, keyOf, knobOff, PICK_ROWS, scaleOf, VOL0 } from './params';
 import { defaults, FIXED, KINDS, type Kind } from './pedals';
 import { phraseOf, presetOf, presetRack } from './phrases';
 import type { Msg, Snap } from './proc';
 import { cloneRack, DEFAULT_RACK, MAX_PEDALS, type Pedal, type Rack, type StageId, stagesOf } from './rig';
-import { FRETS, TUNING } from './strings';
+import { TUNING } from './strings';
 import {
   anchorOf,
   drawChar,
@@ -613,86 +613,7 @@ async function pluck(si: number, fr: number, amp = 0.9): Promise<void> {
 }
 
 /* ---------- MIDI ---------- */
-/** 開放弦の MIDI の番号（1 弦から） */
-const OPEN = TUNING.map((f) => Math.round(69 + 12 * Math.log2(f / 440)));
-const NOTE = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
-/** 押している音: 音 → 弦とフレット、押した順 */
-const held = new Map<number, { si: number; fr: number; t: number }>();
-let sustain = false;
-const sustained = new Set<number>();
-let heldT = 0,
-  wheelBend = 0,
-  wheelVib = 0;
-/** 押した音を、押さえるフレットがいちばん低くなる空いた弦で弾く。空いた弦がなければ、最も前に押した音の弦を使う */
-function stringFor(note: number): { si: number; fr: number } | null {
-  const can = OPEN.map((o, si) => ({ si, fr: note - o })).filter((c) => c.fr >= 0 && c.fr <= FRETS);
-  if (!can.length) return null;
-  const used = new Map([...held.values()].map((h) => [h.si, h.t])),
-    free = can.filter((c) => !used.has(c.si));
-  if (free.length) return free.reduce((a, b) => (b.fr < a.fr ? b : a));
-  return can.reduce((a, b) => ((used.get(b.si) ?? 0) < (used.get(a.si) ?? 0) ? b : a));
-}
-/** ペダルで鳴らし続けていた弦を消音する */
-function releaseSustained(): void {
-  for (const n of sustained) {
-    const h = held.get(n);
-    if (h) mute(h.si);
-    held.delete(n);
-  }
-  sustained.clear();
-}
-const midiBox = new MidiBox(
-  {
-    on(note, vel) {
-      /* 押している音を押し直したら、同じ弦を弾き直す（別の弦で鳴らすと、前の弦を消音する手がかりがなくなる） */
-      const at = held.get(note) ?? stringFor(note),
-        name = `${NOTE[note % 12]}${Math.floor(note / 12) - 1}`;
-      if (!at) {
-        midiBox.show(name, vel, '弦の範囲外');
-        return;
-      }
-      for (const [n, h] of held) if (h.si === at.si) held.delete(n);
-      held.set(note, { ...at, t: ++heldT });
-      sustained.delete(note);
-      midiBox.show(name, vel, `${at.si + 1} 弦 ${at.fr} フレット`);
-      void pluck(at.si, at.fr, 0.25 + 0.85 * touchOf(vel, 'std'));
-    },
-    off(note) {
-      const h = held.get(note);
-      if (!h) return;
-      if (sustain) {
-        sustained.add(note);
-        return;
-      }
-      held.delete(note);
-      mute(h.si);
-    },
-    cc(num, v) {
-      if (num === 64) {
-        sustain = v >= 64;
-        if (!sustain) releaseSustained();
-      } else if (num === 1) {
-        wheelVib = (v / 127) * 0.5;
-        audio.post({ t: 'wheel', bend: wheelBend, vib: wheelVib });
-      }
-    },
-    bend(v) {
-      wheelBend = 2 * v;
-      audio.post({ t: 'wheel', bend: wheelBend, vib: wheelVib });
-    },
-  },
-  {
-    ready: () => audio.ready(),
-    stopped: () => {
-      /* 止めると押している鍵を離すので、ペダルで鳴らし続けていた弦がここに残る */
-      releaseSustained();
-      held.clear();
-      sustain = false;
-      wheelBend = wheelVib = 0;
-      audio.post({ t: 'wheel', bend: 0, vib: 0 });
-    },
-  },
-);
+createMidi({ audio, pluck, mute });
 
 /* ---------- 押す・ドラッグ ---------- */
 /** ドラッグのあとに来るクリックを無視する */

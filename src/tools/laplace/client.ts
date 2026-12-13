@@ -6,6 +6,7 @@
  */
 
 import { pixelRatio } from '@lib/gfx/canvas';
+import { parseRgb } from '@lib/gfx/color';
 import { clampLoWins } from '@lib/num/clamp';
 import { ampDbPlus } from '@lib/num/db';
 import { bindEq, initChapterNav } from '@lib/page/chapter-page';
@@ -67,10 +68,6 @@ const K = {
   mono: 'monospace',
   math: 'serif',
 };
-const rgb = (hx: string): number[] => {
-  const n = Number.parseInt(hx.replace('#', ''), 16);
-  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-};
 function readCols(): void {
   const v = cssVars(root);
   Object.assign(K, {
@@ -88,7 +85,7 @@ function readCols(): void {
     fin: v('--fill-in'),
     f2: v('--lap-fill2'),
     hatch: v('--lap-hatch'),
-    b: [0, 1, 2, 3, 4, 5, 6].map((i) => rgb(v(`--lap-b${i}`))),
+    b: [0, 1, 2, 3, 4, 5, 6].map((i) => parseRgb(v(`--lap-b${i}`))),
     sans: v('--sans') || 'sans-serif',
     mono: v('--mono') || 'monospace',
     math: v('--math') || 'serif',

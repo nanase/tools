@@ -1,8 +1,8 @@
 /** PCB コイルの入力の定義（形の選択と数値の行）。外径・幅・間隔の依存は patch 関数で表し、client.ts が update する */
+import { HZ } from '@lib/dsp/filter-params';
 import { eList, linList, prevOf, same } from '@lib/num/eseries';
 import { fmt, parts } from '@lib/num/format';
 import {
-  hzInput as hzIn,
   hzText as hzT,
   type ParamDef,
   type ParamFormat,
@@ -33,7 +33,6 @@ export const roF = (v: number, s?: number): string => {
 };
 const MM: ParamFormat = { input: (v) => sig(v), step: (v) => sig(v), text: mmT };
 const UM: ParamFormat = { input: (v) => sig(v), step: (v) => sig(v), text: umT };
-const HZ: ParamFormat = { input: hzIn, step: (v) => parts(v, '', 4).join(''), text: hzT };
 const TURNS: ParamFormat = { input: String, step: String, text: (v) => `${v} 巻` };
 
 /* ---------- 値の並び ---------- */

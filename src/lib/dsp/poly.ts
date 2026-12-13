@@ -1,4 +1,4 @@
-/** デジタルフィルタの多項式の計算（DOM に依存しない）。pole-zero が使う */
+/** デジタルフィルタの多項式の計算（DOM に依存しない）。pole-zero と electric-guitar が使う */
 
 /** 実係数の多項式の積 */
 export function polyMul(a: readonly number[], b: readonly number[]): number[] {

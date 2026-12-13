@@ -1,5 +1,6 @@
 /** クラスタリングの図（canvas）。計算の記録した部品を描き、右に樹形図・到達可能距離・決定グラフを添える */
 import { fitContext, pixelRatio } from '@lib/gfx/canvas';
+import { parseRgb } from '@lib/gfx/color';
 import { cssVars } from '@lib/ui/theme';
 import { ACC, bisectors, type Data, type Frame, INK, NOISE, type Rect, type Run, type Side, SMALL } from './core';
 import { BOX } from './data';
@@ -16,12 +17,6 @@ interface Colors {
 }
 let C: Colors;
 
-const hexRgb = (h: string): [number, number, number] => [
-  parseInt(h.slice(1, 3), 16),
-  parseInt(h.slice(3, 5), 16),
-  parseInt(h.slice(5, 7), 16),
-];
-
 /** テーマの色を読み直す（テーマを変えたとき） */
 export function readColors(): void {
   const g = cssVars(),
@@ -34,13 +29,13 @@ export function readColors(): void {
     grid2: g('--grid-2'),
     accent: g('--accent'),
     pal,
-    rgb: pal.map(hexRgb),
+    rgb: pal.map((h) => parseRgb(h)),
   };
   regCache = new WeakMap();
 }
 const colOf = (c: number): string => (c === ACC ? C.accent : c >= 0 && c < 8 ? C.pal[c] : C.ink);
 const rgbOf = (c: number): [number, number, number] =>
-  c === ACC ? hexRgb(C.accent) : c >= 0 && c < 8 ? C.rgb[c] : hexRgb(C.ink);
+  c === ACC ? parseRgb(C.accent) : c >= 0 && c < 8 ? C.rgb[c] : parseRgb(C.ink);
 
 /* ---------- 座標 ---------- */
 interface Map2 {

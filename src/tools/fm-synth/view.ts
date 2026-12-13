@@ -17,6 +17,7 @@ import {
   waveOf,
 } from '@lib/acoustics/fm/synth';
 import { spectra } from '@lib/dsp/fft';
+import { parseHex } from '@lib/gfx/color';
 import { noteHz } from '@lib/music/note';
 import { toDb } from '@lib/num/db';
 import { fmt, fmtR, minus, plain } from '@lib/num/format';
@@ -205,9 +206,7 @@ export function initView(ctx: ViewCtx) {
   tvCanvas.height = TV_ROWS;
   /** 画面の色（#rrggbb）を [r, g, b] に */
   function rgbOf(name: string): [number, number, number] {
-    const c = cssVars()(name),
-      m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(c);
-    return m ? [Number.parseInt(m[1], 16), Number.parseInt(m[2], 16), Number.parseInt(m[3], 16)] : [242, 194, 48];
+    return parseHex(cssVars()(name)) ?? [242, 194, 48];
   }
   /** 鍵を押して span の 3/4 で離す音を、短い区間ごとの周波数の大きさにする */
   function calcTv(): void {

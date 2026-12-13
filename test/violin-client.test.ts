@@ -17,6 +17,8 @@ const page = vi.hoisted(() => ({
   /** 曲の選択がページへ知らせる操作と、パートを選んでいるか */
   piece: { changed: () => {}, playNew: () => {} },
   noPart: false,
+  /** 選んでいる曲を読む処理が例外になる（弾き始めの途中で例外になる場面を作る） */
+  throwPart: false,
 }));
 /** ページの要素（開くたびに作り直す） */
 let el: (s: string) => Fake;
@@ -65,7 +67,10 @@ vi.mock('../src/lib/music/piece-player', async () => {
           playNew: o.playNew,
         };
       }
-      current = () => (page.noPart ? null : PIECES[0]);
+      current = () => {
+        if (page.throwPart) throw new Error('x');
+        return page.noPart ? null : PIECES[0];
+      };
     },
   };
 });
@@ -110,6 +115,24 @@ const text = (s: string) => el(s).textContent;
 /** たまった処理と、ms 後までのタイマーを済ませる */
 const wait = (ms = 0) => vi.advanceTimersByTimeAsync(ms);
 
+/** 偽のタイマーに替える前の setTimeout */
+const realSetTimeout = globalThis.setTimeout;
+/** run の間に起きた、受け取る人のいない失敗を集める（vitest の報告の代わりに受け取る） */
+async function collectRejections(run: () => Promise<void>): Promise<unknown[]> {
+  const seen: unknown[] = [],
+    saved = process.listeners('unhandledRejection');
+  process.removeAllListeners('unhandledRejection');
+  process.on('unhandledRejection', (e) => seen.push(e));
+  try {
+    await run();
+    /* 受け取る人のいない失敗は、タスクが 1 周してから知らされる */
+    await new Promise<void>((ok) => realSetTimeout(ok, 0));
+  } finally {
+    process.removeAllListeners('unhandledRejection');
+    for (const f of saved) process.on('unhandledRejection', f);
+  }
+  return seen;
+}
 /** ページを開く。hold なら、返す release（できる）か refuse（失敗する）を呼ぶまで音の準備が終わらない */
 async function openPage(hold = false) {
   mockDom();
@@ -340,6 +363,17 @@ describe('曲の準備を待つ間の操作', () => {
     page.noPart = true;
     await p.play();
     page.noPart = false;
+    await p.play();
+    expect(p.pieces()).toHaveLength(1);
+  });
+
+  it('弾き始めの途中で例外になっても、待ちを終える（次に押すと始まる）', async () => {
+    const p = await openPage();
+    page.throwPart = true;
+    /* 例外はページの操作の外へ漏れる（unhandledRejection）ので、試験が受け取る */
+    const thrown = await collectRejections(() => p.play());
+    expect(thrown).toHaveLength(1);
+    page.throwPart = false;
     await p.play();
     expect(p.pieces()).toHaveLength(1);
   });

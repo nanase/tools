@@ -3,6 +3,7 @@
  * 隣り合う図は軸を 1 本ずつ共有するので、上下の余白（クモの巣図と分岐図）と左右の余白（クモの巣図と時系列）をそろえる
  */
 import { fitContext, pixelRatio } from '@lib/gfx/canvas';
+import { parseRgb } from '@lib/gfx/color';
 import { roundStep } from '@lib/plot/axis';
 import { cssVars } from '@lib/ui/theme';
 import { Density } from './density';
@@ -35,14 +36,8 @@ export function readCol(): Col {
     ch2: g('--ch2'),
   };
 }
-const rgb = (h: string): [number, number, number] => {
-  let s = h.replace('#', '');
-  if (s.length === 3) s = s.replace(/./g, '$&$&');
-  const v = Number.parseInt(s, 16);
-  return [v >> 16, (v >> 8) & 255, v & 255];
-};
 const rgba = (h: string, a: number): string => {
-  const [r, g, b] = rgb(h);
+  const [r, g, b] = parseRgb(h);
   return `rgba(${r},${g},${b},${a})`;
 };
 
@@ -172,8 +167,8 @@ function attractor(m: MapDef, r: number, x0: number, n = 64): number[] {
 function bifImage(d: Density, col: Col): HTMLCanvasElement {
   const { W, H, ink } = d,
     img = new ImageData(W, H),
-    bg = rgb(col.screen),
-    fg = rgb(col.ink),
+    bg = parseRgb(col.screen),
+    fg = parseRgb(col.ink),
     q = 1 / Math.max(1, d.passes);
   for (let p = 0; p < W * H; p++) {
     const a = ink[p] * q;
