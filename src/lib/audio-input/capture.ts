@@ -74,6 +74,8 @@ export class AudioIn {
   private job = 0;
   /** 最後のファイルを渡されたあとに、マイクの開始を押した */
   private micUsed = false;
+  /** マイクの準備の回ごとの印。準備していないときと、やめたときは null（古い回の結果は、これと合わなければ捨てる） */
+  private micTurn: object | null = null;
   private readonly rL = new Float32Array(NB);
   private readonly rR = new Float32Array(NB);
   /** テスト信号の次に書く標本の番号と、最後に作った時刻 */
@@ -97,6 +99,11 @@ export class AudioIn {
 
   get micOn(): boolean {
     return !!this.mic;
+  }
+
+  /** マイクを準備している（開始を押してから、使い始めるか失敗するまで） */
+  get micPreparing(): boolean {
+    return this.micTurn !== null;
   }
 
   /** マイクの実際の設定（エコー除去・雑音抑圧・自動ゲインが効いているか）。マイクを使っていなければ null */
@@ -190,6 +197,7 @@ export class AudioIn {
   setSrc(v: Src): void {
     if (v === this.src) return;
     this.micStop();
+    this.micCancel();
     this.pause();
     this.src = v;
     this.fileUnseen = false;
@@ -201,11 +209,15 @@ export class AudioIn {
     this.onChange();
   }
 
-  /** 開始・停止（ファイルは再生・一時停止） */
+  /** 開始・停止（ファイルは再生・一時停止）。マイクの準備中に押すと、準備をやめる */
   async toggle(): Promise<void> {
     if (this.src === 'mic') {
       if (this.mic) this.micStop();
-      else await this.micStart();
+      else if (this.micPreparing) {
+        /* 押したのを取り消したら、読み終えたファイルはマイクのままにしない */
+        this.micCancel();
+        this.micUsed = false;
+      } else await this.micStart();
     } else if (this.src === 'file') {
       if (!this.buf) return;
       if (this.playing) this.pause();
@@ -230,23 +242,31 @@ export class AudioIn {
       this.micMsg = 'この環境ではマイクを使えません';
       return;
     }
+    const turn = {};
+    this.micTurn = turn;
     this.micMsg = 'マイクを準備中…';
     this.onChange();
+    /* 待つ間に準備をやめたか、入力元を変えた（その知らせは、やめた側が決めている） */
+    const dropped = () => this.micTurn !== turn;
+    /** この回を終えて、知らせを出す（空なら消す） */
+    const end = (msg: string) => {
+      this.micTurn = null;
+      this.micMsg = msg;
+    };
     let st: MediaStream;
     try {
       st = await navigator.mediaDevices.getUserMedia({
         audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: { ideal: 2 } },
       });
     } catch (e) {
-      this.micMsg = micErrorMessage(e);
+      if (!dropped()) end(micErrorMessage(e));
       return;
     }
     const release = () => {
       for (const t of st.getTracks()) t.stop();
-      this.micMsg = '';
     };
-    /* 許可を待つ間に入力元を変えたら使わない */
-    if (this.src !== 'mic') {
+    /* 許可を待つ間に押し直したか、入力元を変えたら使わない */
+    if (dropped()) {
       release();
       return;
     }
@@ -255,11 +275,12 @@ export class AudioIn {
       const g = this.graph();
       if (!g) {
         release();
+        end('');
         return;
       }
       await this.resume();
-      /* 再開を待つ間に入力元を変えたら使わない */
-      if (this.src !== 'mic') {
+      /* 再開を待つ間に押し直したか、入力元を変えたら使わない */
+      if (dropped()) {
         release();
         return;
       }
@@ -268,13 +289,18 @@ export class AudioIn {
     } catch (e) {
       /* 組み立てられなければ、取ったマイクを手放す */
       release();
-      this.micMsg = micErrorMessage(e);
+      if (!dropped()) end(micErrorMessage(e));
       return;
     }
     this.mic = { st, node };
     this.run = true;
-    this.micMsg = '';
+    end('');
     void this.syncMon();
+  }
+  /** マイクの準備をやめる（許可が下りたマイクは、届いたところで手放す）。出ていた知らせも消す */
+  private micCancel(): void {
+    this.micTurn = null;
+    this.micMsg = '';
   }
   private micStop(): void {
     if (!this.mic) return;
@@ -329,6 +355,7 @@ export class AudioIn {
       return;
     }
     this.micStop();
+    this.micCancel();
     this.pause();
     Object.assign(this, { ...loaded, src: 'file' as Src, monOn: true, run: false });
     this.clear();
