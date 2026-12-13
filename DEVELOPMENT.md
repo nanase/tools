@@ -178,6 +178,7 @@ bun run layout-shift --width 360 pcm # 幅を 1 つにする（既定は 360 と
   - ほかのテストは [vitest.config.ts](vitest.config.ts) の `unit` で動く
 - 複数のテストで使う補助は `test/helpers/` に置く
   - `audio.ts`: 標本化周波数 `FS`、実効値 `rms`・`rmsSec`、`db`・`dbPower`、`cents`、`sine`
+  - `css.ts`: CSS の規則の本体を切り出す `cssBlock(css, head)` と、`src/` のファイルを読む `readSrc(path)`。ページの CSS の指定を文字列で確かめるテストに使う
   - `fake-element.ts`: ページの入口（`client.ts`）を読み込むテストで画面の部品の代わりにする偽の要素 `fakeElement()`
   - `fake-page.ts`: ページの入口を読み込むテストで、選択肢の操作と Worker の返事・失敗を試験から起こす代わり `fakeDom()`・`fakeChoice()`・`stubWorker()`
   - `matchers.ts`: 配列の近さを比べる `toBeCloseToArray(expected, tol)`。全テストで使える
