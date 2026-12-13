@@ -196,6 +196,7 @@ export function initPlay(ctx: PlayCtx) {
     defaults: (ps) => new Map(ps.filter((p) => !p.drum).map((p) => [p.id, true])),
     fileSong: (smf, ps, box) => fileSong(smf, ps, box.name),
     changed: () => {
+      pending = 0;
       cache.dropFile();
       if (PL) stopPiece();
       void showLine();
@@ -227,33 +228,61 @@ export function initPlay(ctx: PlayCtx) {
   const spbOf = (pc: Piece) => 60 / (pc.bpm * (tempo / 100));
   /** 選んだ曲を読み込んで、演奏の位置の欄に小節を描く */
   async function showLine(): Promise<void> {
-    const pc = player.current();
+    const pc = player.current(),
+      rev = player.revision;
     transport.setLine(null);
     if (!pc) return;
     const d = await cache.get(pc);
-    if (player.current() !== pc) return;
+    if (player.revision !== rev) return;
     if (d) transport.setLine(lineOf(pc, d));
     else plMsg('曲を読み込めませんでした');
   }
-  /** 拍 b0 から演奏する。その拍で伸ばしている音は、その拍で弾き直す */
-  async function startPiece(b0: number): Promise<void> {
+  /** 弾き始めの通し番号と、音の準備と曲の読み込みを待っている弾き始めの番号（待っていなければ 0） */
+  let startSeq = 0,
+    pending = 0;
+  /** 音の準備をして、選んでいる曲を読み込む。弾けなければ知らせて null。弾き始め id を取りやめたら、知らせずに null */
+  async function loadPiece(id: number): Promise<{ pc: Piece; d: PieceData } | null> {
     const pc = player.current();
     if (!pc) {
       plMsg(NO_PART);
-      return;
+      return null;
     }
     const ok = await audio.ready();
+    if (pending !== id) return null;
     if (!ok) {
       plMsg(NO_SOUND);
-      return;
+      return null;
     }
     plMsg('');
     const d = await cache.get(pc);
+    if (pending !== id) return null;
     if (!d) {
       plMsg('曲を読み込めませんでした');
+      return null;
+    }
+    return { pc, d };
+  }
+  /**
+   * 演奏の位置の拍から演奏する。その拍で伸ばしている音は、その拍で弾き直す。待つ間の操作は弾き始めたあとの同じ操作と
+   * 同じにする: 押し直しと曲やパートの選び直し（ファイルを開くのも含む）は取りやめ、位置を動かしたら動かした先から弾く
+   */
+  async function startPiece(): Promise<void> {
+    if (pending) {
+      pending = 0;
       return;
     }
-    if (PL || player.current() !== pc) return;
+    const id = ++startSeq;
+    pending = id;
+    /* 例外になったときも、待ちを終える（終えないと、次の押し直しが取りやめになるだけで始まらない） */
+    const loaded = await loadPiece(id).catch((e) => {
+      if (pending === id) pending = 0;
+      throw e;
+    });
+    if (pending !== id) return;
+    pending = 0;
+    if (!loaded || PL) return;
+    const { pc, d } = loaded,
+      b0 = transport.at;
     const all = eventsOf(d),
       i0 = all.findIndex((e) => e.b >= b0 - EARLY),
       i = i0 < 0 ? all.length : i0,

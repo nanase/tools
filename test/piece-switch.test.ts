@@ -209,7 +209,7 @@ function stubPage() {
     });
     return release;
   };
-  return { el, hold, workers: fakes.workers };
+  return { el, hold, workers: fakes.workers, msg: '#snd-msg' };
 }
 
 /** ページを開く。played は、弾き始めた曲のファイルの名前（弾いた順） */
@@ -362,17 +362,22 @@ const openTrumpet: Open = async () => {
 
 const openFmSynth: Open = async () => {
   const p = stubPage(),
+    notes: number[] = [],
     { pieceOf } = await import('../src/tools/fm-synth/score'),
     { FmAudio } = await import('../src/tools/fm-synth/audio'),
     { initPlay } = await import('../src/tools/fm-synth/play');
+  vi.spyOn(FmAudio.prototype, 'on').mockImplementation((_id: number, hz: number) => {
+    notes.push(Math.round(69 + 12 * Math.log2(hz / 440)));
+  });
   p.el('#piece').value = pieceOf('').v;
   const { showLine } = initPlay({
     KB: { o: 4, n: 60 },
     S: { vel: 100, tr: 0 },
     audio: new FmAudio(),
+    midiHeld: new Map(),
   } as unknown as Parameters<typeof initPlay>[0]);
   await showLine();
-  return { ...p, played: () => [] };
+  return { ...p, msg: '#pl-msg', played: () => notes.map(nameOf) };
 };
 
 beforeEach(() => {
@@ -387,47 +392,67 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+/** ページを開いて、ファイルの曲と演奏の操作を試験から起こす手段を付ける */
+async function startPage(openPage: Open) {
+  const p = await openPage();
+  return {
+    ...p,
+    /** MIDI ファイルを開く（曲の欄は 'file' になる）。trusted なら、利用者が選んだことにする */
+    open: async (name: Name, trusted = false) => {
+      const smf = smfOf(FILES[name]),
+        parts = partsOf(smf);
+      page.smf = smf;
+      page.name = name;
+      page.parts = parts;
+      page.choice = page.box?.defaults(parts) ?? new Map();
+      p.el('#piece').value = 'file';
+      p.el('#piece').fire('change', { isTrusted: trusted });
+      await wait();
+    },
+    /** 曲の一覧の曲を選ぶ（ファイルは閉じる）。trusted なら、利用者が選んだことにする */
+    choose: async (v: string, trusted = false) => {
+      page.smf = null;
+      p.el('#piece').value = v;
+      p.el('#piece').fire('change', { isTrusted: trusted });
+      await wait();
+    },
+    /** 名前のファイルの読み込みを終わらせる */
+    load: async (name: Name) => {
+      for (const end of page.loads.get(name) ?? []) end(true);
+      await wait();
+    },
+    /** 名前のファイルの読み込みを失敗させる */
+    fail: async (name: Name) => {
+      for (const end of page.loads.get(name) ?? []) end(false);
+      await wait();
+    },
+    /** 演奏の位置の欄の小節の数（曲を読み込んでいなければ –） */
+    bars: () => p.el('#tp-bars').textContent,
+    /** 演奏の位置の欄の今の小節 */
+    bar: () => String(p.el('#tp-bar').textContent),
+    /** 演奏中か */
+    playing: () => p.el('#tp-stT').textContent === '演奏中',
+    click: async () => {
+      p.el('#tp-pp').fire('click');
+      await wait();
+    },
+    /** 演奏の位置の欄をキーで末尾の小節へ動かす */
+    toEnd: async () => {
+      p.el('#tp-trk').fire('keydown', { key: 'End', preventDefault: () => undefined });
+      await vi.advanceTimersByTimeAsync(500);
+    },
+  };
+}
+
 describe.each([
   ['ピアノ', openPiano],
   ['オルガン', openOrgan],
   ['ヴァイオリン', openViolin],
   ['ギター', openGuitar],
   ['トランペット', openTrumpet],
+  ['FM 音源', openFmSynth],
 ])('%sの曲の読み込みの間に、別のファイルの曲へ替えたとき', (_, openPage) => {
-  async function start() {
-    const p = await openPage();
-    return {
-      ...p,
-      /** MIDI ファイルを開く（曲の欄は 'file' になる） */
-      open: async (name: Name) => {
-        const smf = smfOf(FILES[name]),
-          parts = partsOf(smf);
-        page.smf = smf;
-        page.name = name;
-        page.parts = parts;
-        page.choice = page.box?.defaults(parts) ?? new Map();
-        p.el('#piece').value = 'file';
-        p.el('#piece').fire('change', { isTrusted: false });
-        await wait();
-      },
-      /** 名前のファイルの読み込みを終わらせる */
-      load: async (name: Name) => {
-        for (const end of page.loads.get(name) ?? []) end(true);
-        await wait();
-      },
-      /** 名前のファイルの読み込みを失敗させる */
-      fail: async (name: Name) => {
-        for (const end of page.loads.get(name) ?? []) end(false);
-        await wait();
-      },
-      /** 演奏の位置の欄の小節の数（曲を読み込んでいなければ –） */
-      bars: () => p.el('#tp-bars').textContent,
-      click: async () => {
-        p.el('#tp-pp').fire('click');
-        await wait();
-      },
-    };
-  }
+  const start = () => startPage(openPage);
 
   it('替える前の読み込みが先に終わっても、替える前の曲の小節は出さない', async () => {
     const p = await start();
@@ -453,7 +478,7 @@ describe.each([
     await p.open('a');
     await p.open('b');
     await p.fail('a');
-    expect(String(p.el('#snd-msg').textContent)).not.toMatch(FAILED);
+    expect(String(p.el(p.msg).textContent)).not.toMatch(FAILED);
     await p.load('b');
     expect(p.bars()).toBe('5');
   });
@@ -484,7 +509,7 @@ describe.each([
     await wait();
     await p.open('c');
     await p.fail('b');
-    expect(String(p.el('#snd-msg').textContent)).not.toMatch(FAILED);
+    expect(String(p.el(p.msg).textContent)).not.toMatch(FAILED);
   });
 
   it('替える前の読み込みが後に終わっても、弾くのは替えた曲', async () => {
@@ -505,6 +530,141 @@ describe.each([
     expect(p.bars()).toBe('2');
     await p.click();
     expect(p.played()).toContain('a');
+  });
+});
+
+/** 曲の準備を待つ間の操作は、準備が済んだあとの同じ操作と同じ結果になる */
+describe.each<[string, Open, string, boolean]>([
+  /* 最後は、弾き始める位置より前の音を、音を出す側へ渡さないか（渡さなければ、渡した音の数で弾き始めた位置が分かる） */
+  ['ピアノ', openPiano, 'piano', false],
+  ['オルガン', openOrgan, 'organ', false],
+  ['ヴァイオリン', openViolin, 'violin', false],
+  ['ギター', openGuitar, 'guitar', false],
+  ['トランペット', openTrumpet, 'trumpet', true],
+  ['FM 音源', openFmSynth, 'fm-synth', false],
+])('%sの曲の準備を待つ間の操作', (_, openPage, dir, skipsBefore) => {
+  /** 曲の一覧の、最初の曲とその次の曲 */
+  const pieces = async () => {
+    const { PIECES } = (await import(`../src/tools/${dir}/score`)) as { PIECES: readonly PieceHead[] };
+    return [PIECES[0].v, PIECES[1].v];
+  };
+  const settle = async () => {
+    await vi.dynamicImportSettled();
+    await wait();
+  };
+  /** ファイルの曲を読み込んで、音の準備を待つ間に弾き始める。release で準備が終わる */
+  async function waiting(name: Name = 'b') {
+    const p = await startPage(openPage);
+    await p.open(name);
+    await p.load(name);
+    const done = p.hold();
+    await p.click();
+    return {
+      ...p,
+      release: async () => {
+        done();
+        await settle();
+      },
+    };
+  }
+
+  it('押し直したら、始めない', async () => {
+    const p = await waiting();
+    await p.click();
+    await p.release();
+    expect(p.playing()).toBe(false);
+  });
+
+  it('位置を動かしたら、動かした先から弾く', async () => {
+    const p = await waiting();
+    await p.toEnd();
+    await p.release();
+    expect(p.playing()).toBe(true);
+    expect(p.bar()).toBe('5');
+    if (skipsBefore) expect(p.played()).toHaveLength(1);
+  });
+
+  it('動かさなければ、曲の頭から弾く', async () => {
+    const p = await waiting();
+    await p.release();
+    expect(p.playing()).toBe(true);
+    expect(p.bar()).toBe('1');
+  });
+
+  it('別のファイルの曲を開いたら、操作するまで弾かない', async () => {
+    const p = await waiting('a');
+    await p.open('b');
+    await p.release();
+    await p.load('b');
+    expect(p.playing()).toBe(false);
+    expect(p.played()).toEqual([]);
+  });
+
+  it('一覧の曲へ替えたら、操作するまで弾かない', async () => {
+    const p = await waiting();
+    await p.choose((await pieces())[1]);
+    await p.release();
+    expect(p.playing()).toBe(false);
+    expect(p.played()).toEqual([]);
+  });
+
+  it('曲を選び直して元の曲へ戻しても、操作するまで弾かない', async () => {
+    const p = await startPage(openPage),
+      [first, second] = await pieces();
+    await p.choose(first);
+    await settle();
+    const done = p.hold();
+    await p.click();
+    await p.choose(second);
+    await p.choose(first);
+    done();
+    await settle();
+    expect(p.playing()).toBe(false);
+  });
+
+  it('利用者が曲を選び直したら、新しい曲を頭から弾く', async () => {
+    const p = await waiting('a');
+    await p.toEnd();
+    await p.choose((await pieces())[1], true);
+    await p.release();
+    await settle();
+    expect(p.playing()).toBe(true);
+    expect(p.bar()).toBe('1');
+  });
+});
+
+describe('トランペットの曲の準備を待つ間に手で吹いたとき', () => {
+  /** 曲を読み込んで、音の準備を待つ間に弾き始める */
+  async function waiting() {
+    const p = await startPage(openTrumpet);
+    await p.open('b');
+    await p.load('b');
+    const done = p.hold();
+    await p.click();
+    return {
+      ...p,
+      release: async () => {
+        done();
+        await vi.dynamicImportSettled();
+        await wait();
+      },
+    };
+  }
+
+  it('息を吹き込んだら、曲は始めない（曲を弾いている間に吹いたときと同じ）', async () => {
+    const p = await waiting();
+    p.el('#blowBtn').fire('pointerdown', { pointerId: 1 });
+    await p.release();
+    expect(p.playing()).toBe(false);
+    expect(p.played()).toEqual([]);
+  });
+
+  it('ピストンを押したら、曲は始めない', async () => {
+    const p = await waiting();
+    p.el('#vk-0').fire('click');
+    await p.release();
+    expect(p.playing()).toBe(false);
+    expect(p.played()).toEqual([]);
   });
 });
 

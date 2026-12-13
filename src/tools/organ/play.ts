@@ -89,6 +89,7 @@ export function createPlay(c: PlayCtx) {
     fileSong: (smf, ps, box) => fileSong(smf, ps, box.choice as Map<string, Div>, box.shift, box.name),
     toPiece: (f) => ({ ...f.piece, stops: [...on], couplers: [...couplers] }),
     changed: () => {
+      pending = 0;
       cache.dropFile();
       if (PL) stopPiece();
       void showLine();
@@ -289,28 +290,53 @@ export function createPlay(c: PlayCtx) {
    * （楽譜から変換した曲では、小節の頭の直前の短い音も 1/16 拍以上前にある）
    */
   const EARLY = 0.05;
-  /** 拍 b0 から演奏する */
-  async function startPiece(b0: number): Promise<void> {
+  /** 弾き始めの通し番号と、音の準備と曲の読み込みを待っている弾き始めの番号（待っていなければ 0） */
+  let startSeq = 0,
+    pending = 0;
+  /** 音の準備をして、選んでいる曲を読み込む。弾けなければ知らせて null。弾き始め id を取りやめたら、知らせずに null */
+  async function loadPiece(id: number): Promise<{ pc: Piece; data: PieceData } | null> {
     const ok = await audio.ready();
+    if (pending !== id) return null;
     if (!ok) {
       sndMsg(NO_SOUND);
-      return;
+      return null;
     }
-    const pc = player.current(),
-      rev = player.revision;
+    const pc = player.current();
     if (!pc) {
       sndMsg(NO_PART);
-      return;
+      return null;
     }
     sndMsg('');
     if (audio.fs !== tunedFs()) retune();
     const data = await cache.get(pc);
-    if (player.revision !== rev) return;
+    if (pending !== id) return null;
     if (!data) {
       sndMsg('曲を読み込めませんでした');
+      return null;
+    }
+    return { pc, data };
+  }
+  /**
+   * 演奏の位置の拍から演奏する。待つ間の操作は弾き始めたあとの同じ操作と同じにする: 押し直しと曲やパートの
+   * 選び直し（ファイルを開くのも含む）は取りやめ、位置を動かしたら動かした先から弾く
+   */
+  async function startPiece(): Promise<void> {
+    if (pending) {
+      pending = 0;
       return;
     }
-    if (PL) return;
+    const id = ++startSeq;
+    pending = id;
+    /* 例外になったときも、待ちを終える（終えないと、次の押し直しが取りやめになるだけで始まらない） */
+    const loaded = await loadPiece(id).catch((e) => {
+      if (pending === id) pending = 0;
+      throw e;
+    });
+    if (pending !== id) return;
+    pending = 0;
+    if (!loaded || PL) return;
+    const { pc, data } = loaded,
+      b0 = transport.at;
     /*
      * 途中から弾くときは、その拍より前の出来事を飛ばし、レジストレーションはその時点のものにする。その拍で伸ばしている音
      * （前に始まり、まだ終わらない音）は、その拍で弾き直す。曲の頭からなら、最初の音の前の無音は飛ばす
