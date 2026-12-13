@@ -632,10 +632,20 @@ function stringFor(note: number): { si: number; fr: number } | null {
   if (free.length) return free.reduce((a, b) => (b.fr < a.fr ? b : a));
   return can.reduce((a, b) => ((used.get(b.si) ?? 0) < (used.get(a.si) ?? 0) ? b : a));
 }
+/** ペダルで鳴らし続けていた弦を消音する */
+function releaseSustained(): void {
+  for (const n of sustained) {
+    const h = held.get(n);
+    if (h) mute(h.si);
+    held.delete(n);
+  }
+  sustained.clear();
+}
 const midiBox = new MidiBox(
   {
     on(note, vel) {
-      const at = stringFor(note),
+      /* 押している音を押し直したら、同じ弦を弾き直す（別の弦で鳴らすと、前の弦を消音する手がかりがなくなる） */
+      const at = held.get(note) ?? stringFor(note),
         name = `${NOTE[note % 12]}${Math.floor(note / 12) - 1}`;
       if (!at) {
         midiBox.show(name, vel, '弦の範囲外');
@@ -660,14 +670,7 @@ const midiBox = new MidiBox(
     cc(num, v) {
       if (num === 64) {
         sustain = v >= 64;
-        if (!sustain) {
-          for (const n of sustained) {
-            const h = held.get(n);
-            if (h) mute(h.si);
-            held.delete(n);
-          }
-          sustained.clear();
-        }
+        if (!sustain) releaseSustained();
       } else if (num === 1) {
         wheelVib = (v / 127) * 0.5;
         audio.post({ t: 'wheel', bend: wheelBend, vib: wheelVib });
@@ -681,8 +684,9 @@ const midiBox = new MidiBox(
   {
     ready: () => audio.ready(),
     stopped: () => {
+      /* 止めると押している鍵を離すので、ペダルで鳴らし続けていた弦がここに残る */
+      releaseSustained();
       held.clear();
-      sustained.clear();
       sustain = false;
       wheelBend = wheelVib = 0;
       audio.post({ t: 'wheel', bend: 0, vib: 0 });

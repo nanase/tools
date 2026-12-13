@@ -202,6 +202,8 @@ export class MidiBox {
   private readonly msg = $('#midi-msg');
   /** 音を出せなかった知らせを出している */
   private failed = false;
+  /** 開始・停止のたびに進める印。やめた回の音の準備の結果が、今の回の知らせにならないようにする */
+  private gen = 0;
 
   constructor(
     sink: MidiSink,
@@ -241,6 +243,7 @@ export class MidiBox {
   }
 
   private async start(): Promise<void> {
+    const gen = ++this.gen;
     const snd = this.opt.ready();
     const r = await this.midi.start();
     if (r === 'denied') {
@@ -250,7 +253,7 @@ export class MidiBox {
     this.list(storedString('midi-dev') ?? '');
     this.midi.select(this.dev.value);
     this.sync();
-    if (!(await snd) && this.midi.running) {
+    if (!(await snd) && gen === this.gen && this.midi.running) {
       this.failed = true;
       this.say(NO_SOUND);
     }
@@ -273,6 +276,7 @@ export class MidiBox {
   }
 
   private stop(): void {
+    this.gen++;
     this.midi.stop();
     this.failed = false;
     this.list();

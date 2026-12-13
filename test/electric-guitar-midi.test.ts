@@ -1,5 +1,5 @@
 /**
- * エレキギターのページの打鍵・離鍵・消音が、音の準備の間も順のとおりに効くこと。ページの入口（client.ts）を
+ * エレキギターのページの打鍵・離鍵・消音が、音の準備の間も順のとおりに効くことと、ダンパーペダルで鳴らし続けた弦を消音すること。ページの入口（client.ts）を
  * そのまま読み込み、画面の部品・音・MIDI の枠だけを偽物にする
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -7,6 +7,8 @@ import type { MidiSink } from '../src/lib/music/midi';
 
 const fake = vi.hoisted(() => ({
   sink: null as unknown as MidiSink,
+  /** MIDI の枠が止まったときの後始末 */
+  stopped: (() => undefined) as () => void,
   /** 音の経路ができたか。できる前の指示は捨てられる */
   built: false,
   waiting: [] as (() => void)[],
@@ -49,8 +51,9 @@ vi.mock('../src/tools/electric-guitar/view', () => ({
 vi.mock('../src/lib/music/midi', async (original) => ({
   ...(await original<typeof import('../src/lib/music/midi')>()),
   MidiBox: class {
-    constructor(sink: MidiSink) {
+    constructor(sink: MidiSink, opt: { stopped?: () => void }) {
       fake.sink = sink;
+      fake.stopped = opt.stopped ?? (() => undefined);
     }
     show(): void {}
   },
@@ -195,5 +198,75 @@ describe('音の準備の間の打鍵・離鍵・消音', () => {
     m.on(41, 100, 1);
     await prepare();
     expect(fake.posted).toEqual(['pluck 5']);
+  });
+});
+
+describe('ダンパーペダルと弦の消音', () => {
+  /** ワークレットへ届いた打弦（pluck）か消音（mute）の弦 */
+  const stringsOf = (t: 'pluck' | 'mute') =>
+    new Set(fake.posted.filter((p) => p.startsWith(`${t} `)).map((p) => p.slice(t.length + 1)));
+  /** 音の準備のできたページを開く */
+  async function readyPage() {
+    const m = await openPage();
+    await prepare();
+    fake.posted = [];
+    return m;
+  }
+
+  it('ペダルを踏んで離した音は、ペダルを離すと消音する', async () => {
+    const m = await readyPage();
+    pedal(m, true);
+    m.on(E4, 100, 1);
+    m.off(E4, 1);
+    expect(fake.posted).toEqual(['pluck 0']);
+    pedal(m, false);
+    expect(fake.posted).toEqual(['pluck 0', 'mute 0']);
+  });
+
+  it('ペダルを踏んだまま MIDI を止めたら、離した音を消音する', async () => {
+    const m = await readyPage();
+    pedal(m, true);
+    m.on(E4, 100, 1);
+    m.on(B3, 100, 1);
+    m.off(E4, 1);
+    /* 止めると、押している鍵を離してから後始末をする */
+    m.off(B3, 1);
+    fake.stopped();
+    expect(fake.posted.slice(2).sort()).toEqual(['mute 0', 'mute 1']);
+  });
+
+  it('止めたあとはペダルを踏んでいない状態に戻り、離した音はすぐ消音する', async () => {
+    const m = await readyPage();
+    pedal(m, true);
+    m.on(E4, 100, 1);
+    m.off(E4, 1);
+    fake.stopped();
+    fake.posted = [];
+    m.on(E4, 100, 1);
+    m.off(E4, 1);
+    expect(fake.posted).toEqual(['pluck 0', 'mute 0']);
+  });
+
+  it('ペダルを踏んだまま同じ音を弾き直しても、鳴らした弦はペダルを離すとすべて消音する', async () => {
+    const m = await readyPage();
+    pedal(m, true);
+    m.on(E4, 100, 1);
+    m.off(E4, 1);
+    m.on(E4, 100, 1);
+    m.off(E4, 1);
+    const plucked = stringsOf('pluck');
+    pedal(m, false);
+    const muted = stringsOf('mute');
+    expect(muted).toEqual(plucked);
+  });
+
+  it('押したまま同じ音をもう一度押しても、前の弦を鳴らしたままにしない', async () => {
+    const m = await readyPage();
+    m.on(E4, 100, 1);
+    m.on(E4, 100, 1);
+    const plucked = stringsOf('pluck');
+    m.off(E4, 1);
+    const muted = stringsOf('mute');
+    expect(muted).toEqual(plucked);
   });
 });
