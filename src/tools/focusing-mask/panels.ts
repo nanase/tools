@@ -11,7 +11,7 @@ import { type MaskKind, rasterize } from './mask';
 import { MASKS, sig, TH0 } from './params';
 import { type Beam, type Curve, fscSvg, gpSvg, niceMax, raySvg, sgn } from './plot';
 import { readAt, V } from './state';
-import { GP_L1, sg3 } from './text';
+import { GP_L1, maskNote, sg3 } from './text';
 
 /** 入力で決まる図が読むページの状態と、ほかの部分の操作（client.ts が渡す） */
 export interface PanelsCtx {
@@ -50,22 +50,7 @@ export function createPanels(hooks: PanelsCtx) {
         im.data[q + 3] = 255 * plate;
       }
     ctx.putImageData(im, 0, 0);
-    const D: Record<MaskKind, string> = {
-      none: '<b>マスクなし</b>。星像の大きさだけが手がかりで、ピントの手前と奥で同じ形になります。',
-      bahtinov:
-        '<b>バーティノフマスク</b>（P. Bahtinov、2005）。半円の格子が中央の光条を、四分円 2 つの格子が X 字の光条を作ります。ピントが合うと中央の光条が X の交点を通ります。',
-      tri: '<b>トライ・バーティノフマスク</b>（C. Y. Tan、2016）。120° ずつの扇 3 つにバーティノフの模様を置きます。光軸がずれていると 3 組が同時には合いません。',
-      carey:
-        '<b>キャリー・マスク</b>（2009）。四分円 4 つの斜めの格子が、開きの違う 2 つの X 字の光条を作ります。ピントが合うと 2 つの X が対称に重なります。',
-      hartmann:
-        '<b>ハルトマンマスク</b>。3 つの穴の像が、ピントが合うと 1 つに重なります。三角形の向きで手前か奥かが分かります。',
-      scheiner: '<b>シャイナーの円板</b>（C. Scheiner、1619）。2 つの穴の像が、ピントが合うと 1 つに重なります。',
-      jwst: '<b>JWST の主鏡</b>。六角形 18 枚の鏡の縁が 6 本の大きな光条を、副鏡の縦の支柱が横の細い光条を作ります。口径は外接円の径です。',
-      image: hooks.hasMaskImage()
-        ? '<b>画像のマスク</b>。白（または黒）の所が光を通します。'
-        : '<b>画像のマスク</b>。画像を選ぶか、左の円にドロップしてください。白（または黒）の所が光を通します。',
-    };
-    html('#mf-d', D[V.C.kind]);
+    html('#mf-d', maskNote(V.C.kind, hooks.hasMaskImage()));
     mfc.setAttribute('aria-label', `${MASKS.find((x) => x[0] === V.C.kind)?.[1] ?? ''}の正面`);
   }
 

@@ -343,3 +343,21 @@ describe('計算（粗い格子）', () => {
     expect(o.farS).toBeGreaterThan(p2.size);
   });
 });
+
+describe('計算結果の欄の幅', () => {
+  const read = (p: string) => readFileSync(new URL(`../src/${p}`, import.meta.url), 'utf8');
+  const css = () => read('tools/impact/style.css');
+  it('衝突のエネルギーは、欄に入らない枠（幅 520px 未満）では行の全幅に置く', () => {
+    /* 値の「7.4 × 10⁴ Mt」は 137px、補足の「広島型原爆の約 4.9 × 10⁶ 倍」は 153px。欄は 2 列で 119〜139px、3 列で 116〜135px の枠がある */
+    expect(read('pages/impact.astro')).toMatch(/<div class="m ip-en"><dt>衝突のエネルギー/);
+    expect(css()).toMatch(/@container \(max-width:519\.98px\)\{#impact \.ip-en\{grid-column:1\/-1\}\}/);
+  });
+  it('形の名前は、欄の幅に収まる字の大きさにする（いちばん長い「中央丘クレーター」は 8 字）', () => {
+    /* 2 列: 枠 360px 未満は 16px、280px 未満は 14px。3 列: 欄の幅の 1/8 から 0.5px 引く。508px 以上は 19px のまま */
+    expect(css()).toMatch(/@container \(max-width:359\.98px\)\{#impact #o-kind\{font-size:16px\}\}/);
+    expect(css()).toMatch(/@container \(max-width:279\.98px\)\{#impact #o-kind\{font-size:14px\}\}/);
+    expect(css()).toMatch(
+      /@container \(min-width:360px\) and \(max-width:507\.98px\)\{#impact #o-kind\{font-size:calc\(\(100cqi - 40px\) \/ 24 - \.5px\)\}\}/,
+    );
+  });
+});

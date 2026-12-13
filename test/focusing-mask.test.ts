@@ -1,12 +1,14 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { bin, seeing } from '../src/tools/focusing-mask/camera';
 import { starBands } from '../src/tools/focusing-mask/color';
 import { fft2d } from '../src/tools/focusing-mask/fft2';
 import { reading, sections } from '../src/tools/focusing-mask/geometry';
-import { type Mask, type Scope, transmit } from '../src/tools/focusing-mask/mask';
+import { type Mask, type MaskKind, type Scope, transmit } from '../src/tools/focusing-mask/mask';
 import { fitBahtinov } from '../src/tools/focusing-mask/measure';
 import { alphaFor, type Band, type Img, psf, pupil } from '../src/tools/focusing-mask/optics';
 import { cluster, convolve, doubleStar, sample } from '../src/tools/focusing-mask/source';
+import { longestMaskNote, maskNote } from '../src/tools/focusing-mask/text';
 
 const OPEN: Scope = { obs: 0, vanes: 0, vw: 0 };
 const NONE: Mask = { kind: 'none', p: 0.1, th: 0, duty: 0.5, bar: 0, rot: 0, holes: 3, hd: 0.3, hr: 0.6 };
@@ -321,5 +323,24 @@ describe('光源', () => {
       s = cluster(W);
     expect(s.length).toBe(90);
     for (const t of s) expect(Math.max(Math.abs(t.x), Math.abs(t.y))).toBeLessThanOrEqual(W / 2);
+  });
+});
+
+describe('マスクの説明の欄の高さ', () => {
+  const kinds: MaskKind[] = ['none', 'bahtinov', 'tri', 'carey', 'hartmann', 'scheiner', 'jwst', 'image'];
+  const plain = (t: string) => t.replace(/<[^>]+>/g, '');
+  it('欄に置く見本は、どのマスクの説明（画像の案内を含む）より短くない', () => {
+    const ph = longestMaskNote();
+    for (const k of kinds)
+      for (const img of [false, true])
+        expect(ph.length, `${k} ${img}`).toBeGreaterThanOrEqual(plain(maskNote(k, img)).length);
+  });
+  it('画像のマスクは、画像を選ぶまで案内の文を出す', () => {
+    expect(maskNote('image', false)).toContain('ドロップ');
+    expect(maskNote('image', true)).not.toContain('ドロップ');
+  });
+  it('ページは data-ph に、その見本を置く', () => {
+    const page = readFileSync(new URL('../src/pages/focusing-mask.astro', import.meta.url), 'utf8');
+    expect(page).toMatch(/<p id="mf-d"[^>]* data-ph=\{longestMaskNote\(\)\}/);
   });
 });

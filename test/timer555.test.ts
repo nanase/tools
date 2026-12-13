@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { SW } from '../src/lib/ui/scope';
 import { solve, wave } from '../src/tools/timer555/model';
@@ -247,5 +248,16 @@ describe('回路図の電流', () => {
     expect(pxPerSec(0.02)).toBeCloseTo(160, 9);
     expect(pxPerSec(1e-3)).toBeGreaterThan(pxPerSec(1e-4));
     expect(pxPerSec(-1e-3)).toBe(pxPerSec(1e-3));
+  });
+});
+
+describe('画面の高さ', () => {
+  const read = (p: string) => readFileSync(new URL(`../src/${p}`, import.meta.url), 'utf8');
+  it('回路を選ぶと結果の行が入れ替わるので、結果の欄は揺れの検査から外す（表示の切り替え）', () => {
+    expect(read('pages/timer555.astro')).toMatch(/<dl class="metrics" id="t5-m" data-shift="ok">/);
+  });
+  it('R2 の項目名は、VR になる回路の名前も含めて高さを取る（幅は項目名の欄で測る）', () => {
+    const js = read('tools/timer555/client.ts');
+    expect(js).toMatch(/reserveHeight\(\s*\$\('#p-r2 \.c-name'\),\s*\[R2_STD, R2_VR\]/);
   });
 });
