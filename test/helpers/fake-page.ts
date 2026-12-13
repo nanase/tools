@@ -25,11 +25,11 @@ export function fakeChoice(picks: Map<string, (v: string) => void>) {
   };
 }
 
-/** Worker の代わりを置く。返すのは、最後に送った依頼の番号と、返事と失敗を渡す手段 */
+/** Worker の代わりを置く。返すのは、最後に送った依頼の番号と、返事と失敗（計算の例外・読み込めない）を渡す手段 */
 export function stubWorker() {
   let worker: {
     onmessage: (e: { data: unknown }) => void;
-    onerror: (e: { preventDefault: () => void }) => void;
+    onerror: (e: { message?: string; preventDefault: () => void }) => void;
   } | null = null;
   let id = 0;
   vi.stubGlobal(
@@ -48,6 +48,9 @@ export function stubWorker() {
   return {
     id: () => id,
     send: (data: object) => worker?.onmessage({ data }),
-    fail: () => worker?.onerror({ preventDefault: () => {} }),
+    /** 計算の例外（message のある ErrorEvent） */
+    fail: () => worker?.onerror({ message: 'Uncaught Error: boom', preventDefault: () => {} }),
+    /** スクリプトを読み込めない（素の Event。以後の依頼に返事をしない） */
+    gone: () => worker?.onerror({ preventDefault: () => {} }),
   };
 }

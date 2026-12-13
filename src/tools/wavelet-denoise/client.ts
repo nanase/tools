@@ -4,6 +4,7 @@
  * 前後のスカログラム・段ごとの σ と λ・基底ごとの SN 比とビット数を描く
  */
 
+import { CALC_FAIL, CALC_GONE, workerGone } from '@lib/audio/calc-fail';
 import { onPick } from '@lib/audio/gesture';
 import { PlayOnPick } from '@lib/audio/play-on-pick';
 import { bindAudioFile } from '@lib/audio-input/audio-file';
@@ -83,7 +84,9 @@ let srcN = 0,
   jobN = 0,
   busy = false,
   again = false,
-  timer = 0;
+  timer = 0,
+  /** Worker を読み込めなかった。もう計算を頼めない */
+  gone = false;
 const testCache = new Map<Clip, Source>();
 function source(): Source | null {
   if (S.src === 'file') return S.file;
@@ -100,6 +103,13 @@ function post(): void {
   /* 今の条件で頼むので、ためている分は要らない */
   clearTimeout(timer);
   timer = 0;
+  if (gone) {
+    $('#ab-busy').classList.add('off');
+    res = null;
+    clear();
+    toast(CALC_GONE);
+    return;
+  }
   const s = source();
   if (s !== cur) {
     cur = s;
@@ -159,11 +169,13 @@ worker.onmessage = (e: MessageEvent<Out>) => {
 /* 計算の例外では Worker は生きているので、そのまま使う。音源の受け取りは代入だけで落ちないので、送り直さない */
 worker.onerror = (e) => {
   e.preventDefault();
+  /* スクリプトを読み込めない Worker は返事をしないので、以後は頼まない */
+  if (workerGone(e)) gone = true;
   if (!accept()) return;
   $('#ab-busy').classList.add('off');
   res = null;
   clear();
-  toast('計算できませんでした。設定か入力を変えてください');
+  toast(gone ? CALC_GONE : CALC_FAIL);
 };
 
 /* ---------- 表示 ---------- */

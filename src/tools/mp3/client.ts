@@ -3,6 +3,7 @@
  * エンコードと評価はワーカーで行い、復号はブラウザに任せる（本物の MP3 として読めることも確かめられる）
  */
 
+import { CALC_FAIL, CALC_GONE, workerGone } from '@lib/audio/calc-fail';
 import { Deck } from '@lib/audio/deck';
 import { DeckPanel } from '@lib/audio/deck-panel';
 import { onPick } from '@lib/audio/gesture';
@@ -70,17 +71,39 @@ let srcKey = '',
   res: Result | null = null,
   jobN = 0,
   job: { id: number; key: string; srcKey: string; kbps: number; lp: number } | null = null,
-  decodeFail = false;
+  /** 計算が落ちたときの知らせ。空なら落ちていない。設定か入力を替えると消す（Worker を読み込めなければ残す） */
+  failMsg = '',
+  /** Worker を読み込めなかった。もう計算を頼めない */
+  gone = false;
 const post = (j: Job) => worker.postMessage(j);
 const keyOf = (kbps: number, lp: number) => `${srcKey}|${kbps}|${lp}`;
 /** 比較に使うローパス: 今かけていれば今の値、かけていなければ LAME の既定 */
 const cutNow = () => S.lp || LAME_LP[S.kbps];
+
+const DECODE_FAIL = 'この環境では MP3 を復号できません';
+
+/** 計算が落ちた: 計算中をやめ、前の図と音と数値を空にして知らせる。予約した自動再生も取り消す */
+function fail(msg: string): void {
+  failMsg = msg;
+  job = null;
+  pendings.clear();
+  res = null;
+  /* もう計算できないので、残っている結果を後から画面へ出さない */
+  if (gone) cache.clear();
+  /* 音源の準備が落ちたなら、音源の無い入力と同じ状態にする（設定を替えたら準備を頼み直す） */
+  if (!orig) srcKey = '';
+  starter.cancel();
+  deck.set([], FS);
+  show();
+}
 
 function setSource(): void {
   cache.clear();
   orig = null;
   so = null;
   res = null;
+  failMsg = gone ? CALC_GONE : '';
+  txt('#mp3-msg', failMsg);
   if (S.kind === 'file') {
     if (!S.file) {
       srcKey = '';
@@ -90,16 +113,17 @@ function setSource(): void {
       return;
     }
     srcKey = String(++srcN);
-    post({ kind: 'src', srcKey, ch: S.file });
+    if (!gone) post({ kind: 'src', srcKey, ch: S.file });
   } else {
     srcKey = String(++srcN);
-    post({ kind: 'gen', srcKey, name: S.src });
+    if (!gone) post({ kind: 'gen', srcKey, name: S.src });
   }
-  showBusy(0);
+  if (gone) fail(CALC_GONE);
+  else showBusy(0);
 }
 
 function pump(): void {
-  if (job || !orig) return;
+  if (job || !orig || failMsg) return;
   const n = orig[0].length,
     wants: [number, number][] = [[S.kbps, S.lp]];
   if (how.seen) wants.push([S.kbps, S.lp ? 0 : cutNow()]);
@@ -158,6 +182,8 @@ worker.onmessage = (e: MessageEvent<Out>) => {
     pendings.set(m.id, { bytes: m.bytes, stats: m.stats });
     decodeMp3(m.bytes)
       .then((dec) => {
+        /* 復号を待つ間に計算が落ちたか、頼み直した */
+        if (job !== cur) return;
         if (cur.srcKey !== srcKey) {
           discard(m.id);
           return;
@@ -165,9 +191,9 @@ worker.onmessage = (e: MessageEvent<Out>) => {
         post({ kind: 'an', id: m.id, lp: cur.lp, dec });
       })
       .catch(() => {
-        decodeFail = true;
-        job = null;
-        show();
+        if (job !== cur) return;
+        if (cur.srcKey !== srcKey) discard(m.id);
+        else fail(DECODE_FAIL);
       });
     return;
   }
@@ -183,6 +209,13 @@ worker.onmessage = (e: MessageEvent<Out>) => {
   job = null;
   apply();
   pump();
+};
+
+/** 計算の例外か、Worker を読み込めなかった（返事が来ないので、頼んでいる計算があれば落ちたことにする） */
+worker.onerror = (e) => {
+  e.preventDefault();
+  if (workerGone(e)) gone = true;
+  if (gone || job || (!orig && srcKey)) fail(gone ? CALC_GONE : CALC_FAIL);
 };
 
 /** 今の設定の結果があれば画面へ出す */
@@ -215,10 +248,10 @@ function dbOfDiff(r: Result, x: Float32Array): string {
 let storyDirty = true;
 function show(): void {
   const r = res && res.kbps === S.kbps && res.lp === S.lp ? res : null,
-    wait = !r && (!!orig || (!!srcKey && !decodeFail));
+    wait = !r && !failMsg && (!!orig || !!srcKey);
   $('#mp3-busy').hidden = !wait;
   if (!wait) $('#mp3-prog').style.width = '0';
-  txt('#mp3-msg', decodeFail ? 'この環境では MP3 を復号できません' : '');
+  txt('#mp3-msg', failMsg);
   if (orig && res) {
     const ch = orig.length,
       pcm = (ch * 705.6) / res.kbps;
@@ -229,8 +262,8 @@ function show(): void {
     txt('#k-1', `${num(res.bytes.length / 1000)} KB`);
     txt('#k-2', `${dbOfDiff(res, orig[0])} dB`);
     txt('#how-set', `${res.kbps} kbps・${res.lp ? `ローパス ${lpKHz(res.lp)}` : 'ローパスなし'}`);
-  } else if (!srcKey) {
-    /* 音の無い入力では、前の音の数値を残さない（開いた直後の表示に戻す） */
+  } else if (!srcKey || failMsg) {
+    /* 音の無い入力と計算が落ちたときは、前の音の数値を残さない（開いた直後の表示に戻す） */
     for (const id of ['#rd-ratio', '#rd-over', '#rd-nmr']) txt(id, '—');
     for (const id of ['#k-0', '#k-1', '#k-2']) txt(id, '\u00a0');
     txt('#how-set', '');
@@ -329,8 +362,6 @@ const panel: DeckPanel = new DeckPanel(deck, {
     panes.forEach((p, i) => {
       p.classList.toggle('on', i === deck.sel);
     });
-    /* 枠を閉じていて描けなかった全体の波形を、操作のたびに描き直す */
-    panel.overview = true;
   },
   onToggle: () => starter.cancel(),
   onSelect: (e) => starter.pick(e),
@@ -360,7 +391,12 @@ const P = new ParamGroup<PKey>(PARAMS, (v, k) => {
     }
   }
   if (!ready || k === 'vol') return;
-  decodeFail = false;
+  failMsg = gone ? CALC_GONE : '';
+  /* 音源の準備が落ちていたら、頼み直す */
+  if (!orig && !srcKey && (S.kind === 'test' || S.file)) {
+    setSource();
+    return;
+  }
   apply();
   pump();
 });
