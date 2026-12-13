@@ -100,4 +100,25 @@ describe('SMF の読み込み', () => {
     expect(tempoOf([0, 0xff, 0x51, 0])).toEqual([]);
     expect(tempoOf(zero, real)).toEqual([{ t: 0, us: 1000000 }]);
   });
+  it('2 バイトに足りない拍子は使わない', () => {
+    const notes = [
+        [0, 0x90, 60, 100],
+        [480, 0x80, 60, 0],
+      ],
+      meterOf = (...metas: number[][]) => readMidi(smfBytes(0, 480, [[...metas, ...notes]])).meter;
+    /* src/lib/music/smf.ts の parseSmf と同じ基準 */
+    expect(meterOf([0, 0xff, 0x58, 0])).toEqual([]);
+    expect(meterOf([0, 0xff, 0x58, 1, 3])).toEqual([]);
+    expect(meterOf([0, 0xff, 0x58, 1, 3], [0, 0xff, 0x58, 4, 6, 3, 24, 8])).toEqual([{ t: 0, num: 6, den: 8 }]);
+  });
+  it('トラックの名前は、最初に出たものを残す', () => {
+    const name = (s: string) => [0, 0xff, 0x03, s.length, ...[...s].map((c) => c.charCodeAt(0))],
+      notes = [
+        [0, 0x90, 60, 100],
+        [480, 0x80, 60, 0],
+      ];
+    /* src/lib/music/smf.ts の parseSmf と同じ */
+    expect(readMidi(smfBytes(0, 480, [[name('right'), name('left'), ...notes]])).names).toEqual(['right']);
+    expect(readMidi(smfBytes(0, 480, [[name(''), name('left'), ...notes]])).names).toEqual(['left']);
+  });
 });

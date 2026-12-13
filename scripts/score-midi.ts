@@ -52,11 +52,15 @@ export function readMidi(buf: Uint8Array): Midi {
     m.names.push('');
     for (const { t, ty, ch, a, v, d } of msgs) {
       if (d) {
-        /* テンポは、3 バイトに足りないものと値が 0 のもの（壊れたもの）を使わない（src/lib/music/smf.ts の parseSmf と同じ） */
-        if (a === 0x03) m.names[k] = new TextDecoder().decode(d);
+        /*
+         * 壊れたものを除く基準と、トラックの名前を最初に出たものにする点は、src/lib/music/smf.ts の parseSmf と同じ。
+         * テンポは 3 バイトに足りないものと値が 0 のもの、拍子は 2 バイトに足りないものを使わない。
+         * 名前の文字コードの読み方（Shift_JIS・前後の空白）は parseSmf と違う（ここでは個数しか使わない）
+         */
+        if (a === 0x03 && !m.names[k]) m.names[k] = new TextDecoder().decode(d);
         else if (a === 0x51 && d.length >= 3 && d[0] | d[1] | d[2])
           m.tempo.push({ t, us: (d[0] << 16) | (d[1] << 8) | d[2] });
-        else if (a === 0x58) m.meter.push({ t, num: d[0], den: 2 ** d[1] });
+        else if (a === 0x58 && d.length >= 2) m.meter.push({ t, num: d[0], den: 2 ** d[1] });
         continue;
       }
       const key = ch * 128 + a;
