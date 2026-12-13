@@ -1,0 +1,117 @@
+---
+import ChoiceRow from '@components/ChoiceRow.astro';
+import FilePick from '@components/FilePick.astro';
+import LedToggle from '@components/LedToggle.astro';
+import More from '@components/More.astro';
+import Panel from '@components/Panel.astro';
+import ParamRow from '@components/ParamRow.astro';
+import Seg from '@components/Seg.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '../tools/image-optimizer/style.css';
+import { BGS, FORMATS, GAINS, KINDS, LIMIT, MAX_PIXELS, QUANTS, VIEWS, ZOOMS } from '../tools/image-optimizer/params';
+
+const maxMp = Math.floor(MAX_PIXELS / 1e4) / 100;
+/** 保存（矢印と受け皿）・データ URI（山括弧）・画像（額と山）のアイコン。線は上部バーのアイコン（.ic-s）と同じ */
+const ICON_SAVE = 'M12 4v10.5M7.5 10L12 14.5 16.5 10M4.5 14.5v3.5a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5v-3.5';
+const ICON_URI = 'M9 8l-4.5 4L9 16M15 8l4.5 4L15 16';
+const ICON_PIC = 'M4.5 5.5h15v13h-15zM4.5 15.5l4.5-4.5 4 4 2.5-2.5 4 4M15 9.25a1.25 1.25 0 1 0 0.01 0';
+---
+<ToolLayout id="image-optimizer" note="画像はこの端末の中だけで処理し、送信しません。PNG と JPEG はこのツールの実装で、WebP はブラウザで書き出します。" toast>
+  <Fragment slot="desc">貼り付けた画像を JPEG・PNG・WebP の設定を変えて書き出し、PSNR が下限以上の候補のうち最も小さいファイルを探します。PNG はフィルタと圧縮の強さ、減色も試します。見つけた画像は保存でき、データ URI や画像としてコピーもできます。</Fragment>
+
+  <div class="tgrid" data-l="own">
+    <div class="col c1">
+      <Panel hid="hd-in" title="入力" class="a-in">
+        <div class="ptab">
+          <FilePick btnId="fileBtn" inId="fileIn" msgId="m-file" accept="image/*" name="画像" msg="見本の画像" sub={`貼り付け（Ctrl+V・⌘V）、この枠か画像の枠へのドロップでも読み込む。PNG・JPEG・WebP など。${maxMp} M 画素まで`}>
+            <button slot="btn" type="button" id="pasteBtn" title="クリップボードの画像を読み込む">貼り付け</button>
+          </FilePick>
+          <ChoiceRow k="fmt" name="形式" sub="探す形式。自動は JPEG・PNG・WebP のすべて" choices={FORMATS} value="auto" />
+          <ParamRow d={LIMIT} />
+          <ChoiceRow k="quant" name="PNG の減色" sub="色を 256 色以下に減らした PNG も候補にする（非可逆）" choices={QUANTS} value="on" />
+        </div>
+        <More id="g-in"><div class="ptab">
+          <ChoiceRow k="bg" name="透明の背景" sub="透明な所を塗る色。透明を持てない JPEG に使い、PSNR もこの色で塗ってから測る" choices={BGS} value="white" />
+          <ChoiceRow k="kind" name="PSNR の色" sub="下限と比べる PSNR。RGB は 3 チャンネルの差、Y は明るさの差だけ" choices={KINDS} value="rgb" />
+        </div></More>
+      </Panel>
+
+      <Panel hid="hd-out" title="計算結果" class="a-out">
+        <div slot="aux" class="io-split">
+          <button type="button" class="io-save" id="saveBtn" title="選んだ候補のファイルを保存" disabled><svg class="ic-s" viewBox="0 0 24 24" aria-hidden="true"><path d={ICON_SAVE}/></svg>保存</button>
+          <button type="button" class="io-more" id="moreBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="io-menu" aria-label="ほかの取り出し方" title="ほかの取り出し方" disabled><svg class="io-caret" viewBox="0 0 9 6" aria-hidden="true"><path d="M0 0h9L4.5 6z"/></svg></button>
+          <ul class="io-menu" id="io-menu" role="menu" aria-label="ほかの取り出し方" hidden>
+            <li role="none"><button type="button" role="menuitem" id="uriBtn" tabindex="-1"><svg class="ic-s" viewBox="0 0 24 24" aria-hidden="true"><path d={ICON_URI}/></svg><span class="two"><span>データ URI のコピー</span><small>HTML や CSS に埋め込める文字列</small></span></button></li>
+            <li role="none"><button type="button" role="menuitem" id="copyBtn" tabindex="-1"><svg class="ic-s" viewBox="0 0 24 24" aria-hidden="true"><path d={ICON_PIC}/></svg><span class="two"><span>画像のコピー</span><small>最適化なしの PNG として貼り付け</small></span></button></li>
+          </ul>
+        </div>
+        <dl class="metrics c3">
+          <div class="m m-main"><dt>ファイルの大きさ</dt><dd><span class="io-size"><span id="o-size">—</span><span class="io-st" id="o-st"><i class="io-ic" id="o-ic" aria-hidden="true"></i><span id="o-stt"></span></span></span><span class="m-sub mono" id="o-sizes"></span></dd></div>
+          <div class="m"><dt>形式</dt><dd><span id="o-fmt">—</span><span class="m-sub mono" id="o-fmts"></span></dd></div>
+          <div class="m"><dt>PSNR（RGB）</dt><dd id="o-prgb">—</dd></div>
+          <div class="m"><dt>PSNR（Y）</dt><dd id="o-py">—</dd></div>
+          <div class="m"><dt>1 画素あたり</dt><dd id="o-bpp">—</dd></div>
+          <div class="m"><dt>最大の差</dt><dd id="o-max">—</dd></div>
+          <div class="m"><dt>元との差</dt><dd id="o-diff">—</dd></div>
+        </dl>
+        <p class="msg io-warn" id="o-warn" aria-live="polite"></p>
+      </Panel>
+    </div>
+
+    <div class="col c2">
+      <Panel hid="hd-img" title="画像" class="a-img">
+        <Seg slot="aux" id="p-view" label="表示" choices={VIEWS} value="opt" />
+        <div class="sbar">
+          <span class="stag">SIZE <b id="iv-sz">—</b></span>
+          <span class="stag" id="iv-lg"></span>
+          <span class="stag iv-st" id="iv-st" aria-live="polite"></span>
+        </div>
+        <div class="iv" id="iv" tabindex="0" role="group" aria-roledescription="画像" aria-label="画像。押した所を下に拡大する。矢印キーで拡大する所を動かす">
+          <canvas id="cv-img" width={512} height={384}></canvas>
+          <svg class="ov" id="ov-img" viewBox="0 0 512 384" preserveAspectRatio="none" aria-hidden="true"><rect class="zr o" id="ov-zo"/><rect class="zr i" id="ov-zi"/></svg>
+        </div>
+        <div class="zm">
+          <figure><figcaption>元</figcaption><div class="zw" data-z="0"><canvas id="cv-z0" width="32" height="32"></canvas></div></figure>
+          <figure><figcaption id="zc1">最適化後</figcaption><div class="zw" data-z="1"><canvas id="cv-z1" width="32" height="32"></canvas></div></figure>
+        </div>
+        <More id="g-img" title="表示の設定"><div class="ana2">
+          <div class="ptab"><ChoiceRow k="zoom" name="拡大する範囲" sub="押した所のまわりを最近傍で拡大する" choices={ZOOMS.map((v) => [v, `${v} 画素`] as const)} value={32} /></div>
+          <div class="ptab"><ChoiceRow k="gain" name="差の強調" sub="差の表示で、元との差を何倍にして描くか" choices={GAINS.map((v) => [v, `×${v}`] as const)} value={4} /></div>
+        </div></More>
+      </Panel>
+    </div>
+
+    <Panel hid="hd-cand" title="候補" class="a-cand">
+      <LedToggle slot="aux" id="runBtn" label="探索" on title="候補を探す。もう一度押すと止める" />
+      <div class="sbar">
+        <span class="stag" id="c-st">—</span>
+        <span class="stag">経過 <b id="c-time">0:00</b></span>
+        <span class="stag" id="c-best"></span>
+      </div>
+      <div class="io-cand">
+        <figure class="io-plot">
+          <svg id="plot" viewBox="0 0 640 280" role="img" aria-label="候補のファイルの大きさと PSNR"></svg>
+          <figcaption class="sbar lg io-lg">
+            <span><svg viewBox="-6 -6 12 12" aria-hidden="true"><circle class="p-jpeg" r="4.4"/></svg>JPEG</span>
+            <span><svg viewBox="-6 -6 12 12" aria-hidden="true"><rect class="p-png" x="-4.4" y="-4.4" width="8.8" height="8.8"/></svg>PNG</span>
+            <span><svg viewBox="-6 -6 12 12" aria-hidden="true"><path class="p-webp" d="M0 -5.5L5.3 3.7H-5.3Z"/></svg>WebP</span>
+            <span>薄い印 下限未満 · 輪 選んだ候補</span>
+          </figcaption>
+        </figure>
+        <div class="io-tw" data-shift="ok">
+          <!-- 候補が増えるたびに行が入れ替わる表。高さは決めてあり、中を縦にスクロールする -->
+          <table class="io-tb" id="cand">
+            <thead><tr><th scope="col">形式</th><th scope="col">設定</th><th scope="col" class="n">大きさ</th><th scope="col" class="n">PSNR</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </Panel>
+  </div>
+
+  <Fragment slot="script">
+    <script>
+      import '../tools/image-optimizer/client';
+    </script>
+  </Fragment>
+</ToolLayout>

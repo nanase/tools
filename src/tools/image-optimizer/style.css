@@ -1,0 +1,94 @@
+/* 画像の最適化のページだけのスタイル（共通は src/styles/site.css） */
+
+/* 枠の並び（B 案）。スマホは 入力 → 画像 → 計算結果 → 候補。
+   PC は左の列に 入力・計算結果、右の列に 画像、その下に全幅で 候補 */
+.a-in{order:1}.a-img{order:2}.a-out{order:3}.a-cand{order:4}
+@media (--pc){
+  .tgrid{grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-areas:"c1 c2" "cand cand"}
+  .a-cand{grid-area:cand}
+}
+
+/* WebP の印の色（このページだけの色。紫はサイトの決まりの値） */
+.a-cand{--io-webp:#a03c8c}
+@media (--dark){.a-cand{--io-webp:#e58ad6}}
+
+.seg button:disabled{opacity:.45;cursor:default;color:var(--ink-3)}
+.a-in.drop,.a-img.drop{border-color:var(--focus);box-shadow:inset 0 0 0 1px var(--focus)}
+
+/* 計算結果: 下限に届かないときの知らせ（空の間も 1 行を取る） */
+.io-warn{min-height:1.5em;margin:6px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ファイルの大きさの横の探索の状態。印の場所は空の間も取り、行は折り返さない */
+.io-size{display:flex;align-items:center;gap:10px;min-width:0;white-space:nowrap}
+.io-st{display:inline-flex;align-items:center;gap:6px;min-width:0;overflow:hidden;font:400 12px/1.5 var(--sans);letter-spacing:0;color:var(--ink-2)}
+.io-st b{font-weight:600;color:var(--ink);font-family:var(--mono)}
+.io-ic{display:grid;place-items:center;width:14px;height:14px;flex:none}
+.io-ic.run::before{content:"";width:12px;height:12px;box-sizing:border-box;border:2px solid var(--grid-2);border-top-color:var(--accent);border-radius:50%;animation:.8s linear infinite busy-spin}
+.io-ic.done::before{content:"";width:12px;height:7px;margin-top:-3px;box-sizing:border-box;border:solid var(--ink);border-width:0 0 2px 2px;rotate:-45deg}
+@media (prefers-reduced-motion:reduce){.io-ic.run::before{animation:none}}
+
+/* 保存の分割ボタン: 左で保存、右の ▾ でほかの取り出し方のメニューを開く（このページで作った部品） */
+.io-split{position:relative;display:inline-flex;align-items:stretch;border:1px solid var(--line-2);border-radius:4px;background:var(--surface)}
+.io-split>button{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 9px;border:0;background:none;color:var(--ink);font:500 12px/1 var(--sans);cursor:pointer}
+.io-split>button:hover:not(:disabled){background:var(--inset)}
+.io-split>button:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.io-split>button:disabled{opacity:.45;cursor:default;color:var(--ink-3)}
+.io-split>.io-more{padding:0 7px;border-left:1px solid var(--line-2)}
+.io-split>.io-more[aria-expanded="true"]{background:var(--inset)}
+.io-split .ic-s{width:14px;height:14px}
+.io-caret{width:9px;height:6px;fill:currentColor}
+.io-menu{position:absolute;z-index:20;top:calc(100% + 4px);right:-1px;margin:0;padding:4px;list-style:none;border:1px solid var(--line-2);border-radius:5px;background:var(--surface);box-shadow:0 6px 18px rgb(0 0 0 / .18)}
+.io-menu button{display:flex;align-items:center;gap:9px;width:100%;padding:7px 10px;border:0;border-radius:3px;background:none;color:var(--ink);font:500 13px/1.3 var(--sans);text-align:left;white-space:nowrap;cursor:pointer}
+.io-menu button:hover,.io-menu button:focus-visible{background:var(--inset);outline:0}
+.io-menu .ic-s{width:16px;height:16px;flex:none;color:var(--ink-2)}
+.io-menu .two{display:grid;gap:2px}
+.io-menu small{font-size:11.5px;font-weight:400;color:var(--ink-3)}
+
+/* ---------- 画像 ---------- */
+/* 画像の上に描く印（拡大の範囲）は、どの色の画像でも見えるよう黒と白を重ねる。透明な所は市松で見せる */
+.iv{position:relative;width:100%;max-width:min(100%,calc(var(--ivh,720px) * var(--ar,1.333)));margin:0 auto;border:1px solid var(--line);line-height:0;cursor:crosshair;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  background:repeating-conic-gradient(var(--inset) 0 25%,var(--surface) 0 50%) 0 0/16px 16px}
+.iv:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.iv canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+.iv.smooth canvas{image-rendering:auto}
+.iv.busy canvas{opacity:.75;transition:opacity .2s .15s}
+.ov{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.ov rect{fill:none;vector-effect:non-scaling-stroke}
+.ov .o{stroke:#000;stroke-width:3.5}
+.ov .i{stroke:#fff;stroke-width:1.5}
+.iv-st{margin-left:auto;color:var(--ink-3)}
+.zm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.zm figure{margin:0;min-width:0}
+.zm figcaption{margin-bottom:4px;font:500 12px/1.3 var(--mono);color:var(--ink-2)}
+.zw{position:relative;border:1px solid var(--line);line-height:0;cursor:crosshair;
+  background:repeating-conic-gradient(var(--inset) 0 25%,var(--surface) 0 50%) 0 0/16px 16px}
+.zw canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+
+/* ---------- 候補 ---------- */
+.io-cand{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media (--min-900){.io-cand{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}}
+.io-plot{margin:0;min-width:0}
+.io-plot>svg{display:block;width:100%;height:auto;overflow:visible}
+#plot .ax{stroke:var(--line-2);stroke-width:1;fill:none}
+#plot .gd{stroke:var(--grid);stroke-width:1}
+#plot text{fill:var(--ink-3);font:11px var(--mono)}
+#plot .lim{stroke:var(--ink-2);stroke-width:1.3;stroke-dasharray:5 4}
+#plot .limt{fill:var(--ink-2);font-weight:600}
+#plot .fail{fill:color-mix(in srgb,var(--ink-3) 14%,transparent)}
+#plot .bad{opacity:.35}
+#plot .best{fill:none;stroke:var(--accent);stroke-width:2.2}
+#plot .none{fill:var(--ink-3);font:12px var(--sans)}
+.p-jpeg{fill:var(--ch1)}.p-png{fill:var(--ch2)}.p-webp{fill:var(--io-webp)}
+.io-lg{margin:6px 0 0}
+.io-lg span{display:inline-flex;align-items:center;gap:5px}
+.io-lg svg{width:11px;height:11px;flex:none}
+.io-tw{height:300px;overflow:auto;border:1px solid var(--line);border-radius:4px}
+.io-tb{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+.io-tb th{position:sticky;top:0;background:var(--surface);text-align:left;font-weight:600;color:var(--ink-2);padding:7px 9px;border-bottom:1px solid var(--line);white-space:nowrap}
+.io-tb td{padding:6px 9px;border-bottom:1px solid var(--line);white-space:nowrap}
+.io-tb .n{text-align:right;font-family:var(--mono)}
+.io-tb tr.bad td{color:var(--ink-3)}
+.io-tb tr.best td{font-weight:700;background:var(--inset)}
+.io-tb tr.best td:first-child{box-shadow:inset 3px 0 var(--accent)}
+.io-tb .fm{display:inline-flex;align-items:center;gap:6px}
+.io-tb .fm svg{width:10px;height:10px;flex:none}

@@ -37,6 +37,7 @@ import * as i2c from '@lib/cards/arts/i2c';
 import * as icv from '@lib/cards/arts/icv';
 import * as iir from '@lib/cards/arts/iir';
 import * as imp from '@lib/cards/arts/imp';
+import * as io from '@lib/cards/arts/io';
 import * as ip from '@lib/cards/arts/ip';
 import * as jjy from '@lib/cards/arts/jjy';
 import * as jjyd from '@lib/cards/arts/jjyd';
@@ -138,6 +139,7 @@ const ARTS = {
   tp,
   pc,
   jp,
+  io,
   icv,
   dm,
   rz,

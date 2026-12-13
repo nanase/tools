@@ -341,7 +341,7 @@ const LIST = [
     t: 'SVG テーマ',
     d: 'SVG の見た目をライトとダークのテーマで比べます',
     ic: 'svg',
-    r: ['png', 'gif', 'jpeg', 'qr-code'],
+    r: ['png', 'jpeg', 'image-optimizer', 'qr-code'],
     k: 'dark light ダーク ライト テーマ ダークモード チェッカー checker スキーマ schema',
   },
   {
@@ -504,7 +504,7 @@ const LIST = [
     t: 'JPEG',
     d: 'JPEG に符号化する過程を順に解説して圧縮の結果と画質を比べます',
     ic: 'jp',
-    r: ['png', 'gif', 'image-corruption', 'wavelet-denoise'],
+    r: ['png', 'image-optimizer', 'image-corruption', 'wavelet-denoise'],
     k: 'jpeg jpg 画像 圧縮 image compression dct 離散コサイン変換 量子化 quantization ハフマン huffman ジグザグ zigzag ycbcr 色差 間引き chroma subsampling 4:2:0 ブロックノイズ psnr',
   },
   {
@@ -515,6 +515,15 @@ const LIST = [
     ic: 'crp',
     r: ['png', 'jpeg', 'gif', 'qr-code'],
     k: 'corruption corrupt glitch グリッチ 破損 壊す 壊れる ビット反転 bit flip 16進 png jpeg gif deflate フィルタ filter crc adler dc 差分 リスタート restart rst dri lzw 辞書 clear サブブロック 砂嵐 ヘッダ header ihdr sof dqt dht',
+  },
+  {
+    id: 'image-optimizer',
+    c: '画像形式',
+    t: '画像の最適化',
+    d: '画質の下限を守って最も小さい形式と設定を探します',
+    ic: 'io',
+    r: ['jpeg', 'png', 'image-resize', 'svg-theme-checker'],
+    k: 'image optimizer optimize optimization 最適化 軽量化 圧縮 compress compression 小さく ファイルサイズ 容量 削減 画質 psnr 下限 jpeg jpg png webp 形式 format 品質 quality 色差 間引き 4:2:0 4:4:4 フィルタ filter paeth deflate 圧縮レベル 減色 パレット palette quantize 可逆 lossless 非可逆 lossy 探索 search tinypng squoosh oxipng pngquant mozjpeg 保存 データ uri data uri base64 クリップボード clipboard 貼り付け paste コピー copy',
   },
   {
     id: 'organ',
