@@ -19,6 +19,11 @@
 .drv[hidden]{display:none}
 /* 燃料と燃費は、速度と走行距離の下にそろえる */
 .drv-fu{grid-column:3}.drv-fe{grid-column:4}
+/* 4 列は、枠の中身が 309px・枠が 329px 必要で、画面の幅 409px 未満では収まらない（320px・360px では文書が 369px へあふれ、375px・390px では枠の外へ出る）。表にある幅 420px 以下で 2 列に組み直す */
+@media (--max-420){
+  .drv{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px}
+  .drv-fu,.drv-fe{grid-column:auto}
+}
 /* スロットルのパッド: 押している間だけ、押した位置（右ほど大きく）まで開く。地と塗りは数値欄（.sc）と同じ。右に「固定」 */
 .thr-row{display:flex;align-items:stretch;gap:6px;margin:10px 8px 0}
 .thr-row .thr{flex:1;margin:0}
