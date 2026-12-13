@@ -1,6 +1,6 @@
 /** 現在地を調べている間に別の地点を選んだとき（lib/geo/site.ts の locateHere と claimSite） */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { decideSite, HERE_TEXT, locateHere, type Place } from '../../src/lib/geo/site';
+import { claimSite, decideSite, HERE_TEXT, locateHere, type Place } from '../../src/lib/geo/site';
 
 type Ok = (p: { coords: { latitude: number; longitude: number; altitude: number | null } }) => void;
 
@@ -88,5 +88,13 @@ describe('現在地を調べている間の選び直し', () => {
     calls[0].ok(found);
     await vi.waitFor(() => expect(set).toHaveBeenCalledTimes(1));
     expect(said).toEqual([HERE_TEXT.busy, HERE_TEXT.busy]);
+  });
+
+  it('失敗して終わった取得の登録は外れ、あとで選んでも呼ばれない', () => {
+    const lostCalls = vi.fn();
+    const claim = claimSite(lostCalls);
+    claim.release();
+    decideSite();
+    expect(lostCalls).not.toHaveBeenCalled();
   });
 });

@@ -1,25 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { askWorker, serveWorker } from '../../src/lib/ui/worker-ask';
-
-/** 読み直しの Worker の代わり。reply で返事、fail で Worker の読み込みの失敗を届ける */
-class FakeWorker {
-  onmessage: ((e: { data: unknown }) => void) | null = null;
-  onerror: ((e: { preventDefault: () => void }) => void) | null = null;
-  asked: unknown[] = [];
-  terminated = false;
-  postMessage(m: unknown): void {
-    this.asked.push(m);
-  }
-  terminate(): void {
-    this.terminated = true;
-  }
-  reply(data: unknown): void {
-    this.onmessage?.({ data });
-  }
-  fail(): void {
-    this.onerror?.({ preventDefault: () => {} });
-  }
-}
+import { FakeWorker, serveSelf } from '../helpers/fake-worker';
 
 describe('askWorker', () => {
   it('Worker に依頼を送り、返事を受けたら Worker を捨てる', async () => {
@@ -64,18 +45,9 @@ describe('serveWorker', () => {
   });
 
   const open = <I, O>(load: (m: I) => Promise<O>) => {
-    let done = (_: unknown) => {};
-    const self = {
-      onmessage: null as null | ((e: { data: I }) => void),
-      postMessage: (m: unknown) => done(structuredClone(m)),
-    };
-    vi.stubGlobal('self', self);
+    const ask = serveSelf<I>();
     serveWorker(load);
-    return (m: I) =>
-      new Promise((resolve) => {
-        done = resolve;
-        self.onmessage?.({ data: m });
-      });
+    return ask;
   };
 
   it('届いた依頼を処理して返す', async () => {

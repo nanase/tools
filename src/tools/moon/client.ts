@@ -212,7 +212,7 @@ const pz = new PanZoom(canvas, {
 type Feat = [string | null, string, number, number, number, string];
 let feats: Feat[] = [];
 /* import() に失敗したら Worker で読み直す（Safari は失敗した import() を覚えて取り直せない）。読めなければ地名は出さない */
-import('./features.json')
+void import('./features.json')
   .then((m) => m.default)
   .catch(() =>
     askWorker<null, Feat[]>(

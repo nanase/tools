@@ -3,20 +3,7 @@
  * import() が失敗したら Worker（lib/geo/places-worker.ts）に読ませる
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-
-class FakeWorker {
-  static all: FakeWorker[] = [];
-  onmessage: ((e: { data: unknown }) => void) | null = null;
-  onerror: ((e: { preventDefault: () => void }) => void) | null = null;
-  terminated = false;
-  constructor(readonly url: URL) {
-    FakeWorker.all.push(this);
-  }
-  postMessage(): void {}
-  terminate(): void {
-    this.terminated = true;
-  }
-}
+import { FakeWorker, serveSelf, stubFakeWorker } from '../helpers/fake-worker';
 
 const ROWS = [['東京', 'とうきょう', '', 35.6895, 139.6917, '']];
 const tick = () => new Promise((r) => setTimeout(r));
@@ -24,11 +11,10 @@ const tick = () => new Promise((r) => setTimeout(r));
 /** places.json の import() が失敗する状態で site.ts を読み込む */
 async function open() {
   vi.resetModules();
-  FakeWorker.all = [];
   vi.doMock('../../src/lib/geo/places.json', () => {
     throw new Error('Importing a module script failed.');
   });
-  vi.stubGlobal('Worker', FakeWorker);
+  stubFakeWorker();
   return import('../../src/lib/geo/site');
 }
 
@@ -44,8 +30,8 @@ describe('地名の一覧の読み直し', () => {
       p = site.loadPlaces();
     await tick();
     expect(FakeWorker.all).toHaveLength(1);
-    expect(FakeWorker.all[0].url.pathname).toMatch(/places-worker\.ts$/);
-    FakeWorker.all[0].onmessage?.({ data: { ok: true, data: ROWS } });
+    expect(FakeWorker.all[0].url?.pathname).toMatch(/places-worker\.ts$/);
+    FakeWorker.all[0].reply({ ok: true, data: ROWS });
     await expect(p).resolves.toBe(ROWS);
     expect(FakeWorker.all[0].terminated).toBe(true);
     await expect(site.loadPlaces()).resolves.toBe(ROWS);
@@ -58,7 +44,7 @@ describe('地名の一覧の読み直し', () => {
       b = site.loadPlaces();
     await tick();
     expect(FakeWorker.all).toHaveLength(1);
-    FakeWorker.all[0].onmessage?.({ data: { ok: true, data: ROWS } });
+    FakeWorker.all[0].reply({ ok: true, data: ROWS });
     await expect(Promise.all([a, b])).resolves.toEqual([ROWS, ROWS]);
   });
 
@@ -66,19 +52,18 @@ describe('地名の一覧の読み直し', () => {
     const site = await open(),
       a = site.loadPlaces();
     await tick();
-    FakeWorker.all[0].onerror?.({ preventDefault: () => {} });
+    FakeWorker.all[0].fail();
     await expect(a).rejects.toThrow();
     const b = site.loadPlaces();
     await tick();
     expect(FakeWorker.all).toHaveLength(2);
-    FakeWorker.all[1].onmessage?.({ data: { ok: true, data: ROWS } });
+    FakeWorker.all[1].reply({ ok: true, data: ROWS });
     await expect(b).resolves.toBe(ROWS);
   });
 
   it('読めたら Worker を作らない', async () => {
     vi.resetModules();
-    FakeWorker.all = [];
-    vi.stubGlobal('Worker', FakeWorker);
+    stubFakeWorker();
     const site = await import('../../src/lib/geo/site');
     expect((await site.loadPlaces()).length).toBeGreaterThan(100);
     expect(FakeWorker.all).toHaveLength(0);
@@ -88,17 +73,9 @@ describe('地名の一覧の読み直し', () => {
 describe('地名の一覧の Worker', () => {
   it('ページと同じ一覧を返す', async () => {
     vi.resetModules();
-    let done = (_: unknown) => {};
-    const self = {
-      onmessage: null as null | ((e: { data: null }) => void),
-      postMessage: (m: unknown) => done(structuredClone(m)),
-    };
-    vi.stubGlobal('self', self);
+    const ask = serveSelf<null>();
     await import('../../src/lib/geo/places-worker');
-    const reply = await new Promise((resolve) => {
-      done = resolve;
-      self.onmessage?.({ data: null });
-    });
+    const reply = await ask(null);
     expect(reply).toEqual({ ok: true, data: (await import('../../src/lib/geo/places.json')).default });
   });
 });

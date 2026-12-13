@@ -4,6 +4,7 @@
  * ページの入口（client.ts）をそのまま読み込み、画面の部品だけを偽物にする
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { FakeWorker, serveSelf, stubFakeWorker } from './helpers/fake-worker';
 
 const { page } = await vi.hoisted(async () => {
   const { fakeElement: fake } = await import('./helpers/fake-element');
@@ -68,19 +69,6 @@ vi.mock('../src/lib/planet/page/clock', () => ({
   },
 }));
 
-class FakeWorker {
-  static all: FakeWorker[] = [];
-  onmessage: ((e: { data: unknown }) => void) | null = null;
-  onerror: ((e: { preventDefault: () => void }) => void) | null = null;
-  terminated = false;
-  constructor(readonly url: URL) {
-    FakeWorker.all.push(this);
-  }
-  postMessage(): void {}
-  terminate(): void {
-    this.terminated = true;
-  }
-}
 const tick = () => new Promise((r) => setTimeout(r, 10));
 
 /** features.json の import() が失敗する状態で、月のページを開く。ページが clock.later() を呼んだ回数を返す関数を返す */
@@ -89,7 +77,7 @@ async function openPage() {
   page.rows = {};
   let laters = 0;
   page.later = () => laters++;
-  FakeWorker.all = [];
+  stubFakeWorker();
   vi.stubGlobal('location', { pathname: '/tools/moon/' });
   vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => undefined, removeItem: () => undefined });
   vi.stubGlobal('addEventListener', () => undefined);
@@ -103,7 +91,6 @@ async function openPage() {
   );
   vi.stubGlobal('requestAnimationFrame', () => 0);
   vi.stubGlobal('fetch', () => new Promise(() => undefined));
-  vi.stubGlobal('Worker', FakeWorker);
   vi.doMock('../src/tools/moon/features.json', () => {
     throw new Error('Importing a module script failed.');
   });
@@ -122,9 +109,9 @@ describe('月のページの地名の読み直し', () => {
   it('import() が失敗したら Worker に読ませ、読めたら描き直す', async () => {
     const laters = await openPage();
     expect(FakeWorker.all).toHaveLength(1);
-    expect(FakeWorker.all[0].url.pathname).toMatch(/features-worker\.ts$/);
+    expect(FakeWorker.all[0].url?.pathname).toMatch(/features-worker\.ts$/);
     const before = laters();
-    FakeWorker.all[0].onmessage?.({ data: { ok: true, data: [['Tycho', 'Tycho', -43.3, -11.2, 85, 'crater']] } });
+    FakeWorker.all[0].reply({ ok: true, data: [['Tycho', 'Tycho', -43.3, -11.2, 85, 'crater']] });
     await tick();
     expect(laters()).toBeGreaterThan(before);
     expect(FakeWorker.all[0].terminated).toBe(true);
@@ -133,7 +120,7 @@ describe('月のページの地名の読み直し', () => {
   it('Worker でも読めなければ、地名なしのまま描き直さない', async () => {
     const laters = await openPage(),
       before = laters();
-    FakeWorker.all[0].onerror?.({ preventDefault: () => {} });
+    FakeWorker.all[0].fail();
     await tick();
     expect(laters()).toBe(before);
   });
@@ -142,17 +129,9 @@ describe('月のページの地名の読み直し', () => {
 describe('月の地名の Worker', () => {
   it('ページと同じ地名を返す', async () => {
     vi.resetModules();
-    let done = (_: unknown) => {};
-    const self = {
-      onmessage: null as null | ((e: { data: null }) => void),
-      postMessage: (m: unknown) => done(structuredClone(m)),
-    };
-    vi.stubGlobal('self', self);
+    const ask = serveSelf<null>();
     await import('../src/tools/moon/features-worker');
-    const reply = await new Promise((resolve) => {
-      done = resolve;
-      self.onmessage?.({ data: null });
-    });
+    const reply = await ask(null);
     expect(reply).toEqual({ ok: true, data: (await import('../src/tools/moon/features.json')).default });
   });
 });

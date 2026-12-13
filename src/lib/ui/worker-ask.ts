@@ -3,7 +3,8 @@
  * Safari（WebKit）は失敗した import() をページごとに覚え、呼び直してもファイルを取りに行かない。
  * Worker は読み込みの記録をページと別に持つので、失敗したら Worker を作って読ませる。
  * Worker はビルドで依存を含む 1 ファイルになるので import() が残らず、取りに行くのは Worker のファイルだけになる。
- * 失敗したときだけ作り、使うたびに捨てる（曲のデータは lib/music/score-load.ts）
+ * 失敗したときだけ作り、使うたびに捨てる。返事は値が null でも読めたと分かる形にする
+ * （曲のデータは key で覚えて束ねる別の形で lib/music/score-load.ts、カードの図柄は絵を頼み続けるので scripts/card-motion.ts）
  */
 
 /** Worker の返事。読めなければ ok が偽 */

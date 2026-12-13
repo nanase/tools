@@ -136,11 +136,14 @@ const lost = new Map<number, () => void>();
  * 地名の一覧や位置を待つ操作の始まりに呼び、返る関数は観測地を決める直前に呼ぶ。後に始まった操作がもう観測地を
  * 決めていれば false で、結果を捨てる。失敗して何も決めなかった操作は、先に始まった操作を捨てさせない
  * @param onLost 待っている間に、後に始まった操作が観測地を決めたとき（待っている間の案内を消すのに使う）
+ * @returns 観測地を決める直前に呼ぶ関数。決めずに終わるときは release() で onLost の登録を外す
  */
-export function claimSite(onLost?: () => void): () => boolean {
+export function claimSite(onLost?: () => void): (() => boolean) & { release: () => void } {
   const n = ++begun;
   if (onLost) lost.set(n, onLost);
-  return () => {
+  /** 観測地を決めずに終わった操作が、知らせの登録を外す */
+  const release = () => void lost.delete(n);
+  const claim = () => {
     lost.delete(n);
     if (n < decided) return false;
     decided = n;
@@ -151,6 +154,7 @@ export function claimSite(onLost?: () => void): () => boolean {
       }
     return true;
   };
+  return Object.assign(claim, { release });
 }
 
 /** 待たずに観測地を決める操作（検索の候補・緯度の行など）で呼ぶ。待っている先の操作の結果を捨てさせる */
@@ -226,6 +230,7 @@ export function locateHere(say: (msg: string) => void, set: (p: Place) => void, 
     () => {
       if (!waiting) return;
       waiting = false;
+      claim.release();
       tell(text.denied);
     },
     { maximumAge: 600000, timeout: 15000 },
