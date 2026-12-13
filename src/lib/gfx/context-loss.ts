@@ -1,8 +1,11 @@
 /**
  * WebGL の文脈を失ったとき（GPU が止まった・取り上げられた）の扱い。
  * 失ったことを受ける listener と、映像の上へ出す知らせ（文言と、描いていないキャンバスを隠す決まり）をまとめる。
- * 描くのをやめる・戻ったときに作り直すかは、ページが決める。
- * 戻ったあとの作り直しをしないページは、watchGLLoss で、失ったことの受け止めと準備の失敗の知らせをまとめて持つ
+ * 使い分けは次のとおり。
+ * - 戻ったあとの作り直しをしないページは、watchGLLoss（知らせの出し先が別の場所なら watchGL）を使う。
+ *   失ったことの受け止め・描くのをやめる・知らせ・準備の失敗の文言の選び方をまとめて持つ
+ * - 戻ったら作り直すページ（mandelbrot）と、描画の部品が喪失の状態を持つページ（lens）は、
+ *   下の部品（onContextLoss・showGLLost・showGLNotice）を直に使い、描くのをやめる・作り直すかはページが決める
  */
 
 import { ContextLostError } from './gl-program';
@@ -58,23 +61,27 @@ export interface GLWatch {
   fail(e: unknown, text: string): void;
 }
 
+/** 知らせの出し先。映像の上の欄のほか、説明の行のような別の場所にも出せる */
+export interface GLSay {
+  /** 失った知らせを出す。kept は、止まった絵が画面に残っているか */
+  lost(kept: boolean): void;
+  /** 文脈の喪失ではない準備の失敗の知らせを出す */
+  text(text: string): void;
+}
+
 /**
  * 文脈を失ったら、描くのをやめて（stop）知らせを出す。戻ったあとの作り直しはしない（読み込み直しを頼む）。
  * kept は、止まった絵が画面に残っているか。stop より先に聞く。2D のキャンバスへ写した絵は、描いたあとなら残る。
  * 失うと空になる WebGL のキャンバスを直接見せるページは、いつも false にする（空のキャンバスが白く出て、知らせが読めない）
  */
-export function watchGLLoss(
-  canvas: HTMLCanvasElement,
-  els: GLNoticeEls,
-  on: { kept: () => boolean; stop: () => void },
-): GLWatch {
+export function watchGL(canvas: HTMLCanvasElement, say: GLSay, on: { kept: () => boolean; stop: () => void }): GLWatch {
   let lost = false;
   onContextLoss(canvas, {
     lost: () => {
       lost = true;
       const kept = on.kept();
       on.stop();
-      showGLLost(els, kept);
+      say.lost(kept);
     },
   });
   return {
@@ -86,8 +93,17 @@ export function watchGLLoss(
       if (e instanceof ContextLostError) {
         /* 失ったことを受ける前でも、失ったと分かった。あとから届く別の失敗で、知らせを書き換えない */
         lost = true;
-        showGLLost(els, on.kept());
-      } else showGLNotice(els, text);
+        say.lost(on.kept());
+      } else say.text(text);
     },
   };
+}
+
+/** watchGL の、映像の上の知らせの欄へ出す形（showGLLost・showGLNotice） */
+export function watchGLLoss(
+  canvas: HTMLCanvasElement,
+  els: GLNoticeEls,
+  on: { kept: () => boolean; stop: () => void },
+): GLWatch {
+  return watchGL(canvas, { lost: (kept) => showGLLost(els, kept), text: (text) => showGLNotice(els, text) }, on);
 }

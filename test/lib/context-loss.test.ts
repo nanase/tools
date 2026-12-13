@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { GL_LOST, onContextLoss, showGLLost, showGLNotice, watchGLLoss } from '../../src/lib/gfx/context-loss';
+import { GL_LOST, onContextLoss, showGLLost, showGLNotice, watchGL, watchGLLoss } from '../../src/lib/gfx/context-loss';
 import { ContextLostError } from '../../src/lib/gfx/gl-program';
 
 /** addEventListener で登録した処理を fire で呼ぶ偽のキャンバス */
@@ -153,5 +153,37 @@ describe('watchGLLoss', () => {
     w.fail(new Error('link log'), 'WebGL2 が使えません');
     w.fail(new ContextLostError(), 'WebGL2 が使えません');
     expect(e.msg.textContent).toBe(GL_LOST);
+  });
+});
+
+describe('watchGL', () => {
+  /** 知らせを、出した順に控える出し先 */
+  function say() {
+    const out: string[] = [];
+    return {
+      out,
+      say: { lost: (kept: boolean) => out.push(`lost:${kept}`), text: (t: string) => out.push(`text:${t}`) },
+    };
+  }
+
+  it('失ったら、描くのをやめて、失った知らせを出し先へ出す（映像の上の欄に限らない）', () => {
+    const c = lossCanvas();
+    const s = say();
+    const stops: string[] = [];
+    const w = watchGL(c.canvas, s.say, { kept: () => true, stop: () => stops.push('stop') });
+    expect(c.fire('webglcontextlost')).toBe(true);
+    expect(w.lost).toBe(true);
+    expect(stops).toEqual(['stop']);
+    expect(s.out).toEqual(['lost:true']);
+  });
+
+  it('準備の失敗は、渡した文言を出し先へ出す。文脈の喪失は失った知らせにし、そのあとの別の失敗は出さない', () => {
+    const c = lossCanvas();
+    const s = say();
+    const w = watchGL(c.canvas, s.say, { kept: () => false, stop: () => {} });
+    w.fail(new Error('webgl2'), '使えません');
+    w.fail(new ContextLostError(), '使えません');
+    w.fail(new Error('link'), '使えません');
+    expect(s.out).toEqual(['text:使えません', 'lost:false']);
   });
 });
