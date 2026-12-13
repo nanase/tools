@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { programReady, startProgram } from '../../src/lib/gfx/gl-program';
+import { ContextLostError, programReady, startProgram } from '../../src/lib/gfx/gl-program';
 import { fakeShaderGL } from '../helpers/fake-gl';
 
 const COMPLETION = 0x91b1;
@@ -7,14 +7,21 @@ const LINK = 0x8b82;
 const P = {} as WebGLProgram;
 
 /** getProgramParameter に聞かれた順と、リンクの結果を持つ偽物 */
-function fake(opts: { parallel: boolean; polls?: number; linked?: boolean; log?: string; shaderLog?: string }) {
+function fake(opts: {
+  parallel: boolean;
+  polls?: number;
+  linked?: boolean;
+  log?: string;
+  shaderLog?: string;
+  lost?: boolean;
+}) {
   const asked: number[] = [];
   let left = opts.polls ?? 0;
   const gl = {
     LINK_STATUS: LINK,
     getExtension: (n: string) =>
       opts.parallel && n === 'KHR_parallel_shader_compile' ? { COMPLETION_STATUS_KHR: COMPLETION } : null,
-    isContextLost: () => false,
+    isContextLost: () => opts.lost ?? false,
     getProgramParameter: (_p: WebGLProgram, k: number) => {
       asked.push(k);
       if (k === COMPLETION) return left-- <= 0;
@@ -102,6 +109,32 @@ describe('待つ間に文脈を失う', () => {
         P,
       ),
     ).rejects.toThrow('link');
+  });
+
+  it('文脈を失ったことは、リンクの失敗と見分けられる', async () => {
+    const err = await programReady(
+      lost(() => null),
+      P,
+    ).catch((e) => e);
+    expect(err).toBeInstanceOf(ContextLostError);
+    /* 見分けない呼び出し側の知らせ（Error: link）は今までと同じ */
+    expect(String(err)).toBe('Error: link');
+  });
+
+  it('拡張がなく、待ったあとに失っていても見分けられる', async () => {
+    const { gl } = fake({ parallel: false, linked: false, lost: true });
+    await expect(programReady(gl, P)).rejects.toBeInstanceOf(ContextLostError);
+  });
+
+  it('記録が読めたなら、文脈を失った直後でも本物の失敗として記録を添える', async () => {
+    const { gl } = fake({ parallel: true, linked: false, log: 'real log', lost: true });
+    await expect(programReady(gl, P)).rejects.toThrow('real log');
+  });
+
+  it('リンクに失敗しただけなら、文脈の喪失とは言わない', async () => {
+    const { gl } = fake({ parallel: true, linked: false, log: 'link log' });
+    const err = await programReady(gl, P).catch((e) => e);
+    expect(err).not.toBeInstanceOf(ContextLostError);
   });
 });
 

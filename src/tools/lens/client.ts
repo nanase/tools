@@ -16,6 +16,7 @@ import { store } from '@lib/ui/store';
 import { storedNumbers } from '@lib/ui/stored';
 import { distortion, dof, halfAngle, illum, type PupilTable, pupilTable, spot } from './analysis';
 import { LENSES, type LensId, lensOf, type Rx } from './lenses';
+import { videoNotice } from './notice';
 import {
   aimChief,
   build,
@@ -123,10 +124,7 @@ const canvas = $<HTMLCanvasElement>('#lvc'),
 function noGl(e: unknown): void {
   busy.hidden = true;
   msg.hidden = false;
-  msg.textContent =
-    String(e).includes('float') || String(e).includes('webgl2')
-      ? 'このブラウザでは WebGL2（浮動小数点の描画）が使えないため、映像を表示できません。図と計算結果は使えます'
-      : `映像を描く準備ができませんでした（${String(e).slice(0, 120)}）`;
+  msg.textContent = videoNotice(e);
   lv.classList.add('nogl');
 }
 let R: Renderer | null = null;

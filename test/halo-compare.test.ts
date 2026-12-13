@@ -3,6 +3,7 @@
  * 画面の部品は lib/ui/dom の偽物で置く
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { GL_LOST } from '../src/tools/halo/notice';
 import { PHOTOS } from '../src/tools/halo/photos';
 import type { Fake } from './helpers/fake-element';
 import type { fakeDom } from './helpers/fake-page';
@@ -58,6 +59,12 @@ async function setup() {
   initCompare();
   return {
     scap: () => String(dom.$('#ph-scap').textContent),
+    /** キャンバスが文脈を失ったことを知らせ、既定の動作を止めたかを返す */
+    lose: () => {
+      let prevented = false;
+      dom.$('#ph-sim').fire('webglcontextlost', { preventDefault: () => (prevented = true) });
+      return prevented;
+    },
     open: () => {
       det.open = true;
       det.fire('toggle');
@@ -72,6 +79,7 @@ beforeEach(() => {
   h.calls.length = 0;
   h.throwOnNew = null;
   vi.stubGlobal('requestAnimationFrame', () => 1);
+  vi.stubGlobal('cancelAnimationFrame', () => undefined);
   vi.stubGlobal(
     'ResizeObserver',
     class {
@@ -130,5 +138,49 @@ describe('計算した空の準備', () => {
     expect(p.scap()).toContain('WebGL2');
     p.pick(1);
     expect(p.scap()).toContain('WebGL2');
+  });
+
+  it('準備の途中に文脈を失ったら、失ったと分かる知らせを出す', async () => {
+    const p = await setup();
+    /* setup が読み込み直すので、見分けに使うクラスも読み込み後のものを使う */
+    const { ContextLostError } = await import('../src/lib/gfx/gl-program');
+    p.open();
+    h.made[0].settle.ng(new ContextLostError());
+    await flush();
+    expect(p.scap()).toBe(GL_LOST);
+  });
+});
+
+describe('準備の後の文脈の喪失', () => {
+  it('失ったら理由を出して描くのをやめ、写真を替えても消さない', async () => {
+    const p = await setup();
+    p.open();
+    h.made[0].settle.ok();
+    await flush();
+    h.calls.length = 0;
+    expect(p.lose()).toBe(true);
+    expect(p.scap()).toBe(GL_LOST);
+    p.pick(1);
+    expect(p.scap()).toBe(GL_LOST);
+    expect(h.calls).toEqual([]);
+  });
+
+  it('準備が終わる前に失っていたら、終わっても描き始めない', async () => {
+    const p = await setup();
+    p.open();
+    p.lose();
+    h.made[0].settle.ok();
+    await flush();
+    expect(p.scap()).toBe(GL_LOST);
+    expect(h.calls).toEqual([]);
+  });
+
+  it('失ったあとに別の失敗が届いても、読み込み直しの頼みを消さない', async () => {
+    const p = await setup();
+    p.open();
+    p.lose();
+    h.made[0].settle.ng(new Error('link log'));
+    await flush();
+    expect(p.scap()).toBe(GL_LOST);
   });
 });

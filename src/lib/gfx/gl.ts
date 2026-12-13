@@ -30,6 +30,11 @@ export function getGL2(
   return gl;
 }
 
+/** getGL2 が WebGL2 や浮動小数点の描画を断ったときの例外か。シェーダの記録にも float の語が入るので、message が一致するときだけ真にする */
+export function isUnsupportedGL(e: unknown): boolean {
+  return e instanceof Error && (e.message === 'webgl2' || e.message === 'float');
+}
+
 /** 全画面の三角形（頂点は属性 0 の 2 次元）を、いま結んでいる頂点配列へ作る */
 export function bindFullscreenTriangle(gl: WebGL2RenderingContext): void {
   const buf = gl.createBuffer();
