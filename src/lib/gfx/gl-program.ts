@@ -11,6 +11,16 @@ const PAINT_MS = 150;
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+/**
+ * リンクの結果を聞く前に、文脈を失っていたとき。メッセージは今までのリンクの失敗（link）のままにして、
+ * 見分けない呼び出し側の知らせを変えない。見分けたい側は instanceof で確かめる
+ */
+export class ContextLostError extends Error {
+  constructor() {
+    super('link');
+  }
+}
+
 /** 使わないプログラムを、付けたシェーダごと消す。記録を読むなら先に読む */
 export function discardProgram(gl: WebGL2RenderingContext, p: WebGLProgram | null): void {
   /* 文脈を失うと null を返すブラウザがあっても、後始末で別の例外を出さない */
@@ -42,7 +52,7 @@ export function startProgram(gl: WebGL2RenderingContext, vert: string, frag: str
 
 /**
  * リンクの終わりを待つ。失敗したらプログラムを消し、記録を添えて断る。これが終わるまで uniform の場所なども聞かない。
- * 待つ間に文脈を失ったら、ブラウザによっては終わりを聞いても null か false が返り続けるので、待たずにリンクの失敗として断る
+ * 待つ間に文脈を失ったら、ブラウザによっては終わりを聞いても null か false が返り続けるので、待たずに断る（ContextLostError）
  */
 export async function programReady(gl: WebGL2RenderingContext, p: WebGLProgram): Promise<void> {
   const ext = gl.getExtension('KHR_parallel_shader_compile');
@@ -50,6 +60,9 @@ export async function programReady(gl: WebGL2RenderingContext, p: WebGLProgram):
   else await wait(PAINT_MS);
   if (gl.getProgramParameter(p, gl.LINK_STATUS)) return;
   const logs = [gl.getProgramInfoLog(p), ...(gl.getAttachedShaders(p) ?? []).map((s) => gl.getShaderInfoLog(s))];
+  const log = logs.find(Boolean);
   discardProgram(gl, p);
-  throw new Error(logs.find(Boolean) ?? 'link');
+  /* 失った文脈は、リンクの結果にも記録にも null を返す。記録が読めたなら本物の失敗なので、そちらを先にする */
+  if (!log && gl.isContextLost()) throw new ContextLostError();
+  throw new Error(log ?? 'link');
 }

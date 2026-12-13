@@ -1,4 +1,5 @@
 /** スペクトログラムの色表: 強度の弱い順に並べた 6 色（CSS の --sg0〜--sg5）をつないだ 256 段 */
+import { parseRgb } from '../gfx/color';
 import { $ } from '../ui/dom';
 import { cssVars } from '../ui/theme';
 
@@ -18,13 +19,8 @@ export function lutOfStops(stops: readonly (readonly number[])[]): Uint8Array {
   return lut;
 }
 
-/** root（要素かセレクタ）の CSS 変数 --sg0〜--sg5（#rrggbb）から色表を作る */
+/** root（要素かセレクタ）の CSS 変数 --sg0〜--sg5（#rrggbb・#rgb）から色表を作る */
 export function sgLut(root: Element | string): Uint8Array {
   const v = cssVars(typeof root === 'string' ? $(root) : root);
-  return lutOfStops(
-    [0, 1, 2, 3, 4, 5].map((i) => {
-      const h = v(`--sg${i}`).replace('#', '');
-      return [0, 2, 4].map((o) => Number.parseInt(h.slice(o, o + 2), 16));
-    }),
-  );
+  return lutOfStops([0, 1, 2, 3, 4, 5].map((i) => parseRgb(v(`--sg${i}`))));
 }

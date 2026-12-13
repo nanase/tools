@@ -6,6 +6,7 @@
 import { $, esc } from '@lib/ui/dom';
 import { reserveHeight } from '@lib/ui/keep-height';
 import { store, stored } from '@lib/ui/store';
+import { GL_LOST, skyNotice } from './notice';
 import { PHOTOS, type Photo } from './photos';
 import { HaloRenderer } from './render';
 
@@ -94,14 +95,25 @@ export function initCompare(): void {
     if (p) show(p);
   });
   /** 計算した空を出せないとき、説明の行へ理由を出す（文言は本体の空の映像の知らせに合わせる） */
-  const noGl = (e: unknown) => {
-    /* コンパイルの記録に float の語が入ることがあるので、getGL2 が投げる message と一致するときだけ未対応とする */
-    note =
-      e instanceof Error && (e.message === 'webgl2' || e.message === 'float')
-        ? 'このブラウザでは WebGL2（浮動小数点の描画）が使えないため、計算した空を表示できません'
-        : `計算した空を描く準備ができませんでした（${String(e).trim().slice(0, 120)}）`;
+  let lost = false;
+  const say = (text: string) => {
+    note = text;
     $('#ph-scap').textContent = note;
   };
+  /* 失ったあとに届いた別の失敗で、読み込み直しの頼みを書き換えない */
+  const noGl = (e: unknown) => {
+    if (!lost) say(skyNotice(e, 'compare'));
+  };
+  /* 文脈を失ったら、描くのをやめて理由を出す。本体の映像と同じく、戻ったあとの作り直しはせず読み込み直しを頼む。
+     準備の途中に失ったときは、準備の失敗としても届く（同じ文言） */
+  cv.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault();
+    lost = true;
+    R = null;
+    cancelAnimationFrame(raf);
+    raf = 0;
+    say(GL_LOST);
+  });
   /** 初めて開いたときに 1 度だけ、描画を作ってシェーダの準備を始める。終わったら今の写真で描き始める */
   const start = () => {
     if (started) return;
@@ -109,6 +121,7 @@ export function initCompare(): void {
     try {
       const r = new HaloRenderer(cv, 512);
       r.ready.then(() => {
+        if (lost) return;
         R = r;
         feed();
       }, noGl);

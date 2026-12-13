@@ -32,6 +32,7 @@ import {
   toApparent,
   type V3,
 } from './labels';
+import { GL_LOST, skyNotice } from './notice';
 import { fix, type Key, PARAMS, POP_PARAMS, type PopKey, sig } from './params';
 import { HaloRenderer } from './render';
 import { apparent, groundT, MAX_POP, presetOf } from './scene';
@@ -227,10 +228,7 @@ let R: HaloRenderer | null = null;
 function noGl(e: unknown): void {
   busy.hidden = true;
   msg.hidden = false;
-  msg.textContent =
-    String(e).includes('float') || String(e).includes('webgl2')
-      ? 'このブラウザでは WebGL2（浮動小数点の描画）が使えないため、空を表示できません。光路の図と計算結果は使えます'
-      : `空を描く準備ができませんでした（${String(e).slice(0, 120)}）`;
+  msg.textContent = skyNotice(e, 'main');
   hv.classList.add('nogl');
 }
 try {
@@ -245,7 +243,7 @@ try {
 canvas.addEventListener('webglcontextlost', (e) => {
   e.preventDefault();
   msg.hidden = false;
-  msg.textContent = 'GPU の描画が止まりました。ページを読み込み直してください';
+  msg.textContent = GL_LOST;
 });
 
 /** 視線のずらし（ドラッグ）[°] */
