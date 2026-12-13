@@ -36,6 +36,8 @@
 @media (--max-640){.ss-v2{font-size:12px}}
 .ss-cap{margin:6px 0 0;font-size:12.5px;color:var(--ink-3);text-align:center}
 .ss-view{position:relative}
+/* 文脈を失った知らせ。止まった絵の上端に、絵を暗くして重ねる */
+.ss-msg{position:absolute;inset:0 0 auto;margin:0;padding:8px 12px;background:var(--vf-veil-2);color:var(--vf-msg-ink);font-size:13.5px;text-align:center;pointer-events:none}
 
 /* 年表と上から見た図 */
 .ss-cv{display:block;width:100%;touch-action:pan-y;user-select:none;-webkit-user-select:none}

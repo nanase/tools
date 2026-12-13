@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { GL_LOST, onContextLoss, showGLLost, showGLNotice } from '../../src/lib/gfx/context-loss';
+import { GL_LOST, onContextLoss, showGLLost, showGLNotice, watchGL, watchGLLoss } from '../../src/lib/gfx/context-loss';
+import { ContextLostError } from '../../src/lib/gfx/gl-program';
 
 /** addEventListener で登録した処理を fire で呼ぶ偽のキャンバス */
 function lossCanvas() {
@@ -84,5 +85,113 @@ describe('showGLLost', () => {
     showGLLost(e, false);
     expect(e.msg.textContent).toBe(GL_LOST);
     expect(e.nogl()).toBe(true);
+  });
+});
+
+describe('watchGLLoss', () => {
+  /** 失う前に聞かれる kept と、止める stop の呼ばれた順を控える */
+  function watch(kept: boolean) {
+    const c = lossCanvas();
+    const e = els();
+    const order: string[] = [];
+    const w = watchGLLoss(c.canvas, e, {
+      kept: () => {
+        order.push('kept');
+        return kept;
+      },
+      stop: () => order.push('stop'),
+    });
+    return { c, e, w, order };
+  }
+
+  it('失ったら、preventDefault して、描くのをやめて、知らせを出す。kept は stop より先に聞く', () => {
+    const { c, e, w, order } = watch(true);
+    expect(w.lost).toBe(false);
+    expect(c.fire('webglcontextlost')).toBe(true);
+    expect(w.lost).toBe(true);
+    expect(order).toEqual(['kept', 'stop']);
+    expect(e.msg.hidden).toBe(false);
+    expect(e.msg.textContent).toBe(GL_LOST);
+    expect(e.busy.hidden).toBe(true);
+    expect(e.nogl()).toBe(false);
+  });
+
+  it('止まった絵が残らなければ、キャンバスを隠す', () => {
+    const { c, e } = watch(false);
+    c.fire('webglcontextlost');
+    expect(e.nogl()).toBe(true);
+  });
+
+  it('戻ったときの作り直しはしない（戻ったことを受けない）', () => {
+    const { c } = watch(true);
+    expect(c.types()).toEqual(['webglcontextlost']);
+  });
+
+  it('準備の失敗は、渡した文言で知らせる', () => {
+    const { e, w } = watch(true);
+    w.fail(new Error('webgl2'), 'WebGL2 が使えません');
+    expect(e.msg.textContent).toBe('WebGL2 が使えません');
+    expect(e.busy.hidden).toBe(true);
+    expect(e.nogl()).toBe(true);
+    expect(w.lost).toBe(false);
+  });
+
+  it('準備の失敗として文脈の喪失が届いたら、失ったことを受けたときと同じく止めて、失った知らせにする', () => {
+    const { e, w, order } = watch(false);
+    w.fail(new ContextLostError(), 'WebGL2 が使えません');
+    expect(order).toEqual(['kept', 'stop']);
+    expect(e.msg.textContent).toBe(GL_LOST);
+    expect(e.nogl()).toBe(true);
+    expect(w.lost).toBe(true);
+    /* 続けて届く別の失敗で、知らせを書き換えない */
+    w.fail(new Error('link log'), 'WebGL2 が使えません');
+    expect(e.msg.textContent).toBe(GL_LOST);
+  });
+
+  it('準備の失敗として文脈の喪失が届いたあとに、失ったことを受けても、止めて知らせるのは 1 回だけ', () => {
+    const { c, w, order } = watch(true);
+    w.fail(new ContextLostError(), 'WebGL2 が使えません');
+    expect(c.fire('webglcontextlost')).toBe(true);
+    expect(order).toEqual(['kept', 'stop']);
+  });
+
+  it('失ったあとに届いた別の失敗で、読み込み直しの頼みを書き換えない', () => {
+    const { c, e, w } = watch(true);
+    c.fire('webglcontextlost');
+    w.fail(new Error('link log'), 'WebGL2 が使えません');
+    w.fail(new ContextLostError(), 'WebGL2 が使えません');
+    expect(e.msg.textContent).toBe(GL_LOST);
+  });
+});
+
+describe('watchGL', () => {
+  /** 知らせを、出した順に控える出し先 */
+  function say() {
+    const out: string[] = [];
+    return {
+      out,
+      say: { lost: (kept: boolean) => out.push(`lost:${kept}`), text: (t: string) => out.push(`text:${t}`) },
+    };
+  }
+
+  it('失ったら、描くのをやめて、失った知らせを出し先へ出す（映像の上の欄に限らない）', () => {
+    const c = lossCanvas();
+    const s = say();
+    const stops: string[] = [];
+    const w = watchGL(c.canvas, s.say, { kept: () => true, stop: () => stops.push('stop') });
+    expect(c.fire('webglcontextlost')).toBe(true);
+    expect(w.lost).toBe(true);
+    expect(stops).toEqual(['stop']);
+    expect(s.out).toEqual(['lost:true']);
+  });
+
+  it('準備の失敗は、渡した文言を出し先へ出す。文脈の喪失は失った知らせにし、そのあとの別の失敗は出さない', () => {
+    const c = lossCanvas();
+    const s = say();
+    const w = watchGL(c.canvas, s.say, { kept: () => false, stop: () => {} });
+    w.fail(new Error('webgl2'), '使えません');
+    w.fail(new ContextLostError(), '使えません');
+    w.fail(new Error('link'), '使えません');
+    expect(s.out).toEqual(['text:使えません', 'lost:false']);
   });
 });

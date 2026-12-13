@@ -3,7 +3,7 @@
  * 空を計算し、写真の隣に並べる。描画は本体とは別の WebGL2 の画面で、枠を開いている間だけ動かす
  */
 
-import { GL_LOST, onContextLoss } from '@lib/gfx/context-loss';
+import { GL_LOST, watchGL } from '@lib/gfx/context-loss';
 import { $, esc } from '@lib/ui/dom';
 import { reserveHeight } from '@lib/ui/keep-height';
 import { store, stored } from '@lib/ui/store';
@@ -96,26 +96,26 @@ export function initCompare(): void {
     if (p) show(p);
   });
   /** 計算した空を出せないとき、説明の行へ理由を出す（文言は本体の空の映像の知らせに合わせる） */
-  let lost = false;
   const say = (text: string) => {
     note = text;
     $('#ph-scap').textContent = note;
   };
-  /* 失ったあとに届いた別の失敗で、読み込み直しの頼みを書き換えない */
-  const noGl = (e: unknown) => {
-    if (!lost) say(skyNotice(e, 'compare'));
-  };
   /* 文脈を失ったら、描くのをやめて理由を出す。本体の映像と同じく、戻ったあとの作り直しはせず読み込み直しを頼む。
-     準備の途中に失ったときは、準備の失敗としても届く（同じ文言） */
-  onContextLoss(cv, {
-    lost: () => {
-      lost = true;
-      R = null;
-      cancelAnimationFrame(raf);
-      raf = 0;
-      say(GL_LOST);
+     準備の途中に失ったときは、準備の失敗としても届く（同じ文言）。失ったあとに届いた別の失敗で、読み込み直しの頼みを書き換えない */
+  const glLoss = watchGL(
+    cv,
+    { lost: () => say(GL_LOST), text: say },
+    {
+      /* 説明の行へ出すだけで、隠すキャンバスも残す絵もない */
+      kept: () => false,
+      stop: () => {
+        R = null;
+        cancelAnimationFrame(raf);
+        raf = 0;
+      },
     },
-  });
+  );
+  const noGl = (e: unknown) => glLoss.fail(e, skyNotice(e, 'compare'));
   /** 初めて開いたときに 1 度だけ、描画を作ってシェーダの準備を始める。終わったら今の写真で描き始める */
   const start = () => {
     if (started) return;
@@ -123,7 +123,7 @@ export function initCompare(): void {
     try {
       const r = new HaloRenderer(cv, 512);
       r.ready.then(() => {
-        if (lost) return;
+        if (glLoss.lost) return;
         R = r;
         feed();
       }, noGl);

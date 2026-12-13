@@ -4,6 +4,7 @@
  */
 
 import { pixelRatio } from '@lib/gfx/canvas';
+import { watchGLLoss } from '@lib/gfx/context-loss';
 import { perfNow } from '@lib/num/clock';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
@@ -42,20 +43,41 @@ const wait = $('#st-busy');
 let R: PathRenderer | null = null;
 /** 描けないことの案内を、ほかの案内で消さない */
 let noWebGl = false;
-function noGl(): void {
+/** 画像を 1 度でも出したか */
+let drawn = false;
+/** 次の更新（tick）を頼んだ番号。0 なら頼んでいない */
+let raf = 0;
+/** 止まった絵が残るので、知らせが読めるよう暗くする（style.css） */
+const dim = (): void => stage.classList.add('gllost');
+/** 文脈を失ったら、描くのをやめて読み込み直しを頼む（戻ったあとの作り直しはしない）。大きな画像と小さな画像は止まった絵が残る */
+const glLoss = watchGLLoss(
+  glCanvas,
+  { msg, view: stage, busy: wait },
+  {
+    kept: () => drawn,
+    stop: () => {
+      noWebGl = true;
+      dim();
+      R = null;
+      cancelAnimationFrame(raf);
+      raf = 0;
+    },
+  },
+);
+function noGl(e: unknown): void {
   noWebGl = true;
-  wait.hidden = true;
-  msg.textContent = 'このブラウザでは WebGL2 の浮動小数点テクスチャが使えないため表示できません';
-  msg.hidden = false;
+  glLoss.fail(e, 'このブラウザでは WebGL2 の浮動小数点テクスチャが使えないため表示できません');
 }
 try {
   const r = new PathRenderer(glCanvas);
   r.ready.then(() => {
+    /* 準備の途中に失っていたら、描かない */
+    if (glLoss.lost) return;
     R = r;
     begin();
   }, noGl);
-} catch {
-  noGl();
+} catch (e) {
+  noGl(e);
 }
 
 /* ---------- 状態 ---------- */
@@ -66,7 +88,6 @@ let mq = 1;
 let goal = 4096;
 let pick = -1;
 let playing = true;
-let raf = 0;
 let visible = true;
 let lastT = 0;
 let n = 1;
@@ -285,6 +306,7 @@ function blit(c: CanvasRenderingContext2D | null, t: Tile, W: number): void {
   c.drawImage(glCanvas, t.x, glCanvas.height - t.y - t.h, t.w, t.h, 0, 0, W, W);
 }
 function blitMain(): void {
+  drawn = true;
   blit(ctx, main, M);
 }
 function blitAll(): void {

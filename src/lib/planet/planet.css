@@ -27,6 +27,8 @@
 /* 望遠の窓: 光の量そのものを描くので、テーマに依らず黒い地 */
 .pn-view{position:relative;aspect-ratio:2.2/1;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--vf-black);touch-action:manipulation}
 .pn-view canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* 映像を 1 度も出さずに文脈を失ったとき、描いていないキャンバスが白く出て知らせが読めないので隠す */
+.pn-view.nogl canvas{visibility:hidden}
 #pc,#ac{cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 #pc.drag,#ac.drag{cursor:grabbing}
 .pn-strip{aspect-ratio:8/1;margin-top:10px}

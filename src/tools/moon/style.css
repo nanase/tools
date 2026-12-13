@@ -27,6 +27,7 @@
 .fs-pop .bigclock{gap:6px 16px;margin:0}
 .fs-pop .month{margin-top:0}
 .vmsg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;color:var(--vf-ink-2);font:500 13px var(--sans)}
+.vw.nogl #mc{visibility:hidden}
 .mlabs{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .mlab{position:absolute;transform:translate(7px,-50%);font:500 11px/1.2 var(--sans);color:var(--vf-ink);text-shadow:0 0 3px #000,0 0 6px #000,0 0 9px #000;white-space:nowrap}
 .mlab::before{content:"";position:absolute;left:-7px;top:50%;width:5px;height:5px;margin-top:-2.5px;border-radius:50%;border:1px solid var(--vf-ch1);box-sizing:border-box}

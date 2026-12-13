@@ -5,6 +5,7 @@
 import { J2000, jdOfDate, jdToCal } from '@lib/astro/time';
 import type { Vec3 } from '@lib/astro/vec';
 import { pixelRatio } from '@lib/gfx/canvas';
+import { watchGLLoss } from '@lib/gfx/context-loss';
 import { nowDate } from '@lib/num/clock';
 import { initToolPage } from '@lib/page/tool-page';
 import { grsL2, MAPS } from '@lib/planet/bodies/jupiter/grs';
@@ -93,8 +94,25 @@ const FM = (w: number, px: number) => `${w} ${px}px ${C.mono}`;
 /* ---------- 惑星の姿（WebGL2。使えないときは 2D で円盤と欠けだけ） ---------- */
 let gl: PlanetRenderer | null = null;
 const tex: Partial<Record<Id, WebGLTexture>> = {};
+const glCanvas = document.createElement('canvas');
+/** 惑星の姿を 1 度でも出したか */
+let drawn = false;
+/**
+ * 文脈を失ったら、描くのをやめて読み込み直しを頼む（戻ったあとの作り直しはしない）。
+ * 7 惑星の絵は止まった最後の絵が残り、数値と図は動く（WebGL2 がないときの 2D の円盤には切り替えない）
+ */
+const glLoss = watchGLLoss(
+  glCanvas,
+  { msg: $('#ss-msg'), view: $('.ss-view'), busy },
+  {
+    kept: () => drawn,
+    stop: () => {
+      gl = null;
+    },
+  },
+);
 try {
-  gl = new PlanetRenderer(document.createElement('canvas'), { rings: true });
+  gl = new PlanetRenderer(glCanvas, { rings: true });
   for (const id of IDS) tex[id] = gl.solid(LOOKS[id].rgb);
 } catch {
   gl = null;
@@ -180,16 +198,21 @@ function drawCells(): void {
   const sc = (cw * 0.94) / MAX_WIDTH;
   looks.forEach((L, i) => {
     const b = cells[i];
-    const cv = $<HTMLCanvasElement>('canvas', b);
-    if (cv.width !== px) {
-      cv.width = px;
-      cv.height = px;
+    /* 文脈を失ったら、止まった最後の絵を残す（描き直すと空の絵になり、大きさを変えると絵が消える）。数値だけ更新する。
+       失ったことを受ける前の描き直しも、空の絵にしない */
+    if (!glLoss.lost && !gl?.gl.isContextLost()) {
+      const cv = $<HTMLCanvasElement>('canvas', b);
+      if (cv.width !== px) {
+        cv.width = px;
+        cv.height = px;
+      }
+      const rad = ((L.diam * sc) / 2) * d;
+      if (gl) {
+        gl.useMap(tex[L.id] ?? null);
+        gl.icon(uniforms(L, rad), cv, Math.max(0.6, rad));
+        drawn = true;
+      } else disk2d(cv, L, rad);
     }
-    const rad = ((L.diam * sc) / 2) * d;
-    if (gl) {
-      gl.useMap(tex[L.id] ?? null);
-      gl.icon(uniforms(L, rad), cv, Math.max(0.6, rad));
-    } else disk2d(cv, L, rad);
     $('.ss-v1', b).textContent = `${L.diam.toFixed(1)}″`;
     $('.ss-v2', b).textContent = oku(L.delta);
     const s = $('.ss-sky', b);

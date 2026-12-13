@@ -6,6 +6,7 @@ import { calToJd } from '@lib/astro/time';
 import { dot, mul, unit, type Vec3 } from '@lib/astro/vec';
 import { SitePicker } from '@lib/geo/site';
 import { pixelRatio, resizeCanvas } from '@lib/gfx/canvas';
+import { watchGLLoss } from '@lib/gfx/context-loss';
 import { perfNow } from '@lib/num/clock';
 import { initToolPage } from '@lib/page/tool-page';
 import { GM_SAT, INNER, innerPos, SATURN_MODEL as M, MOONS, RE, RP, ringTilt } from '@lib/planet/bodies/saturn/model';
@@ -804,12 +805,28 @@ let loading = 2;
 const loaded = () => {
   busy.hidden = --loading === 0;
 };
+/** 文脈を失ったら、描くのをやめて読み込み直しを頼む（戻ったあとの作り直しはしない）。惑星の絵を使う帯も止まり、数値と図は動く */
+const glLoss = watchGLLoss(
+  main.canvas,
+  { msg: $('#v-msg'), view: main.view, busy },
+  {
+    /* 失うと空になる WebGL のキャンバスを直接見せるので、止まった絵は残らない */
+    kept: () => false,
+    stop: () => {
+      renderer = null;
+      /* 名前と影の札は映像の上に重ねているので、映像がないなら消す */
+      $('#labs').replaceChildren();
+    },
+  },
+);
 try {
   renderer = new PlanetRenderer(main.canvas, { rings: true });
   const r = renderer;
   r.load(`${BASE}saturn/s2025a.webp`)
     .then(() => clock.later(true))
     .catch(() => {
+      /* 失ったあとに届いた別の失敗で、読み込み直しの頼みを書き換えない */
+      if (glLoss.lost) return;
       const v = $('#v-msg');
       v.hidden = false;
       v.textContent = '模様を読み込めませんでした';
@@ -822,17 +839,16 @@ try {
       clock.later(true);
     })
     .catch(() => {
+      /* 失ったあとに届いた別の失敗で、読み込み直しの頼みを書き換えない */
+      if (glLoss.lost) return;
       const v = $('#v-msg');
       v.hidden = false;
       v.textContent = '環の表を読み込めませんでした';
     })
     .finally(loaded);
-} catch {
+} catch (e) {
   renderer = null;
-  busy.hidden = true;
-  const m = $('#v-msg');
-  m.hidden = false;
-  m.textContent = 'このブラウザでは WebGL2 が使えないため表示できません';
+  glLoss.fail(e, 'このブラウザでは WebGL2 が使えないため表示できません');
 }
 initPlanetFullscreen();
 clock.later(true);

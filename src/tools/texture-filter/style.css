@@ -20,6 +20,7 @@
 .tf-view{position:relative;aspect-ratio:16/9;border-radius:var(--r);overflow:hidden;background:#0c0e10;user-select:none;-webkit-user-select:none}
 @media (--max-560){.tf-view{aspect-ratio:4/3}}
 .tf-view canvas{display:block}
+.tf-view.nogl canvas{visibility:hidden}
 #tf-cv{width:100%;height:100%;image-rendering:pixelated;touch-action:pan-y;outline:none}
 .tf-view.split #tf-cv{cursor:ew-resize}
 #tf-cv:focus-visible{box-shadow:inset 0 0 0 2px var(--focus)}

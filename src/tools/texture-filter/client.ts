@@ -6,6 +6,7 @@
  */
 
 import { EngineAudio } from '@lib/acoustics/engine/audio';
+import { watchGLLoss } from '@lib/gfx/context-loss';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { asleep } from '@lib/ui/device';
@@ -77,21 +78,33 @@ const split = (): boolean => (S.step === 0 && S.cmp) || S.step === 3;
 /* ---------- 描画の用意 ---------- */
 let R: DriveView | null = null,
   roadLevels: Uint8ClampedArray[] = [];
-function noGl(): void {
-  busy.hidden = true;
-  msg.textContent = 'このブラウザでは WebGL2 が使えないため表示できません';
-  msg.hidden = false;
+/** 文脈を失ったら、描くのをやめて読み込み直しを頼む（戻ったあとの作り直しはしない）。速さと音はそのまま動く */
+const glLoss = watchGLLoss(
+  cv,
+  { msg, view, busy },
+  {
+    /* 失うと空になる WebGL のキャンバスを直接見せるので、止まった絵は残らない */
+    kept: () => false,
+    stop: () => {
+      R = null;
+    },
+  },
+);
+function noGl(e: unknown): void {
+  glLoss.fail(e, 'このブラウザでは WebGL2 が使えないため表示できません');
 }
 try {
   const r = new DriveView(cv);
   roadLevels = r.roadLevels;
   r.ready.then(() => {
+    /* 準備の途中に失っていたら、描かない */
+    if (glLoss.lost) return;
     R = r;
     busy.hidden = true;
     dirty = true;
   }, noGl);
-} catch {
-  noGl();
+} catch (e) {
+  noGl(e);
 }
 
 /** キャンバスの画素数を表示の大きさの 1/k にする。CSS の画素を単位にして、粗さを端末の画素密度に依らせない */
