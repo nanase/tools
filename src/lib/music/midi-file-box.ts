@@ -5,7 +5,7 @@
  * 音域の図は、灰の帯が楽器の音域、線が 1 段目で移した後のパートの音域で、はみ出す所を橙にする
  */
 import { $, svgEl } from '../ui/dom';
-import { type FilePart, octaveShift, partsOf, shiftLabel } from './midi-file';
+import { type FilePart, octaveShift, partsOf, shiftLabel, unreadableMsg } from './midi-file';
 import { parseSmf, type Smf } from './smf';
 import { TempoMap } from './tempo';
 
@@ -102,11 +102,7 @@ export class MidiFileBox {
     try {
       smf = parseSmf(await f.arrayBuffer());
     } catch (err) {
-      this.o.say(
-        err instanceof Error && err.message
-          ? `${f.name} を読めませんでした。${err.message}`
-          : `${f.name} を読めませんでした`,
-      );
+      this.o.say(unreadableMsg(f.name, err));
       return;
     }
     this.o.say('');

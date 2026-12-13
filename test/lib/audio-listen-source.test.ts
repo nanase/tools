@@ -80,6 +80,28 @@ describe('Worker へ送る音源', () => {
   });
 });
 
+describe('計算に使う音源があるか', () => {
+  it('試し音源は常にあり、ファイルとマイクは音を持つまで無い', () => {
+    const el = fakeElement();
+    vi.stubGlobal('document', { querySelector: () => el, addEventListener: () => {} });
+    const rec = { x: [new Float32Array(4)], F: 8000 };
+    const s = { kind: 'test', src: 'mix', f: 440, file: null, mic: null } as unknown as ListenState;
+    const input = new ListenSource(s, { deck: {} as Deck, max: 10, run: () => {} });
+    const worker = { postMessage: vi.fn() } as unknown as Worker;
+    expect(input.has()).toBe(true);
+    s.kind = 'file';
+    expect(input.has()).toBe(false);
+    expect(input.send(worker)).toBe(false);
+    s.file = rec;
+    expect(input.has()).toBe(true);
+    s.kind = 'mic';
+    expect(input.has()).toBe(false);
+    s.mic = rec;
+    expect(input.has()).toBe(true);
+    expect(input.send(worker)).toBe(true);
+  });
+});
+
 describe('録音の間の再生', () => {
   it('録音中とマイクの準備中は、鳴らし始めさせない', () => {
     const el = fakeElement();

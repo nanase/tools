@@ -14,10 +14,10 @@ export interface CalcLoopOpts<Job, Out extends { id: number }> {
   worker: Worker;
   /**
    * 音源の入り口（lib/audio-input/listen-source.ts の ListenSource）。
-   * send は、計算に使う音源があるか返し、あれば前と違うときだけ Worker へ音源を送る。
+   * has は、計算に使う音源があるか返す。send は has と同じ値を返し、音源があれば前と違うときだけ Worker へ音源を送る。
    * forget の後の send は、同じ音源でも送り直す
    */
-  source: { send(worker: Worker): boolean; forget(): void };
+  source: { has(): boolean; send(worker: Worker): boolean; forget(): void };
   /** 条件の計算の依頼。id は依頼ごとに進む番号 */
   job: (id: number) => Job;
   /** 音源がまだないとき（ファイルやマイクを選ぶ前）と、計算が落ちたとき・Worker を読み込めないとき: 結果を捨てて、表示を空にする */
@@ -60,7 +60,13 @@ export class CalcLoop<Job, Out extends { id: number }> {
     clearTimeout(this.timer);
     this.timer = window.setTimeout(() => {
       this.timer = 0;
-      if (this.busy) this.again = true;
+      if (!this.busy) {
+        this.post();
+        return;
+      }
+      this.again = true;
+      /* 音の無い入力へ切り替えたら、返事を待たずに前の音を止める（前の返事は again で捨てる）。音のある入力へ戻ったときは、待つ間も計算中を出す */
+      if (this.o.source.has()) this.spin.hidden = false;
       else this.post();
     }, 20);
   }

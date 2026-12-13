@@ -3,7 +3,7 @@
  * 演奏は midi-play.ts、パートの表の描画は view.ts
  */
 
-import { partsOf } from '@lib/music/midi-file';
+import { partsOf, unreadableMsg } from '@lib/music/midi-file';
 import { parseSmf } from '@lib/music/smf';
 import { $ } from '@lib/ui/dom';
 import { syncMidi } from './controls';
@@ -58,12 +58,7 @@ midiIn.addEventListener('change', async () => {
     const smf = parseSmf(await f.arrayBuffer());
     m = midiSong(f.name.replace(/\.(midi?|rmi|kar)$/i, ''), smf, partsOf(smf));
   } catch (err) {
-    /* 読めない理由（SmfError の文）も添える（ほかのページの MIDI ファイルの知らせと同じ形） */
-    return say(
-      err instanceof Error && err.message
-        ? `${f.name} を読めませんでした。${err.message}`
-        : `${f.name} を読めませんでした`,
-    );
+    return say(unreadableMsg(f.name, err));
   }
   /* 打楽器だけのファイルは、解析に使うパートがないので推せない */
   const use = new Set(m.parts.filter((p) => !p.drum).map((p) => p.id)),

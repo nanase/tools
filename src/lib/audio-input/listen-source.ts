@@ -120,11 +120,22 @@ export class ListenSource {
     this.key = '';
   }
 
-  /** 計算に使う音源があるか。ファイルやマイクを選んでいて、まだ音がなければ false。あれば、前と違うときだけ Worker へ音源を送る */
+  /** ファイルかマイクで選んでいる、読み込み済みの音（試し音源では null） */
+  private loaded(): Rec | null {
+    const { s } = this;
+    return s.kind === 'file' ? s.file : s.kind === 'mic' ? s.mic : null;
+  }
+
+  /** 計算に使う音源があるか。ファイルやマイクを選んでいて、まだ音がなければ false */
+  has(): boolean {
+    return this.s.kind === 'test' || !!this.loaded();
+  }
+
+  /** has と同じ値を返す。音源があれば、前と違うときだけ Worker へ音源を送る */
   send(worker: Worker): boolean {
+    if (!this.has()) return false;
     const { s } = this,
-      rec = s.kind === 'file' ? s.file : s.kind === 'mic' ? s.mic : null;
-    if (s.kind !== 'test' && !rec) return false;
+      rec = this.loaded();
     const key = rec ? `r${rec.x[0].length}/${rec.F}/${s.kind}` : `g${s.src}/${hasFreq(s.src) ? s.f : 0}`;
     if (key !== this.key) {
       this.key = key;

@@ -7,8 +7,9 @@ import {
   partsOf,
   pickSingle,
   shiftLabel,
+  unreadableMsg,
 } from '../../src/lib/music/midi-file';
-import { parseSmf } from '../../src/lib/music/smf';
+import { parseSmf, SmfError } from '../../src/lib/music/smf';
 import { smfBytes } from '../smf-bytes';
 
 /** 拍 0 から 1 拍ずつ並べた音（lo から hi まで、全音階でなく半音で間引く） */
@@ -115,5 +116,19 @@ describe('拍子', () => {
       [8, 3],
     ]);
     expect(meterOf([0])).toEqual([[0, 4]]);
+  });
+});
+
+describe('MIDI ファイルを読めなかったときの知らせ', () => {
+  it('SmfError は、読めない理由を添える', () => {
+    expect(unreadableMsg('a.mid', new SmfError('MIDI ファイルではありません'))).toBe(
+      'a.mid を読めませんでした。MIDI ファイルではありません',
+    );
+  });
+  it('SmfError 以外の例外は、英語の文を出さず、ファイル名だけで知らせる', () => {
+    expect(unreadableMsg('a.mid', new TypeError('Cannot read properties of undefined'))).toBe(
+      'a.mid を読めませんでした',
+    );
+    expect(unreadableMsg('a.mid', 'x')).toBe('a.mid を読めませんでした');
   });
 });

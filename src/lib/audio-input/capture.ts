@@ -22,6 +22,8 @@ const TFS = 48000;
 const WAKE_MS = 500;
 
 const AC = audioCtor();
+/** マイクを使えない環境（AudioContext かマイクの取得の口が無い） */
+const NO_MIC = 'この環境ではマイクを使えません';
 
 interface Graph {
   ac: AudioContext;
@@ -237,11 +239,12 @@ export class AudioIn {
   }
 
   private async micStart(): Promise<void> {
-    this.micUsed = true;
+    /* 使えない環境では押しても何も始まらないので、後に読み終えたファイルをマイクのままにしない */
     if (!AC || !navigator.mediaDevices?.getUserMedia) {
-      this.micMsg = 'この環境ではマイクを使えません';
+      this.micMsg = NO_MIC;
       return;
     }
+    this.micUsed = true;
     const turn = {};
     this.micTurn = turn;
     this.micMsg = 'マイクを準備中…';
@@ -274,8 +277,9 @@ export class AudioIn {
     try {
       const g = this.graph();
       if (!g) {
+        /* AudioContext の有無は先に見ているので、ふつうは届かない */
         release();
-        end('');
+        end(NO_MIC);
         return;
       }
       await this.resume();

@@ -54,10 +54,11 @@ async function open() {
   const { $ } = await import('../src/lib/ui/dom');
   const input = $('#cp-midi') as unknown as { files: unknown; fire: (t: string) => Promise<void> };
   /** ファイルを選ぶ */
-  const choose = async (name: string, data: Uint8Array) => {
-    input.files = [{ name, arrayBuffer: async () => data.slice().buffer }];
+  const chooseFile = async (file: { name: string; arrayBuffer: () => Promise<ArrayBuffer> }) => {
+    input.files = [file];
     await input.fire('change');
   };
+  const choose = (name: string, data: Uint8Array) => chooseFile({ name, arrayBuffer: async () => data.slice().buffer });
   /** 開いている曲と、その状態 */
   const now = () => ({
     midi: state.S.M,
@@ -69,7 +70,7 @@ async function open() {
     dirty: state.S.dirty,
   });
   const message = () => ($('#cp-msg') as unknown as { textContent: string }).textContent;
-  return { ...state, choose, now, message };
+  return { ...state, choose, chooseFile, now, message };
 }
 
 describe('MIDI ファイルを開くのをやめる', () => {
@@ -97,6 +98,20 @@ describe('MIDI ファイルを開くのをやめる', () => {
     const before = p.now();
     await p.choose('bad.mid', data);
     expect(p.message()).toBe(`bad.mid を読めませんでした。${why}`);
+    expect(p.now()).toStrictEqual(before);
+  });
+
+  it('SmfError 以外の例外（読み出しの失敗など）では、英語の文を出さず、ファイル名だけで知らせ、曲が残る', async () => {
+    const p = await open();
+    await p.choose('first.mid', FIRST);
+    const before = p.now();
+    await p.chooseFile({
+      name: 'bad.mid',
+      arrayBuffer: async () => {
+        throw new TypeError('Cannot read properties of undefined');
+      },
+    });
+    expect(p.message()).toBe('bad.mid を読めませんでした');
     expect(p.now()).toStrictEqual(before);
   });
 

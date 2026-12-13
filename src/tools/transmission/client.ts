@@ -30,6 +30,7 @@ import { clamp, Driver, DT, Model, REC_DT, type Rec, RPM, record, SCENES, type S
 import { drawSection } from './section';
 import { makeSfx, type SfxKind } from './sfx';
 import { drawSide } from './side';
+import { sndNotice } from './snd-notice';
 
 initToolPage();
 
@@ -221,9 +222,12 @@ for (const b of lockBtns)
     for (const x of lockBtns) syncTg(x, S.lock);
     if (!S.lock) m.thr = 0;
   });
+/* 音の知らせは、操作盤が出ている間は操作盤の中に出す（音の枠が画面の外でも見える） */
+const sndNote = sndNotice($('#tm-sndmsg'), $('#tm-fl-sndmsg'), () => !fl.hidden);
 /* 操作盤: 運転の枠を小さくした窓を右下に浮かべる。開閉は保存する（初めは広い画面で開く） */
 function setFloat(on: boolean, save = true): void {
   fl.hidden = !on;
+  sndNote.sync();
   flBtn.setAttribute('aria-pressed', String(on));
   if (save) store('tm-float', on);
 }
@@ -239,11 +243,11 @@ $('#tm-fl-x').addEventListener('click', () => setFloat(false));
     root: $('.tm-tri'),
     btn: $<HTMLButtonElement>('#tm-fs'),
     pop: () => [fl],
-    msg: () => $('#tm-sndmsg'),
     popTitle: '操作盤',
     change: (on) => {
       if (on) flWas = !fl.hidden;
       fl.hidden = on ? false : !flWas;
+      sndNote.sync();
     },
   });
 }
@@ -626,8 +630,7 @@ document.addEventListener('keydown', (e) => {
 
 /* ---------- 音: エンジンのページの音を、回転数を保つ運転で鳴らし、毎フレーム回転数とスロットルを送る ---------- */
 const audio = new EngineAudio(),
-  sndBtn = $<HTMLButtonElement>('#tm-snd'),
-  sndMsg = $('#tm-sndmsg');
+  sndBtn = $<HTMLButtonElement>('#tm-snd');
 const flSnd = $<HTMLButtonElement>('#tm-fl-snd');
 function setSnd(on: boolean): void {
   S.snd = on;
@@ -668,7 +671,7 @@ let sndBusy = false;
 async function sndOn(): Promise<void> {
   if (S.snd || sndBusy) return;
   sndBusy = true;
-  sndMsg.textContent = '';
+  sndNote.say('');
   /* 効果音の AudioContext も、操作の処理の中で最初の await より前に作って動かす（iPhone の Safari） */
   if (ACtor) {
     sfx ??= new ACtor();
@@ -676,7 +679,7 @@ async function sndOn(): Promise<void> {
   }
   try {
     if (!(await audio.ready())) {
-      sndMsg.textContent = 'この環境では音を鳴らせません';
+      sndNote.say('この環境では音を鳴らせません');
       void sfx?.suspend();
       return;
     }

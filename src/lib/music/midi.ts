@@ -313,11 +313,11 @@ export class MidiBox {
     this.dev.disabled = !on;
   }
 
-  /** メッセージを出す。閉じた枠では見えないので、出すときは枠を開く（open が false なら開かない） */
+  /** メッセージを出す。閉じた枠では見えないので、出すときは枠を開く（open が false なら開かない）。隠れた枠へ書いた文は読み上げられないので、開いてから書く */
   private say(s: string, open = true): void {
+    if (open && s && this.box.classList.contains('shut')) $('#hd-midi').click();
     if (this.msg.textContent !== s) this.msg.textContent = s;
     this.msg.classList.toggle('er', !!s);
-    if (open && s && this.box.classList.contains('shut')) $('#hd-midi').click();
   }
 
   /** 最後に弾いた音を出す: 音名・ベロシティ（1〜127）・楽器の値（「3.2 m/s」など）。入力の行のない枠では何もしない */

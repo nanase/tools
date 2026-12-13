@@ -178,7 +178,7 @@ const NO_DEVICE = 'MIDI 機器がつながっていません';
 const settle = () => new Promise((ok) => setTimeout(ok));
 
 /** MIDI の枠を開始する。sound.ok を変えると、その後の音の準備の結果が変わる */
-async function openBox({ device = true, ok = false } = {}) {
+async function openBox({ device = true, ok = false, unfold: onUnfold = (_msg: () => string) => {} } = {}) {
   const a = port('a', 'A'),
     acc = fakeMidi(device ? [a] : []);
   const acts = new Map<string, () => void>();
@@ -193,7 +193,7 @@ async function openBox({ device = true, ok = false } = {}) {
   /* 偽の要素は前のテストから残るので、知らせを空にしてから始める */
   $('#midi-msg').textContent = '';
   /* 偽の枠は閉じているので、知らせを出すと見出しを押して開く */
-  const unfold = vi.fn();
+  const unfold = vi.fn(() => onUnfold(() => $('#midi-msg').textContent));
   $('#hd-midi').click = unfold;
   const sound = { ok };
   const ready = vi.fn(() => Promise.resolve(sound.ok));
@@ -255,6 +255,13 @@ describe('MIDI の枠の「音を出せませんでした」', () => {
     box.sound.ok = true;
     await box.act('pointerup');
     expect(box.msg()).toBe(NO_DEVICE);
+  });
+
+  it('閉じた枠の知らせは、枠を開いてから書く（隠れた枠へ書いた文は読み上げられない）', async () => {
+    const seen: string[] = [];
+    const box = await openBox({ unfold: (msg) => seen.push(msg()) });
+    expect(box.msg()).toBe(NO_SOUND);
+    expect(seen).toEqual(['']);
   });
 
   it('確かめ直して知らせを替えるときは、閉じた枠を開かない', async () => {
