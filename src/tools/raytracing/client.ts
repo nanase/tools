@@ -47,6 +47,8 @@ let noWebGl = false;
 let drawn = false;
 /** 次の更新（tick）を頼んだ番号。0 なら頼んでいない */
 let raf = 0;
+/** 止まった絵が残るので、知らせが読めるよう暗くする（style.css） */
+const dim = (): void => stage.classList.add('gllost');
 /** 文脈を失ったら、描くのをやめて読み込み直しを頼む（戻ったあとの作り直しはしない）。大きな画像と小さな画像は止まった絵が残る */
 const glLoss = watchGLLoss(
   glCanvas,
@@ -55,8 +57,7 @@ const glLoss = watchGLLoss(
     kept: () => drawn,
     stop: () => {
       noWebGl = true;
-      /* 止まった絵が残るので、知らせが読めるよう暗くする（style.css） */
-      stage.classList.add('gllost');
+      dim();
       R = null;
       cancelAnimationFrame(raf);
       raf = 0;
@@ -66,6 +67,8 @@ const glLoss = watchGLLoss(
 function noGl(e: unknown): void {
   noWebGl = true;
   glLoss.fail(e, 'このブラウザでは WebGL2 の浮動小数点テクスチャが使えないため表示できません');
+  /* 準備の失敗として文脈の喪失が届いたときも、失ったことを受けたときと同じ */
+  if (glLoss.lost) dim();
 }
 try {
   const r = new PathRenderer(glCanvas);
