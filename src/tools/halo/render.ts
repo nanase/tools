@@ -61,6 +61,12 @@ interface Prog {
   u: Map<string, WebGLUniformLocation | null>;
 }
 
+/** 作った物を控えに足し、そのまま返す */
+function keep<T>(list: T[], o: T): T {
+  list.push(o);
+  return o;
+}
+
 export class HaloRenderer {
   readonly gl: WebGL2RenderingContext;
   readonly N: number;
@@ -78,6 +84,13 @@ export class HaloRenderer {
   private msTex: WebGLTexture;
   private quad: WebGLVertexArrayObject;
   private empty: WebGLVertexArrayObject;
+  /** 作った物。準備に失敗したときと、コンストラクタが途中で投げたときに、作ってある分を消す */
+  private made = {
+    progs: [] as Prog[],
+    tex: [] as WebGLTexture[],
+    fbs: [] as WebGLFramebuffer[],
+    vaos: [] as WebGLVertexArrayObject[],
+  };
   private seed = 1;
   private src: Source = { elev: 23, moon: false, age: 14.8 };
   private cloud: Cloud = { tau: 0.3, rough: 0.63, hc: 8 };
@@ -105,60 +118,72 @@ export class HaloRenderer {
     this.maxRays = this.float32 ? 6e8 : 2.5e7;
     this.gl = gl;
     this.N = N;
-    this.trace = this.program(TRACE_VERT, TRACE_FRAG);
-    this.sky = this.program(FULL_VERT, SKY_FRAG);
-    this.show = this.program(FULL_VERT, SHOW_FRAG);
-    const tex = (w: number, h: number, fmt: number, filt: number) => {
-      const t = gl.createTexture();
-      gl.bindTexture(gl.TEXTURE_2D, t);
-      gl.texImage2D(gl.TEXTURE_2D, 0, fmt, w, h, 0, gl.RGBA, gl.FLOAT, null);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filt);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filt);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-      return t;
-    };
-    this.map = tex(2 * N, N, this.float32 ? gl.RGBA32F : gl.RGBA16F, gl.NEAREST);
-    this.mapFb = gl.createFramebuffer();
-    gl.bindFramebuffer(gl.FRAMEBUFFER, this.mapFb);
-    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.map, 0);
-    this.skyTex = tex(SKY_W, SKY_H, gl.RGBA16F, gl.LINEAR);
-    this.illTex = tex(SKY_W, SKY_H, gl.RGBA16F, gl.LINEAR);
-    this.skyFb = gl.createFramebuffer();
-    gl.bindFramebuffer(gl.FRAMEBUFFER, this.skyFb);
-    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.skyTex, 0);
-    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, this.illTex, 0);
-    gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
-    this.msTex = tex(MS_W, MS_H, gl.RGBA16F, gl.LINEAR);
-    this.quad = createFullscreenTriangle(gl);
-    this.empty = gl.createVertexArray();
-    const ms = this.program(FULL_VERT, MS_FRAG);
-    const progs = [this.trace, this.sky, this.show, ms];
-    /* 1 本が失敗しても、ほかの終わりまで待ってから後始末する（待たずに消すと、まだ作っている途中のものを消す） */
-    this.ready = Promise.allSettled(progs.map((pr) => programReady(gl, pr.p))).then((rs) => {
-      const ng = rs.find((r): r is PromiseRejectedResult => r.status === 'rejected');
-      if (ng) {
-        this.release(progs);
-        throw ng.reason;
-      }
-      gl.useProgram(this.trace.p);
-      gl.uniform1i(this.loc(this.trace, 'uNB'), 17);
-      this.multiScatter(ms);
-      this.clear();
-    });
+    /* 途中で投げる（シェーダを作れないなど）なら、そこまでに作った物を消してから投げる */
+    try {
+      this.trace = this.program(TRACE_VERT, TRACE_FRAG);
+      this.sky = this.program(FULL_VERT, SKY_FRAG);
+      this.show = this.program(FULL_VERT, SHOW_FRAG);
+      const tex = (w: number, h: number, fmt: number, filt: number) => {
+        const t = keep(this.made.tex, gl.createTexture());
+        gl.bindTexture(gl.TEXTURE_2D, t);
+        gl.texImage2D(gl.TEXTURE_2D, 0, fmt, w, h, 0, gl.RGBA, gl.FLOAT, null);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filt);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filt);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        return t;
+      };
+      this.map = tex(2 * N, N, this.float32 ? gl.RGBA32F : gl.RGBA16F, gl.NEAREST);
+      this.mapFb = keep(this.made.fbs, gl.createFramebuffer());
+      gl.bindFramebuffer(gl.FRAMEBUFFER, this.mapFb);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.map, 0);
+      this.skyTex = tex(SKY_W, SKY_H, gl.RGBA16F, gl.LINEAR);
+      this.illTex = tex(SKY_W, SKY_H, gl.RGBA16F, gl.LINEAR);
+      this.skyFb = keep(this.made.fbs, gl.createFramebuffer());
+      gl.bindFramebuffer(gl.FRAMEBUFFER, this.skyFb);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.skyTex, 0);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, this.illTex, 0);
+      gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
+      this.msTex = tex(MS_W, MS_H, gl.RGBA16F, gl.LINEAR);
+      this.quad = keep(this.made.vaos, createFullscreenTriangle(gl));
+      this.empty = keep(this.made.vaos, gl.createVertexArray());
+      const ms = this.program(FULL_VERT, MS_FRAG);
+      const progs = [this.trace, this.sky, this.show, ms];
+      /* 1 本が失敗しても、ほかの終わりまで待ってから後始末する（待たずに消すと、まだ作っている途中のものを消す） */
+      this.ready = Promise.allSettled(progs.map((pr) => programReady(gl, pr.p))).then((rs) => {
+        const ng = rs.find((r): r is PromiseRejectedResult => r.status === 'rejected');
+        if (ng) {
+          this.release();
+          throw ng.reason;
+        }
+        try {
+          gl.useProgram(this.trace.p);
+          gl.uniform1i(this.loc(this.trace, 'uNB'), 17);
+          this.multiScatter(ms);
+          this.clear();
+        } catch (e) {
+          this.release();
+          throw e;
+        }
+      });
+    } catch (e) {
+      this.release();
+      throw e;
+    }
   }
 
-  /** 準備に失敗したとき、作ったプログラム・テクスチャ・描き先・頂点配列を消す（もう使わない） */
-  private release(progs: Prog[]): void {
-    const gl = this.gl;
-    for (const pr of progs) discardProgram(gl, pr.p);
-    for (const t of [this.map, this.skyTex, this.illTex, this.msTex]) gl.deleteTexture(t);
-    for (const f of [this.mapFb, this.skyFb]) gl.deleteFramebuffer(f);
-    for (const v of [this.quad, this.empty]) gl.deleteVertexArray(v);
+  /** 作ってある物（プログラム・テクスチャ・描き先・頂点配列）を消す。もう使わないときだけ呼ぶ */
+  private release(): void {
+    const gl = this.gl,
+      m = this.made;
+    for (const pr of m.progs) discardProgram(gl, pr.p);
+    for (const t of m.tex) gl.deleteTexture(t);
+    for (const f of m.fbs) gl.deleteFramebuffer(f);
+    for (const v of m.vaos) gl.deleteVertexArray(v);
   }
 
   private program(vs: string, fs: string): Prog {
-    return { p: startProgram(this.gl, vs, fs), u: new Map() };
+    return keep(this.made.progs, { p: startProgram(this.gl, vs, fs), u: new Map() });
   }
   private loc(pr: Prog, name: string): WebGLUniformLocation | null {
     if (!pr.u.has(name)) pr.u.set(name, this.gl.getUniformLocation(pr.p, name));

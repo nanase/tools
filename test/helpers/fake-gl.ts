@@ -11,9 +11,10 @@ interface Program {
 
 /**
  * 失敗させる所。create はフラグメントシェーダを作れない場合、null はプログラムもシェーダも作れない場合、
- * second は 2 本目のプログラムだけリンクに失敗する場合（ほかは通る）
+ * second は 2 本目のプログラムだけリンクに失敗する場合（ほかは通る）、
+ * fourth は 4 本目のプログラムのシェーダを作れない場合（前の 3 本は通る）
  */
-type ShaderFailure = 'vertex' | 'fragment' | 'link' | 'create' | 'null' | 'second';
+type ShaderFailure = 'vertex' | 'fragment' | 'link' | 'create' | 'null' | 'second' | 'fourth';
 
 const VERTEX = 1;
 const FRAGMENT = 2;
@@ -41,7 +42,8 @@ export function fakeShaderGL(fail?: ShaderFailure) {
       return p;
     },
     createShader: (type: number) => {
-      if (fail === 'null' || (fail === 'create' && type === FRAGMENT)) return null;
+      if (fail === 'null' || (fail === 'create' && type === FRAGMENT) || (fail === 'fourth' && programs.length >= 4))
+        return null;
       const s: Shader = { type, deleted: false };
       shaders.push(s);
       return s;

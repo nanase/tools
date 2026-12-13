@@ -16,7 +16,7 @@ import { store } from '@lib/ui/store';
 import { storedNumbers } from '@lib/ui/stored';
 import { distortion, dof, halfAngle, illum, type PupilTable, pupilTable, spot } from './analysis';
 import { LENSES, type LensId, lensOf, type Rx } from './lenses';
-import { videoNotice } from './notice';
+import { videoMessage } from './notice';
 import {
   aimChief,
   build,
@@ -121,12 +121,7 @@ const canvas = $<HTMLCanvasElement>('#lvc'),
   lv = $('#lv'),
   msg = $('#lv-msg'),
   busy = $('#lv-busy');
-function noGl(e: unknown): void {
-  busy.hidden = true;
-  msg.hidden = false;
-  msg.textContent = videoNotice(e);
-  lv.classList.add('nogl');
-}
+const video = videoMessage({ msg, lv, busy });
 let R: Renderer | null = null;
 try {
   R = new Renderer(canvas);
@@ -139,9 +134,10 @@ try {
   R.onWait = (on) => {
     busy.hidden = !on;
   };
-  R.onFail = noGl;
+  R.onFail = video.fail;
+  R.onLensFail = video.lensFail;
 } catch (e) {
-  noGl(e);
+  video.fail(e);
 }
 /* 月・木星・土星の地図。読み込めなければ平均の色のまま描く（利用者にできることはないので知らせない） */
 if (R) {
@@ -153,8 +149,7 @@ if (R) {
 }
 canvas.addEventListener('webglcontextlost', (e) => {
   e.preventDefault();
-  msg.hidden = false;
-  msg.textContent = '描画が中断されました。ページを開き直してください';
+  video.lost();
 });
 
 /** キャンバスの大きさを表示に合わせる（画素数は 220 万まで） */
