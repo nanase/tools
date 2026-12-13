@@ -3,17 +3,27 @@
  * 境界は timezone-boundary-builder）、UTC との差はブラウザの Intl で求める。
  * 名前が引けないときは経度から割り出した差（15° で 1 時間）を使う
  */
+import { askWorker } from '@lib/ui/worker-ask';
 
 type Lookup = (lat: number, lon: number) => string;
 let lookup: Promise<Lookup> | null = null;
 
-/** 座標の時間帯の名前。データを読めないときは null（海の上は Etc/GMT±N が返る） */
+/** 座標の時間帯の名前。データを読めないときは null（海の上は Etc/GMT±N が返る）。import() に失敗したら Worker で引く */
 export async function lookupZone(lat: number, lon: number): Promise<string | null> {
+  let f: Lookup;
   try {
     lookup ??= import('@photostructure/tz-lookup').then((m) => (m.default ?? m) as Lookup);
-    return (await lookup)(lat, lon);
+    f = await lookup;
   } catch {
     lookup = null;
+    return askWorker<[number, number], string>(
+      () => new Worker(new URL('./tz-worker.ts', import.meta.url), { type: 'module' }),
+      [lat, lon],
+    ).catch(() => null);
+  }
+  try {
+    return f(lat, lon);
+  } catch {
     return null;
   }
 }
