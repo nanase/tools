@@ -5,6 +5,7 @@
  */
 
 import { fitContext, pixelRatio } from '@lib/gfx/canvas';
+import { mix } from '@lib/gfx/color';
 import { dbToPower, powerDb } from '@lib/num/db';
 import { roundStep } from '@lib/plot/axis';
 import { cssVars } from '@lib/ui/theme';
@@ -53,18 +54,6 @@ export function palette(el: Element): Pal {
     mono: v('--mono'),
   };
 }
-
-const rgb = (h: string): [number, number, number] => {
-  const s = h.replace('#', ''),
-    v = Number.parseInt(s.length === 3 ? [...s].map((c) => c + c).join('') : s, 16);
-  return [v >> 16, (v >> 8) & 255, v & 255];
-};
-/** a と b の間の色（u = 0 で a） */
-const mix = (a: string, b: string, u: number): string => {
-  const x = rgb(a),
-    y = rgb(b);
-  return `rgb(${x.map((c, i) => Math.round(c + (y[i] - c) * u)).join(',')})`;
-};
 
 /** canvas の大きさを CSS の幅と決めた高さ [px] に合わせる（高さは data-h に覚え、height 属性は画素数に使う） */
 function sizeCanvas(cv: HTMLCanvasElement, h: number): [CanvasRenderingContext2D, number, number] {

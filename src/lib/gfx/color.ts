@@ -108,6 +108,17 @@ export function parseRgb(s: string): [number, number, number] {
   return [Number(m[0]), Number(m[1]), Number(m[2])];
 }
 
+/**
+ * 16 進の色（#rgb・#rrggbb）→ [r, g, b]（0〜255）。読めなければ null。
+ * 読めないときに元の色のまま使う・既定の色へ替えるなど、呼び出し側が分けたいときに使う（parseRgb は読めない成分を 0 にする）
+ */
+export function parseHex(s: string): [number, number, number] | null {
+  const m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(s);
+  if (!m) return null;
+  const h = m[1].length === 3 ? [...m[1]].map((c) => c + c).join('') : m[1];
+  return [0, 2, 4].map((i) => Number.parseInt(h.slice(i, i + 2), 16)) as [number, number, number];
+}
+
 /** [r, g, b] の a と b を u で混ぜた rgb(r,g,b) */
 export function mixRgb(a: Vec3, b: Vec3, u: number): string {
   return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * u)).join(',')})`;

@@ -2,6 +2,8 @@
  * エレキギターの音の部品（DOM に依存しない）: 双一次変換・IIR・双 2 次（RBJ の式）・1 次の低域通過・
  * 状態変数フィルタ（TPT）・遅延線・記憶のない非線形と 1 次の原始関数による折り返しの抑え（ADAA）
  */
+import { polyMul } from '@lib/dsp/poly';
+
 export const TAU = 2 * Math.PI;
 export const clamp = (v: number, a: number, b: number): number => (v < a ? a : v > b ? b : v);
 
@@ -11,14 +13,9 @@ export interface Poly {
   a: number[];
 }
 
-const conv = (p: readonly number[], q: readonly number[]): number[] => {
-  const r = new Array<number>(p.length + q.length - 1).fill(0);
-  for (let i = 0; i < p.length; i++) for (let j = 0; j < q.length; j++) r[i + j] += p[i] * q[j];
-  return r;
-};
 const pow = (p: readonly number[], k: number): number[] => {
   let r = [1];
-  for (let i = 0; i < k; i++) r = conv(r, p);
+  for (let i = 0; i < k; i++) r = polyMul(r, p);
   return r;
 };
 
@@ -31,7 +28,7 @@ export function bilinear({ b, a }: Poly, fs: number): Poly {
     for (let k = 0; k <= N; k++) {
       const c = (p[k] ?? 0) * K ** k;
       if (!c) continue;
-      const t = conv(pow([1, -1], k), pow([1, 1], N - k));
+      const t = polyMul(pow([1, -1], k), pow([1, 1], N - k));
       for (let i = 0; i <= N; i++) r[i] += c * t[i];
     }
     return r;

@@ -3,6 +3,7 @@
  * どの場面も top（一番手前の物の番号）・shade（その色）・prev（前のフレームでの位置）を持ち、
  * 手法（methods.ts）は点ごとにこれを呼んで画像を作る
  */
+import { parseRgb } from '@lib/gfx/color';
 import type { RGB, Scene } from './methods';
 
 const TAU = Math.PI * 2;
@@ -12,11 +13,10 @@ const mix = (a: RGB, b: RGB, u: number): RGB => [
   a[2] + (b[2] - a[2]) * u,
 ];
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
-const hex = (h: string): RGB => [
-  Number.parseInt(h.slice(1, 3), 16) / 255,
-  Number.parseInt(h.slice(3, 5), 16) / 255,
-  Number.parseInt(h.slice(5, 7), 16) / 255,
-];
+const hex = (h: string): RGB => {
+  const [r, g, b] = parseRgb(h);
+  return [r / 255, g / 255, b / 255];
+};
 const sstep = (a: number, b: number, x: number) => {
   const t = clamp01((x - a) / (b - a));
   return t * t * (3 - 2 * t);
