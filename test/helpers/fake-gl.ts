@@ -1,4 +1,4 @@
-/* シェーダとプログラムを作る所だけの偽の WebGL2 の文脈 */
+/* 偽の WebGL2 の文脈。fakeShaderGL はシェーダとプログラムを作る所だけ、fakeRenderGL は描画の準備まで通す */
 
 interface Shader {
   type: number;

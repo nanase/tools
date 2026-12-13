@@ -38,7 +38,7 @@ export function initCompare(): void {
   let R: HaloRenderer | null = null,
     raf = 0,
     target = 0,
-    tried = false,
+    started = false,
     /** 計算した空を出せない理由。あるうちは、写真を替えても説明の行に出し続ける */
     note = '';
   const show = (p: Photo) => {
@@ -93,7 +93,7 @@ export function initCompare(): void {
     const p = b && PHOTOS.find((x) => x.id === b.dataset.id);
     if (p) show(p);
   });
-  /** 計算した空を出せないとき、説明の行へ理由を出す（本体の空の映像の知らせと同じ文言） */
+  /** 計算した空を出せないとき、説明の行へ理由を出す（文言は本体の空の映像の知らせに合わせる） */
   const noGl = (e: unknown) => {
     /* コンパイルの記録に float の語が入ることがあるので、getGL2 が投げる message と一致するときだけ未対応とする */
     note =
@@ -104,8 +104,8 @@ export function initCompare(): void {
   };
   /** 初めて開いたときに 1 度だけ、描画を作ってシェーダの準備を始める。終わったら今の写真で描き始める */
   const start = () => {
-    if (tried) return;
-    tried = true;
+    if (started) return;
+    started = true;
     try {
       const r = new HaloRenderer(cv, 512);
       r.ready.then(() => {
