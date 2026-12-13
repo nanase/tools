@@ -5,6 +5,7 @@
 
 import type { SynthAudio } from '@lib/acoustics/fm/audio';
 import { MidiBox } from '@lib/music/midi';
+import { unreadableMsg } from '@lib/music/midi-file';
 import { BEND, CC, OFF, ON, PC, parseSmf, type Smf, type SmfEv } from '@lib/music/smf';
 import { TempoMap } from '@lib/music/tempo';
 import { type Line, tableLine } from '@lib/music/transport';
@@ -93,11 +94,7 @@ export function initSongFile(ctx: SongFileCtx) {
     try {
       d = prepare(parseSmf(await f.arrayBuffer()));
     } catch (err) {
-      plMsg(
-        err instanceof Error && err.message
-          ? `${f.name} を読めませんでした。${err.message}`
-          : `${f.name} を読めませんでした`,
-      );
+      plMsg(unreadableMsg(f.name, err));
       return;
     }
     stopSong();

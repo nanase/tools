@@ -4,7 +4,7 @@
  * 移し方は 2 段: 選んだパート全体を同じ幅で移して最も多くの音を音域に入れ、それでも外れた音だけを 1 オクターブずつ寄せる
  */
 import { GM_NAMES } from './gm';
-import { OFF, ON, PC, type Smf } from './smf';
+import { OFF, ON, PC, type Smf, SmfError } from './smf';
 
 /** パートの音: 開始と長さ（4 分音符を 1 とする拍）、ノート番号、ベロシティ（1〜127） */
 export interface FNote {
@@ -148,4 +148,14 @@ export function meterOf(starts: readonly number[]): [number, number][] {
     if (!out.length || Math.abs(out[out.length - 1][1] - len) > 1e-6) out.push([starts[i], len]);
   }
   return out;
+}
+
+/**
+ * MIDI ファイルを読めなかったときの知らせ。読めない理由（SmfError の日本語の文）を添える。
+ * それ以外の例外（ファイルの読み出しの失敗など）の文は英語なので出さない
+ */
+export function unreadableMsg(name: string, err: unknown): string {
+  return err instanceof SmfError && err.message
+    ? `${name} を読めませんでした。${err.message}`
+    : `${name} を読めませんでした`;
 }
