@@ -910,3 +910,94 @@ describe('MIDI ファイルを和音の途中の拍から弾くときの伸ば�
     expect(chorus(p)).toHaveLength(3);
   });
 });
+
+describe('演奏中に和音を消すか元に戻した後の、次に鳴る和音', () => {
+  /** 演奏が予約した和音の id の並び */
+  const queued = (p: Awaited<ReturnType<typeof sounding>>) => p.player.occ.map((o) => o.id);
+
+  it('元に戻しても、鳴っている和音をもう一度鳴らさず、次の和音へ続く', async () => {
+    const p = await sounding(3),
+      ids = p.S.song.chords.map((c) => c.id);
+    p.remember();
+    p.S.song.chords[6].b = 1;
+    p.changed();
+    expect(p.travelTo(p.undo, p.redo)).toBe(true);
+    p.changed();
+    expect(p.S.song.chords.map((c) => c.id)).toEqual(ids);
+    await runTo(1.5 * BAR);
+    expect(queued(p).slice(0, 2)).toEqual([ids[3], ids[4]]);
+  });
+
+  it('やり直しでも、和音の id は変わらない', async () => {
+    const p = await sounding(3),
+      ids = p.S.song.chords.map((c) => c.id);
+    p.remember();
+    p.S.song.chords[6].b = 1;
+    p.changed();
+    expect(p.travelTo(p.undo, p.redo)).toBe(true);
+    expect(p.travelTo(p.redo, p.undo)).toBe(true);
+    expect(p.S.song.chords.map((c) => c.id)).toEqual(ids);
+  });
+
+  it('鳴っている和音を消して、続けてそれより前の和音を消しても、次の和音が飛ばない', async () => {
+    const p = await sounding(3),
+      want = p.S.song.chords[4].id;
+    p.remove(3);
+    p.remove(0);
+    await runTo(1.5 * BAR);
+    expect(queued(p)[1]).toBe(want);
+    expect(p.curK()).toBe(p.S.song.chords.findIndex((c) => c.id === want));
+  });
+
+  it('鳴っている和音を消して、続けて次の和音も消すと、その次の和音へ続く', async () => {
+    const p = await sounding(3),
+      want = p.S.song.chords[5].id;
+    p.remove(3);
+    p.remove(3);
+    await runTo(1.5 * BAR);
+    expect(queued(p)[1]).toBe(want);
+  });
+
+  it('鳴っている末尾の和音を消して、続けて前の和音を消すと、くり返しで頭へ戻る', async () => {
+    const p = await sounding(7),
+      want = p.S.song.chords[0].id;
+    p.remove(7);
+    p.remove(6);
+    await runTo(1.5 * BAR);
+    expect(queued(p)[1]).toBe(want);
+  });
+});
+
+describe('MIDI ファイルのバンドを並べ直したときのギター', () => {
+  /** ギターの撥弦を送る呼び出しの、時刻と音 */
+  async function plucked(rebarAt: number) {
+    const smf = parseSmf(chordSmf([C, F, G, G])),
+      p = await openPage(midiSong('x', smf, partsOf(smf)));
+    if (p.S.M) p.S.M.band = true;
+    /* ギターの音だけ本物にする（モジュールは試験ごとに読み直すので、ここで読む） */
+    const { CpAudio } = await import('../src/tools/chord-progression/audio'),
+      { GtrVoices } = await import('../src/tools/chord-progression/gtr');
+    const real = CpAudio.prototype.note.bind(p.audio);
+    p.note.mockImplementation((x, w, e, d) => (x.v === 'gtr' ? real(x, w, e, d) : undefined));
+    const got: string[] = [];
+    vi.spyOn(GtrVoices.prototype, 'pluck').mockImplementation(
+      (_k, _t, m, at) => void got.push(`${at.toFixed(3)}:${m}`),
+    );
+    void p.play();
+    await loaded();
+    await runTo(rebarAt);
+    p.S.met = true;
+    p.mplay.rebar();
+    await runTo(LEAD + BAR);
+    return got;
+  }
+
+  it.each([
+    ['まだ送っていない撥弦', LEAD + BAR / 4 + 0.02],
+    ['もうワークレットへ送った撥弦', 0.75],
+  ])('並べ直す直前に予約した%sを、二重に弾かない', async (_, at) => {
+    const got = await plucked(at);
+    expect(got.length).toBeGreaterThan(0);
+    expect(new Set(got).size).toBe(got.length);
+  });
+});

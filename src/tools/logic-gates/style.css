@@ -14,8 +14,9 @@
 }
 
 /* 回路の選択: ‹ 選択欄 › と回路の説明を 1 行に */
-.lg-rp{margin-left:auto;padding:1px 8px;border-radius:10px;background:var(--focus);color:var(--surface);font-size:12px;font-weight:700;visibility:hidden}
-.lg-rp.on{visibility:visible}
+/* 過去の状態の札。空の間も場所は取り、背景だけ消す（visibility:hidden にすると読み上げの対象から外れる） */
+.lg-rp{margin-left:auto;padding:1px 8px;border-radius:10px;background:var(--focus);color:var(--surface);font-size:12px;font-weight:700}
+.lg-rp:empty{background:none}
 
 /* 作業台: ライトテーマは白地に細かい罫線と 5 マスごとの太い罫線（部品は罫線にそろえない） */
 .lg-bench{display:flex;justify-content:center;overflow:hidden;padding:12px 8px;border:1px solid var(--line);border-radius:4px;background-color:var(--lc-bench);
