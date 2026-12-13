@@ -59,12 +59,6 @@
   .ip-tp .seg{grid-column:1/-1}
 }
 
-/* 条件の表の数値の行（L・v・θ）: 値の欄 150px・単位・↺ と並べると、表の枠（.ptab）が 328px 未満では項目名の欄が 68px を切り、
-   360px では 38px（1 字ずつ縦に折れる）、320px では 0px になる。そこでは項目名を上の段へ置き、値の欄と単位をその下の段へ置く */
-@container (max-width:327.98px){
-  #impact .prow.num{grid-template-columns:var(--sw) minmax(0,1fr) var(--uw) 24px;grid-template-areas:"sym name name rst" ". val unit unit" ". sub sub sub";row-gap:4px}
-}
-
 /* 計算結果 */
 /* 値の欄に入らず … で切れるものを、枠（.a-out）の幅で直す。2 列は枠の幅 360px 未満、3 列はそれ以上。
    形の名前（いちばん長い「中央丘クレーター」は 8 字）は字を小さくする。欄の幅は 2 列が (枠 - 20px) / 2、3 列が (枠 - 40px) / 3。

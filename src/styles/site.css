@@ -390,6 +390,11 @@ a.unit:hover h3{text-decoration:underline;text-decoration-color:var(--ink-3);tex
   .prow.segr{grid-template-columns:var(--sw) minmax(0,1fr) 24px;grid-template-areas:"sym name rst" ". val val" ". sub sub";row-gap:4px;padding-bottom:8px}
   .prow.segr .c-val .seg:not(:has(button:nth-child(4))) button{white-space:normal;line-height:1.15}
 }
+/* 数値の行（ParamRow）: 値の欄 150px・単位・↺ と並べると、行を入れた枠（.ptab など）が 328px 未満では項目名の欄が 68px を切り、
+   画面の幅 360px では 38px（1 字ずつ縦に折れる）、320px では 0px になる。そこでは項目名を上の段へ置き、値の欄と単位をその下の段へ置く */
+@container (max-width:327.98px){
+  .prow.num{grid-template-columns:var(--sw) minmax(0,1fr) var(--uw) 24px;grid-template-areas:"sym name name rst" ". val unit unit" ". sub sub sub";row-gap:4px}
+}
 .prow.wide{grid-template-columns:var(--sw) minmax(0,1fr) 24px;grid-template-areas:"sym name rst" ". sub sub"}
 .c-val .seg{display:flex;width:100%}
 .c-val .seg button{flex:1 1 auto;min-width:0;white-space:nowrap;height:30px;padding:0 8px;font:500 12.5px/1.2 var(--sans)}
