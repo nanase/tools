@@ -3,7 +3,8 @@
  * 描画（HaloRenderer）・入力の部品・画面の部品だけを偽物に替える
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { GL_LOST } from '../src/tools/halo/notice';
+import { GL_LOST } from '../src/lib/gfx/context-loss';
+import { ContextLostError } from '../src/lib/gfx/gl-program';
 import type { Fake } from './helpers/fake-element';
 import { fakeElement } from './helpers/fake-element';
 import type { fakeDom } from './helpers/fake-page';
@@ -62,6 +63,8 @@ vi.mock('../src/tools/halo/render', () => ({
     rays = 0;
     maxRays = 1e9;
     float32 = true;
+    /** 映像を 1 度でも出したか（本物は、失ったあとの描画を数えない） */
+    drawn = false;
     ready: Promise<void>;
     private calls: string[];
     constructor() {
@@ -82,6 +85,7 @@ vi.mock('../src/tools/halo/render', () => ({
     finish() {}
     draw() {
       this.calls.push('draw');
+      this.drawn = true;
     }
   },
 }));
@@ -111,7 +115,10 @@ async function openPage() {
   await import('../src/tools/halo/client');
   const dom = h.dom as NonNullable<typeof h.dom>;
   const el = (s: string): Fake => dom.$(s);
+  const classes = new Set<string>();
+  el('#hv').classList = { add: (c: string) => classes.add(c), remove: (c: string) => classes.delete(c) };
   return {
+    nogl: () => classes.has('nogl'),
     msg: () => el('#hv-msg'),
     busy: () => el('#hv-busy'),
     /** 画面の更新を 1 回進める（次の更新が頼まれていなければ false） */
@@ -171,6 +178,35 @@ describe('空の映像の準備の後に文脈を失ったとき', () => {
     for (let i = 0; i < 3; i++) p.step();
     expect(h.made[0].calls).toEqual([]);
     expect(p.msg().textContent).toBe(GL_LOST);
+  });
+
+  it('準備の途中に失ったら、描いていないキャンバスが白く出ないように隠す（準備の失敗としても届く）', async () => {
+    const p = await openPage();
+    p.lose();
+    expect(p.nogl()).toBe(true);
+    h.made[0].settle.ng(new ContextLostError());
+    await flush();
+    expect(p.nogl()).toBe(true);
+    expect(p.msg().textContent).toBe(GL_LOST);
+  });
+
+  it('準備が終わっても 1 度も描かないうちに失ったら、キャンバスを隠す', async () => {
+    const p = await openPage();
+    h.made[0].settle.ok();
+    await flush();
+    p.lose();
+    expect(p.nogl()).toBe(true);
+  });
+
+  it('映像を出したあとに失ったら、描いた絵を残す', async () => {
+    const p = await openPage();
+    h.made[0].settle.ok();
+    await flush();
+    p.step();
+    expect(h.made[0].calls).toContain('draw');
+    p.lose();
+    expect(p.msg().textContent).toBe(GL_LOST);
+    expect(p.nogl()).toBe(false);
   });
 
   it('失ったあとに別の失敗が届いても、読み込み直しの頼みを消さない', async () => {

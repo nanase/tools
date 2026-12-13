@@ -2,6 +2,7 @@
  * ハロのページの入口: 入力 → 光線の追跡（WebGL2、少しずつためる）→ 空の映像・名前・光路の図・計算結果
  */
 
+import { onContextLoss, showGLLost, showGLNotice } from '@lib/gfx/context-loss';
 import { perfNow } from '@lib/num/clock';
 import { minus } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
@@ -32,7 +33,7 @@ import {
   toApparent,
   type V3,
 } from './labels';
-import { GL_LOST, skyNotice } from './notice';
+import { skyNotice } from './notice';
 import { fix, type Key, PARAMS, POP_PARAMS, type PopKey, sig } from './params';
 import { HaloRenderer } from './render';
 import { apparent, groundT, MAX_POP, presetOf } from './scene';
@@ -227,13 +228,11 @@ const canvas = $<HTMLCanvasElement>('#hvc'),
 let R: HaloRenderer | null = null,
   /** 文脈を失った。失ったら描くのをやめ、読み込み直しを頼む（戻ったあとの作り直しはしない） */
   lost = false;
+const notice = { msg, view: hv, busy };
 function noGl(e: unknown): void {
   /* 失ったあとに届いた別の失敗で、読み込み直しの頼みを書き換えない */
   if (lost) return;
-  busy.hidden = true;
-  msg.hidden = false;
-  msg.textContent = skyNotice(e, 'main');
-  hv.classList.add('nogl');
+  showGLNotice(notice, skyNotice(e, 'main'));
 }
 try {
   const r = new HaloRenderer(canvas, 1024);
@@ -246,18 +245,19 @@ try {
 } catch (e) {
   noGl(e);
 }
-/* 文脈を失ったら、描くのをやめて理由を出す（写真と比べる欄と同じ）。準備の途中に失ったときは、準備の失敗としても届く（同じ文言） */
-canvas.addEventListener('webglcontextlost', (e) => {
-  e.preventDefault();
-  lost = true;
-  R = null;
-  cancelAnimationFrame(raf);
-  raf = 0;
-  busy.hidden = true;
-  msg.hidden = false;
-  msg.textContent = GL_LOST;
-  /* 名前の札は映像の上に重ねているので、映像がないなら消す */
-  later('lab');
+/* 文脈を失ったら、描くのをやめて理由を出す（写真と比べる欄と同じ）。準備の途中に失ったときは、準備の失敗としても届く（同じ文言）。
+   映像を 1 度も出していないなら、描いていないキャンバスが白く出て知らせが読めないので、キャンバスを隠す */
+onContextLoss(canvas, {
+  lost: () => {
+    lost = true;
+    const drawn = R?.drawn ?? false;
+    R = null;
+    cancelAnimationFrame(raf);
+    raf = 0;
+    showGLLost(notice, drawn);
+    /* 名前の札は映像の上に重ねているので、映像がないなら消す */
+    later('lab');
+  },
 });
 
 /** 視線のずらし（ドラッグ）[°] */

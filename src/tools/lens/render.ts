@@ -4,7 +4,7 @@
  */
 
 import { createFullscreenTriangle, getGL2 } from '@lib/gfx/gl';
-import { programReady, startProgram } from '@lib/gfx/gl-program';
+import { ContextLostError, programReady, startProgram } from '@lib/gfx/gl-program';
 import { perfNow } from '@lib/num/clock';
 import { DISPLAY_FRAG, traceFrag, VERT } from './shader';
 import { placeholder, type Raw, type Sky } from './sky-tex';
@@ -75,6 +75,10 @@ export class Renderer {
   private raf = 0;
   private lastT = 0;
   private visible = true;
+  /** 文脈を失った。失ったら描くのをやめる（戻ったあとの作り直しはしない） */
+  private lost = false;
+  /** 映像を 1 度でも出した */
+  private drawn = false;
   /** 天体の地図（月・木星・土星・環）と明るさの倍率 */
   private skyTex: WebGLTexture[] = [];
   private skyK: Sky['k'] = [1, 1, 1, 1, 1];
@@ -88,6 +92,8 @@ export class Renderer {
   onFail?: (e: unknown) => void;
   /** いまのレンズの追跡のシェーダが使えるかが変わったことを知らせる。使えないレンズでは映像を出せないが、ほかのレンズなら出せる */
   onLensFail?: (failed: boolean, e?: unknown) => void;
+  /** 文脈を失った（準備の途中に失ったときも、準備の失敗ではなくこちらで知らせる）。drawn は、失う前に映像を 1 度でも出したか */
+  onLost?: (drawn: boolean) => void;
 
   constructor(private readonly canvas: HTMLCanvasElement) {
     const gl = getGL2(
@@ -96,7 +102,7 @@ export class Renderer {
       { float: true },
     );
     this.gl = gl;
-    this.vao = createFullscreenTriangle(gl);
+    this.vao = createFullscreenTriangle(gl).vao;
     this.setSky(placeholder());
     this.program(
       DISPLAY_FRAG,
@@ -117,10 +123,22 @@ export class Renderer {
   private program(frag: string, names: string[], done: (pr: Prog) => void, fail: (e: unknown) => void): void {
     const gl = this.gl;
     const p = startProgram(gl, VERT, frag, 'aPos');
-    programReady(gl, p).then(() => {
-      done({ p, u: new Map(names.map((n) => [n, gl.getUniformLocation(p, n)])) });
-      this.kick();
-    }, fail);
+    programReady(gl, p).then(
+      () => {
+        done({ p, u: new Map(names.map((n) => [n, gl.getUniformLocation(p, n)])) });
+        this.kick();
+      },
+      (e) => (e instanceof ContextLostError ? this.lose() : fail(e)),
+    );
+  }
+
+  /** 文脈を失った。描くのをやめ（更新も待ちの知らせも続けない）、知らせる */
+  lose(): void {
+    if (this.lost) return;
+    this.lost = true;
+    if (this.raf) cancelAnimationFrame(this.raf);
+    this.raf = 0;
+    this.onLost?.(this.drawn);
   }
 
   /** 面の数に合う追跡のシェーダ。準備中は null（初めての面の数なら準備を始める） */
@@ -242,12 +260,12 @@ export class Renderer {
   }
 
   private kick(): void {
-    if (!this.raf) this.raf = requestAnimationFrame(this.tick);
+    if (!this.raf && !this.lost) this.raf = requestAnimationFrame(this.tick);
   }
 
   private tick = (t: number): void => {
     this.raf = 0;
-    if (!this.lens || !this.vw || !this.visible || document.hidden) return;
+    if (this.lost || !this.lens || !this.vw || !this.visible || document.hidden) return;
     /* いまのレンズの追跡のシェーダが使えるかが変わったら知らせる。使えないレンズは待たない（ほかのレンズなら描ける） */
     const bad = this.failed.get(this.lens.ns) ?? null;
     if (bad !== this.told) {
@@ -346,6 +364,8 @@ export class Renderer {
     if (!this.disp) return;
     const gl = this.gl,
       { p, u } = this.disp;
+    /* 失ったあとの描画は画面に届かない（失ったことの知らせは、このあとにイベントで届く） */
+    if (!gl.isContextLost()) this.drawn = true;
     gl.useProgram(p);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, this.canvas.width, this.canvas.height);

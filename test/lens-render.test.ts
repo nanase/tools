@@ -27,6 +27,10 @@ beforeEach(() => {
   vi.useFakeTimers();
   frames = [];
   vi.stubGlobal('requestAnimationFrame', (f: (t: number) => void) => frames.push(f));
+  /* 取り消された更新は届かない */
+  vi.stubGlobal('cancelAnimationFrame', (id: number) => {
+    frames[id - 1] = () => undefined;
+  });
   vi.stubGlobal(
     'IntersectionObserver',
     class {
@@ -113,5 +117,95 @@ describe('表示用のシェーダの準備の失敗', () => {
     r.onFail = fatal;
     await settle();
     expect(fatal).toHaveBeenCalledOnce();
+  });
+});
+
+/** lose() を呼ぶと文脈を失う偽の文脈。失ったあとは、リンクの結果も記録も読めない（null と false） */
+function lostGL() {
+  const { gl: base } = fakeRenderGL();
+  let lost = false;
+  const gl = new Proxy(base, {
+    get(t, k) {
+      if (k === 'isContextLost') return () => lost;
+      if (lost && (k === 'getProgramParameter' || k === 'getProgramInfoLog' || k === 'getShaderInfoLog'))
+        return () => (k === 'getProgramParameter' ? false : null);
+      return Reflect.get(t, k);
+    },
+  });
+  return { gl, lose: () => (lost = true) };
+}
+
+describe('文脈の喪失', () => {
+  it('準備の途中に失ったら、準備ができなかったとは知らせず、失ったと知らせる', async () => {
+    const { gl, lose } = lostGL();
+    const r = new Renderer(canvasOf(gl));
+    const fatal = vi.fn(),
+      lensFail = vi.fn(),
+      onLost = vi.fn();
+    r.onFail = fatal;
+    r.onLensFail = lensFail;
+    r.onLost = onLost;
+    r.set(lensOf(2), VIEW);
+    lose();
+    await settle();
+    /* 映像はまだ 1 度も出していない */
+    expect(onLost).toHaveBeenCalledExactlyOnceWith(false);
+    expect(fatal).not.toHaveBeenCalled();
+    expect(lensFail).not.toHaveBeenCalled();
+  });
+
+  it('映像を出したあとに失ったら、出したことを添えて知らせる', async () => {
+    const { gl } = lostGL();
+    const r = new Renderer(canvasOf(gl));
+    const onLost = vi.fn();
+    r.onLost = onLost;
+    r.set(lensOf(2), VIEW);
+    await settle();
+    r.lose();
+    expect(onLost).toHaveBeenCalledExactlyOnceWith(true);
+  });
+
+  it('失ったあとは、画面の更新も待ちの知らせも続けない', async () => {
+    const { gl } = lostGL();
+    const r = new Renderer(canvasOf(gl));
+    const wait = vi.fn();
+    r.onWait = wait;
+    r.set(lensOf(2), VIEW);
+    frames.shift()?.(1000);
+    expect(wait).toHaveBeenLastCalledWith(true);
+    wait.mockClear();
+    r.lose();
+    /* 準備が終わっても、頼まれていた更新が届いても、描き直しを頼まない */
+    frames.length = 0;
+    await settle();
+    r.redraw();
+    r.set(lensOf(3), VIEW);
+    expect(frames).toHaveLength(0);
+    expect(wait).not.toHaveBeenCalled();
+  });
+
+  it('失ったあとに描いたものは出したことにしない（画面に届かない）', async () => {
+    const { gl, lose } = lostGL();
+    const r = new Renderer(canvasOf(gl));
+    const onLost = vi.fn();
+    r.onLost = onLost;
+    r.set(lensOf(2), VIEW);
+    /* 追跡のシェーダの準備を始め（1 回目の更新）、終わったところで失う。次の更新の描画は画面に届かない */
+    frames.shift()?.(1000);
+    await vi.advanceTimersByTimeAsync(300);
+    lose();
+    frames.shift()?.(1030);
+    r.lose();
+    expect(onLost).toHaveBeenCalledExactlyOnceWith(false);
+  });
+
+  it('失ったと何度知らされても、知らせは 1 回', () => {
+    const { gl } = lostGL();
+    const r = new Renderer(canvasOf(gl));
+    const onLost = vi.fn();
+    r.onLost = onLost;
+    r.lose();
+    r.lose();
+    expect(onLost).toHaveBeenCalledOnce();
   });
 });

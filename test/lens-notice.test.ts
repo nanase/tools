@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { GL_LOST } from '../src/lib/gfx/context-loss';
 import { videoMessage, videoNotice } from '../src/tools/lens/notice';
 
 const UNSUPPORTED =
@@ -32,7 +33,7 @@ function els() {
   return {
     msg: { hidden: true, textContent: '' } as unknown as HTMLElement,
     busy: { hidden: false } as unknown as HTMLElement,
-    lv: {
+    view: {
       classList: { add: (c: string) => classes.add(c), remove: (c: string) => classes.delete(c) },
     } as unknown as HTMLElement,
     nogl: () => classes.has('nogl'),
@@ -77,13 +78,33 @@ describe('videoMessage', () => {
     expect(e.nogl()).toBe(true);
   });
 
-  it('文脈を失ったあとの知らせは、レンズを替えても書き換えない', () => {
+  it('文脈を失ったら、halo と同じ文言で読み込み直しを頼み、待ちの表示は消す', () => {
     const e = els();
     const v = videoMessage(e);
-    v.lost();
+    v.lost(true);
+    expect(e.msg.hidden).toBe(false);
+    expect(e.msg.textContent).toBe('GPU の描画が止まりました。ページを読み込み直してください');
+    expect(e.msg.textContent).toBe(GL_LOST);
+    expect(e.busy.hidden).toBe(true);
+  });
+
+  it('映像を 1 度も出さずに文脈を失ったら、白いキャンバスを隠して知らせを読めるようにする', () => {
+    const e = els();
+    const v = videoMessage(e);
+    v.lost(false);
+    expect(e.msg.textContent).toBe(GL_LOST);
+    expect(e.nogl()).toBe(true);
+  });
+
+  it('文脈を失ったあとの知らせは、レンズを替えても別の失敗が届いても書き換えない', () => {
+    const e = els();
+    const v = videoMessage(e);
+    v.lost(true);
     v.lensFail(false);
     v.lensFail(true, new Error('link log'));
+    v.fail(new Error('link log'));
     expect(e.msg.hidden).toBe(false);
-    expect(e.msg.textContent).toBe('描画が中断されました。ページを開き直してください');
+    expect(e.msg.textContent).toBe(GL_LOST);
+    expect(e.nogl()).toBe(false);
   });
 });
