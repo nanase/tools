@@ -121,6 +121,7 @@ export function createPlay(c: PlayCtx) {
       };
     },
     changed: () => {
+      pending = 0;
       for (const k of fingerCache.keys()) if (k.startsWith('file|')) fingerCache.delete(k);
       if (P) stopPiece();
       void showLine();
@@ -356,18 +357,21 @@ export function createPlay(c: PlayCtx) {
   function syncPlay(): void {
     transport.sync();
   }
-  /** 拍 from（楽譜の拍）から演奏する */
-  async function startPiece(from: number): Promise<void> {
+  /** 弾き始めの通し番号と、音の準備と曲の読み込みを待っている弾き始めの番号（待っていなければ 0） */
+  let startSeq = 0,
+    pending = 0;
+  /** 音の準備をして、選んでいる曲を読み込む。弾けなければ知らせて null。弾き始め id を取りやめたら、知らせずに null */
+  async function loadPiece(id: number): Promise<{ pc: Piece; pl: PieceData } | null> {
     const ok = await audio.ready();
+    if (pending !== id) return null;
     if (!ok) {
       sndMsg(NO_SOUND);
-      return;
+      return null;
     }
-    const pc = player.current(),
-      rev = player.revision;
+    const pc = player.current();
     if (!pc) {
       sndMsg(NO_PART);
-      return;
+      return null;
     }
     sndMsg('');
     if (tun.value !== pc.tuning) {
@@ -381,10 +385,32 @@ export function createPlay(c: PlayCtx) {
     try {
       pl = await placedOf(pc);
     } catch {
-      if (player.revision === rev) sndMsg('曲を読み込めませんでした');
+      if (pending === id) sndMsg('曲を読み込めませんでした');
+      return null;
+    }
+    return pending === id ? { pc, pl } : null;
+  }
+  /**
+   * 演奏の位置の拍（楽譜の拍）から演奏する。待つ間の操作は弾き始めたあとの同じ操作と同じにする: 押し直しと曲やパートの
+   * 選び直し（ファイルを開くのも含む）は取りやめ、位置を動かしたら動かした先から弾く
+   */
+  async function startPiece(): Promise<void> {
+    if (pending) {
+      pending = 0;
       return;
     }
-    if (P || player.revision !== rev) return;
+    const id = ++startSeq;
+    pending = id;
+    /* 例外になったときも、待ちを終える（終えないと、次の押し直しが取りやめになるだけで始まらない） */
+    const loaded = await loadPiece(id).catch((e) => {
+      if (pending === id) pending = 0;
+      throw e;
+    });
+    if (pending !== id) return;
+    pending = 0;
+    if (!loaded || P) return;
+    const { pc, pl } = loaded,
+      from = transport.at;
     /* 押さえていたコードは離す（左手は曲の運指で動く） */
     releaseChord();
     const tmap = new TempoMap(pl.tempo),
