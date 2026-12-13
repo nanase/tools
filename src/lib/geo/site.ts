@@ -9,6 +9,7 @@
 import type { Obs } from '../astro/observer';
 import { $, esc, norm } from '../ui/dom';
 import { store, stored } from '../ui/store';
+import { askWorker } from '../ui/worker-ask';
 import { loadLand } from './land';
 
 export interface Place {
@@ -52,10 +53,29 @@ const D = Math.PI / 180;
 const kata2hira = (s: string) => s.replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
 
 let places: Row[] | null = null;
-/** 地名の一覧を読む（初めて呼んだときに読み、以後は同じものを返す） */
-export async function loadPlaces(): Promise<Row[]> {
-  if (!places) places = (await import('./places.json')).default as Row[];
-  return places;
+let loading: Promise<Row[]> | null = null;
+/** 地名の一覧を読む。import() が失敗したら Worker で読み直す（lib/ui/worker-ask.ts）。読めたものは覚え、失敗は覚えない */
+async function readPlaces(): Promise<Row[]> {
+  try {
+    return (await import('./places.json')).default as Row[];
+  } catch {
+    return askWorker<null, Row[]>(
+      () => new Worker(new URL('./places-worker.ts', import.meta.url), { type: 'module' }),
+      null,
+    );
+  }
+}
+/** 地名の一覧を読む（初めて呼んだときに読み、以後は同じものを返す。読み込み中の呼び出しは同じ読み込みを待つ） */
+export function loadPlaces(): Promise<Row[]> {
+  if (places) return Promise.resolve(places);
+  loading ??= readPlaces().then(
+    (r) => (places = r),
+    (e) => {
+      loading = null;
+      throw e;
+    },
+  );
+  return loading;
 }
 
 /** 一覧の行を観測地にする */
@@ -110,17 +130,31 @@ export const preloadPlaces = (): void => void loadPlaces().catch(() => undefined
 let begun = 0;
 /** 今の観測地を決めた操作の番号 */
 let decided = 0;
+/** 結果を待っている操作が、後に始まった操作に観測地を決められたときの知らせ（操作の番号 → 知らせ） */
+const lost = new Map<number, () => void>();
 /**
  * 地名の一覧や位置を待つ操作の始まりに呼び、返る関数は観測地を決める直前に呼ぶ。後に始まった操作がもう観測地を
  * 決めていれば false で、結果を捨てる。失敗して何も決めなかった操作は、先に始まった操作を捨てさせない
+ * @param onLost 待っている間に、後に始まった操作が観測地を決めたとき（待っている間の案内を消すのに使う）
+ * @returns 観測地を決める直前に呼ぶ関数。決めずに終わるときは release() で onLost の登録を外す
  */
-export function claimSite(): () => boolean {
+export function claimSite(onLost?: () => void): (() => boolean) & { release: () => void } {
   const n = ++begun;
-  return () => {
+  if (onLost) lost.set(n, onLost);
+  /** 観測地を決めずに終わった操作が、知らせの登録を外す */
+  const release = () => void lost.delete(n);
+  const claim = () => {
+    lost.delete(n);
     if (n < decided) return false;
     decided = n;
+    for (const [m, f] of lost)
+      if (m < n) {
+        lost.delete(m);
+        f();
+      }
     return true;
   };
+  return Object.assign(claim, { release });
 }
 
 /** 待たずに観測地を決める操作（検索の候補・緯度の行など）で呼ぶ。待っている先の操作の結果を捨てさせる */
@@ -149,23 +183,39 @@ export const HERE_TEXT: HereText = {
   denied: '現在地を使えませんでした（位置情報の許可を確かめてください）',
 };
 
+/** 案内を出している現在地の取得の番号（後の取得が始まったら、前の取得は案内を出さない） */
+let hereAt = 0;
+
 /**
- * 現在地を調べて観測地にする
+ * 現在地を調べて観測地にする。調べている間に別の地点が決まったら、取得中の案内を消し、あとの結果も失敗の案内も出さない
  * @param say 案内の文を出す（空の文字列で消す）
  * @param set 観測地が決まったとき
  */
 export function locateHere(say: (msg: string) => void, set: (p: Place) => void, text: HereText = HERE_TEXT): void {
+  const mine = ++hereAt;
+  /** 取得の結果を待っている間 */
+  let waiting = true;
+  /** 案内を出す。後の取得が始まっていたら出さない */
+  const tell = (msg: string) => {
+    if (hereAt === mine) say(msg);
+  };
   if (!navigator.geolocation) {
-    say(text.none);
+    tell(text.none);
     return;
   }
-  const claim = claimSite();
-  say(text.busy);
+  const claim = claimSite(() => {
+    if (!waiting) return;
+    waiting = false;
+    tell('');
+  });
+  tell(text.busy);
   navigator.geolocation.getCurrentPosition(
     async (pos) => {
+      if (!waiting) return;
+      waiting = false;
       const lat = pos.coords.latitude,
         lon = pos.coords.longitude;
-      say('');
+      tell('');
       // 地名は補足に使うだけなので、一覧を読めなければ付けずに現在地にする
       const near = await nearestPlace(lat, lon, 10).catch(() => null);
       if (!claim()) return;
@@ -177,7 +227,12 @@ export function locateHere(say: (msg: string) => void, set: (p: Place) => void, 
         h: Math.max(0, Math.round(pos.coords.altitude ?? 0)),
       });
     },
-    () => say(text.denied),
+    () => {
+      if (!waiting) return;
+      waiting = false;
+      claim.release();
+      tell(text.denied);
+    },
     { maximumAge: 600000, timeout: 15000 },
   );
 }

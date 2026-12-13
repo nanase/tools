@@ -1,4 +1,4 @@
-/* シェーダとプログラムを作る所だけの偽の WebGL2 の文脈 */
+/* 偽の WebGL2 の文脈。fakeShaderGL はシェーダとプログラムを作る所だけ、fakeRenderGL は描画の準備まで通す */
 
 interface Shader {
   type: number;
@@ -73,3 +73,29 @@ export function fakeShaderGL(fail?: ShaderFailure) {
   };
   return { gl: gl as unknown as WebGL2RenderingContext, left };
 }
+
+/** 描画の準備まで通す偽の文脈で拡張として返すもの（float の描画と加算） */
+const EXTENSIONS = new Set(['EXT_color_buffer_float', 'EXT_float_blend']);
+
+/**
+ * シェーダとプログラムは fakeShaderGL と同じに数え、ほかの関数は何もせず、定数は 0 を返す文脈。
+ * 並列コンパイルの拡張は無い（programReady は少し待ってから結果を聞く）
+ */
+export function fakeRenderGL(fail?: ShaderFailure) {
+  const { gl: base, left } = fakeShaderGL(fail);
+  const own: Record<string, unknown> = {
+    getExtension: (n: string) => (EXTENSIONS.has(n) ? {} : null),
+  };
+  const gl = new Proxy(base as unknown as Record<string, unknown>, {
+    get(t, k) {
+      if (typeof k !== 'string') return undefined;
+      if (k in own) return own[k];
+      if (k in t) return t[k];
+      return /^[A-Z][A-Z0-9_]*$/.test(k) ? 0 : () => undefined;
+    },
+  }) as unknown as WebGL2RenderingContext;
+  return { gl, left };
+}
+
+/** getContext が gl を返すだけの偽のキャンバス */
+export const canvasOf = (gl: WebGL2RenderingContext) => ({ getContext: () => gl }) as unknown as HTMLCanvasElement;
