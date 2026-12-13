@@ -32,4 +32,12 @@ describe('HaloRenderer の後始末', () => {
     /* 全天図・空・照らされ方・多重散乱のテクスチャ 4 枚、描き先の枠 2 本、頂点配列 2 本 */
     expect(resources()).toMatchObject({ textures: 4, framebuffers: 2, vertexArrays: 2 });
   });
+
+  it('コンストラクタが途中で投げたら、作りかけのプログラム・テクスチャ・描き先・頂点配列を消す', () => {
+    /* 4 本目（多重散乱）のシェーダを作れない。前の 3 本のプログラムと、テクスチャ・枠・頂点配列は作り終えている */
+    const { gl, left, resources } = fakeRenderGL('fourth');
+    expect(() => new HaloRenderer(canvasOf(gl), 8)).toThrow('shader');
+    expect(left()).toEqual({ programs: 0, shaders: 0 });
+    expect(resources()).toEqual({ textures: 0, framebuffers: 0, vertexArrays: 0 });
+  });
 });

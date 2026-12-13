@@ -1,0 +1,193 @@
+/**
+ * ハロのページの、空の映像の準備と文脈の喪失。ページの入口（client.ts）はそのまま読み込み、
+ * 描画（HaloRenderer）・入力の部品・画面の部品だけを偽物に替える
+ */
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { GL_LOST } from '../src/tools/halo/notice';
+import type { Fake } from './helpers/fake-element';
+import { fakeElement } from './helpers/fake-element';
+import type { fakeDom } from './helpers/fake-page';
+
+const h = vi.hoisted(() => ({
+  dom: null as null | ReturnType<typeof fakeDom>,
+  /** 作った HaloRenderer と、その ready を決める手段 */
+  made: [] as { settle: { ok: () => void; ng: (e: Error) => void }; calls: string[] }[],
+}));
+
+vi.mock('../src/lib/ui/dom', async () => {
+  h.dom = (await import('./helpers/fake-page')).fakeDom();
+  return { ...h.dom, esc: (s: string) => s };
+});
+vi.mock('../src/lib/page/tool-page', () => ({ initToolPage: () => undefined }));
+vi.mock('../src/lib/ui/fullscreen', () => ({ initFullscreen: () => undefined }));
+vi.mock('../src/lib/ui/keep-height', () => ({ reserveHeight: () => undefined }));
+vi.mock('../src/lib/ui/reset', () => ({ addRow: () => undefined, mark: () => undefined }));
+vi.mock('../src/lib/ui/store', () => ({ store: () => undefined, forget: () => undefined, stored: () => undefined }));
+vi.mock('../src/lib/ui/choice', () => ({
+  Choice: class {
+    root = fakeElement();
+    value: string;
+    constructor(root: { sel: string }) {
+      const first: Record<string, string> = {
+        '#p-src': 'sun',
+        '#p-mode': 'photo',
+        '#p-mode2': 'photo',
+        '#p-proj': 'fish',
+        '#p-names': 'off',
+        '#p-hsel': '22',
+      };
+      this.value = first[root.sel] ?? '';
+    }
+    set(v: string) {
+      this.value = v;
+    }
+  },
+}));
+vi.mock('../src/lib/ui/param', () => ({
+  ParamGroup: class {
+    private v: Record<string, number>;
+    constructor(defs: { k: string; v: number }[]) {
+      this.v = Object.fromEntries(defs.map((d) => [d.k, d.v]));
+    }
+    get = (k: string) => this.v[k];
+    on = () => undefined;
+    update = () => undefined;
+    set = () => undefined;
+    setOff = () => undefined;
+  },
+}));
+vi.mock('../src/tools/halo/compare', () => ({ initCompare: () => undefined }));
+vi.mock('../src/tools/halo/render', () => ({
+  HaloRenderer: class {
+    rays = 0;
+    maxRays = 1e9;
+    float32 = true;
+    ready: Promise<void>;
+    private calls: string[];
+    constructor() {
+      let settle!: { ok: () => void; ng: (e: Error) => void };
+      this.ready = new Promise((ok, ng) => {
+        settle = { ok, ng };
+      });
+      this.calls = [];
+      h.made.push({ settle, calls: this.calls });
+    }
+    setSource() {}
+    setCrystals() {}
+    setCloud() {}
+    traceRays(n: number) {
+      this.calls.push('trace');
+      this.rays += n;
+    }
+    finish() {}
+    draw() {
+      this.calls.push('draw');
+    }
+  },
+}));
+
+const flush = () => new Promise((r) => setTimeout(r, 0));
+
+/** ページを開き、画面の更新を 1 回進める手段と、キャンバスが文脈を失ったことを知らせる手段を返す */
+async function openPage() {
+  vi.resetModules();
+  let tick: (() => void) | null = null;
+  vi.stubGlobal('requestAnimationFrame', (f: () => void) => {
+    tick = f;
+    return 1;
+  });
+  vi.stubGlobal('cancelAnimationFrame', () => {
+    tick = null;
+  });
+  for (const name of ['ResizeObserver', 'IntersectionObserver'])
+    vi.stubGlobal(
+      name,
+      class {
+        observe() {}
+      },
+    );
+  vi.stubGlobal('devicePixelRatio', 1);
+  vi.stubGlobal('document', { hidden: false, addEventListener: () => undefined, createElement: () => fakeElement() });
+  await import('../src/tools/halo/client');
+  const dom = h.dom as NonNullable<typeof h.dom>;
+  const el = (s: string): Fake => dom.$(s);
+  return {
+    msg: () => el('#hv-msg'),
+    busy: () => el('#hv-busy'),
+    /** 画面の更新を 1 回進める（次の更新が頼まれていなければ false） */
+    step: () => {
+      const f = tick;
+      tick = null;
+      f?.();
+      return !!f;
+    },
+    pending: () => tick !== null,
+    lose: () => {
+      let prevented = false;
+      el('#hvc').fire('webglcontextlost', { preventDefault: () => (prevented = true) });
+      return prevented;
+    },
+  };
+}
+
+beforeEach(() => {
+  h.made.length = 0;
+});
+afterEach(() => vi.unstubAllGlobals());
+
+describe('空の映像の準備の後に文脈を失ったとき', () => {
+  it('描くのをやめ、理由を出す', async () => {
+    const p = await openPage();
+    h.made[0].settle.ok();
+    await flush();
+    p.step();
+    expect(h.made[0].calls).toContain('trace');
+    expect(h.made[0].calls).toContain('draw');
+    h.made[0].calls.length = 0;
+    expect(p.lose()).toBe(true);
+    expect(p.msg().hidden).toBe(false);
+    expect(p.msg().textContent).toBe(GL_LOST);
+    /* 失ったあとの更新で、光線をためたり描いたりしない */
+    for (let i = 0; i < 3; i++) p.step();
+    expect(h.made[0].calls).toEqual([]);
+  });
+
+  it('続けて光線をためる更新を頼み続けない', async () => {
+    const p = await openPage();
+    h.made[0].settle.ok();
+    await flush();
+    p.step();
+    p.lose();
+    p.step();
+    expect(p.pending()).toBe(false);
+  });
+
+  it('準備の途中に失ったら、準備が終わっても描き始めず、待ちの表示を消す', async () => {
+    const p = await openPage();
+    p.lose();
+    expect(p.busy().hidden).toBe(true);
+    h.made[0].settle.ok();
+    await flush();
+    for (let i = 0; i < 3; i++) p.step();
+    expect(h.made[0].calls).toEqual([]);
+    expect(p.msg().textContent).toBe(GL_LOST);
+  });
+
+  it('失ったあとに別の失敗が届いても、読み込み直しの頼みを消さない', async () => {
+    const p = await openPage();
+    p.lose();
+    h.made[0].settle.ng(new Error('link log'));
+    await flush();
+    expect(p.msg().textContent).toBe(GL_LOST);
+  });
+});
+
+describe('空の映像の準備の失敗', () => {
+  it('理由を出し、待ちの表示を消す', async () => {
+    const p = await openPage();
+    h.made[0].settle.ng(new Error('link log'));
+    await flush();
+    expect(p.msg().textContent).toBe('空を描く準備ができませんでした（Error: link log）');
+    expect(p.busy().hidden).toBe(true);
+  });
+});

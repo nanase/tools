@@ -224,8 +224,12 @@ const canvas = $<HTMLCanvasElement>('#hvc'),
   hv = $('#hv'),
   msg = $('#hv-msg'),
   busy = $('#hv-busy');
-let R: HaloRenderer | null = null;
+let R: HaloRenderer | null = null,
+  /** 文脈を失った。失ったら描くのをやめ、読み込み直しを頼む（戻ったあとの作り直しはしない） */
+  lost = false;
 function noGl(e: unknown): void {
+  /* 失ったあとに届いた別の失敗で、読み込み直しの頼みを書き換えない */
+  if (lost) return;
   busy.hidden = true;
   msg.hidden = false;
   msg.textContent = skyNotice(e, 'main');
@@ -234,16 +238,26 @@ function noGl(e: unknown): void {
 try {
   const r = new HaloRenderer(canvas, 1024);
   r.ready.then(() => {
+    /* 準備の途中に失っていたら、描き始めない */
+    if (lost) return;
     R = r;
     later('scene', 'cloud', 'view', 'lab');
   }, noGl);
 } catch (e) {
   noGl(e);
 }
+/* 文脈を失ったら、描くのをやめて理由を出す（写真と比べる欄と同じ）。準備の途中に失ったときは、準備の失敗としても届く（同じ文言） */
 canvas.addEventListener('webglcontextlost', (e) => {
   e.preventDefault();
+  lost = true;
+  R = null;
+  cancelAnimationFrame(raf);
+  raf = 0;
+  busy.hidden = true;
   msg.hidden = false;
   msg.textContent = GL_LOST;
+  /* 名前の札は映像の上に重ねているので、映像がないなら消す */
+  later('lab');
 });
 
 /** 視線のずらし（ドラッグ）[°] */

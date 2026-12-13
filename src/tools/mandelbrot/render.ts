@@ -6,7 +6,7 @@
 
 import type { Formula } from '@lib/cards/shared/mandelbrot-formula';
 import { BAIL, isInt } from '@lib/cards/shared/mandelbrot-formula';
-import { createFullscreenTriangle, getGL2 } from '@lib/gfx/gl';
+import { createFullscreenTriangle, getGL2, isUnsupportedGL } from '@lib/gfx/gl';
 import { programReady, startProgram } from '@lib/gfx/gl-program';
 import type { Orbit } from './orbit';
 import { palOf } from './palette';
@@ -73,7 +73,7 @@ export class Renderer {
       gl = getGL2(cv, { antialias: false, alpha: false, depth: false, preserveDrawingBuffer: true }, { float: true });
     } catch (e) {
       /* WebGL2 か浮動小数点の描画がないときだけ null。それ以外の失敗は元のまま投げる */
-      if (e instanceof Error && (e.message === 'webgl2' || e.message === 'float')) return null;
+      if (isUnsupportedGL(e)) return null;
       throw e;
     }
     createFullscreenTriangle(gl);
