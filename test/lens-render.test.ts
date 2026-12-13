@@ -40,7 +40,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-/** 控えた更新を、なくなるまで（上限つきで）進める。シェーダの準備を待つ時間も進める */
+/** シェーダの準備を待つ時間（約 150 ms）を 300 ms ずつ 4 回進め、そのたびに控えた更新を最大 5 回進める */
 async function settle(): Promise<void> {
   for (let i = 0; i < 4; i++) {
     await vi.advanceTimersByTimeAsync(300);
