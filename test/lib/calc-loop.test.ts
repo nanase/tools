@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { CALC_FAIL, CALC_GONE } from '../../src/lib/audio/calc-fail';
 import { CalcLoop } from '../../src/lib/audio/calc-loop';
 
 const { toast } = vi.hoisted(() => ({ toast: vi.fn() }));
@@ -12,13 +13,16 @@ function workerOf() {
   const w = {
     posted: [] as unknown[],
     onmessage: null as ((e: { data: unknown }) => void) | null,
-    onerror: null as ((e: { preventDefault: () => void }) => void) | null,
+    onerror: null as ((e: { message?: string; preventDefault: () => void }) => void) | null,
     postMessage(j: unknown) {
       w.posted.push(j);
     },
     /** 返事を渡す。id を省くと、最後に送った依頼の返事 */
     reply: (v: string, id = (w.posted.at(-1) as { id: number }).id) => w.onmessage?.({ data: { id, v } }),
-    fail: () => w.onerror?.({ preventDefault: () => {} }),
+    /** 計算の例外（message のある ErrorEvent） */
+    fail: () => w.onerror?.({ message: 'Uncaught Error: boom', preventDefault: () => {} }),
+    /** スクリプトを読み込めない（素の Event） */
+    gone: () => w.onerror?.({ preventDefault: () => {} }),
   };
   return w;
 }
@@ -175,5 +179,50 @@ describe('CalcLoop', () => {
     expect(done).toEqual([]);
     w.reply('new');
     expect(done).toEqual(['new']);
+  });
+  it('Worker を読み込めなかったら、計算中の表示と前の結果を消して知らせ、以後は頼まずに知らせる', () => {
+    const { w, calc, empty } = make();
+    calc.run();
+    vi.advanceTimersByTime(20);
+    w.gone();
+    expect(spin.hidden).toBe(true);
+    expect(empty).toHaveBeenCalledTimes(1);
+    expect(toast).toHaveBeenLastCalledWith(CALC_GONE);
+    calc.run();
+    vi.advanceTimersByTime(20);
+    expect(w.posted).toEqual([{ id: 1 }]);
+    expect(spin.hidden).toBe(true);
+    expect(empty).toHaveBeenCalledTimes(2);
+    expect(toast).toHaveBeenCalledTimes(2);
+  });
+  it('頼む前に読み込みの失敗が届いても、頼まずに計算中を出さない', () => {
+    const { w, calc, empty } = make();
+    calc.run();
+    w.gone();
+    vi.advanceTimersByTime(20);
+    expect(w.posted).toEqual([]);
+    expect(spin.hidden).toBe(true);
+    expect(empty).toHaveBeenCalledTimes(1);
+    expect(toast).toHaveBeenLastCalledWith(CALC_GONE);
+  });
+  it('message も filename も空の ErrorEvent は、読み込みの失敗として扱い、filename のあるものは計算の例外として扱う', () => {
+    const { w, calc } = make();
+    calc.run();
+    vi.advanceTimersByTime(20);
+    w.onerror?.({ message: '', preventDefault: () => {} });
+    calc.run();
+    vi.advanceTimersByTime(20);
+    expect(w.posted).toEqual([{ id: 1 }]);
+    expect(toast).toHaveBeenLastCalledWith(CALC_GONE);
+  });
+  it('message が空でも filename のある ErrorEvent は計算の例外で、次の依頼は頼める', () => {
+    const { w, calc } = make();
+    calc.run();
+    vi.advanceTimersByTime(20);
+    w.onerror?.({ message: '', filename: 'worker.js', preventDefault: () => {} } as never);
+    expect(toast).toHaveBeenLastCalledWith(CALC_FAIL);
+    calc.run();
+    vi.advanceTimersByTime(20);
+    expect(w.posted).toEqual([{ id: 1 }, { id: 2 }]);
   });
 });

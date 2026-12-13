@@ -2,11 +2,13 @@
  * 聴き比べのページの計算の頼み方: 動いている間に頼まれたら、終わってから最新の条件で 1 度だけ頼み直す。
  * 条件が続けて変わる間は 20 ms ためてから頼み、その間に届いた前の条件の結果は捨てる。
  * Worker の計算が例外で落ちたら、表示を空にして知らせる（知らせの置き場が要るので、ページは ToolLayout の toast を付ける）。
+ * Worker のスクリプトを読み込めなかったときは、以後の依頼は頼まずに、空にして知らせる（返事が来ないので、頼むと計算中が残る）。
  * Worker の中は lib/audio/listen-job.ts の SourceCache が受け持つ。
  * 計算中の表示（#ls-busy）を使うので、1 ページに 1 本だけ置く
  */
 import { $ } from '@lib/ui/dom';
 import { toast } from '@lib/ui/toast';
+import { CALC_FAIL, CALC_GONE, workerGone } from './calc-fail';
 
 export interface CalcLoopOpts<Job, Out extends { id: number }> {
   worker: Worker;
@@ -18,7 +20,7 @@ export interface CalcLoopOpts<Job, Out extends { id: number }> {
   source: { send(worker: Worker): boolean; forget(): void };
   /** 条件の計算の依頼。id は依頼ごとに進む番号 */
   job: (id: number) => Job;
-  /** 音源がまだないとき（ファイルやマイクを選ぶ前）と、計算が落ちたとき: 結果を捨てて、表示を空にする */
+  /** 音源がまだないとき（ファイルやマイクを選ぶ前）と、計算が落ちたとき・Worker を読み込めないとき: 結果を捨てて、表示を空にする */
   empty: () => void;
   /** 計算の結果が届いた（後から条件が変わっていれば、頼み直すだけでここへは来ない） */
   done: (out: Out) => void;
@@ -29,6 +31,8 @@ export class CalcLoop<Job, Out extends { id: number }> {
   private busy = false;
   private again = false;
   private timer = 0;
+  /** Worker を読み込めなかった。もう計算を頼めない */
+  private gone = false;
   private readonly spin = $('#ls-busy');
 
   constructor(private readonly o: CalcLoopOpts<Job, Out>) {
@@ -43,10 +47,11 @@ export class CalcLoop<Job, Out extends { id: number }> {
       e.preventDefault();
       /* 音源を作る途中で落ちたかもしれないので、次の依頼で送り直す */
       o.source.forget();
+      if (workerGone(e)) this.gone = true;
       if (!this.accept()) return;
       this.spin.hidden = true;
       o.empty();
-      toast('計算できませんでした。設定か入力を変えてください');
+      toast(this.gone ? CALC_GONE : CALC_FAIL);
     };
   }
 
@@ -77,6 +82,12 @@ export class CalcLoop<Job, Out extends { id: number }> {
     /* 今の条件で頼むので、ためている分は要らない */
     clearTimeout(this.timer);
     this.timer = 0;
+    if (this.gone) {
+      this.spin.hidden = true;
+      this.o.empty();
+      toast(CALC_GONE);
+      return;
+    }
     if (!this.o.source.send(this.o.worker)) {
       this.spin.hidden = true;
       this.o.empty();

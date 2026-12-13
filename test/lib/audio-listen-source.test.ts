@@ -1,15 +1,18 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Deck } from '../../src/lib/audio/deck';
+import { PlayOnPick } from '../../src/lib/audio/play-on-pick';
 import { ListenSource, type ListenState } from '../../src/lib/audio-input/listen-source';
 import { fakeElement } from '../helpers/fake-element';
 
 /* 選択肢は群ごとの処理を控え、録音は止める指示を数えるだけの代わりにする */
-const { picks, stop, rec, file } = vi.hoisted(() => ({
+const { picks, stop, rec, file, ui } = vi.hoisted(() => ({
   picks: [] as ((v: string) => void)[],
   stop: vi.fn(),
   rec: { on: false, preparing: false, used: false },
   /* 読み込みへ渡した設定と、入力を変えたあとに呼ばれた回数 */
   file: { opts: null as unknown, switched: 0 },
+  /** 録音のボタンへ渡した設定 */
+  ui: { before: () => {} },
 }));
 vi.mock('../../src/lib/ui/choice', () => ({
   Choice: class {
@@ -37,7 +40,9 @@ vi.mock('../../src/lib/audio-input/recorder', () => ({
       return () => rec.used;
     }
   },
-  bindRecorder: () => {},
+  bindRecorder: (_: unknown, u: { before: () => void }) => {
+    ui.before = u.before;
+  },
 }));
 
 afterEach(() => {
@@ -89,6 +94,30 @@ describe('録音の間の再生', () => {
     rec.on = true;
     expect(deck.blocked()).toBe(true);
     rec.on = false;
+  });
+});
+
+describe('録音を始めるときの再生の予約', () => {
+  it('鳴らし始めの予約中に録音を始めたら、予約を解き、結果がそろっても鳴らさない', () => {
+    const el = fakeElement();
+    vi.stubGlobal('document', { querySelector: () => el, addEventListener: () => {} });
+    const play = vi.fn(async () => {}),
+      deck = {
+        playing: false,
+        pauses: 0,
+        play,
+        ctx: () => ({ resume: async () => {} }),
+        pause() {
+          this.pauses++;
+        },
+      };
+    const s = { kind: 'mic', src: 'mix', f: 440, file: null, mic: null } as unknown as ListenState;
+    new ListenSource(s, { deck: deck as unknown as Deck, max: 10, run: () => {} });
+    const starter = new PlayOnPick(deck as unknown as Deck);
+    starter.pick({ isTrusted: true } as Event, true);
+    ui.before();
+    starter.ready();
+    expect(play).not.toHaveBeenCalled();
   });
 });
 

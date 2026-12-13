@@ -42,6 +42,49 @@ describe('DeckPanel の全体の波形', () => {
   });
 });
 
+describe('DeckPanel の隠れている間の全体の波形', () => {
+  it('枠を閉じている間に音が替わったら、開いたときに替わった音を描く', () => {
+    const el = fakeElement();
+    let shown = 1;
+    el.getClientRects = () => ({ length: shown });
+    vi.stubGlobal('document', { querySelector: () => el, querySelectorAll: () => [] });
+    stubObserver();
+    const deck = { cur: new Float32Array(8) as Float32Array | null, dur: 1, pos: () => 0 };
+    const panel = new DeckPanel(deck as unknown as Deck, { root: el as unknown as Element });
+    drawn.length = 0;
+    panel.paint();
+    expect(drawn).toEqual(['wave']);
+    shown = 0;
+    deck.cur = new Float32Array(8);
+    panel.paint();
+    panel.paint();
+    expect(drawn).toEqual(['wave']);
+    shown = 1;
+    panel.paint();
+    expect(drawn).toEqual(['wave', 'wave']);
+    panel.paint();
+    expect(drawn).toEqual(['wave', 'wave']);
+  });
+  it('枠を閉じている間に音が無くなったら、開いたときに前の波形を消す', () => {
+    const el = fakeElement();
+    let shown = 1;
+    el.getClientRects = () => ({ length: shown });
+    vi.stubGlobal('document', { querySelector: () => el, querySelectorAll: () => [] });
+    stubObserver();
+    const deck = { cur: new Float32Array(8) as Float32Array | null, dur: 1, pos: () => 0 };
+    const panel = new DeckPanel(deck as unknown as Deck, { root: el as unknown as Element });
+    drawn.length = 0;
+    panel.paint();
+    shown = 0;
+    deck.cur = null;
+    deck.dur = 0;
+    panel.paint();
+    shown = 1;
+    panel.paint();
+    expect(drawn).toEqual(['wave', 'clear']);
+  });
+});
+
 describe('DeckPanel のページごとの違い', () => {
   it('渡したクラスのキーを引き、Deck の状態が変わるたびに知らせる', () => {
     const el = fakeElement(),

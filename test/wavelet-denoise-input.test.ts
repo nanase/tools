@@ -3,6 +3,7 @@
  * 再生（deck.ts）は、偽の AudioContext で別に確かめる
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { CALC_GONE } from '../src/lib/audio/calc-fail';
 import { stubWorker } from './helpers/fake-page';
 
 interface FileOpts {
@@ -149,6 +150,9 @@ async function open() {
       worker.send({ ...data, snrIn: 0, snrOut: 0, scBefore: sc, scAfter: sc });
     },
     fail: () => worker.fail(),
+    gone: () => worker.gone(),
+    /** 最後に頼んだ計算の番号 */
+    lastId: () => worker.id(),
     pickSrc: (v: string) => page.picks.get('#ab-src')?.(v),
     pickClip: () => page.clip({ isTrusted: true }),
     pick: (sel: string, v: string) => page.picks.get(sel)?.(v),
@@ -282,6 +286,32 @@ describe('雑音除去と圧縮の入力の切り替え', () => {
     p.reply();
     expect(p.busy()).toBe(false);
     expect(page.played).toBe(0);
+  });
+  it('Worker を読み込めなかったら、計算中の表示と前の結果を消して知らせ、以後は頼まずに知らせる', async () => {
+    const p = await open();
+    p.wait();
+    p.reply();
+    page.text.clear();
+    p.pick('#p-rule', 'visu');
+    p.wait();
+    p.gone();
+    expect(p.busy()).toBe(false);
+    expect(page.toast).toHaveBeenLastCalledWith(CALC_GONE);
+    expect(page.text.get('#m-snr')).toBe('—');
+    const id = p.lastId();
+    p.pick('#p-rule', 'sure');
+    p.wait();
+    expect(p.lastId()).toBe(id);
+    expect(p.busy()).toBe(false);
+    expect(page.toast).toHaveBeenCalledTimes(2);
+  });
+  it('頼む前に Worker の読み込みの失敗が届いても、頼まずに計算中を出さない', async () => {
+    const p = await open();
+    p.gone();
+    p.wait();
+    expect(p.lastId()).toBe(0);
+    expect(p.busy()).toBe(false);
+    expect(page.toast).toHaveBeenLastCalledWith(CALC_GONE);
   });
   it('計算が落ちた後に選んでいる音源をもう一度押すと、計算し直してから鳴らす', async () => {
     const p = await open();
