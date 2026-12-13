@@ -16,4 +16,20 @@ describe('HaloRenderer の後始末', () => {
     const r = new HaloRenderer(canvasOf(gl), 8);
     await expect(r.ready).rejects.toThrow('compile log');
   });
+
+  it('1 本のリンクに失敗したら、ほかのプログラムとテクスチャも消す', async () => {
+    const { gl, left, resources } = fakeRenderGL('second');
+    const r = new HaloRenderer(canvasOf(gl), 8);
+    await expect(r.ready).rejects.toThrow('second log');
+    expect(left()).toEqual({ programs: 0, shaders: 0 });
+    expect(resources()).toEqual({ textures: 0, framebuffers: 0, vertexArrays: 0 });
+  });
+
+  it('準備が済んだ後は、多重散乱の表以外を消さない', async () => {
+    const { gl, resources } = fakeRenderGL();
+    const r = new HaloRenderer(canvasOf(gl), 8);
+    await r.ready;
+    /* 全天図・空・照らされ方・多重散乱のテクスチャ 4 枚、描き先の枠 2 本、頂点配列 2 本 */
+    expect(resources()).toMatchObject({ textures: 4, framebuffers: 2, vertexArrays: 2 });
+  });
 });

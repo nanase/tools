@@ -9,8 +9,11 @@ interface Program {
   deleted: boolean;
 }
 
-/** 失敗させる所。create はフラグメントシェーダを作れない場合、null はプログラムもシェーダも作れない場合 */
-type ShaderFailure = 'vertex' | 'fragment' | 'link' | 'create' | 'null';
+/**
+ * 失敗させる所。create はフラグメントシェーダを作れない場合、null はプログラムもシェーダも作れない場合、
+ * second は 2 本目のプログラムだけリンクに失敗する場合（ほかは通る）
+ */
+type ShaderFailure = 'vertex' | 'fragment' | 'link' | 'create' | 'null' | 'second';
 
 const VERTEX = 1;
 const FRAGMENT = 2;
@@ -22,13 +25,15 @@ export function fakeShaderGL(fail?: ShaderFailure) {
   const shaders: Shader[] = [];
   const programs: Program[] = [];
   const compiled = (s: Shader) => !(fail === (s.type === VERTEX ? 'vertex' : 'fragment'));
-  const linked = (p: Program) => fail !== 'link' && p.shaders.every(compiled);
+  const linked = (p: Program) =>
+    fail !== 'link' && !(fail === 'second' && programs.indexOf(p) === 1) && p.shaders.every(compiled);
   const gl = {
     VERTEX_SHADER: VERTEX,
     FRAGMENT_SHADER: FRAGMENT,
     COMPILE_STATUS: COMPILE,
     LINK_STATUS: LINK,
     getExtension: () => null,
+    isContextLost: () => false,
     createProgram: () => {
       if (fail === 'null') return null;
       const p: Program = { shaders: [], deleted: false };
@@ -50,7 +55,8 @@ export function fakeShaderGL(fail?: ShaderFailure) {
     getShaderParameter: (s: Shader) => (s.deleted ? null : compiled(s)),
     getShaderInfoLog: (s: Shader) => (s.deleted ? null : compiled(s) ? '' : 'compile log'),
     getProgramParameter: (p: Program) => (p.deleted ? null : linked(p)),
-    getProgramInfoLog: (p: Program) => (p.deleted ? null : fail === 'link' ? 'link log' : ''),
+    getProgramInfoLog: (p: Program) =>
+      p.deleted ? null : fail === 'link' ? 'link log' : fail === 'second' && !linked(p) ? 'second log' : '',
     getAttachedShaders: (p: Program | null) => {
       /* 実物は、プログラムでない引数を TypeError で断る */
       if (!p) throw new TypeError('getAttachedShaders');
@@ -82,9 +88,29 @@ const EXTENSIONS = new Set(['EXT_color_buffer_float', 'EXT_float_blend']);
  * 並列コンパイルの拡張は無い（programReady は少し待ってから結果を聞く）
  */
 export function fakeRenderGL(fail?: ShaderFailure) {
-  const { gl: base, left } = fakeShaderGL(fail);
+  const { gl: base, left: leftShaders } = fakeShaderGL(fail);
+  /** 作ったテクスチャ・枠・頂点配列のうち、消していないもの */
+  const alive = {
+    textures: new Set<object>(),
+    framebuffers: new Set<object>(),
+    vertexArrays: new Set<object>(),
+  };
+  const maker = (set: Set<object>) => () => {
+    const o = {};
+    set.add(o);
+    return o;
+  };
+  const remover = (set: Set<object>) => (o: object) => {
+    set.delete(o);
+  };
   const own: Record<string, unknown> = {
     getExtension: (n: string) => (EXTENSIONS.has(n) ? {} : null),
+    createTexture: maker(alive.textures),
+    deleteTexture: remover(alive.textures),
+    createFramebuffer: maker(alive.framebuffers),
+    deleteFramebuffer: remover(alive.framebuffers),
+    createVertexArray: maker(alive.vertexArrays),
+    deleteVertexArray: remover(alive.vertexArrays),
   };
   const gl = new Proxy(base as unknown as Record<string, unknown>, {
     get(t, k) {
@@ -94,7 +120,13 @@ export function fakeRenderGL(fail?: ShaderFailure) {
       return /^[A-Z][A-Z0-9_]*$/.test(k) ? 0 : () => undefined;
     },
   }) as unknown as WebGL2RenderingContext;
-  return { gl, left };
+  /** 消し残したシェーダとプログラム（left）と、そのほかの物（resources） */
+  const resources = () => ({
+    textures: alive.textures.size,
+    framebuffers: alive.framebuffers.size,
+    vertexArrays: alive.vertexArrays.size,
+  });
+  return { gl, left: leftShaders, resources };
 }
 
 /** getContext が gl を返すだけの偽のキャンバス */

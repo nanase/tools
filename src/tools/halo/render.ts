@@ -133,12 +133,28 @@ export class HaloRenderer {
     this.quad = createFullscreenTriangle(gl);
     this.empty = gl.createVertexArray();
     const ms = this.program(FULL_VERT, MS_FRAG);
-    this.ready = Promise.all([this.trace, this.sky, this.show, ms].map((pr) => programReady(gl, pr.p))).then(() => {
+    const progs = [this.trace, this.sky, this.show, ms];
+    /* 1 本が失敗しても、ほかの終わりまで待ってから後始末する（待たずに消すと、まだ作っている途中のものを消す） */
+    this.ready = Promise.allSettled(progs.map((pr) => programReady(gl, pr.p))).then((rs) => {
+      const ng = rs.find((r): r is PromiseRejectedResult => r.status === 'rejected');
+      if (ng) {
+        this.release(progs);
+        throw ng.reason;
+      }
       gl.useProgram(this.trace.p);
       gl.uniform1i(this.loc(this.trace, 'uNB'), 17);
       this.multiScatter(ms);
       this.clear();
     });
+  }
+
+  /** 準備に失敗したとき、作ったプログラム・テクスチャ・描き先・頂点配列を消す（もう使わない） */
+  private release(progs: Prog[]): void {
+    const gl = this.gl;
+    for (const pr of progs) discardProgram(gl, pr.p);
+    for (const t of [this.map, this.skyTex, this.illTex, this.msTex]) gl.deleteTexture(t);
+    for (const f of [this.mapFb, this.skyFb]) gl.deleteFramebuffer(f);
+    for (const v of [this.quad, this.empty]) gl.deleteVertexArray(v);
   }
 
   private program(vs: string, fs: string): Prog {
