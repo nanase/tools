@@ -67,8 +67,10 @@
 .cap p{font-size:13.5px;line-height:1.7;color:var(--ink-2);margin:0 0 10px}
 
 /* 段階のコマ */
-.frames{display:grid;grid-template-columns:repeat(var(--nf,7),minmax(0,1fr));gap:8px}
-@media (max-width:860px){.frames{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.frames,.frames>.hold{display:grid;grid-template-columns:repeat(var(--nf,7),minmax(0,1fr));gap:8px}
+@media (max-width:860px){.frames,.frames>.hold{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* 高さを測るための写し（client.ts の reserveHeight が入れる）。段階の数にかかわらず 7 列の幅で測る */
+.frames>.hold{grid-column:1/-1}
 .fr{display:flex;flex-direction:column;gap:2px;padding:6px 6px 8px;border:1px solid var(--line);border-radius:4px;background:none;text-align:left;cursor:pointer;min-width:0;color:inherit;font:inherit}
 .fr:hover{border-color:var(--line-2)}
 .fr[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}

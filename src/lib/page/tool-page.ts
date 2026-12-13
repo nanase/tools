@@ -277,7 +277,7 @@ function initFold(): void {
 function initRelated(): void {
   const box = document.getElementById('related');
   if (!box) return;
-  const fit = () => {
+  const showCount = () => {
     const w = box.clientWidth;
     if (!w) return;
     const n = Math.min(RELATED_MAX, w < 480 ? 3 : Math.max(1, Math.floor((w + 12) / (240 + 12))));
@@ -286,7 +286,16 @@ function initRelated(): void {
       c.hidden = i >= n;
     });
   };
-  new ResizeObserver(fit).observe(box);
+  /* 件数を変えると #related の高さが変わる。ResizeObserver の通知の中で変えると、通知の最中に観察する要素の大きさが
+     変わり、window の error に「ResizeObserver loop completed with undelivered notifications」が出る。
+     そこで、初めの件数は読み込みのときに決め、幅が変わったときだけ、次のコマで決め直す。高さの変化では測り直さない */
+  showCount();
+  let lastW = box.clientWidth;
+  new ResizeObserver(() => {
+    if (box.clientWidth === lastW) return;
+    lastW = box.clientWidth;
+    requestAnimationFrame(showCount);
+  }).observe(box);
 }
 
 /* 計算結果の要約（.mini）。PC では画面の下に留め、計算結果の大きい値が画面にない間だけ出す。

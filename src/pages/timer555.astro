@@ -68,7 +68,8 @@ const playIcon =
       </Panel>
 
       <Panel hid="hd-out" title="計算結果" class="a-out">
-        <dl class="metrics" id="t5-m"></dl>
+        {/* 回路を選ぶと、回路の種類ごとに結果の行が入れ替わる（非安定 8 行・単安定 3 行など）。表示の切り替えなので、高さが変わってよい */}
+        <dl class="metrics" id="t5-m" data-shift="ok"></dl>
       </Panel>
     </div>
 

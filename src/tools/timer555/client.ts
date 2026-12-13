@@ -4,6 +4,7 @@ import { blk, DOT } from '@lib/page/mathml';
 import { initToolPage } from '@lib/page/tool-page';
 import { $, $$, setHtml as html, setText } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
+import { reserveHeight } from '@lib/ui/keep-height';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
 import { mapper, nice, ScopeView, SW } from '@lib/ui/scope';
@@ -263,6 +264,13 @@ g = new ParamGroup<Key>(
   $('#eser'),
 );
 v = g.values();
+/* R2 の項目名は、デューティ比可変では VR になる。狭い幅では折り返す行数が違うので、高いほうの高さを取っておく。
+   測る幅は中身で縮まない項目名の欄（.c-name）で決める。名前の箱（.pn）は中身の幅になるので使えない */
+reserveHeight(
+  $('#p-r2 .c-name'),
+  [R2_STD, R2_VR].map((d) => `<span class="pn"><span class="sr">${d.nm} </span>${d.name}</span>`),
+  { html: true },
+);
 
 /* ---------- 回路の切り替え ---------- */
 function setCircuit(id: CirId, first = false): void {

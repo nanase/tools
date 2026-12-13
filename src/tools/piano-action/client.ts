@@ -181,10 +181,14 @@ function frames(): void {
   });
   box.innerHTML = html.join('');
   /* 名前の折り返しの行数でコマの高さが変わる（幅 360 px では「レットオフ」が 2 行）。打弦距離などで段階の顔ぶれが変わっても
-     枠の高さが変わらないよう、どの名前が並んでも収まる高さを取っておく */
+     枠の高さが変わらないよう、どの名前が並んでも収まる高さを取っておく。段階が 8 つになると列が 8 つになり、コマの絵が
+     縮んで低くなるので、測る列は段階の数にかかわらず 7 つの幅にそろえる（.hold）。列が増えても高さを縮めない */
   reserveHeight(
     box,
-    [...new Set(Object.values(NAME))].map((n) => frameHtml(0, 'rest', THUMB_BLANK, n, '000.0 ms').repeat(STAGE_HOLD)),
+    [...new Set(Object.values(NAME))].map(
+      (n) =>
+        `<div class="hold" style="--nf:${STAGE_HOLD}">${frameHtml(0, 'rest', THUMB_BLANK, n, '000.0 ms').repeat(STAGE_HOLD)}</div>`,
+    ),
     { html: true },
   );
 }
