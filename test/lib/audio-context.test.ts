@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { audioCtor, makeContext, WorkletHost } from '../../src/lib/audio/context';
+import { StartGate } from '../../src/lib/music/start-gate';
 
 /** 呼ばれた順の記録 */
 let log: string[] = [];
@@ -313,5 +314,90 @@ describe('ワークレットを読み込んで鳴らし始める', () => {
     expect(await h.load()).toBe(true);
     expect(await h.load()).toBe(true);
     expect(log).toEqual(['new()', 'addModule(w.js)', 'build']);
+  });
+});
+
+describe('音の再開を待つ間の押し直し', () => {
+  /** resume の完了を手で決める AudioContext（指で押したときの Safari のように、押した操作の外では動かない） */
+  const pending: Array<() => void> = [];
+  class HeldAc extends FakeAc {
+    override resume(): Promise<void> {
+      log.push('resume');
+      /* 動いたあとの resume はすぐ済む */
+      if (this.state === 'running') return Promise.resolve();
+      return new Promise((done) => {
+        pending.push(() => {
+          this.state = 'running';
+          done();
+        });
+      });
+    }
+  }
+  /** 保留の resume を全部済ませる（ready() は resume を 2 度待つので、済ませるたびに次の保留が出る。数周まわす） */
+  const settle = async () => {
+    for (let i = 0; i < 4; i++) {
+      for (const f of pending.splice(0)) f();
+      await new Promise((r) => setTimeout(r, 0));
+    }
+  };
+  const held = (wake: boolean) => new WorkletHost({ url: 'w.js', wake, build: () => true });
+  /** 押す操作。pointerup は指を離したとき、click はマウスとキー */
+  const press = (type = 'click') => document.dispatchEvent(new Event(type));
+  /** 押し直しなら取りやめにする、準備を待つ仕組みを使うページ（piano・violin など）の押し方 */
+  const gated = (h: WorkletHost, gate: StartGate) => gate.start(async (live) => (await h.ready()) && live());
+
+  beforeEach(() => {
+    pending.length = 0;
+    vi.stubGlobal('AudioContext', HeldAc);
+    vi.stubGlobal('document', new EventTarget());
+  });
+
+  for (const wake of [true, false]) {
+    it(`押し直しは取りやめのまま、その操作の中で resume する（wake: ${wake}）`, async () => {
+      const h = held(wake),
+        gate = new StartGate(),
+        first = gated(h, gate);
+      /* 1 回目: 指で押して動かなかった。離したときの resume も保留 */
+      press('pointerup');
+      log = [];
+      /* 2 回目: 押し直しは取りやめになるだけ */
+      press('pointerup');
+      const second = gated(h, gate);
+      expect(await second).toBeUndefined();
+      expect(log).toEqual(['resume']);
+      await settle();
+      expect(await first).toBeUndefined();
+      expect(h.ac?.state).toBe('running');
+      /* 3 回目: 準備はもう済んでいて、すぐ始まる */
+      log = [];
+      const third = gated(h, gate);
+      expect(log).toEqual(['resume']);
+      expect(await third).toBe(true);
+    });
+  }
+
+  it('準備が済んだあとは、操作で resume しない', async () => {
+    const h = held(false),
+      p = h.ready();
+    await settle();
+    expect(await p).toBe(true);
+    log = [];
+    press();
+    press('pointerup');
+    press('keydown');
+    expect(log).toEqual([]);
+  });
+
+  it('準備を待つ間だけ、操作のたびに resume する。済んだら受け口を外す', async () => {
+    const h = held(false),
+      p = h.ready();
+    press();
+    press();
+    expect(log.filter((l) => l === 'resume')).toHaveLength(3);
+    await settle();
+    await p;
+    log = [];
+    press();
+    expect(log).toEqual([]);
   });
 });
