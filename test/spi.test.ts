@@ -8,6 +8,7 @@ import {
   type Sim,
   sameReadEdge,
   sampleRising,
+  shownSlaves,
   simulate,
   stateAt,
   TSU,
@@ -16,7 +17,7 @@ import {
   valAt,
 } from '../src/tools/spi/bus';
 import { busChainCol, busCSCol } from '../src/tools/spi/column';
-import { fmtMargin, fmtUnsure } from '../src/tools/spi/format';
+import { fmtMargin, fmtUnsure, unsureNote } from '../src/tools/spi/format';
 import { COL } from '../src/tools/spi/paint';
 import { busChain, busCS } from '../src/tools/spi/row';
 import { say } from '../src/tools/spi/story';
@@ -613,7 +614,7 @@ describe('読むエッジが逆の組の失敗', () => {
   });
 });
 
-describe('受け取った値が正しくても 1 ビット目が不定のとき', () => {
+describe('受け取った値が正しくても不定のビットがあるとき', () => {
   it('モード 0 のマスタと加速度センサの 1 MHz: 値は同じで、1 ビット目だけが不定', () => {
     const s = run({ mode: 0, dest: M3 });
     expect(hx(s.devs[0].got)).toBe(hx(s.want.get(0) ?? []));
@@ -668,6 +669,49 @@ describe('受け取った値が正しくても 1 ビット目が不定のとき'
       if (!s.errM && unsureBits(s).length > 0) bad.push(`緑なのに不定 ${at(s)}`);
     });
     expect(bad).toEqual([]);
+  });
+  it('スレーブの受信: デイジーチェーンのモード 2 は、LED 1 の値が同じでも 8 ビットが不定', () => {
+    const s = run({ conn: 'chain', mode: 2 });
+    expect(shownSlaves(s)).toEqual([3, 2, 1]);
+    expect(s.errS).toBe(true);
+    expect(hx([3, 2, 1].map((i) => s.devs[i].got.at(-1) ?? 0))).toBe(hx(s.c.data.slice(0, 3)));
+    expect([3, 2, 1].map((i) => unsureBits(s, i).length)).toEqual([0, 0, 8]);
+  });
+  it('スレーブの受信: 個別の CS は宛先の不定のビットの番号を挙げる', () => {
+    const s = run({ mode: 2, dest: MEM });
+    expect(shownSlaves(s)).toEqual([MEM + 1]);
+    expect(hx(s.devs[MEM + 1].got)).toBe(hx(s.c.data.slice(0, 2)));
+    expect(s.errS).toBe(true);
+    expect(unsureBits(s, MEM + 1)).toEqual(Array.from({ length: 16 }, (_, k) => k + 1));
+    expect(fmtUnsure(unsureBits(s, MEM + 1))).toBe('16 ビットが不定');
+  });
+  it('スレーブの受信が赤いのに理由が空なのは、不定のビットも値の違いも無いときだけ', () => {
+    const bad: string[] = [];
+    let n = 0;
+    sweep([0.05, 0.1, 1, 3], [1e6, 10e6, 20e6, 50e6], (s) => {
+      const shown = shownSlaves(s),
+        /* 比べるバイトに、正しい値と違うビットがあるか */
+        diff = shown.some((i) => {
+          const dv = s.devs[i],
+            bits = s.chain ? dv.gotBits.slice(-1) : dv.gotBits;
+          return bits.length < (s.want.get(i)?.length ?? 0) || bits.some((b) => b.some((x) => x.wrong));
+        }),
+        unsure = shown.flatMap((i) => unsureBits(s, i)).length;
+      if (unsure > 0) n++;
+      if (s.errS && !diff && unsure === 0) bad.push(`理由が空 ${at(s)}`);
+      if (!s.errS && unsure > 0) bad.push(`緑なのに不定 ${at(s)}`);
+    });
+    expect(bad).toEqual([]);
+    expect(n).toBeGreaterThan(50);
+  });
+  it('結果の欄に添える一言: マスタは番号、デイジーチェーンの LED は数、正しく受け取れたときは無し', () => {
+    expect(unsureNote(run({ mode: 0, dest: M3 }), false)).toBe('、1 ビット目が不定');
+    expect(unsureNote(run({ mode: 2, dest: MEM }), true)).toBe('、16 ビットが不定');
+    expect(unsureNote(run({ conn: 'chain', mode: 2 }), true)).toBe('、8 ビットが不定');
+    expect(unsureNote(run({ mode: 0, dest: MEM }), false)).toBe('');
+    expect(unsureNote(run({ mode: 0, dest: MEM }), true)).toBe('');
+    /* 値が違うバイトがあるときは添えない */
+    expect(unsureNote(run({ mode: 0, dest: M1 }), false)).toBe('');
   });
   it('不定のビットの言い方: 3 つまでは番号、それより多ければ数', () => {
     expect(fmtUnsure([1])).toBe('1 ビット目が不定');

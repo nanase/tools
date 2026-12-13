@@ -1,4 +1,5 @@
 /** SPI のページの時間と不定のビットの表記 */
+import { type Sim, shownSlaves, unsureBits } from './bus';
 
 export const fmtT = (s: number): string => {
   const a = Math.abs(s);
@@ -13,6 +14,17 @@ export const fmtT = (s: number): string => {
 export const fmtMargin = (s: number): string =>
   s < 0 && Number((s * 1e9).toFixed(1)) === 0 ? `${Number((s * 1e9).toPrecision(1))} ns` : fmtT(s);
 
-/** 不定のビットの番号（交換の通しで 1 から）の言い方。3 つまでは番号を挙げ、それより多いときは数だけ */
+/** 不定のビットの数の言い方 */
+export const fmtUnsureCount = (n: number): string => `${n} ビットが不定`;
+/** 不定のビットの番号（比べるバイトの通しで 1 から）の言い方。3 つまでは番号を挙げ、それより多いときは数だけ */
 export const fmtUnsure = (bits: readonly number[]): string =>
-  bits.length > 3 ? `${bits.length} ビットが不定` : `${bits.join('・')} ビット目が不定`;
+  bits.length > 3 ? fmtUnsureCount(bits.length) : `${bits.join('・')} ビット目が不定`;
+/**
+ * 結果の欄の「正しくは」の後ろに添える、不定のビットの一言（なければ空）。slave はスレーブの受信の欄。
+ * デイジーチェーンの LED は番号が重なるので、数だけ挙げる
+ */
+export function unsureNote(s: Sim, slave: boolean): string {
+  const bits = slave ? shownSlaves(s).flatMap((i) => unsureBits(s, i)) : unsureBits(s);
+  if (!bits.length) return '';
+  return `、${slave && s.chain ? fmtUnsureCount(bits.length) : fmtUnsure(bits)}`;
+}

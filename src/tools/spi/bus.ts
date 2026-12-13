@@ -167,6 +167,9 @@ interface Live {
 const load = (v: number, msb: boolean, src: number): Bit[] =>
   Array.from({ length: 8 }, (_, k) => ({ v: ((v >> (msb ? 7 - k : k)) & 1) as 0 | 1, src }));
 const IDLE: Bit = { v: 1, src: 0, idle: true };
+/** 正しい値と比べるバイト。デイジーチェーンの LED は最後の 1 バイトだけ、マスタと個別の CS の機器はすべて */
+const judged = (dv: DevSim, chain: boolean) =>
+  chain && dv.i ? { got: dv.got.slice(-1), bits: dv.gotBits.slice(-1) } : { got: dv.got, bits: dv.gotBits };
 
 export function simulate(c: Config): Sim {
   const T = 1 / c.f,
@@ -283,16 +286,11 @@ export function simulate(c: Config): Sim {
     want.set(0, DEVS[c.dest].rep.slice(0, 2));
     for (const s of sel) want.set(s + 1, c.data.slice(0, 2));
   }
-  /** 比べるバイト（デイジーチェーンの機器は最後の 1 バイトだけ） */
-  const judged = (i: number) => {
-    const dv = devs[i].d;
-    return chain && i ? { got: dv.got.slice(-1), bits: dv.gotBits.slice(-1) } : { got: dv.got, bits: dv.gotBits };
-  };
   let errM = false,
     errS = false;
   for (const [i, w] of want) {
     const dv = devs[i],
-      { got, bits } = judged(i);
+      { got, bits } = judged(dv.d, chain);
     let bad = got.length < w.length;
     got.forEach((v, n) => {
       bits[n].forEach((x, k) => {
@@ -361,15 +359,17 @@ export const stateAt = (dv: DevSim, pt: number): Snap => valAt(dv.snaps, pt);
 export const sampledSince = (dv: DevSim, t0: number, pt: number): boolean =>
   dv.snaps.some((x) => x.kind === 'sample' && x.t >= t0 && x.t <= pt);
 /**
- * マスタが受け取った値はどのバイトも正しい値と同じなのに、不定のビットがあるとき、そのビットの番号（交換の通しで 1 から）。
- * 値が違うバイトがあれば、その違いが誤りの理由なので空にする
+ * 機器 i（0 がマスタ）が受け取った値はどのバイトも正しい値と同じなのに、不定のビットがあるとき、そのビットの番号（比べるバイトの通しで 1 から）。
+ * 値が違うバイトがあれば、その違いが誤りの理由なので、その機器については空にする
  */
-export function unsureBits(s: Sim): number[] {
-  const dv = s.devs[0],
-    w = s.want.get(0) ?? [];
-  if (dv.got.length < w.length || dv.got.some((v, n) => v !== w[n])) return [];
-  return dv.gotBits.flatMap((bits, n) => bits.flatMap((x, k) => (x.why ? [n * 8 + k + 1] : [])));
+export function unsureBits(s: Sim, i = 0): number[] {
+  const w = s.want.get(i) ?? [],
+    { got, bits } = judged(s.devs[i], s.chain);
+  if (got.length < w.length || got.some((v, n) => v !== w[n])) return [];
+  return bits.flatMap((b, n) => b.flatMap((x, k) => (x.why ? [n * 8 + k + 1] : [])));
 }
+/** 結果の欄の「スレーブの受信」が見せる機器（デイジーチェーンは LED 3・2・1、個別の CS は宛先） */
+export const shownSlaves = (s: Sim): number[] => (s.chain ? [3, 2, 1] : [s.sel[0] + 1]);
 /** 遅れで読み損ねたビット */
 export const missed = (b: Bit): boolean => b.why === 'race' || !!b.wrong;
 /** MISO の遅れで、マスタが何ビット前を読むか。読み取りと重なって値が定まらないときは使わない */
