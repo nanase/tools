@@ -15,6 +15,11 @@
 .prow.opt{--sw:3.3rem}
 .c-sym.bit{font:700 12px/1.6 var(--mono);color:var(--ink-2)}
 @container (max-width:400px){.prow.opt{--sw:2.9rem}}
+/* 記号の列（--sw）が広いので、共通の site.css が段を分ける 324px 未満では足りず、値の欄が 348px 未満の枠に収まらない（画面の幅 390px で行が枠の外へ 20px はみ出す）。同じ組み方を 348px 未満へ広げる */
+@container (max-width:347.98px){
+  .prow.segr.opt{grid-template-columns:var(--sw) minmax(0,1fr) 24px;grid-template-areas:"sym name rst" ". val val" ". sub sub";row-gap:4px;padding-bottom:8px}
+  .prow.segr.opt .c-val .seg:not(:has(button:nth-child(4))) button{white-space:normal;line-height:1.15}
+}
 
 
 /* 時刻の横の扇形は src/styles/fan.css（Fan.astro が読み込む） */
