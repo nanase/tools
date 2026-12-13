@@ -141,6 +141,8 @@ export const sampleRising = (m: Mode): boolean => ((m >> 1) ^ (m & 1)) === 0;
 /** マスタのモードで機器を読めるか。読む辺がそろっていても、CPHA 0 のマスタは CPHA 1 の機器が最初のビットを出す前に読む */
 export const modeFits = (dev: Mode, master: Mode): boolean =>
   sampleRising(dev) === sampleRising(master) && (dev & 1) <= (master & 1);
+/** マスタと宛先（デイジーチェーンは LED 1）の読むエッジが同じ向きか */
+export const sameReadEdge = (s: Sim): boolean => sampleRising(s.devs[s.sel[0] + 1].mode) === sampleRising(s.c.mode);
 /** 時刻 t の値（arr は時刻の順） */
 export function valAt<T extends { t: number }>(arr: readonly T[], t: number): T {
   let r = arr[0];
@@ -358,6 +360,16 @@ export const stateAt = (dv: DevSim, pt: number): Snap => valAt(dv.snaps, pt);
 /** 機器が t0 以降、pt までに読み取ったか */
 export const sampledSince = (dv: DevSim, t0: number, pt: number): boolean =>
   dv.snaps.some((x) => x.kind === 'sample' && x.t >= t0 && x.t <= pt);
+/**
+ * マスタが受け取った値はどのバイトも正しい値と同じなのに、不定のビットがあるとき、そのビットの番号（交換の通しで 1 から）。
+ * 値が違うバイトがあれば、その違いが誤りの理由なので空にする
+ */
+export function unsureBits(s: Sim): number[] {
+  const dv = s.devs[0],
+    w = s.want.get(0) ?? [];
+  if (dv.got.length < w.length || dv.got.some((v, n) => v !== w[n])) return [];
+  return dv.gotBits.flatMap((bits, n) => bits.flatMap((x, k) => (x.why ? [n * 8 + k + 1] : [])));
+}
 /** 遅れで読み損ねたビット */
 export const missed = (b: Bit): boolean => b.why === 'race' || !!b.wrong;
 /** MISO の遅れで、マスタが何ビット前を読むか。読み取りと重なって値が定まらないときは使わない */
@@ -389,8 +401,7 @@ export function resultOf(s: Sim): Res {
   if (!s.errM && !s.errS) return 'ok';
   if (!s.modeOk) {
     /* 読む辺がそろい CPHA だけが違うと、2 ビット目からはモードがそろうときと同じ時刻に読むので、遅れも理由になる */
-    const sameEdge = sampleRising(s.devs[s.sel[0] + 1].mode) === sampleRising(s.c.mode);
-    const mode = sameEdge && s.margin < 0 ? 'mode-late' : 'mode';
+    const mode = sameReadEdge(s) && s.margin < 0 ? 'mode-late' : 'mode';
     return orderMatters(s) ? `${mode}-order` : mode;
   }
   if (s.margin < 0) {

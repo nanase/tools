@@ -10,10 +10,10 @@ import { Choice } from '@lib/ui/choice';
 import { $, setHtml as html } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { Toggle } from '@lib/ui/toggle';
-import { type Config, DEVS, type Mode, resultOf, type Sim, simulate } from './bus';
+import { type Config, DEVS, type Mode, resultOf, type Sim, simulate, unsureBits } from './bus';
 import { COL_W, colHeight } from './column';
 import { drawBus } from './fig';
-import { fmtMargin, fmtT } from './format';
+import { fmtMargin, fmtT, fmtUnsure } from './format';
 import { readCols, sayColor } from './paint';
 import { PARAMS, type PKey } from './params';
 import { say } from './story';
@@ -84,10 +84,12 @@ function showResult(s: Sim): void {
   const r = resultOf(s),
     ok = r === 'ok';
   html('#o-res', `${resultMark('sp', ok)}<span class="${ok ? 'sp-ok' : 'sp-ng'}">${RES[r]}</span>`);
-  const wM = s.want.get(0) ?? [];
+  const wM = s.want.get(0) ?? [],
+    unsure = unsureBits(s);
+  /* 値が同じでも不定のビットがあれば赤のまま。値の違いで説明できないので、不定のビットを添える */
   html(
     '#o-gm',
-    `<span class="${s.errM ? 'sp-ng' : ''}">${s.devs[0].got.map(hex).join(' ')}</span><small>正しくは ${wM.map(hex).join(' ')}</small>`,
+    `<span class="${s.errM ? 'sp-ng' : ''}">${s.devs[0].got.map(hex).join(' ')}</span><small>正しくは ${wM.map(hex).join(' ')}${unsure.length ? `、${fmtUnsure(unsure)}` : ''}</small>`,
   );
   const gs = s.chain ? [3, 2, 1].map((i) => s.devs[i].got.at(-1) ?? 0) : s.devs[s.sel[0] + 1].got,
     ws = s.chain ? s.c.data.slice(0, 3) : s.c.data.slice(0, 2);

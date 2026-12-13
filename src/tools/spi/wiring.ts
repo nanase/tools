@@ -4,7 +4,7 @@ import { hex } from '@lib/bus/format';
 import { mix } from '@lib/gfx/color';
 import { type Level, type Mode, type Sim, stateAt, valAt } from './bus';
 import { drawIcon, type IconId } from './icons';
-import { COL, font, type G, lineCol } from './paint';
+import { bad, COL, font, type G, lineCol } from './paint';
 
 function arrowHead(g: G, x: number, y: number, dx: number, dy: number, s = 5): void {
   const l = Math.hypot(dx, dy),
@@ -193,7 +193,8 @@ export function masterInfo(g: G, s: Sim, pt: number, x: number, y: number): void
   g.fillText('受信', x, y);
   font(g, 14, 700, true);
   s.devs[0].got.slice(0, Math.floor(st.cnt / 8)).forEach((v, n) => {
-    g.fillStyle = v === s.want.get(0)?.[n] ? COL.s : COL.warn;
+    /* 値が同じでも、不定のビットがあれば結果の欄と同じく赤 */
+    g.fillStyle = s.devs[0].gotBits[n].some(bad) ? COL.warn : COL.s;
     g.fillText(hex(v), x + 32 + n * 46, y);
   });
 }

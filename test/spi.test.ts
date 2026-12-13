@@ -6,15 +6,17 @@ import {
   LEDS,
   resultOf,
   type Sim,
+  sameReadEdge,
   sampleRising,
   simulate,
   stateAt,
   TSU,
+  unsureBits,
   VP,
   valAt,
 } from '../src/tools/spi/bus';
 import { busChainCol, busCSCol } from '../src/tools/spi/column';
-import { fmtMargin } from '../src/tools/spi/format';
+import { fmtMargin, fmtUnsure } from '../src/tools/spi/format';
 import { COL } from '../src/tools/spi/paint';
 import { busChain, busCS } from '../src/tools/spi/row';
 import { say } from '../src/tools/spi/story';
@@ -467,27 +469,29 @@ describe('CPHA だけが違うときの遅れ', () => {
   });
 });
 
-describe('配線図の機器のモード', () => {
-  /** 描いた文字と、そのときの色を記録する文脈 */
-  function recorder() {
-    const texts: [string, unknown][] = [],
-      state: Record<string | symbol, unknown> = {};
-    const g = new Proxy(state, {
-      get: (o, k) => {
-        if (k === 'fillText') return (t: string) => texts.push([t, o.fillStyle]);
-        if (k === 'measureText') return () => ({ width: 0 });
-        return k in o ? o[k] : () => {};
-      },
-    }) as unknown as CanvasRenderingContext2D;
-    return { g, texts };
-  }
-  beforeAll(() => {
-    vi.stubGlobal('Path2D', class {});
-    for (const k of Object.keys(COL) as (keyof typeof COL)[]) COL[k] = '#000000';
-    COL.warn = '#ff0000';
-  });
-  afterAll(() => vi.unstubAllGlobals());
+/** 描いた文字と、そのときの色を記録する文脈 */
+function recorder() {
+  const texts: [string, unknown][] = [],
+    state: Record<string | symbol, unknown> = {};
+  const g = new Proxy(state, {
+    get: (o, k) => {
+      if (k === 'fillText') return (t: string) => texts.push([t, o.fillStyle]);
+      if (k === 'measureText') return () => ({ width: 0 });
+      return k in o ? o[k] : () => {};
+    },
+  }) as unknown as CanvasRenderingContext2D;
+  return { g, texts };
+}
 
+beforeAll(() => {
+  vi.stubGlobal('Path2D', class {});
+  for (const k of Object.keys(COL) as (keyof typeof COL)[]) COL[k] = '#000000';
+  COL.warn = '#ff0000';
+  COL.s = '#00ff00';
+});
+afterAll(() => vi.unstubAllGlobals());
+
+describe('配線図の機器のモード', () => {
   it.each([
     ['横に並べる形', busCS, 640],
     ['縦に積む形', busCSCol, 400],
@@ -518,5 +522,157 @@ describe('配線図の機器のモード', () => {
         [[`モード ${mode}`, false], ...LEDS.map(() => [`モード ${LEDS[0].mode}`, resultOf(s) !== 'ok'])],
       ]);
     }
+  });
+});
+
+/** 設定の組み合わせ（モード・つなぎ方・ビットの順・長さ・速さ）ごとに f を呼ぶ */
+function sweep(lens: readonly number[], freqs: readonly number[], f: (s: Sim) => void): void {
+  for (const mode of [0, 1, 2, 3] as const)
+    for (const c of [{ dest: 0 }, { dest: 1 }, { dest: 2 }, { conn: 'chain' }] as const)
+      for (const order of ['msb', 'lsb'] as const)
+        for (const len of lens) for (const f0 of freqs) f(run({ ...c, mode, order, len, f: f0 }));
+}
+/** 失敗の報告に添える、設定の見出し */
+const at = (s: Sim) => JSON.stringify([s.c.mode, s.c.conn, s.c.dest, s.c.order, s.c.len, s.c.f]);
+
+describe('読むエッジが逆の組の失敗', () => {
+  const FREQS = [100e3, 1e6, 5e6, 10e6, 20e6, 30e6, 50e6],
+    LENS = [0.05, 0.1, 0.5, 1, 3];
+  /** マスタの読み取りの一言。誤り・届く前・不定のどれかなら bad */
+  const reads = (s: Sim) =>
+    s.samples
+      .filter((x) => x.i === 0)
+      .map((x) => ({
+        b: x.b,
+        bad: !!x.b.why || !!x.b.wrong,
+        say: say(s, x.e.t),
+        byteEnd: (Math.floor(x.e.j / 2) + 1) % 8 === 0,
+      }));
+  const WHY = (name: string) => `${name}と読むエッジが逆で、MISO が変わるエッジを読む`;
+
+  it('モード 0 のマスタと AD 変換器の 1 MHz: 誤った読み取りは赤で、読むエッジが逆という理由を挙げる', () => {
+    const s = run({ mode: 0, dest: M1 }),
+      wrong = reads(s).filter((x) => x.bad && !x.b.why && !x.byteEnd);
+    expect(wrong.length).toBeGreaterThan(0);
+    for (const x of wrong) expect(x.say).toEqual({ t: `SCK ↑ 読み取り ― ${WHY('AD 変換器')}`, w: 'x' });
+  });
+  it('モード 0 のマスタと AD 変換器の 20 MHz・0.1 m: 不定と届く前の読み取りも、遅れではなく読むエッジを理由にする', () => {
+    const s = run({ mode: 0, dest: M1, f: 20e6, len: 0.1 }),
+      all = reads(s);
+    expect(all.some((x) => x.b.why === 'z')).toBe(true);
+    expect(all.filter((x) => x.b.why === 'race').length).toBeGreaterThan(10);
+    for (const x of all.filter((v) => (v.b.why === 'z' || v.b.why === 'race') && !v.byteEnd))
+      expect(x.say).toEqual({ t: `SCK ↑ 読み取り ― ${WHY('AD 変換器')}`, w: 'x' });
+    expect(says(s).some((t) => t.includes('同じエッジ') || t.includes('遅れ'))).toBe(false);
+  });
+  it('正しく読めたビットは、これまでどおりスレーブの色で読み取りを挙げる', () => {
+    const ok = reads(run({ mode: 0, dest: M1 })).filter((x) => !x.bad && !x.byteEnd);
+    expect(ok.length).toBeGreaterThan(0);
+    for (const x of ok) expect(x.say.w).toBe('s');
+  });
+  it('機器が最初のビットを出す前の読み取りと、バイトの終わりの交換は、これまでの一言', () => {
+    const s = run({ mode: 0, dest: M1 }),
+      t = says(s);
+    expect(t[0]).toBe('SCK ↑ 読み取り ― AD 変換器は最初のビットをまだ出していない');
+    expect(t.filter((x) => x.includes('バイト目の交換'))).toHaveLength(2);
+  });
+  it('デイジーチェーンでも、読むエッジが逆なら同じ理由を挙げる', () => {
+    const s = run({ conn: 'chain', mode: 1, f: 20e6 }),
+      wrong = reads(s).filter((x) => x.bad && !x.b.why && !x.byteEnd);
+    expect(wrong.length).toBeGreaterThan(0);
+    for (const x of wrong) expect(x.say).toEqual({ t: `SCK ↓ 読み取り ― ${WHY('LED 1')}`, w: 'x' });
+  });
+  it('読むエッジが逆の組は、どの設定でも、マスタの失敗した読み取りの一言が赤で、同じエッジとは言わない', () => {
+    const bad: string[] = [],
+      seen = new Set<string>();
+    sweep(LENS, FREQS, (s) => {
+      if (s.modeOk || sameReadEdge(s)) return;
+      seen.add(`${s.c.mode}${s.c.conn}${s.c.dest}`);
+      for (const x of reads(s)) {
+        if (x.bad && x.say.w !== 'x') bad.push(`${at(s)} 赤でない: ${x.say.t}`);
+        if (x.say.t.includes('同じエッジ')) bad.push(`${at(s)} 同じエッジ`);
+        if (!resultOf(s).includes('late') && x.say.t.includes('遅れ')) bad.push(`${at(s)} 遅れ: ${x.say.t}`);
+      }
+    });
+    expect(bad).toEqual([]);
+    /* 読むエッジが逆の組: 個別の CS の 6 組と、デイジーチェーンのモード 1・2 */
+    expect(seen.size).toBe(8);
+  });
+  it('どの設定でも、不定や届く前のビットを読んだ一言は赤', () => {
+    const bad: string[] = [];
+    let n = 0;
+    sweep(LENS, [...FREQS, 12e6, 17e6], (s) => {
+      for (const x of s.samples.filter((v) => v.i === 0 && v.b.why)) {
+        n++;
+        const r = say(s, x.e.t);
+        if (r.w !== 'x') bad.push(`${at(s)} ${x.b.why}: ${r.t}`);
+      }
+    });
+    expect(bad).toEqual([]);
+    expect(n).toBeGreaterThan(1000);
+  });
+});
+
+describe('受け取った値が正しくても 1 ビット目が不定のとき', () => {
+  it('モード 0 のマスタと加速度センサの 1 MHz: 値は同じで、1 ビット目だけが不定', () => {
+    const s = run({ mode: 0, dest: M3 });
+    expect(hx(s.devs[0].got)).toBe(hx(s.want.get(0) ?? []));
+    expect(s.errM).toBe(true);
+    expect(unsureBits(s)).toEqual([1]);
+    expect(fmtUnsure(unsureBits(s))).toBe('1 ビット目が不定');
+  });
+  it.each([
+    ['横に並べる形', busCS, busChain, 640],
+    ['縦に積む形', busCSCol, busChainCol, 400],
+  ] as const)('%s: 配線図のマスタの受信は、値が違うか不定のビットがあるバイトだけ赤', (_, cs, chain, w) => {
+    let red = 0;
+    sweep([0.1], [1e6, 20e6], (s) => {
+      const { g, texts } = recorder();
+      (s.chain ? chain : cs)(g, s, s.tUp, w, 260);
+      const want = s.want.get(0) ?? [],
+        dv = s.devs[0],
+        expected = dv.got.map((v, n) => (v !== want[n] || dv.gotBits[n].some((x) => x.why) ? COL.warn : COL.s)),
+        hexes = dv.got.map(hex);
+      expect([at(s), texts.filter(([t]) => hexes.includes(t)).map(([, col]) => col)]).toEqual([at(s), expected]);
+      red += expected.filter((x) => x === COL.warn).length;
+    });
+    expect(red).toBeGreaterThan(20);
+  });
+  it('加速度センサの 1 MHz は、1 バイト目だけ赤で、2 バイト目は緑', () => {
+    const s = run({ mode: 0, dest: M3 }),
+      { g, texts } = recorder();
+    busCS(g, s, s.tUp, 640, 260);
+    expect(texts.filter(([t]) => s.devs[0].got.map(hex).includes(t))).toEqual([
+      ['0xE5', COL.warn],
+      ['0x0A', COL.s],
+    ]);
+  });
+  it('正しく受け取れたときの受信は、これまでどおり緑', () => {
+    const s = run({ mode: 0, dest: MEM }),
+      { g, texts } = recorder();
+    busCS(g, s, s.tUp, 640, 260);
+    const got = s.devs[0].got.map(hex);
+    expect(texts.filter(([t]) => got.includes(t))).toEqual(got.map((t) => [t, COL.s]));
+    expect(unsureBits(s)).toEqual([]);
+  });
+  it('値が違うバイトがあるときは、不定のビットを理由に挙げない（値の違いが理由）', () => {
+    expect(unsureBits(run({ mode: 0, dest: M1 }))).toEqual([]);
+    expect(unsureBits(run({ order: 'lsb' }))).toEqual([]);
+  });
+  it('マスタの受信が赤いのに理由が空なのは、不定のビットも値の違いも無いときだけ', () => {
+    const bad: string[] = [];
+    sweep([0.05, 0.1, 1, 3], [1e6, 10e6, 20e6, 50e6], (s) => {
+      /* 値の違いは、正しい値と違うビットの有無で見る */
+      const diff = s.devs[0].gotBits.some((bits) => bits.some((x) => x.wrong)) || s.devs[0].got.length < 2;
+      if (s.errM && !diff && unsureBits(s).length === 0) bad.push(at(s));
+      if (!s.errM && unsureBits(s).length > 0) bad.push(`緑なのに不定 ${at(s)}`);
+    });
+    expect(bad).toEqual([]);
+  });
+  it('不定のビットの言い方: 3 つまでは番号、それより多ければ数', () => {
+    expect(fmtUnsure([1])).toBe('1 ビット目が不定');
+    expect(fmtUnsure([1, 9])).toBe('1・9 ビット目が不定');
+    expect(fmtUnsure([1, 2, 3])).toBe('1・2・3 ビット目が不定');
+    expect(fmtUnsure([1, 2, 3, 4])).toBe('4 ビットが不定');
   });
 });
