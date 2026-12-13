@@ -370,12 +370,14 @@ const orderMatters = (s: Sim): boolean => s.c.order === 'lsb' && anyMirrors([...
 /** n バイト目の交換で、マスタか宛先（デイジーチェーンは LED 1）の受け取る値がビットの順で変わるか */
 export const orderMattersAt = (s: Sim, n: number): boolean =>
   s.c.order === 'lsb' && anyMirrors([s.c.data[n], s.want.get(0)?.[n] ?? 0]);
-/** 結果の種類。late を含む種類は MISO の遅れが、order で終わる種類はビットの順の違いが理由に入る */
+/** 結果の種類。late を含む種類は MISO の遅れが、order で終わる種類はビットの順の違いが理由に入る。mode で始まる種類はモードの不一致が理由 */
 export type Res =
   | 'ok'
   | 'both'
   | 'mode'
   | 'mode-late'
+  | 'mode-order'
+  | 'mode-late-order'
   | 'late'
   | 'late-hop'
   | 'late-order'
@@ -388,7 +390,8 @@ export function resultOf(s: Sim): Res {
   if (!s.modeOk) {
     /* 読む辺がそろい CPHA だけが違うと、2 ビット目からはモードがそろうときと同じ時刻に読むので、遅れも理由になる */
     const sameEdge = sampleRising(s.devs[s.sel[0] + 1].mode) === sampleRising(s.c.mode);
-    return sameEdge && s.margin < 0 ? 'mode-late' : 'mode';
+    const mode = sameEdge && s.margin < 0 ? 'mode-late' : 'mode';
+    return orderMatters(s) ? `${mode}-order` : mode;
   }
   if (s.margin < 0) {
     /* LED 2・3 は前の LED の出力を読む */
@@ -396,5 +399,6 @@ export function resultOf(s: Sim): Res {
     return orderMatters(s) ? `${late}-order` : late;
   }
   if (orderMatters(s)) return 'order';
-  return s.samples.some((x) => x.b.why === 'race') ? 'mode' : 'bad';
+  /* モードがそろい、遅れが間に合い、順も同じなら、誤りは起きない。ここへ来る設定は無く、新しい原因の誤りが出たときの受け皿 */
+  return 'bad';
 }
