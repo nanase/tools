@@ -75,6 +75,8 @@ export type StartResult = 'ok' | 'none' | 'denied';
  */
 export class MidiIn {
   private acc: MIDIAccess | null = null;
+  /** 許可の返事を待っている start */
+  private pending: Promise<StartResult> | null = null;
   private dev = '';
   private ch = 0;
   private readonly held = new Map<string, Set<number>>();
@@ -98,9 +100,19 @@ export class MidiIn {
       .sort((x, y) => x.name.localeCompare(y.name));
   }
 
-  /** 許可を求めて聞き始める。機器がなくても聞き始め、あとでつないだ機器も聞く */
-  async start(): Promise<StartResult> {
-    if (this.acc) return this.inputs().length ? 'ok' : 'none';
+  /**
+   * 許可を求めて聞き始める。機器がなくても聞き始め、あとでつないだ機器も聞く。
+   * 返事を待つ間にもう一度呼ばれたら、許可を重ねて求めず、同じ返事を待つ
+   */
+  start(): Promise<StartResult> {
+    if (this.acc) return Promise.resolve(this.inputs().length ? 'ok' : 'none');
+    this.pending ??= this.requestAccess().finally(() => {
+      this.pending = null;
+    });
+    return this.pending;
+  }
+
+  private async requestAccess(): Promise<StartResult> {
     let acc: MIDIAccess;
     try {
       acc = await navigator.requestMIDIAccess();
@@ -246,6 +258,8 @@ export class MidiBox {
     const gen = ++this.gen;
     const snd = this.opt.ready();
     const r = await this.midi.start();
+    /* 許可の返事を待つ間に開始し直したら、前の回の結果は捨てる（今の回が同じ返事を受けて表示する） */
+    if (gen !== this.gen) return;
     if (r === 'denied') {
       this.say(NO_ACCESS);
       return;

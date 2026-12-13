@@ -54,10 +54,14 @@ interface FakePort {
   state: 'connected' | 'disconnected';
   onmidimessage: ((e: { data: Uint8Array }) => void) | null;
 }
-function fakeMidi(ports: FakePort[]) {
-  const acc = { inputs: new Map(ports.map((p) => [p.id, p])), onstatechange: null as (() => void) | null };
-  vi.stubGlobal('navigator', { requestMIDIAccess: () => Promise.resolve(acc) });
+function fakeMidi(ports: FakePort[], request?: (acc: FakeAccess) => Promise<FakeAccess>) {
+  const acc: FakeAccess = { inputs: new Map(ports.map((p) => [p.id, p])), onstatechange: null };
+  vi.stubGlobal('navigator', { requestMIDIAccess: () => (request ? request(acc) : Promise.resolve(acc)) });
   return acc;
+}
+interface FakeAccess {
+  inputs: Map<string, FakePort>;
+  onstatechange: (() => void) | null;
 }
 const port = (id: string, name: string): FakePort => ({ id, name, state: 'connected', onmidimessage: null });
 const send = (p: FakePort, ...d: number[]) => p.onmidimessage?.({ data: new Uint8Array(d) });
@@ -90,6 +94,21 @@ describe('MIDI 入力', () => {
   it('許可されなければ denied', async () => {
     vi.stubGlobal('navigator', { requestMIDIAccess: () => Promise.reject(new Error('no')) });
     expect(await new MidiIn(sink().s).start()).toBe('denied');
+  });
+
+  it('返事を待つ間にもう一度始めたら、許可を重ねて求めず、同じ返事を受ける', async () => {
+    let asked = 0;
+    const a = port('a', 'A');
+    fakeMidi([a], (acc) => {
+      asked++;
+      return Promise.resolve(acc);
+    });
+    const { s, log } = sink(),
+      m = new MidiIn(s);
+    expect(await Promise.all([m.start(), m.start()])).toEqual(['ok', 'ok']);
+    expect(asked).toBe(1);
+    send(a, 0x90, 60, 90);
+    expect(log).toEqual(['on 60 90']);
   });
 
   it('選んだ機器だけを聞き、選び直すと外した機器で押していた鍵を離す', async () => {
@@ -178,9 +197,20 @@ const NO_DEVICE = 'MIDI 機器がつながっていません';
 const settle = () => new Promise((ok) => setTimeout(ok));
 
 /** MIDI の枠を開始する。sound.ok を変えると、その後の音の準備の結果が変わる */
-async function openBox({ device = true, ok = false, unfold: onUnfold = (_msg: () => string) => {} } = {}) {
+async function openBox({
+  device = true,
+  ok = false,
+  unfold: onUnfold = (_msg: () => string) => {},
+  request,
+}: {
+  device?: boolean;
+  ok?: boolean;
+  unfold?: (msg: () => string) => void;
+  /** 許可の返事（既定はすぐ許可する）。返すまで開始は待つ */
+  request?: (acc: FakeAccess) => Promise<FakeAccess>;
+} = {}) {
   const a = port('a', 'A'),
-    acc = fakeMidi(device ? [a] : []);
+    acc = fakeMidi(device ? [a] : [], request);
   const acts = new Map<string, () => void>();
   vi.stubGlobal('isSecureContext', true);
   vi.stubGlobal('document', {
@@ -188,7 +218,12 @@ async function openBox({ device = true, ok = false, unfold: onUnfold = (_msg: ()
     createElement: () => ({}),
   });
   const { $ } = (await import('../../src/lib/ui/dom')) as unknown as {
-    $: (s: string) => { textContent: string; click: () => void; fire: (type: string) => void };
+    $: (s: string) => {
+      textContent: string;
+      click: () => void;
+      fire: (type: string) => void;
+      replaceChildren: unknown;
+    };
   };
   /* 偽の要素は前のテストから残るので、知らせを空にしてから始める */
   $('#midi-msg').textContent = '';
@@ -207,6 +242,7 @@ async function openBox({ device = true, ok = false, unfold: onUnfold = (_msg: ()
     press,
     unfold,
     msg: () => $('#midi-msg').textContent,
+    dev: () => $('#midi-dev'),
     key: async () => {
       send(a, 0x90, 60, 90);
       await settle();
@@ -344,5 +380,59 @@ describe('MIDI の枠の「音を出せませんでした」', () => {
     expect(box.msg()).toBe('');
     await box.act('pointerup');
     expect(box.msg()).toBe('');
+  });
+});
+
+describe('MIDI の枠の許可の返事を待つ間の開始し直し', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  /** 許可の返事を、押した順に好きなときへ返せるようにする */
+  function answers() {
+    const calls: { ok: (a: FakeAccess) => void; no: () => void }[] = [];
+    const request = (acc: FakeAccess) =>
+      new Promise<FakeAccess>((ok, rej) => calls.push({ ok: () => ok(acc), no: () => rej(new Error('no')) }));
+    return { calls, request };
+  }
+
+  it('返事を待つ間に開始し直しても、許可を求めるのは 1 回だけにする', async () => {
+    const { calls, request } = answers();
+    const box = await openBox({ ok: true, request });
+    box.press();
+    await settle();
+    expect(calls).toHaveLength(1);
+  });
+
+  it('返事を待つ間に開始し直したら、あとの返事が前の回の断りで書き換えられない', async () => {
+    const { calls, request } = answers();
+    const box = await openBox({ ok: true, request });
+    box.press();
+    await settle();
+    calls.at(-1)?.ok(null as never);
+    await settle();
+    calls[0].no(); // 前の回の返事が、あとから断りで届く
+    await settle();
+    expect(box.msg()).toBe('');
+  });
+
+  it('返事を待つ間に開始し直しても、機器の一覧を作るのは 1 回だけにする', async () => {
+    const { calls, request } = answers();
+    const box = await openBox({ ok: true, request });
+    const rebuilt = vi.fn();
+    box.dev().replaceChildren = rebuilt;
+    box.press();
+    await settle();
+    for (const c of calls) c.ok(null as never);
+    await settle();
+    expect(rebuilt).toHaveBeenCalledTimes(1);
+  });
+
+  it('許可が断られたら、待っていた開始のどれでも知らせは 1 つだけ出す', async () => {
+    const { calls, request } = answers();
+    const box = await openBox({ ok: true, request });
+    box.press();
+    await settle();
+    for (const c of calls) c.no();
+    await settle();
+    expect(box.msg()).toBe('MIDI の使用が許可されていません');
   });
 });

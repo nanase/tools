@@ -57,7 +57,7 @@
   --vf-shade:rgb(10 12 14 / .72);--vf-shade-2:rgb(10 12 14 / .9);  /* 映像に重ねるボタンの地・触れたときの地 */
   --vf-veil:rgb(0 0 0 / .6);--vf-veil-2:rgb(0 0 0 / .72);          /* 映像に重ねる札の地 */
   --vf-tag-ink:#f2f2ee;--vf-msg-ink:#d6d9dc;                       /* 映像に重ねる札の文字・映像の上のメッセージの文字 */
-  --vf-sg0:#000000;--vf-sg1:#5b1a8f;--vf-sg2:#2050e0;--vf-sg3:#1fb04a;--vf-sg4:#e3261f;--vf-sg5:#ffffff;  /* スペクトログラムの色（弱い順に黒・紫・青・緑・赤・白）。JS が #rrggbb で読むので 6 桁で書く */
+  --vf-sg0:#000000;--vf-sg1:#5b1a8f;--vf-sg2:#2050e0;--vf-sg3:#1fb04a;--vf-sg4:#e3261f;--vf-sg5:#ffffff;  /* スペクトログラムの色（弱い順に黒・紫・青・緑・赤・白）。JS は #rrggbb と #rgb を読む */
 }
 /* ===== tokens (dark) ===== */
 @media (--dark){
