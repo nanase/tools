@@ -54,8 +54,12 @@ type Prog = { p: WebGLProgram; u: Map<string, WebGLUniformLocation | null> };
 
 export class Renderer {
   readonly gl: WebGL2RenderingContext;
-  /** 面の数ごとの追跡のシェーダ。null は準備中 */
+  /** 面の数ごとの追跡のシェーダ。null は準備中か、準備に失敗したもの */
   private progs = new Map<number, Prog | null>();
+  /** 追跡のシェーダの準備に失敗した面の数と、その理由（作り直さない） */
+  private failed = new Map<number, { e: unknown }>();
+  /** いまのレンズが失敗しているものとして知らせ済みの失敗 */
+  private told: { e: unknown } | null = null;
   private disp: Prog | null = null;
   private vao: WebGLVertexArrayObject;
   private tg: Target[] = [];
@@ -80,8 +84,10 @@ export class Renderer {
   onProgress?: (spp: number, w: number, h: number, done: boolean) => void;
   /** シェーダの準備を待っているかを知らせる */
   onWait?: (on: boolean) => void;
-  /** シェーダを用意できなかった */
+  /** 表示用のシェーダを用意できなかった（映像を出せない） */
   onFail?: (e: unknown) => void;
+  /** いまのレンズの追跡のシェーダが使えるかが変わったことを知らせる。使えないレンズでは映像を出せないが、ほかのレンズなら出せる */
+  onLensFail?: (failed: boolean, e?: unknown) => void;
 
   constructor(private readonly canvas: HTMLCanvasElement) {
     const gl = getGL2(
@@ -92,9 +98,14 @@ export class Renderer {
     this.gl = gl;
     this.vao = createFullscreenTriangle(gl);
     this.setSky(placeholder());
-    this.program(DISPLAY_FRAG, ['uAcc', 'uSrc', 'uDst', 'uExp'], (pr) => {
-      this.disp = pr;
-    });
+    this.program(
+      DISPLAY_FRAG,
+      ['uAcc', 'uSrc', 'uDst', 'uExp'],
+      (pr) => {
+        this.disp = pr;
+      },
+      (e) => this.onFail?.(e),
+    );
     new IntersectionObserver(([e]) => {
       this.visible = e.isIntersecting;
       if (this.visible) this.kick();
@@ -103,16 +114,13 @@ export class Renderer {
   }
 
   /** シェーダの準備を始める。終わったら渡して描き直す */
-  private program(frag: string, names: string[], done: (pr: Prog) => void): void {
+  private program(frag: string, names: string[], done: (pr: Prog) => void, fail: (e: unknown) => void): void {
     const gl = this.gl;
     const p = startProgram(gl, VERT, frag, 'aPos');
-    programReady(gl, p).then(
-      () => {
-        done({ p, u: new Map(names.map((n) => [n, gl.getUniformLocation(p, n)])) });
-        this.kick();
-      },
-      (e) => this.onFail?.(e),
-    );
+    programReady(gl, p).then(() => {
+      done({ p, u: new Map(names.map((n) => [n, gl.getUniformLocation(p, n)])) });
+      this.kick();
+    }, fail);
   }
 
   /** 面の数に合う追跡のシェーダ。準備中は null（初めての面の数なら準備を始める） */
@@ -149,6 +157,11 @@ export class Renderer {
         'uTexKM',
       ],
       (next) => this.progs.set(ns, next),
+      (e) => {
+        this.failed.set(ns, { e });
+        /* 知らせは tick が出す */
+        this.kick();
+      },
     );
     return null;
   }
@@ -235,6 +248,16 @@ export class Renderer {
   private tick = (t: number): void => {
     this.raf = 0;
     if (!this.lens || !this.vw || !this.visible || document.hidden) return;
+    /* いまのレンズの追跡のシェーダが使えるかが変わったら知らせる。使えないレンズは待たない（ほかのレンズなら描ける） */
+    const bad = this.failed.get(this.lens.ns) ?? null;
+    if (bad !== this.told) {
+      this.told = bad;
+      this.onLensFail?.(!!bad, bad?.e);
+    }
+    if (bad) {
+      this.onWait?.(false);
+      return;
+    }
     /* 準備中は前の絵を残して待つ（終わると program が描き直しを頼む） */
     const wait = !this.traceProg(this.lens.ns) || !this.disp;
     this.onWait?.(wait);
