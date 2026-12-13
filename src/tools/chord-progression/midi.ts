@@ -4,7 +4,7 @@
  */
 
 import { partsOf } from '@lib/music/midi-file';
-import { parseSmf } from '@lib/music/smf';
+import { parseSmf, SmfError } from '@lib/music/smf';
 import { $ } from '@lib/ui/dom';
 import { syncMidi } from './controls';
 import { load, say } from './library';
@@ -58,9 +58,9 @@ midiIn.addEventListener('change', async () => {
     const smf = parseSmf(await f.arrayBuffer());
     m = midiSong(f.name.replace(/\.(midi?|rmi|kar)$/i, ''), smf, partsOf(smf));
   } catch (err) {
-    /* 読めない理由（SmfError の文）も添える（ほかのページの MIDI ファイルの知らせと同じ形） */
+    /* 読めない理由（SmfError の日本語の文）も添える（ほかのページの MIDI ファイルの知らせと同じ形）。それ以外の例外の文は英語なので出さない */
     return say(
-      err instanceof Error && err.message
+      err instanceof SmfError && err.message
         ? `${f.name} を読めませんでした。${err.message}`
         : `${f.name} を読めませんでした`,
     );

@@ -587,6 +587,8 @@ function loop(): void {
     t = deck.pos(),
     f = d ? t / d : 0,
     ph = d ? `M${(f * W).toFixed(1)} 0V${H}` : '';
+  /* 音が無い間は、波形の左端に線を出さない */
+  $('#ab-ph').hidden = !d;
   $('#ab-ph').style.left = `${(100 * f).toFixed(3)}%`;
   for (const k of ['b', 'a']) {
     const p = $(`#sc-ph${k}`);

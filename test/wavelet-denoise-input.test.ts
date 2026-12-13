@@ -167,6 +167,8 @@ async function open() {
       page.loop();
       return head;
     },
+    /** 波形の再生位置の線を隠しているか */
+    waveHead: () => $('#ab-ph').hidden,
     loadFile: () => {
       const o = page.file as FileOpts;
       o.take({ numberOfChannels: 1, sampleRate: 48000, getChannelData: () => new Float32Array(48000) }, 48000);
@@ -250,6 +252,15 @@ describe('雑音除去と圧縮の入力の切り替え', () => {
     const p = await open();
     expect(p.frame(1)).not.toBe('');
     expect(p.frame(0)).toBe('');
+  });
+  it('音が無い間は、波形の左端の再生位置の線も隠し、音が戻れば出す', async () => {
+    const p = await open();
+    p.frame(0);
+    expect(p.waveHead()).toBe(true);
+    p.frame(1);
+    expect(p.waveHead()).toBe(false);
+    p.frame(0);
+    expect(p.waveHead()).toBe(true);
   });
   it('マイクの準備中にサンプル音源を選んでも鳴らさない', async () => {
     const p = await open();

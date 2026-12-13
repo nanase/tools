@@ -466,6 +466,17 @@ describe('ファイルの読み込みとマイクの重なり', () => {
     expect(played).toEqual([2]);
   });
 
+  it('マイクを使えない環境で押しても、後に読み終えたファイルはマイクのままにせずファイルへ切り替える', async () => {
+    const { a, el, pick, end, startMic } = await setup();
+    vi.stubGlobal('navigator', {});
+    await pick('a.wav');
+    await startMic();
+    expect(el('#in-msg').textContent).toBe('この環境ではマイクを使えません');
+    await end(0, 2);
+    expect(a.src).toBe('file');
+    expect(played).toEqual([2]);
+  });
+
   it('準備中にファイルを読み終えて切り替わったら、準備を捨てて知らせを消す', async () => {
     const { a, el, pick, end, startMic, allow } = await setup();
     await startMic();

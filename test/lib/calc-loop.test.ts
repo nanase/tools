@@ -41,6 +41,7 @@ function make(has = true) {
         sent.push(x);
         return input.has;
       },
+      has: () => input.has,
       forget,
     },
     job: (id) => ({ id }),
@@ -102,18 +103,37 @@ describe('CalcLoop', () => {
     expect(empty).toHaveBeenCalledTimes(1);
     expect(spin.hidden).toBe(true);
   });
-  it('計算中に音源のない入力へ切り替えたら、頼み直さず、計算中の表示を消して empty を呼ぶ', () => {
+  it('計算中に音源のない入力へ切り替えたら、返事を待たずに計算中の表示を消して empty を呼び、前の返事は渡さない', () => {
     const { input, w, calc, done, empty } = make();
     calc.run();
     vi.advanceTimersByTime(20);
     input.has = false;
     calc.run();
     vi.advanceTimersByTime(20);
+    expect(empty).toHaveBeenCalledTimes(1);
+    expect(spin.hidden).toBe(true);
     w.reply('old');
     expect(w.posted).toEqual([{ id: 1 }]);
     expect(done).toEqual([]);
-    expect(empty).toHaveBeenCalledTimes(1);
     expect(spin.hidden).toBe(true);
+  });
+  it('音源のない入力を通って音源のある入力へ戻したら、前の返事は渡さず、計算中を出して頼み直す', () => {
+    const { input, w, calc, done } = make();
+    calc.run();
+    vi.advanceTimersByTime(20);
+    input.has = false;
+    calc.run();
+    vi.advanceTimersByTime(20);
+    expect(spin.hidden).toBe(true);
+    input.has = true;
+    calc.run();
+    vi.advanceTimersByTime(20);
+    expect(spin.hidden).toBe(false);
+    w.reply('old', 1);
+    expect(done).toEqual([]);
+    expect(w.posted).toEqual([{ id: 1 }, { id: 2 }]);
+    w.reply('new');
+    expect(done).toEqual(['new']);
   });
   it('条件を変えて頼みをためている間に届いた結果は渡さず、最新の条件で頼み直す', () => {
     const { w, calc, done } = make();
