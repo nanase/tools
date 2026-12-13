@@ -32,6 +32,7 @@
 /* 画像の行: 開くボタンとファイル名 */
 .nm-imgrows[hidden]{display:none}
 .nm-open{display:flex;align-items:center;gap:8px;min-width:0}
+.nm-fmsg{margin:0 0 8px}.nm-fmsg:empty{min-height:0;margin:0}
 .nm-openb{flex:none;height:28px;padding:0 14px;border:1px solid var(--line-2);border-radius:4px;background:var(--surface);color:var(--ink);font:500 13px var(--sans);cursor:pointer}
 .nm-openb:hover{border-color:var(--ink-3)}
 .nm-imgname{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;color:var(--ink-3)}
