@@ -1,4 +1,4 @@
-/** フォーカシングマスクのページの表示の文言と書式: 計算結果の値・グラフの凡例・拡大の倍率 */
+/** フォーカシングマスクのページの表示の文言と書式: 計算結果の値・グラフの凡例・マスクの説明・拡大の倍率 */
 
 import type { MaskKind } from './mask';
 import { sig } from './params';
@@ -38,10 +38,10 @@ const IMAGE_HINT =
 export const maskNote = (kind: MaskKind, hasImage: boolean): string =>
   kind === 'image' && !hasImage ? IMAGE_HINT : MASK_NOTE[kind];
 /** 説明の候補すべて（高さを測るときに、どの説明が高くなっても収まるようにする） */
-export const maskNotes = (): string[] => [...Object.values(MASK_NOTE), IMAGE_HINT];
+export const allMaskNotes = (): string[] => [...Object.values(MASK_NOTE), IMAGE_HINT];
 /** 説明の欄の data-ph に置く見本。いちばん長い説明（タグを除いた文字）。読み込み前の高さを仮に取る。測り直しは panels.ts の reserveHeight */
 export const longestMaskNote = (): string =>
-  maskNotes()
+  allMaskNotes()
     .map((t) => t.replace(/<[^>]+>/g, ''))
     .reduce((a, b) => (b.length > a.length ? b : a));
 /** 拡大の倍率の表示（1 未満は有効数字 2 桁） */

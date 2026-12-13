@@ -39,6 +39,8 @@ import {
 import { FSC, GP, RAY } from '../tools/focusing-mask/plot';
 import Theory from '../tools/focusing-mask/Theory.astro';
 import { longestMaskNote } from '../tools/focusing-mask/text';
+
+const longestNote = longestMaskNote();
 ---
 <ToolLayout id="focusing-mask" note="星の像は、フラウンホーファー回折を波長ごとに計算して足し合わせたものです（大気のゆらぎは近似）。">
   <Fragment slot="desc">望遠鏡の前にピント合わせのマスク（バーティノフマスクなど）を付けたときの星の像を、開口とマスクの形のとおりに波長ごとの回折で計算します。ピントをずらすと、光条や穴の像がどれだけずれるかを、カメラの映像・グラフ・横から見た光の通り道で確かめられます。二重星・星団・好きな画像も光源にできます。</Fragment>
@@ -100,7 +102,7 @@ import { longestMaskNote } from '../tools/focusing-mask/text';
         <div class="mf" id="mf">
           <div class="mf-w"><canvas id="mf-c" role="img" aria-label="マスクの正面"></canvas><p class="mf-drop" id="mf-drop" hidden>ここへ画像をドロップ</p></div>
           <div class="mf-t">
-            <p id="mf-d" class="hh" data-ph={longestMaskNote()}></p>
+            <p id="mf-d" class="hh" data-ph={longestNote}></p>
             <div class="mf-f" id="mf-f" hidden><label class="tg" for="mf-in">画像を選択…</label><input type="file" id="mf-in" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,image/avif"><span class="mf-n" id="mf-n"></span></div>
             <p class="msg" id="mf-m" aria-live="polite"></p>
           </div>

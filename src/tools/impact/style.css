@@ -68,7 +68,7 @@
 @container (min-width:360px) and (max-width:507.98px){#impact #o-kind{font-size:calc((100cqi - 40px) / 24 - .5px)}}
 /* 衝突のエネルギーは、値の「7.4 × 10⁴ Mt」（137px）と補足の「広島型原爆の約 4.9 × 10⁶ 倍」（153px）が欄に入らない枠では行の全幅に置く。
    3 列で欄が 160px になる 520px から先は、ほかの欄と同じ 1 欄 */
-@container (max-width:519.98px){#impact .ip-en{grid-column:1/-1}}
+@container (max-width:519.98px){.ip-energy{grid-column:1/-1}}
 /* 形の補足と軌道に残った物の補足は 1 行に入らないので、決まった所で改行する。高さを取る data-ph にも同じ改行を入れる */
 #impact #o-kinds,#impact #o-escs{white-space:pre-line}
 

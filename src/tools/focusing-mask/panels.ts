@@ -11,7 +11,7 @@ import { type MaskKind, rasterize } from './mask';
 import { MASKS, sig, TH0 } from './params';
 import { type Beam, type Curve, fscSvg, gpSvg, niceMax, raySvg, sgn } from './plot';
 import { readAt, V } from './state';
-import { GP_L1, maskNote, maskNotes, sg3 } from './text';
+import { allMaskNotes, GP_L1, maskNote, sg3 } from './text';
 
 /** 入力で決まる図が読むページの状態と、ほかの部分の操作（client.ts が渡す） */
 export interface PanelsCtx {
@@ -85,7 +85,7 @@ export function createPanels(hooks: PanelsCtx) {
   }
 
   /* マスクの説明は折り返す。どの説明が高くなる幅もあるので、候補すべてを入れて測り、いちばん高い説明の高さを取っておく */
-  reserveHeight($('#mf-d'), maskNotes(), { html: true });
+  reserveHeight($('#mf-d'), allMaskNotes(), { html: true });
   /* グラフの上の凡例は折り返す。CH1 の文はマスクで変わるので、いちばん高くなる文の高さを取っておく */
   reserveHeight(
     $('#gp-lg'),

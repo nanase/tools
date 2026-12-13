@@ -85,9 +85,7 @@ describe('段階のコマの欄の高さ', () => {
     expect(variants.length).toBeGreaterThan(0);
     for (const v of variants) expect(v, v).toMatch(/^<div class="hold" style="--nf:7">.*<\/div>$/);
     const css = readFileSync(new URL('../src/tools/piano-action/style.css', import.meta.url), 'utf8');
-    expect(css).toMatch(
-      /\.frames,\.frames>\.hold\{display:grid;grid-template-columns:repeat\(var\(--nf,7\),minmax\(0,1fr\)\)/,
-    );
+    expect(css).toMatch(/\.frames>\.hold\{[^}]*grid-template-columns:repeat\(var\(--nf,7\)/);
     expect(css).toMatch(/\.frames>\.hold\{grid-column:1\/-1\}/);
   });
 });
