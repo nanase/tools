@@ -4,6 +4,7 @@
  */
 
 import { FAMS, type FamId, type Formula, famOf, isInt, maxIter, q1024 } from '@lib/cards/shared/mandelbrot-formula';
+import { onContextLoss } from '@lib/gfx/context-loss';
 import { clamp } from '@lib/num/clamp';
 import { perfNow } from '@lib/num/clock';
 import { initToolPage } from '@lib/page/tool-page';
@@ -552,18 +553,19 @@ setPanel('fm', open.fm);
 if (open.fm || open.pl) thumbs();
 mountHow($('#mb-how'));
 /* GPU が止めた・取り上げたときは、戻ったら作り直す */
-cv.addEventListener('webglcontextlost', (e) => {
-  e.preventDefault();
-  R = null;
-  job = null;
-});
-cv.addEventListener('webglcontextrestored', () => {
-  void Renderer.create(cv).then((r) => {
-    R = r;
-    shownRef = null;
-    resize();
-    moved();
-  });
+onContextLoss(cv, {
+  lost: () => {
+    R = null;
+    job = null;
+  },
+  restored: () => {
+    void Renderer.create(cv).then((r) => {
+      R = r;
+      shownRef = null;
+      resize();
+      moved();
+    });
+  },
 });
 void Renderer.create(cv).then((r) => {
   if (!r) {

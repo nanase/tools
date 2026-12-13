@@ -3,7 +3,7 @@
  * 画面の部品は lib/ui/dom の偽物で置く
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { GL_LOST } from '../src/tools/halo/notice';
+import { GL_LOST } from '../src/lib/gfx/context-loss';
 import { PHOTOS } from '../src/tools/halo/photos';
 import type { Fake } from './helpers/fake-element';
 import type { fakeDom } from './helpers/fake-page';

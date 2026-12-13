@@ -102,6 +102,8 @@ export class HaloRenderer {
   private sd = 0.02;
   /** ためた光線の数 */
   rays = 0;
+  /** 映像を 1 度でも出した（出していないキャンバスは白く出る） */
+  drawn = false;
   private px = new Float32Array(4);
   /** シェーダの準備が終わると解決する。それまで描かない */
   readonly ready: Promise<void>;
@@ -146,10 +148,9 @@ export class HaloRenderer {
       gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, this.illTex, 0);
       gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
       this.msTex = tex(MS_W, MS_H, gl.RGBA16F, gl.LINEAR);
-      this.quad = keep(this.made.vaos, createFullscreenTriangle(gl));
-      /* 三角形の頂点バッファは createFullscreenTriangle が作って結ぶだけなので、結んである先から控える */
-      const tri: WebGLBuffer | null = gl.getVertexAttrib(0, gl.VERTEX_ATTRIB_ARRAY_BUFFER_BINDING);
-      if (tri) keep(this.made.bufs, tri);
+      const tri = createFullscreenTriangle(gl);
+      this.quad = keep(this.made.vaos, tri.vao);
+      keep(this.made.bufs, tri.buf);
       this.empty = keep(this.made.vaos, gl.createVertexArray());
       const ms = this.program(FULL_VERT, MS_FRAG);
       const progs = [this.trace, this.sky, this.show, ms];
@@ -418,5 +419,7 @@ export class HaloRenderer {
     gl.uniform1f(this.loc(pr, 'uScale'), 1 / (Math.max(1, this.rays * 0.6) * 2 * (2 / this.N) ** 2));
     gl.bindVertexArray(this.quad);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
+    /* 失ったあとの描画は画面に届かない（失ったことの知らせは、このあとにイベントで届く） */
+    if (!gl.isContextLost()) this.drawn = true;
   }
 }

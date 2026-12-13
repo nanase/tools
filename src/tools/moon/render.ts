@@ -131,7 +131,7 @@ export class MoonRenderer {
     );
     this.gl = gl;
     this.aniso = gl.getExtension('EXT_texture_filter_anisotropic');
-    this.vao = createFullscreenTriangle(gl);
+    this.vao = createFullscreenTriangle(gl).vao;
     this.moon = this.program(MOON_FRAG, [
       'uC',
       'uT',

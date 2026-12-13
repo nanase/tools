@@ -2,6 +2,7 @@
  * カメラレンズのページの入口: レンズデータ → 近軸と実光線の計算 → 映像（WebGL2）・図・計算結果
  */
 
+import { onContextLoss } from '@lib/gfx/context-loss';
 import { fmtR } from '@lib/num/format';
 import { LD } from '@lib/optics/glass';
 import { drawLight, type Light } from '@lib/optics/light';
@@ -121,7 +122,7 @@ const canvas = $<HTMLCanvasElement>('#lvc'),
   lv = $('#lv'),
   msg = $('#lv-msg'),
   busy = $('#lv-busy');
-const video = videoMessage({ msg, lv, busy });
+const video = videoMessage({ msg, view: lv, busy });
 let R: Renderer | null = null;
 try {
   R = new Renderer(canvas);
@@ -149,10 +150,11 @@ if (R) {
   );
 }
 /* 文脈を失ったら、描くのをやめて読み込み直しを頼む（halo と同じ知らせ）。準備の途中に失ったときも、描画の側が同じ知らせにする */
-canvas.addEventListener('webglcontextlost', (e) => {
-  e.preventDefault();
-  if (R) R.lose();
-  else video.lost(false);
+onContextLoss(canvas, {
+  lost: () => {
+    if (R) R.lose();
+    else video.lost(false);
+  },
 });
 
 /** キャンバスの大きさを表示に合わせる（画素数は 220 万まで） */
