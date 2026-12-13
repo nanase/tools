@@ -839,6 +839,7 @@ try {
       clock.later(true);
     })
     .catch(() => {
+      /* 失ったあとに届いた別の失敗で、読み込み直しの頼みを書き換えない */
       if (glLoss.lost) return;
       const v = $('#v-msg');
       v.hidden = false;

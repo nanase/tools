@@ -26,7 +26,6 @@ function els() {
     busy: { hidden: false } as unknown as HTMLElement,
     view: { classList: { add: (c: string) => classes.add(c) } } as unknown as HTMLElement,
     nogl: () => classes.has('nogl'),
-    gllost: () => classes.has('gllost'),
   };
 }
 
@@ -86,12 +85,6 @@ describe('showGLLost', () => {
     showGLLost(e, false);
     expect(e.msg.textContent).toBe(GL_LOST);
     expect(e.nogl()).toBe(true);
-  });
-
-  it('枠に gllost を付ける（止まった絵が残るページが、知らせの文字が読めるよう絵を暗くする）', () => {
-    const e = els();
-    showGLLost(e, true);
-    expect(e.gllost()).toBe(true);
   });
 });
 

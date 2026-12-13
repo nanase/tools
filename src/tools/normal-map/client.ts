@@ -49,10 +49,13 @@ interface View {
 const views: View[] = [];
 /** 準備に失敗した理由（WebGL2 がない・シェーダが使えない）と、失敗した図の見張り。初めの図が作れなかったとき、準備の後でもう一度知らせる */
 let failed = null as { e: unknown; w: GLWatch } | null;
-/** 文脈を失った。失ったら、どの図も描くのをやめ、読み込み直しを頼む（戻ったあとの作り直しはしない） */
-let glLost = false;
+/**
+ * 止めた。図ごとに見張りがあり（watchGLLoss）、どれかが文脈を失ったら、どの図も描くのをやめて読み込み直しを頼む
+ * （戻ったあとの作り直しはしない）。あとから作る比較の 2 枚も作らない
+ */
+let stopped = false;
 function stopAll(): void {
-  glLost = true;
+  stopped = true;
   for (const x of views) x.r = null;
 }
 function makeView(cv: HTMLCanvasElement): View {
@@ -71,7 +74,7 @@ function makeView(cv: HTMLCanvasElement): View {
     v.r.ready.then(
       () => {
         /* 準備の途中に失っていたら、描かない */
-        if (glLost) return;
+        if (stopped) return;
         v.ready = true;
         kick();
       },
@@ -86,7 +89,7 @@ function makeView(cv: HTMLCanvasElement): View {
 function fail(e: unknown, w: GLWatch): void {
   failed = { e, w };
   /* 失ったあとに届いた別の失敗で、読み込み直しの頼みを書き換えない */
-  if (glLost) return;
+  if (stopped) return;
   w.fail(e, 'このブラウザでは WebGL2 が使えないため表示できません');
   /* 準備の失敗として文脈の喪失が届いたら、ほかの図も止める（失ったことを受けるのを待たない） */
   if (w.lost) stopAll();
@@ -277,7 +280,7 @@ function kick(): void {
 }
 function frame(dt: number): boolean {
   /* 失ったら描かない。光を回す計算も止める */
-  if (glLost) return false;
+  if (stopped) return false;
   if (moving()) {
     st.ang += dt * SPEED;
     st.light = [Math.cos(st.ang) * st.rad, LIGHT_Y, Math.sin(st.ang) * st.rad];
@@ -437,7 +440,7 @@ function setMode(cmp: boolean): void {
   st.cmp = cmp;
   one.hidden = cmp;
   two.hidden = !cmp;
-  if (cmp && !v1 && !glLost) {
+  if (cmp && !v1 && !stopped) {
     v1 = makeView(c1);
     v2 = makeView(c2);
     const p = cache.get(want);

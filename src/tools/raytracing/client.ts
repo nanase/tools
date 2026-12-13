@@ -55,6 +55,8 @@ const glLoss = watchGLLoss(
     kept: () => drawn,
     stop: () => {
       noWebGl = true;
+      /* 止まった絵が残るので、知らせが読めるよう暗くする（style.css） */
+      stage.classList.add('gllost');
       R = null;
       cancelAnimationFrame(raf);
       raf = 0;

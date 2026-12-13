@@ -1,7 +1,8 @@
 /**
  * WebGL の文脈を失ったとき（GPU が止まった・取り上げられた）の扱い。
  * 失ったことを受ける listener と、映像の上へ出す知らせ（文言と、描いていないキャンバスを隠す決まり）をまとめる。
- * 描くのをやめる・戻ったときに作り直すかは、ページが決める
+ * 描くのをやめる・戻ったときに作り直すかは、ページが決める。
+ * 戻ったあとの作り直しをしないページは、watchGLLoss で、失ったことの受け止めと準備の失敗の知らせをまとめて持つ
  */
 
 import { ContextLostError } from './gl-program';
@@ -40,14 +41,9 @@ export function showGLNotice({ msg, view, busy }: GLNoticeEls, text: string, hid
   if (hideCanvas) view.classList.add('nogl');
 }
 
-/**
- * 文脈を失った知らせを出す。映像を 1 度でも出していたら絵を残し、1 度も出していなければキャンバスを隠す。
- * 絵を残すとき、知らせは絵の上に重なる。絵が WebGL のキャンバスなら失ったときに消えるが、2D のキャンバスへ写した絵は残るので、
- * 枠に gllost を付ける（文字が読めるよう、絵を暗くする CSS は、使うページの style.css にある）
- */
+/** 文脈を失った知らせを出す。映像を 1 度でも出していたら絵を残し、1 度も出していなければキャンバスを隠す */
 export function showGLLost(els: GLNoticeEls, drawn: boolean): void {
   showGLNotice(els, GL_LOST, !drawn);
-  els.view.classList.add('gllost');
 }
 
 /** watchGLLoss が返す、ページが準備の失敗を知らせる手 */
