@@ -1,6 +1,17 @@
 /** 今の位置で起きていることの一言（配線図の下に出す）。w は色分け（m マスタ、s スレーブ、x 失敗） */
 import { hex } from '@lib/bus/format';
-import { DEVS, type Level, lagOf, missed, orderMattersAt, resultOf, type Sim, sampleRising, valAt } from './bus';
+import {
+  DEVS,
+  type Level,
+  lagOf,
+  missed,
+  orderMattersAt,
+  resultOf,
+  type Sim,
+  sameReadEdge,
+  sampleRising,
+  valAt,
+} from './bus';
 
 export interface Say {
   t: string;
@@ -59,7 +70,11 @@ export function say(s: Sim, pt: number): Say {
         : `MISO の遅れが${lag > 1 ? ` ${lag - 1} クロック` : '半周期'}を超え、${lag} つ前のビット`;
     return { t: `SCK ${arr} 読み取り ― ${why}`, w: 'x' };
   }
-  if (ms?.b.why === 'race') return { t: `SCK ${arr} 読み取り ― MISO が同じエッジで変わり値は不定`, w: 'x' };
+  /* 読むエッジが機器と逆なら、機器は読むのと同じエッジで MISO を変える。理由はエッジで、遅れの大小は関わらない
+     （res は読むエッジの向きを持たないので、ここで直接見る）。
+     機器が最初のビットを出す前の読み取りは、下で機器の側から挙げる。バイトの終わりは交換の一言（失敗の色）に任せる */
+  if (!sameReadEdge(s) && !s.modeOk && !swap && mBad && ms?.b.why !== 'idle')
+    return { t: `SCK ${arr} 読み取り ― ${dn}と読むエッジが逆で、MISO が変わるエッジを読む`, w: 'x' };
   if (ms?.b.why === 'idle' || (modeLate && first && unsent))
     return { t: `SCK ${arr} 読み取り ― ${dn}は最初のビットをまだ出していない`, w: 'x' };
   if (swap) return { t: swap, w: s.errM || s.errS ? 'x' : 's' };

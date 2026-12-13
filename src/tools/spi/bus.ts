@@ -141,6 +141,8 @@ export const sampleRising = (m: Mode): boolean => ((m >> 1) ^ (m & 1)) === 0;
 /** マスタのモードで機器を読めるか。読む辺がそろっていても、CPHA 0 のマスタは CPHA 1 の機器が最初のビットを出す前に読む */
 export const modeFits = (dev: Mode, master: Mode): boolean =>
   sampleRising(dev) === sampleRising(master) && (dev & 1) <= (master & 1);
+/** マスタと宛先（デイジーチェーンは LED 1）の読むエッジが同じ向きか */
+export const sameReadEdge = (s: Sim): boolean => sampleRising(s.devs[s.sel[0] + 1].mode) === sampleRising(s.c.mode);
 /** 時刻 t の値（arr は時刻の順） */
 export function valAt<T extends { t: number }>(arr: readonly T[], t: number): T {
   let r = arr[0];
@@ -165,6 +167,9 @@ interface Live {
 const load = (v: number, msb: boolean, src: number): Bit[] =>
   Array.from({ length: 8 }, (_, k) => ({ v: ((v >> (msb ? 7 - k : k)) & 1) as 0 | 1, src }));
 const IDLE: Bit = { v: 1, src: 0, idle: true };
+/** 正しい値と比べるバイト。デイジーチェーンの LED は最後の 1 バイトだけ、マスタと個別の CS の機器はすべて */
+const judged = (dv: DevSim, chain: boolean) =>
+  chain && dv.i ? { got: dv.got.slice(-1), bits: dv.gotBits.slice(-1) } : { got: dv.got, bits: dv.gotBits };
 
 export function simulate(c: Config): Sim {
   const T = 1 / c.f,
@@ -281,16 +286,11 @@ export function simulate(c: Config): Sim {
     want.set(0, DEVS[c.dest].rep.slice(0, 2));
     for (const s of sel) want.set(s + 1, c.data.slice(0, 2));
   }
-  /** 比べるバイト（デイジーチェーンの機器は最後の 1 バイトだけ） */
-  const judged = (i: number) => {
-    const dv = devs[i].d;
-    return chain && i ? { got: dv.got.slice(-1), bits: dv.gotBits.slice(-1) } : { got: dv.got, bits: dv.gotBits };
-  };
   let errM = false,
     errS = false;
   for (const [i, w] of want) {
     const dv = devs[i],
-      { got, bits } = judged(i);
+      { got, bits } = judged(dv.d, chain);
     let bad = got.length < w.length;
     got.forEach((v, n) => {
       bits[n].forEach((x, k) => {
@@ -358,6 +358,18 @@ export const stateAt = (dv: DevSim, pt: number): Snap => valAt(dv.snaps, pt);
 /** 機器が t0 以降、pt までに読み取ったか */
 export const sampledSince = (dv: DevSim, t0: number, pt: number): boolean =>
   dv.snaps.some((x) => x.kind === 'sample' && x.t >= t0 && x.t <= pt);
+/**
+ * 機器 i（0 がマスタ）が受け取った値はどのバイトも正しい値と同じなのに、不定のビットがあるとき、そのビットの番号（比べるバイトの通しで 1 から）。
+ * 値が違うバイトがあれば、その違いが誤りの理由なので、その機器については空にする
+ */
+export function unsureBits(s: Sim, i = 0): number[] {
+  const w = s.want.get(i) ?? [],
+    { got, bits } = judged(s.devs[i], s.chain);
+  if (got.length < w.length || got.some((v, n) => v !== w[n])) return [];
+  return bits.flatMap((b, n) => b.flatMap((x, k) => (x.why ? [n * 8 + k + 1] : [])));
+}
+/** 結果の欄の「スレーブの受信」が見せる機器（デイジーチェーンは LED 3・2・1、個別の CS は宛先） */
+export const shownSlaves = (s: Sim): number[] => (s.chain ? [3, 2, 1] : [s.sel[0] + 1]);
 /** 遅れで読み損ねたビット */
 export const missed = (b: Bit): boolean => b.why === 'race' || !!b.wrong;
 /** MISO の遅れで、マスタが何ビット前を読むか。読み取りと重なって値が定まらないときは使わない */
@@ -389,8 +401,7 @@ export function resultOf(s: Sim): Res {
   if (!s.errM && !s.errS) return 'ok';
   if (!s.modeOk) {
     /* 読む辺がそろい CPHA だけが違うと、2 ビット目からはモードがそろうときと同じ時刻に読むので、遅れも理由になる */
-    const sameEdge = sampleRising(s.devs[s.sel[0] + 1].mode) === sampleRising(s.c.mode);
-    const mode = sameEdge && s.margin < 0 ? 'mode-late' : 'mode';
+    const mode = sameReadEdge(s) && s.margin < 0 ? 'mode-late' : 'mode';
     return orderMatters(s) ? `${mode}-order` : mode;
   }
   if (s.margin < 0) {
