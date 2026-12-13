@@ -136,6 +136,7 @@ try {
   };
   R.onFail = video.fail;
   R.onLensFail = video.lensFail;
+  R.onLost = video.lost;
 } catch (e) {
   video.fail(e);
 }
@@ -147,9 +148,11 @@ if (R) {
     (e) => console.warn('lens: sky textures', e),
   );
 }
+/* 文脈を失ったら、描くのをやめて読み込み直しを頼む（halo と同じ知らせ）。準備の途中に失ったときも、描画の側が同じ知らせにする */
 canvas.addEventListener('webglcontextlost', (e) => {
   e.preventDefault();
-  video.lost();
+  if (R) R.lose();
+  else video.lost(false);
 });
 
 /** キャンバスの大きさを表示に合わせる（画素数は 220 万まで） */

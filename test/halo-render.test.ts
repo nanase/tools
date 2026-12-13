@@ -2,6 +2,33 @@ import { describe, expect, it } from 'vitest';
 import { HaloRenderer } from '../src/tools/halo/render';
 import { canvasOf, fakeRenderGL } from './helpers/fake-gl';
 
+/**
+ * 頂点バッファの作成・削除と、属性 0 に結んでいるバッファを数える文脈。
+ * 偽の文脈は頂点バッファを数えないので、bindBuffer と getVertexAttrib を差し込んで、実物と同じく結んだバッファを返す
+ */
+function countBuffers(gl: WebGL2RenderingContext) {
+  const alive = new Set<object>();
+  let bound: object | null = null;
+  const own: Record<string, unknown> = {
+    createBuffer: () => {
+      const b = {};
+      alive.add(b);
+      return b;
+    },
+    deleteBuffer: (b: object | null) => {
+      if (b) alive.delete(b);
+    },
+    bindBuffer: (_: number, b: object | null) => {
+      bound = b;
+    },
+    getVertexAttrib: () => bound,
+  };
+  const proxy = new Proxy(gl, {
+    get: (t, k) => (typeof k === 'string' && k in own ? own[k] : Reflect.get(t, k)),
+  });
+  return { gl: proxy, buffers: () => alive.size };
+}
+
 describe('HaloRenderer の後始末', () => {
   it('多重散乱の表を描いたら、使い終えたプログラムをシェーダごと消す', async () => {
     const { gl, left } = fakeRenderGL();
@@ -58,5 +85,47 @@ describe('HaloRenderer の後始末', () => {
     await expect(r.ready).rejects.toThrow('boom');
     expect(left()).toEqual({ programs: 0, shaders: 0 });
     expect(resources()).toEqual({ textures: 0, framebuffers: 0, vertexArrays: 0 });
+  });
+
+  it('準備に失敗したら、全画面の三角形の頂点バッファも消す', async () => {
+    const { gl: base, resources } = fakeRenderGL('second');
+    const { gl, buffers } = countBuffers(base);
+    const r = new HaloRenderer(canvasOf(gl), 8);
+    await expect(r.ready).rejects.toThrow('second log');
+    expect(resources()).toEqual({ textures: 0, framebuffers: 0, vertexArrays: 0 });
+    expect(buffers()).toBe(0);
+  });
+
+  it('コンストラクタが途中で投げたら、全画面の三角形の頂点バッファも消す', () => {
+    const { gl: base } = fakeRenderGL('fourth');
+    const { gl, buffers } = countBuffers(base);
+    expect(() => new HaloRenderer(canvasOf(gl), 8)).toThrow('shader');
+    expect(buffers()).toBe(0);
+  });
+
+  it('リンクのあとの準備で投げたら、全画面の三角形の頂点バッファも消す', async () => {
+    const { gl: base } = fakeRenderGL();
+    const { gl: counted, buffers } = countBuffers(base);
+    let calls = 0;
+    const broken = new Proxy(counted, {
+      get(t, k) {
+        if (k === 'useProgram')
+          return () => {
+            if (++calls === 1) throw new Error('boom');
+          };
+        return Reflect.get(t, k);
+      },
+    });
+    const r = new HaloRenderer(canvasOf(broken), 8);
+    await expect(r.ready).rejects.toThrow('boom');
+    expect(buffers()).toBe(0);
+  });
+
+  it('準備が済んだ後は、全画面の三角形の頂点バッファを消さない', async () => {
+    const { gl: base } = fakeRenderGL();
+    const { gl, buffers } = countBuffers(base);
+    const r = new HaloRenderer(canvasOf(gl), 8);
+    await r.ready;
+    expect(buffers()).toBe(1);
   });
 });
