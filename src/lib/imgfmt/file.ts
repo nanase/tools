@@ -68,10 +68,10 @@ async function rasterize(src: Blob, fileName: string, o: LoadOpts): Promise<Load
 /** 大きさを持たない SVG に、ブラウザが仮定する大きさ */
 const SVG_SIZE = { width: 300, height: 150 } as const;
 
-/** 単位の無い（または px の）長さ。割合・auto・em などは null */
+/** 単位の無い（または px の）正の長さ。0・割合・auto・em などは null */
 function plainLength(v: string | null): number | null {
   const m = /^\s*(\d+(?:\.\d+)?|\.\d+)(?:px)?\s*$/.exec(v ?? '');
-  return m ? Number(m[1]) : null;
+  return m && Number(m[1]) > 0 ? Number(m[1]) : null;
 }
 
 /** viewBox の幅と高さ。無い・読めない・0 以下なら null */
@@ -114,7 +114,10 @@ async function sizedSvg(f: File): Promise<Blob> {
       height: h ?? (w === null ? vh * fit : (w * vh) / vw),
     };
   }
-  for (const k of missing) svg.setAttribute(k, String(size[k]));
+  /* 小数 2 桁に丸める。0 になる・指数表記になる極端な比は、ブラウザに任せる */
+  const px = missing.map((k) => Math.round(size[k] * 100) / 100);
+  if (px.some((v) => !(v > 0 && v < 1e21))) return f;
+  for (const [i, k] of missing.entries()) svg.setAttribute(k, String(px[i]));
   return new Blob([new XMLSerializer().serializeToString(svg)], { type: f.type });
 }
 

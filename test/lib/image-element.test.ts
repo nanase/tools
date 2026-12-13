@@ -111,6 +111,10 @@ describe('viewBox だけを持つ SVG', () => {
     expect(await read(' viewBox="10,20,100,50"')).toBe('<svg viewBox="10,20,100,50" width="300" height="150"></svg>');
   });
 
+  it('小数は 2 桁に丸める', async () => {
+    expect(await read(' width="10" viewBox="0 0 3 7"')).toBe('<svg width="10" viewBox="0 0 3 7" height="23.33"></svg>');
+  });
+
   it('width だけなら、高さを viewBox の比で決める', async () => {
     expect(await read(' width="40" viewBox="0 0 4 3"')).toBe('<svg width="40" viewBox="0 0 4 3" height="30"></svg>');
   });
@@ -126,6 +130,9 @@ describe('viewBox だけを持つ SVG', () => {
     ['viewBox の大きさが 0', ' viewBox="0 0 0 0"'],
     ['viewBox が数でない', ' viewBox="a b c d"'],
     ['viewBox が 4 つの数でない', ' viewBox="0 0 4"'],
+    ['もう片方が 0 で比にできない', ' width="0" viewBox="0 0 4 3"'],
+    ['比が極端で、大きさが 0 か指数表記になる', ' viewBox="0 0 1e9 1"'],
+    ['width と height が 0', ' width="0" height="0" viewBox="0 0 4 3"'],
   ])('%sときは、そのまま渡す', async (_, attrs) => {
     const file = svg(attrs);
     expect(await given(file)).toBe(file);
