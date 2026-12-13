@@ -300,7 +300,7 @@ export class PlanetRenderer {
       'uRingL',
     ])
       this.u.set(n, gl.getUniformLocation(p, n));
-    this.vao = createFullscreenTriangle(gl);
+    this.vao = createFullscreenTriangle(gl).vao;
   }
 
   /** 地図（正距円筒、左端が経度 0 で西経が右へ減る、上が北）を読み、描く地図にする */

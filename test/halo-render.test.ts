@@ -3,12 +3,10 @@ import { HaloRenderer } from '../src/tools/halo/render';
 import { canvasOf, fakeRenderGL } from './helpers/fake-gl';
 
 /**
- * 頂点バッファの作成・削除と、属性 0 に結んでいるバッファを数える文脈。
- * 偽の文脈は頂点バッファを数えないので、bindBuffer と getVertexAttrib を差し込んで、実物と同じく結んだバッファを返す
+ * 頂点バッファの作成・削除を数える文脈。偽の文脈は頂点バッファを数えないので、createBuffer と deleteBuffer を差し込む
  */
 function countBuffers(gl: WebGL2RenderingContext) {
   const alive = new Set<object>();
-  let bound: object | null = null;
   const own: Record<string, unknown> = {
     createBuffer: () => {
       const b = {};
@@ -18,10 +16,6 @@ function countBuffers(gl: WebGL2RenderingContext) {
     deleteBuffer: (b: object | null) => {
       if (b) alive.delete(b);
     },
-    bindBuffer: (_: number, b: object | null) => {
-      bound = b;
-    },
-    getVertexAttrib: () => bound,
   };
   const proxy = new Proxy(gl, {
     get: (t, k) => (typeof k === 'string' && k in own ? own[k] : Reflect.get(t, k)),
@@ -127,5 +121,29 @@ describe('HaloRenderer の後始末', () => {
     const r = new HaloRenderer(canvasOf(gl), 8);
     await r.ready;
     expect(buffers()).toBe(1);
+  });
+});
+
+describe('HaloRenderer の drawn', () => {
+  const view = { proj: 0 as const, fov: 90, az: 0, alt: 30, ev: 0, only: false };
+
+  it('描くまでは偽で、描いたら真になる', async () => {
+    const { gl } = fakeRenderGL();
+    const r = new HaloRenderer(canvasOf(gl), 8);
+    await r.ready;
+    expect(r.drawn).toBe(false);
+    r.draw(view);
+    expect(r.drawn).toBe(true);
+  });
+
+  it('文脈を失ったあとの描画は、描いたと数えない', async () => {
+    const { gl: base } = fakeRenderGL();
+    let lost = false;
+    const gl = new Proxy(base, { get: (t, k) => (k === 'isContextLost' ? () => lost : Reflect.get(t, k)) });
+    const r = new HaloRenderer(canvasOf(gl), 8);
+    await r.ready;
+    lost = true;
+    r.draw(view);
+    expect(r.drawn).toBe(false);
   });
 });

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { GL_LOST } from '../src/lib/gfx/context-loss';
 import { ContextLostError } from '../src/lib/gfx/gl-program';
-import { GL_LOST, skyNotice } from '../src/tools/halo/notice';
+import { skyNotice } from '../src/tools/halo/notice';
 
 const UNSUPPORTED = 'このブラウザでは WebGL2（浮動小数点の描画）が使えないため';
 

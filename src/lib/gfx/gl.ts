@@ -35,21 +35,25 @@ export function isUnsupportedGL(e: unknown): boolean {
   return e instanceof Error && (e.message === 'webgl2' || e.message === 'float');
 }
 
-/** 全画面の三角形（頂点は属性 0 の 2 次元）を、いま結んでいる頂点配列へ作る */
-export function bindFullscreenTriangle(gl: WebGL2RenderingContext): void {
+/** 全画面の三角形（頂点は属性 0 の 2 次元）を、いま結んでいる頂点配列へ作る。作った頂点バッファを返す（後始末で消すため） */
+export function bindFullscreenTriangle(gl: WebGL2RenderingContext): WebGLBuffer {
   const buf = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, buf);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0);
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  return buf;
 }
 
-/** 全画面の三角形だけを持つ頂点配列を作って結ぶ */
-export function createFullscreenTriangle(gl: WebGL2RenderingContext): WebGLVertexArrayObject {
+/** 全画面の三角形だけを持つ頂点配列を作って結ぶ。頂点配列と頂点バッファを返す（後始末では両方を消す） */
+export function createFullscreenTriangle(gl: WebGL2RenderingContext): {
+  vao: WebGLVertexArrayObject;
+  buf: WebGLBuffer;
+} {
   const vao = gl.createVertexArray();
   gl.bindVertexArray(vao);
-  bindFullscreenTriangle(gl);
-  return vao;
+  const buf = bindFullscreenTriangle(gl);
+  return { vao, buf };
 }
 
 /**

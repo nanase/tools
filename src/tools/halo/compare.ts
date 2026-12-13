@@ -3,10 +3,11 @@
  * 空を計算し、写真の隣に並べる。描画は本体とは別の WebGL2 の画面で、枠を開いている間だけ動かす
  */
 
+import { GL_LOST, onContextLoss } from '@lib/gfx/context-loss';
 import { $, esc } from '@lib/ui/dom';
 import { reserveHeight } from '@lib/ui/keep-height';
 import { store, stored } from '@lib/ui/store';
-import { GL_LOST, skyNotice } from './notice';
+import { skyNotice } from './notice';
 import { PHOTOS, type Photo } from './photos';
 import { HaloRenderer } from './render';
 
@@ -106,13 +107,14 @@ export function initCompare(): void {
   };
   /* 文脈を失ったら、描くのをやめて理由を出す。本体の映像と同じく、戻ったあとの作り直しはせず読み込み直しを頼む。
      準備の途中に失ったときは、準備の失敗としても届く（同じ文言） */
-  cv.addEventListener('webglcontextlost', (e) => {
-    e.preventDefault();
-    lost = true;
-    R = null;
-    cancelAnimationFrame(raf);
-    raf = 0;
-    say(GL_LOST);
+  onContextLoss(cv, {
+    lost: () => {
+      lost = true;
+      R = null;
+      cancelAnimationFrame(raf);
+      raf = 0;
+      say(GL_LOST);
+    },
   });
   /** 初めて開いたときに 1 度だけ、描画を作ってシェーダの準備を始める。終わったら今の写真で描き始める */
   const start = () => {

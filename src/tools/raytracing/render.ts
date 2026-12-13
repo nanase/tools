@@ -57,7 +57,7 @@ export class PathRenderer {
       { float: true },
     );
     this.gl = gl;
-    this.vao = createFullscreenTriangle(gl);
+    this.vao = createFullscreenTriangle(gl).vao;
     this.trace = this.program(TRACE_FRAG);
     this.disp = this.program(DISPLAY_FRAG);
     this.diff = this.program(DIFF_FRAG);

@@ -1,10 +1,8 @@
 /** 空の映像を出せないときの知らせの文言（本体の映像と、写真と比べる欄で、同じ場面は同じ文言にする） */
 
+import { GL_LOST } from '@lib/gfx/context-loss';
 import { isUnsupportedGL } from '@lib/gfx/gl';
 import { ContextLostError } from '@lib/gfx/gl-program';
-
-/** 文脈を失ったとき（準備の途中でも、準備の後でも） */
-export const GL_LOST = 'GPU の描画が止まりました。ページを読み込み直してください';
 
 /** 準備に失敗した理由から、知らせを選ぶ。where は、本体の映像（main）か、写真と比べる欄（compare） */
 export function skyNotice(e: unknown, where: 'main' | 'compare'): string {
