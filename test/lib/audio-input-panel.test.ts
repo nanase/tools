@@ -61,7 +61,7 @@ let decodes: { ok: (sec: number) => void; fail: () => void }[] = [];
 let played: number[] = [];
 
 /** マイクの許可を求めた順の控え。テストが allow で許可を返す */
-let asks: { allow: () => void; stopped: number }[] = [];
+let asks: { allow: () => void; deny: (name: string) => void; stopped: number }[] = [];
 /** 表示かモニタへつないだマイクの数 */
 let micLinks = 0;
 
@@ -119,11 +119,12 @@ async function setup(ctor: unknown = FakeAudioContext) {
   vi.stubGlobal('navigator', {
     mediaDevices: {
       getUserMedia: () =>
-        new Promise((ok) => {
+        new Promise((ok, ng) => {
           const track = { stop: () => ask.stopped++, getSettings: () => ({ channelCount: 1 }) };
           const ask = {
             stopped: 0,
             allow: () => ok({ getTracks: () => [track], getAudioTracks: () => [track] }),
+            deny: (name: string) => ng(Object.assign(new Error(name), { name })),
           };
           asks.push(ask);
         }),
@@ -151,7 +152,11 @@ async function setup(ctor: unknown = FakeAudioContext) {
     asks[i].allow();
     await flush();
   };
-  return { a, el, pick, end, startMic, allow, msg, er: () => msg.classList.contains('er') };
+  const deny = async (name: string, i = 0) => {
+    asks[i].deny(name);
+    await flush();
+  };
+  return { a, el, pick, end, startMic, allow, deny, msg, er: () => msg.classList.contains('er') };
 }
 
 beforeEach(() => {
@@ -287,6 +292,94 @@ describe('マイクの準備の失敗', () => {
     expect(el('#monBtn').attr['aria-pressed']).toBe('true');
     expect(notes.get('vol')).toBe('この環境ではテスト信号を鳴らせません');
   });
+
+  it('マイクの失敗の知らせは、入力元を切り替えて戻ると消える', async () => {
+    const { a, el, startMic, allow } = await setup(NoContext);
+    await startMic();
+    await allow();
+    expect(el('#in-msg').textContent).toBe('マイクを使えませんでした（NotSupportedError）');
+    a.setSrc('test');
+    a.setSrc('mic');
+    expect(el('#in-msg').textContent).toBe('');
+  });
+
+  it('マイクを使えない環境の知らせも、入力元を切り替えて戻ると消える', async () => {
+    const { a, el, startMic } = await setup();
+    vi.stubGlobal('navigator', {});
+    await startMic();
+    expect(el('#in-msg').textContent).toBe('この環境ではマイクを使えません');
+    a.setSrc('file');
+    a.setSrc('mic');
+    expect(el('#in-msg').textContent).toBe('');
+  });
+
+  it('準備をやめたあとに許可が下りなくても、知らせを出さない', async () => {
+    const { a, el, startMic, deny } = await setup();
+    await startMic();
+    await startMic();
+    await deny('NotAllowedError');
+    expect(el('#in-msg').textContent).toBe('');
+    expect(a.micOn).toBe(false);
+  });
+});
+
+describe('マイクの準備中の操作と古い知らせ', () => {
+  it('準備中にもう一度押すと、準備をやめて、許可が下りたマイクを手放す', async () => {
+    const { a, el, startMic, allow } = await setup();
+    await startMic();
+    expect(el('#in-msg').textContent).toBe('マイクを準備中…');
+    await startMic();
+    expect(asks).toHaveLength(1);
+    expect(el('#in-msg').textContent).toBe('');
+    await allow();
+    expect(asks[0].stopped).toBe(1);
+    expect(a.micOn).toBe(false);
+    expect(a.run).toBe(false);
+    expect(el('#runBtn').attr['aria-pressed']).toBe('false');
+  });
+
+  it('準備をやめたあとは、押し直すと準備し直す', async () => {
+    const { a, startMic, allow } = await setup();
+    await startMic();
+    await startMic();
+    await startMic();
+    expect(asks).toHaveLength(2);
+    await allow(0);
+    await allow(1);
+    expect(asks[0].stopped).toBe(1);
+    expect(asks[1].stopped).toBe(0);
+    expect(a.micOn).toBe(true);
+  });
+
+  it('準備中に別の入力元へ移ってマイクへ戻っても、押していないマイクは始めない', async () => {
+    const { a, el, startMic, allow } = await setup();
+    await startMic();
+    a.setSrc('test');
+    a.setSrc('mic');
+    expect(el('#in-msg').textContent).toBe('');
+    await allow();
+    expect(asks[0].stopped).toBe(1);
+    expect(a.micOn).toBe(false);
+    expect(a.run).toBe(false);
+    expect(micLinks).toBe(0);
+    expect(el('#in-msg').textContent).toBe('');
+  });
+
+  it('前の準備の結果は、戻ってから押し直した準備の知らせを消さない', async () => {
+    const { a, el, startMic, allow } = await setup();
+    await startMic();
+    a.setSrc('test');
+    a.setSrc('mic');
+    await startMic();
+    expect(asks).toHaveLength(2);
+    await allow(0);
+    expect(asks[0].stopped).toBe(1);
+    expect(el('#in-msg').textContent).toBe('マイクを準備中…');
+    await allow(1);
+    expect(a.micOn).toBe(true);
+    expect(asks[1].stopped).toBe(0);
+    expect(el('#in-msg').textContent).toBe('');
+  });
 });
 
 describe('ファイルの読み込みとマイクの重なり', () => {
@@ -360,6 +453,31 @@ describe('ファイルの読み込みとマイクの重なり', () => {
     expect(micLinks).toBe(0);
     expect(asks[0].stopped).toBe(1);
     expect(a.micOn).toBe(false);
+  });
+
+  it('準備をやめたあとにファイルを読み終えたら、マイクのままにせずファイルへ切り替える', async () => {
+    const { a, pick, end, startMic, allow } = await setup();
+    await pick('a.wav');
+    await startMic();
+    await startMic();
+    await allow();
+    await end(0, 2);
+    expect(a.src).toBe('file');
+    expect(played).toEqual([2]);
+  });
+
+  it('準備中にファイルを読み終えて切り替わったら、準備を捨てて知らせを消す', async () => {
+    const { a, el, pick, end, startMic, allow } = await setup();
+    await startMic();
+    a.setSrc('test');
+    await pick('a.wav');
+    await end(0, 2);
+    expect(a.src).toBe('file');
+    await allow();
+    expect(asks[0].stopped).toBe(1);
+    expect(a.micOn).toBe(false);
+    a.setSrc('mic');
+    expect(el('#in-msg').textContent).toBe('');
   });
 });
 
