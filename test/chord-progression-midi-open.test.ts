@@ -84,6 +84,22 @@ describe('MIDI ファイルを開くのをやめる', () => {
     expect(p.message()).toBe('打楽器のほかに音がないので、コードを推せません');
   });
 
+  it.each([
+    [
+      'MIDI ファイルではないファイル',
+      new TextEncoder().encode('not a midi file, just text'),
+      'MIDI ファイルではありません',
+    ],
+    ['途中で切れたファイル', FIRST.slice(0, FIRST.length - 3), 'ファイルが途中で切れています'],
+  ])('%sを選ぶと、読めない理由を添えて知らせ、開いていた曲が残る', async (_, data, why) => {
+    const p = await open();
+    await p.choose('first.mid', FIRST);
+    const before = p.now();
+    await p.choose('bad.mid', data);
+    expect(p.message()).toBe(`bad.mid を読めませんでした。${why}`);
+    expect(p.now()).toStrictEqual(before);
+  });
+
   it('確認の窓をキャンセルすると、開いていた MIDI の曲と弾き始める位置が残る', async () => {
     const p = await open();
     await p.choose('first.mid', FIRST);

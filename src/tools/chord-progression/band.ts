@@ -381,6 +381,8 @@ export interface Occ {
   dur: number;
   bus: GainNode;
   pending: NoteEv[];
+  /** 鳴っている和音が消えたとき、次に鳴らす和音の id（末尾まで消えていれば null）。さらに編集して番号がずれても、同じ和音から続けるため */
+  after?: number | null;
 }
 /** 先に予約する時間 [s] */
 const AHEAD = 0.25;
@@ -393,6 +395,8 @@ export class Player {
   /** 音の準備を待つ間の、弾き始める和音の id（和音の並びが変わっても同じ和音から弾く） */
   private nextId: number | undefined;
   private nextAt = 0;
+  /** 演奏を並べた時点の和音の並び（id）。編集で消えた和音の、次に残っている和音を探す */
+  private ids: number[] = [];
   private timer: ReturnType<typeof setInterval> | undefined;
   private done = false;
   private readonly wait = new StartWait();
@@ -445,7 +449,10 @@ export class Player {
     this.restart(k, (this.audio.now() ?? 0) + 0.04);
     this.tick();
   }
-  /** 編集した: 鳴っている和音はそのまま、次の和音から並べ直す。音の準備を待っていれば、同じ和音（消えたら次の和音）から弾く */
+  /**
+   * 編集した: 鳴っている和音はそのまま、次の和音から並べ直す。鳴っている和音が消えたら、消える前の並びでその次にあった和音から続ける。
+   * 音の準備を待っていれば、同じ和音（消えたら次の和音）から弾く
+   */
   resync(): void {
     if (this.starting) {
       const ix = this.ctx().song.chords.findIndex((c) => c.id === this.nextId);
@@ -460,10 +467,32 @@ export class Player {
     const { song } = this.ctx();
     if (cur) {
       const ix = song.chords.findIndex((c) => c.id === cur.id);
+      if (ix >= 0) cur.after = undefined;
+      else {
+        /* 鳴っている和音が消えた: 消える前の並びでその次にあった和音（もう消えていたら、その次…）から続ける */
+        const p = this.ids.indexOf(cur.id),
+          anchor = cur.after !== undefined ? cur.after : p >= 0 ? (this.ids[p + 1] ?? null) : undefined;
+        cur.k = anchor === undefined ? cur.k : this.follow(anchor);
+        cur.after = song.chords[cur.k]?.id ?? null;
+      }
       this.restart(ix >= 0 ? ix + 1 : cur.k, Math.max(now, cur.at + cur.dur));
     } else this.restart(0, now + 0.04);
   }
+  /** 並びが変わる前に和音 id（null は末尾の後ろ）があった位置から、今の並びで最初に残っている和音の番号。どれも残っていなければ、残っている最後の和音の次 */
+  private follow(id: number | null): number {
+    const { chords } = this.ctx().song,
+      at = id === null ? this.ids.length : this.ids.indexOf(id);
+    let last = -1;
+    for (let j = 0; j < this.ids.length; j++) {
+      const ix = chords.findIndex((c) => c.id === this.ids[j]);
+      if (ix < 0) continue;
+      if (j >= at) return ix;
+      last = ix;
+    }
+    return last + 1;
+  }
   private restart(k: number, at: number): void {
+    this.ids = this.ctx().song.chords.map((c) => c.id);
     this.next = k;
     this.nextAt = at;
     this.done = false;

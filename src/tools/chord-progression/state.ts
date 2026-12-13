@@ -104,13 +104,34 @@ export function setCue(k: number, b: number | null = null): void {
 }
 
 /* ---------- 元に戻す ---------- */
-export const undo: string[] = [];
-export const redo: string[] = [];
-export const snap = () => JSON.stringify(toFile(S.song));
+/** 元に戻す列の 1 件: 曲の保存の形（JSON）と、和音の id。id は保存の形に入らないので別に持つ（演奏中の和音を id で探すため） */
+export interface Snap {
+  file: string;
+  ids: number[];
+}
+export const undo: Snap[] = [];
+export const redo: Snap[] = [];
+const snap = (): Snap => ({ file: JSON.stringify(toFile(S.song)), ids: S.song.chords.map((c) => c.id) });
 export function remember(): void {
   undo.push(snap());
   if (undo.length > 100) undo.shift();
   redo.length = 0;
+}
+/**
+ * 元に戻す・やり直す: from の最後の状態へ曲を戻し、今の状態を to に積む。和音は元の id のまま戻す
+ * （読み直して id を振り直すと、演奏中は鳴っている和音が見つからず、もう一度鳴る）。戻せたら true
+ */
+export function travelTo(from: Snap[], to: Snap[]): boolean {
+  const prev = from.pop(),
+    f = prev && fromFile(JSON.parse(prev.file));
+  if (!prev || !f) return false;
+  to.push(snap());
+  f.chords.forEach((c, i) => {
+    c.id = prev.ids[i] ?? c.id;
+  });
+  S.song = f;
+  S.sel = null;
+  return true;
 }
 
 /* ---------- 音 ---------- */
