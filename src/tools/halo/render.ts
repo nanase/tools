@@ -90,6 +90,7 @@ export class HaloRenderer {
     tex: [] as WebGLTexture[],
     fbs: [] as WebGLFramebuffer[],
     vaos: [] as WebGLVertexArrayObject[],
+    bufs: [] as WebGLBuffer[],
   };
   private seed = 1;
   private src: Source = { elev: 23, moon: false, age: 14.8 };
@@ -146,6 +147,9 @@ export class HaloRenderer {
       gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
       this.msTex = tex(MS_W, MS_H, gl.RGBA16F, gl.LINEAR);
       this.quad = keep(this.made.vaos, createFullscreenTriangle(gl));
+      /* 三角形の頂点バッファは createFullscreenTriangle が作って結ぶだけなので、結んである先から控える */
+      const tri: WebGLBuffer | null = gl.getVertexAttrib(0, gl.VERTEX_ATTRIB_ARRAY_BUFFER_BINDING);
+      if (tri) keep(this.made.bufs, tri);
       this.empty = keep(this.made.vaos, gl.createVertexArray());
       const ms = this.program(FULL_VERT, MS_FRAG);
       const progs = [this.trace, this.sky, this.show, ms];
@@ -172,7 +176,7 @@ export class HaloRenderer {
     }
   }
 
-  /** 作ってある物（プログラム・テクスチャ・描き先・頂点配列）を消す。もう使わないときだけ呼ぶ */
+  /** 作ってある物（プログラム・テクスチャ・描き先・頂点配列・頂点バッファ）を消す。もう使わないときだけ呼ぶ */
   private release(): void {
     const gl = this.gl,
       m = this.made;
@@ -180,6 +184,7 @@ export class HaloRenderer {
     for (const t of m.tex) gl.deleteTexture(t);
     for (const f of m.fbs) gl.deleteFramebuffer(f);
     for (const v of m.vaos) gl.deleteVertexArray(v);
+    for (const b of m.bufs) gl.deleteBuffer(b);
   }
 
   private program(vs: string, fs: string): Prog {
