@@ -45,16 +45,16 @@ const ICON_PIC = 'M4.5 5.5h15v13h-15zM4.5 15.5l4.5-4.5 4 4 2.5-2.5 4 4M15 9.25a1
             <li role="none"><button type="button" role="menuitem" id="copyBtn" tabindex="-1"><svg class="ic-s" viewBox="0 0 24 24" aria-hidden="true"><path d={ICON_PIC}/></svg><span class="two"><span>画像のコピー</span><small>最適化なしの PNG として貼り付け</small></span></button></li>
           </ul>
         </div>
+        <!-- 読む順: 大きさ → 形式と設定 → 画質（判定に使う PSNR は太字）→ そのほか -->
         <dl class="metrics c3">
-          <div class="m m-main"><dt>ファイルの大きさ</dt><dd><span class="io-size"><span id="o-size">—</span><span class="io-st" id="o-st"><i class="io-ic" id="o-ic" aria-hidden="true"></i><span id="o-stt"></span></span></span><span class="m-sub mono" id="o-sizes"></span></dd></div>
-          <div class="m"><dt>形式</dt><dd><span id="o-fmt">—</span><span class="m-sub mono" id="o-fmts"></span></dd></div>
-          <div class="m"><dt>PSNR（RGB）</dt><dd id="o-prgb">—</dd></div>
-          <div class="m"><dt>PSNR（Y）</dt><dd id="o-py">—</dd></div>
-          <div class="m"><dt>1 画素あたり</dt><dd id="o-bpp">—</dd></div>
+          <div class="m m-main"><dt>ファイルの大きさ</dt><dd><span class="io-size"><span id="o-size">—</span><a class="io-st" id="o-st" href="#hd-cand" title="候補の枠へ"><i class="io-ic" id="o-ic" aria-hidden="true"></i><span id="o-stt"></span></a></span><span class="m-sub mono" id="o-sizes"></span><span class="m-note" id="o-warn" aria-live="polite"></span></dd></div>
+          <div class="m m-wide io-fm"><dt>形式</dt><dd><span id="o-fmt">—</span><span class="io-fms mono" id="o-fmts"></span></dd></div>
+          <div class="m" id="m-rgb"><dt>PSNR（RGB）</dt><dd id="o-prgb">—</dd></div>
+          <div class="m" id="m-y"><dt>PSNR（Y）</dt><dd id="o-py">—</dd></div>
           <div class="m"><dt>最大の差</dt><dd id="o-max">—</dd></div>
-          <div class="m"><dt>元との差</dt><dd id="o-diff">—</dd></div>
+          <div class="m"><dt>1 画素あたり</dt><dd id="o-bpp">—</dd></div>
+          <div class="m io-w2"><dt>元との差</dt><dd id="o-diff">—</dd></div>
         </dl>
-        <p class="msg io-warn" id="o-warn" aria-live="polite"></p>
       </Panel>
     </div>
 
@@ -95,11 +95,14 @@ const ICON_PIC = 'M4.5 5.5h15v13h-15zM4.5 15.5l4.5-4.5 4 4 2.5-2.5 4 4M15 9.25a1
             <span><svg viewBox="-6 -6 12 12" aria-hidden="true"><circle class="p-jpeg" r="4.4"/></svg>JPEG</span>
             <span><svg viewBox="-6 -6 12 12" aria-hidden="true"><rect class="p-png" x="-4.4" y="-4.4" width="8.8" height="8.8"/></svg>PNG</span>
             <span><svg viewBox="-6 -6 12 12" aria-hidden="true"><path class="p-webp" d="M0 -5.5L5.3 3.7H-5.3Z"/></svg>WebP</span>
-            <span>薄い印 下限未満 · 輪 選んだ候補</span>
+            <span class="io-lsep" aria-hidden="true"></span>
+            <span><svg viewBox="-6 -6 12 12" aria-hidden="true"><circle class="p-jpeg bad" r="4.4"/></svg>下限未満</span>
+            <span><svg viewBox="-11 -11 22 22" aria-hidden="true"><circle class="best" r="8"/></svg>選んだ候補</span>
           </figcaption>
         </figure>
-        <div class="io-tw" data-shift="ok">
-          <!-- 候補が増えるたびに行が入れ替わる表。高さは決めてあり、中を縦にスクロールする -->
+        <div class="io-tw" id="cand-w" data-shift="ok" tabindex="0" aria-label="候補の表。上下の矢印キーで行を移ると、図の点を強調する">
+          <!-- 候補が増えるたびに行が入れ替わる表。選んだ候補は見出しの下に固定し、残りを大きさの順に並べる。
+               PC では図と凡例の下端にそろえ、中を縦にスクロールする -->
           <table class="io-tb" id="cand">
             <thead><tr><th scope="col">形式</th><th scope="col">設定</th><th scope="col" class="n">大きさ</th><th scope="col" class="n">PSNR</th></tr></thead>
             <tbody></tbody>

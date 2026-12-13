@@ -15,12 +15,28 @@
 .seg button:disabled{opacity:.45;cursor:default;color:var(--ink-3)}
 .a-in.drop,.a-img.drop{border-color:var(--focus);box-shadow:inset 0 0 0 1px var(--focus)}
 
-/* 計算結果: 下限に届かないときの知らせ（空の間も 1 行を取る） */
-.io-warn{min-height:1.5em;margin:6px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 入力: どの行も記号を持たないので、記号の列を詰める。操作欄は「形式」の区切りボタンの幅にそろえる */
+.a-in .prow{--sw:0px;--fw:222px}
+@container (max-width:400px){.a-in .prow{--fw:150px}}
+/* 「画像」の行も区切りボタンの行（.segr）と同じ列にし、ボタンを操作欄の幅いっぱいに広げる */
+.a-in #p-file{grid-template-columns:var(--sw) minmax(4.5em,1fr) minmax(calc(var(--fw) + var(--uw) + 8px),max-content) 24px;grid-template-areas:"sym name val rst" ". sub sub sub"}
+.a-in #p-file .seg{display:flex;width:100%}
+.a-in #p-file .seg button{flex:1 1 auto}
 
-/* ファイルの大きさの横の探索の状態。印の場所は空の間も取り、行は折り返さない */
+/* 計算結果: 大きさ → 形式と設定（全幅の 1 行）→ 画質 → そのほか。判定に使う PSNR は太字（.key） */
+.a-out .m-main dd{font-size:clamp(26px,7.5cqi,44px)}
+.io-fm dd{display:flex;align-items:baseline;gap:14px}
+.io-fm dd>#o-fmt{flex:none}
+.io-fms{min-width:0;overflow:hidden;text-overflow:ellipsis;font:500 13px/1.35 var(--mono);color:var(--ink-2)}
+.m.key dt,.m.key dd{font-weight:700;color:var(--ink)}
+.io-w2{grid-column:span 2}
+
+/* ファイルの大きさの横の探索の状態。桁が増えても切れないよう縮めない。押すと候補の枠へ移る */
 .io-size{display:flex;align-items:center;gap:10px;min-width:0;white-space:nowrap}
-.io-st{display:inline-flex;align-items:center;gap:6px;min-width:0;overflow:hidden;font:400 12px/1.5 var(--sans);letter-spacing:0;color:var(--ink-2)}
+.io-size>#o-size{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.io-st{display:inline-flex;align-items:center;gap:6px;flex:none;font:400 12px/1.5 var(--sans);letter-spacing:0;color:var(--ink-2);text-decoration:none;border-radius:3px}
+.io-st:hover span{text-decoration:underline;text-underline-offset:3px}
+.io-st:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .io-st b{font-weight:600;color:var(--ink);font-family:var(--mono)}
 .io-ic{display:grid;place-items:center;width:14px;height:14px;flex:none}
 .io-ic.run::before{content:"";width:12px;height:12px;box-sizing:border-box;border:2px solid var(--grid-2);border-top-color:var(--accent);border-radius:50%;animation:.8s linear infinite busy-spin}
@@ -29,24 +45,29 @@
 
 /* 保存の分割ボタン: 左で保存、右の ▾ でほかの取り出し方のメニューを開く（このページで作った部品） */
 .io-split{position:relative;display:inline-flex;align-items:stretch;border:1px solid var(--line-2);border-radius:4px;background:var(--surface)}
-.io-split>button{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 9px;border:0;background:none;color:var(--ink);font:500 12px/1 var(--sans);cursor:pointer}
+.io-split>button{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:30px;padding:0 11px;border:0;background:none;color:var(--ink);font:500 12.5px/1 var(--sans);cursor:pointer}
 .io-split>button:hover:not(:disabled){background:var(--inset)}
 .io-split>button:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
 .io-split>button:disabled{opacity:.45;cursor:default;color:var(--ink-3)}
-.io-split>.io-more{padding:0 7px;border-left:1px solid var(--line-2)}
+.io-split>.io-more{width:32px;padding:0;border-left:1px solid var(--line-2)}
 .io-split>.io-more[aria-expanded="true"]{background:var(--inset)}
-.io-split .ic-s{width:14px;height:14px}
+.io-split .ic-s{width:15px;height:15px}
+/* タッチでは押す所を広げる */
+@media (pointer:coarse){.io-split>button{height:38px}.io-split>.io-more{width:40px}}
 .io-caret{width:9px;height:6px;fill:currentColor}
 .io-menu{position:absolute;z-index:20;top:calc(100% + 4px);right:-1px;margin:0;padding:4px;list-style:none;border:1px solid var(--line-2);border-radius:5px;background:var(--surface);box-shadow:0 6px 18px rgb(0 0 0 / .18)}
 .io-menu button{display:flex;align-items:center;gap:9px;width:100%;padding:7px 10px;border:0;border-radius:3px;background:none;color:var(--ink);font:500 13px/1.3 var(--sans);text-align:left;white-space:nowrap;cursor:pointer}
 .io-menu button:hover,.io-menu button:focus-visible{background:var(--inset);outline:0}
 .io-menu .ic-s{width:16px;height:16px;flex:none;color:var(--ink-2)}
-.io-menu .two{display:grid;gap:2px}
-.io-menu small{font-size:11.5px;font-weight:400;color:var(--ink-3)}
+.io-menu li+li{margin-top:4px;padding-top:4px;border-top:1px solid var(--line)}
+.io-menu .two{display:grid;gap:3px}
+.io-menu small{font-size:12px;font-weight:400;color:var(--ink-3)}
 
 /* ---------- 画像 ---------- */
 /* 画像の上に描く印（拡大の範囲）は、どの色の画像でも見えるよう黒と白を重ねる。透明な所は市松で見せる */
-.iv{position:relative;width:100%;max-width:min(100%,calc(var(--ivh,720px) * var(--ar,1.333)));margin:0 auto;border:1px solid var(--line);line-height:0;cursor:crosshair;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+/* 画像は原寸より大きくせず、PC では高さ 400px までに収める（画素は縮めず、表示だけを縮める）。
+   入力・計算結果・画像・候補を一度に見渡せるようにするため */
+.iv{position:relative;width:100%;max-width:min(100%,var(--iw,9999px),calc(var(--ivh,560px) * var(--ar,1.333)));margin:0 auto;border:1px solid var(--line);line-height:0;cursor:crosshair;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
   background:repeating-conic-gradient(var(--inset) 0 25%,var(--surface) 0 50%) 0 0/16px 16px}
 .iv:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .iv canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
@@ -57,7 +78,9 @@
 .ov .o{stroke:#000;stroke-width:3.5}
 .ov .i{stroke:#fff;stroke-width:1.5}
 .iv-st{margin-left:auto;color:var(--ink-3)}
-.zm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+@media (--pc){.iv{--ivh:400px}}
+/* 拡大は 1 枚 176px まで（32 画素なら 1 画素が 5.5px 四方）。中央に並べる */
+.zm{display:grid;grid-template-columns:repeat(2,minmax(0,176px));justify-content:center;gap:16px;margin-top:12px}
 .zm figure{margin:0;min-width:0}
 .zm figcaption{margin-bottom:4px;font:500 12px/1.3 var(--mono);color:var(--ink-2)}
 .zw{position:relative;border:1px solid var(--line);line-height:0;cursor:crosshair;
@@ -66,29 +89,46 @@
 
 /* ---------- 候補 ---------- */
 .io-cand{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+/* 図は表示の幅で描き直し（client.ts の drawPlot）、文字の大きさを幅によらず保つ。高さは決めておく */
 @media (--min-900){.io-cand{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}}
 .io-plot{margin:0;min-width:0}
-.io-plot>svg{display:block;width:100%;height:auto;overflow:visible}
+.io-plot>svg{display:block;width:100%;height:280px;overflow:visible}
 #plot .ax{stroke:var(--line-2);stroke-width:1;fill:none}
 #plot .gd{stroke:var(--grid);stroke-width:1}
-#plot text{fill:var(--ink-3);font:11px var(--mono)}
+#plot text{fill:var(--ink-3);font:12px var(--mono)}
 #plot .lim{stroke:var(--ink-2);stroke-width:1.3;stroke-dasharray:5 4}
-#plot .limt{fill:var(--ink-2);font-weight:600}
+/* 下限の文字は地色で縁取り、点や線に重なっても読めるようにする */
+#plot .limt{fill:var(--ink-2);font-weight:600;paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round}
 #plot .fail{fill:color-mix(in srgb,var(--ink-3) 14%,transparent)}
 #plot .bad{opacity:.35}
-#plot .best{fill:none;stroke:var(--accent);stroke-width:2.2}
+/* 選んだ候補は最後に描き直し、地色の縁で後ろの点から浮かせる */
+#plot .halo{stroke:var(--surface);stroke-width:2.5px;paint-order:stroke}
+#plot .best,.io-lg .best{fill:none;stroke:var(--accent);stroke-width:2.2}
+/* 表の行を指したとき・矢印キーで移ったときの点（橙の輪は選んだ候補だけに使う） */
+#plot .hl{fill:none;stroke:var(--ink);stroke-width:2}
+#plot [data-k]{cursor:default}
 #plot .none{fill:var(--ink-3);font:12px var(--sans)}
 .p-jpeg{fill:var(--ch1)}.p-png{fill:var(--ch2)}.p-webp{fill:var(--io-webp)}
 .io-lg{margin:6px 0 0}
 .io-lg span{display:inline-flex;align-items:center;gap:5px}
 .io-lg svg{width:11px;height:11px;flex:none}
-.io-tw{height:300px;overflow:auto;border:1px solid var(--line);border-radius:4px}
+.io-lg .bad{opacity:.35}
+.io-lg span:has(.best) svg{width:14px;height:14px}
+.io-lsep{width:1px;height:12px;background:var(--line-2)}
+/* 表: スマホは高さ 320px。PC は図と凡例の下端にそろえる（表の高さを行の高さに入れない） */
+.io-tw{height:320px;overflow:auto;border:1px solid var(--line);border-radius:4px}
+.io-tw:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+@media (--min-900){.io-tw{height:auto;contain:size}}
 .io-tb{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
 .io-tb th{position:sticky;top:0;background:var(--surface);text-align:left;font-weight:600;color:var(--ink-2);padding:7px 9px;border-bottom:1px solid var(--line);white-space:nowrap}
 .io-tb td{padding:6px 9px;border-bottom:1px solid var(--line);white-space:nowrap}
 .io-tb .n{text-align:right;font-family:var(--mono)}
 .io-tb tr.bad td{color:var(--ink-3)}
-.io-tb tr.best td{font-weight:700;background:var(--inset)}
+/* 選んだ候補は見出しの下に固定する。下限未満でも選んだ印（左の橙の線）は残す */
+.io-tb tr.best td{position:sticky;top:var(--th,31px);z-index:1;font-weight:700;background:var(--inset);border-bottom-color:var(--line-2)}
 .io-tb tr.best td:first-child{box-shadow:inset 3px 0 var(--accent)}
+.io-tb tr.best.bad td{color:var(--warn)}
+.io-tb tr.hl td{background:color-mix(in srgb,var(--ink) 7%,var(--surface))}
+.io-tb tr.best.hl td{background:color-mix(in srgb,var(--ink) 7%,var(--inset))}
 .io-tb .fm{display:inline-flex;align-items:center;gap:6px}
 .io-tb .fm svg{width:10px;height:10px;flex:none}

@@ -68,6 +68,8 @@ interface Img {
   /** 比べる元の大きさ [バイト]（ファイルならその大きさ、見本なら無圧縮の RGB） */
   base: number;
   fromFile: boolean;
+  /** 初めに拡大する所 [画素]。省けば中央 */
+  focus?: [number, number];
 }
 let img: Img | null = null,
   nextImg = 0;
@@ -76,15 +78,32 @@ const cands = new Map<string, Cand>(),
   missed = new Set<string>();
 /** 元の画像を背景色で塗ったもの（差と PSNR の基準） */
 let orgComp: Uint8ClampedArray | null = null;
-/** 選んだ候補と、ブラウザで戻した画素 */
+/** 探索が選んだ候補（under は下限に届かず PSNR の最も高いものを選んだとき） */
 let best: Cand | null = null,
-  under = false,
-  shown: { cand: Cand; rgba: Uint8ClampedArray; comp: Uint8ClampedArray } | null = null;
+  under = false;
+/**
+ * 画面に出している候補と、ブラウザで戻した画素（戻せなければ null）。
+ * 計算結果・画像・図と表の印・保存とコピーはすべてこれを使い、復号を終えたときにそろえて切り替える
+ */
+interface Shown {
+  cand: Cand;
+  under: boolean;
+  rgba: Uint8ClampedArray | null;
+  comp: Uint8ClampedArray | null;
+}
+let shown: Shown | null = null;
 let webpOk = false,
   ready = false;
 
-const fmt$ = new Choice<FormatSel>($('#p-fmt'), () => restart());
+const fmt$ = new Choice<FormatSel>($('#p-fmt'), () => {
+  syncQuant();
+  restart();
+});
 const quant$ = new Choice($('#p-quant'), () => restart());
+/** PNG を探さない間（JPEG・WebP に絞ったとき）は、減色の行を使わない表示にする。値は残す */
+function syncQuant(): void {
+  quant$.setOff(fmt$.value === 'jpeg' || fmt$.value === 'webp', 'PNG を探すときに使います');
+}
 const bg$ = new Choice<Bg>($('#p-bg'), () => {
   resetCands();
   restart();
@@ -241,7 +260,8 @@ function showStatus(): void {
   $('#o-ic').className = `io-ic${running ? ' run' : done ? ' done' : ''}`;
   html('#o-stt', img ? st : '');
   txt('#c-time', clock(ms));
-  html('#c-best', best ? `最良 <b>${formatName(best.spec)} ${esc(labelOf(best.spec).split(' · ')[0])}</b>` : '');
+  const c = shown?.cand;
+  html('#c-best', c ? `最良 <b>${formatName(c.spec)} ${esc(labelOf(c.spec).split(' · ')[0])}</b>` : '');
 }
 function resetCands(): void {
   cands.clear();
@@ -262,13 +282,15 @@ function schedule(): void {
 }
 /** 最良の候補を選び直し、表と図を描く */
 function repick(): void {
-  const o = opts(),
-    r = pick(cands.values(), o);
+  const r = pick(cands.values(), opts());
+  best = r.best;
   under = r.under;
-  if (r.best !== best) {
-    best = r.best;
-    void showBest();
-  }
+  if (best !== (shown?.cand ?? null)) void showBest();
+  else if (shown) shown.under = under;
+  refresh();
+}
+/** 選んだ候補に関わる表示をまとめて描き直す */
+function refresh(): void {
   showResults();
   showStatus();
   drawPlot();
@@ -290,34 +312,36 @@ async function decodeBlob(bytes: Uint8Array, type: string): Promise<Uint8Clamped
   bmp.close();
   return x.getImageData(0, 0, c.width, c.height).data;
 }
+/** 選んだ候補を戻してから、画面に出す候補を切り替える。戻せなかったときも候補は切り替え、画像は出さない */
 async function showBest(): Promise<void> {
   const c = best,
     i = img,
     id = ++decodeId;
-  if (!c || !i) {
-    shown = null;
-    drawMain();
-    drawZoom();
-    return;
-  }
-  let rgba: Uint8ClampedArray;
-  try {
-    rgba = c.spec.f === 'png' ? i.rgba : await decodeBlob(c.bytes, mimeOf(c.spec));
-  } catch {
-    return;
-  }
+  let rgba: Uint8ClampedArray | null = null;
+  if (c && i)
+    try {
+      rgba = c.spec.f === 'png' ? i.rgba : await decodeBlob(c.bytes, mimeOf(c.spec));
+    } catch {
+      rgba = null;
+    }
   if (id !== decodeId || img !== i) return;
-  shown = { cand: c, rgba, comp: composite(rgba, bgRgb()) };
+  shown =
+    c && i ? { cand: c, under: best === c ? under : false, rgba, comp: rgba ? composite(rgba, bgRgb()) : null } : null;
+  if (!shown) closeMenu(false);
   drawMain();
   drawZoom();
+  refresh();
 }
 
 /* ---------- 計算結果 ---------- */
 function showResults(): void {
-  const c = best,
+  const c = shown?.cand,
     i = img;
   for (const b of ['#saveBtn', '#moreBtn']) $<HTMLButtonElement>(b).disabled = !c;
   if (!c) closeMenu(false);
+  /* 下限と比べている PSNR を太字にする */
+  $('#m-rgb').classList.toggle('key', kind$.value !== 'y');
+  $('#m-y').classList.toggle('key', kind$.value === 'y');
   if (!c || !i) {
     for (const k of ['o-size', 'o-fmt', 'o-prgb', 'o-py', 'o-bpp', 'o-max', 'o-diff']) txt(`#${k}`, '—');
     txt('#o-sizes', '');
@@ -338,7 +362,7 @@ function showResults(): void {
   txt('#o-max', String(c.maxErr));
   const d = c.size - i.base;
   html('#o-diff', `${d > 0 ? '+' : d < 0 ? '−' : ''}${bytesH(Math.abs(d))}`);
-  txt('#o-warn', under ? '下限に届く候補がないため、PSNR が最も高い候補を選んでいます。' : '');
+  txt('#o-warn', shown?.under ? '下限に届く候補がないため、PSNR が最も高い候補を選んでいます。' : '');
 }
 
 /* ---------- 候補の図と表 ---------- */
@@ -353,23 +377,37 @@ type FmtName = keyof typeof SHAPE;
 const icon = (s: Spec): string =>
   `<svg viewBox="-6 -6 12 12" aria-hidden="true">${SHAPE[formatName(s) as FmtName](0, 0, 4.4)}</svg>`;
 const r1 = (v: number): number => Math.round(v * 10) / 10;
-/** 1・2・5 の刻み */
-function ticks125(lo: number, hi: number): number[] {
+/** 1・2・5 の刻み。狭い図では 1・5、さらに狭ければ 1 だけにする */
+function ticks125(lo: number, hi: number, ms: readonly number[]): number[] {
   const out: number[] = [];
   for (let e = Math.floor(Math.log10(lo)); 10 ** e <= hi; e++)
-    for (const m of [1, 2, 5]) {
+    for (const m of ms) {
       const v = m * 10 ** e;
       if (v >= lo && v <= hi) out.push(v);
     }
   return out;
 }
+/** 図の幅 [px]。表示の幅で描き、文字の大きさを幅によらず保つ */
+const plotEl = $('#plot');
+let plotW = 640;
+new ResizeObserver(() => {
+  const w = Math.round(plotEl.getBoundingClientRect().width);
+  if (w > 0 && w !== plotW) {
+    plotW = w;
+    drawPlot();
+  }
+}).observe(plotEl);
+/** 図の点の位置（表の行を指したときの印に使う） */
+const plotPos = new Map<string, [number, number]>();
 function drawPlot(): void {
-  const W = 640,
+  const W = Math.max(280, plotW),
     H = 280,
     L = 48,
     R = 16,
     T = 30,
     B = 34;
+  plotEl.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  plotPos.clear();
   const o = opts(),
     list = [...cands.values()].filter((c) => allowed(c.spec, o));
   let g = '';
@@ -394,31 +432,112 @@ function drawPlot(): void {
   for (let p = Math.ceil(ylo / step) * step; p <= yhi; p += step)
     g += `<line class="gd" x1="${L}" x2="${W - R}" y1="${Y(p)}" y2="${Y(p)}"/><text x="${L - 8}" y="${Y(p) + 4}" text-anchor="end">${p}</text>`;
   g += `<line class="gd" x1="${L}" x2="${W - R}" y1="${Y(Infinity)}" y2="${Y(Infinity)}"/><text x="${L - 8}" y="${Y(Infinity) + 4}" text-anchor="end">∞</text>`;
-  for (const v of ticks125(10 ** xlo, 10 ** xhi))
+  for (const v of ticks125(10 ** xlo, 10 ** xhi, W < 420 ? [1] : W < 560 ? [1, 5] : [1, 2, 5]))
     g += `<line class="gd" x1="${X(v)}" x2="${X(v)}" y1="${T}" y2="${H - B}"/><text x="${X(v)}" y="${H - B + 16}" text-anchor="middle">${fmt(v, 'B', 3)}</text>`;
   g += `<path class="ax" d="M${L} ${T - 4}V${H - B}H${W - R}"/>`;
   g += `<text x="${W - R}" y="${H - 2}" text-anchor="end">大きさ</text><text x="${L - 8}" y="${T - 14}" text-anchor="end">PSNR dB</text>`;
-  g += `<line class="lim" x1="${L}" x2="${W - R}" y1="${Y(o.limit)}" y2="${Y(o.limit)}"/><text class="limt" x="${W - R - 4}" y="${Y(o.limit) - 6}" text-anchor="end">下限 ${o.limit} dB</text>`;
-  for (const c of list) {
-    const p = psnrOf(c, o.kind);
-    g += SHAPE[formatName(c.spec) as FmtName](X(c.size), Y(p), 5, p < o.limit ? ' bad' : '');
+  const sel = shown?.cand,
+    at = (c: Cand): [number, number] => [X(c.size), Y(psnrOf(c, o.kind))];
+  for (const c of list) plotPos.set(c.key, at(c));
+  /* 下限の文字は、右端と左端のうち点の少ない側に置く */
+  const yl = Y(o.limit),
+    lw = 92,
+    near = (x0: number) =>
+      list.filter((c) => {
+        const [x, y] = at(c);
+        return x > x0 - 6 && x < x0 + lw + 6 && y > yl - 22 && y < yl + 4;
+      }).length,
+    left = near(L + 4) < near(W - R - 4 - lw);
+  g += `<line class="lim" x1="${L}" x2="${W - R}" y1="${yl}" y2="${yl}"/><text class="limt" x="${left ? L + 6 : W - R - 4}" y="${yl - 6}" text-anchor="${left ? 'start' : 'end'}">下限 ${o.limit} dB</text>`;
+  /* 点には値の吹き出し（title）を付ける。選んだ候補は最後に描き直して後ろの点から浮かせる */
+  const mark = (c: Cand, extra = ''): string => {
+    const p = psnrOf(c, o.kind),
+      [x, y] = at(c);
+    return `<g data-k="${esc(c.key)}"><title>${formatName(c.spec)} ${esc(labelOf(c.spec))} · ${bytesT(c.size)} · ${minus(dbT(p))}</title>${SHAPE[formatName(c.spec) as FmtName](x, y, 5, `${p < o.limit ? ' bad' : ''}${extra}`)}</g>`;
+  };
+  for (const c of list) if (c !== sel) g += mark(c);
+  if (sel && plotPos.has(sel.key)) {
+    const [x, y] = at(sel);
+    g += `${mark(sel, ' halo')}<circle class="best" cx="${x}" cy="${y}" r="10"/>`;
   }
-  if (best) g += `<circle class="best" cx="${X(best.size)}" cy="${Y(psnrOf(best, o.kind))}" r="10"/>`;
+  g += '<circle class="hl" id="pl-hl" r="8" visibility="hidden"/>';
   html('#plot', g);
+  setHl(hlKey);
 }
+
+/* ---------- 図と表の対応: 表の行を指すか矢印キーで移ると図の点を、図の点を指すと表の行を強調する ---------- */
+const tw = $('#cand-w');
+let hlKey: string | null = null;
+/* 選んだ候補の行を固定する高さ（見出しの高さ） */
+tw.style.setProperty('--th', `${Math.round($('#cand thead').getBoundingClientRect().height) || 31}px`);
+function setHl(k: string | null): void {
+  hlKey = k && plotPos.has(k) ? k : null;
+  const c = plotEl.querySelector('#pl-hl'),
+    p = hlKey ? plotPos.get(hlKey) : undefined;
+  if (c) {
+    c.setAttribute('visibility', p ? 'visible' : 'hidden');
+    if (p) {
+      c.setAttribute('cx', String(p[0]));
+      c.setAttribute('cy', String(p[1]));
+    }
+  }
+  for (const tr of tw.querySelectorAll<HTMLElement>('tbody tr')) tr.classList.toggle('hl', tr.dataset.k === hlKey);
+}
+/** 表の中だけをスクロールして行を見せる（ページは動かさない） */
+function revealRow(k: string): void {
+  const tr = [...tw.querySelectorAll<HTMLElement>('tbody tr')].find((r) => r.dataset.k === k);
+  if (!tr) return;
+  const top = tr.offsetTop,
+    head = tw.querySelector('thead')?.getBoundingClientRect().height ?? 0,
+    pin = tw.querySelector<HTMLElement>('tbody tr.best'),
+    cover = head + (pin && pin !== tr ? pin.offsetHeight : 0);
+  if (top - cover < tw.scrollTop) tw.scrollTop = top - cover;
+  else if (top + tr.offsetHeight > tw.scrollTop + tw.clientHeight)
+    tw.scrollTop = top + tr.offsetHeight - tw.clientHeight;
+}
+tw.addEventListener('pointerover', (e) => {
+  const tr = (e.target as Element).closest<HTMLElement>('tbody tr');
+  if (tr) setHl(tr.dataset.k ?? null);
+});
+tw.addEventListener('pointerleave', () => {
+  if (document.activeElement !== tw) setHl(null);
+});
+tw.addEventListener('blur', () => setHl(null));
+tw.addEventListener('keydown', (e) => {
+  if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+  const keys = [...tw.querySelectorAll<HTMLElement>('tbody tr')].map((r) => r.dataset.k ?? '');
+  if (!keys.length) return;
+  e.preventDefault();
+  const i = hlKey ? keys.indexOf(hlKey) : -1,
+    j = i < 0 ? 0 : Math.max(0, Math.min(keys.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1)));
+  setHl(keys[j]);
+  revealRow(keys[j]);
+});
+plotEl.addEventListener('pointerover', (e) => {
+  const k = (e.target as Element).closest<SVGGElement>('[data-k]')?.dataset.k;
+  if (!k) return;
+  setHl(k);
+  revealRow(k);
+});
+plotEl.addEventListener('pointerleave', () => setHl(null));
+
 function drawTable(): void {
   const o = opts(),
-    rows = [...cands.values()].filter((c) => allowed(c.spec, o)).sort((a, b) => a.size - b.size);
+    sel = shown?.cand,
+    rows = [...cands.values()].filter((c) => allowed(c.spec, o)).sort((a, b) => a.size - b.size),
+    /* 選んだ候補は見出しのすぐ下に固定し、残りは大きさの順（重ねて出さない） */
+    order = sel && rows.includes(sel) ? [sel, ...rows.filter((c) => c !== sel)] : rows;
   html(
     '#cand tbody',
-    rows
+    order
       .map((c) => {
         const p = psnrOf(c, o.kind),
-          cls = c === best ? 'best' : p < o.limit ? 'bad' : '';
-        return `<tr${cls ? ` class="${cls}"` : ''}><td><span class="fm">${icon(c.spec)}${formatName(c.spec)}</span></td><td>${esc(labelOf(c.spec))}</td><td class="n">${bytesT(c.size)}</td><td class="n">${minus(dbT(p))}</td></tr>`;
+          cls = [c === sel ? 'best' : '', p < o.limit ? 'bad' : ''].filter(Boolean).join(' ');
+        return `<tr data-k="${esc(c.key)}"${cls ? ` class="${cls}"` : ''}><td><span class="fm">${icon(c.spec)}${formatName(c.spec)}</span></td><td>${esc(labelOf(c.spec))}</td><td class="n">${bytesT(c.size)}</td><td class="n">${minus(dbT(p))}</td></tr>`;
       })
       .join(''),
   );
+  setHl(hlKey);
 }
 
 /* ---------- 画像 ---------- */
@@ -431,7 +550,7 @@ let memo: { key: string; d: Uint8ClampedArray } | null = null;
 function layer(kind: string): Uint8ClampedArray | null {
   if (!img) return null;
   if (kind === 'org' || !shown) return img.rgba;
-  if (kind === 'opt') return shown.rgba;
+  if (kind === 'opt' || !shown.comp) return shown.rgba;
   const key = `${shown.cand.key}:${gain$.value}:${bg$.value}`;
   if (memo?.key === key) return memo.d;
   const d = diffImage(orgComp ?? composite(img.rgba, bgRgb()), shown.comp, Number(gain$.value));
@@ -439,26 +558,32 @@ function layer(kind: string): Uint8ClampedArray | null {
   return d;
 }
 function drawMain(): void {
+  if (!img) return;
   const d = layer(view$.value);
-  if (!d || !img) return;
   if (cv.width !== img.w || cv.height !== img.h) {
     cv.width = img.w;
     cv.height = img.h;
   }
-  cx.putImageData(imageData(d, img.w, img.h), 0, 0);
+  /* 選んだ候補をブラウザで戻せなかったときは、前の画像を残さずに空ける */
+  if (d) cx.putImageData(imageData(d, img.w, img.h), 0, 0);
+  else cx.clearRect(0, 0, img.w, img.h);
   const v = view$.value;
   html(
     '#iv-lg',
-    v === 'diff'
-      ? `DIFF <b>×${gain$.value}</b>（灰色が 0）`
-      : v === 'org' || !shown
-        ? '元の画像'
-        : `${formatName(shown.cand.spec)} <b>${esc(labelOf(shown.cand.spec).split(' · ')[0])}</b>`,
+    !d
+      ? '表示できません'
+      : v === 'diff'
+        ? `DIFF <b>×${gain$.value}</b>（灰色が 0）`
+        : v === 'org' || !shown
+          ? '元の画像'
+          : `${formatName(shown.cand.spec)} <b>${esc(labelOf(shown.cand.spec).split(' · ')[0])}</b>`,
   );
 }
 function fitView(): void {
   if (!img) return;
   iv.style.setProperty('--ar', String(img.w / img.h));
+  /* 原寸より大きく見せない（枠線の 2px を足す） */
+  iv.style.setProperty('--iw', `${img.w + 2}px`);
   iv.classList.toggle('smooth', cv.clientWidth > 0 && cv.clientWidth < img.w);
 }
 new ResizeObserver(fitView).observe(iv);
@@ -553,7 +678,7 @@ function setImage(i: Img): void {
   img = i;
   memo = null;
   resetCands();
-  zc = [i.w / 2, i.h / 2];
+  zc = i.focus ?? [i.w / 2, i.h / 2];
   txt('#iv-sz', `${i.w}×${i.h}`);
   fitView();
   drawMain();
@@ -575,6 +700,8 @@ function sampleImage(): Img {
     name: 'sample',
     base: SAMPLE_W * SAMPLE_H * 3,
     fromFile: false,
+    /* 青地に赤い文字（「色の境目 RGB」の「色」）。色差の間引きによるにじみが最初から見える */
+    focus: [30, 321],
   };
 }
 const msg = (text: string, kind = ''): void => {
@@ -629,7 +756,11 @@ bindFileInput($('#fileBtn'), fin, [$('.a-in'), $('.a-img')], (f) => void loadBlo
 const moreBtn = $<HTMLButtonElement>('#moreBtn'),
   menu = $('#io-menu'),
   items = (): HTMLButtonElement[] => [...menu.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')];
+/** メニューを開いている間に取り出す候補。開いた後に探索が候補を替えても、開いたときのものを渡す */
+let held: Shown | null = null;
+const target = (): Shown | null => held ?? shown;
 function openMenu(): void {
+  held = shown;
   menu.hidden = false;
   moreBtn.setAttribute('aria-expanded', 'true');
   items()[0]?.focus();
@@ -637,6 +768,7 @@ function openMenu(): void {
 /** メニューを閉じる。focus なら ▾ へ戻す */
 function closeMenu(focus = true): void {
   if (menu.hidden) return;
+  held = null;
   menu.hidden = true;
   moreBtn.setAttribute('aria-expanded', 'false');
   if (focus) moreBtn.focus();
@@ -670,8 +802,10 @@ document.addEventListener('pointerdown', (e) => {
   if (!menu.hidden && !(e.target as Element).closest('.io-split')) closeMenu(false);
 });
 
+/* 保存・コピーは画面に出している候補を渡す（探索が選び直して復号を待つ間も、見ている画像と食い違わない） */
 $('#saveBtn').addEventListener('click', () => {
-  if (best && img) saveBytes(best.bytes, mimeOf(best.spec), `${img.name}-${fileTag(best.spec)}.${extOf(best.spec)}`);
+  const c = shown?.cand;
+  if (c && img) saveBytes(c.bytes, mimeOf(c.spec), `${img.name}-${fileTag(c.spec)}.${extOf(c.spec)}`);
 });
 function base64(b: Uint8Array): string {
   let s = '';
@@ -679,8 +813,9 @@ function base64(b: Uint8Array): string {
   return btoa(s);
 }
 $('#uriBtn').addEventListener('click', () => {
-  if (!best) return;
-  const uri = `data:${mimeOf(best.spec)};base64,${base64(best.bytes)}`;
+  const c = target()?.cand;
+  if (!c) return;
+  const uri = `data:${mimeOf(c.spec)};base64,${base64(c.bytes)}`;
   navigator.clipboard.writeText(uri).then(
     () => toast(`データ URI をコピーしました（${bytesT(uri.length)}）`),
     () => toast('コピーできませんでした'),
@@ -688,10 +823,11 @@ $('#uriBtn').addEventListener('click', () => {
 });
 /** 選んだ候補の画素を PNG にする（PNG の候補はそのまま） */
 function pngBlob(): Promise<Blob> {
-  const s = shown;
+  const s = target();
   if (!s || !img) return Promise.reject(new Error('画像がありません'));
   if (s.cand.spec.f !== 'jpeg' && s.cand.spec.f !== 'webp')
     return Promise.resolve(new Blob([s.cand.bytes as Uint8Array<ArrayBuffer>], { type: 'image/png' }));
+  if (!s.rgba) return Promise.reject(new Error('画像を戻せません'));
   const c = document.createElement('canvas');
   c.width = img.w;
   c.height = img.h;
@@ -710,6 +846,7 @@ $('#copyBtn').addEventListener('click', () => {
 });
 
 /* ---------- 始める ---------- */
+syncQuant();
 setImage(sampleImage());
 void canWebp().then((ok) => {
   webpOk = ok;

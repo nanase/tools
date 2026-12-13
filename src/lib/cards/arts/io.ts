@@ -1,38 +1,55 @@
 import { mod, P, r1 } from '../draw';
 
-/** 候補の大きさの棒（上から 可逆の PNG・減色の PNG・JPEG・下限を割った候補）。長さはカードの単位 */
+/**
+ * 候補の大きさの棒（上から 可逆の PNG・JPEG の高い品質・JPEG の低い品質・JPEG の中くらいの品質）。
+ * len は長さ（カードの単位）、ok は PSNR が下限を満たすか。選ぶのは、下限を満たす中で最も短い棒
+ */
 const IO_BARS = [
-  { len: 62, cls: 'b' },
-  { len: 38, cls: 'c' },
-  { len: 21, cls: 'c', best: true },
-  { len: 14, cls: 'c d' },
+  { len: 60, ok: true },
+  { len: 42, ok: true },
+  { len: 16, ok: false },
+  { len: 28, ok: true },
 ] as const;
+const PICK = IO_BARS.reduce((b, c, i) => (c.ok && (b < 0 || c.len < IO_BARS[b].len) ? i : b), -1);
 
-export const loop = 3.8;
+export const loop = 3.6;
+
+/** 棒の始まり（左の画像の区切りの線から離す）と、伸び始める時刻 [秒] */
+const X0 = 54;
+const GROW = [0.25, 0.65, 1.04, 1.48];
+/** 下限を割った棒に × を付ける時刻と、選んだ棒を黄色にする時刻 [秒] */
+const T_REJECT = 1.42;
+const T_PICK = 2.0;
+/** 1 周の初めに、選び終えた絵から棒を縮めて消す長さ [秒] */
+const T_CLEAR = 0.25;
 
 const ease = (u: number): number => 1 - (1 - u) * (1 - u);
 const clamp01 = (v: number): number => Math.min(1, Math.max(0, v));
 
 /*
- * 画像の最適化: 左の画像の横で、候補の大きさの棒が 1 本ずつ伸び、
- * 下限を満たす最も短い棒が黄色になる（右に小さな印）。止まっているときは選び終えた絵
+ * 画像の最適化: 左の画像の横で、候補の大きさの棒が 1 本ずつ伸びる。下限を割った棒に × を付け、
+ * 下限を満たす中で最も短い棒を黄色にしてチェックを付ける。止まっているときと 1 周の終わりは選び終えた絵
  */
 export function art(t: number): string {
   const T = t ? mod(t, loop) : loop;
-  /* 画像: 枠・山・太陽 */
+  /* 画像: 枠・山・太陽と、棒との区切りの線 */
   let s =
     P('c t', 'M4 4H44V44H4Z') +
     P('c t', 'M4 36.8L16.8 20.8L24.8 29.6L32 24L44 38.4') +
     P('c t', 'M31.2 13.6a4 4 0 1 0 8 0a4 4 0 1 0 -8 0') +
     P('c t', 'M50 4V44');
+  /* 1 周の初めは、選び終えた絵の棒を縮めて消す（止まっている絵から途切れずに動き出す） */
+  const clearing = T < T_CLEAR;
   IO_BARS.forEach((b, i) => {
-    const u = ease(clamp01((T - 0.15 - i * 0.55) / 0.45));
-    if (u <= 0) return;
+    const u = clearing ? 1 - ease(T / T_CLEAR) : ease(clamp01((T - GROW[i]) / 0.34));
+    if (u <= 0.02) return;
     const y = 9 + i * 10,
-      x1 = r1(52 + b.len * u),
-      hi = 'best' in b && T >= 2.6;
-    s += P(hi ? 'a' : b.cls, `M52 ${y}H${x1}`);
-    if (hi) s += P('fa', `M${x1 + 3} ${y - 2.5}h5v5h-5Z`);
+      x1 = r1(X0 + b.len * u),
+      picked = i === PICK && (clearing || T >= T_PICK);
+    s += P(picked ? 'a' : b.ok ? 'b' : 'c d', `M${X0} ${y}H${x1}`);
+    if (clearing) return;
+    if (!b.ok && T >= T_REJECT) s += P('c', `M${x1 + 5.5} ${y - 2.5}l5 5M${x1 + 10.5} ${y - 2.5}l-5 5`);
+    if (picked) s += P('a', `M${x1 + 5} ${y}l3 3l6 -6.5`);
   });
   return s;
 }
