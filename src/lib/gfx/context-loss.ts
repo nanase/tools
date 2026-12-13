@@ -76,7 +76,9 @@ export interface GLSay {
  */
 export function watchGL(canvas: HTMLCanvasElement, say: GLSay, on: { kept: () => boolean; stop: () => void }): GLWatch {
   let lost = false;
+  /* 失った知らせは、ほかの失敗の知らせより優先する（あとから失ったときは書き換える）。止めるのは 1 回だけ */
   const lose = (): void => {
+    if (lost) return;
     lost = true;
     const kept = on.kept();
     on.stop();

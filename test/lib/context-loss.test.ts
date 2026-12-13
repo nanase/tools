@@ -148,6 +148,13 @@ describe('watchGLLoss', () => {
     expect(e.msg.textContent).toBe(GL_LOST);
   });
 
+  it('準備の失敗として文脈の喪失が届いたあとに、失ったことを受けても、止めて知らせるのは 1 回だけ', () => {
+    const { c, w, order } = watch(true);
+    w.fail(new ContextLostError(), 'WebGL2 が使えません');
+    expect(c.fire('webglcontextlost')).toBe(true);
+    expect(order).toEqual(['kept', 'stop']);
+  });
+
   it('失ったあとに届いた別の失敗で、読み込み直しの頼みを書き換えない', () => {
     const { c, e, w } = watch(true);
     c.fire('webglcontextlost');
