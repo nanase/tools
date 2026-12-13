@@ -26,11 +26,12 @@ export interface DeckPanelOpts {
 export class DeckPanel {
   /** 下の図を描き直す */
   dirty = true;
-  /** 全体の波形（#ls-wc）を描き直す */
+  /** 全体の波形（#ls-wc）を描き直す。隠れている間は、現れるまで残る */
   overview = true;
   /** 試聴する音のキー */
   readonly keys: HTMLButtonElement[];
   private readonly wv = $('#ls-wv');
+  private readonly wc = $<HTMLCanvasElement>('#ls-wc');
   private seen: Float32Array | null = null;
 
   constructor(
@@ -101,10 +102,11 @@ export class DeckPanel {
   paint(t = this.deck.pos()): void {
     const { deck, wv } = this,
       cur = deck.cur;
-    if (this.overview || cur !== this.seen) {
+    const cv = this.wc;
+    /* 枠を閉じているなど、隠れていて描けない間は描いたことにしない（現れたときに描く） */
+    if ((this.overview || cur !== this.seen) && cv.getClientRects().length !== 0) {
       this.overview = false;
       this.seen = cur;
-      const cv = $<HTMLCanvasElement>('#ls-wc');
       if (cur) drawOverview(cv, cur, this.o.color?.() ?? COL.ink3);
       else clearedSurface(cv);
     }

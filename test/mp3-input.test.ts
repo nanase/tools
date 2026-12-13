@@ -2,6 +2,7 @@
  * MP3 のページの入力の切り替え。ページの入口（client.ts）をそのまま読み込み、再生・計算のワーカー・画面の部品を偽物にする
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { CALC_FAIL, CALC_GONE } from '../src/lib/audio/calc-fail';
 import { stubWorker } from './helpers/fake-page';
 
 interface FileOpts {
@@ -18,6 +19,10 @@ const page = vi.hoisted(() => ({
   played: 0,
   /** 画面へ書いた文字（セレクタごとの最後の値） */
   text: new Map<string, string>(),
+  /** 復号の返事。省くと成功する。試験が差し替える */
+  decode: null as (() => Promise<unknown>) | null,
+  /** 設定の部品へ渡す、値が変わったときの処理 */
+  params: (() => {}) as (v: object, k: string) => void,
 }));
 vi.mock('../src/lib/page/tool-page', () => ({ initToolPage: () => {} }));
 vi.mock('../src/lib/audio/deck', () => ({
@@ -69,7 +74,14 @@ vi.mock('../src/lib/ui/dom', async () => ({
 vi.mock('../src/lib/ui/choice', async () => ({
   Choice: (await import('./helpers/fake-page')).fakeChoice(page.picks),
 }));
-vi.mock('../src/lib/ui/param', () => ({ ParamGroup: class {} }));
+vi.mock('../src/lib/ui/param', () => ({
+  ParamGroup: class {
+    constructor(_: unknown, f: (v: object, k: string) => void) {
+      page.params = f;
+    }
+    set() {}
+  },
+}));
 vi.mock('../src/lib/ui/theme', () => ({ onThemeChange: () => {} }));
 vi.mock('../src/lib/ui/how-player', () => ({
   HowPlayer: class {
@@ -130,6 +142,8 @@ async function open() {
     },
     encoded,
     analyzed,
+    /** 頼んだ音源の準備の数 */
+    sources: () => sources().length,
     /** 頼んだ圧縮の数 */
     encodes: () => jobs.filter((j) => j.kind === 'enc').length,
     pickSrc: (v: string) => page.picks.get('#p-src')?.(v),
@@ -142,6 +156,13 @@ async function open() {
       page.picks.get('#ls-src')?.('file');
     },
     frame: () => page.loop(0),
+    /** Worker の計算の例外と、スクリプトを読み込めない失敗 */
+    fail: worker.fail,
+    gone: worker.gone,
+    /** ビットレートを替えた（省くと同じ設定。結果が残っていれば頼み直さない） */
+    change: (kbps = 128) => page.params({ kbps, lp: 0x7fffffff, vol: -9 }, 'kbps'),
+    /** 画面へ書いた文字 */
+    text: (sel: string) => page.text.get(sel),
     /** 圧縮の途中経過の返事 */
     progress: () => worker.send({ kind: 'prog', id: worker.id(), p: 0.5 }),
     /** 計算中の表示と、その進み具合 */
@@ -155,6 +176,7 @@ beforeEach(() => {
   page.drawn.length = 0;
   page.played = 0;
   page.text.clear();
+  page.decode = null;
   vi.stubGlobal('document', { addEventListener: () => {} });
   vi.stubGlobal(
     'ResizeObserver',
@@ -165,7 +187,8 @@ beforeEach(() => {
   vi.stubGlobal(
     'OfflineAudioContext',
     class {
-      decodeAudioData = async () => ({ numberOfChannels: 1, getChannelData: () => new Float32Array(8) });
+      decodeAudioData = () =>
+        page.decode?.() ?? Promise.resolve({ numberOfChannels: 1, getChannelData: () => new Float32Array(8) });
     },
   );
 });
@@ -250,6 +273,145 @@ describe('MP3 の入力の切り替え', () => {
     p.analyzed();
     p.source();
     await p.result();
+    expect(page.cur).not.toBeNull();
+  });
+});
+
+describe('MP3 の計算の失敗', () => {
+  const ids = ['#rd-ratio', '#rd-over', '#rd-nmr', '#k-0', '#k-1', '#k-2', '#how-set'];
+  /** 失敗する復号と、後から失敗させる手段 */
+  const holdDecode = () => {
+    let ng: (e: Error) => void = () => {};
+    page.decode = () =>
+      new Promise((_, r) => {
+        ng = r;
+      });
+    return {
+      reject: async () => {
+        ng(new Error('x'));
+        await new Promise((r) => setTimeout(r, 0));
+      },
+    };
+  };
+
+  it('Worker の計算が落ちたら、計算中をやめ、前の音と数値を消して知らせる', async () => {
+    const p = await open();
+    p.source();
+    await p.result();
+    p.change(192);
+    p.frame();
+    expect(page.cur).not.toBeNull();
+    p.fail();
+    expect(p.busy()).toBe(false);
+    expect(p.text('#mp3-msg')).toBe(CALC_FAIL);
+    expect(page.cur).toBeNull();
+    expect(ids.map((s) => page.text.get(s))).toEqual(['—', '—', '—', '\u00a0', '\u00a0', '\u00a0', '']);
+  });
+  it('圧縮が落ちた後に設定を替えると、知らせを消して計算し直す', async () => {
+    const p = await open();
+    p.source();
+    await p.result();
+    p.change(192);
+    p.fail();
+    const n = p.encodes();
+    p.change(256);
+    expect(p.text('#mp3-msg')).toBe('');
+    expect(p.encodes()).toBe(n + 1);
+    expect(p.busy()).toBe(true);
+  });
+  it('音源の準備が落ちたら、計算中をやめて知らせ、設定を替えると準備を頼み直す', async () => {
+    const p = await open();
+    p.fail();
+    expect(p.busy()).toBe(false);
+    expect(p.text('#mp3-msg')).toBe(CALC_FAIL);
+    p.change(192);
+    expect(p.sources()).toBe(2);
+    expect(p.busy()).toBe(true);
+    p.source();
+    await p.result();
+    expect(p.busy()).toBe(false);
+  });
+  it('頼んだ計算が無いときの失敗は、知らせない', async () => {
+    const p = await open();
+    p.source();
+    await p.result();
+    p.fail();
+    expect(p.text('#mp3-msg')).toBe('');
+    expect(page.cur).not.toBeNull();
+  });
+  it('Worker を読み込めなかったら、知らせて、入力や設定を替えても頼まない', async () => {
+    const p = await open();
+    p.gone();
+    expect(p.busy()).toBe(false);
+    expect(p.text('#mp3-msg')).toBe(CALC_GONE);
+    const n = p.sources();
+    p.pickSrc('drums');
+    p.change(192);
+    expect(p.sources()).toBe(n);
+    expect(p.busy()).toBe(false);
+    expect(p.text('#mp3-msg')).toBe(CALC_GONE);
+  });
+  it('Worker を読み込めなくなった後は、残っている結果へ設定を戻しても画面へ出さない', async () => {
+    const p = await open();
+    p.source();
+    await p.result();
+    p.gone();
+    p.change();
+    expect(page.cur).toBeNull();
+    expect(p.text('#mp3-msg')).toBe(CALC_GONE);
+  });
+  it('復号に失敗したら、計算中をやめ、前の音と数値を消して知らせる', async () => {
+    const p = await open();
+    p.source();
+    await p.result();
+    p.change(192);
+    p.frame();
+    expect(page.cur).not.toBeNull();
+    const d = holdDecode();
+    await p.encoded();
+    await d.reject();
+    expect(p.busy()).toBe(false);
+    expect(p.text('#mp3-msg')).toBe('この環境では MP3 を復号できません');
+    expect(page.cur).toBeNull();
+    expect(ids.map((s) => page.text.get(s))).toEqual(['—', '—', '—', '\u00a0', '\u00a0', '\u00a0', '']);
+  });
+  it('復号に失敗したら、自動再生の予約を取り消し、後で結果がそろっても鳴らさない', async () => {
+    const p = await open();
+    p.pickSample();
+    p.source();
+    const d = holdDecode();
+    await p.encoded();
+    await d.reject();
+    page.decode = null;
+    p.change(192);
+    await p.result();
+    expect(page.played).toBe(0);
+  });
+  it('前の入力の復号が入力を替えた後に失敗しても、今の入力を圧縮し、知らせは出さない', async () => {
+    const p = await open();
+    p.source();
+    const d = holdDecode();
+    await p.encoded();
+    p.pickSrc('drums');
+    p.source();
+    expect(p.encodes()).toBe(1);
+    await d.reject();
+    expect(p.encodes()).toBe(2);
+    expect(p.text('#mp3-msg')).toBe('');
+    expect(p.busy()).toBe(true);
+  });
+  it('復号の失敗の知らせは、入力か設定を替えると消える', async () => {
+    const p = await open();
+    p.source();
+    const d = holdDecode();
+    await p.encoded();
+    await d.reject();
+    page.decode = null;
+    p.pickSrc('drums');
+    expect(p.text('#mp3-msg')).toBe('');
+    p.source();
+    await p.result();
+    expect(p.text('#mp3-msg')).toBe('');
     expect(page.cur).not.toBeNull();
   });
 });
