@@ -57,8 +57,13 @@ midiIn.addEventListener('change', async () => {
   try {
     const smf = parseSmf(await f.arrayBuffer());
     m = midiSong(f.name.replace(/\.(midi?|rmi|kar)$/i, ''), smf, partsOf(smf));
-  } catch {
-    return say(`${f.name} は読み込めません`);
+  } catch (err) {
+    /* 読めない理由（SmfError の文）も添える（ほかのページの MIDI ファイルの知らせと同じ形） */
+    return say(
+      err instanceof Error && err.message
+        ? `${f.name} を読めませんでした。${err.message}`
+        : `${f.name} を読めませんでした`,
+    );
   }
   /* 打楽器だけのファイルは、解析に使うパートがないので推せない */
   const use = new Set(m.parts.filter((p) => !p.drum).map((p) => p.id)),

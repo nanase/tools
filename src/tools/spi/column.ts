@@ -248,7 +248,17 @@ export function busChainCol(g: G, s: Sim, pt: number, w: number, _h: number): vo
     if (i === 3) pins.push({ lane: 2, at: B[i].by + 11, on: true, kind: 'out', dev: i });
   }
   colBox(g, Q, 0, { on: true, col: COL.m, icon: 'm', name: 'マスタ', tag: `モード ${s.c.mode}` });
-  for (const i of [1, 2, 3]) colBox(g, Q, i, { on: true, col: COL.s, icon: 'led', name: LEDS[i - 1].name });
+  for (const i of [1, 2, 3]) {
+    const { name, mode } = LEDS[i - 1];
+    colBox(g, Q, i, {
+      on: true,
+      col: COL.s,
+      icon: 'led',
+      name,
+      tag: `モード ${mode}`,
+      tagBad: !modeFits(mode, s.c.mode),
+    });
+  }
   drawLanes(g, lanes, pins, Q.lxL, COL_TOP, false);
   colLabels(g, Q, lanes, pins);
   colTaps(g, Q, lanes, pins);

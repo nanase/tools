@@ -14,20 +14,13 @@ import { changed } from './edit';
 import { renderSaved, say } from './library';
 import { syncPlay } from './play';
 import { closePops, keyPop, songPop } from './pops';
-import { fromFile } from './song';
-import { redo, remember, S, snap, undo } from './state';
+import { redo, remember, S, type Snap, travelTo, undo } from './state';
 import { coaster, draw, mapView, mapw, reveal, showEd } from './view';
 import './midi';
 import './pointer';
 
-function travel(from: string[], to: string[]): void {
-  const prev = from.pop();
-  if (!prev) return;
-  to.push(snap());
-  const f = fromFile(JSON.parse(prev));
-  if (!f) return;
-  S.song = f;
-  S.sel = null;
+function travel(from: Snap[], to: Snap[]): void {
+  if (!travelTo(from, to)) return;
   changed();
   syncControls();
 }

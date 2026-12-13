@@ -299,9 +299,7 @@ function drawChart(): void {
   else
     h = `<span>${st.steps < 0 ? '落ち着かない' : st.steps ? `${st.steps} 段で安定` : '出力の変化なし'}</span>${st.hz.length ? `<span class="lg-hz">ハザード: ${st.hz.map(htmlLabel).join('・')}</span>` : '<span>ハザードなし</span>'}`;
   $('#lg-tinfo').innerHTML = h;
-  const rp = $('#lg-rp');
-  rp.textContent = st.pick == null ? '' : `${ago} 段前の状態`;
-  rp.classList.toggle('on', st.pick != null);
+  $('#lg-rp').textContent = st.pick == null ? '' : `${ago} 段前の状態`;
 }
 /** 値の塗り直し（作り直さない） */
 function refresh(): void {

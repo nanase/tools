@@ -63,6 +63,9 @@ interface GtEv {
   vel: number;
   bus: GainNode;
 }
+/** 同じ撥弦か。時刻は、予約し直したときの計算の誤差（2 ms）を許す */
+const samePluck = (a: GtEv, b: GtEv): boolean =>
+  a.k === b.k && a.m === b.m && a.vel === b.vel && a.tones.join() === b.tones.join() && Math.abs(a.at - b.at) < 0.002;
 /** ギターの撥弦を送る先の時間 [s] */
 const GT_AHEAD = 0.15;
 
@@ -97,6 +100,8 @@ export class CpAudio {
   private lim: DynamicsCompressorNode | null = null;
   private gtr: GtrVoices | null = null;
   private gq: GtEv[] = [];
+  /** ワークレットへ送ったが、まだ弾く時刻に来ていない撥弦（同じ音を二重に弾かないため） */
+  private sent: GtEv[] = [];
   /** 書き出し（OfflineAudioContext）では撥弦をすぐ送る */
   private offline = false;
   private db = -12;
@@ -215,10 +220,14 @@ export class CpAudio {
     setTimeout(() => g.disconnect(), 300);
     this.gq = this.gq.filter((e) => e.bus !== g);
   }
-  /** bus の音を、鍵を離したように少しの時間で消す（一時停止） */
+  /**
+   * bus の音を、鍵を離したように少しの時間で消す（一時停止）。
+   * まだ送っていないギターの撥弦は消し、弾いた弦は鳴らしたまま
+   */
   release(g: GainNode): void {
     const ac = this.ac;
     if (!ac) return;
+    this.gq = this.gq.filter((e) => e.bus !== g);
     g.gain.cancelScheduledValues(ac.currentTime);
     g.gain.setTargetAtTime(0, ac.currentTime, 0.12);
     setTimeout(() => g.disconnect(), 1500);
@@ -226,6 +235,7 @@ export class CpAudio {
   /** ギターの弦をすべて止める（演奏の場所を移したとき） */
   hush(): void {
     this.gq = [];
+    this.sent = [];
     this.gtr?.stop();
   }
   /** 近づいたギターの撥弦をワークレットへ送る */
@@ -233,9 +243,11 @@ export class CpAudio {
     const now = this.now();
     if (now === null || !this.gtr) return;
     const until = now + lookahead(GT_AHEAD);
+    this.sent = this.sent.filter((e) => e.at > now);
     const due = this.gq.filter((e) => e.at < until);
     if (!due.length) return;
     this.gq = this.gq.filter((e) => e.at >= until);
+    this.sent.push(...due);
     for (const e of due) this.gtr.pluck(e.k, e.tones, e.m, Math.max(e.at, now), e.end, e.vel);
   }
 
@@ -332,8 +344,9 @@ export class CpAudio {
         vel: x.vel * LEVEL[x.v],
         bus: dest as GainNode,
       };
+      /* 並べ直しで予約し直した音のうち、もう送った撥弦と同じものは弾かない（二重に弾くと、その音だけ大きくなる） */
       if (this.offline) this.gtr?.pluck(ev.k, ev.tones, ev.m, ev.at, ev.end, ev.vel);
-      else this.gq.push(ev);
+      else if (!this.sent.some((e) => samePluck(e, ev))) this.gq.push(ev);
       return;
     }
     const f = mtof(x.m),

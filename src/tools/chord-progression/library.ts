@@ -33,7 +33,6 @@ function writeSaved(list: { name: string; at: number; file: unknown }[]): boolea
 }
 export function say(s: string): void {
   msg.textContent = s;
-  msg.style.visibility = s ? 'visible' : 'hidden';
 }
 export function renderSaved(): void {
   const list = readSaved();

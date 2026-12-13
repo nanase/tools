@@ -69,7 +69,7 @@ function within(el: El, compound: string): boolean {
   return false;
 }
 
-/** 空の間か、いつでも el を display:none にする選択子か。祖先の状態で隠すもの（畳んだ枠・使わない行）は数えない */
+/** 空の間か、いつでも el を display:none（や visibility:hidden）にする選択子か。祖先の状態で隠すもの（畳んだ枠・使わない行）は数えない */
 function hidesEmpty(selector: string, el: El): boolean {
   const parts = selector
     .replace(/:has\([^)]*\)/g, ':has')
@@ -95,12 +95,12 @@ function hidesEmpty(selector: string, el: El): boolean {
 }
 
 describe('知らせの読み上げ', () => {
-  it('aria-live の要素を、空の間も display:none にしない', () => {
+  it('aria-live の要素を、空の間も display:none や visibility:hidden にしない', () => {
     const live = els.filter((e) => e.live);
     expect(live.length).toBeGreaterThan(100);
     const bad = new Set<string>();
     for (const { file, rule } of rules) {
-      if (!declares(rule, 'display', 'none')) continue;
+      if (!declares(rule, 'display', 'none') && !declares(rule, 'visibility', 'hidden')) continue;
       for (const s of rule.selectors)
         for (const e of live) if (hidesEmpty(s, e)) bad.add(`${file}: ${s} → ${e.id || e.classes.join('.') || e.tag}`);
     }
