@@ -17,6 +17,8 @@
 .rt-stage canvas{display:block;width:100%;height:100%}
 .rt-tag{position:absolute;top:6px;left:6px;padding:2px 7px;border-radius:3px;background:var(--vf-veil);color:#fff;font:600 11.5px/1.4 var(--mono);pointer-events:none}
 .rt-msg{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:16px;color:var(--vf-msg-ink);font-size:13.5px;text-align:center;pointer-events:none}
+/* 文脈を失っても、止まった絵は残る（2D のキャンバスへ写してある）。知らせが読めるよう暗くする */
+.rt-stage.gllost .rt-msg{background:var(--vf-veil-2)}
 
 /* サンプルの目標（演奏の枠と同じ形） */
 .rt-tp{grid-template-columns:auto auto minmax(0,1fr);margin-top:10px;border-bottom:0;padding-bottom:0}

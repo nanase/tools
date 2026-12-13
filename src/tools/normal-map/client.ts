@@ -3,6 +3,7 @@
  * 光は図に触れている間は指やカーソルに付いてくる。離すとその位置から回り続ける（「光を回す」は切らない）
  */
 
+import { type GLWatch, watchGLLoss } from '@lib/gfx/context-loss';
 import { bindFileInput, loadImageElement } from '@lib/imgfmt/file';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
@@ -46,28 +47,46 @@ interface View {
   ready: boolean;
 }
 const views: View[] = [];
-let noGl = false;
+/** 準備に失敗した理由（WebGL2 がない・シェーダが使えない）と、失敗した図の見張り。初めの図が作れなかったとき、準備の後でもう一度知らせる */
+let failed = null as { e: unknown; w: GLWatch } | null;
+/** 文脈を失った。失ったら、どの図も描くのをやめ、読み込み直しを頼む（戻ったあとの作り直しはしない） */
+let glLost = false;
 function makeView(cv: HTMLCanvasElement): View {
   const v: View = { cv, r: null, ready: false };
+  const w = watchGLLoss(
+    cv,
+    { msg, view: $('#nm-fig'), busy },
+    {
+      /* 失うと空になる WebGL のキャンバスを直接見せるので、止まった絵は残らない */
+      kept: () => false,
+      stop: () => {
+        glLost = true;
+        for (const x of views) x.r = null;
+      },
+    },
+  );
   try {
     v.r = new PlateRenderer(cv);
     v.r.ready.then(
       () => {
+        /* 準備の途中に失っていたら、描かない */
+        if (glLost) return;
         v.ready = true;
         kick();
       },
-      () => fail(),
+      (e) => fail(e, w),
     );
-  } catch {
-    fail();
+  } catch (e) {
+    fail(e, w);
   }
   views.push(v);
   return v;
 }
-function fail(): void {
-  noGl = true;
-  busy.hidden = true;
-  msg.hidden = false;
+function fail(e: unknown, w: GLWatch): void {
+  failed = { e, w };
+  /* 失ったあとに届いた別の失敗で、読み込み直しの頼みを書き換えない */
+  if (glLost) return;
+  w.fail(e, 'このブラウザでは WebGL2 が使えないため表示できません');
 }
 const v0 = makeView(c0);
 /* 比較の 2 枚は初めて比較にしたときに作る */
@@ -254,6 +273,8 @@ function kick(): void {
   if (visible) frames.start();
 }
 function frame(dt: number): boolean {
+  /* 失ったら描かない。光を回す計算も止める */
+  if (glLost) return false;
   if (moving()) {
     st.ang += dt * SPEED;
     st.light = [Math.cos(st.ang) * st.rad, LIGHT_Y, Math.sin(st.ang) * st.rad];
@@ -413,7 +434,7 @@ function setMode(cmp: boolean): void {
   st.cmp = cmp;
   one.hidden = cmp;
   two.hidden = !cmp;
-  if (cmp && !v1) {
+  if (cmp && !v1 && !glLost) {
     v1 = makeView(c1);
     v2 = makeView(c2);
     const p = cache.get(want);
@@ -533,5 +554,5 @@ initFullscreen({
   focus: st.cmp ? c1 : c0,
 });
 
-if (noGl) fail();
+if (failed) fail(failed.e, failed.w);
 mountHow($('#nm-how'));

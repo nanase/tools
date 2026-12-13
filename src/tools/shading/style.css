@@ -21,7 +21,7 @@
 .sh-st.drag{cursor:grabbing}
 .sh-still{cursor:default;touch-action:auto}
 .sh-st canvas{display:block;width:100%;height:auto;aspect-ratio:1}
-.sh-msg{margin:8px 0 0;font-size:13.5px;color:var(--ink-2)}
+.sh-msg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:max-content;max-width:calc(100% - 32px);margin:0;padding:8px 14px;border-radius:4px;background:var(--vf-veil-2);color:var(--vf-msg-ink);font-size:13.5px;text-align:center;pointer-events:none}
 .sh-cap{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 8px;margin-top:5px;font:500 12px/1.5 var(--mono);color:var(--ink-3);font-variant-numeric:tabular-nums}
 .sh-cap b{font:700 13.5px/1.5 var(--sans);color:var(--ink)}
 .sh-cap i{align-self:center;display:inline-block;width:12px;height:3px;border-radius:1px}

@@ -34,6 +34,7 @@ import {
   suggestPlaces,
   TOKYO,
 } from '@lib/geo/site';
+import { watchGLLoss } from '@lib/gfx/context-loss';
 import { perfNow } from '@lib/num/clock';
 import { comma } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
@@ -1080,6 +1081,24 @@ mapC.addEventListener('click', async (e) => {
 /* ---------- 始める ---------- */
 setSite(site);
 const busy = $('#v-busy');
+/** 文脈を失ったら、描くのをやめて読み込み直しを頼む（戻ったあとの作り直しはしない）。暦・大きさ・月食の小さな月も止まり、数値と図は動く */
+const glLoss = watchGLLoss(
+  canvas,
+  { msg: $('#v-msg'), view, busy },
+  {
+    /* 失うと空になる WebGL のキャンバスを直接見せるので、止まった絵は残らない */
+    kept: () => false,
+    stop: () => {
+      renderer = null;
+      /* 地名・拡大の窓は映像の上に重ねているので、映像がないなら消す */
+      labs.replaceChildren();
+      zlabs.replaceChildren();
+      loupe.hidden = zframe.hidden = true;
+      lead.style.display = 'none';
+      view.classList.remove('zoomed');
+    },
+  },
+);
 try {
   renderer = new MoonRenderer(canvas);
   renderer
@@ -1091,6 +1110,8 @@ try {
       clock.later(true);
     })
     .catch(() => {
+      /* 失ったあとに届いた別の失敗で、読み込み直しの頼みを書き換えない */
+      if (glLoss.lost) return;
       const m = $('#v-msg');
       m.hidden = false;
       m.textContent = '月面のデータを読み込めませんでした';
@@ -1098,12 +1119,9 @@ try {
     .finally(() => {
       busy.hidden = true;
     });
-} catch {
+} catch (e) {
   renderer = null;
-  busy.hidden = true;
-  const m = $('#v-msg');
-  m.hidden = false;
-  m.textContent = 'このブラウザでは WebGL2 が使えないため表示できません';
+  glLoss.fail(e, 'このブラウザでは WebGL2 が使えないため表示できません');
 }
 /* 全画面: 月の図を画面いっぱいに。時刻と表示の操作は右上に浮かべる */
 initFullscreen({

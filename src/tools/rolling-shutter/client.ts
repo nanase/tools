@@ -3,6 +3,7 @@
  * 再生中は走査線より上に撮れた像、下に今の様子を暗く描く。1 回の走査が終わると少し止めて、次のコマへ進む
  */
 
+import { watchGLLoss } from '@lib/gfx/context-loss';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
@@ -118,27 +119,41 @@ const t0 = (): number => {
 /* ---------- 描画 ---------- */
 const cv = $<HTMLCanvasElement>('#cv');
 const busy = $('#st-busy');
+const msg = $('#st-msg');
 let R: RsRenderer | null = null;
 /** シェーダの準備を待っている間は、走査を進めない */
 let waiting = true;
-function noGl(): void {
+/** 文脈を失ったら、描くのをやめて読み込み直しを頼む（戻ったあとの作り直しはしない）。計算結果は使える */
+const glLoss = watchGLLoss(
+  cv,
+  { msg, view: $('#st'), busy },
+  {
+    /* 失うと空になる WebGL のキャンバスを直接見せるので、止まった絵は残らない */
+    kept: () => false,
+    stop: () => {
+      R = null;
+      waiting = false;
+      frames.start();
+    },
+  },
+);
+function noGl(e: unknown): void {
   waiting = false;
-  busy.hidden = true;
-  const m = $('#st-msg');
-  m.textContent = 'このブラウザでは WebGL2 が使えないため、像を表示できません。計算結果は使えます';
-  m.hidden = false;
+  glLoss.fail(e, 'このブラウザでは WebGL2 が使えないため、像を表示できません。計算結果は使えます');
   frames.start();
 }
 try {
   const r = new RsRenderer(cv);
   r.ready.then(() => {
+    /* 準備の途中に失っていたら、描かない */
+    if (glLoss.lost) return;
     R = r;
     waiting = false;
     busy.hidden = true;
     frames.start();
   }, noGl);
-} catch {
-  noGl();
+} catch (e) {
+  noGl(e);
 }
 
 function size(): void {

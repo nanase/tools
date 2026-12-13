@@ -5,6 +5,7 @@
 import type { Vec3 } from '@lib/gfx/brdf';
 import { pixelRatio } from '@lib/gfx/canvas';
 import { hexToLinear, kelvinRgb } from '@lib/gfx/color';
+import { watchGLLoss } from '@lib/gfx/context-loss';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
@@ -158,11 +159,25 @@ function syncShow(): void {
 const glCanvas = document.createElement('canvas');
 const msg = $('#st-msg');
 let R: ShadeRenderer | null = null;
+/** 絵を 1 度でも出したか */
+let drawn = false;
+/** 文脈を失ったら、描くのをやめて読み込み直しを頼む（戻ったあとの作り直しはしない）。どの絵も止まった絵が残り、数値は動く */
+const glLoss = watchGLLoss(
+  glCanvas,
+  { msg, view: $('.sh-four'), busy: $('#sh-busy') },
+  {
+    kept: () => drawn,
+    stop: () => {
+      R = null;
+      cancelAnimationFrame(queued);
+      queued = 0;
+    },
+  },
+);
 try {
   R = new ShadeRenderer(glCanvas);
-} catch {
-  msg.textContent = 'このブラウザでは WebGL2 が使えないため表示できません';
-  msg.hidden = false;
+} catch (e) {
+  glLoss.fail(e, 'このブラウザでは WebGL2 が使えないため表示できません');
 }
 let luts: LutSet = buildLuts(true, true);
 R?.setLuts(luts);
@@ -500,6 +515,7 @@ function frame(): void {
       R.blit(t.c, t.tile);
       t.after?.(t.c, t.tile.s);
     }
+    drawn = true;
   }
   showOut(s);
 }
