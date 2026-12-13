@@ -442,10 +442,17 @@ const inv$ = new Choice<string>($('#p-inv'), (v) => {
   imgVer++;
   if (st.pat === 'image') loadPattern('image');
 });
+/** 画像として読めなかったファイルの知らせ */
+const mFile = $('#m-file');
+/** ファイルを選ぶか、画像でない模様を押すたびに増やす。その後に届いた前の読み込みは、成功も失敗も画面に出さない */
+let picked = 0;
 bindFileInput($('#nm-openb'), imgFile, [], (f) => {
+  const id = ++picked;
+  mFile.textContent = '';
   busy.hidden = false;
   readImage(f).then(
     (px) => {
+      if (id !== picked) return;
       imgPx = px;
       imgVer++;
       imgName.textContent = f.name;
@@ -456,8 +463,9 @@ bindFileInput($('#nm-openb'), imgFile, [], (f) => {
       loadPattern('image');
     },
     () => {
-      busy.hidden = true;
-      imgName.textContent = '開けない画像';
+      if (id !== picked) return;
+      busy.hidden = cache.has(want);
+      mFile.textContent = `${f.name} を画像として読めませんでした`;
     },
   );
 });
@@ -468,6 +476,14 @@ const pat$ = new Choice<PatId>($('#p-pat'), (v) => {
   st.pat = v;
   showImgRows();
   loadPattern(v);
+});
+/* 画像でない模様を押したら、読み込みを取り消して知らせを消す。選んでいる模様の押し直しは Choice が知らせないので、押下で受ける */
+$('#p-pat').addEventListener('click', (e) => {
+  const v = (e.target as Element).closest<HTMLElement>('button[data-v]')?.dataset.v;
+  if (!v || v === 'image') return;
+  picked++;
+  mFile.textContent = '';
+  busy.hidden = cache.has(want);
 });
 const G = new ParamGroup<Key>(PARAMS, (v) => {
   V = v;

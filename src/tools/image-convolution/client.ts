@@ -663,10 +663,16 @@ const P = new ParamGroup<ParamKey>(PARAMS, (v) => {
   recompute(true);
 });
 V = P.values();
-/** 画像として読めなかったファイルの知らせ */
+/** 画像として読めなかったファイルと、取得できなかった月面の画像の知らせ */
 const mFile = $('#m-file');
-/** ファイルを選ぶか、手持ちでない画像の種類を押すたびに増やす。その後に届いた前の読み込みは、成功も失敗も画面に出さない */
+/** ファイルを選ぶか、手持ちでない画像の種類を押すか、手描きで描くたびに増やす。その後に届いた前の読み込みは、成功も失敗も画面に出さない */
 let picked = 0;
+/** 月面の画像を取得できなかった。選んでいる間は、テスト画像で代えていることを知らせる */
+let moonFailed = false;
+function moonNote(): void {
+  if (S.src === 'moon' && moonFailed)
+    mFile.textContent = '月面の画像を取得できませんでした。代わりにテスト画像を表示しています';
+}
 const srcCh = new Choice<SrcName>($('#p-src'), (v) => {
   if (v === 'own') {
     /* 画像を読めるまで、選択は前のまま。選択の窓は下の bindFileInput が開く */
@@ -684,6 +690,7 @@ $('#p-src').addEventListener('click', (e) => {
   if (!v || v === 'own') return;
   picked++;
   mFile.textContent = '';
+  moonNote();
 });
 const edgeCh = new Choice<Edge>($('#p-edge'), (v) => {
   S.edge = v;
@@ -736,6 +743,7 @@ bindFileInput($('#p-src button[data-v="own"]'), $<HTMLInputElement>('#fileIn'), 
   strictDrag: false,
 });
 $('#b-clear').addEventListener('click', () => {
+  picked++;
   SRCIMG.draw = drawImg();
   useSrc();
   recompute();
@@ -817,6 +825,7 @@ function at(e: PointerEvent): [number, number] {
 function pick(e: PointerEvent): void {
   const [r, c] = at(e);
   if (S.src === 'draw' && S.brush !== 'pick') {
+    picked++;
     const v = S.brush === 'w' ? 1 : 0.08;
     for (let j = 0; j < 2; j++)
       for (let i = 0; i < 2; i++)
@@ -875,10 +884,17 @@ useSrc();
 ready = true;
 recompute(true);
 frameLoop(tick, { maxDt: 0.05 }).start();
-loadImage(`${BASE}image-convolution/moon.jpg`, (im) => {
-  SRCIMG.moon = cover(im);
-  if (S.src === 'moon') {
-    useSrc();
-    recompute();
-  }
-});
+loadImage(
+  `${BASE}image-convolution/moon.jpg`,
+  (im) => {
+    SRCIMG.moon = cover(im);
+    if (S.src === 'moon') {
+      useSrc();
+      recompute();
+    }
+  },
+  () => {
+    moonFailed = true;
+    moonNote();
+  },
+);

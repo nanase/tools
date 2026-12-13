@@ -84,7 +84,7 @@ vi.mock('../src/lib/ui/choice', () => ({
 const SLOW_MS = 100;
 
 /** 読み込みに成功する名前は ok か slow-ok で始める。ほかは読めない画像。slow で始まる名前は結果が SLOW_MS 後に届き、zero を含む名前は大きさが 0 */
-async function openPage(tool: 'demosaic' | 'image-convolution') {
+async function openPage(tool: 'demosaic' | 'image-convolution', moon: 'none' | 'ok' | 'fail' | 'late-fail' = 'none') {
   page.clear();
   /** 図の画像にするために描いた画像の名前（古い順） */
   const drawn: string[] = [];
@@ -138,6 +138,13 @@ async function openPage(tool: 'demosaic' | 'image-convolution') {
       onerror?: () => void;
       name?: string;
       set src(s: string) {
+        /* 月面の画像（画像の畳み込みだけ）。none は届かないまま */
+        if (s.endsWith('/moon.jpg')) {
+          if (moon === 'ok') queueMicrotask(() => this.onload?.());
+          if (moon === 'fail') queueMicrotask(() => this.onerror?.());
+          if (moon === 'late-fail') setTimeout(() => this.onerror?.(), SLOW_MS);
+          return;
+        }
         if (s !== url) return;
         this.name = s;
         const done = () => (/^(slow-)?ok/.test(s) ? this.onload?.() : this.onerror?.());
@@ -185,6 +192,12 @@ async function openPage(tool: 'demosaic' | 'image-convolution') {
     /** 遅れている読み込みの結果を届ける */
     wait: () => vi.advanceTimersByTimeAsync(SLOW_MS),
     press,
+    /** 手描きの筆（pick は移動）を選ぶ */
+    brush: (v: 'pick' | 'w' | 'k') => page.choices.get(page.el('#p-brush'))?.(v),
+    /** 図を押す（手描きの筆が白か黒なら、画素を塗る） */
+    pointer: () => page.el('#cv').fire('pointerdown', { pointerId: 1, clientX: 40, clientY: 40 }),
+    /** 「最初に戻す」を押す */
+    reset: () => page.el('#b-clear').fire('click'),
   };
 }
 
@@ -311,5 +324,89 @@ describe.each(['demosaic', 'image-convolution'] as const)('%s の手持ちの画
     await p.wait();
     expect(p.drawn).toEqual(['slow-ok.png']);
     expect(p.selected()).toBe('own');
+  });
+});
+
+describe('画像の畳み込みの手描きと読み込み', () => {
+  it('手描きで描いたら、読み込み中の画像が後から届いても、手描きのまま表示する', async () => {
+    const p = await openPage('image-convolution');
+    p.press('draw');
+    p.brush('w');
+    await p.choose('slow-ok.png', 'image/png');
+    p.pointer();
+    await p.wait();
+    expect(p.drawn).toEqual([]);
+    expect(p.selected()).toBeUndefined();
+  });
+
+  it('手描きの「最初に戻す」を押したら、読み込み中の画像を表示しない', async () => {
+    const p = await openPage('image-convolution');
+    p.press('draw');
+    await p.choose('slow-ok.png', 'image/png');
+    p.reset();
+    await p.wait();
+    expect(p.drawn).toEqual([]);
+    expect(p.selected()).toBeUndefined();
+  });
+
+  it('手描きでも、画素を選ぶだけなら、読み込み中の画像を表示する', async () => {
+    const p = await openPage('image-convolution');
+    p.press('draw');
+    p.brush('pick');
+    await p.choose('slow-ok.png', 'image/png');
+    p.pointer();
+    await p.wait();
+    expect(p.drawn).toEqual(['slow-ok.png']);
+    expect(p.selected()).toBe('own');
+  });
+
+  it('手描きでなければ、図を押しても、読み込み中の画像を表示する', async () => {
+    const p = await openPage('image-convolution');
+    await p.choose('slow-ok.png', 'image/png');
+    p.pointer();
+    await p.wait();
+    expect(p.drawn).toEqual(['slow-ok.png']);
+  });
+});
+
+describe('画像の畳み込みの月面の画像', () => {
+  const NOTE = '月面の画像を取得できませんでした。代わりにテスト画像を表示しています';
+
+  it('取得に失敗した後に月面を選ぶと、テスト画像で代えていると知らせる', async () => {
+    const p = await openPage('image-convolution', 'fail');
+    await vi.advanceTimersByTimeAsync(0);
+    expect(p.msg()).toBe('');
+    p.press('moon');
+    expect(p.msg()).toBe(NOTE);
+  });
+
+  it('月面を選んでいる間に失敗が届いたら、知らせる', async () => {
+    const p = await openPage('image-convolution', 'late-fail');
+    p.press('moon');
+    expect(p.msg()).toBe('');
+    await p.wait();
+    expect(p.msg()).toBe(NOTE);
+  });
+
+  it('月面を選んでいない間に失敗が届いても、知らせない', async () => {
+    const p = await openPage('image-convolution', 'late-fail');
+    await p.wait();
+    expect(p.msg()).toBe('');
+  });
+
+  it('ほかの画像へ切り替えると、知らせを消す', async () => {
+    const p = await openPage('image-convolution', 'fail');
+    await vi.advanceTimersByTimeAsync(0);
+    p.press('moon');
+    expect(p.msg()).toBe(NOTE);
+    p.press('chart');
+    expect(p.msg()).toBe('');
+  });
+
+  it('取得できたときは知らせない', async () => {
+    const p = await openPage('image-convolution', 'ok');
+    await vi.advanceTimersByTimeAsync(0);
+    p.press('moon');
+    expect(p.msg()).toBe('');
   });
 });

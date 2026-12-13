@@ -66,11 +66,29 @@ async function rasterize(src: Blob, fileName: string, o: LoadOpts): Promise<Load
 }
 
 /** 大きさを持たない SVG に、ブラウザが仮定する大きさ */
-const SVG_SIZE = { width: '300', height: '150' } as const;
+const SVG_SIZE = { width: 300, height: 150 } as const;
+
+/** 単位の無い（または px の）正の長さ。0・割合・auto・em などは null */
+function plainLength(v: string | null): number | null {
+  const m = /^\s*(\d+(?:\.\d+)?|\.\d+)(?:px)?\s*$/.exec(v ?? '');
+  return m && Number(m[1]) > 0 ? Number(m[1]) : null;
+}
+
+/** viewBox の幅と高さ。無い・読めない・0 以下なら null */
+function viewBoxSize(svg: Element): [number, number] | null {
+  const v = svg
+    .getAttribute('viewBox')
+    ?.trim()
+    .split(/[\s,]+/)
+    .map(Number);
+  return v?.length === 4 && v[2] > 0 && v[3] > 0 && v.every(Number.isFinite) ? [v[2], v[3]] : null;
+}
 
 /**
- * width か height が無く viewBox も無い SVG に、SVG_SIZE を書き足す。割合と auto は無いものとする。
- * 書き足さないと、Chrome は引き伸ばして描くときに縦横の比を崩し、右や下を塗り残す。直す所が無ければ元のファイルを返す。
+ * width か height が無い SVG に、大きさを書き足す。割合と auto は無いものとする。直す所が無ければ元のファイルを返す。
+ * - viewBox が無ければ SVG_SIZE。書き足さないと、Chrome は引き伸ばして描くときに縦横の比を崩し、右や下を塗り残す
+ * - viewBox があれば、その比に合わせる（両方無ければ SVG_SIZE の枠に収まる大きさ。片方だけ無ければ、もう片方から比で決める）。
+ *   viewBox の比しか持たない SVG は、Firefox では大きさ 0 と扱われ、読めない画像になるおそれがある
  * 文字は UTF-8 として読むので、ほかの文字コードを宣言したファイルは直さない
  */
 async function sizedSvg(f: File): Promise<Blob> {
@@ -78,10 +96,28 @@ async function sizedSvg(f: File): Promise<Blob> {
   if (/^<\?xml[^>]*\sencoding\s*=\s*["'](?!utf-8["'])/i.test(text)) return f;
   const doc = new DOMParser().parseFromString(text, 'image/svg+xml'),
     svg = doc.documentElement;
-  if (svg.localName !== 'svg' || svg.hasAttribute('viewBox') || doc.querySelector('parsererror')) return f;
+  if (svg.localName !== 'svg' || doc.querySelector('parsererror')) return f;
   const missing = (['width', 'height'] as const).filter((k) => /^(auto|.*%)?$/.test(svg.getAttribute(k)?.trim() ?? ''));
   if (!missing.length) return f;
-  for (const k of missing) svg.setAttribute(k, SVG_SIZE[k]);
+  let size: Record<(typeof missing)[number], number> = SVG_SIZE;
+  if (svg.hasAttribute('viewBox')) {
+    const box = viewBoxSize(svg);
+    if (!box) return f;
+    const [vw, vh] = box,
+      w = plainLength(svg.getAttribute('width')),
+      h = plainLength(svg.getAttribute('height'));
+    /* 片方だけ無くて、もう片方が em などで比にできないときは、ブラウザに任せる */
+    if (missing.length === 1 && (missing[0] === 'width' ? h : w) === null) return f;
+    const fit = Math.min(SVG_SIZE.width / vw, SVG_SIZE.height / vh);
+    size = {
+      width: w ?? (h === null ? vw * fit : (h * vw) / vh),
+      height: h ?? (w === null ? vh * fit : (w * vh) / vw),
+    };
+  }
+  /* 小数 2 桁に丸める。0 になる・指数表記になる極端な比は、ブラウザに任せる */
+  const px = missing.map((k) => Math.round(size[k] * 100) / 100);
+  if (px.some((v) => !(v > 0 && v < 1e21))) return f;
+  for (const [i, k] of missing.entries()) svg.setAttribute(k, String(px[i]));
   return new Blob([new XMLSerializer().serializeToString(svg)], { type: f.type });
 }
 
