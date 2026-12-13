@@ -8,6 +8,7 @@
  */
 
 import { pixelRatio } from '@lib/gfx/canvas';
+import { parseHex } from '@lib/gfx/color';
 import { RM } from '@lib/ui/motion';
 import { cssVars } from '@lib/ui/theme';
 import {
@@ -53,21 +54,13 @@ export interface MapState {
 const css = (n: string): string => cssVars()(n);
 /** 色（#rgb・#rrggbb）に透明度を付ける。読めなければそのまま */
 export function alpha(c: string, a: number): string {
-  const m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(c);
-  if (!m) return c;
-  const h = m[1].length === 3 ? [...m[1]].map((x) => x + x).join('') : m[1];
-  return `rgba(${Number.parseInt(h.slice(0, 2), 16)}, ${Number.parseInt(h.slice(2, 4), 16)}, ${Number.parseInt(h.slice(4, 6), 16)}, ${a})`;
+  const x = parseHex(c);
+  return x ? `rgba(${x[0]}, ${x[1]}, ${x[2]}, ${a})` : c;
 }
 /** 色 a の上に色 b を透明度 t で重ねた色。どちらかが読めなければ a */
 function over(a: string, b: string, t: number): string {
-  const rgb = (c: string): number[] | null => {
-      const m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(c);
-      if (!m) return null;
-      const h = m[1].length === 3 ? [...m[1]].map((x) => x + x).join('') : m[1];
-      return [0, 2, 4].map((i) => Number.parseInt(h.slice(i, i + 2), 16));
-    },
-    x = rgb(a),
-    y = rgb(b);
+  const x = parseHex(a),
+    y = parseHex(b);
   if (!x || !y) return a;
   return `#${x
     .map((v, i) =>

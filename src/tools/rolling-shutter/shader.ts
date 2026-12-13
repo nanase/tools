@@ -3,6 +3,7 @@
  * [t0 + s·Tr, t0 + s·Tr + Te] を uK 個の時刻に分けて、それぞれの時刻の題材を描いて平均する。
  * 走査のスロー再生では、まだ読み出していない行（s > uCut）に今の様子を暗く描く
  */
+import { parseRgb } from '@lib/gfx/color';
 import { BIKE, CAR, G, GOLF, GOLF_BALL0, HELI, MOTO, MOTO_W, type Mover, PROP_R, TRAIN } from './motion';
 import { GOLF_SHIRT, SKIN } from './scenes/swing';
 
@@ -17,8 +18,8 @@ const v2 = (p: readonly number[]): string => `vec2(${f(p[0])}, ${f(p[1])})`;
 const v4 = (p: readonly number[]): string => `vec4(${p.map(f).join(', ')})`;
 /** CSS の色を、GLSL の線形の RGB にする */
 const col = (hex: string): string => {
-  const n = Number.parseInt(hex.slice(1), 16);
-  return `lin(vec3(${f(((n >> 16) & 255) / 255)}, ${f(((n >> 8) & 255) / 255)}, ${f((n & 255) / 255)}))`;
+  const [r, g, b] = parseRgb(hex);
+  return `lin(vec3(${f(r / 255)}, ${f(g / 255)}, ${f(b / 255)}))`;
 };
 
 /** 一定の速さで横に動く車体と車輪 */

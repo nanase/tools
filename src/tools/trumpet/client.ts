@@ -15,6 +15,7 @@ import { NoteStack } from '@lib/music/note-stack';
 import { PiecePlayer } from '@lib/music/piece-player';
 import { movePlayStore, outVol, type PlayKey, TEMPO } from '@lib/music/play-params';
 import { scoreRetry } from '@lib/music/score-load';
+import { StartGate } from '@lib/music/start-gate';
 import { type Line, Transport, tableLine } from '@lib/music/transport';
 import { ampDb } from '@lib/num/db';
 import { fmt, minus, plain, ro } from '@lib/num/format';
@@ -503,13 +504,12 @@ function syncPlay(): void {
   $<HTMLButtonElement>('#muteBtn').disabled = !!P;
   transport.sync();
 }
-/** 弾き始めの通し番号と、音の準備と曲の読み込みを待っている弾き始めの番号（待っていなければ 0） */
-let startSeq = 0,
-  pending = 0;
-/** 音の準備をして、選んでいる曲を読み込む。弾けなければ知らせて null。弾き始め id を取りやめたら、知らせずに null */
-async function loadPiece(id: number): Promise<{ pc: Piece; data: PieceData } | null> {
+/** 音の準備と曲の読み込みを待っている弾き始め */
+const gate = new StartGate();
+/** 音の準備をして、選んでいる曲を読み込む。弾けなければ知らせて null。弾き始めを取りやめたら（live が false）、知らせずに null */
+async function loadPiece(live: () => boolean): Promise<{ pc: Piece; data: PieceData } | null> {
   const ok = await audio.ready();
-  if (pending !== id) return null;
+  if (!live()) return null;
   if (!ok) {
     sndMsg(NO_SOUND);
     return null;
@@ -524,29 +524,18 @@ async function loadPiece(id: number): Promise<{ pc: Piece; data: PieceData } | n
   try {
     data = await dataOf(pc);
   } catch {
-    if (pending === id) sndMsg('曲のデータを読めませんでした');
+    if (live()) sndMsg('曲のデータを読めませんでした');
     return null;
   }
-  return pending === id ? { pc, data } : null;
+  return live() ? { pc, data } : null;
 }
 /**
  * 演奏の位置の欄の拍から演奏する。待つ間の操作は弾き始めたあとの同じ操作と同じにする: 押し直し・手で吹く・
  * 曲やパートの選び直し（ファイルを開くのも含む）は取りやめ、位置を動かしたら動かした先から弾く
  */
 async function startPiece(): Promise<void> {
-  if (pending) {
-    pending = 0;
-    return;
-  }
-  const id = ++startSeq;
-  pending = id;
-  /* 例外になったときも、待ちを終える（終えないと、次の押し直しが取りやめになるだけで始まらない） */
-  const loaded = await loadPiece(id).catch((e) => {
-    if (pending === id) pending = 0;
-    throw e;
-  });
-  if (pending !== id) return;
-  pending = 0;
+  /* 待つ間に押し直したときと、取りやめたときは、始めない */
+  const loaded = await gate.start(loadPiece);
   if (!loaded || P) return;
   const { pc, data } = loaded,
     b0 = transport.at;
@@ -582,7 +571,7 @@ async function startPiece(): Promise<void> {
 /** 曲を止める。keep は手で吹いて止めたとき: 止めた小節から続けられるように位置を残す */
 function stopPiece(keep = false): void {
   /* 待っている弾き始めも取りやめる（手で吹いたとき・曲やパートを選び直したとき） */
-  pending = 0;
+  gate.cancel();
   if (!P) return;
   P = null;
   audio.stopPiece();

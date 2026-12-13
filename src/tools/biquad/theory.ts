@@ -1,7 +1,7 @@
 /** 動作原理と式の固定部分（ビルド時だけ使い、ブラウザへは送らない） */
 
 import type { FilterType } from '@lib/dsp/biquad';
-import { sq, zi } from '@lib/dsp/mathml';
+import { sq, sum, zi } from '@lib/dsp/mathml';
 import { cite } from '@lib/page/cite';
 import {
   blk,
@@ -90,7 +90,7 @@ export const EQ_FFT =
       FN,
       row(
         '<mo>|</mo>',
-        `<munderover><mo>&#x2211;</mo>${row(mi('n'), EQ, mn(0))}${row(mi('N'), MI, one)}</munderover>`,
+        sum('n', mn(0), row(mi('N'), MI, one)),
         sq('h'),
         sup(mi('e'), row(MI, mi('j'), frac(row(two, mi('π'), mi('k'), mi('n')), mi('N')))),
         '<mo>|</mo>',

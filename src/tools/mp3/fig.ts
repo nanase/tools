@@ -1,6 +1,7 @@
 /** MP3 のページの図（canvas）の共通部とスペクトログラム。色はサイトの変数から読む */
 
 import { pixelRatio } from '@lib/gfx/canvas';
+import { parseRgb } from '@lib/gfx/color';
 import { surface } from '@lib/gfx/wave-canvas';
 import { clamp } from '@lib/num/clamp';
 import { powerDb } from '@lib/num/db';
@@ -58,13 +59,8 @@ export function readCols(root: Element): void {
   COL.sans = v('--sans');
 }
 
-const rgb = (h: string): [number, number, number] => [
-  Number.parseInt(h.slice(1, 3), 16),
-  Number.parseInt(h.slice(3, 5), 16),
-  Number.parseInt(h.slice(5, 7), 16),
-];
 export const alpha = (h: string, a: number): string => {
-  const [r, g, b] = rgb(h);
+  const [r, g, b] = parseRgb(h);
   return `rgba(${r},${g},${b},${a})`;
 };
 
@@ -140,9 +136,9 @@ function renderSg(c: SgCanvas, o: SgInput, W: number, H: number): void {
     bottom = sgBottom(mode, H),
     pw = W - SG_L - SG_R,
     ph = bottom - SG_TOP,
-    c0 = rgb(COL.screen),
-    c1 = rgb(COL.ink),
-    w = rgb(COL.over),
+    c0 = parseRgb(COL.screen),
+    c1 = parseRgb(COL.ink),
+    w = parseRgb(COL.over),
     off = document.createElement('canvas');
   off.width = sg.T;
   off.height = sg.R;

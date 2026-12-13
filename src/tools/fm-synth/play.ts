@@ -11,6 +11,7 @@ import { PiecePlayer } from '@lib/music/piece-player';
 import { PlayClock } from '@lib/music/play-clock';
 import { type PlayKey, TEMPO } from '@lib/music/play-params';
 import { scoreRetry } from '@lib/music/score-load';
+import { StartGate } from '@lib/music/start-gate';
 import { TempoMap } from '@lib/music/tempo';
 import { evenLine, type Line, Transport, tableLine } from '@lib/music/transport';
 import { nowS } from '@lib/num/clock';
@@ -196,7 +197,7 @@ export function initPlay(ctx: PlayCtx) {
     defaults: (ps) => new Map(ps.filter((p) => !p.drum).map((p) => [p.id, true])),
     fileSong: (smf, ps, box) => fileSong(smf, ps, box.name),
     changed: () => {
-      pending = 0;
+      gate.cancel();
       cache.dropFile();
       if (PL) stopPiece();
       void showLine();
@@ -237,25 +238,24 @@ export function initPlay(ctx: PlayCtx) {
     if (d) transport.setLine(lineOf(pc, d));
     else plMsg('曲を読み込めませんでした');
   }
-  /** 弾き始めの通し番号と、音の準備と曲の読み込みを待っている弾き始めの番号（待っていなければ 0） */
-  let startSeq = 0,
-    pending = 0;
-  /** 音の準備をして、選んでいる曲を読み込む。弾けなければ知らせて null。弾き始め id を取りやめたら、知らせずに null */
-  async function loadPiece(id: number): Promise<{ pc: Piece; d: PieceData } | null> {
+  /** 音の準備と曲の読み込みを待っている弾き始め */
+  const gate = new StartGate();
+  /** 音の準備をして、選んでいる曲を読み込む。弾けなければ知らせて null。弾き始めを取りやめたら（live が false）、知らせずに null */
+  async function loadPiece(live: () => boolean): Promise<{ pc: Piece; d: PieceData } | null> {
     const pc = player.current();
     if (!pc) {
       plMsg(NO_PART);
       return null;
     }
     const ok = await audio.ready();
-    if (pending !== id) return null;
+    if (!live()) return null;
     if (!ok) {
       plMsg(NO_SOUND);
       return null;
     }
     plMsg('');
     const d = await cache.get(pc);
-    if (pending !== id) return null;
+    if (!live()) return null;
     if (!d) {
       plMsg('曲を読み込めませんでした');
       return null;
@@ -267,19 +267,8 @@ export function initPlay(ctx: PlayCtx) {
    * 同じにする: 押し直しと曲やパートの選び直し（ファイルを開くのも含む）は取りやめ、位置を動かしたら動かした先から弾く
    */
   async function startPiece(): Promise<void> {
-    if (pending) {
-      pending = 0;
-      return;
-    }
-    const id = ++startSeq;
-    pending = id;
-    /* 例外になったときも、待ちを終える（終えないと、次の押し直しが取りやめになるだけで始まらない） */
-    const loaded = await loadPiece(id).catch((e) => {
-      if (pending === id) pending = 0;
-      throw e;
-    });
-    if (pending !== id) return;
-    pending = 0;
+    /* 待つ間に押し直したときと、取りやめたときは、始めない */
+    const loaded = await gate.start(loadPiece);
     if (!loaded || PL) return;
     const { pc, d } = loaded,
       b0 = transport.at;

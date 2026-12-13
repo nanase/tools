@@ -7,7 +7,7 @@
  */
 
 import { fitContext, pixelRatio } from '@lib/gfx/canvas';
-import { perfNow } from '@lib/num/clock';
+import { nowS } from '@lib/num/clock';
 import { comma } from '@lib/num/format';
 import { cssVars } from '@lib/ui/theme';
 import { type Snap, SPEC } from './model';
@@ -256,7 +256,7 @@ export function spun(
     smear();
     /* 実際の回転は速すぎて止まって見えるので、回る向きへ 1 秒に模様 4 つ分だけ流れる模様を重ねる */
     ctx.globalAlpha = 0.55;
-    draw(Math.sign(dphi) * (perfNow() / 1000) * per * 4);
+    draw(Math.sign(dphi) * nowS() * per * 4);
     ctx.globalAlpha = 1;
     return;
   }

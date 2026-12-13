@@ -7,7 +7,7 @@
 import { absorption, soundSpeed } from '@lib/audio/air';
 import { onPick, pickAct } from '@lib/audio/gesture';
 import { pixelRatio, resizeCanvas } from '@lib/gfx/canvas';
-import { perfNow } from '@lib/num/clock';
+import { nowS } from '@lib/num/clock';
 import { ampDb } from '@lib/num/db';
 import { minus } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
@@ -105,7 +105,6 @@ let sLaw: Law = { x0: -160, t0: 0, v: 0 },
   sentL = 0,
   /** perfNow の時計と AudioContext の時計の差 [s] */
   off = 0;
-const clock = () => perfNow() / 1000;
 /** x を a〜b に折り返す */
 const wrapX = (x: number, a: number, b: number) => a + ((((x - a) % (b - a)) + (b - a)) % (b - a));
 const sAt = (t: number) => (sLaw.v ? wrapX(sLaw.x0 + sLaw.v * (t - sLaw.t0), L0, L) : sLaw.x0);
@@ -128,7 +127,7 @@ function key(t: number, o: { sx?: number; lx?: number; jump?: boolean; cut?: boo
 }
 /** 今の位置から、今の速さで決まりを引き直して音へ送る */
 function anchor(): void {
-  const t = clock();
+  const t = nowS();
   sLaw = { x0: sAt(t), t0: t, v: vNow() };
   lLaw = { x0: lAt(t), t0: t, v: uNow() };
   sentS = sentL = 0;
@@ -231,10 +230,10 @@ async function play(): Promise<void> {
 }
 /** 音源を鳴らし始め、今の動きを送る */
 function start(): void {
-  off = clock() - audio.now;
+  off = nowS() - audio.now;
   audio.start(src, propSet(), tone);
   sentS = sentL = 0;
-  key(clock());
+  key(nowS());
 }
 /* スマートフォンで画面が隠れたら止める（lib/ui/device.ts と同じ考え） */
 document.addEventListener('visibilitychange', () => {
@@ -274,7 +273,7 @@ function scale(): void {
     l = Math.max(h * 1.15, h + 2 * v);
   if (Math.abs(h - half) < 1e-6 && Math.abs(l - L) < 1e-6) return;
   /* 右の端は、通り過ぎた音が届き終わるまで図の外を 2 秒走らせる所。左はすぐ図に入る所 */
-  const t = clock();
+  const t = nowS();
   sLaw = { x0: sAt(t), t0: t, v: sLaw.v };
   lLaw = { x0: lAt(t), t0: t, v: lLaw.v };
   half = h;
@@ -438,7 +437,7 @@ cv.addEventListener('pointermove', (e) => {
     return;
   }
   const x = Math.max(-half, Math.min(half, (px - W / 2) / sx));
-  const t = clock();
+  const t = nowS();
   if (drag === 'l') {
     const y = (py - cy) / sx;
     lLaw = { x0: x, t0: t, v: 0 };
@@ -631,7 +630,7 @@ function frame(now: number): void {
     wasNarrow = narrow();
     redraw();
   }
-  const t = clock();
+  const t = nowS();
   if (playing) {
     /* 時計の差は、AudioContext の時刻の刻みのばらつきをならしながら追う */
     off += (t - audio.now - off) * 0.02;

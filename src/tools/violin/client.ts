@@ -15,6 +15,7 @@ import { PieceCache } from '@lib/music/piece';
 import { PiecePlayer } from '@lib/music/piece-player';
 import { movePlayStore, outVol, type PlayKey, TEMPO } from '@lib/music/play-params';
 import { scoreRetry } from '@lib/music/score-load';
+import { StartGate } from '@lib/music/start-gate';
 import { type Line, Transport, tableLine } from '@lib/music/transport';
 import { nowS, perfNow } from '@lib/num/clock';
 import { fmt, ro } from '@lib/num/format';
@@ -183,7 +184,7 @@ function sendVib(): void {
 
 /** 弦 si を、音の高さ n（null なら押さえる位置はそのまま）で弾く */
 async function press(si: number, n: number | null): Promise<void> {
-  cancelStart();
+  gate.cancel();
   breakPiece();
   if (n !== null) M.stop[si] = Math.max(0, n - OPEN[si]);
   if (!levelStrings().includes(si)) lv.set(String(levelOf(si)));
@@ -388,7 +389,7 @@ const player = new PiecePlayer({
   },
   fileSong: (smf, [p], box) => fileSong(smf, p.notes, box.shift, box.name),
   changed: () => {
-    cancelStart();
+    gate.cancel();
     scoreCache.dropFile();
     if (P) stopPiece();
     void showLine();
@@ -437,17 +438,12 @@ function syncPlay(): void {
   txt('#vf-stopT', P ? '演奏を止める' : '弓を離す');
   transport.sync();
 }
-/** 弾き始めの通し番号と、音の準備と曲の読み込みを待っている弾き始めの番号（待っていなければ 0） */
-let startSeq = 0,
-  pending = 0;
-/** 待っている弾き始めを取りやめる */
-function cancelStart(): void {
-  pending = 0;
-}
-/** 音の準備をして、選んでいる曲を読み込む。弾けなければ知らせて null。弾き始め id を取りやめたら、知らせずに null */
-async function loadPiece(id: number): Promise<{ pc: Piece; data: PieceData } | null> {
+/** 音の準備と曲の読み込みを待っている弾き始め */
+const gate = new StartGate();
+/** 音の準備をして、選んでいる曲を読み込む。弾けなければ知らせて null。弾き始めを取りやめたら（live が false）、知らせずに null */
+async function loadPiece(live: () => boolean): Promise<{ pc: Piece; data: PieceData } | null> {
   const ok = await audio.ready();
-  if (pending !== id) return null;
+  if (!live()) return null;
   if (!ok) {
     sndMsg(NO_SOUND);
     return null;
@@ -459,7 +455,7 @@ async function loadPiece(id: number): Promise<{ pc: Piece; data: PieceData } | n
   }
   sndMsg('');
   const data = await scoreCache.get(pc);
-  if (pending !== id) return null;
+  if (!live()) return null;
   if (!data) {
     sndMsg('曲を読み込めませんでした');
     return null;
@@ -472,12 +468,8 @@ async function loadPiece(id: number): Promise<{ pc: Piece; data: PieceData } | n
  * 曲やパートの選び直しは取りやめ、位置を動かしたら動かした先から弾く
  */
 async function startPiece(): Promise<void> {
-  if (pending) return cancelStart();
-  const id = ++startSeq;
-  pending = id;
-  const loaded = await loadPiece(id);
-  if (pending !== id) return;
-  pending = 0;
+  /* 待つ間に押し直したときと、取りやめたときは、始めない */
+  const loaded = await gate.start(loadPiece);
   /* 曲を読み込む間に計算の Worker が壊れたら、始めない（知らせは onBroken が出している） */
   if (!loaded || P || audio.broken) return;
   const { pc, data } = loaded;

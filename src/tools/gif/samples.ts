@@ -4,13 +4,10 @@
  * - 縞: 同じ模様の繰り返し。辞書の列が長く育つ
  * - 写真風: 色が多く、減色と誤差拡散の差が出る（PNG の見本を縮める）
  */
+import { parseRgb } from '@lib/gfx/color';
 import { PHOTO_H, PHOTO_W, photo } from '@lib/imgfmt/png/samples';
 
-const hex = (h: string): [number, number, number] => [
-  Number.parseInt(h.slice(0, 2), 16),
-  Number.parseInt(h.slice(2, 4), 16),
-  Number.parseInt(h.slice(4, 6), 16),
-];
+const hex = (h: string): [number, number, number] => parseRgb(`#${h}`);
 
 /** 文字の図を RGBA へ。「.」は透明 */
 function fromArt(art: readonly string[], colors: Record<string, string>): Uint8ClampedArray {

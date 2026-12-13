@@ -4,7 +4,7 @@
  * 拍は τ（テンポの変化を織り込み、標準のテンポの拍の長さに直した時間。lib/music/tempo.ts）を通して時刻にする。
  * 演奏中にテンポを変えたら、その時点の拍を基準に付け直す
  */
-import { perfNow } from '../num/clock';
+import { nowS } from '../num/clock';
 import { lookahead } from './auto-pause';
 
 export interface PlayClockOptions<E> {
@@ -100,7 +100,7 @@ export class PlayClock<E extends { b: number }> {
       this.at0 = Math.max(an, this.at0);
       this.spb = spb;
     }
-    const toPerf = (a: number) => perfNow() / 1000 + (a - an);
+    const toPerf = (a: number) => nowS() + (a - an);
     while (this.i < this.ev.length && this.due(this.ev[this.i]) < an + ahead) {
       const e = this.ev[this.i++];
       fire(e, Math.max(an, this.when(e)), toPerf);

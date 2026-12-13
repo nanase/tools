@@ -9,6 +9,7 @@ import {
   kelvinRgb,
   linearToSrgb,
   mix,
+  parseHex,
   parseRgb,
   srgbToLinear,
   XYZ_TO_SRGB,
@@ -243,6 +244,23 @@ function legacyMixParse(h: string): number[] {
     : [0, 2, 4].map((i) => Number.parseInt(x.slice(i, i + 2), 16));
 }
 
+/** thunder・bifurcation の rgb（# を除き、#rgb は各桁を重ねて、全体を 16 進の整数として読む） */
+function legacyWholeInt(h: string): number[] {
+  let x = h.replace('#', '');
+  if (x.length === 3) x = [...x].map((c) => c + c).join('');
+  const v = Number.parseInt(x, 16);
+  return [v >> 16, (v >> 8) & 255, v & 255];
+}
+/** clustering・mp3・png・antialias の解析（位置で切って 2 桁ずつ読む。#rrggbb だけ） */
+const legacySlice = (h: string): number[] => [1, 3, 5].map((i) => Number.parseInt(h.slice(i, i + 2), 16));
+/** chord-progression・fm-synth の解析（#rgb か #rrggbb だけを読み、ほかは null） */
+function legacyStrict(c: string): number[] | null {
+  const m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(c);
+  if (!m) return null;
+  const h = m[1].length === 3 ? [...m[1]].map((x) => x + x).join('') : m[1];
+  return [0, 2, 4].map((i) => Number.parseInt(h.slice(i, i + 2), 16));
+}
+
 /** ページの CSS 変数に実際にある形（#rrggbb・#rgb） */
 const HEX = ['#000', '#fff', '#a3abb1', '#5d9e00', '#566069', '#a8e04a', '#F2C230', '#08090a', '#c3c9c2'];
 
@@ -268,6 +286,21 @@ describe('色の文字列の解析', () => {
   it('#rrggbb と #rgb では、mix にあった解析とも同じ', () => {
     for (const s of HEX) expect(parseRgb(s)).toEqual(legacyMixParse(s));
   });
+  it('#rrggbb は、ほかのツールにあった 16 進の解析と同じ', () => {
+    for (const s of HEX.filter((h) => h.length === 7)) {
+      expect(parseRgb(s)).toEqual(legacySlice(s));
+      expect(parseRgb(s)).toEqual(legacyWholeInt(s));
+      expect(parseRgb(s)).toEqual(legacyStrict(s));
+      /* gif の見本は # を付けずに書く */
+      expect(parseRgb(`#${s.slice(1)}`)).toEqual([0, 2, 4].map((i) => Number.parseInt(s.slice(1 + i, 3 + i), 16)));
+    }
+  });
+  it('#rgb は、各桁を重ねて読んでいた解析と同じ', () => {
+    for (const s of HEX.filter((h) => h.length === 4)) {
+      expect(parseRgb(s)).toEqual(legacyWholeInt(s));
+      expect(parseRgb(s)).toEqual(legacyStrict(s));
+    }
+  });
   it('mix は写しと同じ', () => {
     for (const a of HEX)
       for (const b of HEX)
@@ -276,5 +309,31 @@ describe('色の文字列の解析', () => {
             B = legacyMixParse(b);
           expect(mix(a, b, u)).toBe(`rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * u)).join(',')})`);
         }
+  });
+});
+
+describe('parseHex', () => {
+  it('#rrggbb・#rgb は、parseRgb と同じ', () => {
+    for (const s of [...HEX, '#ABCDEF', '#0A0']) {
+      expect(parseHex(s)).toEqual(parseRgb(s));
+      expect(parseHex(s)).toEqual(legacyStrict(s));
+    }
+  });
+  it('読めないものは null（空・桁の違い・# のない色・成分の文字の誤り・rgb()・色名・前後の空白）', () => {
+    for (const s of [
+      '',
+      '#',
+      '#12',
+      '#1234',
+      '#12345',
+      '#1234567',
+      'abc123',
+      '#ggg',
+      '#12345g',
+      'rgb(1,2,3)',
+      'red',
+      ' #abc',
+    ])
+      expect(parseHex(s)).toBeNull();
   });
 });
