@@ -51,6 +51,10 @@ const views: View[] = [];
 let failed = null as { e: unknown; w: GLWatch } | null;
 /** 文脈を失った。失ったら、どの図も描くのをやめ、読み込み直しを頼む（戻ったあとの作り直しはしない） */
 let glLost = false;
+function stopAll(): void {
+  glLost = true;
+  for (const x of views) x.r = null;
+}
 function makeView(cv: HTMLCanvasElement): View {
   const v: View = { cv, r: null, ready: false };
   const w = watchGLLoss(
@@ -59,10 +63,7 @@ function makeView(cv: HTMLCanvasElement): View {
     {
       /* 失うと空になる WebGL のキャンバスを直接見せるので、止まった絵は残らない */
       kept: () => false,
-      stop: () => {
-        glLost = true;
-        for (const x of views) x.r = null;
-      },
+      stop: stopAll,
     },
   );
   try {
@@ -87,6 +88,8 @@ function fail(e: unknown, w: GLWatch): void {
   /* 失ったあとに届いた別の失敗で、読み込み直しの頼みを書き換えない */
   if (glLost) return;
   w.fail(e, 'このブラウザでは WebGL2 が使えないため表示できません');
+  /* 準備の失敗として文脈の喪失が届いたら、ほかの図も止める（失ったことを受けるのを待たない） */
+  if (w.lost) stopAll();
 }
 const v0 = makeView(c0);
 /* 比較の 2 枚は初めて比較にしたときに作る */
