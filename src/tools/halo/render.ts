@@ -5,7 +5,7 @@
 
 import { cmf, xyzToRgb } from '@lib/gfx/color';
 import { createFullscreenTriangle, getGL2 } from '@lib/gfx/gl';
-import { programReady, startProgram } from '@lib/gfx/gl-program';
+import { discardProgram, programReady, startProgram } from '@lib/gfx/gl-program';
 import { AOD, apparent, groundT, MAX_POP, moonRatio } from './scene';
 import { FULL_VERT, MS_FRAG, MS_H, MS_W, SHOW_FRAG, SKY_FRAG, TRACE_FRAG, TRACE_VERT } from './shader';
 import { dims, type Orient, type Population } from './trace';
@@ -164,7 +164,7 @@ export class HaloRenderer {
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.deleteFramebuffer(fb);
-    gl.deleteProgram(pr.p);
+    discardProgram(gl, pr.p);
   }
 
   /** ためた光線を捨てる */

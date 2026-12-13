@@ -34,9 +34,13 @@ export function initCompare(): void {
   reserveHeight($('#ph-attr'), PHOTOS.map(attrOf), { html: true });
   const cv = $<HTMLCanvasElement>('#ph-sim'),
     img = $<HTMLImageElement>('#ph-img');
+  /* R は、シェーダの準備が終わってから渡す（それまでは光源や結晶を渡さず、描かない） */
   let R: HaloRenderer | null = null,
     raf = 0,
-    target = 0;
+    target = 0,
+    started = false,
+    /** 計算した空を出せない理由。あるうちは、写真を替えても説明の行に出し続ける */
+    note = '';
   const show = (p: Photo) => {
     cur = p;
     store('photo', p.id);
@@ -47,17 +51,21 @@ export function initCompare(): void {
     img.height = p.h;
     img.alt = `写真: ${p.halos.join('・')}`;
     $('#ph-cap').textContent = '写真';
-    $('#ph-scap').textContent = `計算（${p.moon ? '月' : '太陽'}の高度 ${p.elev}°、結晶は写真から見積もった例）`;
+    $('#ph-scap').textContent =
+      note || `計算（${p.moon ? '月' : '太陽'}の高度 ${p.elev}°、結晶は写真から見積もった例）`;
     $('#ph-meta').textContent = metaOf(p);
     $('#ph-attr').innerHTML = attrOf(p);
     cv.style.aspectRatio = `${p.w} / ${p.h}`;
-    if (R) {
-      R.setSource({ elev: p.elev, moon: p.moon, age: 14.8 });
-      R.setCrystals(p.pops, 0);
-      R.setCloud({ tau: p.tau, rough: 0.63, hc: p.hc });
-      target = 1.5e8;
-      kick();
-    }
+    feed();
+  };
+  /** 今の写真の光源と結晶を描画へ渡し、ためた光線をやり直す（準備が終わるまでは何もしない） */
+  const feed = () => {
+    if (!R) return;
+    R.setSource({ elev: cur.elev, moon: cur.moon, age: 14.8 });
+    R.setCrystals(cur.pops, 0);
+    R.setCloud({ tau: cur.tau, rough: 0.63, hc: cur.hc });
+    target = 1.5e8;
+    kick();
   };
   const frame = () => {
     raf = 0;
@@ -85,14 +93,32 @@ export function initCompare(): void {
     const p = b && PHOTOS.find((x) => x.id === b.dataset.id);
     if (p) show(p);
   });
+  /** 計算した空を出せないとき、説明の行へ理由を出す（文言は本体の空の映像の知らせに合わせる） */
+  const noGl = (e: unknown) => {
+    /* コンパイルの記録に float の語が入ることがあるので、getGL2 が投げる message と一致するときだけ未対応とする */
+    note =
+      e instanceof Error && (e.message === 'webgl2' || e.message === 'float')
+        ? 'このブラウザでは WebGL2（浮動小数点の描画）が使えないため、計算した空を表示できません'
+        : `計算した空を描く準備ができませんでした（${String(e).trim().slice(0, 120)}）`;
+    $('#ph-scap').textContent = note;
+  };
+  /** 初めて開いたときに 1 度だけ、描画を作ってシェーダの準備を始める。終わったら今の写真で描き始める */
+  const start = () => {
+    if (started) return;
+    started = true;
+    try {
+      const r = new HaloRenderer(cv, 512);
+      r.ready.then(() => {
+        R = r;
+        feed();
+      }, noGl);
+    } catch (e) {
+      noGl(e);
+    }
+  };
   det.addEventListener('toggle', () => {
     if (!det.open) return;
-    if (!R)
-      try {
-        R = new HaloRenderer(cv, 512);
-      } catch {
-        $('#ph-scap').textContent = 'このブラウザでは WebGL2 が使えないため、計算した空を表示できません';
-      }
+    start();
     show(cur);
   });
   new ResizeObserver(() => kick()).observe(cv);
