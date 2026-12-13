@@ -30,6 +30,9 @@ export function makeContext(opts?: AudioContextOptions): AudioContext | null {
   }
 }
 
+/** 使える状態にするのを待つ間、動かし直す操作（gesture.ts の wakeOnRelease と同じ組） */
+const RESUME_EVENTS = ['pointerup', 'click', 'keydown'] as const;
+
 export interface WorkletHostOptions {
   /** ワークレットのモジュールの URL */
   url: string;
@@ -50,6 +53,10 @@ export interface WorkletHostOptions {
 export class WorkletHost {
   private cur: AudioContext | null = null;
   private loading: Promise<boolean> | null = null;
+  /** 使える状態になるのを待っている ready() の数 */
+  private pending = 0;
+  /** 待つ間の受け口を置いた document */
+  private doc: Document | undefined;
 
   constructor(private readonly o: WorkletHostOptions) {}
 
@@ -80,15 +87,42 @@ export class WorkletHost {
     /* iPhone の Safari は、押した操作の中で最初の await より前に resume しないと音を出さない */
     void ac.resume().catch(() => undefined);
     if (this.o.wake) wakeOnRelease(ac);
-    if (!(await this.fetchModule(ac))) return false;
+    this.arm();
     try {
-      await ac.resume();
-    } catch {
-      /* 再生できない環境 */
+      if (!(await this.fetchModule(ac))) return false;
+      try {
+        await ac.resume();
+      } catch {
+        /* 再生できない環境 */
+      }
+    } finally {
+      this.disarm();
     }
     this.o.resumed?.();
     return ac.state === 'running';
   }
+
+  /** ready() が待つ間、操作のたびに動かし直す受け口を置く（待つ ready() が複数でも 1 組）。document の無い・部分的な環境では何もしない */
+  private arm(): void {
+    if (this.pending++ > 0) return;
+    this.doc = globalThis.document;
+    for (const t of RESUME_EVENTS) this.doc?.addEventListener?.(t, this.onGesture, true);
+  }
+
+  private disarm(): void {
+    if (--this.pending > 0) return;
+    for (const t of RESUME_EVENTS) this.doc?.removeEventListener?.(t, this.onGesture, true);
+    this.doc = undefined;
+  }
+
+  /**
+   * 待つ間の操作で resume する。呼び出し側が押し直しを取りやめて ready() を呼ばなくても、その操作の中で動かしておく
+   * （wake の受け口は最初に離したときに外れる）
+   */
+  private readonly onGesture = (): void => {
+    if (this.cur && this.cur.state !== 'running' && this.cur.state !== 'closed')
+      void this.cur.resume().catch(() => undefined);
+  };
 
   /** AudioContext を作る（まだ無ければ）。作れなければ null（数の上限など）。作れなかったことは覚えない */
   private open(): AudioContext | null {
