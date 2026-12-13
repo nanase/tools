@@ -13,10 +13,10 @@ import {
   VP,
   valAt,
 } from '../src/tools/spi/bus';
-import { busCSCol } from '../src/tools/spi/column';
+import { busChainCol, busCSCol } from '../src/tools/spi/column';
 import { fmtMargin } from '../src/tools/spi/format';
 import { COL } from '../src/tools/spi/paint';
-import { busCS } from '../src/tools/spi/row';
+import { busChain, busCS } from '../src/tools/spi/row';
 import { say } from '../src/tools/spi/story';
 
 const base: Config = {
@@ -280,6 +280,81 @@ describe('ビットの順の理由', () => {
   });
 });
 
+describe('モードの不一致とビットの順', () => {
+  it('モードの不一致にビットの順の違いが重なると、結果は両方を挙げる', () => {
+    expect(resultOf(run({ mode: 0, dest: M1, order: 'lsb' }))).toBe('mode-order');
+    expect(resultOf(run({ mode: 1, dest: MEM, order: 'lsb' }))).toBe('mode-order');
+    expect(resultOf(run({ conn: 'chain', mode: 1, order: 'lsb' }))).toBe('mode-order');
+  });
+  it('MSB からなら、モードだけ', () => {
+    expect(resultOf(run({ mode: 0, dest: M1 }))).toBe('mode');
+    expect(resultOf(run({ conn: 'chain', mode: 1 }))).toBe('mode');
+  });
+  it('順を逆にしても値が変わらないバイトだけなら、モードだけ', () => {
+    /* LED の初めの値も、送る値も、左右が同じ並び */
+    expect(resultOf(run({ conn: 'chain', mode: 1, order: 'lsb', data: [0x00, 0x81, 0xff] }))).toBe('mode');
+  });
+  it('読むエッジがそろい CPHA だけが違うときも、遅れとビットの順をすべて挙げる', () => {
+    expect(resultOf(run({ mode: 0, dest: M3, order: 'lsb' }))).toBe('mode-order');
+    expect(resultOf(run({ mode: 0, dest: M3, order: 'lsb', f: 50e6, len: 3 }))).toBe('mode-late-order');
+    expect(resultOf(run({ mode: 0, dest: M3, f: 50e6, len: 3 }))).toBe('mode-late');
+  });
+  it('バイトの交換の一言が、ビットの順を挙げる', () => {
+    for (const c of [
+      { mode: 0, dest: M1 },
+      { mode: 0, dest: M3, f: 50e6, len: 3 },
+    ] as const) {
+      const t = says(run({ ...c, order: 'lsb' })).filter((x) => x.includes('バイト目の交換'));
+      expect(t).toHaveLength(2);
+      for (const x of t) expect(x).toMatch(/（順が逆）$/);
+    }
+  });
+  it('遅れの理由は、モードとビットの順が重なっても、これまでと同じエッジで挙げる', () => {
+    const t = says(run({ mode: 0, dest: M3, order: 'lsb', f: 50e6, len: 3 }));
+    expect(t.some((x) => x.includes('最初のビットをまだ出していない'))).toBe(true);
+    expect(t.some((x) => x.includes('MISO の遅れで、最初のビットがまだ届かない'))).toBe(true);
+    expect(t.some((x) => x.includes('同じエッジ'))).toBe(false);
+  });
+});
+
+describe('失敗の理由の網羅', () => {
+  const MODES = [0, 1, 2, 3] as const,
+    FREQS = [100e3, 1e6, 5e6, 10e6, 12e6, 17e6, 20e6, 30e6, 50e6],
+    LENS = [0.05, 0.5, 3],
+    CONNS: Partial<Config>[] = [{ dest: 0 }, { dest: 1 }, { dest: 2 }, { conn: 'chain' }];
+  /** 設定の組み合わせごとに f を呼び、f が返した値のうち偽でないものを、設定を添えて集める */
+  const collect = <T>(f: (s: Sim) => T | false): [string, T][] => {
+    const found: [string, T][] = [];
+    for (const mode of MODES)
+      for (const order of ['msb', 'lsb'] as const)
+        for (const c of CONNS)
+          for (const len of LENS)
+            for (const f0 of FREQS) {
+              const x = f(run({ ...c, mode, order, len, f: f0 }));
+              if (x !== false) found.push([JSON.stringify({ ...c, mode, order, len, f: f0 }), x]);
+            }
+    return found;
+  };
+  it('失敗の結果は、モード・遅れ・ビットの順のどれかを理由に挙げる', () => {
+    expect(collect((s) => resultOf(s) === 'bad' && 'bad')).toEqual([]);
+  });
+  it('モードを理由に挙げるのは、モードが合わないときだけ', () => {
+    const bad = collect((s) => {
+      const r = resultOf(s);
+      return r !== 'ok' && r.startsWith('mode') === s.modeOk && r;
+    });
+    expect(bad).toEqual([]);
+  });
+  it('マスタが読むエッジで、機器の読み取りが不定になることは無い', () => {
+    const bad = collect((s) => {
+      const i = s.chain ? 1 : s.sel[0] + 1,
+        x = s.samples.find((v) => v.i === i && v.e.rise === sampleRising(s.c.mode) && v.b.why);
+      return x?.b.why ?? false;
+    });
+    expect(bad).toEqual([]);
+  });
+});
+
 describe('モードの判定と遅れ', () => {
   const LENS = [0.05, 0.1, 0.2, 0.3, 0.5, 1, 1.5, 2, 3],
     FREQS = [100e3, 1e6, 2e6, 5e6, 8e6, 10e6, 12e6, 15e6, 17e6, 20e6, 25e6, 30e6, 40e6, 50e6];
@@ -427,5 +502,21 @@ describe('配線図の機器のモード', () => {
         expect(red).toHaveLength(4);
         expect([mode, dest, red[dest + 1]]).toEqual([mode, dest, resultOf(s) !== 'ok']);
       }
+  });
+  it.each([
+    ['横に並べる形', busChain, 640],
+    ['縦に積む形', busChainCol, 400],
+  ] as const)('デイジーチェーン・%s: LED のモードを出し、マスタのモードで読めないときは赤くする', (_, draw, w) => {
+    for (const mode of [0, 1, 2, 3] as const) {
+      const s = run({ conn: 'chain', mode }),
+        { g, texts } = recorder();
+      draw(g, s, 0, w, 260);
+      /* 文字はマスタ、LED 1・2・3 の順に描く */
+      const red = texts.filter(([t]) => t.startsWith('モード ')).map(([t, c]) => [t, c === COL.warn]);
+      expect([mode, red]).toEqual([
+        mode,
+        [[`モード ${mode}`, false], ...LEDS.map(() => [`モード ${LEDS[0].mode}`, resultOf(s) !== 'ok'])],
+      ]);
+    }
   });
 });
