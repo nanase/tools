@@ -59,10 +59,10 @@
   .ip-tp .seg{grid-column:1/-1}
 }
 
-/* 条件の表の選択肢の行: 値の欄は 186px より狭くできず、記号・項目名・↺ と並べると枠が 324px 未満で収まらない
+/* 条件の表の選択肢の行: 値の欄は 186px より狭くできず、記号・項目名・↺ と並べると表の枠（.ptab）が 324px 未満で収まらない
    （画面の幅 320px ではページが横にあふれ、375px では枠の外へ ↺ がはみ出す）。そこでは区切りボタンを項目名の下の段へ置く */
 @container (max-width:323.98px){
-  #impact .prow.segr{grid-template-columns:var(--sw) minmax(0,1fr) 24px;grid-template-areas:"sym name rst" ". val val" ". sub sub"}
+  #impact .prow.segr{grid-template-columns:var(--sw) minmax(0,1fr) 24px;grid-template-areas:"sym name rst" ". val val" ". sub sub";row-gap:4px;padding-bottom:8px}
 }
 
 /* 計算結果 */

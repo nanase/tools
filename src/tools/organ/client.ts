@@ -103,8 +103,8 @@ const specOf = (): OrganSpec => ({
   a4: Number(a4.value),
   voicing,
 });
-/** 調律の Worker を読み込めなかったときの知らせ（鳴らせる管がないので、開き直すよう促す） */
-const TUNE_FAILED = '調律を読み込めませんでした（ページを開き直してください）';
+/** 調律の Worker を読み込めなかったとき（途中で例外を投げたときも）の知らせ。鳴らせない管があるので、開き直すよう促す */
+const TUNE_FAILED = '調律できませんでした。ページを読み込み直してください';
 let tuner: Worker | null = null;
 /** 調律したサンプリング周波数（音を出すときに違っていれば、調律し直す） */
 let tunedFs = 0;
