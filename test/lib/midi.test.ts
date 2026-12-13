@@ -321,4 +321,21 @@ describe('MIDI の枠の「音を出せませんでした」', () => {
     await settle();
     expect(box.msg()).toBe('');
   });
+
+  it('止めて開始し直したら、前の回の音の準備の失敗を今の回の知らせにしない', async () => {
+    const box = await openBox({ ok: true });
+    box.press(); // 停止
+    let finish: (ok: boolean) => void = () => undefined;
+    box.ready.mockReturnValueOnce(new Promise((r) => (finish = r)));
+    box.press(); // 開始（準備を待つ）
+    await settle();
+    box.press(); // 準備の結果を待っている間に停止
+    box.press(); // 開始し直す（今の回の準備は成功する）
+    await settle();
+    finish(false); // 前の回の準備が、あとから失敗する
+    await settle();
+    expect(box.msg()).toBe('');
+    await box.act('pointerup');
+    expect(box.msg()).toBe('');
+  });
 });
