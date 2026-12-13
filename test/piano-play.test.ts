@@ -33,6 +33,12 @@ vi.mock('../src/lib/music/piece-player', async () => {
 });
 vi.mock('../src/lib/music/auto-pause', async (orig) => ({ ...(await orig<object>()), autoPause: () => undefined }));
 
+/** 曲の頭の音にならない鍵（最低音） */
+const KEY = 21;
+/** 打った鍵（曲の音は含まない） */
+const struck = (strike: { mock: { calls: unknown[][] } }) =>
+  strike.mock.calls.map((c) => c[0]).filter((k) => k === KEY);
+
 /** たまった処理と、ms 後までのタイマーを済ませる */
 const wait = (ms = 0) => vi.advanceTimersByTimeAsync(ms);
 
@@ -118,6 +124,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   vi.useRealTimers();
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
 
@@ -171,5 +178,30 @@ describe('ピアノの曲の準備を待つ間の操作', () => {
     p.release();
     await wait();
     expect(p.play.playing()).toBe(true);
+  });
+
+  it('画面の鍵を押しても、弾き始めた曲の頭に重ねない（演奏中の画面の鍵と同じ）', async () => {
+    const p = await openPlay(true),
+      { PianoAudio } = await import('../src/lib/acoustics/piano/audio'),
+      strike = vi.spyOn(PianoAudio.prototype, 'strike').mockResolvedValue({} as never);
+    await p.click();
+    void p.play.press(KEY);
+    p.release();
+    await wait();
+    expect(p.play.playing()).toBe(true);
+    expect(struck(strike)).toEqual([]);
+  });
+
+  it('待つのをやめたら、画面の鍵は鳴らせる', async () => {
+    const p = await openPlay(true),
+      { PianoAudio } = await import('../src/lib/acoustics/piano/audio'),
+      strike = vi.spyOn(PianoAudio.prototype, 'strike').mockResolvedValue({} as never);
+    await p.click();
+    await p.click();
+    void p.play.press(KEY);
+    p.release();
+    await wait();
+    expect(p.play.playing()).toBe(false);
+    expect(struck(strike)).toEqual([KEY]);
   });
 });

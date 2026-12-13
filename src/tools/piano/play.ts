@@ -87,11 +87,12 @@ export function createPlay(c: PlayCtx) {
 
   /**
    * 鍵 k を打つ。vel は MIDI で打つときのハンマーの速さ [m/s]（なければ打鍵の枠のベロシティ）。
-   * 曲の演奏中は、MIDI の鍵だけ曲に重ねて弾ける
+   * 曲の演奏中は、MIDI の鍵だけ曲に重ねて弾ける。曲の準備を待つ間も、演奏中と同じく画面の鍵は受け付けない
+   * （受け付けると、弾き始めた曲の頭にその音が重なる）
    */
   async function press(k: number, vel?: number): Promise<void> {
     const midi = vel !== undefined;
-    if (PL && !midi) return;
+    if ((PL || pending) && !midi) return;
     S.held.add(k);
     keys.setDown(k, true);
     const ok = await audio.ready();
@@ -255,7 +256,11 @@ export function createPlay(c: PlayCtx) {
     }
     const id = ++startSeq;
     pending = id;
-    const loaded = await loadPiece(id);
+    /* 例外になったときも、待ちを終える（終えないと、次の押し直しが取りやめになるだけで始まらない） */
+    const loaded = await loadPiece(id).catch((e) => {
+      if (pending === id) pending = 0;
+      throw e;
+    });
     if (pending !== id) return;
     pending = 0;
     /* 曲を読み込む間に計算の Worker が壊れたら、始めない（知らせは onBroken が出している） */

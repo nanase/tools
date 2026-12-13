@@ -503,28 +503,53 @@ function syncPlay(): void {
   $<HTMLButtonElement>('#muteBtn').disabled = !!P;
   transport.sync();
 }
-/** 拍 b0（演奏の位置の欄の拍）から演奏する */
-async function startPiece(b0: number): Promise<void> {
+/** 弾き始めの通し番号と、音の準備と曲の読み込みを待っている弾き始めの番号（待っていなければ 0） */
+let startSeq = 0,
+  pending = 0;
+/** 音の準備をして、選んでいる曲を読み込む。弾けなければ知らせて null。弾き始め id を取りやめたら、知らせずに null */
+async function loadPiece(id: number): Promise<{ pc: Piece; data: PieceData } | null> {
   const ok = await audio.ready();
+  if (pending !== id) return null;
   if (!ok) {
     sndMsg(NO_SOUND);
-    return;
+    return null;
   }
-  const pc = player.current(),
-    rev = player.revision;
+  const pc = player.current();
   if (!pc) {
     sndMsg(NO_PART);
-    return;
+    return null;
   }
   sndMsg('');
   let data: PieceData;
   try {
     data = await dataOf(pc);
   } catch {
-    if (player.revision === rev) sndMsg('曲のデータを読めませんでした');
+    if (pending === id) sndMsg('曲のデータを読めませんでした');
+    return null;
+  }
+  return pending === id ? { pc, data } : null;
+}
+/**
+ * 演奏の位置の欄の拍から演奏する。待つ間の操作は弾き始めたあとの同じ操作と同じにする: 押し直し・手で吹く・
+ * 曲やパートの選び直し（ファイルを開くのも含む）は取りやめ、位置を動かしたら動かした先から弾く
+ */
+async function startPiece(): Promise<void> {
+  if (pending) {
+    pending = 0;
     return;
   }
-  if (P || player.revision !== rev) return;
+  const id = ++startSeq;
+  pending = id;
+  /* 例外になったときも、待ちを終える（終えないと、次の押し直しが取りやめになるだけで始まらない） */
+  const loaded = await loadPiece(id).catch((e) => {
+    if (pending === id) pending = 0;
+    throw e;
+  });
+  if (pending !== id) return;
+  pending = 0;
+  if (!loaded || P) return;
+  const { pc, data } = loaded,
+    b0 = transport.at;
   M.blow = false;
   const perf = performPiece(pc, data, tempo, expr.value),
     h = headOf(data);
@@ -556,6 +581,8 @@ async function startPiece(b0: number): Promise<void> {
 }
 /** 曲を止める。keep は手で吹いて止めたとき: 止めた小節から続けられるように位置を残す */
 function stopPiece(keep = false): void {
+  /* 待っている弾き始めも取りやめる（手で吹いたとき・曲やパートを選び直したとき） */
+  pending = 0;
   if (!P) return;
   P = null;
   audio.stopPiece();
