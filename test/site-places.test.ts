@@ -141,7 +141,9 @@ async function type(q: string, text: string) {
   await settle();
 }
 
-afterEach(() => {
+afterEach(async () => {
+  // 選んだ地点の保存は 300ms 後に書くので（lib/ui/store.ts の later）、次のテストの localStorage を上書きする前に書き切る
+  (await import('../src/lib/ui/store')).flush();
   vi.unstubAllGlobals();
   vi.doUnmock(PLACES);
 });

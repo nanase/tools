@@ -52,8 +52,10 @@ export function readMidi(buf: Uint8Array): Midi {
     m.names.push('');
     for (const { t, ty, ch, a, v, d } of msgs) {
       if (d) {
+        /* テンポは、3 バイトに足りないものと値が 0 のもの（壊れたもの）を使わない（src/lib/music/smf.ts の parseSmf と同じ） */
         if (a === 0x03) m.names[k] = new TextDecoder().decode(d);
-        else if (a === 0x51) m.tempo.push({ t, us: (d[0] << 16) | (d[1] << 8) | d[2] });
+        else if (a === 0x51 && d.length >= 3 && d[0] | d[1] | d[2])
+          m.tempo.push({ t, us: (d[0] << 16) | (d[1] << 8) | d[2] });
         else if (a === 0x58) m.meter.push({ t, num: d[0], den: 2 ** d[1] });
         continue;
       }

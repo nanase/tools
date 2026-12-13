@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readMidi, tempoSteps } from '../../scripts/score-midi';
 import { TempoMap } from '../../src/lib/music/tempo';
+import { smfBytes } from '../smf-bytes';
 
 describe('MIDI のテンポの変化', () => {
   it('前と同じ比の項と、初めの比 1 の項は除き、同じ時刻の項は後ろのものを残す', () => {
@@ -84,5 +85,19 @@ describe('SMF の読み込み', () => {
       { tr: 0, n: 60, t0: 96, t1: 192, v: 100 },
       { tr: 0, n: 64, t0: 192, t1: 288, v: 40 },
     ]);
+  });
+  it('値が 0 のテンポと、3 バイトに足りないテンポは使わない', () => {
+    /* src/lib/music/smf.ts の parseSmf と同じ基準 */
+    const zero = [0, 0xff, 0x51, 3, 0, 0, 0],
+      real = [0, 0xff, 0x51, 3, 0x0f, 0x42, 0x40],
+      notes = [
+        [0, 0x90, 60, 100],
+        [480, 0x80, 60, 0],
+      ];
+    const tempoOf = (...metas: number[][]) => readMidi(smfBytes(0, 480, [[...metas, ...notes]])).tempo;
+    expect(tempoOf(zero)).toEqual([]);
+    expect(tempoOf([0, 0xff, 0x51, 2, 0x07, 0xa1])).toEqual([]);
+    expect(tempoOf([0, 0xff, 0x51, 0])).toEqual([]);
+    expect(tempoOf(zero, real)).toEqual([{ t: 0, us: 1000000 }]);
   });
 });
