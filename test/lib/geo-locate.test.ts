@@ -97,4 +97,20 @@ describe('現在地を調べている間の選び直し', () => {
     decideSite();
     expect(lostCalls).not.toHaveBeenCalled();
   });
+
+  it('位置情報の取得が同期で例外を投げても、取得中の案内を残さず失敗の案内を出す', () => {
+    const said: string[] = [];
+    vi.stubGlobal('navigator', {
+      geolocation: {
+        getCurrentPosition: () => {
+          throw new Error('SecurityError');
+        },
+      },
+    });
+    locateHere((t) => said.push(t), vi.fn());
+    expect(said).toEqual([HERE_TEXT.busy, HERE_TEXT.denied]);
+    /* 登録も外れ、あとで選んでも案内を消さない */
+    decideSite();
+    expect(said).toEqual([HERE_TEXT.busy, HERE_TEXT.denied]);
+  });
 });

@@ -209,32 +209,39 @@ export function locateHere(say: (msg: string) => void, set: (p: Place) => void, 
     tell('');
   });
   tell(text.busy);
-  navigator.geolocation.getCurrentPosition(
-    async (pos) => {
-      if (!waiting) return;
-      waiting = false;
-      const lat = pos.coords.latitude,
-        lon = pos.coords.longitude;
-      tell('');
-      // 地名は補足に使うだけなので、一覧を読めなければ付けずに現在地にする
-      const near = await nearestPlace(lat, lon, 10).catch(() => null);
-      if (!claim()) return;
-      set({
-        name: '現在地',
-        sub: near ? `${near.name}付近` : '',
-        lat: +lat.toFixed(4),
-        lon: +lon.toFixed(4),
-        h: Math.max(0, Math.round(pos.coords.altitude ?? 0)),
-      });
-    },
-    () => {
-      if (!waiting) return;
-      waiting = false;
-      claim.release();
-      tell(text.denied);
-    },
-    { maximumAge: 600000, timeout: 15000 },
-  );
+  /** 取得できなかった（拒否・時間切れ・呼び出し自体の失敗） */
+  const fail = () => {
+    if (!waiting) return;
+    waiting = false;
+    claim.release();
+    tell(text.denied);
+  };
+  try {
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        if (!waiting) return;
+        waiting = false;
+        const lat = pos.coords.latitude,
+          lon = pos.coords.longitude;
+        tell('');
+        // 地名は補足に使うだけなので、一覧を読めなければ付けずに現在地にする
+        const near = await nearestPlace(lat, lon, 10).catch(() => null);
+        if (!claim()) return;
+        set({
+          name: '現在地',
+          sub: near ? `${near.name}付近` : '',
+          lat: +lat.toFixed(4),
+          lon: +lon.toFixed(4),
+          h: Math.max(0, Math.round(pos.coords.altitude ?? 0)),
+        });
+      },
+      fail,
+      { maximumAge: 600000, timeout: 15000 },
+    );
+  } catch {
+    /* 呼び出しが同期で例外を投げる環境（権限ポリシーなど）。取得中の案内を残さない */
+    fail();
+  }
 }
 
 /** 正距円筒の世界地図（Natural Earth の陸地）を描き、観測地に輪を付ける */
