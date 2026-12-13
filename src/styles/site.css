@@ -383,6 +383,13 @@ a.unit:hover h3{text-decoration:underline;text-decoration-color:var(--ink-3);tex
 @container (max-width:400px){.prow{--sw:22px;--fw:150px;--uw:28px;column-gap:6px;padding:4px 6px}}
 /* 選択肢の行（ChoiceRow）: 区切りボタンは項目名の右（値と単位の幅。長い選択肢は広げる）、チップは下の段 */
 .prow.segr{grid-template-columns:var(--sw) minmax(4.5em,1fr) minmax(calc(var(--fw) + var(--uw) + 8px),max-content) 24px;grid-template-areas:"sym name val rst" ". sub sub sub"}
+/* 値の欄は 186px（--fw + --uw + 8px）より狭くできず、記号・項目名・↺ と並べると、行を入れた枠（.ptab など）が 324px 未満で収まらない
+   （画面の幅 320px ではページが横にあふれ、360px・375px では枠の外へ ↺ がはみ出す）。そこでは区切りボタンを項目名の下の段へ置く。
+   ボタンが 3 つ以下で、行の幅いっぱいでも入らない長い選択肢は、ボタンの中で折り返す（4 つ以上の行は今までの形のまま） */
+@container (max-width:323.98px){
+  .prow.segr{grid-template-columns:var(--sw) minmax(0,1fr) 24px;grid-template-areas:"sym name rst" ". val val" ". sub sub";row-gap:4px;padding-bottom:8px}
+  .prow.segr .c-val .seg:not(:has(button:nth-child(4))) button{white-space:normal;line-height:1.15}
+}
 .prow.wide{grid-template-columns:var(--sw) minmax(0,1fr) 24px;grid-template-areas:"sym name rst" ". sub sub"}
 .c-val .seg{display:flex;width:100%}
 .c-val .seg button{flex:1 1 auto;min-width:0;white-space:nowrap;height:30px;padding:0 8px;font:500 12.5px/1.2 var(--sans)}

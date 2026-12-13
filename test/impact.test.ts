@@ -347,6 +347,9 @@ describe('計算（粗い格子）', () => {
 describe('計算結果の欄の幅', () => {
   const read = (p: string) => readFileSync(new URL(`../src/${p}`, import.meta.url), 'utf8');
   const css = () => read('tools/impact/style.css');
+  it('選択肢の行の狭い枠の指定は共通の site.css にあり、impact では重ねない', () => {
+    expect(css()).not.toMatch(/#impact \.prow\.segr/);
+  });
   it('衝突のエネルギーは、欄に入らない枠（幅 520px 未満）では行の全幅に置く', () => {
     /* 値の「7.4 × 10⁴ Mt」は 137px、補足の「広島型原爆の約 4.9 × 10⁶ 倍」は 153px。欄は 2 列で 119〜139px、3 列で 116〜135px の枠がある */
     expect(read('pages/impact.astro')).toMatch(/<div class="m ip-energy"><dt>衝突のエネルギー/);
