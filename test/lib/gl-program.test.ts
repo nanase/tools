@@ -14,6 +14,7 @@ function fake(opts: { parallel: boolean; polls?: number; linked?: boolean; log?:
     LINK_STATUS: LINK,
     getExtension: (n: string) =>
       opts.parallel && n === 'KHR_parallel_shader_compile' ? { COMPLETION_STATUS_KHR: COMPLETION } : null,
+    isContextLost: () => false,
     getProgramParameter: (_p: WebGLProgram, k: number) => {
       asked.push(k);
       if (k === COMPLETION) return left-- <= 0;
@@ -59,6 +60,48 @@ describe('programReady', () => {
   it('リンクの記録が空ならシェーダの記録を使う', async () => {
     const { gl } = fake({ parallel: false, linked: false, shaderLog: 'compile log' });
     await expect(programReady(gl, P)).rejects.toThrow('compile log');
+  });
+});
+
+describe('待つ間に文脈を失う', () => {
+  /** 聞かれるたびに count を進める偽物。数えすぎたら（終わらないとみなして）例外にして、待ちを止める */
+  function lost(answers: (n: number) => boolean | null) {
+    let n = 0;
+    const gl = {
+      LINK_STATUS: LINK,
+      getExtension: () => ({ COMPLETION_STATUS_KHR: COMPLETION }),
+      /* 文脈を失ったあとは、どの問いにも null を返す（WebGL の仕様） */
+      getProgramParameter: (_p: WebGLProgram, k: number) => {
+        if (k !== COMPLETION) return null;
+        if (++n > 50) throw new Error('hang');
+        return answers(n);
+      },
+      isContextLost: () => answers(n) === null,
+      getProgramInfoLog: () => null,
+      getAttachedShaders: () => null,
+      getShaderInfoLog: () => null,
+      deleteShader: () => {},
+      deleteProgram: () => {},
+    };
+    return gl as unknown as WebGL2RenderingContext;
+  }
+
+  it('終わりを聞いて null が返ったら、待たずにリンクの失敗として断る', async () => {
+    await expect(
+      programReady(
+        lost(() => null),
+        P,
+      ),
+    ).rejects.toThrow('link');
+  });
+
+  it('待っている途中で null に変わっても、待ちを終える', async () => {
+    await expect(
+      programReady(
+        lost((n) => (n < 3 ? false : null)),
+        P,
+      ),
+    ).rejects.toThrow('link');
   });
 });
 
