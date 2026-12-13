@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { GL_LOST, videoMessage, videoNotice } from '../src/tools/lens/notice';
+import { GL_LOST } from '../src/lib/gfx/context-loss';
+import { videoMessage, videoNotice } from '../src/tools/lens/notice';
 
 const UNSUPPORTED =
   'このブラウザでは WebGL2（浮動小数点の描画）が使えないため、映像を表示できません。図と計算結果は使えます';
@@ -32,7 +33,7 @@ function els() {
   return {
     msg: { hidden: true, textContent: '' } as unknown as HTMLElement,
     busy: { hidden: false } as unknown as HTMLElement,
-    lv: {
+    view: {
       classList: { add: (c: string) => classes.add(c), remove: (c: string) => classes.delete(c) },
     } as unknown as HTMLElement,
     nogl: () => classes.has('nogl'),

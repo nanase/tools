@@ -102,7 +102,7 @@ export class Renderer {
       { float: true },
     );
     this.gl = gl;
-    this.vao = createFullscreenTriangle(gl);
+    this.vao = createFullscreenTriangle(gl).vao;
     this.setSky(placeholder());
     this.program(
       DISPLAY_FRAG,
