@@ -47,6 +47,7 @@ import { initFullscreen } from '@lib/ui/fullscreen';
 import { reserveHeight } from '@lib/ui/keep-height';
 import { ParamGroup } from '@lib/ui/param';
 import { store, stored } from '@lib/ui/store';
+import { askWorker } from '@lib/ui/worker-ask';
 import { PanZoom } from '@lib/ui/zoom';
 import { type Key, PARAMS } from './params';
 import { type Place as GlPlace, MoonRenderer, type MoonU } from './render';
@@ -210,9 +211,17 @@ const pz = new PanZoom(canvas, {
 
 type Feat = [string | null, string, number, number, number, string];
 let feats: Feat[] = [];
-void import('./features.json')
-  .then((m) => {
-    feats = m.default as Feat[];
+/* import() に失敗したら Worker で読み直す（Safari は失敗した import() を覚えて取り直せない）。読めなければ地名は出さない */
+import('./features.json')
+  .then((m) => m.default)
+  .catch(() =>
+    askWorker<null, Feat[]>(
+      () => new Worker(new URL('./features-worker.ts', import.meta.url), { type: 'module' }),
+      null,
+    ),
+  )
+  .then((d) => {
+    feats = d as Feat[];
     clock.later();
   })
   .catch(() => {});

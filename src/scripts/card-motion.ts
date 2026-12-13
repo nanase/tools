@@ -3,7 +3,7 @@
  * 離すと時刻を逆に戻して止まっている絵へ帰る。1 周より長く動かしたときは、1 周で割った余りの分だけ戻す。
  * 図柄の式（lib/cards/arts/<キー>.ts と tools/<id>/card-<キー>.ts）は、その図柄に初めて乗せたときに読み込む。
  * 読めなければ止まっている絵のまま何も知らせず、次に乗せたときに読み直す。
- * ただし Safari は失敗した import() を覚えるので、ページを読み直すまで止まったままになる。
+ * Safari は失敗した import() を覚えて取り直せないので、import() に失敗したら Worker（card-worker.ts）に絵を頼む。
  * 動きを減らす設定では動かさない
  */
 import type { ArtModule } from '@lib/cards/draw';
@@ -11,6 +11,7 @@ import { perfNow } from '@lib/num/clock';
 import { $$ } from '@lib/ui/dom';
 import { RM } from '@lib/ui/motion';
 import { LOAD } from './card-arts';
+import type { CardReply } from './card-worker';
 
 /** 戻すのにかける最長の時間 [s]。それより短く動かしたときは同じ速さで戻す */
 const BACK = 0.6;
@@ -63,13 +64,67 @@ function kick(): void {
   raf = requestAnimationFrame(step);
 }
 
-/** 図柄のファイルを読み込む（同じ図柄は 1 回だけ。失敗は覚えない） */
+/** import() に失敗した図柄の絵を作る Worker（作ったら使い続ける） */
+let helper: Worker | null = null;
+/** Worker の返事を待っている図柄（key → 返事の受け取り） */
+const replies = new Map<string, (r: CardReply) => void>();
+
+/** Worker に key の図柄の時刻 t の絵を頼む。Worker が落ちたら絵のない返事になる */
+function ask(key: string, t: number): Promise<CardReply> {
+  return new Promise((resolve) => {
+    if (!helper) {
+      const w = new Worker(new URL('./card-worker.ts', import.meta.url), { type: 'module' });
+      w.onmessage = (e: MessageEvent<CardReply>) => {
+        replies.get(e.data.key)?.(e.data);
+        replies.delete(e.data.key);
+      };
+      w.onerror = (e) => {
+        e.preventDefault();
+        w.terminate();
+        helper = null;
+        for (const f of replies.values()) f({ key });
+        replies.clear();
+      };
+      helper = w;
+    }
+    replies.set(key, resolve);
+    helper.postMessage({ key, t });
+  });
+}
+
+/**
+ * Worker に絵を頼む図柄。描くのは直前に届いた絵で、次の時刻の絵をその場で頼んでおく
+ * （Worker の返事は 1 コマほど遅れる）。読めなければ拒否する
+ */
+async function fromWorker(key: string): Promise<ArtModule> {
+  const first = await ask(key, 0);
+  if (first.svg === undefined || first.loop === undefined) throw new Error(`図柄 ${key} を読めません`);
+  let svg = first.svg,
+    busy = false;
+  return {
+    loop: first.loop,
+    art(t) {
+      if (!busy) {
+        busy = true;
+        void ask(key, t).then((r) => {
+          busy = false;
+          if (r.svg !== undefined) svg = r.svg;
+        });
+      }
+      return svg;
+    },
+  };
+}
+
+/** 図柄のファイルを読み込む（同じ図柄は 1 回だけ。失敗は覚えない）。import() に失敗したら Worker に絵を頼む形にする */
 function load(key: string): Promise<void> {
   let p = loading.get(key);
   if (!p) {
-    p = (LOAD[key]?.() ?? Promise.resolve(undefined)).then((a) => {
-      if (a) arts.set(key, a);
-    });
+    p = (LOAD[key]?.() ?? Promise.resolve(undefined))
+      .catch(() => fromWorker(key))
+      .then((a) => {
+        if (a) arts.set(key, a);
+      });
     loading.set(key, p);
     p.catch(() => loading.delete(key));
   }
