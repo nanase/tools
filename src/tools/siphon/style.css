@@ -1,6 +1,7 @@
-/* サイフォンのページ。--sf-water 水・--sf-wall 物の線・--sf-body 器の厚み（陶器・樹脂）・--sf-wood 台・--sf-rock 岩・--sf-air 空洞の中・--sf-low 負圧 */
-:root{--sf-water:#9ed3e2;--sf-wall:#59636b;--sf-body:#e3e6e1;--sf-wood:#e6dccb;--sf-rock:#ddd6c6;--sf-rock2:#b3a88f;--sf-air:#f6f7f2;--sf-low:#7a3fc0}
-@media (--dark){:root{--sf-water:#1d5f73;--sf-wall:#9aa4ab;--sf-body:#2c3337;--sf-wood:#3a342b;--sf-rock:#2a2924;--sf-rock2:#58533f;--sf-air:#08090a;--sf-low:#c39bff}}
+/* サイフォンのページ。--sf-water 水・--sf-wall 物の輪郭・--sf-body 器の厚み（陶器・樹脂）・--sf-wood 台・--sf-rock 岩・--sf-air 空洞の中・--sf-low 負圧・
+   --sf-light 水と管の中の光・--sf-shade 台の切り口の陰・--sf-pump 灯油ポンプのふくらみ */
+:root{--sf-water:#72ccda;--sf-wall:#304451;--sf-body:#d6e1e2;--sf-wood:#e4ceb0;--sf-rock:#d8d1bd;--sf-rock2:#ac9e82;--sf-air:#f6f7f2;--sf-low:#7a3fc0;--sf-light:#f5ffff;--sf-shade:#886b48;--sf-pump:#377989}
+@media (--dark){:root{--sf-water:#217e94;--sf-wall:#c0d1d6;--sf-body:#30444e;--sf-wood:#514332;--sf-rock:#36342b;--sf-rock2:#72664c;--sf-air:#08090a;--sf-low:#c39bff;--sf-light:#b9f4f6;--sf-shade:#bca17b;--sf-pump:#4ba8b8}}
 
 .sf-main,.sf-side{display:flex;flex-direction:column;gap:26px;min-width:0}
 @media (--pc){
@@ -47,24 +48,42 @@
 .sf-m .m dd small{font:400 12px var(--sans);color:var(--ink-3)}
 
 /* しくみ */
-.sf-mini{display:block;width:100%;max-width:230px;height:auto;aspect-ratio:150/96;background:var(--screen);border-radius:4px}
+.sf-mini{display:block;width:100%;max-width:230px;height:auto;aspect-ratio:188/120;background:var(--screen);border-radius:4px}
 .sf-mini path{fill:none;stroke-linejoin:round;stroke-linecap:round}
-.sf-hw-w{stroke:var(--sf-wall);stroke-width:2.4}
-.sf-mini .sf-hw-f{fill:var(--sf-water);stroke:none}
-.sf-hw-s{stroke:var(--ch2);stroke-width:1.4}
-.sf-hw-t{stroke:var(--sf-wall);stroke-width:7}
-.sf-hw-i{stroke:var(--screen);stroke-width:4.4}
-.sf-hw-a{stroke:var(--sf-water);stroke-width:4.4}
-.sf-hw-d{stroke-dasharray:4 4}
+.sf-mini .sf-hw-f{fill:var(--sf-water)}
+.sf-mini .sf-hw-dp{fill:var(--ch2);opacity:.24}
+.sf-mini .sf-hw-gl{fill:var(--sf-light);opacity:.63}
+.sf-hw-s{stroke:var(--ch2);stroke-width:2.1;stroke-linecap:butt}
+.sf-hw-w{stroke:var(--sf-wall);stroke-width:3.2}
+.sf-mini .sf-hw-t,.sf-mini .sf-hw-a,.sf-mini .sf-hw-ai{stroke-linecap:butt}
+.sf-hw-t{stroke:var(--sf-wall);stroke-width:13}
+.sf-hw-ai{stroke:var(--sf-air);stroke-width:9}
+.sf-hw-a{stroke:var(--sf-water);stroke-width:9}
 .sf-hw-lo{stroke:var(--sf-low)}
-.sf-hw-l{stroke:var(--ch1);stroke-width:1.5}
-.sf-hw-dl{stroke-dasharray:3 3}
-.sf-hw-wn{stroke:var(--warn)}
-.sf-hw-lv{stroke:var(--ch2);stroke-width:2}
-.sf-hw-q{stroke:var(--ch1);stroke-width:2}
-.sf-hw-b{fill:var(--screen);stroke:var(--sf-wall);stroke-width:1}
-.sf-hw-x{font:500 11px var(--sans);fill:var(--screen-ink)}
-.sf-hw-c1{fill:var(--ch1);font-weight:700}
-.sf-hw-c2{fill:var(--ch2);font-weight:700}
-.sf-hw-lc{fill:var(--sf-low);font-weight:700}
-.sf-hw-wt{fill:var(--warn);font-weight:700}
+.sf-hw-pr{stroke-dasharray:10 5}
+.sf-hw-rm{stroke-dasharray:9 7;stroke-dashoffset:3}
+.sf-hw-fl{stroke:var(--sf-light);stroke-width:2.5;stroke-dasharray:5 12}
+.sf-hw-pt{stroke:var(--screen-ink);stroke-width:1.4}
+.sf-mini .sf-hw-l,.sf-mini .sf-hw-lm{stroke-linecap:butt}
+.sf-hw-l{stroke:var(--ch1);stroke-width:1.8}
+.sf-hw-dl{stroke-dasharray:4 4}
+.sf-hw-lm{stroke:var(--warn);stroke-width:1.8;stroke-dasharray:4 4}
+.sf-hw-lg{stroke:var(--sf-low);stroke-width:1.5}
+.sf-hw-j{stroke:var(--sf-water);stroke-width:6}
+.sf-mini .sf-hw-j{stroke-linecap:butt}
+.sf-hw-lv{stroke:var(--ch2);stroke-width:3.2}
+.sf-hw-q{stroke:var(--ch1);stroke-width:3.2}
+.sf-mini .sf-hw-ar{fill:var(--ch1)}
+.sf-mini .sf-hw-gw{fill:var(--sf-water);opacity:.18}
+.sf-mini .sf-hw-gq{fill:var(--ch1);opacity:.16}
+.sf-hw-pd{fill:var(--screen-ink)}
+.sf-hw-ld{fill:var(--sf-low)}
+.sf-hw-c1d{fill:var(--ch1)}
+.sf-hw-c2d{fill:var(--ch2)}
+.sf-hw-b{fill:var(--sf-air);stroke:var(--sf-wall);stroke-width:1.35}
+.sf-hw-v{fill:var(--sf-air);stroke:var(--warn);stroke-width:1.45}
+.sf-hw-x{font:700 14px var(--sans);fill:var(--screen-ink);text-anchor:middle}
+.sf-hw-c1{fill:var(--ch1)}
+.sf-hw-c2{fill:var(--ch2)}
+.sf-hw-lc{fill:var(--sf-low)}
+.sf-hw-wt{fill:var(--warn)}

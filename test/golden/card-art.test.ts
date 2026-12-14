@@ -98,7 +98,7 @@ const HASH: Record<string, string> = {
   xo: 'e4257ddd6cd32cf5',
   ct: '922fd938c040511e',
   spi: '6ccd17f4e288540b',
-  sf: '49e04f8ee1e09295',
+  sf: '354e97b177cd33f9',
   gb: '82ad9045c9e868be',
   wh: '67d00fc5bcd8f8f8',
   cp: 'd92265bd22ae6333',

@@ -141,7 +141,7 @@ export function cave({ sc, g, V, S, small, phase }: Ctx, P: typeof KUS, river: s
   paint(g, COL.air, null);
   vesselWater(g, V, wall, S.h1, Math.min(...wall.map((p) => p[1])));
   poly(g, V, wall);
-  paint(g, null, COL.rock2, 1.6);
+  paint(g, null, COL.wall, 1.4);
   /* 脇道（分かれてまた合わさる割れ目）。主な道が満ちていれば水 */
   const bw = Math.max(small ? 2 : 4, tw * 0.5);
   g.lineCap = 'butt';
@@ -157,7 +157,7 @@ export function cave({ sc, g, V, S, small, phase }: Ctx, P: typeof KUS, river: s
       g.stroke();
     }
   /* 主な水路 */
-  const inner = tube(g, V, S, COL.rock2, COL.air, phase, small, 7);
+  const inner = tube(g, V, S, COL.wall, COL.air, phase, small, 7);
   g.lineJoin = 'round';
   /* 湧き口: 崖の面に開いた穴。床は水路の底と同じ高さで、奥の壁は水路の口より上だけ */
   g.beginPath();
@@ -174,7 +174,7 @@ export function cave({ sc, g, V, S, small, phase }: Ctx, P: typeof KUS, river: s
   g.moveTo(V.X(hx), V.Z(op[1] + half));
   g.lineTo(V.X(hx), V.Z(mt - P.mouth * 0.4));
   g.quadraticCurveTo(V.X(hx), V.Z(mt), V.X(cl), V.Z(mt));
-  paint(g, null, COL.rock2, 1.6);
+  paint(g, null, COL.wall, 1.4);
   /* 川 */
   poly(g, V, [
     [cl + 0.05, P.river],

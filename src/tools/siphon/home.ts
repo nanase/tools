@@ -15,6 +15,7 @@ import {
   TAU,
   tube,
   vesselWater,
+  wood,
 } from './fig';
 import type { Pt } from './model';
 import { AQ, CUP, KER, TOI } from './scenes';
@@ -26,19 +27,7 @@ export function kerosene({ g, V, S, v, small, phase }: Ctx): void {
     [n0, n1, nh] = KER.ctNeck;
   floor(g, V, -0.06, 0.92, 0);
   /* 台 */
-  rr(g, V, -0.02, 0, 0.36, Sz, 0.004);
-  paint(g, COL.wood, COL.wall, 1.2);
-  if (!small)
-    line(
-      g,
-      V,
-      [
-        [-0.02, Sz - 0.025],
-        [0.36, Sz - 0.025],
-      ],
-      COL.wall,
-      1,
-    );
+  wood(g, V, -0.02, 0, 0.36, Sz);
   /* ポリタンク: 外形（取っ手・給油口）と中 */
   const T0 = Sz,
     T1 = Sz + KER.h;
@@ -96,17 +85,21 @@ export function kerosene({ g, V, S, v, small, phase }: Ctx): void {
     open = S.broken && S.ev[S.ev.length - 1]?.k === 'stop';
   g.beginPath();
   g.ellipse(V.X(x), V.Z(zb), 0.03 * V.k, 0.06 * V.k, 0, 0, TAU);
-  paint(g, null, COL.wall, 1.6);
+  paint(g, COL.pump, COL.wall, 1.6);
   if (!small) {
-    g.strokeStyle = COL.wall;
-    g.lineWidth = 1;
+    /* ふくらみの筋（少し下へ反らせる） */
+    g.save();
+    g.globalAlpha = 0.72;
+    g.strokeStyle = COL.light;
+    g.lineWidth = 2.4;
     g.beginPath();
     for (const dz of [-0.035, -0.012, 0.012, 0.035]) {
-      const hw = 0.03 * Math.sqrt(1 - (dz / 0.06) ** 2);
+      const hw = 0.026 * Math.sqrt(1 - (dz / 0.06) ** 2);
       g.moveTo(V.X(x - hw), V.Z(zb + dz));
-      g.lineTo(V.X(x + hw), V.Z(zb + dz));
+      g.quadraticCurveTo(V.X(x), V.Z(zb + dz - 0.008), V.X(x + hw), V.Z(zb + dz));
     }
     g.stroke();
+    g.restore();
   }
   const capZ = Sz + 0.512 + (open ? 0.018 : 0);
   rr(g, V, x - 0.012, capZ, x + 0.012, capZ + 0.02, 0.003);
@@ -132,8 +125,7 @@ export function kerosene({ g, V, S, v, small, phase }: Ctx): void {
 export function aquarium({ g, V, S, small, phase }: Ctx): void {
   floor(g, V, -0.06, 1.12, 0);
   /* 水槽台（扉 2 枚） */
-  rr(g, V, 0, 0, 0.62, AQ.stand, 0.006);
-  paint(g, COL.wood, COL.wall, 1.2);
+  wood(g, V, 0, 0, 0.62, AQ.stand);
   if (!small) {
     rr(g, V, 0.025, 0.04, 0.3, AQ.stand - 0.03, 0.004);
     paint(g, null, COL.wall, 1);
