@@ -1,34 +1,21 @@
-/* 色見本: 24 色の色見本を写し、補正で色がどう動くかを見る */
-import type { Mat, Scene } from '../scene';
+/* 色見本: 明暗の地図には紙の質感と陰影だけを残し、各面の反射率には元の 24 色を使う */
+import type { Scene } from '../scene';
 import { CHART } from '../spectrum';
+import { surface } from './surface';
 
-const CK = CHART.map((_, i) => `c${i}`);
-const mats: Record<string, Mat> = { backdrop: 0.22, board: 0.016 };
-CHART.forEach((r, i) => {
-  mats[CK[i] as string] = r;
-});
+const patches = Object.fromEntries(CHART.map((s, i) => [`c${i}`, s]));
+const rows = [93, 182, 268, 355];
 
 export const SCENE: Scene = {
   id: 'chart',
   name: '色見本',
-  pick: [132, 364],
-  refs: [[132, 364, '白の見本']],
-  mats,
-  f(o, x, y, M) {
-    o.sp = 0;
-    o.id = M.backdrop as number;
-    o.sh = 0.85;
-    if (x >= 70 && x <= 730 && y >= 49 && y <= 415) {
-      o.id = M.board as number;
-      o.sh = 0.9;
-      const c = Math.floor((x - 86) / 106),
-        r = Math.floor((y - 63) / 88),
-        px = x - 86 - c * 106,
-        py = y - 63 - r * 88;
-      if (c >= 0 && c < 6 && r >= 0 && r < 4 && px < 92 && py < 74) {
-        o.id = M[CK[r * 6 + c] as string] as number;
-        o.sh = 0.95 - 0.06 * (x / 800);
-      }
-    }
-  },
+  pick: [128, 355],
+  refs: [[128, 355, '白の見本']],
+  ...surface('chart', patches, 0, (m, x, y) => {
+    const col = Math.round((x - 128.5) / 110);
+    if (col < 0 || col >= 6 || Math.abs(x - 128.5 - col * 110) > 49.5) return undefined;
+    const row = Math.floor((y - 49) / 88);
+    if (row < 0 || row >= 4 || Math.abs(y - (rows[row] as number) - 0.5) > 37.5) return undefined;
+    return m[`c${row * 6 + col}`];
+  }),
 };
