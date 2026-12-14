@@ -55,8 +55,8 @@ const BUB = [
 export const SCENE: Scene = {
   id: 'aquarium',
   name: '水槽',
-  pick: [250, 462],
-  refs: [[250, 462, '水槽の台']],
+  pick: [94, 452],
+  refs: [[94, 452, '水槽の台']],
   mats,
   emit: { lamp: 0 },
   f(o, x, y, M: Ids) {
@@ -101,12 +101,11 @@ export const SCENE: Scene = {
       o.id = M.sand;
       o.sh = 0.72 + (0.15 * (y - 350)) / 50;
     }
-    ball(o, x, y, 214, 378, 54, 30, M.rock, LT, 0.3, 0.1);
-    ball(o, x, y, 566, 384, 40, 22, M.rock, LT, 0.3, 0.1);
+    if (y > 360 && (inEl(x, y, 192, 382, 94, 10) || inEl(x, y, 610, 382, 93, 10))) o.sh *= 0.59;
     /* 水草 */
     for (const p of PLANT) {
       const t = (p[1] - y) / p[2];
-      if (t > 0 && t < 1) {
+      if (t > 0 && t < 1 && Math.abs(x - p[0]) < 24) {
         const xc = p[0] + 14 * t * Math.sin(t * 4 + p[3]),
           hw = 9 * (1 - t * t);
         const e = (x - xc) / hw;
@@ -115,6 +114,13 @@ export const SCENE: Scene = {
           o.sh = 0.45 + 0.4 * Math.sqrt(1 - e * e) * (0.6 + 0.4 * (1 - t));
         }
       }
+    }
+    /* 石を水草の根元に重ねる */
+    if (y > 335) {
+      ball(o, x, y, 212, 365, 54, 27, M.rock, LT, 0.3, 0.1);
+      ball(o, x, y, 148, 379, 29, 14, M.rock, LT, 0.3, 0.09);
+      ball(o, x, y, 568, 374, 44, 20, M.rock, LT, 0.3, 0.1);
+      ball(o, x, y, 647, 379, 23, 12, M.rock, LT, 0.3, 0.08);
     }
     /* 魚 */
     for (const F of FISH) {
@@ -143,6 +149,14 @@ export const SCENE: Scene = {
         o.sh = 0.8;
       }
       ball(o, x, y, F[0], F[1], F[2], F[3], M[F[5]], LT, 0.32, 0.45);
+      const u = dx / F[2],
+        v = (y - F[1]) / F[3];
+      if (inEl(u, v + u * 0.48, 0.08, 0.34, 0.28, 0.2)) {
+        o.id = M.fin;
+        o.sh = 0.62 - 0.45 * u;
+        o.sp = 0;
+      }
+      if (u > 0.25 && u < 0.48 && Math.abs(v) < 0.53 && Math.abs(u + v * v * 0.36 - 0.41) < 0.018) o.sh *= 0.46;
       ball(
         o,
         x,
@@ -157,6 +171,8 @@ export const SCENE: Scene = {
         0.9,
       );
     }
+    /* ガラスの縁 */
+    if (x < 76 || x > 724) o.sp += 0.09;
     /* 泡 */
     if (x > 636 && x < 666)
       for (const b of BUB) {
