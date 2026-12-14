@@ -58,12 +58,14 @@ const HOUSES = [
   [292, 392, 178, 342, 152],
 ] as const;
 
+const drift = (x: number): number => 326 - 6 * Math.sin(x * 0.03) - 4 * Math.sin(x * 0.11);
+
 export const SCENE: Scene = {
   id: 'snowshop',
   name: '雪の店先',
-  pick: [236, 398],
+  pick: [214, 360],
   refs: [
-    [214, 402, '雪だるま'],
+    [214, 360, '雪だるま'],
     [560, 380, '店先の雪'],
   ],
   lights: ['shadow', 'bulb'],
@@ -101,16 +103,16 @@ export const SCENE: Scene = {
         }
       }
     /* 店 */
-    if (x >= 430 && y >= 22 && y < 336) {
-      if (y > 62 && y < 330 + 4 * Math.sin(x * 0.05)) {
+    if (x >= 430 && y >= 20 && y < 336) {
+      if (y > 62) {
         o.id = M.plank;
         o.sh = (y - 62) % 22 < 2 ? 0.55 : 0.8;
       }
-      if (y >= 40 && y <= 64 && x >= 418) {
+      if (y >= 40 && y <= 64) {
         o.id = M.roof;
         o.sh = 0.6;
       }
-      if (y < 46 && x >= 422 && y > 26 + 5 * Math.sin(x * 0.04) + (x < 440 ? 440 - x : 0)) {
+      if (y < 46 && y > 26 + 5 * Math.sin(x * 0.04) + (x < 440 ? 440 - x : 0)) {
         o.id = M.snow;
         o.sh = 0.95;
       }
@@ -136,8 +138,14 @@ export const SCENE: Scene = {
           o.id = M.win;
           o.sh = 1.18 - (0.14 * (y - 180)) / 122;
         }
-        if (y > 268 && y < 302)
-          for (let i = 0; i < 4; i++) ball(o, x, y, BX[i] as number, 291, 20, 13, M.bread, LB, 0.35, 0.15);
+        if (y > 268 && y < 302) {
+          for (const cx of BX) {
+            if (ball(o, x, y, cx, 291, 20, 13, M.bread, LB, 0.35, 0.15)) {
+              const dx = x - cx + (y - 286) * 0.45;
+              if (inEl(Math.abs(dx), y, 5, 285, 2, 5)) o.sh *= 1.65;
+            }
+          }
+        }
         if (y > 300) {
           o.id = M.snow;
           o.sh = 0.9;
@@ -155,13 +163,21 @@ export const SCENE: Scene = {
       }
     }
     /* 雪の吹きだまり（店の足もと） */
-    if (y > 318 && y < 346 && x > 420 && y > 332 - 6 * Math.sin(x * 0.03) - 4 * Math.sin(x * 0.11)) {
+    if (y > 315 && y < 346 && x > 420 && y > drift(x)) {
       o.id = M.snow;
       o.sh = 0.86;
     }
+    /* 戸口から続く足跡 */
+    if (y > 350 && x > 600) {
+      const i = Math.floor((y - 350) / 25);
+      const cx = 722 - 12 * i + (i % 2 ? 12 : -12);
+      const cy = 361 + 25 * i;
+      if (inEl(x, y, cx, cy, 6 + i * 0.85, 5 + i * 0.62)) o.sh *= y < cy + 2 ? 0.65 : 1.12;
+    }
     /* 雪だるま */
-    if (x > 120 && x < 330 && y > 250 && y < 470) {
-      if (inEl(x, y, 250, 452, 82, 13) && o.id === M.snow) o.sh *= 0.62;
+    if (x > 120 && x < 345 && y > 208 && y < 428) {
+      y += 42;
+      if (inEl(x, y, 225, 449, 77, 11) && o.id === M.snow) o.sh *= 0.62;
       sph(o, x, y, 240, 396, 60, 56, M.snow);
       if (
         nearSeg(x, y, 196, 370, 140, 330, 2.6) ||
@@ -210,13 +226,13 @@ export const SCENE: Scene = {
     let w0 = 0.6,
       w1 = 0;
     /* 店の壁は空の半分しか見ない */
-    if (x >= 430 && y < 336) w0 = y < 160 ? 0.52 : 0.32;
+    if (x >= 430 && y < drift(x)) w0 = y < 160 ? 0.52 : 0.32;
     else if (x < 430 && y > 140 && y < 216) w0 = 0.4;
     const u = (x - 560) / 150,
       v = (y - 330) / 95;
     w1 = 1.5 * Math.exp(-0.75 * (u * u + v * v));
     /* 窓の横の壁 */
-    if (x >= 430 && y < 336 && y > 160) w1 = 0.5 * Math.exp(-(((x - 560) / 160) ** 2));
+    if (x >= 430 && y < drift(x) && y > 160) w1 = 0.5 * Math.exp(-(((x - 560) / 160) ** 2));
     if (y >= 40 && y < 160 && x >= 430) w1 = 0.04;
     if (x < 430 && y < 216) w1 = 0;
     /* 窓の中 */
