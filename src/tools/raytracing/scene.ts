@@ -187,8 +187,9 @@ export function makeScene(id: string, L: LightSpec = DEFAULT_LIGHT): Scene {
       return {
         id,
         ...R,
+        quads: [...R.quads, ...block(0, 0.2, 1.94, 0.59, 0.62, 0, 0)],
         mats: [...R.mats, ...rs.map((r) => metal(METALS.gold, r))],
-        spheres: [...R.spheres, ...rs.map((_, i) => ({ c: [-0.72 + 0.36 * i, 0.17, 0.1] as Vec3, r: 0.17, m: b + i }))],
+        spheres: [...R.spheres, ...rs.map((_, i) => ({ c: [-0.76 + 0.38 * i, 0.76, 0.2] as Vec3, r: 0.17, m: b + i }))],
         cam: CAM,
       };
     }
