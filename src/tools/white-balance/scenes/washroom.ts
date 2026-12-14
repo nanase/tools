@@ -11,6 +11,7 @@ const mats = {
   sink: 0.86,
   towel: 0.84,
   stripe: (l: number) => 0.05 + 0.6 * sg(l, 600, 10),
+  mirror: [159, 195, 223],
   chrome: 0.5,
   cup: (l: number) => 0.06 + 0.62 * sg(l, 592, 14) + 0.06 * ga(l, 440, 25),
   brushY: (l: number) => 0.06 + 0.72 * sg(l, 512, 12),
@@ -73,9 +74,20 @@ export const SCENE: Scene = {
     /* 台の上の影 */
     if (y >= 300 && y < 318) {
       if (inEl(x, y, 395, 314, 110, 6)) o.sh *= 0.6;
-      if (inEl(x, y, 215, 314, 30, 4)) o.sh *= 0.6;
+      if (inEl(x, y, 197, 314, 37, 4)) o.sh *= 0.6;
       if (inEl(x, y, 545, 314, 40, 4)) o.sh *= 0.6;
     }
+    /* 鏡の縁とガラスの映り込み */
+    if (x < 298 && y < 209) {
+      const r = ((x - 156) / 120) ** 2 + ((y - 48) / 120) ** 2;
+      if (r < 1) {
+        o.id = r < 0.89 ? M.mirror : M.chrome;
+        const stripe = x + y * 0.56;
+        o.sh = r < 0.89 ? 0.88 - y / 640 : 0.52 - (x + y - 220) / 480;
+        if (r < 0.89 && (Math.abs(stripe - 138) < 14 || Math.abs(stripe - 164) < 4)) o.sp = 0.16;
+      } else if (inEl(x, y, 164, 56, 120, 120)) o.sh *= 0.55;
+    }
+    if (x > 590 && x < 713 && y > 146 && y < 300 + 4 * Math.sin((x - 590) * 0.08)) o.sh *= 0.56;
     /* タオル掛けとタオル */
     if (x >= 560 && x <= 730) {
       if (y >= 132 && y <= 144) {
@@ -88,7 +100,7 @@ export const SCENE: Scene = {
         o.id = M.chrome;
         o.sh = 0.6;
       }
-      if (x >= 582 && x <= 702 && y >= 140 && y <= 298) {
+      if (x >= 582 && x <= 702 && y >= 133 && y <= 298) {
         const u = x - 582,
           bot = 292 + 4 * Math.sin(u * 0.08);
         if (y <= bot) {
@@ -98,7 +110,7 @@ export const SCENE: Scene = {
             o.sh *= 1.05;
             if (y > 156) o.sh *= 0.72;
           }
-          if (y > 254 && y < 270) {
+          if (y > bot - 38 && y < bot - 22) {
             o.id = M.stripe;
             o.sh *= 0.95;
           }
@@ -128,6 +140,11 @@ export const SCENE: Scene = {
         o.sp = 0.7 * cylSp(nx);
       }
     }
+    if (y > 207 && y < 245 && (inEl(x, y, 360, 231, 12, 11) || seg2(x, y, 360, 231, 323, 216) < 16)) {
+      o.id = M.chrome;
+      o.sh = 0.52;
+      o.sp = seg2(x, y, 360, 229, 323, 214) < 2 ? 0.5 : 0;
+    }
     /* 置き型の白い洗面ボウル */
     if (y >= 244 && y <= 318 && x >= 240 && x <= 480) {
       if (y >= 262 && y <= 312) {
@@ -145,6 +162,7 @@ export const SCENE: Scene = {
       }
       if (inEl(x, y, 360, 262, 118, 17)) {
         o.id = M.sink;
+        o.sp = 0;
         o.sh = 0.97;
         if (inEl(x, y, 360, 263, 106, 12.5)) {
           o.sh = 0.5 + (0.32 * (x - 360)) / 106 + (0.12 * (y - 263)) / 12.5;
@@ -152,38 +170,39 @@ export const SCENE: Scene = {
       }
     }
     /* コップと歯ブラシ */
-    if (x >= 160 && x <= 250 && y >= 180 && y <= 318) {
-      const by = seg2(x, y, 201, 262, 178, 190),
-        gy = seg2(x, y, 214, 262, 240, 192);
+    if (x >= 128 && x <= 222 && y >= 180 && y <= 318) {
+      const bx = x + 31;
+      const by = seg2(bx, y, 201, 262, 178, 190),
+        gy = seg2(bx, y, 214, 262, 240, 192);
       if (by < 16) {
         o.id = M.brushY;
-        o.sh = 0.85 - 0.3 * Math.max(0, Math.min(1, (x - 176) / 8));
+        o.sh = 0.85 - 0.3 * Math.max(0, Math.min(1, (bx - 176) / 8));
       }
-      if (x <= 184 && y >= 188 && y <= 210 && seg2(x, y, 178, 190, 178, 212) < 36 && x < 178) {
+      if (y >= 190 && y <= 211 && Math.abs(bx - 171 - (y - 190) * 0.32) < 5) {
         o.id = M.bristle;
         o.sh = 0.85;
       }
       if (gy < 16) {
         o.id = M.brushG;
-        o.sh = 0.85 - 0.3 * Math.max(0, Math.min(1, (x - 236) / 8));
+        o.sh = 0.85 - 0.3 * Math.max(0, Math.min(1, (bx - 236) / 8));
       }
-      if (x >= 241 && x <= 250 && y >= 192 && y <= 214) {
+      if (y >= 192 && y <= 214 && Math.abs(bx - 247 + (y - 192) * 0.37) < 5) {
         o.id = M.bristle;
         o.sh = 0.8;
       }
-      if (x >= 186 && x <= 242 && y >= 248 && y <= 314) {
-        const nx = (x - 214) / 28;
+      if (bx >= 186 && bx <= 242 && y >= 248 && y <= 314) {
+        const nx = (bx - 214) / 28;
         o.id = M.cup;
         o.sh = cyl(nx);
         o.sp = 0.35 * cylSp(nx);
       }
-      if (inEl(x, y, 214, 314, 28, 4)) {
+      if (inEl(bx, y, 214, 314, 28, 4)) {
         o.id = M.cup;
         o.sh = 0.5;
       }
-      if (inEl(x, y, 214, 248, 28, 6)) {
+      if (inEl(bx, y, 214, 248, 28, 6)) {
         o.id = M.cup;
-        o.sh = inEl(x, y, 214, 248.5, 24, 4.4) ? 0.3 : 0.85;
+        o.sh = inEl(bx, y, 214, 248.5, 24, 4.4) ? 0.3 : 0.85;
       }
     }
     /* アヒルのおもちゃ */
