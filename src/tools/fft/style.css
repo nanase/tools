@@ -8,14 +8,13 @@
   .a-in{grid-area:in}.a-out{grid-area:out}
 }
 
-/* 枠線の上の右端: 間引きと点の数。スマホでは枠の中へ下ろす */
+/* 見出しの帯の右端: 間引きと点の数。スマホでは帯の中で次の段へ折り返す */
 .ff-aux{display:flex;align-items:center;gap:6px}
 .ff-aux .seg button{font-family:var(--sans)}
 #ff-n button{font-family:var(--mono)}
 .ff-nl{font:500 12px/1 var(--mono);color:var(--ink-3)}
 @media (--max-620){
-  .a-fig>.ph>.pha{position:static;transform:none;margin:0 0 10px;padding:0;flex-wrap:wrap;background:none}
-  .a-fig{padding-top:26px}
+  .a-fig>.ph>.pha{flex-wrap:wrap}
 }
 
 /* 凡例 */

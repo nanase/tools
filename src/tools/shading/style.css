@@ -45,7 +45,7 @@
 .sh-mir{stroke:var(--ink-3);stroke-width:1;stroke-dasharray:4 4}
 
 /* 反射率 */
-.sh-right{display:grid;gap:26px;min-width:0;grid-template-columns:minmax(0,1fr)}
+.sh-right{display:grid;gap:18px;min-width:0;grid-template-columns:minmax(0,1fr)}
 .sh-bars{display:grid;gap:7px;margin:0}
 .sh-bar{display:grid;grid-template-columns:7.2em minmax(0,1fr) 3.4em;gap:8px;align-items:center;font-size:13px}
 .sh-bar dt{margin:0}

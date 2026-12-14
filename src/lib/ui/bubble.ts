@@ -53,6 +53,8 @@ function show(a: Element, text: string, kind: MsgKind = '', ms = 0): void {
   anchor = a;
   b.textContent = text;
   b.classList.toggle('er', kind === 'er');
+  /* 印（.nt）から開いた行の知らせには、左に i・! を出す（site.css の .desc.fl.nb） */
+  b.classList.toggle('nb', a.matches('.nt'));
   b.hidden = false;
   place(a);
   if (ms) timer = setTimeout(hide, ms);

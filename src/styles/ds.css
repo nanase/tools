@@ -37,14 +37,13 @@
 :is(#bt-byw,#hp-byw,#dc-byw,#rb-byw){margin-top:6px}
 :is(#bt-byw,#hp-byw,#dc-byw,#rb-byw)[hidden]{display:none}
 
-/* 枠線の上の右端 */
+/* 見出しの帯の右端 */
 :is(#bt,#hp,#dc,#rb) .a-fig>.ph>.pha .seg button{font-family:var(--sans)}
 :is(#bt,#hp,#dc,#rb) .a-fig .tp-st{font-family:var(--sans)}
 .led.ds-ok{background:var(--ds-ok);box-shadow:0 0 5px var(--ds-ok)}
 :is(#bt,#hp,#dc,#rb) .pha .prst{font-family:var(--sans)}
 @media (--max-720){
-  :is(#bt,#hp,#dc,#rb) .a-fig{padding-top:24px}
-  :is(#bt,#hp,#dc,#rb) .a-fig>.ph>.pha{position:static;transform:none;width:100%;margin:0 0 8px;padding:0;background:none;justify-content:flex-end}
+  :is(#bt,#hp,#dc,#rb) .a-fig>.ph>.pha{width:100%;justify-content:flex-end}
 }
 
 /* 凡例 */

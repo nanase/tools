@@ -1,6 +1,6 @@
 /* 配線の発熱のページ */
-.wh-grid{display:grid;gap:26px 16px}
-.wh-main,.wh-side{display:flex;flex-direction:column;gap:26px;min-width:0}
+.wh-grid{display:grid;gap:18px 16px}
+.wh-main,.wh-side{display:flex;flex-direction:column;gap:18px;min-width:0}
 @media (--pc){.wh-grid{grid-template-columns:minmax(0,1.9fr) minmax(330px,1fr);align-items:start}.wh-grid>.wh-howp,.wh-grid>.clps{grid-column:1/-1}}
 /* 形ごとに出す枠と行 */
 #wh[data-form="board"] .wh-wire,#wh:not([data-form="board"]) .wh-board,#wh:not([data-form="line"]) .wh-line,#wh:not([data-form="path"]) .wh-path{display:none}

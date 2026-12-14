@@ -2,7 +2,7 @@
 /* 悪魔の色 */
 :root{--mxd-dm:#7a3fc0}
 @media (--dark){:root{--mxd-dm:#c39bff}}
-.mxd-top{display:grid;gap:26px 16px;grid-template-columns:minmax(0,1fr)}
+.mxd-top{display:grid;gap:18px 16px;grid-template-columns:minmax(0,1fr)}
 .mxd-box{display:block;width:100%;height:420px}
 .mxd-temp{display:block;width:100%;height:220px}
 .mxd-led{display:block;width:100%;height:236px}
@@ -49,7 +49,7 @@
 
 /* 悪魔の枠 */
 .mxd-hint{margin:0;padding:6px 2px 8px;font-size:13px;color:var(--ink-2);border-bottom:1px solid var(--line)}
-.mxd-2{display:grid;gap:26px 16px;grid-template-columns:minmax(0,1fr)}
+.mxd-2{display:grid;gap:18px 16px;grid-template-columns:minmax(0,1fr)}
 #mxd .prow{--sw:0px;--uw:56px}
 
 /* きっかけ・しくみ */

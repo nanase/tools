@@ -7,7 +7,7 @@
 :root{--bus-m:#c2570c;--bus-s:#1f8a4c;--bus-on-m:#fff;--bus-on-s:#fff}
 @media (--dark){:root{--bus-m:#ff9a52;--bus-s:#5fd08a;--bus-on-m:#1a0d03;--bus-on-s:#06140b}}
 
-:is(.i2-main,.i2-side,.sp-main,.sp-side){display:flex;flex-direction:column;gap:26px;min-width:0}
+:is(.i2-main,.i2-side,.sp-main,.sp-side){display:flex;flex-direction:column;gap:18px;min-width:0}
 @media (--pc){
   :is(.i2-grid,.sp-grid){grid-template-columns:minmax(0,1.9fr) minmax(330px,1fr);align-items:start}
   :is(.i2-howp,.sp-howp),:is(.i2-grid,.sp-grid)>.a-thy{grid-column:1/-1}

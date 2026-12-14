@@ -30,13 +30,15 @@ const WAVES = [
       <Seg slot="aux" id="lg-sym" label="記号" choices={[['mil', 'MIL 記号', '形で表す記号（ANSI/IEEE Std 91）'], ['jis', 'JIS 記号', '四角に働きの記号を書く記号（JIS C 0617）']]} value="mil" />
       <Seg slot="aux" id="lg-nt" label="値の表し方" choices={[['01', '0・1'], ['LH', 'L・H', 'L: 低い電圧、H: 高い電圧']]} value="01" />
       <div class="lg-pick">
-        <button type="button" class="lg-pv" id="lg-prev" title="前の回路" aria-label="前の回路"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 2.5L4 6l3.5 3.5"/></svg></button>
-        <div class="selbox bold lg-selw"><select id="lg-sel" aria-label="回路" autocomplete="off">
-          {GROUPS.map(([g, nm]) => (
-            <optgroup label={nm}>{SAMPLES.filter((c) => c.g === g).map((c) => <option value={c.id} selected={c.id === DEF.id}>{c.name}</option>)}</optgroup>
-          ))}
-        </select></div>
-        <button type="button" class="lg-pv" id="lg-next" title="次の回路" aria-label="次の回路"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5L8 6l-3.5 3.5"/></svg></button>
+        <div class="selnav lg-selw">
+          <button type="button" class="lg-pv" id="lg-prev" title="前の回路" aria-label="前の回路"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 2.5L4 6l3.5 3.5"/></svg></button>
+          <div class="selbox bold"><select id="lg-sel" aria-label="回路" autocomplete="off">
+            {GROUPS.map(([g, nm]) => (
+              <optgroup label={nm}>{SAMPLES.filter((c) => c.g === g).map((c) => <option value={c.id} selected={c.id === DEF.id}>{c.name}</option>)}</optgroup>
+            ))}
+          </select></div>
+          <button type="button" class="lg-pv" id="lg-next" title="次の回路" aria-label="次の回路"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5L8 6l-3.5 3.5"/></svg></button>
+        </div>
         <span class="lg-sub" id="lg-sub">{DEF.sub}</span>
         <span class="lg-rp" id="lg-rp" aria-live="polite"></span>
       </div>

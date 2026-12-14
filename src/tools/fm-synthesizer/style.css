@@ -15,7 +15,7 @@
 .snd-msg{margin:0 8px 6px}
 
 /* 本体: 左にパートの一覧、右にサイドバー。狭い画面ではサイドバーを下へ */
-.fy-body{display:grid;gap:26px 16px;grid-template-columns:minmax(0,1fr);align-items:start}
+.fy-body{display:grid;gap:18px 16px;grid-template-columns:minmax(0,1fr);align-items:start}
 @media (--pc){
   .fy-body{grid-template-columns:minmax(0,1fr) 320px}
   .a-side{position:sticky;top:calc(var(--rail-h) + 12px)}
@@ -134,6 +134,9 @@
 .sl .c-rst{grid-area:auto}
 .sl.mod .rrst{visibility:visible}
 .sl.mod::before{content:"";position:absolute;left:-6px;top:8px;bottom:8px;width:2px;border-radius:1px;background:var(--ink-2)}
+/* サイトの 10 % ごとの目盛り（.sl::after）は、行の幅でなくスライダーの列に収める */
+.sl::after{grid-row:1/2;grid-column:2/3}
+.sl.fy-wrow::after{content:none}
 
 /* サイドバーの打楽器のパッド（アイコン） */
 .chip.fy-pad{display:inline-grid;place-items:center;min-width:31px;padding:0 3px}

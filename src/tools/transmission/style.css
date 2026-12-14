@@ -3,7 +3,7 @@
 @media (--dark){:root{--tm-pow:#ff7a6b;--tm-pow-bg:#3d2220;--tm-slip:#f2c230;--tm-fric:#b8946a}}
 
 /* 枠の並び: 駆動系（全幅）→ 場面（全幅）→ 運転と回転数（PC は 2 列）→ しくみ → 動作原理と式 */
-.tm-2{display:grid;gap:26px 16px;min-width:0}
+.tm-2{display:grid;gap:18px 16px;min-width:0}
 @media (--pc){.tm-2{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);align-items:start}}
 
 /* 駆動系の図: 狭い画面は縦に 3 つ、広い画面は左に展開図、右に側面図とシフトドラムの溝 */
@@ -90,7 +90,7 @@
 .tm-rate{margin:0}
 .tm-scrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-top:10px}
 .tm-aux{display:flex;align-items:center;gap:6px}
-.tm-col{display:flex;flex-direction:column;gap:26px;min-width:0}
+.tm-col{display:flex;flex-direction:column;gap:18px;min-width:0}
 
 /* しくみ */
 .tm-tab{width:100%;margin-top:16px;border-collapse:collapse;font:500 13px var(--mono)}

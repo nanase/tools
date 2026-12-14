@@ -24,13 +24,15 @@ const G0 = buildCircuit(D0.rungs, D0.ins.length);
       <Seg slot="aux" id="ry-speed" label="速さ" choices={[['1', '等倍'], ['0.05', '1/20', 'リレーの動きと接点の跳ねを見る速さ']]} value="1" nosave />
       <LedToggle slot="aux" id="ry-snd" label="音" on />
       <div class="ry-pick">
-        <button type="button" class="ry-pv" id="ry-prev" title="前の回路" aria-label="前の回路"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 2.5L4 6l3.5 3.5"/></svg></button>
-        <div class="selbox bold ry-selw"><select id="ry-sel" aria-label="回路" autocomplete="off">
-          {GROUPS.map(([g, nm]) => (
-            <optgroup label={nm}>{DEFS.filter((c) => c.g === g).map((c) => <option value={c.id} selected={c.id === D0.id}>{c.name}</option>)}</optgroup>
-          ))}
-        </select></div>
-        <button type="button" class="ry-pv" id="ry-next" title="次の回路" aria-label="次の回路"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5L8 6l-3.5 3.5"/></svg></button>
+        <div class="selnav ry-selw">
+          <button type="button" class="ry-pv" id="ry-prev" title="前の回路" aria-label="前の回路"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 2.5L4 6l3.5 3.5"/></svg></button>
+          <div class="selbox bold"><select id="ry-sel" aria-label="回路" autocomplete="off">
+            {GROUPS.map(([g, nm]) => (
+              <optgroup label={nm}>{DEFS.filter((c) => c.g === g).map((c) => <option value={c.id} selected={c.id === D0.id}>{c.name}</option>)}</optgroup>
+            ))}
+          </select></div>
+          <button type="button" class="ry-pv" id="ry-next" title="次の回路" aria-label="次の回路"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5L8 6l-3.5 3.5"/></svg></button>
+        </div>
         <span class="ry-sub" id="ry-sub">{D0.sub}</span>
       </div>
       {/* 回路を切り替えると図の大きさが変わる（図そのものの大きさ）。枠より広い図は横にスクロール */}

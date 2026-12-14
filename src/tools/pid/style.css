@@ -1,7 +1,7 @@
 /* PID 制御のページだけのスタイル（共通は src/styles/site.css） */
 /* 枠の並び。スマホは 川 → PID ゲイン → 制御対象 → ブロック図 → 計算結果 → 式。
    PC は左の列に川（図と表示窓）、右の列に入力・ブロック図・計算結果、その下に式（全幅） */
-.a-side{display:grid;gap:26px;min-width:0;align-content:start}
+.a-side{display:grid;gap:18px;min-width:0;align-content:start}
 @media (--pc){
   .tgrid{grid-template-columns:minmax(0,7fr) minmax(0,5fr);grid-template-areas:"riv side" "thy thy"}
   .a-riv{grid-area:riv}.a-side{grid-area:side}
