@@ -98,7 +98,7 @@ const scale = (a: Vec3, k: number): Vec3 => [a[0] * k, a[1] * k, a[2] * k];
 type Room = Pick<Scene, 'mats' | 'quads' | 'spheres' | 'light'>;
 
 /** 箱の部屋: 幅 2・高さ 2・奥行き 2、手前は開いている。光の総量は光源の大きさに依らない。空のときは天井を外す */
-function room(L: LightSpec): Room {
+function room(L: LightSpec, sideLight = false): Room {
   const rgb = kelvinRgb(L.kelvin),
     s = L.size;
   const quads: Quad[] = [
@@ -110,25 +110,37 @@ function room(L: LightSpec): Room {
   if (L.kind !== 'sky') quads.push({ p: [-1, 2, -1], u: [2, 0, 0], v: [0, 0, 2], m: 0 });
   const spheres: Sphere[] = [];
   const base = { u: [0, 0, 0] as Vec3, v: [0, 0, 0] as Vec3, n: [0, -1, 0] as Vec3 };
+  /* ガラスの場面では左から照らし、集まる光を球の右に出す。球光源は最大半径でも壁とガラスの間に収める */
+  const side: Vec3 = [-0.54, 1.2, -0.1];
   let lit: Scene['light'];
   let emit: Vec3 = [0, 0, 0];
   switch (L.kind) {
     case 'sphere': {
       const r = Math.min(s / 2, 0.45);
       emit = scale(rgb, (L.power * RECT_K) / (Math.PI * 4 * r * r));
-      spheres.push({ c: [0, 1.5, 0.1], r, m: LIGHT_MAT });
-      lit = { ...base, kind: LIGHT_KIND.sphere, p: [0, 1.5, 0.1], a: r, m: LIGHT_MAT, e: emit };
+      const c: Vec3 = sideLight ? side : [0, 1.5, 0.1];
+      spheres.push({ c, r, m: LIGHT_MAT });
+      lit = { ...base, kind: LIGHT_KIND.sphere, p: c, a: r, m: LIGHT_MAT, e: emit };
       break;
     }
     case 'point':
-      lit = { ...base, kind: LIGHT_KIND.point, p: [0, 1.45, 0.1], a: 0, m: -1, e: scale(rgb, (L.power * RECT_K) / 4) };
+      lit = {
+        ...base,
+        kind: LIGHT_KIND.point,
+        p: sideLight ? side : [0, 1.45, 0.1],
+        a: 0,
+        m: -1,
+        e: scale(rgb, (L.power * RECT_K) / 4),
+      };
       break;
     case 'sky':
       lit = { ...base, kind: LIGHT_KIND.sky, p: [0, 0, 0], a: 0, m: -1, e: scale(rgb, L.power * SKY_L) };
       break;
     default: {
       emit = scale(rgb, (L.power * RECT_K) / (s * s));
-      const q: Quad = { p: [-s / 2, 1.998, -s / 2], u: [s, 0, 0], v: [0, 0, s], m: LIGHT_MAT };
+      const q: Quad = sideLight
+        ? { p: [-0.998, 1.2 - s / 2, -0.2 - s / 2], u: [0, s, 0], v: [0, 0, s], m: LIGHT_MAT }
+        : { p: [-s / 2, 1.998, -s / 2], u: [s, 0, 0], v: [0, 0, s], m: LIGHT_MAT };
       quads.push(q);
       lit = {
         kind: LIGHT_KIND.rect,
@@ -168,7 +180,7 @@ function block(cx: number, cz: number, w: number, h: number, d: number, deg: num
 
 /** 場面を作る。材質は部屋の 4 つのあとに足す */
 export function makeScene(id: string, L: LightSpec = DEFAULT_LIGHT): Scene {
-  const R = room(L),
+  const R = room(L, id === 'caustic'),
     b = R.mats.length;
   switch (id) {
     case 'blocks':
@@ -194,12 +206,14 @@ export function makeScene(id: string, L: LightSpec = DEFAULT_LIGHT): Scene {
       };
     }
     case 'caustic':
+      /* 床の反射率を下げて、集光部の色を残す */
+      R.quads[0].m = b + 1;
       return {
         id,
         ...R,
-        mats: [...R.mats, glass(1.5)],
-        spheres: [...R.spheres, { c: [0, 0.5, 0.1], r: 0.5, m: b }],
-        cam: CAM,
+        mats: [...R.mats, glass(1.78, [0.48, 0.91, 1]), surface([0.19, 0.23, 0.32])],
+        spheres: [...R.spheres, { c: [-0.16, 0.41, -0.09], r: 0.41, m: b }],
+        cam: { ...CAM, eye: [0, 0.47, 2], at: [0, 0.47, 0], fov: 0.35, focus: 2.09 },
       };
     case 'dof':
       return {
