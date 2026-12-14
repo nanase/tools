@@ -175,7 +175,11 @@ export function makeScene(id: string, L: LightSpec = DEFAULT_LIGHT): Scene {
       return {
         id,
         ...R,
-        quads: [...R.quads, ...block(0.34, 0.34, 0.6, 0.6, 0.6, -17, 0), ...block(-0.34, -0.3, 0.6, 1.2, 0.6, 17, 0)],
+        quads: [
+          ...R.quads,
+          ...block(0.32, 0.26, 0.62, 0.58, 0.62, -31, 0),
+          ...block(-0.46, -0.51, 0.58, 1.31, 0.56, 29, 0),
+        ],
         cam: CAM,
       };
     case 'rough': {
