@@ -320,16 +320,12 @@ function outs(): void {
   txt('#b-cobt', cobT);
   if (cvCob.getAttribute('aria-label') !== cobT) cvCob.setAttribute('aria-label', cobT);
   txt('#b-sym', sym);
-  txt('#m-sym', sym);
   html('#o-symt', `<i>${sym}</i>`);
   txt('#b-r', rs);
   txt('#o-r', rs);
-  txt('#m-r', rs);
   txt('#b-lam', lamText(lam));
   txt('#o-lam', lamText(lam));
-  txt('#m-lam', lamText(lam));
   txt('#o-p', ps);
-  txt('#m-p', ps);
   let hz: string;
   if (modeCh.value === 'melody') hz = `${MELODY_LO}〜${MELODY_LO * 2 ** MELODY_OCT}<span class="u">Hz</span>`;
   else if (per > 1) hz = `${(WAVE_RATE / per).toFixed(1)}<span class="u">Hz</span>`;

@@ -37,8 +37,6 @@ const pick = (L: readonly ParamDef[], ks: readonly string[]) =>
 ---
 <ToolLayout id="pendulum" note="振子と台車を剛体とし、モータの巻線のインダクタンスと歯車のがたを無視した模型による参考値です。">
   <Fragment slot="desc">レールの上を動く台車に立てた振子（倒立振子）を、PID・極配置・LQR のいずれかの制御で倒れないように支えるシミュレーションです。真下に垂れた振子はエネルギー法で振り上げてから立てます。振子や台車を押すこともできます。</Fragment>
-  <div class="mini" data-mini="op" aria-hidden="true"><span><i>t</i><sub>s</sub><b id="mts"></b></span><span><i>t</i><sub>up</sub><b id="mtu"></b></span><span>|<i>F</i>|<sub>max</sub><b id="mfm"></b></span></div>
-
   <div class="tgrid" data-l="cols">
     <div class="col c1">
       <Panel hid="hd-fig" title="台車と振子" class="a-fig">
@@ -118,14 +116,14 @@ const pick = (L: readonly ParamDef[], ks: readonly string[]) =>
       </Panel>
 
       <Panel hid="hd-out" title="計算結果" class="a-out">
-        <dl class="metrics c3">
+        <dl class="metrics">
           <div class="m m-main"><dt>整定時間 <i>t</i><sub>s</sub></dt><dd><span id="o-ts"></span><span class="m-sub sans hh static" id="o-tss" data-ph="振り上げて切り替えてから、角度 ±2°・位置 ±10 mm に入って 0.5 s 留まるまで"></span></dd></div>
           <div class="m"><dt>振り上げの時間 <i>t</i><sub>up</sub></dt><dd><span id="o-tu"></span><span class="m-sub sans hh static" id="o-tus" data-ph="真下から切り替えるまで（最後の振り上げ）"></span></dd></div>
           <div class="m"><dt>最大の力 |<i>F</i>|<sub>max</sub></dt><dd><span id="o-fm"></span><span class="m-sub sans hh static" id="o-fms" data-ph="振り上げて切り替えてから。電圧の最大 100.0 V"></span></dd></div>
           <div class="m"><dt>台車の最大の変位</dt><dd><span id="o-xm"></span><span class="m-sub sans hh static" id="o-xms" data-ph="振り上げて切り替えてから。レールの端まで 1000 mm"></span></dd></div>
           <div class="m m-wide"><dt>開ループの不安定な極 <i>p</i><sub>+</sub></dt><dd><span id="o-p"></span><span class="m-sub sans" id="o-ps"></span></dd></div>
-          <div class="m m-wide"><dt>閉ループの極</dt><dd><span id="o-cl"></span><span class="m-sub sans" id="o-cls"></span></dd></div>
-          <div class="m m-wide"><dt>状態フィードバックのゲイン <i>K</i></dt><dd><span id="o-k"></span><span class="m-sub sans" id="o-ks"></span></dd></div>
+          <div class="m m-wide pd-col"><dt>閉ループの極</dt><dd><span id="o-cl"></span><span class="m-sub sans" id="o-cls"></span></dd></div>
+          <div class="m m-wide pd-col"><dt>状態フィードバックのゲイン <i>K</i></dt><dd><span id="o-k"></span><span class="m-sub sans" id="o-ks"></span></dd></div>
         </dl>
       </Panel>
 

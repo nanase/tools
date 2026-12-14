@@ -44,11 +44,6 @@ const P = new ParamGroup<Key>(PARAMS, (v, k) => {
     live = new Live(v);
     /* ブイを動かしたら目標位置の入力へ戻す */
     live.onTarget = (r) => P.set('r', r);
-    live.onMeas = (ts, os, e) => {
-      txt('#mts', ts);
-      txt('#mos', os);
-      txt('#mee', e);
-    };
   }
 });
 /* 自動調整: 今の制御対象と初期・目標位置で、条件の中で ITAE が最小のゲインにする */

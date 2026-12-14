@@ -64,7 +64,8 @@
 #k-vd{font-variant-numeric:tabular-nums}
 
 /* 計算結果 */
-.m-wide dd{font-size:16px}
+/* 判定の文は長いと値の右に入らないので、値の下の行へ送る */
+.m-wide dd{font-size:16px;white-space:normal}
 /* 枠線の分だけ行が高くならないよう、行の高さを詰める（判定が出ても消えても値の行の高さを変えない） */
 .vd{display:inline-block;margin-left:6px;padding:0 7px;border:1px solid var(--line-2);border-radius:4px;font-weight:700;line-height:1.15;color:var(--ink)}
 .vd.bad{border-color:var(--warn);color:var(--warn)}

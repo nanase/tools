@@ -13,10 +13,8 @@
 
 /* 計算結果 */
 .a-coef{container-type:inline-size}
+/* 総和・解析長は最後の行にまとめ、2 列のときに最大・最小の行の左右をそろえる */
 .m.o2{order:1}
-/* 3 列のときだけ、振幅の行の右端に総和・解析長を置く（2 列・4 列は最後の行にまとめる） */
-@container (min-width:360px) and (max-width:559.98px){.m.o2{order:0}}
-@container (min-width:560px){.m.o2{grid-column:span 2}}
 /* 係数: 左に b、右に a を縦に並べる */
 .metrics.coef{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,auto);grid-auto-flow:column}
 .coef .m:nth-child(3n+1){border-top:0;padding-top:4px}

@@ -84,9 +84,6 @@ function compute(v: Record<Key, number>): void {
   txt('#o-cs', `E24 の ${fmtF(ce, 3)} なら ${fmtR(fRes(r.L, ce), 'Hz', 4)}`);
   html('#o-bw', ro(r.bw, 'Hz', 3));
   showSrf(r);
-  txt('#mL', fmtR(r.L, 'H', 4));
-  txt('#mQ', sig(r.q, 3, true));
-  txt('#mC', fmtF(r.c, 3, true));
   drawFig(r, v.w, v.s);
   draw3d();
   /* 探す条件のうち基板と周波数の設定が変わったときだけ探し直す */

@@ -407,9 +407,6 @@ function measureOut(): void {
   txt('#o-fms', isMotor() ? `${ev}。電圧の最大 ${fmtR(sim.umaxSeen, 'V', 3)}` : ev);
   html('#o-xm', ro(sim.xmax, 'm', 3));
   txt('#o-xms', `${ev}。レールの端まで ${fmtR(sim.p.rail / 2, 'm', 3)}`);
-  txt('#mts', sim.settle !== null ? fmtR(sim.settle, 's', 3) : DASH);
-  txt('#mtu', sim.tUp !== null ? fmtR(sim.tUp, 's', 3) : DASH);
-  txt('#mfm', fmtR(sim.fmax, 'N', 3));
 }
 
 /* ---------- 動かす ---------- */

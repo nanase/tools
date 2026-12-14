@@ -1,6 +1,6 @@
 /** フォーカシングマスクのページの計算結果: マスクごとの読み値と、臨界焦点範囲・感度・HFD・格子の寸法 */
 
-import { $, setHtml as html, setText as txt } from '@lib/ui/dom';
+import { setHtml as html, setText as txt } from '@lib/ui/dom';
 import { LAMBDA } from './cond';
 import { hfd } from './measure';
 import { sig } from './params';
@@ -22,9 +22,7 @@ export function results(meas: number | null, Y: Float64Array | null, n: number, 
     ms = '',
     et = '',
     ev = '',
-    es = '',
-    miniE = '',
-    miniX = '';
+    es = '';
   const where = (z: number) =>
     Math.abs(z) <= c.cfz
       ? '臨界焦点範囲の中。ピントは合っています'
@@ -45,8 +43,6 @@ export function results(meas: number | null, Y: Float64Array | null, n: number, 
       et = '中央の光条のずれ e';
       ev = meas == null ? DASH : rv(sg3(meas / pitch), 'px');
       es = meas == null ? '' : `${sg3(meas)} µm（幾何光学の予測 ${sg3(r[0])} µm）`;
-      miniE = meas == null ? DASH : `${sg3(meas / pitch)} px`;
-      miniX = est == null ? DASH : `${sgn(est)} µm`;
       break;
     }
     case 'tri':
@@ -56,7 +52,6 @@ export function results(meas: number | null, Y: Float64Array | null, n: number, 
       et = '光条のずれ（扇 1）';
       ev = rv(sg3(r[0] / pitch), 'px');
       es = `${sg3(r[0])} µm`;
-      miniE = `${sg3(r[0] / pitch)} px`;
       break;
     case 'carey':
       mt = '2 つの X の間隔（幾何光学）';
@@ -65,7 +60,6 @@ export function results(meas: number | null, Y: Float64Array | null, n: number, 
       et = '2 つの X の間隔';
       ev = rv(sg3(r[0] / pitch), 'px');
       es = `${sg3(r[0])} µm`;
-      miniE = `${sg3(r[0] / pitch)} px`;
       break;
     case 'hartmann':
     case 'scheiner':
@@ -75,7 +69,6 @@ export function results(meas: number | null, Y: Float64Array | null, n: number, 
       et = '穴の像の間隔';
       ev = rv(sig(r[0] / pitch, 3, true), 'px');
       es = `${sig(r[0], 3, true)} µm`;
-      miniE = `${sig(r[0] / pitch, 3, true)} px`;
       break;
     default:
       mt = '星像の大きさ HFD';
@@ -114,9 +107,4 @@ export function results(meas: number | null, Y: Float64Array | null, n: number, 
     html('#o-per', DASH);
     txt('#o-pers', '格子がありません');
   }
-  txt('#mZ', `${sgn(V.dz)} µm`);
-  txt('#mE', miniE || DASH);
-  txt('#mX', miniX || DASH);
-  $('#mXl').hidden = c.kind !== 'bahtinov';
-  $('#mEl').hidden = !r.length;
 }

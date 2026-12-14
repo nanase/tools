@@ -128,9 +128,6 @@ function clock(ms: number): void {
   txt('#o-date', `${t.y}/${p2(t.mo)}/${p2(t.d)}`);
   html('#o-wd', `${WD[t.wd]}曜日<span class="u">${t.wd}</span>`);
   html('#o-doy', `${t.doy}<span class="u">日目</span>`);
-  txt('#mt', hms);
-  txt('#ms', p2(t.s));
-  txt('#mc', cur.codes[t.s] === 'S' ? 'S' : t.s === 0 ? 'M' : cur.codes[t.s]);
 }
 
 const run = new Choice($('#run'), (v) => {

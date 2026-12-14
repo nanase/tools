@@ -15,7 +15,6 @@
 @media (--pc){
   .tgrid{grid-template-columns:minmax(0,7fr) minmax(0,5fr);grid-template-areas:"c1 c2" "rx rx" "thy thy"}
   .a-rx{grid-area:rx}
-  .a-out .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
 /* レンズ越しの映像（映像そのものはテーマに依らない） */

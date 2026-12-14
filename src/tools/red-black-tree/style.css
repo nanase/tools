@@ -46,6 +46,8 @@
 /* 計算結果 */
 :where(#rb) .ds-res .m-sub dd{font:500 13.5px/1.45 var(--sans)}
 :where(#rb) .ds-res .m-w{grid-column:1/-1}
+/* 利用例は文なので、折り返しても行頭がそろうよう項目名の右に左寄せで組む */
+:where(#rb) .ds-res .m-w dd{display:flow-root;text-align:left}
 
 /* 計算量の表 */
 :where(#rb) .ds-mt{width:100%;min-width:600px;border-collapse:collapse;font-size:12px}

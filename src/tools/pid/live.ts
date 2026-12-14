@@ -186,8 +186,6 @@ export class Live {
 
   /** ブイを動かし終えたとき（入力の目標位置へ戻す） */
   onTarget: (r: number) => void = () => {};
-  /** 計算結果が変わったとき（上部の要約のバー） */
-  onMeas: (ts: string, os: string, e: string) => void = () => {};
 
   constructor(p: In) {
     this.inp = p;
@@ -524,7 +522,6 @@ export class Live {
       html('#o-ee', ro(M.ee, 'm'));
       html('#o-iae', `${plain(M.iae, 4, true)}<span class="u">m·s</span>`);
       html('#o-vm', ro(M.vm, 'm/s'));
-      this.onMeas(M.ts == null ? DASH : fmtR(M.ts, 's'), M.os == null ? DASH : `${M.os.toFixed(1)} %`, fmtR(M.ee, 'm'));
       return;
     }
     const m = this.meter.get();
@@ -541,7 +538,6 @@ export class Live {
     html('#o-ee', ro(m.e, 'm'));
     html('#o-iae', `${plain(m.iae, 4, true)}<span class="u">m·s</span>`);
     html('#o-vm', ro(m.vm, 'm/s'));
-    this.onMeas(m.ts === null ? DASH : fmtR(m.ts, 's'), m.os === null ? DASH : `${m.os.toFixed(1)} %`, fmtR(m.e, 'm'));
   }
 
   /** 折れ線。xs は列の番号から横の位置 */

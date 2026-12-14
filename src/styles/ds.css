@@ -119,7 +119,6 @@
 }
 
 /* 計算結果 */
-.ds-res{grid-template-columns:repeat(3,minmax(0,1fr))}
 .ds-res [hidden]{display:none}
 .ds-rw{overflow-x:auto}
 .ds-rt{width:100%;border-collapse:collapse;font:500 12.5px/1.3 var(--mono);font-variant-numeric:tabular-nums}

@@ -2,7 +2,6 @@
    JJY のページと JJY デコーダで共有する。枠（.a-wave）に container-type を付けて使う */
 .tg:disabled{border-color:var(--line);background:none;color:var(--ink-3);opacity:.6;cursor:default}
 .bi{margin-top:12px}
-@container (max-width:359.98px){.bi .m:nth-child(3){grid-column:1/-1}}
 /* 信号と意味の文は .hh で最も長い文の高さを取ってあるので、1 行に詰めずに折り返す */
 .bi dd.tx.hh{white-space:normal}
 .tc-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;margin-bottom:10px}

@@ -25,7 +25,7 @@
 /* 時刻の横の扇形は src/styles/fan.css（Fan.astro が読み込む） */
 .a-wave{container-type:inline-size}
 .m dd.tx{font:14px/1.6 var(--sans)}
-.m dd .tg{margin-top:6px;display:flex;width:max-content}
+.m dd .tg{display:flex;width:max-content;margin:6px 0 0 auto}
 /* タイムコードは src/styles/timecode.css（Timecode.astro が読み込む） */
 
 /* 動作原理と式 */

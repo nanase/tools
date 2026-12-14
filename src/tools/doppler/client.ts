@@ -577,7 +577,6 @@ function redraw(): void {
   $('#o-fb').innerHTML = M < 1 ? u(fmtN(f0 / (1 - M)), 'Hz') : '—';
   $('#o-fa').innerHTML = u(fmtN(f0 / (1 + M)), 'Hz');
   $('#o-m').textContent = M.toFixed(3);
-  $('#mM').textContent = M.toFixed(2);
 }
 function axes(gr: Graph, f: (y: number) => string): string {
   let a = '';
@@ -615,8 +614,6 @@ function setOut(rs: Emission[]): void {
   $('#o-r').innerHTML = e ? u(e.r.toFixed(1), 'm') : '—';
   $('#o-dl').innerHTML = e ? u(String(Math.round(e.delay * 1000)), 'ms') : '—';
   $('#o-l').innerHTML = e ? u(level(e).toFixed(1), 'dB') : '—';
-  $('#mF').textContent = e ? `${fs[0]} Hz` : '—';
-  $('#mL').textContent = e ? `${level(e).toFixed(0)} dB` : '—';
   $('#o-n').textContent = rs.length >= 2 ? '2 つ（マッハコーンの内側）' : rs.length ? '1 つ' : '未到達';
 }
 

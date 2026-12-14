@@ -266,12 +266,10 @@ function results(c: number): void {
   const deg = (a: number) => sig((2 * a * 180) / Math.PI, 3, true);
   html('#o-fov', rv(deg(fd), '°'));
   txt('#o-fovs', `水平 ${deg(fw)}°・垂直 ${deg(fh)}°（主光線の実光線から）`);
-  txt('#mA', `${deg(fd)}°`);
   html('#o-mag', s.m === 0 ? rv('0', '倍') : rv(sig(Math.abs(s.m), 3, true), '倍'));
   txt('#o-mags', s.m === 0 ? '無限遠' : `1/${sig(1 / Math.abs(s.m), 3, true)}（像は倒立）`);
   html('#o-nw', `F${sig(s.Nw, 3, true)}`);
   txt('#o-nws', s.ext > 1e-6 ? `繰り出し ${sig(s.ext, 3, true)} mm` : '無限遠（繰り出しなし）');
-  txt('#mN', sig(s.Nw, 3, true));
   html('#o-ep', mm(2 * s.rep));
   txt('#o-eps', `最初の面から ${sig(s.zep, 3, true)} mm・射出瞳 ${sig(2 * s.rxp, 3, true)} mm`);
   const il = illum(s, HALF_DIAG, tb);
@@ -309,7 +307,6 @@ function coc(c: number): void {
   const tot = d.far - d.near;
   html('#o-dof', Number.isFinite(tot) ? fmtR(tot / 1000, 'm', 3).replace(/ (\S+)$/, '<span class="u">$1</span>') : '∞');
   txt('#o-dofs', `近点 ${dist(d.near)}・遠点 ${dist(d.far)}（センサから、c = ${sig(c, 3)} mm）`);
-  txt('#mD', Number.isFinite(tot) ? fmtR(tot / 1000, 'm', 3) : '∞');
   html('#o-hyp', fmtR(d.hyper / 1000, 'm', 3).replace(/ (\S+)$/, '<span class="u">$1</span>'));
   txt('#o-hyps', `ピントを合わせると ${dist(d.hyper / 2)} くらいから無限遠まで`);
 }

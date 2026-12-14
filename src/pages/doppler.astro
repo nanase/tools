@@ -16,8 +16,6 @@ const desc =
 ---
 <ToolLayout id="doppler" note="音はこの端末の中で作り、送信しません。">
   <Fragment slot="desc">{desc}</Fragment>
-  <div class="mini" aria-hidden="true"><span><i>f</i><b id="mF">—</b></span><span><i>M</i><b id="mM">—</b></span><span><i>L</i><b id="mL">—</b></span></div>
-
   <div class="tgrid" data-l="fig-cols">
     <Panel hid="hd-fig" title="道路と波面" class="a-fig" fixed>
       <LedToggle slot="aux" id="runBtn" label="走行" on title="音源の走行・停止" />
@@ -102,7 +100,7 @@ const desc =
       </Panel>
 
       <Panel hid="hd-out" title="計算結果" class="a-out">
-        <dl class="metrics c3">
+        <dl class="metrics">
           <div class="m m-main"><dt>いま聞こえる周波数</dt><dd id="o-f">—</dd></div>
           <div class="m"><dt>近づくとき</dt><dd id="o-fb">—</dd></div>
           <div class="m"><dt>遠ざかるとき</dt><dd id="o-fa">—</dd></div>

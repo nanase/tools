@@ -30,14 +30,14 @@
 
 /* results */
 .m-st{grid-column:1/-1}
-@container (min-width:360px){.m-st{grid-column:auto}}
-@container (min-width:560px){.m-st{grid-column:span 2}}
-.m-st dd{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-family:var(--sans);font-size:15px;font-weight:700}
+.m-st dd{display:flex;flex-wrap:wrap-reverse;justify-content:flex-end;align-items:baseline;gap:4px 10px;font-family:var(--sans);font-size:15px;font-weight:700}
 .m-q{margin-left:.5em;font:500 12.5px var(--sans);color:var(--ink-2)}
-#o-x{font-size:17px}
-.m-wide dt{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:.5em}
+/* 組み合わせは素子が増えると長いので、項目名の行の下に置き、入らなければ折り返す */
+.m-wide dt{float:none;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:.5em;max-width:none;margin:0}
 .m-wide .cmb-aux{margin-left:auto;color:var(--ink-3)}
-.m-st .tg{font:500 12.5px/1 var(--sans)}
+#o-x{font-size:17px;white-space:normal}
+/* ボタンは隠れている間も場所を取るので、状態の文の前（入らなければ下の行）に置き、文を右端にそろえる */
+.m-st .tg{order:-1;font:500 12.5px/1 var(--sans)}
 /* 中止ともう一度探索で幅を変えず、探索の行の折り返しを変えない */
 #runBtn{min-width:calc(6em + 22px)}
 

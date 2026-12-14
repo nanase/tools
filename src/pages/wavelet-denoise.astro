@@ -31,8 +31,6 @@ const SC = [
 ---
 <ToolLayout id="wavelet-denoise" toast note="音声はこの端末の中だけで処理し、送信しません。">
   <Fragment slot="desc">ウェーブレットの係数を捨てた音を元の音と聴き比べます。</Fragment>
-  <div class="mini" data-mini="op" aria-hidden="true"><span>SN 比<b id="m-snr">—</b></span><span>残した<b id="m-kept">—</b></span><span id="m-xl">改善<b id="m-x">—</b></span></div>
-
   <div class="tgrid" data-l="own" id="wd" data-m="dn">
     <Panel hid="hd-ab" title="聴き比べ" class="a-ab" fixed>
       <Seg slot="aux" id="ab-mode" label="目的" choices={[['dn', '雑音除去', '雑音を足し、閾値で小さい係数を除去'], ['cp', '圧縮', '大きい順に係数を残して量子化']]} value="dn" />

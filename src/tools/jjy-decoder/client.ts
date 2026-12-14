@@ -783,7 +783,6 @@ function renderStats(v: View): void {
   const [ja, en] = syncState(v);
   txt('#r-sync', ja);
   txt('#s-sync', en);
-  txt('#ms', en);
   let q = null;
   if (v.file) q = v.fr?.q ?? null;
   else if (dec && live.on) {
@@ -928,9 +927,6 @@ function renderTime(v: View): void {
   txt('#o-diffT', diffT);
   txt('#o-aux', aux);
   dateItems(di);
-  txt('#mt', time);
-  const s = selSec(v);
-  txt('#mc', s >= 0 ? p2(s) : '--');
 }
 
 /* ---------- フラグ ---------- */

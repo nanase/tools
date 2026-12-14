@@ -58,12 +58,10 @@ import {
   hzT,
   type Key,
   KINDS,
-  kindOf,
   MODES,
   PARAMS,
   QUANTS,
   RESPS,
-  respAb,
 } from './params';
 import { type FView, freqAxis, frPlot, pzPlot, sRange, TH, timePlot } from './plot';
 import { isStable } from './poly';
@@ -425,12 +423,6 @@ function showResults(): void {
   txt('#o-qn', QN[qz]);
   const ok = isStable(a.map((x) => quantize(x, qz)));
   html('#o-dq', ok ? '<span class="ok">安定</span>' : '<span class="ng">不安定</span>');
-  /* 要約の帯 */
-  txt('#mt', `${kindOf(s.kind).ab} ${respAb(s.resp)}`);
-  txt('#mN', String(D.N));
-  txt('#mf3', M.f3.map((v) => (Number.isFinite(v) ? fmt(v, 'Hz', 4) : '—')).join(' – '));
-  $('#mxs').hidden = M.atten == null;
-  if (M.atten != null) txt('#mas', `${sig(M.atten, 3)} dB`);
 }
 
 /* ---------- 係数 ---------- */

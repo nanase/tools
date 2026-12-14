@@ -593,7 +593,6 @@ function showStat(): void {
     s = m?.s;
   const set = (id: string, h: string) => writeHtml(`#${id}`, h);
   if (!m || !s) {
-    for (const id of ['mN', 'mT', 'mP', 'mV']) $(`#${id}`).textContent = '—';
     $('#d-g').textContent = 'N';
     $('#d-v').textContent = '0.0';
     $('#d-fu').textContent = '0.000';
@@ -624,12 +623,8 @@ function showStat(): void {
   const n = m.rpm,
     T = s.torque,
     P = (T * n * Math.PI) / 30 / 1000;
-  $('#mN').textContent = `${grp(n)} rpm`;
-  $('#mT').textContent = `${fx(T, 2)} N·m`;
-  $('#mP').textContent = `${fx(P, 2)} kW`;
   const kmh = m.v * 3.6,
     gearT = m.shifting ? '–' : m.gear === 0 ? 'N' : String(m.gear);
-  $('#mV').textContent = mode === 'drive' ? `${fx(kmh, 1)} km/h ${gearT === 'N' ? 'N' : `${gearT} 速`}` : '–';
   $('#d-g').textContent = gearT;
   $('#d-v').textContent = fx(kmh, 1);
   $('#d-d').textContent = fx(m.dist / 1000, 2);

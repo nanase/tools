@@ -52,7 +52,8 @@
 :where(#bt) .ds-oo sub,:where(#bt) .ds-c sub,.bt-cx sub{font-size:.72em;vertical-align:-.15em;line-height:0}
 
 /* 計算結果 */
-:where(#bt) .ds-res .m-sub dd{font:500 13.5px/1.45 var(--sans)}
+/* 文の値は字が小さいぶん下げ、項目名と字の並びをそろえる */
+:where(#bt) .ds-res .m-sub dd{padding-top:3px;font:500 13.5px/1.45 var(--sans)}
 :where(#bt) .ds-res .m-w{grid-column:1/-1}
 
 /* 計算量の表 */

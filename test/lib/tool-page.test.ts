@@ -18,7 +18,7 @@ async function page() {
   };
   const other = fakeElement();
   vi.stubGlobal('document', {
-    querySelector: (sel: string) => (sel === '.mini' ? null : other),
+    querySelector: () => other,
     querySelectorAll: (sel: string) => (sel === 'details.clps' ? [box] : []),
     getElementById: () => null,
     addEventListener: () => undefined,
@@ -79,7 +79,7 @@ async function relatedPage(width: number) {
   vi.stubGlobal('requestAnimationFrame', (f: () => void) => frames.push(f));
   const other = fakeElement();
   vi.stubGlobal('document', {
-    querySelector: (sel: string) => (sel === '.mini' ? null : other),
+    querySelector: () => other,
     querySelectorAll: () => [],
     getElementById: (id: string) => (id === 'related' ? box : null),
     addEventListener: () => undefined,
