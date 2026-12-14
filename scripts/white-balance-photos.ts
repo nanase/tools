@@ -25,7 +25,20 @@ const W = 800,
   Q = 90;
 
 /** 写真から作る場面の id */
-const PHOTOS = ['table', 'washroom', 'cake', 'study', 'room', 'cafe'];
+const PHOTOS = [
+  'table',
+  'chart',
+  'washroom',
+  'autumn',
+  'beach',
+  'aquarium',
+  'cake',
+  'study',
+  'cafe',
+  'room',
+  'snowdusk',
+  'snowshop',
+];
 
 type Rgb = [number, number, number];
 const clamp01 = (v: number): number => Math.min(1, Math.max(0, v));
@@ -39,20 +52,76 @@ function scaleChroma([r, g, b]: Rgb, k: number): Rgb {
   return [g2 + dr, g2, g2 + db];
 }
 
-/** 場面ごとの手直し。800×500 の画素 (x, y) の RGB（0〜255）を受けて返す */
-const TWEAKS: Record<string, (c: Rgb, x: number, y: number) => Rgb> = {
-  // タイルと戸の青の明暗を広く使い、白い部分が占める比率を抑える。
-  washroom([r, g, b], _x, y) {
-    if (y >= 342 && y < 436) return [r, g, b];
-    const k = 1 + clamp01((b - g - 18) / 25) * (y >= 436 ? 1.42 : 0.47);
-    return [r, Math.min(255, g * k), Math.min(255, b * k)];
+type Tweak = (c: Rgb, x: number, y: number) => Rgb;
+
+/** 明暗 (R+2G+B)/4 を l にした灰色 */
+const gray = (l: number): Rgb => [l, l, l];
+
+/** 色見本の 24 面の中心（設計座標）。4 段 × 6 列 */
+const CHART_CENTERS = [93, 182, 268, 355].flatMap((cy) =>
+  [128, 238, 348, 458, 568, 678].map((cx) => [cx, cy] as const),
+);
+
+/** 場面ごとの手直し。縮めた写真全体（RGB）を受けて、画素 (x, y) の RGB（0〜255）を直す関数を返す */
+const TWEAKS: Record<string, (src: Uint8Array) => Tweak> = {
+  // 見本の面は平均の明るさをそろえ、紙の質感と左からの光だけを残す。色は分光反射率で付けるので、見本の板は灰色にする。
+  chart(src) {
+    const means = CHART_CENTERS.map(([cx, cy]) => {
+      let sum = 0;
+      for (let y = cy - 30; y < cy + 30; y++)
+        for (let x = cx - 45; x < cx + 45; x++) {
+          const i = (y * W + x) * 3;
+          sum += ((src[i] as number) + 2 * (src[i + 1] as number) + (src[i + 2] as number)) / 4;
+        }
+      return sum / 5400;
+    });
+    return ([r, g, b], x, y) => {
+      if (x < 63 || x >= 741 || y < 40 || y >= 405) return [r, g, b];
+      const l = (r + 2 * g + b) / 4;
+      const k = CHART_CENTERS.findIndex(([cx, cy]) => Math.abs(x - cx) <= 54 && Math.abs(y - cy) <= 42);
+      if (k < 0) return gray(l);
+      const [cx, cy] = CHART_CENTERS[k] as readonly [number, number];
+      if (Math.abs(x - cx) <= 49 && Math.abs(y - cy) <= 37)
+        return gray(250 - x / 100 + Math.max(-12, Math.min(5, l - (means[k] as number))));
+      return gray(Math.min(l, 26 - x / 55));
+    };
   },
+  // タイルと戸の青の明暗を広く使い、白い部分が占める比率を抑える。
+  washroom:
+    () =>
+    ([r, g, b], _x, y) => {
+      if (y >= 342 && y < 436) return [r, g, b];
+      const k = 1 + clamp01((b - g - 18) / 25) * (y >= 436 ? 1.42 : 0.47);
+      return [r, Math.min(255, g * k), Math.min(255, b * k)];
+    },
+  // 水の青みを少し緑側に寄せる。魚や砂、台には掛けない。
+  aquarium:
+    () =>
+    ([r, g, b], _x, y) => {
+      if (y >= 330) return [r, g, b];
+      const water = clamp01((Math.min(g, b) - r - 20) / 70);
+      return [r, Math.min(255, g * (1 + 0.12 * water)), b + (g * 0.8 - b) * water];
+    },
   // クリームや布に残る撮影時の色を抜く。いちごや飾り、炎の周りは色を残す。
-  cake(c, x, y) {
+  cake: () => (c, x, y) => {
     const [r, g, b] = c;
     const cast = (x < 182 && y < 341 && r - g < 7) || y < 96 ? 10 : x > 637 && y < 336 ? 21 : 28;
     let k = clamp01((Math.max(Math.abs(r - g), Math.abs(b - g)) - cast) / 37);
     if (x > 198 && x < 610 && y >= 148 && y < 260) k *= Math.max(clamp01((r - g - 31) / 35), clamp01((b - g) / 18));
+    return scaleChroma(c, k);
+  },
+  // 夕空の色は撮影時に付く。夕日に照らされた左の雪のほかは、雪・空・遠景の色を抜く。
+  snowdusk: () => (c, x, y) => {
+    const [r, g] = c;
+    return scaleChroma(c, x < 320 && y > 100 && y < 335 && r - g > 12 ? 1 : 0);
+  },
+  // 夕空と電球の色は撮影時に付く。雪と空の青み、窓の中の電球色を抜く。
+  snowshop: () => (c, x, y) => {
+    const [r, g, b] = c;
+    let k = 1;
+    if (b > r) k = y > 240 ? 0 : Math.min(0.66, clamp01((b - r - 34) / 70));
+    if (y >= 310 && g > 150) k = 0;
+    if (x > 430 && y < 315 && r > g) k = 0.45;
     return scaleChroma(c, k);
   },
 };
@@ -76,7 +145,7 @@ mkdirSync(OUT, { recursive: true });
 
 for (const id of ids) {
   const src = scaled(join(dir, `${id}.png`)),
-    tweak = TWEAKS[id],
+    tweak = TWEAKS[id]?.(src),
     rgba = new Uint8ClampedArray(W * H * 4);
   for (let i = 0; i < W * H; i++) {
     let c: Rgb = [src[i * 3], src[i * 3 + 1], src[i * 3 + 2]];
