@@ -297,31 +297,51 @@ export function screen(): Uint8ClampedArray {
   for (let i = 0; i < 9; i++) {
     const y = 30 + i * 24;
     if (i === 2) fill(4, y - 4, 104, 20, [210, 224, 246]);
-    fill(10, y, 12, 12, ICON[i % 4]);
+    fill(10, y + 1, 6, 3, ICON[i % 4]);
+    fill(10, y + 3, 14, 9, ICON[i % 4]);
     words(30, y + 2, 70, TXT, 100 + (i % 3));
     words(30, y + 8, 50, SUB, 200 + (i % 2));
   }
   fill(112, 22, 1, H - 22, LINE);
-  /* 本文: 見出し、段落、カード 3 枚、ボタン 2 つ、縞の表 */
-  words(126, 34, 160, TXT, 7);
-  fill(126, 40, 160, 2, TXT);
-  for (let i = 0; i < 4; i++) words(126, 52 + i * 9, 240, SUB, 300 + i);
+  /* 同じ部品を繰り返す集計画面。カードと表の棒は同じ色で対応させる */
+  words(126, 34, 110, TXT, 7);
+  words(126, 44, 124, SUB, 306);
+  box(272, 32, 42, 16, WHITE);
+  fill(280, 38, 17, 4, TXT);
+  fill(303, 39, 5, 2, SUB);
+  fill(324, 32, 46, 16, ACC);
+  fill(331, 39, 8, 2, WHITE);
+  fill(334, 36, 2, 8, WHITE);
+  fill(344, 38, 18, 4, WHITE);
+
+  const series = [
+    [7, 12, 9, 19, 15, 24, 21, 28],
+    [15, 23, 28, 16, 9, 18, 22, 14],
+    [10, 9, 17, 13, 22, 26, 20, 24],
+  ];
   for (let k = 0; k < 3; k++) {
     const x = 126 + k * 84;
-    box(x, 96, 76, 70, WHITE);
-    fill(x + 6, 102, 64, 30, ICON[k]);
-    words(x + 6, 138, 60, TXT, 400 + k);
-    words(x + 6, 146, 50, SUB, 500 + k);
-    fill(x + 6, 154, 30, 7, ACC);
+    box(x, 60, 76, 69, WHITE);
+    fill(x + 7, 68, 7, 7, ICON[k]);
+    words(x + 19, 70, 52, TXT, 400 + k);
+    words(x + 7, 81, 54, SUB, 500 + k);
+    for (let i = 0; i < 8; i++) {
+      const h = series[k][i];
+      fill(x + 7 + i * 8, 121 - h, 6, h, ICON[k]);
+    }
   }
-  fill(126, 180, 70, 18, ACC);
-  words(134, 187, 54, WHITE, 9);
-  box(204, 180, 70, 18, WHITE);
-  words(212, 187, 54, TXT, 10);
-  for (let i = 0; i < 4; i++) {
-    const y = 208 + i * 11;
-    if (i % 2) fill(126, y, 246, 11, [238, 240, 244]);
-    for (let c = 0; c < 4; c++) words(130 + c * 62, y + 4, 50, TXT, 600 + ((i * 4 + c) % 5));
+  box(126, 141, 244, 102, WHITE);
+  fill(127, 142, 242, 16, [228, 233, 240]);
+  for (const x of [134, 151, 229, 280, 337]) fill(x, 148, x === 134 ? 7 : 22, 4, SUB);
+  for (let i = 0; i < 6; i++) {
+    const y = 158 + i * 14;
+    if (i % 2) fill(127, y, 242, 14, [244, 246, 249]);
+    box(134, y + 3, 8, 8, WHITE);
+    words(151, y + 5, 69, TXT, 600 + i);
+    words(229, y + 5, 44, SUB, 700 + i);
+    fill(280, y + 5, 45, 4, LINE);
+    fill(280, y + 5, 8 + series[i % 3][i], 4, ICON[i % 3]);
+    fill(337, y + 5, 22, 4, ACC);
   }
   return d;
 }
