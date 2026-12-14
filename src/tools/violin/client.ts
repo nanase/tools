@@ -42,6 +42,7 @@ import {
   type LhKey,
   levelOf,
   MUTES,
+  PIECE_BOW,
   TUNES,
   type TuneKey,
   VIB_HZ,
@@ -172,11 +173,11 @@ function manualMsg(): Manual {
 function sendManual(): void {
   if (M.bowing) audio.manual(manualMsg());
 }
-/** 曲の弓に掛ける倍率: 弓の値の、既定値に対する比 */
+/** 曲の弓に掛ける倍率: 弓の値の、PIECE_BOW に対する比 */
 const pieceBow = (): PieceBow => ({
-  v: PB.get('vb') / BOW_V.v,
-  f: PB.get('fb') / BOW_F.v,
-  b: PB.get('beta') / BETA.v,
+  v: PB.get('vb') / PIECE_BOW.vb,
+  f: PB.get('fb') / PIECE_BOW.fb,
+  b: PB.get('beta') / PIECE_BOW.beta,
 });
 function sendFeel(): void {
   audio.feel(Number(fl.value), Number(rs.value), pieceBow());
@@ -356,9 +357,9 @@ function bowBands(): void {
         }
         return bowState(a.fb, lo, hi);
       }
-      const kv = a.vb / BOW_V.v,
-        kf = a.fb / BOW_F.v,
-        kb = a.beta / BETA.v,
+      const kv = a.vb / PIECE_BOW.vb,
+        kf = a.fb / PIECE_BOW.fb,
+        kb = a.beta / PIECE_BOW.beta,
         n = [0, 0, 0, 0];
       for (const s of samples) {
         const b = Math.min(BETA.max, Math.max(BETA.min, s.b * kb));
