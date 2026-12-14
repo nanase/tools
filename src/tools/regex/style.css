@@ -17,12 +17,11 @@
 .rx-prow .prow{--sw:0px}
 .rx-prow .c-sym{display:none}
 
-/* 枠線の上の右端 */
+/* 見出しの帯の右端 */
 #rx .pha .seg button,#rx .a-fig .tp-st,#rx .pha .prst{font-family:var(--sans)}
 .led.rx-ok{background:var(--rx-ok);box-shadow:0 0 5px var(--rx-ok)}
 @media (--max-720){
-  #rx .a-fig{padding-top:24px}
-  #rx .a-fig>.ph>.pha{position:static;transform:none;width:100%;margin:0 0 8px;padding:0;background:none;justify-content:flex-end}
+  #rx .a-fig>.ph>.pha{width:100%;justify-content:flex-end}
 }
 
 /* パターンと文章 */

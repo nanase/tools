@@ -203,7 +203,7 @@
 @media (--max-640){
   .pn-w{display:none}
   /* 見出しの右の操作は、見出しと重ならないよう枠の中の 1 行目に下ろす。観測地の小窓は枠の幅いっぱいに */
-  .pn-a-scope>.ph>.pha{position:static;transform:none;background:none;flex-wrap:wrap;justify-content:flex-end;margin:0 0 10px;padding:0}
+  .pn-a-scope>.ph>.pha{flex-wrap:wrap;justify-content:flex-end}
   .pn-a-scope .pn-locw{position:static}
   .pn-a-scope .pn-locpop{left:8px;right:8px;top:62px;width:auto}
   .pn-lab{font-size:10.5px}

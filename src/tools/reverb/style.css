@@ -5,8 +5,8 @@
 .a-fig{order:1}.a-ir{order:2}.a-snd{order:3}.a-room{order:4}.a-out{order:5}.a-thy{order:6}
 @media (--pc){
   .tgrid{grid-template-columns:minmax(0,7fr) minmax(0,5fr);grid-template-rows:auto 1fr auto;grid-template-areas:"fig c2" "c1 c2" "thy thy"}
-  .c2{display:grid;gap:26px;align-content:start}
-  .c1{display:grid;gap:26px;align-content:start}
+  .c2{display:grid;gap:18px;align-content:start}
+  .c1{display:grid;gap:18px;align-content:start}
 }
 .a-fig,.a-out{container-type:inline-size}
 .sbar .right{margin-left:auto}

@@ -3,7 +3,7 @@
 :root{--sf-water:#72ccda;--sf-wall:#304451;--sf-body:#d6e1e2;--sf-wood:#e4ceb0;--sf-rock:#d8d1bd;--sf-rock2:#ac9e82;--sf-air:#f6f7f2;--sf-low:#7a3fc0;--sf-light:#f5ffff;--sf-shade:#886b48;--sf-pump:#377989}
 @media (--dark){:root{--sf-water:#217e94;--sf-wall:#c0d1d6;--sf-body:#30444e;--sf-wood:#514332;--sf-rock:#36342b;--sf-rock2:#72664c;--sf-air:#08090a;--sf-low:#c39bff;--sf-light:#b9f4f6;--sf-shade:#bca17b;--sf-pump:#4ba8b8}}
 
-.sf-main,.sf-side{display:flex;flex-direction:column;gap:26px;min-width:0}
+.sf-main,.sf-side{display:flex;flex-direction:column;gap:18px;min-width:0}
 @media (--pc){
   .sf-grid{grid-template-columns:minmax(0,1.9fr) minmax(330px,1fr);align-items:start}
   .sf-howp,.sf-grid>.a-thy{grid-column:1/-1}

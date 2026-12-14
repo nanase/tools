@@ -12,11 +12,7 @@
 
 /* 回路の選択: ‹ 選択欄 › と回路の説明を 1 行に */
 :is(.ry-pick,.lg-pick){display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:0 0 10px}
-:is(.ry-pv,.lg-pv){display:inline-grid;place-items:center;width:30px;height:30px;padding:0;border:1px solid var(--line-2);border-radius:4px;background:var(--surface);color:var(--ink-2);cursor:pointer}
-:is(.ry-pv,.lg-pv):hover{border-color:var(--ink-3);color:var(--ink)}
-:is(.ry-pv,.lg-pv) svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-:is(.ry-selw,.lg-selw){width:min(240px,calc(100% - 76px))}
-@media (pointer:coarse){:is(.ry-pv,.lg-pv){width:36px;height:36px}}
+:is(.ry-selw,.lg-selw){width:min(304px,100%)}
 :is(.ry-sub,.lg-sub){font-size:12.5px;color:var(--ink-3)}
 
 /* 回路の図の電流の通る線 */

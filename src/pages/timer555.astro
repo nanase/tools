@@ -30,13 +30,15 @@ const playIcon =
     <div class="col">
       <Panel hid="hd-sch" title="回路図" class="a-sch" fixed>
         <div class="t5-pick">
-          <button type="button" class="t5-pv" id="t5-prev" title="前の回路" aria-label="前の回路"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 2.5L4 6l3.5 3.5"/></svg></button>
-          <div class="selbox bold t5-selw"><select id="t5-cir" aria-label="回路" autocomplete="off">
-            {GROUPS.map(([g, ids]) => (
-              <optgroup label={g}>{ids.map((id) => <option value={id} selected={id === 'astable'}>{CIRCUITS.find((c) => c.id === id)?.name}</option>)}</optgroup>
-            ))}
-          </select></div>
-          <button type="button" class="t5-pv" id="t5-next" title="次の回路" aria-label="次の回路"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5L8 6l-3.5 3.5"/></svg></button>
+          <div class="selnav t5-selw">
+            <button type="button" class="t5-pv" id="t5-prev" title="前の回路" aria-label="前の回路"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 2.5L4 6l3.5 3.5"/></svg></button>
+            <div class="selbox bold"><select id="t5-cir" aria-label="回路" autocomplete="off">
+              {GROUPS.map(([g, ids]) => (
+                <optgroup label={g}>{ids.map((id) => <option value={id} selected={id === 'astable'}>{CIRCUITS.find((c) => c.id === id)?.name}</option>)}</optgroup>
+              ))}
+            </select></div>
+            <button type="button" class="t5-pv" id="t5-next" title="次の回路" aria-label="次の回路"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5L8 6l-3.5 3.5"/></svg></button>
+          </div>
           <span class="t5-use" id="t5-use">LED の点滅・ブザー・クロック</span>
         </div>
         <Schematic />

@@ -3,7 +3,7 @@
 @media (--dark){:root{--pc-go:#5ec4dc;--pc-go-bg:#16323a;--pc-st:#f2c230;--pc-st-bg:#3a3018;--pc-mw:#b2a6ec;--pc-mw-bg:#2a2640;--pc-steel:#aab3ba;--pc-steel-2:#6c757d;--pc-hot:#ff7a6b;--pc-hot-bg:#3d2220}}
 
 /* 枠の並び: 機械（全幅）→ ゼンマイと振り子・揺れ・時刻と時打ち → しくみ → 動作原理と式 */
-.pc-3{display:grid;gap:26px 16px;min-width:0}
+.pc-3{display:grid;gap:18px 16px;min-width:0}
 @media (--min-900){.pc-3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 @media (--min-1100){.pc-3{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1.2fr)}}
 .pc-aux{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
@@ -14,7 +14,7 @@
 .pc-sl{font-size:12px;font-weight:700;color:var(--ink-3)}
 .pc-sg .pc-row{margin-top:0}
 .pc-fig .pha{flex-wrap:wrap;justify-content:flex-end}
-@media not all and (--min-900){.pc-fig>.ph>.pha{position:static;transform:none;justify-content:flex-start;padding:0;margin:0 0 10px;background:none}}
+@media not all and (--min-900){.pc-fig>.ph>.pha{justify-content:flex-start}}
 
 /* 機械の図: 左に正面図、右に全体図と文字盤、下に展開図 */
 .pc-a{display:grid;gap:10px 14px;grid-template-columns:minmax(0,1fr)}

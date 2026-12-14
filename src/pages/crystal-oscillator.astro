@@ -37,13 +37,15 @@ const metrics =
       <Panel hid="hd-sch" title="回路" class="a-sch" fixed>
         <Seg slot="aux" id="xo-view" label="表示" choices={[['sch', '回路図'], ['map', '発振する範囲']]} value="sch" nosave />
         <div class="xo-pick">
-          <button type="button" class="xo-pv" id="xo-prev" title="前の水晶" aria-label="前の水晶"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 2.5L4 6l3.5 3.5"/></svg></button>
-          <div class="selbox bold xo-selw"><select id="xo-xt" aria-label="水晶" autocomplete="off">
-            {groups.map((g) => (
-              <optgroup label={g}>{CRYSTALS.filter((x) => x.grp === g).map((x) => <option value={x.id} selected={x.id === 'm16'}>{x.name}</option>)}</optgroup>
-            ))}
-          </select></div>
-          <button type="button" class="xo-pv" id="xo-next" title="次の水晶" aria-label="次の水晶"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5L8 6l-3.5 3.5"/></svg></button>
+          <div class="selnav xo-selw">
+            <button type="button" class="xo-pv" id="xo-prev" title="前の水晶" aria-label="前の水晶"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 2.5L4 6l3.5 3.5"/></svg></button>
+            <div class="selbox bold"><select id="xo-xt" aria-label="水晶" autocomplete="off">
+              {groups.map((g) => (
+                <optgroup label={g}>{CRYSTALS.filter((x) => x.grp === g).map((x) => <option value={x.id} selected={x.id === 'm16'}>{x.name}</option>)}</optgroup>
+              ))}
+            </select></div>
+            <button type="button" class="xo-pv" id="xo-next" title="次の水晶" aria-label="次の水晶"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5L8 6l-3.5 3.5"/></svg></button>
+          </div>
           <span class="xo-use" id="xo-use">マイコン</span>
         </div>
         <div id="xo-schv">

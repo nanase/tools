@@ -9,7 +9,7 @@
 /* 枠の並び: PC は左に図、右に設定と試聴。右の列は図を見ながら操作できるよう画面に留める */
 .os-main{display:contents}
 @media (--pc){
-  .os-main{display:grid;gap:26px 16px;grid-template-columns:minmax(0,1.9fr) minmax(320px,1fr);align-items:start}
+  .os-main{display:grid;gap:18px 16px;grid-template-columns:minmax(0,1.9fr) minmax(320px,1fr);align-items:start}
   .os-side{position:sticky;top:calc(var(--rail-h) + 10px)}
 }
 

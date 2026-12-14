@@ -5,7 +5,7 @@
 
 /* 枠の並び。スマホは図 → 手法 → データ → 計算結果 → しくみ。PC は図の下に 2 列。一覧は図だけを出す */
 .a-fig{scroll-margin-top:calc(var(--rail-h) + 20px)}
-.cl-col2{display:grid;gap:26px 16px;align-content:start;min-width:0}
+.cl-col2{display:grid;gap:18px 16px;align-content:start;min-width:0}
 @media (--min-760){
   #cl{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
   .a-fig,#cl>.a-thy{grid-column:1/-1}
@@ -15,13 +15,12 @@
 .cl-row .c-sym{display:none}
 .led.cl-ok{background:var(--cl-ok);box-shadow:0 0 5px var(--cl-ok)}
 
-/* 枠線の上の右端 */
+/* 見出しの帯の右端 */
 .a-fig>.ph>.pha .seg button{font-family:var(--sans)}
 .a-fig .tp-st{font-family:var(--sans)}
 @media not all and (--max-720){.a-fig>.ph>h2{max-width:calc(100% - 215px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 @media (--max-720){
-  .a-fig{padding-top:24px}
-  .a-fig>.ph>.pha{position:static;transform:none;width:100%;margin:0 0 8px;padding:0;background:none;justify-content:flex-end}
+  .a-fig>.ph>.pha{width:100%;justify-content:flex-end}
 }
 
 /* 凡例と今の手順 */

@@ -6,7 +6,7 @@
   .tgrid{grid-template-columns:minmax(0,7fr) minmax(0,5fr);grid-template-areas:"moon moon" "cal c2" "trio trio" "thy thy"}
   .a-moon{grid-area:moon}.a-cal{grid-area:cal}.trio3{grid-area:trio}
 }
-.trio3{display:grid;gap:26px 16px;align-items:start}
+.trio3{display:grid;gap:18px 16px;align-items:start}
 @media (--min-760){.trio3{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 /* 月の窓: 光の量そのものを描くので、テーマに依らず黒い地 */
@@ -169,5 +169,5 @@
 }
 /* 見出しの右の操作（向きと早送り）は、見出しと重なる幅では惑星のページと同じく枠の中の 1 行目に下ろす */
 @media (--max-420){
-  .a-moon>.ph>.pha{position:static;transform:none;background:none;flex-wrap:wrap;justify-content:flex-end;margin:0 0 10px;padding:0}
+  .a-moon>.ph>.pha{flex-wrap:wrap;justify-content:flex-end}
 }

@@ -1,5 +1,5 @@
 /**
- * ツールのページに共通の動き: 「?」の吹き出し、項目名の吹き出し、「その他」のまとまり、枠の開閉と保存、関連ツールの件数、
+ * ツールのページに共通の動き: 「?」の吹き出し、項目名の吹き出し、「その他」のまとまり、枠の開閉と保存、関連ツールの件数、区切りボタンの塗りの移動（lib/ui/seg-slide.ts）、
  * 行のメッセージと … で省いた文字の吹き出し（lib/ui/bubble.ts）。
  * 各ツールの入口スクリプトから initToolPage() を 1 度だけ呼ぶ。見出し以外の「?」は addTip で足す
  */
@@ -8,6 +8,7 @@ import { perfNow } from '../num/clock';
 import { initClip } from '../ui/bubble';
 import { $, $$ } from '../ui/dom';
 import { FADE_IN, fx, POP_IN, POP_OUT, RM } from '../ui/motion';
+import { initSegSlide } from '../ui/seg-slide';
 import { forget, resetAll, store, stored } from '../ui/store';
 import { RELATED_MAX } from './related';
 import { initSite } from './site';
@@ -243,7 +244,7 @@ function initCollapsible(): void {
 }
 
 /**
- * 見出しのボタンで開閉する枠（Panel.astro。閉じると .shut）。高さを動かす間は、枠線の上に載せた見出しと
+ * 見出しのボタンで開閉する枠（Panel.astro。閉じると .shut）。高さを動かす間は、枠の影と見出しの帯の
  * 右端のボタンを切らないよう、clip-path で下だけを切る。閉じるときは動き終わるまで中を見せる
  */
 function initFold(): void {
@@ -375,4 +376,5 @@ export function initToolPage(): void {
   initRelated();
   initMini();
   initClip();
+  initSegSlide();
 }

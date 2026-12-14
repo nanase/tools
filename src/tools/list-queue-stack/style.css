@@ -14,14 +14,13 @@
 .ls-row .prow{--sw:0px}
 .ls-row .c-sym{display:none}
 
-/* 枠線の上の右端 */
+/* 見出しの帯の右端 */
 #ls .a-fig>.ph>.pha .seg button{font-family:var(--sans)}
 #ls .a-fig .tp-st{font-family:var(--sans)}
 .led.ls-ok{background:var(--ls-ok);box-shadow:0 0 5px var(--ls-ok)}
 #ls .pha .prst{font-family:var(--sans)}
 @media (--max-720){
-  #ls .a-fig{padding-top:24px}
-  #ls .a-fig>.ph>.pha{position:static;transform:none;width:100%;margin:0 0 8px;padding:0;background:none;justify-content:flex-end}
+  #ls .a-fig>.ph>.pha{width:100%;justify-content:flex-end}
 }
 
 /* 図 */

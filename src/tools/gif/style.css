@@ -11,11 +11,10 @@
 .gf-src{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
 .gf-srcl{font-size:13.5px;font-weight:700}
 .gf-srcb{display:inline-flex}
-.gf-seg{display:inline-flex}
-.gf-srcb button{height:32px;padding:0 12px;border:0;background:none;color:var(--ink-3);font:500 12.5px/1 var(--sans);cursor:pointer;white-space:nowrap}
-.gf-srcb button+button,.gf-seg+button{border-left:1px solid var(--line)}
-.gf-srcb button:hover{color:var(--ink)}
-.gf-srcb button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+.gf-seg{display:inline-flex;gap:2px}
+/* くぼみ・押した見た目はサイトの .seg のまま。字と大きさだけ変える */
+.gf-srcb button{height:28px;padding:0 12px;font:500 12.5px/1 var(--sans);white-space:nowrap}
+@media (pointer:coarse){.gf-srcb button{height:32px}}
 .gf-src .msg{min-height:0;flex:1 1 12em}
 
 /* 工程の帯 */
