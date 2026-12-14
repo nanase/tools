@@ -33,21 +33,50 @@ export function motoBg(): HTMLCanvasElement {
   const R = rng(51);
   sky(ctx, -9, -1, 18, 10.5, '#4f8ccc', '#d8e6ee');
   for (let i = 0; i < 5; i++) cloud(ctx, R, -8 + R() * 16, 6 + R() * 2, 0.8 + R() * 0.8);
-  ridge(ctx, -9, 9, 0, (x) => 2.6 + 0.6 * Math.sin(x * 0.27 + 2) + 0.3 * Math.sin(x * 0.8), '#94aab3');
-  ridge(ctx, -9, 9, 0, (x) => 1.9 + 0.35 * Math.sin(x * 0.43 + 0.3), '#7d9a74');
-  for (let i = 0; i < 26; i++)
-    tree(ctx, R, -9 + R() * 18, 1.75 + R() * 0.3, 0.35 + R() * 0.25, R() < 0.5 ? '#4e6e45' : '#5d7d50');
-  // 観客席と柵の幕（文字なし）
-  ctx.fillStyle = '#6b6f75';
-  ctx.fillRect(-9, 1.05, 18, 0.8);
-  for (let row = 0; row < 4; row++)
-    for (let x = -9 + (row % 2) * 0.1; x < 9; x += 0.19) {
-      if (R() < 0.25) continue;
-      const y = 1.12 + row * 0.18;
-      ctx.fillStyle = ['#d14b3a', '#f2f2ee', '#2f5aa6', '#f0b62e', '#2b2e33', '#3f8a4f'][(R() * 6) | 0];
-      ctx.fillRect(x, y, 0.12, 0.1);
-      disc(ctx, x + 0.06, y + 0.15, 0.045, ['#e0b08c', '#a87452', '#f0c9a8'][(R() * 3) | 0]);
+  ridge(ctx, -9, 9, 0, (x) => 3.5 + 0.6 * Math.sin(x * 0.27 + 2) + 0.3 * Math.sin(x * 0.8), '#9fb2ba');
+  ridge(ctx, -9, 9, 0, (x) => 2.85 + 0.3 * Math.sin(x * 0.43 + 0.3), '#86a07c');
+  for (let i = 0; i < 34; i++)
+    tree(ctx, R, -9 + R() * 18, 2.55 + R() * 0.25, 0.28 + R() * 0.18, R() < 0.5 ? '#4e6e45' : '#5d7d50');
+  /* 観客席（段になった席に座る人。通路で区切る）と屋根。人は乗る人より小さく、コースの向こうにある */
+  ctx.fillStyle = '#4f535a';
+  ctx.fillRect(-9, 1.0, 18, 1.75);
+  const rows = 7;
+  const aisle = (x: number) => Math.abs((((x + 9) % 3.6) + 3.6) % 3.6) < 0.32;
+  for (let row = rows - 1; row >= 0; row--) {
+    const y = 1.02 + row * 0.24;
+    ctx.fillStyle = row % 2 ? '#7c8188' : '#868b92';
+    ctx.fillRect(-9, y, 18, 0.06);
+    ctx.fillStyle = 'rgba(0,0,0,.18)';
+    ctx.fillRect(-9, y - 0.02, 18, 0.02);
+    for (let x = -9 + (row % 2) * 0.12 + R() * 0.05; x < 9; x += 0.21 + R() * 0.06) {
+      if (aisle(x) || R() < 0.12) continue;
+      const shirt = ['#d14b3a', '#f2f2ee', '#2f5aa6', '#f0b62e', '#2b2e33', '#3f8a4f', '#e2552b'][(R() * 7) | 0];
+      fillRr(ctx, x, y + 0.05, 0.16, 0.15, 0.04, shirt);
+      disc(ctx, x + 0.08, y + 0.245, 0.05, ['#e0b08c', '#a87452', '#f0c9a8', '#c48d66'][(R() * 4) | 0]);
+      if (R() < 0.3) disc(ctx, x + 0.08, y + 0.27, 0.052, ['#2b2522', '#5a4030', '#e8e2d0'][(R() * 3) | 0]);
     }
+  }
+  for (let x = -9; x < 9.1; x += 3.6) {
+    ctx.fillStyle = '#9a9ea3';
+    ctx.fillRect(x, 1.0, 0.32, 1.72);
+    for (let y = 1.04; y < 2.7; y += 0.12) line(ctx, x, y, x + 0.32, y, 0.012, 'rgba(0,0,0,.15)');
+  }
+  ctx.fillStyle = '#3c4046';
+  ctx.fillRect(-9, 2.72, 18, 0.14);
+  ctx.fillStyle = '#d7dadc';
+  ctx.fillRect(-9, 2.86, 18, 0.04);
+  for (let x = -7.2; x < 9; x += 7.2) {
+    ctx.fillStyle = '#5a5f66';
+    ctx.fillRect(x - 0.05, 1.0, 0.1, 1.75);
+  }
+  // 屋根の陰（上の段ほど暗い）と、遠さのかすみ
+  ctx.fillStyle = grad(ctx, 0, 2.72, 0, 1.0, [
+    [0, 'rgba(30,34,40,.45)'],
+    [1, 'rgba(30,34,40,0)'],
+  ]);
+  ctx.fillRect(-9, 1.0, 18, 1.72);
+  ctx.fillStyle = 'rgba(150,170,185,.22)';
+  ctx.fillRect(-9, 1.0, 18, 1.9);
   for (let x = -9; x < 9; x += 2.4) {
     ctx.fillStyle = ['#e2552b', '#f2f2ee', '#1f4f9a'][Math.abs(Math.round(x / 2.4)) % 3];
     ctx.fillRect(x, 0.45, 2.35, 0.55);

@@ -154,6 +154,9 @@ vec3 moto(vec2 m, float t, vec3 bg) {
   vec2 pos = ${v2(MOTO.lip)} + vec2(${f(MOTO.vx)}*t, ${f(MOTO.vy)}*t - ${f(G / 2)}*t*t);
   vec2 p = rot(m - pos, -(${f(MOTO.pitch0)} + ${f(MOTO_W)}*t));
   float s = ${f(MOTO.spin)}*t;
+  /* コースの土に落ちる影（真下、高いほど淡い）。土は y < 0.45 */
+  vec2 e = (m - vec2(pos.x, 0.08)) / vec2(0.95, 0.12);
+  if (m.y < 0.45) bg *= 1.0 - 0.65*exp(-0.05*pos.y - dot(e, e));
   vec3 c = wheel(bg, uTex2, p - vec2(${f(MOTO.hubs[0])}, 0.0), ${f(MOTO.wr)}, s);
   c = wheel(c, uTex2, p - vec2(${f(MOTO.hubs[1])}, 0.0), ${f(MOTO.wr)}, s);
   return over(sprite(uTex1, ${v4(MOTO.body)}, p), c);
