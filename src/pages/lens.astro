@@ -16,8 +16,6 @@ import Theory from '../tools/lens/Theory.astro';
 ---
 <ToolLayout id="lens" note="映像は公開されたレンズデータのとおりに光線を幾何光学で追跡したものです（回折は近似）。月の模様: NASA's Scientific Visualization Studio の CGI Moon Kit（LRO LROC WAC）· 火星の模様: NASA/USGS Astrogeology Science Center の Viking Global Color Mosaic を加工 · 木星と土星の模様: NASA/ESA Hubble OPAL（PI: Simon, GO13937, STScI, DOI 10.17909/T9G593, CC BY 4.0）を加工 · 土星の環の透け具合: NASA PDS Cassini VIMS · 環の色: NASA/JPL/Space Science Institute（PIA11142）">
   <Fragment slot="desc">写真用のレンズの断面の形（面の曲率・間隔・ガラスの種類）のとおりに、センサの各点から光線をレンズへ逆にたどって 3D の被写体に当て、レンズ越しの映像を作ります。ボケ、被写界深度、球面収差やコマ、像面の湾曲、歪曲、色のにじみ、周辺の暗さが、実際のレンズと同じしくみで現れます。収差のない理想のレンズとも比べられます。</Fragment>
-  <div class="mini" data-mini="op" aria-hidden="true"><span>画角<b id="mA"></b></span><span>被写界深度<b id="mD"></b></span><span>実効 F<b id="mN"></b></span></div>
-
   <div class="tgrid" data-l="own">
 
     <div class="col c1">
@@ -113,7 +111,7 @@ import Theory from '../tools/lens/Theory.astro';
       </Panel>
 
       <Panel hid="hd-out" title="計算結果" class="a-out">
-        <dl class="metrics c3">
+        <dl class="metrics">
           <div class="m m-main"><dt>被写界深度</dt><dd><span id="o-dof"></span><span class="m-sub sans" id="o-dofs"></span></dd></div>
           <div class="m"><dt>画角（対角）</dt><dd><span id="o-fov"></span><span class="m-sub sans" id="o-fovs"></span></dd></div>
           <div class="m"><dt>過焦点距離 <i>H</i></dt><dd><span id="o-hyp"></span><span class="m-sub sans" id="o-hyps"></span></dd></div>

@@ -106,10 +106,6 @@
 #cl-dpar{margin-top:6px}
 
 /* 計算結果 */
-.cl-res .metrics{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:18px}
-.cl-res .m{padding:6px 0 5px;border-top:0}
-.cl-res .m-main{grid-column:auto;padding:6px 0 5px}
-.cl-res .m-main dd{font-size:30px;line-height:1.1}
 .cl-res .u{font-family:var(--sans)}
 /* 大きさの一覧は空の間も消さない（one-view.ts の reserveHeight で最大の行の数の高さを取る。写しで測るので id ではなくクラスで書く） */
 .cl-sz{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:3px 16px;margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}

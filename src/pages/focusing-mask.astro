@@ -44,8 +44,6 @@ const longestNote = longestMaskNote();
 ---
 <ToolLayout id="focusing-mask" note="星の像は、フラウンホーファー回折を波長ごとに計算して足し合わせたものです（大気のゆらぎは近似）。">
   <Fragment slot="desc">望遠鏡の前にピント合わせのマスク（バーティノフマスクなど）を付けたときの星の像を、開口とマスクの形のとおりに波長ごとの回折で計算します。ピントをずらすと、光条や穴の像がどれだけずれるかを、カメラの映像・グラフ・横から見た光の通り道で確かめられます。二重星・星団・好きな画像も光源にできます。</Fragment>
-  <div class="mini" data-mini="op" aria-hidden="true"><span>Δz<b id="mZ"></b></span><span id="mEl">e<b id="mE"></b></span><span id="mXl">推定<b id="mX"></b></span></div>
-
   <div class="tgrid" data-l="own">
 
     <div class="col c1">
@@ -170,7 +168,7 @@ const longestNote = longestMaskNote();
     </div>
 
     <Panel hid="hd-out" title="計算結果" class="a-out">
-      <dl class="metrics c3">
+      <dl class="metrics">
         <div class="m m-main"><dt id="o-mt"></dt><dd><span id="o-mv"></span><span class="m-sub sans hh" id="o-ms" data-ph="臨界焦点範囲の外。センサが焦点より手前にあります。0000 µm 奥へ送ってください"></span></dd></div>
         <div class="m"><dt id="o-et"></dt><dd><span id="o-ev"></span><span class="m-sub sans" id="o-es"></span></dd></div>
         <div class="m"><dt>臨界焦点範囲</dt><dd><span id="o-cfz"></span><span class="m-sub sans static">±2λN²（λ = 550 nm、レイリーの基準）</span></dd></div>

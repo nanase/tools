@@ -25,7 +25,7 @@
 .m-main .m-note{font-size:12.5px;font-weight:400}
 .m dd.rng{font-size:16px}
 /* BPF・BSF では下と上の 2 つの値を 2 行に出す。応答を変えても高さが変わらないよう、いつも 2 行を取る */
-.m dd#o-f3,.m dd#o-fst{min-height:calc(2em * 1.35)}
+.m dd#o-f3,.m dd#o-fst{min-height:2lh}
 /* 端の行の項目名: 入りうる名前を見えない形で同じ升に重ね（client.ts）、いちばん高い名前の高さを取る */
 .iin .c-name:has(>.iir-gh){display:grid;align-items:center}
 .iin .c-name>.iir-gh,.iin .c-name:has(>.iir-gh)>.pn{grid-area:1/1}

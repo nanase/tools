@@ -335,9 +335,6 @@ function outputs(): void {
     html('#o-rng', '制限なし');
     txt('#o-rngs', '気温が高さで変わらないので音は曲がりません');
   }
-  txt('#m-wait', `${r.first.toFixed(1)} s`);
-  txt('#m-dist', `${side} ${fmtKm(d)} km`);
-  txt('#m-len', `${len.toFixed(1)} s`);
   sec.setAttribute(
     'aria-label',
     `横から見た放電路と聞き手。${shown ? `${shapeText(shown.sh, shown.branches)}。` : ''}聞き手は落雷点の${side} ${fmtKm(d)} km、光ってから ${r.first.toFixed(1)} 秒で音が届き、${len.toFixed(1)} 秒鳴り続ける`,

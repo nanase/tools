@@ -14,9 +14,7 @@
 /* results */
 .m-q{margin-left:.5em;font:500 12.5px var(--sans);color:var(--ink-2)}
 .m-es{grid-column:1/-1}
-@container (min-width:360px){.m-es{grid-column:span 2}}
-@container (min-width:560px){.m-es{grid-column:1/-1}}
-.cseq{display:flex;flex-wrap:wrap;gap:4px 14px;font:700 16px/1.5 var(--sans)}
+.cseq{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px 14px;font:700 16px/1.5 var(--sans)}
 .cseq span{display:inline-flex;align-items:center;gap:6px}
 .cseq small{font:500 12.5px var(--mono);color:var(--ink-2)}
 

@@ -96,6 +96,3 @@
 .lvb.cl::after{left:90%}
 .flg,.strl{margin:0;font:500 12px/1.7 var(--mono);color:var(--ink-2);font-variant-numeric:tabular-nums}
 .flg b{font-weight:700;color:var(--ink)}
-
-/* 測定の枠の補足 */
-.a-out .m-sub.hh{display:block}

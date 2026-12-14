@@ -18,8 +18,6 @@ const WD = ['日', '月', '火', '水', '木', '金', '土'];
 ---
 <ToolLayout id="moon" note="月の位置は Meeus の式、標高は NASA LRO LOLA（PDS、NASA's Scientific Visualization Studio の CGI Moon Kit）、色は NASA's Scientific Visualization Studio の CGI Moon Kit、地名は IAU/USGS の惑星地名辞典と Wikipedia（CC BY-SA 4.0）、月食は Eclipse Predictions by Fred Espenak (NASA's GSFC)、本影の色は Mallama (2022) を加工して作成。地球照の明るさは推定です。">
   <Fragment slot="desc">選んだ日時と観測地から見た月を、Meeus の式で計算した位置と、月の自転の向きから描きます。月面の色と標高は NASA の月探査機 LRO のデータで、欠け際ではクレーターの縁や山が影を落とします。満ち欠け・秤動（見える面のゆれ）・距離の変化、月カレンダー、月食の赤銅色も見られます。</Fragment>
-  <div class="mini" aria-hidden="true"><b id="mT"></b><span>月齢<b id="mA"></b></span><span>輝面比<b id="mK"></b></span></div>
-
   <div class="tgrid" data-l="own">
 
     <Panel hid="hd-moon" title="東京から見た月" class="a-moon" fixed>
@@ -95,7 +93,7 @@ const WD = ['日', '月', '火', '水', '木', '金', '土'];
       </Panel>
 
       <Panel hid="hd-out" title="今夜の月" class="a-out">
-        <dl class="metrics c3">
+        <dl class="metrics">
           <div class="m m-main"><dt>月齢</dt><dd><span id="o-mage">—</span><span class="m-sub" id="o-msub"></span></dd></div>
           <div class="m"><dt>月の出</dt><dd id="o-rise">—</dd></div>
           <div class="m"><dt id="o-trt">南中</dt><dd id="o-tr">—</dd></div>

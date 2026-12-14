@@ -236,7 +236,7 @@ describe('雑音除去と圧縮の入力の切り替え', () => {
     p.reply();
     expect(p.busy()).toBe(false);
   });
-  it('音の無い入力へ切り替えると、上の帯の数値と時間の目盛りを消し、周波数の軸と枠は残す', async () => {
+  it('音の無い入力へ切り替えると、聞き比べのボタンの数値と時間の目盛りを消し、周波数の軸と枠は残す', async () => {
     const p = await open();
     const hz = ['100', '300', '1k', '3k', '10k', 'Hz'];
     p.wait();
@@ -245,7 +245,7 @@ describe('雑音除去と圧縮の入力の切り替え', () => {
     page.text.clear();
     p.pickSrc('file');
     p.wait();
-    expect(['#m-snr', '#m-kept', '#m-x'].map((s) => page.text.get(s))).toEqual(['—', '—', '—']);
+    expect([0, 1, 2, 3].map((i) => page.text.get(`#ab-km${i}`))).toEqual(['', '', '', '']);
     expect(p.ticks()).toEqual([...hz, 'rect']);
   });
   it('音が無くなると、再生の頭にあるスカログラムの再生位置の線も消す', async () => {
@@ -290,7 +290,7 @@ describe('雑音除去と圧縮の入力の切り替え', () => {
     p.fail();
     expect(p.busy()).toBe(false);
     expect(page.toast).toHaveBeenCalledTimes(1);
-    expect(page.text.get('#m-snr')).toBe('—');
+    expect(page.text.get('#ab-km1')).toBe('');
     p.pickSrc('test');
     p.wait();
     expect(p.busy()).toBe(true);
@@ -308,7 +308,7 @@ describe('雑音除去と圧縮の入力の切り替え', () => {
     p.gone();
     expect(p.busy()).toBe(false);
     expect(page.toast).toHaveBeenLastCalledWith(CALC_GONE);
-    expect(page.text.get('#m-snr')).toBe('—');
+    expect(page.text.get('#ab-km1')).toBe('');
     const id = p.lastId();
     p.pick('#p-rule', 'sure');
     p.wait();

@@ -294,10 +294,6 @@ function info(): void {
   );
   /* 面の材料の 500 Hz の吸音率 */
   for (const f of FACES) txt(`#a-${f}`, room.mat[f] === OPEN ? '開放' : materialOf(room.mat[f]).a[2].toFixed(2));
-  /* 上の帯 */
-  txt('#mt', ac.closed ? `${f2(ac.eyr[2])} s` : DASH);
-  txt('#mc', p ? `${minus(p.c80[3].toFixed(1))} dB` : DASH);
-  txt('#me', echo);
   syncMode();
 }
 

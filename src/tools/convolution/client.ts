@@ -185,8 +185,6 @@ function draw(): void {
   txt($('#tp-t'), ts);
   txt($('#tp-y'), fmt3(yt));
   txt($('#o-yt'), fmt3(yt));
-  txt($('#m-t'), ts);
-  txt($('#m-yt'), fmt3(yt));
 }
 /** 形が変わったときだけ描くもの（小さい図・周波数・計算結果） */
 function drawStatic(): void {
@@ -202,7 +200,6 @@ function drawStatic(): void {
   txt($('#o-ax'), fmt3(ax));
   txt($('#o-ah'), fmt3(ah));
   txt($('#o-ay'), fmt3(ay));
-  txt($('#m-ay'), fmt3(ay));
   /* 結果を値の行に、足し算を補足に出す（値の行は 1 行で、長い式では結果が … で隠れるため） */
   txt($('#o-len'), mode === 'd' ? `${nz(F.x) + nz(F.hh) - 1} 点` : sec(span(F.x) + span(F.hh)));
   txt($('#o-lens'), mode === 'd' ? `${nz(F.x)} + ${nz(F.hh)} − 1` : `${sec(span(F.x))} + ${sec(span(F.hh))}`);

@@ -38,6 +38,10 @@
 .wb-sw{display:inline-block;width:.9em;height:.9em;margin-right:.3em;border-radius:3px;vertical-align:-.08em;box-shadow:0 0 0 1px var(--line-2)}
 .wb-gb{display:inline-flex;gap:3px;align-items:flex-end;height:.9em;margin-right:.4em;vertical-align:-.05em}
 .wb-gb i{display:block;width:6px;border-radius:1px 1px 0 0}
+/* ゲインの値は長く、スマホの幅では項目名と 1 行に並ばない。並ばなければ値を次の行の右端へ送る */
+.a-out .wb-g{display:flex;flex-wrap:wrap;justify-content:flex-end}
+.a-out .wb-g dt{float:none;margin-right:auto}
+.a-out .wb-g dd{margin-left:12px}
 
 #wb-how{--how-min:340px}
 #wb-how canvas{display:block;width:172px;height:104px;border-radius:2px;background:var(--screen)}
@@ -49,5 +53,4 @@
   .a-cam{grid-column:1;grid-row:1/span 2}
   .a-light{grid-column:2;grid-row:1}
   .a-out{grid-column:2;grid-row:2}
-  .a-out .metrics{grid-template-columns:minmax(0,1fr)}
 }

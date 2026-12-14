@@ -25,11 +25,10 @@
 
 /* 計算結果: 大きさ → 形式と設定（全幅の 1 行）→ 画質 → そのほか。判定に使う PSNR は太字（.key） */
 .a-out .m-main dd{font-size:clamp(26px,7.5cqi,44px)}
-.io-fm dd{display:flex;align-items:baseline;gap:14px}
+.io-fm dd{display:flex;justify-content:flex-end;align-items:baseline;gap:14px}
 .io-fm dd>#o-fmt{flex:none}
 .io-fms{min-width:0;overflow:hidden;text-overflow:ellipsis;font:500 13px/1.35 var(--mono);color:var(--ink-2)}
 .m.key dt,.m.key dd{font-weight:700;color:var(--ink)}
-.io-w2{grid-column:span 2}
 
 /* ファイルの大きさの横の探索の状態。桁が増えても切れないよう縮めない。押すと候補の枠へ移る */
 .io-size{display:flex;align-items:center;gap:10px;min-width:0;white-space:nowrap}

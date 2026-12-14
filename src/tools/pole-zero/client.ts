@@ -394,9 +394,6 @@ function showResults(): void {
   txt('#o-rmax', N ? sig(A.st.rmax, 4, true) : '—');
   txt('#o-k', sig(A.k, 4, true));
   txt('#o-kn', A.kok ? '' : gm === 'peak' ? '最大が ∞ のため 1 にしました' : '直流の振幅が 0 か ∞ のため 1 にしました');
-  txt('#mst', stabText[A.st.s]);
-  txt('#mmx', `${fixed(mx, 2)} dB`);
-  txt('#mord', String(Math.max(N, M)));
   /* 極と零点の一覧 */
   const lab = labels(pts);
   let rows = '';

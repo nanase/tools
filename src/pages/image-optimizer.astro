@@ -46,14 +46,14 @@ const ICON_PIC = 'M4.5 5.5h15v13h-15zM4.5 15.5l4.5-4.5 4 4 2.5-2.5 4 4M15 9.25a1
           </ul>
         </div>
         <!-- 読む順: 大きさ → 形式と設定 → 画質（判定に使う PSNR は太字）→ そのほか -->
-        <dl class="metrics c3">
+        <dl class="metrics">
           <div class="m m-main"><dt>ファイルの大きさ</dt><dd><span class="io-size"><span id="o-size">—</span><a class="io-st" id="o-st" href="#hd-cand" title="候補の枠へ"><i class="io-ic" id="o-ic" aria-hidden="true"></i><span id="o-stt"></span></a></span><span class="m-sub mono" id="o-sizes"></span><span class="m-note" id="o-warn" aria-live="polite"></span></dd></div>
           <div class="m m-wide io-fm"><dt>形式</dt><dd><span id="o-fmt">—</span><span class="io-fms mono" id="o-fmts"></span></dd></div>
           <div class="m" id="m-rgb"><dt>PSNR（RGB）</dt><dd id="o-prgb">—</dd></div>
           <div class="m" id="m-y"><dt>PSNR（Y）</dt><dd id="o-py">—</dd></div>
           <div class="m"><dt>最大の差</dt><dd id="o-max">—</dd></div>
           <div class="m"><dt>1 画素あたり</dt><dd id="o-bpp">—</dd></div>
-          <div class="m io-w2"><dt>元との差</dt><dd id="o-diff">—</dd></div>
+          <div class="m m-wide"><dt>元との差</dt><dd id="o-diff">—</dd></div>
         </dl>
       </Panel>
     </div>

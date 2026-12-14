@@ -68,10 +68,6 @@ function compute(): void {
   drawFr();
   drawImp();
   renderSubst();
-  txt('#mt', type.ab);
-  txt('#mfc', fmt(p.fc, 'Hz'));
-  txt('#mq2', String(Number(p.q.toPrecision(4))));
-  txt('#ma', `${fixed(res.aFc, 2)} dB`);
   setIIR();
   syncPrec();
 }

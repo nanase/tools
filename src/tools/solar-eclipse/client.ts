@@ -249,9 +249,6 @@ function update(): void {
   const total = Math.hypot(g.u, g.v) < -g.L2;
   txt('#o-sb', fluxStr(total ? 1e-4 : Math.max(flux * day, day > 0 ? 1e-4 : 0)));
   txt('#o-sun', `高度 ${(g.alt * R2D).toFixed(1)}° · 方位 ${(g.az * R2D).toFixed(1)}°`);
-  txt('#mT', `${hms(t)} ${tzName()}`);
-  txt('#mO', `${pct(obs)} %`);
-  txt('#mP', phase);
   drawSkyAndSun(g, dk, flux, total);
   if (dirty.curve) drawCurve();
   moveCursor();

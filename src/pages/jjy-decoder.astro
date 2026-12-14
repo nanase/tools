@@ -18,8 +18,6 @@ import Theory from '../tools/jjy-decoder/Theory.astro';
 ---
 <ToolLayout id="jjy-decoder" note="音声はこの端末の中だけで処理し、送信しません。時刻のずれはこの端末の時計と比べています。" toast>
   <Fragment slot="desc">音声から標準電波 JJY のタイムコードを読み取り、信号が表す時刻とフラグに復号します。JJY のページの可聴音のような、正弦波の振幅を高出力と低出力で切り替えた音を読み取れます。</Fragment>
-  <div class="mini" aria-hidden="true"><span>JST<b id="mt">--:--:--</b></span><span>SYNC<b id="ms">IDLE</b></span><span>SEC<b id="mc">--</b></span></div>
-
   <div class="tgrid" data-l="cols">
     <div class="col c1">
       <Panel hid="hd-in" title="入力" class="a-in">

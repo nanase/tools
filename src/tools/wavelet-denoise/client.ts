@@ -202,9 +202,6 @@ function clear(): void {
   html('#pr-tab', '');
   html('#pr-tab-cp', '');
   for (let i = 0; i < 4; i++) txt(`#ab-km${i}`, '');
-  txt('#m-snr', '—');
-  txt('#m-kept', '—');
-  setMiniX(S.mode === 'dn' ? '改善' : 'kbps', '—');
   axes(0);
   drawWave();
 }
@@ -252,9 +249,6 @@ function show(): void {
         m('残した係数', pct(d.kept / d.total), '%'),
     );
     html('#pr-tab', levelTable(d, s.fs));
-    txt('#m-snr', none ? '—' : `${fx(d.snrOut)} dB`);
-    txt('#m-kept', `${pct(d.kept / d.total)} %`);
-    setMiniX('改善', none ? '—' : `${fx(d.snrOut - d.snrIn)} dB`);
   } else {
     const c = r as CpOut,
       row = c.rows.find((x) => x.b === S.basis) ?? c.rows[0],
@@ -270,9 +264,6 @@ function show(): void {
         m('残した係数', pct(c.kept / s.x.length), '%'),
     );
     html('#pr-tab-cp', basisTable(c, pcm));
-    txt('#m-snr', `${fx(row.snr)} dB`);
-    txt('#m-kept', `${pct(c.kept / s.x.length)} %`);
-    setMiniX('kbps', fx(row.kbps, 0));
   }
   heads();
   deck.set(tracks, s.fs);
@@ -283,13 +274,6 @@ function show(): void {
   drawWave();
   syncKeys();
 }
-function setMiniX(label: string, v: string): void {
-  const sp = $('#m-xl'),
-    t = sp.firstChild;
-  if (t && t.nodeType === Node.TEXT_NODE && t.textContent !== label) t.textContent = label;
-  txt('#m-x', v);
-}
-
 /** 段ごとの帯域・σ・λ・残した割合 */
 function levelTable(d: DnOut, fs: number): string {
   let rows = '';

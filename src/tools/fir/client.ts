@@ -177,10 +177,6 @@ function render(): void {
   txt('#o-muls', `対称性を使わないと ${N} 回`);
   html('#o-iir', `楕円 ${r.iir.ellip}<span class="u">次</span>`);
   txt('#o-iirs', `乗算 ${iirMults(r.iir.ellip)} 回・バターワースなら ${r.iir.butter} 次・位相は非直線`);
-  txt('#mt', type.ab);
-  txt('#mn', String(N));
-  txt('#md', `${M} S`);
-  txt('#ma', Number.isFinite(m.atten) ? `${fixed(m.atten, 1)} dB` : '∞');
   designNote();
   drawFr();
   drawImp();

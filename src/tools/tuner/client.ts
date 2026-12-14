@@ -501,9 +501,6 @@ function measure(): void {
       ? `エコー除去 ${flag(m.echoCancellation)} · 雑音抑圧 ${flag(m.noiseSuppression)} · 自動ゲイン ${flag(m.autoGainControl)}`
       : '—',
   );
-  txt($('#mn'), hold && rd ? noteText(rd.tgt + S.tr, nameOpts()) : '—');
-  txt($('#mc'), hold ? `${sg(cs)}¢` : '—');
-  txt($('#mf'), hold && rd ? hz(rd.f) : '—');
 }
 
 /* ---------- 毎フレーム ---------- */
