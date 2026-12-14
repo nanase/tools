@@ -1,6 +1,6 @@
 /** サイフォンの断面図: 例ごとの絵の呼び分けと、図の左上の状態の文言 */
 
-import { COL, type Ctx, fitView, type G, label, len, line } from './fig';
+import { COL, type Ctx, fitView, type G, label, len, line, ST } from './fig';
 import { aquarium, cup, kerosene, toilet } from './home';
 import { height } from './lab';
 import type { Siphon } from './model';
@@ -32,6 +32,8 @@ export function drawScene(
   g.fillStyle = COL.screen;
   g.fillRect(0, 0, W, H);
   g.lineJoin = 'round';
+  ST.small = small;
+  ST.e = small ? 0.75 : 2.2;
   PAINT[sc.id]({ sc, g, V, S, v, small, phase: o.phase ?? 0, pour: o.pour ?? true });
   if (small) return;
   /* 頂上の負圧 */

@@ -27,6 +27,9 @@ export const COL = {
   rock2: '',
   air: '',
   low: '',
+  light: '',
+  shade: '',
+  pump: '',
   mono: '',
   sans: '',
 };
@@ -49,6 +52,9 @@ export function readCols(root: Element): void {
   COL.rock2 = v('--sf-rock2');
   COL.air = v('--sf-air');
   COL.low = v('--sf-low');
+  COL.light = v('--sf-light');
+  COL.shade = v('--sf-shade');
+  COL.pump = v('--sf-pump');
   COL.mono = v('--mono');
   COL.sans = v('--sans');
 }
@@ -60,6 +66,11 @@ export interface View {
   Z: (z: number) => number;
 }
 export const TAU = Math.PI * 2;
+/**
+ * 線の太さ。e は物の輪郭（paint の線）に掛ける倍率で、大きな図は太く、例の選択の小さな絵は細くする（drawScene が決める）。
+ * 輪郭を太くして丸く結ぶのがこのページの画風
+ */
+export const ST = { e: 2, small: false };
 
 export function fitView(view: readonly number[], W: number, H: number, pad = 10): View {
   const [x0, x1, z0, z1] = view,
@@ -89,7 +100,7 @@ export function paint(g: G, fill: string | null, stroke: string | null, lw = 1.2
   }
   if (stroke) {
     g.strokeStyle = stroke;
-    g.lineWidth = lw;
+    g.lineWidth = lw * ST.e;
     g.stroke();
   }
 }
@@ -101,7 +112,7 @@ export function line(g: G, V: View, pts: readonly Pt[], col: string, lw: number,
   g.stroke();
   g.setLineDash([]);
 }
-/** 床・机の面: 線と下の斜線 */
+/** 床・机の面: 太い線と下の斜線 */
 export function floor(g: G, V: View, x0: number, x1: number, z: number): void {
   line(
     g,
@@ -111,17 +122,53 @@ export function floor(g: G, V: View, x0: number, x1: number, z: number): void {
       [x1, z],
     ],
     COL.wall,
-    1.4,
+    ST.small ? 1 : 3,
   );
-  g.strokeStyle = COL.grid2;
-  g.lineWidth = 1;
+  g.save();
+  g.globalAlpha = 0.38;
+  g.strokeStyle = COL.wall;
+  g.lineWidth = ST.small ? 0.8 : 1.2;
   g.beginPath();
-  const y = V.Z(z);
-  for (let x = V.X(x0); x < V.X(x1); x += 9) {
+  const y = V.Z(z),
+    sp = ST.small ? 4 : 9,
+    h = ST.small ? 2.5 : 6;
+  for (let x = V.X(x0) + sp; x < V.X(x1); x += sp) {
     g.moveTo(x, y + 1);
-    g.lineTo(x - 6, y + 7);
+    g.lineTo(x - h, y + 1 + h);
   }
   g.stroke();
+  g.restore();
+}
+/** 木の台: 塗り・上と右の切り口の陰・継ぎ目・輪郭 */
+export function wood(g: G, V: View, x0: number, z0: number, x1: number, z1: number): void {
+  rr(g, V, x0, z0, x1, z1, 0.004);
+  paint(g, COL.wood, null);
+  g.save();
+  g.clip();
+  g.globalAlpha = 0.23;
+  g.fillStyle = COL.shade;
+  const top = Math.min(0.025, (z1 - z0) * 0.1),
+    side = Math.min(0.055, (x1 - x0) * 0.15);
+  g.fillRect(V.X(x0), V.Z(z1), (x1 - x0) * V.k, top * V.k);
+  g.fillRect(V.X(x1 - side), V.Z(z1 - top), side * V.k, (z1 - top - z0) * V.k);
+  g.restore();
+  if (!ST.small) {
+    g.save();
+    g.globalAlpha = 0.76;
+    line(
+      g,
+      V,
+      [
+        [x0 + 0.005, z1 - top],
+        [x1 - 0.005, z1 - top],
+      ],
+      COL.shade,
+      1.6,
+    );
+    g.restore();
+  }
+  rr(g, V, x0, z0, x1, z1, 0.004);
+  paint(g, null, COL.wall, 1.4);
 }
 export function label(
   g: G,
@@ -229,18 +276,22 @@ function tubeWater(g: G, V: View, S: Siphon, inner: number, phase: number): void
   }
   if (S.dst && S.h2 > S.zOut) tubeSeg(g, V, S, sAtZ(S, S.h2, S.L, sC), S.L);
 }
-/** 流れの点 */
-function tubeDots(g: G, V: View, S: Siphon, r: number, sp: number, phase: number, from = 0): void {
+/** 流れの光: 管の中心に、水の向きへ動く短い光の線を並べる */
+function tubeFlow(g: G, V: View, S: Siphon, inner: number, phase: number, small: boolean): void {
   if (S.q <= 1e-9 || S.vapor || !(S.full || S.phi > 0.3)) return;
-  g.fillStyle = COL.ch2;
-  for (let s = from + (phase % 1) * sp; s < S.L; s += sp) {
-    const [x, z] = tubeAt(S, s);
-    g.beginPath();
-    g.arc(V.X(x), V.Z(z), r, 0, TAU);
-    g.fill();
-  }
+  const w = small ? 0.55 : Math.min(2.2, Math.max(1.2, inner * 0.36)),
+    on = w * 2.2,
+    off = w * 6.2;
+  g.strokeStyle = COL.light;
+  g.lineWidth = w;
+  g.lineCap = 'round';
+  g.setLineDash([on, off]);
+  g.lineDashOffset = -(phase % 1) * (on + off);
+  tubeSeg(g, V, S, 0, S.L);
+  g.setLineDash([]);
+  g.lineDashOffset = 0;
 }
-/** 管の本体（壁・中・水・点） */
+/** 管の本体（輪郭・中・水・負圧の区間・流れの光）。中の太さを返す */
 export function tube(
   g: G,
   V: View,
@@ -251,8 +302,8 @@ export function tube(
   small: boolean,
   minW = 5,
 ): number {
-  const tw = Math.max(small ? 3 : minW, S.c.d * V.k + (small ? 1.5 : 3)),
-    inner = Math.max(small ? 1.5 : 3, tw - (small ? 1.5 : 3));
+  const inner = Math.max(small ? 1.45 : minW - 1, S.c.d * V.k),
+    tw = inner + (small ? 1.2 : 4);
   /* 端は切りっぱなし（開いた口）、曲がりは丸く */
   g.lineCap = 'butt';
   g.lineJoin = 'round';
@@ -263,10 +314,18 @@ export function tube(
   g.lineWidth = inner;
   tubeSeg(g, V, S, 0, S.L);
   tubeWater(g, V, S, inner, phase);
-  if (!small) tubeDots(g, V, S, Math.max(1.2, inner * 0.28), Math.max(tw * 2.4, 14) / V.k, phase);
+  /* 上の水面より高い区間は大気圧より低い（負圧）。管が満ちている間だけ紫で描く */
+  if (!small && S.full && !S.vapor && S.zC > S.h1) {
+    const sC = S.s[S.ic];
+    g.strokeStyle = COL.low;
+    g.lineWidth = inner;
+    g.lineCap = 'butt';
+    tubeSeg(g, V, S, sAtZ(S, S.h1, 0, sC), sAtZ(S, S.h1, S.L, sC));
+  }
+  tubeFlow(g, V, S, inner, phase, small);
   return inner;
 }
-/** 容器の水（多角形を水位で切る） */
+/** 容器の水（多角形を水位で切る）。底の濃い帯・斜めの光 2 本・水面の線を重ねる */
 export function vesselWater(g: G, V: View, pts: readonly Pt[], h: number, z0: number): void {
   if (h <= z0 + 1e-6) return;
   const wp = clipBelow(pts, h);
@@ -275,6 +334,40 @@ export function vesselWater(g: G, V: View, pts: readonly Pt[], h: number, z0: nu
   g.fillStyle = COL.water;
   g.fill();
   const xs = wp.filter((p) => Math.abs(p[1] - h) < 1e-9).map((p) => p[0]);
+  const xl = V.X(Math.min(...wp.map((p) => p[0]))),
+    W = V.X(Math.max(...wp.map((p) => p[0]))) - xl,
+    yt = V.Z(h),
+    yb = V.Z(Math.min(...wp.map((p) => p[1]))),
+    D = yb - yt;
+  g.save();
+  poly(g, V, wp);
+  g.clip();
+  g.globalAlpha = 0.24;
+  g.fillStyle = COL.ch2;
+  const deep = Math.min(D * 0.22, ST.small ? 2 : 12);
+  g.fillRect(xl, yb - deep, W, deep);
+  if (D >= (ST.small ? 4 : 10) && W >= (ST.small ? 6 : 20)) {
+    const L = Math.min(D * 0.5, W * 0.3, ST.small ? 6 : 40),
+      top = yt + Math.max(1, D * 0.12),
+      th = L * 0.45,
+      sh = L * 0.7,
+      x = xl + W * 0.34;
+    g.globalAlpha = 0.63;
+    g.fillStyle = COL.light;
+    g.beginPath();
+    g.moveTo(x, top);
+    g.lineTo(x + th, top);
+    g.lineTo(x + th - sh, top + L);
+    g.lineTo(x - sh, top + L);
+    const x2 = x + th * 1.45,
+      L2 = L * 0.58;
+    g.moveTo(x2, top);
+    g.lineTo(x2 + th * 0.45, top);
+    g.lineTo(x2 + th * 0.45 - sh * 0.58, top + L2);
+    g.lineTo(x2 - sh * 0.58, top + L2);
+    g.fill();
+  }
+  g.restore();
   if (xs.length >= 2)
     line(
       g,
@@ -284,18 +377,23 @@ export function vesselWater(g: G, V: View, pts: readonly Pt[], h: number, z0: nu
         [Math.max(...xs), h],
       ],
       COL.ch2,
-      1.5,
+      ST.small ? 0.9 : 2.4,
     );
 }
-/** 落ちる水の筋 */
+/** 落ちる水の筋（水面の線の色で縁取る） */
 export function stream(g: G, V: View, x: number, z0: number, z1: number, w: number, dx = 0): void {
-  g.strokeStyle = COL.water;
-  g.lineWidth = w;
   g.lineCap = 'butt';
-  g.beginPath();
-  g.moveTo(V.X(x), V.Z(z0));
-  g.quadraticCurveTo(V.X(x + dx), V.Z(z0), V.X(x + dx * 1.3), V.Z(z1));
-  g.stroke();
+  for (const [col, lw] of [
+    [COL.ch2, w],
+    [COL.water, w * 0.5],
+  ] as const) {
+    g.strokeStyle = col;
+    g.lineWidth = lw;
+    g.beginPath();
+    g.moveTo(V.X(x), V.Z(z0));
+    g.quadraticCurveTo(V.X(x + dx), V.Z(z0), V.X(x + dx * 1.3), V.Z(z1));
+    g.stroke();
+  }
   g.lineCap = 'round';
 }
 export const streamW = (S: Siphon, max: number) =>
