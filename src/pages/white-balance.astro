@@ -17,7 +17,7 @@ import { LIGHTS, WB_MENU } from '../tools/white-balance/wb';
 
 const lights = LIGHTS.map(([k, n]) => [k, n] as const);
 ---
-<ToolLayout id="white-balance" note="物の反射率と光のスペクトル、仮のカメラの感度から計算した写真です。">
+<ToolLayout id="white-balance" note="物の反射率と光のスペクトル、仮のカメラの感度から計算した写真です。場面の形と材質は、OpenAI の画像生成で作った画像から求めています。実在の場所や物を写したものではありません。">
   <Fragment slot="desc">光の色に合わせて、写真の白を白に戻します。光とカメラの設定を変え、白い物の色の転び方を見ます。</Fragment>
 
   <div class="tgrid">
