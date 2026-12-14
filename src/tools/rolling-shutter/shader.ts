@@ -62,13 +62,16 @@ vec3 over(vec4 s, vec3 d) { return lin(s.rgb) + (1.0 - s.a) * d; }
 vec4 sprite(sampler2D T, vec4 r, vec2 p) {
   vec2 u = vec2((p.x - r.x) / r.z, (r.y + r.w - p.y) / r.w);
   if (u.x < 0.0 || u.x > 1.0 || u.y < 0.0 || u.y > 1.0) return vec4(0.0);
-  return texture(T, u);
+  // 分岐の外や隣の露光時刻を参照せず、1 画素の実寸から縮小率を決める
+  return textureGrad(T, u, vec2(PX / r.z, 0.0), vec2(0.0, PX / r.w));
 }
 /* 車輪の絵を、中心からの位置 q で角 a だけ回して重ねる（前へ進むと時計回り） */
 vec3 wheel(vec3 c, sampler2D W, vec2 q, float r, float a) {
   if (max(abs(q.x), abs(q.y)) >= r * 1.05) return c;
   q = rot(q, a);
-  return over(texture(W, vec2(0.5 + q.x / (2.1*r), 0.5 - q.y / (2.1*r))), c);
+  float du = PX / (2.1*r);
+  vec2 uv = 0.5 + vec2(q.x, -q.y) / (2.1*r);
+  return over(textureGrad(W, uv, vec2(du, 0.0), vec2(0.0, du)), c);
 }
 
 /* ---------- プロペラ（画面の高さを 2 とした単位） ---------- */
