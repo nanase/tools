@@ -15,8 +15,8 @@ export const BOW_V: ParamDef = {
     unit: 'm/s',
     min: 0.05,
     max: 1,
-    v: 0.3,
-    ph: '例 0.3',
+    v: 0.25,
+    ph: '例 0.25',
     step: 0.01,
     big: 0.05,
     s: 3,
@@ -35,8 +35,8 @@ export const BOW_F: ParamDef = {
     unit: 'N',
     min: 0.02,
     max: 8,
-    v: 0.8,
-    ph: '例 0.8',
+    v: 0.5,
+    ph: '例 0.5',
     step: 0.01,
     big: 0.1,
     s: 3,
@@ -56,8 +56,8 @@ export const BETA: ParamDef = {
     unit: '× L',
     min: 0.03,
     max: 0.25,
-    v: 0.1,
-    ph: '例 0.1',
+    v: 0.09,
+    ph: '例 0.09',
     step: 0.005,
     big: 0.02,
     s: 3,
@@ -66,6 +66,12 @@ export const BETA: ParamDef = {
   lin: undefined,
   sign: 'pos',
 };
+
+/**
+ * 曲の弓を楽譜から決めた値のまま弾くときの、弓の欄の値。曲の弓には、欄の値をこの値で割った倍率を掛ける。
+ * 欄の既定値はこれより弱めで、既定のままでも曲に倍率（弓速 0.83・弓圧 0.625・β 0.9）が掛かる。この組で試聴して決めた
+ */
+export const PIECE_BOW: Readonly<Record<BowKey, number>> = { vb: 0.3, fb: 0.8, beta: 0.1 };
 
 /* ---------- 左手 ---------- */
 export type LhKey = 'vw' | 'vh';
