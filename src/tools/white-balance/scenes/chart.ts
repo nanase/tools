@@ -3,7 +3,7 @@ import type { Mat, Scene } from '../scene';
 import { CHART } from '../spectrum';
 
 const CK = CHART.map((_, i) => `c${i}`);
-const mats: Record<string, Mat> = { backdrop: 0.22, board: 0.035 };
+const mats: Record<string, Mat> = { backdrop: 0.22, board: 0.016 };
 CHART.forEach((r, i) => {
   mats[CK[i] as string] = r;
 });
@@ -11,21 +11,21 @@ CHART.forEach((r, i) => {
 export const SCENE: Scene = {
   id: 'chart',
   name: '色見本',
-  pick: [132, 354],
-  refs: [[132, 354, '白の見本']],
+  pick: [132, 364],
+  refs: [[132, 364, '白の見本']],
   mats,
   f(o, x, y, M) {
     o.sp = 0;
     o.id = M.backdrop as number;
     o.sh = 0.85;
-    if (x >= 70 && x <= 730 && y >= 55 && y <= 445) {
+    if (x >= 70 && x <= 730 && y >= 49 && y <= 415) {
       o.id = M.board as number;
       o.sh = 0.9;
       const c = Math.floor((x - 86) / 106),
-        r = Math.floor((y - 71) / 94),
+        r = Math.floor((y - 63) / 88),
         px = x - 86 - c * 106,
-        py = y - 71 - r * 94;
-      if (c >= 0 && c < 6 && r >= 0 && r < 4 && px < 92 && py < 80) {
+        py = y - 63 - r * 88;
+      if (c >= 0 && c < 6 && r >= 0 && r < 4 && px < 92 && py < 74) {
         o.id = M[CK[r * 6 + c] as string] as number;
         o.sh = 0.95 - 0.06 * (x / 800);
       }
