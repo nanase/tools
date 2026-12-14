@@ -4,7 +4,7 @@
  * 表示用の状態（弓速・弓圧・弦の振れなど）は、作った音の標本の番号を付けて主スレッドへ送る
  */
 import type { BodySpec } from './body';
-import { type Frame, type Manual, type Vib, ViolinPlayer } from './player';
+import { type Frame, type Manual, type PieceBow, type Vib, ViolinPlayer } from './player';
 import { type Expr, type Piece, type PieceData, performPiece } from './score';
 import type { VnMsg } from './worklet';
 
@@ -27,7 +27,7 @@ export type SynthIn =
   /* 作っておいた音を捨てて、すぐ鳴らす（曲の開始・停止のとき） */
   | { type: 'flush' }
   /* 揺らぎの倍率・松脂のむら・曲の弓圧の倍率 */
-  | { type: 'feel'; fluct: number; rough: number; press: number }
+  | { type: 'feel'; fluct: number; rough: number; bow: PieceBow }
   /* 弦ごとの調弦のずれ [セント]（0 = E 線 … 3 = G 線） */
   | { type: 'tune'; cent: number[] }
   /* 音の波形の表示に、直前の音を送るか */
@@ -80,7 +80,7 @@ let port: MessagePort | null = null,
   scopeOn = false,
   ringPos = 0,
   sinceWave = 0,
-  feel = { fluct: 1, rough: 0.03, press: 1 },
+  feel = { fluct: 1, rough: 0.03, bow: { v: 1, f: 1, b: 1 } },
   tune = [0, 0, 0, 0],
   /** 初期化で出た例外（曲を始められない理由として返す） */
   initError = '';
@@ -164,8 +164,8 @@ self.onmessage = (e: MessageEvent<SynthIn>) => {
         pump();
       };
     } else if (m.type === 'feel') {
-      feel = { fluct: m.fluct, rough: m.rough, press: m.press };
-      pl?.setFeel(m.fluct, m.rough, m.press);
+      feel = { fluct: m.fluct, rough: m.rough, bow: m.bow };
+      pl?.setFeel(m.fluct, m.rough, m.bow);
     } else if (m.type === 'tune') {
       tune = [...m.cent];
       pl?.setTune(tune);
@@ -176,7 +176,7 @@ self.onmessage = (e: MessageEvent<SynthIn>) => {
       /* 設定まで済んでから使う（途中で例外になったら、初期化していないままにする） */
       const p = new ViolinPlayer(m.fs, m.body);
       p.setVib(m.vib);
-      p.setFeel(feel.fluct, feel.rough, feel.press);
+      p.setFeel(feel.fluct, feel.rough, feel.bow);
       p.setTune(tune);
       pl = p;
       pump();

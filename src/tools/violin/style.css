@@ -57,6 +57,7 @@
 .v-grip{fill:var(--v-leather);stroke:var(--screen-ink);stroke-width:.6}
 .v-frog{fill:var(--v-ebony);stroke:var(--screen-ink);stroke-width:.8}
 .v-eye{fill:var(--v-pearl);stroke:var(--screen-ink);stroke-width:.5}
+.v-windl{fill:none;stroke:var(--screen-ink);stroke-width:.5;opacity:.45}
 .v-plate{fill:none;stroke:var(--v-pearl);stroke-width:1.6}
 .v-mk{fill:var(--ch2);stroke:var(--surface);stroke-width:1}
 .v-stick-l{fill:none;stroke:var(--v-stick);stroke-width:5;stroke-linecap:round}
@@ -105,6 +106,25 @@
 .bs-m .ok{fill:var(--ch1);fill-opacity:.2}
 .bs-m .bar{fill:var(--ink-2)}
 .bs-m .nd{fill:none;stroke:var(--accent);stroke-width:2.5;vector-effect:non-scaling-stroke}
-.bw-st{fill:none;stroke:var(--ink-2);stroke-width:2;stroke-linecap:round;vector-effect:non-scaling-stroke}
-.bw-hr{fill:none;stroke:var(--ink-3);stroke-width:1.3;vector-effect:non-scaling-stroke}
-.bw-fr{fill:var(--ink-2)}
+
+/* 弓の位置の行: 先 20 px・元 44.5 px は縦横比を保ち（0.5 px/mm）、間の棹と毛だけを横に伸ばす */
+.bwm .bw-ic{position:relative;display:flex;height:17px}
+.bwm .bw-ic svg{display:block;height:17px;flex:none}
+.bwm .bw-tip{width:20px}
+.bwm .bw-frog{width:44.5px}
+.bwm .bw-ic svg.bw-mid{flex:1 1 0;width:0;min-width:0}
+.bwm .s{fill:var(--ink-3)}
+.bwm .f,.bwm .e{fill:var(--ink-2)}
+.bwm .m{fill:color-mix(in srgb,var(--ink-3) 55%,var(--surface))}
+.bwm .i{fill:var(--surface)}
+.bwm .h{fill:none;stroke:var(--ink-3);stroke-width:1.2;vector-effect:non-scaling-stroke}
+.bwm .p{fill:none;stroke:var(--surface);stroke-width:1.2;vector-effect:non-scaling-stroke}
+.bwm .bw-nd{position:absolute;top:0;bottom:0;width:2.5px;margin-left:-1.25px;background:var(--accent);left:calc(20px + (100% - 64.5px) * var(--bw-f,.5))}
+.bwm .bs-t{padding:0 37px 0 0}
+
+/* 弓の値の欄の色（client.ts の bowBands）と凡例。色は水晶発振回路のページと同じ */
+:root{--vn-s0:#c3c8c1;--vn-s1:#e3b23c;--vn-s2:#6aab3f;--vn-s3:#d2505a}
+@media (--dark){:root{--vn-s0:#3a4247;--vn-s1:#a87d22;--vn-s2:#3f7d2c;--vn-s3:#a8333d}}
+.vn-bandlg{margin-top:4px}
+.vn-sw{display:inline-block;width:11px;height:11px;margin-right:5px;border-radius:2px;vertical-align:-1px}
+.vn-sw.s0{background:var(--vn-s0)}.vn-sw.s1{background:var(--vn-s1)}.vn-sw.s2{background:var(--vn-s2)}.vn-sw.s3{background:var(--vn-s3)}

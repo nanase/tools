@@ -67,11 +67,7 @@
 .xo-tp{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:10px}
 .xo-rate{margin-left:auto;font-size:12px;color:var(--ink-3);text-align:right}
 
-/* 入力の欄の下端の帯（発振する範囲） */
-/* 欄の地も状態の色で薄く塗り、今の値までの塗り（.sc-f）は同じ色を濃くする */
-.prow .sc.xo-tint{background-image:var(--xo-tint)}
-.prow .sc.xo-tint .sc-f{background-image:var(--xo-tint2);background-color:transparent}
-.prow .sc .xo-band{position:absolute;left:0;right:0;bottom:0;height:3px;border-radius:0 0 3px 3px;pointer-events:none}
+/* 入力の欄の色（発振する範囲）の凡例 */
 .xo-bandlg{margin-top:4px}
 
 /* 計算結果 */

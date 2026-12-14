@@ -41,6 +41,7 @@ vi.mock('../src/lib/page/tool-page', () => ({ initToolPage: () => undefined }));
 vi.mock('../src/lib/audio/room-panel', () => ({ bindRoom: () => () => undefined }));
 vi.mock('../src/lib/music/auto-pause', () => ({ autoPause: () => undefined }));
 vi.mock('../src/lib/ui/scope-input', () => ({ bindWindowCursor: () => undefined }));
+vi.mock('../src/lib/ui/theme', () => ({ onThemeChange: () => undefined, cssVars: () => () => '' }));
 vi.mock('../src/lib/acoustics/wave-view', () => ({
   WaveView: class {
     box = { open: false, addEventListener: () => undefined };
@@ -82,6 +83,7 @@ vi.mock('../src/lib/ui/param', () => ({
       f(v);
     }
     get: (k: string) => number;
+    list = (): number[] => [];
   },
 }));
 vi.mock('../src/lib/ui/choice', () => ({

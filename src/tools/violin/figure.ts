@@ -490,28 +490,59 @@ const HAIR_MM = HAIR * 1000,
     s <= 0 ? 25 : s < 360 ? 10 + 15 * ((360 - s) / 360) ** 2 : 10 + 11.5 * ((Math.min(s, 645) - 360) / 285) ** 2,
   /** 棹の太さの半分（元 4.2 → 頭 2.45） */
   stickR = (s: number) => 4.2 - 1.75 * Math.min(1, Math.max(0, s / 645)),
-  /** 横から見た毛箱（親指を掛ける前の切り欠きを含む）・金具・頭・ねじ（s, o） */
+  /** 横から見た毛箱: 親指を掛ける前の突き出し・のど（切り欠き）・後ろの丸み（s, o） */
   FROG_SIDE: Pts = [
-    [-0.8, 21.2],
-    [-50.2, 21.2],
-    [-50.2, 0.6],
+    [-1, 21.2],
+    [-1.7, 19.7],
+    [-4.6, 18.5],
+    [-9.2, 17.4],
+    [-12.6, 15.9],
+    [-14.7, 13.3],
+    [-15.2, 10.2],
+    [-14.3, 7.6],
+    [-12.3, 5.8],
+    [-10, 5.1],
     [-10, -1.4],
-    [-10, 4.9],
-    [-13, 5.3],
-    [-14.9, 9.1],
-    [-14.3, 13],
-    [-11.3, 15.7],
-    [-5.3, 17.1],
-    [-1.5, 17.7],
+    [-47.6, -1.4],
+    [-49.6, -0.9],
+    [-50.7, 1.4],
+    [-51, 6],
+    [-51, 16],
+    [-50.5, 19.8],
+    [-49.4, 21.2],
+  ],
+  /** 毛箱の後ろの金具（かかと）と、下の面の金具（毛の側） */
+  HEEL_SIDE: Pts = [
+    [-48.8, -1.4],
+    [-49.6, -0.9],
+    [-50.7, 1.4],
+    [-51, 6],
+    [-51, 16],
+    [-50.5, 19.8],
+    [-49.4, 21.2],
+    [-48.6, 21.2],
+    [-49.3, 19.6],
+    [-49.2, 16],
+    [-49.2, 6],
+    [-48.9, 1.6],
+    [-48.1, -0.1],
+  ],
+  SLIDE_SIDE: Pts = [
+    [-10, -1.4],
+    [-48.6, -1.4],
+    [-48.1, 0.1],
+    [-10, 0.1],
   ],
   FERRULE_SIDE: Pts = [
-    [0, -2],
-    [-0.6, 4.4],
-    [-10, 4.9],
-    [-10, -1.4],
+    [-0.2, -1.6],
+    [0.4, 1.4],
+    [0, 4.5],
+    [-10, 5.2],
+    [-10, -1.6],
   ],
-  /** 毛箱の目（貝）の中心と半径 */
-  FROG_EYE = [-33.5, 9.7, 3.6],
+  /** 毛箱の目（貝）の中心と半径。まわりに銀の輪 */
+  FROG_EYE = [-33.5, 10.2, 3],
+  EYE_RING = 0.9,
   HEAD_SIDE: Pts = [
     [650, 0],
     [649.8, 8.9],
@@ -530,7 +561,17 @@ const HAIR_MM = HAIR * 1000,
     [667.8, 2.2],
     [660, 0.7],
   ],
-  BUTTON = [-83, -65.5],
+  BUTTON = [-87, -65.5],
+  /**
+   * ねじ（三つ割りのボタン）: 棹の側から銀の輪・黒檀・銀の輪・黒檀の端（丸める）。[始め, 終わり, 半径, 部品]。
+   * 半径は棹（元 4.2 mm）より少し太い
+   */
+  BUTTON_PARTS: [number, number, number, 'm' | 'e'][] = [
+    [-68.6, -65.5, 4.55, 'm'],
+    [-80.4, -68.6, 4.4, 'e'],
+    [-82.8, -80.4, 4.55, 'm'],
+    [-87, -82.8, 4.3, 'e'],
+  ],
   /** 握りの革と巻き線の範囲 */
   GRIP = [0, 25],
   WIND = [25, 100],
@@ -547,8 +588,13 @@ const BOW_PARTS: [string, string][] = [
   ['stick', 'v-stick'],
   ['wind', 'v-wind'],
   ['grip', 'v-grip'],
+  ['windL', 'v-windl'],
   ['button', 'v-frog'],
+  ['buttonM', 'v-ferrule'],
   ['frog', 'v-frog'],
+  ['slide', 'v-ferrule'],
+  ['heel', 'v-ferrule'],
+  ['eyeR', 'v-ferrule'],
   ['eye', 'v-eye'],
   ['ferrule', 'v-ferrule'],
   ['head', 'v-stick'],
@@ -808,7 +854,35 @@ export class ViolinFigure {
     setD(B.stick, stickBand(BUTTON[1], 646, 0));
     setD(B.wind, stickBand(WIND[0], WIND[1], 0.5));
     setD(B.grip, stickBand(GRIP[0], GRIP[1], 1));
-    setD(B.button, stickBand(BUTTON[0], BUTTON[1], 0.6));
+    /* ねじ: 筒の帯。黒檀の端は後ろを丸める */
+    const band = (s0: number, s1: number, r: number, round: boolean) => {
+      const up: number[][] = [],
+        dn: number[][] = [];
+      for (let k = 0; k <= 8; k++) {
+        const s = s0 + ((s1 - s0) * k) / 8,
+          rr = round ? r * Math.sqrt(Math.max(0.15, 1 - (Math.max(0, s0 + 1.6 - s) / 1.6) ** 2)) : r;
+        up.push([s, oc(s) + rr]);
+        dn.push([s, oc(s) - rr]);
+      }
+      return poly(up.concat(dn.reverse()));
+    };
+    setD(
+      B.button,
+      BUTTON_PARTS.filter((b) => b[3] === 'e')
+        .map((b) => band(b[0], b[1], b[2], b[0] === BUTTON[0]))
+        .join(''),
+    );
+    setD(
+      B.buttonM,
+      BUTTON_PARTS.filter((b) => b[3] === 'm')
+        .map((b) => band(b[0], b[1], b[2], false))
+        .join(''),
+    );
+    /* 巻き線の筋（3 mm ごと） */
+    let wl = '';
+    for (let s = WIND[0] + 3; s < WIND[1] - 1; s += 3)
+      wl += `M${P(s, oc(s) + stickR(s) + 0.5)}L${P(s + 0.8, oc(s) - stickR(s) - 0.5)}`;
+    setD(B.windL, wl);
     if (top) {
       /*
        * 上から: 毛箱（幅 13 mm）は棹と毛の下に、頭は先の端に。目は毛箱の横の面にあるので見えない。
@@ -835,6 +909,17 @@ export class ViolinFigure {
         ]),
       );
       setD(B.eye, '');
+      setD(B.eyeR, '');
+      setD(B.slide, '');
+      setD(
+        B.heel,
+        poly([
+          [-48.4, -10],
+          [-48.4, 3],
+          [-50.2, 3],
+          [-50.2, -10],
+        ]),
+      );
       setD(
         B.head,
         poly([
@@ -850,15 +935,18 @@ export class ViolinFigure {
     } else {
       setD(B.frog, poly(FROG_SIDE));
       setD(B.ferrule, poly(FERRULE_SIDE));
+      setD(B.heel, poly(HEEL_SIDE));
+      setD(B.slide, poly(SLIDE_SIDE));
       const e = at(FROG_EYE[0], FROG_EYE[1], 0),
         r = Math.hypot(
           ...at(FROG_EYE[0] + FROG_EYE[2], FROG_EYE[1], 0)
             .map((x, i) => x - e[i])
             .slice(0, 2),
         );
+      setD(B.eyeR, circ(e[0], e[1], r * (1 + EYE_RING / FROG_EYE[2])));
       setD(B.eye, circ(e[0], e[1], r));
       setD(B.head, poly(HEAD_SIDE));
-      setD(B.plate, `M${P(675.8, 6.4)}L${P(667.8, 2.2)}L${P(660, 0.7)}`);
+      setD(B.plate, `M${P(675.6, 6.6)}L${P(674.2, 4.6)}L${P(667.8, 2.4)}L${P(660, 0.9)}`);
     }
     /* 弓の中ほどの印（棹の上のひし形） */
     const m = oc(MID),

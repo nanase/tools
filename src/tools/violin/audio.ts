@@ -9,7 +9,7 @@ import { IdleSuspend } from '@lib/audio/idle-suspend';
 import { MasterOut } from '@lib/audio/master-out';
 import type { ReverbSpec } from '@lib/audio/reverb';
 import type { BodySpec } from './body';
-import type { Frame, Manual, Vib } from './player';
+import type { Frame, Manual, PieceBow, Vib } from './player';
 import type { Expr, Piece, PieceData } from './score';
 import type { SynthIn, SynthOut } from './synth';
 import type { PosMsg, VnMsg } from './worklet';
@@ -41,7 +41,7 @@ export class ViolinAudio {
   private seq = 0;
   /** 計算の Worker が壊れた（読み込めない、初期化できないなど）。もう鳴らせない */
   broken = false;
-  private feelV = { fluct: 1, rough: 0.03, press: 1 };
+  private feelV = { fluct: 1, rough: 0.03, bow: { v: 1, f: 1, b: 1 } as PieceBow };
   private tuneV = [0, 0, 0, 0];
   private scopeOn = false;
   /** 直前の音が届いたとき（音の波形の表示） */
@@ -170,10 +170,10 @@ export class ViolinAudio {
     else this.send({ type: 'vib', vib: v });
   }
 
-  /** 揺らぎの倍率・松脂のむら・曲の弓圧の倍率 */
-  feel(fluct: number, rough: number, press: number): void {
-    this.feelV = { fluct, rough, press };
-    this.send({ type: 'feel', fluct, rough, press });
+  /** 揺らぎの倍率・松脂のむら・曲の弓に掛ける倍率 */
+  feel(fluct: number, rough: number, bow: PieceBow): void {
+    this.feelV = { fluct, rough, bow };
+    this.send({ type: 'feel', fluct, rough, bow });
   }
 
   /** 弦ごとの調弦のずれ [セント]（0 = E 線 … 3 = G 線） */

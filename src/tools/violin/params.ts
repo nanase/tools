@@ -34,14 +34,15 @@ export const BOW_F: ParamDef = {
     sub: '弓を弦に押し付ける力（重音は 2 本の和）。弱すぎるとかすれた音、強すぎるとつぶれた音',
     unit: 'N',
     min: 0.02,
-    max: 4,
+    max: 8,
     v: 0.8,
     ph: '例 0.8',
     step: 0.01,
     big: 0.1,
     s: 3,
   }),
-  list: linList(0.02, 4, 0.02),
+  /* 0.02〜8 N は桁が広いので、小さいほど刻みを細かくする（欄の上では対数に近い並び） */
+  list: [...linList(0.02, 0.2, 0.01), ...linList(0.25, 2, 0.05), ...linList(2.25, 8, 0.25)],
   lin: undefined,
   sign: 'pos',
 };
@@ -144,22 +145,6 @@ export const DIST: ParamDef = lin({
 /* ---------- 演奏と音 ---------- */
 /** 音量の初期値 [dB]（0 dB で、1 m 先の音圧 1 Pa をフルスケールにする） */
 export const VOL0 = -16;
-/** 曲で使う弓圧の、標準に対する割合 [%] */
-export const PRESS: ParamDef = lin({
-  k: 'bowp',
-  nm: '弓圧',
-  sym: '',
-  name: '弓圧',
-  sub: '曲で弦に掛ける弓圧の、標準（弦ごとに Schelleng の上限の約 0.39 倍）に対する割合。演奏中も変えられる。小さすぎるとかすれた音、大きすぎるとつぶれた音になる',
-  unit: '%',
-  min: 40,
-  max: 200,
-  v: 100,
-  ph: '例 80',
-  step: 5,
-  big: 10,
-});
-
 /* ---------- 選択肢 ---------- */
 /** 弓が触れる弦の組（弓の傾きの 7 段）。s は弦（0 = E 線 … 3 = G 線） */
 export const LEVELS = [

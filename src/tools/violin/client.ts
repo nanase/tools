@@ -23,7 +23,10 @@ import { initToolPage } from '@lib/page/tool-page';
 import { choice } from '@lib/ui/choice';
 import { $, setHtml as html, setText as txt } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
+import { paintBand } from '@lib/ui/param-band';
+import { posOf } from '@lib/ui/param-core';
 import { bindWindowCursor } from '@lib/ui/scope-input';
+import { cssVars, onThemeChange } from '@lib/ui/theme';
 import { ViolinAudio } from './audio';
 import { BODY_DEFAULT, type BodySpec, BRIDGE, makeBody } from './body';
 import { MU_INF, MU_S } from './bow';
@@ -39,7 +42,6 @@ import {
   type LhKey,
   levelOf,
   MUTES,
-  PRESS,
   TUNES,
   type TuneKey,
   VIB_HZ,
@@ -47,7 +49,7 @@ import {
   VOL0,
 } from './params';
 import { OPEN } from './perform';
-import { type Frame, HAIR, type Manual } from './player';
+import type { Frame, Manual, PieceBow } from './player';
 import { BH, bodyPlot, bodyRead } from './plot';
 import { type Expr, type Piece, type PieceData, performPiece, pieceOf } from './score';
 import { loadScore } from './scores/load';
@@ -92,6 +94,7 @@ const PB = new ParamGroup<BowKey>([BOW_V, BOW_F, BETA], () => {
   if (!started) return;
   bowMetrics();
   sendManual();
+  sendFeel();
 });
 const fl = choice<string>('fl', () => sendFeel());
 const rs = choice<string>('rs', () => sendFeel());
@@ -128,12 +131,6 @@ new ParamGroup<PlayKey>([TEMPO, outVol(VOL0)], (v, k) => {
   if (started && k === 'tempo') retempo();
   /* 生成時の 1 回目（k なし）は、演奏の操作を作る前 */
   if (k) transport.refresh();
-});
-/** 曲の弓圧の倍率 */
-let pressK = 1;
-new ParamGroup<'bowp'>([PRESS], (v) => {
-  pressK = v.bowp / 100;
-  if (started) sendFeel();
 });
 
 /* ---------- 図 ---------- */
@@ -175,8 +172,14 @@ function manualMsg(): Manual {
 function sendManual(): void {
   if (M.bowing) audio.manual(manualMsg());
 }
+/** 曲の弓に掛ける倍率: 弓の値の、既定値に対する比 */
+const pieceBow = (): PieceBow => ({
+  v: PB.get('vb') / BOW_V.v,
+  f: PB.get('fb') / BOW_F.v,
+  b: PB.get('beta') / BETA.v,
+});
 function sendFeel(): void {
-  audio.feel(Number(fl.value), Number(rs.value), pressK);
+  audio.feel(Number(fl.value), Number(rs.value), pieceBow());
 }
 function sendVib(): void {
   audio.setVib({ on: vib.value === '1', cent: PL.get('vw'), hz: PL.get('vh') });
@@ -292,6 +295,88 @@ const fMin = (q: number, stopped: boolean, beta: number) =>
 const fMax = (q: number, v: number, beta: number) => (2 * z0Of(STRINGS[q], tuneC[q]) * v) / (beta * DMU);
 /** 弦 q の振動する長さ [m] */
 const lenOf = (q: number, n: number) => L0 * 2 ** (-(n - OPEN[q]) / 12);
+/* ---------- 弓の値の欄の色 ---------- */
+/** 欄の色: 0 かすれる・1 余裕が少ない・2 よく鳴る・3 つぶれる（水晶発振回路のページと同じ色） */
+const bandColors = () => {
+  const c = cssVars();
+  return [c('--vn-s0', '#c3c8c1'), c('--vn-s1', '#e3b23c'), c('--vn-s2', '#6aab3f'), c('--vn-s3', '#d2505a')];
+};
+/** 弓圧 F が、下限 lo と上限 hi に対してどの状態か。上限の 0.8 倍より上と下限の 1.3 倍より下は余裕が少ない */
+const bowState = (F: number, lo: number, hi: number) =>
+  F > hi ? 3 : F < lo ? 0 : F > 0.8 * hi || F < 1.3 * lo ? 1 : 2;
+/** 曲で聞いた弓の値（倍率を掛ける前）: 時刻 [s]・弦・押さえているか・弓速・弓圧・β */
+interface BowSample {
+  t: number;
+  q: number;
+  stopped: boolean;
+  v: number;
+  F: number;
+  b: number;
+}
+/** 曲の色に使う長さ [s] と、記録の間隔 [s] */
+const SAMPLE_SPAN = 6,
+  SAMPLE_DT = 0.05;
+let samples: BowSample[] = [],
+  sampledAt = 0,
+  bandsAt = 0;
+/** 曲の弓の値を記録する（倍率で割って、倍率を掛ける前の値にする）。弓を当てて動かしている弦だけ */
+function sampleBow(f: Frame, now: number): void {
+  if (now - sampledAt < SAMPLE_DT) return;
+  sampledAt = now;
+  const k = pieceBow(),
+    v = Math.abs(f.vb);
+  if (v < 0.1) return;
+  for (let q = 0; q < 4; q++)
+    if (f.c[q] > 0.5 && f.f[q] > 0)
+      samples.push({ t: now, q, stopped: f.n[q] - OPEN[q] > 0.05, v: v / k.v, F: f.f[q] / k.f, b: f.b[q] / k.b });
+  const i = samples.findIndex((s) => s.t > now - SAMPLE_SPAN);
+  if (i > 0) samples = samples.slice(i);
+}
+/**
+ * 弓の値の欄を塗る。曲の演奏中は、記録した音のうちの割合で決める（かすれる・つぶれるが 3 割以上なら多いほう、
+ * よく鳴るが 8 割以上ならよく鳴る、ほかは余裕が少ない）。ほかのときは、手で弾く弦の弓圧の上限と下限で決める
+ */
+function bowBands(): void {
+  const C = bandColors(),
+    cur = { vb: PB.get('vb'), fb: PB.get('fb'), beta: PB.get('beta') },
+    piece = !!P && samples.length >= 10,
+    strs = levelStrings();
+  for (const d of [BOW_V, BOW_F, BETA]) {
+    const k = d.k as BowKey,
+      L = PB.list(k);
+    if (L.length < 2) continue;
+    const st = L.map((x) => {
+      const a = { ...cur, [k]: x };
+      if (!piece) {
+        let lo = 0,
+          hi = 0;
+        for (const q of strs) {
+          lo += fMin(q, M.stop[q] > 0, a.beta);
+          hi += fMax(q, a.vb, a.beta);
+        }
+        return bowState(a.fb, lo, hi);
+      }
+      const kv = a.vb / BOW_V.v,
+        kf = a.fb / BOW_F.v,
+        kb = a.beta / BETA.v,
+        n = [0, 0, 0, 0];
+      for (const s of samples) {
+        const b = Math.min(BETA.max, Math.max(BETA.min, s.b * kb));
+        n[bowState(s.F * kf, fMin(s.q, s.stopped, b), fMax(s.q, s.v * kv, b))]++;
+      }
+      const N = samples.length;
+      if (n[0] + n[3] >= 0.3 * N) return n[0] >= n[3] ? 0 : 3;
+      return n[2] >= 0.8 * N ? 2 : 1;
+    });
+    paintBand(
+      $(`#p-${k} .sc`),
+      st.map((i) => C[i]),
+      L.map((x) => posOf(L, (y) => y, x)),
+    );
+  }
+}
+onThemeChange(() => bowBands());
+
 function bowMetrics(): void {
   const q = manLead(),
     beta = PB.get('beta'),
@@ -301,6 +386,7 @@ function bowMetrics(): void {
   html('#m-fmin', ro(fMin(q, stopped, beta), 'N', 3));
   html('#m-xb', ro(beta * lenOf(q, OPEN[q] + M.stop[q]), 'm', 3));
   html('#m-slip', `${(100 * beta).toFixed(1)}<span class="u">%</span>`);
+  bowBands();
 }
 
 /** 調弦した開放弦の第 1 部分音（弦の曲げの硬さと駒との結合を除く）と張力 */
@@ -645,10 +731,11 @@ function meters(f: Frame | null, v: View): void {
   meter('v', speed, 0, 1, 0.1, 0.6, speed.toFixed(2));
   meter('f', v.fb, 0, 4, lo, hi, v.fb.toFixed(2));
   meter('b', beta, 0, 0.25, 0.05, 0.15, beta.toFixed(3));
-  /* 演奏者から見た向き（元が右）。下げ弓では、弦に触れる点が先の側（左）へ動く */
+  /* 演奏者から見た向き（元が右）。下げ弓では、弦に触れる点が先の側（左）へ動く。
+     針の位置は、横に伸ばす中の SVG（棹の 0〜640 mm）の左端からの割合 */
   const pos = f ? f.pos : POS0,
-    x = 287 - (287 - 11) * (pos / HAIR);
-  $('#bm-p-nd').setAttribute('d', `M${x.toFixed(1)} 0V10`);
+    x = 1 - pos / 0.64;
+  $('#bm-p-nd').style.setProperty('--bw-f', x.toFixed(4));
   digits('p', pos.toFixed(2));
 }
 /** 弾いている音の表示（図の左上。弦ごとに 1 行、高い弦から） */
@@ -704,13 +791,23 @@ function results(f: Frame | null, v: View): void {
 const HEARD_BEFORE = 2,
   HEARD_AFTER = 4;
 function tick(): void {
-  const f = heard();
+  const f = heard(),
+    now = nowS();
   if (f && P) {
     const on = [0, 1, 2, 3].filter((q) => f.c[q] > 0.3);
     if (on.length) lastTouch = on;
+    sampleBow(f, now);
+  } else if (samples.length) {
+    /* 曲を止めたら、手で弾く弦の色に戻す */
+    samples = [];
+    bowBands();
+  }
+  if (P && now - bandsAt > 0.25) {
+    bandsAt = now;
+    bowBands();
   }
   const v = viewOf(f);
-  fig.draw(v, nowS(), view.value === 'top');
+  fig.draw(v, now, view.value === 'top');
   meters(f, v);
   noteBar(f && (P || M.bowing || f.c.some((c) => c > 0)) ? f : null);
   results(f, v);
