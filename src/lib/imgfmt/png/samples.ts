@@ -112,7 +112,7 @@ export const PHOTO_W = 384;
 export const PHOTO_H = 256;
 
 /** 写真風: 夕方の空・山・湖。撮った写真のように、わずかな雑音を足す */
-export function photo(): Uint8ClampedArray {
+export function originalPhoto(): Uint8ClampedArray {
   const W = PHOTO_W,
     H = PHOTO_H,
     d = new Uint8ClampedArray(W * H * 4),
@@ -166,6 +166,86 @@ export function photo(): Uint8ClampedArray {
     }
   return d;
 }
+
+/** 夕映えの湖。PNG と、半分に縮める GIF とで同じ風景を使う。 */
+export function sunset(): Uint8ClampedArray {
+  const w = PHOTO_W,
+    d = new Uint8ClampedArray(w * PHOTO_H * 4),
+    random = rng(11),
+    noise = valueNoise(9),
+    shore = 158,
+    sunX = 266,
+    sunY = 101;
+  const unit = (v: number): number => Math.min(1, Math.max(0, v));
+  // 岸までを先に描く。山の起伏と木立の高さは列ごとに一度だけ求める。
+  for (let x = 0; x < w; x++) {
+    const dx = x - sunX,
+      distance = Math.abs(dx),
+      haze = Math.exp(-distance / 80),
+      crags = (u: number): number =>
+        16 * noise(u / 26, 1) + 9 * noise(u / 10, 2) + 5 * noise(u / 4, 3) + 2 * noise(u, 4),
+      far = 145 - crags(x) - Math.max(0, 54 - Math.abs(x - 94) * 0.48, 35 - Math.abs(x - 164) * 0.56, (x - 301) * 0.44),
+      mid = 155 - crags(x + 300) * 0.68 - Math.max((198 - x) * 0.26, (x - 272) * 0.33, 0),
+      near = 164 - Math.max((215 - x) * 0.21, (x - 278) * 0.27) - 9 * noise(x / 42, 7),
+      trees = near - (1 + (7 * Math.abs(x - 240)) / 240) * (random() + noise(x / 3, 8));
+    for (let y = 0; y <= shore; y++) {
+      const t = unit(y / 124),
+        sd = Math.hypot(dx, y - sunY),
+        glow = Math.exp(-sd / 43),
+        // 横にたなびく薄雲。遠くほど上下の間隔を狭める。
+        v = y / (24 - t * 10) + 0.6 * noise(x / 80, y / 20),
+        cloud = unit((noise(x / 72, v) + 0.42 * noise(x / 24, v * 3) + 0.16 * noise(x / 8, v * 7) - 0.83) * 2);
+      let red = 54 + 198 * t + 100 * glow,
+        green = 91 + 78 * t + 99 * glow,
+        blue = 161 - 50 * t * t + 34 * glow;
+      const mix = (amount: number, r: number, g: number, b: number): void => {
+        red += (r - red) * amount;
+        green += (g - green) * amount;
+        blue += (b - blue) * amount;
+      };
+      mix(cloud * (1 - glow), 208 + 46 * t, 175 - 33 * t, 208 - 86 * t);
+      mix(unit(11.5 - sd), 255, 252, 218);
+      if (y > far - 1) {
+        const light = 62 * haze + (y - far) * 0.52 + 9 * noise((x + y) / 12, y / 34);
+        mix(unit(y - far + 0.5), 107 + light, 93 + light * 0.66, 136 + light * 0.22);
+      }
+      mix(unit(y - mid + 0.5), 60 + 66 * haze, 65 + 34 * haze, 102 + 17 * haze);
+      if (y > trees - 1) {
+        const light = 9 * noise(x / 2, y / 9) + 17 * haze;
+        mix(unit(y - trees + 0.5), 18 + light, 34 + light, 56 + light);
+      }
+      const i = (y * w + x) * 4;
+      d[i] = red;
+      d[i + 1] = green;
+      d[i + 2] = blue;
+      d[i + 3] = 255;
+    }
+  }
+  // 手前ほど大きな波で映り込みを崩す。夕日の光が波頭で縦に連なる。
+  for (let y = shore + 1; y < PHOTO_H; y++) {
+    const depth = y - shore;
+    for (let x = 0; x < w; x++) {
+      const ripple = noise(x / (5 + depth * 0.13), y * 1.7) - 0.5,
+        sy = Math.round(shore - depth + ripple * depth * 0.64),
+        src = (sy * w + x) * 4,
+        i = (y * w + x) * 4,
+        k = 0.76 + ripple * 0.22,
+        glint =
+          unit((noise(x / 9, y * 2) - 0.56) * 4) *
+          Math.exp(-Math.abs(x - sunX) / (4 + depth * 0.19)) *
+          unit(depth / 44);
+      d[i] = d[src] * k + glint * 174;
+      d[i + 1] = d[src + 1] * k + glint * 125 + 6;
+      d[i + 2] = d[src + 2] * k + glint * 52 + 21;
+      d[i + 3] = 255;
+    }
+  }
+  // 水面と空で撮像ノイズが鏡写しにならないよう最後に加える。
+  for (let i = 0; i < d.length; i += 4) for (let c = 0; c < 3; c++) d[i + c] += (random() - 0.5) * 5;
+  return d;
+}
+
+export const photo = originalPhoto;
 
 /* ---------- 画面 ---------- */
 export const SCREEN_W = 384;
