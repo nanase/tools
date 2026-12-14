@@ -361,19 +361,20 @@ const ROOF: C = [196, 64, 52, 255];
 const DOOR: C = [110, 72, 40, 255];
 const WIN: C = [120, 196, 236, 255];
 const LINE: C = [32, 36, 40, 255];
-const SHADOW: C = [0, 0, 0, 96];
+const SHADOW: C = [38, 95, 65, 255];
 const CLOUD: C = [255, 255, 255, 200];
-const GLASS: C = [80, 140, 255, 128];
+const LEAF: C = [146, 201, 72, 255];
+// 同じ青の不透明度だけを変え、山が遠ざかるほど背景が透けるようにする。
+const MOUNTAINS: C[] = [
+  [62, 128, 200, 64],
+  [62, 128, 200, 144],
+  [62, 128, 200, 224],
+];
 
 /** 画素 (x, y) の色 */
 function pix(x: number, y: number): C {
   const cx = x + 0.5,
     cy = y + 0.5;
-  /* 半透明の青い板（右上）: 透明度の段階 */
-  if (cx > 196 && cx < 244 && cy > 12 && cy < 60) {
-    const k = Math.floor((cx - 196) / 16);
-    if ((Math.floor(cx) + Math.floor(cy)) % 2 === 0 || k > 1) return [GLASS[0], GLASS[1], GLASS[2], 64 + k * 80];
-  }
   /* 太陽と光線 */
   const dx = cx - 52,
     dy = cy - 44,
@@ -384,29 +385,64 @@ function pix(x: number, y: number): C {
     if (Math.abs(a - Math.round(a)) < 0.16) return RAY;
   }
   /* 雲（半透明の白） */
-  for (const [ox, oy, rr] of [
-    [120, 36, 12],
-    [134, 30, 15],
-    [150, 38, 11],
-  ])
-    if (Math.hypot(cx - ox, cy - oy) < rr && cy < 44) return CLOUD;
-  /* 家 */
-  if (cx >= 150 && cx < 214 && cy >= 108 && cy < 160) {
-    if (cx < 151 || cx >= 213 || cy >= 159) return LINE;
-    if (cx >= 172 && cx < 190 && cy >= 128) return DOOR;
-    if ((cx >= 156 && cx < 168 && cy >= 118 && cy < 130) || (cx >= 196 && cx < 208 && cy >= 118 && cy < 130))
-      return Math.floor(cx) === 161 || Math.floor(cy) === 123 || Math.floor(cx) === 201 ? LINE : WIN;
+  if (
+    cy < 44 &&
+    (Math.hypot(cx - 120, cy - 36) < 12 || Math.hypot(cx - 134, cy - 30) < 15 || Math.hypot(cx - 150, cy - 38) < 11)
+  )
+    return CLOUD;
+  if (
+    cy < 61 &&
+    (Math.hypot(cx - 206, cy - 57) < 8 || Math.hypot(cx - 218, cy - 52) < 12 || Math.hypot(cx - 230, cy - 56) < 8)
+  )
+    return CLOUD;
+
+  /* 切妻の家。軒の下と煙突に影をつける */
+  const roof = Math.abs(cx - 182) - (cy - 76) * 1.25;
+  if (cy < 108 && roof < 1) {
+    if (Math.hypot(cx - 182, cy - 96) < 6) return Math.hypot(cx - 182, cy - 96) < 4 ? WIN : WALL;
+    return roof > -2 || cy >= 106 ? LINE : ROOF;
+  }
+  if (x >= 197 && x < 207 && y >= 76 && y < 100) return y < 79 || x >= 204 ? LINE : DOOR;
+  if (x >= 150 && x < 214 && y >= 108 && y < 154) {
+    if (x === 150 || x === 213 || y === 153) return LINE;
+    if (y < 112) return DOOR;
+    if (x >= 173 && x < 191 && y >= 124) return x >= 186 && x < 189 && y >= 139 && y < 142 ? SUN : DOOR;
+    const u = Math.abs(cx - 182);
+    if (u >= 13 && u < 26 && y >= 118 && y < 134) return Math.floor(u) === 19 || y === 125 || y >= 132 ? LINE : WIN;
     return WALL;
   }
-  if (cy >= 80 && cy < 108 && Math.abs(cx - 182) < (cy - 80) * 1.3 + 2)
-    return Math.abs(cx - 182) > (cy - 80) * 1.3 - 1 ? LINE : ROOF;
-  /* 家の影（半透明の黒） */
-  if (cx >= 214 && cx < 236 && cy >= 112 && cy < 160 && cx - 214 < (cy - 112) * 0.6) return SHADOW;
-  /* 丘 2 つ */
-  const h1 = 150 - 22 * Math.sin((cx / 256) * Math.PI * 1.3),
-    h2 = 168 - 14 * Math.cos((cx / 256) * Math.PI * 2.2);
-  if (cy > h2) return Math.floor(cx / 8 + cy / 8) % 2 ? HILL2 : [HILL2[0] + 8, HILL2[1] + 10, HILL2[2] + 6, 255];
-  if (cy > h1) return HILL1;
+
+  /* 樹冠と幹 */
+  const crown = Math.min(
+    Math.hypot(cx - 62, cy - 103) - 22,
+    Math.hypot(cx - 48, cy - 111) - 17,
+    Math.hypot(cx - 76, cy - 110) - 18,
+  );
+  if (crown < 0) return cy > 115 - (cx - 62) * 0.42 ? HILL2 : cx + cy < 148 ? LEAF : HILL1;
+  if (x >= 57 && x < 67 && y >= 110 && y < 150) return x < 64 ? DOOR : LINE;
+
+  /* 地面を右へ延びる影と、戸口から手前へ広がる小道 */
+  if (
+    ((cx - 76) / 24) ** 2 + ((cy - 151) / 4) ** 2 < 1 ||
+    (cy >= 154 && cy < 161 && cx > 193 + (cy - 154) * 3 && cx < 214 + (cy - 154) * 4)
+  )
+    return SHADOW;
+  if (cy >= 154) {
+    const t = (cy - 154) / 38;
+    if (Math.abs(cx - (182 - 55 * t + 8 * Math.sin(t * 6))) < 9 + 16 * t) return WALL;
+  }
+  if (cy > 166 + 10 * Math.sin(cx / 44)) {
+    // 花の中心を小道と丘の境から離し、花びらが途中で切れないようにする。
+    const u = ((x + (y < 182 ? 0 : 14)) % 30) - 12,
+      v = y - (y < 182 ? 179 : 188);
+    if (Math.abs(u) + Math.abs(v) <= 2 && (x - u < 94 || x - u > 182)) return !u && !v ? SUN : WALL;
+    return HILL2;
+  }
+  if (cy > 132 + 5 * Math.sin(cx / 42)) return HILL1;
+  if (cy > 118 - 10 * Math.sin(cx / 30)) return LEAF;
+  if (cy > 89 + Math.min(Math.abs(cx - 18), Math.abs(cx - 242)) * 0.44) return MOUNTAINS[2];
+  if (cy > 83 + Math.abs(cx - 132) * 0.54) return MOUNTAINS[1];
+  if (cy > 65 + Math.abs(cx - 103) * 0.85) return MOUNTAINS[0];
   return SKY;
 }
 
