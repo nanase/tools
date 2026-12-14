@@ -437,7 +437,13 @@ export function carBg(): HTMLCanvasElement {
     ctx.fillRect(x + 0.15, 0.78, w - 0.3, 1.25);
     ctx.fillStyle = 'rgba(200,215,225,.35)';
     for (let k = 0; k < 4; k++) ctx.fillRect(x + 0.25 + (k * (w - 0.5)) / 4, 0.85, (w - 0.5) / 4 - 0.08, 1.05);
-    ctx.fillStyle = R() < 0.5 ? '#a63b2c' : '#2f6c8f';
+    ctx.fillStyle = grad(ctx, 0, 2.04, 0, 1.2, [
+      [0, 'rgba(18,30,43,.55)'],
+      [1, 'rgba(18,30,43,0)'],
+    ]);
+    ctx.fillRect(x + 0.15, 1.2, w - 0.3, 0.84);
+    line(ctx, x + w / 2 - 0.1, 1.22, x + w / 2 - 0.1, 1.48, 0.025, '#cfcec6');
+    ctx.fillStyle = x < 0 ? '#935342' : '#397270';
     ctx.fillRect(x + 0.1, 2.05, w - 0.2, 0.32);
   }
   text(ctx, 'カフェ', -1.0, 2.21, 0.2, '#fff');
@@ -455,6 +461,7 @@ export function carBg(): HTMLCanvasElement {
     [1, '#7c7e79'],
   ]);
   ctx.fillRect(-3.33, 0.6, 0.26, 4.0);
+  fillRr(ctx, -3.35, 0.55, 0.3, 0.09, 0.02, '#81817a');
   ctx.fillStyle = '#6b6e6b';
   ctx.fillRect(-3.9, 3.85, 1.4, 0.08);
   for (const y of [3.95, 3.7]) line(ctx, -4.5, y, 4.5, y - 0.12, 0.012, '#2f3133');
@@ -481,7 +488,7 @@ export function carBg(): HTMLCanvasElement {
   speckle(ctx, R, -4.5, -0.9, 9, 1.28, 30000, ['#606264', '#3c3e40', '#4e5052', '#6a6c6e'], 0.012);
   ctx.fillStyle = '#e9e7e0';
   ctx.fillRect(-4.5, 0.28, 9, 0.035);
-  for (let x = -4.4; x < 4.5; x += 3) ctx.fillRect(x, -0.42, 1.5, 0.05);
+  for (let x = -4.4; x < 4.5; x += 3) ctx.fillRect(x, -0.18, 1.5, 0.035);
   return c;
 }
 
@@ -493,14 +500,14 @@ export function carBody(): HTMLCanvasElement {
   const wr = 0.385;
   // 影
   ctx.save();
-  ctx.scale(1, 0.06);
+  ctx.scale(1, 0.044);
   disc(
     ctx,
     0,
     0,
     2.6,
     radial(ctx, 0, 0, 2.6, [
-      [0.08, 'rgba(0,0,0,.45)'],
+      [0.54, 'rgba(0,0,0,.62)'],
       [1, 'rgba(0,0,0,0)'],
     ]),
   );
@@ -555,6 +562,27 @@ export function carBody(): HTMLCanvasElement {
     [1, '#141a1f'],
   ]);
   ctx.fill();
+  // 前席とドライバーの横顔
+  ctx.save();
+  ctx.clip();
+  fillRr(ctx, -0.5, 1, 0.14, 0.34, 0.05, '#21262d');
+  disc(ctx, -0.2, 1.27, 0.11, '#1b232d');
+  fillPoly(
+    ctx,
+    [
+      [-0.19, 1.31],
+      [-0.1, 1.31],
+      [-0.064, 1.24],
+      [-0.09, 1.23],
+      [-0.11, 1.17],
+      [-0.21, 1.17],
+    ],
+    '#635651',
+  );
+  line(ctx, -0.23, 1.17, -0.29, 1.04, 0.13, '#1f2832');
+  line(ctx, 0.21, 1.16, 0.3, 1.05, 0.032, '#192029');
+  line(ctx, -0.25, 1.11, 0.22, 1.13, 0.056, '#222b36');
+  disc(ctx, 0.21, 1.13, 0.036, '#716058');
   fillPoly(
     ctx,
     [
@@ -565,6 +593,7 @@ export function carBody(): HTMLCanvasElement {
     ],
     'rgba(230,240,250,.18)',
   );
+  ctx.restore();
   ctx.fillStyle = '#16191c';
   ctx.fillRect(-0.6, 1.05, 0.08, 0.42);
   ctx.fillRect(-1.75, 1.05, 0.12, 0.4);
@@ -625,11 +654,11 @@ export function carBody(): HTMLCanvasElement {
   for (const wx of CAR.wheels) {
     ctx.fillStyle = '#0d0e0f';
     ctx.beginPath();
-    ctx.arc(wx, 0.32, wr - 0.005, 0, Math.PI, false);
+    ctx.arc(wx, 0.32, wr + 0.003, 0, Math.PI, false);
     ctx.fill();
     ctx.save();
     ctx.globalCompositeOperation = 'destination-out';
-    disc(ctx, wx, 0.32, 0.322, '#000');
+    disc(ctx, wx, 0.32, 0.317, '#000');
     ctx.restore();
   }
   return c;
@@ -714,9 +743,12 @@ export function bikeBody(): HTMLCanvasElement {
   const HB: P = [0.4, 0.34];
   const hip: P = [-0.22, 0.66];
   const sh: P = [0.1, 1.12];
-  // 奥の脚
-  limb(ctx, [hip, [-0.12, 0.3], [-0.16, -0.1]], 0.12, '#1f2a36');
-  seg([-0.2, -0.12], [-0.06, -0.12], 0.06, '#111');
+  // 左右のペダルはクランクの両端
+  const far: P = [-0.18, 0.04];
+  const near: P = [0.06, -0.2];
+  seg(far, near, 0.027, '#a4b1b7');
+  limb(ctx, [hip, [0.015, 0.405], [-0.24, 0.09]], 0.105, '#18212c');
+  seg([-0.26, 0.08], [-0.105, 0.08], 0.065, '#13161b');
   // フレーム
   const fc = '#1f7a8c';
   seg(BB, RH, 0.025, fc);
@@ -737,19 +769,24 @@ export function bikeBody(): HTMLCanvasElement {
   ctx.stroke();
   seg([BB[0], BB[1] + 0.1], [RH[0], RH[1] + 0.04], 0.012, '#4a4f53');
   seg([BB[0], BB[1] - 0.1], [RH[0], RH[1] - 0.04], 0.012, '#4a4f53');
-  disc(ctx, RH[0] - 0.02, RH[1] + 0.12, 0.04, '#e1b13c');
+  disc(ctx, ...BB, 0.035, '#aab2b4');
+  for (const [x, y] of [far, near]) line(ctx, x - 0.05, y, x + 0.05, y, 0.022, '#181b20');
   // 乗る人
-  seg(hip, sh, 0.22, '#d9822b');
-  seg([hip[0] + 0.02, hip[1] - 0.04], [0.02, 0.62], 0.16, '#26323f');
-  limb(ctx, [hip, [0.06, 0.4], [0.0, -0.13]], 0.12, '#26323f');
-  seg([-0.05, -0.16], [0.11, -0.16], 0.07, '#111');
+  seg(hip, sh, 0.22, '#e69532');
+  seg([-0.255, 0.77], [-0.11, 0.91], 0.023, '#ffda8b');
+  limb(ctx, [hip, [0.105, 0.32], [-0.015, -0.14]], 0.12, '#303e52');
+  seg([-0.05, -0.16], [0.11, -0.16], 0.07, '#16191e');
+  seg([-0.07, -0.188], [0.13, -0.188], 0.014, '#dad9ce');
   limb(ctx, [sh, [0.25, 0.9], [0.3, 0.68]], 0.08, '#c9741f');
   disc(ctx, 0.3, 0.67, 0.04, '#e0b48f');
+  seg([0.1, 1.2], [0.17, 1.27], 0.085, '#c38f69');
   disc(ctx, 0.19, 1.3, 0.1, '#e0b48f');
   ctx.fillStyle = '#3a2a22';
   ctx.beginPath();
   ctx.arc(0.13, 1.31, 0.08, Math.PI * 0.5, Math.PI * 1.4);
   ctx.fill();
+  line(ctx, 0.14, 1.36, 0.21, 1.207, 0.013, '#3c3430');
+  fillRr(ctx, 0.217, 1.29, 0.08, 0.035, 0.012, '#26313e');
   // ヘルメット（上半分）
   ctx.fillStyle = '#f0f1ef';
   ctx.beginPath();
@@ -786,6 +823,7 @@ export function bikeWheel(): HTMLCanvasElement {
     ctx.lineTo(0.298 * Math.cos(a), 0.298 * Math.sin(a));
     ctx.stroke();
   }
+  fillRr(ctx, 0.18, -0.035, 0.036, 0.07, 0.012, '#ffbf3d');
   disc(ctx, 0, 0, 0.035, '#8c9296');
   ctx.fillStyle = '#2b2f33';
   ctx.fillRect(0, 0.29, 0.012, 0.03);

@@ -50,7 +50,7 @@ export const BIKE: Mover = { body: [-1, -0.42, 2, 2.04], period: 0, wheels: [-0.
 /** 走査の中ほどで車体の中心が来る位置 [m] */
 export const TRAIN_MID = 0;
 export const CAR_MID = 0.3;
-export const BIKE_MID = -1.5;
+export const BIKE_MID = -2.32;
 
 /* ---------- ゴルフ: 正面から見たスイング（腕と手首の 2 つの角） ---------- */
 export const GOLF_VIEW = view(-2, -0.25, 4);
