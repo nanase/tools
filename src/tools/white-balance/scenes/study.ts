@@ -32,8 +32,8 @@ const KEYS = [
 const PAPER1 = [
   [70, 410],
   [216, 402],
-  [232, 472],
-  [80, 482],
+  [232, 465],
+  [80, 475],
 ] as const;
 const PAPER2 = [
   [462, 392],
@@ -62,16 +62,16 @@ export const SCENE: Scene = {
   f(o, x, y, M: Ids) {
     if (y < 330) {
       o.id = M.wall;
-      o.sh = 0.88;
+      o.sh = 0.35 + 0.4 * Math.min(1, y / 330);
     } else {
       o.id = M.wood;
       o.sh = 0.8 * grain(x, y);
-      if (y > 476) o.sh = 0.5;
+      if (y > 487) o.sh = y < 491 ? 0.94 : 0.42;
     }
     /* 画面の台の影 */
     if (inEl(x, y, 276, 346, 80, 10)) o.sh *= 0.55;
     /* モニタ */
-    if (x >= 100 && x <= 450 && y >= 70 && y <= 346) {
+    if (x >= 100 && x <= 450 && y >= 70 && y <= 352) {
       if (x >= 262 && x <= 290 && y >= 280 && y <= 340) {
         o.id = M.bezel;
         o.sh = 0.9;
@@ -81,10 +81,11 @@ export const SCENE: Scene = {
         o.sh = 1;
         if (y < 338) o.sh = 1.3;
       }
-      if (x >= 104 && x <= 448 && y >= 74 && y <= 290) {
+      if (x >= 104 && x <= 448 && y >= 96 && y <= 307) {
         o.id = M.bezel;
         o.sh = 1;
-        if (x >= 116 && x <= 436 && y >= 86 && y <= 272) {
+        if (x >= 116 && x <= 436 && y >= 108 && y <= 289) {
+          y -= 19;
           o.id = M.screen;
           o.sh = 1.0;
           /* 白い文書の窓と文字の行 */
@@ -98,6 +99,7 @@ export const SCENE: Scene = {
             )
               o.sh = 0.7;
           } else o.sh = 0.62;
+          return;
         }
       }
     }
@@ -106,11 +108,19 @@ export const SCENE: Scene = {
       if (inQuad(x, y, KEYS)) {
         o.id = M.keys;
         o.sh = 0.75;
-        const kx = Math.floor((x - 162) / 14),
+        const u = (x - 278) / (108 + (y - 356) * 0.375);
+        const kx = (u + 1) * 112,
           ky = Math.floor((y - 360) / 9),
-          px = x - 162 - kx * 14,
+          px = kx % 14,
           py = y - 360 - ky * 9;
-        if (ky >= 0 && ky < 4 && px > 2 && px < 12 && py > 1 && py < 8 && x > 176 && x < 392) {
+        if (
+          ky >= 0 &&
+          ky < 4 &&
+          ((px > 2 && px < 12) || (ky === 3 && Math.abs(u) < 0.35)) &&
+          py > 1 &&
+          py < 8 &&
+          Math.abs(u) < 0.95
+        ) {
           o.id = M.keyTop;
           o.sh = 0.9;
         }
@@ -119,6 +129,13 @@ export const SCENE: Scene = {
         o.id = M.keys;
         o.sh = 0.45;
       }
+    }
+    if (inEl(x, y, 440, 380, 19, 22)) o.sh *= 0.58;
+    if (inEl(x, y, 438, 375, 17, 23)) {
+      o.id = M.keys;
+      o.sh = 0.55 + 0.34 * Math.sqrt(1 - ((x - 438) / 17) ** 2);
+      if (y < 374 && Math.abs(x - 438) < 1) o.sh = 0.24;
+      if (inEl(x, y, 438, 363, 2.8, 5)) o.id = M.bezel;
     }
     /* 紙（画面の前と、スタンドの下） */
     if (inQuad(x, y, PAPER1)) {
@@ -129,9 +146,13 @@ export const SCENE: Scene = {
       o.id = M.paper;
       o.sh = 0.93;
     }
-    if (y >= 420 && y <= 440 && seg2(x, y, 476, 436, 560, 420) < 12) {
+    if (y >= 412 && y <= 444 && seg2(x, y, 476, 436, 560, 420) < 12) {
       o.id = M.pencil;
-      o.sh = 0.8 - 0.25 * Math.max(0, Math.min(1, seg2(x, y, 476, 436, 560, 420) > 3 ? 1 : 0));
+      o.sh = 0.8 - 0.25 * (seg2(x, y, 476, 436, 560, 420) > 3 ? 1 : 0);
+    }
+    if (x > 558 && x < 572 && Math.abs(y - 420 + (x - 560) * 0.19) < (572 - x) * 0.29) {
+      o.id = x > 568 ? M.bezel : M.wood;
+      o.sh = 1.2;
     }
     /* 本の山 */
     if (x >= 470 && x <= 650 && y >= 292 && y <= 352) {
