@@ -477,29 +477,29 @@
 
 ## samples/genScene
 {
-  center: Uint8ClampedArray(256) {min 46 max 255 mean 113 rms 140.167812 sha 86f299596e43 head [52 88 64 255 51 86 64 255] spread [52 52 53 54 55 55 56 56]},
+  center: Uint8ClampedArray(256) {min 38 max 255 mean 120.703125 rms 145.088147 sha b0039a5fab5a head [135 137 154 255 136 138 154 255] spread [135 137 79 60 61 61 62 62]},
   h: 512,
-  sha: "5ec1b4416b5f",
-  topLeft: Uint8ClampedArray(256) {min 77 max 255 mean 167.65625 rms 181.103303 sha b2608e913f50 head [77 128 209 255 77 128 209 255] spread [77 77 78 78 79 79 80 81]},
+  sha: "38502cefcdab",
+  topLeft: Uint8ClampedArray(256) {min 50 max 255 mean 155.035156 rms 171.430026 sha fde667b60461 head [50 109 187 255 50 109 187 255] spread [50 51 52 53 56 67 78 87]},
   w: 768
 }
 
 ## samples/genPixel
 {
-  all: Uint8ClampedArray(12288) {min 24 max 255 mean 169.724935 rms 187.783144 sha 441b9faf2282 head [92 148 252 255 92 148 252 255] spread [92 92 92 92 92 92 92 136]},
-  center: Uint8ClampedArray(256) {min 40 max 255 mean 179.4375 rms 195.217827 sha 91864900e647 head [92 148 252 255 92 148 252 255] spread [92 92 92 92 92 92 92 216]},
+  all: Uint8ClampedArray(12288) {min 24 max 255 mean 167.283203 rms 186.349219 sha b549205904fc head [92 148 252 255 92 148 252 255] spread [92 92 92 92 92 92 92 136]},
+  center: Uint8ClampedArray(256) {min 32 max 255 mean 185.65625 rms 198.582162 sha f90e0e5a11bf head [92 148 252 255 92 148 252 255] spread [92 92 92 92 92 92 92 92]},
   h: 48,
-  sha: "016c3a4e6b7a",
+  sha: "ba2b74025a75",
   topLeft: Uint8ClampedArray(256) {min 92 max 255 mean 187.734375 rms 200.195686 sha 8db78c16921c head [92 148 252 255 92 148 252 255] spread [92 92 92 92 92 92 92 92]},
   w: 64
 }
 
 ## samples/genChart
 {
-  center: Uint8ClampedArray(256) {min 15 max 255 mean 169.949219 rms 192.089345 sha fabbb2e688de head [114 114 114 255 103 103 103 255] spread [114 143 111 145 15 15 15 15]},
+  center: Uint8ClampedArray(256) {min 15 max 255 mean 170.03125 rms 191.954991 sha 425746dab674 head [128 128 128 255 128 128 128 255] spread [128 128 128 128 15 15 15 15]},
   h: 512,
-  sha: "0b1c0ae6de7c",
-  topLeft: Uint8ClampedArray(256) {min 96 max 255 mean 159.46875 rms 169.692921 sha 5df2f10d0608 head [108 108 108 255 108 108 108 255] spread [108 148 106 150 103 154 100 156]},
+  sha: "3494cc486e43",
+  topLeft: Uint8ClampedArray(256) {min 128 max 255 mean 159.75 rms 168.950437 sha 82f5abb2dc73 head [128 128 128 255 128 128 128 255] spread [128 128 128 128 128 128 128 128]},
   w: 768
 }
 
@@ -507,7 +507,7 @@
 {
   center: Uint8ClampedArray(256) {min 26 max 255 mean 161.96875 rms 188.018034 sha 4386bf9f268a head [237 235 224 255 237 235 224 255] spread [237 237 237 78 26 26 26 184]},
   h: 512,
-  sha: "357bf4b6c941",
-  topLeft: Uint8ClampedArray(256) {min 117 max 255 mean 206.820313 rms 211.190654 sha 46170a02dbed head [194 191 184 255 194 191 184 255] spread [194 194 194 194 194 194 194 194]},
+  sha: "57e3e0c88e57",
+  topLeft: Uint8ClampedArray(256) {min 62 max 255 mean 150.5625 rms 166.53941 sha 7b71646174aa head [62 107 173 255 62 107 173 255] spread [62 63 64 65 67 68 69 70]},
   w: 768
 }
