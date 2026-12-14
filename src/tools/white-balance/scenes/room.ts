@@ -1,6 +1,7 @@
 /* 部屋: 窓の昼光（光 1）とランプ（光 2）が混ざり、窓側とランプ側の紙の色が違う */
 import { grain, inEl, inQuad, type Mat, type Scene, sph } from '../scene';
 import { arr, ga, sg } from '../spectrum';
+import { cyl, seg2 } from './shape';
 
 const mats = {
   wall: [226, 216, 196],
@@ -22,6 +23,12 @@ const mats = {
 } satisfies Record<string, Mat>;
 type Ids = Readonly<Record<keyof typeof mats, number>>;
 
+/* 花瓶に挿した枝 [根元 x, y, 先 x, y]。葉は枝の先に付ける */
+const TWIG = [
+  [356, 232, 322, 172],
+  [360, 230, 368, 156],
+  [364, 232, 404, 182],
+] as const;
 const PAPER1 = [
   [50, 392],
   [245, 382],
@@ -101,9 +108,48 @@ export const SCENE: Scene = {
         }
       }
     }
-    if (x >= 360 && x <= 430 && y >= 185 && y <= 338) {
-      o.id = M.gray;
-      o.sh = 0.86;
+    /* 机の上の影（窓とランプの両方から照らされるので、物の真下に薄く落ちる） */
+    if (y > 300) {
+      if (
+        inEl(x, y, 362, 338, 34, 5) ||
+        inEl(x, y, 302, 396, 40, 7) ||
+        inEl(x, y, 500, 396, 38, 7) ||
+        inEl(x, y, 416, 386, 30, 6) ||
+        inEl(x, y, 604, 342, 52, 5)
+      )
+        o.sh *= 0.62;
+    }
+    /* 灰色の花瓶と、挿した枝 */
+    if (x > 300 && x < 424 && y > 140 && y < 340) {
+      for (const t of TWIG)
+        if (seg2(x, y, t[0], t[1], t[2], t[3]) < 2.2) {
+          o.id = M.stem;
+          o.sh = 0.7;
+        }
+      for (let i = 0; i < 3; i++) {
+        const t = TWIG[i] as (typeof TWIG)[number];
+        for (let j = 0; j < 3; j++) {
+          const u = 0.45 + 0.27 * j,
+            cx = t[0] + (t[2] - t[0]) * u + (j % 2 ? 7 : -7),
+            cy = t[1] + (t[3] - t[1]) * u;
+          if (inEl(x, y, cx, cy, 10, 5.5)) {
+            o.id = (i + j) % 2 ? M.leaf : M.leaf2;
+            o.sh = x < cx ? 0.85 : 0.6;
+          }
+        }
+      }
+      if (y >= 226 && y <= 338) {
+        const t = (y - 226) / 112,
+          hw = y < 252 ? 10 + 2 * Math.abs(t - 0.1) * 10 : 10 + 22 * Math.sin(Math.PI * Math.min(1, (y - 248) / 96));
+        if (Math.abs(x - 360) < hw) {
+          o.id = M.gray;
+          o.sh = 0.25 + 0.95 * cyl((x - 360) / hw);
+        }
+      }
+      if (inEl(x, y, 360, 228, 12, 3.5)) {
+        o.id = M.gray;
+        o.sh = inEl(x, y, 360, 228.5, 9, 2.4) ? 0.2 : 1.1;
+      }
     }
     /* 本 */
     if (x >= 560 && x <= 652 && y >= 306 && y <= 340) {
@@ -136,7 +182,23 @@ export const SCENE: Scene = {
       o.sh = 0.93;
     }
     sph(o, x, y, 300, 360, 38, 37, M.apple);
+    if (inEl(x, y, 300, 324, 10, 3)) o.sh *= 0.7;
+    if (seg2(x, y, 300, 326, 304, 312) < 2.5) {
+      o.id = M.stem;
+      o.sh = 0.6;
+      o.sp = 0;
+    }
+    if (inEl(x, y, 316, 314, 10, 4)) {
+      o.id = M.leaf2;
+      o.sh = 0.8;
+      o.sp = 0;
+    }
     sph(o, x, y, 500, 362, 36, 35, M.orange);
+    if (inEl(x, y, 498, 330, 4, 2)) {
+      o.id = M.stem;
+      o.sh = 0.6;
+      o.sp = 0;
+    }
   },
   w(x, y) {
     const w0 = 1.25 * Math.exp(-(x - 40) / 260) * (y < 300 ? 1 : 0.95),
