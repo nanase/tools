@@ -25,24 +25,24 @@ function fromArt(art: readonly string[], colors: Record<string, string>): Uint8C
 
 /** ドット絵（ロケット） */
 const ROCKET = [
+  '................',
   '.......rr.......',
   '......rrrr......',
   '.....rrrrrr.....',
-  '.....wwwwww.....',
-  '.....wwbbww.....',
-  '.....wbccbw.....',
-  '.....wbccbw.....',
-  '.....wwbbww.....',
-  '.....wwwwww.....',
-  '....rwwwwwwr....',
-  '...rrwwwwwwrr...',
-  '...rrwwwwwwrr...',
-  '...rr.bbbb.rr...',
-  '......yyyy......',
-  '.......yy.......',
-  '.......yy.......',
+  '.....bwwwwb.....',
+  '.....bwbbcb.....',
+  '.....bbwcbb.....',
+  '.....bbccbb.....',
+  '.....bwbbcb.....',
+  '....rbwwwcbr....',
+  '...rrbwwwcbrr...',
+  '...rrbbbbbbrr...',
+  '...r..ryyr..r...',
+  '......ryyr......',
+  '.......rr.......',
+  '................',
 ];
-const ROCKET_C = { r: 'd6503c', w: 'eef0ea', b: '2f5f8f', c: '8fd0e8', y: 'f2b632' };
+const ROCKET_C = { r: 'e14e38', w: 'fffdfa', b: '243958', c: '75cce9', y: 'ffcd39' };
 
 export const SPRITE_W = 16;
 export const SPRITE_H = 16;
