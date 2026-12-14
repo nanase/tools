@@ -214,7 +214,7 @@ strip.addEventListener('pointercancel', endStrip);
 const sel = $<HTMLSelectElement>('#wb-scene');
 const cache = new Map<string, SceneData>();
 let job = 0;
-/** 場面を画素の表にする。1 フレームに 12 ms ずつ進め、終わったら描く */
+/** 場面を選ぶ。写真から作る場面は、初めて選んだときに写真を読む */
 function setScene(id: string, save = true): void {
   const sc = SCENES.find((s) => s.id === id) ?? (SCENES[0] as Scene);
   const wasTwo = !!S.scene.w;
@@ -251,16 +251,36 @@ function setScene(id: string, save = true): void {
   pg.setOff('lp', !sc.w, off);
   locBtn.disabled = !sc.w;
   locBtn.title = sc.w ? '画素ごとに、混ざった光の白に合わせる' : '光が 2 つの場面で使えます';
+  /* 読み込みや計算の途中で場面を替えたら、前の場面は描かない */
+  const my = ++job;
   const hit = cache.get(sc.id);
   if (hit) {
+    busy.hidden = true;
     S.data = hit;
     shotKey = '';
     draw();
     return;
   }
-  const my = ++job,
-    g = sceneRows(sc, W, H, 4);
   busy.hidden = false;
+  if (!sc.load) build(sc, my);
+  else
+    sc.load().then(
+      () => {
+        if (my === job) build(sc, my);
+      },
+      () => {
+        if (my !== job) return;
+        busy.hidden = true;
+        S.data = null;
+        ring.hidden = true;
+        ctx.clearRect(0, 0, W, H);
+        setText('#wb-mode', '写真を読み込めませんでした。ページを再読み込みしてください。');
+      },
+    );
+}
+/** 場面を画素の表にする。1 フレームに 12 ms ずつ進め、終わったら描く */
+function build(sc: Scene, my: number): void {
+  const g = sceneRows(sc, W, H, 4);
   const step = (): void => {
     if (my !== job) return;
     const t0 = perfNow();

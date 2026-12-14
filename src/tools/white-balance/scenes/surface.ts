@@ -1,49 +1,43 @@
 /**
- * 写真風の素材から作った明暗と色差の地図。明暗は 800 × 500、材質を
- * 見分ける色差（R−G, B−G）は半分の解像度。初めてその場面を写すときに戻す。
- * 各場面の .txt は明暗 (R+2G+B)/4、R−G、B−G の順に並べた Base64。
- * 各面は 200 × 125 から始め、2 倍に補間した値との差だけを順に記録している。
+ * 写真から作った明暗と色差の地図。写真は public/white-balance/<id>.jpg（800 × 500）で、
+ * 場面を初めて選んだときに読み、このリポジトリの JPEG の復号器で戻す（ブラウザの色の管理に依らない）。
+ * 明暗 (R+2G+B)/4 は 800 × 500、材質を見分ける色差（R−G, B−G）は 2 × 2 の平均で 400 × 250 にする。
+ * 写真は scripts/white-balance-photos.ts で作る
  */
+import { decode } from '@lib/imgfmt/jpeg/decoder';
 import type { Mat, Scene } from '../scene';
 import { arr, ga, type Spec, sg } from '../spectrum';
 
-function unpack(data: string) {
-  const bytes = atob(data);
-  let pos = 0;
-  function plane(level: number): Float32Array {
-    const low = level ? plane(level - 1) : null;
-    const w = 200 << level,
-      h = 125 << level,
-      stride = w >> 1;
-    const out = new Float32Array(w * h);
-    let skip = 0;
-    const step = level === 0 ? 3 : level === 1 ? 6 : 10;
-    for (let y = 0; y < h; y++) {
-      const dy = y === 0 || y === h - 1 ? 0 : y % 2 ? stride : -stride;
-      for (let x = 0; x < w; x++) {
-        let v = 0;
-        if (skip > 0) skip--;
-        else {
-          const b = bytes.charCodeAt(pos++);
-          // 232 以上は差が 0 の点の連続（今の点を含めて 1〜24 個）。
-          if (b >= 232) skip = b - 232;
-          else v = (b - 116) * step;
-        }
-        if (low) {
-          const i = (y >> 1) * stride + (x >> 1),
-            dx = x === 0 || x === w - 1 ? 0 : x % 2 ? 1 : -1;
-          v +=
-            (9 * (low[i] as number) +
-              3 * ((low[i + dx] as number) + (low[i + dy] as number)) +
-              (low[i + dx + dy] as number)) /
-            16;
-        }
-        out[y * w + x] = v;
-      }
-    }
-    return out;
+const W = 800,
+  H = 500;
+
+/** 写真の JPEG のバイト列を返す。試験では setPhotoSource で差し替える */
+type PhotoSource = (id: string) => Promise<Uint8Array>;
+let source: PhotoSource = async (id) => {
+  const r = await fetch(`${import.meta.env.BASE_URL}white-balance/${id}.jpg`);
+  if (!r.ok) throw new Error(`${id}.jpg: HTTP ${r.status}`);
+  return new Uint8Array(await r.arrayBuffer());
+};
+export function setPhotoSource(s: PhotoSource): void {
+  source = s;
+}
+
+function planes(id: string, bytes: Uint8Array) {
+  const { w, h, rgba } = decode(bytes);
+  if (w !== W || h !== H) throw new Error(`${id}.jpg: ${w}×${h}（${W}×${H} のはず）`);
+  const light = new Float32Array(W * H),
+    red = new Float32Array((W / 2) * (H / 2)),
+    blue = new Float32Array((W / 2) * (H / 2));
+  for (let i = 0; i < W * H; i++) {
+    const r = rgba[i * 4] as number,
+      g = rgba[i * 4 + 1] as number,
+      b = rgba[i * 4 + 2] as number,
+      j = ((i % W) >> 1) + Math.floor(i / (2 * W)) * (W / 2);
+    light[i] = (r + 2 * g + b) / 4;
+    red[j] = (red[j] as number) + (r - g) / 4;
+    blue[j] = (blue[j] as number) + (b - g) / 4;
   }
-  return { light: plane(2), red: plane(1), blue: plane(1) };
+  return { light, red, blue };
 }
 
 /** 座標は画素の中心を整数とする。 */
@@ -86,23 +80,35 @@ for (let k = 0; k < pigments.length; k++) {
 type Ids<T> = Readonly<Record<keyof T, number>>;
 
 /**
- * 地図の明暗と色差から陰影、材質の番号、光源色の反射を分離する。
+ * 写真 photo（public/white-balance/<photo>.jpg）の明暗と色差から陰影、材質の番号、光源色の反射を分離する。
  * 白い基準や発光部は場面ごとに指定し、地図に残る色かぶりを拾わない。
  * それ以外の面は線形光の色相から分光反射率を引く。
  */
 export function surface<T extends Record<string, number>>(
-  data: string,
+  photo: string,
   neutral: T,
   lift: number,
   mask: (m: Ids<T>, x: number, y: number, light: number, red: number, blue: number) => number | undefined,
-): Pick<Scene, 'mats' | 'f'> {
-  let map: ReturnType<typeof unpack> | undefined;
+): Pick<Scene, 'mats' | 'f' | 'load'> {
+  let map: ReturnType<typeof planes> | undefined, loading: Promise<void> | undefined;
   const values = Object.values(neutral);
   const mats: Record<string, Mat> = { ...neutral, ...colors };
   return {
     mats,
+    load() {
+      /* 失敗したら覚えず、次に選んだときに読み直す */
+      loading ??= source(photo)
+        .then((b) => {
+          map = planes(photo, b);
+        })
+        .catch((e: unknown) => {
+          loading = undefined;
+          throw e;
+        });
+      return loading;
+    },
     f(o, x, sy, M) {
-      map ??= unpack(data);
+      if (!map) throw new Error(`${photo}: 写真を読む前に f を呼んだ`);
       const y = sy - lift;
       const l = sample(map.light, 800, x - 0.5, y - 0.5);
       const dr = sample(map.red, 400, x / 2 - 0.5, y / 2 - 0.5),

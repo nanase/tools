@@ -32,6 +32,8 @@ export interface Scene {
   mats: Readonly<Record<string, Mat>>;
   /** 光る材質 → 光の番号（0・1） */
   emit?: Readonly<Record<string, 0 | 1>>;
+  /** 写真から作る場面だけ。写真を読む。f はこれが済んでから呼ぶ */
+  load?(): Promise<void>;
   f(o: Out, x: number, y: number, M: Readonly<Record<string, number>>): void;
   /** 光が 2 つの場面だけ。点に届く光 1・光 2 の強さ */
   w?(x: number, y: number): readonly [number, number];

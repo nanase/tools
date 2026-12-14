@@ -1,6 +1,5 @@
 /* 夜の書斎: 画面の光（光 1）と電球のスタンド（光 2）が混ざり、場所ごとに白の色が違う */
 import type { Scene } from '../scene';
-import data from './study.txt?raw';
 import { surface } from './surface';
 
 export const SCENE: Scene = {
@@ -13,7 +12,7 @@ export const SCENE: Scene = {
   ],
   lights: ['cloud', 'bulb'],
   emit: { screen: 0, bulb: 1 },
-  ...surface(data, { paper: 0.86, screen: 1, bulb: 1 }, 55, (m, x, y, l, r, b) => {
+  ...surface('study', { paper: 0.86, screen: 1, bulb: 1 }, 55, (m, x, y, l, r, b) => {
     if (y > 324 && y < 429 && x > 38 && x < 742 && l > 174 && r < 15 && b > -13) return m.paper;
     if (x > 62 && x < 399 && y > 37 && y < 226 && l > 120) return m.screen;
     if (x > 510 && x < 635 && y > 96 && y < 130 && l > 217) return m.bulb;

@@ -4,6 +4,7 @@
  * 場面は 32×20 画素の小さな表にして、光は 1 つか 2 つを当てる。how・icons・params（描画と設定）・client は対象外
  */
 
+import { readFileSync } from 'node:fs';
 import { XYZ_TO_SRGB } from '../../../src/lib/gfx/color';
 import {
   brightest,
@@ -28,6 +29,7 @@ import {
   whAt,
 } from '../../../src/tools/white-balance/scene';
 import { SCENES } from '../../../src/tools/white-balance/scenes/index';
+import { setPhotoSource } from '../../../src/tools/white-balance/scenes/surface';
 import {
   arr,
   CAM,
@@ -85,6 +87,12 @@ import {
 import type { Scenes } from '../support';
 
 const scenes: Scenes = {};
+
+/* 写真から作る場面は、public の写真を読んでから使う */
+setPhotoSource(
+  async (id) => new Uint8Array(readFileSync(new URL(`../../../public/white-balance/${id}.jpg`, import.meta.url))),
+);
+await Promise.all(SCENES.map((s) => s.load?.()));
 
 /* spectrum */
 scenes['spectrum/波長と基本の関数'] = () => ({

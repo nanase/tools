@@ -1,6 +1,5 @@
 /* カフェ: 窓の昼光（光 1）と電球（光 2）の下のケーキとメロンソーダ */
 import type { Scene } from '../scene';
-import data from './cafe.txt?raw';
 import { surface } from './surface';
 
 export const SCENE: Scene = {
@@ -13,7 +12,7 @@ export const SCENE: Scene = {
   ],
   lights: ['cloud', 'bulb'],
   emit: { sky: 0, bulb: 1 },
-  ...surface(data, { plate: 0.84, coaster: 0.86, sky: 1, bulb: 1 }, 45, (m, x, y, l, r, b) => {
+  ...surface('cafe', { plate: 0.84, coaster: 0.86, sky: 1, bulb: 1 }, 45, (m, x, y, l, r, b) => {
     if (x < 213 && y < 164 && l > 215 && r > -14 && b > -22) return m.sky;
     if (x > 674 && y < 74 && l > 188) return m.bulb;
     if (x > 461 && x < 676 && y > 328 && y < 411 && l > 152 && Math.abs(r) < 14 && Math.abs(b) < 19) return m.coaster;

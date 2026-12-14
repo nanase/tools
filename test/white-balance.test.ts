@@ -1,6 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { develop, gainsFrom, sceneData, shoot } from '../src/tools/white-balance/scene';
 import { SCENES } from '../src/tools/white-balance/scenes';
+import { setPhotoSource } from '../src/tools/white-balance/scenes/surface';
 import {
   CHART,
   cctOf,
@@ -125,6 +127,13 @@ describe('ホワイトバランス', () => {
 });
 
 describe('場面', () => {
+  /* 写真から作る場面は、public の写真を読んでから使う */
+  beforeAll(async () => {
+    setPhotoSource(
+      async (id) => new Uint8Array(readFileSync(new URL(`../public/white-balance/${id}.jpg`, import.meta.url))),
+    );
+    await Promise.all(SCENES.map((s) => s.load?.()));
+  });
   const LKEYS = new Set(LIGHTS.map((l) => l[0]));
   it('id は重ならず、スポイトと白い所は写真の中にある', () => {
     expect(new Set(SCENES.map((s) => s.id)).size).toBe(SCENES.length);
