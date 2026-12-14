@@ -82,17 +82,18 @@ type Ids<T> = Readonly<Record<keyof T, number>>;
 /**
  * 写真 photo（public/white-balance/<photo>.jpg）の明暗と色差から陰影、材質の番号、光源色の反射を分離する。
  * 白い基準や発光部は場面ごとに指定し、地図に残る色かぶりを拾わない。
+ * 分光反射率を指定する面は、地図に陰影だけを記録しておく。
  * それ以外の面は線形光の色相から分光反射率を引く。
  */
-export function surface<T extends Record<string, number>>(
+export function surface<T extends Record<string, number | Spec>>(
   photo: string,
-  neutral: T,
+  materials: T,
   lift: number,
   mask: (m: Ids<T>, x: number, y: number, light: number, red: number, blue: number) => number | undefined,
 ): Pick<Scene, 'mats' | 'f' | 'load'> {
   let map: ReturnType<typeof planes> | undefined, loading: Promise<void> | undefined;
-  const values = Object.values(neutral);
-  const mats: Record<string, Mat> = { ...neutral, ...colors };
+  const levels = Object.values(materials).map((m) => (typeof m === 'number' ? m : 1));
+  const mats: Record<string, Mat> = { ...materials, ...colors };
   return {
     mats,
     load() {
@@ -116,7 +117,7 @@ export function surface<T extends Record<string, number>>(
       const id = mask(M as Ids<T>, x, y, l, dr, db);
       if (id !== undefined) {
         o.id = id;
-        o.sh = lin(l) / (values[id] as number);
+        o.sh = lin(l) / (levels[id] as number);
         o.sp = 0;
         return;
       }
@@ -128,7 +129,7 @@ export function surface<T extends Record<string, number>>(
         hi = Math.max(r, green, b),
         c = hi - lo;
       const h = c === 0 ? 0 : hi === r ? 6 + (green - b) / c : hi === green ? 2 + (b - r) / c : 4 + (r - green) / c;
-      o.id = values.length + (Math.round(h * steps) % (6 * steps));
+      o.id = levels.length + (Math.round(h * steps) % (6 * steps));
       // 各成分に共通の分は光源色。残る色差は顔料の反射率の幅（約 0.85）に合わせる。
       o.sh = c / 0.85;
       o.sp = lo;
