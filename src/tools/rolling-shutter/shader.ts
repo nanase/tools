@@ -113,13 +113,15 @@ vec3 arm(vec3 c, vec2 m, vec2 s, vec2 h, vec3 sleeve, float cut) {
 }
 vec3 club(vec3 c, vec2 m, vec2 H, vec2 dir) {
   vec2 E = H + ${f(GOLF.lc)}*dir;
-  vec2 d = seg(m, H + 0.17*dir, E - 0.02*dir);
-  c = mix(c, lin(vec3(0.62, 0.64, 0.67)) * (0.75 + 0.25*smoothstep(0.0055, 0.0, d.x)), fill(d.x - 0.0055));
+  vec2 d = seg(m, H + 0.17*dir, E);
+  // 芝の上では暗い縁、ズボンの上では金属の反射でシャフトを追える
+  c = mix(c, lin(vec3(0.16, 0.2, 0.25)), fill(d.x - 0.008));
+  c = mix(c, lin(vec3(0.85, 0.88, 0.91)), fill(d.x - 0.003));
   d = seg(m, H - 0.03*dir, H + 0.2*dir);
   c = mix(c, lin(vec3(0.07, 0.07, 0.08)), fill(d.x - 0.014));
   vec2 n = vec2(-dir.y, dir.x);
-  vec2 q = vec2(dot(m - E, dir) - 0.012, dot(m - E, n) - 0.02);
-  float e = (length(q / vec2(0.035, 0.068)) - 1.0) * 0.035;
+  vec2 q = vec2(dot(m - E, dir) - 0.012, dot(m - E, n) + 0.03);
+  float e = (length(q / vec2(0.035, 0.053)) - 1.0) * 0.035;
   return mix(c, mix(lin(vec3(0.09, 0.09, 0.1)), lin(vec3(0.42, 0.44, 0.47)), smoothstep(0.0, 0.03, q.x)), fill(e));
 }
 vec3 ball(vec3 c, vec2 m, vec2 p, float r) {
@@ -140,7 +142,8 @@ vec3 golf(vec2 m, float t, vec3 bg) {
   vec3 shirt = ${col(GOLF_SHIRT)};
   c = arm(c, m, ${v2(GOLF.shoulders[0])}, H, shirt, 0.42);
   c = arm(c, m, ${v2(GOLF.shoulders[1])}, H, shirt, 0.42);
-  c = mix(c, lin(vec3(0.95)), fill(length(m - H - 0.01*dir) - 0.042));
+  c = mix(c, lin(vec3(0.96, 0.95, 0.92)), fill(length(m - H + 0.018*dir) - 0.042));
+  c = mix(c, ${col(SKIN)}, fill(length(m - H - 0.046*dir) - 0.037));
   vec2 B = ${v2(GOLF_BALL0)};
   if (t > 0.0) B += uP.y * t * vec2(${f(Math.cos(GOLF.launch))}, ${f(Math.sin(GOLF.launch))});
   return ball(c, m, B, ${f(GOLF.ball)});
