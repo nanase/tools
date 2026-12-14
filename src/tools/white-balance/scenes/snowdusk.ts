@@ -52,37 +52,44 @@ const ridgeUp = (x: number): boolean => {
   for (let i = 0; i < RG.length - 1; i++) if (x <= (RG[i + 1] as P2)[0]) return (RG[i + 1] as P2)[1] < (RG[i] as P2)[1];
   return false;
 };
-/* 木 [x, 根元の y, 高さ, 半幅] と、右へ伸びる影 */
+/* 木 [x, 根元の y, 高さ, 半幅] と影 */
 const TS = [
   [200, 350, 200, 48],
   [300, 298, 130, 30],
   [700, 338, 176, 40],
 ] as const;
-/** 夕日の向き */
+/** 夕日の向き。日は写真の中（左の地平線）にあるので、物の左の奥から来る */
 const S = (() => {
-  const v = [-0.82, -0.28, 0.3] as const,
+  const v = [-0.86, -0.22, -0.24] as const,
     n = Math.hypot(...v);
   return [v[0] / n, v[1] / n, v[2] / n] as const;
 })();
-const shadowOf = (bx: number, by: number, L: number, wd: number): Quad => [
-  [bx - 4, by - wd * 0.4],
-  [bx + L, by + 0.1 * L - 2],
-  [bx + L, by + 0.1 * L + 2],
-  [bx - 4, by + wd * 0.6],
-];
-const SQ = TS.map(([bx, by, h, hw]) => shadowOf(bx, by, h * 1.9, hw * 0.9));
+/** 地平線の上の夕日の位置。地面の影はこの点から放射状に、手前へ伸びる */
+const SUNX = 150;
+/** 根もと (bx, by) から伸びる、長さ L・最大の半幅 wd のひし形の影 */
+const shadowOf = (bx: number, by: number, L: number, wd: number): Quad => {
+  const ux = bx - SUNX,
+    uy = by - HY,
+    n = Math.hypot(ux, uy),
+    dx = ux / n,
+    dy = uy / n,
+    mx = bx + dx * L * 0.3,
+    my = by + dy * L * 0.3;
+  return [
+    [bx, by],
+    [mx + dy * wd, my - dx * wd],
+    [bx + dx * L, by + dy * L],
+    [mx - dy * wd, my + dx * wd],
+  ];
+};
+const SQ = TS.map(([bx, by, h, hw]) => shadowOf(bx, by, h * 1.4, hw * 0.9));
 /* 雪だるまの球 [cx, cy, r] と影 */
 const SM = [
   [520, 392, 56],
   [520, 318, 42],
   [520, 260, 30],
 ] as const;
-const SMQ: Quad = [
-  [470, 436],
-  [520, 426],
-  [760, 452],
-  [700, 474],
-];
+const SMQ: Quad = shadowOf(520, 446, 190, 52);
 const SCARF: Quad = [
   [530, 292],
   [546, 292],
@@ -114,7 +121,7 @@ export const SCENE: Scene = {
   name: '雪の夕暮れ',
   pick: [380, 420],
   refs: [
-    [262, 360, '日陰の雪'],
+    [225, 400, '日陰の雪'],
     [380, 420, '日なたの雪'],
   ],
   lights: ['shadow', 'candle'],
