@@ -209,15 +209,16 @@ export function makeScene(id: string, L: LightSpec = DEFAULT_LIGHT): Scene {
           ...R.mats,
           metal(METALS.copper, 0.25),
           surface([0.1, 0.25, 0.6], { spec: 0.5, rough: 0.3 }),
-          metal(METALS.silver, 0),
+          surface([0.8, 0.6, 0.12], { spec: 0.5, rough: 0.12 }),
         ],
+        /* 奥・ピントの合う中・手前の 3 つ。手前は鏡にすると開いた手前の黒が映り込むので、つやのある黄色にする */
         spheres: [
           ...R.spheres,
-          { c: [-0.5, 0.25, -0.6], r: 0.25, m: b },
+          { c: [-0.5, 0.25, -0.7], r: 0.25, m: b },
           { c: [0, 0.25, 0.1], r: 0.25, m: b + 1 },
-          { c: [0.45, 0.25, 0.75], r: 0.25, m: b + 2 },
+          { c: [0.45, 0.25, 0.72], r: 0.25, m: b + 2 },
         ],
-        cam: { ...CAM, lens: 0.06, focus: 4.3 },
+        cam: { ...CAM, lens: 0.1, focus: 4.3 },
       };
     default:
       return {
