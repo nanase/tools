@@ -272,19 +272,55 @@ export function genPixel(): Img {
   /* 雲 */
   spr(6, 5, ['   wwww    ', '  wwwwwww  ', ' wwwwwwwwww', 'wwwwwwwwwww', ' wwwwwwwww ']);
   spr(44, 9, ['  www   ', ' wwwwww ', 'wwwwwwww', ' wwwwww ']);
-  /* 山 */
-  for (let j = 0; j < 12; j++) rect(40 - j, 26 + j, 2 * j + 2, 1, j % 3 === 0 ? 'G' : 'g');
+  /* 山の稜線を左右で色分けする */
+  for (let j = 0; j < 13; j++) {
+    rect(44 - j, 25 + j, j + 1, 1, 'g');
+    rect(45, 25 + j, j + 2, 1, 'G');
+  }
   /* 家 */
-  for (let j = 0; j < 7; j++) rect(14 - j, 20 + j, 2 * j + 2, 1, 'r');
-  rect(9, 27, 11, 11, 'y');
-  rect(12, 31, 3, 7, 'b');
-  rect(16, 29, 3, 3, 'u');
-  /* 人物 */
-  spr(28, 26, [' rrrr ', 'rrrrrr', ' ssks ', ' ssss ', ' uuuu ', 'suuuus', ' uuuu ', ' k  k ', 'kk  kk']);
+  spr(6, 20, [
+    '          bb    ',
+    '       kk bn    ',
+    '      kyykbb    ',
+    '     kyrrykb    ',
+    '    kyrrrryk    ',
+    '   kyrrrrrryk   ',
+    '  kyrrrrrrrryk  ',
+    ' kyrrrrrrrrrryk ',
+    'kkkkkkkkkkkkkkkk',
+    '  boooooooooob  ',
+    '  byyyyyyyyyyb  ',
+    '  byyyybbbbbyb  ',
+    '  bybbbbwuwbyb  ',
+    '  bybkbbuuwbyb  ',
+    '  bybkbbbbbbyb  ',
+    '  bybybyyyyyyb  ',
+    '  bybkbyyyyyyb  ',
+    '  bbbkbbbbbbbb  ',
+  ]);
+  /* 足元の影と人物 */
+  rect(26, 38, 10, 1, 'G');
+  spr(27, 28, [
+    '  rrrr  ',
+    ' rrrrrr ',
+    'rrrrrrry',
+    ' bssks  ',
+    ' bssss  ',
+    '  uuur  ',
+    ' suuuus ',
+    '  uyuu  ',
+    '  k  k  ',
+    '  kk kk ',
+  ]);
   /* コイン */
-  for (const x of [30, 38, 46]) spr(x, 16, [' yy ', 'yooy', 'yooy', 'yooy', ' yy ']);
-  /* 斜めの坂 */
-  for (let j = 0; j < 10; j++) rect(52 + j, 37 - j, 12 - j, 1, 'n');
+  for (const x of [30, 38, 46]) spr(x, 16, [' yy ', 'ywoy', 'yyoy', 'yyoy', ' oo ']);
+  /* 坂と旗 */
+  for (let j = 0; j < 10; j++) {
+    rect(52 + j, 37 - j, 12 - j, 1, 'n');
+    rect(52 + j, 37 - j, 2, 1, 'w');
+  }
+  rect(61, 18, 1, 10, 'k');
+  spr(55, 18, ['  rrrr', ' rrrrr', 'rrrrrr', '  rrrr']);
   const d: Px = new Uint8ClampedArray(W * H * 4);
   a.forEach((r, y) => {
     r.forEach((c, x) => {
