@@ -245,7 +245,7 @@ export function sunset(): Uint8ClampedArray {
   return d;
 }
 
-export const photo = originalPhoto;
+export const photo = sunset;
 
 /* ---------- 画面 ---------- */
 export const SCREEN_W = 384;
