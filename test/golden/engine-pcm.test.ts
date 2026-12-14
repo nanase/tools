@@ -178,7 +178,7 @@ describe('ヴァイオリン', () => {
       L = new Float32Array(n),
       R = new Float32Array(n);
     pl.setVib({ on: true, cent: 50, hz: 5.9 });
-    pl.setFeel(1, 0.03, 1);
+    pl.setFeel(1, 0.03, { v: 1, f: 1, b: 1 });
     pl.setTune([0, 0, 0, 0]);
     pl.play(perf, 5, 0);
     for (let i = 0; i < n; i += 512) pl.render(L, R, i, 512);

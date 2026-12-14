@@ -7,6 +7,7 @@ import { $, $$, setHtml, setText, svgEl } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
+import { paintBand } from '@lib/ui/param-band';
 import { posOf } from '@lib/ui/param-core';
 import { DV, nice, SW } from '@lib/ui/scope';
 import { store, stored } from '@lib/ui/store';
@@ -77,42 +78,18 @@ const gv = new ParamGroup<ViewKey>(VIEW_PARAMS, (vals) => {
 });
 ptMul = gv.get('pt');
 
-/** 発振する範囲を入力の欄の下端に帯で塗る（並びの位置は欄の地と同じ） */
+/** 発振する範囲を入力の欄に塗る（並びの位置は欄の地と同じ） */
 function bands(): void {
-  const sc = stateColors();
+  const sc = stateColors(),
+    key = (v: number) => Math.log(Math.max(v, 1e-15));
   for (const d of PARAMS) {
     const k = d.k,
-      sc0 = $(`#p-${k} .sc`);
-    let band = sc0.querySelector<HTMLElement>('.xo-band');
-    if (!band) {
-      band = document.createElement('span');
-      band.className = 'xo-band';
-      band.setAttribute('aria-hidden', 'true');
-      sc0.appendChild(band);
-    }
-    const L = g.list(k),
-      n = L.length;
-    if (n < 2) continue;
-    const key = (v: number) => Math.log(Math.max(v, 1e-15));
-    const st = L.map((v) => solve(xt, { ...parts, [k]: v }).st);
-    const pos = L.map((v) => posOf(L, key, v));
-    const stops: string[] = [];
-    for (let i = 0; i < n; i++) {
-      const a = i ? ((pos[i - 1] as number) + (pos[i] as number)) / 2 : 0,
-        b = i < n - 1 ? ((pos[i] as number) + (pos[i + 1] as number)) / 2 : 1,
-        c = sc[st[i] as number];
-      stops.push(`${c} ${(a * 100).toFixed(2)}% ${(b * 100).toFixed(2)}%`);
-    }
-    band.style.background = `linear-gradient(90deg,${stops.join(',')})`;
-    /* 欄の地は薄く、今の値までの塗りは少し濃く。塗りの幅に合わせて、欄の全体と同じ位置に色が来るよう伸ばす */
-    const mix = (pct: number) =>
-      `linear-gradient(90deg,${stops.map((x) => x.replace(/^(\S+)/, `color-mix(in srgb,$1 ${pct}%,transparent)`)).join(',')})`;
-    sc0.classList.add('xo-tint');
-    sc0.style.setProperty('--xo-tint', mix(22));
-    const fillEl = sc0.querySelector<HTMLElement>('.sc-f'),
-      w = Number.parseFloat(fillEl?.style.width ?? '0');
-    sc0.style.setProperty('--xo-tint2', mix(55));
-    if (fillEl) fillEl.style.backgroundSize = w > 0.5 ? `${(100 / w) * 100}% 100%` : '0 0';
+      L = g.list(k);
+    paintBand(
+      $(`#p-${k} .sc`),
+      L.map((v) => sc[solve(xt, { ...parts, [k]: v }).st] as string),
+      L.map((v) => posOf(L, key, v)),
+    );
   }
 }
 

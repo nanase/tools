@@ -410,6 +410,10 @@ a.unit:hover h3{text-decoration:underline;text-decoration-color:var(--ink-3);tex
 .sc:hover,.prow.drag .sc{border-color:var(--ink-3)}
 .sc:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
 .sc-f{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--ink-2) 22%,transparent);pointer-events:none}
+/* 値ごとの状態の色（param-band.ts）: 欄の地を薄く、今の値までの塗りを少し濃く、下端に帯 */
+.sc.sc-tint{background-image:var(--sc-tint)}
+.sc.sc-tint .sc-f{background-image:var(--sc-tint2);background-color:transparent}
+.sc .sc-band{position:absolute;left:0;right:0;bottom:0;height:3px;border-radius:0 0 3px 3px;pointer-events:none}
 .sc-c{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:linear-gradient(var(--ink-2) 0 7px,transparent 7px calc(100% - 7px),var(--ink-2) calc(100% - 7px));pointer-events:none}
 .sc-p{position:absolute;inset:0;pointer-events:none}
 .sc-p i{position:absolute;bottom:0;width:1px;height:5px;background:var(--ink-3);pointer-events:none}

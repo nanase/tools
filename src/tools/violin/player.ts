@@ -536,6 +536,18 @@ class Piece {
     }
   }
 
+  /** 時刻 t に弓を離しているか（曲の前・ひと弾きの間で弓を離すところ・曲の後） */
+  liftedAt(t: number): boolean {
+    const S = this.strokes;
+    if (!S.length) return true;
+    this.posAt(t);
+    const s = S[this.pj];
+    if (t < s.t0) return true;
+    if (t <= s.t1) return false;
+    const nx = S[this.pj + 1];
+    return !nx || nx.lift;
+  }
+
   /** 時刻 t の弓の位置 [m]（計画から。弓を離している間は、次のひと弾きの始まりへ動かす） */
   posAt(t: number): number {
     const S = this.strokes;
@@ -558,6 +570,18 @@ class Piece {
 }
 
 /** 手で弾くときの弓と左手 */
+/**
+ * 曲の弓に掛ける倍率（1 が標準）: 弓速・弓圧・β。手で弾く弓の値の、既定値に対する比。
+ * 弓圧の倍率は弓速と β を変える前の弓圧に掛ける（弓速を上げると Schelleng の上限に対する割合が下がる。手で弾くときと同じ）
+ */
+export interface PieceBow {
+  v: number;
+  f: number;
+  b: number;
+}
+/** 曲で使う β の範囲（手で弾くときの入力の範囲と同じ） */
+const PB_BMIN = 0.03,
+  PB_BMAX = 0.25;
 export interface Manual {
   /** 弓が触れる弦（0 = E 線 … 3 = G 線）。空なら弓を離す */
   strings: number[];
@@ -609,8 +633,10 @@ export class ViolinPlayer {
   private vib: Vib = { on: true, cent: 50, hz: 5.9 };
   /** 揺らぎの大きさの倍率 */
   private fk = 1;
-  /** 曲の弓圧の倍率 */
-  private press = 1;
+  /** 曲の弓に掛ける倍率 */
+  private pb: PieceBow = { v: 1, f: 1, b: 1 };
+  /** 曲の弓速を変えたときの、表示する弓の位置 [m]（計画の位置から、変えた弓速で動かす） */
+  private ppos = 0.3;
   /** 手で弾く弓: 速度 [m/s]（向き付き）、毛の上の位置 [m]、いまの向き、触れている割合 */
   private mv = 0;
   private pos = 0.3;
@@ -716,10 +742,10 @@ export class ViolinPlayer {
     return (noteHz(OPEN[q]) * 2 ** (this.tune[q] / 1200) * L0) / this.len[q];
   }
 
-  /** 揺らぎの大きさの倍率（1 が標準）、松脂のむら（摩擦係数の相対の標準偏差）、曲の弓圧の倍率（1 が標準） */
-  setFeel(fluct: number, rough: number, press = 1): void {
+  /** 揺らぎの大きさの倍率（1 が標準）、松脂のむら（摩擦係数の相対の標準偏差）、曲の弓に掛ける倍率 */
+  setFeel(fluct: number, rough: number, bow: PieceBow = { v: 1, f: 1, b: 1 }): void {
     this.fk = fluct;
-    this.press = press;
+    this.pb = { ...bow };
     for (const s of this.strings) s.rough = rough;
   }
 
@@ -879,7 +905,7 @@ export class ViolinPlayer {
           off = s.jout ? 1 : smooth((s.t1 - t) / LIFT_FADE),
           u = on * off * Math.max(FLOOR, w) * s.g * (1 + SF * this.nF[i]),
           inside = t >= s.t0 && t < s.t1;
-        this.vbW[i] += s.dir * vs * w;
+        this.vbW[i] += s.dir * vs * this.pb.v * w;
         for (let q = 0; q < 4; q++) {
           const c = this.contW[q][i];
           if (c <= 0) continue;
@@ -896,10 +922,13 @@ export class ViolinPlayer {
                 (vs / ratio) * (1 + SB * this.nB[i]),
               ),
             ),
-            /* 弓圧 [N] = Schelleng の上限 2 Z0 v / (β (μs − μd)) の KT 倍（μs − μd ≈ 0.85）に、利用者の決めた倍率を掛ける */
-            f = (this.press * KT * 2 * this.z0[q] * u * c * (vs / beta)) / 0.85;
+            /*
+             * 弓圧 [N] = Schelleng の上限 2 Z0 v / (β (μs − μd)) の KT 倍（μs − μd ≈ 0.85）に、利用者の決めた倍率を掛ける。
+             * 上限は利用者が弓速と β を変える前の値で求める
+             */
+            f = (this.pb.f * KT * 2 * this.z0[q] * u * c * (vs / beta)) / 0.85;
           if (f > this.fW[q][i]) this.fW[q][i] = f;
-          if (inside) this.bW[q][i] = beta;
+          if (inside) this.bW[q][i] = Math.min(PB_BMAX, Math.max(PB_BMIN, beta * this.pb.b));
         }
       }
     }
@@ -1067,8 +1096,22 @@ export class ViolinPlayer {
         R[off + p + i] = oR[i] * this.gainOut;
       }
     }
-    /* 弓の位置（曲では弓の使い方の計画から） */
-    this.bowPos = pc ? pc.posAt((w0 + wn - this.p0) / fs) : this.pos;
+    /*
+     * 弓の位置（曲では弓の使い方の計画から）。曲の弓速を変えているときは、弓を当てている間は変えた弓速で動かし、
+     * 毛の端で止める。弓を離している間に計画の位置へ戻す
+     */
+    if (pc) {
+      const t = (w0 + wn - this.p0) / fs,
+        plan = pc.posAt(t);
+      if (this.pb.v === 1) this.ppos = plan;
+      else if (pc.liftedAt(t)) this.ppos += (plan - this.ppos) * (1 - Math.exp(-wn / fs / 0.02));
+      else {
+        let d = 0;
+        for (let i = 0; i < wn; i++) d += this.vbW[i];
+        this.ppos = Math.min(HAIR, Math.max(0, this.ppos + d / fs));
+      }
+      this.bowPos = this.ppos;
+    } else this.bowPos = this.pos;
     this.n += wn;
     let beat: number | null = null,
       done = false;
