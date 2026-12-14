@@ -55,8 +55,8 @@ const LBOX = dirL(1, -1, 0.6);
 const QB1 = [
   [70, 330],
   [200, 330],
-  [200, 430],
-  [70, 430],
+  [200, 410],
+  [70, 410],
 ] as const;
 const QB2 = [
   [95, 312],
@@ -67,8 +67,8 @@ const QB2 = [
 const QB3 = [
   [200, 330],
   [225, 312],
-  [225, 412],
-  [200, 430],
+  [225, 392],
+  [200, 410],
 ] as const;
 
 export const SCENE: Scene = {
@@ -91,6 +91,7 @@ export const SCENE: Scene = {
         v = (y - 330) / 150,
         q = 1 + u * u + v * v;
       o.sh = 0.03 + 1.0 / (q * q);
+      if (inEl(x, y, 706, 406, 57, 11) || (y > 392 && y < 410 && x < 135)) o.sh *= 0.42;
       if (inEl(x, y, 405, 358, 218, 55)) o.sh *= 0.7;
     }
     /* 炎のまわりのにじみ（壁の上だけ） */
@@ -123,18 +124,23 @@ export const SCENE: Scene = {
         o.id = Math.abs(xb - 212.5) < 5.5 ? M.ribbon : M.box;
         o.sh = 0.85 * f2;
       }
-      if (
-        ball(o, xb, y, 130, 304, 22, 13, M.ribbon, LBOX, 0.35, 0.15) ||
-        ball(o, xb, y, 165, 304, 22, 13, M.ribbon, LBOX, 0.35, 0.15)
-      ) {
-        o.sh *= f2;
+      /* 結び目へすぼまるリボンの輪 */
+      const bowX = Math.abs(xb - 148);
+      const bowY = y - 316 + bowX * 0.46;
+      if (inEl(bowX, bowY, 21, 0, 22, 11) && !inEl(bowX, bowY, 22, 0, 15, 6)) {
+        o.id = M.ribbon;
+        o.sh = (0.74 - 0.025 * bowY) * f2;
       }
-      ball(o, xb, y, 148, 309, 9, 8, M.ribbon, LBOX, 0.35, 0.2);
+      ball(o, xb, y, 148, 316, 10, 8, M.ribbon, LBOX, 0.35, 0.2);
     }
     /* 右: オレンジジュースのコップ */
     if (x > 646 && x < 726 && y > 270 && y < 412) {
       const xg = x - 50;
       const u = (xg - 636) / 36;
+      if (inEl(xg, y, 636, 403, 36, 8)) {
+        o.id = M.glass;
+        o.sh = 0.42;
+      }
       if (Math.abs(u) < 1 && y > 300 && y < 400 + 6 * Math.sqrt(1 - u * u)) {
         o.id = M.juice;
         o.sh = 0.25 + 0.55 * Math.max(0, 0.8 - 0.6 * u) * Math.sqrt(1 - u * u);
@@ -166,6 +172,9 @@ export const SCENE: Scene = {
         o.id = M.cream;
         const t = (y - 262) / (76 + 36 * Math.sqrt(uu));
         o.sh = (0.62 - 0.34 * t) * (0.55 + 0.45 * Math.sqrt(uu)) + 0.06 * Math.exp(-(((u + 0.2) / 0.25) ** 2));
+        const edge = 272 + 36 * Math.sqrt(uu) + 5 * Math.cos(26 * Math.asin(u));
+        if (y < edge) o.sh *= 1.35;
+        else if (y < edge + 3) o.sh *= 0.72;
       }
       if (inEl(x, y, 400, 262, 150, 36)) {
         o.id = M.cream;
@@ -204,7 +213,13 @@ export const SCENE: Scene = {
       for (const r of FRONT)
         if (Math.abs(x - r.x) < 17 && Math.abs(y - r.y + 4) < 20) {
           if (r.berry) {
-            ball(o, x, y, r.x, r.y - 2, 15, 16, M.berry, r.L, 0.4, 0.45);
+            const by = y - r.y;
+            const bx = x - r.x;
+            if (
+              ball(o, x, y, r.x, r.y - 2, 14 - by * 0.16, 16, M.berry, r.L, 0.4, 0.35) &&
+              inEl((bx + 24 + 4 * Math.floor((by + 16) / 8)) % 8, (by + 16) % 8, 4, 4, 1, 1.6)
+            )
+              o.sp += 0.18;
             if (inEl(x, y, r.x, r.y - 17, 9, 4)) {
               o.id = M.calyx;
               o.sh = 0.6;
