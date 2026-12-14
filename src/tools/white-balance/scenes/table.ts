@@ -23,10 +23,10 @@ type Ids = Readonly<Record<keyof typeof mats, number>>;
 const PL = (
   [
     [-64, 22, 56, 13, 'leaf2'],
-    [-38, 38, 66, 15, 'leaf'],
+    [-42, 38, 74, 15, 'leaf'],
     [-13, 54, 70, 16, 'leaf2'],
-    [13, 50, 68, 16, 'leaf'],
-    [38, 36, 64, 15, 'leaf2'],
+    [12, 42, 61, 16, 'leaf'],
+    [44, 43, 68, 15, 'leaf2'],
     [63, 20, 54, 13, 'leaf'],
   ] as const
 ).map(([a, s, L, w, m]) => {
@@ -55,10 +55,10 @@ export const SCENE: Scene = {
       o.id = M.wood;
       o.sh = (0.8 - (0.2 * (y - 300)) / 200) * grain(x, y);
       if (
-        inEl(x, y, 428, 440, 172, 40) ||
+        inEl(x, y, 420, 433, 158, 42) ||
         inEl(x, y, 582, 364, 46, 9) ||
         inEl(x, y, 175, 334, 44, 7) ||
-        (y > 300 && y < 340 && x > 706 && x < 706 + (340 - y) * 0.9)
+        (y > 300 && y < 340 && x > 738 && x < 738 + (340 - y) * 0.9)
       )
         o.sh *= 0.55;
     }
@@ -91,9 +91,14 @@ export const SCENE: Scene = {
         o.sh = (0.3 + 0.62 * Math.sin(Math.PI * Math.min(1, 0.15 + u * 0.95))) * (y < 258 ? 1.12 : 1);
       }
     }
-    if (x >= 620 && x <= 706 && y >= 176 && y <= 340) {
+    if (x >= 652 && x <= 738 && y >= 176 && y <= 340) {
       o.id = M.gray;
       o.sh = 0.86;
+    }
+    /* カードを立てる木の台 */
+    if (x >= 640 && x <= 750 && y >= 332 && y <= 345) {
+      o.id = M.stem;
+      o.sh = y < 336 ? 1 : 0.5;
     }
     if ((x >= 520 && x <= 592 && y >= 262 && y <= 362) || inEl(x, y, 556, 362, 36, 9)) {
       o.id = M.mug;
@@ -111,17 +116,28 @@ export const SCENE: Scene = {
     }
     if (inQuad(x, y, PAPER)) {
       o.id = M.paper;
-      o.sh = 0.93;
+      o.sh = inEl(x, y, 420, 433, 158, 42) ? 0.5 : 0.93;
+    }
+    if (inEl(x, y, 400, 422, 160, 48)) {
+      o.id = M.plate;
+      o.sh = 0.52 - (x - 400) / 700;
     }
     if (inEl(x, y, 400, 412, 165, 50)) {
       o.id = M.plate;
-      o.sh = inEl(x, y, 400, 408, 118, 34) ? 0.84 : 0.96;
+      const r = ((x - 400) / 165) ** 2 + ((y - 412) / 50) ** 2;
+      o.sh = r > 0.94 ? 1.05 : r > 0.55 ? 0.93 : 0.78;
+      if (inEl(x, y, 417, 445, 44, 11)) o.sh *= 0.52;
       if (inEl(x, y, 372, 414, 58, 14) || inEl(x, y, 478, 418, 50, 12)) o.sh *= 0.6;
     }
     sph(o, x, y, 345, 368, 50, 48, M.apple);
     if (x >= 342 && x <= 348 && y >= 310 && y <= 324) {
       o.id = M.stem;
       o.sh = 0.6;
+      o.sp = 0;
+    }
+    if (inEl(x, y + (x - 363) * 0.36, 363, 313, 18, 7)) {
+      o.id = M.leaf2;
+      o.sh = y + (x - 363) * 0.36 < 313 ? 0.95 : 0.58;
       o.sp = 0;
     }
     sph(o, x, y, 456, 374, 46, 45, M.orange);
