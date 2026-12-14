@@ -75,9 +75,7 @@ vec3 wheel(vec3 c, sampler2D W, vec2 q, float r, float a) {
 }
 
 /* ---------- プロペラ（画面の高さを 2 とした単位） ---------- */
-vec3 propeller(vec2 q, float t) {
-  vec3 c = lin(mix(vec3(0.86, 0.9, 0.93), vec3(0.46, 0.62, 0.8), clamp(q.y*0.45 + 0.5, 0.0, 1.0)));
-  c = mix(c, lin(vec3(0.38, 0.4, 0.43)), fill(max(abs(q.x) - 0.045, q.y)));
+vec3 propeller(vec2 q, float t, vec3 c) {
   float r = length(q);
   float sec = 2.0*PI / uP.y;
   float th = atan(q.y, q.x) - 2.0*PI*uP.x*t;
@@ -87,9 +85,12 @@ vec3 propeller(vec2 q, float t) {
   float hw = mix(0.085, 0.04, clamp(al/L, 0.0, 1.0));
   float sd = max(max(pe - hw, al - L), -al);
   vec3 bc = mix(lin(vec3(0.13, 0.14, 0.16)), lin(vec3(0.96, 0.78, 0.12)), smoothstep(L - 0.16 - PX, L - 0.16 + PX, al));
+  bc = mix(bc, vec3(0.84), fill(abs(al - L + 0.2) - 0.012));
   c = mix(c, bc, fill(sd));
-  c = mix(c, lin(vec3(0.25, 0.26, 0.28)), fill(r - 0.11));
-  return mix(c, lin(vec3(0.62, 0.64, 0.67)), fill(r - 0.035));
+  c = mix(c, lin(vec3(0.15, 0.18, 0.22)), fill(r - 0.115));
+  float shine = clamp(1.0 - length(q - vec2(-0.038, 0.05))*6.0, 0.0, 1.0);
+  vec3 cap = mix(lin(vec3(0.28, 0.33, 0.39)), vec3(0.96), shine*shine);
+  return mix(c, cap, fill(r - 0.102));
 }
 
 /* ---------- 電車・自動車・自転車 ---------- */
@@ -200,7 +201,7 @@ vec3 heli(vec2 m, float t, vec3 bg) {
 }
 
 vec3 scene(vec2 q, vec2 m, float t, vec3 bg) {
-  if (uS == 0) return propeller(q, t);
+  if (uS == 0) return propeller(q, t, bg);
   if (uS == 1) return train(m, t, bg, uP.y, uP.x);
   if (uS == 2) return bike(m, t, car(m, t, bg, uP.y, uP.x), uP.w, uP.z);
   if (uS == 3) return golf(m, t, bg);
@@ -214,7 +215,7 @@ void main() {
   vec2 m = uView.xy + fc / uR * uView.zw;
   PX = uS == 0 ? 2.0 / uR.y : uView.w / uR.y;
   vec2 tu = vec2(fc.x / uR.x, 1.0 - fc.y / uR.y);
-  vec3 bg = uS == 0 ? vec3(0.0) : lin(texture(uTex0, tu).rgb);
+  vec3 bg = lin(texture(uTex0, tu).rgb);
   vec4 fg = uS == 1 ? texture(uTex3, tu) : vec4(0.0);
   float s = uDir == 0 ? 1.0 - fc.y / uR.y : fc.x / uR.x;
   vec3 c;

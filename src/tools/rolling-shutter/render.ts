@@ -19,6 +19,7 @@ import {
   type View,
 } from './motion';
 import { heliBg, heliBody, motoBg, motoBody, motoWheel } from './scenes/air';
+import { propBg } from './scenes/prop';
 import {
   bikeBody,
   bikeWheel,
@@ -44,7 +45,7 @@ const VIEWS: Record<Subject, View> = {
 };
 /** 題材ごとのテクスチャ 0〜5（背景・絵 1・絵 2・手前・絵 3・絵 4） */
 const PAINT: Record<Subject, () => HTMLCanvasElement[]> = {
-  prop: () => [],
+  prop: () => [propBg()],
   train: () => [trainBg(), trainBody(), trainWheel(), trainFg()],
   car: () => [carBg(), carBody(), carWheel(), blank(), bikeBody(), bikeWheel()],
   golf: () => [golfBg(), golfBody()],
