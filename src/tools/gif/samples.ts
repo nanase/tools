@@ -5,7 +5,7 @@
  * - 写真風: 色が多く、減色と誤差拡散の差が出る（PNG の見本を縮める）
  */
 import { parseRgb } from '@lib/gfx/color';
-import { PHOTO_H, PHOTO_W, originalPhoto } from '@lib/imgfmt/png/samples';
+import { PHOTO_H, PHOTO_W, sunset } from '@lib/imgfmt/png/samples';
 
 const hex = (h: string): [number, number, number] => parseRgb(`#${h}`);
 
@@ -68,7 +68,7 @@ export const SOFT_W = PHOTO_W / 2;
 export const SOFT_H = PHOTO_H / 2;
 /** 写真風: PNG の見本を 2×2 の平均で半分にする */
 export function soft(): Uint8ClampedArray {
-  const s = originalPhoto(),
+  const s = sunset(),
     w = SOFT_W,
     h = SOFT_H,
     d = new Uint8ClampedArray(w * h * 4);
