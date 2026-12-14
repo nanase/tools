@@ -138,7 +138,7 @@ export function motoPose(t: number): { x: number; y: number; a: number } {
 export const HELI_VIEW = view(-8.3, -1.3, 14);
 export const HELI = {
   /** 主ローターの中心・半径・羽の数・翼弦、円盤のつぶれ（見下ろす角の sin） */
-  mast: [0.3, 3.15] as const,
+  mast: [0.3, 3.58] as const,
   R: 5,
   blades: 4,
   chord: 0.3,

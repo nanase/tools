@@ -430,28 +430,45 @@ export function heliBg(): HTMLCanvasElement {
   ctx.fillRect(-9, -1.5, 18, 2.6);
   speckle(ctx, R, -9, -1.5, 18, 2.6, 26000, ['#7a9c58', '#93b672', '#688a4b'], 0.03);
   ctx.save();
-  ctx.translate(0.6, 0.15);
-  ctx.scale(1, 0.18);
-  ctx.strokeStyle = 'rgba(245,245,238,.85)';
-  ctx.lineWidth = 0.25;
-  ctx.beginPath();
-  ctx.arc(0, 0, 3.2, 0, 7);
-  ctx.stroke();
-  ctx.restore();
-  // 機体の影
-  ctx.save();
-  ctx.translate(-0.8, 0.2);
-  ctx.scale(1, 0.12);
+  ctx.translate(0.3, 0);
+  ctx.scale(1, HELI.squash);
   disc(
     ctx,
     0,
     0,
-    4.5,
-    radial(ctx, 0, 0, 4.5, [
-      [0.3, 'rgba(20,30,10,.35)'],
-      [1, 'rgba(20,30,10,0)'],
+    3.85,
+    grad(ctx, 0, 4, 0, -4, [
+      [0, '#929894'],
+      [1, '#646d6c'],
     ]),
   );
+  ctx.strokeStyle = '#f3f2e7';
+  ctx.lineWidth = 0.18;
+  ctx.beginPath();
+  ctx.arc(0, 0, 3.27, 0, 2 * Math.PI);
+  ctx.stroke();
+  ctx.fillStyle = '#f3f2e7';
+  for (const x of [-1.12, 0.62]) ctx.fillRect(x, -1.62, 0.5, 3.24);
+  ctx.fillRect(-0.66, -0.25, 1.32, 0.5);
+  // 影も地面に投影し、機首から尾部へ細くする
+  const shade = (x: number, y: number, w: number, h: number) => {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(w, h);
+    disc(
+      ctx,
+      0,
+      0,
+      1,
+      radial(ctx, 0, 0, 1, [
+        [0.35, 'rgba(18,28,30,.48)'],
+        [1, 'rgba(18,28,30,0)'],
+      ]),
+    );
+    ctx.restore();
+  };
+  shade(0.48, -0.1, 3.85, 1.37);
+  shade(-4.3, -0.1, 3.8, 0.56);
   ctx.restore();
   return c;
 }
@@ -472,9 +489,9 @@ export function heliBody(): HTMLCanvasElement {
     ctx.quadraticCurveTo(2.6, y, 2.7, y + 0.22);
     ctx.stroke();
   };
-  skid(0.85, '#5c6166', 0.07);
-  line(ctx, -1.1, 0.85, -0.9, 1.3, 0.07, '#6f7479');
-  line(ctx, 1.3, 0.85, 1.1, 1.3, 0.07, '#6f7479');
+  skid(1.09, '#5c6166', 0.07);
+  line(ctx, -1.1, 1.09, -0.9, 1.42, 0.07, '#6f7479');
+  line(ctx, 1.3, 1.09, 1.1, 1.42, 0.07, '#6f7479');
   // テールブームと尾翼
   fillPoly(
     ctx,
@@ -500,6 +517,16 @@ export function heliBody(): HTMLCanvasElement {
       [-7.4, 1.95],
       [-7.15, 1.95],
       [-6.75, 2.42],
+    ],
+    '#344556',
+  );
+  fillPoly(
+    ctx,
+    [
+      [-7.65, 3.55],
+      [-7.35, 3.55],
+      [-7.21, 3.38],
+      [-7.57, 3.38],
     ],
     red,
   );
@@ -565,6 +592,33 @@ export function heliBody(): HTMLCanvasElement {
     ],
     'rgba(220,235,245,.18)',
   );
+  // 窓柱と奥の座席
+  fillRr(
+    ctx,
+    -1.29,
+    1.95,
+    1.38,
+    0.78,
+    0.12,
+    grad(ctx, 0, 2.73, 0, 1.95, [
+      [0, '#52778c'],
+      [1, '#233c4a'],
+    ]),
+  );
+  for (const x of [-1.27, 0.52]) {
+    line(ctx, x + 0.67, 1.96, x + 0.67, 2.72, 0.052, '#233543');
+    fillPoly(
+      ctx,
+      [
+        [x + 0.37, 2.68],
+        [x + 0.62, 2.68],
+        [x + 0.33, 2.04],
+        [x + 0.08, 2.04],
+      ],
+      '#e5f5ff22',
+    );
+  }
+  line(ctx, 3.02, 1.58, 3.32, 2.57, 0.06, '#243c4b');
   line(ctx, 0.35, 1.2, 0.35, 2.85, 0.02, 'rgba(0,0,0,.3)');
   line(ctx, 2.05, 1.2, 2.05, 2.85, 0.02, 'rgba(0,0,0,.3)');
   fillRr(ctx, 1.75, 1.75, 0.18, 0.04, 0.02, '#9aa0a4');
@@ -585,6 +639,9 @@ export function heliBody(): HTMLCanvasElement {
   fillRr(ctx, -1.55, 2.86, 0.32, 0.2, 0.06, '#2d2f31');
   line(ctx, HELI.mast[0], 3.05, HELI.mast[0], HELI.mast[1], 0.12, '#3b3f43');
   fillRr(ctx, HELI.mast[0] - 0.2, 3.02, 0.4, 0.08, 0.03, '#55595d');
+  for (const side of [-1, 1])
+    line(ctx, HELI.mast[0] + side * 0.16, 3.1, HELI.mast[0] + side * 0.09, 3.49, 0.035, '#545b60');
+  fillRr(ctx, HELI.mast[0] - 0.19, 3.32, 0.38, 0.066, 0.03, '#444b50');
   // 手前のそりと支柱
   line(ctx, -0.95, 0.8, -0.65, 1.25, 0.08, '#878c90');
   line(ctx, 1.45, 0.8, 1.2, 1.25, 0.08, '#878c90');
