@@ -331,7 +331,7 @@ export function genPixel(): Img {
   return mkImg(W, H, d);
 }
 
-/** 試験図: ゾーンプレート・ジーメンススター・細い縞・色の違う斜めの縁 */
+/** 試験図: 円いゾーンプレート・ジーメンススター・細い縞・色の違う斜めの縁 */
 export function genChart(): Img {
   const EDGE: readonly Col[] = [
     [0.86, 0.13, 0.1],
@@ -350,7 +350,11 @@ export function genChart(): Img {
         a = u - 192,
         b = v - 128;
       if (top && left) {
-        const g = 0.5 + 0.48 * Math.cos((Math.PI * (a * a + b * b)) / 256);
+        /* 縞の細かさは中心からの距離に比例し、半径 128 で 1 画素おきになる。
+           それより外は元の画像のうちから偽の輪が出るので、縁で薄めて灰色にする */
+        const r = Math.hypot(a, b),
+          k = Math.min(1, Math.max(0, (126 - r) / 8)),
+          g = 0.5 + 0.48 * k * Math.cos((Math.PI * (a * a + b * b)) / 256);
         return [g, g, g];
       }
       if (top) {
