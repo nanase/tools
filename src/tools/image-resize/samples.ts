@@ -374,22 +374,38 @@ export function genChart(): Img {
 
 /** 市松: 遠近のある床と窓の並ぶ建物 */
 export function genFloor(): Img {
-  return paint(
-    768,
-    512,
-    (x, y) => {
-      if (y < 200) {
-        const u = Math.floor(x / 9),
-          v = Math.floor(y / 11);
-        if (x % 9 > 2 && y % 11 > 3) return (u * 7 + v * 13) % 5 === 0 ? [0.96, 0.84, 0.46] : [0.17, 0.25, 0.36];
-        return [0.76, 0.75, 0.72];
-      }
-      const z = 316 / (y - 196),
-        k = (Math.floor(((x - 384) / 384) * z * 3) + Math.floor(z * 3)) & 1;
-      return k ? [0.93, 0.92, 0.88] : [0.1, 0.11, 0.14];
-    },
-    4,
-  );
+  // 夕空を背に、遠い棟は小さな窓、近い棟は大きな窓にする
+  const lights = vnoise(16);
+  const skyline = (x: number, y: number, near: boolean): Col | undefined => {
+    const pitch = near ? 9 : 5,
+      height = near ? 11 : 7,
+      width = pitch * (near ? 10 : 9),
+      u = x + (near ? 25 : 4),
+      i = Math.floor(u / width),
+      dx = u % width,
+      roof = 199 - height * (near ? [12, 8, 10, 6, 4, 8, 7, 13, 9][i] : 10 + Math.floor(lights(i, 0) * 14)),
+      dy = y - roof;
+    if (dx >= width - pitch || dy < -height) return;
+    const wall: Col = near ? [0.46, 0.48, 0.55] : [0.54, 0.52, 0.59];
+    if (dy < 0) return dx > 2 * pitch && dx < 5 * pitch ? wall : undefined;
+    if (dy < 2 || dx < 1 || dx % pitch < (near ? 3 : 2) || dy % height < (near ? 4 : 2)) return wall;
+    const lit = lights(Math.floor(u / pitch), Math.floor(dy / height) + 12);
+    if (lit > 0.72) return [1, 0.86, 0.57];
+    return near ? [0.12, 0.2, 0.32] : [0.32, 0.39, 0.52];
+  };
+  return paint(768, 512, (x, y) => {
+    if (y < 193)
+      return skyline(x, y, true) ?? skyline(x, y, false) ?? mix([0.24, 0.42, 0.68], [1, 0.72, 0.51], y / 160);
+    if (y < 200) return y < 195 ? [0.85, 0.8, 0.74] : [0.14, 0.16, 0.22];
+    // 斜線のある床だけ 4 × 4 の副画素で白いタイルの割合を求める
+    let white = 0;
+    for (let j = 0; j < 4; j++) {
+      const z = 316 / (y + (j - 1.5) / 4 - 196);
+      for (let i = 0; i < 4; i++)
+        white += (Math.floor(((x + (i - 1.5) / 4 - 384) / 384) * z * 3) + Math.floor(z * 3)) & 1;
+    }
+    return mix([0.1, 0.11, 0.14], [0.93, 0.92, 0.88], white / 16);
+  });
 }
 
 /** 見本の画像の一覧。月面は client.ts が読み込む */
