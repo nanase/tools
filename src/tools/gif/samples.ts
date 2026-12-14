@@ -5,7 +5,7 @@
  * - 写真風: 色が多く、減色と誤差拡散の差が出る（PNG の見本を縮める）
  */
 import { parseRgb } from '@lib/gfx/color';
-import { PHOTO_H, PHOTO_W, photo } from '@lib/imgfmt/png/samples';
+import { PHOTO_H, PHOTO_W, sunset } from '@lib/imgfmt/png/samples';
 
 const hex = (h: string): [number, number, number] => parseRgb(`#${h}`);
 
@@ -25,24 +25,24 @@ function fromArt(art: readonly string[], colors: Record<string, string>): Uint8C
 
 /** ドット絵（ロケット） */
 const ROCKET = [
+  '................',
   '.......rr.......',
   '......rrrr......',
   '.....rrrrrr.....',
-  '.....wwwwww.....',
-  '.....wwbbww.....',
-  '.....wbccbw.....',
-  '.....wbccbw.....',
-  '.....wwbbww.....',
-  '.....wwwwww.....',
-  '....rwwwwwwr....',
-  '...rrwwwwwwrr...',
-  '...rrwwwwwwrr...',
-  '...rr.bbbb.rr...',
-  '......yyyy......',
-  '.......yy.......',
-  '.......yy.......',
+  '.....bwwwwb.....',
+  '.....bwbbcb.....',
+  '.....bbwcbb.....',
+  '.....bbccbb.....',
+  '.....bwbbcb.....',
+  '....rbwwwcbr....',
+  '...rrbwwwcbrr...',
+  '...rrbbbbbbrr...',
+  '...r..ryyr..r...',
+  '......ryyr......',
+  '.......rr.......',
+  '................',
 ];
-const ROCKET_C = { r: 'd6503c', w: 'eef0ea', b: '2f5f8f', c: '8fd0e8', y: 'f2b632' };
+const ROCKET_C = { r: 'e14e38', w: 'fffdfa', b: '243958', c: '75cce9', y: 'ffcd39' };
 
 export const SPRITE_W = 16;
 export const SPRITE_H = 16;
@@ -68,7 +68,7 @@ export const SOFT_W = PHOTO_W / 2;
 export const SOFT_H = PHOTO_H / 2;
 /** 写真風: PNG の見本を 2×2 の平均で半分にする */
 export function soft(): Uint8ClampedArray {
-  const s = photo(),
+  const s = sunset(),
     w = SOFT_W,
     h = SOFT_H,
     d = new Uint8ClampedArray(w * h * 4);

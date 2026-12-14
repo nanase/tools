@@ -58,50 +58,81 @@ export function genScene(): Img {
     hz = 300;
   const ridge = (x: number, f: number, a: number, base: number): number =>
     base - a * (nz(x / f, 0.5) * 0.7 + nz(x / (f / 3), 4.5) * 0.3);
+  // 山の輪郭を半画素ごとに求め、湖にも同じ稜線を映す
+  const peaks = Array.from({ length: 1536 }, (_, i) => {
+    const x = i / 2;
+    return {
+      far: ridge(x, 240, 135, 271) - nz(x / 39, 6) * 16 - nz(x / 8, 7) * 4,
+      near: ridge(x + 900, 150, 74, 310) - gr(x / 6, 1) * 10 - gr(x / 2, 0) * 6,
+    };
+  });
   return paint(
     768,
     512,
     (x, y) => {
-      const refl = y > hz && x < 470,
-        yy = refl ? 2 * hz - y : y,
-        t = yy / hz;
-      let c = mix([0.3, 0.5, 0.82], [0.93, 0.8, 0.66], t);
-      const sd = Math.hypot(x - 560, yy - 150);
-      if (sd < 24) c = [1, 0.95, 0.8];
-      else c = mix(c, [1, 0.85, 0.6], Math.exp(-sd / 70) * 0.7);
-      const k = cl(x / 90, yy / 26) * cl(x / 30, yy / 12 + 7);
-      if (yy < 200 && k > 0.33) c = mix(c, [1, 0.97, 0.94], Math.min(1, (k - 0.33) * 6));
-      if (yy > ridge(x, 260, 150, 290)) c = mix([0.42, 0.46, 0.6], [0.5, 0.56, 0.66], nz(x / 18, yy / 18));
-      if (yy > ridge(x + 900, 150, 90, 300)) c = mix([0.18, 0.31, 0.24], [0.26, 0.42, 0.28], nz(x / 7, yy / 7));
-      if (refl) {
-        c = mix(c, [0.12, 0.22, 0.34], 0.38);
-        c = mix(c, [0.8, 0.86, 0.9], Math.max(0, nz(x / 40, y * 1.1) - 0.72) * 2.4);
+      const bank = 305 + 0.00175 * (x - 685) ** 2 + gr(x / 36, 4) * 9;
+      let c: Col;
+      if (y < bank) {
+        const water = y >= hz,
+          wave = water ? nz(x / 25, y * 0.9) : 0,
+          yy = water ? 2 * hz - y + (wave - 0.5) * (y - hz) * 0.23 : y,
+          { far, near } = peaks[Math.floor(x * 2)];
+        if (yy > near) {
+          c = mix([0.1, 0.22, 0.24], [0.28, 0.41, 0.32], nz(x / 6, yy / 13));
+        } else if (yy > far) {
+          c = mix([0.32, 0.4, 0.56], [0.7, 0.65, 0.64], (yy - far) / 160 + nz((x + yy) / 20, yy / 42) * 0.18);
+        } else {
+          c = mix([0.18, 0.42, 0.74], [1, 0.76, 0.53], yy / 225);
+          const cloud = cl(x / 120, yy / 23) * 0.7 + cl(x / 24, yy / 8) * 0.3;
+          if (cloud > 0.52) c = mix(c, [1, 0.91, 0.83], Math.min(0.83, (cloud - 0.52) * 3));
+          const sd = Math.hypot(x - 199, yy - 148);
+          c = sd < 23 ? [1, 1, 0.86] : mix(c, [1, 0.78, 0.45], Math.exp((23 - sd) / 59) * 0.85);
+        }
+        if (water) {
+          c = mix(c, [0.12, 0.3, 0.46], 0.25 + wave * 0.34);
+          if (wave > 0.67) c = mix(c, [0.98, 0.86, 0.7], (wave - 0.67) * 2);
+        }
+      } else {
+        const grass = gr(x / 3, y / 2) * 0.5 + gr(x / 17, y / 9) * 0.5;
+        c = mix([0.18, 0.29, 0.12], [0.66, 0.71, 0.28], grass);
+        if (y < bank + 4) c = [0.24, 0.21, 0.16];
+        // 家から門へ広がる小道と、右に落ちる家の影
+        if (y > 358 && Math.abs(x - 672 + (y - 358) * 0.31) < 16 + (y - 358) * 0.2)
+          c = mix([0.61, 0.46, 0.32], [0.92, 0.8, 0.58], grass);
+        if (y > 358 && y < 379 && x > 552 + (y - 358) * 4 && x < 708 + (y - 358) * 4)
+          c = mix(c, [0.08, 0.12, 0.19], 0.48);
       }
-      if (x >= 470 && y > hz - 8)
-        c = mix([0.2, 0.38, 0.13], [0.42, 0.56, 0.2], gr(x / 3, y / 3) * 0.6 + gr(x / 9, y / 9) * 0.4);
-      /* 家: 赤い屋根と黄色い壁。板張りの細い線と窓の格子 */
-      if (x > 545 && x < 715) {
-        const roof = 214 + Math.abs(x - 630) * 0.52;
-        if (y > roof && y < 268) c = Math.floor(y / 4) % 2 ? [0.68, 0.13, 0.1] : [0.58, 0.1, 0.08];
-        if (y >= 268 && y < 360) {
-          c = Math.floor(y / 3) % 2 ? [0.94, 0.8, 0.44] : [0.84, 0.7, 0.36];
-          if (x > 590 && x < 636 && y > 286 && y < 330) {
-            c = [0.2, 0.3, 0.42];
-            if (Math.abs(x - 613) < 1 || Math.abs(y - 308) < 1) c = [0.95, 0.95, 0.92];
-          }
-          if (x > 654 && x < 690 && y > 298) c = [0.32, 0.19, 0.12];
+      /* 家: 軒下と窓枠、板張りの細い線 */
+      if (x > 537 && x < 723) {
+        const roof = 207 + Math.abs(x - 630) * 0.6;
+        if (x > 679 && x < 696 && y > 214 && y < 255) c = y < 219 ? [0.23, 0.15, 0.14] : [0.56, 0.29, 0.21];
+        if (y > roof && y < 269) c = y > 263 ? [0.34, 0.11, 0.09] : y % 5 < 1 ? [0.64, 0.16, 0.12] : [0.84, 0.26, 0.16];
+        if (x > 552 && x < 708 && y >= 269 && y < 360) {
+          c = y % 5 < 1 ? [0.77, 0.55, 0.28] : [1, 0.83, 0.51];
+          if (y < 280 || y > 354) c = [0.57, 0.35, 0.2];
+          const dx = Math.abs(x - 605),
+            dy = Math.abs(y - 308);
+          if (dx < 30 && dy < 24) c = dx > 26 || dy > 20 || dx < 1 || dy < 1 ? [1, 0.97, 0.87] : [0.16, 0.28, 0.38];
+          if (x > 654 && x < 690 && y > 291)
+            c = Math.hypot(x - 661, y - 327) < 2 ? [1, 0.82, 0.36] : [0.32, 0.19, 0.12];
         }
       }
-      /* 柵: 奥へ行くほど杭が詰まる */
-      const top = 346 - (x - 470) * 0.02,
-        bot = 410 - (767 - x) * 0.09;
-      if (x >= 470 && y > top && y < bot) {
-        const ph = (767 - x) / 15 + ((767 - x) * (767 - x)) / 1800;
-        if (ph - Math.floor(ph) < 0.5) c = [0.96, 0.96, 0.93];
+      /* 柵: 門を空け、奥へ行くほど杭と横木を細くする */
+      if (x >= 520 && (x < 626 || x > 682)) {
+        const scale = 1 + (x - 520) / 322,
+          v = (y - 329) / scale,
+          phase = (x - 520) / (8 * scale),
+          dx = Math.abs(phase - Math.round(phase));
+        if (v > 21 && v < 45) {
+          if ((v > 25 && v < 28) || (v > 35 && v < 38)) c = [0.8, 0.72, 0.56];
+          if (dx < 0.23 && v > 21 + dx * 8) c = [0.99, 0.95, 0.81];
+        }
       }
-      /* 電線: 1 画素の線 2 本 */
-      const w1 = 90 + (x - 384) * (x - 384) * 0.00024 + x * 0.09;
-      if (Math.min(Math.abs(y - w1), Math.abs(y - w1 - 11)) < 0.55) c = [0.08, 0.09, 0.1];
+      /* 電柱と、たるんだ 1 画素の電線 */
+      const wire = 94 + x * 0.064 - 0.00023 * (x - 369) ** 2;
+      if (Math.abs(x - 742) < 5 && y > 103 && y < 366) c = [0.28, 0.2, 0.17];
+      if (Math.abs(x - 742) < 14 && y > 121 && y < 126) c = [0.19, 0.15, 0.14];
+      if (Math.min(Math.abs(y - wire), Math.abs(y - wire - 11)) < 0.55) c = [0.08, 0.09, 0.1];
       return c;
     },
     2,
@@ -133,16 +164,32 @@ export function genText(): Img {
     c.fillText(t, 18, y);
     y += sz * 1.42;
   }
+  /* 右上: 同じ字を大きさを変えて並べる。左に大きさの数字 */
+  let ly = 18;
+  for (const sz of [40, 30, 22, 16, 12, 10, 8, 7]) {
+    c.fillStyle = '#777';
+    c.font = `10px ${F}`;
+    c.fillText(`${sz}px`, 500, ly + (sz - 10) / 2);
+    c.fillStyle = '#111';
+    c.font = `${sz}px ${F}`;
+    c.fillText('鬱麟 Ag', 540, ly);
+    ly += Math.max(sz * 1.4, 15);
+  }
+  /* 表: 見出しの行は薄い灰色 */
+  const T = 262;
+  c.fillStyle = '#e8e8e8';
+  c.fillRect(18, T, 444, 22);
+  c.fillStyle = '#111';
   c.strokeStyle = '#111';
   c.lineWidth = 1;
   c.beginPath();
   for (let i = 0; i < 6; i++) {
-    c.moveTo(18, 338.5 + i * 22);
-    c.lineTo(462, 338.5 + i * 22);
+    c.moveTo(18, T + 0.5 + i * 22);
+    c.lineTo(462, T + 0.5 + i * 22);
   }
   for (let i = 0; i < 5; i++) {
-    c.moveTo(18.5 + i * 111, 338);
-    c.lineTo(18.5 + i * 111, 449);
+    c.moveTo(18.5 + i * 111, T);
+    c.lineTo(18.5 + i * 111, T + 111);
   }
   c.stroke();
   c.font = `13px ${F}`;
@@ -155,19 +202,33 @@ export function genText(): Img {
   ];
   rows.forEach((r, j) => {
     r.forEach((t, i) => {
-      c.fillText(t, 26 + i * 111, 342 + j * 22);
+      c.fillText(t, 26 + i * 111, T + 4 + j * 22);
     });
   });
+  /* 表の下: 本文と注の小さな字 */
+  let py = T + 126;
+  for (const [sz, t] of [
+    [11, '縮小では、細い線が隣の画素と混ざって薄い灰色になります。'],
+    [11, '拡大では、画素と画素のあいだを手法ごとの重みで埋めます。'],
+    [11, '一度縮小した画像は、拡大しても細部が戻りません。'],
+    [9, '注: 縮小の前に細かい模様をぼかしておくと、モアレが出にくくなります。'],
+    [9, 'Note: small type is the first thing to become unreadable after a reduction.'],
+  ] as const) {
+    c.font = `${sz}px ${F}`;
+    c.fillText(t, 18, py);
+    py += sz * 1.6;
+  }
+  /* 右下: 斜めの線の束と同心円を離して置く */
   c.lineWidth = 1.2;
   c.beginPath();
   for (let i = 0; i < 12; i++) {
-    c.moveTo(490 + i * 8, 340);
-    c.lineTo(530 + i * 18, 450);
+    c.moveTo(500 + i * 6, 262);
+    c.lineTo(520 + i * 11, 496);
   }
   c.stroke();
   for (let i = 0; i < 5; i++) {
     c.beginPath();
-    c.arc(620, 395, 8 + i * 9, 0, 6.283);
+    c.arc(694, 400, 8 + i * 12, 0, 6.283);
     c.stroke();
   }
   return mkImg(768, 512, c.getImageData(0, 0, 768, 512).data);
@@ -211,19 +272,55 @@ export function genPixel(): Img {
   /* 雲 */
   spr(6, 5, ['   wwww    ', '  wwwwwww  ', ' wwwwwwwwww', 'wwwwwwwwwww', ' wwwwwwwww ']);
   spr(44, 9, ['  www   ', ' wwwwww ', 'wwwwwwww', ' wwwwww ']);
-  /* 山 */
-  for (let j = 0; j < 12; j++) rect(40 - j, 26 + j, 2 * j + 2, 1, j % 3 === 0 ? 'G' : 'g');
+  /* 山の稜線を左右で色分けする */
+  for (let j = 0; j < 13; j++) {
+    rect(44 - j, 25 + j, j + 1, 1, 'g');
+    rect(45, 25 + j, j + 2, 1, 'G');
+  }
   /* 家 */
-  for (let j = 0; j < 7; j++) rect(14 - j, 20 + j, 2 * j + 2, 1, 'r');
-  rect(9, 27, 11, 11, 'y');
-  rect(12, 31, 3, 7, 'b');
-  rect(16, 29, 3, 3, 'u');
-  /* 人物 */
-  spr(28, 26, [' rrrr ', 'rrrrrr', ' ssks ', ' ssss ', ' uuuu ', 'suuuus', ' uuuu ', ' k  k ', 'kk  kk']);
+  spr(6, 20, [
+    '          bb    ',
+    '       kk bn    ',
+    '      kyykbb    ',
+    '     kyrrykb    ',
+    '    kyrrrryk    ',
+    '   kyrrrrrryk   ',
+    '  kyrrrrrrrryk  ',
+    ' kyrrrrrrrrrryk ',
+    'kkkkkkkkkkkkkkkk',
+    '  boooooooooob  ',
+    '  byyyyyyyyyyb  ',
+    '  byyyybbbbbyb  ',
+    '  bybbbbwuwbyb  ',
+    '  bybkbbuuwbyb  ',
+    '  bybkbbbbbbyb  ',
+    '  bybybyyyyyyb  ',
+    '  bybkbyyyyyyb  ',
+    '  bbbkbbbbbbbb  ',
+  ]);
+  /* 足元の影と人物 */
+  rect(26, 38, 10, 1, 'G');
+  spr(27, 28, [
+    '  rrrr  ',
+    ' rrrrrr ',
+    'rrrrrrry',
+    ' bssks  ',
+    ' bssss  ',
+    '  uuur  ',
+    ' suuuus ',
+    '  uyuu  ',
+    '  k  k  ',
+    '  kk kk ',
+  ]);
   /* コイン */
-  for (const x of [30, 38, 46]) spr(x, 16, [' yy ', 'yooy', 'yooy', 'yooy', ' yy ']);
-  /* 斜めの坂 */
-  for (let j = 0; j < 10; j++) rect(52 + j, 37 - j, 12 - j, 1, 'n');
+  for (const x of [30, 38, 46]) spr(x, 16, [' yy ', 'ywoy', 'yyoy', 'yyoy', ' oo ']);
+  /* 坂と旗 */
+  for (let j = 0; j < 10; j++) {
+    rect(52 + j, 37 - j, 12 - j, 1, 'n');
+    rect(52 + j, 37 - j, 2, 1, 'w');
+  }
+  rect(61, 18, 1, 10, 'k');
+  spr(55, 18, ['  rrrr', ' rrrrr', 'rrrrrr', '  rrrr']);
   const d: Px = new Uint8ClampedArray(W * H * 4);
   a.forEach((r, y) => {
     r.forEach((c, x) => {
@@ -234,7 +331,7 @@ export function genPixel(): Img {
   return mkImg(W, H, d);
 }
 
-/** 試験図: ゾーンプレート・ジーメンススター・細い縞・色の違う斜めの縁 */
+/** 試験図: 円いゾーンプレート・ジーメンススター・細い縞・色の違う斜めの縁 */
 export function genChart(): Img {
   const EDGE: readonly Col[] = [
     [0.86, 0.13, 0.1],
@@ -253,7 +350,11 @@ export function genChart(): Img {
         a = u - 192,
         b = v - 128;
       if (top && left) {
-        const g = 0.5 + 0.48 * Math.cos((Math.PI * (a * a + b * b)) / 256);
+        /* 縞の細かさは中心からの距離に比例し、半径 128 で 1 画素おきになる。
+           それより外は元の画像のうちから偽の輪が出るので、縁で薄めて灰色にする */
+        const r = Math.hypot(a, b),
+          k = Math.min(1, Math.max(0, (126 - r) / 8)),
+          g = 0.5 + 0.48 * k * Math.cos((Math.PI * (a * a + b * b)) / 256);
         return [g, g, g];
       }
       if (top) {
@@ -273,22 +374,38 @@ export function genChart(): Img {
 
 /** 市松: 遠近のある床と窓の並ぶ建物 */
 export function genFloor(): Img {
-  return paint(
-    768,
-    512,
-    (x, y) => {
-      if (y < 200) {
-        const u = Math.floor(x / 9),
-          v = Math.floor(y / 11);
-        if (x % 9 > 2 && y % 11 > 3) return (u * 7 + v * 13) % 5 === 0 ? [0.96, 0.84, 0.46] : [0.17, 0.25, 0.36];
-        return [0.76, 0.75, 0.72];
-      }
-      const z = 316 / (y - 196),
-        k = (Math.floor(((x - 384) / 384) * z * 3) + Math.floor(z * 3)) & 1;
-      return k ? [0.93, 0.92, 0.88] : [0.1, 0.11, 0.14];
-    },
-    4,
-  );
+  // 夕空を背に、遠い棟は小さな窓、近い棟は大きな窓にする
+  const lights = vnoise(16);
+  const skyline = (x: number, y: number, near: boolean): Col | undefined => {
+    const pitch = near ? 9 : 5,
+      height = near ? 11 : 7,
+      width = pitch * (near ? 10 : 9),
+      u = x + (near ? 25 : 4),
+      i = Math.floor(u / width),
+      dx = u % width,
+      roof = 199 - height * (near ? [12, 8, 10, 6, 4, 8, 7, 13, 9][i] : 10 + Math.floor(lights(i, 0) * 14)),
+      dy = y - roof;
+    if (dx >= width - pitch || dy < -height) return;
+    const wall: Col = near ? [0.46, 0.48, 0.55] : [0.54, 0.52, 0.59];
+    if (dy < 0) return dx > 2 * pitch && dx < 5 * pitch ? wall : undefined;
+    if (dy < 2 || dx < 1 || dx % pitch < (near ? 3 : 2) || dy % height < (near ? 4 : 2)) return wall;
+    const lit = lights(Math.floor(u / pitch), Math.floor(dy / height) + 12);
+    if (lit > 0.72) return [1, 0.86, 0.57];
+    return near ? [0.12, 0.2, 0.32] : [0.32, 0.39, 0.52];
+  };
+  return paint(768, 512, (x, y) => {
+    if (y < 193)
+      return skyline(x, y, true) ?? skyline(x, y, false) ?? mix([0.24, 0.42, 0.68], [1, 0.72, 0.51], y / 160);
+    if (y < 200) return y < 195 ? [0.85, 0.8, 0.74] : [0.14, 0.16, 0.22];
+    // 斜線のある床だけ 4 × 4 の副画素で白いタイルの割合を求める
+    let white = 0;
+    for (let j = 0; j < 4; j++) {
+      const z = 316 / (y + (j - 1.5) / 4 - 196);
+      for (let i = 0; i < 4; i++)
+        white += (Math.floor(((x + (i - 1.5) / 4 - 384) / 384) * z * 3) + Math.floor(z * 3)) & 1;
+    }
+    return mix([0.1, 0.11, 0.14], [0.93, 0.92, 0.88], white / 16);
+  });
 }
 
 /** 見本の画像の一覧。月面は client.ts が読み込む */

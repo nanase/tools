@@ -75,7 +75,8 @@ function makeMask(
 }
 
 /* ===================== 丘と風車 =====================
-   目の高さ 1.6 m、焦点距離 200（景色の画素）。地面の行 y の奥行きは z = 320 / (y − 118) m。
+   目の高さ 1.6 m、焦点距離 200（景色の画素）。平らな地面の行 y の奥行きは z = 320 / (y − 118) m。
+   庭（芝）の奥 30 m に生け垣、その先は上り坂の畑で、坂の上の稜線の向こうに風車が立つ。
    カメラは横に ±2 m 動き、近い物ほど大きくずれる */
 interface HillSt {
   /** 羽の回転 [rad] */
@@ -89,9 +90,12 @@ function hill(): Scene<HillSt> {
   const HZ = 118,
     F = 200,
     KZ = 320,
-    HEDGE_Z = 15,
-    HOUSE_Z = 12,
-    POLE_Z = 21;
+    HEDGE_Z = 30,
+    HOUSE_Z = 18,
+    POLE_Z = 21,
+    /* 畑の坂: 生け垣から先は 1 m 進むごとに 0.1 m 上る。稜線はおよそ 115 m 先 */
+    SLOPE = 0.1,
+    CREST_Z = 115;
   const I = {
     SKY: 1,
     SUN: 2,
@@ -105,15 +109,19 @@ function hill(): Scene<HillSt> {
     LAWN: 10,
     POLE: 11,
     WIRE: 12,
+    PATH: 13,
+    FENCE: 14,
     H0: 20,
   };
   const yOf = (z: number) => HZ + KZ / z;
-  /* 風車: 奥行き z [m] の地面に立つ。高さ 80 m、羽 40 m */
+  /** 坂の畑の行 y の奥行き [m] */
+  const zField = (y: number) => (F * (1.6 + SLOPE * HEDGE_Z)) / (y - HZ + F * SLOPE);
+  /* 風車: 奥行き z [m] の地面に立つ。高さ 80 m、羽 40 m。根元は稜線に隠れる */
   const MILLS = [
     { x: 205, z: 260, ph: 0.3 },
     { x: 268, z: 420, ph: 1.4 },
-    { x: 128, z: 620, ph: 2.2 },
-    { x: 300, z: 900, ph: 0.8 },
+    { x: 310, z: 640, ph: 2.2 },
+    { x: 238, z: 900, ph: 0.8 },
   ].map((m) => ({
     ...m,
     base: yOf(m.z),
@@ -121,123 +129,275 @@ function hill(): Scene<HillSt> {
     L: (F * 40) / m.z,
     w: Math.max(0.7, (F * 2.2) / m.z),
   }));
-  const farY = (x: number) => HZ - 7 - 5 * Math.sin(x * 0.02 + 0.4) - 3 * Math.sin(x * 0.051 + 2.1);
-  const nearY = (x: number) => HZ - 2 - 6 * Math.sin(x * 0.011 + 2.6) - 2 * Math.sin(x * 0.04);
-  /* 家・木・小道の色 */
+  const farY = (x: number) => HZ - 24 - 6 * Math.sin(x * 0.02 + 0.4) - 3 * Math.sin(x * 0.051 + 2.1);
+  const nearY = (x: number) => HZ - 15 - 4 * Math.sin(x * 0.011 + 2.6) - 2 * Math.sin(x * 0.04);
+  const crestY = (x: number) => HZ - 12 - 3 * Math.sin(x * 0.013 + 0.6) - 1.5 * Math.sin(x * 0.041 + 2);
+  /* 家・木の色 */
   const HPAL = [
-    '#e9e1cf',
-    '#c9bfa8',
-    '#b8afa0',
-    '#8c2f22',
-    '#6d2219',
+    '#d9cfba',
+    '#bfb5a0',
+    '#a2988a',
+    '#8a3024',
+    '#6a2219',
     '#3b2b24',
-    '#f4f1ea',
-    '#33475b',
+    '#efeae0',
+    '#f2c264',
     '#6b4a32',
-    '#7d7d78',
-    '#4f5a3a',
-    '#2f4f2a',
-    '#3d6a33',
-    '#58873f',
-    '#5b4128',
-    '#c8c1ae',
-    '#a39a86',
+    '#7d7a74',
+    '#3a4a5c',
+    '#2c4a28',
+    '#3a6431',
+    '#4f7535',
+    '#4e3826',
+    '#3e5a2a',
+    '#5a1d15',
+    '#b1aa9a',
   ];
   const HC = HPAL.map(hex);
-  const HX = 58,
-    HY = yOf(HOUSE_Z);
+  /* 家: 手前の角を (−5.6 m, 15 m) に置き、35° 回す。長い壁（9 m）は右奥へ、妻（幅 6.4 m）は左奥へ。
+     軒の高さ 2.7 m、棟 5 m */
+  const SB = Math.sin((35 * Math.PI) / 180),
+    CB = Math.cos((35 * Math.PI) / 180);
+  /** 家の座標（u: 長い壁に沿う、v: 妻に沿う、h: 高さ。どれも m）を景色の座標へ */
+  const hp = (u: number, v: number, h: number): [number, number] => {
+    const X = -5.6 + u * SB - v * CB,
+      Z = 15 + u * CB + v * SB;
+    return [160 + (F * X) / Z, HZ + (F * (1.6 - h)) / Z];
+  };
+  /** 右の屋根の面の高さ（v は軒の −0.45 から棟の 3.2 まで） */
+  const roofH = (v: number) => 2.38 + (v + 0.45) * (2.62 / 3.65);
   let mask: Mask | null = null;
-  /** 家（妻側を正面に、長い側の壁を右の奥へ）・左の木・玄関から手前への小道 */
+  /** 家（妻を左前に、長い壁を右奥へ）・左奥の木 */
   function drawHouse(g: CanvasRenderingContext2D): void {
-    const P = (c: number, pts: number[]) => {
+    const Q = (c: number, pts: readonly (readonly [number, number, number])[]) => {
       g.fillStyle = HPAL[c];
       g.beginPath();
-      g.moveTo(pts[0], pts[1]);
-      for (let i = 2; i < pts.length; i += 2) g.lineTo(pts[i], pts[i + 1]);
+      pts.forEach(([u, v, h], i) => {
+        const [x, y] = hp(u, v, h);
+        if (i) g.lineTo(x, y);
+        else g.moveTo(x, y);
+      });
       g.closePath();
       g.fill();
     };
-    const R = (c: number, x: number, y: number, w: number, h: number) => {
-      g.fillStyle = HPAL[c];
-      g.fillRect(x, y, w, h);
-    };
-    g.save();
-    g.translate(HX, HY);
-    P(15, [9, 0, 18, 0, 30, 60, 4, 60]);
-    P(16, [9, 0, 18, 0, 18.5, 1.2, 8.6, 1.2]);
-    R(14, -17.5, -14, 2.4, 14);
-    for (const [x, y, r, c] of [
-      [-16, -22, 9, 11],
-      [-21, -16, 6.5, 11],
-      [-11, -15, 6.5, 11],
-      [-16, -24, 7.5, 12],
-      [-19, -19, 5, 12],
-      [-12.5, -20, 5.5, 13],
-      [-15, -27, 4.5, 13],
-    ]) {
-      g.fillStyle = HPAL[c];
+    const L = (c: number, w: number, pts: readonly (readonly [number, number, number])[]) => {
+      g.strokeStyle = HPAL[c];
+      g.lineWidth = w;
       g.beginPath();
-      g.arc(x, y, r, 0, TAU);
-      g.fill();
+      pts.forEach(([u, v, h], i) => {
+        const [x, y] = hp(u, v, h);
+        if (i) g.lineTo(x, y);
+        else g.moveTo(x, y);
+      });
+      g.stroke();
+    };
+    /* 木（奥行き 24 m、高さ 7 m）。夕日を背にして暗く、右上の縁だけ明るい */
+    {
+      const z = 24,
+        bx = 160 + (F * -15) / z,
+        by = yOf(z),
+        k = F / z;
+      g.fillStyle = HPAL[14];
+      g.fillRect(bx - 0.18 * k, by - 3 * k, 0.36 * k, 3 * k);
+      for (const [dx, h, r, c] of [
+        [0, 4.6, 2.1, 11],
+        [-1.5, 3.9, 1.4, 11],
+        [1.5, 4.1, 1.4, 11],
+        [-0.9, 5.6, 1.4, 11],
+        [0.8, 5.7, 1.5, 12],
+        [0.2, 6.5, 1.0, 12],
+        [1.9, 4.5, 0.8, 12],
+        [1.4, 6.0, 0.7, 13],
+        [2.4, 4.9, 0.5, 13],
+      ]) {
+        g.fillStyle = HPAL[c];
+        g.beginPath();
+        g.arc(bx + dx * k, by - h * k, r * k, 0, TAU);
+        g.fill();
+      }
     }
-    P(0, [0, -26, 28, -26, 28, 0, 0, 0]);
-    P(1, [28, -26, 78, -23, 78, -1.2, 28, 0]);
+    /* 根元の芝の陰 */
+    Q(15, [
+      [-0.5, -0.5, 0],
+      [9.4, -0.5, 0],
+      [9.4, 0, 0],
+      [0, 0, 0],
+      [0, 6.4, 0],
+      [-0.5, 6.4, 0],
+    ]);
+    /* 妻の壁と長い壁 */
+    Q(0, [
+      [0, 0, 0],
+      [0, 6.4, 0],
+      [0, 6.4, 2.7],
+      [0, 3.2, 5],
+      [0, 0, 2.7],
+    ]);
+    Q(1, [
+      [0, 0, 0],
+      [9, 0, 0],
+      [9, 0, 2.7],
+      [0, 0, 2.7],
+    ]);
     /* 板張りの線 */
-    for (let k = 1; k < 9; k++) {
-      const f = k / 9;
-      R(2, 0, -26 + 26 * f, 28, 0.45);
-      const yl = -26 + 26 * f,
-        yr = -23 + 21.8 * f;
-      P(2, [28, yl, 78, yr, 78, yr + 0.45, 28, yl + 0.45]);
+    for (let h = 0.75; h < 4.7; h += 0.45) {
+      if (h < 2.7)
+        L(2, 0.45, [
+          [9, 0, h],
+          [0, 0, h],
+          [0, 6.4, h],
+        ]);
+      else {
+        const hw = (3.2 * (5 - h)) / 2.3;
+        L(2, 0.45, [
+          [0, 3.2 - hw, h],
+          [0, 3.2 + hw, h],
+        ]);
+      }
     }
-    /* 軒の影・基礎 */
-    P(2, [28, -26, 78, -23, 78, -21.3, 28, -24.2]);
-    P(9, [0, -1.6, 28, -1.6, 28, 0, 0, 0]);
-    P(9, [28, -1.6, 78, -2.6, 78, -1.2, 28, 0]);
-    /* 妻の三角と屋根（屋根材の重なり） */
-    P(0, [-1, -26, 14, -41, 29, -26]);
-    P(3, [14, -42.5, 66, -39.5, 82, -22.5, 30, -25.6]);
-    for (let k = 1; k < 6; k++) {
-      const u = k / 6,
-        a = [14 + 16 * u, -42.5 + 16.9 * u],
-        b = [66 + 16 * u, -39.5 + 17 * u];
-      P(4, [a[0], a[1], b[0], b[1], b[0], b[1] + 0.5, a[0], a[1] + 0.5]);
+    /* 基礎・軒の陰 */
+    Q(9, [
+      [9, 0, 0],
+      [0, 0, 0],
+      [0, 6.4, 0],
+      [0, 6.4, 0.3],
+      [0, 0, 0.3],
+      [9, 0, 0.3],
+    ]);
+    Q(2, [
+      [0, 0, 2.45],
+      [9, 0, 2.45],
+      [9, 0, 2.7],
+      [0, 0, 2.7],
+    ]);
+    /* 長い壁の窓 2 つ（明かりがついている）と妻の窓・玄関・踏み台 */
+    const win = (pts: (a: number, h: number) => [number, number, number], a0: number, a1: number, lit: boolean) => {
+      Q(6, [pts(a0, 0.9), pts(a1, 0.9), pts(a1, 2.1), pts(a0, 2.1)]);
+      Q(lit ? 7 : 10, [pts(a0 + 0.1, 1), pts(a1 - 0.1, 1), pts(a1 - 0.1, 2), pts(a0 + 0.1, 2)]);
+      const m = (a0 + a1) / 2;
+      Q(6, [pts(m - 0.04, 1), pts(m + 0.04, 1), pts(m + 0.04, 2), pts(m - 0.04, 2)]);
+      Q(6, [pts(a0 + 0.1, 1.46), pts(a1 - 0.1, 1.46), pts(a1 - 0.1, 1.54), pts(a0 + 0.1, 1.54)]);
+    };
+    const onSide = (a: number, h: number): [number, number, number] => [a, -0.02, h],
+      onGable = (a: number, h: number): [number, number, number] => [-0.02, a, h];
+    win(onSide, 1.4, 2.6, true);
+    win(onSide, 5.4, 6.6, true);
+    win(onGable, 3.9, 5.1, false);
+    Q(6, [onGable(1.02, 0), onGable(2.08, 0), onGable(2.08, 2.08), onGable(1.02, 2.08)]);
+    Q(8, [onGable(1.1, 0), onGable(2, 0), onGable(2, 2), onGable(1.1, 2)]);
+    Q(6, [onGable(1.18, 1), onGable(1.3, 1), onGable(1.3, 1.1), onGable(1.18, 1.1)]);
+    Q(17, [
+      [-0.6, 0.9, 0.15],
+      [-0.6, 2.2, 0.15],
+      [0, 2.2, 0.15],
+      [0, 0.9, 0.15],
+    ]);
+    Q(9, [
+      [-0.6, 0.9, 0],
+      [-0.6, 2.2, 0],
+      [-0.6, 2.2, 0.15],
+      [-0.6, 0.9, 0.15],
+    ]);
+    /* 妻の丸窓 */
+    {
+      const ring = (r: number) =>
+        Array.from({ length: 20 }, (_, i): [number, number, number] => {
+          const a = (i / 20) * TAU;
+          return [-0.02, 3.2 + r * Math.cos(a), 3.75 + r * Math.sin(a)];
+        });
+      Q(6, ring(0.38));
+      Q(10, ring(0.27));
     }
-    /* 破風板 */
-    g.strokeStyle = HPAL[5];
-    g.lineWidth = 1.3;
-    g.lineCap = 'butt';
-    g.beginPath();
-    g.moveTo(-2.5, -25.2);
-    g.lineTo(14, -42.3);
-    g.lineTo(30.5, -25.2);
-    g.stroke();
+    /* 右の屋根（屋根材の重なり）と軒先 */
+    Q(3, [
+      [-0.35, -0.45, 2.38],
+      [9.35, -0.45, 2.38],
+      [9.35, 3.2, 5],
+      [-0.35, 3.2, 5],
+    ]);
+    for (let k = 1; k < 7; k++) {
+      const v = -0.45 + (3.65 * k) / 7;
+      L(4, 0.45, [
+        [-0.35, v, roofH(v)],
+        [9.35, v, roofH(v)],
+      ]);
+    }
+    Q(5, [
+      [-0.35, -0.45, 2.38],
+      [9.35, -0.45, 2.38],
+      [9.35, -0.45, 2.24],
+      [-0.35, -0.45, 2.24],
+    ]);
     /* 煙突 */
-    P(4, [50, -47, 56, -46.8, 56, -38.5, 50, -38.8]);
-    P(5, [49.3, -48.2, 56.7, -48, 56.7, -46.6, 49.3, -46.8]);
-    /* 妻の丸窓・玄関 */
-    g.fillStyle = HPAL[6];
-    g.beginPath();
-    g.arc(14, -32, 3.4, 0, TAU);
-    g.fill();
-    g.fillStyle = HPAL[7];
-    g.beginPath();
-    g.arc(14, -32, 2.4, 0, TAU);
-    g.fill();
-    R(6, 8.2, -17.2, 11.6, 17.2);
-    R(8, 9.4, -16, 9.2, 16);
-    R(6, 17.2, -8.6, 1.1, 1.1);
-    /* 長い側の窓 2 つ（枠・ガラス・桟） */
-    for (const x of [36, 58]) {
-      const t = (xx: number) => (xx - 28) * 0.06 * (1 - 0.29),
-        b = (xx: number) => (xx - 28) * 0.06 * (1 - 0.75);
-      P(6, [x, -18.5 + t(x), x + 13, -18.5 + t(x + 13), x + 13, -6.5 + b(x + 13), x, -6.5 + b(x)]);
-      P(7, [x + 1.2, -17.3 + t(x), x + 11.8, -17.3 + t(x + 13), x + 11.8, -7.7 + b(x + 13), x + 1.2, -7.7 + b(x)]);
-      P(6, [x + 6, -17.6 + t(x + 6), x + 7, -17.6 + t(x + 7), x + 7, -7.4 + b(x + 7), x + 6, -7.4 + b(x + 6)]);
-      P(6, [x + 1, -12.6 + t(x), x + 12, -12.6 + t(x + 12), x + 12, -11.7 + t(x + 12), x + 1, -11.7 + t(x)]);
-    }
-    g.restore();
+    Q(4, [
+      [6.2, 1.3, roofH(1.3)],
+      [6.2, 1.9, roofH(1.9)],
+      [6.2, 1.9, 5.8],
+      [6.2, 1.3, 5.8],
+    ]);
+    Q(16, [
+      [6.2, 1.3, roofH(1.3)],
+      [6.8, 1.3, roofH(1.3)],
+      [6.8, 1.3, 5.8],
+      [6.2, 1.3, 5.8],
+    ]);
+    Q(5, [
+      [6.12, 1.22, 5.8],
+      [6.88, 1.22, 5.8],
+      [6.88, 1.22, 5.95],
+      [6.12, 1.22, 5.95],
+    ]);
+    Q(5, [
+      [6.12, 1.22, 5.8],
+      [6.12, 1.98, 5.8],
+      [6.12, 1.98, 5.95],
+      [6.12, 1.22, 5.95],
+    ]);
+    /* 破風板 */
+    Q(5, [
+      [-0.35, -0.45, 2.38],
+      [-0.35, 3.2, 5],
+      [-0.35, 6.85, 2.38],
+      [-0.35, 6.85, 2.16],
+      [-0.35, 3.2, 4.78],
+      [-0.35, -0.45, 2.16],
+    ]);
   }
+  /* 小道: 玄関の踏み台から手前へ曲がりながら下りる（地面の座標 X, z [m]、幅 1 m） */
+  const PATH: readonly [number, number][] = [
+    [-7.2, 15.4],
+    [-7.3, 13.4],
+    [-6.4, 10.6],
+    [-4.8, 8],
+    [-3.6, 6],
+    [-3, 4.6],
+  ];
+  const onPath = (X: number, z: number): boolean => {
+    if (X < -8.5 || X > -2 || z > 15.8) return false;
+    for (let i = 1; i < PATH.length; i++) {
+      const [ax, az] = PATH[i - 1],
+        [bx, bz] = PATH[i],
+        dx = bx - ax,
+        dz = bz - az,
+        u = clamp01(((X - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz));
+      if (Math.hypot(X - ax - u * dx, z - az - u * dz) < 0.5) return true;
+    }
+    return false;
+  };
+  /* 庭の右の柵: X = 4.6 m に沿って 4〜30 m 先まで（手前は画面の外へ出る）。杭は 2.5 m ごと（高さ 1.1 m）、横木は高さ 0.5 m と 0.95 m */
+  const FX = 4.6;
+  /** 柵の点の奥行き [m]（柵でなければ 0） */
+  const fence = (sx: number, sy: number, cx: number): number => {
+    const Xr = FX - cx,
+      w = (sx - 160) / (F * Xr);
+    if (w < 1 / 30.1 || w > 1 / 3.9) return 0;
+    for (const h of [0.5, 0.95]) if (Math.abs(sy - HZ - F * (1.6 - h) * w) < F * 0.045 * w) return 1 / w;
+    for (let z = 4; z <= 30; z += 2.6) {
+      const x = 160 + (F * Xr) / z;
+      if (Math.abs(sx - x) < (F * 0.065) / z && sy > HZ + (F * 0.5) / z && sy < HZ + (F * 1.6) / z) return z;
+    }
+    return 0;
+  };
   const shift = (z: number, st: HillSt) => (-F * st.cx) / z;
   /* 電線: 柱の間 (x = 20, 300) に 3 本。たるみ付き */
   const poleTop = yOf(POLE_Z) - (F * 9) / POLE_Z;
@@ -257,16 +417,26 @@ function hill(): Scene<HillSt> {
   }
   const SKYT = hex('#2b3157'),
     SKYM = hex('#a5617a'),
-    SKYB = hex('#f2a35e');
+    SKYB = hex('#f2a35e'),
+    SUN_X = 172,
+    SUN_Y = 101;
+  /* 夕焼けの筋雲: 中心の行・左右の範囲・厚さ */
+  const CLOUDS: readonly [number, number, number, number][] = [
+    [34, 20, 150, 2.4],
+    [52, 150, 330, 1.8],
+    [68, -10, 110, 1.5],
+    [26, 220, 330, 2],
+    [80, 200, 300, 1.2],
+  ];
   return {
     key: 'hill',
     init() {
-      mask ??= makeMask(20, HY - 56, 150, 120, 8, HPAL, drawHouse);
+      mask ??= makeMask(12, 58, 160, 94, 8, HPAL, drawHouse);
     },
     state: (t, mv) => ({ rot: mv ? t * 0.5 : 0.9, cx: mv ? 2 * Math.sin(t * 0.33) : 0 }),
     top(sx, sy, st) {
       let id = I.SKY;
-      if (Math.hypot(sx - 172, sy - 104) < 13) id = I.SUN;
+      if (Math.hypot(sx - SUN_X, sy - SUN_Y) < 13) id = I.SUN;
       if (sy > farY(sx)) id = I.FAR;
       if (sy > nearY(sx - shift(3000, st))) id = I.NEAR;
       const B = bl(st);
@@ -290,15 +460,23 @@ function hill(): Scene<HillSt> {
         }
         if (Math.abs(sx - mx - m.w * 0.4) < m.w * 1.4 && Math.abs(sy - m.hub) < m.w * 0.75) id = I.NAC;
       }
-      if (sy > HZ + 0.25) id = KZ / (sy - HZ) > HEDGE_Z ? I.FIELD : I.LAWN;
-      /* 生け垣: 奥行き 15 m、高さ 1.2 m、上は波打つ */
+      /* 坂の畑（稜線より下） */
+      if (sy > HZ - 17 && sy > crestY(sx - shift(CREST_Z, st))) id = I.FIELD;
+      /* 生け垣: 奥行き 30 m、高さ 1 m、上は波打つ */
       const hy = yOf(HEDGE_Z),
         hx = sx - shift(HEDGE_Z, st);
       if (
         sy <= hy + 0.4 &&
-        sy > hy - ((F * 1.2) / HEDGE_Z) * (0.8 + 0.2 * Math.sin(hx * 0.9) + 0.12 * Math.sin(hx * 2.3))
+        sy > hy - 8 &&
+        sy > hy - (F / HEDGE_Z) * (0.85 + 0.15 * Math.sin(hx * 0.9) + 0.1 * Math.sin(hx * 2.3))
       )
         id = I.HEDGE;
+      if (sy > hy + 0.4) {
+        id = I.LAWN;
+        const z = KZ / (sy - HZ);
+        if (onPath(((sx - 160) * z) / F + st.cx, z)) id = I.PATH;
+      }
+      if (sx > 170 && sy > HZ && fence(sx, sy, st.cx)) id = I.FENCE;
       const h = mask ? mask.at(sx - shift(HOUSE_Z, st), sy) : 0;
       if (h) id = I.H0 + h - 1;
       /* 柱と電線（奥行き 21 m、高さ 9 m） */
@@ -323,35 +501,52 @@ function hill(): Scene<HillSt> {
       switch (id) {
         case I.SKY: {
           const u = clamp01(sy / HZ);
-          return u < 0.6 ? mix(SKYT, SKYM, u / 0.6) : mix(SKYM, SKYB, (u - 0.6) / 0.4);
+          let c = u < 0.6 ? mix(SKYT, SKYM, u / 0.6) : mix(SKYM, SKYB, (u - 0.6) / 0.4);
+          /* 日の周りの明るみ */
+          const d2 = ((sx - SUN_X) ** 2 + (sy - SUN_Y) ** 2 * 2.5) / 2500;
+          if (d2 < 7) c = mix(c, [1, 0.82, 0.55], 0.55 * Math.exp(-d2));
+          /* 下から照らされた筋雲 */
+          let cl = 0;
+          for (const [cy, x0, x1, th] of CLOUDS) {
+            if (sx < x0 || sx > x1 || Math.abs(sy - cy) > 2 + 3 * th) continue;
+            const e = sstep(x0, x0 + 30, sx) * (1 - sstep(x1 - 30, x1, sx));
+            cl += e * Math.exp(-(((sy - cy - 2 * Math.sin(sx * 0.045 + cy)) / th) ** 2));
+          }
+          return cl > 0.01
+            ? mix(c, mix([0.45, 0.36, 0.5], [1, 0.66, 0.52], clamp01((sy - 20) / 70)), 0.75 * clamp01(cl))
+            : c;
         }
         case I.SUN:
           return [1, 0.9, 0.66];
         case I.FAR:
-          return [0.42, 0.36, 0.45];
+          return [0.5, 0.4, 0.5];
         case I.NEAR:
-          return [0.24, 0.27, 0.27];
+          return [0.33, 0.3, 0.36];
         case I.TOWER:
         case I.NAC:
-          return [0.9, 0.89, 0.87];
+          return [0.86, 0.84, 0.86];
         case I.BLADE:
-          return [0.97, 0.96, 0.94];
+          return [0.95, 0.93, 0.93];
         case I.FIELD: {
-          /* 畝: 奥へ延びる列。0.8 m ごとに作物と土。遠いほどかすむ */
-          const z = KZ / (sy - HZ),
+          /* 畝: 坂を上る列。1.2 m ごとに作物と土。遠いほどかすむ */
+          const z = zField(Math.max(sy, HZ - 19)),
             X = ((sx - 160) * z) / F + st.cx,
-            f = X / 0.8 - Math.floor(X / 0.8);
-          return mix(f < 0.55 ? [0.33, 0.45, 0.2] : [0.36, 0.27, 0.18], [0.55, 0.45, 0.42], sstep(60, 500, z) * 0.5);
+            f = X / 1.2 - Math.floor(X / 1.2);
+          return mix(f < 0.55 ? [0.3, 0.42, 0.19] : [0.38, 0.27, 0.19], [0.56, 0.45, 0.45], sstep(40, 140, z) * 0.45);
         }
         case I.HEDGE:
-          return [0.14, 0.25, 0.13];
+          return mix([0.1, 0.19, 0.1], [0.17, 0.29, 0.15], clamp01((yOf(HEDGE_Z) - sy) / 6));
         case I.LAWN: {
           /* 芝刈りの筋: 1.6 m ごとに濃さを変える */
           const z = KZ / (sy - HZ),
             X = ((sx - 160) * z) / F + st.cx,
             k = Math.floor(X / 1.6) & 1;
-          return mix(k ? [0.33, 0.52, 0.23] : [0.38, 0.58, 0.26], [0.4, 0.52, 0.28], sstep(6, 15, z) * 0.5);
+          return mix(k ? [0.3, 0.48, 0.21] : [0.36, 0.55, 0.25], [0.38, 0.48, 0.28], sstep(8, 30, z) * 0.45);
         }
+        case I.PATH:
+          return [0.68, 0.63, 0.55];
+        case I.FENCE:
+          return [0.4, 0.31, 0.24];
         case I.POLE:
           return [0.16, 0.13, 0.12];
         case I.WIRE:
@@ -363,8 +558,10 @@ function hill(): Scene<HillSt> {
       const dz = (z: number): [number, number] => [sx + (F * (st.cx - ps.cx)) / z, sy];
       if (id === I.SKY || id === I.SUN || id === I.FAR) return [sx, sy];
       if (id === I.NEAR) return dz(3000);
-      if (id === I.FIELD || id === I.LAWN) return dz(KZ / (sy - HZ));
+      if (id === I.FIELD) return dz(zField(Math.max(sy, HZ - 19)));
+      if (id === I.LAWN || id === I.PATH) return dz(KZ / (sy - HZ));
       if (id === I.HEDGE) return dz(HEDGE_Z);
+      if (id === I.FENCE) return dz((F * (FX - st.cx)) / (sx - 160));
       if (id >= I.H0) return dz(HOUSE_Z);
       if (id === I.POLE || id === I.WIRE) return dz(POLE_Z);
       /* 風車: 一番近い風車の羽を前の角度へ戻す */
@@ -404,7 +601,7 @@ interface MapSt {
 function map(): Scene<MapSt> {
   const PAL = [
     '#efe9dc',
-    '#e2dbcb',
+    '#e7e0d2',
     '#bcd8a3',
     '#97c1e3',
     '#ffffff',
@@ -416,7 +613,9 @@ function map(): Scene<MapSt> {
     '#2c5e8c',
     '#d0342c',
     '#7a7364',
-    '#5a8a46',
+    '#3e763c',
+    '#d4cbbb',
+    '#fff3cf',
   ];
   const C = PAL.map(hex);
   let mask: Mask | null = null;
@@ -436,57 +635,84 @@ function map(): Scene<MapSt> {
       };
     fill(0);
     g.fillRect(-100, -80, 520, 340);
-    /* 街区 */
-    fill(1);
-    for (let x = -100; x < 420; x += 44) for (let y = -80; y < 260; y += 36) g.fillRect(x + 4, y + 4, 36, 28);
-    /* 川 */
-    strokeC(3, 13);
-    g.lineCap = 'round';
+    /* 街区ごとに建物の向きや大きさを変える */
+    for (let x = -98; x < 420; x += 44) {
+      for (let y = -78; y < 260; y += 36) {
+        fill(1);
+        g.fillRect(x + 4, y + 4, 36, 28);
+        fill(14);
+        const split = 11 + (Math.abs(x + 3 * y) % 17);
+        g.fillRect(x + 6, y + 6, split - 6, 10);
+        g.fillRect(x + split + 2, y + 6, 36 - split, 7);
+        g.fillRect(x + split + 2, y + 15, 36 - split, 14);
+      }
+    }
+    /* 川沿いの通りを省き、公園の中を抜ける道を止める */
+    const roads: number[][] = [];
+    for (let x = -98; x < 420; x += 44) {
+      if (x === 166) roads.push([x, -80, x, -6], [x, 66, x, 260]);
+      else roads.push([x, -80, x, 260]);
+    }
+    for (let y = -78; y < 260; y += 36) {
+      if (y === 30) roads.push([-100, y, 122, y], [210, y, 420, y]);
+      else if (y !== 138) roads.push([-100, y, 420, y]);
+    }
+    const avenue = [-80, 250, 400, -40];
+    const streets = (paths: number[][]) => {
+      /* 道の縁を先にまとめて描き、交差点をつなぐ */
+      for (const [c, w] of [
+        [5, 4.8],
+        [4, 3.2],
+      ]) {
+        strokeC(c, w);
+        for (const pts of paths) line(pts);
+      }
+    };
+    streets(roads);
+    /* 水際に緑地を残し、幹線だけに橋を架ける */
     g.beginPath();
     g.moveTo(-100, 150);
     g.bezierCurveTo(40, 110, 120, 190, 220, 140);
     g.bezierCurveTo(300, 100, 360, 150, 420, 130);
+    strokeC(2, 21);
     g.stroke();
-    /* 道: 縁をすべて描いてから白を重ね、交差点で道どうしをつなげる。最後の 1 本は大通り */
-    const ROADS: [number[], number, number, number][] = [];
-    for (let x = -100; x < 420; x += 44) ROADS.push([[x + 2, -80, x + 2, 260], 3.2, 5, 4]);
-    for (let y = -80; y < 260; y += 36) ROADS.push([[-100, y + 2, 420, y + 2], 3.2, 5, 4]);
-    ROADS.push([[-80, 250, 400, -40], 6, 7, 6]);
-    g.lineCap = 'butt';
-    for (const [pts, w, cs] of ROADS) {
-      strokeC(cs, w + 1.6);
-      line(pts);
-    }
-    for (const [pts, w, , cf] of ROADS.slice(0, -1)) {
-      strokeC(cf, w);
-      line(pts);
-    }
-    /* 公園: 街区 4 つ分（中の道はない） */
-    fill(5);
-    g.fillRect(122.6, -6.6, 88.8, 73.2);
+    strokeC(3, 15);
+    g.stroke();
+    streets([
+      [34, 115, 34, 164],
+      [166, 122, 166, 172],
+      [298, 107, 298, 151],
+    ]);
+    /* 公園の外周は道に沿わせる */
     fill(2);
-    g.fillRect(124.4, -4.8, 85.2, 69.6);
+    g.fillRect(124.4, -3.6, 83.2, 67.2);
+    strokeC(15, 2.6);
+    line([123, 30, 146, 30, 164, 44, 184, 30, 209, 30]);
+    line([164, 44, 166, 65]);
+    fill(3);
+    g.beginPath();
+    g.ellipse(187, 46, 12, 6, -0.45, 0, TAU);
+    g.fill();
     fill(13);
     for (const [x, y] of [
-      [134, 30],
-      [150, 40],
-      [168, 28],
-      [184, 46],
-      [200, 30],
-      [156, 56],
-      [186, 58],
-      [200, 50],
-      [136, 52],
+      [133, 20],
+      [142, 21],
+      [135, 38],
+      [148, 44],
+      [142, 52],
+      [155, 56],
+      [175, 34],
+      [201, 21],
+      [199, 55],
     ]) {
       g.beginPath();
       g.arc(x, y, 2.4, 0, TAU);
       g.fill();
     }
-    {
-      const [pts, w, , cf] = ROADS[ROADS.length - 1];
-      strokeC(cf, w);
-      line(pts);
-    }
+    strokeC(7, 7.6);
+    line(avenue);
+    strokeC(6, 6);
+    line(avenue);
     /* 線路（白黒の破線） */
     strokeC(8, 3);
     line([-100, 92, 420, 76]);
@@ -499,11 +725,15 @@ function map(): Scene<MapSt> {
     g.setLineDash([3, 2]);
     line([120, -80, 100, 60, 150, 260]);
     g.setLineDash([]);
-    /* 駅 */
+    /* 駅の印は低解像度でも窓と車輪を分ける */
     fill(11);
     g.beginPath();
-    g.roundRect(126, 78, 18, 11, 2);
+    g.roundRect(134, 78.5, 19, 13, 3);
     g.fill();
+    fill(4);
+    g.fillRect(138, 81, 11, 5);
+    g.fillRect(138, 87, 3, 2);
+    g.fillRect(146, 87, 3, 2);
     const txt = (s: string, x: number, y: number, size: number, c: number, ang = 0, bold = false) => {
       g.save();
       g.translate(x, y);
@@ -511,21 +741,24 @@ function map(): Scene<MapSt> {
       fill(c);
       g.font = `${bold ? 700 : 500} ${size}px "Yu Gothic UI","Hiragino Sans","Noto Sans JP",Meiryo,sans-serif`;
       g.textBaseline = 'middle';
+      g.textAlign = 'center';
+      g.lineJoin = 'round';
+      strokeC(4, 2);
+      g.strokeText(s, 0, 0);
       g.fillText(s, 0, 0);
       g.restore();
     };
-    txt('駅', 130.5, 83.8, 8, 4, 0, true);
-    txt('中央駅', 122, 70, 10, 9, 0, true);
-    txt('市役所', 40, 54, 8.5, 9);
-    txt('みなと公園', 146, 12, 9, 13, 0, true);
-    txt('桜川', 250, 112, 10, 10, -0.35, true);
-    txt('青葉通り', 182, 104, 8, 9, -0.54);
-    txt('1丁目', 42, 84, 7, 12);
-    txt('2丁目', 222, 120, 7, 12);
-    txt('3丁目', 64, 196, 7, 12);
-    txt('4丁目', 176, 172, 7, 12);
-    txt('図書館', 60, 120, 7.5, 9);
-    txt('郵便局', 238, 88, 7.5, 9);
+    txt('中央駅', 143, 71.5, 11, 9, 0, true);
+    txt('市役所', 56, 52, 10, 9);
+    txt('みなと公園', 166, 14, 11, 13, 0, true);
+    txt('桜川', 236, 132, 10, 10, -0.38, true);
+    txt('青葉通り', 152, 123, 10, 9, -0.54);
+    txt('1丁目', 13, 48, 8, 12);
+    txt('2丁目', 188, 93, 8, 12);
+    txt('3丁目', 58, 195, 8, 12);
+    txt('4丁目', 234, 160, 8, 12);
+    txt('図書館', 56, 116, 10, 9);
+    txt('郵便局', 276, 93, 10, 9);
   }
   const toMap = (sx: number, sy: number, st: MapSt): [number, number] => {
     const c = Math.cos(-st.a),
@@ -576,13 +809,16 @@ function metal(): Scene<MetalSt> {
     KZ = 240;
   const I = { WALL: 1, TUBE: 2, FLOOR: 3, BALL: 4, RAIL: 5, POST: 6 };
   const BZ = 3.4,
-    RZ = 6;
+    RZ = 6,
+    WZ = 14;
   const yOf = (z: number) => HZ + KZ / z;
-  const BR = (F * 0.45) / BZ,
+  const radius = 0.57,
+    BR = (F * radius) / BZ,
     BY = yOf(BZ) - BR,
-    BX = 214;
+    BX = 205,
+    ballX = ((BX - 160) * BZ) / F;
   const RB = yOf(RZ),
-    RT = RB - (F * 1.0) / RZ,
+    RT = RB - (F * 1.2) / RZ,
     RM = RB - (F * 0.5) / RZ,
     RTH = (F * 0.045) / RZ,
     PW = (F * 0.05) / RZ;
@@ -601,15 +837,20 @@ function metal(): Scene<MetalSt> {
       sp = Math.max(0, dot(n, H)) ** ex * ks;
     return [base[0] * (0.18 + 0.7 * nd) + sp, base[1] * (0.18 + 0.7 * nd) + sp, base[2] * (0.2 + 0.7 * nd) + sp * 0.95];
   }
-  /** 球に映る周り: 上は壁と灯り、下は床 */
-  function env(R: V3): RGB {
-    if (R[1] > 0) {
-      if (Math.abs(R[1] - 0.42) < 0.014 || Math.abs(R[1] - 0.55) < 0.012) return [1.4, 1.4, 1.3];
-      return mix([0.78, 0.8, 0.84], [0.3, 0.33, 0.4], clamp01(R[1] * 1.6));
+  /** 上半球には天井の照明と壁、下半球には床に届いた位置の波板を映す */
+  function env(R: V3, P: V3): RGB {
+    if (R[1] >= 0) {
+      const h = R[1];
+      if (Math.abs(h - 0.56) < 0.045 && Math.abs(R[0]) > 0.08 && Math.abs(R[0]) < 0.79) return [1.4, 1.4, 1.3];
+      if (h > 0.7) return mix([0.12, 0.17, 0.25], [0.54, 0.67, 0.8], (h - 0.7) / 0.3);
+      return mix([1, 0.89, 0.69], [0.19, 0.24, 0.34], sstep(0, 0.52, h));
     }
-    const s = Math.cos((R[0] / -R[1]) * 40) > 0 ? 0.55 : 0.38;
-    return [s, s * 1.04, s * 1.1];
+    const x = P[0] - (P[1] * R[0]) / R[1],
+      stripe = 0.12 * Math.cos((x * TAU) / 0.2) * sstep(0, -0.45, R[1]),
+      s = (0.3 + stripe + 0.35 * R[1] ** 2) * sstep(-0.1, 0.35, P[1]);
+    return [s, s * 1.09, s * 1.23];
   }
+  const lampX = (x: number, st: MetalSt) => Math.abs(Math.abs(x - sh(WZ, st) - 160) - 76);
   return {
     key: 'metal',
     init() {},
@@ -623,10 +864,8 @@ function metal(): Scene<MetalSt> {
       };
     },
     top(sx, sy, st) {
-      let id = sy < HZ ? I.WALL : I.FLOOR;
-      /* 天井の灯り: 細い光る管 2 本 */
-      if ((Math.abs(sy - 20) < 0.7 && sx > 30 && sx < 150) || (Math.abs(sy - 30) < 0.7 && sx > 170 && sx < 300))
-        id = I.TUBE;
+      let id = sy < yOf(WZ) ? I.WALL : I.FLOOR;
+      if (Math.abs(sy - 21) < 0.9 && lampX(sx, st) < 53) id = I.TUBE;
       if (Math.abs(sy - RT) < RTH || Math.abs(sy - RM) < RTH) id = I.RAIL;
       const px = sx - sh(RZ, st);
       if (sy > RT - RTH && sy < RB && Math.abs(px - 56 * Math.round(px / 56)) < PW) id = I.POST;
@@ -635,8 +874,15 @@ function metal(): Scene<MetalSt> {
     },
     shade(id, sx, sy, st) {
       switch (id) {
-        case I.WALL:
-          return mix([0.12, 0.13, 0.17], [0.3, 0.32, 0.37], sy / HZ);
+        case I.WALL: {
+          const x = lampX(sx, st),
+            d = sy - 21;
+          /* 天井から吊った照明の枠・壁の継ぎ目・巾木 */
+          if ((d < -1 && d > -4 && x < 55) || (d < -4 && Math.abs(x - 39) < 0.7)) return [0.08, 0.1, 0.14];
+          if (sy > yOf(WZ) - 3 || x > 75 || x < 0.7) return [0.13, 0.17, 0.22];
+          const glow = 1 / (1 + (d * d + Math.max(0, x - 49) ** 2) / 150);
+          return mix([0.13, 0.18, 0.26], [0.84, 0.85, 0.84], 0.56 * glow + 0.14 * (sy / HZ));
+        }
         case I.TUBE:
           return [1, 0.98, 0.9];
         case I.FLOOR: {
@@ -644,7 +890,15 @@ function metal(): Scene<MetalSt> {
           const z = KZ / (sy - HZ),
             X = ((sx - 160) * z) / F + st.cx,
             s = 0.9 * Math.cos((X * TAU) / 0.2);
-          return lit([X, 0, z], norm([-s, 1, 0]), [0.42, 0.44, 0.47], 90, 1.6, st);
+          const floor = lit([X, 0, z], norm([-s, 1, 0]), [0.36, 0.43, 0.54], 90, 1.6, st);
+          /* 球の接地部から光源の反対側へ影を伸ばす */
+          if (z < BZ + radius) {
+            const dz = BZ - z,
+              dx = X - ballX - ((ballX - st.lx) * dz) / (st.lz - BZ),
+              shadow = sstep(0.52, 0.1, dx * dx + 0.55 * dz * dz);
+            return mix(floor, [0.02, 0.03, 0.06], shadow);
+          }
+          return floor;
         }
         case I.BALL: {
           const bx = BX + sh(BZ, st),
@@ -653,33 +907,32 @@ function metal(): Scene<MetalSt> {
             nz = -Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny));
           const n: V3 = [nx, ny, nz],
             R: V3 = [-2 * nz * nx, -2 * nz * ny, 1 - 2 * nz * nz];
-          const P: V3 = [
-            ((bx - 160) * BZ) / F + st.cx + nx * 0.55,
-            1.2 - ((BY - HZ) * BZ) / F + ny * 0.55,
-            BZ + nz * 0.55,
-          ];
-          const e = env(R),
+          const P: V3 = [ballX + nx * radius, radius + ny * radius, BZ + nz * radius];
+          const e = env(R, P),
             l = lit(P, n, [0.05, 0.05, 0.05], 2400, 4, st);
-          return [e[0] * 0.85 + l[0], e[1] * 0.85 + l[1], e[2] * 0.85 + l[2]];
+          const rim = 0.52 * (1 + nz) ** 3;
+          return [e[0] + l[0] + rim, e[1] + l[1] + rim, e[2] + l[2] + rim];
         }
         case I.RAIL: {
           const cy = Math.abs(sy - RT) < RTH ? RT : RM,
             u = (sy - cy) / RTH,
             n: V3 = [0, -u, -Math.sqrt(Math.max(0, 1 - u * u))];
-          return lit([((sx - 160) * RZ) / F + st.cx, 1, RZ], n, [0.5, 0.52, 0.55], 500, 3, st);
+          const l = lit([((sx - 160) * RZ) / F + st.cx, cy === RT ? 1.2 : 0.5, RZ], n, [0.5, 0.52, 0.55], 500, 3, st);
+          return mix(l, [0.83, 0.9, 1], sstep(0.1, -0.8, u));
         }
         case I.POST: {
           const px = sx - sh(RZ, st),
             u = (px - 56 * Math.round(px / 56)) / PW,
             n: V3 = [u, 0, -Math.sqrt(Math.max(0, 1 - u * u))];
-          return lit([((sx - 160) * RZ) / F + st.cx, 0.6, RZ], n, [0.5, 0.52, 0.55], 500, 3, st);
+          const l = lit([((sx - 160) * RZ) / F + st.cx, 0.6, RZ], n, [0.5, 0.52, 0.55], 500, 3, st);
+          return mix(l, [0.64, 0.72, 0.84], sstep(0.55, 0, Math.abs(u + 0.4)));
         }
       }
       return [1, 0, 1];
     },
     prev(id, sx, sy, st, ps) {
       const d = (z: number): [number, number] => [sx + (F * (st.cx - ps.cx)) / z, sy];
-      if (id === I.WALL || id === I.TUBE) return [sx, sy];
+      if (id === I.WALL || id === I.TUBE) return d(WZ);
       if (id === I.FLOOR) return d(KZ / (sy - HZ));
       if (id === I.BALL) return d(BZ);
       return d(RZ);

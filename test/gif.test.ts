@@ -304,7 +304,7 @@ describe('減色', () => {
     expect(q.exact).toBe(true);
     expect(q.colors).toBe(6);
     expect(q.transparent).toBe(5);
-    expect(Array.from(q.pal.subarray(0, 3))).toEqual([0xd6, 0x50, 0x3c]);
+    expect(Array.from(q.pal.subarray(0, 3))).toEqual([0xe1, 0x4e, 0x38]);
   });
   it('上限の色数に収まる', () => {
     const s = soft(),

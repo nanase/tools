@@ -50,7 +50,7 @@ export const BIKE: Mover = { body: [-1, -0.42, 2, 2.04], period: 0, wheels: [-0.
 /** 走査の中ほどで車体の中心が来る位置 [m] */
 export const TRAIN_MID = 0;
 export const CAR_MID = 0.3;
-export const BIKE_MID = -1.5;
+export const BIKE_MID = -2.32;
 
 /* ---------- ゴルフ: 正面から見たスイング（腕と手首の 2 つの角） ---------- */
 export const GOLF_VIEW = view(-2, -0.25, 4);
@@ -138,7 +138,7 @@ export function motoPose(t: number): { x: number; y: number; a: number } {
 export const HELI_VIEW = view(-8.3, -1.3, 14);
 export const HELI = {
   /** 主ローターの中心・半径・羽の数・翼弦、円盤のつぶれ（見下ろす角の sin） */
-  mast: [0.3, 3.15] as const,
+  mast: [0.3, 3.58] as const,
   R: 5,
   blades: 4,
   chord: 0.3,

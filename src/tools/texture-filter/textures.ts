@@ -40,9 +40,20 @@ export function roadLevels(): Uint8ClampedArray[] {
       n = Math.floor(r() * 12);
     if (ax < 0.08 && y < 8) return WHITE;
     if (ax > 3.35 && ax < 3.5) return WHITE;
-    if (ax < 3.7) return [70 + n, 72 + n, 76 + n, 255];
-    if (ax < 4.3) return Math.floor(y / 2.5) % 2 ? [236, 236, 230, 255] : [200, 40, 36, 255];
-    return y < 10 ? [92 + n, 150 + n, 64, 255] : [76 + n, 128 + n, 52, 255];
+    if (ax < 3.7) {
+      /* 左右のタイヤが通る筋。白線の幅と間隔は変えない */
+      const dist = Math.abs(ax - 1.75) - 0.78,
+        a = 68 + n - 10 * Math.max(0, 1 - (dist / 0.36) ** 2);
+      return [a, a + 4, a + 11, 255];
+    }
+    if (ax < 4.3) {
+      /* 縁石の面取りと継ぎ目 */
+      const shade = y % 2.5 < 0.08 ? -44 : ax < 3.8 ? -32 : ax > 4.2 ? 18 : 0,
+        v = shade + n * 0.5;
+      return Math.floor(y / 2.5) % 2 ? [229 + v, 229 + v, 222 + v, 255] : [205 + v, 44 + v, 38 + v, 255];
+    }
+    if (ax < 4.55) return [149 + n, 131 + n, 96 + n, 255];
+    return y < 10 ? [109 + n, 156 + n, 67 + n, 255] : [86 + n, 136 + n, 60 + n, 255];
   });
 }
 
@@ -51,23 +62,48 @@ export const TREE_PX = 64;
 
 /** 木: 0 は 3 段に重なるとがった木、1 は丸い木。行 0 が上 */
 export function treeLevels(k: 0 | 1): Uint8ClampedArray[] {
-  const cx = 31.5;
+  const r = rng(71 + k);
+  /* 丸い木は枝先ごとに葉をまとめ、左上に光が当たるようにする */
+  const clusters = [
+    [30, 29, 19],
+    [20, 33, 11],
+    [41, 34, 11],
+    [47, 24, 9],
+    [16, 23, 10],
+    [38, 17, 12],
+    [29, 29, 11],
+    [24, 15, 12],
+  ];
   return make(TREE_PX, true, (x, y) => {
-    const shade = x < cx ? 0 : 18,
-      n = ((x * 7 + y * 13) % 5) * 4;
+    const dx = x - 31.5,
+      ax = Math.abs(dx),
+      n = r() - 0.5;
     if (k === 0) {
-      if (y >= 50 && Math.abs(x - cx) < 3.5) return [96, 62, 36, 255];
-      const top = 4,
-        h = 46,
-        q = y - top,
-        layer = Math.floor((q / h) * 3),
-        w = 6 + (y - top - (layer * h) / 3) * 0.9 + layer * 5;
-      if (q >= 0 && y < top + h && Math.abs(x - cx) < w) return [30 + n, 120 - shade + n, 52 - shade / 2, 255];
-      return CLEAR;
+      /* 梢から下へ広がる 3 段の枝。枝先をずらし、上の枝が落とす影を付ける */
+      for (let i = 0; i < 3; i++) {
+        const h = y - 2 - i * 11,
+          w = h * (0.6 + i * 0.15) + Math.sin(y + i + dx * 0.2) + n;
+        if (h >= 0 && ax < w && h < 22 + i * 3 - ax * 0.18 + Math.cos(dx * 0.7) + n) {
+          const a = 27 * n - 1.5 * dx - 1.4 * h - (i && h < 11 ? 27 : 0);
+          return [40 + a * 0.55, 126 + a, 81 + a * 0.45, 255];
+        }
+      }
+    } else {
+      for (const [cx, cy, radius] of clusters) {
+        const u = x - cx,
+          v = y - cy;
+        if (u * u + v * v < (radius + n * 1.6) ** 2) {
+          const a = 25 * n - 1.1 * dx - 1.7 * (y - 22) - 2 * (u + v);
+          return [77 + a, 143 + a, 55 + a * 0.4, 255];
+        }
+      }
     }
-    if (y >= 44 && Math.abs(x - cx) < 4) return [104, 70, 40, 255];
-    const r = Math.hypot(x - cx, y - 26);
-    if (r < 22) return [48 + n, 140 - shade + n, 48 - shade / 2, 255];
+    const fork = k === 1 && y > 37 && y < 53 && Math.abs(ax - (52 - y) * 0.85) < 1.5;
+    if (fork || (y > 36 && ax < 2.5 + Math.max(0, y - 59) * 0.55)) {
+      const a = 14 * n - 8 * dx - (y < 52 ? 24 : 0);
+      return [98 + a, 69 + a, 46 + a, 255];
+    }
+    if (y >= 62 && Math.abs(dx - 5) < (y === 63 ? 17 : 11)) return [48, 88, 48, 255];
     return CLEAR;
   });
 }

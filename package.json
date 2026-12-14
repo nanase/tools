@@ -44,7 +44,8 @@
     "data:solar-eclipse-places": "bun scripts/solar-eclipse-places.ts",
     "data:trumpet-calib": "bun scripts/trumpet-calib.ts",
     "data:trumpet-scores": "bun scripts/trumpet-scores.ts",
-    "data:violin-scores": "bun scripts/violin-scores.ts"
+    "data:violin-scores": "bun scripts/violin-scores.ts",
+    "data:white-balance-photos": "bun scripts/white-balance-photos.ts"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.10",

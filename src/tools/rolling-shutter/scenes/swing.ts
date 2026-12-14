@@ -49,27 +49,28 @@ export function golfBg(): HTMLCanvasElement {
     tree(ctx, R, x, 0.68 + R() * 0.12, 0.09 + R() * 0.07, R() < 0.5 ? '#3f6440' : '#4d7548');
   }
   // フェアウェイ（刈り目の帯）
-  for (let k = 0; k < 14; k++) {
-    const y0 = 0.72 - 0.97 * (1 - Math.exp(-k * 0.14));
-    const y1 = 0.72 - 0.97 * (1 - Math.exp(-(k + 1) * 0.14));
-    ctx.fillStyle = k % 2 ? '#6f9a4c' : '#7ea957';
-    ctx.fillRect(-2.2, y1, 4.4, y0 - y1);
-  }
   ctx.fillStyle = '#6f9a4c';
-  ctx.fillRect(-2.2, -0.3, 4.4, 0.06);
+  ctx.fillRect(-2.2, -0.3, 4.4, 1.02);
+  for (let k = 0; k < 14; k += 2) {
+    const y = 0.72 - 0.97 * (k / 14) ** 2;
+    ctx.fillStyle = '#86b45e';
+    ctx.fillRect(-2.2, y, 4.4, (-0.97 * (2 * k + 1)) / 196);
+  }
   speckle(ctx, R, -2.2, -0.3, 4.4, 1.0, 9000, ['#5f8a40', '#86b25e', '#6d9649'], 0.006);
   // 人物を目立たせるため、背景はぼかして淡くする（ぼかしの効かないブラウザでは淡くするだけ）
   const soft = canvas(BG_W, BG_H);
   const sc = soft.getContext('2d');
   if (!sc) return c;
-  sc.filter = 'blur(9px) saturate(0.6)';
+  sc.filter = 'blur(7px) saturate(0.8)';
   sc.drawImage(c, -24, -24, BG_W + 48, BG_H + 48);
   sc.filter = 'none';
-  sc.fillStyle = 'rgba(238,242,244,.42)';
+  sc.fillStyle = 'rgba(238,242,244,.25)';
   sc.fillRect(0, 0, BG_W, BG_H);
   ctx = mctx(soft, GOLF_VIEW[0], GOLF_VIEW[1], GOLF_VIEW[2]);
   // ティーグラウンドの影と、ティー（木）
   ctx.save();
+  speckle(ctx, R, -2.1, -0.27, 4.2, 0.48, 5600, ['#ffffff22', '#20380821'], 0.005);
+  for (const x of [-0.36, 0.36]) ellipse(ctx, x, 0, 0.115, 0.021, 0, '#27391370');
   ctx.translate(0, 0.01);
   ctx.scale(1, 0.12);
   disc(
@@ -106,31 +107,32 @@ export function golfBody(): HTMLCanvasElement {
   const [sl, sr] = GOLF.shoulders;
   // 脚（ズボン）と靴
   const pants = '#2f3d57';
-  limb(
-    ctx,
-    [
-      [-0.12, 0.9],
-      [-0.19, 0.5],
-      [-0.25, 0.09],
-    ],
-    0.16,
-    pants,
-  );
-  limb(
-    ctx,
-    [
-      [0.12, 0.9],
-      [0.19, 0.5],
-      [0.25, 0.09],
-    ],
-    0.16,
-    pants,
-  );
-  line(ctx, -0.16, 0.86, -0.21, 0.2, 0.01, 'rgba(255,255,255,.12)');
-  line(ctx, 0.16, 0.86, 0.21, 0.2, 0.01, 'rgba(0,0,0,.2)');
   for (const s of [-1, 1]) {
-    ellipse(ctx, s * 0.27, 0.035, 0.12, 0.045, 0, '#f2f2ef');
-    ellipse(ctx, s * 0.27, 0.012, 0.125, 0.018, 0, '#2a2c2e');
+    limb(
+      ctx,
+      [
+        [s * 0.12, 0.9],
+        [s * 0.235, 0.52],
+        [s * 0.348, 0.09],
+      ],
+      0.154,
+      pants,
+    );
+    limb(
+      ctx,
+      [
+        [s * 0.16, 0.88],
+        [s * 0.26, 0.52],
+        [s * 0.353, 0.14],
+      ],
+      0.012,
+      '#516079',
+    );
+    line(ctx, s * 0.21, 0.46, s * 0.27, 0.49, 0.014, '#222f47');
+    const x = s * 0.36;
+    ellipse(ctx, x, 0.035, 0.089, 0.045, 0, '#f2f2ef');
+    ellipse(ctx, x, 0.012, 0.092, 0.015, 0, '#2a2c2e');
+    for (const y of [0.046, 0.061]) line(ctx, x - 0.043, y, x + 0.016, y, 0.007, '#909395');
   }
   // 腰とベルト
   fillRr(ctx, -0.17, 0.82, 0.34, 0.16, 0.05, pants);
@@ -170,12 +172,23 @@ export function golfBody(): HTMLCanvasElement {
   ellipse(ctx, 0, 1.6, 0.085, 0.105, 0, SKIN);
   ellipse(ctx, -0.085, 1.6, 0.018, 0.03, 0, '#d39a77');
   ellipse(ctx, 0.085, 1.6, 0.018, 0.03, 0, '#d39a77');
-  // 帽子（うつむいているので上が見える）とつば
-  ctx.fillStyle = '#1f2e4a';
-  ctx.beginPath();
-  ctx.ellipse(0, 1.64, 0.092, 0.085, 0, 0, Math.PI);
-  ctx.fill();
-  ellipse(ctx, 0, 1.635, 0.1, 0.03, 0, '#17233a');
-  ellipse(ctx, 0, 1.55, 0.03, 0.012, 0, '#c9906f');
+  // つばの影が目元を覆う。顔は少し球の側に向ける
+  ellipse(ctx, -0.008, 1.59, 0.082, 0.053, 0, '#bd825f');
+  line(ctx, -0.036, 1.531, -0.009, 1.531, 0.005, '#a56b50');
+  ellipse(ctx, -0.025, 1.554, 0.015, 0.011, 0, '#d19a74');
+  ellipse(
+    ctx,
+    -0.005,
+    1.64,
+    0.1,
+    0.087,
+    0,
+    grad(ctx, -0.08, 1.7, 0.06, 1.6, [
+      [0, '#425879'],
+      [1, '#1b2944'],
+    ]),
+  );
+  ellipse(ctx, -0.022, 1.592, 0.108, 0.035, -0.08, '#17233a');
+  line(ctx, -0.042, 1.652, -0.005, 1.652, 0.009, '#deded6');
   return c;
 }

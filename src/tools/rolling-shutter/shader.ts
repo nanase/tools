@@ -62,19 +62,20 @@ vec3 over(vec4 s, vec3 d) { return lin(s.rgb) + (1.0 - s.a) * d; }
 vec4 sprite(sampler2D T, vec4 r, vec2 p) {
   vec2 u = vec2((p.x - r.x) / r.z, (r.y + r.w - p.y) / r.w);
   if (u.x < 0.0 || u.x > 1.0 || u.y < 0.0 || u.y > 1.0) return vec4(0.0);
-  return texture(T, u);
+  // 分岐の外や隣の露光時刻を参照せず、1 画素の実寸から縮小率を決める
+  return textureGrad(T, u, vec2(PX / r.z, 0.0), vec2(0.0, PX / r.w));
 }
 /* 車輪の絵を、中心からの位置 q で角 a だけ回して重ねる（前へ進むと時計回り） */
 vec3 wheel(vec3 c, sampler2D W, vec2 q, float r, float a) {
   if (max(abs(q.x), abs(q.y)) >= r * 1.05) return c;
   q = rot(q, a);
-  return over(texture(W, vec2(0.5 + q.x / (2.1*r), 0.5 - q.y / (2.1*r))), c);
+  float du = PX / (2.1*r);
+  vec2 uv = 0.5 + vec2(q.x, -q.y) / (2.1*r);
+  return over(textureGrad(W, uv, vec2(du, 0.0), vec2(0.0, du)), c);
 }
 
 /* ---------- プロペラ（画面の高さを 2 とした単位） ---------- */
-vec3 propeller(vec2 q, float t) {
-  vec3 c = lin(mix(vec3(0.86, 0.9, 0.93), vec3(0.46, 0.62, 0.8), clamp(q.y*0.45 + 0.5, 0.0, 1.0)));
-  c = mix(c, lin(vec3(0.38, 0.4, 0.43)), fill(max(abs(q.x) - 0.045, q.y)));
+vec3 propeller(vec2 q, float t, vec3 c) {
   float r = length(q);
   float sec = 2.0*PI / uP.y;
   float th = atan(q.y, q.x) - 2.0*PI*uP.x*t;
@@ -84,9 +85,12 @@ vec3 propeller(vec2 q, float t) {
   float hw = mix(0.085, 0.04, clamp(al/L, 0.0, 1.0));
   float sd = max(max(pe - hw, al - L), -al);
   vec3 bc = mix(lin(vec3(0.13, 0.14, 0.16)), lin(vec3(0.96, 0.78, 0.12)), smoothstep(L - 0.16 - PX, L - 0.16 + PX, al));
+  bc = mix(bc, vec3(0.84), fill(abs(al - L + 0.2) - 0.012));
   c = mix(c, bc, fill(sd));
-  c = mix(c, lin(vec3(0.25, 0.26, 0.28)), fill(r - 0.11));
-  return mix(c, lin(vec3(0.62, 0.64, 0.67)), fill(r - 0.035));
+  c = mix(c, lin(vec3(0.15, 0.18, 0.22)), fill(r - 0.115));
+  float shine = clamp(1.0 - length(q - vec2(-0.038, 0.05))*6.0, 0.0, 1.0);
+  vec3 cap = mix(lin(vec3(0.28, 0.33, 0.39)), vec3(0.96), shine*shine);
+  return mix(c, cap, fill(r - 0.102));
 }
 
 /* ---------- 電車・自動車・自転車 ---------- */
@@ -109,13 +113,15 @@ vec3 arm(vec3 c, vec2 m, vec2 s, vec2 h, vec3 sleeve, float cut) {
 }
 vec3 club(vec3 c, vec2 m, vec2 H, vec2 dir) {
   vec2 E = H + ${f(GOLF.lc)}*dir;
-  vec2 d = seg(m, H + 0.17*dir, E - 0.02*dir);
-  c = mix(c, lin(vec3(0.62, 0.64, 0.67)) * (0.75 + 0.25*smoothstep(0.0055, 0.0, d.x)), fill(d.x - 0.0055));
+  vec2 d = seg(m, H + 0.17*dir, E);
+  // 芝の上では暗い縁、ズボンの上では金属の反射でシャフトを追える
+  c = mix(c, lin(vec3(0.16, 0.2, 0.25)), fill(d.x - 0.008));
+  c = mix(c, lin(vec3(0.85, 0.88, 0.91)), fill(d.x - 0.003));
   d = seg(m, H - 0.03*dir, H + 0.2*dir);
   c = mix(c, lin(vec3(0.07, 0.07, 0.08)), fill(d.x - 0.014));
   vec2 n = vec2(-dir.y, dir.x);
-  vec2 q = vec2(dot(m - E, dir) - 0.012, dot(m - E, n) - 0.02);
-  float e = (length(q / vec2(0.035, 0.068)) - 1.0) * 0.035;
+  vec2 q = vec2(dot(m - E, dir) - 0.012, dot(m - E, n) + 0.03);
+  float e = (length(q / vec2(0.035, 0.053)) - 1.0) * 0.035;
   return mix(c, mix(lin(vec3(0.09, 0.09, 0.1)), lin(vec3(0.42, 0.44, 0.47)), smoothstep(0.0, 0.03, q.x)), fill(e));
 }
 vec3 ball(vec3 c, vec2 m, vec2 p, float r) {
@@ -136,7 +142,8 @@ vec3 golf(vec2 m, float t, vec3 bg) {
   vec3 shirt = ${col(GOLF_SHIRT)};
   c = arm(c, m, ${v2(GOLF.shoulders[0])}, H, shirt, 0.42);
   c = arm(c, m, ${v2(GOLF.shoulders[1])}, H, shirt, 0.42);
-  c = mix(c, lin(vec3(0.95)), fill(length(m - H - 0.01*dir) - 0.042));
+  c = mix(c, lin(vec3(0.96, 0.95, 0.92)), fill(length(m - H + 0.018*dir) - 0.042));
+  c = mix(c, ${col(SKIN)}, fill(length(m - H - 0.046*dir) - 0.037));
   vec2 B = ${v2(GOLF_BALL0)};
   if (t > 0.0) B += uP.y * t * vec2(${f(Math.cos(GOLF.launch))}, ${f(Math.sin(GOLF.launch))});
   return ball(c, m, B, ${f(GOLF.ball)});
@@ -147,6 +154,9 @@ vec3 moto(vec2 m, float t, vec3 bg) {
   vec2 pos = ${v2(MOTO.lip)} + vec2(${f(MOTO.vx)}*t, ${f(MOTO.vy)}*t - ${f(G / 2)}*t*t);
   vec2 p = rot(m - pos, -(${f(MOTO.pitch0)} + ${f(MOTO_W)}*t));
   float s = ${f(MOTO.spin)}*t;
+  /* コースの土に落ちる影（真下、高いほど淡い）。土は y < 0.45 */
+  vec2 e = (m - vec2(pos.x, 0.08)) / vec2(0.95, 0.12);
+  if (m.y < 0.45) bg *= 1.0 - 0.65*exp(-0.05*pos.y - dot(e, e));
   vec3 c = wheel(bg, uTex2, p - vec2(${f(MOTO.hubs[0])}, 0.0), ${f(MOTO.wr)}, s);
   c = wheel(c, uTex2, p - vec2(${f(MOTO.hubs[1])}, 0.0), ${f(MOTO.wr)}, s);
   return over(sprite(uTex1, ${v4(MOTO.body)}, p), c);
@@ -197,7 +207,7 @@ vec3 heli(vec2 m, float t, vec3 bg) {
 }
 
 vec3 scene(vec2 q, vec2 m, float t, vec3 bg) {
-  if (uS == 0) return propeller(q, t);
+  if (uS == 0) return propeller(q, t, bg);
   if (uS == 1) return train(m, t, bg, uP.y, uP.x);
   if (uS == 2) return bike(m, t, car(m, t, bg, uP.y, uP.x), uP.w, uP.z);
   if (uS == 3) return golf(m, t, bg);
@@ -211,7 +221,7 @@ void main() {
   vec2 m = uView.xy + fc / uR * uView.zw;
   PX = uS == 0 ? 2.0 / uR.y : uView.w / uR.y;
   vec2 tu = vec2(fc.x / uR.x, 1.0 - fc.y / uR.y);
-  vec3 bg = uS == 0 ? vec3(0.0) : lin(texture(uTex0, tu).rgb);
+  vec3 bg = lin(texture(uTex0, tu).rgb);
   vec4 fg = uS == 1 ? texture(uTex3, tu) : vec4(0.0);
   float s = uDir == 0 ? 1.0 - fc.y / uR.y : fc.x / uR.x;
   vec3 c;

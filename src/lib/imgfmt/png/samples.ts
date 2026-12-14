@@ -112,7 +112,7 @@ export const PHOTO_W = 384;
 export const PHOTO_H = 256;
 
 /** 写真風: 夕方の空・山・湖。撮った写真のように、わずかな雑音を足す */
-export function photo(): Uint8ClampedArray {
+export function originalPhoto(): Uint8ClampedArray {
   const W = PHOTO_W,
     H = PHOTO_H,
     d = new Uint8ClampedArray(W * H * 4),
@@ -167,6 +167,86 @@ export function photo(): Uint8ClampedArray {
   return d;
 }
 
+/** 夕映えの湖。PNG と、半分に縮める GIF とで同じ風景を使う。 */
+export function sunset(): Uint8ClampedArray {
+  const w = PHOTO_W,
+    d = new Uint8ClampedArray(w * PHOTO_H * 4),
+    random = rng(11),
+    noise = valueNoise(9),
+    shore = 158,
+    sunX = 266,
+    sunY = 101;
+  const unit = (v: number): number => Math.min(1, Math.max(0, v));
+  // 岸までを先に描く。山の起伏と木立の高さは列ごとに一度だけ求める。
+  for (let x = 0; x < w; x++) {
+    const dx = x - sunX,
+      distance = Math.abs(dx),
+      haze = Math.exp(-distance / 80),
+      crags = (u: number): number =>
+        16 * noise(u / 26, 1) + 9 * noise(u / 10, 2) + 5 * noise(u / 4, 3) + 2 * noise(u, 4),
+      far = 145 - crags(x) - Math.max(0, 54 - Math.abs(x - 94) * 0.48, 35 - Math.abs(x - 164) * 0.56, (x - 301) * 0.44),
+      mid = 155 - crags(x + 300) * 0.68 - Math.max((198 - x) * 0.26, (x - 272) * 0.33, 0),
+      near = 164 - Math.max((215 - x) * 0.21, (x - 278) * 0.27) - 9 * noise(x / 42, 7),
+      trees = near - (1 + (7 * Math.abs(x - 240)) / 240) * (random() + noise(x / 3, 8));
+    for (let y = 0; y <= shore; y++) {
+      const t = unit(y / 124),
+        sd = Math.hypot(dx, y - sunY),
+        glow = Math.exp(-sd / 43),
+        // 横にたなびく薄雲。遠くほど上下の間隔を狭める。
+        v = y / (24 - t * 10) + 0.6 * noise(x / 80, y / 20),
+        cloud = unit((noise(x / 72, v) + 0.42 * noise(x / 24, v * 3) + 0.16 * noise(x / 8, v * 7) - 0.83) * 2);
+      let red = 54 + 198 * t + 100 * glow,
+        green = 91 + 78 * t + 99 * glow,
+        blue = 161 - 50 * t * t + 34 * glow;
+      const mix = (amount: number, r: number, g: number, b: number): void => {
+        red += (r - red) * amount;
+        green += (g - green) * amount;
+        blue += (b - blue) * amount;
+      };
+      mix(cloud * (1 - glow), 208 + 46 * t, 175 - 33 * t, 208 - 86 * t);
+      mix(unit(11.5 - sd), 255, 252, 218);
+      if (y > far - 1) {
+        const light = 62 * haze + (y - far) * 0.52 + 9 * noise((x + y) / 12, y / 34);
+        mix(unit(y - far + 0.5), 107 + light, 93 + light * 0.66, 136 + light * 0.22);
+      }
+      mix(unit(y - mid + 0.5), 60 + 66 * haze, 65 + 34 * haze, 102 + 17 * haze);
+      if (y > trees - 1) {
+        const light = 9 * noise(x / 2, y / 9) + 17 * haze;
+        mix(unit(y - trees + 0.5), 18 + light, 34 + light, 56 + light);
+      }
+      const i = (y * w + x) * 4;
+      d[i] = red;
+      d[i + 1] = green;
+      d[i + 2] = blue;
+      d[i + 3] = 255;
+    }
+  }
+  // 手前ほど大きな波で映り込みを崩す。夕日の光が波頭で縦に連なる。
+  for (let y = shore + 1; y < PHOTO_H; y++) {
+    const depth = y - shore;
+    for (let x = 0; x < w; x++) {
+      const ripple = noise(x / (5 + depth * 0.13), y * 1.7) - 0.5,
+        sy = Math.round(shore - depth + ripple * depth * 0.64),
+        src = (sy * w + x) * 4,
+        i = (y * w + x) * 4,
+        k = 0.76 + ripple * 0.22,
+        glint =
+          unit((noise(x / 9, y * 2) - 0.56) * 4) *
+          Math.exp(-Math.abs(x - sunX) / (4 + depth * 0.19)) *
+          unit(depth / 44);
+      d[i] = d[src] * k + glint * 174;
+      d[i + 1] = d[src + 1] * k + glint * 125 + 6;
+      d[i + 2] = d[src + 2] * k + glint * 52 + 21;
+      d[i + 3] = 255;
+    }
+  }
+  // 水面と空で撮像ノイズが鏡写しにならないよう最後に加える。
+  for (let i = 0; i < d.length; i += 4) for (let c = 0; c < 3; c++) d[i + c] += (random() - 0.5) * 5;
+  return d;
+}
+
+export const photo = sunset;
+
 /* ---------- 画面 ---------- */
 export const SCREEN_W = 384;
 export const SCREEN_H = 256;
@@ -217,31 +297,51 @@ export function screen(): Uint8ClampedArray {
   for (let i = 0; i < 9; i++) {
     const y = 30 + i * 24;
     if (i === 2) fill(4, y - 4, 104, 20, [210, 224, 246]);
-    fill(10, y, 12, 12, ICON[i % 4]);
+    fill(10, y + 1, 6, 3, ICON[i % 4]);
+    fill(10, y + 3, 14, 9, ICON[i % 4]);
     words(30, y + 2, 70, TXT, 100 + (i % 3));
     words(30, y + 8, 50, SUB, 200 + (i % 2));
   }
   fill(112, 22, 1, H - 22, LINE);
-  /* 本文: 見出し、段落、カード 3 枚、ボタン 2 つ、縞の表 */
-  words(126, 34, 160, TXT, 7);
-  fill(126, 40, 160, 2, TXT);
-  for (let i = 0; i < 4; i++) words(126, 52 + i * 9, 240, SUB, 300 + i);
+  /* 同じ部品を繰り返す集計画面。カードと表の棒は同じ色で対応させる */
+  words(126, 34, 110, TXT, 7);
+  words(126, 44, 124, SUB, 306);
+  box(272, 32, 42, 16, WHITE);
+  fill(280, 38, 17, 4, TXT);
+  fill(303, 39, 5, 2, SUB);
+  fill(324, 32, 46, 16, ACC);
+  fill(331, 39, 8, 2, WHITE);
+  fill(334, 36, 2, 8, WHITE);
+  fill(344, 38, 18, 4, WHITE);
+
+  const series = [
+    [7, 12, 9, 19, 15, 24, 21, 28],
+    [15, 23, 28, 16, 9, 18, 22, 14],
+    [10, 9, 17, 13, 22, 26, 20, 24],
+  ];
   for (let k = 0; k < 3; k++) {
     const x = 126 + k * 84;
-    box(x, 96, 76, 70, WHITE);
-    fill(x + 6, 102, 64, 30, ICON[k]);
-    words(x + 6, 138, 60, TXT, 400 + k);
-    words(x + 6, 146, 50, SUB, 500 + k);
-    fill(x + 6, 154, 30, 7, ACC);
+    box(x, 60, 76, 69, WHITE);
+    fill(x + 7, 68, 7, 7, ICON[k]);
+    words(x + 19, 70, 52, TXT, 400 + k);
+    words(x + 7, 81, 54, SUB, 500 + k);
+    for (let i = 0; i < 8; i++) {
+      const h = series[k][i];
+      fill(x + 7 + i * 8, 121 - h, 6, h, ICON[k]);
+    }
   }
-  fill(126, 180, 70, 18, ACC);
-  words(134, 187, 54, WHITE, 9);
-  box(204, 180, 70, 18, WHITE);
-  words(212, 187, 54, TXT, 10);
-  for (let i = 0; i < 4; i++) {
-    const y = 208 + i * 11;
-    if (i % 2) fill(126, y, 246, 11, [238, 240, 244]);
-    for (let c = 0; c < 4; c++) words(130 + c * 62, y + 4, 50, TXT, 600 + ((i * 4 + c) % 5));
+  box(126, 141, 244, 102, WHITE);
+  fill(127, 142, 242, 16, [228, 233, 240]);
+  for (const x of [134, 151, 229, 280, 337]) fill(x, 148, x === 134 ? 7 : 22, 4, SUB);
+  for (let i = 0; i < 6; i++) {
+    const y = 158 + i * 14;
+    if (i % 2) fill(127, y, 242, 14, [244, 246, 249]);
+    box(134, y + 3, 8, 8, WHITE);
+    words(151, y + 5, 69, TXT, 600 + i);
+    words(229, y + 5, 44, SUB, 700 + i);
+    fill(280, y + 5, 45, 4, LINE);
+    fill(280, y + 5, 8 + series[i % 3][i], 4, ICON[i % 3]);
+    fill(337, y + 5, 22, 4, ACC);
   }
   return d;
 }
@@ -261,19 +361,20 @@ const ROOF: C = [196, 64, 52, 255];
 const DOOR: C = [110, 72, 40, 255];
 const WIN: C = [120, 196, 236, 255];
 const LINE: C = [32, 36, 40, 255];
-const SHADOW: C = [0, 0, 0, 96];
+const SHADOW: C = [38, 95, 65, 255];
 const CLOUD: C = [255, 255, 255, 200];
-const GLASS: C = [80, 140, 255, 128];
+const LEAF: C = [146, 201, 72, 255];
+// 同じ青の不透明度だけを変え、山が遠ざかるほど背景が透けるようにする。
+const MOUNTAINS: C[] = [
+  [62, 128, 200, 64],
+  [62, 128, 200, 144],
+  [62, 128, 200, 224],
+];
 
 /** 画素 (x, y) の色 */
 function pix(x: number, y: number): C {
   const cx = x + 0.5,
     cy = y + 0.5;
-  /* 半透明の青い板（右上）: 透明度の段階 */
-  if (cx > 196 && cx < 244 && cy > 12 && cy < 60) {
-    const k = Math.floor((cx - 196) / 16);
-    if ((Math.floor(cx) + Math.floor(cy)) % 2 === 0 || k > 1) return [GLASS[0], GLASS[1], GLASS[2], 64 + k * 80];
-  }
   /* 太陽と光線 */
   const dx = cx - 52,
     dy = cy - 44,
@@ -284,29 +385,64 @@ function pix(x: number, y: number): C {
     if (Math.abs(a - Math.round(a)) < 0.16) return RAY;
   }
   /* 雲（半透明の白） */
-  for (const [ox, oy, rr] of [
-    [120, 36, 12],
-    [134, 30, 15],
-    [150, 38, 11],
-  ])
-    if (Math.hypot(cx - ox, cy - oy) < rr && cy < 44) return CLOUD;
-  /* 家 */
-  if (cx >= 150 && cx < 214 && cy >= 108 && cy < 160) {
-    if (cx < 151 || cx >= 213 || cy >= 159) return LINE;
-    if (cx >= 172 && cx < 190 && cy >= 128) return DOOR;
-    if ((cx >= 156 && cx < 168 && cy >= 118 && cy < 130) || (cx >= 196 && cx < 208 && cy >= 118 && cy < 130))
-      return Math.floor(cx) === 161 || Math.floor(cy) === 123 || Math.floor(cx) === 201 ? LINE : WIN;
+  if (
+    cy < 44 &&
+    (Math.hypot(cx - 120, cy - 36) < 12 || Math.hypot(cx - 134, cy - 30) < 15 || Math.hypot(cx - 150, cy - 38) < 11)
+  )
+    return CLOUD;
+  if (
+    cy < 61 &&
+    (Math.hypot(cx - 206, cy - 57) < 8 || Math.hypot(cx - 218, cy - 52) < 12 || Math.hypot(cx - 230, cy - 56) < 8)
+  )
+    return CLOUD;
+
+  /* 切妻の家。軒の下と煙突に影をつける */
+  const roof = Math.abs(cx - 182) - (cy - 76) * 1.25;
+  if (cy < 108 && roof < 1) {
+    if (Math.hypot(cx - 182, cy - 96) < 6) return Math.hypot(cx - 182, cy - 96) < 4 ? WIN : WALL;
+    return roof > -2 || cy >= 106 ? LINE : ROOF;
+  }
+  if (x >= 197 && x < 207 && y >= 76 && y < 100) return y < 79 || x >= 204 ? LINE : DOOR;
+  if (x >= 150 && x < 214 && y >= 108 && y < 154) {
+    if (x === 150 || x === 213 || y === 153) return LINE;
+    if (y < 112) return DOOR;
+    if (x >= 173 && x < 191 && y >= 124) return x >= 186 && x < 189 && y >= 139 && y < 142 ? SUN : DOOR;
+    const u = Math.abs(cx - 182);
+    if (u >= 13 && u < 26 && y >= 118 && y < 134) return Math.floor(u) === 19 || y === 125 || y >= 132 ? LINE : WIN;
     return WALL;
   }
-  if (cy >= 80 && cy < 108 && Math.abs(cx - 182) < (cy - 80) * 1.3 + 2)
-    return Math.abs(cx - 182) > (cy - 80) * 1.3 - 1 ? LINE : ROOF;
-  /* 家の影（半透明の黒） */
-  if (cx >= 214 && cx < 236 && cy >= 112 && cy < 160 && cx - 214 < (cy - 112) * 0.6) return SHADOW;
-  /* 丘 2 つ */
-  const h1 = 150 - 22 * Math.sin((cx / 256) * Math.PI * 1.3),
-    h2 = 168 - 14 * Math.cos((cx / 256) * Math.PI * 2.2);
-  if (cy > h2) return Math.floor(cx / 8 + cy / 8) % 2 ? HILL2 : [HILL2[0] + 8, HILL2[1] + 10, HILL2[2] + 6, 255];
-  if (cy > h1) return HILL1;
+
+  /* 樹冠と幹 */
+  const crown = Math.min(
+    Math.hypot(cx - 62, cy - 103) - 22,
+    Math.hypot(cx - 48, cy - 111) - 17,
+    Math.hypot(cx - 76, cy - 110) - 18,
+  );
+  if (crown < 0) return cy > 115 - (cx - 62) * 0.42 ? HILL2 : cx + cy < 148 ? LEAF : HILL1;
+  if (x >= 57 && x < 67 && y >= 110 && y < 150) return x < 64 ? DOOR : LINE;
+
+  /* 地面を右へ延びる影と、戸口から手前へ広がる小道 */
+  if (
+    ((cx - 76) / 24) ** 2 + ((cy - 151) / 4) ** 2 < 1 ||
+    (cy >= 154 && cy < 161 && cx > 193 + (cy - 154) * 3 && cx < 214 + (cy - 154) * 4)
+  )
+    return SHADOW;
+  if (cy >= 154) {
+    const t = (cy - 154) / 38;
+    if (Math.abs(cx - (182 - 55 * t + 8 * Math.sin(t * 6))) < 9 + 16 * t) return WALL;
+  }
+  if (cy > 166 + 10 * Math.sin(cx / 44)) {
+    // 花の中心を小道と丘の境から離し、花びらが途中で切れないようにする。
+    const u = ((x + (y < 182 ? 0 : 14)) % 30) - 12,
+      v = y - (y < 182 ? 179 : 188);
+    if (Math.abs(u) + Math.abs(v) <= 2 && (x - u < 94 || x - u > 182)) return !u && !v ? SUN : WALL;
+    return HILL2;
+  }
+  if (cy > 132 + 5 * Math.sin(cx / 42)) return HILL1;
+  if (cy > 118 - 10 * Math.sin(cx / 30)) return LEAF;
+  if (cy > 89 + Math.min(Math.abs(cx - 18), Math.abs(cx - 242)) * 0.44) return MOUNTAINS[2];
+  if (cy > 83 + Math.abs(cx - 132) * 0.54) return MOUNTAINS[1];
+  if (cy > 65 + Math.abs(cx - 103) * 0.85) return MOUNTAINS[0];
   return SKY;
 }
 

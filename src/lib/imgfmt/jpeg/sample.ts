@@ -38,33 +38,43 @@ export function drawSample(ctx: CanvasRenderingContext2D): void {
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, W, H);
 
-  /* 左上: 空のグラデーション、雲、肌色の球 */
-  const sky = ctx.createLinearGradient(0, 0, 0, 192);
-  sky.addColorStop(0, '#2c6bb8');
+  /* 左上: 空の階調と、左上から光を受ける肌色の球 */
+  const sky = ctx.createLinearGradient(0, 0, 0, 142);
+  sky.addColorStop(0, '#2966b3');
   sky.addColorStop(0.65, '#9cc5e8');
-  sky.addColorStop(1, '#dcebf5');
+  sky.addColorStop(1, '#e0eff9');
   ctx.fillStyle = sky;
-  ctx.fillRect(0, 0, 256, 192);
-  for (const [cx, cy, r, a] of [
-    [60, 48, 34, 0.75],
-    [92, 40, 28, 0.7],
-    [118, 54, 24, 0.6],
-    [200, 30, 20, 0.45],
-  ] as const) {
-    const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
-    g.addColorStop(0, `rgba(255,255,255,${a})`);
-    g.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.fillStyle = g;
-    ctx.fillRect(cx - r, cy - r, 2 * r, 2 * r);
+  ctx.fillRect(0, 0, 256, 142);
+
+  // 白い台。右に伸びるぼけた影と接地点の濃い影を重ねる。
+  const ground = ctx.createLinearGradient(0, 142, 0, 192);
+  ground.addColorStop(0, '#c3d4e6');
+  ground.addColorStop(1, '#f1f6fb');
+  ctx.fillStyle = ground;
+  ctx.fillRect(0, 142, 256, 50);
+  for (const [x, y, w, h, alpha] of [
+    [162, 162, 88, 17, 0.55],
+    [139, 163, 42, 7, 0.7],
+  ]) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(w, h);
+    const shadow = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+    shadow.addColorStop(0, `rgba(42,44,68,${alpha})`);
+    shadow.addColorStop(1, 'rgba(42,44,68,0)');
+    ctx.fillStyle = shadow;
+    ctx.fillRect(-1, -1, 2, 2);
+    ctx.restore();
   }
-  const skin = ctx.createRadialGradient(150, 112, 6, 168, 132, 62);
-  skin.addColorStop(0, '#fbe3d0');
-  skin.addColorStop(0.45, '#eebc98');
-  skin.addColorStop(0.85, '#c98563');
-  skin.addColorStop(1, '#a8654a');
+  const skin = ctx.createRadialGradient(110, 78, 2, 133, 107, 57);
+  skin.addColorStop(0, '#fff4df');
+  skin.addColorStop(0.42, '#f8c399');
+  skin.addColorStop(0.72, '#df8e66');
+  skin.addColorStop(0.9, '#a45746');
+  skin.addColorStop(1, '#ba7664');
   ctx.fillStyle = skin;
   ctx.beginPath();
-  ctx.arc(168, 132, 54, 0, Math.PI * 2);
+  ctx.arc(133, 107, 57, 0, Math.PI * 2);
   ctx.fill();
 
   /* 右上: カラーバー（境目は 8 の倍数にそろえない） */
