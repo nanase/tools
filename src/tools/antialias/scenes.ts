@@ -601,7 +601,7 @@ interface MapSt {
 function map(): Scene<MapSt> {
   const PAL = [
     '#efe9dc',
-    '#e2dbcb',
+    '#e7e0d2',
     '#bcd8a3',
     '#97c1e3',
     '#ffffff',
@@ -613,7 +613,9 @@ function map(): Scene<MapSt> {
     '#2c5e8c',
     '#d0342c',
     '#7a7364',
-    '#5a8a46',
+    '#3e763c',
+    '#d4cbbb',
+    '#fff3cf',
   ];
   const C = PAL.map(hex);
   let mask: Mask | null = null;
@@ -633,57 +635,84 @@ function map(): Scene<MapSt> {
       };
     fill(0);
     g.fillRect(-100, -80, 520, 340);
-    /* 街区 */
-    fill(1);
-    for (let x = -100; x < 420; x += 44) for (let y = -80; y < 260; y += 36) g.fillRect(x + 4, y + 4, 36, 28);
-    /* 川 */
-    strokeC(3, 13);
-    g.lineCap = 'round';
+    /* 街区ごとに建物の向きや大きさを変える */
+    for (let x = -98; x < 420; x += 44) {
+      for (let y = -78; y < 260; y += 36) {
+        fill(1);
+        g.fillRect(x + 4, y + 4, 36, 28);
+        fill(14);
+        const split = 11 + (Math.abs(x + 3 * y) % 17);
+        g.fillRect(x + 6, y + 6, split - 6, 10);
+        g.fillRect(x + split + 2, y + 6, 36 - split, 7);
+        g.fillRect(x + split + 2, y + 15, 36 - split, 14);
+      }
+    }
+    /* 川沿いの通りを省き、公園の中を抜ける道を止める */
+    const roads: number[][] = [];
+    for (let x = -98; x < 420; x += 44) {
+      if (x === 166) roads.push([x, -80, x, -6], [x, 66, x, 260]);
+      else roads.push([x, -80, x, 260]);
+    }
+    for (let y = -78; y < 260; y += 36) {
+      if (y === 30) roads.push([-100, y, 122, y], [210, y, 420, y]);
+      else if (y !== 138) roads.push([-100, y, 420, y]);
+    }
+    const avenue = [-80, 250, 400, -40];
+    const streets = (paths: number[][]) => {
+      /* 道の縁を先にまとめて描き、交差点をつなぐ */
+      for (const [c, w] of [
+        [5, 4.8],
+        [4, 3.2],
+      ]) {
+        strokeC(c, w);
+        for (const pts of paths) line(pts);
+      }
+    };
+    streets(roads);
+    /* 水際に緑地を残し、幹線だけに橋を架ける */
     g.beginPath();
     g.moveTo(-100, 150);
     g.bezierCurveTo(40, 110, 120, 190, 220, 140);
     g.bezierCurveTo(300, 100, 360, 150, 420, 130);
+    strokeC(2, 21);
     g.stroke();
-    /* 道: 縁をすべて描いてから白を重ね、交差点で道どうしをつなげる。最後の 1 本は大通り */
-    const ROADS: [number[], number, number, number][] = [];
-    for (let x = -100; x < 420; x += 44) ROADS.push([[x + 2, -80, x + 2, 260], 3.2, 5, 4]);
-    for (let y = -80; y < 260; y += 36) ROADS.push([[-100, y + 2, 420, y + 2], 3.2, 5, 4]);
-    ROADS.push([[-80, 250, 400, -40], 6, 7, 6]);
-    g.lineCap = 'butt';
-    for (const [pts, w, cs] of ROADS) {
-      strokeC(cs, w + 1.6);
-      line(pts);
-    }
-    for (const [pts, w, , cf] of ROADS.slice(0, -1)) {
-      strokeC(cf, w);
-      line(pts);
-    }
-    /* 公園: 街区 4 つ分（中の道はない） */
-    fill(5);
-    g.fillRect(122.6, -6.6, 88.8, 73.2);
+    strokeC(3, 15);
+    g.stroke();
+    streets([
+      [34, 115, 34, 164],
+      [166, 122, 166, 172],
+      [298, 107, 298, 151],
+    ]);
+    /* 公園の外周は道に沿わせる */
     fill(2);
-    g.fillRect(124.4, -4.8, 85.2, 69.6);
+    g.fillRect(124.4, -3.6, 83.2, 67.2);
+    strokeC(15, 2.6);
+    line([123, 30, 146, 30, 164, 44, 184, 30, 209, 30]);
+    line([164, 44, 166, 65]);
+    fill(3);
+    g.beginPath();
+    g.ellipse(187, 46, 12, 6, -0.45, 0, TAU);
+    g.fill();
     fill(13);
     for (const [x, y] of [
-      [134, 30],
-      [150, 40],
-      [168, 28],
-      [184, 46],
-      [200, 30],
-      [156, 56],
-      [186, 58],
-      [200, 50],
-      [136, 52],
+      [133, 20],
+      [142, 21],
+      [135, 38],
+      [148, 44],
+      [142, 52],
+      [155, 56],
+      [175, 34],
+      [201, 21],
+      [199, 55],
     ]) {
       g.beginPath();
       g.arc(x, y, 2.4, 0, TAU);
       g.fill();
     }
-    {
-      const [pts, w, , cf] = ROADS[ROADS.length - 1];
-      strokeC(cf, w);
-      line(pts);
-    }
+    strokeC(7, 7.6);
+    line(avenue);
+    strokeC(6, 6);
+    line(avenue);
     /* 線路（白黒の破線） */
     strokeC(8, 3);
     line([-100, 92, 420, 76]);
@@ -696,11 +725,15 @@ function map(): Scene<MapSt> {
     g.setLineDash([3, 2]);
     line([120, -80, 100, 60, 150, 260]);
     g.setLineDash([]);
-    /* 駅 */
+    /* 駅の印は低解像度でも窓と車輪を分ける */
     fill(11);
     g.beginPath();
-    g.roundRect(126, 78, 18, 11, 2);
+    g.roundRect(134, 78.5, 19, 13, 3);
     g.fill();
+    fill(4);
+    g.fillRect(138, 81, 11, 5);
+    g.fillRect(138, 87, 3, 2);
+    g.fillRect(146, 87, 3, 2);
     const txt = (s: string, x: number, y: number, size: number, c: number, ang = 0, bold = false) => {
       g.save();
       g.translate(x, y);
@@ -708,21 +741,24 @@ function map(): Scene<MapSt> {
       fill(c);
       g.font = `${bold ? 700 : 500} ${size}px "Yu Gothic UI","Hiragino Sans","Noto Sans JP",Meiryo,sans-serif`;
       g.textBaseline = 'middle';
+      g.textAlign = 'center';
+      g.lineJoin = 'round';
+      strokeC(4, 2);
+      g.strokeText(s, 0, 0);
       g.fillText(s, 0, 0);
       g.restore();
     };
-    txt('駅', 130.5, 83.8, 8, 4, 0, true);
-    txt('中央駅', 122, 70, 10, 9, 0, true);
-    txt('市役所', 40, 54, 8.5, 9);
-    txt('みなと公園', 146, 12, 9, 13, 0, true);
-    txt('桜川', 250, 112, 10, 10, -0.35, true);
-    txt('青葉通り', 182, 104, 8, 9, -0.54);
-    txt('1丁目', 42, 84, 7, 12);
-    txt('2丁目', 222, 120, 7, 12);
-    txt('3丁目', 64, 196, 7, 12);
-    txt('4丁目', 176, 172, 7, 12);
-    txt('図書館', 60, 120, 7.5, 9);
-    txt('郵便局', 238, 88, 7.5, 9);
+    txt('中央駅', 143, 71.5, 11, 9, 0, true);
+    txt('市役所', 56, 52, 10, 9);
+    txt('みなと公園', 166, 14, 11, 13, 0, true);
+    txt('桜川', 236, 132, 10, 10, -0.38, true);
+    txt('青葉通り', 152, 123, 10, 9, -0.54);
+    txt('1丁目', 13, 48, 8, 12);
+    txt('2丁目', 188, 93, 8, 12);
+    txt('3丁目', 58, 195, 8, 12);
+    txt('4丁目', 234, 160, 8, 12);
+    txt('図書館', 56, 116, 10, 9);
+    txt('郵便局', 276, 93, 10, 9);
   }
   const toMap = (sx: number, sy: number, st: MapSt): [number, number] => {
     const c = Math.cos(-st.a),
