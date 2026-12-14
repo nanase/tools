@@ -164,16 +164,32 @@ export function genText(): Img {
     c.fillText(t, 18, y);
     y += sz * 1.42;
   }
+  /* 右上: 同じ字を大きさを変えて並べる。左に大きさの数字 */
+  let ly = 18;
+  for (const sz of [40, 30, 22, 16, 12, 10, 8, 7]) {
+    c.fillStyle = '#777';
+    c.font = `10px ${F}`;
+    c.fillText(`${sz}px`, 500, ly + (sz - 10) / 2);
+    c.fillStyle = '#111';
+    c.font = `${sz}px ${F}`;
+    c.fillText('鬱麟 Ag', 540, ly);
+    ly += Math.max(sz * 1.4, 15);
+  }
+  /* 表: 見出しの行は薄い灰色 */
+  const T = 262;
+  c.fillStyle = '#e8e8e8';
+  c.fillRect(18, T, 444, 22);
+  c.fillStyle = '#111';
   c.strokeStyle = '#111';
   c.lineWidth = 1;
   c.beginPath();
   for (let i = 0; i < 6; i++) {
-    c.moveTo(18, 338.5 + i * 22);
-    c.lineTo(462, 338.5 + i * 22);
+    c.moveTo(18, T + 0.5 + i * 22);
+    c.lineTo(462, T + 0.5 + i * 22);
   }
   for (let i = 0; i < 5; i++) {
-    c.moveTo(18.5 + i * 111, 338);
-    c.lineTo(18.5 + i * 111, 449);
+    c.moveTo(18.5 + i * 111, T);
+    c.lineTo(18.5 + i * 111, T + 111);
   }
   c.stroke();
   c.font = `13px ${F}`;
@@ -186,19 +202,33 @@ export function genText(): Img {
   ];
   rows.forEach((r, j) => {
     r.forEach((t, i) => {
-      c.fillText(t, 26 + i * 111, 342 + j * 22);
+      c.fillText(t, 26 + i * 111, T + 4 + j * 22);
     });
   });
+  /* 表の下: 本文と注の小さな字 */
+  let py = T + 126;
+  for (const [sz, t] of [
+    [11, '縮小では、細い線が隣の画素と混ざって薄い灰色になります。'],
+    [11, '拡大では、画素と画素のあいだを手法ごとの重みで埋めます。'],
+    [11, '一度縮小した画像は、拡大しても細部が戻りません。'],
+    [9, '注: 縮小の前に細かい模様をぼかしておくと、モアレが出にくくなります。'],
+    [9, 'Note: small type is the first thing to become unreadable after a reduction.'],
+  ] as const) {
+    c.font = `${sz}px ${F}`;
+    c.fillText(t, 18, py);
+    py += sz * 1.6;
+  }
+  /* 右下: 斜めの線の束と同心円を離して置く */
   c.lineWidth = 1.2;
   c.beginPath();
   for (let i = 0; i < 12; i++) {
-    c.moveTo(490 + i * 8, 340);
-    c.lineTo(530 + i * 18, 450);
+    c.moveTo(500 + i * 6, 262);
+    c.lineTo(520 + i * 11, 496);
   }
   c.stroke();
   for (let i = 0; i < 5; i++) {
     c.beginPath();
-    c.arc(620, 395, 8 + i * 9, 0, 6.283);
+    c.arc(694, 400, 8 + i * 12, 0, 6.283);
     c.stroke();
   }
   return mkImg(768, 512, c.getImageData(0, 0, 768, 512).data);
