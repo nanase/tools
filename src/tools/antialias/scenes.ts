@@ -809,13 +809,16 @@ function metal(): Scene<MetalSt> {
     KZ = 240;
   const I = { WALL: 1, TUBE: 2, FLOOR: 3, BALL: 4, RAIL: 5, POST: 6 };
   const BZ = 3.4,
-    RZ = 6;
+    RZ = 6,
+    WZ = 14;
   const yOf = (z: number) => HZ + KZ / z;
-  const BR = (F * 0.45) / BZ,
+  const radius = 0.57,
+    BR = (F * radius) / BZ,
     BY = yOf(BZ) - BR,
-    BX = 214;
+    BX = 205,
+    ballX = ((BX - 160) * BZ) / F;
   const RB = yOf(RZ),
-    RT = RB - (F * 1.0) / RZ,
+    RT = RB - (F * 1.2) / RZ,
     RM = RB - (F * 0.5) / RZ,
     RTH = (F * 0.045) / RZ,
     PW = (F * 0.05) / RZ;
@@ -834,15 +837,20 @@ function metal(): Scene<MetalSt> {
       sp = Math.max(0, dot(n, H)) ** ex * ks;
     return [base[0] * (0.18 + 0.7 * nd) + sp, base[1] * (0.18 + 0.7 * nd) + sp, base[2] * (0.2 + 0.7 * nd) + sp * 0.95];
   }
-  /** 球に映る周り: 上は壁と灯り、下は床 */
-  function env(R: V3): RGB {
-    if (R[1] > 0) {
-      if (Math.abs(R[1] - 0.42) < 0.014 || Math.abs(R[1] - 0.55) < 0.012) return [1.4, 1.4, 1.3];
-      return mix([0.78, 0.8, 0.84], [0.3, 0.33, 0.4], clamp01(R[1] * 1.6));
+  /** 上半球には天井の照明と壁、下半球には床に届いた位置の波板を映す */
+  function env(R: V3, P: V3): RGB {
+    if (R[1] >= 0) {
+      const h = R[1];
+      if (Math.abs(h - 0.56) < 0.045 && Math.abs(R[0]) > 0.08 && Math.abs(R[0]) < 0.79) return [1.4, 1.4, 1.3];
+      if (h > 0.7) return mix([0.12, 0.17, 0.25], [0.54, 0.67, 0.8], (h - 0.7) / 0.3);
+      return mix([1, 0.89, 0.69], [0.19, 0.24, 0.34], sstep(0, 0.52, h));
     }
-    const s = Math.cos((R[0] / -R[1]) * 40) > 0 ? 0.55 : 0.38;
-    return [s, s * 1.04, s * 1.1];
+    const x = P[0] - (P[1] * R[0]) / R[1],
+      stripe = 0.12 * Math.cos((x * TAU) / 0.2) * sstep(0, -0.45, R[1]),
+      s = (0.3 + stripe + 0.35 * R[1] ** 2) * sstep(-0.1, 0.35, P[1]);
+    return [s, s * 1.09, s * 1.23];
   }
+  const lampX = (x: number, st: MetalSt) => Math.abs(Math.abs(x - sh(WZ, st) - 160) - 76);
   return {
     key: 'metal',
     init() {},
@@ -856,10 +864,8 @@ function metal(): Scene<MetalSt> {
       };
     },
     top(sx, sy, st) {
-      let id = sy < HZ ? I.WALL : I.FLOOR;
-      /* 天井の灯り: 細い光る管 2 本 */
-      if ((Math.abs(sy - 20) < 0.7 && sx > 30 && sx < 150) || (Math.abs(sy - 30) < 0.7 && sx > 170 && sx < 300))
-        id = I.TUBE;
+      let id = sy < yOf(WZ) ? I.WALL : I.FLOOR;
+      if (Math.abs(sy - 21) < 0.9 && lampX(sx, st) < 53) id = I.TUBE;
       if (Math.abs(sy - RT) < RTH || Math.abs(sy - RM) < RTH) id = I.RAIL;
       const px = sx - sh(RZ, st);
       if (sy > RT - RTH && sy < RB && Math.abs(px - 56 * Math.round(px / 56)) < PW) id = I.POST;
@@ -868,8 +874,15 @@ function metal(): Scene<MetalSt> {
     },
     shade(id, sx, sy, st) {
       switch (id) {
-        case I.WALL:
-          return mix([0.12, 0.13, 0.17], [0.3, 0.32, 0.37], sy / HZ);
+        case I.WALL: {
+          const x = lampX(sx, st),
+            d = sy - 21;
+          /* 天井から吊った照明の枠・壁の継ぎ目・巾木 */
+          if ((d < -1 && d > -4 && x < 55) || (d < -4 && Math.abs(x - 39) < 0.7)) return [0.08, 0.1, 0.14];
+          if (sy > yOf(WZ) - 3 || x > 75 || x < 0.7) return [0.13, 0.17, 0.22];
+          const glow = 1 / (1 + (d * d + Math.max(0, x - 49) ** 2) / 150);
+          return mix([0.13, 0.18, 0.26], [0.84, 0.85, 0.84], 0.56 * glow + 0.14 * (sy / HZ));
+        }
         case I.TUBE:
           return [1, 0.98, 0.9];
         case I.FLOOR: {
@@ -877,7 +890,15 @@ function metal(): Scene<MetalSt> {
           const z = KZ / (sy - HZ),
             X = ((sx - 160) * z) / F + st.cx,
             s = 0.9 * Math.cos((X * TAU) / 0.2);
-          return lit([X, 0, z], norm([-s, 1, 0]), [0.42, 0.44, 0.47], 90, 1.6, st);
+          const floor = lit([X, 0, z], norm([-s, 1, 0]), [0.36, 0.43, 0.54], 90, 1.6, st);
+          /* 球の接地部から光源の反対側へ影を伸ばす */
+          if (z < BZ + radius) {
+            const dz = BZ - z,
+              dx = X - ballX - ((ballX - st.lx) * dz) / (st.lz - BZ),
+              shadow = sstep(0.52, 0.1, dx * dx + 0.55 * dz * dz);
+            return mix(floor, [0.02, 0.03, 0.06], shadow);
+          }
+          return floor;
         }
         case I.BALL: {
           const bx = BX + sh(BZ, st),
@@ -886,33 +907,32 @@ function metal(): Scene<MetalSt> {
             nz = -Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny));
           const n: V3 = [nx, ny, nz],
             R: V3 = [-2 * nz * nx, -2 * nz * ny, 1 - 2 * nz * nz];
-          const P: V3 = [
-            ((bx - 160) * BZ) / F + st.cx + nx * 0.55,
-            1.2 - ((BY - HZ) * BZ) / F + ny * 0.55,
-            BZ + nz * 0.55,
-          ];
-          const e = env(R),
+          const P: V3 = [ballX + nx * radius, radius + ny * radius, BZ + nz * radius];
+          const e = env(R, P),
             l = lit(P, n, [0.05, 0.05, 0.05], 2400, 4, st);
-          return [e[0] * 0.85 + l[0], e[1] * 0.85 + l[1], e[2] * 0.85 + l[2]];
+          const rim = 0.52 * (1 + nz) ** 3;
+          return [e[0] + l[0] + rim, e[1] + l[1] + rim, e[2] + l[2] + rim];
         }
         case I.RAIL: {
           const cy = Math.abs(sy - RT) < RTH ? RT : RM,
             u = (sy - cy) / RTH,
             n: V3 = [0, -u, -Math.sqrt(Math.max(0, 1 - u * u))];
-          return lit([((sx - 160) * RZ) / F + st.cx, 1, RZ], n, [0.5, 0.52, 0.55], 500, 3, st);
+          const l = lit([((sx - 160) * RZ) / F + st.cx, cy === RT ? 1.2 : 0.5, RZ], n, [0.5, 0.52, 0.55], 500, 3, st);
+          return mix(l, [0.83, 0.9, 1], sstep(0.1, -0.8, u));
         }
         case I.POST: {
           const px = sx - sh(RZ, st),
             u = (px - 56 * Math.round(px / 56)) / PW,
             n: V3 = [u, 0, -Math.sqrt(Math.max(0, 1 - u * u))];
-          return lit([((sx - 160) * RZ) / F + st.cx, 0.6, RZ], n, [0.5, 0.52, 0.55], 500, 3, st);
+          const l = lit([((sx - 160) * RZ) / F + st.cx, 0.6, RZ], n, [0.5, 0.52, 0.55], 500, 3, st);
+          return mix(l, [0.64, 0.72, 0.84], sstep(0.55, 0, Math.abs(u + 0.4)));
         }
       }
       return [1, 0, 1];
     },
     prev(id, sx, sy, st, ps) {
       const d = (z: number): [number, number] => [sx + (F * (st.cx - ps.cx)) / z, sy];
-      if (id === I.WALL || id === I.TUBE) return [sx, sy];
+      if (id === I.WALL || id === I.TUBE) return d(WZ);
       if (id === I.FLOOR) return d(KZ / (sy - HZ));
       if (id === I.BALL) return d(BZ);
       return d(RZ);
