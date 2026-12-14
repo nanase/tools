@@ -54,13 +54,52 @@ export function trainBg(): HTMLCanvasElement {
   line(ctx, -13, 1.75, 13, 1.75, 0.03, '#8a8f93');
   line(ctx, -13, 1.2, 13, 1.2, 0.03, '#8a8f93');
   for (let x = -13; x < 13; x += 0.12) line(ctx, x, 0.62, x, 1.75, 0.008, 'rgba(110,116,120,.55)');
-  // バラスト
-  ctx.fillStyle = grad(ctx, 0, 0.3, 0, -2.6, [
-    [0, '#8f8a82'],
-    [1, '#76716a'],
+  // 手前の草の斜面と、線路沿いのケーブルのトラフ（コンクリートのふた）
+  ctx.fillStyle = grad(ctx, 0, -1.3, 0, -2.6, [
+    [0, '#6f8a52'],
+    [1, '#5c7644'],
   ]);
-  ctx.fillRect(-13, -2.6, 26, 2.9);
-  speckle(ctx, R, -13, -2.6, 26, 2.9, 26000, ['#a29d94', '#6a655e', '#8a857c', '#b3ada3', '#5d5852'], 0.07);
+  ctx.fillRect(-13, -2.6, 26, 1.4);
+  speckle(ctx, R, -13, -2.6, 26, 1.4, 5000, ['#64804a', '#7d9a5e', '#58713f'], 0.04);
+  ctx.fillStyle = '#8e8c85';
+  ctx.fillRect(-13, -1.37, 26, 0.24);
+  ctx.fillStyle = 'rgba(0,0,0,.18)';
+  ctx.fillRect(-13, -1.37, 26, 0.04);
+  ctx.fillStyle = grad(ctx, 0, -0.95, 0, -1.13, [
+    [0, '#c9c7bf'],
+    [1, '#aeaca4'],
+  ]);
+  ctx.fillRect(-13, -1.13, 26, 0.18);
+  for (let x = -12.8; x < 13; x += 0.6) {
+    line(ctx, x, -1.13, x, -0.95, 0.012, 'rgba(70,70,66,.55)');
+    line(ctx, x, -1.37, x, -1.13, 0.01, 'rgba(70,70,66,.4)');
+  }
+  // バラスト（砕石）。奥ほど小さく、すき間は暗い
+  ctx.fillStyle = grad(ctx, 0, 0.3, 0, -1.3, [
+    [0, '#6f6b64'],
+    [1, '#5d5953'],
+  ]);
+  ctx.fillRect(-13, -0.95, 26, 1.25);
+  const stone = ['#9b968d', '#a9a399', '#8b867e', '#b5afa4', '#7f7a72', '#a09a8f'];
+  for (let i = 0; i < 21000; i++) {
+    const y = -0.95 + R() * 1.25;
+    const x = -10 + R() * 20;
+    const sz = 0.03 + 0.035 * ((0.3 - y) / 1.25) + R() * 0.02;
+    ctx.fillStyle = stone[(R() * stone.length) | 0];
+    ctx.beginPath();
+    ctx.ellipse(x, y, sz, sz * (0.6 + R() * 0.3), R() * Math.PI, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.12)';
+    ctx.beginPath();
+    ctx.ellipse(x - sz * 0.2, y + sz * 0.25, sz * 0.5, sz * 0.3, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // 車体の陰（バラストの奥）
+  ctx.fillStyle = grad(ctx, 0, 0.3, 0, -0.5, [
+    [0, 'rgba(30,28,25,.35)'],
+    [1, 'rgba(30,28,25,0)'],
+  ]);
+  ctx.fillRect(-13, -0.5, 26, 0.8);
   // まくらぎの端とレール
   for (let x = -13; x < 13; x += 0.62) {
     ctx.fillStyle = '#b6b2aa';
@@ -126,10 +165,11 @@ export function trainFg(): HTMLCanvasElement {
   ctx.fillStyle = '#f0f0ea';
   ctx.fillRect(px - 0.16, 1.6, 0.32, 0.5);
   text(ctx, '47', px, 1.85, 0.2, '#222');
-  // 手前の草
+  // 手前の草（トラフの前）
   for (let i = 0; i < 900; i++) {
     const x = -13 + R() * 26;
-    line(ctx, x, -2.6, x + (R() - 0.5) * 0.25, -2.6 + 0.15 + R() * 0.55, 0.025, R() < 0.5 ? '#5f7a46' : '#7a9658');
+    const y = -1.9 + R() * 0.15;
+    line(ctx, x, y, x + (R() - 0.5) * 0.25, y + 0.15 + R() * 0.4, 0.025, R() < 0.5 ? '#5f7a46' : '#7a9658');
   }
   return c;
 }
