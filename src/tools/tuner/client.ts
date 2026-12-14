@@ -428,7 +428,7 @@ function render(now: number, dt: number): void {
   cls(el.ok, `ok${ok ? ' on' : ''}`);
   cls(el.hi, `hi${sharp || ok ? ' on' : ''}`);
   const lab = hold && rd ? noteLabel(rd.tgt + S.tr, nameOpts()) : null;
-  cls(el.nt, on ? 'nt' : 'nt dim');
+  cls(el.nt, on ? 'ntl' : 'ntl dim');
   txt(el.pre, lab?.pre ?? '');
   txt(el.n, lab?.name ?? '—');
   cls(el.n, lab && (S.nm === 'do' || S.nm === 'ja') ? 'jp' : '');
