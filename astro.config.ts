@@ -4,6 +4,7 @@ import { devLifetime } from './scripts/dev-lifetime';
 import { modulePreload } from './scripts/module-preload';
 import { breakpoints } from './scripts/postcss-breakpoints';
 import { darkTheme } from './scripts/postcss-dark-theme';
+import { toolScope } from './scripts/postcss-tool-scope';
 import { BASE, ORIGIN } from './src/data/redirects';
 
 export default defineConfig({
@@ -16,6 +17,7 @@ export default defineConfig({
      modulePreload はビルドの最後に、各ページの HTML へ静的 import の先の modulepreload を足す */
   integrations: [sitemap({ filter: (page) => !page.endsWith('.html') }), devLifetime(), modulePreload()],
   /* 暗い配色の @media (--dark) を、端末の設定の規則と固定の規則の 2 つに広げる。ほかの PostCSS のプラグインより先に置く。
-     @media の画面の幅の名前（--pc など）は、そのあとで条件に置き換える */
-  vite: { css: { postcss: { plugins: [darkTheme(), breakpoints()] } } },
+     @media の画面の幅の名前（--pc など）は、そのあとで条件に置き換える。
+     toolScope はページの CSS（src/tools/<id>/）を、そのページの main（data-tool）の中だけに効かせる。darkTheme の後に書き換える */
+  vite: { css: { postcss: { plugins: [darkTheme(), breakpoints(), toolScope()] } } },
 });

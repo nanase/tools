@@ -30,6 +30,8 @@
   - 共通の見た目は `styles/site.css` に置く（`.tg`・`.toast`・`.refs`）
   - その部品だけの CSS は `styles/` に置き、部品が import する（`FsButton.astro` の `fullscreen.css`、`HowSteps.astro` の `how.css`）
   - ページだけの見た目は `tools/<id>/style.css` に置き、ページが import する
+    - ビルドでそのページの main（`data-tool="<id>"`）の中だけに効く。詳細度は変わらないので、main の中の共通の部品には当たる
+    - 新しいクラス名にはページの接頭辞を付ける（DEVELOPMENT.md の「名前の衝突の検査」）
 - `Props` の型を書き、Props で変えられる所と、変えられない所（固定の `id` など）を分ける
 - ファイルの先頭のコメントに、制御側のパスを書く。制御側のコメントにも、この `.astro` の名前を書く
   - 例: `StepTransport.astro` の先頭に `lib/ui/step-player.ts` の `bindStepTransport`
@@ -99,6 +101,7 @@
 - 配線の関数は `bind` に部品の名前を続ける（`bindStepTransport`・`bindEq`）
 - ページの違いを受ける型は `<クラス名>Hooks`、`<名前>Opts`、`<名前>Options` のどれかにする。揺れているので、足すときは近い部品に合わせる
 - 固定の `id` と CSS のクラスは、部品の短い接頭辞をそろえる（再生バーは `tp-`、日時の選択は `dp`・`dp-`、観測地は `loc-`）
+- ページだけのクラスは、ページの接頭辞で始める（adpcm は `adp-`）。接頭辞の表は `test/pages/class-prefix.ts`
 - 行の `id` は `p-`（行）・`n-`（項目名）・`t-`（吹き出し）・`in-`（入力欄）・`u-`（単位）に `<k>` を続ける
 
 ## テスト

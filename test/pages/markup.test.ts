@@ -3,7 +3,7 @@ import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { BASE, ORIGIN } from '../../src/data/redirects';
 
-/* 全ページを描いて、HTML の id の重複と、本文に残った展開されていない {…} を探す */
+/* 全ページを描いて、HTML の id の重複と、本文に残った展開されていない {…} を探す。main の data-tool も確かめる */
 const PAGES = import.meta.glob<{ default: AstroComponentFactory }>('../../src/pages/**/*.astro');
 const name = (path: string): string => path.replace('../../src/pages/', '').replace(/\.astro$/, '');
 
@@ -73,6 +73,21 @@ beforeAll(async () => {
   const container = await AstroContainer.create({ astroConfig: { site: ORIGIN, base: BASE } });
   for (const [path, load] of Object.entries(PAGES))
     html.set(name(path), await container.renderToString((await load()).default));
+});
+
+describe('ページの CSS が効く範囲', () => {
+  /** ページの CSS（src/tools/<id>/ の CSS）を持つページ */
+  const styled = Object.keys(import.meta.glob('../../src/tools/*/*.css')).map((f) => f.split('/')[4]);
+
+  it('ページの CSS を持つページは、main の data-tool にページの id を書く', () => {
+    expect(styled.length).toBeGreaterThan(90);
+    const found = [...new Set(styled)].flatMap((id) => {
+      const main = [...markup(html.get(id) ?? '').matchAll(TAG)].find(([tag]) => /^<main\b/i.test(tag));
+      const tool = main && attrsOf(main[1]).find(([k]) => k === 'data-tool')?.[1];
+      return tool === id ? [] : [`${id}: ${tool ?? '(なし)'}`];
+    });
+    expect(found).toEqual([]);
+  });
 });
 
 describe('id の重複', () => {

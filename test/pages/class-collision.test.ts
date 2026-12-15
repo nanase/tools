@@ -234,6 +234,14 @@ describe('クラス名の衝突', () => {
     expect(pageCss.get('organ')).toContain('styles/instrument.css');
   });
 
+  it('src/tools/<id>/ の CSS は、そのページだけが読む', () => {
+    /* ビルドでフォルダの名前を data-tool の値にして包むので（scripts/postcss-tool-scope.ts）、ほかのページが読むと効かない */
+    const found = [...pageCss].flatMap(([page, files]) =>
+      files.filter((f) => /^tools\/[^/]+\/[^/]+\.css$/.test(f) && f.split('/')[1] !== page).map((f) => `${page}: ${f}`),
+    );
+    expect(found).toEqual([]);
+  });
+
   it('許可リストにない衝突がない', () => {
     expect(found.map(key).filter((k) => !allowed.has(k))).toEqual([]);
   });
