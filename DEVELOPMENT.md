@@ -60,6 +60,137 @@ GitHub Actions（[.github/workflows/ci.yml](.github/workflows/ci.yml)）が、PR
     - 公開から 3 日たたない修正版が必要なときは、`bun.lock` の更新に失敗することがある
     - 急ぐときは PR のブランチで `bun update <パッケージ名>@<修正版> --minimum-release-age=0` を打つ
     - `git diff -- package.json bun.lock` で、修正版以外の版が入っていないことを確かめてからコミットする
+- Renovate の PR は、手元に取り込む前に差分を確かめる（下の「Renovate・外部の PR を取り込む前の確認」）
+
+## PR を出す前に流す検査
+
+CI は、サイト全体を壊す変更が main に入るのを防ぐ最終手段です。手元で流せる検査は、時間がかかっても手元で流します。CI が通っても、手元の検査を省く理由にはなりません。
+
+変更に応じて、次の順に流します。中身と引数は各節にあります。
+
+1. 変える前に、main で比べるための基準を取る
+   - CSS を組み直すか、共通の CSS や部品（`src/styles/`・`src/components/`・`src/layouts/`・`src/lib/ui/`）を変えるなら、`bun run style save <保存先>`（「計算後スタイルの記録」）
+   - 画面を動かすコード（`client.ts` など）を組み直すなら、`bun run behavior save <保存先>`（「振る舞いの記録」）
+   - 出力を変えないはずのリファクタリングなら、`bun run dist-diff save <保存先>`（「出力 HTML の比較」）
+   - 上の 3 つは、main でビルドしてから記録する
+   - 音の配線を組み直すなら、開発サーバを起動して `bun run audio-golden save <保存先>`（「音の出力の固定」）
+2. `bun.lock` か `.mise.toml` が変わったら、`mise install`、`bun install --frozen-lockfile` の順に打ち、ツールと依存の版をそろえる
+3. どの変更でも、変えた後に `bun run lint`・`bun run check`・`bun run test` を流す
+4. 1 で基準を取ったものは、作業のブランチで比べる。差が意図したものだけかを確かめる
+   - `style`・`behavior`・`dist-diff` は、作業のブランチでビルドし直してから比べる
+   - 新しいページを足したら「画面の揺れ」を、音を鳴らすページなら「音の大きさ」も確かめる
+5. コミットしてから `bun run local-checks` を流し、出た記録を PR 本文に貼る（「ローカルの検査の記録」）
+   - 文書だけの変更でも流す。範囲が空なら検査は流さず、記録だけを出す
+   - PR を出した後に push したら、`bun run local-checks --update-pr` で記録を差し替える
+6. 見た目が変わる PR では、前後のスクリーンショットをユーザーに見てもらう
+   - 変わったページと幅で撮る。4 の比較で差が出たところと、畳んだ枠の中など比較に出ないところも撮る
+   - 見てもらった範囲を、PR 本文の「確認」に書く
+
+## Renovate・外部の PR を取り込む前の確認
+
+Renovate や外部の人の PR を手元に取り込むと、`bun install`・`bun run` で PR のコードが手元で動きます。Renovate の PR でも、依存の乗っ取りで不審な中身が入ることがあります。取り込む前に差分だけを読み、次の項目を確かめます。
+
+不審な点が 1 つでもあれば、取り込まず、何も流さずにユーザーに判断を仰ぎます。
+
+### 取り込む前にしないこと
+
+次の操作で、PR のコードが動くことがあります。確かめ終わるまで、次の操作はしません。
+
+- `gh pr checkout` や、PR のブランチを作業ツリーへ出すこと
+  - mise を有効にしたシェルでは、作業ツリーに入ると PR の `.mise.toml` を読む
+- `bun install`（`bun run local-checks` も、崩れの検査を流すときに打つ）
+  - リポジトリのルートにある `package.json` の `preinstall`・`postinstall`・`prepare` などが動く
+- `bun run local-checks --dry-run` を含む、すべての `bun run`
+  - `scripts/`・`test/`・設定のファイル（`astro.config.ts`・`vitest.config.ts` など）・`.astro` のフロントマターは、PR の版が動く
+  - bun は `.env` を自動で読む
+
+差分は、作業ツリーに出さずに読みます。取ってきたコミットの ID を控え、確かめるのも取り込むのもその ID にします。`FETCH_HEAD` はほかの `git fetch` で書き換わるので、控えずに使いません。
+
+```sh
+git fetch origin main                                            # 比べる main を新しくする
+git fetch origin pull/<番号>/head && git rev-parse FETCH_HEAD   # 出た ID を控える
+gh pr view <番号> --json author,headRefOid,title                # headRefOid が控えた ID と同じか
+git log --format='%h %an <%ae>' origin/main..<ID>               # コミットと作者
+git diff --name-status origin/main...<ID>                       # 変わったファイルの一覧
+git diff origin/main...<ID> -- bun.lock                         # ファイルを絞って読む
+```
+
+`headRefOid` が控えた ID と違えば、PR が途中で更新されています。取ってくるところからやり直します。
+
+### 確かめる項目
+
+次の項目を、PR の差分で確かめます。外部の PR では差分のすべてのファイルを読み、下の項目は特に見るところとして使います。
+
+- 出した人とコミット
+  - Renovate の PR は、PR の作者（`author.login`）が `app/renovate`、すべてのコミットの作者が `renovate[bot]` かを確かめる
+  - 作者が合っていても、差分の確認は省かない
+- 変わったファイルの一覧が、PR の名前や本文に書かれた更新の中身と合っているか
+  - Renovate の PR で変わるファイルの目安
+    - npm の依存の更新: `package.json`・`bun.lock`
+    - Node・bun の更新: `.mise.toml`。bun は `package.json` の `packageManager` も
+    - GitHub Actions の更新: `.github/` の `uses:` の行
+  - 目安のほかのファイルが変わっていれば、理由が分かるまで取り込まない
+- `package.json`
+  - 上がった版が、PR の名前や本文の版と合っているか
+  - `scripts` の変更。特に `preinstall`・`install`・`postinstall`・`prepare` は `bun install` で動く
+  - `trustedDependencies` の追加と変更（下の「依存のインストール時のスクリプト」）
+  - `patchedDependencies` と、対応する `.patch` の追加と変更。取得元と版が同じでも、入る依存の中身を変えられる
+  - 依存の取得元が、npm の版の範囲以外（`git+`・`github:`・`https:`・`file:`・`link:` など）になっていないか
+- `bun.lock`
+  - 新しく入ったパッケージの名前
+    - 増えていれば、上げた依存が新しく使い始めたものとして筋が通るかを確かめる
+  - 取得元。npm から取るパッケージは、各行の 2 つ目の欄が `""` になる
+    - URL や `git`・`github`・tarball の取得元が入っていれば不審
+  - `trustedDependencies` の追加と変更
+  - 版が同じなのに `sha512-` の値だけが変わった行
+  - 新しい版の公開から 3 日たっているか。`bun pm view <名前> time` で版ごとの公開日が出る
+    - `bun install --frozen-lockfile` は `bunfig.toml` の `minimumReleaseAge` を当てず、`bun.lock` の版をそのまま入れる
+    - 3 日たっていなければ、脆弱性の修正版でもユーザーに判断を仰ぐ
+- `bunfig.toml`・`.npmrc`・`renovate.json`
+  - `minimumReleaseAge` を外す・短くする変更と、`minimumReleaseAgeExcludes` の追加
+  - 取得元（registry）の変更、`preload` と `[install.security]` の `scanner` の追加、スクリプトを動かす設定（`ignoreScripts` など）の変更
+  - `.npmrc` は今はない。足されていれば不審
+- `.env`・`.env.*` と mise の設定
+  - `.env` は今はない。足されていれば不審
+  - `.mise.toml` は、版の行のほかに `[env]`・`[hooks]`・`[tasks]` などが足されていないか
+  - ほかの名前の mise の設定ファイル（`mise.toml`・`.mise/` など）が足されていれば不審
+- `.github/`
+  - ワークフローと `actions/` の変更。権限（`permissions`）の追加、シークレットの読み出し、PR の本文や名前を `run:` へ式で埋め込む書き方
+  - Actions の更新は、`uses:` の取得元が同じで、版だけが変わっているか
+- 手元で動くコード
+  - `scripts/`・`test/`・ビルドやテストが読む設定（`astro.config.ts`・`vitest*.config.ts`・`tsconfig.json`・`biome.json`）・`src/` のビルド時に動くもの（`.astro` のフロントマターなど）
+  - 外への通信、`~/` やリポジトリの外のファイルの読み書き、`eval`・`child_process`、読めないように詰めたコード
+
+### 依存のインストール時のスクリプト
+
+bun は、依存の `preinstall`・`postinstall` などを既定では動かしません（[Lifecycle scripts](https://bun.com/docs/pm/lifecycle)）。
+
+- 実行を許されるのは、bun が持つ許可の一覧に載ったパッケージだけ
+  - 一覧は `bun pm default-trusted` で出る。esbuild・sharp などが載っている
+  - 一覧は npm から取るものにだけ効く。git や `file:` から取るものは、名前が同じでも動かさない
+  - このリポジトリでは、esbuild の `postinstall` が動く。`bun pm untrusted` で、止めたスクリプトの一覧が出る
+- `package.json` に `trustedDependencies` を書くと、bun の一覧の代わりにその一覧だけが実行を許される
+  - 書いた一覧は `bun.lock` にも入る。PR で足されていれば、足したパッケージのスクリプトが新しく入れるときに動く
+- リポジトリのルートにある `package.json` の `preinstall`・`postinstall`・`prepare` などは、許可によらず、ふだんの `bun install` で動く
+- 許可の一覧に載ったパッケージの版を上げると、新しい版のスクリプトが、入れるときに動く
+  - 今はスクリプトのないパッケージ（sharp など）も、版を上げるとスクリプトが足されることがある
+  - 一覧に載ったパッケージを上げる PR では、版の公開日と取得元に加えて、前後の版のスクリプトを `bun info <名前>@<版> scripts --json` で比べる
+  - 比べられるのはスクリプトのコマンドだけで、コマンドが呼ぶファイルの中身までは分からない
+
+### 確かめた後
+
+確認を終えたコミットだけを手元に取り込みます。
+
+- 「PR を出す前に流す検査」の 1 の基準が要るときは、取り込む前に main で取っておく
+- 取り込む前に、`git status --porcelain` の出力が空であることを確かめる
+  - `git switch` は、切り替えを妨げない未コミットの変更を持ち越す
+- 控えた ID を `git switch --detach <ID>` で出す
+  - 確かめた後に PR が更新されたら、更新後のブランチの先で差分の全体を確かめ直す。履歴が書き換わることがあるので、増えたコミットだけを見て済ませない
+- 取り込んだ後は、「PR を出す前に流す検査」の 2 から順に流す
+  - `local-checks` は `--update-pr` を付けずに流す
+    - `--update-pr` は PR 本文の記録を前の記録として使い、合うページを流し直さない
+  - 出た記録は、本文に記録があればブロックごと差し替え、なければ貼る。ブロックが 2 つあると読めない
+  - 範囲と、Renovate が PR を更新したときの記録の扱いは、「ローカルの検査の記録」の「範囲」にある
 
 ## ページの説明文
 
