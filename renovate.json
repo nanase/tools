@@ -12,6 +12,11 @@
       "minimumReleaseAge": "3 days"
     },
     {
+      "description": "Node の公開日には時刻がなく 0 時として扱われるので、4 日たつまで待つ",
+      "matchDatasources": ["node-version"],
+      "minimumReleaseAge": "4 days"
+    },
+    {
       "description": "@astrojs/check が TypeScript 7 に未対応のため 6 系に留める",
       "matchDepNames": ["typescript"],
       "allowedVersions": "<7"

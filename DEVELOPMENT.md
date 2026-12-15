@@ -50,11 +50,14 @@ GitHub Actions（[.github/workflows/ci.yml](.github/workflows/ci.yml)）が、PR
 - 設定は [renovate.json](renovate.json)
 - TypeScript は 6 系、Node は v26 系に留める
 - 自動ではマージしない
-- 公開直後に乗っ取られた版を避けるため、公開から 3 日たたない版は取り込まない
-  - Renovate の PR は [renovate.json](renovate.json)、`bun.lock` の中身は [bunfig.toml](bunfig.toml) で指定する
-  - 手元の `bun install`・`bun add` も 3 日たたない版を選ばない
-  - 脆弱性の修正の PR は待たずに出るが、修正版が 3 日たたないと `bun.lock` の更新に失敗する
-    - 急ぐときは PR のブランチで `bun update <パッケージ名> --minimum-release-age=0` を打ち、`bun.lock` の差分を確かめてコミットする
+- 公開直後に乗っ取られた版を避けるため、依存の更新は公開から 3 日待つ
+  - Renovate の PR は [renovate.json](renovate.json) で待たせる。Node は公開日に時刻がないので 4 日待つ
+  - `bun.lock` に新しく入れる版は [bunfig.toml](bunfig.toml) で制限する
+    - 手元の `bun install`・`bun add` にも効く。すでにロックした版はそのまま使う
+  - 脆弱性の警告を受けて Renovate が作る PR は 3 日待たない
+    - 公開から 3 日たたない修正版が必要なときは、`bun.lock` の更新に失敗することがある
+    - 急ぐときは PR のブランチで `bun update <パッケージ名>@<修正版> --minimum-release-age=0` を打つ
+    - `git diff -- package.json bun.lock` で、修正版以外の版が入っていないことを確かめてからコミットする
 
 ## ページの説明文
 
