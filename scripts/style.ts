@@ -9,7 +9,7 @@
  *     --out <dir>  比べたときの記録も残す（次の基準に使える）
  *     --unused     ページ名を渡したときも、使われなかった規則の一覧を出す
  *
- * 組み合わせは、幅 2 つ（スマホ 390 px・PC 1280 px）× 配色 3 つ（明・暗・自動）の 6 つ。ページごとに 6 回開く。
+ * 組み合わせは、幅 2 つ（スマホ 412 × 915 px・PC 1280 × 900 px）× 配色 3 つ（明・暗・自動）の 6 つ。ページごとに 6 回開く。
  * - 明: 配色を明に固定し、端末の設定は暗にする（固定が端末の設定に勝つことを見る）
  * - 暗: 配色を暗に固定し、端末の設定は明にする（[data-theme=dark] の規則だけが効く）
  * - 自動: 固定せず、端末の設定を暗にする（@media (prefers-color-scheme: dark) の規則だけが効く）
@@ -193,7 +193,7 @@ interface Combo {
   /** 端末の配色 */
   scheme: 'light' | 'dark';
 }
-const PHONE: Viewport = { width: 390, height: 844, mobile: true };
+const PHONE: Viewport = { width: 412, height: 915, mobile: true };
 const PC: Viewport = { width: 1280, height: 900, mobile: false };
 const COMBOS: Combo[] = [];
 for (const [wid, viewport] of [
@@ -214,7 +214,9 @@ const UNSTABLE: Record<string, string> = {};
 interface Meta {
   props: string[];
   combos: string[];
-  /** 記録の形。変えたら上げる（古い基準は使えない） */
+  /** 組み合わせごとの窓の幅と高さ */
+  viewports: Record<string, [number, number]>;
+  /** 記録の形。変えたら上げる（古い基準は使えない）。4 でスマホの幅を 390 × 844 から 412 × 915 にした */
   format: number;
 }
 
@@ -242,7 +244,12 @@ const all = allPages();
 for (const p of args) if (!all.includes(p)) usage(`${p} というページはありません`);
 if (!existsSync(join(DIST, 'index.html'))) usage('dist がありません。先に bun run build を打ってください');
 
-const metaNow: Meta = { props: PROPS, combos: COMBOS.map((c) => c.id), format: 3 };
+const metaNow: Meta = {
+  props: PROPS,
+  combos: COMBOS.map((c) => c.id),
+  viewports: Object.fromEntries(COMBOS.map((c) => [c.id, [c.viewport.width, c.viewport.height]])),
+  format: 4,
+};
 let saved: string[] = [];
 if (saving) {
   needEmptyDir(dir, usage);
@@ -250,6 +257,10 @@ if (saving) {
   const f = join(dir, 'meta.json');
   if (!existsSync(f)) usage(`記録がありません: ${f}`);
   const meta = JSON.parse(readFileSync(f, 'utf8')) as Meta;
+  if (meta.format !== metaNow.format)
+    usage(
+      `保存先の記録の形の版が ${meta.format} で、今のスクリプトは ${metaNow.format} です（窓の大きさなどが違います）。比べる前に、今のスクリプトで記録し直してください`,
+    );
   if (JSON.stringify(meta) !== JSON.stringify(metaNow))
     usage(
       '保存先の記録とプロパティ・組み合わせ・記録の形のどれかが違います。比べる前に、今のスクリプトで記録し直してください',

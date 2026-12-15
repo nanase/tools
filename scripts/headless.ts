@@ -35,6 +35,19 @@ export function browserBin(): string {
   return bin;
 }
 
+/** Chrome の実行ファイル。見つからなければ null */
+export function chromeBin(): string | null {
+  return (
+    [
+      'C:/Program Files/Google/Chrome/Application/chrome.exe',
+      'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
+      '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+      '/usr/bin/google-chrome',
+      '/usr/bin/chromium',
+    ].find((p) => existsSync(p)) ?? null
+  );
+}
+
 /** 取り残されたヘッドレスブラウザを止める（Windows と macOS だけ。Linux は CI で動くので、親が終わればブラウザも終わるものとして何もしない） */
 export function reap(): void {
   if (MAC) {
