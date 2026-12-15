@@ -184,6 +184,25 @@ bun run layout-shift --width 360 pcm # 幅を 1 つにする（既定は 360 と
   - `matchers.ts`: 配列の近さを比べる `toBeCloseToArray(expected, tol)`。全テストで使える
 - 種付きの乱数は `src/lib/num/rng.ts` の算法を使う
 
+## 名前の衝突の検査
+
+CSS はページの中のどの要素にも効くので、共通の CSS とページの CSS で同じクラス名を使うと、互いの要素に当たって崩れます。`bun run test` が、次のものを見つけると落ちます。
+
+| 見つけるもの | テスト |
+| --- | --- |
+| 共通の CSS（2 ページ以上が読む CSS）と、同じページで読むほかの CSS の両方が、同じクラスを単独で定義している | [test/pages/class-collision.test.ts](test/pages/class-collision.test.ts) |
+| 1 つのページの HTML の中で、同じ id を 2 度使っている | [test/pages/markup.test.ts](test/pages/markup.test.ts) |
+| 本文や属性に、テンプレートの式の書き方（`${AF}`・`{deg}`）が展開されずに残っている | 同上 |
+
+- ページごとに読む CSS は、ページの `.astro` から import をたどって集める
+- 単独の定義は、セレクタがクラス 1 つで要素を選ぶもの（`.x`・`.x:hover`・`.x::before`・`button.x`）
+  - ほかのクラスと組む（`.mf-row.on`）・祖先から指す（`#p-x .prow`）規則は数えない。状態の名前と、ページから共通の部品を指定する規則は衝突にしない
+- 見つかったら、ページ側のクラス名を変えて避ける（`.nt` → `.ntl`、`.mg` → `.ic-mg`）
+- 今ある衝突は、許可リストに載せてある
+  - クラス名は [test/pages/class-collision-allowed.ts](test/pages/class-collision-allowed.ts)、id は `markup.test.ts` の `DUPLICATE_IDS`
+  - 新しい衝突は足さない
+  - 直したら項目を消す。消し忘れるとテストが落ちる
+
 ## 網羅率
 
 テストが `src/**/*.ts` のどの行を通ったかを測ります。`bun run test` は測らないので、速さは変わりません。
