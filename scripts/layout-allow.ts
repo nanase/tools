@@ -38,15 +38,15 @@ export const ALLOW: Allow[] = [
   {
     page: '*',
     kind: 'overlap',
-    selector: '.kk',
-    pair: '.kk',
+    selector: '.kk.b',
+    pair: '.kk.w',
     why: '鍵盤（OctaveKeyboard）。黒鍵を白鍵の上に重ねる',
   },
   {
     page: 'temperament',
     kind: 'overlap',
-    selector: '#kb button',
-    pair: '#kb button',
+    selector: '#kb button.b',
+    pair: '#kb button.w',
     why: '鍵盤。黒鍵を白鍵の上に重ねる',
   },
   {
@@ -126,7 +126,7 @@ export const ALLOW: Allow[] = [
   {
     page: '*',
     kind: 'invisible',
-    selector: '.sbar>*',
+    selector: '.sbar>:last-child',
     widths: [412],
     why: '図の上のステータスの行で、最後の表示が幅 0 まで縮んで消える',
     existing: true,
@@ -134,7 +134,7 @@ export const ALLOW: Allow[] = [
   {
     page: 'jjy-decoder',
     kind: 'invisible',
-    selector: '.sbar>*',
+    selector: '.sbar>:last-child',
     widths: [1000, 1280],
     why: '図の上のステータスの行で、最後の表示が幅 0 まで縮んで消える',
     existing: true,
@@ -142,7 +142,7 @@ export const ALLOW: Allow[] = [
   {
     page: 'pendulum',
     kind: 'invisible',
-    selector: '.sbar>*',
+    selector: '.sbar>:last-child',
     widths: [1000],
     why: '図の上のステータスの行で、最後の表示が幅 0 まで縮んで消える',
     existing: true,
@@ -174,7 +174,7 @@ export const ALLOW: Allow[] = [
   {
     page: 'fm-synthesizer',
     kind: 'text-clip',
-    selector: '#p-dst .seg button',
+    selector: '#p-dst .seg button:nth-of-type(-n+2)',
     widths: [412],
     why: '区切りボタンの文字（チャンネルと同じ番号）が切れる',
     existing: true,
@@ -182,7 +182,7 @@ export const ALLOW: Allow[] = [
   {
     page: 'logic-gates',
     kind: 'text-clip',
-    selector: '#p-wave .seg button',
+    selector: '#p-wave .seg button:nth-of-type(3)',
     widths: [412],
     why: '区切りボタンの文字（塗りつぶし）が切れる',
     existing: true,
@@ -190,7 +190,7 @@ export const ALLOW: Allow[] = [
   {
     page: 'moon',
     kind: 'text-clip',
-    selector: '#p-sp .seg button',
+    selector: '#p-sp .seg button:nth-of-type(n+2)',
     widths: [412],
     why: '区切りボタンの文字（×600 など）が切れる',
     existing: true,

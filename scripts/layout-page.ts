@@ -58,7 +58,7 @@ export interface CheckCfg {
  * - overlap: ボタンなど操作する要素どうしの重なり
  * - text-clip: ボタンなどの文字が箱から出ているか、overflow で切られている
  * - invisible: 文字を持つのに visibility で隠れたか、大きさが 0 の要素
- * - shared-style: 共通の部品の要素で、サイト共通の CSS（SiteLayout）とフォントのほかを外すと、見た目か大きさが変わるもの
+ * - shared-style: 共通の部品の要素で、サイト共通の CSS（SiteLayout）・フォント・動きを止める CSS のほかを外すと、見た目か大きさが変わるもの
  * どれも、親が同じ相手に同じ向きではみ出しているときは親だけを数える（はみ出しの元だけを出す）
  */
 export function checkLayout(cfg: CheckCfg): Found[] {
@@ -308,6 +308,8 @@ export function checkLayout(cfg: CheckCfg): Found[] {
     /* 見えるはずなのに見えない。文字を持つ要素だけを見る */
     if (!ix.muted && !isSrOnly(cs, r)) {
       const text = (el.textContent ?? '').trim();
+      /* 描かれる子孫の文字（display: none の中は除く） */
+      const shown = () => (el instanceof HTMLElement ? el.innerText : (el.textContent ?? '')).trim();
       const own = [...el.childNodes].some((c) => c.nodeType === 3 && (c.textContent ?? '').trim());
       const pv = ix.parent?.cs.visibility ?? 'visible';
       /*
@@ -317,8 +319,7 @@ export function checkLayout(cfg: CheckCfg): Found[] {
       const zero =
         cs.visibility === 'visible' &&
         ((own && r.width === 0 && r.height === 0) ||
-          (!!text && r.width === 0 && clips(cs.overflowX)) ||
-          (!!text && r.height === 0 && clips(cs.overflowY)));
+          (((r.width === 0 && ix.clipX) || (r.height === 0 && ix.clipY)) && !!text && !!shown()));
       if (text && cs.visibility !== 'visible' && pv === 'visible')
         found.push({ kind: 'invisible', el: refOf(el, r), px: {}, note: `visibility: ${cs.visibility}` });
       else if (zero) {
@@ -469,15 +470,20 @@ export function checkLayout(cfg: CheckCfg): Found[] {
       if (el.children.length || (el.textContent ?? '').trim()) continue;
       if (!ix.frame && !isLabelBox(el, cs)) continue;
       const widths: number[] = [];
-      /* 疑似要素が縦に積まれる（ブロックか、縦向きの flex・grid）なら広いほう、横に並ぶなら足した幅 */
-      let stacked = /column/.test(cs.flexDirection) && /flex/.test(cs.display);
-      if (/grid/.test(cs.display)) stacked = true;
+      /*
+       * 疑似要素が縦に積まれるなら広いほう、横に並ぶなら足した幅。flex・grid の子はブロックになるので、箱の並べ方で決める
+       * （flex は向き、grid は列が 1 つか）。それ以外では、疑似要素がブロックなら縦に積まれる
+       */
+      const flex = /flex/.test(cs.display),
+        grid = /grid/.test(cs.display);
+      let stacked = flex
+        ? /column/.test(cs.flexDirection)
+        : grid && cs.gridTemplateColumns.trim().split(/\s+/).length <= 1 && !/column/.test(cs.gridAutoFlow);
       for (const name of ['::before', '::after']) {
         const pc = getComputedStyle(el, name);
         const m = /^"(.*)"$/.exec(pc.content);
         if (!m?.[1]?.trim() || pc.display === 'none' || pc.position === 'absolute' || pc.position === 'fixed') continue;
-        if (pc.display === 'block' || pc.display === 'flex' || pc.display === 'grid' || pc.display === 'list-item')
-          stacked = true;
+        if (!flex && !grid && /^(block|flex|grid|list-item|table)$/.test(pc.display)) stacked = true;
         ctx.font = pc.font;
         const ls = Number.parseFloat(pc.letterSpacing) || 0;
         widths.push(ctx.measureText(m[1]).width + ls * [...m[1]].length);
@@ -503,12 +509,27 @@ export function checkLayout(cfg: CheckCfg): Found[] {
 
   /**
    * 共通の部品にページの CSS が当たっていないか。部品の中の要素の大きさと見た目のプロパティを控え、サイト共通の CSS と
-   * @font-face だけを残して控え直し、比べる。比べたらスタイルシートを元に戻す
+   * @font-face と動きを止める CSS だけを残して控え直し、比べる。比べたらスタイルシートを元に戻す
    */
   const checkShared = () => {
+    /** 残すスタイルシート: サイト共通の CSS、ページの中の @font-face だけのもの、scripts/page-driver.ts が足した動きを止める CSS */
+    const keep = (sh: CSSStyleSheet) => {
+      const n = sh.ownerNode;
+      if (n instanceof HTMLLinkElement) return /\/SiteLayout\.[^/]*\.css$/.test(n.href);
+      if (n instanceof HTMLElement && n.dataset.still !== undefined) return true;
+      try {
+        return [...sh.cssRules].every((r) => r instanceof CSSFontFaceRule);
+      } catch {
+        return true;
+      }
+    };
+    if (!cfg.shared.length) return;
+    const sheets = [...document.styleSheets];
+    if (!sheets.some((sh) => !sh.disabled && sh.ownerNode instanceof HTMLLinkElement && keep(sh)))
+      throw new Error('サイト共通の CSS（SiteLayout）が見つからず、共通の部品を比べられない');
     /* 隠れた部品（display: none）も比べる。ページの CSS で隠されたのかもしれない */
     const roots = cfg.shared.map((q) => document.querySelector(q)).filter((e): e is Element => !!e);
-    if (!roots.length) return;
+    if (!roots.length) throw new Error(`共通の部品（${cfg.shared.join('・')}）が見つからない`);
     const PROPS = [
       'display',
       'position',
@@ -572,19 +593,6 @@ export function checkLayout(cfg: CheckCfg): Found[] {
         });
       });
     /** 残すスタイルシート: サイト共通の CSS、@font-face だけのもの、scripts/page-driver.ts が足した動きを止める CSS */
-    const keep = (sh: CSSStyleSheet) => {
-      const n = sh.ownerNode;
-      if (n instanceof HTMLLinkElement) return /\/SiteLayout\.[^/]*\.css$/.test(n.href);
-      if (n instanceof HTMLElement && n.dataset.still !== undefined) return true;
-      try {
-        return [...sh.cssRules].every((r) => r instanceof CSSFontFaceRule);
-      } catch {
-        return true;
-      }
-    };
-    const sheets = [...document.styleSheets];
-    if (!sheets.some((sh) => sh.ownerNode instanceof HTMLLinkElement && keep(sh)))
-      throw new Error('サイト共通の CSS（SiteLayout）が見つからず、共通の部品を比べられない');
     const before = snap();
     const off = sheets.filter((sh) => !sh.disabled && !keep(sh));
     if (!off.length) return;
@@ -633,18 +641,18 @@ export function checkLayout(cfg: CheckCfg): Found[] {
   };
 
   /**
-   * 文書が横に広がったのに、はみ出した箱が見つからないとき。箱は収まり、中の文字だけが出ていることがある（折り返せない長い語）。
-   * 文字の矩形で元を探し、見つからなければ文書として出す
+   * 文書が横に広がったとき、箱は収まり中の文字だけが出ていることがある（折り返せない長い語）。文字の矩形で元を探す。
+   * 右へはみ出した箱の中の文字は、その箱として出したので見ない。元が 1 つも見つからなければ文書として出す
    */
   const checkTextOverflow = () => {
     const over = de.scrollWidth - vw;
-    if (cfg.scope !== null || over <= tol || found.some((f) => f.kind === 'page-overflow' && f.px.right)) return;
-    let hit = false;
+    if (cfg.scope !== null || over <= tol) return;
+    let hit = found.some((f) => f.kind === 'page-overflow' && f.px.right);
     for (const ix of infos) {
       if (ix.cs.visibility !== 'visible' || ix.opacity <= 0.05) continue;
-      let cut = false;
-      for (let a: Info | null = ix; a; a = a.parent) if (a.clipX) cut = true;
-      if (cut) continue;
+      let skip = false;
+      for (let a: Info | null = ix; a; a = a.parent) if (a.clipX || a.over.has('page:right')) skip = true;
+      if (skip) continue;
       let right = 0;
       for (const node of ix.el.childNodes) {
         if (node.nodeType !== 3 || !(node.textContent ?? '').trim()) continue;
