@@ -133,7 +133,8 @@ git diff origin/main...<ID> -- bun.lock                         # ファイル�
 - `package.json`
   - 上がった版が、PR の名前や本文の版と合っているか
   - `scripts` の変更。特に `preinstall`・`install`・`postinstall`・`prepare` は `bun install` で動く
-  - `trustedDependencies` の追加と変更（下の「依存のインストール時のスクリプト」）
+  - `trustedDependencies` の追加・変更・削除（下の「依存のインストール時のスクリプト」）
+    - 項目ごと消すと、bun が持つ許可の一覧がまた使われる
   - `patchedDependencies` と、対応する `.patch` の追加と変更。取得元と版が同じでも、入る依存の中身を変えられる
   - 依存の取得元が、npm の版の範囲以外（`git+`・`github:`・`https:`・`file:`・`link:` など）になっていないか
 - `bun.lock`
@@ -141,7 +142,7 @@ git diff origin/main...<ID> -- bun.lock                         # ファイル�
     - 増えていれば、上げた依存が新しく使い始めたものとして筋が通るかを確かめる
   - 取得元。npm から取るパッケージは、各行の 2 つ目の欄が `""` になる
     - URL や `git`・`github`・tarball の取得元が入っていれば不審
-  - `trustedDependencies` の追加と変更
+  - `trustedDependencies` の追加・変更・削除
   - 版が同じなのに `sha512-` の値だけが変わった行
   - 新しい版の公開から 3 日たっているか。`bun pm view <名前> time` で版ごとの公開日が出る
     - `bun install --frozen-lockfile` は `bunfig.toml` の `minimumReleaseAge` を当てず、`bun.lock` の版をそのまま入れる
@@ -163,18 +164,25 @@ git diff origin/main...<ID> -- bun.lock                         # ファイル�
 
 ### 依存のインストール時のスクリプト
 
-bun は、依存の `preinstall`・`postinstall` などを既定では動かしません（[Lifecycle scripts](https://bun.com/docs/pm/lifecycle)）。
+bun は、依存の `preinstall`・`postinstall` などを既定では動かしません（[Lifecycle scripts](https://bun.com/docs/pm/lifecycle)）。このリポジトリでは `package.json` の `trustedDependencies` に esbuild だけを書き、実行を許すパッケージを esbuild に絞っています。
 
-- 実行を許されるのは、bun が持つ許可の一覧に載ったパッケージだけ
-  - 一覧は `bun pm default-trusted` で出る。esbuild・sharp などが載っている
-  - 一覧は npm から取るものにだけ効く。git や `file:` から取るものは、名前が同じでも動かさない
-  - このリポジトリでは、esbuild の `postinstall` が動く。`bun pm untrusted` で、止めたスクリプトの一覧が出る
-- `package.json` に `trustedDependencies` を書くと、bun の一覧の代わりにその一覧だけが実行を許される
-  - 書いた一覧は `bun.lock` にも入る。PR で足されていれば、足したパッケージのスクリプトが新しく入れるときに動く
+- `trustedDependencies` を書くと、bun が持つ許可の一覧は使われない
+  - 一覧は `bun pm default-trusted` で出る。sharp など、bun の一覧にだけ載ったパッケージが依存に入っても、スクリプトは動かない
+  - 止めたスクリプトは `bun pm untrusted` で出る。今は 0 件
+  - 書いた一覧は `bun.lock` にも入る
+- esbuild の `postinstall` は、許していてもふだんは動かない
+  - bun は、OS と CPU に合う `@esbuild/<OS>-<CPU>` を入れたときに、esbuild のスクリプトを飛ばす。`bun install --verbose` に `ignoring esbuild lifecycle scripts` と出る
+  - esbuild の `postinstall` には、合うものが入らなかったときに実行ファイルを用意する処理がある
+- スクリプトが要る依存を足すときは、`trustedDependencies` に書き足す
+  - 書き足す前に、そのパッケージのスクリプトを `bun info <名前>@<版> scripts --json` で確かめる
+  - `bun pm trust <名前>` でも書き足せる。書き足すと同時に、止めていたスクリプトをその場で動かす
+  - 書き足すと `bun.lock` も変わる
+  - 足す理由を PR の本文に書く
+- Renovate・外部の PR で `trustedDependencies` が変わるか消えていれば、不審として扱う（上の「確かめる項目」）
+  - `trustedDependencies` に書いたパッケージは、git や `file:` から取っても動く。esbuild の取得元が npm から変わっていないかも確かめる
 - リポジトリのルートにある `package.json` の `preinstall`・`postinstall`・`prepare` などは、許可によらず、ふだんの `bun install` で動く
-- 許可の一覧に載ったパッケージの版を上げると、新しい版のスクリプトが、入れるときに動く
-  - 今はスクリプトのないパッケージ（sharp など）も、版を上げるとスクリプトが足されることがある
-  - 一覧に載ったパッケージを上げる PR では、版の公開日と取得元に加えて、前後の版のスクリプトを `bun info <名前>@<版> scripts --json` で比べる
+- esbuild の版を上げると、新しい版のスクリプトが入れるときに動くことがある
+  - esbuild を上げる PR では、版の公開日と取得元に加えて、前後の版のスクリプトを `bun info esbuild@<版> scripts --json` で比べる
   - 比べられるのはスクリプトのコマンドだけで、コマンドが呼ぶファイルの中身までは分からない
 
 ### 確かめた後
