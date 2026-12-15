@@ -44,7 +44,7 @@ const ROOT = realpathSync(fileURLToPath(new URL('..', import.meta.url)));
 const CACHE = join(tmpdir(), 'tools-shot-diff');
 /** 残すビルドと一覧の数 */
 const KEEP_BUILDS = 4;
-const KEEP_REPORTS = 5;
+const KEEP_REPORTS = 3;
 /** 文字のアンチエイリアスを揺らさない描画の設定（同じ版を 2 回撮って画素が一致することを確かめた） */
 const RASTER = [
   '--disable-gpu',
