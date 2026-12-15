@@ -97,10 +97,10 @@ const MX = {
     <Panel hid="hd-blk" title="ブロックの符号化" class="a-blk">
       <Seg slot="aux" id="p-comp" label="成分" choices={[['0', 'Y', '輝度'], ['1', 'Cb', '青の色差'], ['2', 'Cr', '赤の色差']]} value="0" />
       <div class="sbar">
-        <span class="stag">BLOCK <b id="bk-pos">—</b></span>
-        <span class="stag">MCU <b id="bk-mcu">—</b></span>
-        <span class="stag">Q <b id="bk-q">—</b></span>
-        <span class="stag">BITS <b id="bk-bits">—</b></span>
+        <span class="stag">BLOCK <b class="hw" id="bk-pos" data-ph="Cb (127, 127)">—</b></span>
+        <span class="stag">MCU <b class="hw" id="bk-mcu" data-ph="(127, 127)">—</b></span>
+        <span class="stag">Q <b class="hw" id="bk-q" data-ph="00 · 0000 %">—</b></span>
+        <span class="stag">BITS <b class="hw" id="bk-bits" data-ph="0000">—</b></span>
       </div>
       <div class="steps">
         <section class="jc" aria-labelledby="st1">

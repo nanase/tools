@@ -25,7 +25,7 @@ for (let j = 0; j <= 5; j++)
   axes += `<text x="-10" y="${GY - j * DV + 4}" text-anchor="end">${j ? `${j * 20} %` : '0'}</text>`;
 axes += `<path class="mk1" d="M-8 ${GY - 5}L-1 ${GY}L-8 ${GY + 5}Z"/><path class="mk1" d="M${DV - 5} -12L${DV + 5} -12L${DV} -5Z"/>`;
 ---
-<!-- 変わる表示（同期の状態から）を先に、変わらない目盛りを後ろに置く。変わる値は狭い幅で折り返す位置を動かさないよう幅を取る -->
+<!-- 変わる表示（同期の状態から）を先に、変わらない目盛りを後ろに置く（広い幅では同期の状態を右端へ。style.css）。変わる値は、折り返す位置を動かさないよう幅を取る -->
 <div class="sbar">
   <span class="stag rd">SYNC <b class="hw" id="s-sync" data-ph="SEARCH">IDLE</b></span>
   <span class="stag">TRIG <b class="hw" id="s-trig" data-ph="SEC 00">FREE</b> ↑</span>

@@ -38,9 +38,9 @@ const t0 = TYPES[0];
       <Panel hid="hd-snd" title="試聴" class="a-snd">
         <Fragment slot="aux"><div class="seg"><button type="button" id="bypBtn" aria-pressed="false" title="フィルタを通さない音">原音</button></div><LedToggle id="playBtn" label="再生" title="入力にこのフィルタを掛けた音" /></Fragment>
         <div class="sbar">
-          <span class="stag">IN <b id="in-t">{SRC0.label}</b></span>
+          <span class="stag bq-in">IN <b id="in-t">{SRC0.label}</b></span>
           <span class="stag"><i class="sw" aria-hidden="true"></i>OUT <b class="hw" id="lv-t" data-ph="−000.0">---</b> dBFS</span>
-          <span class="stag">FS <b id="lv-fs">---</b></span>
+          <span class="stag">FS <b class="hw" id="lv-fs" data-ph="176.4 kHz（fc を 86.4 kHz に制限）">---</b></span>
         </div>
         <div class="scope lvl">
           <Busy id="src-busy" text="読み込み中…" hidden />

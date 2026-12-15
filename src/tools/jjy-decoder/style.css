@@ -31,7 +31,7 @@
 
 /* 表示窓: 包絡線と、しきい値（破線） */
 .a-rx .sw.c2{height:0;border-top:2px dashed var(--ch2);background:none}
-/* 同期の状態はマークアップでは先頭（狭い幅で切らさないため）。広い幅では右端へ置く */
+/* 同期の状態はマークアップでは先頭（狭い幅では先に読ませる）。広い幅では右端へ置く */
 .rd{order:1;margin-left:auto;font-variant-numeric:tabular-nums}
 .mkl{stroke:var(--screen-ink);stroke-width:1;stroke-dasharray:5 4;opacity:.45}
 .scope text.rg{opacity:.75}

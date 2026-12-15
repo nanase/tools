@@ -38,3 +38,7 @@
 /* 試聴の入力の選択欄（オルガンのページと同じ形）と、録音を読み込む間の表示 */
 .prow.pick{grid-template-columns:var(--sw) auto minmax(0,1fr);grid-template-areas:"sym name val"}
 .scope.lvl{position:relative}
+/* 試聴の FS は周波数の制限などの補足が後ろに付くので、幅を取り置いたうえで左に寄せる */
+#lv-fs{text-align:left}
+/* 試聴の IN は選んだファイルの名前も出し、長さが決まらない。幅を決めて、入らない名前は … で省く（折り返す位置を変えない） */
+.sbar>.bq-in{width:min(100%,13em)}
