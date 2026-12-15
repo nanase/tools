@@ -195,11 +195,4 @@ export const ALLOW: Allow[] = [
     why: '区切りボタンの文字（×600 など）が切れる',
     existing: true,
   },
-  {
-    page: 'solar-eclipse',
-    kind: 'frame-overflow',
-    selector: '#slabs .slab',
-    why: '地図の年の札が地図の上端で切れる',
-    existing: true,
-  },
 ];
