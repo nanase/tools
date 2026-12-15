@@ -71,11 +71,12 @@ const MX = {
     <div class="col c2">
       <Panel hid="hd-img" title="画像" class="a-img">
         <Seg slot="aux" id="p-view" label="表示" choices={VIEWS} value="dec" />
-        <div class="sbar">
+        {/* 凡例は表示（復号・差分・ビット数など）ごとに中身が替わり、狭い幅では折り返す位置も変わる */}
+        <div class="sbar" data-shift="ok">
           <span class="stag">SIZE <b id="iv-sz">—</b></span>
           <span class="stag">MCU <b id="iv-mcu">—</b></span>
           <span class="stag" id="iv-lg"></span>
-          <span class="stag iv-st" id="iv-st" aria-live="polite"></span>
+          <span class="stag iv-st hw" id="iv-st" data-ph="計算中…" aria-live="polite"></span>
         </div>
         <div class="iv" id="iv" tabindex="0" role="group" aria-roledescription="画像" aria-label="画像。押した所の 8×8 のブロックを選ぶ。矢印キーで選んだブロックを動かす">
           <canvas id="cv-img" width={512} height={384}></canvas>

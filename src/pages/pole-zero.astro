@@ -61,9 +61,9 @@ const prm = (k: string) => {
           <LedToggle id="playBtn" label="再生" title="このフィルタを掛けた入力の音" />
         </div>
         <div class="sbar">
-          <span class="stag">IN <b id="lv-in">WHITE NOISE</b></span>
-          <span class="stag"><i class="sw" aria-hidden="true"></i>OUT <b id="lv-t">---</b> dBFS</span>
-          <span class="stag">FS <b id="lv-fs">---</b></span>
+          <span class="stag">IN <b class="hw" id="lv-in" data-ph="WHITE NOISE">WHITE NOISE</b></span>
+          <span class="stag"><i class="sw" aria-hidden="true"></i>OUT <b class="hw" id="lv-t" data-ph="−000.0">---</b> dBFS</span>
+          <span class="stag">FS <b class="hw" id="lv-fs" data-ph="176.4 kHz（図は 176.4 kHz）">---</b></span>
         </div>
         <div class="scope lvl">
           <svg viewBox="-12 -4 424 42" role="img" aria-label="出力レベル">

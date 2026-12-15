@@ -39,7 +39,7 @@ const t0 = TYPES[0];
         <Fragment slot="aux"><div class="seg"><button type="button" id="bypBtn" aria-pressed="false" title="フィルタを通さない音">原音</button></div><LedToggle id="playBtn" label="再生" title="入力にこのフィルタを掛けた音" /></Fragment>
         <div class="sbar">
           <span class="stag">IN <b id="in-t">{SRC0.label}</b></span>
-          <span class="stag"><i class="sw" aria-hidden="true"></i>OUT <b id="lv-t">---</b> dBFS</span>
+          <span class="stag"><i class="sw" aria-hidden="true"></i>OUT <b class="hw" id="lv-t" data-ph="−000.0">---</b> dBFS</span>
           <span class="stag">FS <b id="lv-fs">---</b></span>
         </div>
         <div class="scope lvl">

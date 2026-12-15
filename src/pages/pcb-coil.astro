@@ -49,11 +49,11 @@ const row = (ks: string[]) => PARAMS.filter((d) => ks.includes(d.k));
         </div>
         <div id="vtop" hidden>
           <div class="sbar">
-            <span class="stag"><i class="sw" aria-hidden="true"></i>CH1 TRACE <b id="fg-w"></b></span>
-            <span class="stag">SHAPE <b id="fg-sh"></b></span>
-            <span class="stag">GRID <b id="fg-div"></b>/div</span>
-            <span class="stag">TURNS <b id="fg-n"></b></span>
-            <span class="stag">LAYERS <b id="fg-l"></b></span>
+            <span class="stag"><i class="sw" aria-hidden="true"></i>CH1 TRACE <b class="hw" id="fg-w" data-ph="w 0.00000 mm"></b></span>
+            <span class="stag">SHAPE <b class="hw" id="fg-sh" data-ph="HEXAGON"></b></span>
+            <span class="stag">GRID <b class="hw" id="fg-div" data-ph="0.5 mm"></b>/div</span>
+            <span class="stag">TURNS <b class="hw" id="fg-n" data-ph="60"></b></span>
+            <span class="stag">LAYERS <b class="hw" id="fg-l" data-ph="6 PARALLEL"></b></span>
           </div>
           <div class="scope">
             <svg viewBox="-6 -6 412 252" id="fg-svg" role="img" aria-label="コイルの形">

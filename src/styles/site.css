@@ -678,19 +678,21 @@ a.unit:hover h3{text-decoration:underline;text-decoration-color:var(--ink-3);tex
 @container (min-width:520px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* scope（表示窓） */
-/* 図の上下の表示の行。動いても高さを変えないよう 1 行に収め、はみ出す分は … で省く（指すか押すと全文。lib/ui/bubble.ts）。
-   縮めるのは最後の表示だけ（前の表示は読めるまま）。大事な表示から順に並べる。中身の変わらない行（凡例の .lg と .static）は折り返す */
-.sbar{display:flex;flex-wrap:nowrap;align-items:center;gap:6px 14px;min-width:0;overflow:hidden;margin-bottom:8px;font:500 12px/1.3 var(--mono);color:var(--ink-2)}
-.sbar>*{flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sbar>:last-child{flex:0 1 auto;min-width:0}
+/* 図の上下の表示の行。収まらない表示は次の行へ折り返し、表示の中は折り返さない。枠より長い表示だけを … で省く（指すか押すと全文。lib/ui/bubble.ts）。
+   動いても高さを変えないよう、動く値は .hw で幅を取り、折り返す位置を変えない。大事な表示から順に並べる。
+   中身の変わらない行（凡例の .lg と .static）は表示の中も折り返す */
+.sbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;min-width:0;overflow:hidden;margin-bottom:8px;font:500 12px/1.3 var(--mono);color:var(--ink-2)}
+.sbar>*{flex:0 1 auto;min-width:0;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sbar>.stag{display:block}
 .sbar>.stag>.sw{vertical-align:middle;margin-right:6px}
-/* 折り返す行は前の形のまま（表示の中も折り返す） */
-.sbar.lg,.sbar.static{flex-wrap:wrap;overflow:visible}
-.sbar.lg>*,.sbar.static>*{flex:0 1 auto;min-width:auto;white-space:normal;overflow:visible}
+/* 表示の中も折り返す行 */
+.sbar.lg,.sbar.static{overflow:visible}
+.sbar.lg>*,.sbar.static>*{flex:0 1 auto;min-width:auto;max-width:none;white-space:normal;overflow:visible}
 .sbar.lg>.stag,.sbar.static>.stag{display:inline-flex}
 .sbar.lg>.stag>.sw,.sbar.static>.stag>.sw{margin-right:0}
 .sbar b{color:var(--ink);font-weight:700}
+/* 幅を取り置く値（.hw）は、隠した見本の行が基準線を下げて前の文字とずれるので、上にそろえる（.m .hw と同じ） */
+.sbar .hw{vertical-align:top}
 .stag{display:inline-flex;align-items:center;gap:6px}
 /* カーソル位置の読み値: 表示窓の下に右寄せ（<div class="sbar rdbar" data-ph="…"><span class="rd">）。
    data-ph に最も長い読み値の例を書き、見えない文字として同じ升に置いて、読み値が空でも高さを保つ */

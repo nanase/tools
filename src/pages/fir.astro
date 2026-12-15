@@ -43,7 +43,7 @@ const t0 = TYPES[0],
         <LedToggle slot="aux" id="playBtn" label="再生" title="ホワイトノイズにこのフィルタを掛けた音" />
         <div class="sbar">
           <span class="stag">IN <b>WHITE NOISE</b></span>
-          <span class="stag"><i class="sw" aria-hidden="true"></i>OUT <b id="lv-t">---</b> dBFS</span>
+          <span class="stag"><i class="sw" aria-hidden="true"></i>OUT <b class="hw" id="lv-t" data-ph="−000.0">---</b> dBFS</span>
           <span class="stag">FS <b id="lv-fs">---</b></span>
         </div>
         <div class="scope lvl">
@@ -119,10 +119,11 @@ const t0 = TYPES[0],
     <Panel hid="hd-z" title="零点" class="a-z">
       <span slot="aux" class="aux">z 平面</span>
       <div class="sbar">
-        <span class="stag"><i class="zsw" aria-hidden="true"></i>ZERO <b id="z-n"></b></span>
-        <span class="stag">ON |<i>z</i>| = 1 <b id="z-on"></b></span>
-        <span class="stag">POLE <i>z</i> = 0 <b id="z-p"></b></span>
-        <span class="stag">DIV <b id="z-dv"></b></span>
+        <span class="stag"><i class="zsw" aria-hidden="true"></i>ZERO <b class="hw" id="z-n" data-ph="1022"></b></span>
+        <span class="stag">ON |<i>z</i>| = 1 <b class="hw" id="z-on" data-ph="1022"></b></span>
+        <span class="stag">POLE <i>z</i> = 0 <b class="hw" id="z-p" data-ph="1022"></b></span>
+        <span class="stag">DIV <b class="hw" id="z-dv" data-ph="0.25"></b></span>
+        <span class="stag" id="z-outs" style="visibility:hidden">表示の外 <b class="hw" id="z-out" data-ph="1022"></b></span>
       </div>
       <div class="scope zs">
         <svg viewBox="-46 -10 460 440" id="z-svg" role="img" aria-label="z 平面の零点">
