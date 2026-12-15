@@ -82,7 +82,7 @@ interface Line {
   fenced: boolean;
 }
 
-/** 本文を行に分け、コードブロック（``` か ~~~ で囲んだ所）の中に印を付ける */
+/** 本文を行に分け、コードブロック（``` か ~~~ で囲んだ所）の中に印を付ける。閉じていないコードブロックがあれば例外 */
 function linesOf(body: string): Line[] {
   const out: Line[] = [];
   let fence: string | null = null;
@@ -105,6 +105,7 @@ function linesOf(body: string): Line[] {
     out.push({ at, text, fenced });
     at += raw.length + 1;
   }
+  if (fence !== null) throw new Error('本文に閉じていないコードブロックがあります');
   return out;
 }
 
@@ -169,21 +170,21 @@ export function replaceBlock(body: string, block: string): string {
   const blk = block.replaceAll('\n', nl);
   const at = locateBlock(body);
   if (at) return body.slice(0, at.start) + blk + body.slice(at.end);
-  const lines = body.split(nl);
-  const fenced = linesOf(body).map((l) => l.fenced);
+  const lines = linesOf(body);
   let i = lines.length;
   for (let k = lines.length - 1; k >= 0; k--)
-    if (!fenced[k] && /^ {0,3}(-[ \t]*){3,}$/.test(lines[k])) {
+    if (!lines[k].fenced && /^ {0,3}(-[ \t]*){3,}$/.test(lines[k].text)) {
       i = k;
       break;
     }
   if (i < lines.length) {
     let k = i - 1;
-    while (k >= 0 && lines[k].trim() === '') k--;
-    if (k >= 0 && !fenced[k] && /Generated with/.test(lines[k])) i = k;
+    while (k >= 0 && lines[k].text.trim() === '') k--;
+    if (k >= 0 && !lines[k].fenced && /Generated with/.test(lines[k].text)) i = k;
   }
-  const head = lines.slice(0, i).join(nl).replace(/\s*$/, '');
-  const tail = lines.slice(i).join(nl);
+  const cut = i < lines.length ? lines[i].at : body.length;
+  const head = body.slice(0, cut).replace(/\s*$/, '');
+  const tail = body.slice(cut);
   return `${head ? `${head}${nl}${nl}` : ''}${blk}${nl}${tail ? `${nl}${tail}` : ''}`;
 }
 

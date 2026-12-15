@@ -352,7 +352,24 @@ export function pageHashes(tree: Tree, groups: Groups = groupsOf(tree)): Map<str
 /* ---------- 幅の境目 ---------- */
 /** 幅の境目の表（BREAKPOINTS_FILE）の名前 → 条件 */
 export function breakpointTable(text: string): Map<string, string> {
-  return new Map([...text.matchAll(/'(--[\w-]+)'\s*:\s*'([^']*)'/g)].map((m) => [m[1], m[2]]));
+  const out = new Map<string, string>();
+  const visit = (n: ts.Node): void => {
+    if (ts.isVariableDeclaration(n) && ts.isIdentifier(n.name) && n.name.text === 'BREAKPOINTS' && n.initializer) {
+      let init: ts.Expression = n.initializer;
+      while (ts.isAsExpression(init) || ts.isSatisfiesExpression(init) || ts.isParenthesizedExpression(init))
+        init = init.expression;
+      if (ts.isObjectLiteralExpression(init))
+        for (const p of init.properties)
+          if (
+            ts.isPropertyAssignment(p) &&
+            (ts.isStringLiteralLike(p.name) || ts.isIdentifier(p.name)) &&
+            ts.isStringLiteralLike(p.initializer)
+          )
+            out.set(p.name.text, p.initializer.text);
+    } else ts.forEachChild(n, visit);
+  };
+  visit(ts.createSourceFile('b.ts', text, ts.ScriptTarget.Latest, false, ts.ScriptKind.TS));
+  return out;
 }
 
 /** 境目の条件（(min-width:1000px) など）を min:1000 の形で拾う */
@@ -364,22 +381,34 @@ const named = (s: string, table: Map<string, string>): string =>
   s.replace(/\(\s*(--[\w-]+)\s*\)/g, (w, n: string) => table.get(n) ?? w);
 
 /** CSS の @media の境目。キーは「条件|直下の規則のセレクタ」。入れ子の @media も 1 つずつ数える */
+/** 読めなかった CSS の境目に付ける番号。版ごとに違うキーにして、前後のどちらの境目も変わったとみなす */
+let unparsed = 0;
+
+/**
+ * CSS の @media の境目。キーは「条件|祖先の規則 > 直下の規則のセレクタ」。入れ子の @media も 1 つずつ数える。
+ * 祖先も入れるのは、.a { @media … } のように宣言だけを囲む入れ子でも、どの規則の境目かを見分けるため
+ */
 function cssConditions(css: string, table: Map<string, string>, add: (k: string) => void): void {
   let root: postcss.Root;
   try {
     root = postcss.parse(css);
   } catch {
-    // 読めない CSS は、コメントを含めて文字のまま数える（範囲が広がる向きに倒す）
-    for (const c of conditionsIn(named(css, table))) add(`${c}|`);
+    // 読めない CSS は、中の境目をすべて変わったとみなす（範囲が広がる向きに倒す）
+    for (const c of conditionsIn(named(css, table))) add(`${c}|~${++unparsed}`);
     return;
   }
+  const label = (n: postcss.Node): string =>
+    n.type === 'rule'
+      ? (n as postcss.Rule).selector
+      : n.type === 'atrule'
+        ? `@${(n as postcss.AtRule).name} ${(n as postcss.AtRule).params}`
+        : '';
   root.walkAtRules(/^media$/i, (at) => {
-    const inner = (at.nodes ?? [])
-      .map((n) => (n.type === 'rule' ? n.selector : n.type === 'atrule' ? `@${n.name} ${n.params}` : ''))
-      .filter(Boolean)
-      .join(',')
-      .replace(/\s+/g, ' ');
-    for (const c of conditionsIn(named(at.params, table))) add(`${c}|${inner}`);
+    const path: string[] = [];
+    for (let p = at.parent; p && p.type !== 'root'; p = p.parent) path.unshift(label(p));
+    const inner = (at.nodes ?? []).map(label).filter(Boolean).join(',');
+    const key = [...path, inner].join(' > ').replace(/\s+/g, ' ');
+    for (const c of conditionsIn(named(at.params, table))) add(`${c}|${key}`);
   });
 }
 
@@ -421,6 +450,9 @@ export function widthConditions(path: string, text: string, table: Map<string, s
     tsConditions(front, table, add);
     for (const m of template.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script\s*>/g)) tsConditions(m[1], table, add);
     for (const m of template.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/g)) cssConditions(m[1], table, add);
+    // <source media="(max-width:620px)"> などの属性
+    for (const m of template.matchAll(/\bmedia\s*=\s*(?:"([^"]*)"|'([^']*)')/g))
+      for (const c of conditionsIn(named(m[1] ?? m[2], table))) add(`${c}|`);
   } else tsConditions(text, table, add);
   return out;
 }
@@ -513,10 +545,8 @@ export function scopeOf(base: Tree, head: Tree): Map<string, Need> {
       // 読み始めと読み終わりは、補ったファイル（どこからもたどれないもの）を除いた、import でたどれるものだけで比べる
       const readHead = gHead.reached.get(p) ?? new Set<string>();
       const readBase = gBase.reached.get(p) ?? new Set<string>();
-      for (const f of readHead)
-        if (!readBase.has(f) && head.oid(f) === base.oid(f)) extra.push(...allWidths(head, f, tHead));
-      for (const f of readBase)
-        if (!readHead.has(f) && head.oid(f) === base.oid(f)) extra.push(...allWidths(base, f, tBase));
+      for (const f of readHead) if (!readBase.has(f)) extra.push(...allWidths(head, f, tHead));
+      for (const f of readBase) if (!readHead.has(f)) extra.push(...allWidths(base, f, tBase));
     }
     out.set(p, { hash, widths: sortWidths([...DEFAULT_WIDTHS, ...extra]) });
   }

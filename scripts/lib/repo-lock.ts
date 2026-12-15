@@ -1,22 +1,24 @@
 /**
  * 同じリポジトリのすべての worktree で共有するロック（scripts/local-checks.ts が使う）。
- * - ロックは中に持ち主の PID を書いたフォルダ。PID を書いた一時のフォルダの名前を付け替えて取るので、
- *   ロックはいつも PID を持つ（中身のあるフォルダへは付け替えられない）
- * - 持ち主のプロセスが終わったロックは引き取る。引き取りは短い排他（<ロック>.reclaim）の中で行い、
- *   その中で PID を読み直す。ほかの待ち手が先に引き取って取り直したロックを消さないため
- * - 外すのは自分のロックだけ
+ * - ロックは中に持ち主の PID を書いたフォルダ
+ * - 取る・引き取る・外すは、どれも短い排他（<ロック>.mutex を mkdir）の中で行う。
+ *   排他の中で持ち主を読み直すので、ほかの待ち手が取り直したロックを消さない
+ * - 持ち主のプロセスが終わったロックと、PID のないロック（排他の中で作る途中で止まったもの）は引き取る
+ * - 排他は数ミリ秒で外れる。長く外れないときは、古さで奪わずに止めて、消すよう人に頼む
  */
-import { mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { sleepSync } from './sleep';
 
-/** 引き取りの排他が、これより古ければ取り残しとみなす [ms] */
-const RECLAIM_STALE_MS = 60_000;
+/** 排他が外れるのを待つ上限 [ms] */
+const MUTEX_WAIT_MS = 10_000;
 
-/** ロックの持ち主の PID。読めなければ 0 */
-export function pidOf(dir: string): number {
+/** ロックの持ち主の PID。ロックが無ければ null、PID が無ければ 0。ほかの読めない理由は例外 */
+export function holder(dir: string): number | null {
   try {
     return Number(readFileSync(`${dir}/pid`, 'utf8')) || 0;
-  } catch {
-    return 0;
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code !== 'ENOENT') throw e;
+    return existsSync(dir) ? 0 : null;
   }
 }
 
@@ -30,49 +32,46 @@ export function alive(pid: number): boolean {
   }
 }
 
-const taken = (e: unknown): boolean =>
-  ['EEXIST', 'ENOTEMPTY', 'EPERM', 'EISDIR'].includes((e as NodeJS.ErrnoException).code ?? '');
-
-/** ロックを取る。取れたら true、ほかの持ち主がいれば false */
-export function tryLock(dir: string, pid: number): boolean {
-  const mine = `${dir}.${pid}`;
-  mkdirSync(mine, { recursive: true });
-  writeFileSync(`${mine}/pid`, String(pid));
-  try {
-    renameSync(mine, dir);
-    return true;
-  } catch (e) {
-    rmSync(mine, { recursive: true, force: true });
-    if (taken(e)) return false;
-    throw e;
-  }
-}
-
-/**
- * 持ち主の終わったロックを消す。dead は待ち手が前に読んだ PID。
- * 排他の中で読み直し、まだ同じ PID で、そのプロセスが終わっているときだけ消す
- */
-export function reclaimStale(dir: string, dead: number, isAlive: (pid: number) => boolean = alive): void {
-  const mutex = `${dir}.reclaim`;
-  try {
-    mkdirSync(mutex);
-  } catch (e) {
-    if ((e as NodeJS.ErrnoException).code !== 'EEXIST') throw e;
-    // 引き取りの途中で止まったプロセスの取り残し。次の回に取り直す
+/** 排他の中で fn を行う。排他が長く外れなければ例外 */
+function withMutex<T>(dir: string, fn: () => T): T {
+  const mutex = `${dir}.mutex`;
+  const until = Date.now() + MUTEX_WAIT_MS;
+  for (;;) {
     try {
-      if (Date.now() - statSync(mutex).mtimeMs > RECLAIM_STALE_MS) rmSync(mutex, { recursive: true, force: true });
-    } catch {}
-    return;
+      mkdirSync(mutex);
+      break;
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code !== 'EEXIST') throw e;
+      if (Date.now() > until)
+        throw new Error(`${mutex} が外れません。ほかの local-checks が動いていないことを確かめてから消してください`);
+      sleepSync(50);
+    }
   }
   try {
-    const now = pidOf(dir);
-    if (now === dead && (dead === 0 || !isAlive(dead))) rmSync(dir, { recursive: true, force: true });
+    return fn();
   } finally {
     rmSync(mutex, { recursive: true, force: true });
   }
 }
 
+/**
+ * ロックを取る。取れたら null、動いている持ち主がいればその PID を返す。
+ * 持ち主の終わったロックと PID のないロックは、引き取ってから取る
+ */
+export function tryLock(dir: string, pid: number, isAlive: (pid: number) => boolean = alive): number | null {
+  return withMutex(dir, () => {
+    const now = holder(dir);
+    if (now !== null && now !== 0 && isAlive(now)) return now;
+    if (now !== null) rmSync(dir, { recursive: true, force: true });
+    mkdirSync(dir);
+    writeFileSync(`${dir}/pid`, String(pid));
+    return null;
+  });
+}
+
 /** 自分のロックなら外す */
 export function release(dir: string, pid: number): void {
-  if (pidOf(dir) === pid) rmSync(dir, { recursive: true, force: true });
+  withMutex(dir, () => {
+    if (holder(dir) === pid) rmSync(dir, { recursive: true, force: true });
+  });
 }

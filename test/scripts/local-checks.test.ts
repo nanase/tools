@@ -252,6 +252,28 @@ describe('範囲', () => {
     expect(scopeOf(tree(head), tree(base)).get('a')?.widths).toEqual(['412t', '479', '480', '1000', '1280']);
   });
 
+  it('import し始めたファイルを同時に書き換えても、その中のすべての境目の前後の幅を足す', () => {
+    const before = { 'src/tools/a/narrow.css': '@media (max-width:479px){.n{color:red}}' };
+    const after = {
+      'src/tools/a/narrow.css': '@media (max-width:479px){.n{color:blue}}',
+      'src/pages/a.astro': `${BASE['src/pages/a.astro']}\n<script>import '../tools/a/narrow.css';</script>`,
+    };
+    expect(scopeOf(tree(change(before)), tree(change(after))).get('a')?.widths).toEqual([
+      '412t',
+      '479',
+      '480',
+      '1000',
+      '1280',
+    ]);
+    expect(scopeOf(tree(change(after)), tree(change(before))).get('a')?.widths).toEqual([
+      '412t',
+      '479',
+      '480',
+      '1000',
+      '1280',
+    ]);
+  });
+
   it('属性のある script（is:inline など）の import はたどらない', () => {
     expect(astroSpecs('<script is:inline>import "./x";</script><script type="module">import "./y";</script>')).toEqual(
       [],
@@ -394,6 +416,27 @@ describe('境目の幅', () => {
     expect(changedConditions('src/lib/ui/breakpoints.ts', before, after, t, t)).toEqual(['max:620', 'max:720']);
   });
 
+  it('境目の表は構文木で読み、コメントの中の項目は数えず、二重引用符も読む', () => {
+    const before =
+      "export const BREAKPOINTS = {\n  '--pc': '(min-width:1000px)',\n  // '--pc': '(min-width:1200px)',\n} as const;";
+    const after = before.replace("'(min-width:1000px)'", '"(min-width:1100px)"');
+    const t = new Map<string, string>();
+    expect(changedConditions('src/lib/ui/breakpoints.ts', before, after, t, t)).toEqual(['min:1000', 'min:1100']);
+  });
+
+  it('宣言だけを囲む入れ子の @media で、別の規則の境目を入れ替えても見分ける', () => {
+    const t = new Map<string, string>();
+    const before = '.a{@media (max-width:620px){color:red}}\n.b{@media (max-width:720px){color:blue}}';
+    const after = '.a{@media (max-width:720px){color:red}}\n.b{@media (max-width:620px){color:blue}}';
+    expect(changedConditions('x.css', before, after, t, t)).toEqual(['max:620', 'max:720']);
+  });
+
+  it('読めない CSS は、前後のどちらの境目も変わったとみなす', () => {
+    const t = new Map<string, string>();
+    const broken = '@media (max-width:620px){.a{color:red}';
+    expect(changedConditions('x.css', broken, broken, t, t)).toEqual(['max:620']);
+  });
+
   it('.astro の style と script の境目も数える', () => {
     const t = new Map<string, string>();
     const astro =
@@ -483,6 +526,17 @@ describe('記録', () => {
     expect(replaceBlock(`${example}\n${b}`, formatBlock(new Map(), 'f'))).toBe(
       `${example}\n${formatBlock(new Map(), 'f')}`,
     );
+  });
+
+  it('閉じていないコードブロックのある本文は差し替えない', () => {
+    expect(() => replaceBlock('本文\n\n```\nx', formatBlock(new Map(), 'c'))).toThrow(/閉じていない/);
+  });
+
+  it('LF と CRLF が混ざった本文でも、最後の水平線の前に足す', () => {
+    const b = formatBlock(new Map(), 'c');
+    const out = replaceBlock('本文\n説明\r\n\r\n---\n- 実装: X', b);
+    expect(out.indexOf(b.split('\n')[0])).toBeLessThan(out.indexOf('---'));
+    expect(parseBlock(out)?.v).toBe(1);
   });
 
   it('CRLF の本文でも水平線の前に足し、改行を CRLF にそろえる', () => {

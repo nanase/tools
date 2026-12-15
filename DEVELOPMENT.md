@@ -485,18 +485,19 @@ bun run layout --json ../layout.json --shots ../layout-shots
 重いブラウザの検査は CI で流さず、手元で流して結果を PR 本文に書きます。CI は変更から調べる範囲を計算し直し、本文の記録と照らすだけです。いまは崩れの検査（`bun run layout`）だけを流します。
 
 ```sh
-bun run local-checks --dry-run    # 範囲と、流す検査だけを出す
+bun run local-checks --dry-run    # 範囲と、流す検査だけを出す（依存の入れ直しもビルドもしない）
 bun run local-checks              # 範囲を計算して検査を流し、PR 本文に貼るブロックを出す
 bun run local-checks --update-pr  # 流したあと、今のブランチの PR の本文の記録を差し替える
 ```
 
 - コミットした版を調べる。作業ツリーに変更があると止まる
-- はじめに `bun install --frozen-lockfile` で依存を `bun.lock` にそろえる。範囲の計算も、そろえた依存で行う
-- 流す前に `bun run build` を打つ
+- 流す前に `bun install --frozen-lockfile` で依存を `bun.lock` にそろえ、`bun run build` を打つ。`--dry-run` ではどちらも打たない
+  - 範囲は、入れ直す前の手元の依存で計算する。依存の版の違いで範囲が CI と食い違えば、照合が落ちる。食い違って通ることはない
 - すべて通ったときだけ記録を出す。崩れか調べられないページがあれば終了コード 1
 - 記録は本文の `<!-- local-checks:begin` から `<!-- local-checks:end -->` までのブロック
   - PR を出す前に流したときは、出たブロックを本文に貼る。PR を出した後は `--update-pr` で差し替える
   - `--update-pr` は、差し替える直前に本文を読み直す。流している間に書き足した本文は残る。読み直してから差し替えるまでの間の書き換えは消える
+  - 差し替えた本文から記録を読み直せないとき（閉じていないコードブロックがあるなど）は、送らずにブロックを出す
   - 目印は行の頭にあるものだけを見る。コードブロックの中の目印は記録とみなさない
   - 目印が欠けたり 2 つあったりする本文は、読みも差し替えもしない。目印を直してから流す
   - 足す場所は、本文の最後の水平線（使ったモデルの箇条書き）の前
@@ -506,7 +507,9 @@ bun run local-checks --update-pr  # 流したあと、今のブランチの PR �
 - `--par` は `bun run layout` に渡す
 - 同じリポジトリのほかの worktree の `local-checks` とは同時に走らない。ロックが外れるまで待つ
   - ロックは git の共通のフォルダ（`git rev-parse --git-common-dir`）の `local-checks.lock`。中に持ち主の PID がある
-  - 持ち主のプロセスが終わっていれば、ロックを外して進む。仕組みは [scripts/lib/repo-lock.ts](scripts/lib/repo-lock.ts)
+  - 持ち主のプロセスが終わっていれば、ロックを引き取って進む
+  - 取る・引き取る・外すは、短い排他（`local-checks.lock.mutex`）の中で行う。排他が 10 秒外れなければ止まるので、ほかの `local-checks` が動いていないことを確かめてから消す
+  - 仕組みは [scripts/lib/repo-lock.ts](scripts/lib/repo-lock.ts)
 - `local-checks` を通さずに流している `bun run layout`・`style`・`behavior` などがあれば、終わるまで待つ（macOS・Linux だけ）
   - 待つのは流し始める前だけ。流し始めた後に別の端末で打った検査とは並ぶ
 
@@ -539,8 +542,11 @@ bun run local-checks --update-pr  # 流したあと、今のブランチの PR �
   - `min-width:1000px` なら 999 と 1000、`max-width:620px` なら 620 と 621
   - 200 px より狭い幅と 4000 px より広い幅は足さない（`bun run layout` が開けない）
   - 名前の境目（`(--pc)`）と `widthQuery('--pc')` は、[src/lib/ui/breakpoints.ts](src/lib/ui/breakpoints.ts) の表で値に直して数える
-  - CSS の境目は、`@media` の直下の規則のセレクタと組にして数える。同じファイルの中で 2 つの規則の境目を入れ替えても、両方の前後を足す
-  - CSS は PostCSS で、TS は TypeScript の構文木で読む。入れ子の `@media` も数え、コメントの中は数えない
+  - CSS の境目は、`@media` の祖先の規則と直下の規則のセレクタと組にして数える。同じファイルの中で 2 つの規則の境目を入れ替えても、両方の前後を足す
+    - 祖先と直下のセレクタが同じ 2 つの `@media` の境目を入れ替えたときは見分けられない
+  - CSS（`.astro` の `style` を含む）は PostCSS で、TS（`.astro` のフロントマターと `script` を含む）と境目の表は TypeScript の構文木で読む。入れ子の `@media` も数え、コメントの中は数えない
+  - `.astro` の `media` 属性（`<source media="…">`）も数える
+  - 読めない CSS は、中の境目をすべて変わったとみなす
   - 境目の表は名前ごとに数える。2 つの名前の値を入れ替えても、両方の前後を足す
   - 境目の中の規則の中身を変えるだけなら、幅は足さない
   - ページが新しく import し始めたファイルと、import しなくなったファイルは、その中のすべての境目の前後を足す

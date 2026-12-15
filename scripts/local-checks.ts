@@ -22,7 +22,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { failUsage, takeFlag, takeOpt } from './lib/cli';
 import { git as gitIn, gitTree as gitTreeIn } from './lib/git-tree';
-import { alive, pidOf, reclaimStale, release, tryLock } from './lib/repo-lock';
+import { release, tryLock } from './lib/repo-lock';
 import { sleepSync } from './lib/sleep';
 import {
   checkRecord,
@@ -104,31 +104,6 @@ function run(cmd: string, cmdArgs: string[]): void {
 }
 
 needClean();
-/** 範囲の計算が使う依存の版 */
-const parserVersions = (): string =>
-  ['typescript', 'postcss']
-    .map((m) => {
-      try {
-        return JSON.parse(readFileSync(join(ROOT, 'node_modules', m, 'package.json'), 'utf8')).version;
-      } catch {
-        return '';
-      }
-    })
-    .join(',');
-// bun.lock を変えたブランチで、前の依存のまま範囲を計算したり調べたりしないように、はじめに入れ直す。
-// 範囲の計算が使う依存の版が変わったら、読み込み直すために自分を流し直す
-if (!process.env.LOCAL_CHECKS_INSTALLED) {
-  const before = parserVersions();
-  run('bun', ['install', '--frozen-lockfile']);
-  if (parserVersions() !== before)
-    process.exit(
-      spawnSync(process.execPath, process.argv.slice(1), {
-        cwd: ROOT,
-        stdio: 'inherit',
-        env: { ...process.env, LOCAL_CHECKS_INSTALLED: '1' },
-      }).status ?? 1,
-    );
-}
 const head = git(['rev-parse', 'HEAD']).trim();
 if (spawnSync('git', ['fetch', '--quiet', 'origin', 'main'], { cwd: ROOT, stdio: 'inherit' }).status !== 0)
   console.error('origin の main を取りに行けませんでした。手元の origin/main で範囲を決めます');
@@ -213,18 +188,13 @@ const lockDir = resolve(ROOT, git(['rev-parse', '--git-common-dir']).trim(), 'lo
 function lock(): void {
   let told = false;
   for (;;) {
-    if (tryLock(lockDir, process.pid)) {
+    const other = tryLock(lockDir, process.pid);
+    if (other === null) {
       process.on('exit', () => release(lockDir, process.pid));
       for (const sig of ['SIGINT', 'SIGTERM'] as const) process.on(sig, () => process.exit(130));
       return;
     }
-    const pid = pidOf(lockDir);
-    if (!pid || !alive(pid)) {
-      reclaimStale(lockDir, pid);
-      sleepSync(200);
-      continue;
-    }
-    if (!told) console.log(`ほかの worktree の local-checks（PID ${pid}）が終わるのを待ちます`);
+    if (!told) console.log(`ほかの worktree の local-checks（PID ${other}）が終わるのを待ちます`);
     told = true;
     sleepSync(WAIT_MS);
   }
@@ -262,6 +232,8 @@ function waitHeavy(): void {
 if (pending.size) {
   lock();
   waitHeavy();
+  // bun.lock を変えたブランチで、前の依存のまま調べないように入れ直す。ほかの local-checks を待ってから行う
+  run('bun', ['install', '--frozen-lockfile']);
   run('bun', ['run', 'build']);
   for (const a of layoutRuns) run('bun', ['run', 'layout', ...a]);
   // 流している間に版が変わっていないこと
@@ -286,7 +258,11 @@ if (pr) {
   const file = join(tmp, 'body.md');
   let status: number | null = 1;
   try {
-    writeFileSync(file, replaceBlock(now.body, block));
+    const next = replaceBlock(now.body, block);
+    // 差し替えた本文から、同じ記録が読めることを確かめてから送る
+    if (JSON.stringify(parseBlock(next)) !== JSON.stringify(parseBlock(block)))
+      throw new Error('差し替えた本文から記録を読み直せません');
+    writeFileSync(file, next);
     console.log(`$ gh pr edit ${pr.number} --body-file ${file}`);
     status = spawnSync('gh', ['pr', 'edit', String(pr.number), '--body-file', file], {
       cwd: ROOT,
