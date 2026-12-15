@@ -207,11 +207,11 @@ CSS はページの中のどの要素にも効くので、共通の CSS とペ�
 - 単独の定義は、セレクタがクラス 1 つで要素を選ぶもの（`.x`・`.x:hover`・`.x::before`・`button.x`）
   - ほかのクラスと組む（`.mf-row.on`）・祖先から指す（`#p-x .prow`）規則は数えない。状態の名前と、ページから共通の部品を指定する規則は衝突にしない
 - 見つかったら、ページ側のクラス名を変えて避ける（`.nt` → `.ntl`、`.mg` → `.ic-mg`）
-- 今ある衝突は、許可リストに載せてある
-  - クラス名は [test/pages/class-collision-allowed.ts](test/pages/class-collision-allowed.ts)。名前・ページ・2 つの CSS で照合する
-  - id は `markup.test.ts` の `DUPLICATE_IDS`。使った回数まで照合する
+- クラス名の今ある衝突は、許可リストに載せてある
+  - [test/pages/class-collision-allowed.ts](test/pages/class-collision-allowed.ts)。名前・ページ・2 つの CSS で照合する
   - 新しい衝突は足さない
   - 直したら項目を消す。消し忘れるとテストが落ちる
+- id の重複には許可リストがない。1 つでもあると落ちる
 
 ## 網羅率
 

@@ -23,8 +23,12 @@ const stems = (f: (x: number) => number, xs: number[]): string =>
   xs
     .map((x) => `<path class="smp-l0" d="M${x.toFixed(1)} ${Y0}V${(Y0 - f(x)).toFixed(1)}"/>${dot(x, Y0 - f(x))}`)
     .join('');
-const svg = (s: string): string =>
-  `<svg class="smp-mini" viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs><marker id="smp-ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" class="smp-ah"/></marker></defs>${s}</svg>`;
+/* 矢印の marker は図ごとに別の id にする。同じ id が 2 つあると参照は最初の図へ向き、その図を隠すとほかの図の矢印が消える */
+let figs = 0;
+const svg = (s: string): string => {
+  const ah = `smp-ah${figs++}`;
+  return `<svg class="smp-mini" viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs><marker id="${ah}" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" class="smp-ah"/></marker></defs>${s.replaceAll('url(#smp-ah)', `url(#${ah})`)}</svg>`;
+};
 const t = (x: number, y: number, s: string) => `<text x="${x}" y="${y}" class="smp-mt">${s}</text>`;
 const axis = '<path class="smp-l0" d="M6 58H144"/>';
 /** 寸法線（両端に短い縦線）。向きのない長さなので矢じりは付けない */

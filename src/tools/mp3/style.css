@@ -4,8 +4,8 @@
 
 /* 枠の並び: 図と操作 → しくみ → 式 */
 @media (--pc){
-  #mp3{grid-template-columns:minmax(0,1.9fr) minmax(300px,1fr);align-items:start}
-  .a-how,#mp3 .a-thy{grid-column:1/-1}
+  #mp3-page{grid-template-columns:minmax(0,1.9fr) minmax(300px,1fr);align-items:start}
+  .a-how,#mp3-page .a-thy{grid-column:1/-1}
 }
 
 /* 図 */
@@ -38,7 +38,7 @@
 .mp3-bl{font-size:12.5px;color:var(--ink-3)}
 .a-set.drop{border-color:var(--focus);box-shadow:inset 0 0 0 1px var(--focus)}
 :where(#ls-tab:not([data-src="test"])) #p-src,:where(#ls-tab:not([data-src="file"])) #p-file{display:none}
-@media (--max-620){#mp3 .prow{--fw:136px}}
+@media (--max-620){#mp3-page .prow{--fw:136px}}
 
 /* 聴く */
 .mp3-keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}

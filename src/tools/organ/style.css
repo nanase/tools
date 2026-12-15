@@ -60,9 +60,9 @@
 .cons-t{margin:0 auto 0 0;font:700 13.5px/1.3 var(--sans);color:var(--ink)}
 .s-key{display:inline-flex;align-items:center;gap:6px}
 /* 凡例の「図に表示」は、表示中のボタンと同じ見た目の小さな印。「選択中・切」は枠だけの印 */
-.s-v{display:inline-grid;place-items:center;width:20px;height:18px;border:1px solid var(--ch1);border-radius:3px;background:var(--ch1);color:var(--surface)}
-.s-v.wait{background:none;color:var(--ch1)}
-.s-v .ic-v{width:14px;height:14px}
+.s-view{display:inline-grid;place-items:center;width:20px;height:18px;border:1px solid var(--ch1);border-radius:3px;background:var(--ch1);color:var(--surface)}
+.s-view.wait{background:none;color:var(--ch1)}
+.s-view .ic-v{width:14px;height:14px}
 /* 鍵盤の切り替え（狭い画面だけ）。数字は入っているストップの数 */
 .cd-tabs{display:none}
 .cd-n{margin-left:6px;opacity:.65}

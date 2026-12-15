@@ -7,16 +7,6 @@ import { BASE, ORIGIN } from '../../src/data/redirects';
 const PAGES = import.meta.glob<{ default: AstroComponentFactory }>('../../src/pages/**/*.astro');
 const name = (path: string): string => path.replace('../../src/pages/', '').replace(/\.astro$/, '');
 
-/** 今ある id の重複（ページ → id → 使った回数）。直したら消す。残すとテストが落ちる */
-const DUPLICATE_IDS: Record<string, Record<string, number>> = {
-  /* ページの格子とメニューのカテゴリの枠（mp0〜）が同じ id。$('#mp3') と #mp3 の規則がメニューの枠を指す */
-  mp3: { mp3: 2 },
-  /* 仕組みの小さな図ごとに、同じ中身の矢印の marker を置いている */
-  oversampling: { 'os-ah': 7 },
-  'sampling-theorem': { 'smp-ah': 8 },
-  'state-machine': { 'sm-hwa': 5 },
-};
-
 /** 中身をタグとして読まない要素（script・style・textarea）の中身とコメントを除いた HTML。要素のタグ自体は残す */
 const markup = (html: string): string =>
   /* 先に始まった方を読む。コメントの中の <script> も、script の文字列の中の <!-- も、ほかの始まりとして読まない */
@@ -94,7 +84,7 @@ describe('id の重複', () => {
     const found = Object.fromEntries(
       [...html].map(([p, h]) => [p, duplicateIds(h)] as const).filter(([, ids]) => Object.keys(ids).length),
     );
-    expect(found).toEqual(DUPLICATE_IDS);
+    expect(found).toEqual({});
   });
 
   it.each([

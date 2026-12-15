@@ -1,11 +1,14 @@
 /** ステートマシンのしくみの工程: [見出し, 小さな図（SVG）, 一言] */
 
-const defs =
-  '<defs><marker id="sm-hwa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="hah" d="M0 0L10 5L0 10Z"/></marker></defs>';
 const st = (x: number, y: number, t: string, on = false): string =>
   `<circle class="hs${on ? ' on' : ''}" cx="${x}" cy="${y}" r="17"/><text class="ht${on ? ' on' : ''}" x="${x}" y="${y + 4.5}" text-anchor="middle">${t}</text>`;
 const ar = (d: string, cls = 'ha'): string => `<path class="${cls}" d="${d}" marker-end="url(#sm-hwa)"/>`;
-const fig = (s: string): string => `<svg class="sm-mini" viewBox="0 0 200 80" aria-hidden="true">${defs}${s}</svg>`;
+/* 矢印の marker は図ごとに別の id にする。同じ id が 2 つあると参照は最初の図へ向き、その図を隠すとほかの図の矢印が消える */
+let figs = 0;
+const fig = (s: string): string => {
+  const hwa = `sm-hwa${figs++}`;
+  return `<svg class="sm-mini" viewBox="0 0 200 80" aria-hidden="true"><defs><marker id="${hwa}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="hah" d="M0 0L10 5L0 10Z"/></marker></defs>${s.replaceAll('url(#sm-hwa)', `url(#${hwa})`)}</svg>`;
+};
 
 export const HOW: readonly (readonly [string, string, string])[] = [
   ['状態', fig(`${st(40, 40, '青', true)}${st(100, 40, '待ち')}${st(160, 40, '黄')}`), '機械の今の段階'],

@@ -55,8 +55,8 @@ const COUPLERS = [
         <div class="cons-h">
           <h3 class="cons-t">ストップ</h3>
           <span class="aux s-key"><span class="led on" aria-hidden="true"></span>発音中</span>
-          <span class="aux s-key"><span class="s-v" aria-hidden="true"><svg class="ic-v" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><path d="M3.5 8c1.2-3.6 2.8-3.6 4 0s2.8 3.6 4 0"/></svg></span>図に表示</span>
-          <span class="aux s-key"><span class="s-v wait" aria-hidden="true"><svg class="ic-v" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><path d="M3.5 8c1.2-3.6 2.8-3.6 4 0s2.8 3.6 4 0"/></svg></span>選択中・切</span>
+          <span class="aux s-key"><span class="s-view" aria-hidden="true"><svg class="ic-v" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><path d="M3.5 8c1.2-3.6 2.8-3.6 4 0s2.8 3.6 4 0"/></svg></span>図に表示</span>
+          <span class="aux s-key"><span class="s-view wait" aria-hidden="true"><svg class="ic-v" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><path d="M3.5 8c1.2-3.6 2.8-3.6 4 0s2.8 3.6 4 0"/></svg></span>選択中・切</span>
         </div>
         <div class="seg cd-tabs" id="p-cd" role="group" aria-label="表示する鍵盤">
           {CONSOLE.map((d) => <button type="button" data-v={d.v} aria-pressed={d.v === 'I' ? 'true' : 'false'}>{d.short}<span class="cd-n"></span></button>)}

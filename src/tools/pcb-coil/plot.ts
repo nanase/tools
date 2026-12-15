@@ -344,7 +344,7 @@ export function coil3d(v: View3d): Plot3d {
   const layer = (i: number) => {
     const pts = L[i].map(([x, y]) => at(x, y, zs[i])),
       d = `M${pts.map(f).join('L')}`;
-    return `<path class="tr l${i + 1}" d="${d}" style="stroke-width:${wp}px"/>` + `<path class="cur flow" d="${d}"/>`;
+    return `<path class="tr l${i + 1}" d="${d}" style="stroke-width:${wp}px"/>` + `<path class="cur cflow" d="${d}"/>`;
   };
   /* 上から見ているか（奥が裏面）、下から見ているか（奥が表面） */
   const up = se >= 0,
