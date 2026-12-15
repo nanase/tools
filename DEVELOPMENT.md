@@ -328,6 +328,7 @@ bun run layout-shift --width 360 pcm # 幅を 1 つにする（既定は 360 と
 - 複数のテストで使う補助は `test/helpers/` に置く
   - `audio.ts`: 標本化周波数 `FS`、実効値 `rms`・`rmsSec`、`db`・`dbPower`、`cents`、`sine`
   - `css.ts`: CSS の規則の本体を切り出す `cssBlock(css, head)` と、`src/` のファイルを読む `readSrc(path)`。ページの CSS の指定を文字列で確かめるテストに使う
+    - セレクタのクラス名を拾う `selectorClasses(selector)` と、エスケープを戻す `cssUnescape(id)`。名前の衝突の検査に使う
   - `fake-element.ts`: ページの入口（`client.ts`）を読み込むテストで画面の部品の代わりにする偽の要素 `fakeElement()`
   - `fake-page.ts`: ページの入口を読み込むテストで、選択肢の操作と Worker の返事・失敗を試験から起こす代わり `fakeDom()`・`fakeChoice()`・`stubWorker()`
   - `matchers.ts`: 配列の近さを比べる `toBeCloseToArray(expected, tol)`。全テストで使える
@@ -351,7 +352,7 @@ bun run layout-shift --width 360 pcm # 幅を 1 つにする（既定は 360 と
 | 共通の CSS（2 ページ以上が読む CSS）と、同じページで読むほかの CSS の両方が、同じクラスを単独で定義している | [test/pages/class-collision.test.ts](test/pages/class-collision.test.ts) |
 | `src/tools/<id>/` の CSS を、ほかのページが読んでいる | 同上 |
 | ページの CSS で、接頭辞の無い新しいクラス名を使っている | [test/pages/class-prefix.test.ts](test/pages/class-prefix.test.ts) |
-| ページの CSS を持つページの main に、`data-tool="<id>"` が無い | [test/pages/markup.test.ts](test/pages/markup.test.ts) |
+| ページの CSS を持つページの main に `data-tool="<id>"` が無い。main のほかに `data-tool` がある | [test/pages/markup.test.ts](test/pages/markup.test.ts) |
 | 1 つのページの HTML の中で、同じ id を 2 度使っている | 同上 |
 | 本文や属性に、テンプレートの式の書き方（`${AF}`・`{deg}`）が展開されずに残っている | 同上 |
 
@@ -359,7 +360,8 @@ bun run layout-shift --width 360 pcm # 幅を 1 つにする（既定は 360 と
   - どのページからもたどれない CSS があると落ちる。読み込み方を増やしたら、たどり方も足す
 - 単独の定義は、セレクタがクラス 1 つで要素を選ぶもの（`.x`・`.x:hover`・`.x::before`・`button.x`）
   - ほかのクラスと組む（`.mf-row.on`）・祖先から指す（`#p-x .prow`）規則は数えない。状態の名前と、ページから共通の部品を指定する規則は衝突にしない
-- 見つかったら、ページ側のクラス名を変えて避ける（`.nt` → `.ntl`、`.mg` → `.ic-mg`）
+- 見つかったら、ページ側のクラス名を接頭辞付きの名前に変えて避ける（tuner の `.nt` なら `.tn-note`）
+  - 前に直した `.nt` → `.ntl`、`.mg` → `.ic-mg` は接頭辞の決まりの前の名前で、許可リストに載せてある
 - クラス名の今ある衝突は、許可リストに載せてある
   - [test/pages/class-collision-allowed.ts](test/pages/class-collision-allowed.ts)。名前・ページ・2 つの CSS で照合する
   - 新しい衝突は足さない
@@ -368,7 +370,7 @@ bun run layout-shift --width 360 pcm # 幅を 1 つにする（既定は 360 と
 
 ### ページの CSS が効く範囲
 
-ページの CSS（`src/tools/<id>/` の CSS）は、ビルドでそのページの main の中だけに効きます。ソースはそのままで、PostCSS のプラグイン（[scripts/postcss-tool-scope.ts](scripts/postcss-tool-scope.ts)）が各セレクタの頭に範囲を足します。
+ページの CSS（`src/tools/<id>/` の下の CSS）は、ビルドでそのページの main の中だけに効きます。ソースはそのままで、PostCSS のプラグイン（[scripts/postcss-tool-scope.ts](scripts/postcss-tool-scope.ts)）が各セレクタの頭に範囲を足します。
 
 ```css
 .x .y{a:b}                         /* → :where([data-tool="<id>"]) .x .y{a:b} */
@@ -378,14 +380,19 @@ bun run layout-shift --width 360 pcm # 幅を 1 つにする（既定は 360 と
 
 - 範囲は `SiteLayout.astro` の `<main data-tool="<id>">`。値はフォルダの名前で、ページの id と同じにする
 - `:where()` で包むので、詳細度は変わらない
-- 頭の複合セレクタが `:root`・`html`・`body` なら、その後ろに範囲を差し込む
-  - その複合だけの規則（変数の定義、`html:has(#lap)` など）は包まない
-  - 配色の条件は `:root[data-theme…]` の形で書く。頭に `[data-theme…]` だけを書くとビルドが止まる
-- 共通の CSS（`src/styles/`・`src/lib/` の CSS）と、実行時に入れる `<style>` は包まない
+- 頭から続く `:root`・`html`・`body` の複合セレクタは残し、その後ろに範囲を差し込む
+  - それだけの規則（変数の定義、`html:has(#lap)` など）は包まない。その中に規則を入れ子にするとビルドが止まる
+  - その直後に子・兄弟の結合子（`:root>body`）を書くとビルドが止まる
+- 包むと当たらなくなる形は、ビルドが止まる
+  - main そのものを指す形（`main .x`）
+  - 配色の条件を `:root` の外に書いた形（`[data-theme="dark"] .x`）。`:root[data-theme…]` と書く
+- 包むかどうかは規則ごとに元のファイルで決める。共通の CSS（`src/styles/`・`src/lib/` の CSS）と、実行時に入れる `<style>` は包まない
 
 ### クラス名の接頭辞
 
 ページの CSS で新しく使うクラス名は、ページの接頭辞と `-` で始めます（adpcm の `.adp-jump`、state-machine の `.sm-evs`）。共通の CSS にある名前（`.prow`・`.on` など）は、そのまま使えます。
+
+ここでの共通の CSS は、`src/tools/` の外の CSS すべてです。1 ページだけが読む `src/styles/` の CSS も含みます。2 ページ以上が読む CSS を共通とする衝突のテストとは、数え方が違います。
 
 - 接頭辞は [test/pages/class-prefix.ts](test/pages/class-prefix.ts) の表にある
   - 2 文字以上で、ページの間で重ねない

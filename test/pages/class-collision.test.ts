@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import postcss from 'postcss';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
+import { cssUnescape, ESCAPED } from '../helpers/css';
 import { ALLOWED } from './class-collision-allowed';
 
 /* CSS はページの中のどの要素にも効く。共通の CSS（複数のページが読む CSS）とページの CSS が同じクラス名を
@@ -100,24 +101,6 @@ const pageCss = new Map(
     .filter((f) => f.endsWith('.astro'))
     .map((f) => [slash(f).replace(/\.astro$/, ''), [...new Set(cssOf(join(SRC, 'pages', f)))]]),
 );
-
-/** CSS のエスケープの \ の後ろ。16 進（後ろの空白 1 つまで）か、ほかの 1 文字 */
-const ESCAPED = /^(?:([0-9a-fA-F]{1,6})(?:\r\n|[ \t\n\r\f])?|([\s\S]))/u;
-/** CSS の識別子のエスケープ（\6e ・\+）を元の文字に戻す。使えない符号位置は U+FFFD にする */
-function cssUnescape(id: string): string {
-  let out = '';
-  for (let i = 0; i < id.length; i++) {
-    const m = id[i] === '\\' ? id.slice(i + 1).match(ESCAPED) : null;
-    if (!m) {
-      out += id[i];
-      continue;
-    }
-    i += m[0].length;
-    const cp = m[1] ? Number.parseInt(m[1], 16) : -1;
-    out += m[2] ?? (cp === 0 || cp > 0x10ffff || (cp >= 0xd800 && cp <= 0xdfff) ? '\ufffd' : String.fromCodePoint(cp));
-  }
-  return out;
-}
 
 /** セレクタが 1 つのクラスだけで要素を選ぶとき（.x・.x:hover・.x::before・.x[hidden]・button.x）、そのクラス名。
    祖先や兄弟の条件があるもの（.prow .v）と、ほかのクラスや id と組むもの（.mf-row.on・#x.prow・.on:is(.mf-row)）は null */
@@ -237,7 +220,7 @@ describe('クラス名の衝突', () => {
   it('src/tools/<id>/ の CSS は、そのページだけが読む', () => {
     /* ビルドでフォルダの名前を data-tool の値にして包むので（scripts/postcss-tool-scope.ts）、ほかのページが読むと効かない */
     const found = [...pageCss].flatMap(([page, files]) =>
-      files.filter((f) => /^tools\/[^/]+\/[^/]+\.css$/.test(f) && f.split('/')[1] !== page).map((f) => `${page}: ${f}`),
+      files.filter((f) => /^tools\/[^/]+\/.+\.css$/.test(f) && f.split('/')[1] !== page).map((f) => `${page}: ${f}`),
     );
     expect(found).toEqual([]);
   });

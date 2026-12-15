@@ -76,8 +76,8 @@ beforeAll(async () => {
 });
 
 describe('ページの CSS が効く範囲', () => {
-  /** ページの CSS（src/tools/<id>/ の CSS）を持つページ */
-  const styled = Object.keys(import.meta.glob('../../src/tools/*/*.css')).map((f) => f.split('/')[4]);
+  /** ページの CSS（src/tools/<id>/ の下の CSS）を持つページ */
+  const styled = Object.keys(import.meta.glob('../../src/tools/*/**/*.css')).map((f) => f.split('/')[4]);
 
   it('ページの CSS を持つページは、main の data-tool にページの id を書く', () => {
     expect(styled.length).toBeGreaterThan(90);
@@ -86,6 +86,16 @@ describe('ページの CSS が効く範囲', () => {
       const tool = main && attrsOf(main[1]).find(([k]) => k === 'data-tool')?.[1];
       return tool === id ? [] : [`${id}: ${tool ?? '(なし)'}`];
     });
+    expect(found).toEqual([]);
+  });
+
+  it('data-tool は main のほかに付けない', () => {
+    /* ほかの要素にも付けると、ページの CSS がその中にも効く */
+    const found = [...html].flatMap(([p, h]) =>
+      [...markup(h).matchAll(TAG)]
+        .filter(([tag, attrs]) => !/^<main\b/i.test(tag) && attrsOf(attrs).some(([k]) => k === 'data-tool'))
+        .map(([tag]) => `${p}: ${tag.slice(0, 40)}`),
+    );
     expect(found).toEqual([]);
   });
 });

@@ -50,10 +50,44 @@ describe('ページの CSS を main の中だけに効かせる', () => {
     expect(scopeSelector('html-x .y', 'p')).toBe(':where([data-tool="p"]) html-x .y');
   });
 
-  it('ルート要素の直後の子・兄弟の結合子と、頭の [data-theme] はビルドを止める', () => {
+  it('頭から続く :root・html・body は残し、その後ろに範囲を差し込む', () => {
+    expect(run('html body .x{a:b}')).toBe(`html body ${S} .x{a:b}`);
+    expect(run('html body{a:b}')).toBe('html body{a:b}');
+  });
+
+  it('ルート要素の直後の子・兄弟の結合子、main そのもの、:root の外の [data-theme] はビルドを止める', () => {
     expect(() => run(':root>body{a:b}')).toThrow(/結合子/);
     expect(() => run('html + .x{a:b}')).toThrow(/結合子/);
+    expect(() => run('main .x{a:b}')).toThrow(/main/);
+    expect(() => run('body main.wrap .x{a:b}')).toThrow(/main/);
     expect(() => run('[data-theme="dark"] .x{a:b}')).toThrow(/:root\[data-theme/);
+    expect(() => run('.x [data-theme=dark] .y{a:b}')).toThrow(/:root\[data-theme/);
+  });
+
+  it('data-theme に似た属性や、引用符の中の文字ではビルドを止めない', () => {
+    expect(run('.x[data-theme-name]{a:b}')).toBe(`${S} .x[data-theme-name]{a:b}`);
+    expect(run('.x[data-label="[data-theme]"]{a:b}')).toBe(`${S} .x[data-label="[data-theme]"]{a:b}`);
+  });
+
+  it('ルート要素への規則の中の入れ子は、包めないのでビルドを止める', () => {
+    expect(() => run(':root{.x{a:b}}')).toThrow(/入れ子/);
+    expect(() => run('body{footer{display:none}}')).toThrow(/入れ子/);
+  });
+
+  it('エスケープした空白や結合子の文字で、複合を切らない', () => {
+    expect(scopeSelector('html .a\\>b .x', 'p')).toBe('html :where([data-tool="p"]) .a\\>b .x');
+    expect(scopeSelector('.\\31 0 .x', 'p')).toBe(':where([data-tool="p"]) .\\31 0 .x');
+  });
+
+  it('@import で読み込んだ規則は、元のファイルで判定する', () => {
+    const page = postcss.parse('.x{a:b}', { from: PAGE });
+    const shared = postcss.parse('.prow{a:b}', { from: '/repo/src/styles/site.css' });
+    page.prepend(shared.nodes);
+    expect(
+      postcss([toolScope()])
+        .process(page, { from: PAGE })
+        .css.replace(/\s+(?=:where)/, ''),
+    ).toBe(`.prow{a:b}${S} .x{a:b}`);
   });
 
   it('ページの CSS でなければ触らない', () => {
@@ -65,7 +99,8 @@ describe('ページの CSS を main の中だけに効かせる', () => {
     expect(toolOf('/repo/src/tools/fm-synth/style.css')).toBe('fm-synth');
     expect(toolOf('C:\\repo\\src\\tools\\fm-synth\\style.css')).toBe('fm-synth');
     expect(toolOf('/repo/src/tools/fm-synth/style.css?direct')).toBe('fm-synth');
-    expect(toolOf('/repo/src/tools/fm-synth/sub/style.css')).toBeNull();
+    expect(toolOf('/repo/src/tools/fm-synth/sub/style.css')).toBe('fm-synth');
+    expect(toolOf('/repo/src/tools/style.css')).toBeNull();
     expect(toolOf(undefined)).toBeNull();
   });
 

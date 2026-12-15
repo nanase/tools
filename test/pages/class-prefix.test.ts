@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import postcss from 'postcss';
 import { describe, expect, it } from 'vitest';
+import { selectorClasses } from '../helpers/css';
 import { PREFIX } from './class-prefix';
 import { ALLOWED } from './class-prefix-allowed';
 
@@ -13,19 +14,13 @@ import { ALLOWED } from './class-prefix-allowed';
 const SRC = fileURLToPath(new URL('../../src/', import.meta.url));
 const slash = (p: string): string => p.replaceAll('\\', '/');
 
-/** セレクタに出てくるクラス名。引用符と属性の中は見ない。エスケープは 1 文字のものだけ戻す */
-function classesOf(selector: string): string[] {
-  const s = selector.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, '""').replace(/\[[^\]]*\]/g, '[]');
-  return [...s.matchAll(/\.((?:[\w-]|[^\p{ASCII}]|\\[^0-9a-fA-F\s])+)/gu)].map((m) => m[1].replace(/\\(.)/g, '$1'));
-}
-
 /** CSS のセレクタに出てくるクラス名。@keyframes の中は除く */
 function cssClasses(css: string): Set<string> {
   const out = new Set<string>();
   postcss.parse(css).walkRules((rule) => {
     for (let p = rule.parent; p && p.type !== 'root'; p = p.parent)
       if (p.type === 'atrule' && /keyframes$/i.test((p as postcss.AtRule).name)) return;
-    for (const c of classesOf(rule.selector)) out.add(c);
+    for (const c of selectorClasses(rule.selector)) out.add(c);
   });
   return out;
 }
@@ -33,10 +28,11 @@ function cssClasses(css: string): Set<string> {
 const cssFiles = readdirSync(SRC, { recursive: true, encoding: 'utf8' })
   .map(slash)
   .filter((f) => f.endsWith('.css'));
-/** ページの CSS: src/tools/<id>/ の直下の CSS */
-const PAGE_CSS = /^tools\/([^/]+)\/[^/]+\.css$/;
+/** ページの CSS: src/tools/<id>/ の下の CSS */
+const PAGE_CSS = /^tools\/([^/]+)\/.+\.css$/;
 
-/** 共通の CSS（ページの CSS でないもの）に出てくるクラス名 */
+/** 共通の CSS に出てくるクラス名。ここでの共通の CSS は、ページの CSS でないものすべて（1 ページだけが読む src/styles/ の CSS も含む）。
+   共通の CSS で使う名前は、どのページでも接頭辞なしで使える */
 const shared = new Set(
   cssFiles.filter((f) => !PAGE_CSS.test(f)).flatMap((f) => [...cssClasses(readFileSync(join(SRC, f), 'utf8'))]),
 );
@@ -53,7 +49,7 @@ for (const f of cssFiles) {
 /** 接頭辞の無い名前 */
 const unprefixed = (id: string): string[] =>
   [...(own.get(id) ?? [])].filter((c) => !c.startsWith(`${PREFIX[id]}-`)).sort();
-const allowed = (id: string): string[] => ALLOWED[id]?.split(' ').filter(Boolean) ?? [];
+const allowed = (id: string): string[] => ALLOWED[id]?.split(/\s+/).filter(Boolean) ?? [];
 
 describe('クラス名の接頭辞', () => {
   it('ページの CSS を集めている', () => {
@@ -96,6 +92,11 @@ describe('クラス名の接頭辞', () => {
     expect(found).toEqual({});
     expect(Object.keys(ALLOWED).filter((id) => !own.has(id) || !allowed(id).length)).toEqual([]);
   });
+
+  it('許可リストに同じ名前を 2 度載せない', () => {
+    const found = Object.keys(ALLOWED).filter((id) => new Set(allowed(id)).size !== allowed(id).length);
+    expect(found).toEqual([]);
+  });
 });
 
 describe('クラス名の拾い方', () => {
@@ -107,8 +108,11 @@ describe('クラス名の拾い方', () => {
     [".x:has(> [title='.q']) .y", ['x', 'y']],
     ['.音名', ['音名']],
     ['.foo\\+bar', ['foo+bar']],
+    ['.\\6e ew .x', ['new', 'x']],
+    ['#v\\.err .x', ['x']],
+    ['.x:not(:is(.y, .z))', ['x', 'y', 'z']],
     [':root', []],
   ])('%s', (selector, want) => {
-    expect(classesOf(selector)).toEqual(want);
+    expect(selectorClasses(selector)).toEqual(want);
   });
 });
