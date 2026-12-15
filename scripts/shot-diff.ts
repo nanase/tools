@@ -22,7 +22,7 @@
  *   - メニュー: 既定のあとに上部のメニューを開いた後
  * - 揺れを除く仕組みは scripts/page-driver.ts（behavior・style・layout と同じ）。加えて、文字のアンチエイリアスが
  *   描くたびに揺れないよう、ブラウザの描画を 1 本の糸と CPU に限る（RASTER）
- * - 前後で 1 画素でも違えば、両方の版を開き直して撮り直す。どちらかの版が 1 回目と 2 回目で違えば「揺れ」として分ける
+ * - 前後で 1 画素でも違えば、両方の版を 1 つずつ開き直して撮り直す。どちらかの版が 1 回目と 2 回目で違えば「揺れ」として分ける
  * - 差は気にしない。差があっても終了コードは 0。撮れないページがあれば 1、引数の誤りは 2
  */
 import { spawnSync } from 'node:child_process';
@@ -58,8 +58,8 @@ const RASTER = [
 const EXPAND_MS = 600;
 /** メニューを開いてから撮るまでの仮想時間 [ms] */
 const MENU_MS = 400;
-/** 撮るのを待つ実時間の上限 [ms] */
-const SHOT_MS = 60_000;
+/** 撮るのを待つ実時間の上限 [ms]。重いページ（halo）と同時に撮ると、軽いページでも 60 秒を超えることがある */
+const SHOT_MS = 300_000;
 /** 撮る高さの上限 [px]。超える分は撮らない */
 const MAX_H = 30_000;
 /** 差の帯をまとめる行の間隔 [px] と、帯の周りに足す余白 [px] */
@@ -580,18 +580,20 @@ async function shootPage(page: string, w: number): Promise<{ ms: number; counts:
   for (const c of combosOf(page))
     for (const v of plan) {
       const label = `${page} ${c.id} ${v.check.join('・')}`;
-      const take = async (): Promise<[Visit | null, Visit | null] | null> => {
+      /* 1 回目は両方の版を同時に開く。撮り直しは 1 つずつ開き、同時に開いた順番の差が前後の差として残らないようにする
+         （halo の写真のように、描き終わるのが計算の混み具合で変わるページがある） */
+      const take = async (together: boolean): Promise<[Visit | null, Visit | null] | null> => {
+        const one = (i: number) => (has[i] ? visit(origins[i] as string, page, c, v.storage, v.check) : null);
         try {
-          const r = await Promise.all(
-            [0, 1].map((i) => (has[i] ? visit(origins[i] as string, page, c, v.storage, v.check) : null)),
-          );
-          return r as [Visit | null, Visit | null];
+          if (together) return (await Promise.all([one(0), one(1)])) as [Visit | null, Visit | null];
+          const b = await one(0);
+          return [b, await one(1)];
         } catch (e) {
           failed.push(`${label}: ${String(e).slice(0, 300)}`);
           return null;
         }
       };
-      const r1 = await take();
+      const r1 = await take(true);
       if (!r1) continue;
       for (const [i, r] of r1.entries()) if (r) addErrors(`${i ? '比べる版' : '基準'} ${c.id}`, r.errors);
       const want = v.check.filter((st) => r1.some((r) => r?.shots.has(st)));
@@ -608,7 +610,7 @@ async function shootPage(page: string, w: number): Promise<{ ms: number; counts:
         const [a, b] = pair(r1, st);
         return a && b && !a.png.equals(b.png);
       });
-      const r2 = differs ? await take() : null;
+      const r2 = differs ? await take(false) : null;
       for (const st of want) {
         const s = record(page, c, st, pair(r1, st), r2 ? pair(r2, st) : undefined);
         counts.set(s, (counts.get(s) ?? 0) + 1);
@@ -643,8 +645,14 @@ try {
 
 /* ---------- 一覧 ---------- */
 const ORDER: Record<Status, number> = { diff: 0, sway: 1, 'base-only': 2, 'head-only': 3, same: 4 };
+/* 同じページの組が並ぶように、状態の区分の中はページ・状態・幅・配色の順 */
 items.sort(
-  (a, b) => ORDER[a.status] - ORDER[b.status] || (b.changed ?? 0) - (a.changed ?? 0) || a.id.localeCompare(b.id),
+  (a, b) =>
+    ORDER[a.status] - ORDER[b.status] ||
+    a.page.localeCompare(b.page) ||
+    STATES.indexOf(a.state) - STATES.indexOf(b.state) ||
+    a.width - b.width ||
+    a.scheme.localeCompare(b.scheme),
 );
 const seconds = Math.round((Date.now() - started) / 1000);
 const count = (s: Status) => items.filter((i) => i.status === s).length;

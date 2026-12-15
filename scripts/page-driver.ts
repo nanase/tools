@@ -1,6 +1,7 @@
 /**
  * dist のページをヘッドレスのブラウザで開き、揺れを除いて仮想時間を進める共通の仕組み。
- * scripts/behavior.ts（振る舞いの記録）と scripts/style.ts（計算後スタイルの記録）が使う。
+ * scripts/behavior.ts（振る舞いの記録）・scripts/style.ts（計算後スタイルの記録）・scripts/layout.ts（崩れの検査）・
+ * scripts/shot-diff.ts（前後の画像比較）が使う。
  * 揺れを除く中身（ページの中の差し替え）は scripts/behavior-page.ts の prelude。固定する内容は behavior.ts の冒頭を参照
  */
 import { createReadStream, existsSync, readdirSync, statSync } from 'node:fs';

@@ -17,6 +17,7 @@ Astro と TypeScript で作っています。UI のフレームワークは使�
 | `bun run behavior` | ページを開いた振る舞いを前後で比べる |
 | `bun run layout` | 全ページを開き、はみ出し・重なり・文字の切れなどの崩れを探す |
 | `bun run local-checks` | 変更から調べる範囲を決めて崩れの検査を流し、PR 本文に貼る記録を出す（下の「ローカルの検査の記録」） |
+| `bun run shot-diff` | 改修の前後でページと部品の見本を撮り、差のある所を並べた一覧を出す（下の「前後の画像比較」） |
 | `bun run data:<名前>` | リポジトリに入れるデータや画像を作り直す（下の「データを作るスクリプト」） |
 
 Astro と Vitest は mise が入れた Node で動きます。版は `.mise.toml` で決まります。PATH にほかの版の Node があっても使わず、版が違えば止まります。仕組みは [scripts/node.ts](scripts/node.ts) にあります。
@@ -82,9 +83,11 @@ CI は、サイト全体を壊す変更が main に入るのを防ぐ最終手�
 5. コミットしてから `bun run local-checks` を流し、出た記録を PR 本文に貼る（「ローカルの検査の記録」）
    - 文書だけの変更でも流す。範囲が空なら検査は流さず、記録だけを出す
    - PR を出した後に push したら、`bun run local-checks --update-pr` で記録を差し替える
-6. 見た目が変わる PR では、前後のスクリーンショットをユーザーに見てもらう
-   - 変わったページと幅で撮る。4 の比較で差が出たところと、畳んだ枠の中など比較に出ないところも撮る
-   - 見てもらった範囲を、PR 本文の「確認」に書く
+6. 見た目が変わる PR では、`bun run shot-diff` で前後を撮り、出た一覧をユーザーに見てもらう（「前後の画像比較」）
+   - 既定の範囲は、local-checks と同じページと部品の見本。畳んだところを開いた後も撮る
+   - 既定で撮らない状態（a・b・メニュー）と配色は、変更が効くなら `--state`・`--scheme` で足す
+   - 見てもらった範囲（版・ページ・幅・配色・状態）を、PR 本文の「確認」に書く
+   - ユーザーの承認は要らない。差が意図したものかを見てもらう
 
 ## Renovate・外部の PR を取り込む前の確認
 
@@ -720,6 +723,7 @@ bun run local-checks --update-pr  # 流したあと、今のブランチの PR �
 | 崩れの検査の道具（`scripts/layout.ts` からたどれるもの） | 全ページ |
 | 崩れの検査の許可リスト（`scripts/layout-allow.ts`） | 変えた項目のページ。`page: '*'` の項目は全ページ |
 | `public/`・メニューの図柄など、ページ以外の出力 | 全ページ |
+| 部品の見本（`src/gallery/`）と、見本だけが読むファイル | なし |
 | 文書（`.md`）・テスト・CI の設定・ほかの `scripts/`・型だけで読むファイル | なし |
 
 - ページの描画に関わるファイルは、ページの `.astro` から import をたどって集める
@@ -727,6 +731,7 @@ bun run local-checks --update-pr  # 流したあと、今のブランチの PR �
   - 型だけの import（`import type`）と、`.astro` の属性のある script（`is:inline` など）の中はたどらない
   - `src/pages/<ページ>/` の出力（solar-eclipse の JSON など）は、そのページに入れる
 - どのページからもたどれない `src/` のファイルは、`src/tools/<ページ>/` の中ならそのページ、外なら全ページに入れる
+  - 部品の見本と、見本からだけたどれるファイルは除く。公開するサイトに出ないため
   - ビルドが fs で読むデータ（solar-eclipse の CSV など）があるため
   - `src/tools/` の外にたどれないファイルがあると、`bun run test` が落ちる（[test/scripts/local-checks.test.ts](test/scripts/local-checks.test.ts)）。どこからも読まなくなったファイルを消し忘れたときも落ちる
   - たどり方の漏れのうち、テストで見つかるのはこの全ページに入る分だけ。ほかのページが直に読むファイルへの漏れは見つからない。import の書き方を増やしたら、たどり方も足す
@@ -762,6 +767,78 @@ bun run local-checks --update-pr  # 流したあと、今のブランチの PR �
 - 本文は信頼できない入力として扱う。式で `run:` に埋め込まず、API から読んでファイルに書く
 - 防ぐのは、流し忘れ・古い記録の使い回し・ページや幅の漏れ。記録の偽装は防がない
 - 仕組みは [scripts/local-checks.ts](scripts/local-checks.ts)・[scripts/local-checks-scope.ts](scripts/local-checks-scope.ts)・[scripts/local-checks-record.ts](scripts/local-checks-record.ts) にある
+
+## 前後の画像比較
+
+サイト全体の見た目を変える PR で、改修の前後をユーザーが並べて見るための道具です。画素の差を合否にはせず、差のある所を一覧にして人が見ます。CI では走らせません。
+
+```sh
+bun run shot-diff                              # main から分かれた点と HEAD を比べる
+bun run shot-diff adpcm parts                  # ページを絞る（見本は parts・parts/instrument など）
+bun run shot-diff --base <rev> --head <rev>    # 比べる 2 つの版を指す
+bun run shot-diff --all --state 既定           # 全ページを開いた直後だけ
+bun run shot-diff --scheme light,dark --state 既定,開,メニュー
+```
+
+- 比べる版
+  - 既定は、origin の main から分かれた点（基準）と HEAD（比べる版）。始めに origin の main を取りに行く
+  - コミットした版を撮る。作業ツリーの変更は入らない
+  - 2 つの版を作業ツリーの外（一時フォルダの `tools-shot-diff/build-<コミット>`）に出し、依存を入れてビルドする。部品の見本も入れる
+  - 同じコミットのビルドは使い回す。新しい 4 つだけを残し、古いものは消す
+- 撮るページ
+  - ページ名を省くと、local-checks と同じ範囲（「ローカルの検査の記録」の「範囲」）のページと、部品の見本の 4 ページ
+  - `--all` で全ページと見本。ページ名と一緒には渡せない
+  - 片方の版にしかないページも撮り、「基準だけ」「比べる版だけ」として並べる
+- 撮る組み合わせ
+  - 幅: ページは 412 × 915 px（スマホ）と 1280 × 900 px。見本は 1000 × 900 px も撮る。`--width` で置き換える
+  - 配色: ページは明だけ。見本は明と暗。`--scheme` で置き換える
+  - 状態: 既定は「既定」と「開」。`--state` で置き換える。意味は崩れの検査と同じ
+    - 既定: 開いた直後
+    - 開: 既定のあとに、畳んだところを開いた後
+    - a・b: 崩れの検査と同じ設定で開き直した後。設定は基準の版で作り、両方の版に使う
+    - メニュー: 上部のメニューを開いた後
+  - ページの高さ全体を撮る。30000 px を超える分は撮らない
+- 揺れを除く仕組みは振る舞いの記録と同じ（[scripts/page-driver.ts](scripts/page-driver.ts)）
+  - 加えて、ブラウザの描画を CPU の 1 本の糸に限り、文字のアンチエイリアスを揺らさない。同じ版を 3 回撮り、全部の画素が一致することを確かめた
+  - 前後で違う組は、両方の版を 1 つずつ開いて撮り直す。どちらかの版で 1 回目と 2 回目が違えば「揺れ」として分ける
+    - 1 回目は両方の版を同時に開く。描き終わるまでの時間が混み具合で変わるページ（halo の写真など）では、同時に開いた順番の差が前後の差に出るため、撮り直しは分ける
+- 一覧
+  - 一時フォルダの `tools-shot-diff/reports/<日時>/` に、`index.html`・`index.json`・画像を書く。新しい 5 つだけを残す
+  - `--out` で置き場を変える。作業ツリーの外の、空かまだないフォルダだけを渡せる。`--out` の置き場は消さない
+  - 差のある組ごとに、違う画素のある行を帯にまとめ、前・後・差の 3 枚を並べる。差の画像は、違う画素を赤、ほかを淡い灰色で描く
+    - 帯は 1200 px で切り、1 組に 10 本まで並べる。前後の全体の画像へのリンクも付ける
+    - 高さが変わると、そこから下はずれて全部が差になる。全体の画像で見比べる
+  - 差のない組は、ページごとの数だけを出す
+  - `index.json` には、組ごとの見出し・区分（差あり・揺れ・片方だけ・差なし）と、前・後・差の画像のファイル名が入る。一覧を分けて並べ直すときに使う
+- 差があっても終了コードは 0。撮れないページがあれば 1、引数の誤りは 2
+- 時間: TIME_TODO
+- ブラウザは Chrome だけ。見つからなければ環境変数 `CHROME` で指す
+- 仕組みは [scripts/shot-diff.ts](scripts/shot-diff.ts)。PNG の読み書きは [scripts/lib/png.ts](scripts/lib/png.ts)
+
+## 部品の見本
+
+共通の部品とサイト共通のクラスを並べたページです。前後の画像比較で、部品の見た目の変化をページの外で見るために使います。公開するサイトには入れません。
+
+- 置き場は [src/gallery/](src/gallery/)
+  - 小文字で始まる `.astro` が見本のページ。大文字で始まるもの（`Nav.astro`）は見本の中の部品
+  - ページは 4 つ: `parts`（汎用の部品）・`parts/instrument`（楽器の枠）・`parts/input`（音声の入力の枠）・`parts/player`（再生・日時・観測地）
+  - 決まった `id` を持つ部品は 1 ページに 1 つしか置けないので、ページを分けている
+- 出る場所
+  - 開発サーバ（`bun run dev`）では `/tools/parts/` に出る
+  - ビルドでは、環境変数 `TOOLS_GALLERY=1` のときだけ出る。サイトマップには入れない
+  - 足しているのは [scripts/gallery.ts](scripts/gallery.ts)（Astro のインテグレーション）
+- 動き
+  - ページと同じ制御（`Choice`・`ParamGroup`・`Toggle`）を [src/gallery/client.ts](src/gallery/client.ts) の `initGallery` で動かす
+  - 設定は `localStorage` に読み書きしない（[src/lib/ui/store.ts](src/lib/ui/store.ts) の `noStore`）。ほかのページの保存した設定にも触れない
+    - 配色の切り替えだけは、押したときにサイト全体の設定として保存する。ほかのページと同じ
+  - 押した状態・警告・無効などの見た目は、見本の `script` で制御を動かして作る
+- 漏れの検査: [test/pages/gallery.test.ts](test/pages/gallery.test.ts)
+  - `src/components/` の部品が、見本のページから import でたどれるか
+  - `src/styles/site.css` のクラスが、見本の HTML に出るか
+  - 並べないものは、テストの表（`SKIP_COMPONENTS`・`SKIP_CLASSES`）に理由と一緒に書く。並べるようになったら表から消す。消し忘れるとテストが落ちる
+  - 部品やクラスを足したら、見本にも並べる
+- 見本のページも [test/pages/markup.test.ts](test/pages/markup.test.ts) で描き、`id` の重複を探す
+- 見本だけを変えても、local-checks の範囲は空
 
 ## データを作るスクリプト
 
