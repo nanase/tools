@@ -57,8 +57,8 @@ const pzSvg = (id: string, label: string) =>
         <LedToggle slot="aux" id="playBtn" label="再生" title="ホワイトノイズにこのフィルタを掛けた音" />
         <div class="sbar">
           <span class="stag">IN <b>WHITE NOISE</b></span>
-          <span class="stag"><i class="sw" aria-hidden="true"></i>OUT <b id="lv-t">---</b> dBFS</span>
-          <span class="stag">FS <b id="lv-fs">---</b></span>
+          <span class="stag"><i class="sw" aria-hidden="true"></i>OUT <b class="hw" id="lv-t" data-ph="−000.0">---</b> dBFS</span>
+          <span class="stag">FS <b class="hw" id="lv-fs" data-ph="176.4 kHz（周波数を 0.999 倍に制限）">---</b></span>
         </div>
         <div class="scope lvl">
           <svg viewBox="-12 -4 424 42" role="img" aria-label="出力レベル">

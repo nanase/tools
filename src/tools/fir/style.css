@@ -44,3 +44,5 @@
 
 /* 動作原理と式 */
 .eqs mtd{text-align:left;padding:2px 10px 2px 0}
+/* 試聴の FS は周波数の制限などの補足が後ろに付くので、幅を取り置いたうえで左に寄せる */
+#lv-fs{text-align:left}

@@ -335,7 +335,9 @@ function drawZ(): void {
   html('#z-pole', ZP.pole);
   html('#z-axes', ZP.axes);
   const n = r.z.re.length;
-  txt('#z-n', ZP.out ? `${n}（表示の外に ${ZP.out}）` : String(n));
+  txt('#z-n', String(n));
+  txt('#z-out', String(ZP.out));
+  $('#z-outs').style.visibility = ZP.out ? '' : 'hidden';
   txt('#z-on', String(ZP.on));
   txt('#z-p', String(N - 1));
   txt('#z-dv', plain(ZP.R / 5, 3));

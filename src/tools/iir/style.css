@@ -81,3 +81,5 @@
 .batab{width:auto;min-width:min(100%,420px)}
 /* 直接形: 広い枠では丸めの表と係数の表を並べる */
 @container (min-width:760px){.bagrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 28px;align-items:start}.bagrid .qtab,.bagrid .batab{width:100%}}
+/* 試聴の FS は周波数の制限などの補足が後ろに付くので、幅を取り置いたうえで左に寄せる */
+#lv-fs{text-align:left}

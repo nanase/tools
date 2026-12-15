@@ -61,7 +61,8 @@ const PCS = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯
         <Seg id="p-view" label="表示" choices={[['meter', 'メータ', 'ずれを針の位置で示す'], ['strobe', 'ストロボ', '12 の音名の窓の縞の動きでずれを表示']]} value="meter" />
         <LedToggle id="runBtn" label="マイク" title="マイク入力の開始・停止" />
       </div>
-      <div class="sbar">
+      {/* 表示・音律・楽器の設定を並べた行。設定を変えると中身ごと替わり、狭い幅では折り返す位置も変わる */}
+      <div class="sbar" data-shift="ok">
         <span class="stag"><i class="sw" aria-hidden="true"></i><span id="s-view">針</span></span>
         <span class="stag">A4 <b id="s-ref">440.0</b> Hz</span>
         <span class="stag mt-only" title="純正律の長 3 度（5:4）は平均律より 13.7 セント低く、短 3 度（6:5）は 15.6 セント高い">▼ 純正の長 3 度 <b>−13.7</b> · 短 3 度 <b>+15.6</b></span>

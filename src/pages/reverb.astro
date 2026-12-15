@@ -33,11 +33,11 @@ const DRYS = [
         {PRESETS.map((p) => <button type="button" class="chip" data-v={p.v} aria-pressed={p.v === 'class' ? 'true' : 'false'}>{p.name}</button>)}
       </div>
       <div class="sbar">
-        <span class="stag">t <b id="s-t">0 ms</b></span>
-        <span class="stag">直接音 <b id="s-t0">—</b></span>
-        <span class="stag">鏡像 <b id="s-n">—</b></span>
-        <span class="stag">混合時間 <b id="s-mix">—</b></span>
-        <span class="stag right">速さ <b id="s-spd">—</b></span>
+        <span class="stag">t <b class="hw" id="s-t" data-ph="100.0 ms">0 ms</b></span>
+        <span class="stag">直接音 <b class="hw" id="s-t0" data-ph="100.0 ms">—</b></span>
+        <span class="stag">鏡像 <b class="hw" id="s-n" data-ph="00000">—</b></span>
+        <span class="stag">混合時間 <b class="hw" id="s-mix" data-ph="開いた空間">—</b></span>
+        <span class="stag right">速さ <b class="hw" id="s-spd" data-ph="1/0000">—</b></span>
       </div>
       <div class="scope rvw"><canvas id="rv-top" data-ar={roomAspect(R0).toFixed(3)} style={`aspect-ratio:${roomAspect(R0).toFixed(3)}`} tabindex="0" role="img" aria-label="上から見た部屋の波面と反射の経路" title="ドラッグ・矢印キーで音源と聞き手を移動（Shift で 1 m ずつ・Enter で切り替え）"></canvas></div>
       <p class="pick" id="s-pick" hidden>選んだ反射 <b id="s-pick-v"></b></p>
