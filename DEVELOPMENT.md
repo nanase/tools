@@ -51,6 +51,14 @@ GitHub Actions（[.github/workflows/ci.yml](.github/workflows/ci.yml)）が、PR
 - 設定は [renovate.json](renovate.json)
 - TypeScript は 6 系、Node は v26 系に留める
 - 自動ではマージしない
+- 公開直後に乗っ取られた版を避けるため、依存の更新は公開から 3 日待つ
+  - Renovate の PR は [renovate.json](renovate.json) で待たせる。Node は公開日に時刻がないので 4 日待つ
+  - `bun.lock` に新しく入れる版は [bunfig.toml](bunfig.toml) で制限する
+    - 手元の `bun install`・`bun add` にも効く。すでにロックした版はそのまま使う
+  - 脆弱性の警告を受けて Renovate が作る PR は 3 日待たない
+    - 公開から 3 日たたない修正版が必要なときは、`bun.lock` の更新に失敗することがある
+    - 急ぐときは PR のブランチで `bun update <パッケージ名>@<修正版> --minimum-release-age=0` を打つ
+    - `git diff -- package.json bun.lock` で、修正版以外の版が入っていないことを確かめてからコミットする
 
 ## ページの説明文
 
@@ -174,7 +182,7 @@ bun run layout-shift --width 360 pcm # 幅を 1 つにする（既定は 360 と
 
 - ツールのテストは `test/<ツール>.test.ts` に置く
 - `src/lib/` のテストは `test/lib/`、`scripts/` のテストは `test/scripts/` に置く
-- ページを描いて確かめるテストは `test/pages/` に置く
+- ページを描いて確かめるテストと、全ページを横断して確かめる検査は `test/pages/` に置く
   - Astro の container API で `.astro` を描くので、[vitest.pages.config.ts](vitest.pages.config.ts) の Astro の設定で動く
   - ほかのテストは [vitest.config.ts](vitest.config.ts) の `unit` で動く
 - 複数のテストで使う補助は `test/helpers/` に置く
@@ -184,6 +192,27 @@ bun run layout-shift --width 360 pcm # 幅を 1 つにする（既定は 360 と
   - `fake-page.ts`: ページの入口を読み込むテストで、選択肢の操作と Worker の返事・失敗を試験から起こす代わり `fakeDom()`・`fakeChoice()`・`stubWorker()`
   - `matchers.ts`: 配列の近さを比べる `toBeCloseToArray(expected, tol)`。全テストで使える
 - 種付きの乱数は `src/lib/num/rng.ts` の算法を使う
+
+## 名前の衝突の検査
+
+CSS はページの中のどの要素にも効くので、共通の CSS とページの CSS で同じクラス名を使うと、互いの要素に当たって崩れます。`bun run test` が、次のものを見つけると落ちます。
+
+| 見つけるもの | テスト |
+| --- | --- |
+| 共通の CSS（2 ページ以上が読む CSS）と、同じページで読むほかの CSS の両方が、同じクラスを単独で定義している | [test/pages/class-collision.test.ts](test/pages/class-collision.test.ts) |
+| 1 つのページの HTML の中で、同じ id を 2 度使っている | [test/pages/markup.test.ts](test/pages/markup.test.ts) |
+| 本文や属性に、テンプレートの式の書き方（`${AF}`・`{deg}`）が展開されずに残っている | 同上 |
+
+- ページごとに読む CSS は、ページの `.astro` から import と CSS の `@import` をたどって集める
+  - どのページからもたどれない CSS があると落ちる。読み込み方を増やしたら、たどり方も足す
+- 単独の定義は、セレクタがクラス 1 つで要素を選ぶもの（`.x`・`.x:hover`・`.x::before`・`button.x`）
+  - ほかのクラスと組む（`.mf-row.on`）・祖先から指す（`#p-x .prow`）規則は数えない。状態の名前と、ページから共通の部品を指定する規則は衝突にしない
+- 見つかったら、ページ側のクラス名を変えて避ける（`.nt` → `.ntl`、`.mg` → `.ic-mg`）
+- クラス名の今ある衝突は、許可リストに載せてある
+  - [test/pages/class-collision-allowed.ts](test/pages/class-collision-allowed.ts)。名前・ページ・2 つの CSS で照合する
+  - 新しい衝突は足さない
+  - 直したら項目を消す。消し忘れるとテストが落ちる
+- id の重複には許可リストがない。1 つでもあると落ちる
 
 ## 網羅率
 

@@ -45,7 +45,7 @@ interface Result {
   sd: Spectrogram;
 }
 
-const root = $('#mp3'),
+const root = $('#mp3-page'),
   deck = new Deck(),
   starter = new PlayOnPick(deck),
   worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
@@ -353,7 +353,7 @@ for (const [i, [c, mode]] of figs.entries()) {
 
 /* ---------- 試聴 ---------- */
 /* 聴く音と同じ並び: 原音・MP3・閾値を超えた雑音（原音との差に対応） */
-const panes = $$<HTMLElement>('#mp3 .mp3-pane');
+const panes = $$<HTMLElement>('#mp3-page .mp3-pane');
 const panel: DeckPanel = new DeckPanel(deck, {
   root,
   keyClass: 'mp3-key',
