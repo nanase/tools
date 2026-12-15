@@ -47,7 +47,7 @@ export function results(meas: number | null, Y: Float64Array | null, n: number, 
     }
     case 'tri':
       mt = '3 組の光条のずれ（幾何光学）';
-      mv = rv(r.map((v) => sg3(v)).join(' / '), 'µm');
+      mv = `<span class="tri-v">${rv(r.map((v) => sg3(v)).join('\u00a0/ '), 'µm')}</span>`;
       ms = `3 組の差 ${(Math.max(...r) - Math.min(...r)).toFixed(2)} µm。光軸が合っていればそろいます`;
       et = '光条のずれ（扇 1）';
       ev = rv(sg3(r[0] / pitch), 'px');

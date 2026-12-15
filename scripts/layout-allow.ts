@@ -195,27 +195,4 @@ export const ALLOW: Allow[] = [
     why: '区切りボタンの文字（×600 など）が切れる',
     existing: true,
   },
-  {
-    page: 'biquad',
-    kind: 'text-clip',
-    selector: '#o-sum',
-    widths: [1000],
-    why: 'インパルス応答の総和の数値が切れる',
-    existing: true,
-  },
-  {
-    page: 'focusing-mask',
-    kind: 'text-clip',
-    selector: '#o-mv .u',
-    widths: [412],
-    why: '光条のずれの単位が切れる',
-    existing: true,
-  },
-  {
-    page: 'pendulum',
-    kind: 'text-clip',
-    selector: '#o-cl, #o-cl *',
-    why: '閉ループの極の一覧が状態 b で切れる',
-    existing: true,
-  },
 ];
