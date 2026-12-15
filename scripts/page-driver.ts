@@ -153,21 +153,25 @@ export interface Browser {
 /**
  * ヘッドレスのブラウザを起動して CDP でつなぐ。
  * 2D の canvas は GPU で描くと、GPU のメモリが足りないときにソフトウェアの描画へ移ることがあり、縁のなめらかさが変わる。
- * 負荷が高いときにだけ絵が変わるので、初めからソフトウェアで描く
+ * 負荷が高いときにだけ絵が変わるので、初めからソフトウェアで描く。bin を省くと scripts/headless.ts の browserBin() で探す
  */
-export async function launchBrowser(name: string): Promise<Browser> {
-  const { port, close } = launchHeadless(name, [
-    '--use-angle=swiftshader',
-    '--enable-unsafe-swiftshader',
-    '--disable-accelerated-2d-canvas',
-    '--autoplay-policy=no-user-gesture-required',
-    '--disable-background-timer-throttling',
-    '--disable-renderer-backgrounding',
-    '--disable-backgrounding-occluded-windows',
-    '--force-color-profile=srgb',
-    '--force-device-scale-factor=1',
-    '--hide-scrollbars',
-  ]);
+export async function launchBrowser(name: string, bin?: string): Promise<Browser> {
+  const { port, close } = launchHeadless(
+    name,
+    [
+      '--use-angle=swiftshader',
+      '--enable-unsafe-swiftshader',
+      '--disable-accelerated-2d-canvas',
+      '--autoplay-policy=no-user-gesture-required',
+      '--disable-background-timer-throttling',
+      '--disable-renderer-backgrounding',
+      '--disable-backgrounding-occluded-windows',
+      '--force-color-profile=srgb',
+      '--force-device-scale-factor=1',
+      '--hide-scrollbars',
+    ],
+    bin,
+  );
   const { webSocketDebuggerUrl } = await cdp(port).catch((e: unknown) => {
     close();
     throw e;

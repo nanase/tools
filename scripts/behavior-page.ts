@@ -86,6 +86,8 @@ export function prelude(
   /* CSS の transition と animation は実時間で進み、visibility の切り替わりで本文に出る・出ないが揺れる。止めて端の状態にする */
   const still = document.createElement('style');
   still.textContent = '*,*::before,*::after{transition:none!important;animation-play-state:paused!important}';
+  /* scripts/layout-page.ts がページの CSS を外すときに、これは残す */
+  still.dataset.still = '';
   const putStill = () => (document.head ?? document.documentElement).append(still);
   if (document.documentElement) putStill();
   else
