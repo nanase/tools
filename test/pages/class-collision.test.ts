@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import postcss from 'postcss';
+import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 import { ALLOWED } from './class-collision-allowed';
 
@@ -19,15 +20,42 @@ const ALIAS: [string, string][] = Object.entries(
   JSON.parse(readFileSync(join(ROOT, 'tsconfig.json'), 'utf8')).compilerOptions.paths as Record<string, string[]>,
 ).map(([k, [v]]) => [k.replace(/\*$/, ''), join(ROOT, v.replace(/\*$/, ''))]);
 
-/** import の指定。静的な import・export … from・動的な import()・.astro の script の中の import を拾い、import type は除く */
-const IMPORT = /(?:^|[\s;>])(?:import|export)(?!\s+type\s)\s*(?:\(\s*|[^'"();]*?\sfrom\s+|\s)['"]([^'"]+)['"]/gm;
-const importsOf = (code: string): string[] => [...code.matchAll(IMPORT)].map((m) => m[1]);
+/** TypeScript のコードが実行時に読み込む先（import・export … from・import()）。型だけの読み込みとコメントは除く */
+function tsImportsOf(code: string): string[] {
+  const out: string[] = [];
+  const visit = (n: ts.Node): void => {
+    if (ts.isImportDeclaration(n) && !n.importClause?.isTypeOnly && ts.isStringLiteral(n.moduleSpecifier))
+      out.push(n.moduleSpecifier.text);
+    else if (ts.isExportDeclaration(n) && !n.isTypeOnly && n.moduleSpecifier && ts.isStringLiteral(n.moduleSpecifier))
+      out.push(n.moduleSpecifier.text);
+    else if (
+      ts.isCallExpression(n) &&
+      n.expression.kind === ts.SyntaxKind.ImportKeyword &&
+      n.arguments[0] &&
+      ts.isStringLiteralLike(n.arguments[0])
+    )
+      out.push(n.arguments[0].text);
+    ts.forEachChild(n, visit);
+  };
+  visit(ts.createSourceFile('x.ts', code, ts.ScriptTarget.Latest, false, ts.ScriptKind.TS));
+  return out;
+}
+
+/** ファイルが読み込む先。.astro はフロントマターと、束ねられる script（is:inline でないもの）の中を見る */
+function importsOf(text: string, astro: boolean): string[] {
+  if (!astro) return tsImportsOf(text);
+  const front = text.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? '';
+  const scripts = [...text.matchAll(/<script\b(?![^>]*\bis:inline)[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+  return [front, ...scripts].flatMap(tsImportsOf);
+}
+
 /** CSS の @import の指定 */
 function cssImportsOf(css: string): string[] {
   const out: string[] = [];
   postcss.parse(css).walkAtRules('import', (r) => {
-    const m = r.params.match(/^(?:url\(\s*)?['"]?([^'")\s]+)/);
-    if (m) out.push(m[1]);
+    const m = r.params.match(/^(?:url\(\s*)?(?:"([^"]*)"|'([^']*)'|([^'")\s]+))/);
+    const spec = m?.[1] ?? m?.[2] ?? m?.[3];
+    if (spec) out.push(spec);
   });
   return out;
 }
@@ -61,7 +89,7 @@ function cssOf(file: string, seen = new Set<string>()): string[] {
     });
   if (file.endsWith('.css')) return [slash(relative(SRC, file)), ...follow(cssImportsOf(text()))];
   if (!/\.(astro|ts)$/.test(file)) return [];
-  return follow(importsOf(text()));
+  return follow(importsOf(text(), file.endsWith('.astro')));
 }
 
 /** ページの名前（src/pages/ からの相対パス、.astro を除く）→ 読む CSS */
@@ -71,26 +99,61 @@ const pageCss = new Map(
     .map((f) => [slash(f).replace(/\.astro$/, ''), [...new Set(cssOf(join(SRC, 'pages', f)))]]),
 );
 
+/** CSS の識別子のエスケープ（\6e ・\+）を元の文字に戻す */
+const cssUnescape = (id: string): string =>
+  id.replace(/\\([0-9a-fA-F]{1,6}) ?|\\(.)/gsu, (_, hex: string | undefined, ch: string | undefined) =>
+    hex ? String.fromCodePoint(Number.parseInt(hex, 16)) : (ch ?? ''),
+  );
+
 /** セレクタが 1 つのクラスだけで要素を選ぶとき（.x・.x:hover・.x::before・.x[hidden]・button.x）、そのクラス名。
-   祖先や兄弟の条件があるもの（.prow .v）と、ほかのクラスや id と組むもの（.mf-row.on・#x.prow）は null */
+   祖先や兄弟の条件があるもの（.prow .v）と、ほかのクラスや id と組むもの（.mf-row.on・#x.prow・.on:is(.mf-row)）は null */
 function soleClass(selector: string): string | null {
-  /* 括弧と属性の中（引用符の中を含む）を除いた、外側の文字だけを見る */
+  /* 括弧と属性の中（引用符の中を含む）を除いた外側の文字と、外側の :is()・:where() の中身を分ける。
+     エスケープは、括弧や結合子と取り違えないよう先に 1 まとまりで読む。外側の文字ではエスケープを残し、plain では _ に置き換える */
+  const t = selector.trim();
   let s = '';
+  let plain = '';
   let depth = 0;
   let quote = '';
-  for (const ch of selector.trim()) {
+  let arg = '';
+  let collect = false;
+  const anyOf: string[] = [];
+  for (let i = 0; i < t.length; i++) {
+    let ch = t[i];
+    if (ch === '\\') {
+      ch += t.slice(i + 1).match(/^(?:[0-9a-fA-F]{1,6} ?|[\s\S])/u)?.[0] ?? '';
+      i += ch.length - 1;
+      if (depth === 0) {
+        s += ch;
+        plain += '_';
+      } else arg += '_';
+      continue;
+    }
     if (quote) {
       if (ch === quote) quote = '';
       continue;
     }
     if (depth > 0 && (ch === '"' || ch === "'")) quote = ch;
-    else if (ch === '(' || ch === '[') depth++;
-    else if (ch === ')' || ch === ']') depth--;
-    else if (depth === 0) s += ch;
+    else if (ch === '(' || ch === '[') {
+      if (depth === 0) {
+        collect = ch === '(' && /:(?:is|where)$/.test(plain);
+        arg = '';
+      } else arg += ch;
+      depth++;
+    } else if (ch === ')' || ch === ']') {
+      depth--;
+      if (depth > 0) arg += ch;
+      else if (collect) anyOf.push(arg);
+    } else if (depth === 0) {
+      s += ch;
+      plain += ch;
+    } else arg += ch;
   }
-  if (/[\s>+~#]/.test(s)) return null;
-  const classes = [...s.matchAll(/\.((?:[\w-]|[^\p{ASCII}]|\\.)+)/gu)];
-  return classes.length === 1 ? classes[0][1] : null;
+  if (/[\s>+~#]/.test(plain)) return null;
+  /* :is(.a,#b) のように、どの選択肢もクラスか id を求めるなら、ほかのクラスと組むのと同じ */
+  if (anyOf.some((a) => a.split(',').every((x) => /[.#]/.test(x)))) return null;
+  const classes = [...s.matchAll(/\.((?:[\w-]|[^\p{ASCII}]|\\(?:[0-9a-fA-F]{1,6} ?|[\s\S]))+)/gu)];
+  return classes.length === 1 ? cssUnescape(classes[0][1]) : null;
 }
 
 /** CSS が単独で定義するクラス名。入れ子の規則（#p-x{.prow{…}}）は祖先から指すので数えない */
@@ -136,7 +199,7 @@ function collisions(pages: Map<string, string[]>, read: (css: string) => string)
 }
 
 /** 照合のキー。2 つの CSS は名前の順に並べ、どちらを共通の CSS と数えるかが変わってもキーを変えない */
-const key = (c: Collision): string => `.${c.name}: ${c.page}（${[c.base, c.over].sort().join(' と ')}）`;
+const key = (c: Collision): string => JSON.stringify([c.name, c.page, ...[c.base, c.over].sort()]);
 
 describe('クラス名の衝突', () => {
   const found = collisions(pageCss, (f) => readFileSync(join(SRC, f), 'utf8'));
@@ -245,18 +308,24 @@ describe('衝突の見分け方', () => {
     ["import Panel from '@components/Panel.astro';", ['@components/Panel.astro']],
     ["import {\n  a,\n  b,\n} from './params';", ['./params']],
     ["export { a } from './a';", ['./a']],
-    ["const m = await import('./panel.css');", ['./panel.css']],
-    ["<script>import './client';</script>", ['./client']],
-    ["import type { A } from './types';\nimport.meta.glob('./x/*.astro');", []],
+    ["const [m] = await Promise.all([import('./panel.css')]);", ['./panel.css']],
+    ["import type { A } from './types';\nexport type { B } from './b';\ntype M = typeof import('./m');", []],
+    ["// import './unused.css';\n/* import './old.css'; */", []],
+    ["const g = import.meta.glob('**/*.astro');\nimport './after.css';", ['./after.css']],
   ])('%s の読み込み先を拾う', (code, want) => {
-    expect(importsOf(code)).toEqual(want);
+    expect(importsOf(code, false)).toEqual(want);
+  });
+
+  it('.astro はフロントマターと、束ねる script の中だけを見る', () => {
+    const astro =
+      "---\nimport A from './a.astro';\n---\n<p>import './text.css';</p>\n<script>import './client';</script>\n<script is:inline>import './inline';</script>";
+    expect(importsOf(astro, true)).toEqual(['./a.astro', './client']);
   });
 
   it('CSS の @import をたどる', () => {
-    expect(cssImportsOf('@import \'./panel.css\';@import url("./a.css") screen;.x{}')).toEqual([
-      './panel.css',
-      './a.css',
-    ]);
+    expect(
+      cssImportsOf('@import "./theme (dark).css";@import url(\'./a.css\') screen;@import url(./b.css);.x{}'),
+    ).toEqual(['./theme (dark).css', './a.css', './b.css']);
   });
 
   it.each([
@@ -275,6 +344,13 @@ describe('衝突の見分け方', () => {
     ['.x[data-a="] a"]', 'x'],
     ['.音名', '音名'],
     ['.nt音名', 'nt音名'],
+    ['.\\6e t', 'nt'],
+    ['.foo\\+bar', 'foo+bar'],
+    ['.nt\\(a\\)', 'nt(a)'],
+    ['.x[data-a="a\\""].on', null],
+    ['.on:is(.mf-row)', null],
+    ['.m-sub:where(.sans,#x)', null],
+    ['.x:is(:hover,:focus-visible)', 'x'],
   ])('%s → %s', (selector, name) => {
     expect(soleClass(selector)).toBe(name);
   });

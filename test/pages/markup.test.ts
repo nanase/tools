@@ -17,32 +17,62 @@ const DUPLICATE_IDS: Record<string, Record<string, number>> = {
   'state-machine': { 'sm-hwa': 5 },
 };
 
-/** コメントと、script・style の中身を除いた HTML。script・style のタグ自体は残す */
+/** 中身をタグとして読まない要素（script・style・textarea）の中身とコメントを除いた HTML。要素のタグ自体は残す */
 const markup = (html: string): string =>
   html
-    .replace(/<!--[\s\S]*?-->/g, '')
-    .replace(/(<(script|style)\b(?:"[^"]*"|'[^']*'|[^'">])*>)[\s\S]*?<\/\2>/gi, '$1</$2>');
+    .replace(/(<(script|style|textarea)\b(?:"[^"]*"|'[^']*'|[^'">])*>)[\s\S]*?<\/\2\s*>/gi, '$1</$2>')
+    .replace(/<!--[\s\S]*?-->/g, '');
 
 /** 開始タグの属性の並び。属性の値の中の > で切らない */
 const TAG = /<[a-zA-Z][^\s/>]*((?:\s+[^\s=/>]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+))?)*)\s*\/?>/g;
 const ATTR = /([^\s=/>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g;
+/** 開始タグの属性（名前と値） */
+const attrsOf = (attrs: string): [string, string | undefined][] =>
+  [...attrs.matchAll(ATTR)].map(([, k, ...v]) => [k.toLowerCase(), v.find((x) => x !== undefined)]);
 
 /** 2 度以上使われている id と、その回数 */
 function duplicateIds(html: string): Record<string, number> {
   const seen = new Map<string, number>();
   for (const [, attrs] of markup(html).matchAll(TAG))
-    for (const [, k, ...v] of attrs.matchAll(ATTR)) {
-      const id = v.find((x) => x !== undefined);
-      if (k.toLowerCase() === 'id' && id !== undefined) seen.set(id, (seen.get(id) ?? 0) + 1);
-    }
+    for (const [k, id] of attrsOf(attrs)) if (k === 'id' && id !== undefined) seen.set(id, (seen.get(id) ?? 0) + 1);
   return Object.fromEntries([...seen].filter(([, n]) => n > 1));
 }
 
+/** 文字の中の ${…}。中の波括弧と引用符を数えて閉じ括弧を探す */
+function templateExprs(text: string): string[] {
+  const out: string[] = [];
+  for (let at = text.indexOf('${'); at >= 0; at = text.indexOf('${', at + 2)) {
+    let depth = 0;
+    let quote = '';
+    for (let i = at + 1; i < text.length; i++) {
+      const ch = text[i];
+      if (quote) {
+        if (ch === '\\') i++;
+        else if (ch === quote) quote = '';
+      } else if (ch === '"' || ch === "'" || ch === '`') quote = ch;
+      else if (ch === '{') depth++;
+      else if (ch === '}' && --depth === 0) {
+        out.push(text.slice(at, i + 1));
+        break;
+      }
+    }
+  }
+  return out;
+}
+
 /** 本文と属性の値に残った、テンプレートの式の書き方（`${AF}`・`{deg}`）。
-   数式の括弧（<mo>{</mo>）や回数の指定（r{2,3}）は拾わない。コードを見せる code・pre・textarea の中は見ない */
+   数式の括弧（<mo>{</mo>）や回数の指定（r{2,3}）は拾わない。コードを見せる code・pre と textarea の中身は見ないが、タグの属性は見る */
 function unexpanded(html: string): string[] {
-  const text = markup(html).replace(/<(code|pre|textarea)\b[\s\S]*?<\/\1>/gi, '');
-  return [...text.matchAll(/\$\{[^{}]{0,200}\}|\{[A-Za-z_$][\w$.]*\}/g)].map((m) => m[0]);
+  const h = markup(html).replace(/(<(code|pre)\b(?:"[^"]*"|'[^']*'|[^'">])*>)[\s\S]*?<\/\2\s*>/gi, '$1</$2>');
+  const pieces = [
+    ...h.split(/<[^>]*?(?:"[^"]*"|'[^']*'|[^'">])*>/),
+    ...[...h.matchAll(TAG)].flatMap(([, attrs]) => attrsOf(attrs).map(([, v]) => v ?? '')),
+  ];
+  return pieces.flatMap((t) => {
+    const exprs = templateExprs(t);
+    const rest = exprs.reduce((r, e) => r.replace(e, ''), t);
+    return [...exprs, ...(rest.match(/\{[A-Za-z_$][\w$.]*\}/g) ?? [])];
+  });
 }
 
 /** ページの名前 → 描いた HTML */
@@ -76,6 +106,12 @@ describe('id の重複', () => {
     ['属性の値に > がある要素', '<b id="x"></b><div title="a > b" id="x"></div>', { x: 2 }],
     ['単引用符と引用符のない id', "<b id='x'></b><i id=x></i>", { x: 2 }],
     ['コメントの中の要素は数えない', '<!--<p id="x"></p>--><b id="x"></b><b data-id="x"></b>', {}],
+    [
+      'script の文字列の <!-- でコメントにしない',
+      '<script>const o = "<!--";</script><p id="x"></p><i id="x"></i><!-- end -->',
+      { x: 2 },
+    ],
+    ['textarea の中身の文字は要素として数えない', '<textarea><b id=x></b></textarea><p id=x></p>', {}],
   ])('%s', (_, h, want) => {
     expect(duplicateIds(h)).toEqual(want);
   });
@@ -94,13 +130,16 @@ describe('展開されていない {…}', () => {
     ['属性の値', '<button aria-label="{label}"></button>', ['{label}']],
     // biome-ignore lint/suspicious/noTemplateCurlyInString: 展開されずに残った式の文字そのものを試す
     ['比較や引用符を含む式', '<p>${a > b ? 1 : 0}・${label ?? "不明"}</p>', ['${a > b ? 1 : 0}', '${label ?? "不明"}']],
+    // biome-ignore lint/suspicious/noTemplateCurlyInString: 展開されずに残った式の文字そのものを試す
+    ['中に波括弧のある式', '<p>${format(v, { digits: 2 })}</p>', ['${format(v, { digits: 2 })}']],
+    ['textarea の属性', '<textarea aria-label="{label}">{x}</textarea>', ['{label}']],
   ])('%s を見つける', (_, h, want) => {
     expect(unexpanded(h)).toEqual(want);
   });
 
   it('式の括弧、回数の指定、コードの中は拾わない', () => {
     const h =
-      '<math><mo>{</mo><mi>a</mi><mo>}</mo></math><p>r{2,3} は rr(r|ε)、{m,n} は複製</p><p><code>(a|b){k}</code></p><pre>:root {\n}</pre>';
+      '<math><mo>{</mo><mi>a</mi><mo>}</mo></math><p>r{2,3} は rr(r|ε)、{m,n} は複製</p><p><code>(a|b){k}</code></p><pre>:root {\n}</pre><p>$</p><p>{</p><p>}</p>';
     expect(unexpanded(h)).toEqual([]);
   });
 });
