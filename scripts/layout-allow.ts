@@ -1,7 +1,7 @@
 /**
  * bun run layout の許可リスト。意図したはみ出し・重なりなどを、ページとセレクタで外す。
- * selector は崩れを出した要素（重なりでは 2 つのどちらか）に Element.matches で合わせる。
- * kind を省くと、どの種類にも合う。why には、なぜ外すかを書く。
+ * selector は崩れを出した要素（重なりでは 2 つのどちらか）に Element.matches で合わせる。重なりでは pair で相手も絞れる。
+ * kind を省くと、どの種類にも合う。widths を省くと、どの幅にも合う。why には、なぜ外すかを書く。
  * 前からある崩れ（直す前提で外しておくもの）には existing: true を付け、直したら項目を消す
  */
 import type { Kind } from './layout-page';
@@ -11,6 +11,10 @@ export interface Allow {
   page: string;
   kind?: Kind;
   selector: string;
+  /** 重なりの相手のセレクタ */
+  pair?: string;
+  /** 合わせる幅 [px] */
+  widths?: number[];
   why: string;
   /** 前からある崩れ。意図した作りではない */
   existing?: true;
@@ -21,16 +25,30 @@ export const ALLOW: Allow[] = [
     page: '*',
     kind: 'overlap',
     selector: '.thm .thm-sys',
+    pair: '.thm .thm-sw',
     why: '配色の切り替え。つまみ（.thm-sw）が「端末に合わせる」の右の余白に重なる作り',
   },
   {
     page: '*',
     kind: 'overlap',
     selector: '.clps>.pha button',
+    pair: '.clps>summary',
     why: '畳める枠の見出し（summary）の右端に、戻すボタンなどを重ねて置く作り',
   },
-  { page: '*', kind: 'overlap', selector: '.kk', why: '鍵盤（OctaveKeyboard）。黒鍵を白鍵の上に重ねる' },
-  { page: 'temperament', kind: 'overlap', selector: '#kb button', why: '鍵盤。黒鍵を白鍵の上に重ねる' },
+  {
+    page: '*',
+    kind: 'overlap',
+    selector: '.kk',
+    pair: '.kk',
+    why: '鍵盤（OctaveKeyboard）。黒鍵を白鍵の上に重ねる',
+  },
+  {
+    page: 'temperament',
+    kind: 'overlap',
+    selector: '#kb button',
+    pair: '#kb button',
+    why: '鍵盤。黒鍵を白鍵の上に重ねる',
+  },
   {
     page: 'temperament',
     kind: 'frame-overflow',
@@ -109,63 +127,88 @@ export const ALLOW: Allow[] = [
     page: '*',
     kind: 'invisible',
     selector: '.sbar>*',
-    why: '図の上のステータスの行で、最後の表示が 412 px などで幅 0 まで縮んで消える',
+    widths: [412],
+    why: '図の上のステータスの行で、最後の表示が幅 0 まで縮んで消える',
+    existing: true,
+  },
+  {
+    page: 'jjy-decoder',
+    kind: 'invisible',
+    selector: '.sbar>*',
+    widths: [1000, 1280],
+    why: '図の上のステータスの行で、最後の表示が幅 0 まで縮んで消える',
+    existing: true,
+  },
+  {
+    page: 'pendulum',
+    kind: 'invisible',
+    selector: '.sbar>*',
+    widths: [1000],
+    why: '図の上のステータスの行で、最後の表示が幅 0 まで縮んで消える',
     existing: true,
   },
   {
     page: 'kalman',
     kind: 'page-overflow',
     selector: '#subst math',
-    why: '理論の節の数式が 412 px で横にはみ出す',
+    widths: [412],
+    why: '理論の節の数式が横にはみ出す',
     existing: true,
   },
   {
     page: 'timer555',
     kind: 'page-overflow',
     selector: '.thy-body math',
-    why: '理論の節の数式が 412 px で横にはみ出す',
+    widths: [412],
+    why: '理論の節の数式が横にはみ出す',
     existing: true,
   },
   {
     page: 'engine',
     kind: 'text-clip',
     selector: '#p-pr .seg button',
-    why: '区切りボタンの文字（±5 kPa）が 412 px で切れる',
+    widths: [412],
+    why: '区切りボタンの文字（±5 kPa）が切れる',
     existing: true,
   },
   {
     page: 'fm-synthesizer',
     kind: 'text-clip',
     selector: '#p-dst .seg button',
-    why: '区切りボタンの文字（チャンネルと同じ番号）が 412 px で切れる',
+    widths: [412],
+    why: '区切りボタンの文字（チャンネルと同じ番号）が切れる',
     existing: true,
   },
   {
     page: 'logic-gates',
     kind: 'text-clip',
     selector: '#p-wave .seg button',
-    why: '区切りボタンの文字（塗りつぶし）が 412 px で切れる',
+    widths: [412],
+    why: '区切りボタンの文字（塗りつぶし）が切れる',
     existing: true,
   },
   {
     page: 'moon',
     kind: 'text-clip',
     selector: '#p-sp .seg button',
-    why: '区切りボタンの文字（×600 など）が 412 px で切れる',
+    widths: [412],
+    why: '区切りボタンの文字（×600 など）が切れる',
     existing: true,
   },
   {
     page: 'biquad',
     kind: 'text-clip',
     selector: '#o-sum',
-    why: 'インパルス応答の総和の数値が 1000 px で切れる',
+    widths: [1000],
+    why: 'インパルス応答の総和の数値が切れる',
     existing: true,
   },
   {
     page: 'focusing-mask',
     kind: 'text-clip',
     selector: '#o-mv .u',
-    why: '光条のずれの単位が 412 px で切れる',
+    widths: [412],
+    why: '光条のずれの単位が切れる',
     existing: true,
   },
   {

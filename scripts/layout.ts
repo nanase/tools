@@ -14,13 +14,15 @@
  * 状態
  * - 既定: 開いた直後
  * - a・b: scripts/behavior.ts と同じ。数値の行と選択肢を動かした設定を読み込みの前に書いて開き直す
- *   （設定は 1 つ目の幅の「既定」で作る）
- * - メニュー: 「既定」で開いたまま上部のメニューを開き、メニューの中だけを調べる
+ *   （設定は scripts/behavior.ts と同じ幅 1280 で開いて作る）
+ * - メニュー: 「既定」と同じ回で上部のメニューを開き、メニューの中だけを調べて閉じる
+ * ページに無い状態（メニューのボタンが無いなど）は飛ばして名前を出す。どの状態も調べられなければ失敗とする。
+ * Chrome は環境変数 CHROME で指せる
  * 崩れを見つけた組み合わせは開き直し、2 回とも出たものだけを数える（1 回目だけのものは揺れとして名前を出す）。
  * ページを開いてから揺れを除く仕組みは scripts/behavior.ts と同じ（scripts/page-driver.ts）
  */
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
-import { join, relative, resolve } from 'node:path';
+import { existsSync, mkdirSync, realpathSync, writeFileSync } from 'node:fs';
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { derive } from './behavior-page';
 import { chromeBin } from './headless';
@@ -39,8 +41,10 @@ const EXPAND_MS = 600;
 const MENU_MS = 400;
 /** スクリーンショットを撮るのを待つ実時間の上限 [ms]（ページの下の方を撮ると返らないことがある） */
 const SHOT_MS = 30000;
-/** 1 つの組み合わせ・状態で撮るスクリーンショットの数の上限 */
+/** 1 回の撮影（1 つの組み合わせ・状態で、畳んだところを開く前か後）で撮るスクリーンショットの数の上限 */
 const SHOTS_MAX = 8;
+/** 1 枚の高さの上限 [px] */
+const SHOT_H = 4000;
 const KIND_JA: Record<Kind, string> = {
   'page-overflow': '文書の横のはみ出し',
   'frame-overflow': '枠からのはみ出し',
@@ -86,6 +90,17 @@ const STATES = ['既定', 'a', 'b', 'メニュー'] as const;
 type StateId = (typeof STATES)[number];
 
 /* ---------- 引数 ---------- */
+/** dir が root の中か。まだ無いフォルダは、ある先祖までたどってリンクを解いてから比べる */
+function inside(root: string, dir: string): boolean {
+  let real = dir;
+  const rest: string[] = [];
+  while (!existsSync(real) && dirname(real) !== real) {
+    rest.unshift(basename(real));
+    real = dirname(real);
+  }
+  const rel = relative(root, join(realpathSync(real), ...rest));
+  return rel === '' || (rel !== '..' && !rel.startsWith(`..${sep}`) && !isAbsolute(rel));
+}
 function usage(msg?: string): never {
   failUsage(
     '使い方:\n  bun run layout [ページ…] [--width 412t,1000,1280] [--add-width 719,720] [--scheme light,dark,auto]\n' +
@@ -94,8 +109,20 @@ function usage(msg?: string): never {
   );
 }
 const args = process.argv.slice(2);
-const opt = (k: string) => takeOpt(args, k, usage);
-const list = (v: string | undefined) => (v === undefined ? undefined : v.split(',').filter(Boolean));
+/** 値が次のオプション（--…）なら、値を書き忘れたとみなす */
+const opt = (k: string) => {
+  const v = takeOpt(args, k, usage);
+  if (v?.startsWith('--')) usage(`${k} の値がありません`);
+  return v;
+};
+/** カンマで区切った値。空の項目は誤りとし、重なりは 1 つにする */
+const list = (k: string) => {
+  const v = opt(k);
+  if (v === undefined) return undefined;
+  const xs = v.split(',');
+  if (xs.some((x) => !x)) usage(`${k} の値 ${v} に空の項目があります`);
+  return [...new Set(xs)];
+};
 const parseWidth = (s: string): Width => {
   const m = /^(\d+)(t?)$/.exec(s);
   if (!m) usage(`幅 ${s} が読めません（412t や 1000 の形で渡してください）`);
@@ -105,22 +132,22 @@ const parseWidth = (s: string): Width => {
   return { id: s, width, height: mobile ? 915 : 900, mobile };
 };
 const DEFAULT_WIDTHS = ['412t', '1000', '1280'];
-const widthArg = list(opt('--width')),
-  addWidth = list(opt('--add-width'));
+const widthArg = list('--width'),
+  addWidth = list('--add-width');
 const widths = [...new Set([...(widthArg ?? DEFAULT_WIDTHS), ...(addWidth ?? [])])].map(parseWidth);
-const schemeArg = list(opt('--scheme'));
+const schemeArg = list('--scheme');
 const schemes = (schemeArg ?? ['light']) as SchemeId[];
-for (const s of schemes) if (!(s in SCHEMES)) usage(`配色 ${s} はありません（light・dark・auto）`);
-const states = (list(opt('--state')) ?? [...STATES]) as StateId[];
+for (const s of schemes) if (!Object.hasOwn(SCHEMES, s)) usage(`配色 ${s} はありません（light・dark・auto）`);
+const stateArg = list('--state');
+const states = (stateArg ?? [...STATES]) as StateId[];
 for (const s of states) if (!STATES.includes(s)) usage(`状態 ${s} はありません（${STATES.join('・')}）`);
 const par = Number(opt('--par') ?? 4);
 if (!Number.isInteger(par) || par < 1) usage('--par には 1 以上の整数を渡してください');
 const jsonOut = opt('--json'),
   shotsOpt = opt('--shots');
-const ROOT = fileURLToPath(new URL('..', import.meta.url));
+const ROOT = realpathSync(fileURLToPath(new URL('..', import.meta.url)));
 const shotsDir = shotsOpt ? resolve(shotsOpt) : null;
-if (shotsDir && !relative(ROOT, shotsDir).startsWith('..'))
-  usage('--shots には作業ツリーの外のフォルダを渡してください');
+if (shotsDir && inside(ROOT, shotsDir)) usage('--shots には作業ツリーの外のフォルダを渡してください');
 for (const a of args) if (a.startsWith('--')) usage(`${a} というオプションはありません`);
 const all = allPages();
 for (const p of args) if (!all.includes(p)) usage(`${p} というページはありません`);
@@ -154,29 +181,39 @@ interface Violation extends Found {
 
 const keyOf = (f: Found) => `${f.kind}|${f.el.path}|${f.other?.path ?? ''}`;
 
-/** ページの許可リスト（CheckCfg に渡す形）と、ALLOW の中の位置 */
-function allowFor(page: string): { cfg: CheckCfg['allow']; index: number[] } {
+/** ページと幅に当たる許可リスト（CheckCfg に渡す形）と、ALLOW の中の位置 */
+function allowFor(page: string, width: number): { cfg: CheckCfg['allow']; index: number[] } {
   const index: number[] = [];
   const cfg: CheckCfg['allow'] = [];
   ALLOW.forEach((a, i) => {
     if (a.page !== '*' && a.page !== page) return;
+    if (a.widths && !a.widths.includes(width)) return;
     index.push(i);
-    cfg.push({ kind: a.kind ?? null, selector: a.selector });
+    cfg.push({ kind: a.kind ?? null, selector: a.selector, pair: a.pair ?? null });
   });
   return { cfg, index };
 }
 
-/* 対象は Chrome だけ。headless.ts は Edge を先に探すので、BROWSER がなければ Chrome を渡す */
-if (!process.env.BROWSER) {
-  const chrome = chromeBin();
-  if (!chrome) usage('Chrome が見つかりません。環境変数 BROWSER で Chrome の実行ファイルを指してください');
-  process.env.BROWSER = chrome;
-}
+/*
+ * 対象は Chrome だけ。scripts/headless.ts の browserBin() は Edge を先に探し、BROWSER が Edge を指すこともあるので、
+ * Chrome を探して渡す。環境変数 CHROME で場所を指せる
+ */
+const chrome = process.env.CHROME ?? chromeBin();
+if (!chrome || !existsSync(chrome))
+  usage('Chrome が見つかりません。環境変数 CHROME で Chrome の実行ファイルを指してください');
 const srv = await serveDist(par);
-const browser = await launchBrowser('layout').catch((e: unknown) => {
+const browser = await launchBrowser('layout', chrome).catch((e: unknown) => {
   srv.close();
   throw e;
 });
+
+/** a・b の設定を作るときの開き方。scripts/behavior.ts と同じ */
+const DERIVE_COMBO: Combo = {
+  id: 'derive',
+  w: { id: '1280', width: 1280, height: 900, mobile: false },
+  /* 使わない。配色は visit() で scripts/behavior.ts に合わせる */
+  schemeId: 'light',
+};
 
 interface VisitOpts {
   page: string;
@@ -192,16 +229,26 @@ interface VisitOpts {
 }
 interface VisitResult {
   found: Map<StateId, Found[]>;
+  /** 調べなかった状態と理由 */
+  skipped: Map<StateId, string>;
   derived?: [string | null, string | null];
   shots: Map<StateId, Map<string, string>>;
+  /** ページが出した例外とコンソールのエラー */
+  errors: string[];
 }
 
-async function runChecks(h: PageHandle, page: string, scope: string | null, shared: string[]): Promise<Found[]> {
-  const cfg: CheckCfg = { tol: TOL, scope, shared, allow: allowFor(page).cfg };
+async function runChecks(
+  h: PageHandle,
+  page: string,
+  width: number,
+  scope: string | null,
+  shared: string[],
+): Promise<Found[]> {
+  const cfg: CheckCfg = { tol: TOL, scope, shared, allow: allowFor(page, width).cfg };
   return h.run<Found[]>(`(${checkLayout})(${JSON.stringify(cfg)})`);
 }
 
-/** 崩れの箇所を囲んで撮る。戻り値は崩れのキーからファイル名 */
+/** 崩れの箇所を囲んで撮る。戻り値は崩れのキーからファイル名。撮れなくても崩れの判定には響かせない */
 async function shoot(h: PageHandle, name: string, fs: Found[]): Promise<Map<string, string>> {
   const out = new Map<string, string>();
   if (!shotsDir || !fs.length) return out;
@@ -210,26 +257,28 @@ async function shoot(h: PageHandle, name: string, fs: Found[]): Promise<Map<stri
     { r: f.el.rect, color: KIND_COLOR[f.kind], label: `${i + 1} ${KIND_JA[f.kind]}` },
     ...(f.other ? [{ r: f.other.rect, color: '#868e96', label: `${i + 1} 相手` }] : []),
   ]);
-  await h.run(`(${markRects})(${JSON.stringify(marks)})`);
-  const [docW, docH] = await h.run<[number, number]>(
-    '[document.documentElement.scrollWidth, document.documentElement.scrollHeight]',
-  );
-  /* 崩れごとに周りを切り出す。重なる切り出しはまとめる */
-  const PAD = 60;
-  type Clip = { x0: number; y0: number; x1: number; y1: number; keys: string[] };
-  const clips: Clip[] = [];
-  for (const f of fs) {
-    const rs = [f.el.rect, ...(f.other ? [f.other.rect] : [])];
-    let c: Clip = {
-      x0: Math.min(...rs.map((r) => r[0])) - PAD,
-      y0: Math.min(...rs.map((r) => r[1])) - PAD,
-      x1: Math.max(...rs.map((r) => r[0] + r[2])) + PAD,
-      y1: Math.max(...rs.map((r) => r[1] + r[3])) + PAD,
-      keys: [keyOf(f)],
-    };
-    for (let i = clips.length - 1; i >= 0; i--) {
-      const d = clips[i] as Clip;
-      if (d.x0 < c.x1 && c.x0 < d.x1 && d.y0 < c.y1 && c.y0 < d.y1) {
+  try {
+    await h.run(`(${markRects})(${JSON.stringify(marks)})`);
+    const [docW, docH] = await h.run<[number, number]>(
+      '[document.documentElement.scrollWidth, document.documentElement.scrollHeight]',
+    );
+    /* 崩れごとに周りを切り出す。重なる切り出しは、まとめても高さが SHOT_H を超えなければまとめる */
+    const PAD = 60;
+    type Clip = { x0: number; y0: number; x1: number; y1: number; keys: string[] };
+    const clips: Clip[] = [];
+    for (const f of fs) {
+      const rs = [f.el.rect, ...(f.other ? [f.other.rect] : [])];
+      let c: Clip = {
+        x0: Math.min(...rs.map((r) => r[0])) - PAD,
+        y0: Math.min(...rs.map((r) => r[1])) - PAD,
+        x1: Math.max(...rs.map((r) => r[0] + r[2])) + PAD,
+        y1: Math.max(...rs.map((r) => r[1] + r[3])) + PAD,
+        keys: [keyOf(f)],
+      };
+      for (let i = clips.length - 1; i >= 0; i--) {
+        const d = clips[i] as Clip;
+        const overlaps = d.x0 < c.x1 && c.x0 < d.x1 && d.y0 < c.y1 && c.y0 < d.y1;
+        if (!overlaps || Math.max(c.y1, d.y1) - Math.min(c.y0, d.y0) > SHOT_H) continue;
         c = {
           x0: Math.min(c.x0, d.x0),
           y0: Math.min(c.y0, d.y0),
@@ -239,54 +288,65 @@ async function shoot(h: PageHandle, name: string, fs: Found[]): Promise<Map<stri
         };
         clips.splice(i, 1);
       }
+      clips.push(c);
     }
-    clips.push(c);
-  }
-  /* 仮想時間を止めたままだと撮影が返らないことがある（scripts/page-driver.ts の利用の癖） */
-  await h.s('Emulation.setVirtualTimePolicy', { policy: 'advance' });
-  for (const [i, c] of clips.slice(0, SHOTS_MAX).entries()) {
-    const x = Math.max(0, c.x0),
-      y = Math.max(0, c.y0),
-      w = Math.min(Math.max(docW, c.x1), c.x1) - x,
-      ht = Math.min(Math.min(docH, c.y1) - y, 4000);
-    if (w <= 0 || ht <= 0) continue;
-    const file = `${name}-${i + 1}.png`;
-    const r = (await Promise.race([
-      h.s('Page.captureScreenshot', {
-        format: 'png',
-        clip: { x, y, width: w, height: ht, scale: 1 },
-        captureBeyondViewport: true,
-      }),
-      new Promise<null>((ok) => setTimeout(() => ok(null), SHOT_MS)),
-    ])) as { data?: string } | null;
-    if (!r?.data) {
-      log(`  ${file} を撮れませんでした（${SHOT_MS / 1000} 秒で返りません）`);
-      continue;
+    /* 仮想時間を止めたままだと撮影が返らないことがある（scripts/page-driver.ts の利用の癖） */
+    await h.s('Emulation.setVirtualTimePolicy', { policy: 'advance' });
+    let n = 0;
+    for (const c of clips) {
+      if (n >= SHOTS_MAX) break;
+      const x = Math.max(0, c.x0),
+        y = Math.max(0, c.y0),
+        w = Math.min(docW, c.x1) - x,
+        ht = Math.min(docH, c.y1, y + SHOT_H) - y;
+      if (w <= 0 || ht <= 0) continue;
+      n++;
+      const file = `${name}-${n}.png`;
+      const r = (await Promise.race([
+        h.s('Page.captureScreenshot', {
+          format: 'png',
+          clip: { x, y, width: w, height: ht, scale: 1 },
+          captureBeyondViewport: true,
+        }),
+        new Promise<null>((ok) => setTimeout(() => ok(null), SHOT_MS)),
+      ]).catch((e: unknown) => {
+        log(`  ${file} を撮れませんでした: ${String(e).slice(0, 200)}`);
+        return null;
+      })) as { data?: string } | null;
+      if (!r?.data) {
+        log(`  ${file} を撮れませんでした（${SHOT_MS / 1000} 秒で返りません）`);
+        continue;
+      }
+      writeFileSync(join(shotsDir, file), Buffer.from(r.data, 'base64'));
+      for (const k of c.keys) out.set(k, file);
     }
-    writeFileSync(join(shotsDir, file), Buffer.from(r.data, 'base64'));
-    for (const k of c.keys) out.set(k, file);
+  } catch (e) {
+    log(`  ${name} を撮れませんでした: ${String(e).slice(0, 200)}`);
+  } finally {
+    /* 印を消し、仮想時間を止め直す（このあと調べ直すことがある） */
+    await h.run(`document.querySelector('[data-layout-marks]')?.remove()`).catch(() => undefined);
+    await h.s('Emulation.setVirtualTimePolicy', { policy: 'pause' }).catch(() => undefined);
   }
-  /* 印を消し、仮想時間を止め直す（このあと調べ直すことがある） */
-  await h.run(`document.querySelector('[data-layout-marks]')?.remove()`);
-  await h.s('Emulation.setVirtualTimePolicy', { policy: 'pause' });
   return out;
 }
 
 function visit(o: VisitOpts): Promise<VisitResult> {
-  const sc = SCHEMES[o.combo.schemeId];
+  /* a・b の設定を作る回は scripts/behavior.ts と同じく、端末の配色を明るくし、サイトの配色の設定は置かない */
+  const sc = o.derive ? ({ scheme: 'light', theme: null } as const) : SCHEMES[o.combo.schemeId];
+  const width = o.combo.w.width;
   return openPage(
     browser,
     {
       page: o.page,
       origin: o.origin,
-      viewport: { width: o.combo.w.width, height: o.combo.w.height, mobile: o.combo.w.mobile },
+      viewport: { width, height: o.combo.w.height, mobile: o.combo.w.mobile },
       scheme: sc.scheme,
       theme: sc.theme,
       storage: o.storage,
       audio: false,
     },
     async (h) => {
-      const res: VisitResult = { found: new Map(), shots: new Map() };
+      const res: VisitResult = { found: new Map(), skipped: new Map(), shots: new Map(), errors: [] };
       /** 調べた結果を状態へ足し、求められていれば撮る（撮るのは調べた直後。後で開いたところで矩形が動くため） */
       const pick = async (st: StateId, fs: Found[], tag: string) => {
         res.found.set(st, [...(res.found.get(st) ?? []), ...fs]);
@@ -304,29 +364,36 @@ function visit(o: VisitOpts): Promise<VisitResult> {
         return res;
       }
       const main = o.check.find((s) => s !== 'メニュー');
-      if (main) await pick(main, await runChecks(h, o.page, null, SHARED), '');
-      /* メニューは、畳んだところを開く前に見る（開いて本文がはみ出すと、ビューポートが広がってメニューまで広がる） */
+      if (main) await pick(main, await runChecks(h, o.page, width, null, SHARED), '');
+      /*
+       * メニューは、畳んだところを開く前に見る（開いて本文がはみ出すと、ビューポートが広がってメニューまで広がる）。
+       * メニューを見なくても同じだけ時間を進め、状態を 1 つだけ選んで流したときも、畳んだところを開く時刻をそろえる
+       */
       if (o.check.includes('メニュー')) {
         const toggle = `(() => { const b = document.getElementById('menuBtn'); if (!b) return false; b.click(); return true })()`;
-        res.found.set('メニュー', []);
         if (await h.run<boolean>(toggle)) {
           await h.advance(MENU_MS);
-          await pick('メニュー', await runChecks(h, o.page, '#menu', ['#menu']), '');
+          const open = await h.run<boolean>(
+            `(() => { const m = document.getElementById('menu'); return !!m && m.getClientRects().length > 0 })()`,
+          );
+          if (!open) throw new Error('メニューのボタンを押しても、メニュー（#menu）が出ません');
+          await pick('メニュー', await runChecks(h, o.page, width, '#menu', ['#menu']), '');
           await h.run(toggle);
           await h.advance(MENU_MS);
-        }
-      }
+        } else res.skipped.set('メニュー', 'メニューのボタン（#menuBtn）がない');
+      } else await h.advance(MENU_MS * 2);
       if (main) {
         /* 畳んだところを開いて、もう一度調べる。開く前にもあったものは数えない */
         if (await h.run<number>(`(${expandAll})()`)) {
           await h.advance(EXPAND_MS);
           const seen = new Set((res.found.get(main) ?? []).map(keyOf));
-          const more = (await runChecks(h, o.page, null, []))
+          const more = (await runChecks(h, o.page, width, null, []))
             .filter((f) => !seen.has(keyOf(f)))
             .map((f) => ({ ...f, opened: true }));
           await pick(main, more, '-開');
         }
       }
+      res.errors = [...h.errors];
       return res;
     },
   );
@@ -340,6 +407,12 @@ interface PageResult {
   /** 合った許可リストの番号 */
   allowUsed: Set<number>;
   failed: string[];
+  /** 調べなかった状態と理由 */
+  skipped: string[];
+  /** 調べた状態の数（組み合わせごとに数える） */
+  checked: number;
+  /** ページが出した例外とコンソールのエラー（崩れとは数えない） */
+  errors: string[];
   ms: number;
 }
 
@@ -348,28 +421,46 @@ const command = (page: string, c: Combo, st: StateId) =>
 
 async function record(page: string, origin: string): Promise<PageResult> {
   const t0 = Date.now();
-  const res: PageResult = { violations: [], swayed: [], allowUsed: new Set(), failed: [], ms: 0 };
-  const { index } = allowFor(page);
+  const res: PageResult = {
+    violations: [],
+    swayed: [],
+    allowUsed: new Set(),
+    failed: [],
+    skipped: [],
+    checked: 0,
+    errors: [],
+    ms: 0,
+  };
+  const skip = (s: string) => {
+    if (!res.skipped.includes(s)) res.skipped.push(s);
+  };
+  const wantA = states.includes('a'),
+    wantB = states.includes('b');
   /*
-   * a・b の設定は、1 つ目の組み合わせで開いた直後のページから作る（scripts/behavior.ts と同じ作り方）。
-   * 調べる回とは別に開く。調べる回では畳んだところを開くので、開いた状態が設定に残りうるため
+   * a・b の設定は、scripts/behavior.ts と同じ開き方（幅 1280）で開いた直後のページから作る。調べる幅や状態に依らないので、
+   * 1 つの状態だけを流し直しても同じ設定になる。調べる回とは別に開く（調べる回では畳んだところを開くので、それが設定に残りうる）
    */
-  let derived: [string | null, string | null] = [null, null];
-  if (states.includes('a') || states.includes('b')) {
-    const c = combos[0] as Combo;
-    const r = await visit({ page, origin, combo: c, storage: null, check: [], derive: true }).catch((e: unknown) => {
-      res.failed.push(`${page} ${c.id} a・b の設定の用意: ${String(e).slice(0, 300)}`);
-      return null;
-    });
-    derived = r?.derived ?? derived;
+  let derived: [string | null, string | null] | null = null;
+  if (wantA || wantB) {
+    const r = await visit({ page, origin, combo: DERIVE_COMBO, storage: null, check: [], derive: true }).catch(
+      (e: unknown) => {
+        res.failed.push(`${page} a・b の設定の用意: ${String(e).slice(0, 300)}`);
+        return null;
+      },
+    );
+    derived = r?.derived ?? null;
   }
-  const [a, b] = derived;
   /** 1 つの組み合わせで開く回 */
   const plan: { check: StateId[]; storage: string | null }[] = [];
   const first = states.filter((s) => s === '既定' || s === 'メニュー');
   if (first.length) plan.push({ check: first, storage: null });
-  if (states.includes('a') && a) plan.push({ check: ['a'], storage: a });
-  if (states.includes('b') && b && b !== a) plan.push({ check: ['b'], storage: b });
+  if (derived) {
+    const [a, b] = derived;
+    if (wantA && a) plan.push({ check: ['a'], storage: a });
+    else if (wantA) skip('a: 動かして保存される設定がない');
+    if (wantB && b && !(wantA && b === a)) plan.push({ check: ['b'], storage: b });
+    else if (wantB) skip(b ? 'b: a と同じ設定になる' : 'b: 動かして保存される設定がない');
+  }
   for (const c of combos)
     for (const v of plan) {
       const label = `${page} ${c.id} ${v.check.join('・')}`;
@@ -378,8 +469,12 @@ async function record(page: string, origin: string): Promise<PageResult> {
         return null;
       });
       if (!r1) continue;
+      res.checked += r1.found.size;
+      for (const [st, why] of r1.skipped) skip(`${st}: ${why}`);
+      for (const e of r1.errors) if (!res.errors.includes(e)) res.errors.push(e);
       for (const fs of r1.found.values())
-        for (const f of fs) if (f.allowed !== undefined) res.allowUsed.add(index[f.allowed] as number);
+        for (const f of fs)
+          if (f.allowed !== undefined) res.allowUsed.add(allowFor(page, c.w.width).index[f.allowed] as number);
       const bad = new Map<StateId, Set<string>>();
       for (const [st, fs] of r1.found) {
         const ks = fs.filter((f) => f.allowed === undefined).map(keyOf);
@@ -424,23 +519,33 @@ const started = Date.now();
 const violations: Violation[] = [];
 const swayed: string[] = [];
 const failed: string[] = [];
+const skipped: { page: string; why: string }[] = [];
+const pageErrors: { page: string; errors: string[] }[] = [];
+let checked = 0;
 const allowUsed = new Set<number>();
 const times: [string, number][] = [];
 const queue = [...pages];
 try {
   await Promise.all(
     Array.from({ length: Math.min(par, queue.length) }, async (_, w) => {
-      for (let page = queue.shift(); page && !browser.closed; page = queue.shift()) {
+      while (!browser.closed) {
+        const page = queue.shift();
+        if (!page) break;
         const r = await record(page, srv.origins[w] as string);
         times.push([page, r.ms]);
         violations.push(...r.violations);
         swayed.push(...r.swayed);
         failed.push(...r.failed);
+        skipped.push(...r.skipped.map((why) => ({ page, why })));
+        if (r.errors.length) pageErrors.push({ page, errors: r.errors });
+        checked += r.checked;
         for (const i of r.allowUsed) allowUsed.add(i);
         for (const f of r.failed) log(`── 調べられません ${f}`);
         log(
           `${page}  ${(r.ms / 1000).toFixed(1)} 秒  ${r.violations.length ? `崩れ ${r.violations.length} 件` : '崩れなし'}`,
         );
+        for (const s of r.skipped) log(`  調べなかった状態 ${s}`);
+        for (const e of r.errors.slice(0, 3)) log(`  ページのエラー ${e.slice(0, 200)}`);
         for (const v of r.violations) {
           const px = Object.entries(v.px)
             .map(([s, n]) => `${SIDE_JA[s]} ${n}px`)
@@ -472,8 +577,11 @@ log(
 );
 if (swayed.length)
   log(`1 回目だけに出て、開き直すと出なかった崩れ（揺れ）: ${swayed.length} 件\n  ${swayed.join('\n  ')}`);
-/* 全ページ・既定の組み合わせで流したときだけ、使われなかった許可を出す（減らせる候補） */
-const full = !args.length && !widthArg && !schemeArg && states.length === STATES.length;
+/*
+ * 全ページを既定の幅・配色・状態で流し、どのページも調べ終えたときだけ、使われなかった許可を出す（消せる候補）。
+ * 絞って流すと、その外の許可が使われないのは当たり前なので出さない
+ */
+const full = !args.length && !widthArg && !addWidth && !schemeArg && !stateArg && !failed.length;
 const unusedAllow = ALLOW.map((a, i) => ({ ...a, i })).filter((a) => !allowUsed.has(a.i));
 if (full && unusedAllow.length)
   log(
@@ -485,6 +593,7 @@ if (existing.length)
     `前からある崩れとして許可リストで外したもの（直したら消す）:\n  ${existing.map((a) => `${a.page} ${a.selector}  ${a.why}`).join('\n  ')}`,
   );
 if (shotsDir && violations.some((v) => v.shot)) log(`スクリーンショット: ${shotsDir}`);
+if (!checked && !failed.length) failed.push('どのページのどの状態も調べていません');
 log(`崩れ ${violations.length} 件、調べられない ${failed.length} 件`);
 if (jsonOut) {
   const body = `${JSON.stringify(
@@ -503,6 +612,8 @@ if (jsonOut) {
       violations,
       swayed,
       failed,
+      skipped,
+      pageErrors,
     },
     null,
     1,

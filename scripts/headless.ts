@@ -43,7 +43,6 @@ export function chromeBin(): string | null {
       'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
       '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
       '/usr/bin/google-chrome',
-      '/usr/bin/chromium',
     ].find((p) => existsSync(p)) ?? null
   );
 }
@@ -105,10 +104,9 @@ export interface Headless {
 
 /**
  * ヘッドレスのブラウザを起動する。プロファイルは一時フォルダの nanase-tools-<name>-o<このスクリプトの PID>-…。
- * PID を名前に入れるのは、scripts/reap.ps1 が使い手の終わったブラウザを見分けるため
+ * PID を名前に入れるのは、scripts/reap.ps1 が使い手の終わったブラウザを見分けるため。bin を省くと browserBin() で探す
  */
-export function launchHeadless(name: string, args: string[] = []): Headless {
-  const bin = browserBin();
+export function launchHeadless(name: string, args: string[] = [], bin = browserBin()): Headless {
   reap();
   const prof = mkdtempSync(join(tmpdir(), `nanase-tools-${name}-o${process.pid}-`)),
     port = 9300 + Math.floor(Math.random() * 600),

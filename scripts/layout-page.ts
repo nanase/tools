@@ -44,8 +44,11 @@ export interface CheckCfg {
    * 共通の部品（上部の帯・メニュー・フッター）の根のセレクタ。ページの CSS を外すと見た目が変わる要素を shared-style として出す
    */
   shared: string[];
-  /** 許可リスト。kind が null ならどの種類にも合う。合わせるのは el（重なりでは el か other） */
-  allow: { kind: Kind | null; selector: string }[];
+  /**
+   * 許可リスト。kind が null ならどの種類にも合う。合わせるのは el（重なりでは el か other）。
+   * pair があれば、重なりの相手がそれに合うときだけ合う
+   */
+  allow: { kind: Kind | null; selector: string; pair: string | null }[];
 }
 
 /**
@@ -87,7 +90,7 @@ export function checkLayout(cfg: CheckCfg): Found[] {
       }
       parts.unshift(s);
     }
-    return parts.join(' > ');
+    return parts.join(' > ') || 'html';
   };
   const labelOf = (el: Element) => {
     let s = el.localName;
@@ -110,7 +113,12 @@ export function checkLayout(cfg: CheckCfg): Found[] {
   });
 
   /* ---------- 箱の性質 ---------- */
-  const transparent = (c: string) => c === 'transparent' || /rgba?\([^)]*,\s*0\)$/.test(c) || /\/\s*0\)$/.test(c);
+  /** 色が透明か。計算後の色は rgb(r, g, b)・rgba(r, g, b, a)・color(… / a) の形で出る */
+  const transparent = (c: string) => {
+    if (c === 'transparent') return true;
+    const a = /\/\s*([\d.]+%?)\s*\)$/.exec(c) ?? /^rgba\([^,]+,[^,]+,[^,]+,\s*([\d.]+%?)\)$/.exec(c);
+    return !!a && Number.parseFloat(a[1] ?? '1') === 0;
+  };
   /** 枠か。四辺の罫線、背景、影のどれかがある、インラインでない箱 */
   const isFrame = (el: Element, cs: CSSStyleDeclaration) => {
     if (el === de || el === document.body || el.localName === 'main') return false;
@@ -136,11 +144,11 @@ export function checkLayout(cfg: CheckCfg): Found[] {
   /** 文字の箱になる操作する要素（中の文字がはみ出せば切れとみなす） */
   const isLabelBox = (el: Element, cs: CSSStyleDeclaration) =>
     isControl(el, cs) && el.localName !== 'input' && el.localName !== 'textarea';
-  /** 読み上げだけに残す箱（clip で 1 px に切る作り） */
+  /** 読み上げだけに残す箱（clip で切る作りか、絶対配置で 1 px 以下に縮めた作り） */
   const isSrOnly = (cs: CSSStyleDeclaration, r: DOMRect) =>
     (cs.clip !== 'auto' && cs.clip !== '') ||
     /inset\(50%|inset\(100%/.test(cs.clipPath) ||
-    (r.width <= 1 && r.height <= 1 && cs.overflow !== 'visible');
+    (cs.position === 'absolute' && r.width <= 1 && r.height <= 1);
 
   /* ---------- 先祖をたどる情報 ---------- */
   interface Info {
@@ -175,7 +183,7 @@ export function checkLayout(cfg: CheckCfg): Found[] {
 
   const infos: Info[] = [];
   const controls: Info[] = [];
-  /** 文書のはみ出しの元を数えた要素 */
+  /** 描かれている要素をたどり、範囲の中のものを調べる */
   const walk = (el: Element, parent: Info | null, scoped: boolean) => {
     const n = el.localName;
     if (n === 'head' || n === 'script' || n === 'style' || n === 'template' || n === 'noscript') return;
@@ -302,27 +310,36 @@ export function checkLayout(cfg: CheckCfg): Found[] {
       const text = (el.textContent ?? '').trim();
       const own = [...el.childNodes].some((c) => c.nodeType === 3 && (c.textContent ?? '').trim());
       const pv = ix.parent?.cs.visibility ?? 'visible';
+      /*
+       * 幅か高さが 0 でも、中身を切らなければ文字は見える（line-height: 0 の上付きなど）。
+       * 切る向きが 0 なら、子の文字も見えない
+       */
+      const zero =
+        cs.visibility === 'visible' &&
+        ((own && r.width === 0 && r.height === 0) ||
+          (!!text && r.width === 0 && clips(cs.overflowX)) ||
+          (!!text && r.height === 0 && clips(cs.overflowY)));
       if (text && cs.visibility !== 'visible' && pv === 'visible')
         found.push({ kind: 'invisible', el: refOf(el, r), px: {}, note: `visibility: ${cs.visibility}` });
-      /* 幅か高さが 0 でも、中身を切らなければ文字は見える（line-height: 0 の上付きなど） */ else if (
-        own &&
-        cs.visibility === 'visible' &&
-        ((r.width === 0 && r.height === 0) ||
-          (r.width === 0 && clips(cs.overflowX)) ||
-          (r.height === 0 && clips(cs.overflowY)))
-      )
-        found.push({ kind: 'invisible', el: refOf(el, r), px: {}, note: '大きさが 0' });
-      else if ((el.localName === 'canvas' || el.localName === 'img') && (r.width === 0 || r.height === 0))
+      else if (zero) {
+        /* 先祖が 0 に縮めて出したなら、子は出さない */
+        ix.over.add('zero');
+        if (!parentOver(ix, 'zero')) found.push({ kind: 'invisible', el: refOf(el, r), px: {}, note: '大きさが 0' });
+      } else if ((el.localName === 'canvas' || el.localName === 'img') && (r.width === 0 || r.height === 0))
         found.push({ kind: 'invisible', el: refOf(el, r), px: {}, note: '大きさが 0' });
     }
   };
 
-  /** 文字の切れ。文字の矩形を、近い操作する要素か中身を切る箱と比べる */
+  /**
+   * 文字の切れ。文字の矩形を、横・縦それぞれで近い箱と比べる。箱は、操作する要素（罫線の内側、両方の向き）か、
+   * その向きの中身を切る箱。その向きにスクロールする箱か fixed の箱に当たったら、その向きは見ない
+   */
   const checkText = () => {
     const reported = new Set(
       found.filter((f) => f.kind === 'frame-overflow').map((f) => `${f.el.path}|${f.other?.path}`),
     );
-    const seen = new Set<Element>();
+    /** 切れを出した要素と箱 */
+    const seen = new Set<string>();
     for (const ix of infos) {
       const { el, cs } = ix;
       if (cs.visibility !== 'visible' || ix.opacity <= 0.05 || ix.muted) continue;
@@ -330,62 +347,86 @@ export function checkLayout(cfg: CheckCfg): Found[] {
         if (node.nodeType !== 3) continue;
         const s = (node.textContent ?? '').trim();
         if (!s) continue;
-        /* 比べる箱: 操作する要素なら罫線の内側、中身を切る箱ならその内側。スクロールする箱に当たったら見ない */
-        let box: Info | null = null,
-          labelBox = false;
-        for (let a: Info | null = ix; a; a = a.parent) {
-          if (a.scrollX || a.scrollY) break;
-          if (isLabelBox(a.el, a.cs)) {
-            box = a;
-            labelBox = true;
-            break;
-          }
-          if (a.clipX || a.clipY) {
-            box = a;
-            break;
-          }
+        let bx: Info | null = null,
+          by: Info | null = null,
+          stopX = false,
+          stopY = false;
+        for (let a: Info | null = ix; a && !(stopX && stopY); a = a.parent) {
+          if (a.scrollX) stopX = true;
+          if (a.scrollY) stopY = true;
+          const label = isLabelBox(a.el, a.cs);
+          if (!stopX && !bx && (label || a.clipX)) bx = a;
+          if (!stopY && !by && (label || a.clipY)) by = a;
+          if (bx) stopX = true;
+          if (by) stopY = true;
           if (a.fixed) break;
         }
-        if (!box || isSrOnly(box.cs, box.r) || box.r.width < 1 || box.r.height < 1) continue;
-        if (!labelBox && s.length > 40) continue;
+        const usable = (b: Info | null) => !!b && !isSrOnly(b.cs, b.r) && b.r.width >= 1 && b.r.height >= 1;
+        if (!usable(bx)) bx = null;
+        if (!usable(by)) by = null;
+        if (!bx && !by) continue;
         const range = document.createRange();
         range.selectNodeContents(node);
         const rects = [...range.getClientRects()].filter((q) => q.width > 0 && q.height > 0);
         if (!rects.length) continue;
-        const b = box.el.getBoundingClientRect(),
-          bs = box.cs;
-        const L = b.left + Number.parseFloat(bs.borderLeftWidth),
-          R = b.right - Number.parseFloat(bs.borderRightWidth),
-          T = b.top + Number.parseFloat(bs.borderTopWidth),
-          B = b.bottom - Number.parseFloat(bs.borderBottomWidth);
         const fs = Number.parseFloat(cs.fontSize) || 16;
-        /* 縦は字面の上下（行の高さより大きいことがある）なので、字の大きさの 3 割まで許す */
-        const tolY = Math.max(tol, fs * 0.3);
-        const px: Found['px'] = {};
-        /* … で省く作り（text-overflow: ellipsis）は、横に切れても意図したものとして数えない。幅 0 まで縮めば見えないとして出る */
-        const ellipsis = cs.textOverflow === 'ellipsis' || bs.textOverflow === 'ellipsis';
-        const horiz = (labelBox || box.clipX) && !ellipsis;
-        /* 切らない箱から出るだけなら、字の幅の丸めの分（2 px）までは許す */
-        const tolX = box.clipX ? tol : Math.max(tol, 2);
-        for (const q of rects) {
-          if (horiz) {
-            if (L - q.left > tolX) px.left = r1(Math.max(px.left ?? 0, L - q.left));
-            if (q.right - R > tolX) px.right = r1(Math.max(px.right ?? 0, q.right - R));
-          }
-          if (labelBox) {
-            if (T - q.top > tolY) px.top = r1(Math.max(px.top ?? 0, T - q.top));
-            if (q.bottom - B > tolY) px.bottom = r1(Math.max(px.bottom ?? 0, q.bottom - B));
+        const inner = (b: Info) => {
+          const r = b.el.getBoundingClientRect(),
+            bs = b.cs;
+          return {
+            r,
+            L: r.left + Number.parseFloat(bs.borderLeftWidth),
+            R: r.right - Number.parseFloat(bs.borderRightWidth),
+            T: r.top + Number.parseFloat(bs.borderTopWidth),
+            B: r.bottom - Number.parseFloat(bs.borderBottomWidth),
+          };
+        };
+        /** 箱ごとに、はみ出した辺をまとめる */
+        const hits = new Map<Info, Found['px']>();
+        if (bx) {
+          const label = isLabelBox(bx.el, bx.cs);
+          /* … で省く作り（text-overflow: ellipsis）は、横に切れても意図したもの。幅 0 まで縮めば見えないとして出る */
+          const ellipsis = cs.textOverflow === 'ellipsis' || bx.cs.textOverflow === 'ellipsis';
+          /* 長い文は、切る箱の中で流れる本文として見ない（ボタンの文字は長くても見る） */
+          if (!ellipsis && (label || s.length <= 40)) {
+            const { L, R } = inner(bx);
+            /* 切らない箱から出るだけなら、字の幅の丸めの分（2 px）までは許す */
+            const tolX = bx.clipX ? tol : Math.max(tol, 2);
+            const px: Found['px'] = {};
+            for (const q of rects) {
+              if (L - q.left > tolX) px.left = r1(Math.max(px.left ?? 0, L - q.left));
+              if (q.right - R > tolX) px.right = r1(Math.max(px.right ?? 0, q.right - R));
+            }
+            if (Object.keys(px).length) hits.set(bx, px);
           }
         }
-        if (!Object.keys(px).length || seen.has(el)) continue;
-        seen.add(el);
-        /* 同じ箱で切れた先祖があれば、その子としては出さない */
-        let dup = false;
-        for (let p = ix.parent; p && p !== box; p = p.parent) if (seen.has(p.el)) dup = true;
-        if (dup) continue;
-        const me = refOf(el);
-        if (reported.has(`${me.path}|${pathOf(box.el)}`)) continue;
-        found.push({ kind: 'text-clip', el: me, other: refOf(box.el, b), px });
+        if (by) {
+          const label = isLabelBox(by.el, by.cs);
+          /* 行数で切る作り（line-clamp）は、縦に切れても意図したもの */
+          const clamp = by.cs.getPropertyValue('-webkit-line-clamp');
+          if ((!clamp || clamp === 'none') && (label || s.length <= 40)) {
+            const { T, B } = inner(by);
+            /* 縦は字面の上下（行の高さより大きいことがある）なので、字の大きさの 3 割まで許す */
+            const tolY = Math.max(tol, fs * 0.3);
+            const px: Found['px'] = { ...hits.get(by) };
+            for (const q of rects) {
+              if (T - q.top > tolY) px.top = r1(Math.max(px.top ?? 0, T - q.top));
+              if (q.bottom - B > tolY) px.bottom = r1(Math.max(px.bottom ?? 0, q.bottom - B));
+            }
+            if (Object.keys(px).length) hits.set(by, px);
+          }
+        }
+        for (const [box, px] of hits) {
+          const bp = pathOf(box.el);
+          if (seen.has(`${pathOf(el)}|${bp}`)) continue;
+          /* 同じ箱で切れた先祖があれば、その子としては出さない */
+          let dup = false;
+          for (let p = ix.parent; p && p !== box; p = p.parent) if (seen.has(`${pathOf(p.el)}|${bp}`)) dup = true;
+          const me = refOf(el);
+          seen.add(`${me.path}|${bp}`);
+          if (dup || reported.has(`${me.path}|${bp}`)) continue;
+          found.push({ kind: 'text-clip', el: me, other: refOf(box.el, box.el.getBoundingClientRect()), px });
+        }
       }
     }
   };
@@ -427,16 +468,22 @@ export function checkLayout(cfg: CheckCfg): Found[] {
       if (cs.visibility !== 'visible' || ix.opacity <= 0.05 || r.width === 0 || r.height === 0) continue;
       if (el.children.length || (el.textContent ?? '').trim()) continue;
       if (!ix.frame && !isLabelBox(el, cs)) continue;
-      let width = 0;
+      const widths: number[] = [];
+      /* 疑似要素が縦に積まれる（ブロックか、縦向きの flex・grid）なら広いほう、横に並ぶなら足した幅 */
+      let stacked = /column/.test(cs.flexDirection) && /flex/.test(cs.display);
+      if (/grid/.test(cs.display)) stacked = true;
       for (const name of ['::before', '::after']) {
         const pc = getComputedStyle(el, name);
         const m = /^"(.*)"$/.exec(pc.content);
         if (!m?.[1]?.trim() || pc.display === 'none' || pc.position === 'absolute' || pc.position === 'fixed') continue;
+        if (pc.display === 'block' || pc.display === 'flex' || pc.display === 'grid' || pc.display === 'list-item')
+          stacked = true;
         ctx.font = pc.font;
         const ls = Number.parseFloat(pc.letterSpacing) || 0;
-        width += ctx.measureText(m[1]).width + ls * [...m[1]].length;
+        widths.push(ctx.measureText(m[1]).width + ls * [...m[1]].length);
       }
-      if (!width) continue;
+      if (!widths.length) continue;
+      const width = stacked ? Math.max(...widths) : widths.reduce((t, w) => t + w, 0);
       const inner =
         r.width -
         ['border-left-width', 'border-right-width', 'padding-left', 'padding-right'].reduce(
@@ -459,9 +506,8 @@ export function checkLayout(cfg: CheckCfg): Found[] {
    * @font-face だけを残して控え直し、比べる。比べたらスタイルシートを元に戻す
    */
   const checkShared = () => {
-    const roots = cfg.shared
-      .map((q) => document.querySelector(q))
-      .filter((e): e is Element => !!e?.getClientRects().length);
+    /* 隠れた部品（display: none）も比べる。ページの CSS で隠されたのかもしれない */
+    const roots = cfg.shared.map((q) => document.querySelector(q)).filter((e): e is Element => !!e);
     if (!roots.length) return;
     const PROPS = [
       'display',
@@ -485,6 +531,9 @@ export function checkLayout(cfg: CheckCfg): Found[] {
       'visibility',
       'padding',
       'margin',
+      'top',
+      'left',
+      'transform',
       'gap',
       'grid-template-columns',
       'flex-direction',
@@ -492,6 +541,18 @@ export function checkLayout(cfg: CheckCfg): Found[] {
     ];
     /** svg の中は箱の大きさや背景が効かないので、塗りと線だけを比べる */
     const SVG_PROPS = ['visibility', 'opacity', 'fill', 'stroke', 'stroke-width'];
+    /*
+     * margin・top・left は、getComputedStyle では配置から求めた値（used value）になり、配置が変わると揺れる。
+     * scripts/style-page.ts と同じく、計算値を typed OM から読む
+     */
+    const TYPED = new Set(['margin-top', 'margin-right', 'margin-bottom', 'margin-left', 'top', 'left']);
+    const propOf = (el: Element, cs: CSSStyleDeclaration, p: string) => {
+      const map = el.computedStyleMap?.();
+      if (map && p === 'margin')
+        return ['margin-top', 'margin-right', 'margin-bottom', 'margin-left'].map((q) => String(map.get(q))).join(' ');
+      if (map && TYPED.has(p)) return String(map.get(p));
+      return cs.getPropertyValue(p);
+    };
     const snap = () =>
       roots.map((root) => {
         const o = root.getBoundingClientRect();
@@ -506,13 +567,15 @@ export function checkLayout(cfg: CheckCfg): Found[] {
             box: [r.left - o.left, r.top - o.top, r.width, r.height],
             v: svg
               ? [...SVG_PROPS.map((p) => cs.getPropertyValue(p)), cs.display === 'none' ? 'none' : '']
-              : PROPS.map((p) => cs.getPropertyValue(p)),
+              : PROPS.map((p) => propOf(el, cs, p)),
           };
         });
       });
+    /** 残すスタイルシート: サイト共通の CSS、@font-face だけのもの、scripts/page-driver.ts が足した動きを止める CSS */
     const keep = (sh: CSSStyleSheet) => {
       const n = sh.ownerNode;
       if (n instanceof HTMLLinkElement) return /\/SiteLayout\.[^/]*\.css$/.test(n.href);
+      if (n instanceof HTMLElement && n.dataset.still !== undefined) return true;
       try {
         return [...sh.cssRules].every((r) => r instanceof CSSFontFaceRule);
       } catch {
@@ -520,7 +583,8 @@ export function checkLayout(cfg: CheckCfg): Found[] {
       }
     };
     const sheets = [...document.styleSheets];
-    if (!sheets.some((sh) => sh.ownerNode instanceof HTMLLinkElement && keep(sh))) return;
+    if (!sheets.some((sh) => sh.ownerNode instanceof HTMLLinkElement && keep(sh)))
+      throw new Error('サイト共通の CSS（SiteLayout）が見つからず、共通の部品を比べられない');
     const before = snap();
     const off = sheets.filter((sh) => !sh.disabled && !keep(sh));
     if (!off.length) return;
@@ -530,11 +594,15 @@ export function checkLayout(cfg: CheckCfg): Found[] {
      */
     const hide = document.createElement('style');
     hide.textContent = 'main{display:none!important}';
-    for (const sh of off) sh.disabled = true;
-    document.head.appendChild(hide);
-    const after = snap();
-    hide.remove();
-    for (const sh of off) sh.disabled = false;
+    let after: ReturnType<typeof snap>;
+    try {
+      for (const sh of off) sh.disabled = true;
+      document.head.appendChild(hide);
+      after = snap();
+    } finally {
+      hide.remove();
+      for (const sh of off) sh.disabled = false;
+    }
     before.forEach((list, i) => {
       const other = after[i] ?? [];
       const n = Math.min(list.length, other.length);
@@ -564,23 +632,75 @@ export function checkLayout(cfg: CheckCfg): Found[] {
     });
   };
 
+  /**
+   * 文書が横に広がったのに、はみ出した箱が見つからないとき。箱は収まり、中の文字だけが出ていることがある（折り返せない長い語）。
+   * 文字の矩形で元を探し、見つからなければ文書として出す
+   */
+  const checkTextOverflow = () => {
+    const over = de.scrollWidth - vw;
+    if (cfg.scope !== null || over <= tol || found.some((f) => f.kind === 'page-overflow' && f.px.right)) return;
+    let hit = false;
+    for (const ix of infos) {
+      if (ix.cs.visibility !== 'visible' || ix.opacity <= 0.05) continue;
+      let cut = false;
+      for (let a: Info | null = ix; a; a = a.parent) if (a.clipX) cut = true;
+      if (cut) continue;
+      let right = 0;
+      for (const node of ix.el.childNodes) {
+        if (node.nodeType !== 3 || !(node.textContent ?? '').trim()) continue;
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        for (const q of range.getClientRects()) right = Math.max(right, q.right);
+      }
+      if (right - vw > tol) {
+        hit = true;
+        found.push({
+          kind: 'page-overflow',
+          el: refOf(ix.el, ix.r),
+          px: { right: r1(right - vw) },
+          note: '中の文字が出る',
+        });
+      }
+    }
+    if (!hit)
+      found.push({
+        kind: 'page-overflow',
+        el: refOf(de),
+        px: { right: r1(over) },
+        note: '文書の幅が広い。元の要素は見つからない',
+      });
+  };
+
   walk(de, null, cfg.scope === null);
+  checkTextOverflow();
   checkText();
   checkPseudo();
   checkOverlap();
   checkShared();
 
-  /* 文書からはみ出した要素は、枠からのはみ出しとしては出さない（同じ直しで消える） */
+  /* 文書から横にはみ出した要素は、枠からの横のはみ出しとしては出さない（同じ直しで消える）。縦は残す */
   const pageOver = new Set(found.filter((f) => f.kind === 'page-overflow').map((f) => f.el.path));
-  const out = found.filter((f) => !(f.kind === 'frame-overflow' && pageOver.has(f.el.path)));
+  const out = found.filter((f) => {
+    if (f.kind !== 'frame-overflow' || !pageOver.has(f.el.path)) return true;
+    delete f.px.left;
+    delete f.px.right;
+    return Object.keys(f.px).length > 0;
+  });
 
   /* 許可リスト */
+  const elOf = (x?: ElRef) => (x?.path ? document.querySelector(x.path) : null);
   for (const f of out) {
-    const els = [f.el, ...(f.kind === 'overlap' && f.other ? [f.other] : [])].map((x) =>
-      document.querySelector(x.path),
-    );
+    const a1 = elOf(f.el),
+      a2 = f.kind === 'overlap' ? elOf(f.other) : null;
+    /* 重なりは、どちらを el にしても合うようにする */
+    const pairs: [Element | null, Element | null][] = [
+      [a1, a2],
+      ...(a2 ? [[a2, a1] as [Element, Element | null]] : []),
+    ];
     const i = cfg.allow.findIndex(
-      (a) => (a.kind === null || a.kind === f.kind) && els.some((e) => e?.matches(a.selector)),
+      (a) =>
+        (a.kind === null || a.kind === f.kind) &&
+        pairs.some(([x, y]) => !!x?.matches(a.selector) && (a.pair === null || !!y?.matches(a.pair))),
     );
     if (i >= 0) f.allowed = i;
   }
