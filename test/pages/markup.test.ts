@@ -3,9 +3,17 @@ import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { BASE, ORIGIN } from '../../src/data/redirects';
 
-/* 全ページを描いて、HTML の id の重複と、本文に残った展開されていない {…} を探す。main の data-tool も確かめる */
-const PAGES = import.meta.glob<{ default: AstroComponentFactory }>('../../src/pages/**/*.astro');
-const name = (path: string): string => path.replace('../../src/pages/', '').replace(/\.astro$/, '');
+/* 全ページと部品の見本（src/gallery/）を描いて、HTML の id の重複と、本文に残った展開されていない {…} を探す。
+   main の data-tool も確かめる。見本の名前は gallery/<名前> */
+const PAGES = import.meta.glob<{ default: AstroComponentFactory }>([
+  '../../src/pages/**/*.astro',
+  '../../src/gallery/[a-z]*.astro',
+]);
+const name = (path: string): string =>
+  path
+    .replace('../../src/pages/', '')
+    .replace('../../src/', '')
+    .replace(/\.astro$/, '');
 
 /** 中身をタグとして読まない要素（script・style・textarea）の中身とコメントを除いた HTML。要素のタグ自体は残す */
 const markup = (html: string): string =>

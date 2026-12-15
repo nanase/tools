@@ -1,0 +1,28 @@
+---
+/**
+ * 部品の見本ページ（src/gallery/）の見出しと、見本のページどうしのリンク。
+ * 見本は開発サーバと TOOLS_GALLERY=1 のビルドだけに出る（scripts/gallery.ts）。並べ方と漏れの検査は DEVELOPMENT.md の「部品の見本」
+ */
+import PageTitle from '@components/PageTitle.astro';
+
+interface Props {
+  /** このページの名前（scripts/gallery.ts の galleryPages の 1 つ） */
+  current: string;
+}
+const { current } = Astro.props;
+const PAGES = [
+  ['index', '汎用の部品'],
+  ['instrument', '楽器の枠'],
+  ['input', '音声の入力の枠'],
+  ['player', '再生・日時・観測地'],
+] as const;
+const base = import.meta.env.BASE_URL;
+const title = PAGES.find(([p]) => p === current)?.[1];
+if (!title) throw new Error(`見本のページがない: ${current}`);
+---
+<PageTitle title={`部品の見本: ${title}`}>共通の部品（src/components/ と site.css）を、種類と状態ごとに並べたページです。公開のビルドには出しません。</PageTitle>
+<nav aria-label="部品の見本のページ">
+  <div class="chips">
+    {PAGES.map(([p, t]) => <a class="chip" href={`${base}parts/${p === 'index' ? '' : `${p}/`}`} aria-current={p === current ? 'page' : undefined}>{t}</a>)}
+  </div>
+</nav>

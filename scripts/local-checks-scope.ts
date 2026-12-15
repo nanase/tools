@@ -8,6 +8,7 @@
  *   - src/tools/<ページ>/ の中で、どのページからもたどれないファイル（ビルドが fs で読むデータなど）
  *   - 全ページに効くファイル（GLOBAL_FILES・ビルドの設定と崩れの検査の道具からたどったもの・public/・
  *     src/ の中で、どのページからもたどれず、ページのフォルダにもないファイル）
+ *   - 部品の見本（src/gallery/）と、見本からだけたどれるファイルは、どのページにも入れない（見本は崩れの検査で開かない）
  * - ページのハッシュは、そのファイルの道筋と中身から作る。中身はふつう git の blob の id。
  *   package.json と崩れの検査の許可リストだけは、ページに効く部分に絞ってから数える（fingerprint）
  * - 範囲は、main から分かれた点とブランチの先とで、ハッシュの違うページ
@@ -47,6 +48,8 @@ const PACKAGE_SCRIPTS = ['build', 'layout'];
 
 const PAGES_DIR = 'src/pages/';
 const TOOLS_DIR = 'src/tools/';
+/** 部品の見本（scripts/gallery.ts が開発サーバと TOOLS_GALLERY=1 のビルドにだけ足す） */
+const GALLERY_DIR = 'src/gallery/';
 /** import をたどって中を読むファイル */
 const PARSED = /\.(ts|mts|js|mjs|astro|css)$/;
 /** どのページからもたどれなくても描画に効かないファイル（文書・ライセンス・型の宣言） */
@@ -260,8 +263,9 @@ export function groupsOf(tree: Tree): Groups {
   const reached = new Map([...own].map(([p, set]) => [p, new Set(set)]));
   const global = closure(tree, aliases, globalRoots);
   for (const f of GLOBAL_FILES) if (tree.oid(f) !== undefined) global.add(f);
-  /** 型だけの読み込みもたどったファイル。ここにだけあるものは型で、描画に効かない */
-  const typed = closure(tree, aliases, [...globalRoots, ...[...roots.values()].flat()], true);
+  /** 型だけの読み込みもたどったファイル。ここにだけあるものは型か、部品の見本だけが読むもので、ページの描画に効かない */
+  const gallery = tree.paths().filter((f) => f.startsWith(GALLERY_DIR));
+  const typed = closure(tree, aliases, [...globalRoots, ...[...roots.values()].flat(), ...gallery], true);
   const unreached: string[] = [];
   for (const f of tree.paths()) {
     if (f.startsWith('public/')) global.add(f);

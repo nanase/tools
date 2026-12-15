@@ -40,7 +40,7 @@ import { groupsOf, type Need, pagesOf, scopeOf, type Tree } from './local-checks
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 /** 同時に走らせない検査のプロセス（コマンドラインで見分ける） */
-const HEAVY = /scripts[\\/](layout|style|behavior|audio-golden|layout-shift|loudness)\.ts\b/;
+const HEAVY = /scripts[\\/](layout|style|behavior|audio-golden|layout-shift|loudness|shot-diff)\.ts\b/;
 /** ほかの検査を待つ間隔 [ms] */
 const WAIT_MS = 30_000;
 

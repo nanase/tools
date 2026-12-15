@@ -1,0 +1,85 @@
+---
+/**
+ * 部品の見本: 楽器の枠。演奏の操作（Transport・TransportState・TransportButton）・MIDI・残響・音の波形・鍵盤・録音の出典を並べる。
+ * 楽器のページと同じく styles/instrument.css を読む。演奏中の形は下の script が属性で付ける
+ */
+import ChoiceRow from '@components/ChoiceRow.astro';
+import Collapsible from '@components/Collapsible.astro';
+import MidiFileParts from '@components/MidiFileParts.astro';
+import MidiPanel from '@components/MidiPanel.astro';
+import OctaveKeyboard from '@components/OctaveKeyboard.astro';
+import Panel from '@components/Panel.astro';
+import ParamRow from '@components/ParamRow.astro';
+import RoomPanel from '@components/RoomPanel.astro';
+import Row from '@components/Row.astro';
+import SoundCredits from '@components/SoundCredits.astro';
+import Transport from '@components/Transport.astro';
+import TransportButton from '@components/TransportButton.astro';
+import TransportState from '@components/TransportState.astro';
+import WavePanel from '@components/WavePanel.astro';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import '../styles/instrument.css';
+import { DIST, SHORT, SPANS, TEMPO, VIEWS } from './defs';
+import Nav from './Nav.astro';
+---
+<SiteLayout title="部品の見本: 楽器の枠" description="楽器のページの枠を種類と状態ごとに並べた見本">
+  <Nav current="instrument" />
+  <div class="tgrid" data-l="cols-src">
+    <div class="col c1">
+      <Panel hid="hd-play" title="演奏（Transport・TransportState）" class="a-play">
+        <TransportState slot="aux" />
+        <div class="ptab">
+          <Row k="piece" for="piece" name="曲" class="pick">
+            <div class="c-val selbox"><select id="piece" autocomplete="off"><option>練習曲</option><option>MIDI ファイルを開く…</option></select></div>
+          </Row>
+          <MidiFileParts />
+        </div>
+        <Transport>
+          <TransportButton id="relBtn" icon="up" label="リリース" title="押しているすべての鍵から手を離す" />
+          <TransportButton id="muteBtn" icon="mute" label="消音" title="鳴っている音を止める" disabled />
+        </Transport>
+        <div class="ptab">
+          <ChoiceRow k="pv" name="ベロシティ" choices={[['auto', '自動'], ['fix', '固定']]} value="auto" />
+          <ParamRow d={TEMPO} />
+        </div>
+      </Panel>
+      <MidiPanel pedals open>
+        <ChoiceRow k="mv" name="ベロシティ" choices={SHORT} value="a" />
+      </MidiPanel>
+    </div>
+    <div class="col c2">
+      <Panel hid="hd-kb" title="鍵盤（OctaveKeyboard）" class="a-kb">
+        <OctaveKeyboard label="鍵盤" />
+      </Panel>
+      <RoomPanel sub="響きを付ける部屋" value="small" dist={DIST} />
+    </div>
+    <WavePanel views={VIEWS} spans={SPANS} spanSub="打ってからの時間" span={0.2} cursor />
+    <Collapsible hid="hd-cred" title="録音の出典（SoundCredits）" class="a-src">
+      <SoundCredits />
+    </Collapsible>
+  </div>
+  <script>
+    import { initGallery } from './client';
+    import { INSTRUMENT_PARAMS } from './defs';
+
+    initGallery(INSTRUMENT_PARAMS);
+    /* 演奏中の形: 状態の表示を出して LED を点け、演奏のボタンを押した形にし、位置を 4 割へ進める */
+    const st = document.getElementById('tp-st');
+    if (st) st.hidden = false;
+    document.getElementById('tp-led')?.classList.add('on');
+    const stT = document.getElementById('tp-stT');
+    if (stT) stT.textContent = '演奏中';
+    document.getElementById('tp-pp')?.classList.add('on');
+    document.getElementById('tp-fill')?.style.setProperty('width', '40%');
+    document.getElementById('tp-th')?.style.setProperty('left', '40%');
+    const bars = document.getElementById('tp-bars');
+    if (bars) bars.textContent = '35';
+    /* 使えない環境では隠す枠（MIDI）と、ファイルの曲を選んだときだけ出すパートの一覧を出す */
+    for (const id of ['hd-midi', 'mf']) {
+      const el = id === 'mf' ? document.getElementById(id) : document.getElementById(id)?.closest('section');
+      if (el) el.hidden = false;
+    }
+    /* 押している鍵 */
+    for (const i of [0, 4, 7]) document.querySelector(`#kb [data-i="${i}"]`)?.setAttribute('aria-pressed', 'true');
+  </script>
+</SiteLayout>

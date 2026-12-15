@@ -62,12 +62,12 @@ const MIME: Record<string, string> = {
   '.txt': 'text/plain; charset=utf-8',
   '.xml': 'application/xml',
 };
-/** dist を返す */
-const serve = (req: IncomingMessage, res: ServerResponse) => {
+/** dist（ビルドの出力のフォルダ）を返す */
+const serve = (dist: string) => (req: IncomingMessage, res: ServerResponse) => {
   const path = decodeURIComponent(new URL(req.url ?? '/', 'http://x').pathname);
-  let f = join(DIST, path.slice(7));
+  let f = join(dist, path.slice(7));
   if (existsSync(f) && statSync(f).isDirectory()) f = join(f, 'index.html');
-  if (!path.startsWith('/tools/') || !f.startsWith(DIST) || !existsSync(f)) {
+  if (!path.startsWith('/tools/') || !f.startsWith(dist) || !existsSync(f)) {
     res.writeHead(404).end();
     return;
   }
@@ -96,12 +96,13 @@ function windowHost(i: number): { host: string; bind: string } {
 /*
  * 同じサイトのページは 1 つのレンダラのプロセスにまとめられることがある。同時に開いたほかのページの処理が
  * 記録に響かないよう、窓ごとにホストを分けて別のサイトとして開く。サイトはポートで分かれないので、ポートでは分けられない。
- * 待ち受けに失敗したら、できていたサーバを止めてから例外にする（残すと開いたサーバのせいでプロセスが終わらない）
+ * 待ち受けに失敗したら、できていたサーバを止めてから例外にする（残すと開いたサーバのせいでプロセスが終わらない）。
+ * dist を省くと、この作業ツリーの dist を配る
  */
-export async function serveDist(par: number): Promise<Origins> {
+export async function serveDist(par: number, dist = DIST): Promise<Origins> {
   const servers = await Promise.allSettled(
     Array.from({ length: par }, async (_, i) => {
-      const sv = createServer(serve);
+      const sv = createServer(serve(dist));
       await new Promise<void>((ok, ng) => {
         sv.once('error', ng);
         sv.listen(0, windowHost(i).bind, ok);
@@ -153,9 +154,10 @@ export interface Browser {
 /**
  * ヘッドレスのブラウザを起動して CDP でつなぐ。
  * 2D の canvas は GPU で描くと、GPU のメモリが足りないときにソフトウェアの描画へ移ることがあり、縁のなめらかさが変わる。
- * 負荷が高いときにだけ絵が変わるので、初めからソフトウェアで描く。bin を省くと scripts/headless.ts の browserBin() で探す
+ * 負荷が高いときにだけ絵が変わるので、初めからソフトウェアで描く。bin を省くと scripts/headless.ts の browserBin() で探す。
+ * extra は起動の引数に足す
  */
-export async function launchBrowser(name: string, bin?: string): Promise<Browser> {
+export async function launchBrowser(name: string, bin?: string, extra: string[] = []): Promise<Browser> {
   const { port, close } = launchHeadless(
     name,
     [
@@ -169,6 +171,7 @@ export async function launchBrowser(name: string, bin?: string): Promise<Browser
       '--force-color-profile=srgb',
       '--force-device-scale-factor=1',
       '--hide-scrollbars',
+      ...extra,
     ],
     bin,
   );

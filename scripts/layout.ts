@@ -22,13 +22,13 @@
  * ページを開いてから揺れを除く仕組みは scripts/behavior.ts と同じ（scripts/page-driver.ts）
  */
 import { existsSync, lstatSync, mkdirSync, realpathSync, writeFileSync } from 'node:fs';
-import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
+import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { derive } from './behavior-page';
 import { chromeBin } from './headless';
 import { ALLOW, type Allow } from './layout-allow';
 import { type CheckCfg, checkLayout, expandAll, type Found, type Kind, markRects } from './layout-page';
-import { failUsage, takeOpt } from './lib/cli';
+import { failUsage, inside, takeOpt } from './lib/cli';
 import { allPages, DIST, launchBrowser, openPage, type PageHandle, serveDist } from './page-driver';
 
 /** これを超えたら崩れとみなす [px] */
@@ -90,17 +90,6 @@ const STATES = ['既定', 'a', 'b', 'メニュー'] as const;
 type StateId = (typeof STATES)[number];
 
 /* ---------- 引数 ---------- */
-/** dir が root の中か。まだ無いフォルダは、ある先祖までたどってリンクを解いてから比べる */
-function inside(root: string, dir: string): boolean {
-  let real = dir;
-  const rest: string[] = [];
-  while (!existsSync(real) && dirname(real) !== real) {
-    rest.unshift(basename(real));
-    real = dirname(real);
-  }
-  const rel = relative(root, join(realpathSync(real), ...rest));
-  return rel === '' || (rel !== '..' && !rel.startsWith(`..${sep}`) && !isAbsolute(rel));
-}
 function usage(msg?: string): never {
   failUsage(
     '使い方:\n  bun run layout [ページ…] [--width 412t,1000,1280] [--add-width 719,720] [--scheme light,dark,auto]\n' +

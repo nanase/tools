@@ -1,0 +1,51 @@
+---
+/**
+ * 部品の見本: 再生・日時・観測地。手順の再生バー（StepTransport）・日時の選択（DatePicker）・観測地（PlanetSite）・
+ * タイムコード（Timecode）・秒の扇形（Fan）を並べる。観測地は木星・土星のページと同じく lib/planet/planet.css を読む
+ */
+import DatePicker from '@components/DatePicker.astro';
+import Fan from '@components/Fan.astro';
+import Panel from '@components/Panel.astro';
+import PlanetSite from '@components/PlanetSite.astro';
+import StepTransport from '@components/StepTransport.astro';
+import Timecode from '@components/Timecode.astro';
+import '@lib/planet/planet.css';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import Nav from './Nav.astro';
+---
+<SiteLayout title="部品の見本: 再生・日時・観測地" description="再生・日時・観測地の部品を並べた見本">
+  <Nav current="player" />
+  <div class="tgrid" data-l="cols">
+    <div class="col c1">
+      <Panel hid="hd-step" title="手順の再生バー（StepTransport）" class="a-step">
+        <StepTransport unit="手" noun="手順" />
+      </Panel>
+      <Panel hid="hd-tc" title="タイムコード（Timecode・Fan）" class="a-tc">
+        <span slot="aux" class="aux">12:34:56 <Fan id="fan" /></span>
+        <Timecode />
+      </Panel>
+    </div>
+    <div class="col c2">
+      <Panel hid="hd-site" title="日時と観測地（DatePicker・PlanetSite）" class="pn-a-scope" fixed>
+        <PlanetSite slot="aux" />
+        <div class="pn-clock">
+          <span class="pn-st"><span class="pn-dtrow"><b>2026-01-01 09:00</b><DatePicker /></span></span>
+          <span class="pn-st">視直径<b>44.6″</b></span>
+        </div>
+      </Panel>
+    </div>
+  </div>
+  <script>
+    import { initGallery } from './client';
+
+    initGallery();
+    /* 再生中の形と進み具合 */
+    document.getElementById('tp-pp')?.classList.add('on');
+    document.getElementById('tp-fill')?.style.setProperty('width', '60%');
+    document.getElementById('tp-th')?.style.setProperty('left', '60%');
+    const a = document.getElementById('tp-a'),
+      b = document.getElementById('tp-b');
+    if (a) a.textContent = '6';
+    if (b) b.textContent = '10';
+  </script>
+</SiteLayout>
