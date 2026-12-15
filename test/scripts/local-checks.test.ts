@@ -1,0 +1,409 @@
+import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { formatBlock, parseBlock, replaceBlock, verify } from '../../scripts/local-checks-record';
+import {
+  allowFingerprint,
+  astroSpecs,
+  changedConditions,
+  cssSpecs,
+  DEFAULT_WIDTHS,
+  groupsOf,
+  type Need,
+  pageHashes,
+  scopeOf,
+  type Tree,
+  tsSpecs,
+  widthsAround,
+} from '../../scripts/local-checks-scope';
+
+/** ファイルの道筋 → 中身から作る木。blob の id は中身のハッシュ */
+function tree(files: Record<string, string>): Tree {
+  const paths = Object.keys(files).sort();
+  return {
+    oid: (p) => (p in files ? createHash('sha1').update(files[p]).digest('hex') : undefined),
+    read: (p) => {
+      if (!(p in files)) throw new Error(`no ${p}`);
+      return files[p];
+    },
+    paths: () => paths,
+  };
+}
+
+const ALLOW = `import type { Kind } from './layout-page';
+export const ALLOW: Allow[] = [
+  { page: '*', selector: '.thm', why: '全体' },
+  { page: 'a', selector: '.x', why: 'a の' },
+  { page: 'b', selector: '.y', why: 'b の' },
+];
+`;
+const BREAKPOINTS = `export const BREAKPOINTS = {
+  '--pc': '(min-width:1000px)',
+  '--max-620': '(max-width:620px)',
+} as const;
+`;
+
+/** ページ a・b・index と、共通の部品・ビルドの設定・崩れの検査の道具を持つ小さなリポジトリ */
+const BASE: Record<string, string> = {
+  'package.json': JSON.stringify({
+    scripts: { build: 'astro build', test: 'vitest' },
+    devDependencies: { astro: '1' },
+  }),
+  'bun.lock': 'lock 1',
+  'tsconfig.json': '{"compilerOptions":{"paths":{"@lib/*":["./src/lib/*"],"@components/*":["./src/components/*"]}}}',
+  'README.md': '# readme',
+  'astro.config.ts': "import { breakpoints } from './scripts/postcss-breakpoints';\nexport default breakpoints;",
+  'scripts/postcss-breakpoints.ts':
+    "import { BREAKPOINTS } from '../src/lib/ui/breakpoints';\nexport const breakpoints = BREAKPOINTS;",
+  'scripts/node.ts': 'export {};',
+  'scripts/layout.ts': "import { ALLOW } from './layout-allow';\nconsole.log(ALLOW);",
+  'scripts/layout-page.ts': 'export type Kind = string;',
+  'scripts/layout-allow.ts': ALLOW,
+  'scripts/other.ts': 'export {};',
+  'src/lib/ui/breakpoints.ts': BREAKPOINTS,
+  'src/layouts/SiteLayout.astro': "---\nimport '../styles/site.css';\n---\n<slot />",
+  'src/styles/site.css': '.x{color:red}',
+  'src/components/Panel.astro': '<div class="panel"><slot /></div>',
+  'src/lib/num/types.ts': 'export interface P { x: number }',
+  'src/lib/num/clamp.ts': "import type { P } from './types';\nexport const clamp = (p: P) => p.x;",
+  'src/pages/index.astro': "---\nimport SiteLayout from '../layouts/SiteLayout.astro';\n---\n<SiteLayout />",
+  'src/pages/a.astro':
+    "---\nimport SiteLayout from '../layouts/SiteLayout.astro';\nimport Panel from '@components/Panel.astro';\nimport '../tools/a/style.css';\n---\n<SiteLayout><Panel /></SiteLayout>\n<script>\n  import '../tools/a/client';\n</script>",
+  'src/pages/b.astro':
+    "---\nimport SiteLayout from '../layouts/SiteLayout.astro';\nimport Panel from '@components/Panel.astro';\n---\n<SiteLayout><Panel /></SiteLayout>\n<script>\n  import '../tools/b/client';\n</script>",
+  'src/pages/b/data/[x].json.ts': "import { DATA } from '../../../tools/b/data';\nexport const GET = () => DATA;",
+  'src/pages/menu.json.ts': "import { M } from '../data/menu';\nexport const GET = () => M;",
+  'src/data/menu.ts': 'export const M = 1;',
+  'src/tools/a/style.css': '.a{color:red}\n@media (--max-620){.a{color:blue}}',
+  'src/tools/a/client.ts':
+    "import { clamp } from '@lib/num/clamp';\nnew Worker(new URL('./worker.ts', import.meta.url));\nclamp({ x: 1 });",
+  'src/tools/a/worker.ts': 'postMessage(1);',
+  'src/tools/a/SOURCES.md': '# 出典',
+  'src/tools/a/raw.csv': '1,2',
+  'src/tools/b/client.ts': "import { clamp } from '@lib/num/clamp';\nclamp({ x: 2 });",
+  'src/tools/b/data.ts': 'export const DATA = 1;',
+  'src/stray.ts': 'export const STRAY = 1;',
+  'public/b/map.png': 'png',
+  'test/a.test.ts': 'test',
+  '.github/workflows/ci.yml': 'name: CI',
+};
+const change = (files: Record<string, string | null>): Record<string, string> => {
+  const out = { ...BASE };
+  for (const [k, v] of Object.entries(files))
+    if (v === null) delete out[k];
+    else out[k] = v;
+  return out;
+};
+const scope = (files: Record<string, string | null>): Map<string, Need> => scopeOf(tree(BASE), tree(change(files)));
+const pagesIn = (m: Map<string, Need>): string[] => [...m.keys()].sort();
+const ALL = ['a', 'b', 'index'];
+const DEF = [...DEFAULT_WIDTHS];
+
+describe('読む先', () => {
+  it('TypeScript の import・export・import()・Worker の URL・import.meta.glob を拾い、型だけの読み込みに印を付ける', () => {
+    const code = `
+      import a from './a';
+      import type { T } from './t';
+      import { type U, v } from './v';
+      export * from './e';
+      export type { W } from './w';
+      const m = await import('./m');
+      new Worker(new URL('./worker.ts', import.meta.url));
+      new URL('./not-module.ts', location.href);
+      const g = import.meta.glob(['@lib/arts/*.ts', '../tools/*/card-*.ts']);
+      const s = import.meta.glob('./one/*.ts');
+    `;
+    expect(tsSpecs(code)).toEqual([
+      { spec: './a' },
+      { spec: './t', type: true },
+      { spec: './v' },
+      { spec: './e' },
+      { spec: './w', type: true },
+      { spec: './m' },
+      { spec: './worker.ts' },
+      { spec: '@lib/arts/*.ts', glob: true },
+      { spec: '../tools/*/card-*.ts', glob: true },
+      { spec: './one/*.ts', glob: true },
+    ]);
+  });
+
+  it('.astro はフロントマターと script を見て、コメントの中は見ない', () => {
+    const text =
+      "---\nimport A from './A.astro';\n---\n<!-- <script>import './no';</script> -->\n<script>import './yes';</script>\n<script is:inline>import './inline';</script>";
+    expect(astroSpecs(text).map((s) => s.spec)).toEqual(['./A.astro', './yes', './inline']);
+  });
+
+  it('CSS は @import と相対パスの url() を拾い、data: や #id は拾わない', () => {
+    const css = `@import './base.css';\n@import url("x.css");\n/* @import './no.css'; */\n.a{background:url(./img.png)}\n.b{fill:url(#g)}\n.c{background:url("data:image/svg+xml,%3Csvg")}`;
+    expect(cssSpecs(css).map((s) => s.spec)).toEqual(['./base.css', 'x.css', './img.png']);
+  });
+});
+
+describe('ページとファイルの対応', () => {
+  const g = groupsOf(tree(BASE));
+
+  it('ページの import をたどる。Worker と別名と src/pages/<ページ>/ の出力も入る', () => {
+    expect([...(g.own.get('a') ?? [])].sort()).toEqual([
+      'src/components/Panel.astro',
+      'src/layouts/SiteLayout.astro',
+      'src/lib/num/clamp.ts',
+      'src/pages/a.astro',
+      'src/styles/site.css',
+      'src/tools/a/client.ts',
+      'src/tools/a/raw.csv',
+      'src/tools/a/style.css',
+      'src/tools/a/worker.ts',
+    ]);
+    expect(g.own.get('b')).toContain('src/tools/b/data.ts');
+    expect(g.own.get('b')).toContain('src/pages/b/data/[x].json.ts');
+  });
+
+  it('全ページに効くもの: 設定・ビルドと崩れの検査の道具からたどったもの・public・ページ以外の出力・たどれない src', () => {
+    // 全ページが読むレイアウトは、ページごとの側に入る
+    expect(g.own.get('index')).toContain('src/layouts/SiteLayout.astro');
+    expect([...g.global].sort()).toEqual([
+      'astro.config.ts',
+      'bun.lock',
+      'package.json',
+      'public/b/map.png',
+      'scripts/layout-allow.ts',
+      'scripts/layout.ts',
+      'scripts/node.ts',
+      'scripts/postcss-breakpoints.ts',
+      'src/data/menu.ts',
+      'src/lib/ui/breakpoints.ts',
+      'src/pages/menu.json.ts',
+      'src/stray.ts',
+      'tsconfig.json',
+    ]);
+    expect(g.unreached).toEqual(['src/stray.ts']);
+  });
+
+  it('型だけで読むファイルと文書は、どこにも入らない', () => {
+    const every = new Set([...g.global, ...[...g.own.values()].flatMap((s) => [...s])]);
+    expect(every.has('src/lib/num/types.ts')).toBe(false);
+    expect(every.has('src/tools/a/SOURCES.md')).toBe(false);
+    expect(every.has('scripts/layout-page.ts')).toBe(false);
+  });
+});
+
+describe('範囲', () => {
+  it('文書・テスト・CI の設定・どこからも読まない scripts だけの変更では空', () => {
+    expect(
+      scope({
+        'README.md': '# 変更',
+        'src/tools/a/SOURCES.md': '# 変更',
+        'test/a.test.ts': 'changed',
+        '.github/workflows/ci.yml': 'name: CI2',
+        'scripts/other.ts': 'export const x = 1;',
+        'src/lib/num/types.ts': 'export interface P { x: number; y?: number }',
+      }).size,
+    ).toBe(0);
+  });
+
+  it('ページの CSS・TS・Worker・ページのフォルダのデータの変更はそのページだけ', () => {
+    expect(pagesIn(scope({ 'src/tools/a/style.css': '.a{color:green}\n@media (--max-620){.a{color:blue}}' }))).toEqual([
+      'a',
+    ]);
+    expect(pagesIn(scope({ 'src/tools/a/worker.ts': 'postMessage(2);' }))).toEqual(['a']);
+    expect(pagesIn(scope({ 'src/tools/a/raw.csv': '3,4' }))).toEqual(['a']);
+    expect(pagesIn(scope({ 'src/tools/b/data.ts': 'export const DATA = 2;' }))).toEqual(['b']);
+  });
+
+  it('部品の変更は、それを読むページ', () => {
+    expect(pagesIn(scope({ 'src/components/Panel.astro': '<section><slot /></section>' }))).toEqual(['a', 'b']);
+  });
+
+  it('共通の CSS・レイアウト・依存・ビルドの設定・崩れの検査の道具・public の変更は全ページ', () => {
+    const cases: Record<string, string>[] = [
+      { 'src/styles/site.css': '.x{color:blue}' },
+      { 'bun.lock': 'lock 2' },
+      { 'package.json': JSON.stringify({ scripts: { build: 'astro build' }, devDependencies: { astro: '2' } }) },
+      { 'astro.config.ts': 'export default 1;' },
+      { 'scripts/layout.ts': 'console.log(2);' },
+      { 'public/b/map.png': 'png2' },
+      { 'src/stray.ts': 'export const STRAY = 2;' },
+    ];
+    for (const files of cases) expect(pagesIn(scope(files)), JSON.stringify(Object.keys(files))).toEqual(ALL);
+  });
+
+  it('package.json の scripts は、build と layout のほかを変えても範囲に入らない', () => {
+    const pkg = {
+      scripts: { build: 'astro build', test: 'vitest run', 'local-checks': 'x' },
+      devDependencies: { astro: '1' },
+    };
+    expect(scope({ 'package.json': JSON.stringify(pkg, null, 2) }).size).toBe(0);
+    expect(scope({ 'package.json': JSON.stringify({ ...pkg, scripts: { build: 'astro build --x' } }) }).size).toBe(
+      ALL.length,
+    );
+  });
+
+  it('許可リストは、変えた項目のページだけ。* の項目は全ページ', () => {
+    expect(pagesIn(scope({ 'scripts/layout-allow.ts': ALLOW.replace("'.x', why", "'.x2', why") }))).toEqual(['a']);
+    expect(pagesIn(scope({ 'scripts/layout-allow.ts': ALLOW.replace(/ {2}\{ page: 'b'.*\n/, '') }))).toEqual(['b']);
+    expect(pagesIn(scope({ 'scripts/layout-allow.ts': ALLOW.replace("'.thm'", "'.thm2'") }))).toEqual(ALL);
+    expect(
+      pagesIn(
+        scope({ 'scripts/layout-allow.ts': ALLOW.replace('];', "  { page: 'index', selector: '.z', why: '' },\n];") }),
+      ),
+    ).toEqual(['index']);
+  });
+
+  it('新しいページは入り、消したページは入らない', () => {
+    expect(pagesIn(scope({ 'src/pages/c.astro': '<p>c</p>' }))).toEqual(['c']);
+    const gone = {
+      'src/pages/b.astro': null,
+      'src/pages/b/data/[x].json.ts': null,
+      'src/tools/b/client.ts': null,
+      'src/tools/b/data.ts': null,
+    };
+    expect(pagesIn(scope(gone))).toEqual([]);
+  });
+
+  it('ほかのページに効く変更を main から取り込んでも、ページのハッシュは変わらない', () => {
+    const before = pageHashes(tree(BASE));
+    const after = pageHashes(tree(change({ 'src/tools/b/client.ts': 'export {};', 'README.md': 'x' })));
+    expect(after.get('a')).toBe(before.get('a'));
+    expect(after.get('b')).not.toBe(before.get('b'));
+  });
+
+  it('@media の境目を足し引きしたファイルを読むページに、境目の前後の幅を足す', () => {
+    const s = scope({
+      'src/tools/a/style.css': '.a{color:red}\n@media (--max-620){.a{color:blue}}\n@media (--pc){.a{margin:0}}',
+    });
+    expect(s.get('a')?.widths).toEqual(['412t', '999', '1000', '1280']);
+    // 境目の中の規則を変えるだけなら、幅は足さない
+    expect(
+      scope({ 'src/tools/a/style.css': '.a{color:red}\n@media (--max-620){.a{color:green}}' }).get('a')?.widths,
+    ).toEqual(DEF);
+    // 境目の値を変えると、前と後の両方の前後
+    expect(
+      scope({ 'src/tools/a/style.css': '.a{color:red}\n@media (max-width:700px){.a{color:blue}}' }).get('a')?.widths,
+    ).toEqual(['412t', '620', '621', '700', '701', '1000', '1280']);
+  });
+
+  it('境目の表を変えると全ページに、変えた境目の前後の幅を足す', () => {
+    const s = scope({ 'src/lib/ui/breakpoints.ts': BREAKPOINTS.replace('620px', '640px') });
+    expect(pagesIn(s)).toEqual(ALL);
+    expect(s.get('index')?.widths).toEqual(['412t', '620', '621', '640', '641', '1000', '1280']);
+  });
+});
+
+describe('境目の幅', () => {
+  it('min は値の手前と値、max は値と次', () => {
+    expect(widthsAround('min:1000')).toEqual(['999', '1000']);
+    expect(widthsAround('max:620')).toEqual(['620', '621']);
+    expect(widthsAround('max:999.98')).toEqual(['999', '1000']);
+    expect(widthsAround('max:100')).toEqual([]);
+  });
+
+  it('名前の境目は表で値に直し、widthQuery も数える', () => {
+    const t = new Map([['--pc', '(min-width:1000px)']]);
+    expect(changedConditions('', "widthQuery('--pc')", t, t)).toEqual(['min:1000']);
+    expect(changedConditions('@media (--pc){}', '@media (--pc){.x{}}', t, t)).toEqual([]);
+    expect(changedConditions(null, "matchMedia('(max-width:559px)')", t, t)).toEqual(['max:559']);
+  });
+});
+
+describe('許可リストの指紋', () => {
+  it('ほかのページの項目だけを除く', () => {
+    const fa = allowFingerprint(ALLOW, 'a');
+    expect(fa).toContain("'.thm'");
+    expect(fa).toContain("'.x'");
+    expect(fa).not.toContain("'.y'");
+  });
+
+  it('page が文字列でない項目があれば全体を返す', () => {
+    const t = ALLOW.replace("page: 'b'", 'page: B');
+    expect(allowFingerprint(t, 'a')).toBe(t);
+  });
+});
+
+describe('記録', () => {
+  const need = (hash: string, widths: string[] = DEF): Need => ({ hash, widths });
+  const scopeAB = new Map([
+    ['a', need('aaaa')],
+    ['b', need('bbbb', ['412t', '619', '620', '1000', '1280'])],
+  ]);
+  const body = (block: string) => `## 概要\n\n本文\n\n${block}\n\n---\n\n- 実装: X`;
+
+  it('記録を本文に貼ると、いまの範囲と合う', () => {
+    const block = formatBlock(scopeAB, '0123456789abcdef');
+    expect(block).toContain('2 ページ');
+    expect(parseBlock(body(block))?.layout).toHaveLength(2);
+    expect(verify(scopeAB, body(block)).ok).toBe(true);
+  });
+
+  it('範囲が空なら記録なしで通る', () => {
+    expect(verify(new Map(), '本文だけ')).toMatchObject({ ok: true });
+  });
+
+  it('記録が無い・古い・ページが足りない・幅が足りないで、それぞれ落ちる', () => {
+    expect(verify(scopeAB, '本文だけ').lines[0]).toMatch(/記録がありません/);
+    const old = formatBlock(new Map([...scopeAB, ['a', need('old')]]), 'c');
+    expect(verify(scopeAB, old).lines[0]).toMatch(/^古い記録: .*a/);
+    const onlyA = formatBlock(new Map([['a', need('aaaa')]]), 'c');
+    expect(verify(scopeAB, onlyA).lines[0]).toMatch(/^範囲の漏れ: 記録に無いページ.*b/);
+    const narrow = formatBlock(new Map([...scopeAB, ['b', need('bbbb')]]), 'c');
+    expect(verify(scopeAB, narrow).lines[0]).toMatch(/^範囲の漏れ: 調べていない幅.*b（619・620）/);
+    for (const v of [verify(scopeAB, old), verify(scopeAB, onlyA), verify(scopeAB, narrow)]) {
+      expect(v.ok).toBe(false);
+      expect(v.lines.at(-1)).toMatch(/bun run local-checks --update-pr/);
+    }
+  });
+
+  it('範囲の外のページの記録は見ない', () => {
+    const block = formatBlock(new Map([...scopeAB, ['z', need('zzzz')]]), 'c');
+    expect(verify(scopeAB, block).ok).toBe(true);
+  });
+
+  it('読めない記録は落ちる', () => {
+    expect(verify(scopeAB, '<!-- local-checks:begin\n{x\n-->').lines[0]).toMatch(/記録が読めません/);
+    expect(verify(scopeAB, '<!-- local-checks:begin\n{"v":0,"layout":[]}\n-->').lines[0]).toMatch(/版/);
+    const b = formatBlock(scopeAB, 'c');
+    expect(verify(scopeAB, `${b}\n${b}`).lines[0]).toMatch(/2 つ/);
+  });
+
+  it('差し替えはブロックだけを替え、無ければ最後の水平線の前（Generated with の行の前）に足す', () => {
+    const b1 = formatBlock(scopeAB, '1111111');
+    const b2 = formatBlock(new Map(), '2222222');
+    expect(replaceBlock(body(b1), b2)).toBe(body(b2));
+    expect(replaceBlock('## 概要\n\n本文\n\n🤖 Generated with Claude Code\n\n---\n\n- 実装: X\n', b2)).toBe(
+      `## 概要\n\n本文\n\n${b2}\n\n🤖 Generated with Claude Code\n\n---\n\n- 実装: X\n`,
+    );
+    expect(replaceBlock('本文', b2)).toBe(`本文\n\n${b2}\n`);
+    expect(replaceBlock('', b2)).toBe(`${b2}\n`);
+  });
+});
+
+describe('このリポジトリ', () => {
+  const ROOT = new URL('../../', import.meta.url);
+  /** 作業ツリーのファイル（コミットしていないものを含み、git が無視するものを除く） */
+  const files = spawnSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], {
+    cwd: ROOT,
+    encoding: 'utf8',
+  })
+    .stdout.split('\0')
+    .filter((f) => f && existsSync(new URL(f, ROOT)));
+  const real = (): Tree => {
+    const read = (p: string): string => readFileSync(new URL(p, ROOT), 'utf8');
+    const set = new Set(files);
+    return {
+      oid: (p) => (set.has(p) ? p : undefined),
+      read,
+      paths: () => files,
+    };
+  };
+
+  it('src/ のファイルは、どれかのページか全ページの検査の道具から import でたどれる（たどり方の漏れがない）', () => {
+    expect(groupsOf(real()).unreached).toEqual([]);
+  });
+
+  it('既定の幅は bun run layout と同じ', () => {
+    const layout = readFileSync(new URL('scripts/layout.ts', ROOT), 'utf8');
+    expect(layout).toContain(
+      `const DEFAULT_WIDTHS = ${JSON.stringify(DEF).replaceAll('"', "'").replaceAll(',', ', ')};`,
+    );
+  });
+});

@@ -16,6 +16,7 @@ Astro と TypeScript で作っています。UI のフレームワークは使�
 | `bun run dist-diff` | ビルドした HTML を前後で比べる |
 | `bun run behavior` | ページを開いた振る舞いを前後で比べる |
 | `bun run layout` | 全ページを開き、はみ出し・重なり・文字の切れなどの崩れを探す |
+| `bun run local-checks` | 変更から調べる範囲を決めて崩れの検査を流し、PR 本文に貼る記録を出す（下の「ローカルの検査の記録」） |
 | `bun run data:<名前>` | リポジトリに入れるデータや画像を作り直す（下の「データを作るスクリプト」） |
 
 Astro と Vitest は mise が入れた Node で動きます。版は `.mise.toml` で決まります。PATH にほかの版の Node があっても使わず、版が違えば止まります。仕組みは [scripts/node.ts](scripts/node.ts) にあります。
@@ -42,7 +43,7 @@ import Panel from '@components/Panel.astro';
 
 ## CI と公開
 
-GitHub Actions（[.github/workflows/ci.yml](.github/workflows/ci.yml)）が、PR と main への push のたびに lint・型検査・テスト・ビルドを別々のジョブで並べて走らせます。必須のチェック名 `check` は、4 ジョブの結果をまとめるジョブの名前です。main へ push すると、ビルド結果を GitHub Pages へ公開します。
+GitHub Actions（[.github/workflows/ci.yml](.github/workflows/ci.yml)）が、PR と main への push のたびに lint・型検査・テスト・ビルドを別々のジョブで並べて走らせます。必須のチェック名 `check` は、4 ジョブの結果をまとめるジョブの名前です。ブラウザを使う重い検査は CI で流さず、手元で流した記録を別のワークフローが照らします（下の「ローカルの検査の記録」）。main へ push すると、ビルド結果を GitHub Pages へ公開します。
 
 テストは `--shard` で 2 つのジョブに分かれ、ファイル単位で振り分けられます。1 つのファイルが全体の時間を決めないよう、重いテストは describe の単位で `<名前>-<部分>.test.ts` に分け、共通の準備は `<名前>-helpers.ts` に置きます。
 
@@ -429,7 +430,7 @@ bun run style ../style-before piano    # ページを絞る
 
 ## 崩れの検査
 
-見た目を変えたときは、全ページに崩れがないかを確かめます。ヘッドレスの Chrome で dist の全ページを開き、はみ出し・重なり・文字の切れなどを探します。前後を比べずに、どの版でも成り立つ条件で判定するので、意図した変更でも基準を取り直さずに使えます。CI では走らせません。
+見た目を変えたときは、全ページに崩れがないかを確かめます。ヘッドレスの Chrome で dist の全ページを開き、はみ出し・重なり・文字の切れなどを探します。前後を比べずに、どの版でも成り立つ条件で判定するので、意図した変更でも基準を取り直さずに使えます。CI では走らせません。PR では `bun run local-checks` で流します。
 
 ```sh
 bun run build
@@ -476,6 +477,76 @@ bun run layout --json ../layout.json --shots ../layout-shots
 - ブラウザは Chrome だけを使う。見つからなければ環境変数 `CHROME` で Chrome の実行ファイルを指す（`BROWSER` は見ない）
 - 書体はこの Mac のもの（ヒラギノ）。Android の書体とは字の幅が違う
 - 仕組みは [scripts/layout.ts](scripts/layout.ts)・[scripts/layout-page.ts](scripts/layout-page.ts)。ページを開いてから揺れを除く仕組みは振る舞いの記録と同じ（[scripts/page-driver.ts](scripts/page-driver.ts)）
+
+## ローカルの検査の記録
+
+重いブラウザの検査は CI で流さず、手元で流して結果を PR 本文に書きます。CI は変更から調べる範囲を計算し直し、本文の記録と照らすだけです。いまは崩れの検査（`bun run layout`）だけを流します。
+
+```sh
+bun run local-checks --dry-run    # 範囲と、流す検査だけを出す
+bun run local-checks              # 範囲を計算して検査を流し、PR 本文に貼るブロックを出す
+bun run local-checks --update-pr  # 流したあと、今のブランチの PR の本文の記録を差し替える
+```
+
+- コミットした版を調べる。作業ツリーに変更があると止まる
+- すべて通ったときだけ記録を出す。崩れか調べられないページがあれば終了コード 1
+- 記録は本文の `<!-- local-checks:begin` から `<!-- local-checks:end -->` までのブロック
+  - PR を出す前に流したときは、出たブロックを本文に貼る。PR を出した後は `--update-pr` で差し替える
+  - 足す場所は、本文の最後の水平線（使ったモデルの箇条書き）の前
+  - 中の JSON は、ページごとのハッシュと、調べた幅。本文には要約の 1 行だけが見える
+- 前に流したページのうち、ハッシュと幅が今も合うものは流し直さない
+  - 前の記録は、この worktree で前に出したものと、`--update-pr` のときの PR 本文のもの
+- `--par` は `bun run layout` に渡す
+- 同じリポジトリのほかの worktree の `local-checks` とは同時に走らない。ロックが外れるまで待つ
+  - ロックは git の共通のフォルダ（`git rev-parse --git-common-dir`）の `local-checks.lock`
+  - `local-checks` を通さずに流している `bun run layout`・`style`・`behavior` などがあれば、終わるまで待つ（macOS・Linux だけ）
+
+### 範囲
+
+範囲は、main から分かれた点とブランチの先で、ハッシュの違うページです。ページのハッシュは、そのページの描画に関わるファイルの道筋と中身から作ります。
+
+| 変えたもの | 範囲 |
+| --- | --- |
+| ページの `.astro`・`src/tools/<ページ>/` の CSS・TS・データ | そのページ |
+| `src/components/`・`src/lib/` の部品やモジュール | それを import でたどれるページ |
+| `src/layouts/`・`src/styles/site.css` など全ページが読むもの | 全ページ |
+| `package.json` の依存と `build`・`layout`・`bun.lock`・`tsconfig.json`・`.mise.toml` | 全ページ |
+| `astro.config.ts` と、そこからたどれるもの（PostCSS のプラグイン・幅の境目の表など） | 全ページ |
+| 崩れの検査の道具（`scripts/layout.ts` からたどれるもの） | 全ページ |
+| 崩れの検査の許可リスト（`scripts/layout-allow.ts`） | 変えた項目のページ。`page: '*'` の項目は全ページ |
+| `public/`・メニューの図柄など、ページ以外の出力 | 全ページ |
+| 文書（`.md`）・テスト・CI の設定・ほかの `scripts/`・型だけで読むファイル | なし |
+
+- ページの描画に関わるファイルは、ページの `.astro` から import をたどって集める
+  - TS と Astro の import・`import()`・`new URL('./worker.ts', import.meta.url)`・`import.meta.glob`・CSS の `@import` と `url()`・`?url` や `?raw` で読む素材をたどる
+  - 型だけの import（`import type`）はたどらない
+  - `src/pages/<ページ>/` の出力（solar-eclipse の JSON など）は、そのページに入れる
+- どのページからもたどれない `src/` のファイルは、`src/tools/<ページ>/` の中ならそのページ、外なら全ページに入れる
+  - ビルドが fs で読むデータ（solar-eclipse の CSV など）があるため
+  - `src/tools/` の外にたどれないファイルがあると、`bun run test` が落ちる（[test/scripts/local-checks.test.ts](test/scripts/local-checks.test.ts)）。import の書き方を増やしたら、たどり方も足す
+- 関係のない main を取り込んでも、範囲のページに効くファイルが変わらなければハッシュは変わらない。流し直さなくてよい
+- `@media` の幅の境目（`min-width`・`max-width`）を足すか消すか値を変えると、そのファイルを読むページに境目の前後の幅を足す
+  - `min-width:1000px` なら 999 と 1000、`max-width:620px` なら 620 と 621
+  - 名前の境目（`(--pc)`）と `widthQuery('--pc')` は、[src/lib/ui/breakpoints.ts](src/lib/ui/breakpoints.ts) の表で値に直して数える
+  - 境目の中の規則を変えるだけなら、幅は足さない
+- Renovate の PR も同じ規則で決まる。依存を上げると `bun.lock` が変わるので全ページになる
+  - 手元に取り込んで流し、記録を本文に貼る
+  - Renovate が PR を更新すると本文が作り直されて記録が消える。依存の版も変わるので、流し直す
+
+### CI での照合
+
+[.github/workflows/local-checks.yml](.github/workflows/local-checks.yml) が、PR を開いたとき・push したとき・本文を書き換えたときに照らします。チェックの名前は `local-checks` です。必須のチェックにはしていません。
+
+- 照らすのはブランチの先の版。マージを試した版ではない
+- 範囲が空なら、記録がなくても通る
+- 落ちるのは次の 4 つ
+  - 記録がない
+  - 記録が古い（記録の後に、範囲のページの描画に関わるファイルが変わった）
+  - 範囲の漏れ（記録にないページがある、または調べていない幅がある）
+  - 記録が読めない
+- 本文は信頼できない入力として扱う。式で `run:` に埋め込まず、API から読んでファイルに書く
+- 防ぐのは、流し忘れ・古い記録の使い回し・ページや幅の漏れ。記録の偽装は防がない
+- 仕組みは [scripts/local-checks.ts](scripts/local-checks.ts)・[scripts/local-checks-scope.ts](scripts/local-checks-scope.ts)・[scripts/local-checks-record.ts](scripts/local-checks-record.ts) にある
 
 ## データを作るスクリプト
 
