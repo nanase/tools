@@ -68,61 +68,87 @@ export function formatBlock(pages: Map<string, Need>, commit: string): string {
   return `${BEGIN}\n${JSON.stringify(rec)}\n-->\n${summary}\n${END}`;
 }
 
-/** 本文から記録を読む。ブロックが無ければ null、読めなければ例外 */
-export function parseBlock(body: string): LocalRecord | null {
-  const i = body.indexOf(BEGIN);
-  if (i < 0) return null;
-  const close = body.indexOf('-->', i + BEGIN.length);
-  if (close < 0) throw new Error('記録のブロックの JSON が --> で閉じていません');
-  if (body.indexOf(BEGIN, i + 1) >= 0) throw new Error('記録のブロックが 2 つあります');
-  let rec: LocalRecord;
-  try {
-    rec = JSON.parse(body.slice(i + BEGIN.length, close));
-  } catch (e) {
-    throw new Error(`記録の JSON が読めません: ${(e as Error).message}`);
-  }
-  if (rec?.v !== VERSION) throw new Error(`記録の形の版が ${rec?.v} です（今は ${VERSION}）。流し直してください`);
+/** 本文の中の記録のブロックの位置。start は開始の目印、json は JSON の終わり（-->）、end はブロックの終わり（終了の目印の後） */
+interface Span {
+  start: number;
+  json: number;
+  end: number;
+}
+
+/**
+ * 記録のブロックを探す。無ければ null。開始と終了の目印が 1 つずつ、この順に並んでいなければ例外にする
+ * （位置を 1 つに決められない本文は、読みも差し替えもしない）
+ */
+export function locateBlock(body: string): Span | null {
+  const start = body.indexOf(BEGIN);
+  const endAt = body.indexOf(END);
+  if (start < 0 && endAt < 0) return null;
+  if (start < 0 || endAt < 0) throw new Error('記録のブロックの開始か終了の目印が欠けています');
+  if (body.indexOf(BEGIN, start + 1) >= 0 || body.indexOf(END, endAt + 1) >= 0)
+    throw new Error('記録のブロックが 2 つあります');
+  const json = body.indexOf('-->', start + BEGIN.length);
+  if (endAt < start || json < 0 || json >= endAt) throw new Error('記録のブロックの目印の並びが違います');
+  return { start, json, end: endAt + END.length };
+}
+
+/** 記録の JSON を確かめる。形が違えば例外。メッセージに記録の中身を入れない（本文は誰でも書けるため） */
+export function checkRecord(rec: unknown): LocalRecord {
+  const r = rec as LocalRecord | null;
+  if (typeof r?.v !== 'number' || r.v !== VERSION) throw new Error(`記録の形の版が違います（今は ${VERSION}）`);
   if (
-    !Array.isArray(rec.layout) ||
-    !rec.layout.every(
-      (r) =>
-        Array.isArray(r?.w) &&
-        r.w.every((w) => typeof w === 'string') &&
-        r.pages &&
-        typeof r.pages === 'object' &&
-        Object.values(r.pages).every((h) => typeof h === 'string'),
+    !Array.isArray(r.layout) ||
+    !r.layout.every(
+      (x) =>
+        Array.isArray(x?.w) &&
+        x.w.every((w) => typeof w === 'string') &&
+        !!x.pages &&
+        typeof x.pages === 'object' &&
+        !Array.isArray(x.pages) &&
+        Object.values(x.pages).every((h) => typeof h === 'string'),
     )
   )
     throw new Error('記録の JSON の形が違います');
-  return rec;
+  return r;
+}
+
+/** 本文から記録を読む。ブロックが無ければ null、読めなければ例外 */
+export function parseBlock(body: string): LocalRecord | null {
+  const at = locateBlock(body);
+  if (!at) return null;
+  let rec: unknown;
+  try {
+    rec = JSON.parse(body.slice(at.start + BEGIN.length, at.json));
+  } catch {
+    throw new Error('記録の JSON が読めません');
+  }
+  return checkRecord(rec);
 }
 
 /**
  * 本文の記録のブロックを差し替える。無ければ足す。
- * 足す場所は、本文の最後の水平線（使ったモデルの箇条書きの前）の前。その前に「Generated with」の行があれば、さらにその前
+ * 足す場所は、本文の最後の水平線（使ったモデルの箇条書きの前）の前。その前に「Generated with」の行があれば、さらにその前。
+ * 本文の改行が CRLF なら、足すブロックも CRLF にする
  */
 export function replaceBlock(body: string, block: string): string {
-  const i = body.indexOf(BEGIN);
-  if (i >= 0) {
-    const j = body.indexOf(END, i);
-    if (j < 0) throw new Error(`記録のブロックの終わり（${END}）がありません`);
-    return body.slice(0, i) + block + body.slice(j + END.length);
-  }
-  const lines = body.split('\n');
-  let at = lines.length;
+  const nl = body.includes('\r\n') ? '\r\n' : '\n';
+  const blk = block.replaceAll('\n', nl);
+  const at = locateBlock(body);
+  if (at) return body.slice(0, at.start) + blk + body.slice(at.end);
+  const lines = body.split(nl);
+  let i = lines.length;
   for (let k = lines.length - 1; k >= 0; k--)
     if (/^ {0,3}(-[ \t]*){3,}$/.test(lines[k])) {
-      at = k;
+      i = k;
       break;
     }
-  if (at < lines.length) {
-    let k = at - 1;
+  if (i < lines.length) {
+    let k = i - 1;
     while (k >= 0 && lines[k].trim() === '') k--;
-    if (k >= 0 && /Generated with/.test(lines[k])) at = k;
+    if (k >= 0 && /Generated with/.test(lines[k])) i = k;
   }
-  const head = lines.slice(0, at).join('\n').replace(/\s*$/, '');
-  const tail = lines.slice(at).join('\n');
-  return `${head ? `${head}\n\n` : ''}${block}\n${tail ? `\n${tail}` : ''}`;
+  const head = lines.slice(0, i).join(nl).replace(/\s*$/, '');
+  const tail = lines.slice(i).join(nl);
+  return `${head ? `${head}${nl}${nl}` : ''}${blk}${nl}${tail ? `${nl}${tail}` : ''}`;
 }
 
 /** 照合の結果 */

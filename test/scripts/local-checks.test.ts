@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { formatBlock, parseBlock, replaceBlock, verify } from '../../scripts/local-checks-record';
+import { BEGIN, END, formatBlock, parseBlock, replaceBlock, verify } from '../../scripts/local-checks-record';
 import {
   allowFingerprint,
   astroSpecs,
@@ -134,9 +134,9 @@ describe('読む先', () => {
     expect(astroSpecs(text).map((s) => s.spec)).toEqual(['./A.astro', './yes', './inline']);
   });
 
-  it('CSS は @import と相対パスの url() を拾い、data: や #id は拾わない', () => {
-    const css = `@import './base.css';\n@import url("x.css");\n/* @import './no.css'; */\n.a{background:url(./img.png)}\n.b{fill:url(#g)}\n.c{background:url("data:image/svg+xml,%3Csvg")}`;
-    expect(cssSpecs(css).map((s) => s.spec)).toEqual(['./base.css', 'x.css', './img.png']);
+  it('CSS は @import と url() のファイルを拾い、data: や #id は拾わない。同じフォルダの x.css は ./x.css にする', () => {
+    const css = `@import './base.css';\n@import url("x.css");\n/* @import './no.css'; */\n.a{background:URL(./img.png)}\n.b{fill:url(#g)}\n.c{background:url("data:image/svg+xml,%3Csvg")}\n.d{background:url(same.png)}\n.e{background:url(/tools/abs.png)}`;
+    expect(cssSpecs(css).map((s) => s.spec)).toEqual(['./base.css', './x.css', './img.png', './same.png']);
   });
 });
 
@@ -209,6 +209,36 @@ describe('範囲', () => {
     expect(pagesIn(scope({ 'src/tools/a/worker.ts': 'postMessage(2);' }))).toEqual(['a']);
     expect(pagesIn(scope({ 'src/tools/a/raw.csv': '3,4' }))).toEqual(['a']);
     expect(pagesIn(scope({ 'src/tools/b/data.ts': 'export const DATA = 2;' }))).toEqual(['b']);
+  });
+
+  it('export … from だけで中継するファイルの先も、そのページに入る', () => {
+    const files = {
+      'src/tools/a/client.ts': "export { M } from '../../data/relay';",
+      'src/data/relay.ts': "export { M } from './real-data';",
+      'src/data/real-data.ts': 'export const M = 1;',
+      'src/tools/b/client.ts': "import { M } from '../../data/real-data';\nconsole.log(M);",
+    };
+    const s = scopeOf(tree(change(files)), tree(change({ ...files, 'src/data/real-data.ts': 'export const M = 2;' })));
+    expect(pagesIn(s)).toEqual(['a', 'b']);
+  });
+
+  it('ページが新しく読み始めた CSS の境目の前後の幅を足す', () => {
+    const extra = {
+      'src/styles/narrow.css': '@media (max-width:479px){.n{x:1}}',
+      'src/pages/index.astro':
+        "---\nimport SiteLayout from '../layouts/SiteLayout.astro';\nimport '../styles/narrow.css';\n---\n<SiteLayout />",
+    };
+    const base = change({
+      'src/styles/narrow.css': extra['src/styles/narrow.css'],
+      'src/pages/b.astro': `${BASE['src/pages/b.astro']}\n<script>import '../styles/narrow.css';</script>`,
+    });
+    expect(scopeOf(tree(base), tree({ ...base, ...extra })).get('index')?.widths).toEqual([
+      '412t',
+      '479',
+      '480',
+      '1000',
+      '1280',
+    ]);
   });
 
   it('部品の変更は、それを読むページ', () => {
@@ -301,8 +331,22 @@ describe('境目の幅', () => {
   it('名前の境目は表で値に直し、widthQuery も数える', () => {
     const t = new Map([['--pc', '(min-width:1000px)']]);
     expect(changedConditions('', "widthQuery('--pc')", t, t)).toEqual(['min:1000']);
-    expect(changedConditions('@media (--pc){}', '@media (--pc){.x{}}', t, t)).toEqual([]);
+    expect(changedConditions('@media (--pc){.x{a:1}}', '@media (--pc){.x{a:2}}', t, t)).toEqual([]);
     expect(changedConditions(null, "matchMedia('(max-width:559px)')", t, t)).toEqual(['max:559']);
+  });
+
+  it('コメントに入れた境目は数えない。消したのと同じに扱う', () => {
+    const t = new Map<string, string>();
+    const on = '@media (max-width:620px){.a{color:red}}';
+    expect(changedConditions(on, `/* ${on} */`, t, t)).toEqual(['max:620']);
+    expect(changedConditions('', `// matchMedia('(max-width:500px)')\nconst u = 'https://x';`, t, t)).toEqual([]);
+  });
+
+  it('同じファイルの中で 2 つの規則の境目を入れ替えても、両方の境目を足す', () => {
+    const t = new Map<string, string>();
+    const before = '@media (max-width:620px){.a{x:1}}\n@media (max-width:720px){.b{x:1}}';
+    const after = '@media (max-width:720px){.a{x:1}}\n@media (max-width:620px){.b{x:1}}';
+    expect(changedConditions(before, after, t, t)).toEqual(['max:620', 'max:720']);
   });
 });
 
@@ -359,10 +403,29 @@ describe('記録', () => {
   });
 
   it('読めない記録は落ちる', () => {
-    expect(verify(scopeAB, '<!-- local-checks:begin\n{x\n-->').lines[0]).toMatch(/記録が読めません/);
-    expect(verify(scopeAB, '<!-- local-checks:begin\n{"v":0,"layout":[]}\n-->').lines[0]).toMatch(/版/);
+    const wrap = (json: string) => `${BEGIN}\n${json}\n-->\n要約\n${END}`;
+    expect(verify(scopeAB, wrap('{x')).lines[0]).toBe('記録が読めません: 記録の JSON が読めません');
+    expect(verify(scopeAB, wrap('{"v":0,"layout":[]}')).lines[0]).toMatch(/版が違います/);
+    // 本文に書いた値は、メッセージに出さない
+    expect(verify(scopeAB, wrap('{"v":"1\\n::error::x","layout":[]}')).lines[0]).not.toMatch(/::error::/);
+    expect(verify(scopeAB, wrap('{"v":1,"layout":[{"w":["412t"],"pages":[]}]}')).lines[0]).toMatch(/形が違います/);
     const b = formatBlock(scopeAB, 'c');
     expect(verify(scopeAB, `${b}\n${b}`).lines[0]).toMatch(/2 つ/);
+    // 終了の目印が欠けたブロックは、JSON が読めても通さない
+    expect(verify(scopeAB, b.replace(END, '')).ok).toBe(false);
+  });
+
+  it('目印の並びが崩れた本文は差し替えない', () => {
+    const b = formatBlock(scopeAB, 'c');
+    expect(() => replaceBlock(`${BEGIN}\n古い\n\n本文\n\n${b}`, b)).toThrow(/2 つ/);
+    expect(() => replaceBlock(`${END}\n本文\n${BEGIN}\n{}\n-->`, b)).toThrow(/並び/);
+  });
+
+  it('CRLF の本文でも水平線の前に足し、改行を CRLF にそろえる', () => {
+    const b = formatBlock(new Map(), 'c');
+    const out = replaceBlock('本文\r\n\r\n---\r\n\r\n- 実装: X', b);
+    expect(out).toBe(`本文\r\n\r\n${b.replaceAll('\n', '\r\n')}\r\n\r\n---\r\n\r\n- 実装: X`);
+    expect(parseBlock(out)?.v).toBe(1);
   });
 
   it('差し替えはブロックだけを替え、無ければ最後の水平線の前（Generated with の行の前）に足す', () => {
@@ -396,7 +459,7 @@ describe('このリポジトリ', () => {
     };
   };
 
-  it('src/ のファイルは、どれかのページか全ページの検査の道具から import でたどれる（たどり方の漏れがない）', () => {
+  it('全ページに効くとみなす、import でたどれない src/ のファイルがない', () => {
     expect(groupsOf(real()).unreached).toEqual([]);
   });
 

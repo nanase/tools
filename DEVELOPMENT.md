@@ -430,7 +430,9 @@ bun run style ../style-before piano    # ページを絞る
 
 ## 崩れの検査
 
-見た目を変えたときは、全ページに崩れがないかを確かめます。ヘッドレスの Chrome で dist の全ページを開き、はみ出し・重なり・文字の切れなどを探します。前後を比べずに、どの版でも成り立つ条件で判定するので、意図した変更でも基準を取り直さずに使えます。CI では走らせません。PR では `bun run local-checks` で流します。
+ヘッドレスの Chrome で dist のページを開き、はみ出し・重なり・文字の切れなどを探します。前後を比べずに、どの版でも成り立つ条件で判定するので、意図した変更でも基準を取り直さずに使えます。CI では走らせません。
+
+PR では、変更が効くページと幅だけを `bun run local-checks` が選んで流します（下の「ローカルの検査の記録」）。ふだんはこれで足ります。直接 `bun run layout` を打つのは、崩れを調べ直すときと、範囲によらず全ページを流したいときです。
 
 ```sh
 bun run build
@@ -489,17 +491,22 @@ bun run local-checks --update-pr  # 流したあと、今のブランチの PR �
 ```
 
 - コミットした版を調べる。作業ツリーに変更があると止まる
+- 流す前に `bun install --frozen-lockfile` で依存を `bun.lock` にそろえ、`bun run build` を打つ
 - すべて通ったときだけ記録を出す。崩れか調べられないページがあれば終了コード 1
 - 記録は本文の `<!-- local-checks:begin` から `<!-- local-checks:end -->` までのブロック
   - PR を出す前に流したときは、出たブロックを本文に貼る。PR を出した後は `--update-pr` で差し替える
+  - `--update-pr` は、差し替える直前に本文を読み直す。流している間に書き足した本文は残る
+  - 目印が欠けたり 2 つあったりする本文は、読みも差し替えもしない。目印を直してから流す
   - 足す場所は、本文の最後の水平線（使ったモデルの箇条書き）の前
   - 中の JSON は、ページごとのハッシュと、調べた幅。本文には要約の 1 行だけが見える
 - 前に流したページのうち、ハッシュと幅が今も合うものは流し直さない
   - 前の記録は、この worktree で前に出したものと、`--update-pr` のときの PR 本文のもの
 - `--par` は `bun run layout` に渡す
 - 同じリポジトリのほかの worktree の `local-checks` とは同時に走らない。ロックが外れるまで待つ
-  - ロックは git の共通のフォルダ（`git rev-parse --git-common-dir`）の `local-checks.lock`
-  - `local-checks` を通さずに流している `bun run layout`・`style`・`behavior` などがあれば、終わるまで待つ（macOS・Linux だけ）
+  - ロックは git の共通のフォルダ（`git rev-parse --git-common-dir`）の `local-checks.lock`。中に持ち主の PID がある
+  - 持ち主のプロセスが終わっていれば、ロックを外して進む
+- `local-checks` を通さずに流している `bun run layout`・`style`・`behavior` などがあれば、終わるまで待つ（macOS・Linux だけ）
+  - 待つのは流し始める前だけ。流し始めた後に別の端末で打った検査とは並ぶ
 
 ### 範囲
 
@@ -523,12 +530,16 @@ bun run local-checks --update-pr  # 流したあと、今のブランチの PR �
   - `src/pages/<ページ>/` の出力（solar-eclipse の JSON など）は、そのページに入れる
 - どのページからもたどれない `src/` のファイルは、`src/tools/<ページ>/` の中ならそのページ、外なら全ページに入れる
   - ビルドが fs で読むデータ（solar-eclipse の CSV など）があるため
-  - `src/tools/` の外にたどれないファイルがあると、`bun run test` が落ちる（[test/scripts/local-checks.test.ts](test/scripts/local-checks.test.ts)）。import の書き方を増やしたら、たどり方も足す
+  - `src/tools/` の外にたどれないファイルがあると、`bun run test` が落ちる（[test/scripts/local-checks.test.ts](test/scripts/local-checks.test.ts)）。どこからも読まなくなったファイルを消し忘れたときも落ちる
+  - たどり方の漏れのうち、テストで見つかるのはこの全ページに入る分だけ。ほかのページが直に読むファイルへの漏れは見つからない。import の書き方を増やしたら、たどり方も足す
 - 関係のない main を取り込んでも、範囲のページに効くファイルが変わらなければハッシュは変わらない。流し直さなくてよい
 - `@media` の幅の境目（`min-width`・`max-width`）を足すか消すか値を変えると、そのファイルを読むページに境目の前後の幅を足す
   - `min-width:1000px` なら 999 と 1000、`max-width:620px` なら 620 と 621
   - 名前の境目（`(--pc)`）と `widthQuery('--pc')` は、[src/lib/ui/breakpoints.ts](src/lib/ui/breakpoints.ts) の表で値に直して数える
-  - 境目の中の規則を変えるだけなら、幅は足さない
+  - 境目は、`@media` の中の最初のセレクタと組にして数える。同じファイルの中で 2 つの規則の境目を入れ替えても、両方の前後を足す
+  - 境目の中の規則を変えるだけなら、幅は足さない。コメントの中の境目は数えない
+  - ページが新しく読み始めたファイルと、読まなくなったファイルは、その中のすべての境目の前後を足す
+  - 新しいページは既定の幅だけで調べる。読むファイルの境目をすべて足すと、幅が数十になるため
 - Renovate の PR も同じ規則で決まる。依存を上げると `bun.lock` が変わるので全ページになる
   - 手元に取り込んで流し、記録を本文に貼る
   - Renovate が PR を更新すると本文が作り直されて記録が消える。依存の版も変わるので、流し直す

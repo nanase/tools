@@ -16,7 +16,7 @@
  * - 重い検査は、同じリポジトリのほかの worktree と同時に走らせない（ロックと、ほかの検査のプロセスを待つ）
  */
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -24,8 +24,10 @@ import { failUsage, takeFlag, takeOpt } from './lib/cli';
 import { git as gitIn, gitTree as gitTreeIn } from './lib/git-tree';
 import { sleepSync } from './lib/sleep';
 import {
+  checkRecord,
   formatBlock,
   type LocalRecord,
+  locateBlock,
   parseBlock,
   recordedPages,
   replaceBlock,
@@ -33,7 +35,7 @@ import {
   toRuns,
   verify,
 } from './local-checks-record';
-import { type Need, pagesOf, scopeOf, type Tree } from './local-checks-scope';
+import { groupsOf, type Need, pagesOf, scopeOf, type Tree } from './local-checks-scope';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 /** 同時に走らせない検査のプロセス（コマンドラインで見分ける） */
@@ -94,37 +96,54 @@ needClean();
 const head = git(['rev-parse', 'HEAD']).trim();
 if (spawnSync('git', ['fetch', '--quiet', 'origin', 'main'], { cwd: ROOT, stdio: 'inherit' }).status !== 0)
   console.error('origin の main を取りに行けませんでした。手元の origin/main で範囲を決めます');
-const scope = scopeFrom(mergeBase('origin/main'));
-const allPages = pagesOf(gitTree('HEAD'));
+const headTree = gitTree('HEAD');
+const scope = scopeOf(gitTree(mergeBase('origin/main')), headTree);
+const allPages = pagesOf(headTree);
+const unreached = groupsOf(headTree).unreached;
+if (unreached.length)
+  console.error(
+    `どのページからも import でたどれない src/ のファイルがあるので、全ページに効くとみなします（bun run test も落ちます）:\n  ${unreached.join('\n  ')}`,
+  );
 
 /** この worktree で前に出した記録 */
 const statePath = resolve(ROOT, git(['rev-parse', '--git-path', 'local-checks.json']).trim());
 const previous: LocalRecord[] = [];
 if (existsSync(statePath))
   try {
-    previous.push(JSON.parse(readFileSync(statePath, 'utf8')));
+    previous.push(checkRecord(JSON.parse(readFileSync(statePath, 'utf8'))));
   } catch {
     console.error(`前の記録（${statePath}）が読めないので使いません`);
   }
 
-/** 今のブランチの PR。無ければ null */
-function currentPr(): { number: number; body: string } | null {
-  const r = spawnSync('gh', ['pr', 'view', '--json', 'number,body'], { cwd: ROOT, encoding: 'utf8' });
+/** PR の本文。number を省くと今のブランチの PR。無ければ null */
+function prBody(number?: number): { number: number; body: string } | null {
+  const r = spawnSync('gh', ['pr', 'view', ...(number ? [String(number)] : []), '--json', 'number,body'], {
+    cwd: ROOT,
+    encoding: 'utf8',
+  });
   if (r.status !== 0) return null;
   return JSON.parse(r.stdout);
 }
-const pr = updatePr ? currentPr() : null;
+const pr = updatePr ? prBody() : null;
 if (updatePr && !pr) {
   console.error('このブランチの PR が見つかりません。--update-pr を付けずに流し、出た記録を PR 本文に貼ってください');
   process.exit(2);
 }
-if (pr)
+if (pr) {
+  // 差し替えられない本文なら、重い検査を流す前に止める
+  try {
+    locateBlock(pr.body);
+  } catch (e) {
+    console.error(`PR 本文の記録のブロックを直してから流してください: ${(e as Error).message}`);
+    process.exit(2);
+  }
   try {
     const rec = parseBlock(pr.body);
     if (rec) previous.push(rec);
   } catch (e) {
     console.error(`PR 本文の記録を使いません: ${(e as Error).message}`);
   }
+}
 
 /** 前の記録で足りるページと、流すページ */
 const done = new Map<string, Need>();
@@ -138,50 +157,28 @@ const describe = (m: Map<string, Need>): string =>
   m.size === allPages.length && allPages.every((p) => m.has(p)) ? `全 ${m.size} ページ` : [...m.keys()].join(' ');
 console.log(`範囲: ${scope.size ? describe(scope) : 'なし（描画に関わるファイルの変更がない）'}`);
 if (done.size) console.log(`前の記録で足りるページ: ${describe(done)}`);
-const runs = toRuns(pending);
-for (const r of runs) {
+/** 流す崩れの検査の引数。全ページなら名前を渡さない（どの崩れにも合わなかった許可が出る） */
+const layoutRuns = toRuns(pending).map((r) => {
   const pages = Object.keys(r.pages);
-  const cmd = `bun run layout ${pages.length === allPages.length ? '' : `${pages.join(' ')} `}--width ${r.w.join(',')}`;
-  console.log(`流す検査: ${cmd}`);
-}
+  return [
+    ...(pages.length === allPages.length ? [] : pages),
+    '--width',
+    r.w.join(','),
+    ...(parArg ? ['--par', parArg] : []),
+  ];
+});
+for (const a of layoutRuns) console.log(`流す検査: bun run layout ${a.join(' ')}`);
 if (dryRun) process.exit(0);
 
 /* ---------- 同時に走らせない ---------- */
-/** リポジトリのすべての worktree で共有するロック。取れるまで待つ。終わると外れる */
-function lock(): void {
-  const dir = resolve(ROOT, git(['rev-parse', '--git-common-dir']).trim(), 'local-checks.lock');
-  let told = false;
-  for (;;) {
-    try {
-      mkdirSync(dir);
-      writeFileSync(join(dir, 'pid'), String(process.pid));
-      const release = () => rmSync(dir, { recursive: true, force: true });
-      process.on('exit', release);
-      for (const sig of ['SIGINT', 'SIGTERM'] as const)
-        process.on(sig, () => {
-          release();
-          process.exit(130);
-        });
-      return;
-    } catch {
-      const pid = Number(readFileSafe(join(dir, 'pid')));
-      if (pid && !alive(pid)) {
-        rmSync(dir, { recursive: true, force: true });
-        continue;
-      }
-      if (!told) console.log(`ほかの worktree の local-checks（PID ${pid || '不明'}）が終わるのを待ちます`);
-      told = true;
-      sleepSync(WAIT_MS);
-    }
-  }
-}
-function readFileSafe(f: string): string {
+const lockDir = resolve(ROOT, git(['rev-parse', '--git-common-dir']).trim(), 'local-checks.lock');
+const pidOf = (dir: string): number => {
   try {
-    return readFileSync(f, 'utf8');
+    return Number(readFileSync(join(dir, 'pid'), 'utf8'));
   } catch {
-    return '';
+    return 0;
   }
-}
+};
 function alive(pid: number): boolean {
   try {
     process.kill(pid, 0);
@@ -190,20 +187,80 @@ function alive(pid: number): boolean {
     return (e as NodeJS.ErrnoException).code === 'EPERM';
   }
 }
-/** local-checks を通さずに流している重い検査（bun run layout・style・behavior など）が終わるまで待つ */
-function waitHeavy(): void {
-  if (process.platform === 'win32') return;
+const held = (e: unknown): boolean =>
+  ['EEXIST', 'ENOTEMPTY', 'EPERM'].includes((e as NodeJS.ErrnoException).code ?? '');
+
+/**
+ * リポジトリのすべての worktree で共有するロック。取れるまで待つ。終わると外れる。
+ * PID を書いたフォルダを作ってから名前を付け替えるので、ロックはいつも PID を持つ（中身のあるフォルダへは付け替えられない）
+ */
+function lock(): void {
   let told = false;
   for (;;) {
-    const r = spawnSync('ps', ['-A', '-o', 'pid=', '-o', 'command='], { encoding: 'utf8' });
-    const others = (r.stdout ?? '').split('\n').filter((l) => HEAVY.test(l) && Number.parseInt(l, 10) !== process.pid);
-    if (!others.length) return;
-    if (!told) console.log(`ほかの重い検査が終わるのを待ちます:\n  ${others.map((l) => l.trim()).join('\n  ')}`);
+    const mine = `${lockDir}.${process.pid}`;
+    mkdirSync(mine, { recursive: true });
+    writeFileSync(join(mine, 'pid'), String(process.pid));
+    try {
+      renameSync(mine, lockDir);
+      let released = false;
+      process.on('exit', () => {
+        // 自分のロックだけを 1 度だけ外す
+        if (!released && pidOf(lockDir) === process.pid) rmSync(lockDir, { recursive: true, force: true });
+        released = true;
+      });
+      for (const sig of ['SIGINT', 'SIGTERM'] as const) process.on(sig, () => process.exit(130));
+      return;
+    } catch (e) {
+      rmSync(mine, { recursive: true, force: true });
+      if (!held(e)) throw e;
+    }
+    const pid = pidOf(lockDir);
+    if (pid && !alive(pid)) {
+      // 終わったプロセスのロック。ほかの待ち手と取り合わないよう、自分の名前へ付け替えてから、中の PID を確かめて消す
+      const stale = `${lockDir}.${process.pid}.stale`;
+      try {
+        renameSync(lockDir, stale);
+        if (pidOf(stale) !== pid) renameSync(stale, lockDir);
+        else rmSync(stale, { recursive: true, force: true });
+      } catch {}
+      continue;
+    }
+    if (!told) console.log(`ほかの worktree の local-checks（PID ${pid || '不明'}）が終わるのを待ちます`);
     told = true;
     sleepSync(WAIT_MS);
   }
 }
 
+/** 自分と、自分を起動したプロセスの PID */
+function ancestors(table: Map<number, number>): Set<number> {
+  const out = new Set<number>();
+  for (let p = process.pid; p > 1 && !out.has(p); p = table.get(p) ?? 0) out.add(p);
+  return out;
+}
+/**
+ * local-checks を通さずに流している重い検査（bun run layout・style・behavior など）が終わるまで待つ（macOS・Linux）。
+ * 待つのは始める前だけ。始めた後に別の端末で流した検査とは並ぶ
+ */
+function waitHeavy(): void {
+  if (process.platform === 'win32') return;
+  let told = false;
+  for (;;) {
+    const rows = (
+      spawnSync('ps', ['-A', '-o', 'pid=', '-o', 'ppid=', '-o', 'command='], { encoding: 'utf8' }).stdout ?? ''
+    )
+      .split('\n')
+      .map((l) => /^\s*(\d+)\s+(\d+)\s+(.*)$/.exec(l))
+      .filter((m) => m !== null);
+    const mine = ancestors(new Map(rows.map((m) => [Number(m[1]), Number(m[2])])));
+    const others = rows.filter((m) => HEAVY.test(m[3]) && !mine.has(Number(m[1]))).map((m) => `${m[1]} ${m[3]}`);
+    if (!others.length) return;
+    if (!told) console.log(`ほかの重い検査が終わるのを待ちます:\n  ${others.join('\n  ')}`);
+    told = true;
+    sleepSync(WAIT_MS);
+  }
+}
+
+/** コマンドを流す。失敗したら記録を出さずに終わる */
 function run(cmd: string, cmdArgs: string[]): void {
   console.log(`$ ${cmd} ${cmdArgs.join(' ')}`);
   const r = spawnSync(cmd, cmdArgs, { cwd: ROOT, stdio: 'inherit' });
@@ -216,18 +273,10 @@ function run(cmd: string, cmdArgs: string[]): void {
 if (pending.size) {
   lock();
   waitHeavy();
+  // bun.lock を変えたブランチで、前の依存のまま調べないように入れ直す
+  run('bun', ['install', '--frozen-lockfile']);
   run('bun', ['run', 'build']);
-  for (const r of runs) {
-    const pages = Object.keys(r.pages);
-    const par = parArg ? ['--par', parArg] : [];
-    run('bun', [
-      'scripts/layout.ts',
-      ...(pages.length === allPages.length ? [] : pages),
-      '--width',
-      r.w.join(','),
-      ...par,
-    ]);
-  }
+  for (const a of layoutRuns) run('bun', ['run', 'layout', ...a]);
   // 流している間に版が変わっていないこと
   needClean();
   if (git(['rev-parse', 'HEAD']).trim() !== head) {
@@ -238,15 +287,32 @@ if (pending.size) {
 
 /* ---------- 記録 ---------- */
 const block = formatBlock(scope, head);
-const saved = parseBlock(block);
-if (saved) writeFileSync(statePath, JSON.stringify(saved));
+writeFileSync(statePath, JSON.stringify(parseBlock(block)));
 if (pr) {
-  const file = join(tmpdir(), `local-checks-${process.pid}.md`);
-  writeFileSync(file, replaceBlock(pr.body, block));
+  // 流している間に本文を書き換えていることがあるので、差し替える直前に読み直す
+  const now = prBody(pr.number);
+  if (!now) {
+    console.error(`PR #${pr.number} の本文を読めませんでした。次のブロックを本文に貼ってください:\n\n${block}`);
+    process.exit(1);
+  }
+  const tmp = mkdtempSync(join(tmpdir(), 'local-checks-'));
+  const file = join(tmp, 'body.md');
+  let status: number | null = 1;
   try {
-    run('gh', ['pr', 'edit', String(pr.number), '--body-file', file]);
+    writeFileSync(file, replaceBlock(now.body, block));
+    console.log(`$ gh pr edit ${pr.number} --body-file ${file}`);
+    status = spawnSync('gh', ['pr', 'edit', String(pr.number), '--body-file', file], {
+      cwd: ROOT,
+      stdio: 'inherit',
+    }).status;
+  } catch (e) {
+    console.error((e as Error).message);
   } finally {
-    rmSync(file, { force: true });
+    rmSync(tmp, { recursive: true, force: true });
+  }
+  if (status !== 0) {
+    console.error(`PR #${pr.number} の本文を差し替えられませんでした。次のブロックを本文に貼ってください:\n\n${block}`);
+    process.exit(1);
   }
   console.log(`PR #${pr.number} の本文の記録を差し替えました`);
 } else {
