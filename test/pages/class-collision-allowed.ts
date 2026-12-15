@@ -7,6 +7,8 @@ export interface Allowed {
   name: string;
   /** 共通の CSS（src/ からの相対パス）。共通の CSS どうしの衝突なら、読むページの多い方 */
   base: string;
+  /** 同じ名前を定義するもう一方の CSS。省くと、ページの CSS（tools/<ページ>/style.css） */
+  over?: string;
   /** 衝突しているページ（src/pages/ からの相対パス、.astro を除く） */
   pages: string[];
   /** override: 共通の部品をページが上書きしている。accident: 別の物に同じ名前を付けた事故 */
@@ -268,6 +270,7 @@ export const ALLOWED: Allowed[] = [
   {
     name: 'tg',
     base: 'styles/site.css',
+    over: 'styles/timecode.css',
     kind: 'override',
     note: 'timecode.css が切り替えボタンの無効の見た目を変える',
     pages: ['jjy-decoder', 'jjy'],

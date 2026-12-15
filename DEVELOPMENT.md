@@ -173,7 +173,7 @@ bun run layout-shift --width 360 pcm # 幅を 1 つにする（既定は 360 と
 
 - ツールのテストは `test/<ツール>.test.ts` に置く
 - `src/lib/` のテストは `test/lib/`、`scripts/` のテストは `test/scripts/` に置く
-- ページを描いて確かめるテストは `test/pages/` に置く
+- ページを描いて確かめるテストと、全ページを横断して確かめる検査は `test/pages/` に置く
   - Astro の container API で `.astro` を描くので、[vitest.pages.config.ts](vitest.pages.config.ts) の Astro の設定で動く
   - ほかのテストは [vitest.config.ts](vitest.config.ts) の `unit` で動く
 - 複数のテストで使う補助は `test/helpers/` に置く
@@ -194,12 +194,14 @@ CSS はページの中のどの要素にも効くので、共通の CSS とペ�
 | 1 つのページの HTML の中で、同じ id を 2 度使っている | [test/pages/markup.test.ts](test/pages/markup.test.ts) |
 | 本文や属性に、テンプレートの式の書き方（`${AF}`・`{deg}`）が展開されずに残っている | 同上 |
 
-- ページごとに読む CSS は、ページの `.astro` から import をたどって集める
+- ページごとに読む CSS は、ページの `.astro` から import と CSS の `@import` をたどって集める
+  - どのページからもたどれない CSS があると落ちる。読み込み方を増やしたら、たどり方も足す
 - 単独の定義は、セレクタがクラス 1 つで要素を選ぶもの（`.x`・`.x:hover`・`.x::before`・`button.x`）
   - ほかのクラスと組む（`.mf-row.on`）・祖先から指す（`#p-x .prow`）規則は数えない。状態の名前と、ページから共通の部品を指定する規則は衝突にしない
 - 見つかったら、ページ側のクラス名を変えて避ける（`.nt` → `.ntl`、`.mg` → `.ic-mg`）
 - 今ある衝突は、許可リストに載せてある
-  - クラス名は [test/pages/class-collision-allowed.ts](test/pages/class-collision-allowed.ts)、id は `markup.test.ts` の `DUPLICATE_IDS`
+  - クラス名は [test/pages/class-collision-allowed.ts](test/pages/class-collision-allowed.ts)。名前・ページ・2 つの CSS で照合する
+  - id は `markup.test.ts` の `DUPLICATE_IDS`。使った回数まで照合する
   - 新しい衝突は足さない
   - 直したら項目を消す。消し忘れるとテストが落ちる
 
