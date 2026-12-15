@@ -27,6 +27,8 @@ interface Props {
   layout?: 'seg' | 'chips';
   /** 項目名を行の幅いっぱいに出す（chips はいつもこの形） */
   wide?: boolean;
+  /** 選択肢の長い行にする（layout="seg"）。枠が 440px 未満では区切りボタンを項目名の下の段へ置く。項目名の右に入らず、ボタンの文字が切れる行に付ける */
+  long?: boolean;
   /** メッセージを出す行にする（Choice の note で使う。印を置く） */
   msg?: boolean;
   class?: string;
@@ -42,6 +44,7 @@ const {
   value,
   layout = 'seg',
   wide,
+  long,
   msg,
   class: cls,
 } = Astro.props;
@@ -50,7 +53,7 @@ const nid = `n-${k}`,
 const btns = choices.map(([v, l, t]) => ({ v: String(v), l, t, on: String(v) === String(value) }));
 const chips = layout === 'chips';
 ---
-<div class:list={['prow', 'chr', chips || wide ? 'wide' : 'segr', cls]} id={`p-${k}`} data-nm={nm ?? name}>
+<div class:list={['prow', 'chr', chips || wide ? 'wide' : 'segr', { long }, cls]} id={`p-${k}`} data-nm={nm ?? name}>
   <div class:list={['c-sym', symClass]} aria-hidden="true" set:html={sym} />
   <div class="c-name"><span class="pn" id={nid}>{nm && <span class="sr">{nm} </span>}{name}</span>{msg && chips && <span class="nt" aria-hidden="true"></span>}<p class="desc tip" id={tid} role="tooltip" hidden>{sub}</p><slot name="help" /></div>
   {!chips && (

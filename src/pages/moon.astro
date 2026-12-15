@@ -59,13 +59,13 @@ const WD = ['日', '月', '火', '水', '木', '金', '土'];
       </div>
       <More id="g-view" title="表示の設定"><div class="ana2">
         <div class="ptab">
-          <ChoiceRow k="lab" name="地名" sub="欠け際の近く: 日の当たる側で欠け際から 20° 以内のクレーターと海（NASA SVS の Dial-A-Moon の決め方） · 夜の側はなし" choices={[['near', '欠け際の近く'], ['all', '大きなもの'], ['off', 'なし']]} value="near" />
+          <ChoiceRow k="lab" name="地名" long sub="欠け際の近く: 日の当たる側で欠け際から 20° 以内のクレーターと海（NASA SVS の Dial-A-Moon の決め方） · 夜の側はなし" choices={[['near', '欠け際の近く'], ['all', '大きなもの'], ['off', 'なし']]} value="near" />
           <ChoiceRow k="br" name="明るさ" sub="肉眼: 明るい縁を満月に合わせ、月食で少し慣れた明るさ · カメラ: 月食でも同じ明るさ · 物理: 満月の明るさに固定（欠けると暗い）" choices={[['eye', '肉眼'], ['camera', 'カメラ'], ['phys', '物理']]} value="eye" />
           <ChoiceRow k="es" name="地球照" sub="欠けた側を照らす地球の光 · 肉眼とカメラでは 30 倍に強調" choices={[['on', 'あり'], ['off', 'なし']]} value="on" />
         </div>
         <div class="ptab">
           <ChoiceRow k="tz" name="時刻" sub="日本時間（UTC+9）か世界時（UT）" choices={[['jst', '日本時間'], ['ut', '世界時']]} value="jst" />
-          <ChoiceRow k="sp" name="早送りの速さ" sub="実際の時間の何倍で進めるか" choices={SPEEDS} value="21600" />
+          <ChoiceRow k="sp" name="早送りの速さ" long sub="実際の時間の何倍で進めるか" choices={SPEEDS} value="21600" />
         </div>
       </div></More>
     </Panel>

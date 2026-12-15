@@ -395,6 +395,13 @@ a.unit:hover h3{text-decoration:underline;text-decoration-color:var(--ink-3);tex
   .prow.segr{grid-template-columns:var(--sw) minmax(0,1fr) 24px;grid-template-areas:"sym name rst" ". val val" ". sub sub";row-gap:4px;padding-bottom:8px}
   .prow.segr .c-val .seg:not(:has(button:nth-child(4))) button{white-space:normal;line-height:1.15}
 }
+/* 選択肢の長い行（ChoiceRow の long）: 値の欄に取れるのは、枠の幅から約 144px（枠が 400px を超えると約 158px）を引いた幅で、
+   長い選択肢の並びが入らずに文字が切れる（画面の幅 412px の枠 350px では値の欄が 206px で、±5 kPa〜±100 kPa の 4 つは 268px 要る）。
+   そこでは狭い幅と同じく項目名の下の段へ置く。境目の 440px は、long の行で文字が切れる最も広い枠（×600〜×86400 の 5 つで 418px）に余裕を足したもの。
+   ボタンの余白まで元の幅で収める境目にすると、画面の幅 1000px の枠 446px の行まで段が分かれる */
+@container (max-width:439.98px){
+  .prow.segr.long{grid-template-columns:var(--sw) minmax(0,1fr) 24px;grid-template-areas:"sym name rst" ". val val" ". sub sub";row-gap:4px;padding-bottom:8px}
+}
 /* 数値の行（ParamRow）: 値の欄 150px・単位・↺ と並べると、行を入れた枠（.ptab など）が 328px 未満では項目名の欄が 68px を切り、
    画面の幅 360px では 38px（1 字ずつ縦に折れる）、320px では 0px になる。そこでは項目名を上の段へ置き、値の欄と単位をその下の段へ置く */
 @container (max-width:327.98px){

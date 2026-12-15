@@ -124,36 +124,4 @@ export const ALLOW: Allow[] = [
   { page: 'tide', kind: 'invisible', selector: '#p-ar', why: '月の引力中心との差の選択。選べる表示のときだけ出す' },
   { page: 'wavelet-denoise', kind: 'invisible', selector: '#ab-busy', why: '計算中の表示。計算している間だけ出す' },
   /* 前からある崩れ。直したら項目を消す */
-  {
-    page: 'engine',
-    kind: 'text-clip',
-    selector: '#p-pr .seg button',
-    widths: [412],
-    why: '区切りボタンの文字（±5 kPa）が切れる',
-    existing: true,
-  },
-  {
-    page: 'fm-synthesizer',
-    kind: 'text-clip',
-    selector: '#p-dst .seg button:nth-of-type(-n+2)',
-    widths: [412],
-    why: '区切りボタンの文字（チャンネルと同じ番号）が切れる',
-    existing: true,
-  },
-  {
-    page: 'logic-gates',
-    kind: 'text-clip',
-    selector: '#p-wave .seg button:nth-of-type(3)',
-    widths: [412],
-    why: '区切りボタンの文字（塗りつぶし）が切れる',
-    existing: true,
-  },
-  {
-    page: 'moon',
-    kind: 'text-clip',
-    selector: '#p-sp .seg button:nth-of-type(n+2)',
-    widths: [412],
-    why: '区切りボタンの文字（×600 など）が切れる',
-    existing: true,
-  },
 ];
