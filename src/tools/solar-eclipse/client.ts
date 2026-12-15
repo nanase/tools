@@ -971,8 +971,9 @@ function drawSarosPaths(): void {
     const show = k === sIdx || (!one && (!!m.here || m.e.entry.sarosPos % 3 === 2));
     if (!show) return;
     const cls = `slab${m.here ? ' vis' : ''}${k === sIdx ? ' on' : ''}`;
+    const y = yearStr(m.e.entry.year);
     labs.push(
-      `<span class="${cls}" style="left:${((m.gx / sProj.w) * 100).toFixed(2)}%;top:${((m.gy / sProj.h) * 100).toFixed(2)}%">${yearStr(m.e.entry.year)}</span>`,
+      `<span class="${cls}" style="--x:${((m.gx / sProj.w) * 100).toFixed(2)}%;--y:${((m.gy / sProj.h) * 100).toFixed(2)}%;--n:${y.length}">${y}</span>`,
     );
   });
   const sel = members[sIdx];
