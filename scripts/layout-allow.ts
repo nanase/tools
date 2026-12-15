@@ -164,22 +164,6 @@ export const ALLOW: Allow[] = [
     existing: true,
   },
   {
-    page: 'kalman',
-    kind: 'page-overflow',
-    selector: '#subst math',
-    widths: [412],
-    why: '理論の節の数式が横にはみ出す',
-    existing: true,
-  },
-  {
-    page: 'timer555',
-    kind: 'page-overflow',
-    selector: '.thy-body math',
-    widths: [412],
-    why: '理論の節の数式が横にはみ出す',
-    existing: true,
-  },
-  {
     page: 'engine',
     kind: 'text-clip',
     selector: '#p-pr .seg button',
