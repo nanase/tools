@@ -19,9 +19,11 @@ const DUPLICATE_IDS: Record<string, Record<string, number>> = {
 
 /** 中身をタグとして読まない要素（script・style・textarea）の中身とコメントを除いた HTML。要素のタグ自体は残す */
 const markup = (html: string): string =>
-  html
-    .replace(/(<(script|style|textarea)\b(?:"[^"]*"|'[^']*'|[^'">])*>)[\s\S]*?<\/\2\s*>/gi, '$1</$2>')
-    .replace(/<!--[\s\S]*?-->/g, '');
+  /* 先に始まった方を読む。コメントの中の <script> も、script の文字列の中の <!-- も、ほかの始まりとして読まない */
+  html.replace(
+    /<!--[\s\S]*?-->|(<(script|style|textarea)\b(?:"[^"]*"|'[^']*'|[^'">])*>)[\s\S]*?<\/\2\s*>/gi,
+    (_, open, tag) => (open ? `${open}</${tag}>` : ''),
+  );
 
 /** 開始タグの属性の並び。属性の値の中の > で切らない */
 const TAG = /<[a-zA-Z][^\s/>]*((?:\s+[^\s=/>]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+))?)*)\s*\/?>/g;
@@ -65,7 +67,7 @@ function templateExprs(text: string): string[] {
 function unexpanded(html: string): string[] {
   const h = markup(html).replace(/(<(code|pre)\b(?:"[^"]*"|'[^']*'|[^'">])*>)[\s\S]*?<\/\2\s*>/gi, '$1</$2>');
   const pieces = [
-    ...h.split(/<[^>]*?(?:"[^"]*"|'[^']*'|[^'">])*>/),
+    ...h.split(/<\/?[a-zA-Z](?:"[^"]*"|'[^']*'|[^'">])*>/),
     ...[...h.matchAll(TAG)].flatMap(([, attrs]) => attrsOf(attrs).map(([, v]) => v ?? '')),
   ];
   return pieces.flatMap((t) => {
@@ -112,6 +114,11 @@ describe('id の重複', () => {
       { x: 2 },
     ],
     ['textarea の中身の文字は要素として数えない', '<textarea><b id=x></b></textarea><p id=x></p>', {}],
+    [
+      'コメントの中の <script> で後ろを消さない',
+      '<!-- <script> --><i id="x"></i><b id="x"></b><script></script>',
+      { x: 2 },
+    ],
   ])('%s', (_, h, want) => {
     expect(duplicateIds(h)).toEqual(want);
   });
@@ -133,13 +140,16 @@ describe('展開されていない {…}', () => {
     // biome-ignore lint/suspicious/noTemplateCurlyInString: 展開されずに残った式の文字そのものを試す
     ['中に波括弧のある式', '<p>${format(v, { digits: 2 })}</p>', ['${format(v, { digits: 2 })}']],
     ['textarea の属性', '<textarea aria-label="{label}">{x}</textarea>', ['{label}']],
+    // biome-ignore lint/suspicious/noTemplateCurlyInString: 展開されずに残った式の文字そのものを試す
+    ['< の比較を含む式', '<p>${a < b ? 1 : 0}</p>', ['${a < b ? 1 : 0}']],
+    ['コメントの中の <script> で後ろを消さない', '<!-- <script> --><i>{deg}</i><script></script>', ['{deg}']],
   ])('%s を見つける', (_, h, want) => {
     expect(unexpanded(h)).toEqual(want);
   });
 
   it('式の括弧、回数の指定、コードの中は拾わない', () => {
     const h =
-      '<math><mo>{</mo><mi>a</mi><mo>}</mo></math><p>r{2,3} は rr(r|ε)、{m,n} は複製</p><p><code>(a|b){k}</code></p><pre>:root {\n}</pre><p>$</p><p>{</p><p>}</p>';
+      '<math><mo>{</mo><mi>a</mi><mo>}</mo></math><p>r{2,3} は rr(r|ε)、{m,n} は複製</p><p><code>(a|b){k}</code></p><pre>:root {\n}</pre><p>${a</p><p>}</p>';
     expect(unexpanded(h)).toEqual([]);
   });
 });

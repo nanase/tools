@@ -41,11 +41,13 @@ function tsImportsOf(code: string): string[] {
   return out;
 }
 
-/** ファイルが読み込む先。.astro はフロントマターと、束ねられる script（is:inline でないもの）の中を見る */
+/** ファイルが読み込む先。.astro はフロントマターと、テンプレートのコメントの外の、Astro が束ねる script の中を見る。
+   Astro は属性のある script（is:inline・slot="script" など）を処理せず、そのまま HTML に出す */
 function importsOf(text: string, astro: boolean): string[] {
   if (!astro) return tsImportsOf(text);
-  const front = text.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? '';
-  const scripts = [...text.matchAll(/<script\b(?![^>]*\bis:inline)[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+  const [whole = '', front = ''] = text.match(/^---\r?\n([\s\S]*?)\r?\n---/) ?? [];
+  const template = text.slice(whole.length).replace(/<!--[\s\S]*?-->/g, '');
+  const scripts = [...template.matchAll(/<script\s*>([\s\S]*?)<\/script\s*>/g)].map((m) => m[1]);
   return [front, ...scripts].flatMap(tsImportsOf);
 }
 
@@ -99,16 +101,29 @@ const pageCss = new Map(
     .map((f) => [slash(f).replace(/\.astro$/, ''), [...new Set(cssOf(join(SRC, 'pages', f)))]]),
 );
 
-/** CSS の識別子のエスケープ（\6e ・\+）を元の文字に戻す */
-const cssUnescape = (id: string): string =>
-  id.replace(/\\([0-9a-fA-F]{1,6}) ?|\\(.)/gsu, (_, hex: string | undefined, ch: string | undefined) =>
-    hex ? String.fromCodePoint(Number.parseInt(hex, 16)) : (ch ?? ''),
-  );
+/** CSS のエスケープの \ の後ろ。16 進（後ろの空白 1 つまで）か、ほかの 1 文字 */
+const ESCAPED = /^(?:([0-9a-fA-F]{1,6})(?:\r\n|[ \t\n\r\f])?|([\s\S]))/u;
+/** CSS の識別子のエスケープ（\6e ・\+）を元の文字に戻す。使えない符号位置は U+FFFD にする */
+function cssUnescape(id: string): string {
+  let out = '';
+  for (let i = 0; i < id.length; i++) {
+    const m = id[i] === '\\' ? id.slice(i + 1).match(ESCAPED) : null;
+    if (!m) {
+      out += id[i];
+      continue;
+    }
+    i += m[0].length;
+    const cp = m[1] ? Number.parseInt(m[1], 16) : -1;
+    out += m[2] ?? (cp === 0 || cp > 0x10ffff || (cp >= 0xd800 && cp <= 0xdfff) ? '\ufffd' : String.fromCodePoint(cp));
+  }
+  return out;
+}
 
 /** セレクタが 1 つのクラスだけで要素を選ぶとき（.x・.x:hover・.x::before・.x[hidden]・button.x）、そのクラス名。
    祖先や兄弟の条件があるもの（.prow .v）と、ほかのクラスや id と組むもの（.mf-row.on・#x.prow・.on:is(.mf-row)）は null */
 function soleClass(selector: string): string | null {
   /* 括弧と属性の中（引用符の中を含む）を除いた外側の文字と、外側の :is()・:where() の中身を分ける。
+     :is() の中身は、さらに内側の括弧（:not(.off) の .off など）を除いて見る。
      エスケープは、括弧や結合子と取り違えないよう先に 1 まとまりで読む。外側の文字ではエスケープを残し、plain では _ に置き換える */
   const t = selector.trim();
   let s = '';
@@ -121,12 +136,12 @@ function soleClass(selector: string): string | null {
   for (let i = 0; i < t.length; i++) {
     let ch = t[i];
     if (ch === '\\') {
-      ch += t.slice(i + 1).match(/^(?:[0-9a-fA-F]{1,6} ?|[\s\S])/u)?.[0] ?? '';
+      ch += t.slice(i + 1).match(ESCAPED)?.[0] ?? '';
       i += ch.length - 1;
       if (depth === 0) {
         s += ch;
         plain += '_';
-      } else arg += '_';
+      } else if (depth === 1) arg += '_';
       continue;
     }
     if (quote) {
@@ -138,21 +153,20 @@ function soleClass(selector: string): string | null {
       if (depth === 0) {
         collect = ch === '(' && /:(?:is|where)$/.test(plain);
         arg = '';
-      } else arg += ch;
+      }
       depth++;
     } else if (ch === ')' || ch === ']') {
       depth--;
-      if (depth > 0) arg += ch;
-      else if (collect) anyOf.push(arg);
+      if (depth === 0 && collect) anyOf.push(arg);
     } else if (depth === 0) {
       s += ch;
       plain += ch;
-    } else arg += ch;
+    } else if (depth === 1) arg += ch;
   }
   if (/[\s>+~#]/.test(plain)) return null;
   /* :is(.a,#b) のように、どの選択肢もクラスか id を求めるなら、ほかのクラスと組むのと同じ */
   if (anyOf.some((a) => a.split(',').every((x) => /[.#]/.test(x)))) return null;
-  const classes = [...s.matchAll(/\.((?:[\w-]|[^\p{ASCII}]|\\(?:[0-9a-fA-F]{1,6} ?|[\s\S]))+)/gu)];
+  const classes = [...s.matchAll(/\.((?:[\w-]|[^\p{ASCII}]|\\(?:[0-9a-fA-F]{1,6}(?:\r\n|[ \t\n\r\f])?|[\s\S]))+)/gu)];
   return classes.length === 1 ? cssUnescape(classes[0][1]) : null;
 }
 
@@ -320,6 +334,9 @@ describe('衝突の見分け方', () => {
     const astro =
       "---\nimport A from './a.astro';\n---\n<p>import './text.css';</p>\n<script>import './client';</script>\n<script is:inline>import './inline';</script>";
     expect(importsOf(astro, true)).toEqual(['./a.astro', './client']);
+    const commented =
+      "---\n// <script>import './front.css';</script>\n---\n<!-- <script>import './old.css';</script> -->\n<script slot=\"script\">import './raw';</script>";
+    expect(importsOf(commented, true)).toEqual([]);
   });
 
   it('CSS の @import をたどる', () => {
@@ -351,6 +368,10 @@ describe('衝突の見分け方', () => {
     ['.on:is(.mf-row)', null],
     ['.m-sub:where(.sans,#x)', null],
     ['.x:is(:hover,:focus-visible)', 'x'],
+    ['.x:where(:not(.off))', 'x'],
+    ['.x:is(.a,:not(.off))', 'x'],
+    ['.\\6e\tt', 'nt'],
+    ['.\\110000', '\ufffd'],
   ])('%s → %s', (selector, name) => {
     expect(soleClass(selector)).toBe(name);
   });
