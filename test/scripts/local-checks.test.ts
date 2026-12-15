@@ -188,6 +188,56 @@ describe('ページとファイルの対応', () => {
   });
 });
 
+describe('部品の見本（src/gallery/）', () => {
+  const withGallery = change({
+    'src/gallery/index.astro':
+      "---\nimport Panel from '@components/Panel.astro';\n---\n<Panel />\n<script>\n  import './client';\n</script>",
+    'src/gallery/client.ts':
+      "import { ONLY } from '@lib/ui/only';\nimport { clamp } from '@lib/num/clamp';\nONLY;\nclamp;",
+    'src/lib/ui/only.ts': 'export const ONLY = 1;',
+  });
+
+  it('見本と、見本からだけたどれるファイルは、どこにも入らず、たどれないファイルにも数えない', () => {
+    const gg = groupsOf(tree(withGallery));
+    const every = new Set([...gg.global, ...[...gg.own.values()].flatMap((s) => [...s])]);
+    for (const f of ['src/gallery/index.astro', 'src/gallery/client.ts', 'src/lib/ui/only.ts'])
+      expect(every.has(f), f).toBe(false);
+    expect(gg.unreached).toEqual(['src/stray.ts']);
+  });
+
+  it('ページのフォルダのたどれないファイルは、見本が読んでいてもそのページに入る', () => {
+    const gg = groupsOf(
+      tree(
+        change({
+          ...withGallery,
+          'src/gallery/client.ts': "import RAW from '../tools/a/raw.csv?raw';\nRAW;",
+          'src/tools/a/raw.csv': '1,2',
+        }),
+      ),
+    );
+    expect(gg.own.get('a')?.has('src/tools/a/raw.csv')).toBe(true);
+  });
+
+  it('見本だけを変えても範囲は空。ページも読むファイルを変えれば、読むページが入る', () => {
+    const base = tree(withGallery);
+    const edit = (files: Record<string, string>) => scopeOf(base, tree({ ...withGallery, ...files }));
+    expect(
+      edit({
+        'src/gallery/index.astro':
+          "---\nimport Panel from '@components/Panel.astro';\n---\n<Panel /><Panel />\n<script>\n  import './client';\n</script>",
+        'src/lib/ui/only.ts': 'export const ONLY = 2;',
+      }).size,
+    ).toBe(0);
+    expect(
+      [
+        ...edit({
+          'src/lib/num/clamp.ts': "import type { P } from './types';\nexport const clamp = (p: P) => p.x + 1;",
+        }).keys(),
+      ].sort(),
+    ).toEqual(['a', 'b']);
+  });
+});
+
 describe('範囲', () => {
   it('文書・テスト・CI の設定・どこからも読まない scripts だけの変更では空', () => {
     expect(

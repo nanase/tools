@@ -39,7 +39,7 @@ function read(): Data {
 function write(): void {
   clearTimeout(timer);
   timer = undefined;
-  if (held) return;
+  if (held || !KEY) return;
   try {
     if (Object.keys(data).length) localStorage.setItem(KEY, JSON.stringify(data));
     else localStorage.removeItem(KEY);
@@ -47,6 +47,16 @@ function write(): void {
     /* 保存できない環境 */
   }
 }
+/**
+ * このページでは保存した値を読まず、書かない（部品の見本ページ。src/gallery/client.ts）。
+ * ほかの store・stored より先に呼ぶ。呼んだ後の stored は undefined、store・forget は何もしない
+ */
+export function noStore(): void {
+  opened = true;
+  KEY = '';
+  data = {};
+}
+
 /** 保存した値。なければ undefined */
 export const stored = (k: string): unknown => {
   open();

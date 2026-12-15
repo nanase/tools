@@ -1,5 +1,6 @@
 /** 検査の道具（behavior・style・audio-golden など）の引数と、始める前の確かめ */
-import { existsSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, realpathSync, statSync } from 'node:fs';
+import { basename, dirname, isAbsolute, join, relative, sep } from 'node:path';
 
 /** 使い方の誤りとして、終了コード 2 で止める */
 export function failUsage(help: string, msg?: string): never {
@@ -35,4 +36,16 @@ export function needEmptyDir(dir: string, usage: (msg: string) => never): void {
 export async function needDevServer(base: string): Promise<void> {
   if (!(await fetch(`${base}/tools/`).catch(() => null))?.ok)
     throw new Error(`${base}/tools/ が開けません。bun run dev で開発サーバを起動してください`);
+}
+
+/** dir が root の中か。まだ無いフォルダは、ある先祖までたどってリンクを解いてから比べる */
+export function inside(root: string, dir: string): boolean {
+  let real = dir;
+  const rest: string[] = [];
+  while (!existsSync(real) && dirname(real) !== real) {
+    rest.unshift(basename(real));
+    real = dirname(real);
+  }
+  const rel = relative(root, join(realpathSync(real), ...rest));
+  return rel === '' || (rel !== '..' && !rel.startsWith(`..${sep}`) && !isAbsolute(rel));
 }

@@ -1,0 +1,218 @@
+---
+/**
+ * 部品の見本: 汎用の部品。入力の行・枠・区切りボタン・切り替え・計算結果・図の上の表示・出典を、種類と状態ごとに並べる。
+ * 状態（既定値と違う・メッセージ・無効）は下の script が制御の set・note・setOff で付ける
+ */
+import Busy from '@components/Busy.astro';
+import ChoiceRow from '@components/ChoiceRow.astro';
+import Cite from '@components/Cite.astro';
+import Collapsible from '@components/Collapsible.astro';
+import Fact from '@components/Fact.astro';
+import FilePick from '@components/FilePick.astro';
+import FsButton from '@components/FsButton.astro';
+import HowSteps from '@components/HowSteps.astro';
+import LedToggle from '@components/LedToggle.astro';
+import License from '@components/License.astro';
+import More from '@components/More.astro';
+import Panel from '@components/Panel.astro';
+import ParamRow from '@components/ParamRow.astro';
+import ReadBar from '@components/ReadBar.astro';
+import Ref from '@components/Ref.astro';
+import Refs from '@components/Refs.astro';
+import RelatedTools from '@components/RelatedTools.astro';
+import Relicense from '@components/Relicense.astro';
+import Row from '@components/Row.astro';
+import RowReset from '@components/RowReset.astro';
+import Seg from '@components/Seg.astro';
+import SeriesSwitch from '@components/SeriesSwitch.astro';
+import Source from '@components/Source.astro';
+import Sources from '@components/Sources.astro';
+import Toast from '@components/Toast.astro';
+import { gridSvg } from '@lib/ui/scope';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { CHIPS, LONG, PARAMS, SHORT } from './defs';
+import Nav from './Nav.astro';
+
+const def = (k: string) => {
+  const d = PARAMS.find((x) => x.k === k);
+  if (!d) throw new Error(`見本の行がない: ${k}`);
+  return d;
+};
+const STEPS = [
+  { h: '音の波', p: '隣の標本は近い値', sub: '灰色の 2 段目' },
+  { h: '予測', p: '前の値を次の予測値に' },
+  { h: '差', p: '予測との差を測る' },
+];
+---
+<SiteLayout title="部品の見本: 汎用の部品" description="共通の部品を種類と状態ごとに並べた見本">
+  <Nav current="index" />
+  {/* 枠の並びの型（design/site.md）の fig-cols-src: PC で上に図、その下に 2 列、動作原理と出典 */}
+  <div class="tgrid" data-l="fig-cols-src">
+    <Panel hid="hd-sch" title="図の区画と回路図（a-fig・.sch）" class="a-fig" fixed>
+      <svg class="sch" viewBox="0 0 240 90" role="img" aria-label="回路図の線と部品の見本">
+        <path class="s-w" d="M10 45H60M100 45H150"/><path class="s-w n1" d="M150 45H200"/><path class="s-w n2" d="M200 45V80H10"/>
+        <rect class="s-p" x="60" y="37" width="40" height="16"/><path class="s-pl" d="M170 30V60"/>
+        <rect class="s-ic" x="110" y="25" width="30" height="40"/><text class="s-ic-t" x="114" y="50">IC</text>
+        <circle class="s-j" cx="150" cy="45" r="3"/><circle class="s-j n2" cx="200" cy="80" r="3"/><circle class="s-o" cx="10" cy="45" r="4"/><circle class="s-o n1" cx="230" cy="45" r="4"/>
+        <text class="s-t" x="62" y="30">R1</text><text class="s-n" x="62" y="66">端子</text><text class="s-v" x="176" y="30">5 V</text><text class="s-l" x="210" y="30">C</text>
+      </svg>
+    </Panel>
+    <div class="col c1">
+    <Panel hid="hd-choice" title="ChoiceRow">
+      <div class="ptab">
+        <ChoiceRow k="c-def" name="既定" choices={SHORT} value="a" />
+        <ChoiceRow k="c-sym" sym="<i>W</i>" nm="W" name="記号付き" sub="項目名の吹き出しに出す補足" choices={SHORT} value="b" />
+        <ChoiceRow k="c-long" name="選択肢の長い行" choices={LONG} value="b" long />
+        <ChoiceRow k="c-mod" name="既定値と違う" choices={SHORT} value="a" />
+        <ChoiceRow k="c-msg" name="メッセージ" choices={SHORT} value="a" msg />
+        <ChoiceRow k="c-off" name="無効" choices={SHORT} value="a" />
+        <ChoiceRow k="c-chip" name="チップ" choices={CHIPS} value="c" layout="chips" />
+        <ChoiceRow k="c-chmsg" name="チップのメッセージ" choices={CHIPS} value="c" layout="chips" msg />
+      </div>
+    </Panel>
+
+    <Panel hid="hd-param" title="ParamRow">
+      <SeriesSwitch slot="aux" id="p-series" />
+      <div class="ptab">{['r', 'g', 'gm', 'gn', 'ge', 'go'].map((k) => <ParamRow d={def(k)} />)}</div>
+      <More id="g-more"><div class="ana2"><div class="ptab"><ChoiceRow k="c-more" name="「その他」の中の行" choices={SHORT} value="a" /></div><div class="ptab"><ChoiceRow k="c-more2" name="2 列目の行" choices={SHORT} value="b" /></div></div></More>
+    </Panel>
+
+    <Panel hid="hd-row" title="Row・FilePick・RowReset">
+      <div class="ptab">
+        <Row k="sel" for="sel" name="選択欄" class="pick">
+          <div class="c-val selbox"><select id="sel" autocomplete="off"><option>サンプル音源</option><option>ファイル</option></select></div>
+        </Row>
+        <Row k="selb" for="selb" name="太い選択欄">
+          <div class="c-val selnav">
+            <button type="button" aria-label="前" title="前"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 2.5L4 6l3.5 3.5"/></svg></button>
+            <div class="selbox bold"><select id="selb" autocomplete="off"><option>16 MHz の水晶</option></select></div>
+            <button type="button" aria-label="次" title="次"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5L8 6l-3.5 3.5"/></svg></button>
+          </div>
+        </Row>
+        <Row k="sl" name="スライダ" class="wide">
+          <RowReset />
+          <div class="c-sub"><div class="sl"><input type="range" min="0" max="1000" step="1" value="400" style="--p:40" aria-label="スライダ"></div></div>
+        </Row>
+        <FilePick btnId="fileBtn" inId="fileIn" msgId="m-file" accept="audio/*" sub="WAV・MP3 など" />
+      </div>
+    </Panel>
+
+    <Panel hid="hd-seg" title="Seg・LedToggle">
+      <Seg slot="aux" id="s-aux" label="枠の右上の区切りボタン" choices={SHORT} value="a" />
+      <div class="ptab">
+        <Row k="tg" name="LedToggle" class="wide">
+          <div class="c-sub">
+            <LedToggle id="tg-off" label="切り" />
+            <LedToggle id="tg-on" label="入り" on />
+            <LedToggle id="tg-dis" label="使えない" disabled />
+            <LedToggle id="tg-man" label="LED だけ点ける" man ledId="tg-man-led" />
+          </div>
+        </Row>
+      </div>
+      <p>文の中の区切りボタン <Seg as="span" id="s-span" label="文の中" choices={[['x', '縦'], ['y', '横']]} value="x" /> は span で置く。</p>
+      <Seg id="s-none" label="選んでいない群" choices={SHORT} value="z" />
+    </Panel>
+
+    </div>
+
+    <div class="col c2">
+    <Panel hid="hd-out" title="計算結果（.metrics）" class="a-out">
+      <dl class="metrics">
+        <div class="m m-main"><dt>主役の値</dt><dd>25.7<span class="u">dB</span><span class="m-sub mono">補足 10.4 dB</span></dd></div>
+        <div class="m"><dt>ふつうの値</dt><dd>1.234<span class="u">kHz</span></dd></div>
+        <div class="m"><dt>補足のある値</dt><dd>470<span class="u">Ω</span><span class="m-sub sans">E12 の値</span></dd></div>
+        <div class="m"><dt>注意のある値</dt><dd>9.9<span class="u">V</span><span class="m-note">範囲の外です</span></dd></div>
+        <div class="m m-wide"><dt>幅いっぱいの値</dt><dd class="static">長い文の値は折り返して出す</dd></div>
+      </dl>
+    </Panel>
+
+    <Panel hid="hd-fig" title="図の上の表示（sbar・scope・Busy・ReadBar・FsButton）">
+      <div class="sbar">
+        <span class="stag"><i class="sw" aria-hidden="true"></i>CH1 <b>1 V</b>/div</span>
+        <button type="button" class="tg" id="fig-ch2" aria-pressed="true"><i class="sw c2" aria-hidden="true"></i>CH2 <b>2 V</b>/div</button>
+        <span class="stag">H <b>1 ms</b>/div</span>
+      </div>
+      {/* Busy の置き先は position:relative にする（Busy.astro）。ページでは style.css が付ける */}
+      <div class="scope" style="position:relative">
+        <Busy id="fig-busy" text="計算中…" />
+        <FsButton id="fig-fs" />
+        <svg viewBox="-50 -14 462 214" role="img" aria-label="目盛りだけの表示窓"><g set:html={gridSvg(4)} /><path class="t1" d="M0 80 L100 20 L200 140 L300 20 L400 80" /><path class="t2" d="M0 120 L400 40" /><path class="th" d="M0 60H400" /><circle class="mk1" cx="100" cy="20" r="4" /><circle class="mk2" cx="300" cy="60" r="4" /></svg>
+      </div>
+      <div class="scope" style="position:relative;margin-top:12px">
+        <Busy id="fig-busy2" text="読み込み中…" center />
+        <svg viewBox="-50 -14 462 134" role="img" aria-label="中央に輪を出す表示窓"><g set:html={gridSvg(2)} /></svg>
+      </div>
+      <ReadBar id="fig-rd" ph="CUR 22.05 kHz −120.00 dB" />
+      <div class="sbar lg"><span class="stag"><i class="sw" aria-hidden="true"></i>折り返す凡例（.sbar.lg）</span><span class="stag"><i class="sw c2" aria-hidden="true"></i>CH2 を隠した表示窓（.hide2）は下</span></div>
+      <div class="scope hide2"><svg viewBox="-50 -14 462 94" role="img" aria-label="CH2 を隠した表示窓"><g set:html={gridSvg(1)} /><path class="t1" d="M0 20 L400 20" /><path class="t2 c2x" d="M0 30 L400 10" /></svg></div>
+    </Panel>
+
+    <Panel hid="hd-shut" title="閉じた枠（Panel の shut）" shut>
+      <p>閉じた枠の中身。</p>
+    </Panel>
+
+    <Panel hid="hd-fixed" title="開閉しない枠（Panel の fixed）" fixed>
+      <a slot="aux" class="aux" href="#hd-fixed">右上のリンク</a>
+      <HowSteps steps={STEPS} />
+    </Panel>
+    </div>
+
+    <Collapsible hid="hd-thy" title="動作原理と式（Collapsible）">
+      <h3>節の見出し</h3>
+      <p>本文の段落と出典の番号<Cite n={1} />。番号を並べる<Cite n={[1, 2]} />。</p>
+      <ul class="tl">
+        <Fact k="項目名">値</Fact>
+        <Fact k="入れ子" rows={[['名前', '値'], ['名前 2', '値 2']]} />
+      </ul>
+      <div class="eqs">
+        <math display="block"><mi>y</mi><mo>=</mo><mi>a</mi><mi>x</mi></math>
+        <math display="block"><mi class="bo">x</mi><mo>=</mo><mn>1</mn></math>
+        <div class="subst"><math><mi>y</mi><mo>=</mo><mn>2</mn><mo>×</mo><mn>3</mn></math></div>
+      </div>
+      <p class="cite">式の出典の注記（.cite）</p>
+      <dl class="syms"><dt><i>a</i></dt><dd>記号の説明</dd><dt><i>x</i></dt><dd>入力</dd></dl>
+      <div class="tt-w"><table class="tt"><thead><tr><th>項目</th><th>値</th></tr></thead><tbody><tr><th>行の見出し</th><td class="num">1.23</td></tr></tbody></table></div>
+      <ol class="flow"><li><b>入力</b><span>標本</span></li><li><b>予測</b><span>前の値</span></li><li><b>出力</b><span>差</span></li></ol>
+      <figure class="fig">
+        <svg viewBox="0 0 220 60" role="img" aria-label="図の見本"><rect class="b" x="10" y="15" width="60" height="30"/><path class="w" d="M70 30H140"/><path class="ah" d="M140 25L150 30L140 35z"/><rect class="b" x="150" y="15" width="60" height="30"/><text class="t" x="20" y="35">箱</text><text class="tm" x="160" y="35">H(z)</text><text class="n" x="90" y="24">注記</text></svg>
+        <figcaption>図の説明（.fig）</figcaption>
+      </figure>
+      <h3>出典</h3>
+      <Refs>
+        <Ref for="使ったところ">書誌の 1 件目</Ref>
+        <Ref for="使ったところ 2">書誌の 2 件目</Ref>
+      </Refs>
+    </Collapsible>
+
+    <Collapsible hid="hd-src" title="楽譜の出典（Sources）" class="a-src">
+      <Sources>
+        <Source title="曲の名前" sub="作曲者">
+          <p>ライセンス: <License lic="cc0" /></p>
+          <Relicense of="原作" lic="by-sa-4.0" label="CC BY-SA 4.0" orig="元の MIDI" tool="piano" files="曲のデータ" />
+        </Source>
+      </Sources>
+    </Collapsible>
+  </div>
+  <RelatedTools current="adpcm" />
+  {/* 通知は操作したときだけ出て、画面の下に固定して本文の行を隠すので、見本では出さない。マークアップだけを置く */}
+  <Toast />
+  <script>
+    import { $, $$ } from '@lib/ui/dom';
+    import { choiceOf, initGallery } from './client';
+    import { MOD_GAIN, PARAMS } from './defs';
+
+    const g = initGallery(PARAMS, document.getElementById('p-series'));
+    choiceOf(g, 'p-c-mod').choose('b');
+    choiceOf(g, 'p-c-msg').note('行のメッセージ');
+    choiceOf(g, 'p-c-chmsg').note('警告のメッセージ', 'er');
+    choiceOf(g, 'p-c-off').setOff(true, 'この設定では使いません');
+    if (!g.params) throw new Error('見本に数値の行がありません');
+    g.params.set('gm', MOD_GAIN);
+    g.params.note('gn', '強調のメッセージ', 'pv');
+    g.params.note('ge', '範囲の外のため上限にしました', 'er');
+    g.params.setOff('go', true, 'この設定では使いません');
+    $('#tg-man-led').classList.add('on');
+    /* Busy は少し待ってから出る（site.css の busy-in）。撮影はアニメーションを止めるので、出た後の形にする */
+    for (const b of $$('.busy-mark')) b.style.animation = 'none';
+  </script>
+</SiteLayout>

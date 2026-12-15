@@ -85,6 +85,7 @@
 | `src/lib/planet/page/` | 天体のページが共有する日時・描画の部品（`clock.ts` の `PageClock` など） |
 | `src/tools/<id>/` | そのページだけの部品。入口の `client.ts`、`params.ts`、`style.css`、`Theory.astro`、`Schematic.astro` など |
 | `src/pages/<id>.astro` | `ToolLayout` の中に部品を並べ、`<script>` で `tools/<id>/client` を読む |
+| `src/gallery/` | 部品の見本のページ。公開するサイトには出ない（[DEVELOPMENT.md](../DEVELOPMENT.md#部品の見本)） |
 
 - 読む向きは、ページ → 部品 → `lib/` の一方向にする。`lib/` は `.astro` を読まない
   - `.astro` は `lib/` の型と関数を読んでよい（`ParamDef`・`HowStep`・`gridSvg`・`cite()`）
@@ -114,6 +115,7 @@
   - ソースを読んで検査する: 部品を使わず手書きしていないか（`test/lib/led-toggle.test.ts`）
   - Astro の container API で描いて検査する: `test/pages/` に置く（`test/pages/cite.test.ts` は全ページを描き、`Cite` の番号と `Refs` の `id` の対応を見る）
 - 部品を足したときは、制御側のテストと、手書きに戻さないための検査を足す
+- 部品と `site.css` のクラスは、部品の見本（`src/gallery/`）にも並べる。並べないなら `test/pages/gallery.test.ts` の表に理由を書く
 
 ## 組に当てはまらない部品
 

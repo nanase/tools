@@ -20,6 +20,7 @@
     "behavior": "bun scripts/behavior.ts",
     "style": "bun scripts/style.ts",
     "layout": "bun scripts/layout.ts",
+    "shot-diff": "bun scripts/shot-diff.ts",
     "local-checks": "bun scripts/local-checks.ts",
     "reap": "bun scripts/reap.ts",
     "data:chaconne": "bun scripts/chaconne.ts",

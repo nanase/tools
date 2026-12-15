@@ -1,0 +1,37 @@
+---
+/**
+ * 部品の見本: 音声の入力の枠。入力（InputPanel）・モニタ（MonitorPanel）・表示窓（Scope）を並べる。
+ * オシロスコープなどのページと同じく styles/audio-input.css を読む
+ */
+import InputPanel from '@components/InputPanel.astro';
+import MonitorPanel from '@components/MonitorPanel.astro';
+import Panel from '@components/Panel.astro';
+import Scope from '@components/Scope.astro';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import '../styles/audio-input.css';
+import Nav from './Nav.astro';
+---
+<SiteLayout title="部品の見本: 音声の入力の枠" description="音声の入力の枠を種類と状態ごとに並べた見本">
+  <Nav current="input" />
+  <div class="tgrid" data-l="cols">
+    <div class="col c1">
+      <InputPanel ratio />
+      <MonitorPanel />
+    </div>
+    <div class="col c2">
+      <Panel hid="hd-scope" title="表示窓（Scope）" class="a-scope">
+        <Scope id="sc" label="表示窓" ch1="入力" ch1Title="CH1 の入力" ch2="<i>V</i><sub>out</sub>" ch2Title="CH2 の出力" trig="CH1 ↑" vdPh="500 mV" />
+      </Panel>
+    </div>
+  </div>
+  <script>
+    import { TF_PARAM, VOL_PARAM } from '@lib/audio-input/params';
+    import { $ } from '@lib/ui/dom';
+    import { choiceOf, initGallery } from './client';
+
+    const g = initGallery([TF_PARAM, VOL_PARAM]);
+    /* テスト信号を選び、その行を出す（入力元ごとの行は .ptab の data-src で出し分ける。lib/audio-input/input.ts と同じ） */
+    choiceOf(g, 'p-src').set('test');
+    $('#in-tab').dataset.src = 'test';
+  </script>
+</SiteLayout>

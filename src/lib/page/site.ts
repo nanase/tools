@@ -12,7 +12,17 @@ import { wavePath } from './logo';
 type Pin = 'light' | 'dark' | null;
 /** 選択は localStorage に保存し、描画前に head のインラインスクリプト（SiteLayout.astro）が data-theme を当てる */
 const KEY = 'theme';
+/** false なら切り替えても保存しない（holdTheme） */
+let keep = true;
+/**
+ * 配色を切り替えても保存しない（部品の見本ページ。src/gallery/client.ts）。保存した配色は描く前に当てるので読む。
+ * initSite より先に呼ぶ
+ */
+export function holdTheme(): void {
+  keep = false;
+}
 const save = (v: Pin) => {
+  if (!keep) return;
   try {
     if (v) localStorage.setItem(KEY, v);
     else localStorage.removeItem(KEY);
