@@ -13,8 +13,12 @@ const W = 150,
   H = 66,
   Y0 = 33;
 const f1 = (v: number) => v.toFixed(1);
-const svg = (s: string): string =>
-  `<svg class="os-mini" viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs><marker id="os-ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" class="os-ah"/></marker></defs>${s}</svg>`;
+/* 矢印の marker は図ごとに別の id にする。同じ id が 2 つあると参照は最初の図へ向き、その図を隠すとほかの図の矢印が消える */
+let figs = 0;
+const svg = (s: string): string => {
+  const ah = `os-ah${figs++}`;
+  return `<svg class="os-mini" viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs><marker id="${ah}" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" class="os-ah"/></marker></defs>${s.replaceAll('url(#os-ah)', `url(#${ah})`)}</svg>`;
+};
 const t = (x: number, y: number, s: string) => `<text x="${x}" y="${y}" class="os-mt">${s}</text>`;
 const axis = '<path class="os-l0" d="M6 58H144"/>';
 /** 表せない周波数（灰色の地） */

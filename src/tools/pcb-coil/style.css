@@ -51,8 +51,8 @@
 .tr.l4{stroke:#b5652a}
 .tr.l5{stroke:#e0a466}
 .tr.l6{stroke:#a95d27}
-.flow{fill:none;stroke:#ffd21f;stroke-width:2.6;stroke-linecap:round;stroke-dasharray:0 14;animation:flow 1.4s linear infinite}
-@keyframes flow{to{stroke-dashoffset:-14}}
+.cflow{fill:none;stroke:#ffd21f;stroke-width:2.6;stroke-linecap:round;stroke-dasharray:0 14;animation:cflow 1.4s linear infinite}
+@keyframes cflow{to{stroke-dashoffset:-14}}
 .nocur .cur{display:none}
 .via{fill:none;stroke:var(--ink-2);stroke-width:1.6;stroke-dasharray:3 3}
 .vpad{fill:none;stroke:var(--ink-2);stroke-width:1.4}

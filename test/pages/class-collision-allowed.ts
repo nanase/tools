@@ -202,13 +202,6 @@ export const ALLOWED: Allowed[] = [
     note: '回路図の部品の値。大きさを変える',
     pages: ['biquad'],
   },
-  {
-    name: 's-v',
-    base: 'styles/site.css',
-    kind: 'accident',
-    note: 'organ の凡例の印（span）に、回路図の部品の値の fill と font が当たる。印は図形だけで文字がなく、見た目は変わらない',
-    pages: ['organ'],
-  },
   { name: 'sch', base: 'styles/site.css', kind: 'override', note: '回路図。幅の上限を変える', pages: ['pid'] },
   {
     name: 'sl',
@@ -259,13 +252,6 @@ export const ALLOWED: Allowed[] = [
     kind: 'override',
     note: 'ページ見出しの行。↺ を右端に置く',
     pages: ['svg-theme-checker'],
-  },
-  {
-    name: 'flow',
-    base: 'styles/site.css',
-    kind: 'accident',
-    note: '図の電流の流れの線（path）と、動作原理の処理の流れ（ol）が同じ名前。ol に線の動きの animation が当たり続け、path に flex の指定が当たる。見た目は変わらない',
-    pages: ['pcb-coil'],
   },
   {
     name: 'tg',
