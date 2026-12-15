@@ -70,8 +70,11 @@
 .kv{white-space:nowrap}
 /* ゲインの 4 つの値は 1 行に収まらない。2 列に並べ、いつも 2 行を取る（値で折り返しが変わらない） */
 #o-k{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:1em;min-height:calc(2em * 1.35)}
-/* 閉ループの極は 2 対で 1 行に収まるよう、少し小さくする */
-#o-cl{font-size:14px}
+/* 閉ループの極は少し小さくする（2 対なら 1 行に入る）。PID では積分の極を含めて 6 個まであり、1 行に入らないので極の間で折り返す。
+   折り返すかは極の数と値で変わるので、いつも 2 行を取る（値で下の行が動かない。6 個の実数の極も 412 px で 2 行に入る） */
+#o-cl{display:block;min-height:2lh;font-size:14px;white-space:normal}
+/* 2 行に入るのは、10 字の実数の極 6 個で 302 px、17 字の複素数の極 3 対で 314 px の枠から。それより狭い枠では 3 行を取る */
+@container (max-width:319.98px){#o-cl{min-height:3lh}}
 .sep{color:var(--ink-3)}
 
 /* 極の配置図 */

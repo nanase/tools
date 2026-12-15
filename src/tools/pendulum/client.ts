@@ -210,9 +210,10 @@ const poleText = (ps: readonly C[]) => {
   const L: string[] = [];
   for (const p of ps) {
     if (p.im < -1e-9) continue;
-    L.push(Math.abs(p.im) > 1e-9 ? `${num(p.re)} ± ${num(Math.abs(p.im))}j` : num(p.re));
+    L.push(`<span class="kv">${Math.abs(p.im) > 1e-9 ? `${num(p.re)} ± ${num(Math.abs(p.im))}j` : num(p.re)}</span>`);
   }
-  return L.join('<span class="sep">、</span>');
+  /* 「、」と負の数の間は改行の規則で折り返せないので、<wbr> で折り返せる所を作る（計算結果の行は極の間で折り返す） */
+  return L.join('<span class="sep">、</span><wbr>');
 };
 /* 構造から決まる 0 と 1 はそのまま、計算した値は末尾の 0 を残す */
 const mrow = (v: readonly number[]) => v.map((x) => `<mtd><mn>${x === 0 || x === 1 ? x : num(x)}</mn></mtd>`).join('');
