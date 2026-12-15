@@ -140,6 +140,22 @@ export const ALLOW: Allow[] = [
     existing: true,
   },
   {
+    page: 'noise',
+    kind: 'invisible',
+    selector: '.sbar>:last-child',
+    widths: [1000],
+    why: '図の上のステータスの行で、最後の表示が幅 0 まで縮んで消える',
+    existing: true,
+  },
+  {
+    page: 'oscilloscope',
+    kind: 'invisible',
+    selector: '.sbar>:last-child',
+    widths: [1000],
+    why: '図の上のステータスの行で、最後の表示が幅 0 まで縮んで消える',
+    existing: true,
+  },
+  {
     page: 'pendulum',
     kind: 'invisible',
     selector: '.sbar>:last-child',
