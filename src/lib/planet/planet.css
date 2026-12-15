@@ -221,7 +221,6 @@
   .pn-st{font-size:11px}
   .pn-st b{font-size:12.5px}
   .pn-a-scope .more-s{display:none}
-  /* 再生の速さは数字が長いので、選択肢を項目名の下の段に置く */
-  #p-sp.prow{grid-template-columns:var(--sw) minmax(0,1fr) 24px;grid-template-areas:"sym name rst" ". val val"}
+  /* 早送りの速さは数字が長いので、ボタンの余白を詰める（項目名の下の段へ置くのは ChoiceRow の long） */
   #p-sp .seg button{padding:0 2px}
 }

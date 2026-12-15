@@ -45,3 +45,26 @@ describe('選択肢の行（.prow.segr）の狭い枠', () => {
     expect(narrow).toBeGreaterThan(wide);
   });
 });
+
+describe('選択肢の長い行（.prow.segr.long）', () => {
+  /* 値の欄は枠の幅から約 144px しか取れず、画面の幅 412px（枠 350px）では長い選択肢の並びの文字が切れていた */
+  const body = containerBody(site, 'max-width:439.98px');
+  it('枠が 440px 未満のときは、long の行だけ区切りボタンを項目名の下の段へ置く', () => {
+    expect(body).not.toBeNull();
+    expect(body).toMatch(
+      /\.prow\.segr\.long\{grid-template-columns:var\(--sw\) minmax\(0,1fr\) 24px;grid-template-areas:"sym name rst" "\. val val" "\. sub sub";row-gap:4px;padding-bottom:8px\}/,
+    );
+    /* long の付かない行は、324px 未満の規則のまま */
+    expect(body).not.toMatch(/\.prow\.segr\{/);
+  });
+  it('並べる指定の後に書く', () => {
+    const wide = site.indexOf('.prow.segr{grid-template-columns:var(--sw) minmax(4.5em,1fr)');
+    const long = site.indexOf('@container (max-width:439.98px){');
+    expect(long).toBeGreaterThan(wide);
+  });
+  it('ChoiceRow は long を渡した行に long のクラスを付ける', () => {
+    expect(read('components/ChoiceRow.astro')).toMatch(
+      /class:list=\{\['prow', 'chr', chips \|\| wide \? 'wide' : 'segr', \{ long \}, cls\]\}/,
+    );
+  });
+});

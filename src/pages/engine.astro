@@ -30,7 +30,7 @@ import Theory from '../tools/engine/Theory.astro';
       </div>
       <More id="g-eng" title="表示の設定"><div class="ana2">
         <div class="ptab">
-          <ChoiceRow k="sl" name="スローの速さ" sub="クランク軸の回転を何分の 1 の速さで描くか。音は実際の速さのまま" choices={SLOW.map((v) => [v, `1/${v}`] as const)} value={50} />
+          <ChoiceRow k="sl" name="スローの速さ" long sub="クランク軸の回転を何分の 1 の速さで描くか。音は実際の速さのまま" choices={SLOW.map((v) => [v, `1/${v}`] as const)} value={50} />
         </div>
         <div class="ptab">
           <ChoiceRow k="pr" name="圧力の色の範囲" long sub="最も濃い色にする圧力（大気との差）" choices={PRANGE.map((v) => [v, `±${v} kPa`] as const)} value={50} />
