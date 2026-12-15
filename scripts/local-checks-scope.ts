@@ -18,6 +18,7 @@
  * git の木を読む関数（Tree）は外から渡す。ここはファイルも git も触らない
  */
 import { createHash } from 'node:crypto';
+import postcss from 'postcss';
 import ts from 'typescript';
 
 /** git の 1 つの版のファイル。道筋はリポジトリの直下から / で区切る */
@@ -99,14 +100,14 @@ export function tsSpecs(code: string): Spec[] {
 }
 
 /**
- * .astro が読む先。フロントマターと、テンプレートのコメントの外の script。
- * Astro が束ねない is:inline の script も見る。ブラウザの URL を相対で書いていると別のファイルに当たることがあるが、
- * 範囲が広がる向きの誤りなので許す
+ * .astro が読む先。フロントマターと、テンプレートのコメントの外の、Astro が束ねる script（属性のないもの）。
+ * 属性のある script（is:inline など）は Astro がそのまま HTML に出し、中の import はブラウザの URL なのでたどらない
+ * （test/pages/class-collision.test.ts と同じ）
  */
 export function astroSpecs(text: string): Spec[] {
   const [whole = '', front = ''] = text.match(/^---\r?\n([\s\S]*?)\r?\n---/) ?? [];
   const template = text.slice(whole.length).replace(/<!--[\s\S]*?-->/g, '');
-  const scripts = [...template.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script\s*>/g)].map((m) => m[1]);
+  const scripts = [...template.matchAll(/<script\s*>([\s\S]*?)<\/script\s*>/g)].map((m) => m[1]);
   return [front, ...scripts].flatMap(tsSpecs);
 }
 
@@ -236,6 +237,8 @@ export interface Groups {
   global: Set<string>;
   /** global のうち、import でたどれなかった src/ のファイル。たどり方の漏れを見つけるのに使う */
   unreached: string[];
+  /** ページ → ページの .astro から import でたどれるファイル（補ったものを除き、全ページに効くものを含む） */
+  reached: Map<string, Set<string>>;
 }
 
 /** ページごとに、描画に関わるファイルを集める */
@@ -254,6 +257,7 @@ export function groupsOf(tree: Tree): Groups {
   }
   const own = new Map<string, Set<string>>();
   for (const [p, rs] of roots) own.set(p, closure(tree, aliases, rs));
+  const reached = new Map([...own].map(([p, set]) => [p, new Set(set)]));
   const global = closure(tree, aliases, globalRoots);
   for (const f of GLOBAL_FILES) if (tree.oid(f) !== undefined) global.add(f);
   /** 型だけの読み込みもたどったファイル。ここにだけあるものは型で、描画に効かない */
@@ -273,7 +277,7 @@ export function groupsOf(tree: Tree): Groups {
     }
   }
   for (const set of own.values()) for (const f of global) set.delete(f);
-  return { pages, own, global, unreached };
+  return { pages, own, global, unreached, reached };
 }
 
 /* ---------- 中身の数え方 ---------- */
@@ -352,31 +356,72 @@ export function breakpointTable(text: string): Map<string, string> {
 }
 
 /** 境目の条件（(min-width:1000px) など）を min:1000 の形で拾う */
-const CONDITION = /\(\s*(min|max)-width\s*:\s*([\d.]+)px\s*\)/g;
-const conditionsIn = (s: string): string[] => [...s.matchAll(CONDITION)].map((m) => `${m[1]}:${Number(m[2])}`);
+const CONDITION = /\(\s*(min|max)-width\s*:\s*([\d.]+)px\s*\)/gi;
+const conditionsIn = (s: string): string[] =>
+  [...s.matchAll(CONDITION)].map((m) => `${m[1].toLowerCase()}:${Number(m[2])}`);
+/** (--名前) を表の条件に直す */
+const named = (s: string, table: Map<string, string>): string =>
+  s.replace(/\(\s*(--[\w-]+)\s*\)/g, (w, n: string) => table.get(n) ?? w);
+
+/** CSS の @media の境目。キーは「条件|直下の規則のセレクタ」。入れ子の @media も 1 つずつ数える */
+function cssConditions(css: string, table: Map<string, string>, add: (k: string) => void): void {
+  let root: postcss.Root;
+  try {
+    root = postcss.parse(css);
+  } catch {
+    // 読めない CSS は、コメントを含めて文字のまま数える（範囲が広がる向きに倒す）
+    for (const c of conditionsIn(named(css, table))) add(`${c}|`);
+    return;
+  }
+  root.walkAtRules(/^media$/i, (at) => {
+    const inner = (at.nodes ?? [])
+      .map((n) => (n.type === 'rule' ? n.selector : n.type === 'atrule' ? `@${n.name} ${n.params}` : ''))
+      .filter(Boolean)
+      .join(',')
+      .replace(/\s+/g, ' ');
+    for (const c of conditionsIn(named(at.params, table))) add(`${c}|${inner}`);
+  });
+}
+
+/** TS の文字列と widthQuery('--名前') の境目。コメントは構文木に入らないので数えない */
+function tsConditions(code: string, table: Map<string, string>, add: (k: string) => void): void {
+  const visit = (n: ts.Node): void => {
+    if (
+      ts.isCallExpression(n) &&
+      ts.isIdentifier(n.expression) &&
+      n.expression.text === 'widthQuery' &&
+      n.arguments[0] &&
+      ts.isStringLiteralLike(n.arguments[0])
+    )
+      for (const c of conditionsIn(table.get(n.arguments[0].text) ?? '')) add(`${c}|`);
+    else if (ts.isStringLiteralLike(n) || ts.isTemplateHead(n) || ts.isTemplateMiddle(n) || ts.isTemplateTail(n))
+      for (const c of conditionsIn(named(n.text, table))) add(`${c}|`);
+    ts.forEachChild(n, visit);
+  };
+  visit(ts.createSourceFile('x.ts', code, ts.ScriptTarget.Latest, false, ts.ScriptKind.TS));
+}
 
 /**
- * 文字の中の幅の境目（min-width・max-width）を数える。キーは「min:1000|.a」の形で、| の後は @media の中の最初のセレクタ。
- * セレクタまで数えるのは、同じファイルの中で 2 つの規則の境目を入れ替えたときにも、変わったとわかるようにするため。
- * - @media の (--名前) と widthQuery('--名前') は表で条件に直してから数える
- * - @media の外の条件（matchMedia の文字列・境目の表）は、| の後を空にして数える
- * - コメントの中は数えない
+ * ファイルの中の幅の境目（min-width・max-width）を数える。キーは「min:1000|…」の形。
+ * - CSS（.astro の style を含む）は @media ごとに、| の後に @media の直下の規則のセレクタを付ける。
+ *   同じファイルの中で 2 つの規則の境目を入れ替えたときにも、変わったとわかるようにするため
+ * - TS（.astro のフロントマターと script を含む）は、文字列の中の条件と widthQuery('--名前') を、| の後を空にして数える
+ * - 境目の表（BREAKPOINTS_FILE）は名前ごとに数える。2 つの名前の値を入れ替えても、変わったとわかるように
+ * - (--名前) は表で条件に直す。コメントの中は数えない
  */
-export function widthConditions(text: string, table: Map<string, string>): Map<string, number> {
-  const named = (s: string): string => s.replace(/\(\s*(--[\w-]+)\s*\)/g, (w, n: string) => table.get(n) ?? w);
+export function widthConditions(path: string, text: string, table: Map<string, string>): Map<string, number> {
   const out = new Map<string, number>();
   const add = (k: string) => out.set(k, (out.get(k) ?? 0) + 1);
-  const rest = text
-    .replace(/\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->/g, '')
-    // 行のコメント。https:// のような URL の // は外さない
-    .replace(/(^|[\s;{}(),])\/\/[^\n]*/g, '$1')
-    .replace(/@media\b([^{;]*)\{\s*([^{}]*)/g, (_, prelude: string, inner: string) => {
-      const selector = inner.replace(/\s+/g, ' ').trim();
-      for (const c of conditionsIn(named(prelude))) add(`${c}|${selector}`);
-      return '';
-    })
-    .replace(/widthQuery\(\s*['"](--[\w-]+)['"]\s*\)/g, (w, n: string) => table.get(n) ?? w);
-  for (const c of conditionsIn(rest)) add(`${c}|`);
+  if (path === BREAKPOINTS_FILE)
+    for (const [n, v] of breakpointTable(text)) for (const c of conditionsIn(v)) add(`${c}|${n}`);
+  else if (path.endsWith('.css')) cssConditions(text, table, add);
+  else if (path.endsWith('.astro')) {
+    const [whole = '', front = ''] = text.match(/^---\r?\n([\s\S]*?)\r?\n---/) ?? [];
+    const template = text.slice(whole.length).replace(/<!--[\s\S]*?-->/g, '');
+    tsConditions(front, table, add);
+    for (const m of template.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script\s*>/g)) tsConditions(m[1], table, add);
+    for (const m of template.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/g)) cssConditions(m[1], table, add);
+  } else tsConditions(text, table, add);
   return out;
 }
 
@@ -388,15 +433,16 @@ export function widthsAround(cond: string): string[] {
   return ws.filter((w) => w >= 200 && w <= 4000).map(String);
 }
 
-/** 2 つの版の文字で、数の変わった境目 */
+/** ファイルの 2 つの版で、数の変わった境目。無い版は null */
 export function changedConditions(
+  path: string,
   before: string | null,
   after: string | null,
   tableBefore: Map<string, string>,
   tableAfter: Map<string, string>,
 ): string[] {
-  const a = before === null ? new Map<string, number>() : widthConditions(before, tableBefore);
-  const b = after === null ? new Map<string, number>() : widthConditions(after, tableAfter);
+  const a = before === null ? new Map<string, number>() : widthConditions(path, before, tableBefore);
+  const b = after === null ? new Map<string, number>() : widthConditions(path, after, tableAfter);
   const changed = [...new Set([...a.keys(), ...b.keys()])].filter((k) => (a.get(k) ?? 0) !== (b.get(k) ?? 0));
   return [...new Set(changed.map((k) => k.slice(0, k.indexOf('|'))))].sort();
 }
@@ -439,6 +485,7 @@ export function scopeOf(base: Tree, head: Tree): Map<string, Need> {
       a === b || !TEXT.test(f)
         ? []
         : changedConditions(
+            f,
             a === undefined ? null : base.read(f),
             b === undefined ? null : head.read(f),
             tBase,
@@ -449,17 +496,28 @@ export function scopeOf(base: Tree, head: Tree): Map<string, Need> {
   };
   /** ページが新しく読み始めたか、読まなくなった文字のファイルの、すべての境目の前後の幅 */
   const allWidths = (t: Tree, f: string, table: Map<string, string>): string[] =>
-    TEXT.test(f) ? changedConditions(null, t.read(f), table, table).flatMap(widthsAround) : [];
+    TEXT.test(f) ? changedConditions(f, null, t.read(f), table, table).flatMap(widthsAround) : [];
   const out = new Map<string, Need>();
   for (const [p, hash] of hHead) {
     if (hBase.get(p) === hash) continue;
-    const after = new Set([...(gHead.own.get(p) ?? []), ...gHead.global]);
-    const before = hBase.has(p) ? new Set([...(gBase.own.get(p) ?? []), ...gBase.global]) : null;
-    const extra = [...after].flatMap((f) =>
-      before && !before.has(f) ? allWidths(head, f, tHead) : before ? widthsFor(f) : [],
-    );
+    const extra: string[] = [];
     // 新しいページは既定の幅だけで調べる。読むファイルの境目をすべて足すと、幅が数十になるため
-    if (before) for (const f of before) if (!after.has(f)) extra.push(...allWidths(base, f, tBase));
+    if (hBase.has(p)) {
+      const files = new Set([
+        ...(gHead.own.get(p) ?? []),
+        ...gHead.global,
+        ...(gBase.own.get(p) ?? []),
+        ...gBase.global,
+      ]);
+      for (const f of files) extra.push(...widthsFor(f));
+      // 読み始めと読み終わりは、補ったファイル（どこからもたどれないもの）を除いた、import でたどれるものだけで比べる
+      const readHead = gHead.reached.get(p) ?? new Set<string>();
+      const readBase = gBase.reached.get(p) ?? new Set<string>();
+      for (const f of readHead)
+        if (!readBase.has(f) && head.oid(f) === base.oid(f)) extra.push(...allWidths(head, f, tHead));
+      for (const f of readBase)
+        if (!readHead.has(f) && head.oid(f) === base.oid(f)) extra.push(...allWidths(base, f, tBase));
+    }
     out.set(p, { hash, widths: sortWidths([...DEFAULT_WIDTHS, ...extra]) });
   }
   return out;

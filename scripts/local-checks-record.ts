@@ -75,17 +75,52 @@ interface Span {
   end: number;
 }
 
+/** 本文の 1 行。at は本文の中の位置、text は行末の \r を除いた中身、fenced はコードブロックの中（囲いの行を含む） */
+interface Line {
+  at: number;
+  text: string;
+  fenced: boolean;
+}
+
+/** 本文を行に分け、コードブロック（``` か ~~~ で囲んだ所）の中に印を付ける */
+function linesOf(body: string): Line[] {
+  const out: Line[] = [];
+  let fence: string | null = null;
+  let at = 0;
+  for (const raw of body.split('\n')) {
+    const text = raw.replace(/\r$/, '');
+    const m = /^ {0,3}(`{3,}|~{3,})/.exec(text);
+    let fenced = fence !== null;
+    if (m && fence === null) {
+      fence = m[1];
+      fenced = true;
+    } else if (
+      m &&
+      fence !== null &&
+      m[1][0] === fence[0] &&
+      m[1].length >= fence.length &&
+      !/\S/.test(text.slice(m[0].length))
+    )
+      fence = null;
+    out.push({ at, text, fenced });
+    at += raw.length + 1;
+  }
+  return out;
+}
+
 /**
- * 記録のブロックを探す。無ければ null。開始と終了の目印が 1 つずつ、この順に並んでいなければ例外にする
- * （位置を 1 つに決められない本文は、読みも差し替えもしない）
+ * 記録のブロックを探す。無ければ null。目印は行の頭にあるものだけを見て、コードブロックの中は見ない。
+ * 開始と終了の目印が 1 つずつ、この順に並んでいなければ例外にする（位置を 1 つに決められない本文は、読みも差し替えもしない）
  */
 export function locateBlock(body: string): Span | null {
-  const start = body.indexOf(BEGIN);
-  const endAt = body.indexOf(END);
-  if (start < 0 && endAt < 0) return null;
-  if (start < 0 || endAt < 0) throw new Error('記録のブロックの開始か終了の目印が欠けています');
-  if (body.indexOf(BEGIN, start + 1) >= 0 || body.indexOf(END, endAt + 1) >= 0)
-    throw new Error('記録のブロックが 2 つあります');
+  const lines = linesOf(body).filter((l) => !l.fenced);
+  const begins = lines.filter((l) => l.text.startsWith(BEGIN));
+  const ends = lines.filter((l) => l.text.startsWith(END));
+  if (!begins.length && !ends.length) return null;
+  if (!begins.length || !ends.length) throw new Error('記録のブロックの開始か終了の目印が欠けています');
+  if (begins.length > 1 || ends.length > 1) throw new Error('記録のブロックが 2 つあります');
+  const start = begins[0].at;
+  const endAt = ends[0].at;
   const json = body.indexOf('-->', start + BEGIN.length);
   if (endAt < start || json < 0 || json >= endAt) throw new Error('記録のブロックの目印の並びが違います');
   return { start, json, end: endAt + END.length };
@@ -135,16 +170,17 @@ export function replaceBlock(body: string, block: string): string {
   const at = locateBlock(body);
   if (at) return body.slice(0, at.start) + blk + body.slice(at.end);
   const lines = body.split(nl);
+  const fenced = linesOf(body).map((l) => l.fenced);
   let i = lines.length;
   for (let k = lines.length - 1; k >= 0; k--)
-    if (/^ {0,3}(-[ \t]*){3,}$/.test(lines[k])) {
+    if (!fenced[k] && /^ {0,3}(-[ \t]*){3,}$/.test(lines[k])) {
       i = k;
       break;
     }
   if (i < lines.length) {
     let k = i - 1;
     while (k >= 0 && lines[k].trim() === '') k--;
-    if (k >= 0 && /Generated with/.test(lines[k])) i = k;
+    if (k >= 0 && !fenced[k] && /Generated with/.test(lines[k])) i = k;
   }
   const head = lines.slice(0, i).join(nl).replace(/\s*$/, '');
   const tail = lines.slice(i).join(nl);

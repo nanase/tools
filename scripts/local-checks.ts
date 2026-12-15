@@ -16,12 +16,13 @@
  * - 重い検査は、同じリポジトリのほかの worktree と同時に走らせない（ロックと、ほかの検査のプロセスを待つ）
  */
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { failUsage, takeFlag, takeOpt } from './lib/cli';
 import { git as gitIn, gitTree as gitTreeIn } from './lib/git-tree';
+import { alive, pidOf, reclaimStale, release, tryLock } from './lib/repo-lock';
 import { sleepSync } from './lib/sleep';
 import {
   checkRecord,
@@ -92,7 +93,42 @@ function needClean(): void {
   }
 }
 
+/** コマンドを流す。失敗したら記録を出さずに終わる */
+function run(cmd: string, cmdArgs: string[]): void {
+  console.log(`$ ${cmd} ${cmdArgs.join(' ')}`);
+  const r = spawnSync(cmd, cmdArgs, { cwd: ROOT, stdio: 'inherit' });
+  if (r.status !== 0) {
+    console.error(`${cmd} ${cmdArgs.join(' ')} が失敗しました（終了コード ${r.status}）。記録は出しません`);
+    process.exit(1);
+  }
+}
+
 needClean();
+/** 範囲の計算が使う依存の版 */
+const parserVersions = (): string =>
+  ['typescript', 'postcss']
+    .map((m) => {
+      try {
+        return JSON.parse(readFileSync(join(ROOT, 'node_modules', m, 'package.json'), 'utf8')).version;
+      } catch {
+        return '';
+      }
+    })
+    .join(',');
+// bun.lock を変えたブランチで、前の依存のまま範囲を計算したり調べたりしないように、はじめに入れ直す。
+// 範囲の計算が使う依存の版が変わったら、読み込み直すために自分を流し直す
+if (!process.env.LOCAL_CHECKS_INSTALLED) {
+  const before = parserVersions();
+  run('bun', ['install', '--frozen-lockfile']);
+  if (parserVersions() !== before)
+    process.exit(
+      spawnSync(process.execPath, process.argv.slice(1), {
+        cwd: ROOT,
+        stdio: 'inherit',
+        env: { ...process.env, LOCAL_CHECKS_INSTALLED: '1' },
+      }).status ?? 1,
+    );
+}
 const head = git(['rev-parse', 'HEAD']).trim();
 if (spawnSync('git', ['fetch', '--quiet', 'origin', 'main'], { cwd: ROOT, stdio: 'inherit' }).status !== 0)
   console.error('origin の main を取りに行けませんでした。手元の origin/main で範囲を決めます');
@@ -172,60 +208,23 @@ if (dryRun) process.exit(0);
 
 /* ---------- 同時に走らせない ---------- */
 const lockDir = resolve(ROOT, git(['rev-parse', '--git-common-dir']).trim(), 'local-checks.lock');
-const pidOf = (dir: string): number => {
-  try {
-    return Number(readFileSync(join(dir, 'pid'), 'utf8'));
-  } catch {
-    return 0;
-  }
-};
-function alive(pid: number): boolean {
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch (e) {
-    return (e as NodeJS.ErrnoException).code === 'EPERM';
-  }
-}
-const held = (e: unknown): boolean =>
-  ['EEXIST', 'ENOTEMPTY', 'EPERM'].includes((e as NodeJS.ErrnoException).code ?? '');
 
-/**
- * リポジトリのすべての worktree で共有するロック。取れるまで待つ。終わると外れる。
- * PID を書いたフォルダを作ってから名前を付け替えるので、ロックはいつも PID を持つ（中身のあるフォルダへは付け替えられない）
- */
+/** ロックを取る。取れるまで待ち、終わると外れる。仕組みは scripts/lib/repo-lock.ts */
 function lock(): void {
   let told = false;
   for (;;) {
-    const mine = `${lockDir}.${process.pid}`;
-    mkdirSync(mine, { recursive: true });
-    writeFileSync(join(mine, 'pid'), String(process.pid));
-    try {
-      renameSync(mine, lockDir);
-      let released = false;
-      process.on('exit', () => {
-        // 自分のロックだけを 1 度だけ外す
-        if (!released && pidOf(lockDir) === process.pid) rmSync(lockDir, { recursive: true, force: true });
-        released = true;
-      });
+    if (tryLock(lockDir, process.pid)) {
+      process.on('exit', () => release(lockDir, process.pid));
       for (const sig of ['SIGINT', 'SIGTERM'] as const) process.on(sig, () => process.exit(130));
       return;
-    } catch (e) {
-      rmSync(mine, { recursive: true, force: true });
-      if (!held(e)) throw e;
     }
     const pid = pidOf(lockDir);
-    if (pid && !alive(pid)) {
-      // 終わったプロセスのロック。ほかの待ち手と取り合わないよう、自分の名前へ付け替えてから、中の PID を確かめて消す
-      const stale = `${lockDir}.${process.pid}.stale`;
-      try {
-        renameSync(lockDir, stale);
-        if (pidOf(stale) !== pid) renameSync(stale, lockDir);
-        else rmSync(stale, { recursive: true, force: true });
-      } catch {}
+    if (!pid || !alive(pid)) {
+      reclaimStale(lockDir, pid);
+      sleepSync(200);
       continue;
     }
-    if (!told) console.log(`ほかの worktree の local-checks（PID ${pid || '不明'}）が終わるのを待ちます`);
+    if (!told) console.log(`ほかの worktree の local-checks（PID ${pid}）が終わるのを待ちます`);
     told = true;
     sleepSync(WAIT_MS);
   }
@@ -260,21 +259,9 @@ function waitHeavy(): void {
   }
 }
 
-/** コマンドを流す。失敗したら記録を出さずに終わる */
-function run(cmd: string, cmdArgs: string[]): void {
-  console.log(`$ ${cmd} ${cmdArgs.join(' ')}`);
-  const r = spawnSync(cmd, cmdArgs, { cwd: ROOT, stdio: 'inherit' });
-  if (r.status !== 0) {
-    console.error(`${cmd} ${cmdArgs.join(' ')} が失敗しました（終了コード ${r.status}）。記録は出しません`);
-    process.exit(1);
-  }
-}
-
 if (pending.size) {
   lock();
   waitHeavy();
-  // bun.lock を変えたブランチで、前の依存のまま調べないように入れ直す
-  run('bun', ['install', '--frozen-lockfile']);
   run('bun', ['run', 'build']);
   for (const a of layoutRuns) run('bun', ['run', 'layout', ...a]);
   // 流している間に版が変わっていないこと

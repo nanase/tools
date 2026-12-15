@@ -128,10 +128,10 @@ describe('読む先', () => {
     ]);
   });
 
-  it('.astro はフロントマターと script を見て、コメントの中は見ない', () => {
+  it('.astro はフロントマターと属性のない script を見て、コメントの中は見ない', () => {
     const text =
       "---\nimport A from './A.astro';\n---\n<!-- <script>import './no';</script> -->\n<script>import './yes';</script>\n<script is:inline>import './inline';</script>";
-    expect(astroSpecs(text).map((s) => s.spec)).toEqual(['./A.astro', './yes', './inline']);
+    expect(astroSpecs(text).map((s) => s.spec)).toEqual(['./A.astro', './yes']);
   });
 
   it('CSS は @import と url() のファイルを拾い、data: や #id は拾わない。同じフォルダの x.css は ./x.css にする', () => {
@@ -241,6 +241,23 @@ describe('範囲', () => {
     ]);
   });
 
+  it('ページのフォルダで補っていたファイルを import し始めたときも、境目の前後の幅を足す', () => {
+    const narrow = { 'src/tools/a/narrow.css': '@media (max-width:479px){.n{x:1}}' };
+    const base = change(narrow);
+    const head = change({
+      ...narrow,
+      'src/pages/a.astro': `${BASE['src/pages/a.astro']}\n<script>import '../tools/a/narrow.css';</script>`,
+    });
+    expect(scopeOf(tree(base), tree(head)).get('a')?.widths).toEqual(['412t', '479', '480', '1000', '1280']);
+    expect(scopeOf(tree(head), tree(base)).get('a')?.widths).toEqual(['412t', '479', '480', '1000', '1280']);
+  });
+
+  it('属性のある script（is:inline など）の import はたどらない', () => {
+    expect(astroSpecs('<script is:inline>import "./x";</script><script type="module">import "./y";</script>')).toEqual(
+      [],
+    );
+  });
+
   it('部品の変更は、それを読むページ', () => {
     expect(pagesIn(scope({ 'src/components/Panel.astro': '<section><slot /></section>' }))).toEqual(['a', 'b']);
   });
@@ -330,23 +347,58 @@ describe('境目の幅', () => {
 
   it('名前の境目は表で値に直し、widthQuery も数える', () => {
     const t = new Map([['--pc', '(min-width:1000px)']]);
-    expect(changedConditions('', "widthQuery('--pc')", t, t)).toEqual(['min:1000']);
-    expect(changedConditions('@media (--pc){.x{a:1}}', '@media (--pc){.x{a:2}}', t, t)).toEqual([]);
-    expect(changedConditions(null, "matchMedia('(max-width:559px)')", t, t)).toEqual(['max:559']);
+    expect(changedConditions('x.ts', '', "widthQuery('--pc')", t, t)).toEqual(['min:1000']);
+    expect(changedConditions('x.css', '@media (--pc){.x{a:1}}', '@media (--pc){.x{a:2}}', t, t)).toEqual([]);
+    expect(changedConditions('x.ts', null, "matchMedia('(max-width:559px)')", t, t)).toEqual(['max:559']);
+    expect(changedConditions('x.css', '', '@MEDIA (MAX-WIDTH:640PX){.x{a:1}}', t, t)).toEqual(['max:640']);
   });
 
   it('コメントに入れた境目は数えない。消したのと同じに扱う', () => {
     const t = new Map<string, string>();
     const on = '@media (max-width:620px){.a{color:red}}';
-    expect(changedConditions(on, `/* ${on} */`, t, t)).toEqual(['max:620']);
-    expect(changedConditions('', `// matchMedia('(max-width:500px)')\nconst u = 'https://x';`, t, t)).toEqual([]);
+    expect(changedConditions('x.css', on, `/* ${on} */`, t, t)).toEqual(['max:620']);
+    expect(changedConditions('x.ts', '', "// matchMedia('(max-width:500px)')\nconst u = 'https://x';", t, t)).toEqual(
+      [],
+    );
+  });
+
+  it('コメントに似た文字の後ろの境目も数える', () => {
+    const t = new Map([['--pc', '(min-width:1000px)']]);
+    const css = '.x{background:url(//cdn.example/x)}@media (max-width:710px){.b{x:2}}';
+    expect(changedConditions('x.css', '', css, t, t)).toEqual(['max:710']);
+    const code = "import.meta.glob('./*.ts');\nwidthQuery('--pc');\n/* test */";
+    expect(changedConditions('x.ts', '', code, t, t)).toEqual(['min:1000']);
+  });
+
+  it('入れ子の @media の境目も数える', () => {
+    const t = new Map<string, string>();
+    const css = '@media (min-width:500px){@media (max-width:710px){.b{color:red}}}';
+    expect(changedConditions('x.css', '', css, t, t)).toEqual(['max:710', 'min:500']);
   });
 
   it('同じファイルの中で 2 つの規則の境目を入れ替えても、両方の境目を足す', () => {
     const t = new Map<string, string>();
     const before = '@media (max-width:620px){.a{x:1}}\n@media (max-width:720px){.b{x:1}}';
     const after = '@media (max-width:720px){.a{x:1}}\n@media (max-width:620px){.b{x:1}}';
-    expect(changedConditions(before, after, t, t)).toEqual(['max:620', 'max:720']);
+    expect(changedConditions('x.css', before, after, t, t)).toEqual(['max:620', 'max:720']);
+    // 最初のセレクタが同じでも、直下の規則の組が違えば見分ける
+    const b2 = '@media (max-width:620px){.a{x:1}.b{x:1}}\n@media (max-width:720px){.a{x:2}.c{x:1}}';
+    const a2 = '@media (max-width:720px){.a{x:1}.b{x:1}}\n@media (max-width:620px){.a{x:2}.c{x:1}}';
+    expect(changedConditions('x.css', b2, a2, t, t)).toEqual(['max:620', 'max:720']);
+  });
+
+  it('境目の表で 2 つの名前の値を入れ替えると、両方の境目を足す', () => {
+    const before = "export const BREAKPOINTS = { '--a': '(max-width:620px)', '--b': '(max-width:720px)' };";
+    const after = "export const BREAKPOINTS = { '--a': '(max-width:720px)', '--b': '(max-width:620px)' };";
+    const t = new Map<string, string>();
+    expect(changedConditions('src/lib/ui/breakpoints.ts', before, after, t, t)).toEqual(['max:620', 'max:720']);
+  });
+
+  it('.astro の style と script の境目も数える', () => {
+    const t = new Map<string, string>();
+    const astro =
+      "---\nconst q = '(max-width:480px)';\n---\n<style>@media (max-width:600px){.a{x:1}}</style>\n<script>matchMedia('(min-width:900px)');</script>";
+    expect(changedConditions('x.astro', '', astro, t, t)).toEqual(['max:480', 'max:600', 'min:900']);
   });
 });
 
@@ -419,6 +471,18 @@ describe('記録', () => {
     const b = formatBlock(scopeAB, 'c');
     expect(() => replaceBlock(`${BEGIN}\n古い\n\n本文\n\n${b}`, b)).toThrow(/2 つ/);
     expect(() => replaceBlock(`${END}\n本文\n${BEGIN}\n{}\n-->`, b)).toThrow(/並び/);
+  });
+
+  it('コードブロックの中の目印と水平線は見ない', () => {
+    const b = formatBlock(scopeAB, 'c');
+    const code = `本文\n\n\`\`\`yaml\nx: 1\n---\ny: 2\n\`\`\`\n`;
+    expect(replaceBlock(code, b)).toBe(`${code.trimEnd()}\n\n${b}\n`);
+    const example = `記録の例:\n\n\`\`\`\n${formatBlock(new Map(), 'e')}\n\`\`\`\n`;
+    expect(parseBlock(example)).toBeNull();
+    expect(parseBlock(`${example}\n${b}`)?.layout).toHaveLength(2);
+    expect(replaceBlock(`${example}\n${b}`, formatBlock(new Map(), 'f'))).toBe(
+      `${example}\n${formatBlock(new Map(), 'f')}`,
+    );
   });
 
   it('CRLF の本文でも水平線の前に足し、改行を CRLF にそろえる', () => {
