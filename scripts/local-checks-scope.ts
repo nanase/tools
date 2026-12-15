@@ -263,17 +263,25 @@ export function groupsOf(tree: Tree): Groups {
   const reached = new Map([...own].map(([p, set]) => [p, new Set(set)]));
   const global = closure(tree, aliases, globalRoots);
   for (const f of GLOBAL_FILES) if (tree.oid(f) !== undefined) global.add(f);
-  /** 型だけの読み込みもたどったファイル。ここにだけあるものは型か、部品の見本だけが読むもので、ページの描画に効かない */
-  const gallery = tree.paths().filter((f) => f.startsWith(GALLERY_DIR));
-  const typed = closure(tree, aliases, [...globalRoots, ...[...roots.values()].flat(), ...gallery], true);
+  /** 型だけの読み込みもたどったファイル。ここにだけあるものは型で、ページの描画に効かない */
+  const typed = closure(tree, aliases, [...globalRoots, ...[...roots.values()].flat()], true);
+  /** 部品の見本（公開しないページ）からたどれるファイル。ページからたどれなければ、どのページにも入れない */
+  const gallery = closure(
+    tree,
+    aliases,
+    tree.paths().filter((f) => f.startsWith(GALLERY_DIR)),
+    true,
+  );
   const unreached: string[] = [];
   for (const f of tree.paths()) {
     if (f.startsWith('public/')) global.add(f);
     else if (f.startsWith('src/') && !typed.has(f) && !DOC.test(f)) {
-      // どのページからもたどれない src/ のファイル。ページのフォルダの中ならそのページ、外ならすべてのページ
+      // どのページからもたどれない src/ のファイル。ページのフォルダの中ならそのページ（見本が読んでいても入れる。
+      // ビルドが fs で読むデータがある）。外なら、見本だけが読むものを除いて、すべてのページ
       const rest = f.slice(TOOLS_DIR.length);
       const m = f.startsWith(TOOLS_DIR) && rest.includes('/') ? rest.split('/')[0] : null;
       if (m !== null && pageSet.has(m)) own.get(m)?.add(f);
+      else if (gallery.has(f)) continue;
       else {
         global.add(f);
         unreached.push(f);

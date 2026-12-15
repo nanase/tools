@@ -14,16 +14,20 @@
  *     --par 4                  同時に開くページの数
  *     --out <dir>              一覧を書くフォルダ（作業ツリーの外の、空かまだないフォルダ）。既定は一時フォルダ
  *
- * - ページを省くと、local-checks と同じ範囲（scripts/local-checks-scope.ts。ハッシュの違うページ）に、見本のページを足す
+ * - ページを省くと、local-checks と同じ範囲（scripts/local-checks-scope.ts。ハッシュの違うページ）に、見本のページと、
+ *   基準の版にだけあるページ（消したページ）を足す
  * - ビルドは一時フォルダの tools-shot-diff/build-<コミット> に置き、2 回目から使い回す。新しい 4 つだけを残す
+ * - ほかの shot-diff とは同時に走らない（tools-shot-diff/lock。ビルドの片付けが使っている版を消さないように）
  * - 状態
  *   - 既定: 開いた直後。開: 既定のあとに畳んだところ（閉じた details・閉じた枠・「その他」）を開いた後
  *   - a・b: scripts/layout.ts と同じ設定を読み込みの前に書いて開き直す。設定は基準の版で作り、両方の版に使う
- *   - メニュー: 既定のあとに上部のメニューを開いた後
+ *   - メニュー: 既定のあとに上部のメニューを開いた後。開かなければ撮れない組として数える
+ *   - 「開」は、メニューを撮らないときも同じだけ時間を進めてから撮る（状態の組み合わせで撮る時刻を変えない）
  * - 揺れを除く仕組みは scripts/page-driver.ts（behavior・style・layout と同じ）。加えて、文字のアンチエイリアスが
  *   描くたびに揺れないよう、ブラウザの描画を 1 本の糸と CPU に限る（RASTER）
- * - 前後で 1 画素でも違えば、両方の版を 1 つずつ開き直して撮り直す。どちらかの版が 1 回目と 2 回目で違えば「揺れ」として分ける
- * - 差は気にしない。差があっても終了コードは 0。撮れないページがあれば 1、引数の誤りは 2
+ * - 前後で 1 画素でも違えば、両方の版を 1 つずつ開き直して撮り直す。どちらかの版が 1 回目と 2 回目で違えば（撮り直しで
+ *   状態が撮れなくなったときも）「揺れ」として分ける。載せるのは前後の違う回の画像で、どの回かは index.json の take
+ * - 差は気にしない。差があっても終了コードは 0。撮れないページか、1 組も撮れなかったときは 1、引数の誤りは 2
  */
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, realpathSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
@@ -32,10 +36,12 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { derive } from './behavior-page';
 import { chromeBin } from './headless';
-import { expandAll } from './layout-page';
+import { expandAll, menuShown } from './layout-page';
 import { failUsage, inside, needEmptyDir, takeFlag, takeOpt } from './lib/cli';
 import { git as gitIn, gitTree } from './lib/git-tree';
 import { crop, decodePng, encodePng, type Image } from './lib/png';
+import { release, tryLock } from './lib/repo-lock';
+import { sleepSync } from './lib/sleep';
 import { pagesOf, scopeOf } from './local-checks-scope';
 import { launchBrowser, openPage, type PageHandle, serveDist } from './page-driver';
 
@@ -45,6 +51,10 @@ const CACHE = join(tmpdir(), 'tools-shot-diff');
 /** 残すビルドと一覧の数 */
 const KEEP_BUILDS = 4;
 const KEEP_REPORTS = 3;
+/** 既定の置き場の一覧の名前（日時）。この形のフォルダだけを片付ける */
+const STAMP = /^\d{8}-\d{6}$/;
+/** ほかの shot-diff を待つ間隔 [ms] */
+const WAIT_MS = 5_000;
 /** 文字のアンチエイリアスを揺らさない描画の設定（同じ版を 2 回撮って画素が一致することを確かめた） */
 const RASTER = [
   '--disable-gpu',
@@ -201,11 +211,11 @@ function buildOf(sha: string): string {
   return dist;
 }
 
-/** 置き場の中の古いものを消す。prefix で始まるフォルダのうち、新しい keep 個と、keepAlso を残す */
-function prune(dir: string, prefix: string, keep: number, keepAlso: string[], mark = ''): void {
+/** 置き場の中の古いものを消す。名前が match に合うフォルダのうち、新しい keep 個と、keepAlso を残す */
+function prune(dir: string, match: (name: string) => boolean, keep: number, keepAlso: string[], mark = ''): void {
   if (!existsSync(dir)) return;
   const xs = readdirSync(dir)
-    .filter((f) => f.startsWith(prefix))
+    .filter(match)
     .map((f) => join(dir, f))
     .filter((f) => !keepAlso.includes(f))
     .map((f) => ({ f, t: statSync(mark ? join(f, mark) : f, { throwIfNoEntry: false })?.mtimeMs ?? 0 }))
@@ -213,11 +223,32 @@ function prune(dir: string, prefix: string, keep: number, keepAlso: string[], ma
   for (const { f } of xs.slice(Math.max(0, keep - keepAlso.length))) rmSync(f, { recursive: true, force: true });
 }
 
+/** ほかの shot-diff が終わるのを待ってロックを取る。終わるとき（例外・Ctrl+C を含む）に外す */
+function lock(): void {
+  mkdirSync(CACHE, { recursive: true });
+  const dir = join(CACHE, 'lock');
+  let told = false;
+  for (;;) {
+    const other = tryLock(dir, process.pid);
+    if (other === null) {
+      process.on('exit', () => release(dir, process.pid));
+      for (const sig of ['SIGINT', 'SIGTERM'] as const) process.on(sig, () => process.exit(130));
+      return;
+    }
+    if (!told) console.log(`ほかの shot-diff（PID ${other}）が終わるのを待ちます`);
+    told = true;
+    sleepSync(WAIT_MS);
+  }
+}
+
 const started = Date.now();
+lock();
 const baseDist = buildOf(base);
 const headDist = buildOf(head);
-prune(CACHE, 'build-', KEEP_BUILDS, [join(baseDist, '..'), join(headDist, '..')], '.done');
-if (!outArg) prune(join(CACHE, 'reports'), '', KEEP_REPORTS, []);
+prune(CACHE, (f) => f.startsWith('build-'), KEEP_BUILDS, [join(baseDist, '..'), join(headDist, '..')], '.done');
+/* 今回の一覧を含めて KEEP_REPORTS 個にする。--out で既定の置き場に書いた一覧も、名前が日時の形なら数える */
+prune(join(CACHE, 'reports'), (f) => STAMP.test(f), KEEP_REPORTS - 1, [outDir]);
+mkdirSync(outDir, { recursive: true });
 
 /* ---------- 撮るページ ---------- */
 /** dist の中の部品の見本のページ（parts・parts/<名前>） */
@@ -238,7 +269,12 @@ let pages: string[];
 if (args.length) pages = args;
 else if (all)
   pages = [...new Set([...pagesOf(gitTree(ROOT, base)), ...pagesOf(gitTree(ROOT, head)), ...gallery])].sort();
-else pages = [...gallery, ...scopeOf(gitTree(ROOT, base), gitTree(ROOT, head)).keys()];
+else {
+  const [bt, ht] = [gitTree(ROOT, base), gitTree(ROOT, head)];
+  const now = new Set(pagesOf(ht));
+  /* 範囲は比べる版のページだけを数えるので、基準の版にだけあるページ（消したページ）を足す */
+  pages = [...gallery, ...scopeOf(bt, ht).keys(), ...pagesOf(bt).filter((p) => !now.has(p))];
+}
 for (const p of pages)
   if (!existsSync(pageFile(baseDist, p)) && !existsSync(pageFile(headDist, p)))
     usage(`${p} というページは、どちらの版にもありません`);
@@ -296,12 +332,26 @@ async function shot(h: PageHandle): Promise<{ png: Buffer; cut: boolean }> {
 interface Shot {
   png: Buffer;
   cut: boolean;
+  /** 復号した画素。比べるときに初めて作る */
+  img?: Image;
+}
+const pixels = (s: Shot): Image => {
+  s.img ??= decodePng(s.png);
+  return s.img;
+};
+/** 画素が同じか。PNG のバイト列が同じなら同じ。違っても、付加情報や圧縮の違いなら同じとみなす */
+function samePixels(a: Shot, b: Shot): boolean {
+  if (a.png.equals(b.png)) return true;
+  const [x, y] = [pixels(a), pixels(b)];
+  return x.width === y.width && x.height === y.height && Buffer.from(x.data).equals(Buffer.from(y.data));
 }
 interface Visit {
   /** 状態 → 撮った画像。畳んだところが無いページの「開」は入らない */
   shots: Map<StateId, Shot>;
-  /** 撮らなかった状態と理由 */
+  /** 撮らなかった状態と理由（ページに無い） */
   skipped: Map<StateId, string>;
+  /** 撮れなかった状態と理由（ページにあるのに、その状態にならない） */
+  failed: Map<StateId, string>;
   errors: string[];
 }
 
@@ -330,6 +380,7 @@ function visit(
       const res: Visit & { derived?: [string | null, string | null] } = {
         shots: new Map(),
         skipped: new Map(),
+        failed: new Map(),
         errors: [],
       };
       if (forDerive) {
@@ -337,19 +388,26 @@ function visit(
         await h.advance(100);
         const b = await h.run<string | null>(`(${derive})(${JSON.stringify(h.key)}, 1, 2)`);
         res.derived = [a, b];
+        res.errors = [...h.errors];
         return res;
       }
       const main = check.find((s) => s !== '開' && s !== 'メニュー') ?? (check.includes('開') ? '既定' : null);
       if (main && check.includes(main)) res.shots.set(main, await shot(h));
+      /* 「開」は、メニューを撮らなくても同じだけ時間を進めてから撮る（scripts/layout.ts と同じ）。
+         --state の組み合わせや、片方の版にだけメニューがあることで、撮る時刻が変わらないようにする */
+      let menuMs = 0;
       if (check.includes('メニュー')) {
         const toggle = `(() => { const b = document.getElementById('menuBtn'); if (!b) return false; b.click(); return true })()`;
         if (await h.run<boolean>(toggle)) {
           await h.advance(MENU_MS);
-          res.shots.set('メニュー', await shot(h));
+          if (await h.run<boolean>(`(${menuShown})()`)) res.shots.set('メニュー', await shot(h));
+          else res.failed.set('メニュー', 'メニューのボタンを押しても、メニュー（#menu）が見えるように出ません');
           await h.run(toggle);
           await h.advance(MENU_MS);
+          menuMs = MENU_MS * 2;
         } else res.skipped.set('メニュー', 'メニューのボタン（#menuBtn）がない');
       }
+      if (check.includes('開') && menuMs < MENU_MS * 2) await h.advance(MENU_MS * 2 - menuMs);
       if (check.includes('開')) {
         if (await h.run<number>(`(${expandAll})()`)) {
           await h.advance(EXPAND_MS);
@@ -393,8 +451,10 @@ interface Item {
   size: { before: [number, number] | null; after: [number, number] | null };
   /** ページが MAX_H より高く、下を撮っていない */
   cut?: true;
-  /** 揺れた版（1 回目と 2 回目で画素が違った） */
+  /** 揺れた版（1 回目と 2 回目で画素が違ったか、2 回目に撮れなかった） */
   swayed?: ('基準' | '比べる版')[];
+  /** 載せた画像を撮った回（1 か 2）。撮り直さなかった組は 1 */
+  take: 1 | 2;
   full: { before?: string; after?: string };
   bands: Band[];
   /** 並べなかった帯の数 */
@@ -405,7 +465,6 @@ const items: Item[] = [];
 const failed: string[] = [];
 const skipped: { page: string; combo: string | null; state: StateId; why: string }[] = [];
 const pageErrors: { page: string; errors: string[] }[] = [];
-mkdirSync(outDir, { recursive: true });
 const save = (name: string, png: Buffer): string => {
   writeFileSync(join(outDir, name), png);
   return name;
@@ -426,6 +485,7 @@ function compare(id: string, a: Image, b: Image): { changed: number; ratio: numb
     for (let x = 0; x < W; x++) {
       const inA = x < a.width && y < a.height,
         inB = x < b.width && y < b.height;
+      if (!inA && !inB) continue;
       if (inA && inB && pa[y * a.width + x] === pb[y * b.width + x]) continue;
       mask[y * W + x] = 1;
       changed++;
@@ -483,7 +543,9 @@ function compare(id: string, a: Image, b: Image): { changed: number; ratio: numb
       diff: save(`${n}-diff.png`, encodePng(diff)),
     };
   });
-  return { changed, ratio: changed / (W * H), bands, more: Math.max(0, raw.length - MAX_BANDS) };
+  /* 割合の分母は、どちらかの画像がある広さ */
+  const area = a.width * a.height + b.width * b.height - Math.min(a.width, b.width) * Math.min(a.height, b.height);
+  return { changed, ratio: changed / area, bands, more: Math.max(0, raw.length - MAX_BANDS) };
 }
 
 const titleOf = (page: string, c: Combo, st: StateId) =>
@@ -493,9 +555,18 @@ const titleOf = (page: string, c: Combo, st: StateId) =>
 function record(page: string, c: Combo, st: StateId, r1: [Shot?, Shot?], r2?: [Shot?, Shot?]): Status {
   const id = `${page.replaceAll('/', '_')}-${c.id}-${STATE_SLUG[st]}`;
   const [b1, h1] = r1;
-  const [b2, h2] = r2 ?? r1;
-  const before = b2 ?? b1,
-    after = h2 ?? h1;
+  /* 撮り直したとき、1 回目と 2 回目で画素が違うか、2 回目に撮れなかった版は揺れた */
+  const swayed: ('基準' | '比べる版')[] = [];
+  let take: 1 | 2 = 1;
+  if (r2) {
+    const [b2, h2] = r2;
+    const moved = (x1?: Shot, x2?: Shot) => !!x1 && (!x2 || !samePixels(x1, x2));
+    if (moved(b1, b2)) swayed.push('基準');
+    if (moved(h1, h2)) swayed.push('比べる版');
+    /* 載せるのは同じ回の組。2 回目もそろって前後が違えば 2 回目、そうでなければ前後の違った 1 回目 */
+    if (b2 && h2 && !samePixels(b2, h2)) take = 2;
+  }
+  const [before, after] = take === 2 && r2 ? r2 : r1;
   const item: Item = {
     id,
     page,
@@ -507,21 +578,19 @@ function record(page: string, c: Combo, st: StateId, r1: [Shot?, Shot?], r2?: [S
     status: 'same',
     title: titleOf(page, c, st),
     size: { before: null, after: null },
+    take,
     full: {},
     bands: [],
   };
-  const ia = before ? decodePng(before.png) : null,
-    ib = after ? decodePng(after.png) : null;
+  const ia = before ? pixels(before) : null,
+    ib = after ? pixels(after) : null;
   item.size = { before: ia ? [ia.width, ia.height] : null, after: ib ? [ib.width, ib.height] : null };
   if (before?.cut || after?.cut) item.cut = true;
   if (!before || !after) {
     item.status = before ? 'base-only' : 'head-only';
     if (before) item.full.before = save(`${id}-before.png`, before.png);
     if (after) item.full.after = save(`${id}-after.png`, after.png);
-  } else if (!before.png.equals(after.png)) {
-    const swayed: ('基準' | '比べる版')[] = [];
-    if (r2 && b1 && b2 && !b1.png.equals(b2.png)) swayed.push('基準');
-    if (r2 && h1 && h2 && !h1.png.equals(h2.png)) swayed.push('比べる版');
+  } else if (!samePixels(before, after)) {
     item.status = swayed.length ? 'sway' : 'diff';
     if (swayed.length) item.swayed = swayed;
     item.full.before = save(`${id}-before.png`, before.png);
@@ -531,13 +600,6 @@ function record(page: string, c: Combo, st: StateId, r1: [Shot?, Shot?], r2?: [S
     item.ratio = d.ratio;
     item.bands = d.bands;
     if (d.more) item.moreBands = d.more;
-  } else if (r2 && ((b1 && !b1.png.equals(before.png)) || (h1 && !h1.png.equals(after.png)))) {
-    /* 1 回目は違い、2 回目は一致した */
-    item.status = 'sway';
-    item.swayed = [
-      ...(b1 && !b1.png.equals(before.png) ? (['基準'] as const) : []),
-      ...(h1 && !h1.png.equals(after.png) ? (['比べる版'] as const) : []),
-    ];
   }
   items.push(item);
   return item.status;
@@ -557,13 +619,12 @@ async function shootPage(page: string, w: number): Promise<{ ms: number; counts:
   if (states.includes('a') || states.includes('b')) {
     const i = has[0] ? 0 : 1;
     const c: Combo = { id: 'derive', w: { id: '1280', width: 1280, height: 900, mobile: false }, scheme: 'light' };
-    derived =
-      (
-        await visit(origins[i] as string, page, c, null, [], true).catch((e: unknown) => {
-          failed.push(`${page} a・b の設定の用意: ${String(e).slice(0, 300)}`);
-          return null;
-        })
-      )?.derived ?? null;
+    const r = await visit(origins[i] as string, page, c, null, [], true).catch((e: unknown) => {
+      failed.push(`${page} a・b の設定の用意: ${String(e).slice(0, 300)}`);
+      return null;
+    });
+    if (r) addErrors(`${i ? '比べる版' : '基準'} a・b の設定の用意`, r.errors);
+    derived = r?.derived ?? null;
   }
   const plan: { check: StateId[]; storage: string | null }[] = [];
   const first = states.filter((s) => s === '既定' || s === '開' || s === 'メニュー');
@@ -595,10 +656,18 @@ async function shootPage(page: string, w: number): Promise<{ ms: number; counts:
       };
       const r1 = await take(true);
       if (!r1) continue;
-      for (const [i, r] of r1.entries()) if (r) addErrors(`${i ? '比べる版' : '基準'} ${c.id}`, r.errors);
-      const want = v.check.filter((st) => r1.some((r) => r?.shots.has(st)));
+      const side = (i: number) => (i ? '比べる版' : '基準');
+      for (const [i, r] of r1.entries()) if (r) addErrors(`${side(i)} ${c.id}`, r.errors);
+      /* その状態にならなかった版があれば、その状態は撮れない組として数え、並べない */
+      const broken = new Set<StateId>();
+      for (const [i, r] of r1.entries())
+        for (const [st, why] of r?.failed ?? []) {
+          broken.add(st);
+          failed.push(`${page} ${c.id} ${st}（${side(i)}）: ${why}`);
+        }
+      const want = v.check.filter((st) => !broken.has(st) && r1.some((r) => r?.shots.has(st)));
       for (const st of v.check)
-        if (!want.includes(st)) {
+        if (!want.includes(st) && !broken.has(st)) {
           const why = r1.find((r) => r?.skipped.has(st))?.skipped.get(st) ?? '撮れなかった';
           skipped.push({ page, combo: c.id, state: st, why });
         }
@@ -608,9 +677,10 @@ async function shootPage(page: string, w: number): Promise<{ ms: number; counts:
       ];
       const differs = want.some((st) => {
         const [a, b] = pair(r1, st);
-        return a && b && !a.png.equals(b.png);
+        return a && b && !samePixels(a, b);
       });
       const r2 = differs ? await take(false) : null;
+      if (r2) for (const [i, r] of r2.entries()) if (r) addErrors(`${side(i)} ${c.id} 撮り直し`, r.errors);
       for (const st of want) {
         const s = record(page, c, st, pair(r1, st), r2 ? pair(r2, st) : undefined);
         counts.set(s, (counts.get(s) ?? 0) + 1);
@@ -644,6 +714,8 @@ try {
 }
 
 /* ---------- 一覧 ---------- */
+if (pages.length && !items.length && !failed.length)
+  failed.push('撮れた組がありません。撮らなかった状態の理由を見てください');
 const ORDER: Record<Status, number> = { diff: 0, sway: 1, 'base-only': 2, 'head-only': 3, same: 4 };
 /* 同じページの組が並ぶように、状態の区分の中はページ・状態・幅・配色の順 */
 items.sort(
@@ -700,7 +772,7 @@ function html(): string {
         ? `違う画素 ${i.changed?.toLocaleString('ja-JP') ?? 0}（${((i.ratio ?? 0) * 100).toFixed(2)} %）`
         : '',
       sizeText(i),
-      i.swayed ? `揺れた版: ${i.swayed.join('・')}` : '',
+      i.swayed ? `揺れた版: ${i.swayed.join('・')}（載せたのは ${i.take} 回目）` : '',
       i.cut ? `${MAX_H} px より下は撮っていない` : '',
       i.full.before ? `<a href="${esc(i.full.before)}">前の全体</a>` : '',
       i.full.after ? `<a href="${esc(i.full.after)}">後の全体</a>` : '',
@@ -714,7 +786,7 @@ function html(): string {
           .join('') + (i.moreBands ? `<p class="bh">ほかに ${i.moreBands} か所（全体の画像で見る）</p>` : '')
       : i.full.before || i.full.after
         ? `<div class="one">${i.full.before ? fig('前', i.full.before) : ''}${i.full.after ? fig('後', i.full.after) : ''}</div>`
-        : '<p class="bh">2 回目は前後が一致した</p>';
+        : '<p class="bh">画像がありません</p>';
     return `<section id="${esc(i.id)}"><h3>${esc(i.title)}</h3><p class="meta">${meta.join('・')}</p>${body}</section>`;
   };
   const group = (s: Status, title: string) => {
@@ -726,6 +798,8 @@ function html(): string {
   const samePages = [...new Set(same.map((i) => i.page))]
     .map((p) => `<li>${esc(p)}: ${same.filter((i) => i.page === p).length} 組</li>`)
     .join('');
+  /* 高さの上限で下を撮っていない組は、差なしでも下に差があるかもしれない */
+  const sameCut = same.filter((i) => i.cut);
   return `<!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>前後の画像比較</title>
@@ -753,13 +827,13 @@ ul{margin:4px 0;padding-left:1.4em}
 <p class="sum">基準（前）: <b>${base.slice(0, 12)}</b> ${esc(subject(base))}<br>比べる版（後）: <b>${head.slice(0, 12)}</b> ${esc(subject(head))}</p>
 <p class="sum">${pages.length} ページ・${items.length} 組・${seconds} 秒。差あり <b>${count('diff')}</b>・揺れ <b>${count('sway')}</b>・基準だけ <b>${count('base-only')}</b>・比べる版だけ <b>${count('head-only')}</b>・差なし <b>${count('same')}</b>${failed.length ? `・撮れない <b>${failed.length}</b>` : ''}</p>
 <p class="sum">差の画像は、違う画素を赤で、ほかを比べる版の淡い灰色で描く。</p>
-${toc ? `<details open><summary>差のある組（${shown.length}）</summary><ul>${toc}</ul></details>` : '<p>差はありません。</p>'}
+${toc ? `<details open><summary>差のある組（${shown.length}）</summary><ul>${toc}</ul></details>` : items.length ? '<p>差はありません。</p>' : ''}
 ${failed.length ? `<h2>撮れない（${failed.length}）</h2><ul>${failed.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>` : ''}
 ${group('diff', '差あり')}
 ${group('sway', '揺れ（同じ版を撮り直すと画素が変わった）')}
 ${group('base-only', '基準だけにある')}
 ${group('head-only', '比べる版だけにある')}
-${same.length ? `<h2>差なし（${same.length}）</h2><details><summary>ページごとの組の数</summary><ul>${samePages}</ul></details>` : ''}
+${same.length ? `<h2>差なし（${same.length}）</h2>${sameCut.length ? `<p class="bh">次の ${sameCut.length} 組は ${MAX_H} px より下を撮っていないので、下の差は見ていない</p><ul>${sameCut.map((i) => `<li>${esc(i.title)}</li>`).join('')}</ul>` : ''}<details><summary>ページごとの組の数</summary><ul>${samePages}</ul></details>` : ''}
 ${skipped.length ? `<h2>撮らなかった状態（${skipped.length}）</h2><ul>${skipped.map((s) => `<li>${esc(`${s.page} ${s.combo ?? '全組'} ${s.state}: ${s.why}`)}</li>`).join('')}</ul>` : ''}
 </main></body></html>
 `;

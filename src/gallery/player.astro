@@ -36,16 +36,15 @@ import Nav from './Nav.astro';
     </div>
   </div>
   <script>
+    import { $ } from '@lib/ui/dom';
     import { initGallery } from './client';
 
     initGallery();
     /* 再生中の形と進み具合 */
-    document.getElementById('tp-pp')?.classList.add('on');
-    document.getElementById('tp-fill')?.style.setProperty('width', '60%');
-    document.getElementById('tp-th')?.style.setProperty('left', '60%');
-    const a = document.getElementById('tp-a'),
-      b = document.getElementById('tp-b');
-    if (a) a.textContent = '6';
-    if (b) b.textContent = '10';
+    $('#tp-pp').classList.add('on');
+    $('#tp-fill').style.setProperty('width', '60%');
+    $('#tp-th').style.setProperty('left', '60%');
+    $('#tp-a').textContent = '6';
+    $('#tp-b').textContent = '10';
   </script>
 </SiteLayout>

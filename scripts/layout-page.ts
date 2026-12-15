@@ -732,6 +732,16 @@ export function markRects(rects: { r: [number, number, number, number]; color: s
   document.body.appendChild(host);
 }
 
+/** メニュー（#menu）が見えるように出ているか。ページの中で動かす（scripts/layout.ts・shot-diff.ts） */
+export function menuShown(): boolean {
+  const m = document.getElementById('menu');
+  if (!m) return false;
+  const r = m.getBoundingClientRect();
+  if (r.width < 1 || r.height < 1 || getComputedStyle(m).visibility !== 'visible') return false;
+  for (let e: Element | null = m; e; e = e.parentElement) if (Number(getComputedStyle(e).opacity) < 0.05) return false;
+  return true;
+}
+
 /**
  * main の中の畳んだところを開く（閉じた details、閉じた枠 .pnl.shut、「その他」の .more）。
  * 開いた数を返す。ポップアップ（aria-controls で開く吹き出しやメニュー）は開かない

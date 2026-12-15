@@ -27,7 +27,7 @@ import { fileURLToPath } from 'node:url';
 import { derive } from './behavior-page';
 import { chromeBin } from './headless';
 import { ALLOW, type Allow } from './layout-allow';
-import { type CheckCfg, checkLayout, expandAll, type Found, type Kind, markRects } from './layout-page';
+import { type CheckCfg, checkLayout, expandAll, type Found, type Kind, markRects, menuShown } from './layout-page';
 import { failUsage, inside, takeOpt } from './lib/cli';
 import { allPages, DIST, launchBrowser, openPage, type PageHandle, serveDist } from './page-driver';
 
@@ -333,16 +333,6 @@ async function shoot(h: PageHandle, name: string, fs: Found[]): Promise<Map<stri
     await h.s('Emulation.setVirtualTimePolicy', { policy: 'pause' }).catch(() => undefined);
   }
   return out;
-}
-
-/** メニュー（#menu）が見えるように出ているか。ページの中で動かす */
-function menuShown(): boolean {
-  const m = document.getElementById('menu');
-  if (!m) return false;
-  const r = m.getBoundingClientRect();
-  if (r.width < 1 || r.height < 1 || getComputedStyle(m).visibility !== 'visible') return false;
-  for (let e: Element | null = m; e; e = e.parentElement) if (Number(getComputedStyle(e).opacity) < 0.05) return false;
-  return true;
 }
 
 function visit(o: VisitOpts): Promise<VisitResult> {

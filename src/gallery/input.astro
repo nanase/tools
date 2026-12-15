@@ -26,10 +26,12 @@ import Nav from './Nav.astro';
   </div>
   <script>
     import { TF_PARAM, VOL_PARAM } from '@lib/audio-input/params';
-    import { initGallery } from './client';
+    import { $ } from '@lib/ui/dom';
+    import { choiceOf, initGallery } from './client';
 
-    initGallery([TF_PARAM, VOL_PARAM]);
-    /* テスト信号の行を出す（入力元ごとの行は .ptab の data-src で出し分ける） */
-    document.getElementById('in-tab')?.setAttribute('data-src', 'test');
+    const g = initGallery([TF_PARAM, VOL_PARAM]);
+    /* テスト信号を選び、その行を出す（入力元ごとの行は .ptab の data-src で出し分ける。lib/audio-input/input.ts と同じ） */
+    choiceOf(g, 'p-src').set('test');
+    $('#in-tab').dataset.src = 'test';
   </script>
 </SiteLayout>

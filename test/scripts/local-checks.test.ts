@@ -205,6 +205,19 @@ describe('部品の見本（src/gallery/）', () => {
     expect(gg.unreached).toEqual(['src/stray.ts']);
   });
 
+  it('ページのフォルダのたどれないファイルは、見本が読んでいてもそのページに入る', () => {
+    const gg = groupsOf(
+      tree(
+        change({
+          ...withGallery,
+          'src/gallery/client.ts': "import RAW from '../tools/a/raw.csv?raw';\nRAW;",
+          'src/tools/a/raw.csv': '1,2',
+        }),
+      ),
+    );
+    expect(gg.own.get('a')?.has('src/tools/a/raw.csv')).toBe(true);
+  });
+
   it('見本だけを変えても範囲は空。ページも読むファイルを変えれば、読むページが入る', () => {
     const base = tree(withGallery);
     const edit = (files: Record<string, string>) => scopeOf(base, tree({ ...withGallery, ...files }));

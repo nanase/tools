@@ -59,27 +59,23 @@ import Nav from './Nav.astro';
     </Collapsible>
   </div>
   <script>
+    import { $ } from '@lib/ui/dom';
     import { initGallery } from './client';
     import { INSTRUMENT_PARAMS } from './defs';
 
     initGallery(INSTRUMENT_PARAMS);
     /* 演奏中の形: 状態の表示を出して LED を点け、演奏のボタンを押した形にし、位置を 4 割へ進める */
-    const st = document.getElementById('tp-st');
-    if (st) st.hidden = false;
-    document.getElementById('tp-led')?.classList.add('on');
-    const stT = document.getElementById('tp-stT');
-    if (stT) stT.textContent = '演奏中';
-    document.getElementById('tp-pp')?.classList.add('on');
-    document.getElementById('tp-fill')?.style.setProperty('width', '40%');
-    document.getElementById('tp-th')?.style.setProperty('left', '40%');
-    const bars = document.getElementById('tp-bars');
-    if (bars) bars.textContent = '35';
+    $('#tp-st').hidden = false;
+    $('#tp-led').classList.add('on');
+    $('#tp-stT').textContent = '演奏中';
+    $('#tp-pp').classList.add('on');
+    $('#tp-fill').style.setProperty('width', '40%');
+    $('#tp-th').style.setProperty('left', '40%');
+    $('#tp-bars').textContent = '35';
     /* 使えない環境では隠す枠（MIDI）と、ファイルの曲を選んだときだけ出すパートの一覧を出す */
-    for (const id of ['hd-midi', 'mf']) {
-      const el = id === 'mf' ? document.getElementById(id) : document.getElementById(id)?.closest('section');
-      if (el) el.hidden = false;
-    }
+    $('section[aria-labelledby="hd-midi"]').hidden = false;
+    $('#mf').hidden = false;
     /* 押している鍵 */
-    for (const i of [0, 4, 7]) document.querySelector(`#kb [data-i="${i}"]`)?.setAttribute('aria-pressed', 'true');
+    for (const i of [0, 4, 7]) $(`#kb [data-i="${i}"]`).setAttribute('aria-pressed', 'true');
   </script>
 </SiteLayout>

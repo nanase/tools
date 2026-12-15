@@ -98,13 +98,17 @@ const SKIP_CLASSES: Record<string, string> = {
 /** 見本のページ（小文字で始まる .astro。scripts/gallery.ts の galleryPages と同じ決まり） */
 const PAGES = readdirSync(GALLERY).filter((f) => /^[a-z][a-z0-9-]*\.astro$/.test(f));
 
-/** .astro が import する .astro（別名 @components/ と相対パス） */
+/** .astro が import して本文でタグとして使う .astro（別名 @components/ と相対パス）。import だけでは数えない */
 function astroImports(file: string): string[] {
   const text = readFileSync(file, 'utf8');
-  const front = text.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? '';
-  return [...front.matchAll(/^import\s+\w+\s+from\s+'([^']+\.astro)';/gm)].map(([, s]) =>
-    s.startsWith('@components/') ? join(COMPONENTS, s.slice('@components/'.length)) : resolve(dirname(file), s),
-  );
+  const m = text.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+  const front = m?.[1] ?? '',
+    body = text.slice(m?.[0].length ?? 0);
+  return [...front.matchAll(/^import\s+(\w+)\s+from\s+'([^']+\.astro)';/gm)]
+    .filter(([, name]) => new RegExp(`<${name}[\\s/>]`).test(body))
+    .map(([, , s]) =>
+      s.startsWith('@components/') ? join(COMPONENTS, s.slice('@components/'.length)) : resolve(dirname(file), s),
+    );
 }
 
 /** 見本のページから import でたどれる src/components/ の部品の名前 */

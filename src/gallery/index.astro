@@ -194,8 +194,10 @@ const STEPS = [
     </Collapsible>
   </div>
   <RelatedTools current="adpcm" />
+  {/* 通知は操作したときだけ出て、画面の下に固定して本文の行を隠すので、見本では出さない。マークアップだけを置く */}
   <Toast />
   <script>
+    import { $, $$ } from '@lib/ui/dom';
     import { choiceOf, initGallery } from './client';
     import { MOD_GAIN, PARAMS } from './defs';
 
@@ -204,12 +206,13 @@ const STEPS = [
     choiceOf(g, 'p-c-msg').note('行のメッセージ');
     choiceOf(g, 'p-c-chmsg').note('警告のメッセージ', 'er');
     choiceOf(g, 'p-c-off').setOff(true, 'この設定では使いません');
-    if (g.params) {
-      g.params.set('gm', MOD_GAIN);
-      g.params.note('gn', '強調のメッセージ', 'pv');
-      g.params.note('ge', '範囲の外のため上限にしました', 'er');
-      g.params.setOff('go', true, 'この設定では使いません');
-    }
-    document.getElementById('tg-man-led')?.classList.add('on');
+    if (!g.params) throw new Error('見本に数値の行がありません');
+    g.params.set('gm', MOD_GAIN);
+    g.params.note('gn', '強調のメッセージ', 'pv');
+    g.params.note('ge', '範囲の外のため上限にしました', 'er');
+    g.params.setOff('go', true, 'この設定では使いません');
+    $('#tg-man-led').classList.add('on');
+    /* Busy は少し待ってから出る（site.css の busy-in）。撮影はアニメーションを止めるので、出た後の形にする */
+    for (const b of $$('.busy-mark')) b.style.animation = 'none';
   </script>
 </SiteLayout>
