@@ -328,6 +328,7 @@ bun run layout-shift --width 360 pcm # 幅を 1 つにする（既定は 360 と
 - 複数のテストで使う補助は `test/helpers/` に置く
   - `audio.ts`: 標本化周波数 `FS`、実効値 `rms`・`rmsSec`、`db`・`dbPower`、`cents`、`sine`
   - `css.ts`: CSS の規則の本体を切り出す `cssBlock(css, head)` と、`src/` のファイルを読む `readSrc(path)`。ページの CSS の指定を文字列で確かめるテストに使う
+    - セレクタのクラス名を拾う `selectorClasses(selector)` と、エスケープを戻す `cssUnescape(id)`。名前の衝突の検査に使う
   - `fake-element.ts`: ページの入口（`client.ts`）を読み込むテストで画面の部品の代わりにする偽の要素 `fakeElement()`
   - `fake-page.ts`: ページの入口を読み込むテストで、選択肢の操作と Worker の返事・失敗を試験から起こす代わり `fakeDom()`・`fakeChoice()`・`stubWorker()`
   - `matchers.ts`: 配列の近さを比べる `toBeCloseToArray(expected, tol)`。全テストで使える
@@ -335,24 +336,77 @@ bun run layout-shift --width 360 pcm # 幅を 1 つにする（既定は 360 と
 
 ## 名前の衝突の検査
 
-CSS はページの中のどの要素にも効くので、共通の CSS とページの CSS で同じクラス名を使うと、互いの要素に当たって崩れます。`bun run test` が、次のものを見つけると落ちます。
+共通の CSS とページの CSS で同じクラス名を使うと、互いの要素に当たって崩れます。防ぎ方は、当たる場所で 2 つに分けています。
+
+| 当たる場所 | 防ぎ方 |
+| --- | --- |
+| main の外（ヘッダ・メニュー・フッタ・body に足す吹き出し） | ページの CSS を、ビルドで main の中だけに効かせる（「ページの CSS が効く範囲」） |
+| main の中の共通の部品 | ページで新しく使うクラス名に接頭辞を付け、テストで守らせる（「クラス名の接頭辞」） |
+
+範囲に閉じても、main の中の衝突は防げません。範囲は詳細度を変えずに包むので、main の中では今までどおり共通の部品にも当たります。#460 の `.nt` の形は、接頭辞とテストで防ぎます。
+
+`bun run test` が、次のものを見つけると落ちます。
 
 | 見つけるもの | テスト |
 | --- | --- |
 | 共通の CSS（2 ページ以上が読む CSS）と、同じページで読むほかの CSS の両方が、同じクラスを単独で定義している | [test/pages/class-collision.test.ts](test/pages/class-collision.test.ts) |
-| 1 つのページの HTML の中で、同じ id を 2 度使っている | [test/pages/markup.test.ts](test/pages/markup.test.ts) |
+| `src/tools/<id>/` の CSS を、ほかのページが読んでいる | 同上 |
+| ページの CSS で、接頭辞の無い新しいクラス名を使っている | [test/pages/class-prefix.test.ts](test/pages/class-prefix.test.ts) |
+| ページの CSS を持つページの main に `data-tool="<id>"` が無い。main のほかに `data-tool` がある | [test/pages/markup.test.ts](test/pages/markup.test.ts) |
+| 1 つのページの HTML の中で、同じ id を 2 度使っている | 同上 |
 | 本文や属性に、テンプレートの式の書き方（`${AF}`・`{deg}`）が展開されずに残っている | 同上 |
 
 - ページごとに読む CSS は、ページの `.astro` から import と CSS の `@import` をたどって集める
   - どのページからもたどれない CSS があると落ちる。読み込み方を増やしたら、たどり方も足す
 - 単独の定義は、セレクタがクラス 1 つで要素を選ぶもの（`.x`・`.x:hover`・`.x::before`・`button.x`）
   - ほかのクラスと組む（`.mf-row.on`）・祖先から指す（`#p-x .prow`）規則は数えない。状態の名前と、ページから共通の部品を指定する規則は衝突にしない
-- 見つかったら、ページ側のクラス名を変えて避ける（`.nt` → `.ntl`、`.mg` → `.ic-mg`）
+- 見つかったら、ページ側のクラス名を接頭辞付きの名前に変えて避ける（tuner の `.nt` なら `.tn-note`）
+  - 前に直した `.nt` → `.ntl`、`.mg` → `.ic-mg` は接頭辞の決まりの前の名前で、許可リストに載せてある
 - クラス名の今ある衝突は、許可リストに載せてある
   - [test/pages/class-collision-allowed.ts](test/pages/class-collision-allowed.ts)。名前・ページ・2 つの CSS で照合する
   - 新しい衝突は足さない
   - 直したら項目を消す。消し忘れるとテストが落ちる
 - id の重複には許可リストがない。1 つでもあると落ちる
+
+### ページの CSS が効く範囲
+
+ページの CSS（`src/tools/<id>/` の下の CSS）は、ビルドでそのページの main の中だけに効きます。ソースはそのままで、PostCSS のプラグイン（[scripts/postcss-tool-scope.ts](scripts/postcss-tool-scope.ts)）が各セレクタの頭に範囲を足します。
+
+```css
+.x .y{a:b}                         /* → :where([data-tool="<id>"]) .x .y{a:b} */
+:root:not([data-theme="dark"]) .x  /* → :root:not([data-theme="dark"]) :where([data-tool="<id>"]) .x */
+:root{--a:1}                       /* → そのまま */
+```
+
+- 範囲は `SiteLayout.astro` の `<main data-tool="<id>">`。値はフォルダの名前で、ページの id と同じにする
+- `:where()` で包むので、詳細度は変わらない
+- 頭から続く `:root`・`html`・`body` の複合セレクタは残し、その後ろに範囲を差し込む
+  - それだけの規則（変数の定義、`html:has(#lap)` など）は包まない
+  - その直後に子・兄弟の結合子（`:root>body`）を書くとビルドが止まる
+- 包むと当たらなくなる形は、ビルドが止まる
+  - 範囲の要素を指す形（`main .x`・`[data-tool] .x`）
+  - 配色の条件を `:root`・`html` の外に書いた形（`[data-theme="dark"] .x`・`body[data-theme="dark"] .x`）。`:root[data-theme…]` と書く
+- ページの CSS では規則を入れ子にしない。ビルドが止まる
+  - `&` の使い方しだいで main の外を指せる（`.a{body:has(&) footer{…}}`）ため
+  - 規則の中の `@media` に宣言だけを書くのはよい
+- 包むかどうかは規則ごとに元のファイルで決める。共通の CSS（`src/styles/`・`src/lib/` の CSS）と、実行時に入れる `<style>` は包まない
+
+### クラス名の接頭辞
+
+ページの CSS で新しく使うクラス名は、ページの接頭辞と `-` で始めます（adpcm の `.adp-jump`、state-machine の `.sm-evs`）。共通の CSS にある名前（`.prow`・`.on` など）は、そのまま使えます。
+
+ここでの共通の CSS は、`src/tools/<id>/` の下にない CSS すべてです。1 ページだけが読む `src/styles/` の CSS も含みます。2 ページ以上が読む CSS を共通とする衝突のテストとは、数え方が違います。
+
+- 接頭辞は [test/pages/class-prefix.ts](test/pages/class-prefix.ts) の表にある
+  - 2 文字以上で、ページの間で重ねない
+  - 共通の CSS に、どのページの接頭辞で始まるクラス名も置かない
+  - 初めて CSS を持つページは、表に接頭辞を足す
+- 状態の名前や枠の並びの名前（`.a-…`）も、ページだけで使うなら接頭辞を付ける
+- 今ある接頭辞の無い名前は、許可リストに載せてある
+  - [test/pages/class-prefix-allowed.ts](test/pages/class-prefix-allowed.ts)。ページごとに、空白で区切って並べる
+  - 新しい名前は足さない
+  - 名前を変えたり使わなくなったりしたら消す。消し忘れるとテストが落ちる
+  - 名前は少しずつ移す。移すときは、見た目が変わらないことを `bun run style` で確かめる
 
 ## 網羅率
 
