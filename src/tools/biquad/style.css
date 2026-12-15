@@ -15,9 +15,9 @@
 .a-coef{container-type:inline-size}
 /* 総和・解析長は最後の行にまとめ、2 列のときに最大・最小の行の左右をそろえる */
 .m.o2{order:1}
-/* 総和の項目名は長く、2 列の狭い枠では 2 行に折れて、横に残る幅に値が入らない（値は折り返さないので切れる）。
-   2 列のときは項目名を値の上の行に出す。隣の解析長の行（値と補足の 2 行）と高さもそろう */
-@container (min-width:520px){.bq-col dt{float:none;max-width:none;margin:0}}
+/* 総和の項目名は長く、狭い枠（2 列の各列や 1 列の狭いスマホ）では 2 行に折れて、横に残る幅に値が入らない
+   （値は折り返さないので切れる）。項目名を値の上の行に出す。2 列では隣の解析長の行（値と補足の 2 行）と高さもそろう */
+.bq-col dt{float:none;max-width:none;margin:0}
 /* 係数: 左に b、右に a を縦に並べる */
 .metrics.coef{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,auto);grid-auto-flow:column}
 .coef .m:nth-child(3n+1){border-top:0;padding-top:4px}

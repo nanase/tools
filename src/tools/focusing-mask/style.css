@@ -8,9 +8,12 @@
   .a-out{grid-area:out}
 }
 .a-out .m-sub.hh{display:block}
-/* 3 つ組のマスクの主役の値は 3 つの数を並べ、狭い枠では 1 行に入らない。1 つ 7 字（+0.0123）の 3 つと単位が入るよう、
-   字を枠の幅に合わせて縮める。それより長い値は「/」の後で折り返す（主役の値の行の高さは元の字の大きさで取ったまま） */
-.tri-v{font-size:min(1em,5.8cqi);white-space:normal}
+/* 3 つ組のマスクの主役の値は 3 つの数を並べ、狭い枠では 1 行に入らない。「/」の後で折り返す。
+   折り返すかは値の桁（ピントが合う近くでは +0.00123 のように長い）で変わるので、狭い枠ではいつも 2 行を取る。
+   600 px は、1 つ 8 字の 3 つと単位が 32 px の字で 1 行に入る幅。320 px 幅のスマホほどの枠では、6 字の値から 1 行に 1 つずつになるので 3 行を取る */
+.tri-v{white-space:normal}
+@container (max-width:599.98px){#o-mv:has(.tri-v){min-height:2lh}}
+@container (max-width:299.98px){#o-mv:has(.tri-v){min-height:3lh}}
 /* 主な結果の下の案内（ピントを送る向きと量）は省かずに折り返す。高さは data-ph の最も長い文で取っておく（.hh） */
 .a-out .m-sub.hh{white-space:normal}
 /* 光源の行の名前（「最も明るい星の等級」など）は光源で変わり、その最長の高さを取っておく（client.ts）。

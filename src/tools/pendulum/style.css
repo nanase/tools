@@ -73,6 +73,8 @@
 /* 閉ループの極は少し小さくする（2 対なら 1 行に入る）。PID では積分の極を含めて 6 個まであり、1 行に入らないので極の間で折り返す。
    折り返すかは極の数と値で変わるので、いつも 2 行を取る（値で下の行が動かない。6 個の実数の極も 412 px で 2 行に入る） */
 #o-cl{display:block;min-height:2lh;font-size:14px;white-space:normal}
+/* 320 px 幅のスマホほどの枠では、複素数の極 3 対が 1 行に 1 対ずつになるので 3 行を取る */
+@container (max-width:299.98px){#o-cl{min-height:3lh}}
 .sep{color:var(--ink-3)}
 
 /* 極の配置図 */
