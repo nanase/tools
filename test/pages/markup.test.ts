@@ -79,23 +79,22 @@ describe('ページの CSS が効く範囲', () => {
   /** ページの CSS（src/tools/<id>/ の下の CSS）を持つページ */
   const styled = Object.keys(import.meta.glob('../../src/tools/*/**/*.css')).map((f) => f.split('/')[4]);
 
-  it('ページの CSS を持つページは、main の data-tool にページの id を書く', () => {
-    expect(styled.length).toBeGreaterThan(90);
-    const found = [...new Set(styled)].flatMap((id) => {
-      const main = [...markup(html.get(id) ?? '').matchAll(TAG)].find(([tag]) => /^<main\b/i.test(tag));
-      const tool = main && attrsOf(main[1]).find(([k]) => k === 'data-tool')?.[1];
-      return tool === id ? [] : [`${id}: ${tool ?? '(なし)'}`];
+  /** ページの HTML の、data-tool を持つ要素（タグ名と値） */
+  const tools = (h: string): [string, string | undefined][] =>
+    [...markup(h).matchAll(TAG)].flatMap(([tag, attrs]) => {
+      const v = attrsOf(attrs).find(([k]) => k === 'data-tool');
+      return v ? [[tag.match(/^<([^\s/>]+)/)?.[1].toLowerCase() ?? '', v[1]] as [string, string | undefined]] : [];
     });
-    expect(found).toEqual([]);
+
+  it('ページの CSS を持つページは、main 1 つだけの data-tool にページの id を書く', () => {
+    expect(styled.length).toBeGreaterThan(90);
+    const found = Object.fromEntries([...new Set(styled)].map((id) => [id, tools(html.get(id) ?? '')] as const));
+    expect(found).toEqual(Object.fromEntries([...new Set(styled)].map((id) => [id, [['main', id]]])));
   });
 
   it('data-tool は main のほかに付けない', () => {
     /* ほかの要素にも付けると、ページの CSS がその中にも効く */
-    const found = [...html].flatMap(([p, h]) =>
-      [...markup(h).matchAll(TAG)]
-        .filter(([tag, attrs]) => !/^<main\b/i.test(tag) && attrsOf(attrs).some(([k]) => k === 'data-tool'))
-        .map(([tag]) => `${p}: ${tag.slice(0, 40)}`),
-    );
+    const found = [...html].filter(([, h]) => tools(h).some(([tag]) => tag !== 'main')).map(([p]) => p);
     expect(found).toEqual([]);
   });
 });

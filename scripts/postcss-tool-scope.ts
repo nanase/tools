@@ -10,11 +10,12 @@
  *   - main の中の共通の部品とページの CSS の衝突は防がない。それはクラス名の接頭辞と、衝突のテストで防ぐ
  * - 頭から続く :root・html・body の複合セレクタは残し、その後ろに範囲を差し込む。配色の条件（darkTheme が足す :root[data-theme] など）を保つため
  *   - その複合だけのセレクタ（変数の定義など）は、ルート要素や body そのものへの規則なので包まない
- *   - その中へ規則を入れ子にすると包めないので、ビルドを止める
  *   - その複合の直後に子・兄弟の結合子（> + ~）が続く形は、範囲を差し込めないのでビルドを止める
- * - 範囲の要素そのもの（main）を指す形と、[data-theme] の条件を :root の外に書いた形は、包むと当たらなくなるのでビルドを止める
+ * - 包むと当たらなくなる形はビルドを止める: 範囲の要素（main・[data-tool]）を指す形、[data-theme] の条件を :root・html の外に書いた形
+ * - 規則の入れ子（.a{.b{…}}・.a{body:has(&) .b{…}}）はビルドを止める。& の使い方しだいで main の外を指せるため
+ * - セレクタの中のコメントは消す。範囲をコメントの中へ差し込まないため
  * - 規則ごとに、元のファイルで判定する。@import で読み込んだ共通の CSS は包まない
- * - @keyframes の中は触らない。規則の中に入れ子にした規則は、親が包まれるので触らない
+ * - @keyframes の中は触らない
  * - 実行時に入れる <style> は PostCSS を通らないので包まれない
  *
  * darkTheme が :root の条件を足した後に包むため、OnceExit で書き換える。
@@ -72,16 +73,21 @@ function compounds(s: string): { text: string; start: number; comb: string }[] {
   return out;
 }
 
-/** 引用符の中を除いた複合セレクタが、data-theme の属性の条件を持つか */
-const hasTheme = (compound: string): boolean =>
-  /\[\s*data-theme\s*(?:[~|^$*]?=|\])/i.test(compound.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, '""'));
+/** 引用符の中の文字 */
+const QUOTED = /"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g;
+/** 引用符の中を除いた複合セレクタが、属性 name の条件を持つか */
+const hasAttr = (compound: string, name: string): boolean =>
+  new RegExp(`\\[\\s*${name}\\s*(?:[~|^$*]?=|\\])`, 'i').test(compound.replace(QUOTED, '""'));
+/** 引用符の外のコメントを消す */
+const uncomment = (s: string): string =>
+  s.replace(/("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|\/\*[\s\S]*?\*\//g, (_, q?: string) => q ?? '');
 
 /** セレクタ 1 つに範囲を足す。範囲を足さないセレクタ（ルート要素と body への規則）はそのまま返す */
 export function scopeSelector(selector: string, id: string, rule?: Rule): string {
   const fail = (msg: string): never => {
     throw rule ? rule.error(msg) : new Error(msg);
   };
-  const s = selector.trim();
+  const s = uncomment(selector).trim();
   const parts = compounds(s);
   let i = 0;
   while (i < parts.length && OUTER.test(parts[i].text)) {
@@ -91,8 +97,9 @@ export function scopeSelector(selector: string, id: string, rule?: Rule): string
       fail(`「${s}」は ${parts[i].text} の直後に結合子「${next.comb}」があり、範囲を差し込めません`);
     i++;
   }
-  if (/^main(?![\w-])/i.test(parts[i].text)) fail(`「${s}」は範囲の要素（main）そのものを指すので、包むと当たりません`);
-  if (parts.slice(i).some((p) => hasTheme(p.text)))
+  if (parts.slice(i).some((p) => /^main(?![\w-])/i.test(p.text) || hasAttr(p.text, 'data-tool')))
+    fail(`「${s}」は範囲の要素（main）を指すので、包むと当たりません`);
+  if (parts.some((p) => !/^(?::root|html)(?![\w-])/i.test(p.text) && hasAttr(p.text, 'data-theme')))
     fail(`「${s}」は配色の条件を :root[data-theme…] の形で頭に書きます`);
   return `${s.slice(0, parts[i].start)}:where([data-tool="${id}"]) ${s.slice(parts[i].start)}`;
 }
@@ -104,16 +111,10 @@ export const toolScope: PluginCreator<void> = () => ({
       const id = toolOf(rule.source?.input.file ?? root.source?.input.file);
       if (!id) return;
       for (let p = rule.parent; p && p.type !== 'root'; p = p.parent) {
-        if (p.type === 'rule') return;
+        if (p.type === 'rule') throw rule.error(`ページの CSS では規則を入れ子にできません（「${rule.selector}」）`);
         if (p.type === 'atrule' && /keyframes$/i.test((p as { name: string }).name)) return;
       }
-      const scoped = rule.selectors.map((s) => scopeSelector(s, id, rule));
-      if (
-        scoped.some((s, k) => s === rule.selectors[k].trim()) &&
-        rule.some((n) => n.type === 'rule' || n.type === 'atrule')
-      )
-        throw rule.error(`「${rule.selector}」はルート要素や body への規則なので、中に規則を入れ子にできません`);
-      rule.selectors = scoped;
+      rule.selectors = rule.selectors.map((s) => scopeSelector(s, id, rule));
     });
   },
 });

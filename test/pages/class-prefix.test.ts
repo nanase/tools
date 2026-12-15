@@ -7,9 +7,9 @@ import { selectorClasses } from '../helpers/css';
 import { PREFIX } from './class-prefix';
 import { ALLOWED } from './class-prefix-allowed';
 
-/* ページの CSS（src/tools/<id>/ の CSS）はビルドで main[data-tool="<id>"] の中だけに効くが（scripts/postcss-tool-scope.ts）、
+/* ページの CSS（src/tools/<id>/ の下の CSS）はビルドで main[data-tool="<id>"] の中だけに効くが（scripts/postcss-tool-scope.ts）、
    main の中では共通の部品にも当たる。共通の CSS と名前が重ならないよう、ページで新しく使うクラス名には接頭辞を付ける。
-   今ある接頭辞のない名前は許可リストに載せ、減る方向にしか変えられないようにする */
+   今ある接頭辞のない名前は許可リストに載せる。ここで見るのは使わなくなった名前の消し忘れと重複で、名前を足さないことはレビューで守る */
 
 const SRC = fileURLToPath(new URL('../../src/', import.meta.url));
 const slash = (p: string): string => p.replaceAll('\\', '/');
@@ -110,6 +110,8 @@ describe('クラス名の拾い方', () => {
     ['.foo\\+bar', ['foo+bar']],
     ['.\\6e ew .x', ['new', 'x']],
     ['#v\\.err .x', ['x']],
+    ['.p-box/* .bad */.on', ['p-box', 'on']],
+    ['.p-box/* [ */.bad', ['p-box', 'bad']],
     ['.x:not(:is(.y, .z))', ['x', 'y', 'z']],
     [':root', []],
   ])('%s', (selector, want) => {

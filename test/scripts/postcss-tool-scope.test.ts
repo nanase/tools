@@ -20,8 +20,11 @@ describe('ページの CSS を main の中だけに効かせる', () => {
     expect(run('@keyframes k{from{a:b}50%{a:c}}')).toBe('@keyframes k{from{a:b}50%{a:c}}');
   });
 
-  it('入れ子の規則は親だけを包む', () => {
-    expect(run('.x{.y{a:b}}')).toBe(`${S} .x{.y{a:b}}`);
+  it('規則の入れ子はビルドを止める', () => {
+    expect(() => run('.x{.y{a:b}}')).toThrow(/入れ子/);
+    expect(() => run('.p-box{body:has(&) footer{display:none}}')).toThrow(/入れ子/);
+    expect(() => run('.x{@media (min-width:1px){.y{a:b}}}')).toThrow(/入れ子/);
+    expect(run('.x{@media (min-width:1px){a:b}}')).toBe(`${S} .x{@media (min-width:1px){a:b}}`);
   });
 
   it('ルート要素そのものへの規則は包まない', () => {
@@ -60,13 +63,22 @@ describe('ページの CSS を main の中だけに効かせる', () => {
     expect(() => run('html + .x{a:b}')).toThrow(/結合子/);
     expect(() => run('main .x{a:b}')).toThrow(/main/);
     expect(() => run('body main.wrap .x{a:b}')).toThrow(/main/);
+    expect(() => run('body .wrap main .x{a:b}')).toThrow(/main/);
+    expect(() => run('[data-tool="x"] .x{a:b}')).toThrow(/main/);
     expect(() => run('[data-theme="dark"] .x{a:b}')).toThrow(/:root\[data-theme/);
     expect(() => run('.x [data-theme=dark] .y{a:b}')).toThrow(/:root\[data-theme/);
+    expect(() => run('body[data-theme="dark"] .x{a:b}')).toThrow(/:root\[data-theme/);
+    expect(run('html[data-theme="dark"] .x{a:b}')).toBe(`html[data-theme="dark"] ${S} .x{a:b}`);
   });
 
   it('data-theme に似た属性や、引用符の中の文字ではビルドを止めない', () => {
     expect(run('.x[data-theme-name]{a:b}')).toBe(`${S} .x[data-theme-name]{a:b}`);
     expect(run('.x[data-label="[data-theme]"]{a:b}')).toBe(`${S} .x[data-label="[data-theme]"]{a:b}`);
+  });
+
+  it('セレクタの中のコメントは消し、範囲をコメントの中へ差し込まない', () => {
+    expect(run('body/* note */.active .x{a:b}')).toBe(`body.active ${S} .x{a:b}`);
+    expect(run('.x[title="/* a */"]{a:b}')).toBe(`${S} .x[title="/* a */"]{a:b}`);
   });
 
   it('ルート要素への規則の中の入れ子は、包めないのでビルドを止める', () => {

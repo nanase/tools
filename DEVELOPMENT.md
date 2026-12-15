@@ -381,18 +381,21 @@ bun run layout-shift --width 360 pcm # 幅を 1 つにする（既定は 360 と
 - 範囲は `SiteLayout.astro` の `<main data-tool="<id>">`。値はフォルダの名前で、ページの id と同じにする
 - `:where()` で包むので、詳細度は変わらない
 - 頭から続く `:root`・`html`・`body` の複合セレクタは残し、その後ろに範囲を差し込む
-  - それだけの規則（変数の定義、`html:has(#lap)` など）は包まない。その中に規則を入れ子にするとビルドが止まる
+  - それだけの規則（変数の定義、`html:has(#lap)` など）は包まない
   - その直後に子・兄弟の結合子（`:root>body`）を書くとビルドが止まる
 - 包むと当たらなくなる形は、ビルドが止まる
-  - main そのものを指す形（`main .x`）
-  - 配色の条件を `:root` の外に書いた形（`[data-theme="dark"] .x`）。`:root[data-theme…]` と書く
+  - 範囲の要素を指す形（`main .x`・`[data-tool] .x`）
+  - 配色の条件を `:root`・`html` の外に書いた形（`[data-theme="dark"] .x`・`body[data-theme="dark"] .x`）。`:root[data-theme…]` と書く
+- ページの CSS では規則を入れ子にしない。ビルドが止まる
+  - `&` の使い方しだいで main の外を指せる（`.a{body:has(&) footer{…}}`）ため
+  - 規則の中の `@media` に宣言だけを書くのはよい
 - 包むかどうかは規則ごとに元のファイルで決める。共通の CSS（`src/styles/`・`src/lib/` の CSS）と、実行時に入れる `<style>` は包まない
 
 ### クラス名の接頭辞
 
 ページの CSS で新しく使うクラス名は、ページの接頭辞と `-` で始めます（adpcm の `.adp-jump`、state-machine の `.sm-evs`）。共通の CSS にある名前（`.prow`・`.on` など）は、そのまま使えます。
 
-ここでの共通の CSS は、`src/tools/` の外の CSS すべてです。1 ページだけが読む `src/styles/` の CSS も含みます。2 ページ以上が読む CSS を共通とする衝突のテストとは、数え方が違います。
+ここでの共通の CSS は、`src/tools/<id>/` の下にない CSS すべてです。1 ページだけが読む `src/styles/` の CSS も含みます。2 ページ以上が読む CSS を共通とする衝突のテストとは、数え方が違います。
 
 - 接頭辞は [test/pages/class-prefix.ts](test/pages/class-prefix.ts) の表にある
   - 2 文字以上で、ページの間で重ねない

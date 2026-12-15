@@ -36,7 +36,7 @@ export function cssUnescape(id: string): string {
   return out;
 }
 
-/** セレクタに出てくるクラス名（エスケープは戻す）。属性と引用符の中、エスケープした「.」（#v\.err）は見ない */
+/** セレクタに出てくるクラス名（エスケープは戻す）。属性・引用符・コメントの中と、エスケープした「.」（#v\.err）は見ない */
 export function selectorClasses(selector: string): string[] {
   const out: string[] = [];
   const escapeAt = (at: number): string => `\\${selector.slice(at + 1).match(ESCAPED)?.[0] ?? ''}`;
@@ -45,7 +45,10 @@ export function selectorClasses(selector: string): string[] {
   for (let i = 0; i < selector.length; i++) {
     const ch = selector[i];
     if (ch === '\\') i += escapeAt(i).length - 1;
-    else if (quote) {
+    else if (!quote && ch === '/' && selector[i + 1] === '*') {
+      const end = selector.indexOf('*/', i + 2);
+      i = end < 0 ? selector.length : end + 1;
+    } else if (quote) {
       if (ch === quote) quote = '';
     } else if (ch === '"' || ch === "'") quote = ch;
     else if (ch === '[') bracket++;
