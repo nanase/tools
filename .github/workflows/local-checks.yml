@@ -1,0 +1,36 @@
+name: local-checks
+
+# ローカルで流した重い検査（bun run local-checks）の記録を、PR 本文から読んで範囲と照らす。
+# ブラウザは起動しない。本文を書き換えたときも照らし直す。決まりは DEVELOPMENT.md の「ローカルの検査の記録」
+on:
+  pull_request:
+    types: [opened, synchronize, edited, reopened]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  local-checks:
+    runs-on: ubuntu-latest
+    steps:
+      # 記録はブランチの先の版で作るので、マージの試しの版ではなく、その版を照らす。
+      # main から分かれた点を求めるため、履歴をすべて取る
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+      # 本文は信頼できない入力なので、式で run に埋め込まず、API から読んでファイルに書く。
+      # イベントの本文は、ジョブを流し直したときに古いままなので使わない
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq '.body // ""' > "$RUNNER_TEMP/body.md"
+      - env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: bun scripts/local-checks.ts verify --base "$BASE" --body-file "$RUNNER_TEMP/body.md"

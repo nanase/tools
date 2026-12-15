@@ -1,0 +1,554 @@
+/**
+ * local-checks の範囲（どのページを、どの幅で調べるか）と、ページごとのハッシュを決める。
+ * ローカルの bun run local-checks と、CI の照合（.github/workflows/local-checks.yml）が同じ関数を使う。
+ * 使い方と決まりは DEVELOPMENT.md の「ローカルの検査の記録」
+ *
+ * - ページごとに、描画に関わるファイルを集める
+ *   - ページの .astro から import をたどったファイル（TS・Astro・CSS・?url の素材・Worker・import.meta.glob）
+ *   - src/tools/<ページ>/ の中で、どのページからもたどれないファイル（ビルドが fs で読むデータなど）
+ *   - 全ページに効くファイル（GLOBAL_FILES・ビルドの設定と崩れの検査の道具からたどったもの・public/・
+ *     src/ の中で、どのページからもたどれず、ページのフォルダにもないファイル）
+ * - ページのハッシュは、そのファイルの道筋と中身から作る。中身はふつう git の blob の id。
+ *   package.json と崩れの検査の許可リストだけは、ページに効く部分に絞ってから数える（fingerprint）
+ * - 範囲は、main から分かれた点とブランチの先とで、ハッシュの違うページ
+ *   - 文書だけの変更・どのページからもたどれない .md の変更ではハッシュが変わらない
+ *   - main を取り込んでも、範囲のページに効くファイルが変わらなければハッシュは変わらない
+ * - @media の幅の境目（min-width・max-width）を足し引きしたファイルがあれば、それを読むページに境目の前後の幅を足す
+ *
+ * git の木を読む関数（Tree）は外から渡す。ここはファイルも git も触らない
+ */
+import { createHash } from 'node:crypto';
+import postcss from 'postcss';
+import ts from 'typescript';
+
+/** git の 1 つの版のファイル。道筋はリポジトリの直下から / で区切る */
+export interface Tree {
+  /** ファイルの blob の id。無ければ undefined */
+  oid(path: string): string | undefined;
+  /** 文字のファイルの中身 */
+  read(path: string): string;
+  /** すべてのファイルの道筋 */
+  paths(): readonly string[];
+}
+
+/** 崩れの検査の既定の幅。scripts/layout.ts の DEFAULT_WIDTHS と同じ */
+export const DEFAULT_WIDTHS = ['412t', '1000', '1280'] as const;
+
+/** 中身がすべてのページの描画に効くファイル（import でたどれないもの） */
+export const GLOBAL_FILES = ['package.json', 'bun.lock', 'tsconfig.json', '.mise.toml'];
+/** ここから import をたどったファイルも、すべてのページに効く。ビルドの設定・ビルドの入口・崩れの検査の道具 */
+export const GLOBAL_ROOTS = ['astro.config.ts', 'scripts/node.ts', 'scripts/layout.ts'];
+/** 崩れの検査の許可リスト。ページごとに、そのページに当たる項目だけを数える */
+export const ALLOW_FILE = 'scripts/layout-allow.ts';
+/** 幅の境目の表 */
+export const BREAKPOINTS_FILE = 'src/lib/ui/breakpoints.ts';
+/** package.json の scripts のうち、ビルドと崩れの検査に効くもの。ほかの scripts の足し引きでは流し直さない */
+const PACKAGE_SCRIPTS = ['build', 'layout'];
+
+const PAGES_DIR = 'src/pages/';
+const TOOLS_DIR = 'src/tools/';
+/** import をたどって中を読むファイル */
+const PARSED = /\.(ts|mts|js|mjs|astro|css)$/;
+/** どのページからもたどれなくても描画に効かないファイル（文書・ライセンス・型の宣言） */
+const DOC = /\.(md|txt)$|\.d\.ts$/;
+
+/* ---------- import をたどる ---------- */
+/** 読み込む先の指定 1 つ。glob は import.meta.glob の型。type は型だけの読み込み（描画に効かない） */
+interface Spec {
+  spec: string;
+  glob?: true;
+  type?: true;
+}
+
+/** TypeScript のコードが読む先。型だけの読み込みには type を付ける */
+export function tsSpecs(code: string): Spec[] {
+  const out: Spec[] = [];
+  const str = (n: ts.Node | undefined): string | null => (n && ts.isStringLiteralLike(n) ? n.text : null);
+  const isMeta = (n: ts.Node, name: string): boolean =>
+    ts.isPropertyAccessExpression(n) &&
+    n.name.text === name &&
+    ts.isMetaProperty(n.expression) &&
+    n.expression.keywordToken === ts.SyntaxKind.ImportKeyword;
+  const visit = (n: ts.Node): void => {
+    if (ts.isImportDeclaration(n)) {
+      const s = str(n.moduleSpecifier);
+      if (s !== null)
+        out.push(n.importClause?.phaseModifier === ts.SyntaxKind.TypeKeyword ? { spec: s, type: true } : { spec: s });
+    } else if (ts.isExportDeclaration(n)) {
+      const s = str(n.moduleSpecifier);
+      if (s !== null) out.push(n.isTypeOnly ? { spec: s, type: true } : { spec: s });
+    } else if (ts.isCallExpression(n) && n.expression.kind === ts.SyntaxKind.ImportKeyword) {
+      const s = str(n.arguments[0]);
+      if (s !== null) out.push({ spec: s });
+    } else if (ts.isCallExpression(n) && isMeta(n.expression, 'glob')) {
+      const a = n.arguments[0];
+      const items = a && ts.isArrayLiteralExpression(a) ? [...a.elements] : a ? [a] : [];
+      for (const e of items) {
+        const s = str(e);
+        if (s !== null) out.push({ spec: s, glob: true });
+      }
+    } else if (ts.isNewExpression(n) && ts.isIdentifier(n.expression) && n.expression.text === 'URL') {
+      // new URL('./worker.ts', import.meta.url)
+      const [a, b] = n.arguments ?? [];
+      const s = str(a);
+      if (s !== null && b && isMeta(b, 'url')) out.push({ spec: s });
+    }
+    ts.forEachChild(n, visit);
+  };
+  visit(ts.createSourceFile('x.ts', code, ts.ScriptTarget.Latest, false, ts.ScriptKind.TS));
+  return out;
+}
+
+/**
+ * .astro が読む先。フロントマターと、テンプレートのコメントの外の、Astro が束ねる script（属性のないもの）。
+ * 属性のある script（is:inline など）は Astro がそのまま HTML に出し、中の import はブラウザの URL なのでたどらない
+ * （test/pages/class-collision.test.ts と同じ）
+ */
+export function astroSpecs(text: string): Spec[] {
+  const [whole = '', front = ''] = text.match(/^---\r?\n([\s\S]*?)\r?\n---/) ?? [];
+  const template = text.slice(whole.length).replace(/<!--[\s\S]*?-->/g, '');
+  const scripts = [...template.matchAll(/<script\s*>([\s\S]*?)<\/script\s*>/g)].map((m) => m[1]);
+  return [front, ...scripts].flatMap(tsSpecs);
+}
+
+/** CSS の中の、同じフォルダからの相対パス（x.png）を ./x.png にする。別名・絶対パス・data: などはそのまま */
+const cssRelative = (s: string): string => (/^(\.|\/|#|@|[a-z][\w+.-]*:)/i.test(s) ? s : `./${s}`);
+
+/** CSS が読む先。@import と、url() のファイル */
+export function cssSpecs(css: string): Spec[] {
+  const out: Spec[] = [];
+  const body = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  for (const m of body.matchAll(/@import\s+(?:url\(\s*)?(?:"([^"]*)"|'([^']*)'|([^'")\s;]+))/gi))
+    out.push({ spec: cssRelative(m[1] ?? m[2] ?? m[3]) });
+  for (const m of body.matchAll(/url\(\s*(?:"([^"]*)"|'([^']*)'|([^'")\s]+))\s*\)/gi)) {
+    const s = cssRelative(m[1] ?? m[2] ?? m[3]);
+    if (s.startsWith('.')) out.push({ spec: s });
+  }
+  // @import url(…) は両方の型に当たるので、1 つにする
+  return [...new Map(out.map((x) => [x.spec, x])).values()];
+}
+
+const dirOf = (p: string): string => p.slice(0, p.lastIndexOf('/') + 1);
+/** a/b/../c → a/c。根より上へ出たら null */
+function normalize(p: string): string | null {
+  const out: string[] = [];
+  for (const s of p.split('/')) {
+    if (s === '' || s === '.') continue;
+    if (s === '..') {
+      if (!out.length) return null;
+      out.pop();
+    } else out.push(s);
+  }
+  return out.join('/');
+}
+
+/** tsconfig.json の paths の別名（@lib/ → src/lib/） */
+export function aliasesOf(tsconfig: string): [string, string][] {
+  // tsconfig はコメントを書けるので、行のコメントを外してから読む
+  const json = JSON.parse(tsconfig.replace(/^\s*\/\/.*$/gm, ''));
+  const paths = (json.compilerOptions?.paths ?? {}) as Record<string, string[]>;
+  return Object.entries(paths).map(([k, [v]]) => [k.replace(/\*$/, ''), `${normalize(v.replace(/\*$/, ''))}/`]);
+}
+
+/** glob の型（* と **）を正規表現にする */
+function globRe(pattern: string): RegExp {
+  const re = pattern
+    .split('**/')
+    .map((part) =>
+      part
+        .split('*')
+        .map((s) => s.replace(/[.+?^${}()|[\]\\]/g, '\\$&'))
+        .join('[^/]*'),
+    )
+    .join('(?:.*/)?');
+  return new RegExp(`^${re}$`);
+}
+
+/** import の指定をファイルの道筋に解決する。パッケージは null（package.json と bun.lock で数える） */
+export function resolveSpec(tree: Tree, aliases: [string, string][], from: string, s: Spec): string[] {
+  const spec = s.spec.replace(/[?#].*$/, '');
+  const alias = aliases.find(([k]) => spec.startsWith(k));
+  const raw = alias ? alias[1] + spec.slice(alias[0].length) : spec.startsWith('.') ? dirOf(from) + spec : null;
+  const base = raw === null ? null : normalize(raw);
+  if (base === null) return [];
+  if (s.glob) {
+    const re = globRe(base);
+    return tree.paths().filter((p) => re.test(p));
+  }
+  const hit = [base, `${base}.ts`, `${base}/index.ts`, base.replace(/\.js$/, '.ts')].find(
+    (f) => tree.oid(f) !== undefined,
+  );
+  return hit ? [hit] : [];
+}
+
+/** 読む先の指定を、中身の blob ごとに覚えておく（基点と先の木で同じ中身を 2 度読まない） */
+const specCache = new Map<string, Spec[]>();
+function specsOf(tree: Tree, path: string): Spec[] {
+  const oid = tree.oid(path);
+  if (oid === undefined || !PARSED.test(path)) return [];
+  const key = `${path.endsWith('.astro') ? 'a' : path.endsWith('.css') ? 'c' : 't'}:${oid}`;
+  let specs = specCache.get(key);
+  if (!specs) {
+    const text = tree.read(path);
+    if (path.endsWith('.css')) specs = cssSpecs(text);
+    else if (path.endsWith('.astro')) specs = astroSpecs(text);
+    // 曲や地図のデータのような大きなファイルは読む先を持たないことが多いので、構文を読む前に外す。
+    // import・export … from・import()・new URL() のどれも、import か from か URL( を含む
+    else specs = /import|\bfrom\b|URL\(/.test(text) ? tsSpecs(text) : [];
+    specCache.set(key, specs);
+  }
+  return specs;
+}
+
+/** roots から import をたどったファイル（roots を含む）。types を付けると、型だけの読み込みもたどる */
+export function closure(tree: Tree, aliases: [string, string][], roots: readonly string[], types = false): Set<string> {
+  const seen = new Set<string>();
+  const stack = roots.filter((r) => tree.oid(r) !== undefined);
+  while (stack.length) {
+    const f = stack.pop() as string;
+    if (seen.has(f)) continue;
+    seen.add(f);
+    for (const s of specsOf(tree, f)) {
+      if (s.type && !types) continue;
+      for (const g of resolveSpec(tree, aliases, f, s)) if (!seen.has(g)) stack.push(g);
+    }
+  }
+  return seen;
+}
+
+/* ---------- ページとファイルの対応 ---------- */
+/** 崩れの検査で開くページ（src/pages/ の直下の .astro）。scripts/page-driver.ts の allPages と同じ */
+export function pagesOf(tree: Tree): string[] {
+  return tree
+    .paths()
+    .filter((p) => p.startsWith(PAGES_DIR) && p.endsWith('.astro') && !p.slice(PAGES_DIR.length).includes('/'))
+    .map((p) => p.slice(PAGES_DIR.length, -'.astro'.length))
+    .sort();
+}
+
+/** src/pages/ の中のファイルが属するページ。solar-eclipse/s/[s].json.ts → solar-eclipse、menu-art.json.ts → menu-art */
+const pageNameOf = (path: string): string => path.slice(PAGES_DIR.length).split('/')[0].replace(/\..*$/, '');
+
+export interface Groups {
+  pages: string[];
+  /** ページ → そのページだけに効くファイル（全ページに効くものを除く） */
+  own: Map<string, Set<string>>;
+  /** すべてのページに効くファイル */
+  global: Set<string>;
+  /** global のうち、import でたどれなかった src/ のファイル。たどり方の漏れを見つけるのに使う */
+  unreached: string[];
+  /** ページ → ページの .astro から import でたどれるファイル（補ったものを除き、全ページに効くものを含む） */
+  reached: Map<string, Set<string>>;
+}
+
+/** ページごとに、描画に関わるファイルを集める */
+export function groupsOf(tree: Tree): Groups {
+  const aliases = aliasesOf(tree.read('tsconfig.json'));
+  const pages = pagesOf(tree);
+  const pageSet = new Set(pages);
+  const roots = new Map<string, string[]>(pages.map((p) => [p, []]));
+  const globalRoots = [...GLOBAL_ROOTS];
+  for (const f of tree.paths()) {
+    if (!f.startsWith(PAGES_DIR)) continue;
+    const name = pageNameOf(f);
+    if (pageSet.has(name)) roots.get(name)?.push(f);
+    // ページ以外の出力（メニューの図柄の JSON・旧 URL の転送）は、全ページのメニューなどに効くとみなす
+    else globalRoots.push(f);
+  }
+  const own = new Map<string, Set<string>>();
+  for (const [p, rs] of roots) own.set(p, closure(tree, aliases, rs));
+  const reached = new Map([...own].map(([p, set]) => [p, new Set(set)]));
+  const global = closure(tree, aliases, globalRoots);
+  for (const f of GLOBAL_FILES) if (tree.oid(f) !== undefined) global.add(f);
+  /** 型だけの読み込みもたどったファイル。ここにだけあるものは型で、描画に効かない */
+  const typed = closure(tree, aliases, [...globalRoots, ...[...roots.values()].flat()], true);
+  const unreached: string[] = [];
+  for (const f of tree.paths()) {
+    if (f.startsWith('public/')) global.add(f);
+    else if (f.startsWith('src/') && !typed.has(f) && !DOC.test(f)) {
+      // どのページからもたどれない src/ のファイル。ページのフォルダの中ならそのページ、外ならすべてのページ
+      const rest = f.slice(TOOLS_DIR.length);
+      const m = f.startsWith(TOOLS_DIR) && rest.includes('/') ? rest.split('/')[0] : null;
+      if (m !== null && pageSet.has(m)) own.get(m)?.add(f);
+      else {
+        global.add(f);
+        unreached.push(f);
+      }
+    }
+  }
+  for (const set of own.values()) for (const f of global) set.delete(f);
+  return { pages, own, global, unreached, reached };
+}
+
+/* ---------- 中身の数え方 ---------- */
+/** package.json のうち、描画に効く部分。scripts は PACKAGE_SCRIPTS だけを残す */
+export function packageFingerprint(text: string): string {
+  const pkg = JSON.parse(text) as Record<string, unknown>;
+  const scripts = (pkg.scripts ?? {}) as Record<string, string>;
+  pkg.scripts = Object.fromEntries(PACKAGE_SCRIPTS.filter((k) => k in scripts).map((k) => [k, scripts[k]]));
+  return JSON.stringify(pkg);
+}
+
+/**
+ * 許可リストのうち、page に当たる部分。ALLOW の配列から、ほかのページの項目を除いた文字列。
+ * 項目の page が文字列で読めないときや、配列が見つからないときは、ファイルの全体を返す（全ページに効く）
+ */
+export function allowFingerprint(text: string, page: string): string {
+  const sf = ts.createSourceFile('a.ts', text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+  let arr: ts.ArrayLiteralExpression | undefined;
+  const visit = (n: ts.Node): void => {
+    if (
+      ts.isVariableDeclaration(n) &&
+      ts.isIdentifier(n.name) &&
+      n.name.text === 'ALLOW' &&
+      n.initializer &&
+      ts.isArrayLiteralExpression(n.initializer)
+    )
+      arr = n.initializer;
+    else ts.forEachChild(n, visit);
+  };
+  visit(sf);
+  if (!arr) return text;
+  const pageOf = (e: ts.Expression): string | null => {
+    if (!ts.isObjectLiteralExpression(e)) return null;
+    for (const p of e.properties)
+      if (ts.isPropertyAssignment(p) && ts.isIdentifier(p.name) && p.name.text === 'page')
+        return ts.isStringLiteralLike(p.initializer) ? p.initializer.text : null;
+    return null;
+  };
+  const kept: string[] = [];
+  for (const e of arr.elements) {
+    const p = pageOf(e);
+    if (p === null) return text;
+    if (p === '*' || p === page) kept.push(e.getText(sf));
+  }
+  // 項目の間の区切りと空白は数えない（ほかのページの項目を消したときに、区切りの違いが残らないように）
+  return `${text.slice(0, arr.getStart(sf))}[\n${kept.join('\n')}\n]${text.slice(arr.getEnd())}`;
+}
+
+const sha = (s: string): string => createHash('sha256').update(s).digest('hex');
+
+/** ファイルの中身のうち、page の描画に効く部分の指紋 */
+export function fingerprint(tree: Tree, path: string, page: string): string {
+  if (path === 'package.json') return sha(packageFingerprint(tree.read(path)));
+  if (path === ALLOW_FILE) return sha(allowFingerprint(tree.read(path), page));
+  return tree.oid(path) ?? '';
+}
+
+/** ページのハッシュの桁数（16 進） */
+const HASH_LEN = 16;
+
+/** ページ → そのページの描画に関わるファイルの道筋と中身から作ったハッシュ */
+export function pageHashes(tree: Tree, groups: Groups = groupsOf(tree)): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const p of groups.pages) {
+    const files = [...(groups.own.get(p) ?? []), ...groups.global].sort();
+    const lines = files.map((f) => `${f}\t${fingerprint(tree, f, p)}\n`).join('');
+    out.set(p, sha(lines).slice(0, HASH_LEN));
+  }
+  return out;
+}
+
+/* ---------- 幅の境目 ---------- */
+/** 幅の境目の表（BREAKPOINTS_FILE）の名前 → 条件 */
+export function breakpointTable(text: string): Map<string, string> {
+  const out = new Map<string, string>();
+  const visit = (n: ts.Node): void => {
+    if (ts.isVariableDeclaration(n) && ts.isIdentifier(n.name) && n.name.text === 'BREAKPOINTS' && n.initializer) {
+      let init: ts.Expression = n.initializer;
+      while (ts.isAsExpression(init) || ts.isSatisfiesExpression(init) || ts.isParenthesizedExpression(init))
+        init = init.expression;
+      if (ts.isObjectLiteralExpression(init))
+        for (const p of init.properties)
+          if (
+            ts.isPropertyAssignment(p) &&
+            (ts.isStringLiteralLike(p.name) || ts.isIdentifier(p.name)) &&
+            ts.isStringLiteralLike(p.initializer)
+          )
+            out.set(p.name.text, p.initializer.text);
+    } else ts.forEachChild(n, visit);
+  };
+  visit(ts.createSourceFile('b.ts', text, ts.ScriptTarget.Latest, false, ts.ScriptKind.TS));
+  return out;
+}
+
+/** 境目の条件（(min-width:1000px) など）を min:1000 の形で拾う */
+const CONDITION = /\(\s*(min|max)-width\s*:\s*([\d.]+)px\s*\)/gi;
+const conditionsIn = (s: string): string[] =>
+  [...s.matchAll(CONDITION)].map((m) => `${m[1].toLowerCase()}:${Number(m[2])}`);
+/** (--名前) を表の条件に直す */
+const named = (s: string, table: Map<string, string>): string =>
+  s.replace(/\(\s*(--[\w-]+)\s*\)/g, (w, n: string) => table.get(n) ?? w);
+
+/** CSS の @media の境目。キーは「条件|直下の規則のセレクタ」。入れ子の @media も 1 つずつ数える */
+/** 読めなかった CSS の境目に付ける番号。版ごとに違うキーにして、前後のどちらの境目も変わったとみなす */
+let unparsed = 0;
+
+/**
+ * CSS の @media の境目。キーは「条件|祖先の規則 > 直下の規則のセレクタ」。入れ子の @media も 1 つずつ数える。
+ * 祖先も入れるのは、.a { @media … } のように宣言だけを囲む入れ子でも、どの規則の境目かを見分けるため
+ */
+function cssConditions(css: string, table: Map<string, string>, add: (k: string) => void): void {
+  let root: postcss.Root;
+  try {
+    root = postcss.parse(css);
+  } catch {
+    // 読めない CSS は、中の境目をすべて変わったとみなす（範囲が広がる向きに倒す）
+    for (const c of conditionsIn(named(css, table))) add(`${c}|~${++unparsed}`);
+    return;
+  }
+  const label = (n: postcss.Node): string =>
+    n.type === 'rule'
+      ? (n as postcss.Rule).selector
+      : n.type === 'atrule'
+        ? `@${(n as postcss.AtRule).name} ${(n as postcss.AtRule).params}`
+        : '';
+  root.walkAtRules(/^media$/i, (at) => {
+    const path: string[] = [];
+    for (let p = at.parent; p && p.type !== 'root'; p = p.parent) path.unshift(label(p));
+    const inner = (at.nodes ?? []).map(label).filter(Boolean).join(',');
+    const key = [...path, inner].join(' > ').replace(/\s+/g, ' ');
+    for (const c of conditionsIn(named(at.params, table))) add(`${c}|${key}`);
+  });
+}
+
+/** TS の文字列と widthQuery('--名前') の境目。コメントは構文木に入らないので数えない */
+function tsConditions(code: string, table: Map<string, string>, add: (k: string) => void): void {
+  const visit = (n: ts.Node): void => {
+    if (
+      ts.isCallExpression(n) &&
+      ts.isIdentifier(n.expression) &&
+      n.expression.text === 'widthQuery' &&
+      n.arguments[0] &&
+      ts.isStringLiteralLike(n.arguments[0])
+    )
+      for (const c of conditionsIn(table.get(n.arguments[0].text) ?? '')) add(`${c}|`);
+    else if (ts.isStringLiteralLike(n) || ts.isTemplateHead(n) || ts.isTemplateMiddle(n) || ts.isTemplateTail(n))
+      for (const c of conditionsIn(named(n.text, table))) add(`${c}|`);
+    ts.forEachChild(n, visit);
+  };
+  visit(ts.createSourceFile('x.ts', code, ts.ScriptTarget.Latest, false, ts.ScriptKind.TS));
+}
+
+/**
+ * ファイルの中の幅の境目（min-width・max-width）を数える。キーは「min:1000|…」の形。
+ * - CSS（.astro の style を含む）は @media ごとに、| の後に @media の直下の規則のセレクタを付ける。
+ *   同じファイルの中で 2 つの規則の境目を入れ替えたときにも、変わったとわかるようにするため
+ * - TS（.astro のフロントマターと script を含む）は、文字列の中の条件と widthQuery('--名前') を、| の後を空にして数える
+ * - 境目の表（BREAKPOINTS_FILE）は名前ごとに数える。2 つの名前の値を入れ替えても、変わったとわかるように
+ * - (--名前) は表で条件に直す。コメントの中は数えない
+ */
+export function widthConditions(path: string, text: string, table: Map<string, string>): Map<string, number> {
+  const out = new Map<string, number>();
+  const add = (k: string) => out.set(k, (out.get(k) ?? 0) + 1);
+  if (path === BREAKPOINTS_FILE)
+    for (const [n, v] of breakpointTable(text)) for (const c of conditionsIn(v)) add(`${c}|${n}`);
+  else if (path.endsWith('.css')) cssConditions(text, table, add);
+  else if (path.endsWith('.astro')) {
+    const [whole = '', front = ''] = text.match(/^---\r?\n([\s\S]*?)\r?\n---/) ?? [];
+    const template = text.slice(whole.length).replace(/<!--[\s\S]*?-->/g, '');
+    tsConditions(front, table, add);
+    for (const m of template.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script\s*>/g)) tsConditions(m[1], table, add);
+    for (const m of template.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/g)) cssConditions(m[1], table, add);
+    // <source media="(max-width:620px)"> などの属性
+    for (const m of template.matchAll(/\bmedia\s*=\s*(?:"([^"]*)"|'([^']*)')/g))
+      for (const c of conditionsIn(named(m[1] ?? m[2], table))) add(`${c}|`);
+  } else tsConditions(text, table, add);
+  return out;
+}
+
+/** 境目の前後の幅。min-width:1000px → 999・1000、max-width:620px → 620・621、max-width:999.98px → 999・1000 */
+export function widthsAround(cond: string): string[] {
+  const [kind, v] = cond.split(':');
+  const x = Number(v);
+  const ws = kind === 'min' ? [Math.ceil(x) - 1, Math.ceil(x)] : [Math.floor(x), Math.floor(x) + 1];
+  return ws.filter((w) => w >= 200 && w <= 4000).map(String);
+}
+
+/** ファイルの 2 つの版で、数の変わった境目。無い版は null */
+export function changedConditions(
+  path: string,
+  before: string | null,
+  after: string | null,
+  tableBefore: Map<string, string>,
+  tableAfter: Map<string, string>,
+): string[] {
+  const a = before === null ? new Map<string, number>() : widthConditions(path, before, tableBefore);
+  const b = after === null ? new Map<string, number>() : widthConditions(path, after, tableAfter);
+  const changed = [...new Set([...a.keys(), ...b.keys()])].filter((k) => (a.get(k) ?? 0) !== (b.get(k) ?? 0));
+  return [...new Set(changed.map((k) => k.slice(0, k.indexOf('|'))))].sort();
+}
+
+/* ---------- 範囲 ---------- */
+/** 範囲のページ 1 つ */
+export interface Need {
+  /** 先の版でのハッシュ */
+  hash: string;
+  /** 調べる幅（既定の幅と、境目の前後の幅） */
+  widths: string[];
+}
+
+/** 幅の並び。数の順にし、412t のようなスマホの幅は同じ数のふつうの幅の前に置く */
+export function sortWidths(ws: Iterable<string>): string[] {
+  return [...new Set(ws)].sort((a, b) => Number.parseInt(a, 10) - Number.parseInt(b, 10) || b.length - a.length);
+}
+
+const TEXT = /\.(ts|mts|js|mjs|astro|css)$/;
+
+/**
+ * 範囲を決める。基点（main から分かれた点）と先（ブランチの先）で、ハッシュの違うページを返す。
+ * 先にしかないページも入る。先で消えたページは入らない
+ */
+export function scopeOf(base: Tree, head: Tree): Map<string, Need> {
+  const gBase = groupsOf(base);
+  const gHead = groupsOf(head);
+  const hBase = pageHashes(base, gBase);
+  const hHead = pageHashes(head, gHead);
+  const tBase = base.oid(BREAKPOINTS_FILE) ? breakpointTable(base.read(BREAKPOINTS_FILE)) : new Map();
+  const tHead = head.oid(BREAKPOINTS_FILE) ? breakpointTable(head.read(BREAKPOINTS_FILE)) : new Map();
+  /** 中身の変わった文字のファイル → 足す幅 */
+  const widthCache = new Map<string, string[]>();
+  const widthsFor = (f: string): string[] => {
+    let ws = widthCache.get(f);
+    if (ws) return ws;
+    const a = base.oid(f),
+      b = head.oid(f);
+    ws =
+      a === b || !TEXT.test(f)
+        ? []
+        : changedConditions(
+            f,
+            a === undefined ? null : base.read(f),
+            b === undefined ? null : head.read(f),
+            tBase,
+            tHead,
+          ).flatMap(widthsAround);
+    widthCache.set(f, ws);
+    return ws;
+  };
+  /** ページが新しく読み始めたか、読まなくなった文字のファイルの、すべての境目の前後の幅 */
+  const allWidths = (t: Tree, f: string, table: Map<string, string>): string[] =>
+    TEXT.test(f) ? changedConditions(f, null, t.read(f), table, table).flatMap(widthsAround) : [];
+  const out = new Map<string, Need>();
+  for (const [p, hash] of hHead) {
+    if (hBase.get(p) === hash) continue;
+    const extra: string[] = [];
+    // 新しいページは既定の幅だけで調べる。読むファイルの境目をすべて足すと、幅が数十になるため
+    if (hBase.has(p)) {
+      const files = new Set([
+        ...(gHead.own.get(p) ?? []),
+        ...gHead.global,
+        ...(gBase.own.get(p) ?? []),
+        ...gBase.global,
+      ]);
+      for (const f of files) extra.push(...widthsFor(f));
+      // 読み始めと読み終わりは、補ったファイル（どこからもたどれないもの）を除いた、import でたどれるものだけで比べる
+      const readHead = gHead.reached.get(p) ?? new Set<string>();
+      const readBase = gBase.reached.get(p) ?? new Set<string>();
+      for (const f of readHead) if (!readBase.has(f)) extra.push(...allWidths(head, f, tHead));
+      for (const f of readBase) if (!readHead.has(f)) extra.push(...allWidths(base, f, tBase));
+    }
+    out.set(p, { hash, widths: sortWidths([...DEFAULT_WIDTHS, ...extra]) });
+  }
+  return out;
+}
