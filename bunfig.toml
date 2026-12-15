@@ -1,0 +1,4 @@
+[install]
+# 公開直後に乗っ取られた版を避けるため、公開から 3 日たたない版を選ばない
+# Renovate の minimumReleaseAge は bun.lock の中身に効かないので、ここでも指定する
+minimumReleaseAge = 259200
