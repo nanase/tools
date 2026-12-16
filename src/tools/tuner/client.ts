@@ -298,6 +298,7 @@ interface Win {
   st: SVGPathElement[];
 }
 /** 窓 p の帯 o（0〜3 = 2〜5 オクターブ）。bg・st は帯の下から順 */
+const sbBox = $('#sb12');
 const wins: Win[] = $$('.swin').map((el) => {
   const bg = $$<SVGPathElement>('.bgd', el).reverse(),
     st = $$<SVGPathElement>('.stp', el).reverse();
@@ -310,6 +311,8 @@ function names(): void {
   wins.forEach((w, p) => {
     txt(w.label, noteLabel(60 + p, nameOpts()).name);
   });
+  /* 窓の幅に収まるよう、音名の書き方ごとに字の大きさを変える（style.css の --k） */
+  cls(sbBox, `sb12${S.nm === 'en' ? '' : S.nm === 'ja' ? ' jp' : ` tn-${S.nm}`}`);
   strings();
   sync();
   shown = null;
@@ -418,7 +421,8 @@ const el = {
 let shown: string | null = null;
 /** 最後に合格の幅に入っていた時刻 [ms]。外から入ったとき、中央の灯りから輪を 1 回広げる。
     境目での揺れで繰り返さないよう、0.4 秒より長く外れていたときだけ */
-let okAt = Number.NEGATIVE_INFINITY;
+let okAt = Number.NEGATIVE_INFINITY,
+  ring: Animation | null = null;
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 const flag = (v: unknown) => (v === false ? '切' : v === true ? '入' : '不明');
 
@@ -443,7 +447,7 @@ function render(now: number, dt: number): void {
   cls(el.hi, `hi${sharp || ok ? ' on' : ''}`);
   if (ok) {
     if (now - okAt > 400 && !still.matches)
-      el.ring.animate(
+      ring = el.ring.animate(
         [
           { transform: 'scale(.83)', opacity: 0.85 },
           { transform: 'scale(1.65)', opacity: 0 },
@@ -451,6 +455,10 @@ function render(now: number, dt: number): void {
         { duration: 750, easing: 'ease-out' },
       );
     okAt = now;
+  } else if (ring && (!run || !hold || still.matches)) {
+    /* 止めた・音が消えた・動きを減らす設定にしたら、前の合格の輪を残さない */
+    ring.cancel();
+    ring = null;
   }
   const lab = hold && rd ? noteLabel(rd.tgt + S.tr, nameOpts()) : null;
   cls(el.nt, on ? 'ntl' : 'ntl dim');

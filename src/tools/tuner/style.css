@@ -112,6 +112,8 @@
 .cvl b{display:inline-block;min-width:4.8ch;text-align:right;font-weight:700}
 .cvl .u{font:500 15px var(--sans);letter-spacing:0;color:var(--ink-2)}
 .cvl.dim b{color:var(--ink-3)}
+/* 弦に固定して離れた弦を鳴らすと 4 桁（±2400 セント）になる。3 列では値の列（50cqi - 155px）に収める */
+@container (min-width:760px){.cvl{font-size:min(55px,calc((50cqi - 155px) / 5))}}
 .fql{margin:0;padding-top:10px;border-top:1px solid var(--line);font:500 14px/1.5 var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--ink-2)}
 @container (max-width:560px){
   .rdo{gap:10px;padding:16px 0 4px}
@@ -136,24 +138,28 @@
  * 窓は機械式のストロボのように、テーマによらず暗い地に明るい縞で描く。帯は左右の端を暗くして回転胴に見せる。
  * 鳴っている音の窓は枠を明るく、合格の幅に入ると緑
  */
-.sb12{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:5px;padding:12px;border-radius:var(--r);background:var(--vf-screen);box-shadow:inset 0 0 0 1px var(--vf-line-2)}
+/* --k は最も長い音名の幅（em）。--fw は窓の中の幅（100cqi が帯の幅）に収まる字の大きさ */
+.sb12{--k:1.7;--fw:calc((8.33cqi - 14.6px) / var(--k));display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:5px;padding:12px;border-radius:var(--r);background:var(--vf-screen);box-shadow:inset 0 0 0 1px var(--vf-line-2)}
 .swin{display:grid;gap:3px;min-width:0;padding:3px;border:1px solid var(--vf-line);border-radius:5px;background:var(--vf-grid)}
-.swin>span{border-radius:2px;background:var(--vf-screen);font:600 16px/30px var(--mono);color:var(--vf-ink-3);text-align:center;white-space:nowrap}
+.swin>span{border-radius:2px;background:var(--vf-screen);font:600 min(16px,var(--fw)) / 30px var(--mono);color:var(--vf-ink-3);text-align:center;white-space:nowrap}
 .tn-drm{position:relative}
 .tn-drm::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,color-mix(in srgb,var(--vf-screen) 66%,transparent),transparent 22%,transparent 76%,color-mix(in srgb,var(--vf-screen) 66%,transparent));pointer-events:none}
 .tn-drm svg{display:block;width:100%;height:129px}
 .swin .stp,.swin .bgd{fill:#dfe3e6}
 .swin .sep{fill:none;stroke:var(--vf-line);stroke-width:1;vector-effect:non-scaling-stroke}
 .swin.on,.swin.ok{border-color:var(--vf-ink);box-shadow:inset 0 0 0 1px var(--vf-ink)}
-.swin.on>span,.swin.ok>span{font-size:21px;font-weight:800;color:var(--vf-ink)}
+.swin.on>span,.swin.ok>span{font-size:min(21px,var(--fw));font-weight:800;color:var(--vf-ink)}
 .swin.ok{border-color:#46c464;box-shadow:inset 0 0 0 1px #46c464,0 0 9px rgb(70 196 100 / .28)}
 .swin.ok>span{color:#46c464}
+.sb12.tn-de{--k:1.9}
+.sb12.jp{--k:2.1}
+.sb12.tn-do{--k:2.8}
 .sb12-k{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;margin:7px 0 0;font:500 12px/1.5 var(--mono);color:var(--ink-2)}
 @container (max-width:560px){
-  .sb12{gap:2px;padding:6px 4px}
+  .sb12{--fw:calc((8.33cqi - 6.5px) / var(--k));gap:2px;padding:6px 4px}
   .swin{gap:2px;padding:1px;border-radius:3px}
-  .swin>span{font-size:11px;line-height:23px;letter-spacing:-.04em}
-  .swin.on>span,.swin.ok>span{font-size:16px}
+  .swin>span{font-size:min(11px,var(--fw));line-height:23px;letter-spacing:-.04em}
+  .swin.on>span,.swin.ok>span{font-size:min(16px,var(--fw))}
   .tn-drm svg{height:66px}
   .sb12-k{font-size:11.5px}
 }
@@ -178,7 +184,7 @@
 .sbtn.auto b{font:700 17px/1.6 var(--sans);color:inherit}
 /* スマホでは 1 行に 4 つ。弦がいちばん多い 7 弦ギター（自動を含めて 8 つ）でも 2 行に収め、楽器を替えても高さを変えない */
 @container (max-width:560px){
-  .strs{grid-template-columns:repeat(auto-fit,minmax(60px,1fr));gap:6px;padding:8px}
+  .strs{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:8px}
   .sbtn{min-height:84px;padding:8px 4px 10px}
   .sbtn b{font-size:16px}
 }
@@ -189,3 +195,6 @@
 .lvb.cl::after{left:90%}
 .flg,.strl{margin:0;font:500 12px/1.7 var(--mono);color:var(--ink-2);font-variant-numeric:tabular-nums}
 .flg b{font-weight:700;color:var(--ink)}
+
+/* 強制カラーでは背景で描いた針・灯り・ストロボの縞が消えるので、図として作者の色のまま描く */
+@media (forced-colors:active){.mt,.lmp,.sb12{forced-color-adjust:none}}
