@@ -32,11 +32,11 @@ const clamp01 = (v: number): number => Math.min(1, Math.max(0, v));
  */
 export function art(t: number): string {
   const T = t ? mod(t, loop) : loop;
-  /* 画像: 枠・山・太陽と、棒との区切りの線 */
+  /* 画像: 枠・山・太陽と、棒との区切りの線（区切りの線だけ細線） */
   let s =
-    P('c t', 'M4 4H44V44H4Z') +
-    P('c t', 'M4 36.8L16.8 20.8L24.8 29.6L32 24L44 38.4') +
-    P('c t', 'M31.2 13.6a4 4 0 1 0 8 0a4 4 0 1 0 -8 0') +
+    P('c', 'M4 4H44V44H4Z') +
+    P('c', 'M4 36.8L16.8 20.8L24.8 29.6L32 24L44 38.4') +
+    P('c', 'M31.2 13.6a4 4 0 1 0 8 0a4 4 0 1 0 -8 0') +
     P('c t', 'M50 4V44');
   /* 1 周の初めは、選び終えた絵の棒を縮めて消す（止まっている絵から途切れずに動き出す） */
   const clearing = T < T_CLEAR;
