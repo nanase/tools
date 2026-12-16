@@ -67,7 +67,7 @@ const HASH: Record<string, string> = {
   jv: 'e2f8298b670261ca',
   st: '422379bb019c2c5d',
   svg: 'a91d1ef39b41a28d',
-  tu: '2518ac7ff060cac8',
+  tu: 'dbac3d588c25af19',
   wv: 'b865a625b56f1bd2',
   lap: '93161dae6bd32936',
   smp: '70afa01a0a5cc389',

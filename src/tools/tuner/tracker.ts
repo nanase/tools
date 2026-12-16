@@ -147,7 +147,7 @@ export class HighPass {
 }
 
 /**
- * 音の出だしを見つける。5 ms ごとの平均の 2 乗が、直前 50 ms の最大の 4 倍（6 dB）を超え、gate を超えたら出だしとし、
+ * 音の出だしを見つける。5 ms ごとの 2 乗の平均が、直前 50 ms の最大の 4 倍（6 dB）を超え、gate を超えたら出だしとし、
  * その skip 秒後からを since（標本の番号）にする（撥弦の出だしの打撃音を窓に入れない）
  */
 export class Onset {
@@ -161,7 +161,7 @@ export class Onset {
   private readonly skip: number;
   constructor(
     fs: number,
-    /** 平均の 2 乗の下限（既定は実効値 −60 dBFS） */
+    /** 2 乗の平均の下限（既定は実効値 −60 dBFS） */
     private gate = 1e-6,
     skip = 0.03,
   ) {
