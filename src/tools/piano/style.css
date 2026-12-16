@@ -12,43 +12,120 @@
   .a-kb{grid-area:kb}
 }
 
-/* 鍵盤と弦。狭い画面では横にスクロールする */
-.kbw{overflow-x:auto;overscroll-behavior-x:contain;border:1px solid var(--line);border-radius:var(--r);background:var(--screen);box-shadow:inset 0 1px 3px rgb(0 0 0 / .12)}
-.kbw,.sgw{--kb-rim:var(--inset);--kb-s:#9aa2a8;--kb-wd:#737c83;--kb-w:#f4f5f1;--kb-b:#2a2f33;--kb-cu:#b08048}
+/* 鍵盤と弦。狭い画面では横にスクロールする。外枠と地は付けない（弦の図はケースの外形が縁になる） */
+.kbw{overflow-x:auto;overscroll-behavior-x:contain}
+.kbw,.sgw{--kb-w:#f4f5f1;--kb-b:#2a2f33;--kb-cu:#b08048}
+/* 弦の図の色: ケース（塗り・縁）・響板（地・縁と木目）・駒（塗り・光）・鉄骨（塗り・縁・光）・
+   ピン・アグラフ・弦（鳴っていない弦はすべて灰。巻線は太さで分ける）・ダンパーのフェルト（塗り・縁）。
+   フェルトは振動の黄・青と弦の灰から離した濃い緑（暗い配色では明るい緑）にし、縁を地の側の色で抜いて弦の上に浮かせる */
+.kbw{--kb-case:#dcc6a3;--kb-case-e:#886b48;--kb-wood:#f8f4ec;--kb-wood-e:#9c825f;
+  --kb-bridge:#8a6a3a;--kb-bridge-hi:#e8d3a5;--kb-plate:#d8dfdc;--kb-plate-e:#61717a;--kb-plate-hi:#f6f8f4;
+  --kb-pin:#3b434a;--kb-brass:#b08a3a;--kb-wire:#525f66;--kb-felt:#2f6b45;--kb-felt-e:#fbf8f1}
 @media (--dark){
-  :is(.kbw,.sgw){--kb-rim:var(--surface);--kb-s:#4a5258;--kb-wd:#6a737a;--kb-w:#d9dcd6;--kb-b:#15181a;--kb-cu:#8a6a3c}
+  :is(.kbw,.sgw){--kb-w:#d9dcd6;--kb-b:#15181a;--kb-cu:#8a6a3c}
+  .kbw{--kb-case:#3a3027;--kb-case-e:#9c8466;--kb-wood:#25221e;--kb-wood-e:#8a755a;
+    --kb-bridge:#aa8d5d;--kb-bridge-hi:#d8bf91;--kb-plate:#30444e;--kb-plate-e:#83989f;--kb-plate-hi:#536c74;
+    --kb-pin:#d1d8db;--kb-brass:#c9a85c;--kb-wire:#b5c0c6;--kb-felt:#8fd0a0;--kb-felt-e:#0c0f11}
+}
+/* 図の凡例（view.ts が今の図の分だけ出し、data-v に図を書く）。PC では図の中の右上に重ねる。弦の図は高音側のケースの上の空き、
+   弦の振動と楽譜は右端の秒の文字の左で、下の線や音符と重なっても読めるよう図の地の色を薄く敷く。
+   図が横にスクロールする狭い画面では図の上に 1 行で並べる。どちらも図を切り替えて凡例が変わっても枠の高さは変わらない */
+.pno-fig{position:relative}
+.pno-lg{display:flex;flex-wrap:nowrap;align-items:center;gap:6px 17px;height:calc(12px * 1.3);margin-bottom:8px;overflow:hidden;font:600 12px/1.3 var(--sans);color:var(--ink-2)}
+.pno-lg>span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.pno-lg b{font:700 12px/1 var(--mono);color:var(--ink)}
+.pno-lg .led{width:7px;height:7px}
+.pno-lsw{width:19px;height:5px;border:1px solid var(--ch1);border-radius:50%;background:color-mix(in srgb,var(--ch1) 36%,transparent)}
+@media (--pc){
+  .pno-lg{position:absolute;top:10px;right:14px;z-index:1;height:auto;margin:0;overflow:visible;pointer-events:none}
+  .pno-lg[data-v="vib"],.pno-lg[data-v="roll"]{top:5px;padding:3px 8px;border-radius:4px}
+  .pno-lg[data-v="vib"]{right:4.4%;background:color-mix(in srgb,var(--screen) 85%,transparent)}
+  .pno-lg[data-v="roll"]{right:5.6%;background:color-mix(in srgb,var(--pno-paper) 85%,transparent)}
 }
 /* 図と、鍵盤の上に重ねる canvas（弦の振動・楽譜。図の幅 1000、鍵盤の上端の少し上 264 までを覆う） */
 .kbx{position:relative;min-width:900px}
 .kbd{display:block;width:100%;height:auto;touch-action:pan-x pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
-/* 弦の振動は明るい配色でも暗い地に描くので、凡例の色も暗い配色の --ch1・--ch2 にそろえる */
-.a-kb .v-vib .sw{background:#ffd648}.a-kb .v-vib .sw.c2{background:var(--vf-ch2)}
+/* 弦の振動と楽譜の色（kbview.ts が読む）。打弦された弦は紫、共鳴弦と黒鍵の音は緑（ピアノのアクションのジャック）、
+   白鍵の音は青（同じくウィペン）。弦の線・時間の線、楽譜の地・1 つおきの小節の地・ペダルの溝と踏んでいる区間 */
+.a-kb{--pno-hit:#a03c8c;--pno-res:#1d7f52;--pno-res-in:#dceee1;--pno-wire:#aeb8b0;--pno-rule:#b8c1ba;
+  --pno-nw:#2a64b0;--pno-nwd:#1b4479;--pno-nk:#1d7f52;--pno-nkd:#125536;--pno-paper:#fbfcf8;--pno-band:#ecf1f2;--pno-trk:#e4e7e1;--pno-ped:#9aa2a8}
+@media (--dark){
+  .a-kb{--pno-hit:#e58ad6;--pno-res:#5fd09a;--pno-res-in:#183d31;--pno-wire:#4e5b5d;--pno-rule:#536166;
+    --pno-nw:#80acee;--pno-nwd:#b9d2f6;--pno-nk:#5fd09a;--pno-nkd:#a5e8c6;--pno-paper:#101416;--pno-band:#172126;--pno-trk:#1f2428;--pno-ped:#6a757d}
+}
+/* 凡例の見本: 打弦された弦（紫の面）・共鳴弦（緑の中空の輪郭）・音符（青と緑の柱）・ダンパーペダル（灰の溝と LED） */
+.pno-sw{display:inline-block;border-radius:2px}
+.pno-sw-hit{width:19px;height:9px;border:1.5px solid var(--pno-hit);background:color-mix(in srgb,var(--pno-hit) 28%,var(--screen));border-radius:50% 90% 90% 50%}
+.pno-sw-res{width:19px;height:6px;border:1.5px solid var(--pno-res);border-radius:60% 40% 60% 40%}
+.pno-sw-nw,.pno-sw-nk{width:5px;height:14px;background:var(--pno-nw)}
+.pno-sw-nk{margin-left:-3px;background:var(--pno-nk)}
+.pno-sw-ped{width:3px;height:14px;background:var(--pno-ped)}
+.pno-sw-led{width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--accent);box-shadow:0 0 4px var(--accent)}
 .kbc{position:absolute;left:0;top:0;width:100%;height:auto;aspect-ratio:1000/264;pointer-events:none}
-/* 弦のほかの図では、弦・ダンパー・振動・輪・打つ点を隠す */
-.kbd:not([data-view="str"]) :is(.kb-st,.kb-dmp,.kb-v,.kb-rips){display:none}
+/* 弦のほかの図では、弦の図（ケース・鉄骨・弦・ダンパー・振動・輪・打つ点）を隠す */
+.kbd:not([data-view="str"]) .pno-str{display:none}
 .kbd:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
-.kb-rim{fill:var(--kb-rim);stroke:var(--line-2);stroke-width:1}
-.kb-br{fill:none;stroke:var(--rail-2);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-.kb-ag{stroke:var(--line-2);stroke-width:2}
-.kb-s{fill:none;stroke:var(--kb-s)}
-.kb-s.wd{stroke:var(--kb-wd)}
+/* 弦の図: ケース・響板と木目・駒（影・塗り・光・縁） */
+.pno-case{fill:var(--kb-case);stroke:var(--kb-case-e);stroke-width:1.2;stroke-linejoin:round}
+.pno-board{fill:var(--kb-wood);stroke:var(--kb-wood-e);stroke-width:1.3}
+.pno-grain{fill:none;stroke:var(--kb-wood-e);stroke-width:.7;opacity:.15}
+.pno-br>path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.pno-br0{stroke:var(--kb-wood-e);stroke-width:10;opacity:.28}
+.pno-br1{stroke:var(--kb-bridge);stroke-width:8}
+.pno-br2{stroke:var(--kb-bridge-hi);stroke-width:3.5}
+.pno-br3{stroke:var(--kb-bridge);stroke-width:.8}
+/* 鉄骨: 外周（開口・長穴・丸穴を抜く）・二重の縁・台の縁の光・丸穴の縁の盛り上がり・支柱（胴・縁・稜線の光）・ボルト */
+.pno-plate{fill:var(--kb-plate);fill-rule:evenodd;stroke:var(--kb-plate-e);stroke-width:1.3;stroke-linejoin:round}
+.pno-dbl{fill:none;stroke:var(--kb-plate-e);stroke-width:1;stroke-linecap:round}
+.pno-ridge{fill:none;stroke:var(--kb-plate-hi);stroke-width:1.1}
+.pno-rh{fill:none;stroke:var(--kb-plate-hi);stroke-width:1.8}
+.pno-re{fill:none;stroke:var(--kb-plate-e);stroke-width:.6;opacity:.7}
+.pno-strut{fill:var(--kb-plate)}
+.pno-se{fill:none;stroke:var(--kb-plate-e);stroke-width:1.3}
+.pno-sh{fill:none;stroke:var(--kb-plate-hi);stroke-width:.9}
+.pno-bolt{fill:var(--kb-plate-hi);stroke:var(--kb-plate-e);stroke-width:.7}
+/* 手前の鉄骨の帯（上の縁の線は引かない）・カポ。ピンは長さ 0 の線を丸い端で描く（太さが直径） */
+.pno-band{fill:var(--kb-plate)}
+.pno-bandl{fill:none;stroke:var(--kb-plate-e);stroke-width:1.4;stroke-linejoin:round}
+.pno-capo{fill:none;stroke:var(--kb-plate-e);stroke-width:3.5;stroke-linecap:round}
+.pno-capohi{fill:none;stroke:var(--kb-plate-hi);stroke-width:1}
+.pno-pin,.pno-head2,.pno-agr,.pno-ham{fill:none;stroke-linecap:round}
+.pno-pin{stroke:var(--kb-pin)}
+.pno-hitch{stroke-width:2.8}
+.pno-tune{stroke-width:3.2}
+.pno-head{stroke-width:3.9}
+.pno-head2{stroke:var(--kb-plate-hi);stroke-width:1.5}
+.pno-agr{stroke:var(--kb-brass);stroke-width:3}
+.pno-ham{stroke:var(--kb-pin);stroke-width:2.6;opacity:.78}
+/* 弦: 振動しない部分（駒〜ヒッチピン、アグラフ〜チューニングピン）と、振動する部分（巻線は太く） */
+.pno-dead{fill:none;stroke:var(--kb-wire);stroke-width:.7;opacity:.6}
+.pno-dead2{opacity:.55}
+/* 動かない部品（ケース・響板・駒・鉄骨・ピン・振動しない弦）は層ごと地へ寄せて薄くする。
+   鳴っていない弦も、揺れている弦（振動の帯と線）より控えめにする */
+.pno-fix{opacity:.4}
+.kb-s{fill:none;stroke:var(--kb-wire);stroke-width:1;opacity:.5}
+.kb-s.wd{stroke-width:1.85;opacity:.6}
 .kb-s.vib{visibility:hidden}
-.kb-hl{fill:none;stroke:var(--ink-3);stroke-width:1;stroke-dasharray:3 3;opacity:.7}
-.kb-d{fill:var(--ink-3);opacity:.85}
-.kb-d.up{opacity:.35}
+/* ダンパー: 下りたフェルト（塗りと、地の側の色の縁）と、上がったときの輪郭（中の弦と振動は透けて見える）。
+   押している鍵の打つ点の黄の点 */
+.pno-dn{fill:var(--kb-felt);stroke:var(--kb-felt-e);stroke-width:1}
+.pno-dup{fill:none;stroke:var(--kb-felt);stroke-width:1.1;stroke-dasharray:2.2 1.4;opacity:.85}
+.pno-held{fill:var(--ch1);stroke:var(--screen);stroke-width:.7}
 /* 鍵: 押している鍵（手で押した鍵も、曲で押している鍵も）は赤く塗る。鍵の上のタッチはなぞってグリッサンドにする（図の横のスクロールは弦の所とスクロールバーで） */
 .kk{stroke:var(--line-2);stroke-width:.8;touch-action:none}
 .kk.w{fill:var(--kb-w)}
 .kk.b{fill:var(--kb-b)}
 .kk.on{fill:var(--key-on)}
-/* 振動（信号色）: 残像は帯、スローは線 */
-.kb-v{fill:none;stroke:var(--ch1);stroke-width:1.4;stroke-linejoin:round;pointer-events:none}
-.kb-v.band{fill:var(--ch1);fill-opacity:.35;stroke-width:.8;stroke-opacity:.8}
-.kb-rip{fill:none;stroke:var(--ch1);stroke-width:1.6;pointer-events:none}
+/* 振動（信号色）: 打弦された弦は黄（鍵を離した後は淡く）、共鳴だけで揺れている弦は青。残像は帯、スローは線 */
+.kb-v>path{fill:none;stroke-linejoin:round;pointer-events:none}
+.pno-vh,.pno-vt{stroke:var(--ch1);stroke-width:1.4}
+.pno-vr{stroke:var(--ch2);stroke-width:1}
+.kb-v.band>.pno-vh{fill:var(--ch1);fill-opacity:.42;stroke-width:1.2}
+.kb-v.band>.pno-vt{fill:var(--ch1);fill-opacity:.23;stroke-width:1;opacity:.8}
+.kb-v.band>.pno-vr{fill:var(--ch2);fill-opacity:.27;stroke-width:.8;opacity:.86}
+.kb-rip{fill:none;stroke:var(--ch1);stroke-width:1.2;pointer-events:none}
 .kb-hv{fill:var(--focus);opacity:.18;pointer-events:none}
 .kb-cur{fill:none;stroke:var(--focus);stroke-width:2;pointer-events:none}
-.kb-note{margin-left:auto}
-@media (--max-559){.kb-note{margin-left:0}}
 
 /* 弦の枠: 単位の列はセントが入る幅。下に弦のグラフ（表は読み上げ用に残す） */
 .a-str .prow{--uw:2.6rem}
