@@ -4,8 +4,9 @@
  *
  * 場面ごとに乱数と時刻を固定し（pin）、地方時は日本にそろえる。場面は互いに独立で、順番を入れ替えても同じ結果になる（CALC_REVERSE=1 で逆の順に動かして確かめる）
  */
-import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, describe, it, vi } from 'vitest';
 import { doc, pin, type Scenes, snapPath, unpin } from './support';
+import { matchTolerant } from './tolerant';
 
 const loaders = import.meta.glob<{ default: Scenes }>('./calcs/*.ts');
 
@@ -41,9 +42,7 @@ export function calcSuite(shard: number, shards: number): void {
           }
           unpin();
         }
-        await expect(doc(names.map((n): [string, unknown] => [n, got.get(n)]))).toMatchFileSnapshot(
-          snapPath('calc', tool),
-        );
+        await matchTolerant(doc(names.map((n): [string, unknown] => [n, got.get(n)])), snapPath('calc', tool));
       });
     });
   });

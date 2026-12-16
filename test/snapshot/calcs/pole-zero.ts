@@ -127,9 +127,17 @@ scenes['pz/peak と gainOf'] = () =>
       const pk = peak(s);
       /* 単位円の上の極では、最大の利得が丸め誤差で決まる巨大な値になる（∞にならない）ので、巨大かどうかだけを残す */
       if (k === '安定限界') return [k, { 巨大: pk.lm > 20, w: pk.w, one: gainOf(s, 'one'), dc: gainOf(s, 'dc') }];
+      /* 山が直流にあると、その周波数は丸め誤差で 1e-9 前後に散る。1e-6 rad 未満は 0 とみなす */
+      const shown = { ...pk, w: Math.abs(pk.w) < 1e-6 ? 0 : pk.w };
       return [
         k,
-        { pk, one: gainOf(s, 'one'), peak: gainOf(s, 'peak', pk), dc: gainOf(s, 'dc'), peak再計算: gainOf(s, 'peak') },
+        {
+          pk: shown,
+          one: gainOf(s, 'one'),
+          peak: gainOf(s, 'peak', pk),
+          dc: gainOf(s, 'dc'),
+          peak再計算: gainOf(s, 'peak'),
+        },
       ];
     }),
   );

@@ -4,15 +4,17 @@
  *
  * 落ちたときは SNAPSHOT_DUMP=<フォルダ> を付けて 2 回走らせ（変更の前後）、できた .log を diff する
  */
-import { afterAll, describe, expect, it } from 'vitest';
+import { afterAll, describe, it } from 'vitest';
 import { dumpLog, installDom, log, logSummary, pin, resetLog, type Scenes, show, snapPath, unpin } from './support';
+import { matchTolerant } from './tolerant';
 
 const loaders = import.meta.glob<{ default: () => Scenes }>('./figs/*.ts');
 
 /**
- * 描く値が環境（OS）で変わる場面。V8 の `x ** n`（n が 2 以外）は Windows と Linux で最終桁が違い（x ** 2 と exp・sin・log などは同じ）、
+ * 描く値が環境で変わる場面。V8 の Math.sin・exp・log などは CPU（arm64 と x64）で、`x ** n`（n が 2 以外）は OS で最終桁が違い、
  * その差が、カオスの軌道（分岐図の quartic）や、溶ける境目のある反復計算（配線の発熱の line-melt）で画素の位置まで広がる。
- * この場面は全体のハッシュを固定せず、呼び出しの数・手順・メソッドごとの回数と戻り値で固定する
+ * この場面は全体のハッシュを固定せず、呼び出しの数・手順・メソッドごとの回数と戻り値で固定する。
+ * 性質を確かめるテストへの置き換えは #481 の 2 本目で行う
  */
 const ENV_DEPENDENT: Record<string, string[]> = {
   bifurcation: ['quartic'],
@@ -46,7 +48,7 @@ export function figSuite(shard: number, shards: number): void {
           const extra = ret === undefined ? '' : `\nreturn ${show(ret)}`;
           parts.push(`## ${name}\n${logSummary(log().lines, ENV_DEPENDENT[tool]?.includes(name))}${extra}\n`);
         }
-        await expect(parts.join('\n')).toMatchFileSnapshot(snapPath('fig', tool));
+        await matchTolerant(parts.join('\n'), snapPath('fig', tool));
       });
     });
   });

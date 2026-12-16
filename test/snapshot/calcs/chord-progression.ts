@@ -82,7 +82,7 @@ import {
   VOICES,
   voicing,
 } from '../../../src/tools/chord-progression/theory';
-import { r9, type Scenes, str } from '../support';
+import { r9, type Scenes, str, strTol } from '../support';
 
 const C: Key = { t: 0, m: 'maj' },
   Am: Key = { t: 9, m: 'min' },
@@ -705,7 +705,7 @@ scenes['band/bandNotes スタイル別の 1 小節'] = () => {
         .join(' ');
       out[`${st} ${meter}`] = full
         ? { 数: notes.length, 声: byText, 内容: notes.map(fmtNote) }
-        : `${notes.length} 音 ${byText} ${str(notes.map(fmtNote).join('; '))}`;
+        : `${notes.length} 音 ${byText} ${strTol(notes.map(fmtNote).join('; '))}`;
     }
   return out;
 };

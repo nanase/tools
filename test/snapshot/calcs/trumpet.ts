@@ -65,7 +65,7 @@ import {
   radReflect,
   transfer,
 } from '../../../src/tools/trumpet/tmm';
-import { roundNums, type Scenes, str } from '../support';
+import { roundNums, type Scenes, str, strTol } from '../support';
 
 const scenes: Scenes = {};
 
@@ -354,7 +354,7 @@ const perf = (pc: Piece, data: PieceData, tempo: number, expr: 'plain' | 'phrase
     音の数: n.length,
     先頭: n.slice(0, head).map(pn),
     最後: n.slice(n.length - (head ? 1 : 0)).map(pn),
-    全体: str(n.map(pn).join('|')),
+    全体: strTol(n.map(pn).join('|')),
     合計: {
       d: n.reduce((a, x) => a + x.d, 0),
       span: n.reduce((a, x) => a + x.span, 0),

@@ -65,7 +65,7 @@ import {
   thickScale,
   XF,
 } from '../../../src/tools/pcb-coil/plot';
-import { type Scenes, str } from '../support';
+import { type Scenes, str, strTol } from '../support';
 
 const X0: Dims = { n: 5, dout: 40, w: 0.5, s: 0.5, t: 35 };
 const F = 13.56e6;
@@ -299,13 +299,13 @@ scenes['plot/figPlot'] = () =>
   Object.fromEntries(
     SHAPES.map((s) => {
       const r = figPlot(figArgs(s, 5, 40, 0.5, 0.5));
-      return [s.v, { ...r, coil: str(r.coil), pads: str(r.pads), dim: str(r.dim) }];
+      return [s.v, { ...r, coil: str(r.coil), pads: str(r.pads), dim: strTol(r.dim) }];
     }),
   );
 scenes['plot/figPlot 寸法を変える'] = () => {
   const run = (s: Shape, n: number, d: number, w: number, sp: number) => {
     const r = figPlot(figArgs(s, n, d, w, sp));
-    return { dv: r.dv, width: r.width, label: r.label, dim: str(r.dim), 点の数: r.coil.split('L').length };
+    return { dv: r.dv, width: r.width, label: r.label, dim: strTol(r.dim), 点の数: r.coil.split('L').length };
   };
   return {
     小さい: run(sh('sq'), 3, 2, 0.1, 0.1),

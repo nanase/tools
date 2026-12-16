@@ -5,7 +5,6 @@
  * client・playback・one-view・cmp-view・list-view・draw-input・cut-drag・state・compute・result・worker・fig・params・Theory は
  * DOM・Worker・描画・保存した値の読み出し・ページの状態に頼るので対象外
  */
-import { createHash } from 'node:crypto';
 import { ALGOS, runLimited } from '../../../src/tools/clustering/algos';
 import {
   ACC,
@@ -47,13 +46,14 @@ import { eigh, prim } from '../../../src/tools/clustering/graph';
 import { BRANCH } from '../../../src/tools/clustering/hierarchy';
 import { DEF_SEL, FAMILIES, findMethod, METHODS, methodOf } from '../../../src/tools/clustering/methods';
 import { bic } from '../../../src/tools/clustering/prototype';
-import { type Scenes, show } from '../support';
+import { fingerprint, type Scenes, show } from '../support';
 
 const scenes: Scenes = {};
-const sha = (v: unknown): string => createHash('sha1').update(show(v)).digest('hex').slice(0, 12);
+/* コマ・時刻は exp・log を通った小数なので、ハッシュでなく指紋（骨格のハッシュと数の要約）にする */
+const fp = (v: unknown): string => fingerprint(show(v));
 
 /**
- * Run の 1 行の要約。コマ・時刻・側の図・ラベルは全部の値のハッシュにして、小さな違いも見つける。
+ * Run の 1 行の要約。コマ・時刻・側の図・ラベルは、全部の値の指紋（fp）にして小さな違いも見つける。
  * 数は評価と回数、クラスタの大きさを読めるように残す
  */
 function digest(r: Run): string {
@@ -63,7 +63,7 @@ function digest(r: Run): string {
   return [
     `cl ${r.nc} noise ${r.noise} ari ${show(r.ari)} it ${r.iters} dist ${r.dist} sse ${show(r.sse)} ll ${show(r.ll)}`,
     `T ${show(r.T)} frames ${r.frames.length} sizes ${sizes.join(',')}`,
-    `L ${sha(Array.from(r.labels))} F ${sha(r.frames)} t ${sha(r.t)} S ${r.side ? sha(r.side) : '-'} st ${sha(r.frames.map((f) => f.st))}${r.softC ? ` soft ${r.softC.join(',')}` : ''}${r.subL ? ` sub ${r.subL.length}` : ''}`,
+    `L ${fp(Array.from(r.labels))} F ${fp(r.frames)} t ${fp(r.t)} S ${r.side ? fp(r.side) : '-'} st ${fp(r.frames.map((f) => f.st))}${r.softC ? ` soft ${r.softC.join(',')}` : ''}${r.subL ? ` sub ${r.subL.length}` : ''}`,
     JSON.stringify(r.frames[r.frames.length - 1].say),
   ].join(' | ');
 }

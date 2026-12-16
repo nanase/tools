@@ -44,7 +44,7 @@ import {
   windowDesign,
   windowOf,
 } from '../../../src/tools/fir/window';
-import { roundNums, type Scenes, str } from '../support';
+import { roundNums, type Scenes, str, strTol } from '../support';
 
 const scenes: Scenes = {};
 const RESPS: Resp[] = ['lowpass', 'highpass', 'bandpass', 'bandstop'];
@@ -298,7 +298,7 @@ scenes['export/summary と coefText'] = () => {
     const d = design(s);
     out[name] = {
       summary: summary(s, d),
-      txt: str(coefText(s, d, 'txt', 'f64')),
+      txt: strTol(coefText(s, d, 'txt', 'f64')),
       c32: coefText(s, d, 'c', 'f32'),
     };
   }

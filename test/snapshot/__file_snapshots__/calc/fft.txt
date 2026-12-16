@@ -91,7 +91,7 @@
 {
   m1: [0, 1],
   m3: [0, 4, 2, 6, 1, 5, 3, 7],
-  m5: Array(32) {min 0 max 31 mean 15.5 rms 18.0416186 sha 2cd66c9ee2ab head [0 16 8 24 4 20 12 28] spread [0 4 2 6 1 5 3 7]}
+  m5: Array(32) {min 0 max 31 mean 15.5 rms 18.0416186 sha 2cd66c9ee2ab blocks [11.3137085 17.8885438 14.4222051 21.5406592 12.8062485 19.6977156 16.1245155 23.4093998 12.0415946 18.7882942 15.2643375 22.4722051 13.6014705 20.6155281 17 24.3515913] head [0 16 8 24 4 20 12 28] spread [0 4 2 6 1 5 3 7]}
 }
 
 ## radix2/tw
@@ -584,8 +584,8 @@
     Xr: [0, 2, 0, 2]
   },
   64: {
-    Xi: Float64Array(64) {min 0 max 0 mean 0 rms 0 sha 868b7de536f9 head [0 0 0 0 0 0 0 0] spread [0 0 0 0 0 0 0 0]},
-    Xr: Float64Array(64) {min 0 max 16 mean 1 rms 4 sha 8f9bbde7e03a head [0 16 0 16 0 0 0 0] spread [0 0 0 0 0 0 0 0]}
+    Xi: Float64Array(64) {min 0 max 0 mean 0 rms 0 sha 868b7de536f9 blocks [0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] head [0 0 0 0 0 0 0 0] spread [0 0 0 0 0 0 0 0]},
+    Xr: Float64Array(64) {min 0 max 16 mean 1 rms 4 blocks [11.3137085 0 0 0 0 0 0 0 0 0 0 0 0 0 0 11.3137085] head [0 16 0 16 0 0 0 0] spread [0 0 0 0 0 0 0 0]}
   }
 }
 
@@ -600,8 +600,8 @@
     Xr: [0, 2, 0, 2]
   },
   64: {
-    Xi: Float64Array(64) {min 0 max 0 mean 0 rms 0 sha 868b7de536f9 head [0 0 0 0 0 0 0 0] spread [0 0 0 0 0 0 0 0]},
-    Xr: Float64Array(64) {min 0 max 16 mean 1 rms 4 sha 8f9bbde7e03a head [0 16 0 16 0 0 0 0] spread [0 0 0 0 0 0 0 0]}
+    Xi: Float64Array(64) {min 0 max 0 mean 0 rms 0 sha 868b7de536f9 blocks [0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] head [0 0 0 0 0 0 0 0] spread [0 0 0 0 0 0 0 0]},
+    Xr: Float64Array(64) {min 0 max 16 mean 1 rms 4 blocks [11.3137085 0 0 0 0 0 0 0 0 0 0 0 0 0 0 11.3137085] head [0 16 0 16 0 0 0 0] spread [0 0 0 0 0 0 0 0]}
   }
 }
 

@@ -25,7 +25,7 @@ import {
 import { coastDecel, Drive, NOTCH_STEP, V_TOP } from '../../../src/tools/vvvf/drive';
 import { ECHO, MOTOR_MIX, makeIr, makeMotorIr } from '../../../src/tools/vvvf/echo';
 import { railLevel, tri } from '../../../src/tools/vvvf/inverter';
-import { roundNums, type Scenes, str } from '../support';
+import { roundNums, type Scenes, strTol } from '../support';
 
 const scenes: Scenes = {};
 const IDS = Object.keys(CARS) as CarId[];
@@ -63,7 +63,7 @@ scenes['cars/表'] = () =>
   Object.fromEntries(
     IDS.map((id) => [
       id,
-      { 加速: str(CARS[id].acc.map(row).join('|')), ブレーキ: str(CARS[id].brk.map(row).join('|')) },
+      { 加速: strTol(CARS[id].acc.map(row).join('|')), ブレーキ: strTol(CARS[id].brk.map(row).join('|')) },
     ]),
   );
 scenes['cars/表の並びと範囲'] = () =>
@@ -129,7 +129,7 @@ scenes['cars/pick 全車種'] = () =>
         ['ブレーキ', CARS[id].brk],
       ] as const) {
         const fs = Array.from({ length: 81 }, (_, i) => i);
-        out[k] = str(
+        out[k] = strTol(
           fs
             .map((f) => {
               const p = pick(t, f);
