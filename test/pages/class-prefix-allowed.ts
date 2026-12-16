@@ -71,7 +71,7 @@ export const ALLOWED: Readonly<Record<string, string>> = {
     'a-ctl a-dr a-pl a-pole a-sc a-se kv l1 l2 ol pd-col pfig pfw pm pushbar rst-sim sc2w sep sp-ax sp-cl sp-ol sp-un wn',
   'pendulum-clock': 'go lens mw',
   piano:
-    'a-board a-hit a-kb a-midi a-play a-room a-wave band c3 kb-ag kb-br kb-cur kb-d kb-dmp kb-hl kb-hv kb-note kb-rim kb-rip kb-rips kb-s kb-st kb-v kbc kbd kbw kbx mkp pick sg-bar sg-lg sg-rd sgc sgw up v-vib vib wd',
+    'a-board a-hit a-kb a-midi a-play a-room a-wave band c3 kb-cur kb-hv kb-rip kb-s kb-v kbc kbd kbw kbx mkp pick sg-bar sg-lg sg-rd sgc sgw vib wd',
   'piano-action':
     'a-act a-info a-lab a-reg a-stg a-tip a-tl a-vel ag akb akb-l alab awrap bar bd busy cdot chl damper em f frames ft fth fx-l hammer hold hv jack key len mj mt nm no p-damper p-hammer p-jack p-key p-rep p-whippen push pushh rep rip row stl stl-n str vel velh whippen',
   pid: 'a-riv a-side ld li lp lt lu lv-cur lv-d lv-i lv-p lv-rl lv-th lv-u lv-w lvc pushbar rst-sim rv rvw s-ar wn',

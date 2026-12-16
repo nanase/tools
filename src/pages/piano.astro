@@ -33,20 +33,21 @@ import Theory from '../tools/piano/Theory.astro';
   <div class="tgrid" data-l="own">
     <Panel hid="hd-kb" title="鍵盤と弦" class="a-kb" fixed>
       <Seg slot="aux" id="p-kv" label="鍵盤の上の図" choices={[['str', '弦', '上から見た弦と、その振動'], ['vib', '弦の振動', '鍵ごとの弦の振れの大きさ（下から上へ流す）'], ['roll', '楽譜', '曲の音符（上から鍵盤へ落ちる）とダンパーペダル']]} value="str" />
-      <div class="sbar">
-        <span class="stag v-str"><i class="sw" aria-hidden="true"></i>弦の変位 <b id="kb-ex"></b></span>
-        <span class="stag v-str" id="kb-tm"></span>
-        <span class="stag v-vib" hidden><i class="sw" aria-hidden="true"></i>打弦された弦</span>
-        <span class="stag v-vib v-sym" hidden><i class="sw c2" aria-hidden="true"></i>共鳴弦</span>
-        <span class="stag v-roll" hidden><i class="sw" aria-hidden="true"></i>音符</span>
-        <span class="stag v-roll" hidden><i class="sw c2" aria-hidden="true"></i>ダンパーペダル</span>
-        <span class="stag"><span class="led" id="pedLed" aria-hidden="true"></span>ペダル</span>
-        <span class="stag kb-note" id="kb-note"></span>
-      </div>
-      <div class="kbw" id="kbw">
-        <div class="kbx">
-          <svg class="kbd" id="kbd" tabindex="0" role="group" aria-roledescription="鍵盤" aria-label="鍵盤と弦（上から見た図）。鍵か弦を押すと、その鍵を打ち、離すとダンパーが下りる。左右の矢印キーで半音、上下でオクターブを選び、Enter で打つ"></svg>
-          <canvas class="kbc" id="kbc" hidden aria-hidden="true"></canvas>
+      <div class="pno-fig">
+        <div class="pno-lg" id="kb-lg">
+          <span class="v-str"><i class="pno-lsw" aria-hidden="true"></i>弦の変位 <b id="kb-ex"></b></span>
+          <span class="v-str" id="kb-tm"></span>
+          <span class="v-vib" hidden><i class="pno-sw pno-sw-hit" aria-hidden="true"></i>打弦された弦</span>
+          <span class="v-vib v-sym" hidden><i class="pno-sw pno-sw-res" aria-hidden="true"></i>共鳴弦</span>
+          <span class="v-roll" hidden><i class="pno-sw pno-sw-nw" aria-hidden="true"></i><i class="pno-sw pno-sw-nk" aria-hidden="true"></i>音符</span>
+          <span class="v-roll" hidden><i class="pno-sw pno-sw-ped" aria-hidden="true"></i><i class="pno-sw pno-sw-led" aria-hidden="true"></i>ダンパーペダル</span>
+          <span class="pno-lg-ped"><span class="led" id="pedLed" aria-hidden="true"></span>ペダル</span>
+        </div>
+        <div class="kbw" id="kbw">
+          <div class="kbx">
+            <svg class="kbd" id="kbd" tabindex="0" role="group" aria-roledescription="鍵盤" aria-label="鍵盤と弦（上から見た図）。鍵か弦を押すと、その鍵を打ち、離すとダンパーが下りる。左右の矢印キーで半音、上下でオクターブを選び、Enter で打つ"></svg>
+            <canvas class="kbc" id="kbc" hidden aria-hidden="true"></canvas>
+          </div>
         </div>
       </div>
       <p class="sr" id="kb-live" aria-live="polite"></p>

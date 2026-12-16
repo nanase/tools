@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { KEY_HI, KEY_LO } from '../src/lib/acoustics/piano/strings';
-import { levelOf, pedalSpans, rollWindow } from '../src/tools/piano/kbview';
+import { ageY, HIST_S, levelOf, pedalSpans, ROLL_S, rollWindow } from '../src/tools/piano/kbview';
 import { keyAtX, keyMid, velOf } from '../src/tools/piano/keys';
 import { linTicks, logTicks } from '../src/tools/piano/strgraph';
 
@@ -15,6 +15,12 @@ describe('弦の振動', () => {
     expect(levelOf(0)).toBe(0);
     expect(levelOf(0.04)).toBe(0);
     expect(levelOf(0.5)).toBeGreaterThan(levelOf(0.2));
+  });
+  it('高さは等間隔で、今が鍵盤の上、履歴の終わりが上端。流れる速さは楽譜と同じで、4 秒分より少し長い', () => {
+    expect(ageY(HIST_S)).toBeCloseTo(0, 9);
+    for (let a = 0; a < HIST_S; a += 0.5) expect(ageY(a) - ageY(a + 0.5)).toBeCloseTo((ageY(0) - ageY(1)) / 2, 9);
+    expect(HIST_S).toBeGreaterThan(ROLL_S);
+    expect(HIST_S).toBeLessThan(ROLL_S * 1.1);
   });
   it('弦の振れは、モードの大きさ × 角周波数の和で、減衰とダンパーで小さくなる', () => {
     const v = {
@@ -53,6 +59,12 @@ describe('楽譜の図', () => {
   });
   it('小節の頭は番号付きで、今の小節の頭も含む', () => {
     expect(rollWindow(notes, starts, 4, [], 4.2, sec(4.2)).bars.map((b) => b.n)).toEqual([2, 3]);
+  });
+  it('今の小節の番号（小節の頭ちょうどはその小節）', () => {
+    expect(rollWindow(notes, starts, 4, [], 6, sec(6)).cur).toBe(2);
+    expect(rollWindow(notes, starts, 4, [], 8, sec(8)).cur).toBe(3);
+    expect(rollWindow(notes, starts, 4, [], 0, sec(0)).cur).toBe(1);
+    expect(rollWindow(notes, [1, 5], 4, [], 0.5, sec(0.5)).cur).toBe(0);
   });
   it('ペダルの区間は範囲にかかるものだけ', () => {
     const v = rollWindow(

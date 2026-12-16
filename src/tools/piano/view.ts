@@ -71,15 +71,23 @@ export function createView(c: ViewCtx) {
   const kbc = new KbCanvas($<HTMLCanvasElement>('#kbc'), {
     vels: () => keys.vels(nowS()),
     roll: () => rollNow(),
+    /* ペダルの LED（play.ts・midi.ts が点ける）と同じ状態を描く */
+    pedal: () => $('#pedLed').classList.contains('on'),
   });
   function setKbView(v: KbView): void {
     keys.setView(v);
     kbc.setMode(v);
     kbBar();
   }
+  /** 表示の設定を凡例と弦の振動の図に映す（表示の設定を変えるたびと、図を切り替えたときに呼ぶ） */
   function kbBar(): void {
     const v = kv.value;
-    for (const el of document.querySelectorAll<HTMLElement>('.a-kb .sbar [class*="v-"]'))
+    /* 共鳴弦を描かなくしたら、弦の振動の図も記録した共鳴を消す */
+    kbc.setRes(sym.value === 'on');
+    /* 凡例（図に重ねる）は今の図の分だけ出す。ペダルの LED はほかの図の canvas も読むので、隠しても点け消しは続く */
+    const lg = $('#kb-lg');
+    lg.dataset.v = v;
+    for (const el of lg.querySelectorAll<HTMLElement>(':scope > [class*="v-"]'))
       el.hidden = !el.classList.contains(`v-${v}`) || (el.classList.contains('v-sym') && sym.value !== 'on');
     $('#sl-row').hidden = nv.value !== 'slow';
     txt('#kb-ex', `×${ex.value}`);
@@ -226,7 +234,6 @@ export function createView(c: ViewCtx) {
     txt('#o-tds', td ? '鍵を離したあとの第 1 部分音の T60' : 'ダンパーなし');
     html('#o-y', `${(cabs(y) * 1000).toFixed(3)}<span class="u">mm/(s·N)</span>`);
     txt('#o-ys', `第 1 部分音の周波数で、実部 ${(y.re * 1000).toFixed(3)} mm/(s·N)`);
-    txt('#kb-note', `${noteName(k)}  ${fmtR(f1, 'Hz', 4)}`);
     /* 代入した式 */
     const f0 = Math.sqrt(s.T / s.mu) / (2 * s.L);
     let h = `<math display="block"><msub><mi>f</mi><mn>1</mn></msub><mo>=</mo><mfrac><mn>1</mn><mrow><mn>2</mn><mo>×</mo>${mn(s.L.toFixed(4))}</mrow></mfrac><msqrt><mfrac>${mn(s.T.toFixed(1))}${mexp(s.mu, 3)}</mfrac></msqrt><msqrt><mrow><mn>1</mn><mo>+</mo>${mexp(B, 2)}</mrow></msqrt><mo>=</mo>${mn((f0 * Math.sqrt(1 + B)).toFixed(2))}<mi mathvariant="normal">Hz</mi></math>`;

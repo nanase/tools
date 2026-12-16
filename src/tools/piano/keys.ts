@@ -1,10 +1,12 @@
 /**
  * 鍵盤と弦の図（グランドピアノを上から見た向き。手前に鍵盤、奥へ弦が伸び、低音が左）。
- * 弦の長さは実際の長さの LEN_EXP 乗に比例させ（高音の短い弦も見えるように）、弦の間隔と振動の幅は見やすいように
- * 広げて描く。弦の上の位置（打つ点・ダンパー・振動）は、弦の長さに対する比で描く。
- * ハンマーが打つ点・ダンパー・駒を示し、鳴っている弦の振動（残像・スロー）を描く。振動を描いている間は、
- * その弦の止まった線を隠す。ダンパーが上がっている弦の共鳴も描く（駒を通して揺れ始め、モードごとに持ち主の鍵の
- * ダンパーが下りると止まる）。鍵や弦を押して弾く操作を受ける
+ * 弦は半音ごとに等間隔に並べ、長さは実際の長さの LEN_EXP 乗に比例する分に一定の長さを足して描く（高音の短い弦も
+ * 見えるように）。振動の幅は見やすいように広げて描く。弦の上の位置（打つ点・ダンパー・振動）は、弦の長さに対する比で描く。
+ * ケース・響板・鉄骨・駒・ピンは、弦の奥の端（駒）の位置から作る（frame.ts）。
+ * ハンマーが打つ点・ダンパーを示し、鳴っている弦の振動（残像・スロー）を描く。振動を描いている間は、
+ * その弦の止まった線を隠す。打弦された弦は黄（鍵を離した後は淡く）、共鳴だけで揺れている弦は青で描く。
+ * ダンパーが上がっている弦の共鳴は、駒を通して揺れ始め、モードごとに持ち主の鍵の
+ * ダンパーが下りると止まる。鍵や弦を押して弾く操作を受ける
  * （押したまま動かすと、ポインタの入った鍵を押し、前の鍵を離す。グリッサンド）。振動は音と同じく、ダンパーが
  * 下りると（鍵を離していてペダルも踏んでいない）止まる。画面で 0.5 px より小さい間は描かず、打ったときより
  * 60 dB 小さくなったら（聞こえなくなる目安）消す
@@ -16,6 +18,7 @@ import { keySpan } from '@lib/music/keyboard';
 import { isBlack } from '@lib/music/note';
 import { svgEl } from '@lib/ui/dom';
 import { svgPt } from '@lib/ui/svg-point';
+import { DMP_GAP, DMP_LEN, FRONT_Y, hitDots, PIN_GAP, sceneSvg, TUNE_Y } from './frame';
 
 /** 図の座標: 幅・高さ、鍵盤の左右の端と上端、白鍵・黒鍵の長さ、弦の手前の端 */
 const W = 1000,
@@ -25,19 +28,19 @@ const W = 1000,
   KY = 268,
   WH = 78,
   BH = 48,
-  SY0 = 252;
-/** 最も長い弦を描く長さ（1.6 m より短いピアノは、1.6 m に対する比で短く描く）と、長さを縮める指数 */
-const LEN_PX = 234,
+  SY0 = FRONT_Y;
+/**
+ * 弦を描く長さ: LEN_MIN + LEN_PX × (弦長 / LEN_REF の比) ^ LEN_EXP。1.6 m より短いピアノは、1.6 m に対する比で
+ * 短く描く。最も長い弦で LEN_MIN + LEN_PX（奥にケースと鉄骨を描く分を空ける）
+ */
+const LEN_MIN = 50,
+  LEN_PX = 162,
   LEN_EXP = 0.6,
   LEN_REF = 1.6;
 /** 弦の間隔（半音あたり） */
 const SP = (KX1 - KX0) / KEYS;
-/** ダンパーを描く幅・弦を描く長さに対する長さの比と、その上限・下限・打つ点からの隙間（図の単位） */
-const DMP_W = SP * 0.46,
-  DMP_FRAC = 0.08,
-  DMP_MAX = 16,
-  DMP_MIN = 8,
-  DMP_GAP = 3;
+/** ダンパーのフェルトを描く幅（図の単位。長さと打つ点からの隙間は frame.ts） */
+const DMP_W = 5.8;
 /** 振動を描く点の数・残像を作る位相の数・足す部分音の数 */
 const PTS = 24,
   PHASES = 8,
@@ -104,12 +107,11 @@ export const damperFade = (s: Pick<Sounding, 'damp' | 'sd'>, t: number): number 
 
 /** 1 つの鍵の弦（描く寸法） */
 export interface KeyGeo {
-  /** 弦長 [m]・打つ点（手前の端から） [m]・ダンパーのある鍵か・巻弦か・外径 [m] */
+  /** 弦長 [m]・打つ点（手前の端から） [m]・ダンパーのある鍵か・巻弦か */
   L: number;
   x0: number;
   damper: boolean;
   wound: boolean;
-  d: number;
 }
 
 /**
@@ -237,6 +239,15 @@ export const FIG_W = W,
   FIG_H = H,
   FIG_KY = KY;
 
+/** 鍵ごとの弦を描く長さ（図の単位）。Ls は鍵ごとの弦長 [m] */
+export function drawLens(Ls: readonly number[]): Float64Array<ArrayBuffer> {
+  const Lref = Math.max(LEN_REF, ...Ls);
+  return Float64Array.from(Ls, (L) => LEN_MIN + LEN_PX * (L / Lref) ** LEN_EXP);
+}
+
+/** 弦の横位置（図の単位。半音ごとに等間隔） */
+export const stringX = (key: number): number => KX0 + (key - KEY_LO + 0.5) * SP;
+
 /** 鍵の四角 [x, y, 幅, 高さ]（図の単位） */
 export function keyRect(key: number): [number, number, number, number] {
   const [x, w] = keySpan(KEY_LO, KEY_HI, key, KX0, KX1);
@@ -248,6 +259,12 @@ export const keyMid = (key: number): number => {
   const [x, , w] = keyRect(key);
   return x + w / 2;
 };
+
+/** 押すと打鍵になる弦の縦の範囲: 描いた弦の全長（奥はヒッチピン、手前はチューニングピン）とその周り */
+const STR_PAD = 4;
+export function stringSpan(bridgeY: number): [number, number] {
+  return [bridgeY - PIN_GAP - STR_PAD, Math.max(...TUNE_Y) + STR_PAD];
+}
 
 /** 横位置 x（図の単位）の鍵（黒鍵の幅の中なら黒鍵、ほかは白鍵。外なら null） */
 export function keyAtX(x: number): number | null {
@@ -314,7 +331,14 @@ export class Keys {
   private rips: { x: number; y: number; t0: number; r: number; s: number }[] = [];
   private readonly gStatic: SVGGElement;
   private readonly gDamp: SVGGElement;
-  private readonly gVib: SVGPathElement;
+  /** 振動: 押している鍵の打弦された弦・鍵を離した後の打弦された弦・共鳴だけで揺れている弦 */
+  private readonly gVib: SVGGElement;
+  private readonly vHeld: SVGPathElement;
+  private readonly vTail: SVGPathElement;
+  private readonly vRes: SVGPathElement;
+  /** 打つ点の印と、押している鍵の打つ点の黄の点 */
+  private readonly gHam: SVGGElement;
+  private readonly gHeld: SVGGElement;
   private readonly gRip: SVGGElement;
   private readonly keyEls: SVGRectElement[] = [];
   /** 鍵ごとの止まった弦の線と、振動を描いているので隠している鍵 */
@@ -333,10 +357,17 @@ export class Keys {
   ) {
     this.gl = new Gliss((k, d) => this.opt.onKey(k, d));
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-    this.gStatic = el('g', 'kb-st', svg);
-    this.gDamp = el('g', 'kb-dmp', svg);
-    this.gVib = el('path', 'kb-v', svg);
-    this.gRip = el('g', 'kb-rips', svg);
+    /* 弦の図だけの部分（ほかの図では隠す）。ダンパーは振動している弦の上でも見えるよう、振動と輪の上に描く */
+    const gs = el('g', 'pno-str', svg);
+    this.gStatic = el('g', 'kb-st', gs);
+    this.gVib = el('g', 'kb-v', gs);
+    this.vRes = el('path', 'pno-vr', this.gVib);
+    this.vTail = el('path', 'pno-vt', this.gVib);
+    this.vHeld = el('path', 'pno-vh', this.gVib);
+    this.gRip = el('g', 'kb-rips', gs);
+    this.gDamp = el('g', 'kb-dmp', gs);
+    this.gHam = el('g', 'pno-hm', gs);
+    this.gHeld = el('g', 'pno-held', gs);
     const gk = el('g', 'kb-keys', svg);
     const order = [...Array.from({ length: KEYS }, (_, i) => i + KEY_LO).filter((k) => !isBlack(k))];
     order.push(...Array.from({ length: KEYS }, (_, i) => i + KEY_LO).filter(isBlack));
@@ -367,7 +398,7 @@ export class Keys {
 
   /* ---------- 座標 ---------- */
   private sx(key: number): number {
-    return KX0 + (key - KEY_LO + 0.5) * SP;
+    return stringX(key);
   }
   /** 手前の端からの距離 [m] → y */
   private sy(key: number, m: number): number {
@@ -378,10 +409,10 @@ export class Keys {
   /* ---------- 設定 ---------- */
   setGeo(g: KeyGeo[]): void {
     this.geo = g;
-    const Lref = Math.max(LEN_REF, ...g.map((x) => x.L));
-    this.len = Float64Array.from(g, (x) => LEN_PX * (x.L / Lref) ** LEN_EXP);
+    this.len = drawLens(g.map((x) => x.L));
     this.drawStatic();
     this.drawDampers();
+    this.drawHeld();
     this.kick();
   }
   setExag(k: number): void {
@@ -441,6 +472,7 @@ export class Keys {
     this.logDamper(key);
     this.keyEls[key - KEY_LO]?.classList.toggle('on', on);
     this.drawDampers();
+    this.drawHeld();
   }
   /** すべての鍵を離した表示にする */
   upAll(): void {
@@ -454,6 +486,7 @@ export class Keys {
     this.down.clear();
     for (const k of ks) this.logDamper(k);
     this.drawDampers();
+    this.drawHeld();
   }
   /** ペダル。離すと、押していない鍵の弦のダンパーが下りる */
   setPedal(on: boolean): void {
@@ -545,41 +578,28 @@ export class Keys {
   }
 
   /* ---------- 描画 ---------- */
+  /** 鍵ごとの弦の横位置・駒の y・打つ点の y（図の単位） */
+  private sceneGeo() {
+    const ks = this.geo.map((_, i) => i + KEY_LO);
+    return {
+      x: ks.map((k) => this.sx(k)),
+      bridge: ks.map((k, i) => this.sy(k, this.geo[i].L)),
+      hit: ks.map((k, i) => this.sy(k, this.geo[i].x0)),
+    };
+  }
+
+  /** ケース・響板・鉄骨・駒・ピンと、止まった弦（巻弦は太く）。打つ点の印 */
   private drawStatic(): void {
-    const g = this.geo;
-    if (!g.length) return;
-    let h = '';
-    /* 枠（弦の奥の端をなぞる外形）と響板 */
-    const ends = g.map((x, i) => [this.sx(i + KEY_LO), this.sy(i + KEY_LO, x.L)] as const),
-      top = Math.min(...ends.map((e) => e[1])) - 14;
-    let rim = `M${KX0 - 4} ${SY0 + 8}L${KX0 - 4} ${top.toFixed(1)}`;
-    for (let i = 0; i < ends.length; i += 4) rim += `L${(ends[i][0] + 6).toFixed(1)} ${(ends[i][1] - 12).toFixed(1)}`;
-    rim += `L${KX1 + 4} ${(ends[ends.length - 1][1] - 12).toFixed(1)}L${KX1 + 4} ${SY0 + 8}Z`;
-    h += `<path class="kb-rim" d="${rim}"/>`;
-    /* 駒（高音の駒と、巻弦の低音の駒） */
-    let tb = '',
-      bb = '';
-    g.forEach((x, i) => {
-      const p = `${this.sx(i + KEY_LO).toFixed(1)} ${(this.sy(i + KEY_LO, x.L) - 1.5).toFixed(1)}`;
-      if (x.wound) bb += `${bb ? 'L' : 'M'}${p}`;
-      else tb += `${tb ? 'L' : 'M'}${p}`;
+    if (!this.geo.length) return;
+    const sg = this.sceneGeo(),
+      { back, front } = sceneSvg(sg);
+    /* 動かない部品は薄い層にまとめ、揺れる弦・ダンパー・打つ点の印より控えめに見せる */
+    let h = `<g class="pno-fix">${back}</g>`;
+    this.geo.forEach((x, i) => {
+      h += `<path class="kb-s${x.wound ? ' wd' : ''}" d="M${sg.x[i].toFixed(1)} ${SY0}V${sg.bridge[i].toFixed(1)}"/>`;
     });
-    h += `<path class="kb-br" d="${tb}"/><path class="kb-br" d="${bb}"/>`;
-    /* 弦の手前の端（アグラフ）の線 */
-    h += `<path class="kb-ag" d="M${KX0} ${SY0}H${KX1}"/>`;
-    /* 弦（巻弦は太く濃く） */
-    g.forEach((x, i) => {
-      const xs = this.sx(i + KEY_LO).toFixed(1),
-        w = Math.max(0.7, Math.min(3, x.d * 1000 * 0.55));
-      h += `<path class="kb-s${x.wound ? ' wd' : ''}" style="stroke-width:${w.toFixed(2)}" d="M${xs} ${SY0}V${this.sy(i + KEY_LO, x.L).toFixed(1)}"/>`;
-    });
-    /* 打つ点を結ぶ線 */
-    let hl = '';
-    g.forEach((x, i) => {
-      hl += `${i ? 'L' : 'M'}${this.sx(i + KEY_LO).toFixed(1)} ${this.sy(i + KEY_LO, x.x0).toFixed(1)}`;
-    });
-    h += `<path class="kb-hl" d="${hl}"/>`;
-    this.gStatic.innerHTML = h;
+    this.gStatic.innerHTML = `${h}<g class="pno-fix">${front}</g>`;
+    this.gHam.innerHTML = hitDots(sg);
     this.strEls = Array.from(this.gStatic.querySelectorAll<SVGPathElement>('.kb-s'));
     this.vib.clear();
   }
@@ -599,21 +619,29 @@ export class Keys {
   }
 
   /**
-   * ダンパー（鍵を押しているか、ペダルを踏んでいれば上がり、薄く描く）。フェルトは弦に沿って長いので、打つ点のすぐ
-   * 奥から弦に沿って縦長に描く
+   * ダンパー: 下りているときは塗ったフェルトを弦の上に、上がっている（鍵を押しているか、ペダルを踏んでいる）ときは
+   * 輪郭だけを描く。フェルトは打つ点のすぐ奥から弦に沿って縦長に置く
    */
   private drawDampers(): void {
-    const g = this.geo;
     let h = '';
-    g.forEach((x, i) => {
+    this.geo.forEach((x, i) => {
       if (!x.damper) return;
       const k = i + KEY_LO,
         up = this.pedal || this.down.has(k),
-        len = Math.max(DMP_MIN, Math.min(DMP_MAX, DMP_FRAC * this.len[i])),
         y0 = this.sy(k, x.x0) - DMP_GAP;
-      h += `<rect class="kb-d${up ? ' up' : ''}" x="${(this.sx(k) - DMP_W / 2).toFixed(1)}" y="${(y0 - len).toFixed(1)}" width="${DMP_W.toFixed(1)}" height="${len.toFixed(1)}" rx="1.5"/>`;
+      h += `<rect class="${up ? 'pno-dup' : 'pno-dn'}" x="${(this.sx(k) - DMP_W / 2).toFixed(1)}" y="${(y0 - DMP_LEN).toFixed(1)}" width="${DMP_W}" height="${DMP_LEN}" rx="1.5"/>`;
     });
     this.gDamp.innerHTML = h;
+  }
+
+  /** 押している鍵の弦の、打つ点の黄の点 */
+  private drawHeld(): void {
+    let h = '';
+    for (const k of this.down) {
+      const g = this.geo[k - KEY_LO];
+      if (g) h += `<circle cx="${this.sx(k).toFixed(1)}" cy="${this.sy(k, g.x0).toFixed(1)}" r="2.6"/>`;
+    }
+    this.gHeld.innerHTML = h;
   }
 
   private kick(): void {
@@ -630,17 +658,24 @@ export class Keys {
       const p = this.pend.shift() as { key: number; s: Sounding };
       this.start(p.key, p.s);
     }
-    let d = '';
+    /* 打弦された弦（押している鍵・離した鍵）と、共鳴だけで揺れている弦 */
+    let dh = '',
+      dt = '',
+      dr = '';
     const drawn = new Set<number>();
     for (const key of new Set([...this.snd.keys(), ...this.res.keys()])) {
       const r = this.drawString(key, now);
       if (r === null) {
         this.snd.delete(key);
         this.res.delete(key);
-      } else d += r;
+      } else if (r && !this.snd.has(key)) dr += r;
+      else if (r && this.down.has(key)) dh += r;
+      else dt += r;
       if (r) drawn.add(key);
     }
-    this.gVib.setAttribute('d', d);
+    this.vHeld.setAttribute('d', dh);
+    this.vTail.setAttribute('d', dt);
+    this.vRes.setAttribute('d', dr);
     this.hideStrings(drawn);
     this.gVib.classList.toggle('band', this.mode !== 'slow');
     const rip = this.drawRips(now);
@@ -765,7 +800,9 @@ export class Keys {
     const k = Math.round((x - KX0) / SP - 0.5) + KEY_LO;
     if (k < KEY_LO || k > KEY_HI) return null;
     const g = this.geo[k - KEY_LO];
-    return g && y >= this.sy(k, g.L) - 6 && y <= SY0 + 6 ? k : null;
+    if (!g) return null;
+    const [y0, y1] = stringSpan(this.sy(k, g.L));
+    return y >= y0 && y <= y1 ? k : null;
   }
 
   private showRect(rc: SVGRectElement, key: number | null): void {

@@ -129,7 +129,6 @@ function rebuildNow(): void {
       x0: km.x0,
       damper: km.s.key < NO_DAMPER,
       wound: km.s.wound,
-      d: km.s.d,
     })),
   );
   table();
