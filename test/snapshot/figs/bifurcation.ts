@@ -2,6 +2,7 @@ import { BifFig, type BifState, drawCob, drawTs, LyFig, lamAt, readCol } from '.
 import { MAPS, type MapId } from '../../../src/tools/bifurcation/map';
 import { MAP_INFO, type View } from '../../../src/tools/bifurcation/params';
 import { canvas, type Scenes } from '../support';
+import type { Tolerances } from '../tolerant';
 
 /** 分岐図・リアプノフ指数・クモの巣図・時系列を、写像ごとの既定の範囲と r で描く。拡大・掃引中・ドラッグの四角も */
 export default (): Scenes => {
@@ -41,3 +42,9 @@ export default (): Scenes => {
   out['logistic-flip'] = () => all(state('logistic', { r: 3.5 }, { r0: 3.4, r1: 3.6, y0: 0.28, y1: 0.92, flip: true }));
   return out;
 };
+
+/**
+ * neuron の既定の r = 0.65 はカオスで、tanh の最後のビットの違い（CPU で違う）が指数を揺らす。
+ * 超越関数の結果を 1 ulp ずらした 40 回の計算で、4σ が指数の 9.9 %。ほかの写像の既定の r は周期か、+ と * だけの写像
+ */
+export const tolerance: Tolerances = { neuron: 0.2 };

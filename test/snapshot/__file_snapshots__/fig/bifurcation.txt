@@ -6,7 +6,7 @@ return {
 }
 
 ## sine
-ops 2173  steps 64293c1cf06a  all 0288618206a9
+ops 2173  steps 64293c1cf06a  all （環境で変わる）
   lineTo×1016 beginPath×294 fill×191 arc×190 moveTo×130 strokeStyle=×106 stroke×101 fillText×40 fillStyle=×17 textAlign=×16 textBaseline=×16 lineWidth=×12 font=×8 height=×5 setTransform×5 strokeRect×5 width=×5 fillRect×4 clip×2 rect×2 restore×2 save×2 setLineDash×2 drawImage×1 putImageData×1
 return {
   lam: -0.310457834
@@ -34,21 +34,21 @@ return {
 }
 
 ## gauss
-ops 2161  steps 2c1c597f3af6  all 3cf129e5d145
+ops 2161  steps 2c1c597f3af6  all （環境で変わる）
   lineTo×1012 beginPath×294 fill×191 arc×190 moveTo×126 strokeStyle=×106 stroke×101 fillText×36 fillStyle=×17 textAlign=×16 textBaseline=×16 lineWidth=×12 font=×8 height=×5 setTransform×5 strokeRect×5 width=×5 fillRect×4 clip×2 rect×2 restore×2 save×2 setLineDash×2 drawImage×1 putImageData×1
 return {
   lam: -0.00527895526
 }
 
 ## ricker
-ops 2161  steps 2c1c597f3af6  all f75a087375e6
+ops 2161  steps 2c1c597f3af6  all （環境で変わる）
   lineTo×1012 beginPath×294 fill×191 arc×190 moveTo×126 strokeStyle=×106 stroke×101 fillText×36 fillStyle=×17 textAlign=×16 textBaseline=×16 lineWidth=×12 font=×8 height=×5 setTransform×5 strokeRect×5 width=×5 fillRect×4 clip×2 rect×2 restore×2 save×2 setLineDash×2 drawImage×1 putImageData×1
 return {
   lam: -0.0503077631
 }
 
 ## neuron
-ops 2179  steps 00d4ed0a1821  all a1a929b91aa7
+ops 2179  steps 00d4ed0a1821  all （環境で変わる）
   lineTo×1018 beginPath×294 fill×191 arc×190 moveTo×132 strokeStyle=×106 stroke×101 fillText×42 fillStyle=×17 textAlign=×16 textBaseline=×16 lineWidth=×12 font=×8 height=×5 setTransform×5 strokeRect×5 width=×5 fillRect×4 clip×2 rect×2 restore×2 save×2 setLineDash×2 drawImage×1 putImageData×1
 return {
   lam: 0.348606948

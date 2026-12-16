@@ -31,6 +31,7 @@ import type { View } from '../../../src/tools/bifurcation/params';
 import { MapVoice, pitchOf, SOUND0, type SoundParams } from '../../../src/tools/bifurcation/sound';
 import { cleaned } from '../calc-util';
 import type { Scenes } from '../support';
+import type { Tolerances } from '../tolerant';
 
 const IDS = Object.keys(MAPS) as MapId[];
 /** 写像ごとの代表のパラメータ（周期 → カオスの順） */
@@ -110,9 +111,19 @@ scenes['map/Walker エノンが逃げる'] = () => {
 scenes['map/iterate'] = () =>
   Object.fromEntries(IDS.map((id) => [id, [0, 1, 10, 100].map((n) => iterate(MAPS[id], RS[id][1], MAPS[id].x0, n))]));
 
-/* map: リアプノフ指数と周期 */
-scenes['map/lyapunov'] = () =>
-  Object.fromEntries(IDS.map((id) => [id, RS[id].map((r) => lyapunov(MAPS[id], r, MAPS[id].x0, 200, 600))]));
+/*
+ * map: リアプノフ指数と周期。指数が正（カオス）とそれ以外（周期。0 と、逃げた軌道の NaN も）で場面を分ける。符号が変わると、値が場面の間を移って骨格が変わる。
+ * カオスの指数は軌道の取り方で揺れるので、20000 回の平均にして揺れを小さくする（下の tolerance）
+ */
+const lyap = (chaos: boolean) =>
+  Object.fromEntries(
+    IDS.map((id) => [
+      id,
+      RS[id].map((r) => lyapunov(MAPS[id], r, MAPS[id].x0, 1000, 20000)).filter((v) => v > 0 === chaos),
+    ]),
+  );
+scenes['map/lyapunov 周期'] = () => lyap(false);
+scenes['map/lyapunov カオス'] = () => lyap(true);
 scenes['map/period'] = () =>
   Object.fromEntries(IDS.map((id) => [id, RS[id].map((r) => period(MAPS[id], r, MAPS[id].x0, 1000, 64))]));
 scenes['map/period 許容と上限'] = () => [
@@ -246,3 +257,19 @@ scenes['sound/MapVoice 逃げた値の始め直し'] = () => {
 cleaned(scenes, ['map/f・dx・dr']);
 
 export default scenes;
+
+/**
+ * カオスの軌道は、sin・exp・tanh・pow の最後のビットの違い（CPU と OS で違う）を育てるので、環境で値が変わる。
+ * 許容は、超越関数の結果を 1 ulp ずらした 40 回の計算の広がり（標準偏差 σ）の 4 倍を超える切りのよい値にした
+ * - リアプノフ指数: 4σ が指数の 5.1 % まで（neuron の r = 0.9）。0.1
+ * - 濃さ: 4σ が配列の最大に対して sine 15 %・quartic 12 %・ricker 9.9 %・neuron 4.9 %・gauss 0.22 %。
+ *   + と * だけの写像（logistic・tent・cubic・henon）はどの環境でも同じ値になるので広げない
+ */
+export const tolerance: Tolerances = {
+  'map/lyapunov カオス': 0.1,
+  'density/Density sine 2 回': 0.2,
+  'density/Density quartic 2 回': 0.2,
+  'density/Density ricker 2 回': 0.2,
+  'density/Density neuron 2 回': 0.1,
+  'density/Density gauss 2 回': 0.01,
+};
