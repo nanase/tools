@@ -161,7 +161,7 @@ export class Onset {
   private readonly skip: number;
   constructor(
     fs: number,
-    /** 平均の 2 乗の下限（既定は実効値 −60 dBFS） */
+    /** 2 乗の平均の下限（既定は実効値 −60 dBFS） */
     private gate = 1e-6,
     skip = 0.03,
   ) {

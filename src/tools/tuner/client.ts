@@ -37,7 +37,7 @@ import {
   type View,
 } from './params';
 import { estimate, HighPass, OneEuro, Onset, type Reading, Tracker } from './tracker';
-import { meterTicks, needlePath, Strobe, stripes, zonePath } from './view';
+import { meterTicks, needleX, Strobe, stripes, zoneSpan } from './view';
 
 initToolPage();
 const { a, tick: inTick } = initInput();
@@ -211,13 +211,17 @@ function sync(): void {
 }
 
 /* ---------- メータの目盛り ---------- */
+const pct = (x: number) => `${(100 * x).toFixed(2)}%`;
 function meter(): void {
   const t = meterTicks(S.scale),
-    z = zonePath(S.tol, S.scale);
-  attr($('#mt-tk'), 'd', t.minor);
-  attr($('#mt-tk2'), 'd', t.major);
-  attr($('#mt-zone'), 'd', z.zone);
-  attr($('#mt-zl'), 'd', z.edge);
+    z = zoneSpan(S.tol, S.scale),
+    fork = $('#mt-zone');
+  attr($('#mt-grd'), 'd', t.grid);
+  attr($('#mt-t1'), 'd', t.minor);
+  attr($('#mt-t5'), 'd', t.mid);
+  attr($('#mt-t10'), 'd', t.major);
+  fork.style.left = pct(z.x0);
+  fork.style.width = pct(z.x1 - z.x0);
   $('#mt').classList.toggle('s20', S.scale === 20);
 }
 
@@ -244,8 +248,11 @@ function strings(): void {
     return;
   }
   let h = `<button type="button" class="sbtn auto" data-i="-1" aria-pressed="${S.str < 0}" title="いちばん近い弦を自動で選択"><span>弦</span><b>自動</b><span class="d">—</span></button>`;
+  /* 弦の線の太さ: 低い弦ほど太く 6〜1.5 px（並び順ではなく音の高さの順。ウクレレは 4 弦が 3 弦より高い） */
+  const lo = [...st].sort((x, y) => x - y),
+    gauge = (n: number) => (st.length > 1 ? 6 - (4.5 * lo.indexOf(n)) / (st.length - 1) : 3).toFixed(1);
   st.forEach((n, i) => {
-    h += `<button type="button" class="sbtn" data-i="${i}" aria-pressed="${S.str === i}" title="${esc(`${strLabel(i)} ${noteText(n, nameOpts())}（${hz(hzOf(n, S.ref, devOf(n)))}）に固定する`)}"><span>${esc(strLabel(i))}</span><b>${esc(noteText(n, nameOpts()))}</b><span class="d">—</span><span class="bar" aria-hidden="true"><i class="none"></i></span></button>`;
+    h += `<button type="button" class="sbtn" data-i="${i}" aria-pressed="${S.str === i}" title="${esc(`${strLabel(i)} ${noteText(n, nameOpts())}（${hz(hzOf(n, S.ref, devOf(n)))}）に固定`)}"><span>${esc(strLabel(i))}</span><b>${esc(noteText(n, nameOpts()))}</b><span class="d">—</span><span class="bar" style="--g:${gauge(n)}px" aria-hidden="true"><i class="none"></i></span></button>`;
   });
   strBox.innerHTML = h;
   strList();
@@ -387,9 +394,11 @@ function strobeFeed(): void {
 
 /* ---------- 描画 ---------- */
 const el = {
+  mt: $('#mt'),
   ndl: $('#mt-ndl'),
   lo: $('#lp-lo'),
   ok: $('#lp-ok'),
+  ring: $('#lp-ring'),
   hi: $('#lp-hi'),
   nt: $('#nt'),
   pre: $('#nt-pre'),
@@ -407,6 +416,10 @@ const el = {
 };
 /** 読み上げに出した文（変わったときだけ出し直す） */
 let shown: string | null = null;
+/** 最後に合格の幅に入っていた時刻 [ms]。外から入ったとき、中央の灯りから輪を 1 回広げる。
+    境目での揺れで繰り返さないよう、0.4 秒より長く外れていたときだけ */
+let okAt = Number.NEGATIVE_INFINITY;
+const still = matchMedia('(prefers-reduced-motion: reduce)');
 const flag = (v: unknown) => (v === false ? '切' : v === true ? '入' : '不明');
 
 function render(now: number, dt: number): void {
@@ -420,18 +433,31 @@ function render(now: number, dt: number): void {
     sharp = hold && c > S.tol;
   /* 針 */
   if (!st) {
-    attr(el.ndl, 'd', needlePath(c, S.scale));
+    el.ndl.style.left = pct(needleX(c, S.scale));
     cls(el.ndl, on ? 'ndl' : 'ndl dim');
+    el.mt.classList.toggle('ok', ok);
   }
   /* 灯りと読み値 */
   cls(el.lo, `lo${flat || ok ? ' on' : ''}`);
   cls(el.ok, `ok${ok ? ' on' : ''}`);
   cls(el.hi, `hi${sharp || ok ? ' on' : ''}`);
+  if (ok) {
+    if (now - okAt > 400 && !still.matches)
+      el.ring.animate(
+        [
+          { transform: 'scale(.83)', opacity: 0.85 },
+          { transform: 'scale(1.65)', opacity: 0 },
+        ],
+        { duration: 750, easing: 'ease-out' },
+      );
+    okAt = now;
+  }
   const lab = hold && rd ? noteLabel(rd.tgt + S.tr, nameOpts()) : null;
   cls(el.nt, on ? 'ntl' : 'ntl dim');
   txt(el.pre, lab?.pre ?? '');
   txt(el.n, lab?.name ?? '—');
-  cls(el.n, lab && (S.nm === 'do' || S.nm === 'ja') ? 'jp' : '');
+  /* 音名の窓の幅に収まるよう、カナ・漢字と 3 文字になるドイツ式は小さく */
+  cls(el.n, lab && (S.nm === 'do' || S.nm === 'ja') ? 'jp' : lab && S.nm === 'de' ? 'tn-de' : '');
   txt(el.o, lab?.oct ?? '');
   cls(el.cvl, on ? 'cvl' : 'cvl dim');
   txt(el.cv, hold ? sg(c) : '—');

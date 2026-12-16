@@ -20,7 +20,7 @@ import {
 } from '../src/tools/tuner/notes';
 import { deviations, JUST_M3, JUST_m3, TEMPERAMENTS } from '../src/tools/tuner/params';
 import { type Est, estimate, HighPass, mpmWin, OneEuro, Onset, refWin, Tracker } from '../src/tools/tuner/tracker';
-import { bandHz, meterTicks, needlePath, Strobe, stripes } from '../src/tools/tuner/view';
+import { bandHz, meterTicks, needleX, Strobe, stripes, zoneSpan } from '../src/tools/tuner/view';
 import { FS } from './helpers/audio';
 
 const rnd = lcgNr(1);
@@ -375,16 +375,22 @@ function rateOf(ph: Float64Array[], i: number): number {
 }
 
 describe('表示の形', () => {
-  it('目盛りは ±50 で 51 本（太い 11 本）、±20 で 41 本（太い 9 本）', () => {
-    const n = (s: string) => (s.match(/M/g) ?? []).length;
-    expect(n(meterTicks(50).major)).toBe(11);
-    expect(n(meterTicks(50).minor)).toBe(40);
-    expect(n(meterTicks(20).major)).toBe(9);
-    expect(n(meterTicks(20).minor)).toBe(32);
+  it('目盛りは 1 セントごと。±50 で 101 本（太い 11 本・中くらい 10 本）、±20 で 41 本（太い 5 本・中くらい 4 本）。上下に 1 本ずつ', () => {
+    const n = (s: string) => (s.match(/M/g) ?? []).length / 2;
+    const t50 = meterTicks(50),
+      t20 = meterTicks(20);
+    expect([n(t50.major), n(t50.mid), n(t50.minor)]).toEqual([11, 10, 80]);
+    expect([n(t20.major), n(t20.mid), n(t20.minor)]).toEqual([5, 4, 32]);
+    expect(t50.major.startsWith('M0.0 0V30M0.0 100V70')).toBe(true);
   });
-  it('針は 0 で真上、端の外で止まる', () => {
-    expect(needlePath(0, 50)).toBe('M300.0 196.0L300.0 47.0');
-    expect(needlePath(200, 50)).toBe(needlePath(52, 50));
+  it('針は 0 で中央、端を少し越えたら止まる。合格の帯は目盛りの外へはみ出さない', () => {
+    expect(needleX(0, 50)).toBe(0.5);
+    expect(needleX(50, 50)).toBe(1);
+    expect(needleX(-10, 20)).toBe(0.25);
+    expect(needleX(200, 50)).toBe(needleX(52, 50));
+    expect(needleX(-200, 20)).toBeCloseTo(-0.02, 12);
+    expect(zoneSpan(2, 50)).toEqual({ x0: 0.48, x1: 0.52 });
+    expect(zoneSpan(100, 20)).toEqual({ x0: 0, x1: 1 });
   });
   it('ストロボの帯の基準は、窓 A・帯 4 オクターブで A4', () => {
     expect(bandHz(9, 2, 440, null)).toBeCloseTo(440, 9);

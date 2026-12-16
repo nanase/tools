@@ -15,41 +15,30 @@ import Seg from '@components/Seg.astro';
 import { INSTRUMENTS } from '../tools/tuner/notes';
 import { REF, TEMPERAMENTS, TOLS, TONICS, TRANSPOSE } from '../tools/tuner/params';
 import Theory from '../tools/tuner/Theory.astro';
-import { bandY, MR, meterTicks, zonePath } from '../tools/tuner/view';
+import { bandY, meterTicks, meterX, zoneSpan } from '../tools/tuner/view';
 
-/* 目盛りの数字（−50・−14・0・+16・+50。±20 のときは −20・−14・0・+16・+20）と純正律の ▼ の位置。半径 265（数字）と MR + 2〜11（▼） */
-const at = (r: number, a: number) => [300 + r * Math.sin((a * Math.PI) / 180), 300 - r * Math.cos((a * Math.PI) / 180)];
+/* 目盛りの数字（−50・−14・0・+16・+50。±20 のときは −20・−14・0・+16・+20）と純正律の ▼ の位置。−14・+16 の数字は ▼ の真上に置く */
 const JM = 1200 * Math.log2(5 / 4) - 400,
   Jm = 1200 * Math.log2(6 / 5) - 300;
-const scaleMarks = (scale: number) => {
-  const k = 50 / scale,
-    lab = [
+const pct = (x: number) => `${(100 * x).toFixed(2)}%`;
+const scaleMarks = (scale: number) => ({
+  labels: (
+    [
       [-scale, `−${scale}`],
-      [-14, '−14'],
+      [JM, '−14'],
       [0, '0'],
-      [16, '+16'],
+      [Jm, '+16'],
       [scale, `+${scale}`],
-    ] as const,
-    tri = (c: number) => {
-      const a = c * k,
-        d = (5 / (MR + 11)) * (180 / Math.PI),
-        [x0, y0] = at(MR + 2, a),
-        [x1, y1] = at(MR + 11, a - d),
-        [x2, y2] = at(MR + 11, a + d);
-      return `M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}L${x0.toFixed(1)} ${y0.toFixed(1)}Z`;
-    };
-  return {
-    labels: lab.map(([c, t]) => {
-      const [x, y] = at(265, (c === -14 ? JM : c === 16 ? Jm : c) * k);
-      return { x: x.toFixed(1), y: (y + 5).toFixed(1), t };
-    }),
-    jt: tri(JM) + tri(Jm),
-  };
-};
-const S50 = scaleMarks(50),
-  S20 = scaleMarks(20),
+    ] as const
+  ).map(([c, t]) => ({ x: pct(meterX(c, scale)), t, zero: c === 0 })),
+  jt: [JM, Jm].map((c) => pct(meterX(c, scale))),
+});
+const MARKS = [
+    ['s50', scaleMarks(50)],
+    ['s20', scaleMarks(20)],
+  ] as const,
   tk = meterTicks(50),
-  zn = zonePath(2, 50);
+  zn = zoneSpan(2, 50);
 const INSTS = [['chr', 'クロマチック'] as const, ...INSTRUMENTS.map((i) => [i.v, i.name] as const)];
 const PCS = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
 ---
@@ -58,7 +47,7 @@ const PCS = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯
   <div class="tgrid" data-l="fig-cols">
     <Panel hid="hd-fig" title="メータ" class="a-fig" fixed>
       <div slot="aux" class="pbar">
-        <Seg id="p-view" label="表示" choices={[['meter', 'メータ', 'ずれを針の位置で示す'], ['strobe', 'ストロボ', '12 の音名の窓の縞の動きでずれを表示']]} value="meter" />
+        <Seg id="p-view" label="表示" choices={[['meter', 'メータ', '針の位置でずれを表示'], ['strobe', 'ストロボ', '12 の音名の窓の縞の動きでずれを表示']]} value="meter" />
         <LedToggle id="runBtn" label="マイク" title="マイク入力の開始・停止" />
       </div>
       {/* 表示・音律・楽器の設定を並べた行。設定を変えると中身ごと替わり、狭い幅では折り返す位置も変わる */}
@@ -74,36 +63,46 @@ const PCS = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯
         <div class="st-only">
           <div class="sb12" id="sb12" role="img" aria-label="12 音のストロボ">
             {PCS.map((n, p) => (
-              <div class="swin" data-p={p}><span>{n}</span><svg viewBox="0 0 100 104" aria-hidden="true">
+              <div class="swin" data-p={p}><span>{n}</span><div class="tn-drm"><svg viewBox="0 0 100 104" preserveAspectRatio="none" aria-hidden="true">
                 {[3, 2, 1, 0].map((o) => <path class="bgd" d={`M3 ${bandY(o)}H97V${bandY(o) + 23}H3Z`} opacity="0" />)}
                 {[3, 2, 1, 0].map(() => <path class="stp" d="" opacity="0" />)}
                 <path class="sep" d="M2 2H98V102H2ZM2 27H98M2 52H98M2 77H98" />
-              </svg></div>
+              </svg></div></div>
             ))}
           </div>
           <p class="sb12-k"><span>帯は下から 2・3・4・5 オクターブ</span><span>縞が止まれば合っている · 低いと左、高いと右へ流れる</span></p>
         </div>
-        <div class="scope mt mt-only" id="mt">
-          <svg viewBox="0 0 600 236" role="img" aria-label="ずれを示す針" id="mt-svg">
-            <path class="zone" id="mt-zone" d={zn.zone} />
-            <path class="zl" id="mt-zl" d={zn.edge} />
-            <path class="arc" d={tk.arc} />
-            <path class="tk" id="mt-tk" d={tk.minor} />
-            <path class="tk2" id="mt-tk2" d={tk.major} />
-            <g class="s50">{S50.labels.map((l) => <text x={l.x} y={l.y}>{l.t}</text>)}<path class="jt" d={S50.jt} /></g>
-            <g class="s20">{S20.labels.map((l) => <text x={l.x} y={l.y}>{l.t}</text>)}<path class="jt" d={S20.jt} /></g>
-            <text class="fs" x="74" y="190">♭</text>
-            <text class="fs" x="526" y="190">♯</text>
-            <path class="ndl dim" id="mt-ndl" d="M300 196L300 47" />
-            <path class="dpan" d="M256 236A44 44 0 0 1 344 236Z" />
-          </svg>
+        {/* 弦の上を針が走る調律計。音叉の形の内側が合格の帯、針の駒が弦の上の位置を指す */}
+        <div class="scope mt mt-only" id="mt" role="img" aria-label="ずれを示す針">
+          <span class="tn-fs lo" aria-hidden="true">♭</span><span class="tn-fs hi" aria-hidden="true">♯</span>
+          <div class="tn-trk">
+            {MARKS.map(([k, m]) => (
+              <div class={`tn-lab ${k}`} aria-hidden="true">
+                {m.labels.map((l) => <span class={l.zero ? 'tn-zero' : undefined} style={`left:${l.x}`}>{l.t}</span>)}
+                {m.jt.map((x) => <i class="jt" style={`left:${x}`}>▼</i>)}
+              </div>
+            ))}
+            <svg class="tn-tks" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
+              <path class="tn-grd" id="mt-grd" d={tk.grid} />
+              <path class="tn-t1" id="mt-t1" d={tk.minor} />
+              <path class="tn-t5" id="mt-t5" d={tk.mid} />
+              <path class="tn-t10" id="mt-t10" d={tk.major} />
+            </svg>
+            <i class="tn-str"></i>
+            <i class="tn-fork" id="mt-zone" style={`left:${pct(zn.x0)};width:${pct(zn.x1 - zn.x0)}`}></i>
+            <i class="ndl dim" id="mt-ndl" style="left:50%"><i class="tn-hub"></i></i>
+          </div>
         </div>
         <div class="rdo">
-          <div class="lmp" aria-hidden="true"><svg viewBox="0 0 26 26"><path class="lo" id="lp-lo" d="M5 4L22 13L5 22Z" /></svg><svg viewBox="0 0 26 26"><circle class="ok" id="lp-ok" cx="13" cy="13" r="8" /></svg><svg viewBox="0 0 26 26"><path class="hi" id="lp-hi" d="M21 4L4 13L21 22Z" /></svg></div>
+          <div class="tn-dir">
+            <div class="lmp" aria-hidden="true"><i class="lo" id="lp-lo"></i><i class="ok" id="lp-ok"><i class="tn-ring" id="lp-ring"></i></i><i class="hi" id="lp-hi"></i></div>
+            <p class="stt" id="stt"><span id="stt-t">停止中</span></p>
+          </div>
           <p class="ntl dim" id="nt"><span class="pre" id="nt-pre"></span><span id="nt-n">—</span><small id="nt-o"></small></p>
-          <p class="cvl dim" id="cvl"><b id="cv">—</b><span class="u">セント</span></p>
-          <p class="fql" id="fq">—</p>
-          <p class="stt" id="stt"><i aria-hidden="true"></i><span id="stt-t">停止中</span></p>
+          <div class="tn-vals">
+            <p class="cvl dim" id="cvl"><b id="cv">—</b><span class="u">セント</span></p>
+            <p class="fql" id="fq">—</p>
+          </div>
         </div>
       </div>
       <div class="strs" id="strs" role="group" aria-label="合わせる弦" hidden></div>
@@ -111,8 +110,8 @@ const PCS = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯
       <More id="g-fig" title="表示の設定"><div class="ana2">
         <div class="ptab">
           <ChoiceRow k="spd" name="縞の速さ" sub="周波数の差: ずれ（Hz）に比例、高い音ほど速い。セント: ずれ（セント）に比例" choices={[['hz', '周波数の差'], ['cent', 'セント']]} value="hz" class="st-only" />
-          <ChoiceRow k="scale" name="目盛り" sub="針の振れ幅いっぱいのセント数" choices={[['50', '±50'], ['20', '±20']]} value="50" class="mt-only" />
-          <ChoiceRow k="tol" name="合格の幅" sub="中央の印と左右の矢印が点く幅（セント）" choices={TOLS.map((t) => [String(t), `±${t}`] as const)} value="2" />
+          <ChoiceRow k="scale" name="目盛り" sub="目盛りの両端のセント数" choices={[['50', '±50'], ['20', '±20']]} value="50" class="mt-only" />
+          <ChoiceRow k="tol" name="合格の幅" sub="3 つの灯りがそろって点く幅（セント）" choices={TOLS.map((t) => [String(t), `±${t}`] as const)} value="2" />
         </div>
         <div class="ptab">
           <ChoiceRow k="resp" name="針の動き" sub="測った値をならす強さ" choices={[['fast', '速い'], ['std', '標準'], ['slow', 'ゆっくり']]} value="std" class="mt-only" />
@@ -133,7 +132,7 @@ const PCS = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯
         </div>
       </Panel>
       <InputPanel mono>
-        <Row name="明瞭度" sub="音の周期のはっきりさ（0〜1）。0.90（縦線）未満は音高なし" class="wide">
+        <Row name="明瞭度" sub="周期がどれだけはっきりしているか（0〜1）。0.90（縦線）未満は音高なし" class="wide">
           <div class="c-sub"><div class="lvs"><div class="lvr"><span>NSDF</span><span class="lvb cl" aria-hidden="true"><i id="cl-bar"></i></span><b id="cl-t">—</b></div></div></div>
         </Row>
         <Row name="マイクの処理" sub="実際に効いた設定。Safari は雑音抑圧と自動ゲインの指定に非対応" class="wide">

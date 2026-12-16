@@ -111,7 +111,7 @@ export const ALLOWED: Readonly<Record<string, string>> = {
   trumpet:
     'a-blow a-inst a-midi a-play a-room a-wave a-z alt amp c3 cell flat lad lba lbb lbl lbl2 lbs lbv lh lhd lr nm pick pq-1 pq-2 pq-3 pq-4 pq0 pq1 pq2 pq3 pq4 pqk rh sharp skip sm std stp t-ar t-cork t-cup t-dim t-gl t-hl t-hole t-jet t-key t-lip t-off t-pearl t-press t-sel t-sh t-silver t-skin t-thin t-tooth t-tube t-tube2 t-wire t-wire-i tnote trow vf vkey vkeys za zb zc zh zh2 zl zlb zplot',
   tuner:
-    'a-ins arc auto bar bgd cvl dpan flg fql go hi jp jt lmp lo low mt mt-only ndl ntl ok pre rdo right s20 s50 sb12 sb12-k sbtn sep st-only stp strl strs stt swin tk2 tu zl zone',
+    'a-ins auto bar bgd cvl flg fql go hi jp jt lmp lo low mt mt-only ndl ntl ok pre rdo right s20 s50 sb12 sb12-k sbtn sep st-only stp strl strs stt swin tu',
   violin:
     'a-body a-bow a-lh a-midi a-play a-room a-tune a-wave bar bs-m bs-n bs-r bs-t bs-v bstat bw-frog bw-ic bw-mid bw-nd bw-tip bwm e f i lb2 lb3 lbbig mkp nd ok p pick s sq track v-ar v-band v-dim v-dima v-ebony v-env v-eye v-f v-ferrule v-frog v-ghost v-grip v-hair v-hair-l v-hair-o v-hole v-maple v-mk v-nut v-on v-plate v-purf v-shape v-sth v-stick v-stick-l v-str v-strc v-tick v-top v-wind v-windl v-wood vbr vf vnote vrow vstop vwrap',
   vvvf: 'p',

@@ -1,51 +1,41 @@
 /**
- * 表示の形（DOM に依存しない）: 針のメータの目盛り・合格の帯・針と、12 音のストロボの帯の縞。
- * メータは viewBox 600 × 236、針の軸は図の下の外（300, 300）。目盛りの半径は MR、1 セントは 50/目盛りの端 度
+ * 表示の形（DOM に依存しない）: 直線のメータの目盛り・合格の帯・針の位置と、12 音のストロボの帯の縞。
+ * メータの位置は、目盛りの左端（−目盛りの端 セント）を 0、右端を 1 とする割合。
+ * 目盛りの線は viewBox 1000 × 100 に描き、横だけ伸ばして枠の幅に合わせる（上下に同じ刻みを向かい合わせに描く）
  */
 
-export const MR = 245;
-const CX = 300,
-  CY = 300;
 const f1 = (v: number) => v.toFixed(1);
-/** 軸から半径 r・角度 a [度]（上が 0、右が正）の点 */
-const P = (r: number, a: number) => {
-  const t = (a * Math.PI) / 180;
-  return `${f1(CX + r * Math.sin(t))} ${f1(CY - r * Math.cos(t))}`;
-};
-/** 1 セントの角度 [度]（目盛りの端 ±scale セントを ±50°に） */
-export const degPer = (scale: number): number => 50 / scale;
 
-/** 目盛り: 弧、細かい刻み（±50 は 2 セント、±20 は 1 セント）、太い刻み（10・5 セントごと） */
-export function meterTicks(scale: number): { arc: string; minor: string; major: string } {
-  const k = degPer(scale),
-    step = scale === 20 ? 1 : 2,
-    maj = scale === 20 ? 5 : 10;
-  let minor = '',
+/** ずれ cents [セント] の位置（目盛りの端 ±scale を 0・1 に） */
+export const meterX = (cents: number, scale: number): number => 0.5 + cents / (2 * scale);
+
+/** 目盛り: 枠と 10 セントごとの縦の線、細かい刻み（1 セント）、中くらいの刻み（5 セント）、太い刻み（10 セント） */
+export function meterTicks(scale: number): { grid: string; minor: string; mid: string; major: string } {
+  const tick = (x: number, h: number) => `M${f1(x)} 0V${h}M${f1(x)} 100V${100 - h}`;
+  let grid = 'M0 0H1000M0 100H1000',
+    minor = '',
+    mid = '',
     major = '';
-  for (let c = -scale; c <= scale; c += step) {
-    const a = c * k;
-    if (c % maj === 0) major += `M${P(MR - 20, a)}L${P(MR, a)}`;
-    else minor += `M${P(MR - 11, a)}L${P(MR, a)}`;
+  for (let c = -scale; c <= scale; c++) {
+    const x = 1000 * meterX(c, scale);
+    if (c % 10 === 0) {
+      major += tick(x, 30);
+      grid += `M${f1(x)} 30V70`;
+    } else if (c % 5 === 0) mid += tick(x, 20);
+    else minor += tick(x, 11);
   }
-  return { arc: `M${P(MR, -50)}A${MR} ${MR} 0 0 1 ${P(MR, 50)}`, minor, major };
+  return { grid, minor, mid, major };
 }
 
-/** 合格の帯（±tol セント）: 塗りと両端の線 */
-export function zonePath(tol: number, scale: number): { zone: string; edge: string } {
-  const z = Math.min(50, tol * degPer(scale)),
-    r1 = MR - 36,
-    r2 = MR - 3;
-  return {
-    zone: `M${P(r2, -z)}A${r2} ${r2} 0 0 1 ${P(r2, z)}L${P(r1, z)}A${r1} ${r1} 0 0 0 ${P(r1, -z)}Z`,
-    edge: `M${P(r1, -z)}L${P(r2, -z)}M${P(r1, z)}L${P(r2, z)}`,
-  };
+/** 合格の帯（±tol セント）の左右の端の位置。目盛りの外へははみ出さない */
+export function zoneSpan(tol: number, scale: number): { x0: number; x1: number } {
+  const t = Math.min(tol, scale);
+  return { x0: meterX(-t, scale), x1: meterX(t, scale) };
 }
 
-/** 針（根元は半円のふたの下に隠れる）。端を少し越えたら止める */
-export function needlePath(cents: number, scale: number): string {
-  const a = Math.max(-52, Math.min(52, cents * degPer(scale)));
-  return `M${P(104, a)}L${P(MR + 8, a)}`;
-}
+/** 針の位置。端を少し越えたら止める */
+export const needleX = (cents: number, scale: number): number =>
+  meterX(Math.max(-1.04 * scale, Math.min(1.04 * scale, cents)), scale);
 
 /* ---------- 12 音のストロボ ---------- */
 

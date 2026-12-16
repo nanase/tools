@@ -35,14 +35,13 @@ import {
   bandPeriod,
   bandY,
   blur,
-  degPer,
-  MR,
   meterTicks,
-  needlePath,
+  meterX,
+  needleX,
   STROBE_TAU,
   Strobe,
   stripes,
-  zonePath,
+  zoneSpan,
 } from '../../../src/tools/tuner/view';
 import { type Scenes, str } from '../support';
 
@@ -363,15 +362,17 @@ scenes['tracker/1€ フィルタ'] = () => {
 
 /* view */
 scenes['view/メータ'] = () => ({
-  MR,
-  deg: [50, 20].map(degPer),
+  x: [
+    [-13.7, 50],
+    [15.6, 20],
+  ].map(([c, s]) => meterX(c, s)),
   ticks: [50, 20].map((s) => meterTicks(s)),
   zone: [
     [3, 50],
     [10, 50],
     [1, 20],
     [100, 20],
-  ].map(([t, s]) => zonePath(t, s)),
+  ].map(([t, s]) => zoneSpan(t, s)),
   needle: [
     [0, 50],
     [10, 50],
@@ -380,7 +381,7 @@ scenes['view/メータ'] = () => ({
     [-80, 50],
     [5, 20],
     [30, 20],
-  ].map(([c, s]) => needlePath(c, s)),
+  ].map(([c, s]) => needleX(c, s)),
 });
 scenes['view/ストロボの縞'] = () => ({
   band: [0, 1, 2, 3].map((o) => row(bandY(o), bandPeriod(o))),
