@@ -79,17 +79,34 @@ function hidePeek(): void {
   peek.replaceChildren();
 }
 
-/** 行の右に置く。右がはみ出すときは左に置き、上下は上部バーと画面の下端の間に収める */
+/**
+ * 行の右に置く。右がはみ出すときは左に置く。左右どちらにも入らない（画面が狭く行が横に広い）ときは
+ * 行の下（入らなければ上）に置き、左右は画面の中に収める。上下は上部バーと画面の下端の間に収める
+ */
 function place(row: HTMLElement): void {
   const r = row.getBoundingClientRect(),
     o = (peek.offsetParent ?? document.body).getBoundingClientRect(),
+    vw = document.documentElement.clientWidth,
     top = $('.rail').getBoundingClientRect().bottom + 8,
+    bottom = innerHeight - 8,
     w = peek.offsetWidth,
     h = peek.offsetHeight,
-    gap = 12;
-  let x = r.right + gap;
-  if (x + w > innerWidth - 8) x = r.left - gap - w;
-  const y = Math.max(top, Math.min(r.top + (r.height - h) / 2, innerHeight - h - 8));
+    gap = 12,
+    edge = 8,
+    clampY = (y: number) => Math.max(top, Math.min(y, bottom - h));
+  let x: number, y: number;
+  if (r.right + gap + w <= vw - edge) {
+    x = r.right + gap;
+    y = clampY(r.top + (r.height - h) / 2);
+  } else if (r.left - gap - w >= edge) {
+    x = r.left - gap - w;
+    y = clampY(r.top + (r.height - h) / 2);
+  } else {
+    x = Math.max(edge, Math.min(r.left, vw - edge - w));
+    const below = r.bottom + gap / 2,
+      above = r.top - gap / 2 - h;
+    y = below + h <= bottom || above < top ? clampY(below) : above;
+  }
   peek.style.left = `${x - o.left}px`;
   peek.style.top = `${y - o.top}px`;
 }

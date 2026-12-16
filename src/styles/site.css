@@ -303,7 +303,7 @@ a.unit:hover h3{text-decoration:underline;text-decoration-color:var(--ink-3);tex
   [data-view="list"] .ic .t{stroke-width:.7}
   [data-view="list"] .ic .w{stroke-width:1.8}
 }
-.peek{position:absolute;z-index:14;width:280px;pointer-events:none}
+.peek{position:absolute;z-index:14;width:min(280px,calc(100vw - 16px));pointer-events:none}
 .peek .unit{border-color:var(--ink-3);box-shadow:0 8px 24px rgb(0 0 0 / .18)}
 
 /* ===== tool page ===== */
