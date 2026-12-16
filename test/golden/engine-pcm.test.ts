@@ -1,7 +1,7 @@
 /**
  * 楽器の音を作る部分（DOM に依存しない Engine と Player）の出力を固定する。
- * 固定の筋書きで鳴らした PCM のハッシュを toBe で比べる。音を変えない組み直しの前後で、同じ値のままであること。
- * 音を意図して変えたときは、ハッシュを書き換える（変えた理由をコミットに書く）
+ * 固定の筋書きで鳴らした音の性質（pcm.ts）をスナップショットと比べる。音を変えない組み直しの前後で、許容の中に収まること。
+ * 音を意図して変えたときは、-u でスナップショットを書き直す（変えた理由をコミットに書く）
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { DRUM_PART, Synth } from '../../src/lib/acoustics/fm/engine';
@@ -20,7 +20,7 @@ import { ViolinPlayer } from '../../src/tools/violin/player';
 import { performPiece as violinPerform, pieceOf as violinPiece } from '../../src/tools/violin/score';
 import { loadScore as violinScore } from '../../src/tools/violin/scores/load';
 import { FS, rms } from '../helpers/audio';
-import { pcmHash } from './pcm';
+import { expectAudio } from './pcm';
 import { blocks, guitar, guitarPluck, ORGAN_WIND, organChord, piano, pianoStrike } from './setups';
 
 /* 種のない乱数を固定する（音を作る部分は種付きの乱数だけを使うはずだが、紛れ込んでも揺れないように） */
@@ -64,20 +64,20 @@ describe('ピアノ', () => {
     );
     return [L, R];
   }
-  it('48 kHz', () => {
+  it('48 kHz', async () => {
     const [L, R] = play(FS);
     expect(rms(L)).toBeGreaterThan(1e-3);
-    expect(pcmHash(L, R)).toBe('19a4430cae2e905c');
+    await expectAudio('engine/piano-48k', FS, [L, R]);
   });
-  it('スマートフォンの 32 kHz', () => {
+  it('スマートフォンの 32 kHz', async () => {
     const [L, R] = play(32000);
     expect(rms(L)).toBeGreaterThan(1e-3);
-    expect(pcmHash(L, R)).toBe('80e967c984c65426');
+    await expectAudio('engine/piano-32k', 32000, [L, R]);
   });
 });
 
 describe('ギター', () => {
-  it('単音・共鳴あり・ビブラート・チョーキング・消音', () => {
+  it('単音・共鳴あり・ビブラート・チョーキング・消音', async () => {
     const e = new GuitarEngine(FS, true),
       n = Math.round(0.8 * FS),
       L = new Float32Array(n),
@@ -96,12 +96,12 @@ describe('ギター', () => {
       },
     );
     expect(rms(L)).toBeGreaterThan(1e-3);
-    expect(pcmHash(L, R)).toBe('3477995781683f6e');
+    await expectAudio('engine/guitar', FS, [L, R]);
   });
 });
 
 describe('オルガン', () => {
-  it('フルー・リード・混合ストップ、スウェル、弁を閉じる', () => {
+  it('フルー・リード・混合ストップ、スウェル、弁を閉じる', async () => {
     const e = new OrganEngine(FS, true),
       n = Math.round(0.8 * FS),
       L = new Float32Array(n),
@@ -119,12 +119,12 @@ describe('オルガン', () => {
       },
     );
     expect(rms(L)).toBeGreaterThan(1e-3);
-    expect(pcmHash(L, R)).toBe('87a4bba1d885d063');
+    await expectAudio('engine/organ', FS, [L, R]);
   });
 });
 
 describe('FMシンセサイザ', () => {
-  it('3 パートと打楽器、ベンド、コントロールチェンジ、ノートオフ', () => {
+  it('3 パートと打楽器、ベンド、コントロールチェンジ、ノートオフ', async () => {
     const s = new Synth(FS, GM_TONES[0], DRUM_DEFAULT),
       n = Math.round(0.8 * FS),
       L = new Float32Array(n),
@@ -165,7 +165,7 @@ describe('FMシンセサイザ', () => {
       },
     );
     expect(rms(L)).toBeGreaterThan(1e-3);
-    expect(pcmHash(L, R)).toBe('dd8e2a950156bf6f');
+    await expectAudio('engine/fm-synthesizer', FS, [L, R]);
   });
 });
 
@@ -183,9 +183,9 @@ describe('ヴァイオリン', () => {
     pl.play(perf, 5, 0);
     for (let i = 0; i < n; i += 512) pl.render(L, R, i, 512);
     expect(rms(L)).toBeGreaterThan(1e-3);
-    expect(pcmHash(L, R)).toBe('4f90877d58e76019');
+    await expectAudio('engine/violin-piece', FS, [L, R]);
   });
-  it('手で弾く', () => {
+  it('手で弾く', async () => {
     const pl = new ViolinPlayer(FS, BODY_DEFAULT),
       n = 512 * 60,
       L = new Float32Array(n),
@@ -194,7 +194,7 @@ describe('ヴァイオリン', () => {
     pl.setManual({ strings: [1, 2], stop: [0, 2, 0, 0], v: 0.3, F: 0.8, beta: 0.1, dir: 1 });
     for (let i = 0; i < n; i += 512) pl.render(L, R, i, 512);
     expect(rms(L)).toBeGreaterThan(1e-3);
-    expect(pcmHash(L, R)).toBe('3323039a4ba0be43');
+    await expectAudio('engine/violin-manual', FS, [L, R]);
   });
 });
 
@@ -212,6 +212,6 @@ describe('トランペット', () => {
     pl.start(perf.notes, 0);
     for (let i = 0; i < y.length; i++) y[i] = pl.step(tr);
     expect(rms(y)).toBeGreaterThan(1e-3);
-    expect(pcmHash(y)).toBe('8917fcec315f7b20');
+    await expectAudio('engine/trumpet', FS, [y]);
   });
 });

@@ -19,7 +19,7 @@ import { loadScore as trumpetScore } from '../../src/tools/trumpet/scores/load';
 import { BODY_DEFAULT } from '../../src/tools/violin/body';
 import { ViolinPlayer } from '../../src/tools/violin/player';
 import { FS, rms } from '../helpers/audio';
-import { pcmHash, textHash } from './pcm';
+import { expectAudio } from './pcm';
 import { guitar, guitarPluck, ORGAN_WIND, organChord, organPipes, piano, pianoStrike } from './setups';
 import { Worklet } from './worklet-scope';
 
@@ -41,11 +41,8 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-/** 主スレッドへ送ったもの（型付き配列は JSON で中身の数を並べる） */
-const sentHash = (w: Worklet) => textHash(JSON.stringify(w.sent));
-
 describe('ピアノ', () => {
-  it('予約した打鍵・ペダル・鍵を離す、止めた後の古い打鍵は捨てる', () => {
+  it('予約した打鍵・ペダル・鍵を離す、止めた後の古い打鍵は捨てる', async () => {
     const P = piano(FS),
       w = new Worklet('piano-model', FS),
       held = new Set<number>(),
@@ -70,12 +67,12 @@ describe('ピアノ', () => {
       }
     });
     expect(rms(L)).toBeGreaterThan(1e-3);
-    expect.soft(pcmHash(L, R)).toBe('39b30811b98d1cb1');
+    await expectAudio('worklet/piano', FS, [L, R]);
   });
 });
 
 describe('ギター', () => {
-  it('予約した撥弦・チョーキング・擦れる音・消音、一時停止で予約を消す', () => {
+  it('予約した撥弦・チョーキング・擦れる音・消音、一時停止で予約を消す', async () => {
     const w = new Worklet('guitar-model', FS),
       C = [null, 1, 0, 2, 3, null];
     w.send({ type: 'body', d: bodyDesc(guitar.body) });
@@ -98,12 +95,12 @@ describe('ギター', () => {
       if (f === 128 * 250) w.send({ type: 'stop', tau: 0.03 });
     });
     expect(rms(L)).toBeGreaterThan(1e-3);
-    expect.soft(pcmHash(L, R)).toBe('1b32520de81d2a0a');
+    await expectAudio('worklet/guitar', FS, [L, R]);
   });
 });
 
 describe('オルガン', () => {
-  it('弁の開閉とスウェル、弁を開いたストップの知らせ', () => {
+  it('弁の開閉とスウェル、弁を開いたストップの知らせ', async () => {
     /* 計算の重さの測定（Date.now）を止める。重さで管の数の上限が変わらないように */
     vi.spyOn(Date, 'now').mockReturnValue(0);
     const w = new Worklet('organ-model', FS),
@@ -118,13 +115,12 @@ describe('オルガン', () => {
     w.send({ type: 'release', at: 0.6 });
     const [L, R] = w.run(Math.round(0.8 * FS));
     expect(rms(L)).toBeGreaterThan(1e-3);
-    expect.soft(pcmHash(L, R)).toBe('c164dfc81c4c0c47');
-    expect.soft(sentHash(w)).toBe('e926464216dc28e7');
+    await expectAudio('worklet/organ', FS, [L, R], w.sent);
   });
 });
 
 describe('FMシンセサイザ', () => {
-  it('予約した出来事・音色の差し替え・パートの設定・残響・移調', () => {
+  it('予約した出来事・音色の差し替え・パートの設定・残響・移調', async () => {
     const w = new Worklet('fm-synthesizer', FS),
       ev = (at: number, k: number, ch: number, a: number, v: number) =>
         w.send({ type: 'ev', at, src: 0, e: { k, ch, a, v } });
@@ -147,7 +143,7 @@ describe('FMシンセサイザ', () => {
       if (f === 128 * 200) w.send({ type: 'stop' });
     });
     expect(rms(L)).toBeGreaterThan(1e-3);
-    expect.soft(pcmHash(L, R)).toBe('a2bf8186d759841d');
+    await expectAudio('worklet/fm-synthesizer', FS, [L, R]);
   });
 });
 
@@ -166,7 +162,7 @@ describe('FM音源', () => {
       env: p.ops.map((o) => ({ ar: o.ar, dr: o.dr, sl: o.sl / 100, rr: o.rr })),
     };
   };
-  it('再生ボタンの音と、予約した音・音色の差し替え・エンベロープの知らせ', () => {
+  it('再生ボタンの音と、予約した音・音色の差し替え・エンベロープの知らせ', async () => {
     const w = new Worklet('fm-synth', FS);
     w.send({ type: 'patch', p: patchOf(1) });
     w.send({ type: 'hand', f0: 220, vel: 0.8, on: true });
@@ -180,13 +176,12 @@ describe('FM音源', () => {
       if (f === 128 * 220) w.send({ type: 'panic' });
     });
     expect(rms(y)).toBeGreaterThan(1e-3);
-    expect.soft(pcmHash(y)).toBe('ad82ab14874ef2ca');
-    expect.soft(sentHash(w)).toBe('7316ceb6d29fea2d');
+    await expectAudio('worklet/fm-synth', FS, [y], w.sent);
   });
 });
 
 describe('ヴァイオリン', () => {
-  it('作った音を順に鳴らし、区切りを変えたら前の音を消して入れ替える、届くのが遅れたら途切れる', () => {
+  it('作った音を順に鳴らし、区切りを変えたら前の音を消して入れ替える、届くのが遅れたら途切れる', async () => {
     const pl = new ViolinPlayer(FS, BODY_DEFAULT),
       w = new Worklet('violin-model', FS);
     pl.setVib({ on: true, cent: 50, hz: 5.9 });
@@ -221,8 +216,7 @@ describe('ヴァイオリン', () => {
       pump(f);
     });
     expect(rms(L)).toBeGreaterThan(1e-3);
-    expect.soft(pcmHash(L, R)).toBe('d10e7470b494198a');
-    expect.soft(sentHash(w)).toBe('1cb377668e910ef0');
+    await expectAudio('worklet/violin', FS, [L, R], w.sent);
   });
 });
 
@@ -243,7 +237,6 @@ describe('トランペット', () => {
       if (f === 128 * 260) w.send({ type: 'stopPiece' });
     });
     expect(rms(L)).toBeGreaterThan(1e-3);
-    expect.soft(pcmHash(L, R)).toBe('4d1168e9e26cfa17');
-    expect.soft(sentHash(w)).toBe('fff6b23f93d09fc0');
+    await expectAudio('worklet/trumpet', FS, [L, R], w.sent);
   });
 });

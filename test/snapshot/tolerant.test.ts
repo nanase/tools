@@ -58,6 +58,13 @@ describe('許容誤差での照合', () => {
       '## toString\nx 0.123456789',
     );
   });
+  it('相対と配列の最大に対する許容を別々に決められる', () => {
+    const per = { a: { rel: 1e-5, group: 1e-6 } };
+    expect(mergeTolerant('## a\nq [1, 0.5, 1e-7]', '## a\nq [1.000005, 0.5, 1.5e-7]', per)).toBe(
+      '## a\nq [1, 0.5, 1e-7]',
+    );
+    expect(mergeTolerant('## a\nq [1, 0.5]', '## a\nq [1, 0.50001]', per)).toBe('## a\nq [1, 0.50001]');
+  });
   it('広げた許容でも、整数の字面どうしはそのまま比べる', () => {
     expect(mergeTolerant('## a\nn 6201 t 0.1111', '## a\nn 6200 t 0.1112', { a: 0.01 })).toBe('## a\nn 6200 t 0.1111');
   });

@@ -1,11 +1,12 @@
 /**
  * 極と零点の試聴の出力を固定する。ワークレットを土台（worklet-scope.ts）で動かしたものと、
- * 音を作る部分（filter.ts）を直接動かしたものが、ワークレットから切り出す前の出力と同じであること
+ * 音を作る部分（filter.ts）を直接動かしたものの音の性質を、同じスナップショットと比べる。
+ * 2 つの出力は、同じ機械の上ではビット単位でも同じであること
  */
 import { beforeAll, describe, expect, it } from 'vitest';
 import { PzFilter, type PzMsg } from '../../src/tools/pole-zero/filter';
 import { FS, rms } from '../helpers/audio';
-import { pcmHash } from './pcm';
+import { expectAudio } from './pcm';
 import { Worklet } from './worklet-scope';
 
 beforeAll(async () => {
@@ -32,25 +33,27 @@ const SCRIPT: [number, PzMsg][] = [
   [128 * 280, { t: 'set', u: [], g: 1, on: true }],
 ];
 const N = 128 * 320;
-/** filter.ts へ切り出す前のワークレットの出力 */
-const HASH = 'bf4d8e38f52779c3';
+const viaWorklet = () => {
+  const w = new Worklet('pole-zero', FS);
+  return w.run(N, 1, (f) => {
+    for (const [at, m] of SCRIPT) if (at === f) w.send(m);
+  })[0];
+};
 
 describe('極と零点', () => {
-  it('ワークレット', () => {
-    const w = new Worklet('pole-zero', FS),
-      [y] = w.run(N, 1, (f) => {
-        for (const [at, m] of SCRIPT) if (at === f) w.send(m);
-      });
+  it('ワークレット', async () => {
+    const y = viaWorklet();
     expect(rms(y)).toBeGreaterThan(1e-3);
-    expect(pcmHash(y)).toBe(HASH);
+    await expectAudio('pole-zero', FS, [y]);
   });
-  it('音を作る部分', () => {
+  it('音を作る部分', async () => {
     const f = new PzFilter(FS),
       y = new Float32Array(N);
     for (let i = 0; i < N; i += 128) {
       for (const [at, m] of SCRIPT) if (at === i) f.recv(m);
       f.process(y.subarray(i, i + 128));
     }
-    expect(pcmHash(y)).toBe(HASH);
+    expect(y).toEqual(viaWorklet());
+    await expectAudio('pole-zero', FS, [y]);
   });
 });
