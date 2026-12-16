@@ -51,7 +51,7 @@ const S = {
   pos: 64 * W,
   /** 「入力ごとに配る」の位置（外にカーネルの半幅を足した入力の画素の番号） */
   q: 0,
-  play: !RM.matches,
+  play: false,
   view: 'out' as 'out' | 'in',
   brush: 'pick' as 'pick' | 'w' | 'k',
 };

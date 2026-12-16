@@ -21,7 +21,6 @@ import { DatePicker } from '@lib/ui/date-picker';
 import { addMonths, dateTimeToJd, toDateTime } from '@lib/ui/date-picker-core';
 import { $, $$ } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
-import { RM } from '@lib/ui/motion';
 import { cssVars, onThemeChange } from '@lib/ui/theme';
 import {
   diamAt,
@@ -65,7 +64,7 @@ initToolPage();
 
 /* ---------- 状態 ---------- */
 let jd = jdOfDate(nowDate());
-let play = !RM.matches;
+let play = false;
 let dirty = true;
 let looks: Look[] = [];
 
