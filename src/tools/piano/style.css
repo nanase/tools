@@ -29,7 +29,9 @@
 }
 /* 図の凡例（view.ts が今の図の分だけ出し、data-v に図を書く）。PC では図の中の右上に重ねる。弦の図は高音側のケースの上の空き、
    弦の振動と楽譜は右端の秒の文字の左で、下の線や音符と重なっても読めるよう図の地の色を薄く敷く。
-   図が横にスクロールする狭い画面では図の上に 1 行で並べる。どちらも図を切り替えて凡例が変わっても枠の高さは変わらない */
+   図が横にスクロールする狭い画面では図の上に 1 行で並べる。どちらも図を切り替えて凡例が変わっても枠の高さは変わらない。
+   ペダルの LED（#pedLed）は、PC では弦の図だけ（ほかの図は canvas の中に描く）。狭い画面では図の LED がスクロールで隠れるので、
+   3 つの図とも凡例の最後に出し、楽譜の凡例の見本の LED は省く */
 .pno-fig{position:relative}
 .pno-lg{display:flex;flex-wrap:nowrap;align-items:center;gap:6px 17px;height:calc(12px * 1.3);margin-bottom:8px;overflow:hidden;font:600 12px/1.3 var(--sans);color:var(--ink-2)}
 .pno-lg>span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
@@ -41,6 +43,7 @@
   .pno-lg[data-v="vib"],.pno-lg[data-v="roll"]{top:5px;padding:3px 8px;border-radius:4px}
   .pno-lg[data-v="vib"]{right:4.4%;background:color-mix(in srgb,var(--screen) 85%,transparent)}
   .pno-lg[data-v="roll"]{right:5.6%;background:color-mix(in srgb,var(--pno-paper) 85%,transparent)}
+  .pno-lg:not([data-v="str"]) .pno-lg-ped{display:none}
 }
 /* 図と、鍵盤の上に重ねる canvas（弦の振動・楽譜。図の幅 1000、鍵盤の上端の少し上 264 までを覆う） */
 .kbx{position:relative;min-width:900px}
@@ -61,6 +64,8 @@
 .pno-sw-nk{margin-left:-3px;background:var(--pno-nk)}
 .pno-sw-ped{width:3px;height:14px;background:var(--pno-ped)}
 .pno-sw-led{width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--accent);box-shadow:0 0 4px var(--accent)}
+/* 狭い画面では凡例の最後にペダルの状態の LED を出すので、見本の LED は省く */
+@media (--not-pc){.pno-sw-led{display:none}}
 .kbc{position:absolute;left:0;top:0;width:100%;height:auto;aspect-ratio:1000/264;pointer-events:none}
 /* 弦のほかの図では、弦の図（ケース・鉄骨・弦・ダンパー・振動・輪・打つ点）を隠す */
 .kbd:not([data-view="str"]) .pno-str{display:none}
@@ -119,6 +124,7 @@
 /* 振動（信号色）: 打弦された弦は黄（鍵を離した後は淡く）、共鳴だけで揺れている弦は青。残像は帯、スローは線 */
 .kb-v>path{fill:none;stroke-linejoin:round;pointer-events:none}
 .pno-vh,.pno-vt{stroke:var(--ch1);stroke-width:1.4}
+.pno-vt{stroke-width:1.1;opacity:.5}
 .pno-vr{stroke:var(--ch2);stroke-width:1}
 .kb-v.band>.pno-vh{fill:var(--ch1);fill-opacity:.42;stroke-width:1.2}
 .kb-v.band>.pno-vt{fill:var(--ch1);fill-opacity:.23;stroke-width:1;opacity:.8}

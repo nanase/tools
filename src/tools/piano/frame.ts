@@ -31,10 +31,14 @@ const XL = 5,
   OPEN_R = 991.5;
 /** 支柱を置く所（左から何本目の弦の後ろか）。1 本目の左は巻弦の短駒、2 本目の左はアグラフ、右はカポ */
 const STRUT_AT = [25, 51, 70];
-/** 支柱の胴の半幅、開口の奥の縁とヒッチピンの、駒の y からの距離 */
+/** 支柱の胴の半幅、開口の奥の縁の、駒の y からの距離 */
 const HALF = 3,
-  OPEN_GAP = 7,
-  PIN_GAP = 12;
+  OPEN_GAP = 7;
+/** ヒッチピン（駒より奥の弦の端）の、駒の y からの距離 */
+export const PIN_GAP = 12;
+/** チューニングピン（手前の弦の端）の y。隣どうしで前後に互い違い */
+export const TUNE_Y = [256.5, 261] as const;
+const tuneY = (i: number): number => TUNE_Y[i % 2];
 /** ヒッチピンの台の奥の縁の、駒の y からの距離・外周の縁の幅・中間の桟の半幅・桟と長穴の間 */
 const RAIL = 19,
   FL = 6.5,
@@ -345,7 +349,6 @@ export function sceneSvg(g: Pick<SceneGeo, 'x' | 'bridge'>): { back: string; fro
   let grain = '';
   for (let c = -230; c < 270; c += 34) grain += `M0 ${c}L1000 ${f(c + 240)}`;
 
-  const tuneY = (i: number) => (i % 2 ? 261 : 256.5);
   const all = [...Array(n).keys()];
   const back =
     `<path class="pno-case" d="M${poly(caseLine)}Z"/>` +

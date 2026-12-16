@@ -18,7 +18,7 @@ import { keySpan } from '@lib/music/keyboard';
 import { isBlack } from '@lib/music/note';
 import { svgEl } from '@lib/ui/dom';
 import { svgPt } from '@lib/ui/svg-point';
-import { DMP_GAP, DMP_LEN, FRONT_Y, hitDots, sceneSvg } from './frame';
+import { DMP_GAP, DMP_LEN, FRONT_Y, hitDots, PIN_GAP, sceneSvg, TUNE_Y } from './frame';
 
 /** 図の座標: 幅・高さ、鍵盤の左右の端と上端、白鍵・黒鍵の長さ、弦の手前の端 */
 const W = 1000,
@@ -259,6 +259,12 @@ export const keyMid = (key: number): number => {
   const [x, , w] = keyRect(key);
   return x + w / 2;
 };
+
+/** 押すと打鍵になる弦の縦の範囲: 描いた弦の全長（奥はヒッチピン、手前はチューニングピン）とその周り */
+const STR_PAD = 4;
+export function stringSpan(bridgeY: number): [number, number] {
+  return [bridgeY - PIN_GAP - STR_PAD, Math.max(...TUNE_Y) + STR_PAD];
+}
 
 /** 横位置 x（図の単位）の鍵（黒鍵の幅の中なら黒鍵、ほかは白鍵。外なら null） */
 export function keyAtX(x: number): number | null {
@@ -794,7 +800,9 @@ export class Keys {
     const k = Math.round((x - KX0) / SP - 0.5) + KEY_LO;
     if (k < KEY_LO || k > KEY_HI) return null;
     const g = this.geo[k - KEY_LO];
-    return g && y >= this.sy(k, g.L) - 6 && y <= SY0 + 6 ? k : null;
+    if (!g) return null;
+    const [y0, y1] = stringSpan(this.sy(k, g.L));
+    return y >= y0 && y <= y1 ? k : null;
   }
 
   private showRect(rc: SVGRectElement, key: number | null): void {

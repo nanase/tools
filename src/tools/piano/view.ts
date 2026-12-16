@@ -79,8 +79,11 @@ export function createView(c: ViewCtx) {
     kbc.setMode(v);
     kbBar();
   }
+  /** 表示の設定を凡例と弦の振動の図に映す（表示の設定を変えるたびと、図を切り替えたときに呼ぶ） */
   function kbBar(): void {
     const v = kv.value;
+    /* 共鳴弦を描かなくしたら、弦の振動の図も記録した共鳴を消す */
+    kbc.setRes(sym.value === 'on');
     /* 凡例（図に重ねる）は今の図の分だけ出す。ペダルの LED はほかの図の canvas も読むので、隠しても点け消しは続く */
     const lg = $('#kb-lg');
     lg.dataset.v = v;

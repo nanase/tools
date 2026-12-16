@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { strikeRatio } from '../src/lib/acoustics/piano/model';
 import { KEY_HI, KEY_LO, lengthOf, PIANO_TYPES } from '../src/lib/acoustics/piano/strings';
-import { FRONT_Y, sceneSvg } from '../src/tools/piano/frame';
-import { drawLens, stringX } from '../src/tools/piano/keys';
+import { FRONT_Y, PIN_GAP, sceneSvg, TUNE_Y } from '../src/tools/piano/frame';
+import { drawLens, stringSpan, stringX } from '../src/tools/piano/keys';
 
 const KEYS = Array.from({ length: KEY_HI - KEY_LO + 1 }, (_, i) => i + KEY_LO);
 
@@ -54,4 +54,15 @@ describe('弦の図の動かない部分', () => {
     expect(stringX(KEY_LO)).toBeCloseTo(6 + 988 / 88 / 2, 9);
     expect(stringX(KEY_HI) - stringX(KEY_HI - 1)).toBeCloseTo(988 / 88, 9);
   });
+  for (const t of PIANO_TYPES)
+    it(`${t.v}: 描いた弦の全長（ヒッチピン〜チューニングピン）を押すと打鍵になり、鍵盤とは重ならない`, () => {
+      for (const y of geoOf(t).bridge) {
+        const [y0, y1] = stringSpan(y);
+        expect(y0).toBeLessThanOrEqual(y - PIN_GAP);
+        expect(y0).toBeGreaterThanOrEqual(0);
+        for (const ty of TUNE_Y) expect(y1).toBeGreaterThanOrEqual(ty);
+        /* 鍵盤の上端は y 268 */
+        expect(y1).toBeLessThan(268);
+      }
+    });
 });

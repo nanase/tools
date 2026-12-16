@@ -35,15 +35,18 @@ export const HIST_S = BOT / PXS;
 /** 弦の振動: 履歴を取る間隔 [s] と、履歴の行の数 */
 const ROW_S = 1 / 60,
   ROWS = Math.ceil(HIST_S / ROW_S) + 2;
+/** 弦の振動: 履歴の 1 行の高さ（図の単位。1 行だけの振動もこの高さの輪郭にする） */
+const ROW_H = ROW_S * PXS;
 /** 弦の振動: 濃さ 1 のときの輪郭の半幅（図の単位）。打弦された弦・共鳴弦 */
 const HIT_HW = 4.2,
   RES_HW = 2.3;
 /** 弦の振動: 共鳴弦の輪郭の、濃さ 0 のときの半幅の比（共鳴は弱いので、細くなりすぎて中空に見えなくならないように） */
 const RES_W0 = 0.35;
-/** 楽譜: 小節の線の左右の端・秒の目盛りの右端・ペダルの溝の左端と幅（図の単位） */
+/** 楽譜: 小節の線の左右の端・秒の目盛りの右端・秒の文字の右端・ペダルの溝の左端と幅（図の単位） */
 const BAR_X0 = 44,
   BAR_X1 = 946,
   SEC_X = 963,
+  SEC_X_TXT = 988,
   PED_X = 995.4,
   PED_W = 3;
 
@@ -173,6 +176,9 @@ interface Colors {
   nwd: string;
   nk: string;
   nkd: string;
+  /** 楽譜: 白鍵の音・黒鍵の音の柱の上端と下端の色（nw・nk を薄くしたもの） */
+  nwG: [string, string];
+  nkG: [string, string];
   trk: string;
   ped: string;
   mono: string;
@@ -198,7 +204,8 @@ export class KbCanvas {
   private readonly ctx: CanvasRenderingContext2D;
   private col: Colors | null = null;
   private colAt = 0;
-  private readonly frames = frameLoop((dt) => this.frame(dt), { maxDt: 0.25, noNegative: true });
+  /** 描くコマ（dt は使わない。弦の振動の履歴は、上限で切らない実際の時刻差で vib() が進める） */
+  private readonly frames = frameLoop((_dt, now) => this.frame(now), { maxDt: 0.25, noNegative: true });
   /**
    * 弦の振動の履歴: 行ごとの鍵ごとの濃さ（打弦・共鳴）。head が最も新しい行で、acc はその行からの秒
    */
@@ -210,6 +217,12 @@ export class KbCanvas {
   /** 今の濃さ */
   private readonly hitNow = new Float32Array(KEYS);
   private readonly resNow = new Float32Array(KEYS);
+  /** 前に履歴を進めたコマの時刻 [ms]（弦の振動にしてから最初のコマの前は null） */
+  private tPrev: number | null = null;
+  /** 共鳴弦を描くか */
+  private resOn = true;
+  /** 輪郭の点を集める作業用の配列（column() が毎回使い回す） */
+  private readonly pts: number[] = [];
   /** 履歴に何か残っている間の秒（流しきったら、次に鳴るまで描き直さない） */
   private live = 0;
   /** 今の大きさ・図・ペダルで一度描いたか */
@@ -230,7 +243,10 @@ export class KbCanvas {
   }
 
   setMode(m: KbView): void {
-    if (m === 'vib' && this.mode !== 'vib') this.clearHist();
+    if (m === 'vib' && this.mode !== 'vib') {
+      this.clearHist();
+      this.tPrev = null;
+    }
     this.mode = m;
     this.cv.hidden = m === 'str';
     if (m === 'str') {
@@ -239,6 +255,17 @@ export class KbCanvas {
     }
     this.painted = false;
     this.resize();
+    this.kick();
+  }
+
+  /** 共鳴弦を描くか。描かなくしたら、記録した共鳴を消して描き直す（打弦の履歴は残す） */
+  setRes(on: boolean): void {
+    if (on === this.resOn) return;
+    this.resOn = on;
+    if (on) return;
+    this.hr.fill(0);
+    this.resNow.fill(0);
+    this.painted = false;
     this.kick();
   }
 
@@ -263,7 +290,11 @@ export class KbCanvas {
   private colors(): Colors {
     const now = perfNow();
     if (this.col && now - this.colAt < 2000) return this.col;
-    const v = cssVars(this.cv);
+    const v = cssVars(this.cv),
+      fade = (s: string): [string, string] => {
+        const [r, g, b] = parseRgb(s);
+        return [`rgb(${r} ${g} ${b} / 0.22)`, `rgb(${r} ${g} ${b} / 0.95)`];
+      };
     this.col = {
       screen: v('--screen'),
       ink: v('--ink'),
@@ -287,6 +318,8 @@ export class KbCanvas {
       nkd: v('--pno-nkd'),
       trk: v('--pno-trk'),
       ped: v('--pno-ped'),
+      nwG: fade(v('--pno-nw')),
+      nkG: fade(v('--pno-nk')),
       mono: v('--mono', 'monospace'),
       sans: v('--sans', 'sans-serif'),
     };
@@ -298,9 +331,9 @@ export class KbCanvas {
     if (this.mode !== 'str') this.frames.resume();
   }
 
-  private frame(dt: number): boolean {
+  private frame(now: number): boolean {
     if (this.mode === 'str') return false;
-    if (this.mode === 'vib') this.vib(dt);
+    if (this.mode === 'vib') this.vib(now);
     else this.rollFrame();
     return true;
   }
@@ -351,6 +384,7 @@ export class KbCanvas {
     this.rows = 0;
     this.acc = 0;
     this.live = 0;
+    this.painted = false;
   }
 
   /** 今の濃さを履歴の新しい行にする */
@@ -362,8 +396,11 @@ export class KbCanvas {
     this.hr.set(this.resNow, o);
   }
 
-  private vib(dt: number): void {
-    const { hitNow, resNow } = this;
+  /** now はコマの時刻 [ms]。タブを裏にして描くコマが止まっても、戻ったときに止まっていた分だけ履歴を進める */
+  private vib(now: number): void {
+    const { hitNow, resNow } = this,
+      dt = this.tPrev === null ? 0 : Math.max(0, (now - this.tPrev) / 1000);
+    this.tPrev = now;
     hitNow.fill(0);
     resNow.fill(0);
     let any = false;
@@ -372,10 +409,12 @@ export class KbCanvas {
       const i = key - KEY_LO,
         lh = levelOf(v.hit);
       hitNow[i] = lh;
-      resNow[i] = levelOf(v.res);
+      if (this.resOn) resNow[i] = levelOf(v.res);
       if (lh > 0 || resNow[i] > 0) any = true;
     }
-    this.acc += dt;
+    /* 履歴を流しきるほど止まっていたら、履歴を消す（止まっていた間の行は今の濃さで埋める） */
+    if (dt >= HIST_S) this.clearHist();
+    else this.acc += dt;
     while (this.acc >= ROW_S) {
       this.acc -= ROW_S;
       this.push();
@@ -470,17 +509,13 @@ export class KbCanvas {
    * 鍵 i の輪郭（打弦か共鳴）。今の濃さから古い行へたどり、濃さが 0 より大きい続きごとに 1 つの紡錘形にする
    */
   private column(i: number, res: boolean, c: Colors): void {
-    const buf = res ? this.hr : this.hh,
+    const { pts } = this,
+      buf = res ? this.hr : this.hh,
       now = res ? this.resNow : this.hitNow,
       hw = res ? RES_HW : HIT_HW,
-      x = keyMid(i + KEY_LO),
-      pts: number[] = [];
+      x = keyMid(i + KEY_LO);
+    pts.length = 0;
     let lastY = Number.POSITIVE_INFINITY;
-    const flush = () => {
-      if (pts.length >= 4) this.spindle(x, pts, res, c);
-      pts.length = 0;
-      lastY = Number.POSITIVE_INFINITY;
-    };
     for (let j = -1; j < this.rows; j++) {
       const age = j < 0 ? 0 : this.acc + j * ROW_S;
       if (age > HIST_S + ROW_S) break;
@@ -489,13 +524,14 @@ export class KbCanvas {
         /* 打弦された弦が振れている間は、その弦の共鳴を描かない（打弦の輪郭の中に重なるので） */
         lh = res ? (o < 0 ? this.hitNow[i] : this.hh[o]) : 0;
       if (l <= 0 || lh > 0) {
-        flush();
+        this.flush(x, res, c);
+        lastY = Number.POSITIVE_INFINITY;
         continue;
       }
       const y = ageY(age),
         w = res ? hw * (RES_W0 + (1 - RES_W0) * l) : hw * l;
-      /* 近い行は間引く（続きの端は残す） */
-      if (lastY - y >= 0.8 || !pts.length) {
+      /* 近い行は間引く（続きの両端は残す） */
+      if (lastY - y >= 0.8 || pts.length < 4) {
         pts.push(y, w);
         lastY = y;
       } else {
@@ -503,7 +539,15 @@ export class KbCanvas {
         pts[pts.length - 1] = w;
       }
     }
-    flush();
+    this.flush(x, res, c);
+  }
+
+  /** 集めた続きを紡錘形にして描き、空にする。1 行だけの続きは、履歴の 1 行の高さの短い輪郭にする */
+  private flush(x: number, res: boolean, c: Colors): void {
+    const { pts } = this;
+    if (pts.length === 2) pts.push(pts[0] - ROW_H, pts[1]);
+    if (pts.length >= 4) this.spindle(x, pts, res, c);
+    pts.length = 0;
   }
 
   /** 紡錘形の輪郭: pts は [高さ, 半幅] の並び（下から上）。上端は丸め、下端は平ら */
@@ -543,7 +587,11 @@ export class KbCanvas {
       ctx = this.begin(c.paper),
       v = this.opt.roll(),
       ped = this.opt.pedal();
-    if (!v) return;
+    /* 曲がなくても、ペダルの溝と LED は描く */
+    if (!v) {
+      this.pedTrack([], ped, c, (t) => BOT - t * PXS);
+      return;
+    }
     const yOf = (t: number) => BOT - t * PXS;
     /* 小節ごとの地の帯（偶数の小節を色付きに） */
     const bars = v.bars.slice();
@@ -577,13 +625,18 @@ export class KbCanvas {
     ctx.moveTo(6, BOT - 0.6);
     ctx.lineTo(FIG_W - 6, BOT - 0.6);
     ctx.stroke();
-    /* ダンパーペダルの溝: 踏んでいる区間を塗り、今の位置に LED */
+    this.pedTrack(v.ped, ped, c, yOf);
+  }
+
+  /** ダンパーペダルの溝: 踏んでいる区間を塗り、今の位置に LED */
+  private pedTrack(spans: RollView['ped'], ped: boolean, c: Colors, yOf: (t: number) => number): void {
+    const { ctx } = this;
     ctx.fillStyle = c.trk;
     ctx.beginPath();
     ctx.roundRect(PED_X, R_TOP, PED_W, BOT - R_TOP, PED_W / 2);
     ctx.fill();
     ctx.fillStyle = c.ped;
-    for (const [a, b] of v.ped) {
+    for (const [a, b] of spans) {
       const y0 = Math.min(BOT, yOf(a)) - 0.6,
         y1 = Math.max(R_TOP, yOf(b)) + 0.6;
       if (y0 <= y1) continue;
@@ -655,24 +708,31 @@ export class KbCanvas {
     ctx.fillStyle = c.ink3;
     ctx.font = `500 10px ${c.mono}`;
     ctx.textAlign = 'right';
-    for (let i = 0; i <= ROLL_S; i++) ctx.fillText(`${i} s`, 988, BOT - PXS * i + (i ? 3.5 : -2));
+    for (let i = 0; i <= ROLL_S; i++) ctx.fillText(`${i} s`, SEC_X_TXT, BOT - PXS * i + (i ? 3.5 : -2));
   }
 
   /**
    * 音符: これから弾く音は柱（白鍵は青、黒鍵は緑。鍵盤の側を濃く）と、今の線までの点線。
-   * 鳴っている音は押した鍵の色で、今の線から終わりまで。鳴っている音だけ柱の右下に音名（隣の音名と重なれば省く）
+   * 鳴っている音は押した鍵の色で、今の線から終わりまで。鳴っている音だけ柱の右下に音名
+   * （右のペダルの溝までに収まらないか、鳴っている柱・ほかの音名と重なれば柱の左下。左下も重なれば省く）
    */
   private rollNotes(v: RollView, c: Colors, yOf: (t: number) => number): void {
     const { ctx } = this,
       hw = NOTE_W / 2,
       boxes: Box[] = [],
-      name = (key: number, x: number, y: number, ink: string) => {
+      name = (key: number, x: number, y: number, sec0: Box) => {
         const s = noteName(key),
-          b: Box = [x, y - 8, x + ctx.measureText(s).width, y + 1];
-        if (overlaps(b, boxes)) return;
-        boxes.push(b);
-        ctx.fillStyle = ink;
-        ctx.fillText(s, x, y);
+          w = ctx.measureText(s).width;
+        for (const x0 of [x + hw + 3, x - hw - 3 - w]) {
+          /* 隣の音名・柱との間を少し空ける */
+          const b: Box = [x0 - 1.5, y - 8, x0 + w + 1.5, y + 1];
+          if (x0 + w > PED_X - 1.5 || overlaps(b, boxes)) continue;
+          boxes.push(b);
+          /* 右端の「0 s」に掛かるときは、地の色で縁取って読めるようにする */
+          if (overlaps(b, [sec0])) this.label(s, x0, y, c.keyOn, c.paper);
+          else ctx.fillText(s, x0, y);
+          return;
+        }
       };
     /* これから弾く音（上端は描く範囲で切る） */
     ctx.save();
@@ -697,12 +757,11 @@ export class KbCanvas {
         y0 = yOf(nt.t0),
         y1 = Math.max(R_TOP - 4, yOf(nt.t1)),
         blk = isBlack(nt.key),
-        col = blk ? c.nk : c.nw,
-        [r, gr, b] = parseRgb(col),
+        [top, bot] = blk ? c.nkG : c.nwG,
         g = ctx.createLinearGradient(0, y1, 0, y0);
       /* 上を薄く、鍵盤の側を濃く */
-      g.addColorStop(0, `rgb(${r} ${gr} ${b} / 0.22)`);
-      g.addColorStop(1, `rgb(${r} ${gr} ${b} / 0.95)`);
+      g.addColorStop(0, top);
+      g.addColorStop(1, bot);
       ctx.fillStyle = g;
       ctx.beginPath();
       ctx.roundRect(x - hw, y1, NOTE_W, y0 - y1, Math.min(2.2, (y0 - y1) / 2));
@@ -714,17 +773,21 @@ export class KbCanvas {
     }
     ctx.restore();
     /* 鳴っている音（これから弾く音の点線より手前） */
-    ctx.font = `600 10px ${c.mono}`;
-    ctx.textAlign = 'left';
+    ctx.fillStyle = c.keyOn;
     for (const nt of v.notes) {
       if (nt.t0 > 0 || nt.key < KEY_LO || nt.key > KEY_HI) continue;
       const x = keyMid(nt.key),
         y1 = Math.max(R_TOP, yOf(nt.t1));
-      ctx.fillStyle = c.keyOn;
       ctx.beginPath();
       ctx.roundRect(x - hw, y1, NOTE_W, BOT - y1, Math.min(2.2, (BOT - y1) / 2));
       ctx.fill();
-      name(nt.key, x + hw + 3, BOT - 5, c.keyOn);
+      boxes.push([x - hw, y1, x + hw, BOT]);
     }
+    /* 音名は柱を描いてから（後の柱に隠れないように） */
+    ctx.font = `600 10px ${c.mono}`;
+    ctx.textAlign = 'left';
+    const sec0: Box = [SEC_X_TXT - ctx.measureText('0 s').width, BOT - 10, SEC_X_TXT, BOT];
+    for (const nt of v.notes)
+      if (nt.t0 <= 0 && nt.key >= KEY_LO && nt.key <= KEY_HI) name(nt.key, keyMid(nt.key), BOT - 5, sec0);
   }
 }
