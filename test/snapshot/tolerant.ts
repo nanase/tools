@@ -83,7 +83,7 @@ function scales(line: string): number[] {
 
 /**
  * 許容。rel は数ごとの相対、group は属する配列の最大の絶対値に対する割合。
- * 節ごとに広げた許容（環境の差が育つ計算）は rel と group を同じ値にし、整数の字面どうし（個数・番号・回数）は広げずにそのまま比べる
+ * 節ごとに広げた許容（環境の差が育つ計算）では、整数の字面どうし（個数・番号・回数）は広げずにそのまま比べる
  */
 interface Tol {
   rel: number;
@@ -91,7 +91,8 @@ interface Tol {
   wide: boolean;
 }
 const BASE: Tol = { rel: REL, group: GROUP_REL, wide: false };
-const tolOf = (t: number | undefined): Tol => (t === undefined ? BASE : { rel: t, group: t, wide: true });
+const tolOf = (t: Tolerance | undefined): Tol =>
+  t === undefined ? BASE : typeof t === 'number' ? { rel: t, group: t, wide: true } : { ...t, wide: true };
 const INT = /^-?\d+$/;
 
 const close = (a: number, b: number, tol: Tol, scale: number): boolean =>
@@ -136,8 +137,12 @@ function sections(s: string): Map<string, string[]> {
   return out;
 }
 
-/** 節の題（「## 」の後ろ）ごとに広げる許容。書いていない節は REL と GROUP_REL */
-export type Tolerances = Readonly<Record<string, number>>;
+/**
+ * 節の題（「## 」の後ろ）ごとに広げる許容。書いていない節は REL と GROUP_REL。
+ * 数 t なら rel と group をどちらも t にする。group を別に決めるときは { rel, group } で渡す
+ */
+export type Tolerance = number | { readonly rel: number; readonly group: number };
+export type Tolerances = Readonly<Record<string, Tolerance>>;
 
 /**
  * 期待値に、受け取った文字列の許容内の数を寄せる。節（## 題）ごとに、行の数が同じなら行どうしを比べる。

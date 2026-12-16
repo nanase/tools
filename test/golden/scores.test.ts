@@ -3,6 +3,7 @@
  * JSON にしたもののハッシュを比べる。PIECES に直接書いた曲の設定（テンポ・調弦など）は含めない。JSON はそのまま置くと全曲で数 MB になるので、ハッシュだけを持つ。
  * 曲の生成器や復号部を組み直しても、同じ値のままであること
  */
+import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { PIECES as FM_PIECES } from '../../src/tools/fm-synth/score';
 import { PIECES as GUITAR_PIECES } from '../../src/tools/guitar/score';
@@ -12,7 +13,9 @@ import { PIECES as TRUMPET_PIECES } from '../../src/tools/trumpet/score';
 import { loadScore as trumpetScore } from '../../src/tools/trumpet/scores/load';
 import { PIECES as VIOLIN_PIECES } from '../../src/tools/violin/score';
 import { loadScore as violinScore } from '../../src/tools/violin/scores/load';
-import { textHash } from './pcm';
+
+/** 文字列の SHA-256 の先頭 16 桁。曲データは読み込んだ値（計算した小数ではない）なので、環境では変わらない */
+const textHash = (s: string): string => createHash('sha256').update(s).digest('hex').slice(0, 16);
 
 /** 曲ごとのデータのハッシュ。曲 v → JSON のハッシュ */
 async function table<P extends { v: string }>(
