@@ -6,7 +6,6 @@
  * 曲の音符（scores/ と PIECES の中身）・client・view・play・midi（ページの状態と画面の操作）は対象外
  */
 
-import { createHash } from 'node:crypto';
 import { coupled, csqrt, cvec, project } from '../../../src/lib/acoustics/eig';
 import { boardDesc, keyPan, minPhaseFir, P_REF } from '../../../src/lib/acoustics/piano/engine';
 import { type HammerSpec, type StruckString, strike, strikeWeights } from '../../../src/lib/acoustics/piano/hammer';
@@ -92,7 +91,7 @@ import {
   voicing,
 } from '../../../src/tools/piano/score';
 import { linTicks, logTicks } from '../../../src/tools/piano/strgraph';
-import { r9, type Scenes, str } from '../support';
+import { r9, type Scenes, strTol } from '../support';
 
 const FS = 16000;
 const SAMPLE_KEYS = [21, 33, 45, 60, 72, 84, 96, 108];
@@ -118,12 +117,18 @@ function pianoOf(type: 'concert' | 'grand' | 'upright', stretch = true): Piano {
 const row = (...xs: (number | string | boolean)[]): string =>
   xs.map((x) => (typeof x === 'number' ? r9(x) : String(x))).join(' ');
 
-/** 数の列を 1 行にまとめる: 長さ・最小・最大・丸めた値のハッシュ（要約より短い） */
+/** 数の列を 1 行にまとめる: 長さ・最小・最大・RMS・4 等分した区間ごとの平均（要約より短い） */
 function dg(a: ArrayLike<number>): string {
   let am = 0;
   for (let i = 0; i < a.length; i++) if (Number.isFinite(a[i])) am = Math.max(am, Math.abs(a[i]));
   const v = Array.from(a, (x) => r9(x, am * 1e-12));
-  return `${a.length}個 ${r9(Math.min(...v))}〜${r9(Math.max(...v))} #${createHash('sha1').update(v.join(',')).digest('hex').slice(0, 8)}`;
+  const n = v.length,
+    rms = Math.sqrt(v.reduce((s, x) => s + x * x, 0) / Math.max(1, n)),
+    means = [0, 1, 2, 3].map((k) => {
+      const part = v.slice(Math.floor((n * k) / 4), Math.floor((n * (k + 1)) / 4));
+      return r9(part.reduce((s, x) => s + x, 0) / Math.max(1, part.length), am * 1e-12);
+    });
+  return `${n}個 ${r9(Math.min(...v))}〜${r9(Math.max(...v))} rms ${r9(rms)} [${means.join(' ')}]`;
 }
 
 const scenes: Scenes = {};
@@ -704,15 +709,15 @@ scenes['score/playEvents'] = () => {
     );
   return {
     自動: mk('auto'),
-    常に踏む: str(mk('on').join('; ')),
-    踏まない: str(mk('off').join('; ')),
+    常に踏む: strTol(mk('on').join('; ')),
+    踏まない: strTol(mk('off').join('; ')),
     記録あり: mk('auto', [
       [0, 1],
       [3, 0],
       [6, 1],
     ]).filter((e) => e.includes('pedal')),
     記録で踏みっぱなし: mk('auto', [[1, 1]]).filter((e) => e.includes('pedal')),
-    ベロシティなし: str(mk('off', undefined, NO_VEL).join('; ')),
+    ベロシティなし: strTol(mk('off', undefined, NO_VEL).join('; ')),
     速さの範囲: playEvents({ ...PIECE, lv: 1.5 }, NOTES, 4, 'off')
       .filter((e) => e.type === 'on')
       .map((e) => (e.type === 'on' ? e.v : 0)),
@@ -745,7 +750,7 @@ scenes['score/eventsFrom'] = () => {
     'off',
   );
   return {
-    頭から: str(text(eventsFrom(ev, 0)).ev.join('; ')),
+    頭から: strTol(text(eventsFrom(ev, 0)).ev.join('; ')),
     途中から: text(eventsFrom(ev, 6.5)),
     長い音の途中: text(eventsFrom(ev, 8.2)),
     重ねた鍵: text(eventsFrom(dup, 3)),

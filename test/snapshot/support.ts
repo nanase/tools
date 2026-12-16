@@ -1,7 +1,7 @@
 /**
  * 出力の固定（スナップショット）に使う補助。リファクタリングの前後で、計算結果と描画が変わっていないことを確かめる。
  *
- * - 数値は桁を丸めて文字にする（下の SIG・PX）
+ * - 数値は桁を丸めて文字にする（下の SIG・PX）。calc と fig は、数を許容誤差つきで照合する（tolerant.ts）
  * - Canvas 2D の呼び出しは Recorder で記録し、件数とハッシュで固定する
  * - 乱数と時刻は lib/num/rng.ts・lib/num/clock.ts の差し替え口で固定する（pin）
  * - DOM の代わりに、描画に要るだけの最小の偽物を globalThis に置く（installDom）
@@ -14,12 +14,13 @@ import { join } from 'node:path';
 import { vi } from 'vitest';
 import { setEpochSource, setPerfSource } from '../../src/lib/num/clock';
 import { mulberry32, setRandomSource } from '../../src/lib/num/rng';
+import { headOf, numbersIn, skeleton } from './tolerant';
 
 /**
  * 数値を丸める有効桁。9 桁にしてある。
  * 倍精度の有効桁は約 15.9 桁で、足す順や式の組み替えで生じる誤差は 1e-15〜1e-13 の相対値に収まる。
  * 9 桁なら、その誤差を 4 桁以上の余裕で吸収し、実際の計算の変更（多くは 1e-6 より大きい差）は見逃さない。
- * 丸めの境目にたまたま乗った値だけは、誤差で桁が繰り上がって落ちることがある（1 値あたり約 1e-7 の確率）
+ * 丸めの境目にたまたま乗った値は、誤差で桁が繰り上がる。その差は tolerant.ts の許容誤差で吸収する
  */
 export const SIG = 9;
 
@@ -52,8 +53,11 @@ const isNumArray = (v: unknown): v is ArrayLike<number> =>
 
 const sha = (s: string): string => createHash('sha1').update(s).digest('hex').slice(0, 12);
 
-/** 数の列の要約: 長さ・最小・最大・平均・RMS・丸めた値のハッシュ・先頭 8 個・等間隔の 8 個 */
-function summary(a: ArrayLike<number>, name: string): string {
+/**
+ * 数の列の要約: 長さ・最小・最大・平均・RMS・16 等分した区間ごとの RMS・先頭 8 個・等間隔の 8 個。
+ * 小数の列は値のハッシュを取らない。最後のビットが環境で違うと、丸めても境目にかかる値で変わるため（tolerant.ts）
+ */
+export function summary(a: ArrayLike<number>, name: string): string {
   const n = a.length;
   let mn = Infinity,
     mx = -Infinity,
@@ -76,7 +80,22 @@ function summary(a: ArrayLike<number>, name: string): string {
   const head = vals.slice(0, 8).join(' '),
     stride = Math.max(1, Math.floor(n / 8)),
     spread = Array.from({ length: 8 }, (_, i) => vals[Math.min(n - 1, i * stride)]).join(' ');
-  return `${name}(${n}) {min ${numStr(mn)} max ${numStr(mx)} mean ${numStr(s / n, floor)} rms ${numStr(Math.sqrt(s2 / n))} sha ${sha(vals.join(','))} head [${head}] spread [${spread}]}`;
+  const nb = Math.min(16, n);
+  const blocks = Array.from({ length: nb }, (_, b) => {
+    const lo = Math.floor((n * b) / nb),
+      hi = Math.floor((n * (b + 1)) / nb);
+    let t = 0,
+      k = 0;
+    for (let i = lo; i < hi && i < n; i++)
+      if (Number.isFinite(vals[i])) {
+        t += vals[i] * vals[i];
+        k++;
+      }
+    return numStr(Math.sqrt(t / Math.max(1, k)), floor);
+  }).join(' ');
+  /* 整数だけの列（ラベル・画素など）は丸めの境目が無く、環境で変わらないので、値のハッシュも残す */
+  const exact = Array.from(a).every(Number.isInteger) ? ` sha ${sha(Array.from(a).join(','))}` : '';
+  return `${name}(${n}) {min ${numStr(mn)} max ${numStr(mx)} mean ${numStr(s / n, floor)} rms ${numStr(Math.sqrt(s2 / n))}${exact} blocks [${blocks}] head [${head}] spread [${spread}]}`;
 }
 
 /**
@@ -456,7 +475,8 @@ export const canvas = (w: number, h: number): HTMLCanvasElement => new FakeCanva
 
 /**
  * 記録の要約: 呼び出し数・手順だけのハッシュ・全体のハッシュ・メソッドごとの回数。
- * envDependent を true にすると、全体のハッシュを出さない（環境で値が変わる場面。fig-suite.ts の ENV_DEPENDENT）
+ * 座標は PX 桁（0.001 px）に丸めてある。環境の差による誤差（1e-13 px 程度）より丸めの幅が十分大きいので、全体をハッシュにしても環境では変わらない。
+ * カオスやしきい値で差が画素まで広がる場面だけは、envDependent を true にして全体のハッシュを出さない（fig-suite.ts の ENV_DEPENDENT）
  */
 export function logSummary(lines = LOG.lines, envDependent = false): string {
   const count = new Map<string, number>();
@@ -488,9 +508,29 @@ export function dumpLog(name: string): void {
 /** 場面の一覧。場面ごとに、描画の記録と戻り値を固定する */
 export type Scenes = Record<string, () => unknown>;
 
-/** 長い文字列（SVG・HTML など）の要約: 長さ・ハッシュ・先頭。丸めはしないので、数を含むときは呼ぶ側で丸めてから渡す */
+/**
+ * 長い文字列（SVG・HTML など）の要約: 長さ・ハッシュ・先頭。丸めはしないので、計算した小数を含むときは、
+ * 呼ぶ側で丸めてから渡す（roundNums。0.001 px なら環境の差による誤差より十分粗い）か、strTol を使う
+ */
 export function str(s: string): string {
   return `${s.length} chars sha ${sha(s)} ${JSON.stringify(s.slice(0, 80))}`;
+}
+
+/**
+ * 計算した小数を丸めずに含む文字の要約: 骨格の長さ・fingerprint・先頭。数は許容誤差で比べる（tolerant.ts）。
+ * 1 つの数だけが少し変わるような小さな変化は、要約に埋もれて拾えないことがある
+ */
+export function strTol(s: string): string {
+  return `${skeleton(s).length} chars ${fingerprint(s)} ${JSON.stringify(headOf(s, 80))}`;
+}
+
+/**
+ * 丸めていない小数を含む文字（JSON など）の指紋: 数を除いた骨格のハッシュと、中の数の要約。
+ * sin・exp・pow などを通った値のハッシュの代わりに使う。整数や固定のデータは、そのままハッシュにしてよい
+ */
+export function fingerprint(s: string): string {
+  const nums = numbersIn(s);
+  return `skel ${sha(skeleton(s))}${nums.length ? ` ${summary(nums, 'nums')}` : ''}`;
 }
 
 /** SVG 文字列の中の小数を PX 桁へ丸める（座標の式を組み替えたときの誤差を吸収する） */

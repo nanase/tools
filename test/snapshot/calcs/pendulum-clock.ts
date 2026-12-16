@@ -71,7 +71,7 @@ import {
 } from '../../../src/tools/pendulum-clock/sfx';
 import { RAW } from '../../../src/tools/pendulum-clock/tables';
 import { cleaned } from '../calc-util';
-import { type Scenes, str } from '../support';
+import { type Scenes, strTol } from '../support';
 
 const TYPES_: EscType[] = ['recoil', 'graham', 'brocot'];
 const JST_NOON = Date.UTC(2026, 11, 6, 3, 0, 0);
@@ -79,7 +79,7 @@ const JST_NOON = Date.UTC(2026, 11, 6, 3, 0, 0);
 /** 点の列をまとめて文字にする（形の全部の値のハッシュと、先頭・末尾） */
 const poly = (pts: readonly (readonly number[])[]) => ({
   n: pts.length,
-  all: str(JSON.stringify(pts.map((p) => p.map((v) => Math.round(v * 1e6) / 1e6)))),
+  all: strTol(JSON.stringify(pts.map((p) => p.map((v) => Math.round(v * 1e6) / 1e6)))),
 });
 
 /** 当たりの出来事を短い文字にする */
@@ -397,7 +397,7 @@ scenes['sfx/gongModes'] = () => {
   const g = gongModes();
   return {
     n: g.length,
-    sha: str(JSON.stringify(g.map((m) => [m.f, m.amp, m.decay]))),
+    sha: strTol(JSON.stringify(g.map((m) => [m.f, m.amp, m.decay]))),
     first: g.slice(0, 4),
     last: g[g.length - 1],
   };

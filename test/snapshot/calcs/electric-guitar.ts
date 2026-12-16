@@ -90,7 +90,7 @@ import {
   TUNING,
   type Voice,
 } from '../../../src/tools/electric-guitar/strings';
-import type { Scenes } from '../support';
+import { fingerprint, type Scenes } from '../support';
 
 const sha = (v: unknown): string => createHash('sha1').update(JSON.stringify(v)).digest('hex').slice(0, 10);
 const impulse = (n: number): number[] => Array.from({ length: n }, (_, i) => (i === 0 ? 1 : 0));
@@ -183,7 +183,7 @@ const voiceInfo = (v: Voice) => ({
   vib: v.vib,
   dead: v.dead,
   re: v.n > 0 ? [v.re[0], v.re[v.n >> 1], v.re[v.n - 1]] : [],
-  rest: sha([v.e, v.w, v.wu0, v.wu1, v.wv0, v.wv1, v.wb].map((a) => Array.from(a))),
+  rest: fingerprint(JSON.stringify([v.e, v.w, v.wu0, v.wu1, v.wv0, v.wv1, v.wb].map((a) => Array.from(a)))),
   swing: swing(v),
 });
 
@@ -406,7 +406,11 @@ const scenes: Scenes = {
   'strings/makeVoice': () =>
     Object.fromEntries(PLUCKS.map(([name, si, fr, o]) => [name, voiceInfo(makeVoice(16000, si, fr, o, SENSES))])),
   'strings/makeVoice ピックアップなし 1 つだけ': () => {
-    const info = (v: Voice) => [v.n, v.f0, sha([v.wu0, v.wu1, v.wv0, v.wv1].map((a) => Array.from(a)))];
+    const info = (v: Voice) => [
+      v.n,
+      v.f0,
+      fingerprint(JSON.stringify([v.wu0, v.wu1, v.wv0, v.wv1].map((a) => Array.from(a)))),
+    ];
     return {
       none: info(makeVoice(16000, 0, 0, {}, [])),
       one: info(makeVoice(16000, 0, 0, {}, SENSES.slice(0, 1))),
@@ -477,7 +481,7 @@ const scenes: Scenes = {
       `rig/sample ${name}`,
       () => {
         const o = runRig(racks()[name], 16000, 300);
-        return { l: o.l, rSha: sha(o.r), tap: o.tap, stages: o.stages, voices: o.voices };
+        return { l: o.l, r: o.r, tap: o.tap, stages: o.stages, voices: o.voices };
       },
     ]),
   ),
@@ -586,7 +590,7 @@ const scenes: Scenes = {
         spb = 60 / p.bpm;
       s.start(p.v, p.bpm, 0);
       for (let t = 0; t < p.bars * 4 * 4; t++) s.step((spb / 4) * 1);
-      out[p.v] = { n: log.length, beat: s.beat, sha: sha(log) };
+      out[p.v] = { n: log.length, beat: s.beat, log: fingerprint(log.join('\n')) };
     }
     return out;
   },
@@ -724,7 +728,7 @@ function describeSnap(s: Snap): unknown {
   return {
     stages: Object.keys(s.taps),
     out: s.taps.out,
-    tapsSha: sha(Object.values(s.taps).map((a) => Array.from(a))),
+    taps: fingerprint(JSON.stringify(Object.values(s.taps).map((a) => Array.from(a)))),
     str: s.str,
     beat: s.beat,
     plucks: s.plucks,

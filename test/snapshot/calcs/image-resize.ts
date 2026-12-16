@@ -3,7 +3,6 @@
  * 画像は決まった式で作った 16×16 前後と、見本の画像から切り出した小さな範囲。見本の全体は画素のハッシュだけを固定する。
  * client・mech・steps・genText（Canvas に描く文字の見本）は対象外
  */
-import { createHash } from 'node:crypto';
 import { mulberry32 } from '../../../src/lib/num/rng';
 import {
   axis,
@@ -57,14 +56,11 @@ function dots(w: number, h: number): Img {
 const method = (id: string): Method => methodOf(id);
 const FILTERS = METHODS.filter((m) => m.g === 'f');
 
-/** 画像全体の画素の SHA-1 の先頭（大きな見本の全部の違いを見つける） */
-const digest = (d: Uint8ClampedArray): string => createHash('sha1').update(d).digest('hex').slice(0, 12);
-
-/** 見本の画像の要約: 大きさ・全体のハッシュ・左上・中央から切り出した 8×8 */
+/** 見本の画像の要約: 大きさ・全体の画素の要約・左上・中央から切り出した 8×8 */
 const sampleInfo = (img: Img) => ({
   w: img.w,
   h: img.h,
-  sha: digest(img.d),
+  px: img.d,
   topLeft: cropImg(img, 0, 0, 8, 8).d,
   center: cropImg(img, (img.w >> 1) - 4, (img.h >> 1) - 4, 8, 8).d,
 });

@@ -34,7 +34,7 @@ import { HAIR, type PNote, touchSpan, untangle } from '../../../src/tools/violin
 import { barOf, PIECES, type Piece, type PieceData, performPiece, pieceOf } from '../../../src/tools/violin/score';
 import { loadScore } from '../../../src/tools/violin/scores/load';
 import { DYNS, decodeVoice, HAIRS, type ScoreNote, TICKS } from '../../../src/tools/violin/scores/types';
-import { type Scenes, str } from '../support';
+import { type Scenes, str, strTol } from '../support';
 
 const scenes: Scenes = {};
 
@@ -76,7 +76,7 @@ const sum = (p: PolyPerf, head = 4, full = false) => {
     音の数: n.length,
     終わり: p.end,
     ...(head ? { 先頭: n.slice(0, head).map(rn), 最後: n.slice(n.length - 1).map(rn) } : {}),
-    全体: str(n.map(rn).join('|')),
+    全体: strTol(n.map(rn).join('|')),
     合計: [
       `d ${r7(n.reduce((a, x) => a + x.d, 0))}`,
       `slur ${n.filter((x) => x.slur).length}`,
@@ -142,7 +142,7 @@ const bodySum = (b: Body, full = true) => ({
         統計の先頭: b.raw.slice(4, 8).map((x) => [x.f, x.z, x.u1, x.u2]),
       }
     : { 結合前: b.raw.length }),
-  全体: str(b.raw.map((x) => [x.f, x.z, x.u1, x.u2].join(',')).join('|')),
+  全体: strTol(b.raw.map((x) => [x.f, x.z, x.u1, x.u2].join(',')).join('|')),
 });
 scenes['body/makeBody 既定'] = () => bodySum(makeBody(BODY_DEFAULT));
 scenes['body/makeBody 弱音器と支えなし'] = () => {
@@ -504,7 +504,7 @@ scenes['scores/loadScore'] = () => ({
           声部の音: d.voices.map((v) => v.length),
           小節線: [d.bars.length, d.bars[0], d.bars[d.bars.length - 1]],
           先頭: d.voices[0].slice(0, 1).map(sn),
-          全体: str(all.map(sn).join('|')),
+          全体: strTol(all.map(sn).join('|')),
           強弱の数: all.filter((x) => x.dyn).length,
           松葉の数: all.filter((x) => x.hair).length,
           トリル: all.filter((x) => x.trill).length,

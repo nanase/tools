@@ -26,7 +26,6 @@ import {
   specOf,
 } from '../../../src/lib/acoustics/engine/spec';
 import { torqueAt } from '../../../src/tools/engine/worker';
-import { coarsened } from '../calc-util';
 import type { Scenes } from '../support';
 
 const scenes: Scenes = {};
@@ -286,5 +285,4 @@ scenes['worker/torqueAt'] = () => ({
   ja55社外: torqueAt('ja55', 'delta', 4500),
 });
 
-coarsened(scenes, ['engine/アイドリング 数サイクル', 'engine/全開 台上で保つ', 'engine/回転の上限と燃料カット']);
 export default scenes;
