@@ -6,9 +6,10 @@
  */
 import { afterAll, afterEach, describe, it, vi } from 'vitest';
 import { doc, pin, type Scenes, snapPath, unpin } from './support';
-import { matchTolerant } from './tolerant';
+import { matchTolerant, type Tolerances } from './tolerant';
 
-const loaders = import.meta.glob<{ default: Scenes }>('./calcs/*.ts');
+/** 場面と、場面ごとに広げる許容（環境の差が育つ計算だけ。根拠は各ファイルに書く） */
+const loaders = import.meta.glob<{ default: Scenes; tolerance?: Tolerances }>('./calcs/*.ts');
 
 /** 並べた順の shard 番目（0 始まり）から shards 個おきのツールを動かす */
 export function calcSuite(shard: number, shards: number): void {
@@ -28,7 +29,7 @@ export function calcSuite(shard: number, shards: number): void {
       if (i % shards !== shard) return;
       const tool = path.replace(/^.*\/|\.ts$/g, '');
       it(`${tool}:`, async () => {
-        const scenes = (await load()).default;
+        const { default: scenes, tolerance } = await load();
         const names = Object.keys(scenes),
           got = new Map<string, unknown>();
         /* CALC_REVERSE=1 なら場面を逆の順に動かす（場面どうしが独立かを確かめる）。書き出す順は変えない */
@@ -42,7 +43,11 @@ export function calcSuite(shard: number, shards: number): void {
           }
           unpin();
         }
-        await matchTolerant(doc(names.map((n): [string, unknown] => [n, got.get(n)])), snapPath('calc', tool));
+        await matchTolerant(
+          doc(names.map((n): [string, unknown] => [n, got.get(n)])),
+          snapPath('calc', tool),
+          tolerance,
+        );
       });
     });
   });

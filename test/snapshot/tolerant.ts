@@ -81,14 +81,27 @@ function scales(line: string): number[] {
   return out;
 }
 
-const close = (a: number, b: number, rel: number, scale: number): boolean =>
+/**
+ * 許容。rel は数ごとの相対、group は属する配列の最大の絶対値に対する割合。
+ * 節ごとに広げた許容（環境の差が育つ計算）は rel と group を同じ値にし、整数の字面どうし（個数・番号・回数）は広げずにそのまま比べる
+ */
+interface Tol {
+  rel: number;
+  group: number;
+  wide: boolean;
+}
+const BASE: Tol = { rel: REL, group: GROUP_REL, wide: false };
+const tolOf = (t: number | undefined): Tol => (t === undefined ? BASE : { rel: t, group: t, wide: true });
+const INT = /^-?\d+$/;
+
+const close = (a: number, b: number, tol: Tol, scale: number): boolean =>
   a === b ||
   (Number.isFinite(a) &&
     Number.isFinite(b) &&
-    Math.abs(a - b) <= Math.max(rel * Math.max(Math.abs(a), Math.abs(b)), GROUP_REL * scale));
+    Math.abs(a - b) <= Math.max(tol.rel * Math.max(Math.abs(a), Math.abs(b)), tol.group * scale));
 
 /** 骨格が同じ行どうしで、許容内の数を期待値の字面に置き換える。骨格が違えば受け取った行のまま */
-function mergeLine(exp: string, got: string, rel: number): string {
+function mergeLine(exp: string, got: string, tol: Tol): string {
   if (exp === got || skeleton(exp) !== skeleton(got)) return got;
   const want = [...exp.matchAll(TOKEN)].map((m) => m[0]).filter((t) => !isHash(t)),
     scale = scales(exp);
@@ -97,10 +110,11 @@ function mergeLine(exp: string, got: string, rel: number): string {
     if (isHash(t)) return t;
     const k = i++,
       w = want[k];
+    if (tol.wide && INT.test(w) && INT.test(t)) return t;
     /* 1e999 のように Infinity になる字面は、数でなく文字として比べる */
     const a = Number(w),
       b = Number(t);
-    return Number.isFinite(a) && Number.isFinite(b) && close(a, b, rel, scale[k]) ? w : t;
+    return Number.isFinite(a) && Number.isFinite(b) && close(a, b, tol, scale[k]) ? w : t;
   });
 }
 
@@ -122,23 +136,28 @@ function sections(s: string): Map<string, string[]> {
   return out;
 }
 
+/** 節の題（「## 」の後ろ）ごとに広げる許容。書いていない節は REL と GROUP_REL */
+export type Tolerances = Readonly<Record<string, number>>;
+
 /**
  * 期待値に、受け取った文字列の許容内の数を寄せる。節（## 題）ごとに、行の数が同じなら行どうしを比べる。
  * 行の数が違う節と、期待値に無い節は受け取ったまま
  */
-export function mergeTolerant(expected: string, received: string, rel = REL): string {
+export function mergeTolerant(expected: string, received: string, per: Tolerances = {}): string {
   const exp = sections(expected);
   const parts: string[] = [];
-  for (const [title, lines] of sections(received)) {
-    const e = exp.get(title);
-    parts.push((e && e.length === lines.length ? lines.map((l, i) => mergeLine(e[i], l, rel)) : lines).join('\n'));
+  for (const [key, lines] of sections(received)) {
+    const e = exp.get(key),
+      title = key.slice(3).split('\u0000')[0],
+      tol = tolOf(Object.hasOwn(per, title) ? per[title] : undefined);
+    parts.push((e && e.length === lines.length ? lines.map((l, i) => mergeLine(e[i], l, tol)) : lines).join('\n'));
   }
   return parts.join('\n');
 }
 
 /** toMatchFileSnapshot の代わり。path はテストのファイルからの相対 */
-export async function matchTolerant(received: string, path: string, rel = REL): Promise<void> {
+export async function matchTolerant(received: string, path: string, per: Tolerances = {}): Promise<void> {
   const file = resolve(dirname(expect.getState().testPath ?? ''), path);
-  const merged = existsSync(file) ? mergeTolerant(readFileSync(file, 'utf8'), received, rel) : received;
+  const merged = existsSync(file) ? mergeTolerant(readFileSync(file, 'utf8'), received, per) : received;
   await expect(merged).toMatchFileSnapshot(path);
 }

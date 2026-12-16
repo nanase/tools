@@ -3,7 +3,8 @@ import { ActionFig, DAMPER_N, type Draw, damperLift, type Ripple, thumbSvg } fro
 import { gp, pose, REG0, type Reg } from '../../../src/tools/piano-action/model';
 import { FRAME, fnAt, headSpeed, qAt, type Run, simulate, type TouchKind } from '../../../src/tools/piano-action/sim';
 import { events, type StageId, stages } from '../../../src/tools/piano-action/stages';
-import { roundNums, type Scenes, str } from '../support';
+import { roundNums, type Scenes, str, strTol } from '../support';
+import type { Tolerances } from '../tolerant';
 
 /**
  * ActionFig は svg.innerHTML に 2 つの群を作り、firstElementChild・lastElementChild から取り出す。
@@ -51,7 +52,12 @@ const FOCUS: Record<StageId, string[]> = {
 /** 段階の代表の時刻（client.ts の repT を簡略にした、段階の 85 %） */
 const repT = (t0: number, t1: number) => t0 + (t1 - t0) * 0.85;
 
-/** 打鍵（強く・連打）と整調を外した 2 例を（計算が重いので 1 例あたり約 0.6 秒） 、段階のコマと主の図で描く */
+/**
+ * 打鍵（強く・連打）と整調を外した 2 例を（計算が重いので 1 例あたり約 0.6 秒） 、段階のコマと主の図で描く。
+ * 姿勢は加速の途中から環境で 1e-5 rad ほど違い、チェックの後は静止に戻るかまで変わる（calcs/piano-action.ts の tolerance）。
+ * そこで絵はチェックまでの段階だけ描いて骨格と数の要約で比べ（strTol）、後ろの段階は並びだけを残す。
+ * 打弦の無い例（far-string）は、鍵を押している間ずっと接触が付いたり離れたりするので、動き出す前まで描く
+ */
 export default (): Scenes => {
   const out: Scenes = {};
   const cases: [string, TouchKind, Reg][] = [
@@ -64,10 +70,12 @@ export default (): Scenes => {
     out[id] = () => {
       const R: Run = simulate(kind, reg),
         E = events(R),
-        L = stages(R, E);
-      const thumbs = L.map((s) => {
+        L = stages(R, E),
+        end = E.strikes.length ? (E.check ?? E.release) : E.move,
+        P = L.filter((s) => s.t1 <= end);
+      const thumbs = P.map((s) => {
         const q = qAt(R, Math.round(repT(s.t0, s.t1) / FRAME));
-        return thumbSvg(q, R.q0, R.rig, FOCUS[s.id]);
+        return strTol(thumbSvg(q, R.q0, R.rig, FOCUS[s.id]));
       });
       const svg = new Svg(),
         lab = new Box();
@@ -76,7 +84,7 @@ export default (): Scenes => {
       fig.setRig(R.rig, R.q0);
       const frames: string[] = [];
       const ripple: Ripple[] = [{ x: gp(pose(R.q0), 'hammer', [-0.1321, 0.0356])[0] * 1000, age: 0.5, a: 3, tau: 1.6 }];
-      L.forEach((s, k) => {
+      P.forEach((s, k) => {
         const i = Math.round(repT(s.t0, s.t1) / FRAME),
           v = headSpeed(R, i);
         const o: Draw = {
@@ -86,10 +94,10 @@ export default (): Scenes => {
           hl: k % 2 ? 0 : DAMPER_N,
           push: R.force[i] > 0.3,
           vel: v > 0.25 ? v : null,
-          ripples: k === L.length - 2 ? ripple : [],
+          ripples: k === P.length - 1 ? ripple : [],
         };
         fig.draw(o);
-        frames.push(roundNums(dump(svg, lab)));
+        frames.push(strTol(dump(svg, lab)));
       });
       fig.setNarrow(true);
       fig.draw({ q: R.q0, focus: [], on: [], hl: 0, push: true, vel: 2, ripples: [] });
@@ -99,17 +107,27 @@ export default (): Scenes => {
       const spot = fig.hit(10 + hx, 20 + hy, 8);
       return {
         n: R.n,
-        stages: L.map((s) => [s.id, s.t0, s.t1]),
-        events: { ...E, strikes: E.strikes.length },
-        thumbs: thumbs.map((t) => str(roundNums(t))),
-        frames: frames.map(str),
+        /* 静止に戻ったか（rest2）は環境で変わる例がある（far-string） */
+        ids: L.filter((s) => s.id !== 'rest2')
+          .map((s) => s.id)
+          .join(' '),
+        stages: P.map((s) => [s.id, s.t0, s.t1]),
+        events: { move: E.move, letoff: E.letoff, check: E.check, release: E.release, strikes: E.strikes.length },
+        thumbs,
+        frames,
         narrow: str(narrow),
         spots: fig.spots.length,
         spot,
         px: fig.px(0, 0),
-        lift: damperLift(qAt(R, R.n - 1), R.q0),
+        lift: damperLift(qAt(R, Math.round(end / FRAME)), R.q0),
       };
     };
   }
   return out;
 };
+
+/**
+ * 絵の数の要約と、ダンパーの持ち上がり。超越関数の結果を 1 ulp ずらした 24 回の計算で、要った許容は 3e-4 まで。
+ * weak-spring は 24 回に 1 回、押し直しが連打になった（連打できるかの境目に近い整調）
+ */
+export const tolerance: Tolerances = { forte: 0.001, rep: 0.001, 'far-string': 0.001, 'weak-spring': 0.001 };

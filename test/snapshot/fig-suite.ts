@@ -6,18 +6,19 @@
  */
 import { afterAll, describe, it } from 'vitest';
 import { dumpLog, installDom, log, logSummary, pin, resetLog, type Scenes, show, snapPath, unpin } from './support';
-import { matchTolerant } from './tolerant';
+import { matchTolerant, type Tolerances } from './tolerant';
 
-const loaders = import.meta.glob<{ default: () => Scenes }>('./figs/*.ts');
+/** 場面と、場面ごとに広げる戻り値の許容（環境の差が育つ計算だけ。根拠は各ファイルに書く） */
+const loaders = import.meta.glob<{ default: () => Scenes; tolerance?: Tolerances }>('./figs/*.ts');
 
 /**
- * 描く値が環境で変わる場面。V8 の Math.sin・exp・log などは CPU（arm64 と x64）で、`x ** n`（n が 2 以外）は OS で最終桁が違い、
- * その差が、カオスの軌道（分岐図の quartic）や、溶ける境目のある反復計算（配線の発熱の line-melt）で画素の位置まで広がる。
+ * 描く値が環境で変わる場面。V8 の Math.sin・exp・tanh などは CPU（arm64 と x64）で、`x ** n`（n が 2 以外）は OS で最終桁が違う。
+ * その差が、超越関数を使う写像のカオスの軌道（分岐図）や、溶ける境目のある反復計算（配線の発熱の line-melt）で画素の位置まで広がる。
  * この場面は全体のハッシュを固定せず、呼び出しの数・手順・メソッドごとの回数と戻り値で固定する。
- * 性質を確かめるテストへの置き換えは #481 の 2 本目で行う
+ * + と * だけの写像（logistic・tent・cubic・henon）はどの環境でも同じ軌道になるので、ハッシュで固定する
  */
 const ENV_DEPENDENT: Record<string, string[]> = {
-  bifurcation: ['quartic'],
+  bifurcation: ['sine', 'quartic', 'gauss', 'ricker', 'neuron'],
   'wire-heating': ['line-melt'],
 };
 
@@ -38,7 +39,8 @@ export function figSuite(shard: number, shards: number): void {
       if (i % shards !== shard) return;
       const tool = path.replace(/^.*\/|\.ts$/g, '');
       it(tool, async () => {
-        const scenes = (await load()).default();
+        const mod = await load(),
+          scenes = mod.default();
         const parts: string[] = [];
         for (const [name, run] of Object.entries(scenes)) {
           resetLog();
@@ -48,7 +50,7 @@ export function figSuite(shard: number, shards: number): void {
           const extra = ret === undefined ? '' : `\nreturn ${show(ret)}`;
           parts.push(`## ${name}\n${logSummary(log().lines, ENV_DEPENDENT[tool]?.includes(name))}${extra}\n`);
         }
-        await matchTolerant(parts.join('\n'), snapPath('fig', tool));
+        await matchTolerant(parts.join('\n'), snapPath('fig', tool), mod.tolerance);
       });
     });
   });

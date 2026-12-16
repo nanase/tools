@@ -44,4 +44,21 @@ describe('許容誤差での照合', () => {
       got = '"{\\"N\\":20,\\"k\\":0.0000045}"';
     expect(mergeTolerant(exp, got)).toBe(got);
   });
+  it('節ごとに広げた許容は、その題の節にだけ当てる', () => {
+    const exp = '## カオス\nλ [0.4, 0.5]\n\n## 周期\nλ [-0.4]\n',
+      got = '## カオス\nλ [0.43, 0.5]\n\n## 周期\nλ [-0.43]\n';
+    expect(mergeTolerant(exp, got, { カオス: 0.1 })).toBe('## カオス\nλ [0.4, 0.5]\n\n## 周期\nλ [-0.43]\n');
+  });
+  it('広げた許容でも、配列の最大値に対する差は同じ割合まで', () => {
+    expect(mergeTolerant('## a\nq [0.001, 0.3]', '## a\nq [0.0025, 0.3]', { a: 0.01 })).toBe('## a\nq [0.001, 0.3]');
+    expect(mergeTolerant('## a\nq [0.001, 0.3]', '## a\nq [0.005, 0.3]', { a: 0.01 })).toBe('## a\nq [0.005, 0.3]');
+  });
+  it('題が Object の持つ名前でも、既定の許容で比べる', () => {
+    expect(mergeTolerant('## toString\nx 0.123456789', '## toString\nx 0.123456788', {})).toBe(
+      '## toString\nx 0.123456789',
+    );
+  });
+  it('広げた許容でも、整数の字面どうしはそのまま比べる', () => {
+    expect(mergeTolerant('## a\nn 6201 t 0.1111', '## a\nn 6200 t 0.1112', { a: 0.01 })).toBe('## a\nn 6200 t 0.1111');
+  });
 });

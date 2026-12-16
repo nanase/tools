@@ -46,6 +46,7 @@ import {
 } from '../../../src/tools/piano-action/sim';
 import { D, events, NAME, type StageId, stageAt, stages } from '../../../src/tools/piano-action/stages';
 import type { Scenes } from '../support';
+import type { Tolerances } from '../tolerant';
 
 const row = (...v: (number | string)[]) =>
   v.map((x) => (typeof x === 'number' ? Number(x.toPrecision(5)) : x)).join(' ');
@@ -215,11 +216,12 @@ scenes['model/Action 力なし'] = () => {
   }
   return log;
 };
+/* 一定の力で押す。打弦（1032 歩目）のあとチェック（1310 歩目）までの 3 点。チェックの後は接触が付いたり離れたりして、環境の差が育つ */
 scenes['model/Action 押す'] = () => {
   const a = new Action(rigOf(REG0, Q0), Q0);
   a.force = 15;
   const log: string[] = [];
-  for (let k = 0; k < 6; k++) {
+  for (let k = 0; k < 3; k++) {
     for (let i = 0; i < 400; i++) a.step(DT);
     log.push(stepLog(a));
   }
@@ -249,31 +251,42 @@ scenes['sim/forceAt'] = () => {
   const ts = [-0.1, 0, 0.05, 0.1, 0.2, 0.249, 0.25, 0.26, 0.265, 0.27, 0.3, 0.4, 0.6];
   return Object.fromEntries(kinds.map((k) => [k, ts.map((t) => forceAt(k, t))]));
 };
+/* 強打 1 回の記録のうち、環境で変わらない部分（入力の力の曲線と、静止の姿勢から決まる値） */
 scenes['sim/強打 1 回'] = () => {
   const R = forteRun();
-  const idx = [0, 1, 50, 150, 300, 600, 1000, 2500, 6200];
+  return { kind: R.kind, n: R.n, rig: R.rig, q0: R.q0, force: R.force };
+};
+/** チェック（1179 コマ目。バックチェックがハンマーを受け止める）の手前のコマ。ここから後は環境の差が育つ（下の tolerance） */
+const PRE = 1170;
+scenes['sim/強打 1 回 チェックまで'] = () => {
+  const R = forteRun();
+  const idx = [0, 1, 50, 150, 300, 600, 1000, 1100];
   return {
-    kind: R.kind,
-    n: R.n,
-    rig: R.rig,
-    q0: R.q0,
-    q: R.q,
-    fn: R.fn,
-    force: R.force,
-    frames: idx.map((i) => row(i, ...qAt(R, i))),
+    q: R.q.subarray(0, PRE * 5),
+    fn: R.fn.subarray(0, PRE * NC),
+    idx,
+    frames: idx.map((i) => qAt(R, i)),
     contacts: [1, 4, 7, 8, 12, 13].map((c) => [c, idx.map((i) => fnAt(R, i, c))]),
     gap: idx.map((i) => gapAt(R, i)),
     dip: idx.map((i) => dipAt(R, i)),
-    speed: [0, 1, 300, 450, 600, 650, 6200].map((i) => headSpeed(R, i)),
+    speed: [0, 1, 300, 450, 600, 650, 1100].map((i) => headSpeed(R, i)),
   };
 };
 
 /* stages */
 scenes['stages/説明と名前'] = () => ({ D, NAME });
+/* チェックより後は、段階の並びと、静止に戻ったかだけを見る。戻る時刻は環境で 30 ms ほど変わる */
 scenes['stages/強打 1 回の出来事と段階'] = () => {
   const R = forteRun();
-  const E = events(R);
-  return { E, stages: stages(R, E).map((s) => row(s.id, s.name, s.t0, s.t1)), same: stages(R).length };
+  const E = events(R),
+    L = stages(R, E),
+    k = L.findIndex((s) => s.id === 'chk');
+  return {
+    E: { ...E, reset: E.reset !== null },
+    ids: L.map((s) => s.id).join(' '),
+    stages: L.slice(0, k + 1).map((s) => row(s.id, s.name, s.t0, s.t1)),
+    same: stages(R).length,
+  };
 };
 for (const [name, spec] of Object.entries(SPECS))
   scenes[`stages/手で作った記録 ${name}`] = () => {
@@ -297,13 +310,16 @@ const base = () => {
     q0 = [...Q_FIG];
   return { reg, rig: rigOf(reg, q0), q0 };
 };
-const liveState = (L: LiveAction) =>
-  row(L.run.n, L.stage, String(L.held), String(L.done), String(L.pressing), ...L.action.q, L.action.force);
+/** 押している間の計算の状態。姿勢は数だけの配列にして、配列の大きな値に対する許容で比べる（tolerant.ts） */
+const liveState = (L: LiveAction): [string, number[]] => [
+  row(L.run.n, L.stage, String(L.held), String(L.done), String(L.pressing), L.action.force),
+  Array.from(L.action.q),
+];
 scenes['live/強く押して離す'] = () => {
   const L = new LiveAction(base(), 'forte');
   const strikes: string[] = [];
   L.onStrike = (s) => strikes.push(row(s.t, s.v, String(s.blocked)));
-  const log: string[] = [liveState(L)];
+  const log = [liveState(L)];
   L.down();
   for (let i = 0; i < 7; i++) {
     L.advance(0.01);
@@ -319,7 +335,7 @@ scenes['live/強く押して離す'] = () => {
 };
 scenes['live/弱く押して早く離す'] = () => {
   const L = new LiveAction(base(), 'piano');
-  const log: string[] = [];
+  const log: ReturnType<typeof liveState>[] = [];
   L.down();
   L.advance(0.03);
   log.push(liveState(L));
@@ -333,7 +349,7 @@ scenes['live/押し直し'] = () => {
   const L = new LiveAction(base(), 'forte');
   const strikes: string[] = [];
   L.onStrike = (s) => strikes.push(row(s.t, s.v, String(s.blocked)));
-  const log: string[] = [];
+  const log: ReturnType<typeof liveState>[] = [];
   const run = (t: number) => {
     L.advance(t);
     log.push(liveState(L));
@@ -359,9 +375,24 @@ scenes['live/計算の打ち切り'] = () => {
   L.advance(0.01, perfNow() + 1e9);
   const b = liveState(L);
   L.advance(0, Infinity);
-  const same = liveState(L) === b;
+  const same = JSON.stringify(liveState(L)) === JSON.stringify(b);
   L.up();
   return { a, b, same, pressing: L.pressing };
 };
 
 export default scenes;
+
+/**
+ * 接触の力は食い込みに比例して大きいので、sin・cos・tanh の最後のビットの違い（CPU と OS で違う）を育てる。
+ * 強打では加速の途中から姿勢が 1e-5 rad ほど違い、チェックの後は静止に戻る時刻まで変わる（チェックの後は値を出さない）。
+ * 許容は、超越関数の結果を 1 ulp ずらした 24 回の計算の広がり（標準偏差 σ）の 4 倍を超える切りのよい値にした
+ * - 強打のチェックまで: 4σ が配列の最大の 0.65 %（打弦の前後の接触の力）。0.01
+ * - 強打の出来事: 4σ が打弦の速さの 0.032 %。0.001
+ * - 押している間の計算: 4σ が 0.68 % まで。離すのがチェックの 2 ms 後なので、戻りまで値を残す。0.01
+ */
+export const tolerance: Tolerances = {
+  'sim/強打 1 回 チェックまで': 0.01,
+  'stages/強打 1 回の出来事と段階': 0.001,
+  'live/強く押して離す': 0.01,
+  'live/押し直し': 0.01,
+};
