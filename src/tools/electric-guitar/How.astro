@@ -14,12 +14,12 @@ const STEPS: { h: string; svg: string; p: string }[] = [
   {
     h: '弦の振動',
     svg: `<path class="eg-l0" d="M8 40L118 40"/><path class="eg-l1" d="M8 40L40 18L118 40"/>${[1, 2, 3].map((n) => `<path class="eg-l2 eg-thin" d="${path((x) => (9 / n) * Math.sin(((x - 8) * n * Math.PI) / 110), 8, 118, 40)}"/>`).join('')}<text class="eg-mt" x="40" y="12">弾く点</text>`,
-    p: '弾いた点を角にした形から、倍音を重ねた振動',
+    p: '弦は弾いた点を頂点とする三角形の形から倍音を重ねて振動し始めます。',
   },
   {
     h: 'ピックアップ',
     svg: `<rect class="eg-fp" x="84" y="36" width="12" height="20" rx="2"/><path class="eg-l0" d="M6 30L144 30"/><path class="eg-l1" d="${path((x) => 10 * Math.sin(((x - 6) * 2 * Math.PI) / 92), 6, 144, 30)}"/><path class="eg-lt" d="M90 12V56"/><text class="eg-mt" x="90" y="64">磁石</text><text class="eg-mt" x="52" y="10">節</text>`,
-    p: '磁石の上の弦の速さを電圧に。真上が節の倍音は出ない',
+    p: 'ピックアップは磁石の上の弦の速さを電圧に変えるので、真上が節になる倍音は出ません。',
   },
   {
     h: 'コイルの共振',
@@ -40,12 +40,12 @@ const STEPS: { h: string; svg: string; p: string }[] = [
       144,
       46,
     )}"/><text class="eg-mt" x="110" y="10">共振</text><text class="eg-mt" x="30" y="64">低い</text><text class="eg-mt" x="124" y="64">高い</text>`,
-    p: 'コイルとケーブルの容量で 2〜5 kHz に山。トーンで高い音を削る',
+    p: 'コイルとケーブルの容量で 2〜5 kHz に山ができ、ギターのトーンを絞ると山が消えます。',
   },
   {
     h: '歪み',
     svg: `<path class="eg-l0" d="M75 6V60M10 33H140"/><path class="eg-l2 eg-thin" d="M30 60L120 6"/><path class="eg-l1" d="${path((x) => 22 * Math.tanh((x - 75) / 14), 10, 140)}"/><text class="eg-mt" x="128" y="62">入力</text><text class="eg-mt" x="98" y="8">出力</text>`,
-    p: '大きく増幅して頭を丸める。倍音が増え、音が伸びる',
+    p: '大きく増幅して頭を丸めると倍音が増えて音が伸びます。',
   },
   {
     h: 'アンプとキャビネット',
@@ -61,12 +61,12 @@ const STEPS: { h: string; svg: string; p: string }[] = [
       144,
       40,
     )}"/><text class="eg-mt" x="126" y="62">5k</text><text class="eg-mt" x="22" y="62">80</text>`,
-    p: 'トーンで中ほどの音を削り、スピーカが 5 kHz より上を落とす',
+    p: 'アンプのトーンの回路で中ほどの音を削り、スピーカが 5 kHz より上を落とします。',
   },
   {
     h: '空間系',
     svg: `<path class="eg-l0" d="M6 56H144"/>${[0, 1, 2, 3, 4].map((k) => `<path class="${k ? 'eg-l2' : 'eg-l1'}" d="M${14 + k * 28} 56V${(56 - 44 * 0.6 ** k).toFixed(1)}"/>`).join('')}<text class="eg-mt" x="75" y="10">くり返す音</text>`,
-    p: '遅らせた音を重ねる。揺らすとコーラス、くり返すとディレイ',
+    p: '遅らせた音を重ねて揺らすとコーラス、くり返すとディレイになります。',
   },
 ];
 ---

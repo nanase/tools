@@ -5,7 +5,7 @@
  */
 export interface Step {
   t: string;
-  p: string[];
+  p: string;
   svg: string;
 }
 
@@ -49,7 +49,7 @@ const curve = (f: (x: number) => number, a = 20): string => {
 export const HOW: readonly Step[] = [
   {
     t: '単純に作った矩形波',
-    p: ['値を +1 と −1 で切り替えるだけで作れます。', 'ただし、角が鋭いので倍音が限りなく続きます。'],
+    p: '値を +1 と −1 で切り替えるだけで作れますが、角が鋭いので倍音が限りなく続きます。',
     svg: svg(
       `<path class="os-si" d="${sqPath(6, 144)}"/>${Array.from({ length: 13 }, (_, k) => 9 + k * 11)
         .map((x) => dot(x, sqY(x)))
@@ -58,10 +58,7 @@ export const HOW: readonly Step[] = [
   },
   {
     t: '折り返し',
-    p: [
-      '周波数 f の倍音がサンプリング周波数 fs で表せないと、fs − f へ折り返します。',
-      '元の音と関係のない高さの雑音になります。',
-    ],
+    p: '周波数 f の倍音がサンプリング周波数 fs で表せないと、fs − f へ折り返して雑音になります。',
     svg: svg(
       `${out(104)}${axis}${bars('os-sg', odd(14, 18, 5))}${bars('os-sa', [
         [86, 9],
@@ -72,12 +69,12 @@ export const HOW: readonly Step[] = [
   },
   {
     t: 'サンプリング周波数を N 倍に',
-    p: ['表せる周波数も N 倍に広がります。', '折り返すのは高くて小さな倍音だけです。'],
+    p: '表せる周波数が N 倍に広がり、折り返すのは高くて小さな倍音だけになります。',
     svg: svg(`${out(134)}${axis}${bars('os-sg', odd(14, 12, 10))}${bars('os-sa', [[100, 3]])}`),
   },
   {
     t: 'ローパスフィルタ',
-    p: ['出力で表せない成分を取り除きます。', '倍音の多くはまだ折り返していないので、きれいに切れます。'],
+    p: '倍音の多くはまだ折り返していないので、出力で表せない成分をきれいに取り除けます。',
     svg: svg(
       `${axis}${bars('os-sg', odd(14, 12, 4))}${bars(
         'os-sg os-faint',
@@ -87,7 +84,7 @@ export const HOW: readonly Step[] = [
   },
   {
     t: '間引き',
-    p: ['N 個に 1 個を残して、元のサンプリング周波数に戻します。', '高い成分はもうないので、ほとんど折り返しません。'],
+    p: 'N 個に 1 個を残して元の fs に戻しても、高い成分がないのでほとんど折り返しません。',
     svg: svg(
       `<path class="os-sr" d="${curve((x) => Math.tanh(3 * Math.sin(((x - 6) / 138) * 2 * Math.PI)))}"/>${Array.from(
         { length: 24 },
@@ -99,10 +96,7 @@ export const HOW: readonly Step[] = [
   },
   {
     t: '残る折り返し',
-    p: [
-      '生成の段で表せなかった倍音は折り返したまま残ります。',
-      '矩形波では倍率を 2 倍にするごとに、折り返し雑音が約 6 dB 減ります。',
-    ],
+    p: '生成の段の折り返し雑音は残り、矩形波では倍率を 2 倍にするごとに約 6 dB 減ります。',
     svg: svg(
       `${axis}${bars('os-sa', [
         [50, 28],
@@ -112,7 +106,7 @@ export const HOW: readonly Step[] = [
   },
   {
     t: '歪みで生まれる倍音',
-    p: ['正弦波も増幅して ±1 でクリップすると、倍音が生まれます。', '歪みのエフェクトも倍率を上げて処理します。'],
+    p: '増幅して ±1 でクリップした正弦波にも倍音が生まれるので、歪みも倍率を上げて処理します。',
     svg: svg(`<path class="os-si" d="${curve(sine)}"/><path class="os-sr" d="${curve(clip)}"/>`),
   },
 ];

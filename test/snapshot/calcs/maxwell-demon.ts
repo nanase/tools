@@ -163,8 +163,7 @@ scenes['gas/エネルギーの保存'] = () => {
 };
 
 /* steps */
-const stepOut = (a: typeof STEPS_WHY) =>
-  a.map((s) => ({ t: s.t, p: s.p.length, 字数: s.p.join('').length, svg: str(s.svg) }));
+const stepOut = (a: typeof STEPS_WHY) => a.map((s) => ({ t: s.t, 字数: s.p.length, svg: str(s.svg) }));
 scenes['steps/STEPS_WHY'] = () => stepOut(STEPS_WHY);
 scenes['steps/STEPS_HOW'] = () => stepOut(STEPS_HOW);
 

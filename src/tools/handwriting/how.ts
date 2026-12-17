@@ -98,7 +98,7 @@ export const HOW: readonly HowStep[] = [
         arrow(84, 120, 45) +
         cells(SEVEN_PX, 130, 5, 5),
     ),
-    p: '外枠を 12 マスに合わせて中央へ',
+    p: '描いた絵を外枠が 12 マスになるよう縮めて 16×16 マスの中央に置きます。',
   },
   {
     h: '平均',
@@ -107,7 +107,7 @@ export const HOW: readonly HowStep[] = [
         arrow(126, 150, 45) +
         cells(L.mean('3') as Vec, 158, 15, 3.75),
     ),
-    p: '文字ごとの平均の絵と入力の重なりで判定',
+    p: '文字ごとの平均の絵と入力の重なりを比べて最も重なる文字を答えにします。',
     sub: 'テンプレートマッチング',
   },
   {
@@ -115,13 +115,13 @@ export const HOW: readonly HowStep[] = [
     fig: fig(
       `${cells(L.W.get('0') as Vec, 40, 5, 5, 'a', 'b')}<text x="138" y="36">加点</text><rect class="a" x="124" y="27" width="10" height="10"/><text x="138" y="62">減点</text><rect class="b" x="124" y="53" width="10" height="10"/>`,
     ),
-    p: ['加点と減点の合計が得点', '間違えたときだけ重みを修正'],
+    p: '加点と減点の合計を得点とし、間違えたときだけ重みを直します。',
     sub: 'パーセプトロン',
   },
   {
     h: '近傍',
     fig: fig(nearFig),
-    p: '入力に近い 5 件の多数決',
+    p: '学習データのうち入力に近い 5 件の多数決で答えの文字を決めます。',
     sub: 'k 近傍法',
   },
 ];
