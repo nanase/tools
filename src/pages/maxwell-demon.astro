@@ -81,11 +81,11 @@ const P = Object.fromEntries(PARAMS.map((d) => [d.k, d]));
     </div>
 
     <Panel hid="hd-why" title="きっかけ" class="mxd-steps">
-      <HowSteps steps={STEPS_WHY.map((s) => ({ h: s.t, fig: `<svg viewBox="0 0 60 54" aria-hidden="true">${s.svg}</svg>`, p: s.p }))} />
+      <HowSteps steps={STEPS_WHY.map((s) => ({ h: s.t, fig: `<svg viewBox="0 0 60 54" aria-hidden="true">${s.svg}</svg>`, p: s.p, anim: s.anim }))} />
     </Panel>
 
     <Panel hid="hd-how" title="しくみ" class="mxd-steps">
-      <HowSteps steps={STEPS_HOW.map((s) => ({ h: s.t, fig: `<svg viewBox="0 0 60 54" aria-hidden="true">${s.svg}</svg>`, p: s.p }))} />
+      <HowSteps steps={STEPS_HOW.map((s) => ({ h: s.t, fig: `<svg viewBox="0 0 60 54" aria-hidden="true">${s.svg}</svg>`, p: s.p, anim: s.anim }))} />
     </Panel>
 
     <Collapsible hid="hd-thy" title="動作原理と式">

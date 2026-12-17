@@ -473,22 +473,22 @@
 ## steps/STEPS_WHY
 [
   {
-    svg: "415 chars sha 3d6b1d434d81 \"<rect class=\\\"bx\\\" x=\\\"3\\\" y=\\\"16\\\" width=\\\"54\\\" height=\\\"34\\\"/><path class=\\\"w\\\" d=\\\"M30 16V\"",
+    svg: "446 chars sha e405967f7d54 \"<rect class=\\\"bx\\\" x=\\\"3\\\" y=\\\"16\\\" width=\\\"54\\\" height=\\\"34\\\"/><path class=\\\"w\\\" d=\\\"M30 16V\"",
     t: "思考実験（1867 年）",
     字数: 40
   },
   {
-    svg: "512 chars sha 450bfd200071 \"<path class=\\\"tm\\\" d=\\\"M7 40V12a3 3 0 0 1 6 0V40\\\"/><circle class=\\\"tm\\\" cx=\\\"10\\\" cy=\\\"4\"",
+    svg: "556 chars sha 2659e2e1ef13 \"<path class=\\\"tm\\\" d=\\\"M7 40V12a3 3 0 0 1 6 0V40\\\"/><circle class=\\\"tm\\\" cx=\\\"10\\\" cy=\\\"4\"",
     t: "仕事なしの温度差",
     字数: 37
   },
   {
-    svg: "442 chars sha ef5da01494ae \"<path class=\\\"tm\\\" d=\\\"M7 40V12a3 3 0 0 1 6 0V40\\\"/><circle class=\\\"tm\\\" cx=\\\"10\\\" cy=\\\"4\"",
+    svg: "512 chars sha 8cb1ac90c22d \"<path class=\\\"tm\\\" d=\\\"M7 40V12a3 3 0 0 1 6 0V40\\\"/><circle class=\\\"tm\\\" cx=\\\"10\\\" cy=\\\"4\"",
     t: "エントロピーの減少",
     字数: 40
   },
   {
-    svg: "452 chars sha 5bbd99196414 \"<path class=\\\"tm\\\" d=\\\"M30 22V50\\\"/><path class=\\\"tm\\\" d=\\\"M30 20L39.19 29.19L30 29.19Q\"",
+    svg: "474 chars sha 539b40a4de62 \"<path class=\\\"tm\\\" d=\\\"M30 22V50\\\"/><path class=\\\"tm mxd-k-spin\\\" d=\\\"M30 20L39.19 29.1\"",
     t: "第二種永久機関",
     字数: 44
   }
@@ -497,22 +497,22 @@
 ## steps/STEPS_HOW
 [
   {
-    svg: "260 chars sha e4ab66c4c289 \"<path class=\\\"w\\\" d=\\\"M30 16V26M30 40V52\\\"/><path class=\\\"dr\\\" d=\\\"M30 26V40\\\"/><circle \"",
+    svg: "298 chars sha fb5da869a1f3 \"<path class=\\\"w\\\" d=\\\"M30 16V26M30 40V52\\\"/><path class=\\\"dr\\\" d=\\\"M30 26V40\\\"/><g class\"",
     t: "測定",
     字数: 35
   },
   {
-    svg: "634 chars sha af0995af3b0c \"<rect class=\\\"c1\\\" x=\\\"4\\\" y=\\\"14\\\" width=\\\"8\\\" height=\\\"8\\\"/><rect class=\\\"c0\\\" x=\\\"13\\\" y=\\\"1\"",
+    svg: "706 chars sha 9a3ee3fbcf05 \"<rect class=\\\"c1\\\" x=\\\"4\\\" y=\\\"14\\\" width=\\\"8\\\" height=\\\"8\\\"/><rect class=\\\"c0\\\" x=\\\"13\\\" y=\\\"1\"",
     t: "記録",
     字数: 41
   },
   {
-    svg: "437 chars sha b33e4273bf5e \"<rect class=\\\"c1\\\" x=\\\"4\\\" y=\\\"6\\\" width=\\\"8\\\" height=\\\"8\\\"/><rect class=\\\"c1\\\" x=\\\"13\\\" y=\\\"6\\\"\"",
+    svg: "470 chars sha 4bb66fbdba92 \"<rect class=\\\"c1\\\" x=\\\"4\\\" y=\\\"6\\\" width=\\\"8\\\" height=\\\"8\\\"/><rect class=\\\"c1\\\" x=\\\"13\\\" y=\\\"6\\\"\"",
     t: "記録の消去",
     字数: 54
   },
   {
-    svg: "275 chars sha b174dfcab6e1 \"<path class=\\\"ax\\\" d=\\\"M4 30H56\\\"/><rect class=\\\"fb\\\" x=\\\"8\\\" y=\\\"30\\\" width=\\\"10\\\" height=\\\"\"",
+    svg: "463 chars sha fd834b494498 \"<path class=\\\"ax\\\" d=\\\"M4 30H56\\\"/><rect class=\\\"fb mxd-k-bar mxd-k-b1\\\" x=\\\"8\\\" y=\\\"30\\\" \"",
     t: "悪魔の破綻",
     字数: 41
   }

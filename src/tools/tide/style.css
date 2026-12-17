@@ -46,3 +46,27 @@
 .td-how .c1{fill:none;stroke:var(--ch2);stroke-width:1.6}
 .td-how .c2{fill:none;stroke:var(--ch1);stroke-width:1.6}
 .td-how .tx{font:600 11px var(--mono);fill:var(--ink-2)}
+.td-how .td-lm{fill:var(--ch2)}
+.td-how .td-ls{fill:var(--ch1)}
+
+/* しくみの図の動き（押した図だけが動く。styles/how.css の --how-k）。keyframes には始まりの姿だけを書き、終わりは止まった絵に着く。
+   矢印は根もとを軸に伸ばし・回す。2 の矢印は 1 の引力（すべて月へ、長さは 1 の矢印と同じ）から始める */
+.td-k-grow{--how-k:td-k-grow;transform-box:fill-box;transform-origin:0 50%}
+.td-k-near{--how-k:td-k-near;transform-box:fill-box;transform-origin:0 50%}
+.td-k-far{--how-k:td-k-far;transform-box:fill-box;transform-origin:100% 50%}
+.td-k-top{--how-k:td-k-top;transform-box:fill-box;transform-origin:50% 0}
+.td-k-bot{--how-k:td-k-bot;transform-box:fill-box;transform-origin:50% 100%}
+.td-k-bulge{--how-k:td-k-bulge;transform-box:fill-box;transform-origin:center}
+.td-k-spin{--how-k:td-k-spin;transform-box:fill-box;transform-origin:center}
+.td-k-turn{--how-k:td-k-turn;transform-box:fill-box;transform-origin:center}
+@keyframes td-k-grow{from{transform:scaleX(0)}}
+@keyframes td-k-near{from{transform:scaleX(1.5)}}
+@keyframes td-k-far{from{transform:scaleX(-.7)}}
+@keyframes td-k-top{from{transform:rotate(-90deg) scaleY(2.4)}}
+@keyframes td-k-bot{from{transform:rotate(90deg) scaleY(2.4)}}
+/* 半径 24 の丸い海（1・2 の海）から */
+@keyframes td-k-bulge{from{transform:scaleX(.667)}}
+/* 反時計回りに 1 回転 */
+@keyframes td-k-spin{from{transform:rotate(360deg)}}
+/* 大潮の向き（太陽の分と並ぶ）から反時計回りに 90° */
+@keyframes td-k-turn{from{transform:rotate(90deg)}}
