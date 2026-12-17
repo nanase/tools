@@ -26,7 +26,7 @@ const tx = (x: number, y: number, s: string) => `<text class="mxd-tx" x="${x}" y
 export const STEPS_WHY: Step[] = [
   {
     t: '思考実験（1867 年）',
-    p: '悪魔は同じ温度の 2 部屋の扉で速い分子だけを右へ、遅い分子だけを左へ通します。',
+    p: '悪魔は同じ温度の 2 部屋を仕切る扉で、速い分子だけを右へ、遅い分子だけを左へ通します。',
     anim: 4.5,
     svg: `<rect class="bx" x="3" y="16" width="54" height="34"/><path class="w" d="M30 16V27M30 39V50"/><path class="dr mxd-k-door" d="M30 27V39"/>${DEMON}<circle class="fb" cx="12" cy="24" r="2.6"/><circle class="fb mxd-k-tol" cx="20" cy="42" r="2.6"/><circle class="fa" cx="44" cy="22" r="2.6"/><circle class="fa mxd-k-tor" cx="48" cy="42" r="2.6"/>`,
   },
@@ -46,7 +46,7 @@ export const STEPS_WHY: Step[] = [
     t: '第二種永久機関',
     p: '悪魔が作った温度差で熱機関を回すと、周りの熱だけで仕事ができる第二種永久機関になります。',
     anim: 4,
-    svg: '<path class="tm" d="M30 22V50"/><path class="tm mxd-k-spin" d="M30 20L39.19 29.19L30 29.19Q31.1 25.7 30 20M30 20L20.81 29.19L20.81 20Q24.3 21.1 30 20M30 20L20.81 10.81L30 10.81Q28.9 14.3 30 20M30 20L39.19 10.81L39.19 20Q35.7 18.9 30 20"/><circle class="fa" cx="30" cy="20" r="2.2"/><path class="ht mxd-k-rise mxd-k-early" d="M8 48c3-4-3-6 0-10M14 48c3-4-3-6 0-10"/><path class="ar mxd-k-hw" pathLength="1" d="M19 43H27"/><path class="ar mxd-k-hh" d="M24 40l3 3-3 3"/><path class="ar" d="M43.41 8.75A17.5 17.5 0 0 1 46.44 25.99"/><path class="ar" d="M48.82 23.84L46.44 25.99L44.75 23.27"/>',
+    svg: '<path class="tm" d="M30 22V50"/><path class="tm mxd-k-spin" d="M30 20L39.19 29.19L30 29.19Q31.1 25.7 30 20M30 20L20.81 29.19L20.81 20Q24.3 21.1 30 20M30 20L20.81 10.81L30 10.81Q28.9 14.3 30 20M30 20L39.19 10.81L39.19 20Q35.7 18.9 30 20"/><circle class="fa" cx="30" cy="20" r="2.2"/><path class="ht mxd-k-rise mxd-k-early" d="M8 48c3-4-3-6 0-10M14 48c3-4-3-6 0-10"/><path class="ar mxd-k-hw" pathLength="1" d="M17 40L21.5 33"/><path class="ar mxd-k-hh" d="M17.35 33.88L21.5 33L22.38 37.15"/><path class="ar" d="M43.41 8.75A17.5 17.5 0 0 1 46.44 25.99"/><path class="ar" d="M48.82 23.84L46.44 25.99L44.75 23.27"/>',
   },
 ];
 
@@ -55,7 +55,7 @@ export const STEPS_HOW: Step[] = [
     t: '測定',
     p: '悪魔は扉に来た分子の速さを測り、しきい値より速いか遅いかを判断します。',
     anim: 4,
-    svg: `<path class="w" d="M30 16V26M30 40V52"/><path class="dr" d="M30 26V40"/><g class="mxd-k-come"><circle class="fa mxd-k-judge" cx="19" cy="33" r="3.2"/><path class="ar" d="M5 33H13"/></g>${DEMON}`,
+    svg: `<path class="w" d="M30 16V26M30 40V52"/><path class="dr" d="M30 26V40"/><g class="mxd-k-come"><circle class="fa mxd-k-judge" cx="19" cy="33" r="3.2"/><path class="ar" d="M5 33H13M10 30l3 3-3 3"/></g>${DEMON}`,
   },
   {
     t: '記録',
@@ -71,7 +71,7 @@ export const STEPS_HOW: Step[] = [
   },
   {
     t: '悪魔の破綻',
-    p: '消去で出る熱は周りのエントロピーを増やし、その増え方が気体の減り方を上回るので全体では減りません。',
+    p: '消去で出る熱は周りのエントロピーを気体の減り分以上に増やすので、全体では減りません。',
     anim: 4.5,
     svg: `<path class="ax" d="M4 30H56"/><rect class="fb mxd-k-bar mxd-k-b1" x="8" y="30" width="10" height="9"/><rect class="fh mxd-k-bar mxd-k-b2" x="26" y="11" width="10" height="19"/><rect class="fs mxd-k-bar mxd-k-b3" x="44" y="20" width="10" height="10"/><path class="ar" d="M20 24h3M21.5 22v4"/><path class="ar" d="M38.5 22h3M38.5 26h3"/>${tx(13, 50, '気体')}${tx(31, 50, '熱')}${tx(49, 50, '全体')}`,
   },

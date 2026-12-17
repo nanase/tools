@@ -24,18 +24,19 @@ const k = (c: string, body: string) => `<g class="${c}">${body}</g>`;
 const earth = '<circle class="se" cx="60" cy="42" r="24"/>';
 const moon = '<circle class="mo" cx="140" cy="42" r="9"/>';
 const bulge = (c = '') =>
-  `<ellipse class="se${c ? ` ${c}` : ''}" cx="60" cy="42" rx="36" ry="22"/><circle class="ld" cx="60" cy="42" r="20"/>`;
+  `<ellipse class="se${c ? ` ${c}` : ''}" cx="60" cy="42" rx="28" ry="20.5"/><circle class="ld" cx="60" cy="42" r="20"/>`;
 /** 月の分・太陽の分の札 */
 const names = (x: number) =>
   `<text class="tx td-lm" x="${x}" y="33" text-anchor="middle">月</text><text class="tx td-ls" x="${x}" y="47" text-anchor="middle">太陽</text>`;
 
 const FIG: readonly string[] = [
-  /* 月の引力: 月に近い側ほど長い矢印（裏側 10・中心 20・月の側 30）。押すと 3 本が同時に伸び、月に近いものほど速く長く伸びる */
-  `${earth}${moon}${k('td-k-grow', ah(36, 42, 46, 42))}${k('td-k-grow', ah(60, 42, 80, 42))}${k('td-k-grow', ah(84, 42, 114, 42))}`,
+  /* 月の引力: 月に近い側ほど長い矢印（裏側 10・中心 20・月の側 30）。根もとの点で 3 か所に別々に働くことを示す。
+     押すと 3 本が同時に伸び、月に近いものほど速く長く伸びる */
+  `${earth}${moon}${k('td-k-grow', ah(36, 42, 46, 42))}${k('td-k-grow', ah(60, 42, 80, 42))}${k('td-k-grow', ah(84, 42, 114, 42))}${[36, 60, 84].map((x) => `<circle class="ah" cx="${x}" cy="42" r="2.5"/>`).join('')}`,
   /* 中心との差: 1 の引力から中心の分（20）を引いた残り。月の側は月へ 10、裏側は月と反対へ 10、上下は内へ 5、中心は 0。
      押すと 1 の引力（すべて月へ）から縮み・向きを変え、中心の矢印は縮んで点になる */
   `${earth}${moon}${ah(84, 42, 94, 42, 'td-k-ns', 'td-k-nh')}${k('td-k-far', ah(36, 42, 26, 42))}${k('td-k-top', ah(60, 18, 60, 23, 'td-k-vs', 'td-k-th'))}${k('td-k-bot', ah(60, 66, 60, 61, 'td-k-vs', 'td-k-bh'))}${k('td-k-ctr', ah(60, 42, 80, 42))}<circle class="ah" cx="60" cy="42" r="2.5"/>`,
-  /* 2 つの膨らみ。海の量は変わらないので、横に膨らむ分だけ上下は低い。押すと丸い海が月の側と反対側へ伸び、上下が縮む */
+  /* 2 つの膨らみ。海の量は変わらないので、横に膨らむ分だけ上下は低い（陸を除いた海の面積が半径 24 の丸とほぼ同じ 28×20.5）。押すと丸い海が月の側と反対側へ伸び、上下が縮む */
   `${bulge('td-k-bulge')}${moon}`,
   /* 地球の自転: 陸の縁の 1 つの港が 2 つの膨らみの下を順に通る。押すと港が月の側から反時計回り（北極の上から見た向き）に 1 回転する */
   `${bulge()}<path class="ar" d="M60 54A12 12 0 1 0 48 42"/>${ah(48, 39, 48, 46)}<circle class="pt td-k-spin" cx="80" cy="42" r="3.5"/>${moon}`,
@@ -63,7 +64,7 @@ export const STEPS: readonly HowStep[] = [
   {
     h: '太陽の分',
     fig: svg(4),
-    p: '太陽による潮汐力は月の約半分で、太陽と月が並ぶと大潮、直角になると小潮になります。',
+    p: '太陽による潮汐力は月の約半分で、太陽と月が一直線に並ぶと大潮、直角になると小潮になります。',
     anim: 4.5,
   },
 ];

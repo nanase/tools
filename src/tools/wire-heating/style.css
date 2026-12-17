@@ -55,7 +55,12 @@
 .wh-k-time{--how-e:linear(0,.05 2.1%,.107 4.8%,.158 7.5%,.215 10.7%,.285 14.9%,.367 20.2%,.46 26.6%,.566 34.1%,.717 44.8%,1 65%,1)}
 .wh-k-late{--how-k:wh-k-late;--how-e:var(--how-eml)}
 .wh-k-warm{--how-k:wh-k-heat;--how-e:linear(0,1 30%,1)}
-/* 溶断: 40% までに熱くなり、42〜50% で切れて火花が出る */
+/* 基板への広がり: 30〜45% に銅箔の幅（50 / 132.8）から基板いっぱいへ広がり、そのあとに逃げる線を引く */
+.wh-mini .wh-spr{opacity:.3}
+.wh-k-spread{--how-k:wh-k-spread;--how-e:linear(0,0 30%,1 45%,1);transform-box:fill-box;transform-origin:center}
+.wh-k-aft{--how-e:linear(0,0 45%,1 65%,1)}
+/* 溶断: 40% までに熱くなり、42〜50% で切れて火花が出る。真ん中ほど熱い */
+.wh-mini .wh-gl{stroke:url(#wh-glow)}.wh-gl-c{stop-color:var(--ch1)}.wh-gl-e{stop-color:var(--ch1);stop-opacity:.3}
 .wh-k-glow{--how-k:wh-k-heat;--how-e:linear(0,1 40%,1)}
 .wh-k-cutl,.wh-k-cutr{transform-box:fill-box;--how-e:linear(0,0 42%,1 50%,1)}
 .wh-k-cutl{--how-k:wh-k-cutl;transform-origin:left center}
@@ -72,4 +77,5 @@
 /* 切れる前は 2 本が真ん中（x = 75）で継がっている: (75 - 14) / (66 - 14) */
 @keyframes wh-k-cutl{from{transform:scaleX(1.173)}}
 @keyframes wh-k-cutr{from{transform:scaleX(1.173)}}
+@keyframes wh-k-spread{from{transform:scaleX(.3765)}}
 @keyframes wh-k-spark{from{transform:scale(0);opacity:0}}

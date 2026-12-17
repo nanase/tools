@@ -24,9 +24,9 @@ export const HOW: readonly (readonly [string, string, string, number])[] = [
   [
     'ジュール熱',
     s(
-      `<rect class="fh wh-k-heat" x="14" y="27" width="122" height="12" rx="2"/><path class="k" d="M4 33h10M136 33h10M6 29.5l4 3.5-4 3.5"/><path class="v t wh-k-rise wh-k-l" d="M60 20l8-6 8 6M76 20l8-6 8 6"/>${T(75, 58, 'I² R')}`,
+      `<rect class="fh wh-k-heat" x="14" y="27" width="122" height="12" rx="2"/><path class="k" d="M4 33h10M136 33h10M6 29.5l4 3.5-4 3.5"/><path class="k t wh-k-rise wh-k-l" d="M60 20l8-6 8 6M76 20l8-6 8 6"/>${T(75, 58, 'I² R')}`,
     ),
-    '抵抗に電流が流れると、電流の 2 乗と抵抗に比例する熱が 1 秒ごとに出ます。',
+    '抵抗に電流が流れると、1 秒あたりに出る熱は電流の 2 乗と抵抗に比例します。',
     4,
   ],
   [
@@ -57,8 +57,8 @@ export const HOW: readonly (readonly [string, string, string, number])[] = [
   [
     '放射',
     s(
-      `<path class="h wh-k-heat" d="M14 33H136"/><g class="wh-k-ray"><path class="v t" d="M45 26l-6-14M75 26V10M105 26l6-14M45 40l-6 14M75 40v16M105 40l6 14"/>${tips(
-        'v t',
+      `<path class="h wh-k-heat" d="M14 33H136"/><g class="wh-k-ray"><path class="h t" d="M45 26l-6-14M75 26V10M105 26l6-14M45 40l-6 14M75 40v16M105 40l6 14"/>${tips(
+        'h t',
         [
           [39, 12, -6, -14],
           [75, 10, 0, -16],
@@ -75,7 +75,7 @@ export const HOW: readonly (readonly [string, string, string, number])[] = [
   [
     '端子への伝導',
     s(
-      `<rect class="fk" x="4" y="22" width="14" height="22"/><rect class="fk" x="132" y="22" width="14" height="22"/><path class="h" d="M18 33H132"/><path class="v wh-k-outl" d="M58 33H32M44 27l-12 6 12 6"/><path class="v wh-k-outr" d="M92 33h26M106 27l12 6-12 6"/>`,
+      `<rect class="fk" x="4" y="22" width="14" height="22"/><rect class="fk" x="132" y="22" width="14" height="22"/><path class="h" d="M18 33H132"/><path class="k wh-k-outl" d="M58 33H32M44 27l-12 6 12 6"/><path class="k wh-k-outr" d="M92 33h26M106 27l12 6-12 6"/>`,
     ),
     '熱は線を伝わって端子へも逃げるので、短い線ほど冷えやすくなります。',
     4,
@@ -91,7 +91,7 @@ export const HOW: readonly (readonly [string, string, string, number])[] = [
   [
     '基板への広がり',
     s(
-      `<rect class="k t" x="8" y="36" width="134" height="14"/><rect class="fh wh-k-warm" x="50" y="31" width="50" height="5"/>${['M40 36l-10-12', 'M110 36l10-12', 'M50 50l-16 10', 'M100 50l16 10', 'M75 50v12'].map((d) => draw('v t wh-k-l', d)).join('')}${tips(
+      `<rect class="k t" x="8" y="36" width="134" height="14"/><g class="wh-k-warm"><rect class="fh wh-spr wh-k-spread" x="8.6" y="36.6" width="132.8" height="12.8"/></g><rect class="fh wh-k-warm" x="50" y="31" width="50" height="5"/>${['M40 36l-10-12', 'M110 36l10-12', 'M50 50l-16 10', 'M100 50l16 10', 'M75 50v12'].map((d) => draw('v t wh-k-aft', d)).join('')}${tips(
         'v t',
         [
           [30, 24, -10, -12],
@@ -108,7 +108,7 @@ export const HOW: readonly (readonly [string, string, string, number])[] = [
   [
     '溶断',
     s(
-      `<g class="wh-k-glow"><path class="h wh-k-cutl" d="M14 33H66"/><path class="h wh-k-cutr" d="M84 33H136"/></g><path class="fw wh-k-spark" d="M75 14l1.6 5.4 5.4 1.6-5.4 1.6-1.6 5.4-1.6-5.4-5.4-1.6 5.4-1.6z"/>${T(75, 58, '融点', 'wh-k-melt')}`,
+      `<defs><linearGradient id="wh-glow" gradientUnits="userSpaceOnUse" x1="14" y1="33" x2="136" y2="33"><stop class="wh-gl-e" offset="0"/><stop class="wh-gl-c" offset=".42"/><stop class="wh-gl-c" offset=".58"/><stop class="wh-gl-e" offset="1"/></linearGradient></defs><g class="wh-k-glow"><path class="wh-gl wh-k-cutl" d="M14 33H66"/><path class="wh-gl wh-k-cutr" d="M84 33H136"/></g><path class="fw wh-k-spark" d="M75 14l1.6 5.4 5.4 1.6-5.4 1.6-1.6 5.4-1.6-5.4-5.4-1.6 5.4-1.6z"/>${T(75, 58, '融点', 'wh-k-melt')}`,
     ),
     '線のいちばん熱い所が融点に達すると、そこで線が溶けて切れます。',
     4.5,

@@ -475,7 +475,7 @@
   {
     svg: "446 chars sha 3a5bdc4d9c94 \"<rect class=\\\"bx\\\" x=\\\"3\\\" y=\\\"16\\\" width=\\\"54\\\" height=\\\"34\\\"/><path class=\\\"w\\\" d=\\\"M30 16V\"",
     t: "思考実験（1867 年）",
-    字数: 40
+    字数: 44
   },
   {
     svg: "556 chars sha 2659e2e1ef13 \"<path class=\\\"tm\\\" d=\\\"M7 40V12a3 3 0 0 1 6 0V40\\\"/><circle class=\\\"tm\\\" cx=\\\"10\\\" cy=\\\"4\"",
@@ -488,7 +488,7 @@
     字数: 40
   },
   {
-    svg: "588 chars sha f671810ccf2e \"<path class=\\\"tm\\\" d=\\\"M30 22V50\\\"/><path class=\\\"tm mxd-k-spin\\\" d=\\\"M30 20L39.19 29.1\"",
+    svg: "611 chars sha 807e453c7f45 \"<path class=\\\"tm\\\" d=\\\"M30 22V50\\\"/><path class=\\\"tm mxd-k-spin\\\" d=\\\"M30 20L39.19 29.1\"",
     t: "第二種永久機関",
     字数: 44
   }
@@ -497,7 +497,7 @@
 ## steps/STEPS_HOW
 [
   {
-    svg: "298 chars sha fb5da869a1f3 \"<path class=\\\"w\\\" d=\\\"M30 16V26M30 40V52\\\"/><path class=\\\"dr\\\" d=\\\"M30 26V40\\\"/><g class\"",
+    svg: "312 chars sha bd6f80a32da6 \"<path class=\\\"w\\\" d=\\\"M30 16V26M30 40V52\\\"/><path class=\\\"dr\\\" d=\\\"M30 26V40\\\"/><g class\"",
     t: "測定",
     字数: 35
   },
@@ -514,6 +514,6 @@
   {
     svg: "466 chars sha 9ee4ea782f75 \"<path class=\\\"ax\\\" d=\\\"M4 30H56\\\"/><rect class=\\\"fb mxd-k-bar mxd-k-b1\\\" x=\\\"8\\\" y=\\\"30\\\" \"",
     t: "悪魔の破綻",
-    字数: 49
+    字数: 42
   }
 ]

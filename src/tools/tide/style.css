@@ -79,8 +79,8 @@
 @keyframes td-k-top{from{transform:rotate(-90deg)}}
 @keyframes td-k-bot{from{transform:rotate(90deg)}}
 @keyframes td-k-ctr{from{transform:none}}
-/* 半径 24 の丸い海（1・2 の海）から */
-@keyframes td-k-bulge{from{transform:scale(.667,1.091)}}
+/* 半径 24 の丸い海（1・2 の海）から。24/28・24/20.5 */
+@keyframes td-k-bulge{from{transform:scale(.857,1.171)}}
 /* 反時計回りに 1 回転 */
 @keyframes td-k-spin{from{transform:rotate(360deg)}}
 /* 大潮の向き（太陽の分と並ぶ）から反時計回りに 90° */

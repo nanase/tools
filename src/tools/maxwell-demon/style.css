@@ -82,11 +82,11 @@
 .mxd-k-tint{--how-k:mxd-k-tint}
 .mxd-k-rev{--how-k:mxd-k-rev;--how-e:linear(0,1 30%,1);stroke-dasharray:33 33}
 .mxd-k-ban{--how-k:mxd-k-ban;--how-e:var(--how-eml);transform-box:fill-box;transform-origin:center}
-.mxd-k-spin{--how-k:mxd-k-spin;transform-box:fill-box;transform-origin:center}
+.mxd-k-spin{--how-k:mxd-k-spin;--how-e:linear(0,0 35%,1 65%,1);transform-box:fill-box;transform-origin:center}
 .mxd-k-rise{--how-k:mxd-k-rise}
-.mxd-k-early{--how-e:linear(0,1 35%,1)}
-.mxd-k-hw{--how-k:mxd-k-hw;--how-e:linear(0,0 35%,1 55%,1);stroke-dasharray:1 1}
-.mxd-k-hh{--how-k:mxd-k-hh;--how-e:linear(0,0 55%,1 58%,1)}
+.mxd-k-early{--how-e:linear(0,1 15%,1)}
+.mxd-k-hw{--how-k:mxd-k-hw;--how-e:linear(0,0 15%,1 32%,1);stroke-dasharray:1 1}
+.mxd-k-hh{--how-k:mxd-k-hh;--how-e:linear(0,0 32%,1 35%,1)}
 .mxd-k-late{--how-e:var(--how-eml)}
 .mxd-k-come{--how-k:mxd-k-come;--how-e:linear(0,1 30%,1)}
 .mxd-k-judge{--how-k:mxd-k-judge;--how-e:linear(0,0 35%,1 42%,1)}
@@ -120,7 +120,7 @@
 @keyframes mxd-k-ban{from{transform:scale(1.4);opacity:0}}
 @keyframes mxd-k-spin{from{transform:rotate(-720deg)}}
 @keyframes mxd-k-rise{from{transform:translateY(6px);opacity:0}}
-/* 立ちのぼった熱から風車の軸へ矢印を引き、引き終えたら矢じりを出す */
+/* 熱が立ちのぼり、熱から羽根の中心へ矢印を引いて矢じりを出す（35% まで）。そのあと羽根が回る */
 @keyframes mxd-k-hw{from{stroke-dashoffset:1px}}
 @keyframes mxd-k-hh{from{opacity:0}}
 @keyframes mxd-k-come{from{transform:translateX(-12px);opacity:0}}
