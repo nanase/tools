@@ -42,6 +42,7 @@
 .os-mini .os-dsh{stroke-dasharray:3 3;stroke-width:1.2}
 .os-fd{fill:var(--os-r)}.os-mini .os-ah{fill:var(--screen-ink);stroke:none}
 .os-mt{font:700 10px/1 var(--mono);fill:var(--screen-ink);text-anchor:middle}
+.os-mini .os-ms{font-size:8px}
 
 /* しくみの図の動き（押した図だけが動く。styles/how.css の --how-k）。keyframes には始まりの姿だけを書き、終わりは止まった絵に着く */
 .os-k-sweep{--how-k:os-k-sweep;clip-path:inset(-4px)}
@@ -53,6 +54,7 @@
 .os-k-wide{--how-k:os-k-wide;transform-box:fill-box;transform-origin:100% 0}
 .os-k-late{--how-k:os-k-late;--how-e:linear(0,0 45%,1 65%,1)}
 .os-k-drop{--how-k:os-k-drop;transform-box:fill-box;transform-origin:center}
+.os-k-db{--how-k:os-k-late;--how-e:linear(0,0 60%,1 65%,1)}
 .os-k-fall{--how-k:os-k-fall;transform-box:fill-box;transform-origin:50% 100%}
 @keyframes os-k-sweep{from{clip-path:inset(-4px calc(100% + 4px) -4px -4px)}}
 @keyframes os-k-cut{from{stroke:var(--os-g)}}

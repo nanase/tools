@@ -22,7 +22,8 @@ const svg = (s: string): string => {
   const ah = `os-ah${figs++}`;
   return `<svg class="os-mini" viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs><marker id="${ah}" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" class="os-ah"/></marker></defs>${s.replaceAll('url(#os-ah)', `url(#${ah})`)}</svg>`;
 };
-const t = (x: number, y: number, s: string) => `<text x="${x}" y="${y}" class="os-mt">${s}</text>`;
+const t = (x: number, y: number, s: string, k = '') =>
+  `<text x="${x}" y="${y}" class="os-mt${k ? ` ${k}` : ''}">${s}</text>`;
 const axis = '<path class="os-l0" d="M6 58H144"/>';
 /** 表せない周波数（灰色の地） */
 const out = (x: number, k = '') =>
@@ -76,7 +77,7 @@ export const HOW: readonly Step[] = [
   },
   {
     t: '折り返し',
-    p: '周波数 f の倍音がサンプリング周波数 fs で表せないと、fs − f へ折り返して雑音になります。',
+    p: 'サンプリング周波数 fs で表せない高い倍音は、低い周波数へ折り返して雑音になります。',
     svg: svg(
       `${out(NYQ)}${axis}${bars('os-sg', odd(14, 18, 5))}${bars('os-sa os-k-fold', FOLD)}<path class="os-l0" d="M118 14Q98 2 78 14" marker-end="url(#os-ah)"/>${t(121, 38, '表せない')}`,
     ),
@@ -104,16 +105,16 @@ export const HOW: readonly Step[] = [
     p: 'N 個に 1 個を残して元の fs に戻しても、高い成分がないのでほとんど折り返しません。',
     svg: svg(
       `<path class="os-sr" d="${curve(soft)}"/>${Array.from({ length: 24 }, (_, k) => 6 + k * 6)
-        .map((x, k) => (k % 4 === 0 ? dot(x, Y0 - 20 * soft(x), 3) : dot(x, Y0 - 20 * soft(x), 1.2, 'os-k-drop')))
+        .map((x, k) => (k % 2 === 0 ? dot(x, Y0 - 20 * soft(x), 3) : dot(x, Y0 - 20 * soft(x), 1.2, 'os-k-drop')))
         .join('')}`,
     ),
     anim: 4,
   },
   {
     t: '残る折り返し',
-    p: '生成の段の折り返し雑音は残り、矩形波では倍率を 2 倍にするごとに約 6 dB 減ります。',
+    p: '矩形波を作る段の折り返しは残りますが、倍率を 2 倍にするごとに約 6 dB 減ります。',
     svg: svg(
-      `${axis}${bars('os-sa', [[50, 28]])}${bars('os-sa os-k-fall', [[100, 14]])}<path class="os-l0 os-dsh" d="M38 30H112"/>${t(50, 22, '1 倍')}${t(100, 22, '2 倍')}`,
+      `${axis}${bars('os-sa', [[50, 28]])}${bars('os-sa os-k-fall', [[100, 14]])}<path class="os-l0 os-dsh" d="M38 30H112"/>${t(50, 22, '1 倍')}${t(100, 22, '2 倍')}${t(123, 41, '約 6 dB', 'os-ms os-k-db')}`,
     ),
     anim: 4,
   },

@@ -87,6 +87,11 @@
 .hw-mini .p{fill:var(--screen-ink)}
 .hw-mini text{fill:var(--ink-2);font:600 13px var(--mono)}
 .hw-mini text.on{fill:var(--accent)}
+/* 重みの図の間違えた印 */
+.hw-mini .hw-x{fill:none;stroke:var(--warn);stroke-width:2;stroke-linecap:round}
+/* 近傍の図の答え */
+.hw-mini .hw-ans{font:600 12px var(--sans)}
+.hw-mini .hw-ans-v{font-size:17px;font-weight:700}
 
 /* しくみの図の動き（押した図だけが動く。styles/how.css の --how-k）。keyframes には始まりの姿だけを書き、終わりは止まった絵に着く。
    いつ動くかは how.ts が g の --how-e で決める */

@@ -147,6 +147,12 @@ const IN = [108, 50] as const;
 const NEAR_CY = 4.5,
   NEAR_GAP = 7;
 const nearLen = ([, x, y]: readonly [string, number, number]): number => Math.hypot(x - IN[0], y - NEAR_CY - IN[1]);
+/** 近い 5 件の多数決 */
+const vote = (ps: readonly (readonly [string, number, number])[]): string => {
+  const n = new Map<string, number>();
+  for (const [l] of ps) n.set(l, (n.get(l) ?? 0) + 1);
+  return [...n].sort((a, b) => b[1] - a[1])[0][0];
+};
 const near5 = [...NEAR_PTS].sort((a, b) => nearLen(a) - nearLen(b)).slice(0, 5);
 /** 線を伸ばす動き: 入力の点が出てから（NEAR_T0%）どの線も同じ速さで伸び、いちばん遠い線が 65% で文字の手前に着く。
  * 線の破線の長さ NEAR_DASH は style.css の .hw-k-kl と同じ。文字はその線が着いたときに選ばれた色になる */
@@ -171,7 +177,8 @@ const nearFig =
     const t = nearAt(nearLine(p));
     return `${kg('', ease([0, t - 1], [1, t]))}<text x="${x}" y="${y}" text-anchor="middle" class="on hw-k-on">${l}</text></g>`;
   }).join('') +
-  `<circle class="k hw-k-pop" cx="${IN[0]}" cy="${IN[1]}" r="5"/>`;
+  `<circle class="k hw-k-pop" cx="${IN[0]}" cy="${IN[1]}" r="5"/>` +
+  `${kg('hw-k-in', ease([0, 64], [1, 65]))}<text class="hw-ans" x="186" y="80" text-anchor="end">答え</text><text class="on hw-ans-v" x="192" y="81">${vote(near5)}</text></g>`;
 
 /* 平均の図: 3 枚の見本が左から 1 枚ずつ出て、出るたびに平均の絵が 3 分の 1 ずつ濃くなる */
 const MEAN_T: readonly (readonly [number, number])[] = [
@@ -182,8 +189,15 @@ const MEAN_T: readonly (readonly [number, number])[] = [
 const MEAN_E = ease(
   ...MEAN_T.flatMap(([a, b], i) => [[+(i / 3).toFixed(2), a] as const, [+((i + 1) / 3).toFixed(2), b] as const]),
 );
-/* 重みの図: 間違えたときだけ直すので、重みはとびとびに 4 回だけ濃くなり、その間は変わらない */
-const FIX = ease([0, 6], [0.3, 9], [0.3, 27], [0.55, 30], [0.55, 40], [0.8, 43], [0.8, 62], [1, 65]);
+/* 重みの図: 間違えたときだけ直すので、重みはとびとびに 4 回だけ濃くなり、その間は変わらない。
+   直す時（FIX_T の % から 3% かけて）に凡例の下へ間違えた印の × を 1 つずつ出す */
+const FIX_T = [6, 27, 40, 62] as const;
+const FIX = ease(
+  ...FIX_T.flatMap((t, i) => [[[0, 0.3, 0.55, 0.8][i], t] as const, [[0.3, 0.55, 0.8, 1][i], t + 3] as const]),
+);
+const MISS = FIX_T.map(
+  (t, i) => `${kg('hw-k-in', ease([0, t], [1, t + 1]))}<path class="hw-x" d="M${125 + i * 13} 74l8 8m0 -8l-8 8"/></g>`,
+).join('');
 
 export const HOW: readonly HowStep[] = [
   {
@@ -193,7 +207,7 @@ export const HOW: readonly HowStep[] = [
         arrow(84, 120, 45) +
         cells(SEVEN_PX, 130, 5, 5, 'c', '', sevenWrap),
     ),
-    p: '描いた絵を外枠が 12 マスになるよう縮めて 16×16 マスの中央に置きます。',
+    p: '描いた字の縦横の長いほうが 12 マスになるよう縮め、16×16 マスの中央に置きます。',
     anim: 4,
   },
   {
@@ -210,16 +224,16 @@ export const HOW: readonly HowStep[] = [
         arrow(126, 150, 45) +
         cells(L.mean('3') as Vec, 158, 15, 3.75, 'c', '', () => kg('hw-k-in', MEAN_E)),
     ),
-    p: '文字ごとの平均の絵と入力の重なりを比べて最も重なる文字を答えにします。',
+    p: '見本を文字ごとに平均した絵を作り、入力と最も重なる文字を答えにします。',
     sub: 'テンプレートマッチング',
     anim: 4.5,
   },
   {
     h: '重み',
     fig: fig(
-      `${cells(L.W.get('0') as Vec, 40, 5, 5, 'a', 'b', () => kg('hw-k-in', FIX))}<text x="138" y="36">加点</text><rect class="a" x="124" y="27" width="10" height="10"/><text x="138" y="62">減点</text><rect class="b" x="124" y="53" width="10" height="10"/>`,
+      `${cells(L.W.get('0') as Vec, 40, 5, 5, 'a', 'b', () => kg('hw-k-in', FIX))}<text x="138" y="36">加点</text><rect class="a" x="124" y="27" width="10" height="10"/><text x="138" y="62">減点</text><rect class="b" x="124" y="53" width="10" height="10"/>${MISS}`,
     ),
-    p: '加点と減点の合計を得点とし、間違えたときだけ重みを直します。',
+    p: '入力の線が通るマスの加点と減点を足して得点とし、間違えたときだけ重みを直します。',
     sub: 'パーセプトロン',
     anim: 4,
   },
