@@ -114,6 +114,30 @@
 .cp-mini .cp-hg{fill:none;stroke:var(--line-2);stroke-width:1.2}
 .cp-mini .cp-hled{fill:var(--led-off)}
 .cp-mini .cp-hled.on{fill:var(--cp-on)}
+/* しくみの図の動き（押した図だけが動く。styles/how.css の --how-k）。keyframes には始まりの姿だけを書き、終わりは止まった絵に着く。
+   cpu-kt-* は動く時間帯（1 周のうち 1: 0〜25%・2: 20〜45%・3: 45〜65%・12: 0〜45%。付けないものは 0〜65%） */
+.cpu-kt-1{--how-e:linear(0,1 25%,1)}
+.cpu-kt-2{--how-e:linear(0,0 20%,1 45%,1)}
+.cpu-kt-3{--how-e:linear(0,0 45%,1 65%,1)}
+.cpu-kt-12{--how-e:linear(0,1 45%,1)}
+.cpu-k-fade{--how-k:cpu-k-fade}
+.cpu-k-hi{--how-k:cpu-k-hi}
+.cpu-k-bit{--how-k:cpu-k-bit}
+/* 線の長さ（デコードの選ばれた線 56・バスの値の流れ 92）の破線を 1 本にして、ずらして引く */
+.cpu-k-sel{--how-k:cpu-k-sel;stroke-dasharray:56px}
+.cpu-k-bus{--how-k:cpu-k-bus;stroke-dasharray:92px}
+.cpu-k-tag{--how-k:cpu-k-tag}
+.cpu-k-up{--how-k:cpu-k-up}
+.cpu-k-led{--how-k:cpu-k-led}
+@keyframes cpu-k-fade{from{opacity:0}}
+@keyframes cpu-k-hi{from{fill-opacity:0;stroke:var(--line-2)}}
+@keyframes cpu-k-bit{from{fill-opacity:0}}
+@keyframes cpu-k-sel{from{stroke-dashoffset:56px}}
+@keyframes cpu-k-bus{from{stroke-dashoffset:92px}}
+/* 値の 7 は A+B の出口（x=30）から出る */
+@keyframes cpu-k-tag{from{transform:translateX(-45px)}}
+@keyframes cpu-k-up{from{opacity:0;transform:translateY(5px)}}
+@keyframes cpu-k-led{from{fill:var(--led-off)}}
 
 /* 命令 8 種の早見 */
 .cp-oph{margin:18px 0 8px;font-size:14px}

@@ -94,3 +94,21 @@
 .ct-mini .ha.on{fill:var(--ct-on)}
 .ct-mini .ht{font:600 11px var(--mono);fill:var(--ink-2)}
 .ct-mini .ht.on{fill:var(--ct-on)}
+
+/* しくみの図の動き（押した図だけが動く。styles/how.css の --how-k）。keyframes には始まりの姿だけを書き、終わりは止まった絵に着く */
+/* 水晶の振動。緩急を 0 と 2 の間で往復させ、止まった位置の左右に揺らす */
+.ct-k-buzz{--how-k:ct-k-buzz;--how-e:linear(0,2,0,2,0,2,0,2,0,2,0,2,0,2,0,2,0,2,0,2,1 65%,1)}
+.ct-k-late{--how-k:ct-k-late;--how-e:var(--how-eml)}
+/* 波を左から描く。緩急は how.ts が波ごとに style で渡す（x を等速に進め、波どうしの縦の辺をそろえる） */
+.ct-k-draw{--how-k:ct-k-draw;stroke-dasharray:1 1}
+.ct-k-back{--how-k:ct-k-back;--how-e:linear(0,0 15%,1 58%,1);stroke-dasharray:1 1}
+.ct-k-tip{--how-k:ct-k-tip;--how-e:linear(0,0 55%,1 65%,1)}
+.ct-k-fall{--how-k:ct-k-fall;--how-e:linear(0,0 10%,1 35%,1)}
+.ct-k-drop{--how-k:ct-k-drop;--how-e:var(--how-eml)}
+@keyframes ct-k-buzz{from{transform:translateX(-1.5px)}}
+@keyframes ct-k-late{from{opacity:0}}
+@keyframes ct-k-draw{from{stroke-dashoffset:1px}}
+@keyframes ct-k-back{from{stroke-dashoffset:1px}}
+@keyframes ct-k-tip{from{opacity:0}}
+@keyframes ct-k-fall{from{opacity:0;transform:translateY(-4px)}}
+@keyframes ct-k-drop{from{opacity:0;transform:translateY(-6px)}}

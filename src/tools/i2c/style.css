@@ -10,6 +10,16 @@
 .i2-f2{fill:var(--ch2)}
 .i2-mk{stroke:none;opacity:.3}.i2-mk.a{fill:var(--ink)}.i2-mk.b{fill:var(--ch1)}.i2-mk.s{fill:var(--bus-s)}.i2-mk.w{fill:var(--warn)}
 
+/* しくみの図の動き（押した図だけが動く。styles/how.css の --how-k）。keyframes には始まりの姿だけを書き、終わりは止まった絵に着く。
+   線は左から描き、帯と文字は描く線が通る間に出す（その時は how.ts が部品ごとに --how-e で決める） */
+.i2c-k-sweep{--how-k:i2c-k-sweep;clip-path:inset(-4px)}
+.i2c-k-pop{--how-k:i2c-k-pop}
+.i2c-k-close{--how-k:i2c-k-close;--how-e:var(--how-eml);transform-box:fill-box;transform-origin:50% 0}
+@keyframes i2c-k-sweep{from{clip-path:inset(-4px calc(100% + 4px) -4px -4px)}}
+@keyframes i2c-k-pop{from{opacity:0}}
+/* 左のスイッチと同じくらい開いた形から閉じる */
+@keyframes i2c-k-close{from{transform:rotate(-35deg)}}
+
 @media (--max-620){
   .i2-hB{height:190px}.i2-hO{height:108px}.i2-hZ{height:210px}
 }
