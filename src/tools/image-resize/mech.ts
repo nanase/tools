@@ -141,6 +141,7 @@ const kernel: HowFig = {
     c.arc(cx, y0, 4, 0, 6.283);
     c.fill();
     label(c, '重み', 4, 13, C.k);
+    label(c, '出力の画素', 4, H - 5, C.a);
     label(c, '元の画素', W - 4, H - 5, C.b, 'right');
   },
 };
@@ -225,6 +226,7 @@ const alias: HowFig = {
       else c.moveTo(x0 + x, y1 - a1 * f(x));
     }
     c.stroke();
+    label(c, '元', 4, y1 + 4, C.b);
     c.strokeStyle = C.a;
     c.fillStyle = C.a;
     for (const r of rows) {

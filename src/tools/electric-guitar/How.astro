@@ -36,13 +36,13 @@ const STEPS: { h: string; svg: string; p: string; anim?: number }[] = [
   {
     h: '弦の振動',
     svg: `<path class="eg-l0" d="M8 40L118 40"/><path class="eg-l1 eg-k-pl" d="M8 40L40 18L118 40"/>${[1, 2, 3].map((n) => `<path class="eg-l2 eg-thin eg-k-h${n}" d="${path((x) => (9 / n) * Math.sin(((x - 8) * n * Math.PI) / 110), 8, 118, 40)}"/>`).join('')}<text class="eg-mt" x="40" y="12">弾く点</text>`,
-    p: '弾いた点を頂点とする三角形は倍音の重なりで、弦はこの形から振動し始めます。',
+    p: '弾く点を頂点とする三角形は基音と倍音を重ねた形で、弦はこの形から振動し始めます。',
     anim: 4,
   },
   {
     h: 'ピックアップ',
     svg: `<rect class="eg-fp" x="92" y="38" width="12" height="18" rx="2"/><path class="eg-l0" d="M6 30L144 30"/><path class="eg-l1 eg-k-sw" d="${path((x) => 10 * Math.sin(((x - 6) * 2 * Math.PI) / 92), 6, 144, 30)}"/><path class="eg-lt" d="M98 12V56"/><text class="eg-mt" x="122" y="52">磁石</text><text class="eg-mt" x="98" y="10">節</text>`,
-    p: 'ピックアップは磁石の上の弦の速さを電圧に変えるので、真上が節になる倍音は拾えません。',
+    p: 'ピックアップは磁石の真上で動く弦の速さを電圧に変えるので、そこが節になる倍音は拾えません。',
     anim: 3.5,
   },
   {

@@ -142,13 +142,13 @@ const STEPS: { h: string; svg: string; p: string; vh?: number; anim?: number }[]
     )
       .map(([t, lv, y, f], i) => `${link(y, lv, i * 23)}${box(100, y, 34, 18, f, t)}`)
       .join('')}`,
-    p: '和音のつながりを和声の教科書の表から 3 段に分け、定番ほど太く示します。',
+    p: '和声の教科書の表をもとに和音のつながりを 3 段に分け、定番ほど太く示します。',
   },
   {
     h: '緊張と解決',
     vh: 74,
     anim: 4.5,
-    svg: `<rect class="cp-hbg" x="0" y="0" width="150" height="74" rx="4"/><g transform="translate(0 8)"><path class="cp-hg" d="M4 40H146"/><path class="cp-hrail" d="M4 36H30C38 36 36 24 44 24H66C74 24 72 10 80 10H104C112 10 110 36 118 36H146"/>${box(4, 46, 34, 18, 'T', 'Ⅰ')}${box(40, 46, 34, 18, 'S', 'Ⅳ')}${box(76, 46, 34, 18, 'D', 'Ⅴ')}${box(112, 46, 34, 18, 'T', 'Ⅰ')}<g class="cp-k-in" style="${at(47, 55)}"><path class="cp-hl" d="M116 34V18" stroke-width="1.5"/><rect class="cp-hh" x="116" y="12" width="26" height="12" rx="2"/><text class="cp-hfl" x="129" y="21" text-anchor="middle">解決</text></g><g class="cp-k-x"><g class="cp-k-y" style="--how-e:${CAR_EASE}"><g transform="translate(${CAR_X} ${CAR_Y})"><rect class="cp-hcar" x="-8" y="-9.6" width="16" height="7.2" rx="2.4"/><circle class="cp-hwh" cx="-4.8" cy="-2.1" r="2.1"/><circle class="cp-hwh" cx="4.8" cy="-2.1" r="2.1"/></g></g></g></g>`,
+    svg: `<rect class="cp-hbg" x="0" y="0" width="150" height="74" rx="4"/><g transform="translate(0 8)"><path class="cp-hg" d="M4 40H146"/><path class="cp-hrail" d="M4 36H30C38 36 36 24 44 24H66C74 24 72 10 80 10H104C112 10 110 36 118 36H146"/>${box(4, 46, 34, 18, 'T', 'Ⅰ')}${box(40, 46, 34, 18, 'S', 'Ⅳ')}${box(76, 46, 34, 18, 'D', 'Ⅴ')}${box(112, 46, 34, 18, 'T', 'Ⅰ')}<g class="cp-k-in" style="${at(55, 63)}"><path class="cp-hl" d="M116 34V14" stroke-width="1.5"/><rect class="cp-hh" x="116" y="8" width="26" height="12" rx="2"/><text class="cp-hfl" x="129" y="17" text-anchor="middle">解決</text></g><g class="cp-k-x"><g class="cp-k-y" style="--how-e:${CAR_EASE}"><g transform="translate(${CAR_X} ${CAR_Y})"><rect class="cp-hcar" x="-8" y="-9.6" width="16" height="7.2" rx="2.4"/><circle class="cp-hwh" cx="-4.8" cy="-2.1" r="2.1"/><circle class="cp-hwh" cx="4.8" cy="-2.1" r="2.1"/></g></g></g></g>`,
     p: '緊張はドミナントで高くトニックで低く、ドミナントからトニックへ落ちる所が解決（終止）です。',
   },
   {
@@ -164,7 +164,7 @@ const STEPS: { h: string; svg: string; p: string; vh?: number; anim?: number }[]
           )
           .join('')}`,
     ).join(''),
-    p: 'スタイルの型（1 小節 16 歩）に沿ってドラムがリズムを刻み、ベース・鍵盤・ギターが和音を弾きます。',
+    p: 'スタイルの型（1 小節 16 歩）に沿ってドラムがリズムを刻み、ベース・鍵盤・ギターが和音の音を弾きます。',
   },
 ];
 ---
