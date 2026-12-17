@@ -62,11 +62,13 @@ const link = (y: number, lv: number, a: number) => {
   return `<g class="cp-k-grow" style="${at(a, a + 18)}"><path class="cp-hl${lv === 1 ? ' d' : ''}" d="M34 33L${100 - 5} ${yc}" stroke-width="${[0, 1.2, 2.2, 3.6][lv]}"/><path class="cp-hh" d="M${pt(100, ty)}L${pt(bx - 4 * uy, by + 4 * ux)}L${pt(bx + 4 * uy, by - 4 * ux)}z"/></g>`;
 };
 
-/* 05 緊張と解決: トロッコは Ⅰ から線路をたどって Ⅴ の高い所まで登る。横は一定の速さ（cp-k-x）、縦は線路の高さに合わせた緩急（cp-k-y） */
+/* 05 緊張と解決: トロッコは最初の Ⅰ から線路をたどって Ⅴ の高い所まで登り、最後の Ⅰ まで下りきる。
+   横は一定の速さ（cp-k-x）、縦は線路の高さに合わせた緩急（cp-k-y） */
 const CAR_X0 = 12,
-  CAR_X = 94,
-  CAR_Y = 10,
-  CAR_DY = 36 - CAR_Y;
+  CAR_X = 131,
+  CAR_Y = 36,
+  /** Ⅴ の頂上の高さ（style.css の cp-k-y の from） */
+  CAR_TOP = 10;
 /** 線路（cp-hrail）の x での高さ。坂は 3 次ベジエ曲線 */
 const railY = (x: number) => {
   const slope = (x0: number, y0: number, c1: Pt, c2: Pt, x1: number, y1: number) => {
@@ -85,14 +87,16 @@ const railY = (x: number) => {
   if (x < 44) return slope(30, 36, [38, 36], [36, 24], 44, 24);
   if (x <= 66) return 24;
   if (x < 80) return slope(66, 24, [74, 24], [72, 10], 80, 10);
-  return 10;
+  if (x <= 104) return 10;
+  if (x < 118) return slope(104, 10, [112, 10], [110, 36], 118, 36);
+  return 36;
 };
-const CAR_EASE = `linear(${Array.from({ length: 53 }, (_, i) => {
-  const t = (i * 65) / 52;
+const CAR_EASE = `linear(${Array.from({ length: 105 }, (_, i) => {
+  const t = (i * 65) / 104;
   const x = CAR_X0 + ((CAR_X - CAR_X0) * t) / 65;
   /* 車輪（中心から ±4.8）の高いほうが線路に載る */
   const y = Math.min(railY(x - 4.8), railY(x + 4.8));
-  return `${num(+(1 - (y - CAR_Y) / CAR_DY).toFixed(4))} ${+t.toFixed(2)}%`;
+  return `${num(+((y - CAR_TOP) / (CAR_Y - CAR_TOP)).toFixed(4))} ${+t.toFixed(2)}%`;
 }).join(',')},1)`;
 
 /* バンドの図はポップの 4 拍子の型そのもの。06 では、鳴らす点が 1 小節の 16 歩を左から順に打つ */
@@ -112,19 +116,19 @@ const STEPS: { h: string; svg: string; p: string; vh?: number; anim?: number }[]
     h: '和音の地図',
     anim: 5,
     svg: `${mapTri(tri([8, 50, 46, 50, 27, 17], 'S', 'F', 27, 39), true)}${mapTri(tri([46, 50, 65, 17, 27, 17], 'T', 'Am', 46, 28), false)}${mapTri(tri([46, 50, 84, 50, 65, 17], 'T', 'C', 65, 39), true)}${mapTri(tri([84, 50, 103, 17, 65, 17], 'T', 'Em', 84, 28), false)}${mapTri(tri([84, 50, 122, 50, 103, 17], 'D', 'G', 103, 39), true)}${['F', 'C', 'G', 'D'].map((t, i) => mapNote(i, false, t)).join('')}${['A', 'E', 'B'].map((t, i) => mapNote(i, true, t)).join('')}`,
-    p: '格子の点は右へ完全 5 度・右上へ長 3 度ずつ上がり、上向きの三角形が長三和音で下向きが短三和音です。',
+    p: '音は右へ完全 5 度・右上へ長 3 度ずつ上がり、上向きの三角形が長三和音で下向きが短三和音です。',
   },
   {
     h: '隣の和音',
     anim: 4.5,
-    svg: `${flip(C_L, C_TOP, C_R, (t) => triPath([56, 34, 75, 4, 37, 4], 'T', t), 0)}${triText('Am', 56, 14, ['cp-k-in', at(16, 22)])}${flip(C_R, C_TOP, C_L, (t) => triPath([94, 34, 113, 4, 75, 4], 'T', t), 22)}${triText('Em', 94, 14, ['cp-k-in', at(38, 44)])}${flip(C_L, C_R, C_TOP, (t) => triPath([56, 34, 94, 34, 75, 64], 'S', t), 44)}${triText('Cm', 75, 44, ['cp-k-in', at(60, 65)])}<path class="cp-htri cp-hT cp-hcur" d="M56 34L94 34L75 4z"/><text class="cp-ht" x="75" y="28" text-anchor="middle">C</text>`,
+    svg: `${flip(C_L, C_TOP, C_R, (t) => triPath([56, 34, 75, 4, 37, 4], 'T', t), 0)}${triText('Am', 56, 14, ['cp-k-in', at(16, 22)])}${flip(C_R, C_TOP, C_L, (t) => triPath([94, 34, 113, 4, 75, 4], 'T', t), 22)}${triText('Em', 94, 14, ['cp-k-in', at(38, 44)])}${flip(C_L, C_R, C_TOP, (t) => triPath([56, 34, 94, 34, 75, 64], 'T', t), 44)}${triText('Cm', 75, 44, ['cp-k-in', at(60, 65)])}<path class="cp-htri cp-hT cp-hcur" d="M56 34L94 34L75 4z"/><text class="cp-ht" x="75" y="28" text-anchor="middle">C</text>`,
     p: '辺でとなり合う和音は 2 音が同じなので 1 音だけ動かして移れます。',
   },
   {
     h: '機能',
     anim: 4.5,
     svg: `${box(4, 22, 40, 22, 'T', 'T')}<g class="cp-k-in" style="${at(10, 16)}">${box(55, 22, 40, 22, 'S', 'S')}</g><g class="cp-k-in" style="${at(28, 34)}">${box(106, 22, 40, 22, 'D', 'D')}</g>${arr(44, 55, 33, [0, 8], [7, 10])}${arr(95, 106, 33, [18, 26], [25, 28])}<path${k('cp-hl', ['cp-k-draw', at(36, 60)])} pathLength="1" d="M126 44V54H24V49" stroke-width="2"/><path${k('cp-hh', ['cp-k-in', at(59, 65)])} d="M24 44l-4 6h8z"/><text class="cp-hs" x="10" y="16">落ち着く</text><text${k('cp-hs', ['cp-k-in', at(28, 34)])} x="108" y="16">戻りたい</text>`,
-    p: '地図の色はトニック・サブドミナント・ドミナントの 3 つの役割を表します。',
+    p: '地図の色はトニック（T）・サブドミナント（S）・ドミナント（D）の 3 つの役割を表します。',
   },
   {
     h: 'つながりの強さ',
@@ -138,13 +142,13 @@ const STEPS: { h: string; svg: string; p: string; vh?: number; anim?: number }[]
     )
       .map(([t, lv, y, f], i) => `${link(y, lv, i * 23)}${box(100, y, 34, 18, f, t)}`)
       .join('')}`,
-    p: '和音のつながりを和声の教科書の表から 3 段に分け、地図では定番ほど太い枠で光らせます。',
+    p: '和音のつながりを和声の教科書の表から 3 段に分け、定番ほど太く示します。',
   },
   {
     h: '緊張と解決',
     vh: 74,
     anim: 4.5,
-    svg: `<rect class="cp-hbg" x="0" y="0" width="150" height="74" rx="4"/><g transform="translate(0 8)"><path class="cp-hg" d="M4 40H146"/><path class="cp-hrail" d="M4 36H30C38 36 36 24 44 24H66C74 24 72 10 80 10H104C112 10 110 36 118 36H146"/>${box(4, 46, 34, 18, 'T', 'Ⅰ')}${box(40, 46, 34, 18, 'S', 'Ⅳ')}${box(76, 46, 34, 18, 'D', 'Ⅴ')}${box(112, 46, 34, 18, 'T', 'Ⅰ')}<g class="cp-k-in" style="${at(45, 60)}"><path class="cp-hl" d="M116 34V18" stroke-width="1.5"/><rect class="cp-hh" x="116" y="12" width="26" height="12" rx="2"/><text class="cp-hfl" x="129" y="21" text-anchor="middle">解決</text></g><g class="cp-k-x"><g class="cp-k-y" style="--how-e:${CAR_EASE}"><g transform="translate(${CAR_X} ${CAR_Y})"><rect class="cp-hcar" x="-8" y="-9.6" width="16" height="7.2" rx="2.4"/><circle class="cp-hwh" cx="-4.8" cy="-2.1" r="2.1"/><circle class="cp-hwh" cx="4.8" cy="-2.1" r="2.1"/></g></g></g></g>`,
+    svg: `<rect class="cp-hbg" x="0" y="0" width="150" height="74" rx="4"/><g transform="translate(0 8)"><path class="cp-hg" d="M4 40H146"/><path class="cp-hrail" d="M4 36H30C38 36 36 24 44 24H66C74 24 72 10 80 10H104C112 10 110 36 118 36H146"/>${box(4, 46, 34, 18, 'T', 'Ⅰ')}${box(40, 46, 34, 18, 'S', 'Ⅳ')}${box(76, 46, 34, 18, 'D', 'Ⅴ')}${box(112, 46, 34, 18, 'T', 'Ⅰ')}<g class="cp-k-in" style="${at(47, 55)}"><path class="cp-hl" d="M116 34V18" stroke-width="1.5"/><rect class="cp-hh" x="116" y="12" width="26" height="12" rx="2"/><text class="cp-hfl" x="129" y="21" text-anchor="middle">解決</text></g><g class="cp-k-x"><g class="cp-k-y" style="--how-e:${CAR_EASE}"><g transform="translate(${CAR_X} ${CAR_Y})"><rect class="cp-hcar" x="-8" y="-9.6" width="16" height="7.2" rx="2.4"/><circle class="cp-hwh" cx="-4.8" cy="-2.1" r="2.1"/><circle class="cp-hwh" cx="4.8" cy="-2.1" r="2.1"/></g></g></g></g>`,
     p: '緊張はドミナントで高くトニックで低く、ドミナントからトニックへ落ちる所が解決（終止）です。',
   },
   {
@@ -155,12 +159,12 @@ const STEPS: { h: string; svg: string; p: string; vh?: number; anim?: number }[]
         `<text class="cp-hs" x="2" y="${12 + r * 15}">${n}</text>${v
           .map((on, i) =>
             on
-              ? `<circle${k(`cp-hd cp-h${['D', 'S', 'T', 'T'][r]}`, ['cp-k-hit', at(+(i * STEP_T).toFixed(2), +(i * STEP_T + 1.5).toFixed(2))])} cx="${40 + i * 6.8}" cy="${8 + r * 15}" r="2.6"/>`
+              ? `<circle${k('cp-hd', ['cp-k-hit', at(+(i * STEP_T).toFixed(2), +(i * STEP_T + 1.5).toFixed(2))])} cx="${40 + i * 6.8}" cy="${8 + r * 15}" r="2.6"/>`
               : `<circle class="cp-ho" cx="${40 + i * 6.8}" cy="${8 + r * 15}" r="1.4"/>`,
           )
           .join('')}`,
     ).join(''),
-    p: 'スタイルの型（1 小節 16 歩）に和音の音を当ててドラム・ベース・鍵盤・ギターで弾きます。',
+    p: 'スタイルの型（1 小節 16 歩）に沿ってドラムがリズムを刻み、ベース・鍵盤・ギターが和音を弾きます。',
   },
 ];
 ---

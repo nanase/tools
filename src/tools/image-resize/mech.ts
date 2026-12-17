@@ -62,11 +62,11 @@ const grid: HowFig = {
   },
 };
 
-/* 2 近くの画素: 出力の画素の中心（点）は動かさず、使う元の画素を 1 個・16 個・4 個と替える */
+/* 2 近くの画素: 出力の画素の中心（点）は動かさず、使う元の画素を 1 個・4 個・16 個と増やす */
 const PICK = [
   [1, '最近傍 1 個'],
-  [4, 'キュービック 16 個'],
   [2, 'バイリニア 4 個'],
+  [4, 'キュービック 16 個'],
 ] as const;
 const pick: HowFig = {
   dur: 2.7,
@@ -96,7 +96,7 @@ const pick: HowFig = {
   },
 };
 
-/* 3 距離と重み: カーネルを画素 1 つ分ずらし、元の画素の重み（棒の高さ）が距離で変わる */
+/* 3 距離と重み: カーネルを画素 1 つ分ずらし、元の画素の重み（棒の高さ）が距離で変わる。カーネルの中心の点が出力の画素の中心 */
 const kernel: HowFig = {
   dur: 2.4,
   draw(c, t) {
@@ -136,6 +136,10 @@ const kernel: HowFig = {
       c.arc(X, Y, 3, 0, 6.283);
       c.fill();
     }
+    c.fillStyle = C.a;
+    c.beginPath();
+    c.arc(cx, y0, 4, 0, 6.283);
+    c.fill();
     label(c, '重み', 4, 13, C.k);
     label(c, '元の画素', W - 4, H - 5, C.b, 'right');
   },
@@ -199,55 +203,64 @@ const pass: HowFig = {
   },
 };
 
-/* 6 アンチエイリアス: オン（平均してほぼ平ら）とオフ（間引いて折り返す）の出力を左から順に引く */
+/* 6 アンチエイリアス: オン（平均してほぼ平ら）の出力を左から引き、続けてオフ（間引いて折り返す）の出力を引く。完成した絵は両方を並べる */
 const alias: HowFig = {
   dur: 3.2,
   draw(c, t) {
-    const on = t < 0.5,
-      gw = W - 8,
-      /* 出力を引き終えた x */
-      lim = gw * Math.min(1, on ? t * 2 : t * 2 - 1),
-      y1 = 30,
-      y2 = 72,
-      a1 = 15,
+    const x0 = 34,
+      gw = W - 4 - x0,
+      y1 = 18,
+      a1 = 12,
       step = 11,
-      f = (x: number): number => Math.sin(x * 0.62);
+      f = (x: number): number => Math.sin(x * 0.62),
+      rows = [
+        { y: 50, g: 0.05, name: 'オン', k: t * 2 },
+        { y: 80, g: 1, name: 'オフ', k: t * 2 - 1 },
+      ];
     c.strokeStyle = C.b;
     c.lineWidth = 1.2;
     c.beginPath();
     for (let x = 0; x <= gw; x++) {
-      if (x) c.lineTo(x + 4, y1 - a1 * f(x));
-      else c.moveTo(x + 4, y1 - a1 * f(x));
+      if (x) c.lineTo(x0 + x, y1 - a1 * f(x));
+      else c.moveTo(x0 + x, y1 - a1 * f(x));
     }
     c.stroke();
     c.strokeStyle = C.a;
     c.fillStyle = C.a;
-    c.lineWidth = 2;
-    c.beginPath();
-    for (let x = 0; x <= lim; x += step) {
-      const Y = y2 - a1 * (on ? 0.05 * f(x) : f(x));
-      if (x) c.lineTo(x + 4, Y);
-      else c.moveTo(x + 4, Y);
-    }
-    c.stroke();
-    for (let x = 0; x <= lim; x += step) {
+    for (const r of rows) {
+      if (r.k < 0) continue;
+      /* 出力を引き終えた x */
+      const lim = gw * Math.min(1, r.k),
+        off = r.g === 1;
+      c.lineWidth = 2;
       c.beginPath();
-      c.arc(x + 4, y2 - a1 * (on ? 0.05 * f(x) : f(x)), 2.2, 0, 6.283);
-      c.fill();
-      if (!on) {
-        c.beginPath();
-        c.arc(x + 4, y1 - a1 * f(x), 2, 0, 6.283);
-        c.fill();
+      for (let x = 0; x <= lim; x += step) {
+        const Y = r.y - a1 * r.g * f(x);
+        if (x) c.lineTo(x0 + x, Y);
+        else c.moveTo(x0 + x, Y);
       }
+      c.stroke();
+      for (let x = 0; x <= lim; x += step) {
+        c.beginPath();
+        c.arc(x0 + x, r.y - a1 * r.g * f(x), 2.2, 0, 6.283);
+        c.fill();
+        if (off) {
+          c.beginPath();
+          c.arc(x0 + x, y1 - a1 * f(x), 2, 0, 6.283);
+          c.fill();
+        }
+      }
+      label(c, r.name, 4, r.y + 4, C.a);
     }
-    label(c, on ? 'オン' : 'オフ　折り返し', 4, H - 5, C.a);
   },
 };
 
-/* 7 手法ごとの弱点: 弱点の絵は実際に計算する。枠を右へ送って 4 つの名前を順に出し、ぼけで止める */
+/* 7 手法ごとの弱点: 弱点の絵は実際に計算する。4 つの名前は常に出し、注目の枠を左から右へ送る。完成した絵は枠のない 4 つの並び */
 const TILES: { label: string; k: HTMLCanvasElement }[] = [];
 function addTile(name: string, img: Img, s: number, id: string, w: number): void {
-  const r = resample(img, s, methodOf(id), { x: 0, y: 0, w, h: w }),
+  /* 出力（img.w × s）の真ん中の w × w を切り出す */
+  const o = Math.floor((Math.round(img.w * s) - w) / 2),
+    r = resample(img, s, methodOf(id), { x: o, y: o, w, h: w }),
     k = document.createElement('canvas');
   k.width = k.height = w;
   (k.getContext('2d') as G).putImageData(new ImageData(r, w, w), 0, 0);
@@ -262,38 +275,43 @@ function gray(n: number, f: (x: number, y: number) => number): Img {
     }
   return mkImg(n, n, d);
 }
-const FLAW_ORDER = [2, 3, 0, 1];
 const flaws: HowFig = {
-  dur: 2.8,
+  dur: 3.2,
   draw(c, t) {
     if (!TILES.length) {
       const small = gray(14, (x, y) => (Math.hypot(x - 6.5, y - 6.5) < 4.8 ? 235 : 25));
-      addTile('ジャギー', small, 3, 'nearest', 42);
-      addTile('ぼけ', small, 3, 'bspline', 42);
-      addTile('リンギング', small, 3, 'lanczos3', 42);
+      addTile('ジャギー', small, 3, 'nearest', 38);
+      addTile('ぼけ', small, 3, 'bspline', 38);
+      addTile('リンギング', small, 3, 'lanczos3', 38);
       addTile(
         'モアレ',
         gray(168, (x, y) => 128 + 120 * Math.cos(((x - 84) ** 2 + (y - 84) ** 2) * 0.07)),
         0.25,
         'nearest',
-        42,
+        38,
       );
     }
-    const on = FLAW_ORDER[stepOf(t, FLAW_ORDER.length)],
+    /* 0〜3 は枠を置く絵、4 は完成した絵（枠なし） */
+    const on = stepOf(t, TILES.length + 1),
       sz = 38,
       gap = 4,
-      ox = (W - (sz * 4 + gap * 3)) / 2;
+      ox = (W - (sz * 4 + gap * 3)) / 2,
+      ty = 12;
     c.imageSmoothingEnabled = false;
+    c.font = '500 12px "Fira Mono",ui-monospace,Consolas,monospace';
     TILES.forEach((f, i) => {
-      const x = ox + i * (sz + gap);
-      c.drawImage(f.k, x, 22, sz, sz);
+      const x = ox + i * (sz + gap),
+        /* 名前は 12 px の 1 列には収まらないので、上下の 2 段に互い違いに置き、端の名前は図の中へ寄せる */
+        nw = c.measureText(f.label).width,
+        nx = Math.min(W - 3 - nw / 2, Math.max(3 + nw / 2, x + sz / 2));
+      c.drawImage(f.k, x, ty, sz, sz);
       if (i === on) {
         c.strokeStyle = C.o;
         c.lineWidth = 2;
-        c.strokeRect(x - 1, 21, sz + 2, sz + 2);
+        c.strokeRect(x - 1, ty - 1, sz + 2, sz + 2);
       }
+      label(c, f.label, nx, ty + sz + (i % 2 ? 36 : 18), i === on ? C.o : C.ink, 'center');
     });
-    label(c, TILES[on].label, W / 2, H - 16, C.o, 'center');
   },
 };
 
