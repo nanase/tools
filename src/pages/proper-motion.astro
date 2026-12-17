@@ -71,7 +71,7 @@ const SPEEDS = [
     </Panel>
 
     <Panel hid="hd-how" title="しくみ" class="a-how">
-      <HowSteps side id="pm-how" steps={STEPS.map((s) => ({ h: s.h, fig: `<canvas role="img" aria-label="${s.h}"></canvas>`, p: s.p }))} />
+      <HowSteps id="pm-how" steps={STEPS.map((s) => ({ h: s.h, fig: `<canvas role="img" aria-label="${s.h}"></canvas>`, p: s.p, anim: true }))} />
     </Panel>
 
     <Collapsible hid="hd-thy" title="動作原理と式">

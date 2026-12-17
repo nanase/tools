@@ -15,8 +15,7 @@
 @media (--max-560){.nm-two{grid-template-columns:minmax(0,1fr)}}
 
 /* しくみの図（ほかのページと同じ大きさで、図を左に置く） */
-#nm-how{--how-min:340px}
-#nm-how canvas{display:block;width:172px;height:104px;border-radius:2px;background:var(--screen)}
+#nm-how canvas{max-width:172px;aspect-ratio:172/104;border-radius:2px;background:var(--screen)}
 
 /* 広い画面では板を左に、設定を右の列に置く */
 @media (--pc){

@@ -45,7 +45,7 @@ const longest = caps.reduce((a, b) => (b.length > a.length ? b : a), '');
     </Panel>
 
     <Panel hid="hd-how" title="しくみ" class="pl-steps">
-      <HowSteps side steps={STEPS.map((s) => ({ h: s.t, fig: `<svg viewBox="0 0 60 54" aria-hidden="true">${s.svg}</svg>`, p: s.p }))} />
+      <HowSteps steps={STEPS.map((s) => ({ h: s.t, fig: `<svg viewBox="0 0 60 54" aria-hidden="true">${s.svg}</svg>`, p: s.p }))} />
     </Panel>
 
     <Collapsible hid="hd-thy" title="動作原理と式">

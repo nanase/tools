@@ -1,16 +1,81 @@
-/* しくみの枠（design/page.md の「しくみの枠」）。静的な工程は components/HowSteps.astro、押せる工程も同じクラスで組む */
-.how{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--how-min,180px)),1fr));gap:12px}
+/* しくみの枠（design/page.md の「しくみの枠」）。工程の段は components/HowSteps.astro、動きは lib/ui/how-steps.ts */
+
+/* 図の部品の動き。ページの CSS が部品に --how-k（keyframes の名前）を書き、再生中の工程（data-on）の図だけが動く。
+   keyframes には始まりの姿だけを書き、終わりは止まった絵に着く。--how-k は子に継がせず、包んだ g の中の部品を二重に動かさない */
+@property --how-k{syntax:"*";inherits:false}
+
+/* 工程の段。工程が 1 枚 244px 以上で収まれば等分に並べ、収まらなければ 244px で横にスクロールする */
+.how-g{container:how/inline-size;position:relative;padding-block:2px 4px}
+.how{--how-fh:158px;--how-fade:96px;box-sizing:border-box;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(244px,1fr);gap:20px;list-style:none;margin:0 -6px;padding:6px 6px 12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:6px;scrollbar-width:thin;scrollbar-color:var(--line-2) transparent;mask-image:linear-gradient(to right,transparent,#000 var(--how-fs,0px),#000 calc(100% - var(--how-fe,0px)),transparent)}
+/* 横長の図の段は図面を浅くする */
+.how.how-land{--how-fh:138px}
+/* まだスクロールできる側の端をだんだん消す */
+.how[data-more~="start"]{--how-fs:var(--how-fade)}
+.how[data-more~="end"]{--how-fe:var(--how-fade)}
+.how-s{--how-cy:4s;--how-em:linear(0,1 65%,1);--how-eml:linear(0,0 30%,1 70%,1);display:flex;flex-direction:column;min-width:0;scroll-snap-align:center}
+.how-t{display:flex;align-items:center;gap:10px;min-height:30px;margin:0;font-size:16px;font-weight:700;line-height:1.45;color:var(--ink);overflow-wrap:anywhere}
+.how-t::after{content:"";flex:1 1 12px;min-width:0;height:1px;margin-left:2px;background:var(--line)}
+.how-no{flex:0 0 30px;display:inline-grid;place-items:center;height:30px;font:700 21px/1 var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.04em;color:var(--ch2)}
+.how-f{box-sizing:border-box;display:grid;place-items:center;min-width:0;height:var(--how-fh);margin-top:10px;background:var(--screen);border:1px solid var(--grid);border-radius:var(--r)}
+:where(.how-f) :is(svg,canvas){display:block;width:100%;height:auto;max-height:calc(var(--how-fh) - 10px)}
+.how-d p{margin:9px 0 0;font-size:14px;line-height:1.75;color:var(--ink-2);line-break:strict;overflow-wrap:anywhere;text-wrap:pretty}
+.how-t+.how-d>p:first-child{margin-top:10px}
+.how-d p+p{margin-top:4px}
+.how-d .how-sub{font-size:13px;line-height:1.6;color:var(--ink-3)}
+
+/* 動く図。押すと再生し、もう一度押すと止める */
+.how-b{place-self:stretch;display:grid;place-items:center;min-width:0;margin:0;padding:0;border:0;border-radius:inherit;background:none;color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.how-b:focus-visible{outline:none}
+.how-f:has(.how-b:focus-visible){outline:2px solid var(--focus);outline-offset:2px}
+.how-b:disabled{cursor:default}
+@media (prefers-reduced-motion:no-preference){
+  .how-s[data-on] .how-f *{animation:var(--how-k) var(--how-cy) var(--how-e,var(--how-em)) infinite both}
+  /* 再生中は図面の枠線を太くする。番号とタイトルは変えない */
+  .how-s[data-on] .how-f{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+}
+
+/* マウスで引いて送る */
+.how.how-grab{cursor:grab}
+.how.how-drag{cursor:grabbing;scroll-snap-type:none;user-select:none}
+.how.how-drag .how-b{cursor:grabbing}
+
+/* 段の端の矢印。まだスクロールできる側にだけ出し、段に重ねるので出し入れで段は動かない。横の段では図面の高さの中ほどに置く */
+.how-ar{position:absolute;z-index:2;top:var(--how-at,calc(48px + var(--how-fh,158px) / 2));display:grid;place-items:center;width:44px;height:44px;margin:-22px 0 0;padding:0;border:0;background:none;color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.how-ar[hidden]{display:none}
+.how-g:has(.how-land){--how-fh:138px}
+/* 図の無い段では段の高さの中ほどに置く */
+.how-g:not(:has(.how-f)){--how-at:50%}
+.how-pv{left:-14px}
+.how-nx{right:-14px}
+.how-ar svg{display:block;box-sizing:border-box;width:32px;height:32px;border:1px solid var(--line-2);border-radius:50%;background:var(--surface);box-shadow:0 1px 2px var(--key-sh)}
+.how-ar path{fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.how-ar:hover svg{border-color:var(--ink-2)}
+.how-ar:focus-visible{outline:none}
+.how-ar:focus-visible svg{outline:2px solid var(--focus);outline-offset:2px}
+
+/* 枠の内幅が 600px 未満では縦にスクロールする。工程は図を左（幅 45%）、番号・タイトル・文を右に置く。
+   段の高さ（工程が 3 つ見えて 4 つめが 3 割ほどのぞく）は HowSteps.astro と lib/ui/how-steps.ts が決める */
+@container how (max-width:599.98px){
+  .how{--how-fade:72px;grid-auto-flow:row;grid-template-columns:minmax(0,1fr);gap:14px;overflow:hidden auto;scroll-snap-type:y mandatory;scroll-padding-block:6px;mask-image:linear-gradient(to bottom,transparent,#000 var(--how-fs,0px),#000 calc(100% - var(--how-fe,0px)),transparent)}
+  .how-s:has(>.how-f){display:grid;grid-template-columns:45% minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:12px;align-items:start}
+  .how-s>.how-f{grid-column:1;grid-row:1/3;height:auto;margin:0;padding:4px}
+  :where(.how-f) :is(svg,canvas){max-height:none}
+  .how-s>.how-t,.how-s>.how-d{grid-column:2}
+  .how-t::after{display:none}
+  .how-f+.how-d>p:first-child{margin-top:2px}
+  .how-d p{line-height:1.6}
+  .how-ar{left:50%;right:auto;margin:0 0 0 -22px}
+  .how-pv{top:-10px}
+  .how-nx{top:auto;bottom:-8px}
+  .how-ar svg{transform:rotate(90deg)}
+}
+
+/* 押して選ぶ工程（MP3 などの工程ボタン・正規表現・クラスタリング）。部品を使わず、このクラスで組む */
 .how-c{min-width:0;border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;background:none;color:var(--ink);font:inherit;text-align:left}
 .how-h{display:flex;gap:8px;align-items:center;margin:0 0 8px;font-size:14px;font-weight:700;line-height:1.35}
 .how-n{flex:none;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--ink);color:var(--surface);font:700 12px var(--mono)}
 .how-c p,.how-p{display:block;margin:6px 0 0;font-size:13px;line-height:1.5;color:var(--ink-2)}
 .how-c p+p{margin-top:4px}
-.how-c .how-sub{font-size:12px;color:var(--ink-3)}
-/* 図を左に置く */
-.how-side>.how-c{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start}
-.how-side .how-h{margin-bottom:4px}
-.how-side .how-c p:first-of-type{margin-top:0}
-/* 押して選ぶ工程 */
 .how-c[aria-pressed]{cursor:pointer}
 .how-c[aria-pressed]:disabled{cursor:default}
 .how-c[aria-pressed]:hover:not(:disabled){border-color:var(--line-2)}

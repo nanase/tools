@@ -1,13 +1,15 @@
 /**
- * しくみの枠（components/HowSteps.astro）の図を、工程のカードに指を乗せている間だけ動かす。
- * 止まっているときは完成した絵（k = 1）を出し、乗せると k = 0 から順に進め、終わりで少し止まってから初めへ戻る。
- * 離すと完成した絵へ戻す。タッチでは押すと 1 周だけ動かす。動きを減らす設定では動かさない。
+ * しくみの枠（components/HowSteps.astro）の canvas の図を、押した図だけ動かす。押す口と再生の切り替えは lib/ui/how-steps.ts で、
+ * ここは段に届く HOW_PLAY の知らせを受けて描く。
+ * 止まっているときは完成した絵（k = 1）を出し、再生中は k = 0 から順に進め、終わりで少し止まってから初めへ戻る。
+ * 止めると完成した絵へ戻す。動きを減らす設定では動かさない。
  * コマ送り（1 秒に 12 回）で描き、カードの図柄と動きの手触りをそろえる。
  * 工程を時間で順に再生する動きは lib/ui/how-player.ts で、これとは別のもの
  */
 
 import { pixelRatio } from '../gfx/canvas';
 import { perfNow } from '../num/clock';
+import { HOW_PLAY } from './how-steps';
 import { RM } from './motion';
 import { onThemeChange } from './theme';
 
@@ -32,14 +34,14 @@ const FPS = 12;
 
 export function mountHowAnim(host: HTMLElement, figs: readonly HowFig[], o: HowAnimOpts): void {
   const dpr = pixelRatio(2);
-  const cards = [...host.querySelectorAll<HTMLElement>('.how-c')].flatMap((el, i) => {
+  const cards = [...host.querySelectorAll<HTMLElement>('.how-s')].flatMap((el, i) => {
     const cv = el.querySelector('canvas'),
       fig = figs[i],
       c = cv?.getContext('2d');
     if (!cv || !fig || !c) return [];
     cv.width = o.w * dpr;
     cv.height = o.h * dpr;
-    return [{ el, c, fig, t0: -1, loop: false, k: 1 }];
+    return [{ el, c, fig, t0: -1, k: 1 }];
   });
   type Card = (typeof cards)[number];
   const paint = (s: Card, k: number): void => {
@@ -55,23 +57,16 @@ export function mountHowAnim(host: HTMLElement, figs: readonly HowFig[], o: HowA
     for (const s of cards) {
       if (s.t0 < 0) continue;
       const per = s.fig.dur + HOLD;
-      let t = (ms - s.t0) / 1000;
-      if (!s.loop && t >= per) {
-        s.t0 = -1;
-        paint(s, 1);
-        continue;
-      }
-      t = Math.floor((t % per) * FPS) / FPS;
+      const t = Math.floor((((ms - s.t0) / 1000) % per) * FPS) / FPS;
       const k = Math.min(1, t / s.fig.dur);
       if (k !== s.k) paint(s, k);
       busy = true;
     }
     if (busy) raf = requestAnimationFrame(tick);
   };
-  const start = (s: Card, loop: boolean): void => {
-    if (RM.matches) return;
+  const start = (s: Card): void => {
+    if (RM.matches || s.t0 >= 0) return;
     s.t0 = perfNow();
-    s.loop = loop;
     paint(s, 0);
     if (!raf) raf = requestAnimationFrame(tick);
   };
@@ -80,11 +75,13 @@ export function mountHowAnim(host: HTMLElement, figs: readonly HowFig[], o: HowA
     s.t0 = -1;
     paint(s, 1);
   };
-  for (const s of cards) {
-    s.el.addEventListener('pointerenter', (e) => e.pointerType !== 'touch' && start(s, true));
-    s.el.addEventListener('pointerleave', (e) => e.pointerType !== 'touch' && stop(s));
-    s.el.addEventListener('pointerdown', (e) => e.pointerType === 'touch' && start(s, false));
-  }
+  host.addEventListener(HOW_PLAY, (e) => {
+    const on = (e as CustomEvent<HTMLElement | null>).detail;
+    for (const s of cards) {
+      if (s.el === on) start(s);
+      else stop(s);
+    }
+  });
   /* 見えてから描く（画素ごとの計算が重い図があるため） */
   let shown = false;
   const all = (): void => {
