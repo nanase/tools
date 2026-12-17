@@ -37,3 +37,45 @@
 .wh-mini .fk{fill:var(--screen-ink);stroke:none}.wh-mini .fh{fill:var(--ch1);stroke:none}.wh-mini .fw{fill:var(--warn);stroke:none}.wh-mini .fs{fill:var(--screen);stroke:none}
 .wh-mini text{fill:var(--screen-ink);stroke:none;font:700 10px/1 var(--mono);text-anchor:middle}
 @media (--max-620){.wh-hBd{height:250px}.wh-hW{height:220px}.wh-hPa{height:300px}.wh-say{font-size:14px}}
+/* しくみの図の動き（押した図だけが動く。styles/how.css の --how-k）。keyframes には始まりの姿だけを書き、終わりは止まった絵に着く */
+.wh-k-l{--how-e:var(--how-eml)}
+.wh-k-heat{--how-k:wh-k-heat}
+.wh-k-rise{--how-k:wh-k-rise}
+.wh-k-draw{--how-k:wh-k-draw;stroke-dasharray:1 2}
+/* 表皮効果: 一様な塗りの上に、中ほどほど薄くする塗りを重ねていく */
+.wh-mini .wh-skin{fill:url(#wh-skin);stroke:none}.wh-sk-c{stop-color:var(--screen);stop-opacity:.7}.wh-sk-m{stop-color:var(--screen);stop-opacity:.35}.wh-sk-e{stop-color:var(--screen);stop-opacity:0}
+.wh-k-fade{--how-k:wh-k-late}
+/* 逃げる熱の矢じりは線を引き終えた所で出す */
+.wh-k-tip{--how-k:wh-k-late;--how-e:linear(0,0 60%,1 65%,1)}
+/* 線が熱くなるほど急に増える */
+.wh-k-ray{--how-k:wh-k-ray;--how-e:linear(0,.04 25%,.2 45%,1 65%,1);transform-box:view-box;transform-origin:75px 33px}
+.wh-k-outl{--how-k:wh-k-outl}
+.wh-k-outr{--how-k:wh-k-outr}
+/* 曲線を横に一定の速さで引く（x が 16〜138 を 0〜65% で等速に進むときの線の長さの割合） */
+.wh-k-time{--how-e:linear(0,.05 2.1%,.107 4.8%,.158 7.5%,.215 10.7%,.285 14.9%,.367 20.2%,.46 26.6%,.566 34.1%,.717 44.8%,1 65%,1)}
+.wh-k-late{--how-k:wh-k-late;--how-e:var(--how-eml)}
+.wh-k-warm{--how-k:wh-k-heat;--how-e:linear(0,1 30%,1)}
+/* 基板への広がり: 30〜45% に銅箔の幅（50 / 132.8）から基板いっぱいへ広がり、そのあとに逃げる線を引く */
+.wh-mini .wh-spr{opacity:.3}
+.wh-k-spread{--how-k:wh-k-spread;--how-e:linear(0,0 30%,1 45%,1);transform-box:fill-box;transform-origin:center}
+.wh-k-aft{--how-e:linear(0,0 45%,1 65%,1)}
+/* 溶断: 40% までに熱くなり、42〜50% で切れて火花が出る。真ん中ほど熱い */
+.wh-mini .wh-gl{stroke:url(#wh-glow)}.wh-gl-c{stop-color:var(--ch1)}.wh-gl-e{stop-color:var(--ch1);stop-opacity:.3}
+.wh-k-glow{--how-k:wh-k-heat;--how-e:linear(0,1 40%,1)}
+.wh-k-cutl,.wh-k-cutr{transform-box:fill-box;--how-e:linear(0,0 42%,1 50%,1)}
+.wh-k-cutl{--how-k:wh-k-cutl;transform-origin:left center}
+.wh-k-cutr{--how-k:wh-k-cutr;transform-origin:right center}
+.wh-k-spark{--how-k:wh-k-spark;--how-e:linear(0,0 42%,1 52%,1);transform-box:fill-box;transform-origin:center}
+.wh-k-melt{--how-k:wh-k-late;--how-e:linear(0,0 36%,1 42%,1)}
+@keyframes wh-k-heat{from{opacity:.2}}
+@keyframes wh-k-rise{from{transform:translateY(8px);opacity:0}}
+@keyframes wh-k-draw{from{stroke-dashoffset:1px}}
+@keyframes wh-k-ray{from{transform:scale(.4);opacity:0}}
+@keyframes wh-k-outl{from{transform:translateX(14px);opacity:0}}
+@keyframes wh-k-outr{from{transform:translateX(-14px);opacity:0}}
+@keyframes wh-k-late{from{opacity:0}}
+/* 切れる前は 2 本が真ん中（x = 75）で継がっている: (75 - 14) / (66 - 14) */
+@keyframes wh-k-cutl{from{transform:scaleX(1.173)}}
+@keyframes wh-k-cutr{from{transform:scaleX(1.173)}}
+@keyframes wh-k-spread{from{transform:scaleX(.3765)}}
+@keyframes wh-k-spark{from{transform:scale(0);opacity:0}}

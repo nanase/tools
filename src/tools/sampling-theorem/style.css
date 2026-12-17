@@ -50,3 +50,28 @@
 .smp-mini .smp-dsh{stroke-dasharray:3 3;stroke-width:1.2}
 .smp-fd{fill:var(--ink)}.smp-mini .smp-ah{fill:var(--screen-ink);stroke:none}
 .smp-mt{font:700 10px/1 var(--mono);fill:var(--screen-ink);text-anchor:middle}
+.smp-mini .smp-to{fill:var(--smp-o)}.smp-mini .smp-tw{fill:var(--smp-a)}
+
+/* しくみの図の動き（押した図だけが動く。styles/how.css の --how-k）。keyframes には始まりの姿だけを書き、終わりは止まった絵に着く。
+   出る時は how.ts が部品ごとに --how-e で、横に動かす量は --smp-dx で決める。波形は横の速さが一定になるよう左から切り抜きを広げる */
+.smp-k-draw{--how-k:smp-k-draw;stroke-dasharray:1 2}
+.smp-k-in{--how-k:smp-k-in}
+.smp-k-sweep{--how-k:smp-k-sweep;clip-path:inset(-4px)}
+.smp-k-hump{--how-k:smp-k-grow;transform-box:view-box;transform-origin:0 33px}
+.smp-k-tint{--how-k:smp-k-tint}
+.smp-k-spread{--how-k:smp-k-spread;transform-box:view-box}
+.smp-k-mv{--how-k:smp-k-mv}
+.smp-k-mvin{--how-k:smp-k-mvin}
+.smp-k-dash{--how-k:smp-k-dash}
+@keyframes smp-k-draw{from{stroke-dashoffset:1px}}
+@keyframes smp-k-in{from{opacity:0}}
+@keyframes smp-k-sweep{from{clip-path:inset(-4px calc(100% + 4px) -4px -4px)}}
+@keyframes smp-k-grow{from{transform:scaleY(0)}}
+/* 復元に選んだ成分は原音の青から復元の橙に変わる */
+@keyframes smp-k-tint{from{stroke:var(--smp-o)}}
+/* 複製は fs の位置から左右へ開く */
+@keyframes smp-k-spread{from{transform:scaleX(0);opacity:0}}
+@keyframes smp-k-mv{from{transform:translateX(var(--smp-dx))}}
+@keyframes smp-k-mvin{from{transform:translateX(var(--smp-dx));opacity:0}}
+/* 除く成分は実線から破線に変わる */
+@keyframes smp-k-dash{from{stroke-dasharray:3 0}}

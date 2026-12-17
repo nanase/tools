@@ -159,8 +159,31 @@
 .eg-l1{stroke:var(--ch1)}.eg-l2{stroke:var(--ch2)}.eg-l0{stroke:var(--grid-2)}
 .eg-mini .eg-lt{stroke:var(--screen-ink);stroke-width:1;stroke-dasharray:3 3}
 .eg-mini .eg-thin{stroke-width:1.2}
-.eg-fp{fill:var(--ch2);opacity:.5}
+.eg-fp{fill:var(--screen-ink);opacity:.3}
 .eg-mt{font:700 10px/1 var(--mono);fill:var(--screen-ink);text-anchor:middle}
+.eg-mini .eg-c2{fill:var(--ch2)}
+
+/* しくみの図の動き（押した図だけが動く。styles/how.css の --how-k）。keyframes には始まりの姿だけを書き、終わりは止まった絵に着く */
+/* 弦を三角形に引き（0〜30%）、倍音を低い方から 1 本ずつ出す */
+.eg-k-pl,.eg-k-h1,.eg-k-h2,.eg-k-h3{--how-k:eg-k-rise;transform-origin:0 40px}
+.eg-k-pl{--how-e:linear(0,1 30%,1)}
+.eg-k-h1{--how-e:linear(0,0 30%,1 42%,1)}
+.eg-k-h2{--how-e:linear(0,0 42%,1 54%,1)}
+.eg-k-h3{--how-e:linear(0,0 54%,1 65%,1)}
+/* 定在波が反対の向きから振れ、節（磁石の真上）だけが動かない */
+.eg-k-sw{--how-k:eg-k-sw;transform-origin:0 30px}
+/* 周波数（歪みでは入力）を左から上げて線を引く。緩急は How.astro が線ごとに決める */
+.eg-k-draw{--how-k:eg-k-draw;stroke-dasharray:1 1}
+/* 元の音と、遅れて小さくなっていく 4 回のくり返し */
+.eg-k-b0,.eg-k-b1,.eg-k-b2,.eg-k-b3,.eg-k-b4{--how-k:eg-k-rise;transform-origin:0 56px}
+.eg-k-b0{--how-e:linear(0,1 6%,1)}
+.eg-k-b1{--how-e:linear(0,0 14%,1 20%,1)}
+.eg-k-b2{--how-e:linear(0,0 28%,1 34%,1)}
+.eg-k-b3{--how-e:linear(0,0 42%,1 48%,1)}
+.eg-k-b4{--how-e:linear(0,0 56%,1 62%,1)}
+@keyframes eg-k-rise{from{transform:scaleY(0)}}
+@keyframes eg-k-sw{from{transform:scaleY(-1)}}
+@keyframes eg-k-draw{from{stroke-dashoffset:1px}}
 
 /* 機材の図の細部 */
 .eg-guard{fill:color-mix(in srgb,var(--ink-3) 18%,var(--surface));stroke:var(--ink-3);stroke-width:1}

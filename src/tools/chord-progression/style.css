@@ -119,7 +119,7 @@
 .cp-hT{--fn:var(--cp-t)}.cp-hS{--fn:var(--cp-s)}.cp-hD{--fn:var(--cp-d)}
 .cp-hb{fill:var(--surface);stroke:var(--line-2)}
 .cp-hf{fill:var(--fn)}
-.cp-hd{fill:var(--fn)}
+.cp-hd{fill:var(--ink-2)}
 .cp-ho{fill:none;stroke:var(--line-2)}
 .cp-htri{fill:color-mix(in srgb,var(--fn) 22%,transparent);stroke:var(--line-2)}
 .cp-ht{font:700 12px var(--sans);fill:var(--ink)}
@@ -137,6 +137,29 @@
 @media (--dark){.cp-hbg{fill:var(--surface)}}
 .cp-hcar{fill:var(--cp-lv)}
 .cp-hwh{fill:var(--ink)}
+/* しくみの図の動き（押した図だけが動く。styles/how.css の --how-k）。keyframes には始まりの姿だけを書き、終わりは止まった絵に着く。
+   出る時は How.astro が部品の style の --how-e で決める */
+.cp-k-in{--how-k:cp-k-in}
+.cp-k-mv{--how-k:cp-k-mv}
+.cp-k-flip{--how-k:cp-k-flip;transform-box:view-box;transform-origin:0 0}
+.cp-k-draw{--how-k:cp-k-draw;stroke-dasharray:1 1}
+.cp-k-grow{--how-k:cp-k-grow;transform-box:view-box;transform-origin:34px 33px}
+.cp-k-x{--how-k:cp-k-x}
+.cp-k-y{--how-k:cp-k-y}
+.cp-k-hit{--how-k:cp-k-hit;transform-box:fill-box;transform-origin:center}
+@keyframes cp-k-in{from{opacity:0}}
+/* 音の名前は 1 つ前の音の所（--cp-dx・--cp-dy だけ戻した所）から出る */
+@keyframes cp-k-mv{from{opacity:0;transform:translate(var(--cp-dx),var(--cp-dy))}}
+/* 共通の辺と今の和音の残りの頂点で張る斜めの座標の中で、隣の三角形を今の和音に重ねる */
+@keyframes cp-k-flip{from{opacity:0;transform:scaleY(-1) skewX(45deg)}}
+@keyframes cp-k-draw{from{stroke-dashoffset:1px}}
+/* Ⅴ の箱の右の辺から伸びる */
+@keyframes cp-k-grow{from{transform:scale(0)}}
+/* トロッコは最初の Ⅰ の平らな所（x=12）から、止まった絵の最後の Ⅰ の平らな所（x=131）まで。
+   始まりと終わりは同じ高さ 36 なので、cp-k-y の from は Ⅴ の頂上の高さ（-26px）を基準に置き、高さは How.astro の緩急（0 が頂上・1 が平らな所）で決める */
+@keyframes cp-k-x{from{transform:translateX(-119px)}}
+@keyframes cp-k-y{from{transform:translateY(-26px)}}
+@keyframes cp-k-hit{from{transform:scale(0)}}
 
 /* ===== MIDI ファイル ===== */
 .cp-mido{border-color:var(--line-2);color:var(--ink);font-weight:700}

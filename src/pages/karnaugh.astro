@@ -92,7 +92,7 @@ const NS = Array.from({ length: MAX_N - 1 }, (_, i) => i + 2);
     </Panel>
 
     <Panel hid="hd-how" title="しくみ" class="km-a-how">
-      <HowSteps steps={HOW.map(([h, fig, p]) => ({ h, fig, p }))} html />
+      <HowSteps steps={HOW.map(([h, fig, p, anim]) => ({ h, fig, p, anim }))} html />
     </Panel>
 
     <Collapsible hid="hd-thy" title="動作原理と式">

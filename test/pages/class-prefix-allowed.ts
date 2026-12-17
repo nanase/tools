@@ -35,7 +35,7 @@ export const ALLOWED: Readonly<Record<string, string>> = {
     'a-body a-chd a-midi a-neck a-pk a-play a-room a-wave band chd chd-keys ck ck-s ckb cnx cnx-e cq cv-seg cv-shape est ky mkp neck nkw ny pbtns pick pl-bar sm stw wd',
   halo: 'a-cloud a-cry a-e a-m a-ph a-ray a-s a-sun a-view add fs-cap fs-map fs-p fs-sec fs-v hls hv hv-msg ld ln nofig ph-meta ph-pair ph-pick ph-sim phs popc round v-rate xar xar1 xc xcap xe xf xfe xh xhz xin xn xnone xout xray xs',
   handwriting: 'ar bar blank diff flash k kl nodata p top',
-  i2c: 'i2-addr i2-f2 i2-hB i2-hO i2-hZ i2-ls i2-mk i2-sq i2-sq-m i2-sq-m2 i2-sq-s s',
+  i2c: 'i2-addr i2-f2 i2-hB i2-hO i2-hZ i2-mk i2-sq i2-sq-m i2-sq-m2 i2-sq-s s',
   iir: 'a-coef a-fr a-pz a-tm axl bagrid batab c-a c-b ctab iin m1 m2 mk0 msk mskl mul ng ok oob pm presp pz pzf pzw qtab stz tblw uc zm',
   'image-convolution':
     'a-img a-ker a-mag cen dash grp ibar ic-btn ic-mg ic-msg ic-st ic-stage ic-sw kbox kc kch kg kmeta kov krow kspec kwrap lbl loupe lsum mc med nc ov-img ov-out ov-scan ov-win px rot sm sumline terms z',
@@ -86,7 +86,7 @@ export const ALLOWED: Readonly<Record<string, string>> = {
   'red-black-tree': 'ds-ob ds-st m-w',
   regex: 'a-eng a-how a-res a-try g1 na o',
   'relay-logic':
-    'arm blade bp bs capg ccn cname cnt coil cref cref2 dot down hfill hitc hlamp hlx iron jn k-b k-g k-r keyb kn kn2 kvv lamp lc ldg lk lref lx mcoil mlb mr mw nm op ov pcap piv pkey pm pring pt ry-a-ckt ry-a-how ry-a-tt ry-bench ry-hint ry-lg ry-lk ry-op ry-sw skey',
+    'arm blade bp bs capg ccn cname cnt coil cref cref2 dot down hitc hlamp hlx iron jn k-b k-g k-r keyb kn kn2 kvv lamp lc ldg lk lref lx mcoil mlb mr mw nm op ov pcap piv pkey pm pring pt ry-a-ckt ry-a-how ry-a-tt ry-bench ry-hint ry-lg ry-lk ry-op ry-sw skey',
   reverb: 'a-ir a-room bands edc faces fh fn late pick right rvw scn scn-l tri vd w-hard w-open w-soft',
   'rolling-shutter': 'a-cam a-img a-sub ax bar',
   shading: 'a-fur a-lig a-lob a-sph a-trm',

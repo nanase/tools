@@ -58,7 +58,8 @@ export function mountHowAnim(host: HTMLElement, figs: readonly HowFig[], o: HowA
       if (s.t0 < 0) continue;
       const per = s.fig.dur + HOLD;
       const t = Math.floor((((ms - s.t0) / 1000) % per) * FPS) / FPS;
-      const k = Math.min(1, t / s.fig.dur);
+      /* rAF の時刻は start の時刻より前のことがあるので、0 より下へ出さない */
+      const k = Math.max(0, Math.min(1, t / s.fig.dur));
       if (k !== s.k) paint(s, k);
       busy = true;
     }

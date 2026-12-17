@@ -87,3 +87,24 @@
 .hw-mini .p{fill:var(--screen-ink)}
 .hw-mini text{fill:var(--ink-2);font:600 13px var(--mono)}
 .hw-mini text.on{fill:var(--accent)}
+/* 重みの図の間違えた印 */
+.hw-mini .hw-x{fill:none;stroke:var(--warn);stroke-width:2;stroke-linecap:round}
+.hw-mini .hw-xl{font:600 11px var(--sans)}
+/* 近傍の図の答え */
+.hw-mini .hw-ans{font:600 12px var(--sans)}
+.hw-mini .hw-ans-v{font-size:17px;font-weight:700}
+
+/* しくみの図の動き（押した図だけが動く。styles/how.css の --how-k）。keyframes には始まりの姿だけを書き、終わりは止まった絵に着く。
+   いつ動くかは how.ts が g の --how-e で決める */
+.hw-k-in{--how-k:hw-k-in}
+/* 7 の線（長さ 108）を始めから引く */
+.hw-k-pen{--how-k:hw-k-pen;--how-e:linear(0,1 50%,1);stroke-dasharray:110}
+/* 近傍の線（どれも長さ 40 未満）を入力の点から伸ばす。破線の長さは how.ts の NEAR_DASH と同じ */
+.hw-k-kl{--how-k:hw-k-kl;stroke-dasharray:40}
+.hw-k-on{--how-k:hw-k-on}
+.hw-k-pop{--how-k:hw-k-pop;--how-e:linear(0,1 12%,1);transform-box:fill-box;transform-origin:center}
+@keyframes hw-k-in{from{opacity:0}}
+@keyframes hw-k-pen{from{stroke-dashoffset:110px}}
+@keyframes hw-k-kl{from{stroke-dashoffset:40px}}
+@keyframes hw-k-on{from{fill:var(--ink-2)}}
+@keyframes hw-k-pop{from{transform:scale(0)}}
