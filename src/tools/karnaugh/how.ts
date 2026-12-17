@@ -30,7 +30,16 @@ const cell = (svg: string, k: number, c: string): string =>
 export const HOW: readonly (readonly [string, string, string, number?])[] = [
   [
     '1 のマスが最小項',
-    cell(kmapSvg(3, mk(3, [6]), [{ t: { v: 6, m: 0 }, c: 0, inset: 2, cls: 'km-k-lasso' }], o()), 6, 'km-k-pop'),
+    /* 1 が出て囲まれ、囲み終わると下に最小項の式が出る。式の C の上線を表の枠から離すため、図の高さを 4 足す */
+    cell(
+      kmapSvg(3, mk(3, [6]), [{ t: { v: 6, m: 0 }, c: 0, inset: 2, cls: 'km-k-lasso' }], {
+        ...o(),
+        extra: (g) =>
+          `<text class="km-eq k0 km-k-end" x="${g.ox + 4 * g.S}" y="${g.H + 1}" text-anchor="end">= A·B·<tspan class="ov">C</tspan></text>`,
+      }).replace(/ 96" width="146" height="96"/, ' 100" width="146" height="100"'),
+      6,
+      'km-k-pop',
+    ),
     `出力が 1 のマス 1 つは A · B · ${ov('C')} のような AND 1 個で表せ、これを最小項といいます。`,
     4,
   ],
@@ -114,12 +123,13 @@ export const HOW: readonly (readonly [string, string, string, number?])[] = [
       3,
       two,
       [
-        ...minimize(two, 3, 'sop').sols[1].map((t, j) => ({ t, c: j + 3, inset: 2, cls: 'km-k-alt' })),
+        /* 色は今の解（k0〜k2）から離す。AC は今の AB の紫から遠い k7 */
+        ...minimize(two, 3, 'sop').sols[1].map((t, j) => ({ t, c: [3, 4, 7][j], inset: 2, cls: 'km-k-alt' })),
         ...minimize(two, 3, 'sop').sols[0].map((t, j) => ({ t, c: j, inset: 2, cls: 'km-k-sol' })),
       ],
       o(),
     ),
-    'どの 1 も 2 つの主項で覆える形では最小の解が 2 通りあります。',
+    'どの 1 も 2 通りに囲める形では最小の解が 2 通りになることがあります。',
     5,
   ],
 ];

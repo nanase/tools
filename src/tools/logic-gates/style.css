@@ -96,7 +96,7 @@
 .lg-mini .lg-hw.on{stroke:var(--lc-on)}
 .lg-mini .ht{font:600 11px var(--mono);fill:var(--ink-2)}
 .lg-mini .ht.on{fill:var(--lc-on)}
-.lg-mini .hb{font:600 14px var(--mono);fill:var(--ink)}
+.lg-mini .hb{font:600 12px var(--mono);fill:var(--ink)}
 .lg-mini .gb{fill:var(--surface);stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round}
 .lg-mini .gb2{fill:none;stroke:var(--ink);stroke-width:1.6}
 .lg-mini .lg-gl{font:700 15px var(--sans);fill:var(--ink)}
@@ -115,6 +115,7 @@
    波形は左から引き、どの線も同じ横の速さで進める（縦の辺は一度に引く）。--how-e の折れ目は図の座標から求めた */
 .lgt-k-draw{--how-k:lgt-k-draw;stroke-dasharray:1 1}
 .lg-mini .lgt-dot{fill:var(--ink-3)}
+.lg-mini .lgt-th{font-weight:700;fill:var(--ink)}
 .lg-mini .lgt-lb{font:600 10px var(--sans);fill:var(--ink-2)}
 .lg-mini .lgt-ar{fill:none;stroke:var(--ink-2);stroke-width:1.2}
 .lg-mini .lgt-arh{fill:var(--ink-2)}
@@ -132,6 +133,8 @@
 .lgt-k-j{--how-k:lgt-k-in;--how-e:linear(0,0 9%,1 11%,1)}
 .lgt-k-w2{--how-e:linear(0,0 22%,1 44%,1)}
 .lgt-k-w3{--how-e:linear(0,0 44%,1 65%,1)}
+/* 「= OR」は出力の線を引き終えるときに出す */
+.lgt-k-or{--how-k:lgt-k-in;--how-e:linear(0,0 60%,1 65%,1)}
 .lgt-k-fb{--how-e:var(--how-eml)}
 /* 真理値表は 1 行ずつ、入力の後に出力を出す。ハザードの枠は出力の誤りを引き終えてから出す */
 .lgt-k-r1{--how-k:lgt-k-in;--how-e:linear(0,1 6%,1)}

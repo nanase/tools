@@ -148,7 +148,8 @@
 .km-a-how .km-map .km-c{cursor:default}
 .km-a-how .km-map .km-lp{stroke-width:2}
 /* 列の符号の変わった桁・線の矢じり・囲みの式 */
-.km-a-how .km-map .km-hb{fill:var(--km-on)}
+/* 変わった桁はマスの値（1 の橙）に使わない色にする */
+.km-a-how .km-map .km-hb{fill:var(--km-k0)}
 .km-a-how .km-map .km-ah{fill:var(--km-on)}
 .km-a-how .km-map .km-eq{font:700 10px var(--sans);fill:var(--kc)}
 .ov{text-decoration:overline}

@@ -17,10 +17,10 @@ const draw = (c: string, k: string, d: string): string =>
   `<path class="${c} lgt-k-draw ${k}" pathLength="1" d="${d}"/>`;
 /** 真理値表の入力と出力の列（i 行目に lgt-k-r{i}・lgt-k-r{i}y を付け、入力の後に出力を出す） */
 const ROWS = [
-  [15.5, '0 0', '0'],
-  [28.5, '0 1', '1'],
-  [41.5, '1 0', '1'],
-  [54.5, '1 1', '1'],
+  [24.5, '0 0', '0'],
+  [35.5, '0 1', '1'],
+  [46.5, '1 0', '1'],
+  [57.5, '1 1', '1'],
 ] as const;
 const table = (): string =>
   ROWS.map(([y, ab], i) => `<text class="ht lgt-k-r${i + 1}" x="30" y="${y}">${ab}</text>`).join('') +
@@ -39,7 +39,9 @@ const RAW: readonly HowStep[] = [
   },
   {
     h: '真理値表',
-    fig: fig(`<path class="hg" d="M14 5H106M14 18H106M14 31H106M14 44H106M14 57H106M70 5V57"/>${table()}`),
+    fig: fig(
+      `<path class="hg" d="M14 4H106M14 15H106M14 26H106M14 37H106M14 48H106M14 59H106M70 4V59"/><text class="ht lgt-th" x="30" y="13.5">A B</text><text class="ht lgt-th" x="84" y="13.5">Y</text>${table()}`,
+    ),
     anim: 5,
     p: '入力のすべての組み合わせとそのときの出力を並べた表が真理値表です。',
   },
@@ -51,14 +53,14 @@ const RAW: readonly HowStep[] = [
   {
     h: '論理式',
     fig: fig(
-      '<text class="hb" x="60" y="38" text-anchor="middle">Y = A·<tspan text-decoration="overline">B</tspan> + C⊕D</text>',
+      '<text class="hb" x="60" y="38" text-anchor="middle">Y = A·<tspan text-decoration="overline">B</tspan> + (C⊕D)</text>',
     ),
     p: '論理式では「·」が AND、「+」が OR、上の線が NOT、「⊕」が XOR を表します。',
   },
   {
     h: '万能ゲート',
     fig: fig(
-      `${draw('lg-hw', 'lgt-k-w1', 'M12 16H22V12H30')}${draw('lg-hw', 'lgt-k-w1b', 'M22 16V20H30')}${draw('lg-hw', 'lgt-k-w1', 'M12 48H22V44H30')}${draw('lg-hw', 'lgt-k-w1b', 'M22 48V52H30')}<circle class="lgt-dot lgt-k-j" cx="22" cy="16" r="2"/><circle class="lgt-dot lgt-k-j" cx="22" cy="48" r="2"/>${draw('lg-hw', 'lgt-k-w2', 'M53 16H64V28H76')}${draw('lg-hw', 'lgt-k-w2', 'M53 48H64V36H76')}${draw('lg-hw', 'lgt-k-w3', 'M99 32H108')}${nand(30, 16)}${nand(30, 48)}${nand(76, 32)}<text class="ht" x="9" y="20" text-anchor="end">A</text><text class="ht" x="9" y="52" text-anchor="end">B</text><text class="ht" x="111" y="36">Y</text>`,
+      `${draw('lg-hw', 'lgt-k-w1', 'M12 16H22V12H30')}${draw('lg-hw', 'lgt-k-w1b', 'M22 16V20H30')}${draw('lg-hw', 'lgt-k-w1', 'M12 48H22V44H30')}${draw('lg-hw', 'lgt-k-w1b', 'M22 48V52H30')}<circle class="lgt-dot lgt-k-j" cx="22" cy="16" r="2"/><circle class="lgt-dot lgt-k-j" cx="22" cy="48" r="2"/>${draw('lg-hw', 'lgt-k-w2', 'M53 16H64V28H76')}${draw('lg-hw', 'lgt-k-w2', 'M53 48H64V36H76')}${draw('lg-hw', 'lgt-k-w3', 'M99 32H108')}${nand(30, 16)}${nand(30, 48)}${nand(76, 32)}<text class="ht" x="9" y="20" text-anchor="end">A</text><text class="ht" x="9" y="52" text-anchor="end">B</text><text class="ht" x="111" y="36">Y</text><text class="lgt-lb lgt-k-or" x="88" y="54" text-anchor="middle">= OR</text>`,
     ),
     anim: 4.5,
     p: 'NAND だけか NOR だけを組み合わせればどのゲートも作れます。',

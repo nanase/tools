@@ -47,9 +47,9 @@ export const HOW: readonly HowStep[] = [
   },
   {
     h: '時間で移る',
-    /* 待ちに入ってからの時間を輪が 1 周刻み、印が待ちから黄へ移る */
+    /* 待ちに入ってからの時間を輪が 1 周刻み、印が待ちから黄へ移ると輪は消える（止まった絵に輪は無い） */
     fig: fig(
-      `${st(36, 46, '待ち', false, ...lit('sm-e-sw'))}${draw('hring', 'M36 22A24 24 0 1 1 36 70A24 24 0 1 1 36 22', 'sm-e-tm')}${st(164, 46, '黄', true, ...unlit('sm-e-sw'))}${ar('M64 46H145', 'ha hd')}<text class="ht" x="103" y="36" text-anchor="middle">2.5 秒</text>`,
+      `${st(36, 46, '待ち', false, ...lit('sm-e-sw'))}<g class="sm-k-gone sm-e-gone">${draw('hring', 'M36 22A24 24 0 1 1 36 70A24 24 0 1 1 36 22', 'sm-e-tm')}</g>${st(164, 46, '黄', true, ...unlit('sm-e-sw'))}${ar('M64 46H145', 'ha hd')}<text class="ht" x="103" y="36" text-anchor="middle">2.5 秒</text>`,
     ),
     anim: 4,
     p: '状態に入ってから 2.5 秒のような決めた時間がたつと次の状態へ移ります。',

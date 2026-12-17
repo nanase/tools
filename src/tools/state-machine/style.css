@@ -112,6 +112,8 @@
 .sm-k-offt{--how-k:sm-k-offt}
 .sm-k-draw{--how-k:sm-k-draw;stroke-dasharray:1 2}
 .sm-k-tip{--how-k:sm-k-tip}
+/* 動いている間だけ見える部品（止まった絵では消えている） */
+.sm-k-gone{--how-k:sm-k-gone;opacity:0}
 .sm-k-in{--how-k:sm-k-in}
 .sm-k-push{--how-k:sm-k-push}
 .sm-k-pop{--how-k:sm-k-pop;transform-box:fill-box;transform-origin:center}
@@ -122,11 +124,12 @@
 /* 線の長さは pathLength で 1。破線の間を 2 にし、始まりの姿で線の端に点が残らないようにする */
 @keyframes sm-k-draw{from{stroke-dashoffset:1px}}
 @keyframes sm-k-tip{from{opacity:0}}
+@keyframes sm-k-gone{from{opacity:1}}
 @keyframes sm-k-in{from{opacity:0;transform:translateY(-6px)}}
 @keyframes sm-k-push{from{opacity:0;transform:translateX(18px)}}
 @keyframes sm-k-pop{from{transform:scale(0)}}
 /* 動く時間の窓（0 が keyframes の始まりの姿、1 が止まった絵）。01 は印が 青 → 待ち → 黄 → 青 と移る（a 青・b 待ち・c 黄）。
-   02 は「押す」（in）→ 矢印（go・tip）→ 印が移る（sw）、03 は輪が 1 周（tm）→ 印が移る（sw）、04 は「押す」（in）→ ×（x）→「変化なし」（nc）、
+   02 は「押す」（in）→ 矢印（go・tip）→ 印が移る（sw）、03 は輪が 1 周（tm）→ 印が移る（sw）→ 輪が消える（gone）、04 は「押す」（in）→ ×（x）→「変化なし」（nc）、
    05 は入力と今の状態（in2・h1）→ 次の状態（nx・h2）。tip・h1・h2 は線を引き終えたときに出る矢じり */
 .sm-e-a{--how-e:linear(1,1 15%,0 18%,0 52%,1 55%,1)}
 .sm-e-b{--how-e:linear(1,1 15%,0 18%,0 32%,1 35%,1)}
@@ -135,6 +138,7 @@
 .sm-e-go{--how-e:linear(0,0 20%,1 42%,1)}
 .sm-e-tip{--how-e:linear(0,0 41%,1 42%,1)}
 .sm-e-tm{--how-e:linear(0,1 44%,1)}
+.sm-e-gone{--how-e:linear(0,0 48%,1 60%,1)}
 .sm-e-sw{--how-e:linear(0,0 44%,1 48%,1)}
 .sm-e-x{--how-e:linear(0,0 24%,1 32%,1)}
 .sm-e-nc{--how-e:linear(0,0 36%,1 46%,1)}

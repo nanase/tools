@@ -1748,7 +1748,7 @@
 [
   {
     note: "出力が 1 のマス 1 つは A · B · <span class=\"ov\">C</span> のような AND 1 個で表せ、これを最小項といいます。",
-    svg: "2082 chars sha de3581b23249 \"<svg class=\\\"km-map\\\" viewBox=\\\"0 0 146 96\\\" width=\\\"146\\\" height=\\\"96\\\" role=\\\"img\\\" aria\"",
+    svg: "2189 chars sha 49c222d7d099 \"<svg class=\\\"km-map\\\" viewBox=\\\"0 0 146 100\\\" width=\\\"146\\\" height=\\\"100\\\" role=\\\"img\\\" ar\"",
     t: "1 のマスが最小項"
   },
   {
@@ -1782,8 +1782,8 @@
     t: "0 をまとめると和積形"
   },
   {
-    note: "どの 1 も 2 つの主項で覆える形では最小の解が 2 通りあります。",
-    svg: "2600 chars sha 9d95e92d273e \"<svg class=\\\"km-map\\\" viewBox=\\\"0 0 146 96\\\" width=\\\"146\\\" height=\\\"96\\\" role=\\\"img\\\" aria\"",
+    note: "どの 1 も 2 通りに囲める形では最小の解が 2 通りになることがあります。",
+    svg: "2600 chars sha d1e45d7e7801 \"<svg class=\\\"km-map\\\" viewBox=\\\"0 0 146 96\\\" width=\\\"146\\\" height=\\\"96\\\" role=\\\"img\\\" aria\"",
     t: "解が 2 通りのことも"
   }
 ]

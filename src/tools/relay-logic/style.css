@@ -116,7 +116,7 @@
 .ry-mini .rl-hg{fill:none;stroke:var(--line-2);stroke-width:1;stroke-dasharray:2 3}
 
 /* しくみの図の動き（押した図だけが動く。styles/how.css の --how-k）。keyframes には始まりの姿だけを書き、終わりは止まった絵に着く。
-   rl-k-* は何が動くか、rl-e-* はいつ動くか（a 0〜30%・b 30〜65%・c 40〜65%・s15・s30・s40 はその時点の直後に、s65 は 65% の直前に切り替わる。無ければ 0〜65%） */
+   rl-k-* は何が動くか、rl-e-* はいつ動くか（a 0〜30%・b 30〜65%・c 40〜65%・wave 波形の折れ目つき・s15・s30・s40 はその時点の直後に、s65 は 65% の直前に切り替わる。無ければ 0〜65%） */
 .rl-k-draw{--how-k:rl-k-draw;stroke-dasharray:1 1}
 .rl-k-shut{--how-k:rl-k-shut}
 .rl-k-open{--how-k:rl-k-open}
@@ -138,6 +138,8 @@
 .rl-e-s30{--how-e:linear(0,0 30%,1 33%,1)}
 .rl-e-s40{--how-e:linear(0,0 40%,1 43%,1)}
 .rl-e-s65{--how-e:linear(0,0 62%,1 65%,1)}
+/* チャタリングの波形: 横軸は時間なので、横の辺は同じ速さで引き、縦の辺（長さ 36 を 5 本）は一度に引く。数は線の長さ 310 のうちの位置と、横の長さ 130 のうちの位置 */
+.rl-e-wave{--how-e:linear(0,.1355 21%,.2516 21%,.2774 25%,.3935 25%,.4194 29%,.5355 29%,.5581 32.5%,.6742 32.5%,.6871 34.5%,.8032 34.5%,1 65%,1)}
 @keyframes rl-k-draw{from{stroke-dashoffset:1px}}
 /* 開いた刃（-24°）から閉じる・閉じた刃から開く・下の端子から上の端子へ */
 @keyframes rl-k-shut{from{transform:rotate(-24deg)}}
