@@ -63,7 +63,7 @@
 .mxd-steps .how .tm{stroke:var(--screen-ink)}
 .mxd-steps .how .hd{stroke:var(--mxd-dm)}
 .mxd-steps .how .ht{stroke:var(--warn)}
-.mxd-steps .how .no{stroke:var(--ink)}
+.mxd-steps .how .no{stroke:var(--warn)}
 .mxd-steps .how .fa{fill:var(--ch1);stroke:none}
 .mxd-steps .how .fb{fill:var(--ch2);stroke:none}
 .mxd-steps .how .fh{fill:var(--warn);stroke:none}
