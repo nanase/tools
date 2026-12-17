@@ -47,7 +47,7 @@ export class ResetSet<G> {
 
 /* ---------- 画面 ---------- */
 const ICON =
-  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4.5V9h4.5"/></svg>';
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.07 16A8 8 0 1 0 6.34 6.34L4.5 8.18"/><path d="M4.5 3.68V8.18H9"/></svg>';
 const set = new ResetSet<HTMLElement | null>();
 const rows: { row: HTMLElement; r: Resettable }[] = [];
 const bound = new Set<HTMLElement>();

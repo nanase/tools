@@ -34,14 +34,14 @@ const NS = Array.from({ length: MAX_N - 1 }, (_, i) => i + 2);
       <span slot="aux" class="aux" id="km-ttn">{1 << st.n} 行</span>
       <div class="km-pick">
         <div class="selnav km-selw">
-          <button type="button" class="km-pv" id="km-prev" title="前のサンプル" aria-label="前のサンプル"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 2.5L4 6l3.5 3.5"/></svg></button>
+          <button type="button" class="km-pv" id="km-prev" title="前のサンプル" aria-label="前のサンプル"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M9.25 2.5L4.75 7l4.5 4.5"/></svg></button>
           <div class="selbox bold"><select id="km-sel" aria-label="サンプル" autocomplete="off">
             {GROUPS.map(([g, fn]) => (
               <optgroup label={g}>{SAMPLES.filter(fn).map((s) => <option value={s.id} selected={s.id === st.sid}>{s.name}</option>)}</optgroup>
             ))}
             <option value="" hidden>（自由）</option>
           </select></div>
-          <button type="button" class="km-pv" id="km-next" title="次のサンプル" aria-label="次のサンプル"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5L8 6l-3.5 3.5"/></svg></button>
+          <button type="button" class="km-pv" id="km-next" title="次のサンプル" aria-label="次のサンプル"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M4.75 2.5L9.25 7l-4.5 4.5"/></svg></button>
         </div>
         <button type="button" class="tg" id="km-rev" hidden>元に戻す</button>
       </div>

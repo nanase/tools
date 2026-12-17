@@ -161,7 +161,7 @@ export function mapHtml(st: St, r: Res): string {
 export function solHtml(st: St, r: Res): string {
   const k = r.min.sols.length;
   if (k < 2) return '<span class="ax">最小の解 1 通り</span>';
-  return `<span class="ax">最小の解</span><button type="button" class="km-pv sm" data-sol="-1" title="前の解" aria-label="前の解"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 2.5L4 6l3.5 3.5"/></svg></button><b class="km-soln">${st.sol + 1} / ${k}</b><button type="button" class="km-pv sm" data-sol="1" title="次の解" aria-label="次の解"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5L8 6l-3.5 3.5"/></svg></button>`;
+  return `<span class="ax">最小の解</span><button type="button" class="km-pv sm" data-sol="-1" title="前の解" aria-label="前の解"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M8.25 1.5L3.75 6l4.5 4.5"/></svg></button><b class="km-soln">${st.sol + 1} / ${k}</b><button type="button" class="km-pv sm" data-sol="1" title="次の解" aria-label="次の解"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.75 1.5L8.25 6l-4.5 4.5"/></svg></button>`;
 }
 /** 式の下の一言 */
 export const capText = (st: St): string =>

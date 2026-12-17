@@ -17,7 +17,7 @@ import Theory from '../tools/crystal-oscillator/Theory.astro';
 const groups = [...new Set(CRYSTALS.map((x) => x.grp))];
 const ROWS = 5;
 const playIcon =
-  '<svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.2l7.6 4.8L3 10.8z"/></svg><svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.8" height="9"/><rect x="7.2" y="1.5" width="2.8" height="9"/></svg>';
+  '<svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.6 2.29L9.48 6L3.6 9.71z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg><svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.8" height="9" rx=".6"/><rect x="7.2" y="1.5" width="2.8" height="9" rx=".6"/></svg>';
 const m = (id: string, dt: string, o: { main?: boolean; sub?: boolean; note?: boolean } = {}) =>
   `<div class="m${o.main ? ' m-main' : ''}"><dt>${dt}</dt><dd><span id="o-${id}"></span>${o.sub ? `<span class="m-sub mono" id="m-${id}"></span>` : ''}${o.note ? `<span class="m-note" id="n-${id}"></span>` : ''}</dd></div>`;
 const metrics =
@@ -38,13 +38,13 @@ const metrics =
         <Seg slot="aux" id="xo-view" label="表示" choices={[['sch', '回路図'], ['map', '発振する範囲']]} value="sch" nosave />
         <div class="xo-pick">
           <div class="selnav xo-selw">
-            <button type="button" class="xo-pv" id="xo-prev" title="前の水晶" aria-label="前の水晶"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 2.5L4 6l3.5 3.5"/></svg></button>
+            <button type="button" class="xo-pv" id="xo-prev" title="前の水晶" aria-label="前の水晶"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M9.25 2.5L4.75 7l4.5 4.5"/></svg></button>
             <div class="selbox bold"><select id="xo-xt" aria-label="水晶" autocomplete="off">
               {groups.map((g) => (
                 <optgroup label={g}>{CRYSTALS.filter((x) => x.grp === g).map((x) => <option value={x.id} selected={x.id === 'm16'}>{x.name}</option>)}</optgroup>
               ))}
             </select></div>
-            <button type="button" class="xo-pv" id="xo-next" title="次の水晶" aria-label="次の水晶"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5L8 6l-3.5 3.5"/></svg></button>
+            <button type="button" class="xo-pv" id="xo-next" title="次の水晶" aria-label="次の水晶"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M4.75 2.5L9.25 7l-4.5 4.5"/></svg></button>
           </div>
           <span class="xo-use" id="xo-use">マイコン</span>
         </div>

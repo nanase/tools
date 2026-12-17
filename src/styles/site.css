@@ -204,7 +204,7 @@ a.menu-tile[aria-current="page"]{background:var(--inset);font-weight:700;box-sha
 .clps>.pha{position:absolute;top:0;right:8px;height:40px}
 .prst{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px 0 8px;border:1px solid var(--line-2);border-radius:14px;background:var(--surface);color:var(--ink);font:700 13px/1 var(--mono);white-space:nowrap;cursor:pointer}
 .prst:hover{border-color:var(--ink-3)}
-.prst svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.prst svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.92;stroke-linecap:round;stroke-linejoin:round}
 /* 見出しと重なるときは「↺ n」に詰め、それでも重なれば出さない（lib/ui/reset.ts） */
 .prst.gone{display:none}
 .aux{font-size:12.5px;color:var(--ink-3)}
@@ -416,7 +416,7 @@ a.unit:hover h3{text-decoration:underline;text-decoration-color:var(--ink-3);tex
 .rrst{display:inline-grid;place-items:center;width:24px;height:24px;padding:0;border:0;border-radius:12px;background:none;color:var(--ink-3);cursor:pointer;visibility:hidden}
 .prow.mod .rrst{visibility:visible;background:var(--inset);color:var(--ink)}
 .rrst:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 10%,var(--inset))}
-.rrst svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rrst svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.92;stroke-linecap:round;stroke-linejoin:round}
 /* 数値欄（ParamRow）: 欄そのものがスライダ。地の濃い部分が範囲の中の位置（± の量は 0 から）、縦線が今の値、
    （値の文字に重ならないよう上下の端だけ）、下端の刻みがプリセット。左右にドラッグして値を変え、押すと入力欄（.sc-in）と吹き出し（.sc-pop）に変わる */
 .sc{position:relative;display:grid;grid-template-columns:22px minmax(0,1fr) 22px;align-items:center;height:32px;border:1px solid var(--line-2);border-radius:6px;background:var(--inset);box-shadow:inset 0 1px 3px var(--well);overflow:hidden;cursor:ew-resize;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
@@ -440,7 +440,7 @@ a.unit:hover h3{text-decoration:underline;text-decoration-color:var(--ink-3);tex
 .sc-a:first-of-type{border-right:1px solid var(--line)}
 .sc-a:last-of-type{border-left:1px solid var(--line)}
 .sc-a:hover{color:var(--ink);background:color-mix(in srgb,var(--surface) 90%,transparent)}
-.sc-a svg{width:6px;height:10px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.sc-a svg{width:6px;height:10px;overflow:visible;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .sc-a[aria-disabled="true"]{opacity:.3;cursor:default;background:none}
 .sc-in{display:none;width:100%;height:32px;padding:0 6px;border:1px solid var(--focus);border-radius:6px;box-shadow:0 0 0 3px color-mix(in srgb,var(--focus) 22%,transparent);background:var(--surface);color:var(--ink);font:700 14px/1 var(--mono);font-variant-numeric:tabular-nums;text-align:center;outline:none}
 .sc-in::placeholder{color:var(--ink-3);font-weight:500;font-size:13px}
@@ -458,7 +458,7 @@ a.unit:hover h3{text-decoration:underline;text-decoration-color:var(--ink-3);tex
 .sc-pop .chips{margin:0}
 .sc-df{justify-self:start;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border:1px solid var(--line);border-radius:14px;background:var(--inset);color:var(--ink-2);font:500 12px/1 var(--mono);cursor:pointer}
 .sc-df:hover{color:var(--ink);border-color:var(--ink-3)}
-.sc-df svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sc-df svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.56;stroke-linecap:round;stroke-linejoin:round}
 /* 無効にした行（ParamGroup.setOff・Choice.setOff）: 数値欄は破線にして理由を出す */
 .prow.off .c-unit,.prow.off .seg,.prow.off .chip{opacity:.4}
 .prow.off .seg,.prow.off .chips{pointer-events:none}
@@ -638,7 +638,7 @@ a.unit:hover h3{text-decoration:underline;text-decoration-color:var(--ink-3);tex
 .selnav>button:last-child{border-radius:0 7px 7px 0}
 .selnav>button:hover:not(:disabled){z-index:1;border-color:var(--ink-3);color:var(--ink)}
 .selnav>button:disabled{color:var(--ink-3);cursor:default}
-.selnav>button svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.selnav>button svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .selnav>.selbox{flex:1 1 auto;min-width:0;margin:0 -1px}
 .selnav>.selbox select{height:34px;border-radius:0}
 .selnav>.selbox select:hover{position:relative;z-index:1}

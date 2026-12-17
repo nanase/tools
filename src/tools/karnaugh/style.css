@@ -23,6 +23,7 @@
 .km-pv:hover:not(:disabled){border-color:var(--ink-3);color:var(--ink)}
 .km-pv:disabled{opacity:.4;cursor:default}
 .km-pv svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.km-pv[data-sol] svg{stroke-width:1.7}
 .km-selw{flex:1 1 auto;min-width:0;max-width:284px}
 @media (pointer:coarse){.km-pv{width:36px;height:36px}.km-pv.sm{width:32px;height:32px}}
 .km-sub{margin:0 0 8px;min-height:1.5em;font-size:12.5px;color:var(--ink-3)}

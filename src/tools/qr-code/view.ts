@@ -88,7 +88,7 @@ const note = (s: string) => `<p class="q-note a" style="--i:${NOTE_I}">${s}</p>`
 /** 説明の文は、図が出そろうころに出す */
 const NOTE_I = 6;
 const REPLAY =
-  '<button type="button" class="q-replay" title="もう一度再生" aria-label="もう一度再生"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4.5V9h4.5"/></svg></button>';
+  '<button type="button" class="q-replay" title="もう一度再生" aria-label="もう一度再生"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.07 16A8 8 0 1 0 6.34 6.34L4.5 8.18"/><path d="M4.5 3.68V8.18H9"/></svg></button>';
 const h3 = (s: string, replay = true) => `<h3><span>${s}</span>${replay ? REPLAY : ''}</h3>`;
 const ai = (i: number) => ` style="--i:${i}"`;
 const MAX_UNITS = 32;

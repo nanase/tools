@@ -51,9 +51,10 @@
 .io-split>.io-more{width:32px;padding:0;border-left:1px solid var(--line-2)}
 .io-split>.io-more[aria-expanded="true"]{background:var(--inset)}
 .io-split .ic-s{width:15px;height:15px}
+.io-save .ic-s{stroke-width:2.4}
 /* タッチでは押す所を広げる */
 @media (pointer:coarse){.io-split>button{height:38px}.io-split>.io-more{width:40px}}
-.io-caret{width:9px;height:6px;fill:currentColor}
+.io-caret{width:9px;height:6px;overflow:visible;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .io-menu{position:absolute;z-index:20;top:calc(100% + 4px);right:-1px;margin:0;padding:4px;list-style:none;border:1px solid var(--line-2);border-radius:5px;background:var(--surface);box-shadow:0 6px 18px rgb(0 0 0 / .18)}
 .io-menu button{display:flex;align-items:center;gap:9px;width:100%;padding:7px 10px;border:0;border-radius:3px;background:none;color:var(--ink);font:500 13px/1.3 var(--sans);text-align:left;white-space:nowrap;cursor:pointer}
 .io-menu button:hover,.io-menu button:focus-visible{background:var(--inset);outline:0}

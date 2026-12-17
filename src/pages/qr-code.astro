@@ -51,7 +51,7 @@ const TOOLS_SOIL = [
           <div class="q-tools" id="q-tools" role="group" aria-label="汚れを付ける道具" hidden>
             {TOOLS_SOIL.map(([v, l, t, ic], i) => <button type="button" class="q-tool" data-t={v} aria-pressed={i === 0 ? 'true' : 'false'} title={t}><svg viewBox="0 0 24 24" aria-hidden="true" set:html={ic} />{l}</button>)}
             <button type="button" class="q-tool" id="q-rand" title="ランダムに 8 個のモジュールの明暗を入れ替える"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="1.5"/><circle cx="16" cy="6" r="1.5"/><circle cx="12" cy="13" r="1.5"/><circle cx="6" cy="17" r="1.5"/><circle cx="18" cy="16" r="1.5"/></svg>ランダム</button>
-            <button type="button" class="q-tool r" id="q-clean" title="汚れをすべて消す"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4.5V9h4.5"/></svg>元に戻す</button>
+            <button type="button" class="q-tool r" id="q-clean" title="汚れをすべて消す"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.07 16A8 8 0 1 0 6.34 6.34L4.5 8.18"/><path d="M4.5 3.68V8.18H9"/></svg>元に戻す</button>
           </div>
           <div class="q-fig" id="q-fig" tabindex="0" role="group" aria-roledescription="図" aria-label="QR コードの図。押した符号語を選ぶ。← → で前後の符号語へ移る"><canvas id="cv-map" width="370" height="370"></canvas></div>
           <ReadBar id="q-rd" ph="(176, 176) · 符号語 3705 のビット 7 · 誤り訂正" />

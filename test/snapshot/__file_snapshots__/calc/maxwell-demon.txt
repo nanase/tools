@@ -492,7 +492,7 @@
   },
   {
     p: 2,
-    svg: "284 chars sha aba8f8cddec9 \"<circle class=\\\"tm\\\" cx=\\\"30\\\" cy=\\\"27\\\" r=\\\"13\\\"/><path class=\\\"tm\\\" d=\\\"M30 14V40M17 27H4\"",
+    svg: "452 chars sha 5bbd99196414 \"<path class=\\\"tm\\\" d=\\\"M30 22V50\\\"/><path class=\\\"tm\\\" d=\\\"M30 20L39.19 29.19L30 29.19Q\"",
     t: "第二種永久機関",
     字数: 73
   }
