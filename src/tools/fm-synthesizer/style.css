@@ -105,7 +105,7 @@
 .fy-gh .sum{display:none;align-items:center;gap:5px;min-width:0;margin-left:auto;font:500 12.5px/1.2 var(--mono);color:var(--ink-3);white-space:nowrap;overflow:hidden}
 .grp.shut .fy-gh .sum{display:flex}
 .fy-gh .sum svg{flex:none;display:block}
-.fy-gh .chev{flex:none;width:10px;height:6px;margin-left:auto;fill:none;stroke:var(--ink-2);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fy-gh .chev{flex:none;width:10px;height:6px;margin-left:auto;fill:none;stroke:var(--ink-2);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .grp.shut .fy-gh .chev{margin-left:0}
 .fy-gh[aria-expanded="true"] .chev{transform:rotate(180deg)}
 @media (prefers-reduced-motion:no-preference){.fy-gh .chev{transition:transform .2s ease}}

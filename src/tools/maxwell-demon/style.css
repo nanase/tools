@@ -14,6 +14,7 @@
 .mxd-cmd button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:4px 10px;border:1px solid var(--line-2);border-radius:4px;background:var(--surface);color:var(--ink);font:700 14px/1.2 var(--sans);cursor:pointer}
 .mxd-cmd button:hover{border-color:var(--ink-3)}
 .mxd-cmd svg{width:13px;height:13px;fill:currentColor;flex:none}
+.mxd-cmd .mxd-rst{fill:none;stroke:currentColor;stroke-width:2.36;stroke-linecap:round;stroke-linejoin:round}
 .mxd-cmd .i-stop,.mxd-cmd .on .i-play{display:none}
 .mxd-cmd .on .i-stop{display:block}
 #mxd-play{background:var(--ink);border-color:var(--ink);color:var(--surface)}

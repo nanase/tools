@@ -14,7 +14,7 @@ const { title, noReset } = Astro.props;
   <div class="ttl-h">
     <h1 tabindex="-1">{title}</h1>
     <button type="button" class="qbtn" id="descBtn" aria-expanded="false" aria-controls="desc" aria-label="このツールについて" title="このツールについて">?</button>
-    {!noReset && <button type="button" class="rst" id="resetBtn" aria-label="設定をもとに戻す" title="設定をもとに戻す（保存した設定を消して既定値で開き直す）"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4.5V9h4.5"/></svg></button>}
+    {!noReset && <button type="button" class="rst" id="resetBtn" aria-label="設定をもとに戻す" title="設定をもとに戻す（保存した設定を消して既定値で開き直す）"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.07 16A8 8 0 1 0 6.34 6.34L4.5 8.18"/><path d="M4.5 3.68V8.18H9"/></svg></button>}
   </div>
   <p class="desc" id="desc" role="tooltip" hidden><slot /></p>
 </div>

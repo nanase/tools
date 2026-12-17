@@ -11,7 +11,7 @@ import '../tools/image-optimizer/style.css';
 import { BGS, FORMATS, GAINS, KINDS, LIMIT, MAX_PIXELS, QUANTS, VIEWS, ZOOMS } from '../tools/image-optimizer/params';
 
 const maxMp = Math.floor(MAX_PIXELS / 1e4) / 100;
-/** 保存（矢印と受け皿）・データ URI（山括弧）・画像（額と山）のアイコン。線は上部バーのアイコン（.ic-s）と同じ */
+/** 保存（矢印と受け皿）・データ URI（山括弧）・画像（額と山）のアイコン。線は上部バーのアイコン（.ic-s）と同じ。保存だけはコード進行の書き出し・読み込みと同じ 1.5 px にする */
 const ICON_SAVE = 'M12 4v10.5M7.5 10L12 14.5 16.5 10M4.5 14.5v3.5a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5v-3.5';
 const ICON_URI = 'M9 8l-4.5 4L9 16M15 8l4.5 4L15 16';
 const ICON_PIC = 'M4.5 5.5h15v13h-15zM4.5 15.5l4.5-4.5 4 4 2.5-2.5 4 4M15 9.25a1.25 1.25 0 1 0 0.01 0';
@@ -39,7 +39,7 @@ const ICON_PIC = 'M4.5 5.5h15v13h-15zM4.5 15.5l4.5-4.5 4 4 2.5-2.5 4 4M15 9.25a1
       <Panel hid="hd-out" title="計算結果" class="a-out">
         <div slot="aux" class="io-split">
           <button type="button" class="io-save" id="saveBtn" title="選んだ候補のファイルを保存" disabled><svg class="ic-s" viewBox="0 0 24 24" aria-hidden="true"><path d={ICON_SAVE}/></svg>保存</button>
-          <button type="button" class="io-more" id="moreBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="io-menu" aria-label="ほかの取り出し方" title="ほかの取り出し方" disabled><svg class="io-caret" viewBox="0 0 9 6" aria-hidden="true"><path d="M0 0h9L4.5 6z"/></svg></button>
+          <button type="button" class="io-more" id="moreBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="io-menu" aria-label="ほかの取り出し方" title="ほかの取り出し方" disabled><svg class="io-caret" viewBox="0 0 9 6" aria-hidden="true"><path d="M.5 1L4.5 5L8.5 1"/></svg></button>
           <ul class="io-menu" id="io-menu" role="menu" aria-label="ほかの取り出し方" hidden>
             <li role="none"><button type="button" role="menuitem" id="uriBtn" tabindex="-1"><svg class="ic-s" viewBox="0 0 24 24" aria-hidden="true"><path d={ICON_URI}/></svg><span class="two"><span>データ URI のコピー</span><small>HTML や CSS に埋め込める文字列</small></span></button></li>
             <li role="none"><button type="button" role="menuitem" id="copyBtn" tabindex="-1"><svg class="ic-s" viewBox="0 0 24 24" aria-hidden="true"><path d={ICON_PIC}/></svg><span class="two"><span>画像のコピー</span><small>最適化なしの PNG として貼り付け</small></span></button></li>

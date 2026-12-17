@@ -25,13 +25,13 @@ const G0 = buildCircuit(D0.rungs, D0.ins.length);
       <LedToggle slot="aux" id="ry-snd" label="音" on />
       <div class="ry-pick">
         <div class="selnav ry-selw">
-          <button type="button" class="ry-pv" id="ry-prev" title="前の回路" aria-label="前の回路"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 2.5L4 6l3.5 3.5"/></svg></button>
+          <button type="button" class="ry-pv" id="ry-prev" title="前の回路" aria-label="前の回路"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M9.25 2.5L4.75 7l4.5 4.5"/></svg></button>
           <div class="selbox bold"><select id="ry-sel" aria-label="回路" autocomplete="off">
             {GROUPS.map(([g, nm]) => (
               <optgroup label={nm}>{DEFS.filter((c) => c.g === g).map((c) => <option value={c.id} selected={c.id === D0.id}>{c.name}</option>)}</optgroup>
             ))}
           </select></div>
-          <button type="button" class="ry-pv" id="ry-next" title="次の回路" aria-label="次の回路"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5L8 6l-3.5 3.5"/></svg></button>
+          <button type="button" class="ry-pv" id="ry-next" title="次の回路" aria-label="次の回路"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M4.75 2.5L9.25 7l-4.5 4.5"/></svg></button>
         </div>
         <span class="ry-sub" id="ry-sub">{D0.sub}</span>
       </div>

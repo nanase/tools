@@ -19,7 +19,7 @@
 .dp-title{font:700 17px/1.2 var(--sans);font-variant-numeric:tabular-nums}
 .dp-nav button{display:inline-flex;align-items:center;justify-content:center;width:44px;height:34px;padding:0;border:1px solid var(--line-2);border-radius:4px;background:none;color:var(--ink);cursor:pointer}
 .dp-nav button:hover{border-color:var(--ink);background:var(--inset)}
-.dp-nav svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.dp-nav svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 
 .dp-week,.dp-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
 .dp-week{margin-bottom:2px;color:var(--ink-2);font-size:12.5px;font-weight:600;text-align:center}

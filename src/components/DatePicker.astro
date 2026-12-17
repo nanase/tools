@@ -20,9 +20,9 @@ const FIELDS = [
       {FIELDS.map((f) => <label class:list={['dp-f', f.cls]}>{f.label}<input type="text" inputmode="numeric" maxlength={f.len} autocomplete="off" data-k={f.k} /></label>)}
     </div>
     <div class="dp-nav">
-      <button type="button" data-step="-1" aria-label="前の月" title="前の月"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+      <button type="button" data-step="-1" aria-label="前の月" title="前の月"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M11.25 4.5L6.75 9l4.5 4.5"></path></svg></button>
       <span class="dp-title" aria-live="polite"></span>
-      <button type="button" data-step="1" aria-label="次の月" title="次の月"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
+      <button type="button" data-step="1" aria-label="次の月" title="次の月"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M6.75 4.5L11.25 9l-4.5 4.5"></path></svg></button>
     </div>
     <div class="dp-week" aria-hidden="true">{WEEK.map((w) => <span>{w}</span>)}</div>
     <div class="dp-days"></div>
