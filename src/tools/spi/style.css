@@ -6,7 +6,7 @@
 .sp-dest .chip{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono)}
 .sp-lm{stroke:var(--bus-m)}.sp-ls{stroke:var(--bus-s)}
 .sp-mini .sp-box{fill:none;stroke:var(--screen-ink);stroke-width:1.4}.sp-mini .sp-on{stroke:var(--bus-s);stroke-width:2}
-.sp-mini .spi-ah{fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.sp-mini .spi-vt{writing-mode:vertical-rl;font-size:9px}.sp-mini .spi-st{font-size:8px}
+.sp-mini .spi-ah{fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.sp-mini .spi-vt{writing-mode:vertical-rl;font-family:var(--sans);font-size:9px}.sp-mini .spi-st{font-size:8px}
 .sp-fm{fill:var(--bus-m)}.sp-fs{fill:var(--bus-s)}.sp-fw{fill:var(--warn)}
 
 /* しくみの図の動き（押した図だけが動く。styles/how.css の --how-k）。keyframes には始まりの姿だけを書き、終わりは止まった絵に着く */
