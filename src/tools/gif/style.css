@@ -42,7 +42,7 @@
 .gf-step span{display:flex;flex-direction:column;gap:1px}
 .gf-step small{font-size:11px;color:var(--ink-3)}
 .gf-step b{font-size:13.5px;font-weight:600}
-.gf-step svg{flex:none;width:7px;height:12px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.gf-step svg{flex:none;width:7px;height:12px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 
 /* LZW: いまの 1 手 */
 .gf-stb{margin-bottom:10px}

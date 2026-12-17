@@ -21,7 +21,7 @@ const P = Object.fromEntries(PARAMS.map((d) => [d.k, d]));
       <Panel hid="hd-box" title="2 つの部屋と扉" class="mxd-boxp" fixed>
         <span slot="aux" class="aux tp-st"><span class="led" id="mxd-led" aria-hidden="true"></span><span id="mxd-st" aria-live="polite"></span></span>
         <div class="mxd-cmd">
-          <button type="button" id="mxd-play" aria-pressed="false"><svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.6 2.29L9.48 6L3.6 9.71z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg><svg class="i-stop" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="2" width="8" height="8"/></svg><span id="mxd-playT">再生</span></button>
+          <button type="button" id="mxd-play" aria-pressed="false"><svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.6 2.29L9.48 6L3.6 9.71z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg><svg class="i-stop" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="2" width="8" height="8" rx=".6"/></svg><span id="mxd-playT">再生</span></button>
           <button type="button" id="mxd-reset"><svg class="mxd-rst" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.07 16A8 8 0 1 0 6.34 6.34L4.5 8.18"/><path d="M4.5 3.68V8.18H9"/></svg>最初から</button>
           <button type="button" id="mxd-hand" aria-pressed="false" hidden>扉を開ける<small>押している間・スペースキー</small></button>
         </div>
