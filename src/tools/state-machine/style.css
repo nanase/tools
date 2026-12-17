@@ -1,6 +1,6 @@
-/* ステートマシンのページ。--sm-on 今の状態とたどった矢印（論理ゲートの 1 の色）・--sm-on-soft その地・--sm-tbg 状態遷移図の地 */
-:root{--sm-on:#d9480f;--sm-on-soft:#fbe3d3;--sm-tbg:#fff;}
-@media (--dark){:root{--sm-on:#ff8a4c;--sm-on-soft:#4a2a18;--sm-tbg:var(--screen);}}
+/* ステートマシンのページ。--sm-on 今の状態とたどった矢印（論理ゲートの 1 の色）・--sm-on-soft その地・--sm-on-ink その上の文字・--sm-tbg 状態遷移図の地 */
+:root{--sm-on:#d9480f;--sm-on-soft:#fbe3d3;--sm-on-ink:#fff;--sm-tbg:#fff;}
+@media (--dark){:root{--sm-on:#ff8a4c;--sm-on-soft:#4a2a18;--sm-on-ink:#121517;--sm-tbg:var(--screen);}}
 
 /* 並び: PC は左に場面、右に状態遷移図。スマートフォンは場面 → 状態遷移図 */
 .sm-grid{grid-template-areas:"scn" "sd" "how" "thy"}
@@ -102,6 +102,38 @@
 .sm-mini .hw2{fill:none;stroke:var(--ink-3);stroke-width:1.5}
 .sm-mini .hw2.on{stroke:var(--sm-on)}
 @media (--dark){.sm-mini .ht.on{fill:#121517}}
+
+/* しくみの図の動き（押した図だけが動く。styles/how.css の --how-k）。keyframes には始まりの姿だけを書き、終わりは止まった絵に着く。
+   sm-k-on・sm-k-ont は今の状態の印が来る丸と名前、sm-k-off・sm-k-offt は印が去る丸と名前 */
+.sm-k-on{--how-k:sm-k-on}
+.sm-k-ont{--how-k:sm-k-ont}
+.sm-k-off{--how-k:sm-k-off}
+.sm-k-offt{--how-k:sm-k-offt}
+.sm-k-draw{--how-k:sm-k-draw;stroke-dasharray:1 2}
+.sm-k-in{--how-k:sm-k-in}
+.sm-k-push{--how-k:sm-k-push}
+.sm-k-pop{--how-k:sm-k-pop;transform-box:fill-box;transform-origin:center}
+@keyframes sm-k-on{from{fill:var(--sm-on);stroke:var(--sm-on)}}
+@keyframes sm-k-ont{from{fill:var(--sm-on-ink)}}
+@keyframes sm-k-off{from{fill:var(--surface);stroke:var(--ink-2)}}
+@keyframes sm-k-offt{from{fill:var(--ink-2)}}
+/* 線の長さは pathLength で 1。破線の間を 2 にし、始まりの姿で線の端に点が残らないようにする */
+@keyframes sm-k-draw{from{stroke-dashoffset:1px}}
+@keyframes sm-k-in{from{opacity:0;transform:translateY(-6px)}}
+@keyframes sm-k-push{from{opacity:0;transform:translateX(18px)}}
+@keyframes sm-k-pop{from{transform:scale(0)}}
+/* 動く時間の窓（0 が keyframes の始まりの姿、1 が止まった絵）。01 は印が 青 → 待ち → 黄 → 青 と移る（a 青・b 待ち・c 黄）。
+   02 は「押す」（in）→ 矢印（go）→ 印が移る（sw）、04 は「押す」（in）→ ×（x）→「変化なし」（nc）、05 は入力と今の状態（in2）→ 次の状態（nx） */
+.sm-e-a{--how-e:linear(1,1 15%,0 18%,0 52%,1 55%,1)}
+.sm-e-b{--how-e:linear(1,1 15%,0 18%,0 32%,1 35%,1)}
+.sm-e-c{--how-e:linear(1,1 32%,0 35%,0 52%,1 55%,1)}
+.sm-e-in{--how-e:linear(0,0 6%,1 18%,1)}
+.sm-e-go{--how-e:linear(0,0 20%,1 42%,1)}
+.sm-e-sw{--how-e:linear(0,0 44%,1 48%,1)}
+.sm-e-x{--how-e:linear(0,0 24%,1 32%,1)}
+.sm-e-nc{--how-e:linear(0,0 36%,1 46%,1)}
+.sm-e-in2{--how-e:linear(0,1 30%,1)}
+.sm-e-nx{--how-e:linear(0,0 32%,1 50%,1)}
 
 /* 動作原理と式の否定の上線 */
 math .sm-ov{border-top:.065em solid currentColor;padding-top:.1em;margin-inline:.05em}

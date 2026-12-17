@@ -111,6 +111,28 @@
 :root:not([data-theme="dark"]) .lg-mini .gb{fill:#fff}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .lg-mini .gb{fill:var(--surface)}}
 
+/* しくみの図の動き（押した図だけが動く。styles/how.css の --how-k）。keyframes には始まりの姿だけを書き、終わりは止まった絵に着く。
+   波形は左から引き、どの線も同じ横の速さで進める（縦の辺は一度に引く）。--how-e の折れ目は図の座標から求めた */
+.lgt-k-draw{--how-k:lgt-k-draw;stroke-dasharray:1 1}
+.lgt-k-bit{--how-e:linear(0,.169 19.36%,.386 19.36%,.566 40.11%,.783 40.11%,1 65%,1)}
+.lgt-k-pda{--how-e:linear(0,.197 16.25%,.409 16.25%,1 65%,1)}
+.lgt-k-pdy{--how-e:linear(0,.379 31.25%,.591 31.25%,1 65%,1)}
+.lgt-k-hza{--how-e:linear(0,.362 26.25%,.466 26.25%,1 65%,1)}
+.lgt-k-hzb{--how-e:linear(0,.466 33.75%,.569 33.75%,1 65%,1)}
+.lgt-k-hzy{--how-e:linear(0,.328 26.25%,.422 26.25%,.516 33.75%,.609 33.75%,1 65%,1)}
+/* 順序回路の帰還の線は、ゲートだけの絵を見せてから出力の側から引く */
+.lgt-k-fb{--how-e:var(--how-eml)}
+/* 真理値表は 1 行ずつ、入力の後に出力を出す。ハザードの枠は出力の誤りを引き終えてから出す */
+.lgt-k-r1{--how-k:lgt-k-in;--how-e:linear(0,1 8%,1)}
+.lgt-k-r1y{--how-k:lgt-k-in;--how-e:linear(0,0 12%,1 20%,1)}
+.lgt-k-r2{--how-k:lgt-k-in;--how-e:linear(0,0 22%,1 30%,1)}
+.lgt-k-r2y{--how-k:lgt-k-in;--how-e:linear(0,0 34%,1 42%,1)}
+.lgt-k-r3{--how-k:lgt-k-in;--how-e:linear(0,0 44%,1 52%,1)}
+.lgt-k-r3y{--how-k:lgt-k-in;--how-e:linear(0,0 56%,1 64%,1)}
+.lgt-k-hz{--how-k:lgt-k-in;--how-e:linear(0,0 34%,1 44%,1)}
+@keyframes lgt-k-draw{from{stroke-dashoffset:1px}}
+@keyframes lgt-k-in{from{opacity:0}}
+
 /* ゲートのツールチップ */
 .lg-ckt .lg-ghit{fill:transparent;stroke:none}
 .lg-ckt .gate{cursor:help}

@@ -149,5 +149,36 @@
 .km-a-how .km-map .km-lp{stroke-width:2}
 .ov{text-decoration:overline}
 
+/* しくみの図の動き（押した図だけが動く。styles/how.css の --how-k）。keyframes には始まりの姿だけを書き、終わりは止まった絵に着く */
+.km-k-pop{--how-k:km-k-pop;--how-e:linear(0,1 30%,1);transform-box:fill-box;transform-origin:center}
+.km-k-lasso{--how-k:km-k-lasso;--how-e:var(--how-eml);transform-box:fill-box;transform-origin:center}
+.km-k-draw{--how-k:km-k-draw;stroke-dasharray:1 1}
+/* 列の符号は、左から伸びる線（0〜65%）が行き着いたときに出る */
+.km-k-hd1{--how-k:km-k-hd;--how-e:linear(0,0 12%,1 22%,1)}
+.km-k-hd2{--how-k:km-k-hd;--how-e:linear(0,0 33%,1 43%,1)}
+.km-k-hd3{--how-k:km-k-hd;--how-e:linear(0,0 55%,1 65%,1)}
+.km-k-wl{--how-k:km-k-wl;transform-box:fill-box;transform-origin:right center}
+.km-k-wr{--how-k:km-k-wr;transform-box:fill-box;transform-origin:left center}
+.km-k-gx{--how-k:km-k-gx;--how-e:linear(0,1 30%,1);transform-box:fill-box;transform-origin:left center}
+.km-k-gy{--how-k:km-k-gy;--how-e:var(--how-eml);transform-box:fill-box;transform-origin:center top}
+.km-k-tl{--how-k:km-k-tl}
+.km-k-tr{--how-k:km-k-tr}
+.km-k-bl{--how-k:km-k-bl}
+.km-k-br{--how-k:km-k-br}
+@keyframes km-k-pop{from{transform:scale(2.2);opacity:0}}
+@keyframes km-k-lasso{from{transform:scale(1.4);opacity:0}}
+@keyframes km-k-draw{from{stroke-dashoffset:1px}}
+@keyframes km-k-hd{from{opacity:0}}
+/* 1 マスの幅から伸びる */
+@keyframes km-k-wl{from{transform:scaleX(.5)}}
+@keyframes km-k-wr{from{transform:scaleX(.25)}}
+@keyframes km-k-gx{from{transform:scaleX(.5)}}
+@keyframes km-k-gy{from{transform:scaleY(.5)}}
+/* 四隅の囲みは切り抜きの外（26）から入る */
+@keyframes km-k-tl{from{transform:translate(-26px,-26px)}}
+@keyframes km-k-tr{from{transform:translate(26px,-26px)}}
+@keyframes km-k-bl{from{transform:translate(-26px,26px)}}
+@keyframes km-k-br{from{transform:translate(26px,26px)}}
+
 /* 動作原理と式の否定の上線 */
 math .km-ovm{border-top:.065em solid currentColor;padding-top:.1em;margin-inline:.05em}
