@@ -105,7 +105,7 @@ export const HOW: readonly Step[] = [
     p: 'N 個に 1 個を残して元の fs に戻しても、高い成分がないのでほとんど折り返しません。',
     svg: svg(
       `<path class="os-sr" d="${curve(soft)}"/>${Array.from({ length: 24 }, (_, k) => 6 + k * 6)
-        .map((x, k) => (k % 2 === 0 ? dot(x, Y0 - 20 * soft(x), 3) : dot(x, Y0 - 20 * soft(x), 1.2, 'os-k-drop')))
+        .map((x, k) => (k % 2 === 0 ? dot(x, Y0 - 20 * soft(x), 3) : dot(x, Y0 - 20 * soft(x), 2, 'os-fx os-k-drop')))
         .join('')}`,
     ),
     anim: 4,

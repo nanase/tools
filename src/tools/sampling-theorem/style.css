@@ -58,7 +58,7 @@
 .smp-k-in{--how-k:smp-k-in}
 .smp-k-sweep{--how-k:smp-k-sweep;clip-path:inset(-4px)}
 .smp-k-hump{--how-k:smp-k-grow;transform-box:view-box;transform-origin:0 33px}
-.smp-k-grow{--how-k:smp-k-grow;transform-box:fill-box;transform-origin:50% 100%}
+.smp-k-tint{--how-k:smp-k-tint}
 .smp-k-spread{--how-k:smp-k-spread;transform-box:view-box}
 .smp-k-mv{--how-k:smp-k-mv}
 .smp-k-mvin{--how-k:smp-k-mvin}
@@ -67,6 +67,8 @@
 @keyframes smp-k-in{from{opacity:0}}
 @keyframes smp-k-sweep{from{clip-path:inset(-4px calc(100% + 4px) -4px -4px)}}
 @keyframes smp-k-grow{from{transform:scaleY(0)}}
+/* 復元に選んだ成分は原音の青から復元の橙に変わる */
+@keyframes smp-k-tint{from{stroke:var(--smp-o)}}
 /* 複製は fs の位置から左右へ開く */
 @keyframes smp-k-spread{from{transform:scaleX(0);opacity:0}}
 @keyframes smp-k-mv{from{transform:translateX(var(--smp-dx))}}

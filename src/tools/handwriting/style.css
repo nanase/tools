@@ -89,6 +89,7 @@
 .hw-mini text.on{fill:var(--accent)}
 /* 重みの図の間違えた印 */
 .hw-mini .hw-x{fill:none;stroke:var(--warn);stroke-width:2;stroke-linecap:round}
+.hw-mini .hw-xl{font:600 11px var(--sans)}
 /* 近傍の図の答え */
 .hw-mini .hw-ans{font:600 12px var(--sans)}
 .hw-mini .hw-ans-v{font-size:17px;font-weight:700}

@@ -43,6 +43,8 @@
 .os-fd{fill:var(--os-r)}.os-mini .os-ah{fill:var(--screen-ink);stroke:none}
 .os-mt{font:700 10px/1 var(--mono);fill:var(--screen-ink);text-anchor:middle}
 .os-mini .os-ms{font-size:8px}
+/* 間引きで捨てた標本（白抜き。ローパスフィルタで除いた倍音と同じ灰色） */
+.os-mini .os-fx{fill:var(--screen);stroke:var(--grid-2);stroke-width:1.2}
 
 /* しくみの図の動き（押した図だけが動く。styles/how.css の --how-k）。keyframes には始まりの姿だけを書き、終わりは止まった絵に着く */
 .os-k-sweep{--how-k:os-k-sweep;clip-path:inset(-4px)}
@@ -61,7 +63,7 @@
 @keyframes os-k-fold{from{transform:scaleX(-1);stroke:var(--os-g)}}
 @keyframes os-k-wide{from{transform:scaleX(7.4)}}
 @keyframes os-k-late{from{opacity:0}}
-/* 小さい標本を残す標本（半径 3）と同じ大きさから縮める */
-@keyframes os-k-drop{from{transform:scale(2.5)}}
+/* 捨てる標本を、残す標本（半径 3）と同じ橙の点から縮めて白抜きにする */
+@keyframes os-k-drop{from{transform:scale(1.3);fill:var(--os-r);stroke:var(--os-r)}}
 /* 倍率 1 の高さ（破線）から半分に下げる */
 @keyframes os-k-fall{from{transform:scaleY(2)}}

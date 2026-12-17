@@ -190,14 +190,17 @@ const MEAN_E = ease(
   ...MEAN_T.flatMap(([a, b], i) => [[+(i / 3).toFixed(2), a] as const, [+((i + 1) / 3).toFixed(2), b] as const]),
 );
 /* 重みの図: 間違えたときだけ直すので、重みはとびとびに 4 回だけ濃くなり、その間は変わらない。
-   直す時（FIX_T の % から 3% かけて）に凡例の下へ間違えた印の × を 1 つずつ出す */
+   直す時（FIX_T の % から 3% かけて）に、凡例の下の「間違い」の右へ × を 1 つずつ出す */
 const FIX_T = [6, 27, 40, 62] as const;
 const FIX = ease(
   ...FIX_T.flatMap((t, i) => [[[0, 0.3, 0.55, 0.8][i], t] as const, [[0.3, 0.55, 0.8, 1][i], t + 3] as const]),
 );
-const MISS = FIX_T.map(
-  (t, i) => `${kg('hw-k-in', ease([0, t], [1, t + 1]))}<path class="hw-x" d="M${125 + i * 13} 74l8 8m0 -8l-8 8"/></g>`,
-).join('');
+const MISS =
+  '<text class="hw-xl" x="124" y="84">間違い</text>' +
+  FIX_T.map(
+    (t, i) =>
+      `${kg('hw-k-in', ease([0, t], [1, t + 1]))}<path class="hw-x" d="M${164 + i * 13} 76l8 8m0 -8l-8 8"/></g>`,
+  ).join('');
 
 export const HOW: readonly HowStep[] = [
   {

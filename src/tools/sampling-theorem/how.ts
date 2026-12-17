@@ -91,7 +91,7 @@ export const HOW: readonly Step[] = [
   },
   {
     t: '同じ点を通る別の波',
-    p: '標本の点を通る波は 1 つではなく、周波数 f の波と同じ点を通る fs − f の波もあります。',
+    p: '標本の点を通る波は 1 つではなく、周波数 f の波のほかに fs − f の波も同じ点を通ります。',
     svg: svg(
       `<path class="smp-l2 smp-thin smp-k-sweep"${st(ease(0, 30))} d="${path(fast)}"/><path class="smp-lw smp-k-sweep"${st(ease(33, 65))} d="${path(alias)}"/>${stems(
         alias,
@@ -112,7 +112,7 @@ export const HOW: readonly Step[] = [
     t: 'いちばん低い成分を復元',
     p: '復元ではいちばん低い成分を元の波とみなすので、f がいちばん低ければ元どおりになります。',
     svg: svg(
-      `${axis}<path class="smp-l1 smp-k-grow"${st(ease(30, 65))} d="M36 58V22"/><path class="smp-lgr" d="M70 58V22M130 58V22"/><path class="smp-l0 smp-dsh" d="M100 14V60"/><path class="smp-l0 smp-k-mvin"${st(ease(0, 30), '--smp-dx:3px')} d="M55 6H42" marker-end="url(#smp-ah)"/>${t(36, 16, 'f')}${t(70, 16, 'fs−f')}${t(100, 10, 'fs')}${t(130, 16, 'fs+f')}`,
+      `${axis}<path class="smp-l1 smp-k-tint"${st(ease(30, 65))} d="M36 58V22"/><path class="smp-lgr" d="M70 58V22M130 58V22"/><path class="smp-l0 smp-dsh" d="M100 14V60"/><path class="smp-l0 smp-k-mvin"${st(ease(0, 30), '--smp-dx:3px')} d="M55 6H42" marker-end="url(#smp-ah)"/>${t(36, 16, 'f')}${t(70, 16, 'fs−f')}${t(100, 10, 'fs')}${t(130, 16, 'fs+f')}`,
     ),
     anim: 4,
   },
@@ -128,13 +128,13 @@ export const HOW: readonly Step[] = [
     t: '折り返し',
     p: 'fs が 2f より小さいと複製 fs − f のほうが低くなり、元と違う周波数の波が復元されます。',
     svg: svg(
-      `${axis}<path class="smp-l2" d="M70 58V22"/><path class="smp-lw smp-k-mv"${R} d="M40 58V22"/><path class="smp-l0 smp-dsh smp-k-mv"${R} d="M104 14V60"/><path class="smp-l0 smp-k-mvin"${R} d="M102 18Q73 6 44 18" marker-end="url(#smp-ah)"/>${t(76, 30, 'f')}${t(26, 40, 'fs−f', 'smp-k-mv', R)}${t(110, 10, 'fs', 'smp-k-mv', R)}`,
+      `${axis}<path class="smp-l2" d="M70 58V22"/><path class="smp-lw smp-k-mv"${R} d="M40 58V22"/><path class="smp-l0 smp-dsh smp-k-mv"${R} d="M104 14V60"/><path class="smp-l0 smp-k-mvin"${R} d="M102 18Q73 6 44 18" marker-end="url(#smp-ah)"/>${t(76, 30, 'f')}${t(23, 40, 'fs−f', 'smp-k-mv', R)}${t(110, 10, 'fs', 'smp-k-mv', R)}`,
     ),
     anim: 4,
   },
   {
     t: '入力のローパスフィルタ',
-    p: '矩形波は倍音が限りなく続くので、標本化の前にローパスフィルタで fs の半分より高い成分を除きます。',
+    p: '矩形波は倍音が限りなく続くので、標本化の前にローパスフィルタで fs の半分より上を除きます。',
     svg: svg(
       `${axis}<path class="smp-l2" d="M24 58V24"/><path class="smp-l2 smp-dsh smp-k-dash"${st(ease(40, 65))} d="M60 58V30M96 58V40"/><path class="smp-l0 smp-k-draw" pathLength="1"${st(ease(0, 40))} d="M6 20H40Q46 20 48 58"/>`,
     ),
