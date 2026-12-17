@@ -42,7 +42,11 @@
 .wh-k-heat{--how-k:wh-k-heat}
 .wh-k-rise{--how-k:wh-k-rise}
 .wh-k-draw{--how-k:wh-k-draw;stroke-dasharray:1 2}
-.wh-k-hole{--how-k:wh-k-hole;transform-box:fill-box;transform-origin:center}
+/* 表皮効果: 一様な塗りの上に、中ほどほど薄くする塗りを重ねていく */
+.wh-mini .wh-skin{fill:url(#wh-skin);stroke:none}.wh-sk-c{stop-color:var(--screen);stop-opacity:.7}.wh-sk-m{stop-color:var(--screen);stop-opacity:.35}.wh-sk-e{stop-color:var(--screen);stop-opacity:0}
+.wh-k-fade{--how-k:wh-k-late}
+/* 逃げる熱の矢じりは線を引き終えた所で出す */
+.wh-k-tip{--how-k:wh-k-late;--how-e:linear(0,0 60%,1 65%,1)}
 /* 線が熱くなるほど急に増える */
 .wh-k-ray{--how-k:wh-k-ray;--how-e:linear(0,.04 25%,.2 45%,1 65%,1);transform-box:view-box;transform-origin:75px 33px}
 .wh-k-outl{--how-k:wh-k-outl}
@@ -61,7 +65,6 @@
 @keyframes wh-k-heat{from{opacity:.2}}
 @keyframes wh-k-rise{from{transform:translateY(8px);opacity:0}}
 @keyframes wh-k-draw{from{stroke-dashoffset:1px}}
-@keyframes wh-k-hole{from{transform:scale(0)}}
 @keyframes wh-k-ray{from{transform:scale(.4);opacity:0}}
 @keyframes wh-k-outl{from{transform:translateX(14px);opacity:0}}
 @keyframes wh-k-outr{from{transform:translateX(-14px);opacity:0}}

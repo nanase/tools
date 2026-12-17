@@ -473,14 +473,14 @@
 ## steps/STEPS_WHY
 [
   {
-    svg: "446 chars sha e405967f7d54 \"<rect class=\\\"bx\\\" x=\\\"3\\\" y=\\\"16\\\" width=\\\"54\\\" height=\\\"34\\\"/><path class=\\\"w\\\" d=\\\"M30 16V\"",
+    svg: "446 chars sha 3a5bdc4d9c94 \"<rect class=\\\"bx\\\" x=\\\"3\\\" y=\\\"16\\\" width=\\\"54\\\" height=\\\"34\\\"/><path class=\\\"w\\\" d=\\\"M30 16V\"",
     t: "思考実験（1867 年）",
     字数: 40
   },
   {
     svg: "556 chars sha 2659e2e1ef13 \"<path class=\\\"tm\\\" d=\\\"M7 40V12a3 3 0 0 1 6 0V40\\\"/><circle class=\\\"tm\\\" cx=\\\"10\\\" cy=\\\"4\"",
     t: "仕事なしの温度差",
-    字数: 37
+    字数: 40
   },
   {
     svg: "512 chars sha 8cb1ac90c22d \"<path class=\\\"tm\\\" d=\\\"M7 40V12a3 3 0 0 1 6 0V40\\\"/><circle class=\\\"tm\\\" cx=\\\"10\\\" cy=\\\"4\"",
@@ -488,7 +488,7 @@
     字数: 40
   },
   {
-    svg: "474 chars sha 539b40a4de62 \"<path class=\\\"tm\\\" d=\\\"M30 22V50\\\"/><path class=\\\"tm mxd-k-spin\\\" d=\\\"M30 20L39.19 29.1\"",
+    svg: "588 chars sha f671810ccf2e \"<path class=\\\"tm\\\" d=\\\"M30 22V50\\\"/><path class=\\\"tm mxd-k-spin\\\" d=\\\"M30 20L39.19 29.1\"",
     t: "第二種永久機関",
     字数: 44
   }
@@ -507,13 +507,13 @@
     字数: 41
   },
   {
-    svg: "470 chars sha 4bb66fbdba92 \"<rect class=\\\"c1\\\" x=\\\"4\\\" y=\\\"6\\\" width=\\\"8\\\" height=\\\"8\\\"/><rect class=\\\"c1\\\" x=\\\"13\\\" y=\\\"6\\\"\"",
+    svg: "530 chars sha 00bafd644bba \"<rect class=\\\"ce mxd-k-er1\\\" x=\\\"4\\\" y=\\\"6\\\" width=\\\"8\\\" height=\\\"8\\\"/><rect class=\\\"ce mxd\"",
     t: "記録の消去",
-    字数: 54
+    字数: 50
   },
   {
-    svg: "463 chars sha fd834b494498 \"<path class=\\\"ax\\\" d=\\\"M4 30H56\\\"/><rect class=\\\"fb mxd-k-bar mxd-k-b1\\\" x=\\\"8\\\" y=\\\"30\\\" \"",
+    svg: "466 chars sha 9ee4ea782f75 \"<path class=\\\"ax\\\" d=\\\"M4 30H56\\\"/><rect class=\\\"fb mxd-k-bar mxd-k-b1\\\" x=\\\"8\\\" y=\\\"30\\\" \"",
     t: "悪魔の破綻",
-    字数: 41
+    字数: 49
   }
 ]

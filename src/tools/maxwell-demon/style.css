@@ -75,8 +75,8 @@
 
 /* しくみの図の動き（押した図だけが動く。styles/how.css の --how-k）。keyframes には始まりの姿だけを書き、終わりは止まった絵に着く */
 .mxd-k-door{--how-k:mxd-k-door;--how-e:linear(0,0 50%,1 65%,1);transform-box:fill-box;transform-origin:50% 0}
-.mxd-k-tor{--how-k:mxd-k-tor;--how-e:linear(0,1 25%,1)}
-.mxd-k-tol{--how-k:mxd-k-tol;--how-e:linear(0,0 25%,1 50%,1)}
+.mxd-k-tor{--how-k:mxd-k-tor;--how-e:linear(0,1 15%,1)}
+.mxd-k-tol{--how-k:mxd-k-tol;--how-e:linear(0,0 20%,1 50%,1)}
 .mxd-k-cool{--how-k:mxd-k-cool;transform-box:fill-box;transform-origin:50% 100%}
 .mxd-k-heat{--how-k:mxd-k-heat;transform-box:fill-box;transform-origin:50% 100%}
 .mxd-k-tint{--how-k:mxd-k-tint}
@@ -84,20 +84,26 @@
 .mxd-k-ban{--how-k:mxd-k-ban;--how-e:var(--how-eml);transform-box:fill-box;transform-origin:center}
 .mxd-k-spin{--how-k:mxd-k-spin;transform-box:fill-box;transform-origin:center}
 .mxd-k-rise{--how-k:mxd-k-rise}
+.mxd-k-early{--how-e:linear(0,1 35%,1)}
+.mxd-k-hw{--how-k:mxd-k-hw;--how-e:linear(0,0 35%,1 55%,1);stroke-dasharray:1 1}
+.mxd-k-hh{--how-k:mxd-k-hh;--how-e:linear(0,0 55%,1 58%,1)}
 .mxd-k-late{--how-e:var(--how-eml)}
 .mxd-k-come{--how-k:mxd-k-come;--how-e:linear(0,1 30%,1)}
-.mxd-k-judge{--how-k:mxd-k-judge;--how-e:var(--how-eml)}
+.mxd-k-judge{--how-k:mxd-k-judge;--how-e:linear(0,0 35%,1 42%,1)}
 .mxd-k-wr{--how-k:mxd-k-wr}
 .mxd-k-w1{--how-e:linear(0,0 8%,1 12%,1)}
 .mxd-k-w2{--how-e:linear(0,0 23%,1 27%,1)}
 .mxd-k-w3{--how-e:linear(0,0 38%,1 42%,1)}
 .mxd-k-w4{--how-e:linear(0,0 53%,1 57%,1)}
-.mxd-k-down{--how-k:mxd-k-down;--how-e:linear(0,1 30%,1)}
+.mxd-k-er1{--how-k:mxd-k-er1;--how-e:linear(0,1 30%,1)}
+.mxd-k-er0{--how-k:mxd-k-er0;--how-e:linear(0,1 30%,1)}
+.mxd-steps .how .mxd-k-er0{stroke:transparent;stroke-width:1.5}
+.mxd-k-down{--how-k:mxd-k-down;--how-e:linear(0,0 30%,1 42%,1)}
 .mxd-k-bar{--how-k:mxd-k-bar;transform-box:fill-box;transform-origin:50% 100%}
 .mxd-k-b1{--how-e:linear(0,1 20%,1);transform-origin:50% 0}
 .mxd-k-b2{--how-e:linear(0,0 22%,1 42%,1)}
 .mxd-k-b3{--how-e:linear(0,0 45%,1 65%,1)}
-/* 開いた扉を速い分子が左から右へ、次に遅い分子が右から左へ抜け、扉が閉じる */
+/* 開いた扉を速い分子が左から右へ素早く、次に遅い分子が右から左へゆっくり抜け、扉が閉じる */
 @keyframes mxd-k-door{from{transform:rotate(90deg)}}
 @keyframes mxd-k-tor{from{transform:translate(-28px,-9px)}}
 @keyframes mxd-k-tol{from{transform:translate(18px,-12px)}}
@@ -107,11 +113,16 @@
 @keyframes mxd-k-tint{from{fill:var(--ink-3)}}
 /* 禁じる向きの矢印（長さ 32.7 の 1 本の線）を矢じりの側へ引く */
 @keyframes mxd-k-rev{from{stroke-dashoffset:33px}}
-/* 記憶から熱へ向かう矢印 */
+/* 埋まった記憶（1 は塗り、0 は枠）を空きにしてから、記憶から熱へ向かう矢印が出る */
+@keyframes mxd-k-er1{from{fill:var(--ink)}}
+@keyframes mxd-k-er0{from{fill:transparent;stroke:var(--ink-2)}}
 @keyframes mxd-k-down{from{transform:translateY(-6px);opacity:0}}
 @keyframes mxd-k-ban{from{transform:scale(1.4);opacity:0}}
 @keyframes mxd-k-spin{from{transform:rotate(-720deg)}}
 @keyframes mxd-k-rise{from{transform:translateY(6px);opacity:0}}
+/* 立ちのぼった熱から風車の軸へ矢印を引き、引き終えたら矢じりを出す */
+@keyframes mxd-k-hw{from{stroke-dashoffset:1px}}
+@keyframes mxd-k-hh{from{opacity:0}}
 @keyframes mxd-k-come{from{transform:translateX(-12px);opacity:0}}
 /* 扉に着いてから速さを測り、速い分子の色になる */
 @keyframes mxd-k-judge{from{fill:var(--ink-3)}}
