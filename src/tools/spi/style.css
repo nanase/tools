@@ -6,6 +6,7 @@
 .sp-dest .chip{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono)}
 .sp-lm{stroke:var(--bus-m)}.sp-ls{stroke:var(--bus-s)}
 .sp-mini .sp-box{fill:none;stroke:var(--screen-ink);stroke-width:1.4}.sp-mini .sp-on{stroke:var(--bus-s);stroke-width:2}
+.sp-mini .spi-ah{fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.sp-mini .spi-vt{writing-mode:vertical-rl;font-size:9px}.sp-mini .spi-st{font-size:8px}
 .sp-fm{fill:var(--bus-m)}.sp-fs{fill:var(--bus-s)}.sp-fw{fill:var(--warn)}
 
 /* しくみの図の動き（押した図だけが動く。styles/how.css の --how-k）。keyframes には始まりの姿だけを書き、終わりは止まった絵に着く */
@@ -27,6 +28,7 @@
 /* 動きの時点。e1〜e3 は前・中・後ろの区間で動かし、q1〜q8 は 65% を 8 つに分けた q 番目の時点で一度に切り替える */
 .spi-k-e1{--how-e:linear(0,1 35%,1)}.spi-k-e2{--how-e:linear(0,0 15%,1 50%,1)}.spi-k-e3{--how-e:var(--how-eml)}
 .spi-k-q1{--how-e:linear(0,0 8.125%,1 8.125%,1)}.spi-k-q2{--how-e:linear(0,0 16.25%,1 16.25%,1)}.spi-k-q3{--how-e:linear(0,0 24.375%,1 24.375%,1)}.spi-k-q4{--how-e:linear(0,0 32.5%,1 32.5%,1)}
+.spi-k-a1{--how-e:linear(0,0 34%,1 36%,1)}.spi-k-a2{--how-e:linear(0,0 49%,1 51%,1)}.spi-k-a3{--how-e:linear(0,0 63%,1 65%,1)}
 .spi-k-q5{--how-e:linear(0,0 40.625%,1 40.625%,1)}.spi-k-q6{--how-e:linear(0,0 48.75%,1 48.75%,1)}.spi-k-q7{--how-e:linear(0,0 56.875%,1 56.875%,1)}.spi-k-q8{--how-e:linear(0,0 65%,1 65%,1)}
 
 @media (--max-620){
