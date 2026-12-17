@@ -93,10 +93,11 @@
 .sm-mini .ha{fill:none;stroke:var(--ink-3);stroke-width:1.5}
 .sm-mini .ha.hd{stroke-dasharray:5 3}
 .sm-mini .hah{fill:var(--ink-3)}
+.sm-mini .hah.on{fill:var(--sm-on)}
 .sm-mini .ht{font:600 13px var(--sans);fill:var(--ink-2)}
 .sm-mini .ht.on{fill:#fff}
 .sm-mini .ht.nc{fill:var(--warn)}
-.sm-mini .hring{fill:none;stroke:var(--sm-on);stroke-width:3}
+.sm-mini .hring{fill:none;stroke:var(--ink-3);stroke-width:3;stroke-linecap:round}
 .sm-mini .hx{stroke:var(--warn);stroke-width:2.5}
 .sm-mini .gb{fill:var(--surface);stroke:var(--ink);stroke-width:1.4}
 .sm-mini .hw2{fill:none;stroke:var(--ink-3);stroke-width:1.5}
@@ -110,6 +111,7 @@
 .sm-k-off{--how-k:sm-k-off}
 .sm-k-offt{--how-k:sm-k-offt}
 .sm-k-draw{--how-k:sm-k-draw;stroke-dasharray:1 2}
+.sm-k-tip{--how-k:sm-k-tip}
 .sm-k-in{--how-k:sm-k-in}
 .sm-k-push{--how-k:sm-k-push}
 .sm-k-pop{--how-k:sm-k-pop;transform-box:fill-box;transform-origin:center}
@@ -119,21 +121,27 @@
 @keyframes sm-k-offt{from{fill:var(--ink-2)}}
 /* 線の長さは pathLength で 1。破線の間を 2 にし、始まりの姿で線の端に点が残らないようにする */
 @keyframes sm-k-draw{from{stroke-dashoffset:1px}}
+@keyframes sm-k-tip{from{opacity:0}}
 @keyframes sm-k-in{from{opacity:0;transform:translateY(-6px)}}
 @keyframes sm-k-push{from{opacity:0;transform:translateX(18px)}}
 @keyframes sm-k-pop{from{transform:scale(0)}}
 /* 動く時間の窓（0 が keyframes の始まりの姿、1 が止まった絵）。01 は印が 青 → 待ち → 黄 → 青 と移る（a 青・b 待ち・c 黄）。
-   02 は「押す」（in）→ 矢印（go）→ 印が移る（sw）、04 は「押す」（in）→ ×（x）→「変化なし」（nc）、05 は入力と今の状態（in2）→ 次の状態（nx） */
+   02 は「押す」（in）→ 矢印（go・tip）→ 印が移る（sw）、03 は輪が 1 周（tm）→ 印が移る（sw）、04 は「押す」（in）→ ×（x）→「変化なし」（nc）、
+   05 は入力と今の状態（in2・h1）→ 次の状態（nx・h2）。tip・h1・h2 は線を引き終えたときに出る矢じり */
 .sm-e-a{--how-e:linear(1,1 15%,0 18%,0 52%,1 55%,1)}
 .sm-e-b{--how-e:linear(1,1 15%,0 18%,0 32%,1 35%,1)}
 .sm-e-c{--how-e:linear(1,1 32%,0 35%,0 52%,1 55%,1)}
 .sm-e-in{--how-e:linear(0,0 6%,1 18%,1)}
 .sm-e-go{--how-e:linear(0,0 20%,1 42%,1)}
+.sm-e-tip{--how-e:linear(0,0 41%,1 42%,1)}
+.sm-e-tm{--how-e:linear(0,1 44%,1)}
 .sm-e-sw{--how-e:linear(0,0 44%,1 48%,1)}
 .sm-e-x{--how-e:linear(0,0 24%,1 32%,1)}
 .sm-e-nc{--how-e:linear(0,0 36%,1 46%,1)}
 .sm-e-in2{--how-e:linear(0,1 30%,1)}
+.sm-e-h1{--how-e:linear(0,0 29%,1 30%,1)}
 .sm-e-nx{--how-e:linear(0,0 32%,1 50%,1)}
+.sm-e-h2{--how-e:linear(0,0 49%,1 50%,1)}
 
 /* 動作原理と式の否定の上線 */
 math .sm-ov{border-top:.065em solid currentColor;padding-top:.1em;margin-inline:.05em}

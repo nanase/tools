@@ -86,7 +86,7 @@ export const ALLOWED: Readonly<Record<string, string>> = {
   'red-black-tree': 'ds-ob ds-st m-w',
   regex: 'a-eng a-how a-res a-try g1 na o',
   'relay-logic':
-    'arm blade bp bs capg ccn cname cnt coil cref cref2 dot down hfill hitc hlamp hlx iron jn k-b k-g k-r keyb kn kn2 kvv lamp lc ldg lk lref lx mcoil mlb mr mw nm op ov pcap piv pkey pm pring pt ry-a-ckt ry-a-how ry-a-tt ry-bench ry-hint ry-lg ry-lk ry-op ry-sw skey',
+    'arm blade bp bs capg ccn cname cnt coil cref cref2 dot down hitc hlamp hlx iron jn k-b k-g k-r keyb kn kn2 kvv lamp lc ldg lk lref lx mcoil mlb mr mw nm op ov pcap piv pkey pm pring pt ry-a-ckt ry-a-how ry-a-tt ry-bench ry-hint ry-lg ry-lk ry-op ry-sw skey',
   reverb: 'a-ir a-room bands edc faces fh fn late pick right rvw scn scn-l tri vd w-hard w-open w-soft',
   'rolling-shutter': 'a-cam a-img a-sub ax bar',
   shading: 'a-fur a-lig a-lob a-sph a-trm',

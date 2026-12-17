@@ -13,7 +13,10 @@ const unlit = (e: string): [string, string] => [`sm-k-off ${e}`, `sm-k-offt ${e}
 const ar = (d: string, cls = 'ha'): string => `<path class="${cls}" d="${d}" marker-end="url(#sm-hwa)"/>`;
 /** 始めから順に引かれる線（長さを 1 にして破線で隠す） */
 const draw = (c: string, d: string, e = ''): string =>
-  `<path class="${c} sm-k-draw${e ? ` ${e}` : ''}" pathLength="1" d="${d}"${c === 'ha' ? ' marker-end="url(#sm-hwa)"' : ''}/>`;
+  `<path class="${c} sm-k-draw${e ? ` ${e}` : ''}" pathLength="1" d="${d}"/>`;
+/** 右向きの矢じり（先が x, y）。線を引き終えたときに出す（e はその時間の窓）。marker の矢じりと同じ大きさ */
+const tip = (x: number, y: number, e: string, on = false): string =>
+  `<path class="hah${on ? ' on' : ''} sm-k-tip ${e}" d="M${x - 9} ${y - 4.5}L${x} ${y}L${x - 9} ${y + 4.5}Z"/>`;
 /* 矢印の marker は図ごとに別の id にする。同じ id が 2 つあると参照は最初の図へ向き、その図を隠すとほかの図の矢印が消える。
    矢じり（marker の中）には動きを付けない（Chrome では marker の中の動きが描き直されず、始まりの姿のまま止まる） */
 let figs = 0;
@@ -37,16 +40,16 @@ export const HOW: readonly HowStep[] = [
     h: '入力で移る',
     /* 「押す」が来て、矢印をたどり、印が青から待ちへ移る */
     fig: fig(
-      `${st(36, 46, '青', false, ...lit('sm-e-sw'))}${st(164, 46, '待ち', true, ...unlit('sm-e-sw'))}${draw('ha', 'M55 46H145', 'sm-e-go')}<text class="ht sm-k-in sm-e-in" x="100" y="36" text-anchor="middle">押す</text>`,
+      `${st(36, 46, '青', false, ...lit('sm-e-sw'))}${st(164, 46, '待ち', true, ...unlit('sm-e-sw'))}${draw('ha', 'M55 46H138', 'sm-e-go')}${tip(146, 46, 'sm-e-tip')}<text class="ht sm-k-in sm-e-in" x="100" y="36" text-anchor="middle">押す</text>`,
     ),
     anim: 4,
     p: '押す・入れるといった入力を受けると矢印の先の状態へ移ります。',
   },
   {
     h: '時間で移る',
-    /* 待ちに入ってからの時間を輪が刻む */
+    /* 待ちに入ってからの時間を輪が 1 周刻み、印が待ちから黄へ移る */
     fig: fig(
-      `${st(36, 46, '待ち', true)}${draw('hring', 'M36 22A24 24 0 1 1 12 46')}${st(164, 46, '黄')}${ar('M62 46H145', 'ha hd')}<text class="ht" x="103" y="36" text-anchor="middle">2.5 秒</text>`,
+      `${st(36, 46, '待ち', false, ...lit('sm-e-sw'))}${draw('hring', 'M36 22A24 24 0 1 1 36 70A24 24 0 1 1 36 22', 'sm-e-tm')}${st(164, 46, '黄', true, ...unlit('sm-e-sw'))}${ar('M64 46H145', 'ha hd')}<text class="ht" x="103" y="36" text-anchor="middle">2.5 秒</text>`,
     ),
     anim: 4,
     p: '状態に入ってから 2.5 秒のような決めた時間がたつと次の状態へ移ります。',
@@ -62,11 +65,12 @@ export const HOW: readonly HowStep[] = [
   },
   {
     h: '回路にする',
-    /* 入力と FF の今の状態がゲートに届き、ゲートの出す次の状態が FF に入る */
+    /* 入力（上の入口）と FF の今の状態（下の入口・橙）がゲートに届き、ゲートの出す次の状態が FF に入る。
+       AND の形なので、入力 0（灰）と今の状態 1（橙）から出力は 0（灰） */
     fig: fig(
-      `${draw('hw2', 'M8 46H48', 'sm-e-in2')}<text class="ht" x="8" y="38">入力</text><path class="gb" d="M48 30H66A16 16 0 0 1 66 62H48Z"/>` +
-        `${draw('hw2 on', 'M82 46H116', 'sm-e-nx')}<rect class="gb" x="116" y="26" width="44" height="40" rx="2"/><text class="ht" x="138" y="51" text-anchor="middle">FF</text>` +
-        draw('hw2', 'M160 46H184V74H30V38H48', 'sm-e-in2'),
+      `${draw('hw2', 'M8 38H40', 'sm-e-in2')}${tip(48, 38, 'sm-e-h1')}<text class="ht" x="8" y="32">入力</text><path class="gb" d="M48 30H66A16 16 0 0 1 66 62H48Z"/>` +
+        `${draw('hw2', 'M82 46H108', 'sm-e-nx')}${tip(116, 46, 'sm-e-h2')}<rect class="gb" x="116" y="26" width="44" height="40" rx="2"/><text class="ht" x="138" y="51" text-anchor="middle">FF</text>` +
+        `${draw('hw2 on', 'M160 46H184V74H30V54H40', 'sm-e-in2')}${tip(48, 54, 'sm-e-h1', true)}`,
     ),
     anim: 4,
     p: 'FF が状態を覚え、入力と今の状態からゲートが次の状態を決めます。',

@@ -21,28 +21,40 @@ const tag = (svg: string, c: string, add: readonly (string | undefined)[]): stri
     return a ? `${m} ${a}` : m;
   });
 };
+/** 列の符号の中の、前の列から変わった桁 */
+const hb = (d: string): string => `<tspan class="km-hb">${d}</tspan>`;
 /** 行番号 k のマスの値の文字にクラスを足す */
 const cell = (svg: string, k: number, c: string): string =>
   svg.replace(new RegExp(`(data-k="${k}"><rect[^>]*/><text class="km-cv)`), `$1 ${c}`);
 
 export const HOW: readonly (readonly [string, string, string, number?])[] = [
   [
-    '1 の行が最小項',
+    '1 のマスが最小項',
     cell(kmapSvg(3, mk(3, [6]), [{ t: { v: 6, m: 0 }, c: 0, inset: 2, cls: 'km-k-lasso' }], o()), 6, 'km-k-pop'),
-    `出力が 1 の行 1 つは A · B · ${ov('C')} のような AND 1 個で表せます。`,
+    `出力が 1 のマス 1 つは A · B · ${ov('C')} のような AND 1 個で表せ、これを最小項といいます。`,
     4,
   ],
   [
-    /* 線が左から伸び、行き着いた列の符号が 00・01・11・10 の順に出る */
+    /* 線が左から伸び、行き着いた列の符号が 00・01・11・10 の順に出る。前の符号から変わった桁を橙にし、伸び切ると矢じりが出る */
     'となりは 1 変数だけ違う',
     tag(
       kmapSvg(3, mk(3, []), [], {
         ...o(),
-        extra: (g) => `<path class="km-arr km-k-draw" pathLength="1" d="M${g.ox + 12} ${g.oy - 22}h${3 * g.S}"/>`,
+        extra: (g) => {
+          const x = g.ox + 12 + 3 * g.S,
+            y = g.oy - 22;
+          return (
+            `<path class="km-arr km-k-draw" pathLength="1" d="M${g.ox + 12} ${y}H${x - 3}"/>` +
+            `<path class="km-ah km-k-end" d="M${x - 4} ${y - 3.5}L${x + 3} ${y}L${x - 4} ${y + 3.5}Z"/>`
+          );
+        },
       }),
       'km-hd',
       [undefined, 'km-k-hd1', 'km-k-hd2', 'km-k-hd3'],
-    ),
+    )
+      .replace(/(km-k-hd1"[^>]*>)01</, (_, a) => `${a}0${hb('1')}<`)
+      .replace(/(km-k-hd2"[^>]*>)11</, (_, a) => `${a}${hb('1')}1<`)
+      .replace(/(km-k-hd3"[^>]*>)10</, (_, a) => `${a}1${hb('0')}<`),
     '00・01・11・10 と並ぶグレイコードの順なので、となりのマスは 1 変数だけ違います。',
     4.5,
   ],
@@ -50,7 +62,7 @@ export const HOW: readonly (readonly [string, string, string, number?])[] = [
     /* 囲みが A · B · C̄ の 1 マスから、となりの A · B · C へ伸びる */
     'まとめると変数が減る',
     kmapSvg(3, mk(3, [6, 7]), [{ t: { v: 6, m: 1 }, c: 1, inset: 2, cls: 'km-k-wl' }], o()),
-    `A · B · ${ov('C')} + A · B · C = A · B のように、となりの 2 マスをまとめると変数が 1 つ減ります。`,
+    'となりの 2 マスをまとめると A · B のように変数が 1 つ減ります。',
     4,
   ],
   [
@@ -60,7 +72,7 @@ export const HOW: readonly (readonly [string, string, string, number?])[] = [
       /<rect class="km-lp[^"]*km-k-gy"[^>]*\/>/,
       '<g class="km-k-gx">$&</g>',
     ),
-    '4 マスでまとめると 2 変数、8 マスでまとめると 3 変数が消えます。',
+    '2 マスで 1 変数、4 マスで 2 変数、8 マスで 3 変数が消えます。',
     4.5,
   ],
   [
@@ -72,14 +84,18 @@ export const HOW: readonly (readonly [string, string, string, number?])[] = [
       'km-k-bl',
       'km-k-br',
     ]),
-    '左右の端と上下の端もとなりなので、四隅の 4 マスも 1 つにまとまります。',
+    '左右の端どうしと上下の端どうしもとなりなので、四隅の 4 マスも 1 つにまとまります。',
     4,
   ],
   [
-    /* 囲みが左端の 1 から X の 2 マスを越えて右端の 1 まで伸びる */
+    /* 囲みが左端の 1 から X の 2 マスを越えて右端の 1 まで伸び、伸び切ると下に式が出る */
     'X はまとめやすい方へ',
-    kmapSvg(3, mk(3, [4, 6], [5, 7]), [{ t: { v: 4, m: 3 }, c: 4, inset: 2, cls: 'km-k-wr' }], o()),
-    'X を 1 とみなすと囲みが大きくなって式は A だけになります。',
+    kmapSvg(3, mk(3, [4, 6], [5, 7]), [{ t: { v: 4, m: 3 }, c: 4, inset: 2, cls: 'km-k-wr' }], {
+      ...o(),
+      extra: (g) =>
+        `<text class="km-eq k4 km-k-end" x="${g.ox + 2 * g.S}" y="${g.oy + 2 * g.S + 11}" text-anchor="middle">= A</text>`,
+    }),
+    'どちらでもよい X を 1 とみなすと囲みが大きくなって式は A だけになります。',
     4,
   ],
   [
@@ -92,14 +108,18 @@ export const HOW: readonly (readonly [string, string, string, number?])[] = [
     4,
   ],
   [
-    /* 止まった絵には片方の解の囲みしかなく、2 通りを動きで見せられないので動かさない */
+    /* もう一方の解の囲みを先に見せ、それが消えてから今の解の囲みが出る（もう一方の解は止まった絵では見えない） */
     '解が 2 通りのことも',
     kmapSvg(
       3,
       two,
-      minimize(two, 3, 'sop').sols[0].map((t, j) => ({ t, c: j, inset: 2 })),
+      [
+        ...minimize(two, 3, 'sop').sols[1].map((t, j) => ({ t, c: j + 3, inset: 2, cls: 'km-k-alt' })),
+        ...minimize(two, 3, 'sop').sols[0].map((t, j) => ({ t, c: j, inset: 2, cls: 'km-k-sol' })),
+      ],
       o(),
     ),
     'どの 1 も 2 つの主項で覆える形では最小の解が 2 通りあります。',
+    5,
   ],
 ];

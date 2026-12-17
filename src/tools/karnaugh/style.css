@@ -147,6 +147,10 @@
 .km-a-how .km-map .km-hd,.km-a-how .km-map .km-vn{font-size:9px}
 .km-a-how .km-map .km-c{cursor:default}
 .km-a-how .km-map .km-lp{stroke-width:2}
+/* 列の符号の変わった桁・線の矢じり・囲みの式 */
+.km-a-how .km-map .km-hb{fill:var(--km-on)}
+.km-a-how .km-map .km-ah{fill:var(--km-on)}
+.km-a-how .km-map .km-eq{font:700 10px var(--sans);fill:var(--kc)}
 .ov{text-decoration:overline}
 
 /* しくみの図の動き（押した図だけが動く。styles/how.css の --how-k）。keyframes には始まりの姿だけを書き、終わりは止まった絵に着く */
@@ -154,8 +158,8 @@
 .km-k-lasso{--how-k:km-k-lasso;--how-e:var(--how-eml);transform-box:fill-box;transform-origin:center}
 .km-k-draw{--how-k:km-k-draw;stroke-dasharray:1 1}
 /* 列の符号は、左から伸びる線（0〜65%）が行き着いたときに出る */
-.km-k-hd1{--how-k:km-k-hd;--how-e:linear(0,0 12%,1 22%,1)}
-.km-k-hd2{--how-k:km-k-hd;--how-e:linear(0,0 33%,1 43%,1)}
+.km-k-hd1{--how-k:km-k-hd;--how-e:linear(0,0 13%,1 23%,1)}
+.km-k-hd2{--how-k:km-k-hd;--how-e:linear(0,0 35%,1 45%,1)}
 .km-k-hd3{--how-k:km-k-hd;--how-e:linear(0,0 55%,1 65%,1)}
 .km-k-wl{--how-k:km-k-wl;transform-box:fill-box;transform-origin:right center}
 .km-k-wr{--how-k:km-k-wr;transform-box:fill-box;transform-origin:left center}
@@ -165,10 +169,17 @@
 .km-k-tr{--how-k:km-k-tr}
 .km-k-bl{--how-k:km-k-bl}
 .km-k-br{--how-k:km-k-br}
+.km-k-end{--how-k:km-k-end;--how-e:linear(0,0 60%,1 65%,1)}
+/* もう一方の解の囲みは止まった絵では見えない。初めに見せて 25〜35% で消し、今の解の囲みは 40〜65% で出る */
+.km-k-alt{--how-k:km-k-alt;--how-e:linear(0,0 25%,1 35%,1);opacity:0}
+.km-k-sol{--how-k:km-k-sol;--how-e:linear(0,0 40%,1 65%,1)}
 @keyframes km-k-pop{from{transform:scale(2.2);opacity:0}}
 @keyframes km-k-lasso{from{transform:scale(1.4);opacity:0}}
 @keyframes km-k-draw{from{stroke-dashoffset:1px}}
 @keyframes km-k-hd{from{opacity:0}}
+@keyframes km-k-end{from{opacity:0}}
+@keyframes km-k-alt{from{opacity:1}}
+@keyframes km-k-sol{from{opacity:0}}
 /* 1 マスの幅から伸びる */
 @keyframes km-k-wl{from{transform:scaleX(.5)}}
 @keyframes km-k-wr{from{transform:scaleX(.25)}}

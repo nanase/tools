@@ -109,14 +109,21 @@
 .ry-mini .hlamp{fill:var(--surface);stroke:var(--ink-2);stroke-width:1.4}
 .ry-mini .hlamp.on{fill:var(--lc-on);stroke:var(--lc-on)}
 .ry-mini .hlx{stroke:var(--ink-3);stroke-width:1.1}
-.ry-mini .hfill{fill:var(--lc-on-soft);stroke:none}
+.ry-mini .rl-coil{fill:var(--surface);stroke:var(--ink-2);stroke-width:1.4}
+.ry-mini .rl-coil.on{fill:var(--lc-on-soft);stroke:var(--lc-on)}
+/* 同じリレーで動く接点の点線・チャタリングの閉と開の高さの補助線 */
+.ry-mini .rl-lk{fill:none;stroke:var(--ink-3);stroke-width:1.2;stroke-dasharray:3 3}
+.ry-mini .rl-hg{fill:none;stroke:var(--line-2);stroke-width:1;stroke-dasharray:2 3}
 
 /* しくみの図の動き（押した図だけが動く。styles/how.css の --how-k）。keyframes には始まりの姿だけを書き、終わりは止まった絵に着く。
-   rl-k-* は何が動くか、rl-e-* はいつ動くか（a 0〜30%・b 30〜65%・on 65% の直前に入る・off 30% の直後に切れる。無ければ 0〜65%） */
+   rl-k-* は何が動くか、rl-e-* はいつ動くか（a 0〜30%・b 30〜65%・c 40〜65%・s15・s30・s40 はその時点の直後に、s65 は 65% の直前に切り替わる。無ければ 0〜65%） */
 .rl-k-draw{--how-k:rl-k-draw;stroke-dasharray:1 1}
 .rl-k-shut{--how-k:rl-k-shut}
 .rl-k-open{--how-k:rl-k-open}
 .rl-k-flip{--how-k:rl-k-flip}
+.rl-k-swup{--how-k:rl-k-swup}
+.rl-k-swdn{--how-k:rl-k-swdn}
+.rl-k-link{--how-k:rl-k-link}
 .rl-k-arm{--how-k:rl-k-arm}
 .rl-k-coil{--how-k:rl-k-coil}
 .rl-k-wire{--how-k:rl-k-wire}
@@ -124,25 +131,30 @@
 .rl-k-cut{--how-k:rl-k-cut}
 .rl-k-lit{--how-k:rl-k-lit}
 .rl-k-dim{--how-k:rl-k-dim}
-.rl-k-fade{--how-k:rl-k-fade}
 .rl-e-a{--how-e:linear(0,1 30%,1)}
 .rl-e-b{--how-e:var(--how-eml)}
-.rl-e-on{--how-e:linear(0,0 62%,1 65%,1)}
-.rl-e-off{--how-e:linear(0,0 30%,1 33%,1)}
+.rl-e-c{--how-e:linear(0,0 40%,1 65%,1)}
+.rl-e-s15{--how-e:linear(0,0 15%,1 18%,1)}
+.rl-e-s30{--how-e:linear(0,0 30%,1 33%,1)}
+.rl-e-s40{--how-e:linear(0,0 40%,1 43%,1)}
+.rl-e-s65{--how-e:linear(0,0 62%,1 65%,1)}
 @keyframes rl-k-draw{from{stroke-dashoffset:1px}}
 /* 開いた刃（-24°）から閉じる・閉じた刃から開く・下の端子から上の端子へ */
 @keyframes rl-k-shut{from{transform:rotate(-24deg)}}
 @keyframes rl-k-open{from{transform:rotate(24deg)}}
 @keyframes rl-k-flip{from{transform:rotate(29.9deg)}}
+/* 線の入れ替えの刃（上下の端子の間は 20.4°）と、2 枚の刃の中ほどを結ぶ点線（復帰で 41、動作で 23 の長さ） */
+@keyframes rl-k-swup{from{transform:rotate(20.4deg)}}
+@keyframes rl-k-swdn{from{transform:rotate(-20.4deg)}}
+@keyframes rl-k-link{from{transform:scaleY(1.78)}}
 /* 復帰した接極子（svg.ts の armAngle） */
 @keyframes rl-k-arm{from{transform:rotate(13deg)}}
-@keyframes rl-k-coil{from{fill:var(--ry-copper-2);stroke:var(--ry-copper)}}
+@keyframes rl-k-coil{from{fill:var(--surface);stroke:var(--ink-3)}}
 @keyframes rl-k-wire{from{stroke:var(--ink-3)}}
 @keyframes rl-k-blade{from{stroke:var(--ink)}}
 @keyframes rl-k-cut{from{stroke:var(--lc-on)}}
 @keyframes rl-k-lit{from{fill:var(--surface);stroke:var(--ink-2)}}
 @keyframes rl-k-dim{from{fill:var(--lc-on);stroke:var(--lc-on)}}
-@keyframes rl-k-fade{from{opacity:0}}
 
 /* 動作原理と式の否定の上線 */
 /* 狭い画面: 左右の余白を詰め、入力 2 個までの回路（幅 324）は横にスクロールさせずに収める */
