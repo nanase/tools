@@ -63,7 +63,7 @@ const lights = LIGHTS.map(([k, n]) => [k, n] as const);
     </Panel>
 
     <Panel hid="hd-how" title="しくみ" class="a-how">
-      <HowSteps id="wb-how" steps={STEPS.map((s) => ({ h: s.h, fig: `<canvas role="img" aria-label="${s.h}"></canvas>`, p: s.p, anim: true }))} />
+      <HowSteps id="wb-how" steps={STEPS.map((s) => ({ h: s.h, fig: `<canvas role="img" aria-label="${s.h}"></canvas>`, p: s.p, anim: s.still ? undefined : true }))} />
     </Panel>
 
     <Collapsible hid="hd-thy" title="動作原理と式">

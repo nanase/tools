@@ -82,6 +82,12 @@ export function mountHowAnim(host: HTMLElement, figs: readonly HowFig[], o: HowA
       else stop(s);
     }
   });
+  /* ここより先に図が押されていれば（知らせを受ける前に押された）、色を読んでからその図を動かす */
+  const pressed = cards.find((s) => s.el.hasAttribute('data-on'));
+  if (pressed) {
+    o.prepare?.();
+    start(pressed);
+  }
   /* 見えてから描く（画素ごとの計算が重い図があるため） */
   let shown = false;
   const all = (): void => {

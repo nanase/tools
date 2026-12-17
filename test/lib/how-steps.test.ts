@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { centerScroll, DRAG, fitHeight, isDrag, nearestStop, PEEK, stepScroll } from '../../src/lib/ui/how-steps';
+import {
+  centerScroll,
+  DRAG,
+  fitHeight,
+  isDrag,
+  lastOnly,
+  MouseDrag,
+  nearestStop,
+  PEEK,
+  refocus,
+  stepScroll,
+} from '../../src/lib/ui/how-steps';
 
 /* しくみの枠の段の計算（lib/ui/how-steps.ts）。段は幅 600、工程は幅 244・間 20 で、左端の工程から 264 ずつ並ぶ */
 const ROW = { start: 100, size: 600 };
@@ -88,5 +99,97 @@ describe('縦の段の高さ', () => {
 
   it('工程が 4 つ未満なら高さを決めない', () => {
     expect(fitHeight([10, 130, 250], 100, 6)).toBeNull();
+  });
+});
+
+describe('マウスで引く操作', () => {
+  /** 左のボタンを押している間の PointerEvent.buttons */
+  const L = 1;
+
+  it('押した指のイベントだけを見る', () => {
+    const d = new MouseDrag();
+    d.down(1, 100, 50, 0);
+    expect(d.move(2, 300, 50, L, false)).toEqual({ t: 'skip' });
+    expect(d.own(2)).toBe(false);
+    expect(d.own(1)).toBe(true);
+  });
+
+  it('押していなければ何もしない', () => {
+    expect(new MouseDrag().move(1, 300, 50, L, false)).toEqual({ t: 'skip' });
+  });
+
+  it(`${DRAG}px 動くまでは押しただけで、越えたら引き始め、そのあとは引き続ける`, () => {
+    const d = new MouseDrag();
+    d.down(1, 100, 50, 40);
+    expect(d.move(1, 97, 51, L, false)).toEqual({ t: 'press' });
+    expect(d.move(1, 80, 50, L, false)).toEqual({ t: 'drag', pos: 60, first: true });
+    expect(d.move(1, 98, 50, L, false)).toEqual({ t: 'drag', pos: 42, first: false });
+    expect(d.end()).toBe(true);
+  });
+
+  it('縦の段では縦の動きでスクロールする', () => {
+    const d = new MouseDrag();
+    d.down(1, 100, 50, 40);
+    expect(d.move(1, 100, 20, L, true)).toEqual({ t: 'drag', pos: 70, first: true });
+  });
+
+  it('段の外で離して戻ってきたら（ボタンが離れていたら）終える', () => {
+    const d = new MouseDrag();
+    d.down(1, 100, 50, 0);
+    expect(d.move(1, 140, 50, 0, false)).toEqual({ t: 'end' });
+    expect(d.end()).toBe(false);
+    expect(d.active).toBe(false);
+    expect(d.move(1, 160, 50, L, false)).toEqual({ t: 'skip' });
+  });
+
+  it('押しただけで離せば、引いたことにしない', () => {
+    const d = new MouseDrag();
+    d.down(1, 100, 50, 0);
+    d.move(1, 102, 50, L, false);
+    expect(d.end()).toBe(false);
+  });
+
+  it('押し直すと前の引いた状態を残さない', () => {
+    const d = new MouseDrag();
+    d.down(1, 100, 50, 0);
+    d.move(1, 150, 50, L, false);
+    d.down(1, 100, 50, 0);
+    expect(d.move(1, 101, 50, L, false)).toEqual({ t: 'press' });
+  });
+});
+
+describe('前の操作の後始末', () => {
+  it('次の操作を始めたら、前の操作の後始末はしない', () => {
+    const turn = lastOnly();
+    const log: string[] = [];
+    const a = turn(() => log.push('a'));
+    const b = turn(() => log.push('b'));
+    a();
+    b();
+    expect(log).toEqual(['b']);
+  });
+
+  it('次の操作が無ければ後始末をする', () => {
+    const turn = lastOnly();
+    let n = 0;
+    turn(() => n++)();
+    expect(n).toBe(1);
+  });
+});
+
+describe('矢印が消えたときのフォーカス', () => {
+  it('フォーカスのある矢印が消えたら、反対の矢印へ移す', () => {
+    expect(refocus('next', true, false)).toBe('prev');
+    expect(refocus('prev', false, true)).toBe('next');
+  });
+
+  it('反対の矢印も無ければ段へ移す', () => {
+    expect(refocus('next', false, false)).toBe('row');
+    expect(refocus('prev', false, false)).toBe('row');
+  });
+
+  it('矢印が残るか、矢印にフォーカスが無ければ移さない', () => {
+    expect(refocus('next', false, true)).toBeNull();
+    expect(refocus(null, false, false)).toBeNull();
   });
 });

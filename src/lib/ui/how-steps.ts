@@ -51,6 +51,78 @@ export function fitHeight(tops: readonly number[], last: number, pad: number): n
   return Math.round(tops[3] - tops[0] + last * PEEK + pad);
 }
 
+/** 端の矢印を出し入れした後のフォーカスの移り先。f はフォーカスのある矢印、s・e は前・次の矢印を出すか。
+ * フォーカスのある矢印が消えるときは反対の矢印へ、それも無ければ段へ移す。移さなくてよければ null */
+export function refocus(f: 'prev' | 'next' | null, s: boolean, e: boolean): 'prev' | 'next' | 'row' | null {
+  if (f === 'prev' && !s) return e ? 'next' : 'row';
+  if (f === 'next' && !e) return s ? 'prev' : 'row';
+  return null;
+}
+
+/** 最後に始めた操作の後始末だけを通す。返す関数で包んだ処理は、そのあとにもう一度呼ばれると何もしない */
+export function lastOnly(): (fn: () => void) => () => void {
+  let n = 0;
+  return (fn) => {
+    const me = ++n;
+    return () => {
+      if (me === n) fn();
+    };
+  };
+}
+
+/** マウスで引く操作の動き */
+export type DragMove =
+  /** 押した指のイベントではない */
+  | { t: 'skip' }
+  /** ボタンが離れていた（段の外で離した） */
+  | { t: 'end' }
+  /** まだ押しただけ */
+  | { t: 'press' }
+  /** 引いている。pos はスクロール位置、first は引き始め */
+  | { t: 'drag'; pos: number; first: boolean };
+
+/** マウスで引く 1 回の操作。押した指（pointerId）のイベントだけを見て、DRAG px 動くまでは押したとみなす */
+export class MouseDrag {
+  #s: { id: number; x: number; y: number; p: number } | null = null;
+  #dragged = false;
+
+  get active(): boolean {
+    return this.#s !== null;
+  }
+
+  /** 押した。p はそのときのスクロール位置 */
+  down(id: number, x: number, y: number, p: number): void {
+    this.#s = { id, x, y, p };
+    this.#dragged = false;
+  }
+
+  /** 動いた。buttons は PointerEvent.buttons で、左のボタンが離れていれば終わりとみなす */
+  move(id: number, x: number, y: number, buttons: number, vertical: boolean): DragMove {
+    const s = this.#s;
+    if (!s || id !== s.id) return { t: 'skip' };
+    if (!(buttons & 1)) return { t: 'end' };
+    const dx = x - s.x;
+    const dy = y - s.y;
+    const first = !this.#dragged;
+    if (first && !isDrag(dx, dy)) return { t: 'press' };
+    this.#dragged = true;
+    return { t: 'drag', pos: s.p - (vertical ? dy : dx), first };
+  }
+
+  /** 押した指のイベントか */
+  own(id: number): boolean {
+    return this.#s?.id === id;
+  }
+
+  /** 終える。引いていたかを返す */
+  end(): boolean {
+    const d = this.#s !== null && this.#dragged;
+    this.#s = null;
+    this.#dragged = false;
+    return d;
+  }
+}
+
 const smooth = (): ScrollBehavior => (RM.matches ? 'instant' : 'smooth');
 
 /** スクロールが止まってから fn を呼ぶ。scrollend の無いブラウザでは時間で待つ */
@@ -92,6 +164,8 @@ export function mountHowSteps(g: HTMLElement): void {
     row.dispatchEvent(new CustomEvent<HTMLElement | null>(HOW_PLAY, { detail: li }));
   };
   const syncRM = (): void => {
+    /* 押せなくなる図のボタンにフォーカスがあれば、段へ移す（無効にするとフォーカスの行き場が無くなる） */
+    if (RM.matches && buttons.some((b) => b === document.activeElement)) row.focus({ preventScroll: true });
     for (const b of buttons) b.disabled = RM.matches;
     if (RM.matches) play(null);
   };
@@ -113,12 +187,11 @@ export function mountHowSteps(g: HTMLElement): void {
     const s = max > 1 && p > 1;
     const e = max > 1 && p < max - 1;
     row.dataset.more = [s ? 'start' : '', e ? 'end' : ''].join(' ').trim();
-    /* 押した矢印が端で隠れるときは、反対の矢印へ移す */
-    const f = document.activeElement;
+    const a = document.activeElement;
     prev.hidden = !s;
     next.hidden = !e;
-    if (f === prev && !s && e) next.focus({ preventScroll: true });
-    if (f === next && !e && s) prev.focus({ preventScroll: true });
+    const to = refocus(a === prev ? 'prev' : a === next ? 'next' : null, s, e);
+    if (to) ({ prev, next, row })[to].focus({ preventScroll: true });
   };
   const by = (dir: 1 | -1): void => {
     const li = steps[0];
@@ -129,50 +202,67 @@ export function mountHowSteps(g: HTMLElement): void {
   next.addEventListener('click', () => by(1));
   row.addEventListener('scroll', update, { passive: true });
 
-  /* マウスで引いて送る。引いている間はスクロールのそろえを外し、離したら近い工程の中央に寄せる */
-  let start: { x: number; y: number; p: number; id: number } | null = null;
-  let dragged = false;
-  row.addEventListener('pointerdown', (e) => {
-    if (e.pointerType !== 'mouse' || e.button !== 0) return;
-    start = { x: e.clientX, y: e.clientY, p: pos(), id: e.pointerId };
-    dragged = false;
-  });
-  row.addEventListener('pointermove', (e) => {
-    if (!start || e.pointerId !== start.id) return;
-    const dx = e.clientX - start.x;
-    const dy = e.clientY - start.y;
-    if (!dragged) {
-      if (!isDrag(dx, dy)) return;
-      dragged = true;
+  /* マウスで引いて送る。引いている間はスクロールのそろえを外し、離したら近い工程の中央に寄せる。
+     段の外で離すこともあるので、押した後の動きと離したのは window で受ける */
+  const drag = new MouseDrag();
+  const turn = lastOnly();
+  /** 寄せ終えたらそろえを戻す。次に引き始めたら、前の操作の分は戻さない */
+  let restore = (): void => {};
+  /** 引いたあとに来るクリックを捨てる */
+  let swallow = false;
+  const finish = (): void => {
+    listen(false);
+    if (!drag.end()) return;
+    const to = nearestStop(stops(), pos());
+    const done = restore;
+    if (Math.abs(to - pos()) < 1) done();
+    else {
+      afterScroll(row, done);
+      scrollTo(to);
+    }
+    swallow = true;
+    setTimeout(() => {
+      swallow = false;
+    }, 0);
+  };
+  const onMove = (e: PointerEvent): void => {
+    const m = drag.move(e.pointerId, e.clientX, e.clientY, e.buttons, vertical());
+    if (m.t === 'end') finish();
+    if (m.t !== 'drag') return;
+    if (m.first) {
+      restore = turn(() => row.classList.remove('how-drag'));
       row.setPointerCapture(e.pointerId);
       row.classList.add('how-drag');
       getSelection()?.removeAllRanges();
     }
-    if (vertical()) row.scrollTop = start.p - dy;
-    else row.scrollLeft = start.p - dx;
-  });
-  const end = (): void => {
-    if (!start) return;
-    start = null;
-    if (!dragged) return;
-    const to = nearestStop(stops(), pos());
-    const restore = (): void => row.classList.remove('how-drag');
-    if (Math.abs(to - pos()) < 1) restore();
-    else {
-      afterScroll(row, restore);
-      scrollTo(to);
-    }
-    /* 引いたあとに来るクリックを捨ててから戻す */
-    setTimeout(() => {
-      dragged = false;
-    }, 0);
+    if (vertical()) row.scrollTop = m.pos;
+    else row.scrollLeft = m.pos;
   };
-  row.addEventListener('pointerup', end);
-  row.addEventListener('pointercancel', end);
+  const onUp = (e: PointerEvent): void => {
+    if (drag.own(e.pointerId)) finish();
+  };
+  const listen = (on: boolean): void => {
+    if (on) {
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+      window.addEventListener('pointercancel', onUp);
+      window.addEventListener('blur', finish);
+    } else {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
+      window.removeEventListener('blur', finish);
+    }
+  };
+  row.addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    drag.down(e.pointerId, e.clientX, e.clientY, pos());
+    listen(true);
+  });
   row.addEventListener(
     'click',
     (e) => {
-      if (!dragged) return;
+      if (!swallow) return;
       e.preventDefault();
       e.stopPropagation();
     },

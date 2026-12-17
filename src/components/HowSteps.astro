@@ -25,7 +25,7 @@ const FIT =
 ---
 <div class="how-g">
   <button class="how-ar how-pv" type="button" aria-label="前の工程へ" hidden><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M18.5 10.5 13 16l5.5 5.5" /></svg></button>
-  <ol class:list={['how', { 'how-land': landscape }]} id={id}>
+  <ol class:list={['how', { 'how-land': landscape }]} id={id} tabindex="-1">
     {steps.map((s, i) => {
       const n = String(i + 1).padStart(2, '0');
       return (
