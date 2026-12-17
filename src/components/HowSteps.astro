@@ -1,6 +1,8 @@
 ---
 /**
- * しくみの枠の工程を番号付きのカードで並べる。side で図を左に置く。
+ * しくみの枠の工程を「01」からの番号を付けて 1 段に並べる。決まりは design/page.md の「しくみの枠」、見た目は styles/how.css、
+ * 動き（押した図の再生・中央寄せ・矢印・引いて送る）は lib/ui/how-steps.ts。
+ * 動く図（anim のある工程）だけを button で包む。landscape は横長の図の段で、図面を浅くする。
  * html は文（p）を HTML として入れる（文の中に記号の装飾があるページだけ）
  */
 import type { HowStep } from '@lib/ui/how';
@@ -8,26 +10,49 @@ import '../styles/how.css';
 
 interface Props {
   steps: readonly HowStep[];
-  side?: boolean;
+  landscape?: boolean;
   html?: boolean;
   id?: string;
 }
-const { steps, side, html, id } = Astro.props;
+const { steps, landscape, html, id } = Astro.props;
 const paras = (p: HowStep['p']) => (typeof p === 'string' ? [p] : p);
+/* 縦の段の高さを、描く前に決める（後から決めると下の枠が動く）。式は lib/ui/how-steps.ts の fitHeight と同じ */
+const FIT =
+  "(function(g){var o=g.querySelector('.how'),s=o.children,c=getComputedStyle(o);" +
+  'if(s.length<4||!o.clientWidth||!/^row/.test(c.gridAutoFlow))return;' +
+  'var a=s[0].getBoundingClientRect(),d=s[3].getBoundingClientRect();' +
+  "o.style.maxHeight=Math.round(d.top-a.top+d.height*.3+parseFloat(c.paddingTop))+'px'})(document.currentScript.parentElement)";
 ---
-<ol class:list={['how', { 'how-side': side }]} id={id}>
-  {steps.map((s, i) => {
-    const head = <h3 class="how-h"><b class="how-n">{i + 1}</b>{s.h}</h3>;
-    const body = (
-      <Fragment>
-        {paras(s.p).map((p) => (html ? <p set:html={p} /> : <p>{p}</p>))}
-        {s.sub && <p class="how-sub">{s.sub}</p>}
-      </Fragment>
-    );
-    return side ? (
-      <li class="how-c">{s.fig && <Fragment set:html={s.fig} />}<div>{head}{body}</div></li>
-    ) : (
-      <li class="how-c">{head}{s.fig && <Fragment set:html={s.fig} />}{body}</li>
-    );
-  })}
-</ol>
+<div class="how-g">
+  <button class="how-ar how-pv" type="button" aria-label="前の工程へ" hidden><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M18.5 10.5 13 16l5.5 5.5" /></svg></button>
+  <ol class:list={['how', { 'how-land': landscape }]} id={id} tabindex="-1">
+    {steps.map((s, i) => {
+      const n = String(i + 1).padStart(2, '0');
+      return (
+        <li class="how-s" style={typeof s.anim === 'number' ? `--how-cy:${s.anim}s` : undefined}>
+          <h3 class="how-t"><b class="how-no">{n}</b>{s.h}</h3>
+          {s.fig && (
+            <div class="how-f">
+              {s.anim ? (
+                <button type="button" class="how-b" aria-pressed="false" aria-label={`${n} ${s.h}の図を動かす`} set:html={s.fig} />
+              ) : (
+                <Fragment set:html={s.fig} />
+              )}
+            </div>
+          )}
+          <div class="how-d">
+            {paras(s.p).map((p) => (html ? <p set:html={p} /> : <p>{p}</p>))}
+            {s.sub && <p class="how-sub">{s.sub}</p>}
+          </div>
+        </li>
+      );
+    })}
+  </ol>
+  <button class="how-ar how-nx" type="button" aria-label="次の工程へ" hidden><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M13.5 10.5 19 16l-5.5 5.5" /></svg></button>
+  <script is:inline data-cfasync="false" set:html={FIT} />
+</div>
+
+<script>
+  import { mountAllHowSteps } from '@lib/ui/how-steps';
+  mountAllHowSteps();
+</script>

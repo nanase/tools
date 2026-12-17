@@ -67,8 +67,7 @@
 .pl-wrap.fs-on .pl-stage{height:100%;border-radius:0}
 
 /* しくみの絵 */
-.pl-steps .how{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
-.pl-steps .how svg{flex:none;width:60px;height:54px;overflow:visible}
+.pl-steps .how svg{width:100px;height:90px;overflow:visible}
 .pl-steps .how svg *{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .pl-steps .how .gl{stroke:var(--screen-ink);stroke-width:1.5}
 .pl-steps .how .gf{fill:var(--inset);stroke:none}

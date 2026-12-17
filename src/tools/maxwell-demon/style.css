@@ -53,10 +53,8 @@
 .mxd-2{display:grid;gap:18px 16px;grid-template-columns:minmax(0,1fr)}
 #mxd .prow{--sw:0px;--uw:56px}
 
-/* きっかけ・しくみ */
-/* 工程が 4 つなので、空いた列を残さず幅いっぱいに広げる */
-.mxd-steps .how{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
-.mxd-steps .how svg{flex:none;width:60px;height:54px;overflow:visible}
+/* きっかけ・しくみ。60 × 54 の絵を図面の大きさに合わせて広げる */
+.mxd-steps .how svg{width:100px;height:90px;overflow:visible}
 .mxd-steps .how svg *{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .mxd-steps .how .w{stroke:var(--screen-ink);stroke-width:3.5;stroke-linecap:butt}
 .mxd-steps .how .bx{stroke:var(--screen-ink);stroke-width:1.5}

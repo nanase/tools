@@ -43,8 +43,7 @@
 .a-out .wb-g dt{float:none;margin-right:auto}
 .a-out .wb-g dd{margin-left:12px}
 
-#wb-how{--how-min:340px}
-#wb-how canvas{display:block;width:172px;height:104px;border-radius:2px;background:var(--screen)}
+#wb-how canvas{max-width:172px;aspect-ratio:172/104;border-radius:2px;background:var(--screen)}
 
 /* 右の列が項目名を 1 行に収められる幅（約 370 px）になるのは、ページの幅が最大（1,180 px）のときから */
 @media (min-width:1180px){

@@ -49,8 +49,7 @@
 .pm-stage.fs-on{display:flex;flex-direction:column}
 .pm-stage.fs-on .pm-box{flex:1;min-height:0}
 .pm-stage.fs-on #pm-cv{height:100%;aspect-ratio:auto}
-#pm-how{--how-min:340px}
-#pm-how canvas{display:block;width:172px;height:104px;border-radius:2px;background:var(--screen)}
+#pm-how canvas{max-width:172px;aspect-ratio:172/104;border-radius:2px;background:var(--screen)}
 /* スマートフォン: 図を正方形にし、切り替えは種類の下に並べる */
 @media (--max-720){
   #pm-cv{aspect-ratio:1}

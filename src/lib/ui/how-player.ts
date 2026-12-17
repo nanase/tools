@@ -4,7 +4,7 @@
  * 進みのバー（#how-trk・#how-fill・#how-th）・名前（#how-name）・説明（#how-cap）は、ページが `id` を合わせて持つ。
  * 固定の `id` を引くので、1 ページに 1 本だけ作る。
  * 工程の番号と経過時間を持ち、図の描き方はページが決める（毎フレーム advance() で進めて、i・t・u を読んで描く）。
- * カードに指を乗せて動かす lib/ui/how-anim.ts とは別のもの
+ * 押した図だけを動かす lib/ui/how-steps.ts・how-anim.ts とは別のもの
  */
 
 import { $, $$, setText } from './dom';

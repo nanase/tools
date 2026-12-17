@@ -36,7 +36,7 @@
 .sbar .td-lo{color:var(--td-lo)}
 
 /* しくみの絵 */
-.td-how .how svg{display:block;width:100%;max-height:84px;margin-bottom:6px}
+.td-how .how svg{max-height:84px}
 .td-how .se{fill:var(--td-sea)}
 .td-how .ld{fill:var(--td-land)}
 .td-how .mo{fill:var(--td-moon);stroke:var(--ink-3);stroke-width:1}

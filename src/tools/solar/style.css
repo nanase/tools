@@ -48,7 +48,7 @@
 .ss-stage canvas{display:block;max-width:100%}
 
 /* しくみの図 */
-#ss-how svg{display:block;width:100%;height:auto;max-height:110px}
+#ss-how svg{max-width:250px}
 #ss-how svg *{stroke-linecap:round}
 #ss-how .o{fill:none;stroke:var(--line-2);stroke-width:1.2}
 #ss-how .a{fill:none;stroke:var(--ink-2);stroke-width:1.6}
@@ -60,6 +60,20 @@
 #ss-how .ve{fill:var(--ss-ve)}
 #ss-how .lt{fill:var(--ss-sun);opacity:.3}
 #ss-how .dk{fill:var(--ink-3);opacity:.3}
+/* 図の動き（押した図だけが動く。styles/how.css の --how-k）。keyframes には始まりの姿だけを書き、終わりは止まった絵に着く */
+.ss-k-ray{--how-k:ss-k-ray;stroke-dasharray:1 1}
+.ss-k-late{--how-k:ss-k-late;--how-e:var(--how-eml)}
+.ss-k-near{--how-k:ss-k-near;transform-box:fill-box;transform-origin:center}
+.ss-k-beam{--how-k:ss-k-beam}
+.ss-k-lit{--how-k:ss-k-lit;--how-e:var(--how-eml)}
+.ss-k-glow{--how-k:ss-k-glow;transform-box:fill-box;transform-origin:center}
+@keyframes ss-k-ray{from{stroke-dashoffset:1px;opacity:0}}
+@keyframes ss-k-late{from{opacity:0}}
+/* 遠いときの金星（左の小さな円）の位置と大きさから */
+@keyframes ss-k-near{from{transform:translateX(-90px) scale(.19)}}
+@keyframes ss-k-beam{from{transform:translateX(16px);opacity:0}}
+@keyframes ss-k-lit{from{opacity:0}}
+@keyframes ss-k-glow{from{transform:scale(.3)}}
 
 /* 広い画面では年表と上から見た図を横に並べる */
 @media (--min-900){

@@ -87,3 +87,26 @@
 .sf-hw-c2{fill:var(--ch2)}
 .sf-hw-lc{fill:var(--sf-low)}
 .sf-hw-wt{fill:var(--warn)}
+
+/* しくみの図の動き（押した図だけが動く。styles/how.css の --how-k）。keyframes には始まりの姿だけを書き、終わりは止まった絵に着く */
+.sf-k-fade{--how-k:sf-k-fade}
+.sf-k-late{--how-k:sf-k-late;--how-e:var(--how-eml)}
+.sf-k-fill{--how-k:sf-k-fill}
+.sf-k-flow{--how-k:sf-k-flow}
+.sf-k-prime{--how-k:sf-k-prime}
+.sf-k-push{--how-k:sf-k-push}
+.sf-k-bub{--how-k:sf-k-bub;--how-e:var(--how-eml);transform-box:fill-box;transform-origin:center}
+.sf-k-rise{--how-k:sf-k-rise}
+.sf-k-drain{--how-k:sf-k-drain}
+.sf-k-draw{--how-k:sf-k-draw;stroke-dasharray:1 1}
+@keyframes sf-k-fade{from{opacity:0}}
+@keyframes sf-k-late{from{opacity:0}}
+@keyframes sf-k-fill{from{opacity:.2}}
+/* 流れの光の破線（5 12）の 8 周期分 */
+@keyframes sf-k-flow{from{stroke-dashoffset:136px}}
+@keyframes sf-k-prime{from{stroke-dashoffset:60px;opacity:.15}}
+@keyframes sf-k-push{from{transform:translateY(-12px);opacity:.2}}
+@keyframes sf-k-bub{from{transform:scale(0)}}
+@keyframes sf-k-rise{from{transform:translateY(22px);opacity:0}}
+@keyframes sf-k-drain{from{stroke-dashoffset:51px}}
+@keyframes sf-k-draw{from{stroke-dashoffset:1px}}
