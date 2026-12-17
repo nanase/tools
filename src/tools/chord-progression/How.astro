@@ -27,17 +27,17 @@ const STEPS: { h: string; svg: string; p: string; vh?: number }[] = [
   {
     h: '和音の地図',
     svg: `${tri([8, 50, 46, 50, 27, 17], 'S', 'F', 27, 39)}${tri([46, 50, 65, 17, 27, 17], 'T', 'Am', 46, 28)}${tri([46, 50, 84, 50, 65, 17], 'T', 'C', 65, 39)}${tri([84, 50, 103, 17, 65, 17], 'T', 'Em', 84, 28)}${tri([84, 50, 122, 50, 103, 17], 'D', 'G', 103, 39)}${['F', 'C', 'G', 'D'].map((t, i) => note(8 + i * 38, 62, t)).join('')}${['A', 'E', 'B'].map((t, i) => note(27 + i * 38, 10, t)).join('')}`,
-    p: '格子の点は音。右へ完全 5 度、右上へ長 3 度。上向きの三角形は長三和音、下向きは短三和音',
+    p: '格子の点は右へ完全 5 度・右上へ長 3 度ずつ上がり、上向きの三角形が長三和音で下向きが短三和音です。',
   },
   {
     h: '隣の和音',
     svg: `${tri([56, 34, 75, 4, 37, 4], 'T', 'Am', 56, 14)}${tri([94, 34, 113, 4, 75, 4], 'T', 'Em', 94, 14)}${tri([56, 34, 94, 34, 75, 64], 'S', 'Cm', 75, 44)}<path class="cp-htri cp-hT cp-hcur" d="M56 34L94 34L75 4z"/><text class="cp-ht" x="75" y="28" text-anchor="middle">C</text>`,
-    p: '辺でとなり合う和音は 2 音が同じ。1 音だけ動かして移る',
+    p: '辺でとなり合う和音は 2 音が同じなので 1 音だけ動かして移れます。',
   },
   {
     h: '機能',
     svg: `${box(4, 22, 40, 22, 'T', 'T')}${box(55, 22, 40, 22, 'S', 'S')}${box(106, 22, 40, 22, 'D', 'D')}${arr(44, 55, 33)}${arr(95, 106, 33)}<path class="cp-hl" d="M126 44V54H24V49" stroke-width="2"/><path class="cp-hh" d="M24 44l-4 6h8z"/><text class="cp-hs" x="10" y="16">落ち着く</text><text class="cp-hs" x="108" y="16">戻りたい</text>`,
-    p: 'トニック・サブドミナント・ドミナントの 3 つの役割。地図の色はこの役割',
+    p: '地図の色はトニック・サブドミナント・ドミナントの 3 つの役割を表します。',
   },
   {
     h: 'つながりの強さ',
@@ -51,13 +51,13 @@ const STEPS: { h: string; svg: string; p: string; vh?: number }[] = [
           `<path class="cp-hl${lv === 1 ? ' d' : ''}" d="M34 33L${100 - 5} ${Number(y) + 9}" stroke-width="${[0, 1.2, 2.2, 3.6][Number(lv)]}"/>${box(100, Number(y), 34, 18, String(f), String(t))}`,
       )
       .join('')}`,
-    p: '和声の教科書の表から 3 段。地図では定番ほど太い枠で光る',
+    p: '和音のつながりを和声の教科書の表から 3 段に分け、地図では定番ほど太い枠で光らせます。',
   },
   {
     h: '緊張と解決',
     vh: 74,
     svg: `<rect class="cp-hbg" x="0" y="0" width="150" height="74" rx="4"/><g transform="translate(0 8)"><path class="cp-hg" d="M4 40H146"/><path class="cp-hrail" d="M4 36H30C38 36 36 24 44 24H66C74 24 72 10 80 10H104C112 10 110 36 118 36H146"/>${box(4, 46, 34, 18, 'T', 'Ⅰ')}${box(40, 46, 34, 18, 'S', 'Ⅳ')}${box(76, 46, 34, 18, 'D', 'Ⅴ')}${box(112, 46, 34, 18, 'T', 'Ⅰ')}<path class="cp-hl" d="M116 34V18" stroke-width="1.5"/><rect class="cp-hh" x="116" y="12" width="26" height="12" rx="2"/><text class="cp-hfl" x="129" y="21" text-anchor="middle">解決</text><g transform="translate(94 10)"><rect class="cp-hcar" x="-8" y="-9.6" width="16" height="7.2" rx="2.4"/><circle class="cp-hwh" cx="-4.8" cy="-2.1" r="2.1"/><circle class="cp-hwh" cx="4.8" cy="-2.1" r="2.1"/></g></g>`,
-    p: 'ドミナントで高く、トニックで低い。ドミナントからトニックへ落ちる所が解決（終止）',
+    p: '緊張はドミナントで高くトニックで低く、ドミナントからトニックへ落ちる所が解決（終止）です。',
   },
   {
     h: 'バンド',
@@ -65,7 +65,7 @@ const STEPS: { h: string; svg: string; p: string; vh?: number }[] = [
       ([n, v], r) =>
         `<text class="cp-hs" x="2" y="${12 + r * 15}">${n}</text>${v.map((on, i) => `<circle class="${on ? `cp-hd cp-h${['D', 'S', 'T', 'T'][r]}` : 'cp-ho'}" cx="${40 + i * 6.8}" cy="${8 + r * 15}" r="${on ? 2.6 : 1.4}"/>`).join('')}`,
     ).join(''),
-    p: 'スタイルの型（1 小節 16 歩）に和音の音を当てて 4 人で弾く',
+    p: 'スタイルの型（1 小節 16 歩）に和音の音を当ててドラム・ベース・鍵盤・ギターで弾きます。',
   },
 ];
 ---

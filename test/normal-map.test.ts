@@ -128,11 +128,12 @@ describe('入力', () => {
 });
 
 describe('しくみ', () => {
-  it('5 工程で、文に句点を付けない', () => {
+  it('5 工程で、題に句点を付けず、解説文は句点で終わる 1 文', () => {
     expect(STEPS).toHaveLength(5);
     for (const s of STEPS) {
       expect(s.h.includes('。'), s.h).toBe(false);
-      expect(s.p.includes('。'), s.p).toBe(false);
+      expect(s.p.match(/。/g)?.length, s.p).toBe(1);
+      expect(s.p.endsWith('。'), s.p).toBe(true);
     }
   });
 });

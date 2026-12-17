@@ -5,7 +5,7 @@
  */
 export interface Step {
   t: string;
-  p: string[];
+  p: string;
   svg: string;
 }
 
@@ -50,7 +50,7 @@ const sum = (x: number) => PULSES.reduce((v, [c, a]) => v + a * sinc((x - c) / 2
 export const HOW: readonly Step[] = [
   {
     t: '標本化',
-    p: ['音の波を決まった間隔で測り、数の列にします。', '1 秒に測る回数をサンプリング周波数 fs と呼びます。'],
+    p: '音の波を決まった間隔で測って数の列にし、1 秒に測る回数をサンプリング周波数 fs と呼びます。',
     svg: svg(
       `<path class="smp-l2" d="${path(slow)}"/>${stems(
         slow,
@@ -60,20 +60,14 @@ export const HOW: readonly Step[] = [
   },
   {
     t: '復元',
-    p: [
-      '標本ごとに sinc という山を置いて足し合わせると、点と点の間がなめらかにつながった波になります。',
-      'この山はほかの標本の位置でちょうど 0 になるので、標本の値は変わりません。',
-    ],
+    p: '標本ごとに sinc という山を置いて足すと、点と点の間がなめらかにつながった波になります。',
     svg: svg(
       `${PULSES.map(([c, a]) => `<path class="smp-lt" d="${path((x) => a * sinc((x - c) / 20))}"/>`).join('')}<path class="smp-l1" d="${path(sum)}"/>${PULSES.map(([c, a]) => dot(c, Y0 - a)).join('')}`,
     ),
   },
   {
     t: '同じ点を通る別の波',
-    p: [
-      'ところが、標本の点を通る波は 1 つではありません。',
-      '周波数 f の波と fs − f の波は、どの標本の位置でも同じ値になります。',
-    ],
+    p: '標本の点を通る波は 1 つではなく、周波数 f と fs − f の波はどの標本でも同じ値になります。',
     svg: svg(
       `<path class="smp-l2 smp-thin" d="${path(fast)}"/><path class="smp-lw" d="${path(alias)}"/>${stems(
         alias,
@@ -83,47 +77,35 @@ export const HOW: readonly Step[] = [
   },
   {
     t: '複製が並ぶ',
-    p: [
-      'そのため、標本化した列のスペクトルには f のほかに fs − f、fs + f、2fs − f … の複製が並びます。',
-      '標本だけからは、どれが元の成分かを区別できません。',
-    ],
+    p: '標本化した列のスペクトルには f と区別できない fs − f、fs + f … の複製が並びます。',
     svg: svg(
       `${axis}<path class="smp-l2" d="M26 58V22"/><path class="smp-lgr" d="M70 58V22M130 58V22"/><path class="smp-l0 smp-dsh" d="M100 14V60"/>${t(26, 16, 'f')}${t(70, 16, 'fs−f')}${t(100, 10, 'fs')}${t(130, 16, 'fs+f')}`,
     ),
   },
   {
     t: 'いちばん低い成分を復元',
-    p: ['そこで復元では、0 にいちばん近い成分を元の波とみなします。', 'f がいちばん低ければ、元どおりの波になります。'],
+    p: '復元では 0 にいちばん近い成分を元の波とみなし、f がいちばん低ければ元どおりになります。',
     svg: svg(
       `${axis}<path class="smp-l1" d="M26 58V22"/><path class="smp-lgr" d="M70 58V22M130 58V22"/><path class="smp-l0 smp-dsh" d="M100 14V60"/><path class="smp-l0" d="M48 8H32" marker-end="url(#smp-ah)"/>${t(26, 16, 'f')}${t(70, 16, 'fs−f')}${t(100, 10, 'fs')}${t(130, 16, 'fs+f')}`,
     ),
   },
   {
     t: '2 倍の理由',
-    p: [
-      'fs を下げると複製 fs − f が f に近づき、fs = 2f でちょうど重なります。',
-      'つまり、元の波を復元できるのは fs が f の 2 倍より大きいときだけです。',
-    ],
+    p: 'fs = 2f で複製 fs − f が f と重なるので、復元できるのは fs が 2f より大きいときだけです。',
     svg: svg(
       `${axis}<path class="smp-l2" d="M40 58V22"/><path class="smp-lgr" d="M86 58V22"/><path class="smp-l0 smp-dsh" d="M120 14V60"/>${dim(6, 40, 48, 'smp-l2')}${dim(86, 120, 34, 'smp-l0')}${t(23, 44, 'f')}${t(103, 30, 'f')}${t(120, 10, 'fs')}`,
     ),
   },
   {
     t: '折り返し',
-    p: [
-      'fs が 2f より小さいと、複製 fs − f のほうが低くなります。',
-      'すると、元と違う周波数の波が復元されます。これをエイリアシング（折り返し）と呼びます。',
-    ],
+    p: 'fs が 2f より小さいと複製 fs − f のほうが低くなり、元と違う周波数の波が復元されます。',
     svg: svg(
       `${axis}<path class="smp-l2" d="M70 58V22"/><path class="smp-lw" d="M40 58V22"/><path class="smp-l0 smp-dsh" d="M110 14V60"/><path class="smp-l0" d="M108 18Q76 6 44 18" marker-end="url(#smp-ah)"/>${t(76, 30, 'f')}${t(26, 40, 'fs−f')}${t(118, 10, 'fs')}`,
     ),
   },
   {
     t: '入力のローパス',
-    p: [
-      '矩形波のように高い成分を限りなく含む音では、どれかの成分が必ず折り返します。',
-      'したがって、標本化の前にローパスで fs の半分より高い成分を除いておきます。',
-    ],
+    p: '矩形波は倍音が限りなく続くので、標本化の前にローパスで fs の半分より高い成分を除きます。',
     svg: svg(
       `${axis}<path class="smp-l2" d="M24 58V24"/><path class="smp-l2 smp-dsh" d="M60 58V30M96 58V40"/><path class="smp-l0" d="M6 20H40Q46 20 48 58"/>`,
     ),
