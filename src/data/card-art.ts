@@ -15,6 +15,7 @@ import * as cc from '@lib/cards/arts/cc';
 import * as cp from '@lib/cards/arts/cp';
 import * as cpu from '@lib/cards/arts/cpu';
 import * as crp from '@lib/cards/arts/crp';
+import * as cs from '@lib/cards/arts/cs';
 import * as ct from '@lib/cards/arts/ct';
 import * as cv from '@lib/cards/arts/cv';
 import * as dm from '@lib/cards/arts/dm';
@@ -213,6 +214,7 @@ const ARTS = {
   aa,
   tf,
   ss,
+  cs,
 } satisfies Record<string, ArtModule>;
 
 /** 図柄のキー（data/tools.ts の ic） */

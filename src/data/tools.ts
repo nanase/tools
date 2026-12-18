@@ -504,7 +504,7 @@ const LIST = [
     t: 'JPEG',
     d: 'JPEG に符号化する過程を順に解説して圧縮の結果と画質を比べます',
     ic: 'jp',
-    r: ['png', 'image-optimizer', 'image-corruption', 'wavelet-denoise'],
+    r: ['png', 'image-optimizer', 'image-corruption', 'color-space'],
     k: 'jpeg jpg 画像 圧縮 image compression dct 離散コサイン変換 量子化 quantization ハフマン huffman ジグザグ zigzag ycbcr 色差 間引き chroma subsampling 4:2:0 ブロックノイズ psnr',
   },
   {
@@ -576,7 +576,7 @@ const LIST = [
     t: 'プリズムとレンズ',
     d: 'プリズムやレンズを置いて光の分かれ方を見ます',
     ic: 'prl',
-    r: ['lens', 'halo', 'raytracing', 'focusing-mask'],
+    r: ['lens', 'halo', 'raytracing', 'color-space'],
     k: 'prism lens optics プリズム レンズ 光学 ペンタプリズム pentaprism 半円形レンズ 半円レンズ semicircular 分光 spectrum スペクトル 虹 rainbow 分散 dispersion 屈折 refraction 屈折率 refractive index スネルの法則 snell 反射 reflection 全反射 total internal reflection 臨界角 critical angle フレネル fresnel 部分反射 凸レンズ 凹レンズ 焦点 焦点距離 focal length 色収差 chromatic aberration 凹面鏡 concave mirror 平面鏡 ハーフミラー beam splitter 水滴 droplet 光ファイバー optical fiber ニュートン newton 白色光 白い光 レーザー laser 波長 wavelength sellmeier セルマイヤー bk7 sf11 クラウンガラス フリントガラス アクリル ダイヤモンド 幾何光学 光線 ray 光学ベンチ',
   },
   {
@@ -612,7 +612,7 @@ const LIST = [
     t: 'デモザイク',
     d: 'ベイヤー配列から RGB を復元する 6 つの手法を比べます',
     ic: 'dm',
-    r: ['image-convolution', 'white-balance', 'lens', 'sampling-theorem'],
+    r: ['image-convolution', 'white-balance', 'color-space', 'sampling-theorem'],
     k: 'demosaic demosaicing デモザイク デモザイキング ベイヤー bayer cfa color filter array カラーフィルタ raw 現像 イメージセンサ image sensor 補間 interpolation 最近傍 nearest バイリニア bilinear malvar he cutler mhc hamilton adams vng variable number of gradients ahd adaptive homogeneity 偽色 false color モアレ moire ジャギー jaggies ジッパー zipper 光学ローパスフィルタ olpf ローパス 色差 メディアン median psnr cpsnr cielab ΔE',
   },
   {
@@ -630,8 +630,17 @@ const LIST = [
     t: 'ホワイトバランス',
     d: '光の色に合わせて写真の白を白に戻します',
     ic: 'wb',
-    r: ['demosaic', 'shading', 'prism-lens', 'rolling-shutter'],
+    r: ['demosaic', 'shading', 'prism-lens', 'color-space'],
     k: 'white balance ホワイトバランス wb awb オートホワイトバランス auto white balance 色温度 color temperature ケルビン kelvin ミレッド mired 色かぶり 色かぶり補正 tint グリーン マゼンタ 色の転び 色転び グレーワールド gray world grey world ホワイトパッチ white patch レティネックス retinex スポイト カスタムホワイトバランス マニュアルホワイトバランス プリセット 太陽光 日陰 曇天 電球 白熱電球 蛍光灯 led ろうそく 混合光 ミックス光 mixed lighting 黒体放射 black body プランク planck 昼光 daylight d65 cie 分光 スペクトル spectrum 分光反射率 reflectance 分光感度 spectral sensitivity raw ゲイン gain 色順応 chromatic adaptation von kries フォン・クリース 相関色温度 cct mccamy カメラ camera 写真 photo',
+  },
+  {
+    id: 'color-space',
+    c: '画像・光学',
+    t: '色空間',
+    d: '画像の色が色空間ごとにどう広がるかを見比べます',
+    ic: 'cs',
+    r: ['white-balance', 'prism-lens', 'demosaic', 'jpeg'],
+    k: 'color space 色空間 カラースペース 色の立体 color solid srgb rgb 立方体 hsv hsb hsl 色相 hue 彩度 saturation chroma 明度 value lightness 円柱 円錐 双円錐 cielab lab l*a*b* lch cielch oklab oklch xyz cie 1931 色度図 chromaticity diagram xy スペクトル軌跡 spectral locus 主波長 dominant wavelength 補色主波長 色域 gamut display p3 dci-p3 白色点 white point d65 ガンマ gamma 線形 linear 色差 delta e ΔE 色票 colorchecker カラーチェッカー ヒストグラム histogram 分布 画素 ピクセル pixel 色の変換 color conversion 16 進 hex カラーコード',
   },
 
   {

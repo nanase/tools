@@ -1,0 +1,112 @@
+---
+import Collapsible from '@components/Collapsible.astro';
+import LedToggle from '@components/LedToggle.astro';
+import Panel from '@components/Panel.astro';
+import Seg from '@components/Seg.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '../tools/color-space/style.css';
+import { SAMPLES } from '../tools/color-space/samples';
+import Theory from '../tools/color-space/Theory.astro';
+
+const SEL_ICON =
+  '<svg viewBox="0 0 14 14" aria-hidden="true"><rect x="1.5" y="2.5" width="11" height="9" rx="1" stroke-dasharray="2 1.6"/></svg>';
+const RANGE_ICON =
+  '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 3v8M12 3v8" stroke-dasharray="2 1.6"/><path d="M4 7h6M8.5 5.5 10 7 8.5 8.5M5.5 5.5 4 7l1.5 1.5"/></svg>';
+---
+<ToolLayout id="color-space" note="見本の写真は、画像生成で作った画像です。実在の場所や物を写したものではありません。">
+  <Fragment slot="desc">画像の色を立体と色度図に並べて色の表し方を見比べます。</Fragment>
+
+  <div class="tgrid" id="cs-grid">
+    <Panel hid="hd-solid" title="色の立体" fixed>
+      <LedToggle slot="aux" id="cs-tour" label="自動切り替え" />
+      <LedToggle slot="aux" id="cs-spin" label="回転" />
+      <div class="cs-ctl">
+        <Seg id="cs-sp" label="色空間" class="cs-sp" choices={[['rgb', 'sRGB'], ['hsv', 'HSV'], ['hsl', 'HSL'], ['lab', 'CIELAB'], ['ok', 'OKLCH']]} value="rgb" />
+        <div class="cs-grp"><span class="cs-lbl" id="cs-sh-l">形</span><Seg id="cs-sh" labelledby="cs-sh-l" class="cs-sans" choices={[['cyl', '円柱'], ['cone', '円錐']]} value="cyl" /></div>
+        <div class="cs-grp"><span class="cs-lbl" id="cs-vw-l">表示</span><Seg id="cs-vw" labelledby="cs-vw-l" class="cs-sans" choices={[['face', '面'], ['net', '網'], ['pix', '画素']]} value="pix" /></div>
+        <LedToggle id="cs-shade" label="陰影" on />
+      </div>
+      <div class="cs-main">
+        <div>
+          <div class="cs-fig cs-stage">
+            <canvas id="cs-cv" tabindex="0" role="img" aria-label="sRGB の色の立体。ドラッグで回転、ホイールとピンチで拡大・縮小"></canvas>
+            <div class="cs-zoom" role="group" aria-label="拡大・縮小">
+              <button type="button" id="cs-zin" aria-label="拡大" title="拡大"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg></button>
+              <button type="button" id="cs-zout" aria-label="縮小" title="縮小"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10"/></svg></button>
+              <button type="button" id="cs-zrst" aria-label="初めの向きと大きさ" title="初めの向きと大きさ"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6.5A5 5 0 1 1 3 9.5"/><path d="M3 3v3.5h3.5"/></svg></button>
+              <span class="cs-zv hw" id="cs-zv" data-ph="×6.0"></span>
+            </div>
+            <p class="cs-tip" aria-hidden="true"><span class="cs-fine">ドラッグで回転 · Shift で移動 · ダブルクリックで戻す</span><span class="cs-coarse">1 本指で回転 · 2 本指で移動と拡大</span></p>
+          </div>
+          <div class="cs-under">
+            <p class="sbar cs-leg" id="cs-leg"></p>
+            <div class="cs-cut">
+              <LedToggle id="cs-cut" label="断面" />
+              <span class="sl cs-cutsl"><input type="range" id="cs-cuty" min="0.02" max="0.98" step="0.005" value="0.5" aria-label="断面の高さ" disabled /></span>
+              <span class="hw cs-cutv" id="cs-cutv" data-ph="(R+G+B)/3 0.500"></span>
+            </div>
+          </div>
+        </div>
+        <div class="cs-side">
+          <div class="cs-sub">
+            <Seg id="cs-smp" label="見本の絵" class="cs-sans" choices={SAMPLES.map((s) => [s.id, s.name] as const)} value={SAMPLES[0].id} />
+            <label class="chip cs-file"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 10V2.5M5 5.5l3-3 3 3M2.5 10.5v3h11v-3"/></svg>画像の読み込み<input type="file" id="cs-file" accept="image/*" aria-label="画像の読み込み" /></label>
+          </div>
+          <div>
+            <div class="cs-fig cs-pic" id="cs-picbox">
+              <canvas id="cs-pic" width="320" height="200" role="img" aria-label="絵。押した画素の色を立体と図に追加、ドラッグで範囲の選択"></canvas>
+              <canvas id="cs-dim" width="320" height="200" aria-hidden="true"></canvas>
+              <canvas id="cs-mk" aria-hidden="true"></canvas>
+              <p class="cs-perr" id="cs-perr" role="status" hidden></p>
+            </div>
+            <div class="cs-cap"><span id="cs-pname"></span><span class="hw" id="cs-psz" data-ph="400 × 400 · 64,000 画素"></span></div>
+            <div class="cs-cap"><span class="cs-how"><span><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="M7 4.5v5M4.5 7h5"/></svg><span id="cs-padd">画素の色の追加</span></span><span class="cs-fine"><Fragment set:html={SEL_ICON} />範囲の選択</span><button type="button" class="chip cs-sm cs-br cs-coarse" aria-pressed="false" title="入れると、色度図と絵を指でなぞって範囲を選びます。切るとページを送ります"><Fragment set:html={SEL_ICON} />範囲の選択</button></span><button type="button" class="chip cs-sm" id="cs-selx2" hidden>選択の解除</button></div>
+          </div>
+          <div>
+            <div class="cs-list" id="cs-list"></div>
+            <div class="cs-add">
+              <label class="chip"><i aria-hidden="true"></i><span id="cs-addl">色の追加</span><input type="color" id="cs-add" value="#7a4cc2" aria-label="色の追加" /></label>
+              <span class="aux cs-addn">◎ で近い色<span class="cs-nw">（ΔE OK &lt; 0.05）</span>の選択 · <span class="cs-nw">最大 6 色</span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </Panel>
+
+    <Panel hid="hd-lk" title="色度図と分布">
+      <div class="cs-sel"><span class="cs-lbl">選択</span><span class="cs-selt cs-none" id="cs-selt" aria-live="polite">なし</span><button type="button" class="chip" id="cs-selx" disabled>解除</button></div>
+      <div class="cs-lk">
+        <div>
+          <div class="cs-hh"><b>CIE 1931 xy</b><span class="cs-how"><span class="cs-fine"><Fragment set:html={SEL_ICON} />範囲の選択</span><button type="button" class="chip cs-sm cs-br cs-coarse" aria-pressed="false" title="入れると、色度図と絵を指でなぞって範囲を選びます。切るとページを送ります"><Fragment set:html={SEL_ICON} />範囲の選択</button></span></div>
+          <div class="cs-fig cs-xy"><canvas id="cs-xy" role="img" aria-label="CIE 1931 xy 色度図。スペクトルの軌跡と波長、sRGB と Display P3 の三角、絵の画素と載せた色、選んでいる色の主波長。ドラッグで範囲の選択"></canvas></div>
+          <p class="sbar lg cs-xyleg"><span><i></i>sRGB</span><span><i class="cs-d"></i>Display P3</span><span><i class="cs-pt"></i>D65</span><span><i class="cs-dw"></i>選んでいる色の主波長</span><span>波長 nm</span></p>
+        </div>
+        <div class="cs-hs">
+          <div>
+            <div class="cs-hh"><b id="cs-hhue">色相 H（HSV）</b><span class="cs-how"><span><Fragment set:html={RANGE_ICON} />範囲の選択</span><span class="aux hw cs-gray" id="cs-gray" data-ph="低クロマ 100.0 %"></span></span></div>
+            <div class="cs-fig cs-h"><canvas id="cs-hue" role="img" aria-label="色相の分布。ドラッグで範囲の選択"></canvas></div>
+          </div>
+          <div>
+            <div class="cs-hh"><b id="cs-hlt">RGB の平均 (R+G+B)/3</b><span class="cs-how"><span><Fragment set:html={RANGE_ICON} />範囲の選択</span></span></div>
+            <div class="cs-fig cs-h"><canvas id="cs-lt" role="img" aria-label="明るさの分布。ドラッグで範囲の選択"></canvas></div>
+          </div>
+        </div>
+      </div>
+    </Panel>
+
+    <Panel hid="hd-tbl" title="同じ色の座標">
+      <span slot="aux" class="aux">白色点 D65</span>
+      <div class="cs-tblw"><table class="cs-tbl" id="cs-tbl"></table></div>
+    </Panel>
+
+    <Collapsible hid="hd-thy" title="動作原理と式">
+      <Theory />
+    </Collapsible>
+  </div>
+
+  <Fragment slot="script">
+    <script>
+      import '../tools/color-space/client';
+    </script>
+  </Fragment>
+</ToolLayout>

@@ -13,6 +13,7 @@ export const PREFIX: Readonly<Record<string, string>> = {
   biquad: 'bq',
   'chord-progression': 'cp',
   clustering: 'cl',
+  'color-space': 'cs',
   colorcode: 'cc',
   convolution: 'cv',
   counter: 'ct',
