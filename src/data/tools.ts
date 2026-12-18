@@ -20,6 +20,7 @@ export const CATS = [
   'CG',
   '天文',
   '物理',
+  '化学',
   '機械',
   'アルゴリズム',
   'データ構造',
@@ -395,7 +396,7 @@ const LIST = [
     t: '配線の発熱',
     d: '電流を流した導線の発熱と熱の広がりを計算します',
     ic: 'wh',
-    r: ['pcb-coil', 'passive-combination', 'maxwell-demon', 'timer555'],
+    r: ['pcb-coil', 'passive-combination', 'maxwell-demon', 'periodic-table'],
     k: 'ジュール熱 温度上昇 許容電流 溶断 ヒューズ 表皮効果 対流 放射 プルーム 銅線 電線 パターン 基板 プリント基板 ipc-2152 joule heating ampacity fusing current trace temperature',
   },
   {
@@ -504,7 +505,7 @@ const LIST = [
     t: 'JPEG',
     d: 'JPEG に符号化する過程を順に解説して圧縮の結果と画質を比べます',
     ic: 'jp',
-    r: ['png', 'image-optimizer', 'image-corruption', 'wavelet-denoise'],
+    r: ['png', 'image-optimizer', 'image-corruption', 'color-space'],
     k: 'jpeg jpg 画像 圧縮 image compression dct 離散コサイン変換 量子化 quantization ハフマン huffman ジグザグ zigzag ycbcr 色差 間引き chroma subsampling 4:2:0 ブロックノイズ psnr',
   },
   {
@@ -576,7 +577,7 @@ const LIST = [
     t: 'プリズムとレンズ',
     d: 'プリズムやレンズを置いて光の分かれ方を見ます',
     ic: 'prl',
-    r: ['lens', 'halo', 'raytracing', 'focusing-mask'],
+    r: ['lens', 'halo', 'raytracing', 'color-space'],
     k: 'prism lens optics プリズム レンズ 光学 ペンタプリズム pentaprism 半円形レンズ 半円レンズ semicircular 分光 spectrum スペクトル 虹 rainbow 分散 dispersion 屈折 refraction 屈折率 refractive index スネルの法則 snell 反射 reflection 全反射 total internal reflection 臨界角 critical angle フレネル fresnel 部分反射 凸レンズ 凹レンズ 焦点 焦点距離 focal length 色収差 chromatic aberration 凹面鏡 concave mirror 平面鏡 ハーフミラー beam splitter 水滴 droplet 光ファイバー optical fiber ニュートン newton 白色光 白い光 レーザー laser 波長 wavelength sellmeier セルマイヤー bk7 sf11 クラウンガラス フリントガラス アクリル ダイヤモンド 幾何光学 光線 ray 光学ベンチ',
   },
   {
@@ -612,7 +613,7 @@ const LIST = [
     t: 'デモザイク',
     d: 'ベイヤー配列から RGB を復元する 6 つの手法を比べます',
     ic: 'dm',
-    r: ['image-convolution', 'white-balance', 'lens', 'sampling-theorem'],
+    r: ['image-convolution', 'white-balance', 'color-space', 'sampling-theorem'],
     k: 'demosaic demosaicing デモザイク デモザイキング ベイヤー bayer cfa color filter array カラーフィルタ raw 現像 イメージセンサ image sensor 補間 interpolation 最近傍 nearest バイリニア bilinear malvar he cutler mhc hamilton adams vng variable number of gradients ahd adaptive homogeneity 偽色 false color モアレ moire ジャギー jaggies ジッパー zipper 光学ローパスフィルタ olpf ローパス 色差 メディアン median psnr cpsnr cielab ΔE',
   },
   {
@@ -630,8 +631,17 @@ const LIST = [
     t: 'ホワイトバランス',
     d: '光の色に合わせて写真の白を白に戻します',
     ic: 'wb',
-    r: ['demosaic', 'shading', 'prism-lens', 'rolling-shutter'],
+    r: ['demosaic', 'shading', 'prism-lens', 'color-space'],
     k: 'white balance ホワイトバランス wb awb オートホワイトバランス auto white balance 色温度 color temperature ケルビン kelvin ミレッド mired 色かぶり 色かぶり補正 tint グリーン マゼンタ 色の転び 色転び グレーワールド gray world grey world ホワイトパッチ white patch レティネックス retinex スポイト カスタムホワイトバランス マニュアルホワイトバランス プリセット 太陽光 日陰 曇天 電球 白熱電球 蛍光灯 led ろうそく 混合光 ミックス光 mixed lighting 黒体放射 black body プランク planck 昼光 daylight d65 cie 分光 スペクトル spectrum 分光反射率 reflectance 分光感度 spectral sensitivity raw ゲイン gain 色順応 chromatic adaptation von kries フォン・クリース 相関色温度 cct mccamy カメラ camera 写真 photo',
+  },
+  {
+    id: 'color-space',
+    c: '画像・光学',
+    t: '色空間',
+    d: '画像の色が色空間ごとにどう広がるかを見比べます',
+    ic: 'cs',
+    r: ['white-balance', 'prism-lens', 'demosaic', 'jpeg'],
+    k: 'color space 色空間 カラースペース 色の立体 color solid srgb rgb 立方体 hsv hsb hsl 色相 hue 彩度 saturation chroma 明度 value lightness 円柱 円錐 双円錐 cielab lab l*a*b* lch cielch oklab oklch xyz cie 1931 色度図 chromaticity diagram xy スペクトル軌跡 spectral locus 主波長 dominant wavelength 補色主波長 色域 gamut display p3 dci-p3 白色点 white point d65 ガンマ gamma 線形 linear 色差 delta e ΔE 色票 colorchecker カラーチェッカー ヒストグラム histogram 分布 画素 ピクセル pixel 色の変換 color conversion 16 進 hex カラーコード',
   },
 
   {
@@ -734,7 +744,7 @@ const LIST = [
     t: '天体衝突',
     d: '衝突の条件からクレーターと噴出物の行方を計算します',
     ic: 'imp',
-    r: ['moon', 'thunder', 'maxwell-demon', 'jupiter'],
+    r: ['moon', 'periodic-table', 'thunder', 'maxwell-demon'],
     k: '天体衝突 impact crater クレーター 衝突クレーター cratering giant impact 巨大衝突 衝突盆地 basin 軌道 脱出速度 escape 隕石 小惑星 asteroid meteorite 衝突体 impactor 断面 cross section 衝撃波 shock wave 掘削 excavation 崩壊 collapse 噴出物 ejecta 中央丘 central peak ピークリング peak ring 単純クレーター 複雑クレーター simple complex 入射角 大気圏突入 atmospheric entry 空中爆発 airburst スケーリング則 pi scaling チクシュルーブ chicxulub リース ries バリンジャー barringer meteor crater ティコ tycho tillotson 状態方程式 mpm material point method 粒子法 音響流動化 acoustic fluidization 天文 astronomy シミュレーション simulation',
   },
   {
@@ -779,7 +789,7 @@ const LIST = [
     t: 'マクスウェルの悪魔',
     d: '熱力学法則に反するとされた悪魔の破綻を再現します',
     ic: 'mxd',
-    r: ['siphon', 'wire-heating', 'bifurcation', 'impact'],
+    r: ['siphon', 'periodic-table', 'wire-heating', 'bifurcation'],
     k: "maxwell's demon maxwell demon マクスウェル 悪魔 デーモン 熱力学 thermodynamics 第二法則 second law エントロピー entropy 情報 information ビット bit 記憶 消去 erasure ランダウアー landauer ベネット bennett シラード szilard エンジン engine 永久機関 perpetual motion 第二種永久機関 気体 分子 gas molecule マクスウェル分布 maxwell-boltzmann 温度 temperature 圧力 pressure 統計力学 statistical mechanics 物理 physics",
   },
   {
@@ -788,8 +798,17 @@ const LIST = [
     t: 'サイフォン',
     d: '水を管で持ち上げて流す仕組みを身近な物と冷泉で見ます',
     ic: 'sf',
-    r: ['maxwell-demon', 'impact', 'transmission', 'tide'],
+    r: ['maxwell-demon', 'periodic-table', 'impact', 'tide'],
     k: 'サイフォン サイホン siphon syphon 間欠冷泉 間歇冷泉 間欠泉 intermittent spring periodic spring rhythmic spring 草間 新見 ピリオディック・スプリング wyoming 教訓茶碗 ピタゴラスカップ pythagorean cup tantalus cup 灯油ポンプ 灯油 ポリタンク 水槽 水換え アクアリウム トイレ 便器 サイフォン式 洗浄 呼び水 落差 負圧 大気圧 蒸気圧 沸騰 キャビテーション cavitation ベルヌーイ bernoulli 流体 fluid 水 物理 physics',
+  },
+  {
+    id: 'periodic-table',
+    c: '化学',
+    t: '元素の周期表',
+    d: '温度と圧力で元素の状態がどう変わるかを見比べます',
+    ic: 'pt',
+    r: ['maxwell-demon', 'siphon', 'wire-heating', 'impact'],
+    k: '周期表 元素周期表 periodic table element elements 元素 化学 chemistry 原子番号 元素記号 原子量 周期律 族 周期 ブロック 電子配置 電子殻 状態 固体 液体 気体 超流動 超臨界流体 状態図 相図 phase diagram 三重点 臨界点 融点 沸点 昇華 蒸気圧 温度 圧力 第一イオン化エネルギー イオン化エネルギー ionization energy 電子親和力 electron affinity 電気陰性度 electronegativity 原子半径 atomic radius 共有結合半径 融解熱 蒸発熱 比熱 熱伝導率 密度 density 電気抵抗率 結晶構造 crystal structure 磁性 同位体 isotope 半減期 half-life 崩壊 壊変 decay 放射性 安定同位体 地殻 存在量 発見年 長周期型 短周期型 long form 32 列 拡張周期表 extended periodic table 第 8 周期 未発見 left-step janet ピラミッド型 thomsen bohr スパイラル周期表 benfey 地のらせん vis tellurique chancourtois メンデレーエフ mendeleev シミュレータ simulator 水素 ヘリウム リチウム ベリリウム ホウ素 炭素 窒素 酸素 フッ素 ネオン ナトリウム マグネシウム アルミニウム ケイ素 リン 硫黄 塩素 アルゴン カリウム カルシウム スカンジウム チタン バナジウム クロム マンガン 鉄 コバルト ニッケル 銅 亜鉛 ガリウム ゲルマニウム ヒ素 セレン 臭素 クリプトン ルビジウム ストロンチウム イットリウム ジルコニウム ニオブ モリブデン テクネチウム ルテニウム ロジウム パラジウム 銀 カドミウム インジウム スズ アンチモン テルル ヨウ素 キセノン セシウム バリウム ランタン セリウム プラセオジム ネオジム プロメチウム サマリウム ユウロピウム ガドリニウム テルビウム ジスプロシウム ホルミウム エルビウム ツリウム イッテルビウム ルテチウム ハフニウム タンタル タングステン レニウム オスミウム イリジウム 白金 金 水銀 タリウム 鉛 ビスマス ポロニウム アスタチン ラドン フランシウム ラジウム アクチニウム トリウム プロトアクチニウム ウラン ネプツニウム プルトニウム アメリシウム キュリウム バークリウム カリホルニウム アインスタイニウム フェルミウム メンデレビウム ノーベリウム ローレンシウム ラザホージウム ドブニウム シーボーギウム ボーリウム ハッシウム マイトネリウム ダームスタチウム レントゲニウム コペルニシウム ニホニウム フレロビウム モスコビウム リバモリウム テネシン オガネソン hydrogen helium lithium beryllium boron carbon nitrogen oxygen fluorine neon sodium magnesium aluminium silicon phosphorus sulfur chlorine argon potassium calcium scandium titanium vanadium chromium manganese iron cobalt nickel copper zinc gallium germanium arsenic selenium bromine krypton rubidium strontium yttrium zirconium niobium molybdenum technetium ruthenium rhodium palladium silver cadmium indium tin antimony tellurium iodine xenon caesium barium lanthanum cerium praseodymium neodymium promethium samarium europium gadolinium terbium dysprosium holmium erbium thulium ytterbium lutetium hafnium tantalum tungsten rhenium osmium iridium platinum gold mercury thallium lead bismuth polonium astatine radon francium radium actinium thorium protactinium uranium neptunium plutonium americium curium berkelium californium einsteinium fermium mendelevium nobelium lawrencium rutherfordium dubnium seaborgium bohrium hassium meitnerium darmstadtium roentgenium copernicium nihonium flerovium moscovium livermorium tennessine oganesson',
   },
   {
     id: 'transmission',

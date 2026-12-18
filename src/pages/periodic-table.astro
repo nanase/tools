@@ -1,0 +1,91 @@
+---
+import Collapsible from '@components/Collapsible.astro';
+import LedToggle from '@components/LedToggle.astro';
+import Panel from '@components/Panel.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '../tools/periodic-table/style.css';
+import { T2pos } from '../tools/periodic-table/format';
+import { LAYOUT_NAME, LAYOUT_ORDER } from '../tools/periodic-table/layouts';
+import { MODE_GROUPS } from '../tools/periodic-table/modes';
+import Theory from '../tools/periodic-table/Theory.astro';
+import { P_TICKS, SCENES, T_TICKS } from '../tools/periodic-table/texts';
+
+/** 目盛りの位置（%）。3・30・300・3000 は狭い画面で文字を省く（pt-minor） */
+const tTicks = T_TICKS.map(([T, l]) => [(T2pos(T) / 10).toFixed(2), l] as const);
+---
+<ToolLayout id="periodic-table" note="元素の性質の値の一部: ウィキペディア英語版の元素の情報欄と data page（CC BY-SA 4.0）· 未発見の元素の名前: ウィキペディア日本語版（CC BY-SA 4.0）">
+  <Fragment slot="desc">温度と圧力で元素の状態がどう変わるかを見比べます。</Fragment>
+
+  <div class="tgrid">
+
+    <Panel hid="hd-pt" title="周期表" class="pt-main" fixed>
+      <span slot="aux" class="aux pt-nowv" id="pt-nowv"></span>
+      <button slot="aux" type="button" class="pt-ib" id="pt-help-btn" aria-expanded="false" aria-controls="pt-help" aria-label="周期表の形の説明" title="周期表の形の説明">?</button>
+      <span slot="aux" class="pt-zg" role="group" aria-label="拡大と縮小">
+        <button type="button" class="pt-ib" id="pt-zout" aria-label="縮小" title="縮小"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8h9" /></svg></button>
+        <button type="button" class="pt-ib" id="pt-zin" aria-label="拡大" title="拡大"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8h9M8 3.5v9" /></svg></button>
+        <button type="button" class="pt-ib" id="pt-zreset" aria-label="元の大きさ" title="元の大きさ"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10" /></svg></button>
+      </span>
+      <button slot="aux" type="button" class="pt-vbtn" id="pt-view-btn" aria-expanded="false" aria-controls="pt-view"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12" /><circle cx="5" cy="4" r="1.6" /><circle cx="11" cy="8" r="1.6" /><circle cx="7" cy="12" r="1.6" /></svg>表示</button>
+
+      <div class="pt-vpop" id="pt-view" role="dialog" aria-label="表示" hidden>
+        <label class="pt-vl2" for="pt-mode">色分け</label>
+        <div class="selbox"><select id="pt-mode" autocomplete="off">{MODE_GROUPS.map(([g, a]) => <optgroup label={g}>{a.map(([k, n]) => <option value={k}>{n}</option>)}</optgroup>)}</select></div>
+        <label class="pt-vl2" for="pt-shape">周期表の形</label>
+        <div class="selbox"><select id="pt-shape" autocomplete="off">{LAYOUT_ORDER.map((k) => <option value={k}>{LAYOUT_NAME[k]}</option>)}</select></div>
+        <label class="pt-vl2" for="pt-hi">強調</label>
+        <div class="selbox"><select id="pt-hi" autocomplete="off"></select></div>
+        <span></span>
+        <LedToggle id="pt-motion" label="粒子の動き" on title="欄の中の粒子の動き" />
+      </div>
+      <div class="pt-hpop" id="pt-help" role="dialog" aria-labelledby="pt-help-t" hidden></div>
+
+      <div class="pt-bw" id="pt-bw">
+        <div class="pt-stage" id="pt-stage">
+          <div class="pt-board" id="pt-board"><svg class="pt-ov" id="pt-ov" viewBox="0 0 1100 580" aria-hidden="true"></svg><svg class="pt-ov pt-ovt" id="pt-ov-top" viewBox="0 0 1100 580" aria-hidden="true"></svg></div>
+          <div class="pt-lbl" id="pt-lbl"></div>
+        </div>
+        <div class="pt-tip" id="pt-tip" aria-hidden="true"></div>
+        <div class="pt-pop" id="pt-pop" role="dialog" aria-modal="false" aria-labelledby="pt-pop-name" hidden></div>
+      </div>
+
+      <div class="pt-ctl">
+        <div class="pt-sl">
+          <div class="pt-rd"><span class="pt-k" id="pt-t-lb">温度</span><b id="pt-t-rd"></b><span class="pt-s2" id="pt-t-rd2"></span></div>
+          <div class="pt-trk sl">
+            <input type="range" id="pt-t" min="0" max="1000" step="1" aria-labelledby="pt-t-lb" aria-keyshortcuts="Enter" title="ダブルクリックまたは Enter キーで 298.15 K（25 ℃）に戻ります。" autocomplete="off" />
+            <i class="pt-mk0" style={`left:calc(8px + (100% - 16px) * ${(T2pos(298.15) / 1000).toFixed(4)})`} aria-hidden="true"></i>
+            <div class="pt-tk" aria-hidden="true">{tTicks.map(([x, l]) => <span class:list={{ 'pt-minor': l.startsWith('3') }} style={`left:${x}%`}>{l}</span>)}</div>
+          </div>
+        </div>
+        <div class="pt-sl">
+          <div class="pt-rd"><span class="pt-k" id="pt-p-lb">圧力</span><b id="pt-p-rd"></b><span class="pt-s2" id="pt-p-rd2"></span></div>
+          <div class="pt-trk sl">
+            <input type="range" id="pt-p" min="0" max="1000" step="1" aria-labelledby="pt-p-lb" aria-keyshortcuts="Enter" title="ダブルクリックまたは Enter キーで 1 atm に戻ります。" autocomplete="off" />
+            <i class="pt-mk0" style={`left:calc(8px + (100% - 16px) * ${(15 / 18).toFixed(4)})`} aria-hidden="true"></i>
+            <div class="pt-tk" aria-hidden="true">{P_TICKS.map(([x, l]) => <span style={`left:${x}%`}>{l}</span>)}</div>
+          </div>
+        </div>
+        <div class="pt-scn">
+          <label for="pt-scn">場面</label>
+          <div class="selbox"><select id="pt-scn" autocomplete="off"><option value="">—</option>{SCENES.map((s, i) => <option value={i}>{s.n}</option>)}</select></div>
+        </div>
+        <div class="pt-lgd" id="pt-lgd"></div>
+      </div>
+    </Panel>
+
+    <Panel hid="hd-per" title="周期性" class="pt-perp">
+      <span slot="aux" class="aux" id="pt-per-name"></span>
+      <div class="pt-pq">
+        <svg class="pt-per" id="pt-per" viewBox="0 0 1114 290" role="img" aria-label="原子番号の順に並べた性質の図"><defs><pattern id="pt-hz" patternUnits="userSpaceOnUse" width="4" height="4" patternTransform="rotate(45)"><line class="pt-hzl" x1="0" y1="0" x2="0" y2="4" /></pattern></defs><g id="pt-per-g"></g></svg>
+      </div>
+      <div class="sbar pt-sbar"><span class="pt-hr" id="pt-per-hr"></span><span class="pt-pkey" id="pt-per-key"></span></div>
+    </Panel>
+
+    <Collapsible hid="hd-thy" title="動作原理と式">
+      <Theory />
+    </Collapsible>
+  </div>
+
+  <Fragment slot="script"><script>import '../tools/periodic-table/client';</script></Fragment>
+</ToolLayout>

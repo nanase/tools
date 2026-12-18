@@ -1,0 +1,354 @@
+{
+  "119": {
+    "ja": "ウンウンエンニウム",
+    "en": "Ununennium",
+    "c": "[Og] 8s1",
+    "wiki": "https://ja.wikipedia.org/wiki/ウンウンエンニウム",
+    "wl": "日本語版 Wikipedia",
+    "pred": { "m": "273〜303 K", "bp": "903 K", "d": "3 g/cm³", "ie": 4.799709799450692, "x": 0.86, "ra": 240 }
+  },
+  "120": {
+    "ja": "ウンビニリウム",
+    "en": "Unbinilium",
+    "c": "[Og] 8s2",
+    "wiki": "https://ja.wikipedia.org/wiki/ウンビニリウム",
+    "wl": "日本語版 Wikipedia",
+    "pred": { "m": "953 K", "bp": "1973 K", "d": "7 g/cm³", "ie": 5.838213193760688, "x": 0.91, "ra": 200 }
+  },
+  "121": {
+    "ja": "ウンビウニウム",
+    "en": "Unbiunium",
+    "c": "[Og] 8s2 8p{1/2}1",
+    "wiki": "https://ja.wikipedia.org/wiki/ウンビウニウム",
+    "wl": "日本語版 Wikipedia"
+  },
+  "122": {
+    "ja": "ウンビビウム",
+    "en": "Unbibium",
+    "c": "[Og] 8s2 8p{1/2}2",
+    "wiki": "https://ja.wikipedia.org/wiki/ウンビビウム",
+    "wl": "日本語版 Wikipedia"
+  },
+  "123": {
+    "ja": "ウンビトリウム",
+    "en": "Unbitrium",
+    "c": "[Og] 6f1 8s2 8p{1/2}2",
+    "wiki": "https://ja.wikipedia.org/wiki/拡張周期表",
+    "wl": "日本語版 Wikipedia「拡張周期表」"
+  },
+  "124": {
+    "ja": "ウンビクアジウム",
+    "en": "Unbiquadium",
+    "c": "[Og] 6f2 8s2 8p{1/2}2",
+    "wiki": "https://ja.wikipedia.org/wiki/ウンビクアジウム",
+    "wl": "日本語版 Wikipedia"
+  },
+  "125": {
+    "ja": "ウンビペンチウム",
+    "en": "Unbipentium",
+    "c": "[Og] 6f4 8s2 8p{1/2}1",
+    "wiki": "https://ja.wikipedia.org/wiki/ウンビペンチウム",
+    "wl": "日本語版 Wikipedia"
+  },
+  "126": {
+    "ja": "ウンビヘキシウム",
+    "en": "Unbihexium",
+    "c": "[Og] 5g1 6f4 8s2 8p{1/2}1",
+    "wiki": "https://ja.wikipedia.org/wiki/ウンビヘキシウム",
+    "wl": "日本語版 Wikipedia"
+  },
+  "127": {
+    "ja": "ウンビセプチウム",
+    "en": "Unbiseptium",
+    "c": "[Og] 5g2 6f3 8s2 8p{1/2}2",
+    "wiki": "https://ja.wikipedia.org/wiki/ウンビセプチウム",
+    "wl": "日本語版 Wikipedia"
+  },
+  "128": {
+    "ja": "ウンビオクチウム",
+    "en": "Unbioctium",
+    "c": "[Og] 5g3 6f3 8s2 8p{1/2}2",
+    "wiki": "https://ja.wikipedia.org/wiki/拡張周期表",
+    "wl": "日本語版 Wikipedia「拡張周期表」"
+  },
+  "129": {
+    "ja": "ウンビエンニウム",
+    "en": "Unbiennium",
+    "c": "[Og] 5g4 6f3 7d1 8s2 8p{1/2}1",
+    "wiki": "https://ja.wikipedia.org/wiki/拡張周期表",
+    "wl": "日本語版 Wikipedia「拡張周期表」"
+  },
+  "130": {
+    "ja": "ウントリニリウム",
+    "en": "Untrinilium",
+    "c": "[Og] 5g5 6f3 7d1 8s2 8p{1/2}1",
+    "wiki": "https://ja.wikipedia.org/wiki/拡張周期表",
+    "wl": "日本語版 Wikipedia「拡張周期表」"
+  },
+  "131": {
+    "ja": "ウントリウニウム",
+    "en": "Untriunium",
+    "c": "[Og] 5g6 6f3 8s2 8p{1/2}2",
+    "wiki": "https://ja.wikipedia.org/wiki/拡張周期表",
+    "wl": "日本語版 Wikipedia「拡張周期表」"
+  },
+  "132": {
+    "ja": "ウントリビウム",
+    "en": "Untribium",
+    "c": "[Og] 5g7 6f3 8s2 8p{1/2}2",
+    "wiki": "https://ja.wikipedia.org/wiki/拡張周期表",
+    "wl": "日本語版 Wikipedia「拡張周期表」"
+  },
+  "133": {
+    "ja": "ウントリトリウム",
+    "en": "Untritrium",
+    "c": "[Og] 5g8 6f3 8s2 8p{1/2}2",
+    "wiki": "https://ja.wikipedia.org/wiki/拡張周期表",
+    "wl": "日本語版 Wikipedia「拡張周期表」"
+  },
+  "134": {
+    "ja": "ウントリクアジウム",
+    "en": "Untriquadium",
+    "c": "[Og] 5g8 6f4 8s2 8p{1/2}2",
+    "wiki": "https://ja.wikipedia.org/wiki/拡張周期表",
+    "wl": "日本語版 Wikipedia「拡張周期表」"
+  },
+  "135": {
+    "ja": "ウントリペンチウム",
+    "en": "Untripentium",
+    "c": "[Og] 5g9 6f4 8s2 8p{1/2}2",
+    "wiki": "https://ja.wikipedia.org/wiki/拡張周期表",
+    "wl": "日本語版 Wikipedia「拡張周期表」"
+  },
+  "136": {
+    "ja": "ウントリヘキシウム",
+    "en": "Untrihexium",
+    "c": "[Og] 5g10 6f4 8s2 8p{1/2}2",
+    "wiki": "https://ja.wikipedia.org/wiki/拡張周期表",
+    "wl": "日本語版 Wikipedia「拡張周期表」"
+  },
+  "137": {
+    "ja": "ウントリセプチウム",
+    "en": "Untriseptium",
+    "c": "[Og] 5g11 6f4 8s2 8p{1/2}2",
+    "wiki": "https://ja.wikipedia.org/wiki/ウントリセプチウム",
+    "wl": "日本語版 Wikipedia"
+  },
+  "138": {
+    "ja": "ウントリオクチウム",
+    "en": "Untrioctium",
+    "c": "[Og] 5g12 6f4 8s2 8p{1/2}2",
+    "wiki": "https://ja.wikipedia.org/wiki/拡張周期表",
+    "wl": "日本語版 Wikipedia「拡張周期表」"
+  },
+  "139": {
+    "ja": "ウントリエンニウム",
+    "en": "Untriennium",
+    "c": "[Og] 5g13 6f3 7d1 8s2 8p{1/2}2",
+    "wiki": "https://ja.wikipedia.org/wiki/拡張周期表",
+    "wl": "日本語版 Wikipedia「拡張周期表」"
+  },
+  "140": {
+    "ja": "ウンクアドニリウム",
+    "en": "Unquadnilium",
+    "c": "[Og] 5g14 6f3 7d1 8s2 8p{1/2}2",
+    "wiki": "https://ja.wikipedia.org/wiki/拡張周期表",
+    "wl": "日本語版 Wikipedia「拡張周期表」"
+  },
+  "141": {
+    "ja": "ウンクアドウニウム",
+    "en": "Unquadunium",
+    "c": "[Og] 5g15 6f2 7d2 8s2 8p{1/2}2",
+    "wiki": "https://ja.wikipedia.org/wiki/拡張周期表",
+    "wl": "日本語版 Wikipedia「拡張周期表」"
+  },
+  "142": {
+    "ja": "ウンクアドビウム",
+    "en": "Unquadbium",
+    "c": "[Og] 5g16 6f2 7d2 8s2 8p{1/2}2",
+    "wiki": "https://ja.wikipedia.org/wiki/拡張周期表",
+    "wl": "日本語版 Wikipedia「拡張周期表」"
+  },
+  "143": {
+    "ja": "ウンクアドトリウム",
+    "en": "Unquadtrium",
+    "c": "[Og] 5g17 6f2 7d2 8s2 8p{1/2}2",
+    "wiki": "https://ja.wikipedia.org/wiki/拡張周期表",
+    "wl": "日本語版 Wikipedia「拡張周期表」"
+  },
+  "144": {
+    "ja": "ウンクアドクアジウム",
+    "en": "Unquadquadium",
+    "c": "[Og] 5g18 6f2 7d2 8s2 8p{1/2}2",
+    "wiki": "https://ja.wikipedia.org/wiki/拡張周期表",
+    "wl": "日本語版 Wikipedia「拡張周期表」"
+  },
+  "145": {
+    "ja": "ウンクアドペンチウム",
+    "en": "Unquadpentium",
+    "c": "[Og] 5g18 6f3 7d2 8s2 8p{1/2}2",
+    "wiki": "https://ja.wikipedia.org/wiki/拡張周期表",
+    "wl": "日本語版 Wikipedia「拡張周期表」"
+  },
+  "146": {
+    "ja": "ウンクアドヘキシウム",
+    "en": "Unquadhexium",
+    "c": "[Og] 5g18 6f4 7d2 8s2 8p{1/2}2",
+    "wiki": "https://ja.wikipedia.org/wiki/拡張周期表",
+    "wl": "日本語版 Wikipedia「拡張周期表」"
+  },
+  "147": {
+    "ja": "ウンクアドセプチウム",
+    "en": "Unquadseptium",
+    "c": "[Og] 5g18 6f5 7d2 8s2 8p{1/2}2",
+    "wiki": "https://ja.wikipedia.org/wiki/拡張周期表",
+    "wl": "日本語版 Wikipedia「拡張周期表」"
+  },
+  "148": {
+    "ja": "ウンクアドオクチウム",
+    "en": "Unquadoctium",
+    "c": "[Og] 5g18 6f6 7d2 8s2 8p{1/2}2",
+    "wiki": "https://ja.wikipedia.org/wiki/拡張周期表",
+    "wl": "日本語版 Wikipedia「拡張周期表」"
+  },
+  "149": {
+    "ja": "ウンクアドエンニウム",
+    "en": "Unquadennium",
+    "c": "[Og] 5g18 6f6 7d3 8s2 8p{1/2}2",
+    "wiki": "https://ja.wikipedia.org/wiki/拡張周期表",
+    "wl": "日本語版 Wikipedia「拡張周期表」"
+  },
+  "150": {
+    "ja": "ウンペントニリウム",
+    "en": "Unpentnilium",
+    "c": "[Og] 5g18 6f6 7d4 8s2 8p{1/2}2",
+    "wiki": "https://ja.wikipedia.org/wiki/拡張周期表",
+    "wl": "日本語版 Wikipedia「拡張周期表」"
+  },
+  "151": {
+    "ja": "ウンペントウニウム",
+    "en": "Unpentunium",
+    "c": "[Og] 5g18 6f8 7d3 8s2 8p{1/2}2",
+    "wiki": "https://ja.wikipedia.org/wiki/拡張周期表",
+    "wl": "日本語版 Wikipedia「拡張周期表」"
+  },
+  "152": {
+    "ja": "ウンペントビウム",
+    "en": "Unpentbium",
+    "c": "[Og] 5g18 6f9 7d3 8s2 8p{1/2}2",
+    "wiki": "https://ja.wikipedia.org/wiki/拡張周期表",
+    "wl": "日本語版 Wikipedia「拡張周期表」"
+  },
+  "153": {
+    "ja": "ウンペントトリウム",
+    "en": "Unpenttrium",
+    "c": "[Og] 5g18 6f10 7d3 8s2 8p{1/2}2",
+    "wiki": "https://ja.wikipedia.org/wiki/拡張周期表",
+    "wl": "日本語版 Wikipedia「拡張周期表」"
+  },
+  "154": {
+    "ja": "ウンペントクアジウム",
+    "en": "Unpentquadium",
+    "c": "[Og] 5g18 6f11 7d3 8s2 8p{1/2}2",
+    "wiki": "https://ja.wikipedia.org/wiki/拡張周期表",
+    "wl": "日本語版 Wikipedia「拡張周期表」"
+  },
+  "155": {
+    "ja": "ウンペントペンチウム",
+    "en": "Unpentpentium",
+    "c": "[Og] 5g18 6f12 7d3 8s2 8p{1/2}2",
+    "wiki": "https://ja.wikipedia.org/wiki/拡張周期表",
+    "wl": "日本語版 Wikipedia「拡張周期表」"
+  },
+  "156": {
+    "ja": "ウンペントヘキシウム",
+    "en": "Unpenthexium",
+    "c": "[Og] 5g18 6f13 7d3 8s2 8p{1/2}2",
+    "wiki": "https://ja.wikipedia.org/wiki/拡張周期表",
+    "wl": "日本語版 Wikipedia「拡張周期表」"
+  },
+  "157": {
+    "ja": "ウンペントセプチウム",
+    "en": "Unpentseptium",
+    "c": "[Og] 5g18 6f14 7d3 8s2 8p{1/2}2",
+    "wiki": "https://ja.wikipedia.org/wiki/拡張周期表",
+    "wl": "日本語版 Wikipedia「拡張周期表」"
+  },
+  "158": {
+    "ja": "ウンペントオクチウム",
+    "en": "Unpentoctium",
+    "c": "[Og] 5g18 6f14 7d4 8s2 8p{1/2}2",
+    "wiki": "https://ja.wikipedia.org/wiki/拡張周期表",
+    "wl": "日本語版 Wikipedia「拡張周期表」"
+  },
+  "159": {
+    "ja": "ウンペントエンニウム",
+    "en": "Unpentennium",
+    "c": "[Og] 5g18 6f14 7d5 8s2 8p{1/2}2",
+    "wiki": "https://ja.wikipedia.org/wiki/拡張周期表",
+    "wl": "日本語版 Wikipedia「拡張周期表」"
+  },
+  "160": {
+    "ja": "ウンヘキスニリウム",
+    "en": "Unhexnilium",
+    "c": "[Og] 5g18 6f14 7d6 8s2 8p{1/2}2",
+    "wiki": "https://ja.wikipedia.org/wiki/拡張周期表",
+    "wl": "日本語版 Wikipedia「拡張周期表」"
+  },
+  "161": {
+    "ja": "ウンヘキスウニウム",
+    "en": "Unhexunium",
+    "c": "[Og] 5g18 6f14 7d7 8s2 8p{1/2}2",
+    "wiki": "https://ja.wikipedia.org/wiki/拡張周期表",
+    "wl": "日本語版 Wikipedia「拡張周期表」"
+  },
+  "162": {
+    "ja": "ウンヘキスビウム",
+    "en": "Unhexbium",
+    "c": "[Og] 5g18 6f14 7d8 8s2 8p{1/2}2",
+    "wiki": "https://ja.wikipedia.org/wiki/拡張周期表",
+    "wl": "日本語版 Wikipedia「拡張周期表」"
+  },
+  "163": {
+    "ja": "ウンヘキストリウム",
+    "en": "Unhextrium",
+    "c": "[Og] 5g18 6f14 7d9 8s2 8p{1/2}2",
+    "wiki": "https://ja.wikipedia.org/wiki/拡張周期表",
+    "wl": "日本語版 Wikipedia「拡張周期表」"
+  },
+  "164": {
+    "ja": "ウンヘキスクアジウム",
+    "en": "Unhexquadium",
+    "c": "[Og] 5g18 6f14 7d10 8s2 8p{1/2}2",
+    "wiki": "https://ja.wikipedia.org/wiki/拡張周期表",
+    "wl": "日本語版 Wikipedia「拡張周期表」"
+  },
+  "165": {
+    "ja": "ウンヘキスペンチウム",
+    "en": "Unhexpentium",
+    "c": "[Og] 5g18 6f14 7d10 8s2 8p{1/2}2 9s1",
+    "wiki": "https://ja.wikipedia.org/wiki/拡張周期表",
+    "wl": "日本語版 Wikipedia「拡張周期表」"
+  },
+  "166": {
+    "ja": "ウンヘキスヘキシウム",
+    "en": "Unhexhexium",
+    "c": "[Og] 5g18 6f14 7d10 8s2 8p{1/2}2 9s2",
+    "wiki": "https://ja.wikipedia.org/wiki/拡張周期表",
+    "wl": "日本語版 Wikipedia「拡張周期表」"
+  },
+  "167": {
+    "ja": "ウンヘキスセプチウム",
+    "en": "Unhexseptium",
+    "c": "[Og] 5g18 6f14 7d10 8s2 8p{1/2}2 9s2 9p{1/2}1",
+    "wiki": "https://ja.wikipedia.org/wiki/拡張周期表",
+    "wl": "日本語版 Wikipedia「拡張周期表」"
+  },
+  "168": {
+    "ja": "ウンヘキスオクチウム",
+    "en": "Unhexoctium",
+    "c": "[Og] 5g18 6f14 7d10 8s2 8p{1/2}2 9s2 9p{1/2}2",
+    "wiki": "https://ja.wikipedia.org/wiki/拡張周期表",
+    "wl": "日本語版 Wikipedia「拡張周期表」"
+  }
+}
