@@ -62,6 +62,7 @@ export const PREFIX: Readonly<Record<string, string>> = {
   'pcb-coil': 'pcb',
   pendulum: 'pf',
   'pendulum-clock': 'pc',
+  'periodic-table': 'pt',
   piano: 'pno',
   'piano-action': 'pa',
   pid: 'pid',

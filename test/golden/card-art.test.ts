@@ -110,6 +110,7 @@ const HASH: Record<string, string> = {
   aa: '588929f1febc870c',
   tf: '9062b01128abbe9d',
   ss: 'f5e9115009d63c8a',
+  pt: 'd6925df68f6dfe65',
 };
 
 describe('カードの図柄の出力', () => {
