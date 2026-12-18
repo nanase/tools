@@ -1,0 +1,125 @@
+---
+import Cite from '@components/Cite.astro';
+import Ref from '@components/Ref.astro';
+import Refs from '@components/Refs.astro';
+import { frac, mn, parFixed, symMi, symUp } from '@lib/page/mathml';
+
+// 動作原理と式
+const R = '<mi>R</mi>',
+  G = '<mi>G</mi>',
+  B = '<mi>B</mi>';
+const max = `<mi>max</mi>${parFixed(`${R}<mo>,</mo>${G}<mo>,</mo>${B}`)}`,
+  min = `<mi>min</mi>${parFixed(`${R}<mo>,</mo>${G}<mo>,</mo>${B}`)}`;
+const vec = (a: string, b: string, c: string): string =>
+  `<mrow><mo>[</mo><mtable><mtr><mtd>${a}</mtd></mtr><mtr><mtd>${b}</mtd></mtr><mtr><mtd>${c}</mtd></mtr></mtable><mo>]</mo></mrow>`;
+const lin = (c: string): string => symUp(c, 'lin');
+const Ls = '<msup><mi>L</mi><mo>*</mo></msup>',
+  as = '<msup><mi>a</mi><mo>*</mo></msup>',
+  bs = '<msup><mi>b</mi><mo>*</mo></msup>';
+---
+<h3>sRGB</h3>
+<p>画像の画素の値 <math><mi>V</mi></math>（0〜1）は、明るさを目に合わせて曲げた値です。光の量に比例する線形の値へ戻してから、XYZ や OKLab を求めます<Cite n={1} />。</p>
+<div class="eqs">
+  <math display="block" set:html={`${symUp('V', 'lin')}<mo>=</mo><mrow><mo>{</mo><mtable columnalign="left"><mtr><mtd>${frac('<mi>V</mi>', mn('12.92'))}</mtd><mtd><mi>V</mi><mo>≤</mo><mn>0.04045</mn></mtd></mtr><mtr><mtd><msup><mrow>${parFixed(frac('<mrow><mi>V</mi><mo>+</mo><mn>0.055</mn></mrow>', mn('1.055')))}</mrow><mn>2.4</mn></msup></mtd><mtd><mi>V</mi><mo>&gt;</mo><mn>0.04045</mn></mtd></mtr></mtable></mrow>`} />
+</div>
+<ul class="tl">
+  <li>立体は R・G・B を 3 つの軸にした立方体です。黒と白を結ぶ対角線を縦に立て、高さを <math set:html={`${parFixed(`${R}<mo>+</mo>${G}<mo>+</mo>${B}`)}<mo>/</mo><mn>3</mn>`} /> にしています</li>
+  <li>同じ高さの色でも、目に見える明るさは同じではありません。青と緑の角は同じ高さ（1/3）ですが、緑のほうがずっと明るく見えます</li>
+</ul>
+
+<h3>HSV と HSL</h3>
+<p>どちらも RGB の値の最大と最小から、色相・彩度・明るさを求めます<Cite n={2} /><Cite n={3} />。色相 <math><mi>H</mi></math> は 2 つとも同じ式で、赤を 0° として黄・緑・シアン・青・マゼンタの順に 60° ずつ回ります。</p>
+<div class="eqs">
+  <math display="block" set:html={`<mi>V</mi><mo>=</mo>${max}`} />
+  <math display="block" set:html={`${symMi('S', 'V')}<mo>=</mo>${frac(`<mrow>${max}<mo>−</mo>${min}</mrow>`, `<mrow>${max}</mrow>`)}`} />
+  <math display="block" set:html={`<mi>L</mi><mo>=</mo>${frac(`<mrow>${max}<mo>+</mo>${min}</mrow>`, mn(2))}`} />
+  <math display="block" set:html={`${symMi('S', 'L')}<mo>=</mo>${frac(`<mrow>${max}<mo>−</mo>${min}</mrow>`, `<mrow><mn>1</mn><mo>−</mo><mo stretchy="false">|</mo><mn>2</mn><mi>L</mi><mo>−</mo><mn>1</mn><mo stretchy="false">|</mo></mrow>`)}`} />
+</div>
+<ul class="tl">
+  <li>円柱では、半径を彩度 <math><mi>S</mi></math>、高さを <math><mi>V</mi></math> か <math><mi>L</mi></math>、角度を <math><mi>H</mi></math> にします。黒（HSV）や黒と白（HSL）の 1 点が、底面や上面の全体に広がります</li>
+  <li>円錐（HSL では双円錐）では、半径を <math set:html={`${max}<mo>−</mo>${min}`} /> にします。HSV では黒に近いほど、HSL では黒か白に近いほど半径が小さくなり、黒と白は軸の上の 1 点に戻ります</li>
+  <li>計算は軽いのですが、明るさや色相の間隔は目に合っていません。同じ <math><mi>V</mi></math> の黄と青では、明るさがまったく違って見えます</li>
+  <li>最大と最小が等しい色（無彩色、<math set:html={`${max}<mo>=</mo>${min}`} />）では、上の彩度の式が 0/0 になります。このときは <math><mi>S</mi><mo>=</mo><mn>0</mn></math> とし、色相は決めません。表と一覧では色相を — と出します</li>
+</ul>
+
+<h3>CIE XYZ と CIELAB</h3>
+<p>線形の RGB に 3 × 3 の行列を掛けると、人の目の感度に基づく XYZ になります<Cite n={1} /><Cite n={4} />。CIELAB は XYZ を白色点 D65 で割り、立方根に近い曲線で曲げて、明るさ <math set:html={Ls} /> と 2 つの色の軸 <math set:html={`${as}<mo>,</mo>${bs}`} /> にします<Cite n={5} />。</p>
+<div class="eqs">
+  <math display="block" set:html={`${vec('<mi>X</mi>', '<mi>Y</mi>', '<mi>Z</mi>')}<mo>=</mo>${vec('<mn>0.4125</mn><mspace width="0.5em"/><mn>0.3576</mn><mspace width="0.5em"/><mn>0.1804</mn>', '<mn>0.2127</mn><mspace width="0.5em"/><mn>0.7152</mn><mspace width="0.5em"/><mn>0.0722</mn>', '<mn>0.0193</mn><mspace width="0.5em"/><mn>0.1192</mn><mspace width="0.5em"/><mn>0.9503</mn>')}${vec(lin('R'), lin('G'), lin('B'))}`} />
+  <math display="block" set:html={`${Ls}<mo>=</mo><mn>116</mn><mi>f</mi>${parFixed(`${frac('<mi>Y</mi>', symUp('Y', 'n'))}`)}<mo>−</mo><mn>16</mn>`} />
+  <math display="block" set:html={`${as}<mo>=</mo><mn>500</mn><mrow><mo>[</mo><mi>f</mi>${parFixed(frac('<mi>X</mi>', symUp('X', 'n')))}<mo>−</mo><mi>f</mi>${parFixed(frac('<mi>Y</mi>', symUp('Y', 'n')))}<mo>]</mo></mrow>`} />
+  <math display="block" set:html={`${bs}<mo>=</mo><mn>200</mn><mrow><mo>[</mo><mi>f</mi>${parFixed(frac('<mi>Y</mi>', symUp('Y', 'n')))}<mo>−</mo><mi>f</mi>${parFixed(frac('<mi>Z</mi>', symUp('Z', 'n')))}<mo>]</mo></mrow>`} />
+  <math display="block" set:html={`<mi>f</mi>${parFixed('<mi>t</mi>')}<mo>=</mo><mrow><mo>{</mo><mtable columnalign="left"><mtr><mtd><mroot><mi>t</mi><mn>3</mn></mroot></mtd><mtd><mi>t</mi><mo>&gt;</mo><mi>ε</mi></mtd></mtr><mtr><mtd>${frac('<mrow><mi>κ</mi><mi>t</mi><mo>+</mo><mn>16</mn></mrow>', mn(116))}</mtd><mtd><mi>t</mi><mo>≤</mo><mi>ε</mi></mtd></mtr></mtable></mrow>`} />
+  <math display="block" set:html={`<mi>ε</mi><mo>=</mo>${frac(mn(216), mn(24389))}<mo>,</mo><mspace width="0.4em"/><mi>κ</mi><mo>=</mo>${frac(mn(24389), mn(27))}`} />
+</div>
+<ul class="tl">
+  <li>白色点は D65 の <math set:html={`${parFixed(`${symUp('X', 'n')}<mo>,</mo>${symUp('Y', 'n')}<mo>,</mo>${symUp('Z', 'n')}`)}<mo>=</mo>${parFixed('<mn>0.95047</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>1.08883</mn>')}`} /> です。白 (1, 1, 1) を行列で写した値と同じです。色度図の白色点と主波長の基準も、この値から求めた xy（約 0.31273, 0.32902）を使います</li>
+  <li>行列は Lindbloom の表の値（小数 7 桁）を使っています<Cite n={6} />。上の式は 4 桁に丸めて書いています</li>
+  <li>表の CIELAB の欄は <math set:html={`${Ls}<mo>,</mo>${as}<mo>,</mo>${bs}`} />、色相の分布はその色相角 <math set:html={`${symUp('h', 'ab')}<mo>=</mo><mi>atan2</mi>${parFixed(`${bs}<mo>,</mo>${as}`)}`} /> です</li>
+  <li>立体は <math set:html={Ls} /> を高さ、<math set:html={`${as}<mo>,</mo>${bs}`} /> を水平の 2 軸にします。sRGB で表せる色の範囲を描くので、形がいびつになります</li>
+</ul>
+
+<h3>OKLab と OKLCH</h3>
+<p>OKLab は、線形の RGB に行列を掛けて目の 3 つの錐体に近い値 <math><mi>l</mi><mo>,</mo><mi>m</mi><mo>,</mo><mi>s</mi></math> にし、立方根をとってからもう 1 つの行列を掛けます<Cite n={7} />。明るさと色相の間隔が CIELAB より目に合うように作られています。</p>
+<div class="eqs">
+  <math display="block" set:html={`${vec('<mi>l</mi>', '<mi>m</mi>', '<mi>s</mi>')}<mo>=</mo>${symMi('M', '1')}${vec(lin('R'), lin('G'), lin('B'))}`} />
+  <math display="block" set:html={`${vec('<mi>L</mi>', '<mi>a</mi>', '<mi>b</mi>')}<mo>=</mo>${symMi('M', '2')}${vec('<mroot><mi>l</mi><mn>3</mn></mroot>', '<mroot><mi>m</mi><mn>3</mn></mroot>', '<mroot><mi>s</mi><mn>3</mn></mroot>')}`} />
+  <math display="block" set:html={`<mi>C</mi><mo>=</mo><msqrt><msup><mi>a</mi><mn>2</mn></msup><mo>+</mo><msup><mi>b</mi><mn>2</mn></msup></msqrt><mo>,</mo><mspace width="0.6em"/><mi>h</mi><mo>=</mo><mi>atan2</mi>${parFixed('<mi>b</mi><mo>,</mo><mi>a</mi>')}`} />
+</div>
+<ul class="tl">
+  <li>OKLCH は OKLab を極座標で書いたものです。明度 <math><mi>L</mi></math>、クロマ <math><mi>C</mi></math>、色相 <math><mi>h</mi></math> の 3 つになります</li>
+  <li>色相が決まらないのは <math><mi>C</mi><mo>=</mo><mn>0</mn></math> の色（無彩色）です。計算の丸めで無彩色にもごく小さな <math><mi>C</mi></math> が残るので、表では <math><mi>C</mi></math> が 0.0002 未満の色の色相を — と出します</li>
+  <li>近い色の選択は、OKLab の 3 つの値の差の長さ（ΔE OK）が 0.05 未満の画素です</li>
+</ul>
+
+<h3>CIE 1931 xy 色度図</h3>
+<div class="eqs">
+  <math display="block" set:html={`<mi>x</mi><mo>=</mo>${frac('<mi>X</mi>', '<mrow><mi>X</mi><mo>+</mo><mi>Y</mi><mo>+</mo><mi>Z</mi></mrow>')}<mo>,</mo><mspace width="0.6em"/><mi>y</mi><mo>=</mo>${frac('<mi>Y</mi>', '<mrow><mi>X</mi><mo>+</mo><mi>Y</mi><mo>+</mo><mi>Z</mi></mrow>')}`} />
+</div>
+<ul class="tl">
+  <li>明るさの情報を除き、色度を平面に表します。同じ色で明るさだけが違う画素は、同じ点に重なります。黒（<math><mi>X</mi><mo>+</mo><mi>Y</mi><mo>+</mo><mi>Z</mi><mo>=</mo><mn>0</mn></math>）には点がありません</li>
+  <li>外の曲線は単色光（スペクトル）の軌跡です。CIE の 2° 視野の表（5 nm ごと）を Catmull-Rom の曲線で 1 nm ごとに補間しています<Cite n={4} /></li>
+  <li>実線の三角は sRGB、破線の三角は Display P3 の 3 つの原色を結んだものです<Cite n={1} /><Cite n={8} />。各三角は、その方式で表せる色度の範囲です</li>
+  <li>地の色は、色度のおおよその向きを示す近似です。sRGB で表せない色度は、表せる色に置き換えて塗っています。三角の外の地の色は、その色度の本当の色ではありません</li>
+</ul>
+
+<h3>主波長</h3>
+<p>白色点 D65 から色の点へ半直線を引き、スペクトルの軌跡に当たった所の波長を主波長と呼びます<Cite n={4} />。純紫軌跡（軌跡の両端を結ぶ線）に当たる赤紫の色には単色光が無いので、逆向きに引いて当たった波長を補色主波長として出します。xy の平面の上で白色点との距離が 0.002 未満の色は — と出します。</p>
+<ul class="tl">
+  <li>色度図には、一覧で選んでいる行の色の主波長を、D65 から引いた細い線と、軌跡に当たった点で示します。補色主波長は、色の点から D65 を通って逆向きに当たる所までを破線で示します</li>
+</ul>
+
+<h3>形が変わる動き</h3>
+<ul class="tl">
+  <li>立体の点は、どの空間でも同じ sRGB の色です。点の位置を中心からの半径・角度・高さで持ち、それぞれを補間して動かします。角度は近い向きへ回るので、色相の輪に沿って回りながら移ります</li>
+  <li>始めと終わりの動きを緩やかにした 3 次の曲線で、1.4 秒かけて動きます。動きを減らす設定では、動かさずに替えます</li>
+</ul>
+
+<h3>このツールで決めたこと</h3>
+<ul class="tl">
+  <li>読み込んだ画像は、画素数が 64,000 以下、長い辺が 400 画素以下になるよう縮めます。見本の写真（800 × 500 画素）は 320 × 200 画素になります</li>
+  <li>不透明度が半分未満の画素は、絵に無いものとして数えません</li>
+  <li>色度図には最大 16,000 画素、立体には最大 6,000 画素を載せます。見える画素を種つきの乱数で並べ替え、同じ並びの先頭から取ります。立体に載せた画素は、黒（色度が決まらない）を除いて色度図にも載せます。分布は全画素から数えます</li>
+  <li>画素の値は、8 ビットの値を 255 で割り、手で入力した 16 進の色と同じ計算で求めます。同じ色なら、画像から取っても手で入力しても同じ座標になります</li>
+  <li>分布の棒は、色相が 5° ごと、高さが 1/50 ごとです。値が棒の境界ちょうど（30° など）の画素は、上の棒に入れます。縦軸は画素数で、上端の数はいちばん高い棒の画素数です</li>
+  <li>色相の分布は、OKLCH のクロマ <math><mi>C</mi></math> が 0.02 未満の画素を除いて数えます。除いた割合を「低クロマ」として出します。HSV の彩度 <math><mi>S</mi></math> が高くても、暗い色はクロマが小さく、ここに入ります。分布の上の載せた色の印も、同じ条件で出します</li>
+  <li>分布の上で選んだ範囲は、触れた棒の境界まで広げ、棒と同じ数え方で画素を選びます。色度図で選んだ範囲は、表示と同じ小数 3 桁に丸めてから画素を選びます。表示した条件で選び直せば、同じ画素になります</li>
+  <li>断面は、指定した高さより上の立体・画素の点・載せた色の印を隠します。分布・色度図・選んだ割合は、断面によらず画像全体から数えます</li>
+  <li>初めに載せる色は最大 4 色です。3 画素に 1 つを調べ、OKLCH のクロマ <math><mi>C</mi></math> が 0.04 を超える画素を色相 60° ごとの 6 つの組に分けます。21 画素以上ある組のうち、クロマの 2 乗の和が大きい 4 つまでの組から、クロマが上から 1 割の画素を選びます。色の少ない画像では 4 色より少なくなります</li>
+  <li>見本の色票の 24 色は ColorChecker Classic<Cite n={9} /> の製造元の sRGB の値（2014 年 11 月に顔料が替わる前の色票）です<Cite n={10} />。点が立体の 1 点に重ならないよう、RGB の各成分に共通の ±3 ほどのざらつきを加えているので、押す場所で値が少し違います</li>
+  <li>見本の写真は、画像生成で作った画像です</li>
+</ul>
+
+<h3>出典</h3>
+<Refs>
+  <Ref for="sRGB の式と原色">IEC 61966-2-1:1999, Multimedia systems and equipment – Colour measurement and management – Part 2-1: Default RGB colour space – sRGB</Ref>
+  <Ref for="HSV">A. R. Smith, “Color gamut transform pairs,” <i>ACM SIGGRAPH Computer Graphics</i>, vol. 12, no. 3, pp. 12–19, 1978</Ref>
+  <Ref for="HSL">G. H. Joblove and D. Greenberg, “Color spaces for computer graphics,” <i>ACM SIGGRAPH Computer Graphics</i>, vol. 12, no. 3, pp. 20–25, 1978</Ref>
+  <Ref for="XYZ・スペクトルの軌跡・主波長">CIE 15:2004, <i>Colorimetry</i>, 3rd ed., 2004</Ref>
+  <Ref for="CIELAB">ISO/CIE 11664-4:2019, Colorimetry – Part 4: CIE 1976 L*a*b* colour space</Ref>
+  <Ref for="RGB と XYZ の行列">B. J. Lindbloom, “RGB/XYZ Matrices,” brucelindbloom.com</Ref>
+  <Ref for="OKLab">B. Ottosson, “A perceptual color space for image processing,” bottosson.github.io, 2020</Ref>
+  <Ref for="Display P3 の原色">SMPTE EG 432-1:2010, Digital Source Processing – Color Processing for D-Cinema</Ref>
+  <Ref for="色票">C. S. McCamy, H. Marcus, and J. G. Davidson, “A color-rendition chart,” <i>Journal of Applied Photographic Engineering</i>, vol. 2, no. 3, pp. 95–99, 1976</Ref>
+  <Ref for="色票の 24 色の sRGB の値">Wikipedia, “<a href="https://en.wikipedia.org/wiki/ColorChecker" target="_blank" rel="noopener">ColorChecker</a>”（英語版）の表 “Manufacturer's sRGB color values”（元は X-Rite, “ColorChecker Colorimetric Data”）</Ref>
+</Refs>

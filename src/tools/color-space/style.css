@@ -1,0 +1,159 @@
+/* 色空間のページ。立体・色度図・分布・絵の地は、色そのものを見せるのでテーマによらない無彩の暗い地（#1b1b1b）にする。
+   図の上の文字と線は canvas に描く（state.ts の FIG・TXT）。枠・文字・操作はサイトの変数で明暗に合わせる */
+.cs-fig{position:relative;overflow:hidden;border-radius:var(--r);background:#1b1b1b;box-shadow:0 0 0 1px var(--line);user-select:none;-webkit-user-select:none}
+.cs-fig canvas{display:block;width:100%;height:100%}
+.cs-fig canvas:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+
+/* 立体の上の操作の行 */
+.cs-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-bottom:10px}
+.cs-grp{display:inline-flex;align-items:center;gap:8px;min-width:0}
+.cs-lbl{font-size:12px;color:var(--ink-3);white-space:nowrap}
+.cs-sp button{padding:0 11px}
+.seg.cs-sans button{font-family:var(--sans)}
+/* 形を選べない空間（sRGB・CIELAB・OKLCH）では、群ごと薄くし、どちらも選んでいない見た目にする（client.ts） */
+.seg.cs-off{opacity:.4}
+.seg.cs-off button{cursor:default}
+/* 「円錐」と「双円錐」で幅を変えない（右の「陰影」を動かさない） */
+#cs-sh button[data-v="cone"]{min-width:56px}
+.cs-main{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:14px;align-items:start}
+.cs-main>*{min-width:0}
+@media not all and (--min-900){.cs-main{grid-template-columns:minmax(0,1fr)}}
+
+/* 立体。1 本指・マウスのドラッグは回転なので、図の上ではページを送らない */
+.cs-stage{aspect-ratio:5/4}
+#cs-cv{touch-action:none;cursor:grab}
+#cs-cv.cs-drag{cursor:grabbing}
+/* 拡大・縮小のボタン（図の上なのでテーマによらず暗い） */
+.cs-zoom{position:absolute;top:8px;right:8px;display:flex;flex-direction:column;gap:4px}
+.cs-zoom button{display:grid;place-items:center;width:30px;height:30px;padding:0;border:1px solid var(--vf-edge);border-radius:6px;background:var(--vf-shade);color:var(--vf-msg-ink);cursor:pointer}
+.cs-zoom button:hover{border-color:var(--vf-edge-2);background:var(--vf-shade-2);color:var(--vf-tag-ink)}
+.cs-zoom svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cs-zv{display:block;width:30px;text-align:center;font:500 10.5px/1.6 var(--mono);color:var(--vf-ink-2)}
+/* 操作の手がかり（図の右下）。マウスと指で文を替える */
+.cs-tip{position:absolute;right:10px;bottom:7px;margin:0;font:500 11px/1.3 var(--sans);color:var(--vf-ink-2);pointer-events:none}
+@media (pointer:coarse){.cs-tip>.cs-fine,.cs-how>.cs-fine{display:none}}
+@media not (pointer:coarse){.cs-tip>.cs-coarse,.cs-how>.cs-coarse{display:none}}
+
+/* 立体の下: 凡例と断面 */
+.cs-under{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-top:10px}
+/* 凡例は切らない。幅はいちばん長い凡例（sRGB）に合わせて固定し、断面の操作と並ぶか下に回るかを
+   画面の幅だけで決める（空間を替えても行の数が変わらない） */
+.sbar.cs-leg{flex:1 0 47ch;display:block;margin:0;white-space:normal}
+/* 狭い画面では折り返し、いつも 2 行の高さを取る（空間を替えても下の行が動かない） */
+@media (--max-640){.sbar.cs-leg{flex-basis:100%;white-space:normal;min-height:2.6em;line-height:1.3}}
+.cs-cut{display:flex;flex:0 1 auto;align-items:center;gap:10px;min-width:0}
+.cs-cut>button{flex:none;white-space:nowrap}
+.cs-cutsl{flex:0 1 160px;width:160px;min-width:60px}
+@media (--max-640){.cs-cut{flex:1 1 100%}.cs-cutsl{flex:1 1 auto;width:auto}}
+.cs-cutsl input:disabled{opacity:.4}
+.cs-cutv{flex:none;white-space:nowrap;color:var(--ink);font:500 12px/1.3 var(--mono)}
+
+/* 右の列: 見本・絵・載せた色 */
+.cs-side{display:flex;flex-direction:column;gap:10px;min-width:0}
+.cs-sub{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 8px}
+.chip.cs-file{position:relative;font-family:var(--sans)}
+.cs-file svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.cs-file input,.cs-add input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.cs-file:focus-within,.cs-add .chip:focus-within{outline:2px solid var(--focus);outline-offset:2px}
+.cs-pic{aspect-ratio:8/5;background:#000}
+/* 絵の canvas は client.ts が絵の置き場（picRect）に合わせて置く。地の市松は透明・半透明の画素（数えない画素）を見せる */
+.cs-pic canvas{position:absolute;left:10px;top:10px;width:calc(100% - 20px);height:calc(100% - 20px)}
+#cs-pic{background:repeating-conic-gradient(#3c3c3c 0 25%,#262626 0 50%) 0 0/12px 12px}
+/* 縦に払うとページを送る。横か斜めのドラッグと、押すだけの操作を絵の上で受ける */
+#cs-pic{cursor:crosshair;touch-action:pan-y}
+/* 指で範囲を選ぶ間（「範囲の選択」を入れた間）は、色度図と絵の上でページを送らない */
+.cs-brush #cs-xy,.cs-brush #cs-pic{touch-action:none}
+.chip.cs-br{gap:5px}
+.chip.cs-br[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+#cs-dim{pointer-events:none}
+.cs-pic #cs-mk{inset:0;width:100%;height:100%;pointer-events:none;object-fit:fill}
+.cs-drop .cs-pic,.cs-drop .cs-stage{outline:2px dashed var(--accent);outline-offset:2px}
+.cs-cap{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:24px;margin-top:5px;font:500 12px/1.3 var(--mono);color:var(--ink-3)}
+.cs-cap>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 読み込めなかったときの知らせ。絵と名前は前の画像のまま残す */
+.cs-perr{position:absolute;left:10px;right:10px;bottom:10px;margin:0;padding:5px 8px;border-left:3px solid var(--warn);border-radius:3px;background:rgb(0 0 0 / .82);color:var(--vf-msg-ink);font:500 12px/1.35 var(--sans);overflow-wrap:anywhere}
+.chip.cs-sm{min-height:22px;padding:0 9px;font:500 12px/1 var(--sans)}
+/* 図の見出しの右の操作の手がかり（印と名前） */
+.cs-how{display:inline-flex;align-items:center;gap:12px;font:500 12px/1.3 var(--sans);color:var(--ink-3);white-space:nowrap}
+.cs-how>span{display:inline-flex;align-items:center;gap:5px}
+.cs-how svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+
+/* 載せた色の一覧（6 行の高さをいつも取る） */
+.cs-list{display:grid;grid-template-columns:52px 22px 76px repeat(3,minmax(0,1fr)) 26px;align-items:stretch;font:500 12px/1.2 var(--mono)}
+/* 見出しのセルは行の高さいっぱいに伸ばし、下の線を列の間で途切れさせない */
+.cs-hd{display:flex;align-items:flex-end;justify-content:flex-end;padding:0 6px 5px 0;border-bottom:1px solid var(--line);color:var(--ink-3);white-space:nowrap}
+.cs-hd.cs-l{justify-content:flex-start}
+.cs-hd.cs-nn{justify-content:center;font-family:var(--sans)}
+.cs-row{display:contents}
+.cs-row>*{height:31px;display:flex;align-items:center;border-bottom:1px solid var(--line)}
+.cs-n{justify-content:center;color:var(--ink-3)}
+/* 番号は近い色を選ぶボタン */
+.cs-n button{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:40px;height:24px;padding:0 6px;border:1px solid var(--line-2);border-radius:12px;background:var(--surface);color:var(--ink-2);font:600 12px/1 var(--mono);box-shadow:0 1px 0 var(--key-sh);cursor:pointer}
+.cs-n button:hover{border-color:var(--ink-3);color:var(--ink)}
+.cs-n button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface);box-shadow:none}
+.cs-n svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:1.6}
+.cs-sw{justify-content:center}
+.cs-sw i{display:block;width:18px;height:18px;border-radius:4px;box-shadow:inset 0 0 0 1px rgb(127 127 127 / .45)}
+.cs-hx input{width:100%;height:24px;padding:0 4px;border:1px solid transparent;border-radius:4px;background:none;font:500 12px/1 var(--mono);text-transform:uppercase}
+.cs-hx input:hover{border-color:var(--line-2)}
+.cs-hx input:focus{border-color:var(--focus);background:var(--inset);outline:none}
+.cs-v{justify-content:flex-end;padding-right:6px;font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap}
+.cs-x button{display:grid;place-items:center;width:24px;height:24px;padding:0;border:0;border-radius:5px;background:none;color:var(--ink-3);font:500 15px/1 var(--mono);cursor:pointer}
+.cs-x button:hover{background:var(--inset);color:var(--ink)}
+.cs-row.cs-on>*{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.cs-row.cs-on .cs-n{color:var(--ink);font-weight:700}
+.cs-row.cs-empty .cs-n,.cs-row.cs-empty .cs-v{color:var(--line-2)}
+.cs-row.cs-empty .cs-sw i,.cs-tbl tr.cs-empty i{box-shadow:inset 0 0 0 1px var(--line-2);background:repeating-linear-gradient(45deg,transparent 0 3px,var(--line) 3px 4px)}
+.cs-add{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
+.cs-add .chip{flex:none;position:relative;font-family:var(--sans)}
+.cs-addn{text-align:right}
+.cs-nw{white-space:nowrap}
+.cs-add .chip i{display:block;width:12px;height:12px;border-radius:3px;background:conic-gradient(red,#ff0,lime,cyan,blue,#f0f,red)}
+
+/* 色度図と分布 */
+.cs-sel{display:flex;align-items:center;gap:8px;min-width:0;margin:-2px 0 12px;padding:6px 8px 6px 10px;border-radius:6px;background:var(--inset);box-shadow:inset 0 0 0 1px var(--line)}
+.cs-sel .cs-lbl{flex:none}
+/* 選んだ条件は折り返して全文を出す。狭い画面では 2 行を取っておく */
+.cs-selt{flex:1 1 auto;min-width:0;min-height:1.3em;font:500 12px/1.3 var(--mono);color:var(--ink);overflow-wrap:anywhere}
+@media (--max-640){.cs-selt{min-height:2.6em;display:flex;align-items:center}}
+.cs-selt.cs-none{color:var(--ink-3)}
+.cs-sel .chip{flex:none;white-space:nowrap;min-height:26px;padding:0 10px;font:500 12px/1 var(--sans)}
+.cs-selt sub,.cs-hh b sub{font-size:.75em;vertical-align:-.25em;line-height:0}
+.cs-lk{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:16px;align-items:start}
+.cs-lk>*{min-width:0}
+@media not all and (--min-900){.cs-lk{grid-template-columns:minmax(0,1fr)}}
+.cs-xy{aspect-ratio:1/1}
+#cs-xy,#cs-hue,#cs-lt{touch-action:pan-y;cursor:crosshair}
+.cs-hs{display:flex;flex-direction:column;gap:14px}
+.cs-hh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:5px;font-size:12.5px;color:var(--ink-2);white-space:nowrap}
+.cs-hh b{font:600 12.5px/1.3 var(--mono);color:var(--ink)}
+.aux.cs-gray{display:inline-block}
+@media (--max-640){.cs-hh .cs-how{gap:8px}.cs-hh{gap:6px}}
+.cs-h{height:184px}
+.sbar.cs-xyleg{gap:4px 14px;margin:8px 0 0}
+.cs-xyleg span{display:inline-flex;align-items:center;gap:6px}
+.cs-xyleg i{display:inline-block;width:18px;height:0;border-top:2px solid var(--ink-2)}
+.cs-xyleg i.cs-d{border-top-style:dashed}
+.cs-xyleg i.cs-pt{width:8px;height:8px;border:0;border-radius:50%;background:var(--ink-2)}
+.cs-xyleg i.cs-dw{border-top-width:1px}
+
+/* 同じ色の座標（横にスクロールする） */
+/* 横にスクロールできるときは、続きのある側の端に影を出す（地の色の帯が端に着いた側の影を隠す） */
+.cs-tblw{overflow-x:auto;background:linear-gradient(to right,var(--surface) 30%,transparent) left/28px 100% no-repeat local,linear-gradient(to left,var(--surface) 30%,transparent) right/28px 100% no-repeat local,radial-gradient(farthest-side at 0 50%,color-mix(in srgb,var(--ink) 28%,transparent),transparent) left/10px 100% no-repeat scroll,radial-gradient(farthest-side at 100% 50%,color-mix(in srgb,var(--ink) 28%,transparent),transparent) right/10px 100% no-repeat scroll}
+.cs-tbl{width:100%;min-width:1100px;border-collapse:collapse;table-layout:fixed;font:500 12.5px/1.2 var(--mono)}
+.cs-tbl th{height:30px;padding:0 10px;border-bottom:1px solid var(--line);color:var(--ink-3);font:600 12px/1.2 var(--sans);text-align:right;white-space:nowrap}
+.cs-tbl th:first-child{text-align:left;width:140px}
+.cs-tbl th.cs-cok{width:176px}
+.cs-tbl th.cs-cdw{width:150px}
+.cs-tbl th small{display:block;font:500 11px/1.3 var(--mono);color:var(--ink-3)}
+.cs-tbl td{height:32px;padding:0 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cs-tbl tr:last-child td{border-bottom:0}
+.cs-tbl td:first-child{text-align:left}
+/* 横に送っても、どの色の行か分かるよう、番号と色見本の列を左に留める */
+.cs-tbl th:first-child,.cs-tbl td:first-child{position:sticky;left:0;z-index:1;background:var(--surface);box-shadow:inset -1px 0 0 var(--line)}
+.cs-tbl td:first-child span{display:inline-flex;align-items:center;gap:8px}
+.cs-tbl td:first-child i{display:block;width:16px;height:16px;border-radius:3px;box-shadow:inset 0 0 0 1px rgb(127 127 127 / .45)}
+.cs-tbl td:first-child em{width:14px;font-style:normal;color:var(--ink-3)}
+.cs-tbl .cs-cur{background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--ink)}
+.cs-tbl th.cs-cur{color:var(--ink)}
+.cs-tbl tr.cs-empty td{color:var(--line-2)}
