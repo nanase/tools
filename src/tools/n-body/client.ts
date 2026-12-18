@@ -13,7 +13,7 @@ import { initFullscreen } from '@lib/ui/fullscreen';
 import { RM } from '@lib/ui/motion';
 import { forget, store, stored } from '@lib/ui/store';
 import { arrow, drawBody, edgeMark, FONT, PALRGB, palAt, SPAL } from './draw';
-import { chooseMode, type EnergyJob, Engine, type Mode, P_MAX_ALL, type Payload, type Snap } from './engine';
+import { chooseMode, type EnergyJob, Engine, type Mode, P_MAX_ALL, type Payload, type Snap, snapOf } from './engine';
 import { Field, type FieldMode } from './field';
 import { cntLabel, fmt, fmtT, hexA, listStep, logPos, nearest125, niceStep } from './fmt';
 import {
@@ -61,7 +61,7 @@ import {
 import { dseg, icon, labeled, listScrub, Scrub } from './scrub';
 import { makeStarGL, type StarGL } from './stars-gl';
 import { drawThumbs } from './thumbs';
-import { LEDS, SEGS } from './view';
+import { SEGS } from './view';
 import type { EnergyReply, ToWorker } from './worker';
 
 initToolPage();
@@ -163,24 +163,21 @@ for (const [k] of SEGS) {
     c = new Choice($(`#nb-v-${k}`), (v) => setOpt(key, v));
   (opt as Record<OptKey, string>)[key] = c.value;
 }
-{
-  const off = stored('nb:off'),
-    offs = new Set(Array.isArray(off) ? off.filter((x): x is string => typeof x === 'string') : []);
-  for (const b of $$<HTMLButtonElement>('#nb-view [data-o]')) {
-    const k = b.dataset.o as OptKey;
-    if (offs.has(k)) {
-      b.setAttribute('aria-pressed', 'false');
-      (opt as Record<OptKey, string>)[k] = '0';
-    }
-    b.addEventListener('click', () => {
-      const on = b.getAttribute('aria-pressed') !== 'true';
-      b.setAttribute('aria-pressed', String(on));
-      setOpt(k, on ? '1' : '0');
-      const now = LEDS.map(([q]) => q).filter((q) => opt[q as OptKey] === '0');
-      if (now.length) store('nb:off', now);
-      else forget('nb:off');
-    });
+/* LED の項目は初めは入り。切ったときだけ要素の id から作ったキー（t:<id>）に false を書き、入れ直したら消す */
+for (const b of $$<HTMLButtonElement>('#nb-view [data-o]')) {
+  const k = b.dataset.o as OptKey,
+    key = `t:${b.id}`;
+  if (stored(key) === false) {
+    b.setAttribute('aria-pressed', 'false');
+    (opt as Record<OptKey, string>)[k] = '0';
   }
+  b.addEventListener('click', () => {
+    const on = b.getAttribute('aria-pressed') !== 'true';
+    b.setAttribute('aria-pressed', String(on));
+    setOpt(k, on ? '1' : '0');
+    if (on) forget(key);
+    else store(key, false);
+  });
 }
 function setOpt(k: OptKey, v: string): void {
   const was = opt[k];
@@ -204,8 +201,10 @@ function setOpt(k: OptKey, v: string): void {
 const SPD_MIN = 1e-3,
   SPD_MAX = 1e3;
 const spdMem: Record<string, number> = {};
+/** 今の場面の既定の速さ（loadPreset で決める。すべて削除のあとは単位の既定） */
+let spdDef = 0.25;
 {
-  const sv = stored('nb:spd');
+  const sv = stored('s:nb-spd');
   if (sv && typeof sv === 'object')
     for (const [k, v] of Object.entries(sv as Record<string, unknown>))
       if (isScene(k) && typeof v === 'number' && v >= SPD_MIN && v <= SPD_MAX) spdMem[k] = v;
@@ -223,10 +222,10 @@ const spdBox = $('#nb-spd'),
     set: (v) => {
       speed = Math.max(SPD_MIN, Math.min(SPD_MAX, v));
       if (curPreset) {
-        if (Math.abs(speed - PRESETS[curPreset]().speed) <= 1e-12 * speed) delete spdMem[curPreset];
+        if (Math.abs(speed - spdDef) <= 1e-12 * speed) delete spdMem[curPreset];
         else spdMem[curPreset] = speed;
-        if (Object.keys(spdMem).length) store('nb:spd', { ...spdMem });
-        else forget('nb:spd');
+        if (Object.keys(spdMem).length) store('s:nb-spd', { ...spdMem });
+        else forget('s:nb-spd');
       }
     },
     fmt: (v) => fmt(v, 2),
@@ -239,8 +238,9 @@ const spdBox = $('#nb-spd'),
 spdBox.append(spdScrub.el);
 let spdFlash: ReturnType<typeof setTimeout> | undefined;
 /** 場面を替えたときの速さ。変わったら欄を少しのあいだ光らせる */
-function setSceneSpeed(key: SceneKey, def: number, initial: boolean): void {
-  const v = spdMem[key] ?? def,
+function setSceneSpeed(key: SceneKey | null, def: number, initial: boolean): void {
+  spdDef = def;
+  const v = (key && spdMem[key]) ?? def,
     changed = Math.abs(v - speed) > 1e-12 * v;
   speed = v;
   spdScrub.sync();
@@ -260,6 +260,8 @@ interface WPort {
 const WK = {
   w: null as WPort | null,
   ew: null as WPort | null,
+  /** 手伝いの Worker（メインスレッドへ落とすときに止める） */
+  hs: [] as Worker[],
   ok: typeof Worker !== 'undefined',
   gen: 0,
   busy: false,
@@ -294,6 +296,7 @@ function wEnsure(): void {
         const h = mkWorker(),
           c = new MessageChannel();
         h.postMessage({ k: 'helper', port: c.port2 } satisfies ToWorker, [c.port2]);
+        WK.hs.push(h);
         ports.push(c.port1);
       }
       if (ports.length) w.postMessage({ k: 'ports', ports } satisfies ToWorker, ports);
@@ -309,6 +312,10 @@ function wEnsure(): void {
 }
 /** Worker が使えないとき: 同じ計算をメインスレッドで動かす */
 function wFallback(): void {
+  /* 動いていた Worker はすべて止める（古い計算役の返事が混ざらないように） */
+  for (const w of [WK.w, WK.ew, ...WK.hs]) if (typeof Worker !== 'undefined' && w instanceof Worker) w.terminate();
+  WK.hs = [];
+  WK.eBusy = false;
   const E = new Engine();
   WK.ok = false;
   WK.busy = false;
@@ -321,30 +328,11 @@ function wFallback(): void {
           if (d.k === 'load') await E.load(d.mode, d.S, d.E0, d.E0t);
           else if (d.k === 'to') await E.to(d.t, Math.min(12, d.budget));
           else return;
-          const s = E.S;
-          if (!s) return;
-          const msg: Snap = {
-            gen: d.gen,
-            t: s.t,
-            steps: s.steps,
-            x: s.x.slice(),
-            v: s.v.slice(),
-            E: s.E,
-            E0: s.E0,
-            E0t: s.E0t,
-            dt: s.dt,
-            ms: s.ms,
-            T: 0,
-          };
-          if (s.rmIds.length) {
-            msg.rm = s.rmIds;
-            msg.ids = s.id.slice();
-            msg.m = s.m.slice();
-            s.rmIds = [];
-          }
-          reply(msg);
+          const msg = snapOf(E, d.gen);
+          if (msg) reply(msg);
         } catch (err) {
           console.error(err);
+          reply({ err: String(err), gen: WK.gen });
         }
       });
     },
@@ -449,7 +437,9 @@ function wMsg(e: MessageEvent): void {
   const d = e.data as Snap | EnergyReply | { err: string; gen: number };
   if ('err' in d) {
     console.error(d.err);
-    if (d.gen === WK.gen) WK.busy = false;
+    /* 計算役へ出す頼みはいつも 1 つなので、どの gen の失敗でも手が空く */
+    WK.busy = false;
+    trySend();
     return;
   }
   if ('k' in d) {
@@ -478,6 +468,7 @@ function wMsg(e: MessageEvent): void {
     resizeState(S, keep, 0);
     S.si = null;
     S.m.set(d.m);
+    if (d.fx) S.fx.set(d.fx);
     for (const id of d.rm) trails.delete(id);
     S.merges += d.rm.length;
     ring = [];
@@ -598,7 +589,7 @@ function restart(): void {
   S.si = null;
   if (S.n && chooseMode(S) !== 'L') {
     S.rm = [];
-    if (mergePass(S, false)) afterMerge();
+    if (mergePass(S)) afterMerge();
   }
   refreshMeta();
   const nm = chooseMode(S);
@@ -640,7 +631,7 @@ function cancelDrag(): void {
 const NDEF = NDEF_OF(handheld());
 const NSEL: Record<ManyKey, number> = { ...NDEF };
 {
-  const sv = stored('nb:n') as Partial<Record<ManyKey, unknown>> | undefined;
+  const sv = stored('c:nb-cnt') as Partial<Record<ManyKey, unknown>> | undefined;
   for (const k of Object.keys(NDEF) as ManyKey[]) {
     const v = sv?.[k];
     if (typeof v === 'number' && NLIST[k].includes(v)) NSEL[k] = v;
@@ -658,7 +649,7 @@ function loadPreset(key: SceneKey, keep = false, initial = false): void {
     was = keep ? { view: { ...view }, auto: viewAuto } : null;
   S = build(sp);
   curPreset = key;
-  if (!initial) store('nb:scene', key);
+  if (!initial) store('c:nb-places', key);
   sel = -1;
   trails.clear();
   resetGlow();
@@ -679,7 +670,10 @@ function loadPreset(key: SceneKey, keep = false, initial = false): void {
 /** すべて削除（場面の保存は変えない） */
 function clearAll(): void {
   cancelDrag();
+  const prevU = S.U;
   S = mkState('au', 0);
+  /* 単位が変わったら、時間の速さも天文単位・年の既定（恒星と惑星と同じ）へ戻す */
+  if (S.U !== prevU) setSceneSpeed(null, PRESETS['star-planet']().speed, false);
   S.fitR = 3;
   S.L0 = 3;
   setTool(null);
@@ -872,6 +866,8 @@ function zoomBy(k: number, px: number, py: number): void {
     from = ZA ? Math.exp(ZA.tgt) : view.s;
   ZA = { fx: f[0], fy: f[1], px, py, tgt: Math.log(clampS(from * k)) };
   viewAuto = false;
+  /* 動きを減らす設定では一度に変える */
+  if (RM.matches) zoomTick(Infinity);
 }
 function zoomTick(dt: number): void {
   if (!ZA) return;
@@ -1051,7 +1047,7 @@ function changed(i: number): void {
   if (i >= 0 && i < S.n && S.ps[i]) S.ed[i] = 1;
   if (mode !== 'L' && S.n) {
     S.rm = [];
-    if (mergePass(S, false)) {
+    if (mergePass(S)) {
       afterMerge();
       restart();
       return;
@@ -1381,13 +1377,13 @@ function sampleTrails(F: Frame): void {
 }
 
 /* ---------- 描画 ---------- */
-/** 図の高さ: 幅 700 px 未満は幅の 1.08 倍、ほかは 0.6 倍 */
+/** 図の高さ: 幅 720 px 未満（style.css の狭い形と同じ境目）は幅の 1.08 倍、ほかは 0.6 倍 */
 function resize(): void {
   const w = stage.clientWidth;
   if (!w) return;
   /* 全画面では図の枠（.nb-box）の高さいっぱいに描く */
   const fs = stage.classList.contains('fs-on'),
-    h = fs ? box.clientHeight : Math.round(w < 700 ? w * 1.08 : w * 0.6),
+    h = fs ? box.clientHeight : Math.round(w < 720 ? w * 1.08 : w * 0.6),
     dpr = Math.min(2, window.devicePixelRatio || 1),
     fb = fs ? fsBar.offsetHeight : 0;
   if (fb !== fsB) {
@@ -1400,7 +1396,8 @@ function resize(): void {
   CW = w;
   CH = h;
   DPR = dpr;
-  cv.style.height = `${h}px`;
+  /* 全画面では CSS で枠いっぱいに広げるので、高さは書かない */
+  cv.style.height = fs ? '' : `${h}px`;
   for (const c of [cv, fxc, glc]) {
     c.width = Math.round(w * dpr);
     c.height = Math.round(h * dpr);
@@ -2892,9 +2889,10 @@ cv.addEventListener('pointermove', (e) => {
     const w = s2w(px, py, lastF);
     S.x[3 * i] = w[0] + d.ox;
     S.x[3 * i + 1] = w[1] + d.oy;
+    /* つかんでいる間は止めて置く（どの方式でも重力で流さない）。離したら元に戻す */
+    if (holdFx === null) holdFx = S.fx[i];
+    S.fx[i] = 1;
     if (mode === 'p') {
-      if (holdFx === null) holdFx = S.fx[i];
-      S.fx[i] = 1;
       pInit(S);
       EDIT++;
       if (S.ps[i]) S.ed[i] = 1;
@@ -3148,8 +3146,8 @@ cntG.addEventListener('click', (e) => {
     k = curPreset;
   if (!b || b.disabled || !isMany(k)) return;
   NSEL[k] = Number(b.dataset.n);
-  if ((Object.keys(NDEF) as ManyKey[]).every((q) => NSEL[q] === NDEF[q])) forget('nb:n');
-  else store('nb:n', { ...NSEL });
+  if ((Object.keys(NDEF) as ManyKey[]).every((q) => NSEL[q] === NDEF[q])) forget('c:nb-cnt');
+  else store('c:nb-cnt', { ...NSEL });
   const was = playing;
   loadPreset(k, true);
   setPlay(was);
@@ -3206,6 +3204,7 @@ places.addEventListener('pointerdown', (e) => {
     hist: [number, number][] = [[performance.now(), e.clientX]];
   let captured = false;
   const mv = (ev: PointerEvent): void => {
+    if (ev.pointerId !== e.pointerId) return;
     const dx = ev.clientX - x0;
     if (!placeDragged && Math.abs(dx) < PLACE_SLOP) return;
     if (!placeDragged) {
@@ -3222,10 +3221,13 @@ places.addEventListener('pointerdown', (e) => {
     hist.push([performance.now(), ev.clientX]);
     if (hist.length > 6) hist.shift();
   };
+  /* 終わりは window で受ける（つかめなかったとき・帯の外で離したとき・取り消されたときも印を消す） */
   const up = (ev: PointerEvent): void => {
-    places.removeEventListener('pointermove', mv);
-    places.removeEventListener('pointerup', up);
-    places.removeEventListener('pointercancel', up);
+    if (ev.pointerId !== e.pointerId) return;
+    removeEventListener('pointermove', mv);
+    removeEventListener('pointerup', up);
+    removeEventListener('pointercancel', up);
+    places.removeEventListener('lostpointercapture', up);
     places.classList.remove('nb-drag');
     if (captured)
       try {
@@ -3233,6 +3235,8 @@ places.addEventListener('pointerdown', (e) => {
       } catch {
         /* 外れていてもよい */
       }
+    /* 離した直後のクリックだけを止める（クリックが来なくても次の操作に残さない） */
+    if (placeDragged) setTimeout(() => (placeDragged = false), 0);
     if (!placeDragged || ev.type !== 'pointerup' || RM.matches) return;
     /* 直近 100 ms の速さで流し、1 秒あたり 95% ずつ弱める */
     const now = performance.now(),
@@ -3255,9 +3259,10 @@ places.addEventListener('pointerdown', (e) => {
     };
     glide = requestAnimationFrame(tick);
   };
-  places.addEventListener('pointermove', mv);
-  places.addEventListener('pointerup', up);
-  places.addEventListener('pointercancel', up);
+  addEventListener('pointermove', mv);
+  addEventListener('pointerup', up);
+  addEventListener('pointercancel', up);
+  places.addEventListener('lostpointercapture', up);
 });
 /* ドラッグのあとのクリックは場面を選ばない */
 places.addEventListener(
@@ -3276,8 +3281,8 @@ function setStrip(on: boolean, save: boolean): void {
   strip.hidden = !on;
   tgScene.setAttribute('aria-pressed', String(on));
   if (save) {
-    if (on) store('nb:strip', 1);
-    else forget('nb:strip');
+    if (on) store('t:nb-tg-scene', true);
+    else forget('t:nb-tg-scene');
   }
   if (on && !thumbsDone) {
     thumbsDone = true;
@@ -3297,8 +3302,8 @@ function setField(on: boolean, save: boolean): void {
   tgField.setAttribute('aria-pressed', String(on));
   field.dirty();
   if (save) {
-    if (on) store('nb:field', 1);
-    else forget('nb:field');
+    if (on) store('t:nb-tg-field', true);
+    else forget('t:nb-tg-field');
   }
 }
 tgField.addEventListener('click', () => setField(!fieldOn, true));
@@ -3307,8 +3312,8 @@ function setView(on: boolean, save: boolean): void {
   viewBox.hidden = !on;
   tgView.setAttribute('aria-pressed', String(on));
   if (save) {
-    if (on) store('nb:view', 1);
-    else forget('nb:view');
+    if (on) store('t:nb-tg-view', true);
+    else forget('t:nb-tg-view');
   }
   placeView();
 }
@@ -3330,6 +3335,52 @@ function placeView(): void {
   viewBox.style.maxHeight = `${Math.max(80, bottom - vb.top)}px`;
 }
 tgView.addEventListener('click', () => setView(viewBox.hidden === true, true));
+
+/* 表示の枠の補足（data-tip）はサイトの吹き出し（.desc）で出す。マウスは指している間、タッチは項目名を押すたびに開閉する */
+const tipBox = document.createElement('div');
+tipBox.className = 'desc nb-desc';
+tipBox.id = 'nb-desc';
+tipBox.setAttribute('role', 'tooltip');
+tipBox.hidden = true;
+stage.append(tipBox);
+let tipFor: HTMLElement | null = null,
+  tipTimer: ReturnType<typeof setTimeout> | undefined;
+function setTipFor(a: HTMLElement | null): void {
+  clearTimeout(tipTimer);
+  tipFor?.removeAttribute('aria-describedby');
+  tipFor = a;
+  tipBox.hidden = !a;
+  if (!a) return;
+  tipBox.textContent = a.dataset.tip ?? '';
+  a.setAttribute('aria-describedby', tipBox.id);
+  const r = stage.getBoundingClientRect(),
+    b = a.getBoundingClientRect(),
+    cx = b.left + b.width / 2 - r.left,
+    bx = Math.max(8, Math.min(cx - 24, r.width - tipBox.offsetWidth - 8));
+  tipBox.style.setProperty('--bx', `${bx}px`);
+  tipBox.style.setProperty('--ax', `${cx - bx}px`);
+  tipBox.style.top = `${b.bottom - r.top + stage.scrollTop + 10}px`;
+}
+for (const a of $$<HTMLElement>('[data-tip]', viewBox)) {
+  a.addEventListener('pointerenter', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    clearTimeout(tipTimer);
+    tipTimer = setTimeout(() => setTipFor(a), 200);
+  });
+  a.addEventListener('pointerleave', (e) => {
+    if (e.pointerType === 'mouse' && tipFor === a) setTipFor(null);
+    clearTimeout(tipTimer);
+  });
+  /* 項目名はタッチで押すたびに開閉する（LED は押すと入り切りするので、吹き出しはマウスだけ） */
+  if (!a.matches('button'))
+    a.addEventListener('pointerup', (e) => {
+      if (e.pointerType !== 'mouse') setTipFor(tipFor === a ? null : a);
+    });
+}
+document.addEventListener('pointerdown', (e) => {
+  if (tipFor && !tipFor.contains(e.target as Node)) setTipFor(null);
+});
+viewBox.addEventListener('scroll', () => setTipFor(null), { passive: true });
 
 /* ---------- 開始 ---------- */
 /** 星の面: WebGL2 が使えない・準備に失敗した・文脈を失ったときは、新しい canvas に替えて 2D で描く */
@@ -3360,7 +3411,7 @@ function initGL(): void {
     use2D();
   }
 }
-/* 全画面（マンデルブロ集合と同じ形）。数値の行は図の下端へ移して重ね、見出しの帯の「再生」は右上の並びの左端へ移す */
+/* 全画面（マンデルブロ集合と同じ形）。数値の行は図の下端へ移して重ね、見出しの帯の「早送り」は右上の並びの左端へ移す */
 initFullscreen({
   root: stage,
   btn: $<HTMLButtonElement>('#nb-fs'),
@@ -3376,11 +3427,11 @@ initFullscreen({
 });
 resize();
 initGL();
-setStrip(stored('nb:strip') === 1, false);
-setField(stored('nb:field') === 1, false);
-setView(stored('nb:view') === 1, false);
+setStrip(stored('t:nb-tg-scene') === true, false);
+setField(stored('t:nb-tg-field') === true, false);
+setView(stored('t:nb-tg-view') === true, false);
 {
-  const sk = stored('nb:scene');
+  const sk = stored('c:nb-places');
   loadPreset(isScene(sk) ? sk : 'star-planet', false, true);
 }
 setPlay(playing);

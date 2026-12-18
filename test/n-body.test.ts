@@ -299,12 +299,34 @@ describe('力と合体', () => {
     S.v.set([1, 0, 0, -1, 2, 0]);
     S.id.set([1, 2]);
     S.rm = [];
-    expect(mergePass(S, false)).toBe(1);
+    expect(mergePass(S)).toBe(1);
     expect(S.n).toBe(1);
     expect(S.m[0]).toBe(1.5);
     expect(S.v[0] * 1.5).toBeCloseTo(0.5, 12);
     expect(S.v[1] * 1.5).toBeCloseTo(1, 12);
     expect(S.rm).toEqual([2]);
+  });
+  it('合体するのは軟化のない質量のある天体どうしだけ', () => {
+    const mk = () => {
+      const S = mkSys(3, UNITS.au.G, 1e-6);
+      S.m.set([1, 0.5, 0]);
+      S.x.set([0, 0, 0, 1e-7, 0, 0, -1e-7, 0, 0]);
+      S.id.set([1, 2, 3]);
+      S.rm = [];
+      return S;
+    };
+    /* 質量 0 の星は吸い込まれない */
+    const A = mk();
+    expect(mergePass(A)).toBe(1);
+    expect(A.n).toBe(2);
+    /* 軟化のある星（星の雲・円盤）はすり抜ける */
+    const B = mk();
+    B.sf[1] = 0.01;
+    expect(mergePass(B)).toBe(0);
+    /* 全体に軟化をかけた場面（星団など）では合体しない */
+    const C = mk();
+    C.eps2 = 1e-4;
+    expect(mergePass(C)).toBe(0);
   });
   it('ピタゴラスの三体は合体せずに 1 つが飛び去る', () => {
     const sp = PRESETS.pythagorean(),

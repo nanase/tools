@@ -27,9 +27,9 @@ const norm2 = (x: string) => `<msup><mrow><mo>|</mo>${x}<mo>|</mo></mrow><mn>2</
 </div>
 <p>3 体以上では、一般の解を式で書けません<Cite n={2} />。そのため、時間を刻んで数値で積分します。天体の数で積分の方法を替えます。</p>
 <ul class="tl">
-  <li><b>少数</b>: 質量のある天体が 100 個以下で、組の数が 12,000 以下。時間変換したリープフロッグを Bulirsch–Stoer で外挿する。質量のある天体が 1 つ以下なら 4 次の Hermite 法</li>
-  <li><b>試験粒子</b>: 質量のある天体が 100 個以下で、ほかが質量 0 の星。質量のある天体は少数と同じに解き、星はその動きに従わせる。恒星の接近と銀河の衝突の場面</li>
-  <li><b>多数</b>: 質量のある天体が 100 個を超える。Barnes–Hut の木で力を数え、リープフロッグで進める。星団と冷たい崩壊の場面</li>
+  <li><b>少数</b>: 質量のある天体が 100 個以下、全体が 400 個以下で、力を数える組（質量のある天体どうしと、星と質量のある天体）が 12,000 以下。時間変換したリープフロッグを Bulirsch–Stoer で外挿する。質量のある天体が 1 つ以下なら 4 次の Hermite 法</li>
+  <li><b>試験粒子</b>: 質量のある天体が 100 個以下で、少数に入らない。ほかは質量 0 の星。質量のある天体は少数と同じに解き、星はその動きに従わせる。恒星の接近と銀河の衝突の場面</li>
+  <li><b>多数</b>: 質量のある天体が 100 個を超える。Barnes–Hut の木で力を数え、リープフロッグで進める。質量のある天体が 1,000 個以下なら木を使わず、すべての組を足す。星団と冷たい崩壊の場面</li>
 </ul>
 
 <h3>少数の天体: 時間変換と外挿</h3>
@@ -43,11 +43,11 @@ const norm2 = (x: string) => `<msup><mrow><mo>|</mo>${x}<mo>|</mo></mrow><mn>2</
 <p>質量のある天体が 1 つ以下のときは、予測と修正を 2 回くり返す 4 次の Hermite 法で進めます。刻みは Aarseth の式で、加速度とその時間微分から毎段決めます<Fragment set:html={cite(6) + cite(7)} />。</p>
 
 <h3>多数の天体: Barnes–Hut の木</h3>
-<p>力をすべての組で数えると、天体の数 <math><mi>N</mi></math> の 2 乗に比例して時間がかかります。そこで、空間を 8 つずつに分けた木（八分木）を作り、遠くのまとまりはその重心に置いた 1 つの天体とみなします<Cite n={8} />。箱の大きさ <math><mi>ℓ</mi></math> と箱の重心までの距離 <math><mi>d</mi></math> で次を満たせば、まとまりとして扱います。こうすると時間は <math><mi>N</mi><mi>log</mi><mo>⁡</mo><mi>N</mi></math> に比例します。</p>
+<p>力をすべての組で数えると、天体の数 <math><mi>N</mi></math> の 2 乗に比例して時間がかかります。そこで、空間を 8 つずつに分けた木（八分木）を作り、遠くのまとまりはその重心に置いた 1 つの天体とみなします<Cite n={8} />。力は近くの天体 32 個以下の組ごとに数えます。箱の重心から箱のいちばん遠い角までの距離 <math><mi>b</mi></math> と、箱の重心から力を受ける組を囲む箱までの距離 <math><mi>d</mi></math> で次を満たせば、まとまりとして扱います。こうすると時間は <math><mi>N</mi><mi>log</mi><mo>⁡</mo><mi>N</mi></math> に比例します。</p>
 <div class="eqs">
-  <math display="block"><mfrac><mi>ℓ</mi><mi>d</mi></mfrac><mo>&lt;</mo><mi>θ</mi><mo>=</mo><mn>0.7</mn></math>
+  <math display="block"><mfrac><mi>b</mi><mi>d</mi></mfrac><mo>&lt;</mo><mi>θ</mi><mo>=</mo><mn>0.7</mn></math>
 </div>
-<p>進め方は、速度を半刻み・位置を 1 刻み・速度を半刻みと進めるリープフロッグです。名前のある天体どうしが近づいたときは、その組の力学的な時間の 0.01 倍まで刻みを縮めます。力の計算は端末の CPU の数に合わせて Worker に分けます。</p>
+<p>進め方は、速度を半刻み・位置を 1 刻み・速度を半刻みと進めるリープフロッグです。自分の軟化を持たない質量のある天体が 2〜64 個あるときは、その組の力学的な時間 <math><msqrt><msup><mi>s</mi><mn>3</mn></msup><mo>/</mo><mi>G</mi><mo>(</mo><msub><mi>m</mi><mi>i</mi></msub><mo>+</mo><msub><mi>m</mi><mi>k</mi></msub><mo>)</mo></msqrt></math>（<math><msup><mi>s</mi><mn>2</mn></msup><mo>=</mo><msup><mi>r</mi><mn>2</mn></msup><mo>+</mo><msup><mi>ε</mi><mn>2</mn></msup></math>）のいちばん短いものの 0.01 倍まで刻みを縮めます。星の雲と円盤の質量のある星は、自分の軟化の長さ <math><msub><mi>ε</mi><mi>i</mi></msub></math> と加速度から <math><mn>0.1</mn><msqrt><msub><mi>ε</mi><mi>i</mi></msub><mo>/</mo><mo>|</mo><msub><mi>a</mi><mi>i</mi></msub><mo>|</mo></msqrt></math> まで縮めます。力の計算は端末の CPU の数に合わせて Worker に分けます。</p>
 <p>試験粒子の場面では、質量のある天体の 1 段の両端の位置と速度から、段の中の動きを 3 次式で表します。星はその動きの中で、いちばん近い相手の力学的な時間に合わせた細かい刻みで進めます。星は質量のある天体に力を返しません。</p>
 
 <h3>軟化</h3>
@@ -58,7 +58,7 @@ const norm2 = (x: string) => `<msup><mrow><mo>|</mo>${x}<mo>|</mo></mrow><mn>2</
 </ul>
 
 <h3>合体</h3>
-<p>軟化のない 2 つの天体が、次の半径の和より近づいたら 1 つにまとめます。質量と運動量の和は保ち、位置は重心に置きます。<math><msub><mi>r</mi><mn>0</mn></msub></math> は太陽系の単位で <math><msup><mn>10</mn><mrow><mo>−</mo><mn>6</mn></mrow></msup></math> 天文単位（約 150 km）、星団と銀河の単位で <math><msup><mn>10</mn><mrow><mo>−</mo><mn>9</mn></mrow></msup></math> パーセク・キロパーセクです。</p>
+<p>軟化の効かない質量のある 2 つの天体が、次の半径の和より近づいたら 1 つにまとめます。軟化の効かない天体とは、場面全体の <math><mi>ε</mi></math> が 0 で、自分の軟化も持たない天体です。質量 0 の星と軟化のある星は合体せず、すり抜けます。多数の方式では、軟化の効かない天体が 64 個以下のときだけ近づいたかを調べます。質量と運動量の和は保ち、位置は重心に置きます。<math><msub><mi>r</mi><mn>0</mn></msub></math> は太陽系の単位で <math><msup><mn>10</mn><mrow><mo>−</mo><mn>6</mn></mrow></msup></math> 天文単位（約 150 km）、星団と銀河の単位で <math><msup><mn>10</mn><mrow><mo>−</mo><mn>9</mn></mrow></msup></math> パーセク・キロパーセクです。</p>
 <div class="eqs">
   <math display="block"><msub><mi>r</mi><mi>i</mi></msub><mo>=</mo><msub><mi>r</mi><mn>0</mn></msub><msup><mrow><mo>(</mo><mfrac><msub><mi>m</mi><mi>i</mi></msub><msub><mi>M</mi><mo>⊙</mo></msub></mfrac><mo>)</mo></mrow><mrow><mn>1</mn><mo>/</mo><mn>3</mn></mrow></msup></math>
 </div>
@@ -72,7 +72,8 @@ const norm2 = (x: string) => `<msup><mrow><mo>|</mo>${x}<mo>|</mo></mrow><mn>2</
 <p><math><msub><mi>E</mi><mn>0</mn></msub></math> は、場面を開いたときか、天体を置く・消す・動かすなどで変えたときの値です。合体でもエネルギーは減るので、合体のたびに測り直します。<math><mi>E</mi></math> は質量のある天体の組をすべて足して数え、木の近似は使いません。試験粒子の場面では、質量のある天体だけのエネルギーです。</p>
 <ul class="tl">
   <li>少数の場面では <math><msup><mn>10</mn><mrow><mo>−</mo><mn>12</mn></mrow></msup></math> 前後に留まる。大きくなったときは、近い接近で外挿が収まらなかった</li>
-  <li>星団と冷たい崩壊の場面ではリープフロッグの刻みと木の近似の分だけずれ、<math><msup><mn>10</mn><mrow><mo>−</mo><mn>5</mn></mrow></msup></math>〜<math><msup><mn>10</mn><mrow><mo>−</mo><mn>3</mn></mrow></msup></math> ほどになる</li>
+  <li>星団の場面ではリープフロッグの刻みと木の近似の分だけずれ、<math><msup><mn>10</mn><mrow><mo>−</mo><mn>5</mn></mrow></msup></math>〜<math><msup><mn>10</mn><mrow><mo>−</mo><mn>3</mn></mrow></msup></math> ほどになる</li>
+  <li>冷たい崩壊の場面では、星が芯に集まる瞬間（約 38 万年）に木の近似の誤差が大きくなる。星 2 千個で最大 <math><mn>4</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>2</mn></mrow></msup></math>、5 千個で <math><mn>7</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>2</mn></mrow></msup></math> ほど。1 千個はすべての組を足すので <math><msup><mn>10</mn><mrow><mo>−</mo><mn>4</mn></mrow></msup></math> 以下に留まる</li>
   <li>エネルギーが保たれても、軌道が正しいとは限らない。3 体以上の動きは初めの値のわずかな差で大きく変わる（カオス）</li>
 </ul>
 
@@ -82,7 +83,7 @@ const norm2 = (x: string) => `<msup><mrow><mo>|</mo>${x}<mo>|</mo></mrow><mn>2</
   <li><b>ラグランジュの解</b>: 正三角形の頂点に置いた 3 体が、形を保って回る解<Cite n={1} />。質量 1・0.02・0.01 は、Routh の安定の条件 <math><mn>27</mn><munder><mo>∑</mo><mrow><mi>i</mi><mo>&lt;</mo><mi>j</mi></mrow></munder><msub><mi>m</mi><mi>i</mi></msub><msub><mi>m</mi><mi>j</mi></msub><mo>&lt;</mo><msup><mrow><mo>(</mo><mo>∑</mo><msub><mi>m</mi><mi>i</mi></msub><mo>)</mo></mrow><mn>2</mn></msup></math> を満たすように選んだ<Cite n={15} /></li>
   <li><b>8 の字</b>: Chenciner と Montgomery が示した、3 つの等しい質量が 1 本の 8 の字をたどる周期解<Cite n={10} /></li>
   <li><b>蝶の三体</b>: Šuvakov と Dmitrašinović が見つけた周期解の 1 つ「蝶 I」。初めの速度は論文の 5 けたの値で、周期は 6.2356（万有引力定数と質量を 1 とする単位）<Cite n={16} /></li>
-  <li><b>ピタゴラスの三体</b>: 辺が 3・4・5 の直角三角形の頂点に、質量 3・4・5 を止めて置く。Burrau が調べ、Szebehely と Peters が最後まで解いた<Cite n={11} /></li>
+  <li><b>ピタゴラスの三体</b>: 辺が 3・4・5 の直角三角形の頂点に、質量 3・4・5 を止めて置く。Burrau が調べ、Szebehely と Peters が最後まで解いた<Fragment set:html={cite(11) + cite(23)} /></li>
   <li><b>太陽系</b>: 8 惑星の軌道の大きさと離心率は JPL の近似の軌道要素、質量比は IAU 2009 の値<Fragment set:html={cite(12) + cite(13)} /></li>
   <li><b>ガリレオ衛星</b>: 木星と 4 つの衛星の GM と、衛星の平均の軌道長半径は JPL の値<Cite n={17} />。軌道は円にした。イオ・エウロパ・ガニメデの周期は、ほぼ 1:2:4 になる（ラプラス共鳴）<Cite n={1} /></li>
   <li><b>トロヤ群</b>: 巨大惑星の前後 60° のラグランジュ点のまわりの小天体<Cite n={1} /></li>
@@ -129,4 +130,5 @@ const norm2 = (x: string) => `<msup><mrow><mo>|</mo>${x}<mo>|</mo></mrow><mn>2</
   <Ref for="恒星の接近で乱される円盤の大きさ">T. Breslau, M. Steinhausen, K. Vincke and S. Pfalzner, “Sizes of protoplanetary discs after star-disc encounters,” <i>Astron. Astrophys.</i>, vol. 565, A130, 2014</Ref>
   <Ref for="激しい緩和">D. Lynden-Bell, “Statistical mechanics of violent relaxation in stellar systems,” <i>Mon. Not. R. Astron. Soc.</i>, vol. 136, pp. 101–121, 1967</Ref>
   <Ref for="冷たい崩壊">T. S. van Albada, “Dissipationless galaxy formation and the R to the 1/4-power law,” <i>Mon. Not. R. Astron. Soc.</i>, vol. 201, pp. 939–955, 1982</Ref>
+  <Ref for="ピタゴラスの三体">C. Burrau, “Numerische Berechnung eines Spezialfalles des Dreikörperproblems,” <i>Astron. Nachr.</i>, vol. 195, pp. 113–118, 1913</Ref>
 </Refs>

@@ -200,7 +200,7 @@ export const pe2 = (E2: number, a: number, b: number): number => (a > 0 || b > 0
 /** 合体の半径を作り直す */
 function collRadii(S: Sys): void {
   S.rc = need(S.rc, S.n);
-  for (let i = 0; i < S.n; i++) S.rc[i] = S.m[i] > 0 ? S.rcol * Math.cbrt(S.m[i]) : 0;
+  for (let i = 0; i < S.n; i++) S.rc[i] = collR(S, i);
 }
 
 /* ===== 少数の天体: 時間変換した Leapfrog（LogH）を Bulirsch–Stoer で外挿する =====
@@ -263,9 +263,7 @@ function bsAcc(S: Sys, q: Float64Array, a: Float64Array): number {
         dx = q[c] - xi,
         dy = q[c + 1] - yi,
         dz = q[c + 2] - zi,
-        r2 = dx * dx + dy * dy + dz * dz,
-        rr = rc[k];
-      if (r2 < rr * rr) hit = true;
+        r2 = dx * dx + dy * dy + dz * dz;
       const s2 = r2 + (hs ? pe2(E2, si, sf[k]) : E2);
       if (s2 === 0) continue;
       const ri = 1 / Math.sqrt(s2),
@@ -1235,23 +1233,26 @@ export function removeAt(S: Sys, i: number): void {
   resizeState(S, keep, 0);
 }
 
-/** i 番の天体の合体の半径 */
-export const collR = (S: Sys, i: number): number => (S.m[i] > 0 ? S.rcol * Math.cbrt(S.m[i]) : 0);
+/** i 番の天体の合体の半径。合体するのは軟化のない質量のある天体だけなので、ほかは 0 */
+export const collR = (S: Sys, i: number): number =>
+  S.m[i] > 0 && !(S.eps2 > 0) && !(S.sf[i] > 0) ? S.rcol * Math.cbrt(S.m[i]) : 0;
 
 /**
  * 近づきすぎた 2 体を合体させる（運動量を保つ）。軽いほうを重いほうへ入れる。
- * massOnly のときは質量のある天体どうしだけ見る。合体した回数を返す。消えた天体の id は S.rm に足す
+ * 見るのは軟化のない質量のある天体どうしだけ（質量 0 の星や軟化のある星はすり抜ける。どの方式でも同じ）。
+ * 合体した回数を返す。消えた天体の id は S.rm に足す
  */
-export function mergePass(S: Sys, massOnly: boolean): number {
+export function mergePass(S: Sys): number {
   let cnt = 0;
   for (let guard = 0; guard < 20; guard++) {
     let pair: [number, number] | null = null;
     massIdx(S);
-    outer: for (let p = 0; p < (massOnly ? S.nm : S.n); p++) {
-      const i = massOnly ? S.mi[p] : p;
-      for (let q = 0; q < S.nm; q++) {
-        const k = S.mi[q];
-        if (k === i || (S.m[i] > 0 && k < i)) continue;
+    const cand: number[] = [];
+    for (let q = 0; q < S.nm; q++) if (collR(S, S.mi[q]) > 0) cand.push(S.mi[q]);
+    outer: for (let p = 0; p < cand.length; p++) {
+      const i = cand[p];
+      for (let q = p + 1; q < cand.length; q++) {
+        const k = cand[q];
         const ri = collR(S, i),
           rk = collR(S, k),
           dx = S.x[3 * k] - S.x[3 * i],

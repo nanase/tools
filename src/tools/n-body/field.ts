@@ -56,7 +56,7 @@ export class Field {
     const soft = Math.max(3, Math.sqrt(S.eps2) * s),
       many = S.nm > 150,
       cs = Math.max(40, Math.sqrt((W * H) / 150)),
-      bins = new Map<number, [number, number, number, number]>();
+      bins = new Map<string, [number, number, number, number]>();
     for (let q = 0; q < S.nm; q++) {
       const i = S.mi[q],
         p = w2s(D[3 * i], D[3 * i + 1]),
@@ -66,7 +66,8 @@ export class Field {
         src.push([p[0], p[1], z * z + soft * soft, f]);
         continue;
       }
-      const id = Math.floor(p[0] / cs) * 100000 + Math.floor(p[1] / cs);
+      /* 升目の番号は x と y の組（図から遠い天体でも別の升目と重ならない） */
+      const id = `${Math.floor(p[0] / cs)},${Math.floor(p[1] / cs)}`;
       let b = bins.get(id);
       if (!b) {
         b = [0, 0, 0, 0];

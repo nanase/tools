@@ -1,7 +1,7 @@
 /* N 体問題のページ。図とその上に重ねる部品は、図の色に合わせてテーマに依らない暗い地にする */
 
 /* 図: いつも黒地。下から WebGL の星の面・目盛りと重力場と光の面（スクリーンで重ねる）・天体と印の面 */
-.nb-stage{position:relative;overflow:hidden;border-radius:var(--r);background:var(--vf-black);user-select:none;-webkit-user-select:none;container-type:inline-size;--nb-glass:rgba(14,16,18,.86);--nb-band:#121519;--nb-band-edge:#30363e;--nb-key:#1b1f24;--nb-hov:#262b32;--nb-ink2:#a6aeb4;--nb-ink3:#9aa3ad;--nb-led:#e8833a;--nb-del:#ff8f8f}
+.nb-stage{position:relative;overflow:hidden;border-radius:var(--r);background:var(--vf-black);user-select:none;-webkit-user-select:none;container-type:inline-size;--nb-glass:var(--vf-shade-2);--nb-band:#121519;--nb-band-edge:var(--vf-line);--nb-key:var(--vf-field);--nb-hov:#262b32;--nb-ink2:var(--vf-ink-2);--nb-ink3:var(--vf-ink-3);--nb-led:#e8833a;--nb-del:#ff8f8f}
 .nb-box{position:relative}
 #nb-gl,#nb-fx{position:absolute;left:0;top:0;width:100%;height:100%;display:block;pointer-events:none}
 #nb-fx{mix-blend-mode:screen}
@@ -17,7 +17,7 @@
 .nb-hud{position:absolute;top:8px;right:8px;z-index:3;display:flex;gap:6px;align-items:center}
 .nb-tg{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:0 10px;border:1px solid var(--vf-edge);border-radius:8px;background:var(--nb-glass);color:var(--vf-ink);font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
 .nb-tg:hover{border-color:var(--vf-edge-2)}
-.nb-tg .led{background:#4a525a}
+.nb-tg .led{background:var(--vf-line-2)}
 .nb-tg[aria-pressed="true"] .led{background:var(--nb-led);box-shadow:0 0 5px var(--nb-led)}
 /* 全画面のボタン（マンデルブロ集合と同じ形。LED の並びの右端） */
 .nb-fs{position:static;width:34px;height:34px;border:1px solid var(--vf-edge);border-radius:8px;background:var(--nb-glass);color:var(--vf-ink)}
@@ -26,7 +26,7 @@
 /* 全画面: 図を画面いっぱいに広げる。狭い画面で図の下に並ぶ表示の枠と場面の帯は、そのまま図の下に置き、入り切らなければ全体を縦に送る */
 .nb-stage.fs-on{display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain}
 .nb-stage.fs-on .nb-box{flex:1 0 auto;min-height:55%}
-.nb-stage.fs-on #nb-cv{position:absolute;inset:0;height:100%!important}
+.nb-stage.fs-on #nb-cv{position:absolute;inset:0;height:100%}
 /* 全画面では数値の行を図の下端に小さく重ね、下の部品をその高さ（--nb-fsb、client.ts が測る）だけ上げる */
 .nb-fsbar{display:none}
 .nb-stage.fs-on .nb-fsbar{display:block;position:absolute;left:0;right:0;bottom:0;z-index:2;padding:3px 10px;border-top:1px solid var(--vf-edge);background:var(--nb-glass);pointer-events:none}
@@ -38,13 +38,13 @@
 /* 全画面の間だけ右上の並びへ移す「再生」（見出しの帯の LED トグル）。並びの左端に、ほかの LED と同じ形で置く */
 .nb-hud>.tg{order:-1;min-height:30px;padding:0 10px;border:1px solid var(--vf-edge);border-radius:8px;background:var(--nb-glass);color:var(--vf-ink);font-size:13px}
 .nb-hud>.tg:hover{border-color:var(--vf-edge-2)}
-.nb-hud>.tg .led{background:#4a525a;box-shadow:none}
+.nb-hud>.tg .led{background:var(--vf-line-2);box-shadow:none}
 .nb-hud>.tg[aria-pressed="true"] .led{background:var(--nb-led);box-shadow:0 0 5px var(--nb-led)}
 
 /* 左上: 時間の速さ（目盛りの長さの下）。場面を替えて値が変わったら少しのあいだ光らせる */
 .nb-spd{position:absolute;left:8px;top:30px;z-index:2;padding:3px 4px 3px 8px;border:1px solid var(--vf-edge);border-radius:8px;background:var(--nb-glass)}
 .nb-spd .nb-sf{transition:border-color .6s,box-shadow .6s}
-.nb-spd.nb-flash .nb-sf{border-color:var(--vf-accent);box-shadow:0 0 0 1px var(--vf-accent);transition:none}
+.nb-spd.nb-flash .nb-sf{border-color:var(--vf-ink);box-shadow:0 0 0 1px var(--vf-ink);transition:none}
 
 /* 右上の「表示」で開く枠（マンデルブロ集合の浮かぶ枠と同じ形）。下の帯に届かないよう、高さの上限は client.ts が決める */
 .nb-flt{position:absolute;top:46px;right:8px;z-index:3;display:grid;gap:6px;width:max-content;max-width:calc(100% - 16px);padding:8px 10px 10px;overflow:auto;border:1px solid var(--vf-edge);border-radius:10px;background:var(--nb-glass);color:var(--vf-ink);font:500 12px/1.3 var(--sans);scrollbar-width:thin;scrollbar-color:var(--vf-edge) transparent;backdrop-filter:blur(4px)}
@@ -52,6 +52,8 @@
 .nb-vr{display:grid;grid-template-columns:5.6em auto;align-items:center;gap:8px}
 .nb-vl{color:var(--nb-ink2);white-space:nowrap}
 .nb-vl.nb-tip{justify-self:start;text-decoration:underline dotted;text-underline-offset:3px;cursor:help}
+/* 補足の吹き出し（サイトの .desc。位置は client.ts が決める） */
+.nb-desc{z-index:6;font-size:13px;line-height:1.6;pointer-events:none}
 .nb-vr .nb-dseg button{flex:1 1 auto}
 .nb-vb{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px;padding-top:8px;border-top:1px solid var(--vf-edge)}
 .nb-vb .nb-tg{min-height:28px;padding:0 9px;font-size:12px;background:var(--vf-field)}
@@ -78,7 +80,7 @@
 .nb-gl{flex:none;align-self:center;writing-mode:vertical-rl;color:var(--nb-ink3);font:500 11px/1 var(--sans);letter-spacing:.08em;white-space:nowrap}
 .nb-place{flex:none;display:grid;gap:2px;width:112px;padding:4px;border:1px solid var(--vf-edge);border-radius:8px;background:var(--vf-field);color:var(--vf-ink);font:500 12px/1.35 var(--sans);text-align:left;cursor:pointer;-webkit-user-drag:none}
 .nb-place:hover{border-color:var(--vf-edge-2)}
-.nb-place[aria-pressed="true"]{border-color:var(--vf-accent);box-shadow:inset 0 0 0 1px var(--vf-accent)}
+.nb-place[aria-pressed="true"]{border-color:var(--vf-ink);box-shadow:inset 0 0 0 1px var(--vf-ink)}
 .nb-place canvas{display:block;width:102px;height:64px;border-radius:5px;background:var(--vf-black)}
 .nb-place span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nb-place small{color:var(--nb-ink2);font:11px/1.3 var(--mono);white-space:nowrap}
@@ -89,11 +91,11 @@
 .nb-cnt{flex:none;display:grid;align-content:start;gap:3px;width:104px;padding:4px 6px 6px;border:1px solid var(--vf-edge);border-radius:8px;background:var(--vf-field);color:var(--vf-ink);font:500 12px/1.35 var(--sans)}
 .nb-cnt small{color:var(--nb-ink2);font:11px/1.3 var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nb-cnt-g{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin-top:2px}
-.nb-cnt-g button{height:22px;padding:0;border:1px solid var(--vf-edge);border-radius:4px;background:var(--nb-key);color:#c6ccd3;font:500 11.5px/1 var(--sans);cursor:pointer}
-.nb-cnt-g button:hover:not(:disabled){border-color:var(--vf-edge-2);color:#fff}
+.nb-cnt-g button{height:22px;padding:0;border:1px solid var(--vf-edge);border-radius:4px;background:var(--nb-key);color:var(--vf-ink-2);font:500 11.5px/1 var(--sans);cursor:pointer}
+.nb-cnt-g button:hover:not(:disabled){border-color:var(--vf-edge-2);color:var(--vf-tag-ink)}
 .nb-cnt-g button[aria-pressed="true"]{background:var(--vf-ink);color:var(--nb-band);font-weight:700}
 .nb-cnt-g button:disabled{cursor:default}
-.nb-cnt.nb-off{color:#7d8690}
+.nb-cnt.nb-off{color:var(--vf-ink-3)}
 .nb-cnt.nb-off .nb-cnt-g button{opacity:.45}
 
 /* 道具のトレイ（図の下端に重ねる。左の拡大のボタンをよけて中ほどに置く） */
@@ -101,28 +103,28 @@
 .nb-tray[hidden]{display:none}
 .nb-tray::-webkit-scrollbar{display:none}
 .nb-tray .nb-sep{margin:6px 3px}
-.nb-tool{flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:54px;padding:5px 6px 4px;white-space:nowrap;border:0;border-radius:6px;background:none;color:#d5dae0;font:500 11px/1.25 var(--sans);cursor:grab;touch-action:pan-x}
+.nb-tool{flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:54px;padding:5px 6px 4px;white-space:nowrap;border:0;border-radius:6px;background:none;color:var(--vf-ink);font:500 11px/1.25 var(--sans);cursor:grab;touch-action:pan-x}
 .nb-tool.nb-mode{cursor:pointer}
-.nb-tool[aria-pressed="true"]{background:var(--nb-hov);color:#fff;box-shadow:inset 0 -2px 0 var(--vf-accent)}
-.nb-tool:hover{background:var(--nb-hov);color:#fff}
+.nb-tool[aria-pressed="true"]{background:var(--nb-hov);color:var(--vf-tag-ink);box-shadow:inset 0 -2px 0 var(--vf-ink)}
+.nb-tool:hover{background:var(--nb-hov);color:var(--vf-tag-ink)}
 .nb-tool:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
 .nb-tool svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;color:var(--c,currentColor)}
 
 /* 選んだ天体・道具の設定の帯。トレイと入れ替わる */
-.nb-ctx{position:absolute;left:calc(50% + 61px);bottom:8px;z-index:2;transform:translateX(-50%);display:flex;align-items:center;gap:4px;max-width:calc(100% - 138px);padding:4px 6px;overflow-x:auto;border:1px solid var(--nb-band-edge);border-radius:8px;background:var(--nb-band);color:#d5dae0;font:500 12px/1.2 var(--sans);white-space:nowrap;scrollbar-width:none;touch-action:pan-x}
+.nb-ctx{position:absolute;left:calc(50% + 61px);bottom:8px;z-index:2;transform:translateX(-50%);display:flex;align-items:center;gap:4px;max-width:calc(100% - 138px);padding:4px 6px;overflow-x:auto;border:1px solid var(--nb-band-edge);border-radius:8px;background:var(--nb-band);color:var(--vf-ink);font:500 12px/1.2 var(--sans);white-space:nowrap;scrollbar-width:none;touch-action:pan-x}
 .nb-ctx[hidden]{display:none}
 .nb-ctx::-webkit-scrollbar{display:none}
 .nb-ctx.nb-over,.nb-tray.nb-over{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 30px),transparent)}
 .nb-ch,.nb-cb,.nb-ca,.nb-cf{display:flex;flex:none;align-items:center}
 .nb-ch{gap:4px;padding-right:8px;border-right:1px solid var(--vf-edge)}
-.nb-ch b{font-size:12.5px;color:#f1f3f5}
+.nb-ch b{font-size:12.5px;color:var(--vf-ink)}
 .nb-dot{width:10px;height:10px;border-radius:50%;flex:none;margin-left:2px}
 .nb-cb{gap:8px;padding:0 4px}
 .nb-ca{gap:2px;padding-left:6px;border-left:1px solid var(--vf-edge)}
 .nb-cf{gap:5px}
 .nb-cl{color:var(--nb-ink3);font-size:11.5px}
-.nb-ib{display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:6px;background:none;color:#c6ccd3;cursor:pointer}
-.nb-ib:hover{background:var(--nb-hov);color:#fff}
+.nb-ib{display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:6px;background:none;color:var(--vf-ink-2);cursor:pointer}
+.nb-ib:hover{background:var(--nb-hov);color:var(--vf-tag-ink)}
 .nb-ib.nb-del{color:var(--nb-del)}
 .nb-ib.nb-del:hover{color:#ffb0b0}
 .nb-ib svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -130,39 +132,40 @@
 .nb-ti{display:grid;place-items:center;width:22px;height:22px}
 .nb-ti svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .nb-dseg{display:inline-flex;border:1px solid var(--vf-edge);border-radius:5px;overflow:hidden}
-.nb-dseg button{height:26px;padding:0 9px;border:0;background:var(--nb-key);color:#aeb6be;font:500 11.5px/1 var(--sans);cursor:pointer}
+.nb-dseg button{height:26px;padding:0 9px;white-space:nowrap;border:0;background:var(--nb-key);color:var(--vf-ink-2);font:500 11.5px/1 var(--sans);cursor:pointer}
 .nb-dseg button+button{border-left:1px solid var(--vf-edge)}
 .nb-dseg button[aria-pressed="true"]{background:var(--vf-ink);color:var(--nb-band);font-weight:700}
 /* 数値の欄: 横にドラッグ・‹ ›・押して入力。下の細い線が範囲の中の位置 */
-.nb-sf{position:relative;display:inline-flex;align-items:center;gap:3px;height:28px;padding:0 2px 1px;border:1px solid var(--vf-edge);border-radius:5px;background:var(--nb-key);color:#f1f3f5;font:600 12.5px/1 var(--mono);cursor:ew-resize;touch-action:none}
-.nb-sf:hover,.nb-sf.nb-drag{border-color:#59626c}
+.nb-sf{position:relative;display:inline-flex;align-items:center;gap:3px;height:28px;padding:0 2px 1px;border:1px solid var(--vf-edge);border-radius:5px;background:var(--nb-key);color:var(--vf-ink);font:600 12.5px/1 var(--mono);cursor:ew-resize;touch-action:none}
+.nb-sf:hover,.nb-sf.nb-drag{border-color:var(--vf-edge-2)}
 .nb-sv{display:inline-block;width:var(--w,4.2em);overflow:hidden;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .nb-sv[hidden]{display:none}
 .nb-su{color:var(--nb-ink3);font:500 11px/1 var(--sans)}
-.nb-sa{width:14px;height:24px;padding:0;border:0;background:none;color:#7d8690;font:600 13px/1 var(--mono);cursor:pointer}
-.nb-sa:hover{color:#fff}
-.nb-sb{position:absolute;left:5px;right:5px;bottom:2px;height:2px;border-radius:1px;background:linear-gradient(90deg,var(--vf-accent) var(--p,50%),var(--nb-band-edge) var(--p,50%));pointer-events:none}
-.nb-si{width:6.4em;height:22px;padding:0 4px;border:1px solid #59626c;border-radius:3px;background:#0d0f12;color:#fff;font:600 12.5px/1 var(--mono);text-align:right}
+.nb-sa{width:14px;height:24px;padding:0;border:0;background:none;color:var(--vf-ink-3);font:600 13px/1 var(--mono);cursor:pointer}
+.nb-sa:hover{color:var(--vf-tag-ink)}
+.nb-sb{position:absolute;left:5px;right:5px;bottom:2px;height:2px;border-radius:1px;background:linear-gradient(90deg,var(--nb-led) var(--p,50%),var(--nb-band-edge) var(--p,50%));pointer-events:none}
+.nb-si{width:6.4em;height:22px;padding:0 4px;border:1px solid var(--vf-edge-2);border-radius:3px;background:var(--vf-screen);color:var(--vf-tag-ink);font:600 12.5px/1 var(--mono);text-align:right}
 .nb-sw{display:inline-flex;gap:1px}
 .nb-sw button{width:16px;height:16px;padding:0;border:2px solid transparent;border-radius:50%;background-clip:padding-box;cursor:pointer}
-.nb-sw button[aria-pressed="true"]{border-color:#f1f3f5}
-.nb-tb{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 8px;border:1px solid var(--vf-edge);border-radius:5px;background:var(--nb-key);color:#e1e5e9;font:500 11.5px/1 var(--sans);cursor:pointer}
-.nb-tb:hover{border-color:#59626c;color:#fff}
-.nb-tb .led{background:#3e454a}
-.nb-tb[aria-pressed="true"] .led{background:var(--vf-accent);box-shadow:0 0 5px var(--vf-accent)}
+.nb-sw button[aria-pressed="true"]{border-color:var(--vf-ink)}
+.nb-tb{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 8px;border:1px solid var(--vf-edge);border-radius:5px;background:var(--nb-key);color:var(--vf-ink);font:500 11.5px/1 var(--sans);cursor:pointer}
+.nb-tb:hover{border-color:var(--vf-edge-2);color:var(--vf-tag-ink)}
+.nb-tb .led{background:var(--vf-line-2)}
+.nb-tb[aria-pressed="true"] .led{background:var(--nb-led);box-shadow:0 0 5px var(--nb-led)}
 
 /* 数値の行（値が変わっても幅を変えない。ないときも幅は取ったまま隠し、折り返しを変えない） */
 .nb-stats{margin:8px 2px 0;gap:2px 18px;font-family:var(--sans)}
 .nb-stats .hw{text-align:left;font-variant-numeric:tabular-nums}
 .nb-stats .nb-off{visibility:hidden}
 
-/* 狭い図（スマートフォン）: 拡大のボタンを縦に積み、トレイと帯をその右に。場面の帯は図の下に並べる */
+/* 狭い図（幅 720 px 未満。client.ts の縦長の図と同じ境目）: 拡大のボタンを縦に積み、トレイと帯をその右に。場面の帯は図の下に並べる */
 @container (max-width:719px){
   .nb-zoom{flex-direction:column}
   .nb-spd{top:44px}
   .nb-flt{position:static;width:auto;max-width:none;margin:0 8px 8px;overflow:visible}
   .nb-vr{grid-template-columns:5.6em minmax(0,1fr)}
-  .nb-vr .nb-dseg{justify-self:start;max-width:100%;overflow-x:auto}
+  .nb-vr .nb-dseg{justify-self:start;max-width:100%;overflow-x:auto;scrollbar-width:none}
+  .nb-vr .nb-dseg button{flex:0 0 auto}
   .nb-tray,.nb-ctx{left:calc(50% + 21px);max-width:calc(100% - 58px)}
   .nb-strip{position:static;margin:0 8px 8px;flex-wrap:wrap}
   .nb-places{flex-basis:100%}
@@ -170,9 +173,11 @@
   .nb-cnt{flex:1 1 auto;width:auto}
   .nb-cnt-g{grid-template-columns:repeat(5,minmax(0,1fr))}
   .nb-clr{flex-direction:row;width:auto;padding:4px 10px}
-}
-/* さらに狭い図では、複製・削除を名前のすぐ後ろへ */
-@container (max-width:699px){
+  /* 天体の設定の帯は、複製・削除を名前のすぐ後ろへ */
   .nb-ca{order:-1;padding:0 6px 0 0;border-left:0;border-right:1px solid var(--vf-edge)}
   .nb-ch{order:-2;border-right:0;padding-right:0}
+}
+/* さらに狭い図（幅 340 px 未満）: 表示の枠の項目名を区切りボタンの上に置き、ボタンを折り返さずに収める */
+@container (max-width:339px){
+  .nb-vr{grid-template-columns:minmax(0,1fr);gap:3px}
 }

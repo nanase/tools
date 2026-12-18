@@ -74,7 +74,7 @@ const TOOL_BTNS = [
 
   <div class="tgrid">
     <Panel hid="hd-stage" title="天体と重力" class="a-fig" fixed>
-      <LedToggle slot="aux" id="nb-play" label="再生" title="再生（Space）" />
+      <LedToggle slot="aux" id="nb-play" label="早送り" title="時刻の早送り（速さは図の左上の「時間の速さ」。Space で切り替え）" />
       <div class="nb-stage" id="nb-stage">
         <div class="nb-box">
           <canvas id="nb-gl" aria-hidden="true"></canvas>
@@ -105,11 +105,11 @@ const TOOL_BTNS = [
         <div class="nb-flt" id="nb-view" role="group" aria-label="表示" hidden>
           {SEGS.map(([k, n, sub, choices, v]) => (
             <div class="nb-vr">
-              <span class:list={['nb-vl', { 'nb-tip': sub }]} id={`nb-vl-${k}`} title={sub || undefined}>{n}</span>
+              <span class:list={['nb-vl', { 'nb-tip': sub }]} id={`nb-vl-${k}`} data-tip={sub || undefined}>{n}</span>
               <span class="nb-dseg" id={`nb-v-${k}`} role="group" aria-labelledby={`nb-vl-${k}`}>{choices.map(([cv, cl]) => <button type="button" data-v={String(cv)} aria-pressed={String(cv) === v ? 'true' : 'false'}>{cl}</button>)}</span>
             </div>
           ))}
-          <div class="nb-vb">{LEDS.map(([k, n, t]) => <button type="button" class="nb-tg" data-o={k} aria-pressed="true" title={t || undefined}><span class="led" aria-hidden="true"></span>{n}</button>)}</div>
+          <div class="nb-vb">{LEDS.map(([k, n, t]) => <button type="button" class="nb-tg" id={`nb-o-${k}`} data-o={k} aria-pressed="true" data-tip={t || undefined}><span class="led" aria-hidden="true"></span>{n}</button>)}</div>
         </div>
         <div class="nb-strip" id="nb-strip" role="group" aria-label="場面" hidden>
           <div class="nb-places" id="nb-places">
@@ -132,7 +132,7 @@ const TOOL_BTNS = [
         <span class="hw" data-ph="エネルギー誤差 9.9×10⁻¹⁰" id="nb-st-e"></span>
         <span class="hw nb-et" data-ph="質量のある 999,999 体・基準 99,999.9 万年" id="nb-st-et"></span>
         <span class="hw" data-ph="刻み 9.99×10⁻¹⁰ 万年" id="nb-st-dt"></span>
-        <span class="hw" data-ph="Leapfrog・Barnes–Hut θ 0.7・刻み可変・16 スレッド" id="nb-st-mth"></span>
+        <span class="hw" data-ph="Leapfrog・Barnes–Hut θ 0.7・刻み可変・8 スレッド" id="nb-st-mth"></span>
       </div>
     </Panel>
 

@@ -58,7 +58,7 @@ Chenciner と Montgomery が存在を示した周期解です。初めの値は�
 ## 太陽系
 
 - 軌道: E. M. Standish, [Approximate Positions of the Planets](https://ssd.jpl.nasa.gov/planets/approx_pos.html)（JPL Solar System Dynamics）の表 1（1800〜2050 年）の J2000 の値。傾きは 0 にし、黄道面に置く
-- 質量: B. Luzum et al., “The IAU 2009 system of astronomical constants,” *Celest. Mech. Dyn. Astron.*, vol. 110, pp. 293–304, 2011 の太陽と惑星の質量比
+- 質量: B. Luzum et al., “The IAU 2009 system of astronomical constants,” *Celest. Mech. Dyn. Astron.*, vol. 110, pp. 293–304, 2011 の太陽と惑星の質量比。木星は 1047.3486、地球は月を除いた 332946.0487（太陽質量 ÷ 惑星の質量）
 
 ## ガリレオ衛星
 

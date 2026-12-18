@@ -341,7 +341,7 @@ export class Engine {
     S.dt = dt;
     if (S.hitL) {
       S.rm = [];
-      const c = mergePass(S, true);
+      const c = mergePass(S);
       if (c) {
         S.rmIds.push(...S.rm);
         this.ver++;
@@ -513,7 +513,7 @@ export class Engine {
     if (hm > 0) S.dt = hm;
     if (hit) {
       S.rm = [];
-      const c = mergePass(S, true);
+      const c = mergePass(S);
       if (c) {
         S.rmIds.push(...S.rm);
         this.ver++;
@@ -657,6 +657,8 @@ export interface Snap {
   rm?: number[];
   ids?: Int32Array;
   m?: Float64Array;
+  /** 合体したとき: 残った天体の固定（合体した組はどちらかが固定なら固定） */
+  fx?: Uint8Array;
 }
 
 /** 計算役の今の状態を送る形にする（合体があれば一緒に） */
@@ -680,6 +682,7 @@ export function snapOf(E: Engine, gen: number): Snap | null {
     msg.rm = S.rmIds;
     msg.ids = S.id.slice();
     msg.m = S.m.slice();
+    msg.fx = S.fx.slice();
     S.rmIds = [];
   }
   return msg;
