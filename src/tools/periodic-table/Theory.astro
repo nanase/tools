@@ -1,0 +1,162 @@
+---
+import Cite from '@components/Cite.astro';
+import Refs from '@components/Refs.astro';
+
+// 動作原理と式。値の作り方と出典の詳細は SOURCES.md
+type Ref = { for: string; src: string };
+const REFS: readonly Ref[] = [
+  {
+    for: '融点・沸点・臨界点・元素の蒸気圧の表',
+    src: 'CRC Handbook of Chemistry and Physics（英語版 Wikipedia の元素の情報欄と「Critical points of the elements (data page)」「Vapor pressures of the elements (data page)」から引用）。沸点の一部は Y. Zhang, J. R. G. Evans, S. Yang, J. Chem. Eng. Data 56, 328 (2011) の補正値',
+  },
+  {
+    for: '気体の元素の三重点・臨界点・蒸気圧・融解曲線',
+    src: 'NIST REFPROP と同じ状態式（CoolProp の流体の定義から）。水素 Leachman ら 2009、窒素 Span ら 2000、酸素 Schmidt・Wagner 1985（融解は Younglove 1982）、フッ素 de Reuck 1990、ネオン Thol ら 2019、塩素 Thol ら 2021、アルゴン Tegeler ら 1999、クリプトン・キセノン Lemmon・Span 2006（クリプトンの融解は Michels・Prins 1962）、ヘリウム Ortiz-Vega ら 2023',
+  },
+  {
+    for: 'ヘリウム 4 の蒸気圧',
+    src: 'H. Preston-Thomas, The International Temperature Scale of 1990 (ITS-90), Metrologia 27, 3 (1990)',
+  },
+  {
+    for: 'ヘリウム 4 の λ 線と 2 K より上の融解曲線',
+    src: 'R. D. McCarty, Thermodynamic Properties of Helium 4 from 2 to 1500 K at Pressures to 10⁸ Pa, J. Phys. Chem. Ref. Data 2, 923 (1973) の表 15・表 17',
+  },
+  {
+    for: 'ヘリウム 4 の 1〜2 K の融解曲線',
+    src: 'J. K. Hoffer, W. R. Gardner, C. G. Waterfield, N. E. Phillips, LBL-4116 (1975) の表 VII（Grilly 1973 などの測定値）',
+  },
+  {
+    for: 'ヘリウム 4 の 1 K 未満の融解曲線',
+    src: 'Z. G. Cheng, J. Beamish, Phys. Rev. Research 3, 023136 (2021)',
+  },
+  {
+    for: 'ヘリウム 4 の λ 点と 1 atm の沸点',
+    src: 'V. D. Arp, R. D. McCarty, D. G. Friend, Thermophysical Properties of Helium-4 from 0.8 to 1500 K, NIST Technical Note 1334 (1998)',
+  },
+  { for: 'キセノンの融解曲線', src: 'A. G. M. Ferreira, L. Q. Lobo, J. Chem. Thermodyn. 40, 618 (2008)' },
+  {
+    for: '水銀・ガリウムなど 9 元素の融点の圧力による変化',
+    src: 'B. W. Mangum, G. T. Furukawa, Guidelines for Realizing the ITS-90, NIST Technical Note 1265 (1990) の表 2',
+  },
+  {
+    for: '水素の融解曲線',
+    src: 'R. D. McCarty, J. Hord, H. M. Roder, Selected Properties of Hydrogen, NBS Monograph 168 (1981) の表 5',
+  },
+  {
+    for: '炭素の三重点',
+    src: 'D. M. Haaland, Graphite-liquid-vapor triple point pressure and the density of liquid carbon, Carbon 14, 357 (1976)',
+  },
+  { for: 'ヒ素の三重点', src: 'N. A. Gokcen, The As (Arsenic) System, Bull. Alloy Phase Diagrams 10, 11 (1989)' },
+  { for: '第一イオン化エネルギー', src: 'NIST Atomic Spectra Database, Ionization Energies' },
+  { for: '電子親和力', src: '英語版 Wikipedia「Electron affinity (data page)」（各値の原典は同じ表に記載）' },
+  {
+    for: '原子半径（計算値）',
+    src: 'E. Clementi, D. L. Raimondi, W. P. Reinhardt, J. Chem. Phys. 47, 1300 (1967) ほか（英語版 Wikipedia「Atomic radii of the elements (data page)」の Calculated の列）',
+  },
+  { for: '共有結合半径', src: 'B. Cordero ほか, Covalent radii revisited, Dalton Trans. 2008, 2832 の表 2' },
+  {
+    for: '融解熱・蒸発熱・比熱・電気抵抗率・熱伝導率・地殻中の存在量',
+    src: 'CRC Handbook ほか（英語版 Wikipedia の「Heats of fusion of the elements」「Heats of vaporization of the elements」「Heat capacities of the elements」「Electrical resistivities of the elements」「Thermal conductivities of the elements」「Abundances of the elements (data page)」）',
+  },
+  {
+    for: '結晶構造・磁性・密度・電気陰性度（ポーリング）',
+    src: '英語版 Wikipedia の元素の情報欄と一覧。カルシウムの磁性は R. A. Serway, Physics for Scientists and Engineers の表 30.2',
+  },
+  { for: '分類（金属・非金属などの区分）', src: 'PubChem, Periodic Table of Elements（Group Block）' },
+  { for: '原子量', src: 'CIAAW, Standard Atomic Weights 2024（簡約値）' },
+  { for: '発見年（101 番まで）', src: 'Royal Society of Chemistry, Periodic Table（Discovery date）' },
+  {
+    for: '同位体（安定同位体の数・最長半減期・主な崩壊形式）',
+    src: 'F. G. Kondev, W. J. Huang, M. Wang, S. Naimi, G. Audi, The NUBASE2020 evaluation of nuclear physics properties, Chinese Phys. C 45, 030001 (2021)。IAEA Live Chart of Nuclides と突き合わせ',
+  },
+  {
+    for: '未発見の元素（119〜168 番）の名前・予測の電子配置・予測の性質',
+    src: 'IUPAC の系統名（日本語の表記は日本語版 Wikipedia）。英語版 Wikipedia「Extended periodic table」と 119・120 番の記事の情報欄',
+  },
+  {
+    for: '長周期型・短周期型の名前',
+    src: 'コトバンク（世界大百科事典・デジタル大辞泉）「長周期型周期表」「短周期型周期表」',
+  },
+  { for: 'Long form・Left-Step・短周期型・スパイラル周期表の形', src: '英語版 Wikipedia「Types of periodic tables」' },
+  { for: 'Left-Step の綴り', src: 'G. M. Stewart, The Periodic Table, J. Chem. Educ. 87, 783 (2010)' },
+  {
+    for: 'ピラミッド型（Thomsen 1895・Bohr 1922）と地のらせん（de Chancourtois 1862）',
+    src: 'The INTERNET Database of Periodic Tables（368 番・285 番・7 番）',
+  },
+];
+---
+<h3>状態の決め方</h3>
+<p>欄の色と粒子、詳細の状態図、周期性の状態の帯は、どれも同じ 1 つの関数で決めます。温度 <math><mi>T</mi></math> と圧力 <math><mi>P</mi></math> を受け取り、固体・液体・気体・超臨界流体・超流動・不明のどれかを返します。</p>
+<p>元素ごとに、蒸気圧（昇華圧）の曲線、融解曲線、三重点、臨界点を持ちます。曲線はどれも資料の点を結んで作ります <Cite n={[1, 2]} />。</p>
+<ul>
+  <li>蒸気圧の曲線より低い圧力なら気体です</li>
+  <li>蒸気圧の曲線より高い圧力では、融解曲線より低温なら固体、高温なら液体です</li>
+  <li>三重点より低温では液体にならず、昇華曲線の上なら固体、下なら気体です</li>
+  <li>臨界温度より高温では液体と気体の区別がなく、臨界圧より高ければ超臨界流体、低ければ気体です</li>
+</ul>
+<p>蒸気圧は、資料の点のあいだを、圧力の対数が温度の逆数の一次になるように補間します。Clausius–Clapeyron の式で蒸発熱を一定とみなした形です。</p>
+<div class="eqs">
+  <math display="block"><mrow><msub><mi>log</mi><mn>10</mn></msub><mi>P</mi><mo>=</mo><msub><mi>a</mi><mi>i</mi></msub><mo>+</mo><mfrac><msub><mi>b</mi><mi>i</mi></msub><mi>T</mi></mfrac><mspace width="1.2em"/><mtext>（</mtext><msub><mi>T</mi><mi>i</mi></msub><mo>≤</mo><mi>T</mi><mo>≤</mo><msub><mi>T</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub><mtext>）</mtext></mrow></math>
+  <math display="block"><mrow><mfrac><mrow><mi mathvariant="normal">d</mi><mi>ln</mi><mi>P</mi></mrow><mrow><mi mathvariant="normal">d</mi><mo stretchy="false">(</mo><mn>1</mn><mo>/</mo><mi>T</mi><mo stretchy="false">)</mo></mrow></mfrac><mo>=</mo><mo>−</mo><mfrac><mrow><mi mathvariant="normal">Δ</mi><msub><mi>H</mi><mtext>蒸発</mtext></msub></mrow><mi>R</mi></mfrac></mrow></math>
+</div>
+<p>記号: <math><msub><mi>T</mi><mi>i</mi></msub></math> は資料の点の温度、<math><msub><mi>a</mi><mi>i</mi></msub></math> と <math><msub><mi>b</mi><mi>i</mi></msub></math> は隣り合う 2 点を通るように決めた係数、<math><mi mathvariant="normal">Δ</mi><msub><mi>H</mi><mtext>蒸発</mtext></msub></math> は蒸発熱、<math><mi>R</mi></math> は気体定数です。資料の点の外は、端の 2 点の傾きのまま延ばします（外挿）。</p>
+<p>融解曲線は圧力と温度の表を一次で補間します。気体の元素は状態式の資料 <Cite n={2} />、キセノンと水素は別の表 <Cite n={[8, 10]} /> から作ります。炭素とヒ素の三重点は個別の測定の値です <Cite n={[11, 12]} />。表のない元素は融解曲線を垂直とみなし、1 atm の融点を使います。1000 atm まで上げても、多くの金属の融点の変化は数 K です。水銀・ガリウムなど 9 元素は、1 atm 付近の融点の傾きから直線で延ばします <Cite n={9} />。</p>
+
+<h3>ヘリウム</h3>
+<p>ヘリウム 4 は、圧力を約 25 atm 以上にしないと絶対零度でも固体になりません。融解曲線は 0.78 K 付近に浅い極小（深さ約 8 mbar）があるため、極小の付近では 1 つの圧力に融点が 2 つあります <Cite n={6} />。</p>
+<p>液体は λ 線を境に、低温側が超流動（He II）、高温側がふつうの液体（He I）です <Cite n={4} />。1〜2 K の融解曲線は測定値の表から作ります <Cite n={5} />。λ 点は 2.1768 K・5041.8 Pa、1 atm の沸点は 4.2221 K です <Cite n={7} />。蒸気圧は ITS-90 の式から作ります <Cite n={3} />。1 K 未満の融解曲線は次の式です <Cite n={6} />。</p>
+<div class="eqs">
+  <math display="block"><mrow><msub><mi>P</mi><mtext>融解</mtext></msub><mo stretchy="false">(</mo><mi>T</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi>P</mi><mtext>融解</mtext></msub><mo stretchy="false">(</mo><mn>0</mn><mo stretchy="false">)</mo><mo>−</mo><mi>A</mi><msup><mi>T</mi><mn>4</mn></msup><mspace width="1.2em"/><mi>A</mi><mo>=</mo><mn>0.032424</mn><mspace width="0.2em"/><mtext>bar/K⁴</mtext><mspace width="0.6em"/><mtext>（0.6 K まで）</mtext></mrow></math>
+</div>
+
+<h3>推定の値と不明</h3>
+<ul>
+  <li>融点・沸点・蒸気圧に推定や予測の値を使う元素は、欄を破線で囲みます。実測から補った値は推定、理論計算の値（100 番以降）は予測と呼びます</li>
+  <li>沸点が分からない元素は、融点より上を不明とします。資料のない元素はすべて不明です</li>
+  <li>臨界温度の目安だけ分かる元素（リン・ヒ素）は、その温度より上を、臨界温度での蒸気圧より低い圧力では気体、それ以上では不明とします</li>
+</ul>
+
+<h3>状態図</h3>
+<p>詳細の状態図は、温度と圧力の格子（2 px ごと）で状態の関数を呼んで塗り、その上に蒸気圧・融解曲線・λ 線と、三重点・臨界点を重ねます。塗りと欄の状態は同じ関数から出るので、食い違いません。資料の点の外を延ばした線と、近似の融解曲線は破線で描きます。</p>
+<p>相の名前は、同じ状態の領域の中で境と端から最も遠い所に置きます。横軸は 0 K からの温度、縦軸は圧力の対数です。</p>
+<p>超臨界流体は液体とも気体とも区別できず、液体・気体とのあいだに明確な境はありません。そのため状態図では境を実線で引かず、臨界点から上へ延ばした臨界等温線（臨界温度の線）と、右へ延ばした臨界等圧線（臨界圧力の線）を薄い点線で描きます。超臨界流体の領域は、点線の近くを隣の液体・気体の色にし、点線から離れるほど超臨界流体の色へ移します。欄の状態の判定は、この 2 本の線を境に使います。</p>
+
+<h3>周期表の形</h3>
+<ul>
+  <li>長周期型（18 列）: 現在広く使われる 18 族の表です。ランタノイドとアクチノイドは本体の下に分けます <Cite n={24} /></li>
+  <li>Long form（32 列）: f ブロックを本体に入れた表です。日本語の「長周期型」は 18 列の表を指すので、英語の分類名で呼びます <Cite n={25} /></li>
+  <li>拡張周期表: 第 8 周期（119〜168 番）の未発見の元素を、予想の位置に置きます。並べ方は研究者によって違い、これはその一案です <Cite n={23} /></li>
+  <li>Left-Step（Janet）: Charles Janet の 1928 年の表です。行は主量子数と方位量子数の和 <math><mi>n</mi><mo>+</mo><mi>ℓ</mi></math> が同じ元素の並びです <Cite n={[25, 26]} /></li>
+  <li>短周期型: Mendeleev の 1871 年の 8 族の表をもとに、0 族と後の元素を足した形です <Cite n={[24, 25]} /></li>
+  <li>ピラミッド型: Thomsen（1895 年）と Bohr（1922 年）の表をもとに、同じ族を線で結びます <Cite n={27} /></li>
+  <li>スパイラル周期表: Benfey の 1964 年の渦巻きの表で、1 周が 1 周期です <Cite n={25} /></li>
+  <li>地のらせん: de Chancourtois の 1862 年の表で、原子量 16 で 1 周する円筒のらせんを切り開いた形です <Cite n={27} /></li>
+</ul>
+
+<h3>色分けの値</h3>
+<p>物性値の色分けは資料の値で、温度と圧力のつまみには連動しません。基準の条件は凡例に出します。</p>
+<ul>
+  <li>原子: 第一イオン化エネルギー <Cite n={13} />、電子親和力 <Cite n={14} />、原子半径（計算値） <Cite n={15} />、共有結合半径 <Cite n={16} /></li>
+  <li>熱と物質: 融解熱・蒸発熱・比熱・熱伝導率・電気抵抗率・地殻中の存在量 <Cite n={17} />、密度・電気陰性度・結晶構造・磁性 <Cite n={18} />。融解熱と蒸発熱は原子 1 mol あたりにそろえ、2 原子分子の元素は分子 1 mol の値を 2 で割ります</li>
+  <li>分類 <Cite n={19} />、原子量 <Cite n={20} />、発見年 <Cite n={21} /></li>
+  <li>原子核: 安定同位体の数と最も長い半減期は、NUBASE2020 の基底状態の核種から数えます <Cite n={22} /></li>
+</ul>
+
+<h3>出典</h3>
+<Refs items={REFS} />
+
+<h3>このツールで決めたこと</h3>
+<ul>
+  <li>欄の状態とポップアップの状態図は同じ判定の関数から作ります</li>
+  <li>三重点が分からない元素は、融点と蒸気圧の曲線から計算します</li>
+  <li>融点・沸点の色分けと詳細の値は、状態の判定と同じ曲線の 1 atm の値です</li>
+  <li>電離（プラズマ）と、高圧で結晶の形が変わる相は扱いません</li>
+  <li>リンは白リン、硫黄は斜方硫黄と単斜硫黄の値です。炭素とヒ素は 1 atm で昇華するため、融点・沸点の色分けでは「昇華」と出します</li>
+  <li>水素の沸点は状態図と同じ通常水素の値（20.369 K）です。平衡水素は 20.271 K です</li>
+  <li>ヘリウムの発見年は、日本の資料で広く使う 1868 年（太陽の光の観測）です。102 番以降は合成を報告した最初の有効な論文の年です</li>
+  <li>地のらせんの原子量は現在の値です。重なる所は少しずらして置きます</li>
+  <li>安定同位体は NUBASE2020 で安定と記載された基底状態の核種です。Xe-124 は二重電子捕獲が観測されましたが、NUBASE2020 の記載に従い安定に数えます</li>
+  <li>最も半減期の長い同位体は測定値の中で最も長いものです。不確かさが 2 割を超える値・系統からの推定値・下限だけの値は「≈」を付けます</li>
+  <li>温度のつまみは 0〜1 万 K を asinh の目盛りで、圧力のつまみは 10⁻¹⁵〜10³ atm を対数の目盛りで動かします</li>
+  <li>超臨界流体と液体・気体の境は、臨界温度と臨界圧力の線で分けます。実際の物質ではこの境で性質が急に変わるわけではありません</li>
+</ul>

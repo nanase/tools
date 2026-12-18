@@ -20,6 +20,7 @@ export const CATS = [
   'CG',
   '天文',
   '物理',
+  '化学',
   '機械',
   'アルゴリズム',
   'データ構造',
@@ -395,7 +396,7 @@ const LIST = [
     t: '配線の発熱',
     d: '電流を流した導線の発熱と熱の広がりを計算します',
     ic: 'wh',
-    r: ['pcb-coil', 'passive-combination', 'maxwell-demon', 'timer555'],
+    r: ['pcb-coil', 'passive-combination', 'maxwell-demon', 'periodic-table'],
     k: 'ジュール熱 温度上昇 許容電流 溶断 ヒューズ 表皮効果 対流 放射 プルーム 銅線 電線 パターン 基板 プリント基板 ipc-2152 joule heating ampacity fusing current trace temperature',
   },
   {
@@ -743,7 +744,7 @@ const LIST = [
     t: '天体衝突',
     d: '衝突の条件からクレーターと噴出物の行方を計算します',
     ic: 'imp',
-    r: ['moon', 'thunder', 'maxwell-demon', 'jupiter'],
+    r: ['moon', 'periodic-table', 'thunder', 'maxwell-demon'],
     k: '天体衝突 impact crater クレーター 衝突クレーター cratering giant impact 巨大衝突 衝突盆地 basin 軌道 脱出速度 escape 隕石 小惑星 asteroid meteorite 衝突体 impactor 断面 cross section 衝撃波 shock wave 掘削 excavation 崩壊 collapse 噴出物 ejecta 中央丘 central peak ピークリング peak ring 単純クレーター 複雑クレーター simple complex 入射角 大気圏突入 atmospheric entry 空中爆発 airburst スケーリング則 pi scaling チクシュルーブ chicxulub リース ries バリンジャー barringer meteor crater ティコ tycho tillotson 状態方程式 mpm material point method 粒子法 音響流動化 acoustic fluidization 天文 astronomy シミュレーション simulation',
   },
   {
@@ -779,7 +780,7 @@ const LIST = [
     t: 'マクスウェルの悪魔',
     d: '熱力学法則に反するとされた悪魔の破綻を再現します',
     ic: 'mxd',
-    r: ['siphon', 'wire-heating', 'bifurcation', 'impact'],
+    r: ['siphon', 'periodic-table', 'wire-heating', 'bifurcation'],
     k: "maxwell's demon maxwell demon マクスウェル 悪魔 デーモン 熱力学 thermodynamics 第二法則 second law エントロピー entropy 情報 information ビット bit 記憶 消去 erasure ランダウアー landauer ベネット bennett シラード szilard エンジン engine 永久機関 perpetual motion 第二種永久機関 気体 分子 gas molecule マクスウェル分布 maxwell-boltzmann 温度 temperature 圧力 pressure 統計力学 statistical mechanics 物理 physics",
   },
   {
@@ -788,8 +789,17 @@ const LIST = [
     t: 'サイフォン',
     d: '水を管で持ち上げて流す仕組みを身近な物と冷泉で見ます',
     ic: 'sf',
-    r: ['maxwell-demon', 'impact', 'transmission', 'tide'],
+    r: ['maxwell-demon', 'periodic-table', 'impact', 'tide'],
     k: 'サイフォン サイホン siphon syphon 間欠冷泉 間歇冷泉 間欠泉 intermittent spring periodic spring rhythmic spring 草間 新見 ピリオディック・スプリング wyoming 教訓茶碗 ピタゴラスカップ pythagorean cup tantalus cup 灯油ポンプ 灯油 ポリタンク 水槽 水換え アクアリウム トイレ 便器 サイフォン式 洗浄 呼び水 落差 負圧 大気圧 蒸気圧 沸騰 キャビテーション cavitation ベルヌーイ bernoulli 流体 fluid 水 物理 physics',
+  },
+  {
+    id: 'periodic-table',
+    c: '化学',
+    t: '元素の周期表',
+    d: '温度と圧力で元素の状態がどう変わるかを見比べます',
+    ic: 'pt',
+    r: ['maxwell-demon', 'siphon', 'wire-heating', 'impact'],
+    k: '周期表 元素周期表 periodic table element elements 元素 化学 chemistry 原子番号 元素記号 原子量 周期律 族 周期 ブロック 電子配置 電子殻 状態 固体 液体 気体 超流動 超臨界流体 状態図 相図 phase diagram 三重点 臨界点 融点 沸点 昇華 蒸気圧 温度 圧力 第一イオン化エネルギー イオン化エネルギー ionization energy 電子親和力 electron affinity 電気陰性度 electronegativity 原子半径 atomic radius 共有結合半径 融解熱 蒸発熱 比熱 熱伝導率 密度 density 電気抵抗率 結晶構造 crystal structure 磁性 同位体 isotope 半減期 half-life 崩壊 壊変 decay 放射性 安定同位体 地殻 存在量 発見年 長周期型 短周期型 long form 32 列 拡張周期表 extended periodic table 第 8 周期 未発見 left-step janet ピラミッド型 thomsen bohr スパイラル周期表 benfey 地のらせん vis tellurique chancourtois メンデレーエフ mendeleev シミュレータ simulator 水素 ヘリウム リチウム ベリリウム ホウ素 炭素 窒素 酸素 フッ素 ネオン ナトリウム マグネシウム アルミニウム ケイ素 リン 硫黄 塩素 アルゴン カリウム カルシウム スカンジウム チタン バナジウム クロム マンガン 鉄 コバルト ニッケル 銅 亜鉛 ガリウム ゲルマニウム ヒ素 セレン 臭素 クリプトン ルビジウム ストロンチウム イットリウム ジルコニウム ニオブ モリブデン テクネチウム ルテニウム ロジウム パラジウム 銀 カドミウム インジウム スズ アンチモン テルル ヨウ素 キセノン セシウム バリウム ランタン セリウム プラセオジム ネオジム プロメチウム サマリウム ユウロピウム ガドリニウム テルビウム ジスプロシウム ホルミウム エルビウム ツリウム イッテルビウム ルテチウム ハフニウム タンタル タングステン レニウム オスミウム イリジウム 白金 金 水銀 タリウム 鉛 ビスマス ポロニウム アスタチン ラドン フランシウム ラジウム アクチニウム トリウム プロトアクチニウム ウラン ネプツニウム プルトニウム アメリシウム キュリウム バークリウム カリホルニウム アインスタイニウム フェルミウム メンデレビウム ノーベリウム ローレンシウム ラザホージウム ドブニウム シーボーギウム ボーリウム ハッシウム マイトネリウム ダームスタチウム レントゲニウム コペルニシウム ニホニウム フレロビウム モスコビウム リバモリウム テネシン オガネソン hydrogen helium lithium beryllium boron carbon nitrogen oxygen fluorine neon sodium magnesium aluminium silicon phosphorus sulfur chlorine argon potassium calcium scandium titanium vanadium chromium manganese iron cobalt nickel copper zinc gallium germanium arsenic selenium bromine krypton rubidium strontium yttrium zirconium niobium molybdenum technetium ruthenium rhodium palladium silver cadmium indium tin antimony tellurium iodine xenon caesium barium lanthanum cerium praseodymium neodymium promethium samarium europium gadolinium terbium dysprosium holmium erbium thulium ytterbium lutetium hafnium tantalum tungsten rhenium osmium iridium platinum gold mercury thallium lead bismuth polonium astatine radon francium radium actinium thorium protactinium uranium neptunium plutonium americium curium berkelium californium einsteinium fermium mendelevium nobelium lawrencium rutherfordium dubnium seaborgium bohrium hassium meitnerium darmstadtium roentgenium copernicium nihonium flerovium moscovium livermorium tennessine oganesson',
   },
   {
     id: 'transmission',
