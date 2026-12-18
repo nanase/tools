@@ -725,7 +725,7 @@ const LIST = [
     t: '太陽系',
     d: '地球から見た 7 惑星の大きさと欠けを日付ごとに比べます',
     ic: 'ss',
-    r: ['jupiter', 'saturn', 'solar-eclipse', 'shading'],
+    r: ['jupiter', 'saturn', 'n-body', 'shading'],
     k: 'solar system 太陽系 惑星 planets 水星 mercury 金星 venus 火星 mars 木星 jupiter 土星 saturn 天王星 uranus 海王星 neptune 視直径 apparent diameter 見かけの大きさ 満ち欠け phase 位相角 輝面比 最接近 closest approach 衝 opposition 内合 inferior conjunction 外合 離角 elongation 宵の明星 明けの明星 夕方 明け方 公転 軌道 orbit 会合周期 synodic period 大接近 vsop87 viking hubble opal 天文 astronomy',
   },
   {
@@ -761,8 +761,17 @@ const LIST = [
     t: '潮の満ち引き',
     d: '月と太陽が引く海の膨らみと今日の潮を描きます',
     ic: 'td',
-    r: ['moon', 'sunrise', 'solar-eclipse', 'siphon'],
+    r: ['moon', 'n-body', 'sunrise', 'siphon'],
     k: '潮の満ち引き tide tides 潮汐 潮 満潮 干潮 high tide low tide 満ち潮 引き潮 干満の差 tidal range 大潮 中潮 小潮 長潮 若潮 spring tide neap tide 潮回り 潮見表 潮位 tide table 潮汐力 tidal force 起潮力 引力の差 平衡潮 equilibrium tide 潮の膨らみ tidal bulge 潮齢 月齢 旧暦 朔 望 上弦 下弦 新月 満月 自転 浅水波 shallow water 港 干潟 潮干狩り meeus vsop87 天文 astronomy 月 moon 太陽 sun 海 ocean',
+  },
+  {
+    id: 'n-body',
+    c: '天文',
+    t: 'N 体問題',
+    d: '重力で引き合う天体の動きを 3 体から銀河まで計算します',
+    ic: 'nb',
+    r: ['solar', 'tide', 'impact', 'bifurcation'],
+    k: 'n-body problem n体問題 n 体問題 多体問題 三体問題 3体問題 three-body problem 二体問題 two-body 万有引力 universal gravitation 重力 gravity ニュートン newton 運動方程式 軌道 orbit 公転 ケプラー kepler 連星 binary star 8 の字解 8の字 figure-eight figure eight chenciner montgomery 周期解 ピタゴラスの三体 pythagorean three-body burrau トロヤ群 trojan ラグランジュ点 lagrange point l4 l5 ラグランジュの解 正三角形解 lagrange triangle routh 蝶の三体 butterfly šuvakov suvakov 馬蹄形軌道 horseshoe orbit ヤヌス janus エピメテウス epimetheus 周連星惑星 circumbinary ケプラー16 kepler-16 スイングバイ swing-by swingby gravity assist 重力アシスト 探査機 ガリレオ衛星 galilean moons イオ io エウロパ europa ガニメデ ganymede カリスト callisto ラプラス共鳴 laplace resonance 恒星の接近 stellar flyby 原始惑星系円盤 protoplanetary disk 冷たい崩壊 cold collapse 激しい緩和 violent relaxation 自由落下 free fall 太陽系 solar system 星団 star cluster 球状星団 plummer 銀河 galaxy 銀河の衝突 galaxy collision galaxy merger 潮汐の尾 tidal tail toomre 円盤 disk カオス chaos 合体 merger collision barnes-hut barnes hut 八分木 octree ツリー法 tree code リープフロッグ leapfrog シンプレクティック symplectic bulirsch-stoer 外挿 extrapolation 時間変換 time transformation hermite エルミート 軟化 softening エネルギー保存 energy conservation 試験粒子 test particle 重力場 gravitational field 等ポテンシャル equipotential シミュレーション simulation webgl worker 天文 astronomy 物理 physics',
   },
   {
     id: 'maxwell-demon',
@@ -806,7 +815,7 @@ const LIST = [
     t: '分岐図',
     d: 'ロジスティック写像が周期倍分岐をくり返してカオスに至る様子を見ます',
     ic: 'bf',
-    r: ['mandelbrot', 'pendulum', 'maxwell-demon', 'fft'],
+    r: ['mandelbrot', 'pendulum', 'n-body', 'maxwell-demon'],
     k: 'bifurcation diagram 分岐図 ロジスティック写像 logistic map 正弦写像 sine map テント写像 tent map エノン写像 henon map カオスニューロン chaotic neuron tanh ガウス写像 gauss map mouse map リッカー写像 ricker map 3 次写像 cubic map クモの巣図 蜘蛛の巣図 cobweb 時系列 周期倍分岐 period doubling カオス chaos リアプノフ指数 lyapunov exponent feigenbaum ファイゲンバウム 定数 普遍性 universality 集積点 窓 周期 3 period three li-yorke sharkovskii 超安定 superstable 力学系 dynamical system 非線形 nonlinear may 数学 math',
   },
   {

@@ -1,0 +1,149 @@
+---
+import Collapsible from '@components/Collapsible.astro';
+import FsButton from '@components/FsButton.astro';
+import LedToggle from '@components/LedToggle.astro';
+import Panel from '@components/Panel.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '../tools/n-body/style.css';
+import { GROUPS, NAMES } from '../tools/n-body/scenes';
+import Theory from '../tools/n-body/Theory.astro';
+import { LEDS, SEGS } from '../tools/n-body/view';
+
+/* 道具のトレイ: [種類, 名前, 色, アイコンの中身] */
+const KIND_BTNS = [
+  [
+    'star',
+    '恒星',
+    '#f2c230',
+    '<circle cx="12" cy="12" r="4.6" fill="currentColor" fill-opacity=".3"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"/>',
+  ],
+  [
+    'dwarf',
+    '赤色矮星',
+    '#ff6a5c',
+    '<circle cx="12" cy="12" r="3.4" fill="currentColor" fill-opacity=".3"/><path d="M12 5.2v2M12 16.8v2M5.2 12h2M16.8 12h2"/>',
+  ],
+  [
+    'giant',
+    '巨大惑星',
+    '#e0b07a',
+    '<circle cx="12" cy="12" r="7" fill="currentColor" fill-opacity=".22"/><path d="M5.4 9.8h13.2M5.2 13.6h13.6"/>',
+  ],
+  [
+    'planet',
+    '惑星',
+    '#52c4dd',
+    '<circle cx="12" cy="12" r="4.4" fill="currentColor" fill-opacity=".25"/><path d="M4 14.5c2.5 2.6 13.5-1 16-5.2"/>',
+  ],
+  [
+    'rock',
+    '小天体',
+    '#b9c1c6',
+    '<path d="M9.6 8.4l3.4-1.2 2.8 2.2-.5 3.8-3.2 1.7-3.1-1.3-.8-3.1z" fill="currentColor" fill-opacity=".2"/>',
+  ],
+  [
+    'heavy',
+    '重い天体',
+    '#b18cff',
+    '<circle cx="12" cy="12" r="5" fill="currentColor" fill-opacity=".45"/><circle cx="12" cy="12" r="9.2" stroke-dasharray="2.2 2.6"/>',
+  ],
+] as const;
+const TOOL_BTNS = [
+  [
+    'cloud',
+    '星の雲',
+    '#a9c8ff',
+    '<g fill="currentColor" stroke="none"><circle cx="6" cy="15" r="1.3"/><circle cx="9.5" cy="10.5" r="1.3"/><circle cx="13" cy="14" r="1.3"/><circle cx="15.5" cy="8.5" r="1.3"/><circle cx="18.5" cy="12.5" r="1.3"/><circle cx="11" cy="18" r="1.3"/><circle cx="17" cy="17.5" r="1.3"/><circle cx="8" cy="6" r="1.3"/></g>',
+  ],
+  [
+    'disk',
+    '円盤',
+    '#7fb2ff',
+    '<path d="M12 12.6c-.9 0-1.4-.8-1-1.6.5-1 2-1.1 2.8-.2 1.1 1.3.4 3.4-1.2 4-2.2.8-4.4-.8-4.6-3-.3-3 2.4-5.4 5.4-5.2 3.8.3 6.2 3.9 5.4 7.6"/><path d="M4.4 9.6C3.2 13.6 5.8 18 10 19"/>',
+  ],
+  [
+    'erase',
+    '消しゴム',
+    '#ff8f8f',
+    '<path d="M9 19.5h10.5M4.8 14.2l8.9-8.9a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8l-7.6 7.6a3 3 0 0 1-2.1.9H9.3l-4.5-3.7a.6.6 0 0 1 0-.9zM9 10l5.5 5.5"/>',
+  ],
+] as const;
+---
+<ToolLayout id="n-body" note="倍精度の浮動小数点で計算した参考値です。星の多い場面の星の数は、図を動かせる数に抑えています。">
+  <Fragment slot="desc">重力で引き合う天体の動きを 3 体から銀河まで計算します。天体を置き、初速を変えて軌道の移り変わりを見ます。</Fragment>
+
+  <div class="tgrid">
+    <Panel hid="hd-stage" title="天体と重力" class="a-fig" fixed>
+      <LedToggle slot="aux" id="nb-play" label="再生" title="再生（Space）" />
+      <div class="nb-stage" id="nb-stage">
+        <div class="nb-box">
+          <canvas id="nb-gl" aria-hidden="true"></canvas>
+          <canvas id="nb-fx" aria-hidden="true"></canvas>
+          <canvas id="nb-cv" tabindex="0" role="img" aria-label="天体の位置と軌道。天体を押して選び、引いて動かす。何もない所を引くと移動、ホイールと 2 本指で拡大"></canvas>
+          <div class="nb-hud">
+            <button type="button" class="nb-tg" id="nb-tg-scene" aria-pressed="false" aria-controls="nb-strip"><span class="led" aria-hidden="true"></span>場面</button>
+            <button type="button" class="nb-tg" id="nb-tg-field" aria-pressed="false"><span class="led" aria-hidden="true"></span>重力場</button>
+            <button type="button" class="nb-tg" id="nb-tg-view" aria-pressed="false" aria-controls="nb-view"><span class="led" aria-hidden="true"></span>表示</button>
+            <FsButton id="nb-fs" class="nb-fs" />
+          </div>
+          <div class="nb-spd" id="nb-spd"></div>
+          <div class="nb-zoom">
+            <button type="button" class="nb-zb" data-z="in" aria-label="拡大" title="拡大"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></button>
+            <button type="button" class="nb-zb" data-z="out" aria-label="縮小" title="縮小"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12"/></svg></button>
+            <button type="button" class="nb-zb" data-z="fit" aria-label="全体" title="全体"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 9.5L10 3.5l7 6M5.5 8v8.5h9V8"/></svg></button>
+          </div>
+          <div class="nb-tray" id="nb-tray" role="toolbar" aria-label="天体の追加">
+            {KIND_BTNS.map(([k, n, c, ic]) => <button type="button" class="nb-tool" data-k={k} title={`${n}を追加`} style={`--c:${c}`}><svg viewBox="0 0 24 24" aria-hidden="true" set:html={ic} />{n}</button>)}
+            <span class="nb-sep" aria-hidden="true"></span>
+            {TOOL_BTNS.map(([k, n, c, ic]) => <button type="button" class="nb-tool nb-mode" data-t={k} aria-pressed="false" style={`--c:${c}`}><svg viewBox="0 0 24 24" aria-hidden="true" set:html={ic} />{n}</button>)}
+            <span class="nb-sep" aria-hidden="true"></span>
+            <button type="button" class="nb-tool nb-mode" id="nb-step" title="コマ送り"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 6.5v11l8-5.5zM17.5 6.5v11"/></svg>コマ送り</button>
+          </div>
+          <div class="nb-ctx" id="nb-ctx" role="toolbar" aria-label="選んだ天体の設定" hidden></div>
+          <div class="nb-fsbar" id="nb-fsbar"></div>
+        </div>
+        <div class="nb-flt" id="nb-view" role="group" aria-label="表示" hidden>
+          {SEGS.map(([k, n, sub, choices, v]) => (
+            <div class="nb-vr">
+              <span class:list={['nb-vl', { 'nb-tip': sub }]} id={`nb-vl-${k}`} title={sub || undefined}>{n}</span>
+              <span class="nb-dseg" id={`nb-v-${k}`} role="group" aria-labelledby={`nb-vl-${k}`}>{choices.map(([cv, cl]) => <button type="button" data-v={String(cv)} aria-pressed={String(cv) === v ? 'true' : 'false'}>{cl}</button>)}</span>
+            </div>
+          ))}
+          <div class="nb-vb">{LEDS.map(([k, n, t]) => <button type="button" class="nb-tg" data-o={k} aria-pressed="true" title={t || undefined}><span class="led" aria-hidden="true"></span>{n}</button>)}</div>
+        </div>
+        <div class="nb-strip" id="nb-strip" role="group" aria-label="場面" hidden>
+          <div class="nb-places" id="nb-places">
+            {GROUPS.map(([g, ks]) => (
+              <div class="nb-grp" role="group" aria-label={g}>
+                <span class="nb-gl" aria-hidden="true">{g}</span>
+                {ks.map((k) => <button type="button" class="nb-place" data-s={k} aria-pressed="false"><canvas width="204" height="128" aria-hidden="true"></canvas><span>{NAMES[k]}</span><small></small></button>)}
+              </div>
+            ))}
+          </div>
+          <div class="nb-cnt" id="nb-cnt" role="group" aria-labelledby="nb-cnt-h"><span id="nb-cnt-h">星の数</span><small id="nb-cnt-t"></small><div class="nb-cnt-g" id="nb-cnt-g"></div></div>
+          <span class="nb-sep" aria-hidden="true"></span>
+          <button type="button" class="nb-clr" id="nb-clear"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 12.5h9l1-12.5M10.2 10.5v6M13.8 10.5v6"/></svg>すべて削除</button>
+        </div>
+      </div>
+      <div class="sbar nb-stats" id="nb-stats">
+        <span class="hw" data-ph="天体 999,999 個" id="nb-st-n"></span>
+        <span class="hw" data-ph="総質量 9.99×10¹¹ 太陽質量" id="nb-st-m"></span>
+        <span class="hw" data-ph="経過 99,999.999 万年" id="nb-st-t"></span>
+        <span class="hw" data-ph="エネルギー誤差 9.9×10⁻¹⁰" id="nb-st-e"></span>
+        <span class="hw nb-et" data-ph="質量のある 999,999 体・基準 99,999.9 万年" id="nb-st-et"></span>
+        <span class="hw" data-ph="刻み 9.99×10⁻¹⁰ 万年" id="nb-st-dt"></span>
+        <span class="hw" data-ph="Leapfrog・Barnes–Hut θ 0.7・刻み可変・16 スレッド" id="nb-st-mth"></span>
+      </div>
+    </Panel>
+
+    <Collapsible hid="hd-thy" title="動作原理と式">
+      <Theory />
+    </Collapsible>
+  </div>
+
+  <Fragment slot="script">
+    <script>
+      import '../tools/n-body/client';
+    </script>
+  </Fragment>
+</ToolLayout>

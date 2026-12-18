@@ -53,6 +53,7 @@ export const PREFIX: Readonly<Record<string, string>> = {
   'maxwell-demon': 'mxd',
   moon: 'mn',
   mp3: 'mp3',
+  'n-body': 'nb',
   noise: 'ns',
   'normal-map': 'nm',
   organ: 'og',
