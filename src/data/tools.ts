@@ -432,7 +432,7 @@ const LIST = [
     t: '4 ビット CPU',
     d: '8 種の命令で動く 4 ビットの CPU を動かします',
     ic: 'cpu',
-    r: ['logic-gates', 'karnaugh', 'counter', 'expression-parsing'],
+    r: ['logic-gates', 'counter', 'expression-parsing', 'block-program'],
     k: 'cpu central processing unit プロセッサ processor マイコン 4 ビット 4bit 命令 instruction 命令セット isa 機械語 machine code アセンブリ assembly rom メモリ memory レジスタ register アキュムレータ プログラムカウンタ program counter pc alu 算術論理演算装置 加算 桁上げ キャリー carry フラグ flag バス bus データパス datapath フェッチ fetch デコード decode 実行 execute ジャンプ jump 条件分岐 branch クロック clock ノイマン型 von neumann プログラム内蔵方式 stored program',
   },
   {
@@ -450,7 +450,7 @@ const LIST = [
     t: 'ステートマシン',
     d: '機械の状態が入力と時間で移るようすを見ます',
     ic: 'sm',
-    r: ['logic-gates', 'cpu', 'relay-logic', 'regex'],
+    r: ['cpu', 'relay-logic', 'regex', 'block-program'],
     k: 'state machine finite state machine fsm 有限状態機械 有限オートマトン automaton 状態遷移図 state diagram 状態遷移表 state table 順序回路 sequential circuit ムーア型 ミーリ型 moore mealy フリップフロップ flip-flop 押しボタン式信号機 歩行者信号 踏切 改札 自動ドア 駐車場 ゲート エレベータ 自動販売機 自販機 洗濯機 電子レンジ 扇風機 ウインカー ハザード ストップウォッチ カメラ シャッター 半押し タイマ',
   },
 
@@ -953,6 +953,15 @@ const LIST = [
     ic: 'rx',
     r: ['expression-parsing', 'list-queue-stack', 'karnaugh', 'sort'],
     k: '正規表現 regular expression regex regexp パターン pattern 検索 search 置換 replace 一致 match マッチ 照合 グループ キャプチャ capture 後方参照 backreference 最長一致 最短一致 貪欲 greedy lazy 文字クラス バックトラック backtracking メモ化 memoization redos 破滅的バックトラック catastrophic nfa dfa 有限オートマトン automaton オートマトン thompson pike vm 部分集合構成 subset construction 遅延 dfa lazy dfa re2 pcre perl javascript ruby grep lex flex kleene',
+  },
+  {
+    id: 'block-program',
+    c: 'アルゴリズム',
+    t: 'ブロックプログラム',
+    d: 'ブロックを並べて目標の音の並びを鳴らします',
+    ic: 'bp',
+    r: ['cpu', 'state-machine', 'chord-progression', 'sort'],
+    k: 'ブロックプログラム block program 音のブロック ブロック block ブロックのプログラミング 音のプログラミング ビジュアルプログラミング visual programming プログラミング programming プログラミング教育 コーディング coding scratch スクラッチ 流れ図 フローチャート flowchart 順次 繰り返し くり返し ループ loop 分岐 条件分岐 branch 分かれ目 サブルーチン subroutine 関数 function 手続き procedure 箱 呼び出し call 入れ子 再帰 パズル puzzle 課題 ゲーム game 矢印 開始 終了 休符 ドレミ 音階 メロディ melody 作曲',
   },
   {
     id: 'list-queue-stack',

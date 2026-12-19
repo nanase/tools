@@ -9,6 +9,7 @@
 import * as aa from '@lib/cards/arts/aa';
 import * as adp from '@lib/cards/arts/adp';
 import * as bf from '@lib/cards/arts/bf';
+import * as bp from '@lib/cards/arts/bp';
 import * as bq from '@lib/cards/arts/bq';
 import * as bt from '@lib/cards/arts/bt';
 import * as cc from '@lib/cards/arts/cc';
@@ -119,6 +120,7 @@ const ARTS = {
   pid,
   ip,
   kf,
+  bp,
   bq,
   iir,
   jjy,
