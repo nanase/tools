@@ -1,6 +1,7 @@
 /**
  * ブロックプログラムのページの入口。盤にブロックを並べ、開始から流して目標の音の並びを鳴らす。
- * 盤・流れ・課題は model.ts、絵は art.ts、拍の割り振りは beat.ts、箱の吹き出しの置き場所は bubble.ts、音は sound.ts。
+ * 盤・流れ・課題は model.ts、絵は art.ts、拍の割り振りは beat.ts、箱の吹き出しの置き場所は bubble.ts、
+ * 丸いメニューの並べ方は pie.ts、音は sound.ts。
  *
  * - 編集はいつでもできる。盤の中身が実際に変わったときだけ演奏を最初の状態に戻し、実行中なら最初から鳴らし直す
  * - 実行中に箱に入ると、全体の盤はそのままに、箱のブロックのそばへ中身を吹き出しで開く（T3「切り替えない」）
@@ -54,7 +55,8 @@ import {
   verdict,
   wrap,
 } from './model';
-import { BlockAudio } from './sound';
+import { arcAngles, boxChoices, DEL_ANGLE, delRadius, ringBoxes } from './pie';
+import { BlockAudio, type EditSound } from './sound';
 
 initToolPage();
 
@@ -293,6 +295,7 @@ function undo(): void {
 
 /** 演奏と動きと音をすべて片付ける */
 function halt(): void {
+  finishNav();
   cancelTr();
   dropLingers();
   clearTimeout(timer);
@@ -792,43 +795,6 @@ function drawStatus(): void {
 
 /* ---------- 丸いメニュー ---------- */
 
-/** 向きの矢印は四方の決まった位置、ほかは開いている側の弧に並べる */
-function arcAngles(cx: number, cy: number, n: number, R0: number, size: number): { R: number; angles: number[] } {
-  const W = document.documentElement.clientWidth,
-    H = innerHeight,
-    mg = size / 2 + 4;
-  let R = R0;
-  for (let tries = 0; tries < 6; tries++, R += 14) {
-    const ok = (a: number): boolean => {
-      const r = (a * Math.PI) / 180,
-        x = cx + R * Math.cos(r),
-        y = cy + R * Math.sin(r);
-      return x >= mg && x <= W - mg && y >= mg && y <= H - mg;
-    };
-    const minStep = (((size + 8) / R) * 180) / Math.PI;
-    const flags: boolean[] = [];
-    for (let a = 0; a < 360; a += 2) flags.push(ok(a));
-    if (flags.every(Boolean) && 360 / n >= minStep)
-      return { R, angles: [...Array(n)].map((_, i) => -90 + (i * 360) / n) };
-    /* いちばん長く続く、画面に収まる弧を探す */
-    let best: { start: number; span: number } | null = null;
-    for (let s = 0; s < 180; s++) {
-      if (!flags[s] || flags[(s + 179) % 180]) continue;
-      let e = s;
-      while (flags[(e + 1) % 180] && e - s < 179) e++;
-      const span = (e - s) * 2;
-      if (!best || span > best.span) best = { start: s * 2, span };
-    }
-    if (best && n === 1) return { R, angles: [best.start + best.span / 2] };
-    if (best && best.span >= (n - 1) * minStep) {
-      const stepDeg = Math.min(best.span / (n - 1), 360 / n, 50);
-      const mid = best.start + best.span / 2;
-      return { R, angles: [...Array(n)].map((_, i) => mid + (i - (n - 1) / 2) * stepDeg) };
-    }
-  }
-  return { R, angles: [...Array(n)].map((_, i) => -90 + (i * 360) / n) };
-}
-
 function openPie(p: number, layer: string | null | undefined = null): void {
   w.sel = p;
   pie = { p, layer };
@@ -845,6 +811,15 @@ function closePie(): void {
   draw();
 }
 
+/** 丸いメニューを開いているマスの要素（layer は吹き出しの深さ） */
+function cellOf(p: number, layer: string | null | undefined): HTMLElement | null {
+  const inBubble = !!machine?.mark && layer != null && layer !== '' && Number(layer) > 0;
+  return (
+    (inBubble ? layersEl.querySelector<HTMLElement>(`.bp-bubble[data-layer="${layer}"] [data-pos="${p}"]`) : null) ??
+    boardEl.querySelector<HTMLElement>(`[data-pos="${p}"]`)
+  );
+}
+
 let pieDrawn = '';
 function drawPie(): void {
   const x = pie ? board()[pie.p] : null;
@@ -854,11 +829,7 @@ function drawPie(): void {
     pieEl.innerHTML = '';
     return;
   }
-  const inBubble = !!machine?.mark && pie.layer != null && pie.layer !== '' && Number(pie.layer) > 0;
-  const cell =
-    (inBubble
-      ? layersEl.querySelector<HTMLElement>(`.bp-bubble[data-layer="${pie.layer}"] [data-pos="${pie.p}"]`)
-      : null) ?? boardEl.querySelector<HTMLElement>(`[data-pos="${pie.p}"]`);
+  const cell = cellOf(pie.p, pie.layer);
   if (!cell) return;
   const pieKey = [pie.p, pie.layer, pie.sel, x, current(), !!machine, innerWidth, innerHeight].join('|');
   if (pieKey === pieDrawn && !pieEl.hidden) return;
@@ -902,9 +873,15 @@ function drawPie(): void {
       );
     }
   }
+  /* 消去はどのブロックでも左上の同じ位置 */
+  if (c !== 'S' && c !== 'E') {
+    const a = (DEL_ANGLE * Math.PI) / 180,
+      rd = delRadius(ri);
+    h += item('bp-del', 'pdel', 0, cx + rd * Math.cos(a), cy + rd * Math.sin(a), icon('trash'), '消去');
+  }
   const free: [string, string, number, string, string][] = [];
   if (c === 'Y') {
-    /* 矢印の行: 中心のブロックの下（入らなければ上）に置き、画面の中に収める。消去も行の右端 */
+    /* 矢印の行: 中心のブロックの下（入らなければ上）に置き、画面の中に収める */
     const N = x.length - 1,
       gap = 4,
       pad = 5;
@@ -913,13 +890,13 @@ function drawPie(): void {
     const W = document.documentElement.clientWidth,
       H = innerHeight,
       Rd = ri + size / 2 + 7;
-    const fixed = pad * 2 + 6 + (N + 2) * gap + 2;
-    if (fixed + N * bs + ps * 3 > W - 16) {
-      const f = (W - 16 - fixed) / (N * bs + ps * 3);
+    const fixed = pad * 2 + (N + 1) * gap + 2;
+    if (fixed + N * bs + ps * 2 > W - 16) {
+      const f = (W - 16 - fixed) / (N * bs + ps * 2);
       bs = Math.max(30, Math.floor(bs * f));
       ps = Math.max(28, Math.floor(ps * f));
     }
-    const rowW = fixed + N * bs + ps * 3,
+    const rowW = fixed + N * bs + ps * 2,
       rowH = bs + pad * 2 + 2;
     const below = cy + Rd + 6,
       above = cy - Rd - 6 - rowH;
@@ -937,9 +914,24 @@ function drawPie(): void {
         s ? NOTE_NAMES[s] : REST_ICON,
         nameOf(String(s)),
       ]);
-  if (isBox(c)) free.push(['bp-open', 'popen', 0, icon('open'), '中を見る']);
-  if (c !== 'S' && c !== 'E' && c !== 'Y') free.push(['bp-del', 'pdel', 0, icon('trash'), '消去']);
-  const lay = arcAngles(cx, cy, free.length, ro, size);
+  if (isBox(c)) {
+    const cur = num(c);
+    const { list, more } = ringBoxes(w.doc.length - 1, cur, current());
+    for (const i of list)
+      free.push([`bp-snd bp-cbox${i === cur ? ' on' : ''}`, 'pbox', i, boxName(i), `箱 ${boxName(i)}`]);
+    if (more) free.push(['bp-more', 'pboxes', 0, '…', 'ほかの箱']);
+    free.push(['bp-open', 'popen', 0, icon('open'), '中を見る']);
+  }
+  const lay = arcAngles({
+    cx,
+    cy,
+    n: free.length,
+    R0: ro,
+    size,
+    W: document.documentElement.clientWidth,
+    H: innerHeight,
+    ri,
+  });
   free.forEach((f, i) => {
     const a = (lay.angles[i] * Math.PI) / 180;
     h += item(f[0], f[1], f[2], cx + lay.R * Math.cos(a), cy + lay.R * Math.sin(a), f[3], f[4]);
@@ -963,10 +955,26 @@ function drawPie(): void {
   pieFresh = false;
 }
 
+/** 編集の手ごたえの音。曲と重ねないよう、実行中と目標の音を鳴らしている間は鳴らさない */
+function editSound(kind: EditSound, d = 0): void {
+  if (running || preview >= 0) return;
+  audio.ready();
+  audio.edit(kind, d);
+}
+/** 置いたときの音。音のブロックと休符はその音、ほかはブロックの種類ごとの音 */
+function putSound(c: string): void {
+  if (running || preview >= 0) return;
+  if (isNote(c)) {
+    audio.ready();
+    audio.tone(c, 200);
+  } else editSound(isBox(c) ? 'box' : c === 'Y' ? 'sw' : 'put');
+}
+
 function setMain(d: number): void {
   if (!pie) return;
-  const p = pie.p;
-  const x = board()[p];
+  const p = pie.p,
+    k = current();
+  const x = w.doc[k][p];
   if (!x || x[0] === 'E') return;
   if (x[0] === 'Y') {
     const q = [...x.slice(1)],
@@ -979,6 +987,7 @@ function setMain(d: number): void {
     edit(() => {
       board()[p] = x[0] + D[d];
     });
+  if (w.doc[k][p] !== x) editSound('turn', d);
 }
 
 /* 矢印を選ぶ・足す・減らす。足すときは選んでいる矢印を写して、そのすぐ後ろに入れる */
@@ -999,6 +1008,7 @@ function plusArrow(): void {
   edit(() => {
     board()[p] = `Y${q.join('')}`;
   });
+  editSound('plus');
 }
 function minusArrow(): void {
   if (!pie) return;
@@ -1012,6 +1022,7 @@ function minusArrow(): void {
   edit(() => {
     board()[p] = `Y${q.join('')}`;
   });
+  editSound('minus');
 }
 
 function setSound(s: number): void {
@@ -1026,6 +1037,18 @@ function setSound(s: number): void {
   if (same || running) return;
   audio.ready();
   audio.tone(String(s), 260);
+}
+
+/** 箱のブロックを、ほかの箱に替える */
+function setBox(i: number): void {
+  if (!pie) return;
+  const p = pie.p,
+    x = board()[p];
+  if (!x || !isBox(x[0]) || num(x[0]) === i || !w.doc[i] || i === current()) return;
+  edit(() => {
+    board()[p] = key(i) + x[1];
+  });
+  putSound(key(i));
 }
 
 function draw(): void {
@@ -1121,6 +1144,9 @@ function placeAt(p: number): void {
     w.sel = null;
   }
   const x = board()[p];
+  const tap = hubTap;
+  hubTap = null;
+  if (tap && tap.p === p && tap.k === current() && now() - tap.t < DOUBLE_MS && doublePress(p, layer, back)) return;
   if (x && x[0] !== 'E') {
     openPie(p, layer);
     if (pie) pie.back = back;
@@ -1128,21 +1154,44 @@ function placeAt(p: number): void {
   } else draw();
 }
 
-/* 2 回続けて押す（ダブルクリック・ダブルタップ）。1 回目で開いた丸いメニューの中心（同じブロックの絵）を、
-   続けて押したら 2 回目として扱う。箱は中身を表示し、開始は実行する */
+/* 2 回続けて押す（ダブルクリック・ダブルタップ）。箱は中身を表示し、開始は実行する。
+   1 回目で丸いメニューが開くときは、メニューの中心（同じブロックの絵）を続けて押したら 2 回目として扱う。
+   メニューが開いているときは、1 回目で閉じるので、閉じたあとに同じ所を続けて押したら 2 回目として扱う。
+   メニューは画面に収まるようにずれるので、閉じたあとの 2 回目は、もとのマスではなく 1 回目に押した位置で見る */
 const DOUBLE_MS = 400;
 let pieTapAt = Number.NEGATIVE_INFINITY;
-function pressHub(): void {
-  const x = pie ? board()[pie.p] : undefined;
+/** 2 回目とみなす、1 回目からのずれ [px] */
+const DOUBLE_PX = 24;
+let hubTap: { k: number; p: number; layer: string | null | undefined; t: number; x: number; y: number } | null = null;
+/** 2 回続けて押したときの動作。動作のないブロックなら false。back は演奏にもどるときの道筋 */
+function doublePress(p: number, layer: string | null | undefined, back: number[] | null = null): boolean {
+  const x = board()[p];
+  if (x && isBox(x[0])) {
+    openBox(num(x[0]), cellOf(p, layer));
+    return true;
+  }
+  if (x?.[0] !== 'S') return false;
+  closePie();
+  if (back) w.trail = [...back];
+  /* 実行中は何もしない。一時停止中は再開し、止まっているときは最初から実行する */
+  if (!running) run();
+  return true;
+}
+function pressHub(x: number, y: number): void {
+  if (!pie) return;
+  const { p, layer } = pie,
+    k = current();
   const double = now() - pieTapAt < DOUBLE_MS;
   pieTapAt = Number.NEGATIVE_INFINITY;
-  if (double && x && isBox(x[0])) {
-    openBox(num(x[0]));
-    return;
-  }
+  if (double && doublePress(p, layer)) return;
   closePie();
-  /* 実行中は何もしない。一時停止中は再開し、止まっているときは最初から実行する */
-  if (double && x?.[0] === 'S' && !running) run();
+  hubTap = double ? null : { k, p, layer, t: now(), x, y };
+}
+/** 丸いメニューを開いた直後の 2 回目か。メニューは画面に収まるようにずれるので、もとのマスの位置で見る */
+function secondTap(e: MouseEvent): boolean {
+  if (!pie || !e.detail || dialog.open || now() - pieTapAt >= DOUBLE_MS) return false;
+  const r = cellOf(pie.p, pie.layer)?.getBoundingClientRect();
+  return !!r && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
 }
 
 function remove(): void {
@@ -1160,6 +1209,7 @@ function remove(): void {
     '',
     back,
   );
+  editSound('erase');
 }
 
 function wrapCurrent(): void {
@@ -1170,6 +1220,7 @@ function wrapCurrent(): void {
     draw();
     return;
   }
+  const shot = shoot();
   edit(
     () => {
       w.brush = wrap(w.doc, current());
@@ -1179,27 +1230,52 @@ function wrapCurrent(): void {
     `箱 ${boxName(w.doc.length)} ができた`,
   );
   editCue(1, w.trail.length);
+  /* 今の盤が、新しくできた箱のブロックへ縮む */
+  if (!machine) shrinkOut(shot, boxCell(currentBox));
 }
 
-/** 表示する盤の道筋を替え、深くなれば入る合図、浅くなれば出る合図を鳴らす */
-function moveTrail(next: number[]): void {
-  const before = w.trail.length;
-  w.trail = next;
-  if (next.length > before) editCue(1, next.length - 1);
-  else if (next.length < before) editCue(-1, before - 1);
+/** 表示している盤にある箱 i のマス。prefer のマスがその箱ならそれを選ぶ */
+function boxCell(i: number, prefer?: number): HTMLElement | null {
+  const b = w.doc[machine?.mark ? machine.mark.trail[0] : current()] ?? {};
+  const is = (p: number): boolean => !!b[p] && isBox(b[p][0]) && num(b[p][0]) === i;
+  const p = prefer != null && is(prefer) ? prefer : Object.keys(b).map(Number).find(is);
+  return p == null ? null : boardEl.querySelector<HTMLElement>(`[data-pos="${p}"]`);
 }
+/** 箱に入ったときのマス（「外の盤 > 箱」ごと）。同じ箱が並んでいても、入ったブロックへ戻る */
+const enteredAt = new Map<string, number>();
 
-function openBox(i: number): void {
-  if (!w.doc[i]) return;
+/**
+ * 編集で表示する盤の道筋を替える。深くなるときは箱のブロック（cell）から中身が広がり、浅くなるときは箱のブロックへ縮む。
+ * 入る・出るの合図も鳴らす
+ */
+function moveTrail(next: number[], cell: HTMLElement | null = null): void {
+  const shot = shoot(cell);
   rewind();
   pie = null;
-  const at = w.trail.indexOf(i);
-  moveTrail(at >= 0 ? w.trail.slice(0, at + 1) : [...w.trail, i]);
   w.sel = null;
+  noteMessage = '';
+  const prev = w.trail;
+  w.trail = next;
+  if (next.length > prev.length) {
+    if (cell) enteredAt.set(`${prev[prev.length - 1]}>${next[next.length - 1]}`, Number(cell.dataset.pos));
+    editCue(1, next.length - 1);
+    draw();
+    growIn(shot);
+  } else if (next.length < prev.length) {
+    editCue(-1, prev.length - 1);
+    draw();
+    const inner = prev[next.length];
+    shrinkOut(shot, boxCell(inner, enteredAt.get(`${next[next.length - 1]}>${inner}`)));
+  } else draw();
+}
+
+/** 箱 i の中身を表示する。cell は押した箱のブロックのマス（窓から開くときは盤から探す） */
+function openBox(i: number, cell: HTMLElement | null = boxCell(i)): void {
+  if (!w.doc[i]) return;
+  const at = w.trail.indexOf(i);
   w.brush = '1';
   currentBox = i;
-  noteMessage = '';
-  draw();
+  moveTrail(at >= 0 ? w.trail.slice(0, at + 1) : [...w.trail, i], cell);
 }
 
 /** 箱 i を消す。その箱のブロックはどの盤からも消え、後ろの箱の記号が詰まる。取り消しでもどせる */
@@ -1221,6 +1297,7 @@ function deleteBox(i: number): void {
     `箱 ${boxName(i)} を消した`,
   );
   if (w.trail.length < before) editCue(-1, before - 1);
+  else editSound('erase');
   if (w.doc.length > 1) showBoxes();
   else closeDialog();
 }
@@ -1261,10 +1338,25 @@ function showBoxes(): void {
   let html = w.doc.length === 1 ? '<p>箱はまだない</p>' : '';
   const full = w.doc.length >= MAX_DOC ? ' disabled' : '';
   for (let i = 1; i < w.doc.length; i++) {
-    html += `<div class="bp-boxrow">${icon('box')}<strong>箱 ${boxName(i)}</strong><span class="bp-num">${Object.keys(w.doc[i]).length} 個</span><button type="button" data-act="boxdel" data-i="${i}">消す</button><button type="button" data-act="boxedit" data-i="${i}">中を見る</button><button type="button" class="bp-primary" data-act="boxpick" data-i="${i}"${i === current() ? ' disabled' : ''}>使う</button></div>`;
+    html += `<div class="bp-boxrow">${icon('box')}<strong>箱 ${boxName(i)}</strong><span class="bp-num">${Object.keys(w.doc[i]).length} 個</span><button type="button" class="bp-boxdel" data-act="boxdel" data-i="${i}" aria-label="箱 ${boxName(i)} を消す">${icon('trash')}</button><button type="button" data-act="boxedit" data-i="${i}">中を見る</button><button type="button" class="bp-primary" data-act="boxpick" data-i="${i}"${i === current() ? ' disabled' : ''}>使う</button></div>`;
   }
   html += `<div class="bp-dialogbottom"><button type="button" data-act="newbox"${full}>空の箱を作る</button><button type="button" class="bp-primary" data-act="wrapdialog"${full}>箱づくり</button></div>`;
   showDialog('箱', html);
+}
+
+/** 丸いメニューに並び切らないときに、箱を選ぶ窓 */
+function showBoxChoices(): void {
+  const x = pie ? board()[pie.p] : undefined;
+  if (!x) return;
+  showDialog(
+    '箱の種類',
+    `<div class="bp-boxgrid">${boxChoices(w.doc.length - 1, current())
+      .map((i) => {
+        const on = num(x[0]) === i;
+        return `<button type="button" data-act="pbox" data-i="${i}" aria-label="箱 ${boxName(i)}" aria-pressed="${on}"${on ? ' class="bp-active"' : ''}>${boxName(i)}</button>`;
+      })
+      .join('')}</div>`,
+  );
 }
 
 function loadDocument(doc: Doc, guide: number | null, message: string): void {
@@ -1322,7 +1414,7 @@ function command(a: string, i: number): void {
       wrapCurrent();
       break;
     case 'hub':
-      pressHub();
+      pressHub(clickAt.x, clickAt.y);
       break;
     case 'pdir':
       setMain(i);
@@ -1343,10 +1435,19 @@ function command(a: string, i: number): void {
       remove();
       break;
     case 'popen':
-      if (pie) openBox(num(board()[pie.p][0]));
+      if (pie) openBox(num(board()[pie.p][0]), cellOf(pie.p, pie.layer));
+      break;
+    case 'pbox':
+      closeDialog();
+      setBox(i);
+      break;
+    case 'pboxes':
+      showBoxChoices();
       break;
     case 'boxedit':
       closeDialog();
+      /* 演奏の途中は全体の盤を出しているので、全体から入る */
+      if (machine?.mark) w.trail = trailFor(machine.mark, 0);
       openBox(i);
       break;
     case 'boxdel':
@@ -1356,8 +1457,9 @@ function command(a: string, i: number): void {
       closeDialog();
       chooseBrush(key(i));
       break;
-    case 'newbox':
+    case 'newbox': {
       closeDialog();
+      const shot = shoot();
       if (w.doc.length < MAX_DOC)
         edit(
           () => {
@@ -1372,14 +1474,11 @@ function command(a: string, i: number): void {
           true,
         );
       editCue(1, w.trail.length - 1);
+      growIn(shot);
       break;
+    }
     case 'crumb':
-      rewind();
-      pie = null;
       moveTrail(w.trail.slice(0, i + 1));
-      w.sel = null;
-      noteMessage = '';
-      draw();
       break;
     case 'close':
       closeDialog();
@@ -1406,6 +1505,8 @@ interface Drag {
 let drag: Drag | null = null;
 let flick: { id: number; x: number; y: number } | null = null;
 let suppress = false;
+/** 最後のクリックの位置 */
+let clickAt = { x: 0, y: 0 };
 
 function clearRewound(): void {
   if (!rewound || running) return;
@@ -1419,6 +1520,7 @@ const closestEl = (t: EventTarget | null, sel: string): HTMLElement | null =>
 
 document.addEventListener('pointerdown', (e) => {
   suppress = false;
+  finishNav();
   clearRewound();
   if (e.button !== 0 || !e.isPrimary || dialog.open) return;
   if (pie) {
@@ -1494,6 +1596,7 @@ document.addEventListener(
     if (!drag.moving && Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) < 7) return;
     if (!drag.moving) {
       drag.moving = true;
+      editSound('lift');
       try {
         drag.source.setPointerCapture(e.pointerId);
       } catch {
@@ -1552,22 +1655,31 @@ function endDrag(e: PointerEvent, cancel: boolean): void {
   }
   if (cancel) return;
   const target = hit(e.clientX, e.clientY);
-  if (!target) return;
+  if (!target) {
+    editSound('back');
+    return;
+  }
   const to = Number(target.dataset.pos);
   const mk = machine?.mark;
   const dstK = layerOf(target);
   if (g.from != null && g.srcK !== dstK) {
     tell('ほかの箱へは動かせない');
+    editSound('back');
     return;
   }
-  if (to === g.from) return;
+  if (to === g.from) {
+    editSound('put');
+    return;
+  }
   if (g.from == null && isBox(g.c) && num(g.c) >= w.doc.length) return;
   if (g.from == null && isBox(g.c) && num(g.c) === dstK) {
     tell('この箱には置けない');
+    editSound('back');
     return;
   }
   if (g.from == null && w.doc[dstK][to]) {
     tell('空きマスへ');
+    editSound('back');
     return;
   }
   edit(
@@ -1579,10 +1691,7 @@ function endDrag(e: PointerEvent, cancel: boolean): void {
     '',
     mk ? trailFor(mk, 0) : null,
   );
-  if (isNote(g.c) && !running) {
-    audio.ready();
-    audio.tone(g.c, 200);
-  }
+  putSound(g.c);
 }
 
 /* 押してから離すまでに盤が描き直されると、元のボタンが作り直されてクリックが届かない。押したものを覚えておき、離したときに同じ操作をする */
@@ -1636,6 +1745,18 @@ root.addEventListener('click', (e) => {
     suppress = false;
     e.preventDefault();
     return;
+  }
+  clickAt = { x: e.clientX, y: e.clientY };
+  if (secondTap(e)) {
+    pressHub(e.clientX, e.clientY);
+    return;
+  }
+  if (hubTap && !pie && e.detail && !dialog.open && now() - hubTap.t < DOUBLE_MS) {
+    if (Math.hypot(e.clientX - hubTap.x, e.clientY - hubTap.y) < DOUBLE_PX) {
+      pickLayer = hubTap.layer;
+      placeAt(hubTap.p);
+      return;
+    }
   }
   if (pie && e.target === pieEl) {
     closePie();
@@ -1732,6 +1853,7 @@ document.addEventListener('keydown', (e) => {
 });
 
 addEventListener('resize', () => {
+  finishNav();
   if (machine) {
     finishTr();
     dropLingers();
@@ -1747,6 +1869,92 @@ addEventListener(
   },
   { passive: true },
 );
+
+/* ---------- 編集で箱の中身を表示する・外へ戻るときの動き ----------
+   盤の見た目を写しておき、入るときは写しの上で新しい盤を箱のブロックから広げ、出るときは写しを箱のブロックへ縮める。
+   動いている間に押したら、すぐ最後の形にする */
+
+const GROW_MS = 480,
+  SHRINK_MS = 540;
+interface Shot {
+  view: HTMLElement;
+  /** 押した箱のブロックの位置 */
+  from: Rect | null;
+}
+let nav: { anims: Animation[]; view: HTMLElement } | null = null;
+/** 今の盤の写しを作る。動きを減らす設定では null */
+function shoot(cell: HTMLElement | null = null): Shot | null {
+  finishNav();
+  if (reduced()) return null;
+  const view = document.createElement('div');
+  view.className = 'bp-shot';
+  view.inert = true;
+  view.setAttribute('aria-hidden', 'true');
+  view.append(boardEl.cloneNode(true), layersEl.cloneNode(true));
+  for (const e of view.children) e.removeAttribute('id');
+  for (const e of view.querySelectorAll('.bp-hop,.bp-shake,.bp-selected'))
+    e.classList.remove('bp-hop', 'bp-shake', 'bp-selected');
+  return { view, from: cell ? relRect(cell) : null };
+}
+function finishNav(): void {
+  const n = nav;
+  nav = null;
+  if (!n) return;
+  for (const a of n.anims) a.cancel();
+  n.view.remove();
+}
+function startNav(view: HTMLElement, anims: Animation[]): void {
+  const n = { view, anims };
+  nav = n;
+  Promise.all(anims.map((a) => a.finished))
+    .then(() => {
+      if (nav === n) finishNav();
+    })
+    .catch(() => {});
+}
+/** 盤 B を枠 C に重ねる変形。C がなければ盤の中央で少し小さくする */
+function fitTo(B: Rect, C: Rect | null): string {
+  if (!C) return 'scale(.6)';
+  const dx = C.x + C.w / 2 - (B.x + B.w / 2),
+    dy = C.y + C.h / 2 - (B.y + B.h / 2);
+  return `translate(${dx}px,${dy}px) scale(${C.w / B.w},${C.h / B.h})`;
+}
+/** 箱のブロックから中身の盤が広がる */
+function growIn(shot: Shot | null): void {
+  if (!shot) return;
+  const small = fitTo(relRect(boardEl), shot.from);
+  wrapEl().insertBefore(shot.view, boardEl);
+  startNav(shot.view, [
+    boardEl.animate(
+      [
+        { transform: small, opacity: 0 },
+        { opacity: 1, offset: 0.25 },
+        { transform: 'none', opacity: 1 },
+      ],
+      { duration: GROW_MS, easing: EASE, fill: 'backwards' },
+    ),
+    shot.view.animate([{ opacity: 1 }, { opacity: 0.3 }], { duration: GROW_MS, easing: 'linear', fill: 'both' }),
+  ]);
+}
+/** 中身の盤が箱のブロック（cell）へ縮み、外の盤が見える。縮んだ先に短い残光を残す */
+function shrinkOut(shot: Shot | null, cell: HTMLElement | null): void {
+  if (!shot) return;
+  const t = cell ? relRect(cell) : null;
+  shot.view.classList.add('bp-over');
+  wrapEl().appendChild(shot.view);
+  startNav(shot.view, [
+    shot.view.animate(
+      [
+        { transform: 'none', opacity: 1 },
+        { opacity: 1, offset: 0.7 },
+        { transform: fitTo(relRect(boardEl), t), opacity: 0 },
+      ],
+      { duration: SHRINK_MS, easing: EASE, fill: 'both' },
+    ),
+    boardEl.animate([{ opacity: 0.3 }, { opacity: 1 }], { duration: SHRINK_MS, easing: 'linear' }),
+  ]);
+  if (t) afterglow(t, SHRINK_MS * 0.6, 520);
+}
 
 /* ---------- 箱に入る・出るときの動き ---------- */
 
@@ -2157,6 +2365,20 @@ function addLinger(e: HTMLElement, anim: Animation, total: number): void {
     done();
   }, total + 120);
 }
+/** 枠 t のまわりに、delay 後から duration の間だけ残光を出す */
+function afterglow(t: Rect, delay: number, duration: number): void {
+  const glow = document.createElement('div');
+  glow.className = 'bp-afterglow';
+  glow.style.cssText = `left:${t.x - 4}px;top:${t.y - 4}px;width:${t.w + 8}px;height:${t.h + 8}px`;
+  lingerHost().appendChild(glow);
+  const a = glow.animate([{ opacity: 0 }, { opacity: 0.9, offset: 0.12 }, { opacity: 0 }], {
+    delay,
+    duration,
+    easing: 'ease-out',
+    fill: 'both',
+  });
+  addLinger(glow, a, delay + duration);
+}
 function exitAnim({ snap, mk, boxP, T, add, trash }: AnimCtx): void {
   const n = mk.trail.length;
   const cell = layerEl(n - 1)?.querySelector<HTMLElement>(`[data-pos="${boxP}"]`);
@@ -2197,18 +2419,7 @@ function exitAnim({ snap, mk, boxP, T, add, trash }: AnimCtx): void {
     T,
   );
   /* 通った箱のブロックに短い残光を残し、どこから出たかを追えるようにする */
-  const glow = document.createElement('div');
-  glow.className = 'bp-afterglow';
-  glow.style.cssText = `left:${t.x - 4}px;top:${t.y - 4}px;width:${t.w + 8}px;height:${t.h + 8}px`;
-  lingerHost().appendChild(glow);
-  const gd = Math.max(360, exitDur());
-  const ga2 = glow.animate([{ opacity: 0 }, { opacity: 0.9, offset: 0.12 }, { opacity: 0 }], {
-    delay: T * 0.5,
-    duration: gd,
-    easing: 'ease-out',
-    fill: 'both',
-  });
-  addLinger(glow, ga2, T * 0.5 + gd);
+  afterglow(t, T * 0.5, Math.max(360, exitDur()));
   add(ga);
   trash.push(() => gh.remove());
 }

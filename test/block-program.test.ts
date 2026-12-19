@@ -25,6 +25,7 @@ import {
   verdict,
   wrap,
 } from '../src/tools/block-program/model';
+import { arcAngles, boxChoices, DEL_ANGLE, delRadius, MAX_RING_BOXES, ringBoxes } from '../src/tools/block-program/pie';
 
 function byId(id: string): (typeof TASKS)[number] {
   const t = TASKS.find((x) => x.id === id);
@@ -90,6 +91,12 @@ describe('課題', () => {
       expect(match(runAll(task.answer), task)).toBe(true);
     },
   );
+
+  it('さいごの曲は「メリーさんのひつじ」の節になる', () => {
+    /* ミレドレ ミミミ休 レレレ休 ミソソ休 ミレドレ ミミミ休 レレミレ ド */
+    const tune = 'ミレドレミミミ休レレレ休ミソソ休ミレドレミミミ休レレミレド';
+    expect([...byId('finale').goal].map((c) => '休ドレミソラ'[Number(c)]).join('')).toBe(tune);
+  });
 
   it('初めの盤を作ってもお手本は変わらない', () => {
     for (const task of TASKS) {
@@ -403,5 +410,54 @@ describe('拍の割り振り', () => {
         60,
       )?.start,
     ).toBe(500);
+  });
+});
+
+describe('丸いメニューの並べ方', () => {
+  const size = 46,
+    ri = 54,
+    R0 = 108;
+  const rad = (a: number): number => (a * Math.PI) / 180;
+  const at = (R: number, a: number): [number, number] => [R * Math.cos(rad(a)), R * Math.sin(rad(a))];
+  const gap = (a: [number, number], b: [number, number]): number => Math.hypot(a[0] - b[0], a[1] - b[1]);
+
+  it('消去は左上にあり、向きの矢印と重ならない', () => {
+    const del = at(delRadius(ri), DEL_ANGLE);
+    expect(del[0]).toBeLessThan(0);
+    expect(del[1]).toBeCloseTo(del[0]);
+    for (const a of [0, 90, 180, 270]) expect(gap(del, at(ri, a))).toBeGreaterThan(size);
+  });
+
+  it('盤のどこで開いても、ボタンどうしと消去が重ならない', () => {
+    const del = at(delRadius(ri), DEL_ANGLE);
+    for (const [W, H] of [
+      [360, 640],
+      [1280, 800],
+    ])
+      for (let cx = 40; cx <= W - 40; cx += 40)
+        for (let cy = 40; cy <= H - 40; cy += 60)
+          for (let n = 1; n <= MAX_RING_BOXES + 1; n++) {
+            const { R, angles } = arcAngles({ cx, cy, n, R0, size, W, H, ri });
+            const ps = angles.map((a) => at(R, a));
+            expect(ps).toHaveLength(n);
+            ps.forEach((p, i) => {
+              expect(gap(p, del), `${W} ${cx} ${cy} ${n}`).toBeGreaterThan(size);
+              for (const q of ps.slice(i + 1)) expect(gap(p, q), `${W} ${cx} ${cy} ${n}`).toBeGreaterThan(size);
+            });
+          }
+  });
+
+  it('箱の種類は、表示している箱を除いて並べる', () => {
+    expect(boxChoices(3, 0)).toEqual([1, 2, 3]);
+    expect(ringBoxes(3, 1, 2)).toEqual({ list: [1, 3], more: false });
+  });
+
+  it('箱が多いときは今の箱を含む分だけを並べる', () => {
+    for (let cur = 1; cur <= 26; cur++) {
+      const { list, more } = ringBoxes(26, cur, 0);
+      expect(more).toBe(true);
+      expect(list).toHaveLength(MAX_RING_BOXES - 1);
+      expect(list).toContain(cur);
+    }
   });
 });
