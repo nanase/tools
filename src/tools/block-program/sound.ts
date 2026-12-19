@@ -1,6 +1,6 @@
 /**
  * ブロックプログラムの音。曲の音（三角波に 4 倍の倍音を短く重ねる）、休符の「ドン」、分かれ目の「カチ」、流れが途切れた音、
- * 達成の和音、箱に入る・出るの合図。最初の操作の中で ready() を呼んでから鳴らす（自動再生の制限）。
+ * 達成の和音、箱に入る・出るの合図、編集の手ごたえ（持ち上げる・置く・向きを変えるなど）。最初の操作の中で ready() を呼んでから鳴らす（自動再生の制限）。
  * 鳴らす時刻は「今から何秒後」で受け、まだ鳴り始めていない音だけを取り消せるようにする
  */
 import { audioCtor } from '@lib/audio/context';
@@ -9,6 +9,8 @@ const AC = audioCtor();
 
 /** ド・レ・ミ・ソ・ラ（0 は休符で使わない） */
 const FREQ = [0, 261.63, 293.66, 329.63, 392, 440];
+
+export type EditSound = 'lift' | 'put' | 'box' | 'sw' | 'back' | 'turn' | 'plus' | 'minus' | 'erase';
 
 interface Voice {
   src: AudioScheduledSourceNode;
@@ -187,6 +189,91 @@ export class BlockAudio {
     out.connect(L.out);
     this.voice('square', 1250, t, 0.05, 0.035, out);
     this.voice('triangle', 160, t, 0.18, 0.06, out);
+  }
+
+  /** 高さを f0 から f1 [Hz] へ滑らせる短い音。t は AudioContext の時刻、len は秒 */
+  private slide(
+    type: OscillatorType,
+    f0: number,
+    f1: number,
+    t: number,
+    peak: number,
+    len: number,
+    out: AudioNode,
+  ): void {
+    const ac = out.context;
+    const g = ac.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(peak, t + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    g.connect(out);
+    const o = ac.createOscillator();
+    o.type = type;
+    o.frequency.setValueAtTime(f0, t);
+    o.frequency.exponentialRampToValueAtTime(f1, t + len * 0.8);
+    o.connect(g);
+    o.start(t);
+    o.stop(t + len + 0.03);
+    this.keep(o, t, [g]);
+  }
+
+  /**
+   * 編集の手ごたえ。曲の音（ド4〜ラ4 の長い音）と紛れないよう、どれも 0.2 秒以内で音程を感じにくい音にする。
+   * lift 持ち上げる、put 置く、box 箱を置く、sw 分かれ目を置く、back 置けずに戻る、turn 向き（d は 0 右・1 下・2 左・3 上）、
+   * plus・minus 分かれ目の矢印の増減、erase 消去
+   */
+  edit(kind: EditSound, d = 0): void {
+    const L = this.live();
+    if (!L) return;
+    const t = L.ac.currentTime + 0.005;
+    const out = L.ac.createGain();
+    out.gain.value = 0.45;
+    out.connect(L.out);
+    switch (kind) {
+      case 'lift':
+        this.slide('sine', 430, 820, t, 0.2, 0.08, out);
+        break;
+      case 'put':
+        this.slide('triangle', 360, 170, t, 0.42, 0.09, out);
+        this.voice('square', 1500, t, 0.03, 0.02, out);
+        break;
+      case 'box':
+        /* 空の木箱をたたいたような、低く少し長い音 */
+        this.slide('triangle', 300, 205, t, 0.45, 0.17, out);
+        this.slide('sine', 760, 620, t, 0.14, 0.08, out);
+        break;
+      case 'sw':
+        /* 切り替えの「カチャ」 */
+        this.slide('triangle', 360, 170, t, 0.36, 0.07, out);
+        this.voice('square', 1250, t, 0.05, 0.03, out);
+        this.voice('square', 1700, t + 0.055, 0.05, 0.03, out);
+        break;
+      case 'back':
+        this.slide('sine', 520, 260, t, 0.2, 0.11, out);
+        break;
+      case 'turn': {
+        /* 上は高く、下は低く。左右は中ほど */
+        const f = [1000, 840, 940, 1190][d];
+        this.voice('square', f, t, 0.05, 0.03, out);
+        this.voice('triangle', f / 3, t, 0.22, 0.05, out);
+        break;
+      }
+      case 'plus':
+      case 'minus': {
+        const [a, b] = kind === 'plus' ? [900, 1250] : [1250, 900];
+        for (const [f, at] of [
+          [a, t],
+          [b, t + 0.055],
+        ]) {
+          this.voice('square', f, at, 0.05, 0.03, out);
+          this.voice('triangle', f / 3, at, 0.18, 0.045, out);
+        }
+        break;
+      }
+      case 'erase':
+        this.slide('triangle', 620, 130, t, 0.34, 0.16, out);
+        break;
+    }
   }
 
   /** 流れが途切れた */

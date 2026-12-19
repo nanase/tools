@@ -249,7 +249,7 @@ export const hintHTML = (s: string): string =>
       `<span class="bp-inl" role="img" aria-label="${nameOf(c)}">${tile(c === 'E' ? 'E' : c === 'Y' ? 'Y>v' : c)}</span>`,
   );
 
-/** 丸いメニューの矢印の行: 矢印を順に並べたボタン。押すとその矢印を選ぶ。端に「−」「＋」と消去 */
+/** 丸いメニューの矢印の行: 矢印を順に並べたボタン。押すとその矢印を選ぶ。端に「−」「＋」 */
 export function swRowHTML(x: string, sel: number, bs: number, ps: number): string {
   const q = swSeq(x),
     N = q.length;
@@ -258,6 +258,5 @@ export function swRowHTML(x: string, sel: number, bs: number, ps: number): strin
     h += `<button type="button" class="bp-pr bp-pa${j === sel ? ' on' : ''}" data-act="pselect" data-i="${j}" aria-label="${j + 1} つ目、${DIR_NAMES[d]}" aria-pressed="${j === sel}" style="--s:${bs}px">${icon('arrow', d)}<span class="bp-pn">${j + 1}</span></button>`;
   });
   h += `<button type="button" class="bp-pr bp-pp" data-act="pplus" aria-label="矢印を足す"${N >= 4 ? ' disabled' : ''} style="--s:${ps}px">+</button>`;
-  h += `<button type="button" class="bp-pr bp-pdel" data-act="pdel" aria-label="消去" style="--s:${ps}px">${icon('trash')}</button>`;
   return h;
 }
