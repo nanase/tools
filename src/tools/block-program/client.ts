@@ -1146,7 +1146,7 @@ function placeAt(p: number): void {
   const x = board()[p];
   const tap = hubTap;
   hubTap = null;
-  if (tap && tap.p === p && tap.k === current() && now() - tap.t < DOUBLE_MS && doublePress(p, layer)) return;
+  if (tap && tap.p === p && tap.k === current() && now() - tap.t < DOUBLE_MS && doublePress(p, layer, back)) return;
   if (x && x[0] !== 'E') {
     openPie(p, layer);
     if (pie) pie.back = back;
@@ -1156,12 +1156,15 @@ function placeAt(p: number): void {
 
 /* 2 回続けて押す（ダブルクリック・ダブルタップ）。箱は中身を表示し、開始は実行する。
    1 回目で丸いメニューが開くときは、メニューの中心（同じブロックの絵）を続けて押したら 2 回目として扱う。
-   メニューが開いているときは、1 回目で閉じるので、閉じたあとに同じマスを続けて押したら 2 回目として扱う */
+   メニューが開いているときは、1 回目で閉じるので、閉じたあとに同じ所を続けて押したら 2 回目として扱う。
+   メニューは画面に収まるようにずれるので、閉じたあとの 2 回目は、もとのマスではなく 1 回目に押した位置で見る */
 const DOUBLE_MS = 400;
 let pieTapAt = Number.NEGATIVE_INFINITY;
-let hubTap: { k: number; p: number; t: number } | null = null;
-/** 2 回続けて押したときの動作。動作のないブロックなら false */
-function doublePress(p: number, layer: string | null | undefined): boolean {
+/** 2 回目とみなす、1 回目からのずれ [px] */
+const DOUBLE_PX = 24;
+let hubTap: { k: number; p: number; layer: string | null | undefined; t: number; x: number; y: number } | null = null;
+/** 2 回続けて押したときの動作。動作のないブロックなら false。back は演奏にもどるときの道筋 */
+function doublePress(p: number, layer: string | null | undefined, back: number[] | null = null): boolean {
   const x = board()[p];
   if (x && isBox(x[0])) {
     openBox(num(x[0]), cellOf(p, layer));
@@ -1169,11 +1172,12 @@ function doublePress(p: number, layer: string | null | undefined): boolean {
   }
   if (x?.[0] !== 'S') return false;
   closePie();
+  if (back) w.trail = [...back];
   /* 実行中は何もしない。一時停止中は再開し、止まっているときは最初から実行する */
   if (!running) run();
   return true;
 }
-function pressHub(): void {
+function pressHub(x: number, y: number): void {
   if (!pie) return;
   const { p, layer } = pie,
     k = current();
@@ -1181,7 +1185,7 @@ function pressHub(): void {
   pieTapAt = Number.NEGATIVE_INFINITY;
   if (double && doublePress(p, layer)) return;
   closePie();
-  hubTap = double ? null : { k, p, t: now() };
+  hubTap = double ? null : { k, p, layer, t: now(), x, y };
 }
 /** 丸いメニューを開いた直後の 2 回目か。メニューは画面に収まるようにずれるので、もとのマスの位置で見る */
 function secondTap(e: MouseEvent): boolean {
@@ -1410,7 +1414,7 @@ function command(a: string, i: number): void {
       wrapCurrent();
       break;
     case 'hub':
-      pressHub();
+      pressHub(clickAt.x, clickAt.y);
       break;
     case 'pdir':
       setMain(i);
@@ -1442,6 +1446,8 @@ function command(a: string, i: number): void {
       break;
     case 'boxedit':
       closeDialog();
+      /* 演奏の途中は全体の盤を出しているので、全体から入る */
+      if (machine?.mark) w.trail = trailFor(machine.mark, 0);
       openBox(i);
       break;
     case 'boxdel':
@@ -1499,6 +1505,8 @@ interface Drag {
 let drag: Drag | null = null;
 let flick: { id: number; x: number; y: number } | null = null;
 let suppress = false;
+/** 最後のクリックの位置 */
+let clickAt = { x: 0, y: 0 };
 
 function clearRewound(): void {
   if (!rewound || running) return;
@@ -1738,9 +1746,17 @@ root.addEventListener('click', (e) => {
     e.preventDefault();
     return;
   }
+  clickAt = { x: e.clientX, y: e.clientY };
   if (secondTap(e)) {
-    pressHub();
+    pressHub(e.clientX, e.clientY);
     return;
+  }
+  if (hubTap && !pie && e.detail && !dialog.open && now() - hubTap.t < DOUBLE_MS) {
+    if (Math.hypot(e.clientX - hubTap.x, e.clientY - hubTap.y) < DOUBLE_PX) {
+      pickLayer = hubTap.layer;
+      placeAt(hubTap.p);
+      return;
+    }
   }
   if (pie && e.target === pieEl) {
     closePie();
