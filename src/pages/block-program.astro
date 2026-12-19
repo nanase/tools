@@ -1,0 +1,92 @@
+---
+import LedToggle from '@components/LedToggle.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '../tools/block-program/style.css';
+import { icon } from '../tools/block-program/art';
+
+/* 速さ: 1 拍の長さ [ms] */
+const SPEEDS = [
+  ['1050', '0.5 倍'],
+  ['525', '1 倍'],
+  ['262', '2 倍'],
+  ['131', '4 倍'],
+] as const;
+---
+<ToolLayout id="block-program">
+  <Fragment slot="desc">ブロックを並べて目標の音の並びを鳴らします。流れは開始から矢印の向きに進み、輪にするとくり返します。</Fragment>
+
+  <div class="bp-app" id="bp">
+    <div class="bp-mast">
+      <nav id="bp-progress" class="bp-progress" aria-label="課題"></nav>
+      <div class="bp-modes">
+        <LedToggle id="bp-hard" label="むずかしい" />
+        <LedToggle id="bp-snd" label="音" on />
+      </div>
+    </div>
+    <div class="bp-main">
+      <section class="bp-panel bp-work" aria-label="組み立て">
+        <div class="bp-worktop">
+          <div id="bp-crumbs" class="bp-crumbs"></div>
+          <div class="bp-tools">
+            <button type="button" id="bp-undo" class="bp-small bp-iconish" data-act="undo" aria-label="取り消し" disabled><Fragment set:html={icon('undo')} />取り消し</button>
+            <button type="button" id="bp-reset" class="bp-small bp-iconish" data-act="reset" aria-label="やり直し"><Fragment set:html={icon('reset')} />やり直し</button>
+            <button type="button" id="bp-wrap" class="bp-small" data-act="wrap"><Fragment set:html={icon('box')} />箱づくり</button>
+          </div>
+        </div>
+        <div class="bp-boardwrap" id="bp-boardwrap">
+          <div id="bp-board" class="bp-board" aria-label="6×5 のマス"></div>
+          <div id="bp-layers" class="bp-layers"></div>
+          <div id="bp-cursor" class="bp-cursor" aria-hidden="true" hidden></div>
+        </div>
+        <div class="bp-playbar">
+          <button type="button" id="bp-run" class="bp-primary" data-act="run"><Fragment set:html={icon('play')} />実行</button>
+          <button type="button" id="bp-step" data-act="step"><Fragment set:html={icon('step')} />1 歩</button>
+          <select id="bp-speed" class="bp-speed" aria-label="速さ">
+            {SPEEDS.map(([v, t]) => <option value={v} selected={v === '525'}>{t}</option>)}
+          </select>
+        </div>
+        <div class="bp-status">
+          <span id="bp-state" role="status" aria-live="polite">実行待ち</span>
+          <span id="bp-counter" class="bp-counter bp-num"></span>
+          <button type="button" id="bp-next" class="bp-small bp-next" data-act="next" hidden>次へ</button>
+        </div>
+      </section>
+
+      <section class="bp-panel bp-mission" aria-label="課題と目標">
+        <div class="bp-taskhead">
+          <button type="button" id="bp-taskpick" class="bp-taskpick" data-act="tasks"></button>
+          <button type="button" id="bp-hintbtn" class="bp-ghost bp-small bp-hintbtn" data-act="hint" aria-pressed="false" aria-controls="bp-hint">ヒント</button>
+          <button type="button" id="bp-answer" class="bp-ghost bp-small bp-answer" data-act="answer">お手本</button>
+        </div>
+        <h2 id="bp-title" class="bp-title"></h2>
+        <p id="bp-hint" class="bp-hint bp-shut" aria-hidden="true"></p>
+        <div class="bp-legend">
+          <span><i class="bp-square"></i>目標</span>
+          <span><i class="bp-circle"></i>演奏</span>
+          <button type="button" id="bp-listen" class="bp-small bp-listen" data-act="listen"><Fragment set:html={icon('ear')} />目標の音</button>
+        </div>
+        <div id="bp-score" class="bp-score" role="img"></div>
+      </section>
+
+      <section class="bp-panel bp-parts" aria-label="ブロック">
+        <div id="bp-palette" class="bp-palette"></div>
+      </section>
+    </div>
+
+    <div id="bp-pie" class="bp-pie" hidden></div>
+
+    <dialog id="bp-dialog" class="bp-dialog" aria-labelledby="bp-dialogtitle">
+      <div class="bp-dialogtop">
+        <h2 id="bp-dialogtitle"></h2>
+        <button type="button" class="bp-ghost bp-small" data-act="close" aria-label="閉じる"><Fragment set:html={icon('close')} /></button>
+      </div>
+      <div id="bp-dialogbody"></div>
+    </dialog>
+  </div>
+
+  <Fragment slot="script">
+    <script>
+      import '../tools/block-program/client';
+    </script>
+  </Fragment>
+</ToolLayout>
