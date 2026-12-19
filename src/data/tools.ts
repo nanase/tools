@@ -225,7 +225,7 @@ const LIST = [
     t: 'FMシンセサイザ',
     d: 'FM 音源で複数のパートを鳴らして MIDI でも弾けます',
     ic: 'fy',
-    r: ['fm-synth', 'chord-progression', 'electric-guitar', 'piano'],
+    r: ['fm-synth', 'chord-progression', 'electric-guitar', 'rhythm-machine'],
     k: 'fm synthesizer synth シンセサイザー シンセ 音源 gm general midi midi ファイル smf 打ち込み パート チャンネル 合奏 ドラム 打楽器 adsr エンベロープ lfo ビブラート トレモロ オペレータ アルゴリズム 音色 プログラムチェンジ オーディオ audio',
   },
   {
@@ -236,6 +236,15 @@ const LIST = [
     ic: 'nz',
     r: ['spectrum', 'fm-synth', 'biquad', 'wavelet-denoise'],
     k: 'noise generator 雑音 ノイズ white ホワイトノイズ 白色雑音 pink ピンクノイズ 1/f brown ブラウンノイズ red 赤色雑音 blue ブルー violet バイオレット grey gray グレー velvet ベルベット lfsr 線形帰還シフトレジスタ m系列 m-sequence prbs 疑似乱数 原始多項式 ファミコン nes ゲームボーイ gameboy sn76489 スペクトル スペクトログラム spectrogram オーディオ audio',
+  },
+  {
+    id: 'rhythm-machine',
+    c: '音響機器',
+    t: 'リズムマシン',
+    d: 'ドラムのパターンを作り小節に並べて鳴らします',
+    ic: 'rm',
+    r: ['chord-progression', 'fm-synthesizer', 'noise', 'electric-guitar'],
+    k: 'rhythm machine drum machine リズムボックス rhythm box ドラムマシン シーケンサ sequencer ステップシーケンサ step sequencer 打ち込み ビート beat パターン pattern 小節 フィル fill クラッシュ crash シンバル cymbal ライド ride ハイハット hi-hat スネア snare バスドラム キック kick bass drum タム tom フロアタム floor tom リムショット rim shot クラップ clap ハンドクラップ カウベル cowbell タンバリン tambourine 8 ビート 16 ビート 4 つ打ち シャッフル shuffle ボサノヴァ ボサノバ bossa nova ワルツ waltz ファンク funk レゲエ reggae サンバ samba ハーフタイム half time ブレイクビーツ breakbeat マーチ march ロック rock 6/8 バラード ballad ディスコ disco ドラムンベース drum and bass ヒップホップ hip hop トラップ trap スウィング swing ジャズ jazz トレインビート train beat カントリー country クラーベ clave ソン son アフロビート afrobeat ポルカ polka 5 拍子 5/4 変拍子 3 連符 triplet ベロシティ velocity 自分のリズム 保存 テンポ tempo bpm ドラム drums オーディオ audio',
   },
   {
     id: 'doppler',
@@ -870,7 +879,7 @@ const LIST = [
     t: 'コード進行',
     d: '和音の地図を歩いて進行を作りバンドで鳴らします',
     ic: 'cp',
-    r: ['temperament', 'electric-guitar', 'piano', 'fm-synthesizer'],
+    r: ['temperament', 'electric-guitar', 'rhythm-machine', 'fm-synthesizer'],
     k: 'chord progression コード進行 和音 コード 和声 harmony ダイアトニック diatonic 機能和声 トニック tonic サブドミナント subdominant ドミナント dominant 終止 cadence 完全終止 偽終止 変格終止 ツーファイブ ii-v-i カノン進行 王道進行 小室進行 丸サ進行 循環進行 ブルース blues トネッツ tonnetz ネオ・リーマン理論 neo-riemannian 和音の地図 緊張 解決 転調 modulation 移調 拍子 作曲 composition ローマ数字 度数 セカンダリードミナント 借用和音 バンド band ドラム drums ベース bass コーラス フィル fill ファンク funk ディスコ disco レゲエ reggae シャッフル shuffle ジャズ jazz ボサノバ bossa nova サンバ samba メトロノーム metronome オーディオ audio',
   },
   {

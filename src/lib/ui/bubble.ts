@@ -1,12 +1,14 @@
 /**
- * 場所を取らない吹き出し（ページに重ねて出す。開いても閉じても下の行は動かない）。2 つの使い方がある。
+ * 場所を取らない吹き出し（ページに重ねて出す。開いても閉じても下の行は動かない）。3 つの使い方がある。
  * - 行のメッセージ（rowNote）: 印（.nt。値の欄の角に重ねるか、チップの行は項目名の横）を出し、操作に応じて出たときは 3 秒だけ開く。
  *   開いた直後や演奏中に出たものは開かない。印を押すか指すと開く
  * - 省いた文字（initClip）: 1 行に収めて … で省く要素（CLIP）を指すか押すと、省いているときだけ全文を出す
+ * - アイコンのボタンの名前（initTips）: data-tip を持つボタンを指すとすぐ、指で押し続けると名前を出す。ページが呼んだときだけ働く
  * 揺れの決まりは design/page.md の「動いても場所を変えない」
  */
 import { perfNow } from '../num/clock';
 import type { MsgKind } from './param';
+import { TipHold } from './tip-hold';
 
 /** 1 行に収めて … で省く要素。指すか押すと全文を出す */
 const CLIP = '.clip, .prow.off .sc, .prow.off .c-off, .m dd, .m-sub, .m-note, .sbar > *, .tp-tm > *';
@@ -157,4 +159,101 @@ export function initClip(): void {
     if (t === anchor) hide();
     else open(t);
   });
+}
+
+/** マウスで指してからアイコンのボタンの名前を出すまで [ms]。ブラウザの title より早く出す */
+const TIP_HOVER = 90;
+/** 指で押し続けてから名前を出すまで [ms]。動かしたら出さない */
+const TIP_PRESS = 450;
+/** 指を離してから名前を閉じるまで [ms] */
+const TIP_KEEP = 1500;
+
+/**
+ * アイコンだけのボタンの名前（data-tip）を吹き出しに出す。マウスは指してすぐ、キーボードは移ったとき、指は押し続けたときに出す。
+ * 読み上げの名前は aria-label に別に持つ（title は付けない。ブラウザの吹き出しと 2 重になるため）。
+ * 指で押し続けて名前を出したときは、離したあとの click を 1 回だけ止め（ボタンの操作を走らせない）、名前を TIP_KEEP だけ残す。
+ * data-tip-hold="off" の要素（押し続けると別の動きをするもの: くり返しのボタン・ドラッグで動かすブロック）は、指では出さない。
+ * 名前を変えたボタンは、次に出すときに新しい名前を出す。今はリズムマシンのページだけが呼ぶ
+ */
+export function initTips(root: ParentNode = document): void {
+  let hov: ReturnType<typeof setTimeout> | undefined;
+  let wait: ReturnType<typeof setTimeout> | undefined;
+  let keep: ReturnType<typeof setTimeout> | undefined;
+  /** この仕組みで開いた吹き出しの元（ほかの吹き出しは閉じない） */
+  let mine: Element | null = null;
+  const hold = new TipHold();
+  /** 最後に押したのが指か */
+  let touch = false;
+  const of = (e: Event) => (e.target as Element).closest?.<HTMLElement>('[data-tip]') ?? null;
+  const open = (el: HTMLElement) => {
+    const text = el.dataset.tip;
+    if (!text || !el.isConnected || !root.contains(el)) return;
+    clearTimeout(keep);
+    show(el, text);
+    mine = el;
+  };
+  const close = (el: Element | null = mine) => {
+    if (!el || el !== mine) return;
+    clearTimeout(keep);
+    if (anchor === el) hide();
+    mine = null;
+  };
+  root.addEventListener('pointerover', (e) => {
+    const p = e as PointerEvent,
+      el = of(e);
+    if (p.pointerType !== 'mouse' || !el || p.buttons) return;
+    clearTimeout(hov);
+    hov = setTimeout(() => open(el), TIP_HOVER);
+  });
+  root.addEventListener('pointerout', (e) => {
+    const p = e as PointerEvent,
+      el = of(e);
+    if (p.pointerType !== 'mouse' || !el || el.contains(p.relatedTarget as Node)) return;
+    clearTimeout(hov);
+    close(el);
+  });
+  root.addEventListener('pointerdown', (e) => {
+    const p = e as PointerEvent,
+      el = of(e);
+    clearTimeout(hov);
+    clearTimeout(wait);
+    close();
+    touch = p.pointerType !== 'mouse';
+    if (!el || !touch || el.dataset.tipHold === 'off') return;
+    hold.press(p.clientX, p.clientY);
+    wait = setTimeout(() => {
+      if (hold.due()) open(el);
+    }, TIP_PRESS);
+  });
+  root.addEventListener('pointermove', (e) => {
+    const p = e as PointerEvent;
+    if (hold.move(p.clientX, p.clientY)) clearTimeout(wait);
+  });
+  const lift = (shown: boolean) => {
+    clearTimeout(wait);
+    if (!shown || !mine) return;
+    const el = mine;
+    keep = setTimeout(() => close(el), TIP_KEEP);
+  };
+  root.addEventListener('pointerup', () => lift(hold.lift(perfNow())));
+  root.addEventListener('pointercancel', () => lift(hold.cancel()));
+  /* 名前を読むために押し続けた指の click は、ボタンへ届く前に止める */
+  root.addEventListener(
+    'click',
+    (e) => {
+      if (!hold.click(perfNow())) return;
+      e.stopPropagation();
+      e.preventDefault();
+    },
+    true,
+  );
+  /* 押し続けたときの文脈メニュー（Android）を出さない */
+  root.addEventListener('contextmenu', (e) => {
+    if (touch && of(e)) e.preventDefault();
+  });
+  root.addEventListener('focusin', (e) => {
+    const el = of(e);
+    if (el?.matches(':focus-visible')) open(el);
+  });
+  root.addEventListener('focusout', (e) => close(of(e)));
 }

@@ -1,0 +1,135 @@
+---
+import Collapsible from '@components/Collapsible.astro';
+import Panel from '@components/Panel.astro';
+import ParamRow from '@components/ParamRow.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import TransportState from '@components/TransportState.astro';
+import { outVol } from '@lib/music/play-params';
+import '../tools/rhythm-machine/style.css';
+import { CUE, FILL, ICON, INST_ICON, LOOP, NONE, speaker, thumb } from '../tools/rhythm-machine/icons';
+import { KIT } from '../tools/rhythm-machine/kit';
+import { BPM } from '../tools/rhythm-machine/params';
+import { GROUPS, meterOf, PRESETS } from '../tools/rhythm-machine/presets';
+import { EVERY, initial } from '../tools/rhythm-machine/song';
+import { VOL_DEF } from '../tools/rhythm-machine/synth';
+import Theory from '../tools/rhythm-machine/Theory.astro';
+
+const s0 = initial(0);
+/* メニューはジャンルの見出しでまとめる。プリセットの番号（data-i）は PRESETS の順 */
+const groups = GROUPS.map((g) => ({ ...g, items: PRESETS.flatMap((p, i) => (p.group === g.key ? [{ p, i }] : [])) }));
+const levels = [
+  [1, '弱'],
+  [2, '中'],
+  [3, '強'],
+] as const;
+---
+<ToolLayout id="rhythm-machine">
+  <Fragment slot="desc">ドラムのパターンを作り小節に並べて鳴らします。</Fragment>
+
+  <div class="tgrid">
+    <Panel hid="hd-rm" title="演奏" class="rm-pnl" fixed>
+      <TransportState slot="aux" />
+      <p class="msg er snd-msg" id="snd-msg" aria-live="polite"></p>
+
+      <div class="rm-tp">
+        <div class="rm-lead">
+          <button type="button" class="tp-ib" id="rm-home" aria-label="曲の頭へ" data-tip="曲の頭へ"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="1.5" y="1.5" width="1.8" height="9" rx=".6"/><path d="M9.9 2.65L9.9 9.35L5.05 6z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg></button>
+          <button type="button" class="tp-pp" id="rm-pp" aria-label="演奏" data-tip="演奏"><svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.6 2.29L9.48 6L3.6 9.71z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg><svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.8" height="9" rx=".6"/><rect x="7.2" y="1.5" width="2.8" height="9" rx=".6"/></svg></button>
+        </div>
+        <div class="rm-tl">
+          <div class="rm-tls" id="rm-tls">
+            <div class="rm-ruler" id="rm-ruler" role="slider" tabindex="0" aria-label="演奏の位置" aria-valuemin="1" aria-valuemax="8" aria-valuenow="1">{s0.song.map((_, j) => <span data-slot={j}>{j + 1}</span>)}</div>
+            <div class="rm-song" id="rm-song" role="list" aria-label="曲の並び"></div>
+            <i class="rm-needle" id="rm-needle" hidden></i>
+          </div>
+          <div class="tp-tm"><span id="rm-count">1 / 8 小節</span><span id="rm-clock">0:00 / 0:16</span></div>
+        </div>
+      </div>
+
+      {/* テンポと音量は、ほかの楽器のページと同じ数値の行。広い枠では 2 列に並べる */}
+      <div class="ana2 rm-set">
+        <div class="ptab"><ParamRow d={BPM} /></div>
+        <div class="ptab"><ParamRow d={outVol(VOL_DEF)} /></div>
+      </div>
+
+      <div class="rm-shelfrow">
+        <div class="rm-presets">
+          <button type="button" id="rm-preset" aria-haspopup="true" aria-expanded="false" aria-controls="rm-menu" aria-label={`プリセットと自分のリズム: ${PRESETS[0].name}`} data-tip="プリセットと自分のリズム"><span id="rm-pv" set:html={thumb(s0.pats[0].grid, 'rm-pvt')} /><b id="rm-pname">{PRESETS[0].name}</b><Fragment set:html={ICON.saved} /><Fragment set:html={ICON.chevron} /></button>
+          <div class="rm-menu" id="rm-menu" role="group" aria-label="プリセットと自分のリズム" hidden>
+            {/* 上に固定: 見出しへ移るボタンと、今の曲を保存する欄（保存した曲が多くても見える） */}
+            <div class="rm-mtop">
+              <div class="rm-jump" role="group" aria-label="メニューの中を移る">
+                <button type="button" data-jump="rm-mh">自分のリズム</button>
+                <button type="button" data-jump={`rm-g-${groups[0].key}`}>プリセット</button>
+              </div>
+              <div class="rm-ms">
+                <input id="rm-mname" type="text" maxlength="16" autocomplete="off" enterkeyhint="done" placeholder="名前（空なら「リズム 1」など）" aria-label="今の曲を保存する名前" />
+                <button type="button" id="rm-msave">保存</button>
+              </div>
+              <p class="rm-mmsg" id="rm-mmsg" aria-live="polite"></p>
+            </div>
+            <section class="rm-mg rm-mine" aria-labelledby="rm-mh">
+              <h3 class="rm-mh" id="rm-mh">自分のリズム</h3>
+              <div class="rm-ml" id="rm-mlist"></div>
+            </section>
+            {groups.map((g) => (
+              <section class="rm-mg" aria-labelledby={`rm-g-${g.key}`}>
+                <h3 class="rm-mh" id={`rm-g-${g.key}`}>{g.name}</h3>
+                <div class="rm-ml">
+                  {g.items.map(({ p, i }) => <button type="button" class="rm-mi" data-i={i} aria-pressed={i === 0 ? 'true' : 'false'}><Fragment set:html={thumb(initial(i).pats[0].grid, 'rm-mt')} /><span>{p.name}</span></button>)}
+                </div>
+              </section>
+            ))}
+          </div>
+        </div>
+        {/* 棚はパターンを足すと折り返して行が増える（足したパターンの数で決まる） */}
+        <div class="rm-shelf" id="rm-shelf" role="list" aria-label="パターンの棚" data-shift="ok"></div>
+        <div class="rm-fillbox" role="group" aria-label="フィル">
+          <span class="rm-fhead" aria-hidden="true" set:html={FILL} />
+          <button type="button" class="rm-blk rm-fl" id="rm-fslot" aria-label="使うフィル" data-tip="使うフィル"></button>
+          <span class="rm-loop" aria-hidden="true" data-tip="自動フィルの間隔" set:html={LOOP} />
+          <div class="seg rm-every" id="rm-every" role="group" aria-label="自動フィルの間隔">{EVERY.map((v) => <button type="button" data-v={v} aria-pressed={v === 0 ? 'true' : 'false'} aria-label={v ? `${v} 小節ごとにフィル` : '自動フィルなし'} data-tip={v ? `${v} 小節ごとにフィル` : '自動フィルなし'} set:html={v ? String(v) : NONE} />)}</div>
+          <button type="button" class="rm-ib rm-cue" id="rm-cue" aria-pressed="false" aria-label="次の小節にフィル" data-tip="次の小節にフィル" set:html={CUE} />
+          <button type="button" class="tg rm-crash" id="rm-crash" aria-pressed="true" aria-label="フィル明けのクラッシュ" data-tip="フィル明けのクラッシュ"><span class="led" aria-hidden="true"></span><Fragment set:html={ICON.cymbal} /></button>
+        </div>
+      </div>
+
+      <div class="rm-ed" id="rm-ed" role="group" aria-label="パターン A の編集">
+        <div class="rm-ehead">
+          <div class="rm-who" id="rm-who"></div>
+          <button type="button" class="rm-ib" id="rm-mark" aria-pressed="false" aria-label="フィルの印" data-tip="フィルの印" set:html={FILL} />
+          <button type="button" class="rm-ib" id="rm-dup" aria-label="複製" data-tip="複製" set:html={ICON.dup} />
+          <button type="button" class="rm-ib" id="rm-clear" aria-label="全消去" data-tip="全消去" set:html={ICON.clear} />
+          <button type="button" class="rm-ib" id="rm-remove" aria-label="棚から削除" data-tip="棚から削除" set:html={ICON.remove} />
+          <span class="rm-sp"></span>
+          <button type="button" class="rm-ib" id="rm-follow" aria-pressed="true" aria-label="演奏中の小節を追う" data-tip="演奏中の小節を追う" set:html={ICON.follow} />
+          <button type="button" class="rm-ib" id="rm-undo" aria-label="取り消し" data-tip="取り消し" disabled set:html={ICON.undo} />
+        </div>
+        {/* 打点の強さの凡例と操作。格子の上に置き、初めの画面で見えるようにする。マウスと指で言い方を替える（指の端末では rm-hm を隠す） */}
+        <p class="rm-lgd static">{levels.map(([v, t]) => <span class="rm-lk"><i class="rm-sw" data-v={v}></i>{t}</span>)}<span class="rm-how rm-hm">クリックで強さを替える・右クリックで消す</span><span class="rm-how rm-ht">タップで強さを替える・長押しで消す</span></p>
+        <div class="rm-grid">
+          <div class="rm-names" id="rm-names">
+            <div class="rm-ruler2"><span class="rm-meter" id="rm-meter">{meterOf(PRESETS[0])}</span></div>
+            {KIT.map((k, i) => (
+              <div class:list={['rm-inst', { 'rm-gs': 'start' in k && k.start }]}>
+                <button type="button" class="rm-pad" data-k={i} aria-label={`${k.name}の試聴`} data-tip={`${k.name}の試聴`}><Fragment set:html={INST_ICON[i]} /><span>{k.name}</span>{k.mark && <small>{k.mark}</small>}</button>
+                <button type="button" class="rm-mute" data-k={i} aria-pressed="false" aria-label={`${k.name}の消音`} data-tip={`${k.name}の消音`} set:html={speaker(false)} />
+              </div>
+            ))}
+          </div>
+          <div class="rm-bank" id="rm-bank"></div>
+        </div>
+      </div>
+    </Panel>
+
+    <Collapsible hid="hd-thy" title="動作原理と式">
+      <Theory />
+    </Collapsible>
+  </div>
+
+  <Fragment slot="script">
+    <script>
+      import '../tools/rhythm-machine/client';
+    </script>
+  </Fragment>
+</ToolLayout>

@@ -53,6 +53,7 @@ put(['sampling-theorem'], { click: ['#smp-pp'], dur: 15 });
 put(['oversampling'], { click: ['#os-pp'], dur: 15 });
 put(['vvvf'], { click: ['#vv-auto'], dur: 40 });
 put(['chord-progression'], { click: ['#cp-pp'], dur: 30 });
+put(['rhythm-machine'], { click: ['#rm-pp'], dur: 30 });
 /* コード進行のページで MIDI ファイル（FMシンセサイザの同梱曲。開発サーバでだけ取れる）を開いて鳴らす */
 const openMidi = (f: string, band: boolean) =>
   `(async () => { const r = await fetch('/tools/src/tools/fm-synthesizer/songs/${f}'); if (!r.ok) throw new Error('${f} が取れません');
