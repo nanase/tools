@@ -47,7 +47,7 @@ function block(src: string, start: number, tag: string): string {
 
 /**
  * Seg で作らない群（ファイル#id。id が無いか式なら ファイル#class）。ボタンの中に印や図を描く群（向きの「が上」、
- * 波形の図、色の印、鍵盤の数）は、表示を文字で渡す Seg に合わないので手で書く。
+ * 波形の図、色の印、鍵盤の数、リズムマシンの「自動のフィルなし」）は、表示を文字で渡す Seg に合わないので手で書く。
  * gif・image-corruption の .seg は、選択肢の群とファイルのボタンを 1 つの枠に並べる
  */
 const OWN_SEG = [
@@ -62,6 +62,7 @@ const OWN_SEG = [
   'tools/fm-synth/Operators.astro#seg op-w',
   'pages/gif.astro#seg gf-srcb',
   'pages/image-corruption.astro#seg ic-srcb',
+  'pages/rhythm-machine.astro#rm-every',
 ];
 
 describe('ページの部品', () => {

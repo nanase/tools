@@ -102,6 +102,7 @@ const COMPOUND = [
   'rev',
   'P/R',
   'km/h',
+  'BPM',
 ] as const;
 const unitRe = (u: string) =>
   new RegExp(
@@ -124,6 +125,8 @@ const STRIP: Partial<Record<Unit, [RegExp, string]>> = {
   Hz: [/hz$/i, ''],
   s: [/(sec|s)$/, ''],
   dB: [/db$/i, ''],
+  /* テンポ。120bpm・120 BPM のどちらも読む */
+  BPM: [/bpm$/i, ''],
   /* フルスケールを 1 とする振幅 */
   FS: [/fs$/i, ''],
   '%': [/%$/, ''],
@@ -224,6 +227,7 @@ const NO_PREFIX = new Set<Unit>([
   'g·cm²',
   'mN·m/A',
   'km/h',
+  'BPM',
 ]);
 
 /**

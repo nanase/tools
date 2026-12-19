@@ -72,6 +72,7 @@ import * as prl from '@lib/cards/arts/prl';
 import * as pt from '@lib/cards/arts/pt';
 import * as pz from '@lib/cards/arts/pz';
 import * as rl from '@lib/cards/arts/rl';
+import * as rm from '@lib/cards/arts/rm';
 import * as rr from '@lib/cards/arts/rr';
 import * as rs from '@lib/cards/arts/rs';
 import * as rt from '@lib/cards/arts/rt';
@@ -219,6 +220,7 @@ const ARTS = {
   ss,
   pt,
   cs,
+  rm,
 } satisfies Record<string, ArtModule>;
 
 /** 図柄のキー（data/tools.ts の ic） */

@@ -78,6 +78,7 @@ export const PREFIX: Readonly<Record<string, string>> = {
   regex: 'rx',
   'relay-logic': 'rl',
   reverb: 'rv',
+  'rhythm-machine': 'rm',
   'rolling-shutter': 'rs',
   'sampling-theorem': 'smp',
   shading: 'sh',

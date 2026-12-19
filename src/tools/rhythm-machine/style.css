@@ -1,0 +1,239 @@
+/* リズムマシン。色は site.css の変数と、その混ぜ合わせだけを使う（design/pages/rhythm-machine.md の「色」）。
+   ふつうのパターンは --ch2、フィルは --ch1、鳴っている所と落とす先は --accent。
+   幅の詰め替えは枠（.rm-pnl）の幅で決める */
+.rm-pnl{container:rm/inline-size}
+.rm-pnl svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.rm-pnl .tp-ib svg,.rm-pnl .tp-pp svg{fill:currentColor;stroke:none}
+.rm-pnl .tp-pp svg path{stroke:currentColor}
+
+/* 盛り上がったボタン（プリセット・テンポ・ブロック・フィルの枠）と、地に溶けたアイコンのボタン */
+.rm-btn,.rm-presets>button,.rm-menu button,.rm-cue{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:34px;padding:0 10px;border:1px solid var(--line-2);border-radius:5px;background:var(--surface);color:var(--ink);box-shadow:inset 0 1px 0 var(--key-hi),0 1px 2px var(--key-sh);white-space:nowrap;cursor:pointer;touch-action:manipulation}
+.rm-presets>button:hover,.rm-menu button:hover,.rm-cue:hover{border-color:var(--ink-3);background:var(--inset)}
+.rm-ib{display:inline-grid;place-items:center;flex:none;width:34px;height:34px;padding:0;border:1px solid transparent;border-radius:5px;background:none;color:var(--ink-2);cursor:pointer;touch-action:manipulation}
+.rm-ib:hover{color:var(--ink);background:var(--inset)}
+.rm-pnl button:disabled{opacity:.4;cursor:default;pointer-events:none}
+
+/* ---------- 演奏の行 ---------- */
+.rm-tp{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:center}
+.rm-lead{display:flex;align-items:center;gap:8px}
+.rm-tl{min-width:0}
+.rm-tls{position:relative;overflow-x:auto;overflow-y:hidden;padding:0 2px 3px 1px;scrollbar-width:thin}
+.rm-ruler,.rm-song{--len:8;display:grid;grid-template-columns:repeat(var(--len),minmax(38px,1fr)) 32px;gap:4px}
+.rm-ruler{height:19px;cursor:pointer;touch-action:pan-x pan-y;user-select:none;-webkit-user-select:none}
+.rm-ruler:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:3px}
+.rm-ruler span{padding-left:4px;border-left:2px solid var(--line-2);border-radius:1px;font:11px/17px var(--mono);color:var(--ink-3)}
+.rm-ruler span.now{border-color:var(--accent);color:var(--ink);font-weight:700}
+.rm-song{margin-top:3px}
+/* ブロックを包む一覧の項目（読み上げ用の箱。並びでは升目いっぱいに広げる） */
+.rm-it{display:flex;min-width:0}
+.rm-song .rm-blk{width:100%}
+.rm-needle{position:absolute;top:0;left:0;width:2px;height:66px;background:var(--accent);pointer-events:none}
+.rm-needle[hidden]{display:none}
+#rm-count{min-width:12.5ch}
+/* テンポと音量の数値の行（ParamRow）。広い枠では 2 列 */
+.rm-set{margin-top:10px}
+
+/* ---------- ブロック（パターン） ---------- */
+.rm-blk{--kc:var(--ch2);position:relative;display:block;min-width:0;height:44px;padding:0;overflow:hidden;border:1px solid var(--line-2);border-left:4px solid var(--kc);border-radius:4px;background:var(--inset);color:var(--kc);box-shadow:inset 0 1px 0 var(--key-hi),0 1px 2px var(--key-sh);cursor:grab;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.rm-blk.rm-fl{--kc:var(--ch1);background:color-mix(in srgb,var(--ch1) 10%,var(--inset))}
+.rm-blk b{position:absolute;top:3px;left:4px;font:700 12px/1 var(--mono);color:var(--ink)}
+.rm-pnl .rm-th{position:absolute;left:4px;bottom:4px;width:calc(100% - 8px);height:21px;fill:currentColor;stroke:none}
+.rm-pnl .rm-fm{position:absolute;top:2px;right:2px;width:14px;height:14px;color:var(--ch1);stroke-width:2.2}
+.rm-blk.sel{border-color:var(--ink);border-left-color:var(--kc);box-shadow:0 0 0 1px var(--ink)}
+.rm-blk.now{background:color-mix(in srgb,var(--kc) 24%,var(--inset))}
+.rm-blk.rm-au{border-left-color:var(--ch1);background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--ch1) 17%,var(--inset)) 0 5px,var(--inset) 5px 10px)}
+.rm-blk.rm-au .rm-th{opacity:.35}
+.rm-blk.gone{opacity:.3}
+.rm-blk.rm-rep{outline:2px solid var(--accent);outline-offset:1px}
+.rm-blk.rm-il::before,.rm-blk.rm-ir::before{content:"";position:absolute;top:0;bottom:0;z-index:2;width:4px;background:var(--accent)}
+.rm-blk.rm-il::before{left:0}
+.rm-blk.rm-ir::before{right:0}
+.rm-add,.rm-new{display:inline-grid;place-items:center;height:44px;padding:0;border:1px dashed var(--line-2);border-radius:4px;background:none;color:var(--ink-3);cursor:pointer}
+.rm-add{width:32px}
+.rm-new{width:34px}
+.rm-add:hover,.rm-new:hover{border-color:var(--ink-3);color:var(--ink)}
+.rm-add.drop{border-style:solid;border-color:var(--accent);color:var(--accent)}
+.rm-ghost{position:fixed;left:0;top:0;z-index:50;width:60px;opacity:.92;box-shadow:0 6px 16px var(--pop-sh);pointer-events:none}
+.rm-ghost.rm-x{opacity:.55}
+.rm-ghost .rm-gx{display:none;position:absolute;inset:0;margin:auto;width:22px;height:22px;fill:none;stroke:var(--warn);stroke-width:2.4;stroke-linecap:round}
+.rm-ghost.rm-x .rm-gx{display:block}
+.rm-ghost .rm-th{position:absolute;left:4px;bottom:4px;width:calc(100% - 8px);height:21px;fill:currentColor}
+.rm-ghost .rm-fm{position:absolute;top:2px;right:2px;width:14px;height:14px;fill:none;stroke:var(--ch1);stroke-width:2.2}
+
+/* ---------- 棚の行 ---------- */
+.rm-shelfrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:18px 0 16px}
+.rm-presets{position:relative}
+.rm-presets>button{gap:7px;height:44px;padding:0 9px 0 8px}
+.rm-pnl .rm-pvt{width:42px;height:22px;fill:var(--ch2);stroke:none}
+#rm-pv{display:flex}
+.rm-pnl .rm-cv{width:14px;height:14px;color:var(--ink-3)}
+#rm-pname{min-width:6.2em;max-width:14em;overflow:hidden;text-overflow:ellipsis;font-weight:600;text-align:left}
+/* メニュー: 自分のリズムとジャンルの見出しごとのまとまり。長いので高さを決めて中を縦に送る。--fit はボタンの下から画面の下端まで（client.ts の fitMenu） */
+.rm-menu{position:absolute;top:calc(100% + 6px);left:0;z-index:20;width:min(600px,calc(100vw - 32px));max-height:min(72vh,560px,var(--fit,100vh));overflow-y:auto;overscroll-behavior:contain;padding:0 8px 8px;border:1px solid var(--line-2);border-radius:6px;background:var(--surface);box-shadow:0 8px 22px var(--pop-sh)}
+.rm-menu[hidden]{display:none}
+/* 上に固定した、見出しへ移るボタンと保存の欄 */
+.rm-mtop{position:sticky;top:0;z-index:1;margin:0 -8px;padding:8px 8px 2px;border-bottom:1px solid var(--line);background:var(--surface)}
+.rm-jump{display:flex;gap:4px;margin-bottom:6px}
+.rm-menu .rm-jump button{height:26px;padding:0 10px;font-size:12px}
+.rm-mh{margin:8px 2px 4px;font-size:12px;font-weight:700;color:var(--ink-3)}
+.rm-ml{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:5px}
+.rm-menu .rm-mi{justify-content:flex-start;gap:8px;min-width:0;height:38px;padding:0 8px;font-weight:600}
+.rm-mi span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.rm-menu .rm-mi[aria-pressed="true"]{border-color:var(--ink);background:var(--inset);box-shadow:inset 0 1px 3px var(--well)}
+.rm-pnl .rm-mt{width:36px;height:20px;fill:var(--ink-3);stroke:none}
+.rm-menu [aria-pressed="true"] .rm-mt{fill:var(--ch2)}
+.rm-mine{padding-bottom:8px;border-bottom:1px solid var(--line)}
+.rm-pnl .rm-sv{width:13px;height:13px;margin-left:-2px;color:var(--ink-3)}
+/* 自分のリズムは名前が長く、消す印も並ぶので、プリセットより広い升目にする */
+.rm-mine .rm-ml{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.rm-mrow{display:flex;gap:3px;min-width:0}
+.rm-mrow .rm-mi{flex:1}
+.rm-menu .rm-mdel{flex:none;width:34px;height:38px;padding:0;color:var(--ink-3);font-size:12px}
+.rm-menu .rm-mdel.on{width:auto;padding:0 8px;border-color:var(--warn);color:var(--warn)}
+.rm-pnl .rm-mdel svg{width:14px;height:14px}
+.rm-mnone{grid-column:1/-1;margin:2px 2px 0;font-size:12.5px;color:var(--ink-3)}
+.rm-ms{display:flex;gap:5px}
+#rm-mname{flex:1;min-width:0;height:34px;padding:0 8px;border:1px solid var(--line-2);border-radius:5px;background:var(--inset);color:var(--ink);font:inherit;font-size:13px}
+#rm-mname:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.rm-menu #rm-msave{flex:none;min-width:4.5em;height:34px}
+.rm-mmsg{min-height:1.4em;margin:4px 2px 0;font-size:12px;color:var(--ink-2)}
+.rm-shelf{display:flex;flex-wrap:wrap;align-items:center;gap:6px;flex:1 1 300px;min-width:0;min-height:58px;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--inset);box-shadow:inset 0 1px 3px var(--well)}
+.rm-shelf .rm-blk{width:60px}
+.rm-fillbox{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-left:12px;border-left:3px solid var(--ch1)}
+.rm-fhead{display:flex;color:var(--ch1)}
+.rm-pnl .rm-fi{width:22px;height:22px}
+#rm-fslot{width:60px}
+#rm-fslot.rm-none{border:1px dashed var(--line-2);background:none;box-shadow:none}
+#rm-fslot.drop{outline:2px solid var(--accent);outline-offset:1px}
+.rm-loop{display:flex;color:var(--ink-2)}
+.rm-every button{min-width:30px;padding:0 7px;font-size:13px}
+.rm-every svg{width:16px;height:16px}
+.rm-cue{width:40px;padding:0;border-color:var(--ch1);color:var(--ch1)}
+.rm-cue[aria-pressed="true"]{background:var(--ch1);color:var(--surface);box-shadow:inset 0 1px 3px var(--well)}
+.rm-cue[aria-pressed="true"]:hover{background:var(--ch1)}
+.rm-pnl .rm-cue svg{width:27px;height:20px}
+.rm-crash.tg{min-height:34px;padding:0 8px}
+.rm-pnl .rm-crash svg{width:20px;height:20px}
+
+/* ---------- 編集の面 ---------- */
+.rm-ed{--color:var(--ch2);--gap:5px;--label:164px;--row:32px;--v2:var(--color);--v3:color-mix(in srgb,var(--color) 30%,var(--ink));padding:6px 14px 14px 10px;border:1px solid var(--line-2);border-radius:var(--r);background:var(--screen);color:var(--screen-ink);box-shadow:inset 0 2px 5px var(--well)}
+.rm-ed.rm-fl{--color:var(--ch1)}
+/* 打点の強さ: 弱は枠だけ・中は塗り・強は全高で明暗の離れた色。弱の枠と中の塗りは空きのマスに対して 3:1 以上 */
+@media (--dark){.rm-ed{--v2:color-mix(in srgb,var(--color) 60%,var(--grid));--v3:color-mix(in srgb,var(--color) 75%,var(--ink))}}
+.rm-ehead{display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-height:48px;padding-bottom:2px}
+.rm-who{display:flex;align-items:center;margin-right:6px}
+.rm-who .rm-blk{width:60px;cursor:default}
+.rm-sp{flex:1}
+.rm-ed .rm-ib{color:var(--screen-ink)}
+.rm-ed .rm-ib:hover{color:var(--ink);background:var(--grid)}
+.rm-ed .rm-ib[aria-pressed="true"]{border-color:var(--ink-2);background:var(--grid);color:var(--ink)}
+.rm-ed #rm-mark[aria-pressed="true"]{border-color:var(--ch1);background:color-mix(in srgb,var(--ch1) 14%,transparent);color:var(--ch1)}
+/* 打点の強さの凡例と操作の説明。指の端末（ホバーなし）では指の言い方にする */
+.rm-lgd{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:0 2px 8px;font-size:12px;color:var(--screen-ink)}
+.rm-lk{display:inline-flex;align-items:center;gap:4px}
+.rm-sw{position:relative;display:inline-block;width:14px;height:14px;border-radius:3px;background:var(--grid)}
+.rm-sw::after{content:"";position:absolute;inset:0;border-radius:inherit}
+.rm-sw[data-v="1"]::after{top:50%;box-shadow:inset 0 0 0 2px var(--v2)}
+.rm-sw[data-v="2"]::after{top:22%;background:var(--v2)}
+.rm-sw[data-v="3"]::after{background:var(--v3)}
+.rm-how{color:var(--ink-3)}
+.rm-ht{display:none}
+@media (hover:none){.rm-hm{display:none}.rm-ht{display:inline}}
+.rm-grid{display:grid;grid-template-columns:var(--label) minmax(0,1fr);column-gap:14px}
+.rm-names,.rm-bank{min-width:0}
+.rm-ruler2,.rm-beats{height:22px;font:12px/19px var(--mono);color:var(--screen-ink)}
+.rm-meter{padding-left:4px;color:var(--ink-3)}
+.rm-beats,.rm-line{display:grid;grid-template-columns:repeat(var(--beats),minmax(0,1fr));gap:10px}
+.rm-beat{display:grid;grid-template-columns:repeat(var(--sub),minmax(0,1fr));gap:var(--gap)}
+.rm-beats span{position:relative;text-align:center}
+.rm-beats span:empty::before{content:"";position:absolute;top:8px;left:50%;width:2px;height:4px;background:var(--grid-2)}
+.rm-beats span.rm-lit{color:var(--color);font-weight:700}
+.rm-line,.rm-inst{height:var(--row);margin-top:var(--gap)}
+.rm-line.rm-gs,.rm-inst.rm-gs{margin-top:10px}
+.rm-inst{display:flex;align-items:center;gap:2px}
+.rm-pad{display:flex;flex:1;align-items:center;gap:8px;min-width:0;height:100%;padding:0 0 0 4px;overflow:hidden;border:0;border-radius:4px;background:none;color:var(--ink);font-size:13px;cursor:pointer}
+.rm-pad span{white-space:nowrap}
+.rm-pad small{display:none;margin-left:-1px;font-size:11px;font-weight:700;color:var(--ink-2)}
+.rm-pad:hover,.rm-mute:hover{background:var(--grid)}
+.rm-pnl .rm-pad svg{width:22px;height:22px;stroke-width:1.35;color:var(--screen-ink)}
+.rm-mute{display:inline-grid;place-items:center;flex:none;width:28px;height:28px;padding:0;border:0;border-radius:4px;background:none;color:var(--screen-ink);cursor:pointer}
+.rm-pnl .rm-mute svg{width:16px}
+.rm-inst.off .rm-mute{color:var(--accent)}
+.rm-inst.off .rm-pad,.rm-line.off{opacity:.4}
+.rm-cell{position:relative;display:block;height:100%;padding:0;border:0;border-radius:4px;background:var(--grid);cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.rm-cell:first-child{background:color-mix(in srgb,var(--grid-2) 30%,var(--grid))}
+.rm-cell::after{content:"";position:absolute;inset:0;border-radius:inherit}
+.rm-cell[data-v="1"]::after{top:50%;border-radius:2px 2px 4px 4px;box-shadow:inset 0 0 0 2px var(--v2)}
+.rm-cell[data-v="2"]::after{top:22%;border-radius:2px 2px 4px 4px;background:var(--v2)}
+.rm-cell[data-v="3"]::after{background:var(--v3)}
+.rm-cell.rm-lit{background:color-mix(in srgb,var(--color) 28%,var(--grid));box-shadow:0 0 0 1px var(--color)}
+.rm-cell:hover{outline:1px solid var(--ink);outline-offset:1px}
+.rm-cell:focus-visible{outline:2px solid var(--focus);outline-offset:1px;z-index:1}
+
+/* ---------- 幅の詰め替え ---------- */
+@container rm (max-width:1010px){
+  .rm-tp{gap:14px}
+  .rm-ed{--gap:4px;padding-inline:8px 10px}
+  .rm-beats,.rm-line{gap:7px}
+}
+@container rm (max-width:640px){
+  .rm-tp{gap:10px 8px}
+  .rm-tl{grid-row:2;grid-column:1/-1}
+  /* メニューはプリセットのボタンの左右へ同じだけはみ出し、画面の端に付けない */
+  .rm-menu{left:-8px;width:calc(100% + 16px)}
+  .rm-ml{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rm-mine .rm-ml{grid-template-columns:minmax(0,1fr)}
+  .rm-every button{min-width:26px;padding:0 5px}
+  .rm-cue{width:34px}
+  .rm-crash.tg{gap:5px;padding:0 6px}
+  .rm-shelfrow{gap:10px;margin:12px 0}
+  .rm-presets{flex:1 1 100%}
+  .rm-presets>button{width:100%;justify-content:flex-start}
+  #rm-pname{flex:1}
+  .rm-shelf{flex-basis:100%}
+  .rm-shelf .rm-blk{width:52px}
+  #rm-fslot{width:48px}
+  .rm-fillbox{flex:1 1 100%;gap:5px;padding-left:8px}
+  .rm-ed{--label:70px;--gap:3px;--row:28px;padding:4px 6px 10px 4px}
+  .rm-grid{column-gap:5px}
+  .rm-pad{justify-content:center;gap:1px;padding:0}
+  .rm-pad span{display:none}
+  .rm-pad small{display:block}
+  .rm-pnl .rm-pad svg{width:20px;height:20px}
+  .rm-mute{width:22px}
+  .rm-beats,.rm-line{gap:5px}
+  .rm-cell{border-radius:2px}
+  .rm-who{margin-right:0}
+  .rm-who .rm-blk{width:46px}
+  .rm-ruler,.rm-song{grid-template-columns:repeat(var(--len),minmax(32px,1fr)) 28px;gap:3px}
+  .rm-add{width:28px}
+  .rm-ehead{gap:1px}
+  .rm-ehead .rm-ib{width:28px}
+}
+@container rm (max-width:400px){
+  /* 幅 390 px までのスマホ: パターンが 6 つまでなら、ブロックを縮めて「＋」まで 1 行に収める。7 つからは 44 px で折り返す */
+  .rm-shelf{gap:4px;padding:5px}
+  .rm-shelf .rm-blk{width:44px}
+  .rm-new{width:26px}
+  .rm-shelf:not(:has(>:nth-child(8))){flex-wrap:nowrap}
+  .rm-shelf:not(:has(>:nth-child(8)))>.rm-it:not(:last-child){flex:0 1 44px}
+  .rm-shelf:not(:has(>:nth-child(8))) .rm-blk{width:100%}
+  .rm-ed{--label:62px;--gap:2px}
+  .rm-pnl .rm-pad svg{width:18px;height:18px}
+  .rm-beats,.rm-line{gap:4px}
+}
+/* 幅 360 px のスマホ: 編集の面の見出し・フィルの枠・並びは 1 行に収める（design/pages/rhythm-machine.md の「狭い画面」） */
+@container rm (max-width:330px){
+  .rm-ehead .rm-ib{width:26px}
+  .rm-who .rm-blk{width:42px}
+  .rm-ehead{gap:0}
+  .rm-loop{display:none}
+  .rm-fillbox{gap:4px;padding-left:6px}
+  .rm-every button{min-width:24px;padding:0 4px}
+  .rm-cue{width:32px}
+  .rm-crash.tg{gap:3px;padding:0 4px}
+  .rm-ruler,.rm-song{grid-template-columns:repeat(var(--len),minmax(30px,1fr)) 24px}
+  .rm-add{width:24px}
+  .rm-menu .rm-mi{gap:6px;padding:0 6px;font-size:13px}
+  .rm-pnl .rm-mt{width:30px}
+}
