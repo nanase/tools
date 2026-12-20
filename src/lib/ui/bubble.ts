@@ -62,11 +62,11 @@ function show(a: Element, text: string, kind: MsgKind = '', ms = 0): void {
   if (ms) timer = setTimeout(hide, ms);
 }
 
-/** 吹き出しを a（印なら行）の下に合わせる（矢印は a の中央、画面の端から 16 px は空ける） */
+/** 吹き出しを a（印なら行、data-tip-box の中ならその箱）の下に合わせる（矢印は a の中央、画面の端から 16 px は空ける） */
 function place(a: Element): void {
   const b = bubble(),
     r = a.getBoundingClientRect(),
-    under = (a.matches('.nt') && a.closest('.prow')) || a,
+    under = (a.matches('.nt') && a.closest('.prow')) || a.closest('[data-tip-box]') || a,
     w = b.offsetWidth,
     /* 全画面の枠の中では fixed なので、スクロールの量を足さない */
     sx = b.classList.contains('fx') ? 0 : scrollX,
@@ -173,7 +173,8 @@ const TIP_KEEP = 1500;
  * 読み上げの名前は aria-label に別に持つ（title は付けない。ブラウザの吹き出しと 2 重になるため）。
  * 指で押し続けて名前を出したときは、離したあとの click を 1 回だけ止め（ボタンの操作を走らせない）、名前を TIP_KEEP だけ残す。
  * data-tip-hold="off" の要素（押し続けると別の動きをするもの: くり返しのボタン・ドラッグで動かすブロック）は、指では出さない。
- * 名前を変えたボタンは、次に出すときに新しい名前を出す。今はリズムマシンのページだけが呼ぶ
+ * data-tip-tap の要素（説明を出すだけの項目名）は、押したときにも出し、ほかを押すと閉じる。
+ * 名前を変えたボタンは、次に出すときに新しい名前を出す。今はリズムマシンと FM ラジオのページだけが呼ぶ
  */
 export function initTips(root: ParentNode = document): void {
   let hov: ReturnType<typeof setTimeout> | undefined;
@@ -247,6 +248,10 @@ export function initTips(root: ParentNode = document): void {
     },
     true,
   );
+  root.addEventListener('click', (e) => {
+    const el = of(e);
+    if (el?.dataset.tipTap !== undefined) open(el);
+  });
   /* 押し続けたときの文脈メニュー（Android）を出さない */
   root.addEventListener('contextmenu', (e) => {
     if (touch && of(e)) e.preventDefault();

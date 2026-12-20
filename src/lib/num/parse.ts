@@ -23,6 +23,8 @@ export type Unit =
   | 'A'
   | 'W'
   | 'Hz'
+  | 'kHz'
+  | 'MHz'
   | 's'
   | 'dB'
   | '%'
@@ -123,6 +125,9 @@ const STRIP: Partial<Record<Unit, [RegExp, string]>> = {
   A: [/(amps?|A|a)$/, ''],
   W: [/(watts?|W|w)$/, ''],
   Hz: [/hz$/i, ''],
+  /* 周波数の差と同調（FM ラジオ） */
+  kHz: [/khz$/i, ''],
+  MHz: [/mhz$/i, ''],
   s: [/(sec|s)$/, ''],
   dB: [/db$/i, ''],
   /* テンポ。120bpm・120 BPM のどちらも読む */
@@ -169,6 +174,8 @@ const STRIP: Partial<Record<Unit, [RegExp, string]>> = {
   日: [/日$/, ''],
   /* 反射の上限（レイトレーシング） */
   回: [/回$/, ''],
+  /* 1 秒あたりの回数（FM ラジオの自動車の雑音）。/秒 は省いてもよい */
+  '回/秒': [/回(\/秒)?$/, ''],
   /* 明るさの倍率（レイトレーシング） */
   倍: [/倍$/, ''],
   /* 記憶の容量（マクスウェルの悪魔） */
@@ -195,6 +202,8 @@ const STRIP: Partial<Record<Unit, [RegExp, string]>> = {
  * 1m を 1 g と読まないように読まない
  */
 const NO_PREFIX = new Set<Unit>([
+  'kHz',
+  'MHz',
   'kPa',
   'mm',
   'nm',
@@ -221,6 +230,7 @@ const NO_PREFIX = new Set<Unit>([
   'λ',
   '画素',
   '回',
+  '回/秒',
   '倍',
   'kg',
   'kg·cm²',
@@ -232,13 +242,14 @@ const NO_PREFIX = new Set<Unit>([
 
 /**
  * 文字列を数値に読む。読めなければ NaN。
- * signed なら先頭の符号（- + − –）を読む。既定では負の値を読まない
+ * signed なら先頭の符号（- + − –）を読む。既定では負の値を読まない。振れ幅の ± は、どちらでも外す
  */
 export function parse(raw: string, unit: Unit, signed = false): number {
   let s = String(raw)
     .normalize('NFKC')
     .replace(/[\s_,]/g, '')
-    .replace(/µ/g, 'μ');
+    .replace(/µ/g, 'μ')
+    .replace(/^±/, '');
   let sg = 1;
   if (signed) {
     s = s.replace(/^[−‒–]/, '-');
@@ -257,6 +268,11 @@ export function parse(raw: string, unit: Unit, signed = false): number {
   if (unit === 'mm' && /mils?$/i.test(s)) {
     k = 0.0254;
     s = s.replace(/mils?$/i, '');
+  }
+  /* kHz の欄は、小さい値を Hz で出すので Hz でも読む */
+  if (unit === 'kHz' && /[\d.]hz$/i.test(s)) {
+    k = 0.001;
+    s = s.slice(0, -2);
   }
   const st = STRIP[unit],
     cu = COMPOUND_RE.get(unit);

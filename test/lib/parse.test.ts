@@ -116,6 +116,28 @@ describe('parse: mm と µm（接頭辞を読まない）', () => {
   });
 });
 
+describe('parse: kHz と MHz（接頭辞を読まない）', () => {
+  it.each([
+    ['25', 'kHz', 25],
+    ['25kHz', 'kHz', 25],
+    ['0.5 khz', 'kHz', 0.5],
+    ['500 Hz', 'kHz', 0.5],
+    ['20hz', 'kHz', 0.02],
+    ['80.4', 'MHz', 80.4],
+    ['80.4 MHz', 'MHz', 80.4],
+  ] as const)('%s (%s) → %d', (raw, unit, v) => {
+    expect(parse(raw, unit)).toBe(v);
+  });
+
+  it.each([
+    ['1k', 'kHz'],
+    ['80.4M', 'MHz'],
+    ['80400kHz', 'MHz'],
+  ] as const)('不正値 %s (%s) は NaN', (raw, unit) => {
+    expect(parse(raw, unit)).toBeNaN();
+  });
+});
+
 describe('parse: kPa と °C（接頭辞を読まない）', () => {
   it.each([
     ['3.5', 'kPa', 3.5],
@@ -135,6 +157,22 @@ describe('parse: kPa と °C（接頭辞を読まない）', () => {
     ['1k', '°C'],
   ] as const)('不正値 %s (%s) は NaN', (raw, unit) => {
     expect(parse(raw, unit)).toBeNaN();
+  });
+});
+
+describe('parse: 1 秒あたりの回数と、振れ幅の ±', () => {
+  it.each([
+    ['50 回/秒', '回/秒', 50],
+    ['50回', '回/秒', 50],
+    ['50', '回/秒', 50],
+    ['５０ 回／秒', '回/秒', 50],
+    ['±75 kHz', 'kHz', 75],
+    ['±75', 'kHz', 75],
+  ] as const)('%s（単位 %s）は %d', (raw, unit, v) => {
+    expect(parse(raw, unit)).toBe(v);
+  });
+  it('± だけ、途中の ± は読まない', () => {
+    for (const raw of ['±', '7±5', '±-5']) expect(parse(raw, 'kHz')).toBeNaN();
   });
 });
 

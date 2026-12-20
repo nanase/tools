@@ -28,6 +28,7 @@ import * as ff from '@lib/cards/arts/ff';
 import * as fir from '@lib/cards/arts/fir';
 import * as fk from '@lib/cards/arts/fk';
 import * as fm from '@lib/cards/arts/fm';
+import * as fr from '@lib/cards/arts/fr';
 import * as fy from '@lib/cards/arts/fy';
 import * as gb from '@lib/cards/arts/gb';
 import * as gif from '@lib/cards/arts/gif';
@@ -223,6 +224,7 @@ const ARTS = {
   pt,
   cs,
   rm,
+  fr,
 } satisfies Record<string, ArtModule>;
 
 /** 図柄のキー（data/tools.ts の ic） */

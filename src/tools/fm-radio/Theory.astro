@@ -1,0 +1,131 @@
+---
+import Cite from '@components/Cite.astro';
+import Refs from '@components/Refs.astro';
+
+// 動作原理と式
+const REFS = [
+  {
+    for: '最大周波数偏移・プリエンファシス・ステレオの多重信号',
+    src: 'Rec. ITU-R BS.450-4, Transmission standards for FM sound broadcasting at VHF, 2019',
+  },
+  {
+    for: 'しきい値効果（雑音による位相の跳び）',
+    src: 'S. O. Rice, Noise in FM Receivers, in Time Series Analysis (ed. M. Rosenblatt), John Wiley & Sons, pp. 395–422, 1963',
+  },
+  {
+    for: '球面大地の回折とナイフエッジの回折損失',
+    src: 'Rec. ITU-R P.526-15, Propagation by diffraction, 2019',
+  },
+  {
+    for: '続けて並ぶ頂の回折損失（Deygout の方法）',
+    src: 'J. Deygout, Multiple knife-edge diffraction of microwaves, IEEE Transactions on Antennas and Propagation, Vol. 14, No. 4, pp. 480–489, 1966',
+  },
+  {
+    for: '人工雑音の強さ',
+    src: 'Rec. ITU-R P.372-16, Radio noise, 2022',
+  },
+  {
+    for: 'キャプチャ効果',
+    src: 'K. Leentvaar, J. H. Flint, The Capture Effect in FM Receivers, IEEE Transactions on Communications, Vol. 24, No. 5, pp. 531–539, 1976',
+  },
+  {
+    for: '周波数の差ごとに必要な 2 局の強さの差',
+    src: 'Rec. ITU-R BS.412-9, Planning standards for terrestrial FM sound broadcasting at VHF, 1998',
+  },
+  {
+    for: '遅れて届く電波による音の劣化の実測',
+    src: '総務省 FM 同期放送作業班, FM 同期放送の技術的条件に加えて留意すべき事項について, 資料 FM 同作 3-2, 2019',
+    url: 'https://www.soumu.go.jp/main_content/000654218.pdf',
+  },
+] as const;
+---
+<h3>変調と復調</h3>
+<p>FM（周波数変調）は、音の信号 <math><mi>m</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></math> の大きさに合わせて電波の周波数を上下させます。<math><mi>m</mi></math> が 1 のときの周波数のずれが最大周波数偏移 <math><mi>Δ</mi><mi>f</mi></math> で、放送では 75 kHz が標準です <Cite n={1} />。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>s</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mi>A</mi><mspace width="0.15em"/><mi>cos</mi><mo>&#x2061;</mo><mrow><mo>(</mo><mn>2</mn><mi>π</mi><msub><mi>f</mi><mi>c</mi></msub><mi>t</mi><mo>+</mo><mn>2</mn><mi>π</mi><mi>Δ</mi><mi>f</mi><msubsup><mo>∫</mo><mn>0</mn><mi>t</mi></msubsup><mi>m</mi><mo stretchy="false">(</mo><mi>τ</mi><mo stretchy="false">)</mo><mi>d</mi><mi>τ</mi><mo>)</mo></mrow></mrow></math>
+</div>
+<p>計算では、搬送波の周波数 <math><msub><mi>f</mi><mi>c</mi></msub></math> を 0 Hz に移した複素数 <math><mi>z</mi></math> で電波を表します。標本化周波数 <math><msub><mi>f</mi><mi>s</mi></msub></math> は音の 10 倍（48 kHz の音なら 480 kHz）です。受信機は、隣り合う標本の位相の差から元の信号を取り出します。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>m</mi><mo stretchy="false">[</mo><mi>n</mi><mo stretchy="false">]</mo><mo>=</mo><mfrac><msub><mi>f</mi><mi>s</mi></msub><mrow><mn>2</mn><mi>π</mi><mi>Δ</mi><mi>f</mi></mrow></mfrac><mspace width="0.15em"/><mi>arg</mi><mo>&#x2061;</mo><mrow><mo>(</mo><mi>z</mi><mo stretchy="false">[</mo><mi>n</mi><mo stretchy="false">]</mo><mspace width="0.2em"/><msup><mi>z</mi><mo>∗</mo></msup><mo stretchy="false">[</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false">]</mo><mo>)</mo></mrow></mrow></math>
+</div>
+<p>記号: <math><msup><mi>z</mi><mo>∗</mo></msup></math> は <math><mi>z</mi></math> の複素共役です。位相だけを使うので、電波の振幅が変わっても音の大きさは変わりません。「振幅制限」を切ると、振幅の変動が音に混ざります。</p>
+
+<h3>雑音としきい値効果</h3>
+<p>電波と雑音の強さの比を CNR と呼びます。CNR がある程度大きいとき、モノラルの音の SN 比は次の式になります。</p>
+<div class="eqs">
+  <math display="block"><mrow><mtext>SNR</mtext><mo>=</mo><mtext>CNR</mtext><mo>+</mo><mn>10</mn><mspace width="0.15em"/><msub><mi>log</mi><mn>10</mn></msub><mo>&#x2061;</mo><mrow><mo>(</mo><mfrac><mn>3</mn><mn>2</mn></mfrac><msup><mrow><mo>(</mo><mfrac><mrow><mi>Δ</mi><mi>f</mi></mrow><mi>W</mi></mfrac><mo>)</mo></mrow><mn>2</mn></msup><mfrac><mi>B</mi><mi>W</mi></mfrac><mo>)</mo></mrow><mspace width="0.3em"/><mtext>dB</mtext></mrow></math>
+</div>
+<p>記号: <math><mi>B</mi></math> は CNR を決める帯域（200 kHz）、<math><mi>W</mi></math> は音の帯域（15 kHz）です。<math><mi>Δ</mi><mi>f</mi><mo>=</mo><mn>75</mn></math> kHz のとき、第 2 項は約 27 dB になります。最大周波数偏移まで振る正弦波を、次に述べるエンファシスなしで送った場合の値です。</p>
+<p>検波した信号に出る雑音は、周波数が高いほど強くなります。そこで、送信側で高い音を強めておき（プリエンファシス）、受信側で同じだけ弱めます（ディエンファシス）。時定数は日本とヨーロッパで 50 µs、アメリカで 75 µs です <Cite n={1} />。</p>
+<p>CNR が 10 dB を下回ると、雑音が電波の位相を 1 周ずらすことが増えます。1 周ずれるたびにプチッという音が出て、SN 比は式よりも急に下がります。これをしきい値効果と呼びます <Cite n={2} />。</p>
+
+<h3>ステレオの多重信号</h3>
+<p>ステレオ放送は、左右の音の和と差を 1 つの信号に重ねて送ります <Cite n={1} />。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>m</mi><mo>=</mo><mn>0.91</mn><mrow><mo>(</mo><mfrac><mrow><mi>L</mi><mo>+</mo><mi>R</mi></mrow><mn>2</mn></mfrac><mo>+</mo><mfrac><mrow><mi>L</mi><mo>−</mo><mi>R</mi></mrow><mn>2</mn></mfrac><mspace width="0.15em"/><mi>sin</mi><mo>&#x2061;</mo><mspace width="0.15em"/><mn>2</mn><mi>θ</mi><mo>)</mo></mrow><mo>+</mo><mn>0.09</mn><mspace width="0.15em"/><mi>sin</mi><mo>&#x2061;</mo><mspace width="0.15em"/><mi>θ</mi><mspace width="1.2em"/><mi>θ</mi><mo>=</mo><mn>2</mn><mi>π</mi><mo>⋅</mo><mn>19</mn><mspace width="0.2em"/><mtext>kHz</mtext><mo>⋅</mo><mi>t</mi></mrow></math>
+</div>
+<p>和は 15 kHz までに入り、モノラルの受信機でもそのまま聴けます。差は 38 kHz を中心とする 23〜53 kHz に入ります。受信機は 19 kHz のパイロット信号に同期して 38 kHz を作り、差を取り出して左右に分けます。</p>
+<p>差の入る帯域は雑音が強いので、ステレオの雑音はモノラルより約 20 dB 多くなります。受信の方式が「自動」のときは、雑音が増えるにつれて差を絞り、モノラルに近づけます。</p>
+
+<h3>電波の強さ</h3>
+<p>遮る物のない空間では、電界強度 <math><mi>E</mi></math> は距離に反比例します。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>E</mi><mo>=</mo><mn>106.9</mn><mo>+</mo><mn>10</mn><mspace width="0.15em"/><msub><mi>log</mi><mn>10</mn></msub><mo>&#x2061;</mo><mspace width="0.15em"/><mi>P</mi><mo>−</mo><mn>20</mn><mspace width="0.15em"/><msub><mi>log</mi><mn>10</mn></msub><mo>&#x2061;</mo><mspace width="0.15em"/><mi>d</mi><mspace width="0.6em"/><mtext>dBµV/m</mtext></mrow></math>
+</div>
+<p>記号: <math><mi>P</mi></math> は実効放射電力（kW）、<math><mi>d</mi></math> は距離（km）です。</p>
+<p>地面で跳ね返った電波は、離れるほど直接届く電波を打ち消します。アンテナの高さ <math><msub><mi>h</mi><mn>1</mn></msub></math>・<math><msub><mi>h</mi><mn>2</mn></msub></math> と波長 <math><mi>λ</mi></math>（約 3.7 m）から、打ち消しによる倍率を求めます。倍率は 1 を超えないものとします。高さは地面からではなく海抜で測ります。</p>
+<div class="eqs">
+  <math display="block"><mrow><mrow><mo>|</mo><mn>2</mn><mspace width="0.15em"/><mi>sin</mi><mo>&#x2061;</mo><mspace width="0.15em"/><mfrac><mrow><mn>2</mn><mi>π</mi><msub><mi>h</mi><mn>1</mn></msub><msub><mi>h</mi><mn>2</mn></msub></mrow><mrow><mi>λ</mi><mi>d</mi></mrow></mfrac><mo>|</mo></mrow></mrow></math>
+</div>
+<p>塔の近くでは、強め合う所と打ち消し合う所が細かく並びます。この細かい落ち込みは省き、最後の強め合いより塔に近い所の倍率は 1 とします。</p>
+<p>見通せる距離を越えると、地球の丸みの陰に入ります。ここからは球面大地の回折の式 <Cite n={3} /> を使い、見通せる距離の半分から先では 2 つの式の間を直線でつなぎます。</p>
+<p>受信した電力から、CNR は次のように決まります。</p>
+<div class="eqs">
+  <math display="block"><mrow><mtext>CNR</mtext><mo>=</mo><mrow><mo>(</mo><mi>E</mi><mo>+</mo><mi>G</mi><mo>−</mo><mn>20</mn><mspace width="0.15em"/><msub><mi>log</mi><mn>10</mn></msub><mo>&#x2061;</mo><mspace width="0.15em"/><mi>f</mi><mo>−</mo><mn>75.1</mn><mo>)</mo></mrow><mo>−</mo><mrow><mo>(</mo><mo>−</mo><mn>121</mn><mo>+</mo><mn>10</mn><mspace width="0.15em"/><msub><mi>log</mi><mn>10</mn></msub><mo>&#x2061;</mo><mrow><mo>(</mo><msup><mn>10</mn><mrow><mo stretchy="false">(</mo><msub><mi>F</mi><mi>a</mi></msub><mo>+</mo><mi>min</mi><mo>&#x2061;</mo><mo stretchy="false">(</mo><mi>G</mi><mo>,</mo><mn>0</mn><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo>/</mo><mn>10</mn></mrow></msup><mo>+</mo><msup><mn>10</mn><mrow><msub><mi>F</mi><mi>r</mi></msub><mo>/</mo><mn>10</mn></mrow></msup><mo>)</mo></mrow><mo>)</mo></mrow></mrow></math>
+</div>
+<p>記号: <math><mi>G</mi></math> は半波長ダイポールと比べたアンテナの利得（dB）、<math><mi>f</mi></math> は周波数（MHz）、<math><msub><mi>F</mi><mi>r</mi></msub></math> は受信機の雑音指数（8 dB）です。−121 dBm は常温の熱雑音の 200 kHz 分に当たります。<math><msub><mi>F</mi><mi>a</mi></msub></math> は外から来る人工雑音で、都市・住宅地・田園の順に弱くなります <Cite n={5} />。<math><mi>G</mi></math> が負のアンテナは、外から来る雑音も同じだけ弱く受けます。</p>
+
+<h3>山の陰と反射</h3>
+<p>山やビルの頂は、薄い板の縁（ナイフエッジ）とみなします。送信と受信を結ぶ線より <math><mi>h</mi></math> だけ高い頂があると、電波は次の量だけ弱まります <Cite n={3} />。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>ν</mi><mo>=</mo><mi>h</mi><msqrt><mrow><mfrac><mn>2</mn><mi>λ</mi></mfrac><mrow><mo>(</mo><mfrac><mn>1</mn><msub><mi>d</mi><mn>1</mn></msub></mfrac><mo>+</mo><mfrac><mn>1</mn><msub><mi>d</mi><mn>2</mn></msub></mfrac><mo>)</mo></mrow></mrow></msqrt><mspace width="1.2em"/><mi>J</mi><mo stretchy="false">(</mo><mi>ν</mi><mo stretchy="false">)</mo><mo>=</mo><mn>6.9</mn><mo>+</mo><mn>20</mn><mspace width="0.15em"/><msub><mi>log</mi><mn>10</mn></msub><mo>&#x2061;</mo><mrow><mo>(</mo><msqrt><mrow><msup><mrow><mo stretchy="false">(</mo><mi>ν</mi><mo>−</mo><mn>0.1</mn><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>+</mo><mn>1</mn></mrow></msqrt><mo>+</mo><mi>ν</mi><mo>−</mo><mn>0.1</mn><mo>)</mo></mrow><mspace width="0.3em"/><mtext>dB</mtext></mrow></math>
+</div>
+<p>記号: <math><msub><mi>d</mi><mn>1</mn></msub></math>・<math><msub><mi>d</mi><mn>2</mn></msub></math> は頂から送信と受信までの距離です。頂が続くときは、いちばん強く遮る頂とその前後の頂の損失を足します <Cite n={4} />。</p>
+<p>ビルの壁・山の斜面・飛行機で反射した電波は、遠回りした分だけ遅れて届きます。経路 <math><mi>k</mi></math> の振幅を <math><msub><mi>a</mi><mi>k</mi></msub></math>、遅れを <math><msub><mi>τ</mi><mi>k</mi></msub></math>、位相を <math><msub><mi>φ</mi><mi>k</mi></msub></math> として足し合わせます。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>r</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><munder><mo>∑</mo><mi>k</mi></munder><msub><mi>a</mi><mi>k</mi></msub><msup><mi>e</mi><mrow><mi>j</mi><msub><mi>φ</mi><mi>k</mi></msub></mrow></msup><mi>z</mi><mo stretchy="false">(</mo><mi>t</mi><mo>−</mo><msub><mi>τ</mi><mi>k</mi></msub><mo stretchy="false">)</mo></mrow></math>
+</div>
+<p>足した電波は場所によって強め合ったり弱め合ったりします。アンテナを波長の半分ほど動かすだけで CNR が変わるのはこのためです。遅れが数 µs を超えると、強め合う周波数と弱め合う周波数が電波の帯域の中に並び、音が歪みます。飛行機の反射は経路の長さが変わり続けるので、強さが周期的に揺れます。</p>
+
+<h3>2 局の混信</h3>
+<p>同じ周波数で 2 局の電波が届くと、強い方の局の音が主に聞こえます。これをキャプチャ効果と呼びます <Cite n={6} />。モノラルでは数 dB の差で入れ替わりますが、ステレオは弱い局の影響を受けやすく、もっと大きな差が必要です。</p>
+<p>ITU-R の勧告 <Cite n={7} /> は、最大周波数偏移 75 kHz の放送が定常的に混信する場合について、2 局の搬送周波数の差ごとに必要な強さの差を決めています。ステレオでは搬送周波数の差が 25〜50 kHz のとき最も厳しい 51 dB で、同じ周波数の 45 dB を上回ります。2 局の搬送周波数の差が、左右の差の入る帯域（23〜53 kHz）に重なるためです。搬送周波数の差が 200 kHz あれば 7 dB で足ります。</p>
+
+<h3>音の SINAD</h3>
+<p>SINAD は、音の電力を雑音と歪みの電力で割った比です。分子に雑音と歪みも含める定義とは違い、雑音と歪みの方が強いと負の値になります。雑音と反射波の影響は、番組の音ではなく 1 kHz の試験音を同じ条件で送って測ります。</p>
+<p>B 局があるときは、混信して聞こえる音も雑音と歪みに加えます。混信の音は、決まった 2 つの番組の短い断片を両方の局から送り、聴いている局だけを受けた音と比べて求めます。</p>
+<p>景色の下の「聞こえる範囲」は、あらかじめ測った表から求めた見積もりです。受信機の設定も見積もりに入れますが、同調をずらしたときの混信の変わり方は入れていません。</p>
+
+<h3>出典</h3>
+<Refs items={REFS} />
+
+<h3>このツールで決めたこと</h3>
+<ul class="tl">
+  <li>地形は横から見た断面だけを扱い、景色の外の山やビルは考えない</li>
+  <li>音の劣化は実際より小さめに出る。遅れて届く電波の影響を総務省の資料の実測 <Cite n={8} /> と比べると、計算の SINAD の方が 7〜16 dB 良い</li>
+  <li>景色の濃淡と等高線は、経路ごとの電力を足した強さ。数値欄の電界強度は電波の位相も含めて足すので、同じ場所でも値が違うことがある</li>
+  <li>急に大きくなる音では、周波数のずれが最大周波数偏移の設定を一瞬だけ超える。音の大きさを抑えたあとで帯域を絞るため。初めの設定で同梱の曲を流すと、最大で約 23 % 超え、超えている時間は全体の 0.001 % に満たない</li>
+  <li>受信機は理想に近い特性とし、強すぎる電波による飽和や、隣の局が受信機の中で作る妨害は扱わない</li>
+  <li>A 局の周波数は 80.4 MHz。実在の放送局とは関係がない</li>
+  <li>壁の反射率は 0.75、山の斜面は 0.04、飛行機のレーダー断面積は 100 m² とした概数</li>
+  <li>屋内では電波を 14 dB 弱める</li>
+  <li>アンテナの利得は、半波長ダイポールと比べてイヤホンのコードが −15 dB、ロッドが −6 dB、八木が 3 素子で約 5 dB、8 素子で約 12 dB とした概数</li>
+  <li>八木の半値幅は、3 素子で 60°、8 素子で 42° とした概数</li>
+  <li>雑音は人工雑音と受信機の雑音だけを考え、銀河雑音（80 MHz で約 8 dB）は入れない。人工雑音の少ない所の CNR は実際より高めに出る</li>
+  <li>音に入れる経路は強い順に 8 本まで。いちばん強い経路より 40 dB 以上弱いものは省く</li>
+  <li>再生中に塔や人を動かしている間は、経路の位相が変わる速さを毎秒 6 回りまでに抑える</li>
+  <li>飛行機の速さは秒速 80 m。景色の中では地形の幅に合わせて 1.2〜7.5 倍に速め、どの地形でも約 3 分で横切らせる</li>
+  <li>B 局の番組は別の音源で、最大周波数偏移はいつも 75 kHz のステレオ</li>
+  <li>B 局の電波は直接届く分だけを計算し、反射波は入れない</li>
+  <li>自動車の雑音は、点火のたびに出る短いパルスで表す。パルスの強さは人工雑音と受信機の雑音を基準に決めるので、受信する電波が強いほど目立たない</li>
+</ul>

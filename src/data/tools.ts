@@ -126,7 +126,7 @@ const LIST = [
     t: 'JJY',
     d: '電波時計などで利用されているJJYの信号をシミュレートします',
     ic: 'jjy',
-    r: ['jjy-decoder', 'pendulum-clock', 'i2c', 'counter'],
+    r: ['jjy-decoder', 'fm-radio', 'pendulum-clock', 'i2c'],
     k: '電波時計 標準電波 タイムコード シミュレータ simulator',
   },
   {
@@ -135,8 +135,17 @@ const LIST = [
     t: 'JJY デコーダ',
     d: '音声から読み取った JJY の信号を時刻とフラグに復号します',
     ic: 'jjyd',
-    r: ['jjy', 'oscilloscope', 'qr-code', 'fir'],
+    r: ['jjy', 'fm-radio', 'oscilloscope', 'fir'],
     k: '電波時計 標準電波 タイムコード 復号 デコード 受信 マイク decoder',
+  },
+  {
+    id: 'fm-radio',
+    c: '通信・符号',
+    t: 'FM ラジオ',
+    d: '音楽を FM で放送して地形やアンテナで変わる音を聴きます',
+    ic: 'fr',
+    r: ['jjy-decoder', 'spectrum', 'fm-synth', 'noise'],
+    k: 'fm radio fmラジオ ラジオ 電波 受信 受信機 送信 送信塔 放送 放送局 fm放送 broadcast 変調 復調 検波 周波数変調 frequency modulation 周波数偏移 deviation アンテナ antenna 八木 八木アンテナ yagi ダイポール dipole ロッドアンテナ ステレオ stereo モノラル mono パイロット信号 pilot マルチパス multipath 反射 反射波 回折 山の陰 見通し 電波伝搬 propagation 電界強度 field strength erp 実効放射電力 混信 interference 弱肉強食 キャプチャ効果 capture effect しきい値 threshold 雑音 noise snr cnr sinad if 帯域幅 同調 tuning プリエンファシス ディエンファシス emphasis 等高線 飛行機 フラッター flutter スペクトル spectrum 音楽 オーディオ audio',
   },
   {
     id: 'qr-code',
