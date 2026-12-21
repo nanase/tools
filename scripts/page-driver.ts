@@ -274,6 +274,8 @@ export interface PageHandle {
   listen(f: (method: string, params: Record<string, unknown>) => void): () => void;
   /** 設定を保存するキー（settings:/tools/<id>/） */
   key: string;
+  /** fn を呼ぶまでの実時間 [ms]。load は文脈を作ってから読み込みが終わるまで、settle はその後 OPEN_MS だけ進めた分 */
+  opened: { load: number; settle: number };
 }
 
 /**
@@ -281,6 +283,7 @@ export interface PageHandle {
  */
 export async function openPage<T>(b: Browser, o: OpenOpts, fn: (p: PageHandle) => Promise<T>): Promise<T> {
   const { send, listeners } = b;
+  const t0 = Date.now();
   const { browserContextId } = await send('Target.createBrowserContext', { disposeOnDetach: true });
   try {
     const { targetId } = await send('Target.createTarget', { url: 'about:blank', browserContextId });
@@ -364,6 +367,7 @@ export async function openPage<T>(b: Browser, o: OpenOpts, fn: (p: PageHandle) =
           return () => taps.delete(f);
         },
         advance: async () => undefined,
+        opened: { load: 0, settle: 0 },
       };
       await o.setup?.(handle);
       await s('Emulation.setVirtualTimePolicy', { policy: 'pause', initialVirtualTime: EPOCH });
@@ -429,7 +433,9 @@ export async function openPage<T>(b: Browser, o: OpenOpts, fn: (p: PageHandle) =
       }
       const status = await run<number>("performance.getEntriesByType('navigation')[0]?.responseStatus ?? 0");
       if (status !== 200) throw new Error(`ページの応答が ${status} です`);
+      const t1 = Date.now();
       await handle.advance(OPEN_MS);
+      handle.opened = { load: t1 - t0, settle: Date.now() - t1 };
       return await fn(handle);
     } finally {
       listeners.delete(on);
