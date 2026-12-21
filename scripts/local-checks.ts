@@ -11,7 +11,8 @@
  *
  * - 範囲とハッシュは scripts/local-checks-scope.ts、記録の形は scripts/local-checks-record.ts
  * - 流すのはコミットした版。作業ツリーに変更があれば止まる
- * - 前に記録したページ（この worktree で前に流したもの。--update-pr では PR 本文の記録も）のうち、
+ * - 範囲はページと単位（本文・メニュー）の組。メニューだけが要るページは、崩れの検査をメニューの状態だけで流す
+ * - 前に記録したページと単位（この worktree で前に流したもの。--update-pr では PR 本文の記録も）のうち、
  *   ハッシュと幅が今も合うものは流し直さない
  * - 重い検査は、同じリポジトリのほかの worktree と同時に走らせない（ロックと、ほかの検査のプロセスを待つ）
  */
@@ -28,15 +29,23 @@ import {
   checkRecord,
   formatBlock,
   type LocalRecord,
+  layoutJobs,
   locateBlock,
   parseBlock,
-  recordedPages,
   replaceBlock,
-  satisfies,
-  toRuns,
+  unmet,
   verify,
 } from './local-checks-record';
-import { groupsOf, type Need, pagesOf, scopeOf, type Tree } from './local-checks-scope';
+import {
+  describePages,
+  explainScope,
+  groupsOf,
+  type Need,
+  pagesOf,
+  scopeOf,
+  type Tree,
+  UNIT_JA,
+} from './local-checks-scope';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 /** 同時に走らせない検査のプロセス（コマンドラインで見分ける） */
@@ -62,6 +71,12 @@ function scopeFrom(base: string): Map<string, Need> {
   return scopeOf(gitTree(base), gitTree('HEAD'));
 }
 
+/** 範囲に入った理由の行 */
+function printWhy(scope: Map<string, Need>, allPages: readonly string[]): void {
+  const lines = explainScope(scope, allPages);
+  if (lines.length) console.log(`範囲に入った理由（指紋の変わったファイル）:\n  ${lines.join('\n  ')}`);
+}
+
 /* ---------- 照合（CI） ---------- */
 const args = process.argv.slice(2);
 if (args[0] === 'verify') {
@@ -73,7 +88,11 @@ if (args[0] === 'verify') {
   const scope = scopeFrom(mergeBase(base));
   const v = verify(scope, readFileSync(bodyFile, 'utf8'));
   for (const l of v.lines) (v.ok ? console.log : console.error)(l);
-  if (scope.size) console.log(`範囲: ${[...scope].map(([p, n]) => `${p}(${n.widths.join(',')})`).join(' ')}`);
+  if (scope.size) {
+    const only = (n: Need) => (n.units.normal === undefined ? `${UNIT_JA.menu}:` : '');
+    console.log(`範囲: ${[...scope].map(([p, n]) => `${p}(${only(n)}${n.widths.join(',')})`).join(' ')}`);
+    printWhy(scope, pagesOf(gitTree('HEAD')));
+  }
   process.exit(v.ok ? 0 : 1);
 }
 
@@ -156,28 +175,38 @@ if (pr) {
   }
 }
 
-/** 前の記録で足りるページと、流すページ */
-const done = new Map<string, Need>();
-const pending = new Map<string, Need>();
-for (const [p, need] of scope) {
-  const ok = previous.some((rec) => satisfies(recordedPages(rec).get(p), need));
-  (ok ? done : pending).set(p, need);
-}
+/** 流すページと単位（前の記録で足りるものを除く） */
+const pending = unmet(scope, previous);
+const done = [...scope.keys()].filter((p) => !pending.has(p));
 
+/** ページの数え方。単位ごとに分けて出す */
 const describe = (m: Map<string, Need>): string =>
-  m.size === allPages.length && allPages.every((p) => m.has(p)) ? `全 ${m.size} ページ` : [...m.keys()].join(' ');
+  (['normal', 'menu'] as const)
+    .map((u) => [u, [...m].filter(([, n]) => n.units[u] !== undefined).map(([p]) => p)] as const)
+    .filter(([, ps]) => ps.length)
+    .map(([u, ps]) => `${UNIT_JA[u]} ${describePages(ps, allPages)}`)
+    .join('、');
 console.log(`範囲: ${scope.size ? describe(scope) : 'なし（描画に関わるファイルの変更がない）'}`);
-if (done.size) console.log(`前の記録で足りるページ: ${describe(done)}`);
-/** 流す崩れの検査の引数。全ページなら名前を渡さない（どの崩れにも合わなかった許可が出る） */
-const layoutRuns = toRuns(pending).map((r) => {
-  const pages = Object.keys(r.pages);
-  return [
-    ...(pages.length === allPages.length ? [] : pages),
-    '--width',
-    r.w.join(','),
-    ...(parArg ? ['--par', parArg] : []),
-  ];
-});
+printWhy(scope, allPages);
+if (done.length) console.log(`前の記録で足りるページ: ${describePages(done, allPages)}`);
+const partly = [...pending].filter(
+  ([p, n]) => Object.keys(n.units).length < Object.keys(scope.get(p)?.units ?? {}).length,
+);
+if (partly.length)
+  console.log(
+    `前の記録で一部の単位が足りるページ: ${describePages(
+      partly.map(([p]) => p),
+      allPages,
+    )}`,
+  );
+/** 流す崩れの検査の引数。全ページなら名前を渡さない（全ページを全状態で流せば、どの崩れにも合わなかった許可が出る） */
+const layoutRuns = layoutJobs(pending).map((j) => [
+  ...(j.pages.length === allPages.length ? [] : j.pages),
+  '--width',
+  j.widths.join(','),
+  ...(j.states ? ['--state', j.states.join(',')] : []),
+  ...(parArg ? ['--par', parArg] : []),
+]);
 for (const a of layoutRuns) console.log(`流す検査: bun run layout ${a.join(' ')}`);
 if (dryRun) process.exit(0);
 

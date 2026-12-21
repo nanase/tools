@@ -45,6 +45,12 @@ export interface CheckCfg {
    */
   shared: string[];
   /**
+   * 閉じている共通の部品（閉じたメニュー）の根のセレクタ。shared の根の中にあるもの。
+   * 根の中は shared-style で比べず、根がページの CSS の有無のどちらでも見えていないことを確かめる。
+   * 中はその部品を開いた状態で調べる（scripts/layout.ts の「メニュー」）。分けておくと、中だけに効く変更では本文を調べ直さずに済む
+   */
+  closed: string[];
+  /**
    * 許可リスト。kind が null ならどの種類にも合う。合わせるのは el（重なりでは el か other）。
    * pair があれば、重なりの相手がそれに合うときだけ合う
    */
@@ -59,6 +65,7 @@ export interface CheckCfg {
  * - text-clip: ボタンなどの文字が箱から出ているか、overflow で切られている
  * - invisible: 文字を持つのに visibility で隠れたか、大きさが 0 の要素
  * - shared-style: 共通の部品の要素で、サイト共通の CSS（SiteLayout）・フォント・動きを止める CSS のほかを外すと、見た目か大きさが変わるもの
+ *   閉じた部品（cfg.closed）は中を比べず、根が見えていれば出す
  * どれも、親が同じ相手に同じ向きではみ出しているときは親だけを数える（はみ出しの元だけを出す）
  */
 export function checkLayout(cfg: CheckCfg): Found[] {
@@ -530,6 +537,14 @@ export function checkLayout(cfg: CheckCfg): Found[] {
     /* 隠れた部品（display: none）も比べる。ページの CSS で隠されたのかもしれない */
     const roots = cfg.shared.map((q) => document.querySelector(q)).filter((e): e is Element => !!e);
     if (!roots.length) throw new Error(`共通の部品（${cfg.shared.join('・')}）が見つからない`);
+    const closed = cfg.closed.map((q) => document.querySelector(q)).filter((e): e is Element => !!e);
+    for (const c of closed)
+      if (!roots.some((r) => r.contains(c)))
+        throw new Error(`閉じた部品（${c.localName}#${c.id}）が共通の部品の外にある`);
+    /** 閉じた部品の中（根を除く） */
+    const inClosed = (el: Element) => closed.some((c) => c !== el && c.contains(el));
+    /** 見えているか。大きさがあり、visibility で隠れていない */
+    const seen = (r: DOMRect, cs: CSSStyleDeclaration) => r.width >= 1 && r.height >= 1 && cs.visibility === 'visible';
     const PROPS = [
       'display',
       'position',
@@ -577,20 +592,23 @@ export function checkLayout(cfg: CheckCfg): Found[] {
     const snap = () =>
       roots.map((root) => {
         const o = root.getBoundingClientRect();
-        return [root, ...root.querySelectorAll('*')].map((el) => {
-          const r = el.getBoundingClientRect(),
-            cs = getComputedStyle(el);
-          const svg = el.localName !== 'svg' && !!el.closest('svg');
-          return {
-            el,
-            r,
-            svg,
-            box: [r.left - o.left, r.top - o.top, r.width, r.height],
-            v: svg
-              ? [...SVG_PROPS.map((p) => cs.getPropertyValue(p)), cs.display === 'none' ? 'none' : '']
-              : PROPS.map((p) => propOf(el, cs, p)),
-          };
-        });
+        return [root, ...root.querySelectorAll('*')]
+          .filter((el) => !inClosed(el))
+          .map((el) => {
+            const r = el.getBoundingClientRect(),
+              cs = getComputedStyle(el);
+            const svg = el.localName !== 'svg' && !!el.closest('svg');
+            return {
+              el,
+              r,
+              svg,
+              seen: seen(r, cs),
+              box: [r.left - o.left, r.top - o.top, r.width, r.height],
+              v: svg
+                ? [...SVG_PROPS.map((p) => cs.getPropertyValue(p)), cs.display === 'none' ? 'none' : '']
+                : PROPS.map((p) => propOf(el, cs, p)),
+            };
+          });
       });
     /** 残すスタイルシート: サイト共通の CSS、@font-face だけのもの、scripts/page-driver.ts が足した動きを止める CSS */
     const before = snap();
@@ -620,6 +638,23 @@ export function checkLayout(cfg: CheckCfg): Found[] {
         const x = list[k],
           y = other[k];
         if (!x || !y || x.el !== y.el) continue;
+        if (closed.includes(x.el)) {
+          if (!x.seen && !y.seen) continue;
+          shown.add(x.el);
+          const when =
+            x.seen && y.seen
+              ? 'ページの CSS があってもなくても'
+              : x.seen
+                ? 'ページの CSS があると'
+                : 'ページの CSS を外すと';
+          found.push({
+            kind: 'shared-style',
+            el: refOf(x.el, x.seen ? x.r : y.r),
+            px: {},
+            note: `閉じているはずの部品が、${when}見える`,
+          });
+          continue;
+        }
         if (x.r.width === 0 && x.r.height === 0 && y.r.width === 0 && y.r.height === 0) continue;
         const names = x.svg ? [...SVG_PROPS, 'display'] : PROPS;
         const props = names.flatMap((p, j) => (x.v[j] !== y.v[j] ? [`${p}: ${y.v[j]} → ${x.v[j]}`] : []));

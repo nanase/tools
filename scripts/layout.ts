@@ -16,6 +16,7 @@
  * - a・b: scripts/behavior.ts と同じ。数値の行と選択肢を動かした設定を読み込みの前に書いて開き直す
  *   （設定は scripts/behavior.ts と同じ幅 1280 で開いて作る）
  * - メニュー: 「既定」と同じ回で上部のメニューを開き、メニューの中だけを調べて閉じる
+ *   既定・a・b はメニューの中を見ず、メニューが閉じていることだけを見る
  * ページに無い状態（メニューのボタンが無いなど）は飛ばして名前を出す。どの状態も調べられなければ失敗とする。
  * Chrome は環境変数 CHROME で指せる
  * 崩れを見つけた組み合わせは開き直し、2 回とも出たものだけを数える（1 回目だけのものは揺れとして名前を出す）。
@@ -35,8 +36,13 @@ import { allPages, DIST, launchBrowser, openPage, type PageHandle, serveDist } f
 
 /** これを超えたら崩れとみなす [px] */
 const TOL = 1;
-/** 共通の部品の根。ページの CSS が当たっていないかを見る（メニューは「メニュー」の状態で見る） */
+/** 共通の部品の根。ページの CSS が当たっていないかを見る */
 const SHARED = ['.rail', '.foot'];
+/**
+ * 既定・a・b で閉じている部品。中は「メニュー」の状態で見て、既定・a・b では閉じていることだけを見る。
+ * 中だけに効く変更（メニューの図柄など）では、既定・a・b を調べ直さずに済む（scripts/local-checks-scope.ts の MENU_ROOTS）
+ */
+const CLOSED = ['#menu'];
 /** 畳んだところを開いてから調べるまでの仮想時間 [ms] */
 const EXPAND_MS = 600;
 /** メニューを開いてから調べるまでの仮想時間 [ms] */
@@ -249,8 +255,9 @@ async function runChecks(
   width: number,
   scope: string | null,
   shared: string[],
+  closed: string[] = [],
 ): Promise<Found[]> {
-  const cfg: CheckCfg = { tol: TOL, scope, shared, allow: allowFor(page, width).cfg };
+  const cfg: CheckCfg = { tol: TOL, scope, shared, closed, allow: allowFor(page, width).cfg };
   return h.run<Found[]>(`(${checkLayout})(${JSON.stringify(cfg)})`);
 }
 
@@ -409,7 +416,7 @@ function visit(o: VisitOpts, ph: Phases): Promise<VisitResult> {
         return res;
       }
       const main = o.check.find((s) => s !== 'メニュー');
-      if (main) await pick(main, await checkT(() => runChecks(h, o.page, width, null, SHARED)), '');
+      if (main) await pick(main, await checkT(() => runChecks(h, o.page, width, null, SHARED, CLOSED)), '');
       /*
        * メニューは、畳んだところを開く前に見る（開いて本文がはみ出すと、ビューポートが広がってメニューまで広がる）。
        * 既定では、メニューを見なくても同じだけ時間を進め、既定だけを流し直したときも畳んだところを開く時刻をそろえる
