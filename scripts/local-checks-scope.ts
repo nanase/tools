@@ -12,7 +12,7 @@
  * - ページのハッシュは、そのファイルの道筋と中身から作る。中身はふつう git の blob の id。
  *   package.json と崩れの検査の許可リストだけは、ページに効く部分に絞ってから数える（fingerprint）
  * - ハッシュはページごとに 2 つ。本文（崩れの検査の 既定・a・b）と、メニュー（同じく メニュー）
- *   - 本文は、上の描画に関わるファイルのうち、メニューを開いたときにだけ読むもの（MENU_ROOTS からだけたどれるもの）を除いたもの
+ *   - 本文は、上の描画に関わるファイルのうち、メニューの表示にだけ使うもの（MENU_ROOTS からだけたどれるもの）を除いたもの
  *   - メニューは、本文のハッシュと、MENU_ROOTS からたどったファイル。メニューは本文と同じ HTML の中にあるので、本文に効くものはメニューにも効く
  * - 範囲は、main から分かれた点とブランチの先とで、ハッシュの違うページと単位（本文・メニュー）
  *   - 文書だけの変更・どのページからもたどれない .md の変更ではハッシュが変わらない
@@ -43,7 +43,8 @@ export const GLOBAL_FILES = ['package.json', 'bun.lock', 'tsconfig.json', '.mise
 /** ここから import をたどったファイルも、すべてのページに効く。ビルドの設定・ビルドの入口・崩れの検査の道具 */
 export const GLOBAL_ROOTS = ['astro.config.ts', 'scripts/node.ts', 'scripts/layout.ts'];
 /**
- * メニューを開いたときにだけ読む出力（src/components/Rail.astro の data-art）。
+ * メニューの表示にだけ使う出力（src/components/Rail.astro の data-art。src/lib/page/site.ts がメニューを開くときと、
+ * ボタンに触れたときに読む）。崩れの検査の既定・a・b はメニューのボタンに触れないので、読まない。
  * ここからだけたどれるファイルは、すべてのページのメニューに効き、本文には効かない
  */
 export const MENU_ROOTS = ['src/pages/menu-art.json.ts'];
@@ -599,6 +600,9 @@ export function scopeOf(base: Tree, head: Tree): Map<string, Need> {
       const readBase = gBase.reached.get(p) ?? new Set<string>();
       for (const f of readHead) if (!readBase.has(f)) extra.push(...allWidths(head, f, tHead));
       for (const f of readBase) if (!readHead.has(f)) extra.push(...allWidths(base, f, tBase));
+      // メニューの図柄の出力が読み始めたものと、読まなくなったものも同じ
+      for (const f of gHead.menu) if (!gBase.menu.has(f)) extra.push(...allWidths(head, f, tHead));
+      for (const f of gBase.menu) if (!gHead.menu.has(f)) extra.push(...allWidths(base, f, tBase));
       const a = unitFiles(base, gBase, p),
         b = unitFiles(head, gHead, p);
       const diff = (u: Unit) =>
@@ -627,7 +631,7 @@ export function describePages(pages: readonly string[], allPages: readonly strin
 }
 
 /**
- * 範囲に入った理由を、人へ出す行にする。同じファイルの組で入ったページを 1 行にまとめ、ページの多い順に並べる。
+ * 範囲に入った理由を、人へ出す行にする。同じページの組に効くファイルを 1 行にまとめ、ページの多い順に並べる。
  * メニューにだけ効くファイルの行には（メニューだけ）を付ける
  */
 export function explainScope(scope: Map<string, Need>, allPages: readonly string[]): string[] {

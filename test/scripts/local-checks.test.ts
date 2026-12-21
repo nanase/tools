@@ -26,6 +26,7 @@ import {
   scopeOf,
   type Tree,
   tsSpecs,
+  UNITS,
   widthsAround,
 } from '../../scripts/local-checks-scope';
 
@@ -428,6 +429,15 @@ describe('範囲', () => {
     expect(explainScope(s, ALL)).toEqual(['a・index（メニューだけ）: src/data/card.ts', 'b: src/data/card.ts']);
   });
 
+  it('メニューの図柄の出力が読み始めたファイルの境目の前後の幅を足す', () => {
+    const s = scope({
+      'src/pages/menu-art.json.ts':
+        "import { ART } from '../data/art';\nimport { CARD } from '../data/card';\nimport '../tools/a/style.css';\nexport const GET = () => [ART, CARD];",
+    });
+    expect(s.get('index')?.units.normal).toBeUndefined();
+    expect(s.get('index')?.widths).toEqual(['412t', '620', '621', '1000', '1280']);
+  });
+
   it('範囲に入った理由は、同じファイルの組のページを 1 行にまとめ、新しいページを分けて出す', () => {
     const s = scope({
       'src/styles/site.css': '.x{color:blue}',
@@ -656,6 +666,34 @@ describe('記録', () => {
     expect(unmet(scope3, [parseBlock(formatBlock(scope3, 'q')) as never]).size).toBe(0);
   });
 
+  it('前に本文とメニューを調べていて、メニューだけが変わったら、メニューだけを流す', () => {
+    const prev = parseBlock(formatBlock(new Map([['a', need('aaaa')]]), 'p')) as never;
+    const now = new Map([['a', { ...need('aaaa'), units: { normal: 'aaaa', menu: 'new' } }]]);
+    const left = unmet(now, [prev]);
+    expect(left.get('a')?.units).toEqual({ menu: 'new' });
+    expect(layoutJobs(left)).toEqual([{ pages: ['a'], widths: DEF, states: ['メニュー'] }]);
+  });
+
+  it('幅は単位ごとに数え、別々の記録が別々の単位を満たしてもよい', () => {
+    const wide = ['412t', '619', '620', '1000', '1280'];
+    const now = new Map([['a', need('aaaa', wide)]]);
+    // 本文は広い幅、メニューは既定の幅だけで調べた記録
+    const rec = {
+      v: 2,
+      layout: [
+        { group: 'normal' as const, w: wide, pages: { a: 'aaaa' } },
+        { group: 'menu' as const, w: DEF, pages: { a: 'aaaam' } },
+      ],
+    };
+    expect(unmet(now, [rec]).get('a')?.units).toEqual({ menu: 'aaaam' });
+    expect(verify(now, `${BEGIN}\n${JSON.stringify(rec)}\n-->\n要約\n${END}`).lines[0]).toMatch(
+      /^範囲の漏れ: 調べていない幅があります: a（メニュー）（619・620）$/,
+    );
+    // メニューを広い幅で調べた別の記録と合わせれば足りる
+    const menu = { v: 2, layout: [{ group: 'menu' as const, w: wide, pages: { a: 'aaaam' } }] };
+    expect(unmet(now, [rec, menu]).size).toBe(0);
+  });
+
   it('範囲の外のページの記録は見ない', () => {
     const block = formatBlock(new Map([...scopeAB, ['z', need('zzzz')]]), 'c');
     expect(verify(scopeAB, block).ok).toBe(true);
@@ -751,6 +789,12 @@ describe('このリポジトリ', () => {
 
   it('全ページに効くとみなす、import でたどれない src/ のファイルがない', () => {
     expect(groupsOf(real()).unreached).toEqual([]);
+  });
+
+  it('単位の状態は bun run layout の状態と同じ', () => {
+    const layout = readFileSync(new URL('scripts/layout.ts', ROOT), 'utf8');
+    const states = Object.values(UNITS).flat();
+    expect(layout).toContain(`const STATES = [${states.map((x) => `'${x}'`).join(', ')}] as const;`);
   });
 
   it('既定の幅は bun run layout と同じ', () => {
