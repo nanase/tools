@@ -145,7 +145,7 @@ describe('一覧の用途ごとの範囲', () => {
 
   it('r が足りないツールは補った結果で数え、ほかのツールのカテゴリの変更で補う先が変わると入る', () => {
     const short = change(edit('src/data/tools.ts', "r: ['f', 'a', 'b', 'c']", "r: ['f']"));
-    // e は f のほか、同じカテゴリ（Z）が無いので、ほかのカテゴリの並び順（a・b・c）で補う。d を X から Z に移すと d が先に入る
+    // e は f のほか、同じカテゴリ（Z）が無いので、ほかのカテゴリの並び順（a・b・c）で補う。d を Y から Z に移すと d が先に入る
     const s = scopeOf(
       tree(short),
       tree(
@@ -266,6 +266,56 @@ describe('絞れないときは全体に戻す', () => {
       'src/tools/a/client.ts': "import { TOOLS } from '../../data/tools';\nTOOLS;",
     });
     expect(body(scope(edit('src/data/tools.ts', "k: 'b 語'", "k: 'b 語2'"), odd))).toEqual(['a', 'index']);
+  });
+
+  it('関連ツールの枠をツールのページの枠のほかが読むなら、一覧も図柄も全体で数える', () => {
+    // 間に部品を挟むと、枠に渡す id がページ自身のものか分からない
+    const odd = change({
+      'src/components/Wrap.astro':
+        '---\nimport RelatedTools from \'@components/RelatedTools.astro\';\n---\n<RelatedTools current="e" />',
+      'src/components/ToolLayout.astro': BASE['src/components/ToolLayout.astro'].replace(
+        "import RelatedTools from '@components/RelatedTools.astro';",
+        "import Wrap from '@components/Wrap.astro';",
+      ),
+    });
+    expect(groupsOf(tree(odd)).use.get('a')?.relatedOk).toBe(false);
+    expect(body(scope({ 'src/lib/cards/arts/ff.ts': "export const art = () => 'ff2';" }, odd))).toEqual(ALL);
+    expect(body(scope(edit('src/data/tools.ts', "t: 'f の名前'", "t: 'f の新しい名前'"), odd))).toEqual(ALL);
+  });
+
+  it('メニューで一覧を知らないファイルが読むなら、メニューは一覧をファイル全体で数える', () => {
+    const odd = change({
+      'src/data/menu.ts': "import { TOOLS } from './tools';\nexport const FIRST = TOOLS.map((t) => t.r[0]);",
+      'src/pages/menu-art.json.ts': `${BASE['src/pages/menu-art.json.ts']}\nimport { FIRST } from '../data/menu';\nFIRST;`,
+    });
+    expect(groupsOf(tree(odd)).menuToolsOk).toBe(false);
+    const s = scope(
+      { 'src/data/tools.ts': odd['src/data/tools.ts'].replace("r: ['b', 'c', 'd', 'e']", "r: ['c', 'b', 'd', 'e']") },
+      odd,
+    );
+    expect(menu(s)).toEqual(ALL);
+  });
+
+  it('図柄の索引が、ARTS に入れた図柄をほかの import でも読むなら絞らない', () => {
+    const odd = change({
+      'src/data/card-art.ts': `import { art as fallback } from '@lib/cards/arts/ff';\n${cardArtTs()}export const other = () => fallback();\n`,
+    });
+    expect(groupsOf(tree(odd)).arts).toBeNull();
+    expect(body(scope(artChange, odd))).toEqual(ALL);
+  });
+
+  it('図柄の索引が、特定のキーの図柄や式で選んだ図柄を読むなら絞らない', () => {
+    for (const read of ["ARTS['ff'].art(0)", 'ARTS.ff.art(0)', "ARTS['f' + 'f'].art(0)", 'ff.art(0)'])
+      expect(readArtIndex(`${cardArtTs()}export const fallback = () => ${read};\n`), read).toBeNull();
+  });
+
+  it('一覧と図柄の索引を let・var で宣言するか、中身を書き換えるなら読まない', () => {
+    expect(readTools(toolsTs().replace('const LIST', 'let LIST'))).toBeNull();
+    expect(readTools(toolsTs(ITEMS, 'export let TOOLS: readonly Tool[] = LIST;'))).toBeNull();
+    expect(readTools(toolsTs().replace('export const CATS', 'export var CATS'))).toBeNull();
+    expect(readTools(`${toolsTs()}LIST.push({ id: 'g' });\n`)).toBeNull();
+    expect(readTools(`${toolsTs()}TOOLS.sort();\n`)).toBeNull();
+    expect(readArtIndex(cardArtTs().replace('const ARTS', 'let ARTS'))).toBeNull();
   });
 
   it('関連ツールの選び方が、いま動いているものと違う版では絞らない', () => {

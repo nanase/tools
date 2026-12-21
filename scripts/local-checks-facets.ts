@@ -16,8 +16,10 @@ export const ART_INDEX = 'src/data/card-art.ts';
 export const ART_GLOB = 'src/scripts/card-arts.ts';
 export const TOOL_CARD = 'src/components/ToolCard.astro';
 export const RELATED = 'src/components/RelatedTools.astro';
+/** ツールのページの枠。関連ツール（RELATED）を、ページ自身の id で出す */
+export const TOOL_LAYOUT = 'src/components/ToolLayout.astro';
 /** ページ自身のページ名と説明文を一覧から引く部品 */
-export const SELF_READERS = ['src/components/ToolLayout.astro', 'src/layouts/SiteLayout.astro'];
+export const SELF_READERS = [TOOL_LAYOUT, 'src/layouts/SiteLayout.astro'];
 
 /** 構文木の式から、as・satisfies・括弧を外す */
 function bare(e: ts.Expression): ts.Expression {
@@ -26,16 +28,28 @@ function bare(e: ts.Expression): ts.Expression {
   return x;
 }
 
-/** const <name> = … の初期化の式。トップレベルにただ 1 つ無ければ null */
+/**
+ * const <name> = … の初期化の式。トップレベルにただ 1 つ無ければ null。
+ * let・var で宣言していても null（あとで書き換えると、読んだ値と出る値が違う）
+ */
 function topConst(sf: ts.SourceFile, name: string): ts.Expression | null {
   const hits: ts.Expression[] = [];
+  let other = false;
   for (const st of sf.statements) {
     if (!ts.isVariableStatement(st)) continue;
+    const isConst = (st.declarationList.flags & ts.NodeFlags.Const) !== 0;
     for (const d of st.declarationList.declarations)
-      if (ts.isIdentifier(d.name) && d.name.text === name && d.initializer) hits.push(d.initializer);
+      if (ts.isIdentifier(d.name) && d.name.text === name) {
+        if (isConst && d.initializer) hits.push(d.initializer);
+        else other = true;
+      }
   }
-  return hits.length === 1 ? (hits[0] as ts.Expression) : null;
+  return hits.length === 1 && !other ? (hits[0] as ts.Expression) : null;
 }
+
+/** n の中に、test に当たる節があるか */
+const someNode = (n: ts.Node, test: (x: ts.Node) => boolean): boolean =>
+  test(n) || ts.forEachChild(n, (c) => (someNode(c, test) ? true : undefined)) === true;
 
 /** 名前で書いたプロパティの名前。計算した名前などは null */
 const propName = (n: ts.PropertyName): string | null =>
@@ -114,6 +128,19 @@ export function readTools(text: string): ToolsData | null {
     items.push(item as ToolItem);
   }
   if (new Set(items.map((t) => t.id)).size !== items.length) return null;
+  // CATS・LIST・TOOLS は、宣言と型（typeof）と TOOLS = LIST のほかで使わない。LIST.push(…) や TOOLS.sort() で中身を変えると、
+  // 読んだ配列と出る一覧が違う
+  const names = new Set(['CATS', 'LIST', 'TOOLS']);
+  const misuse = someNode(
+    sf,
+    (n) =>
+      ts.isIdentifier(n) &&
+      names.has(n.text) &&
+      !(n.parent && ts.isVariableDeclaration(n.parent) && n.parent.name === n) &&
+      !(n.parent && ts.isTypeQueryNode(n.parent)) &&
+      n !== tools,
+  );
+  if (misuse) return null;
   const rest = cut(text, [
     { start: cats.getStart(sf), end: cats.getEnd(), mark: '<CATS>' },
     { start: list.getStart(sf), end: list.getEnd(), mark: '<LIST>' },
@@ -154,16 +181,17 @@ export interface ArtIndex {
 
 /**
  * card-art.ts を読む。図柄は `import * as <キー> from '…'` と、ARTS の短縮のプロパティ（`sq,`）か `<キー>: <名前>,` の組。
- * ARTS の中に、名前空間の import で読んだものでない値があれば null
+ * ARTS の中に、名前空間の import で読んだものでない値があれば null。
+ * 同じ図柄のファイルをほかの import でも読んでいないかは、道筋を解決する呼び出し側が確かめる
  */
 export function readArtIndex(text: string): ArtIndex | null {
   const sf = ts.createSourceFile('card-art.ts', text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
-  const ns = new Map<string, { spec: string; start: number; end: number }>();
+  const ns = new Map<string, { spec: string; start: number; end: number; node: ts.Node }>();
   for (const st of sf.statements) {
     if (!ts.isImportDeclaration(st) || !ts.isStringLiteralLike(st.moduleSpecifier)) continue;
     const b = st.importClause?.namedBindings;
     if (!st.importClause?.isTypeOnly && !st.importClause?.name && b && ts.isNamespaceImport(b))
-      ns.set(b.name.text, { spec: st.moduleSpecifier.text, start: st.getStart(sf), end: st.getEnd() });
+      ns.set(b.name.text, { spec: st.moduleSpecifier.text, start: st.getStart(sf), end: st.getEnd(), node: st });
   }
   const init = topConst(sf, 'ARTS');
   const arts = init && bare(init);
@@ -190,13 +218,19 @@ export function readArtIndex(text: string): ArtIndex | null {
     const nl = /^\r?\n/.exec(text.slice(imp.end))?.[0].length ?? 0;
     spans.push({ start: imp.start, end: imp.end + nl, mark: '' });
   }
-  // 図柄の名前を ARTS の外でも使っていれば、絞れない（その図柄を ARTS を通さずに読む）
-  const outside = (n: ts.Node): boolean =>
-    (ts.isIdentifier(n) &&
-      used.has(n.text) &&
-      !(n.parent && (ts.isNamespaceImport(n.parent) || n.parent.parent === arts || n.parent === arts))) ||
-    ts.forEachChild(n, (c) => (outside(c) ? true : undefined)) === true;
-  if (outside(sf)) return null;
+  // ARTS と図柄の import の外で、図柄の名前かキーを使っていれば絞れない。
+  // 図柄を ARTS を通さずに読むか（sq.art(0)）、特定のキーを読む（ARTS['sq']・ARTS.sq・ART.sq）。
+  // ARTS[…] の中も名前（key）だけを許す（ARTS['s' + 'q'] のような式を読まない）
+  const words = new Set([...used, ...specs.keys()]);
+  const kept = new Set<ts.Node>([arts, ...[...used].map((n) => ns.get(n)?.node as ts.Node)]);
+  const walk = (n: ts.Node): boolean => {
+    if (kept.has(n)) return false;
+    if ((ts.isIdentifier(n) || ts.isStringLiteralLike(n) || ts.isPrivateIdentifier(n)) && words.has(n.text))
+      return true;
+    if (ts.isElementAccessExpression(n) && !ts.isIdentifier(bare(n.argumentExpression))) return true;
+    return ts.forEachChild(n, (c) => (walk(c) ? true : undefined)) === true;
+  };
+  if (walk(sf)) return null;
   spans.push({ start: arts.getStart(sf), end: arts.getEnd(), mark: '<ARTS>' });
   return { specs, rest: cut(text, spans) };
 }

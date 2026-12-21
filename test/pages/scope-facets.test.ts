@@ -1,33 +1,63 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
-import { beforeAll, describe, expect, it } from 'vitest';
-import { CARD_KEYS } from '../../scripts/local-checks-facets';
-import Rail from '../../src/components/Rail.astro';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { CARD_KEYS, SELF_KEYS } from '../../scripts/local-checks-facets';
 import ToolCard from '../../src/components/ToolCard.astro';
+import { ART } from '../../src/data/card-art';
 import { BASE, ORIGIN } from '../../src/data/redirects';
 import { TOOLS } from '../../src/data/tools';
+import Page from '../../src/pages/timer555.astro';
 
 /*
  * 崩れの検査の範囲（scripts/local-checks-scope.ts）は、一覧（data/tools.ts）を読み手ごとの値だけで数える。
- * ここでは、数えない値が実際の出力に出ないことを部品を描いて確かめる。部品の使い方を変えてここが落ちたら、
- * scripts/local-checks-facets.ts の用途の表も直す
+ * ここでは、数えない値が実際の出力に出ないことを、部品とツールのページを描いて確かめる。
+ * ページは、ツールのページの枠（ToolLayout）・SiteLayout・関連ツール（RelatedTools）・カード（ToolCard）・上部の帯（Rail）を通る。
+ * 部品の使い方を変えてここが落ちたら、scripts/local-checks-facets.ts と scripts/local-checks-scope.ts の用途の表も直す
  */
+
+/** 描くページ。r が 4 件あり、関連ツールが r だけで決まる */
+const PAGE = 'timer555';
+
+// 一覧を描くたびに入れ替えられるようにする（部品は描くときに TOOLS を読む）
+vi.mock('../../src/data/tools', async (original) => {
+  const m = await original<typeof import('../../src/data/tools')>();
+  return { ...m, TOOLS: [...m.TOOLS] };
+});
+type Tool = (typeof TOOLS)[number];
+const REAL: Tool[] = [...TOOLS];
+const setTools = (list: readonly Tool[]) => (TOOLS as Tool[]).splice(0, TOOLS.length, ...list);
+
 let container: AstroContainer;
 beforeAll(async () => {
   container = await AstroContainer.create({ astroConfig: { site: ORIGIN, base: BASE } });
 });
 
-/** ツールの項目の、指定した値だけを別の値にしたもの */
-const vary = (t: (typeof TOOLS)[number], keys: readonly string[]) => {
+const artKeys = Object.keys(ART);
+/** ほかの有効な図柄のキー */
+const otherArt = (k: string) => artKeys.find((x) => x !== k) as string;
+
+/** ツールの項目の、指定した値だけを別の値にしたもの。ic は別の有効な図柄にする */
+const vary = (t: Tool, keys: readonly string[]): Tool => {
   const out: Record<string, unknown> = { ...t };
-  for (const k of keys) out[k] = Array.isArray(out[k]) ? ['x'] : `${String(out[k])}-別`;
-  return out as unknown as (typeof TOOLS)[number];
+  for (const k of keys) out[k] = k === 'ic' ? otherArt(t.ic) : Array.isArray(out[k]) ? ['x'] : `${String(out[k])}-別`;
+  return out as unknown as Tool;
 };
 
-/** メニュー（#menu）の中を外した HTML */
-const outsideMenu = (html: string) => html.replace(/<div class="menu" id="menu"[\s\S]*<\/header>/, '</header>');
+/** メニュー（#menu の要素）を外した HTML。div の入れ子を数えて閉じタグを探す */
+function outsideMenu(html: string): string {
+  const start = html.indexOf('<div class="menu" id="menu"');
+  if (start < 0) throw new Error('#menu がない');
+  const tag = /<div\b|<\/div>/g;
+  tag.lastIndex = start;
+  let depth = 0;
+  for (let m = tag.exec(html); m; m = tag.exec(html)) {
+    depth += m[0] === '</div>' ? -1 : 1;
+    if (depth === 0) return html.slice(0, start) + html.slice(tag.lastIndex);
+  }
+  throw new Error('#menu が閉じていない');
+}
 
 describe('関連ツールのカード（ToolCard、絞り込みなし）', () => {
-  const t = TOOLS[0] as (typeof TOOLS)[number];
+  const t = TOOLS[0] as Tool;
   const others = Object.keys(t).filter((k) => !(CARD_KEYS as readonly string[]).includes(k));
 
   it('指紋に入れない値（c・k・r）を変えても、出力は変わらない', async () => {
@@ -39,24 +69,68 @@ describe('関連ツールのカード（ToolCard、絞り込みなし）', () =>
 
   it('指紋に入れる値を変えると、出力が変わる', async () => {
     const a = await container.renderToString(ToolCard, { props: { t } });
-    for (const k of CARD_KEYS.filter((x) => x !== 'ic')) {
+    for (const k of CARD_KEYS) {
       const b = await container.renderToString(ToolCard, { props: { t: vary(t, [k]) } });
       expect(b, k).not.toBe(a);
     }
   });
 });
 
-describe('上部の帯（Rail）', () => {
-  it('現在地のツールを変えても、メニューの外は変わらない（一覧の値はメニューの中だけに出る）', async () => {
-    const ids = [TOOLS[0]?.id, TOOLS.find((t) => t.c !== TOOLS[0]?.c)?.id, undefined];
-    const outs = await Promise.all(
-      ids.map(async (current) =>
-        outsideMenu(await container.renderToString(Rail, { props: { current, page: '名前' } })),
-      ),
-    );
-    expect(outs[0]).toContain('class="rail"');
-    expect(outs[0]).not.toContain('id="menu"');
-    for (const o of outs) expect(o).toBe(outs[0]);
-    for (const t of TOOLS.slice(0, 5)) expect(outs[0]).not.toContain(t.t);
+describe('ツールのページ（メニューの外）', () => {
+  const self = REAL.find((t) => t.id === PAGE) as Tool;
+  const related = new Set<string>(self.r);
+  const render = async (list: readonly Tool[]) => {
+    setTools(list);
+    try {
+      return outsideMenu(await container.renderToString(Page));
+    } finally {
+      setTools(REAL);
+    }
+  };
+  /** 指紋に入れない値をすべて変え、ツールを 1 つ足した一覧。自身は SELF_KEYS、関連ツールは CARD_KEYS と自身の r だけが残る */
+  const unseen = (): Tool[] => [
+    ...REAL.map((t) =>
+      t.id === PAGE
+        ? vary(t, ['c', 'ic', 'k'])
+        : related.has(t.id)
+          ? vary(t, ['c', 'k', 'r'])
+          : vary(t, ['c', 't', 'd', 'ic', 'k', 'r']),
+    ),
+    { ...(REAL[1] as Tool), id: 'added-tool' as Tool['id'] },
+  ];
+
+  it('r が 4 件あり、関連ツールが r だけで決まる', () => {
+    expect(self.r).toHaveLength(4);
+  });
+
+  it('指紋に入れない値を変えても、メニューの外は変わらない', async () => {
+    const a = await render(REAL);
+    expect(a).toContain('class="rail"');
+    expect(a).toContain(self.t);
+    expect(await render(unseen())).toBe(a);
+  });
+
+  it('ほかのツールの r を変えても、メニューを含めて変わらない（メニューの単位は r を数えない）', async () => {
+    setTools(REAL);
+    const a = await container.renderToString(Page);
+    setTools(REAL.map((t) => (t.id === PAGE ? t : vary(t, ['r']))));
+    try {
+      expect(await container.renderToString(Page)).toBe(a);
+    } finally {
+      setTools(REAL);
+    }
+  });
+
+  it('自身の SELF_KEYS と、関連ツールの CARD_KEYS を変えると、メニューの外が変わる', async () => {
+    const a = await render(REAL);
+    for (const k of SELF_KEYS.filter((x) => x !== 'id')) {
+      const b = await render(REAL.map((t) => (t.id === PAGE ? vary(t, [k]) : t)));
+      expect(b, `自身の ${k}`).not.toBe(a);
+    }
+    const first = self.r[0] as string;
+    for (const k of CARD_KEYS.filter((x) => x !== 'id')) {
+      const b = await render(REAL.map((t) => (t.id === first ? vary(t, [k]) : t)));
+      expect(b, `関連ツールの ${k}`).not.toBe(a);
+    }
   });
 });

@@ -40,6 +40,7 @@ import {
   SELF_READERS,
   selfOf,
   TOOL_CARD,
+  TOOL_LAYOUT,
   TOOLS_FILE,
   type ToolsData,
 } from './local-checks-facets';
@@ -300,6 +301,8 @@ export interface Groups {
   arts: ArtIndex | null;
   /** ページ → 一覧と図柄の索引の使い方 */
   use: Map<string, Use>;
+  /** メニューの単位で一覧を読むファイルが、MENU_ROOTS と MENU_PARTS だけか。違えば、メニューの単位は一覧をファイル全体で数える */
+  menuToolsOk: boolean;
 }
 
 /** ページが一覧と図柄の索引をどう使うか */
@@ -308,14 +311,20 @@ export interface Use {
   keys: Set<string> | null;
   /** 本文で一覧（tools.ts）を値として読むファイル */
   toolsBy: string[];
+  /** 関連ツールの枠（RELATED）を読むのが、ツールのページの枠（TOOL_LAYOUT）だけか。枠はページ自身の id で関連ツールを出す */
+  relatedOk: boolean;
 }
 
 /** 図柄のブラウザ側の読み手（ToolCard の script）。ここからしか図柄の表（card-arts.ts）を読まなければ、キーで絞れる */
 const ART_GLOB_READERS = ['src/scripts/card-motion.ts', 'src/scripts/card-worker.ts'];
 
+/** 関連ツールの枠（RELATED）を読むのが、ツールのページの枠だけか。枠を読まなければ true */
+const relatedOkOf = (by: Map<string, Set<string>>): boolean =>
+  [...(by.get(RELATED) ?? [])].every((f) => f === TOOL_LAYOUT);
+
 /**
- * ページが本文に出す図柄のキー。カードの部品（ToolCard）を関連ツールの枠だけが読み、図柄の索引と表を
- * カードの部品とその script だけが読むなら、関連ツールのカードの図柄。カードを読まなければ空。ほかは null（全部）
+ * ページが本文に出す図柄のキー。カードの部品（ToolCard）を関連ツールの枠だけが読み、関連ツールの枠をツールのページの枠だけが読み、
+ * 図柄の索引と表をカードの部品とその script だけが読むなら、関連ツールのカードの図柄。カードを読まなければ空。ほかは null（全部）
  */
 function keysOf(p: string, by: Map<string, Set<string>>, tools: ToolsData | null): Set<string> | null {
   const from = (f: string) => [...(by.get(f) ?? [])];
@@ -325,6 +334,7 @@ function keysOf(p: string, by: Map<string, Set<string>>, tools: ToolsData | null
   const motionBy = ART_GLOB_READERS.flatMap(from).filter((f) => !ART_GLOB_READERS.includes(f));
   if (!cardBy.length && !artBy.length && !globBy.length) return new Set();
   const narrow =
+    relatedOkOf(by) &&
     cardBy.every((f) => f === RELATED) &&
     artBy.every((f) => f === TOOL_CARD) &&
     globBy.every((f) => ART_GLOB_READERS.includes(f)) &&
@@ -349,7 +359,8 @@ export const RELATED_FILE = 'src/lib/page/related.ts';
 
 /**
  * 図柄の索引（card-art.ts）を読み、図柄の表（card-arts.ts）の glob が同じキーで同じファイルを指すことを確かめる。
- * 読めないか食い違えば null（絞らない）
+ * 読めないか食い違えば null（絞らない）。索引か表が同じ図柄のファイルを 2 度読んでいても null。
+ * 範囲を絞るときは、索引と表から図柄のファイルへ進む辺を落とすので、ARTS の外の import（別の名前で読んだ図柄）まで落ちる
  */
 function artIndexOf(tree: Tree, aliases: [string, string][]): { index: ArtIndex; files: Map<string, string> } | null {
   if (tree.oid(ART_INDEX) === undefined || tree.oid(ART_GLOB) === undefined) return null;
@@ -371,6 +382,17 @@ function artIndexOf(tree: Tree, aliases: [string, string][]): { index: ArtIndex;
     byKey.set(k, f);
   }
   if (byKey.size !== files.size || [...files].some(([k, f]) => byKey.get(k) !== f)) return null;
+  const artSet = new Set(files.values());
+  for (const [from, onlyGlob] of [
+    [ART_INDEX, false],
+    [ART_GLOB, true],
+  ] as const) {
+    const hits = specsOf(tree, from)
+      .filter((x) => !x.type && (!onlyGlob || x.glob))
+      .flatMap((x) => resolveSpec(tree, aliases, from, x))
+      .filter((f) => artSet.has(f));
+    if (new Set(hits).size !== hits.length) return null;
+  }
   return { index, files };
 }
 
@@ -419,10 +441,14 @@ export function groupsOf(tree: Tree, opts: ScopeOpts = {}): Groups {
       set = closure(tree, aliases, rs, false, prune, by);
     }
     own.set(p, set);
-    use.set(p, { keys, toolsBy: [...(by.get(TOOLS_FILE) ?? [])].sort() });
+    use.set(p, { keys, toolsBy: [...(by.get(TOOLS_FILE) ?? [])].sort(), relatedOk: relatedOkOf(byAll) });
   }
   const reached = new Map([...own].map(([p, set]) => [p, new Set(set)]));
-  const menu = closure(tree, aliases, [...menuRoots, ...MENU_PARTS]);
+  const menuBy = new Map<string, Set<string>>();
+  const menu = closure(tree, aliases, [...menuRoots, ...MENU_PARTS], false, undefined, menuBy);
+  const menuToolsOk = [...(menuBy.get(TOOLS_FILE) ?? [])].every(
+    (f) => MENU_ROOTS.includes(f) || MENU_PARTS.includes(f),
+  );
   /** 型だけの読み込みもたどったファイル。ここにだけあるものは型で、ページの描画に効かない */
   const typed = closure(tree, aliases, [...globalRoots, ...menuRoots, ...[...roots.values()].flat()], true);
   /** 部品の見本（公開しないページ）からたどれるファイル。ページからたどれなければ、どのページにも入れない */
@@ -449,7 +475,7 @@ export function groupsOf(tree: Tree, opts: ScopeOpts = {}): Groups {
     }
   }
   for (const set of own.values()) for (const f of global) set.delete(f);
-  return { pages, own, global, menu, unreached, reached, tools, arts, use };
+  return { pages, own, global, menu, unreached, reached, tools, arts, use, menuToolsOk };
 }
 
 /* ---------- 中身の数え方 ---------- */
@@ -502,19 +528,22 @@ const sha = (s: string): string => createHash('sha256').update(s).digest('hex');
 
 /**
  * 一覧（tools.ts）のうち、page の unit に効く部分。読めないか、知らない読み手がいれば null（ファイル全体）。
- * - 本文: 残りのコードと、読み手ごとの値（ページ自身・関連ツールのカード）。カードの部品はデータを持たず、メニューの部品の分は入れない
- * - メニュー: 残りのコードと、カテゴリと r を除いた全項目と、現在地
+ * - 本文: 残りのコードと、読み手ごとの値（ページ自身・関連ツールのカード）。カードの部品はデータを持たず、メニューの部品の分は入れない。
+ *   関連ツールの枠をツールのページの枠のほかが読むか、ツールのページでないのに枠を読めば null
+ * - メニュー: 残りのコードと、カテゴリと r を除いた全項目と、現在地。メニューで一覧を読むのが MENU_ROOTS と MENU_PARTS のほかにあれば null
  */
 export function toolsFingerprint(g: Groups, page: string, unit: Unit): string | null {
   const d = g.tools;
   if (!d) return null;
   // m は数え方の印。数え方を変えたら上げ、前の数え方の記録と取り違えないようにする
-  if (unit === 'menu') return JSON.stringify({ m: 'tools-menu-1', rest: d.rest, menu: menuOf(d), current: page });
+  if (unit === 'menu')
+    return g.menuToolsOk ? JSON.stringify({ m: 'tools-menu-1', rest: d.rest, menu: menuOf(d), current: page }) : null;
+  const use = g.use.get(page);
   const parts: Record<string, unknown> = { m: 'tools-1', rest: d.rest };
-  for (const f of g.use.get(page)?.toolsBy ?? []) {
+  for (const f of use?.toolsBy ?? []) {
     if (f === TOOL_CARD || MENU_PARTS.includes(f)) continue;
     if (SELF_READERS.includes(f)) parts.self = selfOf(d, page);
-    else if (f === RELATED && selfOf(d, page)) parts.cards = cardsOf(relatedOf(d.items, page));
+    else if (f === RELATED && use?.relatedOk && selfOf(d, page)) parts.cards = cardsOf(relatedOf(d.items, page));
     else return null;
   }
   return JSON.stringify(parts);
