@@ -1,5 +1,6 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { fakeAudio, pageClock } from '../../scripts/behavior-page';
+import { DERIVE_KEEP, deriveExpr, fakeAudio, pageClock } from '../../scripts/behavior-page';
 
 /** fakeAudio を差し込んだ偽の大域。時刻は now で進める */
 function setup() {
@@ -157,5 +158,19 @@ describe('pageClock', () => {
     expect(at.slice(0, 7)).toEqual([0, 0, 0, 0, 0, 4, 8]);
     expect(clock()).toBe(20);
     expect(w.__behaviorIdle()).toBe(true);
+  });
+});
+
+describe('deriveExpr', () => {
+  it('DERIVE_KEEP の群をページの中の derive に渡す。挙げていないページは空', () => {
+    expect(deriveExpr('impact', 'settings:/tools/impact/', -1, 1)).toMatch(/\(".*", -1, 1, \["p-q"\]\)$/);
+    expect(deriveExpr('index', 'settings:/tools/', 1, 2)).toMatch(/, 1, 2, \[\]\)$/);
+  });
+
+  it('DERIVE_KEEP の id は、そのページの選択肢の行（ChoiceRow の k）にある', () => {
+    for (const [page, ids] of Object.entries(DERIVE_KEEP)) {
+      const astro = readFileSync(new URL(`../../src/pages/${page}.astro`, import.meta.url), 'utf8');
+      for (const id of ids) expect(astro, `${page} の ${id}`).toMatch(new RegExp(`k="${id.replace(/^p-/, '')}"`));
+    }
   });
 });

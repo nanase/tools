@@ -34,7 +34,7 @@ import { existsSync, mkdirSync, readdirSync, realpathSync, rmSync, statSync, uti
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { derive } from './behavior-page';
+import { deriveExpr } from './behavior-page';
 import { chromeBin } from './headless';
 import { expandAll, menuShown } from './layout-page';
 import { failUsage, inside, needEmptyDir, takeFlag, takeOpt } from './lib/cli';
@@ -384,9 +384,9 @@ function visit(
         errors: [],
       };
       if (forDerive) {
-        const a = await h.run<string | null>(`(${derive})(${JSON.stringify(h.key)}, -1, 1)`);
+        const a = await h.run<string | null>(deriveExpr(page, h.key, -1, 1));
         await h.advance(100);
-        const b = await h.run<string | null>(`(${derive})(${JSON.stringify(h.key)}, 1, 2)`);
+        const b = await h.run<string | null>(deriveExpr(page, h.key, 1, 2));
         res.derived = [a, b];
         res.errors = [...h.errors];
         return res;
