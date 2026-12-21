@@ -42,6 +42,8 @@ import {
   groupsOf,
   type Need,
   pagesOf,
+  RELATED_FILE,
+  type ScopeOpts,
   scopeOf,
   type Tree,
   UNIT_JA,
@@ -65,10 +67,12 @@ function usage(msg?: string): never {
 const git = (args: string[]): string => gitIn(ROOT, args);
 const gitTree = (rev: string): Tree => gitTreeIn(ROOT, rev);
 const mergeBase = (rev: string): string => git(['merge-base', rev, 'HEAD']).trim();
+/** 範囲の計算の設定。関連ツールの選び方は、いま動いている版（作業ツリー）と同じ版でだけ絞る */
+const OPTS: ScopeOpts = { related: readFileSync(resolve(ROOT, RELATED_FILE), 'utf8') };
 
 /** 範囲を計算する */
 function scopeFrom(base: string): Map<string, Need> {
-  return scopeOf(gitTree(base), gitTree('HEAD'));
+  return scopeOf(gitTree(base), gitTree('HEAD'), OPTS);
 }
 
 /** 範囲に入った理由の行 */
@@ -127,7 +131,7 @@ const head = git(['rev-parse', 'HEAD']).trim();
 if (spawnSync('git', ['fetch', '--quiet', 'origin', 'main'], { cwd: ROOT, stdio: 'inherit' }).status !== 0)
   console.error('origin の main を取りに行けませんでした。手元の origin/main で範囲を決めます');
 const headTree = gitTree('HEAD');
-const scope = scopeOf(gitTree(mergeBase('origin/main')), headTree);
+const scope = scopeOf(gitTree(mergeBase('origin/main')), headTree, OPTS);
 const allPages = pagesOf(headTree);
 const unreached = groupsOf(headTree).unreached;
 if (unreached.length)

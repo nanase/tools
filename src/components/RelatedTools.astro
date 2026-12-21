@@ -1,6 +1,6 @@
 ---
-import { RELATED_MAX } from '@lib/page/related';
-/** 関連ツール。並びは data/tools.ts の r、出力する件数の上限は lib/page/related.ts、幅に合わせた表示件数は lib/page/tool-page.ts */
+/** 関連ツール。並びと件数の上限は lib/page/related.ts の relatedOf、幅に合わせた表示件数は lib/page/tool-page.ts */
+import { relatedOf } from '@lib/page/related';
 import { TOOLS, type ToolId } from '../data/tools';
 import Panel from './Panel.astro';
 import ToolCard from './ToolCard.astro';
@@ -9,15 +9,7 @@ interface Props {
   current: ToolId;
 }
 const { current } = Astro.props;
-const self = TOOLS.find((t) => t.id === current);
-if (!self) throw new Error(`ツールがない: ${current}`);
-/* r の順、足りなければ同じカテゴリ、ほかのカテゴリの順で埋める */
-const pub = TOOLS.filter((t) => t.id !== current);
-const list = [
-  ...self.r.map((id) => pub.find((t) => t.id === id)).filter((t) => t !== undefined),
-  ...pub.filter((t) => t.c === self.c && !self.r.includes(t.id)),
-  ...pub.filter((t) => t.c !== self.c && !self.r.includes(t.id)),
-].slice(0, RELATED_MAX);
+const list = relatedOf(TOOLS, current);
 ---
 <Panel hid="hd-rel" title="関連ツール" class="rel" fixed>
   <a slot="aux" class="aux" href={import.meta.env.BASE_URL}>すべてのツール</a>

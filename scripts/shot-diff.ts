@@ -30,7 +30,17 @@
  * - 差は気にしない。差があっても終了コードは 0。撮れないページか、1 組も撮れなかったときは 1、引数の誤りは 2
  */
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readdirSync, realpathSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  statSync,
+  utimesSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -42,7 +52,7 @@ import { git as gitIn, gitTree } from './lib/git-tree';
 import { crop, decodePng, encodePng, type Image } from './lib/png';
 import { release, tryLock } from './lib/repo-lock';
 import { sleepSync } from './lib/sleep';
-import { pagesOf, scopeOf } from './local-checks-scope';
+import { pagesOf, RELATED_FILE, scopeOf } from './local-checks-scope';
 import { launchBrowser, openPage, type PageHandle, serveDist } from './page-driver';
 
 const ROOT = realpathSync(fileURLToPath(new URL('..', import.meta.url)));
@@ -273,7 +283,11 @@ else {
   const [bt, ht] = [gitTree(ROOT, base), gitTree(ROOT, head)];
   const now = new Set(pagesOf(ht));
   /* 範囲は比べる版のページだけを数えるので、基準の版にだけあるページ（消したページ）を足す */
-  pages = [...gallery, ...scopeOf(bt, ht).keys(), ...pagesOf(bt).filter((p) => !now.has(p))];
+  pages = [
+    ...gallery,
+    ...scopeOf(bt, ht, { related: readFileSync(join(ROOT, RELATED_FILE), 'utf8') }).keys(),
+    ...pagesOf(bt).filter((p) => !now.has(p)),
+  ];
 }
 /* ページ名の形だけを通す。./impact のような名前は、ページ名で引く表（DERIVE_KEEP など）に当たらない */
 for (const p of pages)

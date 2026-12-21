@@ -11,9 +11,11 @@
  *   - 部品の見本（src/gallery/）と、見本からだけたどれるファイルは、どのページにも入れない（見本は崩れの検査で開かない）
  * - ページのハッシュは、そのファイルの道筋と中身から作る。中身はふつう git の blob の id。
  *   package.json と崩れの検査の許可リストだけは、ページに効く部分に絞ってから数える（fingerprint）
+ *   - ツールの一覧と図柄の索引も、ページに効く部分（読む部品ごとの値・出すカードの図柄）に絞る（scripts/local-checks-facets.ts）。
+ *     図柄の索引と図柄の表から図柄のファイルへ進む辺も、出すカードの図柄のキーだけをたどる
  * - ハッシュはページごとに 2 つ。本文（崩れの検査の 既定・a・b）と、メニュー（同じく メニュー）
  *   - 本文は、上の描画に関わるファイルのうち、メニューの表示にだけ使うもの（MENU_ROOTS からだけたどれるもの）を除いたもの
- *   - メニューは、本文のハッシュと、MENU_ROOTS からたどったファイル。メニューは本文と同じ HTML の中にあるので、本文に効くものはメニューにも効く
+ *   - メニューは、本文のハッシュと、MENU_ROOTS と MENU_PARTS からたどったファイル。メニューは本文と同じ HTML の中にあるので、本文に効くものはメニューにも効く
  * - 範囲は、main から分かれた点とブランチの先とで、ハッシュの違うページと単位（本文・メニュー）
  *   - 文書だけの変更・どのページからもたどれない .md の変更ではハッシュが変わらない
  *   - main を取り込んでも、範囲のページに効くファイルが変わらなければハッシュは変わらない
@@ -24,6 +26,23 @@
 import { createHash } from 'node:crypto';
 import postcss from 'postcss';
 import ts from 'typescript';
+import { relatedOf } from '../src/lib/page/related';
+import {
+  ART_GLOB,
+  ART_INDEX,
+  type ArtIndex,
+  cardsOf,
+  globArtKey,
+  menuOf,
+  RELATED,
+  readArtIndex,
+  readTools,
+  SELF_READERS,
+  selfOf,
+  TOOL_CARD,
+  TOOLS_FILE,
+  type ToolsData,
+} from './local-checks-facets';
 
 /** git の 1 つの版のファイル。道筋はリポジトリの直下から / で区切る */
 export interface Tree {
@@ -48,6 +67,11 @@ export const GLOBAL_ROOTS = ['astro.config.ts', 'scripts/node.ts', 'scripts/layo
  * ここからだけたどれるファイルは、すべてのページのメニューに効き、本文には効かない
  */
 export const MENU_ROOTS = ['src/pages/menu-art.json.ts'];
+/**
+ * メニューを HTML に出す部品。ここからたどれるファイルはメニューの単位にも入る（本文にも入る）。
+ * ここが一覧（tools.ts）を読む分は、本文の指紋に入れず、メニューの指紋に入れる（閉じたメニューは本文の検査で見ない）
+ */
+export const MENU_PARTS = ['src/components/Rail.astro'];
 /** 崩れの検査の許可リスト。ページごとに、そのページに当たる項目だけを数える */
 export const ALLOW_FILE = 'scripts/layout-allow.ts';
 /** 幅の境目の表 */
@@ -212,8 +236,21 @@ function specsOf(tree: Tree, path: string): Spec[] {
   return specs;
 }
 
-/** roots から import をたどったファイル（roots を含む）。types を付けると、型だけの読み込みもたどる */
-export function closure(tree: Tree, aliases: [string, string][], roots: readonly string[], types = false): Set<string> {
+/** 閉包の辺を落とすか。from から指定 s で to へ進むのをやめるとき true */
+type Prune = (from: string, s: Spec, to: string) => boolean;
+
+/**
+ * roots から import をたどったファイル（roots を含む）。types を付けると、型だけの読み込みもたどる。
+ * prune で辺を落とせる。by を渡すと、たどった辺を「先 → 元の集合」で書き足す
+ */
+export function closure(
+  tree: Tree,
+  aliases: [string, string][],
+  roots: readonly string[],
+  types = false,
+  prune?: Prune,
+  by?: Map<string, Set<string>>,
+): Set<string> {
   const seen = new Set<string>();
   const stack = roots.filter((r) => tree.oid(r) !== undefined);
   while (stack.length) {
@@ -222,7 +259,11 @@ export function closure(tree: Tree, aliases: [string, string][], roots: readonly
     seen.add(f);
     for (const s of specsOf(tree, f)) {
       if (s.type && !types) continue;
-      for (const g of resolveSpec(tree, aliases, f, s)) if (!seen.has(g)) stack.push(g);
+      for (const g of resolveSpec(tree, aliases, f, s)) {
+        if (prune?.(f, s, g)) continue;
+        if (by) by.set(g, (by.get(g) ?? new Set()).add(f));
+        if (!seen.has(g)) stack.push(g);
+      }
     }
   }
   return seen;
@@ -253,10 +294,87 @@ export interface Groups {
   unreached: string[];
   /** ページ → ページの .astro から import でたどれるファイル（補ったものを除き、全ページに効くものを含む） */
   reached: Map<string, Set<string>>;
+  /** 一覧（tools.ts）。読めなければ null（ファイル全体で数える） */
+  tools: ToolsData | null;
+  /** 図柄の索引（card-art.ts）。読めなければ null（ファイル全体で数える） */
+  arts: ArtIndex | null;
+  /** ページ → 一覧と図柄の索引の使い方 */
+  use: Map<string, Use>;
+}
+
+/** ページが一覧と図柄の索引をどう使うか */
+export interface Use {
+  /** 本文に出す図柄のキー。null なら全部（絞れない） */
+  keys: Set<string> | null;
+  /** 本文で一覧（tools.ts）を値として読むファイル */
+  toolsBy: string[];
+}
+
+/** 図柄のブラウザ側の読み手（ToolCard の script）。ここからしか図柄の表（card-arts.ts）を読まなければ、キーで絞れる */
+const ART_GLOB_READERS = ['src/scripts/card-motion.ts', 'src/scripts/card-worker.ts'];
+
+/**
+ * ページが本文に出す図柄のキー。カードの部品（ToolCard）を関連ツールの枠だけが読み、図柄の索引と表を
+ * カードの部品とその script だけが読むなら、関連ツールのカードの図柄。カードを読まなければ空。ほかは null（全部）
+ */
+function keysOf(p: string, by: Map<string, Set<string>>, tools: ToolsData | null): Set<string> | null {
+  const from = (f: string) => [...(by.get(f) ?? [])];
+  const cardBy = from(TOOL_CARD);
+  const artBy = from(ART_INDEX);
+  const globBy = from(ART_GLOB);
+  const motionBy = ART_GLOB_READERS.flatMap(from).filter((f) => !ART_GLOB_READERS.includes(f));
+  if (!cardBy.length && !artBy.length && !globBy.length) return new Set();
+  const narrow =
+    cardBy.every((f) => f === RELATED) &&
+    artBy.every((f) => f === TOOL_CARD) &&
+    globBy.every((f) => ART_GLOB_READERS.includes(f)) &&
+    motionBy.every((f) => f === TOOL_CARD);
+  const self = tools?.items.find((t) => t.id === p);
+  if (!narrow || !tools || !self) return null;
+  return new Set(relatedOf(tools.items, p).map((t) => t.ic));
 }
 
 /** ページごとに、描画に関わるファイルを集める */
-export function groupsOf(tree: Tree): Groups {
+/** 範囲の計算の設定 */
+export interface ScopeOpts {
+  /**
+   * いま動いている関連ツールの選び方（src/lib/page/related.ts）の中身。渡すと、木の related.ts がこれと違うときは
+   * 関連ツールで絞らない（ファイル全体で数える）。前後の画像比較のように、チェックアウトした版と違う 2 つの版を比べるときに要る
+   */
+  related?: string;
+}
+
+/** 関連ツールの選び方のファイル */
+export const RELATED_FILE = 'src/lib/page/related.ts';
+
+/**
+ * 図柄の索引（card-art.ts）を読み、図柄の表（card-arts.ts）の glob が同じキーで同じファイルを指すことを確かめる。
+ * 読めないか食い違えば null（絞らない）
+ */
+function artIndexOf(tree: Tree, aliases: [string, string][]): { index: ArtIndex; files: Map<string, string> } | null {
+  if (tree.oid(ART_INDEX) === undefined || tree.oid(ART_GLOB) === undefined) return null;
+  const index = readArtIndex(tree.read(ART_INDEX));
+  if (!index) return null;
+  const files = new Map<string, string>();
+  for (const [k, spec] of index.specs) {
+    const fs = resolveSpec(tree, aliases, ART_INDEX, { spec });
+    if (fs.length !== 1) return null;
+    files.set(k, fs[0] as string);
+  }
+  const globbed = specsOf(tree, ART_GLOB)
+    .filter((x) => x.glob)
+    .flatMap((x) => resolveSpec(tree, aliases, ART_GLOB, x));
+  const byKey = new Map<string, string>();
+  for (const f of globbed) {
+    const k = globArtKey(f);
+    if (byKey.has(k) && byKey.get(k) !== f) return null;
+    byKey.set(k, f);
+  }
+  if (byKey.size !== files.size || [...files].some(([k, f]) => byKey.get(k) !== f)) return null;
+  return { index, files };
+}
+
+export function groupsOf(tree: Tree, opts: ScopeOpts = {}): Groups {
   const aliases = aliasesOf(tree.read('tsconfig.json'));
   const pages = pagesOf(tree);
   const pageSet = new Set(pages);
@@ -270,12 +388,41 @@ export function groupsOf(tree: Tree): Groups {
     // ページ以外の出力（メニューの図柄の JSON・旧 URL の転送）は、全ページのメニューなどに効くとみなす
     else globalRoots.push(f);
   }
-  const own = new Map<string, Set<string>>();
-  for (const [p, rs] of roots) own.set(p, closure(tree, aliases, rs));
-  const reached = new Map([...own].map(([p, set]) => [p, new Set(set)]));
   const global = closure(tree, aliases, globalRoots);
   for (const f of GLOBAL_FILES) if (tree.oid(f) !== undefined) global.add(f);
-  const menu = closure(tree, aliases, menuRoots);
+  /** 関連ツールの選び方が、いま動いているものと同じか */
+  const relatedOk =
+    opts.related === undefined || (tree.oid(RELATED_FILE) !== undefined && tree.read(RELATED_FILE) === opts.related);
+  // 全ページに効く入口から一覧や図柄を読むなら、読み手が分からないので絞らない
+  const tools =
+    tree.oid(TOOLS_FILE) === undefined || global.has(TOOLS_FILE) || !relatedOk
+      ? null
+      : readTools(tree.read(TOOLS_FILE));
+  const artIdx = global.has(ART_INDEX) || global.has(ART_GLOB) || !relatedOk ? null : artIndexOf(tree, aliases);
+  const arts = artIdx?.index ?? null;
+  /** 図柄のキー → 図柄のファイル */
+  const artFiles = artIdx?.files ?? new Map<string, string>();
+  const own = new Map<string, Set<string>>();
+  const use = new Map<string, Use>();
+  for (const [p, rs] of roots) {
+    // まず絞らずにたどり、図柄をどこから読むかでキーを決める。決まれば、図柄へ進む辺をキーで絞ってたどり直す
+    const byAll = new Map<string, Set<string>>();
+    const all = closure(tree, aliases, rs, false, undefined, byAll);
+    const keys = arts ? keysOf(p, byAll, tools) : null;
+    let set = all;
+    let by = byAll;
+    if (keys) {
+      const drop = new Set([...artFiles].filter(([k]) => !keys.has(k)).map(([, f]) => f));
+      const prune: Prune = (from, s, to) =>
+        (from === ART_INDEX && drop.has(to)) || (from === ART_GLOB && !!s.glob && !keys.has(globArtKey(to)));
+      by = new Map();
+      set = closure(tree, aliases, rs, false, prune, by);
+    }
+    own.set(p, set);
+    use.set(p, { keys, toolsBy: [...(by.get(TOOLS_FILE) ?? [])].sort() });
+  }
+  const reached = new Map([...own].map(([p, set]) => [p, new Set(set)]));
+  const menu = closure(tree, aliases, [...menuRoots, ...MENU_PARTS]);
   /** 型だけの読み込みもたどったファイル。ここにだけあるものは型で、ページの描画に効かない */
   const typed = closure(tree, aliases, [...globalRoots, ...menuRoots, ...[...roots.values()].flat()], true);
   /** 部品の見本（公開しないページ）からたどれるファイル。ページからたどれなければ、どのページにも入れない */
@@ -302,7 +449,7 @@ export function groupsOf(tree: Tree): Groups {
     }
   }
   for (const set of own.values()) for (const f of global) set.delete(f);
-  return { pages, own, global, menu, unreached, reached };
+  return { pages, own, global, menu, unreached, reached, tools, arts, use };
 }
 
 /* ---------- 中身の数え方 ---------- */
@@ -353,11 +500,45 @@ export function allowFingerprint(text: string, page: string): string {
 
 const sha = (s: string): string => createHash('sha256').update(s).digest('hex');
 
-/** ファイルの中身のうち、page の描画に効く部分の指紋 */
-export function fingerprint(tree: Tree, path: string, page: string): string {
+/**
+ * 一覧（tools.ts）のうち、page の unit に効く部分。読めないか、知らない読み手がいれば null（ファイル全体）。
+ * - 本文: 残りのコードと、読み手ごとの値（ページ自身・関連ツールのカード）。カードの部品はデータを持たず、メニューの部品の分は入れない
+ * - メニュー: 残りのコードと、カテゴリと r を除いた全項目と、現在地
+ */
+export function toolsFingerprint(g: Groups, page: string, unit: Unit): string | null {
+  const d = g.tools;
+  if (!d) return null;
+  // m は数え方の印。数え方を変えたら上げ、前の数え方の記録と取り違えないようにする
+  if (unit === 'menu') return JSON.stringify({ m: 'tools-menu-1', rest: d.rest, menu: menuOf(d), current: page });
+  const parts: Record<string, unknown> = { m: 'tools-1', rest: d.rest };
+  for (const f of g.use.get(page)?.toolsBy ?? []) {
+    if (f === TOOL_CARD || MENU_PARTS.includes(f)) continue;
+    if (SELF_READERS.includes(f)) parts.self = selfOf(d, page);
+    else if (f === RELATED && selfOf(d, page)) parts.cards = cardsOf(relatedOf(d.items, page));
+    else return null;
+  }
+  return JSON.stringify(parts);
+}
+
+/** 図柄の索引（card-art.ts）のうち、page の本文に効く部分。出す図柄のキーの分と、残りのコード。絞れなければ null */
+export function artIndexFingerprint(g: Groups, page: string, unit: Unit): string | null {
+  const keys = g.use.get(page)?.keys;
+  if (!g.arts || !keys || unit === 'menu') return null;
+  const used = [...g.arts.specs].filter(([k]) => keys.has(k)).sort(([a], [b]) => (a < b ? -1 : 1));
+  return JSON.stringify({ m: 'arts-1', rest: g.arts.rest, used });
+}
+
+/** ファイルの中身のうち、page の unit の描画に効く部分の指紋。g を省くと、一覧と図柄の索引はファイル全体で数える */
+export function fingerprint(tree: Tree, path: string, page: string, g?: Groups, unit: Unit = 'normal'): string {
   if (path === 'package.json') return sha(packageFingerprint(tree.read(path)));
   if (path === ALLOW_FILE) return sha(allowFingerprint(tree.read(path), page));
-  return tree.oid(path) ?? '';
+  const part =
+    g && path === TOOLS_FILE
+      ? toolsFingerprint(g, page, unit)
+      : g && path === ART_INDEX
+        ? artIndexFingerprint(g, page, unit)
+        : null;
+  return part === null ? (tree.oid(path) ?? '') : sha(part);
 }
 
 /** ページのハッシュの桁数（16 進） */
@@ -373,8 +554,9 @@ export const UNIT_JA: Record<Unit, string> = { normal: '本文', menu: 'メニ�
 
 /** 単位ごとの、ページの描画に関わるファイル（道筋 → 指紋）。メニューは本文のファイルを含めず、ハッシュで本文を含める */
 function unitFiles(tree: Tree, groups: Groups, page: string): Record<Unit, Map<string, string>> {
-  const fp = (fs: Iterable<string>) => new Map([...fs].sort().map((f) => [f, fingerprint(tree, f, page)]));
-  return { normal: fp([...(groups.own.get(page) ?? []), ...groups.global]), menu: fp(groups.menu) };
+  const fp = (fs: Iterable<string>, u: Unit) =>
+    new Map([...fs].sort().map((f) => [f, fingerprint(tree, f, page, groups, u)]));
+  return { normal: fp([...(groups.own.get(page) ?? []), ...groups.global], 'normal'), menu: fp(groups.menu, 'menu') };
 }
 
 const linesOf = (m: Map<string, string>): string => [...m].map(([f, h]) => `${f}\t${h}\n`).join('');
@@ -546,9 +728,9 @@ const TEXT = /\.(ts|mts|js|mjs|astro|css)$/;
  * 範囲を決める。基点（main から分かれた点）と先（ブランチの先）で、ハッシュの違うページを返す。
  * 先にしかないページも入る。先で消えたページは入らない
  */
-export function scopeOf(base: Tree, head: Tree): Map<string, Need> {
-  const gBase = groupsOf(base);
-  const gHead = groupsOf(head);
+export function scopeOf(base: Tree, head: Tree, opts: ScopeOpts = {}): Map<string, Need> {
+  const gBase = groupsOf(base, opts);
+  const gHead = groupsOf(head, opts);
   const hBase = pageHashes(base, gBase);
   const hHead = pageHashes(head, gHead);
   const tBase = base.oid(BREAKPOINTS_FILE) ? breakpointTable(base.read(BREAKPOINTS_FILE)) : new Map();
