@@ -38,7 +38,7 @@ export const TRACKS: readonly Track[] = [
     gain: 1.25,
     sec: 115.47,
   },
-  { id: 'voice', name: '朗読', title: 'ごん狐', by: 'ekzemplaro（LibriVox）', gain: 1.5, sec: 301.88 },
+  { id: 'voice', name: '朗読', title: 'ごん狐', by: 'ekzemplaro（LibriVox）', gain: 1.5, sec: 282.46 },
 ];
 
 export const trackOf = (id: TrackId): Track => TRACKS.find((t) => t.id === id) ?? TRACKS[0];

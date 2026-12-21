@@ -40,8 +40,9 @@ FM ラジオのページで放送する番組の出どころです。ファイ�
 
 ## ごん狐 第 1 章
 
-- ファイル: `voice.m4a`・`voice-clip.mp3`（38.66902 秒から）
+- ファイル: `voice.m4a`・`voice-clip.mp3`（19.26902 秒から）
 - 出典: <https://archive.org/details/gongitsune_um_librivox>（ファイルは <https://archive.org/download/gongitsune_um_librivox/gongitsune_01_niimi.mp3>）
 - 作者: 新美南吉（作）、ekzemplaro（LibriVox の朗読）
 - ライセンス: CC0 1.0
-- 加工: 冒頭の前置き 14 秒を省き、70 Hz の高域通過を掛けた
+- 加工: 冒頭の 33.4 秒を省き、70 Hz の高域通過を掛けた
+  - 元の録音の 33.1〜33.7 秒にある無音の中ほどから始める（2026-12-21、オーナーの要望。前は冒頭の前置き 14 秒だけを省いていた）

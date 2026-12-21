@@ -7,6 +7,7 @@ import { initTips } from '@lib/ui/bubble';
 import { $ } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
 import { RM } from '@lib/ui/motion';
+import { ParamGroup } from '@lib/ui/param';
 import { forget, store, stored } from '@lib/ui/store';
 import { onThemeChange } from '@lib/ui/theme';
 import { Toggle } from '@lib/ui/toggle';
@@ -20,6 +21,7 @@ import type { LinkParams } from './link';
 import type { Pcm, Snap } from './measure';
 import { Moves } from './moves';
 import { readPalette } from './palette';
+import { VOL } from './params';
 import type { Box } from './places';
 import { Player } from './player';
 import { showReading, showSinad, showStereo } from './readout';
@@ -27,7 +29,7 @@ import { linkParams, PLANE_SPEED } from './reception';
 import { readFine, readSetup } from './saved';
 import { SCENES } from './scenes';
 import { FREE, Sim } from './sim';
-import { isVolume, SourcePanel, VOL_DEF, volume } from './source-panel';
+import { SourcePanel } from './source-panel';
 import { Stage } from './stage';
 import { TERRAINS } from './terrain';
 import { intfTrack, REF_TRACKS, TRACKS, type TrackId } from './tracks';
@@ -49,9 +51,7 @@ const keep = <T>(k: string, v: T, def: T): void => {
 };
 const index = (v: unknown, n: number) =>
   Number.isInteger(v) && (v as number) >= 0 && (v as number) < n ? (v as number) : 0;
-const savedVol = stored('vol'),
-  vol = typeof savedVol === 'number' && isVolume(savedVol) ? savedVol : VOL_DEF,
-  track = TRACKS.find((t) => t.id === stored('track'))?.id ?? DEF_TRACK;
+const track = TRACKS.find((t) => t.id === stored('track'))?.id ?? DEF_TRACK;
 const sim = new Sim(index(stored('scene'), SCENES.length), readSetup(stored('setup')), readFine(stored('fine')));
 /** 条件を保存する。場面のままなら番号とアンテナの前後の位置だけ、動かしたら条件をまとめて持つ */
 function persist(): void {
@@ -83,7 +83,7 @@ const coarse = matchMedia('(pointer: coarse)'),
   way = new Way($<HTMLCanvasElement>('#fr-way'), $('#fr-way-l'), palette),
   player = new Player({
     source: track,
-    db: volume(vol),
+    db: VOL.v,
     onSnap: live,
     onState: () => {
       panel?.state();
@@ -239,7 +239,6 @@ function live(s: Snap): boolean {
 /* ---------- 音源と再生 ---------- */
 const panel = new SourcePanel({
   player,
-  vol,
   onSource: () => {
     played.clear();
     if (player.source !== 'file') keep('track', player.source, DEF_TRACK);
@@ -249,11 +248,12 @@ const panel = new SourcePanel({
     if (player.source === 'file') void loadClip();
     else refreshStill();
   },
-  onVolume: (v) => {
-    player.vol(volume(v));
-    keep('vol', v, VOL_DEF);
-  },
 });
+/* 前の保存（音量のスライダーの vol。左端の −40 dB は消音）を数値の行の保存（p:vol）へ移す */
+const oldVol = stored('vol');
+if (typeof oldVol === 'number' && stored('p:vol') === undefined) store('p:vol', oldVol <= -40 ? VOL.min : oldVol);
+forget('vol');
+new ParamGroup<'vol'>([VOL], (v) => player.vol(v.vol));
 new Toggle($('#fr-raw'), {
   onChange: (on) => {
     raw = on;

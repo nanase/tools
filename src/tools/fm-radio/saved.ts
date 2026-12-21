@@ -3,6 +3,7 @@
  * 読むときは、壊れた値や前の版の形でも動くように、項目ごとに確かめて範囲へ収める
  */
 import { clamp } from '@lib/num/clamp';
+import { ERP, TX_H } from './params';
 import { ANTENNAS, type AntennaKey } from './propagation';
 import { SCENES, type Setup, setupOf } from './scenes';
 import { TERRAINS, Terrain } from './terrain';
@@ -46,8 +47,8 @@ export function readSetup(v: unknown): SavedSetup | null {
     one = <T>(x: unknown, list: readonly T[], or: T): T => (list.includes(x as T) ? (x as T) : or),
     station = (t: Rec, or: { x: number; h: number; erp: number }) => ({
       x: ground.ashore(ground.clampX(num(t.x, 0, def.km, or.x))),
-      h: num(t.h, 10, 200, or.h),
-      erp: num(t.erp, 0.1, 10000, or.erp),
+      h: num(t.h, TX_H.min, TX_H.max, or.h),
+      erp: num(t.erp, ERP.min, ERP.max, or.erp),
     });
   return {
     terrain,

@@ -2,6 +2,7 @@
  * 数値の欄（ParamRow と ParamGroup）の定義と、条件（Setup）との対応。
  * 値は条件が持つので、ParamGroup では保存しない（保存は saved.ts）。欄には単位まで出す
  */
+import { volParam } from '@lib/audio/listen-params';
 import { minus } from '@lib/num/format';
 import { linDef, type ParamDef, snapStep } from '@lib/ui/param-def';
 import { CARRIER_MHZ } from './reception';
@@ -11,7 +12,9 @@ export type Key = 'erp' | 'txh' | 'dev' | 'rxh' | 'dir' | 'tune' | 'ifbw' | 'imp
 type Def = ParamDef & { k: Key };
 
 /** 実効放射電力の並び [W] */
-const WATTS = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000];
+const WATTS = [
+  0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000, 200000,
+];
 const watt = (w: number) => (w >= 1000 ? `${Number((w / 1000).toFixed(2))} kW` : `${Number(w.toFixed(2))} W`);
 const erp = (k: Key, nm: string, name: string, sub: string): Def => ({
   k,
@@ -29,7 +32,7 @@ const erp = (k: Key, nm: string, name: string, sub: string): Def => ({
   jump: 3,
   format: { view: watt, text: watt },
   bad: '読めない値です（例 20・1k）',
-  pre: [0.1, 1, 10, 20, 50, 100, 1000, 10000].map((w) => [w, watt(w)]),
+  pre: [0.1, 1, 10, 20, 50, 100, 1000, 10000, 100000].map((w) => [w, watt(w)]),
 });
 
 /** 一様な刻みの行。欄には text で単位まで出す */
@@ -83,7 +86,7 @@ export const TX_H = lin(
     name: '高さ',
     unit: 'm',
     min: 10,
-    max: 200,
+    max: 250,
     v: 30,
     step: 5,
     big: 20,
@@ -205,6 +208,9 @@ export const OFF: Def = {
   bad: '読めない値です（例 0.5・25）',
   pre: [0, 0.02, 0.1, 0.5, 1, 5, 10, 25, 50, 75, 100, 150, 200].map((v) => [v, kHz(v)]),
 };
+
+/** 音量の行。ほかの音の出るページと同じ形で、これだけは ParamGroup が保存する */
+export const VOL = volParam(-12);
 
 export const DEFS: readonly Def[] = [ERP, TX_H, DEV, RX_H, DIR, TUNE, IFBW, IMPULSE, ERP2, OFF];
 
