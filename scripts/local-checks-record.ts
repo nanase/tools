@@ -259,7 +259,8 @@ export interface Verdict {
   lines: string[];
 }
 
-const pageList = (ps: string[]): string => listOf(ps, 'ページ');
+/** ページと単位の組の並び。同じページが本文とメニューで 2 つ並ぶことがあるので、件で数える */
+const pageList = (ps: string[]): string => listOf(ps, '件');
 
 /** 範囲と本文の記録を照らす */
 export function verify(scope: Map<string, Need>, body: string): Verdict {
@@ -277,7 +278,7 @@ export function verify(scope: Map<string, Need>, body: string): Verdict {
     return {
       ok: false,
       lines: [
-        `PR 本文に local-checks の記録がありません。${scope.size} ページを調べる必要があります: ${pageList(names)}`,
+        `PR 本文に local-checks の記録がありません。${scope.size} ページを調べる必要があります: ${listOf(names, 'ページ')}`,
         fix,
       ],
     };

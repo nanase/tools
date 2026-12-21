@@ -423,7 +423,6 @@ function visit(o: VisitOpts, ph: Phases): Promise<VisitResult> {
        * 既定の回では、メニューを開け閉めするのと同じだけ時間を進めてから畳んだところを開く。
        * 既定とメニューを同じ回で見ていたころと、畳んだところを開く時刻をそろえるため
        */
-      let menuMs = 0;
       if (o.check.includes('メニュー')) {
         const toggle = `(() => { const b = document.getElementById('menuBtn'); if (!b) return false; b.click(); return true })()`;
         if (await h.run<boolean>(toggle)) {
@@ -437,10 +436,9 @@ function visit(o: VisitOpts, ph: Phases): Promise<VisitResult> {
           }
           await h.run(toggle);
           await advance(MENU_MS);
-          menuMs = MENU_MS * 2;
         } else res.skipped.set('メニュー', 'メニューのボタン（#menuBtn）がない');
       }
-      if (main === '既定' && menuMs < MENU_MS * 2) await advance(MENU_MS * 2 - menuMs);
+      if (main === '既定') await advance(MENU_MS * 2);
       if (main) {
         /* 畳んだところを開いて、もう一度調べる。開く前にもあったものは数えない */
         if (await h.run<number>(`(${expandAll})()`)) {

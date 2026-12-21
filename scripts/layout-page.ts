@@ -544,10 +544,11 @@ export function checkLayout(cfg: CheckCfg): Found[] {
     /** 閉じた部品の中（根を除く） */
     const inClosed = (el: Element) => closed.some((c) => c !== el && c.contains(el));
     /**
-     * 描かれているか（箱があるか）。閉じた部品は display: none で消す（サイト共通の CSS の [hidden]）。
-     * visibility で隠しただけなら、中の要素が visibility: visible で見えうるので、描かれているとみなす
+     * 閉じていないか。閉じた部品は display: none で消す（サイト共通の CSS の [hidden]）。
+     * ほかの値は閉じていないとみなす。visibility で隠しただけなら中の要素が visibility: visible で見えうるし、
+     * display: contents なら根の箱は無くても中が描かれる
      */
-    const drawn = (el: Element) => el.getClientRects().length > 0;
+    const drawn = (cs: CSSStyleDeclaration) => cs.display !== 'none';
     const PROPS = [
       'display',
       'position',
@@ -605,7 +606,7 @@ export function checkLayout(cfg: CheckCfg): Found[] {
               el,
               r,
               svg,
-              seen: closed.includes(el) && drawn(el),
+              seen: closed.includes(el) && drawn(cs),
               box: [r.left - o.left, r.top - o.top, r.width, r.height],
               v: svg
                 ? [...SVG_PROPS.map((p) => cs.getPropertyValue(p)), cs.display === 'none' ? 'none' : '']
