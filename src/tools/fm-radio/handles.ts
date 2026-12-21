@@ -6,6 +6,7 @@ import { clamp } from '@lib/num/clamp';
 import { $, $$ } from '@lib/ui/dom';
 import type { Pt } from './geometry';
 import { keySteps } from './keys';
+import { TX_H } from './params';
 import { ANTENNAS } from './propagation';
 import type { Setup } from './scenes';
 import type { Sim } from './sim';
@@ -93,12 +94,12 @@ export class Handles {
         grab: (p) => ({ off: stage.g.mastTip(sim.s.tx).y - p.y }),
         move: (p, d) => {
           const { tx } = sim.s;
-          tx.h = clamp(Math.round(stage.g.mastMeters(length(tx.x, p.y + d.off)) / 5) * 5, 10, 200);
+          tx.h = clamp(Math.round(stage.g.mastMeters(length(tx.x, p.y + d.off)) / 5) * 5, TX_H.min, TX_H.max);
         },
         key: (n) => {
-          sim.s.tx.h = clamp(sim.s.tx.h + n * 5, 10, 200);
+          sim.s.tx.h = clamp(sim.s.tx.h + n * 5, TX_H.min, TX_H.max);
         },
-        range: (s) => ({ min: 10, max: 200, now: s.tx.h, text: meters(s.tx.h) }),
+        range: (s) => ({ min: TX_H.min, max: TX_H.max, now: s.tx.h, text: meters(s.tx.h) }),
       },
       rxh: {
         grab: (p) => ({ off: stage.g.poleTip(sim.s.rx).y - p.y }),

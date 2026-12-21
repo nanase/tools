@@ -8,7 +8,7 @@ import { clock } from '../src/tools/fm-radio/clock';
 import { CREDITS } from '../src/tools/fm-radio/credits';
 import { Link } from '../src/tools/fm-radio/link';
 import { type Pcm, type Snap, still } from '../src/tools/fm-radio/measure';
-import { BIND, DEFS, freqText, OFFSETS, offText } from '../src/tools/fm-radio/params';
+import { BIND, DEFS, freqText, OFFSETS, offText, TX_H } from '../src/tools/fm-radio/params';
 import { readFine, readSetup } from '../src/tools/fm-radio/saved';
 import { SCENES, setupOf } from '../src/tools/fm-radio/scenes';
 import { Sim } from '../src/tools/fm-radio/sim';
@@ -27,7 +27,7 @@ describe('条件の保存', () => {
   });
 
   it('地形が分からなければ読まない', () => {
-    for (const v of [null, undefined, 3, 'x', [], {}, { terrain: 6 }, { terrain: -1 }, { terrain: 0.5 }])
+    for (const v of [null, undefined, 3, 'x', [], {}, { terrain: TERRAINS.length }, { terrain: -1 }, { terrain: 0.5 }])
       expect(readSetup(v)).toBeNull();
   });
 
@@ -42,7 +42,7 @@ describe('条件の保存', () => {
     expect(got?.from).toBe(0);
     expect(got?.setup).toEqual({
       ...base,
-      tx: { ...base.tx, h: 200 },
+      tx: { ...base.tx, h: TX_H.max },
       rx: { ...base.rx, x: land.clampX(0) },
       dev: 150000,
     });

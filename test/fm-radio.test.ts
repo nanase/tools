@@ -341,6 +341,7 @@ describe('場面の SINAD', () => {
     'わずかに違う周波数の 2 局': 3.8,
     隣の周波数の局: -19.4,
     飛行機の反射: 21.8,
+    沖まで届く大きな局: 41.2,
   };
   it.each(SCENES.map((s) => [s.name, s] as const))('%s', (name, s) => {
     const t = new Terrain(TERRAINS[s.terrain]),

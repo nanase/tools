@@ -1,27 +1,17 @@
-/** 「音源と再生」の枠。曲のボタン・ファイル・再生・再生位置・音量 */
+/** 「音源と再生」の枠。曲のボタン・ファイル・再生・再生位置。音量は数値の行（client.ts の ParamGroup） */
 import { autoPause } from '@lib/music/auto-pause';
-import { minus } from '@lib/num/format';
 import { $, $$, setText } from '@lib/ui/dom';
 import { Toggle } from '@lib/ui/toggle';
 import { clock } from './clock';
 import type { Player, PlayerError } from './player';
 import { type TrackId, trackOf } from './tracks';
 
-/** 音量のつまみの左端 [dB]。ここまで下げると消音 */
-const MUTE = -40;
-export const VOL_DEF = -12;
-/** つまみの値を音量 [dB] にする */
-export const volume = (v: number): number => (v <= MUTE ? -120 : v);
-export const isVolume = (v: number): boolean => Number.isInteger(v) && v >= MUTE && v <= 0;
-
 export interface SourcePanelOptions {
   player: Player;
-  vol: number;
   /** 曲かファイルを替えた */
   onSource: () => void;
   /** 止めた・止めている間に再生位置を動かした */
   onRest: () => void;
-  onVolume: (v: number) => void;
 }
 
 export class SourcePanel {
@@ -39,7 +29,6 @@ export class SourcePanel {
     autoPause(player, { pause: () => player.playing && this.pause(), hidden: () => undefined });
     this.bindSource();
     this.bindSeek();
-    this.bindVolume();
     this.showSource();
   }
 
@@ -147,7 +136,7 @@ export class SourcePanel {
     this.showTrouble();
   }
 
-  /* ---------- 再生位置と音量 ---------- */
+  /* ---------- 再生位置 ---------- */
   private bindSeek(): void {
     const { player } = this.o,
       at = () => (Number(this.seek.value) / 1000) * player.duration;
@@ -160,22 +149,6 @@ export class SourcePanel {
       this.seeking = false;
       player.seek(at());
       if (!player.playing) this.o.onRest();
-    });
-  }
-  private bindVolume(): void {
-    const el = $<HTMLInputElement>('#fr-vol'),
-      show = () => {
-        const v = Number(el.value),
-          text = v <= MUTE ? '消音' : `${minus(String(v))} dB`;
-        this.fill(el, ((v - MUTE) / -MUTE) * 100);
-        setText('#fr-vol-o', text);
-        el.setAttribute('aria-valuetext', text);
-      };
-    el.value = String(this.o.vol);
-    show();
-    el.addEventListener('input', () => {
-      show();
-      this.o.onVolume(Number(el.value));
     });
   }
   private fill(el: HTMLElement, percent: number): void {

@@ -15,29 +15,69 @@ function heightGain(f: number, ae: number, h: number): number {
   return b > 2 ? 17.6 * Math.sqrt(b - 1.1) - 5 * Math.log10(b - 1.1) - 8 : 20 * Math.log10(b + 0.1 * b ** 3);
 }
 
-/** 見通せる距離 [km]（等価地球半径 8500 km） */
-export const horizonKm = (h1: number, h2: number): number => 4.12 * (Math.sqrt(h1) + Math.sqrt(h2));
+/** 等価地球半径 [km]（標準大気で実際の 4/3 倍） */
+const AE = 8500;
+/** 地表の電波屈折率 N0 [N 単位]。日本の平均の概数 */
+const N0 = 325;
+/** 海抜 h [m] のアンテナから見た、水平線の俯角 [mrad] */
+const dip = (h: number) => 1000 * Math.sqrt((2 * h) / (AE * 1000));
+
+/** 見通せる距離 [km]（等価地球半径 8500 km）。h1・h2 は海抜 [m] */
+export const horizonKm = (h1: number, h2: number): number => (AE * (dip(h1) + dip(h2))) / 1000;
 
 /**
- * 自由空間からの増減 [dB]（0 以下）。見通しの半分までは大地の反射との 2 波、見通しの外は球面大地の回折（ITU-R P.526）で、
- * 間は直線でつなぐ。h1・h2 は海抜
+ * 対流圏散乱の、自由空間からの増減 [dB]（ITU-R P.452-17 の時間率 50 % の式）。km は距離、theta は角距離 [mrad]。
+ * アンテナの利得による結合損失 Lc（0.05 dB ほど）と大気の吸収 Ag は、80 MHz では小さいので入れない
  */
-export function groundLoss(f: number, d: number, h1m: number, h2m: number): number {
-  const h1 = Math.max(h1m, 1),
-    h2 = Math.max(h2m, 1),
-    lam = C / f,
-    a = (TAU * 2 * h1 * h2) / (lam * d),
+export function scatter(f: number, km: number, theta: number): number {
+  const ghz = f / 1000,
+    lf = 25 * Math.log10(ghz) - 2.5 * Math.log10(ghz / 2) ** 2,
+    loss = 190 + lf + 20 * Math.log10(km) + 0.573 * theta - 0.15 * N0,
+    free = 32.45 + 20 * Math.log10(f) + 20 * Math.log10(km);
+  return Math.min(0, free - loss);
+}
+/**
+ * 低いアンテナで散乱の電波が弱まる量 [dB]（0 以下）。P.452 は高いアンテナを前提にするので、
+ * ITU-R P.1546 の受信の高さの補正（高さ 10 m を基準に Kh2·log10(h/10)、Kh2 = 3.2 + 6.2·log10 f）を両端に使う
+ */
+const lowAntenna = (f: number, h: number): number => (h >= 10 ? 0 : (3.2 + 6.2 * Math.log10(f)) * Math.log10(h / 10));
+/**
+ * 見通しの限界から先で、散乱の分を式の値へ近づける速さ [dB/mrad]。散乱の式は角距離 1 mrad ごとに 0.573 dB 弱まるので、
+ * それより遅くして、自由空間からの差が遠いほど縮むことのないようにする
+ */
+const SCATTER_SLOPE = 0.5;
+
+/** 大地に沿って届く分。見通しの半分までは大地の反射との 2 波、見通しの外は球面大地の回折（ITU-R P.526）で、間は直線でつなぐ */
+function alongGround(f: number, d: number, h1: number, h2: number): number {
+  const a = (TAU * 2 * h1 * h2) / ((C / f) * d),
     two = Math.min(0, a > Math.PI ? 0 : 20 * Math.log10(Math.max(1e-6, 2 * Math.sin(a / 2)))),
     km = d / 1000,
     horizon = horizonKm(h1, h2);
   if (km <= horizon * 0.5) return two;
-  const ae = 8500,
-    x = 2.188 * Math.cbrt(f) * ae ** (-2 / 3) * km,
+  const x = 2.188 * Math.cbrt(f) * AE ** (-2 / 3) * km,
     fx = x >= 1.6 ? 11 + 10 * Math.log10(x) - 17.6 * x : -20 * Math.log10(Math.max(x, 1e-6)) - 5.6488 * x ** 1.425,
-    sphere = Math.min(0, fx + heightGain(f, ae, h1) + heightGain(f, ae, h2));
-  if (km >= horizon) return Math.min(two, sphere);
-  const t = (km / horizon - 0.5) * 2;
-  return two + (Math.min(two, sphere) - two) * t;
+    sphere = Math.min(two, fx + heightGain(f, AE, h1) + heightGain(f, AE, h2));
+  return km >= horizon ? sphere : two + (sphere - two) * (km / horizon - 0.5) * 2;
+}
+
+/**
+ * 自由空間からの増減 [dB]（0 以下）。h1・h2 は海抜。見通せる所は大地に沿って届く分だけ。
+ * 見通しの外は、大地に沿って届く分と対流圏散乱の強いほう。散乱の分は、見通しの限界では大地に沿って届く分より強く出るので、
+ * 限界では同じ強さから始め、角距離 1 mrad ごとに SCATTER_SLOPE ずつ式の値へ近づける。限界で段ができないようにするため
+ */
+export function groundLoss(f: number, d: number, h1m: number, h2m: number): number {
+  const h1 = Math.max(h1m, 1),
+    h2 = Math.max(h2m, 1),
+    km = Math.max(d, 1) / 1000,
+    ground = alongGround(f, d, h1, h2),
+    theta = (1000 * km) / AE - dip(h1) - dip(h2);
+  if (theta <= 0) return ground;
+  const low = lowAntenna(f, h1) + lowAntenna(f, h2),
+    edge = horizonKm(h1, h2),
+    /* 見通しの限界（角距離が 0 になる距離）での、2 つの分の差 */
+    gap = Math.max(0, scatter(f, edge, 0) + low - alongGround(f, edge * 1000, h1, h2)),
+    sc = scatter(f, km, theta) + low - Math.max(0, gap - SCATTER_SLOPE * theta);
+  return Math.max(ground, sc);
 }
 
 /** ナイフエッジ回折の損失 [dB]（ITU-R P.526）。h は見通し線から頂までの高さ（下なら負）、d1・d2 は頂までの距離 */

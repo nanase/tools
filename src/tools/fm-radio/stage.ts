@@ -14,7 +14,7 @@ import { ContourLayer, Particles, Ramp } from './overlay';
 import type { Palette } from './palette';
 import { freqText } from './params';
 import { type Box, BUBBLE_H, BUBBLE_W, Places, type Space } from './places';
-import { ANTENNAS } from './propagation';
+import { ANTENNAS, horizonKm } from './propagation';
 import { CELLS, HereCell } from './range-band';
 import { CARRIER_MHZ, type Crossing, type Ray } from './reception';
 import type { Station } from './scenes';
@@ -405,7 +405,7 @@ export class Stage {
     const { q, g, c } = this,
       { s, now } = sim;
     if (!g.terrain.def.horizon) return null;
-    const reach = 4.12 * (Math.sqrt(sim.reception.mast(s.tx).top) + Math.sqrt(Math.max(1, now.top))),
+    const reach = horizonKm(sim.reception.mast(s.tx).top, Math.max(1, now.top)),
       km = s.tx.x + (s.rx.x < s.tx.x ? -reach : reach);
     if (km <= 0 || km >= g.km) return null;
     const x = g.x(km);

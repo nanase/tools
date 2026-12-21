@@ -76,6 +76,7 @@ export const SCENES: readonly Scene[] = [
     tx2: { x: 14, h: 60, erp: 50, off: 100000 },
   },
   { name: '飛行機の反射', terrain: 0, tx: { x: 0.8, h: 20, erp: 20 }, rx: { x: 6.6 }, plane: 5.4 },
+  { name: '沖まで届く大きな局', terrain: 6, tx: { x: 70, h: 250, erp: 125000 }, rx: { x: 190 } },
 ];
 
 /** 場面を選んだときの条件。場面にない項目は、放送と受信機のふつうの値 */

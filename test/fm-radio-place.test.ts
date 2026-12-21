@@ -47,6 +47,28 @@ describe('伝搬の式', () => {
     expect(l[4]).toBeLessThan(-40);
   });
 
+  it('大地による増減は、どの高さでも距離とともに強くならない', () => {
+    for (const h1 of [10, 35, 100, 250, 400, 1300])
+      for (const h2 of [1, 2, 10, 30]) {
+        let prev = Number.POSITIVE_INFINITY;
+        for (let km = 1; km <= 250; km += 0.5) {
+          const E = freeSpace(1000, km * 1000) + groundLoss(80, km * 1000, h1, h2);
+          expect(E, `${h1} m・${h2} m・${km} km`).toBeLessThanOrEqual(prev + 1e-9);
+          prev = E;
+        }
+      }
+  });
+
+  it('見通しの外の遠くでは、対流圏散乱で回折だけより強く届く', () => {
+    /* 回折だけなら 200 km 先は −71 dB ほど。散乱の式は自由空間より 47 dB ほど弱い */
+    expect(groundLoss(80.4, 200e3, 270, 10)).toBeGreaterThan(-50);
+    expect(groundLoss(80.4, 200e3, 270, 10)).toBeLessThan(-44);
+    /* 低いアンテナでは散乱も弱まる。高さ 2 m は 10 m より 10 dB 余り弱い */
+    expect(groundLoss(80.4, 200e3, 270, 10) - groundLoss(80.4, 200e3, 270, 2)).toBeGreaterThan(10);
+    /* 見通しの中は変わらない */
+    expect(groundLoss(80.4, 20e3, 270, 10)).toBeCloseTo(-6.9, 1);
+  });
+
   it('都市は田園より雑音が多い', () => {
     expect(cnrOf(50, 0, 80, 'rural')).toBeGreaterThan(cnrOf(50, 0, 80, 'city') + 5);
   });
@@ -108,6 +130,7 @@ describe('受信点', () => {
     [64.8, 51.8, 'A'],
     [60.5, 47.6, 'A'],
     [26.9, 14, 'A'],
+    [34.1, 27.8, 'A'],
   ];
   it.each(SCENES.map((s, i) => [s.name, i] as const))('%s の電界強度と CNR', (_, i) => {
     const o = read(at(i));
