@@ -239,7 +239,7 @@ export function readArtIndex(text: string): ArtIndex | null {
  * card-art.ts の中で ARTS をどう読むかが、全部の図柄を同じように扱う形だけか。特定の図柄を選ぶ読み方
  * （Object.values(ARTS).at(0)・entries.find(…)）があれば false。許すのは次の形だけ
  * - 型（typeof ARTS）
- * - 引数で引く関数。トップレベルの const <F> = (key) => …ARTS[key]…（本体は式で、key はそこでだけ使う）。
+ * - 引数で引く関数。トップレベルの const <F> = (key) => …ARTS[key]…（引数は既定値のない key だけ。本体は式で、key はそこでだけ使う）。
  *   F はこのファイルの中で呼ばない（呼ぶと、ファイルの中で選んだキーの図柄を読む）
  * - トップレベルの const <E> = Object.entries(ARTS)。E は const <D> = Object.fromEntries(<E>.map(([k, m]) => [k, m.<名前>]))
  *   の形でだけ使い、D（ART・LOOP）はこのファイルの中で読まない
@@ -282,9 +282,17 @@ function artsUseOk(sf: ts.SourceFile): boolean {
       let f: ts.Node | undefined = p.parent;
       while (f && !ts.isFunctionLike(f)) f = f.parent;
       if (!f || !ts.isArrowFunction(f) || ts.isBlock(f.body)) return false;
-      const param = f.parameters.find((x) => ts.isIdentifier(x.name) && x.name.text === a.text);
+      // 引数はキーの 1 つだけ。既定値や残りの引数があると、呼び出しで渡したのと違うキーで引ける
+      const [param] = f.parameters;
+      const plain =
+        f.parameters.length === 1 &&
+        !!param &&
+        ts.isIdentifier(param.name) &&
+        param.name.text === a.text &&
+        !param.initializer &&
+        !param.dotDotDotToken;
       const name = constOf(f);
-      if (!param || !name || count(f.body, a.text) !== 1) return false;
+      if (!plain || !name || count(f.body, a.text) !== 1) return false;
       derived.add(name);
       return true;
     }
@@ -363,3 +371,94 @@ function artsUseOk(sf: ts.SourceFile): boolean {
 
 /** 図柄のファイルの道筋から、card-arts.ts の表のキー（ファイル名。card- を除く） */
 export const globArtKey = (path: string): string => path.replace(/^.*\/(card-)?|\.ts$/g, '');
+
+/* ---------- 関連ツールの枠 ---------- */
+/**
+ * 関連ツールの枠（RELATED）が、relatedOf(TOOLS, current) の結果をそのままカードに渡す形か。渡すなら TOOLS の import の指定
+ * （'../data/tools' など）、違えば null。許すのは次の形だけ
+ * - フロントマター: TOOLS と relatedOf を名前のまま import し、const { current } = Astro.props と
+ *   const <L> = relatedOf(TOOLS, current) を 1 つずつ置く。TOOLS・relatedOf・current・L はほかで使わない
+ * - テンプレート: {<L>.map((t) => <ToolCard t={t} />)} を 1 つだけ置き、TOOLS・relatedOf・L・ToolCard をほかで使わない
+ *
+ * 一覧を加工して渡す（relatedOf(TOOLS.filter(…), current)）、一覧を props で受け取る、選んだカードを並べ替えるなどで、
+ * 枠が出すカードと relatedOf(一覧, ページ) が違うと、関連ツールの指紋と図柄の絞り込みが合わない
+ */
+export function relatedToolsSpec(text: string): string | null {
+  const [whole = '', front = ''] = text.match(/^---\r?\n([\s\S]*?)\r?\n---/) ?? [];
+  const template = text.slice(whole.length).replace(/<!--[\s\S]*?-->/g, '');
+  const sf = ts.createSourceFile('related.ts', front, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+  /** 名前のまま値として import した名前 → 指定 */
+  const imports = new Map<string, string>();
+  for (const st of sf.statements) {
+    if (!ts.isImportDeclaration(st) || !ts.isStringLiteralLike(st.moduleSpecifier) || st.importClause?.isTypeOnly)
+      continue;
+    const b = st.importClause?.namedBindings;
+    if (b && ts.isNamedImports(b))
+      for (const e of b.elements)
+        if (!e.isTypeOnly && !e.propertyName) imports.set(e.name.text, st.moduleSpecifier.text);
+  }
+  const toolsSpec = imports.get('TOOLS');
+  if (toolsSpec === undefined || !imports.has('relatedOf')) return null;
+  // const { current } = Astro.props
+  const props = sf.statements.filter(
+    (st) =>
+      ts.isVariableStatement(st) &&
+      (st.declarationList.flags & ts.NodeFlags.Const) !== 0 &&
+      st.declarationList.declarations.length === 1 &&
+      st.declarationList.declarations[0]?.initializer?.getText(sf) === 'Astro.props',
+  );
+  const bind =
+    props.length === 1 ? (props[0] as ts.VariableStatement).declarationList.declarations[0]?.name : undefined;
+  if (!bind || !ts.isObjectBindingPattern(bind) || bind.elements.length !== 1) return null;
+  const cur = bind.elements[0] as ts.BindingElement;
+  if (
+    cur.propertyName ||
+    cur.dotDotDotToken ||
+    cur.initializer ||
+    !ts.isIdentifier(cur.name) ||
+    cur.name.text !== 'current'
+  )
+    return null;
+  // const <L> = relatedOf(TOOLS, current)
+  const calls = sf.statements.flatMap((st) => {
+    if (!ts.isVariableStatement(st) || (st.declarationList.flags & ts.NodeFlags.Const) === 0) return [];
+    return st.declarationList.declarations.filter((d) => {
+      const c = d.initializer && bare(d.initializer);
+      return !!c && ts.isCallExpression(c) && c.expression.getText(sf) === 'relatedOf';
+    });
+  });
+  const decl = calls.length === 1 ? calls[0] : undefined;
+  const call = decl?.initializer && bare(decl.initializer);
+  if (!decl || !ts.isIdentifier(decl.name) || !call || !ts.isCallExpression(call)) return null;
+  const [a, b] = call.arguments;
+  if (call.arguments.length !== 2 || !a || !b || a.getText(sf) !== 'TOOLS' || b.getText(sf) !== 'current') return null;
+  const list = decl.name.text;
+  /** プロパティの名前（Props の current: … や x.current の current）。変数を指さない */
+  const isPropName = (n: ts.Identifier): boolean => {
+    const p = n.parent;
+    return (
+      ((ts.isPropertyAccessExpression(p) || ts.isPropertySignature(p) || ts.isPropertyAssignment(p)) && p.name === n) ||
+      (ts.isBindingElement(p) && p.propertyName === n)
+    );
+  };
+  /** フロントマターの、text という名前の識別子の数（プロパティの名前を除く） */
+  const countIn = (n: ts.Node, text: string): number => {
+    let k = ts.isIdentifier(n) && n.text === text && !isPropName(n) ? 1 : 0;
+    ts.forEachChild(n, (c) => {
+      k += countIn(c, text);
+    });
+    return k;
+  };
+  // import か分割代入か宣言の 1 回と、relatedOf(TOOLS, current) の 1 回だけ
+  for (const name of ['TOOLS', 'relatedOf', 'current']) if (countIn(sf, name) !== 2) return null;
+  if (countIn(sf, list) !== 1) return null;
+  const word = (w: string) => new RegExp(`(?<![\\w$])${w.replace(/\$/g, '\\$')}(?![\\w$])`, 'g');
+  const re = new RegExp(
+    `\\{\\s*${list.replace(/\$/g, '\\$')}\\.map\\(\\s*\\(?\\s*([A-Za-z_$][\\w$]*)\\s*\\)?\\s*=>\\s*<ToolCard\\s+t=\\{\\s*\\1\\s*\\}\\s*\\/>\\s*\\)\\s*\\}`,
+    'g',
+  );
+  if ([...template.matchAll(re)].length !== 1) return null;
+  const rest = template.replace(re, '');
+  if (['TOOLS', 'relatedOf', list, 'ToolCard'].some((w) => word(w).test(rest))) return null;
+  return toolsSpec;
+}

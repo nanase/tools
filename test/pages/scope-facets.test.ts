@@ -126,6 +126,20 @@ describe('ツールのページ（メニューの外）', () => {
     }
   });
 
+  it('カテゴリの並びだけを変えると、メニューの中は変わり、メニューの外は変わらない', async () => {
+    // 一覧は元のまま、CATS の入れ替えだけが部品に届くことを確かめる
+    const cats = [...REAL_CATS].reverse();
+    expect(await render(REAL, cats)).toBe(await render(REAL));
+    setTools(REAL);
+    const a = await container.renderToString(Page);
+    setTools(REAL, cats);
+    try {
+      expect(await container.renderToString(Page)).not.toBe(a);
+    } finally {
+      setTools(REAL);
+    }
+  });
+
   it('ほかのツールの r を変えても、メニューを含めて変わらない（メニューの単位は r を数えない）', async () => {
     setTools(REAL);
     const a = await container.renderToString(Page);
