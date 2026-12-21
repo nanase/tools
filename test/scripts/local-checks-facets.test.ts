@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { readArtIndex, readTools, relatedToolsSpec } from '../../scripts/local-checks-facets';
+import { layoutRelatedSpec, readArtIndex, readTools, relatedToolsSpec } from '../../scripts/local-checks-facets';
 import { groupsOf, type Need, scopeOf, type Tree } from '../../scripts/local-checks-scope';
 import { ART } from '../../src/data/card-art';
 import { TOOLS } from '../../src/data/tools';
@@ -75,7 +75,7 @@ const BASE: Record<string, string> = {
   'src/layouts/SiteLayout.astro':
     "---\nimport Rail from '../components/Rail.astro';\nimport { TOOLS } from '../data/tools';\n---\n<Rail /><slot />",
   'src/components/ToolLayout.astro':
-    "---\nimport RelatedTools from '@components/RelatedTools.astro';\nimport { TOOLS } from '../data/tools';\nimport SiteLayout from '../layouts/SiteLayout.astro';\n---\n<SiteLayout><RelatedTools /></SiteLayout>",
+    "---\nimport RelatedTools from '@components/RelatedTools.astro';\nimport { TOOLS } from '../data/tools';\nimport SiteLayout from '../layouts/SiteLayout.astro';\n\nconst { id } = Astro.props;\nconst tool = TOOLS.find((t) => t.id === id);\n---\n<SiteLayout title={tool.t}><RelatedTools current={id} /></SiteLayout>",
   'src/pages/index.astro':
     "---\nimport ToolCard from '@components/ToolCard.astro';\nimport { CATS, TOOLS } from '../data/tools';\nimport SiteLayout from '../layouts/SiteLayout.astro';\n---\n<SiteLayout><ToolCard /></SiteLayout>",
   'src/pages/menu-art.json.ts':
@@ -337,7 +337,7 @@ describe('絞れないときは全体に戻す', () => {
       "(k: keyof typeof ARTS) => { k = ('a' + 'a') as keyof typeof ARTS; return ARTS[k].art(0); }",
       "(k: keyof typeof ARTS) => ((k = ('a' + 'a') as keyof typeof ARTS), ARTS[k].art(0))",
       // 2 つ目の引数の既定値で、引くキーを変える
-      "(k: keyof typeof ARTS, j: keyof typeof ARTS = k === 'aa' ? 'bb' : k) => ARTS[j].art(0)",
+      "(k: keyof typeof ARTS, j: keyof typeof ARTS = ('b' + 'b') as keyof typeof ARTS) => ARTS[j].art(0)",
       '(...[k]: (keyof typeof ARTS)[]) => ARTS[k as keyof typeof ARTS].art(0)',
       "(k: keyof typeof ARTS = 'bb') => ARTS[k].art(0)",
     ])
@@ -378,9 +378,26 @@ describe('絞れないときは全体に戻す', () => {
         "import { TOOLS, type ToolId } from '../data/tools';",
         "import { TOOLS, type ToolId } from '../data/available';",
       ),
+      // 選び方かカードの部品を、別のファイルから同じ名前で読む
+      rel.replace("from '@lib/page/related'", "from '../data/available'"),
+      rel.replace("import ToolCard from './ToolCard.astro';", "import ToolCard from './MoreCard.astro';"),
+      // 分割代入の前に props を書き換える
+      rel.replace('const { current } = Astro.props;', "Astro.props.current = 'b';\nconst { current } = Astro.props;"),
+      // 別名でカードを足す
+      rel
+        .replace(
+          "import ToolCard from './ToolCard.astro';",
+          "import ToolCard from './ToolCard.astro';\nimport * as data from '../data/tools';",
+        )
+        .replace('</div>', '<ToolCard t={data.TOOLS[0]} /></div>'),
+      rel
+        .replace('const list =', 'const Pick = ToolCard;\nconst list =')
+        .replace('</div>', '<Pick t={list[0]} /></div>'),
     ]) {
       const t = change({
-        'src/data/available.ts': "export { TOOLS } from './tools';\nexport type ToolId = string;",
+        'src/data/available.ts':
+          "export { TOOLS } from './tools';\nexport type ToolId = string;\nexport { relatedOf } from '../lib/page/related';",
+        'src/components/MoreCard.astro': "---\nimport ToolCard from './ToolCard.astro';\n---\n<ToolCard />",
         'src/components/RelatedTools.astro': odd,
       });
       expect(groupsOf(tree(t)).use.get('a')?.relatedOk, odd).toBe(false);
@@ -401,8 +418,8 @@ describe('絞れないときは全体に戻す', () => {
         .replace('const { current } = Astro.props;', 'const { current, tools } = Astro.props;')
         .replace('relatedOf(TOOLS, current)', 'relatedOf(tools, current)'),
       'src/components/ToolLayout.astro': BASE['src/components/ToolLayout.astro'].replace(
-        '<RelatedTools />',
-        '<RelatedTools tools={TOOLS} />',
+        '<RelatedTools current={id} />',
+        '<RelatedTools current={id} tools={TOOLS} />',
       ),
     });
     expect(groupsOf(tree(odd)).use.get('a')?.relatedOk).toBe(false);
@@ -412,10 +429,42 @@ describe('絞れないときは全体に戻す', () => {
     expect(body(scope(artChange, odd))).toEqual(ALL);
   });
 
+  it('ツールのページの枠が、関連ツールの枠にページの id のほかを渡すなら、一覧も図柄も全体で数える', () => {
+    const layout = BASE['src/components/ToolLayout.astro'];
+    for (const odd of [
+      layout.replace('<RelatedTools current={id} />', "<RelatedTools current={id === 'a' ? 'b' : id} />"),
+      layout.replace('<RelatedTools current={id} />', '<RelatedTools current={id} /><RelatedTools current="b" />'),
+      layout.replace('const { id } = Astro.props;', "let { id } = Astro.props;\nid = 'b';"),
+      layout.replace(
+        'const { id } = Astro.props;',
+        "const { id: given } = Astro.props;\nconst id = given === 'a' ? 'b' : given;",
+      ),
+      layout.replace(
+        "import RelatedTools from '@components/RelatedTools.astro';",
+        "import RelatedTools from '@components/Wrap.astro';",
+      ),
+    ]) {
+      const t = change({
+        'src/components/Wrap.astro':
+          '---\nimport RelatedTools from \'./RelatedTools.astro\';\n---\n<RelatedTools current="b" />',
+        'src/components/ToolLayout.astro': odd,
+      });
+      expect(groupsOf(tree(t)).use.get('a')?.relatedOk, odd).toBe(false);
+      expect(body(scope(artChange, t)), odd).toEqual(ALL);
+      expect(body(scope(edit('src/data/tools.ts', "t: 'f の名前'", "t: 'f の新しい名前'"), t)), odd).toEqual(ALL);
+    }
+  });
+
   it('このリポジトリの関連ツールの枠は、relatedOf(一覧, current) をそのまま出す形と読める', () => {
     const text = readFileSync(new URL('../../src/components/RelatedTools.astro', import.meta.url), 'utf8');
-    expect(relatedToolsSpec(text)).toBe('../data/tools');
-    expect(relatedToolsSpec(BASE['src/components/RelatedTools.astro'])).toBe('../data/tools');
+    expect(relatedToolsSpec(text)).toEqual({
+      tools: '../data/tools',
+      related: '@lib/page/related',
+      card: './ToolCard.astro',
+    });
+    const layout = readFileSync(new URL('../../src/components/ToolLayout.astro', import.meta.url), 'utf8');
+    expect(layoutRelatedSpec(layout)).toBe('@components/RelatedTools.astro');
+    expect(groupsOf(tree(BASE)).use.get('a')?.relatedOk).toBe(true);
   });
 
   it('一覧と図柄の索引を let・var で宣言するか、中身を書き換えるなら読まない', () => {

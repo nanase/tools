@@ -33,6 +33,7 @@ import {
   type ArtIndex,
   cardsOf,
   globArtKey,
+  layoutRelatedSpec,
   menuOf,
   RELATED,
   readArtIndex,
@@ -444,9 +445,22 @@ export function groupsOf(tree: Tree, opts: ScopeOpts = {}): Groups {
   const arts = artIdx?.index ?? null;
   /** 図柄のキー → 図柄のファイル */
   const artFiles = artIdx?.files ?? new Map<string, string>();
+  /** from の spec が、ちょうど to を指すか */
+  const resolvesTo = (from: string, spec: string, to: string) =>
+    resolveSpec(tree, aliases, from, { spec }).join() === to;
   const relSpec = tree.oid(RELATED) === undefined ? null : relatedToolsSpec(tree.read(RELATED));
-  /** 関連ツールの枠が、relatedOf(一覧, current) の結果をそのままカードに渡すか */
-  const relShapeOk = relSpec !== null && resolveSpec(tree, aliases, RELATED, { spec: relSpec }).join() === TOOLS_FILE;
+  const layoutSpec = tree.oid(TOOL_LAYOUT) === undefined ? null : layoutRelatedSpec(tree.read(TOOL_LAYOUT));
+  /**
+   * 関連ツールの枠が relatedOf(一覧, ページ) の結果をそのままカードの部品に渡すか。枠は一覧・関連ツールの選び方・カードの部品を
+   * それぞれじかに読み、ツールのページの枠は関連ツールの枠にページの id をそのまま渡す
+   */
+  const relShapeOk =
+    relSpec !== null &&
+    resolvesTo(RELATED, relSpec.tools, TOOLS_FILE) &&
+    resolvesTo(RELATED, relSpec.related, RELATED_FILE) &&
+    resolvesTo(RELATED, relSpec.card, TOOL_CARD) &&
+    layoutSpec !== null &&
+    resolvesTo(TOOL_LAYOUT, layoutSpec, RELATED);
   const own = new Map<string, Set<string>>();
   const use = new Map<string, Use>();
   for (const [p, rs] of roots) {
@@ -570,7 +584,7 @@ export function toolsFingerprint(g: Groups, page: string, unit: Unit): string | 
   for (const f of use?.toolsBy ?? []) {
     if (f === TOOL_CARD || MENU_PARTS.includes(f)) continue;
     if (SELF_READERS.includes(f)) parts.self = selfOf(d, page);
-    else if (f === RELATED && use?.relatedOk && selfOf(d, page)) parts.cards = cardsOf(relatedOf(d.items, page));
+    else if (f === RELATED && selfOf(d, page)) parts.cards = cardsOf(relatedOf(d.items, page));
     else return null;
   }
   return JSON.stringify(parts);

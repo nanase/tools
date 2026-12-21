@@ -789,7 +789,9 @@ bun run local-checks --update-pr  # 流したあと、今のブランチの PR �
   - 木の `related.ts` が、いま動いている版と違うとき
   - 本文では、上の表にない部品が一覧を読むページと、関連ツールの枠が `relatedOf(一覧, ページ)` のほかを出すかもしれないページ。このページは図柄も全部たどる
     - 関連ツールの枠をツールのページの枠のほかが読むとき
-    - 関連ツールの枠が、`tools.ts` の `TOOLS` を `relatedOf(TOOLS, current)` にじかに渡し、その結果をそのまま `{list.map((t) => <ToolCard t={t} />)}` で並べる形でないとき。一覧を加工する、props で受け取る、選んだ後に並べ替える、`current` を書き換える、など
+    - ツールのページの枠が、関連ツールの枠に `<RelatedTools current={id} />` で自身の `id` をそのまま渡す形でないとき
+    - 関連ツールの枠が、`tools.ts` の `TOOLS` を `related.ts` の `relatedOf` にじかに渡し（`relatedOf(TOOLS, current)`）、その結果をそのまま `{list.map((t) => <ToolCard t={t} />)}` で `ToolCard.astro` に並べる形でないとき。一覧を加工する、props で受け取る、選んだ後に並べ替える、`current` を書き換える、別のファイルから同じ名前で読む、など
+    - ページが `ToolLayout` に渡す `id` はページ名と同じという前提で、ここは確かめない
   - メニューでは、`Rail.astro` と `src/pages/menu-art.json.ts` のほかが一覧を読むとき（全ページのメニュー）
 - 図柄の索引は、次のときにファイル全体で数え、図柄も全部たどる
   - `card-art.ts` が読めない形のとき。`ARTS` が `const` でない、`ARTS` の値が名前空間の import でない、`ARTS` と図柄の import のほかで図柄の名前かキーを使う（`ARTS['sq']`・`ARTS.sq`）、`ARTS[…]` を名前のほかの式で引く、など
