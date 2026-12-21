@@ -324,6 +324,7 @@ const relatedOkOf = (by: Map<string, Set<string>>): boolean =>
 
 /**
  * ページが本文に出す図柄のキー。カードの部品（ToolCard）を関連ツールの枠だけが読み、関連ツールの枠をツールのページの枠だけが読み、
+ * 関連ツールの枠が一覧をじかに読み、一覧を知っている部品だけが読み、
  * 図柄の索引と表をカードの部品とその script だけが読むなら、関連ツールのカードの図柄。カードを読まなければ空。ほかは null（全部）
  */
 function keysOf(p: string, by: Map<string, Set<string>>, tools: ToolsData | null): Set<string> | null {
@@ -333,7 +334,14 @@ function keysOf(p: string, by: Map<string, Set<string>>, tools: ToolsData | null
   const globBy = from(ART_GLOB);
   const motionBy = ART_GLOB_READERS.flatMap(from).filter((f) => !ART_GLOB_READERS.includes(f));
   if (!cardBy.length && !artBy.length && !globBy.length) return new Set();
+  // 関連ツールの枠は一覧をじかに読み、一覧を読むのは知っている部品だけ。一覧を加工して枠に渡す部品があると、
+  // 枠が選ぶツールと relatedOf(一覧) が違う
+  const toolsBy = from(TOOLS_FILE);
+  const toolsKnown =
+    toolsBy.every((f) => SELF_READERS.includes(f) || f === RELATED || f === TOOL_CARD || MENU_PARTS.includes(f)) &&
+    (!by.has(RELATED) || toolsBy.includes(RELATED));
   const narrow =
+    toolsKnown &&
     relatedOkOf(by) &&
     cardBy.every((f) => f === RELATED) &&
     artBy.every((f) => f === TOOL_CARD) &&

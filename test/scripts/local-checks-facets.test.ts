@@ -40,7 +40,7 @@ const toolsTs = (items = ITEMS, tail = 'export const TOOLS: readonly Tool[] = LI
     )}] as const satisfies readonly ToolDef[];\nexport interface Tool { id: string }\n${tail}\nexport const keys = (t: Tool) => foldKey(String(t));\n`;
 const ARTS_KEYS = ['aa', 'bb', 'cc', 'ee', 'ff'];
 const cardArtTs = (arts = 'aa,\n  bb,\n  cc,\n  dd,\n  ee,\n  ff,') =>
-  `${ARTS_KEYS.map((k) => `import * as ${k} from '@lib/cards/arts/${k}';\n`).join('')}import * as dd from '../tools/d/card-dd';\nconst ARTS = {\n  ${arts}\n};\nexport const artAt = (k: string) => (ARTS as Record<string, { art: (t: number) => string }>)[k].art(0);\n`;
+  `${ARTS_KEYS.map((k) => `import * as ${k} from '@lib/cards/arts/${k}';\n`).join('')}import * as dd from '../tools/d/card-dd';\nconst ARTS = {\n  ${arts}\n};\nconst entries = Object.entries(ARTS);\nexport const ART = Object.fromEntries(entries.map(([k, m]) => [k, m.art]));\nexport const artAt = (k: keyof typeof ARTS) => ARTS[k].art(0);\n`;
 const page = (id: string, client = '') =>
   `---\nimport ToolLayout from '@components/ToolLayout.astro';\n---\n<ToolLayout id="${id}" />${client ? `\n<script>\n  import '${client}';\n</script>` : ''}`;
 
@@ -307,6 +307,31 @@ describe('絞れないときは全体に戻す', () => {
   it('図柄の索引が、特定のキーの図柄や式で選んだ図柄を読むなら絞らない', () => {
     for (const read of ["ARTS['ff'].art(0)", 'ARTS.ff.art(0)', "ARTS['f' + 'f'].art(0)", 'ff.art(0)'])
       expect(readArtIndex(`${cardArtTs()}export const fallback = () => ${read};\n`), read).toBeNull();
+  });
+
+  it('図柄の索引が、ARTS を列挙して特定の図柄を選ぶなら絞らない', () => {
+    for (const read of [
+      'Object.values(ARTS).at(0)?.art(0)',
+      'entries.at(0)?.[1].art(0)',
+      "entries.find(([k]) => k === 'a' + 'a')?.[1].art(0)",
+      'Object.values(ART).at(0)?.(0)',
+      '(() => { const k = Object.keys(ARTS)[0] as keyof typeof ARTS; return ARTS[k].art(0); })()',
+    ])
+      expect(readArtIndex(`${cardArtTs()}export const badge = () => ${read};\n`), read).toBeNull();
+  });
+
+  it('関連ツールの枠が、一覧を加工した部品から読むなら、図柄も全体で数える', () => {
+    // 加工した一覧で選ぶと、relatedOf(一覧) と違うツールが出る
+    const odd = change({
+      'src/data/available.ts':
+        "import { TOOLS } from './tools';\nexport const available = () => TOOLS.filter((t) => t.id !== 'b');",
+      'src/components/RelatedTools.astro': BASE['src/components/RelatedTools.astro'].replace(
+        "import { TOOLS } from '../data/tools';",
+        "import { available } from '../data/available';",
+      ),
+    });
+    expect(groupsOf(tree(odd)).use.get('a')?.keys).toBeNull();
+    expect(body(scope(artChange, odd))).toEqual(ALL);
   });
 
   it('一覧と図柄の索引を let・var で宣言するか、中身を書き換えるなら読まない', () => {

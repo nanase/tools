@@ -4,7 +4,7 @@ import { CARD_KEYS, SELF_KEYS } from '../../scripts/local-checks-facets';
 import ToolCard from '../../src/components/ToolCard.astro';
 import { ART } from '../../src/data/card-art';
 import { BASE, ORIGIN } from '../../src/data/redirects';
-import { TOOLS } from '../../src/data/tools';
+import { CATS, TOOLS } from '../../src/data/tools';
 import Page from '../../src/pages/timer555.astro';
 
 /*
@@ -17,14 +17,18 @@ import Page from '../../src/pages/timer555.astro';
 /** 描くページ。r が 4 件あり、関連ツールが r だけで決まる */
 const PAGE = 'timer555';
 
-// 一覧を描くたびに入れ替えられるようにする（部品は描くときに TOOLS を読む）
+// 一覧とカテゴリを描くたびに入れ替えられるようにする（部品は描くときに TOOLS と CATS を読む）
 vi.mock('../../src/data/tools', async (original) => {
   const m = await original<typeof import('../../src/data/tools')>();
-  return { ...m, TOOLS: [...m.TOOLS] };
+  return { ...m, TOOLS: [...m.TOOLS], CATS: [...m.CATS] };
 });
 type Tool = (typeof TOOLS)[number];
 const REAL: Tool[] = [...TOOLS];
-const setTools = (list: readonly Tool[]) => (TOOLS as Tool[]).splice(0, TOOLS.length, ...list);
+const REAL_CATS: string[] = [...CATS];
+const setTools = (list: readonly Tool[], cats: readonly string[] = REAL_CATS) => {
+  (TOOLS as Tool[]).splice(0, TOOLS.length, ...list);
+  (CATS as unknown as string[]).splice(0, CATS.length, ...cats);
+};
 
 let container: AstroContainer;
 beforeAll(async () => {
@@ -79,15 +83,18 @@ describe('関連ツールのカード（ToolCard、絞り込みなし）', () =>
 describe('ツールのページ（メニューの外）', () => {
   const self = REAL.find((t) => t.id === PAGE) as Tool;
   const related = new Set<string>(self.r);
-  const render = async (list: readonly Tool[]) => {
-    setTools(list);
+  const render = async (list: readonly Tool[], cats?: readonly string[]) => {
+    setTools(list, cats);
     try {
       return outsideMenu(await container.renderToString(Page));
     } finally {
       setTools(REAL);
     }
   };
-  /** 指紋に入れない値をすべて変え、ツールを 1 つ足した一覧。自身は SELF_KEYS、関連ツールは CARD_KEYS と自身の r だけが残る */
+  /**
+   * 指紋に入れない値をすべて変え、ツールを 1 つ足した一覧。自身は SELF_KEYS、関連ツールは CARD_KEYS と自身の r だけが残る。
+   * カテゴリの並びも逆にして描く
+   */
   const unseen = (): Tool[] => [
     ...REAL.map((t) =>
       t.id === PAGE
@@ -107,7 +114,16 @@ describe('ツールのページ（メニューの外）', () => {
     const a = await render(REAL);
     expect(a).toContain('class="rail"');
     expect(a).toContain(self.t);
-    expect(await render(unseen())).toBe(a);
+    expect(await render(unseen(), [...REAL_CATS].reverse())).toBe(a);
+    // 入れ替えた値は、メニューの中には出る（入れ替えが部品に届いている）
+    setTools(unseen(), [...REAL_CATS].reverse());
+    try {
+      const whole = await container.renderToString(Page);
+      setTools(REAL);
+      expect(whole).not.toBe(await container.renderToString(Page));
+    } finally {
+      setTools(REAL);
+    }
   });
 
   it('ほかのツールの r を変えても、メニューを含めて変わらない（メニューの単位は r を数えない）', async () => {
