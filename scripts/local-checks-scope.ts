@@ -459,8 +459,10 @@ export function groupsOf(tree: Tree, opts: ScopeOpts = {}): Groups {
     resolvesTo(RELATED, relSpec.tools, TOOLS_FILE) &&
     resolvesTo(RELATED, relSpec.related, RELATED_FILE) &&
     resolvesTo(RELATED, relSpec.card, TOOL_CARD) &&
+    relSpec.all.filter((x) => resolveSpec(tree, aliases, RELATED, { spec: x }).includes(TOOL_CARD)).length === 1 &&
     layoutSpec !== null &&
-    resolvesTo(TOOL_LAYOUT, layoutSpec, RELATED);
+    resolvesTo(TOOL_LAYOUT, layoutSpec.spec, RELATED) &&
+    layoutSpec.all.filter((x) => resolveSpec(tree, aliases, TOOL_LAYOUT, { spec: x }).includes(RELATED)).length === 1;
   const own = new Map<string, Set<string>>();
   const use = new Map<string, Use>();
   for (const [p, rs] of roots) {

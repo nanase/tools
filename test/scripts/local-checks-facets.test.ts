@@ -381,6 +381,13 @@ describe('絞れないときは全体に戻す', () => {
       // 選び方かカードの部品を、別のファイルから同じ名前で読む
       rel.replace("from '@lib/page/related'", "from '../data/available'"),
       rel.replace("import ToolCard from './ToolCard.astro';", "import ToolCard from './MoreCard.astro';"),
+      // カードの部品を、別名の指定でも読む
+      rel
+        .replace(
+          "import ToolCard from './ToolCard.astro';",
+          "import ToolCard from './ToolCard.astro';\nimport Card from '@components/ToolCard.astro';",
+        )
+        .replace('</div>', '<Card /></div>'),
       // 分割代入の前に props を書き換える
       rel.replace('const { current } = Astro.props;', "Astro.props.current = 'b';\nconst { current } = Astro.props;"),
       // 別名でカードを足す
@@ -451,6 +458,15 @@ describe('絞れないときは全体に戻す', () => {
           "import RelatedTools, { default as More } from '@components/RelatedTools.astro';",
         )
         .replace('<RelatedTools current={id} />', '<RelatedTools current={id} /><More current="b" />'),
+      // 同じ部品を、相対の指定でも読む
+      layout
+        .replace(
+          "import RelatedTools from '@components/RelatedTools.astro';",
+          "import RelatedTools from '@components/RelatedTools.astro';\nimport More from './RelatedTools.astro';",
+        )
+        .replace('<RelatedTools current={id} />', '<RelatedTools current={id} /><More current="b" />'),
+      // 式の中の文字列にある '}' で、式の外と取り違えない
+      layout.replace('<RelatedTools current={id} />', "{!tool.k.includes('}') && <RelatedTools current={id} />}"),
       layout.replace('const { id } = Astro.props;', "let { id } = Astro.props;\nid = 'b';"),
       layout.replace(
         'const { id } = Astro.props;',
@@ -488,13 +504,13 @@ describe('絞れないときは全体に戻す', () => {
 
   it('このリポジトリの関連ツールの枠は、relatedOf(一覧, current) をそのまま出す形と読める', () => {
     const text = readFileSync(new URL('../../src/components/RelatedTools.astro', import.meta.url), 'utf8');
-    expect(relatedToolsSpec(text)).toEqual({
+    expect(relatedToolsSpec(text)).toMatchObject({
       tools: '../data/tools',
       related: '@lib/page/related',
       card: './ToolCard.astro',
     });
     const layout = readFileSync(new URL('../../src/components/ToolLayout.astro', import.meta.url), 'utf8');
-    expect(layoutRelatedSpec(layout)).toBe('@components/RelatedTools.astro');
+    expect(layoutRelatedSpec(layout)?.spec).toBe('@components/RelatedTools.astro');
     expect(groupsOf(tree(BASE)).use.get('a')?.relatedOk).toBe(true);
   });
 

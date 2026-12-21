@@ -386,6 +386,8 @@ interface AstroImports {
   def: Map<string, string>;
   /** 指定 → その指定から値を読む名前の数。同じ部品を 2 つの名前で読めば 2 */
   names: Map<string, number>;
+  /** 値を読む名前ごとの指定（並びのまま）。違う指定が同じファイルに解決するかは、呼び出し側が確かめる */
+  all: string[];
 }
 
 /**
@@ -393,8 +395,11 @@ interface AstroImports {
  * 別名をつけた import（{ default as X }・{ a as b }）は named に入れず、names には数える
  */
 function astroImports(sf: ts.SourceFile): AstroImports | null {
-  const out: AstroImports = { named: new Map(), def: new Map(), names: new Map() };
-  const add = (spec: string) => out.names.set(spec, (out.names.get(spec) ?? 0) + 1);
+  const out: AstroImports = { named: new Map(), def: new Map(), names: new Map(), all: [] };
+  const add = (spec: string) => {
+    out.names.set(spec, (out.names.get(spec) ?? 0) + 1);
+    out.all.push(spec);
+  };
   for (const st of sf.statements) {
     if (!ts.isImportDeclaration(st) || !ts.isStringLiteralLike(st.moduleSpecifier) || st.importClause?.isTypeOnly)
       continue;
@@ -426,6 +431,13 @@ function topLevelAt(template: string, at: number): boolean {
     const ch = template[i];
     if (ch === '{') depth++;
     else if (ch === '}') depth = Math.max(0, depth - 1);
+    else if (depth > 0 && (ch === "'" || ch === '"' || ch === '`')) {
+      // 式の中の文字列は飛ばす（'}' で深さを戻さない）。閉じなければ式の中のまま
+      let j = i + 1;
+      while (j < template.length && template[j] !== ch) j += template[j] === '\\' ? 2 : 1;
+      if (j >= at) return false;
+      i = j;
+    }
   }
   return depth === 0;
 }
@@ -475,6 +487,8 @@ export interface RelatedSpecs {
   tools: string;
   related: string;
   card: string;
+  /** 値を読む import の指定すべて。カードの部品をほかの指定（相対と別名など）でも読んでいないかを確かめる */
+  all: string[];
 }
 
 /**
@@ -524,7 +538,7 @@ export function relatedToolsSpec(text: string): RelatedSpecs | null {
   const rest = template.replace(re, '');
   if (['TOOLS', 'relatedOf', list, 'ToolCard'].some((w) => wordIn(rest, w)) || /Astro\s*\.\s*props/.test(rest))
     return null;
-  return { tools, related, card };
+  return { tools, related, card, all: imports.all };
 }
 
 /**
@@ -532,7 +546,7 @@ export function relatedToolsSpec(text: string): RelatedSpecs | null {
  * 違えば null。許すのは、const { id, … } = Astro.props で取り出した id を書き換えず、
  * テンプレートの式の波括弧の外に <RelatedTools current={id} /> を 1 つだけ置き、関連ツールの枠をほかの名前で import しない形
  */
-export function layoutRelatedSpec(text: string): string | null {
+export function layoutRelatedSpec(text: string): { spec: string; all: string[] } | null {
   const { sf, template } = astroParts(text);
   const imports = astroImports(sf);
   const spec = imports?.def.get('RelatedTools');
@@ -561,5 +575,5 @@ export function layoutRelatedSpec(text: string): string | null {
   if (uses.length !== 1 || !use || !/^<RelatedTools\s+current=\{\s*id\s*\}\s*\/>$/.test(use[0])) return null;
   // 式の中（{cond && …}・{xs.map((id) => …)}）に置くと、出すかどうかや id が変わる
   if (!topLevelAt(template, use.index ?? 0)) return null;
-  return spec;
+  return { spec, all: imports.all };
 }
