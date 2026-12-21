@@ -393,6 +393,13 @@ describe('絞れないときは全体に戻す', () => {
       rel
         .replace('const list =', 'const Pick = ToolCard;\nconst list =')
         .replace('</div>', '<Pick t={list[0]} /></div>'),
+      // 出すかどうかを式で決める
+      rel.replace(
+        '{list.map((t) => <ToolCard t={t} />)}',
+        "{current !== 'a' && <p>{list.map((t) => <ToolCard t={t} />)}</p>}",
+      ),
+      // 選び方を既定の import で読む
+      rel.replace("import { relatedOf } from '@lib/page/related';", "import relatedOf from '@lib/page/related';"),
     ]) {
       const t = change({
         'src/data/available.ts':
@@ -434,6 +441,16 @@ describe('絞れないときは全体に戻す', () => {
     for (const odd of [
       layout.replace('<RelatedTools current={id} />', "<RelatedTools current={id === 'a' ? 'b' : id} />"),
       layout.replace('<RelatedTools current={id} />', '<RelatedTools current={id} /><RelatedTools current="b" />'),
+      // 式の中に置くと、出すかどうかや渡す id が変わる
+      layout.replace('<RelatedTools current={id} />', '{tool.c !== "X" && <RelatedTools current={id} />}'),
+      layout.replace('<RelatedTools current={id} />', '{tool.r.slice(-1).map((id) => <RelatedTools current={id} />)}'),
+      // 同じ部品を別の名前でも読む
+      layout
+        .replace(
+          "import RelatedTools from '@components/RelatedTools.astro';",
+          "import RelatedTools, { default as More } from '@components/RelatedTools.astro';",
+        )
+        .replace('<RelatedTools current={id} />', '<RelatedTools current={id} /><More current="b" />'),
       layout.replace('const { id } = Astro.props;', "let { id } = Astro.props;\nid = 'b';"),
       layout.replace(
         'const { id } = Astro.props;',
@@ -453,6 +470,20 @@ describe('絞れないときは全体に戻す', () => {
       expect(body(scope(artChange, t)), odd).toEqual(ALL);
       expect(body(scope(edit('src/data/tools.ts', "t: 'f の名前'", "t: 'f の新しい名前'"), t)), odd).toEqual(ALL);
     }
+  });
+
+  it('関連ツールの枠の形の検査は、それぞれ 1 つだけを崩しても読まない', () => {
+    // ほかの検査に頼らず、それぞれの検査が効くことを確かめる（ここで足すものは、ほかの場所では使わない）
+    const rel = BASE['src/components/RelatedTools.astro'];
+    expect(relatedToolsSpec(rel)).not.toBeNull();
+    const card = "import ToolCard from './ToolCard.astro';";
+    for (const odd of [
+      rel.replace(card, `${card}\nimport * as data from '../data/tools';`),
+      rel.replace('const list =', 'const Pick = ToolCard;\nconst list ='),
+      rel.replace(card, "import ToolCard, { default as Card } from './ToolCard.astro';"),
+      rel.replace('const { current } = Astro.props;', 'const { current } = Astro.props;\nconst url = Astro.url;'),
+    ])
+      expect(relatedToolsSpec(odd), odd).toBeNull();
   });
 
   it('このリポジトリの関連ツールの枠は、relatedOf(一覧, current) をそのまま出す形と読める', () => {

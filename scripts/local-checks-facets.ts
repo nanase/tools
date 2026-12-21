@@ -380,24 +380,54 @@ function astroParts(text: string): { sf: ts.SourceFile; template: string } {
   return { sf: ts.createSourceFile('front.ts', front, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS), template };
 }
 
+/** フロントマターの値の import。名前のまま読んだ名前（named）と、既定の名前（def）→ 指定 */
+interface AstroImports {
+  named: Map<string, string>;
+  def: Map<string, string>;
+  /** 指定 → その指定から値を読む名前の数。同じ部品を 2 つの名前で読めば 2 */
+  names: Map<string, number>;
+}
+
 /**
- * フロントマターの値の import。名前のまま読んだ名前（named）と既定の名前（default）→ 指定。
- * 名前空間の import（import * as x）があれば null（x.TOOLS のように、名前を数えずに読める）
+ * フロントマターの値の import を読む。名前空間の import（import * as x）があれば null（x.TOOLS のように、名前を数えずに読める）。
+ * 別名をつけた import（{ default as X }・{ a as b }）は named に入れず、names には数える
  */
-function astroImports(sf: ts.SourceFile): Map<string, string> | null {
-  const out = new Map<string, string>();
+function astroImports(sf: ts.SourceFile): AstroImports | null {
+  const out: AstroImports = { named: new Map(), def: new Map(), names: new Map() };
+  const add = (spec: string) => out.names.set(spec, (out.names.get(spec) ?? 0) + 1);
   for (const st of sf.statements) {
     if (!ts.isImportDeclaration(st) || !ts.isStringLiteralLike(st.moduleSpecifier) || st.importClause?.isTypeOnly)
       continue;
     const spec = st.moduleSpecifier.text;
     const c = st.importClause;
-    if (c?.name) out.set(c.name.text, spec);
+    if (c?.name) {
+      out.def.set(c.name.text, spec);
+      add(spec);
+    }
     const b = c?.namedBindings;
     if (b && ts.isNamespaceImport(b)) return null;
     if (b && ts.isNamedImports(b))
-      for (const e of b.elements) if (!e.isTypeOnly && !e.propertyName) out.set(e.name.text, spec);
+      for (const e of b.elements) {
+        if (e.isTypeOnly) continue;
+        add(spec);
+        if (!e.propertyName) out.named.set(e.name.text, spec);
+      }
   }
   return out;
+}
+
+/**
+ * テンプレートの at の位置が、式の波括弧（{…}）の外か。{cond && <X />} や {xs.map((id) => <X />)} の中に置くと、
+ * 出すかどうかや渡す値が式で変わる。属性の波括弧（a={…}）は閉じてから数えるので、外にある要素には効かない
+ */
+function topLevelAt(template: string, at: number): boolean {
+  let depth = 0;
+  for (let i = 0; i < at; i++) {
+    const ch = template[i];
+    if (ch === '{') depth++;
+    else if (ch === '}') depth = Math.max(0, depth - 1);
+  }
+  return depth === 0;
 }
 
 /** n の中の、text という名前の識別子の数。interface のプロパティの名前（Props の current: …）は数えない */
@@ -453,7 +483,8 @@ export interface RelatedSpecs {
  * - フロントマター: TOOLS と relatedOf を名前のまま、ToolCard を既定の名前で import し、const { current } = Astro.props と
  *   const <L> = relatedOf(TOOLS, current) を 1 つずつ置く。TOOLS・relatedOf・ToolCard・current・L・Astro はほかで使わない。
  *   名前空間の import は置かない
- * - テンプレート: {<L>.map((t) => <ToolCard t={t} />)} を 1 つだけ置き、TOOLS・relatedOf・L・ToolCard・Astro.props をほかで使わない
+ * - テンプレート: {<L>.map((t) => <ToolCard t={t} />)} を式の波括弧の外に 1 つだけ置き、TOOLS・relatedOf・L・ToolCard・Astro.props を
+ *   ほかで使わない。カードの部品はほかの名前で import しない
  *
  * 一覧を加工して渡す（relatedOf(TOOLS.filter(…), current)）、一覧を props で受け取る、選んだカードを並べ替えるなどで、
  * 枠が出すカードと relatedOf(一覧, ページ) が違うと、関連ツールの指紋と図柄の絞り込みが合わない
@@ -461,14 +492,12 @@ export interface RelatedSpecs {
 export function relatedToolsSpec(text: string): RelatedSpecs | null {
   const { sf, template } = astroParts(text);
   const imports = astroImports(sf);
-  const tools = imports?.get('TOOLS');
-  const related = imports?.get('relatedOf');
-  const card = imports?.get('ToolCard');
-  if (tools === undefined || related === undefined || card === undefined) return null;
-  const cardImport = sf.statements.some(
-    (st) => ts.isImportDeclaration(st) && st.importClause?.name?.text === 'ToolCard',
-  );
-  if (!cardImport || !propsBind(sf, 'current', 'none')) return null;
+  const tools = imports?.named.get('TOOLS');
+  const related = imports?.named.get('relatedOf');
+  const card = imports?.def.get('ToolCard');
+  if (!imports || tools === undefined || related === undefined || card === undefined) return null;
+  // カードの部品は ToolCard の名前だけで読む（別の名前でも読むと、その名前でカードを足せる）
+  if (imports.names.get(card) !== 1 || !propsBind(sf, 'current', 'none')) return null;
   // const <L> = relatedOf(TOOLS, current)
   const calls = sf.statements.flatMap((st) => {
     if (!ts.isVariableStatement(st) || (st.declarationList.flags & ts.NodeFlags.Const) === 0) return [];
@@ -490,7 +519,8 @@ export function relatedToolsSpec(text: string): RelatedSpecs | null {
     `\\{\\s*${list.replace(/\$/g, '\\$')}\\.map\\(\\s*\\(?\\s*([A-Za-z_$][\\w$]*)\\s*\\)?\\s*=>\\s*<ToolCard\\s+t=\\{\\s*\\1\\s*\\}\\s*\\/>\\s*\\)\\s*\\}`,
     'g',
   );
-  if ([...template.matchAll(re)].length !== 1) return null;
+  const hits = [...template.matchAll(re)];
+  if (hits.length !== 1 || !topLevelAt(template, hits[0]?.index ?? 0)) return null;
   const rest = template.replace(re, '');
   if (['TOOLS', 'relatedOf', list, 'ToolCard'].some((w) => wordIn(rest, w)) || /Astro\s*\.\s*props/.test(rest))
     return null;
@@ -500,12 +530,14 @@ export function relatedToolsSpec(text: string): RelatedSpecs | null {
 /**
  * ツールのページの枠（TOOL_LAYOUT）が、関連ツールの枠にページ自身の id をそのまま渡すか。渡すなら関連ツールの枠の import の指定、
  * 違えば null。許すのは、const { id, … } = Astro.props で取り出した id を書き換えず、
- * テンプレートに <RelatedTools current={id} /> を 1 つだけ置く形
+ * テンプレートの式の波括弧の外に <RelatedTools current={id} /> を 1 つだけ置き、関連ツールの枠をほかの名前で import しない形
  */
 export function layoutRelatedSpec(text: string): string | null {
   const { sf, template } = astroParts(text);
-  const spec = astroImports(sf)?.get('RelatedTools');
-  if (spec === undefined || !propsBind(sf, 'id', 'any') || countName(sf, 'RelatedTools') !== 1) return null;
+  const imports = astroImports(sf);
+  const spec = imports?.def.get('RelatedTools');
+  if (spec === undefined || imports?.names.get(spec) !== 1) return null;
+  if (!propsBind(sf, 'id', 'any') || countName(sf, 'RelatedTools') !== 1) return null;
   // id は分割代入で 1 度だけ宣言し、代入しない
   const reassigned = someNode(
     sf,
@@ -525,6 +557,9 @@ export function layoutRelatedSpec(text: string): string | null {
   );
   if (reassigned) return null;
   const uses = [...template.matchAll(/<RelatedTools\b[^>]*>/g)];
-  if (uses.length !== 1 || !/^<RelatedTools\s+current=\{\s*id\s*\}\s*\/>$/.test(uses[0]?.[0] ?? '')) return null;
+  const use = uses[0];
+  if (uses.length !== 1 || !use || !/^<RelatedTools\s+current=\{\s*id\s*\}\s*\/>$/.test(use[0])) return null;
+  // 式の中（{cond && …}・{xs.map((id) => …)}）に置くと、出すかどうかや id が変わる
+  if (!topLevelAt(template, use.index ?? 0)) return null;
   return spec;
 }
