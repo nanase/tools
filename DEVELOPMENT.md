@@ -791,10 +791,14 @@ bun run local-checks --update-pr  # 流したあと、今のブランチの PR �
   - メニューでは、`Rail.astro` と `src/pages/menu-art.json.ts` のほかが一覧を読むとき（全ページのメニュー）
 - 図柄の索引は、次のときにファイル全体で数え、図柄も全部たどる
   - `card-art.ts` が読めない形のとき。`ARTS` が `const` でない、`ARTS` の値が名前空間の import でない、`ARTS` と図柄の import のほかで図柄の名前かキーを使う（`ARTS['sq']`・`ARTS.sq`）、`ARTS[…]` を名前のほかの式で引く、など
-  - `ARTS` を、全部の図柄を同じように扱う形のほかで読むとき。許すのは `typeof ARTS`、関数の引数で引く `ARTS[key]`、`Object.entries(ARTS)` を `map(([k, m]) => [k, m.art])` の形で表にすることだけで、その表もファイルの中では読まない
+  - `ARTS` を、全部の図柄を同じように扱う形のほかで読むとき。許すのは次の 3 つで、関数と表はファイルの中では使わない
+    - `typeof ARTS`
+    - 引数で引く関数（`const artAt = (key) => ARTS[key].art(0)`。本体は式で、引数はそこでだけ使う）
+    - 全図柄の表（`const ART = Object.fromEntries(entries.map(([k, m]) => [k, m.art]))`。`entries` は `Object.entries(ARTS)`）
   - 索引と図柄の表が違うファイルを指すとき。索引の型でない読み込みか、図柄の表の glob が、同じ図柄のファイルを 2 度読むとき
   - 全ページに効く入口が索引か図柄の表を読むとき、木の `related.ts` が違うとき
   - ページごとに、カードの部品・関連ツールの枠・索引・図柄の表を、上で決めた読み手のほかが読むとき
+- カードの部品は、出すカードの図柄だけを `artAt(t.ic)` で読む前提で絞る。ほかの図柄を読む書き方（予備の図柄など）にするときは、絞り方も直す
 - 一覧と図柄の索引は、それぞれ別に判断する。一方を全体で数えても、もう一方は絞ることがある
 - 部品の出力に、数えない値が出ないことは [test/pages/scope-facets.test.ts](test/pages/scope-facets.test.ts) が確かめる
   - カードの部品と、ツールのページ 1 つ（`timer555`）を、一覧の値を変えて描き比べる。ページは枠・`SiteLayout`・関連ツールの枠・上部の帯を通る

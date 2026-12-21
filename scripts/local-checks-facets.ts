@@ -235,29 +235,42 @@ export function readArtIndex(text: string): ArtIndex | null {
   return { specs, rest: cut(text, spans) };
 }
 
-/** 関数の中の n が、囲む関数の引数の名前か */
-function isParam(n: ts.Identifier): boolean {
-  for (let p: ts.Node | undefined = n.parent; p; p = p.parent)
-    if (ts.isFunctionLike(p) && p.parameters.some((x) => ts.isIdentifier(x.name) && x.name.text === n.text))
-      return true;
-  return false;
-}
-
 /**
  * card-art.ts の中で ARTS をどう読むかが、全部の図柄を同じように扱う形だけか。特定の図柄を選ぶ読み方
  * （Object.values(ARTS).at(0)・entries.find(…)）があれば false。許すのは次の形だけ
  * - 型（typeof ARTS）
- * - 引数で引く（ARTS[key]。key は囲む関数の引数）
- * - トップレベルの const <E> = Object.entries(ARTS)。E は <E>.map(([k, m]) => [k, m.<名前>]) でだけ使う。
- *   その map を含む const（ART・LOOP）は、このファイルの中で読まない
+ * - 引数で引く関数。トップレベルの const <F> = (key) => …ARTS[key]…（本体は式で、key はそこでだけ使う）。
+ *   F はこのファイルの中で呼ばない（呼ぶと、ファイルの中で選んだキーの図柄を読む）
+ * - トップレベルの const <E> = Object.entries(ARTS)。E は const <D> = Object.fromEntries(<E>.map(([k, m]) => [k, m.<名前>]))
+ *   の形でだけ使い、D（ART・LOOP）はこのファイルの中で読まない
  */
 function artsUseOk(sf: ts.SourceFile): boolean {
   const entries = new Set<string>();
   const derived = new Set<string>();
-  const decl = (n: ts.Node): ts.VariableDeclaration | undefined => {
-    for (let p: ts.Node | undefined = n; p; p = p.parent)
-      if (ts.isVariableDeclaration(p) && p.parent.parent.parent === sf) return p;
-    return undefined;
+  /** 初期化の式（as などを外したもの）が e そのものの、トップレベルの const の名前 */
+  const constOf = (e: ts.Node): string | null => {
+    let p = e.parent;
+    while (p && (ts.isAsExpression(p) || ts.isSatisfiesExpression(p) || ts.isParenthesizedExpression(p))) p = p.parent;
+    const st = p?.parent?.parent;
+    return p &&
+      ts.isVariableDeclaration(p) &&
+      ts.isIdentifier(p.name) &&
+      p.initializer &&
+      bare(p.initializer) === e &&
+      (p.parent.flags & ts.NodeFlags.Const) !== 0 &&
+      st &&
+      ts.isVariableStatement(st) &&
+      st.parent === sf
+      ? p.name.text
+      : null;
+  };
+  /** n の中の、text という名前の識別子の数 */
+  const count = (n: ts.Node, text: string): number => {
+    let k = ts.isIdentifier(n) && n.text === text ? 1 : 0;
+    ts.forEachChild(n, (c) => {
+      k += count(c, text);
+    });
+    return k;
   };
   /** n（ARTS か E の参照）が許す形か。E の名前は entries に、map を含む const の名前は derived に足す */
   const okArts = (n: ts.Identifier): boolean => {
@@ -265,7 +278,15 @@ function artsUseOk(sf: ts.SourceFile): boolean {
     if (ts.isTypeQueryNode(p)) return true;
     if (ts.isElementAccessExpression(p) && p.expression === n) {
       const a = bare(p.argumentExpression);
-      return ts.isIdentifier(a) && isParam(a);
+      if (!ts.isIdentifier(a)) return false;
+      let f: ts.Node | undefined = p.parent;
+      while (f && !ts.isFunctionLike(f)) f = f.parent;
+      if (!f || !ts.isArrowFunction(f) || ts.isBlock(f.body)) return false;
+      const param = f.parameters.find((x) => ts.isIdentifier(x.name) && x.name.text === a.text);
+      const name = constOf(f);
+      if (!param || !name || count(f.body, a.text) !== 1) return false;
+      derived.add(name);
+      return true;
     }
     if (
       ts.isCallExpression(p) &&
@@ -274,9 +295,9 @@ function artsUseOk(sf: ts.SourceFile): boolean {
       ts.isPropertyAccessExpression(p.expression) &&
       p.expression.getText(sf) === 'Object.entries'
     ) {
-      const d = decl(p);
-      if (!d || !ts.isIdentifier(d.name) || !d.initializer || bare(d.initializer) !== p) return false;
-      entries.add(d.name.text);
+      const name = constOf(p);
+      if (!name) return false;
+      entries.add(name);
       return true;
     }
     return false;
@@ -302,9 +323,18 @@ function artsUseOk(sf: ts.SourceFile): boolean {
       ts.isPropertyAccessExpression(b) &&
       ts.isIdentifier(b.expression) &&
       b.expression.text === m;
-    const d = decl(call);
-    if (!ok || !d || !ts.isIdentifier(d.name)) return false;
-    derived.add(d.name.text);
+    const from = call.parent;
+    if (
+      !ok ||
+      !ts.isCallExpression(from) ||
+      from.arguments.length !== 1 ||
+      from.arguments[0] !== call ||
+      from.expression.getText(sf) !== 'Object.fromEntries'
+    )
+      return false;
+    const name = constOf(from);
+    if (!name) return false;
+    derived.add(name);
     return true;
   };
   /** 値の参照でない名前（宣言の名前・プロパティの名前） */
@@ -312,7 +342,7 @@ function artsUseOk(sf: ts.SourceFile): boolean {
     (ts.isVariableDeclaration(n.parent) && n.parent.name === n) ||
     (ts.isPropertyAccessExpression(n.parent) && n.parent.name === n) ||
     (ts.isPropertyAssignment(n.parent) && n.parent.name === n);
-  // 宣言の順に読むので、E と ART・LOOP の名前は使う前に決まる
+  // ARTS の参照から E と F を、E の参照から D を決め、最後に F と D をファイルの中で読んでいないかを見る
   const refs: ts.Identifier[] = [];
   const collect = (n: ts.Node): void => {
     if (ts.isIdentifier(n) && !isDeclName(n)) refs.push(n);

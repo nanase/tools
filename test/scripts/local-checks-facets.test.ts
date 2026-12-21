@@ -316,8 +316,33 @@ describe('絞れないときは全体に戻す', () => {
       "entries.find(([k]) => k === 'a' + 'a')?.[1].art(0)",
       'Object.values(ART).at(0)?.(0)',
       '(() => { const k = Object.keys(ARTS)[0] as keyof typeof ARTS; return ARTS[k].art(0); })()',
+      // 表を作る map の結果を、表にする前に加工する
+      'entries.map(([k, m]) => [k, m.art]).at(0)',
+      'Math.max(...entries.map(([k, m]) => [k, m.loop]).map(([, l]) => Number(l)))',
+      'Object.values(Object.fromEntries(entries.map(([k, m]) => [k, m.art]))).at(0)',
+      // 引数で引く関数を、ファイルの中で選んだキーで呼ぶ
+      "artAt(['a', 'a'].join('') as keyof typeof ARTS)",
+      'ART',
+      // 引数を隠すか書き換えてから引く
+      "((k: string) => { { const k2 = k; const k = 'a' + 'a'; return ARTS[k as keyof typeof ARTS].art(0); } })('')",
     ])
       expect(readArtIndex(`${cardArtTs()}export const badge = () => ${read};\n`), read).toBeNull();
+  });
+
+  it('引数で引く関数は、本体が式で、引数をそこでだけ使う形だけを許す', () => {
+    const base = cardArtTs();
+    expect(readArtIndex(base)).not.toBeNull();
+    for (const fn of [
+      "(k: keyof typeof ARTS) => { k = ('a' + 'a') as keyof typeof ARTS; return ARTS[k].art(0); }",
+      "(k: keyof typeof ARTS) => ((k = ('a' + 'a') as keyof typeof ARTS), ARTS[k].art(0))",
+      '(k: keyof typeof ARTS) => ARTS[k].art(0)',
+    ])
+      expect(
+        readArtIndex(
+          base.replace('export const artAt = (k: keyof typeof ARTS) => ARTS[k].art(0);', `export let artAt = ${fn};`),
+        ),
+        fn,
+      ).toBeNull();
   });
 
   it('関連ツールの枠が、一覧を加工した部品から読むなら、図柄も全体で数える', () => {
