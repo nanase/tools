@@ -33,7 +33,7 @@
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { collect, derive, type Snap } from './behavior-page';
+import { collect, deriveExpr, type Snap } from './behavior-page';
 import { foldForDiff, normalizeHtml } from './dist-normalize';
 import { failUsage, needEmptyDir, takeOpt } from './lib/cli';
 import { allPages, DIST, launchBrowser, openPage, serveDist, type Viewport } from './page-driver';
@@ -128,9 +128,9 @@ function visit(page: string, state: State, makeStates: boolean, origin: string):
       const snap = await run<Snap>(`(${collect})()`);
       const out: Visit = { snap, errors: [...errors] };
       if (makeStates) {
-        const a = await run<string | null>(`(${derive})(${JSON.stringify(key)}, -1, 1)`);
+        const a = await run<string | null>(deriveExpr(page, key, -1, 1));
         await advance(100);
-        const b = await run<string | null>(`(${derive})(${JSON.stringify(key)}, 1, 2)`);
+        const b = await run<string | null>(deriveExpr(page, key, 1, 2));
         out.derived = [a, b];
       }
       return out;

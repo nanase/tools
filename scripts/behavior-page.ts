@@ -835,9 +835,9 @@ export function collect(): Snap {
 /**
  * 既定の状態から設定を動かし、保存された設定（JSON）を返す。数値の行は PageUp か PageDown を times 回押し、
  * 選択肢の群（保存するもの）は押している 1 つ隣（dir が 1 なら次、-1 なら前、端は反対の端へ）を times 回押す。
- * 何も保存されなければ null
+ * keep に id を挙げた群は動かさない（DERIVE_KEEP）。何も保存されなければ null
  */
-export function derive(key: string, dir: 1 | -1, times: number): string | null {
+export function derive(key: string, dir: 1 | -1, times: number, keep: readonly string[] = []): string | null {
   const root = document.querySelector('main') ?? document.body;
   for (let i = 0; i < times; i++) {
     for (const sc of root.querySelectorAll('.sc[role=slider]'))
@@ -847,7 +847,7 @@ export function derive(key: string, dir: 1 | -1, times: number): string | null {
     const groups = new Map<Element, HTMLButtonElement[]>();
     for (const b of root.querySelectorAll<HTMLButtonElement>('button[data-v]')) {
       const g = b.parentElement?.closest('[id]');
-      if (!g || g.hasAttribute('data-nosave')) continue;
+      if (!g || g.hasAttribute('data-nosave') || keep.includes(g.id)) continue;
       groups.set(g, [...(groups.get(g) ?? []), b]);
     }
     for (const bs of groups.values()) {
@@ -861,3 +861,15 @@ export function derive(key: string, dir: 1 | -1, times: number): string | null {
   dispatchEvent(new Event('pagehide'));
   return localStorage.getItem(key);
 }
+
+/**
+ * 設定を動かすとき（derive）に動かさない選択肢の群の id。ページ → id の並び。
+ * 動かすと計算が重くなりすぎて、崩れの検査と振る舞いの記録の時間を食う群を挙げる
+ * - impact の計算の細かさ（p-q）: 既定の 70 が先頭なので、1 つ前へ動かすと端を回って 140 になる。
+ *   Worker の計算は 15 秒から 148 秒になり、崩れの検査では a を幅ごとに開くので、全ページの時間の 4 分の 1 近くを占めていた
+ */
+export const DERIVE_KEEP: Readonly<Record<string, readonly string[]>> = { impact: ['p-q'] };
+
+/** page の設定を動かす式（ページの中で評価する）。DERIVE_KEEP の群は動かさない */
+export const deriveExpr = (page: string, key: string, dir: 1 | -1, times: number): string =>
+  `(${derive})(${JSON.stringify(key)}, ${dir}, ${times}, ${JSON.stringify(DERIVE_KEEP[page] ?? [])})`;

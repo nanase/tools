@@ -24,7 +24,7 @@
 import { existsSync, lstatSync, mkdirSync, realpathSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { derive } from './behavior-page';
+import { deriveExpr } from './behavior-page';
 import { chromeBin } from './headless';
 import { ALLOW, type Allow } from './layout-allow';
 import { type CheckCfg, checkLayout, expandAll, type Found, type Kind, markRects, menuShown } from './layout-page';
@@ -401,9 +401,9 @@ function visit(o: VisitOpts, ph: Phases): Promise<VisitResult> {
         res.shots.set(st, new Map([...(res.shots.get(st) ?? []), ...shots]));
       };
       if (o.derive) {
-        const a = await h.run<string | null>(`(${derive})(${JSON.stringify(h.key)}, -1, 1)`);
+        const a = await h.run<string | null>(deriveExpr(o.page, h.key, -1, 1));
         await advance(100);
-        const b = await h.run<string | null>(`(${derive})(${JSON.stringify(h.key)}, 1, 2)`);
+        const b = await h.run<string | null>(deriveExpr(o.page, h.key, 1, 2));
         res.derived = [a, b];
         res.errors = [...h.errors];
         return res;

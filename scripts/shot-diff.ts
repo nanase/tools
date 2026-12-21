@@ -34,7 +34,7 @@ import { existsSync, mkdirSync, readdirSync, realpathSync, rmSync, statSync, uti
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { derive } from './behavior-page';
+import { deriveExpr } from './behavior-page';
 import { chromeBin } from './headless';
 import { expandAll, menuShown } from './layout-page';
 import { failUsage, inside, needEmptyDir, takeFlag, takeOpt } from './lib/cli';
@@ -275,8 +275,11 @@ else {
   /* 範囲は比べる版のページだけを数えるので、基準の版にだけあるページ（消したページ）を足す */
   pages = [...gallery, ...scopeOf(bt, ht).keys(), ...pagesOf(bt).filter((p) => !now.has(p))];
 }
+/* ページ名の形だけを通す。./impact のような名前は、ページ名で引く表（DERIVE_KEEP など）に当たらない */
 for (const p of pages)
-  if (!existsSync(pageFile(baseDist, p)) && !existsSync(pageFile(headDist, p)))
+  if (!/^(?:[a-z0-9-]+|parts(?:\/[a-z0-9-]+)?)$/.test(p))
+    usage(`${p} はページの名前の形ではありません（impact や parts/seg の形）`);
+  else if (!existsSync(pageFile(baseDist, p)) && !existsSync(pageFile(headDist, p)))
     usage(`${p} というページは、どちらの版にもありません`);
 console.log(`基準: ${base.slice(0, 12)} ${subject(base)}`);
 console.log(`比べる版: ${head.slice(0, 12)} ${subject(head)}`);
@@ -384,9 +387,9 @@ function visit(
         errors: [],
       };
       if (forDerive) {
-        const a = await h.run<string | null>(`(${derive})(${JSON.stringify(h.key)}, -1, 1)`);
+        const a = await h.run<string | null>(deriveExpr(page, h.key, -1, 1));
         await h.advance(100);
-        const b = await h.run<string | null>(`(${derive})(${JSON.stringify(h.key)}, 1, 2)`);
+        const b = await h.run<string | null>(deriveExpr(page, h.key, 1, 2));
         res.derived = [a, b];
         res.errors = [...h.errors];
         return res;

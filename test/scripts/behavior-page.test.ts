@@ -1,5 +1,6 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { fakeAudio, pageClock } from '../../scripts/behavior-page';
+import { DERIVE_KEEP, deriveExpr, fakeAudio, pageClock } from '../../scripts/behavior-page';
 
 /** fakeAudio を差し込んだ偽の大域。時刻は now で進める */
 function setup() {
@@ -157,5 +158,59 @@ describe('pageClock', () => {
     expect(at.slice(0, 7)).toEqual([0, 0, 0, 0, 0, 4, 8]);
     expect(clock()).toBe(20);
     expect(w.__behaviorIdle()).toBe(true);
+  });
+});
+
+/**
+ * 選択肢の群（id）ごとにボタンを並べた偽の DOM で deriveExpr の式を評価し、押されたボタンの群を返す。
+ * 群の 1 つ目のボタンを押している状態から始める
+ */
+function clickedGroups(page: string, ids: string[], dir: 1 | -1, times: number): string[] {
+  const clicked: string[] = [];
+  const buttons = ids.flatMap((id) => {
+    const group = { id, hasAttribute: () => false };
+    const bs = [0, 1, 2].map((i) => ({
+      disabled: false,
+      parentElement: { closest: () => group },
+      pressed: i === 0,
+      getAttribute(name: string) {
+        return name === 'aria-pressed' ? String(this.pressed) : null;
+      },
+      click() {
+        clicked.push(id);
+        for (const b of bs) b.pressed = b === this;
+      },
+    }));
+    return bs;
+  });
+  const main = { querySelectorAll: (sel: string) => (sel === 'button[data-v]' ? buttons : []) };
+  const g = {
+    document: { querySelector: () => main, body: main },
+    dispatchEvent: () => true,
+    Event: class {},
+    KeyboardEvent: class {},
+    localStorage: { getItem: () => '{}' },
+  };
+  const names = Object.keys(g);
+  new Function(...names, `return ${deriveExpr(page, 'k', dir, times)}`)(...Object.values(g));
+  return clicked;
+}
+
+describe('deriveExpr', () => {
+  it('impact では計算の細かさ（p-q）を動かさず、ほかの群は動かす', () => {
+    expect(clickedGroups('impact', ['p-q', 'p-body'], -1, 1)).toEqual(['p-body']);
+    expect(clickedGroups('impact', ['p-q', 'p-body'], 1, 2)).toEqual(['p-body', 'p-body']);
+  });
+
+  it('DERIVE_KEEP に挙げていないページでは、同じ id の群も動かす', () => {
+    expect(clickedGroups('index', ['p-q'], -1, 1)).toEqual(['p-q']);
+  });
+
+  it('DERIVE_KEEP の id は、そのページの選択肢の行（ChoiceRow の k）にある', () => {
+    for (const [page, ids] of Object.entries(DERIVE_KEEP)) {
+      const astro = readFileSync(new URL(`../../src/pages/${page}.astro`, import.meta.url), 'utf8');
+      for (const id of ids)
+        expect(astro, `${page} の ${id}`).toMatch(new RegExp(`<ChoiceRow\\b[^>]*\\bk="${id.replace(/^p-/, '')}"`));
+    }
   });
 });
