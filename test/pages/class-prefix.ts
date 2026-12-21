@@ -59,6 +59,7 @@ export const PREFIX: Readonly<Record<string, string>> = {
   'n-body': 'nb',
   noise: 'ns',
   'normal-map': 'nm',
+  'nuclide-chart': 'nc',
   organ: 'og',
   oscilloscope: 'osc',
   oversampling: 'os',

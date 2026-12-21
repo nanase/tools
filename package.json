@@ -33,6 +33,7 @@
     "data:moon-eclipses": "bun scripts/moon-eclipses.ts",
     "data:moon-features": "bun scripts/moon-features.ts",
     "data:moon-textures": "bun scripts/moon-textures.ts",
+    "data:nuclide-chart": "bun scripts/nuclide-chart.ts",
     "data:og-image": "bun scripts/og-image.ts",
     "data:organ-scores": "bun scripts/organ-scores.ts",
     "data:organ-tune": "bun scripts/organ-tune.ts",

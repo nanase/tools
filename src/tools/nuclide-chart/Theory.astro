@@ -1,0 +1,119 @@
+---
+import Cite from '@components/Cite.astro';
+import Refs from '@components/Refs.astro';
+
+// 動作原理と式。値の作り方と出典の詳細は SOURCES.md
+type Ref = { for: string; src: string; url?: string };
+const REFS: readonly Ref[] = [
+  {
+    for: '核種の半減期・崩壊の型と分岐比・質量超過・スピンとパリティ・天然の同位体比・発見年・核異性体',
+    src: 'F. G. Kondev, M. Wang, W. J. Huang, S. Naimi, G. Audi, The NUBASE2020 evaluation of nuclear physics properties, Chinese Physics C 45, 030001 (2021)。表は AMDC の nubase_4.mas20.txt',
+    url: 'https://www-nds.iaea.org/amdc/',
+  },
+  {
+    for: '白金 182 とホルミウム 164 の分岐比',
+    src: 'IAEA Nuclear Data Section, Live Chart of Nuclides',
+    url: 'https://www-nds.iaea.org/relnsd/vcharthtml/VChartHTML.html',
+  },
+  {
+    for: 'アクチニウム 227 の発見年',
+    src: 'FRIB Nuclear Data Group, Discovery of Nuclides Project, Isotope Database（²²⁷Ac）',
+    url: 'https://www.nndc.bnl.gov/discovery/abstracts/89/227.pdf',
+  },
+  {
+    for: '崩壊系列の原子の数の式',
+    src: 'H. Bateman, Solution of a system of differential equations occurring in the theory of radioactive transformations, Proc. Cambridge Philos. Soc. 15, 423 (1910)',
+  },
+];
+---
+<h3>核図表の読み方</h3>
+<p>核図表は原子核を陽子の数 <math><mi>Z</mi></math> と中性子の数 <math><mi>N</mi></math> で並べた表です。横軸が <math><mi>N</mi></math>、縦軸が <math><mi>Z</mi></math> で、1 つの欄が 1 つの核種（陽子と中性子の数の組）です。同じ行の核種は同じ元素の同位体で、質量数 <math><mi>A</mi><mo>=</mo><mi>Z</mi><mo>+</mo><mi>N</mi></math> が違います。</p>
+<p>図には NUBASE2020 に載っている基底状態の核種 3558 個を並べます <Cite n={1} />。NUBASE2020 で安定と分類された核種は 253 個です。崩壊が観測されていない核種を数えた値で、理論上は崩壊しうる核種も含みます。数え方で数は変わり、教科書では 251 個などと書かれます。</p>
+<p>安定な核種は図の中ほどを斜めに延びる細い帯をつくります。質量で見るとこの帯が谷底にあたるので、安定の谷と呼びます。帯から中性子の多い側へ離れるほど β⁻ 崩壊が起きやすく、陽子の多い側へ離れるほど β⁺ 崩壊と電子捕獲が起きやすくなります。離れるほど半減期も短くなる傾向があります。さらに離れた端では陽子や中性子をそのまま出す崩壊が主になります。</p>
+<p>欄の色は主な崩壊の型です。2 番目に多い崩壊が 2 % 以上で型が違えば、欄の右下に三角形を置いてその色で塗ります。半減期の値が推定・上限か下限だけ・不明の核種は破線で囲みます。三角形と破線の枠は拡大して欄が大きくなると出ます。色分けは「表示」で半減期・核子あたりの結合エネルギー・発見年に替えられます。</p>
+
+<h3>崩壊の型と向き</h3>
+<p>崩壊すると陽子と中性子の数が変わるので、核種は図の上を決まった向きに動きます。</p>
+<ul>
+  <li>α 崩壊: ヘリウム 4 の原子核を出す。<math><mi>Z</mi></math> と <math><mi>N</mi></math> が 2 ずつ減り、左下へ斜めに 2 欄動く</li>
+  <li>β⁻ 崩壊: 中性子が陽子に変わり、電子と反ニュートリノを出す。<math><mi>Z</mi></math> が 1 増え <math><mi>N</mi></math> が 1 減るので、左上へ動く</li>
+  <li>β⁺ 崩壊・電子捕獲: 陽子が中性子に変わる。<math><mi>Z</mi></math> が 1 減り <math><mi>N</mi></math> が 1 増えるので、右下へ動く</li>
+  <li>陽子放出・中性子放出: 陽子放出は <math><mi>Z</mi></math> が 1 減って下へ、中性子放出は <math><mi>N</mi></math> が 1 減って左へ 1 欄動く</li>
+  <li>自発核分裂・β 遅発核分裂: 原子核が 2 つの軽い核に割れる。割れ方は 1 通りに決まらないので、系列はそこで止める</li>
+</ul>
+<p>1 つの核種が複数の型で崩壊するときは、型ごとの割合（分岐比）で枝分かれします。表の分岐比がそのまま使えないときは、次のように割合を決めて「仮定」と書きます。</p>
+<ul>
+  <li>測られていない枝がある: 測定済みの分岐比を 100 % から差し引いた残りを割り当てる</li>
+  <li>残りを割り当てる型がない: 残りを「割合の不足分」として系列の外へ出す</li>
+  <li>測定済みの分岐比を足すと 100 % を超える: 比例で縮めて合計を 100 % にする</li>
+  <li>下限だけが分かる（「30 % より多い」など）: 下限の値を使う</li>
+  <li>分岐比が 1 つも分からない: 観測された型（なければ表の最初の型）を 100 % とする</li>
+</ul>
+
+<h3>魔法数</h3>
+<p>陽子と中性子のエネルギーの準位は、いくつかの殻にまとまっています。殻がちょうど満ちる数を魔法数と呼びます。陽子では 2・8・20・28・50・82、中性子ではこれに 126 を加えた数です。魔法数の原子核は周りの核種より強く結び付く傾向があります。ただし半減期が必ず長くなるわけではありません。中性子の多い端では魔法数の効き目が弱まる例も知られています。図の線は魔法数の行と列を囲みます。陽子と中性子の両方が魔法数の核種（鉛 208 など）は特に安定です。</p>
+<p>β 安定線は、同じ質量数で原子の質量が最も小さくなる陽子の数を、液滴模型（半経験的質量公式）で近似した線です。実際の安定な核種を結んだ線ではありません。</p>
+<div class="eqs">
+  <math display="block"><mrow><msub><mi>Z</mi><mtext>安定</mtext></msub><mo>≈</mo><mfrac><mi>A</mi><mrow><mn>1.98</mn><mo>+</mo><mn>0.0155</mn><msup><mi>A</mi><mrow><mn>2</mn><mo>/</mo><mn>3</mn></mrow></msup></mrow></mfrac></mrow></math>
+</div>
+
+<h3>結合エネルギー</h3>
+<p>核子あたりの結合エネルギーは NUBASE2020 の質量超過 <math><mi mathvariant="normal">Δ</mi></math> から求めます <Cite n={1} />。値が大きいほど、核子を固く結び付けた原子核です。鉄とニッケルの付近で最も大きく、ニッケル 62 が最大です。</p>
+<div class="eqs">
+  <math display="block"><mrow><mfrac><mi>B</mi><mi>A</mi></mfrac><mo>=</mo><mfrac><mrow><mi>Z</mi><msub><mi mathvariant="normal">Δ</mi><mtext>H</mtext></msub><mo>+</mo><mi>N</mi><msub><mi mathvariant="normal">Δ</mi><mi>n</mi></msub><mo>−</mo><mi mathvariant="normal">Δ</mi></mrow><mi>A</mi></mfrac></mrow></math>
+</div>
+<p>記号: <math><msub><mi mathvariant="normal">Δ</mi><mtext>H</mtext></msub><mo>=</mo><mn>7288.971</mn></math> keV は水素原子の質量超過、<math><msub><mi mathvariant="normal">Δ</mi><mi>n</mi></msub><mo>=</mo><mn>8071.318</mn></math> keV は中性子の質量超過です。崩壊で出るエネルギーも崩壊の前後の質量超過の差から求めます。</p>
+
+<h3>崩壊系列</h3>
+<p>核種を選ぶと、そこから始まる崩壊の枝をたどり、安定な核種に着くまでを系列として出します。始めの核種から見た到達率が 0.1 % 未満の核種は省きます。それでも 28 個を超えるときは、省く境を上げます。「まれな枝」を入れると、到達率の低い枝も残します。</p>
+<p>系列の原子の数はベイトマンの式で解きます <Cite n={4} />。核種 <math><mi>i</mi></math> の原子の数 <math><msub><mi>N</mi><mi>i</mi></msub></math> は、自分が崩壊して減り、親の核種の崩壊で増えます。</p>
+<div class="eqs">
+  <math display="block"><mrow><mfrac><mrow><mi mathvariant="normal">d</mi><msub><mi>N</mi><mi>i</mi></msub></mrow><mrow><mi mathvariant="normal">d</mi><mi>t</mi></mrow></mfrac><mo>=</mo><mo>−</mo><msub><mi>λ</mi><mi>i</mi></msub><msub><mi>N</mi><mi>i</mi></msub><mo>+</mo><munder><mo>∑</mo><mi>j</mi></munder><msub><mi>b</mi><mrow><mi>j</mi><mi>i</mi></mrow></msub><msub><mi>λ</mi><mi>j</mi></msub><msub><mi>N</mi><mi>j</mi></msub><mspace width="1.2em"/><msub><mi>λ</mi><mi>i</mi></msub><mo>=</mo><mfrac><mrow><mi>ln</mi><mn>2</mn></mrow><msub><mi>T</mi><mrow><mn>1</mn><mo>/</mo><mn>2</mn><mo>,</mo><mi>i</mi></mrow></msub></mfrac></mrow></math>
+  <math display="block"><mrow><msub><mi>N</mi><mi>i</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><munder><mo>∑</mo><mi>j</mi></munder><msub><mi>c</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><msup><mi>e</mi><mrow><mo>−</mo><msub><mi>λ</mi><mi>j</mi></msub><mi>t</mi></mrow></msup></mrow></math>
+</div>
+<p>記号: <math><msub><mi>λ</mi><mi>i</mi></msub></math> は崩壊定数、<math><msub><mi>T</mi><mrow><mn>1</mn><mo>/</mo><mn>2</mn><mo>,</mo><mi>i</mi></mrow></msub></math> は半減期、<math><msub><mi>b</mi><mrow><mi>j</mi><mi>i</mi></mrow></msub></math> は核種 <math><mi>j</mi></math> から <math><mi>i</mi></math> への分岐比です。解は崩壊定数ごとの指数の和になり、係数 <math><msub><mi>c</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></math> は親から順に決まります。この形なら、時間を細かく刻んで数値積分しなくても、どの時刻の値も直接求められます。</p>
+<p>係数は崩壊定数の差で割って求めるので、同じ崩壊定数の核種が系列に 2 つあると割れません。そのときの本当の解には <math><mi>t</mi><msup><mi>e</mi><mrow><mo>−</mo><mi>λ</mi><mi>t</mi></mrow></msup></math> の形の項が現れます。この図では崩壊定数を核種ごとに 10 万分の 1 ほどずらし、近似として解きます。</p>
+<p>省いた枝・自発核分裂・行き先を追えない枝へ進んだ原子は、系列の外の行き先として同じ式で数えます。割合は始めの原子の数に対する値で、α 粒子などの放出された粒子は数えません。半減期が不明の核種は 10⁻²¹ 秒と仮定します。</p>
+<p>時間の帯の横軸は <math><mi>log</mi><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><mi>t</mi><mo>/</mo><mi>τ</mi><mo stretchy="false">)</mo></math> で目盛ります。<math><mi>τ</mi></math> は始めの核種の半減期の 8 分の 1 です。始めの核種の半減期 10 回分には横幅の 35 % 以上を割り当てます。右端は系列で最も長い半減期の 16 倍です。</p>
+
+<h3>原子の粒と扇形</h3>
+<p>系列を出すと、96 個の原子の粒が図の上を動きます。粒は 1 つずつ崩壊する時刻を乱数で決め、枝分かれでは分岐比に従ってどれか 1 つの枝へ進みます。1 個の原子核が割れて両方の枝へ進むわけではありません。</p>
+<p>粒は動きを見せるための標本です。止まった粒は核種ごとに個数の平方根ほどの点の列にまとめて描きます。そのため点の数は原子の量に比例しません。</p>
+<p>路線図の駅の扇形と割合は、たくさんの原子のうち、いまその核種にある原子の割合です。枝分かれの先で扇形が分かれるのは、原子の集まりが分岐比の割合で 2 つの道に分かれることを表します。</p>
+
+<h3>立体の高さ</h3>
+<p>立体では欄を柱にして高さを付けます。高さは次の 3 つから選べます。</p>
+<ul>
+  <li>結合エネルギーの谷: 核子あたりの結合エネルギーが小さいほど高くする。約 6.3 MeV 未満は同じ高さにそろえる
+    <ul>
+      <li>谷底は質量で見た谷底と 1 欄ずれることがある。質量数 14 では、質量が最も小さいのは窒素 14、結合エネルギーが最も大きいのは炭素 14</li>
+    </ul>
+  </li>
+  <li>同じ質量数での質量差: 同じ質量数の核種のうち最も軽い核種からの、核子あたりの質量の差。β 崩壊で谷底へ下る向きが見える。約 0.89 MeV 以上は同じ高さにそろえる</li>
+  <li>半減期: 半減期の対数。安定な核種を最も高くする。約 5 ナノ秒以下と不明は最も低い段にそろえる</li>
+</ul>
+
+<h3>データと注意</h3>
+<ul>
+  <li>値は NUBASE2020 による <Cite n={1} /></li>
+  <li>白金 182 とホルミウム 164 の分岐比は、NUBASE2020 の表の値が誤記と見られるので、IAEA の値に替える <Cite n={2} />
+    <ul>
+      <li>白金 182: 表では β⁺ 崩壊 0.962 %・α 崩壊 0.038 % で、足しても 1 % にしかならない</li>
+      <li>ホルミウム 164: 表では β⁻ 崩壊が β⁺ 崩壊と書かれている</li>
+    </ul>
+  </li>
+  <li>アクチニウム 227 の発見年は、NUBASE2020 の表では 1851 年で、放射能の発見（1896 年）より前になる。誤記と見られるので、FRIB の Discovery of Nuclides Project の 1911 年に替える <Cite n={3} /></li>
+  <li>崩壊系列は基底状態どうしをつなぎ、核異性体を通る道すじは省く。例えばウラン系列のプロトアクチニウム 234 は、実際には主に半減期 1.16 分の核異性体を通る</li>
+  <li>β 崩壊に続いて中性子や α 粒子を出す崩壊と核分裂する崩壊（β⁻n・β⁻α・β⁺SF など）は、親の β 崩壊の分岐比から差し引いて別の枝にする</li>
+  <li>半減期が上限か下限だけの核種は、その値を半減期として計算する。半減期が不明の核種は 10⁻²¹ 秒とする</li>
+  <li>崩壊で出るエネルギーは崩壊の前後の質量の差から求める
+    <ul>
+      <li>β 崩壊ではニュートリノなどに渡る分も含めた全体の値</li>
+      <li>β⁺ 崩壊では電子捕獲での値を示し、陽電子を出すときの値（電子 2 個分の 1.022 MeV を引いた値）を添える</li>
+      <li>差の中心値が 0 以下になる核種は、質量の不確かさのため値を示さない</li>
+    </ul>
+  </li>
+</ul>
+
+<h3>出典</h3>
+<Refs items={REFS} />
