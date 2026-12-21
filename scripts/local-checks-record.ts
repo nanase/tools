@@ -5,20 +5,23 @@
  * 本文の中の形（JSON は HTML のコメントの中にあるので、本文には要約の行だけが見える）
  *
  *   <!-- local-checks:begin
- *   {"v":1,"layout":[{"w":["412t","1000","1280"],"pages":{"pcm":"<ハッシュ>"}}]}
+ *   {"v":2,"layout":[{"group":"normal","w":["412t","1000","1280"],"pages":{"pcm":"<ハッシュ>"}},{"group":"menu",…}]}
+ *
+ * group は崩れの検査の単位（scripts/local-checks-scope.ts の UNITS）。照らすのはページと単位の組ごと
  *   -->
  *   要約の行
  *   <!-- local-checks:end -->
  */
-import { type Need, sortWidths } from './local-checks-scope';
+import { listOf, type Need, sortWidths, UNIT_JA, UNITS, type Unit } from './local-checks-scope';
 
 export const BEGIN = '<!-- local-checks:begin';
 export const END = '<!-- local-checks:end -->';
 /** 記録の形の版。形を変えたら上げ、古い記録は読まない */
-const VERSION = 1;
+const VERSION = 2;
 
-/** 1 回の崩れの検査。同じ幅で調べたページとそのハッシュ */
+/** 1 回の崩れの検査の 1 つの単位。同じ幅で調べたページとそのハッシュ */
 export interface Run {
+  group: Unit;
   w: string[];
   pages: Record<string, string>;
 }
@@ -27,35 +30,95 @@ export interface LocalRecord {
   layout: Run[];
 }
 
-/** ページ → 記録にあるハッシュと、そのハッシュで調べた幅 */
-export function recordedPages(rec: LocalRecord): Map<string, { hash: string; widths: Set<string> }> {
-  const out = new Map<string, { hash: string; widths: Set<string> }>();
+/** 記録にある、1 つのページと単位のハッシュと、そのハッシュで調べた幅 */
+export interface Recorded {
+  hash: string;
+  widths: Set<string>;
+}
+
+const UNIT_IDS = Object.keys(UNITS) as Unit[];
+const isUnit = (u: unknown): u is Unit => typeof u === 'string' && (UNIT_IDS as string[]).includes(u);
+
+/** 単位 → ページ → 記録にあるハッシュと幅 */
+export function recordedPages(rec: LocalRecord): Record<Unit, Map<string, Recorded>> {
+  const out = Object.fromEntries(UNIT_IDS.map((u) => [u, new Map<string, Recorded>()])) as Record<
+    Unit,
+    Map<string, Recorded>
+  >;
   for (const run of rec.layout)
     for (const [p, hash] of Object.entries(run.pages)) {
-      const prev = out.get(p);
+      const m = out[run.group];
+      const prev = m.get(p);
       if (prev?.hash === hash) for (const w of run.w) prev.widths.add(w);
-      // 同じページに違うハッシュが 2 つあれば、後の方を使う
-      else out.set(p, { hash, widths: new Set(run.w) });
+      // 同じページと単位に違うハッシュが 2 つあれば、後の方を使う
+      else m.set(p, { hash, widths: new Set(run.w) });
     }
   return out;
 }
 
-/** need を満たすか。ハッシュが同じで、要る幅をすべて調べてあれば満たす */
-export function satisfies(rec: { hash: string; widths: Set<string> } | undefined, need: Need): boolean {
-  return !!rec && rec.hash === need.hash && need.widths.every((w) => rec.widths.has(w));
+/** 1 つの単位を満たすか。ハッシュが同じで、要る幅をすべて調べてあれば満たす */
+export function satisfies(rec: Recorded | undefined, hash: string, widths: readonly string[]): boolean {
+  return !!rec && rec.hash === hash && widths.every((w) => rec.widths.has(w));
 }
 
-/** 幅ごとに、ページを 1 つの Run にまとめる */
+/** 範囲のうち、記録のどれでも満たせない単位だけを残す。単位が 1 つも残らないページは除く */
+export function unmet(scope: Map<string, Need>, records: readonly LocalRecord[]): Map<string, Need> {
+  const recs = records.map(recordedPages);
+  const out = new Map<string, Need>();
+  for (const [p, need] of scope) {
+    const units: Need['units'] = {};
+    for (const u of UNIT_IDS) {
+      const hash = need.units[u];
+      if (hash !== undefined && !recs.some((r) => satisfies(r[u].get(p), hash, need.widths))) units[u] = hash;
+    }
+    if (Object.keys(units).length) out.set(p, { ...need, units });
+  }
+  return out;
+}
+
+/** 単位と幅ごとに、ページを 1 つの Run にまとめる */
 export function toRuns(pages: Map<string, Need>): Run[] {
   const byW = new Map<string, Run>();
   for (const [p, need] of [...pages].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) {
     const w = sortWidths(need.widths);
-    const k = w.join(',');
-    const run = byW.get(k) ?? { w, pages: {} };
-    byW.set(k, run);
-    run.pages[p] = need.hash;
+    for (const u of UNIT_IDS) {
+      const hash = need.units[u];
+      if (hash === undefined) continue;
+      const k = `${u}|${w.join(',')}`;
+      const run = byW.get(k) ?? { group: u, w, pages: {} };
+      byW.set(k, run);
+      run.pages[p] = hash;
+    }
   }
   return [...byW.values()];
+}
+
+/**
+ * 流す崩れの検査。同じ単位の組と幅のページを 1 回にまとめる。
+ * states は bun run layout の --state に渡す状態で、すべての単位なら null（--state を付けない）
+ */
+export function layoutJobs(pages: Map<string, Need>): { pages: string[]; widths: string[]; states: string[] | null }[] {
+  const out = new Map<string, { pages: string[]; widths: string[]; states: string[] | null }>();
+  for (const [p, need] of [...pages].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) {
+    const us = UNIT_IDS.filter((u) => need.units[u] !== undefined);
+    const widths = sortWidths(need.widths);
+    const k = `${us.join(',')}|${widths.join(',')}`;
+    const job = out.get(k) ?? {
+      pages: [],
+      widths,
+      states: us.length === UNIT_IDS.length ? null : us.flatMap((u) => [...UNITS[u]]),
+    };
+    job.pages.push(p);
+    out.set(k, job);
+  }
+  return [...out.values()];
+}
+
+/** 単位ごとのページの数を「本文 3 ページ・メニュー 110 ページ」の形にする。数が同じなら「3 ページ（本文とメニュー）」 */
+function countUnits(pages: Map<string, Need>): string {
+  const n = UNIT_IDS.map((u) => [...pages.values()].filter((x) => x.units[u] !== undefined).length);
+  if (n.every((x) => x === n[0])) return `${n[0]} ページ（${UNIT_IDS.map((u) => UNIT_JA[u]).join('と')}）`;
+  return UNIT_IDS.flatMap((u, i) => (n[i] ? [`${UNIT_JA[u]} ${n[i]} ページ`] : [])).join('・');
 }
 
 /** 記録のブロックを作る。commit は記録した版（要約に出すだけで、照合には使わない） */
@@ -63,7 +126,7 @@ export function formatBlock(pages: Map<string, Need>, commit: string): string {
   const rec: LocalRecord = { v: VERSION, layout: toRuns(pages) };
   const widths = sortWidths([...pages.values()].flatMap((n) => n.widths));
   const summary = pages.size
-    ? `**local-checks**: 崩れの検査（\`bun run layout\`）を ${pages.size} ページで通しました。幅 ${widths.join('・')}。${commit.slice(0, 7)} で記録`
+    ? `**local-checks**: 崩れの検査（\`bun run layout\`）を ${countUnits(pages)}で通しました。幅 ${widths.join('・')}。${commit.slice(0, 7)} で記録`
     : `**local-checks**: 調べるページはありません（描画に関わるファイルの変更がない）。${commit.slice(0, 7)} で記録`;
   return `${BEGIN}\n${JSON.stringify(rec)}\n-->\n${summary}\n${END}`;
 }
@@ -135,7 +198,8 @@ export function checkRecord(rec: unknown): LocalRecord {
     !Array.isArray(r.layout) ||
     !r.layout.every(
       (x) =>
-        Array.isArray(x?.w) &&
+        isUnit(x?.group) &&
+        Array.isArray(x.w) &&
         x.w.every((w) => typeof w === 'string') &&
         !!x.pages &&
         typeof x.pages === 'object' &&
@@ -195,8 +259,8 @@ export interface Verdict {
   lines: string[];
 }
 
-const pageList = (ps: string[]): string =>
-  ps.length > 12 ? `${ps.slice(0, 12).join('・')} ほか ${ps.length - 12} ページ` : ps.join('・');
+/** ページと単位の組の並び。同じページが本文とメニューで 2 つ並ぶことがあるので、件で数える */
+const pageList = (ps: string[]): string => listOf(ps, '件');
 
 /** 範囲と本文の記録を照らす */
 export function verify(scope: Map<string, Need>, body: string): Verdict {
@@ -214,7 +278,7 @@ export function verify(scope: Map<string, Need>, body: string): Verdict {
     return {
       ok: false,
       lines: [
-        `PR 本文に local-checks の記録がありません。${scope.size} ページを調べる必要があります: ${pageList(names)}`,
+        `PR 本文に local-checks の記録がありません。${scope.size} ページを調べる必要があります: ${listOf(names, 'ページ')}`,
         fix,
       ],
     };
@@ -222,17 +286,22 @@ export function verify(scope: Map<string, Need>, body: string): Verdict {
   const missing: string[] = [];
   const stale: string[] = [];
   const narrow: string[] = [];
-  for (const [p, need] of scope) {
-    const r = have.get(p);
-    if (!r) missing.push(p);
-    else if (r.hash !== need.hash) stale.push(p);
-    else if (!satisfies(r, need)) narrow.push(`${p}（${need.widths.filter((w) => !r.widths.has(w)).join('・')}）`);
-  }
+  for (const [p, need] of scope)
+    for (const u of UNIT_IDS) {
+      const hash = need.units[u];
+      if (hash === undefined) continue;
+      const name = u === 'normal' ? p : `${p}（${UNIT_JA[u]}）`;
+      const r = have[u].get(p);
+      if (!r) missing.push(name);
+      else if (r.hash !== hash) stale.push(name);
+      else if (!satisfies(r, hash, need.widths))
+        narrow.push(`${name}（${need.widths.filter((w) => !r.widths.has(w)).join('・')}）`);
+    }
   const lines: string[] = [];
   if (missing.length) lines.push(`範囲の漏れ: 記録に無いページがあります: ${pageList(missing)}`);
   if (stale.length)
     lines.push(`古い記録: 記録の後に、描画に関わるファイルが変わったページがあります: ${pageList(stale)}`);
   if (narrow.length) lines.push(`範囲の漏れ: 調べていない幅があります: ${pageList(narrow)}`);
   if (lines.length) return { ok: false, lines: [...lines, fix] };
-  return { ok: true, lines: [`${scope.size} ページの記録が、いまの版と合っています`] };
+  return { ok: true, lines: [`${countUnits(scope)}の記録が、いまの版と合っています`] };
 }

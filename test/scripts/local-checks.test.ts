@@ -2,19 +2,31 @@ import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { BEGIN, END, formatBlock, parseBlock, replaceBlock, verify } from '../../scripts/local-checks-record';
+import {
+  BEGIN,
+  END,
+  formatBlock,
+  layoutJobs,
+  parseBlock,
+  replaceBlock,
+  unmet,
+  verify,
+} from '../../scripts/local-checks-record';
 import {
   allowFingerprint,
   astroSpecs,
   changedConditions,
   cssSpecs,
   DEFAULT_WIDTHS,
+  describePages,
+  explainScope,
   groupsOf,
   type Need,
   pageHashes,
   scopeOf,
   type Tree,
   tsSpecs,
+  UNITS,
   widthsAround,
 } from '../../scripts/local-checks-scope';
 
@@ -75,13 +87,18 @@ const BASE: Record<string, string> = {
   'src/pages/b/data/[x].json.ts': "import { DATA } from '../../../tools/b/data';\nexport const GET = () => DATA;",
   'src/pages/menu.json.ts': "import { M } from '../data/menu';\nexport const GET = () => M;",
   'src/data/menu.ts': 'export const M = 1;',
+  'src/pages/menu-art.json.ts':
+    "import { ART } from '../data/art';\nimport { CARD } from '../data/card';\nexport const GET = () => [ART, CARD];",
+  'src/data/art.ts': 'export const ART = 1;',
+  'src/data/card.ts': 'export const CARD = 1;',
   'src/tools/a/style.css': '.a{color:red}\n@media (--max-620){.a{color:blue}}',
   'src/tools/a/client.ts':
     "import { clamp } from '@lib/num/clamp';\nnew Worker(new URL('./worker.ts', import.meta.url));\nclamp({ x: 1 });",
   'src/tools/a/worker.ts': 'postMessage(1);',
   'src/tools/a/SOURCES.md': '# 出典',
   'src/tools/a/raw.csv': '1,2',
-  'src/tools/b/client.ts': "import { clamp } from '@lib/num/clamp';\nclamp({ x: 2 });",
+  'src/tools/b/client.ts':
+    "import { clamp } from '@lib/num/clamp';\nimport { CARD } from '../../data/card';\nclamp({ x: 2 });\nCARD;",
   'src/tools/b/data.ts': 'export const DATA = 1;',
   'src/stray.ts': 'export const STRAY = 1;',
   'public/b/map.png': 'png',
@@ -140,6 +157,8 @@ describe('読む先', () => {
   });
 });
 
+const ALL_PAGES = ['a', 'b', 'index'];
+
 describe('ページとファイルの対応', () => {
   const g = groupsOf(tree(BASE));
 
@@ -178,6 +197,12 @@ describe('ページとファイルの対応', () => {
       'tsconfig.json',
     ]);
     expect(g.unreached).toEqual(['src/stray.ts']);
+  });
+
+  it('メニューの図柄の出力からたどったものはメニューに入り、ページが読むもの（card）は本文にも入る', () => {
+    expect([...g.menu].sort()).toEqual(['src/data/art.ts', 'src/data/card.ts', 'src/pages/menu-art.json.ts']);
+    expect(g.own.get('b')).toContain('src/data/card.ts');
+    for (const p of ALL_PAGES) expect(g.own.get(p)?.has('src/data/art.ts'), p).toBe(false);
   });
 
   it('型だけで読むファイルと文書は、どこにも入らない', () => {
@@ -380,11 +405,60 @@ describe('範囲', () => {
     expect(pagesIn(scope(gone))).toEqual([]);
   });
 
+  it('本文に効く変更では、本文とメニューの両方を調べ直す', () => {
+    const s = scope({ 'src/tools/a/worker.ts': 'postMessage(2);' });
+    expect(Object.keys(s.get('a')?.units ?? {})).toEqual(['normal', 'menu']);
+    expect(s.get('a')?.why).toEqual({ normal: ['src/tools/a/worker.ts'], menu: [] });
+  });
+
+  it('メニューだけに効くファイルの変更は、全ページのメニューだけ', () => {
+    const s = scope({ 'src/data/art.ts': 'export const ART = 2;' });
+    expect(pagesIn(s)).toEqual(ALL);
+    for (const p of ALL) {
+      expect(s.get(p)?.units.normal, p).toBeUndefined();
+      expect(s.get(p)?.units.menu, p).toBeDefined();
+      expect(s.get(p)?.why).toEqual({ normal: [], menu: ['src/data/art.ts'] });
+    }
+  });
+
+  it('メニューとページの両方が読むファイルは、読むページは本文とメニュー、ほかのページはメニューだけ', () => {
+    const s = scope({ 'src/data/card.ts': 'export const CARD = 2;' });
+    expect(Object.keys(s.get('b')?.units ?? {})).toEqual(['normal', 'menu']);
+    expect(s.get('a')?.units.normal).toBeUndefined();
+    expect(s.get('index')?.units.normal).toBeUndefined();
+    expect(explainScope(s, ALL)).toEqual(['a・index（メニューだけ）: src/data/card.ts', 'b: src/data/card.ts']);
+  });
+
+  it('メニューの図柄の出力が読み始めたファイルの境目の前後の幅を足す', () => {
+    const s = scope({
+      'src/pages/menu-art.json.ts':
+        "import { ART } from '../data/art';\nimport { CARD } from '../data/card';\nimport '../tools/a/style.css';\nexport const GET = () => [ART, CARD];",
+    });
+    expect(s.get('index')?.units.normal).toBeUndefined();
+    expect(s.get('index')?.widths).toEqual(['412t', '620', '621', '1000', '1280']);
+  });
+
+  it('範囲に入った理由は、同じファイルの組のページを 1 行にまとめ、新しいページを分けて出す', () => {
+    const s = scope({
+      'src/styles/site.css': '.x{color:blue}',
+      'src/tools/a/worker.ts': 'postMessage(2);',
+      'src/pages/c.astro': '<p>c</p>',
+    });
+    expect(explainScope(s, [...ALL, 'c'])).toEqual([
+      'a・b・index: src/styles/site.css',
+      'a: src/tools/a/worker.ts',
+      '新しいページ: c',
+    ]);
+    // 全ページなら数で出す
+    expect(explainScope(scope({ 'bun.lock': 'lock 2' }), ALL)).toEqual(['全 3 ページ: bun.lock']);
+  });
+
   it('ほかのページに効く変更を main から取り込んでも、ページのハッシュは変わらない', () => {
     const before = pageHashes(tree(BASE));
     const after = pageHashes(tree(change({ 'src/tools/b/client.ts': 'export {};', 'README.md': 'x' })));
-    expect(after.get('a')).toBe(before.get('a'));
-    expect(after.get('b')).not.toBe(before.get('b'));
+    expect(after.get('a')).toEqual(before.get('a'));
+    expect(after.get('b')?.normal).not.toBe(before.get('b')?.normal);
+    expect(after.get('b')?.menu).not.toBe(before.get('b')?.menu);
   });
 
   it('@media の境目を足し引きしたファイルを読むページに、境目の前後の幅を足す', () => {
@@ -510,7 +584,12 @@ describe('許可リストの指紋', () => {
 });
 
 describe('記録', () => {
-  const need = (hash: string, widths: string[] = DEF): Need => ({ hash, widths });
+  const need = (hash: string, widths: string[] = DEF): Need => ({
+    units: { normal: hash, menu: `${hash}m` },
+    widths,
+    why: null,
+  });
+  const menuNeed = (hash: string, widths: string[] = DEF): Need => ({ units: { menu: hash }, widths, why: null });
   const scopeAB = new Map([
     ['a', need('aaaa')],
     ['b', need('bbbb', ['412t', '619', '620', '1000', '1280'])],
@@ -519,8 +598,14 @@ describe('記録', () => {
 
   it('記録を本文に貼ると、いまの範囲と合う', () => {
     const block = formatBlock(scopeAB, '0123456789abcdef');
-    expect(block).toContain('2 ページ');
-    expect(parseBlock(body(block))?.layout).toHaveLength(2);
+    expect(block).toContain('2 ページ（本文とメニュー）');
+    // 単位と幅ごとに 1 つ
+    expect(parseBlock(body(block))?.layout.map((r) => [r.group, Object.keys(r.pages)])).toEqual([
+      ['normal', ['a']],
+      ['menu', ['a']],
+      ['normal', ['b']],
+      ['menu', ['b']],
+    ]);
     expect(verify(scopeAB, body(block)).ok).toBe(true);
   });
 
@@ -536,10 +621,77 @@ describe('記録', () => {
     expect(verify(scopeAB, onlyA).lines[0]).toMatch(/^範囲の漏れ: 記録に無いページ.*b/);
     const narrow = formatBlock(new Map([...scopeAB, ['b', need('bbbb')]]), 'c');
     expect(verify(scopeAB, narrow).lines[0]).toMatch(/^範囲の漏れ: 調べていない幅.*b（619・620）/);
-    for (const v of [verify(scopeAB, old), verify(scopeAB, onlyA), verify(scopeAB, narrow)]) {
+    // メニューの記録だけが古い
+    const oldMenu = formatBlock(
+      new Map([...scopeAB, ['a', { ...need('aaaa'), units: { normal: 'aaaa', menu: 'x' } }]]),
+      'c',
+    );
+    expect(verify(scopeAB, oldMenu).lines[0]).toMatch(/^古い記録: .*: a（メニュー）$/);
+    for (const v of [verify(scopeAB, old), verify(scopeAB, onlyA), verify(scopeAB, narrow), verify(scopeAB, oldMenu)]) {
       expect(v.ok).toBe(false);
       expect(v.lines.at(-1)).toMatch(/bun run local-checks --update-pr/);
     }
+  });
+
+  it('メニューだけの範囲は、メニューの記録だけで通り、本文の記録では通らない', () => {
+    const menuOnly = new Map([['a', menuNeed('mmmm')]]);
+    const block = formatBlock(menuOnly, 'c');
+    expect(block).toContain('メニュー 1 ページ');
+    expect(parseBlock(block)?.layout).toEqual([{ group: 'menu', w: DEF, pages: { a: 'mmmm' } }]);
+    expect(verify(menuOnly, block).ok).toBe(true);
+    const wrong = `${BEGIN}\n${JSON.stringify({ v: 2, layout: [{ group: 'normal', w: DEF, pages: { a: 'mmmm' } }] })}\n-->\n要約\n${END}`;
+    expect(verify(menuOnly, wrong).lines[0]).toMatch(/^範囲の漏れ: 記録に無いページがあります: a（メニュー）$/);
+  });
+
+  it('前の記録で足りる単位を除き、残った単位の組ごとに検査の状態を決める', () => {
+    const scope3 = new Map([
+      ['a', need('aaaa')],
+      ['b', need('bbbb')],
+      ['c', menuNeed('cccc')],
+    ]);
+    // b のメニューだけを前に調べてある
+    const prev = parseBlock(formatBlock(new Map([['b', menuNeed('bbbbm')]]), 'p'));
+    const left = unmet(scope3, prev ? [prev] : []);
+    expect([...left].map(([p, n]) => [p, Object.keys(n.units)])).toEqual([
+      ['a', ['normal', 'menu']],
+      ['b', ['normal']],
+      ['c', ['menu']],
+    ]);
+    expect(layoutJobs(left)).toEqual([
+      { pages: ['a'], widths: DEF, states: null },
+      { pages: ['b'], widths: DEF, states: ['既定', 'a', 'b'] },
+      { pages: ['c'], widths: DEF, states: ['メニュー'] },
+    ]);
+    // すべて足りれば空
+    expect(unmet(scope3, [parseBlock(formatBlock(scope3, 'q')) as never]).size).toBe(0);
+  });
+
+  it('前に本文とメニューを調べていて、メニューだけが変わったら、メニューだけを流す', () => {
+    const prev = parseBlock(formatBlock(new Map([['a', need('aaaa')]]), 'p')) as never;
+    const now = new Map([['a', { ...need('aaaa'), units: { normal: 'aaaa', menu: 'new' } }]]);
+    const left = unmet(now, [prev]);
+    expect(left.get('a')?.units).toEqual({ menu: 'new' });
+    expect(layoutJobs(left)).toEqual([{ pages: ['a'], widths: DEF, states: ['メニュー'] }]);
+  });
+
+  it('幅は単位ごとに数え、別々の記録が別々の単位を満たしてもよい', () => {
+    const wide = ['412t', '619', '620', '1000', '1280'];
+    const now = new Map([['a', need('aaaa', wide)]]);
+    // 本文は広い幅、メニューは既定の幅だけで調べた記録
+    const rec = {
+      v: 2,
+      layout: [
+        { group: 'normal' as const, w: wide, pages: { a: 'aaaa' } },
+        { group: 'menu' as const, w: DEF, pages: { a: 'aaaam' } },
+      ],
+    };
+    expect(unmet(now, [rec]).get('a')?.units).toEqual({ menu: 'aaaam' });
+    expect(verify(now, `${BEGIN}\n${JSON.stringify(rec)}\n-->\n要約\n${END}`).lines[0]).toMatch(
+      /^範囲の漏れ: 調べていない幅があります: a（メニュー）（619・620）$/,
+    );
+    // メニューを広い幅で調べた別の記録と合わせれば足りる
+    const menu = { v: 2, layout: [{ group: 'menu' as const, w: wide, pages: { a: 'aaaam' } }] };
+    expect(unmet(now, [rec, menu]).size).toBe(0);
   });
 
   it('範囲の外のページの記録は見ない', () => {
@@ -553,7 +705,15 @@ describe('記録', () => {
     expect(verify(scopeAB, wrap('{"v":0,"layout":[]}')).lines[0]).toMatch(/版が違います/);
     // 本文に書いた値は、メッセージに出さない
     expect(verify(scopeAB, wrap('{"v":"1\\n::error::x","layout":[]}')).lines[0]).not.toMatch(/::error::/);
-    expect(verify(scopeAB, wrap('{"v":1,"layout":[{"w":["412t"],"pages":[]}]}')).lines[0]).toMatch(/形が違います/);
+    expect(verify(scopeAB, wrap('{"v":1,"layout":[{"w":["412t"],"pages":{}}]}')).lines[0]).toMatch(/版が違います/);
+    expect(verify(scopeAB, wrap('{"v":2,"layout":[{"group":"normal","w":["412t"],"pages":[]}]}')).lines[0]).toMatch(
+      /形が違います/,
+    );
+    // 単位が無い・知らない単位
+    expect(verify(scopeAB, wrap('{"v":2,"layout":[{"w":["412t"],"pages":{}}]}')).lines[0]).toMatch(/形が違います/);
+    expect(verify(scopeAB, wrap('{"v":2,"layout":[{"group":"x","w":["412t"],"pages":{}}]}')).lines[0]).toMatch(
+      /形が違います/,
+    );
     const b = formatBlock(scopeAB, 'c');
     expect(verify(scopeAB, `${b}\n${b}`).lines[0]).toMatch(/2 つ/);
     // 終了の目印が欠けたブロックは、JSON が読めても通さない
@@ -572,7 +732,7 @@ describe('記録', () => {
     expect(replaceBlock(code, b)).toBe(`${code.trimEnd()}\n\n${b}\n`);
     const example = `記録の例:\n\n\`\`\`\n${formatBlock(new Map(), 'e')}\n\`\`\`\n`;
     expect(parseBlock(example)).toBeNull();
-    expect(parseBlock(`${example}\n${b}`)?.layout).toHaveLength(2);
+    expect(parseBlock(`${example}\n${b}`)?.layout).toHaveLength(4);
     expect(replaceBlock(`${example}\n${b}`, formatBlock(new Map(), 'f'))).toBe(
       `${example}\n${formatBlock(new Map(), 'f')}`,
     );
@@ -586,14 +746,14 @@ describe('記録', () => {
     const b = formatBlock(new Map(), 'c');
     const out = replaceBlock('本文\n説明\r\n\r\n---\n- 実装: X', b);
     expect(out.indexOf(b.split('\n')[0])).toBeLessThan(out.indexOf('---'));
-    expect(parseBlock(out)?.v).toBe(1);
+    expect(parseBlock(out)?.v).toBe(2);
   });
 
   it('CRLF の本文でも水平線の前に足し、改行を CRLF にそろえる', () => {
     const b = formatBlock(new Map(), 'c');
     const out = replaceBlock('本文\r\n\r\n---\r\n\r\n- 実装: X', b);
     expect(out).toBe(`本文\r\n\r\n${b.replaceAll('\n', '\r\n')}\r\n\r\n---\r\n\r\n- 実装: X`);
-    expect(parseBlock(out)?.v).toBe(1);
+    expect(parseBlock(out)?.v).toBe(2);
   });
 
   it('差し替えはブロックだけを替え、無ければ最後の水平線の前（Generated with の行の前）に足す', () => {
@@ -631,10 +791,26 @@ describe('このリポジトリ', () => {
     expect(groupsOf(real()).unreached).toEqual([]);
   });
 
+  it('単位の状態は bun run layout の状態と同じ', () => {
+    const layout = readFileSync(new URL('scripts/layout.ts', ROOT), 'utf8');
+    const states = Object.values(UNITS).flat();
+    expect(layout).toContain(`const STATES = [${states.map((x) => `'${x}'`).join(', ')}] as const;`);
+  });
+
   it('既定の幅は bun run layout と同じ', () => {
     const layout = readFileSync(new URL('scripts/layout.ts', ROOT), 'utf8');
     expect(layout).toContain(
       `const DEFAULT_WIDTHS = ${JSON.stringify(DEF).replaceAll('"', "'").replaceAll(',', ', ')};`,
     );
+  });
+});
+
+describe('ページの数え方', () => {
+  const all = Array.from({ length: 20 }, (_, i) => `p${String(i).padStart(2, '0')}`);
+  it('全ページ・ほとんど・少し', () => {
+    expect(describePages(all, all)).toBe('全 20 ページ');
+    expect(describePages(all.slice(1), all)).toBe('19 ページ（p00 を除く）');
+    expect(describePages(all.slice(0, 2), all)).toBe('p00・p01');
+    expect(describePages(all.slice(0, 15), all.slice(0, 15).concat('x'))).toBe('15 ページ（x を除く）');
   });
 });

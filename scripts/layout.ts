@@ -15,7 +15,9 @@
  * - 既定: 開いた直後
  * - a・b: scripts/behavior.ts と同じ。数値の行と選択肢を動かした設定を読み込みの前に書いて開き直す
  *   （設定は scripts/behavior.ts と同じ幅 1280 で開いて作る）
- * - メニュー: 「既定」と同じ回で上部のメニューを開き、メニューの中だけを調べて閉じる
+ * - メニュー: 既定とは別に開いた回で、上部のメニューを開き、メニューの中だけを調べて閉じる
+ *   既定・a・b はメニューの中を見ず、メニューが閉じていることだけを見る。メニューを開いた跡（読み込んだ図柄・フォーカスなど）を
+ *   既定の回に残さないので、既定・a・b とメニューを分けて流しても、まとめて流したときと同じ結果になる
  * ページに無い状態（メニューのボタンが無いなど）は飛ばして名前を出す。どの状態も調べられなければ失敗とする。
  * Chrome は環境変数 CHROME で指せる
  * 崩れを見つけた組み合わせは開き直し、2 回とも出たものだけを数える（1 回目だけのものは揺れとして名前を出す）。
@@ -35,8 +37,13 @@ import { allPages, DIST, launchBrowser, openPage, type PageHandle, serveDist } f
 
 /** これを超えたら崩れとみなす [px] */
 const TOL = 1;
-/** 共通の部品の根。ページの CSS が当たっていないかを見る（メニューは「メニュー」の状態で見る） */
+/** 共通の部品の根。ページの CSS が当たっていないかを見る */
 const SHARED = ['.rail', '.foot'];
+/**
+ * 既定・a・b で閉じている部品。中は「メニュー」の状態で見て、既定・a・b では閉じていることだけを見る。
+ * 中だけに効く変更（メニューの図柄など）では、既定・a・b を調べ直さずに済む（scripts/local-checks-scope.ts の MENU_ROOTS）
+ */
+const CLOSED = ['#menu'];
 /** 畳んだところを開いてから調べるまでの仮想時間 [ms] */
 const EXPAND_MS = 600;
 /** メニューを開いてから調べるまでの仮想時間 [ms] */
@@ -224,7 +231,7 @@ interface VisitOpts {
   origin: string;
   combo: Combo;
   storage: string | null;
-  /** 調べる状態（既定の読み込みでは 既定・メニュー、a・b ではその 1 つ） */
+  /** 調べる状態。既定・メニュー・a・b のどれか 1 つ */
   check: StateId[];
   /** a・b の設定を作るだけで、調べない */
   derive: boolean;
@@ -249,8 +256,9 @@ async function runChecks(
   width: number,
   scope: string | null,
   shared: string[],
+  closed: string[] = [],
 ): Promise<Found[]> {
-  const cfg: CheckCfg = { tol: TOL, scope, shared, allow: allowFor(page, width).cfg };
+  const cfg: CheckCfg = { tol: TOL, scope, shared, closed, allow: allowFor(page, width).cfg };
   return h.run<Found[]>(`(${checkLayout})(${JSON.stringify(cfg)})`);
 }
 
@@ -409,12 +417,12 @@ function visit(o: VisitOpts, ph: Phases): Promise<VisitResult> {
         return res;
       }
       const main = o.check.find((s) => s !== 'メニュー');
-      if (main) await pick(main, await checkT(() => runChecks(h, o.page, width, null, SHARED)), '');
+      if (main) await pick(main, await checkT(() => runChecks(h, o.page, width, null, SHARED, CLOSED)), '');
       /*
-       * メニューは、畳んだところを開く前に見る（開いて本文がはみ出すと、ビューポートが広がってメニューまで広がる）。
-       * 既定では、メニューを見なくても同じだけ時間を進め、既定だけを流し直したときも畳んだところを開く時刻をそろえる
+       * メニューは既定とは別の回で、畳んだところを開かずに見る（開いて本文がはみ出すと、ビューポートが広がってメニューまで広がる）。
+       * 既定の回では、メニューを開け閉めするのと同じだけ時間を進めてから畳んだところを開く。
+       * 既定とメニューを同じ回で見ていたころと、畳んだところを開く時刻をそろえるため
        */
-      let menuMs = 0;
       if (o.check.includes('メニュー')) {
         const toggle = `(() => { const b = document.getElementById('menuBtn'); if (!b) return false; b.click(); return true })()`;
         if (await h.run<boolean>(toggle)) {
@@ -428,10 +436,9 @@ function visit(o: VisitOpts, ph: Phases): Promise<VisitResult> {
           }
           await h.run(toggle);
           await advance(MENU_MS);
-          menuMs = MENU_MS * 2;
         } else res.skipped.set('メニュー', 'メニューのボタン（#menuBtn）がない');
       }
-      if (main === '既定' && menuMs < MENU_MS * 2) await advance(MENU_MS * 2 - menuMs);
+      if (main === '既定') await advance(MENU_MS * 2);
       if (main) {
         /* 畳んだところを開いて、もう一度調べる。開く前にもあったものは数えない */
         if (await h.run<number>(`(${expandAll})()`)) {
@@ -530,8 +537,7 @@ async function record(page: string, origin: string): Promise<PageResult> {
   }
   /** 1 つの組み合わせで開く回 */
   const plan: { check: StateId[]; storage: string | null }[] = [];
-  const first = states.filter((s) => s === '既定' || s === 'メニュー');
-  if (first.length) plan.push({ check: first, storage: null });
+  for (const s of ['既定', 'メニュー'] as const) if (states.includes(s)) plan.push({ check: [s], storage: null });
   if (derived) {
     const [a, b] = derived;
     if (wantA && a) plan.push({ check: ['a'], storage: a });

@@ -45,6 +45,12 @@ export interface CheckCfg {
    */
   shared: string[];
   /**
+   * 閉じている共通の部品（閉じたメニュー）の根のセレクタ。shared の根の中にあるもの。
+   * 根の中は shared-style で比べず、根がページの CSS の有無のどちらでも描かれていない（display: none）ことを確かめる。
+   * 中はその部品を開いた状態で調べる（scripts/layout.ts の「メニュー」）。分けておくと、中だけに効く変更では本文を調べ直さずに済む
+   */
+  closed: string[];
+  /**
    * 許可リスト。kind が null ならどの種類にも合う。合わせるのは el（重なりでは el か other）。
    * pair があれば、重なりの相手がそれに合うときだけ合う
    */
@@ -59,6 +65,7 @@ export interface CheckCfg {
  * - text-clip: ボタンなどの文字が箱から出ているか、overflow で切られている
  * - invisible: 文字を持つのに visibility で隠れたか、大きさが 0 の要素
  * - shared-style: 共通の部品の要素で、サイト共通の CSS（SiteLayout）・フォント・動きを止める CSS のほかを外すと、見た目か大きさが変わるもの
+ *   閉じた部品（cfg.closed）は中を比べず、根が描かれていれば（display: none でなければ）出す
  * どれも、親が同じ相手に同じ向きではみ出しているときは親だけを数える（はみ出しの元だけを出す）
  */
 export function checkLayout(cfg: CheckCfg): Found[] {
@@ -530,6 +537,18 @@ export function checkLayout(cfg: CheckCfg): Found[] {
     /* 隠れた部品（display: none）も比べる。ページの CSS で隠されたのかもしれない */
     const roots = cfg.shared.map((q) => document.querySelector(q)).filter((e): e is Element => !!e);
     if (!roots.length) throw new Error(`共通の部品（${cfg.shared.join('・')}）が見つからない`);
+    const closed = cfg.closed.map((q) => document.querySelector(q)).filter((e): e is Element => !!e);
+    for (const c of closed)
+      if (!roots.some((r) => r.contains(c)))
+        throw new Error(`閉じた部品（${c.localName}#${c.id}）が共通の部品の外にある`);
+    /** 閉じた部品の中（根を除く） */
+    const inClosed = (el: Element) => closed.some((c) => c !== el && c.contains(el));
+    /**
+     * 閉じていないか。閉じた部品は display: none で消す（サイト共通の CSS の [hidden]）。
+     * ほかの値は閉じていないとみなす。visibility で隠しただけなら中の要素が visibility: visible で見えうるし、
+     * display: contents なら根の箱は無くても中が描かれる
+     */
+    const drawn = (cs: CSSStyleDeclaration) => cs.display !== 'none';
     const PROPS = [
       'display',
       'position',
@@ -577,40 +596,44 @@ export function checkLayout(cfg: CheckCfg): Found[] {
     const snap = () =>
       roots.map((root) => {
         const o = root.getBoundingClientRect();
-        return [root, ...root.querySelectorAll('*')].map((el) => {
-          const r = el.getBoundingClientRect(),
-            cs = getComputedStyle(el);
-          const svg = el.localName !== 'svg' && !!el.closest('svg');
-          return {
-            el,
-            r,
-            svg,
-            box: [r.left - o.left, r.top - o.top, r.width, r.height],
-            v: svg
-              ? [...SVG_PROPS.map((p) => cs.getPropertyValue(p)), cs.display === 'none' ? 'none' : '']
-              : PROPS.map((p) => propOf(el, cs, p)),
-          };
-        });
+        return [root, ...root.querySelectorAll('*')]
+          .filter((el) => !inClosed(el))
+          .map((el) => {
+            const r = el.getBoundingClientRect(),
+              cs = getComputedStyle(el);
+            const svg = el.localName !== 'svg' && !!el.closest('svg');
+            return {
+              el,
+              r,
+              svg,
+              seen: closed.includes(el) && drawn(cs),
+              box: [r.left - o.left, r.top - o.top, r.width, r.height],
+              v: svg
+                ? [...SVG_PROPS.map((p) => cs.getPropertyValue(p)), cs.display === 'none' ? 'none' : '']
+                : PROPS.map((p) => propOf(el, cs, p)),
+            };
+          });
       });
     /** 残すスタイルシート: サイト共通の CSS、@font-face だけのもの、scripts/page-driver.ts が足した動きを止める CSS */
     const before = snap();
     const off = sheets.filter((sh) => !sh.disabled && !keep(sh));
-    if (!off.length) return;
+    /* 外す CSS が無くても、閉じた部品が描かれていないことは確かめる（ページの CSS があってもなくても同じ版になる） */
     /*
      * ページの CSS を外すと本文が崩れて広がり、スマホではビューポートまで広がって部品の幅が変わる。
      * 外している間は本文を隠す（部品は本文に依らない）
      */
     const hide = document.createElement('style');
     hide.textContent = 'main{display:none!important}';
-    let after: ReturnType<typeof snap>;
-    try {
-      for (const sh of off) sh.disabled = true;
-      document.head.appendChild(hide);
-      after = snap();
-    } finally {
-      hide.remove();
-      for (const sh of off) sh.disabled = false;
-    }
+    let after = before;
+    if (off.length)
+      try {
+        for (const sh of off) sh.disabled = true;
+        document.head.appendChild(hide);
+        after = snap();
+      } finally {
+        hide.remove();
+        for (const sh of off) sh.disabled = false;
+      }
     before.forEach((list, i) => {
       const other = after[i] ?? [];
       const n = Math.min(list.length, other.length);
@@ -620,6 +643,23 @@ export function checkLayout(cfg: CheckCfg): Found[] {
         const x = list[k],
           y = other[k];
         if (!x || !y || x.el !== y.el) continue;
+        if (closed.includes(x.el)) {
+          if (!x.seen && !y.seen) continue;
+          shown.add(x.el);
+          const when =
+            x.seen && y.seen
+              ? 'ページの CSS があってもなくても'
+              : x.seen
+                ? 'ページの CSS があると'
+                : 'ページの CSS を外すと';
+          found.push({
+            kind: 'shared-style',
+            el: refOf(x.el, x.seen ? x.r : y.r),
+            px: {},
+            note: `閉じているはずの部品が、${when}描かれている（display: none でない）`,
+          });
+          continue;
+        }
         if (x.r.width === 0 && x.r.height === 0 && y.r.width === 0 && y.r.height === 0) continue;
         const names = x.svg ? [...SVG_PROPS, 'display'] : PROPS;
         const props = names.flatMap((p, j) => (x.v[j] !== y.v[j] ? [`${p}: ${y.v[j]} → ${x.v[j]}`] : []));

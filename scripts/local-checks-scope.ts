@@ -11,7 +11,10 @@
  *   - 部品の見本（src/gallery/）と、見本からだけたどれるファイルは、どのページにも入れない（見本は崩れの検査で開かない）
  * - ページのハッシュは、そのファイルの道筋と中身から作る。中身はふつう git の blob の id。
  *   package.json と崩れの検査の許可リストだけは、ページに効く部分に絞ってから数える（fingerprint）
- * - 範囲は、main から分かれた点とブランチの先とで、ハッシュの違うページ
+ * - ハッシュはページごとに 2 つ。本文（崩れの検査の 既定・a・b）と、メニュー（同じく メニュー）
+ *   - 本文は、上の描画に関わるファイルのうち、メニューの表示にだけ使うもの（MENU_ROOTS からだけたどれるもの）を除いたもの
+ *   - メニューは、本文のハッシュと、MENU_ROOTS からたどったファイル。メニューは本文と同じ HTML の中にあるので、本文に効くものはメニューにも効く
+ * - 範囲は、main から分かれた点とブランチの先とで、ハッシュの違うページと単位（本文・メニュー）
  *   - 文書だけの変更・どのページからもたどれない .md の変更ではハッシュが変わらない
  *   - main を取り込んでも、範囲のページに効くファイルが変わらなければハッシュは変わらない
  * - @media の幅の境目（min-width・max-width）を足し引きしたファイルがあれば、それを読むページに境目の前後の幅を足す
@@ -39,6 +42,12 @@ export const DEFAULT_WIDTHS = ['412t', '1000', '1280'] as const;
 export const GLOBAL_FILES = ['package.json', 'bun.lock', 'tsconfig.json', '.mise.toml'];
 /** ここから import をたどったファイルも、すべてのページに効く。ビルドの設定・ビルドの入口・崩れの検査の道具 */
 export const GLOBAL_ROOTS = ['astro.config.ts', 'scripts/node.ts', 'scripts/layout.ts'];
+/**
+ * メニューの表示にだけ使う出力（src/components/Rail.astro の data-art。src/lib/page/site.ts がメニューを開くときと、
+ * ボタンに触れたときに読む）。崩れの検査の既定・a・b はメニューのボタンに触れないので、読まない。
+ * ここからだけたどれるファイルは、すべてのページのメニューに効き、本文には効かない
+ */
+export const MENU_ROOTS = ['src/pages/menu-art.json.ts'];
 /** 崩れの検査の許可リスト。ページごとに、そのページに当たる項目だけを数える */
 export const ALLOW_FILE = 'scripts/layout-allow.ts';
 /** 幅の境目の表 */
@@ -238,6 +247,8 @@ export interface Groups {
   own: Map<string, Set<string>>;
   /** すべてのページに効くファイル */
   global: Set<string>;
+  /** すべてのページのメニューに効くファイル（MENU_ROOTS からたどったもの）。本文にも効くものを含む */
+  menu: Set<string>;
   /** global のうち、import でたどれなかった src/ のファイル。たどり方の漏れを見つけるのに使う */
   unreached: string[];
   /** ページ → ページの .astro から import でたどれるファイル（補ったものを除き、全ページに効くものを含む） */
@@ -251,8 +262,9 @@ export function groupsOf(tree: Tree): Groups {
   const pageSet = new Set(pages);
   const roots = new Map<string, string[]>(pages.map((p) => [p, []]));
   const globalRoots = [...GLOBAL_ROOTS];
+  const menuRoots = MENU_ROOTS.filter((f) => tree.oid(f) !== undefined);
   for (const f of tree.paths()) {
-    if (!f.startsWith(PAGES_DIR)) continue;
+    if (!f.startsWith(PAGES_DIR) || MENU_ROOTS.includes(f)) continue;
     const name = pageNameOf(f);
     if (pageSet.has(name)) roots.get(name)?.push(f);
     // ページ以外の出力（メニューの図柄の JSON・旧 URL の転送）は、全ページのメニューなどに効くとみなす
@@ -263,8 +275,9 @@ export function groupsOf(tree: Tree): Groups {
   const reached = new Map([...own].map(([p, set]) => [p, new Set(set)]));
   const global = closure(tree, aliases, globalRoots);
   for (const f of GLOBAL_FILES) if (tree.oid(f) !== undefined) global.add(f);
+  const menu = closure(tree, aliases, menuRoots);
   /** 型だけの読み込みもたどったファイル。ここにだけあるものは型で、ページの描画に効かない */
-  const typed = closure(tree, aliases, [...globalRoots, ...[...roots.values()].flat()], true);
+  const typed = closure(tree, aliases, [...globalRoots, ...menuRoots, ...[...roots.values()].flat()], true);
   /** 部品の見本（公開しないページ）からたどれるファイル。ページからたどれなければ、どのページにも入れない */
   const gallery = closure(
     tree,
@@ -289,7 +302,7 @@ export function groupsOf(tree: Tree): Groups {
     }
   }
   for (const set of own.values()) for (const f of global) set.delete(f);
-  return { pages, own, global, unreached, reached };
+  return { pages, own, global, menu, unreached, reached };
 }
 
 /* ---------- 中身の数え方 ---------- */
@@ -350,13 +363,30 @@ export function fingerprint(tree: Tree, path: string, page: string): string {
 /** ページのハッシュの桁数（16 進） */
 const HASH_LEN = 16;
 
-/** ページ → そのページの描画に関わるファイルの道筋と中身から作ったハッシュ */
-export function pageHashes(tree: Tree, groups: Groups = groupsOf(tree)): Map<string, string> {
-  const out = new Map<string, string>();
+/**
+ * 崩れの検査を分けて流す単位。normal は本文（既定・a・b）、menu はメニュー。
+ * 状態の名前は scripts/layout.ts の --state と同じ
+ */
+export const UNITS = { normal: ['既定', 'a', 'b'], menu: ['メニュー'] } as const;
+export type Unit = keyof typeof UNITS;
+export const UNIT_JA: Record<Unit, string> = { normal: '本文', menu: 'メニュー' };
+
+/** 単位ごとの、ページの描画に関わるファイル（道筋 → 指紋）。メニューは本文のファイルを含めず、ハッシュで本文を含める */
+function unitFiles(tree: Tree, groups: Groups, page: string): Record<Unit, Map<string, string>> {
+  const fp = (fs: Iterable<string>) => new Map([...fs].sort().map((f) => [f, fingerprint(tree, f, page)]));
+  return { normal: fp([...(groups.own.get(page) ?? []), ...groups.global]), menu: fp(groups.menu) };
+}
+
+const linesOf = (m: Map<string, string>): string => [...m].map(([f, h]) => `${f}\t${h}\n`).join('');
+
+/** ページ → 単位ごとに、描画に関わるファイルの道筋と中身から作ったハッシュ。メニューのハッシュは本文のハッシュを含む */
+export function pageHashes(tree: Tree, groups: Groups = groupsOf(tree)): Map<string, Record<Unit, string>> {
+  const out = new Map<string, Record<Unit, string>>();
   for (const p of groups.pages) {
-    const files = [...(groups.own.get(p) ?? []), ...groups.global].sort();
-    const lines = files.map((f) => `${f}\t${fingerprint(tree, f, p)}\n`).join('');
-    out.set(p, sha(lines).slice(0, HASH_LEN));
+    const files = unitFiles(tree, groups, p);
+    const normal = sha(linesOf(files.normal)).slice(0, HASH_LEN);
+    const menu = sha(`normal\t${normal}\n${linesOf(files.menu)}`).slice(0, HASH_LEN);
+    out.set(p, { normal, menu });
   }
   return out;
 }
@@ -494,10 +524,15 @@ export function changedConditions(
 /* ---------- 範囲 ---------- */
 /** 範囲のページ 1 つ */
 export interface Need {
-  /** 先の版でのハッシュ */
-  hash: string;
+  /** 調べる単位 → 先の版でのハッシュ。本文が要れば、メニューも要る（メニューのハッシュが本文を含む） */
+  units: Partial<Record<Unit, string>>;
   /** 調べる幅（既定の幅と、境目の前後の幅） */
   widths: string[];
+  /**
+   * 範囲に入った理由。単位ごとの、基点と先で指紋の違うファイル（足した・消したものを含む）。
+   * menu には normal にあるものを入れない（本文に効くものは、ハッシュでメニューにも効く）。新しいページは null
+   */
+  why: Record<Unit, string[]> | null;
 }
 
 /** 幅の並び。数の順にし、412t のようなスマホの幅は同じ数のふつうの幅の前に置く */
@@ -543,7 +578,11 @@ export function scopeOf(base: Tree, head: Tree): Map<string, Need> {
     TEXT.test(f) ? changedConditions(f, null, t.read(f), table, table).flatMap(widthsAround) : [];
   const out = new Map<string, Need>();
   for (const [p, hash] of hHead) {
-    if (hBase.get(p) === hash) continue;
+    const was = hBase.get(p);
+    const units: Partial<Record<Unit, string>> = {};
+    for (const u of Object.keys(UNITS) as Unit[]) if (was?.[u] !== hash[u]) units[u] = hash[u];
+    if (!Object.keys(units).length) continue;
+    let why: Need['why'] = null;
     const extra: string[] = [];
     // 新しいページは既定の幅だけで調べる。読むファイルの境目をすべて足すと、幅が数十になるため
     if (hBase.has(p)) {
@@ -552,6 +591,8 @@ export function scopeOf(base: Tree, head: Tree): Map<string, Need> {
         ...gHead.global,
         ...(gBase.own.get(p) ?? []),
         ...gBase.global,
+        ...gHead.menu,
+        ...gBase.menu,
       ]);
       for (const f of files) extra.push(...widthsFor(f));
       // 読み始めと読み終わりは、補ったファイル（どこからもたどれないもの）を除いた、import でたどれるものだけで比べる
@@ -559,8 +600,71 @@ export function scopeOf(base: Tree, head: Tree): Map<string, Need> {
       const readBase = gBase.reached.get(p) ?? new Set<string>();
       for (const f of readHead) if (!readBase.has(f)) extra.push(...allWidths(head, f, tHead));
       for (const f of readBase) if (!readHead.has(f)) extra.push(...allWidths(base, f, tBase));
+      // メニューの図柄の出力が読み始めたものと、読まなくなったものも同じ
+      for (const f of gHead.menu) if (!gBase.menu.has(f)) extra.push(...allWidths(head, f, tHead));
+      for (const f of gBase.menu) if (!gHead.menu.has(f)) extra.push(...allWidths(base, f, tBase));
+      const a = unitFiles(base, gBase, p),
+        b = unitFiles(head, gHead, p);
+      const diff = (u: Unit) =>
+        [...new Set([...a[u].keys(), ...b[u].keys()])].filter((f) => a[u].get(f) !== b[u].get(f)).sort();
+      const normal = diff('normal');
+      why = { normal, menu: diff('menu').filter((f) => !normal.includes(f)) };
     }
-    out.set(p, { hash, widths: sortWidths([...DEFAULT_WIDTHS, ...extra]) });
+    out.set(p, { units, widths: sortWidths([...DEFAULT_WIDTHS, ...extra]), why });
   }
   return out;
+}
+
+/** 並べて出す名前の数の上限。超えた分は「ほか N 件」にする */
+const LIST_MAX = 12;
+export const listOf = (xs: readonly string[], unit: string): string =>
+  xs.length > LIST_MAX ? `${xs.slice(0, LIST_MAX).join('・')} ほか ${xs.length - LIST_MAX} ${unit}` : xs.join('・');
+
+/** 範囲のページの数え方。全ページなら「全 N ページ」、ほとんどなら「N ページ（x・y を除く）」 */
+export function describePages(pages: readonly string[], allPages: readonly string[]): string {
+  const set = new Set(pages);
+  const rest = allPages.filter((p) => !set.has(p));
+  if (pages.length === allPages.length && !rest.length) return `全 ${pages.length} ページ`;
+  if (pages.length > LIST_MAX && rest.length <= LIST_MAX && pages.every((p) => allPages.includes(p)))
+    return `${pages.length} ページ（${rest.join('・')} を除く）`;
+  return listOf(pages, 'ページ');
+}
+
+/**
+ * 範囲に入った理由を、人へ出す行にする。同じページの組に効くファイルを 1 行にまとめ、ページの多い順に並べる。
+ * メニューにだけ効くファイルの行には（メニューだけ）を付ける
+ */
+export function explainScope(scope: Map<string, Need>, allPages: readonly string[]): string[] {
+  const fresh = [...scope].filter(([, n]) => n.why === null).map(([p]) => p);
+  /** 単位とファイル → それで範囲に入ったページ */
+  const byFile = new Map<string, { unit: Unit; file: string; pages: string[] }>();
+  for (const [p, n] of scope)
+    for (const u of ['normal', 'menu'] as const)
+      for (const file of n.why?.[u] ?? []) {
+        const k = `${u}|${file}`;
+        const e = byFile.get(k) ?? { unit: u, file, pages: [] };
+        e.pages.push(p);
+        byFile.set(k, e);
+      }
+  /** 単位とページの組 → ファイル */
+  const groups = new Map<string, { unit: Unit; pages: string[]; files: string[] }>();
+  for (const { unit, file, pages } of byFile.values()) {
+    const k = `${unit}|${pages.join(',')}`;
+    const g = groups.get(k) ?? { unit, pages, files: [] };
+    g.files.push(file);
+    groups.set(k, g);
+  }
+  const lines = [...groups.values()]
+    .sort(
+      (a, b) =>
+        b.pages.length - a.pages.length ||
+        (a.unit === b.unit ? 0 : a.unit === 'normal' ? -1 : 1) ||
+        (a.pages[0] < b.pages[0] ? -1 : 1),
+    )
+    .map(
+      ({ unit, pages, files }) =>
+        `${describePages(pages, allPages)}${unit === 'menu' ? '（メニューだけ）' : ''}: ${listOf(files.sort(), '件')}`,
+    );
+  if (fresh.length) lines.push(`新しいページ: ${listOf(fresh, 'ページ')}`);
+  return lines;
 }
