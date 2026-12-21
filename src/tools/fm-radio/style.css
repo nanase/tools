@@ -1,0 +1,252 @@
+/* FM ラジオ。景色の色（--fr-*）のほかは、サイトの変数を使う。数値の欄と見出しの行は共通の部品の並べ方を替えている
+   （理由は design/pages/fm-radio.md の「決まりから外れる決定」） */
+:root{
+  --fr-sky0:#c9dbe4;--fr-sky1:#eef1e8;--fr-far0:#c3d2d3;--fr-far1:#b2c4c1;--fr-soil:#c5ccba;--fr-soil2:#d9ddd0;--fr-turf:#7d8d74;
+  --fr-bld:#8d99a1;--fr-bld2:#a9b4ba;--fr-win:#e9eff0;--fr-tree:#8fa286;--fr-wall:#f4f3ea;--fr-sea:#a6c6cf;--fr-sea2:#c6dade;--fr-snow:#fff;
+  --fr-sum:#2f7d4a;--fr-dif:#6a4fc0;--fr-hud:rgb(250 251 248 / .84);--fr-halo:rgb(245 247 241 / .85);
+  /* 絵の中の ch1。明るい景色の上の細い線と字が読めるように、サイトの色より濃くする */
+  --fr-ch1:#855d00;
+}
+@media (--dark){
+  :root{
+    --fr-sky0:#080b10;--fr-sky1:#142029;--fr-far0:#131c23;--fr-far1:#19242b;--fr-soil:#262f30;--fr-soil2:#1e2527;--fr-turf:#55675f;
+    --fr-bld:#333e47;--fr-bld2:#222c34;--fr-win:#e8c35a;--fr-tree:#2f3f3a;--fr-wall:#39434a;--fr-sea:#143440;--fr-sea2:#10222a;--fr-snow:#bac8ce;
+    --fr-sum:#68c486;--fr-dif:#ab93f5;--fr-hud:rgb(14 18 21 / .8);--fr-halo:rgb(8 11 14 / .85);--fr-ch1:#f2c230;
+  }
+}
+.fr-page{gap:12px}
+.fr-page .seg button{height:24px;padding:0 8px;font-family:var(--sans)}
+.fr-page .tg{font:600 12.5px/1 var(--sans);color:var(--ink)}
+
+/* ---------- 電波の届き方: 見出しの行 ---------- */
+.fr-scene{padding:0}
+.fr-scene .ph{flex-wrap:nowrap;gap:6px 14px;margin:0;padding:2px 8px 2px 12px}
+.fr-scene .ph h2{flex:none}
+.fr-scene .pha{display:contents}
+.fr-scene .snd-msg:not(:empty){margin:6px 12px}
+.fr-scene .ph .tg{flex:none}
+.fr-pick{display:flex;align-items:center;gap:7px;min-width:0}
+.fr-pick>span{flex:none;font-size:12px;color:var(--ink-2)}
+.fr-pick>.selnav{flex:1 1 auto}
+.fr-p-scn{flex:0 1 317px}
+.fr-p-ter{flex:0 0 197px}
+.fr-p-view{flex:0 0 185px}
+
+/* ---------- 電波の届き方: 景色 ---------- */
+.fr-sky{position:relative;height:358px;user-select:none;-webkit-user-select:none}
+#fr-cv{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:pointer}
+.fr-hudw{position:relative;z-index:2;height:0}
+.fr-hud{position:absolute;left:8px;top:8px;display:flex;border-radius:7px;background:var(--fr-hud);box-shadow:0 0 0 1px var(--line);pointer-events:none}
+.fr-hud>div{padding:4px 9px 5px;white-space:nowrap}
+.fr-hud>div+div{border-left:1px solid var(--line)}
+.fr-hud .fr-k{display:block;font-size:11px;line-height:1.3;color:var(--ink-2)}
+.fr-hud b{display:inline-block;font:700 16px/1.15 var(--mono);font-variant-numeric:tabular-nums;text-align:right}
+.fr-hud i{display:inline-block;margin-left:3px;font:500 11px/1 var(--mono);color:var(--ink-2)}
+.fr-hud .led{display:inline-block;width:9px;height:9px;margin:0 5px 0 9px;border-radius:50%;background:var(--led-off)}
+.fr-hud .led.on{background:var(--accent);box-shadow:0 0 5px var(--accent)}
+.fr-hud em{font:600 12px/1 var(--sans);color:var(--ink-3)}
+.fr-hud .led.on+em{color:var(--ink)}
+#fr-r-n{font:700 14px/1.31 var(--sans);text-align:left;color:var(--ch2)}
+#fr-r-n.b{color:var(--accent)}
+#fr-r-g{display:inline-block;width:5em;margin-left:6px;color:var(--ink-2)}
+.fr-hud b.w,#fr-r-g.w{color:var(--warn)}
+/* 説明のある項目名。指すか押すと吹き出しを出す */
+.fr-tip{position:relative;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:inherit;white-space:nowrap;text-decoration:underline dotted var(--ink-3);text-underline-offset:3px;text-decoration-thickness:1px;cursor:help;pointer-events:auto}
+.fr-add{position:absolute;right:8px;top:8px;display:flex;gap:6px}
+.fr-add .tg{min-height:28px}
+.fr-bset{position:absolute;z-index:3;right:8px;top:42px;display:flex;align-items:center;gap:8px 12px;padding:5px 8px;border-radius:7px;background:var(--fr-hud);box-shadow:0 0 0 1px var(--line)}
+
+/* つまみ。塔と人の絵（.fr-body）もつかめる */
+.fr-grip{--fr-c:var(--ink);position:absolute;left:0;top:0;display:grid;place-items:center;width:24px;height:24px;margin:-12px 0 0 -12px;padding:0;border:0;border-radius:50%;background:var(--surface);box-shadow:0 0 0 2px var(--fr-c),0 1px 4px rgb(0 0 0 / .4);color:var(--fr-c);cursor:ew-resize;touch-action:none}
+.fr-grip svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.fr-grip:hover,.fr-grip.on{background:var(--fr-c);color:var(--surface)}
+.fr-grip.fr-small{width:18px;height:18px;margin:-9px 0 0 -9px;box-shadow:0 0 0 1.5px var(--fr-c),0 1px 3px rgb(0 0 0 / .35);cursor:ns-resize}
+.fr-grip.fr-small svg{width:11px;height:11px}
+.fr-grip::after{content:"";position:absolute;inset:0;border-radius:50%}
+.fr-grip.fr-small::after{inset:-7px}
+.fr-grip[data-grip="rot"]{cursor:grab}
+.fr-grip[data-grip="tx"],.fr-grip[data-grip="txh"]{--fr-c:var(--ch2)}
+.fr-grip[data-grip="tx2"]{--fr-c:var(--accent)}
+.fr-body{position:absolute;left:0;top:0;padding:0;border:0;background:none;cursor:ew-resize;touch-action:none}
+.fr-grip[hidden],.fr-body[hidden],.fr-bset[hidden]{display:none}
+
+/* ---------- 電波の届き方: 送信と受信の条件 ---------- */
+.fr-deck{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.42fr);border-top:1px solid var(--line);border-radius:0 0 7px 7px;background:var(--fr-soil2)}
+.fr-side{display:grid;gap:8px;align-content:center;min-width:0;padding:10px 12px}
+.fr-side+.fr-side{border-left:1px solid var(--line)}
+.fr-row{display:flex;align-items:center;gap:8px 14px;min-width:0}
+.fr-side h3{flex:none;width:34px;font-size:12.5px;line-height:1.2;color:var(--ink)}
+.fr-send h3{color:color-mix(in srgb,var(--ch2) 78%,var(--ink))}
+.fr-side h3.sp{visibility:hidden}
+.fr-f{display:flex;align-items:center;gap:6px;min-width:0}
+.fr-f.g{flex:1 1 0}
+.fr-f.g>.seg{flex:1 1 auto;min-width:0}
+.fr-f.g>.seg button{flex:1 1 auto}
+.fr-l{flex:none;font-size:12px;color:var(--ink-2);white-space:nowrap}
+.fr-f.fr-tune{flex:0 0 auto}
+/* 受信の 2 段目。最も長い「30 m」「指向性なし」が切れない幅を取り、足りなければ「方式」を見出しの右にそろえて次の行へ回す。1280 px では 1 行に入る */
+.fr-fs{display:flex;flex:1 1 0;flex-wrap:wrap;align-items:center;gap:8px;min-width:0}
+.fr-fs>.fr-f.g{min-width:106px}
+.fr-fs>.fr-f.fr-dir{min-width:112px}
+.fr-fs .seg button{padding:0 6px}
+/* 数値の行（ParamRow）を「項目名・欄」だけにして詰める。単位は欄の中に出し、既定値へは吹き出しから戻す */
+.fr-f>.prow{display:flex;flex:1 1 auto;gap:6px;min-height:0;padding:0;border:0}
+.fr-f>.prow>:is(.c-sym,.c-unit,.c-rst){display:none}
+.fr-f>.prow>.c-sub{position:absolute}
+.fr-f>.prow>.c-name{flex:none;flex-wrap:nowrap;font-size:12px;font-weight:400;color:var(--ink-2);white-space:nowrap}
+.fr-f>.prow>.c-name>.tip{white-space:normal}
+.fr-f>.prow>.c-val{flex:1 1 auto}
+.fr-bset>.fr-f>.prow>.c-val{flex:none;width:108px}
+.fr-tune>.prow>.c-val{flex:none;width:124px}
+.fr-f>.prow.mod::before,.fr-f>.prow.mod>.c-name>.pn::after{display:none}
+.fr-f>.prow .sc{grid-template-columns:18px minmax(0,1fr) 18px;height:28px}
+.fr-f>.prow .sc-v{font-size:13px}
+.fr-f>.prow .sc-a{border:0}
+.fr-f>.prow .sc-a svg{width:5px;height:9px}
+.fr-f>.prow :is(.sc-c,.sc-p){display:none}
+.fr-f>.prow .sc-in{height:28px;font-size:13px}
+.fr-f>.prow.off .sc{grid-template-columns:minmax(0,1fr)}
+/* 吹き出しは欄の真ん中に出し、画面の端からはみ出す分（--fr-sh）だけスクリプトがずらす */
+.fr-f>.prow .sc-pop{right:auto;left:calc(50% - 131px + var(--fr-sh,0px))}
+.fr-f>.prow .sc-pop::before{right:auto;left:calc(50% - 5px - var(--fr-sh,0px))}
+
+/* ---------- 送信から受信までの波形 ---------- */
+.fr-waypnl{padding:0}
+.fr-waypnl .ph{margin:0;padding-right:14px}
+.fr-waypnl .pha{gap:6px 12px}
+.fr-lg{--fr-c:var(--ch1);display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-2)}
+.fr-lg::before{content:"";width:14px;height:3px;border-radius:2px;background:var(--fr-c)}
+.fr-lg-s{--fr-c:var(--ch2)}
+.fr-lg.b{--fr-c:var(--accent)}
+.fr-way{position:relative;border-radius:0 0 7px 7px;background:var(--screen);overflow:hidden}
+.fr-way canvas{position:absolute;inset:0;width:100%;height:100%}
+.fr-way ol{position:relative;display:grid;grid-template-columns:1fr 1fr 1.1fr 1.5fr 1.1fr 1.1fr;margin:0;padding:0;list-style:none}
+.fr-way li{position:relative;height:146px;min-width:0;padding:7px 8px 0;font-size:12px;font-weight:600;line-height:1.3;text-align:center;color:var(--screen-ink);white-space:nowrap}
+.fr-way li small{margin-left:6px;font:500 11px/1 var(--mono);color:var(--screen-ink);opacity:.85}
+.fr-way li small+small{font-family:var(--sans)}
+/* 原音のときは、通らない段を薄くする */
+.fr-waypnl.fr-thru li:nth-child(n+2):nth-child(-n+5),.fr-waypnl.fr-thru #fr-lg-r{opacity:.45}
+
+/* ---------- 受信した電波と音・音源と再生 ---------- */
+.fr-low{display:grid;grid-template-columns:minmax(0,1.72fr) minmax(0,1fr);gap:12px}
+.fr-sig,.fr-music,.fr-etcpnl{padding-bottom:12px}
+.fr-low .pnl.shut,.fr-etcpnl.shut{padding-bottom:0}
+.fr-low .ph,.fr-etcpnl .ph{margin-bottom:10px}
+.fr-gr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.fr-gr figure{min-width:0;margin:0}
+.fr-gr figcaption{display:flex;justify-content:space-between;gap:8px;margin-bottom:4px;font-size:12px;font-weight:600;line-height:1.4;color:var(--ink);white-space:nowrap}
+.fr-gr figcaption span{font-size:11px;font-weight:400;color:var(--ink-3)}
+.fr-gr canvas{display:block;width:100%;height:152px;border-radius:6px;background:var(--screen);box-shadow:0 0 0 1px var(--line)}
+#fr-fine{cursor:ew-resize;touch-action:pan-y}
+#fr-rf{touch-action:pan-y}
+#fr-rf.b{cursor:ew-resize}
+
+.fr-src{display:flex;flex-wrap:wrap;gap:4px}
+.fr-src .chip{flex:1 1 auto;padding:0 8px;font-family:var(--sans)}
+.fr-now{display:flex;gap:8px;align-items:baseline;min-width:0;margin:8px 0 6px;font-size:13px;line-height:1.4;white-space:nowrap}
+.fr-now b{overflow:hidden;text-overflow:ellipsis}
+.fr-now span{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:11.5px;color:var(--ink-3)}
+.fr-now.bad b{color:var(--warn)}
+.fr-tp{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center}
+.fr-tp .tp-pp{width:46px;height:46px}
+.fr-tm{display:flex;justify-content:space-between;font:500 12px/1.3 var(--mono);font-variant-numeric:tabular-nums;color:var(--ink-3)}
+.fr-vol{display:flex;align-items:center;gap:10px;margin-top:8px}
+.fr-vol svg{flex:none;width:18px;height:18px;fill:none;stroke:var(--ink-2);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.fr-vol output{flex:none;width:58px;font:500 12px/1 var(--mono);text-align:right;color:var(--ink-2)}
+.fr-rng{--fr-p:0%;-webkit-appearance:none;appearance:none;width:100%;height:20px;margin:0;background:none;cursor:pointer}
+.fr-rng::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--ink-2) var(--fr-p),var(--inset) var(--fr-p));box-shadow:inset 0 0 0 1px var(--line-2)}
+.fr-rng::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-5px;border-radius:50%;background:var(--surface);box-shadow:0 0 0 2px var(--ink),0 1px 3px var(--key-sh)}
+.fr-rng::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--ink-2) var(--fr-p),var(--inset) var(--fr-p));box-shadow:inset 0 0 0 1px var(--line-2)}
+.fr-rng::-moz-range-thumb{box-sizing:border-box;width:16px;height:16px;border:2px solid var(--ink);border-radius:50%;background:var(--surface)}
+.fr-music.drop{outline:2px dashed var(--focus);outline-offset:-4px}
+
+/* ---------- その他の設定 ---------- */
+.fr-etc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 22px}
+.fr-etc>.fr-f>.fr-l,.fr-etc>.fr-f>.prow>.c-name{width:118px}
+.fr-etc>.fr-f>.seg{flex:1 1 auto}
+.fr-etc>.fr-f>.seg button{flex:1 1 auto}
+
+/* ---------- 幅 ---------- */
+@media (max-width:1059.98px){
+  .fr-deck,.fr-low{grid-template-columns:minmax(0,1fr)}
+  .fr-side+.fr-side{border-left:0;border-top:1px solid var(--line)}
+  .fr-etc{grid-template-columns:repeat(2,minmax(0,1fr))}
+  /* 数値の並びと並ぶ幅がないので、その下へ置く */
+  .fr-bset{top:64px}
+  .fr-way li small+small{position:absolute;left:0;right:0;bottom:2px;margin:0}
+}
+/* 見出しの行が 1 行に入らない幅では、「見出し・表示・再生」と「場面・地形」の 2 行に分ける */
+@media (--not-pc){
+  .fr-scene .ph{flex-wrap:wrap;padding:5px 8px 8px 12px}
+  .fr-scene .ph::after{content:"";order:1;flex-basis:100%;height:0;margin-top:-6px}
+  .fr-p-scn,.fr-p-ter{order:2}
+  .fr-p-scn{flex:3 1 0}
+  .fr-p-ter{flex:2 1 0}
+}
+@media (max-width:900px){
+  .fr-hudw{height:auto}
+  .fr-add{top:auto;bottom:-36px}
+  .fr-bset{top:42px}
+  .fr-hud{position:static;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--line);border-radius:0;background:none;box-shadow:none}
+  .fr-hud>div{padding:3px 8px 4px 12px}
+  .fr-hud>div+div{border-left:0}
+}
+@media (--max-640){
+  .fr-scene .ph{gap:6px 8px}
+  .fr-p-scn,.fr-p-ter{flex:1 0 100%}
+  .fr-p-view{flex:0 0 auto}
+  .fr-p-view>span,.fr-p-view button{display:none}
+  .fr-p-view>.selnav{width:96px}
+  .fr-p-view .selnav>.selbox{margin:0}
+  .fr-p-view .selnav>.selbox select{height:28px;border-radius:6px;font-size:13px}
+  /* 右の列の「聴取困難」が枠の線に付かないように、空きのある中の列を狭める */
+  .fr-hud{grid-template-columns:minmax(0,1fr) minmax(0,.95fr) minmax(0,1.05fr);border-bottom:0}
+  .fr-hud>div{padding:3px 2px 4px 10px}
+  .fr-hud i{margin-left:2px;font-size:10.5px}
+  .fr-hud .led{margin:0 4px 0 6px}
+  .fr-hud em{font-size:11.5px}
+  #fr-r-g{width:auto;margin-left:4px;font-size:11px}
+  .fr-add{position:static;justify-content:flex-end;padding:6px 8px;border-bottom:1px solid var(--line)}
+  .fr-add .tg{flex:1 1 0;justify-content:center}
+  .fr-sky{height:296px}
+  .fr-bset{top:5px;left:6px;right:6px;justify-content:space-between;gap:6px;padding:4px 5px}
+  .fr-bset>.fr-f{flex:1 1 0;gap:4px}
+  .fr-bset>.fr-f>.prow>.c-val{flex:1 1 auto;width:auto}
+  .fr-bset>.fr-f>.prow>.c-name{font-size:11px}
+  .fr-bset>.fr-f>.prow .sc-v{font-size:12px}
+  /* 幅 360 px でも「200 kHz」を省かずに出す */
+  .fr-bset>.fr-f>.prow .sc{grid-template-columns:15px minmax(0,1fr) 15px}
+  .fr-bset>.fr-f:last-child{flex-grow:1.15}
+  .fr-row{flex-wrap:wrap}
+  .fr-side h3{width:100%}
+  .fr-side h3.sp{display:none}
+  .fr-fs{display:contents}
+  .fr-f.g{flex-basis:140px}
+  .fr-f.w{flex-basis:100%}
+  .fr-f.w>.seg{flex-wrap:wrap}
+  .fr-f.fr-tune{flex:1 1 140px}
+  .fr-tune>.prow>.c-val{flex:1 1 auto;width:auto}
+  .fr-page .seg button{padding:0 6px;font-size:11.5px}
+  .fr-waypnl .ph{padding-bottom:7px}
+  .fr-waypnl .ph h2{flex:1 0 100%}
+  .fr-lg{font-size:11.5px}
+  .fr-way ol{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .fr-way li{height:120px;padding-top:5px}
+  .fr-way li small{margin-left:4px;font-size:10.5px}
+  .fr-gr,.fr-etc{grid-template-columns:minmax(0,1fr)}
+}
+/* 「↺ n」を出すと「再生」が次の行へ折り返し、景色が下がる幅。場面を選び直せば条件は戻る */
+@media (max-width:389.98px){
+  .fr-scene .prst{display:none}
+}
+/* 指で押す画面。見た目の大きさは変えずに、押せる範囲を広げる */
+@media (pointer:coarse){
+  .fr-grip::after{inset:-10px}
+  .fr-grip.fr-small::after{inset:-13px}
+  .fr-tip::after{content:"";position:absolute;inset:-8px -6px}
+  .fr-f>.prow .sc{overflow:visible}
+  .fr-f>.prow .sc-f{border-radius:5px 0 0 5px}
+  .fr-f>.prow .sc-a::before{content:"";position:absolute;inset:-6px -10px}
+  .fr-f>.prow .sc-a:first-of-type::before{left:-4px}
+  .fr-f>.prow .sc-a:last-of-type::before{right:-4px}
+}

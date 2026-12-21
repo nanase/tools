@@ -28,6 +28,7 @@ export const PREFIX: Readonly<Record<string, string>> = {
   'expression-parsing': 'ep',
   fft: 'ff',
   fir: 'fir',
+  'fm-radio': 'fr',
   'fm-synth': 'fms',
   'fm-synthesizer': 'fy',
   'focusing-mask': 'fmk',

@@ -1,0 +1,167 @@
+---
+import Collapsible from '@components/Collapsible.astro';
+import LedToggle from '@components/LedToggle.astro';
+import License from '@components/License.astro';
+import Panel from '@components/Panel.astro';
+import ParamRow from '@components/ParamRow.astro';
+import Seg from '@components/Seg.astro';
+import Source from '@components/Source.astro';
+import Sources from '@components/Sources.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '../tools/fm-radio/style.css';
+import { clock } from '../tools/fm-radio/clock';
+import { CREDITS } from '../tools/fm-radio/credits';
+import { DEV, DIR, ERP, ERP2, IFBW, IMPULSE, OFF, RX_H, TUNE, TX_H } from '../tools/fm-radio/params';
+import { ANTENNAS } from '../tools/fm-radio/propagation';
+import { SCENES } from '../tools/fm-radio/scenes';
+import Theory from '../tools/fm-radio/Theory.astro';
+import { TERRAINS } from '../tools/fm-radio/terrain';
+import { TRACKS } from '../tools/fm-radio/tracks';
+import { VIEWS } from '../tools/fm-radio/views';
+
+const picks = [
+  { id: 'scn', label: '場面', name: '場面', items: SCENES.map((s) => s.name) },
+  { id: 'ter', label: '地形', name: '地形', items: TERRAINS.map((t) => t.name) },
+  { id: 'view', label: '表示', name: '電波の強さの表示', items: VIEWS.map((v) => v[1]) },
+];
+/** 高い音の強調と補正の時定数。値は µs */
+const emphasis = [
+  [0, 'なし'],
+  [50, '50 µs'],
+  [75, '75 µs'],
+] as const;
+const PREV = 'M9.25 2.5L4.75 7l4.5 4.5',
+  NEXT = 'M4.75 2.5L9.25 7l-4.5 4.5';
+const ARROW = {
+  h: 'M2 7h10M4.5 4L1.8 7l2.7 3M9.5 4l2.7 3-2.7 3',
+  v: 'M7 2v10M4 4.5L7 1.8l3 2.7M4 9.5l3 2.7 3-2.7',
+  r: 'M11.8 7a4.8 4.8 0 1 1-1.5-3.5M10.8 1v2.8H8',
+};
+const grips = [
+  { id: 'tx', label: '送信塔の位置', icon: ARROW.h },
+  { id: 'tx2', label: 'B 局の位置', icon: ARROW.h },
+  { id: 'rx', label: '受信する人の位置', icon: ARROW.h },
+  { id: 'txh', label: '送信アンテナの高さ', icon: ARROW.v, small: true },
+  { id: 'rxh', label: '受信アンテナの高さ', icon: ARROW.v, small: true },
+  { id: 'rot', label: '受信アンテナの向き', icon: ARROW.r, small: true },
+];
+/** 波形の帯の段。長さは、幅で変わるのでスクリプト（way.ts）が入れる */
+const stages = ['入力', '多重信号', 'FM 変調', '電波', '検波', '出力'];
+---
+<ToolLayout id="fm-radio">
+  <Fragment slot="desc">音楽を FM で放送して地形やアンテナで変わる音を聴きます。</Fragment>
+
+  <div class="tgrid fr-page">
+    <Panel hid="hd-scn" title="電波の届き方" class="fr-scene" fixed>
+      <Fragment slot="aux">
+        {picks.map((p) => (
+          <div class:list={['fr-pick', `fr-p-${p.id}`]}>
+            <span aria-hidden="true">{p.label}</span>
+            <div class="selnav" id={`fr-n-${p.id}`}>
+              <button type="button" aria-label={`前の${p.label}`}><svg viewBox="0 0 14 14" aria-hidden="true"><path d={PREV} /></svg></button>
+              <div class="selbox bold">
+                <select aria-label={p.name} autocomplete="off">{p.id === 'scn' && <option value="-1" hidden>自由な配置</option>}{p.items.map((t, i) => <option value={i} selected={i === 0}>{t}</option>)}</select>
+              </div>
+              <button type="button" aria-label={`次の${p.label}`}><svg viewBox="0 0 14 14" aria-hidden="true"><path d={NEXT} /></svg></button>
+            </div>
+          </div>
+        ))}
+        <LedToggle id="fr-play" label="再生" />
+      </Fragment>
+
+      <p class="msg er snd-msg" id="snd-msg" aria-live="polite"></p>
+
+      <div class="fr-hudw">
+        <div class="fr-hud" id="fr-hud">
+          <div><span class="fr-k">受信する局</span><b id="fr-r-n">A 局</b><span class="led" id="fr-r-st" aria-hidden="true"></span><em>ステレオ</em></div>
+          <div data-tip-box><button type="button" class="fr-k fr-tip" data-tip="アンテナの場所での、受信する局の電波の強さ" data-tip-tap>電界強度</button><b id="fr-r-e" style="width:3.1em">–</b><i>dBµV/m</i></div>
+          <div data-tip-box><button type="button" class="fr-k fr-tip" data-tip="受信する局の電波と雑音の強さの比。大きいほど良好" data-tip-tap>CNR</button><b id="fr-r-c" style="width:2.2em">–</b><i>dB</i></div>
+          <div data-tip-box><button type="button" class="fr-k fr-tip" data-tip="直接届く電波と比べた、最も強い反射波の強さ" data-tip-tap>反射波</button><b id="fr-r-r" style="width:1.8em">–</b><i id="fr-r-ru" style="width:3.5em"></i></div>
+          <div data-tip-box><button type="button" class="fr-k fr-tip" data-tip="受信する局と比べた、もう一方の局の強さ" data-tip-tap>混信</button><b id="fr-r-i" style="width:1.8em">–</b><i id="fr-r-iu" style="width:3.5em"></i></div>
+          <div data-tip-box><button type="button" class="fr-k fr-tip" data-tip="聴いている局の音と、雑音・歪み・混信の比。大きいほど良好" data-tip-tap>音の SINAD</button><b id="fr-r-s" style="width:2.2em">–</b><i>dB</i><em id="fr-r-g"></em></div>
+        </div>
+        <div class="fr-add"><LedToggle id="fr-tx2" label="B 局" /><LedToggle id="fr-plane" label="飛行機" /></div>
+      </div>
+
+      <div class="fr-sky" id="fr-sky">
+        <canvas id="fr-cv" role="img" aria-label="送信塔から出た電波が、受信する人に届くまでの横からの景色"></canvas>
+        {['tx', 'tx2', 'rx'].map((id) => <button type="button" class="fr-body" data-grip={id} tabindex="-1" aria-hidden="true"></button>)}
+        {grips.map((g) => <button type="button" class:list={['fr-grip', { 'fr-small': g.small }]} data-grip={g.id} role="slider" aria-label={g.label}><svg viewBox="0 0 14 14" aria-hidden="true"><path d={g.icon} /></svg></button>)}
+        <div class="fr-bset" id="fr-bset" hidden>
+          <div class="fr-f"><ParamRow d={ERP2} /></div>
+          <div class="fr-f"><ParamRow d={OFF} /></div>
+        </div>
+      </div>
+
+      <div class="fr-deck">
+        <div class="fr-side fr-send">
+          <div class="fr-row"><h3>送信</h3><div class="fr-f g w"><ParamRow d={ERP} /></div><div class="fr-f g"><ParamRow d={TX_H} /></div></div>
+          <div class="fr-row"><h3 class="sp" aria-hidden="true">送信</h3><div class="fr-f g w"><ParamRow d={DEV} /></div><div class="fr-f"><span class="fr-l">方式</span><Seg id="fr-stereo" label="放送の方式" choices={[['true', 'ステレオ'], ['false', 'モノラル']]} value="true" nosave /></div></div>
+        </div>
+        <div class="fr-side">
+          <div class="fr-row"><h3>受信</h3><div class="fr-f g w"><Seg id="fr-ant" label="受信アンテナの種類" choices={Object.entries(ANTENNAS).map(([k, a]) => [k, a.name] as const)} value="cord" nosave /></div><div class="fr-f"><Seg id="fr-in" label="受信する場所" choices={[['false', '屋外'], ['true', '屋内']]} value="false" nosave /></div></div>
+          <div class="fr-row"><h3 class="sp" aria-hidden="true">受信</h3><div class="fr-fs"><div class="fr-f g"><ParamRow d={RX_H} /></div><div class="fr-f g fr-dir"><ParamRow d={DIR} /></div><div class="fr-f g fr-tune"><ParamRow d={TUNE} /></div><div class="fr-f"><span class="fr-l">方式</span><Seg id="fr-mode" label="受信の方式" choices={[['auto', '自動'], ['stereo', 'ステレオ'], ['mono', 'モノラル']]} value="auto" nosave /></div></div></div>
+        </div>
+      </div>
+    </Panel>
+
+    <Panel hid="hd-way" title="送信から受信までの波形" class="fr-waypnl">
+      <Fragment slot="aux"><span class="fr-lg fr-lg-s">送った信号</span><span class="fr-lg" id="fr-lg-r">受けた信号</span></Fragment>
+      <div class="fr-way"><canvas id="fr-way" aria-hidden="true"></canvas><ol id="fr-way-l">{stages.map((t, i) => <li>{t}<small></small>{i === 3 && <small>周波数は約 1/900 で表示</small>}</li>)}</ol></div>
+    </Panel>
+
+    <div class="fr-low">
+      <Panel hid="hd-sig" title="受信した電波と音" class="fr-sig">
+        <div class="fr-gr">
+          <figure><figcaption>電波のスペクトル<span>中心から kHz・dB</span></figcaption><canvas id="fr-rf" role="slider" aria-label="B 局との周波数の差" aria-valuemin="0" aria-valuemax="200" aria-valuenow="0" aria-disabled="true"></canvas></figure>
+          <figure><figcaption>検波した信号<span>細線 送った信号・kHz・dB</span></figcaption><canvas id="fr-mpx" role="img" aria-label="検波した信号のスペクトル"></canvas></figure>
+          <figure><figcaption>アンテナの前後の CNR<span>m・dB</span></figcaption><canvas id="fr-fine" tabindex="0" role="slider" aria-label="アンテナの前後の位置" aria-valuemin="-6" aria-valuemax="6" aria-valuenow="0"></canvas></figure>
+        </div>
+      </Panel>
+      <Panel hid="hd-mus" title="音源と再生" class="fr-music">
+        <LedToggle slot="aux" id="fr-raw" label="原音" />
+        <div class="fr-src" id="fr-src" role="group" aria-label="音源">
+          {TRACKS.map((t, i) => <button type="button" class="chip" data-id={t.id} aria-pressed={i ? 'false' : 'true'}>{t.name}</button>)}
+          <button type="button" class="chip" data-id="file" aria-pressed="false">ファイル…</button>
+        </div>
+        <input type="file" id="fr-file" accept="audio/*,video/mp4" hidden />
+        <p class="fr-now" id="fr-now" aria-live="polite"><b>{TRACKS[0].title}</b><span>{TRACKS[0].by}</span></p>
+        <div class="fr-tp">
+          <button type="button" class="tp-pp" id="fr-pp" aria-label="再生"><svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.6 2.29L9.48 6L3.6 9.71z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg><svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.8" height="9" rx=".6"/><rect x="7.2" y="1.5" width="2.8" height="9" rx=".6"/></svg></button>
+          <div><input type="range" class="fr-rng" id="fr-seek" min="0" max="1000" value="0" step="1" autocomplete="off" aria-label="再生位置" /><div class="fr-tm"><span id="fr-t0">0:00</span><span id="fr-t1">{clock(TRACKS[0].sec)}</span></div></div>
+        </div>
+        <div class="fr-vol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4zM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg><input type="range" class="fr-rng" id="fr-vol" min="-40" max="0" value="-12" step="1" autocomplete="off" aria-label="音量" /><output id="fr-vol-o">−12 dB</output></div>
+      </Panel>
+    </div>
+
+    <Panel hid="hd-etc" title="その他の設定" class="fr-etcpnl" shut>
+      <div class="fr-etc">
+        <div class="fr-f"><ParamRow d={IFBW} /></div>
+        <div class="fr-f"><ParamRow d={IMPULSE} /></div>
+        <div class="fr-f"><button type="button" class="fr-l fr-tip" data-tip="送信側での高い音の強調" data-tip-tap>プリエンファシス</button><Seg id="fr-pre" label="プリエンファシス" choices={emphasis} value={50} nosave /></div>
+        <div class="fr-f"><button type="button" class="fr-l fr-tip" data-tip="受信側で高い音を元の大きさへ戻す処理" data-tip-tap>ディエンファシス</button><Seg id="fr-de" label="ディエンファシス" choices={emphasis} value={50} nosave /></div>
+        <div class="fr-f"><span class="fr-l">受信機の回路</span><LedToggle id="fr-lim" label="振幅制限" on /></div>
+      </div>
+    </Panel>
+
+    <Collapsible hid="hd-thy" title="動作原理と式">
+      <Theory />
+    </Collapsible>
+
+    <Collapsible hid="hd-cred" title="音源の出典" class="a-src">
+      <Sources>
+        {CREDITS.map((c) => (
+          <Source title={c.title}>
+            <p>{c.by}。<a href={c.url}>{c.from}</a>、<License lic={c.lic} />。{c.edit}</p>
+          </Source>
+        ))}
+      </Sources>
+    </Collapsible>
+  </div>
+
+  <Fragment slot="script">
+    <script>
+      import '../tools/fm-radio/client';
+    </script>
+  </Fragment>
+</ToolLayout>
