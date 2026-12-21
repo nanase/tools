@@ -29,6 +29,8 @@ import { chromeBin } from './headless';
 import { ALLOW, type Allow } from './layout-allow';
 import { type CheckCfg, checkLayout, expandAll, type Found, type Kind, markRects, menuShown } from './layout-page';
 import { failUsage, inside, takeOpt } from './lib/cli';
+import { git } from './lib/git-tree';
+import { addTimes, readTimes, slowestFirst } from './lib/page-times';
 import { allPages, DIST, launchBrowser, openPage, type PageHandle, serveDist } from './page-driver';
 
 /** これを超えたら崩れとみなす [px] */
@@ -88,6 +90,19 @@ const SCHEMES = {
 type SchemeId = keyof typeof SCHEMES;
 const STATES = ['既定', 'a', 'b', 'メニュー'] as const;
 type StateId = (typeof STATES)[number];
+
+/** 1 回開いて調べる間の実時間の内訳 [ms] */
+const PHASES = ['load', 'settle', 'check', 'clock', 'other'] as const;
+type Phase = (typeof PHASES)[number];
+type Phases = Record<Phase, number>;
+const PHASE_JA: Record<Phase, string> = {
+  load: '読み込み',
+  settle: '開いた直後',
+  check: '調べる',
+  clock: '時計',
+  other: 'そのほか',
+};
+const noPhases = (): Phases => ({ load: 0, settle: 0, check: 0, clock: 0, other: 0 });
 
 /* ---------- 引数 ---------- */
 function usage(msg?: string): never {
@@ -335,10 +350,25 @@ async function shoot(h: PageHandle, name: string, fs: Found[]): Promise<Map<stri
   return out;
 }
 
-function visit(o: VisitOpts): Promise<VisitResult> {
+/** ph には実時間の内訳を足す。失敗した回でも、そこまでの分が残る（数えられなかった分は other） */
+function visit(o: VisitOpts, ph: Phases): Promise<VisitResult> {
   /* a・b の設定を作る回は scripts/behavior.ts と同じく、端末の配色を明るくし、サイトの配色の設定は置かない */
   const sc = o.derive ? ({ scheme: 'light', theme: null } as const) : SCHEMES[o.combo.schemeId];
   const width = o.combo.w.width;
+  const t0 = Date.now();
+  /** 調べる・時計を進めるのにかかった実時間を数える */
+  const timed =
+    (k: Phase) =>
+    async <R>(f: () => Promise<R>): Promise<R> => {
+      const t = Date.now();
+      try {
+        return await f();
+      } finally {
+        ph[k] += Date.now() - t;
+      }
+    };
+  const checkT = timed('check'),
+    clockT = timed('clock');
   return openPage(
     browser,
     {
@@ -351,6 +381,8 @@ function visit(o: VisitOpts): Promise<VisitResult> {
       audio: false,
     },
     async (h) => {
+      ph.load = h.opened.load;
+      ph.settle = h.opened.settle;
       const res: VisitResult = {
         found: new Map(),
         skipped: new Map(),
@@ -358,6 +390,7 @@ function visit(o: VisitOpts): Promise<VisitResult> {
         shots: new Map(),
         errors: [],
       };
+      const advance = (ms: number) => clockT(() => h.advance(ms));
       /** 調べた結果を状態へ足し、求められていれば撮る（撮るのは調べた直後。後で開いたところで矩形が動くため） */
       const pick = async (st: StateId, fs: Found[], tag: string) => {
         res.found.set(st, [...(res.found.get(st) ?? []), ...fs]);
@@ -369,14 +402,14 @@ function visit(o: VisitOpts): Promise<VisitResult> {
       };
       if (o.derive) {
         const a = await h.run<string | null>(`(${derive})(${JSON.stringify(h.key)}, -1, 1)`);
-        await h.advance(100);
+        await advance(100);
         const b = await h.run<string | null>(`(${derive})(${JSON.stringify(h.key)}, 1, 2)`);
         res.derived = [a, b];
         res.errors = [...h.errors];
         return res;
       }
       const main = o.check.find((s) => s !== 'メニュー');
-      if (main) await pick(main, await runChecks(h, o.page, width, null, SHARED), '');
+      if (main) await pick(main, await checkT(() => runChecks(h, o.page, width, null, SHARED)), '');
       /*
        * メニューは、畳んだところを開く前に見る（開いて本文がはみ出すと、ビューポートが広がってメニューまで広がる）。
        * 既定では、メニューを見なくても同じだけ時間を進め、既定だけを流し直したときも畳んだところを開く時刻をそろえる
@@ -385,26 +418,26 @@ function visit(o: VisitOpts): Promise<VisitResult> {
       if (o.check.includes('メニュー')) {
         const toggle = `(() => { const b = document.getElementById('menuBtn'); if (!b) return false; b.click(); return true })()`;
         if (await h.run<boolean>(toggle)) {
-          await h.advance(MENU_MS);
+          await advance(MENU_MS);
           try {
             if (!(await h.run<boolean>(`(${menuShown})()`)))
               throw new Error('メニューのボタンを押しても、メニュー（#menu）が見えるように出ません');
-            await pick('メニュー', await runChecks(h, o.page, width, '#menu', ['#menu']), '');
+            await pick('メニュー', await checkT(() => runChecks(h, o.page, width, '#menu', ['#menu'])), '');
           } catch (e) {
             res.failed.set('メニュー', String(e).slice(0, 300));
           }
           await h.run(toggle);
-          await h.advance(MENU_MS);
+          await advance(MENU_MS);
           menuMs = MENU_MS * 2;
         } else res.skipped.set('メニュー', 'メニューのボタン（#menuBtn）がない');
       }
-      if (main === '既定' && menuMs < MENU_MS * 2) await h.advance(MENU_MS * 2 - menuMs);
+      if (main === '既定' && menuMs < MENU_MS * 2) await advance(MENU_MS * 2 - menuMs);
       if (main) {
         /* 畳んだところを開いて、もう一度調べる。開く前にもあったものは数えない */
         if (await h.run<number>(`(${expandAll})()`)) {
-          await h.advance(EXPAND_MS);
+          await advance(EXPAND_MS);
           const seen = new Set((res.found.get(main) ?? []).map(keyOf));
-          const more = (await runChecks(h, o.page, width, null, []))
+          const more = (await checkT(() => runChecks(h, o.page, width, null, [])))
             .filter((f) => !seen.has(keyOf(f)))
             .map((f) => ({ ...f, opened: true }));
           await pick(main, more, '-開');
@@ -413,7 +446,10 @@ function visit(o: VisitOpts): Promise<VisitResult> {
       res.errors = [...h.errors];
       return res;
     },
-  );
+  ).finally(() => {
+    /* 文脈を捨てる・畳んだところを開く・撮る・失敗するまでなど、数えなかった分 */
+    ph.other = Math.max(0, Date.now() - t0 - ph.load - ph.settle - ph.check - ph.clock);
+  });
 }
 
 /* ---------- 1 ページ ---------- */
@@ -431,6 +467,12 @@ interface PageResult {
   /** ページが出した例外とコンソールのエラー（崩れとは数えない）。頭に開いた回の名前を付ける */
   errors: string[];
   ms: number;
+  /** 開いた回を合わせた実時間の内訳 */
+  phases: Phases;
+  /** 開いた回ごとの実時間（用意・組み合わせと状態・開き直し） */
+  visits: { label: string; ms: number }[];
+  /** 失敗した回か、調べられなかった状態がある。時間が短く出るので控えに書かない */
+  partial: boolean;
 }
 interface Skip {
   combo: string | null;
@@ -452,6 +494,15 @@ async function record(page: string, origin: string): Promise<PageResult> {
     checked: 0,
     errors: [],
     ms: 0,
+    phases: noPhases(),
+    visits: [],
+    partial: false,
+  };
+  /** 開いた回の時間を足す。失敗した回も足し、名前に印を付ける */
+  const took = (label: string, ph: Phases, t: number, ok: boolean) => {
+    res.visits.push({ label: ok ? label : `${label}（失敗）`, ms: Date.now() - t });
+    for (const k of PHASES) res.phases[k] += ph[k];
+    if (!ok) res.partial = true;
   };
   const skip = (combo: string | null, state: StateId, why: string) => res.skipped.push({ combo, state, why });
   const addErrors = (label: string, es: string[]) => {
@@ -465,12 +516,15 @@ async function record(page: string, origin: string): Promise<PageResult> {
    */
   let derived: [string | null, string | null] | null = null;
   if (wantA || wantB) {
-    const r = await visit({ page, origin, combo: DERIVE_COMBO, storage: null, check: [], derive: true }).catch(
+    const t = Date.now(),
+      ph = noPhases();
+    const r = await visit({ page, origin, combo: DERIVE_COMBO, storage: null, check: [], derive: true }, ph).catch(
       (e: unknown) => {
         res.failed.push(`${page} a・b の設定の用意: ${String(e).slice(0, 300)}`);
         return null;
       },
     );
+    took('用意', ph, t, r !== null);
     derived = r?.derived ?? null;
     if (r) addErrors('a・b の設定の用意', r.errors);
   }
@@ -489,10 +543,13 @@ async function record(page: string, origin: string): Promise<PageResult> {
     const { index } = allowFor(page, c.w.width);
     for (const v of plan) {
       const label = `${page} ${c.id} ${v.check.join('・')}`;
-      const r1 = await visit({ page, origin, combo: c, ...v, derive: false }).catch((e: unknown) => {
+      const t1 = Date.now(),
+        ph1 = noPhases();
+      const r1 = await visit({ page, origin, combo: c, ...v, derive: false }, ph1).catch((e: unknown) => {
         res.failed.push(`${label}: ${String(e).slice(0, 300)}`);
         return null;
       });
+      took(`${c.id} ${v.check.join('・')}`, ph1, t1, r1 !== null && !r1.failed.size);
       if (!r1) continue;
       res.checked += r1.found.size;
       for (const [st, why] of r1.skipped) skip(c.id, st, why);
@@ -507,10 +564,13 @@ async function record(page: string, origin: string): Promise<PageResult> {
       }
       if (!bad.size) continue;
       /* 開き直して、2 回とも出たものだけを数える */
-      const r2 = await visit({ page, origin, combo: c, ...v, derive: false, shoot: bad }).catch((e: unknown) => {
+      const t2 = Date.now(),
+        ph2 = noPhases();
+      const r2 = await visit({ page, origin, combo: c, ...v, derive: false, shoot: bad }, ph2).catch((e: unknown) => {
         res.failed.push(`${label} の開き直し: ${String(e).slice(0, 300)}`);
         return null;
       });
+      took(`${c.id} ${v.check.join('・')} 開き直し`, ph2, t2, r2 !== null && !r2.failed.size);
       if (!r2) continue;
       addErrors(`${c.id} ${v.check.join('・')} の開き直し`, r2.errors);
       for (const [st, ks] of bad) {
@@ -557,8 +617,19 @@ const skipped: (Skip & { page: string })[] = [];
 const pageErrors: { page: string; errors: string[] }[] = [];
 let checked = 0;
 const allowUsed = new Set<number>();
-const times: [string, number][] = [];
-const queue = [...pages];
+const times: [string, PageResult][] = [];
+/*
+ * 前に流したときの時間の控え（git の共通のフォルダに置き、worktree で共有する）。遅いページから開く。
+ * git の外で動かしたときは控えを使わず、名前の順に開く
+ */
+const timesPath = (() => {
+  try {
+    return resolve(ROOT, git(ROOT, ['rev-parse', '--git-common-dir']).trim(), 'layout-times.json');
+  } catch {
+    return null;
+  }
+})();
+const queue = timesPath ? slowestFirst(pages, readTimes(timesPath)) : [...pages];
 try {
   await Promise.all(
     Array.from({ length: Math.min(par, queue.length) }, async (_, w) => {
@@ -566,7 +637,7 @@ try {
         const page = queue.shift();
         if (!page) break;
         const r = await record(page, srv.origins[w] as string);
-        times.push([page, r.ms]);
+        times.push([page, r]);
         violations.push(...r.violations);
         swayed.push(...r.swayed);
         failed.push(...r.failed);
@@ -601,14 +672,34 @@ try {
   srv.close();
 }
 const seconds = Math.round((Date.now() - started) / 1000);
-times.sort((a, b) => b[1] - a[1]);
+times.sort((a, b) => b[1].ms - a[1].ms);
+const sec = (ms: number) => `${(ms / 1000).toFixed(1)} 秒`;
 log(
   `\n${pages.length} ページ × ${combos.length} 組 × 状態 ${states.join('・')}  ${seconds} 秒（同時に ${par}）。` +
     `遅い順: ${times
       .slice(0, 5)
-      .map(([p, ms]) => `${p} ${(ms / 1000).toFixed(1)} 秒`)
+      .map(([p, r]) => `${p} ${sec(r.ms)}`)
       .join('、')}`,
 );
+/* 遅いページの内訳。どこに時間がかかったかを見て、速くする所を探す */
+for (const [p, r] of times.slice(0, 5)) {
+  if (!r.visits.length) continue;
+  log(`  ${p}: ${PHASES.map((k) => `${PHASE_JA[k]} ${sec(r.phases[k])}`).join('・')}`);
+  log(`    ${r.visits.map((v) => `${v.label} ${sec(v.ms)}`).join('、')}`);
+}
+/*
+ * 時間の控えを書き足す。全部の状態を調べ、どの回も失敗しなかったページだけ（状態を絞った回や、途中で止まった回の時間は短い）
+ */
+if (timesPath && !stateArg) {
+  const add = Object.fromEntries(
+    times.filter(([, r]) => !r.failed.length && !r.partial).map(([p, r]) => [p, Math.round(r.ms / combos.length)]),
+  );
+  try {
+    if (!addTimes(timesPath, add)) log(`時間の控え（${timesPath}）のロックが取れないので、書き足しませんでした`);
+  } catch (e) {
+    log(`時間の控え（${timesPath}）を書けませんでした: ${String(e).slice(0, 200)}`);
+  }
+}
 if (swayed.length)
   log(`1 回目だけに出て、開き直すと出なかった崩れ（揺れ）: ${swayed.length} 件\n  ${swayed.join('\n  ')}`);
 /*
@@ -655,6 +746,7 @@ if (jsonOut) {
       failed,
       skipped,
       pageErrors,
+      times: times.map(([page, r]) => ({ page, ms: r.ms, phases: r.phases, visits: r.visits })),
     },
     null,
     1,
