@@ -33,10 +33,12 @@ import {
   type ArtIndex,
   cardsOf,
   globArtKey,
+  layoutRelatedSpec,
   menuOf,
   RELATED,
   readArtIndex,
   readTools,
+  relatedToolsSpec,
   SELF_READERS,
   selfOf,
   TOOL_CARD,
@@ -311,38 +313,49 @@ export interface Use {
   keys: Set<string> | null;
   /** 本文で一覧（tools.ts）を値として読むファイル */
   toolsBy: string[];
-  /** 関連ツールの枠（RELATED）を読むのが、ツールのページの枠（TOOL_LAYOUT）だけか。枠はページ自身の id で関連ツールを出す */
+  /**
+   * 関連ツールの枠（RELATED）が出すカードが relatedOf(一覧, ページ) か。枠を読まなければ true。
+   * 枠をツールのページの枠（TOOL_LAYOUT）だけが読み（枠はページ自身の id で関連ツールを出す）、
+   * 枠が relatedOf(TOOLS, current) の結果をそのままカードに渡し、その TOOLS が一覧（tools.ts）なら true
+   */
   relatedOk: boolean;
 }
 
 /** 図柄のブラウザ側の読み手（ToolCard の script）。ここからしか図柄の表（card-arts.ts）を読まなければ、キーで絞れる */
 const ART_GLOB_READERS = ['src/scripts/card-motion.ts', 'src/scripts/card-worker.ts'];
 
-/** 関連ツールの枠（RELATED）を読むのが、ツールのページの枠だけか。枠を読まなければ true */
-const relatedOkOf = (by: Map<string, Set<string>>): boolean =>
-  [...(by.get(RELATED) ?? [])].every((f) => f === TOOL_LAYOUT);
+/**
+ * 関連ツールの枠（RELATED）が出すカードが relatedOf(一覧, ページ) か（Use.relatedOk）。枠を読まなければ true。
+ * shapeOk は、枠が relatedOf(TOOLS, current) の結果をそのまま渡し、その TOOLS が一覧か（木ごとに 1 回決まる）
+ */
+const relatedOkOf = (by: Map<string, Set<string>>, shapeOk: boolean): boolean =>
+  !by.has(RELATED) || (shapeOk && [...(by.get(RELATED) ?? [])].every((f) => f === TOOL_LAYOUT));
 
 /**
  * ページが本文に出す図柄のキー。カードの部品（ToolCard）を関連ツールの枠だけが読み、関連ツールの枠をツールのページの枠だけが読み、
  * 関連ツールの枠が一覧をじかに読み、一覧を知っている部品だけが読み、
  * 図柄の索引と表をカードの部品とその script だけが読むなら、関連ツールのカードの図柄。カードを読まなければ空。ほかは null（全部）
  */
-function keysOf(p: string, by: Map<string, Set<string>>, tools: ToolsData | null): Set<string> | null {
+function keysOf(
+  p: string,
+  by: Map<string, Set<string>>,
+  tools: ToolsData | null,
+  relatedOk: boolean,
+): Set<string> | null {
   const from = (f: string) => [...(by.get(f) ?? [])];
   const cardBy = from(TOOL_CARD);
   const artBy = from(ART_INDEX);
   const globBy = from(ART_GLOB);
   const motionBy = ART_GLOB_READERS.flatMap(from).filter((f) => !ART_GLOB_READERS.includes(f));
   if (!cardBy.length && !artBy.length && !globBy.length) return new Set();
-  // 関連ツールの枠は一覧をじかに読み、一覧を読むのは知っている部品だけ。一覧を加工して枠に渡す部品があると、
-  // 枠が選ぶツールと relatedOf(一覧) が違う
+  // 一覧を読むのは知っている部品だけ。一覧を加工して枠に渡す部品があると、枠が選ぶツールと relatedOf(一覧) が違う
   const toolsBy = from(TOOLS_FILE);
-  const toolsKnown =
-    toolsBy.every((f) => SELF_READERS.includes(f) || f === RELATED || f === TOOL_CARD || MENU_PARTS.includes(f)) &&
-    (!by.has(RELATED) || toolsBy.includes(RELATED));
+  const toolsKnown = toolsBy.every(
+    (f) => SELF_READERS.includes(f) || f === RELATED || f === TOOL_CARD || MENU_PARTS.includes(f),
+  );
   const narrow =
     toolsKnown &&
-    relatedOkOf(by) &&
+    relatedOk &&
     cardBy.every((f) => f === RELATED) &&
     artBy.every((f) => f === TOOL_CARD) &&
     globBy.every((f) => ART_GLOB_READERS.includes(f)) &&
@@ -432,13 +445,32 @@ export function groupsOf(tree: Tree, opts: ScopeOpts = {}): Groups {
   const arts = artIdx?.index ?? null;
   /** 図柄のキー → 図柄のファイル */
   const artFiles = artIdx?.files ?? new Map<string, string>();
+  /** from の spec が、ちょうど to を指すか */
+  const resolvesTo = (from: string, spec: string, to: string) =>
+    resolveSpec(tree, aliases, from, { spec }).join() === to;
+  const relSpec = tree.oid(RELATED) === undefined ? null : relatedToolsSpec(tree.read(RELATED));
+  const layoutSpec = tree.oid(TOOL_LAYOUT) === undefined ? null : layoutRelatedSpec(tree.read(TOOL_LAYOUT));
+  /**
+   * 関連ツールの枠が relatedOf(一覧, ページ) の結果をそのままカードの部品に渡すか。枠は一覧・関連ツールの選び方・カードの部品を
+   * それぞれじかに読み、ツールのページの枠は関連ツールの枠にページの id をそのまま渡す
+   */
+  const relShapeOk =
+    relSpec !== null &&
+    resolvesTo(RELATED, relSpec.tools, TOOLS_FILE) &&
+    resolvesTo(RELATED, relSpec.related, RELATED_FILE) &&
+    resolvesTo(RELATED, relSpec.card, TOOL_CARD) &&
+    relSpec.all.filter((x) => resolveSpec(tree, aliases, RELATED, { spec: x }).includes(TOOL_CARD)).length === 1 &&
+    layoutSpec !== null &&
+    resolvesTo(TOOL_LAYOUT, layoutSpec.spec, RELATED) &&
+    layoutSpec.all.filter((x) => resolveSpec(tree, aliases, TOOL_LAYOUT, { spec: x }).includes(RELATED)).length === 1;
   const own = new Map<string, Set<string>>();
   const use = new Map<string, Use>();
   for (const [p, rs] of roots) {
     // まず絞らずにたどり、図柄をどこから読むかでキーを決める。決まれば、図柄へ進む辺をキーで絞ってたどり直す
     const byAll = new Map<string, Set<string>>();
     const all = closure(tree, aliases, rs, false, undefined, byAll);
-    const keys = arts ? keysOf(p, byAll, tools) : null;
+    const relOk = relatedOkOf(byAll, relShapeOk);
+    const keys = arts ? keysOf(p, byAll, tools, relOk) : null;
     let set = all;
     let by = byAll;
     if (keys) {
@@ -449,7 +481,7 @@ export function groupsOf(tree: Tree, opts: ScopeOpts = {}): Groups {
       set = closure(tree, aliases, rs, false, prune, by);
     }
     own.set(p, set);
-    use.set(p, { keys, toolsBy: [...(by.get(TOOLS_FILE) ?? [])].sort(), relatedOk: relatedOkOf(byAll) });
+    use.set(p, { keys, toolsBy: [...(by.get(TOOLS_FILE) ?? [])].sort(), relatedOk: relOk });
   }
   const reached = new Map([...own].map(([p, set]) => [p, new Set(set)]));
   const menuBy = new Map<string, Set<string>>();
@@ -537,7 +569,7 @@ const sha = (s: string): string => createHash('sha256').update(s).digest('hex');
 /**
  * 一覧（tools.ts）のうち、page の unit に効く部分。読めないか、知らない読み手がいれば null（ファイル全体）。
  * - 本文: 残りのコードと、読み手ごとの値（ページ自身・関連ツールのカード）。カードの部品はデータを持たず、メニューの部品の分は入れない。
- *   関連ツールの枠をツールのページの枠のほかが読むか、ツールのページでないのに枠を読めば null
+ *   関連ツールの枠が出すカードが relatedOf(一覧, ページ) と言えない（Use.relatedOk）か、ツールのページでないのに枠を読めば null
  * - メニュー: 残りのコードと、カテゴリと r を除いた全項目と、現在地。メニューで一覧を読むのが MENU_ROOTS と MENU_PARTS のほかにあれば null
  */
 export function toolsFingerprint(g: Groups, page: string, unit: Unit): string | null {
@@ -547,11 +579,14 @@ export function toolsFingerprint(g: Groups, page: string, unit: Unit): string | 
   if (unit === 'menu')
     return g.menuToolsOk ? JSON.stringify({ m: 'tools-menu-1', rest: d.rest, menu: menuOf(d), current: page }) : null;
   const use = g.use.get(page);
+  // 関連ツールの枠が relatedOf(一覧, ページ) のほかを出すなら、出るカードが分からない。
+  // 一覧を props で受け取ると、枠は一覧を読む部品（toolsBy）に出てこない
+  if (use && !use.relatedOk) return null;
   const parts: Record<string, unknown> = { m: 'tools-1', rest: d.rest };
   for (const f of use?.toolsBy ?? []) {
     if (f === TOOL_CARD || MENU_PARTS.includes(f)) continue;
     if (SELF_READERS.includes(f)) parts.self = selfOf(d, page);
-    else if (f === RELATED && use?.relatedOk && selfOf(d, page)) parts.cards = cardsOf(relatedOf(d.items, page));
+    else if (f === RELATED && selfOf(d, page)) parts.cards = cardsOf(relatedOf(d.items, page));
     else return null;
   }
   return JSON.stringify(parts);
