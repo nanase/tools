@@ -1,0 +1,224 @@
+/*
+ * 核図表。色は design/pages/nuclide-chart.md の「色」。欄・矢印・路線の色は JS（colors.ts）が配色ごとに持つ。
+ * --nc-dark は JS が暗い配色かどうかを知るための値（client.ts の readTheme）
+ */
+:root{--nc-dark:0}
+@media (--dark){:root{--nc-dark:1}}
+
+.nc-pn,.nc-vpop{font-variant-numeric:tabular-nums}
+
+/* 見出しの帯: 平面・立体、検索、代表の核種、拡大と縮小、全画面、「表示」 */
+.nc-pn>.ph h2{margin-right:12px}
+/* 見出しの補足とボタンを見出しと同じ並びに置き、狭い画面では個々に折り返す */
+.nc-pn>.ph>.pha{display:contents}
+.nc-vseg{margin-right:auto}
+.nc-vseg button{display:flex;align-items:center;gap:6px;font:600 12.5px var(--sans)}
+.nc-vseg button::before{content:"";flex:none;width:15px;height:15px;background:currentColor;-webkit-mask:var(--nc-ic) center/contain no-repeat;mask:var(--nc-ic) center/contain no-repeat}
+.nc-vseg button[data-v="2"]{--nc-ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.3' stroke-linejoin='round'%3E%3Cpath d='M2 2h12v12H2zM8 2v12M2 8h12'/%3E%3C/svg%3E")}
+.nc-vseg button[data-v="3"]{--nc-ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.3' stroke-linejoin='round'%3E%3Cpath d='M8 1 15 5v7l-7 3-7-3V5zM1 5l7 3 7-3M8 8v7'/%3E%3C/svg%3E")}
+.nc-q{height:32px;width:150px;padding:0 10px;border:1px solid var(--line-2);border-radius:6px;background:var(--inset);box-shadow:inset 0 1px 3px var(--well);color:var(--ink);font:500 13px/1.2 var(--sans)}
+.nc-q.nc-ng{border-color:var(--warn)}
+.nc-ps{width:254px}
+.nc-ps select{font-family:var(--sans)}
+.nc-zg{display:inline-flex;gap:4px}
+.nc-ib,.nc-pn .nc-fsb{position:static;display:inline-flex;flex:none;align-items:center;justify-content:center;width:30px;height:30px;padding:0;border:1px solid var(--line-2);border-radius:var(--r);background:var(--surface);color:var(--ink-2);box-shadow:inset 0 1px 0 var(--key-hi),0 1px 2px var(--key-sh);cursor:pointer}
+.nc-ib svg,.nc-vb svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.nc-ib:hover:not(:disabled),.nc-vb:hover,.nc-pn .nc-fsb:hover{border-color:var(--ink-3);background:var(--surface);color:var(--ink)}
+.nc-ib:disabled{opacity:.38;cursor:default}
+.nc-vb{display:inline-flex;flex:none;align-items:center;gap:6px;height:30px;padding:0 12px 0 10px;border:1px solid var(--line-2);border-radius:var(--r);background:var(--surface);color:var(--ink);font:600 12.5px/1 var(--sans);box-shadow:inset 0 1px 0 var(--key-hi),0 1px 2px var(--key-sh);cursor:pointer;white-space:nowrap}
+.nc-vb svg{fill:var(--surface);stroke-width:1.4}
+.nc-vb[aria-expanded="true"]{background:var(--inset);border-color:var(--ink-2);box-shadow:inset 0 1px 3px var(--well)}
+@media (pointer:coarse){.nc-ib,.nc-pn .nc-fsb{width:36px;height:36px}.nc-vb{height:36px}}
+
+/* 「表示」のポップアップ（見出しの帯の下に重ねる） */
+.nc-vpop{position:absolute;right:8px;z-index:40;display:grid;grid-template-columns:auto minmax(0,230px);gap:10px 12px;align-items:center;width:max-content;max-width:calc(100% - 16px);padding:14px 14px 14px 16px;background:var(--surface);border:1px solid var(--line-2);border-radius:var(--r);box-shadow:0 10px 30px var(--pop-sh);font-size:12px;color:var(--ink-3)}
+.nc-vpop[hidden]{display:none}
+.nc-vl{white-space:nowrap}
+.nc-tgs{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+
+/* 図と詳細: 詳細と系列を出すと図を低くし、系列の路線図の段の数だけさらに低くする（--nc-extra） */
+.nc-stage{display:flex;margin:-12px -14px 0;height:clamp(470px,77vh,790px)}
+.nc-stage.nc-selected{height:clamp(380px,calc(100dvh - 325px),585px)}
+.nc-stage.nc-series{height:clamp(355px,calc(100dvh - 347px - var(--nc-extra,0px)),540px)}
+.nc-host{position:relative;flex:1;min-width:0;overflow:hidden;background:var(--surface)}
+.nc-cv{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:pan-y;cursor:default;outline-offset:-3px}
+.nc-cv.nc-zoomed{touch-action:none}
+.nc-cv.nc-grab{cursor:grabbing}
+.nc-tcv{touch-action:none;cursor:grab}
+.nc-tcv:active{cursor:grabbing}
+.nc-front{position:absolute;inset:0;z-index:3;width:100%;height:100%;pointer-events:none}
+.nc-tip{position:absolute;left:0;top:0;z-index:20;display:flex;flex-direction:column;padding:6px 10px;border:1px solid var(--line-2);border-radius:6px;background:var(--surface);box-shadow:0 4px 14px var(--pop-sh);font-size:12px;line-height:1.45;color:var(--ink-2);pointer-events:none;white-space:nowrap}
+.nc-tip[hidden]{display:none}
+.nc-tip b{font-size:13.5px;color:var(--ink)}
+.nc-load{position:absolute;inset:0;display:grid;place-items:center;margin:0;font-size:13px;color:var(--ink-3)}
+.nc-load[hidden]{display:none}
+/* 検索の結果の知らせ（図の上に重ねる） */
+.nc-msg{position:absolute;top:9px;left:50%;z-index:25;width:max-content;max-width:calc(100% - 20px);margin:0;padding:7px 12px;border:1px solid var(--line-2);border-radius:6px;background:var(--surface);box-shadow:0 4px 14px var(--pop-sh);font-size:12.5px;line-height:1.5;color:var(--ink);transform:translateX(-50%)}
+.nc-msg[hidden]{display:none}
+.nc-height{position:absolute;top:9px;left:10px;z-index:4;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.nc-height[hidden]{display:none}
+.nc-height select{height:30px;font-size:12px;font-family:var(--sans)}
+.nc-height .seg{border:1px solid var(--line-2)}
+
+/* 核種の詳細 */
+.nc-detail{width:clamp(318px,31%,364px);border-left:1px solid var(--line);overflow:auto;overscroll-behavior:contain}
+.nc-dh{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:12px;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--surface)}
+.nc-tile{position:relative;flex:none;display:flex;align-items:center;justify-content:flex-end;width:68px;height:54px;padding:0 6px 0 0;border-radius:5px;font:700 22px/1 var(--sans);box-shadow:inset 0 0 0 1px rgb(21 25 28/.15)}
+.nc-tile small,.nc-tile em{position:absolute;left:5px;font:700 11px/1 var(--sans);font-style:normal}
+.nc-tile small{top:7px}
+.nc-tile em{bottom:7px}
+.nc-dn{margin-right:auto;min-width:0}
+.nc-dn h3{font-size:19px;line-height:1.3}
+.nc-dn p{font-size:12px;line-height:1.5;color:var(--ink-3)}
+.nc-w,.nc-x{flex:none;display:grid;place-items:center;width:30px;height:30px;border:1px solid var(--line-2);border-radius:var(--r);background:var(--surface);color:var(--ink);font:700 15px/1 Georgia,serif;text-decoration:none;cursor:pointer}
+.nc-x{border-color:transparent;font:400 20px/1 var(--sans)}
+.nc-db{padding:10px 13px;font-size:12.5px;line-height:1.5}
+.nc-big{display:flex;align-items:baseline;gap:10px}
+.nc-big span{flex:none;color:var(--ink-3)}
+.nc-big strong{font-size:18px;line-height:1.3}
+.nc-rul{position:relative;height:32px;margin:8px 4px 6px}
+.nc-bar{position:absolute;left:0;right:0;top:4px;height:5px;border-radius:3px;background:var(--inset);box-shadow:inset 0 0 0 1px var(--line-2)}
+.nc-rul b{position:absolute;top:0;width:13px;height:13px;margin-left:-6.5px;border-radius:50%;background:var(--accent);border:2px solid var(--surface);box-shadow:0 0 0 1px var(--accent)}
+.nc-rul span{position:absolute;top:13px;font-size:10px;color:var(--ink-3);white-space:nowrap;transform:translateX(-50%)}
+.nc-rul span:nth-of-type(1){transform:none}
+.nc-ms{list-style:none;margin:4px 0 10px;padding:0}
+.nc-ms li{display:flex;align-items:center;gap:8px;padding:2px 0}
+.nc-ms li.nc-sub{padding-left:18px;color:var(--ink-2)}
+.nc-ms i{flex:none;width:10px;height:10px;border-radius:50%}
+.nc-ms b{margin-left:auto;font-weight:600;text-align:right}
+.nc-asm{display:block;font-size:11px;font-weight:400;color:var(--ink-2)}
+.nc-here{margin-bottom:10px}
+.nc-dl{margin:0;border-top:1px solid var(--line)}
+.nc-dl div{display:flex;justify-content:space-between;gap:12px;padding:4px 0;border-bottom:1px solid var(--line)}
+.nc-dl dt{color:var(--ink-3)}
+.nc-dl dd{flex:none;max-width:62%;margin:0;text-align:right;font-weight:500}
+.nc-iso{margin-top:8px;color:var(--ink-3)}
+.nc-iso summary{cursor:pointer}
+.nc-iso ul{list-style:none;margin:4px 0 0;padding:0;color:var(--ink)}
+.nc-iso li{display:flex;justify-content:space-between;gap:8px}
+.nc-iso li small{margin-left:6px;font-size:11px;color:var(--ink-3)}
+
+/* 崩壊系列: 時間の帯・合計・要約・路線図 */
+.nc-chain{margin:0 -14px;border-block:1px solid var(--line)}
+.nc-chain[hidden]{display:none}
+.nc-time,.nc-ctl,.nc-sum{display:flex;align-items:center;gap:10px}
+.nc-time{padding:8px 14px 7px;background:var(--inset);border-bottom:1px solid var(--line)}
+.nc-ctl{gap:5px}
+.nc-play{justify-content:center;width:100px}
+.nc-play svg{fill:currentColor;stroke-width:1}
+.nc-play.nc-on svg{fill:var(--accent);stroke:var(--accent)}
+.nc-clock{width:134px;margin-left:9px;font-size:11px;line-height:1.3;color:var(--ink-3);white-space:nowrap}
+.nc-clock strong{display:block;font-size:17px;color:var(--ink)}
+.nc-plot{position:relative;flex:1;min-width:0;height:56px;cursor:ew-resize}
+.nc-band,.nc-seek{position:absolute;inset:0;width:100%;height:100%;margin:0}
+.nc-seek{opacity:0;cursor:ew-resize;touch-action:none}
+.nc-plot:focus-within{outline:2px solid var(--focus);outline-offset:1px}
+.nc-jump{width:144px}
+.nc-jump select{font-size:12px;font-family:var(--sans);background:var(--surface)}
+.nc-totals{display:flex;flex-wrap:wrap;align-items:center;gap:4px 22px;padding:4px 14px;font-size:12px;background:var(--inset);color:var(--ink-2);border-bottom:1px solid var(--line)}
+.nc-totals[hidden]{display:none}
+.nc-totals span{display:inline-flex;align-items:center;gap:6px}
+.nc-totals i{width:12px;height:10px;border-radius:2px}
+.nc-totals b{color:var(--ink)}
+.nc-sum{flex-wrap:wrap;row-gap:4px;padding:6px 12px 3px 14px;font-size:12.5px;color:var(--ink-2)}
+.nc-sum h3{font-size:13.5px;color:var(--ink);white-space:nowrap}
+.nc-sum p{margin-right:auto}
+.nc-sum .tg,.nc-sum .nc-ib{min-height:27px;height:27px}
+.nc-limit{font-size:11.5px;color:var(--ink-3);white-space:nowrap}
+.nc-most{padding:2px 6px;border:0;background:none;color:var(--ink-2);font:600 12px var(--sans);font-variant-numeric:tabular-nums;white-space:nowrap;cursor:pointer}
+.nc-most:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+
+/* 路線図: 左右の端の影は送れる向き、上下の影は隠れた段のある向き */
+.nc-track{position:relative}
+.nc-track::before,.nc-track::after{content:"";position:absolute;top:0;bottom:0;z-index:1;width:34px;pointer-events:none}
+.nc-track.nc-left::before{left:0;background:linear-gradient(90deg,var(--surface),transparent)}
+.nc-track.nc-right::after{right:0;background:linear-gradient(-90deg,var(--surface),transparent)}
+.nc-track.nc-above{box-shadow:inset 0 11px 10px -9px var(--pop-sh)}
+.nc-track.nc-below{box-shadow:inset 0 -11px 10px -9px var(--pop-sh)}
+.nc-track.nc-above.nc-below{box-shadow:inset 0 11px 10px -9px var(--pop-sh),inset 0 -11px 10px -9px var(--pop-sh)}
+.nc-track.nc-above .nc-ls{box-shadow:inset 0 8px 7px -7px var(--line-2)}
+.nc-track.nc-below .nc-ls{box-shadow:inset 0 -8px 7px -7px var(--line-2)}
+/* 縦のタッチはページのスクロールに渡す。3 段を超える路線図だけ、縦のドラッグも路線図に使う */
+.nc-ls{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;overscroll-behavior-y:auto;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;scrollbar-width:thin;scrollbar-color:var(--line-2) transparent}
+.nc-ls.nc-tall{touch-action:none}
+.nc-ls svg{display:block;margin:auto}
+.nc-ls.nc-drag,.nc-ls.nc-drag *{cursor:grabbing}
+.nc-st{cursor:pointer;outline:none}
+.nc-st text{font-family:var(--sans);text-anchor:middle}
+.nc-hi{fill:var(--surface);stroke:transparent;stroke-width:2}
+.nc-st:hover .nc-hi,.nc-st:focus-visible .nc-hi{stroke:var(--ink-2)}
+.nc-st.nc-cur .nc-hi{stroke:var(--accent);stroke-width:2.5}
+.nc-rim{fill:var(--inset);stroke-width:2.5}
+.nc-sec{fill:var(--ink)}
+.nc-s1{font-size:15px;font-weight:700;fill:var(--ink)}
+.nc-s2{font-size:11.5px;fill:var(--ink-2)}
+.nc-share{font-size:11.5px;fill:var(--ink-3)}
+.nc-st.nc-present .nc-share{fill:var(--ink);font-weight:700}
+.nc-rail{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.nc-rail.nc-gap{stroke-dasharray:2 9}
+.nc-ml rect{fill:var(--surface);stroke-width:1.3}
+.nc-ml text{font:700 11px var(--sans);text-anchor:middle}
+
+/* 凡例と注 */
+.nc-lgd{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;min-height:36px;padding-top:8px;font-size:12px;line-height:1.4;color:var(--ink-2)}
+.nc-lg{display:inline-flex;align-items:center;gap:6px}
+.nc-lg i{width:14px;height:14px;border-radius:3px;box-shadow:inset 0 0 0 1px rgb(21 25 28/.15)}
+.nc-lg i.nc-tri{background:linear-gradient(135deg,var(--a) 64%,var(--b) 64%)}
+.nc-lg i.nc-pie{border-radius:50%;background:conic-gradient(var(--ink) 0 38%,var(--inset) 38%);border:1px solid var(--ink-2)}
+.nc-rmp{display:inline-block;width:260px;max-width:100%}
+.nc-rmp>i{display:block;height:10px;border-radius:3px}
+.nc-rmp>span{display:flex;justify-content:space-between;font-size:11px;color:var(--ink-3)}
+.nc-rmp em{font-style:normal}
+.nc-hb{width:440px}
+.nc-rmp>.nc-abs{position:relative;display:block;height:16px}
+.nc-abs em{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.nc-abs em:first-child{transform:none}
+.nc-note{margin-top:8px;font-size:11.5px;line-height:1.6;color:var(--ink-3)}
+
+/* 全画面: 図を残りの高さいっぱいに広げ、注は隠す */
+.nc-pn.fs-on{display:flex;flex-direction:column;overflow:auto}
+.nc-pn.fs-on>*{flex:none}
+.nc-pn.fs-on>.nc-stage{flex:1 0 330px;height:auto}
+.nc-pn.fs-on .nc-note{display:none}
+
+/* PC より狭い画面: 詳細を系列の下へ移し（client.ts の dock）、図の高さを画面に合わせる */
+@media (--not-pc){
+  .nc-ps{width:186px}
+  .nc-q{width:108px}
+  .nc-pn>.ph h2{margin-right:auto}
+  .nc-vseg{margin-right:0}
+  .nc-stage,.nc-stage.nc-selected,.nc-stage.nc-series,.nc-pn.fs-on>.nc-stage{display:contents}
+  .nc-host{flex:auto;margin:-12px -14px 0;height:clamp(320px,56vh,570px)}
+  .nc-detail{width:auto;margin:0 -14px;border:0;border-top:1px solid var(--line)}
+  .nc-time{flex-wrap:wrap;gap:4px;padding:6px 9px}
+  .nc-plot{order:3;flex-basis:100%}
+  .nc-jump{margin-left:auto}
+  .nc-sum{flex-wrap:wrap;gap:5px}
+  .nc-sum h3{margin-right:auto}
+  .nc-sum p{order:5;width:100%;font-size:11px}
+  .nc-most{order:4;padding:0;font-size:11.5px}
+  .nc-limit{order:6;flex-basis:100%;font-size:11px}
+  .nc-totals{gap:3px 12px;font-size:11px}
+  .nc-height{gap:4px;left:6px}
+  .nc-height select{padding-left:6px;font-size:11px}
+  .nc-height button{padding:0 7px}
+}
+@media (--max-640){
+  .nc-hb{width:100%}
+  .nc-abs em:nth-child(even){display:none}
+}
+@media (--max-520){
+  .nc-pn>.ph{justify-content:space-between}
+  .nc-vseg{margin-left:4px}
+  .nc-pn>.ph .nc-ib,.nc-pn .nc-fsb{width:32px}
+  .nc-q{order:5;flex:1;min-width:80px}
+  .nc-ps{order:6;flex:2;min-width:140px}
+  .nc-pn>.ph>.pha>.nc-zg{order:2}
+  .nc-pn .nc-fsb{order:3}
+  .nc-pn>.ph>.pha>.nc-vb{order:4}
+  .nc-jump{width:108px}
+  .nc-clock{width:99px;margin-left:3px}
+  .nc-clock strong{font-size:14px}
+  .nc-play{width:84px;padding:0 4px}
+  .nc-pn.fs-on .nc-host{flex:none;height:40dvh}
+}

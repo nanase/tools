@@ -1,0 +1,88 @@
+---
+import Collapsible from '@components/Collapsible.astro';
+import FsButton from '@components/FsButton.astro';
+import LedToggle from '@components/LedToggle.astro';
+import Panel from '@components/Panel.astro';
+import Seg from '@components/Seg.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '../tools/nuclide-chart/style.css';
+import { MODES } from '../tools/nuclide-chart/colors';
+import { PRESETS, presetLabel } from '../tools/nuclide-chart/search';
+import Theory from '../tools/nuclide-chart/Theory.astro';
+---
+<ToolLayout id="nuclide-chart" note="核種のデータ: NUBASE2020（F. G. Kondev ほか、Chinese Physics C 45, 030001、CC BY 3.0）· 白金 182 とホルミウム 164 の分岐比: IAEA Live Chart of Nuclides · アクチニウム 227 の発見年: FRIB Discovery of Nuclides Project">
+  <Fragment slot="desc">核種ごとの半減期を見比べて崩壊系列をたどります。</Fragment>
+
+  <div class="tgrid">
+
+    <Panel hid="hd-nc" title="核図表" class="nc-pn" fixed>
+      <Seg slot="aux" id="nc-view" class="nc-vseg" label="表示形式" choices={[['2', '平面', '平らな核図表'], ['3', '立体', '高さを付けた核図表']]} value="2" />
+      <input slot="aux" class="nc-q" id="nc-q" type="text" placeholder="核種の検索" aria-label="核種の検索" title="核種の検索（U-238・ウラン238・炭素14 など）" autocomplete="off" enterkeyhint="search" />
+      <span slot="aux" class="selbox nc-ps"><select id="nc-ps" aria-label="代表の核種" autocomplete="off"><option value="">代表の核種</option>{PRESETS.map(([g, a]) => <optgroup label={g}>{a.map(([z, n, t]) => <option value={`${z},${n}`}>{presetLabel(z, n, t)}</option>)}</optgroup>)}</select></span>
+      <span slot="aux" class="nc-zg" role="group" aria-label="拡大と縮小">
+        <button type="button" class="nc-ib" id="nc-zo" aria-label="縮小" title="縮小"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8h9" /></svg></button>
+        <button type="button" class="nc-ib" id="nc-zi" aria-label="拡大" title="拡大"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8h9M8 3.5v9" /></svg></button>
+        <button type="button" class="nc-ib" id="nc-zr" aria-label="全体表示" title="全体表示"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10" /></svg></button>
+      </span>
+      <FsButton slot="aux" id="nc-fs" class="nc-fsb" />
+      <button slot="aux" type="button" class="nc-vb" id="nc-vb" aria-expanded="false" aria-controls="nc-vp"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12" /><circle cx="5" cy="4" r="1.6" /><circle cx="11" cy="8" r="1.6" /><circle cx="7" cy="12" r="1.6" /></svg>表示</button>
+
+      <div class="nc-vpop" id="nc-vp" role="dialog" aria-label="表示" hidden>
+        <label class="nc-vl" for="nc-md">色分け</label>
+        <div class="selbox"><select id="nc-md" autocomplete="off">{MODES.map(([k, n]) => <option value={k}>{n}</option>)}</select></div>
+        <span class="nc-vl">線</span>
+        <div class="nc-tgs">
+          <LedToggle id="nc-lm" label="魔法数" on title="魔法数の陽子・中性子の数の線" />
+          <LedToggle id="nc-lb" label="β 安定線" on title="同じ質量数で最も安定な核種を結ぶ線" />
+        </div>
+      </div>
+
+      <div class="nc-stage" id="nc-stage">
+        <div class="nc-host" id="nc-host">
+          <canvas class="nc-cv" id="nc-cv" tabindex="0" role="application" aria-label="核図表の平面表示"></canvas>
+          <canvas class="nc-cv nc-tcv" id="nc-terrain" tabindex="0" role="application" aria-label="核図表の立体表示" hidden></canvas>
+          <canvas class="nc-front" id="nc-front" aria-hidden="true"></canvas>
+          <div class="nc-height" id="nc-height" hidden>
+            <span class="selbox"><select id="nc-hm" aria-label="高さ" autocomplete="off"><option value="e">高さ　結合エネルギーの谷</option><option value="v">高さ　同じ質量数での質量差</option><option value="t">高さ　半減期</option></select></span>
+            <Seg id="nc-drag" label="ドラッグの動き" choices={[['orbit', '回転'], ['pan', '移動']]} value="orbit" nosave />
+          </div>
+          <div class="nc-tip" id="nc-tip" aria-hidden="true" hidden></div>
+          <p class="nc-load" id="nc-load">核種のデータを読み込んでいます</p>
+          <p class="nc-msg" id="nc-msg" role="status" hidden></p>
+        </div>
+        {/* 詳細・系列の要約・路線図・凡例・注は、選んだ核種ごとに中身を入れ替える（表示の切り替え。design/page.md）ので検査から外す */}
+        <aside class="nc-detail" id="nc-detail" aria-label="核種の詳細" data-shift="ok" hidden></aside>
+      </div>
+
+      <section class="nc-chain" id="nc-chain" aria-labelledby="nc-sum-h" hidden>
+        <div class="nc-time">
+          <div class="nc-ctl">
+            <button type="button" class="nc-vb nc-play" id="nc-play"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l9 6-9 6z" /></svg><span>再生</span></button>
+            <button type="button" class="nc-ib" id="nc-reset" aria-label="時間のリセット" title="時間のリセット"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6a5.5 5.5 0 1 1 0 5M2.5 2v4.5H7" /></svg></button>
+            <div class="nc-clock"><label for="nc-seek">経過時間</label><strong id="nc-elapsed"></strong></div>
+          </div>
+          <div class="nc-plot" id="nc-plot"><canvas class="nc-band" id="nc-band" aria-hidden="true"></canvas><input class="nc-seek" id="nc-seek" type="range" min="0" max="10000" value="0" aria-label="経過時間" autocomplete="off" /></div>
+          <div class="selbox nc-jump"><select id="nc-jump" aria-label="時刻の選択" autocomplete="off"></select></div>
+        </div>
+        <div class="nc-totals" id="nc-totals" hidden></div>
+        <div class="nc-sum">
+          <h3 id="nc-sum-h">崩壊系列</h3><p id="nc-sum" data-shift="ok"></p>
+          <button type="button" class="nc-most" id="nc-most" title="最多の核種"></button><span class="nc-limit" id="nc-limit"></span>
+          <LedToggle id="nc-rare" label="まれな枝" title="到達率の低い枝も出す" />
+          <span class="nc-zg" id="nc-hbtn"><button type="button" class="nc-ib" id="nc-prev" aria-label="系列の左側" title="系列の左側"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" /></svg></button><button type="button" class="nc-ib" id="nc-next" aria-label="系列の右側" title="系列の右側"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg></button></span>
+          <span class="nc-zg" id="nc-vbtn" hidden><button type="button" class="nc-ib" id="nc-up" aria-label="上の段" title="上の段"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 10 8 5l5 5" /></svg></button><button type="button" class="nc-ib" id="nc-down" aria-label="下の段" title="下の段"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5" /></svg></button></span>
+        </div>
+        <div class="nc-track" id="nc-track"><div class="nc-ls" id="nc-ls" tabindex="0" aria-label="崩壊系列の路線図" data-shift="ok"></div></div>
+      </section>
+
+      <div class="nc-lgd" id="nc-lg" data-shift="ok"></div>
+      <p class="nc-note" id="nc-nt" data-shift="ok"></p>
+    </Panel>
+
+    <Collapsible hid="hd-thy" title="動作原理と式">
+      <Theory />
+    </Collapsible>
+  </div>
+
+  <Fragment slot="script"><script>import '../tools/nuclide-chart/client';</script></Fragment>
+</ToolLayout>
