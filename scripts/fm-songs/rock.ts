@@ -1,6 +1,11 @@
 /**
- * 同梱曲「鉄の稜線」（ロック、ホ短調で始まり最後のサビで嬰ヘ短調へ全音上げる、♩ = 144、131 小節）。
- * 前奏のリフ → A → B → サビ → 間奏のリフ → A → B（ブレイク）→ サビ → ギターソロ → 落ちサビ → 転調したサビ → 終わり
+ * 同梱曲「鉄の稜線」（ロック、ホ短調で始まり最後のサビで嬰ヘ短調へ全音上げる、♩ = 150、138 小節）。
+ * 前奏のリフ → A → B → サビ → 間奏のリフ → A → B → サビ → 静かな中間部 → ギターソロ → 転調したサビ → 終わり
+ *
+ * 旋律は次の決まりで書く
+ * - 拍の頭の音と長い音は和音の音にし、ほかの音は音階を順に進める
+ * - サビは「付点 4 分・8 分・4 分」の下がる動きを繰り返し、和音の変わり目は 8 分音符 1 つ早く入る
+ * - リズムギターより上の音域（E4 から上）で弾く
  */
 import { nn, type Part, Song, type SongMeta } from './lib';
 
@@ -9,7 +14,7 @@ export const meta: SongMeta = {
   name: '鉄の稜線',
   genre: 'ロック',
   credit:
-    'このページのために作った曲です（ディストーションギター 2 本・リードギター・クリーンギター・ロックオルガン・ピックベース・ドラム）。',
+    'このページのために作った曲です（ディストーションギター 2 本・リードギター 2 本・クリーンギター・ロックオルガン・ピックベース・ドラム）。',
 };
 
 type Chord = 'Em' | 'G' | 'Am' | 'B' | 'Bm' | 'C' | 'D' | 'C#';
@@ -25,150 +30,99 @@ const CH: Record<Chord, { r: number; pcs: number[] }> = {
   'C#': { r: 49, pcs: [1, 5, 8] },
 };
 const VERSE: Chord[] = ['Em', 'Em', 'C', 'D', 'Em', 'Em', 'Am', 'B'];
-const PRE: Chord[] = ['C', 'D', 'Bm', 'Em', 'C', 'D', 'Am', 'B'];
-const CHORUS: Chord[] = ['C', 'D', 'Bm', 'Em', 'C', 'D', 'B', 'B', 'C', 'D', 'Bm', 'Em', 'Am', 'B', 'Em', 'Em'];
-const SOLO: Chord[] = ['Em', 'D', 'C', 'D', 'Em', 'D', 'C', 'D', 'Am', 'C', 'D', 'Em', 'Am', 'C', 'D', 'B'];
-const OCHI: Chord[] = ['C', 'D', 'Bm', 'Em', 'C', 'D', 'B', 'C#'];
+const PRE: Chord[] = ['Am', 'Bm', 'C', 'D', 'Am', 'Bm', 'C', 'B'];
+const CHORUS: Chord[] = ['Em', 'C', 'G', 'D', 'Em', 'C', 'D', 'B', 'Em', 'C', 'G', 'D', 'C', 'D', 'Em', 'Em'];
+/** 最後のサビは、終わりの 2 小節を C・D に替えて後半の 8 小節をもう一度弾く */
+const CHORUS_LAST: Chord[] = [...CHORUS.slice(0, 14), 'C', 'D', ...CHORUS.slice(8)];
+const BRIDGE: Chord[] = ['C', 'G', 'D', 'Em', 'C', 'G', 'Am', 'B'];
+const SOLO: Chord[] = ['Em', 'Em', 'C', 'C', 'G', 'G', 'D', 'D', 'Am', 'Am', 'Em', 'Em', 'C', 'D', 'B', 'C#'];
 
-/** リフの 1 小節: [拍, 長さ, E2 からの半音, ベロシティ] */
+/** リフの 1 小節: [拍, 長さ, E2 からの半音, ベロシティ]。E を刻み、裏拍から和音を伸ばす */
 type Hit = [number, number, number, number];
+const CHUG: Hit[] = [
+  [0, 0.45, 0, 106],
+  [0.5, 0.2, 0, 76],
+  [1, 0.2, 0, 82],
+];
 const RIFF: Record<'A' | 'B' | 'C', Hit[]> = {
-  A: [
-    [0, 0.45, 0, 106],
-    [0.5, 0.2, 0, 74],
-    [0.75, 0.2, 0, 78],
-    [1, 0.45, 3, 100],
-    [1.5, 0.2, 0, 76],
-    [2, 0.45, 5, 102],
-    [2.5, 0.2, 0, 76],
-    [3, 0.45, 3, 96],
-    [3.5, 0.45, 5, 100],
-  ],
-  B: [
-    [0, 0.45, 0, 106],
-    [0.5, 0.2, 0, 74],
-    [0.75, 0.2, 0, 78],
-    [1, 0.2, 0, 80],
-    [1.5, 0.45, 10, 100],
-    [2, 0.95, 8, 104],
-    [3, 0.45, 10, 96],
-    [3.5, 0.45, 7, 100],
-  ],
-  C: [
-    [0, 0.45, 0, 106],
-    [0.5, 0.2, 0, 74],
-    [0.75, 0.2, 0, 78],
-    [1, 0.2, 0, 80],
-    [1.5, 0.45, 10, 100],
-    [2, 0.45, 3, 98],
-    [2.5, 0.45, 5, 98],
-    [3, 0.45, 6, 102],
-    [3.5, 0.45, 7, 108],
-  ],
+  A: [...CHUG, [1.5, 0.95, 3, 102], [2.5, 0.95, 5, 104], [3.5, 0.45, 3, 98]],
+  B: [...CHUG, [1.5, 0.95, 7, 102], [2.5, 0.95, 5, 104], [3.5, 0.45, 3, 98]],
+  C: [...CHUG, [1.5, 0.95, 10, 104], [2.5, 0.45, 7, 100], [3, 0.45, 5, 100], [3.5, 0.45, 3, 100]],
 };
 
-/** 旋律の 1 音: [拍, 長さ, 音名, 奏法（b 全音のチョーキング・h 半音のチョーキング・v ビブラート）] */
+/** 旋律の音: [拍, 長さ, 音名, 弾き方]。^ は 1 音下からすばやく押し上げる */
 type N = [number, number, string, string];
-/** 「音名:拍:長さ:奏法」を空白で、小節を | で区切る */
-const mel = (src: string): N[][] =>
-  src.split('|').map((bar) =>
-    bar
-      .trim()
-      .split(/\s+/)
-      .filter(Boolean)
-      .map((tok): N => {
-        const [n, o, d, f = ''] = tok.split(':');
-        return [Number(o), Number(d), n, f];
-      }),
-  );
+/** '音名:長さ[:^]' を順に並べる（r は休み）。小節をまたぐ音があるので、全体の長さだけを確かめる */
+const mel = (bars: number, src: string): N[] => {
+  let b = 0;
+  const out: N[] = [];
+  for (const tok of src.trim().split(/\s+/)) {
+    const [name, len, f = ''] = tok.split(':'),
+      d = Number(len);
+    if (name !== 'r') out.push([b, d, name, f]);
+    b += d;
+  }
+  if (Math.abs(b - bars * 4) > 1e-9) throw new Error(`旋律の長さが ${bars} 小節ではありません（${b} 拍）: ${src}`);
+  return out;
+};
+const join = (...ps: [bars: number, notes: N[]][]): N[] => {
+  let bar = 0;
+  return ps.flatMap(([n, m]) => {
+    const at = bar * 4;
+    bar += n;
+    return m.map(([b, d, name, f]): N => [b + at, d, name, f]);
+  });
+};
+/** 16 分音符の並び */
+const run = (names: string) =>
+  names
+    .split(' ')
+    .map((n) => `${n}:.25`)
+    .join(' ');
 
-const INTRO_M = mel(
-  'E5:0:1.5:b D5:1.5:.5 B4:2:1 A4:3:.5 G4:3.5:.5 | A4:0:.5 B4:.5:2.5:v | G5:0:1.5:b E5:1.5:.5 D5:2:1 B4:3:1 | E5:0:3:v',
-);
+const INTRO_M = mel(4, 'E5:1.5 D5:.5 B4:2 r:1 G4:.5 A4:.5 B4:2 E5:1.5 D5:.5 B4:1 D5:1 E5:3 r:1');
+/** A: 下から上がって B4 に着く動きを、和音に合わせて繰り返す */
 const VERSE_M = mel(
-  [
-    'B3:1:.5 D4:1.5:.5 E4:2:1 D4:3:.5 E4:3.5:.5',
-    'G4:0:1.5 E4:1.5:2',
-    'E4:1:.5 G4:1.5:.5 G4:2:.5 A4:2.5:.5 G4:3:1',
-    'F#4:0:1.5 D4:1.5:1.5:v',
-    'B3:1:.5 D4:1.5:.5 E4:2:1 G4:3:.5 A4:3.5:.5',
-    'B4:0:1.5 A4:1.5:.5 G4:2:1 E4:3:1',
-    'C5:0:1 B4:1:.5 A4:1.5:.5 E4:2:1 A4:3:1',
-    'F#4:0:1 D#4:1:1 F#4:2:.5 A4:2.5:.5 B4:3:1:v',
-  ].join('|'),
+  8,
+  `r:.5 E4:.5 G4:.5 A4:.5 B4:1.5 A4:.5   G4:1 A4:.5 G4:.5 E4:2
+   r:.5 E4:.5 G4:.5 A4:.5 C5:1.5 B4:.5   A4:1 B4:.5 A4:.5 F#4:2
+   r:.5 E4:.5 G4:.5 A4:.5 B4:1.5 D5:.5   E5:1.5 D5:.5 B4:2
+   C5:1 B4:.5 A4:.5 G4:1 A4:1            B4:3 r:1`,
 );
-/** 2 番の A の合いの手（リードギター） */
-const VERSE_FILL = mel(
-  '| B5:3:.5:b G5:3.5:.25 E5:3.75:.25 | | A5:3:.5:b F#5:3.5:.25 D5:3.75:.25 | | D6:2.5:.5 B5:3:.5:b G5:3.5:.5 | |',
-);
+/** B: 長い音で 1 段ずつ上がる */
 const PRE_M = mel(
-  [
-    'G4:0:2 E4:2:1 G4:3:1',
-    'A4:0:2 F#4:2:1 A4:3:1',
-    'B4:0:2 D5:2:1 B4:3:1',
-    'B4:0:3:v',
-    'C5:0:2 B4:2:1 C5:3:1',
-    'D5:0:2 C5:2:1 D5:3:1',
-    'E5:0:2 C5:2:1 E5:3:1',
-    'F#5:0:3.5:b',
-  ].join('|'),
+  8,
+  `C5:3 B4:.5 C5:.5   D5:3 B4:.5 D5:.5   E5:3 D5:.5 E5:.5   F#5:2 A5:2
+   E5:2 C5:1 E5:1     F#5:2 D5:1 F#5:1   G5:2 E5:1 G5:1     F#5:3 E5:.5 F#5:.5`,
 );
-const CHORUS_M = mel(
-  [
-    'E5:0:1.5 D5:1.5:.5 C5:2:1 B4:3:.5 C5:3.5:.5',
-    'D5:0:1.5 C5:1.5:.5 B4:2:.5 A4:2.5:1.5:v',
-    'B4:0:1.5 D5:1.5:.5 F#5:2:1 E5:3:1',
-    'E5:0:3:v B4:3:.5 D5:3.5:.5',
-    'E5:0:1.5 D5:1.5:.5 C5:2:1 B4:3:.5 C5:3.5:.5',
-    'D5:0:1.5 E5:1.5:.5 F#5:2:1 A5:3:1',
-    'B5:0:2.5:b A5:2.5:.5 F#5:3:1',
-    'D#5:0:2:v F#5:2:1 B4:3:.5 D#5:3.5:.5',
-    'E5:0:1.5 D5:1.5:.5 C5:2:1 B4:3:.5 C5:3.5:.5',
-    'D5:0:1.5 C5:1.5:.5 B4:2:.5 A4:2.5:1.5:v',
-    'B4:0:1.5 D5:1.5:.5 F#5:2:1 E5:3:1',
-    'E5:0:2.5:v G5:2.5:.5 F#5:3:.5 G5:3.5:.5',
-    'A5:0:1.5 G5:1.5:.5 E5:2:1 C5:3:1',
-    'B5:0:2:b A5:2:.5 F#5:2.5:.5 D#5:3:1',
-    'E5:0:3.8:v',
-    '',
-  ].join('|'),
+/** サビの 4 小節ずつ（1〜4） */
+const HOOK = 'G5:1.5 F#5:.5 E5:1 B4:.5 E5:1.5 D5:1 C5:1';
+const CHO1 = mel(4, `${HOOK} B4:.5 D5:1.5 B4:1 D5:1 G5:.5 F#5:3.5 E5:.5 F#5:.5`);
+const CHO2 = mel(4, `${HOOK} D5:.5 F#5:1.5 E5:1 D5:1 E5:1 D#5:2 B4:.5 D#5:.5 E5:.5 F#5:.5`);
+const CHO3 = mel(4, `${HOOK} D5:.5 G5:1.5 F#5:1 G5:1 B5:.5:^ A5:3.5 B5:.5 A5:.5`);
+const CHO4 = mel(4, 'G5:1.5 F#5:.5 E5:1 G5:.5 A5:1.5 G5:1 F#5:1 D5:.5 E5:4.5 r:4');
+/** 最後のサビで繰り返しへつなぐ 4 小節 */
+const CHO4_ON = mel(4, 'G5:1.5 F#5:.5 E5:1 G5:.5 A5:1.5 G5:1 F#5:1 D5:.5 E5:4.5 r:3 E5:.5 F#5:.5');
+const CHORUS_M = join([4, CHO1], [4, CHO2], [4, CHO3], [4, CHO4]);
+const CHORUS_LAST_M = join([4, CHO1], [4, CHO2], [4, CHO3], [4, CHO4_ON], [4, CHO3], [4, CHO4]);
+const BRIDGE_M = mel(
+  8,
+  `E5:3 D5:.5 E5:.5   D5:2 B4:2   A4:3 G4:.5 A4:.5   B4:3 r:1
+   G5:3 E5:1          D5:3 B4:1   C5:1 D5:1 E5:2     D#5:2 F#5:2`,
 );
+/** ソロ: 2 小節の動きを上へ移しながら始め、Am から 16 分音符で下り、分散和音で頂点へ上がる */
 const SOLO_M = mel(
-  [
-    'B4:0:1.5:b A4:1.5:.5 G4:2:.5 E4:2.5:.5 G4:3:.5 A4:3.5:.5',
-    'B4:0:1:b A4:1:.5 F#4:1.5:.5 D4:2:1.5:v',
-    'E4:0:.5 G4:.5:.5 A4:1:.5 B4:1.5:.5 C5:2:.5 B4:2.5:.5 G4:3:1',
-    'A4:0:3:v F#4:3:.5 A4:3.5:.5',
-    'B4:0:.5 D5:.5:.5 E5:1:1.5:b D5:2.5:.5 B4:3:.5 D5:3.5:.5',
-    'E5:0:.25 D5:.25:.25 B4:.5:.25 A4:.75:.25 B4:1:.25 A4:1.25:.25 F#4:1.5:.25 D4:1.75:.25 F#4:2:2:v',
-    'G4:0:.5 A4:.5:.5 B4:1:.5 D5:1.5:.5 E5:2:.5 G5:2.5:.5 A5:3:1:b',
-    'A5:0:2:v F#5:2:.5 E5:2.5:.5 D5:3:1',
-    'E5:0:1 A5:1:1:b E5:2:.5 C5:2.5:.5 A4:3:1',
-    'C5:0:.5 E5:.5:.5 G5:1:2:v E5:3:.5 G5:3.5:.5',
-    'D5:0:.25 F#5:.25:.25 A5:.5:.25 D6:.75:.25 E6:1:2:b D6:3:.5 B5:3.5:.5',
-    [
-      'E6:0:.25 D6:.25:.25 B5:.5:.25 A5:.75:.25 G5:1:.25 E5:1.25:.25 D5:1.5:.25 B4:1.75:.25',
-      'A4:2:.25 B4:2.25:.25 D5:2.5:.25 E5:2.75:.25 G5:3:1:h',
-    ].join(' '),
-    'A5:0:2.5:b G5:2.5:.5 E5:3:1',
-    [0, 1, 2, 3].map((k) => `G5:${k}:.25 E5:${k + 0.25}:.25 D5:${k + 0.5}:.25 E5:${k + 0.75}:.25`).join(' '),
-    'A5:0:.25 F#5:.25:.25 E5:.5:.25 F#5:.75:.25 A5:1:.25 F#5:1.25:.25 E5:1.5:.25 F#5:1.75:.25 E6:2:2:b',
-    'B5:0:.5 A5:.5:.5 F#5:1:.5 D#5:1.5:.5 B4:2:2:v',
-  ].join('|'),
+  16,
+  `E5:1.5 G5:.5 B5:2:^      A5:.5 G5:.5 E5:.5 D5:.5 E5:2
+   E5:1.5 G5:.5 C6:2        B5:.5 A5:.5 G5:.5 E5:.5 G5:2
+   D5:.5 G5:.5 B5:1.5 A5:.5 G5:.5 A5:.5   B5:1 D6:1 B5:2
+   A5:.5 F#5:.5 D5:.5 F#5:.5 A5:1 D6:1    C6:.5 B5:.5 A5:.5 G5:.5 F#5:2
+   ${run('E6 D6 C6 B5 D6 C6 B5 A5 C6 B5 A5 G5 B5 A5 G5 F#5')}   E5:1 A5:1 C6:2
+   ${run('B5 A5 G5 F#5 A5 G5 F#5 E5 G5 F#5 E5 D5 F#5 E5 D5 C5')}   B4:1 E5:1 G5:1 B5:1
+   C5:.5 E5:.5 G5:.5 C6:.5 E6:1 D6:.5 C6:.5   D6:1 A5:.5 F#5:.5 A5:1 D6:1
+   D#6:2 B5:.5 F#5:.5 D#5:.5 F#5:.5           C#6:2:^ G#5:1 F#5:.5 G#5:.5`,
 );
-/** 落ちサビの終わり 2 小節（リードギター。C# は転調先の属和音） */
-const OCHI_END = mel('B5:0:2.5:b A5:2.5:.5 F#5:3:1 | F5:0:2:v G#5:2:1 C#5:3:.5 F5:3.5:.5');
-const OUTRO_M = mel(
-  [
-    'B5:0:3:b A5:3:.5 G5:3.5:.5',
-    'E5:0:3:v',
-    'D6:0:1:b B5:1:.5 A5:1.5:.5 G5:2:.5 A5:2.5:.5 B5:3:1:v',
-    'E6:0:2:b D6:2:.5 B5:2.5:.5 G5:3:.5 B5:3.5:.5',
-    'B5:1.5:2.5:b',
-    'E5:0:3.4:v',
-    'B5:0:2.5:v',
-  ].join('|'),
-);
+const OUTRO_M = mel(4, 'E5:1.5 D5:.5 B4:2 r:1 G4:.5 A4:.5 B4:2 E5:1.5 D5:.5 B4:1 D5:1 E5:1 G5:1 B5:2');
 
 /** 打楽器のノート */
 const K = 36,
@@ -186,19 +140,19 @@ const K = 36,
   T_FL = 43,
   T_LO = 41;
 type Style = 'verse' | 'chorus' | 'pre' | 'pre2' | 'solo' | 'quiet' | 'hat';
-type Fill = 'snare' | 'tom' | 'big' | 'trip' | 'roll' | 'brk';
+type Fill = 'snare' | 'tom' | 'big' | 'trip' | 'roll';
 
 export default function build(): Uint8Array {
-  const s = new Song('Iron Ridge', 144, { seed: 11 });
-  s.jitter = 0.008;
-  s.vj = 6;
-  const gL = s.part('Guitar L', 0, 30, 80, 22),
-    gR = s.part('Guitar R', 1, 30, 80, 106),
-    ld = s.part('Lead Guitar', 2, 29, 120, 72),
-    org = s.part('Organ', 3, 18, 90, 46),
-    bs = s.part('Bass', 4, 34, 96, 64),
+  const s = new Song('Iron Ridge', 150, { seed: 11 });
+  s.jitter = 0.006;
+  s.vj = 5;
+  const gL = s.part('Guitar L', 0, 30, 78, 20),
+    gR = s.part('Guitar R', 1, 30, 78, 108),
+    ld = s.part('Lead Guitar', 2, 29, 120, 68),
+    ld2 = s.part('Lead Guitar 2', 5, 29, 96, 88),
+    org = s.part('Organ', 3, 18, 88, 44),
+    bs = s.part('Bass', 4, 34, 98, 64),
     dr = s.part('Drums', 9, 0, 88, 64);
-  const bent = new Set<Part>();
 
   /** パワーコード（n = 1 根音だけ、2 根音と 5 度、3 オクターブ上も） */
   const pw = (p: Part, b: number, d: number, r: number, v: number, n = 2) =>
@@ -206,77 +160,76 @@ export default function build(): Uint8Array {
   /** 和音を lo から 1 オクターブの中に置く（隣の和音と近い形になる） */
   const vo = (c: Chord, t: number, lo = 55) =>
     CH[c].pcs.map((pc) => lo + ((((pc + t - lo) % 12) + 12) % 12)).sort((a, b) => a - b);
-
-  /** ビブラート（ギターらしく上へだけ揺らす。base はチョーキングの量） */
-  const vib = (p: Part, b0: number, b1: number, base: number) => {
-    const step = 1 / 24,
-      rate = 2.3;
-    for (let b = b0; b < b1 - 1e-9; b += step) {
-      const depth = 0.11 * Math.min(1, (b - b0) / 0.5),
-        w = 0.5 - 0.5 * Math.cos(2 * Math.PI * rate * (b - b0));
-      p.bend(b, base > 0 ? base - depth * w : depth * w);
-    }
-    p.bend(b1, base);
+  /** ホ短調の音階（B の和音の間は D を D# に、C# の和音の間は転調先の音階にする）を t だけ移したもの */
+  const inScale = (n: number, c: Chord, t: number) => {
+    const pc = (((n - t) % 12) + 12) % 12,
+      sc = c === 'C#' ? [6, 8, 9, 11, 1, 2, 5] : [4, 6, 7, 9, 11, 0, c === 'B' ? 3 : 2];
+    return sc.includes(pc);
   };
 
-  /** 旋律を鳴らす。oct は半音のずらし、bendOk が偽ならチョーキングとビブラートを使わない */
-  const play = (p: Part, bar0: number, m: N[][], t: number, v: number, oct = 0, bendOk = true) => {
-    m.forEach((notes, i) => {
-      for (const [off, d, name, f] of notes) {
-        const b = (bar0 + i) * 4 + off,
-          n = nn(name) + t + oct,
-          vel = v + (off === 0 ? 6 : off % 1 === 0 ? 2 : off % 0.5 === 0 ? -2 : -6);
-        if (bent.has(p)) {
-          p.bend(b - 0.02, 0);
-          bent.delete(p);
-        }
-        if (bendOk && (f === 'b' || f === 'h')) {
-          const amt = f === 'b' ? 1 : 0.5,
-            rise = Math.min(0.3, d * 0.45);
-          p.note(b, d * 0.96, n - (f === 'b' ? 2 : 1), vel);
-          for (let k = 1; k <= 6; k++) p.bend(b + 0.02 + (rise * k) / 6, amt * Math.sin((Math.PI / 2) * (k / 6)));
-          if (d >= 1) vib(p, b + rise + 0.25, b + d, amt);
-          bent.add(p);
-        } else {
-          p.note(b, d * 0.96, n, vel);
-          if (bendOk && f === 'v' && d >= 1) {
-            vib(p, b + 0.35, b + d, 0);
-            bent.add(p);
-          }
+  /** 長い音のビブラート。ギターらしく、遅れて上へだけ揺らす */
+  const vib = (p: Part, b0: number, b1: number) => {
+    for (let b = b0; b < b1 - 1e-9; b += 1 / 24)
+      p.bend(b, 0.09 * Math.min(1, (b - b0) / 0.8) * (0.5 - 0.5 * Math.cos(2 * Math.PI * 2.2 * (b - b0))));
+  };
+  /**
+   * 旋律を鳴らす。harm を渡すと、その和音で下のハモり（和音の音には和音の音、ほかの音には音階の 3 度下）にする。
+   * 押し上げる音は 1 音下を弾いて 0.12 拍で目当ての高さに着ける（拍の頭で高さが定まる）
+   */
+  const play = (p: Part, bar0: number, m: N[], t: number, v: number, harm?: readonly Chord[]) => {
+    let bent = false;
+    for (const [off, d, name, f] of m) {
+      const b = bar0 * 4 + off;
+      let n = nn(name) + t;
+      if (harm) {
+        /* 小節の終わりから次の小節へ伸びる音は、次の小節の和音に合わせる */
+        const c = harm[Math.min(harm.length - 1, Math.floor((off + (d > 0.5 ? 0.5 : 0)) / 4))],
+          inChord = (x: number) => CH[c].pcs.includes((((x - t) % 12) + 12) % 12),
+          ok = inChord(n) ? inChord : (x: number) => inScale(x, c, t);
+        let k = n - 3;
+        while (!ok(k)) k--;
+        n = k;
+      }
+      const vel = v + (off % 4 === 0 ? 6 : off % 1 === 0 ? 2 : -2);
+      if (bent) p.bend(b, 0);
+      bent = false;
+      if (f === '^' && !harm) {
+        p.note(b, d * 0.97, n - 2, vel, { jitter: 0 });
+        for (let k = 1; k <= 6; k++) p.bend(b + 0.02 * k, Math.sin((Math.PI / 2) * (k / 6)));
+        bent = true;
+      } else {
+        p.note(b, d * 0.97, n, vel);
+        if (d >= 1.5) {
+          vib(p, b + 0.6, b + d * 0.97);
+          bent = true;
         }
       }
-    });
+    }
+    p.bend(bar0 * 4 + Math.max(...m.map(([b, d]) => b + d)), 0);
   };
 
-  /** ベース 1 小節。e8 は 8 分、oct は 8 分のオクターブ、q は 4 分、h は 2 分、w は全音符 */
-  const bass = (
-    bar: number,
-    c: Chord,
-    nx: Chord | undefined,
-    t: number,
-    mode: 'e8' | 'oct' | 'q' | 'h' | 'w',
-    v: number,
-  ) => {
+  /** ベース 1 小節。e8 は 8 分、oct は 8 分のオクターブ、q は 4 分、w は全音符。8 分の最後は次の根音へ音階で近づく */
+  const bass = (bar: number, c: Chord, nx: Chord | undefined, t: number, mode: 'e8' | 'oct' | 'q' | 'w', v: number) => {
     const b0 = bar * 4,
       r = CH[c].r - 12 + t;
     if (mode === 'w') bs.note(b0, 3.8, r, v);
-    else if (mode === 'h') {
-      bs.note(b0, 1.9, r, v);
-      bs.note(b0 + 2, 1.9, r, v - 6);
-    } else if (mode === 'q') for (let k = 0; k < 4; k++) bs.note(b0 + k, 0.85, r, k === 0 ? v : v - 8);
+    else if (mode === 'q') for (let k = 0; k < 4; k++) bs.note(b0 + k, 0.85, r, k === 0 ? v : v - 8);
     else
       for (let k = 0; k < 8; k++) {
         let n = mode === 'oct' && k % 2 ? r + 12 : r;
         if (k === 7 && nx) {
-          const nr = CH[nx].r - 12 + t,
-            dd = Math.abs(nr - r);
-          if (dd > 2 && dd !== 5 && dd !== 7) n = nr + (nr > r ? -1 : 1);
+          const nr = CH[nx].r - 12 + t;
+          if (Math.abs(nr - r) > 2) {
+            const s1 = nr > r ? -1 : 1;
+            n = nr + s1;
+            while (!inScale(n, nx, t)) n += s1;
+          }
         }
-        bs.note(b0 + k * 0.5, 0.42, n, k === 0 ? v : k % 2 ? v - 14 : v - 6);
+        bs.note(b0 + k * 0.5, 0.42, n, k === 0 ? v : k % 2 ? v - 12 : v - 6);
       }
   };
 
-  /** リフ 1 小節（both で右のギターも、bass でベースも） */
+  /** リフ 1 小節（both で右のギターも、withBass でベースも） */
   const riff = (bar: number, k: 'A' | 'B' | 'C', t: number, both: boolean, withBass = true) => {
     for (const [o, d, iv, v] of RIFF[k]) {
       const b = bar * 4 + o,
@@ -327,7 +280,7 @@ export default function build(): Uint8Array {
     } else for (let k = 0; k < 8; k++) h(k / 2, HH, k % 2 ? 40 : 54);
   };
   /** フィルを足し、そのフィルが始まる拍を返す（groove の until に渡す） */
-  const FILL_AT: Record<Fill, number> = { snare: 3, tom: 2, big: 1, trip: 2, roll: 0, brk: 1 };
+  const FILL_AT: Record<Fill, number> = { snare: 3, tom: 2, big: 1, trip: 2, roll: 0 };
   const fill = (bar: number, f: Fill) => {
     const b0 = bar * 4;
     if (f === 'snare')
@@ -356,13 +309,11 @@ export default function build(): Uint8Array {
         D(b0 + 2 + k / 3, n, 96 + k * 3);
       });
       for (const o of [2, 3]) D(b0 + o, K, 98);
-    } else if (f === 'roll') {
+    } else {
       for (let k = 0; k < 14; k++) D(b0 + k * 0.25, S, 48 + k * 5);
       D(b0 + 3.5, T_FL, 116);
       D(b0 + 3.75, T_LO, 120);
       for (let k = 0; k < 4; k++) D(b0 + k, K, 70 + k * 12);
-    } else {
-      for (let k = 0; k < 8; k++) D(b0 + 2 + k * 0.25, k < 6 ? S : k === 6 ? T_FL : T_LO, 70 + k * 6);
     }
   };
   const drumBar = (bar: number, st: Style, f?: Fill, lv = 0) => {
@@ -377,117 +328,109 @@ export default function build(): Uint8Array {
   crash(4, 116);
   for (let i = 4; i < 8; i++) drumBar(i, 'verse', i === 7 ? 'snare' : undefined, 4);
   org.cc(0, 11, 50);
-  org.ramp(11, 16, 30, 50, 120, 0.5);
-  for (let i = 4; i < 8; i++) org.chord(i * 4, 3.9, [52, 59, 64], 74);
+  org.ramp(11, 16, 30, 50, 112, 0.5);
+  for (let i = 4; i < 8; i++) org.chord(i * 4, 3.9, [52, 59, 64], 72);
   ld.cc(0, 11, 118);
+  ld2.cc(0, 11, 112);
   play(ld, 4, INTRO_M, 0, 98);
 
-  /* ---- A メロ ---- */
+  /* ---- A（2 回目は 8 小節で、下のハモりを足す） ---- */
   const verse = (bar0: number, n: number, second: boolean) => {
-    ld.cc(bar0 * 4, 11, second ? 120 : 104);
-    org.cc(bar0 * 4, 11, 112);
+    ld.cc(bar0 * 4, 11, 118);
+    org.cc(bar0 * 4, 11, 104);
     for (let i = 0; i < n; i++) {
       const bar = bar0 + i,
         b0 = bar * 4,
         c = VERSE[i % 8],
-        r = CH[c].r;
-      for (let k = 0; k < 8; k++) {
-        const v = k === 0 ? 92 : k % 2 ? 68 : 80;
-        pw(gL, b0 + k * 0.5, 0.22, r, v);
-        if (second) pw(gR, b0 + k * 0.5 + 0.01, 0.22, r, v - 6);
-      }
-      if (!second && i >= 8) {
-        pw(gR, b0, 0.9, r, 88, 3);
-        pw(gR, b0 + 2.5, 0.4, r, 78, 3);
+        r = CH[c].r,
+        full = second || i >= 8;
+      for (let k = 0; k < 8; k++) pw(gL, b0 + k * 0.5, 0.22, r, k === 0 ? 92 : k % 2 ? 68 : 80);
+      if (full) {
+        pw(gR, b0, 1.4, r, 84, 2);
+        pw(gR, b0 + 1.5, 2.3, r, 78, 2);
         org.chord(b0, 3.9, vo(c, 0, 52), 56);
       }
-      bass(bar, c, i + 1 < n ? VERSE[(i + 1) % 8] : 'C', 0, 'e8', 98);
-      if (i === 0) crash(bar, second ? 116 : 108);
-      drumBar(bar, 'verse', i % 8 === 7 ? 'tom' : i % 4 === 3 ? 'snare' : undefined, second ? 2 : -6);
+      bass(bar, c, i + 1 < n ? VERSE[(i + 1) % 8] : PRE[0], 0, 'e8', 98);
+      if (i % 8 === 0) crash(bar, full ? 114 : 106);
+      drumBar(bar, 'verse', i % 8 === 7 ? 'tom' : i % 4 === 3 ? 'snare' : undefined, full ? 0 : -6);
     }
-    if (!second) {
-      play(ld, bar0, VERSE_M, 0, 88);
-      play(ld, bar0 + 8, VERSE_M, 0, 92);
-    } else {
-      play(org, bar0, VERSE_M, 0, 80, 12, false);
-      play(org, bar0, VERSE_M, 0, 70, 0, false);
-      play(ld, bar0, VERSE_FILL, 0, 92);
-    }
+    for (let i = 0; i < n; i += 8) play(ld, bar0 + i, VERSE_M, 0, 98);
+    if (second) play(ld2, bar0, VERSE_M, 0, 84, VERSE);
   };
 
-  /* ---- B メロ（brk で最後の小節をブレイクに） ---- */
-  const pre = (bar0: number, brk: boolean) => {
-    ld.cc(bar0 * 4, 11, 116);
-    org.ramp(11, bar0 * 4, bar0 * 4 + 30, 70, 122, 0.5);
+  /* ---- B ---- */
+  const pre = (bar0: number) => {
+    ld.cc(bar0 * 4, 11, 118);
+    org.ramp(11, bar0 * 4, bar0 * 4 + 30, 76, 118, 0.5);
     for (let i = 0; i < 8; i++) {
       const bar = bar0 + i,
         b0 = bar * 4,
         c = PRE[i],
-        r = CH[c].r,
-        stop = brk && i === 7;
-      pw(gL, b0, stop ? 0.9 : 3.8, r, 94, 3);
-      pw(gR, b0, stop ? 0.9 : 1.9, r + 12, 82);
-      if (!stop) pw(gR, b0 + 2, 1.9, r + 12, 78);
-      org.chord(b0, stop ? 0.9 : 3.9, vo(c, 0), 72);
-      if (stop) bs.note(b0, 0.9, r - 12, 104);
-      else bass(bar, c, PRE[i + 1] ?? 'C', 0, i < 4 ? 'q' : 'e8', 100);
+        r = CH[c].r;
+      pw(gL, b0, 3.8, r, 92, 3);
+      if (i < 4) pw(gR, b0, 3.8, r, 84, 2);
+      else for (let k = 0; k < 8; k++) pw(gR, b0 + k * 0.5, 0.4, r, (k % 2 ? 70 : 82) + (i - 4) * 3);
+      org.chord(b0, 3.9, vo(c, 0), 70);
+      bass(bar, c, PRE[i + 1] ?? 'Em', 0, i < 4 ? 'q' : 'e8', 100);
       if (i === 0 || i === 4) crash(bar, 106);
-      if (stop) {
-        crash(bar, 118);
-        D(b0, K, 112);
-        fill(bar, 'brk');
-      } else drumBar(bar, i < 4 ? 'pre' : 'pre2', i === 3 ? 'snare' : i === 7 ? 'big' : undefined, i < 4 ? -4 : 0);
+      drumBar(bar, i < 4 ? 'pre' : 'pre2', i === 3 ? 'snare' : i === 7 ? 'big' : undefined, i < 4 ? -4 : 0);
     }
-    play(ld, bar0, PRE_M, 0, 98);
+    play(ld, bar0, PRE_M, 0, 100);
   };
 
-  /* ---- サビ（k = 1 から 3。3 は全音上げた最後のサビ） ---- */
+  /* ---- サビ（k = 1 から 3。3 は全音上げ、後半を繰り返す最後のサビ） ---- */
   const chorus = (bar0: number, t: number, k: 1 | 2 | 3) => {
-    ld.cc(bar0 * 4, 11, 127);
-    org.cc(bar0 * 4, 11, 118);
-    for (let i = 0; i < 16; i++) {
+    const cs = k === 3 ? CHORUS_LAST : CHORUS,
+      len = cs.length;
+    for (const p of [ld, ld2]) p.cc(bar0 * 4, 11, 127);
+    org.cc(bar0 * 4, 11, 112);
+    for (let i = 0; i < len; i++) {
       const bar = bar0 + i,
         b0 = bar * 4,
-        c = CHORUS[i],
-        r = CH[c].r + t,
-        nx = CHORUS[i + 1];
-      if (i === 15 && k !== 2) {
+        c = cs[i],
+        r = CH[c].r + t;
+      /* 終わりの 1 小節はリフへ戻る（2 回目は静かな中間部へ入るので伸ばす） */
+      if (i === len - 1 && k !== 2) {
         riff(bar, 'C', t, true);
         drumBar(bar, 'chorus', 'snare');
         continue;
       }
-      if (i >= 14) {
+      if (i >= len - 2) {
         pw(gL, b0, 3.8, r, 100, 3);
-        pw(gR, b0 + 0.02, 3.8, r, 96, 3);
-        org.chord(b0, 3.9, vo(c, t), 76);
-        bass(bar, c, undefined, t, i === 15 ? 'q' : 'e8', 102);
-        drumBar(bar, 'chorus', i === 15 ? 'big' : undefined, 2);
+        pw(gR, b0, 3.8, r, 96, 3);
+        org.chord(b0, 3.9, vo(c, t), 74);
+        bass(bar, c, undefined, t, i === len - 1 ? 'w' : 'e8', 102);
+        drumBar(bar, 'chorus', i === len - 1 ? 'tom' : undefined, 2);
         continue;
       }
       for (let j = 0; j < 8; j++) pw(gL, b0 + j * 0.5, 0.42, r, j % 2 ? 82 : j === 0 ? 100 : 92);
-      for (const [o, d, v] of [
-        [0, 2.4, 100],
-        [2.5, 1.4, 94],
-      ])
-        pw(gR, b0 + o, d, r, v, 3);
-      if (k === 1) org.chord(b0, 3.9, vo(c, t), 74);
-      else
-        for (const [o, d, v] of [
-          [0, 1.4, 80],
-          [1.5, 0.9, 70],
-          [2.5, 1.4, 76],
-        ])
-          org.chord(b0 + o, d, vo(c, t), v);
-      bass(bar, c, nx, t, k === 3 && i >= 8 ? 'oct' : 'e8', 104);
+      pw(gR, b0, 2.4, r, 98, 3);
+      pw(gR, b0 + 2.5, 1.4, r, 92, 3);
+      org.chord(b0, 3.9, vo(c, t), 72);
+      bass(bar, c, cs[i + 1], t, k === 3 && i >= 8 ? 'oct' : 'e8', 104);
       if (i % (k === 3 ? 2 : 4) === 0) crash(bar, i === 0 ? 120 : 108, i % 4 === 2 ? CR2 : CR);
-      drumBar(bar, 'chorus', i === 7 ? 'tom' : i === 3 || i === 11 ? 'snare' : undefined, k === 3 ? 4 : 0);
+      const f: Fill | undefined = i % 8 === 7 ? (i === 15 ? 'big' : 'tom') : i % 8 === 3 ? 'snare' : undefined;
+      drumBar(bar, 'chorus', f, k === 3 ? 4 : 0);
     }
-    play(ld, bar0, CHORUS_M, t, 102);
+    const m = k === 3 ? CHORUS_LAST_M : CHORUS_M;
+    play(ld, bar0, m, t, 104);
+    /* ハモりは 1 回目にはなく、2 回目は後半だけ、最後は全部に付ける */
+    if (k > 1) {
+      const from = k === 2 ? 32 : 0;
+      play(
+        ld2,
+        bar0,
+        m.filter(([b]) => b >= from),
+        t,
+        90,
+        cs,
+      );
+    }
   };
 
   /* ---- 曲の流れ ---- */
   verse(8, 16, false); // 8〜23
-  pre(24, false); // 24〜31
+  pre(24); // 24〜31
   chorus(32, 0, 1); // 32〜47
   /* 間奏のリフ 48〜51 */
   crash(48, 116);
@@ -497,130 +440,93 @@ export default function build(): Uint8Array {
     org.chord((48 + i) * 4, 3.9, [52, 59, 64], 70);
     drumBar(48 + i, 'verse', i === 3 ? 'tom' : undefined, 6);
   }
+  play(ld, 48, INTRO_M, 0, 98);
   verse(52, 8, true); // 52〜59
-  pre(60, true); // 60〜67
+  pre(60); // 60〜67
   chorus(68, 0, 2); // 68〜83
 
-  /* ---- ギターソロ 84〜99 ---- */
-  ld.cc(84 * 4, 11, 127);
-  for (let i = 0; i < 16; i++) {
+  /* ---- 静かな中間部 84〜91（左のギターはクリーンの分散和音） ---- */
+  gL.program(84 * 4 - 0.05, 27);
+  gL.cc(84 * 4 - 0.05, 11, 116);
+  ld.cc(84 * 4, 11, 112);
+  org.cc(84 * 4, 11, 84);
+  for (let i = 0; i < 8; i++) {
     const bar = 84 + i,
+      b0 = bar * 4,
+      c = BRIDGE[i],
+      r = CH[c].r,
+      up = vo(c, 0, r + 12);
+    [r, r + 7, up[0], up[1], up[2], up[1], up[0], r + 7].forEach((n, j) => {
+      gL.note(b0 + j * 0.5, 0.9, n, j === 0 ? 74 : j % 2 ? 58 : 64);
+    });
+    org.chord(b0, 3.9, vo(c, 0), 62);
+    bass(bar, c, undefined, 0, i < 6 ? 'w' : 'q', 84 + i * 2);
+    if (i >= 6) {
+      if (i === 6) gR.ramp(11, b0, b0 + 7.5, 40, 127, 0.25);
+      pw(gR, b0, 3.9, r, 88, 3);
+    }
+    if (i < 7) drumBar(bar, i < 2 ? 'hat' : 'quiet', undefined, i < 2 ? -10 : -2);
+    else fill(bar, 'roll');
+  }
+  org.ramp(11, 90 * 4, 92 * 4 - 0.5, 84, 116, 0.5);
+  play(ld, 84, BRIDGE_M, 0, 92);
+
+  /* ---- ギターソロ 92〜107 ---- */
+  gL.program(92 * 4 - 0.05, 30);
+  gL.cc(92 * 4 - 0.05, 11, 127);
+  ld.cc(92 * 4, 11, 127);
+  org.cc(92 * 4, 11, 100);
+  for (let i = 0; i < 16; i++) {
+    const bar = 92 + i,
       b0 = bar * 4,
       c = SOLO[i],
       r = CH[c].r,
       late = i >= 8;
-    for (let j = 0; j < 8; j++) pw(gL, b0 + j * 0.5, 0.4, r, (j % 2 ? 72 : 88) + (late ? 6 : 0));
-    if (late) {
-      pw(gR, b0, 2.4, r, 92, 3);
-      pw(gR, b0 + 2.5, 1.4, r, 86, 3);
-    } else pw(gR, b0, 3.8, r, 84, 3);
-    org.chord(b0, 3.9, vo(c, 0), 72);
-    if (i % 2 === 0) org.ramp(11, b0, b0 + 7.5, 78, 120, 0.5);
-    bass(bar, c, SOLO[i + 1], 0, late ? 'oct' : 'e8', 100);
+    for (let j = 0; j < 8; j++) pw(gL, b0 + j * 0.5, 0.4, r, (j % 2 ? 74 : 88) + (late ? 6 : 0));
+    pw(gR, b0, 3.8, r, late ? 90 : 84, late ? 3 : 2);
+    org.chord(b0, 3.9, vo(c, 0), 68);
+    bass(bar, c, SOLO[i + 1] ?? 'D', 0, late ? 'oct' : 'e8', 100);
     if (i % 4 === 0) crash(bar, i === 0 ? 120 : 106);
     drumBar(bar, late ? 'chorus' : 'solo', i === 7 ? 'tom' : i === 15 ? 'trip' : i % 4 === 3 ? 'snare' : undefined);
   }
-  play(ld, 84, SOLO_M, 0, 106);
+  play(ld, 92, SOLO_M, 0, 106);
 
-  /* ---- 落ちサビ 100〜107（左のギターはクリーンにし、オルガンが旋律） ---- */
-  gL.program(100 * 4 - 0.01, 27);
-  gL.cc(100 * 4 - 0.01, 11, 110);
-  org.cc(100 * 4, 11, 96);
-  for (let i = 0; i < 8; i++) {
-    const bar = 100 + i,
-      b0 = bar * 4,
-      c = OCHI[i],
-      r = CH[c].r;
-    if (i < 7) {
-      const up = vo(c, 0, r + 12),
-        arp = [r, r + 7, up[0], up[1], up[2], up[1], up[0], r + 7];
-      arp.forEach((n, j) => {
-        gL.note(b0 + j * 0.5, 0.9, n, j === 0 ? 70 : j % 2 ? 54 : 60);
-      });
-    }
-    if (i < 6) bass(bar, c, undefined, 0, 'w', 82);
-    else if (i === 6) bass(bar, c, undefined, 0, 'h', 90);
-    else for (let k = 0; k < 8; k++) bs.note(b0 + k * 0.5, 0.42, r - 12, 70 + k * 5);
-    if (i === 6) {
-      gR.cc(b0, 11, 20);
-      gR.ramp(11, b0, b0 + 3.8, 20, 120, 0.25);
-      pw(gR, b0, 3.9, r, 92, 3);
-      org.chord(b0, 3.9, vo(c, 0), 66);
-      org.ramp(11, b0, b0 + 7.5, 70, 120, 0.5);
-    }
-    if (i === 7) {
-      gR.cc(b0, 11, 127);
-      for (let k = 0; k < 8; k++) pw(gR, b0 + k * 0.5, 0.42, r, 64 + k * 6);
-      org.chord(b0, 3.9, vo(c, 0), 74);
-    }
-    if (i < 4) drumBar(bar, i < 2 ? 'hat' : 'quiet', undefined, i < 2 ? -10 : -6);
-    else if (i < 6) drumBar(bar, 'quiet', i === 5 ? 'snare' : undefined, 0);
-    else if (i === 6) drumBar(bar, 'verse', undefined, -10);
-    else fill(bar, 'roll');
-  }
-  play(org, 100, CHORUS_M.slice(0, 6), 0, 78, 0, false);
-  play(org, 100, CHORUS_M.slice(0, 6), 0, 66, -12, false);
-  ld.cc(106 * 4, 11, 100);
-  ld.ramp(11, 106 * 4, 108 * 4 - 0.5, 100, 127, 0.5);
-  play(ld, 106, OCHI_END, 0, 100);
-
-  /* ---- 全音上げた最後のサビ 108〜123 ---- */
-  gL.program(108 * 4 - 0.01, 30);
-  gL.cc(108 * 4 - 0.01, 11, 127);
+  /* ---- 全音上げた最後のサビ 108〜131 ---- */
   chorus(108, 2, 3);
 
-  /* ---- 終わり 124〜130 ---- */
+  /* ---- 終わり 132〜137 ---- */
   const T = 2;
-  ld.cc(124 * 4, 11, 127);
   for (let i = 0; i < 4; i++) {
-    const bar = 124 + i;
-    riff(bar, (['A', 'B', 'A', 'B'] as const)[i], T, true);
+    const bar = 132 + i;
+    riff(bar, kinds[i], T, true);
     org.chord(bar * 4, 3.9, [52 + T, 59 + T, 64 + T], 72);
     if (i % 2 === 0) crash(bar, 116, i === 2 ? CR2 : CR);
-    drumBar(bar, 'chorus', i === 3 ? 'snare' : undefined, 4);
+    drumBar(bar, 'chorus', i === 3 ? 'big' : undefined, 4);
   }
-  play(ld, 124, OUTRO_M, T, 104);
+  play(ld, 132, OUTRO_M, T, 104);
+  play(ld2, 132, OUTRO_M, T, 88, ['Em', 'Em', 'Em', 'Em']);
   {
-    /* 128: bVI・bVII・i の決め */
-    const b0 = 128 * 4;
-    for (const [o, d, c] of [
-      [0, 0.7, 'C'],
-      [0.75, 0.7, 'D'],
-      [1.5, 2.4, 'Em'],
-    ] as [number, number, Chord][]) {
+    /* 136: VI・VII、137: i で締める */
+    const hit = (b: number, d: number, c: Chord, top: string, v: number) => {
       const r = CH[c].r + T;
-      pw(gL, b0 + o, d, r, 108, 3);
-      pw(gR, b0 + o + 0.01, d, r, 104, 3);
-      bs.note(b0 + o, d, r - 12, 108);
-      org.chord(b0 + o, d, vo(c, T), 84);
-      D(b0 + o, K, 116);
-      D(b0 + o, o === 0.75 ? S : CR, 118);
-    }
-    fill(128, 'trip');
-    /* 129: 伸ばしてタムを回し、130 の頭で締める */
-    const b1 = 129 * 4,
-      r = CH.Em.r + T;
-    s.tempoRamp(b1, b1 + 4, 144, 108, 0.5);
-    pw(gL, b1, 3.6, r, 104, 3);
-    pw(gR, b1 + 0.02, 3.6, r, 100, 3);
-    bs.note(b1, 3.6, r - 12, 104);
-    org.chord(b1, 3.6, vo('Em', T), 78);
-    crash(129, 120);
-    D(b1, K, 116);
-    const toms = [T_HI, T_HI, T_HM, T_HM, T_MID, T_MID, T_FL, T_FL, T_LO, T_LO, S, S];
-    toms.forEach((n, k) => {
-      D(b1 + 1 + k * 0.25, n, 84 + k * 3);
+      pw(gL, b, d, r, v, 3);
+      pw(gR, b, d, r, v - 4, 3);
+      bs.note(b, d, r - 12, v);
+      org.chord(b, d, vo(c, T), v - 26);
+      ld.note(b, d, nn(top) + T, v);
+      D(b, K, 118);
+      D(b, S, 112);
+      D(b, CR, 118);
+    };
+    const b0 = 136 * 4;
+    hit(b0, 1.4, 'C', 'G5', 106);
+    hit(b0 + 1.5, 2.4, 'D', 'A5', 108);
+    [T_HI, T_HI, T_MID, T_MID, T_FL, T_LO].forEach((n, k) => {
+      D(b0 + 2.5 + k * 0.25, n, 92 + k * 4);
     });
-    const b2 = 130 * 4;
-    pw(gL, b2, 2.5, r, 116, 3);
-    pw(gR, b2 + 0.01, 2.5, r, 112, 3);
-    bs.note(b2, 2.5, r - 12, 112);
-    org.chord(b2, 2.5, [...vo('Em', T), r + 24], 90);
-    D(b2, K, 124);
-    D(b2, S, 120);
-    D(b2, CR, 124);
-    D(b2, CR2, 120);
+    hit(b0 + 4, 4, 'Em', 'E5', 112);
+    vib(ld, b0 + 4.8, b0 + 8);
+    ld.bend(b0 + 8.5, 0);
   }
-  for (const p of [ld, org]) p.bend(130 * 4 + 3, 0);
   return s.bytes();
 }
