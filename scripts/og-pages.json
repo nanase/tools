@@ -89,6 +89,7 @@
   "snow-crystal": { "hues": ["cyan", "yellow"], "hash": "6a561735d4515880" },
   "siphon": { "hues": ["cyan", "blue"], "hash": "e24bc764df545e59" },
   "periodic-table": { "hues": ["orange", "cyan"], "hash": "6ff3e907cc28c3e1" },
+  "catalytic-warmer": { "hues": ["red", "orange"], "hash": "907e9e29042b2fe1" },
   "transmission": { "hues": ["yellow", "orange"], "hash": "c90077ea8a8affd0" },
   "pendulum-clock": { "hues": ["cyan", "yellow"], "hash": "cece959ae3cd4e1b" },
   "bifurcation": { "hues": ["yellow", "cyan"], "hash": "fe098d660b70b1d3" },
