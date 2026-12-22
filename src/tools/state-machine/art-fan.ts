@@ -51,6 +51,7 @@ const ONE: Record<string, readonly [string, string]> = {
   wire: ['#8c9398', '#a4abb0'],
   wire2: ['#b0b6ba', '#6f767b'],
   emb: ['#f6f6f2', '#c4c7c5'],
+  plug: ['#c3c8ca', '#646a6e'],
   cord: ['#e9e9e4', '#8d918f'],
   sock: ['#f2f1ec', '#555a5e'],
   sockh: ['#8c8f8c', '#25282a'],
@@ -70,7 +71,7 @@ const CSS = `${palette(P, MAT, ONE)}
 ${P} .jt{stroke:var(--jt);stroke-width:.8}${P} .blade{fill:var(--blade);stroke:var(--bled);stroke-width:.8;vector-effect:non-scaling-stroke}${P} .blg{fill:var(--blg)}
 ${P} .wr{fill:none;stroke:var(--wire);stroke-width:1;vector-effect:non-scaling-stroke}${P} .wr2{fill:none;stroke:var(--wire2);stroke-width:.9}${P} .rim{fill:none;stroke:var(--bo-x);stroke-width:3.2;stroke-linejoin:round}
 ${P} .emb{fill:var(--emb);stroke:var(--bo-y);stroke-width:.8}${P} .cord{fill:none;stroke:var(--cord);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-${P} .sock{fill:var(--sock);stroke:var(--bb-y);stroke-width:.8;vector-effect:non-scaling-stroke}${P} .sockh{fill:var(--sockh)}${P} .plug{fill:var(--cord);stroke:var(--bb-y);stroke-width:.8;vector-effect:non-scaling-stroke}
+${P} .sock{fill:var(--sock);stroke:var(--bb-y);stroke-width:.8;vector-effect:non-scaling-stroke}${P} .sockh{fill:var(--sockh)}${P} .plug{fill:var(--plug);stroke:var(--bb-y);stroke-width:.8;vector-effect:non-scaling-stroke}
 ${P} .pnl{fill:var(--pnl)}${P} .ptx{fill:var(--ptx);font:700 16px/1 system-ui,sans-serif;text-anchor:middle}
 ${P} .lp{fill:var(--lamp0)}${P} .lp.on{fill:var(--lamp)}${P} .lh{fill:var(--halo);display:none}${P} .lh.on{display:inline}
 ${P} .bt{fill:var(--btn)}${P} .bte{fill:var(--btne)}${P} .dn .bt{fill:var(--btnd)}${P} .btx{fill:var(--btx);font:700 18px/1 system-ui,sans-serif;text-anchor:middle}
@@ -189,7 +190,7 @@ function head(): string {
 
 /* 拡大の丸（操作部） */
 const PC = L(0, (PN.b0 + PN.b1) / 2, (PN.zb + PN.zf) / 2);
-const MG = { cx: 402, cy: 214, r: 68, k: 3.4 };
+const MG = { cx: 402, cy: 214, r: 68, k: 2.6 };
 function mag(): string {
   const m = magnifier(MG, `${ID}mag`, PC, 27);
   const inner = cyl('bo', 0, 0, 0.17, 0, 0.045) + cyl('pl', 0, 0, 0.019, 0.045, 0.42) + panel(true);

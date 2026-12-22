@@ -20,7 +20,10 @@ export function diagramSvg(sc: Scene): string {
     if (h.hide) return;
     const A = S[t[0]],
       B = S[t[2]];
-    let d: string, lx: number, ly: number;
+    let d: string,
+      lx: number,
+      ly: number,
+      anchor = 'middle';
     if (A === B) {
       /* 自分へ戻る矢印: 円の外へ膨らむ輪 */
       const a = ((h.la ?? -90) * Math.PI) / 180,
@@ -59,10 +62,16 @@ export function diagramSvg(sc: Scene): string {
         off = 7 + (Math.abs(nx) * w) / 2 + Math.abs(ny) * 8;
       lx = mx + nx * side * off + (h.lx ?? 0);
       ly = my + ny * side * off + 5 + (h.ly ?? 0);
+      /* 線の横に置く札は線の側の端でそろえる。狭い画面で文字が大きくなっても、線と反対の側へ伸びる */
+      if (Math.abs(nx) > 0.45) {
+        const out = Math.sign(nx * side);
+        lx -= (out * w) / 2;
+        anchor = out > 0 ? 'start' : 'end';
+      }
     }
     edges += `<path class="se${t[1].after != null ? ' tm' : ''}" data-e="${i}" d="${d}" marker-end="url(#sm-ah)"/>`;
     if (h.lb)
-      labels += `<text class="sel" data-e="${i}" x="${f1(lx)}" y="${f1(ly)}" text-anchor="middle">${h.lb}</text>`;
+      labels += `<text class="sel" data-e="${i}" x="${f1(lx)}" y="${f1(ly)}" text-anchor="${anchor}">${h.lb}</text>`;
   });
   let states = '';
   for (const st of sc.states) {

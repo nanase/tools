@@ -64,7 +64,7 @@ const CSS = `${palette(P, MAT, ONE)}
 ${['cut', 'hw', 'out', 'gls', 'wf', 'dr', 'dr2', 'ldr', 'ind', 'btnr', 'sk', 'hr'].map((k) => `${P} .${k}{fill:var(--${k})}`).join('')}
 ${P} .rail{stroke:var(--rail);stroke-width:2.4}${P} .jt{stroke:var(--f1-y);stroke-width:.8}${P} .jt2{stroke:var(--f2-y);stroke-width:.7}${P} .bar{stroke:var(--st-y);stroke-width:2.6;stroke-linecap:round}${P} .rope{stroke:var(--rope);stroke-width:1.6}
 ${P} .led{fill:var(--led0)}${P} .led.on{fill:var(--led)}${P} .ledt{fill:var(--led);font-weight:700;font-family:var(--sans)}
-${P} .fbr{fill:var(--btnr)}${P} .fbb{fill:var(--btn)}${P} .fbb.on{fill:var(--btnp)}${P} .fbt{fill:#15191c;font-weight:700;font-family:var(--sans)}${P} .wt{fill:#fff;font-weight:700;font-family:var(--sans)}
+${P} .fbr{fill:var(--btnr)}${P} .fbb{fill:var(--btn)}${P} .fbb.on{fill:var(--btnp)}${P} .fbt{fill:#15191c;font-weight:700;font-family:var(--sans)}${P} .wt{fill:#fff}
 ${P} .pl{stroke:var(--pn);stroke-width:3;stroke-linecap:round}${P} .pa{stroke:var(--s1);stroke-width:2.4;stroke-linecap:round}${P} .pt{fill:var(--s1)}${P} .ps{fill:var(--sk)}${P} .ph{fill:var(--hr)}
 ${magCss(P, 'ct-y')}
 ${P} .hit{cursor:pointer}${P} .hit:focus{outline:none}${P} .hit:focus-visible>*{stroke:none}${P} .hit:focus-visible .fbr{stroke:var(--ink);stroke-width:.03}${P} .hit:hover .fbr{fill:var(--ink-3)}`;
@@ -146,16 +146,18 @@ function car(): string {
   /* 切り口（壁の上の端と、床の手前の端） */
   s += top('cut', 0, -0.06, w, 0, h) + top('cut', -0.06, -0.06, 0, d, h);
   s += qY('cw fy', d, -0.06, w, -0.25, 0) + qX('cw fx', w, -0.06, d, -0.25, 0);
-  /* かごの上の枠とロープ */
-  s += seg('rope', pt(w / 2, d / 2, h), pt(w / 2, d / 2, h + 3));
+  /* かごの上の梁（戸の壁から手前へ渡す。戸の上の階の表示を隠さない位置）と、それを吊るロープ */
+  const bx = 0.22;
+  s += box('cw', bx - 0.05, -0.06, h, bx + 0.05, d, h + 0.12);
+  s += seg('rope', pt(bx, d / 2, h + 0.12), pt(bx, d / 2, h + 3));
   return s;
 }
 
-/* 拡大の丸: 操作盤（正面から見た盤を 1 m = 100 px で描く） */
+/* 拡大の丸: 操作盤（盤を 1 m = 92 px で描く） */
 const MG = { cx: 76, cy: 228, r: 58 };
 function mag(): string {
   const { cx, cy } = MG;
-  const k = 100,
+  const k = 92,
     c6 = Math.cos(Math.PI / 6);
   const M = (u: number, v: number): Pt => [cx + (u - 0.3) * c6 * k, cy + (v - 0.48) * k - (u - 0.3) * 0.5 * k];
   const face = (u0: number, v0: number, u1: number, v1: number): string =>
@@ -174,8 +176,8 @@ function mag(): string {
     `<g class="hit" data-ev="${ev}" role="button" tabindex="0" aria-label="${lb} 階を押す"><g transform="${mat(u, v)}"><circle class="fbr" r="0.1"/><circle class="fbb" data-fb="${ev}" r="0.075"/><text class="fbt" y="0.036" text-anchor="middle" font-size="0.1">${lb}</text></g></g>`;
   s += btn('b2', '2', 0.3, 0.44);
   s += btn('b1', '1', 0.3, 0.68);
-  s += `<g transform="${mat(0.17, 0.9)}"><circle class="btnr" r="0.06"/><text class="wt" y="0.024" text-anchor="middle" font-size="0.065">開</text></g>`;
-  s += `<g transform="${mat(0.43, 0.9)}"><circle class="btnr" r="0.06"/><text class="wt" y="0.024" text-anchor="middle" font-size="0.065">閉</text></g>`;
+  s += `<g transform="${mat(0.17, 0.9)}"><circle class="btnr" r="0.06"/><path class="wt" d="M-0.008 -0.028V0.028L-0.042 0ZM0.008 -0.028V0.028L0.042 0Z"/></g>`;
+  s += `<g transform="${mat(0.43, 0.9)}"><circle class="btnr" r="0.06"/><path class="wt" d="M-0.042 -0.028V0.028L-0.008 0ZM0.042 -0.028V0.028L0.008 0Z"/></g>`;
   return `${m.clip}${m.lead}<circle class="mgr" cx="${f1(pc[0])}" cy="${f1(pc[1])}" r="14"/>${m.bg}${m.cut(s)}${m.ring}`;
 }
 
@@ -228,12 +230,14 @@ const st = (k: Kit): ElevState => {
   if (!k.an.elev) k.an.elev = { T: 0, o: 0, tc: null } satisfies ElevState;
   return k.an.elev as ElevState;
 };
+/** 戸が穴の縁に重なる幅 [m]（戸の面は穴のある壁の面からずれるので、重ねないと縁から奥が見える） */
+const LAP = 0.03;
 /* 戸の片側の面。o は開き（1 で戸袋に収まって見えない） */
 function leaf(o: number, side: string | undefined, plane: (a: number, b: number) => string): string {
   const c = (D.a + D.b) / 2,
     w = (c - D.a) * (1 - o);
   if (w < 0.005) return '';
-  return side === 'l' ? plane(D.a, D.a + w) : plane(D.b - w, D.b);
+  return side === 'l' ? plane(D.a - LAP, D.a + w + 0.008) : plane(D.b - w, D.b + LAP);
 }
 function setDoor(g: SVGGElement, o: number, plane: (a: number, b: number) => string): void {
   for (const el of g.children) el.setAttribute('d', leaf(o, (el as SVGElement).dataset.k, plane));
@@ -271,12 +275,19 @@ function frame(svg: SVGSVGElement, s: string, now: number, k: Kit): void {
   R.cr.setAttribute('y1', '-10');
   R.cr.setAttribute('y2', f1(ry));
   const o = moving ? 0 : W.o;
-  setDoor(R.cd, o, (a, b) => dd([pt(a, -0.01, 0), pt(b, -0.01, 0), pt(b, -0.01, DH), pt(a, -0.01, DH)]));
+  setDoor(R.cd, o, (a, b) =>
+    dd([pt(a, -0.01, -LAP), pt(b, -0.01, -LAP), pt(b, -0.01, DH + LAP), pt(a, -0.01, DH + LAP)]),
+  );
   R.hd.forEach((g, i) => {
     const z0 = i ? FH : 0,
       oo = !moving && (s === 'f2') === (i === 1) ? W.o : 0;
     setDoor(g, oo, (a, b) =>
-      dd([pt(a, SY + 0.02, z0), pt(b, SY + 0.02, z0), pt(b, SY + 0.02, z0 + DH), pt(a, SY + 0.02, z0 + DH)]),
+      dd([
+        pt(a, SY + 0.02, z0),
+        pt(b, SY + 0.02, z0),
+        pt(b, SY + 0.02, z0 + DH + LAP),
+        pt(a, SY + 0.02, z0 + DH + LAP),
+      ]),
     );
   });
   const num = z > FH / 2 ? '2' : '1';

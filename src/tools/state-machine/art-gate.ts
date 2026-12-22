@@ -52,7 +52,7 @@ const ONE: Record<string, readonly [string, string]> = {
 /* style.css の .sm-scn .hit:focus-visible>* は押せる部品の子に太い線を引き、拡大の丸の中の絵にまで線が継がれる。
    ここで消し、試作と同じ枠だけを残す */
 const CSS = `${palette(P, MAT, ONE)}
-${P} .bg{fill:var(--bg)}${P} .fl{fill:var(--fl)}${P} .jt{stroke:var(--jt);stroke-width:.8}${P} .tc{fill:var(--tc)}${P} .tcd{fill:var(--tcd)}
+${P} .bg{fill:var(--bg)}${P} .fl{fill:var(--fl)}${P} .jt{stroke:var(--jt);stroke-width:.8}${P} .tc{fill:var(--tc)}${P} .tcd{fill:none;stroke:var(--tcd);stroke-width:1.5}
 ${P} .ic{fill:var(--ic)}${P} .icr{fill:none;stroke:var(--icr);stroke-width:.035}${P} .rd.on .ic{fill:var(--icon)}
 ${P} .scr,${P} .scrx{fill:var(--scr0)}${P} [data-st="g1"] .scr{fill:var(--scr1)}${P} [data-st="g2"] .scr{fill:var(--scr2)}
 ${P} .sm{display:none}${P} [data-st="g0"] .sm0,${P} [data-st="g1"] .sm1,${P} [data-st="g2"] .sm2{display:inline}
@@ -171,9 +171,16 @@ function ground(): string {
   }
   /* 点字ブロック（いちばん広い通路へ導く） */
   const ty = (CAB[2].y1 + CAB[3].y0) / 2;
-  s += top('tc', L + 0.4, ty - 0.15, 14, ty + 0.15) + top('tc', -14, ty - 0.15, -0.4, ty + 0.15);
-  for (let x = L + 0.6; x < 14; x += 0.3) s += top('tcd', x, ty - 0.11, x + 0.1, ty + 0.11);
-  for (let x = -14; x < -0.5; x += 0.3) s += top('tcd', x, ty - 0.11, x + 0.1, ty + 0.11);
+  s += top('tc', -14, ty - 0.15, 14, ty + 0.15);
+  /* 進む向きの線状の突起（1 枚 0.3 m に 3 本） */
+  let d = '';
+  for (let x = -14; x < 14; x += 0.3)
+    for (const y of [ty - 0.09, ty, ty + 0.09]) {
+      const a = pt(x + 0.03, y),
+        b = pt(x + 0.27, y);
+      d += `M${f1(a[0])} ${f1(a[1])}L${f1(b[0])} ${f1(b[1])}`;
+    }
+  s += `<path class="tcd" d="${d}"/>`;
   return s;
 }
 
@@ -204,17 +211,27 @@ function hits(): string {
   return `<g class="hit" data-ev="pass" role="button" tabindex="0" aria-label="通る"><path class="hz" d="${pass}"/></g><g class="hit" data-ev="back" role="button" tabindex="0" aria-label="戻る"><path class="hz" d="${back}"/></g><g class="hit" data-ev="touch" aria-hidden="true"><ellipse class="hz" cx="${f1(c[0])}" cy="${f1(c[1])}" rx="12" ry="9"/></g>`;
 }
 
+/* いちばん手前の改札機の横を閉じる柵（改札を通らずに回り込めないように） */
+function fence(): string {
+  const x = L / 2,
+    y0 = CAB[3].y1;
+  let s = box('cb', x - 0.02, y0, 0.12, x + 0.02, 14, 0.86);
+  s += box('ct', x - 0.04, y0, 0.86, x + 0.04, 14, 0.92);
+  for (let y = y0 + 1.2; y < 14; y += 1.2) s += box('ct', x - 0.03, y - 0.03, 0, x + 0.05, y + 0.03, 0.9);
+  return s;
+}
+
 function svg(): string {
   let dyn = '';
   for (let k = 0; k < CAB.length; k++) dyn += `<g data-cab="${k}">${cabinet(k)}</g>`;
   dyn += flap(0) + flap(1);
   for (let i = 0; i < NP; i++) dyn += figure(i);
-  return `<g data-st="g0">${ground()}<g data-dyn>${dyn}</g>${hits()}${mag()}</g>`;
+  return `<g data-st="g0">${ground()}<g data-dyn>${dyn}</g>${fence()}${hits()}${mag()}</g>`;
 }
 
 /* ---------- 動き ---------- */
 /** 並ぶ位置 [m] */
-const XQ = [L + 0.5, L + 1.3, L + 2.1];
+const XQ = [L + 0.15, L + 0.95, L + 1.75];
 /** 現れる位置（画面の外） */
 const XS = 9.5;
 /** 人の動き: 並ぶ（q）・扉の手前まで入って止まる（in）・後ずさりで戻る（out）・通り抜ける（go） */
