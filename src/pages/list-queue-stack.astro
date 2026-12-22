@@ -1,155 +1,96 @@
 ---
-import ChoiceRow from '@components/ChoiceRow.astro';
 import Collapsible from '@components/Collapsible.astro';
 import LedToggle from '@components/LedToggle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
-import Row from '@components/Row.astro';
 import Seg from '@components/Seg.astro';
 import StepTransport from '@components/StepTransport.astro';
 import ToolLayout from '@components/ToolLayout.astro';
-import { SHAPES, shapeAt } from '@lib/algo/bar-shapes';
-import { bigO } from '@lib/ui/big-o';
 import '../tools/list-queue-stack/style.css';
-import { DEFS, KEYS, rng } from '../tools/list-queue-stack/model';
-import { SIZE, SPEED, VOL } from '../tools/list-queue-stack/params';
+import Data from '../tools/list-queue-stack/Data.astro';
+import { iconOf } from '../tools/list-queue-stack/icons';
+import Matrix from '../tools/list-queue-stack/Matrix.astro';
+import { DEFS } from '../tools/list-queue-stack/model';
+import { SPEED, VOL } from '../tools/list-queue-stack/params';
 import Theory from '../tools/list-queue-stack/Theory.astro';
 
-const RULE_IN = [
-  ['left', '先頭'],
-  ['right', '末尾'],
-  ['sort', '小さい順'],
-  ['rand', 'ランダム'],
-];
-const RULE_OUT = [
-  ['left', '先頭'],
-  ['right', '末尾'],
-];
-/** バーの選択肢の小さな絵 */
-const shapeSvg = (k: (typeof SHAPES)[number][0]): string => {
-  const r = rng(5),
-    bars = Array.from({ length: 8 }, (_, i) => {
-      const h = shapeAt(k, i / 7, r) * 11;
-      return `<rect x="${(i * 3.2).toFixed(1)}" y="${(12 - h).toFixed(1)}" width="2.3" height="${h.toFixed(1)}"/>`;
-    }).join('');
-  return `<svg viewBox="0 0 26 12" aria-hidden="true">${bars}</svg>`;
-};
-const BARS = SHAPES.map(([k, t]) => ({ k, t, svg: shapeSvg(k) }));
-const short = (s: string) => s.replace(/（.*）/, '');
+const FIRST = 'stack';
 ---
 <ToolLayout id="list-queue-stack">
   <Fragment slot="desc">データ構造ごとの順序と計算量をバーの動きで比べます。</Fragment>
 
   <div class="tgrid" id="ls" data-mode="one">
     <Panel hid="hd-fig" title="スタック" class="a-fig" fixed>
+      <button slot="aux" type="button" class="prst" id="ls-reset" inert>リセット</button>
+      <span slot="aux" class="aux" id="ls-an"></span>
       <span slot="aux" class="aux tp-st" id="ls-st" hidden><span class="led" id="ls-led" aria-hidden="true"></span><span id="ls-stT"></span></span>
       <Seg slot="aux" id="ls-mode" label="表示" choices={[['one', '単独'], ['cmp', '比較'], ['list', '一覧']]} value="one" />
-      <div class="sbar lg ls-lg">
-        <span class="ls-lgl">
-          <span class="stag"><i class="sw" aria-hidden="true"></i>書き込み</span>
-          <span class="stag"><i class="sw c2" aria-hidden="true"></i>読み取り</span>
-          <span class="stag"><i class="ls-sw" aria-hidden="true"></i>待機中</span>
-        </span>
-        <span class="ls-end"><b id="ls-say"></b><button type="button" class="prst" id="ls-reset2" hidden>リセット</button></span>
+
+      <div class="ls-kinds" id="ls-str" role="group" aria-label="データ構造">
+        {DEFS.map((d) => <button type="button" data-v={d.id} aria-pressed={d.id === FIRST ? 'true' : 'false'}><i class="ls-ck" aria-hidden="true"></i><Fragment set:html={iconOf(d)} />{d.name}</button>)}
       </div>
-      <div class="scope ls-scr"><canvas id="ls-cv" role="img" aria-label="スタック"></canvas></div>
+      {/* データ構造ごとの説明は中身が変わらないので、1 行に詰めずに折り返す（.static） */}
+      {DEFS.map((d) => (
+        <dl class="ls-info static" data-for={d.id} hidden={d.id !== FIRST}>
+          <div><dt>取り出す順</dt><dd>{d.order}</dd></div>
+          <div><dt>1 要素のメモリ</dt><dd>{d.mem}</dd></div>
+          <div><dt>利用例</dt><dd>{d.ex}</dd></div>
+        </dl>
+      ))}
+      <div class="ls-fig">
+        <div class="sbar lg ls-lg">
+          <span class="ls-lgl">
+            <span class="stag"><i class="sw" aria-hidden="true"></i>書き込み</span>
+            <span class="stag"><i class="sw c2" aria-hidden="true"></i>読み取り</span>
+            <span class="stag"><i class="ls-sw" aria-hidden="true"></i>待機中</span>
+          </span>
+          <b id="ls-say"></b>
+        </div>
+        <div class="scope ls-scr"><canvas id="ls-cv" role="img" aria-label="スタック"></canvas></div>
+      </div>
+      <div class="ls-ow">
+        <div class="ls-ops" id="ls-ops"></div>
+        <p class="ls-note" id="ls-note"></p>
+      </div>
       <StepTransport />
-      <div class="ptab ls-row"><ParamRow d={SPEED} /></div>
+      <div class="ls-sv">
+        <div class="ptab ls-row"><ParamRow d={SPEED} /></div>
+        <div class="ptab ls-row"><ParamRow d={VOL} /></div>
+        <LedToggle id="ls-snd" label="音" on />
+      </div>
     </Panel>
 
-    <Panel hid="hd-mat" title="操作と計算量" class="a-mat">
-      <span slot="aux" class="aux">n = 要素数　* 償却</span>
-      <div class="ls-mx">
-        <table class="ls-mt" id="ls-mx">
-          <thead><tr><th></th>{KEYS.map(([k, t]) => <th scope="col"><button type="button" class="ls-mh" data-k={k} title="データ構造を比較">{t}</button></th>)}<th scope="col">取り出す順</th><th scope="col">1 要素のメモリ</th></tr></thead>
-          <tbody>
-            {DEFS.map((d) => (
-              <tr>
-                <th scope="row"><button type="button" class="ls-mr" data-a={d.id}>{d.name}</button></th>
-                {KEYS.map(([k]) => {
-                  const o = d.ops.find((x) => x.key === k);
-                  return <td>{o ? <button type="button" class:list={['ls-c', { on: o.o === 'O(n)' }]} data-a={d.id} data-k={k} title={`${d.name}: ${o.label}`} set:html={bigO(o.o.replace('償却 ', '') + (o.amort ? '*' : ''))} /> : <span class="ls-no">–</span>}</td>;
-                })}
-                <td class="ls-tx">{short(d.order)}</td>
-                <td class="ls-tx">{short(d.mem)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </Panel>
+    <div class="ls-side">
+      <Panel hid="hd-data" title="データ" class="a-data">
+        <button slot="aux" type="button" class="prst" id="ls-new">新しいデータ</button>
+        <Data />
+      </Panel>
+      <Panel hid="hd-out" title="計算結果" class="a-out">
+        <dl class="ls-res">
+          <div>
+            <dt>読み書き</dt>
+            <dd>
+              <span class="ls-big"><b id="o-t">0</b>回</span>
+              <span class="ls-bar" aria-hidden="true"><i id="o-br"></i><i id="o-bw"></i></span>
+              <span class="ls-pair"><span class="ls-r">読み取り<b id="o-r">0</b></span><span class="ls-w">書き込み<b id="o-w">0</b></span></span>
+            </dd>
+          </div>
+          <div><dt>要素数</dt><dd class="ls-pair"><span>現在<b id="o-l">0</b></span><span>最大<b id="o-m">0</b></span></dd></div>
+          <div><dt>待ち回数</dt><dd class="ls-pair"><span>平均<b id="o-a">–</b></span><span>最長<b id="o-x">–</b></span></dd></div>
+          <div><dt>追加順の維持率</dt><dd class="ls-keep"><b id="o-k">–</b></dd></div>
+        </dl>
+      </Panel>
+    </div>
 
     <Panel hid="hd-cmp" title="計算結果" class="a-cmp">
       {/* 行は比較に選んだデータ構造で、ボタンで出し入れする（表示の切り替え）ので検査から外す（design/page.md） */}
       <div class="ls-rw" data-shift="ok"><table class="ls-rt" id="ls-rt"></table></div>
     </Panel>
 
-    <div class="col">
-      <Panel hid="hd-str" title="データ構造" class="a-str">
-        <span slot="aux" class="aux" id="ls-an"></span>
-        <div id="ls-str">
-          <div class="chips">
-          {DEFS.map((d) => <button type="button" class="chip" data-v={d.id} aria-pressed={d.id === 'stack' ? 'true' : 'false'}>{d.name}</button>)}
-        </div>
-        </div>
-      </Panel>
-      <Panel hid="hd-data" title="データ" class="a-data">
-        <button slot="aux" type="button" class="prst" id="ls-new">新しいデータ</button>
-        <div class="ptab ls-row">
-          <Row nameId="n-shape" name="バー" class="chr wide">
-            <div class="c-rst"></div>
-            <div class="c-sub"><div class="chips" id="ls-shape" role="group" aria-labelledby="n-shape">
-              {BARS.map(({ k, t, svg }) => <button type="button" class="chip" data-v={k} aria-pressed={k === 'ramp' ? 'true' : 'false'}><Fragment set:html={svg} />{t}</button>)}
-            </div></div>
-          </Row>
-          <ParamRow d={SIZE} />
-          <ChoiceRow k="pat" name="実行順" choices={[['bulk', 'まとめて'], ['mix', '交互']]} value="bulk" />
-          <Row id="ls-ri" name="追加する位置" nosave class="segr">
-            <div class="c-val"><Seg label="追加する位置" choices={RULE_IN.map(([v, t]) => [v, t] as const)} value="sort" /><p class="c-off"></p></div>
-            <div class="c-rst"></div>
-          </Row>
-          <Row id="ls-ro" name="取り出す位置" nosave class="segr">
-            <div class="c-val"><Seg label="取り出す位置" choices={RULE_OUT.map(([v, t]) => [v, t] as const)} value="left" /><p class="c-off"></p></div>
-            <div class="c-rst"></div>
-          </Row>
-        </div>
-      </Panel>
-    </div>
-    <div class="col">
-      <Panel hid="hd-ops" title="操作" class="a-ops">
-        <button slot="aux" type="button" class="prst" id="ls-reset" hidden>リセット</button>
-        <div class="ls-ow">
-          <table class="ls-ot">
-            <thead><tr><th scope="col">実行</th><th scope="col">計算量</th><th scope="col">n = 32</th></tr></thead>
-            <tbody id="ls-ops"></tbody>
-          </table>
-        </div>
-      </Panel>
-      <Panel hid="hd-out" title="計算結果" class="a-out">
-        <dl class="metrics ls-res">
-          <div class="m m-main"><dt>読み書き</dt><dd><span id="o-t">0</span><span class="u">回</span></dd></div>
-          <div class="m"><dt>読み取り</dt><dd id="o-r">0</dd></div>
-          <div class="m"><dt>書き込み</dt><dd id="o-w">0</dd></div>
-          <div class="m"><dt>現在の要素数</dt><dd id="o-l">0</dd></div>
-          <div class="m"><dt>最大の要素数</dt><dd id="o-m">0</dd></div>
-          <div class="m"><dt>平均の待ち回数</dt><dd id="o-a">–</dd></div>
-          <div class="m"><dt>最長の待ち回数</dt><dd id="o-x">–</dd></div>
-          <div class="m"><dt>追加順の維持率</dt><dd id="o-k">–</dd></div>
-          {/* データ構造ごとの説明は中身が変わらないので、1 行に詰めずに折り返す（.static） */}
-          {DEFS.map((d) => (
-            <>
-              <div class="m ls-tx" data-for={d.id}><dt>取り出す順</dt><dd class="static">{d.order}</dd></div>
-              <div class="m ls-tx" data-for={d.id}><dt>1 要素のメモリ</dt><dd class="static">{d.mem}</dd></div>
-              <div class="m m-wide ls-tx" data-for={d.id}><dt>利用例</dt><dd class="static">{d.ex}</dd></div>
-            </>
-          ))}
-        </dl>
-      </Panel>
-      <Panel hid="hd-snd" title="音" class="a-snd">
-        <LedToggle slot="aux" id="ls-snd" label="音" on />
-        <div class="ptab ls-row"><ParamRow d={VOL} /></div>
-      </Panel>
-    </div>
+    <Panel hid="hd-mat" title="操作と計算量" class="a-mat">
+      <span slot="aux" class="aux">n = 要素数　回数は n = 32　* 償却</span>
+      <Matrix />
+    </Panel>
 
     <Collapsible hid="hd-thy" title="動作原理と式">
       <Theory />
