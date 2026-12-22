@@ -5,7 +5,17 @@
 import { observerXYZ } from '@lib/astro/earth';
 import { deltaTSigma } from '@lib/astro/time';
 import { type LandMask, landMask, type Rings } from '@lib/geo/land';
-import { D2R, equalEarth, equirect, orthographic, type Projection } from '@lib/geo/projection';
+import {
+  alongGreatCircle,
+  cutLine,
+  cutRing,
+  D2R,
+  equalEarth,
+  equirect,
+  type LatLon,
+  orthographic,
+  type Projection,
+} from '@lib/geo/projection';
 import {
   claimSite,
   coordText,
@@ -35,7 +45,7 @@ import { storedString } from '@lib/ui/stored';
 import { calAt, dayGap } from './calendar';
 import * as data from './data';
 import { drawGlobe, viewDir } from './draw-globe';
-import { drawMap, type LatLon, MAP_STYLE } from './draw-map';
+import { drawMap, MAP_STYLE } from './draw-map';
 import { drawSky, makeCorona, SunPainter } from './draw-sky';
 import { eclipseIcon, typicalDisks } from './icon';
 import {
@@ -46,6 +56,7 @@ import {
   type Local,
   localCircumstances,
   overlapFraction,
+  type Seen,
   type Site,
 } from './local';
 import { type Key, PARAMS } from './params';
@@ -228,15 +239,15 @@ async function selectEclipse(id: string, keepT = false): Promise<void> {
   later();
 }
 
-/** 見出しの日付の時刻: 観測地での食の最大。見えなければ、地球全体での食の最大 */
-const tHead = (e: data.Eclipse, Lx: Local) => (Lx.kind !== 'none' && Lx.visible ? Lx.max.t : tGreatest(e));
+/** 見出しの日付の時刻: 観測地で見える最大。見えなければ、地球全体での食の最大 */
+const tHead = (e: data.Eclipse, Lx: Local) => Lx.seen?.t ?? tGreatest(e);
 
 /** 観測地か日食が変わったとき: 地方食と、時刻の範囲 */
 function local(keepT = false): void {
   if (!ecl) return;
   L = localCircumstances(ecl.el, siteRad());
   const tGE = tGreatest(ecl);
-  if (L.kind !== 'none' && L.visible && L.c1 && L.c4) span = [L.c1.t - 0.25, L.c4.t + 0.25];
+  if (L.seen && L.c1 && L.c4) span = [L.c1.t - 0.25, L.c4.t + 0.25];
   else span = [tGE - 1.5, tGE + 1.5];
   span = [Math.max(span[0], ecl.el.tmin - 1), Math.min(span[1], ecl.el.tmax + 1)];
   if (!keepT || t < span[0] || t > span[1]) t = tHead(ecl, L);
@@ -317,10 +328,10 @@ const sunC = $<HTMLCanvasElement>('#sun');
 const skyBusy = $('#sky-busy');
 function drawSkyAndSun(g: Geom, dk: ReturnType<typeof disksOf>, flux: number, total: boolean): void {
   if (!L) return;
-  // 空の向きは、食の最大のときの太陽の方位を中心に固定する（時刻を動かしても景色が回らないように）
-  const azC = L.kind !== 'none' && L.visible ? L.max.az : g.az;
+  // 空の向きは、見える最大のときの太陽の方位を中心に固定する（時刻を動かしても景色が回らないように）
+  const azC = L.seen?.az ?? g.az;
   const half = (skyC.width / skyC.height < 1.6 ? SKY_HALF.tall : SKY_HALF.wide) * D2R;
-  const alt1 = Math.min(90, Math.max(70, (L.max.alt * R2D + 18) | 0)) * D2R;
+  const alt1 = Math.min(90, Math.max(70, ((L.seen ?? L.max).alt * R2D + 18) | 0)) * D2R;
   let sunAz = g.az;
   while (sunAz - azC > Math.PI) sunAz -= 2 * Math.PI;
   while (sunAz - azC < -Math.PI) sunAz += 2 * Math.PI;
@@ -404,7 +415,7 @@ function drawCurve(): void {
     span,
     samples,
     events,
-    central: L.visible && L.c2 && L.c3 ? [L.c2.t, L.c3.t] : null,
+    central: L.seen && L.c2 && L.c3 ? [L.c2.t, L.c3.t] : null,
     minute0: calOf(span[0]).hour * 60,
   });
 }
@@ -656,22 +667,21 @@ $('#globe-home').addEventListener('click', () => {
 /* この観測地での見え方（見出しの右）と、最大のときの値 */
 function drawOut(): void {
   if (!ecl || !L) return;
-  const mx = L.max;
-  const none = L.kind === 'none';
-  const vis = !none && L.visible;
-  if (vis) {
-    txt('#o-kind', L.kind === 'total' ? '皆既日食' : L.kind === 'annular' ? '金環日食' : '部分日食');
-    txt('#o-big', L.c2 && L.c3 ? durStr(L.duration) : '');
+  const s = L.seen;
+  if (s) {
+    txt('#o-kind', s.kind === 'total' ? '皆既日食' : s.kind === 'annular' ? '金環日食' : '部分日食');
+    txt('#o-big', s.duration > 0 ? durStr(s.duration) : '');
     txt('#o-pre', '最大のとき');
-    txt('#o-sub', mx.visible ? `高度 ${Math.round(mx.alt * R2D)}° ${dirOf(mx.az)}の空` : '太陽は地平線の下');
+    txt('#o-sub', `${altStr(s)} ${dirOf(s.az)}の空`);
   } else {
+    const none = L.kind === 'none';
     txt('#o-kind', none ? '欠けません' : '見えません');
     txt('#o-big', '');
     txt('#o-pre', none ? '月の影' : '太陽');
     txt('#o-sub', none ? 'ここを通りません' : '食の間は地平線の下');
   }
-  txt('#o-mg', none ? '—' : mx.mag.toFixed(3));
-  txt('#o-oc', none ? '—' : `${pct(mx.obs)} %`);
+  txt('#o-mg', s ? s.mag.toFixed(3) : '—');
+  txt('#o-oc', s ? `${pct(s.obs)} %` : '—');
   txt('#o-bdt', ecl.entry.type === 'A' ? '金環帯' : '皆既帯');
   txt('#o-bd', zoneStr());
 }
@@ -723,19 +733,22 @@ const itemHtml = (e: data.Eclipse, body: string, cls = '') =>
   `<button type="button" class="se-item${cls}" data-id="${e.id}" aria-pressed="${e.id === ecl?.id}">${body}</button>`;
 const noneHtml = (msg: string) => `<p class="none">${msg}</p>`;
 /** 観測地での見え方の短い表記 */
-const hereStr = (Lx: Local) =>
-  Lx.kind === 'total'
-    ? `皆既 ${durShort(Lx.duration)}`
-    : Lx.kind === 'annular'
-      ? `金環 ${durShort(Lx.duration)}`
-      : `部分 ${Lx.max.mag.toFixed(3)}`;
+const hereStr = (s: Seen) =>
+  s.kind === 'total'
+    ? `皆既 ${durShort(s.duration)}`
+    : s.kind === 'annular'
+      ? `金環 ${durShort(s.duration)}`
+      : `部分 ${s.mag.toFixed(3)}`;
+const EDGE = { rise: '日の出', set: '日の入り' };
+/** 見える最大のときの太陽の高度。日の出・日の入りなら、そう書く */
+const altStr = (s: Seen) => (s.edge ? EDGE[s.edge] : `高度 ${intMinus(s.alt * R2D)}°`);
 
-function hereItem(e: data.Eclipse, Lx: Local): string {
-  const d = disksOf(Lx.max);
-  const icon = eclipseIcon(Lx.kind === 'none' ? 'partial' : Lx.kind, { ...d, ang: d.pa - Lx.max.zen });
+function hereItem(e: data.Eclipse, s: Seen): string {
+  const d = disksOf(s);
+  const icon = eclipseIcon(s.kind === 'none' ? 'partial' : s.kind, { ...d, ang: d.pa - s.zen });
   return itemHtml(
     e,
-    `${icon}<b>${dateStr(e, Lx.max.t)}</b><span>世界で${TYPE_S[e.entry.type]}</span><strong>${hereStr(Lx)}</strong><small>${hms(Lx.max.t, false, e)}・高度 ${intMinus(Lx.max.alt * R2D)}°</small>`,
+    `${icon}<b>${dateStr(e, s.t)}</b><span>世界で${TYPE_S[e.entry.type]}</span><strong>${hereStr(s)}</strong><small>${hms(s.t, false, e)}・${altStr(s)}</small>`,
   );
 }
 function foundItem(e: data.Eclipse): string {
@@ -771,8 +784,8 @@ async function drawList(): Promise<void> {
   box.innerHTML =
     all
       .map((e) => {
-        const Lx = localCircumstances(e.el, S);
-        return Lx.kind !== 'none' && Lx.visible ? hereItem(e, Lx) : '';
+        const { seen } = localCircumstances(e.el, S);
+        return seen ? hereItem(e, seen) : '';
       })
       .join('') || noneHtml('この期間に欠けて見える日食はありません。');
   if (focused) box.querySelector<HTMLElement>(`[data-id="${focused}"]`)?.focus({ preventScroll: true });
@@ -838,9 +851,10 @@ interface Member {
   e: data.Eclipse;
   c: string;
   band: string;
+  edge: string;
   gx: number | null;
   gy: number | null;
-  here: Local | null;
+  here: Seen | null;
 }
 let members: Member[] = [];
 let sIdx = 0;
@@ -858,39 +872,32 @@ async function loadSaros(): Promise<void> {
     sarosN = n;
     const list = await data.saros(n);
     if (sarosN !== n) return;
-    const lon0 = Math.round((ecl.entry.lon || 0) / 30) * 30;
-    sProj = equalEarth(sBase.width, lon0 * D2R);
+    const lon0 = Math.round((ecl.entry.lon || 0) / 30) * 30 * D2R;
+    sProj = equalEarth(sBase.width, lon0);
     drawSarosBase();
     const pr = sProj;
-    const fmt = (q: [number, number]) => `${q[0].toFixed(1)} ${q[1].toFixed(1)}`;
-    const toD = (seg: LatLon[]) => {
-      let d = '';
-      let prev: [number, number] | null = null;
-      for (const p of seg) {
-        const q = pr.fwd(p.lat, p.lon);
-        if (!q) {
-          prev = null;
-          continue;
-        }
-        d += (prev && Math.abs(q[0] - prev[0]) < pr.w / 4 ? 'L' : 'M') + fmt(q);
-        prev = q;
-      }
-      return d;
-    };
+    const dOf = (pts: LatLon[]) =>
+      `M${pts.map((p) => (pr.fwd(p.lat, p.lon) ?? []).map((v) => v.toFixed(1)).join(' ')).join('L')}`;
+    const lineD = (seg: LatLon[]) => cutLine(alongGreatCircle(seg), lon0).map(dOf).join('');
+    const bandD = (ring: LatLon[]) =>
+      cutRing(alongGreatCircle(ring), lon0)
+        .map((r) => `${dOf(r)}Z`)
+        .join('');
     members = list.map((e) => {
       const el = e.el;
       const ll = (q: { lat: number; lon: number }) => ({ lat: q.lat, lon: q.lon });
       const c = trace(el, (tt) => centralPoint(el, tt), 1 / 30).map((s) => s.map(ll));
       const nn = trace(el, (tt) => limitPoint(el, tt, true, 1), 1 / 30).map((s) => s.map(ll));
       const ss = trace(el, (tt) => limitPoint(el, tt, true, -1), 1 / 30).map((s) => s.map(ll));
+      /** 本影（金環）が通る範囲の輪郭: 北限を進み、南限を戻る */
+      const rims = nn.flatMap((seg, k) => (ss[k] ? [[...seg, ...[...ss[k]].reverse()]] : []));
       const ge = pr.fwd(e.entry.lat * D2R, e.entry.lon * D2R);
       return {
         e,
-        c: c.map(toD).join(''),
-        band:
-          nn.length && ss.length
-            ? nn.map((seg, k) => (ss[k] ? `${toD([...seg, ...[...ss[k]].reverse()])}Z` : '')).join('')
-            : '',
+        c: c.map(lineD).join(''),
+        band: rims.map(bandD).join(''),
+        // 面は極を通って閉じることがあるので、縁取りは輪郭だけを線で引く
+        edge: rims.map((r) => lineD([...r, r[0]])).join(''),
         gx: ge ? ge[0] : null,
         gy: ge ? ge[1] : null,
         here: null,
@@ -920,10 +927,7 @@ function drawSarosBase(): void {
 function markSaros(): void {
   if (!members.length) return;
   const S = siteRad();
-  for (const m of members) {
-    const Lx = localCircumstances(m.e.el, S);
-    m.here = Lx.kind !== 'none' && Lx.visible ? Lx : null;
-  }
+  for (const m of members) m.here = localCircumstances(m.e.el, S).seen;
   drawSarosPaths();
 }
 
@@ -947,6 +951,7 @@ function drawSarosPaths(): void {
   $('#s-old').setAttribute('d', old);
   $('#s-fut').setAttribute('d', fut);
   $('#s-band').setAttribute('d', sel.band);
+  $('#s-edge').setAttribute('d', sel.edge);
   $('#s-sel').setAttribute('d', sel.c);
   $('#s-sel2').setAttribute('d', sel.c);
   drawSlabs();
@@ -971,9 +976,7 @@ function drawSarosPaths(): void {
         ? `皆既 ${durShort(h.duration)}`
         : h.kind === 'annular'
           ? `金環 ${durShort(h.duration)}`
-          : h.max.visible
-            ? `部分食 食分 ${h.max.mag.toFixed(3)}`
-            : `日の出・日の入りの欠け 食分 ${h.max.mag.toFixed(3)}`,
+          : `${h.edge ? `${EDGE[h.edge]}の` : ''}部分食 食分 ${h.mag.toFixed(3)}`,
   );
   ($('#s-go') as HTMLButtonElement).disabled = sel.e.id === ecl?.id;
   drawTiles();
@@ -1070,8 +1073,8 @@ const q = $<HTMLInputElement>('#q');
 const sugg = $('#sugg');
 let hits: Row[] = [];
 let active = -1;
-async function showSugg(): Promise<void> {
-  hits = await suggestPlaces(q, $('#loc-msg'));
+async function showSugg(composing = false): Promise<void> {
+  hits = await suggestPlaces(q, $('#loc-msg'), composing);
   active = -1;
   if (!hits.length) {
     sugg.hidden = true;
@@ -1085,8 +1088,8 @@ async function showSugg(): Promise<void> {
       .map((r, k) => {
         let s2 = '';
         if (ecl) {
-          const Lx = localCircumstances(ecl.el, { lat: r[3] * D2R, lon: r[4] * D2R, h: 0 });
-          s2 = Lx.kind === 'none' || !Lx.visible ? '見えない' : hereStr(Lx);
+          const { seen } = localCircumstances(ecl.el, { lat: r[3] * D2R, lon: r[4] * D2R, h: 0 });
+          s2 = seen ? hereStr(seen) : '見えない';
         }
         return `<li><button type="button" class="sg" data-k="${k}" role="option" aria-selected="false"><b>${esc(r[0])}</b><small>${esc(r[2])}</small><span>${s2}</span></button></li>`;
       })
@@ -1103,7 +1106,8 @@ function pickPlace(k: number): void {
   sugg.hidden = true;
   q.setAttribute('aria-expanded', 'false');
 }
-q.addEventListener('input', () => void showSugg());
+q.addEventListener('input', (e) => void showSugg((e as InputEvent).isComposing));
+q.addEventListener('compositionend', () => void showSugg());
 q.addEventListener('focus', preloadPlaces);
 q.addEventListener('keydown', (ev) => {
   if (sugg.hidden) return;

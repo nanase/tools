@@ -9,7 +9,7 @@ const at = (t: number) => ({ t, visible: true });
 const local = (over: object) =>
   ({
     kind: 'total',
-    visible: true,
+    seen: { t: 0, edge: null },
     c1: at(-1),
     c2: at(-0.02),
     max: at(0),
@@ -46,8 +46,8 @@ describe('時刻の図の出来事', () => {
   });
 
   it('観測地で見えない日食は、世界での食の最大だけにする', () => {
-    expect(names(local({ visible: false }))).toEqual(['世界での食の最大']);
-    expect(names(local({ kind: 'none' }))).toEqual(['世界での食の最大']);
+    expect(names(local({ seen: null }))).toEqual(['世界での食の最大']);
+    expect(names(local({ kind: 'none', seen: null }))).toEqual(['世界での食の最大']);
   });
 
   it('日の出・日の入りを、標本の間を直線でつないだ時刻に置く', () => {
@@ -60,6 +60,14 @@ describe('時刻の図の出来事', () => {
         samples((t) => HORIZON + (t + 0.5) * 0.2),
       ).slice(0, 2),
     ).toEqual(['部分食の始め', '日の出']);
+  });
+
+  it('日の入りが見える最大になる日食では、日の入りの時刻をその時刻にそろえる', () => {
+    const t = -0.5 + 0.5 / 3600;
+    const set = samples((x) => HORIZON - (x + 0.5) * 0.2);
+    const sun = (L: Local) => eventsOf(L, 0, set, SPAN).find((e) => e.sun)?.t;
+    expect(sun(local({ seen: { t, edge: 'set' } }))).toBe(t);
+    expect(sun(local({}))).toBeCloseTo(-0.5, 10);
   });
 
   it('図の範囲の外の出来事を出さない', () => {
