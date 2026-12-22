@@ -1,76 +1,177 @@
 /* 日食のページだけのスタイル（共通は src/styles/site.css と src/styles/moon-eclipse.css） */
 
-/* 並び: スマホは 空 → 観測地のまわり → 宇宙 → 観測地 → 予報 → 一覧 → サロス → 式。
-   PC は上に全幅で空、左の列に 観測地のまわり・宇宙、右の列に 観測地・予報・一覧、下に全幅で サロス・式 */
+/* 並び: PC は左に主なパネル、右に観測地と日食の一覧。右の列の高さは左に合わせ、一覧の中をスクロールする。
+   狭い画面では 主なパネル → 観測地 → 一覧 → 式 の 1 列 */
+.se-side{display:contents}
 @media (--pc){
-  .tgrid{grid-template-columns:minmax(0,6fr) minmax(0,6fr);grid-template-areas:"sky sky" "c1 c2" "saros saros" "thy thy"}
-  .a-sky{grid-area:sky}.a-saros{grid-area:saros}
+  .tgrid{grid-template-columns:minmax(0,1fr) 318px;grid-template-areas:"main side" "thy thy"}
+  .se-main{grid-area:main}
+  .se-side{grid-area:side;align-self:stretch;display:grid;gap:18px;grid-template-rows:auto minmax(0,1fr)}
 }
 
-/* 画像の窓（空・地図・地球）。光の量そのものを描くので、テーマに依らない */
-.vw>canvas{display:block;width:100%;height:auto}
-.vw .lab.dk{color:#15191c;text-shadow:0 0 3px #fff,0 0 6px #fff}
-.vw.sq{aspect-ratio:1/1}
-.vw.sq>canvas{height:100%}
-.vw .inset{position:absolute;right:10px;bottom:10px;width:30%;aspect-ratio:1/1;border:1px solid var(--vf-line-2);border-radius:3px;overflow:hidden;background:var(--vf-black)}
-.vw .inset canvas{display:block;width:100%;height:100%}
-.vw .inset span{position:absolute;left:6px;top:4px;color:var(--vf-ink-2);font:500 10.5px var(--mono);pointer-events:none}
-/* 狭い画面では、望遠の小窓を空の下に大きく出す（空に重ねると空がほとんど隠れる） */
-@media (--max-640){
-  .skyw .inset{position:relative;right:auto;bottom:auto;width:auto;margin:0;border:0;border-top:1px solid var(--vf-line-2);border-radius:0}
+/* 主なパネル */
+.se-main{padding-bottom:0;scroll-margin-top:calc(var(--rail-h) + 12px)}
+.se-main>.ph{margin-bottom:0}
+.se-sum{display:flex;align-items:baseline;gap:6px;padding-right:6px;font-size:13px;color:var(--ink-2)}
+.se-sum b{font-size:16px;color:var(--ink)}
+
+/* 大きな図 1 つ、今の時刻の値、小さな図 4 つ。光の量そのものを描くので、テーマに依らず黒い地 */
+.se-view{container-type:inline-size;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:420px auto 92px;gap:2px;margin:0 -14px;background:var(--vf-black)}
+.se-v{position:relative;grid-row:3;min-width:0;min-height:0;overflow:hidden;background:var(--vf-black)}
+.se-v.se-on{grid-area:1/1/2/-1}
+.se-v>canvas{display:block;width:100%;height:100%;user-select:none;-webkit-user-select:none}
+.se-v>:is(#reg,#globe){touch-action:none;cursor:grab}
+.se-v>#reg{cursor:crosshair}
+.se-v>canvas.drag{cursor:grabbing}
+.se-v:not(.se-on)>:is(.se-cap,.se-lg,.se-seg,.se-down,.vbtn),.se-v:not(.se-on) .slabs{display:none}
+.se-pick{position:absolute;inset:0;display:flex;align-items:end;padding:0 0 6px 8px;border:0;background:none;color:var(--vf-ink);font:700 12.5px/1.2 var(--sans);text-shadow:0 0 3px #000,0 0 6px #000;cursor:pointer}
+.se-pick:hover{box-shadow:inset 0 0 0 2px var(--vf-ink)}
+.se-pick:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+/* 図の名前（左上）・凡例（左下か右下）・切り替え（右下） */
+.se-cap{position:absolute;left:10px;top:8px;display:flex;align-items:baseline;gap:8px;max-width:calc(100% - 20px);color:var(--vf-ink-2);font-size:12px;text-shadow:0 0 3px #000,0 0 6px #000;pointer-events:none}
+.se-cap b{color:var(--vf-ink);font-size:13px;white-space:nowrap}
+.se-v[data-k="sky"]>.se-cap{left:auto;right:10px}
+/* 地図は明るい所も暗い所もあるので、文字の下を暗くする */
+.se-v[data-k="reg"]>:is(.se-cap,.se-lg){padding:3px 8px;border-radius:4px;background:rgb(0 0 0 / .55);color:var(--vf-ink)}
+.se-v[data-k="reg"]>.se-cap{left:6px;top:6px}
+.se-down{position:absolute;inset:0;display:grid;place-items:center;color:var(--vf-ink-2);font-size:14px;pointer-events:none}
+.se-lg{position:absolute;right:10px;bottom:9px;display:flex;gap:4px 12px;color:var(--vf-ink);font-size:11.5px;text-shadow:0 0 3px #000,0 0 6px #000;pointer-events:none}
+.se-v:is([data-k="globe"],[data-k="saros"])>.se-lg{right:auto;left:10px;flex-direction:column}
+.se-lg i{display:inline-block;width:15px;margin-right:5px;border-top:1.5px solid var(--vf-ink);vertical-align:middle}
+.se-lg .se-i-zone{height:9px;border-block:1px solid #aeb6ba;background:rgb(0 0 0 / .45)}
+.se-lg .se-i-shade{width:11px;height:11px;border:0;border-radius:50%;background:radial-gradient(#000 20%,rgb(120 150 190 / .75))}
+.se-lg .se-i-path{border-color:#ffd36b}
+.se-lg .se-i-obs{width:9px;height:9px;border:1.5px solid var(--vf-ink);border-radius:50%}
+.se-lg .se-i-old{border-color:#8fa3b3}
+.se-lg .se-i-fut{border-color:#e0a82e}
+.se-lg .se-i-vis{width:14px;height:9px;border:1.5px solid #101418;border-radius:2px;background:#fff}
+.se-seg{position:absolute;right:8px;bottom:8px;background:var(--vf-shade-2);box-shadow:inset 0 0 0 1px var(--vf-line-2)}
+/* サロスの地図は右下まで札が並ぶので、地図のかからない右上に置く */
+.se-v[data-k="saros"]>.se-seg{top:6px;bottom:auto}
+.se-seg button{background:none;color:var(--vf-ink-2)}
+.se-seg button:hover{background:var(--vf-line-2);color:var(--vf-ink)}
+.se-seg button[aria-pressed="true"]{background:var(--vf-ink);color:var(--vf-black)}
+.se-seg[data-sl]::before{background:var(--vf-ink)}
+.vbtn{position:absolute;left:8px;bottom:8px;height:28px;padding:0 10px;border:1px solid var(--vf-line-2);border-radius:4px;background:var(--vf-shade);color:var(--vf-ink);font:500 12px/1 var(--sans);cursor:pointer}
+#globe-home{left:auto;right:8px;bottom:46px}
+
+/* 今の時刻の値。早送りの間も列の幅が変わらないよう、比で決める */
+.se-now{grid-area:2/1/3/-1;display:grid;grid-template-columns:19fr 11fr 12fr 18fr 25fr;background:#0b0f14;color:var(--vf-ink)}
+.se-now>div{min-width:0;padding:5px 12px 6px;border-left:1px solid var(--vf-line)}
+.se-now>div:first-child{border-left:0}
+.se-now span{display:block;color:var(--vf-ink-2);font-size:11.5px;white-space:nowrap}
+.se-now b{display:block;font:600 13px/1.4 var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+@container (max-width:759.98px){
+  .se-now{grid-template-columns:repeat(100,minmax(0,1fr))}
+  .se-now>div{grid-column:span 27;padding-inline:10px;border-top:1px solid var(--vf-line)}
+  .se-now>div:nth-child(1){grid-column:span 43;border-top:0}
+  .se-now>div:nth-child(5){grid-area:1/44/2/-1;border-top:0}
+  .se-now>div:nth-child(2){border-left:0}
+  .se-now>div:nth-child(3){grid-column:span 30}
+  .se-now>div:nth-child(4){grid-column:span 43}
 }
-.regw canvas,.globew canvas{touch-action:none;user-select:none;-webkit-user-select:none}
-.regw canvas{cursor:crosshair}
-.regw canvas.drag,.globew canvas{cursor:grab}
-.globew canvas.drag{cursor:grabbing}
-/* 地図・地球儀の上の小さなボタン（動かしたあとに戻す） */
-.vbtn{position:absolute;right:8px;top:8px;height:28px;padding:0 10px;border:1px solid var(--vf-line-2);border-radius:4px;background:var(--vf-shade);color:var(--vf-ink);font:500 12px/1 var(--sans);cursor:pointer}
-.legend{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;font:500 12px/1.4 var(--sans);color:var(--ink-2)}
-.legend i{display:inline-block;vertical-align:middle;width:18px;height:0;margin-right:6px;border-top:2px solid var(--ink)}
-.legend i.band{height:8px;border:1px solid var(--ink);background:color-mix(in srgb,var(--ink) 30%,transparent)}
-.legend i.dash{border-top:1.5px dashed var(--ink-2)}
-.legend i.dot{width:10px;height:10px;border:2px solid var(--ink);border-radius:50%}
-.spw{display:grid;grid-template-columns:200px minmax(0,1fr);gap:14px;align-items:center}
-.spw .vcap{margin:0}
-@media (--max-520){.spw{grid-template-columns:minmax(0,1fr)}}
 
-/* 光の量の曲線と時刻: 押した所・ドラッグした所の時刻にする */
-.tsv{display:block;width:100%;height:auto;margin-top:12px;overflow:visible;touch-action:pan-y;cursor:ew-resize;user-select:none;-webkit-user-select:none}
-.tsv .cl{fill:var(--ink);font:700 10.5px var(--mono)}
-.tsv .lin{fill:none;stroke:var(--ink);stroke-width:1.6}
-.tsv .lg{fill:none;stroke:var(--ink-2);stroke-width:1.2;stroke-dasharray:4 3}
-.tsv .par{stroke:var(--ink-3);stroke-width:5;stroke-linecap:round;opacity:.45}
-.tsv .tot{stroke:var(--ink);stroke-width:9}
-.tchips{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
-.tchips .chip{display:inline-flex;align-items:baseline;gap:6px;min-width:64px}
-/* 時刻の帯の出来事（接触・最大・日の出入り）: 縦の破線と名前 */
-.tsv .evt{fill:var(--ink);font:600 11px var(--sans)}
+/* 時刻 */
+.se-time{container-type:inline-size;margin:0 -14px;padding:12px 14px 10px;border-block:1px solid var(--line);background:var(--inset)}
+.se-clock{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-bottom:12px}
+.se-clock>b{min-width:4.9em;font:700 25px/1 var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.se-steps button{min-width:42px;padding:0 5px;font-size:11.5px}
+.se-play{display:flex;align-items:center;gap:8px;margin-left:auto}
+/* 出来事のボタン。中身を読み込む前も高さを取っておく */
+.se-keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:start;gap:6px;min-height:66px}
+.se-key{display:grid;justify-items:center;padding:5px 2px;border:1px solid var(--line-2);border-radius:7px;background:var(--surface);box-shadow:0 1px 0 var(--key-sh);color:var(--ink);cursor:pointer}
+.se-key span{max-width:100%;overflow:hidden;font-size:11px;font-weight:600;letter-spacing:-.03em;text-overflow:ellipsis;white-space:nowrap}
+.se-key b{font:600 13px/1.4 var(--mono);font-variant-numeric:tabular-nums}
+.se-key small{color:var(--ink-3);font-size:11px;white-space:nowrap}
+.se-key:hover{border-color:var(--ink-3)}
+/* 太陽が地平線の下にある出来事 */
+.se-key.se-low{border-style:dashed;color:var(--ink-3)}
+.se-key[aria-pressed="true"]{border-color:var(--ink);border-style:solid;background:var(--ink);color:var(--surface)}
+.se-key[aria-pressed="true"] small{color:inherit}
+.se-tl{position:relative;height:110px;margin-top:8px;touch-action:pan-y;cursor:ew-resize;user-select:none;-webkit-user-select:none}
+.se-tl:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.se-tl svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+/* 620px は timeline.ts の WIDE と同じ。ボタンが 1 行に並び、図の線とつながる */
+@container (min-width:620px){
+  .se-keys{grid-template-columns:repeat(var(--n,6),minmax(0,1fr));align-content:end;min-height:68px}
+  .se-key{justify-self:center;max-width:100%;padding-inline:8px}
+  .se-tl{height:160px;margin-top:0}
+}
+@container (min-width:780px){.se-key span{font-size:12px;letter-spacing:0}}
+@container (max-width:319.98px){.se-key span{font-size:10px}}
+.se-tl text{fill:var(--ink-3);font:11px var(--mono)}
+.se-tgrid{fill:none;stroke:var(--line)}
+.se-ttick{stroke:var(--ink-3)}
+.se-tlin{fill:none;stroke:var(--ch1);stroke-width:2}
+.se-tarea{fill:var(--ch1);opacity:.13}
+.se-tlog{fill:none;stroke:var(--ink-3);stroke-width:1.2;stroke-dasharray:4 3}
+.se-tev{fill:none;stroke:var(--ink-3);opacity:.75}
+.se-tnight{fill:var(--ink-3);opacity:.3}
+.se-tcen{fill:var(--ink);opacity:.3}
+.se-tcur{stroke:var(--accent);stroke-width:2}
+.se-tknob{fill:var(--accent)}
+.se-tlg{display:flex;gap:16px;margin-top:4px;color:var(--ink-2);font-size:12px}
+.se-tlg i{display:inline-block;width:18px;margin-right:6px;border-top:2px solid var(--ch1);vertical-align:middle}
+.se-tlg .se-i-log{border-top:1.5px dashed var(--ink-3)}
 
-/* 観測地: 地名の検索・現在地・地図で選ぶ。検索の候補には、選んでいる日食での見え方を添える */
-.evbtn:disabled{opacity:.4;cursor:default}
-.lsearch{position:relative;flex:1 1 320px;min-width:0}
+/* この観測地での値 */
+.se-out{display:flex;flex-wrap:wrap;gap:0 20px;margin:0;padding:6px 0}
+.se-out>div{display:flex;align-items:baseline;gap:10px;padding:5px 0}
+.se-out dt{color:var(--ink-2);font-size:12.5px;white-space:nowrap}
+.se-out dd{margin:0;font:600 14px/1.4 var(--sans);font-variant-numeric:tabular-nums}
+
+/* 観測地 */
+.se-place{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px;margin-bottom:8px;color:var(--ink-2);font-size:13px}
+.se-place b{color:var(--ink);font-size:16px}
+.se-place #loc-coord{font:500 12px var(--mono)}
+.lsearch{position:relative}
 .sugg .sgh{padding:4px 8px 6px;font-size:12px;color:var(--ink-3);border-bottom:1px solid var(--line);margin-bottom:4px}
-.locnow em{font-style:normal;font-size:13px;color:var(--ink-2)}
-
-/* 予報 */
-.a-out .m-sub{margin-top:2px;font:500 15px/1.4 var(--sans);color:var(--ink-2)}
+/* 今の値はすぐ上に座標で出ているので、要約は出さない */
+#g-loc .more-s{display:none}
+.se-how{display:flex;gap:8px;margin-top:8px}
+.se-how .evbtn{flex:1;justify-content:center}
+.evbtn:disabled{opacity:.4;cursor:default}
 
 /* 日食の一覧 */
-.lst{width:100%;border-collapse:collapse;font-size:13px}
-.lst th{position:sticky;top:0;background:var(--surface);font-size:12px;font-weight:700;color:var(--ink-2);text-align:left;padding:6px 8px;border-bottom:1px solid var(--line-2);white-space:nowrap}
-.lst td{padding:5px 8px;border-bottom:1px solid var(--line);font:500 12.5px/1.3 var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
-.lst td.t{font:700 12.5px/1.3 var(--sans)}
-.lst tbody tr{cursor:pointer}
-.lst tbody tr:hover td{background:var(--inset)}
-.lst tr.on td{background:var(--inset);font-weight:700}
-.lst td.none{color:var(--ink-3);cursor:default;font:13px var(--sans)}
-.lbox{max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:4px}
-.find{padding:8px}
+.se-list>.seg{display:flex;margin-bottom:10px}
+.se-list>.seg button{flex:1}
+.se-span{margin-bottom:6px;color:var(--ink-2);font-size:12.5px}
+.se-scr{position:relative;overflow:auto;max-height:420px}
+/* サロスの詳細は、狭い画面では中をスクロールさせずに全部出す */
+#m-saros{max-height:none}
+@media (--pc){
+  .se-list{display:flex;flex-direction:column;min-height:0}
+  .se-modes{position:relative;flex:1;min-height:0}
+  .se-modes>div{position:absolute;inset:0;display:flex;flex-direction:column}
+  .se-modes>div[hidden]{display:none}
+  .se-scr{max-height:none;min-height:0}
+  .se-modes>div.se-scr{display:block}
+}
+.se-item{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:0 10px;align-items:center;width:100%;padding:7px 10px 7px 7px;border:1px solid transparent;border-bottom-color:var(--line);border-radius:6px;background:none;color:var(--ink);text-align:left;cursor:pointer}
+.se-item:hover{background:var(--inset)}
+.se-item[aria-pressed="true"]{border-color:var(--ink);background:var(--inset);box-shadow:inset 0 0 0 1px var(--ink)}
+.se-item:focus-visible{outline-offset:-2px}
+.se-item b{font:700 13.5px/1.4 var(--mono)}
+.se-item span{color:var(--ink-2);font-size:12px;text-align:right}
+.se-item strong{font-size:13px;font-weight:600}
+.se-item small{color:var(--ink-3);font-size:11.5px;text-align:right}
+/* 検索の結果は 4 段。最大の長さ・サロス番号と γ・場所を 1 段ずつ */
+.se-found :is(strong,small){grid-column:2/4;text-align:left}
+.se-ico{display:block;grid-row:1/3;width:38px;height:38px;border-radius:19%;overflow:hidden}
+.se-found .se-ico{grid-row:1/5}
+.se-ico rect,.se-ico-moon{fill:#0b0f16}
+.se-ico-sun{fill:#ffd36b}
+.se-ico-halo{fill:#fff;opacity:.16}
+.se-ico-ring{fill:#fff;opacity:.75}
 .fbar{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-bottom:8px}
-.fbar input{width:8em;height:30px;padding:0 8px;border:1px solid var(--line-2);border-radius:4px;background:var(--inset);color:var(--ink);font:500 13px var(--mono)}
+.fbar input{width:7em;height:30px;padding:0 8px;border:1px solid var(--line-2);border-radius:4px;background:var(--inset);color:var(--ink);font:500 13px var(--mono)}
 
 /* サロス系列の地図: 下地の陸地に、経路の線と年の札を重ねる（地図はテーマに依らない） */
-.smap{position:relative;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--vf-black)}
+.se-v[data-k="saros"]{container-type:size;display:grid;place-items:end center}
+.se-v[data-k="saros"]:not(.se-on){place-items:center}
+/* 大きい図では、上に見出しの分（26px）を空ける。205.3 は地図の横と縦の比（1160 / 565） */
+.smap{position:relative;width:min(100cqw,205.3cqh)}
+.se-on>.smap{width:min(100cqw,(100cqh - 26px) * 2.053)}
 .smap canvas{display:block;width:100%;height:auto}
 .smap svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .smap .old{fill:none;stroke:#3a4a58;stroke-width:1.1;opacity:.55}
@@ -79,20 +180,32 @@
 .smap .hc{fill:none;stroke:#fff;stroke-width:4.5;stroke-linejoin:round;opacity:.9}
 .smap .hc2{fill:none;stroke:#101418;stroke-width:2;stroke-linejoin:round}
 .slabs{position:absolute;inset:0;pointer-events:none}
-/* 札は最大食の地点を中心に置き、地図の端では中心を内側へ寄せて枠に切らせない。--x・--y は地点、--n は字数。半幅・半高には vis の縁の 1.5 px を含める */
+/* 札は最大食の地点を中心に置き、地図の端では中心を内側へ寄せて切らせない。--x・--y は地点、--n は字数。半幅・半高には vis の縁の 1.5 px を含める */
 .slab{--hw:calc(var(--n) * .5ch + 4.5px);--hh:calc(.65em + 1.5px);position:absolute;left:clamp(var(--hw),var(--x),calc(100% - var(--hw)));top:clamp(var(--hh),var(--y),calc(100% - var(--hh)));transform:translate(-50%,-50%);padding:0 3px;border-radius:2px;font:600 10.5px/1.3 var(--mono);color:#101418;background:rgb(255 255 255 / .72);white-space:nowrap}
 .slab.on{background:#101418;color:#fff;font-size:12px}
 .slab.vis{box-shadow:0 0 0 1.5px #101418;background:rgb(255 255 255 / .9)}
 .slab.vis.on{background:#101418;box-shadow:0 0 0 1.5px #fff}
-.srange{margin-top:10px}
-.sinfo{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px 18px;margin-top:10px}
-.sinfo div{font-size:12.5px;color:var(--ink-2)}
-.sinfo b{display:block;font:600 15px/1.4 var(--mono);color:var(--ink)}
-.sgo{margin-top:10px}
-.tiles{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;margin-top:10px}
+.sinfo{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;margin-top:12px}
+.sinfo div{color:var(--ink-2);font-size:12.5px}
+.sinfo b{display:block;font:600 14px/1.4 var(--mono);color:var(--ink)}
+.sinfo .se-wide{grid-column:1/-1}
+#s-go{justify-content:center;width:100%;margin-top:12px}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
 .tile{display:flex;flex-direction:column;align-items:stretch;gap:3px;padding:3px 3px 5px;border:1px solid var(--line);border-radius:4px;background:none;color:var(--ink-2);font:500 11.5px/1.2 var(--mono);cursor:pointer;text-align:center;min-width:0}
 .tile canvas{display:block;width:100%;aspect-ratio:1/1;border-radius:50%;background:var(--vf-black)}
 .tile[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink);color:var(--ink);font-weight:700}
-/* 札は「皆既」と「東京で見える」で行の数が変わり、下が動く。いつも 2 行を取り、はみ出す分は … で省く */
-.tile small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;height:2.6em;overflow:hidden;font:500 10.5px/1.3 var(--sans);color:var(--ink-3);overflow-wrap:anywhere}
-@media (--not-pc){.tiles{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.tile small{margin-inline:-2px;letter-spacing:-.02em;font:500 10.5px/1.3 var(--sans);color:var(--ink-3);white-space:nowrap}
+
+@media (--max-640){
+  .se-sum{width:100%}
+  .se-view{grid-template-rows:280px auto 70px}
+  .se-v[data-k="reg"]>.se-cap span{font-size:11px}
+  /* 見出しが長いので、切り替えはその下に置く */
+  .se-v[data-k="saros"]>.se-cap b{font-size:12px;letter-spacing:-.02em}
+  .se-v[data-k="saros"]>.se-seg{top:32px}
+  .slab:not(.vis,.on),.se-v[data-k="saros"]>.se-lg{display:none}
+  .se-clock{gap:10px}
+  .se-steps{order:1;width:100%}
+  .se-steps button{flex:1;min-width:0;padding:0 2px}
+  .se-play{order:2;margin-left:0}
+}

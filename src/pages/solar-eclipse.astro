@@ -1,6 +1,5 @@
 ---
 import Busy from '@components/Busy.astro';
-import ChoiceRow from '@components/ChoiceRow.astro';
 import Collapsible from '@components/Collapsible.astro';
 import LedToggle from '@components/LedToggle.astro';
 import More from '@components/More.astro';
@@ -10,141 +9,133 @@ import Seg from '@components/Seg.astro';
 import ToolLayout from '@components/ToolLayout.astro';
 import '../styles/moon-eclipse.css';
 import '../tools/solar-eclipse/style.css';
-import { ELEV, LAT, LON, SPEEDS, ZOOMS } from '../tools/solar-eclipse/params';
+import { ELEV, LAT, LON, SPEEDS, STEPS, ZOOMS } from '../tools/solar-eclipse/params';
 import Theory from '../tools/solar-eclipse/Theory.astro';
 ---
 <ToolLayout id="solar-eclipse" note="日食の要素は NASA の五千年正典（Eclipse Predictions by Fred Espenak, NASA's GSFC）、地図は Natural Earth、地名は国土数値情報（国土交通省）と全国地方公共団体コード（総務省）を加工して作成。月の縁の凹凸と大気差は入れていません。">
   <Fragment slot="desc">NASA の五千年正典（Espenak & Meeus 2006）のベッセル要素から、選んだ観測地での日食の始まり・最大・終わりの時刻と食分を計算し、空の暗さ、欠けていく太陽、皆既のコロナとダイヤモンドリングを描きます。宇宙から見た地球には月の影が落ち、サロス周期（18 年 11 日）で並ぶ同じ系列の日食の経路も世界地図で比べられます。</Fragment>
   <div class="tgrid" data-l="own">
 
-    <Panel hid="hd-sky" title="空" class="a-sky" fixed>
-      <LedToggle slot="aux" id="play" label="早送り" title="時刻の早送り（表示の設定の速さ）" />
-      <div class="bigclock">
-        <span class="clk"><span id="clk">—</span><small id="clkz">JST</small></span>
-        <span class="st">様子<b id="o-ph">—</b></span>
-        <span class="st">面積比<b id="o-ob">—</b></span>
-        <span class="st">光の量 <i>F</i><b id="o-f">—</b></span>
-        <span class="st">空の明るさ（昼 = 1）<b id="o-sb">—</b></span>
-        <span class="st">太陽<b id="o-sun">—</b></span>
-      </div>
-      <div class="vw skyw">
-        <canvas id="sky" width="1160" height="440" role="img" aria-label="観測地から太陽の方角の空を見た広角の眺め"></canvas>
-        <Busy id="sky-busy" text="読み込み中…" center />
-        <div class="lab" id="sky-lab"></div>
-        <div class="inset"><canvas id="sun" width="360" height="360" role="img" aria-label="望遠で見た太陽と月"></canvas><span id="sun-lab"></span></div>
-      </div>
-      <svg class="tsv" id="curve" viewBox="0 0 1000 222" role="slider" tabindex="0" aria-label="時刻（光の量の時間変化の上を押して動かす）" aria-valuemin="0" aria-valuemax="1000" aria-valuenow="0">
-        <g id="c-ev"></g>
-        <path class="gl" d="M0 60H1000M0 115H1000M0 170H1000"></path>
-        <text x="4" y="57">F = 1</text><text x="4" y="167">0</text>
-        <path class="lin" id="c-lin"></path>
-        <path class="lg" id="c-lg"></path>
-        <path class="par" id="c-par"></path>
-        <path class="tot" id="c-tot"></path>
-        <g id="c-tk"></g>
-        <path class="cur" id="c-cur"></path>
-      </svg>
-      <div class="legend"><span><i></i>光の量 F（周辺減光込み）</span><span><i class="dash"></i>同じ量の対数（10⁻⁴·⁵〜1）</span><span><i class="band"></i><span id="lg-band">皆既</span></span><span id="lg-tz">横軸の時刻は日本時間</span></div>
-      <div class="tchips" id="keys" role="group" aria-label="主な時刻"></div>
-      <div class="tstep">
-        <span class="aux">時刻の微調整</span>
-        <div class="seg" id="tstep" role="group" aria-label="時刻の微調整"><button type="button" data-s="-60">−1 分</button><button type="button" data-s="-10">−10 秒</button><button type="button" data-s="-1">−1 秒</button><button type="button" data-s="1">+1 秒</button><button type="button" data-s="10">+10 秒</button><button type="button" data-s="60">+1 分</button></div>
-      </div>
-      <More id="g-sky" title="表示の設定"><div class="ana2">
-        <div class="ptab">
-          <ChoiceRow k="tz" name="時刻" sub="日本時間（UTC+9）か世界時（UT） · ΔT を引いた UT1 から計算" choices={[['jst', '日本時間'], ['ut', '世界時']]} value="jst" />
-          <ChoiceRow k="zm" name="望遠の視野" sub="小窓の短い辺の角度 · 太陽の見かけの直径は約 0.53°" choices={ZOOMS} value="0.75" />
+    <Panel hid="hd-ecl" title="日食" class="se-main" fixed>
+      <p slot="aux" class="se-sum"><span><span class="se-nm"></span>では</span><b id="o-kind">—</b><b id="o-big"></b></p>
+
+      {/* 大きな図 1 つと、小さな図 4 つ。小さな図を押すと入れ替わる（se-on が大きい図） */}
+      <div class="se-view" id="view">
+        <div class="se-v se-on" data-k="sun">
+          <canvas id="sun" width="870" height="420" role="img" aria-label="望遠鏡で見た太陽と月"></canvas>
+          <p class="se-cap"><b>太陽</b><span id="sun-lab"></span></p>
+          <p class="se-down" id="sun-down" hidden>太陽は地平線の下</p>
+          <Seg id="p-zm" label="望遠の視野" choices={ZOOMS} value="0.75" class="se-seg" />
+          <Busy id="sky-busy" text="読み込み中…" center />
+          <button type="button" class="se-pick" data-k="sun" aria-label="太陽を大きく表示" hidden>太陽</button>
         </div>
-        <div class="ptab">
-          <ChoiceRow k="sp" name="早送りの速さ" sub="実際の時間の何倍で進めるか" choices={SPEEDS} value="60" />
+        <div class="se-v" data-k="sky">
+          <canvas id="sky" width="218" height="92" role="img" aria-label="観測地から太陽の方角の空を見た広角の眺め"></canvas>
+          <p class="se-cap"><b>空全体</b></p>
+          <button type="button" class="se-pick" data-k="sky" aria-label="空全体を大きく表示">空全体</button>
         </div>
-      </div></More>
+        <div class="se-v" data-k="reg">
+          <canvas id="reg" width="218" height="92" role="img" aria-label="観測地のまわりの地図と月の影。押すと観測地が移り、ドラッグで地図が動く"></canvas>
+          <p class="se-cap"><b>地図</b><span>押して観測地を移動・ドラッグで地図を移動</span></p>
+          <p class="se-lg" id="lg-reg"><span><i class="se-i-zone"></i><span id="lg-zone">皆既帯</span></span><span><i class="se-i-line"></i>中心線</span></p>
+          <button type="button" class="vbtn" id="reg-home" hidden>観測地を中心に</button>
+          <button type="button" class="se-pick" data-k="reg" aria-label="地図を大きく表示">地図</button>
+        </div>
+        <div class="se-v" data-k="globe">
+          <canvas id="globe" width="218" height="92" role="img" aria-label="宇宙から見た地球と月の影。ドラッグで地球が回る"></canvas>
+          <p class="se-cap"><b>地球</b><span id="globe-cap"></span></p>
+          <p class="se-lg"><span><i class="se-i-shade"></i>月の影</span><span><i class="se-i-path"></i>中心線</span><span><i class="se-i-obs"></i>観測地</span></p>
+          <button type="button" class="vbtn" id="globe-home" hidden>元の視点</button>
+          <Seg id="p-view" label="視点" choices={[['l1', 'L1', '太陽と地球の間の L1 から。月が重ならないよう 8° ずらす'], ['geo', 'ひまわり', '静止軌道 東経 140.7° から'], ['moon', '月']]} value="l1" class="se-seg" />
+          <button type="button" class="se-pick" data-k="globe" aria-label="地球を大きく表示">地球</button>
+        </div>
+        <div class="se-v" data-k="saros">
+          <div class="smap">
+            <canvas id="sbase" width="1160" height="565" role="img" aria-label="同じサロス系列の日食の経路を重ねた世界地図"></canvas>
+            <svg viewBox="0 0 1160 565" preserveAspectRatio="none" aria-hidden="true"><path class="old" id="s-old"></path><path class="fut" id="s-fut"></path><path class="hb" id="s-band"></path><path class="hc" id="s-sel"></path><path class="hc2" id="s-sel2"></path></svg>
+            <div class="slabs" id="slabs"></div>
+          </div>
+          <p class="se-cap"><b id="hd-saros">サロス</b></p>
+          <p class="se-lg"><span class="se-both"><i class="se-i-old"></i>過去</span><span class="se-both"><i class="se-i-fut"></i>未来</span><span><i class="se-i-vis"></i><span class="se-nm"></span>で見える回</span></p>
+          <Seg id="p-sm" label="描き方" choices={[['all', '重ね描き'], ['one', '1 回ずつ']]} value="all" class="se-seg" />
+          <button type="button" class="se-pick" data-k="saros" aria-label="サロスを大きく表示">サロス</button>
+        </div>
+        <div class="se-now">
+          <div><span>様子</span><b id="o-ph">—</b></div>
+          <div><span>面積比</span><b id="o-ob">—</b></div>
+          <div><span>光の量</span><b id="o-f">—</b></div>
+          <div><span>空の明るさ（昼 = 1）</span><b id="o-sb">—</b></div>
+          <div><span>太陽の位置</span><b id="o-sun">—</b></div>
+        </div>
+      </div>
+
+      <div class="se-time">
+        <div class="se-clock">
+          <b id="clk">—</b>
+          <Seg id="p-tz" label="時刻の表し方" choices={[['jst', '日本時間'], ['ut', '世界時']]} value="jst" />
+          <div class="seg se-steps" id="tstep" role="group" aria-label="時刻の微調整">{STEPS.map(([s, n]) => <button type="button" data-s={s}>{n}</button>)}</div>
+          <div class="se-play"><LedToggle id="play" label="早送り" /><Seg id="p-sp" label="早送りの速さ" choices={SPEEDS} value="60" /></div>
+        </div>
+        <div class="se-keys" id="keys" role="group" aria-label="主な時刻"></div>
+        <div class="se-tl" id="tl" role="slider" tabindex="0" aria-label="時刻" aria-valuemin="0" aria-valuemax="1000" aria-valuenow="0"><svg id="tl-svg" aria-hidden="true"></svg></div>
+        <p class="se-tlg"><span><i></i>光の量</span><span><i class="se-i-log"></i>光の量（対数）</span></p>
+      </div>
+
+      <dl class="se-out">
+        <div><dt>食分（最大）</dt><dd id="o-mg">—</dd></div>
+        <div><dt>面積比（最大）</dt><dd id="o-oc">—</dd></div>
+        <div><dt id="o-pre">最大のとき</dt><dd id="o-sub">—</dd></div>
+        <div><dt id="o-bdt">皆既帯</dt><dd id="o-bd">—</dd></div>
+      </dl>
     </Panel>
 
-    <div class="col c1">
-      <Panel hid="hd-site" title="観測地のまわり" class="a-site">
-        <span slot="aux" class="aux">押して観測地を移動 · ドラッグで地図を移動</span>
-        <div class="vw regw">
-          <canvas id="reg" width="560" height="460" role="img" aria-label="観測地のまわりの地図。皆既帯とその時刻の月の影。押すと観測地が移り、ドラッグで地図が動く"></canvas>
-          <div class="lab" id="reg-lab"></div>
-          <button type="button" class="vbtn" id="reg-home" hidden>観測地を中心に</button>
+    <div class="se-side">
+      <Panel hid="hd-loc" title="観測地" class="se-loc" fixed>
+        <p class="se-place"><b class="se-nm"></b><span id="loc-sub"></span><span id="loc-coord"></span></p>
+        <div class="lsearch">
+          <input type="search" id="q" aria-label="地名の検索" placeholder="市や世界の都市の名前" autocomplete="off" aria-controls="sugg" aria-expanded="false">
+          <ul class="sugg" id="sugg" aria-label="候補" hidden></ul>
         </div>
-        <div class="legend"><span><i class="band"></i><span id="lg-reg">皆既帯</span></span><span><i></i>中心線</span><span><i class="dot"></i>観測地</span></div>
-      </Panel>
-
-      <Panel hid="hd-space" title="宇宙から" class="a-space">
-        <Seg slot="aux" id="p-view" label="視点" choices={[['l1', 'L1', '太陽と地球の間の L1（DSCOVR の位置）から'], ['geo', 'ひまわり', '静止軌道 東経 140.7°（ひまわりの位置）から'], ['moon', '月']]} value="l1" />
-        <div class="spw">
-          <div class="vw sq globew"><canvas id="globe" width="300" height="300" role="img" aria-label="宇宙から見た地球と月の影。ドラッグで地球が回る"></canvas><button type="button" class="vbtn" id="globe-home" hidden>元の視点</button></div>
-          <p class="vcap" id="globe-cap"></p>
-        </div>
-      </Panel>
-    </div>
-
-    <div class="col c2">
-      <Panel hid="hd-loc" title="観測地" class="a-loc">
-        <span slot="aux" class="aux">選んだ地点はブラウザに保存</span>
-        <div class="locbar">
-          <div class="lsearch">
-            <input type="search" id="q" aria-label="地名で探す" placeholder="地名で探す（日本の市・世界の主要都市）" autocomplete="off" aria-controls="sugg" aria-expanded="false">
-            <ul class="sugg" id="sugg" aria-label="候補" hidden></ul>
-          </div>
+        <div class="se-how">
           <button type="button" class="evbtn" id="here"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v4M12 18v4M2 12h4M18 12h4"></path></svg>現在地</button>
-          <a class="evbtn" href="#hd-site"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"></path><path d="M9 4v14M15 6v14"></path></svg>地図で選択</a>
+          <button type="button" class="evbtn" id="to-map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"></path><path d="M9 4v14M15 6v14"></path></svg>地図で選択</button>
         </div>
         <p class="msg sr-empty" id="loc-msg" aria-live="polite"></p>
-        <div class="locnow"><b id="loc-name"></b><span id="loc-coord"></span><em id="loc-note"></em></div>
-        <More id="g-loc" title="緯度・経度で指定"><div class="ptab"><ParamRow d={LAT} /><ParamRow d={LON} /><ParamRow d={ELEV} /></div></More>
+        <More id="g-loc" title="緯度・経度・標高"><div class="ptab"><ParamRow d={LAT} /><ParamRow d={LON} /><ParamRow d={ELEV} /></div></More>
       </Panel>
 
-      <Panel hid="hd-out" title="予報" class="a-out">
-        <dl class="metrics">
-          <div class="m m-main"><dt id="o-mt">—</dt><dd><span id="o-mv">—</span><span class="m-sub" id="o-ms"></span></dd></div>
-          <div class="m"><dt>部分食の始め C1</dt><dd id="o-c1">—</dd></div>
-          <div class="m"><dt>食の最大</dt><dd id="o-mx">—</dd></div>
-          <div class="m"><dt>部分食の終わり C4</dt><dd id="o-c4">—</dd></div>
-          <div class="m"><dt>食分（最大）</dt><dd id="o-mg">—</dd></div>
-          <div class="m"><dt>面積比（最大）</dt><dd id="o-oc">—</dd></div>
-          <div class="m"><dt id="o-bdt">皆既帯から</dt><dd><span id="o-bd">—</span><span class="m-sub" id="o-bds"></span></dd></div>
-        </dl>
-      </Panel>
-
-      <Panel hid="hd-list" title="見える日食" class="a-list">
-        <span slot="aux" class="aux" id="list-span"></span>
-        <div class="lbox">
-          <table class="lst">
-            <thead><tr><th scope="col">日付</th><th scope="col">種類（世界）</th><th scope="col" id="list-here">ここで</th><th scope="col">食分</th><th scope="col">最大</th><th scope="col">高度</th></tr></thead>
-            <tbody id="list"></tbody>
-          </table>
-        </div>
-        <More id="g-find" title="ほかの日食の検索"><div class="find">
-          <div class="fbar">
-            <Seg id="p-fk" label="探し方" choices={[['y', '年'], ['s', 'サロス番号']]} value="y" nosave />
-            <input type="number" id="fq" inputmode="numeric" aria-label="年かサロス番号" placeholder="例 2035">
-            <span class="aux" id="f-note">−1999〜3000 年</span>
+      <Panel hid="hd-list" title="日食の一覧" class="se-list" fixed>
+        <Seg id="p-lm" label="一覧の種類" choices={[['here', '見える日食'], ['find', '検索'], ['saros', 'サロス']]} value="here" nosave />
+        <div class="se-modes">
+          <div id="m-here">
+            <p class="se-span" id="list-span"></p>
+            <div class="se-scr" id="list"></div>
           </div>
-          <div class="lbox"><table class="lst"><thead><tr><th scope="col">日付</th><th scope="col">種類</th><th scope="col">サロス</th><th scope="col">γ</th><th scope="col">最長</th><th scope="col">最大食の地点</th></tr></thead><tbody id="find"></tbody></table></div>
-        </div></More>
+          <div id="m-find" hidden>
+            <div class="fbar">
+              <Seg id="p-fk" label="探し方" choices={[['y', '年'], ['s', 'サロス番号']]} value="y" nosave />
+              <input type="number" id="fq" inputmode="numeric" aria-label="年かサロス番号" placeholder="例 2035">
+              <span class="aux" id="f-note">−1999〜3000 年</span>
+            </div>
+            <div class="se-scr" id="find"></div>
+          </div>
+          <div id="m-saros" class="se-scr" hidden>
+            <div class="sl"><input type="range" id="s-rng" min="1" max="2" step="1" value="1" aria-label="系列の中の回"></div>
+            <div class="tiles" id="tiles" role="group" aria-label="系列の回"></div>
+            <div class="sinfo">
+              <div>選んだ回<b id="s-date">—</b></div>
+              <div>種類<b id="s-type">—</b></div>
+              <div>系列の中の番号<b id="s-pos">—</b></div>
+              <div>γ・食分<b id="s-gm">—</b></div>
+              <div>中心の継続時間<b id="s-dur">—</b></div>
+              <div><span class="se-nm"></span>から<b id="s-hv">—</b></div>
+              <div class="se-wide">ΔT の不確かさ<b id="s-sig">—</b></div>
+            </div>
+            <button type="button" class="evbtn" id="s-go">この回を表示</button>
+          </div>
+        </div>
       </Panel>
     </div>
-
-    <Panel hid="hd-saros" title="サロス" class="a-saros">
-      <Seg slot="aux" id="p-sm" label="描き方" choices={[['all', '重ね描き'], ['one', '1 回ずつ']]} value="all" />
-      {/* 凡例（観測地を変えたときだけ変わる）なので折り返す */}
-      <div class="sbar lg"><span class="stag">投影 <b>Equal Earth</b></span><span class="stag">灰 <b>過去</b></span><span class="stag">茶 <b>未来</b></span><span class="stag">枠付きの年 <b id="s-here">観測地で欠けて見える回</b></span></div>
-      <div class="smap">
-        <canvas id="sbase" width="1160" height="565" aria-hidden="true"></canvas>
-        <svg viewBox="0 0 1160 565" preserveAspectRatio="none" aria-hidden="true"><path class="old" id="s-old"></path><path class="fut" id="s-fut"></path><path class="hb" id="s-band"></path><path class="hc" id="s-sel"></path><path class="hc2" id="s-sel2"></path></svg>
-        <div class="slabs" id="slabs"></div>
-      </div>
-      <div class="srange sl"><input type="range" id="s-rng" min="1" max="2" step="1" value="1" aria-label="系列の中の回"></div>
-      <div class="sinfo">
-        <div>選んだ回<b id="s-date">—</b></div><div>種類<b id="s-type">—</b></div><div>系列の中の番号<b id="s-pos">—</b></div><div>γ・食分<b id="s-gm">—</b></div><div>中心の継続時間<b id="s-dur">—</b></div><div>ΔT の不確かさ<b id="s-sig">—</b></div><div><span id="s-hn">観測地</span>から<b id="s-hv">—</b></div>
-      </div>
-      <div class="sgo"><button type="button" class="evbtn" id="s-go">この回を上に表示</button></div>
-      <div class="tiles" id="tiles" role="group" aria-label="系列の回"></div>
-      <p class="vcap" id="s-cap"></p>
-    </Panel>
 
     <Collapsible hid="hd-thy" title="動作原理と式">
       <Theory />

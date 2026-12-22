@@ -300,7 +300,7 @@ export const ALLOWED: Allowed[] = [
     base: 'styles/moon-eclipse.css',
     kind: 'override',
     note: '食の時間の図。共通はフォーカスの枠だけを決める',
-    pages: ['moon', 'solar-eclipse'],
+    pages: ['moon'],
   },
   {
     name: 'vbtn',
