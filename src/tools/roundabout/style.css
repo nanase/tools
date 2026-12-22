@@ -1,0 +1,157 @@
+/* ラウンドアバウトのページ。--rab-* は立体図の色で、colors.ts が読む。car・wear は車と服、wall・roof は家 */
+:root{--rab-sky:#e3e9dc;--rab-grass:#dfe5d3;--rab-grass-2:#d2dbc3;--rab-walk:#eceae2;--rab-walk-2:#cfccc0;--rab-road:#8a9095;--rab-line:#fbfbf7;--rab-kerb:#c9c6ba;--rab-apron:#b98a72;--rab-apron-2:#a87a63;--rab-isle:#b9cc9c;--rab-isle-2:#a3bb84;--rab-tree:#7da05e;--rab-tree-2:#93b574;--rab-trunk:#8a6a4c;--rab-pole:#9aa2a6;--rab-sign:#1f5fae;--rab-glass:#3b4a55;--rab-bus:#d98a2b;--rab-bus-2:#f4f1e6;--rab-legs:#3a444c;--rab-skin:#c99f7e;--rab-pane:#7d929e}
+:root{--rab-car-0:#f4f5f3;--rab-car-1:#cfd4d8;--rab-car-2:#4a5560;--rab-car-3:#b5402f;--rab-car-4:#2f6396;--rab-car-5:#d9d2c1;--rab-wear-0:#b3412e;--rab-wear-1:#2f5f8f;--rab-wear-2:#6d5a9a;--rab-wear-3:#3c7a52;--rab-wear-4:#a8761c;--rab-wear-5:#4b5259;--rab-wall-0:#f1ece0;--rab-wall-1:#dfe6e8;--rab-wall-2:#ecdcd0;--rab-roof-0:#5f7486;--rab-roof-1:#a4634e;--rab-roof-2:#6c7f70;--rab-night:0;--rab-ambient:.66;--rab-sun:.42;--rab-shade:.24}
+@media (--dark){
+  :root{--rab-sky:#141a1c;--rab-grass:#1b231d;--rab-grass-2:#202a22;--rab-walk:#33383a;--rab-walk-2:#44494b;--rab-road:#24292d;--rab-line:#c6cbc9;--rab-kerb:#565c5e;--rab-apron:#5a4237;--rab-apron-2:#4b372e;--rab-isle:#2b3a29;--rab-isle-2:#334531;--rab-tree:#3c5637;--rab-tree-2:#48663f;--rab-trunk:#4a3b2e;--rab-pole:#7c868c;--rab-sign:#3f78c4;--rab-glass:#2a343b;--rab-bus:#d99242;--rab-bus-2:#c9c6bc;--rab-legs:#8c969c;--rab-skin:#d9b79a;--rab-pane:#ffd98a}
+  :root{--rab-car-0:#d8dbd9;--rab-car-1:#a4abb0;--rab-car-2:#67737e;--rab-car-3:#c85a48;--rab-car-4:#4d86bd;--rab-car-5:#bcb39c;--rab-wear-0:#e8897a;--rab-wear-1:#86b6e4;--rab-wear-2:#b9a4e6;--rab-wear-3:#8fcaa2;--rab-wear-4:#e6bd6c;--rab-wear-5:#c2c8cc;--rab-wall-0:#5c5a54;--rab-wall-1:#4f5a60;--rab-wall-2:#5e5049;--rab-roof-0:#3d4a55;--rab-roof-1:#54423b;--rab-roof-2:#3b4740;--rab-night:1;--rab-ambient:.62;--rab-sun:.28;--rab-shade:.34}
+}
+
+/* 記号のない行だけなので、記号の場所を空けない */
+.rab-size .prow,.rab-low .prow,.rab-stage .fs-pop .prow{--sw:0px;--uw:40px}
+
+/* 立体図。枠の縁まで広げ、例・もしも・大きさ・視点のボタンを上に重ねる */
+.rab-stage{position:relative;margin:-12px -14px -14px}
+.rab-fig{position:relative;height:600px;border-radius:0 0 7px 7px;background:var(--rab-sky);isolation:isolate;user-select:none;-webkit-user-select:none}
+.rab-fig canvas{display:block;width:100%;height:100%;border-radius:inherit;touch-action:pan-y;cursor:grab}
+.rab-fig canvas:active{cursor:grabbing}
+.rab-fig canvas:focus-visible{outline:2px solid var(--focus);outline-offset:-3px}
+.rab-fig.nogl :is(canvas,.rab-lb,.rab-view){visibility:hidden}
+.rab-msg{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:60px 20px;font-size:14px;line-height:1.8;text-align:center}
+.rab-msg[hidden]{display:none}
+.rab-top{position:absolute;left:12px;top:12px;z-index:3;display:flex;gap:8px}
+.rab-top .seg{background:var(--surface);box-shadow:0 1px 4px var(--key-sh),inset 0 0 0 1px var(--line)}
+.rab-top .seg button{height:28px;padding:0 11px;font:500 12.5px/1 var(--sans);white-space:nowrap}
+.rab-ops{display:none;gap:8px}
+.rab-size{position:absolute;left:12px;bottom:12px;z-index:3;width:336px;padding:2px 0 2px 4px;border:1px solid var(--line);border-radius:9px;background:var(--surface);box-shadow:0 1px 4px var(--key-sh)}
+/* 図の下端に置くので、入力の吹き出しは上へ開く */
+.rab-size .sc-pop{top:auto;bottom:calc(100% + 9px)}
+.rab-size .sc-pop::before{top:auto;bottom:-6px;transform:rotate(225deg)}
+.rab-view{position:absolute;right:12px;bottom:12px;z-index:2;display:flex;gap:6px}
+.rab-view button,.rab-ifb{min-height:34px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);font:600 13px/1.3 var(--sans);white-space:nowrap;cursor:pointer;box-shadow:0 1px 4px var(--key-sh)}
+.rab-view button{min-width:36px;padding:0 11px}
+.rab-view button:hover,.rab-ifb:hover{border-color:var(--ink-3)}
+.rab-fs,.rab-fs:hover{top:12px;right:12px;width:34px;height:34px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);box-shadow:0 1px 4px var(--key-sh)}
+.rab-fs:hover{border-color:var(--ink-3)}
+.rab-fig .busy-mark{top:14px;right:56px}
+
+/* 「もしも」のメニュー */
+.rab-if{position:absolute;left:12px;top:54px;z-index:4}
+.rab-ifb{display:flex;align-items:center;gap:10px;padding:0 13px 0 14px}
+.rab-ifb::after{content:"";width:7px;height:7px;margin-top:-4px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.rab-ifb[aria-expanded="true"]::after{margin-top:4px;transform:rotate(225deg)}
+.rab-on .rab-ifb{border-color:var(--ink);background:var(--ink);color:var(--surface)}
+.rab-ifl{position:absolute;left:0;top:calc(100% + 5px);width:330px;max-width:calc(100vw - 52px);padding:5px;border:1px solid var(--line-2);border-radius:9px;background:var(--surface);box-shadow:0 12px 28px var(--pop-sh)}
+.rab-ifl[hidden]{display:none}
+.rab-ifl button{position:relative;display:block;width:100%;padding:6px 12px 6px 32px;border:0;border-radius:6px;background:none;color:var(--ink);font:600 13.5px/1.4 var(--sans);text-align:left;cursor:pointer}
+.rab-ifl button:hover{background:var(--inset)}
+.rab-ifl button:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.rab-ifl button[aria-checked="true"]::before{content:"";position:absolute;left:13px;top:10px;width:5px;height:10px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.rab-ifl em{margin-left:8px;color:var(--ink-2);font-size:12px;font-style:normal;font-weight:400}
+.rab-ifl small{display:block;color:var(--ink-2);font-size:12px;font-weight:400}
+
+/* 入口ごとの待っている車の数と「故障」。位置は labels.ts が決める */
+.rab-lb{position:absolute;left:0;top:0;z-index:1;display:flex;align-items:baseline;gap:6px;padding:3px 10px;border:1px solid var(--line);border-radius:14px;background:var(--surface);font-size:13px;font-weight:700;line-height:1.55;white-space:nowrap;pointer-events:none;box-shadow:0 1px 4px var(--key-sh)}
+.rab-lb[hidden]{display:none}
+.rab-lb span{color:var(--ink-2);font-size:12px;font-weight:400}
+.rab-lb b{min-width:1ch;font:700 14px/1.4 var(--mono);text-align:right}
+.rab-long b,.rab-dead{color:var(--warn)}
+
+/* 車の流れと条件 */
+.rab-low{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:inherit;align-items:start}
+.rab-warn,.rab-now{font-size:12.5px;line-height:1.4;text-align:right}
+.rab-warn{color:var(--warn);font-weight:600}
+.rab-now{color:var(--ink-2)}
+.rab-st{display:grid;grid-template-columns:1fr 1fr .8fr 1.15fr .8fr;gap:10px 12px;margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.rab-st dt{color:var(--ink-2);font-size:12px;line-height:1.5}
+.rab-st dd{margin:0;font:700 18px/1.4 var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.rab-st small{margin-left:3px;color:var(--ink-3);font:400 11px var(--sans)}
+.rab-st .rab-was{min-height:18px;color:var(--ink-3);font:400 12px/1.5 var(--sans)}
+.rab-sub{margin:0 0 2px;color:var(--ink-2);font-size:12px;font-weight:700}
+.rab-hist{display:block;width:100%;height:252px}
+.rab-key{display:flex;gap:4px 16px;margin-top:4px;color:var(--ink-2);font-size:12px}
+.rab-key span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.rab-key i{width:18px;border-top:2px solid var(--ch2)}
+.rab-key .rab-dash{border-top:1.5px dashed var(--ink-3)}
+.rab-nt{display:flex;flex-wrap:wrap;gap:0 16px;margin:4px 0 0;color:var(--ink-3);font-size:12px;line-height:1.5}
+
+/* 狭い画面では、例を図の上に、大きさを図の下に並べる */
+@media (max-width:900px){
+  .rab-low{grid-template-columns:minmax(0,1fr)}
+  .rab-top{position:static;flex-wrap:wrap;padding:10px 12px}
+  .rab-fig{height:min(110vw,520px);border-radius:0}
+  .rab-if{top:12px}
+  .rab-size{position:static;width:auto;border:0;border-top:1px solid var(--line);border-radius:0;background:none;box-shadow:none;padding:4px 6px}
+  .rab-st{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:600px){
+  .rab-top .seg{display:flex;flex:1}
+  .rab-top .seg button{flex:auto;height:32px;padding:0 6px;font-size:12px}
+  .rab-if{left:10px;top:10px}
+  .rab-fs,.rab-fs:hover{top:10px;right:10px}
+  .rab-view{right:10px;bottom:10px}
+  .rab-ifb,.rab-view button{min-height:40px}
+  .rab-lb span{display:none}
+  .rab-st{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* 全画面: 図を画面いっぱいにし、再生と速さを例の右へ移す */
+.rab-stage.fs-on{background:var(--surface)}
+.rab-stage.fs-on .rab-fig{height:100%;border-radius:0}
+.rab-stage.fs-on .rab-ifl{max-height:calc(100dvh - 164px);overflow-y:auto}
+.rab-stage.fs-on .rab-ops{display:flex}
+.rab-stage.fs-on .rab-ops .seg{align-items:center}
+.rab-stage.fs-on .rab-ops .tg{box-shadow:0 1px 4px var(--key-sh)}
+.rab-stage.fs-on .fs-pop{top:56px;right:12px;max-height:calc(100% - 120px)}
+@media (max-width:900px),(max-aspect-ratio:4/5){
+  .rab-stage.fs-on{display:flex;flex-direction:column}
+  .rab-stage.fs-on :is(.rab-top,.rab-size,.fs-pop){position:static;flex:none;width:auto}
+  .rab-stage.fs-on .rab-top{flex-wrap:wrap;padding:8px 10px}
+  /* メニューが大きさの行と条件より手前に出る */
+  .rab-stage.fs-on .rab-fig{z-index:6;flex:1;height:auto;min-height:0}
+  .rab-stage.fs-on .rab-if{top:10px}
+  .rab-stage.fs-on .fs-pop{max-height:38%;border-width:1px 0 0;border-radius:0;box-shadow:none}
+}
+
+/* しくみの図 */
+.rab-how .rab-rd{fill:color-mix(in srgb,var(--ink) 15%,var(--screen))}
+.rab-how .rab-is{fill:color-mix(in srgb,var(--rab-tree) 45%,var(--screen))}
+.rab-how .rab-pv{fill:color-mix(in srgb,var(--ink) 6%,var(--screen))}
+.rab-how .rab-mk{fill:none;stroke:var(--rab-line);stroke-width:1.4}
+.rab-how .rab-gw{stroke-width:2.2;stroke-dasharray:1.8 1.2}
+.rab-how .rab-zb{stroke-width:2.8}
+.rab-how .rab-c1{fill:var(--ch2)}
+.rab-how .rab-c2{fill:var(--ch1)}
+.rab-how .rab-cx{fill:var(--warn)}
+.rab-how .rab-ar{fill:none;stroke:var(--ch1);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.rab-how .rab-ax{fill:none;stroke:var(--ink-3);stroke-width:1}
+.rab-how .rab-cv{fill:none;stroke:var(--ink);stroke-width:2.2}
+.rab-how .rab-ov{fill:color-mix(in srgb,var(--warn) 14%,var(--screen))}
+.rab-how .rab-pt{fill:var(--ch2)}
+.rab-how .rab-mn{fill:var(--ch1)}
+.rab-how .rab-tx{fill:var(--ink-2);font:600 9.5px var(--sans)}
+/* 1: 環道の車が通り過ぎた後に、下の車が入る */
+.rab-k-ring,[class^="rab-k-q"]{transform-origin:80px 43px}
+.rab-k-ring{--how-k:rab-k-ring;--how-e:linear(0,1 65%,1)}
+@keyframes rab-k-ring{from{transform:rotate(-190deg)}}
+.rab-k-in{--how-k:rab-k-in;--how-e:linear(0,0 40%,1 65%,1);transform-origin:68px 65.5px}
+@keyframes rab-k-in{from{transform:translate(7px,17px) rotate(62deg)}}
+/* 2: 着く台数は同じまま、環道の車が増えて曲線を超える */
+.rab-k-dot{--how-k:rab-k-dot;--how-e:linear(0,1 60%,1)}
+@keyframes rab-k-dot{from{transform:translateX(-76px)}}
+.rab-k-over{--how-k:rab-k-show;--how-e:linear(0,0 40%,1 60%,1)}
+@keyframes rab-k-show{from{opacity:0}}
+/* 3: 先頭が止まり、後ろが順に詰まる */
+.rab-k-q0{--how-k:rab-k-q;--how-e:linear(0,1 20%,1)}
+.rab-k-q1{--how-k:rab-k-q;--how-e:linear(0,1 29%,1)}
+.rab-k-q2{--how-k:rab-k-q;--how-e:linear(0,1 38%,1)}
+.rab-k-q3{--how-k:rab-k-q;--how-e:linear(0,1 47%,1)}
+.rab-k-q4{--how-k:rab-k-q;--how-e:linear(0,1 56%,1)}
+.rab-k-q5{--how-k:rab-k-q;--how-e:linear(0,1 65%,1)}
+@keyframes rab-k-q{from{transform:rotate(-150deg)}}
+/* 4: 下の車線を渡って分離島で待ち、上の車線を渡る */
+.rab-k-walk{--how-k:rab-k-walk;--how-e:linear(0,0 5%,.49 23%,.49 46%,1 65%,1)}
+@keyframes rab-k-walk{from{transform:translateY(74px)}}
+.rab-k-c1{--how-k:rab-k-c1;--how-e:linear(0,0 24%,1 48%,1)}
+@keyframes rab-k-c1{from{transform:translateX(74px)}}
+.rab-k-c2{--how-k:rab-k-c2;--how-e:linear(0,1 40%,1)}
+@keyframes rab-k-c2{from{transform:translateX(-56px)}}

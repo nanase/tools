@@ -8,8 +8,6 @@ import { SortAudio, TONE_MAX } from '@lib/algo/sort-audio';
 import { autoPause } from '@lib/music/auto-pause';
 import { comma } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
-import { bigO } from '@lib/ui/big-o';
-import { widthQuery } from '@lib/ui/breakpoints';
 import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
 import { RM } from '@lib/ui/motion';
@@ -27,9 +25,7 @@ import {
   type Def,
   defOf,
   type Frame,
-  type Op,
   type OpKey,
-  opCurve,
   type Rule,
   type RuleIn,
   type RuleOut,
@@ -37,6 +33,7 @@ import {
   type Token,
   VM,
 } from './model';
+import { countText, N_SHOW, opColumns, orderHtml } from './ops';
 import { type Key, SIZE, SPEED, VOL } from './params';
 
 initToolPage();
@@ -46,8 +43,8 @@ type Pat = 'bulk' | 'mix';
 
 const def = (id: string): Def => defOf(id) ?? DEFS[0];
 const isShape = (v: unknown): v is BarShape => SHAPES.some((s) => s[0] === v);
-/** 操作の表で回数を見せるバーの数 */
-const N_SHOW = 32;
+/** バーが入口・出口を通る速さの上限（回/秒）。これより速いと通る前に次へ進むので、直進させる */
+const VIA_MAX = 30;
 /** 一覧の表から操作を見るときに、先に入れておくバーの割合 */
 const PRE_RATE = 2 / 3;
 
@@ -207,6 +204,7 @@ function draw(now: number): void {
   animT = now;
   clock.moving = drawFig(cv, cells, {
     cmp: mode === 'cmp',
+    via: rate <= VIA_MAX,
     hear,
     n,
     step,
@@ -258,6 +256,9 @@ function syncResults(): void {
   $('#o-a').textContent = avgOf(f);
   $('#o-x').textContent = maxOf(f);
   $('#o-k').textContent = keepOf(f);
+  const all = Math.max(1, f.reads + f.writes);
+  $('#o-br').style.width = `${(f.reads / all) * 100}%`;
+  $('#o-bw').style.width = `${(f.writes / all) * 100}%`;
 }
 
 /* ---------- 見出しと選択の表示 ---------- */
@@ -281,10 +282,10 @@ function syncAll(): void {
 function syncRules(): void {
   const can = shownDefs().filter((d) => d.rule),
     r = can[0] ? ruleOf(can[0]) : undefined,
-    off = !r,
-    note = '変更できません';
-  inCh.setOff(off, off ? note : '');
-  outCh.setOff(off, off ? note : '');
+    off = !r;
+  /* 選べないデータ構造では行ごと出さない */
+  $('#ls-ri').hidden = off;
+  $('#ls-ro').hidden = off;
   if (!r) return;
   inCh.set(r.in);
   outCh.set(r.out);
@@ -294,8 +295,8 @@ function syncRules(): void {
   );
 }
 function syncReset(): void {
-  $('#ls-reset').hidden = !manual;
-  $('#ls-reset2').hidden = !(manual && mode === 'cmp');
+  /* 場所を残して隠す（style.css の [inert]） */
+  $('#ls-reset').inert = !manual;
 }
 function syncSel(): void {
   for (const b of $$('.ls-c.sel')) b.classList.remove('sel');
@@ -303,24 +304,23 @@ function syncSel(): void {
 }
 let lastKey = '';
 
-/* ---------- 操作の枠 ---------- */
-const counts = new Map<string, number>();
-function countOf(d: Def, op: Op): number {
-  const k = `${d.id}:${op.key}`;
-  let c = counts.get(k);
-  if (c === undefined) {
-    [c] = opCurve(d, op, [N_SHOW]);
-    counts.set(k, c);
-  }
-  return c;
-}
-const countText = (v: number): string => `${Number.isInteger(v) ? v : v.toFixed(1)} 回`;
+/* ---------- 操作のボタン ---------- */
+let opsOf = '';
+/** データ構造が変わったときだけ作り直す（押したボタンのフォーカスを残す） */
 function buildOps(): void {
   const d = def(cur);
-  $('#ls-ops').innerHTML = d.ops
+  if (opsOf === d.id) return;
+  opsOf = d.id;
+  $('#ls-note').textContent = `回数は n = ${N_SHOW}${d.ops.some((o) => o.amort) ? '　* 償却' : ''}`;
+  $('#ls-ops').innerHTML = opColumns(d)
     .map(
-      (o) =>
-        `<tr data-k="${o.key}"><td><button type="button">${o.label}</button></td><td class="ls-oo">${bigO(o.o)}</td><td class="ls-on">${countText(countOf(d, o))}</td></tr>`,
+      ([name, ops]) =>
+        `<div>${ops.length ? `<h3>${name}</h3>` : ''}${ops
+          .map(
+            (o) =>
+              `<button type="button" data-k="${o.key}"><span>${o.label}</span><i>${orderHtml(o)}</i><small>${countText(d, o)}</small></button>`,
+          )
+          .join('')}</div>`,
     )
     .join('');
 }
@@ -328,19 +328,17 @@ function syncOps(): void {
   const c = cells[0],
     f = frameOf(c),
     len = lenOf(f);
-  for (const tr of $$('#ls-ops tr[data-k]')) {
-    const op = c.trace.def.ops.find((o) => o.key === tr.dataset.k);
-    if (op) $<HTMLButtonElement>('button', tr).disabled = !canRun(op, len, c.trace.cap);
+  for (const b of $$<HTMLButtonElement>('#ls-ops button')) {
+    const op = c.trace.def.ops.find((o) => o.key === b.dataset.k);
+    if (op) b.disabled = !canRun(op, len, c.trace.cap);
   }
 }
 $('#ls-ops').addEventListener('click', (e) => {
-  const t = e.target as Element,
-    b = t.closest<HTMLButtonElement>('button'),
-    tr = t.closest<HTMLElement>('tr[data-k]');
-  if (!b || !tr || b.disabled) return;
+  const b = (e.target as Element).closest<HTMLButtonElement>('button');
+  if (!b || b.disabled) return;
   /* 今の位置までの操作に、押した操作を続ける */
   const f = frameOf(cells[0]);
-  tokens = [...tokens.slice(0, f.tok), tr.dataset.k as OpKey];
+  tokens = [...tokens.slice(0, f.tok), b.dataset.k as OpKey];
   manual = true;
   clock.set(false);
   const vals = barVals(shape, n, seed),
@@ -352,15 +350,14 @@ $('#ls-ops').addEventListener('click', (e) => {
   clock.set(true);
 });
 $('#ls-reset').addEventListener('click', startOver);
-$('#ls-reset2').addEventListener('click', startOver);
 
 /* ---------- 比較の表 ---------- */
 function buildRank(): void {
   $('#ls-rt').innerHTML =
-    `<thead><tr><th class="l">データ構造</th><th>読み書き</th><th>現在の要素数</th><th>最大の要素数</th><th>平均の待ち回数</th><th>最長の待ち回数</th><th>追加順の維持率</th></tr></thead><tbody>${cells
+    `<thead><tr><th class="ls-l">データ構造</th><th>読み書き</th><th>現在の要素数</th><th>最大の要素数</th><th>平均の待ち回数</th><th>最長の待ち回数</th><th>追加順の維持率</th></tr></thead><tbody>${cells
       .map(
         (c, i) =>
-          `<tr data-i="${i}"><th class="l" scope="row"><button type="button" class="ls-hear" aria-pressed="${i === hear}"><span class="led${i === hear ? ' on' : ''}" aria-hidden="true"></span>${c.trace.def.name}</button></th><td></td><td></td><td></td><td></td><td></td><td></td></tr>`,
+          `<tr data-i="${i}"><th class="ls-l" scope="row"><button type="button" class="ls-hear" aria-pressed="${i === hear}"><span class="led${i === hear ? ' on' : ''}" aria-hidden="true"></span>${c.trace.def.name}</button></th><td></td><td></td><td></td><td></td><td></td><td></td></tr>`,
       )
       .join('')}</tbody>`;
 }
@@ -430,6 +427,7 @@ $('#ls-new').addEventListener('click', () => {
 });
 
 /* ---------- 一覧の表 ---------- */
+/** 図を画面の上端へ送る */
 const figTop = () => $('.a-fig').scrollIntoView({ block: 'start', behavior: RM.matches ? 'auto' : 'smooth' });
 function showOp(key: OpKey): void {
   tokens = [key];
@@ -457,7 +455,8 @@ $('#ls-mx').addEventListener('click', (e) => {
     store('cur', cur);
     showOp(cell.dataset.k as OpKey);
     rebuild(0);
-    if (widthQuery('--not-pc').matches) figTop();
+    /* 表は図の下にあるので、図の上が画面の外に出ていたら戻す */
+    if (cv.getBoundingClientRect().top < 0) figTop();
     clock.set(true);
   } else if (row) {
     cur = row.dataset.a as string;

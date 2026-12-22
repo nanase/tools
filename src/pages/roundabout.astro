@@ -1,0 +1,103 @@
+---
+import Busy from '@components/Busy.astro';
+import Collapsible from '@components/Collapsible.astro';
+import FsButton from '@components/FsButton.astro';
+import HowSteps from '@components/HowSteps.astro';
+import LedToggle from '@components/LedToggle.astro';
+import Panel from '@components/Panel.astro';
+import ParamRow from '@components/ParamRow.astro';
+import Seg from '@components/Seg.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '../tools/roundabout/style.css';
+import { STEPS } from '../tools/roundabout/how';
+import { ARM_NAMES, FLOW_DEFS, SIZE_DEF } from '../tools/roundabout/params';
+import Theory from '../tools/roundabout/Theory.astro';
+import { EXAMPLE_IDS, EXAMPLES, WHAT_IFS } from '../tools/roundabout/whatif';
+
+const SPEEDS = [
+  [1, '×1'],
+  [2, '×2'],
+  [4, '×4'],
+] as const;
+const VIEWS = [
+  ['in', '＋', '拡大'],
+  ['out', '−', '縮小'],
+  ['home', '元の向き', undefined],
+  ['top', '真上', undefined],
+] as const;
+/* 直近 1 分の集計: [id, 名前, 単位] */
+const STATS = [
+  ['passed', '通り抜けた車', '台/時'],
+  ['took', '通り抜ける時間', '秒'],
+  ['queue', '待っている車', '台'],
+  ['walkers', '3 秒以上渡れない人', '人'],
+  ['speed', '環道の速さ', 'km/h'],
+] as const;
+---
+<ToolLayout id="roundabout" note="車と歩行者の動きを単純にしたモデルの計算結果です。実際の交差点の設計や、運転の判断には使えません。">
+  <Fragment slot="desc">信号のない円形の交差点を、車と歩行者が通り抜けるようすを眺められます。大きさと交通量のほか、「もしも」でルールを変えられます。</Fragment>
+
+  <div class="tgrid">
+    <Panel hid="hd-ra" title="交差点" class="rab-p" fixed>
+      <Seg slot="aux" id="rab-rate" label="速さ" choices={SPEEDS} value={1} />
+      <LedToggle slot="aux" id="rab-play" label="再生" on />
+      <div class="rab-stage" id="rab-stage">
+        <div class="rab-top">
+          <Seg id="rab-ex" label="交通量の例" choices={EXAMPLE_IDS.map((k) => [k, EXAMPLES[k].name] as const)} value="even" nosave />
+          <div class="rab-ops" id="rab-ops"></div>
+        </div>
+        <div class="rab-fig" id="rab-fig">
+          <canvas id="rab-cv" tabindex="0" role="img" aria-label="斜め上から見たラウンドアバウト。ドラッグか矢印キーで見る向きを変更"></canvas>
+          <Busy id="rab-busy" text="計算中…" />
+          <p class="rab-msg" id="rab-msg" role="status" hidden></p>
+          {ARM_NAMES.map((n) => <div class="rab-lb rab-arm" hidden>{n}<span>待ち</span><b>0</b><span>台</span></div>)}
+          <div class="rab-lb rab-dead" id="rab-dead" hidden>故障</div>
+          <div class="rab-if" id="rab-if">
+            <button type="button" class="rab-ifb" id="rab-ifb" aria-haspopup="menu" aria-expanded="false" aria-controls="rab-ifl">もしも：なし</button>
+            <div class="rab-ifl" id="rab-ifl" role="menu" aria-label="もしも" hidden>
+              {WHAT_IFS.map((w, i) => <button type="button" role="menuitemradio" aria-checked={i ? 'false' : 'true'} tabindex="-1" data-v={w.rule}>{w.name}{w.need && <em>{w.need.tag}</em>}<small>{w.note}</small></button>)}
+            </div>
+          </div>
+          <div class="rab-view" id="rab-view" role="group" aria-label="視点">
+            {VIEWS.map(([v, text, label]) => <button type="button" data-v={v} aria-label={label} title={label}>{text}</button>)}
+          </div>
+          <FsButton id="rab-fs" class="rab-fs" />
+        </div>
+        <div class="rab-size ptab" id="rab-size"><ParamRow d={SIZE_DEF} /></div>
+      </div>
+    </Panel>
+
+    <div class="rab-low">
+      <Panel hid="hd-flow" title="車の流れ">
+        <span slot="aux" class="rab-warn" id="rab-stuck" role="status"></span>
+        <dl class="rab-st">
+          {STATS.map(([k, name, unit]) => <div><dt>{name}</dt><dd><span id={`rab-${k}`}>—</span><small>{unit}</small></dd><dd class="rab-was" id={`rab-${k}-0`}></dd></div>)}
+        </dl>
+        <p class="rab-sub">入口で待っている車（台）</p>
+        <canvas class="rab-hist" id="rab-hist" role="img" aria-label="入口ごとの待っている車の台数の移り変わり"></canvas>
+        <div class="rab-key"><span><i></i>いま</span><span><i class="rab-dash"></i>もしもなし</span></div>
+        <p class="rab-nt"><span>通り抜けた車は直近 1 分を 1 時間に換算</span><span>図の台数は 6 台以上で赤</span></p>
+      </Panel>
+      <Panel hid="hd-cond" title="条件">
+        <span slot="aux" class="rab-now" id="rab-raised" role="status"></span>
+        <div class="ptab">
+          {FLOW_DEFS.map((d) => <ParamRow d={d} />)}
+        </div>
+      </Panel>
+    </div>
+
+    <Panel hid="hd-how" title="しくみ" class="rab-how">
+      <HowSteps steps={STEPS} />
+    </Panel>
+
+    <Collapsible hid="hd-thy" title="動作原理と式">
+      <Theory />
+    </Collapsible>
+  </div>
+
+  <Fragment slot="script">
+    <script>
+      import '../tools/roundabout/client';
+    </script>
+  </Fragment>
+</ToolLayout>

@@ -87,6 +87,7 @@ export const PREFIX: Readonly<Record<string, string>> = {
   reverb: 'rv',
   'rhythm-machine': 'rm',
   'rolling-shutter': 'rs',
+  roundabout: 'rab',
   'sampling-theorem': 'smp',
   shading: 'sh',
   'shepard-tone': 'sht',

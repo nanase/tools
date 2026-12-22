@@ -1,6 +1,6 @@
 ## stack
-ops 708  steps 632cb214c87b  all f3e933150068
-  fillStyle=×134 globalAlpha=×120 fillRect×101 lineTo×46 restore×41 save×41 translate×41 beginPath×23 moveTo×23 fillText×20 font=×20 textAlign=×20 lineWidth=×15 closePath×13 fill×13 stroke×10 strokeStyle=×10 clearRect×5 setTransform×5 textBaseline=×5 height=×1 width=×1
+ops 798  steps acecc6dac0d0  all 214a24ccbf94
+  fillStyle=×139 globalAlpha=×120 fillRect×101 lineTo×46 restore×41 save×41 translate×41 beginPath×33 moveTo×33 rotate×25 fillText×20 font=×20 lineWidth=×20 stroke×20 strokeStyle=×20 textAlign=×20 closePath×13 fill×13 quadraticCurveTo×10 clearRect×5 lineJoin=×5 setTransform×5 textBaseline=×5 height=×1 width=×1
 return {
   frames: 25,
   mid: true,
@@ -8,8 +8,8 @@ return {
 }
 
 ## queue
-ops 703  steps 5555c8121134  all 7dd76947bcf9
-  fillStyle=×134 globalAlpha=×120 fillRect×101 lineTo×41 restore×41 save×41 translate×41 moveTo×28 beginPath×23 fillText×20 font=×20 textAlign=×20 closePath×13 fill×13 lineWidth=×10 stroke×10 strokeStyle=×10 clearRect×5 setTransform×5 textBaseline=×5 height=×1 width=×1
+ops 1028  steps d988169dcaef  all e82eb2cba5f4
+  fillStyle=×134 beginPath×128 globalAlpha=×120 stroke×115 arc×105 fillRect×101 lineTo×41 restore×41 save×41 translate×41 moveTo×28 fillText×20 font=×20 textAlign=×20 lineWidth=×15 strokeStyle=×15 closePath×13 fill×13 clearRect×5 setTransform×5 textBaseline=×5 height=×1 width=×1
 return {
   frames: 25,
   mid: true,
@@ -17,8 +17,8 @@ return {
 }
 
 ## deque
-ops 718  steps f6836eaa556f  all b0f9765d3560
-  globalAlpha=×120 fillStyle=×119 fillRect×101 lineTo×61 restore×41 save×41 translate×41 moveTo×38 beginPath×33 closePath×23 fill×23 fillText×10 font=×10 lineWidth=×10 stroke×10 strokeStyle=×10 textAlign=×10 clearRect×5 setTransform×5 textBaseline=×5 height=×1 width=×1
+ops 1048  steps ea545357fc53  all 869d876dd94e
+  beginPath×138 fillStyle=×124 globalAlpha=×120 stroke×115 arc×105 fillRect×101 lineTo×61 restore×41 save×41 translate×41 moveTo×38 closePath×23 fill×23 lineWidth=×15 strokeStyle=×15 fillText×10 font=×10 textAlign=×10 clearRect×5 setTransform×5 textBaseline=×5 height=×1 width=×1
 return {
   frames: 25,
   mid: true,
@@ -26,8 +26,8 @@ return {
 }
 
 ## array
-ops 769  steps 0b8b4f053254  all c88f4dc4053c
-  fillStyle=×125 globalAlpha=×120 fillRect×102 lineTo×89 moveTo×86 restore×42 save×42 translate×42 fillText×15 font=×15 lineWidth=×15 strokeStyle=×15 textAlign=×15 beginPath×13 stroke×10 clearRect×5 setTransform×5 textBaseline=×5 closePath×3 fill×3 height=×1 width=×1
+ops 1137  steps 8b9eb4b9a099  all 86fcf734937b
+  fillStyle=×193 setLineDash×136 globalAlpha=×120 fillRect×102 fillText×83 font=×83 textAlign=×83 strokeStyle=×78 strokeRect×68 restore×42 save×42 translate×42 lineTo×11 lineWidth=×10 beginPath×8 moveTo×8 clearRect×5 setTransform×5 stroke×5 textBaseline=×5 closePath×3 fill×3 height=×1 width=×1
 return {
   frames: 181,
   mid: true,
@@ -35,8 +35,8 @@ return {
 }
 
 ## sll
-ops 903  steps cadcf8326266  all 97b6d95d9254
-  fillStyle=×149 globalAlpha=×120 fillRect×100 lineTo×83 beginPath×58 moveTo×56 restore×40 save×40 translate×40 lineWidth=×34 strokeStyle=×34 fill×29 stroke×29 closePath×27 fillText×15 font=×15 textAlign=×15 clearRect×5 setTransform×5 textBaseline=×5 arc×2 height=×1 width=×1
+ops 1147  steps 146a414c507d  all bde72b4e69fc
+  fillStyle=×149 beginPath×120 globalAlpha=×120 lineTo×106 fillRect×100 moveTo×77 stroke×67 fill×53 strokeStyle=×53 lineWidth=×48 restore×40 save×40 translate×40 closePath×29 arc×24 roundRect×19 fillText×15 font=×15 textAlign=×15 clearRect×5 setTransform×5 textBaseline=×5 height=×1 width=×1
 return {
   frames: 63,
   mid: true,
@@ -44,8 +44,8 @@ return {
 }
 
 ## dll
-ops 1143  steps 7f9ec9fd0acd  all 16351796d647
-  lineTo×155 fillStyle=×149 globalAlpha=×120 beginPath×106 moveTo×104 fillRect×100 fill×53 stroke×53 closePath×51 restore×40 save×40 translate×40 lineWidth=×34 strokeStyle=×34 fillText×15 font=×15 textAlign=×15 clearRect×5 setTransform×5 textBaseline=×5 arc×2 height=×1 width=×1
+ops 1387  steps 13bdbd825327  all 884b655ff158
+  lineTo×178 beginPath×168 fillStyle=×149 moveTo×125 globalAlpha=×120 fillRect×100 stroke×91 fill×77 closePath×53 strokeStyle=×53 lineWidth=×48 restore×40 save×40 translate×40 arc×24 roundRect×19 fillText×15 font=×15 textAlign=×15 clearRect×5 setTransform×5 textBaseline=×5 height=×1 width=×1
 return {
   frames: 63,
   mid: true,
@@ -53,8 +53,8 @@ return {
 }
 
 ## ring
-ops 1016  steps a92974552f55  all 912eee02e5eb
-  fillStyle=×135 globalAlpha=×120 lineTo×107 beginPath×101 fillRect×101 moveTo×96 stroke×90 restore×41 save×41 translate×41 rotate×23 fillText×18 font=×18 textAlign=×18 lineWidth=×15 strokeStyle=×15 fill×11 arc×5 clearRect×5 setTransform×5 textBaseline=×5 closePath×3 height=×1 width=×1
+ops 1668  steps d650807edae1  all f0eb740e99d2
+  lineTo×747 fillStyle=×135 globalAlpha=×120 beginPath×106 moveTo×106 fillRect×101 stroke×95 restore×41 save×41 translate×41 fillText×18 font=×18 textAlign=×18 rotate×17 strokeStyle=×15 closePath×11 fill×11 lineWidth=×10 clearRect×5 setTransform×5 textBaseline=×5 height=×1 width=×1
 return {
   frames: 25,
   mid: true,
@@ -62,20 +62,20 @@ return {
 }
 
 ## mix
-ops 139  steps 980951bee8e6  all 947c91ca6b29
-  fillStyle=×26 globalAlpha=×24 fillRect×19 lineTo×9 restore×7 save×7 translate×7 moveTo×6 beginPath×5 fillText×4 font=×4 textAlign=×4 closePath×3 fill×3 lineWidth=×2 stroke×2 strokeStyle=×2 clearRect×1 height=×1 setTransform×1 textBaseline=×1 width=×1
+ops 204  steps be9f0c25c346  all e8aad7f98466
+  beginPath×26 fillStyle=×26 globalAlpha=×24 stroke×23 arc×21 fillRect×19 lineTo×9 restore×7 save×7 translate×7 moveTo×6 fillText×4 font=×4 textAlign=×4 closePath×3 fill×3 lineWidth=×3 strokeStyle=×3 clearRect×1 height=×1 setTransform×1 textBaseline=×1 width=×1
 return false
 
 ## ops
-ops 653  steps 239ba0d3bbe3  all db3b5193a6e4
-  fillStyle=×95 lineTo×81 globalAlpha=×72 fillRect×66 moveTo×60 beginPath×45 restore×30 save×30 translate×30 fill×23 stroke×22 closePath×21 lineWidth=×19 strokeStyle=×19 fillText×9 font=×9 textAlign=×9 clearRect×3 setTransform×3 textBaseline=×3 arc×2 height=×1 width=×1
+ops 907  steps a0bb907c0d9b  all c5720c57aab5
+  fillStyle=×111 beginPath×84 lineTo×81 globalAlpha=×72 fillRect×66 moveTo×58 stroke×49 strokeStyle=×48 fill×35 setLineDash×32 lineWidth=×30 restore×30 save×30 translate×30 fillText×25 font=×25 textAlign=×25 closePath×23 strokeRect×16 roundRect×14 arc×12 clearRect×3 setTransform×3 textBaseline=×3 height=×1 width=×1
 return [false, false, false]
 
 ## cmp
-ops 2369  steps 9a6d6dd4de59  all e0a0ea6d3f56
-  fillStyle=×380 globalAlpha=×336 fillRect×282 lineTo×235 beginPath×170 moveTo×168 restore×114 save×114 translate×114 stroke×89 fill×81 closePath×59 lineWidth=×56 strokeStyle=×54 fillText×26 font=×26 textAlign=×26 arc×20 rotate×11 clearRect×2 setTransform×2 textBaseline=×2 height=×1 width=×1
+ops 3055  steps 3f27d789a003  all 4240cd652772
+  lineTo×521 fillStyle=×384 globalAlpha=×336 fillRect×282 beginPath×260 moveTo×202 stroke×157 restore×114 save×114 translate×114 strokeStyle=×106 fill×103 lineWidth=×88 closePath×67 arc×36 fillText×26 font=×26 roundRect×26 textAlign=×26 setLineDash×24 rotate×17 strokeRect×12 quadraticCurveTo×4 clearRect×2 lineJoin=×2 setTransform×2 textBaseline=×2 height=×1 width=×1
 return {
-  h: 734,
+  h: 732,
   moving: [false, false],
   rows: [-1, 0, 1, 2, 3, 6]
 }
