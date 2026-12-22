@@ -1,0 +1,106 @@
+/* 白金触媒カイロのページだけのスタイル */
+/* 図の色。分子（bz・o2・h2o・co2）、触媒と金属（pt・metal・cr*）、綿（cot*）、袋（bag*）、背景（cloth・snow・wood）、使い捨てカイロ（nw*・verm） */
+:root{
+  --cw-pt:#8fa3b3;--cw-o2:#cf3f36;--cw-bz:#b9780a;--cw-h2o:#2f7fb5;--cw-co2:#6b7278;--cw-cb:#3a4147;
+  --cw-hot:#c4481a;--cw-cool:#2f76ad;--cw-go:#1e7f4c;
+  --cw-metal:#c9b27a;--cw-metal2:#8b7440;--cw-cr0:#f4f5f3;--cw-cr1:#e3e6e6;--cw-cr2:#c3c8cb;--cw-cr3:#8e969c;--cw-crl:#5d656c;--cw-crd:#2d3236;
+  --cw-cot:#f1ead9;--cw-cot2:#f7f2e6;--cw-cotl:#d8cbb0;--cw-cote:#bfae8a;
+  --cw-bagl:#5b8fb0;--cw-bagf:rgb(120 170 205 / .13);--cw-cloth:#d9dcd6;--cw-clothl:#cfd3cc;--cw-snow:#dfe8ee;--cw-wood:#d9c3a0;--cw-woodl:#a98a5c;
+  --cw-lig:#d2622a;--cw-nw0:#fbfaf6;--cw-nw1:#e6e5df;--cw-verm:#c79a4a;--cw-glass:#cfdfe2;--cw-glassl:#8aa6ac
+}
+@media (--dark){
+  :root{
+    --cw-o2:#ff7b6e;--cw-bz:#f0b445;--cw-h2o:#6db8ee;--cw-co2:#a7afb5;--cw-cb:#59636b;
+    --cw-hot:#ff8f5c;--cw-cool:#74b6ea;--cw-go:#62cf94;
+    --cw-metal:#8d7a4b;--cw-metal2:#c9b27a;--cw-cr0:#c9cdcf;--cw-cr1:#b3b9bc;--cw-cr2:#8c9499;--cw-cr3:#5b6369;--cw-crl:#22272b;--cw-crd:#14171a;
+    --cw-cot:#2c2a24;--cw-cot2:#343128;--cw-cotl:#4a4536;--cw-cote:#6e6550;
+    --cw-bagl:#86bbdc;--cw-bagf:rgb(120 170 205 / .12);--cw-cloth:#262b2f;--cw-clothl:#2d3338;--cw-snow:#26323a;--cw-wood:#4a3d2b;--cw-woodl:#7b6440;
+    --cw-lig:#b9531f;--cw-nw0:#cfcec8;--cw-nw1:#aeada7;--cw-verm:#b98d42;--cw-glass:#33474c;--cw-glassl:#6b8b92
+  }
+}
+/* カイロの種類で入れ替わる要素。隠しても場所を取っておく */
+#cw [aria-hidden=true]:is(.seg,.cw-key,#cw-surf-k){visibility:hidden}
+
+/* 枠の並び。スマホは釣り合いと操作を先に置き、操作の結果がすぐ上のグラフに出るようにする */
+.cw-top,.cw-low{display:grid;gap:18px 16px;grid-template-columns:minmax(0,1fr)}
+.cw-balp{order:-1;display:flex;flex-direction:column}
+@media (--pc){
+  .cw-top{grid-template-columns:384px minmax(0,1fr)}
+  .cw-low{grid-template-columns:minmax(0,1fr) 400px}
+  .cw-balp{order:0}
+}
+
+/* カイロの図と凡例 */
+.cw-fig{display:block;width:100%;height:384px}
+.cw-fig text,.cw-plot text{font-family:var(--sans);fill:var(--ink)}
+.cw-halo{paint-order:stroke;stroke:var(--surface);stroke-width:5px;stroke-linejoin:round}
+.cw-plot .cw-tick{fill:var(--ink-2)}
+.cw-plot .cw-now{font:700 14px var(--sans);fill:var(--surface)}
+.cw-lid{transition:transform .25s,opacity .25s}
+@media (prefers-reduced-motion:reduce){.cw-lid{transition:none}}
+.cw-keys{display:grid;margin-top:6px}
+.cw-keys>.cw-key{grid-area:1/1;justify-content:center}
+.cw-key{display:flex;flex-wrap:wrap;gap:3px 14px;font-size:12px;color:var(--ink-2)}
+.cw-key span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.cw-key span[hidden]{display:none}
+.cw-key i{width:10px;height:10px;border-radius:50%}
+.cw-key .cw-line{width:16px;height:3px;border-radius:2px}
+.cw-k-bz{background:var(--cw-bz)}
+.cw-k-o2{background:var(--cw-o2)}
+.cw-k-h2o{background:var(--cw-h2o)}
+.cw-k-co2{background:var(--cw-co2)}
+.cw-k-hot{background:#cf5a20}
+.cw-k-iron{background:#6d747a}
+.cw-k-coal{background:#15181a;box-shadow:0 0 0 1px var(--ink-3)}
+.cw-k-verm{background:var(--cw-verm)}
+.cw-k-pt{background:var(--cw-pt)}
+.cw-k-c{background:var(--cw-cb)}
+.cw-k-h{background:var(--surface);box-shadow:inset 0 0 0 1px var(--ink-3)}
+.cw-k-glass{background:var(--cw-glass);box-shadow:inset 0 0 0 1px var(--cw-glassl)}
+.cw-k-heat{background:var(--cw-hot)}
+.cw-k-body{background:var(--cw-metal2)}
+
+/* 値 */
+.cw-ro{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0 12px}
+.cw-ro div{padding:5px 8px;border-radius:var(--r);background:var(--inset)}
+.cw-ro dt{font-size:12px;color:var(--ink-2)}
+.cw-ro dd{margin:0;font:700 18px/1.3 var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cw-ro small{margin-left:2px;font-size:12px}
+@media (--not-pc){.cw-ro{margin-bottom:0}}
+
+/* 操作 */
+#cw-ctl-at>.cw-ctl{margin-top:12px}
+.cw-cmd{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:4px}
+.cw-cmd>button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:4px 10px;border:1px solid var(--line-2);border-radius:var(--r);background:var(--surface);box-shadow:inset 0 1px 0 var(--key-hi),0 1px 2px var(--key-sh);font:600 14px/1.2 var(--sans);cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;white-space:nowrap}
+@media (max-width:379.98px){.cw-cmd>button{gap:5px;padding-inline:4px}}
+.cw-cmd>button:hover{border-color:var(--ink-3)}
+.cw-cmd>button:disabled{opacity:.45;cursor:default}
+.cw-cmd>button svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.cw-cmd small{font:500 12px/1.2 var(--mono);color:var(--ink-2)}
+#cw-fire{touch-action:none}
+#cw-refuel{grid-column:1/-1}
+#cw-refuel-t{text-align:left}
+.cw-place{display:grid;grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr))}
+.cw-place button{height:38px;font-size:13px}
+#cw .seg button{font-family:var(--sans)}
+#cw .prow{--sw:0px}
+
+/* 発熱と放熱の釣り合い */
+.cw-hd{display:flex;flex-wrap:wrap;align-items:center;gap:2px 16px;margin-bottom:6px}
+.cw-st{display:inline-flex;align-items:center;gap:9px;min-width:9.5em;font-size:20px;font-weight:700;line-height:1.3;white-space:nowrap}
+.cw-st i{width:11px;height:11px;border-radius:50%;background:var(--led-off)}
+.cw-st.on i{background:var(--accent);box-shadow:0 0 7px var(--accent)}
+.cw-out{flex:1 1 18em;font-size:13.5px;line-height:1.5}
+.cw-go{color:var(--cw-go)}
+.cw-ng{color:var(--warn)}
+.cw-plot{position:relative}
+.cw-plot svg{position:absolute;inset:0;width:100%;height:100%}
+.cw-bal{flex:1 0 auto;min-height:330px}
+.cw-temp{height:236px;margin-bottom:6px}
+
+/* 触媒の表面 */
+.cw-surf{position:relative;height:200px;margin-bottom:8px;border-radius:var(--r);background:var(--inset);overflow:hidden}
+.cw-surf canvas{display:block;width:100%;height:100%}
+.cw-no{position:absolute;inset:0;display:grid;place-content:center;gap:4px;padding:12px;background:var(--inset);font-size:14px;text-align:center}
+.cw-eq{font:600 13.5px/1.6 var(--mono)}
+.cw-eq small{display:block;font:400 12px var(--sans);color:var(--ink-2);white-space:nowrap}

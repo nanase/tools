@@ -13,6 +13,7 @@ export const PREFIX: Readonly<Record<string, string>> = {
   'binary-heap': 'hp',
   biquad: 'bq',
   'block-program': 'bp',
+  'catalytic-warmer': 'cw',
   'chord-progression': 'cp',
   clustering: 'cl',
   'color-space': 'cs',
