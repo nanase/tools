@@ -93,6 +93,7 @@ import * as sh from '@lib/cards/arts/sh';
 import * as shp from '@lib/cards/arts/shp';
 import * as sm from '@lib/cards/arts/sm';
 import * as smp from '@lib/cards/arts/smp';
+import * as snw from '@lib/cards/arts/snw';
 import * as so from '@lib/cards/arts/so';
 import * as sp from '@lib/cards/arts/sp';
 import * as spi from '@lib/cards/arts/spi';
@@ -231,6 +232,7 @@ const ARTS = {
   rm,
   fr,
   ame,
+  snw,
 } satisfies Record<string, ArtModule>;
 
 /** 図柄のキー（data/tools.ts の ic） */

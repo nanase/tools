@@ -604,7 +604,7 @@ const LIST = [
     t: 'ハロ（暈）',
     d: '氷晶に通した光線を追って日暈・幻日・環天頂アークの空を描きます',
     ic: 'hl',
-    r: ['lens', 'prism-lens', 'moon', 'sunrise'],
+    r: ['lens', 'prism-lens', 'moon', 'snow-crystal'],
     k: 'halo ハロー 日暈 月暈 暈 かさ 内暈 22度 外暈 46度 幻日 幻月 sun dog parhelion 幻日環 parhelic circle 環天頂アーク circumzenithal 環水平アーク circumhorizontal 太陽柱 sun pillar タンジェントアーク 上端接弧 外接ハロ tangent arc パリーアーク parry ローウィッツアーク lowitz ラテラルアーク 120度幻日 錐面 pyramidal 9度 氷晶 ice crystal 六角柱 巻雲 cirrus ダイヤモンドダスト diamond dust 大気光学 atmospheric optics 大気光象 薄明 夕焼け 地球の影 光線追跡 ray tracing モンテカルロ monte carlo webgl',
   },
   {
@@ -838,6 +838,15 @@ const LIST = [
     k: '核図表 nuclide chart chart of nuclides table of nuclides segrè chart セグレ図 核種 nuclide 原子核 nucleus 同位体 isotope 同位元素 アイソトープ 放射性同位体 radioisotope 放射性崩壊 radioactive decay 崩壊 壊変 decay 崩壊系列 壊変系列 decay chain decay series 半減期 half-life 寿命 分岐比 branching ratio アルファ崩壊 α崩壊 alpha decay ベータ崩壊 β崩壊 beta decay β⁻ β+ 陽電子放出 positron emission 電子捕獲 electron capture 自発核分裂 spontaneous fission 核分裂 fission 陽子放出 中性子放出 クラスター崩壊 二重ベータ崩壊 陽子数 中性子数 質量数 原子番号 mass number 魔法数 magic number 二重魔法数 安定の谷 valley of stability 安定線 β 安定線 結合エネルギー binding energy 質量欠損 質量超過 mass excess 核異性体 isomer スピン パリティ ベイトマン bateman ベイトマン方程式 放射平衡 永続平衡 ウラン系列 uranium series トリウム系列 thorium series アクチニウム系列 actinium series ネプツニウム系列 neptunium series ラドン radon 炭素14 年代測定 radiocarbon dating nubase nubase2020 ame2020 iaea 放射能 radioactivity 放射線 radiation 物理 physics 原子核物理 nuclear physics 水素 ヘリウム リチウム ベリリウム ホウ素 炭素 窒素 酸素 フッ素 ネオン ナトリウム マグネシウム アルミニウム ケイ素 リン 硫黄 塩素 アルゴン カリウム カルシウム スカンジウム チタン バナジウム クロム マンガン 鉄 コバルト ニッケル 銅 亜鉛 ガリウム ゲルマニウム ヒ素 セレン 臭素 クリプトン ルビジウム ストロンチウム イットリウム ジルコニウム ニオブ モリブデン テクネチウム ルテニウム ロジウム パラジウム 銀 カドミウム インジウム スズ アンチモン テルル ヨウ素 キセノン セシウム バリウム ランタン セリウム プラセオジム ネオジム プロメチウム サマリウム ユウロピウム ガドリニウム テルビウム ジスプロシウム ホルミウム エルビウム ツリウム イッテルビウム ルテチウム ハフニウム タンタル タングステン レニウム オスミウム イリジウム 白金 金 水銀 タリウム 鉛 ビスマス ポロニウム アスタチン ラドン フランシウム ラジウム アクチニウム トリウム プロトアクチニウム ウラン ネプツニウム プルトニウム アメリシウム キュリウム バークリウム カリホルニウム アインスタイニウム フェルミウム メンデレビウム ノーベリウム ローレンシウム ラザホージウム ドブニウム シーボーギウム ボーリウム ハッシウム マイトネリウム ダームスタチウム レントゲニウム コペルニシウム ニホニウム フレロビウム モスコビウム リバモリウム テネシン オガネソン hydrogen helium carbon oxygen iron nickel cobalt strontium iodine caesium cesium lead bismuth polonium radon radium thorium uranium neptunium plutonium americium fermium nihonium oganesson',
   },
   {
+    id: 'snow-crystal',
+    c: '物理',
+    t: '雪の結晶',
+    d: '温度と水蒸気の量を変えて雪の結晶を育てます',
+    ic: 'snw',
+    r: ['halo', 'periodic-table', 'thunder', 'mandelbrot'],
+    k: '雪の結晶 snow crystal snowflake 雪 結晶 雪華 六花 六角形 氷 ice 氷晶 ice crystal 成長 crystal growth 樹枝状 dendrite 樹枝状結晶 星状 stellar 扇状 sector 角板 plate 角柱 column 針状 needle 鼓状 capped column 中谷ダイヤグラム 中谷 宇吉郎 nakaya 小林ダイヤグラム morphology diagram 温度 temperature 湿度 humidity 水蒸気 water vapor 過飽和 supersaturation 飽和 雲 雲粒 霰 拡散 diffusion 拡散律速 ラプラス方程式 laplace 分岐 不安定 mullins sekerka libbrecht リブレヒト セルオートマトン cellular automaton フラクタル fractal 対称性 symmetry 欠陥 気象 weather webgl 物理 physics',
+  },
+  {
     id: 'siphon',
     c: '物理',
     t: 'サイフォン',
@@ -888,7 +897,7 @@ const LIST = [
     t: 'マンデルブロ集合',
     d: '式を変えながらフラクタルを深く拡大します',
     ic: 'mb',
-    r: ['bifurcation', 'shepard-tone', 'shading', 'fft'],
+    r: ['bifurcation', 'shepard-tone', 'shading', 'snow-crystal'],
     k: 'mandelbrot set マンデルブロ集合 マンデルブロート フラクタル fractal 複素平面 complex plane 拡大 zoom deep zoom 深い拡大 摂動法 perturbation リベース rebasing 参照軌道 reference orbit 多倍長 bigint 単精度 float32 バーニングシップ burning ship トリコーン tricorn mandelbar セルティック celtic バッファロー buffalo マルチブロ multibrot べき power ジュリア集合 julia set 自己相似 self-similarity 脱出時間 escape time 配色 カラーサイクリング color cycling gpu webgl 数学 math',
   },
   {

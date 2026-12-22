@@ -1,0 +1,101 @@
+---
+import Cite from '@components/Cite.astro';
+import Refs from '@components/Refs.astro';
+import { EQ, fracRow, MI, mi, mn, mo, PL, par, parFixed, square, symMi, symMn, symUp } from '@lib/page/mathml';
+
+// 動作原理と式
+const T = mi('T'),
+  sigma = mi('σ'),
+  s0 = symMn('σ', 0),
+  drho = `${mi('Δ', true)}${mi('ρ')}`,
+  vapor = (s: string) => symMi('e', s),
+  exp = (x: string) => `${mi('exp', true)}${par(x)}`,
+  press = (s: string, a: string, b: string) =>
+    `${vapor(s)}${EQ}${mn('6.112')}${exp(fracRow(`${mn(a)}${T}`, `${mn(b)}${PL}${T}`))}`;
+const REFS = [
+  {
+    for: '面の育つ速さと温度による違い（M1 モデル）',
+    src: 'K. G. Libbrecht, A Taxonomy of Snow Crystal Growth Behaviors: 2. Quantifying the Nakaya Diagram, arXiv:2306.13087, 2023',
+    url: 'https://arxiv.org/abs/2306.13087',
+  },
+  {
+    for: '氷の構造・水蒸気の拡散・枝分かれの解説',
+    src: 'K. G. Libbrecht, Snow Crystals, arXiv:1910.06389, 2019',
+    url: 'https://arxiv.org/abs/1910.06389',
+  },
+  {
+    for: '水と氷の飽和水蒸気圧',
+    src: 'H. Vömel, Saturation Vapor Pressure Formulations（WMO CIMO Guide 2008 の式）',
+    url: 'https://cires1.colorado.edu/~voemel/vp.html',
+  },
+  {
+    for: '格子の上で結晶を育てる計算',
+    src: 'J. Gravner, D. Griffeath, Modeling Snow Crystal Growth III: Three-Dimensional Snowfakes, arXiv:0711.4020, 2007',
+    url: 'https://arxiv.org/abs/0711.4020',
+  },
+  {
+    for: '結晶の形の名前',
+    src: '菊地勝弘・亀田貴雄・樋口敬二・山下晃ほか「中緯度と極域での観測に基づいた新しい雪結晶の分類 ―グローバル分類―」雪氷 74(3), 223–241, 2012',
+  },
+  {
+    for: '−20 °C より低い温度での形',
+    src: 'M. P. Bailey, J. Hallett, A Comprehensive Habit Diagram for Atmospheric Ice Crystals: Confirmation from the Laboratory, AIRS II, and Other Field Studies, J. Atmos. Sci. 66(9), 2888–2899, 2009',
+    url: 'https://doi.org/10.1175/2009JAS2883.1',
+  },
+];
+---
+<h3>余分な水蒸気</h3>
+<p>空気が含むことのできる水蒸気の量には上限があり、氷のまわりでは水のまわりより低くなります。温度 <math set:html={T} /> [°C] での水の飽和水蒸気圧 <math set:html={vapor('w')} /> と氷の飽和水蒸気圧 <math set:html={vapor('i')} />（どちらも hPa）は次の式で求めます<Cite n={3} />。</p>
+<div class="eqs">
+  <math display="block" set:html={press('w', '17.62', '243.12')} />
+  <math display="block" set:html={press('i', '22.46', '272.62')} />
+</div>
+<p>水蒸気圧が <math set:html={vapor('i')} /> より高い空気では、超えた分の水蒸気が氷に付きます。図の縦軸の「余分な水蒸気」<math set:html={drho} /> は、この分の空気 1 m³ あたりの重さです。同じ量を氷の飽和に対する割合で表した値を、過飽和度 <math set:html={sigma} /> と呼びます。雲の中には水の粒があるので、空気は水の飽和（図の点線）に近い状態です。点線は −12 °C のあたりで最も高くなります。</p>
+
+<h3>水蒸気の拡散</h3>
+<p>結晶のまわりの水蒸気は、結晶に取り込まれた分だけ薄くなり、遠くから拡散で補われます。水蒸気が広がる速さは結晶の伸びよりずっと速いので、各時刻の水蒸気の分布は釣り合った状態とみなし、次のラプラス方程式で求めます<Cite n={2} />。</p>
+<div class="eqs">
+  <math display="block" set:html={`${square(mo('∇'))}${sigma}${EQ}${mn(0)}`} />
+</div>
+<p>突き出た所は水蒸気の濃い外側に近く、くぼんだ所は薄い内側に残ります。突き出た所ほど速く伸びてさらに突き出るので、結晶が大きくなるほど平らな縁は保ちにくくなり、枝分かれします。</p>
+
+<h3>面の育つ速さ</h3>
+<p>結晶の面が外へ進む速さ <math set:html={mi('v')} /> は、面のすぐ外の過飽和度 <math set:html={sigma} /> と、届いた分子が氷に付く割合 <math set:html={mi('α')} /> で決まります<Cite n={1} />。</p>
+<div class="eqs">
+  <math display="block" set:html={`${mi('v')}${EQ}${mi('α')}${symUp('v', 'kin')}${sigma}`} />
+  <math display="block" set:html={`${mi('α')}${EQ}${exp(`${MI}${fracRow(s0, sigma)}`)}`} />
+</div>
+<p><math set:html={symUp('v', 'kin')} /> は水蒸気の分子が面にぶつかる頻度で決まる速さです。平らな面では新しい分子の層ができにくく、過飽和度が <math set:html={s0} /> よりずっと低いとほとんど育ちません。分子の段がある所では届いた分子がすべて付くとして、<math set:html={`${mi('α')}${EQ}${mn(1)}`} /> とします。</p>
+
+<h3>温度と形</h3>
+<p><math set:html={s0} /> は上下の面（底面）と横の面（柱面）で値が違い、温度によっても変わります。底面が育ちにくい温度では横に広がって板になり、柱面が育ちにくい温度では縦に伸びて柱になります。温度を下げていくと、板（−2 °C 前後）・柱（−5 °C 前後）・板（−15 °C 前後）・柱（−30 °C 前後）の順に入れ替わります。</p>
+<p>−15 °C 前後では柱面の <math set:html={s0} /> が特に小さく、横に速く伸びるので、枝の長い結晶が育ちます。</p>
+<p>−20 °C より低い温度の形には、柱が主だとする図と、−40 °C までは板が主だとする観測<Cite n={6} />の両方があります。このページは前者に沿い、−30 °C 前後では柱が育つようにしています。</p>
+<p>温度で入れ替わる理由はまだ完全にはわかっておらず、温度から形を正確に予測できるモデルもありません<Cite n={1} />。このページでは論文の <math set:html={`${s0}${parFixed(T)}`} /> の曲線に、観測された形に近づける倍率を掛けています。倍率はこのページで決めた値です。</p>
+
+<h3>形の乱れ</h3>
+<p>「形の乱れ」<math set:html={mi('ε')} /> が 0 % のとき、6 本の枝は同じ空気の中で同じ計算をするので、形がそろいます。値を上げると次の 4 つが加わります。</p>
+<ul class="tl">
+  <li><b>成長のむら</b>: 場所ごとに、横への伸びやすさを変える</li>
+  <li><b>枝の遅れ</b>: 枝ごとに、伸びる速さに差をつける</li>
+  <li><b>付いた粒</b>: ところどころに、ほとんど伸びない小さな点を置く。実際の結晶では付いた粒から別の枝が出ることもあるが、扱わない</li>
+  <li><b>枝の折れ</b>: 育つ途中で、一部の枝の先を折る。折れた所からはまた伸びる</li>
+</ul>
+
+<h3>計算の進め方</h3>
+<p>結晶と空気を六角形の格子に分け、氷に触れた点に、届いた水蒸気を少しずつためます<Cite n={4} />。いっぱいになった点は氷に変わり、結晶が点 1 つ分だけ大きくなります。格子の間隔は 14 µm です。6 本の枝を別々に計算し、隣り合う枝の境で氷と水蒸気をやり取りさせて 1 つの結晶にします。</p>
+<p>結晶に付く名前は、雪の結晶の分類<Cite n={5} />にある呼び名から、大きさや縁の形に合うものを選びます。</p>
+
+<h3>出典</h3>
+<Refs items={REFS} />
+
+<h3>このツールで決めたこと</h3>
+<ul class="tl">
+  <li>底面と柱面の育ちやすさは、論文の曲線に観測された形に合わせた倍率を掛けて使う</li>
+  <li>結晶は空気の中で止まっているとし、落下による風の影響と、凍るときに出る熱は扱わない</li>
+  <li>結晶の上半分だけを計算し、下半分は同じ形とする</li>
+  <li>直径が約 4.2 mm か高さが約 2.7 mm になるか、計算の回数の上限に達したら成長を終える</li>
+  <li>乱れの強さ・粒の数・枝の折れやすさは、見た目で決めた値を使う</li>
+  <li>形の名前は、大きさ・縁の入り組み方・くぼみの割合から選ぶ。分類の境目の値は目安とする</li>
+  <li>図に並ぶ小さな結晶は、それぞれの位置の空気で直径か高さが約 1.2 mm になるまで育てた計算の結果である</li>
+</ul>

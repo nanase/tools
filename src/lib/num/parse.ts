@@ -75,7 +75,7 @@ export type Unit =
 
 /**
  * 質量・組立単位・回転の単位。末尾に書かれていれば外す。表記ゆれを受け付ける: 積の · は ⋅ ∙ ・ * でも、
- * 省いてもよい（空白は先に除く）。² は ^2 と 2、括弧は省いてもよい。大文字と小文字は区別する（N と n）
+ * 省いてもよい（空白は先に除く）。² は ^2 と 2、³ は ^3 と 3、括弧は省いてもよい。大文字と小文字は区別する（N と n）
  */
 const COMPOUND = [
   'kg',
@@ -105,6 +105,7 @@ const COMPOUND = [
   'P/R',
   'km/h',
   'BPM',
+  'g/m³',
 ] as const;
 const unitRe = (u: string) =>
   new RegExp(
@@ -112,6 +113,7 @@ const unitRe = (u: string) =>
       .replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')
       .replace(/·/g, '[·⋅∙・*]?')
       .replace(/²/g, '\\^?2')
+      .replace(/³/g, '\\^?3')
       .replace(/\\([()])/g, '\\$1?')}$`,
   );
 const COMPOUND_RE = new Map<Unit, RegExp>(COMPOUND.map((u) => [u, unitRe(u)]));
@@ -238,6 +240,7 @@ const NO_PREFIX = new Set<Unit>([
   'mN·m/A',
   'km/h',
   'BPM',
+  'g/m³',
 ]);
 
 /**
