@@ -16,7 +16,6 @@
 
 /* 波形の地図 */
 .wf-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
-#wf.wf-tone #wf-solo{visibility:hidden}
 #wf-parts{margin:0;gap:6px}
 #wf-parts .chip{min-height:40px;padding:0 12px;border-radius:20px;gap:8px;font-family:var(--sans)}
 #wf-parts .chip::before{display:none}

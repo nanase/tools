@@ -112,7 +112,7 @@ const play = new ParamGroup<'tempo' | 'f' | 'vol'>([TEMPO, PITCH, VOL], (v, k) =
 
 function setSource(k: string): void {
   tone = k === 'tone';
-  root.classList.toggle('wf-tone', tone);
+  $<HTMLButtonElement>('#wf-solo').disabled = tone;
   $('#p-f').hidden = !tone;
   $('#p-tempo').hidden = tone;
   setText(cycLabel, tone ? '形を順に替える' : '2 小節ごとに形を替える');
