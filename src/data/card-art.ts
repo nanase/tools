@@ -8,6 +8,7 @@
 
 import * as aa from '@lib/cards/arts/aa';
 import * as adp from '@lib/cards/arts/adp';
+import * as ame from '@lib/cards/arts/ame';
 import * as bf from '@lib/cards/arts/bf';
 import * as bp from '@lib/cards/arts/bp';
 import * as bq from '@lib/cards/arts/bq';
@@ -227,6 +228,7 @@ const ARTS = {
   cs,
   rm,
   fr,
+  ame,
 } satisfies Record<string, ArtModule>;
 
 /** 図柄のキー（data/tools.ts の ic） */

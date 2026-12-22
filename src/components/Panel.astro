@@ -3,7 +3,8 @@
  * 枠: 細い線に見出しを載せる。右端に載せる補足・ボタンは slot="aux"。
  * aux の左に、枠の中の入力のうち既定値と違うものを戻す「↺ n」を置く（lib/ui/reset.ts が出し入れする）。
  * 見出しを押すと開閉する（閉じると見出しの載った水平線と aux だけ）。初期状態は開く（shut なら閉じる）。動作は lib/page/tool-page.ts。
- * ページの中心の図と関連ツールは fixed で開閉しない
+ * ページの中心の図と関連ツールは fixed で開閉しない。
+ * 見出しの直後に置く「?」は slot="help"（見出しの中に置く。fixed のパネルでは見出しの名前を span に入れ、「?」の名前をパネルの名前に混ぜない）
  */
 interface Props {
   hid: string;
@@ -17,8 +18,9 @@ interface Props {
 }
 const { hid, title, class: cls, fixed, shut, hidden } = Astro.props;
 const close = shut && !fixed;
+const help = Astro.slots.has('help');
 ---
 <section class:list={['pnl', cls, { shut: close }]} aria-labelledby={hid} data-fold={fixed ? undefined : hid} data-shut={close ? '' : undefined} hidden={hidden}>
-  <div class="ph">{fixed ? <h2 id={hid}>{title}</h2> : <h2><button type="button" class="fold" id={hid} aria-expanded={close ? 'false' : 'true'}>{title}</button></h2>}<div class="pha"><button type="button" class="prst" hidden></button><slot name="aux" /></div></div>
+  <div class="ph">{fixed ? (help ? <h2><span id={hid}>{title}</span><slot name="help" /></h2> : <h2 id={hid}>{title}</h2>) : <h2><button type="button" class="fold" id={hid} aria-expanded={close ? 'false' : 'true'}>{title}</button>{help && <slot name="help" />}</h2>}<div class="pha"><button type="button" class="prst" hidden></button><slot name="aux" /></div></div>
   <slot />
 </section>

@@ -3,9 +3,9 @@
  * つまみ（DOM のボタン）の場所も、札と重ならないようにここで決めて返す
  */
 import { clamp } from '@lib/num/clamp';
+import { type Ctx, fitCanvas, trace } from '@lib/radio/canvas';
 import { RM } from '@lib/ui/motion';
 import { type Backdrop, paintBackdrop } from './backdrop';
-import { type Ctx, fitCanvas, trace } from './canvas';
 import { LABEL_H, LABEL_W } from './contour';
 import { FieldMap } from './field-map';
 import { boat, person, plane, tower } from './figures';

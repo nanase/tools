@@ -1,0 +1,234 @@
+/* AM ラジオ。景色の色（--am-*）のほかは、サイトの変数を使う。数値の欄と見出しの行は共通の部品の並べ方を替えている
+   （理由は design/pages/am-radio.md の「決まりから外れる決定」）。並べ方は FM ラジオ（src/tools/fm-radio/style.css）にそろえる */
+:root{
+  --am-hud:rgb(250 251 248 / .86);--am-deck:#e3e7dc;
+  --am-ntop:#223049;--am-nbot:#46536c;--am-dtop:#8fbcd6;--am-dbot:#e2eef0;--am-dusk:#f09a62;--am-star:#f2f5f8;
+  --am-d:#c2442c;--am-e:#1f8f74;--am-f:#6a52c8;
+  --am-land:#8fa182;--am-wet:#6f9172;--am-dry:#c8b98e;--am-city:#9aa3a8;--am-sea:#7fb2c4;--am-sea2:#b4d4de;--am-soil:#b8bfac;--am-soil2:#a9b09c;
+  --am-bld:#8d99a1;--am-bld2:#a9b4ba;--am-win:#f4e2a0;--am-tree:#6f8a66;--am-cloud:#7b8792;--am-bolt:#fffbe0;--am-glow:#e0a010;--am-person:#15191c;
+  /* 景色の上の目盛りや印の線（明るい配色はインク、暗い配色は白）と、夜空の上の字の白 */
+  --am-mark:#15191c;--am-white:#ffffff;
+}
+@media (--dark){
+  :root{
+    --am-hud:rgb(14 18 21 / .82);--am-deck:#1e2527;
+    --am-ntop:#04060b;--am-nbot:#0d1724;--am-dtop:#1b4058;--am-dbot:#4f8299;--am-dusk:#c4643c;--am-star:#dfe6ee;
+    --am-d:#e0705a;--am-e:#4fc0a2;--am-f:#9a86f0;
+    --am-land:#3a4a3f;--am-wet:#2f4a3c;--am-dry:#5a4f38;--am-city:#3a434a;--am-sea:#16384a;--am-sea2:#2a5a70;--am-soil:#202729;--am-soil2:#1a2022;
+    --am-bld:#2e3940;--am-bld2:#3b4850;--am-win:#e8c35a;--am-tree:#2c3d36;--am-cloud:#4a5560;--am-bolt:#fff7c8;--am-glow:#ffe680;--am-person:#e6e8e4;
+    --am-mark:#ffffff;
+  }
+}
+.am-page{gap:12px}
+.am-page .seg button{height:24px;padding:0 8px;font-family:var(--sans)}
+.am-page .tg{font:600 12.5px/1 var(--sans);color:var(--ink)}
+/* 「?」の吹き出し。図の下に出し、図と文を見比べられるようにする */
+.am-help{top:calc(100% + 8px);width:max-content;max-width:min(340px,calc(100vw - 32px));font-size:13px;line-height:1.6;font-weight:400;white-space:normal;text-align:left}
+/* ほかの条件で使えない選ぶボタン（場所・側波帯・自動音量の目標） */
+.am-f>.seg.off{opacity:.4;pointer-events:none}
+
+/* ---------- 電波の届き方: 見出しの行 ---------- */
+.am-scene{padding:0}
+.am-scene .ph{flex-wrap:nowrap;gap:6px 14px;margin:0;padding:2px 8px 2px 12px}
+.am-scene .ph h2{flex:none}
+.am-scene .pha{display:contents}
+.am-scene .snd-msg:not(:empty){margin:6px 12px}
+.am-scene .ph .tg{flex:none}
+.am-pick{display:flex;align-items:center;gap:7px;min-width:0}
+.am-pick>span{flex:none;font-size:12px;color:var(--ink-2)}
+.am-pick>.selnav{flex:1 1 auto}
+.am-p-scn{flex:0 1 330px}
+.am-p-gnd{flex:0 0 214px}
+
+/* ---------- 電波の届き方: 数値の並び ---------- */
+.am-hudw{position:relative;z-index:2;height:0}
+/* 景色と数値の並び。「?」の吹き出しはこの下に出す */
+.am-stage{position:relative}
+.am-hud{position:absolute;left:8px;top:8px;display:flex;border-radius:7px;background:var(--am-hud);box-shadow:0 0 0 1px var(--line);pointer-events:none}
+.am-hud>div{padding:4px 9px 5px;white-space:nowrap}
+.am-hud>div+div{border-left:1px solid var(--line)}
+.am-k{display:block;font-size:11px;line-height:1.3;color:var(--ink-2)}
+.am-hud b{display:inline-block;font:700 16px/1.15 var(--mono);font-variant-numeric:tabular-nums;text-align:right}
+.am-hud i{display:inline-block;margin-left:3px;font:500 11px/1 var(--mono);font-style:normal;color:var(--ink-2)}
+.am-hud em{display:inline-block;margin-left:6px;font:600 12px/1 var(--sans);font-style:normal;color:var(--ink-2)}
+.am-hud em.w,.am-hud b.w{color:var(--warn)}
+#am-r-n{font:700 14px/1.31 var(--sans);text-align:left;color:var(--ch2)}
+#am-r-f{width:4.6em;text-align:left}
+.am-add{position:absolute;right:8px;top:8px;display:flex;gap:6px}
+.am-add .tg{min-height:28px}
+
+/* ---------- 電波の届き方: 景色 ---------- */
+.am-sky{position:relative;height:330px;user-select:none;-webkit-user-select:none}
+#am-cv{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:pointer}
+/* つまみ。塔と人の絵（.am-body）もつかめる */
+.am-grip{--am-c:var(--ch2);position:absolute;left:0;top:0;display:grid;place-items:center;width:24px;height:24px;margin:-12px 0 0 -12px;padding:0;border:0;border-radius:50%;background:var(--surface);box-shadow:0 0 0 2px var(--am-c),0 1px 4px rgb(0 0 0 / .4);color:var(--am-c);cursor:ew-resize;touch-action:none}
+.am-grip svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.am-grip:hover,.am-grip.on{background:var(--am-c);color:var(--surface)}
+.am-grip::after{content:"";position:absolute;inset:-2px -6px -6px;border-radius:50%}
+.am-grip.am-or{--am-c:var(--accent)}
+.am-grip.am-ps{--am-c:var(--ink)}
+.am-body{position:absolute;left:0;top:0;padding:0;border:0;background:none;cursor:ew-resize;touch-action:none}
+.am-grip[hidden],.am-body[hidden]{display:none}
+
+/* ---------- 電波の届き方: 時刻のグラフ ---------- */
+.am-time{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:6px 12px;border-top:1px solid var(--line);background:var(--am-deck)}
+.am-clock{display:grid;grid-template-columns:auto auto;align-items:center;column-gap:7px;min-width:98px}
+.am-clock h3{grid-column:1/-1;display:flex;align-items:center;gap:6px;font-size:12.5px;line-height:1.2;color:var(--ink)}
+.am-clock b{font:700 20px/1.2 var(--mono);font-variant-numeric:tabular-nums}
+.am-clock svg{width:18px;height:18px}
+.am-sol{fill:var(--ch1);stroke:var(--ch1);stroke-width:1.5;stroke-linecap:round}
+.am-moon{fill:var(--ink-2)}
+#am-sun:not(.am-night) .am-moon,#am-sun.am-night .am-sol{display:none}
+#am-tc{display:block;width:100%;height:68px;border-radius:6px;background:var(--screen);box-shadow:0 0 0 1px var(--line);cursor:ew-resize;touch-action:pan-y}
+.am-tside{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+
+/* ---------- 電波の届き方: 送信と受信の条件 ---------- */
+.am-deck{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.62fr);border-top:1px solid var(--line);border-radius:0 0 7px 7px;background:var(--am-deck)}
+.am-side{display:grid;gap:8px;align-content:center;min-width:0;padding:10px 12px}
+.am-side+.am-side{border-left:1px solid var(--line)}
+.am-rx{grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:12px}
+.am-rx>.am-rows{display:grid;gap:8px;min-width:0}
+.am-row{display:flex;align-items:center;gap:8px 14px;min-width:0}
+.am-side h3{flex:none;width:34px;font-size:12.5px;line-height:1.2;color:var(--ink)}
+.am-send h3{color:color-mix(in srgb,var(--ch2) 78%,var(--ink))}
+.am-side h3.sp{visibility:hidden}
+.am-f{display:flex;align-items:center;gap:6px;min-width:0}
+.am-f.g{flex:1 1 0}
+.am-f>.seg{flex:1 1 auto;min-width:0}
+.am-f>.seg button{flex:1 1 auto}
+.am-l{flex:none;font-size:12px;color:var(--ink-2);white-space:nowrap}
+#am-dial{display:block;width:84px;height:96px;border-radius:8px;cursor:grab;touch-action:none}
+#am-dial.am-hot{box-shadow:0 0 0 2px var(--accent)}
+#am-dial.am-off{cursor:default}
+.am-dialw{display:flex;flex-direction:column;align-items:center;gap:5px}
+.am-dialw span{font-size:11px;line-height:1.2;color:var(--ink-2)}
+/* 数値の行（ParamRow）を「項目名・欄」だけにして詰める。単位は欄の中に出し、既定値へは吹き出しから戻す */
+.am-f>.prow{display:flex;flex:1 1 auto;gap:6px;min-height:0;padding:0;border:0}
+.am-f>.prow>:is(.c-sym,.c-unit,.c-rst){display:none}
+.am-f>.prow>.c-sub{position:absolute}
+.am-f>.prow>.c-name{flex:none;flex-wrap:nowrap;font-size:12px;font-weight:400;color:var(--ink-2);white-space:nowrap}
+.am-f>.prow>.c-name>.tip{white-space:normal}
+.am-f>.prow>.c-val{flex:1 1 auto}
+.am-f>.prow.mod::before,.am-f>.prow.mod>.c-name>.pn::after{display:none}
+.am-f>.prow .sc{grid-template-columns:18px minmax(0,1fr) 18px;height:28px}
+.am-f>.prow .sc-v{font-size:13px}
+.am-f>.prow .sc-a{border:0}
+.am-f>.prow .sc-a svg{width:5px;height:9px}
+.am-f>.prow :is(.sc-c,.sc-p){display:none}
+.am-f>.prow .sc-in{height:28px;font-size:13px}
+.am-f>.prow.off .sc{grid-template-columns:minmax(0,1fr)}
+/* 吹き出しは欄の真ん中に出し、画面の端からはみ出す分（--am-sh）だけスクリプトがずらす */
+.am-f>.prow .sc-pop{right:auto;left:calc(50% - 131px + var(--am-sh,0px))}
+.am-f>.prow .sc-pop::before{right:auto;left:calc(50% - 5px - var(--am-sh,0px))}
+
+/* ---------- 送信から受信までの波形 ---------- */
+.am-waypnl{padding:0}
+.am-waypnl .ph{margin:0;padding-right:14px}
+.am-waypnl .pha{gap:6px 12px}
+.am-lg{--am-c:var(--ch1);display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-2);white-space:nowrap}
+.am-lg::before{content:"";width:14px;height:3px;border-radius:2px;background:var(--am-c)}
+.am-lg-s{--am-c:var(--ch2)}
+.am-way{position:relative;border-radius:0 0 7px 7px;background:var(--screen)}
+.am-way canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:0 0 7px 7px}
+.am-way ol{position:relative;display:grid;grid-template-columns:1fr 1.15fr 1.5fr 1.15fr 1fr 1fr;margin:0;padding:0;list-style:none;pointer-events:none}
+.am-way li{position:relative;height:150px;min-width:0;padding:7px 8px 0;font-size:12px;font-weight:600;line-height:1.3;text-align:center;color:var(--screen-ink);white-space:nowrap}
+.am-way li small{margin-left:6px;font:500 11px/1 var(--mono);color:var(--screen-ink);opacity:.85}
+.am-way li small.am-n{position:absolute;left:0;right:0;bottom:4px;margin:0;font-family:var(--sans)}
+/* 原音のときは、通らない段を薄くする */
+.am-waypnl.am-thru li:nth-child(n+2):nth-child(-n+5),.am-waypnl.am-thru .am-lg:not(.am-lg-s){opacity:.45}
+
+/* ---------- 受信した電波と音・音源と再生 ---------- */
+.am-low{display:grid;grid-template-columns:minmax(0,1.72fr) minmax(0,1fr);gap:12px}
+.am-sig,.am-music,.am-etcpnl{padding-bottom:12px}
+.am-low .pnl.shut,.am-etcpnl.shut{padding-bottom:0}
+.am-low .ph,.am-etcpnl .ph{margin-bottom:10px}
+.am-gr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.am-gr figure{position:relative;min-width:0;margin:0}
+.am-gr figcaption{display:flex;justify-content:space-between;gap:8px;margin-bottom:4px;font-size:12px;font-weight:600;line-height:1.4;color:var(--ink);white-space:nowrap}
+.am-cap{display:inline-flex;align-items:center;gap:5px}
+.am-u{overflow:hidden;text-overflow:ellipsis;font-size:11px;font-weight:400;color:var(--ink-3)}
+.am-gr canvas{display:block;width:100%;height:156px;border-radius:6px;background:var(--screen);box-shadow:0 0 0 1px var(--line)}
+
+.am-src{display:flex;flex-wrap:wrap;gap:4px}
+.am-src .chip{flex:1 1 auto;padding:0 8px;font-family:var(--sans)}
+.am-now{display:flex;gap:8px;align-items:baseline;min-width:0;margin:8px 0 6px;font-size:13px;line-height:1.4;white-space:nowrap}
+.am-now b{overflow:hidden;text-overflow:ellipsis}
+.am-now span{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:11.5px;color:var(--ink-3)}
+.am-now.bad b{color:var(--warn)}
+.am-tp{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center}
+.am-tp .tp-pp{width:46px;height:46px}
+.am-tm{display:flex;justify-content:space-between;font:500 12px/1.3 var(--mono);font-variant-numeric:tabular-nums;color:var(--ink-3)}
+.am-volrow{margin-top:10px}
+.am-rng{--am-p:0%;-webkit-appearance:none;appearance:none;width:100%;height:20px;margin:0;background:none;cursor:pointer}
+.am-rng::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--ink-2) var(--am-p),var(--inset) var(--am-p));box-shadow:inset 0 0 0 1px var(--line-2)}
+.am-rng::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-5px;border-radius:50%;background:var(--surface);box-shadow:0 0 0 2px var(--ink),0 1px 3px var(--key-sh)}
+.am-rng::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--ink-2) var(--am-p),var(--inset) var(--am-p));box-shadow:inset 0 0 0 1px var(--line-2)}
+.am-rng::-moz-range-thumb{box-sizing:border-box;width:16px;height:16px;border:2px solid var(--ink);border-radius:50%;background:var(--surface)}
+.am-music.drop{outline:2px dashed var(--focus);outline-offset:-4px}
+
+/* ---------- その他の設定 ---------- */
+.am-etc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 22px}
+.am-etc>.am-f>.am-l,.am-etc>.am-f>.prow>.c-name{width:118px}
+.am-etc>.am-f>.seg{flex:1 1 auto}
+.am-etc>.am-f>.seg button{flex:1 1 auto}
+
+/* ---------- 幅 ---------- */
+@media (max-width:1059.98px){
+  .am-deck,.am-low{grid-template-columns:minmax(0,1fr)}
+  .am-side+.am-side{border-left:0;border-top:1px solid var(--line)}
+  .am-etc{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .am-hudw{height:auto}
+  .am-hud{position:static;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--line);border-radius:0;background:none;box-shadow:none}
+  .am-hud>div{padding:3px 8px 4px 12px}
+  .am-hud>div+div{border-left:0}
+  .am-add{position:static;justify-content:flex-end;padding:6px 8px;border-bottom:1px solid var(--line)}
+}
+/* 見出しの行が 1 行に入らない幅では、「見出し・再生」と「場面・大地」の 2 行に分ける */
+@media (max-width:900px){
+  .am-scene .ph{flex-wrap:wrap;padding:5px 8px 8px 12px}
+  .am-scene .ph h2{flex:1 0 auto}
+  .am-scene .ph::after{content:"";order:1;flex-basis:100%;height:0;margin-top:-6px}
+  .am-p-scn,.am-p-gnd{order:2}
+  .am-p-scn{flex:3 1 0}
+  .am-p-gnd{flex:2 1 0}
+}
+@media (--max-640){
+  .am-scene .ph{gap:6px 8px}
+  .am-p-scn,.am-p-gnd{flex:1 0 100%}
+  .am-hud{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}
+  .am-hud>div{padding:3px 2px 4px 10px}
+  .am-hud b{font-size:15px}
+  .am-hud i{margin-left:2px;font-size:10.5px}
+  .am-hud em{display:block;width:auto!important;min-height:1.2em;margin:2px 0 0;font-size:11px;line-height:1.2}
+  .am-add .tg{flex:1 1 0;justify-content:center;padding:0 6px}
+  .am-sky{height:270px}
+  .am-time{grid-template-columns:auto minmax(0,1fr);row-gap:6px;padding:8px 10px}
+  .am-time>canvas{grid-column:1/-1;grid-row:2}
+  .am-tside{grid-column:1/-1;grid-row:3;flex-direction:row;align-items:center;justify-content:space-between;gap:10px}
+  .am-row{flex-wrap:wrap}
+  .am-side h3{width:100%}
+  .am-side h3.sp{display:none}
+  .am-f.g{flex-basis:140px}
+  .am-f.w{flex-basis:100%}
+  .am-f.w>.seg{flex-wrap:wrap}
+  .am-rx{grid-template-columns:minmax(0,1fr)}
+  .am-dialw{flex-direction:row;gap:10px;justify-content:center}
+  .am-page .seg button{padding:0 6px;font-size:11.5px}
+  .am-waypnl .ph{padding-bottom:7px}
+  .am-waypnl .ph h2{flex:1 0 100%}
+  .am-way ol{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .am-way li{height:122px;padding-top:5px}
+  .am-way li small{margin-left:4px;font-size:10.5px}
+  .am-gr,.am-etc{grid-template-columns:minmax(0,1fr)}
+}
+/* 指で押す画面。見た目の大きさは変えずに、押せる範囲を広げる */
+@media (pointer:coarse){
+  .am-grip::after{inset:-10px}
+  .am-f>.prow .sc{overflow:visible}
+  .am-f>.prow .sc-f{border-radius:5px 0 0 5px}
+  .am-f>.prow .sc-a::before{content:"";position:absolute;inset:-6px -10px}
+  .am-f>.prow .sc-a:first-of-type::before{left:-4px}
+  .am-f>.prow .sc-a:last-of-type::before{right:-4px}
+}
+/* 閉じている間は中の図の「?」を出さない（吹き出しが閉じた中身の中にあり、開いても見えないため） */
+.am-page .pnl.shut>.ph .qbtn{display:none}

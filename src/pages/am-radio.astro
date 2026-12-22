@@ -1,0 +1,248 @@
+---
+import Collapsible from '@components/Collapsible.astro';
+import LedToggle from '@components/LedToggle.astro';
+import License from '@components/License.astro';
+import Panel from '@components/Panel.astro';
+import ParamRow from '@components/ParamRow.astro';
+import Seg from '@components/Seg.astro';
+import Source from '@components/Source.astro';
+import Sources from '@components/Sources.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '../tools/am-radio/style.css';
+import { clock } from '@lib/radio/clock';
+import { CREDITS } from '@lib/radio/credits';
+import { TRACKS } from '@lib/radio/tracks';
+import {
+  ANT_DEG,
+  AUDIO_BW,
+  B_OFFSET,
+  B_POWER,
+  BUZZ_DEG,
+  BUZZ_LEVEL,
+  C_POWER,
+  DEPTH,
+  FREQ,
+  IFBW,
+  POWER,
+  STORM_RATE,
+  TUNE,
+  VOL,
+} from '../tools/am-radio/params';
+import { SCENES } from '../tools/am-radio/scenes';
+import {
+  AGC_CHOICES,
+  ANT_CHOICES,
+  AREA_CHOICES,
+  SETUP_DEFAULTS as D,
+  DET_CHOICES,
+  GROUND_CHOICES,
+  MONTH_CHOICES,
+  SB_CHOICES,
+  TARGET_CHOICES,
+  WALL_CHOICES,
+} from '../tools/am-radio/setup';
+import Theory from '../tools/am-radio/Theory.astro';
+
+const picks = [
+  { id: 'scn', label: '場面', items: SCENES.map((s) => s.name), free: '自由な設定' },
+  { id: 'gnd', label: '大地', items: GROUND_CHOICES.map(([, t]) => t), free: '' },
+];
+const PREV = 'M9.25 2.5L4.75 7l4.5 4.5',
+  NEXT = 'M4.75 2.5L9.25 7l-4.5 4.5',
+  ARROW = 'M2 7h10M4.5 4L1.8 7l2.7 3M9.5 4l2.7 3-2.7 3';
+/** 景色のつまみ。l は受信する人、a・b・c は局（橙は混信の局） */
+const grips = [
+  { g: 'l', label: '受信する人の位置', cls: 'am-ps' },
+  { g: 'a', label: 'A 局の位置', cls: '' },
+  { g: 'b', label: 'B 局の位置', cls: 'am-or', hidden: true },
+  { g: 'c', label: 'C 局の位置', cls: 'am-or', hidden: true },
+];
+/** 「?」の吹き出しの文 */
+const HELP = {
+  scn: '破線は地面に沿って進む地上波、実線は電離層で折り返す空間波です。線は強い電波ほど太く濃く描きます。下の 2 段の図は A 局の電波の強さで、色がはっきりした所ほど強く届きます。',
+  tc: '受信する人の所に届く電波の強さの 24 時間の変化です。色を塗った所が昼で、D 層が電波を吸うので空間波が弱くなります。グラフを押すと時刻を選べます。',
+  fd: '黄の太い線は地上波（破線）と空間波（細い実線）を合わせた強さです。深く落ちる所がフェージングで、音が小さくなったり歪んだりします。橙の線は混信の局です。',
+  rf: 'A 局の細い山が搬送波で、両側の広がりが音を運ぶ側波帯です。受信機は色を付けた帯域の電波を取り出し、そこから離れた電波ほど破線のように弱めます。',
+  af: '黄の線は受信機から出る音、細い青の線は放送局で送った音です。2 本が離れる所は、雑音が混ざったり高い音が削られたりした所です。',
+  way: '放送局で音の波形に合わせて搬送波の振幅を変え、受信機の検波でその形を取り出します。搬送波は細かすぎて描けないので、周波数を下げて描きます。',
+};
+const figures = [
+  { id: 'rf', cap: '電波のスペクトル', unit: '同調から kHz・dB', label: '受信した電波のスペクトル' },
+  { id: 'af', cap: '検波した音', unit: '細線 送った音・kHz・dB', label: '検波した音のスペクトル' },
+  {
+    id: 'fd',
+    cap: '受ける電波の強さ',
+    unit: '秒・dBµV/m',
+    label: '受信する人の所で受ける電波の強さの、直近 40 秒の移り変わり',
+  },
+] as const;
+/** 波形の段。[名前, 添え書き] */
+const stages = [
+  ['入力', '15 ms'],
+  ['AM 変調', '15 ms'],
+  ['電波', '15 ms'],
+  ['同調', 'IF・AGC'],
+  ['検波', '包絡線'],
+  ['出力', '15 ms'],
+] as const;
+/* 太陽の光の筋 */
+const RAYS = [0, 45, 90, 135, 180, 225, 270, 315].map((a) => {
+  const c = Math.cos((a * Math.PI) / 180),
+    s = Math.sin((a * Math.PI) / 180),
+    f = (v: number) => Number(v.toFixed(2));
+  return { x1: f(9 + c * 5.8), y1: f(9 + s * 5.8), x2: f(9 + c * 7.6), y2: f(9 + s * 7.6) };
+});
+---
+<ToolLayout id="am-radio">
+  <Fragment slot="desc">遠くの局から届く AM 放送を昼と夜で聴き比べます。</Fragment>
+
+  <div class="tgrid am-page">
+    <Panel hid="hd-scn" title="電波の届き方" class="am-scene" fixed>
+      <button slot="help" type="button" class="qbtn" aria-expanded="false" aria-controls="am-h-scn" aria-label="景色の読み方" title="景色の読み方">?</button>
+      <Fragment slot="aux">
+        {picks.map((p) => (
+          <div class:list={['am-pick', `am-p-${p.id}`]}>
+            <span aria-hidden="true">{p.label}</span>
+            <div class="selnav" id={`am-n-${p.id}`}>
+              <button type="button" aria-label={`前の${p.label}`}><svg viewBox="0 0 14 14" aria-hidden="true"><path d={PREV} /></svg></button>
+              <div class="selbox bold">
+                <select aria-label={p.label} autocomplete="off">{p.free && <option value="-1" hidden>{p.free}</option>}{p.items.map((t, i) => <option value={i} selected={i === 0}>{t}</option>)}</select>
+              </div>
+              <button type="button" aria-label={`次の${p.label}`}><svg viewBox="0 0 14 14" aria-hidden="true"><path d={NEXT} /></svg></button>
+            </div>
+          </div>
+        ))}
+        <LedToggle id="am-play" label="再生" />
+      </Fragment>
+
+      <p class="msg er snd-msg" id="snd-msg" aria-live="polite"></p>
+
+      <div class="am-stage">
+        <div class="am-hudw">
+          <div class="am-hud" id="am-hud">
+            <div><span class="am-k">受信する局</span><b id="am-r-n">A 局</b><i id="am-r-f">{D.f} kHz</i></div>
+            <div><span class="am-k">電界強度</span><b id="am-r-e" style="width:3.1em">–</b><i>dBµV/m</i></div>
+            <div><span class="am-k">CNR</span><b id="am-r-c" style="width:2.4em">–</b><i>dB</i></div>
+            <div><span class="am-k">空間波</span><b id="am-r-s" style="width:3.1em">–</b><i>dBµV/m</i><em id="am-r-sw" style="width:7.1em"></em></div>
+            <div><span class="am-k">混信との差</span><b id="am-r-i" style="width:2.4em">–</b><i id="am-r-iu">dB</i><em id="am-r-iw" style="width:5.4em"></em></div>
+            <div><span class="am-k">音の SINAD</span><b id="am-r-q" style="width:2.4em">–</b><i>dB</i><em id="am-r-qw" style="width:5em"></em></div>
+          </div>
+          <div class="am-add">
+            <LedToggle id="am-b" label="B 局" title="同じ周波数の遠くの局" />
+            <LedToggle id="am-c" label="C 局" title="隣の周波数の近くの局" />
+            <LedToggle id="am-storm" label="雷" />
+            <LedToggle id="am-buzz" label="家電" />
+          </div>
+        </div>
+
+        <div class="am-sky" id="am-sky">
+          <canvas id="am-cv" role="img" aria-label="局から出た電波が、地面に沿う地上波と電離層で折り返す空間波になって受信する人に届くまでの、横から見た断面"></canvas>
+          {grips.map((g) => <button type="button" class="am-body" data-g={g.g} tabindex="-1" aria-hidden="true" hidden={g.hidden}></button>)}
+          {grips.map((g) => <button type="button" class:list={['am-grip', g.cls]} data-g={g.g} role="slider" aria-label={g.label} aria-valuemin="0" aria-valuemax="1500" hidden={g.hidden}><svg viewBox="0 0 14 14" aria-hidden="true"><path d={ARROW} /></svg></button>)}
+        </div>
+        <p class="desc am-help" id="am-h-scn" role="tooltip" hidden>{HELP.scn}</p>
+      </div>
+
+      <div class="am-time">
+        <div class="am-clock">
+          <h3>時刻<button type="button" class="qbtn" aria-expanded="false" aria-controls="am-h-tc" aria-label="時刻のグラフの読み方" title="時刻のグラフの読み方">?</button></h3>
+          <svg id="am-sun" viewBox="0 0 18 18" aria-hidden="true"><g class="am-sol"><circle cx="9" cy="9" r="3.6" /><g>{RAYS.map((r) => <line {...r} />)}</g></g><path class="am-moon" d="M11.5 2.8A6.4 6.4 0 1 0 15.2 12 5.2 5.2 0 0 1 11.5 2.8z" /></svg>
+          <b id="am-hour">12:00</b>
+        </div>
+        <canvas id="am-tc" tabindex="0" role="slider" aria-label="時刻" aria-valuemin="0" aria-valuemax="24"></canvas>
+        <div class="am-tside"><LedToggle id="am-ff" label="早送り" /></div>
+        <p class="desc am-help" id="am-h-tc" role="tooltip" hidden>{HELP.tc}</p>
+      </div>
+
+      <div class="am-deck">
+        <div class="am-side am-send">
+          <div class="am-row"><h3>送信</h3><div class="am-f g"><ParamRow d={POWER} /></div><div class="am-f g"><ParamRow d={FREQ} /></div></div>
+          <div class="am-row"><h3 class="sp" aria-hidden="true">送信</h3><div class="am-f g"><ParamRow d={DEPTH} /></div><div class="am-f g"><ParamRow d={AUDIO_BW} /></div></div>
+        </div>
+        <div class="am-side am-rx">
+          <div class="am-rows">
+            <div class="am-row"><h3>受信</h3><div class="am-f g w"><span class="am-l">アンテナ</span><Seg id="am-ant" label="アンテナ" choices={ANT_CHOICES} value={D.ant} nosave /></div></div>
+            <div class="am-row"><h3 class="sp" aria-hidden="true">受信</h3><div class="am-f g w"><span class="am-l">場所</span><Seg id="am-wall" label="場所" choices={WALL_CHOICES} value={D.wall} nosave /></div><div class="am-f"><span class="am-l">検波</span><Seg id="am-det" label="検波の方式" choices={DET_CHOICES} value={D.det} nosave /></div></div>
+            <div class="am-row"><h3 class="sp" aria-hidden="true">受信</h3><div class="am-f g"><ParamRow d={ANT_DEG} /></div><div class="am-f g"><ParamRow d={IFBW} /></div><div class="am-f g"><ParamRow d={TUNE} /></div></div>
+          </div>
+          <div class="am-dialw"><canvas id="am-dial" tabindex="0" role="slider" aria-label="アンテナの向き（上から見た図）" aria-valuemin="0" aria-valuemax="175"></canvas><span>上から見た向き</span></div>
+        </div>
+      </div>
+    </Panel>
+
+    <Panel hid="hd-way" title="送信から受信までの波形" class="am-waypnl">
+      <button slot="help" type="button" class="qbtn" aria-expanded="false" aria-controls="am-h-way" aria-label="波形の読み方" title="波形の読み方">?</button>
+      <Fragment slot="aux"><span class="am-lg am-lg-s">送った信号</span><span class="am-lg">受けた信号</span></Fragment>
+      <div class="am-way">
+        <canvas id="am-way" aria-hidden="true"></canvas>
+        <ol id="am-way-l">{stages.map(([t, sub], i) => <li>{t}<small id={i === 4 ? 'am-way-det' : undefined}>{sub}</small>{i === 2 && <small class="am-n" id="am-way-n">搬送波 約 1/1210</small>}</li>)}</ol>
+        <p class="desc am-help" id="am-h-way" role="tooltip" hidden>{HELP.way}</p>
+      </div>
+    </Panel>
+
+    <div class="am-low">
+      <Panel hid="hd-sig" title="受信した電波と音" class="am-sig">
+        <div class="am-gr">
+          {figures.map((f) => (
+            <figure>
+              <figcaption><span class="am-cap">{f.cap}<button type="button" class="qbtn" aria-expanded="false" aria-controls={`am-h-${f.id}`} aria-label={`${f.cap}の読み方`} title={`${f.cap}の読み方`}>?</button></span><span class="am-u">{f.unit}</span></figcaption>
+              <canvas id={`am-${f.id}`} role="img" aria-label={f.label}></canvas>
+              <p class="desc am-help" id={`am-h-${f.id}`} role="tooltip" hidden>{HELP[f.id]}</p>
+            </figure>
+          ))}
+        </div>
+      </Panel>
+      <Panel hid="hd-mus" title="音源と再生" class="am-music">
+        <LedToggle slot="aux" id="am-raw" label="原音" />
+        <div class="am-src" id="am-src" role="group" aria-label="音源">
+          {TRACKS.map((t, i) => <button type="button" class="chip" data-id={t.id} aria-pressed={i ? 'false' : 'true'}>{t.name}</button>)}
+          <button type="button" class="chip" data-id="file" aria-pressed="false">ファイル…</button>
+        </div>
+        <input type="file" id="am-file" accept="audio/*,video/mp4" hidden />
+        <p class="am-now" id="am-now" aria-live="polite"><b>{TRACKS[0].title}</b><span>{TRACKS[0].by}</span></p>
+        <div class="am-tp">
+          <button type="button" class="tp-pp" id="am-pp" aria-label="再生"><svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.6 2.29L9.48 6L3.6 9.71z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg><svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.8" height="9" rx=".6"/><rect x="7.2" y="1.5" width="2.8" height="9" rx=".6"/></svg></button>
+          <div><input type="range" class="am-rng" id="am-seek" min="0" max="1000" value="0" step="1" autocomplete="off" aria-label="再生位置" /><div class="am-tm"><span id="am-t0">0:00</span><span id="am-t1">{clock(TRACKS[0].sec)}</span></div></div>
+        </div>
+        <div class="ptab am-volrow"><ParamRow d={VOL} /></div>
+      </Panel>
+    </div>
+
+    <Panel hid="hd-etc" title="その他の設定" class="am-etcpnl" shut>
+      <div class="am-etc">
+        <div class="am-f"><span class="am-l">AGC</span><Seg id="am-agc" label="AGC" choices={AGC_CHOICES} value={D.agc} nosave /></div>
+        <div class="am-f"><span class="am-l">同期検波の側波帯</span><Seg id="am-sb" label="同期検波の側波帯" choices={SB_CHOICES} value={D.sb} nosave /></div>
+        <div class="am-f"><span class="am-l">季節</span><Seg id="am-month" label="季節" choices={MONTH_CHOICES} value={D.month} nosave /></div>
+        <div class="am-f"><span class="am-l">人工雑音</span><Seg id="am-area" label="人工雑音の地域" choices={AREA_CHOICES} value={D.area} nosave /></div>
+        <div class="am-f"><span class="am-l">放送局の音の処理</span><LedToggle id="am-comp" label="自動音量" on /><LedToggle id="am-limit" label="リミッタ" on /></div>
+        <div class="am-f"><span class="am-l">自動音量の目標</span><Seg id="am-ctg" label="自動音量の目標" choices={TARGET_CHOICES} value={D.compTarget} nosave /></div>
+        <div class="am-f"><ParamRow d={B_POWER} /></div>
+        <div class="am-f"><ParamRow d={B_OFFSET} /></div>
+        <div class="am-f"><ParamRow d={C_POWER} /></div>
+        <div class="am-f"><ParamRow d={STORM_RATE} /></div>
+        <div class="am-f"><ParamRow d={BUZZ_LEVEL} /></div>
+        <div class="am-f"><ParamRow d={BUZZ_DEG} /></div>
+      </div>
+    </Panel>
+
+    <Collapsible hid="hd-thy" title="動作原理と式">
+      <Theory />
+    </Collapsible>
+
+    <Collapsible hid="hd-cred" title="音源の出典" class="a-src">
+      <Sources>
+        {CREDITS.map((c) => (
+          <Source title={c.title}>
+            <p>{c.by}。<a href={c.url}>{c.from}</a>、<License lic={c.lic} />。{c.edit}</p>
+          </Source>
+        ))}
+      </Sources>
+    </Collapsible>
+  </div>
+
+  <Fragment slot="script">
+    <script>
+      import '../tools/am-radio/client';
+    </script>
+  </Fragment>
+</ToolLayout>

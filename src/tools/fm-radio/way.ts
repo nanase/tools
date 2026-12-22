@@ -1,7 +1,7 @@
 /** 「送信から受信までの波形」の帯。送った信号と受けた信号を、6 つの段に重ねて描く。波は wave-strip.ts が取り出す */
 import { clamp } from '@lib/num/clamp';
+import { type Ctx, fitCanvas, trace } from '@lib/radio/canvas';
 import { $$, setText } from '@lib/ui/dom';
-import { type Ctx, fitCanvas, trace } from './canvas';
 import { TAU } from './dsp';
 import type { Snap } from './measure';
 import { lerp } from './mix';

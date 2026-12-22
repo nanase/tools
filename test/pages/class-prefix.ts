@@ -6,6 +6,7 @@
 
 export const PREFIX: Readonly<Record<string, string>> = {
   adpcm: 'adp',
+  'am-radio': 'am',
   antialias: 'aa',
   'b-tree': 'bt',
   bifurcation: 'bf',

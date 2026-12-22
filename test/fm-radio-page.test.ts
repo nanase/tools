@@ -1,11 +1,13 @@
 import { existsSync, readdirSync, statSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { parse } from '../src/lib/num/parse';
+import { looped } from '../src/lib/radio/clips';
+import { clock } from '../src/lib/radio/clock';
+import { CREDITS } from '../src/lib/radio/credits';
+import { clipUrl, musicUrl, TRACKS } from '../src/lib/radio/tracks';
 import { FineInput, OffsetInput } from '../src/tools/fm-radio/chart-input';
 import { type ChartKey, Charts } from '../src/tools/fm-radio/charts';
-import { looped, Played, STILL_SAMPLES } from '../src/tools/fm-radio/clips';
-import { clock } from '../src/tools/fm-radio/clock';
-import { CREDITS } from '../src/tools/fm-radio/credits';
+import { Played, STILL_SAMPLES } from '../src/tools/fm-radio/clips';
 import { Link } from '../src/tools/fm-radio/link';
 import { type Pcm, type Snap, still } from '../src/tools/fm-radio/measure';
 import { BIND, DEFS, freqText, OFFSETS, offText, TX_H } from '../src/tools/fm-radio/params';
@@ -13,7 +15,7 @@ import { readFine, readSetup } from '../src/tools/fm-radio/saved';
 import { SCENES, setupOf } from '../src/tools/fm-radio/scenes';
 import { Sim } from '../src/tools/fm-radio/sim';
 import { TERRAINS, Terrain } from '../src/tools/fm-radio/terrain';
-import { clipUrl, intfTrack, musicUrl, TRACKS } from '../src/tools/fm-radio/tracks';
+import { intfTrack } from '../src/tools/fm-radio/tracks';
 import { StripReader, type StripSetup } from '../src/tools/fm-radio/wave-strip';
 
 /* FM ラジオの画面の部品が使う、DOM に依存しない処理。保存・数値の欄・波形の帯・音源の一覧 */

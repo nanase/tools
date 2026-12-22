@@ -55,6 +55,7 @@ put(['vvvf'], { click: ['#vv-auto'], dur: 40 });
 put(['chord-progression'], { click: ['#cp-pp'], dur: 30 });
 put(['rhythm-machine'], { click: ['#rm-pp'], dur: 30 });
 put(['fm-radio'], { click: ['#fr-pp'], dur: 30 });
+put(['am-radio'], { click: ['#am-pp'], dur: 30 });
 /* コード進行のページで MIDI ファイル（FMシンセサイザの同梱曲。開発サーバでだけ取れる）を開いて鳴らす */
 const openMidi = (f: string, band: boolean) =>
   `(async () => { const r = await fetch('/tools/src/tools/fm-synthesizer/songs/${f}'); if (!r.ok) throw new Error('${f} が取れません');

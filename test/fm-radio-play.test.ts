@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { keySteps } from '../src/tools/fm-radio/keys';
+import { keySteps } from '../src/lib/radio/keys';
 import { LATENCY, type LinkParams } from '../src/tools/fm-radio/link';
 import type { Snap } from '../src/tools/fm-radio/measure';
 import { Moves } from '../src/tools/fm-radio/moves';

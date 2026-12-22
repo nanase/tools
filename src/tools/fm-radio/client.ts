@@ -3,6 +3,9 @@
  * 変わった分だけ受信の様子を求め直して、音（player.ts）・測定（lab.ts）・絵（stage.ts・way.ts・charts.ts）へ渡す
  */
 import { initToolPage } from '@lib/page/tool-page';
+import { fileClip, loudest, trackClip } from '@lib/radio/clips';
+import { SourcePanel } from '@lib/radio/source-panel';
+import { TRACKS, type TrackId } from '@lib/radio/tracks';
 import { initTips } from '@lib/ui/bubble';
 import { $ } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
@@ -13,7 +16,7 @@ import { onThemeChange } from '@lib/ui/theme';
 import { Toggle } from '@lib/ui/toggle';
 import { FineInput, OffsetInput } from './chart-input';
 import { Charts } from './charts';
-import { fileClip, loudest, Played, REF_SAMPLES, STILL_SAMPLES, silentClip, trackClip } from './clips';
+import { Played, REF_SAMPLES, STILL_SAMPLES, silentClip } from './clips';
 import { Controls, Picker } from './controls';
 import { Handles } from './handles';
 import { Lab, type LabJob } from './lab';
@@ -29,10 +32,9 @@ import { linkParams, PLANE_SPEED } from './reception';
 import { readFine, readSetup } from './saved';
 import { SCENES } from './scenes';
 import { FREE, Sim } from './sim';
-import { SourcePanel } from './source-panel';
 import { Stage } from './stage';
 import { TERRAINS } from './terrain';
-import { intfTrack, REF_TRACKS, TRACKS, type TrackId } from './tracks';
+import { intfTrack, REF_TRACKS } from './tracks';
 import { VIEWS, type View } from './views';
 import { envelope, sourceWave } from './wave-strip';
 import { Way } from './way';
@@ -167,7 +169,7 @@ async function loadClip(): Promise<void> {
     cut = (p: Pcm | null) => p && loudest(p, STILL_SAMPLES),
     [a, b] = await Promise.all([
       source === 'file' && file
-        ? fileClip(file, duration ? time / duration : 0).then((p) => cut(p) ?? played.pcm)
+        ? fileClip(file, duration ? time / duration : 0, STILL_SAMPLES).then((p) => cut(p) ?? played.pcm)
         : trackClip(BASE, source as TrackId).then(cut),
       trackClip(BASE, intfTrack(source)).then(cut),
     ]);
@@ -238,6 +240,8 @@ function live(s: Snap): boolean {
 
 /* ---------- 音源と再生 ---------- */
 const panel = new SourcePanel({
+  prefix: 'fr',
+  lost: () => (player.intfLost ? 'B 局の音源を読み込めません。' : ''),
   player,
   onSource: () => {
     played.clear();

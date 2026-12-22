@@ -1,7 +1,7 @@
 /** 「受信した電波と音」の 3 つの図: 電波のスペクトル・検波した信号・アンテナの前後の CNR */
 import { clamp } from '@lib/num/clamp';
 import { minus } from '@lib/num/format';
-import { type Ctx, fitCanvas } from './canvas';
+import { type Ctx, fitCanvas } from '@lib/radio/canvas';
 import { TAU } from './dsp';
 import type { Snap, Still } from './measure';
 import type { Palette } from './palette';

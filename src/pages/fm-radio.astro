@@ -9,14 +9,14 @@ import Source from '@components/Source.astro';
 import Sources from '@components/Sources.astro';
 import ToolLayout from '@components/ToolLayout.astro';
 import '../tools/fm-radio/style.css';
-import { clock } from '../tools/fm-radio/clock';
-import { CREDITS } from '../tools/fm-radio/credits';
+import { clock } from '@lib/radio/clock';
+import { CREDITS } from '@lib/radio/credits';
+import { TRACKS } from '@lib/radio/tracks';
 import { DEV, DIR, ERP, ERP2, IFBW, IMPULSE, OFF, RX_H, TUNE, TX_H, VOL } from '../tools/fm-radio/params';
 import { ANTENNAS } from '../tools/fm-radio/propagation';
 import { SCENES } from '../tools/fm-radio/scenes';
 import Theory from '../tools/fm-radio/Theory.astro';
 import { TERRAINS } from '../tools/fm-radio/terrain';
-import { TRACKS } from '../tools/fm-radio/tracks';
 import { VIEWS } from '../tools/fm-radio/views';
 
 const picks = [

@@ -88,6 +88,12 @@ export const ALLOW: Allow[] = [
     selector: '#tcC',
     why: '許容差の色の一覧。許容差の帯を選ぶまで場所だけ取っておく',
   },
+  {
+    page: 'am-radio',
+    kind: 'invisible',
+    selector: '#am-r-iu',
+    why: '混信との差の単位。混信の局がないときは値を「–」にし、単位は場所だけ取っておく',
+  },
   { page: 'fir', kind: 'invisible', selector: '#z-outs', why: '表示の外の零点の数。図の外に零点があるときだけ出す' },
   { page: 'fm-synth', kind: 'invisible', selector: '#w-norm', why: '音量の正規化の表示。正規化が効いたときだけ出す' },
   {

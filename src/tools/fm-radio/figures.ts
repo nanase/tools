@@ -1,5 +1,5 @@
 /** 景色の中の物: 送信塔・受信する人とアンテナ・舟・飛行機 */
-import type { Ctx } from './canvas';
+import type { Ctx } from '@lib/radio/canvas';
 import { TAU } from './dsp';
 import type { Geometry } from './geometry';
 import { lerp } from './mix';

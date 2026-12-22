@@ -1,8 +1,8 @@
 # FM ラジオの音源の出典とライセンス
 
-FM ラジオのページで放送する番組の出どころです。ファイルは [public/fm-radio/](../../../public/fm-radio/) にあります。
+FM ラジオのページで放送する番組の出どころです。ファイルは [public/fm-radio/](../../../public/fm-radio/) にあります。AM ラジオのページも同じファイルを読みます（[../am-radio/SOURCES.md](../am-radio/SOURCES.md)）。
 
-どれも CC0 かパブリックドメインです。ページの「音源の出典」の枠にも出しています。中身は [credits.ts](credits.ts) にあります。音源を足すときは、この文書と credits.ts に加えて、一覧の [tracks.ts](tracks.ts) も直します。
+どれも CC0 かパブリックドメインです。ページの「音源の出典」にも出しています。中身は [credits.ts](../../lib/radio/credits.ts) にあります。音源を足すときは、この文書と credits.ts に加えて、一覧の [tracks.ts](../../lib/radio/tracks.ts) も直します。
 
 ## どの音源にも共通の加工
 
