@@ -1,6 +1,6 @@
 ## recoil
-ops 64520  steps d4eed041aa77  all 1657a9b49d9a
-  lineTo×59565 moveTo×815 beginPath×726 stroke×497 strokeStyle=×453 fillStyle=×405 lineWidth=×371 closePath×362 fill×316 arc×233 restore×110 save×110 lineJoin=×64 setLineDash×56 fillText×52 font=×52 textAlign=×52 textBaseline=×52 strokeText×40 fillRect×35 lineCap=×34 strokeRect×30 globalAlpha=×26 rect×14 roundRect×12 clip×10 clearRect×6 setTransform×6 height=×5 width=×5 ellipse×4 rotate×1 translate×1
+ops 69824  steps 68932321dcaa  all cdfce65b543a
+  lineTo×59599 addColorStop×1720 moveTo×884 stroke×818 beginPath×812 lineWidth=×666 strokeStyle=×610 shadowColor=×488 fillStyle=×475 fill×387 restore×385 save×385 closePath×364 arc×274 getTransform×244 shadowBlur=×244 shadowOffsetX=×244 shadowOffsetY=×244 globalAlpha=×138 createConicGradient×110 createRadialGradient×92 clip×70 fillText×68 font=×68 textAlign=×68 textBaseline=×68 createLinearGradient×64 lineJoin=×48 lineCap=×40 roundRect×34 strokeText×24 fillRect×21 quadraticCurveTo×16 setLineDash×16 clearRect×5 rotate×5 setTransform×5 translate×5 height=×4 rect×4 strokeRect×4 width=×4
 return {
   A: 3.99013307,
   hit: ["hw", "hw", null],
@@ -8,15 +8,15 @@ return {
   min: 720.016733,
   type: "recoil",
   view: {
-    ox: 275.590909,
-    oy: 151.5,
-    s: 2.20454545
+    ox: 280,
+    oy: 169.797753,
+    s: 2.15730337
   }
 }
 
 ## graham
-ops 65024  steps cafd91fe32e0  all a666791aa876
-  lineTo×60033 moveTo×831 beginPath×726 stroke×497 strokeStyle=×453 fillStyle=×405 closePath×374 lineWidth=×371 fill×316 arc×237 restore×110 save×110 lineJoin=×64 setLineDash×60 fillText×52 font=×52 textAlign=×52 textBaseline=×52 strokeText×40 fillRect×35 lineCap=×34 strokeRect×30 globalAlpha=×26 rect×14 roundRect×12 clip×10 clearRect×6 setTransform×6 height=×5 width=×5 ellipse×4 rotate×1 translate×1
+ops 71176  steps 229b38ba7756  all fea7cd207993
+  lineTo×60871 addColorStop×1720 moveTo×940 stroke×818 beginPath×816 lineWidth=×666 strokeStyle=×610 shadowColor=×488 fillStyle=×475 fill×387 restore×385 save×385 closePath×380 arc×274 getTransform×244 shadowBlur=×244 shadowOffsetX=×244 shadowOffsetY=×244 globalAlpha=×138 createConicGradient×110 createRadialGradient×92 clip×70 fillText×68 font=×68 textAlign=×68 textBaseline=×68 createLinearGradient×64 lineJoin=×48 lineCap=×40 roundRect×34 strokeText×24 fillRect×21 setLineDash×20 quadraticCurveTo×16 clearRect×5 rotate×5 setTransform×5 translate×5 height=×4 rect×4 strokeRect×4 width=×4
 return {
   A: 3.75878361,
   hit: ["hw", "hw", null],
@@ -24,15 +24,15 @@ return {
   min: 720.008333,
   type: "graham",
   view: {
-    ox: 275.590909,
-    oy: 151.5,
-    s: 2.20454545
+    ox: 280,
+    oy: 169.797753,
+    s: 2.15730337
   }
 }
 
 ## brocot
-ops 66740  steps 8d4a9ebd87c9  all a168e76b324c
-  lineTo×61781 moveTo×815 beginPath×726 stroke×497 strokeStyle=×453 fillStyle=×405 lineWidth=×371 closePath×362 fill×316 arc×233 restore×110 save×110 lineJoin=×64 setLineDash×60 fillText×52 font=×52 textAlign=×52 textBaseline=×52 strokeText×40 fillRect×35 lineCap=×34 strokeRect×30 globalAlpha=×26 rect×14 roundRect×12 clip×10 clearRect×6 setTransform×6 height=×5 width=×5 ellipse×4 rotate×1 translate×1
+ops 72044  steps bd065fd71b24  all 0f4b4ef0edd6
+  lineTo×61815 addColorStop×1720 moveTo×884 stroke×818 beginPath×812 lineWidth=×666 strokeStyle=×610 shadowColor=×488 fillStyle=×475 fill×387 restore×385 save×385 closePath×364 arc×274 getTransform×244 shadowBlur=×244 shadowOffsetX=×244 shadowOffsetY=×244 globalAlpha=×138 createConicGradient×110 createRadialGradient×92 clip×70 fillText×68 font=×68 textAlign=×68 textBaseline=×68 createLinearGradient×64 lineJoin=×48 lineCap=×40 roundRect×34 strokeText×24 fillRect×21 setLineDash×20 quadraticCurveTo×16 clearRect×5 rotate×5 setTransform×5 translate×5 height=×4 rect×4 strokeRect×4 width=×4
 return {
   A: 2.38829033,
   hit: ["hw", "hw", null],
@@ -40,23 +40,23 @@ return {
   min: 720.011183,
   type: "brocot",
   view: {
-    ox: 275.590909,
-    oy: 151.5,
-    s: 2.20454545
+    ox: 280,
+    oy: 169.797753,
+    s: 2.15730337
   }
 }
 
 ## strike
-ops 61592  steps 736e6b5304db  all c215d2438a6a
-  lineTo×55251 moveTo×957 beginPath×885 strokeStyle=×612 stroke×605 fillStyle=×528 lineWidth=×524 closePath×392 fill×360 arc×292 restore×120 save×120 fillText×104 font=×104 lineJoin=×104 textAlign=×104 textBaseline=×104 strokeText×80 fillRect×66 strokeRect×60 setLineDash×56 lineCap=×36 globalAlpha=×32 rect×24 clip×20 roundRect×12 clearRect×8 height=×8 setTransform×8 width=×8 ellipse×4 rotate×2 translate×2
+ops 67936  steps 5bb4366e336b  all f503b76113a8
+  lineTo×55379 addColorStop×1926 moveTo×1099 beginPath×1077 stroke×1037 lineWidth=×902 strokeStyle=×714 fillStyle=×650 shadowColor=×544 fill×478 restore×414 save×414 closePath×396 arc×358 getTransform×274 shadowBlur=×274 shadowOffsetX=×274 shadowOffsetY=×274 globalAlpha=×146 fillText×136 font=×136 textAlign=×136 textBaseline=×136 createLinearGradient×114 createConicGradient×112 createRadialGradient×92 clip×82 lineJoin=×72 roundRect×60 strokeText×48 lineCap=×40 fillRect×38 quadraticCurveTo×32 setLineDash×16 rotate×10 translate×10 strokeRect×8 clearRect×6 height=×6 setTransform×6 width=×6 rect×4
 return {
   s: 1,
   sst: ["run", "lock"]
 }
 
 ## wind
-ops 30802  steps d55d58bd928c  all 4939c58e22e3
-  lineTo×27623 moveTo×479 beginPath×444 strokeStyle=×307 stroke×303 fillStyle=×265 lineWidth=×263 closePath×196 fill×180 arc×147 restore×60 save×60 fillText×52 font=×52 lineJoin=×52 textAlign=×52 textBaseline=×52 strokeText×40 fillRect×33 setLineDash×30 strokeRect×30 lineCap=×18 globalAlpha=×16 rect×12 clip×10 roundRect×6 clearRect×4 height=×4 setTransform×4 width=×4 ellipse×2 rotate×1 translate×1
+ops 34036  steps 68c4037fcfa6  all 3b367606d8e3
+  lineTo×27687 addColorStop×982 moveTo×550 beginPath×546 stroke×524 lineWidth=×456 strokeStyle=×362 fillStyle=×327 shadowColor=×272 fill×245 restore×207 save×207 closePath×198 arc×182 getTransform×138 shadowBlur=×138 shadowOffsetX=×138 shadowOffsetY=×138 globalAlpha=×72 fillText×68 font=×68 textAlign=×68 textBaseline=×68 createConicGradient×58 createLinearGradient×56 createRadialGradient×46 clip×40 lineJoin=×36 roundRect×30 strokeText×24 lineCap=×20 fillRect×19 quadraticCurveTo×16 setLineDash×10 ellipse×8 rotate×7 translate×7 strokeRect×4 clearRect×3 height=×3 setTransform×3 width=×3 rect×2
 return {
   events: 89,
   nS: 2.82443939,
@@ -64,16 +64,16 @@ return {
 }
 
 ## quake
-ops 30790  steps 842ffcbc733a  all 4897a054c58c
-  lineTo×27628 moveTo×478 beginPath×441 strokeStyle=×305 stroke×302 fillStyle=×263 lineWidth=×261 closePath×196 fill×180 arc×145 restore×60 save×60 fillText×52 font=×52 lineJoin=×52 textAlign=×52 textBaseline=×52 strokeText×40 fillRect×33 strokeRect×30 setLineDash×26 lineCap=×18 globalAlpha=×16 rect×12 clip×10 roundRect×6 clearRect×4 height=×4 setTransform×4 width=×4 ellipse×2 rotate×1 translate×1
+ops 33984  steps 34cb668f4c09  all b81e001f9036
+  lineTo×27692 addColorStop×966 moveTo×549 beginPath×537 stroke×519 lineWidth=×452 strokeStyle=×358 fillStyle=×325 shadowColor=×274 fill×239 restore×209 save×209 closePath×198 arc×178 getTransform×138 shadowBlur=×138 shadowOffsetX=×138 shadowOffsetY=×138 globalAlpha=×74 fillText×68 font=×68 textAlign=×68 textBaseline=×68 createLinearGradient×58 createConicGradient×56 createRadialGradient×46 clip×42 lineJoin=×36 roundRect×30 strokeText×24 lineCap=×20 fillRect×19 quadraticCurveTo×16 setLineDash×6 rotate×5 translate×5 strokeRect×4 clearRect×3 height=×3 setTransform×3 width=×3 rect×2
 return {
   A: 3.78211708,
   gx: -3.04073459
 }
 
 ## stopped
-ops 30794  steps d9c5a53ac2fa  all b469903e4a0b
-  lineTo×27629 moveTo×479 beginPath×442 strokeStyle=×305 stroke×303 fillStyle=×263 lineWidth=×261 closePath×196 fill×180 arc×145 restore×60 save×60 fillText×52 font=×52 lineJoin=×52 textAlign=×52 textBaseline=×52 strokeText×40 fillRect×33 strokeRect×30 setLineDash×26 lineCap=×18 globalAlpha=×16 rect×12 clip×10 roundRect×6 clearRect×4 height=×4 setTransform×4 width=×4 ellipse×2 rotate×1 translate×1
+ops 33978  steps 30f1cae418bf  all 89c413f7f7d2
+  lineTo×27693 addColorStop×966 moveTo×550 beginPath×538 stroke×520 lineWidth=×452 strokeStyle=×358 fillStyle=×325 shadowColor=×272 fill×239 restore×209 save×209 closePath×198 arc×178 getTransform×136 shadowBlur=×136 shadowOffsetX=×136 shadowOffsetY=×136 globalAlpha=×74 fillText×68 font=×68 textAlign=×68 textBaseline=×68 createLinearGradient×58 createConicGradient×56 createRadialGradient×46 clip×42 lineJoin=×36 roundRect×30 strokeText×24 lineCap=×20 fillRect×19 quadraticCurveTo×16 setLineDash×6 rotate×5 translate×5 strokeRect×4 clearRect×3 height=×3 setTransform×3 width=×3 rect×2
 return {
   min: 719.991667,
   nT: 8.4

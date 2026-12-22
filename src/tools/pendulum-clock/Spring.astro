@@ -1,0 +1,13 @@
+---
+/** ゼンマイの残りとバーと「巻く」。k は時計（T）か時打ち（S） */
+interface Props {
+  k: 'T' | 'S';
+  name: string;
+}
+const { k, name } = Astro.props;
+---
+<div class="pc-spr" data-w={k}>
+  <div class="pc-kv"><span>ゼンマイ</span><b id={`pc-d${k}`}>—</b></div>
+  <div class="pc-bar" data-bar={k} role="slider" tabindex="0" aria-label={`${name}のゼンマイの巻き`} aria-valuemin="0" aria-valuemax="8.4" aria-valuenow="8.4" title="押した所まで巻く・緩める"><i id={`pc-bar${k}`}></i></div>
+  <button type="button" class="tg pc-key" data-wind={k} aria-pressed="false" aria-label={`${name}のゼンマイを巻く`}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.9 9.5C5.9 7.2 9 7.2 9 9.5C9 14.2 2 14.4 1.8 9C1.5 .6 13.6 .2 13 11.7M11 9.2L13 11.7L15 9.2"/></svg>巻く</button>
+</div>

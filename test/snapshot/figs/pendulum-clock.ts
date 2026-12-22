@@ -1,7 +1,7 @@
 import { epochNow } from '../../../src/lib/num/clock';
 import { TYPES } from '../../../src/tools/pendulum-clock/esc';
 import { hitAt, hitsOf, minutesOf, readColors, viewOf } from '../../../src/tools/pendulum-clock/fig';
-import { BOX, drawDial, drawFront } from '../../../src/tools/pendulum-clock/fig-front';
+import { BOX, drawFront } from '../../../src/tools/pendulum-clock/fig-front';
 import { drawSection } from '../../../src/tools/pendulum-clock/fig-section';
 import { Clock, type EscType, type Pt } from '../../../src/tools/pendulum-clock/model';
 import { canvas, type Scenes } from '../support';
@@ -19,7 +19,7 @@ const boxOf = (c: Pt, h: number, a: number): number[] => [
   c[1] + h / 2,
 ];
 
-/** 正面図（全体・ミニ・拡大）・文字盤・展開図を、脱進機 4 種で描く。時打ち・巻き上げ・揺れの途中も */
+/** 正面図（全体・部品名つき・隅の全体図・拡大）と展開図を、脱進機の型ごとに描く。時打ち・巻き上げ・揺れの途中も */
 export default (): Scenes => {
   const C = readColors();
   const out: Scenes = {};
@@ -27,11 +27,9 @@ export default (): Scenes => {
     const f = c.snap(),
       front = canvas(560, 400),
       mini = canvas(240, 180),
-      dial = canvas(200, 200),
       sec = canvas(420, 220);
-    drawFront(front, f, C, { box: [...BOX.full], full: true, hl });
-    drawFront(mini, f, C, { full: false, labels: false, lens: boxOf([0, 33], 36, 1.4), shake: false, hl });
-    drawDial(dial, f, C, wind);
+    drawFront(front, f, C, { box: [...BOX], full: true, names: true, wind, hl });
+    drawFront(mini, f, C, { lens: boxOf([0, 33], 36, 1.4), hl });
     drawSection(sec, f, C, hl);
     return { f, front };
   };
