@@ -2,33 +2,34 @@ import { mod, P } from '../draw';
 
 export const loop = 4;
 
-/* 論理ゲート: NOR 2 個の SR ラッチ。S と R に交互にパルスを入れ、Q と Q̄ が入れ替わって次のパルスまで残る。
-     1 の線とランプは ch1、0 は細い灰（4 コマ/s、16 コマで 1 周） */
+/** スイッチの中の数字（中心 x, y） */
+const num = (v: boolean, x: number, y: number): string =>
+  v
+    ? P('a w', `M${x - 2.6} ${y - 2.6}L${x + 0.6} ${y - 5}V${y + 5}`)
+    : `<rect class="c" x="${x - 2.8}" y="${y - 4.8}" width="5.6" height="9.6" rx="2.8"/>`;
+
+/* 論理ゲート: 左の 2 つが入力のスイッチ、中央が AND（MIL 記号）、右が出力のランプ。1 の線と部品は黄、0 は灰。
+   入力は 11 → 01 → 00 → 10 の順に替わる */
 export function art(t: number): string {
-  const f = mod(Math.floor(t * 4 + 1e-9), 16),
-    S = f >= 1 && f < 3,
-    R = f >= 9 && f < 11,
-    q = f >= 1 && f < 9;
-  const W = (on: boolean, d: string) => P(on ? 'a' : 'c t', d);
-  const sw = (y: number, on: boolean) =>
-    on ? `<rect class="fa" x="4" y="${y - 4}" width="8" height="8"/>` : P('c', `M4 ${y - 4}h8v8h-8Z`);
-  const lamp = (y: number, on: boolean) => P(on ? 'fa' : 'c', `M101.5 ${y}a4 4 0 1 0 8 0a4 4 0 1 0 -8 0Z`);
-  /* OR の形（左端 44、高さ 14、幅 18.2）と反転の丸（中心 64） */
-  const nor = (y: number) =>
-    P('c', `M44 ${y - 7}Q54.6 ${y - 7} 62.2 ${y}Q54.6 ${y + 7} 44 ${y + 7}Q47.5 ${y} 44 ${y - 7}Z`) +
-    P('c', `M62.2 ${y}a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0Z`);
+  const k = mod(Math.floor(t + 1e-9), 4),
+    a = k === 0 || k === 3,
+    b = k < 2,
+    y = a && b,
+    G = 'M42 4H62A20 20 0 0 1 62 44H42Z';
+  const sw = (v: boolean, cy: number): string =>
+    P(v ? 'a w' : 'c', `M20 ${cy}H42`) +
+    `<rect class="hd" x="4" y="${cy - 8}" width="16" height="16" rx="3"/>` +
+    (v ? `<rect class="fa" x="4" y="${cy - 8}" width="16" height="16" rx="3" opacity=".25"/>` : '') +
+    `<rect class="${v ? 'a' : 'c'}" x="4" y="${cy - 8}" width="16" height="16" rx="3"/>` +
+    num(v, 12, cy);
   return (
-    sw(9, R) +
-    sw(39, S) +
-    W(R, 'M12 9H44') +
-    W(S, 'M12 39H44') +
-    W(!q, 'M65.8 35H84V26H34V17H44') +
-    W(q, 'M65.8 13H80V22H38V31H44') +
-    nor(13) +
-    nor(35) +
-    W(q, 'M84 13H100') +
-    W(!q, 'M80 35H100') +
-    lamp(13, q) +
-    lamp(35, !q)
+    sw(a, 13) +
+    sw(b, 35) +
+    P(y ? 'a w' : 'c', 'M82 24H95') +
+    P('hd', G) +
+    P(y ? 'fa' : 'fc', G, ` style="opacity:${y ? 0.35 : 0.15}"`) +
+    P('c w', G) +
+    (y ? '<circle class="fa" cx="105" cy="24" r="11" opacity=".3"/>' : '') +
+    `<circle class="${y ? 'fa' : 'hd'}" cx="105" cy="24" r="8.5"/><circle class="c" cx="105" cy="24" r="8.5"/>`
   );
 }

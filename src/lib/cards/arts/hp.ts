@@ -1,76 +1,54 @@
-import { P, r1 } from '../draw';
+import { mod, P, r1 } from '../draw';
 
-/** 二分ヒープの図柄のコマ: 配列・光らせる添字・動かしたか。空から全部追加して全部取り出す */
-const HP_FRAMES: { a: readonly number[]; i: readonly number[]; w: boolean }[] = [];
+const STEP = 1.3;
+export const loop = 3 * STEP;
 
-function hpFrames(): void {
-  const a: number[] = [],
-    push = (i: readonly number[], w: boolean) => HP_FRAMES.push({ a: [...a], i, w });
-  for (const v of [3, 6, 2, 7, 5, 1, 4]) {
-    a.push(v);
-    push([a.length - 1], true);
-    for (let i = a.length - 1; i > 0; ) {
-      const p = (i - 1) >> 1;
-      push([i, p], false);
-      if (a[i] <= a[p]) break;
-      [a[i], a[p]] = [a[p], a[i]];
-      push([i, p], true);
-      i = p;
-    }
-  }
-  push([], false);
-  push([], false);
-  while (a.length) {
-    push([0], false);
-    const last = a.pop() as number;
-    if (a.length) a[0] = last;
-    push(a.length ? [0] : [], true);
-    for (let i = 0; ; ) {
-      const l = 2 * i + 1,
-        b = l + 1 < a.length && a[l + 1] > a[l] ? l + 1 : l;
-      if (l >= a.length) break;
-      push([i, b], false);
-      if (a[b] <= a[i]) break;
-      [a[i], a[b]] = [a[b], a[i]];
-      push([i, b], true);
-      i = b;
-    }
-  }
-  push([], false);
-  push([], false);
-}
+/** 値の大きい順の決まりを満たす配列。添字 k の子は 2k+1 と 2k+2 */
+const A = [7, 5, 6, 1, 3, 2, 4];
+const POS: [number, number][] = [
+  [60, 6.6],
+  [32, 14.6],
+  [88, 14.6],
+  [18, 24.6],
+  [46, 24.6],
+  [74, 24.6],
+  [102, 24.6],
+];
+const R = (v: number): number => r1(1.7 + v * 0.42);
+const CX = (i: number): number => 12 + i * 16;
 
-/** 二分ヒープの図柄の 1 秒あたりのコマ数 */
-const HP_FPS = 5;
-
-export const loop = 50 / HP_FPS;
-
-/* 二分ヒープ: 左に 7 個の木、右に同じ値の配列を置き、同じ要素を両方で光らせる */
+/* 二分ヒープ: 上に木、下に同じ値の配列。丸の大きさが値で、親を黄、2 つの子を青にして両方で示す。
+   配列の下の線は、親から子の場所への飛び先。根から順に 3 組を回る */
 export function art(t: number): string {
-  if (!HP_FRAMES.length) hpFrames();
-  /* 止まった絵は 1 個を取り出したあと、交換している所 */
-  const start = HP_FRAMES.findIndex((f) => f.a.length === 6 && f.w && f.i.length === 2),
-    f = HP_FRAMES[(start + Math.floor(t * HP_FPS)) % HP_FRAMES.length],
-    node = (i: number): [number, number] => {
-      const l = Math.floor(Math.log2(i + 1));
-      return [4 + ((i + 1.5 - 2 ** l) / 2 ** l) * 50, 8 + l * 16];
-    };
-  let lines = '',
-    base = '',
-    hit = '';
-  f.a.forEach((v, i) => {
-    const [x, y] = node(i),
-      r = r1(1.8 + (v / 7) * 2.6),
-      h = r1(4 + (v / 7) * 34),
-      d =
-        `M${r1(x - r)} ${y}a${r} ${r} 0 1 0 ${r1(2 * r)} 0a${r} ${r} 0 1 0 ${r1(-2 * r)} 0Z` +
-        `M${r1(63.3 + i * 7.4)} ${r1(45 - h)}h5.4v${h}h-5.4Z`;
-    if (i) {
-      const [px, py] = node((i - 1) >> 1);
-      lines += `M${r1(px)} ${py}L${r1(x)} ${y}`;
-    }
-    if (f.i.includes(i)) hit += d;
-    else base += d;
+  const v = mod(t / STEP + 0.12, 3),
+    k = Math.floor(v),
+    kid = [2 * k + 1, 2 * k + 2],
+    p = v - k,
+    cls = (i: number): string => (i === k ? 'fa' : kid.includes(i) ? 'fb' : 'fc');
+  let line = '',
+    hot = '',
+    s = '';
+  for (let i = 1; i < 7; i++) {
+    const a = POS[(i - 1) >> 1],
+      d = `M${a[0]} ${a[1]}L${POS[i][0]} ${POS[i][1]}`;
+    if (kid.includes(i)) hot += d;
+    else line += d;
+  }
+  s += P('c', line) + P('b w', hot);
+  A.forEach((q, i) => {
+    const at = `cx="${POS[i][0]}" cy="${POS[i][1]}" r="${R(q)}"`;
+    s += `<circle class="hd" ${at}/><circle class="${cls(i)}" ${at}/>`;
   });
-  return P('c t', lines) + P('fc', base) + (hit ? P(f.w ? 'fa' : 'fb', hit) : '');
+  s += `<g opacity=".16">${P('fc', 'M4 31.4H116V41H4Z')}</g>`;
+  for (const i of [k, ...kid]) s += P(cls(i), `M${CX(i) - 8} 31.4h16v9.6h-16Z`, ' opacity=".25"');
+  A.forEach((q, i) => {
+    s += `<circle class="${cls(i)}" cx="${CX(i)}" cy="36.2" r="${r1(R(q) * 0.95)}"/>`;
+  });
+  s += P('c', 'M4 31.4H116V41H4Z') + P('c t', [1, 2, 3, 4, 5, 6].map((i) => `M${4 + i * 16} 31.4V41`).join(''));
+  /* 飛び先の線は、親から伸びて 2 つの子に届く */
+  const e = Math.min(1, p / 0.12 + 0.05),
+    x = CX(k),
+    to = x + (CX(kid[1]) - x) * e;
+  s += P('b', `M${x} 41V44.9H${r1(to)}${e >= 1 ? 'V41.6' : ''}${to >= CX(kid[0]) ? `M${CX(kid[0])} 44.9V41.6` : ''}`);
+  return s;
 }

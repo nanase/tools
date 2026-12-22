@@ -68,29 +68,34 @@ describe('カードの図柄', () => {
     expect(sum(dif)).toBeLessThan(sum(raw) / 2);
   });
 
-  it('ADPCM は動かし始めるとすぐ描き直し、描き終えると止まってから次の周へ進む', () => {
-    const FRAME = 1 / 8,
-      still = ART.adp(0),
-      /* コマの途中の時刻で描く */
-      at = (k: number): string => ART.adp(FRAME * (k + 0.5));
-    /* 最初の 1 コマのあと、右端を描き終えるまで毎コマ変わる */
-    expect(at(0)).toBe(still);
-    for (let k = 0; k < 19; k++) expect(at(k + 1), `k=${k}`).not.toBe(at(k));
-    expect(at(19)).toBe(still);
-    /* 描き終えた絵は、次の周の最初のコマまで続けて 1 秒 */
-    const n = Math.round(LOOP.adp / FRAME);
-    expect(Array.from({ length: n }, (_, k) => at(k)).filter((s) => s === still).length).toBe(8);
-    expect(at(n - 1)).toBe(still);
-    expect(at(n + 1)).toBe(at(1));
+  it('ADPCM の段階の間隔は、大きい音の所で広く、静かな所で狭い', () => {
+    const at = Array.from({ length: 60 }, (_, i) => ART.adp((LOOP.adp * i) / 60)).map((s) => {
+      const [, a, b] = s.match(/M8 (-?[\d.]+)H36V(-?[\d.]+)H8Z/) ?? [],
+        d = s.match(/<path class="b" d="([^"]*)"/)?.[1] ?? '',
+        /* 今の標本（x = 80）までの、波の 1 周期分の高さ */
+        ys = [...d.matchAll(/([\d.]+) ([\d.]+)/g)].filter(([, x]) => +x > 68 && +x <= 80).map(([, , y]) => +y);
+      return { gap: +b - +a, amp: Math.max(...ys) - Math.min(...ys) };
+    });
+    at.sort((p, q) => p.gap - q.gap);
+    expect(at[59].gap).toBeGreaterThan(at[0].gap * 2);
+    expect(at[59].amp).toBeGreaterThan(at[0].amp * 3);
   });
 
-  it('天体衝突の止まっている絵は衝突の前で、動かすと地表がへこむ', () => {
-    const ground = (s: string): string => s.match(/<path class="a" d="([^"]*)"/)?.[1] ?? '';
-    const still = ART.imp(0),
-      after = ART.imp(2);
-    expect(still).toContain('r="3.6"');
-    expect(ground(still)).toContain('L60 28L');
-    expect(after).not.toContain('r="3.6"');
-    expect(ground(after)).toContain('L60 37L');
+  it('天体衝突の止まっている絵は掘れたクレーターで、動かすと平らな地面へ天体が落ちて穴が開く', () => {
+    /* 地面の線の、中央の深さ */
+    const depth = (s: string): number => {
+      const d = [...s.matchAll(/<path class="c" d="([^"]*)"/g)].at(-1)?.[1] ?? '';
+      return +(d.match(/L60 ([\d.]+)/)?.[1] ?? Number.NaN) - 29;
+    };
+    const falling = (s: string): boolean => s.includes('r="4"'),
+      /* 止まっている絵は衝突の 1.17 秒後で、次の衝突は 3.03 秒後 */
+      before = ART.imp(2.6),
+      after = ART.imp(3.6);
+    expect(depth(ART.imp(0))).toBeGreaterThan(10);
+    expect(falling(ART.imp(0))).toBe(false);
+    expect(depth(before)).toBe(0);
+    expect(falling(before)).toBe(true);
+    expect(depth(after)).toBeGreaterThan(5);
+    expect(falling(after)).toBe(false);
   });
 });

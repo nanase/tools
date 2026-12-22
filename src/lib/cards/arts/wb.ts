@@ -1,17 +1,42 @@
-import { mod, P } from '../draw';
+import { mod, P, r1 } from '../draw';
 
-export const loop = 3.6;
+export const loop = 4.8;
 
-/* ホワイトバランス: 光（▼・電球）は止めたまま、カメラの設定（△）が青い側から 1 段ずつ寄る。重なると左の紙が白になる */
+const X0 = 9,
+  X1 = 84,
+  Y0 = 7.5,
+  Y1 = 40.5;
+const CREAM = 'M23 23.5Q23 19.5 28 19.5H65Q70 19.5 70 23.5V36H23Z';
+const CAKE =
+  P('fc', 'M9 34H84V40.5H9Z') +
+  P('w2', 'M15 36.2H78L74 39H19Z') +
+  P('c', 'M15 36.2H78L74 39H19Z') +
+  P('w2', CREAM) +
+  P('fa', 'M23 28.5H70V31.5H23Z', ' opacity=".45"') +
+  P(
+    'c',
+    `${CREAM}M23 24q0 3 3.9 3t3.9 -3q0 3 3.9 3t3.9 -3q0 3 3.9 3t3.9 -3q0 3 3.9 3t3.9 -3q0 3 3.9 3t3.9 -3q0 3 4 3t3.9 -3`,
+  ) +
+  P('fr', 'M29 19.5q-2.4 -5 1.8 -5q4.2 0 1.8 5ZM60.4 19.5q-2.4 -5 1.8 -5q4.2 0 1.8 5Z', ' opacity=".7"') +
+  P('fb', 'M44.6 15h3.8v4.5h-3.8Z') +
+  P('fa', 'M46.5 8.4Q49.6 12 46.5 14Q43.4 12 46.5 8.4Z');
+const SUN =
+    'M97 14a3.4 3.4 0 1 0 6.8 0a3.4 3.4 0 1 0 -6.8 0M100.4 7.2v1M100.4 19.8v1M93.6 14h1M106.2 14h1M95.6 9.2l.7 .7M104.5 18.1l.7 .7M95.6 18.8l.7 -.7M104.5 9.9l.7 -.7',
+  BULB = 'M97.9 37.4V36Q95.4 34 95.4 31.2a5 5 0 0 1 10 0Q105.4 34 102.9 36V37.4ZM98.7 40.4h3.4';
+const btn = (y: number, icon: string, on: boolean): string =>
+  (on ? P('fa', `M90 ${y}h20.8v16.4h-20.8Z`, ' opacity=".25"') : '') +
+  P(on ? 'a' : 'c g', `M90 ${y}h20.8v16.4h-20.8Z`) +
+  P(on ? 'a' : 'c g', icon);
+
+/* ホワイトバランス: カメラの背面の液晶に、電球の下で撮ったケーキ。設定を太陽光から電球に変えると、
+   写真が右から順に直り、橙に染まっていたクリームが白になる。止まっている絵は 6 割ほど直ったところ */
 export function art(t: number): string {
-  const pos = [4, 4, 3, 3, 2, 2, 1, 1, 1, 1, 1, 1],
-    si = pos[Math.floor((mod(t, 3.6) / 3.6) * 12)] as number,
-    paper = si >= 4 ? 'w0' : si >= 2 ? 'w1' : 'w2',
-    x0 = 44,
-    bw = 14,
-    lx = x0 + 1.5 * bw,
-    sx = x0 + (si + 0.5) * bw;
-  let s = `<rect class="${paper}" x="8" y="9" width="26" height="30" rx="2"/><rect class="c t" x="8" y="9" width="26" height="30" rx="2"/>`;
-  for (let i = 0; i < 5; i++) s += `<rect class="w${i}" x="${x0 + i * bw}" y="19" width="${bw}" height="10"/>`;
-  return `${s}<rect class="c t" x="${x0}" y="19" width="${bw * 5}" height="10"/>${P('fc', `M${lx} 17L${lx - 4.5} 10H${lx + 4.5}Z`)}${P('c', `M${sx} 31L${sx - 4.5} 38H${sx + 4.5}Z`)}`;
+  const u = mod(t + 1.75, loop),
+    x = u < 1 ? X1 : u < 2.2 ? X1 - ((u - 1) / 1.2) * (X1 - X0) : u < 4.2 ? X0 : X1,
+    o = u >= 4.2 ? (u - 4.2) / 0.6 : 1,
+    bulb = u >= 0.7 && u < 4.2;
+  let s = P('fs', 'M7 3H113Q116 3 116 6V42Q116 45 113 45H7Q4 45 4 42V6Q4 3 7 3Z') + CAKE;
+  if (x > X0 + 0.05) s += P('w1', `M${X0} ${Y0}H${r1(x)}V${Y1}H${X0}Z`, ` opacity="${r1(o * 0.6 * 10) / 10}"`);
+  if (x > X0 + 0.05 && x < X1 - 0.05) s += P('a', `M${r1(x)} ${Y0}V${Y1}`);
+  return `${s}${P('c', `M${X0} ${Y0}H${X1}V${Y1}H${X0}Z`)}${btn(6, SUN, !bulb)}${btn(25.6, BULB, bulb)}`;
 }

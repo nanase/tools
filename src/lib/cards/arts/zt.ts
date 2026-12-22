@@ -1,30 +1,55 @@
-import { P, pl, r1 } from '../draw';
+import { gbDot, mod, P, r1 } from '../draw';
 
-export const loop = 26 / 6;
+export const loop = 5;
 
-/*
- * z 変換: 左の単位円の中で zⁿ（z = 0.88∠40°）の点の列が縮み、右に実部の標本が並ぶ（ページの問い 1）。
- * 止まっているときは 20 点すべて。乗せると 1 秒に 6 コマで 1 点ずつ増え、最後の 6 コマは描き終えた絵で止まる
- */
+/* z 変換: 数列 aⁿ（a = 0.8）の各項に z⁻ⁿ（単位円の上の z）を掛けた矢印を、順につないだ和。矢印の長さは左の棒の高さと同じで、
+   1 本ごとに 50° 回る。|a z⁻¹| < 1 なので、つなぐ先は橙の点 X(z) に収まる */
+const N = 10,
+  L = 27,
+  TH = (50 * Math.PI) / 180,
+  OX = 66,
+  OY = 42;
+const SUM: [number, number][] = [[OX, OY]];
+for (let n = 0; n < N; n++) {
+  const [x, y] = SUM[n];
+  SUM.push([x + L * 0.8 ** n * Math.cos(TH * n), y - L * 0.8 ** n * Math.sin(TH * n)]);
+}
+const D = 1 - 1.6 * Math.cos(TH) + 0.64,
+  EX = OX + (L * (1 - 0.8 * Math.cos(TH))) / D,
+  EY = OY - (L * 0.8 * Math.sin(TH)) / D;
 export function art(t: number): string {
-  const N = 20,
-    cx = 22,
-    R = 19,
-    r = 0.88,
-    th = (40 * Math.PI) / 180;
-  const k = t ? Math.min(Math.floor(t * 6 + 1e-9) % (N + 6), N - 1) : N - 1;
-  const pts: [number, number][] = [];
-  for (let n = 0; n <= k; n++) pts.push([cx + R * r ** n * Math.cos(th * n), 24 - R * r ** n * Math.sin(th * n)]);
-  let s = `${P('c d', `M1 24H43M${cx} 2V46`)}<circle class="c" cx="${cx}" cy="24" r="${R}"/>${P('c t', 'M50 24H117')}`;
-  if (pts.length > 1) s += P('a t', pl(pts));
-  pts.forEach(([x, y], n) => {
-    const big = n === k,
-      sx = 52 + n * 3.3,
-      sy = r1(24 - R * r ** n * Math.cos(th * n));
-    s +=
-      `<circle class="fa" cx="${r1(x)}" cy="${r1(y)}" r="${big ? 2.4 : 1.3}"/>` +
-      P('a t', `M${r1(sx)} 24V${sy}`) +
-      `<circle class="fa" cx="${r1(sx)}" cy="${sy}" r="${big ? 2.2 : 1.2}"/>`;
-  });
-  return s;
+  const u = mod(t, loop),
+    k = u < 0.6 || u > 4.2 ? N : Math.min(N, 1 + Math.floor((u - 0.6) / 0.36));
+  let on = '',
+    off = '',
+    dots = '',
+    line = '',
+    head = '';
+  for (let n = 0; n < N; n++) {
+    const x = r1(6 + n * 4.6),
+      y = r1(OY - L * 0.8 ** n);
+    if (n < k) {
+      on += `M${x} ${OY}V${y}`;
+      dots += gbDot('fb', x, y, 1.7);
+      const [ax, ay] = SUM[n],
+        [bx, by] = SUM[n + 1],
+        c = Math.cos(TH * n),
+        s = -Math.sin(TH * n),
+        h = Math.min(5, L * 0.8 ** n * 0.55),
+        w = h * 0.48;
+      line += `M${r1(ax)} ${r1(ay)}L${r1(bx - c * h * 0.7)} ${r1(by - s * h * 0.7)}`;
+      head += `M${r1(bx)} ${r1(by)}L${r1(bx - c * h - s * w)} ${r1(by - s * h + c * w)}L${r1(bx - c * h + s * w)} ${r1(by - s * h - c * w)}Z`;
+    } else off += `M${x} ${OY}V${y}`;
+  }
+  return (
+    P('c', `M4 ${OY}H50`) +
+    P('c t', `M58 ${OY}H116M${OX} 4V45`) +
+    (off ? P('b', off, ' opacity=".25"') : '') +
+    P('b', on) +
+    dots +
+    P('a', line) +
+    P('fa', head) +
+    gbDot('hd', EX, EY, 3.6) +
+    gbDot('ka', EX, EY, 2.6)
+  );
 }

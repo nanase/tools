@@ -12,7 +12,7 @@
 
 export type Art = (t: number) => string;
 
-/** 図柄のファイル（lib/cards/arts/<キー>.ts と tools/<id>/card-<キー>.ts）が export するもの */
+/** 図柄のファイル（lib/cards/arts/<キー>.ts。ツールの本体を使うなら tools/<id>/card-<キー>.ts）が export するもの */
 export interface ArtModule {
   art: Art;
   /**
@@ -48,24 +48,28 @@ export const hn = (i: number): number => {
   return x - Math.floor(x);
 };
 
-/** 変速機の図柄の歯車の輪郭（台形の歯）。中心 (cx, cy)・ピッチ円の半径 r・歯数 z・回転角 ph */
-export function gbGear(cx: number, cy: number, r: number, z: number, ph: number): string {
-  const m = (2 * r) / z,
-    ra = r + m * 0.9,
-    rr = r - m,
-    pa = TAU / z;
-  const pts: [number, number][] = [];
-  for (let k = 0; k < z; k++)
-    for (const [rad, u] of [
-      [rr, -0.5],
-      [rr, -0.27],
-      [ra, -0.14],
-      [ra, 0.14],
-      [rr, 0.27],
-    ] as const)
-      pts.push([cx + rad * Math.cos(ph + (k + u) * pa), cy + rad * Math.sin(ph + (k + u) * pa)]);
-  return `${pl(pts)}Z`;
-}
-
 export const gbDot = (c: string, x: number, y: number, r: number): string =>
   `<circle class="${c}" cx="${r1(x)}" cy="${r1(y)}" r="${r}"/>`;
+
+/** 線分 [x1, y1, x2, y2] の並びを、塗りの上に地の色で抜く文字にする */
+export const cut = (L: number[][], ox = 0, oy = 0): string =>
+  P(
+    'hd',
+    L.map(([x, y, X, Y]) => {
+      const l = Math.hypot(X - x, Y - y) / 0.85,
+        a = (X - x) / l,
+        b = (Y - y) / l;
+      return `${pl([
+        [ox + x - a + b, oy + y - b - a],
+        [ox + X + a + b, oy + Y + b - a],
+        [ox + X + a - b, oy + Y + b + a],
+        [ox + x - a - b, oy + y - b + a],
+      ])}Z`;
+    }).join(''),
+  );
+
+/** 0〜1 をなめらかに進める緩急。範囲の外は 0 と 1 にそろえる */
+export const ease = (v: number): number => {
+  const c = Math.max(0, Math.min(1, v));
+  return c * c * (3 - 2 * c);
+};

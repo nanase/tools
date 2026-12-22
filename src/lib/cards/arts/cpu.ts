@@ -1,105 +1,82 @@
-import { gbDot, mod, P } from '../draw';
+import { mod, P, r1 } from '../draw';
 
-/** 4 ビット CPU の図柄の ROM: 既定のプログラム「LED を流す」の 6 行（種類 3 ビット・A か B の 1 ビット・数 4 ビット） */
-const CPU_ROM: readonly string[] = ['00000001', '01100000', '10010000', '00100000', '11100001', '11000000'];
+export const loop = 5.4;
 
-/**
- * 図柄の 1 命令: 実行した行・種類・値の出どころと行き先（n 数・alu 加算・A・B・out 出力・pc。動かさないときは ''）・
- * 実行後の A・B・C（桁上げ）・出力
- */
-interface CpuStep {
-  pc: number;
-  k: string;
-  s: string;
-  d: string;
-  A: number;
-  B: number;
-  C: number;
-  o: number;
-}
+/** フィボナッチ数の 1 周: 足す前の A・B と、書き戻す先（0 が A、1 が B） */
+const TR: [number, number, number][] = [
+  [0, 1, 0],
+  [1, 1, 1],
+  [1, 2, 0],
+  [3, 2, 1],
+  [3, 5, 0],
+  [8, 5, 1],
+];
+const YA = 11,
+  YB = 31;
 
-const CPU_TR: CpuStep[] = [];
-
-/** 「LED を流す」を最初から 36 命令動かし、後半の 18 命令（1 周。1 命令目は 0 行目の転送）を返す */
-function cpuTr(): CpuStep[] {
-  if (CPU_TR.length) return CPU_TR;
-  const K = ['ldi', 'add', 'in', 'out', 'mov', 'hlt', 'jmp', 'jnc'],
-    m = { A: 0, B: 0, C: 0, o: 0 };
-  let pc = 0;
-  for (let i = 0; i < 36; i++) {
-    const w = parseInt(CPU_ROM[pc], 2),
-      k = K[w >> 5],
-      R: 'A' | 'B' = w & 16 ? 'B' : 'A',
-      n = w & 15,
-      at = pc;
-    let s = '',
-      d = '';
-    pc = (pc + 1) & 15;
-    if (k === 'ldi') {
-      s = 'n';
-      d = R;
-      m[R] = n;
-    } else if (k === 'add') {
-      const v = m.A + m.B;
-      s = 'alu';
-      d = R;
-      m.C = v > 15 ? 1 : 0;
-      m[R] = v & 15;
-    } else if (k === 'out') {
-      s = R;
-      d = 'out';
-      m.o = m[R];
-    } else if (k === 'mov') {
-      const src = R === 'A' ? 'B' : 'A';
-      s = src;
-      d = R;
-      m[R] = m[src];
-    } else if (k === 'jmp' || (k === 'jnc' && !m.C)) {
-      s = 'n';
-      d = 'pc';
-      pc = n;
-    }
-    if (i >= 18) CPU_TR.push({ pc: at, k, s, d, ...m });
+/** 折れ線の道のりの割合 f の所 */
+const along = (p: [number, number][], f: number): [number, number] => {
+  const L = p.slice(1).map(([x, y], i) => Math.hypot(x - p[i][0], y - p[i][1]));
+  let d = f * L.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < L.length; i++) {
+    if (d <= L[i] || i === L.length - 1)
+      return [p[i][0] + ((p[i + 1][0] - p[i][0]) * d) / L[i], p[i][1] + ((p[i + 1][1] - p[i][1]) * d) / L[i]];
+    d -= L[i];
   }
-  return CPU_TR;
-}
-
-/** 4 ビット CPU の図柄のブロック: 左・上・幅・高さ・バスへつなぐ x（alu は台形） */
-const CPU_BLK: Record<string, readonly [number, number, number, number, number]> = {
-  n: [6, 4, 24, 11, 18],
-  out: [76, 4, 38, 11, 95],
-  pc: [6, 33, 16, 11, 14],
-  A: [30, 33, 20, 11, 40],
-  B: [56, 33, 20, 11, 66],
-  alu: [86, 33, 26, 11, 99],
+  return p[0];
 };
 
-export const loop = 72 / 12;
-
-/* 4 ビット CPU: 上に命令（青の枠）と出力の LED、下に PC・A・B・ALU。1 命令を 4 コマで、値の四角が
-     出どころ → バスの上 → 行き先の上 → 行き先と跳び、行き先の枠が光る（12 コマ/s、72 コマで 1 周） */
+/* 4 ビット CPU の加算: 左の上が A、下が B のレジスタ（4 ビット、塗りが 1）、中央が ALU、右が出力の LED。
+   和は LED の手前で折れ、下の線を回って A と B に交互に戻る。13 の次は桁があふれるので 0 と 1 から始め直す */
 export function art(t: number): string {
-  const f = mod(Math.floor(t * 12 + 1e-9) + 9, 72),
-    tr = cpuTr(),
-    e = tr[f >> 2],
-    u = f & 3,
-    o = u < 3 ? tr[mod((f >> 2) - 1, 18)].o : e.o,
-    hot = (k: string) => (u === 0 && e.s === k) || (u === 3 && e.d === k);
-  let s = P('c', 'M4 24H116') + P('c t', 'M18 15V24M95 15V24M14 33V24M40 33V24M66 33V24M99 33V24');
-  for (const k of ['n', 'out', 'pc', 'A', 'B']) {
-    const [x, y, w, h] = CPU_BLK[k];
-    s += P(hot(k) ? 'a' : k === 'n' ? 'b' : 'c', `M${x} ${y}h${w}v${h}h${-w}Z`);
-  }
-  s += P(hot('alu') ? 'a' : 'c', 'M86 33H112L106 44H92Z');
-  [83, 91, 99, 107].forEach((x, i) => {
-    s += gbDot((o >> (3 - i)) & 1 ? 'fa' : 'c t', x, 9.5, 2.6);
+  const u = mod(t / 0.9 + 3.62, 6),
+    k = Math.floor(u),
+    f = u - k,
+    [a, b, to] = TR[k],
+    sum = a + b,
+    prev = k ? TR[k - 1][0] + TR[k - 1][1] : 13,
+    wr = f > 0.93,
+    val = [to === 0 && wr ? sum : a, to === 1 && wr ? sum : b],
+    led = f > 0.45 ? sum : prev;
+  let s = '';
+  [YA, YB].forEach((y, r) => {
+    s +=
+      `<rect class="hd" x="11" y="${y - 6.5}" width="38" height="13" rx="1.5"/>` +
+      (wr && to === r ? `<rect class="fa" x="11" y="${y - 6.5}" width="38" height="13" rx="1.5" opacity=".3"/>` : '') +
+      `<rect class="${wr && to === r ? 'a' : 'c'}" x="11" y="${y - 6.5}" width="38" height="13" rx="1.5"/>`;
+    for (let i = 0; i < 4; i++)
+      s += `<rect class="${(val[r] >> (3 - i)) & 1 ? 'fb' : 'b t'}" x="${14 + i * 8.4}" y="${y - 3.4}" width="6.8" height="6.8"/>`;
   });
-  if (e.s && !(u === 3 && e.d === 'out')) {
-    const a = CPU_BLK[e.s],
-      b = CPU_BLK[e.d],
-      [x, y] =
-        u === 0 ? [a[4], a[1] + a[3] / 2] : u === 1 ? [a[4], 24] : u === 2 ? [b[4], 24] : [b[4], b[1] + b[3] / 2];
-    s += `<rect class="fa" x="${x - 3}" y="${y - 3}" width="6" height="6"/>`;
-  }
-  return s;
+  const back: [number, number][] = [
+    [79, 21],
+    [84.5, 21],
+    [84.5, 43.5],
+    [5, 43.5],
+    [5, to ? YB : YA],
+    [10, to ? YB : YA],
+  ];
+  let tok = '';
+  const sq = (c: string, [x, y]: [number, number]): string =>
+    `<rect class="hd" x="${r1(x - 3.8)}" y="${r1(y - 3.8)}" width="7.6" height="7.6"/><rect class="${c}" x="${r1(x - 2.9)}" y="${r1(y - 2.9)}" width="5.8" height="5.8"/>`;
+  if (f < 0.3) tok = sq('fb', [50 + 11 * (f / 0.3), YA]) + sq('fb', [50 + 11 * (f / 0.3), YB]);
+  else if (f > 0.4 && !wr) tok = sq('fa', along(back, (f - 0.4) / 0.53));
+  let l = '';
+  [92, 99.4, 106.8, 114.2].forEach((x, i) => {
+    l += `<circle class="${(led >> (3 - i)) & 1 ? 'fa' : 'c'}" cx="${x - 0.6}" cy="21" r="2.7"/>`;
+  });
+  const G = 'M61 4L79 13V29L61 38V25L65 21L61 17Z',
+    hot = f >= 0.27 && f < 0.5;
+  return (
+    P('b', `M49 ${YA}H61M49 ${YB}H61`) +
+    P(f > 0.4 ? 'a' : 'c', 'M79 21H88') +
+    P(f > 0.4 ? 'a' : 'c', `M84.5 21V43.5H5V${to ? YB : YA}H11`) +
+    P('c', to ? `M5 ${YB}V${YA}H11` : `M5 ${YB}H11`) +
+    P('hd', G) +
+    P('fa', G, ` opacity="${hot ? 0.5 : 0.2}"`) +
+    P('c', G) +
+    P('c', 'M72 17.5V24.5M68.5 21H75.5') +
+    s +
+    l +
+    tok
+  );
 }

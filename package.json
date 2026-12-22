@@ -44,6 +44,7 @@
     "data:redirects": "bun scripts/redirects-csv.ts",
     "data:saturn-moons": "bun scripts/saturn-moons.ts",
     "data:saturn-rings": "bun scripts/saturn-rings.ts",
+    "data:snow-crystal-atlas": "bun scripts/snow-crystal-atlas.ts",
     "data:solar-data": "bun scripts/solar-data.ts",
     "data:solar-eclipse-land": "bun scripts/solar-eclipse-land.ts",
     "data:solar-eclipse-places": "bun scripts/solar-eclipse-places.ts",

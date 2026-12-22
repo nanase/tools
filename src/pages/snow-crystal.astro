@@ -1,0 +1,78 @@
+---
+import Busy from '@components/Busy.astro';
+import Collapsible from '@components/Collapsible.astro';
+import FsButton from '@components/FsButton.astro';
+import HowSteps from '@components/HowSteps.astro';
+import LedToggle from '@components/LedToggle.astro';
+import Panel from '@components/Panel.astro';
+import ParamRow from '@components/ParamRow.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '../tools/snow-crystal/style.css';
+import { STEPS } from '../tools/snow-crystal/how';
+import { PARAMS } from '../tools/snow-crystal/params';
+import Theory from '../tools/snow-crystal/Theory.astro';
+
+const POSES = [
+  ['top', '真上'],
+  ['tilt', '斜め'],
+  ['side', '真横'],
+] as const;
+---
+<ToolLayout id="snow-crystal" note="成長のしかたの係数は観測された形に合わせて調整しています。実際の雪の結晶の形や大きさを予測するものではありません。">
+  <Fragment slot="desc">図の点を動かして空気の温度と水蒸気の量を変えると、育つ雪の結晶の形が変わります。結晶は引くと回せます。</Fragment>
+
+  <div class="tgrid">
+    <Panel hid="hd-sn" title="結晶と空気" class="sn-p" fixed>
+      <LedToggle slot="aux" id="sn-grow" label="成長" on />
+      <button slot="aux" type="button" class="tg" id="sn-new">新しい結晶</button>
+      <div class="sn-two" id="sn">
+        <div class="sn-ice" id="sn-ice">
+          <canvas id="sn-cv" tabindex="0" role="img" aria-label="育っている雪の結晶。引くと回転、ホイールと 2 本指で拡大。矢印キーでも回転"></canvas>
+          <Busy id="sn-busy" text="読み込み中…" center />
+          <p class="sn-msg" id="sn-msg" role="status" hidden></p>
+          <div class="sn-say">
+            <b class="sn-nm" id="sn-name">氷の芽</b>
+            <span id="sn-note"></span>
+            <span id="sn-broken"></span>
+            <span id="sn-end"></span>
+          </div>
+          <div class="sn-hud">
+            <button type="button" class="sn-tg" id="sn-tint" aria-pressed="false" title="育ったときの温度で色を分ける"><span class="led" aria-hidden="true"></span>温度の色</button>
+            <button type="button" class="sn-tg" id="sn-bright" aria-pressed="false"><span class="led" aria-hidden="true"></span>明るい背景</button>
+            <FsButton id="sn-fs" class="sn-fs" />
+          </div>
+          <div class="sn-bar" id="sn-bar" aria-hidden="true"><i></i><span></span></div>
+          <div class="sn-pose" id="sn-pose" role="group" aria-label="向き">
+            {POSES.map(([v, name]) => <button type="button" data-v={v} aria-pressed={v === 'tilt' ? 'true' : 'false'}>{name}</button>)}
+          </div>
+        </div>
+        <div class="sn-side">
+          <div class="sn-ops" id="sn-ops"></div>
+          <div class="sn-dg" id="sn-dg" tabindex="0" role="application" aria-label="温度と水蒸気の図。押した所の空気に変わる。矢印キーでも動く"><canvas></canvas></div>
+          <div class="ptab">
+            {PARAMS.map((d) => <ParamRow d={d} />)}
+          </div>
+          <dl class="sn-facts">
+            <div><dt>相対湿度</dt><dd><span id="sn-rh">—</span><small>%</small></dd></div>
+            <div><dt>直径 × 高さ</dt><dd><span id="sn-size">—</span><small>mm</small></dd></div>
+            <div><dt>育った時間</dt><dd id="sn-time">—</dd></div>
+          </dl>
+        </div>
+      </div>
+    </Panel>
+
+    <Panel hid="hd-how" title="しくみ" class="sn-how">
+      <HowSteps steps={STEPS} />
+    </Panel>
+
+    <Collapsible hid="hd-thy" title="動作原理と式">
+      <Theory />
+    </Collapsible>
+  </div>
+
+  <Fragment slot="script">
+    <script>
+      import '../tools/snow-crystal/client';
+    </script>
+  </Fragment>
+</ToolLayout>

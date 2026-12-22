@@ -1,44 +1,84 @@
-import { P, pl, r1, TAU } from '../draw';
+import { mod, P, pl, r1 } from '../draw';
 
-export const loop = 6;
+export const loop = 2.4;
 
-/*
- * 立体音響: 左に上から見た頭（左耳 ch2・右耳 ch1）と周回する音源、右に左右の耳に届く音。
- * 近い耳の音ほど早く大きい。1 周は 6 秒で、10 コマ/秒で動かす
- */
+type Pt = [number, number];
+/** 頭（上から見る。上が前）と音源 */
+const HX = 30,
+  HY = 28,
+  R = 16,
+  /** 頭を回り込む道の半径 */
+  RP = 19.5,
+  SX = 108,
+  SY = 14;
+const dist = Math.hypot(SX - HX, SY - HY),
+  DIR = Math.atan2(HY - SY, SX - HX),
+  /** 頭の前側に接する点の角度 */
+  TA = DIR + Math.acos(RP / dist);
+const NEAR: Pt[] = [
+  [SX, SY],
+  [HX + R + 1, HY],
+];
+/** 音源から頭に接し、輪郭に沿って左の耳まで回る道 */
+const FAR: Pt[] = [[SX, SY]];
+for (let i = 0; i <= 12; i++) {
+  const a = TA + ((Math.PI - TA) * i) / 12;
+  FAR.push([HX + RP * Math.cos(a), HY - RP * Math.sin(a)]);
+}
+const len = (p: Pt[]): number => p.slice(1).reduce((s, q, i) => s + Math.hypot(q[0] - p[i][0], q[1] - p[i][1]), 0),
+  LN = len(NEAR),
+  LF = len(FAR);
+/** 道のり s の点と、進む向き */
+const at = (p: Pt[], s: number): [number, number, number, number] => {
+  let i = 0,
+    q = s;
+  for (; i < p.length - 2; i++) {
+    const l = Math.hypot(p[i + 1][0] - p[i][0], p[i + 1][1] - p[i][1]);
+    if (q <= l) break;
+    q -= l;
+  }
+  const l = Math.hypot(p[i + 1][0] - p[i][0], p[i + 1][1] - p[i][1]),
+    ux = (p[i + 1][0] - p[i][0]) / l,
+    uy = (p[i + 1][1] - p[i][1]) / l;
+  return [p[i][0] + ux * q, p[i][1] + uy * q, ux, uy];
+};
+const LW = 19;
+/** 道の上を進む短い波。先頭の道のりが h で、道の外の部分は描かない */
+const wave = (p: Pt[], L: number, h: number, amp: number): string => {
+  const a: Pt[] = [];
+  for (let k = 0; k <= 40; k++) {
+    const s = h - (LW * k) / 40;
+    if (s < 0 || s > L) continue;
+    const [x, y, ux, uy] = at(p, s),
+      v = amp * Math.sin(Math.PI * (k / 40)) * Math.sin((2 * Math.PI * 2.5 * k) / 40);
+    a.push([x - uy * v, y + ux * v]);
+  }
+  return a.length > 1 ? pl(a) : '';
+};
+
+/* 立体音響: 右前の音源から同時に出た音が、右の耳へはまっすぐ、左の耳へは頭を回り込んで届く。
+   止まっている絵は、右の耳に届いたとき、左へ行く音がまだ途中にいるところ */
 export function art(t: number): string {
-  const q = Math.floor(t * 10) / 10,
-    th = (TAU * q) / 6 + 0.9,
-    cx = 24,
-    cy = 24,
-    R = 17,
-    hr = 7,
-    sx = cx + R * Math.sin(th),
-    sy = cy - R * Math.cos(th),
-    x = Math.sin(th);
-  let s =
-    `<circle class="c d t" cx="${cx}" cy="${cy}" r="${R}"/>` +
-    P(
-      'c',
-      `M${cx - hr * 0.32} ${r1(cy - hr * 0.92)}L${cx} ${r1(cy - hr * 1.38)}L${cx + hr * 0.32} ${r1(cy - hr * 0.92)}`,
-    ) +
-    `<circle class="c" cx="${cx}" cy="${cy}" r="${hr}"/>` +
-    `<circle class="fb" cx="${cx - hr - 1.4}" cy="${cy}" r="1.9"/><circle class="fa" cx="${cx + hr + 1.4}" cy="${cy}" r="1.9"/>` +
-    `<circle class="fc" cx="${r1(sx)}" cy="${r1(sy)}" r="3"/>`;
-  /* 耳に届く音: 遅れて始まり、減衰する振動 */
-  const wave = (y0: number, x0: number, amp: number): string => {
-    const pts: [number, number][] = [
-      [50, y0],
-      [x0, y0],
-    ];
-    for (let xx = x0; xx <= 116; xx += 0.6)
-      pts.push([xx, y0 - amp * Math.exp(-(xx - x0) / 16) * Math.sin((TAU * (xx - x0)) / 4)]);
-    return pl(pts);
+  const h = 60 * mod(t + 1.14, loop),
+    /* 届いてから消えるまでの明るさ */
+    lit = (L: number): number => (h < L ? 0 : Math.max(0, 1 - (h - L - LW) / 18));
+  const ear = (x: number, k: number, f: string, v: number): string => {
+    let s = `<ellipse class="${f}" cx="${x}" cy="${HY}" rx="2.6" ry="4.4"/>`;
+    const o = Math.round(Math.min(1, v) * 10) / 10;
+    if (o > 0) s = `<circle class="${f}" cx="${x}" cy="${HY}" r="${k > 0 ? 9 : 6.5}" opacity="${r1(o * 0.4)}"/>${s}`;
+    return s;
   };
-  s += P('c t', 'M50 24H116');
-  return (
-    s +
-    P('b', wave(13, 56 + 5 * (1 + x), 8 * (0.5 - 0.45 * x))) +
-    P('a', wave(35, 56 + 5 * (1 - x), 8 * (0.5 + 0.45 * x)))
-  );
+  let s =
+    P('b d', pl(FAR)) +
+    P('a d', pl(NEAR)) +
+    `<circle class="hd" cx="${HX}" cy="${HY}" r="${R - 1}"/><circle class="fc" cx="${HX}" cy="${HY}" r="${R - 1}" style="opacity:.22"/>` +
+    P('fs', `M${HX - 4} ${HY - R + 1.6}L${HX} ${HY - R - 1.6}L${HX + 4} ${HY - R + 1.6}`) +
+    `<circle class="c" cx="${HX}" cy="${HY}" r="${R - 1}"/>` +
+    ear(HX + R, 1, 'fa', lit(LN)) +
+    ear(HX - R, -1, 'fb', lit(LF));
+  const n = wave(NEAR, LN, h, 7),
+    f = wave(FAR, LF, h, 3.4);
+  if (f) s += P('hl', f) + P('b', f);
+  if (n) s += P('hl', n) + P('a', n);
+  return `${s}<circle class="fc" cx="${SX}" cy="${SY}" r="8" style="opacity:.2"/><circle class="ka" cx="${SX}" cy="${SY}" r="4.2"/>`;
 }

@@ -1,53 +1,78 @@
-import { P, r1 } from '../draw';
+import { mod, P, r1 } from '../draw';
 
-/** 正規表現の図柄の点の道すじ（入口 → 1 つ目の箱 → 分かれ道の上 → 回り道を 1 周 → 終わり）と箱の左上 */
-const RX_PTS: readonly [number, number][] = [
-  [5, 24],
-  [20, 24],
-  [36, 24],
-  [44, 11],
-  [53, 11],
-  [62, 11],
-  [70, 24],
-  [83, 24],
-  [92, 40],
-  [74, 40],
-  [76, 24],
-  [83, 24],
-  [98, 24],
-  [109, 24],
-  [109, 24],
-  [109, 24],
-];
+const FPS = 3;
+export const loop = 15 / FPS;
 
-const RX_BOX: Record<string, [number, number]> = { a: [13, 17], b: [46, 4], c: [46, 30], d: [76, 17] };
-
-const RX_FPS = 3;
-
-export const loop = RX_PTS.length / RX_FPS;
-
-/* 正規表現: パターンの鉄道図。分かれ道（上の箱）と回り道（右の箱）の線路を点が進み、通っている箱を塗る */
-export function art(t: number): string {
-  /* 止まった絵は分かれ道の上の箱を通っているところ */
-  const k = (4 + Math.floor(t * RX_FPS)) % RX_PTS.length,
-    [x, y] = RX_PTS[k],
-    hot = k === 1 ? 'a' : k >= 3 && k <= 5 ? 'b' : k === 7 || k === 11 ? 'd' : '';
-  let boxes = '',
-    fill = '';
-  for (const [id, [bx, by]] of Object.entries(RX_BOX)) {
-    const d = `M${bx} ${by}h14v14h-14Z`;
-    if (id === hot) fill += d;
-    else boxes += d;
+/** 文字の線。幅 5・高さ 10 で左上が原点 */
+const GL: Record<string, string> = {
+  '/': 'M0 10.5L5 -0.5',
+  '\\': 'M0.4 0L4.6 10',
+  d: 'M5 0V10M5 4H0V10H5',
+  '{': 'M4 -0.4H2.6V4L1 5L2.6 6V10.4H4',
+  '}': 'M1 -0.4H2.4V4L4 5L2.4 6V10.4H1',
+  '3': 'M0 0H5V10H0M1 5H5',
+  '4': 'M0 0V6H5M4 3V10',
+  '-': 'M0.4 5H4.6',
+  '0': 'M0 0H5V10H0Z',
+  '1': 'M1 1.6L3 0V10M1 10H5',
+  T: 'M0 0H5M0 3.6H5M2.5 3.6V10',
+};
+const g = (c: string, x: number, y: number, k: number): string => {
+  /* 大きさ k の文字を絶対座標にする */
+  let out = '',
+    m = '';
+  for (const q of GL[c].match(/[MLHVZ]|-?[\d.]+/g) ?? []) {
+    if (/[A-Z]/.test(q)) {
+      m = q;
+      out += q;
+      if (m === 'M' || m === 'L') m += 'x';
+    } else if (m === 'H') out += r1(x + +q * k);
+    else if (m === 'V') out += r1(y + +q * k);
+    else if (m[1] === 'x') {
+      out += `${r1(x + +q * k)} `;
+      m = `${m[0]}y`;
+    } else {
+      out += r1(y + +q * k);
+      m = `${m[0]}x`;
+    }
   }
-  const end = 'M103.5 24a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0 -11 0Z';
-  return (
-    P(
-      'c t',
-      'M3 24H13M27 24H76M90 24H103M34 24C40 24 38 11 44 11H46M60 11H62C68 11 66 24 72 24M34 24C40 24 38 37 44 37H46M60 37H62C68 37 66 24 72 24M90 24C96 24 96 40 90 40H76C70 40 70 24 76 24',
-    ) +
-    P('c', boxes + end) +
-    (fill ? P('fb', fill) : '') +
-    P('fa', `M${r1(x - 3.2)} ${y}a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0 -6.4 0Z`) +
-    (k >= 13 ? P('fa', end) : '')
-  );
+  return out;
+};
+const PAT = '/\\d{3}-\\d{4}/',
+  TXT = 'T100-0001';
+/** 文章の何文字目がパターンのどの範囲か */
+const PART = (i: number): [number, number] => (i < 4 ? [1, 6] : i === 4 ? [6, 7] : [7, 12]);
+const PX = (i: number): number => 7 + i * 8.4,
+  TX = (i: number): number => 4 + i * 12.45;
+
+/* 正規表現: 上にパターン \d{3}-\d{4}、下に文章「〒100-0001」。〒 で外れて次の文字から照合し直し、
+   照合中のパターンの部分と文字を青、一致した範囲を黄にする。止まっている絵は一致した所 */
+export function art(t: number): string {
+  /* コマ 0: 〒、1〜8: 数字と -、9〜: 一致 */
+  const k = mod(Math.floor(t * FPS + 1e-6) + 10, 15),
+    hit = k >= 9,
+    part = PART(Math.max(1, k));
+  let s = '',
+    pc = '',
+    pb = '';
+  [...PAT].forEach((c, i) => {
+    const d = g(c, PX(i), 6, 1);
+    if (!hit && i >= part[0] && i < part[1]) pb += d;
+    else pc += d;
+  });
+  s += hit ? P('b', pc) : P('c', pc) + P('b', pb);
+  const box = (a: number, b: number): string => `M${r1(TX(a) + 0.3)} 23.6H${r1(TX(b) - 0.3)}V44.2H${r1(TX(a) + 0.3)}Z`;
+  if (hit) s += P('fa', box(1, 9), ' opacity=".28"') + P('a', box(1, 9));
+  else {
+    if (k > 1) s += P('fa', box(1, k), ' opacity=".28"');
+    s += P(k ? 'fb' : 'fr', box(k, k + 1), ' opacity=".35"') + P(k ? 'b' : 's0', box(k, k + 1));
+  }
+  let tc = '',
+    ta = '';
+  [...TXT].forEach((c, i) => {
+    const d = g(c, TX(i) + 2.8, 27.4, 1.3);
+    if (i && i < (hit ? 9 : k)) ta += d;
+    else tc += d;
+  });
+  return s + P('c', tc) + P('a', ta);
 }
