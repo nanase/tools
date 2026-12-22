@@ -9,8 +9,7 @@ export const ALLOWED: Readonly<Record<string, string>> = {
   biquad: 'a-coef a-fr a-imp c-a c-b cbar coef egrp lvl o2 pick ptype s-ah stz',
   'chord-progression': 'below by f hit mu o ro',
   clustering: 'a-d a-m a-st acc cell cen cross dash dash2 dot grp line lo max pen ring ring2 small sq sqa tint top',
-  colorcode:
-    'a-es bl bt cc cseq csw ctab ctw elist en erow m-es m-q no nx ok pal pal-h r-bd r-hit r-ld r-ln r-mk r-no rsvg rz s-sh x',
+  colorcode: 'a-es bl bt cc cseq csw ctab ctw elist en erow m-es m-q no nx ok pal pal-h r-hit r-ln r-mk r-no rsvg rz x',
   convolution: 'a-fq a-h a-x ghost neg op',
   counter: 'blur bt bub bx col7 dis dot ha hb hit hp ht ink ledc mk plate res seg7 sm smj tri wv xp xtal',
   cpu: 'cp-a-cpu cp-a-how cp-a-prog cp-a-snd cp-ah cp-bg cp-bgs cp-bgw cp-big cp-bigl cp-bit cp-blk cp-bsw cp-bt cp-bus cp-busl cp-busn cp-bx cp-cs cp-dot cp-dp cp-dv cp-edm cp-edm2 cp-figw cp-fw cp-grid cp-grp cp-hah cp-hb cp-hbit cp-hbus cp-hg cp-hled cp-hn cp-hrow cp-ht cp-htag cp-htt cp-hw cp-inc cp-irc cp-irk cp-irn cp-lamp cp-lgd cp-ln cp-mini cp-narrow cp-ob cp-obs cp-og cp-opc cp-oph cp-ops cp-plus cp-progs cp-ra cp-rbit cp-rbv cp-rbx cp-rcc cp-rcn cp-row cp-sbar cp-sndl cp-sq cp-sub cp-sw cp-swb cp-swv cp-tag cp-tgb cp-tgd cp-wide cp-wr dash dst fet flash fw na src',
