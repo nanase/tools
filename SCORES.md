@@ -52,8 +52,8 @@
 | [ナポリの踊り（白鳥の湖）](src/tools/trumpet/SOURCES.md#ナポリの踊り白鳥の湖) | トランペット | パブリックドメイン |
 | [ラッパは鳴り響き（メサイア HWV 56）](src/tools/trumpet/SOURCES.md#ラッパは鳴り響きメサイア-hwv-56) | トランペット | CC BY 3.0 |
 | [消灯ラッパ（Taps）](src/tools/trumpet/SOURCES.md#消灯ラッパtaps) | トランペット | パブリックドメイン |
-| [トルコ行進曲](src/tools/fm-synth/SOURCES.md#トルコ行進曲) | FM音源 | パブリックドメイン |
-| [ジ・エンターテイナー](src/tools/fm-synth/SOURCES.md#ジエンターテイナー) | FM音源 | パブリックドメイン |
+| [トルコ行進曲](src/tools/fm-synth/SOURCES.md#トルコ行進曲) | FM音源・[波形と音色](src/tools/waveform/SOURCES.md#トルコ行進曲) | パブリックドメイン |
+| [ジ・エンターテイナー](src/tools/fm-synth/SOURCES.md#ジエンターテイナー) | FM音源・[波形と音色](src/tools/waveform/SOURCES.md#ジエンターテイナー) | パブリックドメイン |
 | [メイプル・リーフ・ラグ](src/tools/fm-synth/SOURCES.md#メイプルリーフラグ) | FM音源 | パブリックドメイン |
 | [山の魔王の宮殿にて](src/tools/fm-synth/SOURCES.md#山の魔王の宮殿にて) | FM音源 | パブリックドメイン |
 | [インヴェンション 第 8 番 ヘ長調 BWV 779](src/tools/fm-synth/SOURCES.md#インヴェンション-第-8-番-ヘ長調-bwv-779) | FM音源 | パブリックドメイン |

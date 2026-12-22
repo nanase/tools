@@ -1,0 +1,104 @@
+---
+import Cite from '@components/Cite.astro';
+import Refs from '@components/Refs.astro';
+import { DOT, EQ, fracRow, MI, mi, mn, mo, PL, par, row, square, symMn } from '@lib/page/mathml';
+
+// 動作原理と式
+const r = mi('r'),
+  h = mi('h'),
+  d = mi('d'),
+  f = mi('f'),
+  k = mi('k'),
+  n = mi('n'),
+  p = mi('p'),
+  pi = mi('π'),
+  ak = `<msub>${mi('a')}${k}</msub>`,
+  sinc = (x: string): string => `${mi('sinc', true)}${par(x)}`,
+  /* e の指数の −j 2π k q */
+  turn = `<msup>${mi('e', true)}<mrow>${MI}${mi('j')}${mn(2)}${pi}${k}${mi('q')}</mrow></msup>`,
+  sigma = mi('σ'),
+  fs = `<msub>${f}${mi('s', true)}</msub>`,
+  f0 = symMn('f', 0),
+  sum = `<munder>${mo('∑')}${k}</munder>`,
+  pow = `<msubsup>${mi('a')}${k}${p}</msubsup>`,
+  abs = (x: string): string => `<mrow><mo>|</mo>${x}<mo>|</mo></mrow>`;
+const REFS = [
+  {
+    for: '倍音の位相を変えたときの音色の違い',
+    src: 'R. Plomp, H. J. M. Steeneken, Effect of Phase on the Timbre of Complex Tones, J. Acoust. Soc. Am. 46, 409–421, 1969',
+    url: 'https://doi.org/10.1121/1.1911705',
+  },
+  {
+    for: '倍音の重心と音の明るさ',
+    src: 'J. M. Grey, J. W. Gordon, Perceptual effects of spectral modifications on musical timbres, J. Acoust. Soc. Am. 63, 1493–1500, 1978',
+    url: 'https://doi.org/10.1121/1.381843',
+  },
+  {
+    for: 'A 特性',
+    src: 'IEC 61672-1:2013 Electroacoustics – Sound level meters – Part 1: Specifications',
+  },
+  {
+    for: '折り返しを抑えた波形の合成',
+    src: 'T. Stilson, J. Smith, Alias-Free Digital Synthesis of Classic Analog Waveforms, Proc. ICMC, 1996',
+    url: 'https://ccrma.stanford.edu/~stilti/papers/blit.pdf',
+  },
+];
+---
+<h3>波形の形</h3>
+<p>どの波形も、上り・上の水平・下り・下の水平の 4 つの直線をつないだ台形から作ります。1 周期を 1 として、上りの長さを <math set:html={r} />、上の水平を <math set:html={h} />、下りを <math set:html={d} /> とすると、名前のある波形は次の値になります。残りは下の水平です。</p>
+<div class="tt-w">
+  <table class="tt">
+    <thead><tr><th>波形</th><th><math set:html={r} /></th><th><math set:html={h} /></th><th><math set:html={d} /></th></tr></thead>
+    <tbody>
+      <tr><th>のこぎり波</th><td>1</td><td>0</td><td>0</td></tr>
+      <tr><th>三角波</th><td>1/2</td><td>0</td><td>1/2</td></tr>
+      <tr><th>台形波</th><td>1/4</td><td>1/4</td><td>1/4</td></tr>
+      <tr><th>矩形波</th><td>0</td><td>1/2</td><td>0</td></tr>
+      <tr><th>パルス波 25 %</th><td>0</td><td>1/4</td><td>0</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>地図ののこぎり波・三角波の高さから上へ行くほど水平が長くなり、右へ行くほど左右の対称な形になります。</p>
+
+<h3>倍音の大きさ</h3>
+<p>繰り返す波形は、基音とその整数倍の高さの正弦波（倍音）の和で表せます。振れ幅が ±1 の台形では、<math set:html={k} /> 番目の倍音の振幅 <math set:html={ak} /> は次の式になります。</p>
+<div class="eqs">
+  <math display="block" set:html={`${ak}${EQ}${fracRow(mn(2), `${pi}${k}`)}${abs(`${sinc(`${k}${r}`)}${MI}${sinc(`${k}${d}`)}${DOT}${turn}`)}`} />
+  <math display="block" set:html={`${mi('q')}${EQ}${h}${PL}${fracRow(`${r}${PL}${d}`, mn(2))}`} />
+</div>
+<ul class="tl">
+  <li><math set:html={sinc(mi('x'))} />: <math set:html={fracRow(`${mi('sin', true)}${par(`${pi}${mi('x')}`)}`, `${pi}${mi('x')}`)} />。<math set:html={mi('x')} /> が 0 のときは 1</li>
+  <li><math set:html={mi('q')} />: 上りの中央から下りの中央までの長さ</li>
+</ul>
+<p>値が飛ぶ矩形波とのこぎり波の倍音は 1/<math set:html={k} /> に、飛びのない三角波の倍音は 1/<math set:html={square(k)} /> に比例して小さくなります。矩形波と三角波には偶数番目の倍音がありません。</p>
+<p>波形を左右や上下に裏返しても、倍音の大きさは変わりません。変わるのは倍音どうしの時間のずれ（位相）だけです。耳は倍音の大きさの違いに比べて位相の違いに鈍く<Cite n={1} />、裏返した波形はほぼ同じ音に聞こえます。そのため、パルス波の割合は 50 % までにし、下りののこぎり波は地図に置いていません。</p>
+
+<h3>角の丸みと段</h3>
+<p>地図の下の三角の部分では、倍音の振幅に <math set:html={`<msup>${mi('e', true)}<mrow>${MI}${par(`${square(k)}${MI}${mn(1)}`)}${square(sigma)}${mo('/')}${mn(2)}</mrow></msup>`} /> を掛け、<math set:html={sigma} /> を下へ行くほど大きくします。高い倍音から先に減り、いちばん下では基音だけの正弦波になります。</p>
+<p>段の数を選ぶと、丸めた後の波形の値を等間隔の段に合わせます。段の間の小さな飛びのために、高い倍音が加わります。</p>
+
+<h3>音の明るさと地図の色</h3>
+<p>高い倍音を多く含む音ほど明るく聞こえ、その度合いは倍音の重心とよく対応します<Cite n={2} />。重心は、何番目の倍音のあたりに大きさが寄っているかを表します。地図の色は、次の重心 <math set:html={mi('C')} /> の対数をもとに塗っています。</p>
+<div class="eqs">
+  <math display="block" set:html={`${mi('C')}${EQ}${fracRow(row(sum, k, pow), row(sum, pow))}`} />
+</div>
+<ul class="tl">
+  <li><math set:html={p} />: 大きい倍音をどれだけ重く数えるかを決める指数。このツールでは 1.4</li>
+</ul>
+
+<h3>鳴らす大きさ</h3>
+<p>同じ振れ幅でも、波形によって聞こえる大きさは違います。波全体の強さ（実効値）が違ううえに、耳の感度の高い 1〜5 kHz に倍音が多いほど大きく聞こえるためです。倍音ごとに A 特性の重みを掛けて実効値を求め<Cite n={3} />、その値がそろうように振れ幅を変えています。</p>
+
+<h3>折り返しを防ぐ</h3>
+<p>サンプリング周波数 <math set:html={fs} /> の半分を超える倍音をそのまま鳴らすと、折り返して別の高さの音になります<Cite n={4} />。そこで、倍音を 512・256・128 …本までに限った 10 通りの波形を用意します。音の高さ <math set:html={f0} /> ごとに、<math set:html={`${n}${f0}${mo('&lt;')}${mn('0.46')}${fs}`} /> に収まる本数 <math set:html={n} /> のうち最も多いものを読み出します。上限を 0.5 ではなく 0.46 にしたのは、余裕を取るためです。</p>
+
+<h3>このツールで決めたこと</h3>
+<ul class="tl">
+  <li>重心は 40 番目までの倍音で計算する</li>
+  <li>地図の色には、重心の対数に地図の中での順位を混ぜ、明るい側に色が偏らないようにする</li>
+  <li>大きさをそろえる計算では、メロディを 700 Hz、伴奏を 330 Hz、ベースを 160 Hz の音とみなす。1 つの音では選んだ高さを使う</li>
+  <li>音が割れないように、低い音では大きさを合わせきらないことがある</li>
+</ul>
+
+<h3>出典</h3>
+<Refs items={REFS} />
