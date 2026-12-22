@@ -7,7 +7,7 @@
 import { coupled, csqrt, cvec, project } from '@lib/acoustics/eig';
 import { C } from '@lib/num/complex';
 import { background, bassW, bridgeLoss, type Partial1, phantoms } from './bass';
-import { type Contact, type HammerSpec, type StruckString, strike } from './hammer';
+import { type Contact, type HammerSpec, type StruckString, strike, WATCH } from './hammer';
 import { admittance, type Board, type BoardSpec, makeBoard } from './soundboard';
 import { etaOf, inharm, KEY_HI, KEY_LO, KEYS, type KeyString, keyString, type PianoType, tuning } from './strings';
 
@@ -520,7 +520,7 @@ export function strikeKey(P: Piano, sp: StrikeSpec, fs: number, known?: Contact)
   /*
    * 衝突の間の力と、自由振動を打った時刻まで戻した力の差（自由振動は 1 標本ずつ複素数を掛けて回す）。
    * 縦振動の線は、衝突の間に 0 から立ち上げる。
-   * 弦ごとの当たり方のむらはモードの和にだけ入っているので、n1 で差が残る。ハンマーが離れてから n1 までの間に
+   * 弦ごとの当たり方のむらはモードの和にだけ入っているので、n1 で差が残る。ハンマーが離れたあとの WATCH の間に
    * 差を 0 へ下ろす。下ろさないと力が跳び、打鍵のたびに小さなノイズが鳴る
    */
   const att = new Float32Array(Math.max(ct.n1, thD + thN)),
@@ -536,7 +536,7 @@ export function strikeKey(P: Piano, sp: StrikeSpec, fs: number, known?: Contact)
   }
   for (let t = 0; t < ct.n1; t++) {
     const rise = Math.cos((Math.PI * t) / (2 * ct.n1)) ** 2,
-      fall = Math.cos((Math.PI / 2) * Math.min(1, Math.max(0, (t + 1 - ct.nOff) / (ct.n1 - ct.nOff)))) ** 2;
+      fall = Math.cos((Math.PI / 2) * Math.min(1, Math.max(0, 1 + (t + 1 - ct.n1) / (WATCH * fs)))) ** 2;
     let free = 0,
       line = 0;
     for (let m = 0; m < M; m++) {

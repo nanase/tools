@@ -636,6 +636,20 @@ describe('衝突の間の力から自由振動への切り替わり', () => {
   });
 });
 
+describe('接触が計算の上限より長い打鍵', () => {
+  it('最低音をとても弱く打っても力と音が有限の値になる', () => {
+    const { msg: m, contact: c } = strikeKey(P, { key: 21, v: 0.05, soft: true, free: () => false }, FS);
+    expect(c.n1).toBe(Math.ceil(0.012 * FS));
+    expect(m.att.every(Number.isFinite)).toBe(true);
+    const e = new Engine(FS);
+    e.setBoard(boardDesc(P.board));
+    e.strike(m);
+    const y = new Float64Array(128);
+    for (let i = 0; i < 20; i++) e.render(y, 0, 128);
+    expect(y.every(Number.isFinite)).toBe(true);
+  });
+});
+
 describe('低音の弦（録音に合わせた成分と補正）', () => {
   const hit = (key: number, v = 6) => strikeKey(P, { key, v, soft: false, free: () => false }, FS).msg;
   /** 角周波数 w の付近（±df Hz）の、打った鍵のモード（大きい順の [大きさ, 減衰率, Hz]） */
