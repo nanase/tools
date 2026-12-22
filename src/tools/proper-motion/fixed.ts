@@ -1,4 +1,4 @@
-/** しくみの図とカードの図柄で使う星（scripts/proper-motion.ts が作る）。[名前, J2000 の位置 pc, 速度 pc/千年, 等級] */
+/** しくみの図で使う星（scripts/proper-motion.ts が作る）。[名前, J2000 の位置 pc, 速度 pc/千年, 等級] */
 export const FIXED: readonly (readonly [
   string,
   readonly [number, number, number],

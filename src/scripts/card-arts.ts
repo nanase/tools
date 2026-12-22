@@ -1,6 +1,6 @@
 /**
  * ブラウザでカードの図柄のファイルを読む表（scripts/card-motion.ts が使う）。
- * 図柄は lib/cards/arts/<キー>.ts と、ツールの本体を使うものは tools/<id>/card-<キー>.ts にあり、キーはファイル名から取る
+ * 図柄は lib/cards/arts/<キー>.ts にあり、キーはファイル名から取る。ツールの本体を使う図柄は tools/<id>/card-<キー>.ts に置く（今はない）
  */
 import type { ArtModule } from '@lib/cards/draw';
 

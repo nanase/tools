@@ -1,119 +1,57 @@
-import { P, r1 } from '../draw';
+import { cut, ease, mod, P, r1 } from '../draw';
 
-/** B木の図柄のノード */
-interface BtNode {
-  k: number[];
-  c: BtNode[];
-}
+export const loop = 5.5;
 
-/** B木の図柄の 1 コマ: hot は動かしたキー、w は書いたノードかあふれたノード */
-interface BtFrame {
-  root: BtNode;
-  hot: readonly number[];
-  w: readonly BtNode[];
-}
+const DG = ['', 'm1.2 1.5l2 -1.5v8', 'h5v4h-5v4h5', 'h5v8h-5m1 -4h4', 'v4.8h5m-1.2 -2.4v5.6', 'm5 0h-5v4h5v4h-5'];
+const THREE = [
+  [0, 0, 5, 0],
+  [5, 0, 5, 8],
+  [5, 8, 0, 8],
+  [1, 4, 5, 4],
+];
+const W = 12,
+  H = 13,
+  Y = 31,
+  TY = 4;
+const box = (x: number, y: number, w: number): string => `M${r1(x)} ${r1(y)}h${r1(w)}v${H}h${r1(-w)}Z`;
 
-const BT_FRAMES: BtFrame[] = [];
-
-/** 次数 4 の B木へキーを順に入れる。全部入れたあと、同じコマを逆に再生して空へ戻す */
-function btFrames(): void {
-  const copy = (n: BtNode, map: Map<BtNode, BtNode>): BtNode => {
-    const v: BtNode = { k: [...n.k], c: n.c.map((x) => copy(x, map)) };
-    map.set(n, v);
-    return v;
-  };
-  let root: BtNode = { k: [], c: [] };
-  const push = (hot: readonly number[], w: readonly BtNode[]): void => {
-    const map = new Map<BtNode, BtNode>(),
-      r = copy(root, map);
-    BT_FRAMES.push({ root: r, hot, w: w.map((x) => map.get(x) as BtNode) });
-  };
-  for (const key of [8, 3, 13, 6, 11, 1, 15, 9, 4, 14, 2, 12, 7, 10, 5]) {
-    const path: BtNode[] = [];
-    let n = root;
-    while (n.c.length) {
-      path.push(n);
-      n = n.c[n.k.filter((v) => v < key).length];
-    }
-    n.k.splice(n.k.filter((v) => v < key).length, 0, key);
-    push([key], [n]);
-    while (n.k.length > 3) {
-      push([], [n]);
-      const mid = n.k.length >> 1,
-        sep = n.k[mid],
-        r: BtNode = { k: n.k.slice(mid + 1), c: n.c.slice(mid + 1) };
-      n.k = n.k.slice(0, mid);
-      n.c = n.c.slice(0, mid + 1);
-      let p = path.pop();
-      if (!p) {
-        p = { k: [], c: [n] };
-        root = p;
-      }
-      const i = p.c.indexOf(n);
-      p.k.splice(i, 0, sep);
-      p.c.splice(i + 1, 0, r);
-      push([sep], [n, r, p]);
-      n = p;
-    }
-  }
-  push([], []);
-  BT_FRAMES.push(...[...BT_FRAMES].reverse());
-}
-
-/** B木の図柄の 1 秒あたりのコマ数 */
-const BT_FPS = 5;
-
-export const loop = 52 / BT_FPS;
-
-/* B木: 枠のある箱の木。キーで箱が埋まり、あふれると分かれて中央のキーが親へ上がる */
+/* B 木: 次数 5。1・2・4・5 の箱へ 3 が入ってあふれ（破線）、1・2 と 4・5 の箱に割れて、3 が新しい根へ上がる。
+   動かすと逆にたどって 4 つの箱へ戻し、もう一度 3 を入れる。止まっている絵は割れた直後 */
 export function art(t: number): string {
-  if (!BT_FRAMES.length) btFrames();
-  /* 止まった絵は 3 段の木で、キーが親へ上がった所 */
-  const deep = (n: BtNode): number => (n.c.length ? 1 + deep(n.c[0]) : 1),
-    start = BT_FRAMES.findIndex((q) => q.w.length === 3 && deep(q.root) === 3),
-    f = BT_FRAMES[(start + Math.floor(t * BT_FPS)) % BT_FRAMES.length],
-    SLOTS = 3,
-    GAP = 2.5,
-    GY = 16.5,
-    CH = 8,
-    leaves: BtNode[] = [],
-    walk = (n: BtNode): void => {
-      if (n.c.length) n.c.forEach(walk);
-      else leaves.push(n);
-    };
-  walk(f.root);
-  const L = leaves.length,
-    cw = Math.min(6.5, (114 - GAP * (L - 1)) / (L * SLOTS)),
-    lw = cw * SLOTS,
-    x0 = 3 + (114 - L * lw - (L - 1) * GAP) / 2,
-    rect = (x: number, y: number, w: number, h: number): string => `M${r1(x)} ${r1(y)}h${r1(w)}v${r1(h)}h${r1(-w)}Z`;
-  let i = 0,
-    lines = '',
-    box = '',
-    wrote = '',
-    base = '',
-    hit = '';
-  const place = (n: BtNode, l: number): number => {
-    let x: number;
-    if (n.c.length) {
-      const xs = n.c.map((c) => place(c, l + 1));
-      x = (xs[0] + xs[xs.length - 1]) / 2;
-      xs.forEach((cx, j) => {
-        lines += `M${r1(x - lw / 2 + j * cw)} ${r1(3 + l * GY + CH)}L${r1(cx)} ${r1(3 + (l + 1) * GY)}`;
-      });
-    } else x = x0 + i++ * (lw + GAP) + lw / 2;
-    const left = x - lw / 2,
-      y = 3 + l * GY,
-      d = rect(left, y, Math.max(SLOTS, n.k.length) * cw, CH);
-    if (f.w.includes(n)) wrote += d;
-    else box += d;
-    n.k.forEach((v, j) => {
-      const q = rect(left + j * cw + 0.8, y + 0.8, cw - 1.6, CH - 1.6);
-      if (f.hot.includes(v)) hit += q;
-      else base += q;
-    });
-    return x;
-  };
-  place(f.root, 0);
-  return P('c t', lines) + P('c t', box) + (wrote ? P('a', wrote) : '') + P('fc', base) + (hit ? P('fa', hit) : '');
+  const u = mod(t, loop),
+    /* sp: 割れた割合、put: 3 が箱に入った割合 */
+    sp = u < 1.2 ? 1 : u < 2 ? 1 - ease((u - 1.2) / 0.8) : u < 4.1 ? 0 : ease((u - 4.1) / 0.9),
+    put = u < 2.1 ? 1 : u < 2.6 ? 1 - ease((u - 2.1) / 0.5) : u < 3 ? 0 : ease((u - 3) / 0.5),
+    full = put >= 1 && sp <= 0,
+    xs = [0, 30 - 24 * sp, 42 - 24 * sp, 54, 54 + 12 * put, 66 + 12 * put],
+    y3 = sp > 0 ? Y + (TY - Y) * sp : Y - 27 * (1 - put);
+  let s = '';
+  if (sp > 0) {
+    const o = ` opacity="${r1(sp)}"`;
+    s +=
+      P('c', `M54 ${TY + H}L${r1(30)} ${Y}M66 ${TY + H}L90 ${Y}`, o) +
+      `<g${o}>${P('fs', box(54, TY, 48))}${P('c t', `M66 ${TY}v${H}M78 ${TY}v${H}M90 ${TY}v${H}`)}</g>`;
+    const lx = 30 - 24 * sp,
+      w = 24 + 24 * sp;
+    s += P('fs', box(lx, Y, w)) + P('fs', box(66, Y, w));
+    let g = `M${r1(lx + W)} ${Y}v${H}M78 ${Y}v${H}`;
+    if (sp > 0.5) g += `M${r1(lx + 24)} ${Y}v${H}M90 ${Y}v${H}`;
+    if (sp > 0.98) g += `M${r1(lx + 36)} ${Y}v${H}M102 ${Y}v${H}`;
+    s += P('c t', g);
+    /* 3 が抜けた跡から上への矢印 */
+    if (u < 1.2 || u > 4) s += P('a', `M60 ${Y + H - 2}V24.5`) + P('fa', 'M60 19.4l-4 6h8Z');
+  } else {
+    const w = 48 + 12 * put;
+    s += `${P('hd', box(30, Y, w))}<g opacity=".16">${P('fc', box(30, Y, w))}</g>`;
+    s += P(full ? 's0 w' : 'c', box(30, Y, w), full ? ' stroke-dasharray="5 3"' : '');
+    let g = `M42 ${Y}v${H}M54 ${Y}v${H}M66 ${Y}v${H}`;
+    if (put >= 1) g += `M78 ${Y}v${H}`;
+    s += P('c t', g);
+  }
+  [1, 2, 4, 5].forEach((q) => {
+    s += P('c', `M${r1(xs[q] + 3.5)} ${Y + 2.5}${DG[q]}`);
+  });
+  const o3 = sp > 0 ? 1 : Math.min(1, put * 2.5);
+  if (o3 > 0) s += `<g opacity="${r1(o3)}">${P('fa', box(54, y3, W))}${cut(THREE, 57.5, y3 + 2.5)}</g>`;
+  return s;
 }

@@ -1,22 +1,30 @@
-import { fx, P, r1, TAU } from '../draw';
+import { fx, gbDot, P, r1, TAU } from '../draw';
 
-export const loop = 4;
+export const loop = 5;
 
-/*
- * 標本化定理: 同じ標本の点を通る速い波（原音）と遅い波（復元した波）。
- * 位相が進むと遅い波が大きく滑り、点は上下するだけ。1 周 4 秒を 12 コマ/秒で描く
- */
+/* 標本化定理: 上が原音と標本、下が同じ標本から復元した波。サンプリング周波数が原音の 2 倍を下回ると、
+   復元されるのは fs − f の低い波になる。止まっている絵は fs = 1.2 f */
+const N = 6,
+  X0 = 5,
+  W = 111;
 export function art(t: number): string {
-  const th = (TAU * Math.floor(t * 12 + 1e-9)) / 48,
-    dx = 8,
-    y = (v: number) => 24 - 17 * v,
-    fast = (x: number) => y(Math.sin((TAU * 1.125 * (x - 4)) / dx + th)),
-    slow = (x: number) => y(Math.sin((TAU * 0.125 * (x - 4)) / dx + th));
-  let st = '';
-  for (let n = 0; n < 15; n++) {
-    const x = 4 + n * dx,
-      v = slow(x);
-    st += `${P('c t', `M${x} 24V${r1(v)}`)}<circle class="c" cx="${x}" cy="${r1(v)}" r="0.9"/>`;
+  const q = 1.9 - 0.7 * Math.cos((TAU * t) / loop),
+    f = N / W,
+    fs = q * f,
+    g = q < 2 ? fs - f : f,
+    at =
+      (k: number, c: number) =>
+      (x: number): number =>
+        c - 8.5 * Math.cos(TAU * k * (x - X0)),
+    up = at(f, 12.5),
+    dn = at(g, 35.5);
+  let link = '',
+    a = '',
+    b = '';
+  for (let x = X0; x <= X0 + W + 0.01; x += 1 / fs) {
+    link += `M${r1(x)} ${r1(up(x))}V${r1(dn(x))}`;
+    a += gbDot('fb', x, up(x), 2);
+    b += gbDot('fa', x, dn(x), 2);
   }
-  return P('b t', fx(fast, 4, 116, 240)) + P('a', fx(slow, 4, 116, 120)) + st;
+  return P('c t', link) + P('b', fx(up, X0, X0 + W, 150)) + P('a', fx(dn, X0, X0 + W, 90)) + a + b;
 }

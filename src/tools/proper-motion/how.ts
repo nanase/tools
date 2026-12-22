@@ -1,12 +1,12 @@
 /**
  * しくみの枠の 6 つの図。止まっているときは完成した絵で、図を押すと初めから順に進んでくり返す（lib/ui/how-anim.ts）。
- * 図の数値は proper-motion-fixed.ts の星（HYG の位置と速度）から計算する
+ * 図の数値は fixed.ts の星（HYG の位置と速度）から計算する
  */
 
 import { cross, unit, type Vec3 } from '@lib/astro/vec';
-import { FIXED } from '@lib/cards/shared/proper-motion-fixed';
 import { type HowFig, mountHowAnim } from '@lib/ui/how-anim';
 import { cssVars } from '@lib/ui/theme';
+import { FIXED } from './fixed';
 import { GAL } from './format';
 import { NOW, poleAt, speeds } from './model';
 

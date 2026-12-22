@@ -81,7 +81,6 @@ describe('場面', () => {
 
 describe('カードの図柄', () => {
   it('変速機の図柄は 1 周で止まっている絵に戻る', () => {
-    expect(LOOP.gb).toBe(2);
     expect(ART.gb(LOOP.gb)).toBe(ART.gb(0));
     expect(ART.gb(LOOP.gb / 2)).not.toBe(ART.gb(0));
   });

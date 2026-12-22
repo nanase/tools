@@ -1,4 +1,4 @@
-import { gbDot, gbGear, mod, P, pl, TAU } from '../draw';
+import { gbDot, mod, P, pl, TAU } from '../draw';
 
 /* ===== 振り子時計（pcl）: 輪列・がんぎ車とアンクル・振り子・文字盤。12 コマ/秒、1 往復 1 秒、1 周 2 秒 ===== */
 const PCL_FPS = 12;
@@ -14,6 +14,25 @@ function pclSteps(k: number): number {
     q = Math.floor((k + half / 2) / half),
     u = mod(k + half / 2, half);
   return mod(q * 0.5 + (u === 0 ? -0.15 : 0), 2);
+}
+
+/** 歯車の輪郭（台形の歯）。中心 (cx, cy)・ピッチ円の半径 r・歯数 z・回転角 ph */
+function pclGear(cx: number, cy: number, r: number, z: number, ph: number): string {
+  const m = (2 * r) / z,
+    ra = r + m * 0.9,
+    rr = r - m,
+    pa = TAU / z;
+  const pts: [number, number][] = [];
+  for (let k = 0; k < z; k++)
+    for (const [rad, u] of [
+      [rr, -0.5],
+      [rr, -0.27],
+      [ra, -0.14],
+      [ra, 0.14],
+      [rr, 0.27],
+    ] as const)
+      pts.push([cx + rad * Math.cos(ph + (k + u) * pa), cy + rad * Math.sin(ph + (k + u) * pa)]);
+  return `${pl(pts)}Z`;
 }
 
 /** のこぎり歯のがんぎ車（先端が回る向きに傾く） */
@@ -48,8 +67,8 @@ export function art(t: number): string {
     th = 0.22 * Math.cos((TAU * k) / PCL_FPS),
     step = pclSteps(k),
     g = step / 2;
-  let s = P('b', gbGear(22, 30, 14, 28, (-g * TAU) / 28 + 0.05)) + gbDot('b', 22, 30, 2);
-  s += P('b', gbGear(45, 18, 8, 16, (g * TAU) / 16 + 0.2)) + gbDot('b', 45, 18, 1.5);
+  let s = P('b', pclGear(22, 30, 14, 28, (-g * TAU) / 28 + 0.05)) + gbDot('b', 22, 30, 2);
+  s += P('b', pclGear(45, 18, 8, 16, (g * TAU) / 16 + 0.2)) + gbDot('b', 45, 18, 1.5);
   s += P('a', pclSaw(64, 26, 10, 15, -Math.PI / 2 + (step * TAU) / 15)) + gbDot('a', 64, 26, 1.8);
   s += P('a', pclAnchor(64, 9, 64, 26, 10, -th));
   const [bx, by] = pclAt(64, 9, 36, Math.PI / 2 - th);

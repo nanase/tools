@@ -1,24 +1,26 @@
-import { mod, P } from '../draw';
+import { fx, P, r1, TAU } from '../draw';
 
 export const loop = 2;
 
-/* 水晶発振回路: インバータ・水晶・C1・C2 のピアス型の回路。水晶の両端が逆向きに揺れるので、XIN 側と右端の色が
-     4 コマ/s で入れ替わる。右は出力の矩形波で、左へ流れる（12 コマ/s、2 秒で 1 周） */
+/* 水晶振動子（HC-49/S）と、発振中の両端の波。缶の窓から、足の先のばねに支えられた水晶の板と電極が見える。
+   板は厚みすべり振動で、表の電極（黄）と裏の電極（青）が左右の逆へずれる。両端の電圧も逆相になる */
 export function art(t: number): string {
-  const f = Math.floor(t * 12 + 1e-9) / 12,
-    k = Math.floor(f * 4) % 2,
-    L = k ? 'c' : 'a',
-    R = k ? 'a' : 'c';
-  let s = P(L, 'M26 10H44M26 10V30H45') + P(R, 'M62 10H74V30H55');
-  s += P('c', 'M44 3V17L58 10Z') + P('c t', 'M59.5 10a1.5 1.5 0 1 0 0.01 0');
-  /* 水晶の記号 */
-  s += P('c', 'M45 24V36M55 24V36') + P('c', 'M47.5 26h5v8h-5Z');
-  s += P(L, 'M26 30V36M20 36H32') + P(R, 'M74 30V36M68 36H80');
-  s += P('c', 'M20 40H32M68 40H80M26 40V44H74V40');
-  let d = '';
-  for (let x = 86; x <= 116; x += 0.25) {
-    const v = mod(Math.floor((x - 86) / 9 + f * 4 + 1e-9), 2) ? 28 : 14;
-    d += `${x === 86 ? 'M' : 'L'}${x} ${v}`;
-  }
-  return s + P('b', d);
+  const w = (TAU * 2 * t) / loop,
+    d = 2.2 * Math.cos(w),
+    y = (q: number) => (x: number) => 24 - q * 15 * Math.cos(((x - 77) / 19.6) * TAU - w);
+  return (
+    P('a', 'M20 31V45') +
+    P('b', 'M52 31V45') +
+    P('hd', 'M7 28V14Q7 4 17 4H55Q65 4 65 14V28Z') +
+    P('fc', 'M7 28V14Q7 4 17 4H55Q65 4 65 14V28Z', ' style="opacity:.28"') +
+    P('hd', 'M11 26V15Q11 7.5 18.5 7.5H53.5Q61 7.5 61 15V26Z') +
+    P('c', 'M7 28V14Q7 4 17 4H55Q65 4 65 14V28') +
+    P('c t', 'M11 26V15Q11 7.5 18.5 7.5H53.5Q61 7.5 61 15V26Z') +
+    '<rect class="fb" x="17.5" y="10" width="37" height="13.5" opacity=".22"/><rect class="c" x="17.5" y="10" width="37" height="13.5"/>' +
+    `<rect class="fb" x="${r1(26.5 - d)}" y="12.5" width="19" height="8.5" opacity=".7"/><rect class="hd" x="${r1(26.5 + d)}" y="12.5" width="19" height="8.5"/><rect class="fa" x="${r1(26.5 + d)}" y="12.5" width="19" height="8.5" opacity=".85"/>` +
+    P('c', 'M20 28V26L14.5 22.5V16.7H17.5M52 28V26L57.5 22.5V16.7H54.5') +
+    '<rect class="fs" x="4" y="27.5" width="64" height="4" rx="1.5"/>' +
+    P('b', fx(y(-1), 77, 116, 40)) +
+    P('a', fx(y(1), 77, 116, 40))
+  );
 }
