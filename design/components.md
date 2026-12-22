@@ -124,6 +124,8 @@
 - `Collapsible.astro`・`Panel.astro`・`More.astro`・`PageTitle.astro`・`RelatedTools.astro`
   - 動作は `lib/page/tool-page.ts` の `initToolPage()` が、ページに 1 度だけまとめて受け持つ
   - 部品は `data-fold` などの目印だけを持つ
+- `ShareMenu.astro`
+  - `PageTitle` が置く。相手の `lib/page/share.ts` は、ビルド時に共有先のリンクと写す本文も作る
 - `ToolLayout.astro`
   - ツールのページの枠で、`SiteLayout` に `PageTitle`・`RelatedTools`・`Toast` を足す
   - ページは `id` を渡し、ページ名は `data/tools.ts` の `t` から引く

@@ -125,10 +125,14 @@ export function initChapterNav(root: HTMLElement, o: ChapterNavOpts): void {
       menu.focus();
       return;
     }
-    // ← → で前後へ。入力欄・スライダー・図・修飾キーのときは使わない（図では点を動かす）
+    // ← → で前後へ。入力欄・スライダー・図・共有のメニュー・修飾キーのときは使わない（図では点を動かす）
     if ((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
     const t = e.target;
-    if (!(t instanceof Element) || t.closest('input,textarea,select,[contenteditable],svg,canvas') || !list.hidden)
+    if (
+      !(t instanceof Element) ||
+      t.closest('input,textarea,select,[contenteditable],svg,canvas,[popover]') ||
+      !list.hidden
+    )
       return;
     e.preventDefault();
     go(cur + (e.key === 'ArrowRight' ? 1 : -1));
