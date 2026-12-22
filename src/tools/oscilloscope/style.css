@@ -1,19 +1,78 @@
 /* オシロスコープのページだけのスタイル（共通は src/styles/site.css、入力とモニタの枠は src/styles/audio-input.css） */
 
-/* 枠の並び。スマホは 入力 → モニタ → 波形 → 測定 → 式。
-   PC は左の列に 入力・モニタ・測定、右の列に 波形（リサジューと切り替え） */
-.a-in{order:1}.a-snd{order:2}.a-wave{order:3}.a-out{order:4}.a-thy{order:5}
+/* 並び。スマホは 画面 → 入力 → モニタ → 画面の設定 → 軸・トリガ → 測定 → 式。
+   PC は左に画面を大きく置き（スクロールしても残る）、右の列に入力・設定・測定 */
+.a-wave{order:1}.a-in{order:2}.a-snd{order:3}.osc-scr{order:5}.a-set{order:6}.a-out{order:7}.a-thy{order:8}
+/* 波形では、線を見ながら読む測定を設定より上に置く */
+[data-view="yt"] .a-out{order:4}
 @media (--pc){
-  .tgrid{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+  .tgrid{grid-template-columns:minmax(0,1fr) 384px}
+  .tgrid[data-l]>.c1{align-self:stretch}
+  .a-wave{position:sticky;top:calc(var(--rail-h) + 10px)}
 }
+
+/* 画面。「暗い」では、明るい配色でも暗い地の色に差し替える */
+#scr{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:var(--r);background:var(--screen)}
+#scr[data-back="dark"]{--screen:var(--vf-screen);--grid:var(--vf-grid);--grid-2:var(--vf-grid-2);--screen-ink:var(--vf-ink-2);--ch1:var(--vf-ch1);--ch2:var(--vf-ch2);border-color:var(--vf-line-2)}
+#scr .scope{padding:0;border:0;background:none;box-shadow:none}
+#scr .cv{margin:0 auto}
+#scr .cv svg text{font-size:7.5px}
+@media (--max-559){#scr .cv svg text{font-size:12px}}
+#scr .cv>[hidden]{display:none}
+#scr canvas{z-index:1;pointer-events:none;left:0;top:0;width:100%;height:100%}
+#scr #x-cv{left:calc(100% * 8 / 336);top:calc(100% * 8 / 336);width:calc(100% * 320 / 336);height:calc(100% * 320 / 336)}
+/* リサジューは正方形。高さが画面に収まるところまで大きくする */
+[data-view="xy"] #scr .cv{max-width:max(300px,60dvh)}
+@media (--pc){[data-view="xy"] #scr .cv{max-width:max(300px,calc(100dvh - var(--rail-h) - 184px))}}
+#scr[data-grat="dim"] :is(.gl,.gb,.xyl,.mkl){opacity:.5}
+#scr[data-grat="off"] :is(.gl,.gb,.xyl,.mkl){display:none}
+#scr .fs-btn{opacity:.55}
+#scr .fs-btn:is(:hover,:focus-visible){opacity:1}
+#scr[data-back="auto"]:not(.fs-on) .fs-btn{background:none;color:var(--ink)}
+
+/* 全画面。sticky の重なりの中に閉じ込められないよう、開いている間は外す */
+.a-wave:has(.fs-on){position:static}
+#scr.fs-on{display:grid;place-items:center;border:0;border-radius:0}
+#scr.fs-on .cv{width:min(100vw,100vh * 462 / 354);max-width:none}
+[data-view="xy"] #scr.fs-on .cv{width:min(100vw,100vh);max-width:none}
+/* 操作を開いている間は、重ならないよう絵を左へ寄せる */
+@media (--pc) and (min-aspect-ratio:1/1){
+  #scr.fs-on:has(.fs-pop:not(.shut)){padding-right:396px}
+  #scr.fs-on:has(.fs-pop:not(.shut)) .cv{width:min(100vw - 396px,100vh * 462 / 354)}
+  [data-view="xy"] #scr.fs-on:has(.fs-pop:not(.shut)) .cv{width:min(100vw - 396px,100vh)}
+  #scr.fs-on:has(.fs-pop:not(.shut)) .osc-play{right:396px}
+}
+
+/* 選んでいない表示の読み値と図 */
+[data-view="yt"] :is(#b-xy,#x-svg),[data-view="xy"] :is(#b-yt,#w-svg,#w-rdbar){display:none}
+/* 表示と描き方で使わない行（全画面で操作の中へ移しても効くよう、行の id で選ぶ） */
+[data-kind="dg"] :is(#p-ti,#p-tiy,#p-bd,#p-ba,#p-bi,#p-bw,#p-bv,#p-bg),
+[data-kind="an"] :is(#p-xl,#p-xp),
+[data-view="yt"] #p-ti,
+[data-view="xy"] #p-tiy{display:none}
+/* 全画面の操作: ファイルでは再生位置と音量、テスト信号では音量だけを出す */
+#scr:not([data-src="file"]) #p-file,#scr[data-src="mic"] #p-vol{display:none}
+[data-kind="dg"] #p-gr,[data-kind="an"] #p-xr{border-bottom:0}
+
+/* 読み終えて待っている間の再生ボタンと、RUN を切っている印 */
+.osc-play{position:absolute;inset:0;z-index:3;margin:auto;display:grid;place-items:center;width:72px;height:72px;padding:0;border:1px solid var(--vf-edge-2);border-radius:50%;background:var(--vf-shade);color:var(--vf-tag-ink);cursor:pointer}
+.osc-play:hover{background:var(--vf-shade-2)}
+.osc-play:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+.osc-play svg{width:34px;height:34px;fill:currentColor}
+.osc-stop{position:absolute;left:10px;top:10px;z-index:3;padding:3px 8px;border-radius:4px;background:var(--warn);color:#fff;font:700 12px/1.3 var(--mono)}
+:is(.osc-play,.osc-stop)[hidden]{display:none}
+/* ファイルを画面へ落とすとき */
+.osc-drop{position:absolute;inset:0;z-index:5;display:none;place-items:center;margin:0;background:var(--vf-shade);color:var(--vf-tag-ink);font-weight:700;pointer-events:none}
+[data-drop]>.osc-drop{display:grid}
 
 /* 表示窓: トリガレベルの線（動かしている間だけ）とつまみ */
 .th{stroke-width:1;stroke-dasharray:3 4;opacity:.8}
 .st1{stroke:var(--ch1)}.st2{stroke:var(--ch2)}
 #w-tlm{cursor:ns-resize}
-
-/* リサジュー: 正方形の表示窓（8 × 8 div）に、線を描くキャンバスを重ねる */
-#v-xy .scope{max-width:440px;margin:0 auto}
-.cv-xy canvas{left:calc(100% * 16 / 352);top:calc(100% * 16 / 352);width:calc(100% * 320 / 352);height:calc(100% * 320 / 352)}
 .scope text.xyl{opacity:.8}
 .mkl{stroke:var(--screen-ink);stroke-width:1;stroke-dasharray:5 4;opacity:.45}
+
+/* ファイルの行: ボタンが 2 つ並ぶので、項目名の下の段いっぱいに置く */
+#p-file{grid-template-columns:var(--sw) minmax(0,1fr) 24px;grid-template-areas:"sym name rst" ". val val" ". sub sub";row-gap:4px}
+#p-file .c-val .seg{max-width:360px}
+#p-file .c-val .seg button:not(:last-child){border-right:1px solid var(--line);border-radius:5px 0 0 5px}

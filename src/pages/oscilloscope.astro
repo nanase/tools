@@ -1,8 +1,8 @@
 ---
 import ChoiceRow from '@components/ChoiceRow.astro';
 import Collapsible from '@components/Collapsible.astro';
+import FsButton from '@components/FsButton.astro';
 import LedToggle from '@components/LedToggle.astro';
-import More from '@components/More.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
 import ReadBar from '@components/ReadBar.astro';
@@ -13,18 +13,92 @@ import '../tools/oscilloscope/style.css';
 import InputPanel from '@components/InputPanel.astro';
 import MonitorPanel from '@components/MonitorPanel.astro';
 import Seg from '@components/Seg.astro';
-import { HY, MODES, P, POS, XL, XR } from '../tools/oscilloscope/params';
+import { BEAM, HY, MODES, P, POS, TINTS, VOL, XL, XR } from '../tools/oscilloscope/params';
 import Theory from '../tools/oscilloscope/Theory.astro';
 
 const pct = (v: number) => `${v * 100} %`;
+const TINT_SUB = '光の色だけを変える。残る時間は「残光の長さ」で決める';
 ---
 <ToolLayout id="oscilloscope" note="音声はこの端末の中だけで処理し、送信しません。">
-  <Fragment slot="desc">マイクや音楽ファイルの音を、オシロスコープのように波形で表示します。トリガで波形を止めて見られ、L と R を X-Y に描くリサジューも出せます。</Fragment>
+  <Fragment slot="desc">マイクや音楽ファイルの音を、オシロスコープのように波形で表示します。トリガで波形を止めて見られ、L と R を X-Y に描くリサジューも出せます。オシロスコープミュージックのファイルを開くと、音に合わせて絵が動きます。</Fragment>
 
-  <div class="tgrid" data-l="cols">
+  <div class="tgrid" data-l="cols" id="grid" data-view="yt" data-kind="dg">
     <div class="col c1">
-      <InputPanel ratio />
-      <MonitorPanel />
+      <Panel hid="hd-wave" title="波形" class="a-wave">
+        <div slot="aux" class="pbar" id="w-bar">
+          <Seg id="p-view" label="表示" choices={[['yt', '波形', '時間に対する波形'], ['xy', 'リサジュー', 'CH1 と CH2 を X-Y に描く']]} value="yt" />
+          <LedToggle id="runO" label="RUN" on title="表示の停止・再開" />
+        </div>
+        <div class="sbar" id="b-yt">
+          <button type="button" class="tg" id="ch1" aria-pressed="true" title="CH1（L）"><i class="sw" aria-hidden="true"></i>CH1 L <b class="s-vd hw" data-ph="0.005">0.2</b>/div</button>
+          <button type="button" class="tg" id="ch2" aria-pressed="true" title="CH2（R）"><i class="sw c2" aria-hidden="true"></i>CH2 R <b class="s-vd hw" data-ph="0.005">0.2</b>/div</button>
+          <span class="stag">H <b class="hw" id="s-hd" data-ph="500 μs">200 μs</b>/div</span>
+          <span class="stag">TRIG <b class="hw" id="s-trig" data-ph="CH1 ↑ −0.00">CH1 ↑ ±0.00</b></span>
+          <span class="stag st"><b class="hw" id="s-st" data-ph="NO INPUT">AUTO</b></span>
+        </div>
+        <div class="sbar" id="b-xy">
+          <span class="stag" id="x-ax">X <b>CH1</b> Y <b>CH2</b></span>
+          <span class="stag"><b id="x-dv">0.25</b>/div</span>
+          <span class="stag">CORR <b class="hw" id="x-corr" data-ph="+0.00">—</b></span>
+        </div>
+        <div id="scr" data-back="auto" data-grat="on">
+          <div class="cv scope">
+            <canvas id="b-cv" hidden></canvas>
+            <canvas id="x-cv" width="320" height="320" hidden></canvas>
+            <svg viewBox="-50 -14 462 354" id="w-svg" role="img" aria-label="波形">
+              <defs><clipPath id="w-clip"><rect x="0" y="0" width="400" height="320"/></clipPath></defs>
+              <g set:html={gridSvg(8)} />
+              <path class="th" id="w-th"/>
+              <g clip-path="url(#w-clip)"><path class="t2 c2x" id="w-t2"/><path class="t1 c1x" id="w-t1"/></g>
+              <path class="cur" id="w-cur"/>
+              <g id="w-axes"></g>
+            </svg>
+            <svg viewBox="-8 -8 336 336" id="x-svg" role="img" aria-label="リサジュー図形"></svg>
+          </div>
+          <span class="osc-stop" id="stopTag" hidden>STOP</span>
+          <button type="button" class="osc-play" id="bigPlay" aria-label="再生" title="再生" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg></button>
+          <p class="osc-drop" aria-hidden="true">ここにドロップして再生</p>
+          <FsButton id="fsBtn" />
+        </div>
+        <div id="w-rdbar"><ReadBar id="w-rd" ph="t −12.3 ms   CH1 −0.123   CH2 −0.123" /></div>
+      </Panel>
+    </div>
+
+    <div class="col c2">
+      <InputPanel ratio song />
+      <MonitorPanel vol={VOL} />
+      <Panel hid="hd-scr" title="画面" class="osc-scr">
+        <Seg slot="aux" id="p-kind" label="描き方" choices={[['dg', 'デジタル', '決めた長さの線を毎回描き直す'], ['an', 'アナログ', '電子ビームの光と残光で描く']]} value="dg" />
+        <p class="msg er in-msg" id="m-kind" aria-live="polite" hidden></p>
+        <div class="ptab">
+          <ChoiceRow k="bk" name="画面の色" sub="サイトの配色が明るいときの画面の色" choices={[['auto', '配色に合わせる'], ['dark', '暗い']]} value="auto" />
+          <ChoiceRow k="gr" name="目盛り" choices={[['on', '出す'], ['dim', '薄く'], ['off', '隠す']]} value="on" />
+          <ChoiceRow k="ti" name="線の色" sub={TINT_SUB} choices={TINTS.filter(([v]) => v !== 'ch')} value="green" layout="chips" />
+          <ChoiceRow k="tiy" name="線の色" sub={TINT_SUB} choices={TINTS} value="ch" layout="chips" />
+          {BEAM.map((d) => <ParamRow d={d} />)}
+        </div>
+      </Panel>
+      <Panel hid="hd-xy" title="リサジューの設定" class="a-set" hidden>
+        <div class="ptab">
+          <ChoiceRow k="xm" name="軸" sub="X-Y: 横に CH1、縦に CH2。M-S: 45° 回し、L だけの音を左上、R だけの音を右上、モノラルの音を縦の線に描く" choices={[['xy', 'X-Y'], ['ms', 'M-S']]} value="xy" />
+          <ChoiceRow k="xr" name="表示範囲" sub="中心から端までの振幅（フルスケールを 1 とする）" choices={XR.map((v) => [v, `±${v}`] as const)} value={1} />
+          <ChoiceRow k="xl" name="描く長さ" sub="直近のこの時間の音を線でつなぐ" choices={XL.map((v) => [v, `${v * 1000} ms`] as const)} value={0.02} layout="chips" />
+          <ChoiceRow k="xp" name="残光" sub="前に描いた線を薄くしながら残す" choices={[['off', 'なし'], ['short', '短い'], ['long', '長い']]} value="short" />
+        </div>
+      </Panel>
+      <Panel hid="hd-yt" title="時間軸とトリガ" class="a-set">
+        <div class="ptab">
+          <ParamRow d={P.hd} />
+          <ParamRow d={P.vd} />
+          <ChoiceRow k="lay" name="CH1 と CH2" sub="分けると CH1 を上、CH2 を下へ 2 div ずつ" choices={[['ov', '重ね'], ['sp', '分割']]} value="ov" />
+          <ChoiceRow k="tp" name="トリガ位置" sub="トリガの時刻（▼）を表示窓の左から何 % に置くか" choices={POS.map((v) => [v, pct(v)] as const)} value={0.1} layout="chips" />
+          <ChoiceRow k="tm" name="トリガモード" sub="AUTO: トリガがなければそのまま流す。NORMAL: トリガが来るまで前の波形を残す。SINGLE: 1 回だけ取り込んで止める" choices={MODES} value="auto" />
+          <ChoiceRow k="ts" name="トリガソース" choices={[['1', 'CH1（L）'], ['2', 'CH2（R）']]} value="1" />
+          <ChoiceRow k="tsl" name="トリガスロープ" sub="両方向: 立ち上がり・立ち下がりのどちらでも、レベルを横切ればトリガする。レベルが 0 ならゼロ点交差" choices={[['up', '↑ 立ち上がり'], ['down', '↓ 立ち下がり'], ['both', '↕ 両方向']]} value="up" layout="chips" />
+          <ParamRow d={P.tl} />
+          <ChoiceRow k="tn" name="ノイズ除去" sub="波形がレベルからこの幅だけ離れるまで、次のトリガを受け付けない" choices={(Object.keys(HY) as (keyof typeof HY)[]).map((k) => [k, k === 'off' ? 'なし' : `${k === 'lo' ? '弱' : '強'} ${HY[k]}`] as const)} value="lo" />
+        </div>
+      </Panel>
       <Panel hid="hd-out" title="測定" class="a-out">
         <span slot="aux" class="aux" id="o-aux">CH1</span>
         <dl class="metrics">
@@ -36,71 +110,6 @@ const pct = (v: number) => `${v * 100} %`;
           <div class="m"><dt>CH1 ピーク</dt><dd id="o-p1">—</dd></div>
           <div class="m"><dt>CH2 ピーク</dt><dd id="o-p2">—</dd></div>
         </dl>
-      </Panel>
-    </div>
-
-    <div class="col c2">
-      <Panel hid="hd-wave" title="波形" class="a-wave">
-        <div slot="aux" class="pbar">
-          <Seg id="p-view" label="表示" choices={[['yt', '波形', '時間に対する波形'], ['xy', 'リサジュー', 'CH1 と CH2 を X-Y に描く']]} value="yt" />
-          <LedToggle id="runO" label="RUN" on title="表示の停止・再開" />
-        </div>
-
-        <div id="v-yt">
-          <div class="sbar">
-            <button type="button" class="tg" id="ch1" aria-pressed="true" title="CH1（L）"><i class="sw" aria-hidden="true"></i>CH1 L <b class="s-vd hw" data-ph="0.005">0.2</b>/div</button>
-            <button type="button" class="tg" id="ch2" aria-pressed="true" title="CH2（R）"><i class="sw c2" aria-hidden="true"></i>CH2 R <b class="s-vd hw" data-ph="0.005">0.2</b>/div</button>
-            <span class="stag">H <b class="hw" id="s-hd" data-ph="500 μs">200 μs</b>/div</span>
-            <span class="stag">TRIG <b class="hw" id="s-trig" data-ph="CH1 ↑ −0.00">CH1 ↑ ±0.00</b></span>
-            <span class="stag st"><b class="hw" id="s-st" data-ph="NO INPUT">AUTO</b></span>
-          </div>
-          <div class="scope" id="w-scope">
-            <svg viewBox="-50 -14 462 354" id="w-svg" role="img" aria-label="波形">
-              <defs><clipPath id="w-clip"><rect x="0" y="0" width="400" height="320"/></clipPath></defs>
-              <g set:html={gridSvg(8)} />
-              <path class="th" id="w-th"/>
-              <g clip-path="url(#w-clip)"><path class="t2 c2x" id="w-t2"/><path class="t1 c1x" id="w-t1"/></g>
-              <path class="cur" id="w-cur"/>
-              <g id="w-axes"></g>
-            </svg>
-          </div>
-          <ReadBar id="w-rd" ph="t −12.3 ms   CH1 −0.123   CH2 −0.123" />
-          <More id="g-yt" title="表示とトリガの設定"><div class="ana2">
-            <div class="ptab">
-              <ParamRow d={P.hd} />
-              <ParamRow d={P.vd} />
-              <ChoiceRow k="lay" name="CH1 と CH2" sub="分けると CH1 を上、CH2 を下へ 2 div ずつ" choices={[['ov', '重ね'], ['sp', '分割']]} value="ov" />
-              <ChoiceRow k="tp" name="トリガの位置" sub="トリガの時刻（▼）を表示窓の左から何 % に置くか" choices={POS.map((v) => [v, pct(v)] as const)} value={0.1} layout="chips" />
-            </div>
-            <div class="ptab">
-              <ChoiceRow k="tm" name="トリガのモード" sub="AUTO: トリガがなければそのまま流す。NORMAL: トリガが来るまで前の波形を残す。SINGLE: 1 回だけ取り込んで止める" choices={MODES} value="auto" />
-              <ChoiceRow k="ts" name="トリガのソース" choices={[['1', 'CH1（L）'], ['2', 'CH2（R）']]} value="1" />
-              <ChoiceRow k="tsl" name="トリガのスロープ" sub="両方向: 立ち上がり・立ち下がりのどちらでも、レベルを横切ればトリガする。レベルが 0 ならゼロ点交差" choices={[['up', '↑ 立ち上がり'], ['down', '↓ 立ち下がり'], ['both', '↕ 両方向']]} value="up" layout="chips" />
-              <ParamRow d={P.tl} />
-              <ChoiceRow k="tn" name="ノイズ除去" sub="波形がレベルからこの幅だけ離れるまで、次のトリガを受け付けない" choices={(Object.keys(HY) as (keyof typeof HY)[]).map((k) => [k, k === 'off' ? 'なし' : `${k === 'lo' ? '弱' : '強'} ${HY[k]}`] as const)} value="lo" />
-            </div>
-          </div></More>
-        </div>
-
-        <div id="v-xy" hidden>
-          <div class="sbar">
-            <span class="stag" id="x-ax">X <b>CH1</b> Y <b>CH2</b></span>
-            <span class="stag"><b id="x-dv">0.25</b>/div</span>
-            <span class="stag">CORR <b id="x-corr">—</b></span>
-          </div>
-          <div class="scope">
-            <div class="cv cv-xy">
-              <canvas id="x-cv" width="320" height="320"></canvas>
-              <svg viewBox="-16 -16 352 352" id="x-svg" role="img" aria-label="リサジュー図形"></svg>
-            </div>
-          </div>
-          <More id="g-xy" title="表示の設定"><div class="ptab">
-            <ChoiceRow k="xm" name="軸" sub="X-Y: 横に CH1、縦に CH2。M-S: 45° 回し、L だけの音を左上、R だけの音を右上、モノラルの音を縦の線に描く" choices={[['xy', 'X-Y'], ['ms', 'M-S']]} value="xy" />
-            <ChoiceRow k="xr" name="表示範囲" sub="中心から端までの振幅（フルスケールを 1 とする）" choices={XR.map((v) => [v, `±${v}`] as const)} value={1} layout="chips" />
-            <ChoiceRow k="xl" name="描く長さ" sub="直近のこの時間の音を線でつなぐ" choices={XL.map((v) => [v, `${v * 1000} ms`] as const)} value={0.02} layout="chips" />
-            <ChoiceRow k="xp" name="残光" sub="前に描いた線を薄くしながら残す" choices={[['off', 'なし'], ['short', '短い'], ['long', '長い']]} value="short" />
-          </div></More>
-        </div>
       </Panel>
     </div>
 

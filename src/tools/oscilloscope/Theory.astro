@@ -30,6 +30,23 @@ import Refs from '@components/Refs.astro';
   <math display="block"><mi>X</mi><mo>=</mo><mfrac><mrow><mi>R</mi><mo>&#x2212;</mo><mi>L</mi></mrow><msqrt><mn>2</mn></msqrt></mfrac><mo>,</mo><mspace width="1em"/><mi>Y</mi><mo>=</mo><mfrac><mrow><mi>L</mi><mo>+</mo><mi>R</mi></mrow><msqrt><mn>2</mn></msqrt></mfrac><mspace width="1em"/><mtext>（M-S）</mtext></math>
 </div>
 
+<h3>アナログの画面</h3>
+<p>アナログの表示では、ブラウン管のオシロスコープのように、電子ビームが当たった所を光らせます。1 秒あたりの光の量は一定なので、ビームが速く動く所ほど線は暗くなります。点の速さを <i>v</i> とすると、線の明るさは次の式で決まります。</p>
+<div class="eqs">
+  <math display="block"><mi>B</mi><mo>&#x221D;</mo><mfrac><mn>1</mn><mi>v</mi></mfrac><mo>,</mo><mspace width="1em"/><mi>v</mi><mo>=</mo><msqrt><mrow><msup><mrow><mo>(</mo><mfrac><mrow><mi>d</mi><mi>X</mi></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac><mo>)</mo></mrow><mn>2</mn></msup><mo>+</mo><msup><mrow><mo>(</mo><mfrac><mrow><mi>d</mi><mi>Y</mi></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac><mo>)</mo></mrow><mn>2</mn></msup></mrow></msqrt></math>
+</div>
+<p>光った所は、ビームが過ぎた後も少しずつ暗くなりながら残ります。残光の長さ <i>T</i> は、残光の明るさが 10 % に落ちるまでの時間です。</p>
+<div class="eqs">
+  <math display="block"><mi>B</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi>B</mi><mn>0</mn></msub><mo>&#x22C5;</mo><msup><mn>10</mn><mrow><mo>&#x2212;</mo><mi>t</mi><mo>/</mo><mi>T</mi></mrow></msup></math>
+</div>
+
+<h3>オシロスコープミュージック</h3>
+<p>オシロスコープミュージックは、L を横、R を縦の動きにして図形をなぞる音楽です。図形を 1 秒間になぞる回数が、そのまま音の高さになります。</p>
+<ul class="tl">
+  <li>WAV や FLAC で聴く。MP3 などの圧縮で波形が変わると、線が揺れる</li>
+  <li>表示を「リサジュー」、描き方を「アナログ」にする</li>
+</ul>
+
 <h3>出典</h3>
 <Refs>
   <Ref for="フルスケールの振幅の定義">Audio Engineering Society, AES17-2020 <a href="https://www.aes.org/publications/standards/search.cfm?docID=21" target="_blank" rel="noopener">AES standard method for digital audio engineering — Measurement of digital audio equipment</a></Ref>

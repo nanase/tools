@@ -5,12 +5,18 @@
  */
 import LedToggle from '@components/LedToggle.astro';
 import ParamRow from '@components/ParamRow.astro';
-import { VOL_PARAM } from '@lib/audio-input/params';
+import { VOL_PARAM, volParam } from '@lib/audio-input/params';
+
+interface Props {
+  /** 音量の初期値 [dB]。client の initInput にも同じ値を渡す */
+  vol?: number;
+}
+const { vol = VOL_PARAM.v } = Astro.props;
 ---
 <details class="pnl clps a-snd lock">
   <summary aria-disabled="true"><h2 id="hd-snd" style="font:inherit">モニタ</h2><span class="snd-note">マイクでは使いません</span></summary>
   <div class="thy-body">
     <div class="ph"><div class="pha"><LedToggle id="monBtn" label="再生" title="入力の音をスピーカへ" /></div></div>
-    <div class="ptab"><ParamRow d={VOL_PARAM} /></div>
+    <div class="ptab"><ParamRow d={volParam(vol)} /></div>
   </div>
 </details>

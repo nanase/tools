@@ -226,7 +226,7 @@ const LIST = [
     d: 'マイクや音楽ファイルの音を波形やリサジューで表示します',
     ic: 'os',
     r: ['spectrum', 'pcm', 'tuner', 'fm-synth'],
-    k: 'oscilloscope 波形 トリガ リサジュー lissajous マイク 音声 オーディオ audio',
+    k: 'oscilloscope 波形 トリガ リサジュー lissajous マイク 音声 オーディオ audio アナログ 残光 オシロスコープミュージック oscilloscope music',
   },
   {
     id: 'spectrum',

@@ -10,7 +10,7 @@ import { $, setText as txt } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { forget, store, stored } from '@lib/ui/store';
 import { AudioIn, NB, type Src } from './capture';
-import { type InKey, TF_PARAM, VOL_PARAM } from './params';
+import { type InKey, TF_PARAM, VOL_PARAM, volParam } from './params';
 import { PERIODIC, type Wave } from './signal';
 
 const tms = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
@@ -22,18 +22,27 @@ const RUN_TITLE: Record<Src, string> = {
 /** 開始のボタンの名前（入力元で決まり、押しても変えない） */
 const RUN_LABEL: Record<Src, string> = { mic: 'マイク', file: '再生', test: '再生' };
 
+export interface InputOpts {
+  /** 高い標本化周波数のファイルを、描画用に元の周波数のまま持つ（AudioIn の raw） */
+  fine?: boolean;
+  /** モニタの音量の初期値 [dB]。MonitorPanel の vol と同じ値を渡す */
+  vol?: number;
+}
+
 export interface InputUi {
   readonly a: AudioIn;
   /** 毎フレーム呼ぶ: レベルと再生位置。fresh は新しい音を受け取ったか */
   tick(fresh: boolean): void;
 }
 
-export function initInput(): InputUi {
+export function initInput(opt: InputOpts = {}): InputUi {
   const a = new AudioIn();
+  a.fine = !!opt.fine;
+  a.vol = opt.vol ?? VOL_PARAM.v;
   const pnl = $('.a-in');
   const ratio = document.getElementById('p-tr');
 
-  const g = new ParamGroup<InKey>([TF_PARAM, VOL_PARAM], (v, k) => {
+  const g = new ParamGroup<InKey>([TF_PARAM, volParam(a.vol)], (v, k) => {
     if (k === 'tf') {
       a.test = { ...a.test, f: v.tf };
       a.testChanged();
@@ -93,7 +102,7 @@ export function initInput(): InputUi {
     fm.className = `msg${a.fileMsg ? ' er' : ''}`;
     const info = () =>
       a.buf
-        ? `${a.file} · ${tms(a.buf.duration)} · ${fmt(a.buf.sampleRate, 'Hz', 4)} · ${a.buf.numberOfChannels >= 2 ? 'ステレオ' : 'モノラル'}`
+        ? `${a.file} · ${tms(a.buf.duration)} · ${fmt((a.raw ?? a.buf).sampleRate, 'Hz', 4)} · ${a.buf.numberOfChannels >= 2 ? 'ステレオ' : 'モノラル'}`
         : 'まだ選んでいません';
     txt('#m-file', a.loading ? '読み込み中…' : a.fileMsg || info());
     /* ファイルの行を出していない入力元では、読み込み中と失敗を枠の上に出す */
