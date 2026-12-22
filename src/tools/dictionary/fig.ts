@@ -86,13 +86,36 @@ function text(
   g.fillStyle = color;
   g.fillText(t, x, y);
 }
+/** 幅 w に収まらない文は、収まる大きさまで縮める */
+function textIn(
+  g: CanvasRenderingContext2D,
+  t: string,
+  x: number,
+  y: number,
+  w: number,
+  color: string,
+  size: number,
+): void {
+  g.font = `700 ${size}px ${C.sans}`;
+  text(g, t, x, y, color, Math.min(size, (size * w) / g.measureText(t).width), 700, 'left');
+}
+/** 線の上でも読めるよう、背景の色で縁取った等幅の文字 */
+function textOver(g: CanvasRenderingContext2D, t: string, x: number, y: number, color: string): void {
+  g.font = `600 13px ${C.mono}`;
+  g.textAlign = 'left';
+  g.strokeStyle = C.screen;
+  g.lineWidth = 4;
+  g.lineJoin = 'round';
+  g.strokeText(t, x, y);
+  text(g, t, x, y, color, 13, 600, 'left', C.mono);
+}
 function rrect(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r = 3): void {
   g.beginPath();
   g.roundRect(x, y, w, h, Math.min(r, w / 2, h / 2));
 }
 
 /* ---------- 大きさ ---------- */
-const narrowOf = (W: number): boolean => W < 620;
+const narrowOf = (W: number): boolean => W < 520;
 const hex = (h: number): string => `0x${h.toString(16).padStart(8, '0')}`;
 
 /* ---------- 動き ---------- */
@@ -164,14 +187,14 @@ interface Layout {
   H: number;
   cw: number;
 }
-/** 場所の箱と札の位置。行の数は記録の中の最大の表で決める */
+/** 場所の箱と札の位置。行の数は記録の中の最大の表で決める。比較の図は埋まり方だけを見せる小さな箱にする */
 function layout(f: Frame, t: Trace, W: number, y0: number, mini: boolean): Layout {
   const kind = t.def.kind,
-    cols = mini || narrowOf(W) ? 8 : 16,
+    cols = !mini && W < 600 ? 8 : 16,
     gx = mini ? 3 : 4,
     cw = (W - 28 - gx * (cols - 1)) / cols,
-    th = mini ? 20 : 30,
-    lab = mini ? 13 : 17,
+    th = mini ? 12 : 28,
+    lab = mini ? 10 : 20,
     depth = kind === 'chain' ? t.maxChain : 1,
     ch = th * 0.8 + 4,
     slots: Slot[] = [],
@@ -184,9 +207,9 @@ function layout(f: Frame, t: Trace, W: number, y0: number, mini: boolean): Layou
     const name = kind === 'cuckoo' ? `表 ${ti + 1}` : kind === 'compact' ? '番号の表' : '';
     if (name) {
       capts.push([name, y]);
-      y += mini ? 16 : 20;
+      y += 20;
     }
-    const rh = lab + th + (depth - 1) * ch + (mini ? 6 : 10);
+    const rh = lab + th + (depth - 1) * ch + (mini ? 5 : 10);
     T.forEach((c, s) => {
       const x = 14 + (s % cols) * (cw + gx),
         yy = y + Math.floor(s / cols) * rh + lab;
@@ -202,7 +225,7 @@ function layout(f: Frame, t: Trace, W: number, y0: number, mini: boolean): Layou
   });
   if (kind === 'compact' || kind === 'list') {
     capts.push([kind === 'compact' ? '項目（入れた順）' : '配列', y]);
-    y += mini ? 16 : 20;
+    y += 20;
     const rh = lab + th + (mini ? 6 : 10);
     f.E.forEach((k, i) => {
       const x = 14 + (i % cols) * (cw + gx),
@@ -247,15 +270,16 @@ function drawTable(
   c: Cell,
   f: Frame,
   L: Layout,
+  W: number,
   mini: boolean,
   hover: string | null,
-): Slot[] {
+): void {
   const kind = c.trace.def.kind,
-    fs = mini ? 11 : L.cw >= 48 ? 14 : 12,
+    fs = L.cw >= 48 ? 14 : 12,
     every = L.cw >= 26 ? 1 : 4;
   for (const [s, y] of L.capts) text(g, s, 14, y + 12, C.ink2, mini ? 12 : 13, 700, 'left');
   for (const sl of L.slots) {
-    if (sl.n % every === 0) text(g, String(sl.n), sl.x + 2, sl.y - 4, C.ink3, mini ? 11 : 13, 600, 'left', C.mono);
+    if (mini && sl.n % every === 0) text(g, String(sl.n), sl.x, sl.y - 5, C.ink3, 10, 600, 'left', C.mono);
     rrect(g, sl.x, sl.y, sl.w, sl.h);
     g.strokeStyle = C.line;
     g.lineWidth = 1;
@@ -266,14 +290,15 @@ function drawTable(
     if (kind === 'compact' && !sl.e && typeof v === 'number' && v >= 0) {
       const st = stateOf(f, sl.a),
         [bg, fg] = st ? fillOf(st) : ['', C.ink];
-      if (bg) {
+      if (bg || mini) {
         rrect(g, sl.x, sl.y, sl.w, sl.h);
-        g.fillStyle = bg;
+        g.fillStyle = bg || C.bar;
         g.fill();
       }
-      text(g, String(v), sl.x + sl.w / 2, sl.y + sl.h / 2 + 0.5, fg, mini ? 12 : 15, 700, 'center', C.mono);
+      if (!mini) text(g, String(v), sl.x + sl.w / 2, sl.y + sl.h / 2 + 0.5, fg, 15, 700, 'center', C.mono);
     }
   }
+  drawLead(g, f, L.slots, mini, narrowOf(W));
   /* 札 */
   for (const it of L.items) {
     const p = tw.move(c.pos, it.k, it.x, it.y),
@@ -288,12 +313,12 @@ function drawTable(
       g.stroke();
     }
     if (hover === it.k) ring(g, p.x, p.y, it.w, it.h, C.ink, 2);
-    if (it.w >= 22) {
+    if (!mini && it.w >= 22) {
       g.save();
       g.beginPath();
       g.rect(p.x, p.y, it.w, it.h);
       g.clip();
-      text(g, it.k, p.x + it.w / 2, p.y + it.h / 2 + 0.5, fg, it.h < 26 && !mini ? Math.min(fs, 12) : fs);
+      text(g, it.k, p.x + it.w / 2, p.y + it.h / 2 + 0.5, fg, it.h < 26 ? Math.min(fs, 12) : fs);
       g.restore();
     }
     if (!mini) hits.push({ x: it.x, y: it.y, w: it.w, h: it.h, k: it.k });
@@ -326,69 +351,58 @@ function drawTable(
     g.stroke();
     arrowHead(g, bx, by, Math.PI / 2, head, C.cmp);
   }
-  return L.slots;
+  if (!mini) for (const sl of L.slots) if (sl.n % every === 0) textOver(g, String(sl.n), sl.x + 1, sl.y - 9, C.ink3);
 }
-/** 入れる・探すキーの札。追加は塗り、検索と削除は枠だけに「?」 */
-function drawCur(
-  g: CanvasRenderingContext2D,
-  c: Cell,
-  f: Frame,
-  x: number,
-  y: number,
-  mini: boolean,
-  slots: Slot[],
-): number {
-  if (!f.cur) return x;
-  const t = c.trace,
-    inT = shapeOf(f, t).at.has(f.cur),
-    fs = mini ? 12 : 15,
-    h = mini ? 20 : 28;
+/** 入れる・探すキーの札の位置と大きさ */
+function curBox(g: CanvasRenderingContext2D, k: string, mini: boolean, nr: boolean) {
+  const fs = mini ? 12 : 15;
   g.font = `700 ${fs}px ${C.sans}`;
-  const w = Math.max(mini ? 34 : 46, g.measureText(f.cur).width + 16),
+  const w = Math.max(mini ? 34 : 46, g.measureText(k).width + 16);
+  return { x: 14, y: mini ? 26 : nr ? 36 : 38, w, h: mini ? 20 : 28, fs };
+}
+/** 最初の 1 手で、札から番号の箱へ引く破線の矢印。箱の中の単語に重ならないよう、札より先に描く */
+function drawLead(g: CanvasRenderingContext2D, f: Frame, slots: Slot[], mini: boolean, nr: boolean): void {
+  if (!f.cur || !f.calc || !f.look.length || f.path.length || f.kick) return;
+  const q = curBox(g, f.cur, mini, nr),
+    head = mini ? 6 : 9,
+    x0 = q.x + q.w / 2,
+    y0 = q.y + q.h + 2;
+  g.strokeStyle = C.ink3;
+  g.lineWidth = 1.2;
+  for (const a of f.look) {
+    const B = slots.find((s) => same(s.a, a));
+    if (!B) continue;
+    const x1 = B.x + B.w / 2,
+      y1 = B.y - 3,
+      ang = Math.atan2(y1 - y0, x1 - x0);
+    g.setLineDash([3, 3]);
+    g.beginPath();
+    g.moveTo(x0, y0);
+    g.lineTo(x1 - (head - 1) * Math.cos(ang), y1 - (head - 1) * Math.sin(ang));
+    g.stroke();
+    g.setLineDash([]);
+    arrowHead(g, x1, y1, ang, head, C.ink3);
+  }
+}
+/** 入れる・探すキーの札。追加は塗り、検索と削除は枠だけに「?」。右に続く文の x を返す */
+function drawCur(g: CanvasRenderingContext2D, c: Cell, f: Frame, mini: boolean, nr: boolean): number {
+  if (!f.cur) return 14;
+  const inT = shapeOf(f, c.trace).at.has(f.cur),
+    { x, y, w, h, fs } = curBox(g, f.cur, mini, nr),
     mark = f.q ? 16 : 0;
   /* 追加のキーは表へ入ると札が消え、箱の札へ動く */
   if (f.q || !inT || f.kick) {
-    const key = f.q ? 'q' : f.cur,
-      p = tw.move(c.pos, key, x, y);
+    const p = tw.move(c.pos, f.q ? 'q' : f.cur, x, y);
+    rrect(g, p.x, p.y, w, h);
+    g.fillStyle = f.q ? C.screen : C.mov;
+    g.fill();
     if (f.q) {
-      rrect(g, p.x, p.y, w, h);
-      g.fillStyle = C.screen;
-      g.fill();
       g.strokeStyle = f.miss ? C.bad : C.cmp;
       g.lineWidth = 2;
       g.stroke();
-      text(g, f.cur, p.x + w / 2, p.y + h / 2 + 0.5, C.ink, fs);
       text(g, '?', p.x + w + mark / 2 + 1, p.y + h / 2 + 0.5, f.miss ? C.bad : C.cmp, fs + 2);
-    } else {
-      rrect(g, p.x, p.y, w, h);
-      g.fillStyle = C.mov;
-      g.fill();
-      text(g, f.cur, p.x + w / 2, p.y + h / 2 + 0.5, C.onMov, fs);
     }
-    /* 最初の 1 手は番号の箱へ破線の矢印 */
-    if (f.calc && f.look.length && !f.path.length && !f.kick) {
-      g.setLineDash([3, 3]);
-      g.strokeStyle = C.ink3;
-      g.lineWidth = 1.2;
-      const head = mini ? 6 : 9;
-      for (const a of f.look) {
-        const B = slots.find((s) => same(s.a, a));
-        if (!B) continue;
-        const x0 = x + w / 2,
-          y0 = y + h + 2,
-          x1 = B.x + B.w / 2,
-          y1 = B.y - 3,
-          ang = Math.atan2(y1 - y0, x1 - x0);
-        g.beginPath();
-        g.moveTo(x0, y0);
-        g.lineTo(x1 - (head - 1) * Math.cos(ang), y1 - (head - 1) * Math.sin(ang));
-        g.stroke();
-        g.setLineDash([]);
-        arrowHead(g, x1, y1, ang, head, C.ink3);
-        g.setLineDash([3, 3]);
-      }
-      g.setLineDash([]);
-    }
+    text(g, f.cur, p.x + w / 2, p.y + h / 2 + 0.5, f.q ? C.ink : C.onMov, fs);
   }
   return x + w + mark + 12;
 }
@@ -419,21 +433,14 @@ function drawWaiting(g: CanvasRenderingContext2D, t: Trace, f: Frame, W: number)
 function topOf(W: number, mini: boolean): number {
   return mini ? 58 : narrowOf(W) ? 112 : 92;
 }
-function drawOne(g: CanvasRenderingContext2D, c: Cell, f: Frame, W: number, H: number, L: Layout, o: DrawOpt): void {
-  const t = c.trace,
-    nr = narrowOf(W);
+function drawOne(g: CanvasRenderingContext2D, c: Cell, f: Frame, W: number, L: Layout, o: DrawOpt): void {
+  const nr = narrowOf(W);
   if (o.say) text(g, o.say, 14, 21, C.ink, 17, 700, 'left');
-  drawWaiting(g, t, f, W);
-  const slots = drawTable(g, c, f, L, false, o.hover),
-    x = drawCur(g, c, f, 14, nr ? 36 : 38, false, slots),
-    ct = calcText(t, f);
-  if (ct && f.cur) text(g, ct, nr ? 14 : x, nr ? 82 : 53, C.ink2, 13, 600, 'left', C.mono);
-  const s = shapeOf(f, t),
-    foot =
-      t.def.kind === 'list'
-        ? `キー ${s.n}`
-        : `負荷率 ${s.load.toFixed(2)}・場所 ${f.M}・キー ${s.n}${s.tomb ? `・削除済み ${s.tomb}` : ''}`;
-  text(g, foot, 14, H - 14, C.ink2, 13, 600, 'left');
+  drawWaiting(g, c.trace, f, W);
+  drawTable(g, c, f, L, W, false, o.hover);
+  const x = drawCur(g, c, f, false, nr),
+    ct = calcText(c.trace, f);
+  if (ct && f.cur) textOver(g, ct, nr ? 14 : x, nr ? 82 : 53, C.ink2);
 }
 /** 比較の枠を 1 つ描く */
 function drawCell(c: Cell, o: DrawOpt): void {
@@ -442,18 +449,18 @@ function drawCell(c: Cell, o: DrawOpt): void {
   const W = (cv.parentElement as HTMLElement).clientWidth || 300,
     f = o.frameOf(c),
     L = layout(f, c.trace, W, topOf(W, true), true),
-    H = L.H + 22,
+    H = Math.max(148, L.H + 18),
     g = tw.fit(cv, W, H);
   if (!g) return;
-  if (f.say) text(g, f.say, 10, 14, C.ink2, 12.5, 700, 'left');
-  const slots = drawTable(g, c, f, L, true, null);
-  drawCur(g, c, f, 14, 26, true, slots);
+  if (f.say) textIn(g, f.say, 10, 14, W - 18, C.ink2, 12.5);
+  drawTable(g, c, f, L, W, true, null);
+  drawCur(g, c, f, true, false);
   const s = shapeOf(f, c.trace);
   text(
     g,
     c.trace.def.kind === 'list' ? `キー ${s.n}` : `負荷率 ${s.load.toFixed(2)}・場所 ${f.M}`,
     10,
-    H - 10,
+    H - 8,
     C.ink2,
     12.5,
     600,
@@ -473,9 +480,9 @@ export function drawFig(cv: HTMLCanvasElement, cells: Cell[], o: DrawOpt): boole
     W = (cv.parentElement as HTMLElement).clientWidth || 700,
     f = o.frameOf(c),
     L = layout(f, c.trace, W, topOf(W, false), false),
-    H = L.H + 34,
+    H = L.H + 8,
     g = tw.fit(cv, W, H);
-  if (g) drawOne(g, c, f, W, H, L, o);
+  if (g) drawOne(g, c, f, W, L, o);
   tw.sweep(c.pos);
   return tw.moving;
 }

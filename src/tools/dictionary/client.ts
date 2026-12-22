@@ -84,7 +84,10 @@ const page: DsPage<Cell, Stage, string, By> = new DsPage({
     const f = page.frameOf(c);
     return c.trace.def.kind === 'list' ? Math.max(8, c.trace.maxE) : f.M;
   },
-  draw: (cv, cells, o) => drawFig(cv, cells, { ...o, frameOf: (c) => page.frameOf(c) }),
+  draw: (cv, cells, o) => {
+    if (page.mode === 'list') markRow();
+    return drawFig(cv, cells, { ...o, frameOf: (c) => page.frameOf(c) });
+  },
   fresh: () => {
     ops = opsOf(setCh.value);
   },
@@ -209,6 +212,12 @@ function syncResults(): void {
   $('#o-m').textContent = list ? '–' : comma(f.M);
   $('#o-lf').textContent = list ? '–' : z.load.toFixed(2);
   $('#o-lm').textContent = list ? '–' : growCh.value === '1' ? loadText(d) : 'なし';
+  /* 負荷率のメーター。上限の目印は、拡張しないときと配列では出さない */
+  const meter = $<HTMLElement>('#dc-load');
+  meter.toggleAttribute('data-off', list);
+  meter.style.setProperty('--v', `${Math.min(1, z.load) * 100}%`);
+  meter.toggleAttribute('data-lim', !list && growCh.value === '1');
+  meter.style.setProperty('--lim', `${d.load * 100}%`);
   $('#o-mean').textContent = z.n ? z.mean.toFixed(2) : '–';
   $('#o-max').textContent = z.n ? String(z.max) : '–';
   $('#o-tb').textContent = d.kind === 'open' || d.kind === 'compact' ? comma(z.tomb) : '–';
@@ -282,6 +291,10 @@ $('#dc-ops').addEventListener('click', (e) => {
 });
 
 /* ---------- 一覧の表 ---------- */
+/** 図に出しているデータ構造の行に印を付ける */
+function markRow(): void {
+  for (const b of $$('#dc-mx .ds-mr')) b.closest('tr')?.classList.toggle('dc-now', b.dataset.a === page.cur);
+}
 function buildMatrix(): void {
   const head = `<thead><tr><th></th>${COLS.map(([k, t]) => `<th scope="col"><button type="button" class="ds-mh" data-k="${k}" title="データ構造を比較">${t}</button></th>`).join('')}<th scope="col">負荷率の<br>上限</th><th scope="col">入れた順</th><th scope="col" title="英単語 24 個を 8 通り試した検索 1 回の平均">検索の<br>調べた回数</th></tr></thead>`,
     body = DEFS.map((d) => {
