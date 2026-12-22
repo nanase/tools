@@ -20,7 +20,7 @@ const page = {
 };
 const to = shareLinks(page);
 ---
-<div class="shr" id="shr" popover="auto" role="dialog" aria-label="共有">
+<div class="tpop shr" id="shr" popover="auto" role="dialog" aria-label="共有">
   <div class="shr-pv">
     <img src={`${import.meta.env.BASE_URL}og/${id}.png`} alt="共有したときに出る画像" width="1200" height="630" loading="lazy">
     <p><b>{name}</b><span>{page.url.replace(/^https?:\/\//, '')}</span></p>

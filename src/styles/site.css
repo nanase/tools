@@ -319,9 +319,16 @@ a.unit:hover h3{text-decoration:underline;text-decoration-color:var(--ink-3);tex
 .rst:hover{border-color:var(--ink-3);color:var(--ink)}
 .rst svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .rst+.rst{margin-left:0}
-.ttl:has(>.shr:popover-open) #shareBtn{border-color:var(--ink);background:var(--inset);color:var(--ink)}
-/* 共有のメニュー（components/ShareMenu.astro）。位置は lib/page/share.ts が決める */
-.shr{position:absolute;inset:auto;right:max(8px,min(var(--shr-r,8px),100vw - 296px));width:288px;max-width:calc(100vw - 16px);margin:0;padding:6px;border:1px solid var(--line-2);border-radius:8px;background:var(--surface);color:var(--ink);font-size:14.5px;line-height:1.35;box-shadow:0 10px 28px var(--pop-sh)}
+.ttl:has(>.shr:popover-open) #shareBtn,.ttl:has(>.rstq:popover-open) #resetBtn{border-color:var(--ink);background:var(--inset);color:var(--ink)}
+/* 見出しの右端のボタンで開くポップアップ。--tp-w は幅、--tp-r は右端の位置（lib/page/title-pop.ts が入れる） */
+.tpop{--tp-w:288px;position:absolute;inset:auto;right:max(8px,min(var(--tp-r,8px),100vw - var(--tp-w) - 8px));width:var(--tp-w);max-width:calc(100vw - 16px);margin:0;padding:6px;border:1px solid var(--line-2);border-radius:8px;background:var(--surface);color:var(--ink);font-size:14.5px;line-height:1.35;box-shadow:0 10px 28px var(--pop-sh)}
+/* リセットの確認 */
+.rstq{--tp-w:216px;padding:12px}
+.rstq:focus{outline:none}
+.rstq p{font-weight:600;text-align:center}
+.rstq button{display:block;width:100%;min-height:40px;margin-top:10px;border:1px solid var(--warn);border-radius:5px;background:none;color:var(--warn);font-weight:700;cursor:pointer}
+.rstq button:hover{background:var(--inset)}
+/* 共有のメニュー（components/ShareMenu.astro） */
 .shr-pv{padding:4px}
 .shr-pv img{display:block;width:100%;height:auto;border-radius:4px}
 .shr-pv p{display:grid;margin:8px 4px 0}

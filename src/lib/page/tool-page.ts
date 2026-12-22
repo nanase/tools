@@ -1,5 +1,5 @@
 /**
- * ツールのページに共通の動き: 共有のメニュー（share.ts）、「?」の吹き出し、項目名の吹き出し、「その他」のまとまり、枠の開閉と保存、関連ツールの件数、区切りボタンの塗りの移動（lib/ui/seg-slide.ts）、
+ * ツールのページに共通の動き: 共有のメニュー（share.ts）、リセットの確認、「?」の吹き出し、項目名の吹き出し、「その他」のまとまり、枠の開閉と保存、関連ツールの件数、区切りボタンの塗りの移動（lib/ui/seg-slide.ts）、
  * 行のメッセージと … で省いた文字の吹き出し（lib/ui/bubble.ts）。
  * 各ツールの入口スクリプトから initToolPage() を 1 度だけ呼ぶ。見出し以外の「?」は addTip で足す
  */
@@ -12,6 +12,7 @@ import { forget, resetAll, store, stored } from '../ui/store';
 import { RELATED_MAX } from './related';
 import { initShare } from './share';
 import { initSite } from './site';
+import { bindTitlePop } from './title-pop';
 
 /* ---------- 吹き出し（「?」ボタンと項目名） ---------- */
 interface Tip {
@@ -299,9 +300,21 @@ function initRelated(): void {
   }).observe(box);
 }
 
+/** 「設定をもとに戻す」。押し間違いで消えないよう、確かめてから消す（PageTitle.astro の #rstq） */
+function initReset(): void {
+  const pop = document.getElementById('rstq'),
+    btn = document.getElementById('resetBtn');
+  if (!pop || !btn) return;
+  bindTitlePop(pop, btn);
+  $('button', pop).addEventListener('click', () => {
+    pop.hidePopover();
+    resetAll();
+  });
+}
+
 export function initToolPage(): void {
   initSite();
-  document.getElementById('resetBtn')?.addEventListener('click', resetAll);
+  initReset();
   initShare();
   addTip($('#descBtn'), $('#desc'), $('.ttl'));
   initHints();
