@@ -1,4 +1,4 @@
-/* 雷鳴のページだけのスタイル（共通は src/styles/site.css）。デザイン案 A（断面が主役） */
+/* 雷鳴のページだけのスタイル（共通は src/styles/site.css） */
 
 /* 枠の並び。スマホは 断面 → 雷と聞き手 → 音 → 計算結果 → 地面と周囲 → 式。
    PC は上に断面（全幅）、左の列に入力の枠、右の列に音と計算結果、その下に式（全幅） */
@@ -8,52 +8,82 @@
 }
 .a-out{container-type:inline-size}
 
-/* 反射の色（届く量の図） */
+/* 反射の色（N 波の量の図） */
 .tgrid{--th-echo:#7b61c9}
 @media (--dark){.tgrid{--th-echo:#a991f0}}
-/* 断面は見やすさのため、ライトのテーマでも夜の色で描く（凡例の印も合わせる）。
-   色: 空・雲・地面・山・光った瞬間・反射・家の壁と屋根と、文字・目盛り・届く時刻・聞き手はサイトの夜の色 */
-.th-dk{--th-sky:#0e1418;--th-cloud:#252c32;--th-earth:#2a2620;--th-hill:#4a4236;--th-flash:#dfe8ff;--th-echo:#a991f0;--th-wall:#6b6151;--th-roof:#9a6f57;
-  --screen:var(--vf-screen);--ink:var(--vf-ink);--ink-3:var(--vf-ink-3);--grid:var(--vf-grid);--grid-2:var(--vf-grid-2);--ch1:var(--vf-ch1);--ch2:var(--vf-ch2);--accent:var(--vf-accent)}
+/* 断面はライトのテーマでも夜の景色で描く。凡例と図で合わせる色だけをここに置く（景色だけの色は scenery.ts）。
+   th-t0〜t2 は音が届く早さ（早い・中ほど・遅い）、th-dir は直接音の波、th-echo は反射音 */
+.th-dk{--th-t0:#ffcf4a;--th-t1:#a5dc9c;--th-t2:#4fc0ea;--th-dir:#6fcdf0;--th-echo:#a48bfa;--ink:var(--vf-ink);--grid-2:var(--vf-grid-2);--accent:var(--vf-accent)}
 
+/* スペクトルの図 */
 .th-cv{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--screen);box-shadow:inset 0 1px 3px rgb(0 0 0 / .19)}
 .th-cv canvas{display:block;width:100%}
-/* 図の高さを先に決めておき、スクリプトと計算を待つ間に高さが変わらないようにする（fig.ts の sizeCanvas と同じ値。断面は幅 560 px 未満で低く） */
-.th-cv{container-type:inline-size}
-.th-sec{height:320px}
-@container (max-width:559.98px){.th-sec{height:240px}}
-#th-wave{height:96px}
-#th-hist{height:78px}
 #th-spec{height:150px}
 .vh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:2px 10px;margin:0 0 5px;font-size:12.5px;font-weight:700;color:var(--ink-2)}
 .vh span{font-weight:400;color:var(--ink-3)}
-.th-cv+.vh{margin-top:10px}
-.th-sec{cursor:ew-resize;touch-action:pan-y}
-.th-sec.drag{cursor:grabbing}
-.sw.th-sw-t{width:22px;height:6px;background:linear-gradient(90deg,var(--ch1),var(--ch2))}
-.sw.th-sw-e{width:18px;height:0;border-top:2px dashed var(--th-echo);background:none}
-.sw.th-sw-d{width:18px;height:0;border-top:2px solid var(--ch2);background:none}
-.th-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent)}
-.th-hint{color:var(--ink-3)}
-.th-st{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:12px}
 .th-sph{margin-top:14px}
+.th-st{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:12px}
 
-/* 計算中: 断面に回る輪を重ね、ほかの図を薄くする（すぐ終わるときはちらつかないよう少し待ってから出す） */
-.th-cv{position:relative}
+/* 断面: パネルの端から端まで広げる。
+   図の高さは先に決めておき、スクリプトと計算を待つ間に変わらないようにする（section.ts の sectionHeight、fig.ts の WAVE_H・HIST_H と同じ値） */
+.th-scene{position:relative;container-type:inline-size;margin:-12px -14px 0;background:#0b121c}
+.th-sec{display:block;width:100%;height:430px;cursor:ew-resize;touch-action:pan-y}
+@container (max-width:559.98px){.th-sec{height:300px}}
+.th-sec.drag{cursor:grabbing}
+/* 凡例: 広い幅では雲の上に重ね、狭い幅では断面の下に置く */
+.th-lg{position:absolute;left:12px;top:10px;display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px;max-width:calc(100% - 24px);padding:5px 12px;border-radius:15px;background:rgb(9 14 20 / .6);color:#dfe6ee;font-size:12.5px;line-height:1.6;pointer-events:none}
+.th-lg span,.th-cap span{display:inline-flex;align-items:center;gap:6px}
+.th-lg .th-hint{color:#aab8c8}
+.th-lg i,.th-cap i{flex:none}
+.th-k-t{width:26px;height:5px;border-radius:3px;background:linear-gradient(90deg,var(--th-t0),var(--th-t1),var(--th-t2))}
+.th-k-p{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.th-k-d,.th-k-e{width:18px;height:7px;border-radius:4px;opacity:.8}
+.th-k-d{background:var(--th-dir)}
+.th-k-e{background:var(--th-echo)}
+.th-k-n{width:14px;height:4px;border-radius:2px;background:var(--accent);box-shadow:0 0 6px var(--accent)}
+.th-k-hd,.th-k-he{width:9px;height:9px;border-radius:2px;background:var(--ch2)}
+.th-k-he{background:var(--th-echo)}
+
+/* 計算中: 断面に回る輪を重ね、波形を薄くする（すぐ終わるときはちらつかないよう少し待ってから出す） */
 .th-busy{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:10px;background:rgb(8 9 10 / .5);color:var(--ink);font:500 13px/1 var(--mono);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s,visibility 0s .15s}
 .th-busy i{width:18px;height:18px;border:2px solid var(--grid-2);border-top-color:var(--accent);border-radius:50%;animation:th-spin .8s linear infinite}
 .a-fig.busy .th-busy{opacity:1;visibility:visible;transition:opacity .15s .12s,visibility 0s .12s}
-.a-fig .th-cv:not(.th-dk) canvas{transition:opacity .15s}
-.a-fig.busy .th-cv:not(.th-dk) canvas{opacity:.4;transition-delay:.12s}
+.th-tl canvas{transition:opacity .15s}
+.a-fig.busy .th-tl canvas{opacity:.4;transition-delay:.12s}
 @keyframes th-spin{to{transform:rotate(1turn)}}
 @media (prefers-reduced-motion:reduce){.th-busy i{animation-duration:2.4s}}
 
-/* 光らせる: 時間の帯（灰の所は光ってから音が届くまで） */
-.a-fig .tp{margin-top:12px;grid-template-columns:auto auto auto minmax(0,1fr)}
-/* 左端の別の雷のボタン（区切り線で再生の操作と分ける） */
-.th-lead{display:flex;padding-right:10px;border-right:1px solid var(--line)}
-/* 音圧の波形の下に、N 波の量の図を続ける */
-.th-tr canvas+canvas{border-top:1px solid var(--line)}
-.th-wait{position:absolute;left:0;top:9px;width:0;height:6px;border-radius:3px 0 0 3px;background:var(--grid-2);opacity:.6}
-.a-fig .tp-fill{background:var(--accent)}
-@media (pointer:coarse){.th-wait{top:13px}}
+/* 波形と N 波の量: 重ねて置いた時間の操作で、図のどこを押しても時刻を選べる */
+.th-tl{position:relative;background:var(--screen)}
+.th-tl canvas{display:block;width:100%}
+#th-wave{height:92px}
+#th-hist{height:74px}
+.th-cap{position:absolute;left:8px;right:8px;top:6px;display:flex;align-items:center;gap:12px;font-size:12px;line-height:1.5;color:var(--ink-3);pointer-events:none}
+.th-cap-h{top:93px}
+.th-cap h3{font-size:12px;font-weight:600;color:var(--ink-2)}
+.th-cap small{font-size:12px;font-weight:400;color:var(--ink-3)}
+.th-ax{margin-left:auto}
+.th-tl .tp-trk{position:absolute;inset:0;height:auto}
+/* 下端は時間の目盛りの上（fig.ts の AXIS） */
+.th-tl .tp-th{top:0;bottom:18px;width:2px;height:auto;margin-left:-1px;border-radius:0;background:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+.th-tl .tp-th::before{content:"";position:absolute;left:-6px;top:-5px;width:14px;height:14px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px var(--surface),0 1px 3px rgb(0 0 0 / .4)}
+
+/* 再生の操作 */
+.th-ctl{display:flex;align-items:center;gap:12px;padding-top:14px;border-top:1px solid var(--line)}
+.th-ctl button:disabled{opacity:.5;cursor:default}
+.th-now{margin-left:6px;font-size:13px;color:var(--ink-3);white-space:nowrap}
+.th-now b{display:inline-block;min-width:4ch;margin:0 2px 0 8px;font:600 26px/1 var(--mono);color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.02em;text-align:right}
+.th-end{font:500 12.5px/1.4 var(--mono);color:var(--ink-3)}
+.th-next{display:inline-flex;align-items:center;gap:7px;height:36px;margin-left:auto;padding:0 14px 0 10px;border:1px solid var(--line-2);border-radius:18px;background:var(--surface);color:var(--ink-2);font-size:13px;font-weight:600;box-shadow:inset 0 1px 0 var(--key-hi),0 1px 2px var(--key-sh);cursor:pointer;white-space:nowrap}
+.th-next:hover{border-color:var(--ink-3);color:var(--ink)}
+.th-next svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
+@media (max-width:640px){
+  .th-lg{position:static;max-width:none;border-radius:0;padding:8px 14px;background:none}
+  .th-cap small{display:none}
+  .th-ctl{flex-wrap:wrap;gap:8px 10px}
+  .th-now{flex:1 0 auto;margin-left:0}
+  .th-now b{font-size:22px}
+}
+/* 秒数が 3 桁になっても行が増えないように、狭い幅では字を縮め、入らない幅では始めから 1 行を使う */
+@media (max-width:374.98px){.th-end{font-size:11.5px}}
+@media (max-width:359.98px){.th-end{flex:1 0 100%}}

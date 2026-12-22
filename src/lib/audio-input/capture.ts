@@ -7,7 +7,9 @@
 import { audioCtor } from '@lib/audio/context';
 import { perfNow } from '@lib/num/clock';
 import { dbToAmp } from '@lib/num/db';
+import { mod } from '@lib/num/mod';
 import { advance } from './advance';
+import { fileRate } from './file-rate';
 import { micErrorMessage } from './mic-error';
 import { genTest, type TestParams } from './signal';
 import type { TestMsg } from './worklet';
@@ -25,6 +27,25 @@ const AC = audioCtor();
 /** マイクを使えない環境（AudioContext かマイクの取得の口が無い） */
 const NO_MIC = 'この環境ではマイクを使えません';
 
+/** 決めた標本化周波数で復号する。扱えない周波数なら null */
+async function decodeAt(d: ArrayBuffer, fs: number): Promise<AudioBuffer | null> {
+  try {
+    return await new OfflineAudioContext(2, 1, fs).decodeAudioData(d);
+  } catch {
+    return null;
+  }
+}
+
+/** b の i0 番目から len 点を、端でつながるものとして切り出す。モノラルは R にも同じ音を入れる */
+export function cutLoop(b: AudioBuffer, i0: number, len: number): { L: Float32Array; R: Float32Array } {
+  const N = b.length,
+    cut = (c: number) => {
+      const x = b.getChannelData(Math.min(c, b.numberOfChannels - 1));
+      return Float32Array.from({ length: len }, (_, i) => x[mod(i0 + i, N)]);
+    };
+  return { L: cut(0), R: cut(1) };
+}
+
 interface Graph {
   ac: AudioContext;
   /** ステレオを L・R に分ける */
@@ -34,6 +55,17 @@ interface Graph {
   /** モニタの音量 */
   mon: GainNode;
 }
+
+/** 続きの標本。L・R は前後に DRAIN_PAD 点の余分を付け、長さは n + 2 DRAIN_PAD + 1（先頭の 1 点は前回の最後の点） */
+export interface Fresh {
+  L: Float32Array;
+  R: Float32Array;
+  n: number;
+  fs: number;
+}
+export const DRAIN_PAD = 8;
+/** 1 回に渡す長さの上限 [s]（画面が止まっていた間のぶんは捨てる） */
+const DRAIN_MAX = 0.1;
 
 export class AudioIn {
   src: Src = 'mic';
@@ -60,6 +92,12 @@ export class AudioIn {
   /** ファイル以外の入力元にいる間に読み込みに失敗した（入力元を変えるまで、ファイルの行の外でも知らせる） */
   fileUnseen = false;
   buf: AudioBuffer | null = null;
+  /**
+   * 出力より高い標本化周波数のファイルを、元の周波数のまま復号した音（描画だけに使う）。fine のページだけが持つ。
+   * 出力の周波数へ変えた音で描くと、図形の角が丸くなる。鳴らすのは buf
+   */
+  raw: AudioBuffer | null = null;
+  fine = false;
   file = '';
   playing = false;
   /** ファイルを読み込んでいる途中か（入力元を切り替えても、読み込みは続く） */
@@ -92,6 +130,8 @@ export class AudioIn {
   /** 前回の L の末尾（advance で突き合わせる）と、前回 pull した時刻 */
   private readonly probe = new Float32Array(32);
   private lastPull = 0;
+  /** drain が渡し終えた標本の番号（ファイルは再生を始めた位置から数え、繰り返しても戻さない。ほかは seq）。−1 はまだ */
+  private drained = -1;
 
   constructor() {
     genTest(this.test, TFS, 0, NB, this.rL, this.rR, true);
@@ -139,8 +179,36 @@ export class AudioIn {
     return true;
   }
 
+  /** 描画に使うファイルの音 */
+  get art(): AudioBuffer | null {
+    return this.raw ?? this.buf;
+  }
+
+  /**
+   * 前回から後の標本を、落とさずに渡す（すべての標本を 1 回ずつ描く表示が使う）。なければ null。
+   * ファイルは復号した音から直に読み、位置を耳に届く時刻に合わせる。ほかは L・R の末尾から取るので、pull の後に呼ぶ
+   */
+  drain(): Fresh | null {
+    if (!this.run) return null;
+    const b = this.art,
+      ac = this.g?.ac,
+      file = this.src === 'file' && b && ac;
+    const fs = file ? b.sampleRate : this.fs,
+      end = file
+        ? Math.floor((ac.currentTime - this.t0 - (ac.outputLatency || ac.baseLatency || 0)) * fs)
+        : Math.round(this.seq);
+    if (this.drained < 0) this.drained = file ? Math.round(this.off * fs) : end;
+    const n = Math.min(end - this.drained, Math.round(fs * DRAIN_MAX), NB - 2 * DRAIN_PAD - 1);
+    if (n <= 0) return null;
+    this.drained = end;
+    const len = n + 2 * DRAIN_PAD + 1;
+    if (!file) return { L: this.L.slice(NB - len), R: this.R.slice(NB - len), n, fs };
+    return { ...cutLoop(b, end - n - DRAIN_PAD, len), n, fs };
+  }
+
   /** 前の入力の音を消す */
   private clear(): void {
+    this.drained = -1;
     this.L.fill(0);
     this.R.fill(0);
     this.epoch++;
@@ -221,7 +289,7 @@ export class AudioIn {
         this.micUsed = false;
       } else await this.micStart();
     } else if (this.src === 'file') {
-      if (!this.buf) return;
+      if (!this.buf || !this.graph()) return;
       if (this.playing) this.pause();
       else {
         await this.resume();
@@ -340,10 +408,15 @@ export class AudioIn {
     try {
       /* 一度も操作していないページでは resume が終わらないので、復号の前には待たない */
       const woke = this.resume();
-      const buf = await g.ac.decodeAudioData(await f.arrayBuffer());
+      const data = await f.arrayBuffer(),
+        fs = this.fine ? fileRate(data) : 0,
+        /* 復号すると data は空になるので、先に写す */
+        copy = fs > g.ac.sampleRate ? data.slice(0) : null,
+        buf = await g.ac.decodeAudioData(data),
+        raw = copy && (await decodeAt(copy, fs));
       if (g.ac.state !== 'running') await Promise.race([woke, new Promise((ok) => setTimeout(ok, WAKE_MS))]);
       if (mine !== this.job) return;
-      this.take(buf, f.name, g.ac.state === 'running');
+      this.take(buf, raw, f.name, g.ac.state === 'running');
     } catch {
       if (mine !== this.job) return;
       this.failFile('このファイルを読み込めませんでした（WAV・MP3・FLAC など）');
@@ -352,8 +425,8 @@ export class AudioIn {
     this.onChange();
   }
   /** 読めた音を持つ。canPlay が偽なら再生せず、押されるのを待つ */
-  private take(buf: AudioBuffer, file: string, canPlay: boolean): void {
-    const loaded = { buf, file, off: 0, fileMsg: '' };
+  private take(buf: AudioBuffer, raw: AudioBuffer | null, file: string, canPlay: boolean): void {
+    const loaded = { buf, raw, file, off: 0, fileMsg: '' };
     if (this.src === 'mic' && this.micUsed) {
       Object.assign(this, loaded);
       return;
@@ -365,6 +438,25 @@ export class AudioIn {
     this.clear();
     if (canPlay) this.play();
     else void this.syncMon();
+  }
+  /** この端末の中で作った音を、開いたファイルと同じように持って鳴らす。利用者の操作の中で呼ぶ */
+  async load(buf: AudioBuffer, name: string): Promise<void> {
+    const mine = ++this.job;
+    this.micUsed = false;
+    this.loading = false;
+    let g: Graph | null = null;
+    try {
+      g = this.graph();
+    } catch {
+      /* 作れない環境 */
+    }
+    if (!g) this.failFile('この環境では音声を扱えません');
+    else {
+      await this.resume();
+      if (mine !== this.job) return;
+      this.take(buf, null, name, g.ac.state === 'running');
+    }
+    this.onChange();
   }
   private failFile(msg: string): void {
     this.fileMsg = msg;
@@ -391,6 +483,8 @@ export class AudioIn {
     this.route(n, this.buf.numberOfChannels);
     n.start(0, off);
     this.t0 = g.ac.currentTime - off;
+    this.off = off;
+    this.drained = -1;
     Object.assign(this, { node: n, playing: true, run: true });
     void this.syncMon();
   }

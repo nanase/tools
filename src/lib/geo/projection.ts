@@ -16,6 +16,14 @@ export interface Projection {
   wraps: boolean;
   /** 経度で続く地図で、経度を中心へ寄せずに投影する（ずらした線を描くため） */
   raw?: (lat: number, lon: number) => [number, number];
+  /** 縁で切れる全球図の、中心の経度 [rad]（縁は ±180°）。線と面は cutLine・cutRing で縁に合わせて分ける */
+  seam?: number;
+}
+
+/** 緯度・経度 [rad] */
+export interface LatLon {
+  lat: number;
+  lon: number;
 }
 
 /** 経度を lon0 を中心とした ±π に寄せる */
@@ -61,6 +69,7 @@ export function equalEarth(w: number, lon0: number, pad = 0): Projection {
     w,
     h,
     wraps: false,
+    seam: lon0,
     fwd: (lat, lon) => {
       const t = Math.asin(M * Math.sin(lat));
       const l = wrapLon(lon, lon0) - lon0;
@@ -119,5 +128,113 @@ export function unwrap(lons: number[]): number[] {
     if (!out.length) out.push(l);
     else out.push(wrapLon(l, out[out.length - 1]));
   }
+  return out;
+}
+
+/**
+ * 経度が 4° より大きく飛ぶ区間に、大円に沿って点を足す。極の近くを通る線は経度が一気に変わり、
+ * そのまま緯度・経度で結ぶと、極を通らずに横へ伸びる
+ */
+export function alongGreatCircle(pts: LatLon[]): LatLon[] {
+  const xyz = (p: LatLon) => [Math.cos(p.lat) * Math.cos(p.lon), Math.cos(p.lat) * Math.sin(p.lon), Math.sin(p.lat)];
+  const out: LatLon[] = [];
+  /** a と b の間を、経度の差が小さくなるまで半分に割る */
+  const fill = (a: LatLon, b: LatLon, depth: number) => {
+    if (!depth || Math.abs(wrapLon(b.lon - a.lon)) <= 4 * D2R) return;
+    const [p, q] = [xyz(a), xyz(b)];
+    const [x, y, z] = p.map((v, k) => v + q[k]);
+    const m = { lat: Math.atan2(z, Math.hypot(x, y)), lon: Math.atan2(y, x) };
+    fill(a, m, depth - 1);
+    out.push(m);
+    fill(m, b, depth - 1);
+  };
+  pts.forEach((p, k) => {
+    if (k) fill(pts[k - 1], p, 8);
+    out.push(p);
+  });
+  return out;
+}
+
+/** 縁の点が、丸めで反対側の縁へ回らないように内側へ寄せる分 [rad] */
+const INSET = 1e-9;
+
+/** 線を、中心 lon0 の全球図の縁（±180°）で分ける。縁をまたぐ所は、両側の縁まで線を延ばす */
+export function cutLine(pts: LatLon[], lon0: number): LatLon[][] {
+  const lons = unwrap(pts.map((p) => p.lon));
+  const turn = (lon: number) => Math.floor((lon - lon0 + Math.PI) / (2 * Math.PI));
+  const out: LatLon[][] = [];
+  let cur: LatLon[] = [];
+  pts.forEach((p, k) => {
+    const n = turn(lons[k]);
+    if (k) {
+      const m = turn(lons[k - 1]);
+      if (n !== m) {
+        // 1 区間は半周までなので、またぐ縁は 1 つ
+        const edge = lon0 + (Math.max(n, m) * 2 - 1) * Math.PI;
+        const u = (edge - lons[k - 1]) / (lons[k] - lons[k - 1]);
+        const lat = pts[k - 1].lat + (p.lat - pts[k - 1].lat) * u;
+        const side = (n > m ? 1 : -1) * (Math.PI - INSET);
+        cur.push({ lat, lon: lon0 + side });
+        out.push(cur);
+        cur = [{ lat, lon: lon0 - side }];
+      }
+    }
+    const d = lons[k] - n * 2 * Math.PI - lon0;
+    cur.push({ lat: p.lat, lon: lon0 + Math.max(INSET - Math.PI, Math.min(Math.PI - INSET, d)) });
+  });
+  if (cur.length) out.push(cur);
+  return out;
+}
+
+/** 面の輪郭の経度をつなぐ。極を囲む輪郭は 1 周しても元の経度に戻らないので、極を通って閉じる */
+export function closeRing(pts: LatLon[]): LatLon[] {
+  const lons = unwrap(pts.map((p) => p.lon));
+  const ring = pts.map((p, k) => ({ lat: p.lat, lon: lons[k] }));
+  if (!ring.length) return ring;
+  const end = wrapLon(lons[0], lons[lons.length - 1]);
+  if (Math.abs(end - lons[0]) < Math.PI) return ring;
+  const pole = (Math.PI / 2) * Math.sign(pts.reduce((a, p) => a + p.lat, 0) || 1);
+  ring.push({ lat: pts[0].lat, lon: end }, { lat: pole, lon: end }, { lat: pole, lon: lons[0] });
+  return ring;
+}
+
+/** 面を、中心 lon0 の全球図の縁（±180°）で分ける */
+export function cutRing(pts: LatLon[], lon0: number): LatLon[][] {
+  const ring = closeRing(pts);
+  const out: LatLon[][] = [];
+  if (!ring.length) return out;
+  const lons = ring.map((p) => p.lon - lon0);
+  const T = 2 * Math.PI;
+  const n0 = Math.floor((Math.min(...lons) + Math.PI) / T);
+  const n1 = Math.floor((Math.max(...lons) + Math.PI) / T);
+  const half = Math.PI - INSET;
+  for (let n = n0; n <= n1; n++) {
+    let poly = ring.map((p, k) => ({ lat: p.lat, lon: lons[k] - n * T }));
+    for (const side of [1, -1]) poly = clipLon(poly, side, half);
+    if (poly.length > 2) out.push(poly.map((p) => ({ lat: p.lat, lon: p.lon + lon0 })));
+  }
+  return out;
+}
+
+/** 面のうち side × 経度 ≤ half の側を残す（Sutherland–Hodgman）。縁に沿う辺は、縁の曲がりに合うように 2° ごとに刻む */
+function clipLon(poly: LatLon[], side: number, half: number): LatLon[] {
+  const out: LatLon[] = [];
+  const at = side * half;
+  const add = (p: LatLon) => {
+    const a = out[out.length - 1];
+    if (a && a.lon === at && p.lon === at) {
+      const m = Math.ceil(Math.abs(p.lat - a.lat) / (2 * D2R));
+      for (let j = 1; j < m; j++) out.push({ lat: a.lat + ((p.lat - a.lat) * j) / m, lon: at });
+    }
+    out.push(p);
+  };
+  poly.forEach((b, k) => {
+    const a = poly[(k || poly.length) - 1];
+    const ia = side * a.lon <= half;
+    const ib = side * b.lon <= half;
+    if (ia !== ib) add({ lat: a.lat + ((b.lat - a.lat) * (at - a.lon)) / (b.lon - a.lon), lon: at });
+    if (ib) add(b);
+  });
+  if (out.length > 1 && out[0].lon === at) add(out[0]);
   return out;
 }

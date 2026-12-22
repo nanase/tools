@@ -8,9 +8,17 @@
 /* 画面案では見出しとボタンの間に空白（約 4px）が入っていたので、その分を足して 12px にする */
 .ttl-h .qbtn{display:inline-grid;margin:0 -26px 0 12px;vertical-align:.32em}
 
-/* 枠の並び: プレビュー、その下に SVG コード。どちらもページの幅いっぱい */
+/* PC は左にプレビュー、右に SVG コードを置き、高さをそろえて 1 画面に収める。スマホはプレビュー、SVG コードの順に縦に並べる。
+   どちらも中身をパネルの端まで広げ、下端に状態の表示と知らせの行を置く */
+.a-view,.a-code{padding:0;overflow:hidden}
+.a-view>.ph,.a-code>.ph{margin:0}
+.a-view>.sbar,.stc-msg{flex:none;min-height:36px;margin:0;padding:8px 14px;border-top:1px solid var(--line)}
+.stc-msg .msg{min-height:0}
 @media (--pc){
-  .a-code .ed{height:440px}
+  .tgrid{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}
+  /* 164px は上部バー（52px）・ページ見出し・下の余白の和。低い画面でも 2 つの表示が潰れないよう 560px は取る */
+  .a-view:not(.shut),.a-code:not(.shut){display:flex;flex-direction:column;height:clamp(560px,calc(100dvh - 164px),860px)}
+  .views,.a-code .ed{flex:1;min-height:0}
 }
 
 /* コードの読み込み（見出しの帯の右端）: 「開く」と例のドロップダウン。狭い画面では見出しに重ならないよう選択欄を詰める */
@@ -27,29 +35,37 @@
 /* 状態表示（オシロの表示窓と同じ英語表記のバー） */
 .stag.hold b{color:var(--warn)}
 
-/* プレビュー（ライト・ダークの 2 画面） */
+/* プレビュー（ライト・ダークの 2 画面）。PC は上下、スマホは左右に並べる。2 画面は同じ大きさにする（位置と倍率を共有するため） */
 .a-view{container-type:inline-size}
-.views{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
-.vw{min-width:0;margin:0}
-.vcap{display:flex;align-items:baseline;justify-content:space-between;gap:4px 10px;flex-wrap:wrap;margin-bottom:6px;font:500 12px/1.3 var(--mono);color:var(--ink-3)}
-.vcap b{color:var(--ink);font-weight:700}
-.pane{position:relative;aspect-ratio:16/10;overflow:hidden;border:1px solid var(--line);border-radius:var(--r);box-shadow:inset 0 1px 3px rgb(0 0 0 / .19);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;
+.views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.vw{display:flex;flex-direction:column;min-width:0;min-height:0;margin:0}
+/* 名前の行と背景はページの配色に関係なく、再現する環境の色で固定する */
+.vw:has(.lt){--pv-bg:#fff;--pv-ck:#f8f8f8;--pv-ink:#15191c;--pv-ink-3:#687078}
+.vw:has(.dk){--pv-bg:#111;--pv-ck:#191919;--pv-ink:#e6e8e4;--pv-ink-3:#838c93}
+.vcap{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:7px 14px;background:var(--pv-bg);font:500 12px/1.3 var(--mono);color:var(--pv-ink-3)}
+.vcap b{color:var(--pv-ink);font-weight:700}
+.pane{position:relative;height:190px;overflow:hidden;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;
   background-color:var(--pv-bg);background-size:20px 20px;background-position:0 0,10px 0,10px -10px,0 10px;
   background-image:linear-gradient(45deg,var(--pv-ck) 26%,transparent 26%),linear-gradient(135deg,var(--pv-ck) 26%,transparent 26%),linear-gradient(45deg,transparent 75%,var(--pv-ck) 75%),linear-gradient(135deg,transparent 75%,var(--pv-ck) 75%)}
-/* 背景はページの配色に関係なく、再現する環境の色で固定する */
-.pane.lt{--pv-bg:#fff;--pv-ck:#f8f8f8;color-scheme:light}
-.pane.dk{--pv-bg:#111;--pv-ck:#191919;color-scheme:dark}
+/* フォーカスの線は画像より上に描く。内側の outline は拡大した画像に隠れる */
+.pane:focus-visible{outline:none}
+.pane:focus-visible::after{content:"";position:absolute;inset:0;border:2px solid var(--focus);pointer-events:none}
+.pane.lt{color-scheme:light}
+.pane.dk{color-scheme:dark}
 .pane.grab{cursor:grabbing}
 .pane img{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0;pointer-events:none;-webkit-user-drag:none}
-@container (min-width:520px){
-  .views{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .pane{aspect-ratio:1/1}
+@media (--not-pc){
+  @container (max-width:519.98px){.vcap span{display:none}}
+  @container (min-width:520px){.pane{height:300px}}
 }
-@container (min-width:900px){.pane{aspect-ratio:4/3}}
+@media (--pc){
+  .views{grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(2,minmax(0,1fr))}
+  .pane{flex:1;height:auto;min-height:0}
+}
 
-/* コード入力（textarea の下に色分けした写しを重ねる） */
-.ed{position:relative;display:grid;grid-template-columns:auto minmax(max-content,1fr);grid-template-rows:minmax(100%,max-content);height:320px;overflow:auto;overscroll-behavior:contain;border:1px solid var(--line-2);border-radius:var(--r);background:var(--inset);font:500 13px/1.6 var(--mono);font-variant-ligatures:none}
-.ed:focus-within{border-color:var(--focus);box-shadow:0 0 0 1px var(--focus)}
+/* コード入力（textarea の下に色分けした写しを重ねる）。フォーカスの線は border で出す。outline だと、貼り付いた行番号の下に隠れる */
+.ed{position:relative;display:grid;grid-template-columns:auto minmax(max-content,1fr);grid-template-rows:minmax(max-content,1fr);height:340px;overflow:auto;overscroll-behavior:contain;border:2px solid transparent;background:var(--inset);font:500 13px/1.6 var(--mono);font-variant-ligatures:none}
+.ed:focus-within{border-color:var(--focus)}
 .ed.drop{border-style:dashed;border-color:var(--ink-2)}
 .gut{position:sticky;left:0;z-index:1;padding:10px 8px 10px 10px;border-right:1px solid var(--line);background:var(--inset);color:var(--ink-3);text-align:right;white-space:pre;user-select:none;-webkit-user-select:none}
 .gut .er{color:var(--warn);font-weight:700}
@@ -69,8 +85,6 @@
 .x-cm{color:var(--hl-cm);font-style:italic}
 .x-tx{color:var(--ink-2)}
 @media (pointer:coarse){.ed{font-size:16px}}
-.a-code .msg:first-of-type{margin-top:6px}
-#rmMsg:empty{min-height:0}
 
 /* 動作原理 */
 .a-thy code{padding:0 .3em;border-radius:3px;background:var(--inset);color:var(--ink);font:500 .88em var(--mono);overflow-wrap:anywhere}

@@ -1,27 +1,51 @@
 /**
  * オシロスコープの入口: 入力（マイク・ファイル・テスト信号）→ トリガ → 波形・リサジュー・測定。
- * 毎フレーム直近 NB 点を受け取り、トリガの位置を探して表示窓に描く
+ * 毎フレーム直近 NB 点を受け取り、トリガの位置を探して表示窓に描く。
+ * 描き方はデジタル（SVG の波形と 2D のキャンバス）とアナログ（analog.ts。電子ビームの光と残光）の 2 つ
  */
 
 import { NB } from '@lib/audio-input/capture';
 import { initInput } from '@lib/audio-input/input';
 import { findTrig, type Slope } from '@lib/audio-input/trigger';
+import { GL_LOST, onContextLoss } from '@lib/gfx/context-loss';
 import { perfNow } from '@lib/num/clock';
 import { fmt, fmtR, minus, ro } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
-import { Choice, choice } from '@lib/ui/choice';
+import { choice } from '@lib/ui/choice';
 import { $, setHtml as html, setText as txt } from '@lib/ui/dom';
+import { initFullscreen } from '@lib/ui/fullscreen';
 import { ParamGroup } from '@lib/ui/param';
 import { DV } from '@lib/ui/scope';
 import { storeToggle } from '@lib/ui/store';
 import { svgXY } from '@lib/ui/svg-point';
-import { cssVars, onThemeChange } from '@lib/ui/theme';
+import { onThemeChange } from '@lib/ui/theme';
 import { Toggle } from '@lib/ui/toggle';
+import { AnalogView, type Scene, type Wave } from './analog';
+import type { BeamOpt } from './beam';
 import { corr, dbfs, freqOf, phaseDiff, stats } from './measure';
-import { FADE, HY, type Hy, type Key, type Mode, PARAMS, type Persist, signed, type XyMode } from './params';
+import {
+  type Backdrop,
+  BEAM,
+  type BeamKey,
+  FADE,
+  type Graticule,
+  HY,
+  type Hy,
+  type Key,
+  type Kind,
+  type Mode,
+  PARAMS,
+  type Persist,
+  signed,
+  type Tint,
+  VOL,
+  type XyMode,
+} from './params';
+import { SONG_NAME, song } from './song';
+import { tintColors } from './tint';
 
 initToolPage();
-const { a, tick: inTick } = initInput();
+const { a, tick: inTick } = initInput({ fine: true, vol: VOL });
 
 /* 表示窓: 10 × 8 div（400 × 320）。振幅 0 は中央 */
 const W = 10 * DV,
@@ -31,6 +55,8 @@ const W = 10 * DV,
 /* ---------- 状態 ---------- */
 const O = {
   view: 'yt' as 'yt' | 'xy',
+  kind: 'dg' as Kind,
+  tint: { xy: 'green' as Tint, yt: 'ch' as Tint },
   run: true,
   hd: 200e-6,
   vd: 0.2,
@@ -57,8 +83,10 @@ const O = {
   /** リサジューを描き直す（前の線を残さない） */
   xyClear: true,
 };
-/** 表示している波形: 直近 NB 点の写しと、トリガの位置（標本の番号） */
-let fr: { L: Float32Array; R: Float32Array; c: number; fs: number } | null = null;
+/** 表示している波形 */
+let fr: Wave | null = null;
+/** アナログの画面。初めて選んだときに作る */
+let an: AnalogView | null = null;
 
 /* ---------- 入力 ---------- */
 /* 生成時の 1 回目（k なし）は初期値のままなので何もしない */
@@ -95,12 +123,10 @@ choice<Hy>('tn', (v) => {
 });
 choice<XyMode>('xm', (v) => {
   O.xy = v;
-  O.xyClear = true;
   xyLabels();
 });
 choice<string>('xr', (v) => {
   O.xr = Number(v);
-  O.xyClear = true;
   xyLabels();
 });
 choice<string>('xl', (v) => {
@@ -111,14 +137,32 @@ choice<Persist>('xp', (v) => {
   O.xp = v;
   O.xyClear = true;
 });
-/* 波形とリサジューの切り替え（同じ枠に、選んだほうだけを出す） */
-new Choice<'yt' | 'xy'>($('#p-view'), (v) => {
+/* 波形とリサジューの切り替え（同じ場所に、選んだほうだけを出す） */
+choice<'yt' | 'xy'>('view', (v) => {
   O.view = v;
-  $('#v-yt').hidden = v !== 'yt';
-  $('#v-xy').hidden = v !== 'xy';
-  txt('#hd-wave', v === 'xy' ? 'リサジュー' : '波形');
-  O.xyClear = true;
+  layout();
 });
+const pnl = (hid: string) => $(hid).closest('.pnl') as HTMLElement,
+  setYt = pnl('#hd-yt'),
+  setXy = pnl('#hd-xy');
+const grid = $('#grid'),
+  scr = $('#scr'),
+  cv = $<HTMLCanvasElement>('#x-cv'),
+  bcv = $<HTMLCanvasElement>('#b-cv');
+/** 表示と描き方に合わせて、画面の中身と設定の行を出し入れする */
+function layout(): void {
+  const xy = O.view === 'xy';
+  setYt.hidden = xy;
+  setXy.hidden = !xy;
+  bcv.hidden = !an;
+  cv.hidden = !!an || !xy;
+  /* 使わない読み値と設定の行は、この 2 つの値を見て CSS で隠す */
+  grid.dataset.view = O.view;
+  grid.dataset.kind = O.kind;
+  txt('#hd-wave', xy ? 'リサジュー' : '波形');
+  an?.setView(O.view);
+  readInk();
+}
 function setRun(on: boolean): void {
   O.run = on;
   const b = $('#runO');
@@ -142,10 +186,11 @@ const vds = (v: number) => minus(String(Number(v.toPrecision(3))));
 
 /** 目盛りの数値・接地とトリガの印・表示窓の上の表記 */
 function labels(): void {
+  an?.redraw();
   let s = '';
   for (let i = 0; i <= 10; i += 2) {
     const t = (i - O.pos * 10) * O.hd;
-    s += `<text x="${i * DV}" y="${H + 17}" text-anchor="middle">${Math.abs(t) < 1e-12 ? '0' : fmt(t, 's', 3)}</text>`;
+    s += `<text x="${i * DV}" y="${H + 17}" text-anchor="${i === 10 ? 'end' : 'middle'}"${i === 10 ? ' dx="10"' : ''}>${Math.abs(t) < 1e-12 ? '0' : fmt(t, 's', 3)}</text>`;
   }
   if (O.lay === 'ov')
     for (let j = 0; j <= 8; j += 2) {
@@ -194,30 +239,31 @@ function trace(arr: Float32Array, c: number, fs: number, ch: 1 | 2): string {
   return d;
 }
 
-/** トリガを探して、表示する波形を決める */
-function acquire(fresh: boolean): void {
-  const fs = a.fs,
-    cnt = 10 * O.hd * fs,
+/** トリガに合わせた波形を作る。トリガがなければ、最も新しい所を出す（hit が偽） */
+function trig(L: Float32Array, R: Float32Array, fs: number): Wave & { hit: boolean } {
+  const cnt = 10 * O.hd * fs,
     pre = O.pos * cnt,
-    post = cnt - pre;
+    end = NB - (cnt - pre) - 2,
+    c = findTrig(O.ts === 1 ? L : R, O.lv, O.slope, HY[O.hy], pre + 1, end);
+  return { L, R, fs, c: c >= 0 ? c : end, hit: c >= 0 };
+}
+/** 新しい音から、表示する波形を決める */
+function acquire(fresh: boolean): void {
   if (O.run && fresh) {
-    const c = findTrig(O.ts === 1 ? a.L : a.R, O.lv, O.slope, HY[O.hy], pre + 1, NB - post - 2);
-    if (c >= 0) {
-      fr = { L: a.L.slice(), R: a.R.slice(), c, fs };
+    const w = trig(a.L, a.R, a.fs);
+    if (w.hit || O.mode === 'auto') fr = { ...w, L: a.L.slice(), R: a.R.slice() };
+    if (w.hit) {
       O.st = "TRIG'D";
       if (O.mode === 'single') setRun(false);
-    } else if (O.mode === 'auto') {
-      fr = { L: a.L.slice(), R: a.R.slice(), c: NB - post - 2, fs };
-      O.st = 'AUTO';
-    } else O.st = O.mode === 'single' ? 'ARMED' : 'WAIT';
+    } else O.st = O.mode === 'auto' ? 'AUTO' : O.mode === 'single' ? 'ARMED' : 'WAIT';
   }
   if (O.run && !a.run) O.st = 'NO INPUT';
 }
 
 function drawWave(now: number): void {
   txt('#s-st', O.st);
-  $('#w-t1').setAttribute('d', fr && O.ch1 ? trace(fr.L, fr.c, fr.fs, 1) : '');
-  $('#w-t2').setAttribute('d', fr && O.ch2 ? trace(fr.R, fr.c, fr.fs, 2) : '');
+  $('#w-t1').setAttribute('d', !an && fr && O.ch1 ? trace(fr.L, fr.c, fr.fs, 1) : '');
+  $('#w-t2').setAttribute('d', !an && fr && O.ch2 ? trace(fr.R, fr.c, fr.fs, 2) : '');
   $('#w-th').setAttribute('d', now < O.lvT || O.drag ? `M0 ${Y(O.lv, O.ts).toFixed(1)}H${W}` : '');
   cursor();
 }
@@ -271,17 +317,98 @@ svg.addEventListener('pointerleave', () => {
   if (!O.drag) O.cur = null;
 });
 
-/* ---------- リサジュー ---------- */
-const cv = $<HTMLCanvasElement>('#x-cv'),
-  ctx = cv.getContext('2d');
+/* ---------- 画面の色と、アナログの描き方 ---------- */
 let ink = '';
-const readInk = () => {
-  ink = cssVars()('--ch1');
-  O.xyClear = true;
+/** 光の設定（既定値は、下の ParamGroup が生成時に入れる） */
+const light = {} as Record<BeamKey, number>;
+const beamOpt = (css: (k: string) => string): BeamOpt => ({
+  decay: light.bd,
+  after: light.ba / 100,
+  gain: light.bi / 100,
+  width: light.bw,
+  speed: light.bv / 100,
+  glow: light.bg / 100,
+  ...tintColors(O.tint[O.view], { screen: css('--screen'), ch1: css('--ch1'), ch2: css('--ch2') }),
+});
+const inkVars = () => {
+  const cs = getComputedStyle(scr);
+  return (k: string) => cs.getPropertyValue(k).trim();
 };
-readInk();
-/* テーマを変えたら線の色を読み直す */
+/** 画面の色と光の設定を読み直す */
+function readInk(): void {
+  const css = inkVars();
+  ink = css('--ch1');
+  O.xyClear = true;
+  an?.setOpt(beamOpt(css));
+}
+new ParamGroup<BeamKey>(BEAM, (v) => {
+  Object.assign(light, v);
+  readInk();
+});
+choice<Backdrop>('bk', (v) => {
+  scr.dataset.back = v;
+  readInk();
+});
+choice<Graticule>('gr', (v) => {
+  scr.dataset.grat = v;
+});
+for (const [k, view] of [
+  ['ti', 'xy'],
+  ['tiy', 'yt'],
+] as const)
+  choice<Tint>(k, (v) => {
+    O.tint[view] = v;
+    readInk();
+  });
+/* 配色を変えたら線の色を読み直す */
 onThemeChange(readInk);
+
+const kind = choice<Kind>('kind', (v) => {
+  O.kind = v;
+  if (v === 'dg') an = null;
+  else startAnalog();
+  layout();
+});
+/** 作ったアナログの画面（デジタルに戻しても持っておく） */
+let made: AnalogView | null = null;
+function startAnalog(): void {
+  try {
+    made ??= new AnalogView(bcv, a, beamOpt(inkVars()));
+    an = made;
+  } catch {
+    noAnalog('この環境ではアナログの画面を使えません');
+  }
+}
+/** アナログを使えなくなったら、デジタルに戻す */
+function noAnalog(msg: string): void {
+  made = an = null;
+  O.kind = 'dg';
+  kind.set('dg');
+  kind.disable('an');
+  const m = $('#m-kind');
+  m.hidden = false;
+  m.textContent = msg;
+}
+onContextLoss(bcv, {
+  lost: () => {
+    noAnalog(GL_LOST);
+    layout();
+  },
+});
+
+initFullscreen({
+  root: scr,
+  btn: $<HTMLButtonElement>('#fsBtn'),
+  popTitle: '操作',
+  /* 使わない行は CSS で隠す。開いている間にファイルを落とすと、その行が出る */
+  pop: () => {
+    const rows = (...ids: string[]) => ids.map((k) => $(`#p-${k}`));
+    return [$('#w-bar'), $('#runBtn'), rows('file', 'vol'), rows('ti', 'tiy', ...BEAM.map((d) => d.k))];
+  },
+});
+
+/* ---------- リサジュー ---------- */
+const ctx = cv.getContext('2d');
 new ResizeObserver(() => {
   const w = Math.round(cv.clientWidth * devicePixelRatio);
   if (w && w !== cv.width) {
@@ -300,6 +427,8 @@ function xyLabels(): void {
   else
     s += `<text class="xyl" x="${H - 6}" y="${MID + 14}" text-anchor="end">CH1</text><text class="xyl" x="${MID + 6}" y="14">CH2</text>`;
   html('#x-svg', s);
+  O.xyClear = true;
+  an?.redraw();
   html('#x-ax', O.xy === 'ms' ? 'M <b>L+R</b> S <b>L−R</b>' : 'X <b>CH1</b> Y <b>CH2</b>');
   txt('#x-dv', String(O.xr / 4));
 }
@@ -319,7 +448,7 @@ function drawXy(fresh: boolean): void {
     ctx.globalCompositeOperation = 'source-over';
   }
   O.xyClear = false;
-  const M = Math.min(NB - 1, Math.round(O.xl * a.fs)),
+  const M = Math.min(NB - 1, Math.round(O.xl * src.fs)),
     step = Math.max(1, Math.floor(M / 6000)),
     s0 = NB - M,
     ms = O.xy === 'ms';
@@ -338,7 +467,11 @@ function drawXy(fresh: boolean): void {
   ctx.globalAlpha = 0.9;
   ctx.stroke();
   ctx.globalAlpha = 1;
-  const r = corr(src.L, src.R, M);
+  showCorr(src, M);
+}
+/** 直近 n 点の相関 */
+function showCorr(s: { L: Float32Array; R: Float32Array }, n: number): void {
+  const r = corr(s.L, s.R, n);
   txt('#x-corr', Number.isFinite(r) ? signed(r) : '—');
 }
 
@@ -347,7 +480,7 @@ const dbHtml = (v: number) => `${v < -150 ? '−∞' : minus(v.toFixed(2))}<span
 function measure(): void {
   const src = O.run ? a : fr;
   if (!src) return;
-  const fs = a.fs,
+  const fs = src.fs,
     s1 = stats(src.L),
     s2 = stats(src.R),
     f = freqOf(O.ts === 1 ? src.L : src.R, fs, O.ts === 1 ? s1 : s2),
@@ -363,6 +496,10 @@ function measure(): void {
 }
 
 /* ---------- 毎フレーム ---------- */
+/** アナログの画面で相関を求める長さ [s] */
+const CORR_T = 0.05;
+/** 絵に効く設定。波形の高さとトリガの合わせ方は、デジタルと同じものを渡す */
+const scene = (): Scene => ({ ...O, y: Y, trig });
 let frame = 0;
 let epoch = a.epoch;
 /** 入力元が変わったら、前の入力の波形と測定を消す */
@@ -370,19 +507,52 @@ function newInput(): void {
   epoch = a.epoch;
   fr = null;
   O.xyClear = true;
-  for (const id of ['#o-f', '#o-T', '#o-ph', '#o-r1', '#o-r2', '#o-p1', '#o-p2']) txt(id, '—');
+  an?.newInput();
+  for (const id of ['#x-corr', '#o-f', '#o-T', '#o-ph', '#o-r1', '#o-r2', '#o-p1', '#o-p2']) txt(id, '—');
 }
+const play = $('#bigPlay'),
+  stopTag = $('#stopTag');
 function loop(now: number): void {
   if (epoch !== a.epoch) newInput();
   const fresh = a.pull(now);
   inTick(fresh);
   acquire(fresh);
+  play.hidden = !(a.src === 'file' && a.buf && !a.playing && a.pos === 0);
+  stopTag.hidden = O.run;
+  if (scr.dataset.src !== a.src) scr.dataset.src = a.src;
+  if (an) fr = an.frame(now, fresh, fr, scene());
   if (O.view === 'yt') drawWave(now);
-  else drawXy(fresh);
-  if (fresh && ++frame % 6 === 0) measure();
+  else if (!an) drawXy(fresh);
+  if (fresh && ++frame % 6 === 0) {
+    measure();
+    if (an && O.run) showCorr(a, Math.round(CORR_T * a.fs));
+  }
   requestAnimationFrame(loop);
 }
+
+/* ---------- 見本の曲と、画面へのドロップ ---------- */
+let tune: AudioBuffer | null = null;
+$('#songBtn').addEventListener('click', () => {
+  tune ??= song();
+  void a.load(tune, SONG_NAME);
+});
+play.addEventListener('click', () => void a.toggle());
+scr.addEventListener('dragover', (e) => {
+  e.preventDefault();
+  scr.dataset.drop = '';
+});
+scr.addEventListener('dragleave', (e) => {
+  if (!scr.contains(e.relatedTarget as Node | null)) delete scr.dataset.drop;
+});
+scr.addEventListener('drop', (e) => {
+  e.preventDefault();
+  delete scr.dataset.drop;
+  const f = e.dataTransfer?.files[0];
+  if (f) void a.open(f);
+});
+
 labels();
+readInk();
 xyLabels();
 storeToggle($('#ch1'));
 storeToggle($('#ch2'));

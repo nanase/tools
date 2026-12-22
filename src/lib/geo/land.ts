@@ -4,7 +4,7 @@
  * 輪郭は [経度×100, 緯度×100, …] の整数の並びで持つ。±180° をまたぐ輪郭は Natural Earth の側で切ってある
  */
 import { fetchJson } from '../page/data';
-import { D2R, type Projection } from './projection';
+import { cutLine, D2R, type LatLon, type Projection } from './projection';
 
 export type Rings = number[][];
 
@@ -12,8 +12,42 @@ export type Rings = number[][];
 export const loadLand = (base: string, detail: '110' | '50' = '110'): Promise<Rings> =>
   fetchJson<Rings>(`${base}solar-eclipse/land${detail}.json`);
 
-/** 輪郭を投影して Path2D にする。経度で続く地図は ±360° ずらした分も足す */
+/** データの側で切った ±180° と南極点の辺か（海岸線ではない） */
+const isCut = (r: number[], a: number, b: number) =>
+  (Math.abs(r[a]) === 18000 && r[a] === r[b]) || (r[a + 1] === -9000 && r[b + 1] === -9000);
+
+/** 縁で切れる全球図の海岸線。面にはならないので、線を引くのに使う */
+function coastPath(proj: Projection, rings: Rings, lon0: number): Path2D {
+  const path = new Path2D();
+  const stroke = (pts: LatLon[]) => {
+    for (const seg of cutLine(pts, lon0))
+      seg.forEach((p, k) => {
+        const q = proj.fwd(p.lat, p.lon);
+        if (!q) return;
+        if (k) path.lineTo(q[0], q[1]);
+        else path.moveTo(q[0], q[1]);
+      });
+  };
+  for (const r of rings) {
+    const at = (n: number) => ({ lat: (r[n + 1] / 100) * D2R, lon: (r[n] / 100) * D2R });
+    let run = [at(0)];
+    for (let n = 2; n <= r.length; n += 2) {
+      // 最後に始めの点へ戻って閉じる
+      const m = n % r.length;
+      if (isCut(r, n - 2, m)) {
+        stroke(run);
+        run = [];
+      }
+      run.push(at(m));
+    }
+    stroke(run);
+  }
+  return path;
+}
+
+/** 輪郭を投影して Path2D にする。経度で続く地図は ±360° ずらした分も足す。縁で切れる全球図では海岸線だけ */
 export function ringsPath(proj: Projection, rings: Rings): Path2D {
+  if (proj.seam !== undefined) return coastPath(proj, rings, proj.seam);
   const path = new Path2D();
   const raw = proj.raw;
   const shifts = raw ? [-360, 0, 360] : [0];

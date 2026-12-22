@@ -129,6 +129,7 @@
 /* 今の値はすぐ上に座標で出ているので、要約は出さない */
 #g-loc .more-s{display:none}
 .se-how{display:flex;gap:8px;margin-top:8px}
+.se-how+.msg:not(:empty){margin-top:8px}
 .se-how .evbtn{flex:1;justify-content:center}
 .evbtn:disabled{opacity:.4;cursor:default}
 
@@ -176,7 +177,8 @@
 .smap svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .smap .old{fill:none;stroke:#3a4a58;stroke-width:1.1;opacity:.55}
 .smap .fut{fill:none;stroke:#9a6c00;stroke-width:1.1;opacity:.6}
-.smap .hb{fill:rgb(16 20 24 / .45);stroke:#101418;stroke-width:.8}
+.smap .hb{fill:rgb(16 20 24 / .45)}
+.smap .se-edge{fill:none;stroke:#101418;stroke-width:.8}
 .smap .hc{fill:none;stroke:#fff;stroke-width:4.5;stroke-linejoin:round;opacity:.9}
 .smap .hc2{fill:none;stroke:#101418;stroke-width:2;stroke-linejoin:round}
 .slabs{position:absolute;inset:0;pointer-events:none}

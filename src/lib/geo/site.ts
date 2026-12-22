@@ -110,17 +110,27 @@ export async function nearestPlace(lat: number, lon: number, km: number): Promis
 
 /** 地名の一覧を読めなかったときの案内 */
 const PLACES_FAILED = '地名の一覧を読み込めませんでした';
+/** 入力に合う地名が一覧にないときの案内 */
+const PLACES_NONE = '該当する地名が見つかりません';
 
 /**
- * 検索欄の入力に合う地名を探す。地名の一覧を読めなければ、案内を出して候補なしにする
+ * 検索欄の入力に合う地名を探す。地名の一覧を読めないときと、合う地名がないときは、案内を出して候補なしにする
  * @param q 検索欄（読み込みを待つ間も打てるので、値は読んだ後に見る）
- * @param msg 案内を出す所。ここで出した案内は、読めたときと欄を空にしたときに消す
+ * @param msg 案内を出す所。ここで出した案内は、候補が見つかったときと欄を空にしたときに消す
+ * @param composing かな漢字変換の途中か。打ちかけのローマ字では必ず見つからないので、見つからない案内は確定するまで出さない
  */
-export async function suggestPlaces(q: { value: string }, msg: { textContent: string | null }): Promise<Row[]> {
+export async function suggestPlaces(
+  q: { value: string },
+  msg: { textContent: string | null },
+  composing = false,
+): Promise<Row[]> {
   const list = await loadPlaces().catch(() => null);
-  if (!list && q.value.trim()) msg.textContent = PLACES_FAILED;
-  else if (msg.textContent === PLACES_FAILED) msg.textContent = '';
-  return list ? searchPlaces(list, q.value) : [];
+  const hits = list ? searchPlaces(list, q.value) : [];
+  if (q.value.trim() && !hits.length) {
+    if (!list) msg.textContent = PLACES_FAILED;
+    else if (!composing) msg.textContent = PLACES_NONE;
+  } else if (msg.textContent === PLACES_FAILED || msg.textContent === PLACES_NONE) msg.textContent = '';
+  return hits;
 }
 
 /** 検索欄に入ったときに地名の一覧を読んでおく。読めなかったことは、検索したときに知らせる */
@@ -321,7 +331,8 @@ export class SitePicker {
       }
     });
     const q = $<HTMLInputElement>('#loc-q');
-    q.addEventListener('input', () => void this.suggest());
+    q.addEventListener('input', (e) => void this.suggest((e as InputEvent).isComposing));
+    q.addEventListener('compositionend', () => void this.suggest());
     q.addEventListener('focus', preloadPlaces);
     q.addEventListener('keydown', (ev) => this.key(ev));
     $('#loc-sugg').addEventListener('click', (e) => {
@@ -369,10 +380,10 @@ export class SitePicker {
     this.onChange(p);
   }
 
-  private async suggest(): Promise<void> {
+  private async suggest(composing = false): Promise<void> {
     const q = $<HTMLInputElement>('#loc-q'),
       sugg = $('#loc-sugg');
-    this.hits = await suggestPlaces(q, $('#loc-msg'));
+    this.hits = await suggestPlaces(q, $('#loc-msg'), composing);
     this.active = -1;
     if (!this.hits.length) {
       sugg.hidden = true;

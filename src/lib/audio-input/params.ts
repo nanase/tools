@@ -53,6 +53,9 @@ export const VOL_PARAM: ParamDef & { k: InKey } = {
   pre: [],
 };
 
+/** 初期値を変えた音量（曲を聴くページは大きめにする） */
+export const volParam = (v: number): ParamDef & { k: InKey } => ({ ...VOL_PARAM, v });
+
 /** テスト信号の周波数比 CH1 : CH2（リサジュー図形の形） */
 export const RATIOS = ['1:1', '1:2', '2:3', '3:4', '1:3'] as const;
 /** テスト信号の CH2 の位相（度） */

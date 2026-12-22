@@ -65,6 +65,7 @@ const SAPPORO: Place = { name: '札幌市', sub: '北海道', lat: 43.0621, lon:
 const ROWS: Row[] = [['札幌市', 'さっぽろし', '北海道', 43.0621, 141.3544, '']];
 const PLACES = '../src/lib/geo/places.json';
 const FAILED = '地名の一覧を読み込めませんでした';
+const NONE = '該当する地名が見つかりません';
 
 /** 地名の一覧を読めないことにする */
 const breakPlaces = () =>
@@ -137,7 +138,7 @@ const mapClick = (cv: ReturnType<typeof page.el>, lat: number, lon: number) => {
 /** 検索欄に打つ */
 async function type(q: string, text: string) {
   page.el(q).value = text;
-  page.el(q).fire('input');
+  page.el(q).fire('input', { isComposing: false });
   await settle();
 }
 
@@ -178,6 +179,29 @@ describe('小窓', () => {
     expect(page.el('#loc-sugg').hidden).toBe(true);
     await type('#loc-q', '');
     expect(page.el('#loc-msg').textContent).toBe('');
+  });
+
+  it('合う地名がないと知らせ、候補が見つかったときと欄を空にしたときに消す', async () => {
+    await open();
+    await type('#loc-q', 'ほげほげ');
+    expect(page.el('#loc-msg').textContent).toBe(NONE);
+    await type('#loc-q', 'さっぽろ');
+    expect(page.el('#loc-msg').textContent).toBe('');
+    await type('#loc-q', 'ほげほげ');
+    await type('#loc-q', '');
+    expect(page.el('#loc-msg').textContent).toBe('');
+  });
+
+  it('かな漢字変換の途中では、確定するまで見つからないと知らせない', async () => {
+    await open();
+    const q = page.el('#loc-q');
+    q.value = 'ほｇ';
+    q.fire('input', { isComposing: true });
+    await settle();
+    expect(page.el('#loc-msg').textContent).toBe('');
+    q.fire('compositionend', {});
+    await settle();
+    expect(page.el('#loc-msg').textContent).toBe(NONE);
   });
 
   it('現在地の地名を調べている間に選んだ地点が残る', async () => {
@@ -304,6 +328,15 @@ describe.each([
     expect(page.el('#sugg').hidden).toBe(true);
   });
 
+  it('合う地名がないと知らせ、候補が見つかると消す', async () => {
+    await open();
+    await type('#q', 'ほげほげ');
+    expect(page.el('#loc-msg').textContent).toBe(NONE);
+    expect(page.el('#sugg').hidden).toBe(true);
+    await type('#q', 'さっぽろ');
+    expect(page.el('#loc-msg').textContent).toBe('');
+  });
+
   it('現在地の地名を調べている間に検索の候補を選ぶと、候補の地点が残る', async () => {
     const release = slowPlaces();
     const arrive = stubGeo();
@@ -311,7 +344,7 @@ describe.each([
     page.el('#here').fire('click');
     arrive();
     page.el('#q').value = 'さっぽろ';
-    page.el('#q').fire('input');
+    page.el('#q').fire('input', { isComposing: false });
     release();
     await settle();
     page.el('#sugg').fire('click', { target: { closest: () => ({ dataset: { k: '0' } }) } });

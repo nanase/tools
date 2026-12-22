@@ -28,24 +28,30 @@ import { TERRAINS } from '../tools/thunder/terrain';
   <div class="tgrid" data-l="fig-cols">
     <Panel hid="hd-fig" title="断面" class="a-fig" fixed>
       <span slot="aux" class="aux th-st" id="th-st"></span>
-      <div class="sbar static">
-        <span class="stag"><i class="sw th-sw-t th-dk" aria-hidden="true"></i>音が届く早さ</span>
-        <span class="stag"><i class="th-dot th-dk" aria-hidden="true"></i>聞き手</span>
-        <span class="stag"><i class="sw th-sw-d th-dk" aria-hidden="true"></i>直接音</span>
-        <span class="stag"><i class="sw th-sw-e th-dk" aria-hidden="true"></i>反射音</span>
-        <span class="stag th-hint">地面や山はドラッグで移動</span>
+      <div class="th-scene th-dk">
+        <canvas id="th-sec" class="th-sec" role="img" aria-label="横から見た放電路と聞き手"></canvas>
+        <div class="th-busy" aria-hidden="true"><i></i>計算しています</div>
+        <div class="th-lg">
+          <span><i class="th-k-t" aria-hidden="true"></i>音が届く早さ</span>
+          <span><i class="th-k-p" aria-hidden="true"></i>聞き手</span>
+          <span><i class="th-k-d" aria-hidden="true"></i>直接音</span>
+          <span><i class="th-k-e" aria-hidden="true"></i>反射音</span>
+          <span><i class="th-k-n" aria-hidden="true"></i>今届いている音</span>
+          <span class="th-hint">地面や山はドラッグで移動</span>
+        </div>
       </div>
-      <div class="th-cv th-dk"><canvas id="th-sec" class="th-sec" role="img" aria-label="横から見た放電路と聞き手"></canvas><div class="th-busy" aria-hidden="true"><i></i>計算しています</div></div>
-      <h3 class="vh">音圧の波形<span>横軸は光ってからの時間</span></h3>
-      <div class="th-cv th-tr"><canvas id="th-wave" role="img" aria-label="聞き手に届く音圧の波形"></canvas><canvas id="th-hist" role="img" aria-label="N 波の量: 50 ms ごとに届く N 波の山の高さの和（直接音と反射音）"></canvas></div>
-      <div class="tp">
-        <div class="th-lead"><button type="button" class="tp-sq" id="th-seed" title="別の雷（放電路を作り直す）" aria-label="別の雷"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 1.5L4 9h4l-1.5 5.5L12 7H8z"/></svg></button></div>
+      <div class="th-tl">
+        <canvas id="th-wave" role="img" aria-label="聞き手に届く音圧の波形"></canvas><canvas id="th-hist" role="img" aria-label="N 波の量: 50 ms ごとに届く N 波の山の高さの和（直接音と反射音）"></canvas>
+        <div class="th-cap"><h3>音圧の波形</h3><span class="th-ax">横軸は光ってからの時間</span></div>
+        <div class="th-cap th-cap-h"><h3>N 波の量<small>（50 ms ごと）</small></h3><span class="th-ax"><i class="th-k-hd" aria-hidden="true"></i>直接音</span><span><i class="th-k-he" aria-hidden="true"></i>反射音</span></div>
+        <div class="tp-trk" id="th-trk" role="slider" tabindex="0" aria-label="光ってからの時間" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0"><div class="tp-th" id="th-th"></div></div>
+      </div>
+      <div class="th-ctl">
         <button type="button" class="tp-ib" id="th-home" title="最初から（光る前へ戻す）" aria-label="最初から"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="1.5" y="1.5" width="1.8" height="9" rx=".6"/><path d="M9.9 2.65L9.9 9.35L5.05 6z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg></button>
         <button type="button" class="tp-pp" id="th-pp" title="光らせる" aria-label="光らせる"><svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.6 2.29L9.48 6L3.6 9.71z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg><svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.8" height="9" rx=".6"/><rect x="7.2" y="1.5" width="2.8" height="9" rx=".6"/></svg></button>
-        <div class="tp-tl">
-          <div class="tp-trk" id="th-trk" role="slider" tabindex="0" aria-label="光ってからの時間" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0"><div class="tp-rail"></div><div class="th-wait" id="th-waitbar"></div><div class="tp-fill" id="th-fill"></div><div class="tp-th" id="th-th"></div></div>
-          <div class="tp-tm"><span>光ってから <b id="th-tau">0.0</b> s</span><span id="th-end"></span></div>
-        </div>
+        <span class="th-now">光ってから<b id="th-tau">0.0</b>s</span>
+        <span class="th-end" id="th-end"></span>
+        <button type="button" class="th-next" id="th-seed" title="放電路を作り直す"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 1.5L4 9h4l-1.5 5.5L12 7H8z"/></svg>別の雷</button>
       </div>
       <p class="sr" id="th-live" aria-live="polite"></p>
     </Panel>

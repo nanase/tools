@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { observerXYZ } from '../src/lib/astro/earth';
 import { calToJd, deltaTEM, deltaTSigma, jdToCal } from '../src/lib/astro/time';
 import { parseRow, sarosNumber, splitCsv } from '../src/tools/solar-eclipse/catalog';
-import { geomAt, localCircumstances, overlapFraction } from '../src/tools/solar-eclipse/local';
+import { geomAt, HORIZON, localCircumstances, magnitudeOf, overlapFraction } from '../src/tools/solar-eclipse/local';
 import { pack, unpack } from '../src/tools/solar-eclipse/pack';
 import { centralPoint, limitPoint, outerCurves } from '../src/tools/solar-eclipse/path';
 import { fluxAt, fluxLUT, residualFlux, snapAt, spotAt } from '../src/tools/solar-eclipse/shade';
@@ -125,9 +125,82 @@ describe('地方食', () => {
   it('皆既帯の外では部分食。地球の裏側（夜）では見えない', () => {
     const tokyo = localCircumstances(e2009.el, { lat: 35.68 * D, lon: 139.77 * D, h: 0 });
     expect(tokyo.kind).toBe('partial');
-    expect(tokyo.visible).toBe(true);
-    expect(localCircumstances(e2009.el, { lat: -40 * D, lon: -60 * D, h: 0 }).visible).toBe(false);
+    expect(tokyo.seen).not.toBeNull();
+    expect(localCircumstances(e2009.el, { lat: -40 * D, lon: -60 * D, h: 0 }).seen).toBeNull();
     expect(localCircumstances(e2009.el, { lat: -60 * D, lon: 144 * D, h: 0 }).kind).toBe('none');
+  });
+});
+
+describe('見える範囲での最大', () => {
+  const at = (lat: number, lon: number, e = e2009) => localCircumstances(e.el, { lat: lat * D, lon: lon * D, h: 0 });
+  /** 食の間を細かく刻んで、太陽が見える時刻だけから最大の食分を探す */
+  const brute = (lat: number, lon: number, e = e2009) => {
+    const s = { lat: lat * D, lon: lon * D, h: 0 };
+    const L = localCircumstances(e.el, s);
+    const q = observerXYZ(s.lat, s.lon, 0);
+    let best = { mag: 0, t: Number.NaN };
+    const [a, b] = [L.c1?.t ?? 0, L.c4?.t ?? 0];
+    for (let k = 0; k <= 4000; k++) {
+      const g = geomAt(e.el, q, s, a + ((b - a) * k) / 4000, e.el.dt);
+      if (g.alt > HORIZON && magnitudeOf(g) > best.mag) best = { mag: magnitudeOf(g), t: g.t };
+    }
+    return best;
+  };
+
+  it('食の最大に太陽が見えれば、食の最大と同じ', () => {
+    const L = at(35.68, 139.77);
+    expect(L.seen).toMatchObject({ t: L.max.t, mag: L.max.mag, kind: 'partial', edge: null, duration: 0 });
+  });
+
+  it('世界の格子で、見える時刻だけから探した最大と合う', () => {
+    const count = { rise: 0, set: 0, none: 0 };
+    for (const e of [e2009, e2012, e2024])
+      for (let lat = -80; lat <= 80; lat += 10)
+        for (let lon = -180; lon < 180; lon += 10) {
+          const L = at(lat, lon, e);
+          if (L.kind === 'none') continue;
+          const b = brute(lat, lon, e);
+          if (!L.seen) {
+            expect(b.mag).toBeLessThan(0.02);
+            count.none++;
+            continue;
+          }
+          // 食の最大は影の軸に最も近い時刻。中心食の食分は大きさの比なので、その前後でわずかに大きいことがある
+          expect(L.seen.mag).toBeGreaterThan(b.mag - 1e-3);
+          expect(L.seen.mag).toBeLessThan(b.mag + 0.002);
+          expect(L.seen.alt).toBeGreaterThan(HORIZON);
+          if (!L.seen.edge) continue;
+          count[L.seen.edge]++;
+          expect(L.seen.alt).toBeCloseTo(HORIZON, 6);
+          expect(L.seen.mag).toBeLessThan(L.max.mag + 1e-3);
+          // 日の入りの最大は食の最大の前、日の出の最大は後
+          expect(Math.sign(L.seen.t - L.max.t)).toBe(L.seen.edge === 'set' ? -1 : 1);
+        }
+    // 3 通りとも実際に確かめている
+    expect(Math.min(count.rise, count.set, count.none)).toBeGreaterThan(5);
+  });
+
+  it('皆既の途中で日が昇る・沈む所では、見える分だけの継続時間にする。皆既が見えなければ部分', () => {
+    let cut = 0;
+    let lost = 0;
+    // 2009 年の皆既帯の西の端（インドの日の出）のあたり
+    for (let lat = 18; lat <= 24; lat += 0.1)
+      for (let lon = 66; lon <= 74; lon += 0.1) {
+        const L = at(lat, lon);
+        if (L.kind !== 'total' || !L.seen) continue;
+        if (L.seen.kind === 'partial') {
+          lost++;
+          expect(L.seen.duration).toBe(0);
+          expect(L.seen.mag).toBeLessThan(1);
+          continue;
+        }
+        expect(L.seen.duration).toBeGreaterThan(0);
+        expect(L.seen.duration).toBeLessThan(L.duration + 1e-6);
+        if (L.c2?.visible && L.c3?.visible) expect(L.seen.duration).toBeCloseTo(L.duration, 6);
+        else cut++;
+      }
+    expect(cut).toBeGreaterThan(0);
+    expect(lost).toBeGreaterThan(0);
   });
 });
 
