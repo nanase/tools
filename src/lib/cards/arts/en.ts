@@ -20,11 +20,8 @@ const valve = (s: number, k: number): string => {
     x = 86 - 4 * k * ux,
     y = CY + 5.6 * s - 4 * k * uy;
   return (
-    P(
-      s < 0 ? 'b' : 'c',
-      `M${r1(x + uy * 4)} ${r1(y - ux * 4)}L${r1(x - uy * 4)} ${r1(y + ux * 4)}`,
-      ' style="stroke-width:3"',
-    ) + P(s < 0 ? 'b' : 'c', `M${r1(x)} ${r1(y)}l${r1(ux * 18)} ${r1(uy * 18)}`)
+    P(s < 0 ? 'b w' : 'c w', `M${r1(x + uy * 4)} ${r1(y - ux * 4)}L${r1(x - uy * 4)} ${r1(y + ux * 4)}`) +
+    P(s < 0 ? 'b' : 'c', `M${r1(x)} ${r1(y)}l${r1(ux * 18)} ${r1(uy * 18)}`)
   );
 };
 let FIN = '';
@@ -61,7 +58,7 @@ export function art(t: number): string {
       'c',
       `M${r1(wx - 7)} ${CY - B + 0.6}H${r1(cr)}V${CY + B - 0.6}H${r1(wx - 7)}ZM${r1(cr - 2.5)} ${CY - B + 1}V${CY + B - 1}`,
     ) +
-    P('a', `M${r1(px)} ${r1(py)}L${r1(wx)} ${CY}`, ' style="stroke-width:4"') +
+    P('a w', `M${r1(px)} ${r1(py)}L${r1(wx)} ${CY}`) +
     gbDot('fs', px, py, 2.8) +
     gbDot('fs', wx, CY, 1.8) +
     gbDot('fs', CX, CY, 2.6);

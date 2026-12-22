@@ -13,7 +13,7 @@ const dog = (e: number): number => {
 };
 const LAND = 'M4 41Q16 36 30 39.5T58 40.5T88 38.5T116 40';
 
-/* 内暈と幻日: 内暈は内側が赤く外側が青い。幻日も太陽の側が赤く、外へ尾を引く。人と木は地平の影絵 */
+/* 内暈と幻日: 内暈は内側が赤く外側が青い。幻日も太陽の側が赤く、外へ尾を引く。薄い青の弧は 46° の外暈。人と木は地平の影絵 */
 export function art(t: number): string {
   const e = 22 + 12 * Math.sin((TAU * t) / loop),
     sy = 41 - e * K,

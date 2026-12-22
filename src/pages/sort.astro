@@ -54,7 +54,7 @@ const firstOfGroup = new Set(GROUPS.map((g) => ALGS.find((a) => a.g === g)?.id))
           <thead><tr><th></th>{DISTS.map(([k, nm]) => <th scope="col"><button type="button" class="so-mh" data-d={k} title="少ない順の 6 種を比較"><Fragment set:html={shapeSvg(k)} /><Fragment set:html={wrapHead(nm)} /></button></th>)}</tr></thead>
           <tbody>
             {ALGS.map((a) => (
-              <tr class:list={{ g0: firstOfGroup.has(a.id) }}>
+              <tr class:list={{ 'so-g0': firstOfGroup.has(a.id) }}>
                 <th scope="row"><button type="button" class="so-mr" data-a={a.id} title="データ 9 種を比較">{a.s}</button></th>
                 {DISTS.map(([k, nm]) => <td><button type="button" class="so-c" data-a={a.id} data-d={k} title={`${a.f}・${nm}`}>…</button></td>)}
               </tr>

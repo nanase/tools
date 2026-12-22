@@ -50,7 +50,7 @@ export function art(t: number): string {
     P('fb', DAMP.filter((_, i) => i !== semi).join('')) +
     vib +
     P('c', `M${X0} ${YE}V3${curve(-3.5).replace('M', 'L')}V${YE}Z`) +
-    P('hd', `M${X0 + 0.7} ${YK}H115.300V44.300H${X0 + 0.7}Z`.replaceAll('00', '')) +
+    P('hd', `M${X0 + 0.7} ${YK}H115.3V44.3H${X0 + 0.7}Z`) +
     P('fa', `M${X0 + KW * NOTES[n]} ${YK}h${KW}V${YE}h-${KW}Z`) +
     P('c t', keys) +
     P('c', `M${X0} ${YK}H116V${YE}H${X0}Z`) +

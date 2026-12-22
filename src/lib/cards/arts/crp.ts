@@ -14,9 +14,9 @@ const pic = (sail: string, sea: string, sun: string): string =>
   P(sail, 'M61 4V29H32Q54 21 61 4ZM65 8Q82 17 87 29H65Z', ' opacity=".5"') +
   P('c', 'M61 4V29H32Q54 21 61 4ZM65 8Q82 17 87 29H65Z') +
   P('fc', 'M26 31.5H95L87 40H37Z') +
-  P(sea, 'M4 38q5 -3 10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0t2 -0.500V45H4Z', ' opacity=".5"');
-const OK = pic('fa', 'fb', 'fr').replaceAll('.500', '.5'),
-  BAD = [pic('fb', 'fr', 'fa'), pic('fr', 'fa', 'fb')].map((s) => s.replaceAll('.500', '.5'));
+  P(sea, 'M4 38q5 -3 10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0t2 -0.5V45H4Z', ' opacity=".5"');
+const OK = pic('fa', 'fb', 'fr'),
+  BAD = [pic('fb', 'fr', 'fa'), pic('fr', 'fa', 'fb')];
 
 export function art(t: number): string {
   const f = Math.floor(mod(t, loop) * 8 + 1e-9),

@@ -46,12 +46,11 @@ export function art(t: number): string {
     pole(-flag, 1 - f) +
     P('c d t', `M${r1(x)} 31V4`) +
     P(
-      'a',
+      'a w',
       pl([
         [x, 32],
         [px, py],
       ]),
-      ' style="stroke-width:3.5"',
     ) +
     gbDot('fa', px, py, 4.4);
   s += P('fs', `M${r1(x - 18)} 32H${r1(x + 18)}V40H${r1(x - 18)}Z`) + gbDot('hd', x, 32, 3.4) + gbDot('c', x, 32, 2.6);

@@ -33,7 +33,7 @@ const SW = PAL.map(
 ).join('');
 
 export function art(t: number): string {
-  /* 1 コマ 0.75 s。前半で送り、後半は止まる */
+  /* 1 コマ 0.75 s。前の 6 割は止まり、残りで送る */
   const u = (mod(t, loop) / loop) * 4,
     n = Math.floor(u),
     w = Math.min(1, Math.max(0, (u - n - 0.6) / 0.4)),

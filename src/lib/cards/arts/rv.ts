@@ -23,7 +23,7 @@ for (let i = -4; i <= 4; i++)
     IMG.push([x, y, Math.abs(i) + Math.abs(j), Math.hypot(x - LX, y - LY)]);
   }
 IMG.sort((a, b) => a[3] - b[3]);
-/** 届いた音。直接音・1〜2 回の反射・後の残響に分ける */
+/** 届いた音。直接音・早い反射（距離 62 未満）・後の残響に分ける */
 const D0 = IMG[0][3],
   IR = IMG.filter(([, , n, d]) => n < 4 && d < RMAX).map(([, , n, d]) => ({
     d,

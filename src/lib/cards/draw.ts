@@ -3,9 +3,11 @@
  * 図柄は ToolCard の svg の中身で、viewBox は 0 0 120 48。
  * 図柄は時刻 t [s] の関数で、t = 0 が止まっているときの絵である。ビルド時に t = 0 を HTML に出し、
  * マウスを乗せている間だけブラウザで t を進めて描き直す（scripts/card-motion.ts）。
- * 線の class は site.css の .ic にある: a = ch1、b = ch2、c = 画面の線、d = 破線、t = 細線、g = 残像、
- * w = 黒鍵の太線、fa・fb・fc = 塗り、fr = 赤黒木の赤の塗り、pl・pd・il・ih = SVG テーマの図柄の明るい地と暗い地とその線、
- * sn・sr・ml・md・mn・sk = 同じく太陽・光・昼の山・夜の山・月・星
+ * 線と塗りの class は site.css の .ic にある
+ * - 線: a = ch1、b = ch2、c = 画面の線、s0〜s5 = 虹の 6 色、kr = 橙。足す t = 細線、w = 太線、d = 破線、g = 残像
+ * - 塗り: fa・fb・fc = 線の a・b・c と同じ色、fr = 赤、ka = 橙、hd = 地の色、fs = 地の色と c の線、w0〜w4 = 紙の色（橙〜白〜青）
+ * - hl = 地の色の太い線（縁取り）
+ * - テーマによらない色: pl = 明るい面、pd = 暗い面、ih = 暗い面の線、sn・sr = 太陽の塗りと線、mn = 月、sk = 暗い面の文字
  */
 
 export type Art = (t: number) => string;

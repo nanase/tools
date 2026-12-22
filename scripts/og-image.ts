@@ -78,7 +78,7 @@ function tileArt(i: number, animate: boolean): string {
   const out = [`<g class="f0">${vis(s0, e0, false)}${frame(key, 0, `${i}-0`)}</g>`];
   ts.forEach((t, k) => {
     const s = s0 + k / FPS;
-    out.push(`<g class="fr" visibility="hidden">${vis(s, s + 1 / FPS, true)}${frame(key, t, `${i}-${k + 1}`)}</g>`);
+    out.push(`<g class="frm" visibility="hidden">${vis(s, s + 1 / FPS, true)}${frame(key, t, `${i}-${k + 1}`)}</g>`);
   });
   return out.join('');
 }
@@ -131,7 +131,7 @@ function svg(animate: boolean, mono: string, jp: string): string {
     '.ic .fr{fill:#e5483f;stroke:none}.ic .ka{fill:#ff8a4c;stroke:none}.ic .kr{stroke:#ff8a4c}.ic .pl{fill:#f4f5f1}.ic .pd{fill:#121517}',
     '.ic .s0{stroke:#ff5a4f}.ic .s1{stroke:#ff9a3c}.ic .s2{stroke:#f2d030}.ic .s3{stroke:#5fd06a}.ic .s4{stroke:#4f9bff}.ic .s5{stroke:#a77bff}',
     /* 動きを減らす設定では、止まっている絵だけを見せる */
-    '@media (prefers-reduced-motion:reduce){.fr{visibility:hidden!important}.f0{visibility:visible!important}}',
+    '@media (prefers-reduced-motion:reduce){.frm{visibility:hidden!important}.f0{visibility:visible!important}}',
   ].join('');
   const gx = (TW / 2) % 20,
     gy = (TH / 2) % 20;

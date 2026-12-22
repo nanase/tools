@@ -101,7 +101,7 @@ export function art(t: number): string {
     [x, y] = scr(q),
     r = (F * R2) / (q[2] - EYE[2]);
   const ball = `<circle class="fa" cx="${r1(x)}" cy="${r1(y)}" r="${r1(r)}"/>${glint(x, y, r)}`;
-  /* 鏡の球から見た黄色い球の輪郭を映す */
+  /* 鏡の球から見た黄色い球の輪郭を映す。縁では映る点だけをつなぐ */
   const w = norm([q[0], q[1] - CEN[1], q[2]]),
     e = norm([w[2], 0, -w[0]]),
     u: V = [w[1] * e[2] - w[2] * e[1], w[2] * e[0] - w[0] * e[2], w[0] * e[1] - w[1] * e[0]],
@@ -115,7 +115,7 @@ export function art(t: number): string {
       .map(scr);
   const mir =
     BALL +
-    (im.length === 12 ? P('fa', poly(im)) : '') +
+    (im.length > 2 ? P('fa', poly(im)) : '') +
     glint(BX, BY, BR) +
     `<circle class="c" cx="${BX}" cy="${r1(BY)}" r="${BR}"/>`;
   return (
