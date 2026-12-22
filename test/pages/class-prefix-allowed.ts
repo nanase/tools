@@ -63,7 +63,7 @@ export const ALLOWED: Readonly<Record<string, string>> = {
     'a-gen a-lfsr a-sg a-sp a-wave cbar cv-sg d-1 d-ah d-c d-fb d-g d-gl d-h d-hit d-n d-new d-o d-v d-x hbar lf-bar lf-poly ref reg tap wv',
   organ:
     'a-midi a-play a-pp a-room a-voice a-wave a-wind band cd-n cd-tabs cdiv cdivs cons cons-h cons-t cpl cst drw ic-v kb-l kb-lt kb-t mkp pick pp-note ppd ppw s-key s-view sdn sdv stop swl vmet wait',
-  oscilloscope: 'a-wave cv-xy st1 st2 xyl',
+  oscilloscope: 'a-wave st1 st2 xyl',
   'passive-combination': 'a-sch best clist clr cr cr-h e empty-c exa exf k m-q m-st s-bd s-sh x xc',
   'pcb-coil':
     'a-dim a-find a-fr best bot busy c3b c3d c3w cflow coil dah dl dot empty-c ex ext fgrid find-note fr-h ib l1 l2 l3 l4 l6 nocur ov pad pcb side term top tr via vpad',

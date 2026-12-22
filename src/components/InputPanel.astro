@@ -22,8 +22,10 @@ interface Props {
    * レベルは CH1 と CH2 の大きいほうを 1 本で出し、レベルの行の下に slot の行を足す
    */
   mono?: boolean;
+  /** ファイルの行に「見本の曲」のボタン（#songBtn）を置く。動作はページの client.ts */
+  song?: boolean;
 }
-const { ratio, mono } = Astro.props;
+const { ratio, mono, song } = Astro.props;
 const SRCS = [
   ['mic', 'マイク', 'マイク・ライン入力。エコー除去・ノイズ抑制・自動音量調整なし。モノラルは CH1 と CH2 に同じ音'],
   ['file', 'ファイル', 'WAV・MP3・FLAC など'],
@@ -39,6 +41,7 @@ const SRCS = [
   <p class="msg in-msg" id="in-fileAway" aria-live="polite"></p>
   <div class="ptab" id="in-tab" data-src="mic">
     <FilePick btnId="fileBtn" inId="fileIn" msgId="m-file" accept="audio/*,.wav,.mp3,.m4a,.ogg,.flac" sub="WAV・MP3・FLAC など。この枠へのドロップも可。終わると先頭へ">
+      {song && <Fragment slot="btn"><button type="button" id="songBtn" title="リサジューで見ると図形になる短い曲を鳴らす">見本の曲</button></Fragment>}
       <div class="seek"><div class="sl"><input type="range" id="seek" min="0" max="1000" step="1" value="0" style="--p:0" aria-label="再生位置" disabled></div><p class="msg" id="m-pos">0:00 / 0:00</p></div>
     </FilePick>
     <ChoiceRow k="tw" name="波形" choices={WAVES} value="sine" layout="chips" wide />
