@@ -80,6 +80,7 @@ import * as prl from '@lib/cards/arts/prl';
 import * as pt from '@lib/cards/arts/pt';
 import * as pz from '@lib/cards/arts/pz';
 import * as qr from '@lib/cards/arts/qr';
+import * as ra from '@lib/cards/arts/ra';
 import * as rb from '@lib/cards/arts/rb';
 import * as rl from '@lib/cards/arts/rl';
 import * as rm from '@lib/cards/arts/rm';
@@ -168,6 +169,7 @@ const ARTS = {
   hp,
   bt,
   dc,
+  ra,
   rb,
   ep,
   rx,
