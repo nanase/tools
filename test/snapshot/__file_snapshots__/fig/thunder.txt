@@ -1,8 +1,7 @@
 ## field
-ops 180137  steps cc03eb26a386  all 7cd94a5a806a
-  fillRect×167144 lineTo×8585 beginPath×1001 stroke×989 ellipse×840 fillStyle=×621 moveTo×424 globalAlpha=×133 lineWidth=×124 fillText×117 strokeStyle=×23 setTransform×22 font=×20 measureText×15 drawImage×13 height=×12 width=×12 fill×10 lineCap=×10 arc×5 closePath×5 textBaseline=×4 clip×2 rect×2 restore×2 save×2
+ops 53309  steps 93e7b7c36bbc  all b5a235856af3
+  lineTo×34198 beginPath×5047 stroke×3453 ellipse×2020 fill×1596 arc×1580 moveTo×1443 strokeStyle=×1102 fillStyle=×655 fillRect×626 globalAlpha=×381 lineWidth=×368 fillText×123 setTransform×102 globalCompositeOperation=×74 drawImage×71 height=×59 width=×59 addColorStop×55 clearRect×50 lineCap=×31 lineJoin=×31 imageSmoothingQuality=×29 font=×21 restore×18 save×18 textAlign=×15 setLineDash×12 closePath×11 createRadialGradient×10 createLinearGradient×9 clip×8 rect×8 measureText×5 roundRect×5 scale×5 translate×5 createImageData×3 putImageData×3
 return {
-  arrival: [8.7423823, 21.0374928],
   echoN: 0,
   first: 8.7423823,
   km: ["0.90", "4.2", "26"],
@@ -14,10 +13,9 @@ return {
 }
 
 ## hill
-ops 189130  steps 5e71a370e68c  all af33017fc4f4
-  fillRect×169986 lineTo×9999 beginPath×1850 stroke×1411 fillStyle=×1400 ellipse×1260 moveTo×991 closePath×430 clip×424 restore×424 save×424 globalAlpha=×141 lineWidth=×128 fillText×99 strokeStyle=×27 setTransform×22 font=×20 fill×15 measureText×15 drawImage×13 height=×12 width=×12 lineCap=×10 arc×5 rect×4 setLineDash×4 textBaseline=×4
+ops 74235  steps c308c92dcc7c  all 70f993c3d42d
+  lineTo×38388 beginPath×8799 arc×4356 stroke×4216 fill×3783 moveTo×2917 ellipse×2820 fillStyle=×1510 fillRect×1473 strokeStyle=×1067 restore×820 save×820 closePath×816 clip×810 globalAlpha=×485 lineWidth=×373 fillText×102 setTransform×101 addColorStop×78 globalCompositeOperation=×74 drawImage×70 height=×55 width=×55 clearRect×50 lineCap=×30 lineJoin=×30 imageSmoothingQuality=×29 font=×21 textAlign=×15 createLinearGradient×14 createRadialGradient×12 setLineDash×12 rect×10 measureText×5 roundRect×5 scale×5 translate×5 createImageData×2 putImageData×2
 return {
-  arrival: [7.28550601, 19.6682589],
   echoN: 325998,
   first: 7.28550601,
   km: ["0.90", "4.2", "26"],
