@@ -21,6 +21,10 @@ if (!description) throw new Error(`説明がない: ${tool?.id ?? title}`);
 const site = 'Tools + Simulators';
 /* アイコンは public/ に置く。ルート（/favicon.ico）はドメインのものなので base を付ける */
 const base = import.meta.env.BASE_URL;
+/* 共有の画像。ツールのページはページごと（scripts/og-pages.ts）、ほかはサイト全体の 1 枚（scripts/og-image.ts） */
+const image = tool
+  ? { file: `og/${tool.id}.png`, alt: `${tool.name}: ${description}` }
+  : { file: 'og.png', alt: `${site}: 電子から音響・光学・天文まで` };
 ---
 <!doctype html>
 <html lang="ja">
@@ -38,11 +42,10 @@ const base = import.meta.env.BASE_URL;
 <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site).href}>
 <meta property="og:site_name" content={site}>
 <meta property="og:locale" content="ja_JP">
-{/* 共有の画像は全ページ共通。作り直すときは scripts/og-image.ts */}
-<meta property="og:image" content={new URL(`${base}og.png`, Astro.site).href}>
+<meta property="og:image" content={new URL(`${base}${image.file}`, Astro.site).href}>
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content={`${site}: 電子から音響・光学・天文まで`}>
+<meta property="og:image:alt" content={image.alt}>
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site).href}>
 <link rel="icon" sizes="16x16 32x32 48x48" href={`${base}favicon.ico`}>

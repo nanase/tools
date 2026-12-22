@@ -35,6 +35,7 @@
     "data:moon-textures": "bun scripts/moon-textures.ts",
     "data:nuclide-chart": "bun scripts/nuclide-chart.ts",
     "data:og-image": "bun scripts/og-image.ts",
+    "data:og-pages": "bun scripts/og-pages.ts",
     "data:organ-scores": "bun scripts/organ-scores.ts",
     "data:organ-tune": "bun scripts/organ-tune.ts",
     "data:pendulum-clock-table": "bun scripts/pendulum-clock-table.ts",
@@ -63,6 +64,7 @@
     "@vitest/coverage-v8": "^5.0.5",
     "astro": "^7.3.5",
     "postcss": "^8.5.28",
+    "sharp": "^0.35.5",
     "typescript": "6",
     "vitest": "^5.0.5"
   },

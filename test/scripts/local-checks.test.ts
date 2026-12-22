@@ -372,6 +372,11 @@ describe('範囲', () => {
     for (const files of cases) expect(pagesIn(scope(files)), JSON.stringify(Object.keys(files))).toEqual(ALL);
   });
 
+  it('共有の画像は画面に出ないので、変えても足しても範囲に入らない', () => {
+    expect(scope({ 'public/og.png': 'png', 'public/og/a.png': 'png' }).size).toBe(0);
+    expect(pagesIn(scope({ 'public/ogre.png': 'png' }))).toEqual(ALL);
+  });
+
   it('package.json の scripts は、build と layout のほかを変えても範囲に入らない', () => {
     const pkg = {
       scripts: { build: 'astro build', test: 'vitest run', 'local-checks': 'x' },

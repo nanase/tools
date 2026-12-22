@@ -1,5 +1,5 @@
 /**
- * PNG の読み書き（scripts/shot-diff.ts が使う）。読めるのは Chrome のスクリーンショットの形だけ:
+ * PNG の読み書き（scripts/shot-diff.ts・og-pages.ts が使う）。読めるのは Chrome のスクリーンショットの形だけ:
  * 8 bit の RGB か RGBA、インターレースなし。画素は RGBA の 4 バイトずつに広げる
  */
 import { crc32, deflateSync, inflateSync } from 'node:zlib';
