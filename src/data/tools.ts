@@ -189,7 +189,7 @@ const LIST = [
     t: 'ネットワークトポロジー',
     d: 'ノードのつなぎ方を変えてパケットの届きやすさを比べます',
     ic: 'nt',
-    r: ['i2c', 'qr-code', 'state-machine', 'clustering'],
+    r: ['i2c', 'qr-code', 'state-machine', 'roundabout'],
     k: 'network topology ネットワーク トポロジ 通信網 グラフ理論 graph theory パケット packet ルーティング routing 経路 経路制御 中継 転送 forwarding ttl time to live 生存時間 ホップ hop ノード node 頂点 vertex エッジ edge リンク link 辺 次数 degree 直径 diameter 故障 障害 耐障害性 冗長 fault tolerance 消失 損失 packet loss ランダムウォーク random walk ポワソン過程 poisson process スター star ツリー tree 木 リング ring 閉路 メッシュ mesh 格子 grid 完全グラフ complete graph 正則グラフ regular graph ピーターセングラフ petersen heawood ヒーウッド ホフマン シングルトン hoffman singleton ムーアグラフ moore graph デザルグ desargues 正十二面体 スケールフリー scale-free barabasi albert スモールワールド small world watts strogatz ゾーンルーティング zone routing アドホックネットワーク ad hoc p2p',
   },
   {
@@ -879,8 +879,17 @@ const LIST = [
     t: '変速機',
     d: 'CT125 の遠心クラッチと 4 段の変速機の動きを追います',
     ic: 'gb',
-    r: ['engine', 'pendulum-clock', 'piano-action', 'siphon'],
+    r: ['engine', 'pendulum-clock', 'piano-action', 'roundabout'],
     k: '変速機 トランスミッション transmission gearbox ギアボックス ミッション 遠心クラッチ centrifugal clutch 自動遠心クラッチ 多板クラッチ multi-plate clutch 湿式 ワンウェイクラッチ one-way clutch ドグ dog clutch 常時噛合 constant mesh シフトドラム shift drum シフトフォーク shift fork チェンジペダル ロータリー rotary スプロケット sprocket チェーン chain 1 次減速 2 次減速 減速比 gear ratio 歯車 歯数 gear エンジンブレーキ engine brake ハンターカブ hunter cub ct125 スーパーカブ super cub cub ja65 honda ホンダ バイク オートバイ motorcycle',
+  },
+  {
+    id: 'roundabout',
+    c: '機械',
+    t: 'ラウンドアバウト',
+    d: '円形の交差点の大きさやルールを変えて車の流れを比べます',
+    ic: 'ra',
+    r: ['transmission', 'engine', 'network-topology', 'state-machine'],
+    k: 'roundabout ラウンドアバウト 環状交差点 ロータリー rotary traffic circle 円形交差点 交差点 intersection junction 道路 road 交通 交通工学 traffic engineering 交通流 traffic flow 交通量 渋滞 congestion traffic jam 行列 待ち行列 queue 容量 交通容量 capacity すき間 ギャップ ギャップアクセプタンス gap acceptance 臨界流入ギャップ 追従 car following idm intelligent driver model 優先 priority yield give way 譲る ゆずれ 一時停止 横断歩道 crosswalk pedestrian crossing 歩行者 pedestrian 車 自動車 car バス bus バイク 右折 左折 左側通行 環道 エプロン 中央島 分離島 道路交通法 もしも what if シミュレーション simulation 立体 3d webgl',
   },
   {
     id: 'pendulum-clock',

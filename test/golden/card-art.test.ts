@@ -54,6 +54,7 @@ const HASH: Record<string, string> = {
   hp: 'ff6a1be72a60f980',
   bt: '7a83adeac0fb3e74',
   dc: 'ae0a7a5a9cb7bd0d',
+  ra: '3dd09ecb8f6ce7c3',
   rb: '20c271bd9b2310df',
   ep: 'e1ed47fa4a9600ca',
   rx: '264ae5bc05f3af10',

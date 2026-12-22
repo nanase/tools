@@ -106,6 +106,8 @@ const COMPOUND = [
   'km/h',
   'BPM',
   'g/m³',
+  '台/時',
+  '人/時',
 ] as const;
 const unitRe = (u: string) =>
   new RegExp(
