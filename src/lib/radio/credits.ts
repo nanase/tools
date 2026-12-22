@@ -1,4 +1,4 @@
-/** 音源の出典。ページの「音源の出典」の枠に出す。加工の手順は SOURCES.md */
+/** 音源の出典。ページの「音源の出典」に出す。加工の手順は src/tools/fm-radio/SOURCES.md */
 import type { LicenseId } from '@lib/page/credits';
 import type { TrackId } from './tracks';
 

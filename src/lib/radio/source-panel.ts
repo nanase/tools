@@ -1,13 +1,37 @@
-/** 「音源と再生」の枠。曲のボタン・ファイル・再生・再生位置。音量は数値の行（client.ts の ParamGroup） */
+/**
+ * ラジオのページの「音源と再生」。曲のボタン・ファイル・再生・再生位置。音量は数値の行（ページの client.ts の ParamGroup）。
+ * 要素の id と CSS の変数は、ページの接頭辞（FM ラジオは fr）を付けた名前で探す
+ */
 import { autoPause } from '@lib/music/auto-pause';
 import { $, $$, setText } from '@lib/ui/dom';
 import { Toggle } from '@lib/ui/toggle';
 import { clock } from './clock';
-import type { Player, PlayerError } from './player';
+import type { PlayerError, RadioPlayer } from './player';
 import { type TrackId, trackOf } from './tracks';
 
+/** この欄が使う、番組を鳴らす側（RadioPlayer）の分 */
+export type PanelPlayer = Pick<
+  RadioPlayer<unknown, unknown>,
+  | 'source'
+  | 'file'
+  | 'playing'
+  | 'time'
+  | 'duration'
+  | 'play'
+  | 'pause'
+  | 'suspend'
+  | 'select'
+  | 'useFile'
+  | 'seek'
+  | 'onLost'
+>;
+
 export interface SourcePanelOptions {
-  player: Player;
+  /** 要素の id と CSS の変数の接頭辞 */
+  prefix: string;
+  player: PanelPlayer;
+  /** 混信の局の番組を読めないときの知らせ。読めていれば '' */
+  lost: () => string;
   /** 曲かファイルを替えた */
   onSource: () => void;
   /** 止めた・止めている間に再生位置を動かした */
@@ -15,21 +39,27 @@ export interface SourcePanelOptions {
 }
 
 export class SourcePanel {
-  private readonly seek = $<HTMLInputElement>('#fr-seek');
+  private readonly seek: HTMLInputElement;
   private readonly playKey: Toggle;
   private seeking = false;
   private shown = '';
-  /** 音を出せなかったことの知らせ。この枠を閉じていても読めるように、「電波の届き方」の枠に出す */
+  /** 音を出せなかったことの知らせ。この欄を閉じていても読めるように、ページの上の #snd-msg に出す */
   private trouble = '';
 
   constructor(private readonly o: SourcePanelOptions) {
     const { player } = o;
-    this.playKey = new Toggle($('#fr-play'), { onChange: () => this.toggle() });
-    $('#fr-pp').addEventListener('click', () => this.toggle());
+    this.seek = this.$<HTMLInputElement>('seek');
+    this.playKey = new Toggle(this.$('play'), { onChange: () => this.toggle() });
+    this.$('pp').addEventListener('click', () => this.toggle());
     autoPause(player, { pause: () => player.playing && this.pause(), hidden: () => undefined });
     this.bindSource();
     this.bindSeek();
     this.showSource();
+  }
+
+  /** ページの接頭辞を付けた id の要素 */
+  private $<T extends HTMLElement = HTMLElement>(name: string): T {
+    return $<T>(`#${this.o.prefix}-${name}`);
   }
 
   play(): void {
@@ -37,9 +67,9 @@ export class SourcePanel {
     this.showSource();
     this.o.player.play();
   }
-  /** 知らせ。番組を鳴らせないことを、B 局の番組を読めないことより先に出す */
+  /** 知らせ。番組を鳴らせないことを、混信の局の番組を読めないことより先に出す */
   private showTrouble(): void {
-    setText('#snd-msg', this.trouble || (this.o.player.intfLost ? 'B 局の音源を読み込めません。' : ''));
+    setText('#snd-msg', this.trouble || this.o.lost());
   }
   private pause(): void {
     this.o.player.pause();
@@ -53,9 +83,9 @@ export class SourcePanel {
   /* ---------- 曲とファイル ---------- */
   private bindSource(): void {
     const { player } = this.o,
-      input = $<HTMLInputElement>('#fr-file'),
-      box = $('.fr-music');
-    $('#fr-src').addEventListener('click', (e) => {
+      input = this.$<HTMLInputElement>('file'),
+      box = $(`.${this.o.prefix}-music`);
+    this.$('src').addEventListener('click', (e) => {
       const id = (e.target as Element).closest<HTMLElement>('button')?.dataset.id;
       if (!id) return;
       if (id === 'file') {
@@ -110,7 +140,7 @@ export class SourcePanel {
 
   private showSource(): void {
     const { source, file } = this.o.player;
-    for (const b of $$('#fr-src button')) b.setAttribute('aria-pressed', String(b.dataset.id === source));
+    for (const b of $$(`#${this.o.prefix}-src button`)) b.setAttribute('aria-pressed', String(b.dataset.id === source));
     if (source === 'file') this.note(file?.name ?? '', '');
     else {
       const t = trackOf(source);
@@ -118,7 +148,7 @@ export class SourcePanel {
     }
   }
   private note(title: string, sub: string, bad = false): void {
-    const p = $('#fr-now');
+    const p = this.$('now');
     p.classList.toggle('bad', bad);
     setText($('b', p), title);
     setText($('span', p), sub);
@@ -142,7 +172,7 @@ export class SourcePanel {
       at = () => (Number(this.seek.value) / 1000) * player.duration;
     this.seek.addEventListener('input', () => {
       this.seeking = true;
-      setText('#fr-t0', clock(at()));
+      setText(this.$('t0'), clock(at()));
       this.fill(this.seek, Number(this.seek.value) / 10);
     });
     this.seek.addEventListener('change', () => {
@@ -152,13 +182,13 @@ export class SourcePanel {
     });
   }
   private fill(el: HTMLElement, percent: number): void {
-    el.style.setProperty('--fr-p', `${percent.toFixed(1)}%`);
+    el.style.setProperty(`--${this.o.prefix}-p`, `${percent.toFixed(1)}%`);
   }
 
   /** 再生の状態が変わった */
   state(): void {
     const { playing } = this.o.player,
-      pp = $('#fr-pp');
+      pp = this.$('pp');
     pp.classList.toggle('on', playing);
     pp.setAttribute('aria-label', playing ? '一時停止' : '再生');
     this.playKey.set(playing);
@@ -176,8 +206,8 @@ export class SourcePanel {
     }
     if (text === this.shown) return;
     this.shown = text;
-    setText('#fr-t0', clock(time));
-    setText('#fr-t1', clock(duration));
+    setText(this.$('t0'), clock(time));
+    setText(this.$('t1'), clock(duration));
     this.seek.setAttribute('aria-valuetext', text);
   }
 }

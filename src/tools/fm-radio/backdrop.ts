@@ -3,7 +3,7 @@
  * 地形・大きさ・配色が変わったときだけ描く。飾りの並びは種の決まった乱数で決め、描き直しても動かさない
  */
 import { parkMillerStep } from '@lib/num/rng';
-import { type Ctx, offscreen } from './canvas';
+import { type Ctx, offscreen } from '@lib/radio/canvas';
 import { TAU } from './dsp';
 import type { Geometry } from './geometry';
 import type { Palette } from './palette';

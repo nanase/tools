@@ -3,9 +3,9 @@
  * 塔と人の絵もつかめ、景色の空いた所を押すと、そこへ人が移る
  */
 import { clamp } from '@lib/num/clamp';
+import { keySteps } from '@lib/radio/keys';
 import { $, $$ } from '@lib/ui/dom';
 import type { Pt } from './geometry';
-import { keySteps } from './keys';
 import { TX_H } from './params';
 import { ANTENNAS } from './propagation';
 import type { Setup } from './scenes';

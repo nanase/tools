@@ -1,7 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { sample } from '../src/lib/dsp/resample';
-import { loudest, REF_SAMPLES, STILL_SAMPLES } from '../src/tools/fm-radio/clips';
+import { loudest } from '../src/lib/radio/clips';
+import { TRACKS } from '../src/lib/radio/tracks';
+import { REF_SAMPLES, STILL_SAMPLES } from '../src/tools/fm-radio/clips';
 import { lowpass } from '../src/tools/fm-radio/dsp';
 import { Link, type LinkParams, type Path } from '../src/tools/fm-radio/link';
 import { duel, hear, measure, type Pcm, still } from '../src/tools/fm-radio/measure';
@@ -11,7 +13,7 @@ import { SCENES, setupOf } from '../src/tools/fm-radio/scenes';
 import { Sparks } from '../src/tools/fm-radio/sparks';
 import { rfSpectrum } from '../src/tools/fm-radio/spectrum';
 import { TERRAINS, Terrain } from '../src/tools/fm-radio/terrain';
-import { REF_TRACKS, TRACKS } from '../src/tools/fm-radio/tracks';
+import { REF_TRACKS } from '../src/tools/fm-radio/tracks';
 import { BLOCK, RF_BLOCK } from '../src/tools/fm-radio/tx';
 import { decode } from './mp3-decoder';
 

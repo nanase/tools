@@ -135,7 +135,7 @@ const LIST = [
     t: 'JJY デコーダ',
     d: '音声から読み取った JJY の信号を時刻とフラグに復号します',
     ic: 'jjyd',
-    r: ['jjy', 'fm-radio', 'oscilloscope', 'fir'],
+    r: ['jjy', 'am-radio', 'fm-radio', 'oscilloscope'],
     k: '電波時計 標準電波 タイムコード 復号 デコード 受信 マイク decoder',
   },
   {
@@ -144,8 +144,17 @@ const LIST = [
     t: 'FM ラジオ',
     d: '音楽を FM で放送して地形やアンテナで変わる音を聴きます',
     ic: 'fr',
-    r: ['jjy-decoder', 'spectrum', 'fm-synth', 'noise'],
+    r: ['am-radio', 'jjy-decoder', 'spectrum', 'fm-synth'],
     k: 'fm radio fmラジオ ラジオ 電波 受信 受信機 送信 送信塔 放送 放送局 fm放送 broadcast 変調 復調 検波 周波数変調 frequency modulation 周波数偏移 deviation アンテナ antenna 八木 八木アンテナ yagi ダイポール dipole ロッドアンテナ ステレオ stereo モノラル mono パイロット信号 pilot マルチパス multipath 反射 反射波 回折 山の陰 見通し 電波伝搬 propagation 電界強度 field strength erp 実効放射電力 混信 interference 弱肉強食 キャプチャ効果 capture effect しきい値 threshold 雑音 noise snr cnr sinad if 帯域幅 同調 tuning プリエンファシス ディエンファシス emphasis 等高線 飛行機 フラッター flutter スペクトル spectrum 音楽 オーディオ audio',
+  },
+  {
+    id: 'am-radio',
+    c: '通信・符号',
+    t: 'AM ラジオ',
+    d: '遠くの局から届く AM 放送を昼と夜で聴き比べます',
+    ic: 'ame',
+    r: ['fm-radio', 'jjy-decoder', 'noise', 'thunder'],
+    k: 'am radio amラジオ ラジオ 電波 受信 受信機 送信 送信所 放送 放送局 am放送 中波 中波放送 medium wave mw broadcast 変調 復調 振幅変調 amplitude modulation 変調度 過変調 overmodulation 包絡線 envelope 検波 包絡線検波 envelope detector 同期検波 synchronous detection 側波帯 sideband 搬送波 carrier 電離層 ionosphere d層 e層 f層 地上波 groundwave 空間波 skywave 夜間 昼夜 フェージング fading 選択性フェージング 電波伝搬 propagation 電界強度 field strength 混信 interference 同一周波数 隣接周波数 ビート beat 雑音 noise 空電 sferics 雷 lightning 大気雑音 atmospheric noise 人工雑音 家電 バーアンテナ bar antenna ループアンテナ loop antenna 8の字 指向性 agc 自動利得制御 if 帯域幅 同調 tuning cnr sinad itu-r p.368 p.1147 p.372 スペクトル spectrum 音楽 オーディオ audio',
   },
   {
     id: 'qr-code',

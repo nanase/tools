@@ -1,7 +1,7 @@
 /** 電波の強さの、波紋のほかの表し方: 濃淡・等高線・粒子。field-map.ts の表を絵に直す */
 import { clamp } from '@lib/num/clamp';
 import { random } from '@lib/num/rng';
-import { type Ctx, context, offscreen } from './canvas';
+import { type Ctx, context, offscreen } from '@lib/radio/canvas';
 import { type Contour, contours, type Label, type LabelSpace, placeLabels } from './contour';
 import type { FieldMap } from './field-map';
 import type { Geometry, Pt } from './geometry';

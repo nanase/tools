@@ -3,7 +3,7 @@
  * 電界強度は粗い格子で求め、半分の解像度の絵の点ごとに直線でつないで持つ。コマごとに変わるのは輪の位置だけ
  */
 import { clamp } from '@lib/num/clamp';
-import { context } from './canvas';
+import { context } from '@lib/radio/canvas';
 import { TAU } from './dsp';
 import type { Geometry, Pt } from './geometry';
 import type { Palette } from './palette';
