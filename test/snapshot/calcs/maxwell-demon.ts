@@ -4,6 +4,7 @@
  * 対象外: fig・params・client・描画
  */
 import { Gas, K0, LN2, lnFact, type Mode, MS, mb2, rng } from '../../../src/tools/maxwell-demon/gas';
+import type { RoomSpec } from '../../../src/tools/maxwell-demon/rooms';
 import { STEPS_HOW, STEPS_WHY } from '../../../src/tools/maxwell-demon/steps';
 import { type Scenes, str } from '../support';
 
@@ -93,6 +94,22 @@ scenes['gas/run 容量 1 ビット'] = () => {
   g.run(1);
   return snap(g);
 };
+
+for (const [名, spec, mode] of [
+  ['扉 3 枚', { layout: 'half', doors: 3, gap: 0.2, len: 0 }, 'temp'],
+  ['通路', { layout: 'half', doors: 2, gap: 0.2, len: 0.3 }, 'press'],
+  ['真ん中の部屋', { layout: 'core', doors: 4, gap: 0.2, len: 0 }, 'slow'],
+  ['真ん中の部屋と通路', { layout: 'core', doors: 2, gap: 0.2, len: 0.2 }, 'fast'],
+] as [string, RoomSpec, Mode][])
+  scenes[`gas/部屋の形 ${名}`] = () => {
+    const g = new Gas(40, 5);
+    g.setRooms(spec);
+    g.hot = spec.layout === 'core' ? 2 : 1;
+    g.mode = mode;
+    g.reset(40, 5);
+    g.run(1);
+    return { ...snap(g), rooms: g.rooms, 悪魔ごとの記録: g.demons.map((d) => d.tape.join('')) };
+  };
 
 scenes['gas/手で扉を操作'] = () => {
   const g = new Gas(40, 9);

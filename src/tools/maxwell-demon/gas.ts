@@ -1,9 +1,11 @@
 /**
- * マクスウェルの悪魔の計算。箱は幅 2・高さ 1 で、仕切りは x = 1、扉は仕切りの中央にある。
+ * マクスウェルの悪魔の計算。箱は幅 2・高さ 1 で、部屋と扉の置き場所は rooms.ts が決める。
+ * 扉ごとに悪魔が 1 匹いて、それぞれが自分の記憶に書く。判断の決まりと記憶の容量はどの悪魔も同じ。
  * 分子は平面の剛体円板で、質量 m = 1。kT = 1 を 300 K とし、速さ 1 は √(kT/m)（窒素・300 K で 298 m/s）にあたる。
  * 分子どうしと壁の衝突は弾性で、全体の運動エネルギーは変わらない
  */
 import { gaussRetry, xorshift32 } from '@lib/num/rng';
+import { buildRooms, inRoom, type RoomSpec, type Rooms, type Side } from './rooms';
 
 /** kT = 1 にあたる温度 [K] */
 export const K0 = 300;
@@ -11,7 +13,28 @@ export const K0 = 300;
 export const MS = 298.4;
 export const LN2 = Math.LN2;
 
-export type Mode = 'temp' | 'press' | 'none' | 'hand';
+export type Mode = 'temp' | 'press' | 'slow' | 'fast' | 'rule' | 'none' | 'hand';
+/** 通す分子: 来た側（0・1）ごとに [しきい値より速い分子, 遅い分子] */
+export type Rule = readonly [readonly [boolean, boolean], readonly [boolean, boolean]];
+/** 決まりの定まった悪魔。0 は左か外、1 は右か中 */
+export const RULES: Record<'temp' | 'press' | 'slow' | 'fast', Rule> = {
+  temp: [
+    [true, false],
+    [false, true],
+  ],
+  press: [
+    [true, true],
+    [false, false],
+  ],
+  slow: [
+    [false, true],
+    [false, true],
+  ],
+  fast: [
+    [true, false],
+    [true, false],
+  ],
+};
 
 /** xorshift の乱数（0 以上 1 未満） */
 export const rng = xorshift32;
@@ -26,9 +49,9 @@ export function lnFact(n: number): number {
 export const mb2 = (v: number, T: number): number => (v / T) * Math.exp((-v * v) / (2 * T));
 
 export interface Stats {
-  /** 左右の分子の数 */
+  /** 部屋ごとの分子の数 */
   N: [number, number];
-  /** 左右の温度（kT の単位、分子がいなければ 0） */
+  /** 部屋ごとの温度（kT の単位、分子がいなければ 0） */
   T: [number, number];
 }
 export interface Sample {
@@ -39,11 +62,26 @@ export interface Sample {
 /** 悪魔の今の判断 */
 export interface Judge {
   i: number;
-  /** 分子が来た側（0 左、1 右） */
-  s: 0 | 1;
+  /** 分子が来た側（0 左か外、1 右か中） */
+  s: Side;
+  /** 測った速さ。この後の衝突で、分子の今の速さとは変わることがある */
+  v: number;
   ok: boolean;
   t: number;
 }
+/** 扉ごとの悪魔の記憶と、扉の今 */
+export interface Demon {
+  /** 記憶にあるビット（古い順） */
+  tape: number[];
+  /** これまでに消したビット数 */
+  erased: number;
+  /** 最後に消した時刻 */
+  erasedAt: number;
+  /** 最後に扉を開けた時刻 */
+  doorAt: number;
+  last: Judge | null;
+}
+const newDemon = (): Demon => ({ tape: [], erased: 0, erasedAt: -9, doorAt: -9, last: null });
 
 export class Gas {
   n = 0;
@@ -51,31 +89,27 @@ export class Gas {
   mode: Mode = 'temp';
   /** 速さのしきい値（速さ 1 の単位） */
   vth = 1.1774;
-  /** 扉の幅（仕切りの高さとの比） */
-  gap = 0.22;
+  /** 「自分で決める」の悪魔の決まり */
+  rule: Rule = RULES.temp;
+  /** 部屋 1 の初めの温度（kT の単位）。部屋 0 はいつも 1 */
+  hot = 1;
+  rooms: Rooms = buildRooms({ layout: 'half', doors: 1, gap: 0.22, len: 0 });
   /** 手で操作するときの扉の開閉 */
   hand = false;
-  /** 記憶の容量 [ビット]。満杯になると消す */
+  /** 悪魔 1 匹の記憶の容量 [ビット]。満杯になると消す */
   cap = 256;
   x = new Float64Array(0);
   y = new Float64Array(0);
   vx = new Float64Array(0);
   vy = new Float64Array(0);
   side = new Uint8Array(0);
-  /** 扉を通り抜けている途中 */
+  /** 通り抜けている途中の扉の番号 + 1。0 なら途中でない */
   pass = new Uint8Array(0);
   t = 0;
   /** 悪魔の判断の回数 */
   meas = 0;
-  /** 記憶にあるビット（古い順） */
-  tape: number[] = [];
-  /** これまでに消したビット数 */
-  erased = 0;
-  /** 最後に消した時刻 */
-  erasedAt = -9;
-  /** 最後に扉を開けた時刻 */
-  doorAt = -9;
-  last: Judge | null = null;
+  /** 扉の順の悪魔 */
+  demons: Demon[] = [newDemon()];
   samples: Sample[] = [];
   private nextSample = 0;
   private head = new Int32Array(0);
@@ -92,8 +126,11 @@ export class Gas {
   private kHi = 0;
   /** 扉が開いていたので、閉じたら知識を初めからにする */
   private kStale = false;
-  /** 扉を閉じた時点の温度の項 */
+  /** 扉を閉じた時点の温度の項と、その時点までに増えていたエントロピー */
   private th0 = 0;
+  private s0 = 0;
+  /** 初めの状態の温度の項。温度差があれば負 */
+  private thInit = 0;
   /** ln n! の表 */
   private lf = new Float64Array(1);
 
@@ -101,7 +138,88 @@ export class Gas {
     this.reset(n, seed);
   }
 
-  /** 左右に同じ数ずつ置き、左右とも 300 K にそろえる。悪魔はまだ何も知らず、記憶は空 */
+  /** 扉の幅（箱の高さとの比）。動かしている途中でも変えられる */
+  get gap(): number {
+    return this.rooms.gap;
+  }
+  set gap(gap: number) {
+    if (gap === this.rooms.gap) return;
+    this.rooms = buildRooms({ ...this.rooms, gap });
+    if (!this.rooms.solids.length) return;
+    /* 狭めた通路の壁に埋まる分子を、通路の内側へ寄せる */
+    const { half, list } = this.rooms,
+      r = this.r;
+    for (const d of list)
+      for (let i = 0; i < this.n; i++) {
+        const dx = this.x[i] - d.x,
+          dy = this.y[i] - d.y,
+          b = dx * d.ny + dy * d.nx,
+          m = d.hw - r;
+        if (Math.abs(dx * d.nx + dy * d.ny) >= half + r || Math.abs(b) <= m || Math.abs(b) > d.hw + 0.3) continue;
+        if (!this.inSolid(this.x[i], this.y[i])) continue;
+        const e = (b > 0 ? m : -m) - b;
+        this.x[i] += e * d.ny;
+        this.y[i] += e * d.nx;
+      }
+  }
+  private inSolid(x: number, y: number): boolean {
+    return this.rooms.solids.some((q) => x > q.x0 && x < q.x1 && y > q.y0 && y < q.y1);
+  }
+  /** 部屋の形・扉の数・通路の長さを変える。変えたら reset を呼ぶ */
+  setRooms(spec: RoomSpec): void {
+    this.rooms = buildRooms(spec);
+  }
+  /** 全部の悪魔の記憶にあるビット */
+  get tape(): number[] {
+    return this.demons.length === 1 ? this.demons[0].tape : this.demons.flatMap((d) => d.tape);
+  }
+  /** 全部の悪魔がこれまでに消したビット数 */
+  get erased(): number {
+    return this.demons.reduce((s, d) => s + d.erased, 0);
+  }
+  get erasedAt(): number {
+    return Math.max(...this.demons.map((d) => d.erasedAt));
+  }
+  get doorAt(): number {
+    return Math.max(...this.demons.map((d) => d.doorAt));
+  }
+  /** いちばん新しい判断をした悪魔の番号。まだなら −1 */
+  latest(): number {
+    let k = -1,
+      t = -Infinity;
+    this.demons.forEach((d, j) => {
+      if (d.last && d.last.t >= t) {
+        t = d.last.t;
+        k = j;
+      }
+    });
+    return k;
+  }
+  get last(): Judge | null {
+    return this.demons[this.latest()]?.last ?? null;
+  }
+  /** 部屋に置く数。どちらの部屋も同じ密度にする */
+  private initSides(n: number): void {
+    const R = this.rooms;
+    if (R.layout === 'half') {
+      for (let i = 0; i < n; i++) this.side[i] = i % 2;
+      return;
+    }
+    const n1 = n < 2 ? 0 : Math.max(1, Math.round(n * R.vol[1]));
+    for (let i = 0; i < n1; i++) this.side[i] = 1;
+  }
+  /** 部屋 s の中の場所を 1 つ引く */
+  private spot(s: Side, R: () => number): [number, number] {
+    const r = this.r;
+    if (!this.rooms.solids.length) return [s + 2 * r + (1 - 4 * r) * R(), r + (1 - 2 * r) * R()];
+    for (;;) {
+      const x = 2 * R(),
+        y = R();
+      if (inRoom(this.rooms, s, x, y, 1.5 * r)) return [x, y];
+    }
+  }
+
+  /** 同じ密度で分子を置き、部屋ごとに初めの温度へそろえる。悪魔はまだ何も知らず、記憶は空 */
   reset(n = this.n, seed = 7): void {
     const R = rng(seed),
       r = this.r;
@@ -114,11 +232,11 @@ export class Gas {
     const { x, y, vx, vy } = this;
     this.side = new Uint8Array(n);
     this.pass = new Uint8Array(n);
+    this.initSides(n);
     for (let i = 0; i < n; i++) {
-      const s = i % 2;
+      const s = this.side[i] as Side;
       for (let k = 0; k < 200; k++) {
-        const px = s + 2 * r + (1 - 4 * r) * R(),
-          py = r + (1 - 2 * r) * R();
+        const [px, py] = this.spot(s, R);
         let ok = true;
         for (let j = 0; j < i && ok; j++) if ((x[j] - px) ** 2 + (y[j] - py) ** 2 < 9 * r * r) ok = false;
         if (ok || k === 199) {
@@ -127,7 +245,6 @@ export class Gas {
           break;
         }
       }
-      this.side[i] = s;
       vx[i] = gauss(R);
       vy[i] = gauss(R);
     }
@@ -139,7 +256,7 @@ export class Gas {
           e += 0.5 * (vx[i] ** 2 + vy[i] ** 2);
           c++;
         }
-      const f = e > 0 ? Math.sqrt(c / e) : 1;
+      const f = (e > 0 ? Math.sqrt(c / e) : 1) * (s ? Math.sqrt(this.hot) : 1);
       for (let i = 0; i < n; i++)
         if (this.side[i] === s) {
           vx[i] *= f;
@@ -148,16 +265,15 @@ export class Gas {
     }
     this.t = 0;
     this.meas = 0;
-    this.erased = 0;
-    this.erasedAt = -9;
-    this.doorAt = -9;
-    this.last = null;
+    this.hand = false;
+    this.demons = this.rooms.list.map(newDemon);
     this.samples = [];
     this.nextSample = 0;
-    this.tape = [];
     this.lf = new Float64Array(n + 1);
     for (let k = 2; k <= n; k++) this.lf[k] = this.lf[k - 1] + Math.log(k);
+    this.thInit = this.thermal();
     this.forget();
+    this.s0 = 0;
     this.sample();
   }
 
@@ -185,6 +301,14 @@ export class Gas {
     this.kHi = this.n;
     this.kStale = false;
     this.th0 = this.thermal();
+    this.s0 = this.mixed();
+  }
+  /**
+   * 扉が開いている間のエントロピー [k]。初めの温度差が扉ごしにならされて増えた分。
+   * 悪魔が作った温度差は、扉を開けた時点で平衡へ向かうものとして数えない
+   */
+  private mixed(): number {
+    return Math.max(0, this.thermal() - this.thInit);
   }
   /** 温度の項 Σ N ln(T/T̄) [k]。全エネルギーが同じなら、左右の温度がそろったとき最大の 0 */
   private thermal(): number {
@@ -200,13 +324,15 @@ export class Gas {
     if (this.doorOpen()) this.kStale = true;
     else if (this.kStale) this.forget();
   }
-  private lnC(k: number): number {
-    return this.lf[this.n] - this.lf[k] - this.lf[this.n - k];
+  /** ln[C(N, k) p₀^k p₁^(N−k)]。p は部屋の広さの割合で、分子が k 個だけ部屋 0 にいる確率の対数 */
+  private lnP(k: number): number {
+    const [p0, p1] = this.rooms.vol;
+    return this.lf[this.n] - this.lf[k] - this.lf[this.n - k] + k * Math.log(p0) + (this.n - k) * Math.log(p1);
   }
   /**
    * 左右の数の項 [k]。悪魔が知っていることから数える（基準は左右の数を知らない状態で 0）。
-   * 閉じた時点の左の数 k は二項分布 C(N, k)/2^N で、観測から絞った範囲に限る。今の左の数は k + kD。
-   * S = H(k) + E[ln C(N, k + kD)] − N ln 2
+   * 閉じた時点の部屋 0 の数 k は二項分布 P(k) = C(N, k) p₀^k p₁^(N−k) で、観測から絞った範囲に限る。
+   * 今の数は k + kD。S = H(k) + E[ln P(k + kD)]
    */
   private placeEntropy(): number {
     const n = this.n,
@@ -215,26 +341,27 @@ export class Gas {
       hi = Math.min(this.kHi, n - D);
     if (lo > hi) return 0;
     let m = -Infinity;
-    for (let k = lo; k <= hi; k++) m = Math.max(m, this.lnC(k));
+    for (let k = lo; k <= hi; k++) m = Math.max(m, this.lnP(k));
     let z = 0;
-    for (let k = lo; k <= hi; k++) z += Math.exp(this.lnC(k) - m);
+    for (let k = lo; k <= hi; k++) z += Math.exp(this.lnP(k) - m);
     const lz = Math.log(z);
     let s = 0;
     for (let k = lo; k <= hi; k++) {
-      const lp = this.lnC(k) - m - lz;
-      s += Math.exp(lp) * (this.lnC(k + D) - lp);
+      const lp = this.lnP(k) - m - lz;
+      s += Math.exp(lp) * (this.lnP(k + D) - lp);
     }
-    return s - n * LN2;
+    return s;
   }
   /**
    * 気体のエントロピー [k]。基準は扉を閉じた時点（初めの状態も 0）で、悪魔はそのときの左右の数を知らない。
    * 扉が閉じている間は、温度の項の閉じた時点からの変化と、左右の数の項の和。
-   * 扉が開いている間は、悪魔は何も知らず、気体は平衡に向かうので 0 と数える
+   * 扉が開いている間は、悪魔は何も知らず、気体は平衡に向かう。初めの温度差がならされて増えた分だけを数える
    */
   entropy(): number {
     this.syncKnow();
-    if (!this.n || this.doorOpen()) return 0;
-    return this.thermal() - this.th0 + this.placeEntropy();
+    if (!this.n) return 0;
+    if (this.doorOpen()) return this.mixed();
+    return this.s0 + this.thermal() - this.th0 + this.placeEntropy();
   }
   /** 記憶のエントロピー [k]（1 ビット = k ln 2 と数える） */
   memory(): number {
@@ -246,43 +373,61 @@ export class Gas {
   }
   /** 記憶を全部消す。消したビット数を返す */
   erase(): number {
-    const b = this.tape.length;
-    this.erased += b;
-    this.tape = [];
-    if (b) this.erasedAt = this.t;
+    return this.demons.reduce((s, d) => s + this.wipe(d), 0);
+  }
+  /** 悪魔 1 匹の記憶を全部消す */
+  private wipe(d: Demon): number {
+    const b = d.tape.length;
+    d.erased += b;
+    d.tape = [];
+    if (b) d.erasedAt = this.t;
     return b;
   }
-  /** 記憶に 1 ビット書く。満杯なら、先に記録を全部消す（容量 1 ビットなら毎回消す） */
-  private write(bit: number): void {
-    if (this.tape.length >= this.cap) this.erase();
-    this.tape.push(bit);
+  /** 記憶に 1 ビット書く。満杯なら、先にその悪魔の記録を全部消す（容量 1 ビットなら毎回消す） */
+  private write(d: Demon, bit: number): void {
+    if (d.tape.length >= this.cap) this.wipe(d);
+    d.tape.push(bit);
+    this.meas++;
   }
-  /** 手で扉を開け閉めする。開けるのも閉じるのも 1 回の判断として記憶に書く */
+  /** 手で全部の扉を開け閉めする。扉ごとに、開けるのも閉じるのも 1 回の判断として記憶に書く */
   setHand(open: boolean): void {
     if (this.hand === open) return;
     this.hand = open;
     if (this.mode !== 'hand') return;
-    this.meas++;
-    this.write(open ? 1 : 0);
-    if (open) this.doorAt = this.t;
+    for (const d of this.demons) {
+      this.write(d, open ? 1 : 0);
+      if (open) d.doorAt = this.t;
+    }
   }
-  private decide(i: number, s: 0 | 1): boolean {
+  /** 今の悪魔の決まり。悪魔なし・手で操作では null */
+  policy(): Rule | null {
     const m = this.mode;
-    if (m === 'none') return true;
-    if (m === 'hand') return this.hand;
-    const ok = m === 'press' ? s === 0 : s === 0 ? this.speed(i) > this.vth : this.speed(i) < this.vth;
+    return m === 'none' || m === 'hand' ? null : m === 'rule' ? this.rule : RULES[m];
+  }
+  private decide(i: number, s: Side, d: Demon): boolean {
+    const p = this.policy();
+    if (!p) return this.doorOpen();
+    const v = this.speed(i),
+      ok = p[s][v > this.vth ? 0 : 1];
     /* 来た側に 1 個以上いることがわかる */
     this.syncKnow();
     if (s === 0) this.kLo = Math.max(this.kLo, 1 - this.kD);
     else this.kHi = Math.min(this.kHi, this.n - 1 - this.kD);
-    this.meas++;
-    this.write(ok ? 1 : 0);
-    this.last = { i, s, ok, t: this.t };
+    this.write(d, ok ? 1 : 0);
+    d.last = { i, s, v, ok, t: this.t };
     return ok;
   }
-  /** 扉が開いて見えるか */
-  open(): boolean {
-    return this.mode === 'none' || (this.mode === 'hand' && this.hand) || this.t - this.doorAt < 0.14;
+  /** 扉 j に着いた分子を通すか。通すなら通り抜けの途中にする */
+  private enter(i: number, s: Side, j: number): boolean {
+    const d = this.demons[j];
+    if (!this.decide(i, s, d)) return false;
+    this.pass[i] = j + 1;
+    if (this.mode !== 'none') d.doorAt = this.t;
+    return true;
+  }
+  /** 扉が開いて見えるか。番号を渡さなければ、どれかが開いているか */
+  open(j?: number): boolean {
+    return this.doorOpen() || this.t - (j === undefined ? this.doorAt : this.demons[j].doorAt) < 0.14;
   }
   sample(): void {
     const { N, T } = this.stats();
@@ -291,8 +436,8 @@ export class Gas {
   }
   step(dt: number): void {
     this.syncKnow();
-    const { n, r, x, y, vx, vy, side, pass } = this,
-      half = this.gap / 2;
+    const { n, r, x, y, vx, vy } = this,
+      thin = !this.rooms.solids.length;
     for (let i = 0; i < n; i++) {
       x[i] += vx[i] * dt;
       y[i] += vy[i] * dt;
@@ -314,31 +459,107 @@ export class Gas {
         vy[i] = -Math.abs(vy[i]);
         this.jitter(i);
       }
-      const s = side[i] as 0 | 1;
-      if (pass[i]) {
-        if ((s === 0 && x[i] > 1) || (s === 1 && x[i] < 1)) {
-          side[i] = s === 0 ? 1 : 0;
-          pass[i] = 0;
-          /* 悪魔が通した分子は、左の数の差し引きに数える */
-          if (!this.doorOpen()) this.kD += s === 0 ? -1 : 1;
-        } else if ((s === 0 && x[i] < 1 - r) || (s === 1 && x[i] > 1 + r)) pass[i] = 0;
-        continue;
+      if (thin) this.wallThin(i);
+      else {
+        this.wallSolid(i);
+        this.doorSolid(i);
       }
-      const hit = s === 0 ? x[i] > 1 - r && vx[i] > 0 : x[i] < 1 + r && vx[i] < 0;
-      if (!hit) continue;
-      if (Math.abs(y[i] - 0.5) < half - r * 0.5 && this.decide(i, s)) {
-        pass[i] = 1;
-        if (this.mode !== 'none') this.doorAt = this.t;
-        continue;
-      }
-      vx[i] = -vx[i];
-      x[i] = s === 0 ? 1 - r : 1 + r;
     }
     this.collide();
     this.t += dt;
     if (this.t >= this.nextSample) {
       this.sample();
       this.nextSample = this.t + 0.1;
+    }
+  }
+  /** 通り抜けの途中の分子。a は扉から測った部屋 1 の向きの距離で、越えたら部屋を移す */
+  private through(i: number, a: number): void {
+    const s = this.side[i],
+      f = s === 0 ? a : -a;
+    if (f > 0) {
+      this.side[i] = 1 - s;
+      this.pass[i] = 0;
+      /* 悪魔が通した分子は、部屋 0 の数の差し引きに数える */
+      if (!this.doorOpen()) this.kD += s === 0 ? -1 : 1;
+    } else if (f < -this.r) this.pass[i] = 0;
+  }
+  /** 厚み 0 の仕切り（x = 1）と扉 */
+  private wallThin(i: number): void {
+    const { r, x, y, vx, pass } = this,
+      s = this.side[i] as Side;
+    if (pass[i]) {
+      this.through(i, x[i] - 1);
+      return;
+    }
+    const hit = s === 0 ? x[i] > 1 - r && vx[i] > 0 : x[i] < 1 + r && vx[i] < 0;
+    if (!hit) return;
+    const { list } = this.rooms,
+      j = list.findIndex((d) => Math.abs(y[i] - d.y) < d.hw - r * 0.5);
+    if (j >= 0 && this.enter(i, s, j)) return;
+    vx[i] = -vx[i];
+    x[i] = s === 0 ? 1 - r : 1 + r;
+  }
+  /** 厚みのある仕切りの面と角での跳ね返り。角は、いちばん近い点からの向きに跳ね返る */
+  private wallSolid(i: number): void {
+    const { r, x, y, vx, vy } = this,
+      { solids } = this.rooms;
+    /* 継ぎ目の角に当たらないよう、いちばん深く触れた壁から直す。隅では 2 つの壁に触れる */
+    for (let k = 0; k < 2; k++) {
+      let best = r * r,
+        nx = 0,
+        ny = 0,
+        push = 0;
+      for (const q of solids) {
+        const dx = x[i] - Math.min(q.x1, Math.max(q.x0, x[i])),
+          dy = y[i] - Math.min(q.y1, Math.max(q.y0, y[i])),
+          d2 = dx * dx + dy * dy;
+        if (d2 >= best) continue;
+        best = d2;
+        if (d2 > 0) {
+          const d = Math.sqrt(d2);
+          nx = dx / d;
+          ny = dy / d;
+          push = r - d;
+          continue;
+        }
+        /* 1 刻みで中心まで壁に入った速い分子は、いちばん近い面へ戻す */
+        const m = Math.min(x[i] - q.x0, q.x1 - x[i], y[i] - q.y0, q.y1 - y[i]);
+        nx = m === x[i] - q.x0 ? -1 : m === q.x1 - x[i] ? 1 : 0;
+        ny = nx ? 0 : m === y[i] - q.y0 ? -1 : 1;
+        push = r + m;
+      }
+      if (!push) return;
+      x[i] += nx * push;
+      y[i] += ny * push;
+      const v = vx[i] * nx + vy[i] * ny;
+      if (v >= 0) continue;
+      vx[i] -= 2 * v * nx;
+      vy[i] -= 2 * v * ny;
+    }
+  }
+  /** 通路の真ん中（通路がなければ壁の厚みの真ん中）の扉 */
+  private doorSolid(i: number): void {
+    const { r, x, y, vx, vy, pass } = this,
+      { list, half } = this.rooms,
+      s = this.side[i] as Side,
+      along = (d: Rooms['list'][number]) => (x[i] - d.x) * d.nx + (y[i] - d.y) * d.ny;
+    if (pass[i]) {
+      this.through(i, along(list[pass[i] - 1]));
+      return;
+    }
+    const sg = s === 0 ? 1 : -1;
+    for (let j = 0; j < list.length; j++) {
+      const d = list[j],
+        a = along(d) * sg,
+        b = (x[i] - d.x) * d.ny + (y[i] - d.y) * d.nx;
+      if (a <= -r || a >= half + r || Math.abs(b) >= d.hw) continue;
+      const v = (vx[i] * d.nx + vy[i] * d.ny) * sg;
+      if (v <= 0 || this.enter(i, s, j)) return;
+      vx[i] -= 2 * v * sg * d.nx;
+      vy[i] -= 2 * v * sg * d.ny;
+      x[i] -= (a + r) * sg * d.nx;
+      y[i] -= (a + r) * sg * d.ny;
+      return;
     }
   }
   /**
@@ -408,7 +629,7 @@ export class Gas {
     let k = Math.round(sec / h);
     while (k-- > 0) this.step(h);
   }
-  /** 左右の部屋ごとの速さのヒストグラム */
+  /** 部屋ごとの速さのヒストグラム */
   hist(bins = 32, vmax = 4): [Float64Array, Float64Array] {
     const h: [Float64Array, Float64Array] = [new Float64Array(bins), new Float64Array(bins)];
     for (let i = 0; i < this.n; i++) h[this.side[i]][Math.min(bins - 1, ((this.speed(i) / vmax) * bins) | 0)]++;

@@ -7,7 +7,7 @@ import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
 import ToolLayout from '@components/ToolLayout.astro';
 import '../tools/maxwell-demon/style.css';
-import { MODE_HINT, MODE_OPT, PARAMS } from '../tools/maxwell-demon/params';
+import { DOORS_OPT, LAYOUT_OPT, MODE_OPT, modeHint, PARAMS } from '../tools/maxwell-demon/params';
 import { STEPS_HOW, STEPS_WHY } from '../tools/maxwell-demon/steps';
 import Theory from '../tools/maxwell-demon/Theory.astro';
 
@@ -26,9 +26,9 @@ const P = Object.fromEntries(PARAMS.map((d) => [d.k, d]));
           <button type="button" id="mxd-hand" aria-pressed="false" hidden>扉を開ける<small>押している間・スペースキー</small></button>
         </div>
         <dl class="mxd-mt">
-          <div><dt>左の温度</dt><dd id="m-tl">—</dd></div>
-          <div><dt>右の温度</dt><dd id="m-tr">—</dd></div>
-          <div><dt>分子の数 左 / 右</dt><dd id="m-nn">—</dd></div>
+          <div><dt id="m-l0">左の温度</dt><dd id="m-tl">—</dd></div>
+          <div><dt id="m-l1">右の温度</dt><dd id="m-tr">—</dd></div>
+          <div><dt id="m-ln">分子の数 左 / 右</dt><dd id="m-nn">—</dd></div>
           <div><dt>悪魔の判断</dt><dd id="m-bits">—</dd></div>
         </dl>
         <canvas class="mxd-box" id="mxd-box" role="img" aria-label="仕切りで分けた箱の中を動く分子と、扉を開け閉めする悪魔"></canvas>
@@ -59,25 +59,44 @@ const P = Object.fromEntries(PARAMS.map((d) => [d.k, d]));
 
     <Panel hid="hd-temp" title="温度の変化" class="mxd-tempp">
       <span slot="aux" class="aux">直近 60 秒</span>
-      <canvas class="mxd-temp" id="mxd-temp" role="img" aria-label="左右の部屋の温度の時間変化"></canvas>
+      <canvas class="mxd-temp" id="mxd-temp" role="img" aria-label="2 つの部屋の温度の時間変化"></canvas>
     </Panel>
 
     <div class="mxd-2">
       <Panel hid="hd-dm" title="悪魔">
         <div class="ptab">
           <ChoiceRow k="mode" name="悪魔の種類" layout="chips" choices={MODE_OPT} value="temp" />
-          <p class="mxd-hint" id="mxd-hint">{MODE_HINT.temp}</p>
+          <p class="mxd-hint" id="mxd-hint">{modeHint('temp', 'half')}</p>
+          <div class="mxd-rule" id="mxd-rule" role="group" aria-label="通す分子">
+            {[0, 1].map((s) => (
+              <div role="group" aria-labelledby={`mxd-r${s}`}>
+                <span id={`mxd-r${s}`}>{s ? '右から' : '左から'}</span>
+                <LedToggle label="速い分子" data-s={s} data-f="0" on={s === 0} />
+                <LedToggle label="遅い分子" data-s={s} data-f="1" on={s === 1} />
+              </div>
+            ))}
+          </div>
           <ParamRow d={P.vth} />
-          <ParamRow d={P.gap} />
           <ParamRow d={P.cap} />
         </div>
       </Panel>
-      <Panel hid="hd-gas" title="気体">
-        <div class="ptab">
-          <ParamRow d={P.n} />
-          <ParamRow d={P.speed} />
-        </div>
-      </Panel>
+      <div class="mxd-col">
+        <Panel hid="hd-room" title="部屋と扉">
+          <div class="ptab">
+            <ChoiceRow k="layout" name="部屋の形" layout="chips" choices={LAYOUT_OPT} value="half" />
+            <ChoiceRow k="doors" name="扉の数" sub="扉ごとに悪魔が 1 匹" choices={DOORS_OPT} value="1" />
+            <ParamRow d={P.gap} />
+            <ParamRow d={P.len} />
+            <ParamRow d={P.hot} />
+          </div>
+        </Panel>
+        <Panel hid="hd-gas" title="気体">
+          <div class="ptab">
+            <ParamRow d={P.n} />
+            <ParamRow d={P.speed} />
+          </div>
+        </Panel>
+      </div>
     </div>
 
     <Panel hid="hd-why" title="きっかけ" class="mxd-steps">

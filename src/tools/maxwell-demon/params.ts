@@ -1,21 +1,38 @@
 /** マクスウェルの悪魔のページの入力の定義 */
 import { type ParamDef, sigText as sig } from '@lib/ui/param-def';
 import type { Mode } from './gas';
+import type { Layout } from './rooms';
 
-export type PKey = 'n' | 'vth' | 'gap' | 'cap' | 'speed';
+export type PKey = 'n' | 'vth' | 'gap' | 'len' | 'hot' | 'cap' | 'speed';
 
 export const MODE_OPT: [Mode, string][] = [
   ['temp', '温度の差'],
   ['press', '圧力の差'],
+  ['slow', '遅い分子だけ'],
+  ['fast', '速い分子だけ'],
+  ['rule', '自分で指定'],
   ['none', '悪魔なし'],
   ['hand', '手で操作'],
 ];
+export const LAYOUT_OPT: [Layout, string][] = [
+  ['half', '左右の 2 部屋'],
+  ['core', '真ん中の部屋'],
+];
+export const DOORS_OPT: [string, string][] = ['1', '2', '3', '4'].map((v) => [v, v]);
+/** 部屋 0・1 の名前 */
+export const ROOM_NAME: Record<Layout, readonly [string, string]> = { half: ['左', '右'], core: ['外', '中'] };
 /** 悪魔の種類ごとの短い説明 */
-export const MODE_HINT: Record<Mode, string> = {
-  temp: 'しきい値より速い分子は右へ、遅い分子は左へだけ通す悪魔',
-  press: '左から来た分子だけを右へ通す悪魔',
-  none: '開いたままの扉',
-  hand: 'ボタンを押している間だけ開く扉',
+export const modeHint = (m: Mode, layout: Layout): string => {
+  const [a, b] = ROOM_NAME[layout];
+  return {
+    temp: `しきい値より速い分子は${b}へ、遅い分子は${a}へだけ通す悪魔`,
+    press: `${a}から来た分子だけを${b}へ通す悪魔`,
+    slow: 'どちらから来ても遅い分子だけを通す悪魔',
+    fast: 'どちらから来ても速い分子だけを通す悪魔',
+    rule: '下で選んだ分子だけを通す悪魔',
+    none: '開いたままの扉',
+    hand: 'ボタンを押している間だけ開く扉',
+  }[m];
 };
 
 export const PARAMS: (ParamDef & { k: PKey })[] = [
@@ -50,7 +67,7 @@ export const PARAMS: (ParamDef & { k: PKey })[] = [
     nm: 'しきい値',
     sym: '',
     name: 'しきい値',
-    sub: '温度の差の悪魔が分ける速さ',
+    sub: '速い分子と遅い分子を分ける速さ',
     unit: 'm/s',
     min: 100,
     max: 800,
@@ -73,7 +90,7 @@ export const PARAMS: (ParamDef & { k: PKey })[] = [
     nm: '扉の幅',
     sym: '',
     name: '扉の幅',
-    sub: '仕切りの高さに対する割合',
+    sub: '箱の高さに対する扉 1 枚の割合',
     unit: '%',
     min: 5,
     max: 60,
@@ -92,11 +109,57 @@ export const PARAMS: (ParamDef & { k: PKey })[] = [
     ],
   },
   {
+    k: 'len',
+    nm: '通路の長さ',
+    sym: '',
+    name: '通路の長さ',
+    sub: '箱の高さに対する割合。扉は通路の真ん中',
+    unit: '%',
+    min: 0,
+    max: 40,
+    v: 0,
+    ph: '例 20',
+    lin: { step: 1, big: 5 },
+    notation: 'plain',
+    inputmode: 'decimal',
+    format: { input: (v) => sig(v, 3), step: (v) => sig(v, 3), text: (v) => `${sig(v, 3)} %` },
+    bad: '数を入れてください（例 20）',
+    pre: [
+      [0, 'なし'],
+      [10, '10'],
+      [20, '20'],
+      [40, '40'],
+    ],
+  },
+  {
+    k: 'hot',
+    nm: '中の初期温度',
+    sym: '',
+    name: '中の初期温度',
+    sub: '真ん中の部屋の初めの温度。外は 300 K',
+    unit: 'K',
+    min: 100,
+    max: 1200,
+    v: 600,
+    ph: '例 600',
+    lin: { step: 10, big: 100 },
+    notation: 'plain',
+    inputmode: 'decimal',
+    format: { input: (v) => sig(v, 4), step: (v) => sig(v, 4), text: (v) => `${sig(v, 4)} K` },
+    bad: '数を入れてください（例 600）',
+    pre: [
+      [300, '300'],
+      [600, '600'],
+      [900, '900'],
+      [1200, '1200'],
+    ],
+  },
+  {
     k: 'cap',
     nm: '記憶の容量',
     sym: '',
     name: '記憶の容量',
-    sub: '満杯なら次の判断の前に全部を消去。1 ビットなら判断のたびに消去',
+    sub: '悪魔 1 匹の容量。満杯なら次の判断の前に全部を消去。1 ビットなら判断のたびに消去',
     unit: 'ビット',
     min: 1,
     max: 4096,
