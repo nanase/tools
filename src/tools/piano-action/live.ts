@@ -1,6 +1,6 @@
 /**
  * 鍵盤を押している間だけ進める、その場の計算。押す・離すを力の曲線（Hirschkorn の実験の力）に写して、
- * 計算した動きを Run と同じ形で記録する。弾き終えたら toRun() を段階の絵と再生に渡せる
+ * 計算した動きを Run と同じ形で記録する。弾き終えたら toRun() で打鍵の記録を取り出せる
  */
 
 import { CONTACTS } from '@lib/cards/shared/piano-action-geom';
@@ -237,6 +237,7 @@ export class LiveAction {
       if (this.stage === 'rest' && a.force > 0 && (R.q0[0] - R.q[i * 5]) * 0.2278 > 2e-4) this.stage = 'acc';
       else if ((this.stage === 'acc' || this.stage === 'rep') && on(C_LETOFF)) this.stage = 'let';
       else if ((this.stage === 'hit' || this.stage === 'block') && on(C_CHECK)) this.stage = 'chk';
+      else if (this.stage === 'acc' && on(C_CHECK)) this.stage = 'jam';
       else if (falling && this.stage !== 'rest' && this.stage !== 'rest2' && this.stage !== 'ret') this.stage = 'ret';
     }
     let fast = 0;

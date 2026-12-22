@@ -1,20 +1,23 @@
 /**
  * ピアノのアクションのページの入口: 打鍵と整調 → 動きの計算（Worker）→ 段階に分ける →
- * 段階のコマの絵・主の図・説明・段階のトランスポート・計算結果・段階の時間。
- * 再生は段階ごとに進め、自動ではどの段階も 1.5〜4 秒で見せる。打弦の瞬間に、ピアノのページの弦を鳴らす。
- * 鍵盤を押すとその場で計算して動かし（live.ts）、弾き終えた動きを段階の絵と再生に渡す
+ * 主の図・説明・段階のコマの絵・動きのグラフを兼ねる再生の位置・計算結果。整調の欄は、打鍵がうまくいくかで塗る（bands.ts）。
+ * 見方は 2 つあり、同時には出さない。
+ * - 段階で見る: 決めた打鍵を段階ごとに再生する。自動ではどの段階も 1.5〜4 秒で見せる
+ * - 鍵盤で弾く: 押した鍵に合わせて、その場で計算して動かす（live.ts）。計算結果は最後に弾いた打鍵のもの
+ * どちらも、打弦の瞬間にピアノのページの弦を鳴らす
  */
 
 import { PianoAudio } from '@lib/acoustics/piano/audio';
 import { boardDesc } from '@lib/acoustics/piano/engine';
 import { KEYS, makePiano, type PianoSpec } from '@lib/acoustics/piano/model';
-import { KEY_LO, pianoTypeOf } from '@lib/acoustics/piano/strings';
+import { KEY_HI, KEY_LO, pianoTypeOf } from '@lib/acoustics/piano/strings';
 import { ROOMS, reverbSpec } from '@lib/audio/reverb';
 import { CONTACTS } from '@lib/cards/shared/piano-action-geom';
 import { noteName } from '@lib/music/note';
 import { outVol } from '@lib/music/play-params';
 import { perfNow } from '@lib/num/clock';
 import { initToolPage } from '@lib/page/tool-page';
+import { widthQuery } from '@lib/ui/breakpoints';
 import { Choice } from '@lib/ui/choice';
 import { $, $$, esc, setText as txt } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
@@ -22,11 +25,12 @@ import { reserveHeight } from '@lib/ui/keep-height';
 import { ParamGroup } from '@lib/ui/param';
 import { store } from '@lib/ui/store';
 import { storedNumber } from '@lib/ui/stored';
-import { ActionFig, DAMPER_N, damperLift, PART_TIP, type PartTip, type Ripple, THUMB_BLANK, thumbSvg } from './fig';
-import { LiveAction } from './live';
+import { RegBands } from './bands';
+import { ActionFig, DAMPER_N, damperLift, PART_TIP, type PartTip, type RegId, type Ripple, thumbSvg } from './fig';
+import { LiveAction, type LiveTouch } from './live';
 import { gp, pose, type Reg } from './model';
-import { NOTE0, OCT, REGS, type RegKey, VOL0 } from './params';
-import { FRAME, fnAt, gapAt, headSpeed, qAt, type Run, simulate, type TouchKind } from './sim';
+import { type Mode, NOTE0, OCT, REGS, type RegKey, toReg, VOL0 } from './params';
+import { dipAt, FRAME, fnAt, gapAt, headSpeed, qAt, type Run, simulate, type TouchKind } from './sim';
 import { D, type Events, events, NAME, type Stage, type StageId, type Strike, stages } from './stages';
 import type { SimIn } from './worker';
 
@@ -45,6 +49,11 @@ reserveHeight(
   ]),
   { html: true },
 );
+/* 打弦の速さの横の注記。いちばん長い文は、スマホで値の下へ折り返す */
+const BLOCKED = 'ジャックが抜けず、ハンマーは弦に押し付けられたままです';
+reserveHeight($('#o-v').parentElement as HTMLElement, [`<span>—</span><span class="m-sub sans">${BLOCKED}</span>`], {
+  html: true,
+});
 
 /* ---------- 段階ごとの部品 ---------- */
 /** 図で強調する部品 */
@@ -56,6 +65,7 @@ const FOCUS: Record<StageId, string[]> = {
   hit2: ['hammer', 'rep'],
   block: ['jack', 'hammer'],
   miss: ['jack', 'hammer'],
+  jam: ['hammer', 'key'],
   chk: ['hammer', 'key'],
   half: ['rep', 'hammer', 'jack'],
   rep: ['jack', 'hammer', 'rep'],
@@ -63,32 +73,48 @@ const FOCUS: Record<StageId, string[]> = {
   ret: ['rep', 'jack', 'damper', 'key'],
   rest2: [],
 };
-const BAD = new Set<StageId>(['hit2', 'block', 'miss', 'fail']);
+const BAD = new Set<StageId>(['hit2', 'block', 'miss', 'jam', 'fail']);
 
 /* ---------- 入力 ---------- */
-const toReg = (v: Record<RegKey, number>): Reg => ({
-  dip: v.dip / 1000,
-  blow: v.blow / 1000,
-  letoff: v.letoff / 1000,
-  drop: v.drop / 1000,
-  check: v.check / 1000,
-  spring: v.spring / 100,
-});
 let reg: Reg;
 /** 入力の部品を作り終えるまで（保存した値を戻す呼び出しの間）は計算しない */
 let started = false;
 const P = new ParamGroup<RegKey>(REGS, (v) => {
   reg = toReg(v);
-  if (started) changed();
+  if (!started) return;
+  changed();
+  bands.update();
 });
 reg = toReg(P.values());
+const bands = new RegBands(P, toReg);
 const touchCh = new Choice<TouchKind>($('#p-touch'), () => started && changed());
 const spdCh = new Choice<string>($('#p-spd'));
 const keySpd = new Choice<string>($('#p-kspd'));
+const keyTouch = new Choice<LiveTouch>($('#p-ktouch'), () => {
+  if (!started) return;
+  stopLive();
+  draw(true);
+});
+const modeCh = new Choice<Mode>($('#p-mode'), () => started && setMode());
+const playing = () => modeCh.value === 'keys';
 /** 打鍵や整調を変えたら、弾いている途中でも打ち切って計算し直す */
 function changed(): void {
   stopLive();
+  played = null;
   request();
+}
+/** 見方を切り替える。前の見方の動きは止める */
+function setMode(): void {
+  setPlaying(false);
+  stopLive();
+  if (ready) audio.release(KB.n);
+  syncMode();
+  results();
+  draw(true);
+}
+function syncMode(): void {
+  $('#m-steps').hidden = playing();
+  $('#m-keys').hidden = !playing();
 }
 
 /* ---------- 計算（Worker。使えなければ主スレッド） ---------- */
@@ -116,18 +142,21 @@ worker?.addEventListener('message', (e: MessageEvent<{ id: number; run: Run }>) 
 /* ---------- 状態 ---------- */
 let run: Run | null = null,
   E: Events | null = null,
-  L: Stage[] = [];
+  L: Stage[] = [],
+  /** 最後に弾いた打鍵（鍵盤で弾くときの計算結果に使う） */
+  played: Run | null = null;
+/** 指している整調の値 */
+let ask: RegId | null = null;
 const S = { k: 1, u: 0.85, playing: false, loop: false, hl: 0 };
 const fig = new ActionFig($<SVGSVGElement>('#a-svg'), $('#a-lab'));
-/* 狭い画面では鍵の前を切る */
-let narrow = false;
+/* 幅に合わせて、鍵の前を切るかと文字の間を決め直す */
+let figW = 0;
 new ResizeObserver(([e]) => {
-  const n = e.contentRect.width < 560;
-  if (n !== narrow) {
-    narrow = n;
-    fig.setNarrow(n);
-    draw();
-  }
+  const w = Math.round(e.contentRect.width);
+  if (w === figW || !w) return;
+  figW = w;
+  $('.awrap').classList.toggle('pa-nar', fig.setWidth(w));
+  draw();
 }).observe($('.awrap'));
 
 /** コマの絵の時刻（段階の中の代表の時刻） */
@@ -143,7 +172,7 @@ function repT(s: Stage): number {
 }
 
 function setRun(R: Run): void {
-  /* 弾いている間に届いた結果は、弾き終えてから使う */
+  /* 弾いている間に届いた結果（新しい整調の寸法）は、弾き終えてから使う */
   if (live) {
     queued = R;
     return;
@@ -152,45 +181,33 @@ function setRun(R: Run): void {
   run = R;
   E = events(R);
   L = stages(R, E);
-  fig.setRig(R.rig, R.q0);
+  fig.setRig(R.rig, R.q0, R.reg);
   /* 同じ名前の段階があればそこに留まる */
   const same = prev ? L.findIndex((s) => s.id === prev) : -1;
   S.k = same >= 0 ? same : Math.min(S.k, L.length - 1);
   $('#busy').hidden = true;
   frames();
   chapters();
-  timeline();
+  curve();
   results();
   draw(true);
 }
 
 /* ---------- 段階のコマ ---------- */
-/** 高さを取っておく段階の数（ふつうの打鍵の段階の数） */
-const STAGE_HOLD = 7;
-const frameHtml = (k: number, id: StageId, thumb: string, name: string, t: string): string =>
-  `<button type="button" class="fr${BAD.has(id) ? ' bad' : ''}" data-k="${k}" aria-pressed="false"><span class="no">${k + 1}</span><span class="fth">${thumb}</span><b>${esc(name)}</b><small>${t}</small></button>`;
+/** 長さ [s] の表示 */
+const lenText = (t: number) => `${t < 0.01 ? (t * 1000).toFixed(1) : Math.round(t * 1000)} ms`;
+/** コマは、番号・絵・名前・長さのバー（対数、0.1 ms〜1 s）・長さ。高さは名前と段階の数によらず同じにする（style.css） */
 function frames(): void {
   if (!run) return;
   const R = run,
     box = $('#frames');
-  /* 段階の数（打鍵と整調で 4〜7 以上）でコマの幅と段の数が変わり、下が動く。列は 7 つ以上にし、7 コマの高さを取っておく */
-  box.style.setProperty('--nf', String(Math.max(STAGE_HOLD, L.length)));
-  const html = L.map((s, i) => {
-    const q = qAt(R, Math.round(repT(s) / FRAME));
-    return frameHtml(i, s.id, thumbSvg(q, R.q0, R.rig, FOCUS[s.id]), s.name, ms(s.t0));
-  });
-  box.innerHTML = html.join('');
-  /* 名前の折り返しの行数でコマの高さが変わる（幅 360 px では「レットオフ」が 2 行）。打弦距離などで段階の顔ぶれが変わっても
-     枠の高さが変わらないよう、どの名前が並んでも収まる高さを取っておく。段階が 8 つになると列が 8 つになり、コマの絵が
-     縮んで低くなるので、測る列は段階の数にかかわらず 7 つの幅にそろえる（.hold）。列が増えても高さを縮めない */
-  reserveHeight(
-    box,
-    [...new Set(Object.values(NAME))].map(
-      (n) =>
-        `<div class="hold" style="--nf:${STAGE_HOLD}">${frameHtml(0, 'rest', THUMB_BLANK, n, '000.0 ms').repeat(STAGE_HOLD)}</div>`,
-    ),
-    { html: true },
-  );
+  box.style.setProperty('--nl', String(L.length));
+  box.innerHTML = L.map((s, i) => {
+    const q = qAt(R, Math.round(repT(s) / FRAME)),
+      len = s.t1 - s.t0,
+      w = Math.max(3, Math.min(100, ((Math.log10(Math.max(1e-4, len)) + 4) / 4) * 100));
+    return `<button type="button" class="fr${BAD.has(s.id) ? ' bad' : ''}" data-k="${i}" aria-pressed="false"><span class="fth">${thumbSvg(q, R.q0, R.rig, FOCUS[s.id])}</span><span class="no">${i + 1}</span><b>${esc(s.name)}</b><span class="pa-ln"><i style="width:${w.toFixed(1)}%"></i></span><span class="len">${lenText(len)}</span></button>`;
+  }).join('');
 }
 $('#frames').addEventListener('click', (e) => {
   const b = (e.target as Element).closest<HTMLElement>('.fr');
@@ -201,16 +218,12 @@ $('#frames').addEventListener('click', (e) => {
 });
 
 /* ---------- 段階のトランスポート ---------- */
-/** 位置の欄での段階の区切り（0〜1）。段階の幅は長さの対数で決め、短い打弦やレットオフも押せる幅にする */
+/** 位置の欄での段階の区切り（0〜1）。段階の幅はどれも同じにして、上のコマの絵とそろえる。短い打弦やレットオフも押せる */
 let B: number[] = [0, 1];
 const trk = $('#tp-trk'),
   tk = $<SVGSVGElement>('#tp-tk');
 function chapters(): void {
-  const w = L.map((s) => Math.max(4, Math.log(1 + (s.t1 - s.t0) * 1000) * 10)),
-    sum = w.reduce((a, b) => a + b, 0);
-  B = [0];
-  for (const x of w) B.push(B[B.length - 1] + x / sum);
-  B[B.length - 1] = 1;
+  B = Array.from({ length: L.length + 1 }, (_, i) => i / L.length);
   txt('#tp-n', String(L.length));
   ticks();
 }
@@ -224,6 +237,33 @@ function ticks(): void {
   );
 }
 new ResizeObserver(() => requestAnimationFrame(ticks)).observe(trk);
+/** 位置の欄の地のグラフ: 上がハンマーの頭と弦の間、下が鍵の前の沈み。段階ごとに横の縮尺が違う */
+function curve(): void {
+  const R = run;
+  if (!R) return;
+  const W = 1000,
+    /** 1 段階の点の数 */
+    N = 48,
+    /** 弦の線・ハンマーの振れ・鍵の静止の線・鍵の振れの高さ */
+    [yS, hH, yK, hK] = [6, 50, 66, 28],
+    dipMax = R.reg.dip * 1.08;
+  let gMax = 0;
+  for (let i = 0; i < R.n; i += 10) gMax = Math.max(gMax, gapAt(R, i));
+  const ham: string[] = [],
+    key: string[] = [];
+  L.forEach((s, k) => {
+    for (let j = 0; j <= N; j++) {
+      const i = Math.min(R.n - 1, Math.round((s.t0 + ((s.t1 - s.t0) * j) / N) / FRAME)),
+        x = (((k + j / N) / L.length) * W).toFixed(1);
+      ham.push(`${x} ${(yS + (gapAt(R, i) / gMax) * hH).toFixed(2)}`);
+      key.push(`${x} ${(yK + (dipAt(R, i) / dipMax) * hK).toFixed(2)}`);
+    }
+  });
+  const a = `M${ham.join('L')}`,
+    b = `M${key.join('L')}`;
+  $('#crv').innerHTML =
+    `<path class="pa-c0" d="M0 ${yS}H${W}M0 ${yK}H${W}"/><path class="pa-hf" d="${a}L${W} ${yS}L0 ${yS}Z"/><path class="pa-kf" d="${b}L${W} ${yK}L0 ${yK}Z"/><path class="h" d="${a}"/><path class="pa-k" d="${b}"/>`;
+}
 /** 欄の位置 p（0〜1）を段階と段階の中の位置に */
 function seekTo(p: number): void {
   p = Math.max(0, Math.min(1, p));
@@ -288,7 +328,6 @@ function seekTo(p: number): void {
   });
 }
 function goStage(k: number, u: number): void {
-  if (live) return;
   S.k = Math.max(0, Math.min(L.length - 1, k));
   S.u = Math.max(0, Math.min(1, u));
   last = null;
@@ -303,7 +342,6 @@ $('#tp-loop').addEventListener('click', () => {
 });
 const pp = $('#tp-pp');
 pp.addEventListener('click', () => {
-  if (live) return;
   if (!S.playing && S.k === L.length - 1 && S.u >= 1) goStage(0, 0);
   setPlaying(!S.playing);
 });
@@ -321,32 +359,28 @@ function setPlaying(on: boolean): void {
   }
 }
 
-/* ---------- 段階の時間・計算結果 ---------- */
-function timeline(): void {
-  const lg = (t: number) => Math.log10(Math.max(1e-4, t));
-  const rows = L.map((s, i) => {
-    const len = s.t1 - s.t0,
-      w = Math.max(1.5, ((lg(len) + 4) / 4) * 85);
-    return `<span class="nm" data-k="${i}">${i + 1} ${esc(s.name)}</span><span class="row"><span class="bar" data-k="${i}" style="width:${w.toFixed(1)}%"></span><span class="len">${len < 0.01 ? (len * 1000).toFixed(1) : Math.round(len * 1000)} ms</span></span>`;
-  });
-  $('#tl').innerHTML = rows.join('');
-  /* 段階の数で行の数が変わり、下が動く。7 段階の高さを取っておく */
-  reserveHeight($('#tl'), [(rows[0] ?? '').repeat(STAGE_HOLD)], { html: true });
-}
+/* ---------- 計算結果 ---------- */
 function results(): void {
-  if (!run || !E) return;
-  const R = run,
+  if (playing() && !played) {
+    for (const id of ['#o-v', '#o-ts', '#o-tf', '#o-ck']) txt(id, '—');
+    txt('#o-vs', '鍵盤を押すと出ます');
+    return;
+  }
+  const R = playing() ? played : run;
+  if (!R) return;
+  const E = events(R),
+    L = stages(R, E),
     s1 = E.strikes[0];
   const block = L.some((s) => s.id === 'block'),
-    miss = !s1 || L.some((s) => s.id === 'miss');
+    miss = !s1 || L.some((s) => s.id === 'miss' || s.id === 'jam');
   $('#o-v').innerHTML = miss || block ? '—' : `${s1.v.toFixed(2)}<span class="u">m/s</span>`;
-  const s2 = E.repress !== null ? E.strikes.find((x) => x.t > (E?.repress ?? 0)) : null;
+  const s2 = E.repress !== null ? E.strikes.find((x) => x.t > (E.repress ?? 0)) : null;
   txt(
     '#o-vs',
     miss
       ? 'ハンマーが弦に届きません'
       : block
-        ? 'ジャックが抜けず、ハンマーは弦に押し付けられたままです'
+        ? BLOCKED
         : E.repress !== null
           ? s2
             ? `押し直しの打弦 ${s2.v.toFixed(2)} m/s`
@@ -364,6 +398,8 @@ function results(): void {
 }
 
 /* ---------- 描く ---------- */
+/** 説明に出している段階の番号。REST は鍵盤で弾くときの静止、-1 は書き直しが要る */
+const REST = -2;
 let shownK = -1,
   curI = 0;
 /* ---------- 打弦の波紋（実時間で広がる。スローでも止めていても動く） ---------- */
@@ -399,7 +435,7 @@ function ripplesNow(): Ripple[] {
     });
   return rips.map((r) => ({ x: r.x, age: (now - r.t0) / 1000, a: r.a, tau: r.tau }));
 }
-/** 記録 R のコマ i を図と、図の右上の数値に描く */
+/** 記録 R のコマ i を図と、図の下の数値に描く */
 function paint(R: Run, i: number, id: StageId, ripples: Ripple[]): void {
   curI = i;
   const q = qAt(R, i);
@@ -410,15 +446,15 @@ function paint(R: Run, i: number, id: StageId, ripples: Ripple[]): void {
     focus: FOCUS[id],
     on,
     hl: S.hl,
+    reg: ask,
     push: R.force[i] > 0.3,
     vel: (id === 'acc' || id === 'let' || id === 'rep') && v > 0.25 ? v : null,
     ripples,
   });
   showTip();
-  txt(
-    '#cap-h',
-    `${Math.abs(v) < 0.005 ? '0.00' : v.toFixed(2).replace('-', '−')} m/s・弦まで ${(Math.max(0, gapAt(R, i)) * 1000).toFixed(1)} mm`,
-  );
+  txt('#cap-t', (i * FRAME * 1000).toFixed(1));
+  txt('#cap-v', Math.abs(v) < 0.005 ? '0.00' : v.toFixed(2).replace('-', '−'));
+  txt('#cap-g', (Math.max(0, gapAt(R, i)) * 1000).toFixed(1));
 }
 function draw(force = false): void {
   if (live) {
@@ -426,6 +462,10 @@ function draw(force = false): void {
     return;
   }
   if (!run) return;
+  if (playing()) {
+    drawRest(run);
+    return;
+  }
   const R = run,
     s = L[S.k],
     t = s.t0 + (s.t1 - s.t0) * S.u,
@@ -439,16 +479,51 @@ function draw(force = false): void {
     txt('#cap-d', s.desc);
     $('#a-svg').setAttribute('aria-label', `グランドピアノのアクションを横から見た図。${S.k + 1} ${s.name}`);
     for (const b of $$('#frames .fr')) b.setAttribute('aria-pressed', String(Number(b.dataset.k) === S.k));
-    for (const b of $$('#tl [data-k]')) b.classList.toggle('on', Number(b.dataset.k) === S.k);
     txt('#tp-k', String(S.k + 1));
   }
-  txt('#cap-t', ms(t, 2));
   txt('#tp-t', ms(t, 2));
   const p = (B[S.k] + (B[S.k + 1] - B[S.k]) * S.u) * 100;
   $('#tp-fill').style.width = `${p}%`;
   $('#tp-th').style.left = `${p}%`;
   trk.setAttribute('aria-valuenow', String(Math.round(p)));
   trk.setAttribute('aria-valuetext', `${S.k + 1} ${s.name}、${ms(t, 2)}`);
+}
+/** 鍵盤で弾くときの、弾いていない間の図 */
+function drawRest(R: Run): void {
+  drawnT = null;
+  paint(R, 0, 'rest', ripplesNow());
+  if (shownK === REST) return;
+  shownK = REST;
+  txt('#cap-no', '');
+  txt('#cap-nm', NAME.rest);
+  txt('#cap-d', D.rest);
+  $('#a-svg').setAttribute('aria-label', 'グランドピアノのアクションを横から見た図');
+}
+/* ---------- 整調の行を指すと、関わる部品を強調する ---------- */
+{
+  const rows = $('.pa-rgx .ptab');
+  let over: RegId | null = null;
+  const regOf = (el: Element | null) => (el?.closest<HTMLElement>('.prow')?.id.slice(2) as RegId | undefined) ?? null;
+  /* 指している行がなければ、キーボードなどで選んでいる行 */
+  const sync = () => {
+    const k = over ?? regOf(rows.querySelector(':focus-visible'));
+    if (k === ask) return;
+    ask = k;
+    $('.awrap').classList.toggle('pa-ask', !!k);
+    for (const r of $$('.prow', rows)) r.classList.toggle('pa-hi', regOf(r) === k);
+    draw();
+  };
+  rows.addEventListener('pointerover', (e) => {
+    if (e.pointerType === 'touch') return;
+    over = regOf(e.target as Element);
+    sync();
+  });
+  rows.addEventListener('pointerleave', () => {
+    over = null;
+    sync();
+  });
+  rows.addEventListener('focusin', sync);
+  rows.addEventListener('focusout', () => requestAnimationFrame(sync));
 }
 /* ---------- 図の上の名前と役割の吹き出し ---------- */
 /** 吹き出しを出している所（接触の番号か部品）。描き直すたびに位置と力を更新する */
@@ -642,32 +717,43 @@ const inRange = (lo: number, hi: number) => (v: number) => Number.isInteger(v) &
 const c0Of = (o: number) => 12 * (o + 1);
 const KB = {
   n: NOTE0 as number,
+  /** 狭い画面で見せる左端の C のオクターブ */
   o: OCT.v as number,
 };
 {
-  const n = storedNumber('kb:n', inRange(c0Of(OCT.min), c0Of(OCT.max) + 24)),
+  const n = storedNumber('kb:n', inRange(KEY_LO, KEY_HI)),
     o = storedNumber('kb:o', inRange(OCT.min, OCT.max));
   if (n !== undefined) KB.n = n;
   if (o !== undefined) KB.o = o;
 }
 const kb = $('#kb'),
-  keys = $$<HTMLButtonElement>('.kk', kb);
-const noteOf = (b: HTMLElement) => c0Of(KB.o) + Number(b.dataset.i);
+  keys = $$<HTMLButtonElement>('.kk', kb),
+  /** 88 鍵を全部並べる幅（style.css と同じ境目） */
+  full = widthQuery('--pc');
+const noteOf = (b: HTMLElement) => Number(b.dataset.n);
+for (const b of keys) {
+  const n = noteOf(b),
+    lab = b.querySelector('span');
+  b.setAttribute('aria-label', noteName(n));
+  if (lab && n % 12 === 0) lab.textContent = noteName(n);
+}
 function syncKb(): void {
-  const c0 = c0Of(KB.o);
+  const lo = full.matches ? KEY_LO : c0Of(KB.o),
+    hi = full.matches ? KEY_HI : lo + 24;
+  /* C1 は左から 3 つ目の白鍵 */
+  kb.style.setProperty('--wo', String(2 + 7 * (KB.o - 1)));
   for (const b of keys) {
     const n = noteOf(b);
     b.setAttribute('aria-pressed', String(n === KB.n));
-    b.setAttribute('aria-label', noteName(n));
-    const lab = b.querySelector('span');
-    if (lab) lab.textContent = n % 12 === 0 ? noteName(n) : '';
+    b.hidden = n < lo || n > hi;
   }
-  txt('#kb-rng', `${noteName(c0)}–${noteName(c0 + 24)}`);
+  txt('#kb-rng', `${noteName(lo)}–${noteName(hi)}`);
   txt('#kb-note', noteName(KB.n));
   $<HTMLButtonElement>('#octDn').disabled = KB.o <= OCT.min;
   $<HTMLButtonElement>('#octUp').disabled = KB.o >= OCT.max;
   lightKey();
 }
+full.addEventListener('change', syncKb);
 for (const [id, d] of [
   ['#octDn', -1],
   ['#octUp', 1],
@@ -706,7 +792,6 @@ function liveFrame(dt: number): boolean {
 /** 鍵 n を押す。off は readyOrOff と同じ */
 function pressKey(n: number, off: boolean): void {
   if (!run) return;
-  if (S.playing) setPlaying(false);
   if (n !== KB.n) {
     /* アクションは 1 つなので、前の鍵の音は止める */
     if (ready) audio.release(KB.n);
@@ -720,7 +805,7 @@ function pressKey(n: number, off: boolean): void {
   lightKey();
 }
 function startLive(base: Run): void {
-  const a = new LiveAction(base, touchCh.value === 'piano' ? 'piano' : 'forte');
+  const a = new LiveAction(base, keyTouch.value);
   a.onStrike = (s) => {
     addRipple(a.run, s);
     if (sndOn) strikeNote(s);
@@ -728,13 +813,6 @@ function startLive(base: Run): void {
   live = a;
   lastLift = 0;
   shownK = -1;
-  /* 弾いている間は段階の位置を出さない（弾き終えると新しい動きの段階になる） */
-  for (const b of $$('#frames .fr')) b.setAttribute('aria-pressed', 'false');
-  for (const b of $$('#tl [data-k]')) b.classList.remove('on');
-  txt('#tp-k', '–');
-  txt('#tp-t', '');
-  $('#tp-fill').style.width = '0';
-  $('#tp-th').style.left = '0';
   liveFrames.cancel();
   liveFrames.resume();
 }
@@ -750,17 +828,21 @@ function drawLive(): void {
   txt('#cap-no', '');
   txt('#cap-nm', NAME[a.stage]);
   txt('#cap-d', D[a.stage]);
-  txt('#cap-t', ms(i * FRAME, 2));
   lightKey();
 }
-/** 静止に戻ったら、弾いた動きを段階の絵と再生へ渡す */
+/** 静止に戻ったら、弾いた打鍵を計算結果に出す */
 function endLive(a: LiveAction): void {
   live = null;
   lightKey();
-  const R = queued ?? a.toRun();
+  played = a.toRun();
+  shownK = -1;
+  const q = queued;
   queued = null;
-  setRun(R);
-  goStage(L.length - 1, 1);
+  if (q) setRun(q);
+  else {
+    results();
+    draw();
+  }
 }
 /** 弾いている途中で打ち切る */
 function stopLive(): void {
@@ -808,6 +890,7 @@ addEventListener('blur', () => {
   if (held !== null) release();
 });
 syncKb();
+syncMode();
 
 started = true;
 request();

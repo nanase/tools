@@ -229,21 +229,14 @@ export const ALLOWED: Allowed[] = [
     base: 'styles/site.css',
     kind: 'override',
     note: '再生のバー。上の間隔を変える',
-    pages: ['bifurcation', 'kalman', 'piano-action'],
-  },
-  {
-    name: 'tp-side',
-    base: 'styles/site.css',
-    kind: 'override',
-    note: '再生のバーの横のボタン。スマホの間隔を変える',
-    pages: ['piano-action'],
+    pages: ['bifurcation', 'kalman'],
   },
   {
     name: 'tp-tm',
     base: 'styles/site.css',
     kind: 'override',
     note: '再生のバーの時刻。間隔と並べ方を変える',
-    pages: ['kalman', 'piano-action', 'wavelet-denoise', 'wavelet'],
+    pages: ['kalman', 'wavelet-denoise', 'wavelet'],
   },
   {
     name: 'ttl-h',

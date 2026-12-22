@@ -24,7 +24,9 @@ describe('しくみの枠', () => {
 
   it('番号の丸はページごとの CSS に書かない', () => {
     const badge = 'border-radius:50%;background:var(--ink);color:var(--surface)';
-    expect(toolCss.filter((f) => read(f).includes(badge))).toEqual([]);
+    /* しくみの枠ではない所の番号。piano-action は図の下の、今の段階の番号 */
+    const other = ['tools/piano-action/style.css'];
+    expect(toolCss.filter((f) => read(f).includes(badge))).toEqual(other);
   });
 
   it('工程の再生の配線は how-player.ts だけが持ち、ページの client.ts に手書きしない', () => {

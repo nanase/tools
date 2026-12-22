@@ -1,0 +1,30 @@
+---
+/**
+ * 88 鍵（A0〜C8）の鍵盤。PC では全部の鍵を並べ、狭い画面では 2 オクターブと上の C だけを見せて、左右のボタンで
+ * オクターブを動かす。鍵の位置は白鍵の番号（--i）から CSS で決め、見せる左端（--wo）だけを client.ts が変える。
+ * data-n は鍵の番号（C4 が 60）。既定のスロットは範囲の右に並ぶ
+ */
+import '../../styles/octave-keyboard.css';
+import { KEY_HI, KEY_LO } from '@lib/acoustics/piano/strings';
+
+const BLACK = new Set([1, 3, 6, 8, 10]);
+let w = 0;
+const keys = Array.from({ length: KEY_HI - KEY_LO + 1 }, (_, i) => {
+  const n = KEY_LO + i,
+    black = BLACK.has(n % 12);
+  /* 黒鍵の番号は、右隣の白鍵の番号（左の端に重ねる） */
+  return { n, black, i: black ? w : w++ };
+});
+---
+<div class="kbar">
+  <div class="seg kb-oct" role="group" aria-label="鍵盤のオクターブ">
+    <button type="button" id="octDn" aria-label="1 オクターブ下へ" title="1 オクターブ下へ"><svg viewBox="0 0 6 10" aria-hidden="true"><path d="M5.25 .5L.75 5l4.5 4.5" /></svg></button><button type="button" id="octUp" aria-label="1 オクターブ上へ" title="1 オクターブ上へ"><svg viewBox="0 0 6 10" aria-hidden="true"><path d="M.75 .5L5.25 5l-4.5 4.5" /></svg></button>
+  </div>
+  <span class="kb-rng" id="kb-rng"></span>
+  <slot />
+  <span class="kb-now"><b id="kb-note"></b></span>
+</div>
+<div class="kb" id="kb" role="group" aria-label="鍵盤">
+  {keys.filter((k) => !k.black).map((k) => <button type="button" class="kk w" data-n={k.n} style={`--i:${k.i}`} aria-pressed="false"><span></span></button>)}
+  {keys.filter((k) => k.black).map((k) => <button type="button" class="kk b" data-n={k.n} style={`--i:${k.i}`} aria-pressed="false"></button>)}
+</div>
