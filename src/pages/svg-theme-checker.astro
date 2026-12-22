@@ -14,16 +14,10 @@ const first = SAMPLES[0]?.svg ?? '';
 <ToolLayout id="svg-theme-checker" note="SVG コードは外部には送信されません。">
   <Fragment slot="desc">SVG の見た目をライトとダークのテーマで比べます。</Fragment>
 
-  <div class="tgrid">
-    <Panel hid="hd-view" title="プレビュー" class="a-view">
+  <div class="tgrid" data-l="cols">
+    <Panel hid="hd-view" title="プレビュー" class="a-view c1">
       <div slot="aux" class="seg" id="zseg" role="group" aria-label="表示倍率">
         <button type="button" data-z="out" aria-label="縮小" title="縮小（−）">−</button><button type="button" data-z="one" aria-label="等倍" title="等倍（1）">1:1</button><button type="button" data-z="fit" aria-label="全体を表示" title="全体を表示（0）">全体</button><button type="button" data-z="in" aria-label="拡大" title="拡大（+）">+</button>
-      </div>
-      <div class="sbar">
-        <span class="stag" id="st-run"><b>RUN</b></span>
-        <span class="stag">ZOOM <b id="st-z">—</b></span>
-        <span class="stag">SIZE <b id="st-sz">—</b></span>
-        <span class="stag">viewBox <b id="st-vb">—</b></span>
       </div>
       <div class="views">
         <figure class="vw">
@@ -35,9 +29,15 @@ const first = SAMPLES[0]?.svg ?? '';
           <div class="pane dk" id="pvD" tabindex="0" role="region" aria-label="ダークテーマでの表示" title={view}><img id="imD" alt="" draggable="false" hidden></div>
         </figure>
       </div>
+      <div class="sbar">
+        <span class="stag" id="st-run"><b>RUN</b></span>
+        <span class="stag">ZOOM <b id="st-z">—</b></span>
+        <span class="stag">SIZE <b id="st-sz">—</b></span>
+        <span class="stag">viewBox <b id="st-vb">—</b></span>
+      </div>
     </Panel>
 
-    <Panel hid="hd-code" title="SVG コード" class="a-code">
+    <Panel hid="hd-code" title="SVG コード" class="a-code c2">
       <div slot="aux" class="ldr" role="group" aria-label="コードの読み込み">
         <div class="seg"><button type="button" id="openBtn" title="SVG ファイルを開く（ドロップも可）">開く</button></div>
         <label class="exs" title="例の SVG を読み込む"><span>例</span><select id="exSel" autocomplete="off" aria-label="例の SVG">
@@ -53,8 +53,10 @@ const first = SAMPLES[0]?.svg ?? '';
           <textarea id="code" rows="1" wrap="off" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-label="SVG のコード" aria-describedby="codeMsg rmMsg" title="Tab: 字下げ　Shift+Tab: 字下げを戻す　Esc の後に Tab: 次の項目へ">{first}</textarea>
         </div>
       </div>
-      <p class="msg" id="codeMsg" aria-live="polite"></p>
-      <p class="msg" id="rmMsg" aria-live="polite"></p>
+      <div class="stc-msg">
+        <p class="msg" id="codeMsg" aria-live="polite"></p>
+        <p class="msg" id="rmMsg" aria-live="polite"></p>
+      </div>
       <input type="file" id="file" accept=".svg,image/svg+xml" hidden>
     </Panel>
 

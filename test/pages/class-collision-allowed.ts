@@ -162,6 +162,7 @@ export const ALLOWED: Allowed[] = [
       'shading',
       'solar-eclipse',
       'spectrum',
+      'svg-theme-checker',
       'temperament',
       'thunder',
       'trumpet',
