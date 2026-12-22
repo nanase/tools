@@ -250,6 +250,23 @@ function drawTree(g: CanvasRenderingContext2D, c: Cell, f: Frame, Z: Rect, full:
       return { ...n, ax: p.x, ay: p.y };
     });
   dropStale(c, 't', keep);
+  /* 配列で持つヒープは、まだ入っていない場所にも添字を薄く描く。次にどこへ入るかが分かる */
+  if (full && t.def.d) {
+    const L = levelsOf(t.cap, t.def.d);
+    for (let i = f.h.length; i < t.cap; i++) {
+      const { l, j } = levelOf(i, t.def.d),
+        x = Z.x + ((j + 0.5) / t.def.d ** l) * Z.w,
+        y = Z.y + (Z.h / L) * (l + 0.5);
+      g.strokeStyle = C.grid2;
+      g.lineWidth = 1;
+      g.setLineDash([2, 4]);
+      g.beginPath();
+      g.arc(x, y, r, 0, 7);
+      g.stroke();
+      g.setLineDash([]);
+      if (font) text(g, String(i), x, y + 0.5, C.grid2, 12, 500);
+    }
+  }
   /* 枝は格納済みの親子だけを結ぶ。端は丸の縁で止める */
   const arrows: (() => void)[] = [];
   for (const n of P) {
@@ -448,20 +465,44 @@ function drawCells(g: CanvasRenderingContext2D, c: Cell, f: Frame, Z: Rect): voi
 }
 
 /* ---------- 全体 ---------- */
+/** 配列の色の凡例。right は右端の位置 */
+function rowKey(g: CanvasRenderingContext2D, right: number, y: number): void {
+  let x = right;
+  for (const [s, done] of [
+    ['ソート済み', true],
+    ['待機中', false],
+  ] as const) {
+    text(g, s, x, y, C.ink2, 12, 500, 'right');
+    x -= g.measureText(s).width + 16;
+    if (done) {
+      g.fillStyle = C.done;
+      g.fillRect(x, y - 6, 11, 11);
+    } else {
+      g.strokeStyle = C.wait;
+      g.lineWidth = 1.3;
+      g.strokeRect(x + 0.5, y - 5.5, 10, 10);
+    }
+    x -= 12;
+  }
+}
 function drawOne(g: CanvasRenderingContext2D, c: Cell, W: number, H: number, o: DrawOpt): void {
   const t = c.trace,
     f = t.frames[Math.min(o.step, t.frames.length - 1)],
-    label = isPointer(t.def) ? '待機中とソート済み' : t.def.kind === 'array' ? '配列（参考）' : '配列',
-    head = (s: string, x: number, y: number) => text(g, s, x, y, C.ink2, 13, 700, 'left');
+    label = t.def.kind === 'array' ? '配列（参考）' : '配列',
+    /* ポインタでつなぐヒープは配列を持たないので、見出しを付けず凡例だけにする */
+    head = (x: number, y: number) => {
+      if (!isPointer(t.def)) text(g, label, x, y, C.ink2, 13, 700, 'left');
+      rowKey(g, W - PAD, y);
+    };
   if (o.say) text(g, o.say, PAD, 22, C.ink, 17, 700, 'left');
   if (t.def.kind === 'array') {
-    head(label, PAD, 48);
+    head(PAD, 48);
     drawRows(g, c, f, { x: PAD, y: 58, w: W - PAD * 2, h: H - 66 }, null);
     return;
   }
   if (narrowOf(W)) {
     drawTree(g, c, f, { x: PAD, y: 40, w: W - PAD * 2, h: 250 }, true, o.hover);
-    head(label, PAD, 302);
+    head(PAD, 302);
     drawRows(g, c, f, { x: PAD, y: 312, w: W - PAD * 2, h: H - 322 }, o.hover);
     return;
   }
@@ -473,7 +514,7 @@ function drawOne(g: CanvasRenderingContext2D, c: Cell, W: number, H: number, o: 
   g.moveTo(split, 14);
   g.lineTo(split, H - 14);
   g.stroke();
-  head(label, split + 14, 26);
+  head(split + 14, 26);
   drawRows(g, c, f, { x: split + 14, y: 44, w: W - split - 14 - PAD, h: H - 56 }, o.hover);
 }
 /** 比較の枠を 1 つ描く */

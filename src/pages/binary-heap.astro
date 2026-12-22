@@ -1,8 +1,12 @@
 ---
 import ChoiceRow from '@components/ChoiceRow.astro';
-import DsPage from '@components/DsPage.astro';
+import Collapsible from '@components/Collapsible.astro';
 import DsShapeRow from '@components/DsShapeRow.astro';
+import LedToggle from '@components/LedToggle.astro';
+import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
+import Seg from '@components/Seg.astro';
+import StepTransport from '@components/StepTransport.astro';
 import ToolLayout from '@components/ToolLayout.astro';
 import { bigO } from '@lib/ui/big-o';
 import '../styles/ds.css';
@@ -16,63 +20,112 @@ const name = '二分ヒープ';
 <ToolLayout id="binary-heap">
   <Fragment slot="desc">親の値が子の値以上になるように並べた木を、配列 1 本で持つデータ構造です。最大値がいつも根にあるので、すぐに取り出せます。</Fragment>
 
-  <DsPage id="hp" title={name} label={name} defs={DEFS} current="bin" matAux="n = 要素数　* 償却" avgHead="n = 31 の平均" avgTitle="31 要素で 24 通りのデータを試した平均。償却の操作は 31 回続けた 1 回あたり" speed={SPEED} vol={VOL}>
-    <Fragment slot="legend">
-      <span class="stag"><i class="hp-sw hp-cmp" aria-hidden="true"></i>比較</span>
-      <span class="stag"><i class="hp-sw hp-mov" aria-hidden="true"></i>移動</span>
-      <span class="stag"><i class="hp-sw hp-bad" aria-hidden="true"></i>条件違反</span>
-      <span class="stag"><i class="hp-sw" aria-hidden="true"></i>格納済み</span>
-      <span class="stag"><i class="hp-sw hp-wait" aria-hidden="true"></i>待機中</span>
-      <span class="stag"><i class="hp-sw hp-done" aria-hidden="true"></i>ソート済み</span>
-    </Fragment>
-    <Fragment slot="steps">
-      <button type="button" data-s="store" aria-pressed="true"><b>1 格納</b><span>全部を木に入れる</span><em></em></button>
-      <button type="button" data-s="sort" aria-pressed="false"><b>2 ソート</b><span>根から順に取り出す</span><em></em></button>
-    </Fragment>
-    <div slot="matrix" class="ds-mx">
-      <table class="ds-mt" id="hp-mx">
-        <thead><tr><th></th>{KEYS.map(([k, t]) => <th scope="col"><button type="button" class="ds-mh" data-k={k} title="データ構造を比較">{t}</button></th>)}</tr></thead>
-        <tbody>
+  <div class="tgrid" id="hp" data-mode="one">
+    <Panel hid="hd-fig" title={name} class="a-fig" fixed>
+      <button slot="aux" type="button" class="prst" id="hp-reset" hidden>リセット</button>
+      <button slot="aux" type="button" class="prst" id="hp-reset2" hidden>リセット</button>
+      <span slot="aux" class="aux tp-st" id="hp-st" hidden><span class="led" id="hp-led" aria-hidden="true"></span><span id="hp-stT"></span></span>
+      <Seg slot="aux" id="hp-mode" label="表示" choices={[['one', '単独'], ['cmp', '比較'], ['list', '一覧']]} value="one" />
+      <span class="sr" id="hp-say"></span>
+      <div class="hp-top">
+        <div class="ds-steps" id="hp-steps" role="group" aria-label="工程">
+          <button type="button" data-s="store" aria-pressed="true"><b>1 格納</b><span>全部を木に入れる</span><em></em></button>
+          <button type="button" data-s="sort" aria-pressed="false"><b>2 ソート</b><span>根から順に取り出す</span><em></em></button>
+        </div>
+        <p class="hp-sum">合計 <b id="o-s">0</b> 回</p>
+      </div>
+      <div class="scope ds-scr ds-solo"><canvas id="hp-cv" role="img" aria-label={name}></canvas></div>
+      <div class="ds-race" id="hp-race"></div>
+      {/* 凡例を兼ねた計算結果。工程ごとの合計は上の工程のボタンに出す */}
+      <dl class="hp-res">
+        <div class="hp-main"><dt>比較と移動</dt><dd><span id="o-t">0</span><span class="u">回</span></dd></div>
+        <div><dt><i class="hp-sw hp-cmp" aria-hidden="true"></i>比較</dt><dd id="o-c">0</dd></div>
+        <div><dt><i class="hp-sw hp-mov" aria-hidden="true"></i>移動</dt><dd id="o-m">0</dd></div>
+        <div><dt><i class="hp-sw" aria-hidden="true"></i>格納済み</dt><dd id="o-l">0</dd></div>
+        <div><dt><i class="hp-dash" aria-hidden="true"></i>条件違反の枝</dt><dd id="o-b">–</dd></div>
+        <div><dt>木の段数</dt><dd id="o-v">–</dd></div>
+        <div><dt id="o-pkL">最大値</dt><dd id="o-pk">–</dd></div>
+      </dl>
+      {/* 比較では値が並びごとに違うので、凡例だけを出す */}
+      <p class="hp-key">
+        <span class="stag"><i class="hp-sw hp-cmp" aria-hidden="true"></i>比較</span>
+        <span class="stag"><i class="hp-sw hp-mov" aria-hidden="true"></i>移動</span>
+        <span class="stag"><i class="hp-dash" aria-hidden="true"></i>条件違反の枝</span>
+        <span class="stag"><i class="hp-sw" aria-hidden="true"></i>格納済み</span>
+        <span class="stag"><i class="hp-sw hp-wait" aria-hidden="true"></i>待機中</span>
+        <span class="stag"><i class="hp-sw hp-done" aria-hidden="true"></i>ソート済み</span>
+      </p>
+      <StepTransport />
+      <div class="hp-set ds-row">
+        <ParamRow d={SPEED} />
+        <div class="hp-vol"><LedToggle id="hp-snd" label="音" on /><ParamRow d={VOL} /></div>
+      </div>
+    </Panel>
+
+    <Panel hid="hd-mat" title="操作と計算量" class="a-mat">
+      <span slot="aux" class="aux">n = 要素数　* 償却</span>
+      <div class="ds-mx">
+        <table class="ds-mt" id="hp-mx">
+          <thead><tr><th></th>{KEYS.map(([k, t]) => <th scope="col"><button type="button" class="ds-mh" data-k={k} title="データ構造を比較">{t}</button></th>)}</tr></thead>
+          <tbody>
+            {DEFS.map((d) => (
+              <tr>
+                <th scope="row"><button type="button" class="ds-mr" data-a={d.id}>{d.name}</button></th>
+                {KEYS.map(([k, t]) => {
+                  const o = BIG_O[d.id][k];
+                  return <td><button type="button" class:list={['ds-c', { on: !/^[Oo]\((1|log n)\)\*?$/.test(o) }]} data-a={d.id} data-k={k} title={`${d.name}: ${t}`} set:html={bigO(o)} /></td>;
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </Panel>
+
+    <Panel hid="hd-cmp" title="計算結果" class="a-cmp">
+      <div class="ds-rw"><table class="ds-rt" id="hp-rt"></table></div>
+    </Panel>
+
+    <div class="hp-side">
+      <Panel hid="hd-ops" title="操作" class="a-ops">
+        <span slot="aux" class="aux" title="31 要素で 24 通りのデータを試した平均。償却の操作は 31 回続けた 1 回あたり">計算量と、n = 31 の平均の回数</span>
+        <table class="ds-ot">
+          <thead class="sr"><tr><th scope="col">実行</th><th scope="col">内容</th><th scope="col">計算量</th><th scope="col">n = 31 の平均</th></tr></thead>
+          <tbody id="hp-ops"></tbody>
+        </table>
+      </Panel>
+      <Panel hid="hd-str" title="データ構造" class="a-str">
+        <span slot="aux" class="aux" id="hp-an"></span>
+        <div class="ds-row" id="hp-byw" hidden>
+          <ChoiceRow k="by" name="比較の対象" choices={[['build', '格納の方法'], ['str', 'データ構造']]} value="build" />
+        </div>
+        <div id="hp-str">
+          <div class="chips">
+            {DEFS.map((d) => <button type="button" class="chip" data-v={d.id} aria-pressed={d.id === 'bin' ? 'true' : 'false'}>{d.name}</button>)}
+          </div>
+        </div>
+        <dl class="hp-use">
           {DEFS.map((d) => (
-            <tr>
-              <th scope="row"><button type="button" class="ds-mr" data-a={d.id}>{d.name}</button></th>
-              {KEYS.map(([k, t]) => {
-                const o = BIG_O[d.id][k];
-                return <td><button type="button" class:list={['ds-c', { on: !/^[Oo]\((1|log n)\)\*?$/.test(o) }]} data-a={d.id} data-k={k} title={`${d.name}: ${t}`} set:html={bigO(o)} /></td>;
-              })}
-            </tr>
+            <>
+              <div data-for={d.id}><dt>利用例</dt><dd>{d.ex}</dd></div>
+              <div data-for={d.id}><dt>1 要素のメモリ</dt><dd>{d.mem}</dd></div>
+            </>
           ))}
-        </tbody>
-      </table>
+        </dl>
+      </Panel>
+      <Panel hid="hd-data" title="データ" class="a-data">
+        <button slot="aux" type="button" class="prst" id="hp-new">新しいデータ</button>
+        <div class="ptab ds-row">
+          <DsShapeRow id="hp" label="バー" />
+          <ParamRow d={SIZE} />
+          <ChoiceRow k="method" name="格納の方法" choices={[['add', '1 個ずつ追加'], ['build', 'まとめて構築']]} value="add" />
+          <ChoiceRow k="dir" name="根の値" choices={[['max', '最大'], ['min', '最小']]} value="max" />
+        </div>
+      </Panel>
     </div>
-    <ChoiceRow slot="by" k="by" name="比較の対象" choices={[['build', '格納の方法'], ['str', 'データ構造']]} value="build" />
-    <Fragment slot="data">
-      <DsShapeRow id="hp" label="バー" />
-      <ParamRow d={SIZE} />
-      <ChoiceRow k="method" name="格納の方法" choices={[['add', '1 個ずつ追加'], ['build', 'まとめて構築']]} value="add" />
-      <ChoiceRow k="dir" name="根の値" choices={[['max', '最大'], ['min', '最小']]} value="max" />
-    </Fragment>
-    <Fragment slot="metrics">
-      <div class="m m-main"><dt>比較と移動</dt><dd><span id="o-t">0</span><span class="u">回</span></dd></div>
-      <div class="m"><dt>比較</dt><dd id="o-c">0</dd></div>
-      <div class="m"><dt>移動</dt><dd id="o-m">0</dd></div>
-      <div class="m"><dt>要素数</dt><dd id="o-l">0</dd></div>
-      <div class="m"><dt>木の段数</dt><dd id="o-v">–</dd></div>
-      <div class="m"><dt>条件違反の枝</dt><dd id="o-b">–</dd></div>
-      <div class="m"><dt id="o-pkL">最大値</dt><dd id="o-pk">–</dd></div>
-      <div class="m"><dt>格納の合計</dt><dd id="o-s1">0</dd></div>
-      <div class="m"><dt>ソートの合計</dt><dd id="o-s2">0</dd></div>
-      <div class="m"><dt>合計</dt><dd id="o-s">0</dd></div>
-      {/* ヒープの種類ごとの説明は中身が変わらないので、1 行に詰めずに折り返す（.static） */}
-      {DEFS.map((d) => (
-        <>
-          <div class="m m-sub" data-for={d.id}><dt>1 要素のメモリ</dt><dd class="static">{d.mem}</dd></div>
-          <div class="m m-sub m-w" data-for={d.id}><dt>利用例</dt><dd class="static">{d.ex}</dd></div>
-        </>
-      ))}
-    </Fragment>
-    <Theory slot="theory" />
-  </DsPage>
+
+    <Collapsible hid="hd-thy" title="動作原理と式"><Theory /></Collapsible>
+  </div>
 
   <Fragment slot="script">
     <script>
