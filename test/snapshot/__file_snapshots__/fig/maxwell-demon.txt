@@ -1,6 +1,6 @@
 ## temp
-ops 2513  steps b22c6de911c5  all 5b1b5a18bdd9
-  fillStyle=×901 fillRect×783 beginPath×109 lineTo×105 fillText×76 arc×70 fill×66 font=×54 moveTo×48 strokeStyle=×48 stroke×46 textAlign=×46 lineWidth=×33 textBaseline=×33 clearRect×12 globalAlpha=×12 setTransform×12 strokeRect×11 setLineDash×10 lineCap=×9 measureText×6 height=×4 width=×4 lineJoin=×3 quadraticCurveTo×3 restore×3 save×3 translate×3
+ops 2516  steps 635bf7502e66  all 0f6637158cb1
+  fillStyle=×901 fillRect×783 beginPath×109 lineTo×105 fillText×76 arc×70 fill×66 font=×54 strokeStyle=×50 moveTo×48 stroke×46 textAlign=×45 lineWidth=×35 textBaseline=×33 clearRect×12 globalAlpha=×12 setTransform×12 strokeRect×11 setLineDash×10 lineCap=×9 measureText×6 height=×4 width=×4 lineJoin=×3 quadraticCurveTo×3 restore×3 save×3 translate×3
 return {
   N: [11, 9],
   T: [240, 373],
@@ -9,8 +9,8 @@ return {
 }
 
 ## press
-ops 2522  steps 836f073f5589  all ae0263a61109
-  fillStyle=×901 fillRect×782 beginPath×110 lineTo×105 fillText×77 arc×71 fill×66 font=×54 strokeStyle=×50 moveTo×48 stroke×47 textAlign=×47 lineWidth=×35 textBaseline=×33 clearRect×12 globalAlpha=×12 setTransform×12 strokeRect×12 setLineDash×10 lineCap=×9 measureText×6 height=×4 width=×4 lineJoin=×3 quadraticCurveTo×3 restore×3 save×3 translate×3
+ops 2523  steps ed0a5274467a  all 149f954eb035
+  fillStyle=×901 fillRect×782 beginPath×110 lineTo×105 fillText×77 arc×71 fill×66 font=×54 strokeStyle=×51 moveTo×48 stroke×47 textAlign=×46 lineWidth=×36 textBaseline=×33 clearRect×12 globalAlpha=×12 setTransform×12 strokeRect×12 setLineDash×10 lineCap=×9 measureText×6 height=×4 width=×4 lineJoin=×3 quadraticCurveTo×3 restore×3 save×3 translate×3
 return {
   N: [8, 12],
   T: [254, 331],
@@ -19,8 +19,8 @@ return {
 }
 
 ## none
-ops 2501  steps d863bf637fa9  all 6bb10bb74ccb
-  fillStyle=×909 fillRect×789 beginPath×109 lineTo×106 fillText×79 arc×69 fill×66 font=×54 moveTo×49 stroke×46 textAlign=×45 strokeStyle=×40 textBaseline=×33 lineWidth=×24 clearRect×12 globalAlpha=×12 setTransform×12 lineCap=×9 measureText×6 setLineDash×6 height=×4 width=×4 lineJoin=×3 quadraticCurveTo×3 restore×3 save×3 strokeRect×3 translate×3
+ops 2507  steps 9c1dfae03af5  all b0d63a293f29
+  fillStyle=×909 fillRect×789 beginPath×109 lineTo×106 fillText×79 arc×69 fill×66 font=×54 moveTo×49 stroke×46 textAlign=×45 strokeStyle=×43 textBaseline=×33 lineWidth=×27 clearRect×12 globalAlpha=×12 setTransform×12 lineCap=×9 measureText×6 setLineDash×6 height=×4 width=×4 lineJoin=×3 quadraticCurveTo×3 restore×3 save×3 strokeRect×3 translate×3
 return {
   N: [13, 7],
   T: [247, 398],
@@ -29,13 +29,45 @@ return {
 }
 
 ## hand
-ops 3336  steps cb305cf5eb1d  all dc98cb60f6d4
-  fillStyle=×1212 fillRect×1052 beginPath×144 lineTo×142 fillText×104 arc×92 fill×88 font=×72 moveTo×64 stroke×60 textAlign=×60 strokeStyle=×54 textBaseline=×44 lineWidth=×34 clearRect×16 globalAlpha=×16 setTransform×16 lineCap=×12 setLineDash×12 measureText×8 strokeRect×6 height=×4 lineJoin=×4 quadraticCurveTo×4 restore×4 save×4 translate×4 width=×4
+ops 3344  steps 2e928379db19  all 37c6783d2351
+  fillStyle=×1212 fillRect×1052 beginPath×144 lineTo×142 fillText×104 arc×92 fill×88 font=×72 moveTo×64 stroke×60 textAlign=×60 strokeStyle=×58 textBaseline=×44 lineWidth=×38 clearRect×16 globalAlpha=×16 setTransform×16 lineCap=×12 setLineDash×12 measureText×8 strokeRect×6 height=×4 lineJoin=×4 quadraticCurveTo×4 restore×4 save×4 translate×4 width=×4
 return {
   N: [14, 6],
   T: [287, 331],
   meas: 1,
   tape: 1
+}
+
+## 扉 3 枚
+ops 2036  steps 9beff5e72471  all 8967354c2744
+  fillStyle=×831 fillRect×769 beginPath×66 arc×51 fill×46 lineTo×45 fillText×24 moveTo×24 strokeStyle=×24 stroke×23 lineWidth=×20 font=×16 textAlign=×14 textBaseline=×14 lineJoin=×8 restore×8 save×8 lineCap=×7 strokeText×5 globalAlpha=×4 strokeRect×4 clearRect×3 height=×3 quadraticCurveTo×3 scale×3 setTransform×3 translate×3 width=×3 measureText×2 setLineDash×2
+return {
+  N: [19, 21],
+  meas: 6
+}
+
+## 通路
+ops 857  steps 60918e99b6ce  all ac7410ae9947
+  fillStyle=×311 fillRect×262 beginPath×54 arc×44 fill×42 lineTo×31 fillText×16 stroke×13 strokeStyle=×13 moveTo×12 font=×8 lineWidth=×8 textAlign=×7 textBaseline=×6 globalAlpha=×4 clearRect×3 height=×3 setTransform×3 strokeRect×3 width=×3 lineCap=×2 measureText×2 setLineDash×2 lineJoin=×1 quadraticCurveTo×1 restore×1 save×1 translate×1
+return {
+  N: [20, 20],
+  meas: 2
+}
+
+## 真ん中の部屋
+ops 2590  steps 1afd1f0b5457  all c60073f7683d
+  fillStyle=×1082 fillRect×1027 beginPath×70 arc×54 fill×48 lineTo×46 strokeStyle=×32 lineWidth=×27 stroke×26 moveTo×24 fillText×22 strokeRect×16 textAlign=×16 textBaseline=×16 font=×14 lineJoin=×10 restore×10 save×10 lineCap=×8 strokeText×6 quadraticCurveTo×4 scale×4 translate×4 clearRect×3 height=×3 setTransform×3 width=×3 setLineDash×2
+return {
+  N: [34, 6],
+  meas: 12
+}
+
+## 真ん中の部屋と通路
+ops 1453  steps 77a26c307988  all 06e2bcf3b7cc
+  fillStyle=×565 fillRect×516 beginPath×60 arc×48 fill×44 lineTo×36 strokeStyle=×23 fillText×18 lineWidth=×18 stroke×18 moveTo×16 textAlign=×12 textBaseline=×12 strokeRect×11 font=×10 lineJoin=×6 restore×6 save×6 lineCap=×4 strokeText×4 clearRect×3 height=×3 setTransform×3 width=×3 quadraticCurveTo×2 scale×2 setLineDash×2 translate×2
+return {
+  N: [21, 19],
+  meas: 10
 }
 
 ## erase

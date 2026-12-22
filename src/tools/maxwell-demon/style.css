@@ -51,6 +51,11 @@
 /* 悪魔の枠 */
 .mxd-hint{margin:0;padding:6px 2px 8px;font-size:13px;color:var(--ink-2);border-bottom:1px solid var(--line)}
 .mxd-2{display:grid;gap:18px 16px;grid-template-columns:minmax(0,1fr)}
+.mxd-col{display:grid;gap:18px 16px;grid-template-columns:minmax(0,1fr);align-content:start}
+/* 通す分子。LED が点いていれば通す */
+.mxd-rule{display:grid;gap:8px;padding:10px 2px;border-bottom:1px solid var(--line)}
+.mxd-rule>div{display:grid;grid-template-columns:4em repeat(2,minmax(0,1fr));gap:8px;align-items:center;max-width:420px;font-size:13px;color:var(--ink-2)}
+.mxd-rule .tg{justify-content:center;font-family:var(--sans)}
 #mxd .prow{--sw:0px;--uw:56px}
 
 /* きっかけ・しくみ。60 × 54 の絵を図面の大きさに合わせて広げる */
