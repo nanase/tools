@@ -133,7 +133,6 @@ export const ALLOW: Allow[] = [
     selector: '#lg-e',
     why: '2 次のうなりの凡例。図に 2 次のうなりがあるときだけ出す',
   },
-  { page: 'temperament', kind: 'invisible', selector: '#s-now', why: '鳴っている音律の表示。鳴らしている間だけ出す' },
   { page: 'tide', kind: 'invisible', selector: '#p-ar', why: '月の引力中心との差の選択。選べる表示のときだけ出す' },
   { page: 'wavelet-denoise', kind: 'invisible', selector: '#ab-busy', why: '計算中の表示。計算している間だけ出す' },
   /* 前からある崩れ。直したら項目を消す */

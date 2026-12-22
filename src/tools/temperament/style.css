@@ -1,72 +1,85 @@
-/* 音律とうなり（デザイン案 B 部分音のはしご）。共通は site.css */
+/* 音律とうなり（2026-12-22 の A 案の左右を入れ替えた形）。共通は site.css */
 
-/* 枠の並び。スマホは 図 → 音律 → 和音 → うなり → 音 → 式。PC は上に図（全幅）、左の列に音律・和音、右の列にうなり・音 */
-.a-fig{order:1}.a-tem{order:2}.a-chd{order:3}.a-out{order:4}.a-snd{order:5}.a-thy{order:6}
-@media (--pc){
-  .tgrid{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
-}
-.a-fig,.a-out{container-type:inline-size}
-.sbar .right{margin-left:auto}
-.sbar .ab{display:inline-flex;align-items:center;gap:6px;padding:1px 8px;border:1px solid var(--line-2);border-radius:10px}
-.sbar .ab b{font-weight:700}
-.pbar{display:flex;align-items:center;gap:8px}
+/* PC は左の列に図と鍵盤、右の列に選ぶもの。スマホは 図 → 音律 → 和音 → 根音と調 → 音 → 式 */
+.a-fig{order:1}.a-tem{order:2}.a-chd{order:3}.tem-a-key{order:4}.a-snd{order:5}.a-thy{order:6}
+@media (--pc){.tgrid{grid-template-columns:minmax(0,1fr) clamp(330px,32vw,376px)}}
+.a-fig,.tem-a-key,.a-tem{container-type:inline-size}
+
+/* 音の組の色: 1 つ目・2 つ目は信号色、3 つ目はこのページだけの紫。組が 4 つ以上の和音では、選んだ組だけ k0 で、ほかは灰色（g） */
+.tgrid{--tm-c3:#8a3fb0}
+@media (--dark){.tgrid{--tm-c3:#d197ff}}
+.k0{--k:var(--ch1)}.k1{--k:var(--ch2)}.k2{--k:var(--tm-c3)}.lad .g{--k:var(--ink-3)}
 
 /* うなりの灯り: うなりの包絡で明滅する。純正（うなりなし）は灯ったまま */
 .lamp{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--ch1);box-shadow:0 0 0 1px var(--line-2)}
 .lamp.k1{background:var(--ch2)}.lamp.k2{background:var(--tm-c3)}.lamp.g{background:var(--ink-3)}
 .lamp.still{background:var(--led-off)}
 
-/* うなりの表（行の中身はブラウザで入れる） */
-.prs{display:grid;font:500 13px/1.4 var(--mono);font-variant-numeric:tabular-nums}
-.prs .r{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1.1fr) minmax(0,.9fr) minmax(0,1fr) minmax(0,.9fr) 24px;align-items:center;border-bottom:1px solid var(--line)}
-.prs .r:last-child{border-bottom:0}
-.prs .r>*{padding:5px 6px;text-align:right;white-space:nowrap;color:var(--ink)}
-.prs .r>*:first-child{text-align:left}
-.prs .hd{border-bottom-color:var(--line-2)}
-.prs .hd>*{font:700 11.5px/1.3 var(--sans);color:var(--ink-3)}
-.prs .lc{text-align:center}
-.prs .prb{padding:0;border:0;background:none;font:700 13px/1.4 var(--sans);color:var(--ink);cursor:pointer;text-align:left}
-.prs .prb:hover{text-decoration:underline;text-underline-offset:3px}
-.prs .r.on{background:var(--inset)}
-.prs .r.on .prb::before{content:"▸ ";color:var(--ink-2)}
-.prs .r.na>*{color:var(--ink-3)}
-.prs .bt{font-weight:700;font-size:15px}
-.prs .dir{display:block;font:500 11px/1.2 var(--sans);color:var(--ink-3)}
-@container (max-width:460px){.prs .r{grid-template-columns:minmax(0,1.25fr) minmax(0,1.1fr) minmax(0,1fr) minmax(0,.9fr) 24px}.prs .hn{display:none}}
-.envw{display:grid;gap:4px;margin-top:12px}
-.envw .cap{display:flex;justify-content:space-between;gap:8px;font:500 12px/1.4 var(--mono);color:var(--ink-2)}
-.env svg{display:block;width:100%;height:auto}
-.env .g{stroke:var(--grid);stroke-width:1}
-.env .e{fill:none;stroke:var(--ch1);stroke-width:2;stroke-linejoin:round}
-.env .now{stroke:var(--ch2);stroke-width:1.5}
-.env text{fill:var(--screen-ink);font:6px var(--mono);paint-order:stroke;stroke:var(--screen);stroke-width:2px;stroke-linejoin:round}
-.nts{display:grid;margin-top:12px;font:500 12.5px/1.5 var(--mono);font-variant-numeric:tabular-nums;color:var(--ink-2)}
-.nts .r{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
-.nts .r>*{padding:3px 6px;text-align:right}
-.nts .hd{border-bottom:1px solid var(--line)}
-.nts .hd>*{font:700 11px/1.3 var(--sans);color:var(--ink-3)}
-.nts .r>*:first-child{text-align:left;color:var(--ink);font-weight:700}
-/* 値は折り返さない（音によって行の高さを変えない）。周波数と非調和性の列を広くする */
-.nts .r{grid-template-columns:minmax(0,.55fr) minmax(0,1.1fr) minmax(0,.75fr) minmax(0,1.1fr)}
-.nts .r:not(.hd)>*{white-space:nowrap}
+/* A・B の印。音の組の色と重ならないよう、色でなく塗りと線で分ける */
+.tem-bdg{display:inline-grid;place-items:center;flex:none;width:20px;height:20px;border:1.5px solid var(--ink);border-radius:4px;background:var(--ink);color:var(--surface);font:700 12px/1 var(--mono)}
+.tem-bdg.tem-b{background:var(--surface);color:var(--ink)}
+
+/* ===== 音律の一覧。単独では行のどこを押しても選べる。比較の間だけ A・B の 2 列になる ===== */
+.tem-list{display:grid;grid-template-columns:34px 0 minmax(0,1fr) 58px 58px;grid-auto-rows:36px;align-items:center;margin-top:-6px}
+.tem-cmp .tem-list{grid-template-columns:34px 34px minmax(0,1fr) 58px 58px}
+.tem-grp{display:contents}
+.tgrid:not(.tem-cmp) :is(#p-cmp,.tem-x){display:none}
+.tem-x{justify-self:center}
+.tem-th{white-space:nowrap;font:700 11.5px/1 var(--sans);color:var(--ink-3)}
+.tem-th.tem-num{font-family:var(--mono);color:var(--ink-2)}
+.tem-ln{grid-column:1/-1;align-self:stretch;border-top:1px solid var(--line)}
+.tem-nm{grid-column:3;padding:2px 0 0 4px;font:600 13.5px/1.3 var(--sans);white-space:nowrap}
+@container (max-width:400px){.tem-cmp .tem-nm{font-size:12.5px;line-height:1.2;white-space:normal;word-break:keep-all}}
+.tem-num{display:grid;gap:3px;padding-right:6px;text-align:right;font:500 12.5px/1.2 var(--mono);font-variant-numeric:tabular-nums}
+.tem-v3{grid-column:4}.tem-v5{grid-column:5}
+.tem-num i{display:block;height:3px;margin-left:auto;border-radius:2px;background:var(--ink-3)}
+.tem-rb{display:grid;align-items:center;justify-items:center;align-self:stretch;padding:0;border:0;border-radius:4px;background:none;cursor:pointer}
+#p-tem .tem-rb{grid-column:1/-1;justify-items:start;padding-left:9px}
+.tem-cmp #p-tem .tem-rb{grid-column:1;justify-items:center;padding-left:0}
+#p-cmp .tem-rb{grid-column:2}
+.tem-rb i{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--line-2)}
+.tem-rb:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.tem-rb:hover i{border-color:var(--ink-2)}
+.tem-rb[aria-pressed="true"] i{border:5px solid var(--ink)}
+.tem-rb:focus-visible{outline-offset:-2px}
+.a-tem .more{margin-top:0}
+
+/* 和音と音程 */
+.tem-cgl{display:block;margin:0 0 5px;font:700 12px/1.4 var(--sans);color:var(--ink-3)}
+.tem-cgl~.tem-cgl{margin-top:12px}
+
+/* ===== 図の上: 和音と、今の音律。比較の間は A・B を並べ、鳴っている側の線が入れ替わりまでの時間で伸びる ===== */
+.tem-cap{display:flex;align-items:center;flex-wrap:wrap;gap:4px 14px;min-height:32px;margin:-4px 0 8px;font:500 12.5px/1.3 var(--sans);color:var(--ink-2)}
+.tem-cap>b{font-size:15px;color:var(--ink)}
+.tem-cap #s-rt{white-space:nowrap}
+.tem-one{margin-left:auto;font-weight:700;color:var(--ink)}
+.tem-cmp .tem-one,.tgrid:not(.tem-cmp) .tem-ab{display:none}
+.tem-ab{display:flex;gap:4px;margin-left:auto}
+.tem-ab-i{position:relative;display:flex;align-items:center;gap:6px;height:32px;padding:0 10px 0 6px;border-radius:5px;overflow:hidden;font-weight:600;white-space:nowrap;color:var(--ink-3)}
+.tem-ab-i .tem-bdg{opacity:.45}
+.tem-ab-i::after{content:"";position:absolute;left:0;bottom:0;width:100%;height:3px;background:var(--ink);transform:scaleX(0);transform-origin:left}
+[data-on="a"]>[data-s="a"],[data-on="b"]>[data-s="b"]{background:var(--inset);color:var(--ink)}
+:is([data-on="a"]>[data-s="a"],[data-on="b"]>[data-s="b"]) .tem-bdg{opacity:1}
+:is([data-on="a"]>[data-s="a"],[data-on="b"]>[data-s="b"])::after{transform:none}
+@media (prefers-reduced-motion:no-preference){:is([data-on="a"]>[data-s="a"],[data-on="b"]>[data-s="b"])::after{animation:tem-go var(--tem-t) linear}}
+@keyframes tem-go{from{transform:scaleX(0)}}
+/* 狭い枠では音律をいつも次の段に置き、和音の名前の長さで行の数を変えない */
+@container (max-width:640px){.tem-one,.tem-ab{flex:1 1 100%;margin-left:0}}
+@container (max-width:440px){.tem-ab{flex-direction:column}}
 
 /* ===== 純正の目盛り ===== */
-/* 音の組の色: 1 つ目・2 つ目は信号色、3 つ目はこのページだけの紫。組が 4 つ以上の和音では、選んだ組だけ k0 で、ほかは灰色（g） */
-.tgrid{--tm-c3:#8a3fb0}
-@media (--dark){.tgrid{--tm-c3:#d197ff}}
-.lgd{display:flex;flex-wrap:wrap;gap:2px 16px;margin:0 0 8px;font:500 12px/1.6 var(--sans);color:var(--ink-2)}
+.lgd{display:flex;flex-wrap:wrap;gap:2px 16px;margin:8px 0 0;font:500 12px/1.6 var(--sans);color:var(--ink-2)}
 .lgd i{display:inline-block;vertical-align:middle;margin-right:6px}
 .lgd .tk{width:2px;height:12px;background:var(--grid-2)}
 .lgd .dt{width:10px;height:10px;border-radius:50%;background:var(--screen-ink)}
 .lgd .sw{width:12px;height:12px;border-radius:2px;background:color-mix(in srgb,var(--ch1) 30%,transparent)}
 .lgd .ring{width:11px;height:11px;border-radius:50%;border:1.5px dashed var(--ink-2)}
 .lad{overflow-x:auto}
-.lad svg{display:block;width:100%;min-width:680px;height:auto}
+.lad svg{display:block;width:100%;min-width:580px;height:auto}
 .lad .ax{stroke:var(--grid-2);stroke-width:1}
 .lad .gl{stroke:var(--grid);stroke-width:1}
 .lad .idl{stroke:var(--grid-2);stroke-width:1.5}
 .lad .dvl{stroke:var(--ink-3);stroke-width:1.2}
-.lad .k0{--k:var(--ch1)}.lad .k1{--k:var(--ch2)}.lad .k2{--k:var(--tm-c3)}.lad .g{--k:var(--ink-3)}
 .lad .dt{fill:var(--k)}
 .lad .dt.n{fill:var(--screen-ink);opacity:.6}
 .lad .band{fill:var(--k);opacity:.18}
@@ -81,60 +94,90 @@
 .lad text.nf{fill:var(--ink-3)}
 .lad text.pn{font-size:10.5px;fill:var(--ink-3)}
 .lad text.pn.k0,.lad text.pn.k1,.lad text.pn.k2{fill:var(--k);font-weight:700}
-.lad text.bl{font:700 12.5px var(--mono);fill:var(--k)}
+.lad text.bl{font:700 13px var(--mono);fill:var(--k)}
 
-/* ===== 音律の表（A・B の列は Choice の群。display:contents で表の列に並べる） ===== */
-.ttab{display:grid;grid-template-columns:40px 40px minmax(0,1fr) 68px 68px;align-items:center}
-.ttab>*{min-height:40px;border-top:1px solid var(--line)}
-.ttab .tcol{display:contents}
-.ttab .th{min-height:0;padding:2px 0 6px;border-top:0;font:700 11.5px/1.3 var(--sans);color:var(--ink-3);text-align:center}
-.ttab .th:nth-child(3){text-align:left;padding-left:4px}
-.ttab .th.num{text-align:right;padding-right:6px;font-family:var(--mono)}
-.ttab .rb{display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-top:1px solid var(--line);background:none;cursor:pointer}
-#p-tem .rb{grid-column:1}#p-cmp .rb{grid-column:2}
-.ttab .rb i{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--line-2)}
-.ttab .rb[aria-pressed="true"] i{border:5px solid var(--ink)}
-.ttab .rb.b[aria-pressed="true"] i{border-color:var(--ch2)}
-.ttab .tn{grid-column:3;display:flex;align-items:center;padding:4px;font:600 13.5px/1.35 var(--sans)}
-.ttab .tn.none{color:var(--ink-3);font-weight:500}
-.ttab .num{display:grid;align-content:center;gap:4px;padding:4px 6px 4px 0;text-align:right;font:600 12.5px/1.2 var(--mono);font-variant-numeric:tabular-nums}
-.ttab .v3{grid-column:4}.ttab .v5{grid-column:5}
-.ttab .num i{display:block;height:4px;margin-left:auto;border-radius:2px;background:var(--ch1)}
-.a-chd .cg{display:block;margin:2px 0 4px;font:700 12px/1.4 var(--sans);color:var(--ink-3)}
-.a-chd .cg~.cg{margin-top:10px}
-.zms{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:10px}
-/* 狭い画面は拡大図を横に並べて横へスクロールする（音の組の数で縦の長さを変えない） */
-@media (--max-559){.zms{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:220px;overflow-x:auto;overscroll-behavior-x:contain}}
-.zm{display:grid;gap:4px;padding:8px 10px;border:1px solid var(--line);border-radius:var(--r);background:var(--screen);cursor:pointer;text-align:left;color:var(--ink);font:inherit}
-.zm.on{border-color:var(--ink-2);box-shadow:inset 0 0 0 1px var(--ink-2)}
-.zm .zh{display:flex;justify-content:space-between;align-items:center;gap:6px;font:700 12.5px/1.3 var(--sans)}
-.zm .zb{font:700 18px/1.2 var(--mono);font-variant-numeric:tabular-nums}
-.zm .zb small{font:500 11px var(--sans);color:var(--ink-2);margin-left:4px}
-.zm svg{display:block;width:100%;height:auto}
-.zm .za{stroke:var(--grid-2);stroke-width:1}
-.zm .zp{stroke:var(--grid-2);stroke-width:1;stroke-dasharray:2 2}
-.zm .z1{stroke:var(--ch2);stroke-width:3;stroke-linecap:round}
-.zm .z2{stroke:var(--ch1);stroke-width:3;stroke-linecap:round}
-.zm text{fill:var(--screen-ink);font:9.5px var(--mono);text-anchor:middle}
-.zm .zs{font:500 11px/1.3 var(--mono);color:var(--ink-2)}
-.kbw{margin-top:12px;overflow-x:auto}
+/* ===== 音の組の一覧（左）と、選んだ組の拡大図（右）。行の中身はブラウザで入れる ===== */
+.tem-split{display:grid;gap:12px 16px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+@container (min-width:640px){.tem-split{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
+.prs .r{display:grid;grid-template-columns:28px minmax(0,1fr) 92px 72px;align-items:center;width:100%;min-height:34px;padding:0 8px 0 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:500 13px/1.2 var(--mono);font-variant-numeric:tabular-nums;text-align:right;cursor:pointer}
+.prs .hd{min-height:24px;border-top:0;font:700 11.5px/1 var(--sans);color:var(--ink-3);cursor:default}
+.prs .hd>:nth-child(2),.tem-iv{text-align:left}
+.prs .r:not(.hd):hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.prs .r.on,.prs .r.on:hover{background:var(--inset);box-shadow:inset 3px 0 0 var(--ink)}
+.prs .r:focus-visible{outline-offset:-2px}
+.prs .lc{display:grid;place-items:center}
+.tem-iv b{margin-right:4px;font:700 13px/1.2 var(--sans)}
+.prs small{font:500 11px/1 var(--sans);color:var(--ink-3)}
+.prs .bt{font-size:15px;font-weight:700}
+.prs .na,.prs .na .bt{color:var(--ink-3);font-weight:500}
+.tem-dt{display:flex;flex-direction:column;padding:12px 14px;border-radius:var(--r);background:var(--inset)}
+.tem-dr{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.tem-dh{font:500 13px/1.4 var(--mono)}
+.tem-dh b{margin-right:4px;font:700 13.5px/1.4 var(--sans)}
+.tem-db{font:500 12px/1.4 var(--sans);color:var(--ink-2);white-space:nowrap}
+.tem-db b{font:700 20px/1.1 var(--mono);color:var(--ink)}
+.tem-no{margin-top:12px;font-size:13px;color:var(--ink-2)}
+.tem-dt svg{display:block;width:100%;max-width:400px;height:auto;margin:8px auto 6px}
+.tem-dt .za{stroke:var(--grid-2);stroke-width:1.2}
+.tem-zg{fill:var(--k);opacity:.18}
+.tem-dt .z1{stroke:var(--screen-ink);stroke-width:3;stroke-linecap:round}
+.tem-dt .z2{stroke:var(--k);stroke-width:3;stroke-linecap:round}
+.tem-dt text{fill:var(--screen-ink);font:11px var(--mono);text-anchor:middle}
+.tem-dt .tem-e{text-anchor:end}.tem-dt .tem-s{text-anchor:start}
+.tem-dt .tem-zk{fill:var(--k);font-weight:700}
+.tem-dt dl{margin:auto 0 0;font:500 12.5px/1.7 var(--mono);color:var(--ink-2)}
+.tem-dt dl div{display:flex;justify-content:space-between;gap:8px}
+.tem-dt dt{font-family:var(--sans)}
+.tem-dt dd{margin:0;color:var(--ink)}
+
+/* 全体の音の揺れ。図の幅に合わせて横だけ伸ばす */
+.envw{margin-top:14px}
+.envw .cap{display:flex;justify-content:space-between;gap:8px;margin-bottom:4px;font:700 12px/1.4 var(--sans);color:var(--ink-2)}
+.envw .cap span+span{font:500 12px/1.4 var(--mono)}
+.env{position:relative;padding:4px 0}
+.env svg{display:block;width:100%;height:84px;overflow:hidden}
+.env path{vector-effect:non-scaling-stroke}
+.env .g{stroke:var(--grid);stroke-width:1}
+.env .e{fill:none;stroke:var(--screen-ink);stroke-width:1.8;stroke-linejoin:round}
+.env .now{stroke:var(--ink);stroke-width:1.5}
+.tem-hi,.tem-lo{position:absolute;left:6px;padding:0 3px;border-radius:2px;background:var(--screen);font:11px/1.3 var(--mono);color:var(--screen-ink)}
+.tem-hi{top:4px}.tem-lo{bottom:4px}
+
+/* 音ごとの値。値は折り返さない（音によって行の高さを変えない） */
+.a-fig .more{margin-top:12px}
+.nts{display:grid;padding:8px 0 2px;font:500 12.5px/1.5 var(--mono);font-variant-numeric:tabular-nums;color:var(--ink-2)}
+.nts .r{display:grid;grid-template-columns:minmax(0,.5fr) minmax(0,1.05fr) minmax(0,.95fr) minmax(0,1.1fr)}
+.nts .r>*{padding:3px 6px;text-align:right}
+.nts .hd{border-bottom:1px solid var(--line)}
+.nts .hd>*{font:700 11px/1.3 var(--sans);color:var(--ink-3)}
+.nts .r>*:first-child{text-align:left;color:var(--ink);font-weight:700}
+.nts .r:not(.hd)>*{white-space:nowrap}
+
+/* ===== 鍵盤 ===== */
 /* 鍵の色はピアノのページと同じ（テーマで少し暗くする）。和音の音は信号色を混ぜ、根音は下端に線 */
-.kb{--kb-w:#f4f5f1;--kb-b:#2a2f33;position:relative;height:118px;min-width:620px}
+.kbw{overflow-x:auto}
+.kb{--kb-w:#f4f5f1;--kb-b:#2a2f33;position:relative;height:112px;min-width:620px}
 @media (--dark){.kb{--kb-w:#d9dcd6;--kb-b:#15181a}}
-.kb .w,.kb .b{position:absolute;top:0;border:1px solid var(--line-2);cursor:pointer;font:500 10px/1.2 var(--mono);display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:0 0 4px}
+.kb .w,.kb .b{position:absolute;top:0;border:1px solid var(--line-2);cursor:pointer;font:500 10px/1.2 var(--mono);display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:0 0 5px}
 .kb .w{height:110px;background:var(--kb-w);color:#48505a;border-radius:0 0 4px 4px;z-index:1}
 .kb .b{height:68px;background:var(--kb-b);color:#d9dcd6;border-color:var(--kb-b);border-radius:0 0 3px 3px;z-index:2}
 .kb .on.w{background:color-mix(in srgb,var(--ch1) 38%,var(--kb-w));color:#15191c}
-.kb .on.b{background:color-mix(in srgb,var(--ch1) 60%,var(--kb-b));border-color:var(--ch1)}
-.kb .rt{box-shadow:inset 0 -4px 0 var(--ch2)}
+.kb .on.b{--kb-b2:color-mix(in srgb,var(--ch1) 60%,var(--kb-b));background:var(--kb-b2);border-color:var(--ch1)}
+.kb .rt.w{box-shadow:inset 0 -4px 0 #15191c}
+.kb .rt.b{box-shadow:inset 0 -4px 0 #f4f5f1}
 .kb b{font-weight:700;font-size:11px}
 .kb .dv{font-size:9.5px;font-variant-numeric:tabular-nums}
-.kb .b .dv{font-size:8.5px}
-.k12{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;margin-top:12px}
-@container (max-width:640px){.k12{grid-template-columns:repeat(6,minmax(0,1fr))}}
-.k12 button{display:grid;gap:2px;justify-items:center;padding:4px 0 5px;border:1px solid var(--line);border-radius:3px;background:none;cursor:pointer;color:var(--ink-2);font:500 10.5px/1.2 var(--mono)}
-.k12 button[aria-pressed="true"]{border-color:var(--ink-2);box-shadow:inset 0 0 0 1px var(--ink-2)}
-.k12 .bx{position:relative;width:70%;height:46px;border-bottom:1px solid var(--grid-2)}
-.k12 .bx i{position:absolute;left:0;right:0;bottom:0;background:var(--ch1);opacity:.8;border-radius:2px 2px 0 0}
+/* 黒鍵の値は鍵より広いので、鍵の色の地を左右へ少しはみ出させる */
+.kb .b .dv{margin:0 -5px;padding:1px 2px;border-radius:2px;background:var(--kb-b2,var(--kb-b));font-size:8.5px;white-space:nowrap}
+
+/* ===== 調ごとの 3 度 ===== */
+.lbl{margin:14px 0 6px;font:700 12px/1.4 var(--sans);color:var(--ink-2)}
+.k12{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px}
+@container (max-width:560px){.k12{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.k12 button{display:grid;gap:2px;justify-items:center;padding:4px 0 5px;border:1px solid transparent;border-radius:4px;background:var(--inset);cursor:pointer;color:var(--ink-2);font:500 10.5px/1.2 var(--mono)}
+.k12 button:hover{border-color:var(--line-2)}
+.k12 button[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.k12 .bx{position:relative;width:60%;height:36px;border-bottom:1px solid var(--grid-2)}
+.k12 .bx i{position:absolute;left:0;right:0;bottom:0;background:var(--ink-3);border-radius:2px 2px 0 0}
+.k12 button[aria-pressed="true"] .bx i{background:var(--ink)}
 .k12 b{font:700 12px var(--mono);color:var(--ink)}
-.lbl{margin-top:12px;font:700 12.5px/1.4 var(--sans);color:var(--ink-2)}

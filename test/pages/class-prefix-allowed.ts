@@ -103,7 +103,7 @@ export const ALLOWED: Readonly<Record<string, string>> = {
     'sr-facts sr-fi sr-fl sr-fl-clk sr-fl-h sr-fl-st sr-fl-x sr-flb sr-key sr-kpath sr-kpin sr-kref sr-ksun sr-map sr-read sr-sky sr-year',
   'svg-theme-checker': 'a-code a-view cz dk exs grab gut hold ldr lt pane x-a x-cm x-k x-p x-t x-tx x-v',
   temperament:
-    'a-chd a-tem ab ax band bl bt bx dir dt dv dvl e ear env envw hn idl k0 k12 kbw lad lamp lbl lc lmp na nf nl nts prb prs right ring rt still tcol tn ttab v3 v5 z1 z2 za zb zh zm zms zp zs',
+    'a-chd a-tem ax band bl bt bx dt dv dvl e ear env envw idl k0 k12 kbw lad lamp lbl lc lmp na nf nl nts prs ring rt still z1 z2 za',
   'texture-filter': 'a-fl split',
   thunder: 'a-env busy vh',
   tide: 'ar k ld mo pt se',
