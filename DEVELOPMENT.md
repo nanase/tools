@@ -762,6 +762,7 @@ bun run local-checks --update-pr  # 流したあと、今のブランチの PR �
 | ツールの一覧（`src/data/tools.ts`） | 変えた値を出すページ（下の「一覧と図柄」）と、全ページのメニュー。`r` だけなら、そのツールとトップ |
 | カードの図柄（`src/lib/cards/arts/`・`src/tools/<ページ>/card-*.ts`）と図柄の索引（`src/data/card-art.ts`） | その図柄のカードを出すページとトップと、全ページのメニュー |
 | `public/`・旧 URL の転送など、ほかのページ以外の出力 | 全ページ |
+| 共有の画像（`public/og.png`・`public/og/`） | なし |
 | 部品の見本（`src/gallery/`）と、見本だけが読むファイル | なし |
 | 文書（`.md`）・テスト・CI の設定・ほかの `scripts/`・型だけで読むファイル | なし |
 
@@ -949,10 +950,19 @@ bun run shot-diff --scheme light,dark --state 既定,開,メニュー
 
 ## 共有の画像
 
-次の 2 つはカードの図柄から作ります。図柄か副題を変えたら `bun run data:og-image` で作り直します。
+共有したときに出る画像（OGP）と README の冒頭の画像は、カードの図柄から作ります。
 
-- 共有したときに出る画像（`public/og.png`）
-- README の冒頭の画像（`.github/banner.svg`）
+| 画像 | 使う所 | 作り直すコマンド | 作り直すとき |
+| --- | --- | --- | --- |
+| `public/og/<id>.png` | 各ツールのページの共有 | `bun run data:og-pages` | ページを足したとき、図柄・ページ名・カードの説明を変えたとき |
+| `public/og.png` | トップの共有 | `bun run data:og-image` | 並べている図柄か副題を変えたとき |
+| `.github/banner.svg` | README の冒頭 | 同上 | 同上 |
+
+`data:og-pages` は、古くなった画像とまだない画像だけを作ります。`--all` を付けると全部を作り直します。
+
+- 選んだ色と作ったときのハッシュを [scripts/og-pages.json](scripts/og-pages.json) に控える。画像と一緒にコミットする
+- 画像が古いか足りないと、`bun run test` が落ちる（[test/scripts/og-pages.test.ts](test/scripts/og-pages.test.ts)）
+- 画面には出ない画像なので、local-checks の範囲には入れない
 
 フォントは Google Fonts から取り、PNG は Edge か Chrome のヘッドレスで撮ります。ブラウザは決まった場所から探します（Windows は Edge、macOS は Edge と Chrome、Linux は Edge・Chrome・Chromium）。ほかの場所のブラウザを使うときは、環境変数 `BROWSER` で指定します。
 

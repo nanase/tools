@@ -8,6 +8,7 @@
  *   - src/tools/<ページ>/ の中で、どのページからもたどれないファイル（ビルドが fs で読むデータなど）
  *   - 全ページに効くファイル（GLOBAL_FILES・ビルドの設定と崩れの検査の道具からたどったもの・public/・
  *     src/ の中で、どのページからもたどれず、ページのフォルダにもないファイル）
+ *   - 共有の画像（public/og.png・public/og/）は meta から指すだけでページに描かないので、どのページにも入れない
  *   - 部品の見本（src/gallery/）と、見本からだけたどれるファイルは、どのページにも入れない（見本は崩れの検査で開かない）
  * - ページのハッシュは、そのファイルの道筋と中身から作る。中身はふつう git の blob の id。
  *   package.json と崩れの検査の許可リストだけは、ページに効く部分に絞ってから数える（fingerprint）
@@ -88,6 +89,8 @@ const TOOLS_DIR = 'src/tools/';
 const GALLERY_DIR = 'src/gallery/';
 /** import をたどって中を読むファイル */
 const PARSED = /\.(ts|mts|js|mjs|astro|css)$/;
+/** 共有の画像。HTML の meta から指すだけで、画面には出ない */
+const UNSEEN = /^public\/og(\/|\.png$)/;
 /** どのページからもたどれなくても描画に効かないファイル（文書・ライセンス・型の宣言） */
 const DOC = /\.(md|txt)$|\.d\.ts$/;
 
@@ -500,6 +503,7 @@ export function groupsOf(tree: Tree, opts: ScopeOpts = {}): Groups {
   );
   const unreached: string[] = [];
   for (const f of tree.paths()) {
+    if (UNSEEN.test(f)) continue;
     if (f.startsWith('public/')) global.add(f);
     else if (f.startsWith('src/') && !typed.has(f) && !DOC.test(f)) {
       // どのページからもたどれない src/ のファイル。ページのフォルダの中ならそのページ（見本が読んでいても入れる。

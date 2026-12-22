@@ -1,0 +1,56 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { H, type Hue, hueOf, type OgRecord, ogHash, ogHtml, pickHues, W } from '../../scripts/lib/og-page';
+import record from '../../scripts/og-pages.json';
+import { TOOLS } from '../../src/data/tools';
+
+const DIR = new URL('../../public/og/', import.meta.url),
+  site = readFileSync(new URL('../../src/styles/site.css', import.meta.url), 'utf8');
+const pick = (o: Partial<Record<Hue, number>>) => pickHues(new Map(Object.entries(o) as [Hue, number][]));
+
+describe('ページごとの共有の画像', () => {
+  it('全ページの画像があり、消したページの画像が残っていない', () => {
+    expect(readdirSync(DIR).sort()).toEqual(TOOLS.map((t) => `${t.id}.png`).sort());
+    expect(Object.keys(record)).toEqual(TOOLS.map((t) => t.id));
+  });
+
+  it('画像は今の図柄・ページ名・説明で作ったもの（落ちたら bun run data:og-pages）', () => {
+    const rec = record as unknown as OgRecord,
+      stale = TOOLS.filter((t) => ogHash(ogHtml(t, rec[t.id].hues, site)) !== rec[t.id].hash).map((t) => t.id);
+    expect(stale).toEqual([]);
+  });
+
+  it('大きさは SiteLayout の og:image:width・height と同じ', () => {
+    for (const t of TOOLS) {
+      const png = readFileSync(new URL(`${t.id}.png`, DIR));
+      expect([png.readUInt32BE(16), png.readUInt32BE(20)], t.id).toEqual([W, H]);
+    }
+    expect([W, H]).toEqual([1200, 630]);
+  });
+});
+
+describe('共有の画像の色', () => {
+  it('画素を色の名前に分け、灰色と暗い色は数えない', () => {
+    expect(hueOf(0xf2, 0xc2, 0x30)).toBe('yellow');
+    expect(hueOf(0x52, 0xc4, 0xdd)).toBe('cyan');
+    expect(hueOf(0xff, 0x8a, 0x4c)).toBe('orange');
+    expect(hueOf(0xe5, 0x48, 0x3f)).toBe('red');
+    expect(hueOf(0x5f, 0xd0, 0x6a)).toBe('green');
+    expect(hueOf(0xaa, 0xb3, 0xb8)).toBeNull();
+    expect(hueOf(0x1c, 0x24, 0x28)).toBeNull();
+  });
+
+  it('ほかのページにあまりない色を主役にし、相手は広く使われている色にする', () => {
+    expect(pick({ cyan: 70, yellow: 25, orange: 5 })).toEqual(['orange', 'cyan']);
+    expect(pick({ orange: 50, yellow: 40, violet: 10 })).toEqual(['violet', 'orange']);
+  });
+
+  it('1.5% に満たない色は使わない', () => {
+    expect(pick({ cyan: 60, yellow: 39, orange: 1 })).toEqual(['cyan', 'yellow']);
+  });
+
+  it('色が 1 つだけなら近い色を添える', () => {
+    expect(pick({ yellow: 100 })).toEqual(['yellow', 'orange']);
+    expect(pick({ cyan: 100 })).toEqual(['cyan', 'blue']);
+  });
+});
