@@ -5,7 +5,7 @@ export const ALLOWED: Readonly<Record<string, string>> = {
   antialias: 'a-fl loupe split',
   'b-tree': 'a-lv ds-ob ds-st m-w',
   bifurcation: 'a-fg a-map ft ft-none ftw lim q quad vh vt zchips zl zmode zoomdrag zrow',
-  'binary-heap': 'ds-ob m-w',
+  'binary-heap': 'ds-ob',
   biquad: 'a-coef a-fr a-imp c-a c-b cbar coef egrp lvl o2 pick ptype s-ah stz',
   'chord-progression': 'below by f hit mu o ro',
   clustering: 'a-d a-m a-st acc cell cen cross dash dash2 dot grp line lo max pen ring ring2 small sq sqa tint top',
