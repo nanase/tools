@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Duct } from '../src/lib/acoustics/engine/duct';
-import { EngineSim } from '../src/lib/acoustics/engine/engine';
+import { EngineSim, R_WHEEL } from '../src/lib/acoustics/engine/engine';
 import { type EndState, Orifice, P_ATM, R_GAS, solveEnd } from '../src/lib/acoustics/engine/gas';
 import { JA55, JA65, liftAt, MUFFLERS, specOf } from '../src/lib/acoustics/engine/spec';
 import { torqueAt } from '../src/tools/engine/worker';
@@ -105,6 +105,10 @@ describe('エンジン', () => {
     e.throttle = 1;
     for (let i = 0; i < FS * 3; i++) e.step();
     expect(e.v * 3.6).toBeGreaterThan(15);
+    /* クラッチがつながっているので、車速から求めた後輪の回転数は、クランクの回転数 ÷ 全体の減速比になる */
+    const { primary, final, gears } = JA65.drive,
+      wheel = (e.v / R_WHEEL / (2 * Math.PI)) * 60;
+    expect(wheel / (e.rpm / (primary * gears[0] * final))).toBeCloseTo(1, 2);
     e.throttle = 0;
     e.brake = 1;
     for (let i = 0; i < FS * 4; i++) e.step();

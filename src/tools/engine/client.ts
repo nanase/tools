@@ -4,8 +4,9 @@
  */
 
 import { EngineAudio } from '@lib/acoustics/engine/audio';
-import { EngineSim } from '@lib/acoustics/engine/engine';
-import { type EngineId, liftAt, type MufflerId, specOf } from '@lib/acoustics/engine/spec';
+import { EngineSim, R_WHEEL } from '@lib/acoustics/engine/engine';
+import { P_ATM } from '@lib/acoustics/engine/gas';
+import { type EngineId, type MufflerId, specOf } from '@lib/acoustics/engine/spec';
 import { WAVE_DEG, WAVE_NB } from '@lib/acoustics/engine/wave';
 import type { StatMsg, WaveMsg } from '@lib/acoustics/engine/worklet';
 import { activates } from '@lib/audio/gesture';
@@ -17,7 +18,8 @@ import { $, svgEl, writeHtml } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
 import { ParamGroup } from '@lib/ui/param';
 import { DV, SW } from '@lib/ui/scope';
-import { EngineFigure, PIPE_N } from './figure';
+import { CycleLog } from './cycle';
+import { EngineFigure, PIPE_N, type View } from './figure';
 import { CUT, type EngKey, IDLE, MASS, MECH, type RunKey, SLOPE, SPEED, VOL } from './params';
 import type { CurveJob, CurveReply } from './worker';
 
@@ -64,6 +66,9 @@ const runSet = () => ({
 
 /* ---------- 図のための模型（音と同じ回転数・スロットルで回転数を保つ） ---------- */
 const VIS_FS = 48000;
+/** 図の模型の、直前の 1 サイクルの筒内の様子 */
+const cycle = new CycleLog();
+const logCycle = (e: EngineSim) => cycle.record((e.phi * 180) / Math.PI, (e.pCyl - P_ATM) / 1000, e.firing);
 function makeVis(): EngineSim {
   const e = new EngineSim(spec, VIS_FS, running && stat ? stat.rpm : idle);
   e.mode = 'hold';
@@ -71,22 +76,19 @@ function makeVis(): EngineSim {
   e.cutRpm = cut;
   e.throttle = thCur / 100;
   /* 管の波が落ち着くまで少し回す */
-  for (let i = 0; i < VIS_FS * 0.3; i++) e.step();
+  for (let i = 0; i < VIS_FS * 0.3; i++) {
+    e.step();
+    logCycle(e);
+  }
   return e;
 }
 let vis = makeVis();
-function timingOf() {
-  return {
-    in: [spec.inValve.open, spec.inValve.dur] as [number, number],
-    ex: [spec.exValve.open, spec.exValve.dur] as [number, number],
-    lift: (deg: number, ex: boolean) => liftAt(ex ? spec.exValve : spec.inValve, deg),
-  };
-}
-/* 図の並べ方: 枠の幅が 760 px より狭ければ縦長（管を下へ折る） */
+/* 図の並べ方: 図を置く所の幅が 760 px より狭ければ縦長（.eng.nar） */
 const engW = $<HTMLElement>('.engw'),
   isNarrow = () => engW.clientWidth < 760,
-  fig = new EngineFigure($<SVGSVGElement>('#eng'), spec.exhaust, timingOf(), isNarrow());
-new ResizeObserver(() => fig.setLayout(isNarrow())).observe(engW);
+  dirC = new Choice<View>($('#p-dir'), (v) => fig.setView(v)),
+  fig = new EngineFigure($<SVGSVGElement>('#eng'), spec, dirC.value, isNarrow());
+new ResizeObserver(() => fig.setNarrow(isNarrow())).observe(engW);
 
 /* ---------- 入力 ---------- */
 new ParamGroup<RunKey>([SPEED, SLOPE], (v, k) => {
@@ -126,20 +128,25 @@ const mufC = new Choice<MufflerId>($('#p-muf'), (v) => {
   muf = v;
   rebuild();
 });
+/** スローの速さを図に出す（実際の速さのときは出さない） */
+function showSlow(): void {
+  fig.setSlow(real ? '' : `1/${slow} の速さ`);
+}
 let slow = 50,
   real = false,
   prange = 50,
   pvMode: 'pv' | 'pt' = 'pv';
 const slC = new Choice<string>($('#p-sl'), (v) => {
   slow = Number(v);
+  showSlow();
 });
 const prC = new Choice<string>($('#p-pr'), (v) => {
   prange = Number(v);
   fig.setRange(prange);
-  $('#e-pr').textContent = `±${prange} kPa`;
 });
 const evC = new Choice<string>($('#p-ev'), (v) => {
   real = v === 'real';
+  showSlow();
 });
 const pvC = new Choice<'pv' | 'pt'>($('#p-pv'), (v) => {
   pvMode = v;
@@ -156,7 +163,7 @@ pvMode = pvC.value;
 $('#v-yt').hidden = ovC.value !== 'yt';
 $('#v-sp').hidden = ovC.value !== 'sp';
 fig.setRange(prange);
-$('#e-pr').textContent = `±${prange} kPa`;
+showSlow();
 /* 保存したエンジンとマフラーは、Choice が生成の直後（マイクロタスク）に onChange で戻す */
 void engC;
 void mufC;
@@ -192,7 +199,7 @@ function rebuild(): void {
   spec = specOf(eng, muf);
   if (running) audio.start(eng, muf, runSet(), true);
   vis = makeVis();
-  fig.setPipe(spec.exhaust);
+  fig.setSpec(spec);
   waveMarks();
   showSpec();
   pvLast = [];
@@ -667,8 +674,18 @@ function showStat(): void {
 showStat();
 
 /* ---------- 毎フレーム ---------- */
-const STROKES = ['吸気行程', '圧縮行程', '膨張行程', '排気行程'];
-let lastUi = 0;
+let lastUi = 0,
+  /** 図の後輪の角度 [°] */
+  wheelDeg = 0;
+/** 1 コマの間に、管の圧力を読む回数（実際の速さのときは、平均して残像にする） */
+const PIPE_READS = 8;
+/** 後輪の回転数 [rpm]。車速から求める（クラッチがつながっている間は、クランクの回転数 ÷ 全体の減速比に等しい） */
+const wheelRpm = () => (running && stat ? (stat.v / R_WHEEL / (2 * Math.PI)) * 60 : 0);
+/** 管の区間ごとの圧力の、大気との差 [kPa]。先頭が吸気管、続きが排気管 */
+const readPipes = (): number[][] => {
+  const row = (at: (q: number) => number) => Array.from({ length: PIPE_N + 1 }, (_, k) => at(k / PIPE_N) / 1000);
+  return [row((q) => vis.inn.pressureAt(0, q)), ...spec.exhaust.map((_, i) => row((q) => vis.ex.pressureAt(i, q)))];
+};
 function frame(dt: number, t: number): void {
   /* スロットル: パッドを押している間はその位置、離したら「離したときの開き」へ */
   const goal = held ? target : locked ? lockVal : 0,
@@ -695,15 +712,24 @@ function frame(dt: number, t: number): void {
   brkT.textContent = brHeld || brCur >= 0.005 ? `ブレーキ ${Math.round(brCur * 100)} %` : BHINT;
   if (brCur !== bPrev && running) audio.set({ brake: brCur });
   /* 図の模型: 音の回転数に合わせ、スローなら 1/slow の速さで進める */
+  const reads: number[][][] = [];
+  let moved = 0,
+    wheelMoved = 0;
   if (running) {
     const nTarget = stat ? stat.rpm : idle;
     vis.rpm = vis.rpm + (nTarget - vis.rpm) * Math.min(1, dt * 8);
     vis.throttle = thCur / 100;
-    const steps = Math.min(8000, Math.round((dt * VIS_FS) / (real ? 1 : slow)));
+    const steps = Math.min(8000, Math.round((dt * VIS_FS) / (real ? 1 : slow))),
+      every = Math.ceil(steps / PIPE_READS);
+    wheelMoved = (wheelRpm() * 6 * steps) / VIS_FS;
+    wheelDeg = (wheelDeg + wheelMoved) % 360;
     for (let i = 0; i < steps; i++) {
       const p0 = vis.phi;
       vis.step();
+      logCycle(vis);
+      if (real && i % every === 0) reads.push(readPipes());
       const deg = (vis.phi * 180) / Math.PI;
+      moved += ((vis.phi - p0) * 180) / Math.PI + (vis.phi < p0 ? 720 : 0);
       if (vis.phi < p0) {
         pvLast = pvCur;
         pvCur = [];
@@ -715,27 +741,22 @@ function frame(dt: number, t: number): void {
       }
     }
   }
-  const deg = (vis.phi * 180) / Math.PI,
-    pipe: number[][] = [];
-  for (let i = 0; i < vis.ex.n; i++) {
-    const row: number[] = [];
-    for (let k = 0; k <= PIPE_N; k++) row.push(vis.ex.pressureAt(i, k / PIPE_N) / 1000);
-    pipe.push(row);
-  }
+  if (!reads.length) reads.push(readPipes());
+  const [intake, ...exhaust] = reads[0].map((row, i) =>
+    row.map((_, k) => reads.reduce((sum, r) => sum + r[i][k], 0) / reads.length),
+  );
   fig.update({
-    phi: deg,
-    liftIn: liftAt(spec.inValve, deg) * 1000,
-    liftEx: liftAt(spec.exValve, deg) * 1000,
-    peakIn: spec.inValve.open + spec.inValve.dur / 2,
-    peakEx: spec.exValve.open + spec.exValve.dur / 2,
-    pCyl: vis.pCyl,
+    phi: (vis.phi * 180) / Math.PI,
+    moved,
+    cycle,
     throttle: vis.throttle,
-    spark: running && vis.firing,
-    pipe,
+    running,
+    intake,
+    exhaust,
+    wheel: wheelDeg,
+    wheelMoved,
+    clock: t / 1000,
   });
-  $('#e-st').textContent = STROKES[Math.floor(deg / 180) % 4];
-  $('#ignLed').classList.toggle('on', running && vis.firing);
-  $('#e-sl').textContent = real ? '実際の速さ' : `1/${slow} の速さ`;
   /* p–θ の縦軸は、直前のサイクルの最高圧力に合わせる */
   let pm = 0,
     pmAt = 0;
@@ -758,6 +779,7 @@ function frame(dt: number, t: number): void {
   if (t - lastUi > 125) {
     lastUi = t;
     showStat();
+    fig.setRpm(running && stat ? stat.rpm : 0, mode === 'drive' ? wheelRpm() : null);
     drawWave();
   }
 }
