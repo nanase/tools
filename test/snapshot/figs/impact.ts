@@ -4,6 +4,7 @@ import {
   CrossFig,
   craterView,
   defaultView,
+  farView,
   PRE_N,
   type View,
   zoomLimits,
@@ -69,7 +70,7 @@ function build(
     R: b.R,
     dxN: c.q,
     cVib: pl.cVib,
-    tMaxF: 6,
+    tMaxF: pl.whole ? 10 : 6,
     ej: { law: EJECTA[c.tgt], a: c.L / 2, Rc: pl.size / 2, n: 3000 },
   });
   run.info = s.info;
@@ -86,6 +87,8 @@ const CASES: Record<string, { L: number; v: number; th: number; imp: ImpactorKey
   earth: { L: 40, v: 20, th: 45, imp: 'iron', body: 'earth', tgt: 'rock' },
   /** ティコ: 大気なしの月 */
   moon: { L: 5000, v: 20, th: 45, imp: 'stone', body: 'moon', tgt: 'rock' },
+  /** 月に 1,000 km: 天体全体を解く */
+  whole: { L: 1e6, v: 20, th: 45, imp: 'stone', body: 'moon', tgt: 'rock' },
   /** 水の地表 */
   water: { L: 400, v: 15, th: 90, imp: 'stone', body: 'earth', tgt: 'water' },
   /** 小さな石は大気で燃え尽きる（図は空のまま） */
@@ -113,6 +116,7 @@ export default (): Scenes => {
       fig.draw(run, n - 1, views[1], opt);
       const hi = zoomLimits(run)[1];
       fig.draw(run, n - 1, { ...views[2], w: Math.min(views[2].w, hi) }, opt);
+      fig.draw(run, n - 1, farView(run), opt);
       return { kind: run.pl.e.kind, frames: n, t: run.frames[n - 1]?.t, st: run.st, views, hi };
     };
   }

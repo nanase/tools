@@ -9,18 +9,20 @@ import ToolLayout from '@components/ToolLayout.astro';
 import {
   AIR_CHOICES,
   BODY_CHOICES,
+  IFS,
   IMP_CHOICES,
   PARAMS,
   PRESETS,
   Q_CHOICES,
+  RANGES,
   RATE_CHOICES,
+  stageNames,
   TGT_CHOICES,
 } from '../tools/impact/params';
 import '../tools/impact/style.css';
 import Theory from '../tools/impact/Theory.astro';
 
 const P = Object.fromEntries(PARAMS.map((d) => [d.k, d]));
-const STAGES = ['接触', '掘削', '崩壊', '噴出物の落下', '完成'];
 ---
 <ToolLayout id="impact" note="天体の断面だけを解く簡略な模型です。球を円柱に置き換えて大きさを文献の式に合わせ、細かい噴出物は式から足しています。">
   <Fragment slot="desc">衝突の条件からクレーターと噴出物の行方を計算します。</Fragment>
@@ -31,7 +33,7 @@ const STAGES = ['接触', '掘削', '崩壊', '噴出物の落下', '完成'];
       <div id="ip-fig">
         <div class="sbar lg ip-lg">
           <span class="stag"><i class="ip-sq" aria-hidden="true"></i>衝突体</span>
-          <span class="stag"><i class="ip-bar ip-pr" aria-hidden="true"></i>圧力 0.03〜30 GPa</span>
+          <span class="stag"><i class="ip-bar ip-pr" aria-hidden="true"></i>圧力 1 kPa〜100 GPa</span>
           <span class="stag"><i class="ip-bar ip-tm" aria-hidden="true"></i>温度 800〜4000 K</span>
           <span class="stag ip-only"><i class="sw ip-tr" aria-hidden="true"></i>一時的なクレーター</span>
           <span class="stag ip-only"><i class="sw ip-law" aria-hidden="true"></i>文献の式の形</span>
@@ -46,17 +48,17 @@ const STAGES = ['接触', '掘削', '崩壊', '噴出物の落下', '完成'];
         </div>
         <div class="ip-tog">
           <div><span id="ip-p-l">圧力の色</span><Seg id="ip-p" labelledby="ip-p-l" choices={[['1', 'オン'], ['0', 'オフ']]} value="1" /></div>
-          <div><span id="ip-l-l">補助線</span><Seg id="ip-l" labelledby="ip-l-l" choices={[['1', 'オン'], ['0', 'オフ']]} value="0" /></div>
-          <div><span id="ip-range-l">表示の範囲</span><div class="chips" id="ip-range" role="group" aria-labelledby="ip-range-l"><button type="button" class="chip" data-v="crater">クレーター</button><button type="button" class="chip" data-v="near">周辺</button><button type="button" class="chip" data-v="body">天体全体</button></div></div>
+          <div id="ip-l-row"><span id="ip-l-l">補助線</span><Seg id="ip-l" labelledby="ip-l-l" choices={[['1', 'オン'], ['0', 'オフ']]} value="0" /></div>
+          <div><span id="ip-range-l">表示の範囲</span><div class="chips" id="ip-range" role="group" aria-labelledby="ip-range-l">{RANGES.map(([v, nm]) => <button type="button" class="chip" data-v={v} aria-pressed={v === 'near' ? 'true' : 'false'}>{nm}</button>)}</div></div>
         </div>
         <div class="ip-st" id="ip-st" role="group" aria-label="工程">
-          {STAGES.map((s, i) => <button type="button" data-i={i} aria-pressed="false"><b>{i + 1}. {s}</b><span>—</span></button>)}
+          {stageNames(false).map((s, i) => <button type="button" data-i={i} aria-pressed="false"><b>{i + 1}. {s}</b><span>—</span></button>)}
         </div>
         <div class="tp ip-tp">
           <button type="button" class="tp-ib" id="ip-home" title="最初から" aria-label="最初から"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="1.5" y="1.5" width="1.8" height="9" rx=".6"/><path d="M9.9 2.65L9.9 9.35L5.05 6z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg></button>
           <button type="button" class="tp-pp" id="ip-pp" title="再生" aria-label="再生"><svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.6 2.29L9.48 6L3.6 9.71z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg><svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.8" height="9" rx=".6"/><rect x="7.2" y="1.5" width="2.8" height="9" rx=".6"/></svg></button>
           <div class="tp-tl">
-            <div class="tp-trk" id="ip-trk" role="slider" tabindex="0" aria-label="衝突からの時間" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0"><div class="tp-rail"></div><div class="tp-fill" id="ip-fill"></div><div class="tp-th" id="ip-th"></div></div>
+            <div class="tp-trk" id="ip-trk" role="slider" tabindex="0" aria-label="衝突からの時間" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0"><svg class="tp-tk" id="ip-tk" aria-hidden="true"></svg><div class="tp-rail"></div><div class="tp-fill" id="ip-fill"></div><div class="tp-th" id="ip-th"></div></div>
             <div class="tp-tm"><span id="ip-now"></span><span id="ip-end"></span></div>
           </div>
           <Seg id="ip-rate" label="再生の速さ" choices={RATE_CHOICES} value="1" />
@@ -65,10 +67,14 @@ const STAGES = ['接触', '掘削', '崩壊', '噴出物の落下', '完成'];
     </Panel>
 
     <Panel hid="hd-in" title="衝突の条件" class="a-in">
-      <div class="ip-pre">
-        <span class="pn">実在の例</span>
-        <div class="chips" id="ip-pre" role="group" aria-label="実在のクレーターの例">
+      <div class="ip-pre" id="ip-pre">
+        <span class="pn" id="ip-pre-l">実在の例</span>
+        <div class="chips" role="group" aria-labelledby="ip-pre-l">
           {PRESETS.map((p, i) => <button type="button" class="chip" data-i={i} aria-pressed="false" title={p.title}>{p.nm}</button>)}
+        </div>
+        <span class="pn" id="ip-if-l">もしもの例</span>
+        <div class="chips" role="group" aria-labelledby="ip-if-l">
+          {IFS.map((p, i) => <button type="button" class="chip" data-i={PRESETS.length + i} aria-pressed="false" title={p.title}>{p.nm}</button>)}
         </div>
       </div>
       <div class="ptab">
@@ -85,12 +91,12 @@ const STAGES = ['接触', '掘削', '崩壊', '噴出物の落下', '完成'];
 
     <Panel hid="hd-out" title="計算結果" class="a-out">
       <dl class="metrics">
-        <div class="m m-main"><dt>直径</dt><dd><span id="o-d">—</span><span class="m-sub sans" id="o-ds"></span></dd></div>
-        <div class="m"><dt>深さ（縁から底）</dt><dd><span id="o-dp">—</span><span class="m-sub sans" id="o-dps"></span></dd></div>
-        <div class="m"><dt>形</dt><dd><span id="o-kind">—</span><span class="m-sub sans hh" id="o-kinds" data-ph="00.0 km から&#10;複雑クレーター"></span></dd></div>
+        <div class="m m-main"><dt id="o-d-l">直径</dt><dd><span id="o-d">—</span><span class="m-sub sans" id="o-ds"></span></dd></div>
+        <div class="m"><dt id="o-dp-l">深さ（縁から底）</dt><dd><span id="o-dp">—</span><span class="m-sub sans" id="o-dps"></span></dd></div>
+        <div class="m"><dt id="o-kind-l">形</dt><dd><span id="o-kind">—</span><span class="m-sub sans hh" id="o-kinds" data-ph="00.0 km から&#10;複雑クレーター"></span></dd></div>
         <div class="m"><dt>地面での速度</dt><dd><span id="o-v">—</span><span class="m-sub sans" id="o-vs"></span></dd></div>
-        <div class="m"><dt>噴出物の 99% が落ちた距離</dt><dd><span id="o-far">—</span><span class="m-sub sans" id="o-fars"></span></dd></div>
-        <div class="m"><dt>噴出物がほぼ落ちるまで</dt><dd><span id="o-t">—</span><span class="m-sub sans" id="o-ts"></span></dd></div>
+        <div class="m"><dt id="o-far-l">噴出物の 99% が落ちた距離</dt><dd><span id="o-far">—</span><span class="m-sub sans" id="o-fars"></span></dd></div>
+        <div class="m"><dt id="o-t-l">噴出物がほぼ落ちるまで</dt><dd><span id="o-t">—</span><span class="m-sub sans" id="o-ts"></span></dd></div>
         <div class="m"><dt>飛び去った物</dt><dd><span id="o-esc">—</span><span class="m-sub sans hh" id="o-escs" data-ph="軌道に残った物 00.0%&#10;（00.0 時間 後）"></span></dd></div>
         <div class="m ip-energy"><dt>衝突のエネルギー</dt><dd><span id="o-e">—</span><span class="m-sub sans" id="o-es"></span></dd></div>
       </dl>
@@ -102,11 +108,12 @@ const STAGES = ['接触', '掘削', '崩壊', '噴出物の落下', '完成'];
 
     <Collapsible hid="hd-issues" title="未解決の課題">
       <ul class="tl">
-        <li>1 km の衝突で、7 秒ごろの地下に薄い青の縦の筋が残る。原因は不明</li>
-        <li>小さいクレーターは文献の式より浅く、大きいクレーターは深い。バリンジャーは 130 m（式は 208 m）、チクシュルーブは 5.67 km（式は 1.93 km）</li>
+        <li>小さいクレーターは文献の式より浅く、大きいクレーターは深い。バリンジャーは 130 m（式は 208 m）、チクシュルーブは 5.59 km（式は 1.93 km）</li>
         <li>噴出物の飛ぶ距離が長すぎる可能性がある。1 km の衝突で、99% が落ちる距離は約 3,900 km</li>
         <li>中央丘が弱い</li>
-        <li>巨大な衝突でも天体は壊れない。大きい直径の結果は目安</li>
+        <li>地面が水のとき、穴がふさがったあとに計算の範囲の端で水面に段差が残る</li>
+        <li>天体全体を解いた結果は目安。残った質量を 3 次元の計算と比べていない。直径 1,000 km より小さい衝突体では質量を大きめに見積もる</li>
+        <li>天体全体を解くときも、密度は中心まで同じとする。実際の重い核は残りやすい</li>
       </ul>
     </Collapsible>
   </div>

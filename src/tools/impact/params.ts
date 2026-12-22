@@ -2,6 +2,7 @@
 import { comma } from '@lib/num/format';
 import type { ParamDef } from '@lib/ui/param-def';
 import type { BodyKey, ImpactorKey, TargetKey } from './model';
+import type { Fate } from './run';
 
 export type PKey = 'L' | 'v' | 'th';
 
@@ -134,6 +135,25 @@ export const RATE_CHOICES = [
   ['2', '2 倍'],
 ] as const;
 
+/** 表示の範囲のボタン。crater と near は、天体の一部だけを解くときに出す */
+export const RANGES = [
+  ['crater', 'クレーター'],
+  ['near', '周辺'],
+  ['body', '天体全体'],
+  ['far', '遠く'],
+] as const;
+export type RangeKey = (typeof RANGES)[number][0];
+
+/** 工程の名前。天体全体を解くときは whole で、結果が決まったら fate も渡す */
+export const stageNames = (whole: boolean, fate?: Fate): readonly string[] => {
+  if (!whole) return ['接触', '掘削', '崩壊', '噴出物の落下', '完成'];
+  if (fate === 'break') return ['接触', '掘削', '飛散'];
+  return ['接触', '掘削', fate === 'part' ? '集まり直し' : '崩壊と落下', '完成'];
+};
+
+/** 天体全体を解いた結果の名前 */
+export const FATES: Record<Fate, string> = { keep: 'ほぼ残る', part: '一部を失う', break: '壊れる' };
+
 export interface Preset {
   nm: string;
   title: string;
@@ -158,6 +178,22 @@ export const PRESETS: readonly Preset[] = [
     th: 45,
     imp: 'stone',
     body: 'moon',
+    tgt: 'rock',
+  },
+];
+
+/** 実際には起きていない、天体の形が変わるほどの衝突 */
+export const IFS: readonly Preset[] = [
+  { nm: '月に 1,000 km', title: '月の直径の約 3 割', L: 1e6, v: 20, th: 45, imp: 'stone', body: 'moon', tgt: 'rock' },
+  { nm: '月に 3,000 km', title: '月の直径の約 9 割', L: 3e6, v: 20, th: 45, imp: 'stone', body: 'moon', tgt: 'rock' },
+  {
+    nm: '地球に 3,000 km',
+    title: '地球の直径の約 1/4',
+    L: 3e6,
+    v: 20,
+    th: 45,
+    imp: 'stone',
+    body: 'earth',
     tgt: 'rock',
   },
 ];

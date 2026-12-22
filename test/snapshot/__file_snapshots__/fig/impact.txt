@@ -1,6 +1,6 @@
 ## earth
-ops 432  steps d4cc877e1816  all 07a9780e1d8b
-  lineTo×123 beginPath×34 moveTo×27 addColorStop×24 fill×22 closePath×20 fillStyle=×19 fillText×15 textAlign=×15 drawImage×12 putImageData×12 globalCompositeOperation=×10 stroke×9 font=×8 imageSmoothingEnabled=×8 lineWidth=×8 restore×8 save×8 strokeStyle=×8 arc×7 createImageData×7 createLinearGradient×5 imageSmoothingQuality=×5 height=×4 width=×4 clip×3 createRadialGradient×2 globalAlpha=×2 setLineDash×2 fillRect×1
+ops 602  steps 5bd160ad33f4  all aee048ad1953
+  lineTo×143 beginPath×45 moveTo×39 lineWidth=×33 strokeStyle=×33 addColorStop×28 fill×26 closePath×24 fillStyle=×23 restore×22 save×22 setLineDash×20 stroke×19 textAlign=×18 fillText×16 lineJoin=×16 strokeText×16 font=×12 arc×6 createLinearGradient×6 drawImage×6 imageSmoothingEnabled=×6 imageSmoothingQuality=×6 putImageData×6 createRadialGradient×2 globalAlpha=×2 globalCompositeOperation=×2 height=×2 width=×2 fillRect×1
 return {
   frames: 26,
   hi: 2548400000,
@@ -20,15 +20,15 @@ return {
     },
     {
       cx: 0,
-      cy: -3504050,
-      w: 22935600
+      cy: -5096800,
+      w: 30580800
     }
   ]
 }
 
 ## moon
-ops 245  steps 994bdd024585  all 0eb99be24975
-  lineTo×63 fillText×14 textAlign=×14 beginPath×12 drawImage×12 fillStyle=×12 putImageData×12 globalCompositeOperation=×10 imageSmoothingEnabled=×8 restore×8 save×8 stroke×8 createImageData×7 font=×7 lineWidth=×7 moveTo×7 strokeStyle=×7 arc×5 imageSmoothingQuality=×5 height=×4 width=×4 addColorStop×3 clip×3 globalAlpha=×2 createRadialGradient×1 fill×1 fillRect×1
+ops 372  steps db6eb169e1c2  all 87de4b782561
+  lineTo×71 lineWidth=×31 strokeStyle=×31 restore×22 save×22 beginPath×18 stroke×17 fillText×16 lineJoin=×16 setLineDash×16 strokeText×16 textAlign=×16 moveTo×15 fillStyle=×14 font=×10 drawImage×6 imageSmoothingEnabled=×6 imageSmoothingQuality=×6 putImageData×6 addColorStop×3 arc×3 globalAlpha=×2 globalCompositeOperation=×2 height=×2 width=×2 createRadialGradient×1 fill×1 fillRect×1
 return {
   frames: 33,
   hi: 694800000,
@@ -48,15 +48,43 @@ return {
     },
     {
       cx: 0,
-      cy: -955350,
-      w: 6253200
+      cy: -1389600,
+      w: 8337600
+    }
+  ]
+}
+
+## whole
+ops 306  steps 9bebfd5a6cc3  all ad14a70d4a2b
+  lineWidth=×30 strokeStyle=×30 restore×24 save×24 fillText×18 lineJoin=×18 setLineDash×18 strokeText×18 textAlign=×18 fillStyle=×14 beginPath×13 lineTo×12 moveTo×12 stroke×12 drawImage×6 font=×6 imageSmoothingEnabled=×6 imageSmoothingQuality=×6 putImageData×6 addColorStop×3 globalAlpha=×2 globalCompositeOperation=×2 height=×2 width=×2 arc×1 createRadialGradient×1 fill×1 fillRect×1
+return {
+  frames: 28,
+  hi: 694800000,
+  kind: "none",
+  st: [0, 29.2878435, Infinity, Infinity],
+  t: 167.603078,
+  views: [
+    {
+      cx: 0,
+      cy: -1389600,
+      w: 10422000
+    },
+    {
+      cx: 0,
+      cy: 310909.642,
+      w: 6218192.84
+    },
+    {
+      cx: 0,
+      cy: -1389600,
+      w: 10422000
     }
   ]
 }
 
 ## water
-ops 345  steps eb588c035519  all beb564a31ef6
-  lineTo×66 beginPath×33 moveTo×26 addColorStop×24 fill×22 closePath×20 fillStyle=×15 drawImage×11 putImageData×11 font=×8 globalCompositeOperation=×8 imageSmoothingEnabled=×8 restore×8 save×8 stroke×8 arc×7 fillText×7 lineWidth=×7 strokeStyle=×7 textAlign=×7 createImageData×6 createLinearGradient×5 imageSmoothingQuality=×5 height=×4 width=×4 clip×3 createRadialGradient×2 globalAlpha=×2 setLineDash×2 fillRect×1
+ops 464  steps ecae8812a7b7  all 8d159604cd1b
+  lineTo×86 beginPath×44 moveTo×38 addColorStop×28 fill×26 closePath×24 lineWidth=×24 strokeStyle=×24 fillStyle=×19 stroke×18 restore×14 save×14 font=×12 setLineDash×12 textAlign=×10 fillText×8 lineJoin=×8 strokeText×8 arc×6 createLinearGradient×6 drawImage×6 imageSmoothingEnabled=×6 imageSmoothingQuality=×6 putImageData×6 createRadialGradient×2 globalAlpha=×2 globalCompositeOperation=×2 height=×2 width=×2 fillRect×1
 return {
   frames: 41,
   hi: 2548400000,
@@ -76,8 +104,8 @@ return {
     },
     {
       cx: 0,
-      cy: -3504050,
-      w: 22935600
+      cy: -5096800,
+      w: 30580800
     }
   ]
 }

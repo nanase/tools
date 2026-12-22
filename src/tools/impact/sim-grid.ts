@@ -3,13 +3,20 @@
  * 地表の線の測定
  */
 
-import type { Air } from './sim-air';
 import type { Body } from './sim-body';
 import type { SimParams } from './types';
 
-export function createGrid(p: SimParams, body: Body, air: Air) {
+/** 格子の外で動く物。格子から出た粒子を受け取り、同じ時間だけ進める */
+interface Outside {
+  toBall(q: number): void;
+  move(dt: number): void;
+}
+
+export type Grid = ReturnType<typeof createGrid>;
+
+export function createGrid(p: SimParams, body: Body, air: Outside) {
   const { D, g, v, R } = p,
-    { T, Q, Rp, dx, nx, pad, NX, NY, Rw, x0, y0, n, px, py, vx, vy, C00, C01, C10, C11 } = body,
+    { T, Q, Rp, whole, dx, nx, pad, NX, NY, x0, y0, n, px, py, vx, vy, C00, C01, C10, C11 } = body,
     { mass, V0, J, E, sxx, syy, sxy, szz, pOld, Poff, P0, K, dmg, vib, mat, state } = body,
     { cRef, Tg, sw, sb, surf, time } = body;
 
@@ -35,7 +42,7 @@ export function createGrid(p: SimParams, body: Body, air: Air) {
       gGx[id] = (-gr * x) / r;
       gGy[id] = (-gr * yr) / r;
       let s = 0;
-      if (r < R + dx) {
+      if (!whole && r < R + dx) {
         if (dr > 0) s = Math.max(s, dr / sw);
         if (db > 0) s = Math.max(s, db / sb);
       }
@@ -46,7 +53,8 @@ export function createGrid(p: SimParams, body: Body, air: Air) {
   const dampRate = (0.5 * cRef) / (sw * dx),
     /* 振動が減る時間。円柱の半径を球の半径に戻して使う */
     tau = (115 * Math.max(Rp * 2.8, dx)) / cRef,
-    softT = 0.12 * Tg,
+    /* 天体全体を解くときは、熱でふくらむ力が飛び散り方を決めるので切らない */
+    softT = whole ? Infinity : 0.12 * Tg,
     hasStr = T.Y0 > 0 || T.mui > 0,
     cq1 = 0.6,
     cq2 = 1.5,
@@ -65,8 +73,6 @@ export function createGrid(p: SimParams, body: Body, air: Air) {
     surf.fill(-1e9);
     const lim = 0.35 * T.rho0 * dx * dx;
     for (let i = 0; i < nx; i++) {
-      /* 天体の円の外の列に地面はない（飛んでいる塊を地面と間違えない） */
-      if (Math.abs(-Rw / 2 + (i + 0.5) * dx) > 0.97 * R) continue;
       const col = pad + i;
       let j = pad + 2;
       while (j < NY - pad - 1 && gm[j * NX + col] < lim) j++;
@@ -81,9 +87,64 @@ export function createGrid(p: SimParams, body: Body, air: Air) {
     }
   }
 
+  const gp = new Float32Array(nodes),
+    gw = new Float32Array(nodes);
+  /**
+   * 表示に使う圧力。地圧を引いた分を格子でならし、粒の並びから来るむらを消す。深い所ほど地圧の揺れが大きいので、
+   * 地圧に比べて小さい分は出さない。戻り値は粒子ごとの値（30 MPa から 1 TPa の対数で 0–63）を返す関数
+   */
+  function overpressure(): (q: number) => number {
+    gp.fill(0);
+    gw.fill(0);
+    const cell = (q: number) => Math.floor((py[q] - y0) * invdx) * NX + Math.floor((px[q] - x0) * invdx);
+    for (let q = 0; q < n; q++) {
+      if (state[q] !== 0 || J[q] > 1.5) continue;
+      const c = cell(q);
+      for (let b = -1; b <= 1; b++)
+        for (let a = -1; a <= 1; a++) {
+          const id = c + b * NX + a,
+            w = V0[q] * (a === 0 && b === 0 ? 4 : a === 0 || b === 0 ? 2 : 1);
+          gp[id] += w * (pOld[q] - P0[q]);
+          gw[id] += w;
+        }
+    }
+    return (q) => {
+      const c = cell(q),
+        over = J[q] > 1.5 || gw[c] === 0 ? 0 : gp[c] / gw[c];
+      return over > Math.max(3e7, (whole ? 0.03 : 0.06) * P0[q])
+        ? Math.min(63, Math.round(((Math.log10(over) - 7.48) / 4.5) * 63))
+        : 0;
+    };
+  }
+
+  /** 下の端からつながっている岩の節点に 1 を付ける。つながっていない岩は、地面から離れて浮いている */
+  function rooted(): Uint8Array {
+    const on = new Uint8Array(nodes),
+      lim = 0.35 * T.rho0 * dx * dx,
+      stack: number[] = [];
+    for (let id = 0; id < (pad + 4) * NX; id++)
+      if (gm[id] >= lim) {
+        on[id] = 1;
+        stack.push(id);
+      }
+    while (stack.length) {
+      const id = stack.pop() as number;
+      for (const d of [1, -1, NX, -NX]) {
+        const k = id + d;
+        if (k >= 0 && k < nodes && !on[k] && gm[k] >= lim) {
+          on[k] = 1;
+          stack.push(k);
+        }
+      }
+    }
+    return on;
+  }
+
   /** 格子の 1 ステップ */
   function oneStep(): void {
     const dt = (cfl * dx) / (cmax + vmax);
+    /* 天体全体を解くときは、前のステップの質量の分布で岩に当たったかを調べるので、格子を消す前に進める */
+    if (whole) air.move(dt);
     gm.fill(0);
     gu.fill(0);
     gv.fill(0);
@@ -98,7 +159,7 @@ export function createGrid(p: SimParams, body: Body, air: Air) {
         Poff[q] = eta0 < 0.8 ? 0 : pOld[q] - K[q] * (eta0 - 1);
       }
     }
-    air.move(dt);
+    if (!whole) air.move(dt);
     vsm = 0;
     /* 粒子から格子へ */
     for (let q = 0; q < n; q++) {
@@ -161,11 +222,16 @@ export function createGrid(p: SimParams, body: Body, air: Air) {
         bj = Math.floor(fy - 0.5);
       if (bi < 0 || bj < 0 || bi + 2 >= NX || bj + 2 >= NY - 1) {
         /* 地面より上なら飛び続ける */
-        if (Math.hypot(x, y + R) > R) air.toBall(q);
+        if (whole || Math.hypot(x, y + R) > R) air.toBall(q);
         else state[q] = 1;
         continue;
       }
-      if ((bi < pad + 3 || bi + 2 >= NX - pad - 3) && Math.hypot(x, y + R) > R + 2 * dx) {
+      if (whole) {
+        if (bi < pad || bj < pad || bi + 2 >= NX - pad || bj + 2 >= NY - pad) {
+          air.toBall(q);
+          continue;
+        }
+      } else if ((bi < pad + 3 || bi + 2 >= NX - pad - 3) && Math.hypot(x, y + R) > R + 2 * dx) {
         air.toBall(q);
         continue;
       }
@@ -208,8 +274,8 @@ export function createGrid(p: SimParams, body: Body, air: Air) {
         if (mg <= 0) continue;
         let u = gu[id] / mg + dt * gGx[id],
           w = gv[id] / mg + dt * gGy[id];
-        if (i <= pad || i >= NX - pad) u = 0;
-        if (j <= pad) {
+        if (!whole && (i <= pad || i >= NX - pad)) u = 0;
+        if (!whole && j <= pad) {
           u = 0;
           w = 0;
         }
@@ -244,6 +310,7 @@ export function createGrid(p: SimParams, body: Body, air: Air) {
         u2 = 0.5 * (ay - 0.5) * (ay - 0.5);
       let nu = 0,
         nv = 0,
+        nm = 0,
         c00 = 0,
         c01 = 0,
         c10 = 0,
@@ -258,6 +325,7 @@ export function createGrid(p: SimParams, body: Body, air: Air) {
             id = row + a,
             u = gu[id],
             w = gv[id];
+          nm += ww * gm[id];
           nu += ww * u;
           nv += ww * w;
           c00 += ww * u * dxx;
@@ -281,9 +349,11 @@ export function createGrid(p: SimParams, body: Body, air: Air) {
       const div = c00 + c11;
       let Jn = J[q] * (1 + dt * div);
       Jn = Jn < 0.1 ? 0.1 : Jn > 20 ? 20 : Jn;
+      /* ばらけた岩が集まり直したら、体積をまわりの密度に合わせる。合わせないと押し返さずに重なる */
+      if (whole && Jn > 1.1) Jn = Math.max(1, Math.min(Jn, ((mat[q] ? Q : T).rho0 * dx * dx) / nm));
       J[q] = Jn;
       const m = mat[q] && therm ? Q : T;
-      if (Jn > 3 && E[q] > m.Ecv) {
+      if (!whole && Jn > 3 && E[q] > m.Ecv) {
         state[q] = 4;
         continue;
       }
@@ -353,7 +423,7 @@ export function createGrid(p: SimParams, body: Body, air: Air) {
     }
     cmax = Math.sqrt(cm);
     vmax = Math.sqrt(vm);
-    if (time.t > 0.9 * Tg && Math.sqrt(vsm) < 0.025 * Math.sqrt(g * D)) quietN++;
+    if (!whole && time.t > 0.9 * Tg && Math.sqrt(vsm) < 0.025 * Math.sqrt(g * D)) quietN++;
     else quietN = 0;
     time.t += dt;
     step++;
@@ -362,6 +432,12 @@ export function createGrid(p: SimParams, body: Body, air: Air) {
   return {
     advance: oneStep,
     measure,
+    rooted,
+    overpressure,
+    /** 節点の質量と、節点にかかる重力（天体全体を解くときは sim-globe.ts が書き換える） */
+    gm,
+    gGx,
+    gGy,
     /** 進んだステップの数 */
     steps: () => step,
     vmax: () => vmax,

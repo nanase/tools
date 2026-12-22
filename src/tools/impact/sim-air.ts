@@ -1,18 +1,18 @@
 /**
  * 衝突の計算の、空を飛ぶ物: 格子を離れた粒子と細かい噴出物を、天体の重力と大気の抵抗で追い、地面に積む。
- * 細かい噴出物の放出の位置・速度・時刻もここで決める
+ * 細かい噴出物の放出は sim-ejecta.ts で決める
  */
 
-import { ejectaSpeed } from './model';
 import type { Body } from './sim-body';
+import { lawEjecta } from './sim-ejecta';
 import type { SimParams } from './types';
 
 export type Air = ReturnType<typeof createAir>;
 
 export function createAir(p: SimParams, body: Body) {
-  const { D, g, v, R } = p,
-    { T, dx, nx, Rw, y0, NY, est, n, px, py, vx, vy, C00, C01, C10, C11, V0, state, band } = body,
-    { rnd, th, cth, Tg, surf, top, topFar, speedHeat, heatOf, time } = body,
+  const { D, g, R } = p,
+    { dx, nx, Rw, y0, NY, est, n, px, py, vx, vy, C00, C01, C10, C11, V0, state } = body,
+    { surf, top, topFar, speedHeat, heatOf, time } = body,
     /* 飛んでいる粒子の座標（天体の中心から） */
     bx = new Float64Array(est),
     by = new Float64Array(est),
@@ -42,50 +42,13 @@ export function createAir(p: SimParams, body: Body) {
     active: number[] = [],
     fragDist: number[] = [];
   {
-    const { law, a: a0, Rc } = p.ej,
-      U = v * Math.sin(th),
-      xEnd = Math.min(law.n2 * Rc * 0.97, 0.8 * Math.PI * R),
-      xBeg = Math.min(1.2 * a0, xEnd * 0.5),
-      pUp = 0.5 * Math.min(1, (p.thetaDeg / 30) ** 1.2) * (1 - 0.3 * cth),
-      /* x までに要する時間の表（dx/dt = v(x) を積分し、掘削の時間に合わせる） */
-      NT = 200,
-      tTab = new Float64Array(NT + 1);
-    for (let i = 0; i < NT; i++) {
-      const xa = xBeg + ((i + 0.5) / NT) * (xEnd - xBeg);
-      tTab[i + 1] = tTab[i] + (xEnd - xBeg) / NT / Math.max(ejectaSpeed(law, xa, Rc, g), 1);
-    }
-    const tScale = (0.6 * Tg) / tTab[NT],
-      list: { s: number; vt: number; vr: number; t: number; q: number; hot: number }[] = [];
-    for (let k = 0; k < NF; k++) {
-      const x = Math.cbrt(xBeg ** 3 + rnd() * (xEnd ** 3 - xBeg ** 3)),
-        vv = Math.min(0.6 * U, ejectaSpeed(law, x, Rc, g)),
-        side = rnd() < pUp ? -1 : 1,
-        speed = vv * (1 + side * 0.35 * cth) * (0.85 + rnd() * 0.3),
-        ang = (45 - side * 12 * cth + (rnd() - 0.5) * 16) * (Math.PI / 180),
-        /* 放出の速さに応じた衝撃の熱を持つ */
-        Tgain = (1.5 * speed * speed) / 2 / T.cv,
-        ti = Math.min(NT, Math.max(0, Math.round(((x - xBeg) / (xEnd - xBeg)) * NT)));
-      list.push({
-        s: side * x + 0.05 * D * cth,
-        vt: side * speed * Math.cos(ang),
-        vr: speed * Math.sin(ang),
-        t: tTab[ti] * tScale,
-        /* 色は放出の位置に応じた深さの粒子から借りる（衝突体の粒子は避ける） */
-        q: Math.floor(rnd() * n),
-        hot: Math.min(255, (Math.min(Tgain, 3500) / 4000) * 255),
-      });
-    }
-    list.sort((a, b) => a.t - b.t);
+    const list = lawEjecta(p, body);
     list.forEach((e, k) => {
       Fs[k] = e.s;
       Fvt[k] = e.vt;
       Fvr[k] = e.vr;
       Ft[k] = e.t;
-      /* 浅い粒子を探す */
-      let q = e.q;
-      for (let tries = 0; tries < 40 && (band[q] === 8 || py[q] < -Math.max(0.12 * Math.abs(e.s), 2 * dx)); tries++)
-        q = Math.floor(rnd() * n);
-      fragPar[k] = q;
+      fragPar[k] = e.q;
       Fh[k] = e.hot;
     });
   }
@@ -129,9 +92,19 @@ export function createAir(p: SimParams, body: Body) {
       const dh = area / dx,
         h = (time.phase === 0 ? surf : top)[i];
       if (time.phase === 1) {
-        top[i] += dh * 0.5;
-        if (i > 0) top[i - 1] += dh * 0.25;
-        if (i < nx - 1) top[i + 1] += dh * 0.25;
+        /* 急な斜面には積もらず、低い方へ転がり落ちる */
+        let k = i;
+        for (let s = 0; s < 60; s++) {
+          const l = k > 0 && top[k - 1] > -1e8 ? top[k - 1] : Infinity,
+            r = k < nx - 1 && top[k + 1] > -1e8 ? top[k + 1] : Infinity,
+            low = Math.min(l, r);
+          if (top[k] - low < 0.6 * dx) break;
+          k += l < r ? -1 : 1;
+        }
+        top[k] += dh * 0.5;
+        if (k > 0) top[k - 1] += dh * 0.25;
+        if (k < nx - 1) top[k + 1] += dh * 0.25;
+        return [k === i ? X : -Rw / 2 + (k + 0.5) * dx, top[k]];
       }
       return [X, h];
     }
