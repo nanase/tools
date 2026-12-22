@@ -228,7 +228,7 @@
   - PC の列の幅（`grid-template-columns`）。比がページごとに違う
 - 次の並びは型を使わない
   - スマホでも区画を使う専用の grid（counter・cpu・handwriting・karnaugh・logic-gates・relay-logic・state-machine）
-  - データ構造の 4 ページ（`components/DsPage.astro` と `styles/ds.css`）
+  - データ構造の 4 ページ（各ページの `.astro` と `styles/ds.css`）
   - 行や図の中の並び（fm-synth の `.op`、passive-combination の `.cr` など）
 
 ## CSS の詳細度
