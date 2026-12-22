@@ -58,6 +58,7 @@ export const PREFIX: Readonly<Record<string, string>> = {
   moon: 'mn',
   mp3: 'mp3',
   'n-body': 'nb',
+  'network-topology': 'nt',
   noise: 'ns',
   'normal-map': 'nm',
   'nuclide-chart': 'nc',

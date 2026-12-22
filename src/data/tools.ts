@@ -171,7 +171,7 @@ const LIST = [
     t: 'I2C',
     d: '2 本の線で機器がやり取りする I2C の信号を追います',
     ic: 'i2c',
-    r: ['spi', 'logic-gates', 'oscilloscope', 'jjy'],
+    r: ['spi', 'logic-gates', 'oscilloscope', 'network-topology'],
     k: 'i2c iic i²c twi smbus シリアル通信 serial bus バス sda scl プルアップ抵抗 pull-up オープンドレイン open drain ack nack 調停 arbitration クロックストレッチ clock stretching マスタ スレーブ コントローラ ターゲット controller target ロジックアナライザ logic analyzer um10204',
   },
   {
@@ -180,8 +180,17 @@ const LIST = [
     t: 'SPI',
     d: '4 本の線で機器がデータを交換する SPI の信号を追います',
     ic: 'spi',
-    r: ['i2c', 'logic-gates', 'oscilloscope', 'jjy'],
+    r: ['i2c', 'logic-gates', 'oscilloscope', 'network-topology'],
     k: 'spi serial peripheral interface シリアル通信 serial bus バス sck sclk mosi miso ss cs chip select チップセレクト copi cipo sdo sdi シフトレジスタ shift register cpol cpha spiモード spi mode 全二重 full duplex デイジーチェーン daisy chain マスタ スレーブ コントローラ ペリフェラル controller peripheral ロジックアナライザ logic analyzer',
+  },
+  {
+    id: 'network-topology',
+    c: '通信・符号',
+    t: 'ネットワークトポロジー',
+    d: 'ノードのつなぎ方を変えてパケットの届きやすさを比べます',
+    ic: 'nt',
+    r: ['i2c', 'qr-code', 'state-machine', 'clustering'],
+    k: 'network topology ネットワーク トポロジ 通信網 グラフ理論 graph theory パケット packet ルーティング routing 経路 経路制御 中継 転送 forwarding ttl time to live 生存時間 ホップ hop ノード node 頂点 vertex エッジ edge リンク link 辺 次数 degree 直径 diameter 故障 障害 耐障害性 冗長 fault tolerance 消失 損失 packet loss ランダムウォーク random walk ポワソン過程 poisson process スター star ツリー tree 木 リング ring 閉路 メッシュ mesh 格子 grid 完全グラフ complete graph 正則グラフ regular graph ピーターセングラフ petersen heawood ヒーウッド ホフマン シングルトン hoffman singleton ムーアグラフ moore graph デザルグ desargues 正十二面体 スケールフリー scale-free barabasi albert スモールワールド small world watts strogatz ゾーンルーティング zone routing アドホックネットワーク ad hoc p2p',
   },
   {
     id: 'sampling-theorem',
