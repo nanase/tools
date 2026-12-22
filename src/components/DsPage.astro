@@ -1,8 +1,8 @@
 ---
 /**
- * データ構造のページ（B木・ディクショナリ・赤黒木）の枠の並び。二分ヒープは並びが違うので、同じ id で binary-heap.astro に書く
+ * データ構造のページ（ディクショナリ・赤黒木）の枠の並び。B木と二分ヒープは並びが違うので、同じ id で b-tree.astro・binary-heap.astro に書く
  * 図（単独・比較）・計算量の表（一覧）・比較の表・データ構造の選択・データ・操作・計算結果・音・動作原理を、
- * 3 ページで同じ id・同じクラスで並べる。要素の id は `<id>-st` のように、根の id を前に付ける。
+ * 2 ページで同じ id・同じクラスで並べる。要素の id は `<id>-st` のように、根の id を前に付ける。
  * スタイルは styles/ds.css。site.css の後に読む必要があるので、部品ではなく各ページが ToolLayout の後に import する
  * ページごとに違う所は slot で受ける。動きは lib/algo/ds-page.ts の DsPage と、各ページの client.ts が渡す hooks
  *
@@ -19,7 +19,7 @@ import StepTransport from '@components/StepTransport.astro';
 import type { ParamDef } from '@lib/ui/param-def';
 
 interface Props {
-  /** ページの根の id（bt・dc・rb） */
+  /** ページの根の id（dc・rb） */
   id: string;
   /** 図の枠の見出し（開いたあとは client が選んだデータ構造の名前へ書き替える） */
   title: string;

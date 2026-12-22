@@ -202,7 +202,7 @@
 - 一覧は組み合わせの表にする。マス・行の名前・列の見出しから単独や比較へ移れる
 - 何を比べ、押すとどこへ移るかはページごとに違う。各ページの「画面と操作」にある
 - データ構造の 4 ページ（B木・二分ヒープ・ディクショナリ・赤黒木）は、枠の並びを `components/DsPage.astro`、共通のスタイルを `styles/ds.css` に置く
-  - 二分ヒープは操作を図の右に置くので、並びだけを `pages/binary-heap.astro` に書く。要素の id は `DsPage.astro` とそろえる
+  - 二分ヒープと B木は並びが違うので、並びだけを `pages/binary-heap.astro`・`pages/b-tree.astro` に書く。二分ヒープは操作を図の右に、B木は選択と数値を図の上に置く。要素の id は `DsPage.astro` とそろえる
   - ページごとの違いは slot とページの `style.css` に書く
   - 再生・枠の組み立て・表示の切り替えは `lib/algo/ds-page.ts` の `DsPage` が受け持ち、記録の作り方や結果の表示などページごとの違いは各ページの `client.ts` が hooks で渡す
   - 新しいページを足すときは、`ds.css` の `:is(#bt,#hp,#dc,#rb)` などの並びにそのページの id を足し、`DsPage.astro` を使うページで `ds.css` を ToolLayout の後に import する

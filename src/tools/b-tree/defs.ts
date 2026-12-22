@@ -26,7 +26,7 @@ export const defOf = (id: string): Def | undefined => DEFS.find((d) => d.id === 
 
 export const STAGES: readonly (readonly [OpKey, string, string])[] = [
   ['add', '追加', '全部を木に入れる'],
-  ['find', '検索', '根から葉へ下る'],
+  ['find', '検索', '選んだキーを探す'],
   ['range', '範囲', '続いたキーを読む'],
   ['del', '削除', '半分を消す'],
 ];
