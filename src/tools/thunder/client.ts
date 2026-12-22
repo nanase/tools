@@ -1,7 +1,7 @@
 /**
  * 雷鳴のページの入口: 入力 → 放電路・届く時刻・波形を Worker で計算 → 断面・届く量・波形・スペクトルを描く。
  * 光らせると、光った瞬間から AudioContext の時計で波面を広げ、今届いている所を断面と波形に重ねる。
- * 時間の帯を押すかドラッグすると、その時刻の様子を描き、そこから鳴らす（鳴らしている間はすぐ、止まっている間は次に光らせたとき）。
+ * 波形を押すかドラッグすると、その時刻の様子を描き、そこから鳴らす（鳴らしている間はすぐ、止まっている間は次に光らせたとき）。
  * 一時停止すると今の時刻で止まり、次はそこから鳴らす。最初からのボタンで光る前へ戻す。
  * 放電路の形はメインスレッドでもすぐ作り、計算が届く前に灰で描く（図の大きさと地面・家・聞き手を先に出す）
  */
@@ -17,22 +17,10 @@ import { ParamGroup } from '@lib/ui/param';
 import { onThemeChange } from '@lib/ui/theme';
 import { ThunderAudio } from './audio';
 import { type Branch, CH0, type ChannelSet, makeChannel, type Shape, shape, strikeCount } from './channel';
-import {
-  arrivalPts,
-  drawHist,
-  drawSection,
-  drawSpectrum,
-  drawWave,
-  fmtKm,
-  type Pal,
-  type Pts,
-  palette,
-  sectionView,
-  spectrumPeak,
-  type View,
-} from './fig';
+import { arrivalPts, drawHist, drawSpectrum, drawWave, fmtKm, type Pal, type Pts, palette, spectrumPeak } from './fig';
 import { DIST_MAX, DIST_MIN, HILL_MAX, HILL_MIN, type Key, PARAMS } from './params';
 import { audibleRange, bendRadius, SCENE0, Via } from './path';
+import { drawSection, overHill, type SecPal, sectionHeight, sectionPalette, sectionView, type View } from './section';
 import { fewPeak } from './shock';
 import type { Job, Reply } from './worker';
 
@@ -47,7 +35,7 @@ const PRE = 0.3;
 /** 音量 0 dB での、0.4 s ごとの実効値の最大（0 dBFS が 1）。100 Hz より上と全帯域の、大きくなりすぎない方に合わせる */
 const LOUD_HP = 0.14,
   LOUD_FULL = 0.35;
-/** 時間の帯をキーで動かす幅 [s] */
+/** 時刻をキーで動かす幅 [s] */
 const KEY_STEP = 0.5;
 const C = soundSpeed(AIR0.t);
 const DASH = '—';
@@ -132,7 +120,6 @@ let shown: {
     sh: Shape;
     xmin: number;
     xmax: number;
-    src: [number, number];
   } | null = null,
   sid = 0;
 /** 届いた計算の放電路の鍵と、送った計算の鍵 */
@@ -150,9 +137,9 @@ function reshape(): void {
       xmin = Math.min(xmin, b.p[i]);
       xmax = Math.max(xmax, b.p[i]);
     }
-  shown = { key, sid: ++sid, branches, sh: shape(ch), xmin, xmax, src: cloudBase(branches) };
+  shown = { key, sid: ++sid, branches, sh: shape(ch), xmin, xmax };
 }
-/** 届いた計算が今の放電路のものか（違えば放電路を灰で描き、波形は枠だけ） */
+/** 届いた計算が今の放電路のものか（違えば放電路を灰で描き、波形は目盛りだけ） */
 const ready = (): Reply | null => (cur && curKey === shown?.key ? cur : null);
 /** 次の計算が届いたら光らせる（「別の雷」を押したとき、鳴っている途中で条件を変えたとき） */
 let flashNext = false;
@@ -216,20 +203,13 @@ worker.onmessage = (e: MessageEvent<Reply>) => {
   }
 };
 
-/** 本流が雲の底に着いた点 [m]（止まっているときの道すじの始まり） */
-function cloudBase(bs: readonly Branch[]): [number, number] {
-  const p = bs[0].p;
-  for (let i = 0; i < p.length; i += 3) if (p[i + 2] >= CH0.base) return [p[i], p[i + 2]];
-  return [0, CH0.base];
-}
-
 /* ---------- 描く ---------- */
 const sec = $<HTMLCanvasElement>('#th-sec'),
   hist = $<HTMLCanvasElement>('#th-hist'),
   wave = $<HTMLCanvasElement>('#th-wave'),
   spec = $<HTMLCanvasElement>('#th-spec');
 /** 断面はいつも夜の色（.th-dk）、ほかの図はテーマの色 */
-let secPal: Pal = palette(sec),
+let secPal: SecPal = sectionPalette(sec),
   pal: Pal = palette(hist),
   theme = 0;
 /** ドラッグの間は窓を止める（指の下から聞き手が逃げないように）。dragging は動かすもの、moved はドラッグで動いたか */
@@ -238,11 +218,17 @@ let dragView: View | null = null,
   moved = false,
   /** ドラッグを始めたときに鳴っていたか */
   dragPlay = false;
-const secH = () => (sec.clientWidth < 560 ? 240 : 320);
 
 /** 断面の窓（聞き手の側の端は、聞き手と山の少し先まで） */
 const viewNow = (): View =>
-  sectionView(sec.clientWidth, secH(), lisX(), hillOn() ? hillX() : null, shown?.xmin ?? 0, shown?.xmax ?? 0);
+  sectionView(
+    sec.clientWidth,
+    sectionHeight(sec.clientWidth),
+    lisX(),
+    hillOn() ? hillX() : null,
+    shown?.xmin ?? 0,
+    shown?.xmax ?? 0,
+  );
 /** 計算が届く前の見積もり: 放電路の頂点のうち聞き手にいちばん近い所と遠い所まで、音が進む時間 [s] */
 function guess(): [number, number] {
   const d = lisX();
@@ -269,23 +255,25 @@ function draw(tau: number | null = playTau() ?? cue): void {
       branches: shown.branches,
       pts: r && pts,
       echo: r && echo,
+      r,
       view,
       base: CH0.base,
       dist: d,
       ground: gCh.value !== '0',
       hill: hillOn() ? { x: hillX(), h: V.hh } : null,
-      src: shown.src,
+      env: sCh.value,
+      terrain: tCh.value,
       strokes: r?.strokes ?? [],
       pal: secPal,
       c: C,
     },
     { tau, drag: dragView ? dragging : null },
-    `${key}|${view.x0}|${view.x1}`,
+    `${key}|${view.x0}|${view.x1}|${tCh.value}`,
   );
   const [f, l] = r ? [r.first, tEnd] : guess(),
     tr = { r, pal, t1: r ? tEnd : l + 2, first: f };
-  drawWave(wave, 96, tr, tau, key);
-  drawHist(hist, 78, tr, tau, key);
+  drawWave(wave, tr, tau, key);
+  drawHist(hist, tr, tau, key);
   timeline(tau);
 }
 function drawSpec(): void {
@@ -294,15 +282,11 @@ function drawSpec(): void {
 function timeline(tau: number | null): void {
   if (!ready() || !cur) {
     /* 前の雷の時刻を残さない */
-    for (const id of ['#th-waitbar', '#th-fill']) $(id).style.width = '0';
     $('#th-th').style.left = '0';
     txt('#th-end', '');
     return;
   }
-  const f = `${(Math.min(Math.max(tau ?? 0, 0), tEnd) / tEnd) * 100}%`;
-  $('#th-waitbar').style.width = `${(Math.min(cur.first, tEnd) / tEnd) * 100}%`;
-  $('#th-fill').style.width = f;
-  $('#th-th').style.left = f;
+  $('#th-th').style.left = `${(Math.min(Math.max(tau ?? 0, 0), tEnd) / tEnd) * 100}%`;
   trk.setAttribute('aria-valuemax', tEnd.toFixed(1));
   trk.setAttribute('aria-valuenow', (tau ?? 0).toFixed(1));
   trk.setAttribute('aria-valuetext', `光ってから ${(tau ?? 0).toFixed(1)} 秒`);
@@ -348,7 +332,7 @@ const audio = new ThunderAudio(),
   trk = $('#th-trk');
 let play: { flash: number; skip: number; r: Reply } | null = null,
   raf = 0,
-  /** 止まっている間に時間の帯で選んだ時刻 [s]（次に光らせるとそこから） */
+  /** 止まっている間に波形の上で選んだ時刻 [s]（次に光らせるとそこから） */
   cue: number | null = null;
 /** 鳴らす大きさ: 雷ごとに 100 Hz より上（と全帯域）の強さをそろえ、音量を掛ける */
 const gainOf = (r: Reply): number =>
@@ -424,35 +408,52 @@ home.addEventListener('click', () => {
   }
 });
 
-/* ---------- 時間の帯: 押す・ドラッグで時刻を選ぶ ---------- */
-let seek: { resume: boolean } | null = null;
+/* ---------- 時刻: 波形を押す・ドラッグして選ぶ ---------- */
+/** 指で横にこれだけ動くまでは、縦のスクロールかもしれないので時刻を変えない [px] */
+const SLOP = 4;
+/** on は時刻を選び始めたか、still は押した所から動いていないか、resume は離したら鳴らすか。先に置いた指だけを追う */
+let seek: { id: number; x: number; y: number; on: boolean; still: boolean; resume: boolean } | null = null;
 function seekTo(tau: number): void {
   cue = Math.min(tEnd, Math.max(0, tau));
   draw(cue);
 }
-const tauAt = (e: PointerEvent) => {
+/** ドラッグの間は音を止め、離したら鳴らしていたならそこから鳴らす */
+function seekAt(e: PointerEvent): void {
+  if (!seek) return;
+  if (!seek.on) {
+    seek.on = true;
+    seek.resume = !!play;
+    if (play) halt();
+  }
   const r = trk.getBoundingClientRect();
-  return ((e.clientX - r.left) / r.width) * tEnd;
-};
+  seekTo(((e.clientX - r.left) / r.width) * tEnd);
+}
 trk.addEventListener('pointerdown', (e) => {
-  if (!cur || busy || e.button !== 0) return;
+  if (seek || !cur || busy || e.button !== 0) return;
   trk.setPointerCapture(e.pointerId);
-  /* ドラッグの間は音を止め、離したら鳴らしていたならそこから鳴らす */
-  seek = { resume: !!play };
-  if (play) halt();
-  seekTo(tauAt(e));
+  seek = { id: e.pointerId, x: e.clientX, y: e.clientY, on: false, still: true, resume: false };
+  if (e.pointerType !== 'touch') seekAt(e);
 });
 trk.addEventListener('pointermove', (e) => {
-  if (seek) seekTo(tauAt(e));
+  if (seek?.id !== e.pointerId) return;
+  const dx = Math.abs(e.clientX - seek.x),
+    dy = Math.abs(e.clientY - seek.y);
+  if (Math.max(dx, dy) >= SLOP) seek.still = false;
+  if (seek.on || (dx >= SLOP && dx > dy)) seekAt(e);
 });
-const endSeek = () => {
-  if (!seek) return;
-  const { resume } = seek;
+const endSeek = (e: PointerEvent) => {
+  if (seek?.id !== e.pointerId) return;
+  const { on, resume } = seek;
   seek = null;
+  if (!on) return;
   if (resume && cue != null) start(cue);
   else ppState();
 };
-trk.addEventListener('pointerup', endSeek);
+trk.addEventListener('pointerup', (e) => {
+  /* 指で軽く押して離したとき */
+  if (seek?.id === e.pointerId && !seek.on && seek.still) seekAt(e);
+  endSeek(e);
+});
 trk.addEventListener('pointercancel', endSeek);
 trk.addEventListener('keydown', (e) => {
   const now = playTau() ?? cue ?? 0,
@@ -510,22 +511,13 @@ function dragTo(e: PointerEvent): void {
   if (km !== V[k]) P.set(k, km);
   else draw();
 }
-/** 押した所が山の絵の上か（崖から斜面の端まで、左右に 8 px の余裕） */
-function onHill(e: PointerEvent, v: View): boolean {
-  if (!hillOn()) return false;
-  const r = sec.getBoundingClientRect(),
-    px = e.clientX - r.left,
-    hx = v.sx(hillX()),
-    w = Math.max(10, (v.sz(0) - v.sz(V.hh)) * 1.5),
-    dir = hillX() < lisX() ? -1 : 1,
-    [a, b] = dir > 0 ? [hx, hx + w] : [hx - w, hx];
-  return px >= a - 8 && px <= b + 8 && e.clientY - r.top >= v.sz(V.hh) - 12;
-}
 sec.addEventListener('pointerdown', (e) => {
   if (!shown || e.button !== 0) return;
   dragPlay = !!play;
   dragView = viewNow();
-  dragging = onHill(e, dragView) ? 'hill' : 'lis';
+  const r = sec.getBoundingClientRect(),
+    hill = { x: hillX(), h: V.hh };
+  dragging = hillOn() && overHill(dragView, hill, lisX(), e.clientX - r.left, e.clientY - r.top) ? 'hill' : 'lis';
   moved = false;
   sec.setPointerCapture(e.pointerId);
   sec.classList.add('drag');
@@ -559,7 +551,7 @@ new ResizeObserver(() =>
 ).observe($('.a-fig'));
 new ResizeObserver(() => requestAnimationFrame(drawSpec)).observe($('.a-out'));
 const repaint = () => {
-  secPal = palette(sec);
+  secPal = sectionPalette(sec);
   pal = palette(hist);
   theme++;
   draw();
