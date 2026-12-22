@@ -20,6 +20,7 @@ import * as crp from '@lib/cards/arts/crp';
 import * as cs from '@lib/cards/arts/cs';
 import * as ct from '@lib/cards/arts/ct';
 import * as cv from '@lib/cards/arts/cv';
+import * as cw from '@lib/cards/arts/cw';
 import * as dc from '@lib/cards/arts/dc';
 import * as dm from '@lib/cards/arts/dm';
 import * as dp from '@lib/cards/arts/dp';
@@ -233,6 +234,7 @@ const ARTS = {
   fr,
   ame,
   snw,
+  cw,
 } satisfies Record<string, ArtModule>;
 
 /** 図柄のキー（data/tools.ts の ic） */

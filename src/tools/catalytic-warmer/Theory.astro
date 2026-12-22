@@ -1,0 +1,72 @@
+---
+import Cite from '@components/Cite.astro';
+import Ref from '@components/Ref.astro';
+import Refs from '@components/Refs.astro';
+
+// 動作原理と式
+---
+<h3>炎の出ない燃焼</h3>
+<p>綿に染みたベンジンが蒸発し、火口に昇ってきます。火口のガラス繊維には白金の細かい粒が付いていて、ベンジンの蒸気と空気中の酸素がその上で結び付きます。触媒があると反応は 300〜400 ℃ で進み、炎は出ません <Cite n={1} />。できるのは炎で燃やしたときと同じ水と二酸化炭素です。</p>
+<div class="eqs"><math display="block"><mrow><msub><mi mathvariant="normal">C</mi><mn>7</mn></msub><msub><mi mathvariant="normal">H</mi><mn>16</mn></msub><mo>+</mo><mn>11</mn><mspace width="0.17em"/><msub><mi mathvariant="normal">O</mi><mn>2</mn></msub><mo>→</mo><mn>7</mn><mspace width="0.17em"/><mi mathvariant="normal">C</mi><msub><mi mathvariant="normal">O</mi><mn>2</mn></msub><mo>+</mo><mn>8</mn><mspace width="0.17em"/><msub><mi mathvariant="normal">H</mi><mn>2</mn></msub><mi mathvariant="normal">O</mi></mrow></math></div>
+<p>ベンジンは何種類もの炭化水素が混ざった液体で、このページではヘプタンとして計算します。燃焼熱 <Cite n={4} /> から求めると、25 mL で出る熱は約 760 kJ、使う空気は約 220 L です。24 時間もつ <Cite n={2} /> なら、平均の発熱は約 9 W になります。</p>
+
+<h3>発熱の曲線</h3>
+<p>発熱は反応の速さ・酸素の届く速さ・ベンジンの蒸発する速さの 3 つで決まります。遅いものほど発熱を強く抑えます。</p>
+<div class="eqs"><math display="block"><mrow><mfrac><mn>1</mn><msub><mi>q</mi><mtext>発熱</mtext></msub></mfrac><mo>=</mo><mfrac><mn>1</mn><msub><mi>q</mi><mtext>反応</mtext></msub></mfrac><mo>+</mo><mfrac><mn>1</mn><msub><mi>q</mi><mtext>酸素</mtext></msub></mfrac><mo>+</mo><mfrac><mn>1</mn><msub><mi>q</mi><mtext>蒸気</mtext></msub></mfrac><mspace width="1.6em"/><msub><mi>q</mi><mtext>反応</mtext></msub><mo>∝</mo><mi>exp</mi><mo>(</mo><mo>−</mo><mfrac><mi>E</mi><mrow><mi>R</mi><mi>T</mi></mrow></mfrac><mo>)</mo></mrow></math></div>
+<p>記号: <math><mi>T</mi></math> は触媒の絶対温度、<math><mi>E</mi></math> は活性化エネルギー、<math><mi>R</mi></math> は気体定数です。</p>
+<p>触媒が冷たい間は反応がほとんど進みません。温度が上がると急に速くなり、やがて酸素とベンジンの届く速さで頭打ちになります。そのため曲線は S 字の形になります。</p>
+
+<h3>放熱の直線と釣り合い</h3>
+<p>触媒から本体へ逃げる熱は温度の差に比例します。発熱が放熱より多ければ触媒は温まり、少なければ冷めます。</p>
+<div class="eqs"><math display="block"><mrow><msub><mi>q</mi><mtext>放熱</mtext></msub><mo>=</mo><mi>G</mi><mo stretchy="false">(</mo><mi>T</mi><mo>−</mo><msub><mi>T</mi><mtext>本体</mtext></msub><mo stretchy="false">)</mo><mspace width="1.6em"/><mi>C</mi><mfrac><mrow><mi>d</mi><mi>T</mi></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac><mo>=</mo><msub><mi>q</mi><mtext>発熱</mtext></msub><mo>−</mo><msub><mi>q</mi><mtext>放熱</mtext></msub></mrow></math></div>
+<p>記号: <math><mi>G</mi></math> は熱の逃げやすさ、<math><mi>C</mi></math> は触媒の熱容量です。</p>
+<p>曲線と直線が 3 か所で交わるとき、真ん中の交点が境目です。境目より熱ければ右の交点の温度に落ち着き、冷たければ左の交点まで冷めます。初めに炎を 3〜5 秒当てる <Cite n={2} /> のは、触媒をこの境目より熱くするためです。</p>
+<p>本体が温まると放熱の直線は右へ動き、ベンジンの蒸発も増えます。そのため落ち着く温度は、室内なら初めの約 210 ℃ から 1 時間ほどで約 310 ℃ まで上がります。一度落ち着くと、周りが少し冷えても反応は続きます。</p>
+
+<h3>3 つの止まり方</h3>
+<ul class="tl">
+  <li>ベンジン切れ: 燃えるものがなくなる。給油してあぶり直すと再開する</li>
+  <li>酸素切れ: 密閉した袋の中では酸素が減るにつれて発熱が弱まり、使い切る前に止まる。空気 1 L の酸素で出る熱は約 3.5 kJ で、平均の発熱なら約 7 分で使い切る量にあたる。このページの計算では、発熱が弱まりながら続くので 10 分ほどで止まる</li>
+  <li>冷えすぎ: 放熱が発熱を上回り、触媒が境目より冷える。寒い所で立ち消えすることは、取り扱いの説明にもある <Cite n={3} /></li>
+</ul>
+<p>袋から出したときに触媒がまだ境目より熱ければ、あぶらなくても反応が戻る見込みです。これは計算からの予想で、実物では確かめていません。</p>
+
+<h3>使い捨てカイロとの違い</h3>
+<p>使い捨てカイロは、鉄がさびるときの熱で温まります。鉄は常温でもさびるので、越えなければならない温度の境目がありません。袋を開けるだけで発熱が始まり、密閉して止めた後も、袋から出せばまた温まります <Cite n={6} />。</p>
+<div class="eqs"><math display="block"><mrow><mn>4</mn><mspace width="0.17em"/><mi>Fe</mi><mo>+</mo><mn>3</mn><mspace width="0.17em"/><msub><mi mathvariant="normal">O</mi><mn>2</mn></msub><mo>+</mo><mn>6</mn><mspace width="0.17em"/><msub><mi mathvariant="normal">H</mi><mn>2</mn></msub><mi mathvariant="normal">O</mi><mo>→</mo><mn>4</mn><mspace width="0.17em"/><mi>Fe</mi><msub><mrow><mo stretchy="false">(</mo><mi>OH</mi><mo stretchy="false">)</mo></mrow><mn>3</mn></msub></mrow></math></div>
+
+<h3>白金触媒の使い道</h3>
+<p>白金の触媒を使ったカイロは、1923 年に日本で発売されました <Cite n={5} />。1998 年の長野オリンピックでは、ギリシャからの聖火の輸送に使われています。このときは容器の穴を一部ふさいで酸素を減らし、持続時間を 30 時間から 48 時間に延ばしました <Cite n={1} />。</p>
+<p>自動車の排ガスの浄化にも、白金・パラジウム・ロジウムを使う触媒があります。一酸化炭素・炭化水素・窒素酸化物を、炎を使わずに無害な気体へ変えます <Cite n={7} />。</p>
+
+<h3>出典</h3>
+<Refs>
+  <Ref for="触媒の温度・聖火の輸送">ハクキンカイロ株式会社, <a href="https://hakukin.co.jp/shiryo02/" target="_blank" rel="noopener">聖火輸送</a></Ref>
+  <Ref for="あぶる時間・温まるまでの時間・持続時間">ハクキンカイロ株式会社, <a href="https://hakukin.co.jp/faq/" target="_blank" rel="noopener">よくある質問</a></Ref>
+  <Ref for="寒い所での立ち消え">ハクキンカイロ株式会社, <a href="https://hakukin.co.jp/howto/" target="_blank" rel="noopener">ハクキンカイロの使い方</a></Ref>
+  <Ref for="ヘプタンの燃焼熱">NIST Chemistry WebBook, <a href="https://webbook.nist.gov/cgi/cbook.cgi?ID=C142825&Mask=2" target="_blank" rel="noopener">Heptane, Condensed phase thermochemistry data</a></Ref>
+  <Ref for="発売の年">ハクキンカイロ株式会社, <a href="https://hakukin.co.jp/about/" target="_blank" rel="noopener">ハクキンカイロとは</a></Ref>
+  <Ref for="使い捨てカイロの再開">ハクキンカイロ株式会社, <a href="https://hakukin.co.jp/product/" target="_blank" rel="noopener">商品一覧</a></Ref>
+  <Ref for="排ガスの浄化">MONOist, <a href="https://monoist.itmedia.co.jp/mn/spv/1702/23/news027.html" target="_blank" rel="noopener">貴金属を20%削減した排ガス触媒、トヨタが新型車に展開</a>, 2017</Ref>
+</Refs>
+
+<h3>このツールで決めたこと</h3>
+<ul class="tl">
+  <li>白金の上でヘプタンが反応する速さは文献で見つからなかったので、触媒の温度・本体の温度・持続時間が公表の値に近くなるように決めた
+    <ul class="tl">
+      <li>活性化エネルギーは 70 kJ/mol とし、反応だけなら触媒が 130 ℃ のとき 7.4 W の熱が出る</li>
+      <li>酸素の届く速さによる上限は、ふつうの空気で 13 W とする。酸素の割合に比例して下がる</li>
+      <li>蒸気の届く速さによる上限は、本体が 60 ℃ のとき 27 W とする。ヘプタンの蒸気圧の平方根に比例して変わる</li>
+    </ul>
+  </li>
+  <li>ベンジン 1 mL の熱は 30.5 kJ とする。できた水は水蒸気のまま出ていくと考え、その蒸発の熱を引いた値</li>
+  <li>触媒の熱容量は 2 J/K、本体は 250 J/K とし、それぞれの中の温度のむらは考えない</li>
+  <li>周りの温度はポケットを 30 ℃、室内を 20 ℃、雪の上を −5 ℃ とし、雪の上では本体の熱が約 3 倍、触媒の熱が約 1.5 倍逃げやすいとする</li>
+  <li>あぶる炎は 800 ℃ とする</li>
+  <li>発熱が 1.2 W を下回ったら反応が止まったとみなす</li>
+  <li>「見込み」は、袋から出したりポケットに入れたりした状態で 15 分先まで計算した結果</li>
+  <li>袋の中では酸素の量だけを数え、できた水や二酸化炭素の影響と、袋が縮むことは考えない</li>
+  <li>使い捨てカイロの発熱と鉄の量は、市販の製品の温度と持続時間に近い目安</li>
+  <li>一酸化炭素の発生と火口の劣化は扱わない</li>
+  <li>図の寸法は市販のカイロの写真からの推定で、通気孔は単純な縦の穴にした。触媒の橙は熱い所の色分けで、実物は光って見えない</li>
+</ul>
