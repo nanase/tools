@@ -195,6 +195,7 @@ export function createModel(c: ModelCtx) {
     neck().setGeo({
       L: G.L,
       frets: G.frets,
+      body: S.body,
       dh: spec.dh,
       d: specs().map((s) => s.d),
       wound: specs().map((s) => matOf(s.m).wound),

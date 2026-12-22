@@ -2,22 +2,15 @@
  * 指板と弦の図（ギターを横に倒した向き。左がヘッド、右が駒、1 弦が上）。弦を押さえる指と、弦の振動を描き、
  * 押して弾く・キーボードで弾く操作と、押したまま動かす操作（胴の上で弦をなでて弾く・押さえた弦を動かすビブラート・
  * 弾く位置の印をつかんで動かす）を受ける。振動は弦のモードの和で描き、振幅は強調できる。
- * 弦の間隔は見やすいように実際より広げて描く（横は弦長に比例）
+ * 弦の間隔は見やすいように実際より広げて描く（横は弦長に比例）。動かない部分の絵は neck-art.ts
  */
 
 import { coefAt, type Pluck, shapeOf } from '@lib/acoustics/guitar/model';
 import { fretX } from '@lib/acoustics/guitar/strings';
 import { svgEl } from '@lib/ui/dom';
 import { svgPt } from '@lib/ui/svg-point';
+import { type ArtGeo, boardEnd, H, LED_R, LED_X, neckArt, SB, SN, strY, W, X0, XB, xOf, YC } from './neck-art';
 
-/** 図の座標: 幅・高さ、ナットと駒の x、弦の中心の y、ナットと駒での弦の間隔 */
-const W = 1000,
-  H = 236,
-  X0 = 46,
-  XB = 944,
-  YC = 112,
-  SN = 24,
-  SB = 34;
 /** 弦の間隔の 1 mm を何単位で描くか（ナットの弦の間隔 8.6 mm が SN） */
 const PX_MM = SN / 8.6;
 /** 振動を描く点の数・残像を作る位相の数・足すモードの数 */
@@ -25,18 +18,7 @@ const PTS = 72,
   PHASES = 10,
   MODES = 48;
 
-export interface NeckGeo {
-  /** 弦長 [m]・フレットの数・胴とつながるフレット */
-  L: number;
-  frets: number;
-  /** サウンドホールの直径 [m] */
-  dh: number;
-  /** 弦の外径 [m] と巻弦か（1 弦から） */
-  d: readonly number[];
-  wound: readonly boolean[];
-  /** ナイロン弦のセットか（色を変える） */
-  nylon: boolean;
-}
+export type NeckGeo = ArtGeo;
 
 /** 鳴っている弦 */
 export interface Sounding {
@@ -52,9 +34,15 @@ export interface Sounding {
   xb: number;
 }
 
-/** 弾いた点から広がる輪の時間 [s] と、最大の半径（図の単位） */
-const RIP_S = 0.7,
-  RIP_R = 36;
+/** 弾いた点に出して消す丸の時間 [s] と、最大の半径（図の単位） */
+const RIP_S = 0.35,
+  RIP_R = 9;
+/** 弾く位置の印: 端の弦から延ばす長さと、三角の幅の半分・高さ */
+const POS_EXT = 16,
+  TRI_W = 8,
+  TRI_H = 13;
+/** ナットの左の、開放（○）と鳴らさない弦（×）の印の x */
+const MARK_X = X0 - 13;
 
 export interface NeckOpt {
   /**
@@ -100,19 +88,25 @@ export class Neck {
   private slow = 200;
   /** 弦ごとの弾く位置（駒から） [m] */
   private pos = [0.13, 0.13, 0.13, 0.13, 0.13, 0.13];
-  /** 弾いた点から広がる輪 */
+  /** 弾いた点に出す丸 */
   private rips: { x: number; y: number; t0: number }[] = [];
-  /** 輪を出し終えた撥弦（同じ撥弦で 2 度出さない） */
+  /** 丸を出し終えた撥弦（同じ撥弦で 2 度出さない） */
   private readonly ripped: (Pluck | null)[] = [null, null, null, null, null, null];
   private readonly gRip: SVGGElement;
   private readonly snd: (Sounding | null)[] = [null, null, null, null, null, null];
   /** これから鳴らす弦（演奏の予定。時刻の順） */
   private readonly pend: Sounding[][] = [[], [], [], [], [], []];
   private readonly gStatic: SVGGElement;
+  /** 弦: 影・巻弦の芯・本体・つや（どれも同じ形） */
+  private readonly shade: SVGPathElement[] = [];
+  private readonly core: SVGPathElement[] = [];
   private readonly lines: SVGPathElement[] = [];
+  private readonly gloss: SVGPathElement[] = [];
+  /** 振動と、木の上でも見えるように下に敷く濃い縁 */
+  private readonly edge: SVGPathElement[] = [];
   private readonly vib: SVGPathElement[] = [];
   private readonly dots: SVGCircleElement[] = [];
-  /** 弦の番号の左の、鳴っている印 */
+  /** 弦の番号の灯り（鳴っている間だけ点く） */
   private readonly leds: SVGCircleElement[] = [];
   private readonly hover: SVGRectElement;
   private readonly cursor: SVGRectElement;
@@ -140,21 +134,33 @@ export class Neck {
     this.posMk = el('g', 'nk-pos', svg);
     this.gRip = el('g', 'nk-rips', svg);
     const gs = el('g', 'nk-strs', svg);
+    for (let i = 0; i < 6; i++) this.shade.push(el('path', 'nk-ssh', gs));
     for (let i = 0; i < 6; i++) {
+      this.core.push(el('path', 'nk-sco', gs));
       this.lines.push(el('path', 'nk-s', gs));
+      this.gloss.push(el('path', 'nk-shi', gs));
+      this.edge.push(el('path', 'nk-ve', gs));
       this.vib.push(el('path', 'nk-v', gs));
     }
     const gl = el('g', 'nk-leds', svg);
     for (let i = 0; i < 6; i++) {
       const c = el('circle', 'nk-led', gl);
-      c.setAttribute('r', '4');
+      const y = strY(i, X0);
+      c.setAttribute('cx', String(LED_X));
+      c.setAttribute('cy', y.toFixed(1));
+      c.setAttribute('r', String(LED_R));
       this.leds.push(c);
+      const t = el('text', 'nk-sn', gl);
+      t.setAttribute('x', String(LED_X));
+      t.setAttribute('y', (y + 4.2).toFixed(1));
+      t.setAttribute('text-anchor', 'middle');
+      t.textContent = String(i + 1);
     }
     this.gHold = el('g', 'nk-hold', svg);
     const gd = el('g', 'nk-dots', svg);
     for (let i = 0; i < 6; i++) {
       const c = el('circle', 'nk-f', gd);
-      c.setAttribute('r', '6.5');
+      c.setAttribute('r', '8');
       c.style.display = 'none';
       this.dots.push(c);
       const t = el('text', 'nk-bd', gd);
@@ -171,13 +177,11 @@ export class Neck {
   /* ---------- 座標 ---------- */
   /** ナットからの距離 [m] → x */
   private X(xm: number): number {
-    const L = this.geo?.L ?? 0.65;
-    return X0 + (xm / L) * (XB - X0);
+    return xOf(this.geo?.L ?? 0.65, xm);
   }
   /** 弦の行（0 が上）の、x での y */
   private rowY(r: number, x: number): number {
-    const u = (x - X0) / (XB - X0);
-    return YC + (r - 2.5) * (SN + (SB - SN) * u);
+    return strY(r, x);
   }
   /** 弦の行（ヘッドを左にして、1 弦が上） */
   private row(si: number): number {
@@ -185,8 +189,7 @@ export class Neck {
   }
   /** 指板の終わり（最後のフレットの少し先） [m] */
   private boardEnd(): number {
-    const g = this.geo;
-    return g ? fretX(g.L, g.frets) + 0.008 : 0.45;
+    return this.geo ? boardEnd(this.geo) : 0.45;
   }
 
   /* ---------- 設定 ---------- */
@@ -237,62 +240,23 @@ export class Neck {
   private drawStatic(): void {
     const g = this.geo;
     if (!g) return;
-    const xe = this.X(this.boardEnd()),
-      pad = 13,
-      yTop = (x: number) => this.rowY(0, x) - pad,
-      yBot = (x: number) => this.rowY(5, x) + pad,
-      r = (g.dh / 2 / g.L) * (XB - X0),
-      hx = xe + r + 8,
-      join = this.X(fretX(g.L, g.nylon ? 12 : 14));
-    let h = '';
-    /* 表板・サウンドホールとロゼッタ・駒 */
-    h += `<rect class="nk-top" x="${join.toFixed(1)}" y="0" width="${(W - join).toFixed(1)}" height="${H}"/>`;
-    h += `<path class="nk-edge" d="M${join.toFixed(1)} 0V${H}"/>`;
-    for (const k of [16, 11, 7])
-      h += `<circle class="nk-ros" cx="${hx.toFixed(1)}" cy="${YC}" r="${(r + k).toFixed(1)}"/>`;
-    h += `<circle class="nk-hole" cx="${hx.toFixed(1)}" cy="${YC}" r="${r.toFixed(1)}"/>`;
-    const by0 = yTop(XB) - 6,
-      by1 = yBot(XB) + 6;
-    h += `<rect class="nk-br" x="${XB - 10}" y="${by0.toFixed(1)}" width="34" height="${(by1 - by0).toFixed(1)}" rx="4"/>`;
-    h += `<path class="nk-sad" d="M${XB} ${(by0 + 4).toFixed(1)}V${(by1 - 4).toFixed(1)}"/>`;
-    /* ヘッドの端・指板・フレット・ナット */
-    h += `<path class="nk-head" d="M0 ${(yTop(X0) - 6).toFixed(1)}H${X0}V${(yBot(X0) + 6).toFixed(1)}H0Z"/>`;
-    h += `<path class="nk-board" d="M${X0} ${yTop(X0).toFixed(1)}L${xe.toFixed(1)} ${yTop(xe).toFixed(1)}V${yBot(xe).toFixed(1)}L${X0} ${yBot(X0).toFixed(1)}Z"/>`;
-    const marks = [3, 5, 7, 9, 15, 17, 19].filter((n) => n <= g.frets);
-    for (const n of marks) {
-      const x = this.X((fretX(g.L, n - 1) + fretX(g.L, n)) / 2);
-      h += `<circle class="nk-in" cx="${x.toFixed(1)}" cy="${YC}" r="3.2"/>`;
-    }
-    {
-      const x = this.X((fretX(g.L, 11) + fretX(g.L, 12)) / 2);
-      h += `<circle class="nk-in" cx="${x.toFixed(1)}" cy="${(YC - 1.5 * SN).toFixed(1)}" r="3.2"/><circle class="nk-in" cx="${x.toFixed(1)}" cy="${(YC + 1.5 * SN).toFixed(1)}" r="3.2"/>`;
-    }
-    for (let n = 1; n <= g.frets; n++) {
-      const x = this.X(fretX(g.L, n));
-      h += `<path class="nk-fr" d="M${x.toFixed(1)} ${yTop(x).toFixed(1)}V${yBot(x).toFixed(1)}"/>`;
-    }
-    h += `<path class="nk-nut" d="M${X0} ${(yTop(X0) - 2).toFixed(1)}V${(yBot(X0) + 2).toFixed(1)}"/>`;
-    /* フレットの番号 */
-    for (const n of [0, ...marks, 12].sort((a, b) => a - b)) {
-      const x = n ? this.X((fretX(g.L, n - 1) + fretX(g.L, n)) / 2) : X0 / 2,
-        y = Math.max(yBot(x), yBot(X0)) + 15;
-      h += `<text class="nk-n" x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle">${n}</text>`;
-    }
-    /* 弦の番号（ヘッドの側） */
-    for (let si = 0; si < 6; si++)
-      h += `<text class="nk-sn" x="${X0 - 10}" y="${(this.rowY(this.row(si), X0) + 3.5).toFixed(1)}" text-anchor="end">${si + 1}</text>`;
-    this.gStatic.innerHTML = h;
+    this.gStatic.innerHTML = neckArt(g);
     for (let si = 0; si < 6; si++) {
-      this.leds[si].setAttribute('cx', '14');
-      this.leds[si].setAttribute('cy', this.rowY(this.row(si), X0).toFixed(1));
       /* 線の太さ: 細い弦はおよそ外径に比例、太い弦はさらに太く（0.5 mm を超えた分を強める） */
       const dm = g.d[si] * 1000,
-        w = Math.max(1, 2.2 * dm * (1 + 0.7 * Math.max(0, dm - 0.5)));
-      this.lines[si].style.strokeWidth = w.toFixed(2);
-      /* 振動している弦も同じ太さで描く */
-      this.vib[si].style.strokeWidth = w.toFixed(2);
+        w = 1.1 * Math.max(1, 2.2 * dm * (1 + 0.7 * Math.max(0, dm - 0.5))),
+        wv = Math.max(1.2, 0.9 * w),
+        width = (e: SVGElement, v: number) => {
+          e.style.strokeWidth = v.toFixed(2);
+        };
+      for (const e of [this.shade[si], this.core[si], this.lines[si]]) width(e, w);
+      width(this.gloss[si], 0.28 * w);
+      /* 振動している弦も同じくらいの太さで描く */
+      width(this.vib[si], wv);
+      width(this.edge[si], wv + 2.2);
+      this.core[si].style.display = g.wound[si] ? '' : 'none';
       this.lines[si].classList.toggle('wd', g.wound[si]);
-      this.lines[si].classList.toggle('ny', g.nylon && !g.wound[si]);
+      this.lines[si].classList.toggle('ny', g.nylon);
     }
     this.drawPos();
     this.drawHold();
@@ -307,11 +271,11 @@ export class Neck {
         return [x, this.rowY(this.row(si), x)];
       }),
       ext = (a: number[], b: number[], k: number) => [a[0] + (a[0] - b[0]) * k, a[1] + (a[1] - b[1]) * k],
-      top = ext(pt[0], pt[1], 16 / Math.max(1, pt[1][1] - pt[0][1])),
-      bot = ext(pt[5], pt[4], 16 / Math.max(1, pt[5][1] - pt[4][1])),
+      top = ext(pt[0], pt[1], POS_EXT / Math.max(1, pt[1][1] - pt[0][1])),
+      bot = ext(pt[5], pt[4], POS_EXT / Math.max(1, pt[5][1] - pt[4][1])),
       [bx, by] = bot;
-    this.hnd = { top, p0: pt[0], p5: pt[5], bot, tri: [bx, by + 4.5] };
-    this.posMk.innerHTML = `<path class="nk-pl" d="M${[top, ...pt, bot].map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L')}"/><path class="nk-pm" d="M${(bx - 5).toFixed(1)} ${(by + 8).toFixed(1)}L${bx.toFixed(1)} ${(by + 1).toFixed(1)}L${(bx + 5).toFixed(1)} ${(by + 8).toFixed(1)}Z"/>`;
+    this.hnd = { top, p0: pt[0], p5: pt[5], bot, tri: [bx, by + 1 + TRI_H / 2] };
+    this.posMk.innerHTML = `<path class="nk-pl" d="M${[top, ...pt, bot].map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L')}"/><path class="nk-pm" d="M${(bx - TRI_W).toFixed(1)} ${(by + 1 + TRI_H).toFixed(1)}L${bx.toFixed(1)} ${(by + 1).toFixed(1)}L${(bx + TRI_W).toFixed(1)} ${(by + 1 + TRI_H).toFixed(1)}Z"/>`;
   }
   /** 図の座標 (x, y) が弾く位置の印のつかむ所か（弦の上は弾くので除く） */
   private onHandle(x: number, y: number): boolean {
@@ -331,13 +295,13 @@ export class Neck {
     return x >= this.X(this.boardEnd()) && x <= XB;
   }
 
-  /** 弾いた点から広がる輪を描く。描くものが残っていれば true */
+  /** 弾いた点の丸を描く。描くものが残っていれば true */
   private drawRips(now: number): boolean {
     this.rips = this.rips.filter((r) => now - r.t0 < RIP_S);
     let h = '';
     for (const r of this.rips) {
       const u = Math.max(0, now - r.t0) / RIP_S;
-      h += `<circle class="nk-rip" cx="${r.x.toFixed(1)}" cy="${r.y.toFixed(1)}" r="${(3 + RIP_R * u ** 0.6).toFixed(1)}" opacity="${(1 - u).toFixed(3)}"/>`;
+      h += `<circle class="nk-rip" cx="${r.x.toFixed(1)}" cy="${r.y.toFixed(1)}" r="${(3 + (RIP_R - 3) * u ** 0.5).toFixed(1)}" opacity="${(1 - u).toFixed(3)}"/>`;
     }
     if (this.gRip.innerHTML !== h) this.gRip.innerHTML = h;
     return this.rips.length > 0;
@@ -345,11 +309,14 @@ export class Neck {
 
   /**
    * コードの形: 押さえる点（輪）、セーハ（最も低いフレットを細い弦から太い側へ渡す帯）、
-   * ナットのすぐ右に開放（○）と鳴らさない弦（×）
+   * ナットの左に開放（○）と鳴らさない弦（×）。鳴らさない弦は薄くする
    */
   private drawHold(): void {
     const g = this.geo,
       h = this.hold;
+    for (let si = 0; si < 6; si++)
+      for (const e of [this.shade[si], this.core[si], this.lines[si], this.gloss[si]])
+        e.classList.toggle('nk-mute', !!h && h.f[si] < 0);
     if (!g || !h) {
       this.gHold.innerHTML = '';
       return;
@@ -367,10 +334,10 @@ export class Neck {
       const r = this.row(si);
       if (f > 0) {
         const x = fx(f);
-        s += `<circle class="nk-h" cx="${x.toFixed(1)}" cy="${this.rowY(r, x).toFixed(1)}" r="6.5"/>`;
+        s += `<circle class="nk-h" cx="${x.toFixed(1)}" cy="${this.rowY(r, x).toFixed(1)}" r="8"/>`;
       } else {
-        const x = X0 + 9,
-          y = this.rowY(r, x);
+        const x = MARK_X,
+          y = this.rowY(r, X0);
         s +=
           f < 0
             ? `<path class="nk-hx" d="M${x - 3.5} ${(y - 3.5).toFixed(1)}l7 7m0 -7l-7 7"/>`
@@ -380,11 +347,19 @@ export class Neck {
     this.gHold.innerHTML = s;
   }
 
+  /** 弦の振動していない部分を描く（空なら消す） */
+  private still(si: number, d: string): void {
+    for (const e of [this.shade[si], this.core[si], this.lines[si], this.gloss[si]]) e.setAttribute('d', d);
+  }
+  private wave(si: number, d: string): void {
+    this.edge[si].setAttribute('d', d);
+    this.vib[si].setAttribute('d', d);
+  }
   /** 弦をまっすぐに描く（鳴っていない弦） */
   private straight(si: number): void {
     const r = this.row(si);
-    this.lines[si].setAttribute('d', `M${X0} ${this.rowY(r, X0).toFixed(2)}L${XB} ${this.rowY(r, XB).toFixed(2)}`);
-    this.vib[si].setAttribute('d', '');
+    this.still(si, `M${X0} ${this.rowY(r, X0).toFixed(2)}L${XB} ${this.rowY(r, XB).toFixed(2)}`);
+    this.wave(si, '');
     this.dots[si].style.display = this.bendLb[si].style.display = 'none';
   }
   private drawIdle(): void {
@@ -439,8 +414,8 @@ export class Neck {
       bv = s.fret > 0 && now < s.damp ? this.bendV[si] : null,
       dy = bv?.dy ?? 0;
     /* ナット側（押さえた点まで）はまっすぐ */
-    this.lines[si].setAttribute(
-      'd',
+    this.still(
+      si,
       s.fret > 0 ? `M${X0} ${this.rowY(r, X0).toFixed(2)}L${xf.toFixed(2)} ${(this.rowY(r, xf) + dy).toFixed(2)}` : '',
     );
     const xs: number[] = [],
@@ -481,7 +456,7 @@ export class Neck {
       for (let j = PTS; j >= 0; j--) d += `L${sx(j)} ${(base[j] - lo[j] * k).toFixed(2)}`;
       d += 'Z';
     }
-    this.vib[si].setAttribute('d', d);
+    this.wave(si, d);
     this.vib[si].classList.toggle('band', this.mode !== 'slow');
     /* 押さえている指 */
     const dot = this.dots[si],
@@ -497,7 +472,7 @@ export class Neck {
         const t = `${bv.c > 0 ? '+' : '−'}${Math.abs(bv.c).toFixed(1)} セント`;
         if (lb.textContent !== t) lb.textContent = t;
         lb.setAttribute('x', x.toFixed(1));
-        lb.setAttribute('y', (dy > 0 ? y - 11 : y + 18).toFixed(1));
+        lb.setAttribute('y', (dy > 0 ? y - 13 : y + 20).toFixed(1));
         lb.style.display = '';
       } else lb.style.display = 'none';
     } else dot.style.display = lb.style.display = 'none';

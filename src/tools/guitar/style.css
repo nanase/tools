@@ -69,56 +69,79 @@
 
 /* 指板と弦。狭い画面では横にスクロールする */
 .nkw{overflow-x:auto;overscroll-behavior-x:contain;border:1px solid var(--line);border-radius:var(--r);background:var(--screen);box-shadow:inset 0 1px 3px rgb(0 0 0 / .12)}
-/* 指板の図の色。ライトは指板を中間の明るさにして、暗い弦を指板と表板のどちらの上でも見えるようにする */
-.nkw{--nk-top:var(--inset);--nk-head:var(--rail-2);--nk-board:#b4bab0;--nk-fr:#f4f5f1;--nk-fr-o:1;--nk-in:#f4f5f1;--nk-in-o:.9;--nk-nut:var(--surface);--nk-hole:var(--rail);--nk-s:#3b434a;--nk-ny:#4f5860;--nk-wd:#262c31}
-/* ダーク: 指板と表板を表示窓の地より明るくして、穴（暗い）と分ける */
+/* 指板の図の色。木・骨・金属の素材の色で描く。ダークは木を暗くする。振動は木と穴のどちらの上でも見えるように、
+   配色によらず明るい黄色に濃い縁を付ける */
+.nkw,.a-neck .sbar{--nk-v:#ffcf4a;--nk-ve:#3a1f0c}
+.nkw{--nk-top:#ecd2a0;--nk-top2:#d9b67c;--nk-gr:#8a5a22;--nk-on:#4a3218;--nk-onh:#ecd2a0;--nk-wood:#4c3429;--nk-wood2:#33221b;--nk-blk:#5a3e31;--nk-fr:#f4f2ea;--nk-fr2:#83868a;--nk-bone:#f3ead2;--nk-hole:#120d0b;--nk-lamp:#e2571a;--nk-lamp-off:#5b463a}
 @media (--dark){
-  .nkw{--nk-top:var(--surface);--nk-board:var(--rail-2);--nk-fr:var(--rail-ink-2);--nk-fr-o:.8;--nk-in:var(--rail-ink-2);--nk-in-o:.45;--nk-hole:#000;--nk-s:var(--ink-2);--nk-ny:var(--ink-3);--nk-wd:var(--ink-2)}
+  .nkw{--nk-top:#a9875a;--nk-top2:#846540;--nk-on:#fff4dc;--nk-onh:#4a3218;--nk-wood:#33241d;--nk-wood2:#1e1511;--nk-blk:#3f2d24}
 }
+.a-neck .sw{background:var(--nk-v);box-shadow:0 0 0 1px var(--nk-ve)}
 .neck{display:block;width:100%;min-width:600px;height:auto;touch-action:pan-x pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 .neck:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
-.nk-top{fill:var(--nk-top)}
-.nk-edge{stroke:var(--line-2);stroke-width:1}
-.nk-ros{fill:none;stroke:var(--line-2);stroke-width:1.2}
-.nk-hole{fill:var(--nk-hole)}
-.nk-br{fill:var(--rail-2)}
-.nk-sad{stroke:var(--surface);stroke-width:2.5;stroke-linecap:round}
-.nk-head{fill:var(--nk-head)}
-.nk-board{fill:var(--nk-board)}
-.nk-in{fill:var(--nk-in);opacity:var(--nk-in-o)}
-.nk-fr{stroke:var(--nk-fr);stroke-width:1.6;opacity:var(--nk-fr-o)}
-.nk-nut{stroke:var(--nk-nut);stroke-width:5;stroke-linecap:round}
-.nk-n{fill:var(--ink-3);font:500 10px var(--mono)}
-.nk-sn{fill:var(--rail-ink-2);font:700 10px var(--mono)}
-/* 鳴っている弦の印（LED と同じ色） */
-.nk-led{fill:var(--led-off)}
-.nk-led.on{fill:var(--accent);filter:drop-shadow(0 0 3px var(--accent))}
-.nk-pl{stroke:var(--ink-3);stroke-width:1;stroke-dasharray:3 3;opacity:.7}
-.nk-pm{fill:var(--ink-3)}
+.nk-shd{opacity:.28}
+.nk-gr{fill:none;stroke:var(--nk-gr)}
+.nk-gw{fill:none;stroke:var(--nk-hole);stroke-width:1.2}
+.nk-bnd{fill:none;stroke:var(--nk-wood2);stroke-width:9}
+.nk-bnd.in{stroke:var(--nk-bone);stroke-width:2.2}
+/* ロゼッタ: 濃い輪に寄せ木の模様、内と外に細い線 */
+.nk-ros{fill:none}
+.nk-ros.nk-r0{stroke:var(--nk-wood2);stroke-width:17}
+.nk-ros.nk-r1{stroke:#c9a35e;stroke-width:9;stroke-dasharray:3 3}
+.nk-ros.nk-r2{stroke:#8a3b22;stroke-width:4;stroke-dasharray:3 9}
+.nk-ros.nk-r3{stroke:var(--nk-bone);stroke-width:1.2}
+.nk-hole,.nk-slot,.nk-tieh{fill:var(--nk-hole)}
+.nk-bone{fill:var(--nk-bone);stroke:#a89c7e;stroke-width:.6}
+.nk-blk{fill:var(--nk-blk);stroke:var(--nk-wood2)}
+.nk-tie{fill:none;stroke:#e8dcc0;stroke-width:1.4}
+.nk-pin{fill:var(--nk-bone);stroke:#6e6048}
+.nk-rol{fill:#e9dfc6;stroke:#8b7c5f;stroke-width:.8}
+.nk-post{fill:#c9cdd0;stroke:#5f6467;stroke-width:1.2}
+.nk-in{fill:#dfe3dc;stroke:#8f9690;stroke-width:.7}
+/* フレットの番号。胴の上は木の色の縁取りを付ける */
+.nk-n{fill:var(--ink-3);font:500 11px var(--mono)}
+.nk-n.on{fill:var(--nk-on);stroke:var(--nk-onh);stroke-width:3px;paint-order:stroke;font-weight:700}
+/* 弦の番号の灯り。鳴っている間だけ点く */
+.nk-led{fill:var(--nk-lamp-off);stroke:#d9c7a8;stroke-width:1.1}
+.nk-led.on{fill:var(--nk-lamp);stroke:#fff4e4;filter:drop-shadow(0 0 3px var(--nk-lamp))}
+.nk-sn{fill:#fff;font:700 12px var(--mono);pointer-events:none}
+/* 弾く位置の印。木と穴のどちらの上でも見えるように、明るい破線に影を付ける */
+.nk-pl{fill:none;stroke:#a9d0ff;stroke-width:1.5;stroke-dasharray:4 3;filter:drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000)}
+.nk-pm{fill:#2a64b0;stroke:#fff;stroke-width:1.5;paint-order:stroke}
 /* 弾く位置の印の、つかめる所に乗ったとき・動かしている間 */
-.nk-pos.hot .nk-pl{stroke:var(--focus);opacity:1}
-.nk-pos.hot .nk-pm{fill:var(--focus)}
+.nk-pos.hot .nk-pl{stroke:#fff;stroke-width:2}
+.nk-pos.hot .nk-pm{fill:#4b8fe8}
 /* 押さえているコードの形: 押さえる点（輪）・セーハ・開放（○）・鳴らさない弦（×） */
 .nk-hold{pointer-events:none}
-.nk-h{fill:none;stroke:var(--accent);stroke-width:2}
-.nk-hb{stroke:var(--accent);stroke-opacity:.35;stroke-width:11;stroke-linecap:round}
-.nk-hx{stroke:var(--ink-2);stroke-width:1.8;stroke-linecap:round}
-.nk-ho{fill:none;stroke:var(--ink-2);stroke-width:1.4}
+.nk-hx,.nk-ho{filter:drop-shadow(0 0 1.5px #000) drop-shadow(0 0 1px #000)}
+.nk-h{fill:none;stroke:#ff9a5c;stroke-width:2}
+.nk-hb{stroke:#ff9a5c;stroke-opacity:.45;stroke-width:12;stroke-linecap:round}
+.nk-hx{stroke:var(--nk-bone);stroke-width:1.8;stroke-linecap:round}
+.nk-ho{fill:none;stroke:var(--nk-bone);stroke-width:1.4}
 /* 左手で弦を動かしている間の、音の高さの変化 */
 .nk-bd{fill:var(--ink);stroke:var(--surface);stroke-width:3px;paint-order:stroke;font:700 10.5px var(--mono);pointer-events:none}
-/* 弾いた点から広がる輪（振動と同じ信号色） */
-.nk-rip{fill:none;stroke:var(--ch1);stroke-width:2;pointer-events:none}
-/* 弦: プレーンは淡く、巻弦は濃く細かい刻みを付ける */
-.nk-s{fill:none;stroke:var(--nk-s);stroke-linecap:round}
-.nk-s.ny{stroke:var(--nk-ny)}
-.nk-s.wd{stroke:var(--nk-wd);stroke-dasharray:1.2 .8}
-.nk-strs .nk-s{stroke-width:1.6}
-/* 振動（信号色）: 残像は帯、スローは線 */
-.nk-v{fill:none;stroke:var(--ch1);stroke-width:1.8;stroke-linejoin:round}
-.nk-v.band{fill:var(--ch1);fill-opacity:.32;stroke-width:1;stroke-opacity:.8}
-.nk-f{fill:var(--accent);stroke:var(--surface);stroke-width:1.5;filter:drop-shadow(0 0 3px var(--accent))}
-.nk-hv{fill:var(--focus);opacity:.13;pointer-events:none}
-.nk-cur{fill:none;stroke:var(--focus);stroke-width:2;pointer-events:none}
+/* 弾いた点に出して消す丸 */
+.nk-rip{fill:var(--nk-v);stroke:var(--nk-ve);pointer-events:none}
+/* 弦: ナイロン・スチール・巻弦（銀はナイロン弦のセット、銅はスチール弦のセット）。巻弦は芯の上に細かい刻みを付ける */
+.nk-s,.nk-hs{fill:none;stroke:#c9cdd0;stroke-linecap:round}
+.nk-s.ny,.nk-hs.ny{stroke:#efe4cb}
+.nk-s.wd,.nk-hs.wd{stroke:#d29a5a}
+.nk-s.wd.ny,.nk-hs.wd.ny{stroke:#cfc7b4}
+.nk-s.wd{stroke-linecap:butt;stroke-dasharray:1.5 1}
+.nk-ssh,.nk-sco,.nk-shi{fill:none}
+.nk-ssh{stroke:#000;opacity:.3;transform:translateY(3.5px)}
+.nk-sco{stroke:#6b5636}
+.nk-shi{stroke:#fff;opacity:.75;transform:translateY(-.4px)}
+.nk-strs .nk-mute{opacity:.35}
+.nk-strs .nk-ssh.nk-mute{opacity:.1}
+/* 振動: 残像は面、スローは線 */
+.nk-v,.nk-ve{fill:none;stroke-linejoin:round}
+.nk-v{stroke:var(--nk-v)}
+.nk-v.band{fill:var(--nk-v);fill-opacity:.42}
+.nk-ve{stroke:var(--nk-ve);stroke-opacity:.75}
+.nk-f{fill:var(--nk-lamp);stroke:#fff4e4;stroke-width:1.5;filter:drop-shadow(0 0 3px var(--nk-lamp))}
+.nk-hv{fill:#fff;opacity:.2;pointer-events:none}
+.nk-cur{fill:none;stroke:#9cc0f0;stroke-width:2.5;pointer-events:none}
 .nk-note{margin-left:auto}
 @media (--max-559){.nk-note{margin-left:0}}
 
