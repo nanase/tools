@@ -1,6 +1,6 @@
 /**
  * 固有運動のページの星の表（public/proper-motion/stars.bin）・星座と天の川（public/proper-motion/sky.json）・
- * しくみとカードの図柄で使う星（src/lib/cards/shared/proper-motion-fixed.ts）を作る。
+ * しくみの図で使う星（src/tools/proper-motion/fixed.ts）を作る。
  *
  *   bun run data:proper-motion [置き場]
  *
@@ -32,7 +32,7 @@ import { cacheDir, download } from './lib/cache';
 const HYG = 'https://raw.githubusercontent.com/astronexus/HYG-Database/main/hyg/v3/hyg_v38.csv.gz';
 const D3 = 'https://raw.githubusercontent.com/ofrohn/d3-celestial/master/data/';
 const OUT = new URL('../public/proper-motion/', import.meta.url);
-const OUT_FIX = new URL('../src/lib/cards/shared/proper-motion-fixed.ts', import.meta.url);
+const OUT_FIX = new URL('../src/tools/proper-motion/fixed.ts', import.meta.url);
 /** 表に入れる星の暗さの限り */
 const LIM = 8.0;
 /** 天の川に数える星の等級 */
@@ -325,7 +325,7 @@ writeFileSync(new URL('stars.bin', OUT), buf);
 const sky: SkyJson = { cons: CONS, lines, names, bay, aster, mw: mw.toString('base64') };
 writeFileSync(new URL('sky.json', OUT), JSON.stringify(sky));
 
-/* しくみとカードの図柄で使う星: 位置 [pc] と速度 [pc/千年] と等級 */
+/* しくみの図で使う星: 位置 [pc] と速度 [pc/千年] と等級 */
 const FIX = [
   'ドゥーベ',
   'メラク',
@@ -353,7 +353,7 @@ const fix = FIX.map((nm) => {
 });
 writeFileSync(
   OUT_FIX,
-  `/** しくみの図とカードの図柄で使う星（scripts/proper-motion.ts が作る）。[名前, J2000 の位置 pc, 速度 pc/千年, 等級] */\nexport const FIXED: readonly (readonly [string, readonly [number, number, number], readonly [number, number, number], number])[] = [\n${fix.join('\n')}\n];\n`,
+  `/** しくみの図で使う星（scripts/proper-motion.ts が作る）。[名前, J2000 の位置 pc, 速度 pc/千年, 等級] */\nexport const FIXED: readonly (readonly [string, readonly [number, number, number], readonly [number, number, number], number])[] = [\n${fix.join('\n')}\n];\n`,
 );
 console.log(
   `星 ${N}（${buf.length} バイト）・星座線の頂点の外れ ${far}・名前 ${Object.keys(names).length}・天の川の星 ${faint.length}`,

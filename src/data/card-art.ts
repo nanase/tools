@@ -1,7 +1,7 @@
 /**
  * カードの図柄の索引（ビルド時だけ使い、ブラウザへは送らない）。
- * 図柄は 1 図柄 1 ファイルで、lib/cards/arts/<キー>.ts にある。ツールの本体を使う図柄だけは、そのツールのフォルダの
- * card-<キー>.ts に置く（lib から tools を読まないため）。共有の部品は lib/cards/draw.ts にある。
+ * 図柄は 1 図柄 1 ファイルで、lib/cards/arts/<キー>.ts にある。ツールの本体を使う図柄を作るときは、そのツールのフォルダの
+ * card-<キー>.ts に置く（lib から tools を読まないため。今はない）。共有の部品は lib/cards/draw.ts にある。
  * ビルド時（ToolCard・メニュー）と scripts/og-image.ts とテストは、この索引から全部を読む。
  * ブラウザはこの索引を読まず、マウスを乗せた図柄のファイルだけを読む（scripts/card-motion.ts）
  */
@@ -20,6 +20,7 @@ import * as crp from '@lib/cards/arts/crp';
 import * as cs from '@lib/cards/arts/cs';
 import * as ct from '@lib/cards/arts/ct';
 import * as cv from '@lib/cards/arts/cv';
+import * as dc from '@lib/cards/arts/dc';
 import * as dm from '@lib/cards/arts/dm';
 import * as dp from '@lib/cards/arts/dp';
 import * as eg from '@lib/cards/arts/eg';
@@ -78,6 +79,7 @@ import * as prl from '@lib/cards/arts/prl';
 import * as pt from '@lib/cards/arts/pt';
 import * as pz from '@lib/cards/arts/pz';
 import * as qr from '@lib/cards/arts/qr';
+import * as rb from '@lib/cards/arts/rb';
 import * as rl from '@lib/cards/arts/rl';
 import * as rm from '@lib/cards/arts/rm';
 import * as rr from '@lib/cards/arts/rr';
@@ -117,8 +119,6 @@ import * as wv from '@lib/cards/arts/wv';
 import * as xo from '@lib/cards/arts/xo';
 import * as zt from '@lib/cards/arts/zt';
 import type { Art, ArtModule } from '@lib/cards/draw';
-import * as dc from '../tools/dictionary/card-dc';
-import * as rb from '../tools/red-black-tree/card-rb';
 
 const ARTS = {
   sq,

@@ -4,7 +4,7 @@
 
 | データ | ファイル | ライセンス |
 | --- | --- | --- |
-| [星](#星hyg) | [public/proper-motion/stars.bin](../../../public/proper-motion/stars.bin)・[proper-motion-fixed.ts](../../lib/cards/shared/proper-motion-fixed.ts) | CC BY-SA 4.0 |
+| [星](#星hyg) | [public/proper-motion/stars.bin](../../../public/proper-motion/stars.bin)・[fixed.ts](fixed.ts)・カードの図柄の [pm.ts](../../lib/cards/arts/pm.ts)（`fixed.ts` の 7 星から計算した今と 10 万年後の位置） | CC BY-SA 4.0 |
 | [天の川](#天の川) | [public/proper-motion/sky.json](../../../public/proper-motion/sky.json) の `mw` | CC BY-SA 4.0（HYG から作った） |
 | [星座線と星座名](#星座線と星座名d3-celestial) | [public/proper-motion/sky.json](../../../public/proper-motion/sky.json) の `cons`・`lines` | BSD 3-Clause |
 | [長期の歳差](#長期の歳差) | [src/lib/astro/ltp.ts](../../lib/astro/ltp.ts) | 論文の式 |

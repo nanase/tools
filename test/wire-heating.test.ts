@@ -169,9 +169,12 @@ describe('基板', () => {
 });
 
 describe('カードの図柄', () => {
-  it('1 周で元の絵に戻り、止まった絵に点がある', () => {
+  it('1 周で元の絵に戻り、電線の中を電流の粒が進む', () => {
     expect(ART.wh(LOOP.wh)).toBe(ART.wh(0));
-    expect(ART.wh(0)).toContain('<circle class="fa"');
+    const grains = (t: number): number[] =>
+      [...ART.wh(t).matchAll(/<circle class="hd" cx="([\d.]+)"/g)].map((m) => +m[1]);
+    expect(grains(0)).toHaveLength(8);
+    expect(grains(0.3)[0]).toBeGreaterThan(grains(0)[0]);
   });
 });
 

@@ -63,6 +63,6 @@ describe('太陽系', () => {
 
   it('しくみの工程とカードの図柄がある', () => {
     expect(STEPS.length).toBe(4);
-    expect(ART.ss(0)).toMatch(/<circle/);
+    expect(ART.ss(0)).toMatch(/<ellipse/);
   });
 });

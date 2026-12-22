@@ -1,43 +1,57 @@
-import { mod, P } from '../draw';
+import { mod, P, r1 } from '../draw';
 
-export const loop = 4;
+export const loop = 6;
 
-/* カルノー図: 4×4 の図の中央の 4 マス（ch1）と四隅の 4 マス（ch2）の囲みと、同じ色の AND 2 個・OR・ランプ。
-     押したマスの太い枠が動き、そのマスを覆う囲みの AND の出力とランプが光る（2 コマ/s、8 コマで 1 周） */
+const X0 = 11,
+  CW = 26,
+  Y0 = 9,
+  CH = 18;
+/** 列の符号（00・01・11・10）と、行ごとの値 */
+const COLS = ['00', '01', '11', '10'],
+  V = ['0010', '0111'];
+/** 囲み [線, 塗り, 始めのマスの左上, 伸びる向き, 内側への寄せ] */
+const GRP: [string, string, number, number, 'h' | 'v', number][] = [
+  ['kr', 'ka', 2, 0, 'v', 2.1],
+  ['b', 'fb', 1, 1, 'h', 3.6],
+  ['a', 'fa', 2, 1, 'h', 1.6],
+];
+const num = (v: string, x: number, y: number, h: number, c: string): string =>
+  v === '1'
+    ? P(c, `M${r1(x - h * 0.45)} ${r1(y - h * 0.6)}L${r1(x + h * 0.1)} ${r1(y - h)}V${r1(y + h)}`)
+    : `<rect class="${c}" x="${r1(x - h * 0.6)}" y="${r1(y - h)}" width="${r1(h * 1.2)}" height="${r1(2 * h)}" rx="${r1(h * 0.6)}"/>`;
+
+/* カルノー図: 3 入力の多数決。横は 2 つの入力をグレイコードの順（00・01・11・10）に、縦は残りの入力の 0・1 に並べる。
+   1 が 2 つ並ぶ所を囲むと 1 つの項になり、3 つの囲みで全部の 1 を覆う。真ん中の 1 はどの囲みにも入る */
 export function art(t: number): string {
-  const x0 = 4,
-    y0 = 4,
-    cs = 10,
-    V = ['1001', '0110', '0110', '1001'];
-  const PATH: readonly [number, number][] = [
-    [1, 1],
-    [0, 1],
-    [3, 3],
-    [1, 2],
-    [2, 0],
-    [0, 0],
-    [2, 2],
-    [3, 1],
-  ];
-  const [r, c] = PATH[mod(Math.floor(t * 2 + 1e-9), 8)];
-  const inA = r >= 1 && r <= 2 && c >= 1 && c <= 2,
-    inB = (r === 0 || r === 3) && (c === 0 || c === 3),
-    y = inA || inB;
-  let g = '';
-  for (let i = 1; i < 4; i++) g += `M${x0} ${y0 + i * cs}h40M${x0 + i * cs} ${y0}v40`;
-  let s = P('c t', g) + P('c', `M${x0} ${y0}h40v40h-40Z`);
-  for (let ri = 0; ri < 4; ri++)
-    for (let ci = 0; ci < 4; ci++)
-      if (V[ri][ci] === '1')
-        s += `<rect class="fc" x="${x0 + ci * cs + 2.6}" y="${y0 + ri * cs + 2.6}" width="4.8" height="4.8"/>`;
-  /* 中央の囲みと、端で開いた四隅の囲み */
-  s += `<rect class="a" x="15.6" y="15.6" width="16.8" height="16.8" rx="2.5"/>`;
-  s += P('b', 'M1.5 12.4H12.4V1.5M46.5 12.4H35.6V1.5M1.5 35.6H12.4V46.5M46.5 35.6H35.6V46.5');
-  s += P('c w', `M${x0 + c * cs + 1} ${y0 + r * cs + 1}h8v8h-8Z`);
-  /* AND（左端 62、高さ 12）・OR・ランプ */
-  const and = (yy: number) => `M62 ${yy - 6}H71A6 6 0 0 1 71 ${yy + 6}H62Z`;
-  s += P('c t', 'M56 10H62M56 16H62M56 32H62M56 38H62') + P('a', and(13)) + P('b', and(35));
-  s += P(inA ? 'a' : 'c t', 'M77 13H82V21H88') + P(inB ? 'b' : 'c t', 'M77 35H82V27H88');
-  s += P('c', 'M88 18Q97 18 103.6 24Q97 30 88 30Q91 24 88 18Z') + P(y ? 'a' : 'c t', 'M103.6 24H108.5');
-  return s + P(y ? 'fa' : 'c', 'M109.4 24a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0 -7.2 0Z');
+  const u = mod(t, loop);
+  let s = '';
+  for (let c = 0; c < 4; c++)
+    for (let i = 0; i < 2; i++) s += num(COLS[c][i], X0 + (c + 0.5) * CW - 2.6 + i * 5.2, 5, 2, 'c t');
+  s += num('0', 6.6, Y0 + CH / 2, 2, 'c t') + num('1', 6.6, Y0 + CH * 1.5, 2, 'c t');
+  s +=
+    P('c', `M${X0} ${Y0}h${4 * CW}v${2 * CH}h${-4 * CW}Z`) +
+    P(
+      'c t',
+      `M${X0} ${Y0 + CH}h${4 * CW}M${X0 + CW} ${Y0}v${2 * CH}M${X0 + 2 * CW} ${Y0}v${2 * CH}M${X0 + 3 * CW} ${Y0}v${2 * CH}`,
+    );
+  let line = '';
+  GRP.forEach(([l, f, c, r, dir, pad], i) => {
+    /* 初めの 1.2 秒は全部、次に消えて、1 つずつ 1 マスから 2 マスへ伸びる */
+    const a = 1.8 + i * 1.15,
+      g = u < 1.2 ? 1 : u < a ? -1 : Math.min(1, Math.max(0, (u - a - 0.35) / 0.5)),
+      q = g * g * (3 - 2 * g);
+    if (g < 0) return;
+    const x = X0 + c * CW + (dir === 'v' ? 4.6 : pad),
+      y = Y0 + r * CH + pad * (dir === 'v' ? 0.9 : 1),
+      w = (dir === 'h' ? CW * (1 + q) : CW - 7.1) - (dir === 'v' ? 2.1 : 2 * pad),
+      h = (dir === 'v' ? CH * (1 + q) : CH) - 2 * pad * (dir === 'v' ? 0.9 : 1),
+      at = `x="${r1(x)}" y="${r1(y)}" width="${r1(w)}" height="${r1(h)}" rx="5"`;
+    s += `<rect class="${f}" ${at} style="opacity:.25"/>`;
+    line += `<rect class="${l}" ${at}/>`;
+  });
+  s += line;
+  for (let r = 0; r < 2; r++)
+    for (let c = 0; c < 4; c++)
+      s += num(V[r][c], X0 + (c + 0.5) * CW, Y0 + (r + 0.5) * CH, 4.4, V[r][c] === '1' ? 'c w' : 'c g');
+  return s;
 }

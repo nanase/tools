@@ -53,12 +53,22 @@ describe('問いのナビゲーション', () => {
 });
 
 describe('カードの図柄', () => {
-  it('止まっているときは点の列を描き終えた絵', () => {
-    expect(ART.zt(0).match(/class="fa"/g)).toHaveLength(40);
+  /** つないだ矢印の数（矢印の先の三角形の数） */
+  const arrows = (t: number): number =>
+    (
+      ART.zt(t)
+        .match(/<path class="fa" d="([^"]*)"/)?.[1]
+        .match(/Z/g) ?? []
+    ).length;
+
+  it('止まっているときは矢印をつなぎ終えた絵', () => {
+    expect(arrows(0)).toBe(10);
   });
 
-  it('乗せた直後は 1 点から始まる', () => {
-    expect(ART.zt(0.01).match(/class="fa"/g)).toHaveLength(2);
+  it('動かすと 1 本からつなぎ直す', () => {
+    expect(arrows(0.7)).toBe(1);
+    expect(arrows(2)).toBeGreaterThan(arrows(1));
+    expect(arrows(4.5)).toBe(10);
   });
 });
 
