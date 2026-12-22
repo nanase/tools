@@ -5,6 +5,7 @@
 
 import { lcgNr } from '@lib/num/rng';
 import { MATS } from './mats';
+import { isWhole } from './model';
 import type { SimParams } from './types';
 
 /** 長方形と天体の円の重なりの面積（格子の細かさを決める） */
@@ -21,6 +22,9 @@ function overlapArea(W: number, depth: number, R: number): number {
   return (c / (N * N)) * W * depth;
 }
 
+/** 天体全体を解くときの計算の範囲の半分の幅（天体の半径の倍数） */
+const SPAN = 2.6;
+
 export type Body = ReturnType<typeof createBody>;
 
 export function createBody(p: SimParams) {
@@ -28,15 +32,15 @@ export function createBody(p: SimParams) {
     Q = MATS[p.impactor],
     { D, g, v, R } = p,
     Rp = p.Lc / 2,
-    /* 衝突が天体の大きさに近づいたら、天体全体を計算する */
-    whole = D > 0.8 * R,
-    W0 = whole ? 2.3 * R : 2.4 * D,
-    depth0 = whole ? 2.15 * R : 0.8 * D,
+    whole = isWhole(D, R),
+    /* 天体全体を解くときは、天体のまわりに飛び散った物が動く余地を取る */
+    W0 = whole ? 2 * SPAN * R : 2.4 * D,
+    depth0 = whole ? (SPAN + 1) * R : 0.8 * D,
     /* 粒子の数がほぼ同じになる細かさ。天体より十分小さければ dx = D / dxN */
-    dx = Math.sqrt(overlapArea(W0, depth0, R) / ((whole ? 1.104 : 1.92) * p.dxN * p.dxN)),
+    dx = whole ? R / (0.63 * p.dxN) : Math.sqrt(overlapArea(W0, depth0, R) / (1.92 * p.dxN * p.dxN)),
     nx = Math.ceil(W0 / dx),
     nyB = Math.ceil(depth0 / dx),
-    nyT = Math.ceil(Math.max(0.25 * D, 3 * Rp + 4 * dx) / dx),
+    nyT = Math.ceil((whole ? Math.max((SPAN - 1) * R, 2 * Rp + 10 * dx) : Math.max(0.25 * D, 3 * Rp + 4 * dx)) / dx),
     pad = 3,
     NX = nx + 2 * pad,
     NY = nyB + nyT + 2 * pad,
@@ -47,7 +51,10 @@ export function createBody(p: SimParams) {
     sub = dx / ppc,
     /* 細い衝突体でも粒子を保つ */
     sp = Math.min(sub, Rp / 1.5),
-    est = nx * nyB * ppc * ppc + Math.ceil((Math.PI * Rp * Rp) / (sp * sp)) + 64,
+    est =
+      (whole ? Math.ceil((Math.PI * R * R) / (sub * sub) + 64) : nx * nyB * ppc * ppc) +
+      Math.ceil((Math.PI * Rp * Rp) / (sp * sp)) +
+      64,
     f64 = () => new Float64Array(est),
     px = f64(),
     py = f64(),
@@ -77,34 +84,55 @@ export function createBody(p: SimParams) {
     state = new Uint8Array(est),
     band = new Uint8Array(est),
     coarse = new Uint8Array(est),
+    /* 初めの深さ [m]（色に使う。衝突体は 0） */
+    depth = new Float32Array(est),
     bandH = Math.max(Math.min(D, 2 * R) * 0.045, dx * 1.5);
   const rnd = lcgNr(12345);
 
   /* 天体と衝突体の粒子 */
   let n = 0;
-  for (let j = 0; j < nyB * ppc; j++) {
+  const put = (x: number, y: number, d: number, area: number): void => {
+    px[n] = x;
+    py[n] = y;
+    V0[n] = area;
+    mass[n] = T.rho0 * area;
+    J[n] = 1;
+    P0[n] = T.rho0 * g * d * (1 - d / (2 * R));
+    K[n] = T.A + 4 * P0[n];
+    depth[n] = d;
+    band[n] = Math.floor(d / bandH) % 6;
+    n++;
+  };
+  if (whole) {
+    /* 天体全体は同心円に並べる。四角く並べると地表に段ができ、地圧も乱れる */
+    const rings = Math.round(R / sub),
+      h = R / rings;
+    for (let k = 0; k < rings; k++) {
+      const r = R - (k + 0.5) * h,
+        m = Math.max(1, Math.round((2 * Math.PI * r) / h)),
+        a0 = rnd() * 2 * Math.PI;
+      for (let i = 0; i < m && n < est; i++) {
+        const a = a0 + (i / m) * 2 * Math.PI;
+        put(r * Math.sin(a), r * Math.cos(a) - R, R - r, (2 * Math.PI * r * h) / m);
+      }
+    }
+  }
+  for (let j = 0; j < (whole ? 0 : nyB * ppc); j++) {
     for (let i = 0; i < nx * ppc; i++) {
       const x = -Rw / 2 + (i + 0.5) * sub + (rnd() - 0.5) * 0.45 * sub,
         y = -(j + 0.5) * sub + (j > 0 ? (rnd() - 0.5) * 0.45 * sub : 0),
         d = R - Math.hypot(x, y + R) + sub * 0.5,
         /* クレーターから離れた所は動きが小さいので、粒子を 4 分の 1 にする */
-        far = !whole && (Math.abs(x) > 0.85 * D || -y > 0.5 * D);
+        far = Math.abs(x) > 0.85 * D || -y > 0.5 * D;
       if (far && (i % 2 !== 0 || j % 2 !== 0)) continue;
       if (d < 0 || n >= est) continue;
       const cell = far ? dx : sub;
-      px[n] = x;
-      py[n] = y;
-      V0[n] = cell * cell;
-      mass[n] = T.rho0 * cell * cell;
       coarse[n] = far ? 1 : 0;
-      J[n] = 1;
-      P0[n] = T.rho0 * g * d * (1 - d / (2 * R));
-      K[n] = T.A + 4 * P0[n];
-      band[n] = Math.floor(d / bandH) % 6;
-      n++;
+      put(x, y, d, cell * cell);
     }
   }
-  const th = (p.thetaDeg * Math.PI) / 180,
+  const nBody = n,
+    th = (p.thetaDeg * Math.PI) / 180,
     cth = Math.cos(th),
     yc = Rp + dx * 0.05,
     nr = Math.ceil(Rp / sp) + 1;
@@ -128,10 +156,11 @@ export function createBody(p: SimParams) {
   }
 
   const cRef = Math.sqrt(T.A / T.rho0),
-    Tg = Math.sqrt(D / g),
+    /* 重力で動く時間の目安。天体全体を解くときは天体の直径で決まる */
+    Tg = Math.sqrt((whole ? 2 * R : D) / g),
     /* 波を吸収する層の幅（格子の数） */
-    sw = Math.ceil(nx * 0.16),
-    sb = Math.ceil(nyB * 0.25),
+    sw = whole ? 0 : Math.ceil(nx * 0.16),
+    sb = whole ? 0 : Math.ceil(nyB * 0.25),
     surf = new Float32Array(nx),
     top = new Float32Array(nx),
     topFar = new Float32Array(800),
@@ -139,7 +168,9 @@ export function createBody(p: SimParams) {
     speedHeat = (sp2: number) => Math.min(255, (Math.min((1.5 * sp2) / 2 / T.cv, 3500) / 4000) * 255),
     heatOf = (q: number) => {
       const M = mat[q] ? Q : T;
-      return Math.floor(Math.min(255, (E[q] / M.cv / 4000) * 255));
+      /* 地圧がした仕事は、岩がふくらんで縮めば元に戻る。温度の色が行き来しないよう、その分を戻す */
+      const e = E[q] + (whole ? (P0[q] * (Math.min(J[q], 1.1) - 1)) / M.rho0 : 0);
+      return Math.floor(Math.max(0, Math.min(255, (e / M.cv / 4000) * 255)));
     },
     /* 時刻 [s] と段階（0 格子を動かす、1 飛んでいる物だけを追う） */
     time = { t: 0, phase: 0 };
@@ -186,6 +217,8 @@ export function createBody(p: SimParams) {
     state,
     band,
     coarse,
+    depth,
+    nBody,
     bandH,
     rnd,
     th,

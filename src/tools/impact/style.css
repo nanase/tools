@@ -10,14 +10,15 @@
 .ip-lg{justify-content:flex-start;margin:0 2px 8px;font-family:var(--sans)}
 .ip-sq{width:12px;height:12px;border-radius:2px;background:#ff5438}
 .ip-bar{width:44px;height:10px;border-radius:2px}
-.ip-pr{background:linear-gradient(90deg,#285abe,#5ac8ff,#fff)}
+/* 色は fig-color.ts の PRESS。1 kPa から 100 GPa の対数 */
+.ip-pr{width:72px;background:linear-gradient(90deg,#bea0fa,#8c8cff 38%,#3c7deb 58%,#50beff 75%,#beeeff 94%)}
 .ip-tm{background:linear-gradient(90deg,#961e0a,#ff6e14,#ffbe46,#fff5d2)}
 .ip-tr{background:var(--vf-ch2)}
 .ip-law{background:var(--vf-ch1)}
-.ip-only{display:none}
+#ip-fig .ip-only{display:none}
 #ip-fig.lines .ip-only{display:inline-flex}
-.ip-hint{margin-left:auto;color:var(--ink-3)}
-@media (--max-760){.ip-hint{display:none}}
+.ip-lg .ip-hint{margin-left:auto;color:var(--ink-3)}
+@media (--max-760){#ip-fig .ip-hint{display:none}}
 
 /* 断面 */
 .ip-wrap{position:relative;overflow:hidden;border-radius:4px;background:#06070b;line-height:0}
@@ -33,6 +34,7 @@
 @media (max-aspect-ratio:4/5){.ip-wrap.fs-on{align-items:flex-start;padding-top:48px}}
 .ip-wrap .fs-pop{width:min(430px,calc(100% - 16px))}
 .fs-pop .ip-tog,.fs-pop .ip-st{margin-top:0}
+.fs-pop .ip-pre{line-height:1.5}
 .fs-pop .ip-st{grid-template-columns:repeat(2,minmax(0,1fr))}
 .fs-pop .ip-tp{grid-template-columns:auto auto minmax(0,1fr)}
 .fs-pop .ip-tp .seg{grid-column:1/-1}
@@ -40,13 +42,17 @@
 /* 表示の切り替え */
 .ip-tog{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:10px;font-size:13px;color:var(--ink-2)}
 .ip-tog>div{display:flex;align-items:center;gap:8px}
+.ip-tog>[hidden],.ip-tog .chip[hidden]{display:none}
 
-/* 工程の帯 */
-.ip-st{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:10px}
+/* 工程 */
+/* 工程の数は、天体全体を解くと 3〜4 に減る */
+.ip-st{display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));gap:6px;margin-top:10px}
 .ip-st button{display:block;min-width:0;padding:7px 9px;border:1px solid var(--line-2);border-radius:4px;background:none;color:var(--ink-2);font:500 13px/1.3 var(--sans);text-align:left;cursor:pointer}
+.ip-st button[hidden]{display:none}
 .ip-st b{display:block;font-weight:700;color:inherit}
 .ip-st span{font:500 12px/1.3 var(--mono);color:var(--ink-3)}
-.ip-st button:hover{border-color:var(--ink-3)}
+.ip-st button:disabled{border-style:dashed;color:var(--ink-3);cursor:default}
+.ip-st button:not(:disabled):hover{border-color:var(--ink-3)}
 .ip-st button[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--surface)}
 .ip-st button[aria-pressed="true"] span{color:inherit}
 @media (--max-640){.ip-st{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -58,6 +64,9 @@
   .ip-tp{grid-template-columns:auto auto minmax(0,1fr)}
   .ip-tp .seg{grid-column:1/-1}
 }
+
+/* 工程の始まりの目盛り */
+#ip-tk line{stroke:var(--ink-2);stroke-width:1.4}
 
 /* 計算結果 */
 /* 値の欄に入らず … で切れるものを、枠（.a-out）の幅で直す。2 列は枠の幅 360px 未満、3 列はそれ以上。
@@ -74,6 +83,7 @@
 
 /* 実在の例 */
 .ip-pre{padding:6px 8px 10px;border-bottom:1px solid var(--line)}
+.ip-pre .chips+.pn{margin-top:10px}
 .ip-pre .pn{display:block;margin-bottom:6px;font-size:13.5px;font-weight:700}
 
 /* 計算中の灯り（LED と同じオレンジ）と回る輪 */

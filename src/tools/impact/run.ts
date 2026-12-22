@@ -40,16 +40,18 @@ export interface Run {
   aMax: number;
   aSeen: number;
   mt: Measure | null;
-  /** 工程の始まりの時刻 [s]（接触・掘削・崩壊・噴出物の落下・完成） */
+  /** 工程の始まりの時刻 [s]（名前は params.ts の stageNames） */
   st: number[];
+  /** 粒子ごとの色と、離れた粒をずらす量（描くときに作る） */
   col: Float32Array | null;
+  jit?: Float32Array;
 }
 
 /** 計算から届いたコマを足す。第 3 段階のコマには岩の粒子がないので、最後のコマのものを使う */
 export function addFrame(run: Run, f: SimFrame): void {
   const g = run.lastGrid;
   const fr = (
-    f.base && g ? { ...f, xy: g.xy, heat: g.heat, pr: g.pr, jv: g.jv, landN: 0 } : { ...f, landN: 0 }
+    f.base && g ? { ...f, xy: g.xy, heat: g.heat, pr: g.pr, jv: g.jv, surf: g.surf, landN: 0 } : { ...f, landN: 0 }
   ) as Frame;
   if (f.base) run.tFall ??= f.t;
   else run.lastGrid = fr;
@@ -57,6 +59,10 @@ export function addFrame(run: Run, f: SimFrame): void {
   fr.landN = run.land.length;
   run.frames.push(fr);
 }
+
+/** 天体全体を解いた結果: ほぼ残る・一部を失う・壊れる（残った質量が半分より少ない） */
+export type Fate = 'keep' | 'part' | 'break';
+export const fateOf = (left: number): Fate => (left < 0.5 ? 'break' : left < 0.97 ? 'part' : 'keep');
 
 export const smooth = (s0: Float32Array): Float32Array => {
   const n = s0.length,
@@ -111,7 +117,7 @@ export function analyze(run: Run): void {
     } else if (run.tr && f.t > 1.3 * run.tr.t && a < 0.9 * run.aMax) run.trFixed = true;
   }
   if (run.tFall != null) run.trFixed = true;
-  if (run.res)
+  if (run.res && !I.whole)
     run.mt = measureCrater(
       run.res.surf,
       I.dx,
@@ -119,8 +125,25 @@ export function analyze(run: Run): void {
       0.05 * I.D * Math.cos((run.c.th * Math.PI) / 180),
       run.pl.f.Dfr / 2,
     );
+  /* 天体全体を解いたときの地表の線は、衝突点から地表に沿った道のりで並ぶ。天体の形が崩れたら穴は測れない */
+  if (run.res && I.whole && fateOf(run.res.left ?? 0) === 'keep' && run.pl.f.Dfr < 2 * I.R) {
+    const arc = 2 * Math.PI * I.R;
+    run.mt = measureCrater(run.res.surf, arc / run.res.surf.length, arc, 0, run.pl.f.Dfr / 2);
+  }
   const tLast = run.frames[run.frames.length - 1].t,
     tCont = Math.min(((3 * run.pl.Lc) / run.pl.vS) * 2, I.Tg * 0.02);
+  if (I.whole) {
+    const r = run.res,
+      gone = r?.left === 0;
+    /* 天体が壊れたら、完成はない。計算の終わりまで破片が落ち続けるときも、完成の時刻は出さない */
+    run.st = [
+      0,
+      tCont,
+      gone ? r.tFall : (r?.tPeak ?? Infinity),
+      r && !gone && r.tDone < r.t ? Math.max(r.tDone, r.tFall) : Infinity,
+    ];
+    return;
+  }
   run.st = [
     0,
     tCont,
