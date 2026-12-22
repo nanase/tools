@@ -138,6 +138,8 @@ export const SLOT: number[] = [0];
 for (const k of SEQ) SLOT.push(SLOT[SLOT.length - 1] + k);
 /** 12 時間の中の分から、最後に打ち終えた数取り車の位置 */
 export const countAt = (min12: number): number => SLOT[Math.floor(min12 / 30)];
+/** s 打ちまで回る間にハンマーが落ちた回数。ハンマーは 1 打ちの 0.75 の所で落ちる */
+const fallen = (s: number): number => Math.floor(s - 0.75) + 1;
 
 /* ===== 時打ちの仕掛けの形: 図と時打ちの時刻の両方がこれを使う。部品はピンや溝に当たって動く ===== */
 const rotAbout = (pv: Pt, p: Pt, a: number): Pt => [
@@ -847,7 +849,7 @@ export class Clock {
           ev.push({ k: 'warn' });
         }
       } else {
-        if (Math.floor(this.s - 0.75) > Math.floor(s0 - 0.75)) {
+        if (fallen(this.s) > fallen(s0)) {
           this.hamT = 0;
           this.blowsThis++;
           ev.push({ k: 'gong', f, n: this.blowsThis });
@@ -875,9 +877,9 @@ export class Clock {
       i = SLOT.findIndex((p) => p > c);
     return i > 0 ? SLOT[i] - SLOT[i - 1] : SEQ[0];
   }
-  /** 今打っている時打ちの全部の数 */
+  /** 今打っている時打ちの全部の数。残りは、ハンマーがまだ落ちていない打ちを数える */
   strikeTotal(): number {
-    return this.blowsThis + Math.max(0, Math.round(this.sTarget - this.s));
+    return this.blowsThis + Math.max(0, Math.round(this.sTarget) - fallen(this.s));
   }
   snap(): Snap {
     const live = this.live;
