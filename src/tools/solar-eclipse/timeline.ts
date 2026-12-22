@@ -43,7 +43,7 @@ export function sunEvents(samples: Sample[]): TimeEvent[] {
 /** 図の範囲に入る出来事（時刻の順）。観測地で見えない日食は、世界での食の最大だけにする */
 export function eventsOf(L: Local, tGreatest: number, samples: Sample[], span: readonly [number, number]): TimeEvent[] {
   const ev: TimeEvent[] = [];
-  if (L.kind !== 'none' && L.visible && L.c1 && L.c4) {
+  if (L.seen && L.c1 && L.c4) {
     ev.push({ name: '部分食の始め', t: L.c1.t });
     if (L.c2 && L.c3) {
       const nm = L.kind === 'total' ? '皆既' : '金環';
@@ -56,7 +56,9 @@ export function eventsOf(L: Local, tGreatest: number, samples: Sample[], span: r
     } else ev.push({ name: '食の最大', t: L.max.t });
     ev.push({ name: '部分食の終わり', t: L.c4.t });
   } else ev.push({ name: '世界での食の最大', t: tGreatest });
-  ev.push(...sunEvents(samples));
+  // 日の出・日の入りが見える最大になる日食では、標本から求めた時刻のわずかなずれを、その時刻にそろえる
+  const edge = L.seen?.edge ? L.seen.t : null;
+  for (const e of sunEvents(samples)) ev.push(edge !== null && Math.abs(e.t - edge) < 1 / 3600 ? { ...e, t: edge } : e);
   return ev.sort((a, b) => a.t - b.t).filter((e) => e.t >= span[0] && e.t <= span[1]);
 }
 

@@ -1000,8 +1000,8 @@ const q = $<HTMLInputElement>('#q');
 const sugg = $('#sugg');
 let hits: Row[] = [];
 let active = -1;
-async function showSugg(): Promise<void> {
-  hits = await suggestPlaces(q, $('#loc-msg'));
+async function showSugg(composing = false): Promise<void> {
+  hits = await suggestPlaces(q, $('#loc-msg'), composing);
   active = -1;
   if (!hits.length) {
     sugg.hidden = true;
@@ -1026,7 +1026,8 @@ function pickPlace(k: number): void {
   sugg.hidden = true;
   q.setAttribute('aria-expanded', 'false');
 }
-q.addEventListener('input', () => void showSugg());
+q.addEventListener('input', (e) => void showSugg((e as InputEvent).isComposing));
+q.addEventListener('compositionend', () => void showSugg());
 q.addEventListener('focus', preloadPlaces);
 q.addEventListener('keydown', (ev) => {
   if (sugg.hidden) return;

@@ -6,7 +6,7 @@
  */
 import { observerXYZ } from '@lib/astro/earth';
 import { isLand, type LandMask, type Rings, ringsPath } from '@lib/geo/land';
-import { D2R, type Projection, unwrap } from '@lib/geo/projection';
+import { closeRing, cutLine, D2R, type LatLon, type Projection, unwrap } from '@lib/geo/projection';
 import { type FluxLUT, fluxAt } from './shade';
 
 export type RGB = [number, number, number];
@@ -41,11 +41,6 @@ const daylight = (s: number) => {
   if (a >= 1) return 1;
   return a * a * (3 - 2 * a);
 };
-
-export interface LatLon {
-  lat: number;
-  lon: number;
-}
 
 export interface MapScene {
   proj: Projection;
@@ -204,15 +199,16 @@ function strokeLine(
   ctx.stroke(path);
 }
 
-/** 点列の Path2D。地図の縁で切れる所（Equal Earth の端・地球儀の裏）はつながない */
+/** 点列の Path2D。地図の縁で切れる所（Equal Earth の端・地球儀の裏）はつながない。面（close）は経度で続く地図だけで使う */
 function linePath(proj: Projection, pts: LatLon[], close = false): Path2D {
   const path = new Path2D();
   const raw = proj.raw;
   if (raw) {
     const lons = unwrap(pts.map((p) => p.lon));
+    const line = close ? closeRing(pts) : pts.map((p, k) => ({ lat: p.lat, lon: lons[k] }));
     for (const sh of [-2 * Math.PI, 0, 2 * Math.PI]) {
-      pts.forEach((p, k) => {
-        const q = raw(p.lat, lons[k] + sh);
+      line.forEach((p, k) => {
+        const q = raw(p.lat, p.lon + sh);
         if (k === 0) path.moveTo(q[0], q[1]);
         else path.lineTo(q[0], q[1]);
       });
@@ -220,14 +216,15 @@ function linePath(proj: Projection, pts: LatLon[], close = false): Path2D {
     }
     return path;
   }
-  let prev: [number, number] | null = null;
-  for (const p of pts) {
-    const q = proj.fwd(p.lat, p.lon);
-    if (q && prev && Math.hypot(q[0] - prev[0], q[1] - prev[1]) < proj.w / 4) path.lineTo(q[0], q[1]);
-    else if (q) path.moveTo(q[0], q[1]);
-    prev = q;
+  for (const seg of proj.seam === undefined ? [pts] : cutLine(pts, proj.seam)) {
+    let on = false;
+    for (const p of seg) {
+      const q = proj.fwd(p.lat, p.lon);
+      if (q && on) path.lineTo(q[0], q[1]);
+      else if (q) path.moveTo(q[0], q[1]);
+      on = !!q;
+    }
   }
-  if (close) path.closePath();
   return path;
 }
 

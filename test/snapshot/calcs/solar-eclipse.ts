@@ -116,7 +116,7 @@ const lines = (ls: PathPoint[][]) =>
 const brief = (l: Local): string =>
   [
     l.kind,
-    l.visible,
+    l.seen !== null,
     r9(l.duration),
     [l.max.t, l.max.mag, l.max.obs, l.max.alt, l.max.az].map((x) => r9(x)).join(' '),
     ...[l.c1, l.c2, l.c3, l.c4].map((c) =>

@@ -121,18 +121,30 @@ export interface Contact {
 
 export type LocalKind = 'none' | 'partial' | 'annular' | 'total';
 
+/** 太陽が地平線より上にある間での最大。食の最大が見えない日食では、日の出か日の入りの時刻になる */
+export interface Seen extends Geom {
+  mag: number;
+  obs: number;
+  /** 見える範囲での種類（皆既が地平線の下で起きるなら部分） */
+  kind: LocalKind;
+  /** 見える皆既・金環の継続時間 [s] */
+  duration: number;
+  /** 日の出・日の入りで決まる最大か */
+  edge: 'rise' | 'set' | null;
+}
+
 export interface Local {
   kind: LocalKind;
-  /** 最大食の時刻・食分・面積比・太陽の高度と方位 */
-  max: Geom & { mag: number; obs: number; visible: boolean };
+  /** 最大食の時刻・食分・面積比・太陽の高度と方位（地平線の下のこともある） */
+  max: Geom & { mag: number; obs: number };
   c1: Contact | null;
   c2: Contact | null;
   c3: Contact | null;
   c4: Contact | null;
-  /** 皆既・金環の継続時間 [s] */
+  /** 皆既・金環の継続時間 [s]（地平線の下の分も含む） */
   duration: number;
-  /** C1〜C4 の間のどこかで太陽が地平線より上にあるか（夜の側の食は見えない） */
-  visible: boolean;
+  /** 欠けないか、食の間ずっと太陽が地平線の下なら null */
+  seen: Seen | null;
 }
 
 const iterMax = (e: Elements, p: Vec3, site: Site, dt: number): Geom => {
@@ -171,8 +183,8 @@ export function localCircumstances(e: Elements, site: Site, dt = e.dt): Local {
   const p = observerXYZ(site.lat, site.lon, site.h);
   const g = iterMax(e, p, site, dt);
   const mag = magnitudeOf(g);
-  const max = { ...g, mag, obs: obscurationOf(g), visible: g.alt > HORIZON };
-  if (mag <= 0) return { kind: 'none', max, c1: null, c2: null, c3: null, c4: null, duration: 0, visible: false };
+  const max = { ...g, mag, obs: obscurationOf(g) };
+  if (mag <= 0) return { kind: 'none', max, c1: null, c2: null, c3: null, c4: null, duration: 0, seen: null };
   const c1 = toContact(iterContact(e, p, site, dt, g.t, false, -1));
   const c4 = toContact(iterContact(e, p, site, dt, g.t, false, 1));
   const central = Math.hypot(g.u, g.v) < Math.abs(g.L2);
@@ -180,11 +192,49 @@ export function localCircumstances(e: Elements, site: Site, dt = e.dt): Local {
   const c3 = central ? toContact(iterContact(e, p, site, dt, g.t, true, 1)) : null;
   const kind: LocalKind = !central ? 'partial' : g.L2 < 0 ? 'total' : 'annular';
   const duration = c2 && c3 ? (c3.t - c2.t) * 3600 : 0;
-  let visible = max.visible || !!c1?.visible || !!c4?.visible;
-  if (!visible && c1 && c4) {
-    // 食の途中で日が昇って沈む（極地など）場合のために、間を刻んで確かめる
-    for (let k = 1; k < 24 && !visible; k++)
-      visible = geomAt(e, p, site, c1.t + ((c4.t - c1.t) * k) / 24, dt).alt > HORIZON;
+  const seen = seenOf({ kind, max, c1, c2, c3, c4, duration }, (t) => geomAt(e, p, site, t, dt));
+  return { kind, max, c1, c2, c3, c4, duration, seen };
+}
+
+/** 太陽が見えている間での最大を求める。at は時刻 t の影の幾何 */
+function seenOf(L: Omit<Local, 'seen'>, at: (t: number) => Geom): Seen | null {
+  const isUp = (g: Geom) => g.alt > HORIZON;
+  /** 太陽が見える時刻 up と見えない時刻 down の間で、地平線を通る時刻（見える側） */
+  const cross = (up: number, down: number) => {
+    let a = up;
+    let b = down;
+    for (let k = 0; k < 40; k++) {
+      const m = (a + b) / 2;
+      if (isUp(at(m))) a = m;
+      else b = m;
+    }
+    return a;
+  };
+  /** 食の最大から c へ向かって、初めて太陽が見える時刻の幾何。間を刻むので、極地で短く昇る場合も拾う */
+  const toward = (c: Contact | null): Geom | null => {
+    if (!c) return null;
+    const N = 24;
+    const step = (c.t - L.max.t) / N;
+    for (let k = 1; k <= N; k++)
+      if (isUp(at(L.max.t + step * k))) return at(cross(L.max.t + step * k, L.max.t + step * (k - 1)));
+    return null;
+  };
+  let g: Geom = L.max;
+  let edge: Seen['edge'] = null;
+  if (!isUp(g)) {
+    // 食分は最大から離れるほど小さいので、前後それぞれで最も近い見える時刻を比べる
+    const before = toward(L.c1);
+    const after = toward(L.c4);
+    if (!before && !after) return null;
+    const set = !after || (!!before && magnitudeOf(before) >= magnitudeOf(after));
+    g = (set ? before : after) as Geom;
+    edge = set ? 'set' : 'rise';
   }
-  return { kind, max, c1, c2, c3, c4, duration, visible };
+  const central = Math.hypot(g.u, g.v) < Math.abs(g.L2);
+  let duration = 0;
+  if (central && L.c2 && L.c3) {
+    const end = (c: Contact) => (c.visible ? c.t : cross(g.t, c.t));
+    duration = (end(L.c3) - end(L.c2)) * 3600;
+  }
+  return { ...g, mag: magnitudeOf(g), obs: obscurationOf(g), kind: central ? L.kind : 'partial', duration, edge };
 }
