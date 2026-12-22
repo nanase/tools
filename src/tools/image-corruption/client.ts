@@ -4,7 +4,7 @@
  */
 
 import { bindFileInput, loadImage } from '@lib/imgfmt/file';
-import { drawSample, SAMPLE_H, SAMPLE_W } from '@lib/imgfmt/jpeg/sample';
+import { loadStill, SAMPLE_H, SAMPLE_W } from '@lib/imgfmt/jpeg/sample';
 import type { FilterMode } from '@lib/imgfmt/png/filter';
 import {
   CHART_H,
@@ -42,14 +42,6 @@ const pct = (r: number): string => (r === 0 ? '0' : r < 0.01 ? '<1' : String(Mat
 const MIME: Record<Fmt, string> = { png: 'image/png', jpeg: 'image/jpeg', gif: 'image/gif' };
 
 /* ---------- 見本 ---------- */
-function jpegSample(): Source {
-  const c = document.createElement('canvas');
-  c.width = SAMPLE_W;
-  c.height = SAMPLE_H;
-  const x = c.getContext('2d', { willReadFrequently: true }) as CanvasRenderingContext2D;
-  drawSample(x);
-  return { w: SAMPLE_W, h: SAMPLE_H, rgba: x.getImageData(0, 0, SAMPLE_W, SAMPLE_H).data };
-}
 /** 透明・半透明の所を白に重ねる（読み込んだファイルと同じ）。JPEG と GIF は半透明を持てず、市松模様は読めなかった画素に使うため */
 function onWhite(d: Uint8ClampedArray): Uint8ClampedArray {
   for (let i = 0; i < d.length; i += 4) {
@@ -59,15 +51,16 @@ function onWhite(d: Uint8ClampedArray): Uint8ClampedArray {
   }
   return d;
 }
-const DRAW: Record<string, () => Source> = {
+const DRAW: Record<string, () => Source | Promise<Source>> = {
   photo: () => ({ w: PHOTO_W, h: PHOTO_H, rgba: photo() }),
   illust: () => ({ w: ISLAND_W, h: ISLAND_H, rgba: onWhite(island()) }),
   soda: () => ({ w: SODA_W, h: SODA_H, rgba: onWhite(soda()) }),
   screen: () => ({ w: SCREEN_W, h: SCREEN_H, rgba: screen() }),
   chart: () => ({ w: CHART_W, h: CHART_H, rgba: chart() }),
-  jpeg: jpegSample,
+  /* 置いてある画像なので、選んだときに読み込む */
+  jpeg: async () => ({ w: SAMPLE_W, h: SAMPLE_H, rgba: await loadStill('still') }),
 };
-const smpCache: Record<string, Source> = {};
+const smpCache: Record<string, Source | undefined> = {};
 
 /* ---------- 入力 ---------- */
 let src: Source | null = null,
@@ -77,7 +70,7 @@ let src: Source | null = null,
   widthV = 0,
   heightV = 0;
 
-const smp$ = new Choice($('#p-smp'), () => setSample());
+const smp$ = new Choice($('#p-smp'), () => void setSample());
 const place$ = new Choice<Place>($('#p-place'), () => {
   syncRows();
   request();
@@ -270,12 +263,30 @@ function setSource(s: Source): void {
   syncRows();
   request();
 }
-function setSample(): void {
+/** 出している見本。ファイルなら空、まだ何も出していなければ null */
+let shownSmp: string | null = null;
+async function setSample(): Promise<void> {
+  const id = smp$.value;
+  let s = smpCache[id];
+  if (!s) {
+    try {
+      s = await DRAW[id]();
+    } catch {
+      if (smp$.value !== id) return;
+      /* 出ている画像に選択を戻す（もう一度押せば読み直せる）。まだ何も出していなければ、描く見本にする */
+      smp$.set(shownSmp ?? 'photo');
+      if (shownSmp === null) await setSample();
+      $('#m-file').textContent = '見本の画像を読み込めませんでした';
+      return;
+    }
+    smpCache[id] = s;
+  }
+  /* 読み込む間に別の見本かファイルを選んでいたら、そちらを残す */
+  if (smp$.value !== id) return;
   $('#fileBtn').setAttribute('aria-pressed', 'false');
   $('#m-file').textContent = '';
-  const id = smp$.value;
-  smpCache[id] ??= DRAW[id]();
-  setSource(smpCache[id]);
+  shownSmp = id;
+  setSource(s);
 }
 const fileBtn = $('#fileBtn');
 bindFileInput(fileBtn, $<HTMLInputElement>('#fileIn'), [$('#ic-root')], (f) => {
@@ -285,6 +296,7 @@ bindFileInput(fileBtn, $<HTMLInputElement>('#fileIn'), [$('#ic-root')], (f) => {
       fileBtn.setAttribute('aria-pressed', 'true');
       /* 見本の選択を外す（どの見本を押しても戻れるように） */
       smp$.set('');
+      shownSmp = '';
       $('#m-file').textContent = `${f.name} · ${im.w}×${im.h}`;
       setSource({ w: im.w, h: im.h, rgba: im.rgba });
     })
@@ -293,4 +305,4 @@ bindFileInput(fileBtn, $<HTMLInputElement>('#fileIn'), [$('#ic-root')], (f) => {
     });
 });
 
-setSample();
+void setSample();

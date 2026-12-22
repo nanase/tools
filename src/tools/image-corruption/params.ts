@@ -9,7 +9,7 @@ export const SAMPLE_CHOICES = [
   ['soda', 'ソーダ', 'クリームソーダとプリン。16 色の絵'],
   ['screen', '画面', '窓の重なるデスクトップ'],
   ['chart', 'PNG 試験図', '棚に並ぶ物の 6 段。段ごとに効くフィルタが違う'],
-  ['jpeg', 'JPEG 試験図', '階調と細かい模様の図'],
+  ['jpeg', '静物', '机の上の静物の絵'],
 ] as const;
 
 export const PLACE_CHOICES = [
