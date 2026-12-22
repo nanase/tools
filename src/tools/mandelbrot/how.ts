@@ -4,7 +4,7 @@
  */
 
 import { BAIL, type Formula, maxIter, nu } from '@lib/cards/shared/mandelbrot-formula';
-import { type HowFig, mountHowAnim } from '@lib/ui/how-anim';
+import { type HowDraw, type HowFig, mountHowAnim } from '@lib/ui/how-anim';
 import { cssVars } from '@lib/ui/theme';
 import { palOf } from './palette';
 import { fmtZoom } from './view';
@@ -30,6 +30,17 @@ function orbitPts(cr: number, ci: number, n: number): [number, number][] {
   }
   return o;
 }
+/** 線の図を縁から離す。図面いっぱいに描く段なので、線と文字の図だけ少し縮めて真ん中に置く */
+const inset =
+  (draw: HowDraw): HowDraw =>
+  (c, k) => {
+    const s = 0.88;
+    c.save();
+    c.translate((CW * (1 - s)) / 2, (CH * (1 - s)) / 2);
+    c.scale(s, s);
+    draw(c, k);
+    c.restore();
+  };
 function poly(c: G, pts: readonly (readonly [number, number])[], col: string): void {
   c.strokeStyle = col;
   c.fillStyle = col;
@@ -61,16 +72,16 @@ function tag(c: G, s: string, x: number, y: number): void {
   label(c, s, x, y, '#e6e8e4');
 }
 
-/** 画素ごとの発散の速さ ν（f32 なら単精度を模す）。発散しなければ N + 1 */
-function values(cx: number, cy: number, h: number, N: number, f32: boolean): Float32Array {
-  const out = new Float32Array(CW * CH),
+/** 画素ごとの発散の速さ ν（f32 なら単精度を模す）。発散しなければ N + 1。w × ht は計算する画素数 */
+function values(cx: number, cy: number, h: number, N: number, f32: boolean, w = CW, ht = CH): Float32Array {
+  const out = new Float32Array(w * ht),
     fr = Math.fround;
-  for (let j = 0; j < CH; j++)
-    for (let i = 0; i < CW; i++) {
-      const re = cx + ((i - CW / 2) / (CH / 2)) * h,
-        im = cy + ((j - CH / 2) / (CH / 2)) * h;
+  for (let j = 0; j < ht; j++)
+    for (let i = 0; i < w; i++) {
+      const re = cx + ((i - w / 2) / (ht / 2)) * h,
+        im = cy + ((j - ht / 2) / (ht / 2)) * h;
       if (!f32) {
-        out[j * CW + i] = nu(re, im, M2, N, BAIL);
+        out[j * w + i] = nu(re, im, M2, N, BAIL);
         continue;
       }
       /* 単精度: 座標も途中の値も 24 ビットに丸める */
@@ -87,18 +98,18 @@ function values(cx: number, cy: number, h: number, N: number, f32: boolean): Flo
         r2 = x * x + y * y;
         if (r2 > BAIL * BAIL) break;
       }
-      out[j * CW + i] = n >= N ? N + 1 : n + 2 - Math.log2(Math.log(r2) / 2 / Math.log(BAIL));
+      out[j * w + i] = n >= N ? N + 1 : n + 2 - Math.log2(Math.log(r2) / 2 / Math.log(BAIL));
     }
   return out;
 }
 
 /** ν を配色の帯で塗った絵。lim より遅く発散する点（と内側）は黒。putImageData は拡大されないので別の canvas に作る */
-function paint(v: Float32Array, lim: number, den: number): HTMLCanvasElement {
+function paint(v: Float32Array, lim: number, den: number, w = CW, ht = CH): HTMLCanvasElement {
   const cv = document.createElement('canvas');
-  cv.width = CW;
-  cv.height = CH;
+  cv.width = w;
+  cv.height = ht;
   const c = cv.getContext('2d') as G,
-    img = c.createImageData(CW, CH),
+    img = c.createImageData(w, ht),
     st = palOf('sun').s;
   for (let i = 0; i < v.length; i++) {
     const k = i * 4;
@@ -110,9 +121,9 @@ function paint(v: Float32Array, lim: number, den: number): HTMLCanvasElement {
       q = t * st.length,
       a = Math.floor(q),
       b = (a + 1) % st.length,
-      w = q - a;
+      f = q - a;
     img.data.set(
-      [st[a][0] * (1 - w) + st[b][0] * w, st[a][1] * (1 - w) + st[b][1] * w, st[a][2] * (1 - w) + st[b][2] * w, 255],
+      [st[a][0] * (1 - f) + st[b][0] * f, st[a][1] * (1 - f) + st[b][1] * f, st[a][2] * (1 - f) + st[b][2] * f, 255],
       k,
     );
   }
@@ -190,14 +201,17 @@ const F1: HowFig = {
 };
 
 /* 2 発散する速さで色: くり返しの回数を増やすと、外側から順に色が付き、残った黒が集合 */
+/** 図 2 の画素数（広げて出す大きさに合わせる） */
+const W2 = CW * 1.5,
+  H2 = CH * 1.5;
 let v2: Float32Array | null = null;
 const F2: HowFig = {
   dur: 3,
   draw(c, k) {
-    v2 ??= values(-0.6, 0, 1.25, 120, false);
+    v2 ??= values(-0.6, 0, 1.25, 120, false, W2, H2);
     const lim = k >= 1 ? 120 : 1 + Math.round(k * 23);
-    c.drawImage(paint(v2, lim, 0.55), 0, 0, CW, CH);
-    tag(c, k >= 1 ? 'n ≤ 120' : `n ≤ ${lim}`, 4, CH - 5);
+    c.drawImage(paint(v2, lim, 0.55, W2, H2), 0, 0, CW, CH);
+    tag(c, k >= 1 ? 'n ≤ 120' : `n ≤ ${lim}`, 11, CH - 10);
   },
 };
 
@@ -241,9 +255,9 @@ const F3: HowFig = {
     c.drawImage(level3(i), 0, 0, CW, CH);
     c.fillStyle = C.scr;
     c.fillRect(CW / 2 - 1, 0, 2, CH);
-    tag(c, '単精度', 4, 15);
-    tag(c, '倍精度', CW / 2 + 4, 15);
-    tag(c, fmtZoom(1 / h), 4, CH - 5);
+    tag(c, '単精度', 11, 19);
+    tag(c, '倍精度', CW / 2 + 5, 19);
+    tag(c, fmtZoom(1 / h), 11, CH - 10);
   },
 };
 
@@ -318,9 +332,11 @@ const F5: HowFig = {
 };
 
 export function mountHow(host: HTMLElement): void {
-  mountHowAnim(host, [F1, F2, F3, F4, F5], {
+  const lined = (f: HowFig): HowFig => ({ ...f, draw: inset(f.draw) });
+  mountHowAnim(host, [lined(F1), F2, F3, lined(F4), lined(F5)], {
     w: CW,
     h: CH,
+    zoom: 1.5,
     prepare() {
       const v = cssVars();
       Object.assign(C, {

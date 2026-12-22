@@ -15,9 +15,9 @@ const CW = 172,
   CH = 104,
   U = CW / 2,
   YM = CH / 2 / U;
-/** 画素ごとに計算する絵の画素数 */
-const NW = 172,
-  NH = 104;
+/** 画素ごとに計算する絵の画素数（広げて出す大きさに合わせる） */
+const NW = 258,
+  NH = 156;
 /** テーマの色（prepare で読む） */
 const C = { a: '', b: '', ink: '', fill: '', scr: '' };
 const FONT = '500 11px system-ui,"Hiragino Sans","Yu Gothic UI",sans-serif';
@@ -124,7 +124,7 @@ function profile(g: G, base: number, amp: number, flat: number, xs: readonly num
   }
 }
 
-const XS2 = [-0.92, -0.5, -0.34, -0.2, 0.2, 0.34, 0.5, 0.66, 0.8];
+const XS2 = [-0.89, -0.5, -0.34, -0.2, 0.2, 0.34, 0.5, 0.64, 0.74];
 const XS5 = [-0.78, -0.64, -0.5, -0.36, -0.22, 0.22, 0.36, 0.5, 0.64, 0.78];
 /** 2 で傾きを求めてみせる点と、隣の画素までの距離 */
 const PX = -0.7,
@@ -153,18 +153,18 @@ function figs(): HowFig[] {
         g.lineTo(CW, Y(0));
         g.stroke();
         g.setLineDash([]);
-        const gr = g.createLinearGradient(CW - 62, 0, CW - 26, 0);
+        const gr = g.createLinearGradient(CW - 70, 0, CW - 34, 0);
         gr.addColorStop(0, '#000');
         gr.addColorStop(1, '#fff');
         g.fillStyle = 'rgba(0,0,0,.65)';
-        g.fillRect(CW - 90, CH - 15, 88, 13);
+        g.fillRect(CW - 98, CH - 20, 88, 13);
         g.fillStyle = gr;
-        g.fillRect(CW - 62, CH - 12, 36, 7);
+        g.fillRect(CW - 70, CH - 17, 36, 7);
         g.strokeStyle = '#5a646d';
         g.lineWidth = 1;
-        g.strokeRect(CW - 62, CH - 12, 36, 7);
-        text(g, '低い', CW - 65, CH - 8, '#e6e8e4', 'right');
-        text(g, '高い', CW - 23, CH - 8, '#e6e8e4');
+        g.strokeRect(CW - 70, CH - 17, 36, 7);
+        text(g, '低い', CW - 73, CH - 13, '#e6e8e4', 'right');
+        text(g, '高い', CW - 31, CH - 13, '#e6e8e4');
       },
     },
     /* 2 断面と傾き: 1 点で隣の画素の差から傾き（点線）と向き（太い矢印）を示し、左から矢印を足していく */
@@ -217,12 +217,12 @@ function figs(): HowFig[] {
           ['正面', [0, 0, 1]],
         ];
         g.fillStyle = 'rgba(0,0,0,.65)';
-        g.fillRect(CW - 104, CH - 15, 102, 13);
+        g.fillRect(CW - 112, CH - 20, 102, 13);
         keys.forEach(([s, n], i) => {
-          const x0 = CW - 100 + i * 30;
+          const x0 = CW - 108 + i * 30;
           g.fillStyle = `rgb(${toRgb(n).join(',')})`;
-          g.fillRect(x0, CH - 12, 7, 7);
-          text(g, s, x0 + 10, CH - 8, '#e6e8e4');
+          g.fillRect(x0, CH - 17, 7, 7);
+          text(g, s, x0 + 10, CH - 13, '#e6e8e4');
         });
       },
     },
@@ -254,8 +254,8 @@ function figs(): HowFig[] {
       draw: (g, k) => {
         profile(g, 40, 16, 0, XS5, 12, 13);
         profile(g, 89, 16, Math.min(1, k / 0.7), XS5, 12, 15);
-        text(g, '本物の凹凸', CW - 3, 47, C.scr, 'right');
-        text(g, '法線マップ', CW - 3, 97, C.scr, 'right');
+        text(g, '本物の凹凸', CW - 9, 47, C.scr, 'right');
+        text(g, '法線マップ', CW - 9, 97, C.scr, 'right');
       },
     },
   ];
@@ -265,6 +265,7 @@ export function mountHow(host: HTMLElement): void {
   mountHowAnim(host, figs(), {
     w: CW,
     h: CH,
+    zoom: 1.5,
     prepare() {
       const v = cssVars();
       Object.assign(C, {

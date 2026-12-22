@@ -3,6 +3,7 @@
  * しくみの枠の工程を「01」からの番号を付けて 1 段に並べる。決まりは design/page.md の「しくみの枠」、見た目は styles/how.css、
  * 動き（押した図の再生・中央寄せ・矢印・引いて送る）は lib/ui/how-steps.ts。
  * 動く図（anim のある工程）だけを button で包む。landscape は横長の図の段で、図面を浅くする。
+ * bleed は画像の図（canvas）の段で、図を図面いっぱいに描く。
  * html は文（p）を HTML として入れる（文の中に記号の装飾があるページだけ）
  */
 import type { HowStep } from '@lib/ui/how';
@@ -11,10 +12,11 @@ import '../styles/how.css';
 interface Props {
   steps: readonly HowStep[];
   landscape?: boolean;
+  bleed?: boolean;
   html?: boolean;
   id?: string;
 }
-const { steps, landscape, html, id } = Astro.props;
+const { steps, landscape, bleed, html, id } = Astro.props;
 const paras = (p: HowStep['p']) => (typeof p === 'string' ? [p] : p);
 /* 縦の段の高さを、描く前に決める（後から決めると下の枠が動く）。式は lib/ui/how-steps.ts の fitHeight と同じ */
 const FIT =
@@ -25,7 +27,7 @@ const FIT =
 ---
 <div class="how-g">
   <button class="how-ar how-pv" type="button" aria-label="前の工程へ" hidden><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M18.5 10.5 13 16l5.5 5.5" /></svg></button>
-  <ol class:list={['how', { 'how-land': landscape }]} id={id} tabindex="-1">
+  <ol class:list={['how', { 'how-land': landscape, 'how-bleed': bleed }]} id={id} tabindex="-1">
     {steps.map((s, i) => {
       const n = String(i + 1).padStart(2, '0');
       return (

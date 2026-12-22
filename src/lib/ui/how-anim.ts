@@ -24,6 +24,8 @@ export interface HowAnimOpts {
   /** 図の大きさ（CSS の画素） */
   w: number;
   h: number;
+  /** 画面に出すときに広げる倍率。広げてもぼけないよう、その分だけ細かく描く。省くと 1 */
+  zoom?: number;
   /** 描く前に色などを読み直す（初めとテーマが変わったとき） */
   prepare?: () => void;
 }
@@ -33,7 +35,7 @@ const HOLD = 1.2;
 const FPS = 12;
 
 export function mountHowAnim(host: HTMLElement, figs: readonly HowFig[], o: HowAnimOpts): void {
-  const dpr = pixelRatio(2);
+  const dpr = pixelRatio(2) * (o.zoom ?? 1);
   const cards = [...host.querySelectorAll<HTMLElement>('.how-s')].flatMap((el, i) => {
     const cv = el.querySelector('canvas'),
       fig = figs[i],

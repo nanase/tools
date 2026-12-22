@@ -132,9 +132,6 @@
 .cp-hcur{stroke:var(--cp-lv);stroke-width:2}
 .cp-hrail{fill:none;stroke:var(--ink);stroke-width:2}
 .cp-hfl{font:700 9px var(--sans);fill:var(--surface)}
-/* 緊張と解決の図は白い地にトロッコを置く（地図の緊張の図と同じ形） */
-.cp-hbg{fill:#fff;stroke:var(--line)}
-@media (--dark){.cp-hbg{fill:var(--surface)}}
 .cp-hcar{fill:var(--cp-lv)}
 .cp-hwh{fill:var(--ink)}
 /* しくみの図の動き（押した図だけが動く。styles/how.css の --how-k）。keyframes には始まりの姿だけを書き、終わりは止まった絵に着く。

@@ -98,7 +98,7 @@
 .ry-chart[hidden]{display:none}
 
 /* しくみ */
-.ry-mini{display:block;width:100%;max-width:160px;height:auto;margin:0 auto;border:1px solid var(--line);border-radius:3px;background:var(--lc-bench)}
+.ry-mini{display:block;width:100%;max-width:228px;height:auto;margin:0 auto}
 .ry-mini .hw{fill:none;stroke:var(--ink-3);stroke-width:2;stroke-linejoin:round}
 .ry-mini .hw.on{stroke:var(--lc-on)}
 .ry-mini .hl{font:600 11px var(--sans);fill:var(--ink-2)}

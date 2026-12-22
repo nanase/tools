@@ -11,6 +11,10 @@
 .how:focus{outline:none}
 /* 横長の図の段は図面を浅くする */
 .how.how-land{--how-fh:138px}
+/* 画像の図の段は、図面いっぱいに描く。間に地が見えると、画像の縁と図面の縁が二重に見えるため */
+.how-bleed .how-f{overflow:hidden}
+.how-bleed .how-b{height:100%}
+.how-bleed .how-f canvas{height:100%;max-height:none;object-fit:cover}
 /* まだスクロールできる側の端をだんだん消す */
 .how[data-more~="start"]{--how-fs:var(--how-fade)}
 .how[data-more~="end"]{--how-fe:var(--how-fade)}
@@ -34,6 +38,8 @@
   .how-s[data-on] .how-f *{animation:var(--how-k) var(--how-cy) var(--how-e,var(--how-em)) infinite both}
   /* 再生中は図面の枠線を太くする。番号とタイトルは変えない */
   .how-s[data-on] .how-f{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+  /* 内側の線は図に隠れるので、外側に出す */
+  .how-bleed .how-s[data-on] .how-f{box-shadow:0 0 0 1px var(--ink)}
 }
 
 /* マウスで引いて送る */
@@ -64,6 +70,8 @@
   .how-s:has(>.how-f){display:grid;grid-template-columns:45% minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:12px;align-items:start}
   .how-s>.how-f{grid-column:1;grid-row:1/3;height:auto;margin:0;padding:4px}
   :where(.how-f) :is(svg,canvas){max-height:none}
+  .how-bleed .how-s>.how-f{padding:0}
+  .how-bleed :is(.how-b,.how-f canvas){height:auto}
   .how-s>.how-t,.how-s>.how-d{grid-column:2}
   .how-t::after{display:none}
   .how-f+.how-d>p:first-child{margin-top:2px}
