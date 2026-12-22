@@ -9,7 +9,7 @@ const e_ = (s: string) => subMi(s, 'e');
 const MR = '<msub><mi>M</mi><mi>r</mi></msub>';
 ---
 <h3>聞こえるのは少し前に出た音</h3>
-<p>時刻 <math><mi>t</mi></math> に聞き手 <math set:html={bold('L')} /> に届く音は、音源 <math set:html={bold('S')} /> が放射時刻 <math set:html={e_('<mi>t</mi>')} /> に出した音です<Cite n={1} />。図の点線の先が <math set:html={`${bold('S')}<mo stretchy="false">(</mo>${e_('<mi>t</mi>')}<mo stretchy="false">)</mo>`} /> です。</p>
+<p>時刻 <math><mi>t</mi></math> に聞き手 <math set:html={bold('L')} /> に届く音は、音源 <math set:html={bold('S')} /> が放射時刻 <math set:html={e_('<mi>t</mi>')} /> に出した音です<Cite n={1} />。図の点線の、音源の側の端が <math set:html={`${bold('S')}<mo stretchy="false">(</mo>${e_('<mi>t</mi>')}<mo stretchy="false">)</mo>`} /> です。</p>
 <div class="eqs">
   <math display="block" set:html={`<mi>c</mi><mo stretchy="false">(</mo><mi>t</mi><mo>−</mo>${e_('<mi>t</mi>')}<mo stretchy="false">)</mo><mo>=</mo><mo>|</mo>${bold('L')}<mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>−</mo>${bold('S')}<mo stretchy="false">(</mo>${e_('<mi>t</mi>')}<mo stretchy="false">)</mo><mo>|</mo>`} />
 </div>
@@ -83,9 +83,11 @@ const MR = '<msub><mi>M</mi><mi>r</mi></msub>';
   <li>空気の吸収は 1 次の低域通過 4 段で近似し、吸収が 10 dB になる周波数で式に合わせる。10 dB までの周波数では式との差が 2.5 dB 以内（20 m〜3 km）</li>
   <li>地面は平らで硬く、反射の係数は 1</li>
   <li>サイレンは奇数倍音（矩形波に近い）、警笛はすべての倍音（のこぎり波に近い）。ビブラートの深さは 30 %。大きさは範囲の中ほど（サイレン 20 m で 105 dB、警笛 25 m で 105 dB）</li>
-  <li>エンジンは 5500 rpm を超えたら上のギアにする。グラフの大きさは 0.5 m で 108 dB とする</li>
+  <li>エンジンは 5500 rpm を超えたら上のギアにする。計算結果の音圧レベルは 0.5 m で 108 dB とする</li>
   <li>高さはサイレン 2 m・警笛 3 m・エンジン 0.3 m・正弦波 1 m、聞き手の耳 1.5 m</li>
   <li>図の波面はストロボで照らしたように描く。図の幅の 1/12 ごとに出た 9 本を、2 秒で 1 間隔ぶん広げる</li>
+  <li>図の波は、地面の上の音源の位置を中心とする半球で描く。地面や建物で反射した波は描かない</li>
+  <li>図の乗り物と人は実際より大きく描き、位置と波は縮尺に合わせる。縮尺が小さくて聞き手が車道に入るときは、聞き手だけを道の外へずらして描く</li>
 </ul>
 
 <h3>出典</h3>

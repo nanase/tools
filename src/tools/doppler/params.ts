@@ -29,6 +29,14 @@ const C20 = 343.2;
 const mach = (m: number) => Math.round(m * C20 * 3.6);
 
 export type SrcKey = 'v' | 'd';
+/** 図の下に並べる速さの例: [km/h, 表示, title] */
+export const SPEEDS: readonly (readonly [number, string, string?])[] = [
+  [60, '60 km/h'],
+  [100, '100 km/h'],
+  [300, '300 km/h'],
+  [mach(0.8), 'マッハ 0.8', '20 °C の音速の 0.8 倍'],
+  [mach(1.5), 'マッハ 1.5', '20 °C の音速の 1.5 倍'],
+];
 /** 音源の速さ [km/h]。上限はマッハ 3（20 °C） */
 export const SPEED: ParamDef = row({
   k: 'v',
@@ -39,8 +47,8 @@ export const SPEED: ParamDef = row({
   unit: 'km/h',
   min: 5,
   max: mach(3),
-  v: 60,
-  ph: '例 60',
+  v: 100,
+  ph: '例 100',
   list: steps([5, 100, 5], [100, 400, 10], [400, 1000, 50], [1000, mach(3), 100]).concat(mach(3)),
   log: true,
   jump: 5,
@@ -56,13 +64,13 @@ export const SPEED: ParamDef = row({
   s: 4,
 });
 
-/** 道路から聞き手までの距離 [m]（図で聞き手をドラッグしても変わる） */
+/** 音源の通る線から聞き手までの距離 [m]（図で聞き手をドラッグしても変わる） */
 export const DIST: ParamDef = row({
   k: 'd',
   nm: 'd',
   sym: '<i>d</i>',
   name: 'すれ違う距離',
-  sub: '道路の中心から聞き手まで',
+  sub: '音源の通る線から聞き手まで',
   unit: 'm',
   min: 1,
   max: 80,

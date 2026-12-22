@@ -182,7 +182,7 @@
 | --- | --- | --- |
 | `cols` | `"c1 c2" "thy thy"` | jjy-decoder・noise・oscilloscope・pendulum・spectrum・svg-theme-checker |
 | `cols-src` | `"c1 c2" "thy thy" "src src"` | fm-synth |
-| `fig-cols` | `"fig fig" "c1 c2" "thy thy"` | bifurcation・doppler・kalman・temperament・thunder・tuner |
+| `fig-cols` | `"fig fig" "c1 c2" "thy thy"` | bifurcation・kalman・temperament・thunder・tuner |
 | `fig-cols-src` | `"fig fig" "c1 c2" "thy thy" "src src"` | trumpet・violin |
 | `own` | ページの style.css に書く | 区画を使うほかのページ |
 
@@ -190,7 +190,7 @@
 - `data-l` を付けた `.tgrid` には、PC で次の規則が効く
   - `align-items:start`
   - 直下の `.a-fig`・`.c1`・`.c2`・`.a-thy`・`.a-src` を、同じ名前の区画（`fig`・`c1`・`c2`・`thy`・`src`）へ置く
-  - この 5 つのクラスの枠を直下に置くと、型にその区画が無くても区画の名前が当たり、並びが崩れる。音源や光源の枠に `.a-src` を使うページ（doppler・thunder・focusing-mask）は、列（`.col`）の中に置いているので当たらない
+  - この 5 つのクラスの枠を直下に置くと、型にその区画が無くても区画の名前が当たり、並びが崩れる。音源や光源の枠に `.a-src` を使うページ（thunder・focusing-mask）は、列（`.col`）の中に置いているので当たらない
 - `own` のページは、`grid-template-areas` と、上の 5 つにない区画の `grid-area` をページに書く。上の 5 つの `grid-area` と `align-items` は書かない
   - 行の高さ（`grid-template-rows`）や列の中の並べ方のように、型が決めないものはページに書いてよい
 - 型に足すのは、2 ページ以上で同じになる並びだけにする

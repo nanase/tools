@@ -1,5 +1,5 @@
 ## SPEED (v)
-kind list  range [5, 3707, 60]  unit "km/h"
+kind list  range [5, 3707, 100]  unit "km/h"
 list 90 [5, 70, 160, 290, 500, 1300, 2500, 3707]
 pre 30=30 60=60 100=100 300=300 988=M 0.8 1853=M 1.5 2718=M 2.2
   v | input | view | step | text | preview | fix | resolve

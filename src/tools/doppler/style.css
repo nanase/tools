@@ -1,25 +1,65 @@
-/* ドップラー効果（デザイン案 A 道路を幅いっぱいに）。共通は site.css */
+/* ドップラー効果のページ。図と、その下の操作・記録は、配色の設定によらない夜の景色に置く。共通は site.css */
 
-/* 枠の並び。スマホは 図 → 音 → 音源 → 計算結果 → 周波数 → 大きさ → 式。PC は上に図（全幅）、左の列にグラフ 2 つ、右の列に音・音源・計算結果 */
-.a-fig{order:1}.a-snd{order:2}.a-src{order:3}.a-out{order:4}.a-fq{order:5}.a-lv{order:6}.a-thy{order:7}
+.dop-night{--dop-high:#62a4ff;--dop-low:#ff9440;--dop-panel:#0d1424;--dop-edge:#26314a;--dop-key:#38455f;--dop-ink:#c9d0d6;position:relative;overflow:hidden;border-radius:var(--r);background:#0a0f1c;color:var(--vf-ink)}
+.dop-night canvas{display:block;width:100%;user-select:none;-webkit-user-select:none}
+
+/* 図: 下から WebGL の景色・線と字 */
+.dop-stage{position:relative;height:480px}
+.dop-stage canvas{position:absolute;inset:0;height:100%}
+#dop-fig{touch-action:pan-y;cursor:grab}
+#dop-fig:focus-visible{outline:2px solid var(--dop-high);outline-offset:-2px}
+.dop-stage.nogl canvas{visibility:hidden}
+.dop-msg{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:90px 20px 20px;color:var(--vf-msg-ink);font-size:14px;line-height:1.8;text-align:center}
+.dop-msg[hidden]{display:none}
+.dop-hint{position:absolute;left:16px;bottom:12px;margin:0;padding:5px 11px;border-radius:99px;background:rgb(10 15 28/.72);color:var(--dop-ink);font-size:12.5px;pointer-events:none;transition:opacity .4s}
+.dop-hint.dop-off,.dop-stage.nogl .dop-hint{opacity:0}
+
+/* 左上: いま聞こえる音 */
+.dop-read{position:absolute;left:18px;top:14px;display:grid;line-height:1.25;pointer-events:none;text-shadow:0 0 5px #0a0f1c,0 1px 8px #0a0f1c}
+.dop-read span{font-size:13px;color:var(--vf-ink-2)}
+.dop-read b{font:700 clamp(28px,4.4vw,44px)/1.1 var(--mono);letter-spacing:-.02em}
+.dop-read b .u{margin-left:.25em;color:inherit;font-size:.5em}
+.dop-read i{font:700 14px/1.5 var(--sans)}
+
+/* 図の下: 視点・拡大・速さ・波の表示 */
+.dop-bar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:9px 14px;border-top:1px solid var(--dop-edge);background:var(--dop-panel);color:var(--vf-ink-2);font-size:12.5px}
+.dop-g{display:flex;align-items:center;gap:8px}
+.dop-g>span{white-space:nowrap}
+.dop-seg{display:flex;overflow:hidden;border:1px solid var(--dop-key);border-radius:7px}
+.dop-seg button{padding:9px 12px;border:0;background:none;color:var(--dop-ink);font:500 13px/1 var(--sans);white-space:nowrap;cursor:pointer}
+.dop-seg button+button{border-left:1px solid var(--dop-key)}
+.dop-seg button:hover{background:#18223a}
+.dop-seg button[aria-pressed="true"]{background:#dfe6ee;color:var(--dop-panel);font-weight:700}
+.dop-seg button:focus-visible{outline:2px solid var(--dop-high);outline-offset:-2px}
+.dop-zoom{margin-left:auto}
+.dop-zoom button{min-width:38px;padding:7px 10px;font-size:16px}
+/* 色の凡例。広い画面では図の右上に重ねる */
+.dop-lg{position:absolute;right:16px;top:16px;display:grid;gap:4px;color:var(--vf-ink-2);font-size:12px;pointer-events:none;text-shadow:0 0 4px #0a0f1c,0 1px 6px #0a0f1c}
+.dop-lg span{display:flex;align-items:center;gap:6px}
+.dop-lg i{width:16px;height:4px;border-radius:2px;background:var(--dop-high)}
+.dop-lg .dop-low{background:var(--dop-low)}
+
+#dop-rec{height:196px}
+
+/* PC では、視点と拡大を 1 行目、速さと波の表示を 2 行目に置く */
 @media (--pc){
-  .tgrid{grid-template-columns:minmax(0,1.6fr) minmax(340px,1fr)}
+  .dop-bar::before{content:"";order:1;flex-basis:100%;height:0;margin:-4px 0}
+  #dop-speeds,#dop-shape{order:2}
 }
-.a-out{container-type:inline-size}
-.sbar .right{margin-left:auto;color:var(--ink-3)}
-.sw.dash{height:0;background:none;border-top:2px dashed var(--ink-3)}
+@media (--max-640){
+  .dop-stage{height:330px}
+  #dop-rec{height:170px}
+  .dop-lg{position:static;display:flex;gap:14px;padding:9px 10px 0;border-top:1px solid var(--dop-edge);background:var(--dop-panel);text-shadow:none}
+  .dop-bar{gap:8px 12px;padding:8px 10px 9px;border-top:0}
+  .dop-zoom{order:1}
+  #dop-views,#dop-speeds{width:100%}
+  #dop-views>span{display:none}
+  /* 視点は 3 つずつ 2 段、速さは 3 つと 2 つの 2 段にする */
+  :is(#dop-views,#dop-speeds) .dop-seg{flex:1;display:grid;grid-template-columns:repeat(6,1fr)}
+  :is(#dop-views,#dop-speeds) button{grid-column:span 2;padding:11px 2px;border:0;box-shadow:.5px .5px 0 .5px var(--dop-key);font-size:12.5px}
+  #dop-speeds button:nth-child(n+4){grid-column:span 3}
+}
 
-/* 道路の図 */
-.scope.road{padding:0;overflow:hidden}
-.road canvas{display:block;width:100%;touch-action:none;user-select:none;-webkit-user-select:none}
-.road canvas.drag{cursor:grabbing}
-
-/* グラフ */
-.f0l{fill:none;stroke:var(--ink-3);stroke-width:1.2;stroke-dasharray:4 4}
-.nowl{stroke:var(--ink);stroke-width:1}
-.nowd{fill:var(--ink)}
-
-/* 計算結果 */
-.m.wide{grid-column:1/-1}
-/* 字を小さくしても行の高さと字の並びをほかの行にそろえる */
-.m dd.sm{font-size:14px;line-height:1.7}
+/* 設定と計算結果。PC では横に 3 つ並べる */
+.dop-set{display:grid;gap:18px 16px;align-items:start}
+@media (--pc){.dop-set{grid-template-columns:repeat(3,minmax(0,1fr))}}
