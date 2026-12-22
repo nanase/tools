@@ -1,32 +1,76 @@
-import { fx, mod, P, r1 } from '../draw';
+import { mod, P, r1, TAU } from '../draw';
 
-export const loop = 1 / 0.12;
+export const loop = 6;
 
-/* 日食: 月が太陽を横切り、右の光の量の曲線の上を今の点が進む */
+const CX = 60,
+  CY = 24,
+  RS = 12.4,
+  RM = 13.1;
+/** コロナの筋 [角度 °, 先までの距離, 太さ °]。太陽活動の弱い時期の形で、赤道の側（左右）へ長く伸び、極では短い */
+const RAY: [number, number, number][] = [
+  [-3, 53, 10],
+  [31, 33, 9],
+  [-33, 30, 9],
+  [90, 20.5, 12],
+  [-88, 20.5, 12],
+  [150, 31, 9],
+  [-148, 34, 9],
+  [179, 52, 10],
+];
+/** 光の強さが同じ所を結んだ輪郭。k が小さいほど内側 */
+const halo = (k: number): string => {
+  let d = '';
+  for (let i = 0; i < 120; i++) {
+    const a = i * 3;
+    let e = 0;
+    for (const [c, l, w] of RAY) {
+      const x = Math.abs(mod(a - c + 180, 360) - 180);
+      e = Math.max(e, (l - 15) * Math.exp(-x / w));
+    }
+    const r = 14.6 + 1.6 * k + e * k,
+      b = (a / 360) * TAU;
+    d += `${i ? 'L' : 'M'}${r1(CX + r * Math.cos(b))} ${r1(CY + r * Math.sin(b))}`;
+  }
+  return `${d}Z`;
+};
+const CORONA =
+  P('fa', halo(1), ' opacity=".28"') + P('fa', halo(0.6), ' opacity=".35"') + P('fa', halo(0.25), ' opacity=".6"');
+
+/** 月の中心と太陽の中心の差（正が右）。皆既の前後はゆっくり、部分食は速く進める */
+const gap = (u: number): number => {
+  if (u < 2) return -0.9 - 29 * (u / 2) ** 2;
+  if (u < 2.4) return 99;
+  if (u < 4.4) return 0.9 + 29 * (1 - (u - 2.4) / 2) ** 2;
+  return 0.9 - (1.8 * (u - 4.4)) / 1.6;
+};
+
+/* 皆既日食: 月は空を右から左へ進む。皆既の間は月の縁の外にコロナだけが見え、始まりと終わりに
+   縁の 1 か所から光がこぼれる */
 export function art(t: number): string {
-  const R = 14,
-    Rm = 14.6,
-    cx = 26,
-    cy = 24;
-  /** 中心の距離 d で、太陽の面積のうち見えている割合 */
-  const vis = (d: number): number => {
-    if (d >= R + Rm) return 1;
-    if (d <= Rm - R) return 0;
-    const a1 = Math.acos((d * d + R * R - Rm * Rm) / (2 * d * R)),
-      a2 = Math.acos((d * d + Rm * Rm - R * R) / (2 * d * Rm));
-    return 1 - (R * R * (a1 - Math.sin(2 * a1) / 2) + Rm * Rm * (a2 - Math.sin(2 * a2) / 2)) / (Math.PI * R * R);
-  };
-  const u = mod(0.3 + t * 0.12, 1) * 2 - 1,
-    span = 36,
-    mx = cx + u * span,
-    my = cy + u * 5,
-    cur = (x: number): number => 10 + 28 * (1 - vis(Math.abs((x - 86) / 30) * Math.hypot(span, 5))),
-    px = 86 + u * 30;
-  return (
-    `<clipPath id="ca-se"><rect x="4" y="4" width="46" height="40"/></clipPath><g clip-path="url(#ca-se)"><circle class="fa" cx="${cx}" cy="${cy}" r="${R}"/>` +
-    `<circle class="c" style="fill:var(--screen)" cx="${r1(mx)}" cy="${r1(my)}" r="${Rm}"/></g>` +
-    P('c d', 'M56 38H116') +
-    P('b', fx(cur, 56, 116, 90)) +
-    `<circle class="fb" cx="${r1(px)}" cy="${r1(cur(px))}" r="2.6"/>`
-  );
+  const d = gap(mod(t, loop)),
+    q = Math.abs(d),
+    mx = CX + d * 0.9,
+    my = CY - d * 0.44,
+    co = Math.max(0, Math.min(1, 1 - (q - 1.2) / 2.4)),
+    dia = Math.max(0, Math.min(1, (q - 0.55) / 0.35)) * Math.max(0, Math.min(1, 1 - (q - 1.2) / 2.6));
+  let s = co > 0 ? `<g opacity="${r1(co)}">${CORONA}</g>` : '';
+  s += `<circle class="fa" cx="${CX}" cy="${CY}" r="${RS}"/>`;
+  if (q < 26)
+    s += `<circle class="hd" cx="${r1(mx)}" cy="${r1(my)}" r="${RM}"/><circle class="c" cx="${r1(mx)}" cy="${r1(my)}" r="${RM}" opacity="${r1(Math.min(1, (26 - q) / 6))}"/>`;
+  if (dia > 0) {
+    const g = d < 0 ? 1 : -1,
+      x = CX + g * 12.2 * 0.9,
+      y = CY - g * 12.2 * 0.44,
+      L = 10 * dia,
+      w = 2 * dia;
+    let f = '';
+    for (let i = 0; i < 8; i++) {
+      const a = (i * TAU) / 8 - 0.45,
+        b = a + TAU / 16,
+        r = i % 2 ? L * 0.62 : L;
+      f += `${i ? 'L' : 'M'}${r1(x + r * Math.cos(a))} ${r1(y + r * Math.sin(a))}L${r1(x + w * 1.5 * Math.cos(b))} ${r1(y + w * 1.5 * Math.sin(b))}`;
+    }
+    s += `${P('ka', `${f}Z`)}<circle class="hd" cx="${r1(x)}" cy="${r1(y)}" r="${r1(1.7 * dia)}"/>`;
+  }
+  return s;
 }

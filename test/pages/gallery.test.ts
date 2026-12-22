@@ -66,8 +66,7 @@ const SKIP_CLASSES: Record<string, string> = {
   ...Object.fromEntries(
     [
       'fr',
-      'hl',
-      'hd',
+      'd',
       's0',
       's1',
       's2',
@@ -75,8 +74,6 @@ const SKIP_CLASSES: Record<string, string> = {
       's4',
       's5',
       'fs',
-      'ka',
-      'kr',
       'w0',
       'w1',
       'w2',

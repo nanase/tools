@@ -35,6 +35,7 @@ import * as gb from '@lib/cards/arts/gb';
 import * as gif from '@lib/cards/arts/gif';
 import * as gm from '@lib/cards/arts/gm';
 import * as gt from '@lib/cards/arts/gt';
+import * as hl from '@lib/cards/arts/hl';
 import * as hp from '@lib/cards/arts/hp';
 import * as hw from '@lib/cards/arts/hw';
 import * as i2c from '@lib/cards/arts/i2c';
@@ -75,6 +76,7 @@ import * as png from '@lib/cards/arts/png';
 import * as prl from '@lib/cards/arts/prl';
 import * as pt from '@lib/cards/arts/pt';
 import * as pz from '@lib/cards/arts/pz';
+import * as qr from '@lib/cards/arts/qr';
 import * as rl from '@lib/cards/arts/rl';
 import * as rm from '@lib/cards/arts/rm';
 import * as rr from '@lib/cards/arts/rr';
@@ -114,8 +116,6 @@ import * as xo from '@lib/cards/arts/xo';
 import * as zt from '@lib/cards/arts/zt';
 import type { Art, ArtModule } from '@lib/cards/draw';
 import * as dc from '../tools/dictionary/card-dc';
-import * as hl from '../tools/halo/card-hl';
-import * as qr from '../tools/qr-code/card-qr';
 import * as rb from '../tools/red-black-tree/card-rb';
 
 const ARTS = {

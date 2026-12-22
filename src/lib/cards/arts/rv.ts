@@ -1,56 +1,60 @@
-import { hn, mod, P, r1, TAU } from '../draw';
+import { mod, P, r1 } from '../draw';
 
-export const loop = 2.4;
+export const loop = 3;
 
-/* 残響: 上から見た部屋で、音源と 1 回反射の鏡像から波面が広がる。右はインパルス応答が届いた所まで */
-export function art(t: number): string {
-  const X0 = 4,
-    Y0 = 6,
-    W = 48,
-    H = 36,
-    sx = 16,
-    sy = 19,
-    u = mod(t, 2.4) / 2.4,
-    R = 3 + 64 * u,
-    inside = (x: number, y: number): boolean => x >= X0 && x <= X0 + W && y >= Y0 && y <= Y0 + H,
-    /* 円のうち部屋の中の弧だけを折れ線にする */
-    arc = (cx: number, cy: number): string => {
-      let d = '',
-        on = false;
-      for (let k = 0; k <= 96; k++) {
-        const a = (TAU * k) / 96,
-          x = cx + R * Math.cos(a),
-          y = cy + R * Math.sin(a);
-        if (inside(x, y)) {
-          d += `${on ? 'L' : 'M'}${r1(x)} ${r1(y)}`;
-          on = true;
-        } else on = false;
-      }
-      return d;
-    },
-    imgs: [number, number][] = [
-      [2 * X0 - sx, sy],
-      [2 * (X0 + W) - sx, sy],
-      [sx, 2 * Y0 - sy],
-      [sx, 2 * (Y0 + H) - sy],
-    ];
-  /* インパルス応答: 直接音・1 回反射・密になる残響。今の時刻まで描く */
-  const ir: [number, number][] = [],
-    T0 = 64,
-    T1 = 116,
-    now = T0 + (T1 - T0) * u;
-  for (let k = 0; k < 44; k++) {
-    const x = T0 + 2 + (k < 5 ? [0, 5, 8, 12, 15][k] : 15 + (k - 4) * 0.9),
-      h = k === 0 ? 30 : 30 * Math.exp(-(x - T0) / 14) * (0.5 + 0.5 * hn(k));
-    if (x <= now) ir.push([x, h]);
+const X0 = 4,
+  Y0 = 5,
+  W = 52,
+  H = 38,
+  SX = 18,
+  SY = 15,
+  LX = 43,
+  LY = 32,
+  T0 = 65,
+  T1 = 116,
+  YB = 43,
+  RMAX = 122;
+/** 音源の鏡像。[x, y, 反射の回数, 聞き手までの距離]。近い順 */
+const IMG: [number, number, number, number][] = [];
+for (let i = -4; i <= 4; i++)
+  for (let j = -5; j <= 5; j++) {
+    const x = X0 + i * W + (i % 2 ? W - (SX - X0) : SX - X0),
+      y = Y0 + j * H + (j % 2 ? H - (SY - Y0) : SY - Y0);
+    IMG.push([x, y, Math.abs(i) + Math.abs(j), Math.hypot(x - LX, y - LY)]);
   }
+IMG.sort((a, b) => a[3] - b[3]);
+/** 届いた音。直接音・1〜2 回の反射・後の残響に分ける */
+const D0 = IMG[0][3],
+  IR = IMG.filter(([, , n, d]) => n < 4 && d < RMAX).map(([, , n, d]) => ({
+    d,
+    k: n === 0 ? 0 : d < 62 ? 1 : 2,
+    x: T0 + 2 + ((T1 - T0 - 3) * (d - D0)) / (RMAX - D0),
+    h: 36 * (D0 / d) ** 0.55 * 0.86 ** n,
+  }));
+
+const bars = (b: string[]): string => (b[2] && P('c t', b[2])) + (b[1] && P('b', b[1])) + (b[0] && P('a w', b[0]));
+
+/* 残響: 左は上から見た部屋の波面（直接音が黄、反射が青）、右はインパルス応答。鏡像から聞き手までの距離の順に線が左から並び、
+   まだ届いていない音は薄い */
+export function art(t: number): string {
+  const u = mod(t + 1.08, loop) / loop,
+    r = 2 + (RMAX + 26) * u,
+    end = Math.min(1, (1 - u) * 6);
+  let s = '';
+  const bar = ['', '', ''],
+    rest = ['', '', ''];
+  for (const [x, y, n] of IMG)
+    if (n < 4 && r > 3)
+      s =
+        `<circle class="${n ? 'b' : 'a'}" cx="${r1(x - X0)}" cy="${r1(y - Y0)}" r="${r1(r)}" opacity="${r1([1, 0.9, 0.4, 0.2][n] * end)}"/>` +
+        s;
+  for (const { d, k, x, h } of IR) (d <= r ? bar : rest)[k] += `M${r1(x)} ${YB}V${r1(YB - h)}`;
   return (
-    P('c', `M${X0} ${Y0}h${W}v${H}h${-W}Z`) +
-    P('a', arc(sx, sy)) +
-    P('b', imgs.map(([x, y]) => arc(x, y)).join('')) +
-    P('fc', `M${sx - 1.6} ${sy}a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0`) +
-    P('c t', `M${T0} 42H${T1}`) +
-    P('a', ir.map(([x, h]) => `M${r1(x)} 42V${r1(42 - h)}`).join('')) +
-    P('c d', `M${r1(now)} 6V42`)
+    `<svg x="${X0}" y="${Y0}" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${s}</svg>` +
+    P('c', `M${X0} ${Y0}h${W}v${H}h-${W}Z`) +
+    `<circle class="hd" cx="${SX}" cy="${SY}" r="3.6"/><circle class="fa" cx="${SX}" cy="${SY}" r="2.6"/>` +
+    `<circle class="hd" cx="${LX}" cy="${LY}" r="3.6"/><circle class="ka" cx="${LX}" cy="${LY}" r="2.6"/>` +
+    `<g opacity=".3">${bars(rest)}</g><g opacity="${r1(0.3 + 0.7 * end)}">${bars(bar)}</g>` +
+    P('c', `M${T0} ${YB}H${T1}`)
   );
 }

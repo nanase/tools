@@ -126,6 +126,10 @@ function svg(animate: boolean, mono: string, jp: string): string {
     '.ic .a{stroke:#f2c230}.ic .b{stroke:#52c4dd}.ic .c{stroke:#aab3b8}.ic .d{stroke-dasharray:4 4;opacity:.7}',
     '.ic .t{stroke-width:1.2}.ic .w{stroke-width:4;stroke-linecap:butt}.ic .g{opacity:.45}',
     '.ic .fa{fill:#f2c230;stroke:none}.ic .fb{fill:#52c4dd;stroke:none}.ic .fc{fill:#aab3b8;stroke:none;opacity:.75}',
+    /* site.css の .ic の、暗いテーマの色 */
+    `.ic .hd{fill:${SCREEN};stroke:none}.ic .hl{stroke:${SCREEN};stroke-width:6}.ic .fs{fill:${SCREEN};stroke:#aab3b8}`,
+    '.ic .fr{fill:#e5483f;stroke:none}.ic .ka{fill:#ff8a4c;stroke:none}.ic .kr{stroke:#ff8a4c}.ic .pl{fill:#f4f5f1}.ic .pd{fill:#121517}',
+    '.ic .s0{stroke:#ff5a4f}.ic .s1{stroke:#ff9a3c}.ic .s2{stroke:#f2d030}.ic .s3{stroke:#5fd06a}.ic .s4{stroke:#4f9bff}.ic .s5{stroke:#a77bff}',
     /* 動きを減らす設定では、止まっている絵だけを見せる */
     '@media (prefers-reduced-motion:reduce){.fr{visibility:hidden!important}.f0{visibility:visible!important}}',
   ].join('');

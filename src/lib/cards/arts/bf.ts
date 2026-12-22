@@ -1,67 +1,44 @@
 import { mod, P, pl, r1 } from '../draw';
 
-/** 分岐図の図柄の地（周期 1〜8 の枝の線とカオスの点。初めて描くときに作る） */
-let bf0 = '';
+export const loop = 8;
 
-function BF(): string {
-  if (bf0) return bf0;
-  const X = (r: number): number => 4 + (112 * (r - 2.9)) / 1.1,
-    Y = (x: number): number => 44 - 40 * x,
-    orb = (r: number, p: number): number[] => {
-      let x = 0.3;
-      for (let i = 0; i < 6000; i++) x = r * x * (1 - x);
-      const o: number[] = [];
-      for (let i = 0; i < p; i++) {
-        x = r * x * (1 - x);
-        o.push(x);
-      }
-      return o.sort((a, b) => a - b);
-    };
-  /* 周期 p の区間 [a, b]。端は収束が遅いので少し内側から */
-  const SEG: [number, number, number][] = [
-    [2.9, 3, 1],
-    [3, 1 + Math.sqrt(6), 2],
-    [1 + Math.sqrt(6), 3.5441, 4],
-    [3.5441, 3.5644, 8],
-  ];
-  let line = '';
-  for (const [a, b, p] of SEG) {
-    const n = Math.max(2, Math.round((X(b) - X(a)) / 2)),
-      br: [number, number][][] = Array.from({ length: p }, () => []);
-    for (let i = 0; i <= n; i++) {
-      const r = a + 0.002 + ((b - a - 0.004) * i) / n,
-        o = orb(r, p);
-      for (let k = 0; k < p; k++) br[k].push([X(r), Y(o[k])]);
-    }
-    line += br.map(pl).join('');
-  }
-  let dot = '';
-  for (let c = X(3.5644) + 1.2; c <= 116; c += 1.2) {
-    const r = 2.9 + (1.1 * (c - 4)) / 112;
-    let x = 0.3;
-    for (let i = 0; i < 400; i++) x = r * x * (1 - x);
-    for (let i = 0; i < 16; i++) {
-      x = r * x * (1 - x);
-      dot += `M${r1(c)} ${r1(Y(x))}h0`;
-    }
-  }
-  bf0 = P('c t', line) + P('c t', dot);
-  return bf0;
-}
-
-export const loop = 4;
-
-/* 分岐図: ロジスティック写像の枝分かれ（周期 1〜8 は線、その先のカオスは点）。r の縦線が左から右へ動き、その r の軌道の点を光らせる */
+/* 分岐図: 左はクモの巣図（青が y = r x (1 − x)、灰が y = x）、右は同じ高さに並べた x_n の時系列。
+   r を 3.5 → 3.9 → 2.8 → 3.2 → 3.5 と替え、そのたびに折れ線を初めの値から引き直す */
+const RS = [3.5, 3.92, 2.8, 3.2],
+  X = (v: number): number => 4 + 64 * v,
+  Y = (v: number): number => 44.5 - 41 * v,
+  M = 15,
+  sx = (n: number): number => 77 + (39 * n) / M;
 export function art(t: number): string {
-  /* r は丸めた位置から決める（カオスの軌道は r のわずかな差で変わるので、1 周後も同じ絵にするため） */
-  const X = r1(4 + 112 * mod(t / loop + 0.55, 1)),
-    r = 2.9 + (1.1 * (X - 4)) / 112;
-  let x = 0.3,
-    d = '';
-  for (let i = 0; i < 400; i++) x = r * x * (1 - x);
-  for (let i = 0; i < 24; i++) {
-    x = r * x * (1 - x);
-    d += `<circle class="fa" cx="${X}" cy="${r1(44 - 40 * x)}" r="1.4"/>`;
+  /* 1 つの r に 2 s。止まっている絵は r = 3.5 を引き終えたところ */
+  const u = mod(t + 1.6, loop),
+    k = Math.floor(u / 2 + 1e-9) % 4,
+    w = u - 2 * k,
+    e = w < 0.4 ? (1 - Math.cos((Math.PI * w) / 0.4)) / 2 : 1,
+    r = RS[(k + 3) % 4] + (RS[k] - RS[(k + 3) % 4]) * e,
+    n = Math.min(M, Math.max(0, Math.floor((w - 0.4) * 14))),
+    out = w > 1.85 ? 1 - (w - 1.85) / 0.15 : 1;
+  const web: [number, number][] = [],
+    ser: [number, number][] = [];
+  let x = 0.17;
+  web.push([X(x), Y(0)]);
+  ser.push([sx(0), Y(x)]);
+  for (let i = 0; i < n; i++) {
+    const y = r * x * (1 - x);
+    web.push([X(x), Y(y)], [X(y), Y(y)]);
+    ser.push([sx(i + 1), Y(y)]);
+    x = y;
   }
-  return BF() + P('a t', `M${X} 4V44`) + d;
+  const par: [number, number][] = [];
+  for (let i = 0; i <= 28; i++) par.push([X(i / 28), Y((r * (i / 28) * (28 - i)) / 28)]);
+  return (
+    P('c t', `M4 3.5V44.5H68M75 44.5H116M4 44.5L68 3.5`) +
+    P('b', pl(par)) +
+    (w < 0.4
+      ? ''
+      : `<g opacity="${r1(out)}">${n ? P('a', pl(web)) + P('a t', pl(ser)) : ''}${P(
+          'fa',
+          ser.map(([a, b]) => `M${r1(a - 1.4)} ${r1(b)}a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0Z`).join(''),
+        )}</g>`)
+  );
 }
