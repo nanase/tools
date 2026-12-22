@@ -1,28 +1,28 @@
-xwalk svg 29106 bddd3cc01be2fb5b
+xwalk svg 30047 54706b38ab8e5d3e
 xwalk css 6789 6dde773f0dee5b5a
-rail svg 109269 aebb5c3a372708ec
+rail svg 109265 63dd34b37493af4f
 rail css 5833 a4dc0caeee6a153c
-gate svg 21681 239bb30cd524dfcd
-gate css 4929 772a18f42018e628
-door svg 6901 82b745e618e8ef3d
-door css 3244 8d9475f7ca3c90aa
+gate svg 24032 f3d8f0cdc99d2c4d
+gate css 4958 0660b0ead638a411
+door svg 9610 9cb876fcef41ef66
+door css 3636 31cb26e194a9d8cf
 park svg 17606 af8151382147907a
 park css 5599 8ca04f9a9c6862df
-elev svg 8368 0cf91bd90a7a04e8
-elev css 4409 9e60104d055b9704
-vend svg 17050 08083620ff048671
-vend css 4882 753ff495f486d561
-wash svg 11400 c311c34ad5f964d6
+elev svg 8614 22d37bc795c5f29e
+elev css 4369 8d6e7ff08c12d67c
+vend svg 17091 7b64d20bf95b16ac
+vend css 4882 2cc26040278822a1
+wash svg 11748 a5141bd479ed0163
 wash css 4136 6c85162b2824a6c8
-oven svg 5687 c3323aa0beced933
+oven svg 5690 9738100187b7d231
 oven css 4414 74ac8a6bb809b521
-fan svg 17853 a6c454c67dea93b4
-fan css 3683 b5776f1b96eac828
-turn svg 15937 e693bfc494a385c6
-turn css 5657 7327a0c85215d4c3
-sw svg 12171 4ffd4ad184463f9d
+fan svg 17853 d891f850f263b667
+fan css 3728 ab014fc5bba89789
+turn svg 15965 01d322114217a966
+turn css 5701 270a5b185dda0b44
+sw svg 12169 925b57e3fc0b5aaf
 sw css 2450 9db4618bf5c2c057
-cam svg 15997 eb360c878e3c2c70
+cam svg 16243 7aed3fea11ed374c
 cam css 3776 6ec2b57c0b103b4a
 
 <defs>
@@ -37,18 +37,18 @@ cam css 3776 6ec2b57c0b103b4a
 <g transform="matrix(269.638 55.579 0 271.892 -308.9 -330.6)">
 <path class="grout" d="M0 0.05H5M0 0.15H5M0 0.25H5M0 0.35H5M0 0.45H5M0 0.55H5M0 0.65H5M0 0.75H5M0 0.85H5M0 0.95H5M0 1.05H5M0 1.15H5M0 1.25H5M0 1.35H5M0 1.45H5M0 1.55H5M0 1.65H5M0 1.75H5M0 1.85H5M0 1.95H5M0 2.05H5M0 2.15H5M0 2.25H5M0 2.35H5M0 2.45H5M0 2.55H5M0 2.65H5M0 2.75H5M0 2.85H5M0 2.95H5M0.05 0V3M0.15 0V3M0.25 0V3M0.35 0V3M0.45 0V3M0.55 0V3M0.65 0V3M0.75 0V3M0.85 0V3M0.95 0V3M1.05 0V3M1.15 0V3M1.25 0V3M1.35 0V3M1.45 0V3M1.55 0V3M1.65 0V3M1.75 0V3M1.85 0V3M1.95 0V3M2.05 0V3M2.15 0V3M2.25 0V3M2.35 0V3M2.45 0V3M2.55 0V3M2.65 0V3M2.75 0V3M2.85 0V3M2.95 0V3M3.05 0V3M3.15 0V3M3.25 0V3M3.35 0V3M3.45 0V3M3.55 0V3M3.65 0V3M3.75 0V3M3.85 0V3M3.95 0V3M4.05 0V3M4.15 0V3M4.25 0V3M4.35 0V3M4.45 0V3M4.55 0V3M4.65 0V3M4.75 0V3M4.85 0V3M4.95 0V3"/>
 </g>
-<path class="pst fy" d="M213.3 462.4L209.9 465.4L209.9 -56.6L213.3 -59.6Z"/>
-<path class="pst fx" d="M202.9 463.9L209.9 465.4L209.9 -56.6L202.9 -58.1Z"/>
-<path class="pst ft" d="M206.3 -61L202.9 -58.1L209.9 -56.6L213.3 -59.6Z"/>
+<path class="pst fy" d="M199.8 459.7L196.4 462.6L196.4 -59.4L199.8 -62.4Z"/>
+<path class="pst fx" d="M189.4 461.2L196.4 462.6L196.4 -59.4L189.4 -60.9Z"/>
+<path class="pst ft" d="M192.8 -63.8L189.4 -60.9L196.4 -59.4L199.8 -62.4Z"/>
 <path class="pst fy" d="M392.3 499.3L388.9 502.3L388.9 -19.7L392.3 -22.7Z"/>
 <path class="pst fx" d="M381.9 500.9L388.9 502.3L388.9 -19.7L381.9 -21.2Z"/>
 <path class="pst ft" d="M385.3 -24.1L381.9 -21.2L388.9 -19.7L392.3 -22.7Z"/>
 <path class="rk fy" d="M392.3 17L317.4 82L317.4 74.9L392.3 9.9Z"/>
-<path class="rk fx" d="M131.3 43.6L317.4 82L317.4 74.9L131.3 36.5Z"/>
-<path class="rk ft" d="M206.3 -28.4L131.3 36.5L317.4 74.9L392.3 9.9Z"/>
+<path class="rk fx" d="M117.8 40.8L317.4 82L317.4 74.9L117.8 33.8Z"/>
+<path class="rk ft" d="M192.8 -31.2L117.8 33.8L317.4 74.9L392.3 9.9Z"/>
 <path class="rk fy" d="M392.3 180.1L317.4 245.1L317.4 238L392.3 173.1Z"/>
-<path class="rk fx" d="M131.3 206.7L317.4 245.1L317.4 238L131.3 199.7Z"/>
-<path class="rk ft" d="M206.3 134.7L131.3 199.7L317.4 238L392.3 173.1Z"/>
+<path class="rk fx" d="M117.8 204L317.4 245.1L317.4 238L117.8 196.9Z"/>
+<path class="rk ft" d="M192.8 131.9L117.8 196.9L317.4 238L392.3 173.1Z"/>
 <path class="dk fy" d="M187.4 188.7L182.1 193.2L182.1 190L187.4 185.4Z"/>
 <path class="dk fx" d="M171.4 191L182.1 193.2L182.1 190L171.4 187.7Z"/>
 <path class="dk ft" d="M176.6 183.2L171.4 187.7L182.1 190L187.4 185.4Z"/>
@@ -99,9 +99,9 @@ cam css 3776 6ec2b57c0b103b4a
 </g>
 </g>
 </g>
-<path class="pst fy" d="M141.7 524.4L138.3 527.4L138.3 5.4L141.7 2.4Z"/>
-<path class="pst fx" d="M131.3 525.9L138.3 527.4L138.3 5.4L131.3 3.9Z"/>
-<path class="pst ft" d="M134.7 0.9L131.3 3.9L138.3 5.4L141.7 2.4Z"/>
+<path class="pst fy" d="M128.3 521.6L124.8 524.6L124.8 2.6L128.3 -0.4Z"/>
+<path class="pst fx" d="M117.8 523.2L124.8 524.6L124.8 2.6L117.8 1.1Z"/>
+<path class="pst ft" d="M121.3 -1.8L117.8 1.1L124.8 2.6L128.3 -0.4Z"/>
 <path class="pst fy" d="M320.8 561.3L317.4 564.3L317.4 42.3L320.8 39.3Z"/>
 <path class="pst fx" d="M310.4 562.8L317.4 564.3L317.4 42.3L310.4 40.8Z"/>
 <path class="pst ft" d="M313.8 37.8L310.4 40.8L317.4 42.3L320.8 39.3Z"/>

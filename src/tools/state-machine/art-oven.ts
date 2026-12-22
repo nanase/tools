@@ -125,8 +125,9 @@ const DR = { w: 0.355, t: 0.035, win: [0.03, 0.03, 0.325, 0.24] as const };
 const CV = { x0: 0.025, x1: B.x1, y0: 0.022, y1: 0.335, z0: 0.03, z1: 0.255 };
 /** ターンテーブル */
 const TT = { x: 0.21, y: 0.165, r: 0.13, z: 0.045 };
-/* 台所の壁（X −0.14、タイル）と、レンジを載せたラック。棚板の上面が Z 0。上の段は Z 0.6、下の段は画面の外 */
-const RK = { x0: -0.1, x1: 0.47, y0: -0.07, y1: 0.62, t: 0.026, p: 0.026 };
+/* 台所の壁（X −0.14、タイル）と、レンジを載せたラック。棚板の上面が Z 0。上の段は Z 0.6、下の段は画面の外。
+   左の柱は、開いた扉（正面から約 100°）が当たらない所まで離す */
+const RK = { x0: -0.1, x1: 0.47, y0: -0.12, y1: 0.62, t: 0.026, p: 0.026 };
 function room(): string {
   let s = '<rect class="wl fx" width="480" height="300"/>';
   s += `<g transform="${mX(-0.14, -2, 1.3)}"><path class="grout" d="`;
@@ -371,6 +372,8 @@ function frame(svg: SVGSVGElement, s: string, now: number, k: Kit): void {
   if (s === 'ht') W.hot = Math.max(W.hot, clampLoWins((t - 2000) / 2000, 0, 1));
   else if (s !== 'dn') W.hot = Math.max(0, W.hot - dt / 9);
   const hv = W.hot;
+  /* 扉が閉まっている間は庫内の高さに収める */
+  const hr = W.door > 0.02 ? 1 : 0.45;
   R.stm.forEach((e, i) => {
     if (hv < 0.05) {
       e.setAttribute('d', '');
@@ -378,8 +381,8 @@ function frame(svg: SVGSVGElement, s: string, now: number, k: Kit): void {
     }
     const ph = (W.T * 0.7 + i / 3) % 1;
     const x0 = M.cx + (i - 1) * M.w * 0.5,
-      y0 = M.ct - 4 - ph * 26;
-    const len = 26 * hv;
+      y0 = M.ct - 4 - ph * 26 * hr;
+    const len = 26 * hv * hr;
     e.setAttribute('d', `M${f1(x0)} ${f1(y0)}c${f1(-4)} ${f1(-len * 0.3)} ${f1(4)} ${f1(-len * 0.6)} 0 ${f1(-len)}`);
     e.setAttribute('opacity', f3(Math.sin(ph * Math.PI)));
   });

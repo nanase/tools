@@ -49,8 +49,8 @@ const ONE: Record<string, readonly [string, string]> = {
   hr: ['#3b2b22', '#1d1714'],
   glw: ['#a9c8d7', '#d9b966'],
   sk2: ['#dcae86', '#b08c6f'],
-  slv: ['#3f7fc4', '#35679e'],
-  slv2: ['#346aa6', '#2c5786'],
+  slv: ['#d9574a', '#a84a40'],
+  slv2: ['#bd473b', '#8f3e35'],
 };
 const FILLS = [
   'rd',
@@ -227,7 +227,7 @@ function hand(): string {
   ];
   for (const [ev, lb, val, hole] of coins) {
     const [x, y, r] = HC[ev];
-    s += `<g class="hit" data-ev="${ev}" role="button" tabindex="0" aria-label="${lb}"><g transform="translate(${f1(x)} ${f1(y)})"><circle r="${f1(r + 4)}" fill="transparent"/>${coinSvg(f3(r), val, hole)}</g></g>`;
+    s += `<g class="hit" data-ev="${ev}" role="button" tabindex="0" aria-label="${lb}"><g transform="translate(${f1(x)} ${f1(y)})"><circle r="${f1(r + 4)}" fill="transparent"/><g data-cn="${val}">${coinSvg(f3(r), val, hole)}</g></g></g>`;
   }
   return s;
 }
@@ -313,6 +313,8 @@ interface Refs {
   canm: Element[];
   fly: SVGGElement;
   flyc: SVGGElement;
+  /** 手のひらの硬貨 */
+  cn: SVGElement[];
   sig: string;
   fk: string;
   ak?: string;
@@ -331,6 +333,7 @@ function bind(svg: SVGSVGElement): Refs {
     canm: qa(svg, '[data-canm]'),
     fly: q<SVGGElement>(svg, '[data-fly]'),
     flyc: q<SVGGElement>(svg, '[data-flyc]'),
+    cn: qa(svg, '[data-cn]'),
     sig: '',
     fk: '',
     x0: 0,
@@ -403,6 +406,8 @@ function frame(svg: SVGSVGElement, s: string, _now: number, k: Kit): void {
     const y = -0.12 * (1 - p * p);
     for (const e of R.canm) e.setAttribute('transform', `translate(0 ${f3(y)})`);
   }
+  /* 入れた硬貨は手のひらから消し、投入口に入った少し後に次の 1 枚を出す */
+  for (const e of R.cn) vis([e], !(f && T - f.T < FLY + 0.35 && e.dataset.cn === String(f.v)));
   /* 飛ぶ硬貨: 手のひらから拡大の丸の投入口へ。最後は投入口に吸い込まれる */
   if (inFlight) {
     const p = (T - f.T) / FLY;

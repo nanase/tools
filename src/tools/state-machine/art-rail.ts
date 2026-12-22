@@ -173,15 +173,15 @@ function eqSvg(E: Eq, i: number): string {
   return `${s}</g>`;
 }
 /* 拡大の丸（手前の警報灯） */
-const MG = { cx: 424, cy: 142, r: 46, k: 3.1 };
-const LC = pt(EQ[1].px, EQ[1].py + 0.12, 3.75);
+const MG = { cx: 424, cy: 142, r: 46, k: 2.3 };
+const LC = pt(EQ[1].px, EQ[1].py + 0.12, 3.93);
 function mag(): string {
-  const m = magnifier(MG, 'rail-mag', LC, 13);
+  const m = magnifier(MG, 'rail-mag', LC, 18);
   const E = EQ[1];
   let inner = `<rect class="gr" x="${f1(LC[0] - 60)}" y="${f1(LC[1] - 60)}" width="120" height="120"/>`;
   inner += cyl('yl', E.px, E.py, 0.09, 2.6, 4.2);
   inner += `<g transform="${mY(E.px, E.py + 0.12, 3.5)}">${lampHead()}</g><g transform="${mY(E.px, E.py + 0.12, 4.35)}">${crossbuck()}</g>`;
-  return `${m.clip}${m.lead}<circle class="mgr" cx="${f1(LC[0])}" cy="${f1(LC[1] - 1)}" r="13"/>
+  return `${m.clip}${m.lead}<circle class="mgr" cx="${f1(LC[0])}" cy="${f1(LC[1])}" r="18"/>
 ${m.bg}${m.cut(m.zoom(inner, ' data-mg'))}${m.ring}`;
 }
 
