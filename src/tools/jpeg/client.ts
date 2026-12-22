@@ -8,7 +8,7 @@ import { bindFileInput, loadPixels } from '@lib/imgfmt/file';
 import { rgbToYcc, type Sub, type Up, yccToRgb } from '@lib/imgfmt/jpeg/color';
 import { basis } from '@lib/imgfmt/jpeg/dct';
 import type { EncOpts, Huff } from '@lib/imgfmt/jpeg/encoder';
-import { drawSample, SAMPLE_BLOCK, SAMPLE_H, SAMPLE_W } from '@lib/imgfmt/jpeg/sample';
+import { loadStill, SAMPLE_BLOCK, SAMPLE_H, SAMPLE_W } from '@lib/imgfmt/jpeg/sample';
 import { FLAT, K1, type QTab, qualityScale, ZIGZAG, ZZ_OF } from '@lib/imgfmt/jpeg/tables';
 import { minus, plain, ro } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
@@ -879,20 +879,6 @@ function renderSubst(): void {
 }
 
 /* ---------- 入力元 ---------- */
-function sampleImage(): Img {
-  const c = document.createElement('canvas');
-  c.width = SAMPLE_W;
-  c.height = SAMPLE_H;
-  const x = ctx2d(c);
-  drawSample(x);
-  return {
-    id: ++nextImg,
-    w: SAMPLE_W,
-    h: SAMPLE_H,
-    rgba: x.getImageData(0, 0, SAMPLE_W, SAMPLE_H).data,
-    name: 'sample',
-  };
-}
 function setImage(i: Img, at: [number, number]): void {
   img = i;
   R = null;
@@ -910,11 +896,24 @@ function setImage(i: Img, at: [number, number]): void {
 }
 function setSrc(v: string): void {
   $('#in-tab').dataset.src = v;
-  if (v === 'sample') {
-    sampleImg ??= sampleImage();
-    setImage(sampleImg, [SAMPLE_BLOCK[0], SAMPLE_BLOCK[1]]);
-  } else if (fileImg) setImage(fileImg, [fileImg.w >> 4, fileImg.h >> 4]);
+  if (v === 'sample') void showSample();
+  else if (fileImg) setImage(fileImg, [fileImg.w >> 4, fileImg.h >> 4]);
   else fin.click();
+}
+/** 見本の画像を出す。読み込む間にファイルの画像を選んでいたら、そちらを残す */
+async function showSample(): Promise<void> {
+  try {
+    sampleImg ??= { id: ++nextImg, w: SAMPLE_W, h: SAMPLE_H, rgba: await loadStill('still'), name: 'sample' };
+  } catch {
+    toast('見本の画像を読み込めませんでした');
+    /* 出ている画像に選択を戻す（もう一度押せば読み直せる） */
+    if (fileImg && src$.value === 'sample') {
+      src$.set('file');
+      $('#in-tab').dataset.src = 'file';
+    }
+    return;
+  }
+  if (src$.value === 'sample' || !img) setImage(sampleImg, [SAMPLE_BLOCK[0], SAMPLE_BLOCK[1]]);
 }
 const fin = $<HTMLInputElement>('#fileIn');
 async function loadFile(f: File): Promise<void> {
@@ -948,5 +947,4 @@ $('#saveBtn').addEventListener('click', () => {
 
 /* ---------- 始める ---------- */
 syncComp();
-sampleImg = sampleImage();
-setImage(sampleImg, [SAMPLE_BLOCK[0], SAMPLE_BLOCK[1]]);
+void showSample();
