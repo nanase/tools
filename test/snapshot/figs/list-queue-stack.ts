@@ -19,11 +19,12 @@ export default (): Scenes => {
       const cv = canvas(700, 200);
       const last = cell.trace.frames.length - 1;
       const moving = [0, Math.round(last / 3), Math.round((last * 2) / 3), last].map((step) =>
-        drawFig(cv, [cell], { cmp: false, hear: 0, n: N, step, snap: true, k: 1 }),
+        drawFig(cv, [cell], { cmp: false, via: true, hear: 0, n: N, step, snap: true, k: 1 }),
       );
       /* 位置を引き継いだまま次の手へ進め、動いている最中を描く */
       const mid = drawFig(cv, [cell], {
         cmp: false,
+        via: true,
         hear: 0,
         n: N,
         step: Math.round(last / 3) + 1,
@@ -35,7 +36,7 @@ export default (): Scenes => {
   }
   out.mix = () => {
     const cell = cellOf(DEFS[1], baseTokens('mix', N, 3));
-    return drawFig(canvas(700, 200), [cell], { cmp: false, hear: 0, n: N, step: 10, snap: true, k: 1 });
+    return drawFig(canvas(700, 200), [cell], { cmp: false, via: true, hear: 0, n: N, step: 10, snap: true, k: 1 });
   };
   out.ops = () => {
     const keys: Token[] = ['in', 'in', 'in', 'in', 'mid+', 'front+', 'back+', 'mid-', 'front-', 'back-', 'get', 'find'];
@@ -44,6 +45,7 @@ export default (): Scenes => {
       const cell = cellOf(d, keys, 3);
       return drawFig(cv, [cell], {
         cmp: false,
+        via: true,
         hear: 0,
         n: N,
         step: cell.trace.frames.length - 1,
@@ -55,7 +57,9 @@ export default (): Scenes => {
   out.cmp = () => {
     const cells = DEFS.map((d) => cellOf(d, baseTokens('bulk', N, 3)));
     const cv = canvas(700, 400);
-    const moving = [8, 20].map((step) => drawFig(cv, cells, { cmp: true, hear: 2, n: N, step, snap: true, k: 1 }));
+    const moving = [8, 20].map((step) =>
+      drawFig(cv, cells, { cmp: true, via: true, hear: 2, n: N, step, snap: true, k: 1 }),
+    );
     const rows = [0, 40, 130, 260, 390, 700].map((y) => rowAt(y, cells.length, 700, true));
     return { moving, h: figHeight(cells.length, 700, true), rows };
   };

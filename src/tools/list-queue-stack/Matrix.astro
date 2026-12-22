@@ -1,0 +1,70 @@
+---
+/** 操作と計算量の表（一覧）。マス・行の名前・列の見出しを押したときの動作は client.ts */
+import { iconOf } from './icons';
+import { DEFS, type Op, type OpKey } from './model';
+import { countOf, countText, orderHtml } from './ops';
+
+/** 列。見出し・操作・列の短い名前・比較するときの名前 */
+const GROUPS: readonly (readonly [string, readonly (readonly [OpKey, string, string])[]])[] = [
+  [
+    '追加',
+    [
+      ['front+', '先頭', '先頭に追加'],
+      ['back+', '末尾', '末尾に追加'],
+      ['mid+', '途中', '途中に追加'],
+    ],
+  ],
+  [
+    '削除',
+    [
+      ['front-', '先頭', '先頭を削除'],
+      ['back-', '末尾', '末尾を削除'],
+      ['mid-', '途中', '途中を削除'],
+    ],
+  ],
+  [
+    '読み取り',
+    [
+      ['get', 'n 番目', 'n 番目の読み取り'],
+      ['find', '値の探索', '値の探索'],
+    ],
+  ],
+];
+const COLS = GROUPS.flatMap(([, cols]) => cols.map(([key], i) => ({ key, first: i === 0 })));
+/** 回数の最大。マスの濃さと下の線の長さは、これに対する割合 */
+const top = Math.max(...DEFS.flatMap((d) => d.ops.map((o) => countOf(d, o))));
+const short = (s: string): string => s.replace(/（.*）/, '');
+/** 列の名前と違う操作の名前（push・最上段など）。同じなら空 */
+const ownName = (o: Op): string => {
+  if (o.key === 'get') return o.label.startsWith('n') ? '' : o.label.replace('の読み取り', '');
+  return /^[a-z]/.test(o.label) ? o.label : '';
+};
+---
+<div class="ls-mx">
+  <table class="ls-mt" id="ls-mx">
+    <thead>
+      <tr>
+        <th rowspan="2" scope="col" class="ls-l">データ構造</th>
+        {GROUPS.map(([t, cols]) => <th colspan={cols.length} scope="colgroup" class="ls-gap">{t}</th>)}
+        <th rowspan="2" scope="col" class="ls-l ls-gap">取り出す順</th>
+        <th rowspan="2" scope="col" class="ls-l">1 要素のメモリ</th>
+      </tr>
+      <tr>{GROUPS.flatMap(([, cols]) => cols.map(([key, t, name], i) => <th scope="col" class:list={[{ 'ls-gap': i === 0 }]}><button type="button" class="ls-mh" data-k={key} title={`${name}を比較`}>{t}</button></th>))}</tr>
+    </thead>
+    <tbody>
+      {DEFS.map((d) => (
+        <tr>
+          <th scope="row"><button type="button" class="ls-mr" data-a={d.id}><Fragment set:html={iconOf(d)} />{d.name}</button></th>
+          {COLS.map(({ key, first }) => {
+            const o = d.ops.find((x) => x.key === key);
+            if (!o) return <td class:list={[{ 'ls-gap': first }]}><span class="ls-no">–</span></td>;
+            const own = ownName(o);
+            return <td class:list={[{ 'ls-gap': first }]}><button type="button" class="ls-c" data-a={d.id} data-k={key} title={`${d.name}: ${o.label}`} style={`--c:${(countOf(d, o) / top).toFixed(3)}`}><span set:html={orderHtml(o)} /><small>{own && <b>{own}</b>}{countText(d, o)}</small></button></td>;
+          })}
+          <td class="ls-tx ls-gap">{short(d.order)}</td>
+          <td class="ls-tx">{short(d.mem)}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>

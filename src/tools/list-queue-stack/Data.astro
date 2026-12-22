@@ -1,0 +1,49 @@
+---
+/** データの枠の中身。追加する位置と取り出す位置の行は、選べないデータ構造では client.ts が隠す */
+import ChoiceRow from '@components/ChoiceRow.astro';
+import ParamRow from '@components/ParamRow.astro';
+import Row from '@components/Row.astro';
+import Seg from '@components/Seg.astro';
+import { SHAPES, shapeAt } from '@lib/algo/bar-shapes';
+import { rng } from './model';
+import { SIZE } from './params';
+
+const RULE_IN = [
+  ['left', '先頭'],
+  ['right', '末尾'],
+  ['sort', '小さい順'],
+  ['rand', 'ランダム'],
+] as const;
+const RULE_OUT = [
+  ['left', '先頭'],
+  ['right', '末尾'],
+] as const;
+/** バーの選択肢の小さな絵 */
+const shapeSvg = (k: (typeof SHAPES)[number][0]): string => {
+  const r = rng(5),
+    bars = Array.from({ length: 8 }, (_, i) => {
+      const h = shapeAt(k, i / 7, r) * 11;
+      return `<rect x="${(i * 3.2).toFixed(1)}" y="${(12 - h).toFixed(1)}" width="2.3" height="${h.toFixed(1)}"/>`;
+    }).join('');
+  return `<svg viewBox="0 0 26 12" aria-hidden="true">${bars}</svg>`;
+};
+const BARS = SHAPES.map(([k, t]) => ({ k, t, svg: shapeSvg(k) }));
+---
+<div class="ptab ls-row ls-data">
+  <Row nameId="n-shape" name="バー" class="chr wide">
+    <div class="c-rst"></div>
+    <div class="c-sub"><div class="ls-shapes" id="ls-shape" role="group" aria-labelledby="n-shape">
+      {BARS.map(({ k, t, svg }) => <button type="button" data-v={k} aria-pressed={k === 'ramp' ? 'true' : 'false'}><Fragment set:html={svg} />{t}</button>)}
+    </div></div>
+  </Row>
+  <ParamRow d={SIZE} />
+  <ChoiceRow k="pat" name="実行順" choices={[['bulk', 'まとめて'], ['mix', '交互']]} value="bulk" />
+  <Row id="ls-ri" name="追加する位置" nosave hidden class="segr long">
+    <div class="c-val"><Seg label="追加する位置" choices={RULE_IN} value="sort" /></div>
+    <div class="c-rst"></div>
+  </Row>
+  <Row id="ls-ro" name="取り出す位置" nosave hidden class="segr">
+    <div class="c-val"><Seg label="取り出す位置" choices={RULE_OUT} value="left" /></div>
+    <div class="c-rst"></div>
+  </Row>
+</div>

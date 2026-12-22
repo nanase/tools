@@ -5,14 +5,17 @@ import {
   baseTokens,
   canRun,
   DEFS,
+  type Def,
   defOf,
   KEYS,
+  type Op,
   opCurve,
   outSlot,
   type Rule,
   runTrace,
   type Token,
 } from '../src/tools/list-queue-stack/model';
+import { countText, opColumns, orderHtml } from '../src/tools/list-queue-stack/ops';
 
 const N = 24;
 const vals = barVals('rand', N, 3);
@@ -246,5 +249,26 @@ describe('出し入れの列', () => {
       }
       expect(c).toBe(0);
     }
+  });
+});
+
+describe('操作のボタンの分け方', () => {
+  const keysOf = (d: Def) => opColumns(d).map(([, ops]) => ops.map((o) => o.key));
+
+  it('どのデータ構造でも、すべての操作がちょうど 1 度ずつ出る', () => {
+    for (const d of DEFS) expect(keysOf(d).flat().sort(), d.id).toEqual(d.ops.map((o) => o.key).sort());
+  });
+
+  it('追加・読み取り・取り出しの列に分かれ、無い操作の列は空になる', () => {
+    expect(keysOf(def('stack'))).toEqual([['back+'], ['get'], ['back-']]);
+    expect(keysOf(def('deque'))[1]).toEqual([]);
+  });
+
+  it('償却の計算量には * を付け、回数は平均を小数 1 桁で書く', () => {
+    const array = def('array'),
+      push = array.ops.find((o) => o.amort) as Op;
+    expect(orderHtml(push).endsWith('*')).toBe(true);
+    expect(orderHtml(push)).not.toContain('償却');
+    expect(countText(array, push)).toMatch(/^\d+\.\d 回$/);
   });
 });

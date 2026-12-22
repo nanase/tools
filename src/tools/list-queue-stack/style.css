@@ -2,89 +2,201 @@
 :root{--ls-ok:#1d8a45}
 @media (--dark){:root{--ls-ok:#49d17f}}
 
-/* 枠の並び。スマホは図 → 表 → 操作 → データ構造 → データ → 計算結果 → 音。PC は図の下に 2 列 */
-#ls .a-fig{order:1}#ls .a-mat{order:2}#ls .col{order:3}#ls .a-ops{order:3}#ls .a-str{order:4}#ls .a-data{order:5}#ls .a-out{order:6}#ls .a-cmp{order:2}#ls .a-snd{order:7}#ls .a-thy{order:8}
+/* 枠の並び。PC は左に図、右にデータと計算結果。スマホは 図 → 比較の計算結果か一覧の表 → データ → 計算結果 */
 @media (--pc){
-  #ls{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
-  #ls .a-fig,#ls .a-mat,#ls .a-cmp,#ls .a-thy{grid-column:1/-1}
+  #ls{grid-template-columns:minmax(0,1fr) 312px;align-items:start}
+  #ls .a-fig,#ls .a-cmp{grid-column:1}
+  #ls .ls-side{grid-column:2}
+  #ls .a-mat,#ls .a-thy{grid-column:1/-1}
+  #ls[data-mode="cmp"] .ls-side{grid-row:1/span 2}
 }
-#ls:not([data-mode="list"]) .a-mat{display:none}
-#ls[data-mode="cmp"] .a-ops,#ls[data-mode="list"] .a-ops,#ls[data-mode="cmp"] .a-out,#ls:not([data-mode="cmp"]) .a-cmp{display:none}
+@media (--not-pc){
+  #ls .ls-side{order:1}
+  #ls .a-thy{order:2}
+}
+.ls-side{display:grid;gap:18px;align-content:start}
+#ls:not([data-mode="list"]) .a-mat,#ls[data-mode="cmp"] .a-out,#ls:not([data-mode="cmp"]) .a-cmp{display:none}
 #ls .a-fig{scroll-margin-top:calc(var(--rail-h) + 20px)}
 .ls-row .prow{--sw:0px}
 .ls-row .c-sym{display:none}
 
 /* 見出しの帯の右端 */
-#ls .a-fig>.ph>.pha .seg button{font-family:var(--sans)}
-#ls .a-fig .tp-st{font-family:var(--sans)}
+#ls .a-fig>.ph>.pha .seg button,#ls .a-fig .tp-st{font-family:var(--sans);white-space:nowrap}
 .led.ls-ok{background:var(--ls-ok);box-shadow:0 0 5px var(--ls-ok)}
 #ls .pha .prst{font-family:var(--sans)}
+#ls-reset{height:26px;font-size:12px}
+#ls-reset[inert]{visibility:hidden}
 @media (--max-720){
-  #ls .a-fig>.ph>.pha{width:100%;justify-content:flex-end}
+  /* 見出しは 1 行に収める。状態は灯りだけで示し、リセットは状態と入れ替わりに出す */
+  #ls .a-fig>.ph{flex-wrap:nowrap;gap:6px}
+  #ls .a-fig>.ph h2{white-space:nowrap}
+  #ls .a-fig>.ph>.pha{margin-left:auto}
+  #ls .a-fig>.ph>.pha .seg button{padding-inline:clamp(6px,9vw - 26px,12px)}
+  #ls-stT,#ls-reset[inert],#ls-reset:not([inert])~#ls-st{display:none}
 }
 
-/* 図 */
-.ls-lg{justify-content:space-between;min-height:28px;font-family:var(--sans)}
-.ls-lgl{display:flex;flex-wrap:wrap;gap:4px 14px}
+/* データ構造の選択 */
+.ls-ic{display:block;width:36px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round}
+.ls-ic .ls-icf{fill:currentColor;stroke:none}
+.ls-kinds{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:10px}
+.ls-kinds button{position:relative;display:grid;justify-items:center;gap:5px;padding:8px 2px 7px;border:1px solid var(--line-2);border-radius:7px;background:var(--surface);color:var(--ink-2);font:700 12.5px/1.2 var(--sans);white-space:nowrap;cursor:pointer;box-shadow:inset 0 1px 0 var(--key-hi),0 1px 2px var(--key-sh)}
+.ls-kinds button:hover{border-color:var(--ink-3);color:var(--ink)}
+.ls-kinds button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface);box-shadow:none}
+/* 比較では、いくつも選べることをチェックの印で示す */
+.ls-ck{display:none}
+#ls[data-mode="cmp"] .ls-ck{display:block;position:absolute;top:6px;left:6px;width:12px;height:12px;border:1.5px solid currentColor;border-radius:3px;opacity:.6}
+#ls[data-mode="cmp"] [aria-pressed="true"]>.ls-ck{opacity:1;background:currentColor;box-shadow:inset 0 0 0 2px var(--ink)}
+@media (--pc) and (max-width:1160px){.ls-kinds button{font-size:11px}}
+@media (--not-pc){
+  .ls-kinds{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+  .ls-kinds button{gap:4px;padding:7px 1px 6px;font-size:10.5px}
+}
+
+/* データ構造の説明 */
+.ls-info{display:flex;flex-wrap:wrap;gap:3px 18px;margin:0 0 10px;font-size:12.5px;line-height:1.5}
+.ls-info[hidden],#ls[data-mode="cmp"] .ls-info{display:none}
+.ls-info>div{display:flex;gap:8px}
+.ls-info dt{flex:none;color:var(--ink-3)}
+.ls-info dd{margin:0;color:var(--ink);font-weight:500}
+
+/* 図。PC の単独と一覧では、凡例と動作の名前を図の上段の入力と出力の間に重ねる */
+.ls-fig{position:relative}
+.ls-lg{justify-content:space-between;min-height:24px;margin-bottom:6px;font-family:var(--sans)}
+.ls-lgl{display:flex;gap:4px 12px;white-space:nowrap}
 .ls-sw{display:inline-block;width:10px;height:10px;border-radius:1px;background:var(--screen-ink)}
-.ls-end{display:flex;align-items:center;gap:8px}
-.ls-end b{font-size:13px}
+.ls-lg #ls-say{font-size:13px;white-space:nowrap}
 .ls-scr{padding:0;overflow:hidden}
 .ls-scr canvas{display:block;width:100%}
 #ls[data-mode="cmp"] .ls-scr canvas{cursor:pointer}
-#ls .a-fig .tp{margin-top:10px}
-#ls .a-fig .ptab{margin-top:2px}
+@media (--pc){
+  #ls:not([data-mode="cmp"]) .ls-lg{position:absolute;z-index:1;top:16px;left:34%;right:34%;display:grid;justify-items:center;gap:8px;margin:0;font-size:11.5px;pointer-events:none}
+  #ls:not([data-mode="cmp"]) #ls-say{order:-1;min-height:22px;font-size:15px}
+}
+@media (--max-720){
+  .ls-lg{flex-wrap:nowrap;gap:8px}
+  .ls-lgl{gap:9px}
+}
 
-/* データ構造の選択 */
-#ls-str .chip{font-family:var(--sans)}
+/* 操作のボタン */
+.ls-ow{position:relative}
+.ls-ops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:8px}
+.ls-ops>div{display:grid;align-content:start;gap:5px;grid-template-columns:minmax(0,1fr)}
+.ls-ops h3{margin:0;font:500 11.5px/1.3 var(--sans);color:var(--ink-3)}
+.ls-ops button{display:grid;grid-template-columns:minmax(0,1fr) auto 3.4em;align-items:center;gap:8px;min-height:34px;padding:3px 10px;border:1px solid var(--line-2);border-radius:6px;background:var(--surface);color:var(--ink);font:700 12.5px/1.2 var(--sans);text-align:left;cursor:pointer;box-shadow:inset 0 1px 0 var(--key-hi),0 1px 2px var(--key-sh)}
+.ls-ops button:hover:not(:disabled){border-color:var(--ink-3)}
+.ls-ops button:active:not(:disabled){background:var(--inset);box-shadow:inset 0 1px 3px var(--well)}
+.ls-ops button:disabled{opacity:.45;cursor:default;box-shadow:none}
+.ls-ops span:not(.bo){text-wrap:balance}
+.ls-ops i{font-style:normal;font-size:13.5px;white-space:nowrap}
+.ls-ops small{font:500 11.5px/1 var(--mono);color:var(--ink-2);text-align:right;white-space:nowrap}
+.ls-note{position:absolute;top:0;right:0;margin:0;font-size:11.5px;line-height:1.3;color:var(--ink-3)}
+#ls:not([data-mode="one"]) .ls-ow{display:none}
+@media (--not-pc){
+  .ls-ops{gap:8px}
+  .ls-ops button{grid-template-columns:auto 1fr;gap:3px 6px;padding:6px 7px;font-size:12px}
+  .ls-ops button>span{grid-column:1/-1}
+  .ls-ops i{font-size:12.5px}
+  .ls-ops small{font-size:10.5px}
+  .ls-note{position:static;margin-top:6px;text-align:right}
+}
 
-/* バー */
-#ls-shape .chip{display:inline-flex;align-items:center;gap:5px;font-family:var(--sans)}
-#ls-shape svg{display:block;width:26px;height:12px;fill:currentColor}
+/* 再生・速さ・音 */
+#ls .a-fig .tp{margin-top:8px;padding:7px 4px;border-bottom:0}
+.ls-sv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;align-items:center;gap:0 20px;padding-top:4px;border-top:1px solid var(--line)}
+.ls-sv .ptab{margin:0}
+.ls-sv .prow{border-bottom:0}
+@media (--not-pc){
+  .ls-sv{grid-template-columns:minmax(0,1fr) auto}
+  .ls-sv>:first-child{grid-column:1/-1}
+  #ls .ls-sv .prow.num{grid-template-columns:0 minmax(3em,1fr) 138px 42px 22px;grid-template-areas:"sym name val unit rst" ". sub sub sub sub";row-gap:0}
+}
 
-/* 操作の表 */
-.ls-ow{overflow-x:auto}
-.ls-ot{width:100%;border-collapse:collapse}
-.ls-ot th{padding:0 6px 6px;border-bottom:1px solid var(--line-2);font:500 12px/1.3 var(--sans);color:var(--ink-2);text-align:right;white-space:nowrap}
-.ls-ot th:first-child{text-align:left}
-.ls-ot td{padding:4px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
-.ls-ot tr:last-child td{border-bottom:0}
-.ls-ot button{width:100%;min-width:7em;min-height:30px;padding:0 8px;border:1px solid var(--line);border-radius:4px;background:none;color:var(--ink);font:500 12.5px/1 var(--sans);text-align:left;cursor:pointer}
-.ls-ot button:hover:not(:disabled){border-color:var(--ink-3)}
-.ls-ot button:disabled{color:var(--ink-3);opacity:.5;cursor:default}
-.ls-oo{font:700 13px var(--mono);text-align:right}
-.ls-on{font:500 12.5px var(--mono);text-align:right;color:var(--ink-2)}
+/* データ */
+.ls-shapes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.ls-shapes button{display:grid;justify-items:center;gap:5px;padding:7px 2px 6px;border:1px solid var(--line-2);border-radius:6px;background:var(--surface);color:var(--ink-2);font:500 11.5px/1 var(--sans);cursor:pointer}
+.ls-shapes button:hover{border-color:var(--ink-3)}
+.ls-shapes button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.ls-shapes svg{width:32px;height:15px;fill:currentColor}
+.ls-data .prow[hidden]{display:none}
+.ls-data .prow:not(:has(~.prow:not([hidden]))){border-bottom:0}
+@media (--pc){
+  /* 右の列は狭いので、項目名と値を 1 行に詰める */
+  #ls .ls-data .prow{padding-inline:0;column-gap:6px}
+  #ls .ls-data .prow.num{grid-template-columns:0 minmax(0,1fr) 138px 18px 22px;grid-template-areas:"sym name val unit rst" ". sub sub sub sub";row-gap:0}
+  #ls .ls-data .prow.segr:not(.long){grid-template-columns:0 minmax(0,1fr) 146px 22px;grid-template-areas:"sym name val rst" ". sub sub sub";row-gap:0;padding-bottom:4px}
+  #ls .ls-data .long .seg button{padding:0 4px}
+}
 
-/* 計算結果 */
-/* 文の値は数より字が小さいので、上をあけて項目名と高さをそろえる */
-.ls-res .ls-tx dd{padding-top:3px;font:500 13.5px/1.45 var(--sans)}
-.ls-res [hidden]{display:none}
+/* 計算結果。対になる値は 1 行に並べる */
+#ls .a-out{container:ls-out/inline-size}
+.ls-res{display:grid;margin:0}
+.ls-res>div{padding:9px 0;border-top:1px solid var(--line)}
+.ls-res>div:first-child{padding-top:0;border-top:0}
+.ls-res>div:last-child{padding-bottom:0}
+.ls-res dt{font-size:12.5px;color:var(--ink-2)}
+.ls-res dd{margin:0}
+.ls-big{display:block;font-size:14px;color:var(--ink-2)}
+.ls-big b{margin-right:6px;font:700 30px/1.15 var(--mono);color:var(--ink)}
+.ls-bar{display:flex;height:6px;margin:6px 0 7px;border-radius:3px;background:var(--inset);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
+#o-br{background:var(--ch2)}
+#o-bw{background:var(--ch1)}
+.ls-pair{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;font-size:12px;color:var(--ink-3)}
+dd.ls-pair,.ls-keep{margin-top:2px}
+.ls-pair>span{display:flex;align-items:baseline;gap:8px;white-space:nowrap}
+.ls-pair b,.ls-keep b{font:700 14.5px/1.3 var(--mono);color:var(--ink);font-variant-numeric:tabular-nums}
+.ls-pair b{margin-left:auto}
+.ls-r::before,.ls-w::before{content:"";flex:none;align-self:center;width:8px;height:8px;border-radius:2px;background:var(--ch2)}
+.ls-w::before{background:var(--ch1)}
+@container ls-out (min-width:460px){
+  .ls-res{grid-template-columns:1fr 1fr;grid-template-rows:auto auto 1fr;column-gap:28px}
+  .ls-res>div:first-child{grid-row:1/4}
+  .ls-res>div:nth-child(2){padding-top:0;border-top:0}
+}
+
+/* 比較の計算結果 */
+.ls-l{text-align:left}
 .ls-rw{overflow-x:auto}
 .ls-rt{width:100%;border-collapse:collapse;font:500 12.5px/1.3 var(--mono);font-variant-numeric:tabular-nums}
 .ls-rt thead th{padding:4px 8px;font:700 12px/1.3 var(--sans);color:var(--ink-2);text-align:right;border-bottom:1px solid var(--line-2);white-space:nowrap}
 .ls-rt td,.ls-rt tbody th{padding:5px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
 .ls-rt tr:last-child td,.ls-rt tr:last-child th{border-bottom:0}
-.ls-rt .l{text-align:left}
+.ls-rt tr .ls-l{text-align:left}
 .ls-hear{display:inline-flex;align-items:center;gap:6px;padding:0;border:0;background:none;color:var(--ink);font:700 12.5px/1.3 var(--sans);cursor:pointer}
 .ls-hear .led{width:7px;height:7px}
 
-/* 計算量の表 */
+/* 操作と計算量の表。マスの濃さと下の線の長さ（--c）で回数を示す */
 .ls-mx{overflow-x:auto}
-.ls-mt{width:100%;min-width:860px;border-collapse:collapse;font-size:12.5px}
-.ls-mt thead th{padding:5px;border-bottom:1px solid var(--line-2);font:500 12px/1.25 var(--sans);color:var(--ink-2)}
-.ls-mt tbody th{position:sticky;left:0;z-index:1;background:var(--bg);font-weight:700}
+.ls-mt{width:100%;min-width:900px;border-collapse:separate;border-spacing:0;font-size:12.5px}
+.ls-mt thead th{padding:3px 4px;font:500 12px/1.3 var(--sans);color:var(--ink-2);text-align:center;vertical-align:bottom}
+.ls-mt [scope="colgroup"]{color:var(--ink);font-weight:700}
+.ls-mt thead tr:last-child th,.ls-mt thead [rowspan]{padding-bottom:5px;border-bottom:1px solid var(--line-2)}
+.ls-mt thead tr:last-child th{width:7.9%}
 .ls-mt td,.ls-mt tbody th{padding:2px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
-.ls-mt tr:last-child td,.ls-mt tr:last-child th{border-bottom:0}
-.ls-mt tbody th{text-align:left}
-.ls-mr,.ls-mh{padding:3px 5px;border:0;border-radius:3px;background:none;color:inherit;font:inherit;cursor:pointer}
-.ls-mr{white-space:nowrap}
+.ls-mt tr:last-child td,.ls-mt tbody tr:last-child th{border-bottom:0}
+.ls-mt tbody th{position:sticky;left:0;z-index:1;background:var(--bg);text-align:left}
+.ls-mt thead .ls-l{padding-left:8px;text-align:left}
+.ls-mt tr .ls-tx{padding:2px 8px;font-size:12px;color:var(--ink-2);text-align:left}
+.ls-mt tr .ls-gap{padding-left:12px}
+.ls-mr,.ls-mh{border:0;background:none;color:inherit;font:inherit;cursor:pointer}
 .ls-mr:hover,.ls-mh:hover{background:var(--inset)}
-.ls-c{display:block;width:100%;min-height:30px;padding:0 4px;border:1px solid transparent;border-radius:3px;background:color-mix(in srgb,var(--ink) 4%,transparent);color:var(--ink);font:700 12.5px var(--mono);cursor:pointer}
-.ls-c.on{background:color-mix(in srgb,var(--ink) 26%,transparent)}
+.ls-mr{display:flex;align-items:center;gap:8px;width:100%;min-height:36px;padding:2px 10px 2px 6px;border-radius:6px;color:var(--ink);font:700 12.5px/1.2 var(--sans)}
+.ls-mr .ls-ic{width:30px;height:18px;color:var(--ink-2)}
+.ls-mh{padding:3px 8px;border-radius:5px;text-decoration:underline dotted var(--ink-3);text-underline-offset:4px}
+.ls-c{position:relative;display:grid;gap:1px;justify-items:center;align-content:center;width:100%;min-height:36px;padding:2px 4px;border:1px solid var(--line-2);border-radius:5px;background:color-mix(in srgb,var(--ink) calc(var(--c)*9%),var(--surface));box-shadow:inset 0 1px 0 var(--key-hi),0 1px 2px var(--key-sh);color:var(--ink);font:500 12.5px/1.15 var(--sans);overflow:hidden;cursor:pointer}
+.ls-c::after{content:"";position:absolute;left:0;bottom:0;width:calc(var(--c)*100%);height:3px;background:var(--ink-2)}
 .ls-c:hover{border-color:var(--ink-3)}
 .ls-c.sel{outline:2px solid var(--accent);outline-offset:-2px}
+.ls-c small{font:500 10.5px/1.1 var(--mono);color:var(--ink-2)}
+.ls-c small b{margin-right:5px;font:700 10.5px/1.1 var(--sans);color:var(--ink)}
 .ls-no{color:var(--ink-3);font:500 12.5px var(--mono)}
-.ls-mt .ls-tx{padding:2px 6px;font:500 12px var(--sans);color:var(--ink-2)}
+@media (--max-720){
+  .ls-mt{min-width:640px}
+  .ls-mt thead th{font-size:11px}
+  .ls-mt tr .ls-gap{padding-left:5px}
+  .ls-mr{gap:5px;padding:2px 6px 2px 4px;font-size:11.5px}
+  .ls-mr .ls-ic{display:none}
+  .ls-c small b{display:block;margin:0}
+}
 
 /* 動作原理と式の表 */
 .ls-cx td{white-space:nowrap;font-family:var(--mono);font-size:12.5px}
