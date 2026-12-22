@@ -1,6 +1,6 @@
 /**
  * ページごとの共有の画像（public/og/<id>.png）の中身。HTML を組み立てるところまでを受け持ち、撮るのは scripts/og-pages.ts。
- * 左にページ名と説明、右にカードの図柄の 3 つの時点を縦に並べる。中央の時点を大きく見せ、前後は画像の端へ向かって消す。
+ * 左にページ名と説明、右にカードの図柄の 3 つの時点を縦に並べる。中央は全体を見せ、上下は画像の端へ向かって消す。
  * 光と線の色は、図柄に使われている色からページごとに選ぶ（pickHues）。
  * 図柄の色と線の太さは site.css の暗い配色と .ic の規則を読んで使うので、サイトの図柄と食い違わない
  */
@@ -10,6 +10,12 @@ import type { Tool } from '../../src/data/tools';
 
 export const W = 1200,
   H = 630;
+
+/**
+ * 画像の作り方の版。HTML に出ない所（fit・色の選び方・撮り方・減色）を変えて画像が変わるときに 1 つ上げる。
+ * HTML に出る所の変更は、ハッシュが変わるので上げなくてよい
+ */
+const VERSION = 1;
 
 /** 色の名前。線の色と、背景の光の色（暗い地で濁らないよう、線より濃くする） */
 const HUES = {
@@ -82,36 +88,59 @@ export function pickHues(count: ReadonlyMap<Hue, number>): Hues {
   return [first, second ?? NEXT[first]];
 }
 
-/** 並べる時点（1 周に対する割合）。半周で折り返す図柄でも、3 つが違う絵になる */
-const TIMES = [0, 1 / 4, 1 / 2];
+/** 並べる時点（1 周に対する割合）の候補。先頭から順に、3 つとも違う絵になるものを使う */
+const TIMES = [
+  [0, 1 / 4, 1 / 2],
+  [0, 1 / 3, 2 / 3],
+  [0, 1 / 5, 2 / 5],
+];
 
 /** 図柄の 3 つの時点の SVG。同じページに並べるので、id を時点ごとに分ける */
-export const artFrames = (t: Tool): string[] =>
-  TIMES.map((at, i) => {
-    const body = ART[t.ic](LOOP[t.ic] * at)
-      .replace(/id="([^"]+)"/g, `id="$1-${i}"`)
-      .replace(/url\(#([^)]+)\)/g, `url(#$1-${i})`);
+export function artFrames(t: Tool): string[] {
+  const sets = TIMES.map((at) => at.map((v) => ART[t.ic](LOOP[t.ic] * v))),
+    frames = sets.find((f) => new Set(f).size === f.length) ?? sets[0];
+  return frames.map((art, i) => {
+    const body = art.replace(/id="([^"]+)"/g, `id="$1-${i}"`).replace(/url\(#([^)]+)\)/g, `url(#$1-${i})`);
     return `<svg class="ic" viewBox="0 0 120 48">${body}</svg>`;
   });
+}
 
-/** site.css から、暗い配色の変数と図柄の規則を取り出す。scale は線の太さの倍率 */
-export function artCss(site: string, scale: number): string {
-  const lines = site.split('\n'),
+/**
+ * site.css から、暗い配色の変数と図柄の規則を取り出す。scale は線の太さの倍率。
+ * 変数は、図柄の規則と body（図柄と配置）が使うものだけにする。画像に関係のない色を変えても、画像が古くならないようにするため
+ */
+export function artCss(site: string, scale: number, body: string): string {
+  const lines = site.replace(/\/\*[\s\S]*?\*\//g, '').split(/\r?\n/),
     from = lines.findIndex((l) => /^\s+--bg:#121517/.test(l)),
     to = lines.findIndex((l, i) => i > from && l.includes('}')),
     fixed = lines.filter((l) => /^\s+--vf-/.test(l)),
-    rules = lines.filter((l) => /^\.ic[ {]/.test(l));
-  if (from < 0 || to < 0 || !fixed.length || !rules.length) throw new Error('site.css から図柄の色を読めない');
+    rules = lines.filter((l) => /^\.ic[ {]/.test(l)).join('\n');
+  if (from < 0 || to < 0 || !fixed.length || !rules) throw new Error('site.css から図柄の色を読めない');
+  const vars = new Map(
+    [...[...fixed, ...lines.slice(from, to)].join('\n').matchAll(/(--[\w-]+):([^;]+);/g)].map((m) => [m[1], m[2]]),
+  );
+  const used = new Set<string>(),
+    add = (text: string): void => {
+      for (const [, k] of text.matchAll(/var\((--[\w-]+)/g)) {
+        const v = vars.get(k);
+        if (v === undefined || used.has(k)) continue;
+        used.add(k);
+        add(v);
+      }
+    };
+  add(rules + body);
   const px = (v: string): string => String(Math.round(Number(v) * scale * 100) / 100);
-  return `:root{${fixed.join('\n')}\n${lines.slice(from, to).join('\n')}}\n${rules
-    .join('\n')
+  return `:root{${[...vars]
+    .filter(([k]) => used.has(k))
+    .map(([k, v]) => `${k}:${v}`)
+    .join(';')}}\n${rules
     .replace(/stroke-width:([\d.]+)/g, (_, v) => `stroke-width:${px(v)}`)
     .replace(/stroke-dasharray:([\d.]+) ([\d.]+)/g, (_, a, b) => `stroke-dasharray:${px(a)} ${px(b)}`)}`;
 }
 
 const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
-/** ブラウザの語の区切りが語の途中になるページ名の、折ってよい所 */
+/** ブラウザの語の区切りが語の途中になるページ名の、折ってよい所。h1 の data-breaks に出す */
 const BREAKS: Record<string, string[]> = {
   ノイズジェネレータ: ['ノイズ', 'ジェネレータ'],
   フォーカシングマスク: ['フォーカシング', 'マスク'],
@@ -121,19 +150,20 @@ const BREAKS: Record<string, string[]> = {
  * ページの中で動かす。ページ名を語の切れ目だけで折り、いちばん長い語が入るまで文字を縮める。
  * 書体を読めなかったときと、文字がはみ出したときは、その理由を返す（問題がなければ空）
  */
-function fit(breaks: Record<string, string[]>): string {
+function fit(): string {
   const h = document.querySelector('h1') as HTMLElement,
     p = document.querySelector('p') as HTMLElement,
     box = document.querySelector('.text') as HTMLElement,
     brand = document.querySelector('.brand') as HTMLElement;
-  if (![...document.fonts].some((f) => f.status === 'loaded')) return '書体を読めない';
+  const faces = [...document.fonts].map((f) => f.status);
+  if (!faces.includes('loaded') || faces.includes('error')) return '書体を読めない';
   const name = h.textContent ?? '',
     words: string[] = [];
-  const parts =
-    breaks[name] ?? [...new Intl.Segmenter('ja', { granularity: 'word' }).segment(name)].map((s) => s.segment);
+  const fixed = h.dataset.breaks?.split('|'),
+    parts = fixed ?? [...new Intl.Segmenter('ja', { granularity: 'word' }).segment(name)].map((s) => s.segment);
   for (const w of parts) {
     /* 助詞・長音・中黒・空白は前の語に付ける */
-    if (words.length && !breaks[name] && /^[ぁ-ん・ー ]+$/.test(w)) words[words.length - 1] += w;
+    if (words.length && !fixed && /^[ぁ-ん・ー ]+$/.test(w)) words[words.length - 1] += w;
     else words.push(w);
   }
   h.replaceChildren(...words.flatMap((w, i) => (i ? [document.createElement('wbr'), w] : [w])));
@@ -167,24 +197,38 @@ const LOGO =
 
 /** 1 ページぶんの HTML。window.fit() が文字を収め、はみ出しなどの問題を返す */
 export function ogHtml(t: Tool, [a, b]: Hues, site: string): string {
+  const breaks = BREAKS[t.t],
+    frames = artFrames(t)
+      .map((s) => `<div class="scr">${s}</div>`)
+      .join('');
   const vars = `--line1:${HUES[a].line};--glow1:${HUES[a].glow};--line2:${HUES[b].line};--glow2:${HUES[b].glow}`;
-  return `<!doctype html><html lang="ja"><meta charset="utf-8"><link rel="stylesheet" href="${FONT}">
-<style>${artCss(site, 2.65)}\n${LAYOUT}</style>
-<div class="og" style="${vars}"><div class="text"><div class="brand">${LOGO}<span>Tools + Simulators<small>nanase.cc / tools</small></span></div><h1>${esc(t.t)}</h1><p>${esc(t.d)}</p></div>
-<div class="frames">${artFrames(t)
-    .map((s) => `<div class="scr">${s}</div>`)
-    .join('')}</div></div></html>`;
+  return `<!doctype html><!-- ${VERSION} --><html lang="ja"><meta charset="utf-8"><link rel="stylesheet" href="${FONT}">
+<style>${artCss(site, 2.65, LAYOUT + frames)}\n${LAYOUT}</style>
+<div class="og" style="${vars}"><div class="text"><div class="brand">${LOGO}<span>Tools + Simulators<small>nanase.cc / tools</small></span></div><h1${breaks ? ` data-breaks="${breaks.join('|')}"` : ''}>${esc(t.t)}</h1><p>${esc(t.d)}</p></div>
+<div class="frames">${frames}</div></div></html>`;
 }
 
 /** 撮る前にページの中で動かす式 */
-export const FIT = `(async () => { await document.fonts.ready; return (${fit})(${JSON.stringify(BREAKS)}); })()`;
+export const FIT = `(async () => { await document.fonts.ready; return (${fit})(); })()`;
 
 /** 色を数えるための HTML。図柄の 3 つの時点を、1 つ 240×96 で横に並べる */
-export const hueHtml = (t: Tool, site: string): string =>
-  `<!doctype html><meta charset="utf-8"><style>${artCss(site, 1)}body{margin:0;display:flex;background:var(--screen)}.ic{width:240px;height:96px}</style>${artFrames(t).join('')}`;
+export function hueHtml(t: Tool, site: string): string {
+  const frames = artFrames(t).join('');
+  return `<!doctype html><meta charset="utf-8"><style>${artCss(site, 1, `var(--screen)${frames}`)}body{margin:0;display:flex;background:var(--screen)}.ic{width:240px;height:96px}</style>${frames}`;
+}
 
-/** 画像が今の図柄・ページ名・説明・見た目で作られたものかを見分ける値 */
-export const ogHash = (html: string): string => createHash('sha256').update(html).digest('hex').slice(0, 16);
+const digest = (v: string | Uint8Array): string => createHash('sha256').update(v).digest('hex').slice(0, 16);
 
-/** 作った画像の控え（scripts/og-pages.json）。ツールの id ごとの色と、作ったときの ogHash */
-export type OgRecord = Record<string, { hues: Hues; hash: string }>;
+/** 作った画像の控え（scripts/og-pages.json）。hues は選んだ色、html と png は作ったときの HTML と画像のハッシュ */
+export type OgRecord = Record<string, { hues: Hues; html: string; png: string }>;
+
+export const recordOf = (hues: Hues, html: string, png: Uint8Array): OgRecord[string] => ({
+  hues,
+  html: digest(html),
+  png: digest(png),
+});
+
+/** 画像が、今の図柄・ページ名・説明・見た目で作ったものか。png は画像の中身（なければ null） */
+export function isFresh(t: Tool, r: OgRecord[string] | undefined, png: Uint8Array | null, site: string): boolean {
+  return !!r && !!png && r.png === digest(png) && r.html === digest(ogHtml(t, r.hues, site));
+}

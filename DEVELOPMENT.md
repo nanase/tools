@@ -954,14 +954,15 @@ bun run shot-diff --scheme light,dark --state 既定,開,メニュー
 
 | 画像 | 使う所 | 作り直すコマンド | 作り直すとき |
 | --- | --- | --- | --- |
-| `public/og/<id>.png` | 各ツールのページの共有 | `bun run data:og-pages` | ページを足したとき、図柄・ページ名・カードの説明を変えたとき |
+| `public/og/<id>.png` | 各ツールのページの共有 | `bun run data:og-pages` | ページを足したとき。図柄とその色（`site.css`）・ページ名・カードの説明・画像の配置を変えたとき |
 | `public/og.png` | トップの共有 | `bun run data:og-image` | 並べている図柄か副題を変えたとき |
 | `.github/banner.svg` | README の冒頭 | 同上 | 同上 |
 
 `data:og-pages` は、古くなった画像とまだない画像だけを作ります。`--all` を付けると全部を作り直します。
 
 - 選んだ色と作ったときのハッシュを [scripts/og-pages.json](scripts/og-pages.json) に控える。画像と一緒にコミットする
-- 画像が古いか足りないと、`bun run test` が落ちる（[test/scripts/og-pages.test.ts](test/scripts/og-pages.test.ts)）
+- 画像が古いか足りないか、控えと食い違うと、`bun run test` が落ちる（[test/scripts/og-pages.test.ts](test/scripts/og-pages.test.ts)）
+- 文字の折り方や色の選び方のように、HTML に出ない所を変えたら、[scripts/lib/og-page.ts](scripts/lib/og-page.ts) の `VERSION` を上げる
 - 画面には出ない画像なので、local-checks の範囲には入れない
 
 フォントは Google Fonts から取り、PNG は Edge か Chrome のヘッドレスで撮ります。ブラウザは決まった場所から探します（Windows は Edge、macOS は Edge と Chrome、Linux は Edge・Chrome・Chromium）。ほかの場所のブラウザを使うときは、環境変数 `BROWSER` で指定します。

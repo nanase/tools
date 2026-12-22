@@ -2,7 +2,7 @@
  * カードの図柄の索引（ビルド時だけ使い、ブラウザへは送らない）。
  * 図柄は 1 図柄 1 ファイルで、lib/cards/arts/<キー>.ts にある。ツールの本体を使う図柄を作るときは、そのツールのフォルダの
  * card-<キー>.ts に置く（lib から tools を読まないため。今はない）。共有の部品は lib/cards/draw.ts にある。
- * ビルド時（ToolCard・メニュー）と scripts/og-image.ts とテストは、この索引から全部を読む。
+ * ビルド時（ToolCard・メニュー）と共有の画像を作るスクリプト（scripts/og-image.ts・og-pages.ts）とテストは、この索引から全部を読む。
  * ブラウザはこの索引を読まず、マウスを乗せた図柄のファイルだけを読む（scripts/card-motion.ts）
  */
 

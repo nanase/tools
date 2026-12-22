@@ -1,6 +1,6 @@
 /**
  * ヘッドレスのブラウザ（scripts/headless.ts）へ CDP でつなぐ共通の処理。
- * タブを 1 つずつ開く道具（audio-scene.ts・layout-shift.ts）は openSocket を、
+ * タブを 1 つずつ開く道具（audio-scene.ts・layout-shift.ts・og-pages.ts）は openSocket を、
  * 1 本の接続にセッションをまとめる page-driver.ts は cdp だけを使う
  */
 import { sleep } from './sleep';
