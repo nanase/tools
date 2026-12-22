@@ -1,9 +1,10 @@
 /**
- * ピアノのアクションの段階のコマの欄の高さ。ページの入口（client.ts）と計算をそのまま読み込み、画面の部品だけを偽物にする
+ * ピアノのアクションの段階のコマ。ページの入口（client.ts）と計算をそのまま読み込み、画面の部品だけを偽物にする
  */
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { NAME } from '../src/tools/piano-action/stages';
+import { Q_FIG } from '../src/lib/cards/shared/piano-action-geom';
+import type { RegId } from '../src/tools/piano-action/fig';
 
 const { page } = await vi.hoisted(async () => {
   const { fakeElement: fake } = await import('./helpers/fake-element');
@@ -13,8 +14,6 @@ const { page } = await vi.hoisted(async () => {
     page: {
       fake,
       dom,
-      /** reserveHeight に渡した候補（要素ごとに最後のもの） */
-      held: new Map<unknown, readonly string[]>(),
     },
   };
 });
@@ -22,7 +21,7 @@ const { page } = await vi.hoisted(async () => {
 vi.mock('../src/lib/ui/dom', async (original) => ({ ...(await original<object>()), ...page.dom }));
 vi.mock('../src/lib/page/tool-page', () => ({ initToolPage: () => undefined }));
 vi.mock('../src/lib/ui/keep-height', () => ({
-  reserveHeight: (el: unknown, v: readonly string[]) => page.held.set(el, v),
+  reserveHeight: () => undefined,
 }));
 vi.mock('../src/lib/ui/choice', () => ({
   Choice: class {
@@ -39,6 +38,9 @@ vi.mock('../src/lib/ui/param', async () => {
       values() {
         return Object.fromEntries(REGS.map((d) => [d.k, d.v]));
       }
+      list(k: string) {
+        return REGS.find((d) => d.k === k)?.list ?? [];
+      }
     },
   };
 });
@@ -48,8 +50,8 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-/** ページの入口を読み込み、reserveHeight に渡した候補を返す */
-async function load(): Promise<readonly string[]> {
+/** ページの入口を読み込み、最初の計算が終わるまで進める */
+async function load(): Promise<void> {
   vi.useFakeTimers();
   /* Worker を作れない環境として、主スレッドで計算させる */
   vi.stubGlobal('Worker', undefined);
@@ -65,27 +67,72 @@ async function load(): Promise<readonly string[]> {
   vi.stubGlobal('cancelAnimationFrame', () => undefined);
   vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener: () => undefined }));
   await import('../src/tools/piano-action/client');
-  await vi.advanceTimersByTimeAsync(100);
-
-  return page.held.get(page.dom.$('#frames')) ?? [];
+  await vi.advanceTimersByTimeAsync(400);
 }
 
-describe('段階のコマの欄の高さ', () => {
-  it('どの段階の名前が 7 つ並んでも収まる高さを取っておく', async () => {
-    const variants = await load();
-    for (const name of Object.values(NAME))
-      expect(
-        variants.map((v) => v.split(`<b>${name}</b>`).length - 1),
-        name,
-      ).toContain(7);
+describe('段階のコマ', () => {
+  it('番号・名前・長さのバー・長さを段階の順に並べる', async () => {
+    await load();
+    const html = page.dom.$('#frames').innerHTML;
+    expect([...html.matchAll(/<b>(.*?)<\/b>/g)].map((m) => m[1])).toEqual([
+      '静止',
+      '加速',
+      'レットオフ',
+      '打弦',
+      'チェック',
+      '戻り',
+      '静止',
+    ]);
+    const w = [...html.matchAll(/<i style="width:([\d.]+)%"/g)].map((m) => Number(m[1]));
+    expect(w).toHaveLength(7);
+    for (const x of w) expect(x).toBeGreaterThanOrEqual(3);
+    for (const x of w) expect(x).toBeLessThanOrEqual(100);
+    /* いちばん長いのはチェック、いちばん短いのはレットオフ */
+    expect(w.indexOf(Math.max(...w))).toBe(4);
+    expect(w.indexOf(Math.min(...w))).toBe(2);
   });
 
-  it('測る列は、段階の数にかかわらず 7 つの幅にそろえる（8 段階で列が増えても高さを縮めない）', async () => {
-    const variants = await load();
-    expect(variants.length).toBeGreaterThan(0);
-    for (const v of variants) expect(v, v).toMatch(/^<div class="hold" style="--nf:7">.*<\/div>$/);
+  it('標準の整調では、Worker を使えなくても表の答え（どの打鍵でも正常）を出す', () => {
+    expect(page.dom.$('#rg-st').dataset.s).toBe('0');
+  });
+
+  it('コマの高さは、段階の数と名前の長さによらない（下の図が動かない）', () => {
     const css = readFileSync(new URL('../src/tools/piano-action/style.css', import.meta.url), 'utf8');
-    expect(css).toMatch(/\.frames>\.hold\{[^}]*grid-template-columns:repeat\(var\(--nf,7\)/);
-    expect(css).toMatch(/\.frames>\.hold\{grid-column:1\/-1\}/);
+    expect(css).toMatch(/\.fr \.pa-asv\{height:42px\}/);
+    expect(css).toMatch(/\.fr \.pa-asv\{height:96px\}/);
+    expect(css).toMatch(/\.fr b\{[^}]*white-space:nowrap;overflow:hidden;text-overflow:ellipsis/);
+  });
+});
+
+describe('整調の値を指したときの強調', () => {
+  /** 値 k を指した図の、強調した部品・台・寸法の名前 */
+  async function lit(k: RegId | null) {
+    const { ActionFig } = await import('../src/tools/piano-action/fig');
+    const { REG0, rigOf } = await import('../src/tools/piano-action/model');
+    const g = { innerHTML: '' },
+      top = { innerHTML: '' },
+      lab = { innerHTML: '' };
+    const svg = { setAttribute() {}, innerHTML: '', firstElementChild: g, lastElementChild: top };
+    const fig = new ActionFig(svg as unknown as SVGSVGElement, lab as unknown as HTMLElement);
+    fig.setRig(rigOf(REG0, Q_FIG), Q_FIG, REG0);
+    fig.draw({ q: Q_FIG, focus: ['jack'], on: [], hl: 0, reg: k, push: false, vel: null, ripples: [] });
+    return {
+      parts: [...g.innerHTML.matchAll(/class="pa-pt (\w+) em/g)].map((m) => m[1]),
+      fixed: [...g.innerHTML.matchAll(/class="pa-fx pa-hi"/g)].length,
+      names: [...lab.innerHTML.matchAll(/<span class="[^"]*pa-hi"[^>]*>([^<\d]*)/g)].map((m) => m[1].trim()),
+    };
+  }
+  it.each([
+    ['dip', ['key'], 1, ['鍵の深さ']],
+    ['blow', ['hammer'], 1, ['打弦距離']],
+    ['letoff', ['jack'], 1, ['レットオフ', 'レットオフボタン']],
+    ['drop', ['rep'], 1, ['ドロップ', 'ドロップねじ']],
+    ['check', ['key'], 0, ['バックチェック', 'バック']],
+    ['spring', ['rep'], 0, []],
+  ] as [RegId, string[], number, string[]][])('%s', async (k, parts, fixed, names) => {
+    expect(await lit(k)).toEqual({ parts, fixed, names });
+  });
+  it('指していなければ、段階の強調のまま', async () => {
+    expect(await lit(null)).toEqual({ parts: ['jack'], fixed: 0, names: [] });
   });
 });

@@ -12,6 +12,7 @@ export type StageId =
   | 'hit2'
   | 'block'
   | 'miss'
+  | 'jam'
   | 'chk'
   | 'half'
   | 'rep'
@@ -122,6 +123,7 @@ export const D: Record<StageId, string> = {
   block:
     'ジャックがナックルの下から抜ける前にハンマーが弦に着く。ジャックが押し続けるので、ハンマーは弦に押し付けられて弦の振動を止めてしまう',
   miss: 'ジャックが抜けたあとハンマーの勢いが足りず、弦に届かないまま落ちる',
+  jam: '上がる途中でハンマーの尾がバックチェックに引っかかり、ジャックが抜けないまま止まる。ハンマーは弦に届かない',
   chk: '落ちてきたハンマーの尾を鍵の後ろのバックチェックが受け止める。ナックルはレペティションレバーに載り、ジャックはナックルの外にある',
   half: '鍵を半分ほど戻すとバックチェックがハンマーを放し、レペティションレバーのばねがハンマーを持ち上げる。ジャックはナックルの下へ戻る',
   rep: '鍵が上がりきる前に押し直す。ジャックがナックルを押してもう一度弦を打つ。これがダブルエスケープメントの働き',
@@ -137,6 +139,7 @@ export const NAME: Record<StageId, string> = {
   hit2: '2 度打ち',
   block: 'ブロッキング',
   miss: '空振り',
+  jam: '空振り',
   chk: 'チェック',
   half: '鍵を戻す',
   rep: '連打',
@@ -144,6 +147,12 @@ export const NAME: Record<StageId, string> = {
   ret: '戻り',
   rest2: '静止',
 };
+
+/** 弦に届く前に、上がってきたハンマーの尾がバックチェックに触れた時刻 [s]（打弦距離が長いとき） */
+function jammed(R: Run, E: Events): number | null {
+  for (let i = Math.round(E.move / FRAME); i * FRAME < E.release; i++) if (on(R, i, 4)) return i * FRAME;
+  return null;
+}
 
 /** 段階の区間。どの段階も 0.3 ms 以上にする */
 export function stages(R: Run, E: Events = events(R)): Stage[] {
@@ -160,9 +169,11 @@ export function stages(R: Run, E: Events = events(R)): Stage[] {
   push('rest', 0, E.move);
   if (!s1 || s1.t > cut) {
     /* 弦に届かない */
-    const lo = E.letoff ?? E.release;
+    const jam = E.letoff === null ? jammed(R, E) : null,
+      lo = E.letoff ?? jam ?? E.release;
     push('acc', E.move, lo);
     if (E.letoff !== null) push('miss', lo, E.release);
+    else if (jam !== null) push('jam', jam, E.release);
   } else if (s1.blocked) {
     push('acc', E.move, s1.t);
     push('block', s1.t, E.release);

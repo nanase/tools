@@ -2,6 +2,7 @@
 
 import type { Unit } from '@lib/num/parse';
 import { type ParamDef, type ParamFormat, unitFormat } from '@lib/ui/param-def';
+import type { Reg } from './model';
 
 const BAD = '数を入れてください（例 2・2.5）';
 const sig = (v: number, s: number) => String(Number(v.toPrecision(s))).replace('-', '−');
@@ -92,12 +93,31 @@ export const REGS: ParamDef[] = [
   }),
 ];
 
+/** 欄の値（mm・%）を模型の単位（m・割合）に */
+export const toReg = (v: Record<RegKey, number>): Reg => ({
+  dip: v.dip / 1000,
+  blow: v.blow / 1000,
+  letoff: v.letoff / 1000,
+  drop: v.drop / 1000,
+  check: v.check / 1000,
+  spring: v.spring / 100,
+});
+
 /** 打鍵 */
 export const TOUCHES = [
   ['forte', '強く', 'Hirschkorn の実験の力、最大 34 N'],
   ['piano', '弱く', 'Hirschkorn の実験の力、最大 4 N'],
   ['rep', '強く・連打', '強く打って鍵を半分ほど戻し、もう一度強く押す'],
 ] as const;
+
+/** 見方。段階で見るときは決めた打鍵を段階ごとに再生し、鍵盤で弾くときは押した鍵に合わせてその場で動かす */
+export const MODES = [
+  ['steps', '段階で見る', '1 回の打鍵を段階に分けて、順に再生する'],
+  ['keys', '鍵盤で弾く', '鍵盤を押して、その場で動かす'],
+] as const;
+export type Mode = (typeof MODES)[number][0];
+/** 鍵盤で弾くときの打鍵。連打は自分で押し直せるので置かない */
+export const KEY_TOUCHES = TOUCHES.filter(([v]) => v !== 'rep');
 
 /** 再生の速さ。auto は段階ごとに、どの段階も 1.5〜4 秒で見せる */
 export const SPEEDS = [
@@ -116,7 +136,7 @@ export const KEY_SPEEDS = [
   ['20', '1/20', '実際の 1/20 の速さ'],
 ] as const;
 
-/** 鍵盤の左端の C のオクターブ（C1〜C6）と、初めに選んでいる音（ピアノのページの鍵の番号。C4 が 60） */
+/** 狭い画面で見せる 2 オクターブの、左端の C のオクターブ（C1〜C6）と、初めに選んでいる音（ピアノのページの鍵の番号。C4 が 60） */
 export const OCT = { min: 1, max: 6, v: 3 } as const;
 export const NOTE0 = 60;
 export const VOL0 = -8;

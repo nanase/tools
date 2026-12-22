@@ -30,10 +30,10 @@ export const at = (F: readonly number[], t: number) => {
 };
 /** 連打: 強く打って 0.25 s で離し、16 ms 後（鍵がほぼ半分戻ったところ）に、強く打つ力を 3 N のところからかけ直す */
 export const REP = { off: 0.25, gap: 0.016, from: 0.08 };
-export function forceAt(kind: TouchKind, t: number): number {
+export function forceAt(kind: TouchKind, t: number, gap = REP.gap): number {
   if (kind === 'piano') return at(FP, t);
   if (kind === 'forte' || t < REP.off) return at(FF, t);
-  const t2 = REP.off + REP.gap;
+  const t2 = REP.off + gap;
   return t < t2 ? 0 : at(FF, REP.from + t - t2);
 }
 /** 計算する長さ [s] */
@@ -50,7 +50,17 @@ export interface Run {
   force: Float32Array;
   /** 静止の姿勢 */
   q0: number[];
+  /** 連打で、鍵を離す直前の状態（repeatAfter がここから先を計算し直す） */
+  mid?: Mid;
 }
+/** 計算の途中の状態 */
+interface Mid {
+  q: Float64Array;
+  qd: Float64Array;
+  t: number;
+}
+/** 連打で、鍵を離す直前の記録の番号 */
+const I_OFF = Math.round(REP.off / FRAME) - 1;
 
 let rest: { q: number[]; spring: number } | null = null;
 /** 力をかけない静止の姿勢（レペティションのばねの強さで少し変わる） */
@@ -79,14 +89,37 @@ export function simulate(kind: TouchKind, reg: Reg): Run {
   a.step(DT);
   a.t = 0;
   rec(0);
+  let mid: Mid | null = null;
   for (let i = 1; i < n; i++) {
     for (let s = 0; s < EVERY; s++) {
       a.force = forceAt(kind, a.t);
       a.step(DT);
     }
     rec(i);
+    if (kind === 'rep' && i === I_OFF) mid = { q: a.q.slice(), qd: a.qd.slice(), t: a.t };
   }
-  return { kind, reg, rig, n, q, fn, force, q0 };
+  return { kind, reg, rig, n, q, fn, force, q0, ...(mid && { mid }) };
+}
+
+/** 「強く・連打」の記録 R と同じ打鍵を、押し直すまでの間 gap [s] だけ変えて計算する。離すまでは R と同じなので、そこから先だけを進める */
+export function repeatAfter(R: Run, gap: number): Run {
+  if (!R.mid) throw new Error('連打の記録ではない');
+  const a = new Action(R.rig, R.mid.q);
+  a.qd.set(R.mid.qd);
+  a.t = R.mid.t;
+  const q = R.q.slice(),
+    fn = R.fn.slice(),
+    force = R.force.slice();
+  for (let i = I_OFF + 1; i < R.n; i++) {
+    for (let s = 0; s < EVERY; s++) {
+      a.force = forceAt('rep', a.t, gap);
+      a.step(DT);
+    }
+    q.set(a.q, i * 5);
+    fn.set(a.fn, i * CONTACTS.length);
+    force[i] = a.force;
+  }
+  return { ...R, q, fn, force };
 }
 
 /* ---------- 記録から読む ---------- */

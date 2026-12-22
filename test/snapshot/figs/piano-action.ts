@@ -41,6 +41,7 @@ const FOCUS: Record<StageId, string[]> = {
   hit2: ['hammer', 'rep'],
   block: ['jack', 'hammer'],
   miss: ['jack', 'hammer'],
+  jam: ['hammer', 'key'],
   chk: ['hammer', 'key'],
   half: ['rep', 'hammer', 'jack'],
   rep: ['jack', 'hammer', 'rep'],
@@ -80,8 +81,8 @@ export default (): Scenes => {
       const svg = new Svg(),
         lab = new Box();
       const fig = new ActionFig(svg as unknown as SVGSVGElement, lab as unknown as HTMLElement);
-      fig.draw({ q: R.q0, focus: [], on: [], hl: 0, push: false, vel: null, ripples: [] });
-      fig.setRig(R.rig, R.q0);
+      fig.draw({ q: R.q0, focus: [], on: [], hl: 0, reg: null, push: false, vel: null, ripples: [] });
+      fig.setRig(R.rig, R.q0, R.reg);
       const frames: string[] = [];
       const ripple: Ripple[] = [{ x: gp(pose(R.q0), 'hammer', [-0.1321, 0.0356])[0] * 1000, age: 0.5, a: 3, tau: 1.6 }];
       P.forEach((s, k) => {
@@ -92,6 +93,7 @@ export default (): Scenes => {
           focus: FOCUS[s.id],
           on: CONTACTS.filter((c) => fnAt(R, i, c.n) > 0.005).map((c) => c.n),
           hl: k % 2 ? 0 : DAMPER_N,
+          reg: null,
           push: R.force[i] > 0.3,
           vel: v > 0.25 ? v : null,
           ripples: k === P.length - 1 ? ripple : [],
@@ -99,8 +101,8 @@ export default (): Scenes => {
         fig.draw(o);
         frames.push(strTol(dump(svg, lab)));
       });
-      fig.setNarrow(true);
-      fig.draw({ q: R.q0, focus: [], on: [], hl: 0, push: true, vel: 2, ripples: [] });
+      fig.setWidth(360);
+      fig.draw({ q: R.q0, focus: [], on: [], hl: 0, reg: null, push: true, vel: 2, ripples: [] });
       const narrow = roundNums(dump(svg, lab));
       const last = fig.spots[fig.spots.length - 1],
         [hx, hy] = fig.px(last.x, last.y);
