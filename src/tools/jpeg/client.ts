@@ -6,7 +6,6 @@
 import { hex2 } from '@lib/imgfmt/bits';
 import { bindFileInput, loadPixels } from '@lib/imgfmt/file';
 import { rgbToYcc, type Sub, type Up, yccToRgb } from '@lib/imgfmt/jpeg/color';
-import { basis } from '@lib/imgfmt/jpeg/dct';
 import type { EncOpts, Huff } from '@lib/imgfmt/jpeg/encoder';
 import { loadStill, SAMPLE_BLOCK, SAMPLE_H, SAMPLE_W } from '@lib/imgfmt/jpeg/sample';
 import { FLAT, K1, type QTab, qualityScale, ZIGZAG, ZZ_OF } from '@lib/imgfmt/jpeg/tables';
@@ -18,6 +17,7 @@ import { latestWorker } from '@lib/ui/latest-worker';
 import { ParamGroup } from '@lib/ui/param';
 import { nice } from '@lib/ui/scope';
 import { toast } from '@lib/ui/toast';
+import { drawBasis } from './basis-plates';
 import { type BlockInfo, blockInfo, compBlock } from './block';
 import { bitsImage, diffImage } from './metrics';
 import { HUFFS, MAX_SIDE, QUALITY, SUBS } from './params';
@@ -56,7 +56,7 @@ function bitsTop(map: Float32Array): number {
   const a = Float32Array.from(map).sort();
   return nice(Math.max(16, a[Math.floor((a.length - 1) * 0.99)] ?? 16));
 }
-/** DCT の基底の図: 1 つの基底の大きさと間隔 [canvas の画素] */
+/** DCT の基底の図: 1 つの基底の大きさと間隔（SVG の印と同じ座標） */
 const T = 32,
   GAP = 2;
 
@@ -440,33 +440,47 @@ const MXS = {
 const ZZS = cells('zzs');
 const MCU_CV = $<HTMLCanvasElement>('#cv-mcu');
 
-/** 灰色の標本（実際の明るさ。テーマに依らない） */
+/** 升の高さ h（-1〜1）と面の色 c。正は柱、負は穴になる。色が空なら盤の地の色に戻す */
+function raise(s: HTMLElement, h: number, c: string): void {
+  s.style.setProperty('--up', Math.max(0, h).toFixed(3));
+  s.style.setProperty('--dn', Math.max(0, -h).toFixed(3));
+  s.classList.toggle('jpg-dn', h < 0);
+  if (c) s.style.setProperty('--c', c);
+  else s.style.removeProperty('--c');
+}
+/** 灰色の標本（実際の明るさ。テーマに依らない）。高さは明るさ */
 function fillGray(cs: HTMLElement[], v: ArrayLike<number>): void {
   cs.forEach((s, i) => {
     s.textContent = String(v[i]);
-    s.style.background = `rgb(${v[i]} ${v[i]} ${v[i]})`;
+    raise(s, v[i] / 255, `rgb(${v[i]} ${v[i]} ${v[i]})`);
     s.style.color = v[i] > 140 ? '#111' : '#f4f4f4';
   });
 }
-/** 符号つきの値: 正は赤、負は青、0 は地の色。濃さは |x| の対数で、M で頭打ち */
+/** 符号つきの値の濃さと高さに使う目盛り（0〜1）。|x| の対数で、M で頭打ち */
+const divT = (x: number, M: number): number => Math.min(1, Math.log1p(Math.abs(x)) / Math.log1p(M));
+/** 符号つきの値の高さ。小さい値も 0 と見分けられるよう、0 でなければ 0.18 以上にする */
+const divH = (x: number, M: number): number => (Math.round(x) ? Math.sign(x) * (0.18 + 0.82 * divT(x, M)) : 0);
+/** 符号つきの値の色: 正は赤、負は青、0 は地の色 */
 const divBg = (x: number, M: number): string => {
-  const r = Math.round(x);
-  if (!r) return '';
-  const t = Math.min(1, Math.log1p(Math.abs(x)) / Math.log1p(M));
+  if (!Math.round(x)) return '';
+  const t = divT(x, M);
   return `color-mix(in srgb,var(${x > 0 ? '--jp-pos' : '--jp-neg'}) ${Math.round(12 + t * 88)}%,var(--surface))`;
 };
 function fillDiv(cs: HTMLElement[], v: ArrayLike<number>, M: number): void {
   cs.forEach((s, i) => {
-    s.textContent = int(v[i]);
-    s.style.background = divBg(v[i], M);
+    const t = int(v[i]);
+    s.textContent = t;
+    raise(s, divH(v[i], M), divBg(v[i], M));
+    s.classList.toggle('jpg-w5', t.length > 4);
     s.classList.toggle('z', Math.round(v[i]) === 0);
   });
 }
-/** 量子化テーブル: 大きいほど濃いインク色 */
+/** 量子化テーブル: 大きいほど高く、濃いインク色 */
 function fillQ(cs: HTMLElement[], Q: ArrayLike<number>): void {
   cs.forEach((s, i) => {
     s.textContent = String(Q[i]);
-    s.style.background = `color-mix(in srgb,var(--ink) ${Math.round((Math.log(Q[i]) / Math.log(255)) * 30)}%,var(--surface))`;
+    const h = Math.log(Q[i]) / Math.log(255);
+    raise(s, h, `color-mix(in srgb,var(--ink) ${Math.round(h * 30)}%,var(--surface))`);
   });
 }
 
@@ -622,7 +636,7 @@ function fillZigzag(b: BlockInfo): void {
   ZZS.forEach((s, k) => {
     const v = b.S[ZIGZAG[k]];
     $('b', s).textContent = int(v);
-    s.style.background = k > b.last ? '' : divBg(v, 64);
+    raise(s, divH(v, 64), divBg(v, 64));
     s.classList.toggle('z', v === 0);
     s.classList.toggle('eob', k > b.last);
   });
@@ -794,30 +808,11 @@ bindHover($('#bs'), 'c', (t) => {
   return sp ? ZIGZAG[Number(sp.dataset.a)] : -1;
 });
 
-/* 8: DCT の基底（1 度だけ描く。白が正、黒が負） */
+/* 8: DCT の基底（1 度だけ描く） */
 {
   const c = $<HTMLCanvasElement>('#cv-bas'),
-    x = ctx2d(c),
     n = 8 * T + 9 * GAP;
-  c.width = n;
-  c.height = n;
-  const im = x.createImageData(n, n),
-    s = T / 8;
-  for (let v = 0; v < 8; v++)
-    for (let u = 0; u < 8; u++) {
-      const b = basis(u, v),
-        m = Math.max(...Array.from(b, Math.abs));
-      for (let py = 0; py < T; py++)
-        for (let px = 0; px < T; px++) {
-          const g = Math.round(128 + (127 * b[Math.floor(py / s) * 8 + Math.floor(px / s)]) / m),
-            X = GAP + u * (T + GAP) + px,
-            Y = GAP + v * (T + GAP) + py,
-            j = (Y * n + X) * 4;
-          im.data[j] = im.data[j + 1] = im.data[j + 2] = g;
-          im.data[j + 3] = 255;
-        }
-    }
-  x.putImageData(im, 0, 0);
+  drawBasis(c, T, GAP);
   const pic = c.parentElement as HTMLElement;
   pic.addEventListener('pointermove', (e) => {
     const p = posIn(c, e, n, n);
