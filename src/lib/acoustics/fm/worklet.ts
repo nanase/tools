@@ -80,11 +80,7 @@ registerProcessor(
       else if (m.type === 'transpose') s.transpose = m.semis;
       else if (m.type === 'stop') {
         this.queue = [];
-        s.allOff(undefined, 0);
-        for (let k = 0; k < PARTS; k++) {
-          s.cc(k, 121, 0);
-          s.bend(k, 0);
-        }
+        s.stopSong();
       } else if (m.at <= 0) this.run(m.e, m.src);
       else {
         const q = this.queue;

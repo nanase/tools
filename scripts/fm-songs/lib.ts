@@ -67,6 +67,25 @@ export class Part {
     );
     return this;
   }
+  /**
+   * 同じ高さの次の音が鳴る前に、前の音を離す。
+   * 音源は離す知らせで同じ高さの音をすべて離すので、ゆらぎで前後が入れ替わると、次の音が鳴ってすぐ消える。
+   * ほぼ同時に鳴る音（和音と旋律の重なりや、やまびこ）は続く音と見なさない
+   */
+  trimRepeats(): void {
+    const GAP = 0.02,
+      SAME = 0.1,
+      ons = new Map<number, number[]>();
+    for (const e of this.ev) if (e.bytes[0] >> 4 === 9) ons.set(e.bytes[1], [...(ons.get(e.bytes[1]) ?? []), e.b]);
+    for (let i = 1; i < this.ev.length; i++) {
+      /* note() は鳴らす知らせのすぐ後に離す知らせを置く */
+      const on = this.ev[i - 1],
+        off = this.ev[i];
+      if (on.bytes[0] >> 4 !== 9 || off.bytes[0] >> 4 !== 8) continue;
+      const next = Math.min(...(ons.get(on.bytes[1]) ?? []).filter((b) => b > on.b + SAME));
+      if (off.b > next - GAP) this.ev[i] = { ...off, b: next - GAP };
+    }
+  }
   /** 和音（同じ拍・長さ・ベロシティ） */
   chord(b: number, d: number, ns: readonly number[], v: number, o: NoteOpts = {}): this {
     for (const n of ns) this.note(b, d, n, v, o);
@@ -136,6 +155,8 @@ export class Song {
   }
   /** SMF（フォーマット 1） */
   bytes(): Uint8Array {
+    /* 打楽器は離す知らせで止まらないので、そのままにする */
+    for (const p of this.parts) if (p.ch !== 9) p.trimRepeats();
     return smf([this.cond, ...this.parts.map((p) => p.ev)]);
   }
 }

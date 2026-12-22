@@ -1,9 +1,9 @@
 /**
  * 見出しの共有メニュー（components/ShareMenu.astro の動作）。共有先のリンクと写す本文はビルド時に作り、
- * ここではコピー・端末の共有（navigator.share）・メニューの位置を受け持つ。
- * 開閉は popover 属性に任せる（メニューの外を押す・Esc で閉じる）。フォーカスが外へ移ったときも閉じる。initToolPage() が initShare() を呼ぶ
+ * ここではコピーと端末の共有（navigator.share）を受け持つ。
+ * 位置と閉じ方は title-pop.ts。initToolPage() が initShare() を呼ぶ
  */
-import { fx, POP_IN } from '../ui/motion';
+import { bindTitlePop } from './title-pop';
 
 export interface SharePage {
   /** ページ名とサイト名（<title> と同じ） */
@@ -32,36 +32,13 @@ export function shareLinks(p: SharePage): { x: string; line: string; hatena: str
 const DONE_MS = 1800;
 /** 読み上げの欄を空にしてから書くまでの時間 [ms] */
 const SAY_MS = 50;
-/** ボタンとメニューの間 [px] */
-const GAP = 6;
 
 export function initShare(): void {
   const pop = document.getElementById('shr'),
     btn = document.getElementById('shareBtn');
   if (!pop || !btn) return;
 
-  /* 右端をボタンにそろえる。左にはみ出す狭い画面では、CSS が --shr-r を抑えて画面に収める（開く前は幅を測れない） */
-  const place = (): void => {
-    const r = btn.getBoundingClientRect();
-    pop.style.top = `${r.bottom + GAP + scrollY}px`;
-    pop.style.setProperty('--shr-r', `${document.documentElement.clientWidth - r.right - scrollX}px`);
-  };
-  let open = false;
-  pop.addEventListener('beforetoggle', (e) => {
-    open = (e as ToggleEvent).newState === 'open';
-    if (open) place();
-  });
-  pop.addEventListener('toggle', () => {
-    if (open) fx(pop, POP_IN, 160);
-  });
-  addEventListener('resize', () => {
-    if (open) place();
-  });
-  /* Tab で通り過ぎたときと、キーでツールのメニューを開いたときに閉じる。最前面に出るので、残すと移った先を覆う */
-  document.addEventListener('focusin', (e) => {
-    const t = e.target as Node;
-    if (open && !pop.contains(t) && !btn.contains(t)) pop.hidePopover();
-  });
+  bindTitlePop(pop, btn);
 
   /* 読み上げの欄は 2 つのコピーで共通。空にしてから書き、同じ文が続いても読み上げられるようにする */
   const status = pop.querySelector<HTMLElement>('[role="status"]');

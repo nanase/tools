@@ -40,6 +40,11 @@ describe('しくみの枠', () => {
     expect(bad).toEqual([]);
   });
 
+  it('小さな図に囲みの線を付けない（図面の線と二重に見える）', () => {
+    const own = /\.[a-z0-9]+-mini(-[a-z]+)?\{[^}]*\bborder:(?!0)/;
+    expect(toolCss.filter((f) => own.test(read(f)))).toEqual([]);
+  });
+
   it('工程の枠のスタイルをページごとの CSS に書かない', () => {
     const own = /\.[a-z0-9]+-how (h3|li)\b|\.[a-z0-9]+-hw>b|\.(mp3|pcm)-st\b|\.how-(g|s|t|no|f|b|d|ar|pv|nx)\b/;
     expect(toolCss.filter((f) => own.test(read(f)))).toEqual([]);

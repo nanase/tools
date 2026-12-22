@@ -1,0 +1,95 @@
+---
+import Collapsible from '@components/Collapsible.astro';
+import HowSteps from '@components/HowSteps.astro';
+import LedToggle from '@components/LedToggle.astro';
+import Panel from '@components/Panel.astro';
+import ParamRow from '@components/ParamRow.astro';
+import Seg from '@components/Seg.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '../tools/waveform/style.css';
+import Credits from '../tools/waveform/Credits.astro';
+import { PRESETS, pos, VH, VW } from '../tools/waveform/form';
+import { STEPS as HOW } from '../tools/waveform/how';
+import { PARTS, PITCH, SOURCES, STEPS, TEMPO, VOL } from '../tools/waveform/params';
+import Theory from '../tools/waveform/Theory.astro';
+import { shapeOf, wavePath } from '../tools/waveform/wave';
+
+/* のこぎり波は、2 本の歯が真ん中に並ぶ位相で描く */
+const icons = PRESETS.map((p) => ({ ...p, d: wavePath(shapeOf(p, 512), 40, 18, 2, p.k === 'saw' ? 0.5 : 0.95) }));
+/** のこぎり波と三角波の名前を置く高さ */
+const mid = pos({ x: 0, y: 0 })[1] + 48;
+---
+<ToolLayout id="waveform">
+  <Fragment slot="desc">波形の形を選び、同じ曲で音色の違いを聴き比べます。地図の上で形を少しずつ変えたり、メロディ・伴奏・ベースに別の波形を割り当てたりできます。</Fragment>
+
+  <div class="tgrid" id="wf">
+    <Panel hid="hd-play" title="再生" class="wf-play" fixed>
+      <Seg slot="aux" id="wf-src" label="鳴らすもの" choices={SOURCES} value={SOURCES[0][0]} />
+      <p class="msg er snd-msg" id="snd-msg" aria-live="polite"></p>
+      <div class="scope wf-scr"><canvas id="wf-roll" class="wf-roll" role="img" aria-label="曲の音符。横が時間、縦が音の高さで、音符の線は選んだ波形の形"></canvas></div>
+      <div class="tp wf-tp">
+        <button type="button" class="tp-ib" id="wf-home" aria-label="曲の頭へ"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="1.5" y="1.5" width="1.8" height="9" rx=".6"/><path d="M9.9 2.65L9.9 9.35L5.05 6z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg></button>
+        <button type="button" class="tp-pp" id="wf-pp" aria-label="再生"><svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.6 2.29L9.48 6L3.6 9.71z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg><svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.8" height="9" rx=".6"/><rect x="7.2" y="1.5" width="2.8" height="9" rx=".6"/></svg></button>
+        <div class="ptab wf-set">
+          <ParamRow d={TEMPO} />
+          <ParamRow d={PITCH} />
+          <ParamRow d={VOL} />
+        </div>
+      </div>
+    </Panel>
+
+    <Panel hid="hd-map" title="波形の地図" fixed>
+      <div class="wf-row">
+        <div class="chips" id="wf-parts" role="group" aria-label="波形を選ぶパート">{PARTS.map((p, c) => <button type="button" class={`chip wf-c${c}`} data-v={c} aria-pressed={c ? 'false' : 'true'}>{p.name}<svg viewBox="-2 -3 44 24" aria-hidden="true"><path /></svg></button>)}</div>
+        <LedToggle id="wf-solo" label="選択パートだけ" />
+      </div>
+      <div class="scope wf-scr wf-map">
+        <canvas id="wf-land" aria-hidden="true"></canvas>
+        <svg id="wf-map" viewBox={`0 0 ${VW} ${VH}`} role="application" tabindex="0" aria-label="波形の地図。上の辺の左が細いパルス波、右が矩形波。中ほどの左がのこぎり波、右が三角波。いちばん下が正弦波。矢印キーで選んだパートの印を動かす">
+          <g id="wf-glyphs"></g>
+          <g class="wf-lb">
+            <text x="40" y="30">細いパルス波</text>
+            <text x={VW - 40} y="30" text-anchor="end">矩形波</text>
+            <text x="40" y={mid}>のこぎり波</text>
+            <text x={VW - 40} y={mid} text-anchor="end">三角波</text>
+            <text x={VW / 2} y={VH - 16} text-anchor="middle">正弦波</text>
+          </g>
+          <g id="wf-pins">{PARTS.map((p, c) => <g class={`wf-c${c}`}><circle class="wf-dot" r="22" /><path class="wf-pw" /><g class="wf-mark"><circle r="10" /><text>{p.mark}</text></g></g>)}</g>
+        </svg>
+      </div>
+      <div class="sbar wf-cap"><span>図を押すか丸を動かすと、選んだパートの波形が変わる</span><span class="wf-lg">まろやか<i></i>明るい音</span></div>
+    </Panel>
+
+    <div class="wf-side">
+      <Panel hid="hd-shape" title="形">
+        <div class="sbar"><b id="wf-name"></b><span id="wf-who"></span></div>
+        <div class="chips wf-presets" id="wf-presets" role="group" aria-label="名前のある波形">
+          {icons.map((p) => <button type="button" class="chip" data-v={p.k} aria-pressed="false"><svg viewBox="-2 -3 44 24" aria-hidden="true"><path d={p.d} /></svg><span>{p.name}</span></button>)}
+        </div>
+        <LedToggle id="wf-cyc" label="2 小節ごとに形を替える" />
+        <div class="ptab wf-steps"><ParamRow d={STEPS} /></div>
+      </Panel>
+      <Panel hid="hd-wave" title="波形と倍音">
+        <div class="scope wf-scr"><canvas id="wf-wave" class="wf-wave" role="img" aria-label="選んだパートの波形"></canvas></div>
+        <div class="scope wf-scr"><canvas id="wf-harm" class="wf-harm" role="img" aria-label="倍音ごとの大きさ"></canvas></div>
+        <div class="sbar wf-cap"><span>横は倍音の番号、縦は最も大きい倍音との差（dB）</span></div>
+      </Panel>
+    </div>
+
+    <Panel hid="hd-how" title="しくみ" class="wf-how">
+      <HowSteps steps={HOW} />
+    </Panel>
+    <Collapsible hid="hd-thy" title="動作原理と式">
+      <Theory />
+    </Collapsible>
+    <Collapsible hid="hd-src" title="楽譜の出典">
+      <Credits />
+    </Collapsible>
+  </div>
+
+  <Fragment slot="script">
+    <script>
+      import '../tools/waveform/client';
+    </script>
+  </Fragment>
+</ToolLayout>

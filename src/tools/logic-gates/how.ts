@@ -28,7 +28,7 @@ const table = (): string =>
     ([y, , o], i) => `<text class="ht${o === '1' ? ' on' : ''} lgt-k-r${i + 1}y" x="84" y="${y}">${o}</text>`,
   ).join('');
 
-const RAW: readonly HowStep[] = [
+export const HOW: readonly HowStep[] = [
   {
     h: '0 と 1',
     fig: fig(
@@ -90,18 +90,3 @@ const RAW: readonly HowStep[] = [
     p: '経路ごとの遅れの差で出力が一瞬だけ誤った値になることがあります。',
   },
 ];
-
-/** 図の地: paper は波形や表の白い紙、bench は回路の作業台（ライトテーマで白） */
-const KIND: Record<string, 'paper' | 'bench'> = {
-  '0 と 1': 'paper',
-  真理値表: 'paper',
-  '2 種類の記号': 'bench',
-  万能ゲート: 'bench',
-  組み合わせ回路と順序回路: 'bench',
-  伝搬遅延: 'paper',
-  ハザード: 'paper',
-};
-export const HOW: readonly HowStep[] = RAW.map((s) => ({
-  ...s,
-  fig: KIND[s.h] ? s.fig?.replace('class="lg-mini"', `class="lg-mini lg-mini-${KIND[s.h]}"`) : s.fig,
-}));

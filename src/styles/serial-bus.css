@@ -29,7 +29,7 @@
 :is(.i2-mk-ng,.sp-mk-ng){color:var(--warn)}
 :is(.i2-ic,.sp-ic){width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 :is(.i2-tgs,.sp-tgs){display:flex;flex-wrap:wrap;gap:6px}
-:is(.i2-mini,.sp-mini){display:block;width:100%;max-width:220px;height:66px;background:var(--screen);border-radius:4px}
+:is(.i2-mini,.sp-mini){display:block;width:100%;max-width:228px;height:auto}
 :is(.i2-mini,.sp-mini) path{fill:none;stroke-width:2;stroke-linejoin:round}
 :is(.i2-l1,.sp-l1){stroke:var(--ch1)}
 :is(.i2-l2,.sp-l2){stroke:var(--ch2)}
