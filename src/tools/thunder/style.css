@@ -84,3 +84,6 @@
   .th-now{flex:1 0 auto;margin-left:0}
   .th-now b{font-size:22px}
 }
+/* 秒数が 3 桁になっても行が増えないように、狭い幅では字を縮め、入らない幅では始めから 1 行を使う */
+@media (max-width:374.98px){.th-end{font-size:11.5px}}
+@media (max-width:359.98px){.th-end{flex:1 0 100%}}
