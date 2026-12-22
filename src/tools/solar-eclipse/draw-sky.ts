@@ -105,12 +105,17 @@ export interface SunScene {
   filterAbove?: number;
 }
 
+/** コロナを計算する画像の大きさの上限 [px] */
+const CORONA_PX = 600;
+
 /** 望遠の眺め。部分食は減光フィルター越し、皆既の前後は肉眼（コロナ・彩層・紅炎・ダイヤモンドリング） */
 export class SunPainter {
   private key = '';
   private disk: Canvas | null = null;
   private corona: Canvas | null = null;
   private chromo: Canvas | null = null;
+  /** コロナの画像を引き伸ばす大きさ [px] */
+  private span = 0;
 
   /** 太陽面（周辺減光）、コロナと彩層・紅炎（天の北が上）の画像を作る */
   private build(sc: SunScene, rs: number) {
@@ -136,44 +141,55 @@ export class SunPainter {
         }
       c.putImageData(img, 0, 0);
     }
-    // 回しても角が欠けないよう、対角の長さの正方形に描く
-    const d = Math.ceil(Math.hypot(sc.w, sc.h));
+    // コロナ: 回しても角が欠けないよう、対角の長さの正方形に描く。滑らかなので粗く計算し、引き伸ばして使う
+    this.span = Math.ceil(Math.hypot(sc.w, sc.h));
+    const d = Math.min(this.span, CORONA_PX);
     this.corona = canvas(d, d);
-    this.chromo = canvas(d, d);
     const cc = ctxOf(this.corona);
-    const ch = ctxOf(this.chromo);
     const ci = cc.createImageData(d, d);
-    const hi = ch.createImageData(d, d);
+    const rc = (rs * d) / this.span;
     for (let y = 0; y < d; y++)
       for (let x = 0; x < d; x++) {
         const dx = x + 0.5 - d / 2;
         const dy = y + 0.5 - d / 2;
-        const r = Math.hypot(dx, dy) / rs;
-        if (r < 0.98) continue;
+        const r = Math.hypot(dx, dy) / rc;
+        // 月の内側は塗らない。引き伸ばしたときに縁が暗くならないよう、少し内側から塗る
+        if (r < 0.9) continue;
         const o = (y * d + x) * 4;
-        const pa = Math.atan2(-dx, -dy);
-        const v = toneLog(coronaAt(sc.corona, Math.max(r, 1), pa));
+        const v = toneLog(coronaAt(sc.corona, Math.max(r, 1), Math.atan2(-dx, -dy)));
         ci.data[o] = 248 * v;
         ci.data[o + 1] = 246 * v;
         ci.data[o + 2] = 255 * v;
         ci.data[o + 3] = 255;
-        // 彩層（厚さ約 3″ ＝ 太陽半径の 0.3 %）と紅炎。Hα の赤
-        const rr = r - 1;
-        let pink = rr < 0.012 && rr > -0.02 ? Math.exp(-Math.max(0, rr) / 0.004) : 0;
+      }
+    cc.putImageData(ci, 0, 0);
+    // 彩層（厚さ約 3″ ＝ 太陽半径の 0.3 %）と紅炎。Hα の赤。細かいので、縁のまわりだけを画面の画素で描く
+    const top = Math.max(0.012, ...sc.corona.proms.map((p) => p.h));
+    const m = Math.ceil(rs * (1 + top)) * 2 + 2;
+    this.chromo = canvas(m, m);
+    const ch = ctxOf(this.chromo);
+    const hi = ch.createImageData(m, m);
+    for (let y = 0; y < m; y++)
+      for (let x = 0; x < m; x++) {
+        const dx = x + 0.5 - m / 2;
+        const dy = y + 0.5 - m / 2;
+        const rr = Math.hypot(dx, dy) / rs - 1;
+        if (rr <= -0.02 || rr >= top) continue;
+        const pa = Math.atan2(-dx, -dy);
+        let pink = rr < 0.012 ? Math.exp(-Math.max(0, rr) / 0.004) : 0;
         for (const p of sc.corona.proms) {
           let a = Math.abs(pa - p.pa) % (2 * Math.PI);
           if (a > Math.PI) a = 2 * Math.PI - a;
-          if (a < p.w && rr < p.h && rr > -0.02) pink += 0.8 * (1 - a / p.w) * (1 - Math.max(0, rr) / p.h) ** 0.5;
+          if (a < p.w && rr < p.h) pink += 0.8 * (1 - a / p.w) * (1 - Math.max(0, rr) / p.h) ** 0.5;
         }
-        if (pink > 0) {
-          const k = Math.min(1, pink);
-          hi.data[o] = 255 * k;
-          hi.data[o + 1] = 70 * k;
-          hi.data[o + 2] = 120 * k;
-          hi.data[o + 3] = 255;
-        }
+        if (pink <= 0) continue;
+        const k = Math.min(1, pink);
+        const o = (y * m + x) * 4;
+        hi.data[o] = 255 * k;
+        hi.data[o + 1] = 70 * k;
+        hi.data[o + 2] = 120 * k;
+        hi.data[o + 3] = 255;
       }
-    cc.putImageData(ci, 0, 0);
     ch.putImageData(hi, 0, 0);
   }
 
@@ -196,12 +212,27 @@ export class SunPainter {
     moon.arc(mx, my, rm, 0, 2 * Math.PI);
     ctx.save();
     if (filtered) {
-      // フィルター越し: 光球だけが見える
+      // フィルター越し: 光球だけが見える。細くなるほど露出を上げ、周辺減光で暗い縁の弧も見えるようにする
+      const gain = Math.min(6, Math.sqrt(0.06 / sc.flux));
       ctx.fillStyle = '#000';
       ctx.fillRect(0, 0, w, h);
       sunDisk();
+      if (gain > 1.2) {
+        ctx.globalCompositeOperation = 'lighter';
+        for (let k = 1; k < gain; k++) sunDisk();
+        ctx.globalCompositeOperation = 'source-over';
+      }
       ctx.fillStyle = '#000';
       ctx.fill(moon);
+      if (gain > 1.2) {
+        // にじみ。filter のないブラウザ（Safari）では付かない
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = Math.min(1, (gain - 1) / 2);
+        for (const b of 'filter' in ctx ? [0.012, 0.04] : []) {
+          ctx.filter = `blur(${(rs * b).toFixed(1)}px)`;
+          ctx.drawImage(ctx.canvas, 0, 0);
+        }
+      }
       ctx.restore();
       return { filtered };
     }
@@ -211,17 +242,18 @@ export class SunPainter {
     ctx.fillRect(0, 0, w, h);
     const sky = 6e-10 + sc.flux * 3e-6;
     const vis = Math.max(0, Math.min(1, (-5.5 - Math.log10(sky)) / 3));
-    const rot = (img: Canvas, alpha: number) => {
+    const rot = (img: Canvas, size: number, alpha: number) => {
       ctx.save();
       ctx.globalAlpha = alpha;
       ctx.globalCompositeOperation = 'lighter';
       ctx.translate(w / 2, h / 2);
       ctx.rotate(sc.zen);
-      ctx.drawImage(img, -img.width / 2, -img.height / 2);
+      ctx.drawImage(img, -size / 2, -size / 2, size, size);
       ctx.restore();
     };
-    rot(this.corona as Canvas, vis);
-    rot(this.chromo as Canvas, 1);
+    rot(this.corona as Canvas, this.span, vis);
+    const chromo = this.chromo as Canvas;
+    rot(chromo, chromo.width, 1);
     ctx.fillStyle = '#05070c';
     ctx.fill(moon);
     if (sc.flux > 0) {
@@ -378,6 +410,10 @@ export function drawSky(ctx: CanvasRenderingContext2D, sc: SkyScene) {
   ctx.strokeStyle = darkSky ? 'rgba(230,232,228,0.14)' : 'rgba(20,28,36,0.10)';
   ctx.lineWidth = 1;
   const yHor = sc.alt1 * ky;
+  // 数字は重ならない間隔で出す。小さな図には出さない
+  const small = h < 130;
+  const azStep = kx * 15 * (Math.PI / 180) < 48 ? 45 : 15;
+  const altStep = ky * 10 * (Math.PI / 180) < 26 ? 20 : 10;
   for (let az = -360; az < 720; az += 15) {
     const x = (az * (Math.PI / 180) - sc.az0) * kx;
     if (x < -1 || x > w) continue;
@@ -386,7 +422,8 @@ export function drawSky(ctx: CanvasRenderingContext2D, sc: SkyScene) {
     ctx.lineTo(Math.round(x) + 0.5, yHor);
     ctx.stroke();
     const a = ((az % 360) + 360) % 360;
-    ctx.fillText(a % 45 === 0 ? `${NAMES[a / 45]} ${a}°` : `${a}°`, x + 4, yHor - 30);
+    if (!small && a % azStep === 0 && x > 34)
+      ctx.fillText(a % 45 === 0 ? `${NAMES[a / 45]} ${a}°` : `${a}°`, x + 4, yHor - 12);
   }
   for (let alt = 10; alt * (Math.PI / 180) < sc.alt1; alt += 10) {
     const y = (sc.alt1 - alt * (Math.PI / 180)) * ky;
@@ -394,7 +431,7 @@ export function drawSky(ctx: CanvasRenderingContext2D, sc: SkyScene) {
     ctx.moveTo(0, Math.round(y) + 0.5);
     ctx.lineTo(w, Math.round(y) + 0.5);
     ctx.stroke();
-    ctx.fillText(`${alt}°`, 6, y - 4);
+    if (!small && alt % altStep === 0 && y > 16 && y < yHor - 24) ctx.fillText(`${alt}°`, 6, y - 4);
   }
   // 太陽（皆既なら月の黒い円盤）
   if (sc.sunAlt > -sc.sunR) {
