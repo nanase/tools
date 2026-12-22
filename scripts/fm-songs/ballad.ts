@@ -187,19 +187,19 @@ const MEL_V2 = [
   'F4:1 Eb4:0.5 D4:0.5 F4:1 Bb4:1',
   'r:0.5 Eb4:0.5 F4:0.5 G4:0.5 Bb4:1.5 C5:0.5',
   'D5:1.5 F5:0.5 D5:0.5 C5:0.5 Bb4:1',
-  'r:0.5 C5:0.5 Eb5:0.5 D5:0.5 C5:1 G4:0.5 Ab4:0.5',
+  'r:0.5 C5:0.5 Eb5:0.5 Eb5:0.5 C5:1 G4:0.5 Ab4:0.5',
   'Bb4:1.5 G4:0.5 Eb4:1 G4:1',
   'Ab4:0.5 G4:0.5 F4:0.5 Ab4:0.5 C5:1 Eb5:1',
-  'Eb5:1.5 F5:0.5 D5:1 Bb4:1',
+  'Bb4:1 Ab4:0.5 F4:0.5 D4:2',
 ].join(' ');
 const MEL_CH = [
   'C5:0.5 Eb5:1.5 Eb5:0.5 F5:0.5 Eb5:0.5 C5:0.5',
-  'D5:1 C5:0.5 Bb4:0.5 C5:2',
-  'Bb4:0.5 D5:0.5 G5:1 F5:0.5 E5:1.5',
+  'D5:1.5 C5:0.5 Bb4:2',
+  'Bb4:0.5 D5:0.5 G5:1.5 F5:0.5 E5:1',
   'F5:1.5 Eb5:0.5 C5:1 Ab4:1',
   'r:0.5 Ab4:0.5 C5:0.5 Eb5:0.5 G5:1.5 F5:0.5',
-  'F5:1 Eb5:1 Cb5:2',
-  'Bb4:1.5 Eb5:0.5 Eb5:1 D5:1',
+  'Eb5:1.5 F5:0.5 Ab5:1 F5:1',
+  'G5:1.5 Eb5:0.5 F5:1 D5:1',
 ].join(' ');
 const MEL_SOLO = [
   'r:1 G4:0.5 Bb4:0.5 C5:1.5 D5:0.5',
@@ -211,15 +211,15 @@ const MEL_SOLO = [
   'Ab5:1.5 F5:0.5 Eb5:1 Db5:1',
   'C5:2',
 ].join(' ');
-const MEL_TAG = 'r:0.5 Ab4:0.5 C5:0.5 Eb5:0.5 G5:2 F5:1 Eb5:1 Cb5:2 Bb4:1 D5:1 Eb5:1 G5:1 Ab4:1 C5:1 Eb5:6~';
-/** 対旋律（ストリングス） */
-const CNTR = 'Ab4:2 G4:2 F4:4 F4:2 E4:2 Eb4:2 F4:2 G4:2 Ab4:2 Ab4:2 F4:2 G4:2 Ab4:2 G4:4';
+const MEL_TAG = 'r:0.5 Ab4:0.5 C5:0.5 Eb5:0.5 G5:2 F5:1 Eb5:1 Ab5:2 G5:1 D5:1 Eb5:1 C5:1 Ab4:1 C5:1 Eb5:6~';
+/** 対旋律（ストリングス）。最後のサビは 1 オクターブ上でも重ねるので、旋律のすぐ上で半音にならない音を選ぶ */
+const CNTR = 'Ab4:2 G4:2 F4:4 D4:2 C4:2 F4:2 Ab4:2 Ab4:2 C5:2 Cb5:4 Bb4:2 Ab4:2 G4:4';
 const STR_V2 = 'G4:4 F4:4 Eb4:4 D4:4 C4:4 Bb3:4 Ab3:2 C4:2 Eb4:2 D4:2';
 const STR_BR = 'Eb4:4 Eb4:4 C4:4 B3:2 D4:2 Eb4:4 Eb4:2 Gb4:2 F4:4 F4:2';
 const STR_TAG = 'C5:4 Cb5:4 Bb4:2 G4:2 Ab4:2 Ab4:2 G4:4~';
 const CEL_BR =
-  'r:2.5 G5:0.5 C6:0.5 Eb6:0.5 r:2 Bb5:0.5 C6:0.5 G5:1 r:6 F6:0.5 D6:0.5 B5:1 r:7 Eb6:0.5 Gb6:0.5 r:2 F6:0.5 Eb6:0.5 Ab5:1';
-const CEL_OUT = 'r:2 Eb6:1 Cb6:1 Bb5:1 G5:1 Eb6:4';
+  'r:2.5 G5:0.5 C6:0.5 D6:0.5 r:2 Bb5:0.5 C6:0.5 G5:1 r:6 F6:0.5 D6:0.5 B5:1 r:7 Eb6:0.5 Gb6:0.5 r:2 F6:0.5 Eb6:0.5 Ab5:1';
+const CEL_OUT = 'r:2 Eb6:1 Cb6:1 Bb5:1 G5:1 Bb5:4';
 
 export default function build(): Uint8Array {
   const s = new Song('Window Light', 70, { seed: 7 });
@@ -411,7 +411,7 @@ export default function build(): Uint8Array {
   phrase(st, S.v2, STR_V2, { v: 56, leg: 1, e: 80 });
   phrase(st, S.c2, `${CNTR}`, { v: 62, leg: 1, e: 92 });
   phrase(st, S.br, STR_BR, { v: 64, leg: 1, e: 96 });
-  phrase(st, S.fc, CNTR, { v: 72, leg: 1, e: 112, sh: 2 });
+  phrase(st, S.fc, CNTR, { v: 72, leg: 1, e: 88, sh: 2 });
   phrase(st, S.fc, CNTR, { v: 60, leg: 1, sh: 14 });
   phrase(st, S.tag, STR_TAG, { v: 64, leg: 1, e: 100, sh: 2 });
 
