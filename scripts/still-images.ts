@@ -1,5 +1,5 @@
 /**
- * JPEG のページの見本の画像（public/still/<名前>.webp）を描く。ヘッドレスの Chrome を使う。
+ * JPEG と画像の最適化のページの見本の画像（public/still/<名前>.webp）を描く。ヘッドレスの Chrome を使う。
  *
  *   bun run data:still-images [--spp 回数] [--png 置き場] [名前 ...]
  *
@@ -23,7 +23,7 @@ const args = process.argv.slice(2),
   };
 const spp = Number(opt('--spp') ?? 2400),
   png = opt('--png'),
-  names = args.length ? args : ['still'];
+  names = args.length ? args : ['still', 'market'];
 
 /* 描き終えてから止まらないよう、WebP にする道具を先に確かめる */
 if (!png) execFileSync('cwebp', ['-version']);

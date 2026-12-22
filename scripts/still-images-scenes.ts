@@ -149,3 +149,76 @@ M mat(float id,vec3 p,inout vec3 n){
     return mt(PC[i],.05,.05);}
   return mt(vec3(.5),0.,1.);}
 `;
+
+/** くだもの市。箱に盛った果物と、後ろの案内板。1 単位は 10 cm */
+export const MARKET = `
+#define STEP .9
+#define GLASS 90.
+const vec3 LC=vec3(-6.4,8.2,5.6),LN=normalize(vec3(6.4,-7.2,-5.8)),LE=vec3(23,21,18.4);
+const vec3 LU=normalize(cross(LN,vec3(0,1,0))),LV=cross(LU,LN);const vec2 LS=vec2(2.2,2.2);
+vec3 env(vec3 d){return mix(vec3(.34,.30,.25),vec3(.66,.74,.84),smoothstep(-.3,.9,d.y))*.66;}
+void camera(vec2 f,out vec3 ro,out vec3 rd){
+  ro=vec3(0.,3.9,9.6);vec2 q=(f-vec2(256,192))/80.;vec3 t=vec3(q.x,q.y+1.86,0);
+  float a=rnd()*2.*PI,r=sqrt(rnd())*.04;ro+=vec3(cos(a)*r,sin(a)*r,0);rd=normalize(t-ro);}
+/* 果物: 中心と、種類（0 みかん、1 赤いりんご、2 青いりんご、3 レモン）と、向き */
+const int NF=21;
+const vec4 FR[NF]=vec4[NF](
+  vec4(-2.12,1.42,-.95,1.1),vec4(-1.22,1.46,-1.0,1.5),vec4(-.34,1.44,-.95,0.2),vec4(.52,1.47,-1.0,0.6),vec4(1.36,1.43,-.95,2.3),vec4(2.16,1.42,-1.0,2.7),
+  vec4(-2.14,1.24,-.1,1.7),vec4(-1.28,1.30,-.16,1.2),vec4(-.44,1.27,-.1,0.4),vec4(.42,1.30,-.14,0.1),vec4(1.28,1.26,-.1,2.1),vec4(2.12,1.24,-.12,2.5),
+  vec4(-2.18,1.02,.66,1.4),vec4(-1.34,1.04,.64,1.8),vec4(-.5,1.05,.66,0.7),vec4(.33,1.04,.64,0.3),
+  vec4(1.16,1.0,.72,3.17),vec4(2.06,1.0,.70,3.51),vec4(1.63,1.47,.56,3.34),vec4(-.86,1.95,-.52,1.3),vec4(.02,1.96,-.54,0.5));
+mat3 turn(float s){float a=(s-.5)*.9,b=s*37.;mat3 r=mat3(1);r[0]=vec3(cos(a),sin(a),0);r[1]=vec3(-sin(a),cos(a),0);
+  float c=cos(b),d=sin(b);return r*mat3(c,0,-d,0,1,0,d,0,c);}
+vec3 loc(int i,vec3 p){return turn(fract(FR[i].w))*(p-FR[i].xyz);}
+float apple(vec3 q){float l=length(q.xz),y=q.y*.98+.05*l*l;l*=1.-.16*clamp(-y,0.,.4);return length(vec2(l-.135,y))-.262;}
+float fruit(int i,vec3 p,out float part){part=0.;vec3 q=loc(i,p);float k=floor(FR[i].w);
+  if(k==0.){float d=length(q*vec3(1,1.06,1))-.395;return (d+.03*exp(-dot(q.xz,q.xz)*26.)*step(0.,q.y))*.92;}
+  if(k==3.){q=q.yxz;float d=length(q*vec3(1,.80,1))-.3;return smin(min(d,1.),min(length(q-vec3(0,.375,0)),length(q+vec3(0,.375,0)))-.045,.12)*.84;}
+  float d=apple(q),s=max(length(q.xz-vec2(q.y-.2,0)*.18)-.022,abs(q.y-.29)-.14);if(s<d){part=1.;return s;}return d*.86;}
+vec2 map(vec3 p){
+  vec2 h=vec2(p.y,1);U(p.z+3.6,2.);
+  /* 木箱 */
+  {vec3 q=p-vec3(0,.52,-.1);float b=box(q,vec3(2.74,.56,1.34),0.);
+   if(b>.3){U(b,3.);}else{
+     for(int i=0;i<2;i++){float y=float(i)*.54-.26;
+       U(box(q-vec3(0,y,1.27),vec3(2.72,.225,.05),.014),3.+float(i));
+       U(box(q-vec3(0,y,-1.27),vec3(2.72,.225,.05),.014),3.);
+       U(box(vec3(abs(q.x)-2.67,q.y-y,q.z),vec3(.05,.225,1.22),.014),4.);}
+     U(box(vec3(abs(q.x)-2.5,q.y,q.z-1.17),vec3(.12,.55,.08),.01),5.);
+     U(box(q-vec3(0,-.02,0),vec3(2.6,.2,1.2),.05),6.);}}
+  /* 果物 */
+  {float b=box(p-vec3(0,1.35,-.15),vec3(2.7,.95,1.35),0.);if(b>.25){U(b,10.);}else for(int i=0;i<NF;i++){
+    if(length(p-FR[i].xyz)>.62+h.x)continue;float t;float d=fruit(i,p,t);U(d,t>.5?9.:20.+float(i));}}
+  /* 値札 */
+  U(box(p-vec3(.02,.80,1.245),vec3(.92,.30,.02),.012),10.);
+  /* 案内板 */
+  U(box(p-vec3(-.92,3.13,-1.9),vec3(2.36,1.06,.05),.02),7.);
+  U(max(box(p-vec3(-.92,3.13,-1.88),vec3(2.46,1.16,.09),.03),-box(p-vec3(-.92,3.13,-1.7),vec3(2.34,1.04,.3),0.)),8.);
+  U(box(vec3(abs(p.x+.92)-1.9,p.y-1.0,p.z+2.02),vec3(.09,1.1,.07),.01),8.);
+  /* 果汁のびん */
+  for(int i=0;i<2;i++){vec3 q=p-vec3(2.0+float(i)*.84,0,-1.8+float(i)*.35);float r=.36*(1.-smoothstep(1.95,2.6,q.y)*.58);
+    U(max(length(q.xz)-r,abs(q.y-1.5)-1.5)*.8,11.+float(i));U(cyl(q-vec3(0,3.02,0),.175,.12,.03),13.);}
+  return h;}
+vec3 plank(vec2 p,vec3 a,vec3 b){float w=fbm(vec2(p.x*.5,p.y*6.)),g=fbm(vec2(p.x*2.,p.y*50.));return mix(a,b,.5+.5*sin(p.y*22.+w*16.))*(.76+.42*g);}
+void bump(inout vec3 n,vec3 q,float k){n=normalize(n+(vec3(ns(q.xy+q.z),ns(q.yz+q.x),ns(q.zx+q.y))-.5)*k);}
+M mat(float id,vec3 p,inout vec3 n){
+  if(id==1.){return mt(plank(vec2(p.x,p.z)*.6,vec3(.30,.17,.09),vec3(.43,.27,.15)),.03,.25);}
+  if(id==2.){return mt(vec3(.60,.68,.56),0.,1.);}
+  if(id==3.||id==4.||id==5.){vec2 q=id==5.?p.yx:abs(n.x)>.7?p.zy:p.xy;return mt(plank(q+id*3.1,vec3(.56,.37,.19),vec3(.76,.56,.33)),.02,.4);}
+  if(id==6.){return mt(vec3(.16,.13,.05)*(.6+.8*ns(p.xz*vec2(14.,40.))),0.,1.);}
+  if(id==7.){vec2 u=vec2((p.x+3.26)/4.68*1024.,(4.17-p.y)/2.08*456.)/1024.;return mt(texture(tx,u).rgb*.95,.02,.3);}
+  if(id==8.){return mt(plank(p.xy*.7+3.,vec3(.24,.13,.065),vec3(.36,.21,.11)),.03,.2);}
+  if(id==9.){return mt(vec3(.10,.055,.02),0.,1.);}
+  if(id==10.){vec2 u=vec2((p.x+.9)/1.84*600.,470.+(1.1-p.y)/.6*196.)/1024.;return mt(texture(tx,u).rgb*.94,.02,.3);}
+  if(id==11.||id==12.){float i=id-11.;vec3 q=p-vec3(2.0+i*.84,0,-1.8+i*.35);
+    if(q.y>.75&&q.y<1.65){float e=min(q.y-.75,1.65-q.y);return mt(e<.07?vec3(.03,.27,.12):vec3(.86,.84,.76),.02,.3);}
+    return mt(i<.5?vec3(.88,.30,.012):vec3(.50,.02,.05),.06,.05);}
+  if(id==13.){return mt(vec3(.80,.60,.16),.3,.1);}
+  if(id>=20.){int i=int(id)-20;vec3 q=loc(i,p);float k=floor(FR[i].w),s=fract(FR[i].w);
+    if(k==0.){bump(n,q*36.,.08);return mt(vec3(.90,.27+.04*s,.012),.04,.13);}
+    if(k==3.){bump(n,q*34.,.06);return mt(vec3(.88,.66,.03),.04,.1);}
+    float a=atan(q.z,q.x),v=.5+.35*(ns(vec2(a*15.,q.y*1.2+s*9.))-.5)+.5*(ns(vec2(a*2.+s*7.,q.y*3.))-.5),t=smoothstep(.1,.34,q.y)*smoothstep(.30,.08,length(q.xz));
+    if(k==1.){vec3 c=mix(vec3(.52,.012,.018),vec3(.74,.10,.03),v*v);return mt(mix(c,vec3(.55,.42,.08),t*.8),.05,.04);}
+    return mt(mix(vec3(.33,.53,.05),vec3(.50,.64,.12),v),.05,.05);}
+  return mt(vec3(.5),0.,1.);}
+`;

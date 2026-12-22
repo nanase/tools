@@ -1,6 +1,6 @@
 /** scripts/still-images.ts がブラウザの中で動かす部分。距離関数で表した場面を、光の経路をたどって描く */
-import { COMMON, STILL } from './still-images-scenes';
-import { stillTexture } from './still-images-textures';
+import { COMMON, MARKET, STILL } from './still-images-scenes';
+import { marketTexture, stillTexture } from './still-images-textures';
 
 const W = 512,
   H = 384;
@@ -10,6 +10,7 @@ in vec2 a;void main(){gl_Position=vec4(a,0,1);}`;
 
 const SCENES: Record<string, { glsl: string; tex: () => HTMLCanvasElement }> = {
   still: { glsl: STILL, tex: stillTexture },
+  market: { glsl: MARKET, tex: marketTexture },
 };
 
 let gl: WebGL2RenderingContext, prog: WebGLProgram, tex: WebGLTexture;

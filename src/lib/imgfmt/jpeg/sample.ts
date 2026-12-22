@@ -149,8 +149,8 @@ export function drawSample(ctx: CanvasRenderingContext2D): void {
   ctx.restore();
 }
 
-/** 描いておいた見本の画像（public/still。大きさは SAMPLE_W × SAMPLE_H）。still は机の上の静物 */
-export type StillName = 'still';
+/** 描いておいた見本の画像（public/still。大きさは SAMPLE_W × SAMPLE_H）。still は机の上の静物、market はくだもの市の告知 */
+export type StillName = 'still' | 'market';
 /** 描いておいた見本の画像を読み、画素を返す */
 export async function loadStill(name: StillName): Promise<Uint8ClampedArray> {
   const im = new Image();

@@ -80,3 +80,21 @@ export function stillTexture(): HTMLCanvasElement {
   text(x, 'FOURIER', 610, 1010, `700 50px Arial,sans-serif`, '#1a2f6b');
   return c;
 }
+
+/** くだもの市: 案内板（1024×456） */
+export function marketTexture(): HTMLCanvasElement {
+  const [c, x] = sheet();
+  x.fillStyle = '#1f3a30';
+  x.fillRect(0, 0, 1024, 456);
+  x.textAlign = 'center';
+  text(x, 'くだもの市', 512, 196, `800 178px ${FONT}`, '#fbf6e6');
+  x.fillStyle = '#1d3fbf';
+  x.fillRect(0, 238, 1024, 112);
+  text(x, '朝どれ 産地直送', 512, 326, `800 88px ${FONT}`, '#ff2a2a');
+  /* 値札 */
+  x.fillStyle = '#fbf8ee';
+  x.fillRect(0, 470, 600, 196);
+  text(x, '1 袋 500 円', 300, 596, `700 78px ${FONT}`, '#26221c');
+  text(x, '土・日 10:00〜16:00 駅前広場', 512, 420, `600 54px ${FONT}`, '#fbf6e6');
+  return c;
+}
