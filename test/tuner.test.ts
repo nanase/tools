@@ -20,7 +20,7 @@ import {
 } from '../src/tools/tuner/notes';
 import { deviations, JUST_M3, JUST_m3, TEMPERAMENTS } from '../src/tools/tuner/params';
 import { type Est, estimate, HighPass, mpmWin, OneEuro, Onset, refWin, Tracker } from '../src/tools/tuner/tracker';
-import { bandHz, meterTicks, needleX, Strobe, stripes, zoneSpan } from '../src/tools/tuner/view';
+import { bandHz, meterTicks, needleX, oscTrace, Strobe, stripes, zoneSpan } from '../src/tools/tuner/view';
 import { FS } from './helpers/audio';
 
 const rnd = lcgNr(1);
@@ -470,6 +470,43 @@ describe('表示の形', () => {
         expect(Number(m[2])).toBeLessThanOrEqual(97);
       }
       expect(stripes(o, 1.3)).toBe(d);
+    }
+  });
+});
+
+describe('入力の波形', () => {
+  const pts = (d: string) =>
+    d
+      .slice(1)
+      .split('L')
+      .map((p) => p.split(' ').map(Number));
+  const sine = (f: number, amp: number, from: number) =>
+    Float64Array.from({ length: 32768 }, (_, i) => amp * Math.sin((2 * Math.PI * f * (i + from)) / FS));
+
+  it('入力が進んでも、0 を上向きに横切る点が左端で止まる', () => {
+    for (const f of [27.5, 110, 440, 1000])
+      for (const from of [0, 123, 801, 5000]) {
+        const p = pts(oscTrace(sine(f, 0.2, from), FS));
+        for (const [x, y] of p) {
+          const want = 50 - 42 * Math.sin((2 * Math.PI * f * 0.01 * x) / 100);
+          expect(Math.abs(y - want), `${f} Hz, ${from}, x ${x}`).toBeLessThan(0.6);
+        }
+        expect(p[0][0]).toBeLessThanOrEqual(0);
+        expect(p[p.length - 1][0]).toBeGreaterThanOrEqual(100);
+      }
+  });
+
+  it('小さい音は振れ幅いっぱいに拡大し、無音に近い雑音は拡大しきらない', () => {
+    const h = (amp: number) => Math.max(...pts(oscTrace(sine(440, amp, 0), FS)).map(([, y]) => Math.abs(y - 50)));
+    expect(h(0.02)).toBeCloseTo(42, 0);
+    expect(h(0.001)).toBeCloseTo(4.2, 1);
+  });
+
+  it('横切る点がなければ（無音・直流）横線を描く', () => {
+    for (const v of [0, 0.5]) {
+      const p = pts(oscTrace(new Float64Array(32768).fill(v), FS));
+      expect(new Set(p.map(([, y]) => y)).size).toBe(1);
+      expect(p[p.length - 1][0]).toBeGreaterThanOrEqual(100);
     }
   });
 });

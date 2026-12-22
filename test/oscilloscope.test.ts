@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { genTest, type TestParams } from '../src/lib/audio-input/signal';
-import { corr, dbfs, findTrig, freqOf, phaseDiff, stats } from '../src/tools/oscilloscope/measure';
+import { findTrig } from '../src/lib/audio-input/trigger';
+import { corr, dbfs, freqOf, phaseDiff, stats } from '../src/tools/oscilloscope/measure';
 import { FS, sine } from './helpers/audio';
 
 /** テスト信号を n 点作る */

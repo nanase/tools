@@ -75,12 +75,17 @@
 /* 読み値 */
 .rdo{display:grid;justify-items:center;align-items:center;gap:14px;padding:16px 0 4px}
 /* 中くらいの枠では 音名 | 向きと値 の 2 列 */
-@container (560px < width < 760px){
+@container (560px < width < 970px){
   .rdo{grid-template-columns:246px minmax(0,1fr);gap:12px 24px;padding:20px 0 10px}
   .ntl{grid-row:1 / 3}
 }
-@container (min-width:760px){.rdo{grid-template-columns:minmax(0,1fr) 246px minmax(0,1fr);gap:20px;padding:20px 12px 10px}}
-.tn-dir{display:grid;justify-items:center;gap:17px}
+@container (min-width:970px){.rdo{grid-template-columns:minmax(0,1fr) 246px minmax(0,1fr);gap:20px;padding:20px 12px 10px}}
+.tn-dir{display:grid;grid-template-columns:auto auto;justify-content:center;justify-items:center;align-items:center;gap:17px 18px}
+/* 入力の波形（正方形）。灯りと状態の左に置く。2 列の狭い側では、灯りの幅を除いた残りに収める */
+.tn-osc{grid-row:1 / 3;display:block;width:clamp(68px,calc(100cqi - 490px),104px);aspect-ratio:1;border:1px solid var(--line-2);border-radius:6px;background:var(--screen);box-shadow:inset 0 2px 4px var(--well),0 1px var(--key-hi)}
+.tn-osc path{fill:none;vector-effect:non-scaling-stroke}
+.tn-osg{stroke:var(--grid);stroke-width:1}
+.tn-ost{stroke:var(--ch1);stroke-width:1.5;stroke-linejoin:round}
 /* ♭・○・♯ の灯り。合っているかを離れた所からも読めるよう大きく。合うと 3 つとも点く */
 .lmp{display:flex;align-items:center;gap:28px;height:61px}
 .lmp>i{position:relative;display:block;width:47px;height:47px;color:var(--led-off)}
@@ -98,7 +103,7 @@
 .stt.ok,.stt.go{color:var(--ink)}
 /* 音名は回転式の窓に。中央の継ぎ目と左右の切り欠き */
 .ntl{order:-1;position:relative;display:flex;flex-wrap:wrap;align-items:baseline;align-content:center;justify-content:center;width:246px;height:146px;margin:0;overflow:hidden;white-space:nowrap;border:1px solid var(--line-2);border-radius:8px;font:700 130px/1 var(--mono);letter-spacing:-.055em;color:var(--ink);background:linear-gradient(180deg,var(--well),transparent 25%,transparent 73%,var(--well)),var(--screen);box-shadow:inset 0 5px 9px var(--well),inset 0 -3px 6px var(--well),0 1px 0 var(--key-hi)}
-@container (min-width:760px){.ntl{order:0}}
+@container (min-width:970px){.ntl{order:0}}
 .ntl::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:var(--line-2);opacity:.55;box-shadow:0 1px var(--key-hi)}
 .ntl::after{content:"";position:absolute;left:0;right:0;top:calc(50% - 5px);height:10px;border-inline:5px solid var(--line-2)}
 .ntl small{margin-left:9px;font-size:.36em;letter-spacing:0;color:var(--ink-2)}
@@ -112,12 +117,11 @@
 .cvl b{display:inline-block;min-width:4.8ch;text-align:right;font-weight:700}
 .cvl .u{font:500 15px var(--sans);letter-spacing:0;color:var(--ink-2)}
 .cvl.dim b{color:var(--ink-3)}
-/* 弦に固定して離れた弦を鳴らすと 4 桁（±2400 セント）になる。3 列では値の列（50cqi - 155px）に収める */
-@container (min-width:760px){.cvl{font-size:min(55px,calc((50cqi - 155px) / 5))}}
 .fql{margin:0;padding-top:10px;border-top:1px solid var(--line);font:500 14px/1.5 var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--ink-2)}
 @container (max-width:560px){
   .rdo{gap:10px;padding:16px 0 4px}
-  .tn-dir{gap:8px}
+  .tn-dir{gap:8px 16px}
+  .tn-osc{width:72px}
   .lmp{height:45px;gap:30px}
   .lmp>i{width:34px;height:34px}
   .lmp>.ok{width:40px;height:40px}

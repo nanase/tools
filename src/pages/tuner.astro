@@ -95,6 +95,11 @@ const PCS = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯
         </div>
         <div class="rdo">
           <div class="tn-dir">
+            {/* 音が入っているかを確かめる小さなオシロスコープ */}
+            <svg class="tn-osc" viewBox="0 0 100 100" role="img" aria-label="入力の波形">
+              <path class="tn-osg" d="M25 0V100M50 0V100M75 0V100M0 25H100M0 50H100M0 75H100" />
+              <path class="tn-ost" id="osc-t" />
+            </svg>
             <div class="lmp" aria-hidden="true"><i class="lo" id="lp-lo"></i><i class="ok" id="lp-ok"><i class="tn-ring" id="lp-ring"></i></i><i class="hi" id="lp-hi"></i></div>
             <p class="stt" id="stt"><span id="stt-t">停止中</span></p>
           </div>

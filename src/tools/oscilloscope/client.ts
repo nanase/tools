@@ -5,6 +5,7 @@
 
 import { NB } from '@lib/audio-input/capture';
 import { initInput } from '@lib/audio-input/input';
+import { findTrig, type Slope } from '@lib/audio-input/trigger';
 import { perfNow } from '@lib/num/clock';
 import { fmt, fmtR, minus, ro } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
@@ -16,7 +17,7 @@ import { storeToggle } from '@lib/ui/store';
 import { svgXY } from '@lib/ui/svg-point';
 import { cssVars, onThemeChange } from '@lib/ui/theme';
 import { Toggle } from '@lib/ui/toggle';
-import { corr, dbfs, findTrig, freqOf, phaseDiff, type Slope, stats } from './measure';
+import { corr, dbfs, freqOf, phaseDiff, stats } from './measure';
 import { FADE, HY, type Hy, type Key, type Mode, PARAMS, type Persist, signed, type XyMode } from './params';
 
 initToolPage();

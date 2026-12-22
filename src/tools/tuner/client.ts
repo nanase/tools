@@ -37,7 +37,7 @@ import {
   type View,
 } from './params';
 import { estimate, HighPass, OneEuro, Onset, type Reading, Tracker } from './tracker';
-import { meterTicks, needleX, Strobe, stripes, zoneSpan } from './view';
+import { meterTicks, needleX, oscTrace, Strobe, stripes, zoneSpan } from './view';
 
 initToolPage();
 const { a, tick: inTick } = initInput();
@@ -410,6 +410,7 @@ const el = {
   cvl: $('#cvl'),
   cv: $('#cv'),
   fq: $('#fq'),
+  osc: $('#osc-t'),
   stt: $('#stt'),
   sttT: $('#stt-t'),
   live: $('#live'),
@@ -546,6 +547,7 @@ function loop(dt: number, now: number): void {
   if (!a.run) {
     rd = null;
     clar = 0;
+    attr(el.osc, 'd', '');
   } else if (fresh) {
     restart();
     strobeFeed();
@@ -553,6 +555,7 @@ function loop(dt: number, now: number): void {
     if (now - lastAna >= Math.max(12, 3 * cost)) {
       const t0 = perfNow();
       analyze(now);
+      attr(el.osc, 'd', oscTrace(xb, a.fs));
       cost = perfNow() - t0;
       lastAna = now;
     }

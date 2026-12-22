@@ -2,17 +2,10 @@
  * oscilloscope の計算の固定。measure（トリガ・統計・周波数・位相差・相関・dBFS）。
  * 信号は式で作った 48 kHz の正弦波・方形波・雑音入りの波形。client・params は描画で対象外
  */
+
+import { findTrig, type Slope } from '../../../src/lib/audio-input/trigger';
 import { mulberry32 } from '../../../src/lib/num/rng';
-import {
-  corr,
-  dbfs,
-  findTrig,
-  freqOf,
-  phaseDiff,
-  type Slope,
-  stats,
-  tone,
-} from '../../../src/tools/oscilloscope/measure';
+import { corr, dbfs, freqOf, phaseDiff, stats, tone } from '../../../src/tools/oscilloscope/measure';
 import { cleaned } from '../calc-util';
 import type { Scenes } from '../support';
 
