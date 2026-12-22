@@ -126,6 +126,7 @@
   - 部品は `data-fold` などの目印だけを持つ
 - `ShareMenu.astro`
   - `PageTitle` が置く。相手の `lib/page/share.ts` は、ビルド時に共有先のリンクと写す本文も作る
+  - 位置と閉じ方は、リセットの確認（`PageTitle` の `#rstq`）と同じ `lib/page/title-pop.ts`
 - `ToolLayout.astro`
   - ツールのページの枠で、`SiteLayout` に `PageTitle`・`RelatedTools`・`Toast` を足す
   - ページは `id` を渡し、ページ名は `data/tools.ts` の `t` から引く

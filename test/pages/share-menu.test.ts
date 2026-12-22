@@ -7,7 +7,7 @@ import { BASE, ORIGIN } from '../../src/data/redirects';
    作る所が ShareMenu.astro と SiteLayout.astro に分かれているので、描いた HTML で突き合わせる */
 const PAGES = import.meta.glob<{ default: AstroComponentFactory }>('../../src/pages/{halo,laplace}.astro');
 
-describe('共有のメニュー', () => {
+describe('見出しの共有とリセット', () => {
   it.each(Object.entries(PAGES))('%s の題・URL・画像が head と合う', async (path, load) => {
     const id = path.replace(/^.*\/|\.astro$/g, '');
     const container = await AstroContainer.create({ astroConfig: { site: ORIGIN, base: BASE } });
@@ -23,5 +23,15 @@ describe('共有のメニュー', () => {
     expect(get(/data-title="([^"]+)"/)).toBe(title);
     expect(get(/data-url="([^"]+)"/)).toBe(url);
     expect(new URL(get(/class="shr-pv">\s*<img src="([^"]+)"/) ?? '', ORIGIN).href).toBe(image);
+  });
+
+  it('リセットの確認は、保存する設定があるページだけに出す', async () => {
+    const container = await AstroContainer.create({ astroConfig: { site: ORIGIN, base: BASE } });
+    for (const [path, load] of Object.entries(PAGES)) {
+      const html = await container.renderToString((await load()).default);
+      const n = path.endsWith('/laplace.astro') ? 0 : 1;
+      expect(html.split('popovertarget="rstq"').length - 1, path).toBe(n);
+      expect(html.split('id="rstq" popover="auto"').length - 1, path).toBe(n);
+    }
   });
 });
