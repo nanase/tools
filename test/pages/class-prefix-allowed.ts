@@ -68,7 +68,7 @@ export const ALLOWED: Readonly<Record<string, string>> = {
     'a-dim a-find a-fr best bot busy c3b c3d c3w cflow coil dah dl dot empty-c ex ext fgrid find-note fr-h ib l1 l2 l3 l4 l6 nocur ov pad pcb side term top tr via vpad',
   pendulum:
     'a-ctl a-dr a-pl a-pole a-sc a-se kv l1 l2 ol pd-col pfig pfw pm pushbar rst-sim sc2w sep sp-ax sp-cl sp-ol sp-un wn',
-  'pendulum-clock': 'go lens mw',
+  'pendulum-clock': 'go mw',
   piano:
     'a-board a-hit a-kb a-midi a-play a-room a-wave band c3 kb-cur kb-hv kb-rip kb-s kb-v kbc kbd kbw kbx mkp pick sg-bar sg-lg sg-rd sgc sgw vib wd',
   'piano-action':

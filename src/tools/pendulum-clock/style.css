@@ -1,58 +1,148 @@
-/* 振り子時計のページだけのスタイル（共通は src/styles/site.css）。--pc-go は時計の輪列、--pc-st は時打ちの輪列、--pc-mw は表輪列、--pc-steel は鋼の部品、--pc-hot は当たっている爪とゴング */
-:root{--pc-go:#0a6e8a;--pc-go-bg:#dcebee;--pc-st:#9a6c00;--pc-st-bg:#f2e7cd;--pc-mw:#5a4f8a;--pc-mw-bg:#e6e2f2;--pc-steel:#4a535a;--pc-steel-2:#8a939b;--pc-hot:#c0392b;--pc-hot-bg:#f6d5cf}
-@media (--dark){:root{--pc-go:#5ec4dc;--pc-go-bg:#16323a;--pc-st:#f2c230;--pc-st-bg:#3a3018;--pc-mw:#b2a6ec;--pc-mw-bg:#2a2640;--pc-steel:#aab3ba;--pc-steel-2:#6c757d;--pc-hot:#ff7a6b;--pc-hot-bg:#3d2220}}
+/* 振り子時計のページだけのスタイル（共通は src/styles/site.css）。--pc-go は時計の輪列（真ちゅう）、--pc-st は時打ちの輪列（銅）、--pc-mw は表輪列（洋銀）、--pc-hot は当たっている爪とゴング、--pc-stage は正面図の背景 */
+:root{--pc-go:#b98a2c;--pc-go-bg:#e9cb82;--pc-st:#b2643f;--pc-st-bg:#e6b497;--pc-mw:#7d8698;--pc-mw-bg:#dfe3ea;--pc-hot:#c0392b;--pc-hot-bg:#f6d5cf;--pc-stage:radial-gradient(120% 90% at 38% 26%,#f4f2ec 0,#dedbd2 55%,#bdb9ae 100%)}
+@media (--dark){:root{--pc-go:#e0b856;--pc-go-bg:#6d531c;--pc-st:#e09a74;--pc-st-bg:#6b3a22;--pc-mw:#c5ccd8;--pc-mw-bg:#444b57;--pc-hot:#ff7a6b;--pc-hot-bg:#3d2220;--pc-stage:radial-gradient(120% 90% at 38% 26%,#33393d 0,#1d2124 55%,#0d0f11 100%)}}
 
-/* 枠の並び: 機械（全幅）→ ゼンマイと振り子・揺れ・時刻と時打ち → しくみ → 動作原理と式 */
-.pc-3{display:grid;gap:18px 16px;min-width:0}
-@media (--min-900){.pc-3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
-@media (--min-1100){.pc-3{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1.2fr)}}
+/* 見出しの行: 一時停止と音は速さの群と別の操作なので、あいだを空けて分ける */
 .pc-aux{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
-/* 一時停止と音は速さの群と別の操作なので、あいだを空けて分ける */
 #pc-pause{margin-right:14px}
 #pc-snd{margin-left:14px}
-.pc-sg{display:grid;gap:6px}
-.pc-sl{font-size:12px;font-weight:700;color:var(--ink-3)}
-.pc-sg .pc-row{margin-top:0}
 .pc-fig .pha{flex-wrap:wrap;justify-content:flex-end}
-@media not all and (--min-900){.pc-fig>.ph>.pha{justify-content:flex-start}}
+@media not all and (--min-900){
+  .pc-fig>.ph>.pha{justify-content:flex-start}
+  .pc-aux{width:100%}
+  #pc-snd{margin-left:0}
+  #pc-speed{order:3;display:flex;flex:1 1 100%}
+  #pc-speed button{flex:1 1 auto;padding:0 4px;font-size:11.5px;white-space:nowrap}
+  .pc-tools .pc-focus{flex:1 1 100%;flex-wrap:nowrap}
+  .pc-focus button{flex:1 1 auto;padding:0 3px;font-size:11.5px;white-space:nowrap}
+}
 
-/* 機械の図: 左に正面図、右に全体図と文字盤、下に展開図 */
-.pc-a{display:grid;gap:10px 14px;grid-template-columns:minmax(0,1fr)}
-@media (--min-900){.pc-a{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}}
-.pc-main,.pc-side{position:relative;min-width:0}
-.pc-side{display:flex;flex-direction:column;gap:10px}
-.pc-v{position:relative;min-width:0}
-.pc-cap{position:absolute;left:4px;top:2px;font-size:12px;font-weight:700;color:var(--ink-3);pointer-events:none}
-.pc-cv{display:block;width:100%;touch-action:none}
-.pc-h-front{height:700px;cursor:grab}.pc-h-mini{height:300px;cursor:pointer}.pc-h-dial{height:170px;cursor:grab}.pc-h-sec{height:290px}
-@media not all and (--min-900){.pc-h-front{height:520px}.pc-h-mini{height:240px}.pc-h-dial{height:160px}.pc-v-sec{overflow-x:auto}.pc-v-sec canvas{min-width:760px}}
-.pc-v-sec{margin-top:12px;border-top:1px solid var(--line);padding-top:6px}
-.pc-focus{flex-wrap:wrap}
-@media not all and (--min-900){.pc-side{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));align-items:start}.pc-side>.pc-focus,.pc-side>.pc-tset{grid-column:1/-1}}
-.pc-zb{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}
+/* 機械の図: 正面図を幅いっぱいに置き、四隅にパネルを重ねる。下に展開図 */
+.pc-main{position:relative;min-width:0}
+.pc-tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;margin:10px 0 8px}
+.pc-focus{flex-wrap:wrap;max-width:100%}
+.pc-zb{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .pc-zb .tg{min-width:34px;justify-content:center}
-.pc-hint{font-size:12px;color:var(--ink-3)}
-.pc-tset{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.pc-zb .tg[disabled]{opacity:.45;cursor:default}
+#pc-fs{position:static}
+.pc-v{position:relative;min-width:0}
+.pc-v-front{overflow:hidden;border-radius:8px;background:var(--pc-stage);box-shadow:inset 0 0 0 1px var(--line-2)}
+.pc-cv{display:block;width:100%;touch-action:none}
+.pc-v-front{--pc-h:clamp(560px,calc(100dvh - 275px),720px)}
+.pc-h-front{height:var(--pc-h);cursor:grab}
+.pc-h-mini{height:170px;cursor:pointer}
+.pc-h-sec{height:270px}
+.pc-hint{margin:6px 2px 0;font-size:12px;color:var(--ink-3)}
+.pc-coarse{display:none}
+@media (pointer:coarse){.pc-fine{display:none}.pc-coarse{display:inline}}
+.pc-v-sec{margin-top:12px;border-top:1px solid var(--line);padding-top:6px}
+.pc-sh{display:flex;align-items:baseline;gap:10px;margin:4px 0 2px;font-size:12px;color:var(--ink-3)}
+.pc-sh h3{margin:0;font:700 13px/1.3 var(--sans);color:var(--ink)}
+@media not all and (--min-900){.pc-v-front{--pc-h:106vw}.pc-v-sec{overflow-x:auto}.pc-v-sec canvas{min-width:960px}}
 
-/* 全画面: 正面図を画面いっぱいに。操作と全体図・文字盤は右上に浮かべる */
+/* 拡大している間だけ出す全体図。見る場所（脱進機の爪など）は図の上寄りに来るので、右下に置く */
+.pc-inset{position:absolute;top:calc(var(--pc-h) - 144px);right:10px;width:112px;padding:3px;border:1px solid var(--line-2);border-radius:6px;background:var(--surface);box-shadow:0 2px 10px var(--pop-sh);visibility:hidden}
+.pc-inset.on{visibility:visible}
+.pc-inset .pc-h-mini{height:126px}
+
+/* 四隅のパネル */
+.pc-side{min-width:0}
+.pc-card{display:grid;gap:9px;padding:12px 14px 13px;border-radius:9px;background:var(--surface);box-shadow:0 0 0 1px var(--line-2),0 1px 5px rgb(0 0 0 / .2)}
+.pc-card.st{border-top:3px solid var(--pc-st)}
+.pc-card.go{border-top:3px solid var(--pc-go)}
+.pc-card h3{margin:-6px -8px -5px}
+.pc-ch{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:30px;padding:0 8px;border:0;border-radius:6px;background:none;color:var(--ink-2);font:700 13px/1.3 var(--sans);text-align:left;white-space:nowrap;cursor:pointer}
+.pc-ch:hover{background:var(--inset);color:var(--ink)}
+.pc-ch:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.pc-ch svg{flex:none;width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
+.pc-card.shut .pc-ch svg{transform:rotate(-90deg)}
+.pc-card.shut .pc-cb{display:none}
+.pc-card.shut{padding-bottom:10px}
+.pc-cb{display:grid;gap:9px;min-width:0}
+.pc-card .tg{justify-content:center;padding:0 6px;font:500 12.5px var(--sans);white-space:nowrap}
+.pc-card .tg[disabled]{opacity:.45;cursor:default}
+.pc-card .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}
+.pc-card .seg button{padding:0 2px;font:500 12.5px var(--sans);white-space:nowrap}
+.pc-val{font:500 16px/1.4 var(--mono);white-space:nowrap}
+.pc-big{margin-top:-4px;font:500 33px/1.15 var(--mono);font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.pc-card.shut .pc-big{margin-top:0;font-size:20px}
+.pc-kv,.pc-dl>div{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:13px;color:var(--ink-3)}
+.pc-kv b,.pc-dl dd{margin:0;font:500 13.5px/1.4 var(--mono);font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap}
+.pc-dl{margin:0}
+.pc-dl>div{padding:3px 0}
+.pc-dl>div+div{border-top:1px solid var(--line)}
+.pc-2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pc-2 .tg{padding:0 3px;font-size:12px}
+.pc-2:has(#pc-hold){grid-template-columns:1.45fr 1fr}
+#pc-hold{gap:5px}
+.pc-note{margin:0;font-size:12px;line-height:18px;color:var(--ink-3)}
+.pc-note:empty{display:none}
+
+/* ゼンマイ */
+.pc-spr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 8px}
+.pc-spr .pc-kv{grid-column:1/-1}
+.pc-bar{height:16px;border:1px solid var(--line-2);border-radius:3px;background:var(--inset);overflow:hidden;cursor:pointer;touch-action:none}
+.pc-bar:hover,.pc-bar:focus-visible{border-color:var(--ink-3)}
+.pc-bar i{display:block;height:100%;background:var(--ink-3)}
+.pc-spr[data-w="T"] .pc-bar i{background:var(--pc-go)}
+.pc-spr[data-w="S"] .pc-bar i{background:var(--pc-st)}
+.pc-card .pc-key{min-height:34px;padding:0 10px;touch-action:none;user-select:none}
+.pc-key svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.pc-key[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+
+@media (--min-1100){
+  .pc-side{position:absolute;top:12px;bottom:12px;z-index:2;display:flex;flex-direction:column;justify-content:space-between;width:250px;pointer-events:none}
+  .pc-side>*{pointer-events:auto}
+  .pc-l{left:12px}
+  .pc-r{right:12px;align-items:flex-end}
+  .pc-l{align-items:flex-start}
+  .pc-card{width:100%}
+  .pc-card.shut{width:auto;min-width:136px}
+  .pc-inset{top:calc(50% + 13px);right:auto;left:12px;width:150px;transform:translateY(-50%)}
+  .pc-inset .pc-h-mini{height:170px}
+  /* 全画面: 運転の操作と見る場所を図の上に 1 行で置き、パネルは図に残す */
+  .pc-main .fs-pop{position:static;order:-1;width:auto;max-height:none;border:0;border-radius:0;box-shadow:none}
+  .pc-main .fs-pop-h{display:none}
+  .pc-main .fs-pop .fs-pop-b{display:flex;flex-flow:row wrap;align-items:center;justify-content:space-between;padding:0 2px 8px}
+  .pc-main.fs-on .pc-tools{flex:1 1 auto;margin:0}
+}
+/* 幅が足りないとき: パネルは図の下に並べ、よく見る時計の側を先に出す */
+@media not all and (--min-1100){
+  .pc-main:not(.fs-on){display:flex;flex-direction:column}
+  .pc-main:not(.fs-on)>.pc-v-front{order:2}
+  .pc-hint{margin:0 2px 8px}
+  .pc-v-front{display:flex;flex-direction:column;overflow:visible;background:none;box-shadow:none}
+  .pc-h-front{border-radius:8px;background:var(--pc-stage)}
+  .pc-side{display:grid;gap:10px;margin-top:10px}
+  .pc-r{order:1}
+  .pc-l{order:2}
+  .pc-card{box-shadow:inset 0 0 0 1px var(--line-2)}
+  .fs-pop .pc-side{margin-top:0}
+  .pc-main.fs-on .pc-inset{top:10px}
+  .pc-main.fs-on .pc-hint{display:none}
+  /* 浮かべる操作は図に重ねず下に置き、時計の全体が見えるようにする。たたむと図が広がる */
+  .pc-main .fs-pop{position:static;flex:none;width:auto;max-height:46%;margin-top:8px;box-shadow:none}
+  .pc-main.fs-on .pc-tools{margin:0 0 8px}
+}
+@media (min-width:600px) and (max-width:1099.98px){
+  .pc-main:not(.fs-on)>.pc-v-front{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;column-gap:10px}
+  .pc-main:not(.fs-on)>.pc-v-front>.pc-h-front{grid-column:1/-1}
+}
+
+/* 全画面 */
 .pc-main.fs-on{display:flex;flex-direction:column;padding:8px;background:var(--surface)}
 .pc-main.fs-on .pc-v-front{flex:1;min-height:0}
 .pc-main.fs-on .pc-h-front{height:100%}
-.pc-main .fs-pop{width:min(400px,calc(100% - 16px))}
-.fs-pop .pc-side{display:flex}
-.fs-pop .pc-h-mini{height:190px}
-.fs-pop .pc-h-dial{height:150px}
 .fs-pop #pc-pause{margin-right:0}
 .fs-pop #pc-snd{margin-left:0}
 
 /* 凡例 */
-.pc-leg{margin-bottom:8px}
+.pc-leg{margin:10px 0 0}
 .pc-sq{display:inline-block;width:12px;height:12px;border-radius:50%;border:1.5px solid}
 .pc-sq.go{background:var(--pc-go-bg);border-color:var(--pc-go)}
 .pc-sq.st{background:var(--pc-st-bg);border-color:var(--pc-st)}
-.pc-sq.mw{background:none;border-color:var(--pc-mw)}
+.pc-sq.mw{background:var(--pc-mw-bg);border-color:var(--pc-mw)}
 .pc-sq.hot{border-radius:2px;background:var(--pc-hot);border-color:var(--pc-hot)}
-.pc-sq.lens{border-radius:2px;background:none;border-color:var(--accent)}
 .pc-dash{display:inline-block;width:14px;height:8px;border:1px dashed var(--ink-3);border-radius:50%}
 .pc-dot{display:inline-block;width:14px;height:8px;border:1px dotted var(--ink-2);border-radius:50%}
 
@@ -61,22 +151,8 @@
 .pc-tip[hidden]{display:none}
 .pc-tip b{font-size:13px;color:var(--ink)}
 
-/* ゼンマイ */
-.pc-wind{display:grid;grid-template-columns:54px minmax(0,1fr) 92px auto;align-items:center;gap:10px;min-height:44px;border-bottom:1px solid var(--line)}
-.pc-wn{font-size:13.5px;font-weight:700}
-.pc-bar{height:16px;border:1px solid var(--line-2);border-radius:3px;background:var(--inset);overflow:hidden;cursor:pointer;touch-action:none}
-.pc-bar:hover,.pc-bar:focus-visible{border-color:var(--ink-3)}
-.pc-bar i{display:block;height:100%;background:var(--ink-3)}
-.pc-wind[data-w="T"] .pc-bar i{background:var(--pc-go)}
-.pc-wind[data-w="S"] .pc-bar i{background:var(--pc-st)}
-.pc-wind b{font:500 14px var(--mono);text-align:right;white-space:nowrap}
-.pc-key{min-height:34px;padding:0 12px;touch-action:none;user-select:none}
-.pc-key svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-.pc-key[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
-.pc-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:12px}
-.pc-row .tg[disabled]{opacity:.45;cursor:default}
-.pc-note{min-width:0;overflow:hidden;font-size:13px;color:var(--ink-3);white-space:nowrap;text-overflow:ellipsis}
-.pc-met dd{overflow:hidden;text-overflow:ellipsis}
+/* 音 */
+@media (min-width:1180px){.pc-snd .ptab{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 24px}}
 
 /* しくみ */
 .pc-tab{width:100%;margin-top:16px;border-collapse:collapse;font:500 13px var(--sans)}

@@ -1,0 +1,15 @@
+---
+/** 図の四隅に置くパネル。見出しを押すとたたみ、見出しと主な値（slot="main"）だけを残す。開閉は client.ts */
+interface Props {
+  id: string;
+  title: string;
+  /** 上の線の色。go は時計の輪列、st は時打ちの輪列 */
+  tone?: 'go' | 'st';
+}
+const { id, title, tone } = Astro.props;
+---
+<section class:list={['pc-card', tone]} id={id}>
+  <h3><button type="button" class="pc-ch" aria-expanded="true" aria-controls={`${id}-b`}>{title}<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></button></h3>
+  <slot name="main" />
+  <div class="pc-cb" id={`${id}-b`}><slot /></div>
+</section>
