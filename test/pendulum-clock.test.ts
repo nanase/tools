@@ -125,6 +125,23 @@ describe('時打ちの仕掛けの当たり', () => {
   });
 });
 
+describe('時打ちの数', () => {
+  it.each([
+    ['3 時', 2, 59, 3],
+    ['9 時', 8, 59, 9],
+    ['3 時半', 3, 29, 1],
+  ])('%s に打っている間、全部の数は変わらない', (_, h, m, n) => {
+    const c = new Clock('recoil', new Date(2026, 0, 1, h, m, 50).getTime());
+    c.setMode('avg');
+    const shown = new Set<string>();
+    for (let i = 0; i < 1200; i++) {
+      c.advance(0.05, 1);
+      if (c.sst === 'run') shown.add(`${c.blowsThis}/${c.strikeTotal()}`);
+    }
+    expect([...shown]).toEqual(Array.from({ length: n + 1 }, (_, k) => `${k}/${n}`));
+  });
+});
+
 describe('ゼンマイの巻きと振り子をつかむ', () => {
   it('バーで決めた巻きになり、つかんだ振り子は止まり、振って離すとまた動く', () => {
     const c = new Clock('recoil', new Date(2026, 0, 1, 2, 10, 0).getTime());
