@@ -20,7 +20,7 @@ export const ALLOWED: Readonly<Record<string, string>> = {
   'electric-guitar':
     'a-fret a-how a-midi a-play a-rig a-tone byp g-amb g-drv g-dyn g-fix g-flt g-mod ls-add ls-dragging ls-drop ls-grip ls-st mn-b mn-g mn-l pick pp-del pp-f pp-h pp-in pp-tools pp-x',
   engine:
-    'a-cfg a-eng a-pv a-run a-tq a-wave brk ce ci cut-tag drv drv-fe drv-fu drv-g drv-l drv-s e-bore e-cam e-case e-cav e-cw e-dim e-fin e-gas e-glow e-hi e-lo e-metal e-pipe e-pis e-pivot e-plug e-port e-ring e-rock e-rod e-spark e-spring e-valve e-wall e-web eng engw evm evt hi lb2 lo nar opl opn pub thr thr-c thr-f thr-h thr-k thr-l thr-lk thr-row thr-t',
+    'a-cfg a-eng a-pv a-run a-tq a-wave brk cut-tag drv drv-fe drv-fu drv-g drv-l drv-s eng engw evm evt lb2 nar opl opn pub thr thr-c thr-f thr-h thr-k thr-l thr-lk thr-row thr-t',
   'expression-parsing': 'a-expr a-met a-rule diff mv o',
   fft: 'act ax ea eb ew fx-h fx-r gr hs im lead me mj ng note nw q re triv tw twd twl vec vl xl zh',
   fir: 'a-coef a-dsg a-fr a-imp a-z c-a c-b cbar coefs hidew ng ptype spec stz wl wx zp zpt zs zsel zsw zu zz',

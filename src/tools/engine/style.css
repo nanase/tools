@@ -45,47 +45,75 @@ kbd{font:500 11px var(--mono);padding:0 4px;border:1px solid var(--line-2);borde
 
 /* エンジンの図（断面と吸排気の管）。狭い画面は縦長の並べ方（.nar）にして、文字を大きくする */
 .engw{overflow-x:auto;overscroll-behavior-x:contain;border:1px solid var(--line);border-radius:var(--r);background:var(--screen);box-shadow:inset 0 1px 3px rgb(0 0 0 / .12)}
-.eng{display:block;width:100%;height:auto}
+.eng{display:block;width:100%;height:auto;--en-metal:color-mix(in srgb,var(--screen-ink) 30%,var(--screen));--en-shade:color-mix(in srgb,var(--screen-ink) 56%,var(--screen));--en-lit:color-mix(in srgb,var(--screen-ink) 70%,#fff)}
+:root:not([data-theme="dark"]) .eng{--en-lit:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .eng{--en-lit:color-mix(in srgb,var(--screen-ink) 70%,#fff)}}
 .eng.nar{max-width:540px;margin:0 auto}
 .eng text{fill:var(--screen-ink);font:500 11px var(--mono)}
 .eng .lb2{fill:var(--ink-3);font-size:10px}
 .eng.nar text{font-size:13px}
 .eng.nar .lb2{font-size:12px}
-/* 金属（シリンダー・ヘッド・クランク）、ピストンと連接棒、弁まわり、ポート */
-.e-metal{fill:color-mix(in srgb,var(--screen-ink) 20%,var(--screen));stroke:var(--screen-ink);stroke-width:1}
-.e-fin{stroke:color-mix(in srgb,var(--screen-ink) 35%,var(--screen));stroke-width:3;stroke-linecap:round}
-.e-case{fill:color-mix(in srgb,var(--screen-ink) 10%,var(--screen));stroke:var(--screen-ink);stroke-width:1}
-.e-cav{fill:var(--screen);stroke:var(--screen-ink);stroke-width:1}
-.e-bore{fill:var(--screen)}
-.e-wall{fill:none;stroke:var(--screen-ink);stroke-width:1.4}
-.e-port{fill:var(--screen);stroke:var(--screen-ink);stroke-width:1.2}
-.e-pis{fill:var(--surface);stroke:var(--screen-ink);stroke-width:1.2}
-.e-ring{stroke:var(--screen-ink);stroke-width:1}
-.e-rod{fill:var(--surface);stroke:var(--screen-ink);stroke-width:1.2;stroke-linejoin:round}
-.e-web{fill:color-mix(in srgb,var(--screen-ink) 28%,var(--screen));stroke:var(--screen-ink);stroke-width:1.2}
-.e-cw{fill:var(--screen-ink);opacity:.35}
-.e-pivot{fill:var(--surface);stroke:var(--screen-ink);stroke-width:1}
-.e-valve{stroke:var(--screen-ink);stroke-width:2.4;stroke-linecap:round;fill:none}
-.e-spring{fill:none;stroke:var(--screen-ink);stroke-width:1;stroke-linejoin:round}
-.e-rock{fill:none;stroke:var(--screen-ink);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
-/* カムの山は、下の弁のリフトの図と同じ色（吸気 CH2・排気 CH1） */
-.e-cam{fill:none;stroke-width:1.6}.e-cam.ci{stroke:var(--ch2)}.e-cam.ce{stroke:var(--ch1)}
-.e-plug{fill:none;stroke:var(--screen-ink)}
-.e-spark{fill:var(--accent)}
-.e-glow{fill:var(--accent)}
-/* 管の中の圧力（大気より高いと CH1、低いと CH2 の色。濃さが差の大きさ） */
-.e-hi{fill:var(--ch1)}
-.e-lo{fill:var(--ch2)}
-.e-gas{fill:var(--ch1)}
-.e-pipe{fill:none;stroke:var(--screen-ink);stroke-width:1.2}
-.e-dim{stroke:var(--grid-2);stroke-width:1;stroke-dasharray:3 3}
+/* 断面は mm の座標を拡大して描くので、線の太さは拡大の影響を受けないようにする。斜線の模様は、間隔に合わせて太さを決めてある */
+.eng :is(path,circle,ellipse,rect){vector-effect:non-scaling-stroke}
+.eng .en-hatch{vector-effect:none;stroke:var(--screen-ink);opacity:.55}
+/* 切り口（斜線を重ねる）・空間・手前の部品 */
+.en-cut,.en-void{fill:var(--screen);stroke:var(--screen-ink);stroke-width:.9}
+.en-open{fill:var(--screen)}
+.en-solid{fill:var(--en-metal)}
+.en-line{fill:none;stroke:var(--screen-ink);stroke-width:.9}
+.en-part{fill:var(--surface);stroke:var(--screen-ink);stroke-width:.7}
+.en-move{fill:var(--surface);stroke:var(--screen-ink);stroke-width:.9;stroke-linejoin:round}
+.en-cam{fill:var(--surface);stroke-width:1.7}
+/* 弁・ロッカーアーム・カムの輪郭は、弁のリフトの図と同じ色（吸気 CH2・排気 CH1） */
+.en-in{stroke:var(--ch2);stroke-width:1.7}
+.en-ex{stroke:var(--ch1);stroke-width:1.7}
+.en-shaft{fill:var(--en-shade);stroke:var(--screen-ink);stroke-width:.8}
+.en-lit{fill:var(--en-lit);stroke:var(--screen-ink);stroke-width:.6}
+.en-hole{fill:var(--screen);stroke:var(--screen-ink);stroke-width:.7}
+.en-slot{fill:var(--en-metal)}
+.en-ring,.en-tip{fill:var(--screen-ink)}
+.en-web{fill:var(--surface);stroke:var(--screen-ink);stroke-width:1}
+.en-weight{fill:var(--en-shade);opacity:.35}
+.en-earth{fill:none;stroke:var(--screen-ink);stroke-width:1.4}
+.en-spark{fill:var(--accent)}
+/* 弁ばね: 奥の線と、手前の線の縁・芯 */
+.en-coil-b{fill:none;stroke:var(--en-shade);stroke-width:1.4}
+.en-coil-e{fill:none;stroke:var(--screen-ink);stroke-width:3.2;stroke-linecap:round}
+.en-coil{fill:none;stroke:var(--en-lit);stroke-width:1.6;stroke-linecap:round}
+/* 奥に隠れた部品 */
+.en-hid{fill:none;stroke:var(--ink-3);stroke-width:.9;stroke-dasharray:4 3;opacity:.7}
+.en-box{fill:color-mix(in srgb,var(--screen-ink) 8%,var(--screen));stroke:var(--ink-3)}
+/* 圧力の色。大気との差の大きさを --en-k（図が書く）の割合で地の色に混ぜる。大気より高いと CH1、低いと CH2 */
+.en-gas{fill:color-mix(in srgb,var(--ch1) var(--en-k,0%),var(--screen))}
+.en-lo{fill:color-mix(in srgb,var(--ch2) var(--en-k,0%),var(--screen))}
+/* 管: 薄い板・パンチングの穴・触媒の通り道・ゴムの管・スロットルの弁・流れの矢印・グラスウール */
+.en-wall{fill:none;stroke:var(--screen-ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.en-perf{fill:none;stroke:var(--screen-ink);stroke-width:2.4;stroke-dasharray:4 3}
+.en-comb{fill:none;stroke:var(--screen-ink);stroke-width:.8;opacity:.75}
+.en-rubber{fill:none;stroke:var(--screen-ink);stroke-width:2.6;stroke-linejoin:round;opacity:.8}
+.en-plate{stroke:var(--screen-ink);stroke-width:2.6;stroke-linecap:round}
+.en-flow{fill:none;stroke:var(--screen-ink);stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+.en-wool{fill:none;stroke:var(--ink-3);stroke-width:.8}
+/* 引き出し線と、ヘッドの拡大図・拡大する範囲 */
+.en-lead{stroke:var(--ink-3);stroke-width:.8}
+.en-dot{fill:var(--ink-3)}
+.en-win{fill:var(--screen);stroke:var(--grid-2)}
+.en-mag{fill:none;stroke:var(--ink-3);stroke-width:.9;opacity:.8}
+/* 点火の灯りと、回転の印（白黒に 4 分割した丸）・回転数 */
+.en-lamp{fill:var(--led-off)}
+.en-lamp.on{fill:var(--accent)}
+.en-disc{fill:var(--surface)}
+.en-quad{fill:var(--ink)}
+.en-rim{fill:none;stroke:var(--ink-2)}
+.eng .en-rpm{fill:var(--ink);font-size:14px;font-weight:700}
+.eng.nar .en-rpm{font-size:16px}
+/* 残像: 姿ごとの不透明度の和が 1 で、足し合わせると動かない所は元の色のままになる */
+.en-after{isolation:isolate}
+.en-after>g{mix-blend-mode:plus-lighter}
 .eng .t1{fill:none;stroke:var(--ch1);stroke-width:1.6}
 .eng .t2{fill:none;stroke:var(--ch2);stroke-width:1.6}
 .eng .gl{stroke:var(--grid-2)}
 .eng .opl{stroke:var(--accent);stroke-width:1;stroke-dasharray:3 3}
-
-/* 色の凡例 */
-.sw.hi{background:var(--ch1)}.sw.lo{background:var(--ch2)}
 
 /* トルクと出力・筒内の圧力の図 */
 .a-tq .t1,.a-pv .t1{fill:none;stroke:var(--ch1);stroke-width:1.8;stroke-linejoin:round}
