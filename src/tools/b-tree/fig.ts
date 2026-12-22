@@ -94,6 +94,12 @@ function text(
   g.fillText(t, x, y);
 }
 
+/** 角丸の四角の道筋。塗りと線は呼ぶ側が決める */
+function box(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number): void {
+  g.beginPath();
+  g.roundRect(x, y, w, h, Math.min(r, w / 2, h / 2));
+}
+
 /* ---------- 大きさ ---------- */
 const narrowOf = (W: number): boolean => W < 620;
 /** 比較の枠の図の高さ */
@@ -102,7 +108,7 @@ const CMP_H = 236;
 const MAX_ROWS = 8;
 function oneHeight(W: number, t: Trace): number {
   const D = Math.max(3, Math.min(MAX_ROWS, t.maxDepth));
-  return Math.max(narrowOf(W) ? 400 : 480, 58 + D * 78 + 150);
+  return Math.max(narrowOf(W) ? 400 : 430, 48 + D * 74 + 84);
 }
 
 /* ---------- 動き ---------- */
@@ -129,7 +135,7 @@ function layout(t: Trace, f: Frame, Z: Rect, mini: boolean): Layout {
   const pos = new Map<number, Place>(),
     D = Math.max(3, t.maxDepth),
     gy = Math.min(mini ? 56 : 78, Z.h / D),
-    cwMax = mini ? 18 : 30;
+    cwMax = mini ? (Z.w > 440 ? 25 : 21) : 30;
   if (isBst(t)) {
     let rank = 0;
     const seq = new Map<number, { r: number; l: number }>();
@@ -143,7 +149,7 @@ function layout(t: Trace, f: Frame, Z: Rect, mini: boolean): Layout {
     if (f.root >= 0) walk(f.root, 0);
     const sp = Z.w / Math.max(seq.size, 8),
       cw = Math.min(cwMax, Math.max(5, sp * 0.92)),
-      ch = Math.min(mini ? 20 : 30, Math.max(3, gy * 0.62));
+      ch = mini ? Math.min(18, Math.max(3, gy * 0.86)) : Math.min(30, Math.max(3, gy * 0.62));
     for (const [id, q] of seq) pos.set(id, { x: Z.x + (q.r + 0.5) * sp, y: Z.y + q.l * gy + 4, slots: 1, l: q.l });
     return { pos, cw, ch };
   }
@@ -155,12 +161,12 @@ function layout(t: Trace, f: Frame, Z: Rect, mini: boolean): Layout {
     };
   if (f.root >= 0) walk(f.root);
   const L = Math.max(leaves.length, 1),
-    gapX = mini ? 4 : narrowOf(Z.w) ? 4 : 8,
-    cw = Math.max(2, Math.min(cwMax, (Z.w - gapX * (L - 1)) / (L * t.maxK))),
+    gapX = Math.min(mini ? 4 : narrowOf(Z.w) ? 4 : 8, (Z.w / L) * 0.3),
+    cw = Math.max(0.5, Math.min(cwMax, (Z.w - gapX * (L - 1)) / (L * t.maxK))),
     lw = t.maxK * cw,
     total = L * lw + (L - 1) * gapX,
     x0 = Z.x + Math.max(0, (Z.w - total) / 2),
-    ch = Math.min(mini ? 20 : 30, Math.max(8, gy * 0.56)),
+    ch = Math.min(mini ? 22 : 30, Math.max(8, gy * 0.56)),
     bufUp = t.def.kind === 'be' ? ch * 0.55 : 0;
   let i = 0;
   const place = (id: number, l: number): number => {
@@ -179,8 +185,17 @@ function layout(t: Trace, f: Frame, Z: Rect, mini: boolean): Layout {
   if (f.root >= 0) place(f.root, 0);
   return { pos, cw, ch };
 }
-/** 数字が詰まって読めない幅では出さない */
-const fontFor = (cw: number): number => (cw >= 21 ? 15 : cw >= 17 ? 13 : 0);
+/** ノードの箱の角の丸み */
+const RAD = 6;
+/** 図の左の、段の名前を書く幅 */
+const LEVEL_W = 72;
+/** スマートフォンの幅。段の名前を段の左上に重ね、木に全幅を使って数字を読めるようにする */
+const tightOf = (W: number): boolean => W < 440;
+/** 数字の大きさ。桁数と箱の幅・高さから決め、隣の数字とくっつく大きさにはしない */
+const sizeFor = (L: Layout, vm: number): number => {
+  const s = Math.min(15, (L.cw - 4.5) / (vm > 99 ? 1.78 : 1.19), L.ch * 0.84);
+  return s >= 9.5 ? s : 0;
+};
 
 /* ---------- なぞる ---------- */
 interface Hit {
@@ -206,7 +221,7 @@ function kin(f: Frame, hover: number | null, id: number): '' | 'self' | 'kin' {
 function drawTree(g: CanvasRenderingContext2D, c: Cell, f: Frame, Z: Rect, mini: boolean, hover: number | null): void {
   const t = c.trace,
     L = layout(t, f, Z, mini),
-    size = fontFor(L.cw),
+    size = sizeFor(L, t.vm),
     bst = isBst(t),
     boxes = new Map<number, { x: number; y: number; w: number }>();
   for (const [id, p] of L.pos) {
@@ -214,6 +229,7 @@ function drawTree(g: CanvasRenderingContext2D, c: Cell, f: Frame, Z: Rect, mini:
       q = tw.move(c.pos, `n${id}`, p.x - w / 2, p.y);
     boxes.set(id, { x: q.x, y: q.y, w });
   }
+  if (!mini) drawLevels(g, t, f, L, Z);
   /* 枝。根元はキーの間 */
   for (const [id] of L.pos) {
     const v = nodeOf(f, id),
@@ -228,7 +244,11 @@ function drawTree(g: CanvasRenderingContext2D, c: Cell, f: Frame, Z: Rect, mini:
       g.lineWidth = hot ? 3 : 1.3;
       g.beginPath();
       g.moveTo(sx, a.y + L.ch);
-      g.lineTo(b.x + b.w / 2, b.y);
+      const ex = b.x + b.w / 2,
+        y0 = a.y + L.ch,
+        my = (b.y - y0) * 0.55;
+      if (bst) g.lineTo(ex, b.y);
+      else g.bezierCurveTo(sx, y0 + my, ex, b.y - my, ex, b.y);
       g.stroke();
     });
   }
@@ -269,7 +289,8 @@ function drawTree(g: CanvasRenderingContext2D, c: Cell, f: Frame, Z: Rect, mini:
       isB = f.bad === id,
       fam = kin(f, hover, id);
     g.fillStyle = C.screen;
-    g.fillRect(q.x, q.y, W, L.ch);
+    box(g, q.x, q.y, W, L.ch, RAD);
+    g.fill();
     g.strokeStyle = C.grid2;
     g.lineWidth = 1;
     if (L.cw >= 8)
@@ -282,12 +303,14 @@ function drawTree(g: CanvasRenderingContext2D, c: Cell, f: Frame, Z: Rect, mini:
     if (isB) g.setLineDash([5, 4]);
     g.strokeStyle = isB ? C.bad : isW ? C.mov : isR ? C.cmp : C.line;
     g.lineWidth = isB || isW || isR ? 3 : 1.3;
-    g.strokeRect(q.x, q.y, W, L.ch);
+    box(g, q.x, q.y, W, L.ch, RAD);
+    g.stroke();
     g.setLineDash([]);
     if (fam) {
       g.strokeStyle = fam === 'self' ? C.accent : C.ink;
       g.lineWidth = 2;
-      g.strokeRect(q.x - 3, q.y - 3, W + 6, L.ch + 6);
+      box(g, q.x - 3, q.y - 3, W + 6, L.ch + 6, RAD + 3);
+      g.stroke();
     }
     v.k.forEach((k, i) => {
       keys.push({ v: k, id, i, x: q.x + i * L.cw, y: q.y, leaf: v.leaf });
@@ -307,13 +330,6 @@ function drawTree(g: CanvasRenderingContext2D, c: Cell, f: Frame, Z: Rect, mini:
         if (bw >= 15) text(g, String(b.k), P.x + bw / 2, P.y + bh / 2 + 0.5, hot ? C.onMov : C.ink, 11);
       });
     }
-    if (!mini) {
-      if (id === f.root) text(g, '根', q.x + W + 8, q.y + L.ch / 2 + 0.5, C.ink2, 13, 700, 'left');
-      else if (v.leaf && !bst && !nodeOf(f, f.root).leaf) {
-        const first = [...L.pos.keys()].find((x) => nodeOf(f, x).leaf);
-        if (first === id && q.x > Z.x + 22) text(g, '葉', q.x - 8, q.y + L.ch / 2 + 0.5, C.ink2, 13, 700, 'right');
-      }
-    }
     hits.push({ x0: q.x, x1: q.x + W, y0: q.y, y1: q.y + L.ch, id });
   }
   /* キー。動かしたキーを最後に描く */
@@ -328,8 +344,10 @@ function drawTree(g: CanvasRenderingContext2D, c: Cell, f: Frame, Z: Rect, mini:
       out = f.out.includes(s.v) || f.got.includes(s.v);
     /* 数字を出さない幅では、箱の埋まり具合が見える色と太さにする */
     g.fillStyle = hot ? C.mov : cmp ? C.cmp : out ? C.done : size ? C.node : C.bar;
-    if (size) g.fillRect(P.x + 1.5, P.y + 1.5, L.cw - 3, L.ch - 3);
-    else g.fillRect(P.x + 0.5, P.y + 2, Math.max(1, L.cw - 1), L.ch - 4);
+    if (size) {
+      box(g, P.x + 2, P.y + 2, L.cw - 4, L.ch - 4, 4);
+      g.fill();
+    } else g.fillRect(P.x + 0.5, P.y + 2, Math.max(1, L.cw - 1), L.ch - 4);
     if (size)
       text(
         g,
@@ -358,15 +376,54 @@ function drawTree(g: CanvasRenderingContext2D, c: Cell, f: Frame, Z: Rect, mini:
       g.fillStyle = C.screen;
       g.strokeStyle = C.cmp;
       g.lineWidth = 2;
-      g.fillRect(P.x, P.y, bw, bh);
-      g.strokeRect(P.x, P.y, bw, bh);
+      box(g, P.x, P.y, bw, bh, 5);
+      g.fill();
+      g.stroke();
       text(g, label, P.x + bw / 2, P.y + bh / 2 + 0.5, C.ink, fs);
       text(g, '?', P.x + bw + mark / 2 + 1, P.y + bh / 2 + 0.5, C.cmp, fs + 2);
     } else {
       g.fillStyle = C.mov;
-      g.fillRect(P.x, P.y, bw, bh);
+      box(g, P.x, P.y, bw, bh, 5);
+      g.fill();
       text(g, label, P.x + bw / 2, P.y + bh / 2 + 0.5, C.onMov, fs);
     }
+  }
+}
+
+/** 段ごとに地を分け、左に段の名前を書く。読み書きしている段は左端に色を付ける */
+function drawLevels(g: CanvasRenderingContext2D, t: Trace, f: Frame, L: Layout, Z: Rect): void {
+  const rows = new Map<number, { leaf: boolean; hot: boolean }>();
+  for (const [id, p] of L.pos) {
+    const q = rows.get(p.l) ?? { leaf: nodeOf(f, id).leaf, hot: false };
+    q.hot ||= f.r.includes(id) || f.w.includes(id);
+    rows.set(p.l, q);
+  }
+  const D = Math.max(3, t.maxDepth),
+    gy = Math.min(78, Z.h / D),
+    big = gy >= 34,
+    tight = Z.x < LEVEL_W;
+  for (let l = 0; l < D; l++) {
+    const y = Z.y + l * gy + 4 + L.ch / 2 - gy / 2,
+      r = rows.get(l);
+    if (l % 2 === 0) {
+      g.fillStyle = C.grid;
+      g.globalAlpha = 0.45;
+      g.fillRect(0, y, Z.x + Z.w + LEVEL_W, gy);
+      g.globalAlpha = 1;
+    }
+    if (r?.hot) {
+      g.fillStyle = f.w.some((id) => L.pos.get(id)?.l === l) ? C.mov : C.cmp;
+      g.fillRect(0, y, 4, gy);
+    }
+    if (tight ? gy < 44 : !big && l % 2) continue;
+    const name = isBst(t) ? '' : l === 0 ? '根' : r?.leaf ? '葉' : '',
+      cy = y + gy / 2;
+    if (tight) {
+      text(g, `${l + 1} 段目${name && ` ${name}`}`, 10, y + 8, r ? C.ink2 : C.wait, 12, 700, 'left');
+      continue;
+    }
+    text(g, `${l + 1} 段目`, 14, name && gy >= 44 ? cy - 8 : cy, r ? C.ink : C.wait, 13, 700, 'left');
+    if (name && gy >= 44) text(g, name, 14, cy + 10, C.ink2, 12.5, 500, 'left');
   }
 }
 
@@ -377,17 +434,15 @@ function drawPages(g: CanvasRenderingContext2D, c: Cell, f: Frame, Z: Rect, mini
     items: { pg: number; v?: Node }[] = [...nodes.map((v) => ({ pg: v.pg, v })), ...f.stale.map((pg) => ({ pg }))].sort(
       (a, b) => a.pg - b.pg,
     ),
-    head = mini ? 0 : 20,
-    H = Z.h - head,
+    H = Z.h,
     aim = Math.ceil(Math.sqrt((items.length * Z.w) / Math.max(H, 1) / 2.4)) || 1,
     cols = Math.max(mini ? 12 : 4, Math.min(aim, items.length)),
     tw = Math.min(mini ? 26 : 58, Z.w / cols),
     rows = Math.ceil(items.length / cols),
     th = Math.min(mini ? 12 : 26, H / Math.max(rows, 1));
-  if (!mini) text(g, 'ディスクのページ', Z.x, Z.y + 8, C.ink2, 13, 700, 'left');
   items.forEach((it, i) => {
     const x = Z.x + (i % cols) * tw,
-      y = Z.y + head + Math.floor(i / cols) * th,
+      y = Z.y + Math.floor(i / cols) * th,
       w = tw - 4,
       h = th - (mini ? 2 : 4),
       v = it.v;
@@ -436,17 +491,30 @@ function drawWaiting(g: CanvasRenderingContext2D, t: Trace, f: Frame, W: number)
   text(g, `待機中 ${rest.length}`, x - (narrowOf(W) ? 0 : 8), 20.5, C.ink2, 13, 500, 'right');
 }
 function drawOne(g: CanvasRenderingContext2D, c: Cell, f: Frame, W: number, H: number, o: DrawOpt): void {
-  const pageH = Math.max(96, Math.min(150, H * 0.26));
   if (o.say) text(g, o.say, 14, 21, C.ink, 17, 700, 'left');
   drawWaiting(g, c.trace, f, W);
-  drawTree(g, c, f, { x: 12, y: 60, w: W - 24, h: H - 68 - pageH }, false, o.hover);
-  g.strokeStyle = C.grid;
+  /* 左は段の名前の分をあける。広い幅では右も同じだけあけて木を中央に置く。狭い幅では「ディスクのページ」を列の上に出す */
+  const nar = narrowOf(W),
+    left = tightOf(W) ? 10 : LEVEL_W,
+    pageH = 70,
+    lab = nar ? 0 : 128,
+    lineY = H - pageH - (nar ? 18 : 0);
+  drawTree(
+    g,
+    c,
+    f,
+    { x: left, y: 66, w: W - left - (nar ? 10 : LEVEL_W), h: H - 70 - pageH - (nar ? 16 : 0) },
+    false,
+    o.hover,
+  );
+  g.strokeStyle = C.grid2;
   g.lineWidth = 1;
   g.beginPath();
-  g.moveTo(10, H - pageH - 2);
-  g.lineTo(W - 10, H - pageH - 2);
+  g.moveTo(0, lineY);
+  g.lineTo(W, lineY);
   g.stroke();
-  drawPages(g, c, f, { x: 14, y: H - pageH + 4, w: W - 28, h: pageH - 10 }, false, o.hover);
+  text(g, 'ディスクのページ', 14, nar ? H - pageH - 4 : H - pageH + 21, C.ink2, 13, 700, 'left');
+  drawPages(g, c, f, { x: 14 + lab, y: H - pageH + 8, w: W - 28 - lab, h: pageH - 14 }, false, o.hover);
 }
 /** 比較の枠を 1 つ描く */
 function drawCell(c: Cell, o: DrawOpt): void {

@@ -34,7 +34,7 @@ if (!tool) throw new Error(`ツールがない: ${id}`);
 const name = tool.t;
 ---
 <SiteLayout title={name} tool={{ id, name }} note={note}>
-  <PageTitle title={name} noReset={noReset}><slot name="desc" /></PageTitle>
+  <PageTitle title={name} noReset={noReset} share={{ id, name, description: tool.d }}><slot name="desc" /></PageTitle>
   <slot />
   <RelatedTools current={id} />
   {toast && <Toast />}

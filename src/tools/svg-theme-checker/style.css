@@ -1,9 +1,10 @@
 /* SVG テーマのページだけのスタイル（共通は src/styles/site.css） */
 
 /* 見出しが折り返しても「?」を最後の語の横に置く。折り返しは語の切れ目（wbr）だけ */
-/* 行の流れに置くと ↺ が「?」の直後に来るので、↺ は右端に重ねる。右の余白は「?」のはみ出し 26px と ↺ の 36px と間の 8px */
-.ttl-h{position:relative;display:block;padding-right:70px}
+/* 行の流れに置くと 共有と ↺ が「?」の直後に来るので、どちらも右端に重ねる。右の余白は「?」のはみ出し 26px と、間の 8px と 36px のボタンが 2 組 */
+.ttl-h{position:relative;display:block;padding-right:114px}
 .ttl-h .rst{position:absolute;top:50%;right:0;transform:translateY(-50%)}
+.ttl-h #shareBtn{right:44px}
 .ttl-h h1{display:inline;word-break:keep-all;overflow-wrap:anywhere}
 /* 画面案では見出しとボタンの間に空白（約 4px）が入っていたので、その分を足して 12px にする */
 .ttl-h .qbtn{display:inline-grid;margin:0 -26px 0 12px;vertical-align:.32em}

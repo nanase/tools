@@ -4,7 +4,7 @@
  * 状態（選んだデータ構造・工程・手・聞く行・なぞっている所）と、再生の時計・再生バー・音・表示と比較の対象の選択肢を持つ。
  * 受け持つのは、再生、比較の枠と表、表示の切り替え、データ構造と形の選択、一覧の表のクリック、音、起動である。
  * 記録の作り方、図の描き方、結果の表示、操作の表の中身はページが hooks で渡す。
- * マークアップは components/DsPage.astro が持つ。二分ヒープだけは pages/binary-heap.astro に書く。要素の id は `<id>-st` のように根の id を前に付ける
+ * マークアップは components/DsPage.astro が持つ。B木・二分ヒープ・赤黒木は pages/b-tree.astro・binary-heap.astro・red-black-tree.astro に書く。要素の id は `<id>-st` のように根の id を前に付ける
  */
 
 import { autoPause } from '../music/auto-pause';
@@ -95,6 +95,8 @@ export interface DsPageHooks<C extends DsCell, S, H> {
   syncMore?(): void;
   /** 操作の表の行を返す */
   opRows(): DsOpRow[];
+  /** 操作の表の行を .astro に書いておくページが、opRows の値を行へ入れる。無ければ行を作り直す */
+  fillOps?(rows: readonly DsOpRow[]): void;
   /** 一覧の表を組み立てる。無ければ .astro が持つ表を使う */
   buildMatrix?(): void;
   /** 単独と一覧のときに、図をなぞれるかを返す */
@@ -485,8 +487,12 @@ export class DsPage<C extends DsCell, S, H, B extends string> {
     document.querySelector(`.ds-c[data-a="${this.cur}"][data-k="${this.lastKey}"]`)?.classList.add('sel');
   }
   private buildOps(): void {
-    $(`#${this.h.id}-ops`).innerHTML = this.h
-      .opRows()
+    const rows = this.h.opRows();
+    if (this.h.fillOps) {
+      this.h.fillOps(rows);
+      return;
+    }
+    $(`#${this.h.id}-ops`).innerHTML = rows
       .map(
         ([k, label, how, big, count]) =>
           `<tr data-k="${k}"><td class="ds-ob"><button type="button">${label}</button></td><td class="ds-how">${how}</td><td class="ds-oo">${big}</td><td class="ds-on">${count}</td></tr>`,

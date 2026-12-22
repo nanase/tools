@@ -963,7 +963,7 @@ bun run shot-diff --scheme light,dark --state 既定,開,メニュー
 - 選んだ色と作ったときのハッシュを [scripts/og-pages.json](scripts/og-pages.json) に控える。画像と一緒にコミットする
 - 画像が古いか足りないか、控えと食い違うと、`bun run test` が落ちる（[test/scripts/og-pages.test.ts](test/scripts/og-pages.test.ts)）
 - 文字の折り方や色の選び方のように、HTML に出ない所を変えたら、[scripts/lib/og-page.ts](scripts/lib/og-page.ts) の `VERSION` を上げる
-- 画面には出ない画像なので、local-checks の範囲には入れない
+- 画面では共有のメニューの中にだけ、決まった寸法で出る。絵が変わっても配置は変わらないので、local-checks の範囲には入れない
 
 フォントは Google Fonts から取り、PNG は Edge か Chrome のヘッドレスで撮ります。ブラウザは決まった場所から探します（Windows は Edge、macOS は Edge と Chrome、Linux は Edge・Chrome・Chromium）。ほかの場所のブラウザを使うときは、環境変数 `BROWSER` で指定します。
 

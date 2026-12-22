@@ -1,20 +1,28 @@
 ---
 /**
  * ページ見出しと「?」の吹き出し（説明文は常時表示しない）。説明文は slot。
- * 右端に、保存した設定を消して既定値に戻すボタンを置く（lib/ui/store.ts）。動作は lib/page/tool-page.ts
+ * 右端に、共有のメニュー（ShareMenu.astro）を開くボタンと、保存した設定を消して既定値に戻すボタン（lib/ui/store.ts）を置く。
+ * 動作は lib/page/tool-page.ts
  */
+import ShareMenu from '@components/ShareMenu.astro';
+import type { ToolId } from '../data/tools';
+
 interface Props {
   title: string;
   /** 保存する設定がないページでは、もとに戻すボタンを出さない */
   noReset?: boolean;
+  /** 共有するページ */
+  share: { id: ToolId; name: string; description: string };
 }
-const { title, noReset } = Astro.props;
+const { title, noReset, share } = Astro.props;
 ---
 <div class="ttl">
   <div class="ttl-h">
     <h1 tabindex="-1">{title}</h1>
     <button type="button" class="qbtn" id="descBtn" aria-expanded="false" aria-controls="desc" aria-label="このツールについて" title="このツールについて">?</button>
+    <button type="button" class="rst" id="shareBtn" popovertarget="shr" aria-label="共有" title="共有"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="17.5" cy="5.5" r="2.5"/><circle cx="6.5" cy="12" r="2.5"/><circle cx="17.5" cy="18.5" r="2.5"/><path d="m8.7 10.7 6.6-3.9M8.7 13.3l6.6 3.9"/></svg></button>
     {!noReset && <button type="button" class="rst" id="resetBtn" aria-label="設定をもとに戻す" title="設定をもとに戻す（保存した設定を消して既定値で開き直す）"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.07 16A8 8 0 1 0 6.34 6.34L4.5 8.18"/><path d="M4.5 3.68V8.18H9"/></svg></button>}
   </div>
   <p class="desc" id="desc" role="tooltip" hidden><slot /></p>
+  <ShareMenu {...share} />
 </div>

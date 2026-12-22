@@ -1,6 +1,6 @@
 ## b
-ops 2090  steps ba1624792d5a  all 32232d7065f4
-  fillStyle=×356 fillRect×206 lineWidth=×188 strokeStyle=×188 font=×155 fillText×150 textAlign=×150 beginPath×132 lineTo×132 moveTo×132 stroke×132 strokeRect×100 setLineDash×44 clearRect×6 setTransform×6 textBaseline=×6 measureText×5 height=×1 width=×1
+ops 2690  steps 0d6acf341567  all 374e1a2e206d
+  fillStyle=×390 beginPath×332 stroke×218 lineWidth=×188 strokeStyle=×188 font=×173 fillText×168 moveTo×168 textAlign=×168 roundRect×164 lineTo×130 fill×118 fillRect×104 strokeRect×50 setLineDash×44 bezierCurveTo×38 globalAlpha=×24 clearRect×6 setTransform×6 textBaseline=×6 measureText×5 height=×1 width=×1
 return {
   depth: 3,
   frames: 278,
@@ -10,8 +10,8 @@ return {
 }
 
 ## bp
-ops 2921  steps 5b62caabc729  all ba4700c4d4ac
-  fillStyle=×439 lineTo×293 fillRect×257 lineWidth=×246 strokeStyle=×246 beginPath×233 moveTo×233 stroke×233 font=×187 fillText×182 textAlign=×182 strokeRect×114 setLineDash×51 clearRect×6 setTransform×6 textBaseline=×6 measureText×5 height=×1 width=×1
+ops 3285  steps 7fb5af3f42d1  all 7fc1c49bb4fd
+  fillStyle=×478 beginPath×391 lineWidth=×246 strokeStyle=×246 stroke×240 font=×210 roundRect×208 fillText×205 textAlign=×205 lineTo×198 moveTo×183 fill×155 fillRect×118 strokeRect×57 setLineDash×51 bezierCurveTo×45 globalAlpha=×24 clearRect×6 setTransform×6 textBaseline=×6 measureText×5 height=×1 width=×1
 return {
   depth: 3,
   frames: 286,
@@ -21,8 +21,8 @@ return {
 }
 
 ## bs
-ops 1487  steps c8a9747a41a9  all 26dc242c1da3
-  fillStyle=×280 fillRect×149 font=×136 fillText×131 textAlign=×131 lineWidth=×112 strokeStyle=×112 beginPath×81 lineTo×81 moveTo×81 stroke×81 strokeRect×62 setLineDash×25 clearRect×6 setTransform×6 textBaseline=×6 measureText×5 height=×1 width=×1
+ops 1867  steps a553b54aad72  all c7cf27d463f1
+  fillStyle=×314 beginPath×207 font=×154 fillText×149 textAlign=×149 roundRect×126 lineWidth=×112 stroke×112 strokeStyle=×112 fill×99 moveTo×81 fillRect×66 lineTo×62 strokeRect×31 setLineDash×25 globalAlpha=×24 bezierCurveTo×19 clearRect×6 setTransform×6 textBaseline=×6 measureText×5 height=×1 width=×1
 return {
   depth: 2,
   frames: 255,
@@ -32,8 +32,8 @@ return {
 }
 
 ## td
-ops 2090  steps ba1624792d5a  all 6963596a72f2
-  fillStyle=×356 fillRect×206 lineWidth=×188 strokeStyle=×188 font=×155 fillText×150 textAlign=×150 beginPath×132 lineTo×132 moveTo×132 stroke×132 strokeRect×100 setLineDash×44 clearRect×6 setTransform×6 textBaseline=×6 measureText×5 height=×1 width=×1
+ops 2690  steps 0d6acf341567  all 817c5f037fff
+  fillStyle=×390 beginPath×332 stroke×218 lineWidth=×188 strokeStyle=×188 font=×173 fillText×168 moveTo×168 textAlign=×168 roundRect×164 lineTo×130 fill×118 fillRect×104 strokeRect×50 setLineDash×44 bezierCurveTo×38 globalAlpha=×24 clearRect×6 setTransform×6 textBaseline=×6 measureText×5 height=×1 width=×1
 return {
   depth: 3,
   frames: 264,
@@ -43,8 +43,8 @@ return {
 }
 
 ## cow
-ops 2087  steps f4ee0a86e23c  all c35a09037660
-  fillStyle=×354 fillRect×205 lineWidth=×189 strokeStyle=×189 font=×153 fillText×149 textAlign=×149 beginPath×132 lineTo×132 moveTo×132 stroke×132 strokeRect×101 setLineDash×46 clearRect×6 setTransform×6 textBaseline=×6 measureText×4 height=×1 width=×1
+ops 2687  steps 2591c97c986e  all 38286c14fe1b
+  fillStyle=×389 beginPath×331 stroke×218 lineWidth=×189 strokeStyle=×189 font=×171 moveTo×168 fillText×167 textAlign=×167 roundRect×163 lineTo×130 fill×117 fillRect×105 strokeRect×51 setLineDash×46 bezierCurveTo×38 globalAlpha=×24 clearRect×6 setTransform×6 textBaseline=×6 measureText×4 height=×1 width=×1
 return {
   depth: 3,
   frames: 347,
@@ -54,8 +54,8 @@ return {
 }
 
 ## be
-ops 2246  steps 517fd794cac6  all 5613d08e2060
-  fillStyle=×409 fillRect×230 lineWidth=×197 strokeStyle=×197 font=×183 fillText×179 textAlign=×179 beginPath×123 lineTo×123 moveTo×123 stroke×123 strokeRect×115 setLineDash×41 clearRect×6 setTransform×6 textBaseline=×6 measureText×4 height=×1 width=×1
+ops 2712  steps 84b64cb455aa  all 28930095b269
+  fillStyle=×443 beginPath×292 font=×201 fillText×197 lineWidth=×197 strokeStyle=×197 textAlign=×197 roundRect×169 stroke×169 fill×126 moveTo×123 fillRect×120 lineTo×88 strokeRect×69 setLineDash×41 bezierCurveTo×35 globalAlpha=×24 clearRect×6 setTransform×6 textBaseline=×6 measureText×4 height=×1 width=×1
 return {
   depth: 3,
   frames: 176,
@@ -65,8 +65,8 @@ return {
 }
 
 ## bst
-ops 2345  steps dce38bd3e5d7  all 3f6baa5935dd
-  fillStyle=×450 lineWidth=×290 strokeStyle=×290 fillRect×281 font=×174 fillText×169 textAlign=×169 strokeRect×152 beginPath×69 lineTo×69 moveTo×69 setLineDash×69 stroke×69 clearRect×6 setTransform×6 textBaseline=×6 measureText×5 height=×1 width=×1
+ops 3099  steps 97b254a5607a  all 89bd297950c4
+  fillStyle=×533 lineWidth=×290 strokeStyle=×290 beginPath×285 font=×222 fillText×217 textAlign=×217 roundRect×216 fillRect×173 stroke×146 fill×143 strokeRect×75 lineTo×69 moveTo×69 setLineDash×69 globalAlpha=×60 clearRect×6 setTransform×6 textBaseline=×6 measureText×5 height=×1 width=×1
 return {
   depth: 9,
   frames: 316,
@@ -91,6 +91,6 @@ return {
 }
 
 ## cmp
-ops 168  steps 1a883e37092b  all d40e427281d6
-  fillStyle=×30 fillRect×18 font=×15 fillText×12 textAlign=×12 beginPath×9 lineTo×9 lineWidth=×9 moveTo×9 stroke×9 strokeStyle=×9 strokeRect×6 clearRect×3 height=×3 measureText×3 setLineDash×3 setTransform×3 textBaseline=×3 width=×3
+ops 198  steps 0beb82b881be  all 6d8d8fcc8050
+  fillStyle=×30 beginPath×24 font=×15 roundRect×15 fill×12 fillText×12 stroke×12 textAlign=×12 lineTo×9 lineWidth=×9 moveTo×9 strokeStyle=×9 fillRect×6 clearRect×3 height=×3 measureText×3 setLineDash×3 setTransform×3 strokeRect×3 textBaseline=×3 width=×3
 return false

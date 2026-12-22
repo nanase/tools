@@ -151,7 +151,7 @@ export function readTools(text: string): ToolsData | null {
 /** 項目から、指定した名前の値だけを残す */
 const pick = (t: ToolItem, ks: readonly string[]) => Object.fromEntries(ks.map((k) => [k, t[k] ?? null]));
 
-/** ツールのページ自身に出る値（ToolLayout のページ名・SiteLayout の説明文） */
+/** ツールのページ自身に出る値（ToolLayout のページ名と共有のメニュー・SiteLayout の説明文） */
 export const SELF_KEYS = ['id', 't', 'd'] as const;
 /** 関連ツールのカードに出る値（ToolCard の href・図柄・見出し・説明） */
 export const CARD_KEYS = ['id', 't', 'd', 'ic'] as const;
