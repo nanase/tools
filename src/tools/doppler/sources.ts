@@ -25,7 +25,7 @@ export interface SourceSpec {
 /**
  * 音源の一覧。大きさは範囲の中ほどにした: サイレンは保安基準の 90〜120 dB（前方 20 m）、警笛は Zöllner の EN 15153-2 の品の
  * 101〜109 dB(C)（25 m）。エンジンの大きさは EngineSim の音（排気口から 0.5 m）の実効値で、10〜100 km/h で 104〜111 dB の中ほど
- * （グラフと計算結果だけに使い、音は EngineSim の音圧のまま）
+ * （記録と計算結果だけに使い、音は EngineSim の音圧のまま）
  */
 export const SOURCES: readonly SourceSpec[] = [
   { v: 'siren', name: '救急車のサイレン', r0: 20, db: 105, h: 2 },
@@ -86,7 +86,7 @@ export interface Source {
   readonly spec: SourceSpec;
   /** 次の標本 [Pa]（r0 での音圧） */
   step(): number;
-  /** 今の基本の周波数 [Hz]（グラフの縦軸の基準） */
+  /** 今の基本の周波数 [Hz] */
   f0(): number;
   /** 音源の速さ [m/s] を知らせる（エンジンの回転数を決める） */
   speed(v: number): void;
