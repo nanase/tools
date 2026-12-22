@@ -1,0 +1,114 @@
+/* 雪の結晶のページ。立体図とその上に重ねる部品は、テーマによらない暗い地に置く（「明るい背景」のときだけ明るい地） */
+:root{--sn-sky:#1a2633;--sn-sat:#8fd4ff;--sn-sat-ink:#a9deff;--sn-ice:#dcebf6;--sn-ice-2:#b9d3e6;--sn-ice-ln:#3f6f92;--sn-vapor:#c2571a;--sn-atom:#2f7fb8}
+@media (--dark){:root{--sn-sky:#0d1319;--sn-ice:#2c4557;--sn-ice-2:#3d6079;--sn-ice-ln:#a9d4ef;--sn-vapor:#ff9a5c;--sn-atom:#6fc0f2}}
+
+/* 左に結晶、右に空気の図と数値。枠の縁まで広げる */
+.sn-two{display:grid;grid-template-columns:minmax(0,1fr) 452px;margin:-12px -14px -14px}
+.sn-ice{position:relative;overflow:hidden;height:600px;border-radius:0 0 0 7px;background:#04070c;isolation:isolate;user-select:none;-webkit-user-select:none}
+.sn-ice canvas{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+.sn-ice canvas:active{cursor:grabbing}
+.sn-ice canvas:focus-visible{outline:2px solid var(--focus);outline-offset:-3px}
+.sn-ice.nogl canvas,.sn-ice.nogl .sn-bar{visibility:hidden}
+.sn-msg{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:60px 20px;color:var(--vf-msg-ink);font-size:14px;line-height:1.8;text-align:center}
+.sn-msg[hidden]{display:none}
+/* 左上: 形の名前と説明 */
+.sn-say{position:absolute;left:5px;top:7px;z-index:2;display:grid;max-width:calc(100% - 10px);padding:5px 9px 7px;border-radius:7px;background:var(--vf-shade);color:var(--vf-ink);font-size:12.5px;line-height:1.45;pointer-events:none}
+.sn-nm{font-size:22px;line-height:1.25}
+.sn-say span:empty{display:none}
+/* 右上: 色と背景の切り替え・全画面 */
+.sn-hud{position:absolute;right:8px;top:8px;z-index:3;display:flex;align-items:center;gap:6px}
+.sn-tg{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:0 10px;border:1px solid var(--vf-edge);border-radius:8px;background:var(--vf-shade-2);color:var(--vf-ink);font:inherit;font-size:13px;white-space:nowrap;cursor:pointer}
+.sn-tg:hover,.sn-fs:hover{border-color:var(--vf-edge-2)}
+.sn-tg .led{background:var(--vf-line-2)}
+.sn-tg[aria-pressed="true"] .led{background:var(--vf-accent);box-shadow:0 0 5px var(--vf-accent)}
+.sn-fs{position:static;width:34px;height:34px;border:1px solid var(--vf-edge);border-radius:8px;background:var(--vf-shade-2);color:var(--vf-ink)}
+.sn-fs:hover{background:var(--vf-shade-2)}
+.sn-fs svg{width:18px;height:18px;stroke-width:1.8}
+/* 左下: 目盛り */
+.sn-bar{position:absolute;left:14px;bottom:12px;z-index:2;color:var(--vf-ink);font-size:12.5px;line-height:1.2;pointer-events:none}
+.sn-bar i{display:inline-block;height:7px;margin-right:7px;border:1.6px solid currentColor;border-top:0;vertical-align:2px}
+/* 右下: 向き */
+.sn-pose{position:absolute;right:8px;bottom:8px;z-index:3;display:flex;padding:2px;border:1px solid var(--vf-edge);border-radius:8px;background:var(--vf-shade-2)}
+.sn-pose button{min-height:28px;padding:0 11px;border:0;border-radius:6px;background:none;color:var(--vf-ink-2);font:inherit;font-size:13px;cursor:pointer}
+.sn-pose button:hover{color:var(--vf-ink)}
+.sn-pose button[aria-pressed="true"]{background:var(--vf-ink);color:var(--vf-screen)}
+.sn-ice.sn-bright .sn-bar{color:#1b2733}
+.sn-ice.sn-bright .sn-say{background:rgb(236 242 250/.72);color:#1b2733}
+
+/* 右の列 */
+.sn-side{display:flex;flex-direction:column;min-width:0;padding:12px 14px 10px;border-left:1px solid var(--line)}
+.sn-ops{display:none}
+.sn-dg{position:relative;height:392px;touch-action:pan-y;cursor:crosshair}
+.sn-dg canvas{display:block;width:100%;height:100%}
+.sn-dg:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+/* 項目名が 2 行になるときは語の切れ目で折る */
+.sn-side .pn{word-break:auto-phrase}
+.sn-facts{display:grid;grid-template-columns:.7fr 1.35fr 1fr;gap:0 12px;margin:auto 0 0;padding-top:6px}
+.sn-facts dt{color:var(--ink-3);font-size:12px;line-height:1.4}
+.sn-facts dd{margin:0;font:700 15px/1.4 var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.sn-facts small{margin-left:.3em;color:var(--ink-2);font-size:12px;font-weight:500}
+@media (max-width:900px){
+  .sn-two{grid-template-columns:minmax(0,1fr)}
+  .sn-ice{height:350px;border-radius:0}
+  .sn-side{border-left:0;border-top:1px solid var(--line)}
+  .sn-dg{height:320px}
+}
+/* 狭い画面では形の名前を図の下へ出し、結晶に重ねない */
+@media (max-width:560px){
+  .sn-ice{--sn-cap:78px;height:428px}
+  .sn-ice canvas{height:calc(100% - var(--sn-cap))}
+  .sn-bar{bottom:calc(var(--sn-cap) + 12px)}
+  .sn-pose{bottom:calc(var(--sn-cap) + 8px)}
+  .sn-tg{padding:0 8px;font-size:12px}
+  .sn-ice .sn-say{left:0;right:0;top:auto;bottom:0;grid-template-columns:auto 1fr;align-content:start;gap:0 12px;max-width:none;height:var(--sn-cap);padding:7px 14px 0;border-top:1px solid var(--vf-line);border-radius:0;background:var(--vf-screen);color:var(--vf-ink)}
+  .sn-nm{grid-column:1/-1;font-size:18px}
+  #sn-end{grid-column:1/-1}
+}
+
+/* 全画面: 左の結晶を画面いっぱいの高さにし、右の列は入り切らなければ縦に送る */
+.sn-two.fs-on{height:100%!important;background:var(--surface);grid-template-rows:minmax(0,1fr)}
+.sn-two.fs-on .sn-ice{height:auto;border-radius:0}
+.sn-two.fs-on .sn-side{overflow-y:auto;overscroll-behavior:contain}
+.sn-two.fs-on .sn-ops{display:flex;gap:6px;margin-bottom:10px}
+.sn-two.fs-on .sn-dg{flex:1 1 392px;min-height:240px;height:auto}
+.sn-two.fs-on .sn-facts{margin-top:8px}
+@media (max-width:900px){.sn-two.fs-on{grid-template-rows:minmax(220px,45%) minmax(0,1fr)}}
+
+/* しくみの図 */
+.sn-how .sn-ic{fill:var(--sn-ice);stroke:var(--sn-ice-ln);stroke-width:1.3;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.sn-how .sn-lid{fill:var(--sn-ice-2)}
+.sn-how .sn-ln{fill:none;stroke:var(--sn-ice-ln);stroke-width:1;vector-effect:non-scaling-stroke}
+.sn-how .sn-ar{fill:none;stroke:var(--sn-ice-ln);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.sn-how .sn-thin{stroke-width:2}
+.sn-how .sn-bd{fill:none;stroke:var(--ink-3);stroke-width:.9}
+.sn-how .sn-at{fill:var(--sn-atom)}
+.sn-how .sn-ol{fill:none;stroke:var(--sn-ice-ln);stroke-width:1.6;stroke-linejoin:round}
+.sn-how .sn-vp{fill:none;stroke:var(--sn-vapor);stroke-width:2.4}
+.sn-how .sn-vh{fill:var(--sn-vapor)}
+.sn-how .sn-few .sn-vp{stroke-width:1.1}
+.sn-how .sn-vt{font:600 10px var(--sans);fill:var(--sn-vapor)}
+.sn-how .sn-tx{font:600 11px var(--mono);fill:var(--ink-2)}
+/* 1: 中心から外へ、1 まわりずつ現れる */
+.sn-k-s1{--how-k:sn-k-show;--how-e:linear(0,0 8%,1 24%,1)}
+.sn-k-s2{--how-k:sn-k-show;--how-e:linear(0,0 28%,1 46%,1)}
+.sn-k-rim{--how-k:sn-k-show;--how-e:linear(0,0 50%,1 64%,1)}
+@keyframes sn-k-show{from{opacity:0}}
+/* 2・4: 枝が板の角から伸び、先端へ向かう矢印も外へ動く。横枝は幹の後に出る */
+.sn-k-arm{--how-k:sn-k-arm;transform-box:view-box;transform-origin:91px 43px}
+@keyframes sn-k-arm{from{transform:scaleX(0)}}
+.sn-k-tip{--how-k:sn-k-tip}
+@keyframes sn-k-tip{from{transform:translate(-20px)}}
+.sn-k-side{--how-k:sn-k-show;--how-e:linear(0,0 46%,1 62%,1)}
+.sn-k-dip{--how-k:sn-k-show;--how-e:linear(0,0 30%,1 50%,1)}
+/* 3: 初めは 3 つとも同じ小さな角柱（sn-k-seed）で、板は横へ、柱は縦へ育つ。止まった図では小さな角柱を隠す */
+.sn-k-seed{--how-k:sn-k-seed;--how-e:linear(0,0 14%,1 34%,1);opacity:0}
+@keyframes sn-k-seed{from{opacity:1}}
+.sn-k-wide,.sn-k-tall{--how-e:linear(0,0 14%,1 60%,1);transform-box:fill-box;transform-origin:center}
+.sn-k-wide{--how-k:sn-k-wide}
+@keyframes sn-k-wide{from{transform:scale(.34);opacity:0}30%{opacity:1}}
+.sn-k-tall{--how-k:sn-k-tall}
+@keyframes sn-k-tall{from{transform:scale(.8,.24);opacity:0}30%{opacity:1}}
+/* 4: 枝が伸びた後に、右上の枝の先が折れて離れる */
+.sn-k-weak{--how-k:sn-k-arm;transform-box:view-box;transform-origin:91px 43px}
+.sn-k-off{--how-k:sn-k-off;--how-e:linear(0,0 52%,1 72%,1)}
+@keyframes sn-k-off{from{transform:rotate(-24deg) translate(-9px,7px)}}
