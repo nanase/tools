@@ -1,48 +1,53 @@
-import { mod, P, pl, r1, TAU } from '../draw';
+import { mod, P, pl, TAU } from '../draw';
 
 export const loop = 3;
 
-/* ローリングシャッター: 左はグローバル、右はローリングで同じ 2 枚羽のプロペラを撮る。実物の羽は両方に半透明の細線で描く。
-     左は撮り始めの一瞬の羽を全部の行に写す。右は上の行から順に読み出し、走査線までの行に読んだ瞬間の羽を写すので曲がる。
-     1 枚を撮る 3 s の間に 1.5 回転する。2 枚羽は半回転で同じ形なので、1 周でつながる。止まった絵は走査が 75 % まで進んだところ */
-export function art(t: number): string {
-  const L = 3,
-    Y0 = 3,
-    H = 42,
-    cy = 24,
-    R = 19.5,
-    gx = 30,
-    rx = 90,
-    u = mod(t / L + 0.75, 1),
-    ts = t - u * L,
-    ys = Y0 + u * H;
-  /* 羽の角度。2 枚羽なので半回転で割った余りにし、1 周後に 2 枚の描く順が入れ替わらないようにする */
-  const th = (tau: number): number => mod(0.4 + (TAU * 1.5 * tau) / L, Math.PI);
-  const blade = (cx: number, a: number, c: string): string => {
-    const dx = R * Math.cos(a),
-      dy = R * Math.sin(a);
-    return P(c, `M${r1(cx - dx)} ${r1(cy + dy)}L${r1(cx + dx)} ${r1(cy - dy)}`);
-  };
-  let s =
-    P('c t', 'M2 3H58V45H2ZM62 3H118V45H62Z') +
-    blade(gx, th(t), 'a t g') +
-    blade(rx, th(t), 'a t g') +
-    blade(gx, th(ts), 'a');
-  for (let k = 0; k < 2; k++) {
-    let run: [number, number][] = [];
-    const flush = () => {
-      if (run.length > 1) s += P('a', pl(run));
-      run = [];
-    };
-    for (let y = Y0; y <= ys + 1e-9; y += 0.5) {
-      const a = th(ts) + (TAU * 1.5 * (y - Y0)) / H + k * Math.PI,
-        sn = Math.sin(a),
-        rho = Math.abs(sn) < 1e-3 ? -1 : (cy - y) / sn;
-      if (rho < 0 || rho > R) flush();
-      else run.push([rx + rho * Math.cos(a), y]);
-    }
-    flush();
+/* ローリングシャッター: 正面から見た飛行機。上の行から順に読むので、下の行ほど羽が進んだ角度で写り、
+   3 枚の羽が別々の形に曲がる。1 枚を読む間に約 0.3 回転する速さ */
+const CX = 60,
+  CY = 25,
+  W = 0.044;
+/** 羽の輪郭: [中心からの距離, 羽の中心線からのずれ] */
+const BLADE: [number, number][] = (() => {
+  const up: [number, number][] = [],
+    dn: [number, number][] = [];
+  for (const u of [0, 0.12, 0.24, 0.36, 0.48, 0.6, 0.72, 0.83, 0.92, 0.97, 1]) {
+    /* 先を丸める */
+    const w = (1.4 + 1.9 * Math.sin(Math.PI * (0.15 + 0.6 * u))) * Math.sqrt(1 - Math.max(0, (u - 0.8) / 0.2) ** 2);
+    up.push([2 + 18.5 * u, w]);
+    dn.unshift([2 + 18.5 * u, -w]);
   }
-  s += P('b', `M62 ${r1(ys)}H118`);
-  return `${s}<circle class="c" cx="${gx}" cy="${cy}" r="2"/><circle class="c" cx="${rx}" cy="${cy}" r="2"/>`;
+  return [...up, ...dn];
+})();
+/** 角度 a の羽の点が写る位置。行を読む時刻で角度が変わるので、行 y を二分法で求める */
+function seen(rho: number, w: number, a: number): [number, number] {
+  let lo = -23,
+    hi = 23;
+  for (let i = 0; i < 16; i++) {
+    const m = (lo + hi) / 2,
+      q = a + W * m;
+    if (m + rho * Math.sin(q) + w * Math.cos(q) < 0) lo = m;
+    else hi = m;
+  }
+  const y = (lo + hi) / 2,
+    q = a + W * y;
+  return [CX + rho * Math.cos(q) - w * Math.sin(q), CY + y];
+}
+const PLANE =
+  P('fs', 'M50 21L6 17.5Q3.5 19 6 20.5L50 28ZM70 21L114 17.5Q116.5 19 114 20.5L70 28Z') +
+  P('c', 'M52 33L44 40M68 33L76 40') +
+  P('fc', 'M41 37.5h4.5v8h-4.5ZM74.5 37.5h4.5v8h-4.5Z') +
+  P('fb', 'M50 20Q51 8.5 60 8.5Q69 8.5 70 20Z', ' fill-opacity=".55"') +
+  `<circle class="fs" cx="${CX}" cy="${CY}" r="11"/>`;
+
+export function art(t: number): string {
+  const a = 0.35 + (mod(t, loop) / loop) * (TAU / 3);
+  let d = '';
+  for (let k = 0; k < 3; k++) d += `${pl(BLADE.map(([r, w]) => seen(r, w, a + (k * TAU) / 3)))}Z`;
+  return (
+    PLANE +
+    P('fa', d) +
+    `<circle class="fs" cx="${CX}" cy="${CY}" r="3.2"/>` +
+    P('b', 'M4 10V3H13M107 3H116V10M116 38V45H107M13 45H4V38')
+  );
 }

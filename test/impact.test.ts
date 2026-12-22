@@ -12,7 +12,7 @@ import {
   transitionD,
 } from '../src/tools/impact/model';
 import { fmtLen, fmtMt, fmtScale, fmtT, kindNote, sci } from '../src/tools/impact/params';
-import { analyze, measureCrater, type Run, smooth } from '../src/tools/impact/run';
+import { addFrame, analyze, fateOf, measureCrater, type Run, smooth } from '../src/tools/impact/run';
 import { createSim } from '../src/tools/impact/sim';
 import type { SimFrame } from '../src/tools/impact/types';
 
@@ -320,19 +320,22 @@ describe('計算（粗い格子）', () => {
     expect(r.farS).toBeGreaterThan(pl.size);
   });
 
-  it('巨大な衝突でも天体の円を切り取って解き、値が壊れない', () => {
-    const p3 = plan({ ...base, L: 1000e3 }),
-      o = run({
-        D: p3.domain,
-        Lc: p3.Lc,
-        v: p3.vS,
-        cVib: p3.cVib,
-        ej: { law: EJECTA.rock, a: 500e3, Rc: p3.size / 2, n: 300 },
-      });
-    expect(p3.f.kind).toBe('衝突盆地');
-    expect(o.sim.info.Rw).toBeLessThanOrEqual(2.4 * b.R);
-    expect(o.frames.at(-1)?.air.every(Number.isFinite)).toBe(true);
-    expect(o.r.surf.some((s) => s > -1e8)).toBe(true);
+  it('範囲の外へ出た波は、天体の裏側まで届く', () => {
+    /* 裏側の地表から深さ 0.2R までで、いちばん強い波 */
+    const far = frames.map((f) => {
+      const w = f.wave;
+      let top = 0;
+      if (w)
+        for (let j = 0; j < w.ny; j++)
+          for (let i = 0; i < w.nx; i++) {
+            const x = w.x0 + (i + 0.5) * w.dg,
+              y = w.y0 + (j + 0.5) * w.dg;
+            if (Math.abs(x) < 0.2 * b.R && y < -1.8 * b.R) top = Math.max(top, w.p[j * w.nx + i]);
+          }
+      return top;
+    });
+    expect(far[0]).toBe(0);
+    expect(Math.max(...far)).toBeGreaterThan(0);
   });
 
   it('月では同じ衝突でも噴出物が飛び去ることがある（大気の抵抗もない）', () => {
@@ -341,6 +344,110 @@ describe('計算（粗い格子）', () => {
       o = run({ D: p2.domain, Lc: p2.Lc, v: p2.vS, g: m.g, airRho: 0, atmH: m.H, R: m.R, cVib: p2.cVib }).r;
     expect(o.escFrac).toBeGreaterThanOrEqual(0);
     expect(o.farS).toBeGreaterThan(p2.size);
+  });
+});
+
+describe('天体全体の計算（粗い格子）', () => {
+  const run = (c: Partial<Condition>) => {
+    const cond = { ...base, air: false, ...c },
+      pl = plan(cond),
+      b = BODIES[cond.body],
+      sim = createSim({
+        D: pl.domain,
+        Lc: pl.Lc,
+        v: pl.vS,
+        thetaDeg: cond.th,
+        g: b.g,
+        target: 'rock',
+        impactor: 'stone',
+        airRho: 0,
+        atmH: b.H,
+        R: b.R,
+        dxN: 30,
+        cVib: pl.cVib,
+        tMaxF: 6,
+        ej: { law: EJECTA.rock, a: cond.L / 2, Rc: pl.size / 2, n: 300 },
+      }),
+      r: Run = {
+        c: cond,
+        pl,
+        info: sim.info,
+        frames: [],
+        land: [],
+        res: null,
+        secs: 0,
+        lastGrid: null,
+        tFall: null,
+        tr: null,
+        trFixed: false,
+        aMax: -1,
+        aSeen: 0,
+        mt: null,
+        st: [],
+        col: null,
+      };
+    while (!sim.tick(1000, (f) => addFrame(r, f)));
+    r.res = sim.result();
+    analyze(r);
+    return r;
+  };
+  const basin = run({ L: 300e3, v: 15, body: 'moon' }),
+    dent = run({ L: 1000e3, body: 'moon' }),
+    gone = run({ L: 3000e3, body: 'moon' });
+
+  it('クレーターが天体の大きさに近づいたときだけ、天体全体を解く', () => {
+    expect(plan({ ...base, L: 100e3 }).whole).toBe(false);
+    expect(plan({ ...base, L: 18e3, body: 'moon' }).whole).toBe(false);
+    for (const r of [basin, dent, gone]) expect(r.info?.whole).toBe(true);
+  });
+
+  it('衝突体が大きいほど残る質量は減り、月に 3,000 km では壊れる', () => {
+    const left = [basin, dent, gone].map((r) => r.res?.left ?? -1);
+    expect(fateOf(left[0])).toBe('keep');
+    expect(fateOf(left[1])).toBe('part');
+    expect(left[2]).toBe(0);
+  });
+
+  it('値が壊れない', () => {
+    for (const r of [basin, dent, gone])
+      for (const f of r.frames) {
+        expect(f.air.every(Number.isFinite)).toBe(true);
+        expect(f.land.every(Number.isFinite)).toBe(true);
+      }
+  });
+
+  it('残った天体から離れた岩は、固まったまま残らず飛ぶ物になる', () => {
+    for (const r of [basin, dent]) {
+      const I = r.info as NonNullable<Run['info']>,
+        f = r.frames[r.frames.length - 1],
+        q = I.dx / 16;
+      let lost = 0;
+      for (let p = 0; p < I.n; p++)
+        if (
+          f.xy[p * 2] !== -32768 &&
+          Math.hypot(f.xy[p * 2] * q - (f.cx ?? 0), f.xy[p * 2 + 1] * q - (f.cy ?? 0)) > 1.6 * I.R
+        )
+          lost++;
+      expect(lost).toBe(0);
+    }
+  });
+
+  it('工程の時刻は順に並び、壊れたら集まり直しのあとはない', () => {
+    for (const r of [basin, dent]) {
+      const t = r.st.filter((x) => x < Infinity);
+      expect(t).toEqual([...t].sort((a, b) => a - b));
+      expect(r.st).toHaveLength(4);
+    }
+    expect(basin.st[3]).toBeLessThan(Infinity);
+    expect(gone.st[2]).toBeLessThan(Infinity);
+    expect(gone.st[3]).toBe(Infinity);
+  });
+
+  it('くぼみの直径は、天体がほぼ残ったときだけ測る', () => {
+    expect(basin.mt?.D).toBeGreaterThan(1000e3);
+    expect(basin.mt?.D).toBeLessThan(5000e3);
+    expect(dent.mt).toBeNull();
+    expect(gone.mt).toBeNull();
   });
 });
 

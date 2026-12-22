@@ -1,55 +1,48 @@
-import { fx, mod, P, r1, TAU } from '../draw';
+import { mod, P, r1, TAU } from '../draw';
 
-/* ---------- ギター: 弦長 87 のフレット（12 平均律） ---------- */
-const fret = (n: number): number => 14 + 87 * (1 - 2 ** (-n / 12));
+export const loop = 2;
 
-export const loop = 3;
+/** 1 mm を 0.112 とした実物の寸法: 全長 1000・胴 490×370・弦長 650。ナットは x 25、サドルは x 98 */
+const BODY =
+    'M61.5 24V15.5Q61.5 7.5 70 7.5C76.5 7.5 78.5 11 84 11C90 11 92 3.3 100.5 3.3C110.5 3.3 116 12 116 24C116 36 110.5 44.7 100.5 44.7C92 44.7 90 37 84 37C78.5 37 76.5 40.5 70 40.5Q61.5 40.5 61.5 32.5Z',
+  NECK = 'M25 20.6L73.5 19.8V28.2L25 27.4Z',
+  HEAD = 'M25 20.6L20 19H6Q4 19 4 21V27Q4 29 6 29H20L25 27.4Z',
+  PEGS = 'M8.5 19V15.5M13 19V15.5M17.5 19V15.5M8.5 29V32.5M13 29V32.5M17.5 29V32.5',
+  FRETS = [1, 2, 3, 4, 5, 7, 9, 12, 15].map((n) => `M${r1(98 - 73 * 2 ** (-n / 12))} 20.3V27.7`).join('');
+/** 胴・ネック・ヘッド・弦。弦のうち 1 本が幅 a で振れる */
+const guitar = (a: number): string =>
+  P('hd', BODY) +
+  P('fc', BODY, ' fill-opacity=".34"') +
+  P('c', BODY) +
+  '<circle class="hd" cx="80" cy="24" r="6.6"/><circle class="fc" cx="80" cy="24" r="5"/><circle class="b" cx="80" cy="24" r="7"/>' +
+  P('fs', NECK) +
+  P('c t', FRETS) +
+  P('c', NECK) +
+  P('fs', HEAD) +
+  P('c', PEGS) +
+  P('fc', 'M96.3 14.5h3.6v19h-3.6Z', ' style="opacity:1"') +
+  P('c t', 'M20 22.2L98 21.2M20 25.8L98 26.8') +
+  P('a', `M25 24Q61.5 ${r1(24 - 2 * a)} 98 24Q61.5 ${r1(24 + 2 * a)} 25 24Z`);
 
-/* ギター: 横に倒したギター。5 フレットを押さえた 1 本を弾き、振れて減衰する */
+/* ギター: ヘッドを左上に向けて斜めに置いた全体と、サウンドホールを中心に広がる音の波。波は胴のすぐ外の左下と右に描く */
 export function art(t: number): string {
-  let s = P(
-    'c',
-    'M60 24C60 13 64 9 72 9C79 9 81 12 86 12C91 12 93 4 102 4C112 4 116 13 116 24C116 35 112 44 102 44C93 44 91 36 86 36C81 36 79 39 72 39C64 39 60 35 60 24Z',
-  );
-  s += '<circle class="c" cx="78" cy="24" r="6.5"/><circle class="b t" cx="78" cy="24" r="8.2"/>';
-  s += P('c', 'M14 19.5L5 18.2V29.8L14 28.5ZM14 19.5L70 17.5V30.5L14 28.5');
-  let fr = '',
-    st = '';
-  for (let n = 1; n <= 14; n++) {
-    const x = fret(n),
-      h = 4.5 + ((x - 14) / 56) * 2;
-    fr += `M${r1(x)} ${r1(24 - h)}V${r1(24 + h)}`;
-  }
-  for (let i = 0; i < 6; i++) if (i !== 3) st += `M14 ${r1(24 + (i - 2.5) * 1.6)}L101 ${r1(24 + (i - 2.5) * 2)}`;
-  s += `${P('c t', fr)}<rect class="c" x="99.5" y="18" width="3.5" height="12"/>${P('c t', st)}`;
-  /* 弾く弦: ナットで 24.8、駒で 25 */
-  const x5 = fret(5),
-    len = 101 - x5,
-    y0 = (x: number): number => 24.8 + (0.2 * (x - 14)) / 87;
-  s += P('c t', `M14 24.8L${r1(x5)} ${r1(y0(x5))}`);
-  if (!t) {
-    const env = (sg: number): string => fx((x) => y0(x) + sg * 3.2 * Math.sin((Math.PI * (x - x5)) / len), x5, 101, 24);
-    return s + P('a', env(1)) + P('a', env(-1));
-  }
-  /* 駒から 0.35 の位置を弾いた弦のモードの和（基本の周期はゆっくり見せるため 0.6 s） */
-  const u0 = 0.65,
-    tt = mod(t, 3),
-    A = 3.4 * Math.exp(-0.9 * tt);
-  const disp = (u: number): number => {
-    let v = 0;
-    for (let n = 1; n <= 10; n++)
-      v +=
-        (2 / (n * n * Math.PI * Math.PI * u0 * (1 - u0))) *
-        Math.sin(n * Math.PI * u0) *
-        Math.sin(n * Math.PI * u) *
-        Math.cos(n * TAU * 1.6 * tt);
-    return v;
+  const u = mod(t, loop);
+  const arc = (r: number, a: number, b: number): string => {
+    const p = (deg: number): string =>
+      `${r1(72 + r * Math.cos((deg * Math.PI) / 180))} ${r1(23.8 + r * Math.sin((deg * Math.PI) / 180))}`;
+    return `M${p(a)}A${r1(r)} ${r1(r)} 0 0 1 ${p(b)}`;
   };
-  return (
-    s +
-    P(
-      'a',
-      fx((x) => y0(x) - A * disp((x - x5) / len), x5, 101, 60),
-    )
-  );
+  let w = '';
+  for (let i = 0; i < 3; i++) {
+    const g = i + mod(2 * u, 1),
+      o = r1(Math.min(1, 3 * g, (3 - g) / 1.4));
+    if (o > 0)
+      w += P(
+        'a',
+        arc(24 + 6 * g, Math.max(138, 180 - (Math.asin(21 / (24 + 6 * g)) * 180) / Math.PI), 170) +
+          arc(32 + 4.5 * g, -20, 22),
+        ` opacity="${o}"`,
+      );
+  }
+  return `${w}<g transform="translate(72 23.8) rotate(14) scale(.8) translate(-80 -24)">${guitar(2.4 * (0.35 + 0.65 * Math.abs(Math.cos(TAU * 2 * u))))}</g>`;
 }

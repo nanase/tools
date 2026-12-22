@@ -193,9 +193,14 @@ export interface Plan {
   domain: number;
   /** 断面の計算で球の代わりに使う円柱の直径 [m] */
   Lc: number;
+  /** 天体全体を解くか */
+  whole: boolean;
   /** 岩の振動の強さ（音響流動化） */
   cVib: number;
 }
+
+/** クレーターが天体の大きさに近づいたら、一部を切り取らずに天体全体を解く。D は計算の範囲の基準の直径 */
+export const isWhole = (D: number, R: number): boolean => D > 0.6 * R;
 
 /** 入力から、式の値と計算の条件を求める */
 export function plan(c: Condition): Plan {
@@ -211,16 +216,18 @@ export function plan(c: Condition): Plan {
     domain = Math.max(size, finalCrater(size, b.g).Dfr / 1.25),
     /* 幅が式の直径に近づく円柱の直径（断面の計算で求めた較正）。衝突体の直径を超えない */
     X = (size * b.g) / 98100,
-    Lc = Math.min(
-      c.L,
+    fit =
       0.9 *
-        size *
-        (X > 1 ? 0.03 * X ** 0.33 : Math.max(0.022, 0.03 * X ** 0.235)) *
-        (vS / 20000) ** -0.67 *
-        Math.sqrt((T.rho / 2500) * (2700 / I.rho)) *
-        (9.81 / b.g) ** 0.15,
-    ),
+      size *
+      (X > 1 ? 0.03 * X ** 0.33 : Math.max(0.022, 0.03 * X ** 0.235)) *
+      (vS / 20000) ** -0.67 *
+      Math.sqrt((T.rho / 2500) * (2700 / I.rho)) *
+      (9.81 / b.g) ** 0.15,
+    whole = isWhole(domain, b.R),
+    /* 天体全体を解くときは、天体に対する質量の割合が球どうしより小さくならないようにする。壊れるかどうかは割合で
+       決まる。割合に合わせるだけでは盆地が式より小さくなるので、幅を合わせた太さのほうが太ければそちらを使う */
+    Lc = Math.min(c.L, whole ? Math.max(fit, c.L * Math.sqrt(c.L / (2 * b.R))) : fit),
     /* 衝撃波の振動の強さ（崩壊の深さが式に近づく値） */
     cVib = 0.15;
-  return { e, vS, E, Dtc, f, size, domain, Lc, cVib };
+  return { e, vS, E, Dtc, f, size, domain, Lc, whole, cVib };
 }

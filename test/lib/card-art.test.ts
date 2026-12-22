@@ -50,18 +50,21 @@ describe('カードの図柄', () => {
     for (const k of Object.keys(ART)) expect(artAt(k as ArtKey)).toBe(ART[k](0));
   });
 
-  it('PNG は全行を差にすると 0 でない値の横線が短くなる', () => {
-    const bars = (s: string, cls: string): number[] =>
-      [...(s.match(new RegExp(`<path class="${cls}" d="([^"]*)"`))?.[1] ?? '').matchAll(/M74 \d+H([\d.]+)/g)].map(
-        (m) => Number(m[1]) - 74,
+  it('PNG は予測との差にすると棒が短くなる', () => {
+    /* 棒の左端の x から高さを引く */
+    const bars = (s: string, cls: string): Map<string, number> =>
+      new Map(
+        [...s.matchAll(new RegExp(`<path class="${cls}" d="([^"]*)"`, 'g'))].flatMap(([, d]) =>
+          [...d.matchAll(/M([\d.]+) 43\.5v(-?[\d.]+)h/g)].map((m): [string, number] => [m[1], Math.abs(Number(m[2]))]),
+        ),
       );
-    const sum = (a: number[]): number => a.reduce((x, y) => x + y, 0);
-    /* 始まりはすべて青、最後の行まで済むとすべて黄 */
-    const raw = bars(ART.png(0.01), 'b');
-    const dif = bars(ART.png(3), 'a');
-    expect(raw.length).toBeGreaterThan(0);
-    expect(dif.length).toBeGreaterThan(0);
-    expect(bars(ART.png(3), 'b')).toEqual([]);
+    /* 1 周の終わりは初めの 2 列だけが差、2.7 s は最後の列まで差 */
+    const raw = bars(ART.png(3.7), 'fc'),
+      dif = bars(ART.png(2.7), 'fa');
+    expect(raw.size).toBe(6);
+    expect(dif.size).toBe(8);
+    expect(bars(ART.png(2.7), 'fc').size).toBe(0);
+    const sum = (m: Map<string, number>): number => [...raw.keys()].reduce((a, x) => a + (m.get(x) ?? 0), 0);
     expect(sum(dif)).toBeLessThan(sum(raw) / 2);
   });
 

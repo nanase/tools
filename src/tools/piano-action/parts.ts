@@ -1,5 +1,5 @@
 /**
- * アクションの部品の面。Hirschkorn (2004) の図 A.1 の外形線（@lib/cards/shared/piano-action-outline）を、
+ * アクションの部品の面。Hirschkorn (2004) の図 A.1 の外形線を、
  * 塗れるように閉じた面へ組み直したもの。部品の座標で、単位は mm、y は上向き
  */
 import type { Body } from '@lib/cards/shared/piano-action-geom';

@@ -1,45 +1,76 @@
-import { fx, mod, P, r1 } from '../draw';
+import { gbDot, mod, P, pl, r1, TAU } from '../draw';
 
-/* ---------- エンジン: 内径 50・行程 63.1・連接棒 100 mm の比の単気筒 ---------- */
-const EN = { cx: 22, cy: 35, r: 4, l: 12.7 };
+export const loop = 2.4;
 
-const pinY = (th: number): number => EN.cy - (EN.r * Math.cos(th) + Math.sqrt(EN.l ** 2 - (EN.r * Math.sin(th)) ** 2));
-
-/** 排気の圧力。deg はクランク角 [°]（0 = 燃焼の上死点）。排気弁は 140° で開く */
-const exhP = (deg: number): number => {
-  const ph = mod(deg - 140, 720),
-    q = mod(ph - 200, 720);
-  return Math.exp(-ph / 90) * Math.sin(ph / 14) + 0.25 * Math.exp(-q / 60) * Math.sin(q / 10);
+/* 内径 50・行程 63.1・連接棒 100 mm を 0.42 倍。右が車体の前、上が吸気、下が排気 */
+const CX = 23,
+  CY = 24,
+  R = 13.2,
+  L = 42,
+  B = 10.5;
+/** 弁の開き（0〜1）。c は開きが最大になる角度 [°] */
+const lift = (deg: number, c: number): number => {
+  const d = mod(deg - c + 360, 720) - 360;
+  return Math.abs(d) < 120 ? Math.cos((d / 120) * (Math.PI / 2)) ** 2 : 0;
 };
-
-export const loop = 720 / 400;
-
-/* エンジン: シリンダー・ピストン・クランクと、マフラーへの排気管、排気の圧力。
-     クランクが回り、圧縮上死点で点火し、2 回転に 1 回の排気の脈動が流れる */
-export function art(t: number): string {
-  const deg = (t + 0.04) * 400,
-    th = (deg * Math.PI) / 180,
-    py = pinY(th),
-    cpx = r1(EN.cx + EN.r * Math.sin(th)),
-    cpy = r1(EN.cy - EN.r * Math.cos(th)),
-    cd = mod(deg + 360, 720) - 360,
-    ph = mod(cd - 140, 720);
-  let s =
-    P('c t', 'M9 2.5H35M9 5H35M9 7.5H35') +
-    P('c', 'M14 9V27M30 9V27M14 27C11 47 33 47 30 27') +
-    `<rect class="c" x="15" y="${r1(py - 3)}" width="14" height="6" rx="0.6"/><circle class="c" cx="${EN.cx}" cy="${EN.cy}" r="5.2"/>` +
-    P('a', `M${cpx} ${cpy}L${EN.cx} ${r1(py)}`) +
-    `<circle class="a" cx="${cpx}" cy="${cpy}" r="1.1"/>`;
-  if (cd > -12 && cd < 30) s += P('a', 'M22 9.5V12M19.5 11L21 12M24.5 11L23 12');
-  s += `${P('c', 'M30 10.5H92M30 14.5H92M117 12.5H112')}<rect class="c" x="92" y="6" width="20" height="13" rx="4"/>`;
-  const xp = 32 + ph * 0.22;
-  if (xp < 92) s += P('b', `M${r1(Math.max(31, xp - 7))} 12.5H${r1(xp)}`, ' style="stroke-width:3"');
+/** 弁 1 本。s = -1 が上の吸気、1 が下の排気 */
+const valve = (s: number, k: number): string => {
+  const ux = 0.95,
+    uy = 0.31 * s,
+    x = 86 - 4 * k * ux,
+    y = CY + 5.6 * s - 4 * k * uy;
   return (
-    s +
-    P('c d', 'M40 34H116') +
-    P(
-      'b',
-      fx((x) => 34 - 9 * exhP(deg - (116 - x) * 19), 40, 116, 152),
-    )
+    P(s < 0 ? 'b w' : 'c w', `M${r1(x + uy * 4)} ${r1(y - ux * 4)}L${r1(x - uy * 4)} ${r1(y + ux * 4)}`) +
+    P(s < 0 ? 'b' : 'c', `M${r1(x)} ${r1(y)}l${r1(ux * 18)} ${r1(uy * 18)}`)
   );
+};
+let FIN = '';
+for (let i = 0; i < 8; i++) FIN += `M${54 + i * 4} 11V4.5M${54 + i * 4} 37V43.5`;
+
+export function art(t: number): string {
+  const deg = mod(t / loop + 412 / 720, 1) * 720,
+    a = (deg / 360) * TAU,
+    px = CX + R * Math.cos(a),
+    py = CY + R * Math.sin(a),
+    wx = px + Math.sqrt(L * L - (py - CY) ** 2),
+    cr = wx + 5,
+    gas = `M${r1(cr)} ${CY - B}H82L88 ${CY - 4}V${CY + 4}L82 ${CY + B}H${r1(cr)}Z`,
+    /* 吸気・圧縮は青、燃焼は黄、排気は灰。濃さは圧力の目安 */
+    v = (cr - 55) / 27,
+    [c, op] = deg < 355 ? ['fb', deg < 180 ? 0.3 : 0.3 + 0.45 * v] : deg < 500 ? ['fa', 0.35 + 0.6 * v] : ['fc', 0.35],
+    /* つり合いおもり: ピンの反対側の扇形 */
+    wt = [[px, py]] as [number, number][];
+  for (let i = 0; i <= 10; i++) {
+    const b = a + Math.PI - 1.15 + (2.3 * i) / 10;
+    wt.push([CX + 15.5 * Math.cos(b), CY + 15.5 * Math.sin(b)]);
+  }
+  let s =
+    P('c t', FIN) +
+    P(c, gas, ` style="opacity:${r1(op)}"`) +
+    P('c', `M52 ${CY - B - 1}H82L85 13V4M91 4V14L97 16M52 ${CY + B + 1}H82L85 35V44M91 44V34L97 32`) +
+    P('c', `M52 ${CY - B - 1}H40Q36 5 23 5A19 19 0 0 0 23 43Q36 43 40 ${CY + B + 1}H52`) +
+    P('c', 'M97 8H109Q115 8 115 14V34Q115 40 109 40H97Z') +
+    valve(-1, lift(deg, 105)) +
+    valve(1, lift(deg, 615)) +
+    P('fc', `${pl(wt)}Z`) +
+    P('hd', `M${r1(wx - 7)} ${CY - B}H${r1(cr)}V${CY + B}H${r1(wx - 7)}Z`) +
+    P(
+      'c',
+      `M${r1(wx - 7)} ${CY - B + 0.6}H${r1(cr)}V${CY + B - 0.6}H${r1(wx - 7)}ZM${r1(cr - 2.5)} ${CY - B + 1}V${CY + B - 1}`,
+    ) +
+    P('a w', `M${r1(px)} ${r1(py)}L${r1(wx)} ${CY}`) +
+    gbDot('fs', px, py, 2.8) +
+    gbDot('fs', wx, CY, 1.8) +
+    gbDot('fs', CX, CY, 2.6);
+  /* カム: クランクの半分の速さで回る */
+  const b = a / 2;
+  s +=
+    P(
+      'fc',
+      `M${r1(107.5 + 3.6 * Math.sin(b))} ${r1(CY - 3.6 * Math.cos(b))}A3.6 3.6 0 1 0 ${r1(107.5 - 3.6 * Math.sin(b))} ${r1(CY + 3.6 * Math.cos(b))}L${r1(107.5 + 6.6 * Math.cos(b))} ${r1(CY + 6.6 * Math.sin(b))}Z`,
+      ' style="opacity:1"',
+    ) + gbDot('hd', 107.5, CY, 1.4);
+  if (deg > 345 && deg < 425)
+    s += P('ka', `M84 ${CY - 6}l1.5 4.2l4.2 1.8l-4.2 1.8l-1.5 4.2l-1.5 -4.2l-4.2 -1.8l4.2 -1.8Z`);
+  return s;
 }

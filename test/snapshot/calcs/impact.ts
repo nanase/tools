@@ -246,7 +246,7 @@ scenes['sim/createSim 天体全体'] = () => {
     tEnd: 30,
   });
   return {
-    info: { n: s.info.n, nx: s.info.nx, nyB: s.info.nyB, dx: s.info.dx, Rw: s.info.Rw, wave: s.info.wave },
+    info: { n: s.info.n, nx: s.info.nx, nyB: s.info.nyB, dx: s.info.dx, Rw: s.info.Rw, whole: s.info.whole },
     コマ数: frames.length,
     res,
   };

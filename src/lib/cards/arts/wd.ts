@@ -1,35 +1,39 @@
-import { fx, hn, mod, P, r1 } from '../draw';
+import { fx, hn, mod, P, TAU } from '../draw';
 
 export const loop = 4;
 
-/* 雑音除去と圧縮: 走査線の左は雑音の消えた波形、右は雑音入り。下の係数は閾値の帯より小さいものが左から消える */
+/* 雑音除去: 左のマイクから雑音入りの波が右へ流れ、破線（閾値の処理の見立て）を越えると元の波だけが残る。
+   波は 48 コマ（12 コマ/秒）で 1 周期ぶん進む */
+const YC = 24,
+  DX = 0.9,
+  N = 48,
+  SX = 60;
+const clean = (i: number): number => {
+  const p = (TAU * i) / N;
+  return (0.55 + 0.45 * Math.cos(p)) * Math.sin(3 * p) * 14;
+};
 export function art(t: number): string {
-  /* 止まっているときは走査線が真ん中 */
-  const xs = 4 + 112 * mod(t / 4 + 0.5, 1),
-    s = (x: number) =>
-      Math.exp(-(((x - 38) / 9) ** 2)) * Math.sin(x * 1.3) +
-      0.6 * Math.exp(-(((x - 84) / 14) ** 2)) * Math.sin(x * 0.55),
-    wave = (x0: number, x1: number, nz: number) =>
-      x1 - x0 < 1
-        ? ''
-        : fx((x) => 15 - 10 * (s(x) + nz * (hn(Math.round(x * 2)) - 0.5)), x0, x1, Math.ceil((x1 - x0) * 2));
-  let keep = '',
-    drop = '';
-  for (let i = 0; i < 28; i++) {
-    const x = 6 + i * 4,
-      /* 大きい係数は波の山の所だけ */
-      v = 13 * Math.abs(s(x)) + 3 * hn(i + 50),
-      seg = `M${x} 45V${r1(45 - v)}`;
-    if (v > 5.5) keep += seg;
-    else if (x > xs) drop += seg;
-  }
+  const f = Math.floor(mod(t, loop) * 12 + 1e-6) % N,
+    at = (x: number): number => mod(Math.round((x - 21) / DX) - f, N),
+    rough = (x: number): number => YC - clean(at(x)) - 9 * (hn(at(x) + 7) - 0.5),
+    fine = (x: number): number => YC - clean(mod((x - 21) / DX - f, N));
+  const n0 = 21,
+    n1 = SX - 3;
   return (
-    P('fc', `M4 ${45 - 5.5}H116V45H4Z`) +
-    P('c t', 'M4 45H116') +
-    (drop ? P('c g', drop) : '') +
-    P('a', keep) +
-    P('c g', wave(xs, 116, 0.9)) +
-    P('a', wave(4, xs, 0)) +
-    P('c d', `M${r1(xs)} 3V47`)
+    /* マイク */
+    P('fc', 'M7 9q0 -4.5 4.5 -4.5t4.5 4.5v8q0 4.5 -4.5 4.5t-4.5 -4.5Z') +
+    P('c', 'M4.5 16v1.5q0 7.5 7 7.5t7 -7.5v-1.5M11.5 25V43M5.5 43.5H17.5') +
+    P('hd', 'M8.6 9.2h5.8v1.4h-5.8ZM8.6 12.6h5.8v1.4h-5.8Z') +
+    P('b', fx(rough, n0, n0 + Math.floor((n1 - n0) / DX) * DX, Math.floor((n1 - n0) / DX))) +
+    P('a', fx(fine, SX + 3, 92.5, 60)) +
+    /* 境目 */
+    P('c w', `M${SX} 3v4.8M${SX} 12.3v4.8M${SX} 21.6v4.8M${SX} 30.9v4.8M${SX} 40.2v4.8`) +
+    /* ヘッドホン */
+    P('c', 'M98 25V21Q98 8.5 106 8.5T114 21V25') +
+    P(
+      'fc',
+      'M95.5 25.5q0 -1.5 1.5 -1.5h2.5q1.5 0 1.5 1.5v11q0 1.5 -1.5 1.5h-2.5q-1.5 0 -1.5 -1.5ZM111 25.5q0 -1.5 1.5 -1.5h2.5q1.5 0 1.5 1.5v11q0 1.5 -1.5 1.5h-2.5q-1.5 0 -1.5 -1.5Z',
+      ' style="opacity:1"',
+    )
   );
 }
