@@ -3,7 +3,7 @@
  * 押すと動く部品には spi-k-* を付ける（動きは style.css の keyframes、決まりは styles/how.css）。
  * spi-k-q1〜q8 は、1 周の 65% を 8 つに分けた q 番目の時点で一度に切り替える
  */
-import { stepPath } from '@lib/bus/mini';
+import { miniSvg, stepPath } from '@lib/bus/mini';
 import type { HowStep } from '@lib/ui/how';
 
 const U = 12,
@@ -21,7 +21,12 @@ function mini(rows: [string, string][], mark: number[] = [], txt: [number, strin
   const k = (i: number) => (on[i] ? ` spi-k-fade ${on[i]}` : '');
   const mk = mark.map((x, i) => `<path d="M${4 + x * U} 2V${h - 12}" class="sp-l0 sp-dash${k(i)}"/>`).join('');
   const tx = txt.map(([x, t], i) => `<text x="${4 + x * U}" y="${h - 2}" class="sp-mt${k(i)}">${t}</text>`).join('');
-  return `<svg class="sp-mini" viewBox="0 0 ${w} ${h}" aria-hidden="true">${mk}${rows.map(([s, c], i) => `<path d="${steps(s, 4 + i * (H + 8))}" ${draw(c)}/>`).join('')}${tx}</svg>`;
+  return miniSvg(
+    'sp-mini',
+    w,
+    h,
+    `${mk}${rows.map(([s, c], i) => `<path d="${steps(s, 4 + i * (H + 8))}" ${draw(c)}/>`).join('')}${tx}`,
+  );
 }
 /**
  * 2 段のレジスタ（上がマスタ、下がスレーブ）。左の矢印が下、右の矢印が上で、上の段は左へ、下の段は右へ送る。
@@ -30,23 +35,47 @@ function mini(rows: [string, string][], mark: number[] = [], txt: [number, strin
 function reg(top: [boolean, number][], bot: [boolean, number][]): string {
   const cell = (x: number, y: number, [s, q]: [boolean, number]) =>
     `<rect x="${x}" y="${y}" width="13" height="16" class="${s ? 'sp-fs' : 'sp-fm'}${q ? ` ${s ? 'spi-k-fs' : 'spi-k-fm'} spi-k-q${q}` : ''}"/>`;
-  let s =
-    '<svg class="sp-mini" viewBox="0 0 150 66" aria-hidden="true"><path class="sp-l0" d="M14 16H6V50H14M136 16H144V50H136"/>';
+  let s = '<path class="sp-l0" d="M14 16H6V50H14M136 16H144V50H136"/>';
   for (let k = 0; k < 8; k++) s += cell(16 + k * 15, 8, top[k]) + cell(16 + k * 15, 42, bot[k]);
-  return `${s}<path class="sp-l0" d="M3 30l3 4 3-4M141 36l3-4 3 4"/></svg>`;
+  return miniSvg('sp-mini', 150, 66, `${s}<path class="sp-l0" d="M3 30l3 4 3-4M141 36l3-4 3 4"/>`);
 }
 /** 送る順。MSB の側から 1 ビットずつ MOSI へ出す。番号は送る順で、押すと MSB の側から 1 つずつ出る */
-const ORDER = `<svg class="sp-mini" viewBox="0 0 150 66" aria-hidden="true"><path class="sp-lm" d="M38 34H6"/><path class="sp-lm spi-ah" d="M10 31l-4 3 4 3"/><text x="21" y="28" class="sp-mt spi-st">MOSI</text>${Array.from(
-  { length: 8 },
-  (_, k) =>
-    `<rect x="${40 + k * 13}" y="26" width="12" height="16" class="sp-fm"/><text x="${46 + k * 13}" y="20" class="sp-mt spi-k-fade spi-k-q${k + 1}">${k + 1}</text>`,
-).join('')}<text x="46" y="56" class="sp-mt">MSB</text><text x="137" y="56" class="sp-mt">LSB</text></svg>`;
+const ORDER = miniSvg(
+  'sp-mini',
+  150,
+  66,
+  `<path class="sp-lm" d="M38 34H6"/><path class="sp-lm spi-ah" d="M10 31l-4 3 4 3"/><text x="21" y="28" class="sp-mt spi-st">MOSI</text>${Array.from(
+    { length: 8 },
+    (_, k) =>
+      `<rect x="${40 + k * 13}" y="26" width="12" height="16" class="sp-fm"/><text x="${46 + k * 13}" y="20" class="sp-mt spi-k-fade spi-k-q${k + 1}">${k + 1}</text>`,
+  ).join('')}<text x="46" y="56" class="sp-mt">MSB</text><text x="137" y="56" class="sp-mt">LSB</text>`,
+);
 /** 矢じり（線の向き）。a は出る時点の class */
 const head = (c: string, d: string, a = '') => `<path class="${c} spi-ah${a ? ` spi-k-fade ${a}` : ''}" d="${d}"/>`;
-const WIRES = `<svg class="sp-mini" viewBox="0 0 150 66" aria-hidden="true"><rect x="6" y="6" width="32" height="54" class="sp-box"/><rect x="112" y="6" width="32" height="54" class="sp-box"/><text x="22" y="33" class="sp-mt spi-vt">マスタ</text><text x="128" y="33" class="sp-mt spi-vt">スレーブ</text>${head('sp-l1', 'M106 10l6 4-6 4', 'spi-k-a1')}${head('sp-lm', 'M106 23l6 4-6 4', 'spi-k-a2')}${head('sp-ls', 'M44 36l-6 4 6 4', 'spi-k-a2')}${head('sp-l2', 'M106 49l6 4-6 4', 'spi-k-a3')}<path ${draw('sp-l1', 'spi-k-e1')} d="M38 14H112"/><path ${draw('sp-lm', 'spi-k-e2')} d="M38 27H112"/><path ${draw('sp-ls', 'spi-k-e2')} d="M112 40H38"/><path ${draw('sp-l2', 'spi-k-e3')} d="M38 53H112"/><text x="75" y="11" class="sp-mt">SCK</text><text x="75" y="24" class="sp-mt">MOSI</text><text x="75" y="37" class="sp-mt">MISO</text><text x="75" y="50" class="sp-mt">CS</text></svg>`;
-const CS = `<svg class="sp-mini" viewBox="0 0 150 66" aria-hidden="true"><rect x="6" y="8" width="30" height="50" class="sp-box"/><text x="21" y="33" class="sp-mt spi-vt">マスタ</text><path class="sp-l2" d="M36 16H60V38M36 24H100V38M36 32H136V38"/>${head('sp-l2', 'M57 33l3 5 3-5M97 33l3 5 3-5M133 33l3 5 3-5')}<rect x="46" y="38" width="28" height="18" class="sp-box sp-on spi-k-sel"/><rect x="86" y="38" width="28" height="18" class="sp-box"/><rect x="122" y="38" width="22" height="18" class="sp-box"/></svg>`;
-const CHAIN = `<svg class="sp-mini" viewBox="0 0 150 66" aria-hidden="true"><rect x="6" y="18" width="26" height="24" class="sp-box"/><rect x="44" y="18" width="26" height="24" class="sp-box"/><rect x="80" y="18" width="26" height="24" class="sp-box"/><rect x="116" y="18" width="26" height="24" class="sp-box"/><text x="19" y="33" class="sp-mt spi-st">マスタ</text><path ${draw('sp-lm', 'spi-k-e1')} d="M19 18V8H129V18"/>${head('sp-lm', 'M126 13l3 5 3-5', 'spi-k-a1')}<path ${draw('sp-ls', 'spi-k-e3')} d="M116 30H106M80 30H70M44 30H32"/>${head('sp-ls', 'M110 27l-4 3 4 3M74 27l-4 3 4 3M36 27l-4 3 4 3', 'spi-k-a3')}<rect x="122" y="47" width="6" height="6" class="sp-fm spi-k-late"/><rect x="86" y="47" width="6" height="6" class="sp-fs spi-k-shift"/><rect x="50" y="47" width="6" height="6" class="sp-fs spi-k-shift"/></svg>`;
-const LATE = `<svg class="sp-mini" viewBox="0 0 150 66" aria-hidden="true"><path class="sp-l1" d="M4 24H40V3H76V24H112V3H146"/><path ${draw('sp-ls')} d="M4 33H62L66 44H146"/><path class="sp-l0 sp-dash" d="M40 1V48M76 1V48"/><path ${draw('sp-l0', 'spi-k-e2')} d="M40 49V53M40 51H62M62 49V53"/><circle cx="76" cy="44" r="3" class="sp-fw spi-k-pop"/><text x="51" y="64" class="sp-mt spi-k-fade spi-k-e2">遅れ</text></svg>`;
+const WIRES = miniSvg(
+  'sp-mini',
+  150,
+  66,
+  `<rect x="6" y="6" width="32" height="54" class="sp-box"/><rect x="112" y="6" width="32" height="54" class="sp-box"/><text x="22" y="33" class="sp-mt spi-vt">マスタ</text><text x="128" y="33" class="sp-mt spi-vt">スレーブ</text>${head('sp-l1', 'M106 10l6 4-6 4', 'spi-k-a1')}${head('sp-lm', 'M106 23l6 4-6 4', 'spi-k-a2')}${head('sp-ls', 'M44 36l-6 4 6 4', 'spi-k-a2')}${head('sp-l2', 'M106 49l6 4-6 4', 'spi-k-a3')}<path ${draw('sp-l1', 'spi-k-e1')} d="M38 14H112"/><path ${draw('sp-lm', 'spi-k-e2')} d="M38 27H112"/><path ${draw('sp-ls', 'spi-k-e2')} d="M112 40H38"/><path ${draw('sp-l2', 'spi-k-e3')} d="M38 53H112"/><text x="75" y="11" class="sp-mt">SCK</text><text x="75" y="24" class="sp-mt">MOSI</text><text x="75" y="37" class="sp-mt">MISO</text><text x="75" y="50" class="sp-mt">CS</text>`,
+);
+const CS = miniSvg(
+  'sp-mini',
+  150,
+  66,
+  `<rect x="6" y="8" width="30" height="50" class="sp-box"/><text x="21" y="33" class="sp-mt spi-vt">マスタ</text><path class="sp-l2" d="M36 16H60V38M36 24H100V38M36 32H136V38"/>${head('sp-l2', 'M57 33l3 5 3-5M97 33l3 5 3-5M133 33l3 5 3-5')}<rect x="46" y="38" width="28" height="18" class="sp-box sp-on spi-k-sel"/><rect x="86" y="38" width="28" height="18" class="sp-box"/><rect x="122" y="38" width="22" height="18" class="sp-box"/>`,
+);
+const CHAIN = miniSvg(
+  'sp-mini',
+  150,
+  66,
+  `<rect x="6" y="18" width="26" height="24" class="sp-box"/><rect x="44" y="18" width="26" height="24" class="sp-box"/><rect x="80" y="18" width="26" height="24" class="sp-box"/><rect x="116" y="18" width="26" height="24" class="sp-box"/><text x="19" y="33" class="sp-mt spi-st">マスタ</text><path ${draw('sp-lm', 'spi-k-e1')} d="M19 18V8H129V18"/>${head('sp-lm', 'M126 13l3 5 3-5', 'spi-k-a1')}<path ${draw('sp-ls', 'spi-k-e3')} d="M116 30H106M80 30H70M44 30H32"/>${head('sp-ls', 'M110 27l-4 3 4 3M74 27l-4 3 4 3M36 27l-4 3 4 3', 'spi-k-a3')}<rect x="122" y="47" width="6" height="6" class="sp-fm spi-k-late"/><rect x="86" y="47" width="6" height="6" class="sp-fs spi-k-shift"/><rect x="50" y="47" width="6" height="6" class="sp-fs spi-k-shift"/>`,
+);
+const LATE = miniSvg(
+  'sp-mini',
+  150,
+  66,
+  `<path class="sp-l1" d="M4 24H40V3H76V24H112V3H146"/><path ${draw('sp-ls')} d="M4 33H62L66 44H146"/><path class="sp-l0 sp-dash" d="M40 1V48M76 1V48"/><path ${draw('sp-l0', 'spi-k-e2')} d="M40 49V53M40 51H62M62 49V53"/><circle cx="76" cy="44" r="3" class="sp-fw spi-k-pop"/><text x="51" y="64" class="sp-mt spi-k-fade spi-k-e2">遅れ</text>`,
+);
 
 /** 押すと動く。anim は動きの 1 周の秒数 */
 export const HOW: readonly HowStep[] = [

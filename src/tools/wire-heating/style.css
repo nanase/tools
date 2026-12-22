@@ -31,7 +31,7 @@
 .wh-res .m:first-child{border-top:0;padding-top:2px}
 .wh-res dd small{display:block;font:400 12px/1.3 var(--sans);color:var(--ink-3)}
 .wh-res .ng{color:var(--warn)}
-.wh-mini{display:block;width:100%;max-width:220px;height:66px;background:var(--screen);border-radius:4px}
+.wh-mini{display:block;width:100%;max-width:228px;height:auto}
 .wh-mini *{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 .wh-mini .k{stroke:var(--screen-ink)}.wh-mini .h{stroke:var(--ch1)}.wh-mini .v{stroke:var(--ch2)}.wh-mini .t{stroke-width:1.2}.wh-mini .dd{stroke-dasharray:3 3}
 .wh-mini .fk{fill:var(--screen-ink);stroke:none}.wh-mini .fh{fill:var(--ch1);stroke:none}.wh-mini .fw{fill:var(--warn);stroke:none}.wh-mini .fs{fill:var(--screen);stroke:none}

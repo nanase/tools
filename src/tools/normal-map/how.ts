@@ -19,7 +19,7 @@ const CW = 172,
 const NW = 258,
   NH = 156;
 /** テーマの色（prepare で読む） */
-const C = { a: '', b: '', ink: '', fill: '', scr: '' };
+const C = { a: '', b: '', ink: '', fill: '', lb: '' };
 const FONT = '500 11px system-ui,"Hiragino Sans","Yu Gothic UI",sans-serif';
 
 /** 鋲の高さ（中心は x = ±0.5、y = 0。y は上が正） */
@@ -254,8 +254,8 @@ function figs(): HowFig[] {
       draw: (g, k) => {
         profile(g, 40, 16, 0, XS5, 12, 13);
         profile(g, 89, 16, Math.min(1, k / 0.7), XS5, 12, 15);
-        text(g, '本物の凹凸', CW - 9, 47, C.scr, 'right');
-        text(g, '法線マップ', CW - 9, 97, C.scr, 'right');
+        text(g, '本物の凹凸', CW - 9, 47, C.lb, 'right');
+        text(g, '法線マップ', CW - 9, 97, C.lb, 'right');
       },
     },
   ];
@@ -273,7 +273,7 @@ export function mountHow(host: HTMLElement): void {
         b: v('--ch2'),
         ink: v('--screen-ink'),
         fill: v('--grid-2'),
-        scr: v('--screen'),
+        lb: v('--ink'),
       });
     },
   });

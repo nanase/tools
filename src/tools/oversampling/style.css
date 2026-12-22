@@ -33,7 +33,7 @@
 .os-tp .tp-tl{display:flex;gap:6px;align-items:center}
 
 /* しくみ */
-.os-mini{display:block;width:100%;max-width:220px;height:66px;background:var(--screen);border-radius:4px}
+.os-mini{display:block;width:100%;max-width:228px;height:auto}
 .os-mini path{fill:none;stroke-width:2;stroke-linejoin:round}
 .os-mini .os-out{fill:var(--grid)}
 .os-l0{stroke:var(--screen-ink)}.os-sg{stroke:var(--os-g)}.os-sa{stroke:var(--os-a)}.os-sr{stroke:var(--os-r)}.os-si{stroke:var(--os-i)}
