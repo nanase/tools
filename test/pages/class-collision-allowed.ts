@@ -240,7 +240,7 @@ export const ALLOWED: Allowed[] = [
     name: 'ttl-h',
     base: 'styles/site.css',
     kind: 'override',
-    note: 'ページ見出しの行。↺ を右端に置く',
+    note: 'ページ見出しの行。共有と ↺ を右端に置く',
     pages: ['svg-theme-checker'],
   },
   {
