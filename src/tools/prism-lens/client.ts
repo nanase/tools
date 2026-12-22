@@ -6,13 +6,13 @@
 import { pixelRatio } from '@lib/gfx/canvas';
 import { perfNow } from '@lib/num/clock';
 import { random } from '@lib/num/rng';
+import { weight } from '@lib/optics/spectral-color';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
 import { initFullscreen } from '@lib/ui/fullscreen';
 import { ParamGroup } from '@lib/ui/param';
 import { store, stored } from '@lib/ui/store';
-import { weight } from './color';
 import { CtxBar } from './ctxbar';
 import {
   buildEdges,

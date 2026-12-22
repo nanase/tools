@@ -4,11 +4,11 @@
 
 import { hexToLinear } from '@lib/gfx/color';
 import { LD, SPECTRAL } from '@lib/optics/glass';
-import { type Light, SPEC_NM, SPEC_RGB } from '@lib/optics/light';
 import { niceStep } from '@lib/plot/axis';
 import { distCurve, fieldCurve, type Spot, sphCurve } from './analysis';
 import { aimChief, fieldU, HALF_DIAG, objRay, type State, traceFwd } from './optics';
 import { BOARDS, CYLS, SKY, STRINGS, WALL } from './scene';
+import { type Beam, type InsetView, profile, type SecLight } from './section-light';
 
 const n1 = (x: number) => x.toFixed(1);
 const num = (v: number) => {
@@ -116,21 +116,20 @@ export const mapLabel = (m: MapIn): string =>
   `空に ${SKY.map((b) => `${b.name}（方位 ${num(b.az)}°・仰角 ${b.el}°）`).join('、')}`;
 
 /* ---------- レンズの断面と光線 ---------- */
-/** 断面図の全体（上の top までがレンズ、その下にセンサの付近の拡大図を 2 つ） */
-export const SEC = { w: 400, h: 296, top: 200 } as const;
-/** 拡大図の位置と大きさ */
-const INS = { y: 212, w: 192, h: 64, gap: 8 } as const;
-
-const sag = (c: number, y: number) => {
-  const cy = Math.min(Math.abs(c * y), 0.999);
-  return c === 0 ? 0 : (c * y * y) / (1 + Math.sqrt(1 - cy * cy));
-};
+/** 断面図の全体（上の top までがレンズ、その下にセンサの付近の拡大図） */
+export const SEC = { w: 400, h: 300, top: 200 } as const;
+/** 拡大図の位置と大きさ。wide は中心だけのときの幅 */
+const INS = { y: 216, w: 192, wide: 392, h: 64, gap: 8 } as const;
 
 export interface SecIn {
   st: State;
   ideal: boolean;
   /** 可視光の連続スペクトルで描く（false は d 線だけ） */
   spec: boolean;
+  /** ガラスの面での反射を描く */
+  refl: boolean;
+  /** 写真の隅へ向かう光も描く（false は中心へ向かう光だけ） */
+  corner: boolean;
   /** 収差なしの薄いレンズの像距離・物体距離（0 は無限遠）・半径 */
   si: number;
   so: number;
@@ -138,7 +137,7 @@ export interface SecIn {
 }
 
 /**
- * センサの付近の光線（子午面の直線）: センサの面での高さ y と傾き dy/dz、光の波長の番号（lightWaves の順）、
+ * センサの付近の光線（子午面の直線）: センサの面での高さ y と傾き dy/dz、波長の番号（FIT の順）、
  * 瞳の中心を通る光線か
  */
 interface Line {
@@ -159,20 +158,16 @@ interface Inset {
 const waves = (spec: boolean): [string, number, number][] =>
   spec ? SPECTRAL.map(([n, l], i) => [n, l, i]) : [['d', LD, -1]];
 const wcls = (w: number) => (w < 0 ? '' : ` s-${SPECTRAL[w][0]}`);
-/** 光として描く波長 [µm] と色。d 線だけのときの色は光束の色（null） */
-interface Wave {
-  l: number;
-  rgb: readonly [number, number, number] | null;
-}
-const lightWaves = (spec: boolean): Wave[] =>
-  spec ? SPEC_NM.map((nm, i) => ({ l: nm / 1000, rgb: SPEC_RGB[i] })) : [{ l: LD, rgb: null }];
+/** 拡大図の範囲を決める光線の波長 [µm]（可視光の両端とその間） */
+const FIT = Array.from({ length: 7 }, (_, i) => 0.4 + 0.05 * i);
+const fitWaves = (spec: boolean): readonly number[] => (spec ? FIT : [LD]);
 /** d 線だけのときの光束の色（軸上・隅）。図の地はテーマによらず黒なので、暗いテーマの CH1・CH2 の色 */
 const BEAM = [hexToLinear('#f2c230'), hexToLinear('#52c4dd')] as const;
-/** 光束 1 つの光線の数（瞳の端から端まで。奇数にして瞳の中心を通る光線を含める） */
+/** 拡大図の範囲を決める光線の数（瞳の端から端まで。奇数にして瞳の中心を通る光線を含める） */
 const NR = 41;
 const fanAt = (j: number) => (2 * j) / (NR - 1) - 1;
 
-export function sectionSvg(p: SecIn): { svg: string; label: string; light: Light } {
+export function sectionSvg(p: SecIn): { svg: string; label: string; light: SecLight } {
   const { st } = p,
     s = st.sys.s;
   const zEnd = st.zs,
@@ -183,34 +178,32 @@ export function sectionSvg(p: SecIn): { svg: string; label: string; light: Light
   const k = Math.min((SEC.w - 16) / (z1 - z0), (SEC.top - 16) / (2 * ymax));
   const ox = (SEC.w - (z1 - z0) * k) / 2 - z0 * k,
     oy = SEC.top / 2;
-  const Xn = (z: number) => ox + z * k,
-    Yn = (y: number) => oy - y * k,
-    X = (z: number) => n1(Xn(z)),
-    Y = (y: number) => n1(Yn(y));
-  const light: Light = { w: SEC.w, h: SEC.h, clips: [[0, 0, SEC.w, SEC.top]], fans: [] };
-  let g = `<path class="ls-ax" d="M4 ${oy}H${SEC.w - 4}"/>`;
+  const X = (z: number) => n1(ox + z * k),
+    Y = (y: number) => n1(oy - y * k);
+  let g = `<path class="mp-div" d="M0 ${SEC.top}H${SEC.w}"/><path class="ls-ax" d="M4 ${oy}H${SEC.w - 4}"/>`;
   if (!p.ideal) {
-    /* レンズ（ガラスの区間ごと）。縁は 2 面の大きいほうの径にそろえる */
+    /* レンズ（ガラスの区間ごと） */
+    const pf = profile(st);
     for (let i = 0; i < s.length - 1; i++) {
       const a = s[i],
         b = s[i + 1];
       if (a.stop || a.m.nd === 1) continue;
       const e = Math.max(a.sd, b.stop ? 0 : b.sd);
       const pts: string[] = [];
-      for (let j = 0; j <= 16; j++) {
-        const y = -e + (2 * e * j) / 16;
-        pts.push(`${X(a.z + sag(a.c, y))} ${Y(y)}`);
+      for (let j = 0; j <= 40; j++) {
+        const y = -e + (2 * e * j) / 40;
+        pts.push(`${X(pf.z(i, y))} ${Y(y)}`);
       }
-      for (let j = 16; j >= 0; j--) {
-        const y = -e + (2 * e * j) / 16;
-        pts.push(`${X(b.z + sag(b.c, y))} ${Y(y)}`);
+      for (let j = 40; j >= 0; j--) {
+        const y = -e + (2 * e * j) / 40;
+        pts.push(`${X(pf.z(i + 1, y))} ${Y(y)}`);
       }
       g += `<path class="ls-g ${a.m.vd < 50 ? 'fl' : 'cr'}" d="M${pts.join('L')}Z"/>`;
     }
     /* 絞り: 今の開きと、開放の開き（破線） */
     const zs = s[st.sys.si].z,
       r = st.rs,
-      R = s[st.sys.si].sd * 1.3;
+      R = pf.edge[st.sys.si];
     g += `<path class="ls-stop" d="M${X(zs)} ${Y(r)}V${Y(R)}M${X(zs)} ${Y(-r)}V${Y(-R)}"/>`;
   } else {
     const zl = st.zs - p.si;
@@ -219,51 +212,46 @@ export function sectionSvg(p: SecIn): { svg: string; label: string; light: Light
   }
   /* センサ（対角の長さ） */
   g += `<path class="ls-sen" d="M${X(st.zs)} ${Y(HALF_DIAG)}V${Y(-HALF_DIAG)}"/>`;
-  /* 光線: 軸上の光束（ピントの面の中心から）と、隅（対角の端）へ向かう光束。物体側の光線はどの波長も
-     同じ（d 線の主光線に合わせる）で、レンズの中で波長ごとに分かれる。光線は SVG ではなく光として描く（lib/optics/light.ts） */
+  /* 光: 軸上の光束（ピントの面の中心から）と、選んでいれば隅（対角の端）へ向かう光束。光線は SVG ではなく光として
+     canvas に描く（section-light.ts） */
   const spec = p.spec && !p.ideal,
-    lw = lightWaves(spec);
-  [0, HALF_DIAG].forEach((h, b) => {
-    if (p.ideal) {
-      light.fans.push({ rays: idealRays(p, h, Xn, Yn, z0), rgb: BEAM[b], sp: (2 * p.a * k) / (NR - 1), clip: 0 });
-      return;
-    }
-    const u = fieldU(st, h),
-      yc = h ? aimChief(st, u, LD) : 0;
-    for (const wv of lw) {
-      const rays: number[][] = [];
-      for (let j = 0; j < NR; j++) {
-        const r = objRay(st, u, 0, fanAt(j) * st.rep, yc);
-        /* 描く範囲の左端（物体がそれより遠いとき）から始める */
-        if (r.z < z0) {
-          const t = (z0 - r.z) / r.dz;
-          r.x += t * r.dx;
-          r.y += t * r.dy;
-          r.z = z0;
-        }
-        const pts = [Xn(r.z), Yn(r.y)];
-        const at = traceFwd(st, r, wv.l, (_i, _x, y, z) => pts.push(Xn(z), Yn(y)));
-        if (at < 0) pts.push(Xn(r.z), Yn(r.y));
-        rays.push(pts);
-      }
-      light.fans.push({ rays, rgb: wv.rgb ?? BEAM[b], sp: (2 * st.rep * k) / (NR - 1), clip: 0 });
-    }
-  });
+    fields = p.corner ? [0, HALF_DIAG] : [0],
+    beams: Beam[] = fields.map((h, b) => {
+      const u = fieldU(st, h);
+      return { u, yc: h && !p.ideal ? aimChief(st, u, LD) : 0, h, rgb: BEAM[b] };
+    });
+  const insets: InsetView[] = [];
   /* センサの付近の拡大図（中心・隅） */
   const cap: string[] = [];
-  [0, HALF_DIAG].forEach((h, i) => {
-    const r = insetSvg(p, insetOf(p, h, spec, lw), i, i ? '隅の像の付近' : '中心の像の付近', lw, light);
+  fields.forEach((h, i) => {
+    const r = insetSvg(p, insetOf(p, h, spec), i, i ? '隅の像の付近' : '中心の像の付近');
     g += r.svg;
     cap.push(r.label);
+    insets.push(r.view);
   });
   const nl = s.filter((x, i) => !x.stop && x.m.nd !== 1 && i < s.length - 1).length;
-  const how = p.ideal ? '' : spec ? `可視光（${SPEC_NM[0]}〜${SPEC_NM.at(-1)} nm）の光として` : 'd 線で';
-  const label = `${p.ideal ? '収差なしの薄いレンズ' : `${st.sys.rx.name}（レンズは ${nl} 枚）`}と光線の断面図。軸上の光束と、像の隅へ向かう光束を${how}描く。下はセンサの付近の拡大図: ${cap.join('。')}`;
+  const how = p.ideal ? '' : spec ? `可視光（400〜700 nm）の光として` : 'd 線で';
+  const label = `${p.ideal ? '収差なしの薄いレンズ' : `${st.sys.rx.name}（レンズは ${nl} 枚）`}と光線の断面図。${p.corner ? '軸上の光束と、像の隅へ向かう光束' : '軸上の光束'}を${how}描く。下はセンサの付近の拡大図: ${cap.join('。')}`;
+  const light: SecLight = {
+    w: SEC.w,
+    h: SEC.h,
+    top: SEC.top,
+    ox,
+    oy,
+    k,
+    st,
+    ideal: p.ideal ? { si: p.si, so: p.so, a: p.a } : null,
+    spec,
+    refl: p.refl,
+    hs: HALF_DIAG,
+    beams,
+    insets,
+  };
   return { svg: g, label, light };
 }
 
 /** 拡大図の光線（センサの面での直線）と、波長ごとの印 */
-function insetOf(p: SecIn, h: number, spec: boolean, lw: Wave[]): Inset {
+function insetOf(p: SecIn, h: number, spec: boolean): Inset {
   const { st } = p;
   const lines: Line[] = [],
     marks: Inset['marks'] = [];
@@ -278,9 +266,9 @@ function insetOf(p: SecIn, h: number, spec: boolean, lw: Wave[]): Inset {
     return traceFwd(st, r, l) < 0 && r.dz > 0 ? { y: r.y, s: r.dy / r.dz } : null;
   };
   let yc = h;
-  lw.forEach((wv, w) => {
+  fitWaves(spec).forEach((l, w) => {
     for (let j = 0; j < NR; j++) {
-      const ln = ray(fanAt(j), wv.l);
+      const ln = ray(fanAt(j), l);
       if (ln) lines.push({ ...ln, w, c: fanAt(j) === 0 });
     }
   });
@@ -301,16 +289,10 @@ function insetOf(p: SecIn, h: number, spec: boolean, lw: Wave[]): Inset {
   return { lines, marks, yc };
 }
 
-function insetSvg(
-  p: SecIn,
-  t: Inset,
-  i: number,
-  title: string,
-  lw: Wave[],
-  light: Light,
-): { svg: string; label: string } {
+function insetSvg(p: SecIn, t: Inset, i: number, title: string): { svg: string; label: string; view: InsetView } {
   const { st } = p;
-  const x0 = 4 + i * (INS.w + INS.gap),
+  const w = p.corner ? INS.w : INS.wide,
+    x0 = 4 + i * (w + INS.gap),
     y0 = INS.y,
     f = st.sys.f;
   /* 横（z）の範囲: 光線が光軸（隅は同じ波長の主光線）と交わる位置と、波長ごとのピントが収まる幅 */
@@ -326,25 +308,25 @@ function insetSvg(
   for (const l of t.lines) for (const dz of [-Lz, Lz]) my = Math.max(my, Math.abs(l.y + l.s * dz - t.yc));
   if (i) for (const m of t.marks) my = Math.max(my, Math.abs(m.v - t.yc) * 1.3);
   const Ly = niceStep(Math.max(my * 1.05, 1e-4));
-  const X = (z: number) => x0 + ((z - st.zs + Lz) / (2 * Lz)) * INS.w,
+  const X = (z: number) => x0 + ((z - st.zs + Lz) / (2 * Lz)) * w,
     Y = (y: number) => y0 + INS.h / 2 - ((y - t.yc) / Ly) * (INS.h / 2);
-  const cx = x0 + INS.w / 2;
-  let g = `<text class="ab-t" x="${x0}" y="${y0 - 4}">${title}</text>`;
-  g += `<rect class="gb" x="${x0}" y="${y0}" width="${INS.w}" height="${INS.h}"/>`;
-  g += `<clipPath id="ls-clip${i}"><rect x="${x0}" y="${y0}" width="${INS.w}" height="${INS.h}"/></clipPath><g clip-path="url(#ls-clip${i})">`;
-  if (!i) g += `<path class="ls-ax" d="M${x0} ${n1(Y(0))}H${x0 + INS.w}"/>`;
+  const cx = x0 + w / 2;
+  let g = `<text class="ab-t" x="${x0}" y="${y0 - 3.5}">${title}</text>`;
+  g += `<rect class="gb" x="${x0}" y="${y0}" width="${w}" height="${INS.h}"/>`;
+  g += `<clipPath id="ls-clip${i}"><rect x="${x0}" y="${y0}" width="${w}" height="${INS.h}"/></clipPath><g clip-path="url(#ls-clip${i})">`;
+  if (!i) g += `<path class="ls-ax" d="M${x0} ${n1(Y(0))}H${x0 + w}"/>`;
   g += `<path class="ls-sen-i" d="M${n1(cx)} ${y0}V${y0 + INS.h}"/>`;
-  /* 光線は光として描く。1 本の明るさは、窓の左端での光線の間隔で決める */
-  const ci = light.clips.push([x0, y0, x0 + INS.w, y0 + INS.h]) - 1,
-    left = t.lines.filter((l) => l.w === 0).map((l) => Y(l.y - l.s * Lz)),
-    sp = left.length > 1 ? Math.max(0.3, (Math.max(...left) - Math.min(...left)) / (NR - 1)) : 0.3;
-  lw.forEach((wv, w) => {
-    const rays = t.lines.filter((l) => l.w === w).map((l) => [x0, Y(l.y - l.s * Lz), x0 + INS.w, Y(l.y + l.s * Lz)]);
-    light.fans.push({ rays, rgb: wv.rgb ?? BEAM[i], sp, clip: ci });
-  });
+  /* 光の明るさは、窓の左端での光束の高さと、レンズを通り抜ける光線の割合で決める */
+  const mid = Math.floor(fitWaves(p.spec && !p.ideal).length / 2),
+    left = t.lines.filter((l) => l.w === mid).map((l) => Y(l.y - l.s * Lz)),
+    span = left.length > 1 ? Math.max(...left) - Math.min(...left) : 0,
+    amp = (Math.max(1, span) * NR) / Math.max(1, left.length);
   /* 波長ごとの印（中心は光軸の上のピントの位置、隅はセンサの上の高さ）と、重ならない所に波長 [nm]（間隔はスマホの大きい字で決める） */
   const at = (v: number) => (i ? Y(v) : X(v));
   const ms = [...t.marks].sort((a, b) => at(a.v) - at(b.v));
+  /* 印がほぼ 1 か所に重なるときは、どの波長の印か読めないので波長を書かない */
+  const gap = i ? 13 : 26,
+    apart = ms.length > 1 && at(ms[ms.length - 1].v) - at(ms[0].v) >= gap;
   let lab = '',
     last = -1e9;
   for (const m of ms) {
@@ -353,8 +335,8 @@ function insetSvg(
       ? `<path class="ls-tk${wcls(m.w)}" d="M${n1(cx - 5)} ${n1(q)}H${n1(cx + 5)}"/>`
       : `<path class="ls-tk${wcls(m.w)}" d="M${n1(q)} ${n1(Y(0) - 5)}V${n1(Y(0) + 5)}"/>`;
     const lo = i ? y0 + 6 : x0 + 8,
-      hi = i ? y0 + INS.h - 1 : x0 + INS.w - 8;
-    if (m.w >= 0 && q - last >= (i ? 13 : 26) && q > lo && q < hi) {
+      hi = i ? y0 + INS.h - 1 : x0 + w - 8;
+    if (apart && q - last >= gap && q > lo && q < hi) {
       const nm = Math.round(SPECTRAL[m.w][1] * 1000);
       lab += i
         ? `<text class="ab-t2 ls-lab" x="${n1(cx + 8)}" y="${n1(q + 3)}">${nm}</text>`
@@ -363,44 +345,14 @@ function insetSvg(
     }
   }
   g += `${lab}</g>`;
-  g += `<text class="ab-t2" x="${x0 + INS.w}" y="${y0 + INS.h + 12}" text-anchor="end">横 ±${num(Lz)} mm・縦 ±${num(Ly * 1000)} µm</text>`;
+  g += `<text class="ab-t2" x="${x0 + w}" y="${y0 + INS.h + 12}" text-anchor="end">横 ±${num(Lz)} mm・縦 ±${num(Ly * 1000)} µm</text>`;
   let label = `${title}（横 ±${num(Lz)} mm、縦 ±${num(Ly * 1000)} µm）`;
   const mv = t.marks.filter((m) => m.w >= 0).map((m) => m.v);
   if (mv.length > 1) {
     const d = Math.max(...mv) - Math.min(...mv);
     label += i ? `、波長による高さの差 ${num(d * 1000)} µm` : `、波長によるピントの差 ${num(d)} mm`;
   }
-  return { svg: g, label };
-}
-
-function idealRays(p: SecIn, h: number, X: (z: number) => number, Y: (y: number) => number, z0: number): number[][] {
-  const { st, si, so, a } = p;
-  const zl = st.zs - si;
-  /* 像の点（センサの上）と、その共役の物点 */
-  const yi = h,
-    yo = so > 0 ? (-yi * so) / si : 0;
-  const out: number[][] = [];
-  for (let j = 0; j < NR; j++) {
-    const ya = fanAt(j) * a;
-    let zs0: number, ys0: number;
-    if (so > 0) {
-      const zo = zl - so;
-      if (zo >= z0) {
-        zs0 = zo;
-        ys0 = yo;
-      } else {
-        zs0 = z0;
-        ys0 = ya + ((yo - ya) * (zl - z0)) / so;
-      }
-    } else {
-      /* 無限遠: 主光線（レンズの中心を通る）と平行 */
-      const sl = yi / si;
-      zs0 = z0;
-      ys0 = ya - sl * (zl - z0);
-    }
-    out.push([X(zs0), Y(ys0), X(zl), Y(ya), X(st.zs), Y(yi)]);
-  }
-  return out;
+  return { svg: g, label, view: { x: x0, y: y0, w, h: INS.h, yc: t.yc, Lz, Ly, amp } };
 }
 
 /* ---------- 収差の図 ---------- */

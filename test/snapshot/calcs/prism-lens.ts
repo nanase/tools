@@ -4,7 +4,7 @@
  * 部品の id は作った順で変わるので出力から外す。ctxbar・render・params・icons・steps は対象外
  */
 import { mulberry32 } from '../../../src/lib/num/rng';
-import { cssOf, enc, LUT, MEAN, mono, spec, weight } from '../../../src/tools/prism-lens/color';
+import { cssOf, enc, LUT, MEAN, mono, spec, weight } from '../../../src/lib/optics/spectral-color';
 import {
   buildEdges,
   clone,

@@ -54,13 +54,18 @@ import Theory from '../tools/lens/Theory.astro';
         <Seg slot="aux" id="p-sw" label="光線の波長" choices={[['spec', '可視光', '400〜700 nm の可視光（20 nm ごとの 16 波長）'], ['d', 'd 線', 'd 線（587.6 nm）だけ']]} value="spec" />
         <div class="sbar">
           <span class="stag sec-d" hidden><i class="sw" aria-hidden="true"></i>CH1 軸上の光束</span>
-          <span class="stag sec-d" hidden><i class="sw c2" aria-hidden="true"></i>CH2 隅への光束</span>
+          <span class="stag sec-d sec-k" hidden><i class="sw c2" aria-hidden="true"></i>CH2 隅への光束</span>
           <span class="stag sec-d" hidden>λ <b>587.6 nm</b></span>
           <span class="stag sec-s"><i class="sw spec" aria-hidden="true"></i>λ <b>400〜700 nm</b>（印は h・g・F・e・d・C・r 線）</span>
           <span class="stag" id="sec-st"></span>
+          <span class="stag sec-n">光線 <b id="sec-n">0.0 万本</b></span>
         </div>
         <div class="scope lsk">
           <div class="lsw"><canvas id="sec-c" aria-hidden="true"></canvas><svg viewBox={`0 0 ${SEC.w} ${SEC.h}`} id="sec" role="img" aria-label="レンズの断面図"></svg></div>
+        </div>
+        <div class="ptab">
+          <ChoiceRow k="bm" name="描く光" sub="写真の中心と隅のどちらに写る光か。隅へ向かう光は、レンズに斜めに入る" choices={[['axis', '中心だけ'], ['both', '中心と隅']]} value="axis" />
+          <ChoiceRow k="rf" name="面での反射" sub="ガラスの面で一部が跳ね返る光。コーティングのないガラスとして計算" choices={[['on', '表示'], ['off', '非表示']]} value="on" />
         </div>
       </Panel>
 

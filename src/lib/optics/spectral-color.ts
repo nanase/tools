@@ -2,7 +2,7 @@
  * 波長の色。CIE 1931 の等色関数の近似（Wyman・Sloan・Shirley 2013）から線形 sRGB にし、負の成分は 0 にする。
  * 白色光は 400〜700 nm を一様に選び、平均が白（各成分 1）になるよう重みを決める
  */
-import { cmf, linearToSrgb, xyzToRgb } from '@lib/gfx/color';
+import { cmf, linearToSrgb, xyzToRgb } from '../gfx/color';
 
 /** 波長 [nm] の線形 sRGB（負の成分は 0） */
 export function spec(l: number): [number, number, number] {
