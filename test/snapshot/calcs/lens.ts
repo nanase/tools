@@ -1,13 +1,13 @@
 /**
  * lens の計算の固定。glass（硝材）・lenses（レンズデータ）・optics（近軸と実光線の追跡・ザイデル）・analysis（スポット・収差の曲線・瞳の表・被写界深度）・
- * light（光の画素への足し合わせ）・plot（図の SVG 文字列）・scene（被写体の 3D 空間）・shader（GLSL の文字列）。
- * 画素は Canvas の偽物で受け、数値の列にして固定する。SVG と GLSL は長さ・ハッシュ・先頭で固定する。
- * render（WebGL）・sky-tex（画像の読み込み）・client・params は対象外（描画・ネットワーク・入力の定義）
+ * section-light（断面図の光の足し込み）・plot（図の SVG 文字列）・scene（被写体の 3D 空間）・shader（GLSL の文字列）。
+ * 光の画像は数値の列にして固定する。SVG と GLSL は長さ・ハッシュ・先頭で固定する。
+ * render（WebGL）・section-view（Canvas）・sky-tex（画像の読み込み）・client・params は対象外（描画・ネットワーク・入力の定義）
  */
 
 import { cmf, hexToLinear, xyzToRgb } from '../../../src/lib/gfx/color';
 import { AIR, CATALOG, glass, LC, LD, LF, model, nAt, SPECTRAL, sellmeier } from '../../../src/lib/optics/glass';
-import { drawLight, type Light, SPEC_NM, SPEC_RGB } from '../../../src/lib/optics/light';
+import { LightBuffer } from '../../../src/lib/optics/light-buffer';
 import { niceStep as nice } from '../../../src/lib/plot/axis';
 import {
   distCurve,
@@ -70,8 +70,9 @@ import {
   type V3,
   WALL,
 } from '../../../src/tools/lens/scene';
+import { profile, type SecLight, SectionTracer } from '../../../src/tools/lens/section-light';
 import { DISPLAY_FRAG, NP, traceFrag, VERT } from '../../../src/tools/lens/shader';
-import { canvas, resetLog, roundNums, type Scenes, str } from '../support';
+import { roundNums, type Scenes, str } from '../support';
 
 /** SVG 文字列: 座標の誤差を丸めてから、長さ・ハッシュ・先頭にする */
 const svgStr = (s: string): string => str(roundNums(s));
@@ -119,35 +120,33 @@ const mk = (v: string, f: number, D: number, N: number, blades = 0): State => fo
 const ray = (r: Ray) => [r.x, r.y, r.z, r.dx, r.dy, r.dz];
 
 /** 図の入力（収差なしの薄いレンズの像距離・物体距離・半径を添える） */
-function secIn(st: State, ideal: boolean, spec: boolean) {
+function secIn(st: State, ideal: boolean, spec: boolean, refl = true, corner = true) {
   const t = thinLens(st.sys.f, st.D, st.N);
-  return { st, ideal, spec, si: t.si, so: t.so, a: t.a };
+  return { st, ideal, spec, refl, corner, si: t.si, so: t.so, a: t.a };
 }
 
-/** 光の画素を、Canvas の偽物に描かせて取り出す */
-function pixels(L: Light, cssW: number): { w: number; h: number; data: Uint8ClampedArray | null } {
-  resetLog();
-  const cv = canvas(cssW, 0),
-    got: { data: Uint8ClampedArray | null } = { data: null };
-  /* putImageData を差し替えて、書き込まれた画素を受け取る */
-  (cv.getContext('2d') as unknown as { putImageData: (d: { data: Uint8ClampedArray }) => void }).putImageData = (d) => {
-    got.data = d.data;
-  };
-  drawLight(cv, L);
-  return { w: cv.width, h: cv.height, data: got.data };
+/** 光を足し込んだ画像（図の 1 単位に 0.5 画素）。環境で最後の桁が変わるので、行を 10 行ずつまとめた和を 4 桁で固定する */
+function lit(L: SecLight) {
+  const buf = new LightBuffer();
+  buf.resize({ createImageData: () => null } as unknown as CanvasRenderingContext2D, L.w / 2, L.h / 2);
+  const t = new SectionTracer(L);
+  t.pass(buf, 300, 0.5, 0.6);
+  const rows = 10 * buf.W * 3,
+    sums: number[] = [];
+  for (let i = 0; i < buf.acc.length; i += rows)
+    sums.push(
+      Number(
+        buf.acc
+          .subarray(i, i + rows)
+          .reduce((a, v) => a + v, 0)
+          .toPrecision(4),
+      ),
+    );
+  return { count: t.count, scale: t.scale, sums };
 }
 
-/** 光の集まりの数値（扇の数・切り抜き・全部の光線の点の列。full なら先頭の 2 つの扇の色と間隔も） */
-function lightSum(L: Light, full: boolean) {
-  return {
-    w: L.w,
-    h: L.h,
-    clips: L.clips,
-    n: L.fans.length,
-    fans: full ? L.fans.slice(0, 2).map((f) => ({ rgb: f.rgb, sp: f.sp, clip: f.clip, rays: f.rays.length })) : [],
-    all: L.fans.flatMap((f) => f.rays.flat()),
-  };
-}
+/** 光の入力の数値（光束・拡大図・座標） */
+const lightSum = ({ st: _st, ...L }: SecLight) => L;
 
 const scenes: Scenes = {
   /* glass */
@@ -438,56 +437,41 @@ const scenes: Scenes = {
     ),
 
   /* light */
-  'light/cmf toRgb SPEC_RGB': () => ({
-    SPEC_NM,
+  'light/cmf toRgb': () => ({
     cmf: [380, 440, 500, 560, 600, 650, 720].map(cmf),
     rgb: [
       [0.95, 1, 1.09],
       [1, 0, 0],
       [0, 0, 0],
     ].map((v) => xyzToRgb(v as V3)),
-    spec: SPEC_RGB.map((c) => [...c]),
-    white: [0, 1, 2].map((k) => SPEC_RGB.reduce((a, c) => a + c[k], 0)),
   }),
   'light/hexRgb': () => ['#000000', '#ffffff', '#f2c230', '#52c4dd', '#808080', '#0a0b0c'].map(hexToLinear),
-  'light/drawLight 手で作った光': () => {
-    const L: Light = {
-      w: 40,
-      h: 30,
-      clips: [[0, 0, 40, 24]],
-      fans: [
-        {
-          rays: [
-            [0, 4, 40, 12],
-            [0, 8, 40, 12],
-            [0, 12, 40, 12],
-            [0, 16, 40, 12],
-            [0, 20, 40, 12],
-          ],
-          rgb: [0.9, 0.5, 0.1],
-          sp: 4,
-          clip: 0,
-        },
-        {
-          rays: [
-            [0, 6, 20, 14, 40, 14],
-            [0, 14, 20, 14, 40, 14.3],
-          ],
-          rgb: [-0.05, 0.4, 1],
-          sp: 8,
-          clip: 0,
-        },
-        { rays: [[0, 1, 40, 1]], rgb: [1, 1, 1], sp: 1, clip: 0 },
-      ],
-    };
-    return { px: pixels(L, 40), empty: pixels({ ...L, fans: [] }, 20), zero: pixels(L, 0) };
+  'light/LightBuffer 線の足し込み': () => {
+    const b = new LightBuffer();
+    b.resize({ createImageData: () => null } as unknown as CanvasRenderingContext2D, 12, 8);
+    b.line(-3, 1, 15, 6, [1, 0.5, 0.25], 1, 0.6);
+    b.line(4, 9, 6, -2, [0.2, 0.4, 1], 2, 1);
+    b.line(0, 4, 12, 4, [1, 1, 1], 1, 0.6, [3, 2, 7, 6]);
+    b.line(5, 5, 5, 5, [1, 1, 1], 1, 0.6);
+    return b.acc;
   },
-  'light/drawLight 断面図の光': () => {
+  'section-light/足し込み': () => {
     const st = mk('triplet', 50, Infinity, 5);
     return {
-      spec: pixels(sectionSvg(secIn(st, false, true)).light, 60),
-      d: pixels(sectionSvg(secIn(st, false, false)).light, 40),
+      spec: lit(sectionSvg(secIn(st, false, true)).light),
+      透過だけ: lit(sectionSvg(secIn(st, false, true, false)).light),
+      中心だけ: lit(sectionSvg(secIn(st, false, true, true, false)).light),
+      d: lit(sectionSvg(secIn(st, false, false)).light),
+      ideal: lit(sectionSvg(secIn(st, true, false)).light),
     };
+  },
+  'section-light/profile': () => {
+    const out: Record<string, unknown> = {};
+    for (const v of ['triplet', 'dgauss', 'wide'] as const) {
+      const p = profile(mk(v, lensOf(v).f0, Infinity, lensOf(v).fno));
+      out[v] = { edge: p.edge, z: p.edge.map((e, i) => [p.z(i, 0), p.z(i, e / 2), p.z(i, e)]) };
+    }
+    return out;
   },
 
   /* plot */
@@ -519,7 +503,7 @@ const scenes: Scenes = {
       out[`${v} ${f} ${D} ${spec ? 'spec' : 'd'} ${ideal ? 'ideal' : 'real'}`] = {
         svg: svgStr(r.svg),
         label: r.label,
-        light: lightSum(r.light, false),
+        light: lightSum(r.light),
       };
     }
     return out;
@@ -527,7 +511,7 @@ const scenes: Scenes = {
   'plot/sectionSvg 理想のレンズ 有限': () => {
     const st = mk('single', 50, 400, 4),
       r = sectionSvg(secIn(st, true, false));
-    return { svg: svgStr(r.svg), label: r.label, light: lightSum(r.light, true) };
+    return { svg: svgStr(r.svg), label: r.label, light: lightSum(r.light) };
   },
   'plot/spotSvg curveSvg': () => {
     const out: Record<string, unknown> = {};

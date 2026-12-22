@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { lcgNr } from '../src/lib/num/rng';
-import { MEAN, spec, weight } from '../src/tools/prism-lens/color';
+import { MEAN, spec, weight } from '../src/lib/optics/spectral-color';
 import {
   buildEdges,
   emit,

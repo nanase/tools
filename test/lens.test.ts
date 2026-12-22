@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CATALOG, LC, LD, LF, model, nAt, SPECTRAL, sellmeier } from '../src/lib/optics/glass';
-import { SPEC_NM, SPEC_RGB } from '../src/lib/optics/light';
+import { LightBuffer } from '../src/lib/optics/light-buffer';
 import { distortion, dof, halfAngle, illum, pupilTable, spot } from '../src/tools/lens/analysis';
 import { LENSES, lensOf } from '../src/tools/lens/lenses';
 import {
@@ -32,6 +32,7 @@ import {
   sceneGlsl,
   spheroid,
 } from '../src/tools/lens/scene';
+import { profile, SectionTracer } from '../src/tools/lens/section-light';
 import { traceFrag } from '../src/tools/lens/shader';
 
 const rel = (a: number, b: number) => Math.abs(a - b) / Math.abs(b);
@@ -338,9 +339,9 @@ describe('図とシェーダ', () => {
   it('SVG に数でない値が入らない', () => {
     const t = thinLens(50, 2000, 4.5);
     for (const s of [
-      sectionSvg({ st, ideal: false, spec: true, si: t.si, so: t.so, a: t.a }).svg,
-      sectionSvg({ st, ideal: false, spec: false, si: t.si, so: t.so, a: t.a }).svg,
-      sectionSvg({ st, ideal: true, spec: true, si: t.si, so: t.so, a: t.a }).svg,
+      sectionSvg({ st, ideal: false, spec: true, refl: true, corner: true, si: t.si, so: t.so, a: t.a }).svg,
+      sectionSvg({ st, ideal: false, spec: false, refl: true, corner: true, si: t.si, so: t.so, a: t.a }).svg,
+      sectionSvg({ st, ideal: true, spec: true, refl: true, corner: true, si: t.si, so: t.so, a: t.a }).svg,
       curveSvg(st).svg,
       spotSvg(
         [0, 0.7, 1].map((k) => spot(st, k * HALF_DIAG, 11)),
@@ -352,29 +353,29 @@ describe('図とシェーダ', () => {
   });
   it('断面図は連続スペクトルの光で描き、拡大図に 7 本の輝線の印を付ける。d 線だけにもできる', () => {
     const t = thinLens(50, 2000, 4.5);
-    const a = sectionSvg({ st, ideal: false, spec: true, si: t.si, so: t.so, a: t.a }),
-      b = sectionSvg({ st, ideal: false, spec: false, si: t.si, so: t.so, a: t.a });
-    /* 光束 2 つ（軸上・隅）と拡大図 2 つ、それぞれ波長の数だけ */
-    expect(a.light.fans).toHaveLength(4 * SPEC_NM.length);
-    expect(b.light.fans).toHaveLength(4);
+    const a = sectionSvg({ st, ideal: false, spec: true, refl: true, corner: true, si: t.si, so: t.so, a: t.a }),
+      b = sectionSvg({ st, ideal: false, spec: false, refl: true, corner: true, si: t.si, so: t.so, a: t.a });
     for (const [n] of SPECTRAL) expect(a.svg).toContain(`ls-tk s-${n}`);
-    for (const L of [a.light, b.light])
-      for (const f of L.fans) {
-        expect(f.sp).toBeGreaterThan(0);
-        for (const r of f.rays) for (const v of r) expect(Number.isFinite(v)).toBe(true);
-      }
-  });
-  it('断面図の光の色: 全部の波長を足すと白、短い波長は青、長い波長は赤', () => {
-    for (let k = 0; k < 3; k++) expect(SPEC_RGB.reduce((s, c) => s + c[k], 0)).toBeCloseTo(1, 10);
-    const blue = SPEC_RGB[SPEC_NM.indexOf(460)],
-      red = SPEC_RGB[SPEC_NM.indexOf(640)];
-    expect(blue[2]).toBeGreaterThan(Math.max(blue[0], blue[1]));
-    expect(red[0]).toBeGreaterThan(Math.max(red[1], red[2]));
+    expect(b.svg).not.toContain('ls-tk s-');
+    for (const L of [a.light, b.light]) {
+      expect(L.beams).toHaveLength(2);
+      expect(L.insets).toHaveLength(2);
+      for (const v of L.insets) for (const x of Object.values(v)) expect(Number.isFinite(x)).toBe(true);
+    }
   });
   it('単レンズの軸上色収差（h 線と r 線のピントの差）は近軸の見積もりに近い', () => {
     const s1 = focus(build(lensOf('single'), 50), Infinity, 4, 0);
     const t = thinLens(50, Infinity, 4);
-    const lab = sectionSvg({ st: s1, ideal: false, spec: true, si: t.si, so: t.so, a: t.a }).label;
+    const lab = sectionSvg({
+      st: s1,
+      ideal: false,
+      spec: true,
+      refl: true,
+      corner: true,
+      si: t.si,
+      so: t.so,
+      a: t.a,
+    }).label;
     const m = lab.match(/波長によるピントの差 ([\d.]+) mm/);
     /* N-BK7 の f 50 mm: h 線と r 線のピントの差はおよそ f·(n_h − n_r)/(n_d − 1) ≈ 1.3 mm */
     expect(m).not.toBeNull();
@@ -386,5 +387,82 @@ describe('図とシェーダ', () => {
     expect(g).toContain('#define NS 11');
     expect(g).not.toMatch(/NaN|Infinity|undefined/);
     expect(sceneGlsl()).toContain(`const int NB = ${BOARDS.length};`);
+  });
+});
+
+describe('断面図の光', () => {
+  /** 光を足し込んだ画像。画素は図の 1 単位に 1 つ */
+  const lit = (id: 'single' | 'dgauss' | 'wide', N: number, o: { spec: boolean; refl: boolean; ideal?: boolean }) => {
+    const st = focus(build(lensOf(id), 50), Infinity, N, 7),
+      t = thinLens(50, Infinity, N),
+      L = sectionSvg({
+        st,
+        ideal: !!o.ideal,
+        spec: o.spec,
+        refl: o.refl,
+        corner: true,
+        si: t.si,
+        so: t.so,
+        a: t.a,
+      }).light,
+      buf = new LightBuffer();
+    buf.resize({ createImageData: () => ({ data: [] }) } as unknown as CanvasRenderingContext2D, L.w, L.h);
+    const tr = new SectionTracer(L);
+    tr.pass(buf, 3000, 1, 0.6);
+    /** 図の列 x（レンズの図の中）の光の量の和 */
+    const col = (z: number, k: number) => {
+      const x = Math.round(L.ox + z * L.k);
+      let v = 0;
+      for (let y = 0; y < L.top; y++) v += buf.acc[(y * L.w + x) * 3 + k];
+      return v * tr.scale;
+    };
+    return { st, L, buf, col };
+  };
+  it('反射を描かなければ、けられのない光束の光の量はレンズの前後で変わらない', () => {
+    const { st, col } = lit('single', 8, { spec: true, refl: false });
+    for (const k of [0, 1, 2]) {
+      const a = col(-5, k);
+      expect(a).toBeGreaterThan(0);
+      expect(Math.abs(col(st.zs * 0.3, k) / a - 1)).toBeLessThan(0.03);
+    }
+  });
+  it('反射を描くと、2 つの面で 4 % ずつ減った光がセンサへ向かい、前には跳ね返った光が足される', () => {
+    const on = lit('single', 8, { spec: false, refl: true }),
+      off = lit('single', 8, { spec: false, refl: false });
+    const r = on.col(on.st.zs * 0.3, 0) / off.col(off.st.zs * 0.3, 0);
+    expect(r).toBeGreaterThan(0.9);
+    expect(r).toBeLessThan(0.94);
+    expect(on.col(-2, 0) / off.col(-2, 0)).toBeGreaterThan(1.04);
+  });
+  it('中心だけにすると、軸上の光束と中心の拡大図だけを描き、レンズの図の位置は変わらない', () => {
+    const st = focus(build(lensOf('dgauss'), 50), Infinity, 2.8, 7),
+      t = thinLens(50, Infinity, 2.8),
+      [one, both] = [false, true].map((corner) =>
+        sectionSvg({ st, ideal: false, spec: true, refl: true, corner, si: t.si, so: t.so, a: t.a }),
+      );
+    expect(one.light.beams.map((b) => b.h)).toEqual([0]);
+    expect(one.light.insets).toHaveLength(1);
+    expect(one.svg).not.toContain('隅の像の付近');
+    expect(both.svg).toContain('隅の像の付近');
+    expect([one.light.ox, one.light.oy, one.light.k]).toEqual([both.light.ox, both.light.oy, both.light.k]);
+  });
+  it('どの設定でも、画像に数でない値や負の値が入らない', () => {
+    for (const id of ['single', 'dgauss', 'wide'] as const)
+      for (const o of [
+        { spec: true, refl: true },
+        { spec: false, refl: true },
+        { spec: true, refl: false, ideal: true },
+      ]) {
+        const { buf } = lit(id, lensOf(id).fno, o);
+        expect(buf.acc.every((v) => Number.isFinite(v) && v >= 0)).toBe(true);
+        expect(buf.acc.some((v) => v > 0)).toBe(true);
+      }
+  });
+  it('ダブルガウスの絞りの前後の面は、縁が絞りの面を越えない', () => {
+    const { st } = lit('dgauss', 2.8, { spec: false, refl: false }),
+      { s, si } = st.sys,
+      p = profile(st);
+    expect(p.z(si - 1, p.edge[si - 1])).toBeLessThan(s[si].z);
+    expect(p.z(si + 1, p.edge[si + 1])).toBeGreaterThan(s[si].z);
   });
 });

@@ -1,8 +1,9 @@
 /**
- * プリズムとレンズのページの描画。光線を浮動小数の画像に足し込み（線の太さの分だけ画素に配る）、
- * 1 − exp(−v) で明るさを丸めて黒地に出す。部品と選んだ印はその上に Canvas 2D で描く
+ * プリズムとレンズのページの描画。光線は浮動小数の画像（lib/optics/light-buffer.ts）に足し込んで黒地に出す。
+ * 部品と選んだ印はその上に Canvas 2D で描く
  */
-import { cssOf, enc, LUT } from './color';
+import { LightBuffer } from '@lib/optics/light-buffer';
+import { cssOf, enc } from '@lib/optics/spectral-color';
 import { type Edge, geom, isSource, knob, type Part, radius, toWorld } from './optics';
 
 /** 図の座標（0.1 mm）と画面の対応 */
@@ -18,73 +19,18 @@ export const KNOB_GAP = 18;
 const ACC = '#ff8a4c';
 const NB = 90;
 
-export class Light {
-  W = 0;
-  H = 0;
-  acc = new Float32Array(0);
-  img: ImageData | null = null;
+export class Light extends LightBuffer {
   /** 足し込んだ回数（1 回は光源ごとに N 本） */
   passes = 0;
   rays = 0;
   /** スクリーンに当たった光（部品の id ごとに 90 区間 × RGB） */
   bins = new Map<number, Float32Array>();
 
-  resize(ctx: CanvasRenderingContext2D, W: number, H: number): void {
-    this.W = W;
-    this.H = H;
-    this.acc = new Float32Array(W * H * 3);
-    this.img = ctx.createImageData(W, H);
-    this.clear();
-  }
-  clear(): void {
-    this.acc.fill(0);
+  override clear(): void {
+    super.clear();
     this.bins.clear();
     this.passes = 0;
     this.rays = 0;
-  }
-  /** 線分を足し込む（座標は画素、hw は太さの半分）。長さあたりの強さが I になるよう、列ごとに配る */
-  line(x0: number, y0: number, x1: number, y1: number, w: readonly number[], I: number, hw: number): void {
-    let dx = x1 - x0,
-      dy = y1 - y0;
-    const steep = Math.abs(dy) > Math.abs(dx);
-    if (steep) {
-      [x0, y0] = [y0, x0];
-      [x1, y1] = [y1, x1];
-    }
-    if (x0 > x1) {
-      [x0, x1] = [x1, x0];
-      [y0, y1] = [y1, y0];
-    }
-    dx = x1 - x0;
-    dy = y1 - y0;
-    if (dx < 1e-6) return;
-    const { W, H, acc } = this,
-      sl = dy / dx,
-      len = Math.sqrt(1 + sl * sl),
-      hm = hw * len,
-      XM = steep ? H : W,
-      YM = steep ? W : H,
-      xs = Math.max(0, Math.ceil(x0)),
-      xe = Math.min(XM - 1, Math.floor(x1)),
-      k = (I * len) / (2 * hm),
-      wr = w[0] * k,
-      wg = w[1] * k,
-      wb = w[2] * k;
-    for (let x = xs; x <= xe; x++) {
-      const y = y0 + sl * (x - x0),
-        a = y - hm,
-        b = y + hm,
-        p0 = Math.max(0, Math.floor(a)),
-        p1 = Math.min(YM - 1, Math.floor(b));
-      for (let p = p0; p <= p1; p++) {
-        const cov = Math.min(b, p + 1) - Math.max(a, p);
-        if (cov <= 0) continue;
-        const i = (steep ? x * W + p : p * W + x) * 3;
-        acc[i] += wr * cov;
-        acc[i + 1] += wg * cov;
-        acc[i + 2] += wb * cov;
-      }
-    }
   }
   /** スクリーンに当たった光を足す */
   screen(e: Edge, s: number, w: readonly number[], I: number): void {
@@ -101,26 +47,6 @@ export class Light {
       [i0 + 1, fr],
     ])
       if (i >= 0 && i < NB) for (let k = 0; k < 3; k++) b[i * 3 + k] += w[k] * I * t;
-  }
-  /** 画像に出す（scale は明るさの倍率） */
-  present(ctx: CanvasRenderingContext2D, scale: number): void {
-    const img = this.img;
-    if (!img) return;
-    const d = img.data,
-      n = this.W * this.H,
-      acc = this.acc,
-      sc = scale * 256;
-    for (let i = 0, j = 0, q = 0; i < n; i++, j += 3, q += 4) {
-      let v = acc[j] * sc;
-      d[q] = LUT[v > 2047 ? 2047 : v | 0];
-      v = acc[j + 1] * sc;
-      d[q + 1] = LUT[v > 2047 ? 2047 : v | 0];
-      v = acc[j + 2] * sc;
-      d[q + 2] = LUT[v > 2047 ? 2047 : v | 0];
-      d[q + 3] = 255;
-    }
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.putImageData(img, 0, 0);
   }
 }
 

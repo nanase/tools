@@ -5,7 +5,6 @@
 import { onContextLoss } from '@lib/gfx/context-loss';
 import { fmtR } from '@lib/num/format';
 import { LD } from '@lib/optics/glass';
-import { drawLight, type Light } from '@lib/optics/light';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, esc, writeHtml as html, setText as txt } from '@lib/ui/dom';
@@ -39,6 +38,7 @@ import { angR, FNUM, FOCUS, FSTOPS, INF, type Key, mT, PARAMS, sig } from './par
 import { curveSvg, mapDynamic, mapLabel, sectionSvg, spotSvg } from './plot';
 import { type LensU, Renderer, type ViewU } from './render';
 import { angRadius, basis, bodyFrame, EYE, intersect, SKY, type V3 } from './scene';
+import { SectionView } from './section-view';
 import { loadSky } from './sky-tex';
 
 /** 計算結果の値（末尾の 0 を残す）と単位 */
@@ -66,6 +66,8 @@ const tod$ = new Choice<'day' | 'dusk' | 'night'>($('#p-tod'), () => later());
 const gd$ = new Choice($('#p-gd'), () => later());
 const av$ = new Choice($('#p-av'), () => drawAbr());
 const sw$ = new Choice($('#p-sw'), () => later());
+const bm$ = new Choice($('#p-bm'), () => later());
+const rf$ = new Choice($('#p-rf'), () => later());
 /** ピント合わせ: AF は向き・焦点距離・レンズが変わるたびに枠の点に合わせ直す。MF は撮影距離のまま */
 const fm$ = new Choice($('#p-fm'), () => {
   afKey = '';
@@ -241,7 +243,7 @@ function update(): void {
   else coc(v.coc);
   afState();
   drawMap();
-  const k3 = `${stKey}|${cmp$.value}|${sw$.value}`;
+  const k3 = `${stKey}|${cmp$.value}|${sw$.value}|${rf$.value}|${bm$.value}`;
   if (k3 !== secKey) {
     secKey = k3;
     drawSection();
@@ -337,11 +339,8 @@ function halfAngleCached(): number {
   return haVal;
 }
 
-/* 断面図の光。図の幅が変わったら、画素の数を合わせて描き直す */
-let secLight: Light | null = null;
-new ResizeObserver(() => {
-  if (secLight) drawLight($('#sec-c'), secLight);
-}).observe($('#sec-c'));
+/* 断面図の光。足し込みは section-view.ts が進める */
+const secView = new SectionView($<HTMLCanvasElement>('#sec-c'), (n) => txt('#sec-n', `${(n / 1e4).toFixed(1)} 万本`));
 
 function drawSection(): void {
   if (!st) return;
@@ -349,15 +348,17 @@ function drawSection(): void {
     id = thinLens(v.f, st.D, v.N);
   const ideal = cmp$.value === 'ideal';
   const spec = sw$.value === 'spec';
-  const p = sectionSvg({ st, ideal, spec, si: id.si, so: id.so, a: id.a });
+  rf$.setOff(ideal, '収差なしでは使いません');
+  const corner = bm$.value === 'both';
+  const p = sectionSvg({ st, ideal, spec, refl: rf$.value === 'on', corner, si: id.si, so: id.so, a: id.a });
   html('#sec', p.svg);
-  secLight = p.light;
-  drawLight($('#sec-c'), p.light);
+  secView.set(p.light);
   $('#sec').setAttribute('aria-label', p.label);
   txt('#sec-st', ideal ? '収差なし' : `${st.sys.rx.name}`);
   /* 凡例: 可視光のときは波長の帯、d 線だけのときは光束の色 */
   const many = spec && !ideal;
-  for (const e of document.querySelectorAll<HTMLElement>('.sec-d')) e.hidden = many;
+  for (const e of document.querySelectorAll<HTMLElement>('.sec-d'))
+    e.hidden = many || (!corner && e.classList.contains('sec-k'));
   for (const e of document.querySelectorAll<HTMLElement>('.sec-s')) e.hidden = !many;
 }
 
