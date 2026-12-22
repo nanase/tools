@@ -6,9 +6,13 @@ import { Choice } from '@lib/ui/choice';
 import { $, $$, esc, writeHtml as html, writeText as txt } from '@lib/ui/dom';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
-import { SH, SW } from '@lib/ui/scope';
+import { DV, SH, SW } from '@lib/ui/scope';
 import { svgPt } from '@lib/ui/svg-point';
 import { Toggle } from '@lib/ui/toggle';
+import { az0, type Board, board, camera, EL0, marks } from './board';
+import { BoardView } from './board-gl';
+import { LIFT_GLSL } from './board-lift';
+import { TOP_GLSL } from './board-top';
 import { C0, fRes, nearE24, nMax, type Shape, shapeOf } from './coil';
 import { type Cand, search } from './design';
 import { type Conn, calcStack, gapsText, type Stack, type Stacked, stackFor, stackOf } from './layers';
@@ -28,7 +32,7 @@ import {
   wLimit,
   wPatch,
 } from './params';
-import { coil3d, figPlot, frPlot, frRead } from './plot';
+import { coil3d, figPlot, frPlot, frRead, label3d } from './plot';
 
 initToolPage();
 
@@ -42,6 +46,8 @@ let S: Stacked | null = null;
 /** 条件から探す: 準備ができたか、最後に探したときの基板と周波数の設定 */
 let findOn = false,
   findKey = '';
+/** 真上から見た図の描画。初めて開くまでは null */
+let figTop: BoardFig | null = null;
 
 /* ---------- 計算と描画 ---------- */
 function compute(v: Record<Key, number>): void {
@@ -84,7 +90,7 @@ function compute(v: Record<Key, number>): void {
   txt('#o-cs', `E24 の ${fmtF(ce, 3)} なら ${fmtR(fRes(r.L, ce), 'Hz', 4)}`);
   html('#o-bw', ro(r.bw, 'Hz', 3));
   showSrf(r);
-  drawFig(r, v.w, v.s);
+  drawFig(r);
   draw3d();
   /* 探す条件のうち基板と周波数の設定が変わったときだけ探し直す */
   const fk = `${v.f}|${v.t}|${stack.v}|${conn}`;
@@ -120,16 +126,53 @@ function showSrf(r: Stacked): void {
   );
 }
 
+/* ---------- 基板の図（WebGL2） ---------- */
+/**
+ * 図を WebGL2 で描く部品を用意する。使えないとき・途中で描けなくなったときは null になり、SVG の図に切り替えて redraw を呼ぶ。
+ * root の pcb-gl は、WebGL2 で描いている間だけ付ける
+ */
+class BoardFig {
+  view: BoardView | null = null;
+  constructor(cv: string, root: string, busy: string, glsl: string, vw: number, redraw: () => void) {
+    const end = () => {
+      $(busy).hidden = true;
+    };
+    try {
+      this.view = new BoardView($<HTMLCanvasElement>(cv), glsl, vw, {
+        ready: end,
+        fail: () => {
+          this.view = null;
+          $(root).classList.remove('pcb-gl');
+          end();
+          redraw();
+        },
+      });
+      $(root).classList.add('pcb-gl');
+    } catch {
+      end();
+    }
+  }
+}
+const boardOf = (r: Stacked): Board =>
+  board({ sh: shape, n: r.n, dout: r.d * 1e3, w: r.w * 1e3, s: r.s * 1e3, st: stack, conn });
+
 /* ---------- 3D（斜めから見た図）: ドラッグで回し、ホイールかピンチで拡大縮小する ---------- */
-const AZ0 = -0.55,
-  EL0 = 0.62;
-let az = AZ0,
+let az = 0,
   el = EL0,
   zoom = 1;
+const fig3 = new BoardFig('#c3g', '#c3w', '#c3busy', LIFT_GLSL, 400, draw3d);
 function draw3d(): void {
   if (!S) return;
-  const r = S,
-    p = coil3d({ sh: shape, n: r.n, dout: r.d * 1e3, w: r.w * 1e3, s: r.s * 1e3, st: stack, conn, az, el, zoom });
+  const b = boardOf(S),
+    v = { sh: shape, n: S.n, dout: S.d * 1e3, w: S.w * 1e3, s: S.s * 1e3, st: stack, conn };
+  if (fig3.view) {
+    const c = camera(b, { az, el, zoom });
+    fig3.view.draw(b, c);
+    html('#c3d-g', marks(b, c, v.dout));
+    $('#c3d').setAttribute('aria-label', label3d(v));
+    return;
+  }
+  const p = coil3d({ ...v, az: az + az0(b), el, zoom });
   html('#c3d-g', p.svg);
   $('#c3d').setAttribute('aria-label', p.label);
 }
@@ -190,22 +233,42 @@ function draw3d(): void {
     { passive: false },
   );
   $('#c3home').addEventListener('click', () => {
-    az = AZ0;
+    az = 0;
     el = EL0;
     zoom = 1;
     draw3d();
   });
-  const cur = $('#c3cur');
-  new Toggle(cur, { onChange: (on) => $('#c3w').classList.toggle('nocur', !on) });
+  const cur = new Toggle($('#c3cur'), {
+    onChange: (on) => {
+      $('#c3w').classList.toggle('nocur', !on);
+      fig3.view?.current(on);
+    },
+  });
+  fig3.view?.current(cur.on);
 }
 new Choice($('#fview'), (v) => {
   $('#v3d').hidden = v !== '3d';
   $('#vtop').hidden = v !== 'top';
+  /* 真上から見た図は、初めて開いたときに用意する */
+  if (v === 'top' && !figTop) {
+    figTop = new BoardFig('#fg-gl', '#vtop', '#fg-busy', TOP_GLSL, 412, () => S && drawFig(S));
+    if (S) drawFig(S);
+  }
 });
 
 /* ---------- コイルの形 ---------- */
-function drawFig(r: Stacked, w: number, s: number): void {
-  const p = figPlot({ sh: shape, n: r.n, dout: r.d * 1e3, din: r.din * 1e3, w, s });
+function drawFig(r: Stacked): void {
+  const w = r.w * 1e3,
+    s = r.s * 1e3,
+    dout = r.d * 1e3,
+    p = figPlot({ sh: shape, n: r.n, dout, din: r.din * 1e3, w, s });
+  if (figTop?.view) {
+    /* 1 層目だけを、方眼と同じ縮尺で真上から見る。細い配線でも端子の丸が見えるようにする */
+    const sc = (dout / 2 / p.dv) * DV,
+      b = boardOf(r);
+    b.termR = Math.min(b.padMax, Math.max(b.termR, 2.6 / sc));
+    figTop.view.draw(b, { ca: 1, sa: 0, ce: 0, se: 1, sc, mid: 0 });
+  }
   const coil = $('#fg-coil');
   coil.setAttribute('d', p.coil);
   coil.style.strokeWidth = p.width;

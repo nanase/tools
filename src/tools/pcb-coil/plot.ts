@@ -291,6 +291,17 @@ export function layerPaths(P: readonly P2[], nl: number, conn: Conn, k = 0, p = 
   return { paths, vias };
 }
 
+/** 立体の図の読み上げの説明 */
+export function label3d({ sh, n, dout, w, s, st, conn }: Omit<View3d, 'az' | 'el' | 'zoom'>): string {
+  return (
+    `${sh.ab}の渦巻きコイルを斜めから見た図。${n} 巻、外径 ${mmT(dout)}、配線の幅 ${mmT(w)}、間隔 ${mmT(s)}。` +
+    (st.n > 1
+      ? `${st.n} 層を${conn === 'ser' ? '直列につなぎ、次の層は前の層を鏡に映した形で内側と外側で交互につなぐ' : '並列につなぎ、外側と内側の端で全層をつなぐ'}。`
+      : '') +
+    '電流は端子 A から B へ、どの層も表面から見て時計回りに流れる。'
+  );
+}
+
 /** 厚さの向きの拡大率: 外径で決め（1〜10 倍）、基板の厚さの違いはそのまま比に出る */
 export const thickScale = (dout: number): number => Math.min(10, Math.max(1, (dout * 0.25) / 1.6));
 
@@ -385,11 +396,5 @@ export function coil3d(v: View3d): Plot3d {
     o += term(P[0], zs[0], 'A') + term(last[last.length - 1], zs[nl - 1], 'B');
   }
   o += `<text class="ex" x="10" y="270">厚さ ×${sig(ex, 2)}</text>`;
-  const label =
-    `${sh.ab}の渦巻きコイルを斜めから見た図。${n} 巻、外径 ${mmT(dout)}、配線の幅 ${mmT(w)}、間隔 ${mmT(s)}。` +
-    (nl > 1
-      ? `${nl} 層を${conn === 'ser' ? '直列につなぎ、次の層は前の層を鏡に映した形で内側と外側で交互につなぐ' : '並列につなぎ、外側と内側の端で全層をつなぐ'}。`
-      : '') +
-    '電流は端子 A から B へ、どの層も表面から見て時計回りに流れる。';
-  return { svg: o, label };
+  return { svg: o, label: label3d(v) };
 }
