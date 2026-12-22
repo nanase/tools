@@ -37,6 +37,8 @@ export interface DrawOpt {
   say: string;
   /** NIL の葉を描く */
   nil: boolean;
+  /** 追加の工程の初めで、まだ 1 手も進めていない（空の木に案内を出す） */
+  start: boolean;
 }
 
 const C = {
@@ -104,14 +106,11 @@ function text(
 const narrowOf = (W: number): boolean => W < 620;
 /** 比較の枠の図の高さ */
 const CMP_H = 236;
-/** 段の間を詰めずに描く段数の上限（二分探索木は伸びるので、この先は段の間を詰める） */
-const MAX_ROWS = 9;
-const TOP = 76;
-const BOTTOM = 40;
-function oneHeight(W: number, t: Trace): number {
-  const rows = Math.max(3, Math.min(MAX_ROWS, t.maxH));
-  return Math.max(narrowOf(W) ? 360 : 420, TOP + (rows - 1) * (narrowOf(W) ? 52 : 60) + BOTTOM + 24);
-}
+/** 根の丸の中心と、木の下端から図の下端まで */
+const TOP = 78;
+const BOTTOM = 46;
+/** 図の高さ。木の段数によらず一定にし、深い木は段の間を詰める */
+const oneHeight = (W: number): number => (W < 480 ? 340 : narrowOf(W) ? 440 : 484);
 
 /* ---------- 動き ---------- */
 const tw = new Tweener();
@@ -155,10 +154,13 @@ function drawTree(g: CanvasRenderingContext2D, c: Cell, f: Frame, Z: Rect, o: Tr
     N = s.order.length,
     rows = Math.max(3, t.maxH),
     sp = Math.min(o.mini ? 40 : 70, Z.w / Math.max(N, o.mini ? 6 : 8)),
-    dy = Math.min(o.mini ? 40 : narrowOf(Z.w) ? 52 : 60, Z.h / Math.max(rows - 1, 1)),
-    r = Math.max(2.5, Math.min(o.mini ? 9 : 15, sp * 0.44, dy * 0.42)),
+    dy = Math.min(o.mini ? 40 : narrowOf(Z.w) ? 56 : 74, Z.h / Math.max(rows - 1, 1)),
+    /* 中順で隣り合うノードは必ず深さが違うので、丸は横の間隔より大きくしても重ならない */
+    r = Math.max(2.5, Math.min(o.mini ? 10.5 : 17, sp * 0.86, dy * 0.4)),
     x0 = Z.x + (Z.w - N * sp) / 2,
-    size = o.mini ? (r >= 9 ? 12 : 0) : r >= 13 ? 15 : r >= 10.5 ? 13 : 0,
+    size = r >= 15 ? 15 : r >= 12 ? 13.5 : r >= 8.6 ? 11.5 : o.mini && r >= 6.4 ? 9.5 : 0,
+    /** 段の間が狭い木では、札を小さくしてノードから離す */
+    tight = dy < 54,
     P = new Map<number, { x: number; y: number }>();
   s.order.forEach((k, i) => {
     P.set(k, tw.move(c.pos, `n${k}`, x0 + (i + 0.5) * sp, Z.y + s.depth[k] * dy, { from: ['q'] }));
@@ -169,7 +171,10 @@ function drawTree(g: CanvasRenderingContext2D, c: Cell, f: Frame, Z: Rect, o: Tr
     if (k === h) return 'self';
     return s.parent[k] === h || s.parent[h] === k ? 'kin' : '';
   };
-  /* 枝。赤が続く枝は破線 */
+  /* 根から今のノードまでの道 */
+  const path = new Set<number>();
+  for (let k = f.cur?.at ?? null; k !== null; k = s.parent[k] ?? null) path.add(k);
+  /* 枝。赤が続く枝は破線、今の道は太い線 */
   g.lineCap = 'round';
   for (const k of s.order) {
     const n = f.N[k],
@@ -177,10 +182,11 @@ function drawTree(g: CanvasRenderingContext2D, c: Cell, f: Frame, Z: Rect, o: Tr
     for (const ch of [n.l, n.r]) {
       if (ch === null) continue;
       const b = P.get(ch) as { x: number; y: number },
-        rr = n.c === 1 && f.N[ch].c === 1;
+        rr = n.c === 1 && f.N[ch].c === 1,
+        on = path.has(k) && path.has(ch);
       g.setLineDash(rr ? [5, 4] : []);
-      g.strokeStyle = rr ? C.bad : C.line;
-      g.lineWidth = rr ? 3 : o.mini ? 1.2 : 1.6;
+      g.strokeStyle = rr ? C.bad : on ? C.cmp : C.line;
+      g.lineWidth = rr ? 3 : on ? (o.mini ? 2.4 : 4) : o.mini ? 1.2 : 1.6;
       g.beginPath();
       g.moveTo(a.x, a.y);
       g.lineTo(b.x, b.y);
@@ -190,7 +196,7 @@ function drawTree(g: CanvasRenderingContext2D, c: Cell, f: Frame, Z: Rect, o: Tr
   g.setLineDash([]);
   /* NIL の葉。黒の高さを数えるときの終わり */
   if (o.nil && r >= 6) {
-    const q = Math.max(3, r * 0.4);
+    const q = Math.max(2.5, Math.min(r * 0.34, sp * 0.36));
     for (const k of s.order) {
       const n = f.N[k],
         a = P.get(k) as { x: number; y: number };
@@ -199,12 +205,12 @@ function drawTree(g: CanvasRenderingContext2D, c: Cell, f: Frame, Z: Rect, o: Tr
         [n.r, 1],
       ] as const) {
         if (ch !== null) continue;
-        const x = a.x + sd * r * 0.95,
-          y = a.y + r * 2.2;
+        const x = a.x + sd * Math.min(r * 0.95, sp * 0.5),
+          y = a.y + r + q + 7;
         g.strokeStyle = C.line;
         g.lineWidth = 1;
         g.beginPath();
-        g.moveTo(a.x + sd * r * 0.5, a.y + r * 0.85);
+        g.moveTo(a.x + sd * Math.min(r * 0.5, sp * 0.3), a.y + r * 0.9);
         g.lineTo(x, y - q);
         g.stroke();
         g.fillStyle = C.blk;
@@ -245,7 +251,8 @@ function drawTree(g: CanvasRenderingContext2D, c: Cell, f: Frame, Z: Rect, o: Tr
       g.stroke();
     }
     const w = o.mini ? 2.2 : 3;
-    if (f.cmp.includes(k)) ring(a.x, a.y, r + w + 0.5, C.cmp, w);
+    /* 見つけたノードは緑だけにする */
+    if (f.cmp.includes(k) && !got) ring(a.x, a.y, r + w + 0.5, C.cmp, w);
     if (f.mov.includes(k)) ring(a.x, a.y, r + w + 0.5, C.mov, w);
     if (f.bad.includes(k)) ring(a.x, a.y, r + w + 0.5, C.bad, w * 0.85, [4, 3]);
     if (kin) ring(a.x, a.y, r + 7, kin === 'self' ? C.accent : C.ink, 2);
@@ -257,22 +264,22 @@ function drawTree(g: CanvasRenderingContext2D, c: Cell, f: Frame, Z: Rect, o: Tr
   }
   if (!o.mini && f.root !== null && size) {
     const a = P.get(f.root) as { x: number; y: number };
-    text(g, '根', a.x - r - 8, a.y + 0.5, C.ink2, 13, 700, 'right');
+    text(g, '根', a.x, a.y - r - 15, C.ink2, 13, 700);
   }
   /* 札: 入れるキーは塗り、探しているキーは枠だけに「?」 */
   if (f.cur && !o.mini) {
     const cur = f.cur,
       at = cur.at !== null ? P.get(cur.at) : undefined,
       label = String(cur.k),
-      fs = 15;
+      fs = tight ? 13.5 : 15;
     g.font = `700 ${fs}px ${C.sans}`;
     const bw = Math.max(28, g.measureText(label).width + 12),
-      bh = 24,
+      bh = tight ? 19 : 24,
       mark = cur.q ? 16 : 0,
       /* ノードの右上に置く。右端からはみ出すときは左上 */
       right = at ? at.x + r + 4 : Z.x + Z.w / 2 - (bw + mark) / 2,
       tx = at && right + bw + mark > Z.x + Z.w + 12 ? at.x - r - 4 - bw - mark : right,
-      ty = at ? at.y - r - bh + 4 : Z.y - bh - 8,
+      ty = at ? at.y - (tight ? bh + 3 : r + bh - 4) : Z.y - bh - 8,
       Q = tw.move(c.pos, 'q', tx, ty);
     if (cur.q) {
       g.fillStyle = C.screen;
@@ -291,33 +298,56 @@ function drawTree(g: CanvasRenderingContext2D, c: Cell, f: Frame, Z: Rect, o: Tr
 }
 
 /* ---------- 全体 ---------- */
-/** 右上の待機中のキー */
-function drawWaiting(g: CanvasRenderingContext2D, t: Trace, f: Frame, W: number): void {
+/** 右上の待機中のキー。x0 から右端までに入る数だけ並べ、後のキーほど薄くする */
+function drawWaiting(g: CanvasRenderingContext2D, t: Trace, f: Frame, x0: number, x1: number): void {
   if (f.s !== 0) return;
   const rest = t.keys.slice(f.next + (f.cur && !f.cur.q ? 1 : 0));
   if (!rest.length) return;
-  let x = W - 14;
-  if (!narrowOf(W))
-    for (let i = Math.min(6, rest.length) - 1; i >= 0; i--) {
-      x -= 34;
-      g.strokeStyle = C.wait;
-      g.lineWidth = 1.2;
-      g.strokeRect(x, 8, 31, 24);
-      text(g, String(rest[i]), x + 15.5, 20.5, C.ink2, 13, 500);
-    }
-  text(g, `待機中 ${rest.length}`, x - (narrowOf(W) ? 0 : 8), 20.5, C.ink2, 13, 500, 'right');
+  const y = 21;
+  g.font = `500 13px ${C.sans}`;
+  const lw = g.measureText('待機中 99').width + 10,
+    m = Math.max(0, Math.min(rest.length, Math.floor((x1 - x0 - lw) / 31)));
+  let x = x1;
+  for (let i = m - 1; i >= 0; i--) {
+    x -= 31;
+    g.globalAlpha = Math.max(0.28, 1 - i * 0.09);
+    g.strokeStyle = C.wait;
+    g.lineWidth = 1.2;
+    g.beginPath();
+    g.roundRect(x + 1, y - 11, 28, 22, 4);
+    g.stroke();
+    text(g, String(rest[i]), x + 15, y + 0.5, i ? C.ink2 : C.ink, 13, i ? 500 : 700);
+    g.globalAlpha = 1;
+  }
+  text(g, `待機中 ${rest.length}`, x - (m ? 6 : 0), y + 0.5, C.ink2, 13, 500, 'right');
+}
+/** 空の木: 根が入る所の丸と、再生の前の案内 */
+function drawEmpty(g: CanvasRenderingContext2D, W: number, n: number, start: boolean): void {
+  g.setLineDash([4, 4]);
+  g.strokeStyle = C.wait;
+  g.lineWidth = 1.5;
+  g.beginPath();
+  g.arc(W / 2, TOP, 17, 0, Math.PI * 2);
+  g.stroke();
+  g.setLineDash([]);
+  text(g, '根', W / 2, TOP + 0.5, C.ink2, 13, 700);
+  if (start)
+    text(g, `再生すると、${n} 個のキーを順に追加します。`, W / 2, TOP + 48, C.ink2, narrowOf(W) ? 13 : 14, 500);
 }
 function drawOne(g: CanvasRenderingContext2D, c: Cell, f: Frame, W: number, H: number, o: DrawOpt): void {
-  if (o.say) text(g, o.say, 14, 21, C.ink, 17, 700, 'left');
-  drawWaiting(g, c.trace, f, W);
+  const nar = narrowOf(W),
+    pad = nar ? 10 : 16,
+    s = shapeOf(f);
+  if (o.say) text(g, o.say, 14, 22, C.ink, nar ? 16 : 18, 700, 'left');
+  drawWaiting(g, c.trace, f, nar ? W - 110 : 300, W - 14);
+  if (!s.n) drawEmpty(g, W, c.trace.keys.length, o.start);
   drawTree(
     g,
     c,
     f,
-    { x: 16, y: TOP, w: W - 32, h: H - TOP - BOTTOM - 24 },
+    { x: pad, y: TOP, w: W - pad * 2, h: H - TOP - BOTTOM },
     { mini: false, hover: o.hover, nil: o.nil },
   );
-  const s = shapeOf(f);
   if (s.n) {
     const bh = c.trace.def.fam ? `　黒の高さ ${s.bh}` : '';
     text(g, `高さ ${s.h}${bh}`, 14, H - 16, C.ink2, 13, 600, 'left');
@@ -347,7 +377,7 @@ export function drawFig(cv: HTMLCanvasElement, cells: Cell[], o: DrawOpt): boole
   }
   const c = cells[0],
     W = (cv.parentElement as HTMLElement).clientWidth || 700,
-    H = oneHeight(W, c.trace),
+    H = oneHeight(W),
     g = tw.fit(cv, W, H);
   if (g) drawOne(g, c, o.frameOf(c), W, H, o);
   tw.sweep(c.pos);

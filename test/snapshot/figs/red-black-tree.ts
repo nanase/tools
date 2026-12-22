@@ -26,8 +26,10 @@ export default (): Scenes => {
         hover: o.hover ?? null,
         say: trace.frames[f].say,
         nil: o.nil ?? false,
+        start: f === 0,
       });
     const at = [trace.starts[0] + 6, trace.starts[1] + 2, trace.starts[2] + 3, trace.frames.length - 1];
+    draw(0);
     const moving = at.map((f) => draw(f));
     /* 位置を引き継いだまま次の手へ進め、動いている最中を描く */
     const mid = draw(at[0] + 1, { snap: false });
@@ -58,6 +60,7 @@ export default (): Scenes => {
       hover: null,
       say: '',
       nil: false,
+      start: false,
     });
   };
   return out;
