@@ -1,6 +1,6 @@
 ## rb
-ops 1335  steps 1a255410a8c5  all e3a7e87d555d
-  fillStyle=×171 strokeStyle=×134 beginPath×121 lineWidth=×121 font=×103 stroke×101 fillText×100 textAlign=×100 setLineDash×65 lineTo×61 moveTo×61 arc×60 fill×55 strokeRect×33 fillRect×16 clearRect×7 lineCap=×7 setTransform×7 textBaseline=×7 measureText×3 height=×1 width=×1
+ops 1681  steps b84572a44349  all 99d46c47210b
+  fillStyle=×196 beginPath×162 strokeStyle=×157 lineWidth=×144 stroke×142 font=×132 fillText×125 textAlign=×125 globalAlpha=×80 setLineDash×68 arc×61 lineTo×61 moveTo×61 fill×55 roundRect×40 fillRect×16 strokeRect×15 clearRect×8 lineCap=×8 setTransform×8 textBaseline=×8 measureText×7 height=×1 width=×1
 return {
   frames: 153,
   h: 4,
@@ -11,8 +11,8 @@ return {
 }
 
 ## llrb
-ops 1293  steps c4690cac3120  all 3d5b423c0c90
-  fillStyle=×165 strokeStyle=×132 lineWidth=×120 beginPath×114 font=×101 stroke×101 fillText×97 textAlign=×97 setLineDash×62 arc×57 lineTo×57 moveTo×57 fill×52 strokeRect×31 fillRect×16 clearRect×7 lineCap=×7 setTransform×7 textBaseline=×7 measureText×4 height=×1 width=×1
+ops 1639  steps 798419751b02  all 691178e0215f
+  fillStyle=×190 beginPath×155 strokeStyle=×155 lineWidth=×143 stroke×142 font=×130 fillText×122 textAlign=×122 globalAlpha=×80 setLineDash×65 arc×58 lineTo×57 moveTo×57 fill×52 roundRect×40 fillRect×16 strokeRect×13 clearRect×8 lineCap=×8 measureText×8 setTransform×8 textBaseline=×8 height=×1 width=×1
 return {
   frames: 164,
   h: 4,
@@ -23,8 +23,8 @@ return {
 }
 
 ## aa
-ops 1366  steps 99108d5e8ec6  all 0423637377e0
-  fillStyle=×169 strokeStyle=×143 lineWidth=×130 beginPath×124 stroke×110 font=×101 fillText×99 textAlign=×99 setLineDash×71 arc×63 lineTo×61 moveTo×61 fill×55 strokeRect×33 fillRect×15 clearRect×7 lineCap=×7 setTransform×7 textBaseline=×7 measureText×2 height=×1 width=×1
+ops 1712  steps 946e24a0b2c9  all e566a9913f57
+  fillStyle=×194 strokeStyle=×166 beginPath×165 lineWidth=×153 stroke×151 font=×130 fillText×124 textAlign=×124 globalAlpha=×80 setLineDash×74 arc×64 lineTo×61 moveTo×61 fill×55 roundRect×40 fillRect×15 strokeRect×15 clearRect×8 lineCap=×8 setTransform×8 textBaseline=×8 measureText×6 height=×1 width=×1
 return {
   frames: 138,
   h: 4,
@@ -35,8 +35,8 @@ return {
 }
 
 ## avl
-ops 1483  steps 719d74362dbd  all 96656086b49a
-  fillStyle=×193 strokeStyle=×154 lineWidth=×141 font=×125 beginPath×121 stroke×121 fillText×120 textAlign=×120 setLineDash×65 lineTo×61 moveTo×61 arc×60 fill×55 strokeRect×33 fillRect×18 clearRect×7 lineCap=×7 setTransform×7 textBaseline=×7 measureText×5 height=×1 width=×1
+ops 1829  steps 0e7bf24e7d51  all 208fddc8bf38
+  fillStyle=×218 strokeStyle=×177 lineWidth=×164 beginPath×162 stroke×162 font=×154 fillText×145 textAlign=×145 globalAlpha=×80 setLineDash×68 arc×61 lineTo×61 moveTo×61 fill×55 roundRect×40 fillRect×18 strokeRect×15 measureText×9 clearRect×8 lineCap=×8 setTransform×8 textBaseline=×8 height=×1 width=×1
 return {
   frames: 127,
   h: 4,
@@ -47,8 +47,8 @@ return {
 }
 
 ## bst
-ops 1411  steps 683478ebdfdf  all f1536b8bb378
-  fillStyle=×175 strokeStyle=×154 lineWidth=×141 beginPath×121 stroke×121 font=×107 fillText×102 textAlign=×102 setLineDash×65 lineTo×61 moveTo×61 arc×60 fill×55 strokeRect×33 fillRect×18 clearRect×7 lineCap=×7 setTransform×7 textBaseline=×7 measureText×5 height=×1 width=×1
+ops 1757  steps 74c98402d9f8  all 4ec5d9f7b214
+  fillStyle=×200 strokeStyle=×177 lineWidth=×164 beginPath×162 stroke×162 font=×136 fillText×127 textAlign=×127 globalAlpha=×80 setLineDash×68 arc×61 lineTo×61 moveTo×61 fill×55 roundRect×40 fillRect×18 strokeRect×15 measureText×9 clearRect×8 lineCap=×8 setTransform×8 textBaseline=×8 height=×1 width=×1
 return {
   frames: 127,
   h: 5,
@@ -59,8 +59,8 @@ return {
 }
 
 ## ramp-avl
-ops 1447  steps d5506585c310  all 25af60af8776
-  fillStyle=×184 strokeStyle=×154 lineWidth=×141 beginPath×122 stroke×121 font=×115 fillText×113 textAlign=×113 setLineDash×65 arc×61 lineTo×61 moveTo×61 fill×56 strokeRect×33 fillRect×15 clearRect×7 lineCap=×7 setTransform×7 textBaseline=×7 measureText×2 height=×1 width=×1
+ops 1786  steps d5387a34ef0f  all 43520bb1a726
+  fillStyle=×209 strokeStyle=×176 lineWidth=×163 beginPath×162 stroke×161 font=×144 fillText×138 textAlign=×138 globalAlpha=×80 setLineDash×66 arc×61 lineTo×61 moveTo×61 fill×56 roundRect×40 fillRect×15 strokeRect×15 clearRect×8 lineCap=×8 setTransform×8 textBaseline=×8 measureText×6 height=×1 width=×1
 return {
   frames: 132,
   h: 4,
@@ -71,8 +71,8 @@ return {
 }
 
 ## ramp-bst
-ops 1395  steps f973095e97ef  all a688c12ed172
-  fillStyle=×171 strokeStyle=×154 lineWidth=×141 beginPath×121 stroke×121 font=×103 fillText×100 textAlign=×100 setLineDash×65 lineTo×61 moveTo×61 arc×60 fill×55 strokeRect×33 fillRect×16 clearRect×7 lineCap=×7 setTransform×7 textBaseline=×7 measureText×3 height=×1 width=×1
+ops 1741  steps 16b9242f2090  all be8c994e42a1
+  fillStyle=×196 strokeStyle=×177 lineWidth=×164 beginPath×162 stroke×162 font=×132 fillText×125 textAlign=×125 globalAlpha=×80 setLineDash×68 arc×61 lineTo×61 moveTo×61 fill×55 roundRect×40 fillRect×16 strokeRect×15 clearRect×8 lineCap=×8 setTransform×8 textBaseline=×8 measureText×7 height=×1 width=×1
 return {
   frames: 211,
   h: 8,
@@ -83,6 +83,6 @@ return {
 }
 
 ## cmp
-ops 333  steps 9eec53fe89ba  all e757409a1578
+ops 333  steps 9eec53fe89ba  all 95be1ae67af2
   fillStyle=×40 beginPath×32 lineWidth=×27 stroke×27 strokeStyle=×27 fillText×24 font=×24 setLineDash×24 textAlign=×24 arc×20 fill×16 lineTo×12 moveTo×12 clearRect×4 height=×4 lineCap=×4 setTransform×4 textBaseline=×4 width=×4
 return false

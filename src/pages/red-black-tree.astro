@@ -1,8 +1,12 @@
 ---
 import ChoiceRow from '@components/ChoiceRow.astro';
-import DsPage from '@components/DsPage.astro';
+import Collapsible from '@components/Collapsible.astro';
 import DsShapeRow from '@components/DsShapeRow.astro';
+import LedToggle from '@components/LedToggle.astro';
+import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
+import Seg from '@components/Seg.astro';
+import StepTransport from '@components/StepTransport.astro';
 import ToolLayout from '@components/ToolLayout.astro';
 import '../styles/ds.css';
 import '../tools/red-black-tree/style.css';
@@ -15,41 +19,82 @@ const name = '赤黒木';
 <ToolLayout id="red-black-tree">
   <Fragment slot="desc">ノードを赤と黒に塗り分け、回転と色の変更で木を低く保つ二分探索木です。順に並んだキーを入れても傾きません。</Fragment>
 
-  <DsPage id="rb" title={name} label={name} defs={DEFS} current="rb" matAux="n = キーの数" avgHead="n = 31 の平均" avgTitle="キー 31 個で 8 通りのデータを試した 1 回の平均" speed={SPEED} vol={VOL}>
-    <Fragment slot="legend">
-      <span class="stag"><i class="rb-sw rb-r" aria-hidden="true"></i>赤</span>
-      <span class="stag"><i class="rb-sw rb-k" aria-hidden="true"></i>黒</span>
-      <span class="stag"><i class="rb-sw rb-cmp" aria-hidden="true"></i>比較</span>
-      <span class="stag"><i class="rb-sw rb-mov" aria-hidden="true"></i>回転・色の変更</span>
-      <span class="stag"><i class="rb-sw rb-bad" aria-hidden="true"></i>条件違反</span>
-      <span class="stag"><i class="rb-sw rb-done" aria-hidden="true"></i>発見</span>
-    </Fragment>
-    <Fragment slot="steps">
-      {STAGES.map(([, t, d], i) => (
-        <button type="button" data-s={i} aria-pressed={i === 0 ? 'true' : 'false'}><b>{i + 1} {t}</b><em></em><span>{d}</span></button>
-      ))}
-    </Fragment>
-    <ChoiceRow slot="by" k="by" name="比較の対象" choices={[['str', 'データ構造'], ['shape', 'キーの順番']]} value="str" />
-    <Fragment slot="data">
-      <ParamRow d={SIZE} />
-      <DsShapeRow id="rb" label="キーの順番" />
-      <ChoiceRow k="nil" name="NIL の葉" choices={[['0', 'なし'], ['1', '表示']]} value="0" />
-    </Fragment>
-    <Fragment slot="metrics">
-      <div class="m m-main"><dt>比較と回転</dt><dd><span id="o-t">0</span><span class="u">回</span></dd></div>
-      <div class="m"><dt>比較</dt><dd id="o-c">0</dd></div>
-      <div class="m"><dt>回転</dt><dd id="o-r">0</dd></div>
-      <div class="m"><dt>色の変更</dt><dd id="o-p">0</dd></div>
-      <div class="m"><dt>高さ</dt><dd id="o-h">–</dd></div>
-      <div class="m"><dt>高さの上限</dt><dd id="o-b">–</dd></div>
-      <div class="m"><dt>最小の高さ</dt><dd id="o-lo">–</dd></div>
-      <div class="m"><dt>黒の高さ</dt><dd id="o-bh">–</dd></div>
-      <div class="m"><dt>キー</dt><dd id="o-n">0</dd></div>
-      {/* 木の種類ごとの説明は中身が変わらないので、1 行に詰めずに折り返す（.static） */}
-      {DEFS.map((d) => <div class="m m-sub m-w" data-for={d.id}><dt>利用例</dt><dd class="static">{d.ex}</dd></div>)}
-    </Fragment>
-    <Theory slot="theory" />
-  </DsPage>
+  <div class="tgrid" id="rb" data-mode="one">
+    <Panel hid="hd-fig" title={name} class="a-fig" fixed>
+      <span slot="aux" class="aux tp-st" id="rb-st" hidden><span class="led" id="rb-led" aria-hidden="true"></span><span id="rb-stT"></span></span>
+      <button slot="aux" type="button" class="prst" id="rb-reset2" hidden>リセット</button>
+      <span slot="aux" class="aux" id="rb-an"></span>
+      <LedToggle slot="aux" id="rb-snd" label="音" on />
+      <Seg slot="aux" id="rb-mode" label="表示" choices={[['one', '単独'], ['cmp', '比較'], ['list', '一覧']]} value="one" />
+      <span class="sr" id="rb-say"></span>
+      <div class="ptab ds-row" id="rb-byw" hidden><ChoiceRow k="by" name="比較の対象" choices={[['str', 'データ構造'], ['shape', 'キーの順番']]} value="str" /></div>
+      <div id="rb-str"><div class="chips" role="group" aria-label="データ構造">{DEFS.map((d) => <button type="button" class="chip" data-v={d.id} aria-pressed={d.id === 'rb' ? 'true' : 'false'}>{d.name}</button>)}</div></div>
+      <div class="sbar lg ds-lg"><span class="ds-lgl">
+        <span class="stag"><i class="rb-sw rb-r" aria-hidden="true"></i>赤</span>
+        <span class="stag"><i class="rb-sw rb-k" aria-hidden="true"></i>黒</span>
+        <span class="stag"><i class="rb-sw rb-cmp" aria-hidden="true"></i>比較</span>
+        <span class="stag"><i class="rb-sw rb-mov" aria-hidden="true"></i>回転・色の変更</span>
+        <span class="stag"><i class="rb-sw rb-bad" aria-hidden="true"></i>条件違反</span>
+        <span class="stag"><i class="rb-sw rb-done" aria-hidden="true"></i>発見</span>
+      </span></div>
+      <div class="scope ds-scr ds-solo"><canvas id="rb-cv" role="img" aria-label={name}></canvas></div>
+      <div class="ds-race" id="rb-race"></div>
+      <StepTransport />
+      <div class="rb-set"><div class="ana2">
+        <div class="ptab ds-row"><ParamRow d={SPEED} /></div>
+        <div class="ptab ds-row"><ParamRow d={VOL} /></div>
+      </div></div>
+    </Panel>
+
+    <Panel hid="hd-mat" title="操作と計算量" class="a-mat"><span slot="aux" class="aux">n = キーの数</span><div class="ds-mx"><table class="ds-mt" id="rb-mx"></table></div></Panel>
+    <Panel hid="hd-cmp" title="計算結果" class="a-cmp"><div class="ds-rw"><table class="ds-rt" id="rb-rt"></table></div></Panel>
+
+    <div class="rb-side">
+      <Panel hid="hd-ops" title="操作" class="a-ops">
+        <button slot="aux" type="button" class="prst" id="rb-reset" hidden>リセット</button>
+        {/* 左のボタンは工程、「1 個だけ」は今の木への 1 回の操作。行の中身は client が入れる */}
+        <table class="ds-ot" id="rb-steps">
+          <thead><tr><th scope="col" colspan="2">実行</th><th scope="col" class="r">計算量</th><th scope="col" class="r" title="キー 31 個で 8 通りのデータを試した 1 回の平均">n = 31 の平均</th></tr></thead>
+          <tbody id="rb-ops">
+            {STAGES.map(([k, t, d], i) => (
+              <tr data-k={k}>
+                <td><button type="button" data-s={i} title={d} aria-pressed={i === 0 ? 'true' : 'false'}><i></i>を{t}</button></td>
+                <td><button type="button" class="rb-one" aria-label={`1 個だけ${t}`}>1 個だけ</button></td>
+                <td class="ds-oo"></td>
+                <td class="ds-on"></td>
+                <td class="ds-how"><span class="rb-txt"></span><em title="比較と回転の合計"></em></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Panel>
+      <Panel hid="hd-data" title="データ" class="a-data">
+        <button slot="aux" type="button" class="prst" id="rb-new">新しいデータ</button>
+        <div class="ptab ds-row">
+          <ParamRow d={SIZE} />
+          <DsShapeRow id="rb" label="キーの順番" />
+          <ChoiceRow k="nil" name="NIL の葉" choices={[['0', 'なし'], ['1', '表示']]} value="0" />
+        </div>
+      </Panel>
+      <Panel hid="hd-out" title="計算結果" class="a-out">
+        <dl class="metrics ds-res">
+          <div class="m m-main"><dt>比較と回転</dt><dd><span id="o-t">0</span><span class="u">回</span></dd></div>
+          <div class="m"><dt>比較</dt><dd id="o-c">0</dd></div>
+          <div class="m"><dt>高さ</dt><dd id="o-h">–</dd></div>
+          <div class="m"><dt>回転</dt><dd id="o-r">0</dd></div>
+          <div class="m"><dt>最小の高さ</dt><dd id="o-lo">–</dd></div>
+          <div class="m"><dt>色の変更</dt><dd id="o-p">0</dd></div>
+          <div class="m"><dt>高さの上限</dt><dd id="o-b">–</dd></div>
+          <div class="m"><dt>キー</dt><dd id="o-n">0</dd></div>
+          <div class="m"><dt>黒の高さ</dt><dd id="o-bh">–</dd></div>
+          {/* 木の種類ごとの説明は中身が変わらないので、1 行に詰めずに折り返す（.static） */}
+          {DEFS.map((d) => <div class="m m-sub m-w" data-for={d.id}><dt>利用例</dt><dd class="static">{d.ex}</dd></div>)}
+        </dl>
+      </Panel>
+    </div>
+
+    <Collapsible hid="hd-thy" title="動作原理と式"><Theory /></Collapsible>
+  </div>
 
   <Fragment slot="script">
     <script>

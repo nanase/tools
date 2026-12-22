@@ -82,7 +82,7 @@ export const ALLOWED: Readonly<Record<string, string>> = {
   'qr-code':
     'a-map a-mask alt bar best done e f k lost mk n3 n4 no over p q-bitbox q-bitbox-l q-bits q-blk q-capbar q-caplab q-cells q-chip q-chips q-cnt q-cwbox q-cws q-eq q-exp q-fig q-fmt q-insp q-left q-leg q-map q-mask q-masks q-masks-c q-meter q-meters q-mods q-more q-mrow q-ng q-note q-ok q-out q-pen q-pen-leg q-pill q-pills q-place q-replay q-right q-seg q-segs q-stage q-stagerow q-step q-stepnav q-sub q-sub2 q-tool q-tools q-txt s sc2 soil still x xd z',
   raytracing: 'a-cam a-img a-int a-lig a-ref gllost',
-  'red-black-tree': 'ds-ob ds-st m-w',
+  'red-black-tree': 'ds-st m-w',
   regex: 'a-eng a-how a-res a-try g1 na o',
   'relay-logic':
     'arm blade bp bs capg ccn cname cnt coil cref cref2 dot down hitc hlamp hlx iron jn k-b k-g k-r keyb kn kn2 kvv lamp lc ldg lk lref lx mcoil mlb mr mw nm op ov pcap piv pkey pm pring pt ry-a-ckt ry-a-how ry-a-tt ry-bench ry-hint ry-lg ry-lk ry-op ry-sw skey',

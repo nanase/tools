@@ -55,6 +55,8 @@ const stageOfKey = (k: string): Stage => (COLS.find((c) => c[0] === k)?.[2] ?? 0
 /* ---------- 状態 ---------- */
 /** 手で足した操作を含む操作の列（単独と一覧） */
 let ops: StageOps = [[], [], []];
+/** 工程ごとの操作の数。手で足した操作は含まない（比較） */
+let counts: readonly number[] = [0, 0, 0];
 let pressCount = 0;
 
 /* スマートフォンの幅では数字が読める 15 個から始める */
@@ -75,9 +77,16 @@ const page: DsPage<Cell, Stage, number, By> = new DsPage({
     return [...f.cmp, ...f.mov, ...f.got];
   },
   vm: (c) => c?.trace.vm ?? 99,
-  draw: (cv, cells, o) => drawFig(cv, cells, { ...o, frameOf: (c) => page.frameOf(c), nil: nilCh.value === '1' }),
+  draw: (cv, cells, o) =>
+    drawFig(cv, cells, {
+      ...o,
+      frameOf: (c) => page.frameOf(c),
+      nil: nilCh.value === '1',
+      start: page.stage === 0 && page.step === 0,
+    }),
   fresh: () => {
     ops = makeOps(makeKeys(page.shape, page.n, page.seed), page.seed);
+    counts = ops.map((o) => o.length);
   },
   toStage: (v) => {
     page.enter(Number(v) as Stage);
@@ -99,6 +108,14 @@ const page: DsPage<Cell, Stage, number, By> = new DsPage({
       bigO(BIG_O[d.id][k]),
       `比較 ${a[k].c.toFixed(1)}<br>回転 ${a[k].rot.toFixed(1)}`,
     ]);
+  },
+  fillOps: (rows) => {
+    for (const [k, , how, big, count] of rows) {
+      const tr = $(`#rb-ops tr[data-k="${k}"]`);
+      $('.rb-txt', tr).textContent = how;
+      $('.ds-oo', tr).innerHTML = big;
+      $('.ds-on', tr).innerHTML = count;
+    }
   },
   buildMatrix,
   hit: hitAt,
@@ -140,15 +157,16 @@ function span(c: Cell): readonly [number, number] {
 }
 
 /* ---------- 描く ---------- */
-/** 工程のボタン: 選択中・回数・次に押すボタンの印 */
+/** 工程のボタン: 選択中・個数・次に押すボタンの印。工程の回数は同じ行の下の段に出す */
 function syncStages(): void {
   const one = page.mode !== 'cmp',
     c = page.cells[0];
-  for (const b of $$<HTMLButtonElement>('#rb-steps button')) {
+  for (const b of $$<HTMLButtonElement>('#rb-steps button[data-s]')) {
     const s = Number(b.dataset.s) as Stage,
       v = c?.trace.totals[s];
     b.setAttribute('aria-pressed', String(page.stage === s));
-    $('em', b).textContent = one && v ? `${comma(v.c + v.rot)} 回` : '';
+    $('i', b).textContent = `${one ? ops[s].length : counts[s]} 個`;
+    $(`#rb-ops tr[data-k="${STAGES[s][0]}"] em`).textContent = one && v ? `合計 ${comma(v.c + v.rot)} 回` : '';
     b.classList.toggle('next', s === page.stage + 1 && page.step >= page.maxStep());
   }
 }
@@ -213,7 +231,7 @@ function syncOps(): void {
   const size = shapeOf(page.frameOf(page.cells[0])).n;
   for (const tr of $$('#rb-ops tr[data-k]')) {
     const k = tr.dataset.k as OpKey;
-    $<HTMLButtonElement>('button', tr).disabled = k === 'add' ? size >= addMax() : size === 0;
+    $<HTMLButtonElement>('.rb-one', tr).disabled = k === 'add' ? size >= addMax() : size === 0;
   }
 }
 /** 今の木に対する新しい操作 */
@@ -231,7 +249,7 @@ function newOp(k: OpKey, have: readonly number[]): Op | null {
 }
 $('#rb-ops').addEventListener('click', (e) => {
   const t = e.target as Element,
-    b = t.closest<HTMLButtonElement>('button'),
+    b = t.closest<HTMLButtonElement>('.rb-one'),
     tr = t.closest<HTMLElement>('tr[data-k]');
   if (!b || !tr || b.disabled) return;
   /* 今の位置までの操作に、押した操作を続ける */
