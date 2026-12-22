@@ -1,6 +1,7 @@
 /** 振り子時計の図: 歯車（輪列・香箱・軸） */
 
-import { arborAng, at, type Colors, circ, type Fit, PERIOD, PH, subOf, TR } from './fig';
+import { arborAng, at, type Colors, circ, type Fit, PERIOD, PH, subOf } from './fig';
+import { metalOf, paintBarrelFloor, paintMainspring, paintSteel, paintWheel, STEEL } from './metal';
 import { type Pt, type Snap, SPRING, TAU, type Wheel } from './model';
 
 /* ===== 歯車 ===== */
@@ -78,19 +79,17 @@ export function arbor(c: Fit, C: Colors, w: Wheel, ang: number, ph: number): voi
   if (w.pin && w.r * s > 10) {
     const pm = w.pin.m;
     gearPath(ctx, X, Y, w.c[0], w.c[1], (w.pin.z * pm) / 2, w.pin.z, ang + ph, pm);
-    ctx.fillStyle = C.steel;
-    ctx.fill();
+    paintSteel(c, w.c, 1);
   }
   ctx.beginPath();
   circ(ctx, X, Y, s, w.c[0], w.c[1], w.pin ? 0.45 : 0.9);
-  ctx.fillStyle = w.pin ? C.surface : C.steel;
+  ctx.fillStyle = w.pin ? C.surface : STEEL[0];
   ctx.fill();
 }
 /** 車（スポーク付き）。数取り車は裏板の外なので線だけ */
 export function drawWheel(c: Fit, f: Snap, w: Wheel, C: Colors): void {
   const { ctx, X, Y, s } = c,
     ang = arborAng(f, w.id),
-    [col, bg] = TR(C, w.tr),
     ph = PH[w.id],
     m = w.m ?? 0.3,
     tiny = s * w.r < 10;
@@ -101,7 +100,7 @@ export function drawWheel(c: Fit, f: Snap, w: Wheel, C: Colors): void {
   } else gearPath(ctx, X, Y, w.c[0], w.c[1], w.r, w.z ?? 1, ang + ph.w, m);
   if (w.back) {
     ctx.setLineDash([4, 3]);
-    ctx.strokeStyle = col;
+    ctx.strokeStyle = C.st;
     ctx.lineWidth = 1;
     ctx.stroke();
   } else {
@@ -116,11 +115,7 @@ export function drawWheel(c: Fit, f: Snap, w: Wheel, C: Colors): void {
         w.spk,
         ang + ph.w,
       );
-    ctx.fillStyle = bg;
-    ctx.strokeStyle = col;
-    ctx.lineWidth = 1.3;
-    ctx.fill('evenodd');
-    ctx.stroke();
+    paintWheel(c, w.c, w.tr);
   }
   ctx.restore();
   /* ピン車のピンは時打ちの部品（strikeParts）で、ハンマーの計算と同じ位置に描く */
@@ -128,18 +123,14 @@ export function drawWheel(c: Fit, f: Snap, w: Wheel, C: Colors): void {
   c.hit({ id: w.id, name: w.name, sub: subOf(w) }, { c: w.c, r: w.r + 1 });
 }
 /** 香箱とゼンマイ。ゼンマイは巻いてあるほど芯に寄る */
-export function drawBarrel(c: Fit, f: Snap, w: Wheel, C: Colors): void {
+export function drawBarrel(c: Fit, f: Snap, w: Wheel): void {
   const { ctx, X, Y, s } = c,
     ang = arborAng(f, w.id),
-    [col, bg] = TR(C, w.tr),
     n = w.id === 'bar' ? f.nT : f.nS;
   gearPath(ctx, X, Y, w.c[0], w.c[1], w.r, w.z ?? 1, ang, w.m ?? 0.5);
   circ(ctx, X, Y, s, w.c[0], w.c[1], w.r - 2.2, true);
-  ctx.fillStyle = bg;
-  ctx.strokeStyle = col;
-  ctx.lineWidth = 1.3;
-  ctx.fill('evenodd');
-  ctx.stroke();
+  paintWheel(c, w.c, w.tr, 2.6);
+  paintBarrelFloor(c, w.c, w.r - 2.2, w.tr);
   const u = Math.min(1, Math.max(0, n / SPRING.N)),
     turns = 11,
     a0 = 3.2 + (1 - u) * 6.5,
@@ -156,17 +147,11 @@ export function drawBarrel(c: Fit, f: Snap, w: Wheel, C: Colors): void {
     if (i === 0) ctx.moveTo(x, y);
     else ctx.lineTo(x, y);
   }
-  ctx.strokeStyle = C.steel;
-  ctx.lineWidth = Math.max(0.8, 0.3 * s);
-  ctx.stroke();
+  paintMainspring(c, w.c);
   /* 芯・角穴・角穴車（こはぜの歯 24） */
   ctx.beginPath();
   circ(ctx, X, Y, s, w.c[0], w.c[1], 3);
-  ctx.fillStyle = C.inset;
-  ctx.fill();
-  ctx.strokeStyle = C.steel;
-  ctx.lineWidth = 1;
-  ctx.stroke();
+  paintSteel(c, w.c);
   ctx.beginPath();
   for (let k = 0; k < 4; k++) {
     const p = at(w.c, 1.4 * Math.SQRT2, arb + Math.PI / 4 + (k * TAU) / 4);
@@ -174,7 +159,7 @@ export function drawBarrel(c: Fit, f: Snap, w: Wheel, C: Colors): void {
     else ctx.moveTo(X(p[0]), Y(p[1]));
   }
   ctx.closePath();
-  ctx.fillStyle = C.steel;
+  ctx.fillStyle = STEEL[0];
   ctx.fill();
   ctx.beginPath();
   for (let k = 0; k < 24; k++) {
@@ -189,6 +174,8 @@ export function drawBarrel(c: Fit, f: Snap, w: Wheel, C: Colors): void {
     ctx.lineTo(X(p2[0]), Y(p2[1]));
   }
   ctx.closePath();
+  ctx.strokeStyle = metalOf(w.tr)[1];
+  ctx.lineWidth = Math.max(0.8, 0.3 * s);
   ctx.stroke();
   c.hit(
     { id: w.id, name: w.name, sub: `ゼンマイ 残り ${n.toFixed(1)} 回転・1 回転 ${PERIOD[w.id]}` },

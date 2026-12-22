@@ -12,18 +12,19 @@ import { epochNow, perfNow } from '@lib/num/clock';
 import { dbToAmp } from '@lib/num/db';
 import { lcgAnsiC32Step } from '@lib/num/rng';
 import { initToolPage } from '@lib/page/tool-page';
+import { widthQuery } from '@lib/ui/breakpoints';
 import { Choice } from '@lib/ui/choice';
 import { asleep } from '@lib/ui/device';
 import { $, $$, esc, setText } from '@lib/ui/dom';
 import { initFullscreen } from '@lib/ui/fullscreen';
 import { ParamGroup } from '@lib/ui/param';
 import { flush, forget, store, stored } from '@lib/ui/store';
-import { storedOneOf } from '@lib/ui/stored';
+import { storedOneOf, storedStrings } from '@lib/ui/stored';
 import { onThemeChange } from '@lib/ui/theme';
 import { type Colors, hitAt, minutesOf, readColors, viewOf } from './fig';
-import { BOX, drawDial, drawFront } from './fig-front';
+import { BOX, drawFront, HAND, RING } from './fig-front';
 import { drawSection } from './fig-section';
-import { Clock, type EscType, GEO, isSaved, type Pt, rateOf, type Snap, SPRING, springF, TABLES } from './model';
+import { Clock, type EscType, GEO, isSaved, type Pt, rateOf, type Snap, SPRING, springF, TABLES, W } from './model';
 import { sndAtOpen, VOL } from './params';
 import { caseIR, roomIR } from './room';
 import { cue, makeSfx, SFX_PRELOAD, type SfxKind, whirOf } from './sfx';
@@ -40,9 +41,13 @@ const S = {
   vh: null as number | null,
   wind: { T: false, S: false },
   gal: 0.8,
+  /** 部品の名前を出すか */
+  names: false,
   /** 指している部品の id */
   hl: null as string | null,
 };
+/** 四隅のパネルを図に重ねる幅か */
+const wide = widthQuery('--min-1100');
 let C: Colors = readColors();
 const sv = stored('pc-clock');
 const clock = isSaved(sv) ? Clock.load(sv) : new Clock('recoil');
@@ -148,21 +153,22 @@ for (const bar of $$<HTMLElement>('[data-bar]')) {
     save();
   });
 }
+/** 巻き始める・やめる（「巻く」のボタンと、正面図の香箱の長押し） */
+function wind(k: 'T' | 'S', on: boolean): void {
+  S.wind[k] = on;
+  if (k === 'T') clock.windT = on;
+  else clock.windS = on;
+  $(`[data-wind=${k}]`).setAttribute('aria-pressed', String(on));
+}
 for (const b of $$<HTMLButtonElement>('[data-wind]')) {
   const k = b.dataset.wind as 'T' | 'S';
   const on = (e: Event) => {
     e.preventDefault();
     if (e instanceof PointerEvent) capture(b, e.pointerId);
-    S.wind[k] = true;
-    if (k === 'T') clock.windT = true;
-    else clock.windS = true;
-    b.setAttribute('aria-pressed', 'true');
+    wind(k, true);
   };
   const off = () => {
-    S.wind[k] = false;
-    if (k === 'T') clock.windT = false;
-    else clock.windS = false;
-    b.setAttribute('aria-pressed', 'false');
+    wind(k, false);
     save();
   };
   b.addEventListener('pointerdown', on);
@@ -202,18 +208,58 @@ $('#pc-now').addEventListener('click', () => {
   save();
 });
 
+/* ===== 部品名と四隅のパネル ===== */
+const nameBtn = $<HTMLButtonElement>('#pc-names');
+nameBtn.addEventListener('click', () => {
+  S.names = !S.names;
+});
+/* パネルは見出しで 1 つずつ、「パネル」でまとめてたたむ。たたんだパネルは次に開いたときもたたんだままにする */
+{
+  const cards = $$('.pc-card'),
+    all = $('#pc-cards'),
+    head = (c: HTMLElement) => $('.pc-ch', c),
+    isOpen = (c: HTMLElement) => head(c).getAttribute('aria-expanded') === 'true',
+    fold = (c: HTMLElement, open: boolean) => {
+      head(c).setAttribute('aria-expanded', String(open));
+      c.classList.toggle('shut', !open);
+    },
+    mark = () => all.setAttribute('aria-pressed', String(cards.some(isOpen))),
+    done = () => {
+      const shut = cards.filter((c) => !isOpen(c)).map((c) => c.id);
+      if (shut.length) store('pc-shut', shut);
+      else forget('pc-shut');
+      mark();
+    },
+    shut0 = storedStrings('pc-shut') ?? [];
+  for (const c of cards) {
+    if (shut0.includes(c.id)) fold(c, false);
+    head(c).addEventListener('click', () => {
+      fold(c, !isOpen(c));
+      done();
+    });
+  }
+  mark();
+  all.addEventListener('click', () => {
+    const open = !cards.some(isOpen);
+    for (const c of cards) fold(c, open);
+    done();
+  });
+}
+
 /* ===== 正面図の拡大と移動 ===== */
 const front = $<HTMLCanvasElement>('[data-cv=front]'),
   mini = $<HTMLCanvasElement>('[data-cv=mini]'),
-  dial = $<HTMLCanvasElement>('[data-cv=dial]'),
+  inset = $('.pc-inset'),
   sec = $<HTMLCanvasElement>('[data-cv=sec]');
 const FULL = (() => {
-  const [x0, y0, x1, y1] = BOX.full;
+  const [x0, y0, x1, y1] = BOX;
   return { c: [(x0 + x1) / 2, (y0 + y1) / 2] as Pt, w: x1 - x0, h: y1 - y0 };
 })();
+/** 部品の名前を出すときの縮尺の上限 [px/mm]: 四隅のパネルのあいだに、文字盤（引き出し線まで 73 mm）と左右の名前（76 px）を収める */
+const nameScale = () => Math.max(1, (front.clientWidth / 2 - (wide.matches ? 262 : 0) - 76) / 73);
 function frontBox(): { box: number[]; h0: number } {
   const a = front.clientWidth / Math.max(1, front.clientHeight),
-    h0 = Math.max(FULL.h, FULL.w / a),
+    h0 = Math.max(FULL.h, FULL.w / a, S.names ? front.clientHeight / nameScale() : 0),
     h = S.vh ?? h0,
     c = S.vc ?? FULL.c;
   return { box: [c[0] - (h * a) / 2, c[1] - h / 2, c[0] + (h * a) / 2, c[1] + h / 2], h0 };
@@ -278,7 +324,42 @@ function zoomAt(k: number, px: number, py: number): void {
       [sx, sy] = GEO.SUS;
     clock.grab(Math.atan2(wx - sx, sy - wy));
   };
+  /* 分針を回して時刻を合わせる・香箱の芯を長押しして巻く。針と文字盤は全体を映しているときだけある */
+  let hand: { id: number; a: number } | null = null,
+    key: { id: number; k: 'T' | 'S' } | null = null;
+  const world = (e: PointerEvent): Pt | null => {
+      const r = front.getBoundingClientRect(),
+        v = viewOf(front);
+      return v ? [(e.clientX - r.left - v.ox) / v.s - clock.gx, (v.oy - (e.clientY - r.top)) / v.s] : null;
+    },
+    /** 分針か文字盤の輪の上か */
+    onHand = ([x, y]: Pt): boolean => {
+      if (S.vh) return false;
+      const d = Math.hypot(x, y),
+        a = ((minutesOf(clock.snap()) % 60) / 60) * 2 * Math.PI,
+        along = x * Math.sin(a) + y * Math.cos(a),
+        off = Math.abs(x * Math.cos(a) - y * Math.sin(a));
+      return (d > RING[0] - 1.5 && d < RING[1] + 1) || (along > 12 && along < HAND + 2 && off < 3.2);
+    },
+    /** 芯の上なら、どちらの香箱か */
+    onKey = (p: Pt): 'T' | 'S' | null => {
+      const near = (id: string) => Math.hypot(p[0] - W[id].c[0], p[1] - W[id].c[1]) < 7.5;
+      return near('bar') ? 'T' : near('sbar') ? 'S' : null;
+    };
   front.addEventListener('pointerdown', (e) => {
+    const p = world(e);
+    if (p && !hand && !key && !pts.size) {
+      const k = onKey(p);
+      if (onHand(p)) hand = { id: e.pointerId, a: Math.atan2(p[0], p[1]) };
+      else if (k) {
+        key = { id: e.pointerId, k };
+        wind(k, true);
+      }
+      if (hand || key) {
+        capture(front, e.pointerId);
+        return;
+      }
+    }
     const r = front.getBoundingClientRect(),
       h = hitAt(front, e.clientX - r.left, e.clientY - r.top);
     if (h && (h.id === 'bob' || h.id === 'rod') && S.speed <= 1 && grabId === null) {
@@ -301,6 +382,20 @@ function zoomAt(k: number, px: number, py: number): void {
     if (e.pointerId === grabId) {
       grabAt(e);
       return;
+    }
+    if (e.pointerId === hand?.id) {
+      const p = world(e);
+      if (!p) return;
+      const a = Math.atan2(p[0], p[1]),
+        d = (a - hand.a) / (2 * Math.PI);
+      hand.a = a;
+      /* 真下をまたぐと角が 1 周分飛ぶので、近いほうの向きに直す */
+      clock.turnHands((d - Math.round(d)) * 60);
+      return;
+    }
+    if (!e.buttons) {
+      const p = world(e);
+      front.style.cursor = !p ? '' : onHand(p) ? 'grab' : onKey(p) ? 'pointer' : '';
     }
     if (!pts.has(e.pointerId) || !drag) return;
     pts.set(e.pointerId, [e.clientX, e.clientY]);
@@ -329,6 +424,12 @@ function zoomAt(k: number, px: number, py: number): void {
       clock.grab(holding ? 0 : null);
       return;
     }
+    if (e.pointerId === hand?.id || e.pointerId === key?.id) {
+      if (key) wind(key.k, false);
+      hand = key = null;
+      save();
+      return;
+    }
     pts.delete(e.pointerId);
     if (!pts.size) drag = null;
   };
@@ -353,32 +454,6 @@ function zoomAt(k: number, px: number, py: number): void {
   mini.addEventListener('pointermove', (e) => {
     if (mini.hasPointerCapture(e.pointerId)) go(e);
   });
-}
-/* ===== 文字盤の分針をドラッグ ===== */
-{
-  let last: number | null = null;
-  const ang = (e: PointerEvent) => {
-    const r = dial.getBoundingClientRect();
-    return Math.atan2(e.clientX - r.left - r.width / 2, -(e.clientY - r.top - r.height / 2));
-  };
-  dial.addEventListener('pointerdown', (e) => {
-    capture(dial, e.pointerId);
-    last = ang(e);
-  });
-  dial.addEventListener('pointermove', (e) => {
-    if (last === null) return;
-    const a = ang(e);
-    let d = a - last;
-    if (d > Math.PI) d -= 2 * Math.PI;
-    if (d < -Math.PI) d += 2 * Math.PI;
-    last = a;
-    clock.turnHands((d / (2 * Math.PI)) * 60);
-  });
-  for (const ev of ['pointerup', 'pointercancel'])
-    dial.addEventListener(ev, () => {
-      if (last !== null) save();
-      last = null;
-    });
 }
 
 /* ===== 見る場所（全体・自動・部品ごと） ===== */
@@ -703,9 +778,13 @@ function render(): void {
   const f = clock.snap();
   easeView(f);
   const fb = frontBox();
-  drawFront(front, f, C, { box: fb.box, full: !S.vh, hl: S.hl });
-  drawFront(mini, f, C, { full: false, labels: false, lens: S.vh ? fb.box : null, shake: false, hl: S.hl });
-  drawDial(dial, f, C, S.wind);
+  drawFront(front, f, C, { box: fb.box, full: !S.vh, names: S.names, wind: S.wind, hl: S.hl });
+  /* 全体を映しているときは同じ図になるので、隅の全体図は拡大している間だけ出す */
+  inset.classList.toggle('on', !!S.vh);
+  if (S.vh) drawFront(mini, f, C, { lens: fb.box, hl: S.hl });
+  /* 名前を出すのは全体を映しているときだけなので、拡大している間は切に見せる */
+  nameBtn.disabled = !!S.vh;
+  nameBtn.setAttribute('aria-pressed', String(S.names && !S.vh));
   drawSection(sec, f, C, S.hl);
   const tab = TABLES[f.type];
   setText('#pc-dT', `残り ${daysLeft(f.nT, tab.fStop).toFixed(1)} 日`);
@@ -731,13 +810,16 @@ function render(): void {
   setText('#pc-tr', hms(realMs));
   setText(
     '#pc-err',
-    ae >= 120 ? `${sg}${Math.floor(ae / 60)} 分 ${(ae % 60).toFixed(1)} 秒` : `${sg}${ae.toFixed(1)} s`,
+    ae >= 120
+      ? `${sg}${Math.floor(ae / 60)} 分 ${(ae % 60).toFixed(1)} 秒`
+      : `${ae < 0.05 ? '±' : sg}${ae.toFixed(1)} 秒`,
   );
   if (f.stopped) setText('#pc-rate', '停止中');
   else {
     const r = rateOf(f.type, f.fT);
-    setText('#pc-rate', `${r >= 0 ? '+' : '−'}${Math.abs(r).toFixed(0)} s/日`);
+    setText('#pc-rate', `${r >= 0 ? '+' : '−'}${Math.abs(r).toFixed(0)} 秒`);
   }
+  setText('#pc-g', `${Math.round(S.gal * 100)} gal`);
   setText('#pc-amp', `±${f.A.toFixed(2)}°`);
   const nh = Math.floor(minutesOf(f) / 30 + 1) * 30,
     nd = new Date(f.clockMs);
@@ -748,17 +830,13 @@ function render(): void {
     f.sst === 'run'
       ? f.sw < 0.02 && f.nS < 0.05
         ? 'ゼンマイ切れ'
-        : `打っている ${f.blows}/${clock.strikeTotal()}`
+        : `時打ち中 ${f.blows}/${clock.strikeTotal()}`
       : f.sst === 'lock'
         ? `次 ${atT}・${f.next} 回`
         : `予告 ${atT}・${f.next} 回`,
   );
-  setText(
-    '#pc-mode',
-    paused ? '一時停止中' : S.speed === 1 ? '実際の時刻で動作中' : S.speed < 1 ? '1/10 の速さで動作中' : '早送り中',
-  );
   $<HTMLButtonElement>('#pc-push').disabled = !f.stopped;
-  setText('#pc-pnote', f.stopped ? (f.fT <= tab.fStop ? 'ゼンマイを巻いてから押す' : '止まっている振り子') : '');
+  setText('#pc-pnote', f.stopped ? (f.fT <= tab.fStop ? 'ゼンマイを巻いてから押す' : '振り子は停止中') : '');
   const live = S.speed <= 1;
   $<HTMLButtonElement>('#pc-kick').disabled = $<HTMLButtonElement>('#pc-quake').disabled = !live || f.quake;
   /* 早送りの間はつかめない。実際の速さへ戻ったら押さえ直す */
@@ -772,7 +850,7 @@ function render(): void {
         ? 'おもりをつかんでいる'
         : f.quake
           ? `台の変位 ${f.gx >= 0 ? '+' : '−'}${Math.abs(f.gx).toFixed(1)} mm`
-          : '振り子の振れる向きに台を揺らす',
+          : '',
   );
 }
 
@@ -806,11 +884,11 @@ function frame(now: number): void {
 addEventListener('pagehide', () => {
   if (!document.hidden) saveNow();
 });
-/* 全画面: 正面図を画面いっぱいに。運転の操作・脱進機・見る場所・全体図・文字盤・揺れを右上に浮かべる */
+/* 全画面: 正面図を画面いっぱいに。パネルを図に重ねる幅では四隅に残し、狭い幅では運転の操作と一緒に図の下に置く（閉じるボタンのある見る場所の行は、いつも上に残す） */
 initFullscreen({
   root: $('.pc-main'),
   btn: $<HTMLButtonElement>('#pc-fs'),
-  pop: () => [$('.pc-aux'), $('.pc-side')],
+  pop: () => [$('.pc-aux'), ...(wide.matches ? [$('.pc-tools')] : [$('.pc-r'), $('.pc-l')])],
 });
 const recolor = () => {
   C = readColors();

@@ -2,6 +2,7 @@
 
 import { arborAng, at, type Colors, circ, type Fit, minutesOf, PH, rotP } from './fig';
 import { arbor, gearPath } from './fig-train';
+import { type Arm, drawArm, drawKnob, paintFlat, paintGong, paintMotion, paintSteel, ROSE, STEEL } from './metal';
 import {
   GEO,
   HAM,
@@ -42,82 +43,34 @@ export function drawGong(c: Fit, f: Snap, C: Colors, over = false): void {
     if (i) ctx.lineTo(x, y);
     else ctx.moveTo(x, y);
   }
-  /* 裏板の外にあるので、打った直後のほかは細い破線。上から重ねるときは薄い点線 */
+  /* 地板に隠れる所は、機械の上から点線で重ねる。打った直後は赤い実線にして、板の後ろで鳴っているのを見せる */
   if (over) {
-    ctx.strokeStyle = hit ? C.hot : C.ink3;
-    ctx.globalAlpha = 0.6;
-    ctx.lineWidth = 1;
-    ctx.setLineDash([2, 3]);
+    if (!hit) ctx.setLineDash([2, 4]);
+    ctx.globalAlpha = hit ? 0.8 : 0.5;
+    ctx.lineWidth = hit ? 1.5 * s : 1;
+    ctx.strokeStyle = hit ? '#ff5a3c' : C.hid.gong;
     ctx.stroke();
     ctx.restore();
     return;
   }
-  ctx.strokeStyle = hit ? C.hot : C.ink3;
-  ctx.lineWidth = hit ? Math.max(1.5, 1.2 * s) : Math.max(1.2, 0.6 * s);
-  if (!hit) ctx.setLineDash([5, 4]);
-  ctx.stroke();
-  ctx.setLineDash([]);
+  paintGong(c, hit);
   /* ゴングの台 */
-  ctx.fillStyle = C.ink2;
   ctx.beginPath();
   ctx.roundRect(X(b[0] - 4), Y(b[1] + 3), 8 * s, 6 * s, 1.5 * s);
-  ctx.fill();
+  paintFlat(c, b, 5, STEEL, 2);
   ctx.restore();
   c.hit({ id: 'gong', name: 'ゴング', sub: '鋼線 2.3 mm・長さ 1.4 m の渦巻き' }, { c: b, r: 6 });
 }
-/** レバー。halo: 後ろの部品の上を通るとき、まわりを背景の色で縁取って前にあることを示す */
-function lever(c: Fit, C: Colors, pts: Pt[], w: number, col: string, halo = false): void {
-  const { ctx, X, Y, s } = c;
-  ctx.save();
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-  const go = () => {
-    ctx.beginPath();
-    for (const [i, p] of pts.entries()) {
-      if (i) ctx.lineTo(X(p[0]), Y(p[1]));
-      else ctx.moveTo(X(p[0]), Y(p[1]));
-    }
-  };
-  if (halo) {
-    go();
-    ctx.strokeStyle = C.screen;
-    ctx.lineWidth = Math.max(5, w * s + 6);
-    ctx.stroke();
-  }
-  go();
-  ctx.strokeStyle = C.ink2;
-  ctx.lineWidth = Math.max(2.5, w * s + 2);
-  ctx.stroke();
-  go();
-  ctx.strokeStyle = col;
-  ctx.lineWidth = Math.max(1.5, w * s);
-  ctx.stroke();
-  ctx.restore();
-}
 /** レバーの支点: レバーと同じ色の丸い座に、軸の黒い穴 */
-function pivot(c: Fit, C: Colors, p: Pt, col: string): void {
-  const { ctx, X, Y, s } = c;
-  ctx.beginPath();
-  circ(ctx, X, Y, s, p[0], p[1], 1.4);
-  ctx.fillStyle = col;
-  ctx.fill();
-  ctx.strokeStyle = C.ink2;
-  ctx.lineWidth = 1;
-  ctx.stroke();
-  ctx.beginPath();
-  circ(ctx, X, Y, s, p[0], p[1], 0.5);
-  ctx.fillStyle = C.ink;
-  ctx.fill();
-}
-function pinDot(c: Fit, C: Colors, p: Pt, r: number, col = C.steel): void {
-  const { ctx, X, Y, s } = c;
-  ctx.beginPath();
-  circ(ctx, X, Y, s, p[0], p[1], r);
-  ctx.fillStyle = col;
-  ctx.fill();
+function pivot(c: Fit, p: Pt, arm: Arm): void {
+  drawKnob(c, p, 1.4, arm);
+  c.ctx.beginPath();
+  circ(c.ctx, c.X, c.Y, c.s, p[0], p[1], 0.5);
+  c.ctx.fillStyle = '#15181b';
+  c.ctx.fill();
 }
 export function strikeParts(c: Fit, f: Snap, C: Colors): void {
-  const { ctx, X, Y, s } = c,
+  const { ctx, X, Y } = c,
     lw = W.lw,
     cw = W.cw,
     ccw = f.s % 90;
@@ -135,11 +88,7 @@ export function strikeParts(c: Fit, f: Snap, C: Colors): void {
     else ctx.moveTo(x, y);
   }
   ctx.closePath();
-  ctx.fillStyle = C.surface;
-  ctx.strokeStyle = C.st;
-  ctx.lineWidth = 1.2;
-  ctx.fill();
-  ctx.stroke();
+  paintSteel(c, lw.c, 1.2, true);
   /* 数取り車の溝: 尾の下に来た溝 p は角 tailA。数取り車は時計回りに回る */
   ctx.save();
   ctx.strokeStyle = C.st;
@@ -156,9 +105,9 @@ export function strikeParts(c: Fit, f: Snap, C: Colors): void {
   ctx.restore();
   /* 予告車の予告ピン */
   const wp = wPinAt(f.s);
-  pinDot(c, C, wp, SK.wPin.r);
+  drawKnob(c, wp, SK.wPin.r, 'ham');
   /* ピン車のピン（ハンマーの尾を押す） */
-  for (const p of hPinsAt(f.s)) pinDot(c, C, p, SK.hPin.r);
+  for (const p of hPinsAt(f.s)) drawKnob(c, p, SK.hPin.r, 'ham');
   /* 持ち上げレバー: 先を筒かなのピンに押されて上がる。G で止めレバーを押し、旗の指で予告ピンを止める */
   const phi = f.lift,
     rl = (p: Pt) => rotP(SK.L, p, phi),
@@ -171,19 +120,19 @@ export function strikeParts(c: Fit, f: Snap, C: Colors): void {
     det = rk(SK.det);
   /* 尾は同じ軸の裏板の外（数取り車の側）にあるので薄く描く */
   ctx.save();
-  ctx.globalAlpha = 0.5;
-  lever(c, C, [SK.K, tail], 1.0, C.st);
-  pinDot(c, C, tail, SK.tailR, C.st);
+  ctx.globalAlpha = 0.6;
+  drawArm(c, [SK.K, tail], 1, 'lock');
+  drawKnob(c, tail, SK.tailR, 'lock');
   ctx.restore();
-  lever(c, C, [SK.K, rk(SK.wpt), det], 1.0, C.st);
-  pinDot(c, C, det, SK.detR, C.st);
-  pivot(c, C, SK.K, C.st);
+  drawArm(c, [SK.K, rk(SK.wpt), det], 1, 'lock');
+  drawKnob(c, det, SK.detR, 'lock');
+  pivot(c, SK.K, 'lock');
   /* 持ち上げレバーは止めレバーの手前の面にあり、裏へ出したピン G で止めレバーの腕を押す */
-  lever(c, C, [tip, SK.L, G], 0.9, C.mw, true);
-  lever(c, C, [SK.L, rl(SK.fk), rl(SK.F), Ft], 0.9, C.mw, true);
-  pinDot(c, C, tip, SK.tipR, C.mw);
-  pinDot(c, C, G, SK.gR, C.steel);
-  pivot(c, C, SK.L, C.mw);
+  drawArm(c, [tip, SK.L, G], 0.9, 'lift');
+  drawArm(c, [SK.L, rl(SK.fk), rl(SK.F), Ft], 0.9, 'lift');
+  drawKnob(c, tip, SK.tipR, 'lift');
+  drawKnob(c, G, SK.gR, 'ham');
+  pivot(c, SK.L, 'lift');
   const lockSub = psi > 0.01 ? '上がっている' : '尾が数取り車の溝に、爪が止め車の切り欠きに入っている';
   c.hit({ id: 'lock', name: '止めレバー', sub: lockSub }, { c: SK.K, r: 3 });
   c.hit({ id: 'lock', name: '止めレバー', sub: lockSub }, { c: det, r: 2 });
@@ -205,13 +154,10 @@ export function strikeParts(c: Fit, f: Snap, C: Colors): void {
   const rh = (p: Pt) => rotP(SK.H, p, -ha),
     head = rh(SK.head),
     htail = rh(SK.htail);
-  lever(c, C, [htail, SK.H, head], 1.1, C.steel2);
-  pinDot(c, C, htail, SK.htailR, C.steel2);
-  pivot(c, C, SK.H, C.steel2);
-  ctx.beginPath();
-  ctx.ellipse(X(head[0]), Y(head[1]), SK.headR * s, SK.headR * s, 0, 0, TAU);
-  ctx.fillStyle = C.ink2;
-  ctx.fill();
+  drawArm(c, [htail, SK.H, head], 1.1, 'ham');
+  drawKnob(c, htail, SK.htailR, 'ham');
+  pivot(c, SK.H, 'ham');
+  drawKnob(c, head, SK.headR, 'ham', 2);
   c.hit({ id: 'ham', name: 'ハンマー', sub: 'ピン車のピンで持ち上がり、外れるとゴングを打つ' }, { c: head, r: 3 });
   c.hit({ id: 'ham', name: 'ハンマー', sub: 'ピン車のピンで持ち上がり、外れるとゴングを打つ' }, { c: SK.H, r: 2.5 });
 }
@@ -226,7 +172,7 @@ export function drawFly(c: Fit, f: Snap, C: Colors): void {
   if (fast) {
     ctx.beginPath();
     circ(ctx, X, Y, s, w.c[0], w.c[1], 6.5);
-    ctx.fillStyle = C.stBg;
+    ctx.fillStyle = 'rgb(214 146 108 / .38)';
     ctx.fill();
     ctx.setLineDash([3, 3]);
     ctx.strokeStyle = C.st;
@@ -252,19 +198,13 @@ export function drawFly(c: Fit, f: Snap, C: Colors): void {
     else ctx.moveTo(X(q[0]), Y(q[1]));
   }
   ctx.closePath();
-  ctx.fillStyle = C.stBg;
-  ctx.strokeStyle = C.st;
-  ctx.lineWidth = 1.1;
-  if (!fast) {
-    ctx.fill();
-    ctx.stroke();
-  }
+  if (!fast) paintFlat(c, w.c, 3.9, ROSE, 1.6);
   ctx.restore();
   arbor(c, C, w, a, PH.fly.p);
   c.hit({ id: 'fly', name: '風切り', sub: '空気の抵抗で打つ速さを保つ・1 打ちで 64 回転' }, { c: w.c, r: 6.5 });
 }
-/** 表輪列（筒かな・日の裏車・筒車）と持ち上げのピン。前板の前にあるので線だけで重ねる */
-export function drawMotion(c: Fit, f: Snap, C: Colors): void {
+/** 表輪列（筒かな・日の裏車・筒車）と持ち上げのピン。前板の前にあるので薄く塗って重ねる */
+export function drawMotion(c: Fit, f: Snap): void {
   const { ctx, X, Y, s } = c,
     hand = Math.PI / 2 - TAU * ((minutesOf(f) % 60) / 60);
   ctx.save();
@@ -272,24 +212,20 @@ export function drawMotion(c: Fit, f: Snap, C: Colors): void {
     const w = W[id],
       ang = id === 'cannon' ? hand : id === 'mw' ? -hand * (12 / 36) : hand / 12;
     gearPath(ctx, X, Y, w.c[0], w.c[1], w.r, w.z ?? 1, ang + PH[id].w, w.m ?? 0.3);
-    ctx.strokeStyle = C.mw;
-    ctx.lineWidth = 1;
-    ctx.setLineDash(id === 'hw' ? [3, 2] : []);
-    ctx.stroke();
-    ctx.setLineDash([]);
+    paintMotion(c, w.c);
     if (w.pin) {
       const pm = w.pin.m;
       gearPath(ctx, X, Y, w.c[0], w.c[1], (w.pin.z * pm) / 2, w.pin.z, ang, pm);
-      ctx.fillStyle = C.mw;
+      ctx.fillStyle = '#4f5a75';
       ctx.fill();
     }
   }
   ctx.beginPath();
   circ(ctx, X, Y, s, 0, 0, 4.6);
-  ctx.strokeStyle = C.mw;
+  ctx.strokeStyle = '#4f5a75';
   ctx.lineWidth = 1;
   ctx.stroke();
-  for (const off of [0, Math.PI]) pinDot(c, C, at([0, 0], SK.cPin.R, hand + SK.cPin.off + off), SK.cPin.r, C.mw);
+  for (const off of [0, Math.PI]) drawKnob(c, at([0, 0], SK.cPin.R, hand + SK.cPin.off + off), SK.cPin.r, 'lift');
   ctx.restore();
   c.hit({ id: 'mw', name: '日の裏車', sub: `36 歯・かな 10・1 回転 3 時間` }, { c: W.mw.c, r: W.mw.r });
   c.hit(

@@ -1,61 +1,44 @@
 /**
  * 振り子時計の図の共通部（色・当たり判定・描く道具）。正面図と文字盤は fig-front.ts、展開図は fig-section.ts、
- * 部品の絵は fig-train.ts（歯車）・fig-escape.ts（脱進機と振り子）・fig-strike.ts（時打ち）にある。
+ * 部品の絵は fig-train.ts（歯車）・fig-escape.ts（脱進機と振り子）・fig-strike.ts（時打ち）、金属の塗りは metal.ts にある。
  * f は Clock.snap() の写し、C は色。描くたびに cv.hits へ部品の当たり判定（画面の座標）を入れ、
  * 指した部品の名前を吹き出しに出す（client.ts）。同じ部品は id でどの図でも黄色で囲む
  */
 
 import { fitContext, pixelRatio } from '@lib/gfx/canvas';
 import { cssVars } from '@lib/ui/theme';
-import { type Pt, RATIO, type Snap, SRATIO, TAU, type Train, W, type Wheel } from './model';
+import { type Pt, RATIO, type Snap, SRATIO, TAU, W, type Wheel } from './model';
 
 export interface Colors {
+  /** 画面が暗い配色か */
+  dark: boolean;
   ink: string;
   ink2: string;
   ink3: string;
-  line: string;
-  line2: string;
   surface: string;
-  inset: string;
-  screen: string;
   ch1: string;
   accent: string;
-  go: string;
-  goBg: string;
+  /** 時打ちの部品の線（裏板の外の数取り車・ぶれた風切り） */
   st: string;
-  stBg: string;
-  mw: string;
-  mwBg: string;
-  steel: string;
-  steel2: string;
-  hot: string;
-  hotBg: string;
+  /** 機械に重ねる点線（後ろに隠れた輪郭・ゴング） */
+  hid: { go: string; st: string; steel: string; gong: string };
   mono: string;
   sans: string;
 }
 export function readColors(): Colors {
-  const v = cssVars();
+  const v = cssVars(),
+    surface = v('--surface', '#fafbf8'),
+    dark = Number.parseInt(surface.slice(1, 3), 16) < 128;
   return {
+    dark,
     ink: v('--ink', '#15191c'),
     ink2: v('--ink-2', '#48505a'),
     ink3: v('--ink-3', '#687078'),
-    line: v('--line', '#d5d9d3'),
-    line2: v('--line-2', '#abb2aa'),
-    surface: v('--surface', '#fafbf8'),
-    inset: v('--inset', '#f0f2ed'),
-    screen: v('--screen', '#f6f7f2'),
+    surface,
     ch1: v('--ch1', '#9a6c00'),
     accent: v('--accent', '#bf4308'),
-    go: v('--pc-go', '#0a6e8a'),
-    goBg: v('--pc-go-bg', '#dcebee'),
-    st: v('--pc-st', '#9a6c00'),
-    stBg: v('--pc-st-bg', '#f2e7cd'),
-    mw: v('--pc-mw', '#5a4f8a'),
-    mwBg: v('--pc-mw-bg', '#e6e2f2'),
-    steel: v('--pc-steel', '#4a535a'),
-    steel2: v('--pc-steel-2', '#79828a'),
-    hot: v('--pc-hot', '#c0392b'),
-    hotBg: v('--pc-hot-bg', '#f6d5cf'),
+    st: dark ? '#e8ab86' : '#7a3b1f',
+    hid: { go: '#3c2b08', st: '#3d1a08', steel: '#15181b', gong: dark ? '#c8d4ee' : '#233056' },
     mono: v('--mono', 'monospace'),
     sans: v('--sans', 'sans-serif'),
   };
@@ -148,8 +131,6 @@ export function text(
   ctx.fillStyle = o.col ?? C.ink;
   ctx.fillText(str, x, y);
 }
-export const TR = (C: Colors, tr: Train): [string, string] =>
-  tr === 'go' ? [C.go, C.goBg] : tr === 'st' ? [C.st, C.stBg] : [C.mw, C.mwBg];
 export const circ = (
   ctx: CanvasRenderingContext2D,
   X: (x: number) => number,

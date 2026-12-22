@@ -90,12 +90,10 @@ export const GEO = {
   /** アンクルの支点・振り子の吊り点 */
   P: [E[0], E[1] + ED] as Pt,
   SUS: [E[0], E[1] + ED + 7] as Pt,
-  /** 地板の外形 [x0, y0, x1, y1]（裏に付く数取り車まで収める） */
-  plate: [-58, -50, 52, 56] as [number, number, number, number],
+  /** 地板の外形 [x0, y0, x1, y1]（裏に付く数取り車まで収め、文字盤の中心について左右と上下を対称にする） */
+  plate: [-61, -53, 61, 53] as [number, number, number, number],
   /** 音の模型の地板（104×106 mm）の外形。図の地板を広げても音は変えない */
   soundPlate: [-52, -50, 52, 56] as [number, number, number, number],
-  /** 箱の裏板の外形（ゴングの台を留める。ゴングと振り子まで収める） */
-  caseBack: [-66, -108, 70, 64] as [number, number, number, number],
   /** 持ち上げレバー・止めレバー・ハンマーの支点 */
   lift: [-15, 9] as Pt,
   lock: [-31, 24] as Pt,

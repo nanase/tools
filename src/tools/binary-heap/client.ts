@@ -258,8 +258,6 @@ function syncResults(): void {
   const vals = f.h.map((id) => t.vals[id]);
   $('#o-pkL').textContent = isMax() ? '最大値' : '最小値';
   $('#o-pk').textContent = vals.length ? String(isMax() ? Math.max(...vals) : Math.min(...vals)) : '–';
-  $('#o-s1').textContent = comma(c.totStore);
-  $('#o-s2').textContent = comma(c.totSort);
   $('#o-s').textContent = comma(c.totStore + c.totSort);
 }
 
