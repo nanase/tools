@@ -53,7 +53,8 @@ registerProcessor(
     private table: (Table | null)[] = Array(PARTS).fill(null);
     private plan: ({ every: number; tables: Table[] } | null)[] = Array(PARTS).fill(null);
     private gain: number[] = Array(PARTS).fill(1);
-    private gainNow: number[] = Array(PARTS).fill(1);
+    /** 0 から始める。1 からだと、鳴らさないパートが最初に一瞬鳴る */
+    private gainNow: number[] = Array(PARTS).fill(0);
     private voices: Voice[] = [];
     private drone: Voice | null = null;
     private droneOn = false;

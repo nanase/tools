@@ -38,8 +38,10 @@ let sel = 0,
   beat = 0,
   /** 1 つの音を順に替え始めてからの秒数 */
   tour = 0,
-  /** 波形と倍音の図を描き直す */
+  /** 図を描き直す */
   dirty = true,
+  /** 止まってから譜面と地図を描き続ける残りの秒数。広がる輪と動いた跡が消えるまで描く */
+  rest = 0,
   colors: readonly string[] = [];
 const savedSel = stored('sel');
 if (typeof savedSel === 'number' && PARTS[savedSel]) sel = savedSel;
@@ -68,6 +70,7 @@ function rebuild(c: number, ms = 16): void {
 }
 /** パートごとの音量と、曲の途中で替える波形を送る */
 function mix(): void {
+  dirty = true;
   PARTS.forEach((p, c) => {
     const heard = tone ? c === 0 : !solo.on || c === sel;
     audio.post({ type: 'gain', c, g: heard ? (tone ? 1 : p.gain) : 0 });
@@ -176,7 +179,8 @@ function show(): void {
   for (const b of presetBtns)
     b.setAttribute('aria-pressed', String(sameForm(parts[sel].to, presetOf(b.dataset.v ?? ''))));
   syncing = true;
-  shape.set('steps', parts[sel].to.steps);
+  /* 同じ値を入れ直すと、打ちかけの数字が消える */
+  if (shape.get('steps') !== parts[sel].to.steps) shape.set('steps', parts[sel].to.steps);
   syncing = false;
   dirty = true;
 }
@@ -215,11 +219,14 @@ pp.addEventListener('click', () => setPlaying(!playing));
 $('#wf-home').addEventListener('click', () => {
   beat = 0;
   tour = 0;
+  dirty = true;
   audio.post({ type: 'play', on: playing && !tone, at: 0 });
 });
 /* スマートフォンでは、画面を隠すと止める */
 document.addEventListener('visibilitychange', () => {
-  if (asleep() && playing) setPlaying(false);
+  if (!asleep()) return;
+  if (playing) setPlaying(false);
+  audio.suspend();
 });
 
 /* ---------- 描画 ---------- */
@@ -234,7 +241,12 @@ function recolor(): void {
   dirty = true;
 }
 onThemeChange(recolor);
-addEventListener('resize', () => {
+/* 畳んだパネルを開いたときも、図の大きさが変わるので描き直す */
+const resized = new ResizeObserver(() => {
+  dirty = true;
+});
+for (const c of [roll, waveCv, harmCv]) resized.observe(c);
+void document.fonts?.ready.then(() => {
   dirty = true;
 });
 
@@ -270,6 +282,7 @@ function turn(dt: number): void {
       f = { x, y, steps };
     if (sameForm(p.to, f)) return;
     p.to = f;
+    if (!playing) jump(c);
     show();
   });
 }
@@ -282,12 +295,16 @@ setSource(source.value);
 
 frameLoop(
   (dt) => {
-    if (playing) turn(dt);
+    /* 止まっている間も、曲の頭へ戻したときと読み込んだときに、譜面の位置の形へ合わせる */
+    turn(playing ? dt : 0);
     parts.forEach((p, c) => {
       if (!approach(p, dt)) return;
       rebuild(c, 20);
       show();
     });
+    if (playing || dirty) rest = 2;
+    if (rest <= 0) return;
+    rest -= dt;
     drawRoll();
     map.draw(
       parts.map((p, c) => ({ form: p.now, color: colors[c], age: ageOf(c) })),
