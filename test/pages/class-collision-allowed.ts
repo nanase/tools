@@ -57,7 +57,6 @@ export const ALLOWED: Allowed[] = [
       'rolling-shutter',
       'sort',
       'spectrum',
-      'temperament',
       'thunder',
       'trumpet',
       'tuner',

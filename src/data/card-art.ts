@@ -61,6 +61,7 @@ import * as mxd from '@lib/cards/arts/mxd';
 import * as nb from '@lib/cards/arts/nb';
 import * as nc from '@lib/cards/arts/nc';
 import * as nm from '@lib/cards/arts/nm';
+import * as nt from '@lib/cards/arts/nt';
 import * as nz from '@lib/cards/arts/nz';
 import * as og from '@lib/cards/arts/og';
 import * as os from '@lib/cards/arts/os';
@@ -220,6 +221,7 @@ const ARTS = {
   prl,
   wb,
   nm,
+  nt,
   pm,
   aa,
   tf,

@@ -6,10 +6,10 @@ import { minus } from '@lib/num/format';
 import { type Beat, type Coin, envelope, firstOrder, type Note, noteName, pure } from './tem';
 
 /** 図の大きさ */
-export const LW = 1100,
+export const LW = 760,
   LH = 300;
-const X0 = 136,
-  X1 = 1084,
+const X0 = 118,
+  X1 = 748,
   TOP = 46,
   BOT = 252;
 /** 目盛りからのずれを描くときの倍率 */
@@ -157,13 +157,28 @@ export function ruler(
       .map(([k, d]) => `<path class="ear ${k}" d="${d}"/>`)
       .join('') +
     ax +
-    `<text class="r" x="${X1}" y="${LH - 6}">周波数 [Hz]（等間隔）· 目盛りからのずれは ${KX} 倍</text>` +
+    `<text class="r" x="${X1}" y="${LH - 6}">周波数 [Hz]</text>` +
     txt
   );
 }
 
-/** 拡大図の横軸: 一致する部分音どうしのずれ [セント]（±30 を 10〜190） */
-export const zoomX = (ct: number): number => 100 + 3 * Math.max(-32, Math.min(32, ct));
+/** 拡大図の横軸: 一致する部分音どうしのずれ [セント]（±30 を 20〜320） */
+const zoomX = (ct: number): number => 170 + 5 * Math.max(-31, Math.min(31, ct));
+
+/**
+ * 拡大図の SVG: 下の音の部分音を 0 に置き、上の音の部分音のずれを ±30 セントの目盛りに描く。k は音の組の色のクラス。
+ * 音名は 2 本の線の外側に出し、ずれが小さくても重ねない
+ */
+export function zoomSvg(p: Beat, lo: string, hi: string, k: string): string {
+  const z = zoomX(p.ct),
+    [xl, xh, al, ah] = p.ct < 0 ? [172, z - 2, 'tem-s', 'tem-e'] : [168, z + 2, 'tem-e', 'tem-s'];
+  return (
+    `<svg viewBox="0 0 340 74" class="${k}" aria-hidden="true"><path class="za" d="M20 54H320M20 49V59M70 51V57M120 51V57M170 47V61M220 51V57M270 51V57M320 49V59"/>` +
+    `<path class="tem-zg" d="M170 26H${f1(z)}V50H170Z"/><path class="z1" d="M170 22V50"/><path class="z2" d="M${f1(z)} 22V50"/>` +
+    `<text class="${al}" x="${xl}" y="16">${lo}</text><text class="${ah} tem-zk" x="${f1(xh)}" y="16">${hi} ${sg(p.ct)}</text>` +
+    '<text x="20" y="72">−30</text><text x="170" y="72">0</text><text x="320" y="72">+30</text></svg>'
+  );
+}
 
 /**
  * 全体の音の揺れのグラフ（幅 W・高さ H）。v は swell の結果。縦軸は値の範囲に合わせて 0.1 刻みで広げ（幅は 0.1 以上）、

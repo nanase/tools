@@ -1,0 +1,122 @@
+---
+import Cite from '@components/Cite.astro';
+import Refs from '@components/Refs.astro';
+import { fracRow, parFixed, supRow } from '@lib/page/mathml';
+
+// 動作原理と式
+const lt = '<mi>λ</mi><mi>t</mi>';
+const up = (s: string) => `<mi mathvariant="normal">${s}</mi>`;
+const REFS = [
+  {
+    for: 'TTL の意味',
+    src: 'J. Postel (ed.), Internet Protocol, RFC 791, 1981',
+    url: 'https://www.rfc-editor.org/rfc/rfc791',
+  },
+  {
+    for: '近くのノードだけを知っておく経路制御',
+    src: 'Z. J. Haas, M. R. Pearlman, P. Samar, The Zone Routing Protocol (ZRP) for Ad Hoc Networks, draft-ietf-manet-zone-zrp-04, 2002',
+    url: 'https://datatracker.ietf.org/doc/html/draft-ietf-manet-zone-zrp-04',
+  },
+  {
+    for: 'ポワソン過程と指数分布',
+    src: 'R. Gallager, Discrete Stochastic Processes, Chapter 2: Poisson Processes, MIT OpenCourseWare 6.262, 2011',
+    url: 'https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/pages/course-notes/',
+  },
+  {
+    for: '故障している時間の割合',
+    src: 'Y. K. Malaiya, Reliability Analysis, CS 530 Fault Tolerant Computing, Colorado State University, 2020',
+    url: 'https://www.cs.colostate.edu/~cs530dl/s20/7reliability_a.pdf',
+  },
+  {
+    for: 'ノードの数の上限とムーアグラフ',
+    src: 'E. W. Weisstein, Moore Graph, MathWorld',
+    url: 'https://mathworld.wolfram.com/MooreGraph.html',
+  },
+  {
+    for: '一般化ピーターセングラフ',
+    src: 'E. W. Weisstein, Generalized Petersen Graph, MathWorld',
+    url: 'https://mathworld.wolfram.com/GeneralizedPetersenGraph.html',
+  },
+  {
+    for: 'ホフマン–シングルトングラフの作り方',
+    src: 'E. W. Weisstein, Hoffman-Singleton Graph, MathWorld',
+    url: 'https://mathworld.wolfram.com/Hoffman-SingletonGraph.html',
+  },
+  {
+    for: 'スモールワールド',
+    src: 'D. J. Watts, S. H. Strogatz, Collective dynamics of ‘small-world’ networks, Nature 393, 440–442, 1998',
+    url: 'https://doi.org/10.1038/30918',
+  },
+  {
+    for: 'スケールフリー',
+    src: 'A.-L. Barabási, R. Albert, Emergence of scaling in random networks, Science 286, 509, 1999',
+    url: 'https://arxiv.org/abs/cond-mat/9910332',
+  },
+];
+---
+<h3>転送の規則</h3>
+<p>パケットは送信元のノードから宛先のノードまで、エッジを 1 本ずつ通って進みます。エッジを 1 本通ることを 1 ホップと呼びます。パケットを受け取ったノードは次の順に処理します。</p>
+<ol class="tl">
+  <li>自分が宛先なら受領する</li>
+  <li>TTL が 0 なら破棄する</li>
+  <li>TTL を 1 減らし、隣のノードを 1 つ選んで送る</li>
+</ol>
+<p>送信元が最初に送るときは TTL を減らしません。TTL（Time to Live）は、宛先に着けないパケットがいつまでも回り続けるのを防ぐための値です<Cite n={1} />。このページでは、TTL の初期値がパケットを中継できる回数になります。</p>
+
+<h3>隣の選び方</h3>
+<p>どのノードも「知っている範囲」のホップ数以内にあるノードまでの道のりを知っています。宛先がその範囲にあれば、宛先に 1 ホップ近い隣へ送ります。宛先が範囲の外にあるときと、近い隣がすべて故障しているとわかったときは、ランダムに選んだ隣へ送ります。ランダムに選ぶときは、ほかに隣があれば直前のノードを除きます。</p>
+<p>近くのノードだけを知っておく方法は、無線の端末が互いに中継するネットワークの経路制御でも使われています<Cite n={2} />。その方法では範囲の外の宛先への道を必要なときに探しますが、このページではランダムな隣に任せます。範囲を広げるほど遠くの宛先へ迷わずに届きますが、各ノードが覚える相手も増えます。</p>
+
+<h3>パケットの発生</h3>
+<p>どのノードもほかのノードとは無関係に、ランダムな時刻にパケットを送り出します。単位時間に送り出す数の平均はいつも同じです。このような発生をポワソン過程と呼びます。単位時間に平均 <math><mi>λ</mi></math> 個を送り出すとき、時間 <math><mi>t</mi></math> の間に <math><mi>m</mi></math> 個を送り出す確率と、次に送り出すまでの時間 <math><mi>T</mi></math> の分布は次の式になります<Cite n={3} />。</p>
+<div class="eqs">
+  <math display="block" set:html={`<mi>P</mi>${parFixed('<mi>m</mi>')}<mo>=</mo>${fracRow(`${supRow(`<mrow>${parFixed(lt)}</mrow>`, '<mi>m</mi>')}`, '<mi>m</mi><mo>!</mo>')}${supRow('<mi>e</mi>', `<mo>−</mo>${lt}`)}`} />
+  <math display="block" set:html={`<mi>P</mi>${parFixed('<mi>T</mi><mo>&gt;</mo><mi>t</mi>')}<mo>=</mo>${supRow('<mi>e</mi>', `<mo>−</mo>${lt}`)}`} />
+</div>
+<p>宛先は送信元を除いたノードから同じ確率で選びます。</p>
+
+<h3>故障と復旧</h3>
+<p>ノードとエッジは稼働と故障をくり返します。故障から復旧までの平均の時間を <math set:html={up('MTTR')} />、復旧から次の故障までの平均の時間を <math set:html={up('MTTF')} /> とすると、故障している時間の割合 <math><mi>p</mi></math> は次の式になります<Cite n={4} />。</p>
+<div class="eqs">
+  <math display="block" set:html={`<mi>p</mi><mo>=</mo>${fracRow(up('MTTR'), `${up('MTTF')}<mo>+</mo>${up('MTTR')}`)}`} />
+</div>
+<p>このページの故障率は <math><mi>p</mi></math> です。隣の故障の検知を切ると、ノードは故障した隣にもパケットを送ります。着いたときにも故障していれば、そのパケットは失われます。</p>
+
+<h3>消失の内訳</h3>
+<ul class="tl">
+  <li><b>TTL 切れ</b>: 宛先に着く前に TTL を使い切った</li>
+  <li><b>故障</b>: 故障したノードやエッジに送られた。送れる隣がなかった場合と、故障をよけて遠回りした後に TTL を使い切った場合も含む</li>
+  <li><b>経路なし</b>: エッジをたどっても宛先に着けない</li>
+</ul>
+<p>宛先のノードが故障していると、パケットはまわりのノードを回り続けます。TTL を使い切る前に宛先が復旧すれば届きますが、間に合わなければ失われます。そのため、故障率が 0 でないかぎり、完全グラフのようにエッジを増やしても消失率は 0 になりません。</p>
+
+<h3>エッジの数とグラフの形</h3>
+<p>エッジの数が同じでも、つなぎ方によって宛先までのホップ数は変わります。最も離れた 2 つのノードの間のホップ数を直径と呼びます。どのノードにもつながるエッジが <math><mi>d</mi></math> 本で、直径が <math><mi>k</mi></math> のグラフでは、ノードの数 <math><mi>n</mi></math> に次の上限があります<Cite n={5} />。</p>
+<div class="eqs">
+  <math display="block" set:html={`<mi>n</mi><mo>≤</mo><mn>1</mn><mo>+</mo><mi>d</mi><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></munderover>${supRow(`<mrow>${parFixed('<mi>d</mi><mo>−</mo><mn>1</mn>')}</mrow>`, '<mi>i</mi>')}`} />
+</div>
+<p>この上限に届くグラフをムーアグラフと呼びます。ピーターセングラフ（<math><mi>d</mi><mo>=</mo><mn>3</mn></math>、<math><mi>k</mi><mo>=</mo><mn>2</mn></math>、10 ノード）とホフマン–シングルトングラフ（<math><mi>d</mi><mo>=</mo><mn>7</mn></math>、<math><mi>k</mi><mo>=</mo><mn>2</mn></math>、50 ノード）はムーアグラフです。</p>
+<p>用意したグラフのうち、次のものは決まった作り方で組み立てています。</p>
+<ul class="tl">
+  <li><b>十角柱・正十二面体・デザルグ・ピーターセン</b>: 外側の輪の各ノードを内側のノードと 1 本ずつつないだ、一般化ピーターセングラフ<Cite n={6} /></li>
+  <li><b>ホフマン–シングルトン</b>: 五角形と五芒星を 5 個ずつ並べ、決まった番号の点どうしをつなぐ<Cite n={7} /></li>
+  <li><b>スモールワールド</b>: 近くの 4 個とつないだ輪から始め、一部のエッジの片方の端をランダムにつなぎ替える<Cite n={8} /></li>
+  <li><b>スケールフリー</b>: ノードを 1 個ずつ足し、それぞれを前からある 2 個につなぐ。つながりの多いノードほど、つなぐ相手に選ばれやすい<Cite n={9} /></li>
+  <li><b>ランダム正則</b>: どのノードにもエッジが 4 本ずつつながるよう、ランダムに組み合わせる</li>
+</ul>
+
+<h3>出典</h3>
+<Refs items={REFS} />
+
+<h3>このツールで決めたこと</h3>
+<ul class="tl">
+  <li>1 ホップの時間はエッジの長さによらず同じとする</li>
+  <li>ノードの処理の時間は 0 とする。パケットどうしの衝突と輻輳は扱わない</li>
+  <li>故障から復旧までの時間は平均 20 ホップ分の指数分布とする</li>
+  <li>隣の故障の検知では、その時点の故障がすぐにわかる。2 ホップ以上先の故障はわからない</li>
+  <li>知っている範囲の道のりは故障を数えずに決める</li>
+  <li>パケットが通っている途中でエッジが故障すると、そのパケットは失われる</li>
+  <li>左上の消失率は図の中の動きとは別に、同じ規則で 20 万個のパケットを流して求める。組ごとの値には 100 万個を流す</li>
+  <li>消失率の差が 0.25 ポイントより小さいグラフは、計算の誤差があるので同じ水準とみなす</li>
+  <li>パケットどうしは影響しないので、発生率を変えても消失率は変わらない</li>
+</ul>

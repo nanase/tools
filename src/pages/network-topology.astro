@@ -1,0 +1,125 @@
+---
+import ChoiceRow from '@components/ChoiceRow.astro';
+import Collapsible from '@components/Collapsible.astro';
+import FsButton from '@components/FsButton.astro';
+import LedToggle from '@components/LedToggle.astro';
+import Panel from '@components/Panel.astro';
+import ParamRow from '@components/ParamRow.astro';
+import Seg from '@components/Seg.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '../tools/network-topology/style.css';
+import { PARAMS, RANGE_OPT } from '../tools/network-topology/params';
+import { nameOf, PRESETS, preset } from '../tools/network-topology/presets';
+import { DEF } from '../tools/network-topology/sim';
+import Theory from '../tools/network-topology/Theory.astro';
+
+const ZOOMS = [
+  ['1.35', '拡大', 'M10 4v12M4 10h12'],
+  ['0.74', '縮小', 'M4 10h12'],
+  ['0', '全体', 'M3 9.5L10 3.5l7 6M5.5 8v8.5h9V8'],
+] as const;
+/* 図の下の編集の道具: [種類, 名前, アイコン] */
+const LINK = '<circle cx="4.5" cy="15.5" r="2"/><circle cx="15.5" cy="4.5" r="2"/>';
+const TOOLS = [
+  ['sel', '選択', '<path d="M5 3l10 7-4.6 1L8 16z"/>'],
+  ['add', '接続', `${LINK}<path d="M6 14l8-8M14 12v5M11.5 14.5h5"/>`],
+  ['del', '切断', `${LINK}<path d="M6 14l2.6-2.6M11.4 8.6L14 6M7.5 7.5l5 5"/>`],
+] as const;
+const AXES = [
+  ['ttl', 'TTL'],
+  ['pn', '故障率'],
+  ['k', '知っている範囲'],
+] as const;
+const METRICS = [
+  ['hop', '平均ホップ数'],
+  ['loss', '消失率'],
+] as const;
+---
+<ToolLayout id="network-topology" note="乱数を使った計算の参考値です。実際の通信機器の動作とは違います。">
+  <Fragment slot="desc">パケットは TTL の回数まで中継され、使い切ると破棄されます。ノードのつなぎ方を変えて、少ないエッジで消失率を下げられるか試せます。</Fragment>
+
+  <div class="tgrid">
+    <Panel hid="hd-net" title="ネットワーク" fixed>
+      <LedToggle slot="aux" id="nt-play" label="再生" on />
+      <div class="nt-stage" id="nt-stage">
+        <div class="nt-box">
+          <canvas id="nt-fig" role="application" tabindex="0" aria-label="ノードとエッジの図。矢印キーでノードを移り、Enter で選択"></canvas>
+          <div class="nt-fl nt-big">
+            <div class="nt-big-l">消失率<small>パケット 20 万個で計算</small></div>
+            <div class="nt-big-r"><div class="nt-big-v hw" data-ph="100.0%"><span id="nt-loss">—</span><small>%</small></div><span class="nt-big-b" id="nt-ldw">経路なし <b class="hw" data-ph="00.0" id="nt-ld">—</b></span></div>
+            <div class="nt-big-b"><span>TTL 切れ <b class="hw" data-ph="00.0" id="nt-lt">—</b></span><span>故障 <b class="hw" data-ph="00.0" id="nt-lf">—</b></span></div>
+          </div>
+          <div class="nt-key">
+          <div class="nt-lg"><span>TTL <span id="nt-ttl">{DEF.ttl}</span></span><i id="nt-ttlg" aria-hidden="true"></i><span>0</span></div>
+          <div class="nt-mks"><span><i class="nt-ok" aria-hidden="true"></i>受領</span><span><i class="nt-tt" aria-hidden="true"></i>TTL 切れ</span><span><i class="nt-fa" aria-hidden="true"></i>故障</span></div>
+          </div>
+          <button type="button" class="nt-fl nt-rec" id="nt-rec" hidden>手動の故障を復旧</button>
+          <div class="nt-hud" id="nt-hud">
+            <button type="button" class="nt-tg" id="nt-tg-strip" aria-pressed="true" aria-controls="nt-strip"><span class="led" aria-hidden="true"></span>グラフ</button>
+            <button type="button" class="nt-tg" id="nt-tg-set" aria-pressed="false" aria-controls="nt-set"><span class="led" aria-hidden="true"></span>条件</button>
+            <FsButton id="nt-fs" class="nt-fs" />
+          </div>
+          <div class="nt-zoom">
+            {ZOOMS.map(([z, name, d]) => <button type="button" class="nt-zb" data-z={z} aria-label={name} title={name}><svg viewBox="0 0 20 20" aria-hidden="true"><path d={d}/></svg></button>)}
+          </div>
+          <div class="nt-fl nt-tray" id="nt-tools" role="toolbar" aria-label="編集" data-nosave>
+            {TOOLS.map(([k, name, ic], i) => <button type="button" class="nt-tb" data-v={k} aria-pressed={i ? 'false' : 'true'}><svg viewBox="0 0 20 20" aria-hidden="true" set:html={ic} />{name}</button>)}
+            <span class="nt-sep" aria-hidden="true"></span>
+            <button type="button" class="nt-tb" id="nt-undo" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8h7a4 4 0 0 1 0 8H8M5 8l3-3M5 8l3 3"/></svg>取り消し</button>
+            <button type="button" class="nt-tb" id="nt-orig" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10a5.5 5.5 0 1 0 1.8-4.1M4 3.5v3.7h3.7"/></svg>元の形</button>
+          </div>
+          <div class="nt-fl nt-strip" id="nt-strip" role="group" aria-label="グラフ">
+            {PRESETS.map((id) => {
+              const g = preset(id);
+              return <button type="button" class="nt-th" data-id={id} aria-pressed="false"><canvas width="200" height="116" aria-hidden="true"></canvas><span>{nameOf(id)}</span><small><span>{g.n} ノード</span><span>{g.edges.length} 本</span></small></button>;
+            })}
+          </div>
+          <div class="nt-fl nt-set" id="nt-set" role="group" aria-label="条件" hidden>
+            <div class="ptab">
+              <ChoiceRow k="k" name="知っている範囲" sub="この数のホップ先までなら、宛先への近い隣がわかります。" choices={RANGE_OPT} value={DEF.k} long />
+              {PARAMS.map((d) => <ParamRow d={d} />)}
+            </div>
+            <LedToggle id="nt-detect" label="隣の故障の検知" on title="故障した隣を避けて送る" class="nt-dt" />
+          </div>
+          <div class="nt-fl nt-info" id="nt-info" role="group" aria-label="選んだノードやエッジの情報" hidden></div>
+        </div>
+      </div>
+      <div class="sbar nt-stats">
+        <span class="hw" data-ph="エッジ 190 本" id="nt-s-m"></span>
+        <span class="hw" data-ph="1 ノードが知っている相手 49.0 個" id="nt-s-k"></span>
+        <span class="hw" data-ph="受領 1 件あたりの転送 99.9 回" id="nt-s-p"></span>
+        <span class="hw" data-ph="受領までの平均 99.9 ホップ" id="nt-s-h"></span>
+        <span class="hw" data-ph="中継が最も多いノード 平均の 99.9 倍" id="nt-s-c"></span>
+      </div>
+    </Panel>
+
+    <div class="nt-lo" id="nt-lo">
+      <Panel hid="hd-sc" title="エッジ数と消失率">
+        <div class="nt-chart nt-sc" id="nt-sc"></div>
+        <p class="nt-frn"><i aria-hidden="true"></i>同じ本数以下で消失率が最小</p>
+        <p class="nt-say" id="nt-goal"></p>
+      </Panel>
+      <Panel hid="hd-cv" title="条件を変えたときの消失率">
+        <Seg slot="aux" id="nt-ax" label="横軸" choices={AXES} value="ttl" />
+        <div class="nt-chart nt-cv" id="nt-cv" tabindex="0" role="slider" aria-label="条件" aria-valuemin="0" aria-valuemax="13" aria-valuenow="8"></div>
+        <div class="nt-sr"><p class="nt-say" id="nt-cvs"></p><button type="button" class="nt-btn" id="nt-ini" disabled>条件のリセット</button></div>
+      </Panel>
+      <Panel hid="hd-mx" title="送信元と宛先の組" class="nt-mxp">
+        <Seg slot="aux" id="nt-mm" label="表示する値" choices={METRICS} value="loss" />
+        <canvas class="nt-mx" id="nt-mx" role="application" tabindex="0" aria-label="送信元と宛先の組ごとの値。矢印キーで組を選択"></canvas>
+        <div class="nt-mxl"><span class="nt-mxa">縦が送信元、横が宛先</span><span id="nt-mxn"></span><span class="nt-num">0</span><i id="nt-mxg" aria-hidden="true"></i><span class="nt-num" id="nt-mx1"></span></div>
+        <p class="nt-say" id="nt-mxs">計算中…</p>
+      </Panel>
+    </div>
+
+    <Collapsible hid="hd-thy" title="動作原理と式">
+      <Theory />
+    </Collapsible>
+  </div>
+
+  <Fragment slot="script">
+    <script>
+      import '../tools/network-topology/client';
+    </script>
+  </Fragment>
+</ToolLayout>

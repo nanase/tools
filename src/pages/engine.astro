@@ -18,15 +18,10 @@ import Theory from '../tools/engine/Theory.astro';
   <Fragment slot="desc">シリンダーの中の燃焼と、吸気・排気の管を行き来する圧力の波、マフラーの消音を計算して、空冷 4 ストローク単気筒エンジンの音を作ります。寸法は Honda CT125（JA65・JA55）の公表諸元をもとにし、公表されていない吸排気とマフラーの寸法は録音に合わせました。スロットルを開けると、回転・トルク・出力・排気音がすぐに変わります。4 段の変速で走らせ、坂やブレーキも試せます。</Fragment>
   <div class="tgrid" data-l="own">
     <Panel hid="hd-eng" title="エンジン" class="a-eng" fixed>
-      <Seg slot="aux" id="p-ev" label="動きの見せ方" choices={[['real', '実際の速さ', 'ピストンは残像'], ['slow', 'スロー', '弁の開閉と管の中の圧力の波が見える速さ。音は実際の速さのまま']]} value="slow" />
-      <div class="sbar">
-        <span class="stag"><i class="sw hi" aria-hidden="true"></i>大気より高い <i class="sw lo" aria-hidden="true"></i>低い <b id="e-pr"></b></span>
-        <span class="stag" id="e-st"></span>
-        <span class="stag"><span class="led" id="ignLed" aria-hidden="true"></span>点火</span>
-        <span class="stag" id="e-sl"></span>
-      </div>
+      <Seg slot="aux" id="p-dir" label="図の向き" choices={[['upright', '縦置き', 'シリンダーを立てた図とヘッドの拡大図'], ['bike', '実車の向き', '車体に載せた向き。左が前輪の側']]} value="upright" />
+      <Seg slot="aux" id="p-ev" label="動きの見せ方" choices={[['real', '実際の速さ', '動く部品は残像'], ['slow', 'スロー', '弁の開閉と管の中の圧力の波が見える速さ。音は実際の速さのまま']]} value="slow" />
       <div class="engw">
-        <svg class="eng" id="eng" viewBox="0 0 960 320" role="img" aria-label="エンジンの断面と吸気・排気の管。管の中の色は圧力の大気との差"></svg>
+        <svg class="eng" id="eng" viewBox="0 0 960 396" role="img" aria-label="エンジンの断面と吸気・排気の管。管の中の色は圧力の大気との差"></svg>
       </div>
       <More id="g-eng" title="表示の設定"><div class="ana2">
         <div class="ptab">

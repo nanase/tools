@@ -1,510 +1,606 @@
 /**
- * エンジンの図: 縦に描いた単気筒の断面と、吸気・排気の管（模型には依存しない）。
- * 断面は空冷 SOHC 2 弁の形（ヘッドとシリンダーのフィン、カムとロッカーアーム、弁とばね、点火プラグ、ポート、
- * リングの溝のあるピストン、I 断面の連接棒、円盤のクランク、クランクケース）。内径 50.0・行程 63.1・連接棒 100 mm を
- * 1 mm ≒ 1.01 px で描く。形は見た目の目安で、実物の図面ではない。
- * 管は区間の長さを道のり、内径を太さにして並べ、中の圧力の大気との差を色で塗る。作るときに形を描き、update で動かす。
- * 並べ方は 2 通り: 広い画面は管を右へまっすぐ伸ばし、弁のリフトの図を断面の右に置く（横長）。狭い画面は管を
- * 右へ出してから下へ折り、弁のリフトの図を下に置く（縦長）
+ * エンジンの図: 単気筒の断面と、吸気・排気の管、弁のリフトの図（模型には依存しない）。
+ * 断面は section.ts、吸気は intake.ts、マフラーは exhaust.ts が描き、このファイルは並べ方と名前を受け持つ。
+ * 作るときに形を描き、update で動かす。
+ * 向きは 2 通り: 縦置き（シリンダーを立てて描き、ヘッドを拡大した図を添える）と、実車の向き（前輪が左。シリンダーを
+ * ほとんど水平まで前へ倒し、吸気は上、排気は下へ出す）。それぞれに広い画面と狭い画面の並べ方がある
  */
 
-import type { SegSpec } from '@lib/acoustics/engine/duct';
+import type { EngineSpec } from '@lib/acoustics/engine/spec';
 import { svgEl } from '@lib/ui/dom';
+import { shots } from './afterimage';
+import { Brush, type Cell } from './brush';
+import type { CycleLog } from './cycle';
+import { type PartLabel, sportsMuffler, stockMuffler } from './exhaust';
+import {
+  EngineGeometry,
+  num as n,
+  OFFSET,
+  Polyline,
+  type Pt,
+  roundCorners,
+  STEM_TIP,
+  sampleAt,
+  type ValveTrain,
+} from './geometry';
+import { drawInjector, INTAKE_D, Intake } from './intake';
+import { plugOf } from './moving';
+import { addHatch } from './paint';
+import { Rotor } from './rotor';
+import { EngineSection, type Mouth, type Placement, place } from './section';
 
-type Attrs = Record<string, string | number>;
-function mk<T extends SVGElement = SVGElement>(tag: string, a: Attrs, parent?: Element, text?: string): T {
-  return svgEl<T>(tag, a, parent, text);
-}
-const f1 = (v: number) => v.toFixed(1);
-
-/** 区間ごとの圧力の点の数 − 1 */
+/** 模型から受け取る、管の区間ごとの圧力の点の数 − 1 */
 export const PIPE_N = 24;
+/** 排気の太さの縮尺（断面 1 px/mm のときの px/m）と、エキゾーストパイプの太さ [mm] */
+const PIPE_W = 960,
+  EXHAUST_D = 20;
 
+export type View = 'upright' | 'bike';
 export interface FigState {
-  /** サイクルの角度 [°]（0 が吸気の上死点、360 が燃焼の上死点） */
+  /** サイクルの角度 [°]（0 が吸気の上死点、360 が燃焼の上死点）と、1 コマで進んだ角度 */
   phi: number;
-  /** 弁のリフト [mm] と、リフトが最大になる角度 [°] */
-  liftIn: number;
-  liftEx: number;
-  peakIn: number;
-  peakEx: number;
-  /** 筒内の圧力 [Pa] */
-  pCyl: number;
+  moved: number;
+  /** 直前の 1 サイクルの筒内の様子 */
+  cycle: CycleLog;
   /** スロットルの開き（0〜1） */
   throttle: number;
-  /** 火花（燃えている間の光）を出すか */
-  spark: boolean;
-  /** 排気管の区間ごとの圧力の大気との差 [kPa]（区間ごとに PIPE_N + 1 点） */
-  pipe: readonly (readonly number[])[];
+  /** エンジンが回っているか（止まっている間は、燃焼の光を出さない） */
+  running: boolean;
+  /** 吸気管（スロットルから弁まで）と、排気管の区間ごとの圧力の、大気との差 [kPa]（それぞれ PIPE_N + 1 点） */
+  intake: readonly number[];
+  exhaust: readonly (readonly number[])[];
+  /** 後輪の角度と、1 コマで回った角度 [°] */
+  wheel: number;
+  wheelMoved: number;
+  /** 時刻 [s] */
+  clock: number;
 }
+const STROKES = ['吸気行程', '圧縮行程', '膨張行程', '排気行程'];
 
-/* ---------- 断面の寸法 [px] ---------- */
-const SC = 64 / 63.1,
-  CX = 175,
-  B = 50 * SC,
-  A = 31.55 * SC,
-  L = 100 * SC,
-  /** 上死点のピストンの頂面・ピンまで・ピストンの高さ */
-  Y0 = 100,
-  PIN = 14,
-  PH = 30,
-  CRANK_Y = Y0 + PIN + L + A,
-  /** 弁の傾き（鉛直から）・弁座・軸の長さ */
-  VANG = (14 * Math.PI) / 180,
-  SEAT_X = 11,
-  SEAT_Y = 96,
-  STEM = 50,
-  /** カム軸の中心と基礎円の半径・山の高さ */
-  CAM_X = CX,
-  CAM_Y = 50,
-  CAM_R = 8,
-  CAM_H = 5,
-  /** 吸気の出口（左）と排気の出口（右）の x、排気管の中心の y */
-  EXL = CX - B / 2 - 34,
-  EXR = CX + B / 2 + 34,
-  YC = 97;
+type Anchor = 'start' | 'middle' | 'end';
+/** 文字の位置とそろえ方 */
+type Spot = readonly [x: number, y: number, anchor: Anchor];
 
-/** 並べ方: 図の大きさ、弁のリフトの図の x の範囲と軸の y、角度の文字の位置、管の太さの倍率 [px/m] */
+/** 並べ方。長さは px */
 interface Layout {
-  narrow: boolean;
   W: number;
+  /** 上の端の y と、そこからの高さ */
+  top: number;
   H: number;
-  tx0: number;
-  tx1: number;
-  ty: number;
-  ax: number;
-  ay: number;
-  ky: number;
+  narrow: boolean;
+  engine: Placement;
+  /** 管の曲がりの大きさ */
+  bend: number;
+  /** 吸気管の、ポートの口からの折れ線 */
+  intake(port: Mouth, s: number): Pt[];
+  /** インジェクターの、吸気管に沿ったポートの口からの距離 [mm] と向き [°] */
+  injector: readonly [along: number, angle: number];
+  /** マフラーの長さの縮尺 [px/m] */
+  stockK: number;
+  sportsK: number;
+  /** 出口の位置（y を省くと排気ポートの高さ）と、マフラーの向き [°] */
+  outlet: readonly [x: number, y: number | null, angle: number];
+  /** 排気ポートの口からマフラーの入口までの折れ線。dir はマフラーの向き */
+  exhaust(port: Mouth, inlet: Pt, dir: Pt): Pt[];
+  /** 名前の位置。管に沿って置くものは、管から決める */
+  cleanerAt(box: Pt, mouth: Pt): Spot;
+  /** スロットルとインジェクターの名前の、部品からのずれ */
+  throttleBy: Pt;
+  injectorBy: Pt;
+  exhaustAt(line: Polyline): Spot;
+  roadAt: Spot;
+  /** 縦に置いたマフラーの、名前を並べる x と、マフラーの名前の位置 */
+  column?: { x: number; muffler: Spot };
+  /** 弁のリフトの図の、左右の端と軸の y */
+  lift: readonly [x0: number, x1: number, y: number];
+  /** 今の角度・行程・点火の行の左端 */
+  stateAt: Pt;
+  /** 圧力の色の凡例の左端と、スローの速さの右端 */
+  keyAt: Pt;
+  slowAt: Pt;
+  /** 回転の印（クランクと後輪）の丸の中心 */
+  crankAt: Pt;
+  wheelAt: Pt;
+  /** ヘッドの拡大図の範囲と縮尺 */
+  detail?: { x: number; y: number; w: number; h: number; s: number };
 }
-const WIDE: Layout = { narrow: false, W: 960, H: 320, tx0: 300, tx1: 940, ty: 262, ax: CX + 74, ay: 306, ky: 720 };
-/** 狭い画面: 管は x = XN で下へ折れ、y = YN の出口まで */
-const XN = 322,
-  YN = 372;
-const NARROW: Layout = { narrow: true, W: 452, H: 500, tx0: 24, tx1: 436, ty: 478, ax: 16, ay: 338, ky: 560 };
-const rectD = (x: number, y: number, w: number, h: number) => `M${f1(x)} ${f1(y)}h${f1(w)}v${f1(h)}h${f1(-w)}Z`;
 
-/** 弁 1 本（左が吸気、右が排気）: 軸の向き（上へ外へ）と弁座 */
-interface Valve {
-  side: -1 | 1;
-  ux: number;
-  uy: number;
-  sx: number;
-  sy: number;
-  g: SVGGElement;
-  spring: SVGPathElement;
-  rocker: SVGPathElement;
-  lobe: SVGPathElement;
-  /** カムの山がフォロワーを向く角度 [rad] */
-  aim: number;
-  /** ロッカーの支点・フォロワー（カム側の端）の静止位置 */
-  px: number;
-  py: number;
-  fx: number;
-  fy: number;
-}
+const RAD = Math.PI / 180;
+const polar = (deg: number): Pt => [Math.cos(deg * RAD), Math.sin(deg * RAD)];
+const move = (p: Pt, d: Pt, k: number): Pt => [p[0] + d[0] * k, p[1] + d[1] * k];
 
-type Timing = { in: [number, number]; ex: [number, number]; lift: (deg: number, ex: boolean) => number };
+/* 縦置きの吸気は、ポートからまっすぐ横へ */
+const straight = ({ at, dir }: Mouth, s: number): Pt[] => [at, move(at, dir, 62 * s)];
+/* 実車の吸気は、ヘッドの上から前へ曲がってエアクリーナーへ */
+const forward = ({ at, dir }: Mouth, s: number): Pt[] => {
+  const corner = move(at, dir, 34 * s);
+  return [at, corner, move(corner, polar(200), 80 * s)];
+};
+/** 口からまっすぐ進んで、高さ y に着く点 */
+const down = ({ at, dir }: Mouth, y: number): Pt => move(at, dir, (y - at[1]) / dir[1]);
+
+const LAYOUTS: Record<View, { wide: Layout; narrow: Layout }> = {
+  upright: {
+    wide: {
+      W: 960,
+      top: 0,
+      H: 396,
+      narrow: false,
+      engine: { cx: 262, cy: 318, s: 1.12 },
+      bend: 24,
+      intake: straight,
+      injector: [10, -100],
+      stockK: 610,
+      sportsK: 340,
+      outlet: [938, null, 0],
+      exhaust: (port, inlet) => [port.at, inlet],
+      cleanerAt: (box) => [box[0], box[1] + 20, 'middle'],
+      throttleBy: [-13, 72],
+      injectorBy: [0, -46],
+      exhaustAt: (line) => [line.at(line.len / 2)[0], line.at(0)[1] - 18, 'middle'],
+      roadAt: [938, 226, 'end'],
+      lift: [690, 938, 326],
+      stateAt: [690, 374],
+      keyAt: [760, 20],
+      slowAt: [740, 20],
+      crankAt: [66, 280],
+      wheelAt: [66, 330],
+      detail: { x: 356, y: 172, w: 312, h: 212, s: 1.75 },
+    },
+    narrow: {
+      W: 452,
+      top: -22,
+      H: 874,
+      narrow: true,
+      engine: { cx: 212, cy: 278, s: 0.96 },
+      bend: 26,
+      intake: straight,
+      injector: [10, -100],
+      stockK: 470,
+      sportsK: 215,
+      outlet: [334, 398, 90],
+      exhaust: (port, inlet) => [port.at, [inlet[0], port.at[1]], inlet],
+      cleanerAt: (box) => [12, box[1] + 22, 'start'],
+      throttleBy: [-23, 64],
+      injectorBy: [0, -56],
+      exhaustAt: () => [440, 103, 'end'],
+      roadAt: [440, 428, 'end'],
+      column: { x: 370, muffler: [278, 356, 'end'] },
+      lift: [20, 436, 800],
+      stateAt: [20, 838],
+      keyAt: [12, -3],
+      slowAt: [440, -3],
+      crankAt: [34, 252],
+      wheelAt: [34, 306],
+      detail: { x: 14, y: 450, w: 424, h: 270, s: 2.2 },
+    },
+  },
+  bike: {
+    wide: {
+      W: 960,
+      top: 0,
+      H: 396,
+      narrow: false,
+      engine: { cx: 345, cy: 243, s: 0.98, rot: -80, mirror: true },
+      bend: 28,
+      intake: forward,
+      injector: [27, -40],
+      stockK: 700,
+      sportsK: 340,
+      outlet: [934, 318, -4],
+      /* マフラーの手前で、マフラーの傾きに合わせる */
+      exhaust: (port, inlet, dir) => {
+        const before = move(inlet, dir, -44);
+        return [port.at, down(port, before[1]), before, inlet];
+      },
+      cleanerAt: (_, mouth) => [mouth[0] + 46, mouth[1] + 8, 'start'],
+      throttleBy: [34, -26],
+      injectorBy: [22, 0],
+      exhaustAt: (line) => [line.at(line.len / 2)[0], line.at(line.len / 2)[1] + 26, 'middle'],
+      roadAt: [590, 166, 'start'],
+      lift: [590, 938, 92],
+      stateAt: [590, 142],
+      keyAt: [760, 20],
+      slowAt: [740, 20],
+      crankAt: [500, 214],
+      wheelAt: [500, 264],
+    },
+    narrow: {
+      W: 452,
+      top: -22,
+      H: 619,
+      narrow: true,
+      engine: { cx: 306, cy: 232, s: 0.93, rot: -80, mirror: true },
+      bend: 26,
+      intake: forward,
+      injector: [27, -40],
+      stockK: 400,
+      sportsK: 185,
+      outlet: [440, 385, 0],
+      exhaust: (port, inlet) => [port.at, down(port, inlet[1]), inlet],
+      cleanerAt: (_, mouth) => [mouth[0] + 40, mouth[1] + 8, 'start'],
+      throttleBy: [28, -24],
+      injectorBy: [16, 0],
+      exhaustAt: () => [100, 417, 'start'],
+      roadAt: [440, 472, 'end'],
+      lift: [20, 436, 545],
+      stateAt: [20, 583],
+      keyAt: [12, -3],
+      slowAt: [440, -3],
+      crankAt: [330, 50],
+      wheelAt: [330, 104],
+    },
+  },
+};
+
+/** 図ごとに違う id（斜線の模様と切り抜き）を作る */
+let made = 0;
 
 export class EngineFigure {
-  private readonly svg: SVGSVGElement;
-  private readonly timing: Timing;
-  private segs: readonly SegSpec[];
-  private lay: Layout;
-  private gas!: SVGPathElement;
-  private piston!: SVGGElement;
-  private rod!: SVGPathElement;
-  private bigEnd!: SVGCircleElement;
-  private smallEnd!: SVGCircleElement;
-  private web!: SVGGElement;
-  private spark!: SVGGElement;
-  private thrT!: SVGTextElement;
-  private butterfly!: SVGPathElement;
+  private sections: EngineSection[] = [];
+  private intake!: Intake;
+  private exhaust: Cell[] = [];
+  /** 動く部品（ロッカーアームとローラー）を指す引き出し線 */
+  private follow: ((phi: number) => void)[] = [];
+  private throttleText!: SVGTextElement;
+  private angleText!: SVGTextElement;
   private cursor!: SVGPathElement;
-  private angle!: SVGTextElement;
-  private valves: Valve[] = [];
-  private pipeG!: SVGGElement;
-  private cells: SVGPathElement[][] = [];
+  private strokeText!: SVGTextElement;
+  private lamp!: SVGCircleElement;
+  private rangeText!: SVGTextElement;
+  private slowText!: SVGTextElement;
+  private crank!: Rotor;
+  private wheel!: Rotor;
   private range = 50;
+  private slow = '';
+  private crankRpm = 0;
+  /** 後輪の回転数 [rpm]。車体を走らせないときは null */
+  private wheelRpm: number | null = 0;
 
-  constructor(svg: SVGSVGElement, segs: readonly SegSpec[], timing: Timing, narrow = false) {
-    this.svg = svg;
-    this.segs = segs;
-    this.timing = timing;
-    this.lay = narrow ? NARROW : WIDE;
+  constructor(
+    private readonly svg: SVGSVGElement,
+    private spec: EngineSpec,
+    private view: View,
+    private narrow: boolean,
+  ) {
     this.build();
   }
-
-  /** 並べ方を替える（狭い画面なら縦長）。替わったときだけ描き直す */
-  setLayout(narrow: boolean): void {
-    if (narrow === this.lay.narrow) return;
-    this.lay = narrow ? NARROW : WIDE;
+  /** エンジンかマフラーを替える */
+  setSpec(spec: EngineSpec): void {
+    this.spec = spec;
     this.build();
+  }
+  setView(view: View): void {
+    if (view === this.view) return;
+    this.view = view;
+    this.build();
+  }
+  /** 狭い画面の並べ方にする */
+  setNarrow(narrow: boolean): void {
+    if (narrow === this.narrow) return;
+    this.narrow = narrow;
+    this.build();
+  }
+  /** 圧力の色が最も濃くなる、大気との差 [kPa] */
+  setRange(kPa: number): void {
+    this.range = kPa;
+    this.rangeText.textContent = `±${kPa} kPa`;
+  }
+  /** スローの速さの表示。実際の速さのときは空にする */
+  setSlow(text: string): void {
+    this.slow = text;
+    this.slowText.textContent = text;
+  }
+  /** クランクと後輪の回転数 [rpm]。車体を走らせないときは wheel を null にして、後輪の印を隠す */
+  setRpm(crank: number, wheel: number | null): void {
+    this.crankRpm = crank;
+    this.wheelRpm = wheel;
+    this.crank.setRpm(crank);
+    this.wheel.setRpm(wheel ?? 0);
+    this.wheel.g.setAttribute('visibility', wheel === null ? 'hidden' : 'visible');
+  }
+  private get lay(): Layout {
+    return LAYOUTS[this.view][this.narrow ? 'narrow' : 'wide'];
   }
 
   private build(): void {
-    const svg = this.svg,
-      lay = this.lay,
-      timing = this.timing;
+    const { svg, lay } = this,
+      { s } = lay.engine,
+      id = `en${made++}`;
     svg.replaceChildren();
-    svg.setAttribute('viewBox', `0 0 ${lay.W} ${lay.H}`);
+    svg.setAttribute('viewBox', `0 ${lay.top} ${lay.W} ${lay.H}`);
     svg.classList.toggle('nar', lay.narrow);
-    const back = mk<SVGGElement>('g', {}, svg);
+    this.follow = [];
+    const defs = svgEl('defs', {}, svg),
+      hatch = addHatch(defs, `${id}-s`, s),
+      flat = addHatch(defs, `${id}-p`, 1),
+      wool = svgEl('pattern', { id: `${id}-w`, width: 11, height: 9, patternUnits: 'userSpaceOnUse' }, defs),
+      geo = new EngineGeometry(this.spec);
+    svgEl('path', { class: 'en-wool', d: 'M0 3q2.7-4 5.5 0t5.5 0M-2.7 7.5q2.7-4 5.5 0t5.5 0t5.5 0' }, wool);
+    if (this.view === 'bike') this.drawGearbox(place(lay.engine, [-OFFSET, 0]), s);
+    /* 管は、フランジがヘッドに隠れるよう断面の奥に描く。位置は断面のポートから決まる */
+    const pipes = svgEl('g', {}, svg),
+      section = new EngineSection(svg, geo, lay.engine, hatch, true, `${id}-g`);
+    this.sections = [section];
 
-    /* クランクケース（ピストンの下からクランクを囲む） */
-    mk(
-      'path',
-      {
-        class: 'e-case',
-        d: `M${f1(CX - B / 2 - 6)} 206C${CX - 40} 214 ${CX - 66} 222 ${CX - 66} ${f1(CRANK_Y)}A66 66 0 0 0 ${CX + 66} ${f1(CRANK_Y)}C${CX + 66} 222 ${CX + 40} 214 ${f1(CX + B / 2 + 6)} 206Z`,
-      },
-      back,
+    /* 吸気 */
+    const inMouth = section.portMouth(-1),
+      inLine = new Polyline(roundCorners(lay.intake(inMouth, s), lay.bend)),
+      [along, angle] = lay.injector,
+      tip = inLine.side(along * s, (INTAKE_D * s) / 2 - 3.5);
+    const intake = new Intake(pipes, inLine, s, flat, `${id}-b`);
+    this.intake = intake;
+    drawInjector(pipes, tip, angle, s);
+    this.text('エアクリーナー', lay.cleanerAt(intake.boxBottom, intake.mouth));
+    const below = lay.throttleBy[1] > 0,
+      name = move(intake.throttle, lay.throttleBy, 1);
+    this.lead(intake.throttle, name);
+    this.throttleText = this.text(
+      'スロットル 0 %',
+      below ? [name[0], name[1] + this.lineH + 1, 'middle'] : [name[0] + 4, name[1] + 3, 'start'],
     );
-    /* シリンダーのフィン（下ほど短い）と胴 */
-    for (let y = 106, i = 0; y <= 200; y += 8, i++) {
-      const w = B / 2 + 30 - i * 0.8;
-      mk(
-        'path',
-        { class: 'e-fin', d: `M${f1(CX - w)} ${y}H${f1(CX - B / 2 - 4)}M${f1(CX + B / 2 + 4)} ${y}H${f1(CX + w)}` },
-        back,
-      );
-    }
-    mk('rect', { class: 'e-metal', x: f1(CX - B / 2 - 5), y: 100, width: f1(B + 10), height: 106 }, back);
-    mk('rect', { class: 'e-bore', x: f1(CX - B / 2), y: 98, width: f1(B), height: 108 }, back);
-    /* ヘッド（フィン付き）とカムのカバー */
-    for (let y = 44; y <= 92; y += 8) {
-      mk(
-        'path',
-        { class: 'e-fin', d: `M${f1(EXL + 2)} ${y}H${f1(CX - B / 2 - 4)}M${f1(CX + B / 2 + 4)} ${y}H${f1(EXR - 2)}` },
-        back,
-      );
-    }
-    mk(
-      'path',
-      {
-        class: 'e-metal',
-        d: `M${f1(CX - B / 2 - 6)} 100V36H${CX - 30}C${CX - 30} 14 ${CX - 16} 10 ${CX} 10S${CX + 30} 14 ${CX + 30} 36H${f1(CX + B / 2 + 6)}V100Z`,
-      },
-      back,
-    );
-    /* カムとロッカーアームの入る部屋 */
-    mk(
-      'path',
-      { class: 'e-cav', d: `M${CX - 26} 58V34C${CX - 26} 20 ${CX - 14} 16 ${CX} 16S${CX + 26} 20 ${CX + 26} 34V58Z` },
-      back,
-    );
-    /* 燃焼室（屋根の形）と、そこから下のガス */
-    this.gas = mk<SVGPathElement>('path', { class: 'e-gas' }, back);
-    mk('path', { class: 'e-wall', d: `M${f1(CX - B / 2)} 100Q${CX} 80 ${f1(CX + B / 2)} 100` }, back);
-    /* 吸気ポート（左上へ）と排気ポート（右へ）。中を表示窓の地で塗ってフィンを隠す */
-    mk(
-      'path',
-      {
-        class: 'e-port',
-        d: `M${f1(EXL)} 52C${CX - 40} 52 ${CX - 24} 68 ${CX - 19} 94L${CX - 4} 97C${CX - 10} 78 ${CX - 30} 66 ${f1(EXL)} 66Z`,
-      },
-      back,
-    );
-    mk(
-      'path',
-      {
-        class: 'e-port',
-        d: `M${CX + 4} 97C${CX + 12} 103 ${CX + 30} 104 ${f1(EXR)} 104L${f1(EXR)} 90C${CX + 34} 90 ${CX + 24} 92 ${CX + 19} 94Z`,
-      },
-      back,
-    );
+    const back = move(tip, polar(angle), 24 * s);
+    this.lead(back, move(back, lay.injectorBy, 1), 'インジェクター', lay.injectorBy[0] > 0 ? 'start' : 'end');
 
-    /* 弁・ばね・ロッカーアーム・カム */
-    this.valves = ([-1, 1] as const).map((side) => {
-      const ux = side * Math.sin(VANG),
-        uy = -Math.cos(VANG),
-        sx = CX + side * SEAT_X,
-        sy = SEAT_Y,
-        w = side < 0 ? 8 : 6.5,
-        g = mk<SVGGElement>('g', {}, svg);
-      /* 軸・傘・コッター */
-      mk('path', { class: 'e-valve', d: `M${f1(sx)} ${f1(sy)}L${f1(sx + ux * STEM)} ${f1(sy + uy * STEM)}` }, g);
-      mk(
-        'path',
-        { class: 'e-valve', d: `M${f1(sx + uy * w)} ${f1(sy - ux * w)}L${f1(sx - uy * w)} ${f1(sy + ux * w)}` },
-        g,
-      );
-      mk(
-        'path',
-        {
-          class: 'e-valve',
-          d: `M${f1(sx + ux * (STEM - 6) + uy * 5)} ${f1(sy + uy * (STEM - 6) - ux * 5)}L${f1(sx + ux * (STEM - 6) - uy * 5)} ${f1(sy + uy * (STEM - 6) + ux * 5)}`,
-        },
-        g,
-      );
-      const spring = mk<SVGPathElement>('path', { class: 'e-spring' }, svg),
-        px = CX + side * 15,
-        py = 30,
-        fx = CX + side * 6,
-        fy = CAM_Y - CAM_R - 2,
-        rocker = mk<SVGPathElement>('path', { class: 'e-rock' }, svg);
-      mk('circle', { class: 'e-pivot', cx: px, cy: py, r: 3 }, svg);
-      const lobe = mk<SVGPathElement>('path', { class: side < 0 ? 'e-cam ci' : 'e-cam ce' }, svg);
-      return { side, ux, uy, sx, sy, g, spring, rocker, lobe, aim: Math.atan2(fy - CAM_Y, fx - CAM_X), px, py, fx, fy };
-    });
-    mk('circle', { class: 'e-pivot', cx: CAM_X, cy: CAM_Y, r: 2.5 }, svg);
-
-    /* 点火プラグ（右上から燃焼室へ）と火花 */
-    mk('path', { class: 'e-plug', d: `M${CX + 9} 90L${CX + 30} 66`, 'stroke-width': 5 }, svg);
-    mk('path', { class: 'e-plug', d: `M${CX + 26} 70L${CX + 40} 54`, 'stroke-width': 9 }, svg);
-    mk('path', { class: 'e-plug', d: `M${CX + 40} 54L${CX + 54} 38`, 'stroke-width': 6 }, svg);
-    /* 火花: プラグの先を中心に、燃焼室に広がる光（2 重の円）と、2 倍の大きさの火花の形 */
-    this.spark = mk<SVGGElement>('g', { visibility: 'hidden' }, svg);
-    mk('circle', { class: 'e-glow', cx: CX + 8, cy: 91, r: 26, opacity: 0.18 }, this.spark);
-    mk('circle', { class: 'e-glow', cx: CX + 8, cy: 91, r: 15, opacity: 0.35 }, this.spark);
-    mk(
-      'path',
-      {
-        class: 'e-spark',
-        d: `M${CX + 6} 84l3 5l5 -1l-3 4l3 5l-6 -2l-4 4l0 -6l-5 -2l5 -2z`,
-        transform: `translate(${CX + 8} 91) scale(2) translate(${-(CX + 8)} -91)`,
-      },
-      this.spark,
-    );
-
-    /* ピストン（リングの溝・ピン）・連接棒（I 断面）・クランク（円盤・ピン・釣り合いの穴） */
-    this.piston = mk<SVGGElement>('g', {}, svg);
-    mk('rect', { class: 'e-pis', x: f1(CX - B / 2 + 1.5), y: 0, width: f1(B - 3), height: PH, rx: 2 }, this.piston);
-    for (const y of [4, 8, 13])
-      mk(
-        'path',
-        { class: 'e-ring', d: `M${f1(CX - B / 2 + 1.5)} ${y}h5M${f1(CX + B / 2 - 1.5)} ${y}h-5` },
-        this.piston,
-      );
-    this.web = mk<SVGGElement>('g', {}, svg);
-    mk('circle', { class: 'e-web', cx: 0, cy: 0, r: 42 }, this.web);
-    mk('path', { class: 'e-cw', d: 'M-30 18A35 35 0 0 0 30 18L20 10A23 23 0 0 1 -20 10Z' }, this.web);
-    mk('circle', { class: 'e-pivot', cx: 0, cy: 0, r: 6 }, this.web);
-    this.rod = mk<SVGPathElement>('path', { class: 'e-rod' }, svg);
-    this.bigEnd = mk<SVGCircleElement>('circle', { class: 'e-pis', r: 10 }, svg);
-    this.smallEnd = mk<SVGCircleElement>('circle', { class: 'e-pis', r: 5.5 }, svg);
-    this.angle = mk<SVGTextElement>('text', { x: lay.ax, y: lay.ay }, svg);
-
-    /* 吸気: エアクリーナー側からスロットル、インシュレーター */
-    mk('path', { class: 'e-pipe', d: `M24 52H${f1(EXL)}M24 66H${f1(EXL)}` }, svg);
-    this.butterfly = mk<SVGPathElement>('path', { class: 'e-valve' }, svg);
-    mk('text', { x: 24, y: 42 }, svg, '吸気 →');
-    this.thrT = mk<SVGTextElement>('text', { class: 'lb2', x: 40, y: 84 }, svg, 'スロットル 0 %');
-
-    /* 排気管 */
-    this.pipeG = mk<SVGGElement>('g', {}, svg);
-    this.setPipe(this.segs);
-
-    /* 弁のリフトの時間図と角度 */
-    const { tx0, tx1, ty } = lay,
-      tg = mk<SVGGElement>('g', {}, svg),
-      X = (d: number) => tx0 + ((((d % 720) + 720) % 720) / 720) * (tx1 - tx0);
-    mk('path', { class: 'gl', d: `M${tx0} ${ty}H${tx1}` }, tg);
-    for (const [d, lb] of [
-      [0, '吸気 上死点'],
-      [180, '下死点'],
-      [360, '燃焼 上死点'],
-      [540, '下死点'],
-    ] as const) {
-      mk('path', { class: 'gl', d: `M${f1(X(d))} ${ty - 40}V${ty + 4}` }, tg);
-      mk('text', { class: 'lb2', x: f1(X(d) + 3), y: ty + 16 }, tg, lb);
-    }
-    const lmax = Math.max(
-      timing.lift(timing.in[0] + timing.in[1] / 2, false),
-      timing.lift(timing.ex[0] + timing.ex[1] / 2, true),
-    );
-    for (const [cls, [open, dur], ex] of [
-      ['t2', timing.in, false],
-      ['t1', timing.ex, true],
-    ] as const) {
-      let d = '',
-        prev = Number.NaN;
-      for (let k = 0; k <= 80; k++) {
-        const deg = open + (dur * k) / 80,
-          x = X(deg),
-          y = ty - (34 * timing.lift(deg, ex)) / lmax;
-        d += `${Number.isNaN(prev) || x < prev ? 'M' : 'L'}${f1(x)} ${f1(y)}`;
-        prev = x;
-      }
-      mk('path', { class: cls, d }, tg);
-    }
-    mk('text', { class: 'lb2', x: tx0, y: ty - 48 }, tg, '弁のリフトと角度');
-    mk('path', { class: 't2', d: `M${tx1 - 150} ${ty - 52}h18` }, tg);
-    mk('text', { class: 'lb2', x: tx1 - 128, y: ty - 48 }, tg, '吸気');
-    mk('path', { class: 't1', d: `M${tx1 - 80} ${ty - 52}h18` }, tg);
-    mk('text', { class: 'lb2', x: tx1 - 58, y: ty - 48 }, tg, '排気');
-    this.cursor = mk<SVGPathElement>('path', { class: 'opl' }, tg);
+    this.drawExhaust(pipes, section, flat, `${id}-w`);
+    if (lay.detail) this.drawDetail(section, defs, id);
+    this.drawLift(geo);
+    this.drawState();
+    /* 実車の向きは左が前なので、クランクも後輪も反時計回り */
+    const turn = this.view === 'bike' ? -1 : 1;
+    this.crank = new Rotor(svg, ...lay.crankAt, 'クランク', turn);
+    this.wheel = new Rotor(svg, ...lay.wheelAt, '後輪', turn);
+    this.setRpm(this.crankRpm, this.wheelRpm);
   }
 
-  /** 排気管の区間を描き直す（マフラーを替えたとき） */
-  setPipe(segs: readonly SegSpec[]): void {
-    this.segs = segs;
-    const g = this.pipeG,
-      { narrow, ky } = this.lay;
-    g.replaceChildren();
-    this.cells = [];
-    const total = segs.reduce((s, x) => s + x.len, 0),
-      hs = segs.map((sg) => Math.max(8, sg.d * ky)),
-      /* 道のり s [px] → 形。広い画面はまっすぐ右へ。狭い画面は右へ s1 だけ進んでから下へ（折れ目は最初の区間の太さで角にする） */
-      s1 = narrow ? XN + hs[0] / 2 - EXR : Number.POSITIVE_INFINITY,
-      len = narrow ? s1 + (YN - YC - hs[0] / 2) : 940 - EXR,
-      kx = len / total,
-      /* 道のり a〜b の太さ h の管の形（折れ目をまたぐときは 2 つの長方形） */
-      part = (a: number, b: number, h: number) => {
-        let d = '';
-        if (a < s1) d += rectD(EXR + a, YC - h / 2, Math.min(b, s1) - a, h);
-        if (b > s1) {
-          const y0 = YC + hs[0] / 2 + Math.max(0, a - s1);
-          d += rectD(XN - h / 2, y0, h, YC + hs[0] / 2 + (b - s1) - y0);
-        }
-        return d;
+  /** 凡例（圧力の色・スローの速さ）と、今の角度・行程・点火の行 */
+  private drawState(): void {
+    const { svg, lay } = this,
+      em = lay.narrow ? 12 : 10,
+      [kx, ky] = lay.keyAt,
+      [sx, sy] = lay.stateAt;
+    let x = kx;
+    for (const [cls, name] of [
+      ['en-gas', '大気より高い'],
+      ['en-gas en-lo', '低い'],
+    ]) {
+      svgEl('rect', { class: cls, style: '--en-k:92%', x: n(x), y: ky - em + 1, width: em, height: em, rx: 2 }, svg);
+      this.text(name, [x + em + 5, ky, 'start']);
+      x += em * (name.length + 2.2);
+    }
+    this.rangeText = this.text(`±${this.range} kPa`, [x, ky, 'start']);
+    this.slowText = this.text(this.slow, [...lay.slowAt, 'end']);
+    this.angleText = svgEl<SVGTextElement>('text', { x: sx, y: sy }, svg);
+    this.strokeText = this.text('', [sx + em * 10.6, sy, 'start']);
+    const lampX = sx + em * 16.8;
+    this.lamp = svgEl<SVGCircleElement>(
+      'circle',
+      { class: 'en-lamp', cx: n(lampX), cy: sy - em * 0.36, r: em * 0.38 },
+      svg,
+    );
+    this.text('点火', [lampX + em * 0.9, sy, 'start']);
+  }
+
+  private drawExhaust(g: Element, section: EngineSection, hatch: ReturnType<typeof addHatch>, wool: string): void {
+    const { lay } = this,
+      { s } = lay.engine,
+      segs = this.spec.exhaust,
+      stock = segs.length === 7,
+      port = section.portMouth(1),
+      [x, y, angle] = lay.outlet,
+      scale = {
+        k: stock ? lay.stockK : lay.sportsK,
+        w: PIPE_W * s * (lay.narrow ? 0.86 : 1),
+        inlet: (EXHAUST_D * s) / 2,
+        skin: lay.narrow ? 2.6 : 3.2,
       },
-      names =
-        segs.length === 7
-          ? ['エキゾーストパイプ', '触媒', '', 'マフラー 1 室', '', '2 室', 'テールパイプ']
-          : ['エキゾーストパイプ', 'サイレンサー', '出口'];
-    let s = 0;
-    segs.forEach((sg, i) => {
-      const w = sg.len * kx,
-        h = hs[i],
-        row: SVGPathElement[] = [];
-      for (let k = 0; k < PIPE_N; k++)
-        row.push(
-          mk<SVGPathElement>(
-            'path',
-            { class: 'e-hi', d: part(s + (k * w) / PIPE_N, s + ((k + 1) * w) / PIPE_N + 0.6, h), opacity: 0 },
-            g,
-          ),
-        );
-      this.cells.push(row);
-      const b = s + w;
-      if (s < s1 && b > s1) {
-        /* 折れ目をまたぐ区間の外形は L の字 */
-        const yb = YC + hs[0] / 2 + (b - s1);
-        mk(
-          'path',
-          {
-            class: 'e-pipe',
-            d: `M${f1(EXR + s)} ${f1(YC - h / 2)}H${f1(XN + h / 2)}V${f1(yb)}H${f1(XN - h / 2)}V${f1(YC + h / 2)}H${f1(EXR + s)}Z`,
-          },
-          g,
-        );
-      } else mk('path', { class: 'e-pipe', d: part(s, b, h) }, g);
-      if (narrow) {
-        /* 名前は縦の部分の真ん中の右 */
-        const ya = YC + hs[0] / 2 + Math.max(0, s - s1),
-          yb = YC + hs[0] / 2 + (b - s1);
-        if (names[i]) mk('text', { class: 'lb2', x: f1(XN + h / 2 + 6), y: f1((ya + yb) / 2 + 4) }, g, names[i]);
-      } else {
-        if (names[i])
-          mk(
-            'text',
-            { class: 'lb2', x: f1(EXR + s + w / 2), y: f1(YC + h / 2 + 15), 'text-anchor': 'middle' },
-            g,
-            names[i],
-          );
-        mk('path', { class: 'e-dim', d: `M${f1(EXR + s)} ${YC + 58}v8` }, g);
-      }
-      s = b;
-    });
-    const road = `音の通り道 ${total.toFixed(2)} m（排気弁から出口まで）`;
-    if (narrow) {
-      mk('text', { class: 'lb2', x: this.lay.W - 8, y: YN + 20, 'text-anchor': 'end' }, g, road);
+      pipe = new Brush(svgEl('g', {}, g), hatch),
+      holder = svgEl('g', {}, g),
+      b = new Brush(holder, hatch),
+      muffler = stock ? stockMuffler(b, segs, scale) : sportsMuffler(b, segs, scale, wool),
+      dir = polar(angle),
+      inlet = move([x, y ?? port.at[1]], dir, -muffler.len),
+      /* 縦に置いた純正のマフラーは、筒の太い側を左に向けて、右に名前を並べる */
+      flip = lay.column && stock ? -1 : 1,
+      line = new Polyline(roundCorners(lay.exhaust(port, inlet, dir), lay.bend)),
+      w = EXHAUST_D * s;
+    holder.setAttribute('transform', `translate(${n(inlet[0])} ${n(inlet[1])}) rotate(${angle}) scale(1 ${flip})`);
+    pipe.tube(line, [0, line.len], w, 0, [0, 1], 60);
+    pipe.sleeve(line, [0, 5 * s], [w, w + 17 * s]);
+    this.exhaust = [...pipe.cells, ...b.cells];
+    this.text('エキゾーストパイプ', lay.exhaustAt(line));
+    const toFig = ([u, v]: Pt): Pt => [
+      inlet[0] + u * dir[0] - v * flip * dir[1],
+      inlet[1] + u * dir[1] + v * flip * dir[0],
+    ];
+    for (const label of muffler.labels) this.partLabel(label, toFig);
+    const total = segs.reduce((sum, seg) => sum + seg.len, 0);
+    this.text(`音の通り道 ${total.toFixed(2)} m（排気弁から出口まで）`, lay.roadAt);
+  }
+  private partLabel({ text, u, top, bottom, side, end, point }: PartLabel, toFig: (p: Pt) => Pt): void {
+    const { column, narrow } = this.lay;
+    if (column) {
+      const y = toFig([end ? u - 8 : u, 0])[1];
+      if (text === 'マフラー') this.text(text, column.muffler);
+      else if (point && !end) this.lead(toFig([u + 22, -point[1]]), [column.x, toFig([u + 22, 0])[1]], text, 'start');
+      else this.text(text, [column.x + 3, y + 4, 'start']);
       return;
     }
-    const x = EXR + s;
-    mk('path', { class: 'e-dim', d: `M${f1(x)} ${YC + 50}v8M${f1(EXR)} ${YC + 54}H${f1(x)}` }, g);
-    mk('text', { class: 'lb2', x: f1((EXR + x) / 2), y: YC + 70, 'text-anchor': 'middle' }, g, road);
+    const up = side === 'top',
+      p = toFig([u, up ? top : bottom]),
+      /* 狭い画面では、右端にそろえる名前を隣の名前の下の行へ送る */
+      y = p[1] + (up ? -7 : 7 + this.lineH + (end && narrow ? 18 : 0));
+    if (point) {
+      const q = toFig(point);
+      this.lead(q, [end ? q[0] : p[0], up ? y + 3 : y - this.lineH]);
+    }
+    this.text(text, [p[0], y, end ? 'end' : 'middle']);
   }
 
-  /** 圧力の色の範囲 [kPa]（最も濃くなる差） */
-  setRange(kPa: number): void {
-    this.range = kPa;
+  /** 実車の向きの、クランクケースの奥につながる変速機 */
+  private drawGearbox([x, y]: Pt, s: number): void {
+    const g = svgEl('g', { transform: `translate(${n(x)} ${n(y)}) scale(${s})` }, this.svg);
+    svgEl('path', { class: 'en-box', d: 'M-10 -62H96Q118 -60 118 -38V38Q118 64 92 64H-10Z' }, g);
+    for (const [cx, cy, r] of [
+      [74, -22, 24],
+      [84, 24, 23],
+    ])
+      for (const q of [r, 6]) svgEl('circle', { class: 'en-hid', cx, cy, r: q }, g);
+    this.text('変速機', [x + 78 * s, y + 64 * s + 5 + this.lineH, 'middle']);
+  }
+
+  /** ヘッドの拡大図と、部品の名前 */
+  private drawDetail(main: EngineSection, defs: Element, id: string): void {
+    const { svg, lay } = this,
+      { detail } = lay;
+    if (!detail) return;
+    const { x, y, w, h, s } = detail,
+      { geo } = main,
+      box = { x, y, width: w, height: h, rx: 6 },
+      /* 拡大する範囲の、下の端の高さと、半分の幅 [mm] */
+      y0 = geo.deck - 12,
+      half = 72,
+      p = main.toFig([-half, y0 + h / s]),
+      q = main.toFig([half, y0]);
+    svgEl('rect', box, svgEl('clipPath', { id: `${id}-d` }, defs));
+    svgEl('rect', { ...box, class: 'en-win' }, svg);
+    const d = new EngineSection(
+      svgEl('g', { 'clip-path': `url(#${id}-d)` }, svg),
+      geo,
+      { cx: x + w / 2, cy: y + h + y0 * s, s },
+      addHatch(defs, `${id}-e`, s),
+      false,
+      `${id}-h`,
+    );
+    this.sections.push(d);
+    svgEl(
+      'rect',
+      { class: 'en-mag', x: n(p[0]), y: n(p[1]), width: n(q[0] - p[0]), height: n(q[1] - p[1]), rx: 3 },
+      svg,
+    );
+    const em = lay.narrow ? 12 : 10,
+      pad = lay.narrow ? 8 : 6,
+      left = (at: Pt, ly: number, t: string) => this.lead(d.toFig(at), [x + pad + t.length * em + 3, ly], t, 'end'),
+      right = (at: Pt, ly: number, t: string) =>
+        this.lead(d.toFig(at), [x + w - pad - t.length * em - 3, ly], t, 'start'),
+      { intake, exhaust, deck, camY } = geo,
+      /* 引き出し線の先は、部品と一緒に動かす。ロッカーアームは支点から弁の側の腕の中ほど、ローラーは中心 */
+      armPoint = (v: ValveTrain): Pt => {
+        const tip = v.at(STEM_TIP + 5, 0);
+        return [(v.pivot[0] + tip[0]) / 2, (v.pivot[1] + tip[1]) / 2];
+      },
+      moved = (v: ValveTrain, p: Pt, phi: number) => v.swing(p, v.rockerAngle(geo.lift(v.side, phi))),
+      arm = left(armPoint(intake), y + 18, 'ロッカーアーム'),
+      roller = right(exhaust.roller, y + 18, 'ローラー');
+    this.follow = [
+      (phi) => arm(d.toFig(moved(intake, armPoint(intake), phi))),
+      (phi) => roller(d.toFig(moved(exhaust, exhaust.roller, phi))),
+    ];
+    left(intake.at(43, 7), y + h * 0.4, '弁ばね');
+    left([-50, deck + 17], y + h * 0.84, '吸気');
+    right([50, deck + 14], y + h * 0.82, '排気');
+    right(plugOf(geo), y + h * 0.95, '点火プラグ');
+    const cam = d.toFig([0, deck + 82]);
+    this.lead(d.toFig([0, camY + 8]), cam);
+    this.text('カム', [cam[0], cam[1] - 3, 'middle']);
+  }
+
+  /** 弁のリフトの図と、今の角度の線 */
+  private drawLift(geo: EngineGeometry): void {
+    const { lay, spec } = this,
+      [x0, x1, y0] = lay.lift,
+      g = svgEl('g', {}, this.svg);
+    svgEl('path', { class: 'gl', d: `M${x0} ${y0}H${x1}` }, g);
+    for (const [deg, t] of [
+      [0, '吸気上死点'],
+      [180, '下死点'],
+      [360, '燃焼上死点'],
+      [540, '下死点'],
+    ] as const) {
+      const x = this.liftX(deg);
+      svgEl('path', { class: 'gl', d: `M${n(x)} ${y0 - 40}V${y0 + 4}` }, g);
+      this.text(t, [x + 3, y0 + 16, 'start']);
+    }
+    const max = Math.max(spec.inValve.lift, spec.exValve.lift) * 1e3;
+    for (const [cls, side, { open, dur }] of [
+      ['t2', -1, spec.inValve],
+      ['t1', 1, spec.exValve],
+    ] as const) {
+      let d = '',
+        last = Number.POSITIVE_INFINITY;
+      for (let k = 0; k <= 80; k++) {
+        const deg = open + (dur * k) / 80,
+          x = this.liftX(deg);
+        /* 図の右端を越えたら、左端から描き直す */
+        d += `${x < last ? 'M' : 'L'}${n(x)} ${n(y0 - (34 * geo.lift(side, deg)) / max)}`;
+        last = x;
+      }
+      svgEl('path', { class: cls, d }, g);
+    }
+    this.text('弁のリフトと角度', [x0, y0 - 48, 'start']);
+    for (const [cls, x, t] of [
+      ['t2', x1 - 112, '吸気'],
+      ['t1', x1 - 48, '排気'],
+    ] as const) {
+      svgEl('path', { class: cls, d: `M${x} ${y0 - 52}h16` }, g);
+      this.text(t, [x + 20, y0 - 48, 'start']);
+    }
+    this.cursor = svgEl<SVGPathElement>('path', { class: 'opl' }, g);
+  }
+  private liftX(deg: number): number {
+    const [x0, x1] = this.lay.lift;
+    return x0 + ((((deg % 720) + 720) % 720) / 720) * (x1 - x0);
+  }
+
+  /** 名前の文字の高さ */
+  private get lineH(): number {
+    return this.narrow ? 11 : 9;
+  }
+  private text(t: string, [x, y, anchor]: Spot): SVGTextElement {
+    return svgEl<SVGTextElement>('text', { class: 'lb2', x: n(x), y: n(y), 'text-anchor': anchor }, this.svg, t);
+  }
+  /** 部品の点 from から to への引き出し線と名前。返す関数で、部品の側の点を動かせる */
+  private lead(from: Pt, to: Pt, t = '', anchor: Anchor = 'middle'): (from: Pt) => void {
+    const line = svgEl('path', { class: 'en-lead' }, this.svg),
+      dot = svgEl('circle', { class: 'en-dot', r: 1.6 }, this.svg),
+      set = ([x, y]: Pt) => {
+        line.setAttribute('d', `M${n(x)} ${n(y)}L${n(to[0])} ${n(to[1])}`);
+        dot.setAttribute('cx', n(x));
+        dot.setAttribute('cy', n(y));
+      };
+    set(from);
+    if (t) this.text(t, [to[0] + (anchor === 'end' ? -3 : 3), to[1] + 3.5, anchor]);
+    return set;
   }
 
   update(st: FigState): void {
-    const th = (st.phi * Math.PI) / 180,
-      s = A + L - (A * Math.cos(th) + Math.sqrt(L * L - (A * Math.sin(th)) ** 2)),
-      crown = Y0 + s,
-      pinY = crown + PIN,
-      cpx = CX + A * Math.sin(th),
-      cpy = CRANK_Y - A * Math.cos(th);
-    /* ピストン・連接棒（ピンとクランクピンの間を、ピン側 5 px・クランク側 8 px の幅で結ぶ）・クランク */
-    this.piston.setAttribute('transform', `translate(0 ${f1(crown)})`);
-    const dx = cpx - CX,
-      dy = cpy - pinY,
-      len = Math.hypot(dx, dy),
-      nx = -dy / len,
-      ny = dx / len;
-    this.rod.setAttribute(
-      'd',
-      `M${f1(CX + nx * 4)} ${f1(pinY + ny * 4)}L${f1(cpx + nx * 7)} ${f1(cpy + ny * 7)}L${f1(cpx - nx * 7)} ${f1(cpy - ny * 7)}L${f1(CX - nx * 4)} ${f1(pinY - ny * 4)}Z`,
-    );
-    this.smallEnd.setAttribute('cx', f1(CX));
-    this.smallEnd.setAttribute('cy', f1(pinY));
-    this.bigEnd.setAttribute('cx', f1(cpx));
-    this.bigEnd.setAttribute('cy', f1(cpy));
-    this.web.setAttribute('transform', `translate(${CX} ${f1(CRANK_Y)}) rotate(${f1(st.phi)})`);
-    /* 燃焼室から頂面までのガス（圧力 0〜60 bar を濃さ 0.08〜0.7 に） */
-    this.gas.setAttribute('d', `M${f1(CX - B / 2)} 100Q${CX} 80 ${f1(CX + B / 2)} 100V${f1(crown)}H${f1(CX - B / 2)}Z`);
-    this.gas.setAttribute('opacity', f1(0.08 + 0.62 * Math.min(1, Math.max(0, (st.pCyl - 101325) / 6e6)) ** 0.5));
-    this.spark.setAttribute('visibility', st.spark ? 'visible' : 'hidden');
-    /* 弁: 軸に沿って下へ。ばねは弁座の上のばね受けと、動くリテーナーの間で縮む。ロッカーは支点で回る */
-    for (const v of this.valves) {
-      const lift = (v.side < 0 ? st.liftIn : st.liftEx) * SC,
-        ox = -v.ux * lift,
-        oy = -v.uy * lift;
-      v.g.setAttribute('transform', `translate(${f1(ox)} ${f1(oy)})`);
-      const b0x = v.sx + v.ux * 26,
-        b0y = v.sy + v.uy * 26,
-        t0x = v.sx + v.ux * (STEM - 6) + ox,
-        t0y = v.sy + v.uy * (STEM - 6) + oy;
-      let d = `M${f1(b0x)} ${f1(b0y)}`;
-      for (let k = 1; k <= 8; k++) {
-        const r = k / 8,
-          x = b0x + (t0x - b0x) * r,
-          y = b0y + (t0y - b0y) * r,
-          w = k === 8 ? 0 : k % 2 ? 6 : -6;
-        d += `L${f1(x - v.uy * w)} ${f1(y + v.ux * w)}`;
-      }
-      v.spring.setAttribute('d', d);
-      const tipX = v.sx + v.ux * STEM + ox,
-        tipY = v.sy + v.uy * STEM + oy;
-      v.rocker.setAttribute('d', `M${f1(v.fx)} ${f1(v.fy - lift * 0.6)}L${v.px} ${v.py}L${f1(tipX)} ${f1(tipY - 2)}`);
-      /* カムの山（カム軸はクランクの半分の速さ。リフトが最大の角度で山がフォロワーを向く） */
-      const peak = v.side < 0 ? st.peakIn : st.peakEx,
-        nose = v.aim + (((st.phi - peak) / 2) * Math.PI) / 180;
-      let lp = '';
-      for (let k = 0; k <= 36; k++) {
-        const a = (k / 36) * 2 * Math.PI,
-          dd = Math.atan2(Math.sin(a - nose), Math.cos(a - nose)),
-          r = CAM_R + (Math.abs(dd) < 1.2 ? CAM_H * Math.cos((dd / 1.2) * (Math.PI / 2)) ** 2 : 0);
-        lp += `${k ? 'L' : 'M'}${f1(CAM_X + r * Math.cos(a))} ${f1(CAM_Y + r * Math.sin(a))}`;
-      }
-      v.lobe.setAttribute('d', `${lp}Z`);
-    }
-    /* スロットルの蝶弁（閉 5°、全開で管と平行） */
-    const ta = ((5 + st.throttle * 85) * Math.PI) / 180,
-      bx = 7 * Math.cos(ta),
-      by = 7 * Math.sin(ta);
-    this.butterfly.setAttribute('d', `M${f1(56 - by)} ${f1(59 - bx)}L${f1(56 + by)} ${f1(59 + bx)}`);
-    this.thrT.textContent = `スロットル ${Math.round(st.throttle * 100)} %`;
-    /* 排気管の色 */
-    const R = this.range;
-    st.pipe.forEach((row, i) => {
-      const cells = this.cells[i];
-      if (!cells) return;
-      for (let k = 0; k < PIPE_N; k++) {
-        const p = (row[k] + row[k + 1]) / 2,
-          c = cells[k];
-        c.setAttribute('class', p >= 0 ? 'e-hi' : 'e-lo');
-        c.setAttribute('opacity', (0.06 + 0.86 * Math.min(1, Math.abs(p) / R)).toFixed(2));
-      }
-    });
-    const { tx0, tx1, ty } = this.lay,
-      X = tx0 + ((((st.phi % 720) + 720) % 720) / 720) * (tx1 - tx0);
-    this.cursor.setAttribute('d', `M${f1(X)} ${ty - 48}V${ty + 4}`);
-    /* 角度は弁のリフトの図・p–θ と同じく、吸気の上死点を 0° とする */
-    this.angle.textContent = `クランク角 ${Math.round(((st.phi % 720) + 720) % 720)}°`;
-    void this.svg;
+    const { range } = this,
+      last = st.intake.length - 1,
+      phi = ((st.phi % 720) + 720) % 720,
+      list = shots(phi, st.moved, 360, st.clock, 720),
+      section = {
+        shots: list,
+        cycle: st.cycle,
+        running: st.running,
+        portIn: st.intake[last],
+        portEx: st.exhaust[0][0],
+      };
+    for (const s of this.sections) s.update(section, range);
+    for (const c of this.intake.cells) c.paint.pressure(sampleAt(st.intake, c.q), range);
+    for (const c of this.exhaust) c.paint.pressure(sampleAt(st.exhaust[c.seg], c.q), range);
+    this.intake.setThrottle(st.throttle);
+    this.throttleText.textContent = `スロットル ${Math.round(st.throttle * 100)} %`;
+    /* 残像の間は引き出し線が震えるので、弁が閉じているときの位置に止める */
+    for (const f of this.follow) f(list.length > 1 ? 360 : phi);
+    /* 線と文字は、最も濃い姿の角度に合わせる */
+    const main = list[list.length - 1].at,
+      deg = ((main % 720) + 720) % 720,
+      y = this.lay.lift[2];
+    this.cursor.setAttribute('d', `M${n(this.liftX(deg))} ${y - 44}V${y + 4}`);
+    this.angleText.textContent = `クランク角 ${Math.round(deg) % 720}°`;
+    this.strokeText.textContent = STROKES[Math.floor(deg / 180) % 4];
+    this.lamp.classList.toggle('on', st.running && st.cycle.at(deg).spark);
+    this.crank.spin(phi, st.moved, st.clock);
+    this.wheel.spin(st.wheel, st.wheelMoved, st.clock);
   }
 }

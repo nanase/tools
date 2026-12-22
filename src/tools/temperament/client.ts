@@ -1,6 +1,6 @@
 /**
- * 音律とうなりの入口: 入力（音律・和音・音色）→ 和音の音と部分音・うなり（tem.ts）→ 純正の目盛り・拡大図・うなりの表・
- * 全体の音の揺れ・鍵盤・調ごとの 3 度・音律の表、和音の音（audio.ts）。入力が変わるたびに描き直して鳴らし直し、うなりの灯りとグラフの今の位置は毎フレーム動かす
+ * 音律とうなりの入口: 入力（音律・和音・音色）→ 和音の音と部分音・うなり（tem.ts）→ 純正の目盛り・音の組の一覧と拡大図・
+ * 全体の音の揺れ・鍵盤・調ごとの 3 度・音律の一覧、和音の音（audio.ts）。入力が変わるたびに描き直して鳴らし直し、うなりの灯りとグラフの今の位置は毎フレーム動かす
  */
 
 import { perfNow } from '@lib/num/clock';
@@ -10,19 +10,17 @@ import { Choice } from '@lib/ui/choice';
 import { $, $$, setText as txt } from '@lib/ui/dom';
 import { reserveHeight } from '@lib/ui/keep-height';
 import { ParamGroup } from '@lib/ui/param';
-import { addRow } from '@lib/ui/reset';
+import { addRow, mark } from '@lib/ui/reset';
 import { forget, store } from '@lib/ui/store';
 import { storedOneOf, storedString } from '@lib/ui/stored';
 import { Synth } from './audio';
 import { A4, AB_MS, type Key, REHIT_MS, VOL } from './params';
 import {
   analyze,
-  CHORDS,
   type Coin,
   chordOf,
   coins,
   firstOrder,
-  INTERVALS,
   intervalName,
   isMinor,
   justRatios,
@@ -38,14 +36,14 @@ import {
   type Timbre,
   temperamentOf,
 } from './tem';
-import { lampOpacity, ruler, sci, sg, swellPath, zoomX } from './view';
+import { lampOpacity, ruler, sci, sg, swellPath, zoomSvg } from './view';
 
 initToolPage();
 
 /* ---------- 状態 ---------- */
 const S = {
   tem: 'et',
-  /** 比べる音律 B（'none' はなし） */
+  /** 比べる音律 B（比較の間だけ使う） */
   cmp: 'mt4',
   ton: 0,
   a4: 440,
@@ -59,9 +57,10 @@ const S = {
   /** 選んだ音の組 */
   sel: 0,
   play: false,
+  /** 比較の間 */
   ab: false,
 };
-/** 交互に比べている間、B を鳴らしているか */
+/** 比較の間、B を鳴らしているか */
 let sideB = false;
 /** 鳴り始め・A と B を入れ替えた時刻・打ち直した時刻 [ms] */
 let t0 = 0,
@@ -70,7 +69,7 @@ let t0 = 0,
 let ready = false;
 const synth = new Synth();
 
-const curTem = (): string => (S.ab && S.cmp !== 'none' && sideB ? S.cmp : S.tem);
+const curTem = (): string => (S.ab && sideB ? S.cmp : S.tem);
 const setup = (tem = curTem()): Setup => ({ tem, ton: S.ton, a4: S.a4, tb: S.tb, pt: S.pt, st: S.st });
 const rootMidi = (): number => 12 * (S.oct + 1) + S.root;
 
@@ -91,23 +90,23 @@ const choice = <V extends string>(id: string, fn: (v: V) => void): Choice<V> => 
   fn(c.value);
   return c;
 };
-/* 音律 A・B は表の列（行ではないので、枠の「↺ n」にだけ数える） */
-for (const c of [
-  choice<string>('#p-tem', (v) => {
+/* 音律は行ではないので、枠の「↺ n」にだけ数える。B は比較の間だけ数える */
+const temC = choice<string>('#p-tem', (v) => {
     S.tem = v;
   }),
-  choice<string>('#p-cmp', (v) => {
+  cmpC = choice<string>('#p-cmp', (v) => {
     S.cmp = v;
-  }),
-])
-  addRow(c.root, c);
+  });
+addRow(temC.root, temC);
+addRow(cmpC.root, { isMod: () => S.ab && cmpC.isMod(), reset: () => cmpC.reset() });
 choice<string>('#p-ton', (v) => {
   S.ton = Number(v);
 });
-choice<string>('#p-chord', (v) => {
+const chordC = choice<string>('#p-chord', (v) => {
   S.chord = v;
   S.sel = 0;
 });
+addRow(chordC.root, chordC);
 choice<Timbre>('#p-tb', (v) => {
   S.tb = v;
 });
@@ -137,9 +136,8 @@ function setRoot(p: number, oct = S.oct): void {
   update();
 }
 
-/* 鳴らす・交互 */
-const playBtn = $('#playBtn'),
-  abBtn = $('#abBtn');
+/* 鳴らす・比較 */
+const playBtn = $('#playBtn');
 function setPlay(on: boolean): void {
   S.play = on;
   if (on) {
@@ -149,13 +147,17 @@ function setPlay(on: boolean): void {
   update();
 }
 playBtn.addEventListener('click', () => setPlay(!S.play));
-abBtn.addEventListener('click', () => {
-  S.ab = !S.ab;
+/** 比較: B を選べるようにし、A と B を交互に鳴らす */
+function setCompare(on: boolean): void {
+  S.ab = on;
   sideB = false;
   abT = perfNow();
-  if (S.ab && !S.play) S.play = true;
+  $('.tgrid').classList.toggle('tem-cmp', on);
+  mark();
+  if (on) S.play = true;
   update();
-});
+}
+new Choice<'one' | 'cmp'>($('#p-mode'), (v) => setCompare(v === 'cmp'));
 
 /* 鍵盤: 押した鍵を根音にして鳴らす（オクターブは 3〜5 に収める） */
 $('#kb').addEventListener('click', (e) => {
@@ -172,14 +174,15 @@ $('#k12').addEventListener('click', (e) => {
   setRoot(Number(b.dataset.p));
   if (!S.play) setPlay(true);
 });
-/* 音の組を選ぶ（表・拡大図） */
-for (const el of [$('#prs-b'), $('#zms')])
-  el.addEventListener('click', (e) => {
-    const b = (e.target as Element).closest<HTMLElement>('[data-i]');
-    if (!b) return;
-    S.sel = Number(b.dataset.i);
-    draw();
-  });
+/* 音の組を選ぶ */
+$('#prs-b').addEventListener('click', (e) => {
+  const b = (e.target as Element).closest<HTMLElement>('button[data-i]');
+  if (!b) return;
+  S.sel = Number(b.dataset.i);
+  draw();
+  /* 行を作り直したので、フォーカスを選んだ行へ戻す */
+  $$<HTMLElement>('#prs-b button')[S.sel]?.focus();
+});
 
 /* ---------- 描画 ---------- */
 let pairs: Pair[] = [],
@@ -208,6 +211,20 @@ function sound(): void {
 /** うなりの速さ [回/秒]（一致する部分音を持たない組は —） */
 const beatT = (p: Pair): string => (p.c ? Math.abs(p.b).toFixed(2) : '—');
 
+/** 選んだ組の拡大図・うなりの速さ・一致する部分音の周波数。k は組の色のクラス */
+function detail(p: Pair, k: string): string {
+  const lo = noteName(p.lo.m),
+    hi = noteName(p.hi.m),
+    head = `<p class="tem-dh"><b>${intervalName(p.d)}</b> ${lo}–${hi}</p>`;
+  if (!p.c) return `${head}<p class="tem-no">一致する部分音がありません。</p>`;
+  return (
+    `<div class="tem-dr">${head}<p class="tem-db"><b>${beatT(p)}</b> 回/秒${firstOrder(p) ? '' : '・2 次'}</p></div>` +
+    zoomSvg(p, lo, hi, k) +
+    `<dl><div><dt>${hi} の第 ${p.c[1]} 部分音</dt><dd>${p.fh.toFixed(1)} Hz</dd></div>` +
+    `<div><dt>${lo} の第 ${p.c[0]} 部分音</dt><dd>${p.fl.toFixed(1)} Hz</dd></div></dl>`
+  );
+}
+
 function draw(): void {
   const s = setup(),
     ch = chordOf(S.chord),
@@ -219,26 +236,21 @@ function draw(): void {
   cs = coins(r);
   if (S.sel >= pairs.length) S.sel = 0;
 
-  /* 状態の帯 */
-  txt($('#s-a'), temperamentOf(S.tem).name);
-  /* 出る・消える表示は場所を残して隠す（状態の帯の行の数を変えない） */
-  $('#s-bw').style.visibility = S.cmp === 'none' ? 'hidden' : '';
-  txt($('#s-b'), S.cmp === 'none' ? '' : temperamentOf(S.cmp).name);
+  /* 図の上の表示 */
   txt($('#s-ch'), `${noteName(rootMidi())} の${ch.name}`);
-  txt($('#s-tb'), { sine: '正弦波', organ: 'オルガン（第 1〜8 部分音）', piano: 'ピアノ（非調和性あり）' }[S.tb]);
-  $('#s-now').style.visibility = S.play ? '' : 'hidden';
-  txt($('#s-cur'), (S.ab && S.cmp !== 'none' ? (sideB ? 'B ' : 'A ') : '') + tn);
   playBtn.setAttribute('aria-pressed', String(S.play));
-  abBtn.setAttribute('aria-pressed', String(S.ab));
-  (abBtn as HTMLButtonElement).disabled = S.cmp === 'none';
-  txt($('#o-ab'), tn);
+  txt($('#s-a'), temperamentOf(S.tem).name);
+  txt($('#ab-a'), temperamentOf(S.tem).name);
+  txt($('#ab-b'), temperamentOf(S.cmp).name);
+  $('#tem-ab').dataset.on = S.play ? (sideB ? 'b' : 'a') : '';
+  $('#p-tem').setAttribute('aria-label', S.ab ? '音律 A' : '音律');
 
   /* 純正の目盛り。一致する部分音を持つ組が 3 つまでなら組ごとに色、4 つ以上なら選んだ組だけ */
   const ratios = justRatios(ch.iv),
     withC = pairs.flatMap((p, i) => (p.c ? [i] : [])),
     cls = (i: number) => (withC.length <= 3 ? `k${withC.indexOf(i)}` : i === S.sel ? 'k0' : ''),
     lampCls = (p: Pair, i: number) => `lamp ${cls(i) || 'g'}${p.c && !pure(p) ? '' : ' still'}`;
-  txt($('#s-rt'), `純正 ${ratios.join(' : ')} の目盛り`);
+  txt($('#s-rt'), `純正な比 ${ratios.join(' : ')}`);
   $('#lad-g').innerHTML = ruler(r.notes, cs, ratios, cls);
   $('#lad').setAttribute(
     'aria-label',
@@ -246,23 +258,20 @@ function draw(): void {
   );
   $('#lg-e').style.visibility = cs.some((c) => !firstOrder(c)) ? '' : 'hidden';
 
-  /* 拡大図 */
-  $('#zms').innerHTML = pairs
+  /* 音の組: 一覧と、選んだ組の拡大図 */
+  $('#prs-b').innerHTML = pairs
     .map((p, i) => {
-      if (!p.c) return '';
-      const one = firstOrder(p);
+      const dir = !p.c ? '協和しない' : pure(p) ? '純正' : p.ct > 0 ? '広い' : '狭い';
       return (
-        `<button type="button" class="zm${i === S.sel ? ' on' : ''}" data-i="${i}" aria-pressed="${i === S.sel}">` +
-        `<span class="zh"><span>${intervalName(p.d)} ${noteName(p.lo.m)}–${noteName(p.hi.m)}</span><i class="${lampCls(p, i)}" data-i="${i}" aria-hidden="true"></i></span>` +
-        `<span class="zb">${beatT(p)}<small>回/秒${one ? '' : '・2 次'}</small></span>` +
-        '<svg viewBox="0 0 200 46" aria-hidden="true"><path class="za" d="M10 32H190M10 28V36M40 30V34M70 30V34M100 26V38M130 30V34M160 30V34M190 28V36"/>' +
-        `<path class="z1" d="M100 10V30"/><path class="z2" d="M${zoomX(p.ct).toFixed(1)} 10V30"/>` +
-        '<text x="10" y="45">−30</text><text x="100" y="45">0</text><text x="190" y="45">+30</text></svg>' +
-        `<span class="zs">${noteName(p.lo.m)}×${p.c[0]} ${p.fl.toFixed(1)} Hz</span>` +
-        `<span class="zs">${noteName(p.hi.m)}×${p.c[1]} ${p.fh.toFixed(1)} Hz（${sg(p.ct)} セント）</span></button>`
+        `<button type="button" class="r${i === S.sel ? ' on' : ''}${p.c ? '' : ' na'}" data-i="${i}" aria-pressed="${i === S.sel}">` +
+        `<span class="lc"><i class="${lampCls(p, i)}" data-i="${i}" aria-hidden="true"></i></span>` +
+        `<span class="tem-iv"><b>${intervalName(p.d)}</b> ${noteName(p.lo.m)}–${noteName(p.hi.m)}</span>` +
+        `<span>${p.c ? `${sg(p.ct)} <small>${dir}</small>` : `<small>${dir}</small>`}</span>` +
+        `<span class="bt">${beatT(p)}</span></button>`
       );
     })
     .join('');
+  $('#tem-dt').innerHTML = detail(pairs[S.sel], cls(S.sel) || 'k0');
 
   /* 鍵盤 */
   const inCh = new Set(r.notes.map((n) => n.m)),
@@ -289,7 +298,7 @@ function draw(): void {
       `${Math.max(2, Math.min(100, (Math.abs(k.t3) / 42) * 100)).toFixed(1)}%`;
   }
 
-  /* 音律の表: 今の根音の 3 度と 5 度の、純正からのずれ */
+  /* 音律の一覧: 今の根音の 3 度と 5 度の、純正からのずれ */
   const third = (S.root + (minor ? 3 : 4)) % 12,
     fifth = (S.root + 7) % 12;
   txt($('#tt-3'), `${NAMES[S.root]}–${NAMES[third]}`);
@@ -297,8 +306,8 @@ function draw(): void {
   for (const t of TEMPERAMENTS) {
     const k = keyStats({ ...s, tem: t.v }, S.oct, minor)[S.root];
     for (const [sel, v] of [
-      [`.v3[data-t="${t.v}"]`, k.t3],
-      [`.v5[data-t="${t.v}"]`, k.p5],
+      [`.tem-v3[data-t="${t.v}"]`, k.t3],
+      [`.tem-v5[data-t="${t.v}"]`, k.p5],
     ] as const) {
       const el = $(sel);
       txt($('span', el), sg(v));
@@ -306,22 +315,6 @@ function draw(): void {
     }
   }
 
-  /* うなりの表 */
-  $('#prs-b').innerHTML = pairs
-    .map((p, i) => {
-      const ok = !!p.c,
-        dir = !ok ? '協和しない' : pure(p) ? '純正' : p.ct > 0 ? '広い' : '狭い';
-      return (
-        `<div class="r${i === S.sel ? ' on' : ''}${ok ? '' : ' na'}" role="row">` +
-        `<span role="cell"><button type="button" class="prb" data-i="${i}" aria-pressed="${i === S.sel}">${intervalName(p.d)}</button></span>` +
-        `<span role="cell">${noteName(p.lo.m)}–${noteName(p.hi.m)}</span>` +
-        `<span class="hn" role="cell">${ok && p.c ? `${p.c[0]} : ${p.c[1]}` : '—'}</span>` +
-        `<span role="cell">${ok ? sg(p.ct) : '—'}<span class="dir">${ok ? `セント・${dir}` : dir}</span></span>` +
-        `<span class="bt" role="cell">${beatT(p)}<span class="dir">回/秒${ok && !firstOrder(p) ? '・2 次' : ''}</span></span>` +
-        `<span class="lc" role="cell"><i class="${lampCls(p, i)}" data-i="${i}" aria-hidden="true"></i></span></div>`
-      );
-    })
-    .join('');
   /* 全体の音の揺れ（計算が重いので、同じ音の組み合わせは覚えておく） */
   const sk = `${S.tb}|${r.notes.map((n) => n.parts.map((q) => q.f.toFixed(4)).join(',')).join('/')}`;
   let sv = swells.get(sk);
@@ -366,7 +359,7 @@ function frame(now: number): void {
 function loop(now: number): void {
   requestAnimationFrame(loop);
   if (!S.play) return;
-  if (S.ab && S.cmp !== 'none' && now - abT > AB_MS) {
+  if (S.ab && now - abT > AB_MS) {
     abT = now;
     sideB = !sideB;
     update();
@@ -384,30 +377,14 @@ queueMicrotask(() => {
   requestAnimationFrame(loop);
 });
 
-/**
- * 和音・音律・音色を変えても枠の高さを変えないよう、いちばん高い中身の高さを取っておく。
- * 状態の帯は各表示にいちばん長い文を入れた形、表は行の数がいちばん多い形（音の組 6 つ・音 4 つ）
- */
+/** 和音を変えても下の枠を動かさないよう、いちばん高い中身（音の組 6 つ・音 4 つ・拡大図）の高さを取っておく */
 function holdHeights(): void {
-  const wide = (a: string[]) => a.reduce((x, y) => (len(y) > len(x) ? y : x), ''),
-    len = (t: string) => [...t].reduce((n, c) => n + (c.charCodeAt(0) > 0xff ? 2 : 1), 0),
-    all = [...CHORDS, ...INTERVALS],
-    tem = wide(TEMPERAMENTS.map((t) => t.name)),
-    bar = $('.a-fig .sbar');
-  txt($('#s-a'), tem);
-  txt($('#s-b'), tem);
-  txt($('#s-ch'), wide(all.map((c) => `F♯4 の${c.name}`)));
-  txt($('#s-tb'), 'オルガン（第 1〜8 部分音）');
-  txt($('#s-rt'), wide(all.map((c) => `純正 ${justRatios(c.iv).join(' : ')} の目盛り`)));
-  txt($('#s-cur'), `B ${tem}`);
-  const longest = bar.innerHTML;
-  draw();
-  reserveHeight(bar, [longest], { html: true });
   const rows = (el: HTMLElement, n: number) => (el.firstElementChild?.outerHTML ?? '').repeat(n);
   for (const [id, n] of [
-    ['#zms', 6],
     ['#prs-b', 6],
     ['#nts-b', 4],
   ] as const)
     reserveHeight($(id), [rows($(id), n)], { html: true });
+  const r = analyze({ ...setup('et'), tb: 'organ' }, rootMidi(), chordOf('maj').iv);
+  reserveHeight($('#tem-dt'), [detail(r.pairs[0], 'k0')], { html: true });
 }
