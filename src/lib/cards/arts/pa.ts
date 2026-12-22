@@ -1,89 +1,64 @@
-import { clamp } from '../../num/clamp';
-import { mod, P, r1, TAU } from '../draw';
-import { FEAT, PG2, PG3, PW2, PW3, Q_FIG } from '../shared/piano-action-geom';
-import { OUTLINE as PA_OUT } from '../shared/piano-action-outline';
-
-/*
- * ---------- ピアノのアクション: ページの横から見た図（部品の外形は mm、y は上向き）を 0.245 倍にしたもの ----------
- * 高さは弦から鍵の下までで決まるので、横は鍵の後ろの端（x = −236 mm）をカードの x = 5 に置き、鍵の前の端を少し切る。
- * 鍵の支点の高さは y = 45。外形の数は mm の整数に丸める（カードでは 1 mm が 0.3 px ほどなので、形は変わらない）
- */
-const PA = (() => {
-  const k = 0.245,
-    X0 = 5 + 236 * k,
-    Y0 = 45,
-    mm = (p: readonly number[]): [number, number] => [p[0] * 1000, p[1] * 1000],
-    out = Object.fromEntries(
-      Object.entries(PA_OUT).map(([b, d]) => [b, d.replace(/-?\d+\.\d+/g, (m) => String(Math.round(Number(m))))]),
-    ) as Record<keyof typeof PA_OUT, string>,
-    /* ハンマーの頭の上端の高さ [mm]。弦は、静止の頭の上端から打弦距離 48 mm（ページの標準）の高さ */
-    hd = FEAT.Ph4.f as { p: readonly [number, number]; r: number },
-    head = (a: number): number => (PG3[1] + hd.p[0] * Math.sin(a) + hd.p[1] * Math.cos(a) + hd.r) * 1000;
-  return {
-    k,
-    X0,
-    Y0,
-    out,
-    g2: mm(PG2),
-    g3: mm(PG3),
-    w2: mm(PW2),
-    w3: mm(PW3),
-    str: head(Q_FIG[4]) + 48,
-    /** 弦の端（アグラフ）の x [mm] */
-    agr: -138,
-  };
-})();
-
-const paRot = (a: number, [x, y]: [number, number]): [number, number] => [
-  x * Math.cos(a) - y * Math.sin(a),
-  x * Math.sin(a) + y * Math.cos(a),
-];
-
-/** 0〜1 をなめらかに（両端で速さ 0） */
-const ease = (v: number): number => {
-  const c = clamp(v, 0, 1);
-  return c * c * (3 - 2 * c);
-};
+import { mod, P, r1 } from '../draw';
 
 export const loop = 3;
 
-/* ピアノのアクション: 横から見た鍵・ウィッペン・ジャック・レペティションレバー・ハンマーと弦（ページの図を縮めた形）。
-     鍵が沈み、ジャックが抜けたハンマーが弦を打ち、落ちてバックチェックに止まり、鍵が戻ると元の姿勢に戻る。3 秒で 1 回打つ */
+/* アクションのてこのつながりを、実物の部品の並びのまま単純にした図。指（青の矢印）が鍵の右の端を押すと左の端が上がり、
+   ウィッペン（青）を押し上げ、その先のジャック（橙）がハンマーの柄の根元を突く。柄は根元の軸の近くを突かれるので、先の頭が大きく動く。
+   打つ直前にジャックが外れ、頭は勢いで弦に当たって落ちる。止まっている絵は弦に当たる瞬間 */
+const rot = (g: string, a: number, x: number, y: number): string =>
+  `<g transform="rotate(${r1(a)} ${x} ${y})">${g}</g>`;
+/** 斜め上から鍵に当てた指と爪（右の外が手） */
+const FINGER =
+  'M116 11.5Q110 14 107 17.6L98.6 27.8Q95.8 32.4 98.6 34.8Q101.6 36.6 104.8 33.2L111.6 26Q113.4 24.2 116 23.4Z';
 export function art(t: number): string {
-  const u = mod(t, 3),
-    /* 鍵の沈み（0〜1）。0〜0.4 s で沈み、1.6〜2.1 s で戻る */
-    dn = ease(u / 0.4) * (1 - ease((u - 1.6) / 0.5)),
-    /* ハンマーの回り（打弦で 1）。加速して 0.45 s で弦を打ち、跳ね返ってチェック（0.68）に止まり、鍵と戻る */
-    hm = u < 0.45 ? (u / 0.45) ** 1.6 : u < 1.6 ? 0.68 + 0.32 * (1 - clamp((u - 0.45) / 0.3, 0, 1)) ** 2 : 0.68 * dn,
-    /* 弦の手前で、レペティションレバーはドロップねじで止まり、ジャックはレットオフで抜ける（ウィッペンから測る）。
-         鍵が戻ると元へ */
-    jk = u < 1 ? ease((u - 0.39) / 0.07) : dn,
-    rp = u < 1 ? ease((u - 0.34) / 0.08) : dn,
-    q = [Q_FIG[0] - 0.046 * dn, Q_FIG[1] + 0.088 * dn, Q_FIG[2] - 0.1 * jk, Q_FIG[3] - 0.07 * rp, Q_FIG[4] - 0.36 * hm];
-  const [w2x, w2y] = paRot(q[1], PA.w2),
-    [w3x, w3y] = paRot(q[1], PA.w3),
-    part = (c: string, b: keyof typeof PA.out, o: readonly number[], a: number): string =>
-      `<g transform="translate(${r1(o[0])} ${r1(o[1])}) rotate(${r1((a * 180) / Math.PI)})">${P(c, PA.out[b])}</g>`;
-  const X = (x: number): number => PA.X0 + x * PA.k,
-    ys = r1(PA.Y0 - PA.str * PA.k),
-    xa = r1(X(PA.agr)),
-    /* 打ったあとの弦の振れ（カードの左の端で）。鍵が戻るとダンパーで止まる */
-    A =
-      u < 0.45
-        ? 0
-        : 1.6 * Math.exp(-1.2 * (u - 0.45)) * Math.exp(-12 * Math.max(0, u - 1.6)) * Math.sin(TAU * 7 * (u - 0.45));
+  const s = mod(t, loop),
+    c = (v: number): number => Math.min(1, Math.max(0, v)),
+    ez = (v: number): number => c(v) * c(v) * (3 - 2 * c(v)),
+    /* 鍵の沈み: 1.3〜1.7 s で戻り、2.4 s から 3 s でまた押す */
+    dn = s < 2.4 ? 1 - ez((s - 1.3) / 0.4) : ez((s - 2.4) / 0.52),
+    /* ハンマーの上がり: 落ちて途中で受け止められ、鍵といっしょに戻る */
+    hm = s < 1.3 ? 1 - 0.45 * ez(s / 0.35) : s < 2.4 ? 0.55 * dn : c((s - 2.4) / 0.6) ** 1.8,
+    esc = s < 2.4 ? ez(s < 1.3 ? 1 : dn) : ez((s - 2.86) / 0.14),
+    ka = 3 * dn,
+    wa = -2.6 * dn,
+    ha = 12.5 * hm,
+    hit = s < 0.7 ? Math.exp(-4 * s) * Math.cos(38 * s) : 0,
+    fy = 2.1 * dn,
+    /* 矢印は押している間だけ濃い */
+    op = ` opacity="${r1(0.2 + 0.8 * (s < 2.4 ? 1 - ez((s - 0.15) / 0.3) : ez((s - 2.4) / 0.12)))}"`;
   return (
-    '<clipPath id="ca-pa"><rect x="4" y="0" width="112" height="48"/></clipPath><g clip-path="url(#ca-pa)">' +
-    P(
-      'c',
-      Math.abs(A) > 0.05 ? `M${xa} ${ys}Q${r1((xa + 4) / 2)} ${r1(ys - A / 2)} 4 ${r1(ys - A)}` : `M4 ${ys}H${xa}`,
+    P('a', `M4 5Q22 ${r1(5 - 3 * hit)} 46 5`) +
+    P('fc', 'M46 2.6h4v5h-4Z') +
+    /* 鍵 */
+    rot(P('fs', 'M8 37H115V41.8H8Z') + P('fc', 'M33 34h4v3h-4Z'), ka, 62, 42) +
+    P('fc', 'M62 42.5L65 45.5H59Z') +
+    /* ウィッペンとジャック */
+    rot(
+      `${P('b w', 'M9 32H62') + rot(P('kr', `M58 31V22`), 14 * esc, 58, 31)}<circle class="fb" cx="58" cy="32" r="2"/>`,
+      wa,
+      9,
+      32,
     ) +
-    `<g transform="matrix(${PA.k} 0 0 ${-PA.k} ${r1(PA.X0)} ${PA.Y0})">` +
-    part('c t', 'key', [0, 0], q[0]) +
-    part('b t', 'whippen', PA.g2, q[1]) +
-    part('a t', 'rep', [PA.g2[0] + w3x, PA.g2[1] + w3y], q[1] + q[3]) +
-    part('c t', 'jack', [PA.g2[0] + w2x, PA.g2[1] + w2y], q[1] + q[2]) +
-    part('c', 'hammer', PA.g3, q[4]) +
-    '</g></g>'
+    '<circle class="fs" cx="9" cy="32" r="2.2"/>' +
+    /* ハンマー */
+    rot(
+      P('c w', 'M68 17H18') +
+        P('fc', 'M55 17h6v2.6h-6Z') +
+        P('fa', 'M17 7Q21 7.6 21.4 12Q21 16 18.6 19.5H15.4Q13 16 12.6 12Q13 7.6 17 7Z'),
+      ha - 10.5,
+      68,
+      17,
+    ) +
+    '<circle class="fs" cx="68" cy="17" r="2.2"/>' +
+    /* 指の力 */
+    `<g transform="translate(0 ${r1(fy)})">` +
+    P('hd', FINGER) +
+    `<g opacity=".4">${P('fc', FINGER)}</g>` +
+    P('c', FINGER.slice(0, -1)) +
+    P('c t', 'M100.6 25.6Q103.4 27.2 101.8 29.4L98.4 33') +
+    P('fb', 'M87 14.5h4v8h4l-6 7l-6 -7h4Z', op) +
+    '</g>' +
+    /* 頭の動き */
+    P('fa', 'M4.4 27v-9h-3l5 -6l5 6h-3v9Z', op)
   );
 }

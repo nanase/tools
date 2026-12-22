@@ -1,67 +1,51 @@
 import { mod, P, r1 } from '../draw';
 
-/* ---------- PNG: 山・塔・地面の絵。1 = 山と地面、2 = 塔、0 = 空 ---------- */
-const PNG_W = 16;
+export const loop = 4;
 
-const PNG_H = 10;
-
-const PNG_PIC: readonly (readonly number[])[] = Array.from({ length: PNG_H }, (_, r) =>
-  Array.from({ length: PNG_W }, (_, c) => {
-    const u = (c + 0.5) / PNG_W,
-      v = (r + 0.5) / PNG_H;
-    if (v >= 0.86) return 1;
-    if (u >= 0.64 && u < 0.84 && v >= 0.3) return 2;
-    return v >= 0.1 + Math.abs(u - 0.3) * 1.9 ? 1 : 0;
-  }),
-);
-
-/** 行ごとに左との差と上との差を取り、0 でない数が少ないほうを残す。raw は差を取る前の 0 でない数 */
-const PNG_ROWS = PNG_PIC.map((row, r) => {
-  const sub = row.map((x, c) => (c ? row[c - 1] : 0) !== x),
-    up = row.map((x, c) => (r ? PNG_PIC[r - 1][c] : 0) !== x),
-    count = (a: boolean[]): number => a.filter(Boolean).length;
-  return {
-    dif: count(up) < count(sub) ? up : sub,
-    raw: row.filter(Boolean).length,
-  };
+/* PNG: 上の 2 段が画像の前の行と今の行。左・上・左上の 3 画素から Paeth の式で今の画素を予測する。
+   下の棒は今の行の値で、済んだ列は元の値（灰の長い棒）から予測との差（黄の短い棒）に変わる */
+const UP = [2, 3, 5, 9, 9, 8, 3, 2],
+  NOW = [2, 4, 6, 9, 9, 7, 3, 1],
+  CW = 14,
+  CH = 10,
+  Y1 = 3,
+  Y2 = 13,
+  BASE = 43.5;
+const DIF = NOW.map((x, i) => {
+  const a = i ? NOW[i - 1] : 0,
+    b = UP[i],
+    c = i ? UP[i - 1] : 0,
+    p = a + b - c,
+    pa = Math.abs(p - a),
+    pb = Math.abs(p - b),
+    pc = Math.abs(p - c);
+  return x - (pa <= pb && pa <= pc ? a : pb <= pc ? b : c);
 });
+const X = (i: number): number => 4 + i * CW;
+const cell = (i: number, y: number, v: number): string =>
+  P('fb', `M${r1(X(i) + 0.4)} ${y}h${CW - 0.8}v${CH}h-${CW - 0.8}Z`, ` fill-opacity="${r1(v / 9)}"`);
+const ROWS =
+  UP.map((v, i) => cell(i, Y1, v)).join('') +
+  NOW.map((v, i) => cell(i, Y2, v)).join('') +
+  P('c t', `M4 ${Y1}H116V${Y2 + CH}H4ZM4 ${Y2}H116`);
 
-export const loop = 3.4;
-
-/*
- * PNG: 絵を上から 1 行ずつフィルタにかける。済んだ行は差の 0 でない所だけが黄で残り、
- * 右の横線（行ごとの 0 でない値の数）が青の長い線から黄の短い線に変わる
- */
 export function art(t: number): string {
-  const done = t ? Math.min(PNG_H, Math.floor(mod(t, 3.4) / 0.26)) : 5,
-    cell = (r: number, c: number): string => `M${4 + c * 4} ${4 + r * 4}h4v4h-4Z`,
-    crisp = ' shape-rendering="crispEdges"';
-  let hill = '',
-    tower = '',
-    dif = '',
-    rawBar = '',
-    difBar = '';
-  PNG_PIC.forEach((row, r) => {
-    const { dif: marks, raw } = PNG_ROWS[r],
-      isDone = r < done,
-      n = isDone ? marks.filter(Boolean).length : raw,
-      bar = n ? `M74 ${6 + r * 4}H${r1(74 + n * 2.6)}` : '';
-    if (isDone) difBar += bar;
-    else rawBar += bar;
-    row.forEach((x, c) => {
-      if (isDone) {
-        if (marks[c]) dif += cell(r, c);
-      } else if (x === 1) hill += cell(r, c);
-      else if (x === 2) tower += cell(r, c);
-    });
+  const k = Math.min(7, 1 + mod(Math.floor((t * 9) / loop + 1e-9) + 1, 9)),
+    m = (i: number, y: number): [number, number] => [X(i) + CW / 2, y + CH / 2],
+    [x, y] = m(k, Y2),
+    dots = [m(k - 1, Y2), m(k, Y1), m(k - 1, Y1)];
+  let raw = '',
+    dif = '';
+  NOW.forEach((v, i) => {
+    const h = i <= k ? DIF[i] * 2 : v * 2,
+      d = `M${r1(X(i) + 2.5)} ${BASE}v${r1(-h || -0.7)}h${CW - 5}V${BASE}Z`;
+    if (i <= k) dif += d;
+    else raw += d;
   });
-  return (
-    (hill ? P('fb', hill, crisp) : '') +
-    (tower ? P('fc', tower, crisp) : '') +
-    (dif ? P('fa', dif, crisp) : '') +
-    P('c t', 'M4 4H68V44H4ZM72 4V44') +
-    (rawBar ? P('b', rawBar) : '') +
-    (difBar ? P('a', difBar) : '') +
-    (done < PNG_H ? P('c t', `M2 ${4 + done * 4}H116`) : '')
-  );
+  const lines = dots.map(([a, b]) => `M${r1(a)} ${r1(b)}L${r1(x)} ${r1(y)}`).join('');
+  let s = `${ROWS}<rect class="hl" x="${r1(X(k))}" y="${Y2}" width="${CW}" height="${CH}"/>`;
+  s += `<rect class="kr" x="${r1(X(k))}" y="${Y2}" width="${CW}" height="${CH}"/>${P('hl', lines)}${P('a', lines)}`;
+  for (const [a, b] of dots) s += `<circle class="fa" cx="${r1(a)}" cy="${r1(b)}" r="2.2"/>`;
+  s += `<circle class="ka" cx="${r1(x)}" cy="${r1(y)}" r="2.6"/>`;
+  return s + P('fc', raw) + P('fa', dif) + P('c t', `M4 ${BASE}H116`);
 }
