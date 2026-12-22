@@ -91,7 +91,7 @@
 .lg-uses li::before{content:"";flex:none;width:6px;height:6px;margin-top:8px;border-radius:50%;background:var(--lc-on)}
 
 /* しくみ */
-.lg-mini{display:block;width:100%;max-width:150px;height:auto;margin:0 auto}
+.lg-mini{display:block;width:100%;max-width:200px;height:auto;margin:0 auto}
 .lg-mini .lg-hw{fill:none;stroke:var(--ink-3);stroke-width:2;stroke-linejoin:round}
 .lg-mini .lg-hw.on{stroke:var(--lc-on)}
 .lg-mini .ht{font:600 11px var(--mono);fill:var(--ink-2)}
@@ -104,10 +104,7 @@
 
 /* 動作原理と式の否定の上線 */
 
-/* しくみの図の地（ライトテーマで白） */
-.lg-mini-paper{background:var(--lc-tbg);border:1px solid var(--line);border-radius:3px}
-.lg-mini-bench{border:1px solid var(--line);border-radius:3px;background-color:var(--lc-bench);
-  background-image:linear-gradient(var(--lg-rule) 1px,transparent 1px),linear-gradient(90deg,var(--lg-rule) 1px,transparent 1px);background-size:8px 8px;background-position:-1px -1px}
+/* しくみの図のゲートの中（ライトテーマで白） */
 :root:not([data-theme="dark"]) .lg-mini .gb{fill:#fff}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .lg-mini .gb{fill:var(--surface)}}
 

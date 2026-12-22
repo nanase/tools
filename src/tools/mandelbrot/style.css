@@ -65,7 +65,7 @@
 .mb-stage.fs-on{display:flex;flex-direction:column}
 .mb-stage.fs-on .mb-box{flex:1;min-height:0}
 .mb-stage.fs-on #mb-cv{height:100%;aspect-ratio:auto}
-#mb-how canvas{max-width:172px;aspect-ratio:172/104;border-radius:2px;background:var(--screen)}
+#mb-how canvas{aspect-ratio:172/104}
 /* スマートフォン: 図を正方形にし、浮かぶ枠は図の下に並べる */
 @media (--max-720){
   #mb-cv{aspect-ratio:1}

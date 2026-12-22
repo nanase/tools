@@ -53,7 +53,7 @@ export const ALLOWED: Readonly<Record<string, string>> = {
   laplace: 'lap sf',
   lens: 'a-abr a-lens a-map a-rx a-sec a-view ab-t ab-t2 af cr dash far fs-map fs-p fs-v gd gl0 ls-ax ls-g ls-ideal ls-ideal-h ls-lab ls-sen ls-sen-i ls-stop ls-tk lsk lsw lv lv-msg mapw ok rx-src rxt rxw s-C s-F s-d s-e s-g s-h s-r seid sp-airy sp-c sp-d sp-f spec stop v-spp wl-c wl-d wl-f',
   'logic-gates':
-    'bus bv cf dot gate gb2 hb hi hov ht hzr lb-s ledc lg-a-ckt lg-a-how lg-a-tc lg-a-tt lg-a-use lg-bench lg-ex lg-foot lg-ghit lg-gl lg-hw lg-hz lg-led lg-mini-bench lg-mini-paper lg-note lg-rp lg-rpi lg-stat lg-sw lg-tinfo lg-tip lg-tip-j lg-tip-v lg-uses lg-xtr mid mis ov replay seq swb swv tn warn wr',
+    'bus bv cf dot gate gb2 hb hi hov ht hzr lb-s ledc lg-a-ckt lg-a-how lg-a-tc lg-a-tt lg-a-use lg-bench lg-ex lg-foot lg-ghit lg-gl lg-hw lg-hz lg-led lg-note lg-rp lg-rpi lg-stat lg-sw lg-tinfo lg-tip lg-tip-j lg-tip-v lg-uses lg-xtr mid mis ov replay seq swb swv tn warn wr',
   mandelbrot: 'q',
   'maxwell-demon': 'ar ax bx c0 ce dr e fh ht i-stop no',
   moon: 'a-cal a-moon ag ap apt ax big cal calh dh dot dot3 drk dtrow e earth ecard edl f gr lead legend lh lit ln ln2 ln3 loupe mapbox mbox mfig mhalo mlab mlabs month mt mview note nowbtn nowt orb orb2 orient p pager phrow q rim sea shd sizes sunar tagr tagt tn tri trio3 ts vctl vl vmsg vz x zbox zframe zoomed',
