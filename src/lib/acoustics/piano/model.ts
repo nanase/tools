@@ -6,6 +6,7 @@
 
 import { coupled, csqrt, cvec, project } from '@lib/acoustics/eig';
 import { C } from '@lib/num/complex';
+import { background, bassW, bridgeLoss, type Partial1, phantoms } from './bass';
 import { type Contact, type HammerSpec, type StruckString, strike } from './hammer';
 import { admittance, type Board, type BoardSpec, makeBoard } from './soundboard';
 import { etaOf, inharm, KEY_HI, KEY_LO, KEYS, type KeyString, keyString, type PianoType, tuning } from './strings';
@@ -18,6 +19,15 @@ const YH = 0.3,
   HZ_AMP = 0.12,
   HZ_RAD = 0.3,
   HZ_DAMP = 0.3;
+/**
+ * 低音の弦の「残る成分」: ハンマーの力のうち水平の偏波へ分かれる割合と、部分音ごとのばらつきの幅 [dB]、
+ * 垂直との周波数の差 [Hz]（700 Hz での最小と幅、周波数の指数）、ダンパーの効きの比。録音の 1 本弦の部分音は、
+ * 速く減る成分と、それより 6〜10 dB 小さく長く残る成分に分かれ、0.1〜0.4 Hz の差でゆっくり揺らぐ
+ */
+const SLOW_AMP = 0.42,
+  SLOW_DB = 8,
+  SLOW_DF = [0.15, 0.25, 0.6],
+  SLOW_DAMP = 0.8;
 /** ハンマーの当たり方のむら（弦ごとの振幅のばらつきの幅） */
 const IRREG = 0.1;
 /**
@@ -35,6 +45,13 @@ const SYM_FMAX = 5000;
 /** 鍵盤の音: ハンマーの速さ 1 m/s あたりの力の最大 [N·s/m] と、パルスの長さ [s] */
 const THUMP = 0.5,
   THUMP_S = 1.5e-3;
+/**
+ * 低音の打鍵の音: 強さの倍率と、パルスの長さ・遅れ [s]。録音の低音は 60〜250 Hz が 15〜30 ms かけて膨らみ、
+ * 短いパルスでは打った瞬間が最大になる
+ */
+const THUMP_BASS = 6,
+  THUMP_BASS_S = 12e-3,
+  THUMP_BASS_D = 1e-3;
 /** ダンパーのない鍵の下限（これより上はダンパーがない） */
 export const NO_DAMPER = 90;
 
@@ -223,10 +240,13 @@ const SOFT_LOG: readonly [number, number][] = [
 ];
 /**
  * 強く打つとき、SOFT_LOG の柔らかくする補正を戻す速さの範囲 [m/s]。mf（2.5 m/s）までは補正のまま、
- * ff（6 m/s）で補正をなくす。補正のままの ff の低音は、録音より硬さの足りない音だった（強打の聴き比べで選んだ）
+ * ff（6 m/s）で補正をなくす。中音から上だけに使い、低音（bassW）では硬さを速さで変えない。低音でも硬くすると
+ * 4 kHz より上が録音より 10〜20 dB 強くなり、金属的に聞こえた
  */
 const HARD_V0 = 2.5,
   HARD_V1 = 6;
+/** 低音で SOFT_LOG の補正を弱める割合（硬さは、補正のままの約 3 倍になる） */
+const SOFT_BASS = 0.5;
 /** [鍵, log10 の倍率] の表を、鍵の間で直線でつないだ倍率 */
 const keyScale = (tab: readonly [number, number][], key: number, k = 1): number => {
   let i = 0;
@@ -241,12 +261,13 @@ const keyScale = (tab: readonly [number, number][], key: number, k = 1): number 
  * 鍵ごとのハンマー（Stulov の鍵盤全体の近似式。n は鍵の番号 1〜88）: 質量 m = 11.074 − 0.074n + 0.0001n² [g]、
  * 指数 p = 3.7 + 0.015n、硬さ Q₀ = 183 e^{0.045n} [N/mm^p]（弦に当たるときの補正 FELT_LOG と、録音に合わせる補正 SOFT_LOG を掛ける）、
  * ヒステリシス α = 248 + 1.83n − 0.055n² [µs]（高音で負になるので 30 µs を下限とする）。hard は硬さに掛ける
- * 倍率（整音）。v は打つ速さ [m/s] で、HARD_V0 より速いと SOFT_LOG の補正を弱める。幅は概数
+ * 倍率（整音）。v は打つ速さ [m/s] で、低音のほかは HARD_V0 より速いと SOFT_LOG の補正を弱める。幅は概数
  */
 export function hammerOf(key: number, hard = 1, v = 0): Omit<HammerSpec, 'v'> {
   const n = key - KEY_LO + 1,
     p = 3.7 + 0.015 * n,
-    soft = 1 - Math.min(1, Math.max(0, (v - HARD_V0) / (HARD_V1 - HARD_V0)));
+    w = bassW(key),
+    soft = 1 - (1 - w) * Math.min(1, Math.max(0, (v - HARD_V0) / (HARD_V1 - HARD_V0))) - w * SOFT_BASS;
   return {
     m: (11.074 - 0.074 * n + 0.0001 * n * n) * 1e-3,
     p,
@@ -284,6 +305,8 @@ export interface StrikeMsg {
   sd: Float64Array;
   /** 衝突の間の、自由振動からのずれの力 [N]（打った時刻から） */
   att: Float32Array;
+  /** 縦振動の背景の、力の 2 乗に掛ける係数 [1/N] と高域通過の境目 [Hz]（低音の弦だけ。係数 0 でなし） */
+  bg: [number, number];
 }
 
 /** 表示用: 弦（その鍵の 1 本目）の変位の部分音ごとの成分（固有モードの和） */
@@ -348,11 +371,28 @@ export function strikeKey(P: Piano, sp: StrikeSpec, fs: number, known?: Contact)
     st: StruckString = { L: s.L, mu: s.mu, T: s.T, ns: nStruck, x0: km.x0, w: km.w[0], s: km.sg[0] },
     ct = known ?? strike(st, hs, fs),
     g = s.T / s.L,
-    T1 = ct.n1 / fs;
+    /* ct.fb の最後の標本が、ハンマーが離れたあとの q・dq の時刻 */
+    T1 = (ct.n1 - 1) / fs;
   const out: Modes = { W: [], S: [], FR: [], FI: [], OWN: [], SD: [] },
     { W, S, FR, FI, OWN, SD } = out;
   const view: StringView = { key: sp.key, L: s.L, x0: km.x0, parts: [] },
     symView = new Map<number, StringView>();
+  const low = bassW(sp.key),
+    loss = bridgeLoss(sp.key),
+    /* 偏波（垂直・水平）ごとの、部分音の最も大きいモード（ファントム部分音のもと） */
+    pol: (Partial1 | undefined)[][] = [[], []];
+  const biggest = (a: number, b: number): Partial1 | undefined => {
+    let q = -1,
+      top = 0;
+    for (let m = a; m < b; m++) {
+      const h = Math.hypot(FR[m], FI[m]);
+      if (OWN[m] === sp.key && h > top) {
+        top = h;
+        q = m;
+      }
+    }
+    return q < 0 ? undefined : { w: W[q], s: S[q], fr: FR[q], fi: FI[q], sd: SD[q] };
+  };
   /* 打った弦の部分音の、ハンマーが離れた時刻の駒の力の複素振幅 F = T (nπ/L) (−1)^{n+1} A */
   for (let i = 0; i < N; i++) {
     const n = i + 1,
@@ -370,7 +410,7 @@ export function strikeKey(P: Piano, sp: StrikeSpec, fs: number, known?: Contact)
     /* 結合する弦: ユニゾンの弦と、共鳴する弦 */
     const osc: Osc[] = [];
     for (let j = 0; j < s.ns; j++)
-      osc.push({ key: sp.key, j, n, w: km.w[j][i], sg: km.sg[j][i], g, yr: yR, yi: yI, rho: 1, e: km.e });
+      osc.push({ key: sp.key, j, n, w: km.w[j][i], sg: km.sg[j][i], g, yr: yR * loss, yi: yI, rho: 1, e: km.e });
     const f = wn / (2 * Math.PI);
     if (f < SYM_FMAX) {
       const near = symNear(P, f, sp.key, sp.free);
@@ -391,8 +431,13 @@ export function strikeKey(P: Piano, sp: StrikeSpec, fs: number, known?: Contact)
       }
     }
     /* 垂直の偏波 */
-    const amps = osc.map((o, k) => (k < s.ns && struck[k] ? 1 + IRREG * (2 * hash(sp.key * 7 + o.j, n) - 1) : 0));
+    const slow = low * SLOW_AMP * 10 ** ((SLOW_DB * (hash(sp.key * 13, n) - 0.5)) / 20),
+      amps = osc.map((o, k) =>
+        k < s.ns && struck[k] ? (1 - slow) * (1 + IRREG * (2 * hash(sp.key * 7 + o.j, n) - 1)) : 0,
+      ),
+      m0 = W.length;
     const vc = addCoupled(osc, 1, amps, Fr, Fi, T1, out, P);
+    const m1 = W.length;
     /* 表示: 共鳴する弦は、鍵ごとに最も若い番号の弦を描く（部分音ごとに） */
     const seen = new Map<string, number>();
     for (let j = s.ns; j < osc.length; j++) {
@@ -419,10 +464,33 @@ export function strikeKey(P: Piano, sp: StrikeSpec, fs: number, known?: Contact)
         own: vc.map((c) => c.own),
       });
     }
-    /* 水平の偏波（ユニゾンの弦だけ。ハンマーのむらで少しだけ揺れる） */
-    const oh = osc.slice(0, s.ns),
-      ah = oh.map((o, k) => (struck[k] ? HZ_AMP * (2 * hash(sp.key * 11 + o.j, n + 1000) - 1) : 0));
-    addCoupled(oh, YH, ah, Fr, Fi, T1, out, P, HZ_RAD, HZ_DAMP);
+    /* 水平の偏波（ユニゾンの弦だけ） */
+    const oh = osc.slice(0, s.ns);
+    if (low > 0) {
+      /* 低音の残る成分。垂直と少し違う周波数で揺れ、響板へも垂直と同じだけ伝わる */
+      const df =
+        (hash(sp.key * 17, n) < 0.5 ? -1 : 1) *
+        (SLOW_DF[0] + SLOW_DF[1] * hash(sp.key * 19, n)) *
+        (f / 700) ** SLOW_DF[2];
+      addCoupled(
+        oh.map((o) => ({ ...o, w: o.w + 2 * Math.PI * df, yr: yR })),
+        YH,
+        oh.map((_, k) => (struck[k] ? slow : 0)),
+        Fr,
+        Fi,
+        T1,
+        out,
+        P,
+        1,
+        SLOW_DAMP,
+      );
+      pol[0][n] = biggest(m0, m1);
+      pol[1][n] = biggest(m1, W.length);
+    } else {
+      /* ハンマーのむらで少しだけ揺れる */
+      const ah = oh.map((o, k) => (struck[k] ? HZ_AMP * (2 * hash(sp.key * 11 + o.j, n + 1000) - 1) : 0));
+      addCoupled(oh, YH, ah, Fr, Fi, T1, out, P, HZ_RAD, HZ_DAMP);
+    }
     /* 表示: 1 本目の弦の垂直の変位の成分は、駒の力 ÷ (T nπ/L (−1)^{n+1}) */
     if (n <= 40) {
       view.parts.push({
@@ -435,8 +503,27 @@ export function strikeKey(P: Piano, sp: StrikeSpec, fs: number, known?: Contact)
       });
     }
   }
-  /* 衝突の間の力と、自由振動を打った時刻まで戻した力の差（自由振動は 1 標本ずつ複素数を掛けて回す） */
-  const att = new Float32Array(ct.n1),
+  /* 縦振動の線（ファントム部分音） */
+  const M0 = W.length;
+  for (const p of phantoms(s, pol, nStruck * km.e)) {
+    W.push(p.w);
+    S.push(p.s);
+    FR.push(p.fr);
+    FI.push(p.fi);
+    OWN.push(sp.key);
+    SD.push(p.sd);
+  }
+  /* 打鍵の音のパルス（低音では強く長く、少し遅れる） */
+  const thD = Math.round(low * THUMP_BASS_D * fs),
+    thS = Math.round((THUMP_S + low * (THUMP_BASS_S - THUMP_S)) * fs),
+    thN = low > 0 ? thS : Math.min(ct.n1, thS);
+  /*
+   * 衝突の間の力と、自由振動を打った時刻まで戻した力の差（自由振動は 1 標本ずつ複素数を掛けて回す）。
+   * 縦振動の線は、衝突の間に 0 から立ち上げる。
+   * 弦ごとの当たり方のむらはモードの和にだけ入っているので、n1 で差が残る。ハンマーが離れてから n1 までの間に
+   * 差を 0 へ下ろす。下ろさないと力が跳び、打鍵のたびに小さなノイズが鳴る
+   */
+  const att = new Float32Array(Math.max(ct.n1, thD + thN)),
     M = W.length,
     zr = Float64Array.from(FR),
     zi = Float64Array.from(FI),
@@ -448,20 +535,23 @@ export function strikeKey(P: Piano, sp: StrikeSpec, fs: number, known?: Contact)
     mi[m] = e * Math.sin(W[m] / fs);
   }
   for (let t = 0; t < ct.n1; t++) {
-    let free = 0;
+    const rise = Math.cos((Math.PI * t) / (2 * ct.n1)) ** 2,
+      fall = Math.cos((Math.PI / 2) * Math.min(1, Math.max(0, (t + 1 - ct.nOff) / (ct.n1 - ct.nOff)))) ** 2;
+    let free = 0,
+      line = 0;
     for (let m = 0; m < M; m++) {
       const r = zr[m],
         i = zi[m];
-      free += r;
+      if (m < M0) free += r;
+      else line += r;
       zr[m] = r * mr[m] - i * mi[m];
       zi[m] = r * mi[m] + i * mr[m];
     }
-    att[t] = ct.fb[t] * nStruck * km.e - free;
+    att[t] = (ct.fb[t] * nStruck * km.e - free) * fall - line * rise;
   }
   /* 鍵盤の音: 鍵が底に当たる衝撃が棚板と枠を通して響板へ伝わる。半周期の正弦の 2 乗の力のパルス */
-  const nTh = Math.min(att.length, Math.round(THUMP_S * fs)),
-    aTh = THUMP * (sp.thump ?? 1) * sp.v;
-  for (let t = 0; t < nTh; t++) att[t] += aTh * Math.sin((Math.PI * t) / nTh) ** 2;
+  const aTh = THUMP * (1 + low * (THUMP_BASS - 1)) * (sp.thump ?? 1) * sp.v;
+  for (let t = 0; t < thN; t++) att[thD + t] += aTh * Math.sin((Math.PI * t) / thN) ** 2;
   const msg: StrikeMsg = {
     key: sp.key,
     N: M,
@@ -472,6 +562,7 @@ export function strikeKey(P: Piano, sp: StrikeSpec, fs: number, known?: Contact)
     own: Int16Array.from(OWN),
     sd: Float64Array.from(SD),
     att,
+    bg: background(s),
   };
   view.sym = [...symView.values()];
   return { msg, view, contact: ct, hammer: hs };

@@ -37,7 +37,9 @@ export interface Contact {
   dq: Float64Array;
   /** 解析の終わりの標本（この時刻から自由振動として回す） */
   n1: number;
-  /** 衝突の間の駒の力 [N]（弦 1 本ぶん、標本 0〜n1−1） */
+  /** 最後に離れた標本（ここから n1 まで、弦は自由に揺れている） */
+  nOff: number;
+  /** 衝突の間の駒の力 [N]（弦 1 本ぶん、標本 0〜n1−1）。標本 t は時刻 (t + 1)/fs の値で、最後の値が q・dq の時刻 */
   fb: Float64Array;
   /** 接触していた時間 [s]・最大の力 [N]（弦 1 本ぶん）・最大の圧縮 [m]・離れたときのハンマーの速さ [m/s] */
   tc: number;
@@ -161,6 +163,7 @@ export function strike(s: StruckString, h: HammerSpec, fs: number): Contact {
     q,
     dq,
     n1,
+    nOff: Math.min(n1, Math.floor(lastOn / OS) + 1),
     fb: fb.slice(0, n1),
     tc,
     fmax,
