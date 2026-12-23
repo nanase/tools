@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cost, LONGEST, MAX_STEPS, METHODS, steps } from '../src/tools/antialias/data';
+import { cost, KINDS, LONGEST, MAX_STEPS, METHODS, SCENE_LIST, steps } from '../src/tools/antialias/data';
 import { fxaa, halton, pat, renderSS, type Scene, SH, SW, smaa, taaMaker } from '../src/tools/antialias/methods';
 
 /** 傾いた縁の景色: 線より下は白い物（番号 2）、上は黒（番号 1）。cx だけ横に動く */
@@ -149,5 +149,12 @@ describe('工程と計算結果', () => {
     expect(cost('ssaa', 8)).toEqual({ shade: '8', mem: '8' });
     expect(cost('msaa', 4, 1.234)).toEqual({ shade: '1.23', mem: '4' });
     expect(cost('fxaa', 4).mem).toBe('1');
+  });
+});
+
+describe('場面の一覧', () => {
+  it('id は重ならず、各種類の先頭は場面が 3 つだった版で保存した値と同じ', () => {
+    expect(new Set(SCENE_LIST.map((s) => s.id)).size).toBe(SCENE_LIST.length);
+    expect(KINDS.map((k) => k.scenes[0].id)).toEqual(['hill', 'map', 'metal']);
   });
 });

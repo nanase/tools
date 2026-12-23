@@ -1,13 +1,16 @@
 ---
+import Busy from '@components/Busy.astro';
 import ChoiceRow from '@components/ChoiceRow.astro';
 import Collapsible from '@components/Collapsible.astro';
 import FsButton from '@components/FsButton.astro';
 import Panel from '@components/Panel.astro';
+import Row from '@components/Row.astro';
+import RowReset from '@components/RowReset.astro';
 import Seg from '@components/Seg.astro';
 import ToolLayout from '@components/ToolLayout.astro';
 import '../styles/how.css';
 import '../tools/antialias/style.css';
-import { LONGEST, METHODS, NAME, steps } from '../tools/antialias/data';
+import { KINDS, LONGEST, METHODS, NAME, SCENE_LIST, steps } from '../tools/antialias/data';
 import Theory from '../tools/antialias/Theory.astro';
 
 const CHOICES = METHODS.map((m) => [m, NAME[m]] as const);
@@ -29,7 +32,8 @@ const first = steps('none', 4);
       <div class="aa-stage" id="aa-stage">
         <p class="aa-cap hh" id="aa-cap" data-ph={LONGEST}>{first[0][2]}</p>
         <div class="aa-view" id="aa-view">
-          <canvas id="aa-cv" tabindex="0" role="img" aria-label="夕方の丘の景色"></canvas>
+          <canvas id="aa-cv" tabindex="0" role="img" aria-label={SCENE_LIST[0].alt}></canvas>
+          <Busy id="aa-busy" text="準備中…" center />
           <span class="aa-tag" id="aa-tl">なし</span><span class="aa-tag r" id="aa-tr" hidden></span>
           <div class="aa-split" id="aa-sp" hidden></div>
           <div class="aa-lpw" id="aa-lpw" hidden><canvas id="aa-lp"></canvas></div>
@@ -56,10 +60,22 @@ const first = steps('none', 4);
         ))}
       </div>
       <div class="ptab">
-        <ChoiceRow k="sc" name="場面" sub="映像の題材" value="hill" choices={[['hill', '丘と風車'], ['map', '文字と線'], ['metal', '光る金属']]} />
+        <Row k="sc" name="場面" sub="映像の題材。種類によって手法の差の出方が変わる" class="chr wide">
+          <RowReset label="場面を既定値に戻す" />
+          <div class="c-sub" role="group" aria-labelledby="n-sc" aria-describedby="t-sc">
+            {KINDS.map((k, i) => (
+              <div class="aa-kind" role="group" aria-labelledby={`n-sc${i}`}>
+                <span id={`n-sc${i}`}>{k.name}</span>
+                <div class="chips">
+                  {k.scenes.map((s) => <button type="button" class="chip" data-v={s.id} aria-pressed={s === SCENE_LIST[0] ? 'true' : 'false'}>{s.name}</button>)}
+                </div>
+              </div>
+            ))}
+          </div>
+        </Row>
         <ChoiceRow k="n" name="サンプル数" sub="1 画素の標本点の数（SSAA・MSAA）" value="4" choices={[['2', '2x'], ['4', '4x'], ['8', '8x']]} />
         <ChoiceRow k="px" name="画素の大きさ" sub="映像の 1 画素の幅。大きいほどギザギザが目立つ" value="3" choices={[['2', '2 倍'], ['3', '3 倍'], ['4', '4 倍']]} />
-        <ChoiceRow k="mv" name="動き" sub="カメラと風車・地図・灯りの動き" value="1" choices={[['1', 'あり'], ['0', 'なし']]} />
+        <ChoiceRow k="mv" name="動き" sub="カメラや灯りなどの動き" value="1" choices={[['1', 'あり'], ['0', 'なし']]} />
       </div>
     </Panel>
 

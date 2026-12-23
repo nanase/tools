@@ -6,9 +6,9 @@
 import { fitContext, pixelRatio } from '@lib/gfx/canvas';
 import { fillCells, gridLines } from '@lib/gfx/pixel-cells';
 import { perfNow } from '@lib/num/clock';
-import type { Method, Overlay } from './data';
+import type { Method, Overlay, SceneKey } from './data';
 import { fxaa, pat, renderSS, type Scene, SH, SW, scale, smaa, type TaaResult, taaMaker, toRGBA } from './methods';
-import { SCENES, type SceneKey } from './scenes';
+import { scene } from './scenes';
 
 /** 1 つの手法で作った結果。重ねに使う途中の画像も持つ */
 export interface Run {
@@ -68,6 +68,10 @@ export class AAView {
   private H = 0;
   private t0 = perfNow();
   private tFrozen = 0;
+  /** 絵の用意が済んだ場面 */
+  private ready = new Set<SceneKey>();
+  /** 場面の絵を用意している間は true（描かない） */
+  private wait = false;
   private lastDraw = 0;
   private visible = true;
   /** 拡大鏡で見ている範囲（画像の画素） */
@@ -80,6 +84,8 @@ export class AAView {
   constructor(
     private cv: HTMLCanvasElement,
     private lp: HTMLCanvasElement,
+    /** 場面の絵を用意している間に出す輪 */
+    private busy: HTMLElement,
     /** 動きを減らす設定のとき true */
     private still: () => boolean,
   ) {
@@ -95,18 +101,34 @@ export class AAView {
   }
 
   private get sc(): Scene<unknown> {
-    return SCENES[this.s.scene];
+    return scene(this.s.scene);
   }
 
-  /** 場面の用意（文字や家の形を描く）。描く前に 1 回呼ぶ */
-  init(): void {
-    this.sc.init();
+  /**
+   * 場面の絵を用意する。0.1〜0.4 秒ほど画面が止まるので、前の場面の絵を消して輪を出し、それが画面に出てから始める。
+   * 待つ間に別の場面が選ばれたら、始めるときに選ばれている場面だけを用意する
+   */
+  private prepare(): void {
+    if (this.wait || this.ready.has(this.s.scene)) return;
+    this.wait = true;
+    this.ctx.clearRect(0, 0, this.cv.width, this.cv.height);
+    this.lp.getContext('2d')?.clearRect(0, 0, this.lp.width, this.lp.height);
+    this.busy.hidden = false;
+    requestAnimationFrame(() =>
+      setTimeout(() => {
+        if (!this.ready.has(this.s.scene)) this.sc.init();
+        this.ready.add(this.s.scene);
+        this.wait = false;
+        this.busy.hidden = true;
+        this.redraw();
+      }),
+    );
   }
 
   set(p: Partial<ViewState>): void {
     const reset = 'm' in p || 'n' in p || 'px' in p || 'scene' in p;
     Object.assign(this.s, p);
-    if ('scene' in p) this.init();
+    if ('scene' in p) this.prepare();
     if (reset) this.taa = [taaMaker(), taaMaker()];
     this.redraw();
   }
@@ -189,7 +211,7 @@ export class AAView {
 
   private frame(now: number): void {
     requestAnimationFrame((t) => this.frame(t));
-    if (!this.visible || now - this.lastDraw < MIN_MS) return;
+    if (this.wait || !this.visible || now - this.lastDraw < MIN_MS) return;
     const moving = this.s.moving && !this.still();
     /* 止まっている間は、設定を変えたとき（lastDraw = 0）と TAA が落ち着くまでだけ描く */
     if (!moving && this.lastDraw && !this.settling()) return;
