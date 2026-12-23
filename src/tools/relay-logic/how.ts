@@ -68,7 +68,7 @@ export const HOW: readonly (readonly [string, string, string, number?])[] = [
   [
     '閉じる接点と開く接点',
     fig(
-      `${hw(true, 'M6 25H40M76 25H96', kc('wire', 's65'))}${contact(40, 25, true, 'A', false, { rot: ['shut', 'b'], bk: ['blade', 's65'], ly: 16 })}${lampM(108, 25, true, kc('in', 's65'))}${hw(false, 'M6 59H40M76 59H96', kc('cut', 's30'))}${contact(40, 59, false, 'A', true, { rot: ['open', 'b'], bk: ['cut', 's30'], ly: 16 })}${lampM(108, 59, false, kc('out', 's30'))}<text x="157" y="21" class="hl" text-anchor="end">動作で</text><text x="157" y="34" class="hl" text-anchor="end">閉じる</text><text x="157" y="55" class="hl" text-anchor="end">動作で</text><text x="157" y="68" class="hl" text-anchor="end">開く</text>`,
+      `${hw(true, 'M6 25H40M76 25H96', kc('wire', 's65'))}${contact(40, 25, true, 'A', false, { rot: ['shut', 'b'], bk: ['blade', 's65'], ly: 16 })}${lampM(108, 25, true, kc('in', 's65'))}${hw(false, 'M6 59H40M76 59H96', kc('cut', 's30'))}${contact(40, 59, false, 'A', true, { rot: ['open', 'b'], bk: ['cut', 's30'], ly: 16 })}${lampM(108, 59, false, kc('out', 's30'))}<text x="124" y="21" class="hl">動作で</text><text x="124" y="34" class="hl">閉じる</text><text x="124" y="55" class="hl">動作で</text><text x="124" y="68" class="hl">開く</text>`,
     ),
     '上線のない接点は動作で閉じ、名前に上線が付いた接点は動作で開きます。',
     4,
