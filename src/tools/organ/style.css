@@ -16,38 +16,10 @@
 
 /* 管と鍵盤。狭い画面では横にスクロールする */
 .ppw{position:relative;overflow-x:auto;overscroll-behavior-x:contain;border:1px solid var(--line);border-radius:var(--r);background:var(--screen);box-shadow:inset 0 1px 3px rgb(0 0 0 / .12)}
-.ppw{--og-pipe:#c3c8bf;--og-rd:#b9a678;--og-mouth:#3b434a;--og-chest:var(--inset);--kb-w:#f4f5f1;--kb-b:#2a2f33}
-@media (--dark){
-  .ppw{--og-pipe:#5d646a;--og-rd:#6f6448;--og-mouth:#14171a;--og-chest:var(--surface);--kb-w:#d9dcd6;--kb-b:#15181a}
-}
 .ppd{display:block;width:100%;min-width:900px;height:auto;touch-action:pan-x pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 .ppd:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
-.og-chest{fill:var(--og-chest);stroke:var(--line-2);stroke-width:1}
-.og-pipe{fill:var(--og-pipe);stroke:var(--line-2);stroke-width:.5}
-.og-pipe.rd{fill:var(--og-rd)}
-.og-foot{fill:var(--og-pipe);opacity:.75}
-.og-cap{fill:var(--ink-3)}
-.og-mouth,.og-boot{fill:var(--og-mouth)}
 /* 鍵の上で始めたタッチは、スクロールせずにグリッサンドにする（図を横にスクロールするのは管の図やスクロールバーで） */
-.kk{stroke:var(--line-2);stroke-width:.8;touch-action:none}
-.kk.w{fill:var(--kb-w)}
-.kk.b{fill:var(--kb-b)}
-.kk.on{fill:var(--key-on)}
-/* 札（II・I・P）。管の列の札は塗り、鍵盤の札は線だけ */
-.kb-l{fill:none;stroke:var(--line-2);stroke-width:1}
-.kb-l.on{fill:var(--ink);stroke:var(--ink)}
-.kb-lt{fill:var(--ink-2);font:700 12px var(--mono);pointer-events:none}
-.kb-lt.on{fill:var(--surface)}
-.kb-t{fill:var(--ink-2);font:500 12px var(--mono)}
-/* 鍵盤のストップがすべて切れている列 */
-.kb-t.off{fill:var(--ink-3)}
-.og-st.off{opacity:.35}
-/* 管の中の音圧（信号色）: 残像は帯、スローは線 */
-.og-v{fill:none;stroke:var(--ch1);stroke-width:1.4;stroke-linejoin:round;pointer-events:none}
-.og-v.band{fill:var(--ch1);fill-opacity:.4;stroke-width:.6;stroke-opacity:.8}
-.og-rip{fill:none;stroke:var(--ch1);stroke-width:1.6;pointer-events:none}
-.og-hv{fill:var(--focus);opacity:.18;pointer-events:none}
-.og-cur{fill:none;stroke:var(--focus);stroke-width:2;pointer-events:none}
+.kk{touch-action:none}
 .pp-note{margin-left:auto}
 @media (--max-559){.pp-note{margin-left:0}}
 
@@ -80,7 +52,7 @@
 .drw:hover{border-color:var(--line-2);color:var(--ink)}
 /* 選んだストップが切れている間は枠だけ。入ったらこのストップの表示に戻る */
 .drw[aria-pressed="true"]{border-color:var(--ch1);border-left:1px solid var(--ch1);color:var(--ch1)}
-/* 図に出ている: 図の管の中の音圧と同じ色で塗り、印を地の色で抜く（ストップの「入」のインク色とも、LED のオレンジとも違う色） */
+/* 図に出ている: 図の管の中の音圧と同じ系統の色で塗り、印を地の色で抜く（ストップの「入」のインク色とも、LED のオレンジとも違う色） */
 .drw.now{background:var(--ch1);border-color:var(--ch1);color:var(--surface)}
 .drw:focus-visible{outline-offset:-2px}
 .ic-v{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
@@ -115,3 +87,95 @@
 
 /* 曲の選択（ドロップダウン）: 項目名の右に、残りの幅いっぱいに置く */
 .prow.pick{grid-template-columns:var(--sw) auto minmax(0,1fr);grid-template-areas:"sym name val"}
+
+/* 管の中の音圧の色。暗い管の中に描くので配色によらない。凡例の印も同じ色にし、明るい地でも見えるように縁を付ける */
+.a-pp{--snd:#ffd052}
+.a-pp .stag>.sw{background:var(--snd);box-shadow:0 0 0 1px #8a6100;margin-left:1px}
+
+/* ---------- 図の絵（管・木の箱・石の壁・鍵） ---------- */
+.ppw{
+  --tin-e:#5a6066;--tin-d:#8d949a;--tin-m:#b9bfc3;--tin-h:#e3e7e8;
+  --lead-e:#454c54;--lead-d:#6c757e;--lead-m:#8e979f;--lead-h:#b4bcc2;
+  --pw-d:#6d4a28;--pw-m:#a97b49;--pw-h:#c39a66;
+  --lip-t:#d5dadc;--lip-b:#8b9298;
+  --cs-h:#cf9d66;--cs-m:#9c6837;--cs-d:#69421f;--cs-body:#87562c;
+  --in-t:#17110c;--in-b:#2b2018;
+  --iv:#efeade;--iv-d:#c9c0ab;--eb:#2b2723;--eb-h:#4a443e;
+  --pd:#c59b69;--pd-d:#94693c;--ps:#4a2f1b;--ps-h:#6d4a2e;
+  --wl-t:#cfc8b8;--wl-b:#e2dccd;--wl-l:#b9b09c;
+  --cs-t:#f3e3c3
+}
+@media (--dark){
+  .ppw{
+    --tin-e:#3d4247;--tin-d:#686e74;--tin-m:#92989d;--tin-h:#bfc4c6;
+    --lead-e:#30363c;--lead-d:#4f575f;--lead-m:#6c757d;--lead-h:#8f989f;
+    --pw-d:#4a3119;--pw-m:#7d5832;--pw-h:#96724a;
+    --lip-t:#aeb4b7;--lip-b:#666d73;
+    --cs-h:#8a6038;--cs-m:#5f3d21;--cs-d:#351f0e;--cs-body:#4b2f18;
+    --in-t:#0b0806;--in-b:#1a130d;
+    --iv:#d8d3c6;--iv-d:#aaa291;--eb:#1b1816;--eb-h:#393430;
+    --pd:#94724a;--pd-d:#66482a;--ps:#33200f;--ps-h:#51361f;
+    --wl-t:#26241f;--wl-b:#343029;--wl-l:#1d1b17
+  }
+}
+.og-pf-tin{fill:url(#og-tin)}
+.og-pf-lead{fill:url(#og-lead)}
+.og-pf-wood{fill:url(#og-wood)}
+.og-pf-lip{fill:url(#og-lip)}
+.og-pf-lip.og-lo{opacity:.75}
+.og-pf-slot{fill:#0c0d0e}
+.og-pf-rim{fill:#fff;opacity:.35}
+.og-pf-seam{fill:#000;opacity:.35}
+.og-pf-ring{fill:var(--lead-e)}
+.og-pf-wire{fill:none;stroke:#8f8468;stroke-width:.9}
+.og-pf-grain{stroke:var(--pw-d);stroke-width:.5;opacity:.45;fill:none}
+.og-pf-bevel{fill:var(--pw-h)}
+.og-pf-cap{fill:var(--pw-m);stroke:var(--pw-d);stroke-width:.5}
+.og-pf-screw{fill:var(--pw-d)}
+.og-pf-knob{fill:var(--pw-d)}
+.og-pf-foot-w{fill:var(--pw-m)}
+.og-cs-body{fill:var(--cs-body)}
+.og-cs-in{fill:url(#og-cs-in)}
+.og-cs-rail{fill:url(#og-cs-rail)}
+.og-cs-bed{fill:#0d0a08}
+.og-cs-grain{fill:none;stroke:#1c0e04;stroke-width:.6;opacity:.3}
+.og-kf.w{fill:var(--iv)}
+.og-kf-lo{fill:var(--iv-d)}
+.og-kf.b{fill:var(--eb)}
+.og-kf-hi{fill:var(--eb-h)}
+.og-kf.w.og-ped{fill:var(--pd)}
+.og-kf-lo.og-ped{fill:var(--pd-d)}
+.og-kf.b.og-ped{fill:var(--ps)}
+.og-kf-hi.og-ped{fill:var(--ps-h)}
+.kk.on .og-kf{fill:var(--key-on)}
+.kk.on .og-kf-hi{fill:#fff;opacity:.22}
+.kk.on .og-kf-lo{fill:#000;opacity:.28}
+.kk .kb-n{fill:#6b6254}
+.og-kb-P .kb-n{fill:#160b02}
+.kk.on .kb-n{fill:#fff}
+.og-cs-veil{fill:var(--cs-m)}
+.og-cs-edge{fill:none;stroke:var(--cs-h);stroke-width:2.4}
+.og-wl{fill:url(#og-wl)}
+.og-wl-l{fill:none;stroke:var(--wl-l);stroke-width:1}
+/* 札（II・I・P）と名前は木の上に書く。管の列の札は塗り、鍵盤の札は線だけ */
+.kb-l{fill:none;stroke:#d9bb8a;stroke-width:1}
+.kb-l.on{fill:#efe6d0;stroke:#6b4522}
+.kb-lt{fill:var(--cs-t);font:700 12px var(--mono);pointer-events:none}
+.kb-lt.on{fill:#3a2412}
+.kb-t{fill:var(--cs-t);font:500 12px var(--mono)}
+.kb-t.off{opacity:.7}
+.og-cap{fill:var(--cs-t);font:500 11px var(--sans)}
+/* C・C♯ の管の上の音の名前。箱の中は明るい配色でも暗い */
+.og-n{fill:#cbbd9f;font:500 9px var(--mono);pointer-events:none}
+/* 鍵盤のストップがすべて切れている列 */
+.og-st.off{opacity:.35}
+/* 鳴っている管: 中を暗くして足を塗り、管の中の音圧を重ねる。残像は塗り、スローは線 */
+.og-core{fill:#120d06;fill-opacity:.86;stroke:var(--snd);stroke-width:.6;pointer-events:none}
+.og-foot{fill:var(--snd);fill-opacity:.35;stroke:var(--snd);stroke-width:.8;pointer-events:none}
+.og-v{fill:none;stroke:var(--snd);stroke-width:1.4;stroke-linejoin:round;pointer-events:none}
+.og-v.band{fill:var(--snd);fill-opacity:.94;stroke:none}
+.og-rip{fill:none;stroke:var(--snd);stroke-width:1.6;pointer-events:none}
+/* 指している鍵・選んでいる鍵と、その管 */
+.og-hv{fill:var(--focus);opacity:.18;pointer-events:none}
+.og-hv.og-mp{fill:#fff;fill-opacity:.28;stroke:#fff;stroke-width:1.2;opacity:1}
+.og-cur{fill:none;stroke:var(--focus);stroke-width:2;pointer-events:none}
