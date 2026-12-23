@@ -292,7 +292,7 @@ export function spotSvg(
     svg: g,
     scale: half,
     airy,
-    label: `スポットダイアグラム。中心・0.7・隅の像の点の広がり。枠の半幅 ${half} µm。RMS 半径 ${sp.map((s) => `${num(s.rms * 1000)} µm`).join('・')}`,
+    label: `スポットダイアグラム。中心・0.7・隅の像の点の広がり。表示範囲 ±${half} µm。RMS 半径 ${sp.map((s) => `${num(s.rms * 1000)} µm`).join('・')}`,
   };
 }
 

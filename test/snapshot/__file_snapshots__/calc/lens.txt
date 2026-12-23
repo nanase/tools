@@ -934,7 +934,7 @@ Float32Array(288) {min 0 max 1.67602921 mean 0.207690387 rms 0.395410534 blocks 
       svg: "2727 chars sha 0b31ebdee40b \"<rect class=\\\"gb\\\" x=\\\"4\\\" y=\\\"4\\\" width=\\\"118\\\" height=\\\"118\\\"/><path class=\\\"gl\\\" d=\\\"M33.5\""
     },
     spot: {
-      label: "スポットダイアグラム。中心・0.7・隅の像の点の広がり。枠の半幅 5000 µm。RMS 半径 77.1 µm・667 µm・1330 µm",
+      label: "スポットダイアグラム。中心・0.7・隅の像の点の広がり。表示範囲 ±5000 µm。RMS 半径 77.1 µm・667 µm・1330 µm",
       scale: 5000,
       svg: "965 chars sha d45c16d1afd9 \"<rect class=\\\"gb\\\" x=\\\"4\\\" y=\\\"4\\\" width=\\\"118\\\" height=\\\"118\\\"/><path class=\\\"gl\\\" d=\\\"M63 4\""
     }
@@ -946,7 +946,7 @@ Float32Array(288) {min 0 max 1.67602921 mean 0.207690387 rms 0.395410534 blocks 
       svg: "2671 chars sha dd74e4a8a094 \"<rect class=\\\"gb\\\" x=\\\"4\\\" y=\\\"4\\\" width=\\\"118\\\" height=\\\"118\\\"/><path class=\\\"gl\\\" d=\\\"M33.5\""
     },
     spot: {
-      label: "スポットダイアグラム。中心・0.7・隅の像の点の広がり。枠の半幅 50 µm。RMS 半径 6 µm・13.9 µm・15.6 µm",
+      label: "スポットダイアグラム。中心・0.7・隅の像の点の広がり。表示範囲 ±50 µm。RMS 半径 6 µm・13.9 µm・15.6 µm",
       scale: 50,
       svg: "1106 chars sha 6e94ffab631c \"<rect class=\\\"gb\\\" x=\\\"4\\\" y=\\\"4\\\" width=\\\"118\\\" height=\\\"118\\\"/><path class=\\\"gl\\\" d=\\\"M63 4\""
     }
@@ -967,7 +967,7 @@ Float32Array(288) {min 0 max 1.67602921 mean 0.207690387 rms 0.395410534 blocks 
 
 ## plot/spotSvg 届く光なし
 {
-  label: "スポットダイアグラム。中心・0.7・隅の像の点の広がり。枠の半幅 20 µm。RMS 半径 0 µm・5.74 µm・9.44 µm",
+  label: "スポットダイアグラム。中心・0.7・隅の像の点の広がり。表示範囲 ±20 µm。RMS 半径 0 µm・5.74 µm・9.44 µm",
   scale: 20,
   svg: "1100 chars sha 1b87b1eb0054 \"<rect class=\\\"gb\\\" x=\\\"4\\\" y=\\\"4\\\" width=\\\"118\\\" height=\\\"118\\\"/><path class=\\\"gl\\\" d=\\\"M63 4\""
 }

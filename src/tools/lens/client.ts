@@ -384,7 +384,7 @@ function drawAbr(): void {
   const p = spotSvg(sp, s.Nw, (i, half) => spotUrl(cloud(s, sp[i].h, QUICK.rays), half, QUICK));
   html('#abr', p.svg);
   $('#abr').setAttribute('aria-label', p.label);
-  txt('#ab-sc', `枠 ±${p.scale} µm${p.airy ? '・円はエアリー円盤' : ''}`);
+  txt('#ab-sc', `表示範囲 ±${p.scale} µm${p.airy ? '・円はエアリー円盤' : ''}`);
   /* 細かい画像は時間がかかるので、1 枚ごとに間を空けて操作を受け付ける */
   const im = document.querySelectorAll('#abr .mp-spot');
   const fine = (i: number): void => {
