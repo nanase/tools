@@ -16,6 +16,7 @@ import License from '@components/License.astro';
 import More from '@components/More.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
+import PickMenu from '@components/PickMenu.astro';
 import ReadBar from '@components/ReadBar.astro';
 import Ref from '@components/Ref.astro';
 import Refs from '@components/Refs.astro';
@@ -97,7 +98,7 @@ const STEPS = [
       </div>
     </Panel>
 
-    <Panel hid="hd-seg" title="Seg・LedToggle">
+    <Panel hid="hd-seg" title="Seg・LedToggle・PickMenu">
       <Seg slot="aux" id="s-aux" label="枠の右上の区切りボタン" choices={SHORT} value="a" />
       <div class="ptab">
         <Row k="tg" name="LedToggle" class="wide">
@@ -111,6 +112,7 @@ const STEPS = [
       </div>
       <p>文の中の区切りボタン <Seg as="span" id="s-span" label="文の中" choices={[['x', '縦'], ['y', '横']]} value="x" /> は span で置く。</p>
       <Seg id="s-none" label="選んでいない群" choices={SHORT} value="z" />
+      <PickMenu id="s-menu" label="図の上のメニュー" value="a" items={[{ v: 'a', name: '項目', note: '1 行の説明' }, { v: 'b', name: '断りのある項目', note: '1 行の説明', tag: '断り' }]} />
     </Panel>
 
     </div>
@@ -198,6 +200,7 @@ const STEPS = [
   <Toast />
   <script>
     import { $, $$ } from '@lib/ui/dom';
+    import { PickMenu } from '@lib/ui/pick-menu';
     import { choiceOf, initGallery } from './client';
     import { MOD_GAIN, PARAMS } from './defs';
 
@@ -212,6 +215,7 @@ const STEPS = [
     g.params.note('ge', '範囲の外のため上限にしました', 'er');
     g.params.setOff('go', true, 'この設定では使いません');
     $('#tg-man-led').classList.add('on');
+    const menu = new PickMenu($('#s-menu'), (v) => menu.set(v, v !== 'a'));
     /* Busy は少し待ってから出る（site.css の busy-in）。撮影はアニメーションを止めるので、出た後の形にする */
     for (const b of $$('.busy-mark')) b.style.animation = 'none';
   </script>

@@ -8,6 +8,7 @@ import { frameLoop } from '@lib/ui/frame-loop';
 import { initFullscreen } from '@lib/ui/fullscreen';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
+import { PickMenu } from '@lib/ui/pick-menu';
 import { forget, store } from '@lib/ui/store';
 import { storedRecord } from '@lib/ui/stored';
 import { onThemeChange } from '@lib/ui/theme';
@@ -15,7 +16,6 @@ import { Toggle } from '@lib/ui/toggle';
 import type { Rule } from './driving';
 import { drawHistory } from './history';
 import { Labels } from './labels';
-import { Menu } from './menu';
 import { CAR_KEYS, FLOW_DEFS, flowOf, type PKey, SIZE_DEF } from './params';
 import { QUICK, Scenario, type Stats } from './scenario';
 import { SceneGL } from './scene-gl';
@@ -78,7 +78,7 @@ function setDemand(d: Demand): void {
   values = params.values();
 }
 
-const menu = new Menu($('#rab-if'), $<HTMLButtonElement>('#rab-ifb'), $('#rab-ifl'), (next) => {
+const menu = new PickMenu<Rule>($('#rab-if'), (next) => {
   if (next === rule) return;
   const base = kept ?? demand(),
     up = raised(base, whatIf(next)),
@@ -97,7 +97,8 @@ const menu = new Menu($('#rab-if'), $<HTMLButtonElement>('#rab-ifb'), $('#rab-if
 /** 例・メニュー・知らせを今の条件に合わせ、「もしも」を保存する */
 function sync(): void {
   examples.set(exampleOf(demand()) ?? ('' as ExampleId));
-  menu.set(rule);
+  menu.set(rule, rule !== 'none');
+  menu.btn.textContent = `もしも：${whatIf(rule).name}`;
   setText('#rab-raised', kept ? (whatIf(rule).need?.say ?? '') : '');
   if (rule === 'none') forget('if');
   else store('if', { rule, ...(kept && { cars: kept.cars, walkers: kept.walkers }) });
@@ -217,7 +218,7 @@ async function openView(): Promise<void> {
   });
   view = v;
   labels = new Labels(v, fig, $$('.rab-arm', fig), $('#rab-dead'), () =>
-    $$('#rab-ex,#rab-ops,#rab-ifb,#rab-size,#rab-view,#rab-fs,#rab-stage .fs-pop'),
+    $$('#rab-ex,#rab-ops,#rab-if .pk-b,#rab-size,#rab-view,#rab-fs,#rab-stage .fs-pop'),
   );
   const act: Readonly<Record<string, () => void>> = {
     in: () => v.zoom(0.85),

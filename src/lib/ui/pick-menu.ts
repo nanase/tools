@@ -1,23 +1,35 @@
-/** 押したときだけ開く「もしも」のメニュー。矢印・Home・End で移り、Esc か外を押すと閉じる */
-import type { Rule } from './driving';
-import { whatIf } from './whatif';
+/**
+ * 押したときだけ開く選択のメニュー（components/PickMenu.astro）。項目の 1 つを aria-checked で選ぶ。
+ * 矢印・Home・End で移り、Esc か外を押すと閉じる。選んだ値の保存とボタンの文字は、ページが決める
+ */
+export interface PickItem<V extends string = string> {
+  v: V;
+  name: string;
+  /** 名前の下の 1 行の説明 */
+  note: string;
+  /** 名前の右の断り */
+  tag?: string;
+}
 
-export class Menu {
+export class PickMenu<V extends string = string> {
+  readonly btn: HTMLButtonElement;
+  private readonly list: HTMLElement;
   private readonly items: HTMLButtonElement[];
 
+  /** @param onPick 項目を押したときに呼ぶ（選んでいる項目を押したときも。set では呼ばない） */
   constructor(
     private readonly root: HTMLElement,
-    private readonly btn: HTMLButtonElement,
-    private readonly list: HTMLElement,
-    onPick: (rule: Rule) => void,
+    onPick: (v: V) => void,
   ) {
-    this.items = [...list.querySelectorAll('button')];
-    btn.addEventListener('click', () => this.toggle(!this.open));
-    list.addEventListener('click', (e) => {
+    this.btn = root.querySelector('.pk-b') as HTMLButtonElement;
+    this.list = root.querySelector('.pk-l') as HTMLElement;
+    this.items = [...this.list.querySelectorAll('button')];
+    this.btn.addEventListener('click', () => this.toggle(!this.open));
+    this.list.addEventListener('click', (e) => {
       const b = (e.target as Element).closest<HTMLButtonElement>('button');
       if (!b) return;
       this.toggle(false, true);
-      onPick(b.dataset.v as Rule);
+      onPick(b.dataset.v as V);
     });
     document.addEventListener('pointerdown', (e) => {
       if (this.open && !root.contains(e.target as Node)) this.toggle(false);
@@ -60,9 +72,9 @@ export class Menu {
     e.stopPropagation();
   }
 
-  set(rule: Rule): void {
-    for (const b of this.items) b.setAttribute('aria-checked', String(b.dataset.v === rule));
-    this.btn.textContent = `もしも：${whatIf(rule).name}`;
-    this.root.classList.toggle('rab-on', rule !== 'none');
+  /** 選んでいる項目を変える。on なら、ふだんと違う値を選んでいることをボタンの色で示す */
+  set(v: V, on = false): void {
+    for (const b of this.items) b.setAttribute('aria-checked', String(b.dataset.v === v));
+    this.root.classList.toggle('pk-on', on);
   }
 }
