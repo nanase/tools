@@ -13,7 +13,7 @@ export const ALLOWED: Readonly<Record<string, string>> = {
   convolution: 'a-fq a-h a-x ghost neg op',
   counter: 'blur bt bub bx col7 dis dot ha hb hit hp ht ink ledc mk plate res seg7 sm smj tri wv xp xtal',
   cpu: 'cp-a-cpu cp-a-how cp-a-prog cp-a-snd cp-ah cp-bg cp-bgs cp-bgw cp-big cp-bigl cp-bit cp-blk cp-bsw cp-bt cp-bus cp-busl cp-busn cp-bx cp-cs cp-dot cp-dp cp-dv cp-edm cp-edm2 cp-figw cp-fw cp-grid cp-grp cp-hah cp-hb cp-hbit cp-hbus cp-hg cp-hled cp-hn cp-hrow cp-ht cp-htag cp-htt cp-hw cp-inc cp-irc cp-irk cp-irn cp-lamp cp-lgd cp-ln cp-mini cp-narrow cp-ob cp-obs cp-og cp-opc cp-oph cp-ops cp-plus cp-progs cp-ra cp-rbit cp-rbv cp-rbx cp-rcc cp-rcn cp-row cp-sbar cp-sndl cp-sq cp-sub cp-sw cp-swb cp-swv cp-tag cp-tgb cp-tgd cp-wide cp-wr dash dst fet flash fw na src',
-  demosaic: 'a-calc a-img cb cen cn ct fB fG fR use z',
+  demosaic: 'a-calc a-img cb cen cn ct fB fG fR z',
   dictionary: 'ds-ob ds-st',
   'electric-guitar':
     'a-fret a-how a-midi a-play a-rig a-tone byp g-amb g-drv g-dyn g-fix g-flt g-mod ls-add ls-dragging ls-drop ls-grip ls-st mn-b mn-g mn-l pick pp-del pp-f pp-h pp-in pp-tools pp-x',

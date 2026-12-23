@@ -5,9 +5,8 @@ import Panel from '@components/Panel.astro';
 import Seg from '@components/Seg.astro';
 import ToolLayout from '@components/ToolLayout.astro';
 import '../tools/demosaic/style.css';
-import { CHART_H, CHART_W } from '../tools/demosaic/chart';
 import { PATTERNS } from '../tools/demosaic/demosaic';
-import { METHOD_L, SRCS, VIEWS } from '../tools/demosaic/params';
+import { IMG_H, IMG_W, METHOD_L, SRCS, VIEWS } from '../tools/demosaic/params';
 import Theory from '../tools/demosaic/Theory.astro';
 
 const OFFON = [
@@ -15,7 +14,7 @@ const OFFON = [
   ['on', '入'],
 ] as const;
 ---
-<ToolLayout id="demosaic" note={`画像は端末の中だけで処理して送信しません。${CHART_W} × ${CHART_H} 画素に縮めます。`}>
+<ToolLayout id="demosaic" note={`画像は端末の中だけで処理して送信しません。${IMG_W} × ${IMG_H} 画素に縮めます。`}>
   <Fragment slot="desc">ベイヤー配列で足りない 2 色を周りの画素から補う手法を 6 つ比べます。画像を押すとその画素の計算を下に出します。</Fragment>
 
   <div class="tgrid" data-l="own">
@@ -23,7 +22,7 @@ const OFFON = [
       <Seg slot="aux" id="p-view" label="表示" choices={VIEWS} value="out" />
       <div class="dm-bar">
         <div class="dm-grp"><span class="dm-lbl" id="l-src">画像</span>
-          <Seg id="p-src" labelledby="l-src" choices={SRCS} value="chart" nosave />
+          <Seg id="p-src" labelledby="l-src" choices={SRCS} value="street" nosave />
           <input type="file" id="fileIn" accept="image/*" hidden>
         </div>
         <div class="dm-grp"><span class="dm-lbl" id="l-pat" title="左上の 2 × 2 の色の並び">並び</span>
@@ -48,9 +47,9 @@ const OFFON = [
         <span>ΔE <b id="s-de" class="hw" data-ph="0.00"></b></span>
       </div>
       <div class="dm-stage" id="st" tabindex="0" role="group" aria-roledescription="画像" aria-label="画像。押した画素を拡大する。矢印キーで 1 画素ずつ動かす">
-        <canvas id="cv" width={CHART_W} height={CHART_H}></canvas>
-        <Busy id="cv-busy" text="計算中…" center />
-        <div class="dm-loupe" id="lp" aria-hidden="true"><canvas id="lc" width="160" height="160"></canvas></div>
+        <canvas id="cv" width={IMG_W} height={IMG_H}></canvas>
+        <Busy id="cv-busy" text="読み込み中…" center />
+        <div class="dm-loupe" id="lp" aria-hidden="true" hidden><canvas id="lc" width="480" height="480"></canvas></div>
       </div>
     </Panel>
 

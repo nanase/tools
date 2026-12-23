@@ -1,0 +1,35 @@
+/* 本の表紙（左上 1024×720）と、しおりの札（右上 1000×640） */
+const F = '"Hiragino Sans","Noto Sans JP",sans-serif';
+g.fillStyle = '#1238b8';
+g.fillRect(0, 0, 1024, 720);
+g.fillStyle = '#f3efe2';
+g.fillRect(70, 60, 884, 330);
+g.fillStyle = '#111';
+g.font = `800 150px ${F}`;
+g.fillText('RAW', 96, 215);
+g.font = `700 82px ${F}`;
+g.fillText('デモザイク', 520, 205);
+g.font = `600 62px ${F}`;
+g.fillText('Bayer CFA 0123456789', 104, 340);
+g.fillStyle = '#ff2418';
+g.font = `800 150px ${F}`;
+g.fillText('色の縁 RGB', 90, 580);
+g.fillStyle = '#ffd21c';
+g.fillRect(70, 640, 884, 22);
+/* レコードのラベル（1024 四方、左下） */
+g.save();
+g.translate(512, 1400);
+g.fillStyle = '#e0301c';
+g.beginPath();
+g.arc(0, 0, 510, 0, 7);
+g.fill();
+g.fillStyle = '#ffd21c';
+g.fillRect(-510, 60, 1020, 90);
+g.fillStyle = '#fff';
+g.textAlign = 'center';
+g.font = `800 250px ${F}`;
+g.fillText('RGGB', 0, -130);
+g.font = `700 110px ${F}`;
+g.font = `800 190px ${F}`;
+g.fillText('2 × 2', 0, 340);
+g.restore();

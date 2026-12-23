@@ -1,6 +1,10 @@
 /** デモザイクのページの選択肢（手法・表示・画像） */
 import type { Method } from './demosaic';
 
+/** 画像の大きさ */
+export const IMG_W = 384;
+export const IMG_H = 256;
+
 /** 手法 [値, 短い名前, title] */
 export const METHOD_L: readonly (readonly [Method, string, string])[] = [
   ['nearest', '最近傍', '同じ 2 × 2 の区画の値を写す'],
@@ -20,9 +24,12 @@ export const VIEWS: readonly (readonly [View, string, string])[] = [
   ['err', '誤差 ×4', '元画像との差の絶対値を 4 倍。色の付いた所が偽色'],
 ];
 
-export type SrcName = 'chart' | 'own';
+/** テスト画像（public/demosaic/<名前>.webp）。作り方は SOURCES.md */
+export type SceneName = 'street' | 'desk';
+export type SrcName = SceneName | 'own';
 export const SRCS: readonly (readonly [SrcName, string, string])[] = [
-  ['chart', 'テスト画像', '柵・ゾーンプレート・ジーメンススター・色の境界・文字・布目'],
+  ['street', '街角', '奥へ続く柵・瓦屋根・自転車のスポーク・レコードの看板・文字'],
+  ['desk', '机の上', '本の文字・ものさしの目盛り・レコードの溝・織物・色鉛筆'],
   ['own', 'ファイル', 'この端末の画像（送信なし）'],
 ];
 

@@ -4,14 +4,13 @@
  * 「手法の比較」の表は 6 手法をすべて計算して、少しずつ埋める
  */
 
-import { fillCells, gridLines } from '@lib/gfx/pixel-cells';
+import { fillCells } from '@lib/gfx/pixel-cells';
 import { bindFileInput, loadImageElement } from '@lib/imgfmt/file';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
 import { reserveHeight } from '@lib/ui/keep-height';
 import { cssVars } from '@lib/ui/theme';
-import { CHART_H as H, makeChart, TILE, CHART_W as W } from './chart';
 import {
   ahdSteps,
   blur,
@@ -37,53 +36,37 @@ import {
   srgbToLab,
   vngPixel,
 } from './demosaic';
-import { LOUPE, LP_SIGMA, MED_TIMES, METHOD_L, methodTitle, type SrcName, type View } from './params';
+import {
+  IMG_H as H,
+  LOUPE,
+  LP_SIGMA,
+  MED_TIMES,
+  METHOD_L,
+  methodTitle,
+  type SceneName,
+  type SrcName,
+  type View,
+  IMG_W as W,
+} from './params';
 
 initToolPage();
 
 const CN = ['R', 'G', 'B'] as const;
 const S = {
-  src: 'chart' as SrcName,
+  src: 'street' as SrcName,
   pat: 'RGGB' as Pattern,
   lp: false,
   med: false,
   view: 'out' as View,
   method: 'ahd' as Method,
-  /* 押した画素。初めは柵の杭の縁 */
-  px: 20,
-  py: 84,
+  /* 押した画素。初めは街角の柵の杭の縁 */
+  px: 22,
+  py: 183,
   /** 「画素の計算」で求める色（-1 なら G か最初の足りない色） */
   tgt: -1,
 };
 
 /* ---------- 画像 ---------- */
-/** 文字の区画（128 × 128）をキャンバスで描く */
-function textTile(): Rgb | undefined {
-  const cv = document.createElement('canvas');
-  cv.width = cv.height = TILE;
-  const g = cv.getContext('2d');
-  if (!g) return undefined;
-  const font = (wt: number, px: number) =>
-    `${wt} ${px}px system-ui,"Segoe UI","Hiragino Sans","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif`;
-  g.fillStyle = '#f4f4f0';
-  g.fillRect(0, 0, TILE, TILE);
-  g.fillStyle = '#111';
-  g.font = font(700, 30);
-  g.fillText('RAW', 6, 32);
-  g.font = font(500, 15);
-  g.fillText('デモザイク', 6, 54);
-  g.font = font(400, 10);
-  g.fillText('Bayer CFA 0123456789', 6, 70);
-  g.fillStyle = '#1d3fbf';
-  g.fillRect(0, 80, TILE, 26);
-  g.fillStyle = '#ff2a2a';
-  g.font = font(700, 18);
-  g.fillText('色の縁 RGB', 6, 100);
-  g.fillStyle = '#111';
-  g.font = font(400, 8);
-  g.fillText('The quick brown fox jumps', 6, 120);
-  return fromRGBA(g.getImageData(0, 0, TILE, TILE).data, TILE, TILE);
-}
 function fromRGBA(d: Uint8ClampedArray, w: number, h: number): Rgb {
   const o = newRgb(w, h);
   for (let i = 0; i < w * h; i++) {
@@ -93,15 +76,29 @@ function fromRGBA(d: Uint8ClampedArray, w: number, h: number): Rgb {
   }
   return o;
 }
-let CHART: Rgb | null = null;
-let OWN: Rgb | null = null;
+/** 384 × 256 に切り抜いて縮める（短い辺を合わせる） */
+function cover(im: HTMLImageElement): Rgb | null {
+  const c = document.createElement('canvas');
+  c.width = W;
+  c.height = H;
+  const cg = c.getContext('2d');
+  if (!cg) return null;
+  const s = Math.max(W / im.naturalWidth, H / im.naturalHeight),
+    w = im.naturalWidth * s,
+    h = im.naturalHeight * s;
+  cg.imageSmoothingQuality = 'high';
+  cg.drawImage(im, (W - w) / 2, (H - h) / 2, w, h);
+  return fromRGBA(cg.getImageData(0, 0, W, H).data, W, H);
+}
+/** 読めた画像。テスト画像は選んだときに読む */
+const IMG: Partial<Record<SrcName, Rgb>> = {};
+/** 画像ごとの押した画素。ない画像は、前の画像の位置のまま */
+const SPOT: Partial<Record<SrcName, [px: number, py: number]>> = { desk: [49, 192] };
 /** 元の画像が変わるたびに増やす（控えの鍵に入れる） */
 let gen = 0;
-function base(): Rgb {
-  if (S.src === 'own' && OWN) return OWN;
-  if (!CHART) CHART = makeChart(textTile());
-  return CHART;
-}
+/** 画像を 1 度でも表示したか。それまでは何も計算しない */
+let shown = false;
+const base = () => IMG[S.src] as Rgb;
 
 /* ---------- 計算の控え ---------- */
 const memo = new Map<string, unknown>();
@@ -162,7 +159,6 @@ function pixels(v: View): ImageData {
     return id;
   });
 }
-const accent = () => cssVars()('--accent', '#bf4308');
 function paint(): void {
   const id = pixels(S.view);
   g?.putImageData(id, 0, 0);
@@ -184,10 +180,28 @@ function drawLoupe(id: ImageData): void {
       return X < 0 || Y < 0 || X >= W || Y >= H ? -1 : 4 * (Y * W + X);
     },
   });
-  gridLines(lg, n, n, s, { style: 'rgba(128,128,128,.35)', edges: false, w: lc.width, h: lc.height });
-  lg.strokeStyle = accent();
-  lg.lineWidth = 2;
-  lg.strokeRect((n >> 1) * s + 1, (n >> 1) * s + 1, s - 2, s - 2);
+  /* 画素の間を黒く空ける */
+  lg.lineWidth = s * 0.11;
+  lg.strokeStyle = '#000';
+  lg.beginPath();
+  for (let k = 0; k <= n; k++) {
+    lg.moveTo(k * s, 0);
+    lg.lineTo(k * s, n * s);
+    lg.moveTo(0, k * s);
+    lg.lineTo(n * s, k * s);
+  }
+  lg.stroke();
+  /* 押した画素は、黒いすき間の外をオレンジで囲む。画素の色には重ねない */
+  const c = (n >> 1) * s,
+    i = 4 * (S.py * W + S.px);
+  for (const [style, o] of [
+    [cssVars()('--vf-accent', '#ff8a4c'), s * 0.24],
+    ['#000', s * 0.12],
+    [`rgb(${id.data[i]},${id.data[i + 1]},${id.data[i + 2]})`, 0],
+  ] as const) {
+    lg.fillStyle = style;
+    lg.fillRect(c - o, c - o, s + 2 * o, s + 2 * o);
+  }
   placeLoupe();
 }
 /** 拡大鏡は押した画素の右に置き、はみ出すなら左へ */
@@ -251,25 +265,32 @@ sten.innerHTML = Array.from(
 const cells = $$('.dm-c', sten);
 tgtEl.addEventListener('click', (e) => {
   const b = (e.target as Element).closest<HTMLButtonElement>('button[data-v]');
-  if (!b) return;
+  if (!b || !shown) return;
   S.tgt = Number(b.dataset.v);
   calc();
 });
 
+/** 押した画素の位置と、足りない 2 色のボタンを書き、計算を出す色を返す。画像が読める前でも書ける */
+function targets(): Ch {
+  const own = cfaColor(S.pat, S.px, S.py),
+    miss = ([0, 1, 2] as Ch[]).filter((c) => c !== own);
+  if (!miss.includes(S.tgt as Ch)) S.tgt = miss.includes(1) ? 1 : miss[0];
+  const t = S.tgt as Ch;
+  tgtEl.innerHTML = miss
+    .map((c) => `<button type="button" data-v="${c}" aria-pressed="${c === t}">${CN[c]} の計算</button>`)
+    .join('');
+  $('#o-px').textContent = `(${S.px}, ${S.py}) · ${CN[own]} の画素`;
+  return t;
+}
+/** フィルタの色 c に値 v を掛けた色の上の文字の色。中くらいの明るさの緑と純色の赤は、比の上では黒が勝つが、白のほうが読みやすい */
+const textOn = (c: Ch, v: number) => ([0.2126, 0.7152, 0.0722][c] * (v / 255) ** 2.2 > 0.25 ? '#000' : '#fff');
 function calc(): void {
   const m = mos(),
     k = S.method,
     { px, py } = S,
-    i = py * W + px,
-    own = m.c[i] as Ch;
-  const miss = ([0, 1, 2] as Ch[]).filter((c) => c !== own);
-  if (!miss.includes(S.tgt as Ch)) S.tgt = miss.includes(1) ? 1 : miss[0];
-  const t = S.tgt as Ch,
+    i = py * W + px;
+  const t = targets(),
     nm = CN[t];
-  tgtEl.innerHTML = miss
-    .map((c) => `<button type="button" data-v="${c}" aria-pressed="${c === t}">${CN[c]} の計算</button>`)
-    .join('');
-  $('#o-px').textContent = `(${px}, ${py}) · ${CN[own]} の画素`;
   const at = (dx: number, dy: number) => {
     const j = reflect(py + dy, H) * W + reflect(px + dx, W);
     return { c: m.c[j] as Ch, v: m.v[j] };
@@ -379,11 +400,12 @@ function calc(): void {
         v = b8(a.v),
         u = use.get(key(dx, dy)),
         el = cells[j++];
-      el.style.background = a.c === 0 ? `rgb(${v},0,0)` : a.c === 1 ? `rgb(0,${v},0)` : `rgb(0,0,${v})`;
-      el.className = `dm-c${dx === 0 && dy === 0 ? ' cen' : u !== undefined ? ' use' : ' dim'}`;
+      el.style.setProperty('--c', a.c === 0 ? `rgb(${v},0,0)` : a.c === 1 ? `rgb(0,${v},0)` : `rgb(0,0,${v})`);
+      el.style.setProperty('--t', textOn(a.c, v));
+      el.className = `dm-c${dx === 0 && dy === 0 ? ' cen' : u === undefined ? ' dim' : ''}`;
       (el.children[0] as HTMLElement).textContent = CN[a.c];
       (el.children[1] as HTMLElement).textContent = String(v);
-      (el.children[2] as HTMLElement).textContent = u ?? '';
+      (el.children[2] as HTMLElement).textContent = u ? `× ${u.replace('-', '−')}` : '';
     }
 }
 
@@ -440,6 +462,10 @@ for (const r of rows)
 
 /* ---------- まとめて描く ---------- */
 function render(table = false): void {
+  if (!shown) {
+    targets();
+    return;
+  }
   paint();
   status();
   calc();
@@ -471,27 +497,75 @@ const mCh = new Choice<Method>($('#p-m'), (v) => {
   S.method = v;
   render();
 });
-/** 画像として読めなかったファイルの知らせ */
-const mFile = $('#m-file');
-/** ファイルを選ぶか、手持ちでない画像の種類を押すたびに増やす。その後に届いた前の読み込みは、成功も失敗も画面に出さない */
+/** 画像を読めなかったときの知らせ */
+const mFile = $('#m-file'),
+  busy = $('#cv-busy');
+/** ファイルを選ぶか、テスト画像を押すたびに増やす。その後に届いた前のファイルは、成功も失敗も画面に出さない */
 let picked = 0;
+/** テスト画像を押すか、ファイルを表示するたびに増やす。その後に届いた前のテスト画像は、読めても表示しない */
+let sceneJob = 0;
+/** 読めた画像に切り替えて描く */
+function show(v: SrcName): void {
+  SPOT[S.src] = [S.px, S.py];
+  [S.px, S.py] = SPOT[v] ?? [S.px, S.py];
+  S.src = v;
+  srcCh.set(v);
+  busy.hidden = true;
+  loupe.hidden = false;
+  shown = true;
+  gen++;
+  clearMemo();
+  changed();
+}
+/** テスト画像を表示する。初めて選んだときに読み込む */
+function openScene(v: SceneName): void {
+  const id = ++sceneJob;
+  if (IMG[v]) {
+    show(v);
+    return;
+  }
+  const fail = (): void => {
+    if (id !== sceneJob) return;
+    busy.hidden = true;
+    srcCh.set(S.src);
+    mFile.textContent = 'テスト画像を読み込めませんでした。もう一度押すと読み込み直します';
+    /* 待つ間に前のテスト画像が届いていたら、それを出す */
+    if (!shown && IMG[S.src]) show(S.src);
+  };
+  busy.hidden = false;
+  const im = new Image();
+  im.onload = () => {
+    const o = cover(im);
+    if (!o) {
+      fail();
+      return;
+    }
+    IMG[v] = o;
+    if (id === sceneJob) show(v);
+  };
+  im.onerror = fail;
+  im.src = `${import.meta.env.BASE_URL}demosaic/${v}.webp`;
+}
 const srcCh = new Choice<SrcName>($('#p-src'), (v) => {
   if (v === 'own') {
     /* 画像を読めるまで、選択は前のまま。選択の窓は下の bindFileInput が開く */
     srcCh.set(S.src);
     return;
   }
-  S.src = v;
-  gen++;
-  clearMemo();
-  changed();
+  openScene(v);
 });
-/* 手持ちでない画像の種類を押したら、読み込みを取り消して知らせを消す。選んでいる種類の押し直しは Choice が知らせないので、押下で受ける */
+/* テスト画像を押したら、ファイルの読み込みを取り消して知らせを消す。表示中のものなら、ほかのテスト画像の読み込みも取り消す。
+   選んでいる種類の押し直しは Choice が知らせないので、押下で受ける */
 $('#p-src').addEventListener('click', (e) => {
-  const v = (e.target as Element).closest<HTMLElement>('button[data-v]')?.dataset.v;
+  const v = (e.target as Element).closest<HTMLElement>('button[data-v]')?.dataset.v as SrcName | undefined;
   if (!v || v === 'own') return;
   picked++;
   mFile.textContent = '';
+  if (v !== S.src) return;
+  if (shown) {
+    sceneJob++;
+    busy.hidden = true;
+  } else openScene(v);
 });
 S.view = viewCh.value;
 S.pat = patCh.value;
@@ -499,7 +573,7 @@ S.lp = lpCh.value === 'on';
 S.med = medCh.value === 'on';
 S.method = mCh.value;
 
-/** 手持ちの画像を 384 × 256 に切り抜いて縮める（短い辺を合わせる） */
+/** 手持ちの画像を読んで表示する */
 function ownImage(f: File): void {
   const id = ++picked;
   mFile.textContent = '';
@@ -512,22 +586,12 @@ function ownImage(f: File): void {
   }
   loadImageElement(f).then((im) => {
     if (id !== picked) return;
-    const c = document.createElement('canvas');
-    c.width = W;
-    c.height = H;
-    const cg = c.getContext('2d');
-    if (!cg) return;
-    const s = Math.max(W / im.naturalWidth, H / im.naturalHeight),
-      w = im.naturalWidth * s,
-      h = im.naturalHeight * s;
-    cg.imageSmoothingQuality = 'high';
-    cg.drawImage(im, (W - w) / 2, (H - h) / 2, w, h);
-    OWN = fromRGBA(cg.getImageData(0, 0, W, H).data, W, H);
-    S.src = 'own';
-    srcCh.set('own');
-    gen++;
-    clearMemo();
-    changed();
+    const o = cover(im);
+    if (!o) return;
+    IMG.own = o;
+    mFile.textContent = '';
+    sceneJob++;
+    show('own');
   }, fail);
 }
 /* 選んでいるボタンを押しても Choice は知らせないので、選択の窓はボタンから直に開く */
@@ -537,6 +601,7 @@ bindFileInput($('#p-src button[data-v="own"]'), $<HTMLInputElement>('#fileIn'), 
 
 /* 画像を押すとその画素へ。ドラッグで動かす */
 function pick(e: PointerEvent): void {
+  if (!shown) return;
   const b = cv.getBoundingClientRect();
   const x = Math.floor(((e.clientX - b.left) / b.width) * W),
     y = Math.floor(((e.clientY - b.top) / b.height) * H);
@@ -564,7 +629,7 @@ stage.addEventListener('keydown', (e) => {
     ArrowDown: [0, st],
   };
   const m = d[e.key];
-  if (!m) return;
+  if (!m || !shown) return;
   e.preventDefault();
   S.px = Math.min(W - 1, Math.max(0, S.px + m[0]));
   S.py = Math.min(H - 1, Math.max(0, S.py + m[1]));
@@ -579,5 +644,5 @@ new ResizeObserver(([e]) => {
   placeLoupe();
 }).observe(stage);
 
-changed();
-$('#cv-busy').hidden = true;
+targets();
+openScene('street');

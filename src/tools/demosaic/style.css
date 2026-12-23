@@ -16,6 +16,8 @@
 .dm-mrow .chips{margin:0}
 .dm-sbar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin-bottom:8px;font:500 12px/1.3 var(--mono);color:var(--ink-2)}
 .dm-sbar b{color:var(--ink);font-weight:700}
+/* 幅を取り置く値（.hw）は、隠した見本の行が基準線を下げるので、上にそろえる（site.css の .sbar .hw と同じ） */
+.dm-sbar .hw{vertical-align:top}
 .dm-st-n{color:var(--ink-3)}
 .dm-aux{font:500 11.5px/1.4 var(--mono);color:var(--ink-3)}
 
@@ -25,7 +27,7 @@
 .dm-stage:focus-visible{outline-offset:2px}
 .dm-stage canvas#cv{display:block;width:100%;height:auto;image-rendering:pixelated;cursor:crosshair;touch-action:none}
 .dm-loupe{position:absolute;left:0;top:0;z-index:2;padding:5px;border:1px solid var(--line-2);border-radius:6px;background:var(--surface);box-shadow:0 6px 18px rgb(0 0 0 / .25);pointer-events:none}
-.dm-loupe canvas{display:block;width:160px;height:160px;image-rendering:pixelated}
+.dm-loupe canvas{display:block;width:160px;height:160px}
 @media (--max-600){.dm-loupe canvas{width:112px;height:112px}}
 @media (prefers-reduced-motion:no-preference){.dm-loupe{transition:left .1s,top .1s}}
 
@@ -33,22 +35,24 @@
 .dm-calc{display:grid;gap:10px}
 .dm-calc>.seg{justify-self:start}
 .dm-cb{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
-.dm-sten{display:grid;grid-template-columns:repeat(5,40px);gap:2px;padding:2px;background:var(--line);border-radius:3px}
-.dm-c{position:relative;width:40px;height:40px;display:grid;place-items:center;color:#fff;font:600 10.5px/1 var(--mono);font-variant-numeric:tabular-nums}
-.dm-c .cn{position:absolute;top:2px;left:3px;font-size:9px;opacity:.8}
-.dm-c .cv{text-shadow:0 0 3px #000}
-.dm-c .cw{position:absolute;bottom:2px;right:2px;padding:0 2px;border-radius:2px;background:var(--surface);color:var(--accent);font-size:9.5px;font-weight:700}
-.dm-c .cw:empty{display:none}
-.dm-c.dim{opacity:.35}
-.dm-c.use{outline:2px solid var(--ink);outline-offset:-2px}
-.dm-c.cen{outline:2.5px solid var(--accent);outline-offset:-2.5px}
+.dm-sten{display:grid;grid-template-columns:repeat(5,44px);gap:6px;padding:4px}
+/* 計算に使う画素は大きく、使わない画素（dim）は小さく淡くする。--c はフィルタの色 × 値、--t はその上の文字の色 */
+.dm-c{position:relative;width:44px;height:44px;display:grid;place-items:center;border-radius:2px;background:var(--c);color:var(--t);font:700 17px/1 var(--mono);font-variant-numeric:tabular-nums}
+.dm-c .cn{position:absolute;top:3px;left:4px;font-size:10px}
+.dm-c .cw{position:absolute;right:0;bottom:3px;left:0;font-size:11px;word-spacing:-.4em;text-align:center}
+/* 係数のある画素は、値を少し上げて係数と離す */
+.dm-c:has(.cw:not(:empty)) .cv{margin-bottom:5px}
+.dm-c.dim{width:32px;height:32px;margin:6px;background:color-mix(in srgb,var(--c) 26%,var(--surface));color:var(--ink-2);font-size:11.5px;font-weight:500}
+.dm-c.dim .cv{padding-top:9px}
+.dm-c.dim .cn{left:3px;font-size:9px;font-weight:700}
+.dm-c.cen{outline:2.5px solid var(--accent);outline-offset:1.5px}
 .dm-cmp{width:120px;height:120px;flex:none}
 .dm-cmp .cb{stroke:var(--line-2);stroke-width:5;stroke-linecap:round}
 .dm-cmp .cb.on{stroke:var(--ink)}
 .dm-cmp .ct{fill:none;stroke:var(--accent);stroke-width:1.2;stroke-dasharray:3 2}
 .dm-cmp .cl{fill:var(--ink-3);font:600 8.5px var(--mono);text-anchor:middle}
 .dm-cmp .cl.on{fill:var(--ink)}
-.dm-ex{display:grid;gap:6px;min-width:0;flex:1 1 200px}
+.dm-ex{display:grid;gap:6px;min-width:0;flex:1 1 140px}
 .dm-ex .eq{font:500 13px/1.5 var(--mono);color:var(--ink-2)}
 .dm-ex .eq b{color:var(--ink);font-size:14px}
 .dm-sw{display:inline-block;width:18px;height:18px;vertical-align:-4px;border:1px solid var(--line-2);border-radius:3px}
@@ -72,7 +76,7 @@
 
 /* 動作原理と式: ベイヤー配列の図と MHC の係数 */
 .dm-cfa{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
-.dm-cfa svg{width:96px;height:96px;flex:none}
+.dm-cfa svg{width:120px;height:120px;flex:none}
 .dm-cfa .tl{flex:1 1 260px;min-width:0}
 .dm-cfa rect.fR{fill:#d23a2a}.dm-cfa rect.fG{fill:#2e9a3c}.dm-cfa rect.fB{fill:#2f55c8}
 .dm-cfa text{fill:#fff;font:700 9px var(--mono);text-anchor:middle}
