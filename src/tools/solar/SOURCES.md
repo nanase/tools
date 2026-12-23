@@ -9,7 +9,7 @@
 | [5 惑星の位置](#5-惑星の位置vsop87d) | [vsop.ts](vsop.ts) | 論文と IMCCE の公開データ |
 | 木星・土星の地図と土星の環 | 木星・土星のページのファイルをそのまま読む | [木星](../jupiter/SOURCES.md)・[土星](../saturn/SOURCES.md)のとおり |
 
-ページのフッタには、火星の地図の出典と、OPAL の謝辞（Hubble の OPAL、PI と提案番号、STScI、DOI）を出します。
+ページのフッタには、水星と火星の地図の出典と、OPAL の謝辞（Hubble の OPAL、PI と提案番号、STScI、DOI）を出します。
 
 ## 作り直し
 
