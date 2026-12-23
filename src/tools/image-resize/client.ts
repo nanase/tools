@@ -14,6 +14,7 @@ import { frameLoop } from '@lib/ui/frame-loop';
 import { store, stored } from '@lib/ui/store';
 import { storedNumber, storedString } from '@lib/ui/stored';
 import { cssVars, onThemeChange } from '@lib/ui/theme';
+import { plotKernel } from './kernel-plot';
 import { mountMech } from './mech';
 import {
   type Img,
@@ -306,18 +307,16 @@ function drawKernel(): void {
   c.fillText('距離 [元の画素]', x1, 15);
   c.textAlign = 'left';
   if (!m.pix) {
-    const R = m.r * fs,
-      n = 280;
-    c.strokeStyle = cssv('--ch1');
-    c.lineWidth = 2;
-    c.beginPath();
-    for (let i = 0; i <= n; i++) {
-      const x = -range + (2 * range * i) / n,
-        v = Math.abs(x) <= R ? m.k(x / fs) / fs : 0;
-      if (i) c.lineTo(X(x), Y(v));
-      else c.moveTo(X(x), Y(v));
-    }
-    c.stroke();
+    const R = m.r * fs;
+    plotKernel({
+      c,
+      k: (x) => (Math.abs(x) <= R ? m.k(x / fs) / fs : 0),
+      range,
+      X,
+      Y,
+      a: cssv('--ch1'),
+      n: cssv('--rz-k'),
+    });
   }
   c.fillStyle = cssv('--ch1');
   c.fillText(m.pix ? `${m.n}（カーネルなし）` : m.n, x0, 15);
