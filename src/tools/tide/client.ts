@@ -10,7 +10,8 @@ import { $, setText as txt } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
 import { RM } from '@lib/ui/motion';
 import { onThemeChange } from '@lib/ui/theme';
-import { drawGraph, drawSky, drawToday, type GraphFig, loadTex, readCols, type SkyGeo, type Span } from './fig';
+import { dpr, drawGraph, drawToday, type GraphFig, loadTex, readCols, type Span } from './fig';
+import { drawHarbor } from './harbor';
 import {
   ageNoon,
   angles,
@@ -29,6 +30,7 @@ import {
   sky,
   stepRing,
 } from './model';
+import { drawSky, type SkyGeo } from './sky';
 
 initToolPage();
 
@@ -50,10 +52,13 @@ const S = {
   /** 矢印の切り替えの途中（0 月の引力 → 1 中心との差） */
   sE: 1,
 };
+/** 港の波のゆれに使う時刻 [s] */
+let clock = 0;
 const ring = makeRing();
 const root = $('#td'),
   cvSky = $<HTMLCanvasElement>('#td-sky'),
-  cvG = $<HTMLCanvasElement>('#td-graph');
+  cvG = $<HTMLCanvasElement>('#td-graph'),
+  cvH = $<HTMLCanvasElement>('#td-harbor');
 
 const WD = '日月火水木金土';
 const jst = (ms: number): Date => new Date(ms + 9 * HOUR);
@@ -218,10 +223,10 @@ function moveTo(th: number): void {
 /** 月だけの図で、月と札が図に収まる距離まで */
 function fitMoon(th: number): void {
   if (!geo) return;
-  const { cx, cy, R, w, h } = geo,
+  const { cx, cy, R, w, h, sy } = geo,
     mR = Math.max(10, R * 0.22),
     ux = Math.cos(th),
-    uy = -Math.sin(th);
+    uy = -Math.sin(th) * sy;
   const lim = Math.min(
     ux > 0 ? (w - cx - mR - 8) / ux : ux < 0 ? (cx - mR - 8) / -ux : 1e9,
     uy < 0 ? (cy - mR - 34) / -uy : uy > 0 ? (h - cy - mR - 30) / uy : 1e9,
@@ -232,7 +237,7 @@ function onDrag(e: PointerEvent): void {
   if (!geo) return;
   const rc = cvSky.getBoundingClientRect(),
     x = e.clientX - rc.left - geo.cx,
-    y = -(e.clientY - rc.top - geo.cy);
+    y = -(e.clientY - rc.top - geo.cy) / geo.sy;
   moveTo(Math.atan2(y, x));
   if (!S.sun) S.moonD = Math.min(7, Math.max(2.4, Math.hypot(x, y) / geo.R));
 }
@@ -260,13 +265,20 @@ function stepSea(): void {
   for (let i = 0; i < 8; i++) stepRing(ring, 0.012, F, 0.25);
 }
 
-let lastT = Number.NaN;
+let lastT = Number.NaN,
+  lastD = dpr();
 function draw(): void {
   const t = S.t,
     s = sky(t),
     a = angles(s),
-    v = portTide(t);
+    v = portTide(t),
+    tag = portTag(t, v);
   if (!S.sun) fitMoon(a.moon);
+  /* 画面の倍率が変わったら、毎フレームは描かないグラフと今日の月も描き直す */
+  if (dpr() !== lastD) {
+    lastD = dpr();
+    recolor();
+  }
   geo = drawSky(cvSky, {
     sun: S.sun,
     arrows: S.sun ? 'diff' : S.arrows,
@@ -277,9 +289,10 @@ function draw(): void {
     sunK: SUN_K,
     ring,
     shio: shioAt(t),
-    portTag: portTag(t, v),
+    portTag: tag,
     drops: !RM.matches,
   });
+  drawHarbor(cvH, { v, tag, sun: -Math.cos(a.port), t: RM.matches ? 0 : clock });
   if (gDirty || t !== lastT) {
     gDirty = false;
     lastT = t;
@@ -297,6 +310,7 @@ const frames = frameLoop(tick, { maxDt: 0.1, from: 'created' });
 function tick(dt: number): void {
   if (S.run && !drag && !gDrag) S.t += dt * SPEED[S.span] * HOUR;
   S.sE += ((S.sun || S.arrows === 'diff' ? 1 : 0) - S.sE) * Math.min(1, dt * 4);
+  clock += dt;
   stepSea();
   draw();
 }
@@ -317,7 +331,10 @@ readCols(root);
 today();
 /* 写真は届いたら次のフレームから使う */
 loadTex('earth', `${import.meta.env.BASE_URL}tide/earth.jpg`, () => undefined);
-loadTex('moon', `${import.meta.env.BASE_URL}moon/color8.jpg`, () => undefined);
+loadTex('moon', `${import.meta.env.BASE_URL}moon/color8.jpg`, () => {
+  gDirty = true;
+  today();
+});
 /* 開いたときに海が膨らんだ所から始める */
 for (let i = 0; i < 60; i++) stepSea();
 frames.start();

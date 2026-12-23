@@ -1,7 +1,7 @@
 /* 潮の満ち引きのページだけのスタイル */
-/* 海・陸・宇宙・月・太陽・満潮と干潮の色 */
-:root{--td-sea:#3d84c6;--td-land:#b7ad86;--td-land-ink:#3b3626;--td-space:#1d2536;--td-moon:#e9e3c6;--td-moon-dark:#4a4f57;--td-sun:#f2b630;--td-hi:#d9480f;--td-lo:#2a64b0}
-@media (--dark){:root{--td-sea:#2f6fae;--td-land:#6b6450;--td-land-ink:#e6e8e4;--td-space:#070a12;--td-hi:#ff8a4c;--td-lo:#80acee}}
+/* 海・陸・宇宙・月・満潮と干潮の色 */
+:root{--td-sea:#3d84c6;--td-land:#b7ad86;--td-space:#1d2536;--td-moon:#e9e3c6;--td-moon-dark:#4a4f57;--td-hi:#d9480f;--td-lo:#2a64b0}
+@media (--dark){:root{--td-sea:#2f6fae;--td-land:#6b6450;--td-space:#070a12;--td-hi:#ff8a4c;--td-lo:#80acee}}
 
 /* 今日の潮 */
 .td-today{display:flex;flex-wrap:wrap;align-items:center;gap:10px 26px}
@@ -24,6 +24,8 @@
 .td-sky:active{cursor:grabbing}
 .td-graph{display:block;width:100%;aspect-ratio:4/3;cursor:pointer;touch-action:pan-y}
 @media (--max-479){.td-graph{aspect-ratio:10/9}}
+/* 港の岸の風景 */
+.td-harbor{display:block;width:100%;height:112px;margin-top:10px}
 .td-gh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 6px;font-size:13.5px}
 .td-gh .aux{font-weight:400;text-align:right}
 .td-under{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;margin-top:8px}
@@ -35,16 +37,18 @@
 .sbar .td-hi{color:var(--td-hi)}
 .sbar .td-lo{color:var(--td-lo)}
 
-/* しくみの絵 */
-.td-how .se{fill:var(--td-sea)}
-.td-how .ld{fill:var(--td-land)}
-.td-how .mo{fill:var(--td-moon);stroke:var(--ink-3);stroke-width:1}
-.td-how .ar{fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round}
-.td-how .ah{fill:var(--ink)}
-.td-how .pt{fill:var(--td-hi)}
-.td-how .c1{fill:none;stroke:var(--ch2);stroke-width:1.6}
-.td-how .c2{fill:none;stroke:var(--ch1);stroke-width:1.6}
+/* しくみの絵。矢印は写真の上で読めるよう、図面の色で縁を付ける */
+.td-how .wa{fill:url(#td-wa);stroke:#a9d8f4;stroke-width:.7}
+.td-how .eq{fill:none;stroke:#d6f0ff;stroke-width:.9;stroke-opacity:.45}
+.td-how .ar{fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linecap:round;filter:drop-shadow(0 0 .7px var(--inset)) drop-shadow(0 0 .7px var(--inset))}
+.td-how .ah{fill:var(--accent);filter:drop-shadow(0 0 .7px var(--inset)) drop-shadow(0 0 .7px var(--inset))}
+.td-how .ar.wh{stroke:#fff;filter:drop-shadow(0 0 .6px #0009)}
+.td-how .ah.wh{fill:#fff;filter:drop-shadow(0 0 .6px #0009)}
+.td-how .pt{fill:var(--td-hi);stroke:#fff;stroke-width:1.2}
+.td-how .c1{fill:var(--ch2);fill-opacity:.2;stroke:var(--ch2);stroke-width:1.6}
+.td-how .c2{fill:var(--ch1);fill-opacity:.2;stroke:var(--ch1);stroke-width:1.6}
 .td-how .tx{font:600 11px var(--mono);fill:var(--ink-2)}
+.td-how .td-lm,.td-how .td-ls{paint-order:stroke;stroke:var(--inset);stroke-width:3;stroke-linejoin:round}
 .td-how .td-lm{fill:var(--ch2)}
 .td-how .td-ls{fill:var(--ch1)}
 
@@ -54,16 +58,18 @@
 .td-k-far{--how-k:td-k-far;transform-box:view-box;transform-origin:36px 42px}
 .td-k-top{--how-k:td-k-top;transform-box:view-box;transform-origin:60px 18px}
 .td-k-bot{--how-k:td-k-bot;transform-box:view-box;transform-origin:60px 66px}
-/* 長さの変わる矢印は、線を根もとから伸ばし、矢じりは形を変えずに先へずらす */
+/* 長さの変わる矢印は、線を根もとから伸ばし、矢じりは形を変えずに先へずらす。上下の線は 11 倍に伸ばすので、丸い端と縁の影を付けない（矢じりの先へはみ出すため） */
 .td-k-ns{--how-k:td-k-ns;transform-box:fill-box;transform-origin:0 50%}
 .td-k-nh{--how-k:td-k-nh}
-.td-k-vs{--how-k:td-k-vs;transform-box:fill-box;transform-origin:50% 0}
-.td-k-bot .td-k-vs{transform-origin:50% 100%}
+.td-how .td-k-vs{--how-k:td-k-vs;transform-box:fill-box;transform-origin:50% 0;stroke-linecap:butt;filter:none}
+.td-how .td-k-bot .td-k-vs{transform-origin:50% 100%}
 .td-k-th{--how-k:td-k-th}
 .td-k-bh{--how-k:td-k-bh}
 /* 中心の矢印は止まった絵では長さ 0（中心の分を引くと 0） */
 .td-k-ctr{--how-k:td-k-ctr;transform-box:view-box;transform-origin:60px 42px;transform:scale(0)}
 .td-k-bulge{--how-k:td-k-bulge;transform-box:fill-box;transform-origin:center}
+/* 赤道の海面の線。半径 24×20.8 の弧から */
+.td-k-eq{--how-k:td-k-eq;transform-box:view-box;transform-origin:60px 42px}
 /* 港は地球の中心 (60, 42) を軸に回す */
 .td-k-spin{--how-k:td-k-spin;transform-box:view-box;transform-origin:60px 42px}
 .td-k-turn{--how-k:td-k-turn;transform-box:fill-box;transform-origin:center}
@@ -78,8 +84,9 @@
 @keyframes td-k-top{from{transform:rotate(-90deg)}}
 @keyframes td-k-bot{from{transform:rotate(90deg)}}
 @keyframes td-k-ctr{from{transform:none}}
-/* 半径 24 の丸い海（1・2 の海）から。24/28・24/20.5 */
-@keyframes td-k-bulge{from{transform:scale(.857,1.171)}}
+/* 半径 24 の丸い海（1・2 の海）から。24/28・24/21.6 */
+@keyframes td-k-bulge{from{transform:scale(.857,1.111)}}
+@keyframes td-k-eq{from{transform:scale(.857,1.169)}}
 /* 反時計回りに 1 回転 */
 @keyframes td-k-spin{from{transform:rotate(360deg)}}
 /* 大潮の向き（太陽の分と並ぶ）から反時計回りに 90° */

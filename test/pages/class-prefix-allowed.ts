@@ -103,7 +103,7 @@ export const ALLOWED: Readonly<Record<string, string>> = {
     'a-chd a-tem ax band bl bt bx dt dv dvl e ear env envw idl k0 k12 kbw lad lamp lbl lc lmp na nf nl nts prs ring rt still z1 z2 za',
   'texture-filter': 'a-fl split',
   thunder: 'a-env busy vh',
-  tide: 'ar k ld mo pt se',
+  tide: 'ar k pt wa wh',
   transmission: 'pow spin stop',
   trumpet:
     'a-blow a-inst a-midi a-play a-room a-wave a-z alt amp c3 cell flat lad lba lbb lbl lbl2 lbs lbv lh lhd lr nm pick pq-1 pq-2 pq-3 pq-4 pq0 pq1 pq2 pq3 pq4 pqk rh sharp skip sm std stp t-ar t-cork t-cup t-dim t-gl t-hl t-hole t-jet t-key t-lip t-off t-pearl t-press t-sel t-sh t-silver t-skin t-thin t-tooth t-tube t-tube2 t-wire t-wire-i tnote trow vf vkey vkeys za zb zc zh zh2 zl zlb zplot',
