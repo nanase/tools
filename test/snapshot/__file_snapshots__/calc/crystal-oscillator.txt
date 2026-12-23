@@ -1437,7 +1437,7 @@
 }
 
 ## schematic/drawSchematic
-"5992 chars sha 0560561880d7 \"<path class=\\\"xo-w\\\" data-n=\\\"xin\\\" d=\\\"M110 40H186M110 40V316M110 100H200\\\"/><path cl\""
+"6060 chars sha d8db80913638 \"<path class=\\\"xo-w\\\" data-n=\\\"xin\\\" d=\\\"M110 40H186M110 40V316M110 100H200\\\"/><path cl\""
 
 ## schematic/runsOf 電流の通り道
 [

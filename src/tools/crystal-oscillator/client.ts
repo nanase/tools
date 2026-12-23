@@ -143,7 +143,7 @@ function labels(): void {
   t('s-c1', fmt(parts.c1, 'F', 3));
   t('s-c2', fmt(parts.c2, 'F', 3));
   t('s-xt', xt.name.replace(/発振子$/, ''));
-  t('s-rm', `Rm ${fmt(xt.rm, 'Ω', 3)}`);
+  t('s-rm', fmt(xt.rm, 'Ω', 3));
 }
 
 /* ---------- 計算結果 ---------- */

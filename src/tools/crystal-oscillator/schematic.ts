@@ -88,7 +88,7 @@ export function drawSchematic(): string {
 <path class="xo-ln" d="M210 272a4.25 4.25 0 0 1 8.5 0a4.25 4.25 0 0 1 8.5 0a4.25 4.25 0 0 1 8.5 0a4.25 4.25 0 0 1 8.5 0"/>
 <path class="xo-ln xo-bw" d="M257 265V279M263 265V279M243 295V309M249 295V309"/>
 <circle class="xo-term" cx="150" cy="287" r="2.4"/><circle class="xo-term" cx="300" cy="287" r="2.4"/>
-<text class="s-n xo-rm" id="s-rm" x="160" y="290"></text>
+<text class="s-n xo-rm" x="160" y="290">R<tspan font-size="7" dy="2">m</tspan><tspan id="s-rm" dx="5" dy="-2"></tspan></text>
 <text class="s-n" x="227" y="290" text-anchor="middle">L<tspan font-size="7" dy="2">m</tspan></text>
 <text class="s-n" x="260" y="290" text-anchor="middle">C<tspan font-size="7" dy="2">m</tspan></text>
 <text class="s-n" x="255" y="311">C<tspan font-size="7" dy="2">0</tspan></text></g>`;
