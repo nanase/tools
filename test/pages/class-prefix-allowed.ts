@@ -89,7 +89,6 @@ export const ALLOWED: Readonly<Record<string, string>> = {
   'rolling-shutter': 'a-cam a-img a-sub ax bar',
   shading: 'a-fur a-lig a-lob a-sph a-trm',
   'shepard-tone': 'i-hold i-resume i-stop levels ring',
-  solar: 'dk ea lt ma o sun ve',
   'solar-eclipse': 'fbar fut hb hc hc2 old sgh sinfo slab slabs smap tile tiles vis',
   sort: 'a-alg au nf rg',
   'spatial-audio': 'ah-l ah-r dl le ln pr ri sh src wl',

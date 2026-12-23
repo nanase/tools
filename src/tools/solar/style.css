@@ -1,10 +1,10 @@
-/* 太陽系のページだけのスタイル。クラス名には ss- を付ける。惑星の姿の枠はテーマに依らず暗い地 */
+/* 太陽系のページだけのスタイル。クラス名には ss- を付ける。惑星の姿と上から見た図は、テーマに依らず暗い地 */
 .ss-grid{
-  --ss-sun:#e09a00;--ss-me:#7d8088;--ss-ve:#b8901a;--ss-ea:#2a74c4;--ss-ma:#c4411c;--ss-ju:#a8723c;--ss-sa:#9c7f1f;--ss-ur:#1f9494;--ss-ne:#3550bf;
+  --ss-me:#7d8088;--ss-ve:#b8901a;--ss-ma:#c4411c;--ss-ju:#a8723c;--ss-sa:#9c7f1f;--ss-ur:#1f9494;--ss-ne:#3550bf;
   --ss-ev:#e07a2e;--ss-al:#2c4a8a;--ss-mo:#2f93b8;
 }
 @media (--dark){
-  .ss-grid{--ss-sun:#ffb21c;--ss-me:#b4b8c0;--ss-ve:#ead07a;--ss-ea:#62aaf2;--ss-ma:#ff7a52;--ss-ju:#dcaa78;--ss-sa:#e5c35e;--ss-ur:#6ad4d4;--ss-ne:#8b9dff;--ss-ev:#ff9a52;--ss-al:#6f8fe0;--ss-mo:#4fc0e6}
+  .ss-grid{--ss-me:#b4b8c0;--ss-ve:#ead07a;--ss-ma:#ff7a52;--ss-ju:#dcaa78;--ss-sa:#e5c35e;--ss-ur:#6ad4d4;--ss-ne:#8b9dff;--ss-ev:#ff9a52;--ss-al:#6f8fe0;--ss-mo:#4fc0e6}
 }
 
 /* 日時の行 */
@@ -23,7 +23,12 @@
 .ss-cell{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0;padding:2px 2px 6px;border:1px solid transparent;border-radius:var(--r);background:none;color:var(--ink);font:inherit;cursor:pointer}
 .ss-cell:hover{border-color:var(--line-2)}
 .ss-cell[aria-pressed="true"]{border-color:var(--ink);background:var(--surface)}
-.ss-cell canvas{display:block;width:100%;aspect-ratio:1;border-radius:4px;background:var(--vf-screen);margin-bottom:4px}
+/* 望遠鏡の丸い視野。「空の明るさ」が入の間は、空の色（--sky はスクリプトが惑星ごとに書く）を後ろに敷き、惑星の絵を足し合わせる。
+   絵の黒い所と陰の側が、空と同じ色に見える */
+.ss-field{display:block;isolation:isolate;overflow:hidden;width:100%;aspect-ratio:1;margin-bottom:4px;border-radius:50%;background:var(--vf-screen)}
+.ss-cell canvas{display:block;width:100%;height:100%}
+.ss-viewp:has(#sky[aria-pressed="true"]) .ss-field{background:radial-gradient(closest-side,var(--sky),color-mix(in srgb,var(--sky) 94%,#000) 72%,color-mix(in srgb,var(--sky) 62%,#000) 94%,color-mix(in srgb,var(--sky) 20%,#000))}
+.ss-viewp:has(#sky[aria-pressed="true"]) canvas{mix-blend-mode:screen}
 .ss-cell b{font-size:13px}
 .ss-v1{font:700 15px/1.4 var(--mono);font-variant-numeric:tabular-nums}
 .ss-v2{font:500 13px/1.4 var(--mono);color:var(--ink-3);white-space:nowrap}
@@ -50,16 +55,9 @@
 /* しくみの図 */
 #ss-how svg{max-width:250px}
 #ss-how svg *{stroke-linecap:round}
-#ss-how .o{fill:none;stroke:var(--line-2);stroke-width:1.2}
 #ss-how .a{fill:none;stroke:var(--ink-2);stroke-width:1.6}
 #ss-how .ah{fill:var(--ink-2)}
 #ss-how text{font:600 12px var(--sans);fill:var(--ink-2)}
-#ss-how .sun{fill:var(--ss-sun)}
-#ss-how .ea{fill:var(--ss-ea)}
-#ss-how .ma{fill:var(--ss-ma)}
-#ss-how .ve{fill:var(--ss-ve)}
-#ss-how .lt{fill:var(--ss-sun);opacity:.3}
-#ss-how .dk{fill:var(--ink-3);opacity:.3}
 /* 図の動き（押した図だけが動く。styles/how.css の --how-k）。keyframes には始まりの姿だけを書き、終わりは止まった絵に着く */
 .ss-k-ray{--how-k:ss-k-ray;stroke-dasharray:1 1}
 .ss-k-late{--how-k:ss-k-late;--how-e:var(--how-eml)}
@@ -70,7 +68,7 @@
 @keyframes ss-k-ray{from{stroke-dashoffset:1px;opacity:0}}
 @keyframes ss-k-late{from{opacity:0}}
 /* 遠いときの金星（左の小さな円）の位置と大きさから */
-@keyframes ss-k-near{from{transform:translateX(-90px) scale(.19)}}
+@keyframes ss-k-near{from{transform:translate(-90px,2px) scale(.167)}}
 @keyframes ss-k-beam{from{transform:translateX(16px);opacity:0}}
 @keyframes ss-k-lit{from{opacity:0}}
 @keyframes ss-k-glow{from{transform:scale(.3)}}

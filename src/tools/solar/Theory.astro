@@ -69,12 +69,14 @@ const sp = '<mspace width="0.17em"/>';
 </div>
 <p><math><mi>A</mi></math> は地図の色、<math><msub><mi>μ</mi><mn>0</mn></msub></math>・<math><mi>μ</mi></math> は面の法線と太陽・地球の向きの余弦です。</p>
 <ul class="tl">
-  <li>火星: Viking の色付きモザイク<Cite n={5} /></li>
-  <li>木星・土星: Hubble の OPAL の全球の地図<Cite n={6} />。木星の模様は大赤斑の経度に合わせて回す</li>
+  <li>水星: 探査機 MESSENGER のモザイク<Cite n={5} /></li>
+  <li>火星: Viking の色付きモザイク<Cite n={6} /></li>
+  <li>木星・土星: Hubble の OPAL の全球の地図<Cite n={7} />。木星の模様は大赤斑の経度に合わせて回す</li>
   <li>土星の環: 土星のページと同じ透け具合と色の表</li>
-  <li>水星・金星・天王星・海王星: 1 色。地球から望遠鏡で見ても模様はほとんど見えない</li>
+  <li>金星・天王星・海王星: 1 色。地球から望遠鏡で見ても模様はほとんど見えない</li>
 </ul>
 <p>画面の上は天の北です。望遠鏡の写真と同じ向きで、東が左になります。</p>
+<p>「空の明るさ」を入にすると、離角 <math><mi>E</mi></math> に応じた空の色を惑星の絵に足し合わせます。太陽に近いほど昼の空、離れると夕方か明け方の空、さらに離れると夜の空の色になります。</p>
 
 <h3>次の最接近</h3>
 <p>今の日時から 1 日ずつ地心距離を求め、減ってから増える所の前後 2 日を黄金分割で詰めます。探す範囲は会合周期の 1.6 倍までです。</p>
@@ -86,6 +88,8 @@ const sp = '<mspace width="0.17em"/>';
   <li>7 惑星の姿の倍率（1900〜2100 年で最も大きく見える金星が枠の 94% に収まる）</li>
   <li>年表の段の上端（1900〜2100 年の最大の視直径）と、表の間隔（2 日）</li>
   <li>周縁減光の <math><mi>k</mi></math> と明るさの倍率、地図のない惑星の色（見た目の目安）</li>
+  <li>「空の明るさ」の空の色と、色が変わる離角（昼から薄明が 9〜21°、薄明から夜が 100〜126°）</li>
+  <li>上から見た図の見下ろす角度（53°）と、惑星・太陽の大きさ（見分けるための目安）</li>
   <li>上から見た図の範囲（火星まで 1.75 au・土星まで 10.3 au・海王星まで 31.5 au）</li>
 </ul>
 
@@ -95,6 +99,7 @@ const sp = '<mspace width="0.17em"/>';
   <Ref for="惑星と地球の位置の級数 VSOP87D">P. Bretagnon and G. Francou, “Planetary theories in rectangular and spherical variables. VSOP 87 solutions,” <i>Astron. Astrophys.</i>, vol. 202, pp. 309–315, 1988; IMCCE, <a href="https://ftp.imcce.fr/pub/ephem/planets/vsop87/" target="_blank" rel="noopener">VSOP87</a></Ref>
   <Ref for="惑星の形・自転軸・本初子午線">B. A. Archinal et al., “Report of the IAU Working Group on Cartographic Coordinates and Rotational Elements: 2015,” <i>Celest. Mech. Dyn. Astr.</i>, vol. 130, 22, 2018</Ref>
   <Ref for="周縁減光の式">M. Minnaert, “The reciprocity principle in lunar photometry,” <i>Astrophys. J.</i>, vol. 93, pp. 403–410, 1941</Ref>
+  <Ref for="水星の地図（パブリックドメイン）">Johns Hopkins Applied Physics Laboratory and Applied Coherent Technology Corporation, “<a href="https://astrogeology.usgs.gov/search/map/Mercury/Messenger/Global/Mercury_MESSENGER_MDIS_Basemap_MD3Color_Mosaic_Global_665m" target="_blank" rel="noopener">Mercury MESSENGER MDIS Basemap MD3Color Global Mosaic</a>”; Wikimedia Commons, “<a href="https://commons.wikimedia.org/wiki/File:Mercury_MESSENGER_MDIS_Basemap_MD3Color_Mosaic_Global_32ppd.jpg" target="_blank" rel="noopener">Mercury MESSENGER MDIS Basemap MD3Color Mosaic Global 32ppd.jpg</a>”</Ref>
   <Ref for="火星の地図（パブリックドメイン）">NASA/JPL/USGS, “<a href="https://astrogeology.usgs.gov/search/details/Mars/Viking/MDIM21/Mars_Viking_MDIM21_ClrMosaic_global_232m/cub" target="_blank" rel="noopener">Mars Viking MDIM 2.1 Colorized Global Mosaic</a>”; Wikimedia Commons, “<a href="https://commons.wikimedia.org/wiki/File:Mars_Viking_MDIM21_ClrMosaic_1km.jpg" target="_blank" rel="noopener">Mars Viking MDIM21 ClrMosaic 1km.jpg</a>”</Ref>
   <Ref for="木星・土星の全球の地図（CC BY 4.0）">A. A. Simon, M. H. Wong and G. S. Orton, “First results from the Hubble OPAL program: Jupiter in 2015,” <i>Astrophys. J.</i>, vol. 812, 55, 2015; MAST, <a href="https://doi.org/10.17909/T9G593" target="_blank" rel="noopener">OPAL, DOI 10.17909/T9G593</a></Ref>
 </Refs>
