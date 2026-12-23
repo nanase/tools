@@ -78,7 +78,7 @@ const CMP = ['None', 'Sub', 'Up', 'Average', 'Paeth', '適応'];
     </div>
 
     <Panel hid="hd-cmp" title="フィルタの比較" class="a-cmp">
-      <Seg slot="aux" id="p-cmpv" label="表示" choices={[['r', '残差', 'フィルタ後のバイト'], ['o', '元', 'フィルタの帯だけ']]} value="r" />
+      <Seg slot="aux" id="p-cmpv" label="表示" choices={[['r', '残差', 'フィルタ後のバイト'], ['o', '元', '元の画像に重ねた行ごとのフィルタ']]} value="r" />
       <div class="sbar"><span class="stag" id="cmp-lv"></span><span class="stag" id="cmp-st"></span></div>
       <div class="egrid" id="cmp">
         {CMP.map((n, f) => <figure data-f={f} tabindex="0" role="button" aria-label={`${n} の残差。押すとこのフィルタで符号化する`}><canvas width="1" height="1"></canvas><figcaption><span>{n}</span><b>—</b><i><u></u></i></figcaption></figure>)}

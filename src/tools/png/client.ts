@@ -349,7 +349,7 @@ function drawBand(): void {
   });
   html(
     '#iv-blg',
-    `左の帯${FC.map((v, i) => `<i style="background:var(${v})"></i>${filterName(i)}`).join('')}${L.interlace ? ' · 列はパス 1〜7' : ''}`,
+    `左の色${FC.map((v, i) => `<i style="background:var(${v})"></i>${filterName(i)}`).join('')}${L.interlace ? ' · 列はパス 1〜7' : ''}`,
   );
 }
 
