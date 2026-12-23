@@ -3,10 +3,10 @@
  * どの回路を描くか、押した・動かした後に何が起きるかは呼ぶ側が決める
  */
 import { onContextLoss } from '@lib/gfx/context-loss';
+import type { V3 } from '@lib/gfx/mesh';
 import { hull, type P2 } from '@lib/gfx/view3d';
 import { $, svgEl } from '@lib/ui/dom';
 import { type ScreenPos, svgPt } from '@lib/ui/svg-point';
-import type { V3 } from './mesh';
 import type { Hit, Scene } from './scene';
 import { type Now, Stage } from './stage';
 import { bindView, type Frame, View } from './view';

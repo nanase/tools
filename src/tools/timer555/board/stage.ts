@@ -6,10 +6,10 @@
 import { pixelRatio, resizeCanvas } from '@lib/gfx/canvas';
 import { getGL2 } from '@lib/gfx/gl';
 import { ContextLostError, programReady, startProgram } from '@lib/gfx/gl-program';
+import { type Mesh, rgb, STRIDE, type V3 } from '@lib/gfx/mesh';
 import { clamp } from '@lib/num/clamp';
 import { RM } from '@lib/ui/motion';
 import { type Spot, settle } from './labels';
-import { type Mesh, rgb, STRIDE, type V3 } from './mesh';
 import { DECK, KNOB, type Label, NETS, type Scene } from './scene';
 import { GAP, segments } from './segments';
 import { KY, type View } from './view';
