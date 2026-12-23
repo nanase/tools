@@ -40,13 +40,6 @@ const memberSub: Record<MemberId, () => string> = {
 };
 /** 音色を選べるメンバーと、その選択肢 */
 const VOICE_OPTS: Partial<Record<MemberId, readonly (KeysId | GtrId)[]>> = { keys: KEYS_ORDER, gtr: GTR_ORDER };
-/** 押すとミュート・戻す */
-function toggle(m: MemberId): void {
-  S.on[m] = !S.on[m];
-  store('on', S.on);
-  syncBand();
-  player.resync();
-}
 const artOf = (m: MemberId): ArtId => (m === 'keys' ? S.song.keys : m === 'gtr' ? S.song.gtr : m);
 const bandEl = $('#cp-band'),
   memberEl = {} as Record<MemberId, HTMLButtonElement>,
@@ -64,7 +57,12 @@ for (const m of MEMBERS) {
   b.type = 'button';
   b.className = 'cp-mem';
   b.dataset.m = m;
-  b.addEventListener('click', () => toggle(m));
+  b.addEventListener('click', () => {
+    S.on[m] = !S.on[m];
+    store('on', S.on);
+    syncBand();
+    player.resync();
+  });
   b.innerHTML = `<i class="cp-inst" aria-hidden="true"></i><span>${MEMBER_NAMES[m]}</span>`;
   artEl[m] = b.firstElementChild as HTMLElement;
   w.appendChild(b);
@@ -176,11 +174,8 @@ player.onHit = mplay.onHit = (m, at) => {
   const now = audio.now() ?? 0;
   setTimeout(
     () => {
-      const show = (on: boolean) => {
-        cardEl[m].classList.toggle('hit', on);
-      };
-      show(true);
-      setTimeout(() => show(false), 90);
+      cardEl[m].classList.add('hit');
+      setTimeout(() => cardEl[m].classList.remove('hit'), 90);
     },
     Math.max(0, (at - now) * 1000),
   );
