@@ -1,0 +1,151 @@
+---
+import Cite from '@components/Cite.astro';
+import Refs from '@components/Refs.astro';
+import { DOT, EQ, fracRow, MI, mi, mn, mo, PL, par, sqrt, square, symMn, symUp } from '@lib/page/mathml';
+
+// 動作原理と式
+const P = mi('P'),
+  T = mi('T'),
+  h = mi('h'),
+  x = mi('x'),
+  u = mi('u'),
+  n = mi('η'),
+  w = mi('ω'),
+  G = mi('G'),
+  rho = mi('ρ'),
+  grav = mi('g'),
+  Pa = symUp('P', 'a'),
+  Ts = symUp('T', 's'),
+  L = mi('L'),
+  c = symUp('c', 'p'),
+  P0 = symMn('P', 0),
+  T0 = symMn('T', 0),
+  v0 = symMn('v', 0),
+  x0 = symMn('x', 0),
+  vfg = symUp('v', 'fg'),
+  ln = mi('ln', true),
+  one = mn(1),
+  two = mn(2);
+const REFS = [
+  {
+    for: '噴出の間隔・長さ・高さ',
+    src: 'National Park Service, Explore Old Faithful',
+    url: 'https://www.nps.gov/yell/planyourvisit/exploreoldfaithful.htm',
+  },
+  {
+    for: '縦穴の形と、深さごとの温度と圧力',
+    src: 'R. A. Hutchinson, J. A. Westphal, S. W. Kieffer, In situ observations of Old Faithful Geyser, Geology 25(10), 875–878, 1997',
+    url: 'https://experts.illinois.edu/en/publications/in-situ-observations-of-old-faithful-geyser/',
+  },
+  {
+    for: '標高・地表の沸点と、縦穴の中の水温',
+    src: 'U.S. Geological Survey, Measured water temperature as a function of depth in the conduit',
+    url: 'https://www.usgs.gov/media/images/measured-water-temperature-a-function-depth-conduit',
+  },
+  {
+    for: '1 回に出る水',
+    src: 'U.S. Geological Survey, How much water erupts from Old Faithful Geyser?',
+    url: 'https://www.usgs.gov/observatories/yvo/news/how-much-water-erupts-old-faithful-geyser',
+  },
+  {
+    for: '横の空洞',
+    src: 'J. Vandemeulebrouck, P. Roux, E. Cros, The plumbing of Old Faithful Geyser revealed by hydrothermal tremor, Geophys. Res. Lett. 40, 2013',
+    url: 'https://hal.science/hal-00806927',
+  },
+  {
+    for: 'しぶきと、噴出の前の圧力の低下',
+    src: 'K. D. O’Hara, E. K. Esawi, Model for the eruption of the Old Faithful geyser, GSA Today 23(6), 4–9, 2013',
+    url: 'https://www.geosociety.org/gsatoday/archive/23/6/pdf/i1052-5173-23-6-4.pdf',
+  },
+  {
+    for: '噴出の後に残る水と、深い所の熱水',
+    src: 'S. Hurwitz ほか, Journal of Volcanology and Geothermal Research 474, 2026',
+    url: 'https://pubs.usgs.gov/publication/70275178',
+  },
+  {
+    for: '温泉・間欠泉・噴気孔の違い',
+    src: 'National Park Service, Hydrothermal Features',
+    url: 'https://www.nps.gov/yell/learn/nature/hydrothermal-features.htm',
+  },
+  {
+    for: '飽和の温度と圧力の式',
+    src: 'IAPWS R7-97(2012), Industrial Formulation 1997 for the Thermodynamic Properties of Water and Steam',
+    url: 'https://iapws.org/documents/release/IF97-Rev',
+  },
+  {
+    for: '狭い所を通る流れ（ω 法）',
+    src: 'J. C. Leung, A generalized correlation for one-component homogeneous equilibrium flashing choked flow, AIChE J. 32(10), 1743–1746, 1986',
+    url: 'https://doi.org/10.1002/aic.690321019',
+  },
+];
+---
+<h3>手本にした間欠泉</h3>
+<p>米国イエローストーン国立公園のオールドフェイスフルを手本にしています。噴出の間隔の中央値は約 100 分、噴出の長さは 1.5〜5 分、高さは 32〜55 m です<Cite n={1} />。1 回に出る水は平均で 27.9 m³ と測られています<Cite n={4} />。「ふだん」の条件はこれらの値に近くなるように決めました。</p>
+<p>縦穴は深さ約 22 m まで調べられていて、深さ約 7 m に特に狭い所があります<Cite n={2} />。深さ約 15 m の横には大きな空洞があり、噴出の前に水面が揺れる原因と考えられています<Cite n={5} />。</p>
+
+<h3>深さと沸点</h3>
+<p>水面から <math set:html={h} /> だけ深い所の圧力は、気圧 <math set:html={Pa} /> に上の水の重さを足した値です。<math set:html={rho} /> は水の密度、<math set:html={grav} /> は重力加速度です。</p>
+<div class="eqs">
+  <math display="block" set:html={`${P}${EQ}${Pa}${PL}${rho}${grav}${h}`} />
+</div>
+<p>沸点はこの圧力から、水と蒸気の国際的な計算式で求めます<Cite n={9} />。標高が約 2,245 m なので地表の沸点は約 93 °C ですが<Cite n={3} />、深さ 22 m では 118 °C の水が沸かずに溜まっています<Cite n={7} />。水に溶けた二酸化炭素が泡になる分も考え、沸点を求めるときの水の重さは実際より小さくします。</p>
+
+<h3>噴き上がる条件</h3>
+<p>水温 <math set:html={T} /> が沸点 <math set:html={Ts} /> を上回ると、余った熱の分だけ水が蒸気に変わります。蒸気になる割合 <math set:html={x} /> は次の式で求めます。<math set:html={c} /> は水の比熱、<math set:html={L} /> は蒸発熱です。</p>
+<div class="eqs">
+  <math display="block" set:html={`${x}${EQ}${fracRow(`${c}${par(`${T}${MI}${Ts}`)}`, L)}`} />
+</div>
+<p>沸点を 10 °C 上回っても蒸気になるのは約 2 % ですが、93 °C の蒸気の体積は水の約 2,000 倍なので、全体は約 40 倍にふくらみます。</p>
+<p>図の「下の水が温まる」に出る割合は、重しの水がすべてなくなったと仮定したときに下の水がどれだけふくらむかを、噴出が続くのに要るふくらみと比べた値です。100 % に達すると、図に黄色の線が出ます。しぶきで水面がその線より下がると下の水がふくらんで残りの重しを押し出し、圧力がさらに下がって沸騰が続きます。実際の観測でも、噴出の直前に水約 2 m 分の圧力の低下が測られています<Cite n={6} />。</p>
+
+<h3>噴き出す量と高さ</h3>
+<p>沸きながら流れる水と蒸気の混合物は、音の伝わる速さが水だけのときや蒸気だけのときよりずっと遅くなります。狭い所を通る流れはその速さで頭打ちになるので、噴出は一瞬で終わらずに数分続きます。流れる量は ω 法で求めます<Cite n={10} />。</p>
+<div class="eqs">
+  <math display="block" set:html={`${w}${EQ}${fracRow(`${x0}${vfg}`, v0)}${PL}${fracRow(`${c}${T0}${P0}`, v0)}${square(par(fracRow(vfg, L)))}`} />
+  <math display="block" set:html={`${G}${EQ}${fracRow(sqrt(`${mo('−')}${two}${par(`${w}${ln}${n}${PL}${par(`${w}${MI}${one}`)}${par(`${one}${MI}${n}`)}`)}`), `${w}${par(`${fracRow(one, n)}${MI}${one}`)}${PL}${one}`)}${sqrt(fracRow(P0, v0))}`} />
+</div>
+<ul class="tl">
+  <li><math set:html={G} />: 断面積 1 m² を 1 秒間に通る質量</li>
+  <li><math set:html={n} />: 狭い所の圧力を、その下の圧力 <math set:html={P0} /> で割った比。<math set:html={G} /> が最も大きくなる値を使う</li>
+  <li><math set:html={T0} />・<math set:html={x0} />・<math set:html={v0} />: 狭い所の下の温度・蒸気の割合・1 kg あたりの体積</li>
+  <li><math set:html={vfg} />: 蒸気と水の 1 kg あたりの体積の差</li>
+</ul>
+<p>口から出る速さを <math set:html={u} /> とすると、水の柱の高さは次の値が上限になります。図の水の柱は、空気に散らされる分と噴き出す量が減った分だけ低く描いています。</p>
+<div class="eqs">
+  <math display="block" set:html={`${h}${EQ}${fracRow(square(u), `${two}${DOT}${grav}`)}`} />
+</div>
+
+<h3>熱と水の地図</h3>
+<p>縦穴の形を変えずに熱と水の量だけを変え、169 通りの組み合わせを計算して塗り分けた地図です。実際の温泉が間欠泉になるかどうかには、狭い所があるかどうかも関わります<Cite n={8} />。</p>
+<ul class="tl">
+  <li><b>間欠泉</b>: 重しの下に熱が溜まり、周期的に噴く。水が少ないほど溜まるまでの時間が長く、間隔が延びる</li>
+  <li><b>温泉</b>: 水が多くて熱が足りず、噴き上がるほどには沸かない</li>
+  <li><b>噴き続ける泉</b>: 沸いた水が小さなしぶきになって出続け、熱が溜まらない</li>
+  <li><b>蒸気</b>: 流れ込む水をすべて蒸発させるだけの熱がある。1 kg あたり約 2.3 MJ が目安になる</li>
+</ul>
+
+<h3>「もしも」で起きること</h3>
+<ul class="tl">
+  <li><b>狭い所を広げる</b>: 一度に出る量が増えるので、熱と水がすぐになくなり、低く短い噴出になる</li>
+  <li><b>横の空洞をなくす</b>: 噴出のきっかけになるしぶきが上がらず、温まっても噴き上がらない</li>
+  <li><b>流れ込む水を半分にする</b>: 溜まるまでの時間が延びるので、間隔も延びる</li>
+  <li><b>冷たい水を流し込む</b>: 温めるのに要る熱が増え、間隔が約 2 倍に延びる</li>
+  <li><b>地下の熱を 2 倍にする</b>: 早く温まるが、水が溜まるまでの時間は変わらないので、間隔は少ししか縮まらない</li>
+  <li><b>標高を 0 m にする</b>: 沸点が上がり、温まるまでの時間が少し延びる。気圧が高いぶん噴き出す勢いが弱まり、柱は低くなる</li>
+</ul>
+
+<h3>出典</h3>
+<Refs items={REFS} />
+
+<h3>このツールで決めたこと</h3>
+<ul class="tl">
+  <li>縦穴の南北の幅は文献の図から読み取った。深さ 14.3 m より下の幅と東西の長さは推定した</li>
+  <li>地下の熱・流れ込む水の量と温度・かき混ぜの強さは、間隔・長さ・高さ・出る水が実測に近くなるように決めた</li>
+  <li>横の空洞は 9 m³ とする。実際はもっと大きいと見積もられている</li>
+  <li>泡が上がるのは約 1 分に 1 回とし、しぶきで飛ぶ量はばらつかせる</li>
+  <li>横の空洞がないと噴かないのは、しぶきのきっかけを空洞の泡だけにしたためである。空洞がなくても噴く実験装置はある</li>
+  <li>実際は噴出の後も水が半分ほど残る<Cite n={7} />が、この模型ではほとんど残らない</li>
+  <li>噴出の間は、縦穴の中を 1 つの容器とみなして計算する</li>
+  <li>開いたときは 2 回噴くまでを先に計算し、次の噴出の少し前から始める</li>
+  <li>断面の岩の色と地層の境目、周りの森と見物人は想像で描いた</li>
+</ul>

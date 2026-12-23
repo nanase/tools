@@ -799,7 +799,7 @@ const LIST = [
     t: '天体衝突',
     d: '衝突の条件からクレーターと噴出物の行方を計算します',
     ic: 'imp',
-    r: ['moon', 'periodic-table', 'thunder', 'maxwell-demon'],
+    r: ['moon', 'geyser', 'thunder', 'maxwell-demon'],
     k: '天体衝突 impact crater クレーター 衝突クレーター cratering giant impact 巨大衝突 衝突盆地 basin 軌道 脱出速度 escape 隕石 小惑星 asteroid meteorite 衝突体 impactor 断面 cross section 衝撃波 shock wave 掘削 excavation 崩壊 collapse 噴出物 ejecta 中央丘 central peak ピークリング peak ring 単純クレーター 複雑クレーター simple complex 入射角 大気圏突入 atmospheric entry 空中爆発 airburst スケーリング則 pi scaling チクシュルーブ chicxulub リース ries バリンジャー barringer meteor crater ティコ tycho tillotson 状態方程式 mpm material point method 粒子法 音響流動化 acoustic fluidization 天文 astronomy シミュレーション simulation',
   },
   {
@@ -871,8 +871,17 @@ const LIST = [
     t: 'サイフォン',
     d: '水を管で持ち上げて流す仕組みを身近な物と冷泉で見ます',
     ic: 'sf',
-    r: ['maxwell-demon', 'periodic-table', 'impact', 'tide'],
+    r: ['geyser', 'maxwell-demon', 'impact', 'tide'],
     k: 'サイフォン サイホン siphon syphon 間欠冷泉 間歇冷泉 間欠泉 intermittent spring periodic spring rhythmic spring 草間 新見 ピリオディック・スプリング wyoming 教訓茶碗 ピタゴラスカップ pythagorean cup tantalus cup 灯油ポンプ 灯油 ポリタンク 水槽 水換え アクアリウム トイレ 便器 サイフォン式 洗浄 呼び水 落差 負圧 大気圧 蒸気圧 沸騰 キャビテーション cavitation ベルヌーイ bernoulli 流体 fluid 水 物理 physics',
+  },
+  {
+    id: 'geyser',
+    c: '物理',
+    t: '間欠泉',
+    d: '水が溜まって噴き上がるまでを断面図で確かめます',
+    ic: 'gy',
+    r: ['siphon', 'snow-crystal', 'impact', 'catalytic-warmer'],
+    k: '間欠泉 間歇泉 geyser geysir ゲイシール 噴泉 温泉 hot spring 熱水 hydrothermal 噴気孔 fumarole オールドフェイスフル オールド・フェイスフル old faithful イエローストーン yellowstone 噴出 噴火 eruption 間隔 interval 沸騰 boiling 突沸 沸点 boiling point 飽和蒸気圧 vapor pressure 水圧 圧力 pressure 過熱 superheated 減圧沸騰 flashing 二相流 two-phase flow 臨界流 choked flow 蒸気 steam 湯気 しぶき preplay 縦穴 conduit 空洞 bubble trap 地熱 geothermal 熱水だまり 地下水 groundwater 標高 altitude 断面 cross section 地学 地質 geology 物理 physics シミュレーション simulation webgl',
   },
   {
     id: 'periodic-table',
