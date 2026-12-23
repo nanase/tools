@@ -1,7 +1,7 @@
 /**
- * 被写体の 3D 空間（DOM に依存しない）。座標は m で、x が右（東）、y が上、z が前（北）。撮影者のセンサは
- * 原点の上の高さ EYE にあり、向きだけを変える。ピントの距離の目安になるよう、解像チャートはセンサから
- * 前へ 0.5〜16 m の面に置く。同じデータから、ブラウザの光線追跡（GLSL）とピント合わせの交差判定（TS）を作る
+ * 被写体の 3D 空間の土台（DOM に依存しない）: 解像チャートの板・電飾・空の天体・時間帯の空の色。広場の建物や木は plaza.ts。
+ * 座標は m で、x が右（東）、y が上、z が前（北）。撮影者のセンサは原点の上の高さ EYE にあり、向きだけを変える。
+ * ピントの距離の目安になるよう、解像チャートはセンサから前へ 0.5〜16 m の面に置く
  */
 
 import { MAPS } from '@lib/planet/bodies/jupiter/grs';
@@ -34,33 +34,9 @@ export const BOARDS: Board[] = (
   label,
 }));
 /** 板の範囲（星の半径を単位にした左右・上・下） */
-const BOARD_W = 1.3,
+export const BOARD_W = 1.3,
   BOARD_T = 1.3,
   BOARD_B = 2.05;
-
-/** 縦の円柱（柱と、板・電飾の支柱）: x, z, 半径, 高さ, 色 */
-export interface Cyl {
-  x: number;
-  z: number;
-  r: number;
-  h: number;
-  col: V3;
-  /** 白い横縞を付ける */
-  band?: boolean;
-}
-const POLE: V3 = [0.09, 0.09, 0.1];
-export const CYLS: Cyl[] = [
-  { x: 7 * Math.tan(-12 * deg), z: 7, r: 0.2, h: 2.4, col: [0.62, 0.1, 0.07], band: true },
-  { x: 13 * Math.tan(6 * deg), z: 13, r: 0.28, h: 3.0, col: [0.07, 0.2, 0.55], band: true },
-  { x: 18 * Math.tan(-21 * deg), z: 18, r: 0.34, h: 3.4, col: [0.7, 0.52, 0.08], band: true },
-  { x: 24 * Math.tan(21 * deg), z: 24, r: 0.4, h: 3.8, col: [0.1, 0.4, 0.16], band: true },
-  ...BOARDS.map((b) => ({ x: b.c[0], z: b.c[2], r: b.r * 0.07, h: b.c[1] - b.r * BOARD_B, col: POLE })),
-  { x: -13, z: 19, r: 0.06, h: 4.7, col: POLE },
-  { x: 5, z: 19, r: 0.06, h: 4.7, col: POLE },
-];
-
-/** 奥の壁（暗い地に白い格子、1 m ごと） */
-export const WALL = { z: 30, x0: -40, x1: 6, h: 6, grid: 1, line: 0.05 } as const;
 
 /** 電飾の電球: 中心・半径・放射輝度（RGB） */
 export interface Bulb {
@@ -106,7 +82,7 @@ export const ridge = (az: number): number =>
 
 /* ---------- 空の天体（無限遠） ---------- */
 /**
- * 空に置く天体: 方位・仰角 [°]（配置はこのツールで決めた。月は緑の柱の上、惑星は互いに離して低い空に並べる）、赤道半径 [km] と地球からの距離 [km] で決まる
+ * 空に置く天体: 方位・仰角 [°]（配置はこのツールで決めた。月は右の木の上、惑星は互いに離して低い空に並べる）、赤道半径 [km] と地球からの距離 [km] で決まる
  * 角半径、極の向きの回し [°]（北が上で 0、左回りが正）と、こちらから見た極の傾き（環の開き）[°]
  */
 export interface SkyBody {
@@ -257,12 +233,11 @@ export function limb(id: MapId, mu: number): [number, number, number] {
 }
 
 /**
- * 時間帯（昼・夕暮れ・夜）: 地上の物体の明るさ、天体の倍率（景色に合わせて上げた露出）、電飾、町の灯。
+ * 時間帯（昼・夕暮れ・夜）: 天体の倍率（景色に合わせて上げた露出）、電飾、町の灯。
  * 空は地平・中ほど・天頂の色、山並みの色
  */
 export const TOD = [
   {
-    obj: 1.5,
     sky: 1.5,
     lamp: 0.15,
     town: 0,
@@ -272,7 +247,6 @@ export const TOD = [
     mnt: [0.3, 0.35, 0.45],
   },
   {
-    obj: 1,
     sky: 5,
     lamp: 1,
     town: 1,
@@ -282,7 +256,6 @@ export const TOD = [
     mnt: [0.022, 0.026, 0.04],
   },
   {
-    obj: 0.06,
     sky: 20,
     lamp: 1,
     town: 1,
@@ -296,60 +269,6 @@ export const TOD = [
 /** 天王星の扁平率と ε 環（半径 51,149 km、幅 20〜96 km の平均、アルベド 0.018 を本体の 0.488 と比べる） */
 const URA = { flat: 0.02293, ring: 51149, width: 58, albedo: 0.018 / 0.488, op: 0.9 } as const;
 
-/* ---------- 交差判定（ピント合わせ用） ---------- */
-/** 光線（m）が最初に当たる物体までの距離。空（無限遠）なら Infinity */
-export function intersect(o: V3, d: V3): number {
-  let t = Infinity;
-  if (d[1] < 0) t = Math.min(t, -o[1] / d[1]);
-  if (d[2] > 1e-9) {
-    const tw = (WALL.z - o[2]) / d[2],
-      x = o[0] + d[0] * tw,
-      y = o[1] + d[1] * tw;
-    if (tw > 0 && x > WALL.x0 && x < WALL.x1 && y > 0 && y < WALL.h) t = Math.min(t, tw);
-    for (const b of BOARDS) {
-      const tb = (b.c[2] - o[2]) / d[2],
-        u = (o[0] + d[0] * tb - b.c[0]) / b.r,
-        v = (o[1] + d[1] * tb - b.c[1]) / b.r;
-      if (tb > 0 && Math.abs(u) < BOARD_W && v < BOARD_T && v > -BOARD_B) t = Math.min(t, tb);
-    }
-  }
-  for (const c of CYLS) {
-    const tc = cyl(o, d, c);
-    if (tc < t) t = tc;
-  }
-  for (const L of STRINGS)
-    for (const b of L) {
-      const ts = sphere(o, d, b.c, b.r);
-      if (ts < t) t = ts;
-    }
-  return t;
-}
-
-function cyl(o: V3, d: V3, c: Cyl): number {
-  const ox = o[0] - c.x,
-    oz = o[2] - c.z;
-  const a = d[0] * d[0] + d[2] * d[2],
-    b = ox * d[0] + oz * d[2],
-    cc = ox * ox + oz * oz - c.r * c.r;
-  const disc = b * b - a * cc;
-  if (a < 1e-12 || disc < 0) return Infinity;
-  const t = (-b - Math.sqrt(disc)) / a,
-    y = o[1] + d[1] * t;
-  return t > 0 && y > 0 && y < c.h ? t : Infinity;
-}
-
-function sphere(o: V3, d: V3, c: V3, r: number): number {
-  const ox = o[0] - c[0],
-    oy = o[1] - c[1],
-    oz = o[2] - c[2];
-  const b = ox * d[0] + oy * d[1] + oz * d[2],
-    cc = ox * ox + oy * oy + oz * oz - r * r,
-    disc = b * b - cc;
-  if (disc < 0) return Infinity;
-  const t = -b - Math.sqrt(disc);
-  return t > 0 ? t : Infinity;
-}
-
 /** 撮影者の向き（方位 pan・仰角 tilt [°]）の右・上・前の単位ベクトル */
 export function basis(pan: number, tilt: number): { r: V3; u: V3; f: V3 } {
   const p = pan * deg,
@@ -362,7 +281,8 @@ export function basis(pan: number, tilt: number): { r: V3; u: V3; f: V3 } {
 }
 
 /* ---------- GLSL ---------- */
-const f = (x: number) => {
+/** GLSL の小数の書き方 */
+export const f = (x: number) => {
   const s = x.toPrecision(7);
   return /[.e]/.test(s) ? s : `${s}.`;
 };
@@ -371,9 +291,8 @@ const v4 = (a: number[]) => `vec4(${a.map(f).join(',')})`;
 /** 7 セグメントの数字（bit 0〜6 が a〜g）。10 は小数点 */
 const SEG = [0x3f, 0x06, 0x5b, 0x4f, 0x66, 0x6d, 0x7d, 0x07, 0x7f, 0x6f];
 
-/** 被写体の放射輝度 vec3 radiance(vec3 ro, vec3 rd)（m 単位の光線）を返す GLSL */
+/** 空の天体（celestial）と板の模様（board）の GLSL。続けて world.ts の GLSL を置く */
 export function sceneGlsl(): string {
-  const bulbs = STRINGS.flat();
   const boxes = STRINGS.map((L) => {
     const lo = [0, 1, 2].map((k) => Math.min(...L.map((b) => b.c[k] - b.r)) - 1e-3),
       hi = [0, 1, 2].map((k) => Math.max(...L.map((b) => b.c[k] + b.r)) + 1e-3);
@@ -403,9 +322,9 @@ export function sceneGlsl(): string {
     ura = SKY[byId('uranus')];
   const arr = (k: 'hor' | 'mid' | 'top' | 'mnt') => `vec3[3](${TOD.map((t) => v3([...t[k]] as V3)).join(',')})`;
   return `
-/* 時間帯（0 昼・1 夕暮れ・2 夜）: 地上の物体・天体・電飾・町の灯の倍率と、空・山並みの色 */
+/* 時間帯（0 昼・1 夕暮れ・2 夜）: 天体・電飾・町の灯の倍率と、空・山並みの色 */
 uniform int uTod;
-const vec4 TODK[3] = vec4[3](${TOD.map((t) => v4([t.obj, t.sky, t.lamp, t.town])).join(',')});
+const vec3 TODK[3] = vec3[3](${TOD.map((t) => v3([t.sky, t.lamp, t.town])).join(',')});
 const vec3 SKH[3] = ${arr('hor')};
 const vec3 SKM[3] = ${arr('mid')};
 const vec3 SKT[3] = ${arr('top')};
@@ -538,43 +457,14 @@ vec3 celestial(vec3 d) {
 }
 
 const int NB = ${BOARDS.length};
-const vec4 BRD[NB] = vec4[NB](${BOARDS.map((b) => v4([...b.c, b.r])).join(',')});
 const int LBL[NB * 3] = int[NB * 3](${lbl.join(',')});
 const int SEG[10] = int[10](${SEG.join(',')});
-const int NC = ${CYLS.length};
-const vec4 CYL[NC] = vec4[NC](${CYLS.map((c) => v4([c.x, c.z, c.r, c.h])).join(',')});
-const vec4 CYC[NC] = vec4[NC](${CYLS.map((c) => v4([...c.col, c.band ? 1 : 0])).join(',')});
-const int NL = ${bulbs.length};
-const vec4 BLB[NL] = vec4[NL](${bulbs.map((b) => v4([...b.c, b.r])).join(',')});
-const vec3 BLE[NL] = vec3[NL](${bulbs.map((b) => v3(b.e)).join(',')});
 const vec3 SLO[3] = vec3[3](${boxes.map((b) => v3(b[0] as V3)).join(',')});
 const vec3 SHI[3] = vec3[3](${boxes.map((b) => v3(b[1] as V3)).join(',')});
 const ivec2 SRG[3] = ivec2[3](${ranges.map(([a, b]) => `ivec2(${a},${b})`).join(',')});
-const vec3 LDIR = normalize(vec3(-0.4, 0.8, -0.45));
 
 float ridge(float az) {
   return 0.018 + 0.012 * sin(2.3 * az + 0.7) + 0.007 * sin(5.9 * az + 2.1) + 0.003 * sin(13.0 * az);
-}
-
-/* 空（時間帯の色）と天体、遠景の山並みと町の灯（無限遠） */
-vec3 sky(vec3 d) {
-  float el = asin(clamp(d.y, -1.0, 1.0)), az = atan(d.x, d.z);
-  float rg = ridge(az);
-  if (el < rg) {
-    vec3 c = MNT[uTod];
-    vec2 g = vec2(az, el) / 0.004;
-    vec2 cell = floor(g);
-    float hs = hash12(cell + 17.0);
-    if (hs < 0.32 && el < rg - 0.002) {
-      vec2 pc = (cell + 0.2 + 0.6 * vec2(hash12(cell + 3.1), hash12(cell + 7.7))) * 0.004;
-      vec2 dd = vec2((az - pc.x) * cos(el), el - pc.y);
-      if (dot(dd, dd) < 0.0006 * 0.0006) c += mix(vec3(9.0, 6.0, 2.6), vec3(6.0, 7.0, 8.0), step(0.24, hs)) * TODK[uTod].w;
-    }
-    return c;
-  }
-  float s = clamp(el / 0.6, 0.0, 1.0);
-  vec3 hor = SKH[uTod], mid = SKM[uTod], top = SKT[uTod];
-  return celestial(d) * TODK[uTod].y + (s < 0.25 ? mix(hor, mid, s / 0.25) : mix(mid, top, (s - 0.25) / 0.75));
 }
 
 float seg7(vec2 p, int m) {
@@ -627,71 +517,6 @@ bool boxHit(vec3 ro, vec3 ird, vec3 lo, vec3 hi, float tmax) {
   vec3 a = min(t0, t1), b = max(t0, t1);
   float tn = max(max(a.x, a.y), a.z), tf = min(min(b.x, b.y), b.z);
   return tf > max(tn, 0.0) && tn < tmax;
-}
-
-vec3 radiance(vec3 ro, vec3 rd) {
-  float t = 1e20;
-  int id = 0;
-  vec3 nrm = vec3(0.0, 1.0, 0.0);
-  if (rd.y < 0.0) { t = -ro.y / rd.y; id = 1; }
-  if (rd.z > 1e-6) {
-    float tw = (${f(WALL.z)} - ro.z) / rd.z;
-    vec3 p = ro + rd * tw;
-    if (tw < t && p.x > ${f(WALL.x0)} && p.x < ${f(WALL.x1)} && p.y > 0.0 && p.y < ${f(WALL.h)}) { t = tw; id = 2; nrm = vec3(0.0, 0.0, -1.0); }
-    for (int i = 0; i < NB; i++) {
-      vec4 b = BRD[i];
-      float tb = (b.z - ro.z) / rd.z;
-      if (tb <= 0.0 || tb >= t) continue;
-      vec2 uv = (ro.xy + rd.xy * tb - b.xy) / b.w;
-      if (abs(uv.x) < ${f(BOARD_W)} && uv.y < ${f(BOARD_T)} && uv.y > -${f(BOARD_B)}) { t = tb; id = 10 + i; nrm = vec3(0.0, 0.0, -1.0); }
-    }
-  }
-  for (int i = 0; i < NC; i++) {
-    vec4 c = CYL[i];
-    vec2 o = ro.xz - c.xy;
-    float a = dot(rd.xz, rd.xz), b = dot(o, rd.xz), cc = dot(o, o) - c.z * c.z;
-    float disc = b * b - a * cc;
-    if (disc < 0.0 || a < 1e-12) continue;
-    float tc = (-b - sqrt(disc)) / a;
-    float y = ro.y + rd.y * tc;
-    if (tc > 0.0 && tc < t && y > 0.0 && y < c.w) {
-      t = tc; id = 30 + i;
-      nrm = vec3(o.x + rd.x * tc, 0.0, o.y + rd.z * tc) / c.z;
-    }
-  }
-  vec3 ird = 1.0 / rd;
-  for (int s = 0; s < 3; s++) {
-    if (!boxHit(ro, ird, SLO[s], SHI[s], t)) continue;
-    for (int i = SRG[s].x; i < SRG[s].y; i++) {
-      vec4 b = BLB[i];
-      vec3 o = ro - b.xyz;
-      float bb = dot(o, rd), cc = dot(o, o) - b.w * b.w, disc = bb * bb - cc;
-      if (disc < 0.0) continue;
-      float ts = -bb - sqrt(disc);
-      if (ts > 0.0 && ts < t) { t = ts; id = 100 + i; }
-    }
-  }
-  if (id == 0) return sky(rd);
-  if (id >= 100) return BLE[id - 100] * TODK[uTod].z;
-  vec3 p = ro + rd * t, alb;
-  if (id == 1) {
-    vec2 q = floor(p.xz / 0.5);
-    float ck = mod(q.x + q.y, 2.0);
-    alb = mix(vec3(0.2, 0.195, 0.185), vec3(0.32, 0.31, 0.29), ck);
-    /* 遠くは縞が細かくなりすぎるので平均の色へ寄せる */
-    alb = mix(alb, vec3(0.26, 0.252, 0.238), smoothstep(60.0, 400.0, t));
-  } else if (id == 2) {
-    vec2 g = abs(fract(p.xy / ${f(WALL.grid)} + 0.5) - 0.5) * ${f(WALL.grid)};
-    alb = min(g.x, g.y) < ${f(WALL.line / 2)} ? vec3(0.78, 0.78, 0.75) : vec3(0.06, 0.065, 0.075);
-  } else if (id < 30) {
-    vec4 b = BRD[id - 10];
-    alb = vec3(board(id - 10, (p.xy - b.xy) / b.w));
-  } else {
-    vec4 c = CYC[id - 30];
-    alb = c.rgb;
-    if (c.w > 0.5 && fract(p.y / 0.4) < 0.1) alb = vec3(0.8);
-  }
-  return alb * (0.4 + 0.6 * max(dot(nrm, LDIR), 0.0)) * TODK[uTod].x;
 }
 `;
 }
