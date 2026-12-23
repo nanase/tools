@@ -5,6 +5,7 @@
 | データ | ファイル | ライセンス |
 | --- | --- | --- |
 | [火星の地図](#火星の地図viking-mdim-21) | [public/solar/mars.webp](../../../public/solar/mars.webp) | パブリックドメイン |
+| [水星の地図](#水星の地図messenger) | [public/solar/mercury.webp](../../../public/solar/mercury.webp) | パブリックドメイン |
 | [5 惑星の位置](#5-惑星の位置vsop87d) | [vsop.ts](vsop.ts) | 論文と IMCCE の公開データ |
 | 木星・土星の地図と土星の環 | 木星・土星のページのファイルをそのまま読む | [木星](../jupiter/SOURCES.md)・[土星](../saturn/SOURCES.md)のとおり |
 
@@ -16,7 +17,7 @@
 bun run data:solar-data [置き場]
 ```
 
-置き場に元のファイルがなければダウンロードします。画像の変換に ImageMagick を使います。
+置き場に元のファイルがなければダウンロードします。火星の画像の変換に ImageMagick を使います。
 
 ## 火星の地図（Viking MDIM 2.1）
 
@@ -26,6 +27,16 @@ NASA Ames が色を付けた Viking の全球モザイク（MDIM 2.1）を、Wik
 - 原典: NASA/JPL/USGS, [Mars Viking MDIM 2.1 Colorized Global Mosaic](https://astrogeology.usgs.gov/search/details/Mars/Viking/MDIM21/Mars_Viking_MDIM21_ClrMosaic_global_232m/cub)
 - 経度: 左端が西経 180°、東経が右へ増える
 - ライセンス: パブリックドメイン（米国政府の著作物）
+
+## 水星の地図（MESSENGER）
+
+探査機 MESSENGER の全球モザイク（MDIS Basemap MD3Color）を、Wikimedia Commons の縮小版から 512 × 256 にしました。
+
+- 元のファイル: [Mercury MESSENGER MDIS Basemap MD3Color Mosaic Global 32ppd.jpg](https://commons.wikimedia.org/wiki/File:Mercury_MESSENGER_MDIS_Basemap_MD3Color_Mosaic_Global_32ppd.jpg)（1280 px の縮小版）
+- 原典: Johns Hopkins Applied Physics Laboratory, Applied Coherent Technology Corporation, [Mercury MESSENGER MDIS Basemap MD3Color Global Mosaic](https://astrogeology.usgs.gov/search/map/Mercury/Messenger/Global/Mercury_MESSENGER_MDIS_Basemap_MD3Color_Mosaic_Global_665m)
+- 加工: 縮小版は無彩色なので、明るさに赤 1.06・緑 1・青 0.93 を掛けて、わずかに赤みを付けた
+- 経度: 左端が西経 180°、東経が右へ増える
+- ライセンス: パブリックドメイン（Wikimedia Commons の表示）
 
 ## 5 惑星の位置（VSOP87D）
 

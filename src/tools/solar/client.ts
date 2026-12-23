@@ -21,7 +21,9 @@ import { DatePicker } from '@lib/ui/date-picker';
 import { addMonths, dateTimeToJd, toDateTime } from '@lib/ui/date-picker-core';
 import { $, $$ } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
+import { storeToggle } from '@lib/ui/store';
 import { cssVars, onThemeChange } from '@lib/ui/theme';
+import { Toggle } from '@lib/ui/toggle';
 import {
   diamAt,
   distance,
@@ -39,6 +41,9 @@ import {
   PERIOD,
   RING_OUT,
 } from './model';
+import { skyOf } from './sky';
+import { drawTop } from './top';
+import type { TopScene } from './top-parts';
 
 const BASE = import.meta.env.BASE_URL;
 const D = Math.PI / 180;
@@ -50,13 +55,13 @@ const TZ = 9;
 
 /* ---------- 見え方の調整（Minnaert の k・明るさ・地図のない惑星の色） ---------- */
 const LOOKS: Record<Id, { minn: Vec3; gain: number; rgb: [number, number, number] }> = {
-  me: { minn: [0.72, 0.72, 0.72], gain: 1.15, rgb: [163, 155, 146] },
-  ve: { minn: [0.55, 0.55, 0.55], gain: 1, rgb: [242, 232, 207] },
+  me: { minn: [0.8, 0.8, 0.8], gain: 1.7, rgb: [163, 155, 146] },
+  ve: { minn: [0.92, 0.88, 0.8], gain: 0.96, rgb: [246, 234, 204] },
   ma: { minn: [0.9, 0.85, 0.8], gain: 1.55, rgb: [190, 120, 90] },
   ju: { minn: [0.999, 0.95, 0.85], gain: 1.25, rgb: [214, 196, 170] },
   sa: { minn: [0.8, 0.72, 0.62], gain: 1.2, rgb: [222, 205, 160] },
-  ur: { minn: [0.7, 0.7, 0.7], gain: 1, rgb: [185, 224, 230] },
-  ne: { minn: [0.7, 0.7, 0.7], gain: 1, rgb: [159, 189, 230] },
+  ur: { minn: [1, 0.98, 0.96], gain: 0.84, rgb: [185, 224, 230] },
+  ne: { minn: [1, 0.98, 0.96], gain: 0.86, rgb: [150, 184, 230] },
 };
 const JUP_MAP = MAPS[MAPS.length - 1];
 
@@ -77,6 +82,9 @@ const playBtn = $('#play');
 
 const sel$ = new Choice<Id>($('#p-pl'), (v) => select(v));
 const sp$ = new Choice<'5' | '10' | '30'>($('#p-sp'));
+/** 空の明るさ: 入の間だけ、視野に空の色を重ねる（重ね方は style.css） */
+const sky$ = new Toggle($('#sky'), { onChange: () => (dirty = true) });
+storeToggle($('#sky'));
 const RANGE = { mars: 1.75, saturn: 10.3, neptune: 31.5 } as const;
 const rg$ = new Choice<keyof typeof RANGE>($('#p-rg'), () => (dirty = true));
 
@@ -84,8 +92,8 @@ const rg$ = new Choice<keyof typeof RANGE>($('#p-rg'), () => (dirty = true));
 const C: Record<string, string> = {};
 function readColors(): void {
   const v = cssVars(grid);
-  for (const k of ['ink', 'ink-2', 'ink-3', 'line', 'line-2', 'inset', 'bg', 'sans', 'mono']) C[k] = v(`--${k}`);
-  for (const k of ['sun', 'me', 've', 'ea', 'ma', 'ju', 'sa', 'ur', 'ne']) C[k] = v(`--ss-${k}`);
+  for (const k of ['ink', 'ink-2', 'ink-3', 'line', 'inset', 'sans', 'mono']) C[k] = v(`--${k}`);
+  for (const k of IDS) C[k] = v(`--ss-${k}`);
 }
 const F = (w: number, px: number) => `${w} ${px}px ${C.sans}`;
 const FM = (w: number, px: number) => `${w} ${px}px ${C.mono}`;
@@ -117,13 +125,14 @@ try {
   gl = null;
 }
 async function loadMaps(r: PlanetRenderer): Promise<void> {
-  const [ma, ju, sa, ring] = await Promise.all([
+  const [me, ma, ju, sa, ring] = await Promise.all([
+    r.texture(`${BASE}solar/mercury.webp`),
     r.texture(`${BASE}solar/mars.webp`),
     r.texture(`${BASE}jupiter/${JUP_MAP.file}.webp`),
     r.texture(`${BASE}saturn/s2025a.webp`),
     loadRingTable(BASE),
   ]);
-  Object.assign(tex, { ma, ju, sa });
+  Object.assign(tex, { me, ma, ju, sa });
   r.loadRings(ring, RING_N);
 }
 if (gl)
@@ -147,7 +156,7 @@ function jupiterShift(L: Look): number {
 
 function uniforms(L: Look, radPx: number): PlanetU {
   const k = LOOKS[L.id];
-  const shift = L.id === 'ma' ? Math.PI : L.id === 'ju' ? jupiterShift(L) : 0;
+  const shift = L.id === 'me' || L.id === 'ma' ? Math.PI : L.id === 'ju' ? jupiterShift(L) : 0;
   const u = planetUniforms(MODELS[L.id], L.st, 'sky', [], { shift, minn: k.minn, gain: k.gain, shadows: false });
   if (L.id === 'sa')
     u.ring = {
@@ -212,6 +221,7 @@ function drawCells(): void {
         drawn = true;
       } else disk2d(cv, L, rad);
     }
+    if (sky$.on) $('.ss-field', b).style.setProperty('--sky', skyOf(L));
     $('.ss-v1', b).textContent = `${L.diam.toFixed(1)}″`;
     $('.ss-v2', b).textContent = oku(L.delta);
     const s = $('.ss-sky', b);
@@ -259,25 +269,10 @@ function sizeTo(cv: HTMLCanvasElement, w: number, h: number): CanvasRenderingCon
   c.clearRect(0, 0, W, H);
   return c;
 }
-function text(
-  c: CanvasRenderingContext2D,
-  s: string,
-  x: number,
-  y: number,
-  col: string,
-  font: string,
-  align: CanvasTextAlign = 'left',
-  halo = false,
-): void {
+function text(c: CanvasRenderingContext2D, s: string, x: number, y: number, col: string, font: string): void {
   c.font = font;
-  c.textAlign = align;
+  c.textAlign = 'left';
   c.textBaseline = 'middle';
-  if (halo) {
-    c.lineWidth = 3.5;
-    c.strokeStyle = C.bg;
-    c.lineJoin = 'round';
-    c.strokeText(s, x, y);
-  }
   c.fillStyle = col;
   c.fillText(s, x, y);
 }
@@ -388,7 +383,6 @@ function drawSize(): void {
 }
 
 /* ---------- 上から見た位置 ---------- */
-const DOT: Record<Id | 'ea', number> = { me: 3, ve: 4.5, ea: 4.5, ma: 4, ju: 7, sa: 6.5, ur: 5, ne: 5 };
 const orbits = new Map<Id | 'ea', Vec3[]>();
 function orbit(id: Id | 'ea'): Vec3[] {
   let o = orbits.get(id);
@@ -400,147 +394,28 @@ function orbit(id: Id | 'ea'): Vec3[] {
   }
   return o;
 }
-type Box = [number, number, number, number];
-function drawTop(): void {
-  const W = Math.min(topCv.parentElement?.clientWidth ?? 0, 640);
+function renderTop(): void {
+  const W = Math.floor(Math.min(topCv.parentElement?.clientWidth ?? 0, 640));
   if (!W) return;
   const H = Math.min(W, 440);
   topCv.style.width = `${W}px`;
   const c = sizeTo(topCv, W, H);
   if (!c) return;
-  const range = RANGE[rg$.value];
-  const cx = W / 2;
-  const cy = H / 2;
-  const R = Math.min(W, H) / 2 - 12;
-  const s = R / range;
-  const X = (p: Vec3): [number, number] => [cx + s * p[0], cy - s * p[1]];
-  for (const id of ['me', 've', 'ea', 'ma', 'ju', 'sa', 'ur', 'ne'] as const) {
-    const a = id === 'ea' ? 1 : ORBIT[id][0];
-    if (a > range * 1.06) continue;
-    c.beginPath();
-    orbit(id).forEach((p, i) => {
-      const [x, y] = X(p);
-      if (i) c.lineTo(x, y);
-      else c.moveTo(x, y);
-    });
-    c.strokeStyle = id === 'ea' ? C['ink-3'] : C['line-2'];
-    c.lineWidth = id === 'ea' ? 1.3 : 1;
-    c.stroke();
-  }
-  // 太陽
-  const g = c.createRadialGradient(cx, cy, 0, cx, cy, 18);
-  g.addColorStop(0, C.sun);
-  g.addColorStop(0.38, C.sun);
-  g.addColorStop(0.4, `${C.sun}55`);
-  g.addColorStop(1, `${C.sun}00`);
-  c.fillStyle = g;
-  c.beginPath();
-  c.arc(cx, cy, 18, 0, 7);
-  c.fill();
-  const boxes: Box[] = [[cx - 12, cy - 12, 24, 24]];
-  const labels: [[number, number, number], string, string, string][] = [];
-  const edges: typeof labels = [];
-  const dotAt = (id: Id | 'ea', p: Vec3): [number, number, number] => {
-    const [x, y] = X(p);
-    const r = DOT[id];
-    c.fillStyle = C[id];
-    c.beginPath();
-    c.arc(x, y, r, 0, 7);
-    c.fill();
-    if (id === 'sa') {
-      c.strokeStyle = C.sa;
-      c.lineWidth = 1.2;
-      c.beginPath();
-      c.ellipse(x, y, r * 1.9, r * 0.6, -0.4, 0, 7);
-      c.stroke();
-    }
-    boxes.push([x - r - 1, y - r - 1, 2 * r + 2, 2 * r + 2]);
-    return [x, y, r];
-  };
-  const sel = sel$.value;
-  const e = helio('ea', jd);
-  const E = X(e);
-  const inR = (p: Vec3) => Math.hypot(p[0], p[1]) <= range * 1.02;
-  const ps = helio(sel, jd);
-  if (inR(ps)) {
-    const Q = X(ps);
-    c.strokeStyle = C.ink;
-    c.lineWidth = 1.4;
-    c.beginPath();
-    c.moveTo(E[0], E[1]);
-    c.lineTo(Q[0], Q[1]);
-    c.stroke();
-    const an = Math.atan2(Q[1] - E[1], Q[0] - E[0]);
-    const nx = -Math.sin(an) * 5;
-    const ny = Math.cos(an) * 5;
-    for (const [x, y] of [E, Q]) {
-      c.beginPath();
-      c.moveTo(x - nx, y - ny);
-      c.lineTo(x + nx, y + ny);
-      c.stroke();
-    }
-  }
-  labels.push([dotAt('ea', e), NAME.ea, C.ea, F(700, 13)]);
-  for (const L of looks) {
-    const p = helio(L.id, jd);
-    if (!inR(p)) {
-      const a = Math.atan2(p[1], p[0]);
-      const rr = R - 4;
-      const x = cx + rr * Math.cos(a);
-      const y = cy - rr * Math.sin(a);
-      // 範囲の外の惑星は縁に向きの矢じりを出す
-      c.save();
-      c.translate(x, y);
-      c.rotate(-a);
-      c.fillStyle = C[L.id];
-      c.beginPath();
-      c.moveTo(0, 0);
-      c.lineTo(-9, -5);
-      c.lineTo(-6.5, 0);
-      c.lineTo(-9, 5);
-      c.closePath();
-      c.fill();
-      c.restore();
-      boxes.push([x - 6, y - 6, 12, 12]);
-      edges.push([[cx + (rr - 14) * Math.cos(a), cy - (rr - 14) * Math.sin(a), 0], NAME[L.id], C['ink-2'], F(600, 13)]);
-      continue;
-    }
-    const d = dotAt(L.id, p);
-    if (L.id === sel) labels.unshift([d, `${NAME[L.id]} ${oku(L.delta)}`, C.ink, F(700, 15)]);
-    else if (Math.hypot(d[0] - cx, d[1] - cy) > 26) labels.push([d, NAME[L.id], C['ink-2'], F(600, 13)]);
-  }
-  const hit = (b: Box) =>
-    boxes.some((q) => b[0] < q[0] + q[2] && b[0] + b[2] > q[0] && b[1] < q[1] + q[3] && b[1] + b[3] > q[1]);
-  for (const [[x, y, r], s0, col, font] of [...edges, ...labels]) {
-    c.font = font;
-    const w = c.measureText(s0).width;
-    const h = 16;
-    const cand: [number, number][] =
-      r === 0
-        ? [
-            [x - w / 2, y - h / 2],
-            [x - w / 2, y - h - 6],
-            [x - w / 2, y + 6],
-          ]
-        : [
-            [x + r + 4, y - r - h],
-            [x + r + 4, y + r],
-            [x - r - 4 - w, y - r - h],
-            [x - r - 4 - w, y + r],
-            [x - w / 2, y - r - h - 2],
-            [x - w / 2, y + r + 2],
-          ];
-    let best = cand[0];
-    for (const [bx, by] of cand) {
-      if (bx < 2 || bx + w > W - 2 || by < 2 || by + h > H - 2) continue;
-      if (!hit([bx, by, w, h])) {
-        best = [bx, by];
-        break;
-      }
-    }
-    boxes.push([best[0], best[1], w, h]);
-    text(c, s0, best[0], best[1] + h / 2, col, font, 'left', true);
-  }
+  const pos = { ea: helio('ea', jd) } as TopScene['pos'];
+  for (const id of IDS) pos[id] = helio(id, jd);
+  drawTop({
+    c,
+    W,
+    H,
+    dpr: pixelRatio(2),
+    key: rg$.value,
+    range: RANGE[rg$.value],
+    sel: sel$.value,
+    pos,
+    orbit,
+    dist: oku(looks.find((L) => L.id === sel$.value)?.delta ?? 0),
+    font: F,
+  });
 }
 
 /* ---------- 日時 ---------- */
@@ -597,7 +472,7 @@ function render(): void {
   $('#o-date').textContent = `${c.year}/${p2(c.month)}/${p2(c.day)}`;
   datePicker.sync();
   drawCells();
-  drawTop();
+  renderTop();
   drawSize();
 }
 const frames = frameLoop(frame, { maxDt: 0.1, from: 'created', noNegative: true });

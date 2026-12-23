@@ -17,6 +17,7 @@ import Theory from '../tools/solar/Theory.astro';
 
   <div class="tgrid ss-grid">
     <Panel hid="hd-view" title="地球から見た姿" class="ss-viewp" fixed>
+      <LedToggle slot="aux" id="sky" label="空の明るさ" title="昼・夕方・明け方の空の色" />
       <LedToggle slot="aux" id="play" label="早送り" title="時刻の早送り" />
       <div class="ss-time">
         <span class="ss-date"><b id="o-date">—</b><DatePicker /></span>
@@ -30,7 +31,7 @@ import Theory from '../tools/solar/Theory.astro';
         <div class="ss-cells" id="p-pl" role="group" aria-label="惑星">
           {IDS.map((id) => (
             <button type="button" class="ss-cell" data-v={id} aria-pressed={id === 've' ? 'true' : 'false'}>
-              <canvas role="img" aria-label={`地球から見た${NAME[id]}`}></canvas>
+              <span class="ss-field"><canvas role="img" aria-label={`地球から見た${NAME[id]}`}></canvas></span>
               <b>{NAME[id]}</b>
               <span class="ss-v1">—</span>
               <span class="ss-v2">—</span>
@@ -51,7 +52,7 @@ import Theory from '../tools/solar/Theory.astro';
 
     <Panel hid="hd-top" title="上から見た位置" class="ss-top">
       <Seg slot="aux" id="p-rg" label="範囲" choices={[['mars', '火星まで'], ['saturn', '土星まで'], ['neptune', '海王星まで']]} value="mars" />
-      <div class="ss-stage"><canvas id="ss-top" role="img" aria-label="黄道の北から見た惑星の位置と地球から選んだ惑星までの距離"></canvas></div>
+      <div class="ss-stage"><canvas id="ss-top" role="img" aria-label="黄道の北の斜め上から見た惑星の位置と地球から選んだ惑星までの距離"></canvas></div>
     </Panel>
 
     <Panel hid="hd-how" title="しくみ">
