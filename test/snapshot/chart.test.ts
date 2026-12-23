@@ -8,8 +8,8 @@ import { SAMPLES } from '../../src/tools/logic-gates/samples';
 import { hazards, makeSim } from '../../src/tools/logic-gates/sim';
 import { type ChartOpt, chartRows, chartSvg as gateChart, type Wave } from '../../src/tools/logic-gates/svg';
 import type { Bit } from '../../src/tools/logic-gates/types';
-import { DEFS } from '../../src/tools/relay-logic/circuits';
-import { buildCircuit, loadsOn } from '../../src/tools/relay-logic/net';
+import { circuitOf, DEFS } from '../../src/tools/relay-logic/circuits';
+import { loadsOn } from '../../src/tools/relay-logic/net';
 import { Sim as RelaySim } from '../../src/tools/relay-logic/sim';
 import { type ChartRow as RelayRow, chartSvg as relayChart } from '../../src/tools/relay-logic/svg';
 import { snapPath } from './support';
@@ -23,7 +23,7 @@ const WIN = 10000;
 function relayCases(id: string): { lines: string[]; full: string } {
   const def = DEFS.find((d) => d.id === id);
   if (!def) throw new Error(id);
-  const sim = new RelaySim(def, buildCircuit(def.rungs, def.ins.length));
+  const sim = new RelaySim(def, circuitOf(def));
   sim.settle();
   const speed = def.speed ?? 1,
     wall0 = 20000,

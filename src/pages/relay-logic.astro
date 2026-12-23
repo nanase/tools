@@ -7,14 +7,13 @@ import Seg from '@components/Seg.astro';
 import ToolLayout from '@components/ToolLayout.astro';
 import '../styles/logic-circuit.css';
 import '../tools/relay-logic/style.css';
-import { DEF, DEFS, GROUPS } from '../tools/relay-logic/circuits';
+import { circuitOf, DEF, DEFS, GROUPS } from '../tools/relay-logic/circuits';
 import { HOW } from '../tools/relay-logic/how';
-import { buildCircuit } from '../tools/relay-logic/net';
 import { circuitSvg, legendHtml } from '../tools/relay-logic/svg';
 import Theory from '../tools/relay-logic/Theory.astro';
 
 const D0 = DEF.and;
-const G0 = buildCircuit(D0.rungs, D0.ins.length);
+const G0 = circuitOf(D0);
 ---
 <ToolLayout id="relay-logic">
   <Fragment slot="desc">リレーの接点を直列・並列につないで論理回路を組み、スイッチを入れて電流の通り道とリレーの動きを確かめます。押しボタンで動かす順序回路もあります。</Fragment>

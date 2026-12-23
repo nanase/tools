@@ -1,10 +1,11 @@
 /* リレーで作る論理回路のページ。論理ゲートのページと同じ形・色は src/styles/logic-circuit.css（--lc-*）。
    --ry-pt 電流の粒（555 のページと同じ黄色）・--ry-ptk 粒の縁・--ry-open どこにもつながらない端・
-   --ry-rule・--ry-rule-2 作業台の罫線・リレーの部品の色（鉄・銅線） */
+   --ry-rule・--ry-rule-2 作業台の罫線・--ry-glass・--ry-glass-a リレーのケースの色と濃さ・--ry-shade 床の影。
+   リレーの部品の色はテーマで変えない（parts.ts の材質の表） */
 :root{--ry-pt:#ffcc00;--ry-ptk:#5a4300;--ry-open:#d63a2f;--ry-rule:#f5f7f3;--ry-rule-2:#e8ebe5;
-  --ry-iron:#7b858c;--ry-copper:#9a6d4b;--ry-copper-2:#e6d9c8}
+  --ry-glass:#7fa0b0;--ry-glass-a:.16;--ry-shade:rgb(40 50 56/.16)}
 @media (--dark){:root{--ry-pt:#ffd84a;--ry-ptk:#1d1600;--ry-open:#ff6b5e;--ry-rule:transparent;--ry-rule-2:transparent;
-  --ry-iron:#5a646b;--ry-copper:#9b7154;--ry-copper-2:#3a3029}}
+  --ry-glass:#c4dbe6;--ry-glass-a:.1;--ry-shade:rgb(0 0 0/.4)}}
 
 /* 並び: PC は回路の右に真理値表かタイミングチャート */
 .ry-grid{grid-template-areas:"ckt" "tt" "how" "thy"}
@@ -22,63 +23,81 @@
   user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .ry-ckt{display:block;flex:none;width:100%;height:auto;margin:0 auto}
 .ry-ckt .w{fill:none;stroke:var(--lc-off);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.ry-ckt .dot{fill:var(--ink-2)}
 /* 線どうしのつながる点（灰）・どこにもつながらない端（赤）・同じリレーで動く接点の点線・電流の粒 */
 .ry-ckt .jn{fill:var(--ink-3)}
 .ry-ckt .op{fill:var(--ry-open)}
 .ry-ckt .lk{stroke:var(--ink-3);stroke-width:1.3;stroke-dasharray:3 3}
 .ry-ckt .pt{fill:var(--ry-pt);stroke:var(--ry-ptk);stroke-width:.8;pointer-events:none}
 .ry-ckt .bp{stroke:var(--ink);stroke-width:2.4}
-.ry-ckt .bp.bs{stroke-width:4.5}
+.ry-ckt .rl-bp2{stroke:var(--ink-3);stroke-width:2.4}
+.ry-ckt .bs{stroke-width:4.5}
 .ry-ckt .pm{font:700 13px var(--mono);fill:var(--ink-2)}
 .ry-ckt .nm{font:500 13px var(--mono);fill:var(--ink-3)}
-.ry-ckt .lamp .lc{fill:var(--surface);stroke:var(--ink-2);stroke-width:1.6}
-.ry-ckt .lamp .lx{stroke:var(--ink-3);stroke-width:1.3}
-.ry-ckt .lamp.on .lc{fill:var(--lc-on);stroke:var(--lc-on);filter:drop-shadow(0 0 6px var(--lc-on))}
-.ry-ckt .lamp.on .lx{stroke:var(--surface)}
-.ry-ckt .ldg.on>.w{stroke:var(--lc-on);stroke-width:2.6}
+.ry-ckt [data-ew].on>.w{stroke:var(--lc-on);stroke-width:2.6}
 .ry-ckt .hitc{fill:transparent}
-.ry-ckt .cnt .blade,.ry-ckt .ccn .blade{stroke:var(--ink);stroke-width:2.8;stroke-linecap:round}
-.ry-ckt .cnt.on .blade,.ry-ckt .ccn.on .blade,.ry-ckt .cnt.on .w{stroke:var(--lc-on)}
-.ry-ckt .cnt.on .w{stroke-width:2.6}
 .ry-ckt .cref{font:700 15px var(--sans);fill:var(--ink)}
 .ry-ckt .cref2{font:700 13px var(--sans);fill:var(--ink)}
 /* 動作で開く側の名前の上線 */
 .ry-ckt .ov{text-decoration:overline}
 /* コイルの記号 */
+.ry-ckt .rl-coil2{fill:var(--ink-3)}
 .ry-ckt .coil{fill:var(--surface);stroke:var(--ink-2);stroke-width:1.6}
 .ry-ckt .ldg.on .coil{fill:var(--lc-on-soft);stroke:var(--lc-on)}
 .ry-ckt .cname{font:700 13px var(--sans);fill:var(--ink)}
 .ry-ckt .lref{font:600 13px var(--sans);fill:var(--ink-2)}
-.ry-ckt .mlb{font:500 13px var(--sans);fill:var(--ink-3)}
+.ry-ckt .mlb{font:500 13px var(--sans);fill:var(--ink-2)}
 .ry-ckt .capg .w{stroke:var(--ink-2)}
 .ry-ckt .capg.on .w{stroke:var(--lc-on)}
 .ry-ckt .capg .bp{stroke-width:2.6}
 /* 入力: スイッチ（押すたびに 0 と 1）と押しボタン（押している間だけ） */
 .ry-ckt .skey{cursor:pointer}
-.ry-ckt .skey .keyb{fill:var(--inset);stroke:var(--ink-3);stroke-width:1.6}
+.ry-ckt .rl-well{fill:#22282c}
+.ry-ckt .rl-key1,.ry-ckt [data-key].on .rl-key0{display:none}
+.ry-ckt [data-key].on .rl-key1{display:inline}
+.ry-ckt .skey .keyb{fill:var(--surface);stroke:var(--line-2);stroke-width:1.2}
 .ry-ckt .skey:hover .keyb{stroke-width:2.2}
 .ry-ckt .skey.on .keyb{fill:var(--lc-on-soft);stroke:var(--lc-on)}
 .ry-ckt .skey .kn{font:700 15px var(--sans);fill:var(--ink)}
 .ry-ckt .skey .kvv{font:700 15px var(--mono);fill:var(--ink-2)}
 .ry-ckt .skey.on .kvv{fill:var(--lc-on)}
 .ry-ckt .pkey{cursor:pointer;touch-action:none}
-.ry-ckt .pkey .pring{fill:var(--inset);stroke:var(--line-2);stroke-width:3}
-.ry-ckt .pkey .pcap{stroke:rgb(0 0 0 / .25);stroke-width:1}
-.ry-ckt .pkey.k-g .pcap{fill:#2e9e4f}.ry-ckt .pkey.k-r .pcap{fill:#c9473f}.ry-ckt .pkey.k-b .pcap{fill:#2a64b0}
-.ry-ckt .pkey.down .pcap{transform:scale(.88);transform-box:fill-box;transform-origin:center}
+.ry-ckt .pkey .pring{fill:#cfd5d8;stroke-width:3}
 .ry-ckt .pkey.down .pring{stroke:var(--lc-on)}
 .ry-ckt .kn2{font:700 13.5px var(--sans);fill:var(--ink)}
 .ry-ckt [data-key]:focus{outline:none}
 .ry-ckt .skey:focus-visible .keyb,.ry-ckt .pkey:focus-visible .pring{stroke:var(--focus);stroke-width:2.6}
-/* 小さなリレー */
-.mr .iron{fill:var(--ry-iron);stroke:var(--ink-2);stroke-width:1.2}
-.mr .mcoil{fill:var(--ry-copper-2);stroke:var(--ry-copper);stroke-width:1.2}
-.mr .mw{stroke:var(--ry-copper);stroke-width:1.2}
-.mr.on .mcoil{fill:var(--lc-on-soft);stroke:var(--lc-on)}
-.mr.on .mw{stroke:var(--lc-on)}
-.mr .arm{fill:var(--ry-iron);stroke:var(--ink-2);stroke-width:1}
-.mr .piv{fill:var(--surface);stroke:var(--ink);stroke-width:1.6}
+
+/* 回路の図と「しくみ」の図で共通の部品: 接点の端子（rl-ta 軸・rl-tc 触れる相手）と刃・ランプ・リレーのコイル。2 の付く方は下に見える暗い面。
+   --rl-b0・--rl-b1 は刃に電流が通る前と通っている間の色 */
+.rl-ta{fill:#f0d489}.rl-ta2{fill:#9b7629}
+.rl-tc{fill:#ccd4d9}.rl-tc2{fill:#87929a}
+.rl-bl,.rl-bl2{stroke:var(--rl-b0);stroke-linecap:round}
+.rl-bl{--rl-b0:#f0d489;--rl-b1:var(--lc-on);stroke-width:6.2}
+.rl-bl2{--rl-b0:#8a6a22;--rl-b1:#a34310;stroke-width:6}
+.on>.rl-bl,.on>.rl-bl2,.on>.blade>:is(.rl-bl,.rl-bl2){stroke:var(--rl-b1)}
+.rl-rim{fill:#c3cacf}.rl-rim2{fill:#6d767d}
+.rl-gls{fill:#fff;opacity:.28}
+.lamp .lc{fill:#aab1b5}
+.lamp .lx{fill:none;stroke:#4d5559;stroke-width:2}
+.lamp.on .lc{fill:#ff9a45}
+.lamp.on .lx{stroke:#8a3506}
+.rl-halo{fill:none}
+.ry-ckt .lamp.on .rl-halo{fill:url(#ry-halo)}
+.ry-mini .lamp.on .rl-halo{fill:url(#rl-halo)}
+.ry-ckt .rl-cu{fill:url(#ry-cu)}
+.ry-ckt .mr.on .rl-cu{fill:url(#ry-cu1)}
+.ry-mini .rl-cu{fill:url(#rl-cu)}
+.ry-mini .mr.on .rl-cu{fill:url(#rl-cu1)}
+.rl-turn{fill:none;stroke:#5a2f15;stroke-opacity:.6;stroke-width:.9}
+.mr.on .rl-turn{stroke:#8f3a0a}
+.rl-spr{fill:none;stroke:#30383d;stroke-width:1.3;stroke-linejoin:round}
+/* 立体のリレーの透明なケースと床の影 */
+.rl-g1{fill:var(--ry-glass);fill-opacity:var(--ry-glass-a)}
+.rl-g2{fill:var(--ry-glass);fill-opacity:calc(var(--ry-glass-a)*1.7)}
+.rl-g3{fill:var(--ry-glass);fill-opacity:calc(var(--ry-glass-a)*.6)}
+.rl-ge{fill:none;stroke:var(--ry-glass);stroke-opacity:.75;stroke-width:1.2;stroke-linejoin:round}
+.rl-gv{fill:none;stroke:var(--ry-glass);stroke-opacity:.35;stroke-width:.9}
+.rl-sh{fill:var(--ry-shade)}
 
 /* 凡例と札 */
 .ry-lg{margin:10px 0 0}
@@ -98,17 +117,22 @@
 .ry-chart[hidden]{display:none}
 
 /* しくみ */
-.ry-mini{display:block;width:100%;max-width:228px;height:auto;margin:0 auto}
+.ry-mini{display:block;overflow:visible;width:100%;max-width:228px;height:auto;margin:0 auto}
 .ry-mini .hw{fill:none;stroke:var(--ink-3);stroke-width:2;stroke-linejoin:round}
 .ry-mini .hw.on{stroke:var(--lc-on)}
 .ry-mini .hl{font:600 11px var(--sans);fill:var(--ink-2)}
 .ry-mini .hl.ov{text-decoration:overline}
 .ry-mini .dot{fill:var(--ink-2)}
-.ry-mini .blade{stroke:var(--ink);stroke-width:2.4;stroke-linecap:round}
-.ry-mini .blade.on{stroke:var(--lc-on)}
-.ry-mini .hlamp{fill:var(--surface);stroke:var(--ink-2);stroke-width:1.4}
-.ry-mini .hlamp.on{fill:var(--lc-on);stroke:var(--lc-on)}
-.ry-mini .hlx{stroke:var(--ink-3);stroke-width:1.1}
+/* 刃・ランプの線は、図の小ささに合わせて細くする */
+.ry-mini .rl-bl,.ry-mini .rl-bl2{stroke-width:4.4}
+.ry-mini .rl-bl2{transform:translateY(1.6px)}
+.ry-mini .lx{stroke-width:1.5}
+/* 真横から見たリレー */
+.ry-mini .rl-edge{stroke:#3d454b;stroke-width:.7}
+.ry-mini .rl-lead{fill:none;stroke:var(--lc-on);stroke-width:1.4}
+.ry-mini .rl-spr{stroke:#808a92}
+.ry-mini .rl-ld{stroke:var(--ink-3);stroke-width:1}
+.rl-wide .hl{font-size:13px}
 .ry-mini .rl-coil{fill:var(--surface);stroke:var(--ink-2);stroke-width:1.4}
 .ry-mini .rl-coil.on{fill:var(--lc-on-soft);stroke:var(--lc-on)}
 /* 同じリレーで動く接点の点線・チャタリングの閉と開の高さの補助線 */
@@ -129,8 +153,8 @@
 .rl-k-wire{--how-k:rl-k-wire}
 .rl-k-blade{--how-k:rl-k-blade}
 .rl-k-cut{--how-k:rl-k-cut}
-.rl-k-lit{--how-k:rl-k-lit}
-.rl-k-dim{--how-k:rl-k-dim}
+.rl-k-in{--how-k:rl-k-in}
+.rl-k-out{--how-k:rl-k-out}
 .rl-e-a{--how-e:linear(0,1 30%,1)}
 .rl-e-b{--how-e:var(--how-eml)}
 .rl-e-c{--how-e:linear(0,0 40%,1 65%,1)}
@@ -149,14 +173,15 @@
 @keyframes rl-k-swup{from{transform:rotate(20.4deg)}}
 @keyframes rl-k-swdn{from{transform:rotate(-20.4deg)}}
 @keyframes rl-k-link{from{transform:scaleY(1.78)}}
-/* 復帰した接極子（svg.ts の armAngle） */
-@keyframes rl-k-arm{from{transform:rotate(13deg)}}
+/* 復帰した接極子 */
+@keyframes rl-k-arm{from{transform:rotate(9deg)}}
 @keyframes rl-k-coil{from{fill:var(--surface);stroke:var(--ink-3)}}
 @keyframes rl-k-wire{from{stroke:var(--ink-3)}}
-@keyframes rl-k-blade{from{stroke:var(--ink)}}
-@keyframes rl-k-cut{from{stroke:var(--lc-on)}}
-@keyframes rl-k-lit{from{fill:var(--surface);stroke:var(--ink-2)}}
-@keyframes rl-k-dim{from{fill:var(--lc-on);stroke:var(--lc-on)}}
+@keyframes rl-k-blade{from{stroke:var(--rl-b0)}}
+@keyframes rl-k-cut{from{stroke:var(--rl-b1,var(--lc-on))}}
+/* 重ねた姿の出し入れ（点いたランプ・電流の通るコイル） */
+@keyframes rl-k-in{from{opacity:0}}
+@keyframes rl-k-out{from{opacity:1}}
 
 /* 動作原理と式の否定の上線 */
 /* 狭い画面: 左右の余白を詰め、入力 2 個までの回路（幅 324）は横にスクロールさせずに収める */

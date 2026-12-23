@@ -1,5 +1,5 @@
 /** 抵抗器を差し込んだ基板と、周りの部品の絵（色の帯や本数では変わらない。DOM に依存しない） */
-import { dd, f1, type Pt } from './solid';
+import { dd, f1, type Pt } from '@lib/gfx/iso';
 
 const YAW = (-17 * Math.PI) / 180,
   PITCH = (38 * Math.PI) / 180,

@@ -11,7 +11,7 @@ export const ALLOWED: Readonly<Record<string, string>> = {
   clustering: 'a-d a-m a-st acc cell cen cross dash dash2 dot grp line lo max pen ring ring2 small sq sqa tint top',
   colorcode: 'a-es bl bt cc cseq csw ctab ctw elist en erow m-es m-q no nx ok pal pal-h r-hit r-ln r-mk r-no rsvg rz x',
   convolution: 'a-fq a-h a-x ghost neg op',
-  counter: 'blur bt bub bx col7 dis dot ha hb hit hp ht ink ledc mk plate res seg7 sm smj tri wv xp xtal',
+  counter: 'blur bt bub bx col7 dis dot ha hb hit hp ht ledc mk res seg7 sm tri wv xp xtal',
   cpu: 'cp-a-cpu cp-a-how cp-a-prog cp-a-snd cp-ah cp-bg cp-bgs cp-bgw cp-big cp-bigl cp-bit cp-blk cp-bsw cp-bt cp-bus cp-busl cp-busn cp-bx cp-cs cp-dot cp-dp cp-dv cp-edm cp-edm2 cp-figw cp-fw cp-grid cp-grp cp-hah cp-hb cp-hbit cp-hbus cp-hg cp-hled cp-hn cp-hrow cp-ht cp-htag cp-htt cp-hw cp-inc cp-irc cp-irk cp-irn cp-lamp cp-lgd cp-ln cp-mini cp-narrow cp-ob cp-obs cp-og cp-opc cp-oph cp-ops cp-plus cp-progs cp-ra cp-rbit cp-rbv cp-rbx cp-rcc cp-rcn cp-row cp-sbar cp-sndl cp-sq cp-sub cp-sw cp-swb cp-swv cp-tag cp-tgb cp-tgd cp-wide cp-wr dash dst fet flash fw na src',
   demosaic: 'a-calc a-img cb cen cn ct fB fG fR z',
   dictionary: 'ds-ob ds-st',
@@ -62,7 +62,7 @@ export const ALLOWED: Readonly<Record<string, string>> = {
   organ:
     'a-midi a-play a-pp a-room a-voice a-wave a-wind band cd-n cd-tabs cdiv cdivs cons cons-h cons-t cpl cst drw ic-v kb-l kb-lt kb-t mkp pick pp-note ppd ppw s-key s-view sdn sdv stop swl vmet wait',
   oscilloscope: 'a-wave st1 st2 xyl',
-  'passive-combination': 'a-sch best clist clr cr cr-h e empty-c exa exf k m-q m-st s-bd s-sh x xc',
+  'passive-combination': 'a-sch best clist clr cr cr-h e empty-c exa exf k m-q m-st x xc',
   'pcb-coil':
     'a-dim a-find a-fr best bot busy c3b c3d c3w cflow coil dah dl dot empty-c ex ext fgrid find-note fr-h ib l1 l2 l3 l4 l6 nocur ov pad pcb side term top tr via vpad',
   pendulum:
@@ -84,7 +84,7 @@ export const ALLOWED: Readonly<Record<string, string>> = {
   'red-black-tree': 'ds-st m-w',
   regex: 'a-eng a-how a-res a-try g1 na o',
   'relay-logic':
-    'arm blade bp bs capg ccn cname cnt coil cref cref2 dot down hitc hlamp hlx iron jn k-b k-g k-r keyb kn kn2 kvv lamp lc ldg lk lref lx mcoil mlb mr mw nm op ov pcap piv pkey pm pring pt ry-a-ckt ry-a-how ry-a-tt ry-bench ry-hint ry-lg ry-lk ry-op ry-sw skey',
+    'blade bp bs capg cname coil cref cref2 dot down hitc jn keyb kn kn2 kvv lamp lc ldg lk lref lx mlb mr nm op ov pkey pm pring pt ry-a-ckt ry-a-how ry-a-tt ry-bench ry-hint ry-lg ry-lk ry-op ry-sw skey',
   reverb: 'a-ir a-room bands edc faces fh fn late pick right rvw scn scn-l tri vd w-hard w-open w-soft',
   'rolling-shutter': 'a-cam a-img a-sub ax bar',
   shading: 'a-fur a-lig a-lob a-sph a-trm',

@@ -3,92 +3,105 @@ import { CHART_LW, CHART_RV, chartCursor, chartGrid, chartWidth, timingChart } f
 import { esc } from '@lib/ui/dom';
 import { type Def, lbOf } from './circuits';
 import { type Circuit, type Contacts, IN_COL, IN_ROW, type Pt, RELAY_BOX } from './net';
+import { battery, blade, button, cable, coil, DEFS, lamp, relay, terminal, toggle } from './parts';
 
 const rd = (v: number): number => Math.round(v * 10) / 10;
 
-/** 折れ線の配線 */
-const wirePath = (pts: readonly Pt[], id: string): string =>
-  `<path class="w" data-w="${id}" d="M${pts.map((p) => p.join(' ')).join('L')}"/>`;
+/** 配線 */
+const wire = (d: string, attr = ''): string => `<path class="w"${attr} d="${d}"/>`;
+const poly = (pts: readonly Pt[]): string => `M${pts.map((p) => p.join(' ')).join('L')}`;
 
 /** 接点の名前。動作で開く側（b）は上線を付ける */
 const cname = (t: string, x: number, y: number, cls: string, ov: boolean, anchor = 'middle'): string =>
   `<text x="${x}" y="${y}" class="${cls}${ov ? ' ov' : ''}" text-anchor="${anchor}">${esc(t)}</text>`;
 
-/** ランプ（丸に ×） */
-export const lamp = (x: number, y: number, r = 12): string =>
-  `<g class="lamp"><circle cx="${x}" cy="${y}" r="${r}" class="lc"/><path d="M${rd(x - r * 0.7)} ${rd(y - r * 0.7)}L${rd(x + r * 0.7)} ${rd(y + r * 0.7)}M${rd(x + r * 0.7)} ${rd(y - r * 0.7)}L${rd(x - r * 0.7)} ${rd(y + r * 0.7)}" class="lx"/></g>`;
-
-/** 小さなリレー（コイルと鉄心と接極子）。原点は左上、幅 56・高さ 44 */
-export function miniRelay(x: number, y: number, id: string): string {
-  let st = '';
-  for (let k = 0; k < 4; k++) st += `<line x1="7" y1="${20 + k * 5}" x2="31" y2="${20 + k * 5}" class="mw"/>`;
-  return `<g class="mr" data-mr="${id}" transform="translate(${x} ${y})"><path class="iron" d="M3 40H53V13H48V36H3Z"/><rect x="6" y="17" width="26" height="20" rx="2" class="mcoil"/>${st}<rect x="15" y="12" width="8" height="5" class="iron"/><g class="marm" transform="rotate(13 50 9)"><rect x="9" y="6.5" width="43" height="5" rx="1" class="arm"/><circle cx="50" cy="9" r="2" class="piv"/></g></g>`;
-}
-/** 接極子の角度（x は 0 復帰・1 動作） */
-export const armAngle = (x: number): string => `rotate(${rd((1 - x) * 13)} 50 9)`;
-
-/** 入力の行（スイッチ・押しボタン、リレーの入力はスイッチから小さなリレーへの線） */
+/** 入力の行（スイッチ・押しボタン。リレーの入力はスイッチから右のリレーのコイルへの線も） */
 function inputs(def: Def, cols: number): string {
+  const [, , w, h] = RELAY_BOX;
   let s = '';
   def.ins.forEach((q, i) => {
-    const x = 18 + (i % cols) * IN_COL,
-      yo = Math.floor(i / cols) * IN_ROW;
-    s += `<g transform="translate(${x} ${yo})">`;
-    if (q.kind === 'push') {
-      s += `<g class="pkey k-${q.col ?? 'g'}" data-key="${q.id}" tabindex="0" role="button" aria-pressed="false" aria-label="${esc(q.lb)}（押している間だけ閉じる）"><circle cx="34" cy="38" r="30" class="hitc"/><circle cx="34" cy="38" r="25" class="pring"/><circle cx="34" cy="38" r="19" class="pcap"/></g><text x="34" y="86" class="kn2" text-anchor="middle">${esc(q.lb)}</text>`;
-    } else {
-      s += `<g class="skey" data-key="${q.id}" tabindex="0" role="switch" aria-checked="false" aria-label="${esc(q.lb)}"><rect x="6" y="14" width="56" height="50" rx="6" class="keyb"/><text x="34" y="36" class="kn" text-anchor="middle">${esc(q.lb)}</text><text x="34" y="55" class="kvv" text-anchor="middle" data-kv="${q.id}">0</text></g>`;
+    s += `<g transform="translate(${18 + (i % cols) * IN_COL} ${Math.floor(i / cols) * IN_ROW})">`;
+    if (q.kind === 'push')
+      s += `<g class="pkey" data-key="${q.id}" tabindex="0" role="button" aria-pressed="false" aria-label="${esc(q.lb)}（押している間だけ閉じる）">${button(q)}</g><text x="34" y="86" class="kn2" text-anchor="middle">${esc(q.lb)}</text>`;
+    else {
+      if (q.kind === 'rel') s += cable(q.id);
+      s += `<g class="skey" data-key="${q.id}" tabindex="0" role="switch" aria-checked="false" aria-label="${esc(q.lb)}">${toggle(q)}</g>`;
       if (q.kind === 'rel')
-        s += `<path d="M62 39H84" class="w kw" data-kw="${q.id}"/>${miniRelay(86, 18, q.id)}<text x="114" y="86" class="mlb" text-anchor="middle">リレー ${esc(q.rn ?? q.lb)}</text>`;
+        s += `${relay(140 - w, 4, q.id)}<text x="${140 - w / 2}" y="${h + 20}" class="mlb" text-anchor="middle">リレー ${esc(q.rn ?? q.lb)}</text>`;
     }
     s += '</g>';
   });
   return s;
 }
 
-/** 回路の図。入力の行・配線・電流の粒の層・接点・負荷・つながる点・電池。粒は接点の刃と端子を隠さないよう、その下に流す */
+/**
+ * 回路の図。下から、入力の行・配線・粒の層（pts）・接点と負荷・接点の上の粒の層（pts2）・つながる点・電池。
+ * 刃は太く、粒を下に通すと途切れて見えるので、接点を通る粒だけ刃の上に流す
+ */
 export function circuitSvg(def: Def, G: Circuit): string {
-  let s = `<svg viewBox="0 0 ${G.W} ${G.H}" class="ry-ckt" role="group" aria-label="${esc(def.name)}の回路" style="max-width:${Math.round(G.W * 1.08)}px">`;
+  /* 1.08 倍を下限に、小さい回路は大きく見せる。幅 600・高さ 740 を超えない範囲で 1.5 倍まで（リレーを縦に積む回路は画面に収まらなくなる） */
+  const mw = Math.round(G.W * Math.max(1.08, Math.min(1.5, 600 / G.W, 740 / G.H)));
+  let s = `<svg viewBox="0 0 ${G.W} ${G.H}" class="ry-ckt" role="group" aria-label="${esc(def.name)}の回路" style="max-width:${mw}px"><defs>${DEFS}</defs>`;
   s += inputs(def, G.cols);
   for (const d of G.D) {
-    if (d.k === 'w') s += wirePath(d.pts, String(d.e));
+    if (d.k === 'w') s += wire(poly(d.pts), ` data-w="${d.e}"`);
     else if (d.k === 'txt') s += `<text x="${d.x}" y="${d.y}" class="mlb" text-anchor="middle">${esc(d.t)}</text>`;
+    else if (d.k === 'c')
+      s += `<g data-ew="${d.e}">${wire(`M${d.x} ${d.y}H${d.x + 8}M${d.x + 48} ${d.y}H${d.x + 56}`)}</g>`;
+    else if (d.k === 'load') {
+      const { x, y, ld } = d,
+        [l, q] = ld.kind === 'lamp' ? [16, 40] : [13, 43];
+      s += `<g data-ew="${d.e}">${wire(`M${x} ${y}H${x + l}M${x + q} ${y}H${x + 56}`)}`;
+      if (ld.kind === 'coilC')
+        s += `<g class="capg">${wire(`M${x + 2} ${y}V${y + 50}H${x + 25}M${x + 31} ${y + 50}H${x + 54}V${y}`)}<path d="M${x + 25} ${y + 40}V${y + 60}M${x + 31} ${y + 40}V${y + 60}" class="bp"/><text x="${x + 28}" y="${y + 76}" class="nm" text-anchor="middle">C</text></g>`;
+      s += '</g>';
+    }
   }
   s += '<g class="pts"></g>';
   for (const d of G.D) {
     if (d.k === 'c') {
       const { x, y, r, t } = d;
-      s += `<g class="cnt" data-e="${d.e}"><path class="w" d="M${x} ${y}H${x + 8}M${x + 48} ${y}H${x + 56}"/><circle cx="${x + 8}" cy="${y}" r="3" class="dot"/><circle cx="${x + 48}" cy="${y}" r="3" class="dot"/><line x1="${x + 8}" y1="${y}" x2="${x + 49}" y2="${y}" class="blade"/>${cname(lbOf(def, r), x + 28, y - 19, 'cref', t === 'b')}</g>`;
+      s += `<g class="cnt" data-e="${d.e}">${terminal(x + 8, y, true)}${terminal(x + 48, y, false)}<g class="blade" transform="translate(${x + 8} ${y})">${blade(41)}</g>${cname(lbOf(def, r), x + 28, y - 21, 'cref', t === 'b')}</g>`;
     } else if (d.k === 'cc') {
       const { com, st, cr } = d,
         nm = lbOf(def, d.r);
       /* 端子の名前は共通の端子と反対の側に。復帰でつながる側（b）は上線 */
       const sd = com[0] < st[0] ? 1 : -1,
         an = sd > 0 ? 'start' : 'end';
-      s += `<g class="ccn" data-cc="${d.eb}"><circle cx="${com[0]}" cy="${com[1]}" r="3" class="dot"/><circle cx="${st[0]}" cy="${st[1]}" r="3" class="dot"/><circle cx="${cr[0]}" cy="${cr[1]}" r="3" class="dot"/><line x1="${com[0]}" y1="${com[1]}" x2="${st[0]}" y2="${st[1]}" class="blade"/>${cname(nm, st[0] + 4 * sd, st[1] - 5, 'cref2', true, an)}${cname(nm, cr[0] + 4 * sd, cr[1] - 5, 'cref2', false, an)}</g>`;
+      s += `<g class="ccn" data-cc="${d.eb}">${terminal(...com, true)}${terminal(...st, false)}${terminal(...cr, false)}<g class="blade" transform="translate(${com[0]} ${com[1]})">${blade(44)}</g>${cname(nm, st[0] + 4 * sd, st[1] - 5, 'cref2', true, an)}${cname(nm, cr[0] + 4 * sd, cr[1] - 5, 'cref2', false, an)}</g>`;
     } else if (d.k === 'load') {
       const { x, y, ld } = d;
       if (ld.kind === 'lamp')
-        s += `<g class="ldg" data-ld="${d.e}"><path class="w" d="M${x} ${y}H${x + 16}M${x + 40} ${y}H${x + 56}"/>${lamp(x + 28, y)}<text x="${x + 28}" y="${y - 18}" class="lref" text-anchor="middle">${esc(ld.lb)}</text></g>`;
+        s += `<g class="ldg" data-ld="${d.e}">${lamp(x + 28, y)}<text x="${x + 28}" y="${y - 21}" class="lref" text-anchor="middle">${esc(ld.lb)}</text></g>`;
       else {
         /* 線の上にコイルの記号、その真上にリレーの絵 */
-        s += `<g class="ldg" data-ld="${d.e}"><path class="w" d="M${x} ${y}H${x + 13}M${x + 43} ${y}H${x + 56}"/>`;
+        s += `<g class="ldg" data-ld="${d.e}">`;
         if (ld.kind === 'coilC')
-          s += `<g class="capg" data-capr="${ld.id}"><path class="w" d="M${x + 2} ${y}V${y + 50}H${x + 25}M${x + 31} ${y + 50}H${x + 54}V${y}"/><path d="M${x + 25} ${y + 40}V${y + 60}M${x + 31} ${y + 40}V${y + 60}" class="bp"/><text x="${x + 28}" y="${y + 76}" class="nm" text-anchor="middle">C</text></g><circle cx="${x + 2}" cy="${y}" r="3.5" class="jn"/><circle cx="${x + 54}" cy="${y}" r="3.5" class="jn"/>`;
-        s += `<rect x="${x + 13}" y="${y - 10}" width="30" height="20" rx="2" class="coil"/><text x="${x + 28}" y="${y + 4.5}" class="cname" text-anchor="middle">${esc(ld.id)}</text>${miniRelay(x + RELAY_BOX[0], y + RELAY_BOX[1], ld.id)}</g>`;
+          s += `<circle cx="${x + 2}" cy="${y}" r="3.5" class="jn"/><circle cx="${x + 54}" cy="${y}" r="3.5" class="jn"/>`;
+        s += `${coil(x, y, esc(ld.id))}${relay(x + RELAY_BOX[0], y + RELAY_BOX[1], ld.id)}</g>`;
       }
     }
   }
+  s += '<g class="pts2"></g>';
   for (const [x, y] of G.J) s += `<circle cx="${x}" cy="${y}" r="3.5" class="jn"/>`;
   for (const [x, y] of G.O) s += `<circle cx="${x}" cy="${y}" r="4" class="op"/>`;
   G.L.forEach(([i, j], k) => {
     const [a, b] = linkEnds(G.D[i], G.D[j], REST);
     s += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" class="lk" data-lk="${k}"/>`;
   });
-  /* 電池（長い板が +）。線の端を隠すように線より上に描く */
-  const [xb, yB] = G.bat;
-  s += `<g class="bat"><line x1="${xb}" y1="${yB - 15}" x2="${xb}" y2="${yB + 15}" class="bp"/><line x1="${xb + 10}" y1="${yB - 8}" x2="${xb + 10}" y2="${yB + 8}" class="bp bs"/><text x="${xb - 5}" y="${yB + 30}" class="pm" text-anchor="middle">+</text></g>`;
-  return `${s}</svg>`;
+  return `${s}<g class="bat">${battery(...G.bat)}</g></svg>`;
+}
+
+/** 切り替えの接点の刃を、軸から先へ向ける。左向きの刃は上下を返し、厚みの暗い面を下に保つ */
+export function aimBlade(g: Element, com: Pt, tip: Pt): void {
+  const dx = tip[0] - com[0],
+    dy = tip[1] - com[1];
+  g.setAttribute(
+    'transform',
+    `translate(${com[0]} ${com[1]}) rotate(${rd((Math.atan2(dy, dx) * 180) / Math.PI)})${dx < 0 ? ' scale(1 -1)' : ''}`,
+  );
+  const len = rd(Math.hypot(dx, dy)).toFixed(1);
+  for (const l of g.children) l.setAttribute('x2', len);
 }
 
 /** 動いていないリレーの接点 */
@@ -97,7 +110,7 @@ const REST: Contacts = () => ({ a: false, b: true, x: 0 });
 /** 同じリレーの接点をつなぐ点線の両端。上は刃の中ほど。下の接点の上に名前があれば、名前に重ねずその上で止める */
 export function linkEnds(a: Circuit['D'][number], b: Circuit['D'][number], cs: Contacts): [Pt, Pt] {
   const p = bladeMid(a, cs);
-  return [p, b.k === 'c' ? [p[0], b.y - 35] : bladeMid(b, cs)];
+  return [p, b.k === 'c' ? [p[0], b.y - 38] : bladeMid(b, cs)];
 }
 
 /** 刃の中ほど */

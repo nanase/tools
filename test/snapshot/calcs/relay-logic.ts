@@ -1,10 +1,10 @@
 /**
- * relay-logic の計算の固定。circuits（23 の回路の定義）・net（接点の網から図と辺を組み立てる・電流の通り道・真理値表）・sim（リレーを時間で進める）・svg（回路と時間の図の文字列）。
+ * relay-logic の計算の固定。circuits（23 の回路の定義）・net（接点の網から図と辺を組み立てる・電流の通り道・真理値表）・parts（ランプと立体のリレーの絵）・sim（リレーを時間で進める）・svg（回路と時間の図の文字列）。
  * リレー 1 個の動き（relay.ts）は sim から通る。SVG は座標を丸めた文字列の長さとハッシュで固定する。
  * audio・sfx（音）・how（しくみの小さな図）・client は対象外
  */
 import { createHash } from 'node:crypto';
-import { DEF, DEFS, GROUPS, lbOf } from '../../../src/tools/relay-logic/circuits';
+import { circuitOf, DEF, DEFS, GROUPS, lbOf } from '../../../src/tools/relay-logic/circuits';
 import {
   buildCircuit,
   type Circuit,
@@ -16,26 +16,24 @@ import {
   loadsOn,
   RELAY_BOX,
 } from '../../../src/tools/relay-logic/net';
+import { armature, lamp, relay } from '../../../src/tools/relay-logic/parts';
 import { Sim } from '../../../src/tools/relay-logic/sim';
 import {
-  armAngle,
   bladeAngle,
   type ChartRow,
   ccTip,
   chartSvg,
   circuitSvg,
   flowRuns,
-  lamp,
   legendHtml,
   linkEnds,
-  miniRelay,
 } from '../../../src/tools/relay-logic/svg';
 import { roundNums, type Scenes, str } from '../support';
 
 /** 値の JSON のハッシュ（構造の変化を見つける） */
 const hash = (v: unknown): string => createHash('sha1').update(JSON.stringify(v)).digest('hex').slice(0, 10);
 
-const build = (id: string): Circuit => buildCircuit(DEF[id].rungs, DEF[id].ins.length);
+const build = (id: string): Circuit => circuitOf(DEF[id]);
 const ids = DEFS.map((d) => d.id);
 const isSeq = (id: string): boolean => DEF[id].g === 'seq';
 
@@ -129,7 +127,7 @@ const scenes: Scenes = {
       }),
     ),
   'net/buildCircuit 入力なし・段なしの境目': () => {
-    const G = buildCircuit(DEF.and.rungs, 0);
+    const G = buildCircuit(DEF.and.rungs, 0, false);
     return { W: G.W, H: G.H, top: G.top, cols: G.cols, E: G.E.length };
   },
   'net/定数': () => ({ IN_COL, IN_ROW, RELAY_BOX }),
@@ -336,10 +334,10 @@ const scenes: Scenes = {
       }),
     ),
   'svg/legendHtml': () => Object.fromEntries(ids.map((id) => [id, str(legendHtml(DEF[id], build(id)))])),
-  'svg/lamp miniRelay armAngle': () => ({
-    lamp: [lamp(10, 20), lamp(10.123456, 20.987654, 8)],
-    mini: miniRelay(5, 7, 'R1'),
-    arm: [0, 0.25, 0.5, 1].map(armAngle),
+  'parts/lamp relay armature': () => ({
+    lamp: lamp(10, 20),
+    relay: str(relay(5, 7, 'R1')),
+    arm: [0, 0.25, 0.5, 1].map((x) => str(armature(x))),
   }),
   'svg/linkEnds': () => {
     const out: unknown[] = [];

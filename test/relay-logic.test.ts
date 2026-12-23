@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { DEF, DEFS } from '../src/tools/relay-logic/circuits';
-import { buildCircuit, conduct, ideal, loadsOn, type Pt, RELAY_BOX } from '../src/tools/relay-logic/net';
+import { circuitOf, DEF, DEFS } from '../src/tools/relay-logic/circuits';
+import { type Circuit, conduct, ideal, loadsOn, type Pt, RELAY_BOX } from '../src/tools/relay-logic/net';
 import { Sim } from '../src/tools/relay-logic/sim';
 import { flowRuns } from '../src/tools/relay-logic/svg';
 
@@ -28,7 +28,7 @@ const want: Record<string, (v: Record<string, number>) => number[]> = {
 describe('組み合わせ回路の真理値表', () => {
   for (const d of DEFS.filter((x) => x.g !== 'seq'))
     it(d.id, () => {
-      const G = buildCircuit(d.rungs, d.ins.length);
+      const G = circuitOf(d);
       const lds = G.E.map((e, i) => [e, i] as const).filter(([e]) => e.k === 'load');
       const n = d.ins.length;
       for (let k = 0; k < 1 << n; k++) {
@@ -48,7 +48,7 @@ describe('組み合わせ回路の真理値表', () => {
 describe('電流の通る線', () => {
   it('ランプが点けば電池から − までつながり、消えれば何も光らない', () => {
     for (const d of DEFS.filter((x) => x.g !== 'seq')) {
-      const G = buildCircuit(d.rungs, d.ins.length);
+      const G = circuitOf(d);
       const n = d.ins.length;
       for (let k = 0; k < 1 << n; k++) {
         const v: Record<string, number> = {};
@@ -66,7 +66,7 @@ describe('電流の通る線', () => {
   });
   it('XOR で A だけ 1 のとき、行き止まりの線は光らない', () => {
     const d = DEF.xor,
-      G = buildCircuit(d.rungs, 2);
+      G = circuitOf(d);
     const on = conduct(G, ideal({ A: 1, B: 0 }));
     const wires = G.E.map((e, i) => [e, i] as const).filter(([e]) => e.k === 'w');
     expect(wires.some(([, i]) => !on.has(i))).toBe(true);
@@ -74,12 +74,12 @@ describe('電流の通る線', () => {
 });
 
 /** 線分の並び（線の辺だけ） */
-const segsOf = (G: ReturnType<typeof buildCircuit>): [Pt, Pt][] =>
+const segsOf = (G: Circuit): [Pt, Pt][] =>
   G.D.flatMap((d) => (d.k === 'w' ? d.pts.slice(1).map((p, i) => [d.pts[i], p] as [Pt, Pt]) : []));
 const key = (p: Pt) => `${p[0]},${p[1]}`;
 
 describe('図の形', () => {
-  const all = DEFS.map((d) => [d, buildCircuit(d.rungs, d.ins.length)] as const);
+  const all = DEFS.map((d) => [d, circuitOf(d)] as const);
   it('線の端は別の線の途中に載らない（つながる所は必ず端どうし）', () => {
     for (const [d, G] of all) {
       const ss = segsOf(G);
@@ -97,7 +97,7 @@ describe('図の形', () => {
     expect(J('and')).toEqual([]);
     expect(J('or')).toHaveLength(2);
     /* XOR の X の交点（線どうしが交わるだけ）には打たない */
-    const G = buildCircuit(DEF.xor.rungs, 2);
+    const G = circuitOf(DEF.xor);
     const ss = segsOf(G).filter(([a, b]) => a[0] !== b[0] && a[1] !== b[1]);
     expect(ss.length).toBe(2);
     const [[a, b]] = ss;
@@ -105,7 +105,7 @@ describe('図の形', () => {
     expect(G.J.some((p) => Math.abs(p[0] - xm) < 2)).toBe(false);
   });
   it('どこにもつながらない端は XOR などにだけある', () => {
-    const O = (id: string) => buildCircuit(DEF[id].rungs, DEF[id].ins.length).O.length;
+    const O = (id: string) => circuitOf(DEF[id]).O.length;
     expect(O('xor')).toBe(1);
     expect(O('xnor')).toBe(1);
     expect(O('and')).toBe(0);
@@ -114,7 +114,7 @@ describe('図の形', () => {
   });
   it('同じリレーの接点が縦に並ぶ所だけ点線でつなぐ', () => {
     const links = (id: string) => {
-      const G = buildCircuit(DEF[id].rungs, DEF[id].ins.length);
+      const G = circuitOf(DEF[id]);
       return G.L.map(([i, j]) => {
         const a = G.D[i],
           b = G.D[j];
@@ -185,7 +185,7 @@ function hold(s: Sim, id: string, v: number, ms = 60): void {
 describe('順序回路', () => {
   const mk = (id: string) => {
     const d = DEF[id];
-    const s = new Sim(d, buildCircuit(d.rungs, d.ins.length));
+    const s = new Sim(d, circuitOf(d));
     s.settle();
     return s;
   };
@@ -268,7 +268,7 @@ describe('順序回路', () => {
   });
   it('遅れて切れる回路: コンデンサの枝とコイルの線が 1 つの輪になる', () => {
     const d = DEF.offd,
-      runs = flowRuns(buildCircuit(d.rungs, d.ins.length));
+      runs = flowRuns(circuitOf(d));
     const cap = runs.filter((r) => r.cap === 'R1'),
       coil = runs.filter((r) => r.coil === 'R1');
     expect(cap).toHaveLength(2);
@@ -290,7 +290,7 @@ describe('順序回路', () => {
 describe('リレー', () => {
   it('a 接点は動作時間ほどで閉じ、閉じた直後に跳ねる', () => {
     const d = DEF.and;
-    const s = new Sim(d, buildCircuit(d.rungs, 2));
+    const s = new Sim(d, circuitOf(d));
     s.settle();
     const t0 = s.t;
     s.set('B', 1);

@@ -340,6 +340,8 @@ let paintRaf = 0;
 function paint(): void {
   if (!paintRaf) paintRaf = requestAnimationFrame(render);
 }
+/** いま #cmbw に出している図 */
+let figShown = '';
 function render(): void {
   paintRaf = 0;
   if (!RUN) return;
@@ -380,12 +382,14 @@ function render(): void {
       : `<p class="empty-c">${r.st === 'run' || r.st === 'wait' ? '探索しています…' : r.st === 'none' ? '使える値がありません。範囲か E 系列を変えてください' : 'まだ候補がありません'}</p>`,
   );
   /* 回路がないときも、回路図と同じ縦横比の枠を取っておく */
-  html(
-    '#cmbw',
-    c
-      ? circuitSvg(c, RUN.ty)
-      : `<p class="empty-c" style="aspect-ratio:${BOX_W} / ${BOX_H}">組み合わせが見つかると、ここに回路を描きます</p>`,
-  );
+  const fig = c
+    ? circuitSvg(c, RUN.ty)
+    : `<p class="empty-c" style="aspect-ratio:${BOX_W} / ${BOX_H}">組み合わせが見つかると、ここに回路を描きます</p>`;
+  /* 探索の途中経過のたびに呼ばれる。図の要素が多いので、同じ図は書き直さない */
+  if (fig !== figShown) {
+    html('#cmbw', fig);
+    figShown = fig;
+  }
   /* 代入した式 */
   const X = `<msub><mi>${T.s}</mi><mi mathvariant="normal">T</mi></msub>`,
     t = RUN.t;

@@ -69,5 +69,3 @@ button.cr:focus-visible{outline-offset:-2px}
 /* 組み合わせの回路（計算結果の下）。枠の大きさは本数・つなぎ方によらず同じ */
 .cmb-w{padding:10px 0 2px;border-top:1px solid var(--line)}
 .cmb-w .sch{max-width:none}
-.s-bd{stroke-width:1}
-.s-sh{fill:url(#bdsh);pointer-events:none}
