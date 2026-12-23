@@ -71,6 +71,9 @@ const soften = (l: Light, sun: number, amb: number, dir = l.sunDir): Light => ({
   ambGround: [l.ambGround[0] * amb, l.ambGround[1] * amb, l.ambGround[2] * amb],
 });
 
+/** 音源と聞き手の姿の、横幅の半分 [px] */
+const CORE = 9;
+
 /** 図に書く名前。half は字の幅の半分 [px] */
 interface Name {
   t: string;
@@ -199,32 +202,47 @@ export class SolidView {
     return 58 * (this.w < 620 ? 0.86 : 1);
   }
 
+  /**
+   * 押した所の物。重なる物は、描いた姿に一番近い物を選ぶ。
+   * 音源は小さいので、姿の外 CORE〜18 px もつかめるが、そこに障害物の姿があれば障害物を選ぶ
+   */
   hit(px: number, py: number, srcs: readonly Placed[], lis: Listener, obs: readonly Obstacle[] = []): Hit {
     const { cam, S } = this;
-    /** 足元から頭までの、縦に長い範囲 */
-    const on = (x: number, y: number, tall: number, r: number): boolean => {
+    let best: Hit = null,
+      gap = Infinity;
+    /** 姿までの距離 d [px] の候補 */
+    const offer = (h: Hit, d: number): void => {
+      if (d < gap) {
+        gap = d;
+        best = h;
+      }
+    };
+    /** 足元から頭までの、縦に長い姿。半径 r の内側ならつかめる */
+    const body = (h: Hit, x: number, y: number, tall: number, r: number): void => {
       const [ax, ay] = cam.at(x, y, 0),
         [, ty] = cam.at(x, y, tall * S),
-        cy = Math.max(Math.min(ay, ty), Math.min(Math.max(ay, ty), py));
-      return Math.hypot(px - ax, py - cy) < r;
+        d = Math.hypot(px - ax, py - Math.max(Math.min(ay, ty), Math.min(Math.max(ay, ty), py)));
+      /* 姿の中どうしでは、中心に近いほうを選ぶ */
+      if (d < r) offer(h, Math.max(0, d - CORE) + d * 1e-4);
     };
-    for (let i = srcs.length - 1; i >= 0; i--)
-      if (on(srcs[i].x, srcs[i].y, tallOf(srcs[i].sound, this.around) * 0.8, 18)) return { kind: 'src', i };
-    if (on(lis.x, lis.y, 1, 17)) return { kind: 'move' };
-    /* 向きの輪の中に障害物が入ることがあるので、取っ手、障害物、輪の順に見る */
-    const [wx, wy] = this.toWorld(px, py),
-      [kx, ky] = this.knob(lis);
-    if (Math.hypot(px - kx, py - ky) < 12) return { kind: 'turn' };
-    const m = 5 / cam.k;
-    for (let i = obs.length - 1; i >= 0; i--) {
-      const o = obs[i];
-      /* 床の上の形か、前の面・上の面 */
+    srcs.forEach((s, i) => {
+      body({ kind: 'src', i }, s.x, s.y, tallOf(s.sound, this.around) * 0.8, 18);
+    });
+    body({ kind: 'move' }, lis.x, lis.y, 1, 17);
+    const [kx, ky] = this.knob(lis),
+      k = Math.hypot(px - kx, py - ky);
+    if (k < 12) offer({ kind: 'turn' }, Math.max(0, k - CORE) + k * 1e-4);
+    obs.forEach((o, i) => {
+      /* 前の面と上の面。姿の中どうしでは、手前の障害物を選ぶ */
       const [x0, y0] = cam.at(o.x - o.w / 2, o.y - o.d / 2, 0),
         [x1] = cam.at(o.x + o.w / 2, o.y - o.d / 2, 0),
-        [, y1] = cam.at(o.x, o.y + o.d / 2, o.h);
-      if (px >= x0 - 5 && px <= x1 + 5 && py <= y0 + 5 && py >= y1 - 5) return { kind: 'obs', i };
-      if (Math.abs(wx - o.x) <= o.w / 2 + m && Math.abs(wy - o.y) <= o.d / 2 + m) return { kind: 'obs', i };
-    }
+        [, y1] = cam.at(o.x, o.y + o.d / 2, o.h),
+        d = Math.max(x0 - px, px - x1, y1 - py, py - y0, 0);
+      if (d <= 5) offer({ kind: 'obs', i }, d + 0.01 - y0 * 1e-6);
+    });
+    if (best) return best;
+    /* 向きの輪の中に障害物が入ることがあるので、輪は最後に見る */
+    const [wx, wy] = this.toWorld(px, py);
     return Math.hypot(wx - lis.x, wy - lis.y) * cam.k < this.ring + 14 ? { kind: 'turn' } : null;
   }
   /** 向きの輪の取っ手の場所 [px] */
