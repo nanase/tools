@@ -33,7 +33,7 @@ export const ALLOWED: Readonly<Record<string, string>> = {
     'a-body a-chd a-midi a-neck a-pk a-play a-room a-wave band chd chd-keys ck ck-s ckb cnx cnx-e cq cv-seg cv-shape est ky mkp neck nkw ny pbtns pick pl-bar sm stw wd',
   halo: 'a-cloud a-cry a-e a-m a-ph a-ray a-s a-sun a-view add fs-cap fs-map fs-p fs-sec fs-v hls hv hv-msg ld ln nofig ph-meta ph-pair ph-pick ph-sim phs popc round v-rate xar xar1 xc xcap xe xf xfe xh xhz xin xn xnone xout xray xs',
   handwriting: 'ar bar blank diff flash k kl nodata p top',
-  i2c: 'i2-addr i2-f2 i2-hB i2-hO i2-hZ i2-mk i2-sq i2-sq-m i2-sq-m2 i2-sq-s s',
+  i2c: 'i2-addr i2-hB i2-hO i2-hZ i2-mk i2-sq i2-sq-m i2-sq-m2 i2-sq-s s',
   iir: 'a-coef a-fr a-pz a-tm axl bagrid batab c-a c-b ctab iin m1 m2 mk0 msk mskl mul ng ok oob pm presp pz pzf pzw qtab stz tblw uc zm',
   'image-convolution':
     'a-img a-ker a-mag cen dash grp ibar ic-btn ic-mg ic-msg ic-st ic-stage ic-sw kbox kch kmeta kov krow kspec kwrap lbl loupe lsum mc med nc ov-img ov-out ov-scan ov-win px sumline terms z',

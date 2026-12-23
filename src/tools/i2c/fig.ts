@@ -1,12 +1,13 @@
-/** I2C のページの図（canvas）: 配線図・波形・解読の帯。色はサイトとページの変数から読む */
+/** I2C のページの図（canvas）: バスの図・波形・解読の帯。色はサイトとページの変数から読む */
 
 import { hex } from '@lib/bus/format';
 import { timeAtX, zoomWin as zoomWindow } from '@lib/bus/wave';
-import { mix } from '@lib/gfx/color';
+import { parseRgb } from '@lib/gfx/color';
 import { surface } from '@lib/gfx/wave-canvas';
 import { cssVars } from '@lib/ui/theme';
-import { bin, DEVS, devState, type Frame, idxAt, type Role, roleOf, type Sim, SLAVE0 } from './bus';
-import { drawIcon, type IconId } from './icons';
+import { type Frame, type Role, roleOf, type Sim } from './bus';
+import { busView } from './bus-view';
+import { drawScene } from './scene';
 
 const COL = {
   ch1: '',
@@ -22,11 +23,11 @@ const COL = {
   m: '',
   s: '',
   m2: '',
-  low: '',
   onm: '',
   ons: '',
   mono: 'monospace',
   sans: 'sans-serif',
+  dark: true,
 };
 export function readCols(root: Element): void {
   const v = cssVars(root);
@@ -44,11 +45,11 @@ export function readCols(root: Element): void {
     m: v('--bus-m'),
     s: v('--bus-s'),
     m2: v('--i2-m2'),
-    low: v('--i2-low'),
     onm: v('--bus-on-m'),
     ons: v('--bus-on-s'),
     mono: v('--mono') || 'monospace',
     sans: v('--sans') || 'sans-serif',
+    dark: parseRgb(v('--screen') || '#000')[0] < 128,
   });
 }
 const font = (g: CanvasRenderingContext2D, px: number, w = 500, mono = false) => {
@@ -375,243 +376,9 @@ export function drawZoom(c: HTMLCanvasElement, s: Sim, pt: number): void {
   });
 }
 
-/* ---------- 配線図 ---------- */
-/** 宛先の照合に使う、今の区切りまでに受け取ったビット */
-function heard(s: Sim, pt: number, addrOnly: boolean): { bits: number[]; addr: boolean } {
-  let f: Frame | null = null;
-  for (const x of s.frames) {
-    if (x.t0 > pt) break;
-    if (x.k === 'addr' || (!addrOnly && (x.k === 'data' || x.k === 'junk'))) f = x;
-    if (x.k === 'S' || x.k === 'Sr') f = null;
-  }
-  return { bits: (f?.bits ?? []).filter((b) => b.t <= pt).map((b) => b.v), addr: f?.k === 'addr' };
-}
-
-/**
- * 電源・プルアップ抵抗・2 本の線と、線にぶら下がる機器。機器ごとに 2 つのスイッチ（オープンドレインの出力）があり、
- * 閉じると線を Low へ下げる。線の色は電圧（High で明るく、Low で暗く）
- */
+/* ---------- バスの図 ---------- */
+/** 電源・プルアップ抵抗・2 本の線と、線にぶら下がる機器 */
 export function drawBus(c: HTMLCanvasElement, s: Sim, pt: number): void {
   const sf = surface(c);
-  if (!sf) return;
-  sf.g.clearRect(0, 0, sf.w, sf.h);
-  const { g, w, h } = sf,
-    i = idxAt(s, pt),
-    vdd = s.c.vdd,
-    narrow = w < 560;
-  const Y = { rail: 18, sda: 42, scl: 60, box: 74 },
-    bh = h - Y.box - 2;
-  const devs: { i: number; icon: IconId; label: string; name: string; a?: number }[] = [
-    { i: 0, icon: 'm', label: `→${hex(s.c.addr)}`, name: s.c.multi ? 'マスタ 1' : 'マスタ' },
-  ];
-  if (s.c.multi) devs.push({ i: 1, icon: 'm', label: `→${hex(s.masters[1]?.addr ?? 0)}`, name: 'マスタ 2' });
-  DEVS.forEach((d, j) => {
-    devs.push({ i: SLAVE0 + j, icon: d.k, label: hex(d.a), name: d.name, a: d.a });
-  });
-  const xL = 52,
-    xR = w - 6,
-    gap = narrow ? 5 : 10,
-    bw = (xR - xL - gap * (devs.length - 1)) / devs.length;
-  const vA = s.vSda[i] ?? vdd,
-    vC = s.vScl[i] ?? vdd,
-    mA = s.dSda[i] ?? 0,
-    mC = s.dScl[i] ?? 0;
-  const lineCol = (v: number, col: string) => mix(COL.low, col, Math.max(0, Math.min(1, v / vdd)));
-
-  /* 電源とプルアップ抵抗 */
-  g.strokeStyle = COL.sink;
-  g.lineWidth = 2;
-  g.beginPath();
-  g.moveTo(6, Y.rail);
-  g.lineTo(xR, Y.rail);
-  g.stroke();
-  font(g, 12, 700);
-  g.fillStyle = COL.sink;
-  g.textAlign = 'left';
-  g.textBaseline = 'bottom';
-  g.fillText(`VDD ${vdd} V`, 6, Y.rail - 3);
-  const res = (x: number, y1: number, col: string) => {
-    const a = Y.rail + 4,
-      b = y1 - 4,
-      n = 6;
-    g.strokeStyle = col;
-    g.lineWidth = 2;
-    g.beginPath();
-    g.moveTo(x, Y.rail);
-    g.lineTo(x, a);
-    for (let k = 0; k < n; k++) g.lineTo(x + (k % 2 ? -4 : 4), a + ((k + 0.5) / n) * (b - a));
-    g.lineTo(x, b);
-    g.lineTo(x, y1);
-    g.stroke();
-  };
-  res(14, Y.sda, lineCol(vA, COL.ch2));
-  res(30, Y.scl, lineCol(vC, COL.ch1));
-  for (const [k, y, v, col, x0] of [
-    ['SDA', Y.sda, vA, COL.ch2, 14],
-    ['SCL', Y.scl, vC, COL.ch1, 30],
-  ] as const) {
-    g.strokeStyle = lineCol(v, col);
-    g.lineWidth = 4;
-    g.beginPath();
-    g.moveTo(x0, y);
-    g.lineTo(xR, y);
-    g.stroke();
-    font(g, 13, 700, true);
-    g.fillStyle = col;
-    g.textAlign = 'left';
-    g.textBaseline = 'bottom';
-    g.fillText(k, 36, y - 3);
-    g.textAlign = 'right';
-    g.fillText(`${v.toFixed(2)} V`, xR, y - 3);
-  }
-
-  const hd = heard(s, pt, false),
-    ha = heard(s, pt, true);
-  devs.forEach((d, k) => {
-    const bx = xL + k * (bw + gap),
-      by = Y.box,
-      st = devState(s, d.i, pt),
-      isM = d.i < SLAVE0,
-      role: Role = d.i === 1 ? 'm2' : isM ? 'm' : 's',
-      rc = roleColor(role);
-    const off = st === 'skip' || st === 'lost';
-    g.globalAlpha = off ? 0.45 : 1;
-    /* 通信している機器（宛先のスレーブと、送っているマスタ）は枠を太くし、地を薄く塗る */
-    const hot = st === 'match' || st === 'hold' || (isM && st === 'busy');
-    g.fillStyle = hot ? mix(COL.surface, rc, 0.14) : COL.surface;
-    g.fillRect(bx, by, bw, bh);
-    g.strokeStyle = hot ? rc : COL.grid2;
-    g.lineWidth = hot ? 2.5 : 1.2;
-    if (st === 'skip') g.setLineDash([4, 3]);
-    g.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh - 1);
-    g.setLineDash([]);
-    /* スイッチ: 線から下りて、閉じると地（GND）へつながる */
-    const sw = (sx: number, ly: number, pulled: boolean, v: number, col: string) => {
-      const lc = lineCol(v, col),
-        p = by + 5,
-        q = by + 17;
-      if (pulled) {
-        /* 線を下げている経路（線→スイッチ→地）を機器の色で囲む */
-        g.save();
-        g.globalAlpha *= 0.3;
-        g.fillStyle = rc;
-        g.beginPath();
-        g.roundRect(sx - 8, ly - 7, 16, q + 13 - ly, 5);
-        g.fill();
-        g.restore();
-      }
-      g.fillStyle = pulled ? rc : lc;
-      g.beginPath();
-      g.arc(sx, ly, pulled ? 5 : 3.5, 0, 2 * Math.PI);
-      g.fill();
-      g.strokeStyle = pulled ? rc : lc;
-      g.lineWidth = pulled ? 3 : 2;
-      g.beginPath();
-      g.moveTo(sx, ly);
-      g.lineTo(sx, p);
-      g.stroke();
-      g.strokeStyle = pulled ? rc : COL.sink;
-      g.lineWidth = pulled ? 3.5 : 2;
-      g.beginPath();
-      g.moveTo(sx, p);
-      if (pulled) g.lineTo(sx, q);
-      else g.lineTo(sx + 7, q - 2);
-      g.stroke();
-      g.strokeStyle = pulled ? rc : COL.sink;
-      g.lineWidth = 2;
-      g.beginPath();
-      g.moveTo(sx - 6, q + 1);
-      g.lineTo(sx + 6, q + 1);
-      g.moveTo(sx - 3, q + 5);
-      g.lineTo(sx + 3, q + 5);
-      g.stroke();
-    };
-    sw(bx + bw * 0.3, Y.sda, ((mA >> d.i) & 1) === 1, vA, COL.ch2);
-    sw(bx + bw * 0.7, Y.scl, ((mC >> d.i) & 1) === 1, vC, COL.ch1);
-    /* 図柄とアドレス */
-    const iy = by + 27,
-      is = narrow ? 18 : 22;
-    drawIcon(g, d.icon, bx + 6, iy, is, isM ? rc : COL.ink);
-    if (d.i === 1) {
-      font(g, 11, 700);
-      g.fillStyle = rc;
-      g.textAlign = 'center';
-      g.textBaseline = 'middle';
-      g.fillText('2', bx + 6 + is / 2, iy + is / 2);
-    }
-    font(g, narrow ? 12 : 15, 700, true);
-    g.fillStyle = isM ? rc : COL.ink;
-    g.textAlign = 'left';
-    g.textBaseline = 'middle';
-    /* アドレス（入らなければ文字を縮める） */
-    const lw = g.measureText(d.label).width,
-      lroom = bw - is - 14;
-    g.save();
-    g.translate(bx + 10 + is, iy + is / 2);
-    if (lw > lroom) g.scale(lroom / lw, 1);
-    g.fillText(d.label, 0, 0);
-    g.restore();
-    /* 機器の名前（入らなければ文字を縮める） */
-    font(g, narrow ? 12 : 13, 700);
-    const nw = g.measureText(d.name).width,
-      room = bw - 12;
-    g.fillStyle = isM ? rc : COL.ink;
-    g.save();
-    g.translate(bx + 6, iy + is + 10);
-    if (nw > room) g.scale(room / nw, 1);
-    g.fillText(d.name, 0, 0);
-    g.restore();
-    /* 状態の印（右上） */
-    const badge: [IconId, string] | null =
-      st === 'match'
-        ? ['ok', COL.s]
-        : st === 'hold'
-          ? ['hold', COL.s]
-          : st === 'lost'
-            ? ['lost', COL.warn]
-            : st === 'done'
-              ? s.res === 'ok' || d.i === 1
-                ? ['ok', rc]
-                : ['lost', COL.warn]
-              : null;
-    if (badge && bw > 60) drawIcon(g, badge[0], bx + bw - (narrow ? 16 : 20), by + 4, narrow ? 12 : 15, badge[1], 2.4);
-    /* ビットの列: スレーブは自分のアドレスを薄く置き、届いたビットで上書きする（違えば赤） */
-    const n = 8,
-      cw = Math.min(17, (bw - 10) / n),
-      cy = by + bh - 26,
-      x0 = bx + (bw - cw * n) / 2,
-      digits = cw >= 12;
-    const mine = d.a !== undefined ? bin(d.a, 7) : '';
-    const bits = !isM && st === 'skip' ? ha.bits : hd.bits,
-      cmp = !isM && (hd.addr || st === 'skip');
-    for (let b = 0; b < n; b++) {
-      const cx = x0 + b * cw,
-        has = b < bits.length,
-        exp = cmp && b < 7 ? Number(mine[b]) : null,
-        bad = has && exp !== null && bits[b] !== exp;
-      g.strokeStyle = bad ? COL.warn : COL.grid2;
-      g.lineWidth = 1;
-      g.strokeRect(cx + 0.5, cy + 0.5, cw - 2, 20);
-      if (digits) {
-        font(g, 13, 700, true);
-        g.textAlign = 'center';
-        g.textBaseline = 'middle';
-        if (has) {
-          g.fillStyle = bad ? COL.warn : COL.ink;
-          g.fillText(String(bits[b]), cx + cw / 2 - 0.5, cy + 11);
-        } else if (exp !== null || (!isM && b < 7 && st === 'idle' && !hd.bits.length)) {
-          g.fillStyle = COL.grid2;
-          g.fillText(mine[b] ?? '', cx + cw / 2 - 0.5, cy + 11);
-        }
-      } else if (has && bits[b]) {
-        g.fillStyle = bad ? COL.warn : COL.ink;
-        g.fillRect(cx + 2, cy + 3, cw - 6, 15);
-      } else if (has && bad) {
-        g.strokeStyle = COL.warn;
-        g.lineWidth = 2;
-        g.strokeRect(cx + 2.5, cy + 3.5, cw - 7, 13);
-      }
-    }
-    g.globalAlpha = 1;
-  });
+  if (sf) drawScene(sf.g, sf.w, sf.h, busView(s, pt), COL);
 }
