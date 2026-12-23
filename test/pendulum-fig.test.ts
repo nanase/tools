@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
+import { hull, inside, View } from '../src/lib/gfx/view3d';
 import { Figure, type Geo } from '../src/tools/pendulum/fig';
-import { hull, inside, View } from '../src/tools/pendulum/view3d';
 import { type FakeEl, installDom } from './snapshot/support';
 
 beforeAll(installDom);

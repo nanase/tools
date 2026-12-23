@@ -10,15 +10,18 @@ import { $, $$, setHtml as html, setText as txt } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
-import { errSvg, gaussSvg, phaseSvg, step125, trackSvg } from './fig';
+import { errSvg, gaussSvg, phaseSvg, step125 } from './fig';
 import { qDwna, type Sym, steady } from './kf';
 import { FILT, type FiltKey, facText, SCENES, TRUE, type TrueKey } from './params';
 import { type Phase, type Setup, SPAN, Tracker } from './sim';
+import { Track } from './track';
 
 initToolPage();
 
 const DASH = '—';
 const num = (v: number, sig = 4) => plain(v, sig, true);
+
+const track = new Track($<SVGSVGElement>('#k-trk'));
 
 /* ---------- 入力 ---------- */
 type Key = TrueKey | FiltKey;
@@ -108,6 +111,31 @@ function camTarget(): typeof cam {
     hv: Math.max(hv0, Math.abs(w.v - m[1]) * 1.25),
   };
 }
+/** 線路の図に出す本当の位置・推定・標準偏差 */
+const shown = { tru: 0, est: 0, sd: 0 };
+function shownTarget(): typeof shown {
+  if (!tr) return shown;
+  const est = tr.phase === 'upd' ? tr.f : tr.f.pri;
+  return { tru: tr.w.p, est: est.x[0], sd: Math.sqrt(est.P[0]) };
+}
+/**
+ * 線路の図の動きを今の値へ寄せる。再生中は観測の間隔の半分か 0.12 秒の短い方で 99 % まで寄せ、次の観測までは今の値で止める。
+ * 観測のたびに値が変わることが見えるようにするため。止めているときは常に今の値と同じにする。動いたら true
+ */
+function follow(dt: number): boolean {
+  if (!tr) return false;
+  const t = shownTarget(),
+    /* 1 コマのあとに残す差の割合 */
+    rest = running && !RM.matches ? 0.01 ** (dt / Math.min(tr.u.T / Number(spdCh.value) / 2, 0.12)) : 0;
+  let moving = false;
+  for (const k of ['tru', 'est', 'sd'] as const) {
+    const d = t[k] - shown[k];
+    if (d) moving = true;
+    /* 1 mm（図の 0.1 px）より近ければ合わせる */
+    shown[k] = t[k] - (Math.abs(d * rest) > 1e-3 ? d * rest : 0);
+  }
+  return moving;
+}
 
 /* ---------- 描く ---------- */
 const PH_TEXT: Record<Phase, string> = {
@@ -117,8 +145,10 @@ const PH_TEXT: Record<Phase, string> = {
 };
 function draw(snap = false): void {
   if (!tr) return;
-  const t = camTarget();
-  if (snap) Object.assign(cam, t);
+  if (snap) {
+    Object.assign(cam, camTarget());
+    Object.assign(shown, shownTarget());
+  }
   const f = tr.f,
     w = tr.w,
     ph = tr.phase,
@@ -126,14 +156,7 @@ function draw(snap = false): void {
     est = post ?? f.pri,
     R = tr.R(),
     showObs = ph !== 'pred' && Number.isFinite(tr.z);
-  $('#k-trk').innerHTML = trackSvg({
-    cam: cam.p,
-    span: 6,
-    tru: w.p,
-    est: est.x[0],
-    sd: Math.sqrt(est.P[0]),
-    zs: tr.zs,
-  });
+  track.draw({ cam: cam.p, ...shown, zs: tr.zs, pred: !post });
   $('#k-ph').innerHTML = phaseSvg({
     cx: cam.p,
     cv: cam.v,
@@ -252,7 +275,7 @@ function loop(dt: number, now: number): boolean {
   /* 図の中心と幅を滑らかに追う */
   const t = camTarget(),
     a = 1 - Math.exp(-dt * 8);
-  let moving = false;
+  let moving = follow(dt);
   for (const key of ['p', 'v', 'hx', 'hv'] as const) {
     const d = t[key] - cam[key];
     if (Math.abs(d) > 1e-4 * (key === 'p' || key === 'hx' ? cam.hx : cam.hv)) {
@@ -274,6 +297,8 @@ function setRun(on: boolean): void {
   pp.classList.toggle('on', on);
   pp.title = on ? '一時停止' : '再生';
   pp.setAttribute('aria-label', on ? '一時停止' : '再生');
+  /* 止めたら、動きの途中でも今の値に合わせる */
+  if (!on && follow(0)) draw();
   outputs();
   frames.resume();
 }
@@ -295,6 +320,7 @@ $('#k-step').addEventListener('click', () => {
   if (running) setRun(false);
   tr.step();
   txt('#k-live', PH_TEXT[tr.phase]);
+  follow(0);
   draw();
   outputs();
   frames.resume();
