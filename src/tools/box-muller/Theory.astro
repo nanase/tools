@@ -1,0 +1,141 @@
+---
+import Cite from '@components/Cite.astro';
+import Refs from '@components/Refs.astro';
+import type { RefItem } from '@lib/page/cite';
+import {
+  absFixed,
+  blk,
+  EQ,
+  FN,
+  fnSpace,
+  frac,
+  inl,
+  MI,
+  mi,
+  mn,
+  mo,
+  PL,
+  par,
+  row,
+  SLASH,
+  sqrt,
+  square,
+  sup,
+  supRow,
+  symMn,
+} from '@lib/page/mathml';
+
+// 動作原理と式
+const REFS: readonly RefItem[] = [
+  {
+    for: 'ボックス＝ミュラー法',
+    src: 'G. E. P. Box and M. E. Muller, “A Note on the Generation of Random Normal Deviates,” The Annals of Mathematical Statistics, vol. 29, no. 2, pp. 610–611, 1958',
+    url: 'https://doi.org/10.1214/aoms/1177706645',
+  },
+  {
+    for: '円のままで半径の式を変える方法（対称なベータ分布・t 分布）',
+    src: 'L. Devroye, “Random Variate Generation in One Line of Code,” Proceedings of the 1996 Winter Simulation Conference, pp. 265–272, 1996',
+    url: 'https://www.informs-sim.org/wsc96papers/035.pdf',
+  },
+  {
+    for: '円で x と y が独立になるのは正規分布だけであること',
+    src: 'Wikipedia, “Maxwell’s theorem”',
+    url: 'https://en.wikipedia.org/wiki/Maxwell%27s_theorem',
+  },
+  {
+    for: '曲線も変えて一般化正規分布を作る方法',
+    src: 'S. Kalke and W.-D. Richter, “Simulation of the p-generalized Gaussian distribution,” Journal of Statistical Computation and Simulation, vol. 83, no. 4, 2013',
+    url: 'https://doi.org/10.1080/00949655.2011.631187',
+  },
+  {
+    for: 'この曲線で x と y が独立になる分布が、p の値ごとに 1 種類であること',
+    src: 'F. Sinz, S. Gerwinn and M. Bethge, “Characterization of the p-Generalized Normal Distribution,” Journal of Multivariate Analysis, vol. 100, no. 5, pp. 817–820, 2009',
+    url: 'https://doi.org/10.1016/j.jmva.2008.07.006',
+  },
+];
+
+const X = mi('x'),
+  Y = mi('y'),
+  R = mi('R'),
+  P = mi('p'),
+  A = mi('a'),
+  NU = mi('ν'),
+  U1 = symMn('U', 1),
+  U2 = symMn('U', 2),
+  one = mn(1),
+  two = mn(2),
+  ln = (v: string): string => fnSpace('ln', v),
+  exp = (v: string): string => `${mi('exp')}${FN}${par(v)}`,
+  abs = (v: string): string => row(absFixed(v)),
+  angle = row(two, mi('π'), U2),
+  /* 正規分布の半径 */
+  normal = row(R, EQ, sqrt(row(mn(-2), ln(U1)))),
+  pair = row(X, EQ, R, fnSpace('cos', angle), '<mo>,</mo><mspace width="1.2em"/>', Y, EQ, R, fnSpace('sin', angle)),
+  /* 積に分かれる式。狭い幅では等号の前で折り返す */
+  split = [
+    exp(row(MI, frac(row(square(X), PL, square(Y)), two))),
+    row(EQ, exp(row(MI, frac(square(X), two))), exp(row(MI, frac(square(Y), two)))),
+  ],
+  beta = row(R, EQ, sqrt(row(one, MI, supRow(U1, frac(one, mi('c')))))),
+  student = row(R, EQ, sqrt(row(NU, par(row(supRow(U1, row(MI, frac(two, NU))), MI, one))))),
+  curve = row(supRow(abs(X), P), PL, supRow(abs(Y), P), EQ, one),
+  power = [
+    exp(row(MI, frac(row(sup(abs(X), P), PL, sup(abs(Y), P)), P))),
+    row(EQ, exp(row(MI, frac(sup(abs(X), P), P))), exp(row(MI, frac(sup(abs(Y), P), P)))),
+  ];
+const F = (v: string): string => inl(v);
+---
+<h3>ボックス＝ミュラー法</h3>
+<p>0 から 1 までの一様乱数 <Fragment set:html={F(U1)} /> と <Fragment set:html={F(U2)} /> から、独立な 2 つの正規乱数 <Fragment set:html={F(X)} /> と <Fragment set:html={F(Y)} /> を作る方法です<Cite n={1} />。半径 <Fragment set:html={F(R)} /> を <Fragment set:html={F(U1)} /> から、向きを <Fragment set:html={F(U2)} /> から決めます。</p>
+<div class="eqs">
+  <Fragment set:html={blk(normal)} />
+  <Fragment set:html={blk(pair)} />
+</div>
+<p>半径の式は、<Fragment set:html={F(R)} /> より大きな半径が出る確率が <Fragment set:html={F(U1)} /> になるように決めたものです。点の出やすさは中心からの距離だけで決まり、定数倍を除くと次のように <Fragment set:html={F(X)} /> だけの式と <Fragment set:html={F(Y)} /> だけの式の積に分かれます。積に分かれることが、<Fragment set:html={F(X)} /> と <Fragment set:html={F(Y)} /> が独立であることを表します。</p>
+<div class="eqs bm-split">
+  {split.map((v) => <Fragment set:html={blk(v)} />)}
+</div>
+
+<h3>曲線の上の位置</h3>
+<p>このページでは、点の位置を「曲線の上の点」と「曲線を何倍に広げるか」の 2 つに分けます。曲線の上の点は <Fragment set:html={F(U2)} /> から、倍率 <Fragment set:html={F(R)} /> は <Fragment set:html={F(U1)} /> から決めます。円では倍率がそのまま半径です。</p>
+<p><Fragment set:html={F(U2)} /> は角度ではなく、中心から見た扇形の面積の割合にします。こうすると、点の出やすさは倍率だけで決まり、向きにはよりません。円では面積の割合と角度の割合が同じなので、元の方法と一致します。</p>
+
+<h3>円のままで半径の式を変える</h3>
+<p>半径の式を変えると、同じ手順で正規分布以外の分布も作れます<Cite n={2} />。1 つ目の式では −1 から 1 までの対称なベータ分布、2 つ目の式では自由度 <Fragment set:html={F(NU)} /> の t 分布になります。<Fragment set:html={F(mi('c'))} /> は正の定数です。</p>
+<div class="eqs">
+  <Fragment set:html={blk(beta)} />
+  <Fragment set:html={blk(student)} />
+</div>
+<ul class="tl">
+  <li><Fragment set:html={F(row(mi('c'), EQ, frac(one, two)))} /> で一様分布、<Fragment set:html={F(row(mi('c'), EQ, one))} /> で半円分布</li>
+  <li><Fragment set:html={F(row(mi('c'), mo('→'), mn(0)))} /> で半径が 1 に決まり、逆正弦分布</li>
+  <li><Fragment set:html={F(row(NU, EQ, one))} /> でコーシー分布。<Fragment set:html={F(NU)} /> を大きくすると正規分布に近づく</li>
+</ul>
+<p>計算結果に出る式は、1 つ目の式を <Fragment set:html={F(sqrt(row(two, mi('c'), PL, two)))} /> 倍したものです。</p>
+<p>ただし、円のままで <Fragment set:html={F(X)} /> と <Fragment set:html={F(Y)} /> が独立になるのは正規分布だけです<Cite n={3} />。ほかの分布では片方が決まるともう片方の出方も変わるので、独立な乱数が要るときは片方だけを使います。</p>
+
+<h3>曲線の形も変える</h3>
+<p>円の代わりに、次の曲線を使います。<Fragment set:html={F(row(P, EQ, one))} /> でひし形、<Fragment set:html={F(row(P, EQ, two))} /> で円になり、<Fragment set:html={F(P)} /> を大きくすると正方形に近づきます。1 より小さいと内側にへこみます。</p>
+<div class="eqs">
+  <Fragment set:html={blk(curve)} />
+</div>
+<p><Fragment set:html={F(row(sup(R, P), SLASH, P))} /> が形状パラメータ <Fragment set:html={F(row(two, SLASH, P))} /> のガンマ分布に従うように倍率を選ぶと、点の出やすさがまた積に分かれます<Cite n={4} />。</p>
+<div class="eqs bm-split">
+  {power.map((v) => <Fragment set:html={blk(v)} />)}
+</div>
+<p>このときの <Fragment set:html={F(X)} /> と <Fragment set:html={F(Y)} /> の分布を、一般化正規分布といいます。<Fragment set:html={F(row(P, EQ, one))} /> ではラプラス分布、<Fragment set:html={F(row(P, EQ, two))} /> では正規分布になり、<Fragment set:html={F(P)} /> を限りなく大きくすると一様分布になります。この曲線では、<Fragment set:html={F(X)} /> と <Fragment set:html={F(Y)} /> が独立になる分布が <Fragment set:html={F(P)} /> の値ごとに 1 種類に決まります。違ってよいのは広がりの大きさだけです<Cite n={5} />。地図の太い横線がその分布の並びです。</p>
+<p>正方形の中に均等に散らばる点では、<Fragment set:html={F(X)} /> と <Fragment set:html={F(Y)} /> がそれぞれ一様分布になり、互いに独立です。</p>
+
+<h3>出典</h3>
+<Refs items={REFS} />
+
+<h3>このツールで決めたこと</h3>
+<ul class="tl">
+  <li>地図の縦の位置は <Fragment set:html={F(sup(R, P))} /> の分布で決める。太い線より下はベータ分布、上はベータプライム分布で、どちらも定数倍する。線に近づくとガンマ分布になる</li>
+  <li>ベータ分布とベータプライム分布の 1 つ目の形状パラメータは <Fragment set:html={F(row(two, SLASH, P))} />。2 つ目の <Fragment set:html={F(A)} /> は、線の上で無限大、下の端で 0、上へ行くほど小さくなる</li>
+  <li>太い線の上と下では <Fragment set:html={F(sup(abs(X), P))} /> の平均を 1 にそろえる。円では分散が 1 になる</li>
+  <li>地図の右端の近くは正方形として計算する。右下の角を除き、縦に動かしても同じ分布になる</li>
+  <li>手で曲げた曲線では曲げる前の倍率の式をそのまま使う</li>
+  <li>山の高さは見やすさで決めた値。平らな山は後ろの分布を隠さないよう低くしている</li>
+  <li>壁の分布と遠い値の割合は、点を数えずに式から計算する</li>
+</ul>
