@@ -1,0 +1,63 @@
+---
+import ChoiceRow from '@components/ChoiceRow.astro';
+import Collapsible from '@components/Collapsible.astro';
+import HowSteps from '@components/HowSteps.astro';
+import Panel from '@components/Panel.astro';
+import ParamRow from '@components/ParamRow.astro';
+import Seg from '@components/Seg.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '../tools/led/style.css';
+import { STEPS } from '../tools/led/how';
+import { KINDS } from '../tools/led/kinds';
+import { PARAMS } from '../tools/led/params';
+import Stage from '../tools/led/Stage.astro';
+import Theory from '../tools/led/Theory.astro';
+---
+<ToolLayout id="led" note="一般的な砲弾型 LED の特性から計算した目安です。電子や光の数・大きさ・速さは実際と異なります。">
+  <Fragment slot="desc">LED に電流を流すと、電子と正孔が発光層で結びつき、そのとき出るエネルギーが光になります。</Fragment>
+
+  <div class="tgrid">
+    <Panel hid="hd-fig" title="発光のしくみ" fixed>
+      <Seg slot="aux" id="ld-dim" label="図の見せ方" choices={[['3', '立体'], ['2', '平面']]} value="3" />
+      <Seg slot="aux" id="ld-kind" label="光の色" choices={KINDS.map((k) => [k.id, k.name] as const)} value="r" />
+      <Stage />
+    </Panel>
+
+    <div class="ld-low">
+      <Panel hid="hd-iv" title="電圧と電流">
+        <div class="scope ld-plot"><canvas id="ld-iv" role="img" aria-label="LED の電圧と電流のグラフ。点は現在の値"></canvas></div>
+      </Panel>
+      <div class="ld-col">
+        <Panel hid="hd-in" title="回路">
+          <div class="ptab">
+            <ParamRow d={PARAMS[0]} />
+            <ChoiceRow k="res" name="抵抗器" sub="電流を制限する部品" choices={[['1', 'あり'], ['0', 'なし']]} value="1" />
+            <ParamRow d={PARAMS[1]} />
+            <ChoiceRow k="dir" name="電池の向き" sub="電流が流れるのは順方向だけ" choices={[['1', '順方向'], ['0', '逆方向']]} value="1" />
+          </div>
+        </Panel>
+        <Panel hid="hd-out" title="計算結果">
+          <dl class="metrics">
+            <div class="m m-main"><dt>電流</dt><dd><span id="ld-i">—</span></dd></div>
+            <div class="m"><dt>LED にかかる電圧</dt><dd id="ld-v">—</dd></div>
+            <div class="m"><dt>波長</dt><dd id="ld-nm">—</dd></div>
+          </dl>
+        </Panel>
+      </div>
+    </div>
+
+    <Panel hid="hd-how" title="しくみ" class="ld-how">
+      <HowSteps steps={STEPS} />
+    </Panel>
+
+    <Collapsible hid="hd-thy" title="動作原理と式">
+      <Theory />
+    </Collapsible>
+  </div>
+
+  <Fragment slot="script">
+    <script>
+      import '../tools/led/client';
+    </script>
+  </Fragment>
+</ToolLayout>

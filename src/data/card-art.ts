@@ -54,6 +54,7 @@ import * as jv from '@lib/cards/arts/jv';
 import * as kf from '@lib/cards/arts/kf';
 import * as km from '@lib/cards/arts/km';
 import * as lap from '@lib/cards/arts/lap';
+import * as ld from '@lib/cards/arts/ld';
 import * as lg from '@lib/cards/arts/lg';
 import * as ln from '@lib/cards/arts/ln';
 import * as ls from '@lib/cards/arts/ls';
@@ -243,6 +244,7 @@ const ARTS = {
   cw,
   ov,
   wf,
+  ld,
 } satisfies Record<string, ArtModule>;
 
 /** 図柄のキー（data/tools.ts の ic） */

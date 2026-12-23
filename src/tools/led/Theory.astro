@@ -1,0 +1,86 @@
+---
+import Cite from '@components/Cite.astro';
+import Refs from '@components/Refs.astro';
+import type { RefItem } from '@lib/page/cite';
+
+// 動作原理と式
+const REFS: readonly RefItem[] = [
+  {
+    for: '光の色とバンドギャップ、順電圧、抵抗器が要る理由',
+    src: 'Vishay Semiconductors, “Physics of Optoelectronic Devices,” Document Number 80097, Rev. 1.2, 2004',
+    url: 'https://www.vishay.com/docs/80097/physics.pdf',
+  },
+  {
+    for: '材料と光の色の対応',
+    src: '東芝デバイス＆ストレージ、e ラーニング「LED の発光波長」',
+    url: 'https://toshiba.semicon-storage.com/jp/semiconductor/knowledge/e-learning/discrete/chap5/chap5-3.html',
+  },
+  {
+    for: '樹脂の役目と全反射',
+    src: 'Wikipedia, “Light-emitting diode physics”',
+    url: 'https://en.wikipedia.org/wiki/Light-emitting_diode_physics',
+  },
+  {
+    for: '赤外の LED の値',
+    src: 'Vishay Semiconductors, TSAL6200, Document Number 81010, Rev. 2.4, 2014',
+    url: 'https://www.vishay.com/docs/81010/tsal6200.pdf',
+  },
+  {
+    for: '赤と黄の LED の値',
+    src: 'Cree LED, C503B-Rxx, C503B-Axx, CLD-CT1079, Rev. 13',
+    url: 'https://downloads.cree-led.com/files/ds/h/HB-C503B-RAS-RAN-AAS-AAN-RBS-RBN-ABS-ABN-RCS-RCN-ACS-ACN.pdf',
+  },
+  {
+    for: '緑と青の LED の値',
+    src: 'Cree, C503B-BCS/BCN/GCS/GCN, CLD-CT1094.005, 2014',
+    url: 'https://asset.conrad.com/media10/add/160267/c1/-/en/001125335DS01/karta-katalogowa-1125335-cree-c503b-bcn-cv0z0461-dioda-led-tht-niebieski-okragly-5-mm-48-cd-30-30-ma-32-v.pdf',
+  },
+  {
+    for: '紫外の LED の値',
+    src: '日亜化学工業, NSPU510CS, STS-DA1-2745A',
+    url: 'https://asset.conrad.com/media10/add/160267/c1/-/en/000405648DS00/datasheet-405648-nichia-nspu-510-cs-uv-led-375-nm-5-mm-radial-lead.pdf',
+  },
+];
+---
+<h3>光の色とバンドギャップ</h3>
+<p>電子が正孔と結びつくと、バンドギャップ <math><msub><mi>E</mi><mi>g</mi></msub></math> とほぼ同じエネルギーの光の粒（光子）が 1 つ出ます。エネルギーが大きいほど波長 <math><mi>λ</mi></math> は短くなります<Cite n={1} />。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>λ</mi><mo stretchy="false">[</mo><mi>nm</mi><mo stretchy="false">]</mo><mo>=</mo><mfrac><mn>1240</mn><mrow><msub><mi>E</mi><mi>g</mi></msub><mo stretchy="false">[</mo><mi>eV</mi><mo stretchy="false">]</mo></mrow></mfrac></mrow></math>
+</div>
+<p>バンドギャップは材料と混ぜる割合で変わります。赤外には GaAs、赤や黄には InGaAlP、緑・青・紫外には InGaN が使われます<Cite n={2} />。シリコンは電子のエネルギーの大半が熱になるため、LED には向きません。白い LED は青い LED と蛍光体を組み合わせて作ります<Cite n={1} />。</p>
+
+<h3>電圧と電流</h3>
+<p>LED の電流 <math><mi>I</mi></math> は電圧 <math><mi>V</mi></math> に対して指数関数で増えます。このページでは、チップや足の抵抗 <math><msub><mi>r</mi><mi>s</mi></msub></math> も含めた次の式を使います。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>I</mi><mo>=</mo><msub><mi>I</mi><mn>0</mn></msub><mrow><mo>(</mo><mi>exp</mi><mfrac><mrow><mi>V</mi><mo>−</mo><mi>I</mi><msub><mi>r</mi><mi>s</mi></msub></mrow><mrow><mi>n</mi><msub><mi>V</mi><mi>T</mi></msub></mrow></mfrac><mo>−</mo><mn>1</mn><mo>)</mo></mrow></mrow></math>
+</div>
+<p><math><mi>n</mi><msub><mi>V</mi><mi>T</mi></msub></math> は電流が約 2.7 倍に増えるのに必要な電圧の上がり幅で、赤では約 0.07 V です。<math><msub><mi>I</mi><mn>0</mn></msub></math> は、決まった電流での順電圧がデータシートの値になるように選びます。順電圧をボルトで表した数は、おおよそバンドギャップを eV で表した数になります<Cite n={1} />。材料や構造でも変わり、このページの緑は青と同じ系統の材料なので、順電圧もほぼ同じです。</p>
+
+<h3>抵抗器の選び方</h3>
+<p>電池の電圧 <math><mi>E</mi></math> から LED の順電圧 <math><msub><mi>V</mi><mi>F</mi></msub></math> を引いた残りが抵抗器にかかります。流したい電流で割ると、抵抗値 <math><mi>R</mi></math> が決まります。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>R</mi><mo>=</mo><mfrac><mrow><mi>E</mi><mo>−</mo><msub><mi>V</mi><mi>F</mi></msub></mrow><mi>I</mi></mfrac></mrow></math>
+</div>
+<p>5 V の電池で 2.1 V の赤い LED に 20 mA を流すなら 145 Ω で、市販の抵抗器では 150 Ω が近い値です。</p>
+
+<h3>樹脂の役目</h3>
+<p>半導体の屈折率は空気よりずっと大きいため、斜めに出ようとする光は表面で全反射して中へ戻ります。外へ出られるのは、面に垂直な向きから次の角 <math><mi>θ</mi></math> までの光です。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>sin</mi><mi>θ</mi><mo>=</mo><mfrac><msub><mi>n</mi><mtext>外</mtext></msub><msub><mi>n</mi><mtext>チップ</mtext></msub></mfrac></mrow></math>
+</div>
+<p>チップの屈折率を 3.5 とすると、空気へ直接出る光は 17° までですが、屈折率 1.5 の樹脂で包むと 25° まで広がります。樹脂の先が丸いので、樹脂から空気へ出るときの全反射も減ります<Cite n={3} />。</p>
+
+<h3>出典</h3>
+<Refs items={REFS} />
+
+<h3>このツールで決めたこと</h3>
+<ul class="tl">
+  <li>色ごとの順電圧・波長・電流の上限はデータシートの標準値<Cite n={[4, 5, 6, 7]} />。同じ色でも製品によって変わり、温度による変化は扱わない</li>
+  <li>発光層のバンドギャップは波長から逆算した値。両側の層はそれより 0.42 eV 広いとする</li>
+  <li>電流が上限の 2 倍を超えると数秒で壊れるとする。実際に壊れるまでの時間は放熱や製品によって違う</li>
+  <li>逆方向の電流は 0 とする。データシートの上限の 5 V を超えても壊さず、注意だけを出す</li>
+  <li>電子・正孔・光の粒の数と速さは、見やすさで決めた値。弱い電流でも光が見えるよう、明るさの差も縮めている</li>
+  <li>赤外線と紫外線は目に見えないので、くすんだ色で示す</li>
+  <li>樹脂の屈折率は 1.5。受け皿での反射、樹脂の表面での屈折と全反射を計算して、光の広がりを描く</li>
+  <li>電池は、電流が増えても電圧の下がらない理想の電源とみなす</li>
+</ul>

@@ -1,0 +1,101 @@
+/* LED のページ */
+/* 発光のしくみの図。映像の色はテーマで変えない */
+.ld-stage{position:relative;display:grid;grid-template-columns:400px minmax(0,1fr);height:580px;margin:-12px -14px -14px;overflow:hidden;background:#070a0f;border-radius:0 0 7px 7px;color:var(--vf-ink)}
+.ld-view{position:relative;min-width:0;overflow:hidden}
+#ld-energy{border-left:1px solid #2b3540;background:radial-gradient(75% 65% at 50% 46%,#152230,#0b1118 78%)}
+.ld-solid,.ld-flat,.ld-view canvas,.ld-turn{position:absolute;inset:0;display:block;width:100%;height:100%}
+.ld-stage[data-dim="2"] .ld-solid,.ld-stage[data-dim="2"] .ld-hint{display:none}
+.ld-stage[data-dim="3"] .ld-flat{visibility:hidden}
+.ld-stage[data-dim="2"] #ld-energy{background:#0b1118}
+.ld-turn{cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.ld-turn:active{cursor:grabbing}
+.ld-turn:focus-visible{outline:2px solid #5a9cf0;outline-offset:-4px}
+.ld-back{position:absolute;right:10px;bottom:10px;height:28px;padding:0 10px;border:1px solid rgb(255 255 255/.22);border-radius:6px;background:#141d27;color:#e8eef4;font:500 12px/1 var(--sans);cursor:pointer}
+.ld-back:hover{background:#0c131b}
+.ld-back:disabled{display:none}
+.ld-say{position:absolute;left:418px;top:14px;margin:0;font-size:16px;font-weight:700;line-height:1.55;pointer-events:none}
+.ld-warn{color:#ff8b7a}
+.ld-hint{position:absolute;right:14px;top:14px;margin:0;color:#b9c7d5;font-size:12px;pointer-events:none;transition:opacity .3s}
+.ld-stage:has(.ld-turned) .ld-hint{opacity:0}
+.ld-msg{margin:24px 0 0;font-size:12.5px;line-height:1.6;color:var(--ink-2);text-align:center}
+/* 平面の LED */
+.ld-art svg{display:block;width:100%;height:100%;overflow:visible}
+.ld-art{height:100%}
+.ld-art text{fill:#fff;font:700 22px/1 var(--sans)}
+.ld-flat canvas{mix-blend-mode:screen}
+.ld-flat:not(.ld-on) .ld-flow,.ld-flat:not(.ld-dead) .ld-smoke{display:none}
+/* グラフ・回路・計算結果 */
+.ld-low,.ld-col{display:grid;gap:18px 16px;align-items:start;min-width:0}
+.ld-plot{padding:0;overflow:hidden}
+.ld-plot canvas{display:block;width:100%;height:250px}
+/* 2 列では、グラフの高さを右の回路と計算結果に合わせる */
+@media (--pc){.ld-low{grid-template-columns:repeat(2,minmax(0,1fr))}.ld-plot canvas{height:401px}}
+@media (--max-760){
+  .ld-stage{grid-template:460px 400px/minmax(0,1fr);height:auto}
+  #ld-energy{border-left:0;border-top:1px solid #2b3540}
+  .ld-say{left:16px;top:474px}
+  .ld-zoom{display:none}
+}
+/* しくみの図 */
+.ld-how{--e:#2a9dc0;--h:#e08a3c;--w:#e0402c}
+.ld-how svg{max-width:228px}
+.ld-how .ld-e{fill:var(--e)}
+.ld-how :is(.ld-mk,.ld-hk){fill:none;stroke:var(--screen);stroke-width:1.4;stroke-linecap:round}
+.ld-how .ld-h{fill:var(--screen);stroke:var(--h);stroke-width:1.6}
+.ld-how .ld-hk{stroke:var(--h);stroke-width:1.2}
+.ld-how :is(.ld-ue,.ld-lh){fill:none;stroke:var(--e);stroke-width:2.2;vector-effect:non-scaling-stroke}
+.ld-how .ld-lh{stroke:var(--h)}
+.ld-how .ld-p{fill:color-mix(in srgb,var(--h) 20%,var(--screen))}
+.ld-how .ld-n{fill:color-mix(in srgb,var(--e) 20%,var(--screen))}
+.ld-how .ld-w path{fill:none;stroke:var(--w);stroke-width:2;stroke-linecap:round;opacity:.5}
+.ld-how .ld-w circle{fill:color-mix(in srgb,var(--w) 80%,var(--ink))}
+.ld-how :is(.ld-ln,.ld-gd,.ld-cup){fill:none;stroke:var(--ink-2);stroke-width:1.5;stroke-linejoin:round}
+.ld-how .ld-bold{stroke-width:3}
+.ld-how .ld-gd{stroke:var(--ink-3);stroke-width:1;stroke-dasharray:2.5 2.5}
+.ld-how .ld-cv{fill:none;stroke:color-mix(in srgb,var(--w) 80%,var(--ink));stroke-width:2.4;stroke-linejoin:round}
+.ld-how .ld-res{fill:#d9bd8d;stroke:var(--ink-2);stroke-width:1}
+.ld-how .ld-bulb{fill:color-mix(in srgb,var(--ink) 9%,var(--screen));stroke:var(--ink-2);stroke-width:1.3}
+.ld-how .ld-lit{fill:color-mix(in srgb,var(--w) 80%,var(--ink))}
+.ld-how .ld-char{fill:#3a3532}
+.ld-how .ld-tx.ld-sm{font-size:8px;font-weight:500}
+.ld-how .ld-smk{fill:none;stroke:var(--ink-3);stroke-width:1.6;stroke-linecap:round}
+.ld-how .ld-beam{fill:none;stroke:var(--w);stroke-width:1.5;stroke-linejoin:round}
+.ld-how .ld-tx{fill:var(--ink);font:600 9.5px var(--sans);text-anchor:middle}
+.ld-how .ld-te{fill:color-mix(in srgb,var(--e) 72%,var(--ink))}
+.ld-how .ld-th{fill:color-mix(in srgb,var(--h) 72%,var(--ink))}
+.ld-how .ld-sg{font-size:14px}
+/* しくみの図の動き（決まりは styles/how.css）。keyframes には始まりの姿だけを書く */
+.ld-k-show,.ld-k-burn{--how-k:ld-k-show;--how-e:var(--how-eml)}
+.ld-k-burn{--how-e:linear(0,0 45%,1 65%,1)}
+.ld-k-lower{transform-origin:75px 26px;--how-k:ld-k-steep;--how-e:linear(0,0 8%,1 32%,1)}
+.ld-k-lower2{transform-origin:75px 62px;--how-k:ld-k-steep;--how-e:linear(0,0 8%,1 32%,1)}
+.ld-k-raise{transform-origin:75px 25px;--how-k:ld-k-gentle;--how-e:linear(0,0 8%,1 32%,1)}
+.ld-k-raise2{transform-origin:75px 53px;--how-k:ld-k-gentle;--how-e:linear(0,0 8%,1 32%,1)}
+:is(.ld-k-rise,.ld-k-rose){--how-k:ld-k-low;--how-e:linear(0,0 8%,1 32%,1)}
+:is(.ld-k-sink,.ld-k-fell){--how-k:ld-k-high;--how-e:linear(0,0 8%,1 32%,1)}
+.ld-k-left{--how-k:ld-k-left;--how-e:linear(0,0 32%,1 65%,1)}
+.ld-k-right{--how-k:ld-k-right;--how-e:linear(0,0 32%,1 65%,1)}
+.ld-k-back{--how-k:ld-k-back;--how-e:linear(0,1 65%,1)}
+.ld-k-back2{--how-k:ld-k-back2;--how-e:linear(0,1 65%,1)}
+.ld-k-fall{--how-k:ld-k-fall;--how-e:linear(0,0 10%,.25 22%,1 35%,1)}
+.ld-k-drop{--how-k:ld-k-drop;--how-e:linear(0,0 10%,.25 22%,1 35%,1)}
+.ld-k-fade{--how-k:ld-k-show;--how-e:linear(0,0 20%,1 35%,1)}
+.ld-k-fly{--how-k:ld-k-fly;--how-e:linear(0,0 35%,1 65%,1)}
+.ld-k-fly2{--how-k:ld-k-fly2;--how-e:linear(0,0 35%,1 65%,1)}
+.ld-k-draw{stroke-dasharray:1;--how-k:ld-k-draw;--how-e:linear(0,1 65%,1)}
+.ld-k-out{opacity:0;--how-k:ld-k-out;--how-e:linear(0,0 35%,1 50%,1)}
+@keyframes ld-k-show{from{opacity:0}}
+@keyframes ld-k-steep{from{transform:scaleY(4.5)}}
+@keyframes ld-k-gentle{from{transform:scaleY(.2)}}
+@keyframes ld-k-left{from{transform:translateX(17px)}}
+@keyframes ld-k-right{from{transform:translateX(-17px)}}
+@keyframes ld-k-back{0%{transform:none}35%{transform:translateX(-10px)}}
+@keyframes ld-k-back2{0%{transform:none}35%{transform:translateX(10px)}}
+@keyframes ld-k-low{from{transform:translateY(10.5px)}}
+@keyframes ld-k-high{from{transform:translateY(-10.5px)}}
+@keyframes ld-k-fall{from{transform:translateY(-41px)}}
+@keyframes ld-k-drop{from{transform:translateY(var(--drop))}}
+@keyframes ld-k-fly{from{transform:translate(-26px,13px);opacity:0}}
+@keyframes ld-k-fly2{from{transform:translate(-8px,12px);opacity:0}}
+@keyframes ld-k-draw{from{stroke-dashoffset:1}}
+@keyframes ld-k-out{from{opacity:1}}
