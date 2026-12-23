@@ -46,3 +46,20 @@ export const longestMaskNote = (): string =>
     .reduce((a, b) => (b.length > a.length ? b : a));
 /** 拡大の倍率の表示（1 未満は有効数字 2 桁） */
 export const zoomText = (z: number) => (z < 1 ? sig(z, 2) : z < 10 ? z.toFixed(1) : z.toFixed(0));
+
+/**
+ * 光の通り道の凡例: 上の光束と下の光束の名前（下がなければ空）。tops は区画ごとの、上の光束に入るか。
+ * マスクを回すと区画の上下が入れ替わるので、入れ替わったときは区画の種類を書かない
+ */
+export function beamNames(kind: MaskKind, tops: readonly boolean[]): [string, string] {
+  if (tops.length === 1) return ['開口の全体', ''];
+  const up = tops.filter(Boolean).length,
+    low = tops.length - up;
+  if (kind === 'hartmann' || kind === 'scheiner') {
+    const n = (k: number) => (k > 1 ? `${k} つの穴` : '穴');
+    return low ? [`上の${up > 1 ? ' ' : ''}${n(up)}`, `下の${low > 1 ? ' ' : ''}${n(low)}`] : [n(up), ''];
+  }
+  if (kind === 'carey') return low ? [`上の ${up} 区画`, `下の ${low} 区画`] : [`${up} 区画`, ''];
+  if (kind === 'bahtinov' && !tops[0] && tops[1] && tops[2]) return ['上半分（X 字の光条）', '下半分（中央の光条）'];
+  return ['上の区画', low ? '下の区画' : ''];
+}

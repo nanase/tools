@@ -223,7 +223,7 @@ const render = createRender({
 });
 V.C = cond();
 bindFocus({ drawStatic: () => panels.drawStatic(), rerun: (whole) => render.rerun(whole) });
-const panels = createPanels({ gv$, th: () => G.get('th'), hasMaskImage: () => !!images.mask() });
+const panels = createPanels({ gv$, form: () => tp$.value, th: () => G.get('th'), hasMaskImage: () => !!images.mask() });
 const camera = createCameraView({ st$, cm$, ov$, results: (meas, Y, n) => results(meas, Y, n, G.get('bf')) });
 const zoomer = bindZoom({ view: () => camera.view(), refresh: () => render.refresh(), rerun: (w) => render.rerun(w) });
 
