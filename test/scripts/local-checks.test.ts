@@ -1,7 +1,9 @@
+// biome-ignore-all lint/suspicious/noTemplateCurlyInString: コードの中のテンプレート文字列を、文字のまま試す
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { publicRefs, publicTops } from '../../scripts/local-checks-public';
 import {
   BEGIN,
   END,
@@ -178,7 +180,7 @@ describe('ページとファイルの対応', () => {
     expect(g.own.get('b')).toContain('src/pages/b/data/[x].json.ts');
   });
 
-  it('全ページに効くもの: 設定・ビルドと崩れの検査の道具からたどったもの・public・ページ以外の出力・たどれない src', () => {
+  it('全ページに効くもの: 設定・ビルドと崩れの検査の道具からたどったもの・どのページも指さない public・ページ以外の出力・たどれない src', () => {
     // 全ページが読むレイアウトは、ページごとの側に入る
     expect(g.own.get('index')).toContain('src/layouts/SiteLayout.astro');
     expect([...g.global].sort()).toEqual([
@@ -260,6 +262,144 @@ describe('部品の見本（src/gallery/）', () => {
         }).keys(),
       ].sort(),
     ).toEqual(['a', 'b']);
+  });
+});
+
+describe('public/ の素材', () => {
+  const TOPS = ['moon', 'photos', 'solar', 'solar-eclipse'];
+  const refs = (path: string, text: string) => {
+    const r = publicRefs(path, text, TOPS);
+    return { dirs: [...r.dirs].sort(), any: r.any };
+  };
+
+  it('public/ の直下のフォルダの名前を集める', () => {
+    expect(
+      publicTops(['public/favicon.ico', 'public/moon/a.jpg', 'public/photos/halo/b.jpg', 'src/tools/x/a.ts']),
+    ).toEqual(['moon', 'photos']);
+  });
+
+  it('文字列とテンプレート文字列の、フォルダの名前のすぐ後に / が続くものを拾う', () => {
+    const code = [
+      "const a = 'moon/color8.jpg';",
+      'const b = `${BASE}solar/${file}.webp`;',
+      'const c = `${import.meta.env.BASE_URL}photos/halo/${id}.jpg`;',
+    ].join('\n');
+    expect(refs('x.ts', code)).toEqual({ dirs: ['moon/', 'photos/halo/', 'solar/'], any: false });
+    expect(refs('x.ts', "fetch('/tools/solar-eclipse/land110.json')")).toEqual({
+      dirs: ['solar-eclipse/'],
+      any: false,
+    });
+  });
+
+  it('import の指定・コメント・名前の一部・ページへのリンクは拾わない', () => {
+    const code = [
+      "import { a } from '../moon/model';",
+      "export { b } from '../solar/vsop';",
+      "const c = await import('../photos/x');",
+      '// public/moon/color8.jpg',
+      "const d = ['x-moon/a', 'moon', 'moonlight/a'];",
+      'const e = `<a href="../moon/">月</a>`;',
+      'const f = `${BASE}${id}/`;',
+    ].join('\n');
+    expect(refs('x.ts', code)).toEqual({ dirs: [], any: false });
+    expect(refs('x.astro', '<!-- moon/a.jpg --><p><a class="r" href="../moon/">月</a></p>')).toEqual({
+      dirs: [],
+      any: false,
+    });
+  });
+
+  it('.astro のテンプレート・script・style と、CSS と、データの中も見る', () => {
+    const img = '<img src={`${base}moon/a.jpg`}>';
+    expect(refs('x.astro', `---\nconst a = 'solar/a.webp';\n---\n${img}`).dirs).toEqual(['moon/', 'solar/']);
+    expect(refs('x.astro', "<script is:inline>fetch('photos/a')</script>").dirs).toEqual(['photos/']);
+    expect(refs('x.css', '/* solar/a */ .a{background:url(/tools/moon/a.jpg)}').dirs).toEqual(['moon/']);
+    expect(refs('x.json', '{"img":"moon/a.jpg"}').dirs).toEqual(['moon/']);
+  });
+
+  it('フォルダの名前が文字列に出ない読み方は、どのフォルダも指しうるとみなす', () => {
+    for (const code of [
+      'fetch(`${BASE}${dir}/a.png`)',
+      'fetch(`${import.meta.env.BASE_URL}${dir}/${file}`)',
+      "fetch(base + dir + '/' + file)",
+      'fetch(`/tools/${dir}/a.png`)',
+      'const root = import.meta.env.BASE_URL; fetch(`${root}${dir}/a.png`)',
+      "readFileSync(join(process.cwd(), 'public', dir, 'a.png'))",
+      'readFileSync(`public/${dir}/a.png`)',
+    ])
+      expect(refs('x.ts', code).any, code).toBe(true);
+    expect(refs('x.astro', '<img src={`${base}${dir}/a.png`}>').any).toBe(true);
+    expect(refs('x.astro', "<img src={base + dir + '/a.png'}>").any).toBe(true);
+    // リポジトリの src/tools/ と、フォルダからファイルまでを 1 つの変数に入れたもの（フォルダの名前は変数の中身に出る）は当たらない
+    expect(refs('x.ts', 'const d = `src/tools/${tool}/scores`;').any).toBe(false);
+    expect(refs('x.ts', 'image(base + TEX.moon)').any).toBe(false);
+  });
+
+  const CLIENT = BASE['src/tools/a/client.ts'];
+  const EDITED = {
+    // ページ a だけが one/ を、a と b が共通のモジュールを通して two/ を読む。lost/ はどこも指さない
+    'src/tools/a/client.ts': `import { two } from '@lib/two';\n${CLIENT}\ntwo('x');\nfetch('one/x.png');`,
+    'src/tools/b/client.ts': `import { two } from '@lib/two';\n${BASE['src/tools/b/client.ts']}\ntwo('y');`,
+    'src/lib/two.ts': 'export const two = (id: string) => fetch(`${BASE}two/deep/${id}.png`);',
+    'public/one/x.png': '1',
+    'public/two/deep/x.png': '2',
+    'public/two/other.png': '2',
+    'public/lost/x.png': '3',
+  };
+  const from = change(EDITED);
+  /** from から files を変えたときの範囲のページ */
+  const moved = (files: Record<string, string | null>, base = from) => {
+    const to = { ...base };
+    for (const [k, v] of Object.entries(files))
+      if (v === null) delete to[k];
+      else to[k] = v;
+    return pagesIn(scopeOf(tree(base), tree(to)));
+  };
+
+  it('1 ページだけが指すフォルダは、足す・変える・消すのどれでもそのページだけ', () => {
+    expect(moved({ 'public/one/y.png': 'new' })).toEqual(['a']);
+    expect(moved({ 'public/one/x.png': '1b' })).toEqual(['a']);
+    expect(moved({ 'public/one/x.png': null })).toEqual(['a']);
+  });
+
+  it('複数のページが指すフォルダは、共通のモジュールを通すものも含めて、指すページすべて', () => {
+    expect(moved({ 'public/two/deep/y.png': 'new' })).toEqual(['a', 'b']);
+  });
+
+  it('どのページも指さないフォルダと、指しているのが隣のフォルダだけのファイルと、直下のファイルは全ページ', () => {
+    expect(moved({ 'public/lost/x.png': '3b' })).toEqual(ALL);
+    expect(moved({ 'public/two/other.png': '2b' })).toEqual(ALL);
+    expect(moved({ 'public/new/x.png': 'new' })).toEqual(ALL);
+    expect(moved({ 'public/favicon.svg': 'new' })).toEqual(ALL);
+  });
+
+  it('ほかの素材を読みうる HTML・CSS・JS は、ページが指すフォルダにあっても全ページ', () => {
+    expect(moved({ 'public/one/x.css': '.a{}' })).toEqual(ALL);
+  });
+
+  it('全ページに効くファイルが指すフォルダは全ページ', () => {
+    const g = change({ ...EDITED, 'src/data/menu.ts': "export const M = 'one/x.png';" });
+    expect(moved({ 'public/one/x.png': '1b' }, g)).toEqual(ALL);
+  });
+
+  it('メニューの図柄の出力だけが指すフォルダは、全ページのメニューだけ', () => {
+    const m = change({ ...EDITED, 'src/data/art.ts': "export const ART = 'lost/x.png';" });
+    const s = scopeOf(tree(m), tree({ ...m, 'public/lost/x.png': '3b' }));
+    expect(pagesIn(s)).toEqual(ALL);
+    for (const [p, n] of s) expect(Object.keys(n.units), p).toEqual(['menu']);
+  });
+
+  it('どのフォルダを指すか読めないページは、すべてのフォルダの変更で範囲に入る。指したことにはしない', () => {
+    const u = change({
+      ...EDITED,
+      'src/pages/index.astro': `${BASE['src/pages/index.astro']}<img src={base + dir + '/x.png'}>`,
+    });
+    expect(moved({ 'public/one/x.png': '1b' }, u)).toEqual(['a', 'index']);
+    expect(moved({ 'public/lost/x.png': '3b' }, u)).toEqual(ALL);
+  });
+
+  it('部品の見本だけが指すフォルダは、指していないものとして全ページ', () => {
+    const v = change({ ...EDITED, 'src/gallery/Parts.astro': '<img src="lost/x.png">' });
+    expect(moved({ 'public/lost/x.png': '3b' }, v)).toEqual(ALL);
   });
 });
 
@@ -359,7 +499,7 @@ describe('範囲', () => {
     expect(pagesIn(scope({ 'src/components/Panel.astro': '<section><slot /></section>' }))).toEqual(['a', 'b']);
   });
 
-  it('共通の CSS・レイアウト・依存・ビルドの設定・崩れの検査の道具・public の変更は全ページ', () => {
+  it('共通の CSS・レイアウト・依存・ビルドの設定・崩れの検査の道具・どのページも指さない public の変更は全ページ', () => {
     const cases: Record<string, string>[] = [
       { 'src/styles/site.css': '.x{color:blue}' },
       { 'bun.lock': 'lock 2' },
@@ -794,6 +934,30 @@ describe('このリポジトリ', () => {
 
   it('全ページに効くとみなす、import でたどれない src/ のファイルがない', () => {
     expect(groupsOf(real()).unreached).toEqual([]);
+  });
+
+  it('public/ の素材が、読むページに入る', () => {
+    const g = groupsOf(real());
+    const pagesFor = (f: string) => g.pages.filter((p) => g.own.get(p)?.has(f));
+    expect(pagesFor('public/demosaic/desk.webp')).toEqual(['demosaic']);
+    // 共通のモジュールを通して読むもの
+    expect(pagesFor('public/spatial-audio/rain.mp3')).toEqual(expect.arrayContaining(['biquad', 'spatial-audio']));
+    // ほかのページの素材を読むもの
+    expect(pagesFor('public/white-balance/cafe.jpg')).toEqual(expect.arrayContaining(['color-space', 'white-balance']));
+    expect(pagesFor('public/moon/color8.jpg')).toEqual(expect.arrayContaining(['lens', 'moon', 'tide']));
+    // 2 段のフォルダ
+    expect(pagesFor('public/photos/halo/nikko-2025-07-19.jpg')).toEqual(['halo']);
+    expect(g.global.has('public/favicon.svg')).toBe(true);
+  });
+
+  it('public/ の素材を、フォルダの名前が文字列に出ない書き方で読むファイルがない', () => {
+    // あっても範囲は広がるだけで漏れないが、そのページがすべての素材の変更で範囲に入る
+    const t = real();
+    const tops = publicTops(files);
+    const found = files.filter(
+      (f) => f.startsWith('src/') && /\.(ts|astro|css)$/.test(f) && publicRefs(f, t.read(f), tops).any,
+    );
+    expect(found).toEqual([]);
   });
 
   it('単位の状態は bun run layout の状態と同じ', () => {
