@@ -31,23 +31,27 @@
 .v-rate{margin-left:auto}
 @media (--max-559){.v-rate{margin-left:0}}
 
-/* 結晶の中の光路の図（地はテーマの scope の色） */
+/* 結晶の中の光路の図（夜明けから昼の雲海の上。地はテーマによらず暗く、光の色も暗い配色のものにする） */
+.scope.xs{--ch1:#f7c94b;--ch2:#5fd0ea;position:relative;background:#0a1626;overflow:hidden}
 .xs svg{display:block;width:100%;height:auto;overflow:visible}
-.xs .xe{fill:none;stroke:var(--screen-ink);stroke-width:1.4;stroke-linejoin:round}
-.xs .xh{fill:none;stroke:var(--screen-ink);stroke-width:1;stroke-dasharray:3 3;opacity:.55}
-.xs .xf{fill:var(--ch2);fill-opacity:.07;stroke:none}
-.xs .xfe{fill:var(--ch2);fill-opacity:.2;stroke:none}
-.xs .xin,.xs .xray{fill:none;stroke:var(--ch1);stroke-width:2.2;stroke-linecap:round}
+.xs .hl-glow,.xs .hl-glow path{mix-blend-mode:screen}
+.xs .hl-ice path{stroke-width:.8;stroke-linejoin:round}
+.xs .xe{fill:none;stroke:#dff3ff;stroke-width:1.3;stroke-linejoin:round;opacity:.85}
+.xs .hl-edge{fill:none;stroke:#a9dcff;stroke-width:5;stroke-linejoin:round;opacity:.16}
+.xs .xh{fill:none;stroke:#cfeaff;stroke-width:1;opacity:.3}
+.xs .xfe{fill:#7fd6ff;fill-opacity:.12;stroke:none}.xs .xfe.b{fill-opacity:.2;stroke:#9fe2f5;stroke-width:1.2;stroke-linejoin:round;stroke-opacity:.65}
+.xs .hl-thru{opacity:.6}
+.xs .xin,.xs .xray,.xs .xout{fill:none;stroke:var(--ch1);stroke-width:1.8;stroke-linecap:round}
 .xs .xray{stroke-dasharray:5 3}
-.xs .xout{fill:none;stroke:var(--ch2);stroke-width:2.2;stroke-linecap:round}
+.xs .xout{stroke:var(--ch2)}
 .xs .xar{fill:var(--ch2)}.xs .xar1{fill:var(--ch1)}
-.xs .xhz{fill:none;stroke:var(--grid-2);stroke-width:1;stroke-dasharray:6 4}
-.scope.xs text{font-size:12px}
-.scope.xs text.xn{font-weight:700;fill:var(--ink)}
+.xs .xhz{fill:none;stroke:#b9d6ec;stroke-width:1.2;stroke-dasharray:6 4;opacity:.75}
+.scope.xs text{fill:#c9d8e6;stroke:#0a1626;stroke-width:3px;stroke-linejoin:round;paint-order:stroke;font-size:12px}
+.scope.xs text.xn{fill:#fff;font-size:14px;font-weight:700}.scope.xs text.xn.hl-back{fill:#9fe2f5}
 .scope.xs text.xc{fill:var(--ch2);font-weight:700}
-@media (--max-559){.scope.xs text{font-size:19px}.xs .xin,.xs .xray,.xs .xout{stroke-width:3.2}}
-.xs{position:relative}
-.xs .xnone{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:20px;color:var(--screen-ink);font-size:13.5px;line-height:1.8;text-align:center}
+@media (--max-559){.scope.xs text{font-size:19px}.scope.xs text.xn{font-size:20px}.xs .xin,.xs .xray,.xs .xout{stroke-width:2.6}}
+.xs .xnone{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:20px;color:#c9d8e6;font-size:13.5px;line-height:1.8;text-align:center}
+.a-ray .sw{background:#f7c94b}.a-ray .sw.c2{background:#5fd0ea}
 .xcap{margin:8px 2px 0;color:var(--ink-2);font-size:13.5px;line-height:1.7}
 .a-ray .metrics{margin-top:8px}
 
@@ -70,14 +74,14 @@
 .fs{position:fixed;inset:0;z-index:40;display:grid;grid-template-columns:minmax(0,1fr) 360px;background:var(--bg)}
 .fs-v{position:relative;min-width:0;min-height:0;background:var(--vf-black);container-type:size}
 .fs-v>.hv{width:100%;height:100%;aspect-ratio:auto;border:0;border-radius:0}
-.fs-map{position:absolute;left:12px;bottom:12px;z-index:3;width:min(250px,34cqw);padding:4px 4px 3px;border-radius:6px;background:var(--screen);opacity:.94}
+.fs-map{position:absolute;left:12px;bottom:12px;z-index:3;width:min(250px,34cqw);padding:4px 4px 3px;border-radius:6px;background:#0a1626;opacity:.94}
 .fs-map .scope{margin:0;padding:0;border:0;box-shadow:none;background:transparent}
-.fs-map .xe{stroke-width:3}.fs-map .xh{stroke-width:2;stroke-dasharray:6 6}
-.fs-map .xin,.fs-map .xray,.fs-map .xout{stroke-width:5}
+.fs-map .xe{stroke-width:2.6}.fs-map .xh{stroke-width:2}
+.fs-map .xs .xin,.fs-map .xs .xray,.fs-map .xs .xout{stroke-width:4}
 .fs-map .xhz{stroke-width:2;stroke-dasharray:12 8}
-.fs-map .scope.xs text.xn{font:700 30px var(--mono)}
+.fs-map .scope.xs text.xn{stroke-width:6px;font:700 30px var(--mono)}
 .fs-map .xnone{padding:8px;font-size:11px}
-.fs-cap{display:block;padding:0 4px;color:var(--screen-ink);font:11px/1.4 var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fs-cap{display:block;padding:0 4px;color:#c9d8e6;font:11px/1.4 var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fs-p{min-height:0;overflow:auto;overscroll-behavior:contain;padding:8px 16px 16px;border-left:1px solid var(--line);background:var(--surface)}
 .fs-sec{margin:16px 8px 2px;color:var(--ink-3);font:700 12px/1.3 var(--sans)}
 .fs-sec:first-child{margin-top:6px}

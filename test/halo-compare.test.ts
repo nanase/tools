@@ -56,7 +56,7 @@ async function setup() {
   const dom = h.dom as NonNullable<typeof h.dom>;
   const det = dom.$('#details') as Fake;
   dom.$('#phs').closest = () => det;
-  initCompare();
+  initCompare(() => false);
   return {
     scap: () => String(dom.$('#ph-scap').textContent),
     /** キャンバスが文脈を失ったことを知らせ、既定の動作を止めたかを返す */

@@ -11,6 +11,12 @@ import type { fakeDom } from './helpers/fake-page';
 
 const h = vi.hoisted(() => ({
   dom: null as null | ReturnType<typeof fakeDom>,
+  /** 選択肢の行ごとの、選んだときの処理 */
+  picks: new Map<string, (v: string) => void>(),
+  /** 「写真と比べる」を描き直した回数 */
+  compared: 0,
+  /** 映像を描いたときの、地平線の下を海にするか */
+  seas: [] as boolean[],
   /** 作った HaloRenderer と、その ready を決める手段 */
   made: [] as { settle: { ok: () => void; ng: (e: Error) => void }; calls: string[] }[],
 }));
@@ -28,13 +34,18 @@ vi.mock('../src/lib/ui/choice', () => ({
   Choice: class {
     root = fakeElement();
     value: string;
-    constructor(root: { sel: string }) {
+    constructor(root: { sel: string }, f: (v: string) => void) {
+      h.picks.set(root.sel, (v) => {
+        this.value = v;
+        f(v);
+      });
       const first: Record<string, string> = {
         '#p-src': 'sun',
         '#p-mode': 'photo',
         '#p-mode2': 'photo',
         '#p-proj': 'fish',
         '#p-names': 'off',
+        '#p-gnd': 'snow',
         '#p-hsel': '22',
       };
       this.value = first[root.sel] ?? '';
@@ -57,7 +68,11 @@ vi.mock('../src/lib/ui/param', () => ({
     setOff = () => undefined;
   },
 }));
-vi.mock('../src/tools/halo/compare', () => ({ initCompare: () => undefined }));
+vi.mock('../src/tools/halo/compare', () => ({
+  initCompare: () => () => {
+    h.compared++;
+  },
+}));
 vi.mock('../src/tools/halo/render', () => ({
   HaloRenderer: class {
     rays = 0;
@@ -83,8 +98,9 @@ vi.mock('../src/tools/halo/render', () => ({
       this.rays += n;
     }
     finish() {}
-    draw() {
+    draw(v: { sea: boolean }) {
       this.calls.push('draw');
+      h.seas.push(v.sea);
       this.drawn = true;
     }
   },
@@ -139,8 +155,25 @@ async function openPage() {
 
 beforeEach(() => {
   h.made.length = 0;
+  h.seas.length = 0;
+  h.compared = 0;
 });
 afterEach(() => vi.unstubAllGlobals());
+
+describe('地面の切り替え', () => {
+  it('はじめは雪原で、選ぶと空の映像と写真の欄を描き直す', async () => {
+    const p = await openPage();
+    h.made[0].settle.ok();
+    await flush();
+    p.step();
+    expect(h.seas.at(-1)).toBe(false);
+    expect(h.compared).toBe(0);
+    h.picks.get('#p-gnd')?.('sea');
+    p.step();
+    expect(h.seas.at(-1)).toBe(true);
+    expect(h.compared).toBe(1);
+  });
+});
 
 describe('空の映像の準備の後に文脈を失ったとき', () => {
   it('描くのをやめ、理由を出す', async () => {

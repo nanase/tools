@@ -46,6 +46,7 @@ const ORIENTS = [
         </div>
         <More id="g-view" title="表示の設定"><div class="ptab">
           <ChoiceRow k="proj" name="投影" sub="魚眼: 等立体角（画素の明るさが光線の数に比例）。全天: 天頂が中心。カメラ: ふつうのレンズ（透視）" choices={[['fish', '魚眼'], ['sky', '全天'], ['rect', 'カメラ']]} value="fish" />
+          <ChoiceRow k="gnd" name="地面" sub="地平線の下の眺め" choices={[['snow', '雪原'], ['sea', '海']]} value="snow" />
           <ChoiceRow k="names" name="名前" sub="ハロの名前（押すと光路の図を切り替え）" choices={[['on', '表示'], ['off', 'なし']]} value="on" />
           <ParamRow d={FOV} />
           <ParamRow d={EV} />
@@ -58,7 +59,7 @@ const ORIENTS = [
           <ChoiceRow k="hsel" name="ハロ" sub="そのハロへ向かう光線 1 本（今の光源の高度）" choices={FIG.map((f) => [f.k, f.name] as const)} value="par" layout="chips" />
         </div>
         <div class="sbar" style="margin-top:10px"><span class="stag"><i class="sw" aria-hidden="true"></i>光源の光</span><span class="stag"><i class="sw c2" aria-hidden="true"></i>出ていく光</span><span class="stag v-rate" id="ray-path"></span></div>
-        <div class="scope xs" id="xsw"><svg viewBox="0 0 560 380" id="xs" role="img" aria-label="結晶の中の光路"></svg><p class="xnone" id="xnone" hidden></p></div>
+        <div class="scope xs" id="xsw"><svg viewBox="0 0 560 380" id="xs" role="img" aria-label="結晶の中の光路"><g id="xs-b"></g><g id="xs-f"></g></svg><p class="xnone" id="xnone" hidden></p></div>
         <p class="xcap" id="xcap"></p>
         <dl class="metrics">
           <div class="m"><dt>くさびの角 <i>A</i></dt><dd id="r-a">—</dd></div>

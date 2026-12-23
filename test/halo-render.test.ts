@@ -24,7 +24,7 @@ function countBuffers(gl: WebGL2RenderingContext) {
 }
 
 describe('HaloRenderer の後始末', () => {
-  it('多重散乱の表を描いたら、使い終えたプログラムをシェーダごと消す', async () => {
+  it('多重散乱と木の表を描いたら、使い終えたプログラムをシェーダごと消す', async () => {
     const { gl, left } = fakeRenderGL();
     const r = new HaloRenderer(canvasOf(gl), 8);
     await r.ready;
@@ -46,12 +46,12 @@ describe('HaloRenderer の後始末', () => {
     expect(resources()).toEqual({ textures: 0, framebuffers: 0, vertexArrays: 0 });
   });
 
-  it('準備が済んだ後は、多重散乱の表以外を消さない', async () => {
+  it('準備が済んだ後は、使い終えた物以外を消さない', async () => {
     const { gl, resources } = fakeRenderGL();
     const r = new HaloRenderer(canvasOf(gl), 8);
     await r.ready;
-    /* 全天図・空・照らされ方・多重散乱のテクスチャ 4 枚、描き先の枠 2 本、頂点配列 2 本 */
-    expect(resources()).toMatchObject({ textures: 4, framebuffers: 2, vertexArrays: 2 });
+    /* 全天図・空・照らされ方・多重散乱・木の表のテクスチャ 5 枚、描き先の枠 2 本、頂点配列 2 本 */
+    expect(resources()).toMatchObject({ textures: 5, framebuffers: 2, vertexArrays: 2 });
   });
 
   it('コンストラクタが途中で投げたら、作りかけのプログラム・テクスチャ・描き先・頂点配列を消す', () => {
@@ -125,7 +125,7 @@ describe('HaloRenderer の後始末', () => {
 });
 
 describe('HaloRenderer の drawn', () => {
-  const view = { proj: 0 as const, fov: 90, az: 0, alt: 30, ev: 0, only: false };
+  const view = { proj: 0 as const, fov: 90, az: 0, alt: 30, ev: 0, only: false, sea: false };
 
   it('描くまでは偽で、描いたら真になる', async () => {
     const { gl } = fakeRenderGL();
