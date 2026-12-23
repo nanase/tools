@@ -239,6 +239,7 @@ export class MapView {
           d = Math.min(...used.map(([ux, uy]) => Math.hypot(ux - x, uy - y)));
         return Math.max(FADE_MIN, 1 - d * FADE_K);
       };
+    this.sides(key, col, bg, fade);
     for (const p of ALL_PLACES) {
       const t = triadOf(p),
         ch = degreeChord(t, key),
@@ -254,8 +255,11 @@ export class MapView {
       ctx.lineTo(...pts[2]);
       ctx.closePath();
       if (dia) {
-        ctx.fillStyle = alpha(col[f], 0.22);
+        /* 札の側面が透けないように、地図の色に混ぜた不透明な色で塗る */
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = over(bg, col[f], 0.22 * a);
         ctx.fill();
+        ctx.globalAlpha = a;
       }
       if (st.hover && samePlace(st.hover, p)) {
         ctx.fillStyle = alpha(col[f], 0.4);
@@ -327,6 +331,31 @@ export class MapView {
     for (const f of labels) f();
     if (st.lit) this.lights(st, key, css('--cp-note'), surf, sans);
     this.nodes(st, c);
+  }
+  /** 調の 7 つの和音の札の側面。上の面より先に描くので、外側の下の辺にだけ厚みが残る */
+  private sides(key: Key, col: Record<'T' | 'S' | 'D', string>, bg: string, fade: (p: Place) => number): void {
+    const { ctx, s } = this,
+      th = Math.max(4, s * 0.06);
+    for (const p of ALL_PLACES) {
+      const ch = degreeChord(triadOf(p), key);
+      if (!inKey(ch, key)) continue;
+      const pts = cornersOf(p).map((q) => this.px(q)),
+        front = over(bg, col[func(ch, key)], 0.45);
+      for (const [i, a] of pts.entries()) {
+        const b = pts[(i + 1) % 3],
+          level = Math.abs(a[1] - b[1]) < 1;
+        /* 上向きは底辺、下向きは左右の辺が手前を向く */
+        if (level !== p.up) continue;
+        ctx.beginPath();
+        ctx.moveTo(...a);
+        ctx.lineTo(...b);
+        ctx.lineTo(b[0], b[1] + th);
+        ctx.lineTo(a[0], a[1] + th);
+        ctx.closePath();
+        ctx.fillStyle = over(bg, over(front, '#000000', level ? 0.14 : 0.26), fade(p));
+        ctx.fill();
+      }
+    }
   }
   /**
    * 右下の三角形のない所に収まる箱（緊張のレールを重ねる）。幅が minW に足りなければ null。

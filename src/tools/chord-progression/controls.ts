@@ -8,6 +8,7 @@ import { $ } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { store } from '@lib/ui/store';
 import { MEMBER_NAMES, MEMBERS, type MemberId } from './band';
+import { type ArtId, preload, showArt } from './band-art';
 import { changed } from './edit';
 import { ICON } from './icons';
 import { BPM } from './params';
@@ -30,13 +31,6 @@ const bpmGroup = new ParamGroup<'bpm'>(
 );
 
 /* ---------- バンド ---------- */
-const BAND_ICON: Record<MemberId, () => string> = {
-  drums: () => ICON.drums,
-  bass: () => ICON.ebass,
-  keys: () => ICON[S.song.keys],
-  gtr: () => ICON[S.song.gtr],
-  cho: () => ICON.cho,
-};
 const memberSub: Record<MemberId, () => string> = {
   drums: () => STYLE_NAMES[S.song.style],
   bass: () => 'エレキベース',
@@ -46,8 +40,10 @@ const memberSub: Record<MemberId, () => string> = {
 };
 /** 音色を選べるメンバーと、その選択肢 */
 const VOICE_OPTS: Partial<Record<MemberId, readonly (KeysId | GtrId)[]>> = { keys: KEYS_ORDER, gtr: GTR_ORDER };
+const artOf = (m: MemberId): ArtId => (m === 'keys' ? S.song.keys : m === 'gtr' ? S.song.gtr : m);
 const bandEl = $('#cp-band'),
   memberEl = {} as Record<MemberId, HTMLButtonElement>,
+  artEl = {} as Record<MemberId, HTMLElement>,
   /** メンバーの枠（鳴ったときに動かす） */
   cardEl = {} as Record<MemberId, HTMLElement>,
   /** 枠の下段: 鍵盤とギターは音色のボタン、ほかは文字 */
@@ -67,6 +63,8 @@ for (const m of MEMBERS) {
     syncBand();
     player.resync();
   });
+  b.innerHTML = `<i class="cp-inst" aria-hidden="true"></i><span>${MEMBER_NAMES[m]}</span>`;
+  artEl[m] = b.firstElementChild as HTMLElement;
   w.appendChild(b);
   if (VOICE_OPTS[m]) {
     const v = document.createElement('button');
@@ -91,13 +89,13 @@ function syncBand(): void {
     const b = memberEl[m];
     b.setAttribute('aria-pressed', String(S.on[m]));
     b.title = `${MEMBER_NAMES[m]}（押すと${S.on[m] ? 'ミュート' : '戻す'}）`;
-    b.innerHTML = `${BAND_ICON[m]()}<span>${MEMBER_NAMES[m]}</span>`;
+    showArt(artEl[m], artOf(m));
     cardEl[m].classList.toggle('off', !S.on[m]);
     const v = voiceBtn[m],
       sub = memberSub[m]();
     if (v) {
       v.setAttribute('aria-label', `${MEMBER_NAMES[m]}の音色: ${sub}`);
-      v.innerHTML = `<span>${sub}</span><svg viewBox="0 0 10 7" aria-hidden="true"><path d="M1 1.5L5 5.5L9 1.5"/></svg>`;
+      v.innerHTML = `<span>${sub.replace('ックギター', 'ック<br>ギター')}</span><svg viewBox="0 0 10 7" aria-hidden="true"><path d="M1 1.5L5 5.5L9 1.5"/></svg>`;
     } else subEl[m].textContent = sub;
   }
 }
@@ -114,6 +112,7 @@ function openVoiceMenu(m: MemberId): void {
     btn = voiceBtn[m];
   if (!opts || !btn) return;
   closeVoiceMenu();
+  preload(opts);
   vmenuFor = m;
   vmenu.setAttribute('aria-label', `${MEMBER_NAMES[m]}の音色`);
   vmenu.innerHTML = opts

@@ -100,7 +100,7 @@ const LIST = [
     t: 'カルマンフィルタ',
     d: '雑音のある測定値から台車の位置と速度を推定します',
     ic: 'kf',
-    r: ['pendulum', 'pid', 'wavelet-denoise', 'fir'],
+    r: ['pendulum', 'pid', 'box-muller', 'wavelet-denoise'],
     k: 'kalman filter 推定 estimation 状態推定 state estimation ベイズ bayes 正規分布 gaussian 共分散 covariance 楕円 ellipse 予測 更新 predict update カルマンゲイン kalman gain イノベーション innovation nis 過程雑音 観測雑音 process noise measurement noise q r 発散 divergence 追跡 tracking センサ sensor',
   },
   {
@@ -280,7 +280,7 @@ const LIST = [
     t: 'ノイズジェネレータ',
     d: 'ホワイト・ピンクなどの色のノイズやLFSR のノイズを作って鳴らします',
     ic: 'nz',
-    r: ['spectrum', 'fm-synth', 'biquad', 'wavelet-denoise'],
+    r: ['spectrum', 'biquad', 'box-muller', 'wavelet-denoise'],
     k: 'noise generator 雑音 ノイズ white ホワイトノイズ 白色雑音 pink ピンクノイズ 1/f brown ブラウンノイズ red 赤色雑音 blue ブルー violet バイオレット grey gray グレー velvet ベルベット lfsr 線形帰還シフトレジスタ m系列 m-sequence prbs 疑似乱数 原始多項式 ファミコン nes ゲームボーイ gameboy sn76489 スペクトル スペクトログラム spectrogram オーディオ audio',
   },
   {
@@ -952,8 +952,17 @@ const LIST = [
     t: '振り子時計',
     d: '置時計の歯車と振り子を歯の当たりまで動かします',
     ic: 'pcl',
-    r: ['transmission', 'piano-action', 'jjy', 'pendulum'],
+    r: ['transmission', 'piano-action', 'jjy', 'floppy'],
     k: '振り子時計 振子時計 pendulum clock 置時計 置き時計 mantel clock 掛け時計 柱時計 ボンボン時計 機械式時計 mechanical clock 脱進機 escapement アンクル anchor がんぎ車 escape wheel リコイル recoil グラハム graham デッドビート deadbeat ブロコ brocot 振り子 pendulum 振り角 円弧誤差 circular error ゼンマイ mainspring 香箱 barrel 8 日巻き eight-day 輪列 gear train 歯車 時打ち strike 数取り車 count wheel ゴング gong ハンマー 風切り fly 地震 earthquake 物理 physics',
+  },
+  {
+    id: 'floppy',
+    c: '機械',
+    t: 'フロッピーディスク',
+    d: 'ドライブ全体から 1 ビットの磁化まで続けて拡大します',
+    ic: 'fd',
+    r: ['b-tree', 'image-corruption', 'pendulum-clock', 'transmission'],
+    k: 'フロッピーディスク フロッピー floppy disk diskette フロッピーディスクドライブ floppy disk drive fdd fd 3.5 インチ 3.5 inch 2hd 1.44 mb 磁気ディスク magnetic disk 磁気記録 magnetic recording 記録媒体 ストレージ storage 記憶装置 外部記憶 磁化 magnetization 磁化反転 flux reversal 磁気ヘッド head トラック track シリンダ cylinder セクタ sector シーク seek 回転待ち latency ステッピングモータ stepper motor 送りねじ lead screw スピンドル spindle シャッター shutter ハブ hub ライナー liner mfm 符号化 エンコード crc 巡回冗長検査 fat fat12 ファイルシステム file system クラスタ cluster 断片化 fragmentation デフラグ defrag フォーマット format 書式化 ms-dos パソコン pc レトロ シミュレータ simulator 立体 3d webgl',
   },
   {
     id: 'bifurcation',
@@ -972,6 +981,15 @@ const LIST = [
     ic: 'mb',
     r: ['bifurcation', 'shepard-tone', 'shading', 'snow-crystal'],
     k: 'mandelbrot set マンデルブロ集合 マンデルブロート フラクタル fractal 複素平面 complex plane 拡大 zoom deep zoom 深い拡大 摂動法 perturbation リベース rebasing 参照軌道 reference orbit 多倍長 bigint 単精度 float32 バーニングシップ burning ship トリコーン tricorn mandelbar セルティック celtic バッファロー buffalo マルチブロ multibrot べき power ジュリア集合 julia set 自己相似 self-similarity 脱出時間 escape time 配色 カラーサイクリング color cycling gpu webgl 数学 math',
+  },
+  {
+    id: 'box-muller',
+    c: '数学',
+    t: 'ボックス＝ミュラー法',
+    d: '円の形を変えて乱数の分布がどう変わるかを確かめます',
+    ic: 'bx',
+    r: ['noise', 'kalman', 'bifurcation', 'clustering'],
+    k: 'box-muller transform ボックスミュラー法 ボックス・ミュラー法 ボックス ミュラー 乱数 random number 一様乱数 uniform random 正規乱数 確率 probability 確率分布 distribution 確率変数 random variable 確率密度 density 正規分布 normal distribution ガウス分布 gaussian 一様分布 ラプラス分布 laplace 半円分布 semicircle 逆正弦分布 arcsine 三角分布 triangular コーシー分布 cauchy t分布 student 一般化正規分布 generalized normal ベータ分布 beta ガンマ分布 gamma レイリー分布 rayleigh 独立 independent 超楕円 superellipse 円 ひし形 正方形 極座標 polar ヒストグラム histogram モンテカルロ monte carlo シミュレーション simulation webgl',
   },
   {
     id: 'tuner',
@@ -1123,7 +1141,7 @@ const LIST = [
     t: 'B木',
     d: 'ノードが分かれて木が育つ様子を種類ごとに比べます',
     ic: 'bt',
-    r: ['red-black-tree', 'dictionary', 'binary-heap', 'sort'],
+    r: ['red-black-tree', 'dictionary', 'binary-heap', 'floppy'],
     k: 'b-tree b tree btree b木 B木 ビー木 b+木 b+tree bプラス木 b*木 b*tree bスター木 2-3 木 2-3-4 木 トップダウン top-down コピーオンライト copy-on-write cow シャドウイング bε木 be-tree フラクタル木 fractal tree 探索木 二分探索木 binary search tree 分割 併合 split merge ノード 葉 根 次数 order ページ ディスク データベース database 索引 インデックス index ファイルシステム file system sqlite postgresql mysql innodb lmdb btrfs 範囲検索 range scan 充填率 計算量 オーダー',
   },
   {

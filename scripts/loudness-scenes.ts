@@ -84,6 +84,8 @@ put(['chord-progression-midi-kv525'], {
 });
 /* 音は初めから入で、最初の操作で鳴り始める（「音」を押すと切れる）。操作は利用者のものでなければならない */
 put(['pendulum-clock'], { press: true, dur: 15 });
+/* 音は実際に近い速さでだけ鳴る。速さを変えてから、最初に戻して頭から鳴らす。読み終えるまでに 5.4 秒かかる */
+put(['floppy'], { click: ['#fd-snd', '#p-speed button[data-v="1"]', '#tp-home'], play: '#tp-pp', dur: 5 });
 /* カウンタと分周: 図の中のスピーカー（SVG）を押す。速さは保存されるので、Home で 1/32768 にしてから 2 の e 乗まで上げる。
    ×64 で 12 段目（512 Hz の正弦波）、×1 で 13〜15 段目（変わり目の短い音） */
 const ctPress = (e: number, ks: number[]) =>

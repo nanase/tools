@@ -1,0 +1,79 @@
+/* ボックス＝ミュラー法のページ */
+/* 図の色。now が今の場所と 1 点ずつの動き、bar がヒストグラム、foot と top が山の裾と頂、
+   few・same・many が地図の色（遠い値が正規分布より少ない・同じ・多い）、low と high が地図の小さな山 */
+:root{--bm-now:#e8590c;--bm-bar:#b9c4cb;--bm-foot:#b9d6f5;--bm-top:#1b63b8;--bm-few:#2f7fd0;--bm-same:#eceee8;--bm-many:#e0672a;--bm-low:#f3f4ef;--bm-high:#3f4b53}
+@media (--dark){:root{--bm-now:#ff8a4c;--bm-bar:#3d4a52;--bm-foot:#173a5e;--bm-top:#8cc4ff;--bm-few:#2a6cb4;--bm-same:#23292d;--bm-many:#b9521d;--bm-low:#2b3339;--bm-high:#c9d2d8}}
+.bm-two{display:grid;gap:18px 16px}
+.bm-two>*{min-width:0}
+.bm-fig{position:relative;border:1px solid var(--line);border-radius:var(--r);background:var(--screen);box-shadow:inset 0 1px 3px rgb(0 0 0/.19);overflow:hidden;user-select:none;-webkit-user-select:none}
+.bm-fig canvas{display:block;width:100%;height:100%}
+.bm-fig:focus-visible,.bm-turn:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+#bm-map{aspect-ratio:1;cursor:grab;touch-action:pan-x pan-y pinch-zoom}
+#bm-hill{aspect-ratio:1/1.12}
+#bm-hill canvas,.bm-turn{position:absolute;inset:0;width:100%;height:100%}
+.bm-turn{cursor:grab;touch-action:pan-y pinch-zoom}
+.bm-turn:focus-visible{outline-offset:-4px}
+#bm-map:active,.bm-turn:active{cursor:grabbing}
+.bm-u{position:absolute;right:12px;bottom:10px;font:12.5px var(--mono);color:var(--ink-2);pointer-events:none}
+.bm-nogl canvas,.bm-nogl .bm-u{visibility:hidden}
+.bm-msg{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:16px;font-size:14px;line-height:1.7;text-align:center;color:var(--ink-2)}
+.bm-msg[hidden]{display:none}
+/* 凡例 */
+.bm-key{display:flex;flex-wrap:wrap;gap:4px 16px;margin:8px 2px 0;font-size:12.5px;color:var(--ink-2)}
+.bm-key span{display:inline-flex;align-items:center;gap:6px}
+.bm-key .bm-tip{color:var(--ink-3)}
+.bm-key i{width:16px;height:0;border-top:2px solid var(--ink)}
+.bm-key .bm-k-bar{height:10px;border:0;background:var(--bm-bar)}
+.bm-key .bm-k-edge{border-top-width:4px}
+.bm-key .bm-k-u1{border-color:var(--bm-now)}
+.bm-key .bm-k-u2{border-top-width:5px;border-color:var(--bm-now)}
+.bm-key .bm-k-ramp{width:90px;height:10px;border:0;border-radius:2px;background:linear-gradient(90deg in oklab,var(--bm-few),var(--bm-same),var(--bm-many))}
+/* 計算結果のうち、数でない値 */
+.m dd.bm-word{font-family:var(--sans);font-size:15px;font-weight:700}
+/* 根号や累乗のある式でも、行の高さを変えない */
+#bm-eq{min-height:30px}
+@media (--pc){
+  .bm-two{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+  #bm-map,#bm-hill{aspect-ratio:auto;height:490px}
+}
+/* 等号の前で折り返せる式。広い幅では 1 本の式に見えるよう間を詰める */
+.bm-split{gap:14px 5px}
+/* しくみの図 */
+.bm-how svg{max-width:228px}
+.bm-how .bm-ln{fill:none;stroke:var(--ink-2);stroke-width:1.5;stroke-linejoin:round}
+.bm-how .bm-gd{fill:none;stroke:var(--ink-3);stroke-width:.9;opacity:.7}
+.bm-how .bm-ring{fill:none;stroke:var(--bm-now);stroke-width:2.4}
+.bm-how .bm-pie{fill:none;stroke:color-mix(in srgb,var(--bm-now) 28%,var(--screen));stroke-width:35;stroke-dasharray:.35 1}
+.bm-how .bm-u{fill:var(--bm-now);stroke:var(--screen);stroke-width:1.4}
+.bm-how .bm-ink{fill:var(--ink)}
+.bm-how .bm-pt{fill:color-mix(in srgb,var(--bm-top) 85%,var(--screen))}
+.bm-how .bm-hs{fill:var(--bm-bar)}
+.bm-how .bm-cv{fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linejoin:round}
+.bm-how .bm-span{fill:none;stroke:var(--bm-now);stroke-width:4;stroke-linecap:round}
+.bm-how .bm-pale{opacity:.4}
+.bm-how .bm-tx{fill:var(--ink);font:600 9.5px var(--sans);text-anchor:middle}
+.bm-how .bm-sm{font-size:8.5px;font-weight:500}
+.bm-how .bm-it{font:italic 11px var(--math)}
+/* しくみの図の動き（決まりは styles/how.css）。keyframes には始まりの姿だけを書く */
+.bm-m-left{--how-k:bm-m-left}
+.bm-m-right{--how-k:bm-m-right;--how-e:linear(0,0 30%,1 65%,1)}
+.bm-m-down{--how-k:bm-m-down}
+.bm-m-grow{transform-origin:100px 42px;--how-k:bm-m-grow}
+.bm-m-pie{--how-k:bm-m-pie}
+.bm-m-turn{transform-origin:75px 42px;--how-k:bm-m-turn}
+:is(.bm-m-add1,.bm-m-add2,.bm-m-add3){--how-k:bm-m-add;--how-e:linear(0,1 15%,1)}
+.bm-m-add2{--how-e:linear(0,0 18%,1 33%,1)}
+.bm-m-add3{--how-e:linear(0,0 36%,1 51%,1)}
+.bm-m-rise{transform-origin:75px 78px;--how-k:bm-m-rise}
+.bm-m-side{--how-k:bm-m-side}
+.bm-m-side2{transform-origin:112px 34px;--how-k:bm-m-side2}
+@keyframes bm-m-left{from{transform:translateX(60px)}}
+@keyframes bm-m-right{from{transform:translateX(-28px)}}
+@keyframes bm-m-down{from{transform:translateY(37.2px)}}
+@keyframes bm-m-grow{from{transform:scale(.296)}}
+@keyframes bm-m-pie{from{stroke-dasharray:0 1}}
+@keyframes bm-m-turn{from{transform:rotate(126deg)}}
+@keyframes bm-m-add{from{opacity:0}}
+@keyframes bm-m-rise{from{transform:scaleY(0)}}
+@keyframes bm-m-side{from{transform:translateX(-17px)}}
+@keyframes bm-m-side2{from{transform:translateX(-24px) scaleY(1.667)}}

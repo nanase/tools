@@ -6,6 +6,10 @@
 :root{--cp-t:#0a6e8a;--cp-s:#3d7f2a;--cp-d:#c0450f;--cp-lv:#9a6c00;--cp-cand:#8b3fc9;--cp-sel:#2a64b0;--cp-note:#2a64b0;--cp-map:#f3f5f0}
 @media (--dark){:root{--cp-t:#52c4dd;--cp-s:#86cf6a;--cp-d:#ff8a4c;--cp-lv:#f2c230;--cp-cand:#c08cff;--cp-sel:#80acee;--cp-note:#80acee;--cp-map:#101417}}
 
+/* 緊張の図の木と金具（rail-art.ts） */
+:root{--cp-w-front:#a8713a;--cp-w-back:#c9a883;--cp-w-brace:#bb8850;--cp-w-tie:#7d5530;--cp-w-steel:#6d747b;--cp-w-wheel:#2b2f33;--cp-s-hi:#fff;--cp-s-mid:#c9ccc8;--cp-s-lo:#8d918e;--cp-s-case:#aeb4b2;--cp-s-lit:#eab52c}
+@media (--dark){:root{--cp-w-front:#b98350;--cp-w-back:#4d3826;--cp-w-brace:#805a37;--cp-w-tie:#6b4a2d;--cp-w-steel:#b9c0c7;--cp-w-wheel:#0d0f11;--cp-s-hi:#262b2e;--cp-s-mid:#111416;--cp-s-lo:#000;--cp-s-case:#4a5257;--cp-s-lit:#f2c230}}
+
 .cp-fT{--fn:var(--cp-t)}.cp-fS{--fn:var(--cp-s)}.cp-fD{--fn:var(--cp-d)}
 
 /* ===== 地図 ===== */
@@ -69,7 +73,7 @@
 .cp-memw{display:grid;grid-template-rows:minmax(0,1fr) auto;min-width:0;border:1px solid var(--line);border-radius:8px;background:var(--surface);overflow:hidden;transition:transform .08s,border-color .08s}
 .cp-memw.hit{transform:translateY(-3px);border-color:var(--cp-lv)}
 .cp-memw.off>*{opacity:.38}
-.cp-mem{display:grid;justify-items:center;align-content:start;gap:2px;padding:10px 6px 8px;border:0;background:none;color:var(--ink);cursor:pointer;font:inherit}
+.cp-mem{display:grid;justify-items:center;align-content:start;gap:2px;padding:6px 6px 4px;border:0;background:none;color:var(--ink);cursor:pointer;font:inherit}
 .cp-mem .cp-ic{width:40px;height:40px}
 .cp-mem span{font-size:13px;font-weight:700}
 .cp-vb,.cp-msub{display:flex;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:30px;padding:0 8px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink-3);font:500 11.5px var(--sans)}
@@ -79,6 +83,7 @@
 .cp-mem:focus-visible,.cp-vb:focus-visible{outline:2px solid var(--focus);outline-offset:-3px}
 .cp-vb span,.cp-msub{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cp-vb span{min-width:0}
+.cp-vb br{display:none}/* 長い名前の改行。2 行にする所だけで効かせる */
 .cp-vb svg{flex:none;width:10px;height:7px;margin-left:2px;fill:var(--ink-3)}
 .cp-vb:hover svg,.cp-vb[aria-expanded="true"] svg{fill:var(--ink-2)}
 .cp-vmenu{position:absolute;z-index:14;width:max-content;min-width:180px;max-width:100%;max-height:min(70vh,420px);overflow:auto;padding:4px;border:1px solid var(--line-2);border-radius:8px;background:var(--surface);box-shadow:0 10px 28px rgb(0 0 0 / .3)}
@@ -87,8 +92,35 @@
 .cp-vmenu button[aria-checked="true"]{background:var(--inset);font-weight:700;box-shadow:inset 3px 0 0 var(--ink)}
 .cp-vmenu .cp-ic{width:22px;height:22px}
 .cp-vmenu span{white-space:nowrap}
-@media (--max-560){.cp-band{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.cp-mem{padding:8px 4px 6px}}
+@media (--max-560){.cp-band{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.cp-mem{padding:4px 4px 2px}}
 @media (prefers-reduced-motion:reduce){.cp-memw{transition:none}.cp-memw.hit{transform:none}}
+/*
+ * 楽器の絵。カードの高さは変えず、上下の余白を詰めて絵を大きくする。読み終わるまでは線画のアイコンを出す（band-art.ts）。
+ * 広い画面では絵を左、名前と音色を右に置く。音色のボタンがあるカードは、ミュートのボタンを上の段だけにして重ねず、絵を下へはみ出させる。
+ * そのため、ポインタを載せたときの色とフォーカスの線はカードに付ける
+ */
+.cp-inst{position:relative;display:grid;place-items:center;width:66px;height:48px}
+.cp-inst img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;visibility:hidden;user-select:none}
+.cp-inst.cp-ok img{visibility:visible}
+.cp-inst.cp-ok .cp-ic{display:none}
+@media (--min-1100){
+.cp-memw{grid-template-columns:min(108px,50%) minmax(0,1fr);grid-template-rows:62px minmax(0,1fr);height:114px}
+.cp-mem{grid-area:1/1/3/3;grid-template-columns:min(94px,50% - 9px) minmax(0,1fr);align-items:center;align-content:start;justify-items:start;gap:8px;min-height:0;padding:8px 4px 0 6px}
+.cp-memw:has(.cp-vb) .cp-mem{grid-area:1/1/2/3}
+.cp-mem:hover{background:none}
+.cp-memw:has(.cp-mem:hover){background:var(--inset)}
+.cp-mem:focus-visible{outline:none}
+.cp-memw:has(.cp-mem:focus-visible){outline:2px solid var(--focus);outline-offset:-4px}
+.cp-inst{width:100%;height:96px}
+.cp-mem .cp-ic{width:72px;height:72px}
+.cp-mem span{align-self:start;padding-top:26px}
+.cp-vb,.cp-msub{z-index:1;grid-area:2/2;display:block;margin-right:6px;padding:7px 0;line-height:1.35;text-align:left}
+.cp-msub{pointer-events:none}
+.cp-vb{align-self:start}
+.cp-vb span{white-space:normal}
+.cp-vb br{display:inline}
+.cp-vb svg{margin-left:6px}
+}
 .cp-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:10px 0 4px}
 .cp-rl{min-width:56px;font-size:12.5px;color:var(--ink-3)}
 
@@ -117,25 +149,30 @@
 /* ===== しくみ ===== */
 .cp-mini{display:block;width:100%;max-width:240px;height:auto;overflow:visible}
 .cp-hT{--fn:var(--cp-t)}.cp-hS{--fn:var(--cp-s)}.cp-hD{--fn:var(--cp-d)}
-.cp-hb{fill:var(--surface);stroke:var(--line-2)}
-.cp-hf{fill:var(--fn)}
-.cp-hd{fill:var(--ink-2)}
-.cp-ho{fill:none;stroke:var(--line-2)}
-.cp-htri{fill:color-mix(in srgb,var(--fn) 22%,transparent);stroke:var(--line-2)}
 .cp-ht{font:700 12px var(--sans);fill:var(--ink)}
 .cp-hs{font:500 10.5px var(--sans);fill:var(--ink-3)}
 .cp-hc{font:700 11px var(--sans);fill:var(--cp-lv)}
 .cp-hl{fill:none;stroke:var(--cp-lv)}
 .cp-hl.d{stroke-dasharray:3 2}
 .cp-hh{fill:var(--cp-lv)}
-.cp-hg{stroke:var(--line);fill:none}
 .cp-hcur{stroke:var(--cp-lv);stroke-width:2}
-.cp-hrail{fill:none;stroke:var(--ink);stroke-width:2}
 .cp-hfl{font:700 9px var(--sans);fill:var(--surface)}
-.cp-hcar{fill:var(--cp-lv)}
-.cp-hwh{fill:var(--ink)}
+/* 立体の図: 上の面・手前の面・右の面の順に暗くする */
+.cp-s-top{fill:color-mix(in srgb,var(--fn) 46%,var(--cp-s-hi))}
+.cp-s-front{fill:color-mix(in srgb,var(--fn) 46%,var(--cp-s-mid))}
+.cp-s-side{fill:color-mix(in srgb,var(--fn) 42%,var(--cp-s-mid))}
+.cp-s-side.cp-s-dk{fill:color-mix(in srgb,var(--fn) 34%,var(--cp-s-lo))}
+.cp-s-sh{fill:rgb(0 0 0/.2)}
+.cp-s-under{stroke:color-mix(in srgb,var(--cp-lv) 50%,#000);fill:none}
+.cp-s-plate{fill:color-mix(in srgb,var(--fn) 24%,var(--surface));stroke:var(--fn);stroke-width:.8}
+.cp-s-case{fill:var(--cp-s-case)}
+.cp-s-lip{fill:color-mix(in srgb,var(--cp-s-case) 62%,#000)}
+.cp-s-pit{fill:color-mix(in srgb,var(--cp-s-case) 45%,#000)}
+.cp-s-key{fill:var(--cp-s-lit)}
+.cp-s-key .cp-s-ke{fill:color-mix(in srgb,var(--cp-s-lit) 48%,#000)}
+.cp-mini-a .cp-hcur{stroke-width:1.6}
 /* しくみの図の動き（押した図だけが動く。styles/how.css の --how-k）。keyframes には始まりの姿だけを書き、終わりは止まった絵に着く。
-   出る時は How.astro が部品の style の --how-e で決める */
+   出る時は how.ts が部品の style の --how-e で決める */
 .cp-k-in{--how-k:cp-k-in}
 .cp-k-mv{--how-k:cp-k-mv}
 .cp-k-flip{--how-k:cp-k-flip;transform-box:view-box;transform-origin:0 0}
@@ -153,7 +190,7 @@
 /* Ⅴ の箱の右の辺から伸びる */
 @keyframes cp-k-grow{from{transform:scale(0)}}
 /* トロッコは最初の Ⅰ の平らな所（x=12）から、止まった絵の最後の Ⅰ の平らな所（x=131）まで。
-   始まりと終わりは同じ高さ 36 なので、cp-k-y の from は Ⅴ の頂上の高さ（-26px）を基準に置き、高さは How.astro の緩急（0 が頂上・1 が平らな所）で決める */
+   始まりと終わりは同じ高さ 36 なので、cp-k-y の from は Ⅴ の頂上の高さ（-26px）を基準に置き、高さは how.ts の緩急（0 が頂上・1 が平らな所）で決める */
 @keyframes cp-k-x{from{transform:translateX(-119px)}}
 @keyframes cp-k-y{from{transform:translateY(-26px)}}
 @keyframes cp-k-hit{from{transform:scale(0)}}
