@@ -1,4 +1,6 @@
 /** 555 ページの入口: 回路の選択 → 入力 → 時間を進める計算 → 波形・回路図の動き・計算結果・代入式 */
+import { isUnsupportedGL } from '@lib/gfx/gl';
+import { clamp } from '@lib/num/clamp';
 import { commaJa, fmt, fmtR, mqty, ro } from '@lib/num/format';
 import { blk, DOT } from '@lib/page/mathml';
 import { initToolPage } from '@lib/page/tool-page';
@@ -10,11 +12,26 @@ import { ParamGroup } from '@lib/ui/param';
 import { mapper, nice, ScopeView, SW } from '@lib/ui/scope';
 import { store, stored } from '@lib/ui/store';
 import { storedOneOf } from '@lib/ui/stored';
-import { CIR, CIRCUITS, type CirId, type Live, ldr, rstV, type Timing, type Vals, VF, VRST } from './circuits';
-import { FlowView } from './flow';
+import { svgPt } from '@lib/ui/svg-point';
+import { Rig } from './board/rig';
+import {
+  CIR,
+  CIRCUITS,
+  type CirId,
+  type Live,
+  ldr,
+  rstV,
+  type State,
+  type Timing,
+  type Vals,
+  VF,
+  VRST,
+} from './circuits';
+import { FlowView, pxPerSec } from './flow';
 import { solve, steady } from './model';
 import { type Key, PARAMS } from './params';
-import { drawCircuit, SHAPE_KEYS } from './schematic';
+import { FRAME, sceneOf } from './scenes';
+import { drawCircuit, type PotHit, SHAPE_KEYS } from './schematic';
 import { Sim } from './sim';
 
 initToolPage();
@@ -45,17 +62,79 @@ const sch = $<SVGSVGElement>('#t5-sch');
 const sel = $<HTMLSelectElement>('#t5-cir');
 
 /* ---------- 回路の図 ---------- */
+const fig = $('#t5-fig'),
+  msg = $('#t5-msg'),
+  rigBox = $('#t5-rig');
+/** 立体の図を描けない間は、平面の回路図を使う */
+let flat = false;
+const rig = new Rig(rigBox, FRAME, {
+  speed: pxPerSec,
+  yield: () => {
+    if (grab?.was != null && pot) g?.set(pot.k, grab.was);
+    grab = null;
+  },
+  ready: () => setFlat(''),
+  lost: () => setFlat('GPU の描画が止まったため、平面の回路図を表示しています。'),
+  fail: (e) =>
+    setFlat(
+      isUnsupportedGL(e)
+        ? 'このブラウザでは WebGL2 が使えないため、平面の回路図を表示しています。'
+        : '立体の図を準備できなかったため、平面の回路図を表示しています。',
+    ),
+});
+/** 図の中でフォーカスのある所（つまみ・ボタン・図そのもの）のセレクタ。図の外なら null */
+function focusAt(): string | null {
+  const a = document.activeElement;
+  if (!a || !fig.contains(a)) return null;
+  const b = a.closest<SVGElement>('[data-btn]')?.dataset.btn;
+  return b ? `[data-btn="${b}"]` : a.closest('.t5-pot') ? '.t5-pot' : 'svg';
+}
+function setFlat(why: string): void {
+  const at = focusAt();
+  flat = !!why;
+  fig.classList.toggle('t5-flat', flat);
+  rigBox.classList.remove('t5-wait');
+  $('#t5-busy').hidden = true;
+  setText(msg, why);
+  msg.hidden = !flat;
+  release();
+  redraw();
+  /* 図を切り替えても、キーで続けて操作できるようにする */
+  if (at) (figSvg().querySelector<SVGElement>(at) ?? figSvg()).focus({ preventScroll: true });
+}
+const figSvg = (): SVGSVGElement => (flat ? sch : rig.svg);
+
 let branchK: string[] = [];
+let pot: PotHit | null = null;
 function redraw(): void {
   const d = drawCircuit(cid, v);
-  flow.set(d);
-  branchK = d.branches.map((b) => b.k);
   pot = d.pot ?? null;
+  if (flat) {
+    /* 図を作り直しても、つまみをキーで動かし続けられるようにする */
+    const on = document.activeElement?.closest('#t5-sch .t5-pot');
+    flow.set(d);
+    branchK = d.branches.map((b) => b.k);
+    if (on) sch.querySelector<SVGElement>('.t5-pot')?.focus();
+  } else rig.show([cid, v.r1, v.r2, v.c1].join(), (keep) => sceneOf(cid, v, keep));
   labels();
 }
-let pot: ReturnType<typeof drawCircuit>['pot'] | null = null;
+/** つまみの値を読み上げに伝える */
+function markPot(): void {
+  const el = pot && figSvg().querySelector('.t5-pot');
+  if (!pot || !el) return;
+  const [lo, hi] = potRange(pot.k),
+    x = Math.min(v[pot.k], hi);
+  for (const [k, s] of [
+    ['valuemin', lo],
+    ['valuemax', hi],
+    ['valuenow', x],
+    ['valuetext', pot.k === 'pos' ? `${x} %` : `${x} V`],
+    ['orientation', pot.axis === 'x' ? 'horizontal' : 'vertical'],
+  ])
+    el.setAttribute(`aria-${k}`, String(s));
+}
 function labels(): void {
-  const t = (id: string, s: string) => setText(sch.querySelector(`#${id}`), s);
+  const t = (id: string, s: string) => (flat ? setText(sch.querySelector(`#${id}`), s) : rig.text(id, s));
   t('s-vcc', fmt(v.vcc, 'V', 3));
   t('s-r1', fmt(v.r1, 'Ω', 3));
   t('s-r2', fmt(v.r2, 'Ω', 3));
@@ -63,6 +142,7 @@ function labels(): void {
   t('s-cv', fmt(Math.min(v.cv, v.vcc), 'V', 3));
   t('s-vin', fmt(Math.min(v.vin, v.vcc), 'V', 3));
   t('s-lux', fmt(ldr(v.lux), 'Ω', 2));
+  markPot();
 }
 
 /* ---------- 計算結果 ---------- */
@@ -257,7 +337,7 @@ g = new ParamGroup<Key>(
   (vals, k) => {
     v = { ...vals };
     if (!ready) return;
-    if (k && SHAPE_KEYS[cid]?.includes(k)) redraw();
+    if (k && ((!flat && CORE.includes(k)) || SHAPE_KEYS[cid]?.includes(k))) redraw();
     else labels();
     showResults();
   },
@@ -348,55 +428,88 @@ pw.addEventListener('click', togglePower);
 
 /* ---------- 図の操作（電源・押しボタン・つまみ） ---------- */
 type Btn = 'trig' | 'rst';
-let held: Btn | null = null,
-  dragging = false;
-const toSvg = (e: PointerEvent) => {
-  const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(sch.getScreenCTM()?.inverse());
-  return [p.x, p.y] as const;
-};
-function potTo(e: PointerEvent): void {
-  if (!pot || !g) return;
-  const [x, y] = toSvg(e),
-    t = Math.max(0, Math.min(1, ((pot.axis === 'x' ? x : y) - pot.a) / (pot.b - pot.a)));
-  if (pot.k === 'pos') g.set('pos', Math.max(1, Math.min(99, Math.round(t * 100))));
-  else g.set(pot.k, Math.round(t * v.vcc * 10) / 10 || (pot.k === 'cv' ? 0.5 : 0));
+/** ボタンかつまみを押さえている指。was は、つかむ前のつまみの値 */
+let grab: { id: number; was?: number } | null = null;
+/** つまみで選べる範囲と、1 の間の刻みの数 */
+const potRange = (k: PotHit['k']): [lo: number, hi: number, per: number] =>
+  k === 'pos' ? [1, 99, 1] : [k === 'cv' ? 0.5 : 0, v.vcc, 10];
+function setPot(x: number): void {
+  if (!pot) return;
+  const [lo, hi, per] = potRange(pot.k);
+  g?.set(pot.k, clamp(Math.round(x * per) / per, lo, hi));
 }
-sch.addEventListener('pointerdown', (e) => {
-  const t = e.target as Element;
-  const b = t.closest<SVGElement>('[data-btn]')?.dataset.btn;
+function potTo(e: PointerEvent): void {
+  if (!pot) return;
+  let t: number;
+  if (flat) {
+    const p = svgPt(sch, e);
+    if (!p) return;
+    t = ((pot.axis === 'x' ? p.x : p.y) - pot.a) / (pot.b - pot.a);
+  } else t = rig.potAt(e);
+  setPot(clamp(t, 0, 1) * (pot.k === 'pos' ? 100 : v.vcc));
+}
+const btnOf = (e: Event) => (e.target as Element).closest<SVGElement>('[data-btn]')?.dataset.btn;
+fig.addEventListener('pointerdown', (e) => {
+  if (grab) return;
+  const b = btnOf(e);
   if (b === 'pw') {
     togglePower();
     return;
   }
   if (b === 'trig' || b === 'rst') {
-    held = b;
+    grab = { id: e.pointerId };
     live[b] = true;
-  } else if (t.closest('.t5-pot')) {
-    dragging = true;
+  } else if ((e.target as Element).closest('.t5-pot') && pot) {
+    grab = { id: e.pointerId, was: v[pot.k] };
     potTo(e);
   } else return;
   e.preventDefault();
-  sch.setPointerCapture(e.pointerId);
+  figSvg().setPointerCapture(e.pointerId);
 });
-sch.addEventListener('pointermove', (e) => {
-  if (dragging) potTo(e);
+fig.addEventListener('pointermove', (e) => {
+  if (grab?.was != null && e.pointerId === grab.id) potTo(e);
 });
-const release = () => {
-  if (held) live[held] = false;
-  held = null;
-  dragging = false;
+function release(): void {
+  live.trig = live.rst = false;
+  grab = null;
+}
+for (const k of ['pointerup', 'pointercancel'] as const)
+  fig.addEventListener(k, (e) => {
+    if (e.pointerId === grab?.id) release();
+  });
+/* キーで押したままフォーカスが移ると、離したことが届かない */
+fig.addEventListener('focusout', () => {
+  if (!grab) release();
+});
+/** つまみのキー: 刻みの何個分動かすか */
+const POT_KEYS: Partial<Record<string, number>> = {
+  ArrowLeft: -1,
+  ArrowDown: -1,
+  ArrowRight: 1,
+  ArrowUp: 1,
+  PageDown: -10,
+  PageUp: 10,
+  Home: -1e6,
+  End: 1e6,
 };
-sch.addEventListener('pointerup', release);
-sch.addEventListener('pointercancel', release);
-sch.addEventListener('keydown', (e) => {
-  const b = (e.target as Element).closest<SVGElement>('[data-btn]')?.dataset.btn;
+fig.addEventListener('keydown', (e) => {
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  const n = POT_KEYS[e.key];
+  if (pot && n && (e.target as Element).closest('.t5-pot')) {
+    e.preventDefault();
+    const [, hi, per] = potRange(pot.k);
+    setPot(Math.min(v[pot.k], hi) + n / per);
+    return;
+  }
+  const b = btnOf(e);
   if (!b || (e.key !== 'Enter' && e.key !== ' ')) return;
   e.preventDefault();
+  if (e.repeat) return;
   if (b === 'pw') togglePower();
-  else if ((b === 'trig' || b === 'rst') && !e.repeat) live[b] = true;
+  else if (b === 'trig' || b === 'rst') live[b] = true;
 });
-sch.addEventListener('keyup', (e) => {
-  const b = (e.target as Element).closest<SVGElement>('[data-btn]')?.dataset.btn;
+fig.addEventListener('keyup', (e) => {
+  const b = btnOf(e);
   if (b === 'trig' || b === 'rst') live[b] = false;
 });
 
@@ -513,6 +626,20 @@ function ledBright(win: number, inv: boolean): number {
 }
 
 /* ---------- フレーム ---------- */
+function drawFig(st: State, dt: number, lit: Record<'led' | 'led1' | 'led2', number>): void {
+  if (!flat) {
+    rig.update({ ...st, vmax: v.vcc, dt, down: { ...live }, lit, off: [live.power ? 'pw0' : 'pw1'] });
+    return;
+  }
+  flow.update(st, v.vcc, dt, branchK);
+  sch.querySelector('#t5-sw')?.setAttribute('d', live.power ? 'M30 24L54 24' : 'M30 24L51 11');
+  for (const b of sch.querySelectorAll<SVGGElement>('[data-bar]'))
+    b.setAttribute('transform', live[b.dataset.bar as Btn] ? 'translate(3 0)' : 'translate(-5 0)');
+  for (const [id, x] of Object.entries(lit)) {
+    const e = sch.querySelector<SVGElement>(`#${id}`);
+    if (e) e.style.fillOpacity = String(x);
+  }
+}
 const frames = frameLoop(frame, { maxDt: 0.05, from: 'created' });
 let resT = 0;
 function frame(dt: number): void {
@@ -528,21 +655,9 @@ function frame(dt: number): void {
   if (playing) sim.run(simDt, span0, env);
   const st = c.state(v, sim, live);
   st.n.src = v.vcc;
-  flow.update(st, v.vcc, playing ? dt : 0, branchK);
-  /* 図の電源スイッチ・ボタン・LED */
-  sch.querySelector('#t5-sw')?.setAttribute('d', live.power ? 'M30 24L54 24' : 'M30 24L51 11');
-  for (const b of sch.querySelectorAll<SVGGElement>('[data-bar]'))
-    b.setAttribute('transform', live[b.dataset.bar as Btn] ? 'translate(3 0)' : 'translate(-5 0)');
-  const lit = (id: string, inv: boolean) => {
-    const e = sch.querySelector<SVGElement>(`#${id}`);
-    if (!e) return;
-    const on = live.power && v.vcc > VF;
-    e.style.fillOpacity =
-      on && playing ? String(ledBright(simDt * 1.5, inv)) : on ? String(+((sim.q === 1) !== inv)) : '0';
-  };
-  lit('led', false);
-  lit('led2', false);
-  lit('led1', true);
+  const lit = (inv: boolean) =>
+    !live.power || v.vcc <= VF ? 0 : playing ? ledBright(simDt * 1.5, inv) : +((sim.q === 1) !== inv);
+  drawFig(st, playing ? dt : 0, { led: lit(false), led1: lit(true), led2: lit(false) });
   const aux = drawWave(tm);
   const ra = $('#t5-rate');
   const txt = aux || (rate >= 0.999 ? '実時間' : `実際の 1/${commaJa(Math.round(1 / rate))} の速さ`);

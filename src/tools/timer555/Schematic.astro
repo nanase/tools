@@ -1,10 +1,24 @@
 ---
-// 回路図。最初は非安定の図をビルド時に出し、回路の切り替えと電圧・電流の動きは client.ts と flow.ts が描く
-import { CIR, type Vals } from './circuits';
-import { PARAMS } from './params';
-import { drawCircuit } from './schematic';
-
-const v = Object.fromEntries(PARAMS.map((d) => [d.k, CIR.astable.def[d.k] ?? d.v])) as Vals;
-const svg = drawCircuit('astable', v).svg;
+/**
+ * 回路図。立体の図は board/ と scenes.ts が WebGL2 で描く。描けない間は、平面の回路図（schematic.ts・flow.ts）を代わりに出す。
+ * どちらを出すかと、図の上の操作は client.ts が決める
+ */
+import Busy from '@components/Busy.astro';
 ---
-<svg class="sch t5-sch" id="t5-sch" viewBox="0 0 390 296" role="img" aria-label="回路図。配線の色は電圧、黄色い粒は電流" set:html={svg} />
+<div class="t5-fig" id="t5-fig">
+  <div class="t5-rig t5-wait" id="t5-rig">
+    <canvas class="t5-gl"></canvas>
+    <canvas class="t5-txt"></canvas>
+    <svg class="t5-hits" tabindex="0" role="group" aria-label="回路図。配線の色は電圧、黄色い粒は電流" aria-describedby="t5-keys"></svg>
+    <p class="sr" id="t5-keys">矢印キーで回転、プラスとマイナスのキーで拡大と縮小、Shift と矢印キーで移動、Home キーで視点を戻す</p>
+    <p class="t5-hint" aria-hidden="true"><span class="t5-hm">ドラッグで回転 · Ctrl + ホイールで拡大</span><span class="t5-ht1">1 本指で回転 · 2 本指で拡大</span></p>
+    <div class="t5-vb">
+      <button type="button" data-z="0.8" aria-label="縮小" title="縮小"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 7h8"/></svg></button>
+      <button type="button" data-z="1.25" aria-label="拡大" title="拡大"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 7h8M7 3v8"/></svg></button>
+      <button type="button" class="t5-back" data-z="" disabled>視点を戻す</button>
+    </div>
+    <Busy id="t5-busy" text="読み込み中…" center />
+  </div>
+  <svg class="sch t5-sch" id="t5-sch" viewBox="0 0 390 296" role="group" aria-label="回路図。配線の色は電圧、黄色い粒は電流"></svg>
+  <p class="t5-msg" id="t5-msg" role="status" hidden></p>
+</div>

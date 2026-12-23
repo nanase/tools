@@ -1,13 +1,11 @@
 /**
- * 回路図の動き: 配線と部品を電圧の色で塗り、電流を黄色い粒で流す。
+ * 平面の回路図の動き: 配線と部品を電圧の色で塗り、電流を黄色い粒で流す。
  * 粒は枝の電流を線分ごとに足した値で動き、速さは電流の大きさで決まる（pxPerSec）
  */
 import { DotRun, flowSpeed, NetColors } from '@lib/circuit/flow';
+import { GAP, segments } from './board/segments';
 import type { State } from './circuits';
-import { type Drawing, segments } from './schematic';
-
-/** 粒の間隔 */
-const GAP = 14;
+import type { Drawing } from './schematic';
 
 /** 電流 [A] → 粒の速さ [図の単位/秒]。1 μA 未満は止め、動くときは 4 以上 */
 export function pxPerSec(i: number): number {
