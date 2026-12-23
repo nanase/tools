@@ -51,6 +51,33 @@ export interface Mask {
 export const keyOf = (v: unknown): string =>
   JSON.stringify(v, (k, x) => (k === 'img' ? ((x as MaskImage | undefined)?.key ?? null) : x));
 
+/** 角度の余弦と正弦 */
+class Dir {
+  c = 1;
+  s = 0;
+  private a = Number.NaN;
+  /** transmit は画素ごとに同じ角度で呼ばれるので、直前と同じ角度なら計算し直さない。使う所ごとに 1 つ作る */
+  at(a: number): this {
+    if (a !== this.a) {
+      this.a = a;
+      this.c = Math.cos(a);
+      this.s = Math.sin(a);
+    }
+    return this;
+  }
+}
+const rotDir = new Dir(),
+  slitDir = new Dir(),
+  sectorDir = new Dir(),
+  C60 = Math.cos(Math.PI / 3),
+  S60 = Math.sin(Math.PI / 3);
+/** 上から反時計回りに n 等分した向き。スパイダーと穴に使う */
+const splits: Dir[][] = [];
+const splitDirs = (n: number): Dir[] => {
+  splits[n] ??= Array.from({ length: n }, (_, i) => new Dir().at(Math.PI / 2 + (2 * Math.PI * i) / n));
+  return splits[n];
+};
+
 /** 矩形波（周期 1、[0, d) で 1）の 0〜u の積分 */
 const sqInt = (u: number, d: number): number => {
   const f = Math.floor(u);
@@ -76,8 +103,9 @@ const grating = (x: number, y: number, nx: number, ny: number, m: Mask, px: numb
 function bahtinov(x: number, y: number, m: Mask, px: number): number {
   const b = m.bar / 2;
   if (y < 0) return grating(x, y, 1, 0, m, px) * edge(-y - b, px);
-  const c = Math.cos(m.th),
-    s = Math.sin(m.th) * (m.flip ? -1 : 1);
+  const d = slitDir.at(m.th),
+    c = d.c,
+    s = d.s * (m.flip ? -1 : 1);
   const k = edge(y - b, px) * edge(Math.abs(x) - b, px);
   return k * (x < 0 ? grating(x, y, c, s, m, px) : grating(x, y, c, -s, m, px));
 }
@@ -90,6 +118,8 @@ function bahtinov(x: number, y: number, m: Mask, px: number): number {
 const JW_SEG = 1.32,
   JW_GAP = 0.007,
   JW_STRUT = 0.1,
+  /** 支柱の向き: 上（90°）・右下（−60°）・左下（−120°） */
+  JW_STRUTS = [Math.PI / 2, -Math.PI / 3, (-2 * Math.PI) / 3].map((a) => new Dir().at(a)),
   /** セグメントの中心の間隔（対辺の向き）と、六角形の外接円の半径 */
   JW_PITCH = JW_SEG + JW_GAP,
   JW_A = JW_PITCH / Math.sqrt(3);
@@ -138,10 +168,7 @@ function jwst(u: number, v: number, px: number): number {
     e = h - Math.max(Math.abs(dy), Math.abs(c30 * dx + 0.5 * dy), Math.abs(-c30 * dx + 0.5 * dy));
   let t = edge(e, p);
   if (t <= 0) return 0;
-  /* 支柱: 上（90°）・右下（−60°）・左下（−120°） */
-  for (const a of [Math.PI / 2, -Math.PI / 3, (-2 * Math.PI) / 3]) {
-    const ca = Math.cos(a),
-      sa = Math.sin(a);
+  for (const { c: ca, s: sa } of JW_STRUTS) {
     if (x * ca + y * sa > 0) t *= edge(Math.abs(-x * sa + y * ca) - JW_STRUT / 2, p);
   }
   return t;
@@ -167,8 +194,8 @@ function image(u: number, v: number, img: MaskImage | undefined): number {
 export function transmit(x: number, y: number, sc: Scope, m: Mask, px: number): number {
   /* JWST と、開口全体として使う画像は、鏡筒の口・中央遮蔽・スパイダーを掛けない */
   if (m.kind === 'jwst' || (m.kind === 'image' && m.whole)) {
-    const cr = Math.cos(m.rot),
-      sr = Math.sin(m.rot),
+    const cr = rotDir.at(m.rot).c,
+      sr = rotDir.s,
       u = x * cr + y * sr,
       v = -x * sr + y * cr;
     return m.kind === 'jwst' ? jwst(u, v, px) : image(u, v, m.img);
@@ -179,17 +206,14 @@ export function transmit(x: number, y: number, sc: Scope, m: Mask, px: number): 
   if (sc.obs > 0) t *= edge(r - sc.obs, px);
   if (sc.vanes > 0 && t > 0) {
     const hw = sc.vw / 2;
-    for (let i = 0; i < sc.vanes; i++) {
-      const a = Math.PI / 2 + (2 * Math.PI * i) / sc.vanes,
-        ca = Math.cos(a),
-        sa = Math.sin(a);
+    for (const { c: ca, s: sa } of splitDirs(sc.vanes)) {
       if (x * ca + y * sa > -hw) t *= edge(Math.abs(-x * sa + y * ca) - hw, px);
     }
   }
   if (t <= 0 || m.kind === 'none') return t;
   /* マスクの座標へ回す */
-  const cr = Math.cos(m.rot),
-    sr = Math.sin(m.rot),
+  const cr = rotDir.at(m.rot).c,
+    sr = rotDir.s,
     u = x * cr + y * sr,
     v = -x * sr + y * cr;
   switch (m.kind) {
@@ -203,17 +227,13 @@ export function transmit(x: number, y: number, sc: Scope, m: Mask, px: number): 
        */
       const a = Math.atan2(v, u),
         k = Math.round((a - Math.PI / 2) / ((2 * Math.PI) / 3)),
-        c0 = Math.PI / 2 + (k * 2 * Math.PI) / 3,
         /* 扇の中心線を上（vv）に向けた座標 */
-        cc = Math.cos(Math.PI / 2 - c0),
-        ss = Math.sin(Math.PI / 2 - c0),
+        cc = sectorDir.at(Math.PI / 2 - (Math.PI / 2 + (k * 2 * Math.PI) / 3)).c,
+        ss = sectorDir.s,
         uu = u * cc - v * ss,
         vv = u * ss + v * cc,
         /* 扇の境（±60° の動径）からの距離 */
-        dEdge = Math.min(
-          Math.abs(uu * Math.cos(Math.PI / 3) - vv * Math.sin(Math.PI / 3)),
-          Math.abs(uu * Math.cos(Math.PI / 3) + vv * Math.sin(Math.PI / 3)),
-        ),
+        dEdge = Math.min(Math.abs(uu * C60 - vv * S60), Math.abs(uu * C60 + vv * S60)),
         rmid = Math.max(0.55, (1 + sc.obs) / 2);
       return t * edge(dEdge - m.bar / 2, px) * bahtinov(vv - rmid, uu, m, px);
     }
@@ -223,8 +243,8 @@ export function transmit(x: number, y: number, sc: Scope, m: Mask, px: number): 
        * 右の 2 つは互いに th2 開く。角度の違う 2 つの X ができ、ピントが合うと重なる
        */
       const h = (u < 0 ? m.th : (m.th2 ?? (m.th * 10) / 12)) / 2,
-        c = Math.cos(h),
-        s = Math.sin(h) * (v < 0 ? -1 : 1);
+        c = slitDir.at(h).c,
+        s = slitDir.s * (v < 0 ? -1 : 1);
       return t * edge(Math.abs(u) - m.bar / 2, px) * edge(Math.abs(v) - m.bar / 2, px) * grating(u, v, c, s, m, px);
     }
     case 'image':
@@ -233,10 +253,8 @@ export function transmit(x: number, y: number, sc: Scope, m: Mask, px: number): 
     case 'scheiner': {
       const n = m.kind === 'scheiner' ? 2 : m.holes;
       let o = 0;
-      for (let i = 0; i < n; i++) {
-        const a = Math.PI / 2 + (2 * Math.PI * i) / n;
-        o = Math.max(o, edge(m.hd / 2 - Math.hypot(u - m.hr * Math.cos(a), v - m.hr * Math.sin(a)), px));
-      }
+      for (const { c: ca, s: sa } of splitDirs(n))
+        o = Math.max(o, edge(m.hd / 2 - Math.hypot(u - m.hr * ca, v - m.hr * sa), px));
       return t * o;
     }
   }

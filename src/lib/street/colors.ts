@@ -1,4 +1,4 @@
-/** 立体図の色。値は style.css の --rab-* にあり、明るい配色と暗い配色で分ける */
+/** 立体図の色。値は colors.css の --street-* にあり、明るい配色と暗い配色で分ける */
 import { cssVars } from '@lib/ui/theme';
 
 export type RGB = readonly [r: number, g: number, b: number];
@@ -56,7 +56,7 @@ export const tone = (c: RGB, k: number): RGB => [Math.min(1, c[0] * k), Math.min
 
 export function readPalette(): Palette {
   const css = cssVars(),
-    get = (name: string): string => css(`--rab-${name}`, '#808080'),
+    get = (name: string): string => css(`--street-${name}`, '#808080'),
     each = <T>(fn: (v: string) => T): Record<Name, T> =>
       Object.fromEntries(NAMES.map((n) => [n, fn(get(n))])) as Record<Name, T>,
     set = (name: SetName): RGB[] => Array.from({ length: SETS[name] }, (_, i) => rgb(get(`${name}-${i}`)));
@@ -64,9 +64,9 @@ export function readPalette(): Palette {
     css: each((v) => v),
     rgb: each(rgb),
     sets: { car: set('car'), wear: set('wear'), wall: set('wall'), roof: set('roof') },
-    night: css('--rab-night') === '1',
-    ambient: Number(css('--rab-ambient', '0.66')),
-    sun: Number(css('--rab-sun', '0.42')),
-    shade: Number(css('--rab-shade', '0.24')),
+    night: css('--street-night') === '1',
+    ambient: Number(css('--street-ambient', '0.66')),
+    sun: Number(css('--street-sun', '0.42')),
+    shade: Number(css('--street-shade', '0.24')),
   };
 }

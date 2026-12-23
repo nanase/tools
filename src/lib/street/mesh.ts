@@ -1,6 +1,7 @@
 /** 立体図の三角形の並び。1 頂点は位置・法線・色の 9 つの数で、z が上。法線が 0 の面は、向きによらず同じ明るさで塗る（灯り・標識） */
 import type { RGB } from './colors';
-import { TAU } from './road';
+
+const TAU = 2 * Math.PI;
 
 export type Point = readonly [x: number, y: number, z: number];
 /** 部品の座標（前が x・右が y・上が z）から、図の座標へ移す */

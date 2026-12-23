@@ -1,7 +1,7 @@
 /** 車と歩行者の立体。前輪の所が原点で、前が x・右が y */
-import { type Palette, type RGB, rgb, tone } from './colors';
+import { type Palette, type RGB, rgb, tone } from '@lib/street/colors';
+import { type Mesh, type Place, type Point, placed } from '@lib/street/mesh';
 import { type Car, SPEC, signals, tail, type Walker } from './driving';
-import { type Mesh, type Place, type Point, placed } from './mesh';
 import { type Road, TAU } from './road';
 
 const TYRE = rgb('#1a1f21');
