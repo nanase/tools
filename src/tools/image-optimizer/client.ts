@@ -4,7 +4,7 @@
  */
 
 import { bindFileInput, loadPixels, saveBytes } from '@lib/imgfmt/file';
-import { drawSample, SAMPLE_H, SAMPLE_W } from '@lib/imgfmt/jpeg/sample';
+import { loadStill, SAMPLE_H, SAMPLE_W } from '@lib/imgfmt/jpeg/sample';
 import { fmt, minus, plain, ro } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
@@ -93,7 +93,9 @@ interface Shown {
 }
 let shown: Shown | null = null;
 let webpOk = false,
-  ready = false;
+  ready = false,
+  /** 見本の画像を読み込んでいる間 */
+  loading = true;
 
 const fmt$ = new Choice<FormatSel>($('#p-fmt'), () => {
   syncQuant();
@@ -180,6 +182,7 @@ function runLocal(i: Img): void {
 }
 /** 今の画像と設定で探し直す（測った候補は使い回す） */
 function restart(): void {
+  if (!img && !loading) run$.set(false);
   if (!ready || !img) return;
   const i = img;
   runId++;
@@ -686,23 +689,27 @@ function setImage(i: Img): void {
   drawZoom();
   restart();
 }
-function sampleImage(): Img {
-  const c = document.createElement('canvas');
-  c.width = SAMPLE_W;
-  c.height = SAMPLE_H;
-  const x = ctx2d(c);
-  drawSample(x);
-  return {
+/** 見本の画像を出す。読み込む間にほかの画像を読み込んでいたら、そちらを残す */
+async function showSample(): Promise<void> {
+  const rgba = await loadStill('market').catch(() => null);
+  loading = false;
+  if (img) return;
+  if (!rgba) {
+    msg('見本の画像を読み込めませんでした。', 'er');
+    run$.set(false);
+    return;
+  }
+  setImage({
     id: ++nextImg,
     w: SAMPLE_W,
     h: SAMPLE_H,
-    rgba: x.getImageData(0, 0, SAMPLE_W, SAMPLE_H).data,
+    rgba,
     name: 'sample',
     base: SAMPLE_W * SAMPLE_H * 3,
     fromFile: false,
-    /* 青地に赤い文字（「色の境目 RGB」の「色」）。色差の間引きによるにじみが最初から見える */
-    focus: [30, 321],
-  };
+    /* 青地に赤い文字（「朝どれ 産地直送」の「朝」）。色差の間引きによるにじみが最初から見える */
+    focus: [105, 101],
+  });
 }
 const msg = (text: string, kind = ''): void => {
   const m = $('#m-file');
@@ -847,7 +854,7 @@ $('#copyBtn').addEventListener('click', () => {
 
 /* ---------- 始める ---------- */
 syncQuant();
-setImage(sampleImage());
+void showSample();
 void canWebp().then((ok) => {
   webpOk = ok;
   if (!ok) {

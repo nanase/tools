@@ -37,7 +37,7 @@ const MX = {
   <div class="tgrid" data-l="own">
     <div class="col c1">
       <Panel hid="hd-in" title="入力" class="a-in">
-        <Seg slot="aux" id="p-src" label="画像" choices={[['sample', '見本', 'このツールで描いた試験図'], ['file', 'ファイル', 'この端末の画像ファイル']]} value="sample" nosave />
+        <Seg slot="aux" id="p-src" label="画像" choices={[['sample', '見本', '机の上の静物の絵'], ['file', 'ファイル', 'この端末の画像ファイル']]} value="sample" nosave />
         <div class="ptab" id="in-tab" data-src="sample">
           <FilePick btnId="fileBtn" inId="fileIn" msgId="m-file" accept="image/*" sub={`PNG・JPEG・WebP など。この枠か画像の枠へドロップも可。長い辺が ${MAX_SIDE} 画素を超える画像は縮小、透明な所は白`} />
           <ParamRow d={QUALITY} />
@@ -136,14 +136,14 @@ const MX = {
         <section class="jc" aria-labelledby="st8">
           <h3 id="st8"><span class="no">8</span>DCT の基底</h3>
           <p class="cap">64 個の模様の重みが DCT 係数。左上が直流、右・下ほど細かい</p>
-          <div class="pic bas"><canvas id="cv-bas" width="274" height="274"></canvas><svg class="ov" viewBox="0 0 274 274" aria-hidden="true"><rect class="bh" id="bas-h"/></svg></div>
+          <div class="pic bas"><canvas id="cv-bas" width="822" height="822"></canvas><svg class="ov" viewBox="0 0 274 274" aria-hidden="true"><rect class="bh" id="bas-h"/></svg></div>
           <p class="rd hh" id="rd8" data-ph="基底 (7, 7) · 重み −1024.00"></p>
         </section>
         <section class="jc wide" aria-labelledby="st9">
           <h3 id="st9"><span class="no">9</span>ジグザグ走査</h3>
           <p class="cap hh" id="cap9" data-ph="0 でない最後の係数はジグザグ 10 番。残りの 11〜63 番の 53 個は EOB 1 つで表す"></p>
           <div class="zzw">
-            <svg class="zzm" id="zzm" viewBox="-0.1 -0.1 8.2 8.2" role="img" aria-label="ジグザグの順路（0 でない最後の係数まで実線）"><g id="zzm-c">{C64.map((i) => <rect x={i % 8} y={i >> 3} width="1" height="1"/>)}</g><path class="pb" id="zz-b"/><path class="pa" id="zz-a"/><circle class="p0" cx="0.5" cy="0.5" r="0.14"/></svg>
+            <svg class="zzm" id="zzm" viewBox="-0.1 -0.1 8.2 8.2" role="img" aria-label="ジグザグの順路（0 でない最後の係数まで実線）"><g id="zzm-c">{C64.map((i) => <rect x={i % 8} y={i >> 3} width="1" height="1"/>)}</g><path class="pb" id="zz-b"/><path class="jpg-pa" id="zz-a"/><circle class="p0" cx="0.5" cy="0.5" r="0.25"/></svg>
             <div class="zzs" id="zzs" role="img" aria-label="ジグザグ順の係数">{C64.map((k) => <span><small>{k}</small><b></b></span>)}</div>
           </div>
           <p class="rd hh" id="rd9" data-ph="ジグザグ 63 番 = (7, 7) · −1024"></p>

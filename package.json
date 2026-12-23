@@ -50,6 +50,7 @@
     "data:solar-data": "bun scripts/solar-data.ts",
     "data:solar-eclipse-land": "bun scripts/solar-eclipse-land.ts",
     "data:solar-eclipse-places": "bun scripts/solar-eclipse-places.ts",
+    "data:still-images": "bun scripts/still-images.ts",
     "data:trumpet-calib": "bun scripts/trumpet-calib.ts",
     "data:trumpet-scores": "bun scripts/trumpet-scores.ts",
     "data:violin-scores": "bun scripts/violin-scores.ts",
