@@ -91,7 +91,8 @@ export const outlineIn = (ins: number): Pts =>
  * f 字孔（高音側。h を正）: Stradivari の Medici を写した楽器の f 字孔の写真
  * （Wikimedia Commons「F-Loch Stradivari Medici.png」、Matthias.Gruber、CC BY-SA 3.0）の輪郭をなぞったもの。
  * 下の翼の上の縁だけは、写真から目で読んだ点に替えてある。全長 75 mm。
- * 刻みが駒の線（m 197）に、上の目の中心が中心線から 21 mm に来るように置いてある
+ * 刻みが駒の線（m 197）に、上の目の中心が中心線から 21 mm に来るように置いてある。
+ * この点の列だけは CC BY-SA 3.0 で、MIT ライセンスを適用しない（src/tools/violin/SOURCES.md）
  */
 export const FHOLE: Pts = [
   [161.0, 25.2],
