@@ -1,10 +1,9 @@
 /**
  * image-convolution の計算の固定。image（畳み込み・相互相関・端の扱い 4 種・核の見本 13 種・分離・勾配・
- * 表示の変換・メディアン・FFT による畳み込み・核の周波数特性）と chart（テスト画像）。
+ * 表示の変換・メディアン・FFT による畳み込み・核の周波数特性）。
  * 画像は 16×16 に決まった式と種付きの乱数で作る。client・params・描画は対象外
  */
 import { mulberry32 } from '../../../src/lib/num/rng';
-import { testChart } from '../../../src/tools/image-convolution/chart';
 import {
   binom1,
   conv2,
@@ -217,10 +216,5 @@ scenes['fft/kspec'] = () =>
     (['id', 'box', 'gauss', 'edge', 'sobelx', 'motion'] as KernelName[]).map((n) => [n, kspec(kernel(n), 16)]),
   );
 scenes['fft/kspec 既定の大きさ'] = () => kspec(kernel('gauss'));
-
-/* chart */
-scenes['chart/testChart 文字なし'] = () => testChart(null);
-scenes['chart/testChart 文字の区画を渡す'] = () =>
-  testChart(Float32Array.from({ length: 64 * 64 }, (_, i) => (i % 9) / 9));
 
 export default scenes;

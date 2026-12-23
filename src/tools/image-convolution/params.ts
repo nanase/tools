@@ -35,7 +35,7 @@ export type KindName = KernelName | NcName;
 
 export type SrcName = 'chart' | 'moon' | 'own' | 'draw';
 export const SRCS: readonly (readonly [SrcName, string, string])[] = [
-  ['chart', 'テスト画像', '点・線・縞・ノイズなどを並べた画像'],
+  ['chart', 'テスト画像', '電線・ビル・車輪・ノイズの入った猫などを並べた画像'],
   ['moon', '月面', '月の表側の一部（NASA SVS の CGI Moon Kit）'],
   ['own', 'ファイル', 'この端末の画像（送信なし）'],
   ['draw', '手描き', '白と黒で描き足す'],
