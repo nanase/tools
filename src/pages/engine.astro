@@ -1,6 +1,8 @@
 ---
 import ChoiceRow from '@components/ChoiceRow.astro';
 import Collapsible from '@components/Collapsible.astro';
+import DriveFloat from '@components/DriveFloat.astro';
+import FloatButton from '@components/FloatButton.astro';
 import LedToggle from '@components/LedToggle.astro';
 import More from '@components/More.astro';
 import Panel from '@components/Panel.astro';
@@ -35,7 +37,10 @@ import Theory from '../tools/engine/Theory.astro';
 
     <div class="col c1">
       <Panel hid="hd-run" title="運転" class="a-run">
-        <LedToggle slot="aux" id="runBtn" label="運転" title="エンジンの始動・停止（音が出る）" />
+        <div slot="aux" class="en-aux">
+          <FloatButton for="en-fl" label="操作盤" />
+          <LedToggle id="runBtn" label="運転" title="エンジンの始動・停止（音が出る）" />
+        </div>
         <div class="ptab">
           <ChoiceRow k="load" name="走らせ方" sub="走行: 車体を走らせる（N なら空ぶかし）。回転数固定: 台上の動力計のように回転数を一定に" choices={[['drive', '走行'], ['hold', '回転数固定']]} value="drive" />
           <ParamRow d={SPEED} />
@@ -43,26 +48,26 @@ import Theory from '../tools/engine/Theory.astro';
           <ParamRow d={VOL} />
         </div>
         <div class="drv" id="drv">
-          <div class="drv-g"><span class="drv-l">ギア</span><b id="d-g">N</b></div>
-          <div class="drv-s"><button type="button" class="tg" id="dnBtn" title="シフトダウン（↓）。N → 1 → 2 → 3 → 4 のリターン式">▼</button><button type="button" class="tg" id="upBtn" title="シフトアップ（↑）。止まっているときだけ 4 速から N に戻る">▲</button></div>
-          <div class="drv-v"><span class="drv-l">速度</span><b id="d-v">0.0</b><span class="u">km/h</span></div>
+          <div class="drv-g"><span class="drv-l">ギア</span><b data-o="gear">N</b></div>
+          <div class="drv-s"><button type="button" class="tg" data-ped="-1" title="シフトダウン（↓）。N → 1 → 2 → 3 → 4 のリターン式">▼</button><button type="button" class="tg" data-ped="1" title="シフトアップ（↑）。止まっているときだけ 4 速から N に戻る">▲</button></div>
+          <div class="drv-v"><span class="drv-l">速度</span><b data-o="kmh">0.0</b><span class="u">km/h</span></div>
           <div class="drv-d"><span class="drv-l">走行距離</span><b id="d-d">0.00</b><span class="u">km</span></div>
           <div class="drv-fu"><span class="drv-l">燃料</span><b id="d-fu">0.000</b><span class="u">L</span></div>
           <div class="drv-fe"><span class="drv-l">燃費</span><b id="d-fe">—</b><span class="u">km/L</span></div>
         </div>
         <div class="thr-row">
-        <div class="thr" id="thr" tabindex="0" role="slider" aria-label="スロットルのパッド。押している間だけ、押した位置の開きまで開く" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="全閉">
-          <span class="thr-f" id="thr-f" aria-hidden="true"></span>
+        <div class="thr" data-pad="thr" tabindex="0" role="slider" aria-label="スロットルのパッド。押している間だけ、押した位置の開きまで開く" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="全閉">
+          <span class="thr-f" aria-hidden="true"></span>
           <span class="thr-c" id="thr-c" aria-hidden="true" hidden></span>
           <span class="thr-k" aria-hidden="true"><i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i></span>
           <span class="thr-l" aria-hidden="true"><b>0</b><b>25</b><b>50</b><b>75</b><b>100 %</b></span>
-          <span class="thr-t" id="thr-t">スロットル</span>
+          <span class="thr-t">スロットル</span>
         </div>
         <LedToggle id="lockBtn" label="固定" class="thr-lk" title="離しても開きを保持。もう一度押すと閉じる" />
         </div>
-        <div class="thr brk" id="brk" tabindex="0" role="slider" aria-label="ブレーキのパッド。押している間だけ、押した位置の強さで止める" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="なし">
-          <span class="thr-f" id="brk-f" aria-hidden="true"></span>
-          <span class="thr-t" id="brk-t">ブレーキ</span>
+        <div class="thr brk" data-pad="brk" tabindex="0" role="slider" aria-label="ブレーキのパッド。押している間だけ、押した位置の強さで止める" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="なし">
+          <span class="thr-f" aria-hidden="true"></span>
+          <span class="thr-t">ブレーキ</span>
         </div>
         <p class="thr-h"><kbd>Space</kbd> 全開　<kbd>1</kbd>〜<kbd>9</kbd> 10〜90 %　<kbd>0</kbd> 100 %<span id="h-drv">　<kbd>↑</kbd><kbd>↓</kbd> 変速　<kbd>B</kbd> ブレーキ</span>（どれも押している間）</p>
         <More id="g-run"><div class="ptab"><ParamRow d={MASS} /></div></More>
@@ -186,6 +191,10 @@ import Theory from '../tools/engine/Theory.astro';
       <Credits />
     </Collapsible>
   </div>
+
+  <DriveFloat id="en-fl">
+    <LedToggle id="en-fl-run" label="運転" title="エンジンの始動・停止（音が出る）" />
+  </DriveFloat>
 
   <Fragment slot="script">
     <script>

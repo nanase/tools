@@ -1,0 +1,13 @@
+---
+/** 右下に浮かべるパネル（FloatPanel.astro）を開閉するボタン。同じ操作を持つパネルの右上に置く。動作は lib/ui/float-panel.ts の bindFloatPanel */
+import '../styles/float-panel.css';
+
+interface Props {
+  /** 開閉するパネルの id。ボタンの id は <for>-b */
+  for: string;
+  /** パネルの名前（操作盤など） */
+  label: string;
+}
+const { for: target, label } = Astro.props;
+---
+<button type="button" class="tg flp-b" id={`${target}-b`} aria-pressed="false" title={`${label}を右下に表示`} aria-label={`${label}を右下に表示`}><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/><rect class="flp-bi" x="8" y="8" width="5" height="4" rx=".6"/></svg></button>

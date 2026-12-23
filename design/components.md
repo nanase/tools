@@ -14,6 +14,7 @@
 | データ構造の 4 ページの `.astro` | `lib/algo/ds-page.ts` の `DsPage` | ページの違いを hooks で受けるクラス |
 | `components/Toast.astro` | `lib/ui/toast.ts` の `toast()` | 状態を持たない関数 |
 | `components/FsButton.astro` | `lib/ui/fullscreen.ts` の `initFullscreen` | 要素と設定（`FsOptions`）を渡す関数 |
+| `components/FloatPanel.astro`・`FloatButton.astro` | `lib/ui/float-panel.ts` の `bindFloatPanel` | パネルの `id` と設定（`FloatPanelOptions`）を渡す関数。運転の操作盤（`DriveFloat.astro`）はこのパネルに中身を入れる |
 | `components/Transport.astro`・`TransportState.astro` | `lib/music/transport.ts` | 楽器のページの演奏の枠 |
 | `components/InputPanel.astro`・`MonitorPanel.astro` | `lib/audio-input/input.ts` | 音声の入力の枠 |
 | `components/RoomPanel.astro` | `lib/audio/room-panel.ts` の `bindRoom` | 楽器のページの残響の枠。聴く位置の値と無効の切り替えは、ページの `ParamGroup` がコールバックで受ける |

@@ -1,0 +1,19 @@
+---
+/**
+ * 画面の右下に浮かべる操作のパネル。見出しの行に切り替えのボタン（slot="head"）と × を並べ、その下に操作を置く。
+ * 開くボタンは FloatButton.astro、開閉は lib/ui/float-panel.ts の bindFloatPanel。初めは隠して出し、開くかは制御が決める
+ */
+import '../styles/float-panel.css';
+
+interface Props {
+  /** パネルの id。閉じるボタンは <id>-x */
+  id: string;
+  /** パネルの名前（操作盤など） */
+  label: string;
+}
+const { id, label } = Astro.props;
+---
+<div class="flp" id={id} role="region" aria-label={label} hidden>
+  <div class="flp-h"><slot name="head" /><button type="button" class="flp-x" id={`${id}-x`} title="閉じる" aria-label={`${label}を閉じる`}><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg></button></div>
+  <slot />
+</div>
