@@ -4,6 +4,7 @@
  * 分子は平面の剛体円板で、質量 m = 1。kT = 1 を 300 K とし、速さ 1 は √(kT/m)（窒素・300 K で 298 m/s）にあたる。
  * 分子どうしと壁の衝突は弾性で、全体の運動エネルギーは変わらない
  */
+import { clamp } from '@lib/num/clamp';
 import { gaussRetry, xorshift32 } from '@lib/num/rng';
 import { buildRooms, inRoom, type RoomSpec, type Rooms, type Side } from './rooms';
 
@@ -77,11 +78,21 @@ export interface Demon {
   erased: number;
   /** 最後に消した時刻 */
   erasedAt: number;
-  /** 最後に扉を開けた時刻 */
-  doorAt: number;
+  /** 扉が開き始めた時刻と、閉じ始める時刻。開いている間に次の分子を通したら、閉じ始める時刻だけを延ばす */
+  openAt: number;
+  shutAt: number;
   last: Judge | null;
 }
-const newDemon = (): Demon => ({ tape: [], erased: 0, erasedAt: -9, doorAt: -9, last: null });
+const newDemon = (): Demon => ({ tape: [], erased: 0, erasedAt: -9, openAt: -9, shutAt: -9, last: null });
+
+/** 分子を 1 個通すごとに扉を開けておく時間と、絵の中で扉が開く・閉じるのにかける時間 [秒]。分子の動きには関わらない */
+const HOLD = 0.14,
+  OPENING = 0.025,
+  CLOSING = 0.07;
+const ease = (t: number): number => {
+  const u = clamp(t, 0, 1);
+  return u * u * (3 - 2 * u);
+};
 
 export class Gas {
   n = 0;
@@ -179,9 +190,6 @@ export class Gas {
   }
   get erasedAt(): number {
     return Math.max(...this.demons.map((d) => d.erasedAt));
-  }
-  get doorAt(): number {
-    return Math.max(...this.demons.map((d) => d.doorAt));
   }
   /** いちばん新しい判断をした悪魔の番号。まだなら −1 */
   latest(): number {
@@ -396,7 +404,7 @@ export class Gas {
     if (this.mode !== 'hand') return;
     for (const d of this.demons) {
       this.write(d, open ? 1 : 0);
-      if (open) d.doorAt = this.t;
+      if (!open) d.shutAt = this.t;
     }
   }
   /** 今の悪魔の決まり。悪魔なし・手で操作では null */
@@ -422,12 +430,22 @@ export class Gas {
     const d = this.demons[j];
     if (!this.decide(i, s, d)) return false;
     this.pass[i] = j + 1;
-    if (this.mode !== 'none') d.doorAt = this.t;
+    if (this.mode !== 'none') {
+      /* 閉じている途中なら、今の開き具合から開き直す */
+      if (this.t >= d.shutAt) d.openAt = this.t - OPENING * (1 - clamp((this.t - d.shutAt) / CLOSING, 0, 1));
+      d.shutAt = this.t + HOLD;
+    }
     return true;
   }
   /** 扉が開いて見えるか。番号を渡さなければ、どれかが開いているか */
   open(j?: number): boolean {
-    return this.doorOpen() || this.t - (j === undefined ? this.doorAt : this.demons[j].doorAt) < 0.14;
+    return this.doorOpen() || (j === undefined ? this.demons : [this.demons[j]]).some((d) => this.t < d.shutAt);
+  }
+  /** 扉 j の絵の開き具合 0〜1。気体の時刻だけから決めるので、止めている間は絵も止まる */
+  ajar(j: number): number {
+    const { openAt, shutAt } = this.demons[j];
+    if (this.doorOpen()) return 1;
+    return this.open(j) ? ease((this.t - openAt) / OPENING) : 1 - ease((this.t - shutAt) / CLOSING);
   }
   sample(): void {
     const { N, T } = this.stats();

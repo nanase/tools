@@ -8,7 +8,7 @@ import ParamRow from '@components/ParamRow.astro';
 import ToolLayout from '@components/ToolLayout.astro';
 import '../tools/maxwell-demon/style.css';
 import { DOORS_OPT, LAYOUT_OPT, MODE_OPT, modeHint, PARAMS } from '../tools/maxwell-demon/params';
-import { STEPS_HOW, STEPS_WHY } from '../tools/maxwell-demon/steps';
+import { STEPS_HOW, STEPS_WHY, VIEW } from '../tools/maxwell-demon/steps';
 import Theory from '../tools/maxwell-demon/Theory.astro';
 
 const P = Object.fromEntries(PARAMS.map((d) => [d.k, d]));
@@ -100,11 +100,11 @@ const P = Object.fromEntries(PARAMS.map((d) => [d.k, d]));
     </div>
 
     <Panel hid="hd-why" title="きっかけ" class="mxd-steps">
-      <HowSteps steps={STEPS_WHY.map((s) => ({ h: s.t, fig: `<svg viewBox="0 0 60 54" aria-hidden="true">${s.svg}</svg>`, p: s.p, anim: s.anim }))} />
+      <HowSteps steps={STEPS_WHY.map((s) => ({ h: s.t, fig: `<svg viewBox="${VIEW}" aria-hidden="true">${s.svg}</svg>`, p: s.p, anim: s.anim }))} />
     </Panel>
 
     <Panel hid="hd-how" title="しくみ" class="mxd-steps">
-      <HowSteps steps={STEPS_HOW.map((s) => ({ h: s.t, fig: `<svg viewBox="0 0 60 54" aria-hidden="true">${s.svg}</svg>`, p: s.p, anim: s.anim }))} />
+      <HowSteps steps={STEPS_HOW.map((s) => ({ h: s.t, fig: `<svg viewBox="${VIEW}" aria-hidden="true">${s.svg}</svg>`, p: s.p, anim: s.anim }))} />
     </Panel>
 
     <Collapsible hid="hd-thy" title="動作原理と式">

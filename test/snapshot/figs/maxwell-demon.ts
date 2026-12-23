@@ -1,12 +1,5 @@
-import {
-  drawBox,
-  drawLedger,
-  drawTape,
-  drawTemp,
-  fitBox,
-  kelvin,
-  readCols,
-} from '../../../src/tools/maxwell-demon/fig';
+import { drawBox, fitBox } from '../../../src/tools/maxwell-demon/box';
+import { drawLedger, drawTape, drawTemp, kelvin, readCols } from '../../../src/tools/maxwell-demon/fig';
 import { Gas, type Mode } from '../../../src/tools/maxwell-demon/gas';
 import type { RoomSpec } from '../../../src/tools/maxwell-demon/rooms';
 import { canvas, type Scenes } from '../support';

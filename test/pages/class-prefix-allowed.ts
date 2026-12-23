@@ -55,7 +55,7 @@ export const ALLOWED: Readonly<Record<string, string>> = {
   'logic-gates':
     'bus bv cf dot gate gb2 hb hi hov ht hzr lb-s ledc lg-a-ckt lg-a-how lg-a-tc lg-a-tt lg-a-use lg-bench lg-ex lg-foot lg-ghit lg-gl lg-hw lg-hz lg-led lg-note lg-rp lg-rpi lg-stat lg-sw lg-tinfo lg-tip lg-tip-j lg-tip-v lg-uses lg-xtr mid mis ov replay seq swb swv tn warn wr',
   mandelbrot: 'q',
-  'maxwell-demon': 'ar ax bx c0 ce dr e fh ht i-stop no',
+  'maxwell-demon': 'c0 e i-stop',
   moon: 'a-cal a-moon ag ap apt ax big cal calh dh dot dot3 drk dtrow e earth ecard edl f gr lead legend lh lit ln ln2 ln3 loupe mapbox mbox mfig mhalo mlab mlabs month mt mview note nowbtn nowt orb orb2 orient p pager phrow q rim sea shd sizes sunar tagr tagt tn tri trio3 ts vctl vl vmsg vz x zbox zframe zoomed',
   mp3: 'a-how',
   noise:
