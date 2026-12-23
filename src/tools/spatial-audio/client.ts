@@ -6,11 +6,13 @@
 
 import { onPick, pickAct } from '@lib/audio/gesture';
 import { SOUNDS, soundOf } from '@lib/audio/sounds';
+import { GL_LOST } from '@lib/gfx/context-loss';
 import { autoPause } from '@lib/music/auto-pause';
 import { dbToAmp } from '@lib/num/db';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$, setText as txt } from '@lib/ui/dom';
+import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
 import { store, stored } from '@lib/ui/store';
 import { onThemeChange } from '@lib/ui/theme';
@@ -40,6 +42,7 @@ import {
 } from './model';
 import { OBS_P, type OKey, PARAMS, type PKey, type SKey, SPACE, SRC_VOL, type VKey } from './params';
 import type { Mode } from './render';
+import { SolidView } from './solid';
 
 initToolPage();
 
@@ -70,7 +73,44 @@ let place: Place = buildPlace(kindOf(S.kind), S.space);
 
 const audio = new SpatialAudio(),
   cv = $<HTMLCanvasElement>('#sa-cv'),
-  view = new SceneView(cv);
+  flat = new SceneView(cv);
+let solid: SolidView | null = null;
+/** 使っている図 */
+let view: SceneView | SolidView = flat;
+const lookChoice = new Choice<'solid' | 'flat'>($('#p-look'), () => useLook());
+/** 立体の図の準備を待つ間、平面の図を出さずにおく時間 [ms] */
+const HOLD = 500;
+let holdUntil = 0;
+/**
+ * 立体の図は、初めて選んだときに作る。使えなければ平面の図だけにする（保存した選択は変えない）。
+ * 準備が HOLD より長引く間は、平面の図を出しておく
+ */
+function useLook(): void {
+  if (lookChoice.value === 'solid' && !solid)
+    try {
+      solid = new SolidView(cv, useLook, noSolid);
+      holdUntil = performance.now() + HOLD;
+      setTimeout(useLook, HOLD);
+    } catch {
+      noSolid(false);
+      return;
+    }
+  const on = lookChoice.value === 'solid' && (solid?.ready || performance.now() < holdUntil) ? solid : null;
+  solid?.show(!!on);
+  view = on ?? flat;
+  view.recolor();
+  dirty = true;
+}
+function noSolid(lost: boolean): void {
+  if (lost) {
+    txt('#sa-look-msg', GL_LOST);
+    $('#sa-look-msg').hidden = false;
+  }
+  solid = null;
+  lookChoice.set('flat');
+  lookChoice.disable('solid');
+  useLook();
+}
 
 /* ---------- 空間の値 ---------- */
 /** 画面の値（%）と空間の値（割合）の対応 */
@@ -484,7 +524,7 @@ Object.assign(window, {
 
 /* ---------- 図の操作 ---------- */
 type Drag =
-  | { kind: 'src'; i: number }
+  | { kind: 'src'; i: number; dx: number; dy: number }
   | { kind: 'move'; dx: number; dy: number }
   | { kind: 'turn'; off: number }
   | { kind: 'obs'; i: number; dx: number; dy: number }
@@ -500,7 +540,9 @@ cv.addEventListener('pointerdown', (e) => {
   if (!h) return;
   cv.setPointerCapture(e.pointerId);
   if (h.kind === 'src') {
-    drag = { kind: 'src', i: h.i };
+    const [wx, wy] = view.toWorld(px, py),
+      p = S.srcs[h.i];
+    drag = { kind: 'src', i: h.i, dx: p.x - wx, dy: p.y - wy };
     select(h.i);
   } else if (h.kind === 'move') {
     const [wx, wy] = view.toWorld(px, py);
@@ -524,7 +566,7 @@ cv.addEventListener('pointermove', (e) => {
   const [wx, wy] = view.toWorld(px, py);
   if (drag.kind === 'src') {
     const s = S.srcs[drag.i];
-    if (s) [s.x, s.y] = clampTo(place, wx, wy, S.lis);
+    if (s) [s.x, s.y] = clampTo(place, wx + drag.dx, wy + drag.dy, S.lis);
   } else if (drag.kind === 'move') {
     [S.lis.x, S.lis.y] = clampTo(place, wx + drag.dx, wy + drag.dy);
     for (const s of S.srcs) [s.x, s.y] = clampTo(place, s.x, s.y, S.lis);
@@ -611,13 +653,24 @@ new ResizeObserver(() => {
   dirty = true;
 }).observe(cv);
 
-function frame(): void {
+/* 図が画面の外にある間は、鳴らしていても絵を動かさない（配置や表示を変えたときだけ描く） */
+let seen = true;
+new IntersectionObserver((es) => {
+  seen = es[es.length - 1].isIntersecting;
+}).observe(cv);
+/** 配置を変えない間の、動きの間隔 [ms]。画面の書き換え 2 回に 1 回（およそ 30 fps）にして、処理を減らす */
+const TICK = 25;
+let last = 0,
+  ticked = 0;
+function frame(now: number): void {
   if (pendingScene && S.playing) {
     sendScene();
     pendingScene = false;
   }
-  if (dirty) {
-    dirty = false;
+  const moving = S.playing && seen && view === solid && !RM.matches;
+  if (moving && solid) solid.time += Math.min(0.1, (now - last) / 1000);
+  last = now;
+  if (dirty)
     view.draw(
       place,
       S.srcs,
@@ -627,8 +680,14 @@ function frame(): void {
       S.obs,
       S.selObs,
     );
+  if (dirty) {
+    dirty = false;
+    ticked = now;
     updateList();
     status();
+  } else if (moving && now - ticked > TICK) {
+    ticked = now;
+    solid?.tick();
   }
   requestAnimationFrame(frame);
 }
@@ -637,5 +696,6 @@ syncSrcVol();
 renderObs();
 scenes.set(S.scene);
 syncPlay();
+useLook();
 ready = true;
 requestAnimationFrame(frame);
