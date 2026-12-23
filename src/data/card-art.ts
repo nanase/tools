@@ -86,6 +86,7 @@ import * as pz from '@lib/cards/arts/pz';
 import * as qr from '@lib/cards/arts/qr';
 import * as ra from '@lib/cards/arts/ra';
 import * as rb from '@lib/cards/arts/rb';
+import * as rd from '@lib/cards/arts/rd';
 import * as rl from '@lib/cards/arts/rl';
 import * as rm from '@lib/cards/arts/rm';
 import * as rr from '@lib/cards/arts/rr';
@@ -180,6 +181,7 @@ const ARTS = {
   ra,
   sg,
   rb,
+  rd,
   ep,
   rx,
   og,

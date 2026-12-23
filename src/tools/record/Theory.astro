@@ -1,0 +1,94 @@
+---
+import Cite from '@components/Cite.astro';
+import Refs from '@components/Refs.astro';
+import type { RefItem } from '@lib/page/cite';
+
+// 動作原理と式
+const REFS: readonly RefItem[] = [
+  {
+    for: '盤と溝の寸法、回転数',
+    src: 'RIAA, “Bulletin No. E4: Dimensional Standards, Disc Phonograph Records for Home Use,” 1978',
+    url: 'https://www.bostonaudiosociety.org/pdf/RIAA%20Bulletins%20E1%20&%20E4_1978%20LP%20dimensional%20standards.pdf',
+  },
+  {
+    for: '左右の壁と音の対応、横の揺れと縦の揺れ',
+    src: 'R. Harley, “How the LP Works,” The Absolute Sound, June/July 2007',
+    url: 'https://dohmannaudio.com/wp-content/uploads/2024/06/How-the-LP-works-Robert-Harley-TAS-2007.pdf',
+  },
+  {
+    for: '刻む刃とカートリッジのしくみ、針先の形と寸法',
+    src: 'Audio-Technica, “Cartridge-making Dictionary”',
+    url: 'https://docs.audio-technica.com/eu/Cartridges_Glossary_EN.pdf',
+  },
+  {
+    for: '録音と再生の補正の時定数と、補正する理由',
+    src: 'Wikipedia, “RIAA equalization”',
+    url: 'https://en.wikipedia.org/wiki/RIAA_equalization',
+  },
+  {
+    for: '中心のずれと反りの許容値',
+    src: 'JIS S 8502「ディスクレコード」（条文の写し）',
+    url: 'https://www7a.biglobe.ne.jp/~yosh/jis_s8502.htm',
+  },
+  {
+    for: '片面に入る時間',
+    src: 'Wikipedia, “LP record”',
+    url: 'https://en.wikipedia.org/wiki/LP_record',
+  },
+];
+---
+<h3>左右の壁と溝の揺れ</h3>
+<p>ステレオの溝は 90° に開いた V 字です<Cite n={1} />。内周側の壁に左の音、外周側の壁に右の音を刻みます<Cite n={2} />。左の音を刻む壁の動きを <math><mi>l</mi></math>、右の音を刻む壁の動きを <math><mi>r</mi></math> とすると、溝の横揺れ <math><mi>x</mi></math> と深さの変化 <math><mi>y</mi></math> は次の式で決まります。<math><mi>l</mi></math> と <math><mi>r</mi></math> は壁が外周側へ動く向きを正とし、<math><mi>y</mi></math> は溝が浅くなる向きを正とします。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>x</mi><mo>=</mo><mfrac><mrow><mi>l</mi><mo>+</mo><mi>r</mi></mrow><msqrt><mn>2</mn></msqrt></mfrac></mrow></math>
+  <math display="block"><mrow><mi>y</mi><mo>=</mo><mfrac><mrow><mi>l</mi><mo>−</mo><mi>r</mi></mrow><msqrt><mn>2</mn></msqrt></mfrac></mrow></math>
+</div>
+<p>左右が同じ音なら深さは変わらず、溝は横にだけ揺れます。左右が逆向きの音なら、溝は横に揺れず、深さだけが変わります。</p>
+
+<h3>溝の速さと波の長さ</h3>
+<p>回転数を <math><mi>n</mi></math>、中心からの距離を <math><mi>R</mi></math> とすると、針の下を流れる溝の速さ <math><mi>v</mi></math> と、周波数 <math><mi>f</mi></math> の音が溝に残す波の長さ <math><mi>λ</mi></math> は次の式で求まります。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>v</mi><mo>=</mo><mn>2</mn><mi>π</mi><mi>R</mi><mi>n</mi></mrow></math>
+  <math display="block"><mrow><mi>λ</mi><mo>=</mo><mfrac><mi>v</mi><mi>f</mi></mfrac></mrow></math>
+</div>
+<p>33 1/3 回転の盤では、最も外側の溝が 1 秒に約 0.51 m、最も内側の溝が約 0.21 m 流れます。10 kHz の波の長さは外側で約 51 µm、内側で約 21 µm です。</p>
+
+<h3>針先の丸みと細かい波</h3>
+<p>針先の丸みが波の谷より大きいと、針は谷の底に触れません。壁が動く速さの最大値を <math><mi>u</mi></math> とすると、谷の丸みの半径 <math><mi>ρ</mi></math> は次の式で求まります。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>ρ</mi><mo>=</mo><mfrac><msup><mi>v</mi><mn>2</mn></msup><mrow><mn>2</mn><mi>π</mi><mi>f</mi><mi>u</mi></mrow></mfrac></mrow></math>
+</div>
+<p>10 kHz の音を <math><mi>u</mi></math> = 5 cm/s で刻むと、谷の半径は外側で約 83 µm、内側で約 14 µm です。半径 18 µm の丸針は内側の谷に届きませんが、溝に沿う向きの丸みが 5 µm の針なら届きます。楕円針やラインコンタクト針は、この向きの丸みを小さくした針です<Cite n={3} />。</p>
+
+<h3>針の動きと電圧</h3>
+<p>MM 型のカートリッジでは、針と一緒に磁石が動き、コイルに電圧が生じます<Cite n={3} />。電圧は針の位置ではなく、針の動く速さに比例します。同じ大きさの電圧を得るには、低い音ほど溝を大きく揺らす必要があります。</p>
+
+<h3>録音と再生の補正</h3>
+<p>低い音をそのまま刻むと溝が大きく揺れて場所を取り、高い音は雑音に埋もれやすくなります。そこで、刻むときに低い音を弱めて高い音を強め、再生するときに逆の補正を掛けます<Cite n={4} />。再生の補正の倍率 <math><mi>G</mi></math> は 3 つの時定数で決まります。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>G</mi><mo>∝</mo><mfrac><msqrt><mrow><mn>1</mn><mo>+</mo><msup><mrow><mo stretchy="false">(</mo><mi>ω</mi><msub><mi>T</mi><mn>2</mn></msub><mo stretchy="false">)</mo></mrow><mn>2</mn></msup></mrow></msqrt><mrow><msqrt><mrow><mn>1</mn><mo>+</mo><msup><mrow><mo stretchy="false">(</mo><mi>ω</mi><msub><mi>T</mi><mn>1</mn></msub><mo stretchy="false">)</mo></mrow><mn>2</mn></msup></mrow></msqrt><msqrt><mrow><mn>1</mn><mo>+</mo><msup><mrow><mo stretchy="false">(</mo><mi>ω</mi><msub><mi>T</mi><mn>3</mn></msub><mo stretchy="false">)</mo></mrow><mn>2</mn></msup></mrow></msqrt></mrow></mfrac></mrow></math>
+</div>
+<p><math><mi>ω</mi></math> は <math><mn>2</mn><mi>π</mi><mi>f</mi></math> で、<math><msub><mi>T</mi><mn>1</mn></msub></math> は 3180 µs、<math><msub><mi>T</mi><mn>2</mn></msub></math> は 318 µs、<math><msub><mi>T</mi><mn>3</mn></msub></math> は 75 µs です<Cite n={4} />。1 kHz を基準にすると、再生では 20 Hz を約 19 dB 強め、20 kHz を約 20 dB 弱めます。</p>
+
+<h3>中心のずれと音の高さ</h3>
+<p>盤の中心が <math><mi>e</mi></math> だけずれると、針から見た溝の速さが 1 回転ごとに揺れます。音の高さが揺れる割合は次の式で求まります。</p>
+<div class="eqs">
+  <math display="block"><mrow><mfrac><mrow><mi>Δ</mi><mi>f</mi></mrow><mi>f</mi></mfrac><mo>=</mo><mfrac><mi>e</mi><mi>R</mi></mfrac></mrow></math>
+</div>
+<p>中心からの距離 <math><mi>R</mi></math> が小さいほどこの割合が大きくなり、内側の曲ほど揺れが目立ちます。</p>
+
+<h3>出典</h3>
+<Refs items={REFS} />
+
+<h3>このツールで決めたこと</h3>
+<ul class="tl">
+  <li>音を刻む範囲は中心から 60〜146 mm で、12 インチの LP の規格<Cite n={1} />に近い値にしている</li>
+  <li>隣の溝までの距離は 136 µm で一定にしていて、片面は約 19 分になる。実際の LP の片面は 23〜25 分ほど<Cite n={6} />で、音の大きさに合わせて溝の間隔を変える盤もある</li>
+  <li>音のない溝の深さは 30 µm。曲は、溝が隣とぶつからず、針も外れない大きさまで弱めて刻む。溝が進む向きから傾く角度も、片面の中ほどで 45° を超えないようにする</li>
+  <li>針先の断面を円とみなし、壁に触れる 1 点だけを計算する。壁のへこみや針の重さ、アームの共振は扱わない</li>
+  <li>溝に沿う向きの針先の丸みは、半径で丸針 18 µm、楕円針 8 µm、ラインコンタクト針 5 µm。実際の針の寸法<Cite n={3} />から選んだ値で、製品によって違う</li>
+  <li>録音と再生の補正は 20 kHz まで規格との差が 1 dB 以内</li>
+  <li>中心のずれは 3 mm、反りによる速さの揺れは 1.2%。違いを聴き取れるように、規格の許容値<Cite n={5} />より大きくしている</li>
+  <li>傷は 1 本で、1 回転に 1 回針に当たる。ほこりの大きさと数は測定値ではなく、このページで仮に決めた値</li>
+  <li>拡大した溝の図は実際の約 1/1500 の速さで動かし、数秒ごとに再生中の所へ移る</li>
+</ul>

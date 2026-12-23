@@ -83,6 +83,16 @@ describe('PickMenu', () => {
     expect(m.picked).toEqual([]);
   });
 
+  it('隠した項目は飛ばして移る', () => {
+    const m = made();
+    m.items[2].hidden = true;
+    m.key('ArrowDown');
+    m.key('ArrowDown');
+    expect(doc.activeElement).toBe(m.items[0]);
+    m.key('End');
+    expect(doc.activeElement).toBe(m.items[1]);
+  });
+
   it('外を押すと閉じ、中を押しても閉じない', () => {
     const m = made();
     m.btn.fire('click');
