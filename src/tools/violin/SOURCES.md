@@ -1,8 +1,8 @@
-# ヴァイオリンの曲の出典とライセンス
+# ヴァイオリンの曲と画像の出典とライセンス
 
-ヴァイオリンのページで演奏する曲の出典とライセンスです。曲の一覧は [SCORES.md](../../../SCORES.md) にあります。
+ヴァイオリンのページで演奏する曲と、図の画像の出典とライセンスです。曲の一覧は [SCORES.md](../../../SCORES.md) にあります。
 
-データは [scores/](scores/) にあり、`bun run data:violin-scores` で作ります。MIDI ではなく LilyPond のファイルの声部を直接読みます（スラー・トリル・フェルマータ・強弱の記号を残すため）。
+曲のデータは [scores/](scores/) にあり、`bun run data:violin-scores` で作ります。MIDI ではなく LilyPond のファイルの声部を直接読みます（スラー・トリル・フェルマータ・強弱の記号を残すため）。
 
 ## どの曲にも共通の加工
 
@@ -48,3 +48,13 @@ H. エクルズ作曲、J. Salmon によるヴァイオリンとピアノの編�
 - 出典: [Mutopia Project の楽譜](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=540)（Mutopia-2015/09/01-540）
 - 入力: Benjamin Crowell
 - ライセンス: パブリックドメイン
+
+## 図の画像
+
+全体の図の画像は、このリポジトリのスクリプトで立体の模型を計算して描いたものです。写真そのものは画像に入っていません。部品の形は、カードの図柄と同じ [violin-shapes.ts](../../lib/cards/shared/violin-shapes.ts) の輪郭を使います。
+
+- ファイル: [bake/top.webp](bake/top.webp)・[bake/top-above.webp](bake/top-above.webp)・[bake/player.webp](bake/player.webp)・[bake/player-above.webp](bake/player-above.webp)
+- 作り方: `bun src/tools/violin/bake/bake.ts`
+- 模型: [bake/scene.ts](bake/scene.ts)
+- f 字孔の輪郭: Wikimedia Commons「[F-Loch Stradivari Medici.png](https://commons.wikimedia.org/wiki/File:F-Loch_Stradivari_Medici.png)」（Matthias.Gruber、[CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)）をなぞったもの
+- 肩当ての形の参考: 米国特許 [7,385,124](https://patents.google.com/patent/US7385124B2/en)・[9,502,016](https://patents.google.com/patent/US9502016B2/en)・[5,567,893](https://patents.google.com/patent/US5567893A/en) の図

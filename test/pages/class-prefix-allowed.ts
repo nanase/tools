@@ -110,7 +110,7 @@ export const ALLOWED: Readonly<Record<string, string>> = {
   tuner:
     'a-ins auto bar bgd cvl flg fql go hi jp jt lmp lo low mt mt-only ndl ntl ok pre rdo right s20 s50 sb12 sb12-k sbtn sep st-only stp strl strs stt swin tu',
   violin:
-    'a-body a-bow a-lh a-midi a-play a-room a-tune a-wave bar bs-m bs-n bs-r bs-t bs-v bstat bw-frog bw-ic bw-mid bw-nd bw-tip bwm e f i lb2 lb3 lbbig mkp nd ok p pick s sq track v-ar v-band v-dim v-dima v-ebony v-env v-eye v-f v-ferrule v-frog v-ghost v-grip v-hair v-hair-l v-hair-o v-hole v-maple v-mk v-nut v-on v-plate v-purf v-shape v-sth v-stick v-stick-l v-str v-strc v-tick v-top v-wind v-windl v-wood vbr vf vnote vrow vstop vwrap',
+    'a-body a-bow a-lh a-midi a-play a-room a-tune a-wave bar bs-m bs-n bs-r bs-t bs-v bstat bw-frog bw-ic bw-mid bw-nd bw-tip bwm e f i lb2 lb3 lbbig mkp nd ok p pick s sq track v-ar v-band v-dim v-dima v-env v-eye v-f v-ferrule v-frog v-ghost v-grip v-hair v-hair-l v-hair-o v-mk v-on v-plate v-shape v-sth v-stick v-stick-l v-str v-tick v-wind v-windl vbr vf vnote vrow vstop vwrap',
   vvvf: 'p',
   wavelet:
     'a-h8 a-or a-pl a-sl a-st bar bl bx dk done fq h8b h8c h8g hand-only i-go i-st lev mb mi mk note o phs pl2 plf pp run sh-g sl-l sm span st-d st-f st-fl vh w-sw-coi w-sw-f w-sw-h8g w-sw-pn w-sw-pp w-sw-wv wrow wv z',

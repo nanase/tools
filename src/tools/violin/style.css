@@ -29,46 +29,54 @@
 .vf .lbbig{fill:var(--ink);font:700 15px var(--mono)}
 
 /*
- * 楽器の色。木は表示窓の地に表示窓の文字色を少し混ぜた灰色、黒檀（指板・テールピース・糸巻き・あご当て・毛箱）は濃い灰色。
- * 明るい配色では弦を暗くし、白い縁取りで黒檀の上でも見えるようにする
+ * 楽器の色。ギターの指板の図と同じく、木・黒檀・金属の素材の色で描く。
+ * 動かない部分の色は、全体の図は bake/scene.ts（変えたら画像を作り直す）、駒の側から見た図は figure.ts にある
+ * 振動は木と黒檀のどちらの上でも見えるように、配色によらず明るい黄色に濃い縁を付ける
  */
-.vw{--v-top:color-mix(in srgb,var(--screen-ink) 9%,var(--screen));--v-wood:color-mix(in srgb,var(--screen-ink) 22%,var(--screen));--v-ebony:var(--rail-2);--v-str:#4d555c;--v-str-w:#262c31;--v-str-h:rgb(255 255 255 / .78);--v-hair:#fbfaf6;--v-stick:color-mix(in srgb,var(--screen-ink) 75%,var(--screen));--v-hole:var(--rail);--v-metal:#c9ced2;--v-leather:#4a5055;--v-pearl:#f4f5f1}
+.vw,.a-fig .sbar{--v-vib:#ffd24f;--v-vib-e:#331a08}
+.a-fig .sbar .sw{background:var(--v-vib);box-shadow:0 0 0 1px var(--v-vib-e)}
+.vw{--v-ebony:#2a2220;--v-line:#160d08;--v-str:#e4e7e8;--v-str-w:#c6cacc;--v-str-h:rgb(22 10 4 / .72);--v-hair:#f1ead8;--v-stick:#6a2d12;--v-stick-m:#9a4c20;--v-stick-h:#d68f55;--v-metal:#b9bec1;--v-pearl:#e6ece6}
 @media (--dark){
-  .vw{--v-top:var(--surface);--v-wood:color-mix(in srgb,var(--screen-ink) 18%,var(--surface));--v-ebony:#2c3338;--v-str:#a7afb5;--v-str-w:#c3c9cd;--v-str-h:rgb(0 0 0 / .35);--v-hair:#d9dcd6;--v-stick:#7b858c;--v-hole:#000;--v-metal:#9aa3a9;--v-leather:#3a4045;--v-pearl:#d9dcd6}
+  .vw{--v-hair:#cfc8b6}
+  .vn-art{filter:brightness(.9)}
 }
-.v-top{fill:var(--v-top);stroke:var(--screen-ink);stroke-width:1.1}
-.v-purf{fill:none;stroke:var(--screen-ink);stroke-width:.7;opacity:.45}
-.v-wood{fill:var(--v-wood);stroke:var(--screen-ink);stroke-width:1}
-.v-ebony{fill:var(--v-ebony);stroke:var(--screen-ink);stroke-width:.8}
-.v-hole{fill:var(--v-hole)}
-.v-maple{fill:var(--surface);stroke:var(--screen-ink);stroke-width:1}
-.v-nut{stroke:var(--surface);stroke-width:4;stroke-linecap:round}
 .v-str{fill:none;stroke:var(--v-str);stroke-linecap:round}
-.v-str.w{stroke:var(--v-str-w);stroke-dasharray:1.2 .8}
+.v-str.w{stroke:var(--v-str-w);stroke-dasharray:1.5 .35;stroke-linecap:butt}
 .v-sth{fill:none;stroke:var(--v-str-h);stroke-linecap:round}
-.v-strc{fill:var(--v-str);stroke:var(--screen);stroke-width:1}
-.v-hair{fill:var(--v-hair);stroke:var(--screen-ink);stroke-width:.8;opacity:.92}
+/* 弓: 毛の束・棹（フェルナンブコ）・銀の巻き線・握りの革・毛箱（黒檀）・毛箱の目（貝）・金具・頭の先の板・弓の中ほどの印 */
+.vn-bowsh{fill:#1c0a02;fill-opacity:.24}
+.v-hair{fill:var(--v-hair);stroke:#8d7f63;stroke-width:.6;opacity:.93}
+.vn-hairf{fill:none;stroke:#a99a7a;stroke-width:.6;opacity:.6}
+.vn-hairs{fill:none;stroke:var(--v-line);stroke-width:2;opacity:.4}
 .v-hair-l{stroke:var(--v-hair);stroke-width:3.2;stroke-linecap:round}
-.v-hair-o{stroke:var(--screen-ink);stroke-width:5.4;stroke-linecap:round}
-.v-stick{fill:var(--v-stick);stroke:var(--screen-ink);stroke-width:.8}
-/* 弓の部品: 毛の目盛り・巻き線・握りの革・毛箱・毛箱の目（貝）・金具・頭の先の板・弓の中ほどの印 */
-.v-tick{fill:none;stroke:var(--screen-ink);stroke-width:1;opacity:.3}
-.v-wind,.v-ferrule{fill:var(--v-metal);stroke:var(--screen-ink);stroke-width:.6}
-.v-grip{fill:var(--v-leather);stroke:var(--screen-ink);stroke-width:.6}
-.v-frog{fill:var(--v-ebony);stroke:var(--screen-ink);stroke-width:.8}
-.v-eye{fill:var(--v-pearl);stroke:var(--screen-ink);stroke-width:.5}
-.v-windl{fill:none;stroke:var(--screen-ink);stroke-width:.5;opacity:.45}
-.v-plate{fill:none;stroke:var(--v-pearl);stroke-width:1.6}
-.v-mk{fill:var(--ch2);stroke:var(--surface);stroke-width:1}
-.v-stick-l{fill:none;stroke:var(--v-stick);stroke-width:5;stroke-linecap:round}
-.v-dim{stroke:var(--grid-2);stroke-width:1;stroke-dasharray:3 3}
-.v-dima{fill:none;stroke:var(--ink-3);stroke-width:1}
+.v-hair-o{stroke:#6b5d42;stroke-width:5.4;stroke-linecap:round}
+.v-stick{fill:var(--v-stick);stroke:#33130566;stroke-width:.6}
+.vn-stickm{fill:var(--v-stick-m)}
+.vn-stickh{fill:var(--v-stick-h);opacity:.85}
+.v-tick{fill:none;stroke:#5d5138;stroke-width:1;opacity:.5}
+.v-wind,.v-ferrule{fill:var(--v-metal);stroke:#4b5053;stroke-width:.6}
+.vn-windh{fill:#f0f3f4;opacity:.75}
+.v-windl{fill:none;stroke:#3f4447;stroke-width:.6;opacity:.6}
+.v-grip{fill:#33241c;stroke:var(--v-line);stroke-width:.6}
+.vn-griph{fill:#6e5545}
+.v-frog{fill:var(--v-ebony);stroke:var(--v-line);stroke-width:.8}
+.vn-frogh{fill:#6d5f57}
+.v-eye{fill:var(--v-pearl);stroke:#4b5053;stroke-width:.5}
+.v-plate{fill:none;stroke:#f3ead2;stroke-width:1.8}
+.v-mk{fill:var(--ch2);stroke:#fff;stroke-width:1}
+/* 胴の上の寸法線と文字は明るい色に濃い縁 */
+.v-dim{stroke:#fff3dc;stroke-width:1;stroke-dasharray:3 3}
+.vn-dime{fill:none;stroke:#4a210a;stroke-width:3.4;stroke-linecap:round}
+.v-dima{fill:none;stroke:#fff3dc;stroke-width:1.2}
+.vf text.on{fill:#fff3dc;stroke:#4a210a;stroke-width:3px;paint-order:stroke;font-weight:700}
 .v-ar{fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.vn-are{fill:none;stroke:var(--screen);stroke-width:4.6;stroke-linecap:round;stroke-linejoin:round;opacity:.8}
 .v-ghost{fill:none;stroke:var(--grid-2);stroke-width:1;stroke-dasharray:2 3}
-/* 振動（信号色）: 残像は帯、スローは線。包絡は点線 */
-.v-band{fill:var(--ch1);fill-opacity:.32;stroke:var(--ch1);stroke-width:1;stroke-opacity:.8}
-.v-shape{fill:none;stroke:var(--ch1);stroke-width:2;stroke-linejoin:round}
-.v-env{fill:none;stroke:var(--ch1);stroke-width:1;stroke-dasharray:3 3;opacity:.7}
+/* 振動: 残像は振れる範囲の面、スローは線。包絡は点線 */
+.vn-vibe{fill:none;stroke:var(--v-vib-e);stroke-width:4;stroke-linejoin:round;opacity:.8}
+.v-band{fill:var(--v-vib);fill-opacity:.68;stroke:var(--v-vib);stroke-width:1.4}
+.v-shape{fill:none;stroke:var(--v-vib);stroke-width:2.2;stroke-linejoin:round}
+.v-env{fill:none;stroke:var(--v-vib);stroke-width:1.2;stroke-dasharray:3 3;opacity:.9}
 /* 押さえている指・弓が触れている弦（LED と同じ色） */
 .v-f{fill:var(--accent);stroke:var(--surface);stroke-width:1.5;filter:drop-shadow(0 0 3px var(--accent))}
 .v-on{stroke:var(--accent);stroke-width:2;fill:none;filter:drop-shadow(0 0 2px var(--accent))}
@@ -83,14 +91,18 @@
 .vf.vbr{min-width:0;cursor:default}
 .vf.vbr text,.vf.vbr .lb3{font-size:18px}
 .vf.vbr .lbbig{font-size:22px}
-.vbr .v-maple{stroke-width:1.6}
-.vbr .v-top{stroke-width:1.8}
+.vf.vbr text.hl{stroke-width:7px}
+.vf text.hl{stroke:var(--screen);stroke-width:3px;paint-order:stroke}
+.vf text.vn-wd{fill:#4a3013}
 .vbr .v-ar{stroke-width:3}
+.vbr .vn-are{stroke-width:7}
 .vbr .v-on{stroke-width:3}
 .vbr .v-ghost{stroke-width:1.8;stroke-dasharray:4 5}
-.vbr .v-hair-o{stroke-width:9}
-.vbr .v-hair-l{stroke-width:5.5}
-.vbr .v-stick-l{stroke-width:8}
+.vbr .v-hair-o{stroke-width:7}
+.vbr .v-hair-l{stroke-width:4.6}
+.v-stick-l{fill:none;stroke:var(--v-stick);stroke-width:10;stroke-linecap:round}
+.v-stick-l.m{stroke:var(--v-stick-m);stroke-width:6.4}
+.v-stick-l.h{stroke:var(--v-stick-h);stroke-width:2.2}
 .bstat{border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
 .bs-r{display:grid;grid-template-columns:8.4em minmax(0,1fr) 6.2em;align-items:center;gap:10px;height:var(--bsh);box-sizing:border-box;padding:0 10px}
 .bs-r+.bs-r{border-top:1px solid var(--line)}
