@@ -388,11 +388,6 @@ describe('public/ の素材', () => {
     expect(moved({ 'public/one/x.css': '.a{}' })).toEqual(ALL);
   });
 
-  it('素材の JSON が指すフォルダは、その JSON を読むページにも入る', () => {
-    const l = change({ ...EDITED, 'public/one/list.json': '["two/other.png"]' });
-    expect(moved({ 'public/two/other.png': '2b' }, l)).toEqual(['a']);
-  });
-
   it('全ページに効くファイルが指すフォルダは全ページ', () => {
     const g = change({ ...EDITED, 'src/data/menu.ts': "export const M = 'one/x.png';" });
     expect(moved({ 'public/one/x.png': '1b' }, g)).toEqual(ALL);
@@ -975,6 +970,15 @@ describe('このリポジトリ', () => {
       (f) => f.startsWith('src/') && /\.(ts|astro|css)$/.test(f) && publicRefs(f, t.read(f), tops).any,
     );
     expect(found).toEqual([]);
+  });
+
+  it('データ（src/ の JSON・SVG・HTML と public/ の JSON）は public/ の素材を指さない', () => {
+    // 範囲の計算はデータの中を読まないので、指していると漏れる。URL は TS・Astro・CSS に書く
+    const t = real();
+    const tops = publicTops(files);
+    const data = files.filter((f) => /^src\/.*\.(json|svg|html)$|^public\/.*\.json$/.test(f));
+    expect(data.length).toBeGreaterThan(0);
+    expect(data.filter((f) => publicRefs(f, t.read(f), tops).dirs.size)).toEqual([]);
   });
 
   it('単位の状態は bun run layout の状態と同じ', () => {

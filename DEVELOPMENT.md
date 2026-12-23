@@ -818,7 +818,7 @@ bun run local-checks --update-pr  # 流したあと、今のブランチの PR �
 - フォルダの名前のすぐ後に `/` が続く文字列を、そのフォルダを指すものとみなす
   - `'moon/color8.jpg'`・`` `${BASE}jupiter/${file}.webp` ``・`` `${base}photos/halo/${id}.jpg` `` など
   - フォルダの名前だけを入れた変数（`const DIR = 'moon'`）も、指すものに数える
-  - 見るのは TS・Astro・CSS と、`src/` の JSON・SVG・HTML。指した素材が JSON なら、その中も見る
+  - 見るのは TS・Astro・CSS だけ。`src/` の JSON・SVG・HTML か `public/` の JSON に素材の URL を書くと、範囲から漏れるので `bun run test` が落ちる
   - import の指定・コメント・ページへのリンク（`<a href="../moon/">`）は見ない
 - 数えるのはフォルダの単位。1 枚を変えると、同じフォルダの別の 1 枚だけを読むページも範囲に入る
 - 共通のモジュールが指すフォルダは、そのモジュールを import でたどれるページすべてに入れる
