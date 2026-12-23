@@ -1,0 +1,69 @@
+---
+import Busy from '@components/Busy.astro';
+import ChoiceRow from '@components/ChoiceRow.astro';
+import Collapsible from '@components/Collapsible.astro';
+import HowSteps from '@components/HowSteps.astro';
+import LedToggle from '@components/LedToggle.astro';
+import Panel from '@components/Panel.astro';
+import Seg from '@components/Seg.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '../tools/box-muller/style.css';
+import { STEPS } from '../tools/box-muller/how';
+import { KNOWN } from '../tools/box-muller/place';
+import Theory from '../tools/box-muller/Theory.astro';
+---
+<ToolLayout id="box-muller" note="分布の曲線は式から求めた値です。ヒストグラムは一様乱数から作った 6,000 個の点を数えたものなので、曲線と少しずれます。">
+  <Fragment slot="desc">円の形と半径の決め方を変えると、一様乱数からいろいろな分布が生まれます。地図の点を動かし、山の形と x・y の分布の変化を確かめます。</Fragment>
+
+  <div class="tgrid">
+    <div class="bm-two">
+      <Panel hid="hd-map" title="分布の地図" fixed>
+        <div class="bm-fig" id="bm-map" tabindex="0" role="group" aria-label="分布の地図。横が曲線の形、縦が点の散らばり方" aria-describedby="bm-map-keys"><canvas aria-hidden="true"></canvas></div>
+        <p class="sr" id="bm-map-keys">矢印キーで点を動かす</p>
+        <div class="bm-key"><span>遠い値（|x| &gt; 3）が出にくい<i class="bm-k-ramp"></i>出やすい</span><span class="bm-tip">オレンジの点をドラッグ</span></div>
+      </Panel>
+      <Panel hid="hd-fig" title="点の出やすさの山" fixed>
+        <LedToggle slot="aux" id="bm-one" label="1 点ずつ" title="点が決まる順序を 1 点ずつ表示" on />
+        <Seg slot="aux" id="bm-view" label="視点" choices={[['tilt', '斜め'], ['top', '真上']]} value="tilt" nosave />
+        <div class="bm-fig" id="bm-hill">
+          <canvas class="bm-gl"></canvas>
+          <canvas class="bm-over"></canvas>
+          <div class="bm-turn" tabindex="0" role="group" aria-roledescription="回せる図" aria-label="点の出やすさを高さで表した山。奥の壁に x と y の分布が映る" aria-describedby="bm-hill-keys"></div>
+          <span class="bm-u" aria-hidden="true"></span>
+          <p class="bm-msg" role="status" hidden></p>
+          <Busy id="bm-busy" text="読み込み中…" center />
+        </div>
+        <p class="sr" id="bm-hill-keys">斜めから見ているときは矢印キーで回転</p>
+        <div class="bm-key"><span><i class="bm-k-bar"></i>生成した点の数</span><span><i></i>式から求めた分布</span><span><i class="bm-k-edge"></i>曲線の形</span><span><i class="bm-k-u1"></i>U₁ で決まる輪</span><span><i class="bm-k-u2"></i>U₂ で決まる位置</span><span class="bm-tip">ドラッグで回転</span><span class="bm-tip">真上では曲線を引いて変形</span></div>
+      </Panel>
+    </div>
+
+    <div class="bm-two">
+      <Panel hid="hd-set" title="名前のある分布">
+        <div class="ptab"><ChoiceRow k="known" name="分布の選択" layout="chips" choices={KNOWN.map((k) => [k.id, k.name] as const)} value="norm" /></div>
+      </Panel>
+      <Panel hid="hd-out" title="計算結果">
+        <dl class="metrics">
+          <div class="m m-main"><dt>x の分布</dt><dd id="bm-name">正規分布</dd></div>
+          <div class="m"><dt>x と y</dt><dd id="bm-ind" class="bm-word">独立</dd></div>
+          <div class="m"><dt><span id="bm-kind">半径</span> <i>R</i></dt><dd id="bm-eq" class="bm-word">—</dd></div>
+          <div class="m"><dt>遠い値（|<i>x</i>| &gt; 3）の割合</dt><dd id="bm-far">—</dd></div>
+        </dl>
+      </Panel>
+    </div>
+
+    <Panel hid="hd-how" title="しくみ" class="bm-how">
+      <HowSteps steps={STEPS} />
+    </Panel>
+
+    <Collapsible hid="hd-thy" title="動作原理と式">
+      <Theory />
+    </Collapsible>
+  </div>
+
+  <Fragment slot="script">
+    <script>
+      import '../tools/box-muller/client';
+    </script>
+  </Fragment>
+</ToolLayout>

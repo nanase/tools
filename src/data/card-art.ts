@@ -14,6 +14,7 @@ import * as bo from '@lib/cards/arts/bo';
 import * as bp from '@lib/cards/arts/bp';
 import * as bq from '@lib/cards/arts/bq';
 import * as bt from '@lib/cards/arts/bt';
+import * as bx from '@lib/cards/arts/bx';
 import * as cc from '@lib/cards/arts/cc';
 import * as cp from '@lib/cards/arts/cp';
 import * as cpu from '@lib/cards/arts/cpu';
@@ -249,6 +250,7 @@ const ARTS = {
   ov,
   wf,
   ld,
+  bx,
 } satisfies Record<string, ArtModule>;
 
 /** 図柄のキー（data/tools.ts の ic） */

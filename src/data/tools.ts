@@ -100,7 +100,7 @@ const LIST = [
     t: 'カルマンフィルタ',
     d: '雑音のある測定値から台車の位置と速度を推定します',
     ic: 'kf',
-    r: ['pendulum', 'pid', 'wavelet-denoise', 'fir'],
+    r: ['pendulum', 'pid', 'box-muller', 'wavelet-denoise'],
     k: 'kalman filter 推定 estimation 状態推定 state estimation ベイズ bayes 正規分布 gaussian 共分散 covariance 楕円 ellipse 予測 更新 predict update カルマンゲイン kalman gain イノベーション innovation nis 過程雑音 観測雑音 process noise measurement noise q r 発散 divergence 追跡 tracking センサ sensor',
   },
   {
@@ -271,7 +271,7 @@ const LIST = [
     t: 'ノイズジェネレータ',
     d: 'ホワイト・ピンクなどの色のノイズやLFSR のノイズを作って鳴らします',
     ic: 'nz',
-    r: ['spectrum', 'fm-synth', 'biquad', 'wavelet-denoise'],
+    r: ['spectrum', 'biquad', 'box-muller', 'wavelet-denoise'],
     k: 'noise generator 雑音 ノイズ white ホワイトノイズ 白色雑音 pink ピンクノイズ 1/f brown ブラウンノイズ red 赤色雑音 blue ブルー violet バイオレット grey gray グレー velvet ベルベット lfsr 線形帰還シフトレジスタ m系列 m-sequence prbs 疑似乱数 原始多項式 ファミコン nes ゲームボーイ gameboy sn76489 スペクトル スペクトログラム spectrogram オーディオ audio',
   },
   {
@@ -963,6 +963,15 @@ const LIST = [
     ic: 'mb',
     r: ['bifurcation', 'shepard-tone', 'shading', 'snow-crystal'],
     k: 'mandelbrot set マンデルブロ集合 マンデルブロート フラクタル fractal 複素平面 complex plane 拡大 zoom deep zoom 深い拡大 摂動法 perturbation リベース rebasing 参照軌道 reference orbit 多倍長 bigint 単精度 float32 バーニングシップ burning ship トリコーン tricorn mandelbar セルティック celtic バッファロー buffalo マルチブロ multibrot べき power ジュリア集合 julia set 自己相似 self-similarity 脱出時間 escape time 配色 カラーサイクリング color cycling gpu webgl 数学 math',
+  },
+  {
+    id: 'box-muller',
+    c: '数学',
+    t: 'ボックス＝ミュラー法',
+    d: '円の形を変えて乱数の分布がどう変わるかを確かめます',
+    ic: 'bx',
+    r: ['noise', 'kalman', 'bifurcation', 'clustering'],
+    k: 'box-muller transform ボックスミュラー法 ボックス・ミュラー法 ボックス ミュラー 乱数 random number 一様乱数 uniform random 正規乱数 確率 probability 確率分布 distribution 確率変数 random variable 確率密度 density 正規分布 normal distribution ガウス分布 gaussian 一様分布 ラプラス分布 laplace 半円分布 semicircle 逆正弦分布 arcsine 三角分布 triangular コーシー分布 cauchy t分布 student 一般化正規分布 generalized normal ベータ分布 beta ガンマ分布 gamma レイリー分布 rayleigh 独立 independent 超楕円 superellipse 円 ひし形 正方形 極座標 polar ヒストグラム histogram モンテカルロ monte carlo シミュレーション simulation webgl',
   },
   {
     id: 'tuner',

@@ -100,6 +100,7 @@
   "pendulum-clock": { "hues": ["cyan", "yellow"], "html": "147230573d3890ab", "png": "cad1bc2c72109d58" },
   "bifurcation": { "hues": ["yellow", "cyan"], "html": "22ed3976cece0885", "png": "a3a500da7c17f986" },
   "mandelbrot": { "hues": ["yellow", "orange"], "html": "c77290678f037f50", "png": "8c74278efa4bc518" },
+  "box-muller": { "hues": ["yellow", "cyan"], "html": "e264c6c5b3882576", "png": "72a0584d428b60d3" },
   "tuner": { "hues": ["orange", "cyan"], "html": "816a27ea67c44d0b", "png": "7898c3a0b210d6cf" },
   "temperament": { "hues": ["yellow", "orange"], "html": "6b27648c3ee61b25", "png": "d8184d82e96be043" },
   "chord-progression": { "hues": ["red", "cyan"], "html": "bbdf22111c85e744", "png": "b8a05c06d97627f4" },
