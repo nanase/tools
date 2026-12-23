@@ -1,7 +1,7 @@
 /** ラウンドアバウト: 標識の向こうで、環道の車が目の前を横切り、待っていた車が続いて入る */
 import { ease, mod, P, r1 } from '../draw';
+import { car, eye, shape, thin, type XY } from '../shared/street';
 
-type XY = readonly [x: number, y: number];
 const QUARTER = Math.PI / 2;
 
 /* 道路。中心が原点で、x が右・y が手前。左側通行なので、車は上から見て時計回りに走る */
@@ -36,22 +36,13 @@ export const loop = 2 * GAP;
 const CX = 74,
   CY = 19,
   SCALE = 2.35,
-  COS = Math.cos(0.1),
-  SIN = Math.sin(0.1),
   TILT = 0.47,
-  UP = 0.86,
   LEFT = 17;
-const project = (x: number, y: number, z = 0): XY => [
-  CX + SCALE * (x * COS - y * SIN),
-  CY + SCALE * ((x * SIN + y * COS) * TILT - z * UP),
-];
+const project = eye(CX, CY, SCALE, 0.1, TILT, 0.86);
 /** 腕の座標（外向き x）の点を、角 a の腕へ移して映す */
 const onArm = (a: number, x: number, y: number): XY =>
   project(x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a));
 
-const shape = (p: readonly XY[]): string => `M${p.map(([x, y]) => `${r1(x)} ${r1(y)}`).join('L')}Z`;
-/** fc などの濃さは CSS で決まるので、外側の g で薄くする */
-const thin = (o: number, s: string): string => `<g opacity="${o}">${s}</g>`;
 /** 2 次のベジェ曲線の 1 つの座標 */
 const curve = (a: number, b: number, c: number, t: number): number =>
   (1 - t) * (1 - t) * a + 2 * t * (1 - t) * b + t * t * c;
@@ -95,60 +86,6 @@ function distance(u: number): number {
   return q < 1 ? -FIRST * q : -FIRST - NEXT * (q - 1);
 }
 
-/** 輪郭を、中心から e だけ外へ広げる */
-function grow(p: readonly XY[], e: number): string {
-  const x = p.reduce((sum, q) => sum + q[0], 0) / p.length,
-    y = p.reduce((sum, q) => sum + q[1], 0) / p.length;
-  return shape(
-    p.map(([a, b]) => {
-      const l = Math.hypot(a - x, b - y) || 1;
-      return [a + ((a - x) / l) * e, b + ((b - y) / l) * e];
-    }),
-  );
-}
-/** 点を囲む凸の輪郭 */
-function hull(points: readonly XY[]): XY[] {
-  const s = [...points].sort((a, b) => a[0] - b[0] || a[1] - b[1]),
-    half = (list: XY[]): XY[] => {
-      const h: XY[] = [];
-      for (const v of list) {
-        while (h.length > 1) {
-          const a = h[h.length - 2],
-            b = h[h.length - 1];
-          if ((b[0] - a[0]) * (v[1] - a[1]) - (b[1] - a[1]) * (v[0] - a[0]) > 0) break;
-          h.pop();
-        }
-        h.push(v);
-      }
-      h.pop();
-      return h;
-    };
-  return [...half(s), ...half(s.reverse())];
-}
-
-/** 斜めから見た車。車体と屋根の 2 段 */
-function car(x: number, y: number, h: number, color: string): string {
-  const L = 2.7,
-    W = 1.35,
-    at = (a: number, b: number, z: number): XY =>
-      project(x + a * Math.cos(h) - b * Math.sin(h), y + a * Math.sin(h) + b * Math.cos(h), z),
-    slab = (x0: number, x1: number, w: number, z: number): XY[] => [
-      at(x0, -w, z),
-      at(x1, -w, z),
-      at(x1, w, z),
-      at(x0, w, z),
-    ],
-    body = hull([...slab(-L, L, W, 0.2), ...slab(-L, L, W, 1.5)]),
-    roof = slab(-L * 0.52, L * 0.14, W * 0.8, 2.8),
-    cabin = hull([...slab(-L * 0.76, L * 0.46, W * 0.92, 1.5), ...roof]);
-  return (
-    P('hd', grow(hull([...body, ...cabin]), 0.7)) +
-    P(color, shape(body)) +
-    P(color, shape(cabin)) +
-    P('hd', shape(cabin), ' opacity=".45"') +
-    P(color, shape(roof))
-  );
-}
 /** 範囲の端では薄くして消し、途中で切れた車を見せない */
 function fade([x, y]: XY, s: string): string {
   const o = Math.min(x - LEFT - 5.5, 110.5 - x, y - 7, 42.6 - y) / 3 + 1;
@@ -240,7 +177,10 @@ export function art(t: number): string {
         y = mx * n + my * c,
         p = project(x, y);
       if (p[0] <= 0 || p[0] >= 120 || p[1] <= -1 || p[1] >= 50) continue;
-      list.push({ y: p[1], s: fade(p, car(x, y, Math.atan2(y1 - y0, x1 - x0) + a, colors[mod(turn - k, 2)])) });
+      list.push({
+        y: p[1],
+        s: fade(p, car(project, x, y, Math.atan2(y1 - y0, x1 - x0) + a, colors[mod(turn - k, 2)])),
+      });
     }
   });
   const cars = list

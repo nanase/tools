@@ -505,7 +505,7 @@ const LIST = [
     t: 'ステートマシン',
     d: '機械の状態が入力と時間で移るようすを見ます',
     ic: 'sm',
-    r: ['cpu', 'relay-logic', 'regex', 'block-program'],
+    r: ['cpu', 'relay-logic', 'signal-intersection', 'block-program'],
     k: 'state machine finite state machine fsm 有限状態機械 有限オートマトン automaton 状態遷移図 state diagram 状態遷移表 state table 順序回路 sequential circuit ムーア型 ミーリ型 moore mealy フリップフロップ flip-flop 押しボタン式信号機 歩行者信号 踏切 改札 自動ドア 駐車場 ゲート エレベータ 自動販売機 自販機 洗濯機 電子レンジ 扇風機 ウインカー ハザード ストップウォッチ カメラ シャッター 半押し タイマ',
   },
 
@@ -916,8 +916,17 @@ const LIST = [
     t: 'ラウンドアバウト',
     d: '円形の交差点の大きさやルールを変えて車の流れを比べます',
     ic: 'ra',
-    r: ['transmission', 'engine', 'network-topology', 'state-machine'],
+    r: ['signal-intersection', 'transmission', 'network-topology', 'state-machine'],
     k: 'roundabout ラウンドアバウト 環状交差点 ロータリー rotary traffic circle 円形交差点 交差点 intersection junction 道路 road 交通 交通工学 traffic engineering 交通流 traffic flow 交通量 渋滞 congestion traffic jam 行列 待ち行列 queue 容量 交通容量 capacity すき間 ギャップ ギャップアクセプタンス gap acceptance 臨界流入ギャップ 追従 car following idm intelligent driver model 優先 priority yield give way 譲る ゆずれ 一時停止 横断歩道 crosswalk pedestrian crossing 歩行者 pedestrian 車 自動車 car バス bus バイク 右折 左折 左側通行 環道 エプロン 中央島 分離島 道路交通法 もしも what if シミュレーション simulation 立体 3d webgl',
+  },
+  {
+    id: 'signal-intersection',
+    c: '交通',
+    t: '信号つき交差点',
+    d: '車線と信号の長さを変えて車と歩行者の流れを比べます',
+    ic: 'sg',
+    r: ['roundabout', 'state-machine', 'network-topology', 'transmission'],
+    k: 'signalized intersection signal intersection 信号つき交差点 信号付き交差点 信号のある交差点 信号交差点 交差点 十字路 crossroads junction 信号 信号機 traffic light traffic signal 青信号 黄信号 赤信号 右折信号 右折矢印 右折専用信号 矢印信号 arrow signal 時差式 現示 phase サイクル サイクル長 cycle length スプリット split 青時間 全赤 クリアランス 損失時間 飽和交通流率 saturation flow webster ウェブスター 車線 レーン lane 右折レーン 左折レーン 専用レーン 直進 右折 左折 導流線 停止線 スクランブル スクランブル交差点 scramble 歩車分離 横断歩道 crosswalk pedestrian 歩行者 歩行者信号 点滅 道路 road 交通 交通工学 traffic engineering 交通流 traffic flow 交通量 渋滞 congestion traffic jam 行列 待ち行列 queue 待ち時間 delay 交通容量 capacity 追従 car following idm intelligent driver model 車 自動車 car バス bus バイク 左側通行 道路交通法 シミュレーション simulation 立体 3d webgl',
   },
   {
     id: 'pendulum-clock',
