@@ -93,6 +93,7 @@ export const PREFIX: Readonly<Record<string, string>> = {
   'sampling-theorem': 'smp',
   shading: 'sh',
   'shepard-tone': 'sht',
+  'signal-intersection': 'sig',
   siphon: 'sf',
   solar: 'ss',
   'solar-eclipse': 'se',

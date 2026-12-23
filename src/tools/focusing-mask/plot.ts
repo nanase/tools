@@ -1,5 +1,5 @@
 /**
- * ピントの目盛り・グラフ・横から見た光の通り道（SVG の文字列、DOM に依存しない）
+ * ピントの目盛り・グラフ（SVG の文字列、DOM に依存しない）
  */
 import { minus } from '@lib/num/format';
 
@@ -106,38 +106,4 @@ export function gpSvg(R: number, cfz: number, y1: number, y2: number, curves: Cu
     t(x1 + 8, yb + 4, 'start', '0', 'ax2') +
     t(X(0), y0 - 8, 'middle', '臨界焦点範囲');
   return s;
-}
-
-/* ---------- 横から見た光の通り道 ---------- */
-export const RAY = { w: 520, h: 220, lens: 40, focus: 440, cy: 110, half: 70 };
-
-/** 光束: 開口の縦の範囲（半径を 1、上が正）と色 */
-export interface Beam {
-  cls: 'b1' | 'b2';
-  y0: number;
-  y1: number;
-}
-
-/** 横から見た光の通り道。センサの位置は焦点から sx（px）だけ右 */
-export function raySvg(beams: Beam[], sx: number): string {
-  const { lens, focus, cy, half } = RAY,
-    Ys = (y: number) => cy - y * half,
-    at = (ya: number, x: number) => ya + ((x - lens) * (cy - ya)) / (focus - lens),
-    xs = focus + sx;
-  let s =
-    `<path class="ax" d="M20 ${cy}H510"/>` +
-    `<path class="lens" d="M${lens} ${cy - half - 4}C${lens + 12} ${cy - 40} ${lens + 12} ${cy + 40} ${lens} ${cy + half + 4}C${lens - 12} ${cy + 40} ${lens - 12} ${cy - 40} ${lens} ${cy - half - 4}Z"/>`;
-  let hits = '';
-  for (const b of beams) {
-    const a = Ys(b.y1),
-      c = Ys(b.y0);
-    s += `<path class="${b.cls}" d="M${lens} ${f1(a)}L${lens} ${f1(c)}L500 ${f1(at(c, 500))}L500 ${f1(at(a, 500))}Z"/>`;
-    hits += `<path class="${b.cls === 'b1' ? 'e1' : 'e2'}" d="M${f1(xs)} ${f1(at(a, xs))}V${f1(at(c, xs))}" stroke-width="5"/>`;
-  }
-  return (
-    s +
-    `<path class="fp" d="M${focus} 40V180"/><path class="sen" d="M${f1(xs)} 50V170"/>${hits}` +
-    `<text x="${lens}" y="204" text-anchor="middle">対物</text><text x="${focus}" y="30" text-anchor="middle">焦点</text>` +
-    `<text x="${f1(xs)}" y="204" text-anchor="middle">センサ</text>`
-  );
 }

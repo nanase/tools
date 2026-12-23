@@ -1,6 +1,6 @@
 /** 地面の絵。真上から見た図を 2D の canvas に描き、立体図の地面に貼る。長さは m */
 import { xorshift32 } from '@lib/num/rng';
-import type { Palette } from './colors';
+import type { Palette } from '@lib/street/colors';
 import { type Rule, ringYields } from './driving';
 import { ARMS, armPoint, REACH, type Road, STOP_GAP, TAU } from './road';
 

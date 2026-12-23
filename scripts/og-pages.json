@@ -95,6 +95,7 @@
   "catalytic-warmer": { "hues": ["red", "orange"], "html": "fb65cbe469f5c6c0", "png": "80ee9b76f5592893" },
   "transmission": { "hues": ["yellow", "orange"], "html": "c64d395ac5f38f1e", "png": "57ed7d06c7022fa2" },
   "roundabout": { "hues": ["cyan", "yellow"], "html": "6f7afe1389d2a417", "png": "b8d9b4374e3f29ce" },
+  "signal-intersection": { "hues": ["red", "cyan"], "html": "e0ac74f1ba487d2d", "png": "0bed06981625a825" },
   "pendulum-clock": { "hues": ["cyan", "yellow"], "html": "147230573d3890ab", "png": "cad1bc2c72109d58" },
   "bifurcation": { "hues": ["yellow", "cyan"], "html": "22ed3976cece0885", "png": "a3a500da7c17f986" },
   "mandelbrot": { "hues": ["yellow", "orange"], "html": "c77290678f037f50", "png": "8c74278efa4bc518" },

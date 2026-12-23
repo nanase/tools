@@ -95,6 +95,7 @@ import * as rz from '@lib/cards/arts/rz';
 import * as sa from '@lib/cards/arts/sa';
 import * as se from '@lib/cards/arts/se';
 import * as sf from '@lib/cards/arts/sf';
+import * as sg from '@lib/cards/arts/sg';
 import * as sh from '@lib/cards/arts/sh';
 import * as shp from '@lib/cards/arts/shp';
 import * as sm from '@lib/cards/arts/sm';
@@ -174,6 +175,7 @@ const ARTS = {
   bt,
   dc,
   ra,
+  sg,
   rb,
   ep,
   rx,

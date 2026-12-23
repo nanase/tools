@@ -1,12 +1,10 @@
 /** 動かない物の立体: 中央の島・分離島・標識・木・家 */
 import { xorshift32 } from '@lib/num/rng';
-import { type Palette, type RGB, tone } from './colors';
+import { type Palette, type RGB, tone } from '@lib/street/colors';
+import { HERE, type Mesh, type Place, type Point, placed } from '@lib/street/mesh';
+import { SPAN } from '@lib/street/scene-gl';
 import { cornerOf, roadOutline } from './ground';
-import { HERE, type Mesh, type Place, type Point, placed } from './mesh';
 import { ARMS, armPoint, type Road, TAU } from './road';
-
-/** 地面の絵が及ぶ範囲（中心からの距離） */
-export const SPAN = 84;
 
 interface Tree {
   x: number;

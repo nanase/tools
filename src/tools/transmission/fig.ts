@@ -1,9 +1,9 @@
 /**
  * 変速機のページの図の共通部（色・部品の当たり判定・描く道具）。図は section.ts（展開図）・side.ts（右から見た図）・
- * cut.ts（遠心クラッチの拡大図）・drum.ts（ドラム）・graph.ts（回転数のグラフ）にある。
+ * cut.ts（遠心クラッチの拡大図）・slide.ts（歯車の横の動き）・drum.ts（ドラム）・graph.ts（回転数のグラフ）にある。
  * 図の関数の引数は、f は Model.snap() の写し、prev は 1 コマ前の写し、C は色、o は表示の設定。
  * o: path は伝達経路の色、flow は伝達経路の点線、blur はモーションブラー、cut は遠心クラッチの拡大図、hl は強調する部品。
- * 描くたびに部品の当たり判定（画面の座標）を作り直し、hitsOf で引ける
+ * 描くたびに、名前を出す部品の形を描いた順に登録し直す。pick で引き、drawHL で縁取る
  */
 
 import { fitContext, pixelRatio } from '@lib/gfx/canvas';
@@ -39,6 +39,9 @@ export interface Colors {
   mStop: string;
   mFric: string;
   slip: string;
+  /** 指している部品の縁取りと、その外の細い線 */
+  hl: string;
+  hlEdge: string;
   mono: string;
   sans: string;
   /** 文字の縁取りの色 */
@@ -52,16 +55,39 @@ export interface View {
   labels?: boolean;
   hl?: string | null;
 }
-/** 部品の当たり判定。t = 'r' は長方形 [x0, y0, x1, y1]、'c' は円環 [cx, cy, 外の半径, 内の半径] */
+/** 部品の輪郭を、今の道に足す（画面の座標） */
+export type Trace = (g: CanvasRenderingContext2D) => void;
+/** 名前を出す部品。描いた順に並び、後のものが手前。name が空なら、奥の部品を隠すだけ */
 export interface Hit {
   id: string;
   name: string;
   sub: string;
-  t: 'r' | 'c';
-  a: [number, number, number, number];
+  parts: Trace[];
 }
-export const HITS = new WeakMap<HTMLCanvasElement, Hit[]>();
+const HITS = new WeakMap<HTMLCanvasElement, Hit[]>();
 export const hitsOf = (cv: HTMLCanvasElement): Hit[] => HITS.get(cv) ?? [];
+export type AddHit = (name: string, sub: string, ...parts: Trace[]) => void;
+/** 図の部品の一覧を空にし、足す関数を返す */
+export function newHits(cv: HTMLCanvasElement): AddHit {
+  const hits: Hit[] = [];
+  HITS.set(cv, hits);
+  return (name, sub, ...parts) => hits.push({ id: idOf(name), name, sub, parts });
+}
+const trace = (g: CanvasRenderingContext2D, h: Hit) => {
+  g.beginPath();
+  for (const p of h.parts) p(g);
+};
+/** 画面の点 (x, y) にある、いちばん手前の部品 */
+export function pick(cv: HTMLCanvasElement, x: number, y: number): Hit | null {
+  const g = cv.getContext('2d'),
+    d = cv.width / cv.clientWidth;
+  if (!g) return null;
+  const h = hitsOf(cv).findLast((q) => {
+    trace(g, q);
+    return g.isPointInPath(x * d, y * d);
+  });
+  return h?.name ? h : null;
+}
 
 /** クラッチの状態の名前 */
 export function cfLabel(f: Snap): string {
@@ -102,6 +128,8 @@ export function readColors(): Colors {
     mStop: v('--tm-m-stop', '#dadeda'),
     mFric: v('--tm-m-fric', '#a07a54'),
     slip: v('--tm-slip', '#9a6c00'),
+    hl: v('--tm-hl', '#ffc21a'),
+    hlEdge: v('--tm-hl-edge', '#4a3500'),
     mono: v('--mono', 'monospace'),
     sans: v('--sans', 'sans-serif'),
     halo: bg,
@@ -128,34 +156,57 @@ export function idOf(name: string): string {
   for (const [k, v] of tab) if (name.startsWith(k)) return v;
   return name;
 }
-/** 指している部品を黄色で囲む */
+/** 強調に使う、画面に出さない 2 枚のキャンバス（図ごと） */
+const LAYERS = new WeakMap<HTMLCanvasElement, [HTMLCanvasElement, HTMLCanvasElement]>();
+/**
+ * 指している部品を、見えている形のまま黄色で縁取る。
+ * 描いた順に、指している部品は塗り、ほかの部品は消していくと、手前の部品に隠れた分を除いた形が残る
+ */
 export function drawHL(
   cv: HTMLCanvasElement,
   ctx: CanvasRenderingContext2D,
   hl: string | null | undefined,
   C: Colors,
 ): void {
-  if (!hl) return;
-  ctx.save();
-  ctx.strokeStyle = C.ch1;
-  ctx.lineWidth = 2.5;
-  ctx.fillStyle = C.ch1;
-  for (const h of hitsOf(cv)) {
-    if (h.id !== hl) continue;
-    ctx.globalAlpha = 0.22;
-    ctx.beginPath();
-    if (h.t === 'r') ctx.rect(h.a[0] - 2, h.a[1] - 2, h.a[2] - h.a[0] + 4, h.a[3] - h.a[1] + 4);
-    else {
-      ctx.arc(h.a[0], h.a[1], h.a[2] + 2, 0, TAU);
-      if (h.a[3] > 0) {
-        ctx.moveTo(h.a[0] + Math.max(0, h.a[3] - 2), h.a[1]);
-        ctx.arc(h.a[0], h.a[1], Math.max(0, h.a[3] - 2), 0, TAU, true);
-      }
-    }
-    ctx.fill('evenodd');
-    ctx.globalAlpha = 1;
-    ctx.stroke();
+  const hits = hitsOf(cv);
+  if (!hl || !hits.some((h) => h.id === hl)) return;
+  let ls = LAYERS.get(cv);
+  if (!ls) {
+    ls = [document.createElement('canvas'), document.createElement('canvas')];
+    LAYERS.set(cv, ls);
   }
+  const d = cv.width / cv.clientWidth,
+    [shape, rim] = ls,
+    g = fitContext(shape, cv.clientWidth, cv.clientHeight, d),
+    q = fitContext(rim, cv.clientWidth, cv.clientHeight, d);
+  if (!g || !q) return;
+  g.clearRect(0, 0, cv.clientWidth, cv.clientHeight);
+  g.fillStyle = C.hl;
+  for (const h of hits) {
+    g.globalCompositeOperation = h.id === hl ? 'source-over' : 'destination-out';
+    trace(g, h);
+    g.fill();
+  }
+  /* 縁: 形を 8 方向へずらして太らせ、元の形で抜く。外側に暗い細い線を添え、明るい部品の上でも見分けられるようにする */
+  q.setTransform(1, 0, 0, 1, 0, 0);
+  q.globalCompositeOperation = 'source-over';
+  q.clearRect(0, 0, rim.width, rim.height);
+  const grow = (r: number) => {
+    for (let k = 0; k < 8; k++) q.drawImage(shape, r * d * Math.cos((k * TAU) / 8), r * d * Math.sin((k * TAU) / 8));
+  };
+  grow(3.4);
+  q.globalCompositeOperation = 'source-in';
+  q.fillStyle = C.hlEdge;
+  q.fillRect(0, 0, rim.width, rim.height);
+  q.globalCompositeOperation = 'source-over';
+  grow(2.4);
+  q.globalCompositeOperation = 'destination-out';
+  q.drawImage(shape, 0, 0);
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.drawImage(rim, 0, 0);
+  ctx.globalAlpha = 0.24;
+  ctx.drawImage(shape, 0, 0);
   ctx.restore();
 }
 /** キャンバスの解像度を CSS の大きさと画素比に合わせ、消して 2D の文脈を返す */
@@ -175,9 +226,7 @@ export interface Fit {
   sx: number;
   X: (x: number) => number;
   Y: (y: number) => number;
-  hits: Hit[];
-  hR: (name: string, sub: string, x0: number, y0: number, x1: number, y1: number) => void;
-  hC: (name: string, sub: string, cx: number, cy: number, r1: number, r0?: number) => void;
+  hit: AddHit;
 }
 /** 世界座標の箱 [x0, y0, x1, y1] をキャンバスの中央に置く（kx は横の伸ばし） */
 export function fitBox(cv: HTMLCanvasElement, box: [number, number, number, number], pad = 6, kx = 1): Fit {
@@ -187,22 +236,7 @@ export function fitBox(cv: HTMLCanvasElement, box: [number, number, number, numb
     sx = s * kx;
   const ox = (W - sx * (x1 - x0)) / 2 - sx * x0,
     oy = (H - s * (y1 - y0)) / 2 - s * y0;
-  const hits: Hit[] = [];
-  HITS.set(cv, hits);
-  const X = (x: number) => ox + sx * x,
-    Y = (y: number) => oy + s * y;
-  /* 当たり判定: 長方形と円環（どちらも世界座標で渡す） */
-  const hR = (name: string, sub: string, a0: number, b0: number, a1: number, b1: number) =>
-    hits.push({
-      id: idOf(name),
-      name,
-      sub,
-      t: 'r',
-      a: [Math.min(X(a0), X(a1)), Math.min(Y(b0), Y(b1)), Math.max(X(a0), X(a1)), Math.max(Y(b0), Y(b1))],
-    });
-  const hC = (name: string, sub: string, cx: number, cy: number, r1: number, r0 = 0) =>
-    hits.push({ id: idOf(name), name, sub, t: 'c', a: [X(cx), Y(cy), r1 * s, r0 * s] });
-  return { ctx, W, H, s, sx, X, Y, hits, hR, hC };
+  return { ctx, W, H, s, sx, X: (x) => ox + sx * x, Y: (y) => oy + s * y, hit: newHits(cv) };
 }
 interface TextOpt {
   size?: number;

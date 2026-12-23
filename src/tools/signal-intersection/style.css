@@ -1,0 +1,204 @@
+/* 信号つき交差点のページ。--street-* は立体図の色で、lib/street/colors.css にある */
+/* 信号の色 */
+:root{--sig-g:#12a27c;--sig-y:#e2a400;--sig-r:#d6402f}
+@media (--dark){:root{--sig-g:#25c79c;--sig-y:#f0bc34;--sig-r:#f0604e}}
+
+.sig-stage .prow,.sig-low .prow{--sw:0px;--uw:40px}
+.sig-low .prow{--fw:158px}
+
+/* 立体図。枠の縁まで広げ、例・交差点の例・信号・視点のボタンを上に重ねる */
+.sig-stage{position:relative;margin:-12px -14px -14px}
+.sig-fig{position:relative;height:560px;border-radius:0 0 7px 7px;background:var(--street-sky);isolation:isolate;user-select:none;-webkit-user-select:none}
+.sig-fig canvas{display:block;width:100%;height:100%;border-radius:inherit;touch-action:pan-y;cursor:grab}
+.sig-fig canvas:active{cursor:grabbing}
+.sig-fig canvas:focus-visible{outline:2px solid var(--focus);outline-offset:-3px}
+.sig-fig.nogl :is(canvas,.sig-lb,.sig-view){visibility:hidden}
+.sig-msg{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:60px 20px;font-size:14px;line-height:1.8;text-align:center}
+.sig-msg[hidden]{display:none}
+.sig-top{position:absolute;left:12px;top:12px;z-index:3;display:flex;gap:8px}
+.sig-top .seg{background:var(--surface);box-shadow:0 1px 4px var(--key-sh),inset 0 0 0 1px var(--line)}
+.sig-top .seg button{height:28px;padding:0 11px;font:500 12.5px/1 var(--sans);white-space:nowrap}
+.sig-ops{display:none;gap:8px}
+.sig-pre{position:absolute;left:12px;top:54px;z-index:4}
+.sig-view{position:absolute;right:12px;bottom:12px;z-index:2;display:flex;gap:6px}
+.sig-view button{min-width:36px;min-height:34px;padding:0 11px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);font:600 13px/1.3 var(--sans);white-space:nowrap;cursor:pointer;box-shadow:0 1px 4px var(--key-sh)}
+.sig-view button:hover{border-color:var(--ink-3)}
+.sig-fs,.sig-fs:hover{top:12px;right:12px;width:34px;height:34px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);box-shadow:0 1px 4px var(--key-sh)}
+.sig-fs:hover{border-color:var(--ink-3)}
+.sig-fig .busy-mark{top:14px;right:56px}
+
+/* 今の信号 */
+.sig-sg{position:absolute;left:12px;bottom:12px;z-index:2;display:grid;gap:2px;margin:0;padding:7px 14px 7px 12px;border:1px solid var(--line);border-radius:9px;background:var(--surface);box-shadow:0 1px 4px var(--key-sh);font-size:13px;line-height:1.6}
+.sig-sg p{display:grid;grid-template-columns:auto 14px 4.6em auto;align-items:center;gap:8px;margin:0;white-space:nowrap}
+.sig-sg b{font-weight:700}
+.sig-sg span{color:var(--ink-2)}
+.sig-sg em{display:inline-block;min-width:2ch;font:700 14px/1.4 var(--mono);text-align:right;color:var(--ink)}
+.sig-dot{position:relative;display:inline-block;flex:none;width:13px;height:13px;border-radius:50%}
+.sig-dot-G{background:var(--sig-g)}
+.sig-dot-Y{background:var(--sig-y)}
+.sig-dot-R{background:var(--sig-r)}
+/* 右折矢印は、緑の右向きの三角 */
+.sig-dot-A{border-radius:0;background:var(--sig-g);clip-path:polygon(0 34%,46% 34%,46% 4%,100% 50%,46% 96%,46% 66%,0 66%)}
+
+.sig-lb{position:absolute;left:0;top:0;z-index:1;display:flex;align-items:center;gap:6px;padding:3px 11px 3px 9px;border:1px solid var(--line);border-radius:14px;background:var(--surface);font-size:13px;font-weight:700;line-height:1.55;white-space:nowrap;pointer-events:none;box-shadow:0 1px 4px var(--key-sh)}
+.sig-lb[hidden]{display:none}
+.sig-lb span{color:var(--ink-2);font-size:12px;font-weight:400}
+.sig-lb b{min-width:1ch;font:700 14px/1.4 var(--mono);text-align:right}
+.sig-long b{color:var(--warn)}
+
+/* 下の 4 つの枠 */
+.sig-low{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:inherit;align-items:start}
+
+/* 信号の切り替わりの図 */
+.sig-tl{--ln:78px;--rt:24px;position:relative;margin:0 0 8px;padding-top:16px;padding-right:var(--rt);user-select:none;-webkit-user-select:none}
+.sig-r{display:grid;grid-template-columns:var(--ln) minmax(0,1fr);align-items:center;height:26px}
+.sig-rh{margin-top:9px}
+.sig-n{color:var(--ink-2);font-size:12px;line-height:1.2;white-space:nowrap}
+.sig-r:not(:first-child,.sig-rh) .sig-n{padding-left:12px}
+.sig-r:first-child .sig-n,.sig-rh .sig-n{color:var(--ink);font-weight:700}
+.sig-t{position:relative;height:100%}
+.sig-b{position:absolute;top:4px;bottom:4px;overflow:hidden}
+.sig-b-g{background:var(--sig-g);border-radius:3px}
+.sig-b-y{background:var(--sig-y);border-radius:2px}
+.sig-b-f{background:repeating-linear-gradient(90deg,var(--sig-g) 0 4px,transparent 4px 7px)}
+.sig-b-r{top:50%;bottom:auto;height:2px;margin-top:-1px;background:color-mix(in srgb,var(--sig-r) 70%,transparent)}
+.sig-bt{padding:0 7px;color:#fff;font:700 12px/18px var(--sans);white-space:nowrap}
+@media (--dark){.sig-bt{color:#06231b}}
+.sig-tk{position:relative;height:20px;margin:3px 0 0 var(--ln);border-top:1px solid var(--line-2)}
+.sig-ti{position:absolute;top:3px;color:var(--ink-3);font:11px/1.4 var(--mono);transform:translateX(-50%);white-space:nowrap}
+.sig-ti:first-child{transform:none}
+.sig-te{color:var(--ink);font:700 12px/1.4 var(--sans)}
+.sig-ov{position:absolute;left:var(--ln);right:var(--rt);top:0;bottom:20px;pointer-events:none}
+.sig-now{position:absolute;top:12px;bottom:0;width:2px;margin-left:-1px;background:var(--ink)}
+.sig-gs{position:absolute;inset:0}
+.sig-g{position:absolute;top:0;bottom:0;width:22px;margin-left:-11px;cursor:ew-resize;touch-action:none;pointer-events:auto;outline:0}
+.sig-g::before{content:"";position:absolute;left:10px;top:10px;bottom:0;width:0;border-left:2px dotted var(--ink-3)}
+.sig-g i{position:absolute;left:4px;top:-2px;width:14px;height:17px;border:1.5px solid var(--ink);border-radius:4px;background:var(--surface);box-shadow:0 1px 3px var(--key-sh)}
+.sig-g i::before{content:"";position:absolute;inset:3px 3.5px;border:solid var(--ink-2);border-width:0 1.5px}
+.sig-g:hover i,.sig-on i{background:var(--inset)}
+.sig-on::before,.sig-g:hover::before{border-left:2px solid var(--ink)}
+.sig-g:focus-visible i{outline:2px solid var(--focus);outline-offset:2px}
+.sig-min{min-height:1.6em;margin:0 0 4px;color:var(--ink-2);font-size:12.5px;line-height:1.6}
+.sig-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px}
+.sig-two .prow{--fw:106px;--uw:16px;padding-inline:2px}
+.sig-two .prow:nth-last-child(-n+1){border-bottom:0}
+
+/* 車線の図 */
+.sig-ln{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 6px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.sig-ln figure{display:grid;align-content:start;justify-items:center;gap:5px;margin:0}
+.sig-ln figcaption{font-size:12.5px;font-weight:700}
+.sig-ln p{margin:0;color:var(--ink-2);font-size:12px;line-height:1.5;text-align:center;text-wrap:balance}
+.sig-ln svg{display:block;max-width:100%;height:auto}
+.sig-l-r{fill:color-mix(in srgb,var(--street-road) 88%,#000)}
+@media (--dark){.sig-l-r{fill:#333a3f}}
+.sig-l-a{fill:none;stroke:#fff;stroke-width:3;stroke-linejoin:round}
+.sig-l-d{fill:none;stroke:#fff;stroke-width:1.6;stroke-dasharray:9 6}
+.sig-l-s{fill:none;stroke:#fff;stroke-width:3.4}
+
+/* 車の流れ */
+.sig-st{display:grid;grid-template-columns:repeat(5,auto);justify-content:space-between;gap:10px 12px;margin:0}
+.sig-span{margin:4px 0 12px;padding-bottom:10px;border-bottom:1px solid var(--line);color:var(--ink-3);font-size:12px;line-height:1.5}
+.sig-st dt{color:var(--ink-2);font-size:12px;line-height:1.5}
+.sig-st dd{margin:0;font:700 18px/1.4 var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.sig-st small{margin-left:3px;color:var(--ink-3);font:400 11px var(--sans)}
+.sig-st .sig-was:empty{display:none}
+.sig-st .sig-was{color:var(--ink-3);font:400 12px/1.5 var(--sans)}
+.sig-sub{margin:0 0 2px;color:var(--ink-2);font-size:12px;font-weight:700}
+.sig-hist{display:block;width:100%;height:270px}
+.sig-key{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:4px;color:var(--ink-2);font-size:12px}
+.sig-key span:not([hidden]){display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.sig-key i{width:18px;border-top:2px solid var(--ch2)}
+.sig-key .sig-dash{border-top:1.5px dashed var(--ink-3)}
+.sig-key .sig-grn{border-top:4px solid var(--sig-g)}
+
+@media (max-width:900px){
+  .sig-low{grid-template-columns:minmax(0,1fr)}
+  .sig-top{position:static;flex-wrap:wrap;padding:10px 12px}
+  .sig-fig{height:min(118vw,560px);border-radius:0}
+  .sig-pre{top:12px}
+}
+@media (max-width:600px){
+  .sig-top .seg{display:flex;flex:1}
+  .sig-top .seg button{flex:auto;height:32px;padding:0 6px;font-size:12px}
+  .sig-pre{left:10px;top:10px}
+  .sig-fs,.sig-fs:hover{top:10px;right:10px}
+  .sig-view{right:10px;bottom:10px}
+  .sig-view button{min-height:40px}
+  .sig-view [data-v="in"],.sig-view [data-v="out"]{display:none}
+  .sig-sg{left:10px;bottom:10px;padding:5px 9px;font-size:12px}
+  .sig-sg p{gap:5px;grid-template-columns:auto 13px 4.4em auto}
+  .sig-sg u{display:none}
+  .sig-lb span{display:none}
+  .sig-st{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sig-two{grid-template-columns:minmax(0,1fr)}
+  .sig-two .prow{--fw:130px;--uw:28px;padding-inline:8px}
+  .sig-tl{--ln:66px}
+  .sig-r:not(:first-child,.sig-rh) .sig-n{padding-left:6px}
+}
+
+.sig-stage.fs-on{background:var(--surface)}
+.sig-stage.fs-on .sig-fig{height:100%;border-radius:0}
+.sig-stage.fs-on .pk-l{max-height:calc(100dvh - 164px);overflow-y:auto}
+.sig-stage.fs-on .sig-ops{display:flex}
+.sig-stage.fs-on .sig-ops .seg{align-items:center}
+.sig-stage.fs-on .sig-ops .tg{box-shadow:0 1px 4px var(--key-sh)}
+.sig-stage.fs-on .fs-pop .prow{--fw:128px}
+.sig-stage.fs-on .fs-pop{top:56px;right:12px;max-height:calc(100% - 120px)}
+@media (max-width:900px),(max-aspect-ratio:4/5){
+  .sig-stage.fs-on{display:flex;flex-direction:column}
+  .sig-stage.fs-on :is(.sig-top,.fs-pop){position:static;flex:none;width:auto}
+  .sig-stage.fs-on .sig-top{flex-wrap:wrap;padding:8px 10px}
+  .sig-stage.fs-on .sig-fig{z-index:6;flex:1;height:auto;min-height:0}
+  .sig-stage.fs-on .sig-pre{top:10px}
+  .sig-stage.fs-on .fs-pop{max-height:38%;border-width:1px 0 0;border-radius:0;box-shadow:none}
+}
+
+/* しくみの図 */
+.sig-how .sig-rd{fill:color-mix(in srgb,var(--ink) 15%,var(--screen))}
+.sig-how .sig-mk{fill:none;stroke:var(--street-line);stroke-width:1.2}
+.sig-how .sig-da{stroke-dasharray:3.4 2.2}
+.sig-how .sig-c1{fill:var(--ch2)}
+.sig-how .sig-c2{fill:var(--ch1)}
+.sig-how path:is(.sig-hg,.sig-hr){fill:none;stroke:var(--sig-g);stroke-width:3}
+.sig-how path.sig-hr{stroke:var(--sig-r)}
+.sig-how circle.sig-hr{fill:var(--sig-r)}
+.sig-how circle.sig-hg{fill:var(--sig-g)}
+.sig-how circle.sig-hy{fill:var(--sig-y)}
+.sig-how path.sig-hg[d$="Z"]{fill:var(--sig-g);stroke:none}
+.sig-how .sig-hx{fill:color-mix(in srgb,var(--ink) 24%,var(--screen))}
+.sig-how .sig-ca{fill:var(--screen);stroke:var(--ink-2);stroke-width:1.2}
+.sig-how .sig-gp{fill:color-mix(in srgb,var(--sig-y) 22%,var(--screen))}
+.sig-how :is(.sig-bg,.sig-by,.sig-br){fill:none;stroke:var(--sig-g);stroke-width:12}
+.sig-how .sig-by{stroke:var(--sig-y)}
+.sig-how .sig-br{stroke:var(--sig-r);stroke-width:2}
+.sig-how .sig-ln{fill:none;stroke:var(--ink);stroke-width:1.8}
+.sig-how .sig-ax{fill:none;stroke:var(--ink-3);stroke-width:1}
+.sig-how .sig-cv{fill:none;stroke:var(--ink);stroke-width:2.2}
+.sig-how .sig-pt{fill:var(--ch2)}
+.sig-how .sig-tx{fill:var(--ink-2);font:600 9.5px var(--sans)}
+/* 1: 横の車が通り抜けると信号が替わり、縦の車が進む */
+.sig-k-was{opacity:0;--how-k:sig-k-was;--how-e:linear(0,0 36%,1 37%,1)}
+@keyframes sig-k-was{from{opacity:1}}
+.sig-k-side{--how-k:sig-k-side;--how-e:linear(0,1 34%,1)}
+@keyframes sig-k-side{from{transform:translateX(-130px)}}
+.sig-k-side2{--how-k:sig-k-side2;--how-e:linear(0,1 34%,1)}
+@keyframes sig-k-side2{from{transform:translateX(130px)}}
+.sig-k-up{--how-k:sig-k-up;--how-e:linear(0,0 40%,.2 47%,1 65%,1)}
+@keyframes sig-k-up{from{transform:translateY(var(--sig-far))}}
+.sig-k-up{--sig-far:38px}
+.sig-k-up+.sig-k-up{--sig-far:-38px}
+/* 2: 今の時刻の線が、南北の青の始まりまで進む */
+.sig-k-now{--how-k:sig-k-now;--how-e:linear(0,1 65%,1)}
+@keyframes sig-k-now{from{transform:translateX(-74px)}}
+/* 3: 右折車が中央で待ち、対向車が通って矢印が出ると曲がる */
+.sig-k-lamp{opacity:0;--how-k:sig-k-was;--how-e:linear(0,0 42%,1 43%,1)}
+.sig-k-on1{--how-k:sig-k-on1;--how-e:linear(0,0 6%,1 40%,1)}
+@keyframes sig-k-on1{from{transform:translateY(-92px)}}
+.sig-k-turn{transform-origin:95px 58px;--how-k:sig-k-turn;--how-e:linear(0,0 45%,.15 50%,1 65%,1)}
+@keyframes sig-k-turn{from{transform:rotate(-90deg)}}
+/* 曲がる前の向きに回した中で動かすので、下から来る動きが左からの動きになる */
+.sig-k-in{--how-k:sig-k-in;--how-e:linear(0,.8 14%,1 20%,1)}
+@keyframes sig-k-in{from{transform:translateX(-36px)}}
+/* 4: 1 周を長い所から縮め、待ち時間の一番短い所で止まる */
+.sig-k-dot{--how-k:sig-k-dot;--how-e:linear(0,1 60%,1)}
+@keyframes sig-k-dot{0%{transform:translate(92.7px,-19.2px)}20%{transform:translate(74.2px,-14.6px)}40%{transform:translate(55.6px,-10.0px)}60%{transform:translate(37.1px,-5.7px)}80%{transform:translate(18.5px,-1.9px)}}

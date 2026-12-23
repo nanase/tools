@@ -1,0 +1,100 @@
+---
+import Cite from '@components/Cite.astro';
+import Refs from '@components/Refs.astro';
+import { brk, DOT, EQ, fracRow, MI, mi, mn, PL, par, sqrt, square, supRow, symMn } from '@lib/page/mathml';
+
+// 動作原理と式
+const C = mi('C'),
+  g = mi('g'),
+  s = mi('s'),
+  q = mi('q'),
+  c = mi('c'),
+  L = mi('L'),
+  Y = mi('Y'),
+  lambda = mi('λ'),
+  y = mi('y'),
+  d = mi('d'),
+  C0 = symMn('C', 0),
+  v = mi('v'),
+  a = mi('a'),
+  b = mi('b'),
+  T = mi('T'),
+  h = mi('h'),
+  dv = `${mi('Δ', true)}${v}`,
+  v0 = symMn('v', 0),
+  h0 = symMn('h', 0),
+  want = `<msup>${h}<mo>*</mo></msup>`;
+const REFS = [
+  {
+    for: '信号の色と矢印と点滅の意味',
+    src: '道路交通法施行令 第 2 条',
+    url: 'https://laws.e-gov.go.jp/law/335CO0000000270',
+  },
+  {
+    for: '右折の方法と、譲る相手',
+    src: '道路交通法 第 34 条・第 37 条・第 38 条・第 50 条',
+    url: 'https://laws.e-gov.go.jp/law/335AC0000000105',
+  },
+  {
+    for: '青の 1 時間に通れる台数の基本値と観測値',
+    src: '国土技術政策総合研究所「信号交差点における飽和交通流率の実態調査とその推定手法」',
+    url: 'https://www.nilim.go.jp/lab/bcg/siryou/tnn/tnn1185pdf/ks118506.pdf',
+  },
+  {
+    for: '待ち時間を短くする 1 周の長さ',
+    src: 'F. V. Webster, Traffic Signal Settings, Road Research Technical Paper No. 39, HMSO, 1958',
+  },
+  {
+    for: '前の車を追う動き（IDM）',
+    src: 'M. Treiber, A. Hennecke, D. Helbing, Congested Traffic States in Empirical Observations and Microscopic Simulations, Phys. Rev. E 62, 1805–1824, 2000',
+    url: 'https://arxiv.org/abs/cond-mat/0002177',
+  },
+];
+---
+<h3>信号の意味</h3>
+<p>黄になったら、車は停止線を越えて進めません。ただし、停止線の近くにいて安全に止まれない車はそのまま進めます。青の矢印が出ている間は、赤でも矢印の向きへ進めます。歩行者の青が点滅しているときは渡り始めてはいけません<Cite n={1} />。</p>
+<p>右折する車は交差点の中心のすぐ内側を通り、直進や左折をする対向車の進行を妨げてはいけません。曲がった先の横断歩道に歩行者がいれば、その手前で止まります。先が詰まっていて横断歩道の上で止まりそうなときは、停止線で待ちます<Cite n={2} />。</p>
+
+<h3>通れる台数</h3>
+<p>1 本の車線から 1 時間に通れる台数 <math set:html={c} /> は、信号の 1 周の長さ <math set:html={C} /> に占める青の長さ <math set:html={g} /> の割合で決まります。</p>
+<div class="eqs">
+  <math display="block" set:html={`${c}${EQ}${s}${fracRow(g, C)}`} />
+</div>
+<p><math set:html={s} /> は青がずっと続いたときに 1 時間に通れる台数です。設計に使う基本値は直進の車線で 2,000 台、左折や右折の車線で 1,800 台ですが、近年の観測値はこれを下回っています<Cite n={3} />。このツールの直進の車線では約 1,800 台になります。1 周 90 秒のうち 40 秒が青なら、通れるのは 1 時間に約 800 台です。</p>
+
+<h3>1 周の長さと待ち時間</h3>
+<p>車が同じ間隔で着くとすると、待ち時間の平均 <math set:html={d} /> は次の式になります。<math set:html={lambda} /> は 1 周に占める青の割合、<math set:html={y} /> は着く台数 <math set:html={q} /> を <math set:html={s} /> で割った値です。</p>
+<div class="eqs">
+  <math display="block" set:html={`${d}${EQ}${fracRow(`${C}${square(par(`${mn(1)}${MI}${lambda}`))}`, `${mn(2)}${par(`${mn(1)}${MI}${y}`)}`)}`} />
+</div>
+<p>青の割合が同じなら、1 周が長いほど待ち時間も長くなります。短くすると、今度は切り替えのたびに失う時間の割合が増え、通れる台数が減ります。車がばらばらに着くことも考えに入れて、待ち時間が最も短くなる 1 周の長さ <math set:html={C0} /> を求める式があります<Cite n={4} />。</p>
+<div class="eqs">
+  <math display="block" set:html={`${C0}${EQ}${fracRow(`${mn('1.5')}${L}${PL}${mn(5)}`, `${mn(1)}${MI}${Y}`)}`} />
+</div>
+<p><math set:html={L} /> は 1 周の中で失う時間の合計、<math set:html={Y} /> は向きごとの <math set:html={y} /> の合計です。車線の数が違うときは、向きごとに最も混む車線の値を使います。例えば、東西と南北の車線に 500 台ずつ着き、失う時間が合わせて 8 秒なら、約 38 秒になります。歩行者が渡りきる時間を取ると、実際の 1 周はこれより長くなります。</p>
+
+<h3>右折矢印</h3>
+<p>対向車が続くと、右折車は青の間に曲がれません。右折矢印を出すと対向車が止まるので、待っていた車が続けて曲がれます。一方で、矢印を長くした分だけほかの向きの赤が延びます。右折車が少ないときに長くすると、全体の待ち時間は増えます。</p>
+
+<h3>車の進み方</h3>
+<p>1 台ごとの加速度は IDM という追従のモデルで決めます<Cite n={5} />。</p>
+<div class="eqs">
+  <math display="block" set:html={`${fracRow(`${mi('d', true)}${v}`, `${mi('d', true)}${mi('t')}`)}${EQ}${a}${brk(`${mn(1)}${MI}${supRow(par(fracRow(v, v0)), mn(4))}${MI}${square(par(fracRow(want, h)))}`)}`} />
+  <math display="block" set:html={`${want}${EQ}${h0}${PL}${v}${T}${PL}${fracRow(`${v}${DOT}${dv}`, `${mn(2)}${sqrt(`${a}${b}`)}`)}`} />
+</div>
+<p><math set:html={v0} /> は前が空いているときの速さ、<math set:html={h} /> は前の車までの間隔、<math set:html={dv} /> は自分の速さから前の車の速さを引いた差です。<math set:html={want} /> は保ちたい間隔で、止まったときの間隔 <math set:html={h0} />・車間時間 <math set:html={T} />・加速度 <math set:html={a} />・減速度 <math set:html={b} /> から求めます。停止線や、譲るために止まる所では、そこに止まった車がいるとみなして同じ式を使います。</p>
+
+<h3>出典</h3>
+<Refs items={REFS} />
+
+<h3>このツールで決めたこと</h3>
+<ul class="tl">
+  <li>車と歩行者は、平均の数を保ってばらばらの間隔で現れる</li>
+  <li>車種は長さ 4.5 m の乗用車・2.1 m のバイク・10.5 m のバスの 3 つとする。自転車は扱わない</li>
+  <li>転回する車・車線変更する車・違反する車・事故は扱わない</li>
+  <li>歩行者の点滅の長さは、秒速 1.25 m で渡りきれる時間とする。青が足りなければ延ばす</li>
+  <li>黄になったとき、止まるのに 3 m/s² を超える減速が要る車はそのまま進む</li>
+  <li>右折車が待つ所の破線は、右折専用レーンがある道だけに描く。位置は対向車が通る所の手前とする</li>
+  <li>待ち時間は、止まっていた時間の合計とする。減速と加速で遅れた分は数えない</li>
+  <li>集計する長さは 4 分以上で、信号の周の途中では切らない。信号か交通量を変えた直後は、変えた後の流れを別に先まで計算した値を出す</li>
+</ul>

@@ -1,6 +1,6 @@
 /**
- * 変速機のページの図: 展開図。斜め右から見た立体で描き、遠心クラッチと多板クラッチは手前の半分、
- * 変速の歯車は手前の外側の 4 分の 1 を切って中を見せる
+ * 変速機のページの図: 展開図。斜め右から見た立体で描き、遠心クラッチと多板クラッチは手前の半分を切って中を見せる。
+ * 変速の歯車は切らない。横の動きとドグは slide.ts の簡略図で見せる
  */
 
 import { nowS, perfNow } from '@lib/num/clock';
@@ -20,21 +20,38 @@ import {
   text,
   type View,
 } from './fig';
+import {
+  CNT,
+  DOG_L,
+  dogR,
+  GAP,
+  type GearDef,
+  gearName,
+  gearStates,
+  kindName,
+  MAIN,
+  MESH_OF,
+  rpmOf,
+  slideOf,
+} from './gears';
 import { clamp, DOG_OFF, type Snap, SPEC } from './model';
 import {
   at3,
   bore,
   cutRect,
+  cylP,
   disc,
   gear3,
-  gearSec,
+  halfP,
   K,
   lit,
   mats,
   mixRgb,
   motion,
-  quarter,
+  polyP,
   type Rgb,
+  rectP,
+  ringP,
   rod,
   shaft3,
   vgrad,
@@ -42,41 +59,7 @@ import {
 } from './solid';
 
 /* 軸に沿って部品を並べる（右がクラッチ側で、車体の右） */
-const ROW = { e: 0, m: 73.5, c: 123.5 };
-type Kind = 'free' | 'slide' | 'fix';
-interface GearDef {
-  k: string;
-  g: number;
-  x: [number, number];
-  z: number;
-  r: number;
-  kind: Kind;
-}
-const MAIN: GearDef[] = [
-  { k: 'M4', g: 4, x: [32, 41], z: 26, r: 26.0, kind: 'free' },
-  { k: 'M2', g: 2, x: [47, 56], z: 20, r: 19.6, kind: 'slide' },
-  { k: 'M3', g: 3, x: [62, 71], z: 20, r: 23.3, kind: 'free' },
-  { k: 'M1', g: 1, x: [77, 86], z: 14, r: 14.3, kind: 'fix' },
-];
-const CNT: GearDef[] = [
-  { k: 'C4', g: 4, x: [32, 41], z: 24, r: 24.0, kind: 'fix' },
-  { k: 'C2', g: 2, x: [47, 56], z: 31, r: 30.4, kind: 'free' },
-  { k: 'C3', g: 3, x: [62, 71], z: 23, r: 26.7, kind: 'slide' },
-  { k: 'C1', g: 1, x: [77, 86], z: 35, r: 35.7, kind: 'free' },
-];
-const KIND: Record<Kind, string> = { free: '空転するギア', slide: 'スライドするギア', fix: '軸に固定のギア' };
-const PATH_OF: Record<number, string[]> = {
-  1: ['M1', 'C1', 'C3'],
-  2: ['M2', 'C2', 'C3'],
-  3: ['M2', 'M3', 'C3'],
-  4: ['M2', 'M4', 'C4'],
-};
-const MESH_OF: Record<number, [string, string]> = {
-  1: ['M1', 'C1'],
-  2: ['M2', 'C2'],
-  3: ['M3', 'C3'],
-  4: ['M4', 'C4'],
-};
+const ROW = { e: 0, m: 73.5, c: 73.5 + GAP };
 
 const H = Math.PI / 2;
 /** 噛み合う相手の角（どちらも手前を 0、下を +90° とする角）。up は相手が上の軸のとき */
@@ -95,7 +78,7 @@ const slotPh = (dog: number, slot: number, on: boolean): number => {
 
 export function drawSection(cv: HTMLCanvasElement, f: Snap, prev: Snap | null, C: Colors, o: View = {}): void {
   const c = fitBox(cv, [-62, -74, 190, 178], 4, cv.clientWidth < 600 ? 1 : 1.2),
-    { ctx, X, Y, s, sx, hR } = c,
+    { ctx, X, Y, s, sx, hit } = c,
     M = mats(C),
     now = nowS(),
     bl = o.blur !== false,
@@ -109,32 +92,34 @@ export function drawSection(cv: HTMLCanvasElement, f: Snap, prev: Snap | null, C
     owOn = f.Tow < -0.05,
     drumPow = cfOn || owOn || Math.abs(f.Tmp) > eps,
     mpOn = Math.abs(f.Tmp) > eps,
-    path = f.gear > 0 && mpOn ? PATH_OF[f.gear] : [];
+    gs = gearStates(f, PW);
   const spinE = f.rpm > 5,
     spinD = f.drpm > 5,
-    spinM = Math.abs(f.mrpm) > 5,
-    spinC = f.crpm > 2,
-    engPow = f.Te > 0.3 && drumPow,
-    inPow = mpOn && f.gear > 0;
+    engPow = f.Te > 0.3 && drumPow;
   const eSt = pw(spinE ? (engPow ? 'pow' : 'spin') : 'stop'),
-    mSt = pw(inPow ? 'pow' : spinM ? 'spin' : 'stop'),
-    cSt = pw(inPow ? 'pow' : spinC ? 'spin' : 'stop'),
+    mSt = gs.m,
+    cSt = gs.c,
     pSt = pw(drumPow && spinD ? (mpOn ? 'pow' : 'spin') : spinD ? 'spin' : 'stop'),
     dSt = pw(spinD ? (drumPow ? 'pow' : 'spin') : 'stop'),
     shSt = pw(cfOn ? 'pow' : spinE ? 'spin' : 'stop'),
     coSt = pw(spinD ? (mpOn ? 'pow' : 'spin') : 'stop'),
-    spSt = pw(spinC ? (path.length ? 'pow' : 'spin') : 'stop');
+    spSt = f.crpm > 2 ? cSt : 'stop';
   /* エンジンは主役ではないので、背景へ寄せた色にする */
   const faint = (col: Rgb): Rgb => mixRgb(col, M.bg, 0.52),
     engCol = mixRgb(M[eSt], M.bg, eSt === 'stop' ? 0.52 : 0.38);
   /** 左の部品から順に描く（右の部品が手前になる） */
   const objs: { x: number; d: () => void }[] = [];
   const add = (x: number, d: () => void) => objs.push({ x, d });
+  /** 部品の名前は、描いた順に、描いた形で登録する（後のものが手前） */
+  const crank = (x0: number, x1: number) => {
+    shaft3(c, x0, x1, ROW.e, 4, phE, dE, M[eSt], now, bl);
+    hit('クランク軸', subOf(eSt, f.rpm), cylP(c, x0, x1, ROW.e, 4));
+  };
 
   /* ===== クランクの軸の列 ===== */
   const phE = -f.ang.e,
     dE = -dA('e');
-  add(-3, () => shaft3(c, -2, 1, ROW.e, 4, phE, dE, M[eSt], now, bl));
+  add(-3, () => crank(-2, 1));
   add(0, () => {
     rod(c, 0, 20, ROW.e, 38, engCol, 0.82);
     disc(c, 20, ROW.e, 32, 12);
@@ -163,14 +148,15 @@ export function drawSection(cv: HTMLCanvasElement, f: Snap, prev: Snap | null, C
       () => {},
     );
 
-    hR('発電機のロータ', subOf(spinE ? 'spin' : 'stop', f.rpm), 0, -38, 20, 38);
+    hit('発電機のロータ', subOf(spinE ? 'spin' : 'stop', f.rpm), cylP(c, 0, 20, ROW.e, 38));
   });
-  add(20, () => shaft3(c, 20, 50, ROW.e, 4, phE, dE, M[eSt], now, bl));
+  add(20, () => crank(20, 50));
   const rodL = 44,
     pinOf = (th: number) => -12 * Math.cos(th),
     pisOf = (th: number) => pinOf(th) - Math.sqrt(rodL * rodL - (12 * Math.sin(th)) ** 2);
   const web = (x0: number, x1: number) => {
     rod(c, x0, x1, ROW.e, 24, engCol, 0.82);
+    hit('クランクウェブ', subOf(eSt, f.rpm), cylP(c, x0, x1, ROW.e, 24));
 
     /* つり合いおもりの反対側の肉抜き */
     motion(
@@ -204,7 +190,7 @@ export function drawSection(cv: HTMLCanvasElement, f: Snap, prev: Snap | null, C
     ctx.fillRect(X(55), Y(-72), sx * 26, s * 44);
     cutRect(c, 52, -72, 55, -28, cyl);
     cutRect(c, 81, -72, 84, -28, cyl);
-    hR('シリンダー', '', 53, -72, 83, -28);
+    hit('シリンダー', '', rectP(c, 52, -72, 84, -28));
     web(50, 60);
     motion(
       ctx,
@@ -252,27 +238,43 @@ export function drawSection(cv: HTMLCanvasElement, f: Snap, prev: Snap | null, C
         ctx.globalAlpha = 1;
       },
     );
+    /* 残像になる速さでは、動く範囲の全体を部品の形とする。1 コマごとに跳ばないようにするため */
+    const th = f.ang.e,
+      fast = bl && Math.abs(dA('e')) > TAU * 0.18,
+      ox = K * 12 * Math.sin(th),
+      py = pinOf(th),
+      yy = pisOf(th);
+    hit(
+      'コンロッド',
+      'ピストンとクランクをつなぐ',
+      fast
+        ? rectP(c, 62, -50, 74, 14)
+        : polyP([
+            [X(65 + ox), Y(py + 7)],
+            [X(66), Y(yy)],
+            [X(70), Y(yy)],
+            [X(71 + ox), Y(py + 7)],
+          ]),
+    );
+    hit('ピストン', '燃焼の圧力を受ける', fast ? rectP(c, 56, -64, 80, -26) : rectP(c, 56, yy - 8, 80, yy + 6));
   });
   add(76, () => {
     web(76, 86);
-    hR('クランクウェブ', subOf(eSt, f.rpm), 50, -24, 86, 24);
-    hR('クランク軸', subOf(eSt, f.rpm), -2, -3, 176, 3);
-    hR('ピストン', '燃焼の圧力を受ける', 56, pisOf(f.ang.e) - 8, 80, pisOf(f.ang.e) + 6);
-    hR('コンロッド', 'ピストンとクランクをつなぐ', 65, pisOf(f.ang.e), 71, pinOf(f.ang.e));
   });
-  add(86, () => shaft3(c, 86, 113, ROW.e, 4, phE, dE, M[eSt], now, bl));
+  add(86, () => crank(86, 113));
   const ph19 = -f.ang.d,
     d19 = -dA('d');
   add(113, () => {
     gear3(c, 113, 123, ROW.e, 16.6, 19, ph19, d19, M[pSt], now, bl, { hub: 13 });
-    hR('プライマリドライブギア 19T', subOf(pSt, f.drpm), 113, -18, 123, 18);
+    hit('プライマリドライブギア 19T', subOf(pSt, f.drpm), cylP(c, 113, 123, ROW.e, 18.3));
   });
   const cf = cfLabel(f);
   add(123, () => {
     /* 遠心クラッチ: ドラムとボスは手前の半分を切る */
     const dc = M[dSt];
+    hit('遠心クラッチのドラム', subOf(dSt, f.drpm), rectP(c, 123, -13.4, 149, 13.4), halfP(c, 146.6, 176, ROW.e, 49.4));
     bore(c, 123, 149, ROW.e, 11, dc);
-    shaft3(c, 123, 148, ROW.e, 4, phE, dE, M[eSt], now, bl);
+    crank(123, 148);
     for (const sg of [-1, 1]) cutRect(c, 123, sg > 0 ? 10.6 : -13.4, 148, sg > 0 ? 13.4 : -10.6, dc);
     disc(c, 149, ROW.e, 47.5, 4, true);
     ctx.fillStyle = lit(dc, 0.52);
@@ -306,10 +308,7 @@ export function drawSection(cv: HTMLCanvasElement, f: Snap, prev: Snap | null, C
     for (const sg of [-1, 1]) cutRect(c, 146.6, sg > 0 ? 46.8 : -49.4, 176, sg > 0 ? 49.4 : -46.8, dc);
     cutRect(c, 146.6, -49.4, 149, -10.6, dc);
     cutRect(c, 146.6, 10.6, 149, 49.4, dc);
-    hR('遠心クラッチのドラム', subOf(dSt, f.drpm), 146, -50, 177, -45);
-    hR('遠心クラッチのドラム', subOf(dSt, f.drpm), 146, 45, 177, 50);
-    hR('遠心クラッチのドラム', subOf(dSt, f.drpm), 145, -45, 150, 45);
-    shaft3(c, 149, 154, ROW.e, 4, phE, dE, M[eSt], now, bl);
+    crank(149, 154);
     /* ワンウェイクラッチのローラー */
     for (const sg of [-1, 1]) {
       const q: Rgb = owOn && PW ? M.pow : M.spin;
@@ -318,7 +317,7 @@ export function drawSection(cv: HTMLCanvasElement, f: Snap, prev: Snap | null, C
       ctx.fillStyle = vgrad(c, sg * 15, 2.6, q, (t) => 1.1 - 0.4 * Math.sin(t));
       ctx.fill();
 
-      hR('ワンウェイクラッチ', owOn ? '伝達・ドラムがクランクを回す' : '空転', 148, sg * 15 - 3, 154, sg * 15 + 3);
+      hit('ワンウェイクラッチ', owOn ? '伝達・ドラムがクランクを回す' : '空転', ringP(X(151.6), Y(sg * 15), s * 3));
     }
     /* シュー: 奥の半分だけ。軸を右から見た平面の点 (u, v) を画面へ置く */
     const sw = shoeSw(f.rpm),
@@ -374,10 +373,16 @@ export function drawSection(cv: HTMLCanvasElement, f: Snap, prev: Snap | null, C
       cutRect(c, 154, sg > 0 ? ro - 7.5 : -ro + 1.8, 166, sg > 0 ? ro - 1.8 : -ro + 7.5, sc);
       cutRect(c, 154, sg > 0 ? ro - 1.8 : -ro, 166, sg > 0 ? ro : -ro + 1.8, M.fric, 1.05);
     }
-    for (const sg of [-1, 1])
-      hR('クラッチシュー', `${cf}・遠心力で外へ開く`, 154, sg > 0 ? ro - 7 : -ro, 166, sg > 0 ? ro : -ro + 7);
+    /* シューは回るので、通る範囲を輪で登録する */
+    hit('クラッチシュー', `${cf}・遠心力で外へ開く`, halfP(c, 154, 166, ROW.e, ro, ro - 7.5));
     /* ドライブプレート: クランク軸に固定した、穴が 3 つの円板 */
-    shaft3(c, 154, 167, ROW.e, 4, phE, dE, M[eSt], now, bl);
+    crank(154, 167);
+    hit(
+      'ドライブプレート',
+      `クランクと一体・${fmt(f.rpm)} rpm`,
+      halfP(c, 167, 171, ROW.e, 25),
+      cylP(c, 171, 174, ROW.e, 8),
+    );
     disc(c, 171, ROW.e, 25, 0, true);
     ctx.fillStyle = lit(M[eSt], 0.82);
     ctx.fill();
@@ -403,9 +408,8 @@ export function drawSection(cv: HTMLCanvasElement, f: Snap, prev: Snap | null, C
       () => {},
     );
     cutRect(c, 167, -25, 171, 25, M[eSt], 1.05);
-    hR('ドライブプレート', `クランクと一体・${fmt(f.rpm)} rpm`, 167, -25, 172, 25);
     rod(c, 171, 174, ROW.e, 8, M[eSt], 0.9);
-    shaft3(c, 174, 178, ROW.e, 4, phE, dE, M[eSt], now, bl);
+    crank(174, 178);
     if (cf === '接触（滑走）')
       for (const sg of [-1, 1]) {
         const y0 = sg * 44.5,
@@ -435,7 +439,12 @@ export function drawSection(cv: HTMLCanvasElement, f: Snap, prev: Snap | null, C
     d65 = (-d19 * 19) / 65;
   add(112, () => {
     gear3(c, 112, 124, ROW.m, 56.9, 65, ph65, d65, M[coSt], now, bl, { hub: 14, rim: 49, de: 2.4 });
-    hR('クラッチアウター 65T', subOf(coSt, f.drpm / p), 112, ROW.m - 58, 124, ROW.m + 58);
+    hit(
+      'クラッチアウター 65T',
+      subOf(coSt, f.drpm / p),
+      cylP(c, 112, 124, ROW.m, 58.6),
+      halfP(c, 124, 141, ROW.m, 45.4),
+    );
     const co = M[coSt],
       /* 離れた押し板が遠心クラッチのドラムに触れない幅 */
       gap = (1 - f.eng) * 0.35,
@@ -486,7 +495,7 @@ export function drawSection(cv: HTMLCanvasElement, f: Snap, prev: Snap | null, C
           fr ? 1.05 : 1.15,
         );
     }
-    hR('多板クラッチ', `${mpLabel(f)}・摩擦板 4 枚とクラッチ板 3 枚`, 125, ROW.m - 44, 140, ROW.m + 44);
+    hit('多板クラッチ', `${mpLabel(f)}・摩擦板 4 枚とクラッチ板 3 枚`, halfP(c, 125.2, 138.8 + 6 * gap, ROW.m, 43));
     for (const sg of [-1, 1])
       cutRect(c, 124, ROW.m + (sg > 0 ? 43.4 : -45.4), 141, ROW.m + (sg > 0 ? 45.4 : -43.4), co);
     const pp = 141 + 6 * gap + push;
@@ -503,20 +512,16 @@ export function drawSection(cv: HTMLCanvasElement, f: Snap, prev: Snap | null, C
     ctx.fillStyle = lit(pc, 0.62);
     ctx.fill();
     cutRect(c, pp - 1, ROW.m - 40, pp + 1, ROW.m + 40, pc);
-    hR('プレッシャープレート', 'ばねで板を押しつける', pp - 1.5, ROW.m - 40, pp + 1.5, ROW.m + 40);
+    hit('プレッシャープレート', 'ばねで板を押しつける', halfP(c, pp - 1, pp + 1, ROW.m, 40));
     rod(c, pp + 1, pp + 8, ROW.m, 6, f.eng < 0.99 ? M.pin : pc, 0.92);
-    hR(
+    hit(
       'クラッチリフター',
       f.eng < 0.99 ? 'ペダルで押して板を離す' : 'ペダルを踏むと押す',
-      pp + 2,
-      ROW.m - 6,
-      pp + 8,
-      ROW.m + 6,
+      cylP(c, pp + 1, pp + 8, ROW.m, 6),
     );
   });
 
   /* ===== 変速機 ===== */
-  const fo: Record<string, number> = { M2: -f.fm * 5, C3: -f.fc * 5 };
   const am = f.ang.m,
     ac = -f.ang.c,
     dm = dA('m'),
@@ -541,22 +546,11 @@ export function drawSection(cv: HTMLCanvasElement, f: Snap, prev: Snap | null, C
     C3: dc,
     C4: dc,
   };
-  const rpmOf: Record<string, number> = {
-    M1: f.mrpm,
-    M2: f.mrpm,
-    M3: (f.crpm * 23) / 20,
-    M4: (f.crpm * 24) / 26,
-    C1: (f.mrpm * 14) / 35,
-    C2: (f.mrpm * 20) / 31,
-    C3: f.crpm,
-    C4: f.crpm,
-  };
-  const late: (() => void)[] = [],
-    secs: (() => void)[] = [],
-    dogSecs: (() => void)[] = [];
+  const late: (() => void)[] = [];
   const bearing = (x0: number, x1: number, y: number, r: number, ph: number, d: number, st: St) => {
     const cs = M.stop;
     rod(c, x0, x1, y, r, cs, 0.84);
+    hit('軸受', '軸を支える', cylP(c, x0, x1, y, r));
     disc(c, x1, y, r - 1.6);
     ctx.fillStyle = lit(cs, 0.36);
     ctx.fill();
@@ -589,33 +583,37 @@ export function drawSection(cv: HTMLCanvasElement, f: Snap, prev: Snap | null, C
   add(96, () => bearing(96, 103, ROW.m, 13, am, dm, mSt));
   add(20, () => bearing(20, 27, ROW.c, 12, ac, dc, cSt));
   add(90, () => bearing(90, 95, ROW.c, 11, ac, dc, cSt));
-  hR('メインシャフト', subOf(mSt, f.mrpm), 24, ROW.m - 3, 150, ROW.m + 3);
-  hR('カウンターシャフト', subOf(cSt, f.crpm), 4, ROW.c - 3, 95, ROW.c + 3);
-  const rows: [number, GearDef[], string, St, number, number][] = [
-    [ROW.m, MAIN, 'メインシャフト', mSt, am, dm],
-    [ROW.c, CNT, 'カウンターシャフト', cSt, ac, dc],
+  const rows: [number, GearDef[], string, St, number, number, number][] = [
+    [ROW.m, MAIN, 'メインシャフト', mSt, am, dm, f.mrpm],
+    [ROW.c, CNT, 'カウンターシャフト', cSt, ac, dc, f.crpm],
   ];
-  for (const [row, list, sh, sSt, sPh, sD] of rows) {
+  for (const [row, list, sh, sSt, sPh, sD, sRpm] of rows) {
+    const shaft = (x0: number, x1: number) => {
+      shaft3(c, x0, x1, row, 4, sPh, sD, M[sSt], now, bl);
+      hit(sh, subOf(sSt, sRpm), cylP(c, x0, x1, row, 4));
+    };
     /* 歯車と歯車の間の軸 */
-    const cuts = list.map((g) => [g.x[0] + (fo[g.k] ?? 0), g.x[1] + (fo[g.k] ?? 0)]);
+    const cuts = list.map((g) => g.x.map((x) => x + slideOf(f, g.k)));
     if (row === ROW.m) cuts.unshift([24, 30]);
     else cuts.unshift([10, 13], [20, 27]);
     cuts.push(row === ROW.m ? [96, 103] : [90, 95]);
     if (row === ROW.m) cuts.push([112, 124]);
     cuts.forEach(([, a], i) => {
       const b = cuts[i + 1]?.[0] ?? (row === ROW.c ? 98 : a);
-      if (b > a) add(a, () => shaft3(c, a, b, row, 4, sPh, sD, M[sSt], now, bl));
+      if (b > a) add(a, () => shaft(a, b));
     });
-    if (row === ROW.c) add(3, () => shaft3(c, 4, 10, row, 4, sPh, sD, M[sSt], now, bl));
+    if (row === ROW.c) add(3, () => shaft(4, 10));
     for (const g of list) {
-      const off = fo[g.k] ?? 0,
+      const off = slideOf(f, g.k),
         x0 = g.x[0] + off,
         x1 = g.x[1] + off,
-        st = pw(path.includes(g.k) ? 'pow' : Math.abs(rpmOf[g.k]) > 2 ? 'spin' : 'stop'),
+        st = gs.of(g.k),
         col = M[st],
         ph = angOf[g.k],
         d = dOf[g.k];
-      const slideR = row === ROW.m ? 9.8 : 13.35;
+      const slideR = dogR(g),
+        name = gearName(g),
+        sub = `${kindName(g)}・${stName(st)}・${fmt(Math.abs(rpmOf(f, g.k)))} rpm`;
       const slots =
         g.k === 'M4'
           ? slotPh(am, f.ang.M4 + slotOff(4), f.gear === 4)
@@ -627,6 +625,7 @@ export function drawSection(cv: HTMLCanvasElement, f: Snap, prev: Snap | null, C
         const w = 0.27,
           ri = slideR - 2.6,
           rq = slideR + 2.6;
+        hit(name, sub, cylP(c, xa, xb, row, rq));
         motion(
           ctx,
           ph,
@@ -674,28 +673,17 @@ export function drawSection(cv: HTMLCanvasElement, f: Snap, prev: Snap | null, C
           },
         );
       };
-      /* 切る側は、もう一方の軸と噛み合わない外側 */
-      const out = row === ROW.c ? 1 : -1;
       const lf = list[list.indexOf(g) - 1];
-      /** 切った側を除いて描く。x は部品の右の面の位置 */
-      const kept = (x: number, draw: () => void) => {
-        ctx.save();
-        quarter(c, x, row, out);
-        draw();
-        ctx.restore();
-      };
-      const left = Math.max(x0 - 4, lf?.x[1] ?? x0);
+      const left = Math.max(x0 - DOG_L, lf?.x[1] ?? x0);
       /* 奥のドグは軸より先、手前のドグは軸のあとに描く。左隣の右の面から始まる軸は、その面の位置で描いている */
       const slide = g.kind === 'slide',
         leftOn = slide && x0 > left;
-      if (leftOn) add((lf?.x[1] ?? left) - 0.001, () => kept(x0, () => dogs(left, x0, false)));
-      if (slide) add(x1, () => kept(x1 + 4, () => dogs(x1, x1 + 4, true)));
+      if (leftOn) add((lf?.x[1] ?? left) - 0.001, () => dogs(left, x0, false));
+      if (slide) add(x1, () => dogs(x1, x1 + DOG_L, true));
       add(x0, () => {
-        if (leftOn) kept(x0, () => dogs(left, x0, true));
-        ctx.save();
-        quarter(c, x1, row, out);
+        if (leftOn) dogs(left, x0, true);
         gear3(c, x0, x1, row, g.r, g.z, ph, d, col, now, bl, {
-          on: lf && [lf.x[1] + (fo[lf.k] ?? 0), lf.r + 1.7],
+          on: lf && [lf.x[1] + slideOf(f, lf.k), lf.r + 1.7],
           slots,
           slotR: slideR,
           hub: g.kind === 'free' ? 6.6 : 7.5,
@@ -707,121 +695,14 @@ export function drawSection(cv: HTMLCanvasElement, f: Snap, prev: Snap | null, C
           ctx.fillStyle = lit(M.fric, 1);
           ctx.fill();
         }
-        ctx.restore();
-        if (slide) kept(x1 + 4, () => dogs(x1, x1 + 4, false));
-        secs.push(() => {
-          ctx.save();
-          ctx.beginPath();
-          ctx.rect(X(x0), out < 0 ? 0 : Y(row), sx * (x1 - x0), out < 0 ? Y(row) : c.H - Y(row));
-          ctx.clip();
-          shaft3(c, x0 - 2, x1 + 2, row, 4, sPh, sD, M[sSt], now, bl);
-          ctx.restore();
-          gearSec(c, x0, x1, row, out, col, {
-            b: 4,
-            hub: g.kind === 'free' ? 6.6 : 7.5,
-            rim: g.r - 2.2 - Math.max(2.2, g.r * 0.1),
-            ra: g.r + 1.7,
-            win: g.kind === 'free' ? slideR : undefined,
-            open: f.wait !== g.g,
-            bush: g.kind === 'free' ? M.fric : undefined,
-          });
-        });
-        /* 切り口のドグと相手の窓は、回っていても切った面に置く。どの歯車が軸とつながったかを追えるようにするため */
-        if (g.kind === 'slide')
-          dogSecs.push(() => {
-            for (const [a, b] of [
-              [x0 - 4, x0 + 1.1],
-              [x1 - 1.1, x1 + 4],
-            ]) {
-              const y = Y(row + out * slideR - 2.2);
-              ctx.fillStyle = lit(col, 1.3);
-              ctx.fillRect(X(a), y, sx * (b - a), s * 4.4);
-              ctx.strokeStyle = lit(col, 0.3);
-              ctx.lineWidth = 1;
-              ctx.strokeRect(X(a), y, sx * (b - a), s * 4.4);
-            }
-          });
-        hR(
-          `${sh}の ${g.g} 速ギア ${g.z}T`,
-          `${KIND[g.kind]}・${stName(st)}・${fmt(Math.abs(rpmOf[g.k]))} rpm`,
-          x0,
-          row - g.r - 1.6,
-          x1,
-          row + g.r + 1.6,
-        );
+        hit(name, sub, cylP(c, x0, x1, row, g.r + 1.7));
+        if (slide) dogs(x1, x1 + DOG_L, false);
       });
-      if (g.kind === 'slide') {
-        const dn = row === ROW.c ? 1 : -1,
-          xm = (x0 + x1) / 2,
-          e = row + dn * (g.r + 1.2);
-        late.push(() => {
-          /* シフトフォーク: 溝に入る 2 本の爪・腕・ドラムの溝に入るピン */
-          const box = (a0: number, a1: number, b0: number, b1: number, q: number) => {
-            const y0 = Math.min(b0, b1),
-              y1 = Math.max(b0, b1);
-            ctx.fillStyle = lit(M.pin, 0.62);
-            ctx.beginPath();
-            ctx.moveTo(X(a1 - K * q), Y(y0));
-            ctx.lineTo(X(a1 + K * q), Y(y0));
-            ctx.lineTo(X(a1 + K * q), Y(y1));
-            ctx.lineTo(X(a1 - K * q), Y(y1));
-            ctx.fill();
-            ctx.fillStyle = lit(M.pin, 0.95);
-            ctx.fillRect(X(a0 - K * q), Y(y0), sx * (a1 - a0), s * (y1 - y0));
-          };
-          box(xm - 3.6, xm - 1.6, e - dn * 2.4, e + dn * 4, 3);
-          box(xm + 1.6, xm + 3.6, e - dn * 2.4, e + dn * 4, 3);
-          box(xm - 3.6, xm + 3.6, e + dn * 3, e + dn * 5.6, 3);
-          box(xm - 1.1, xm + 1.1, e + dn * 5.6, e + dn * 10, 1.4);
-          ctx.beginPath();
-          ctx.arc(X(xm), Y(e + dn * 11), s * 2.5, 0, TAU);
-          ctx.fillStyle = vgrad(c, e + dn * 11, 2.5, M.pin, (t) => 1.05 - 0.3 * Math.sin(t));
-          ctx.fill();
-          hR(
-            `シフトフォーク（${g.k} 用）`,
-            'ドラムの溝に沿って動く',
-            xm - 4,
-            dn < 0 ? e - 14 : e - 2,
-            xm + 4,
-            dn < 0 ? e + 2 : e + 14,
-          );
-        });
-        const side =
-          g.k === 'C3' ? (f.wait === 1 ? 1 : f.wait === 2 ? -1 : 0) : f.wait === 3 ? 1 : f.wait === 4 ? -1 : 0;
-        if (side) {
-          const xa = side > 0 ? x1 + 2 : x0 - 6;
-          late.push(() => {
-            ctx.save();
-            ctx.strokeStyle = C.slip;
-            ctx.lineWidth = 2;
-            for (const yy of [-0.5, 0.5]) {
-              const yc = row + yy * g.r;
-              ctx.beginPath();
-              ctx.rect(X(xa), Y(yc - 4.5), sx * 6, s * 9);
-              ctx.save();
-              ctx.clip();
-              ctx.globalAlpha = 0.45;
-              ctx.fillStyle = C.slip;
-              ctx.fill();
-              ctx.globalAlpha = 1;
-              for (let k = -2; k < 5; k++) {
-                ctx.beginPath();
-                ctx.moveTo(X(xa + k * 2.4), Y(yc + 4.5));
-                ctx.lineTo(X(xa + k * 2.4 + 5), Y(yc - 4.5));
-                ctx.stroke();
-              }
-              ctx.restore();
-            }
-            ctx.restore();
-          });
-        }
-      }
       if (o.labels !== false) {
-        const dn = row === ROW.m ? -1 : 1,
-          fork = g.kind === 'slide' ? 13 : 0;
+        const dn = row === ROW.m ? -1 : 1;
         late.push(() =>
-          /* 狭い画面では、寄ってきた隣の歯数から離す */
-          text(ctx, `${g.z}`, X((x0 + x1) / 2) - (small ? off * 0.9 : 0), Y(row + dn * (g.r + 2 + fork)) + dn * 8, {
+          /* 滑った先の隣の歯車に重ならないよう、数字は元の位置に置いておく */
+          text(ctx, `${g.z}`, X((g.x[0] + g.x[1]) / 2), Y(row + dn * (g.r + 2)) + dn * 8, {
             size: 11,
             col: C.ink3,
             align: 'center',
@@ -832,10 +713,6 @@ export function drawSection(cv: HTMLCanvasElement, f: Snap, prev: Snap | null, C
       }
     }
   }
-  const hits14 = () => {
-    hR('ドライブスプロケット 14T', subOf(spSt, f.crpm), 8, ROW.c - 30, 15, ROW.c + 30);
-    hR('チェーン', `428・108 リンク・${(f.v * 3.6).toFixed(1)} km/h`, -10, ROW.c - 33, 8, ROW.c + 33);
-  };
   /* ===== スプロケット 14T とチェーン。チェーンは手前（車体の後ろ）へ伸びる ===== */
   add(8, () => {
     const col = M[spSt],
@@ -847,6 +724,13 @@ export function drawSection(cv: HTMLCanvasElement, f: Snap, prev: Snap | null, C
 
     const L = 82,
       xr = 14.4;
+    hit('ドライブスプロケット 14T', subOf(spSt, f.crpm), cylP(c, 10, 13, ROW.c, rp + 2.4));
+    hit(
+      'チェーン',
+      `428・108 リンク・${(f.v * 3.6).toFixed(1)} km/h`,
+      halfP(c, xr, xr, ROW.c, rp + 2, rp - 2),
+      ...[-1, 1].map((sg) => rectP(c, xr - K * L, ROW.c + sg * rp - 2, xr, ROW.c + sg * rp + 2)),
+    );
     disc(c, xr, ROW.c, rp + 2, rp - 2, true);
     ctx.fillStyle = lit(col, 0.98);
     ctx.fill();
@@ -887,21 +771,18 @@ export function drawSection(cv: HTMLCanvasElement, f: Snap, prev: Snap | null, C
       },
       () => {},
     );
-    hits14();
   });
 
   objs.sort((a, b) => a.x - b.x);
   for (const q of objs) q.d();
 
-  for (const d of secs) d();
-  for (const d of dogSecs) d();
   for (const d of late) d();
 
   /* ===== 流れの点線 ===== */
   if (o.flow !== false && f.gear > 0 && mpOn) {
     const mesh = MESH_OF[f.gear],
       mg = MAIN.find((g) => g.k === mesh[0]) ?? MAIN[0],
-      xm = (mg.x[0] + mg.x[1]) / 2 + (fo[mg.k] ?? 0);
+      xm = (mg.x[0] + mg.x[1]) / 2 + slideOf(f, mg.k);
     /* クランク → シュー → ドラム → ボス → 19T → 65T → かご → 板 → メインシャフト。エンジンブレーキはワンウェイクラッチを通る。
        どちらも力を伝えていない間（切断のまま惰性で回るとき）は、ドラムのボスから先だけを描く */
     const crank: [number, number][] = owOn
