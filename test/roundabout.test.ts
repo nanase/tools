@@ -1,7 +1,7 @@
 /** ラウンドアバウトの計算: 道の寸法、車と歩行者の流れ、「もしも」の違い、暖機、図の上の表示の位置 */
 import { describe, expect, it } from 'vitest';
+import { dodge } from '../src/lib/street/overlay';
 import { type Car, corners, type Rule, SPEC, tail } from '../src/tools/roundabout/driving';
-import { dodge } from '../src/tools/roundabout/labels';
 import { ARMS, Road, SIZE, SIZE_MAX, SIZE_MIN } from '../src/tools/roundabout/road';
 import { QUICK, Scenario, WARM } from '../src/tools/roundabout/scenario';
 import { type Flow, Traffic } from '../src/tools/roundabout/traffic';

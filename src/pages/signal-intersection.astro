@@ -1,0 +1,132 @@
+---
+import Busy from '@components/Busy.astro';
+import ChoiceRow from '@components/ChoiceRow.astro';
+import Collapsible from '@components/Collapsible.astro';
+import FsButton from '@components/FsButton.astro';
+import HowSteps from '@components/HowSteps.astro';
+import LedToggle from '@components/LedToggle.astro';
+import Panel from '@components/Panel.astro';
+import ParamRow from '@components/ParamRow.astro';
+import PickMenu from '@components/PickMenu.astro';
+import Seg from '@components/Seg.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '@lib/street/colors.css';
+import '../tools/signal-intersection/style.css';
+import { STEPS } from '../tools/signal-intersection/how';
+import { ARM_NAMES, AXIS_NAMES, FLOW_DEFS, TIME_DEFS, WALK_DEF } from '../tools/signal-intersection/params';
+import { bayOf, EXAMPLE_IDS, EXAMPLES, PRESETS } from '../tools/signal-intersection/presets';
+import Theory from '../tools/signal-intersection/Theory.astro';
+
+const SPEEDS = [
+  [1, '×1'],
+  [2, '×2'],
+  [4, '×4'],
+] as const;
+const VIEWS = [
+  ['in', '＋', '拡大'],
+  ['out', '−', '縮小'],
+  ['home', '元の向き', undefined],
+  ['top', '真上', undefined],
+] as const;
+const BAYS = [
+  ['none', 'なし'],
+  ['left', '左折'],
+  ['right', '右折'],
+  ['both', '両方'],
+] as const;
+const CROSSES = [
+  ['none', 'なし'],
+  ['zebra', 'あり'],
+  ['scramble', 'スクランブル'],
+] as const;
+const STATS = [
+  ['passed', '通り抜けた車', '台/時'],
+  ['halt', '車の待ち時間', '秒'],
+  ['right', '右折車の待ち時間', '秒'],
+  ['queue', '待っている車', '台'],
+  ['walk', '歩行者の待ち時間', '秒'],
+] as const;
+const first = PRESETS[0];
+const ROWS = [...TIME_DEFS, WALK_DEF];
+---
+<ToolLayout id="signal-intersection" note="車と歩行者の動きを単純にしたモデルの計算結果です。実際の交差点の設計や、運転の判断には使えません。">
+  <Fragment slot="desc">信号のある交差点を、車と歩行者が通り抜けるようすを眺められます。車線・横断歩道・信号の長さを変えて、流れの違いを比べられます。停止線の前の色は、その車線の信号を表します。</Fragment>
+
+  <div class="tgrid">
+    <Panel hid="hd-sig" title="交差点" class="sig-p" fixed>
+      <Seg slot="aux" id="sig-rate" label="速さ" choices={SPEEDS} value={1} />
+      <LedToggle slot="aux" id="sig-play" label="再生" on />
+      <div class="sig-stage" id="sig-stage">
+        <div class="sig-top">
+          <Seg id="sig-ex" label="交通量の例" choices={EXAMPLE_IDS.map((k) => [k, EXAMPLES[k].name] as const)} value="normal" nosave />
+          <div class="sig-ops" id="sig-ops"></div>
+        </div>
+        <div class="sig-fig" id="sig-fig">
+          <canvas id="sig-cv" tabindex="0" role="img" aria-label="斜め上から見た信号つき交差点。ドラッグか矢印キーで見る向きを変更"></canvas>
+          <Busy id="sig-busy" text="計算中…" />
+          <p class="sig-msg" id="sig-msg" role="status" hidden></p>
+          {ARM_NAMES.map((n) => <div class="sig-lb sig-arm" hidden><i class="sig-dot"></i>{n}<span>待ち</span><b>0</b><span>台</span></div>)}
+          <PickMenu id="sig-pre" class="sig-pre" label="交差点の例" text={`交差点：${first.name}`} items={PRESETS.map((p) => ({ v: p.id, name: p.name, note: p.note }))} value={first.id} />
+          <div class="sig-sg" id="sig-sg">
+            {AXIS_NAMES.map((n, a) => <p id={`sig-s${a}`}><span>{n}</span><i class="sig-dot"></i><b></b><span><u style="text-decoration:none">あと </u><em></em> 秒</span></p>)}
+          </div>
+          <div class="sig-view" id="sig-view" role="group" aria-label="視点">
+            {VIEWS.map(([v, text, label]) => <button type="button" data-v={v} aria-label={label} title={label}>{text}</button>)}
+          </div>
+          <FsButton id="sig-fs" class="sig-fs" />
+        </div>
+      </div>
+    </Panel>
+
+    <div class="sig-low">
+      <Panel hid="hd-time" title="信号の切り替わり">
+        <div class="sig-tl" id="sig-tl" role="group" aria-label="信号の切り替わり。区切りを左右に動かして長さを変更"></div>
+        <p class="sig-min" id="sig-min" role="status"></p>
+        <div class="ptab"><div class="sig-two">{ROWS.map((d) => <ParamRow d={d} />)}</div></div>
+      </Panel>
+      <Panel hid="hd-lane" title="車線と横断歩道">
+        <div class="sig-ln">
+          {AXIS_NAMES.map((n, a) => <figure><div id={`sig-l${a}`} role="img"></div><figcaption>{n}の道</figcaption><p id={`sig-n${a}`}></p></figure>)}
+        </div>
+        <div class="ptab">
+          {AXIS_NAMES.map((n, a) => (
+            <Fragment>
+              <ChoiceRow k={`through${a}`} name={`${n}の車線数`} sub="片側の、直進できる車線の数です。" choices={[[1, '1'], [2, '2'], [3, '3']]} value={first.layout.axes[a].through} />
+              <ChoiceRow k={`bay${a}`} name={`${n}の専用レーン`} sub="交差点の手前に足す、左折や右折だけの車線です。両方を足すと、残りの車線はすべて直進専用になります。" choices={BAYS} value={bayOf(first.layout.axes[a])} />
+            </Fragment>
+          ))}
+          <ChoiceRow k="cross" name="横断歩道" sub="スクランブルでは車をすべて止めて、歩行者が斜めにも渡ります。" choices={CROSSES} value={first.layout.cross} />
+        </div>
+      </Panel>
+      <Panel hid="hd-flow" title="車の流れ">
+        <LedToggle slot="aux" id="sig-cmp" label="変更前と比較" />
+        <dl class="sig-st">
+          {STATS.map(([k, name, unit]) => <div><dt>{name}</dt><dd><span id={`sig-${k}`}>—</span><small>{unit}</small></dd><dd class="sig-was" id={`sig-${k}-0`}></dd></div>)}
+        </dl>
+        <p class="sig-span" id="sig-span"></p>
+        <p class="sig-sub">待っている車（台）</p>
+        <canvas class="sig-hist" id="sig-hist" role="img" aria-label="道ごとの待っている車の台数の移り変わり"></canvas>
+        <div class="sig-key"><span><i></i>いま</span><span id="sig-kb" hidden><i class="sig-dash"></i>変更前</span><span><i class="sig-grn"></i>青か右折矢印</span></div>
+      </Panel>
+      <Panel hid="hd-cond" title="交通量">
+        <div class="ptab">
+          {FLOW_DEFS.map((d) => <ParamRow d={d} />)}
+        </div>
+      </Panel>
+    </div>
+
+    <Panel hid="hd-how" title="しくみ" class="sig-how">
+      <HowSteps steps={STEPS} />
+    </Panel>
+
+    <Collapsible hid="hd-thy" title="動作原理と式">
+      <Theory />
+    </Collapsible>
+  </div>
+
+  <Fragment slot="script">
+    <script>
+      import '../tools/signal-intersection/client';
+    </script>
+  </Fragment>
+</ToolLayout>

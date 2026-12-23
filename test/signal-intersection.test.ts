@@ -1,0 +1,316 @@
+/** 信号つき交差点の計算: 道の寸法、信号の切り替わり、車と歩行者の流れ、設定を変えた後の見込み */
+import { describe, expect, it } from 'vitest';
+import { corners, front, SPEC, tail } from '../src/tools/signal-intersection/driving';
+import { ARROW_MAX, TIME_DEFS } from '../src/tools/signal-intersection/params';
+import {
+  axisOf,
+  type Bay,
+  bayOf,
+  demandOf,
+  EXAMPLE_IDS,
+  exampleOf,
+  PRESETS,
+} from '../src/tools/signal-intersection/presets';
+import { type Cross, type Layout, Road } from '../src/tools/signal-intersection/road';
+import { Scenario } from '../src/tools/signal-intersection/scenario';
+import { Plan, type Timing } from '../src/tools/signal-intersection/signal';
+import { type Flow, Traffic } from '../src/tools/signal-intersection/traffic';
+
+const BAYS: readonly Bay[] = ['none', 'left', 'right', 'both'];
+const CROSSES: readonly Cross[] = ['none', 'zebra', 'scramble'];
+const layout = (ew: [number, Bay], ns: [number, Bay], cross: Cross = 'zebra'): Layout => ({
+  axes: [axisOf(...ew), axisOf(...ns)],
+  cross,
+});
+const timing = (o: Partial<Timing> = {}): Timing => ({
+  green: [35, 35],
+  arrow: [0, 0],
+  yellow: 3,
+  allRed: 2,
+  walk: 40,
+  ...o,
+});
+const flow = (cars: number, o: Partial<Flow> = {}): Flow => ({
+  cars: [cars, cars, cars, cars],
+  left: 0.2,
+  right: 0.2,
+  bus: 0.05,
+  bike: 0.08,
+  walkers: 100,
+  ...o,
+});
+const run = (t: Traffic, seconds: number, each?: () => void): Traffic => {
+  for (let k = 0; k < seconds * 10; k++) {
+    t.step();
+    each?.();
+  }
+  return t;
+};
+/** 暖機と見込みの計算を最後まで進める */
+const settle = (s: Scenario): Scenario => {
+  while (s.busy) s.work(50);
+  return s;
+};
+
+type Points = ReturnType<typeof corners>;
+/** 2 つの長方形が重なるか（分離軸） */
+function overlap(a: Points, b: Points): boolean {
+  for (const p of [a, b])
+    for (let i = 0; i < 4; i++) {
+      const q = p[(i + 1) % 4],
+        nx = p[i].y - q.y,
+        ny = q.x - p[i].x,
+        span = (s: Points): [number, number] => {
+          const d = s.map((c) => c.x * nx + c.y * ny);
+          return [Math.min(...d), Math.max(...d)];
+        },
+        [a0, a1] = span(a),
+        [b0, b1] = span(b);
+      if (a1 < b0 || b1 < a0) return false;
+    }
+  return true;
+}
+function collisions({ cars, walkers, road }: Traffic): number {
+  let n = 0;
+  const near = cars.filter((c) => Math.hypot(c.x, c.y) < 75),
+    shapes = near.map((c) => corners(c, 0.08));
+  for (let a = 0; a < near.length; a++)
+    for (let b = a + 1; b < near.length; b++)
+      if (Math.hypot(near[a].x - near[b].x, near[a].y - near[b].y) < 14 && overlap(shapes[a], shapes[b])) n++;
+  for (const p of walkers) {
+    if (p.s < p.route.k0 || p.s > p.route.k1) continue;
+    const w = road.walkAt(p.route, p.s, p.off);
+    n += near.filter((c) => {
+      const ahead = (w.x - c.x) * c.hx + (w.y - c.y) * c.hy,
+        side = (w.y - c.y) * c.hx - (w.x - c.x) * c.hy;
+      return ahead < SPEC[c.kind].nose && ahead > -tail(c) && Math.abs(side) < SPEC[c.kind].wid / 2;
+    }).length;
+  }
+  return n;
+}
+
+describe('道の寸法', () => {
+  it('どの車線の組でも、道すじが途切れず、停止線・右折を待つ所・出口の順が保たれる', () => {
+    for (const through of [1, 2, 3])
+      for (const bay of BAYS)
+        for (const cross of CROSSES) {
+          const road = new Road(layout([through, bay], [4 - through, 'right'], cross)),
+            name = `${through} 車線・${bay}・${cross}`;
+          for (const p of road.paths) {
+            expect(p.stop, name).toBeLessThan(p.arc0 + 0.01 + (p.move === 'S' ? p.end : 0));
+            expect(p.out[1], name).toBeLessThan(p.end);
+            /* 曲がり始めの点の間隔は、ほかの所より 1 つぶんまで広い */
+            let a = road.at(p, 0);
+            for (let s = 0.5; s <= p.end; s += 0.5) {
+              const b = road.at(p, s);
+              expect(Math.hypot(b.x - a.x, b.y - a.y), `${name} の ${s} m`).toBeLessThan(0.76);
+              a = b;
+            }
+            if (p.move !== 'R') continue;
+            expect(road.waitAt(p), name).toBeGreaterThan(p.stop);
+            expect(road.waitAt(p), name).toBeLessThan(p.out[0]);
+            /* 待つ乗用車の後ろが、横断歩道に掛からない */
+            if (cross === 'zebra') expect(road.waitAt(p) - SPEC.car.len, name).toBeGreaterThan(p.stop + 6);
+          }
+        }
+  });
+  it('専用レーンを足すと、右折は中央の車線から、左折は端の車線から曲がる', () => {
+    const road = new Road(layout([2, 'both'], [1, 'none'])),
+      lane = (arm: number, move: string) => road.paths.find((p) => p.arm === arm && p.move === move)?.lane;
+    expect([lane(0, 'R'), lane(0, 'L')]).toEqual([-1, 2]);
+    expect([lane(1, 'R'), lane(1, 'L')]).toEqual([0, 0]);
+  });
+});
+
+describe('信号の切り替わり', () => {
+  const road = new Road(PRESETS[0].layout);
+
+  it('東西と南北の車が、同時に進める時刻はない', () => {
+    for (const { layout: l, timing: t } of PRESETS) {
+      const plan = new Plan(new Road(l), t);
+      for (let s = 0; s < plan.cycle; s += 0.5) {
+        const open = [0, 1].filter((a) => (['L', 'S', 'R'] as const).some((m) => plan.lamp(a, m, s) !== 'R'));
+        expect(open.length, `${s} 秒`).toBeLessThan(2);
+      }
+    }
+  });
+  it('右折矢印は 60 秒まで延ばせ、その間は右折だけが進める', () => {
+    expect(ARROW_MAX).toBe(60);
+    expect(TIME_DEFS.filter((d) => d.k.startsWith('arrow')).map((d) => d.max)).toEqual([60, 60]);
+    const plan = new Plan(road, timing({ arrow: [60, 0] })),
+      arrow = plan.stages.find((s) => s.kind === 'arrow');
+    if (!arrow) throw new Error('右折矢印がない');
+    expect(arrow.t1 - arrow.t0).toBe(60);
+    const t = arrow.t0 + 30;
+    expect((['L', 'S', 'R'] as const).map((m) => plan.lamp(0, m, t))).toEqual(['R', 'R', 'G']);
+    expect(plan.head(0, t)).toEqual({ main: 'R', arrow: true });
+  });
+  it('右折専用レーンのない道には、右折矢印を出さない', () => {
+    const plan = new Plan(road, timing({ arrow: [0, 20] }));
+    expect(plan.stages.some((s) => s.kind === 'arrow')).toBe(false);
+  });
+  it('青が短すぎるときは、歩行者が渡りきれる長さまで延ばす', () => {
+    const plan = new Plan(new Road(layout([3, 'both'], [1, 'none'])), timing({ green: [8, 8] }));
+    expect(plan.green).toEqual(plan.min);
+    /* 南北の青で渡るのは、広い東西の道 */
+    expect(plan.min[1]).toBeGreaterThan(plan.min[0]);
+  });
+  it('歩行者の信号は、車が黄になる前に赤になる', () => {
+    const plan = new Plan(road, timing());
+    for (let s = 0; s < plan.cycle; s += 0.1)
+      for (const a of [0, 1]) if (plan.walker(a, s) !== 'R') expect(plan.head(a, s).main, `${s} 秒`).toBe('G');
+  });
+  it('長さを変えても、今の信号の続きから進む', () => {
+    const old = new Plan(road, timing()),
+      next = new Plan(road, timing({ green: [60, 20] }));
+    for (const s of old.stages) {
+      const t = (s.t0 + s.t1) / 2;
+      expect(next.stage(next.follow(old, t)).id).toBe(s.id);
+    }
+  });
+  it('今の信号を 0 秒にすると、次に来る信号へ移る', () => {
+    const old = new Plan(road, timing({ arrow: [8, 0] })),
+      moved = (id: string, o: Partial<Timing>): string => {
+        const next = new Plan(road, timing({ arrow: [8, 0], ...o })),
+          at = old.stages.find((s) => s.id === id);
+        if (!at) throw new Error(`${id} がない`);
+        return next.stage(next.follow(old, at.t0 + 0.5)).id;
+      };
+    /* 右折矢印を消したら全方向の赤へ、全方向の赤を消したらもう一方の青へ */
+    expect(moved('arrow0', { arrow: [0, 0] })).toBe('red0');
+    expect(moved('red0', { allRed: 0 })).toBe('green1');
+    expect(moved('red1', { allRed: 0 })).toBe('green0');
+  });
+});
+
+describe('車と歩行者の流れ', () => {
+  const heavy = timing({ arrow: [8, 8] });
+  const cases: [string, Layout, Timing, Flow][] = [
+    ['1 車線どうし', layout([1, 'none'], [1, 'none']), timing(), flow(400)],
+    ['右折矢印', layout([2, 'right'], [2, 'right']), heavy, flow(900, { right: 0.4, bus: 0.15, walkers: 200 })],
+    ['すべて専用レーン', layout([3, 'both'], [2, 'both']), heavy, flow(1200, { walkers: 300 })],
+    [
+      'スクランブル',
+      layout([2, 'right'], [1, 'none'], 'scramble'),
+      timing({ arrow: [6, 0] }),
+      flow(450, { walkers: 600 }),
+    ],
+  ];
+  it.each(cases)('%s で、車どうしも車と歩行者も重ならず、流れが止まらない', (_, l, t, f) => {
+    const s = new Traffic(new Road(l), t, f, 5);
+    let hits = 0,
+      k = 0;
+    run(s, 600, () => {
+      if (k++ % 2) hits += collisions(s);
+    });
+    expect(hits).toBe(0);
+    expect(s.done.filter((d) => d.t > 300).length).toBeGreaterThan(60);
+  });
+  it('赤の間は、停止線を越えて入る車がない', () => {
+    const t = new Traffic(new Road(layout([2, 'right'], [1, 'none'])), timing({ arrow: [8, 0] }), flow(500), 3);
+    const past = new Set<number>();
+    let bad = 0;
+    run(t, 400, () => {
+      for (const c of t.cars) {
+        if (past.has(c.id) || front(c) < c.path.stop + 0.3) continue;
+        past.add(c.id);
+        if (t.plan.lamp(c.path.arm % 2, c.path.move, t.clock) === 'R') bad++;
+      }
+    });
+    expect(past.size).toBeGreaterThan(100);
+    expect(bad).toBe(0);
+  });
+  it('対向車を待つ右折車は、中央の標示の線を越えて止まらない', () => {
+    const t = new Traffic(new Road(layout([2, 'right'], [1, 'none'])), timing({ arrow: [8, 0] }), flow(700), 3);
+    let waited = 0,
+      over = 0;
+    run(t, 400, () => {
+      for (const c of t.inside) {
+        if (c.path.move !== 'R' || c.go || c.v > 0.05 || c.why !== 'oncoming') continue;
+        waited++;
+        if (front(c) > t.road.waitAt(c.path) + 0.1) over++;
+      }
+    });
+    expect(waited).toBeGreaterThan(50);
+    expect(over).toBe(0);
+  });
+  it('右折が多いとき、右折矢印を出すと通り抜ける車が増える', () => {
+    const passed = (arrow: number): number => {
+      const t = new Traffic(
+        new Road(layout([1, 'right'], [1, 'right'])),
+        timing({ arrow: [arrow, arrow] }),
+        flow(900, { right: 0.4, walkers: 0 }),
+        4,
+      );
+      return run(t, 900).done.filter((d) => d.t > 600 && d.right).length;
+    };
+    expect(passed(15)).toBeGreaterThan(passed(0));
+  });
+  it('横断歩道がなければ、歩行者は現れない', () => {
+    const t = new Traffic(new Road(layout([1, 'none'], [1, 'none'], 'none')), timing(), flow(300, { walkers: 600 }), 1);
+    expect(run(t, 120).walkers).toHaveLength(0);
+  });
+});
+
+describe('例と集計', () => {
+  it('専用レーンと交通量の例は、値から元の例に戻せる', () => {
+    for (const b of BAYS) expect(bayOf(axisOf(2, b))).toBe(b);
+    for (const p of PRESETS) for (const id of EXAMPLE_IDS) expect(exampleOf(demandOf(id, p.layout), p.layout)).toBe(id);
+    expect(exampleOf({ ...demandOf('normal', PRESETS[0].layout), right: 35 }, PRESETS[0].layout)).toBeUndefined();
+  });
+  it('信号を変えた後は、先まで計算した値を出す', async () => {
+    const [p] = PRESETS,
+      f = flow(500),
+      s = new Scenario(p, f);
+    s.build(p, f, null);
+    settle(s);
+    /* 1 周の途中で切らないよう、周の整数倍を集計する */
+    expect(s.rounds * s.traffic.plan.cycle).toBeGreaterThanOrEqual(240);
+    expect(s.traffic.t).toBeCloseTo(60 + s.rounds * s.traffic.plan.cycle, 3);
+    expect(s.early).toBe(false);
+    const before = s.stats('traffic');
+    s.setTiming({ ...p.timing, green: [80, 26] });
+    expect(s.early).toBe(true);
+    expect(s.stats('traffic')).toBeNull();
+    await new Promise((r) => setTimeout(r, 300));
+    let told: ReturnType<Scenario['work']> = null;
+    for (let k = 0; k < 400 && !told; k++) told = s.work(50);
+    expect(told).toBe('stats');
+    const after = s.stats('traffic');
+    expect(after).not.toBeNull();
+    expect(after).not.toEqual(before);
+  });
+  it('「ふつう」の交通量では、どの例でも列が伸び続けない', () => {
+    for (const p of PRESETS) {
+      const { cars, right, walkers } = demandOf('normal', p.layout),
+        t = run(new Traffic(new Road(p.layout), p.timing, flow(0, { cars, right: right / 100, walkers }), 2), 1500);
+      expect(Math.max(...t.samples.flatMap((s) => s.queue)), p.id).toBeLessThan(35);
+    }
+  });
+  it('暖機の間に変えた信号と、外した「変更前」が、暖機の後に残らない', () => {
+    const [p] = PRESETS,
+      t = { ...p.timing, green: [80, 30] as const },
+      s = new Scenario(p, flow(300)),
+      fresh = new Scenario({ ...p, timing: t }, flow(300));
+    s.build(p, flow(300), p);
+    s.work(5);
+    s.setTiming(t);
+    s.drop();
+    settle(s);
+    fresh.build({ ...p, timing: t }, flow(300), p);
+    settle(fresh);
+    expect(s.base).toBeNull();
+    expect(s.stats('traffic')).toEqual(fresh.stats('traffic'));
+  });
+  it('変更前の場面は、信号を変えても元のまま進む', () => {
+    const [p] = PRESETS,
+      s = new Scenario(p, flow(300));
+    s.build(p, flow(300), p);
+    settle(s);
+    s.setTiming({ ...p.timing, green: [80, 26] });
+    expect(s.base?.plan.green[0]).toBe(p.timing.green[0]);
+    expect(s.traffic.plan.green[0]).toBe(80);
+    s.drop();
+    expect(s.base).toBeNull();
+  });
+});

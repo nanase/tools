@@ -6,8 +6,9 @@ import { getGL2 } from '@lib/gfx/gl';
 import { programReady, startProgram } from '@lib/gfx/gl-program';
 import type { Palette } from './colors';
 import { FLOATS, type Mesh } from './mesh';
-import { SPAN } from './town';
 
+/** 地面の絵が及ぶ範囲（中心からの距離） */
+export const SPAN = 84;
 /** 光の来る向き */
 const LIGHT = ((x: number, y: number, z: number): readonly number[] => {
   const l = Math.hypot(x, y, z);

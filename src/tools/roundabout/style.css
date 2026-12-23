@@ -1,17 +1,10 @@
-/* ラウンドアバウトのページ。--rab-* は立体図の色で、colors.ts が読む。car・wear は車と服、wall・roof は家 */
-:root{--rab-sky:#e3e9dc;--rab-grass:#dfe5d3;--rab-grass-2:#d2dbc3;--rab-walk:#eceae2;--rab-walk-2:#cfccc0;--rab-road:#8a9095;--rab-line:#fbfbf7;--rab-kerb:#c9c6ba;--rab-apron:#b98a72;--rab-apron-2:#a87a63;--rab-isle:#b9cc9c;--rab-isle-2:#a3bb84;--rab-tree:#7da05e;--rab-tree-2:#93b574;--rab-trunk:#8a6a4c;--rab-pole:#9aa2a6;--rab-sign:#1f5fae;--rab-glass:#3b4a55;--rab-bus:#d98a2b;--rab-bus-2:#f4f1e6;--rab-legs:#3a444c;--rab-skin:#c99f7e;--rab-pane:#7d929e}
-:root{--rab-car-0:#f4f5f3;--rab-car-1:#cfd4d8;--rab-car-2:#4a5560;--rab-car-3:#b5402f;--rab-car-4:#2f6396;--rab-car-5:#d9d2c1;--rab-wear-0:#b3412e;--rab-wear-1:#2f5f8f;--rab-wear-2:#6d5a9a;--rab-wear-3:#3c7a52;--rab-wear-4:#a8761c;--rab-wear-5:#4b5259;--rab-wall-0:#f1ece0;--rab-wall-1:#dfe6e8;--rab-wall-2:#ecdcd0;--rab-roof-0:#5f7486;--rab-roof-1:#a4634e;--rab-roof-2:#6c7f70;--rab-night:0;--rab-ambient:.66;--rab-sun:.42;--rab-shade:.24}
-@media (--dark){
-  :root{--rab-sky:#141a1c;--rab-grass:#1b231d;--rab-grass-2:#202a22;--rab-walk:#33383a;--rab-walk-2:#44494b;--rab-road:#24292d;--rab-line:#c6cbc9;--rab-kerb:#565c5e;--rab-apron:#5a4237;--rab-apron-2:#4b372e;--rab-isle:#2b3a29;--rab-isle-2:#334531;--rab-tree:#3c5637;--rab-tree-2:#48663f;--rab-trunk:#4a3b2e;--rab-pole:#7c868c;--rab-sign:#3f78c4;--rab-glass:#2a343b;--rab-bus:#d99242;--rab-bus-2:#c9c6bc;--rab-legs:#8c969c;--rab-skin:#d9b79a;--rab-pane:#ffd98a}
-  :root{--rab-car-0:#d8dbd9;--rab-car-1:#a4abb0;--rab-car-2:#67737e;--rab-car-3:#c85a48;--rab-car-4:#4d86bd;--rab-car-5:#bcb39c;--rab-wear-0:#e8897a;--rab-wear-1:#86b6e4;--rab-wear-2:#b9a4e6;--rab-wear-3:#8fcaa2;--rab-wear-4:#e6bd6c;--rab-wear-5:#c2c8cc;--rab-wall-0:#5c5a54;--rab-wall-1:#4f5a60;--rab-wall-2:#5e5049;--rab-roof-0:#3d4a55;--rab-roof-1:#54423b;--rab-roof-2:#3b4740;--rab-night:1;--rab-ambient:.62;--rab-sun:.28;--rab-shade:.34}
-}
-
+/* ラウンドアバウトのページ。--street-* は立体図の色で、lib/street/colors.css にある */
 /* 記号のない行だけなので、記号の場所を空けない */
 .rab-size .prow,.rab-low .prow,.rab-stage .fs-pop .prow{--sw:0px;--uw:40px}
 
 /* 立体図。枠の縁まで広げ、例・もしも・大きさ・視点のボタンを上に重ねる */
 .rab-stage{position:relative;margin:-12px -14px -14px}
-.rab-fig{position:relative;height:600px;border-radius:0 0 7px 7px;background:var(--rab-sky);isolation:isolate;user-select:none;-webkit-user-select:none}
+.rab-fig{position:relative;height:600px;border-radius:0 0 7px 7px;background:var(--street-sky);isolation:isolate;user-select:none;-webkit-user-select:none}
 .rab-fig canvas{display:block;width:100%;height:100%;border-radius:inherit;touch-action:pan-y;cursor:grab}
 .rab-fig canvas:active{cursor:grabbing}
 .rab-fig canvas:focus-visible{outline:2px solid var(--focus);outline-offset:-3px}
@@ -101,9 +94,9 @@
 
 /* しくみの図 */
 .rab-how .rab-rd{fill:color-mix(in srgb,var(--ink) 15%,var(--screen))}
-.rab-how .rab-is{fill:color-mix(in srgb,var(--rab-tree) 45%,var(--screen))}
+.rab-how .rab-is{fill:color-mix(in srgb,var(--street-tree) 45%,var(--screen))}
 .rab-how .rab-pv{fill:color-mix(in srgb,var(--ink) 6%,var(--screen))}
-.rab-how .rab-mk{fill:none;stroke:var(--rab-line);stroke-width:1.4}
+.rab-how .rab-mk{fill:none;stroke:var(--street-line);stroke-width:1.4}
 .rab-how .rab-gw{stroke-width:2.2;stroke-dasharray:1.8 1.2}
 .rab-how .rab-zb{stroke-width:2.8}
 .rab-how .rab-c1{fill:var(--ch2)}
