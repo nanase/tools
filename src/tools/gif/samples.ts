@@ -1,16 +1,23 @@
 /**
  * GIF のページの見本。どれも式か文字の図から描き、毎回同じ画素になる。
- * - ドット絵: 16×16・5 色。1 符号ずつ追える大きさ
- * - 縞: 同じ模様の繰り返し。辞書の列が長く育つ
+ * - ドット絵（カワセミ・ロケット・猫）: 24×24 以下・8 色以下。1 符号ずつ追える大きさ
+ * - 織物と編み物: 同じ模様の繰り返し。辞書の列が長く育つ
  * - 写真風: 色が多く、減色と誤差拡散の差が出る（PNG の見本を縮める）
  */
 import { parseRgb } from '@lib/gfx/color';
 import { PHOTO_H, PHOTO_W, sunset } from '@lib/imgfmt/png/samples';
+import type { SampleId } from './params';
+import { knit, tartan } from './patterns';
+import { CAT, KINGFISHER, ROCKET, type Sprite } from './sprites';
 
-const hex = (h: string): [number, number, number] => parseRgb(`#${h}`);
+export interface Picture {
+  w: number;
+  h: number;
+  rgba: Uint8ClampedArray;
+}
 
 /** 文字の図を RGBA へ。「.」は透明 */
-function fromArt(art: readonly string[], colors: Record<string, string>): Uint8ClampedArray {
+function fromArt({ art, colors }: Sprite): Picture {
   const h = art.length,
     w = art[0].length,
     d = new Uint8ClampedArray(w * h * 4);
@@ -18,59 +25,24 @@ function fromArt(art: readonly string[], colors: Record<string, string>): Uint8C
     for (let x = 0; x < w; x++) {
       const c = art[y][x];
       if (c === '.') continue;
-      d.set([...hex(colors[c]), 255], (y * w + x) * 4);
+      d.set([...parseRgb(`#${colors[c]}`), 255], (y * w + x) * 4);
     }
-  return d;
+  return { w, h, rgba: d };
 }
 
-/** ドット絵（ロケット） */
-const ROCKET = [
-  '................',
-  '.......rr.......',
-  '......rrrr......',
-  '.....rrrrrr.....',
-  '.....bwwwwb.....',
-  '.....bwbbcb.....',
-  '.....bbwcbb.....',
-  '.....bbccbb.....',
-  '.....bwbbcb.....',
-  '....rbwwwcbr....',
-  '...rrbwwwcbrr...',
-  '...rrbbbbbbrr...',
-  '...r..ryyr..r...',
-  '......ryyr......',
-  '.......rr.......',
-  '................',
-];
-const ROCKET_C = { r: 'e14e38', w: 'fffdfa', b: '243958', c: '75cce9', y: 'ffcd39' };
+const CLOTH_W = 96;
+const CLOTH_H = 64;
+const cloth = (f: (w: number, h: number) => Uint8ClampedArray): Picture => ({
+  w: CLOTH_W,
+  h: CLOTH_H,
+  rgba: f(CLOTH_W, CLOTH_H),
+});
 
-export const SPRITE_W = 16;
-export const SPRITE_H = 16;
-export const sprite = (): Uint8ClampedArray => fromArt(ROCKET, ROCKET_C);
-
-export const STRIPE_W = 96;
-export const STRIPE_H = 64;
-/** 斜めの縞と市松の繰り返し */
-export function stripes(): Uint8ClampedArray {
-  const w = STRIPE_W,
-    h = STRIPE_H,
-    d = new Uint8ClampedArray(w * h * 4),
-    C = ['1f3a5f', 'f2b632', 'eef0ea', 'd6503c'].map(hex);
-  for (let y = 0; y < h; y++)
-    for (let x = 0; x < w; x++) {
-      const v = y < h / 2 ? Math.floor((x + y) / 6) % 3 : (Math.floor(x / 8) + Math.floor(y / 8)) % 2 ? 3 : 2;
-      d.set([...C[v], 255], (y * w + x) * 4);
-    }
-  return d;
-}
-
-export const SOFT_W = PHOTO_W / 2;
-export const SOFT_H = PHOTO_H / 2;
 /** 写真風: PNG の見本を 2×2 の平均で半分にする */
-export function soft(): Uint8ClampedArray {
+function soft(): Picture {
   const s = sunset(),
-    w = SOFT_W,
-    h = SOFT_H,
+    w = PHOTO_W / 2,
+    h = PHOTO_H / 2,
     d = new Uint8ClampedArray(w * h * 4);
   for (let y = 0; y < h; y++)
     for (let x = 0; x < w; x++) {
@@ -81,5 +53,15 @@ export function soft(): Uint8ClampedArray {
       }
       d[(y * w + x) * 4 + 3] = 255;
     }
-  return d;
+  return { w, h, rgba: d };
 }
+
+/** 見本を描く関数 */
+export const SAMPLES: Record<SampleId, () => Picture> = {
+  kingfisher: () => fromArt(KINGFISHER),
+  rocket: () => fromArt(ROCKET),
+  cat: () => fromArt(CAT),
+  tartan: () => cloth(tartan),
+  knit: () => cloth(knit),
+  soft,
+};

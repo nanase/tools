@@ -1,6 +1,7 @@
 /**
  * 楽器の音の出口: 音源 → 音量 → リミッタ → 出力。
- * リミッタは、フルスケールを超えそうなときだけ働く安全のためのもの
+ * リミッタは、フルスケールを超えそうなときだけ働く安全のためのもの。DynamicsCompressorNode は出力を自動で
+ * 約 1.7 dB 持ち上げるので、大きな音が続くとフルスケールをわずかに超える。trim [dB] でその分を下げられる
  */
 import { dbToAmp } from '@lib/num/db';
 
@@ -12,6 +13,7 @@ export class MasterOut {
     private readonly ac: AudioContext,
     src: AudioNode,
     db: number,
+    trim = 0,
   ) {
     this.gain = ac.createGain();
     const lim = ac.createDynamicsCompressor();
@@ -21,7 +23,12 @@ export class MasterOut {
     lim.attack.value = 0.002;
     lim.release.value = 0.15;
     this.gain.gain.value = dbToAmp(db);
-    src.connect(this.gain).connect(lim).connect(ac.destination);
+    src.connect(this.gain).connect(lim);
+    if (trim) {
+      const after = ac.createGain();
+      after.gain.value = dbToAmp(trim);
+      lim.connect(after).connect(ac.destination);
+    } else lim.connect(ac.destination);
   }
 
   /** 音量を変える（なめらかに） */

@@ -4,10 +4,14 @@
 export const MAX_SIDE = 512;
 
 export const SAMPLE_CHOICES = [
-  ['sprite', 'ドット絵', '16×16・5 色と透過色。1 符号ずつ追える大きさ'],
-  ['stripes', '縞', '同じ模様の繰り返し。辞書の列が長く育つ'],
+  ['kingfisher', 'カワセミ', '24×24・7 色と透過色。1 符号ずつ追える大きさ'],
+  ['rocket', 'ロケット', '16×16・7 色と透過色。符号がいちばん少ない'],
+  ['cat', '猫', '24×24・6 色と透過色。1 符号ずつ追える大きさ'],
+  ['tartan', 'タータン', '4 色の格子縞の繰り返し。辞書の列が長く育つ'],
+  ['knit', '編み物', '7 色の編み目の繰り返し。タータンより辞書の列が短い'],
   ['soft', '写真風', '色が多い。減色と誤差拡散の差が出る'],
 ] as const;
+export type SampleId = (typeof SAMPLE_CHOICES)[number][0];
 
 export const COLOR_CHOICES = [
   [2, '2'],

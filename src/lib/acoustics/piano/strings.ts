@@ -127,18 +127,27 @@ export const partialHz = (s: KeyString, n: number): number => n * f0Of(s) * Math
  * ピアノ線の損失係数: 張力の側（熱弾性 Q⁻¹）・曲げの側（粘弾性 δ）は、Ege・Chaigne（arXiv:1101.4511）が両端を固定して測った
  * ピアノ線（L = 28.1 cm、f₁ = 810 Hz）の第 1〜6 部分音の減衰率（第 3 部分音を除く）に、Valette の損失の形で
  * 合わせた値（外径 0.95 mm とした。ギターの鋼弦の値 2.03 × 10⁻⁴・0.0045 では 3〜4 kHz の減衰が 2 倍ほど速い）。
- * 低い周波数で増える分 [1/s]（巻弦の巻線の摩擦）は概数
  */
 const ETA_F = 1.25e-4,
-  ETA_B = 2.6e-3,
-  ETA_X_WOUND = 0.6;
+  ETA_B = 2.6e-3;
+/**
+ * 巻弦の損失係数（同じ形）と、低い周波数で増える分 [1/s]（巻線の摩擦）。録音（Steinway B・Yamaha C5）の低音は、
+ * 0.5〜1.6 kHz の部分音が長く残る。ピアノ線の値のままだと弦の損失がその 2〜5 倍になり、高い部分音が
+ * 1 秒足らずで消えた
+ */
+const WOUND_F = 2.5e-5,
+  WOUND_B = 3.12e-4,
+  WOUND_X = 0.12;
 
 /** 弦だけの損失係数 η（モードの減衰率は η ω / 2） */
 export function etaOf(s: KeyString, n: number, f: number): number {
   const k = (n * Math.PI) / s.L,
     bk = s.B * k * k;
   return (
-    etaAir(s.d, s.mu, f) + (s.wound ? ETA_X_WOUND : 0) / (2 * Math.PI * f) + (s.T * ETA_F + bk * ETA_B) / (s.T + bk)
+    etaAir(s.d, s.mu, f) +
+    (s.wound
+      ? WOUND_X / (2 * Math.PI * f) + (s.T * WOUND_F + bk * WOUND_B) / (s.T + bk)
+      : (s.T * ETA_F + bk * ETA_B) / (s.T + bk))
   );
 }
 

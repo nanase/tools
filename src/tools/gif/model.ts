@@ -159,7 +159,12 @@ export function interlacePair(v: FrameView): { plain: Uint8Array; il: Uint8Array
  * インターレースのデータの先頭だけを受け取ったときの画素。届いた行を次の行まで伸ばして見せる。
  * 戻り値は行の上から順で、まだ届いていない所は −1
  */
-export function progressive(data: Uint8Array, m: number, w: number, h: number): { px: Int16Array; rows: number } {
+export function progressive(
+  data: Uint8Array,
+  m: number,
+  w: number,
+  h: number,
+): { px: Int16Array; rows: number; n: number } {
   const d = decodeLzw(data, m, w * h),
     px = new Int16Array(w * h).fill(-1),
     R = interlaceRows(h);
@@ -175,7 +180,7 @@ export function progressive(data: Uint8Array, m: number, w: number, h: number): 
       for (let yy = y; yy < Math.min(h, y + s); yy++) px[yy * w + x] = d.out[q];
     }
   }
-  return { px, rows: Math.floor(d.n / w) };
+  return { px, rows: Math.floor(d.n / w), n: d.n };
 }
 
 /** 止まった理由の表示。正常に終わったら空 */

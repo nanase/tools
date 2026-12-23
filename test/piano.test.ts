@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { coupled, cvec, project } from '../src/lib/acoustics/eig';
+import { background, bassFilters, bassW, bridgeLoss, phantoms, roomLow } from '../src/lib/acoustics/piano/bass';
 import { boardDesc, Engine, minPhaseFir } from '../src/lib/acoustics/piano/engine';
 import { type StruckString, strike } from '../src/lib/acoustics/piano/hammer';
 import { damperRate, hammerOf, NO_DAMPER, strikeKey } from '../src/lib/acoustics/piano/model';
@@ -17,6 +18,8 @@ import {
   pianoTypeOf,
   tuning,
 } from '../src/lib/acoustics/piano/strings';
+import { Reverb, reverbSpec, roomOf } from '../src/lib/audio/reverb';
+import { fftArrays } from '../src/lib/dsp/fft';
 import { noteName } from '../src/lib/music/note';
 import { C } from '../src/lib/num/complex';
 import { coefOf, DamperLog, damperFade, envOf, Gliss } from '../src/tools/piano/keys';
@@ -120,8 +123,12 @@ describe('ハンマー', () => {
       );
     expect(c.tc * 1000).toBeLessThan(1.3);
   });
-  it('mf（2.5 m/s）の 2〜4 kHz の部分音は、0.15〜1 kHz より 30 dB 以上弱い（録音に合わせる前は約 −22 dB）', () => {
-    for (const key of [36, 60]) {
+  it('mf（2.5 m/s）の 2〜4 kHz の部分音は、0.15〜1 kHz より中音で 30 dB 以上、低音で 24 dB 以上弱い（録音に合わせる前は約 −22 dB）', () => {
+    /* 低音はフェルトを約 3 倍硬くし、代わりに駒の低域通過で 4 kHz から上を落とす */
+    for (const [key, lim] of [
+      [36, -24],
+      [60, -30],
+    ]) {
       const k = P.keys[key - KEY_LO],
         c = strike(
           { L: k.s.L, mu: k.s.mu, T: k.s.T, ns: k.s.ns, x0: k.x0, w: k.w[0], s: k.sg[0] },
@@ -136,7 +143,7 @@ describe('ハンマー', () => {
         if (f >= 150 && f < 1000) lo += a;
         else if (f >= 2000 && f < 4000) hi += a;
       }
-      expect(10 * Math.log10(hi / lo)).toBeLessThan(-30);
+      expect(10 * Math.log10(hi / lo)).toBeLessThan(lim);
     }
   });
   it('強く打つほど高い部分音が強まる（中音の 4〜10 kHz の、0.15〜1 kHz に対する比が mf から ff で 10 dB 以上）', () => {
@@ -307,6 +314,7 @@ describe('響板の放射', () => {
       own: new Int16Array(0),
       sd: new Float64Array(0),
       att: new Float32Array([1]),
+      bg: [0, 0],
     });
     for (let i = 0; i < n; i += 128) e.render(y, i, 128);
     for (const f of [62, 110, 220, 440, 880, 1200]) {
@@ -336,6 +344,7 @@ describe('響板の放射', () => {
       own: new Int16Array(0),
       sd: new Float64Array(0),
       att,
+      bg: [0, 0],
     });
     for (let i = 0; i < n; i += 128) e.render(y, i, 128);
     for (const f0 of [1800, 2500, 3500]) {
@@ -572,16 +581,17 @@ describe('強打の低音（録音との聴き比べで選んだ調整）', () =
     expect(k0.w[0][9] / (2 * Math.PI)).toBeCloseTo(partialHz(s, 10), 6);
     expect(B).toBeGreaterThan(0);
   });
-  it('mf（2.5 m/s）まではフェルトの硬さを変えず、ff（6 m/s）で録音に合わせて柔らかくした補正をなくす', () => {
-    expect(hammerOf(36, 1, 2.5).K).toBe(hammerOf(36).K);
-    expect(hammerOf(36, 1, 6).K / hammerOf(36).K).toBeCloseTo(10, 6);
-    expect(hammerOf(36, 1, 7).K).toBe(hammerOf(36, 1, 6).K);
-    expect(hammerOf(36, 1, 4.25).K / hammerOf(36).K).toBeCloseTo(Math.sqrt(10), 6);
+  it('中音は mf（2.5 m/s）までフェルトの硬さを変えず、ff（6 m/s）で柔らかくした補正をなくす。低音は速さで硬さを変えない', () => {
+    expect(hammerOf(60, 1, 2.5).K).toBe(hammerOf(60).K);
+    expect(hammerOf(60, 1, 6).K / hammerOf(60).K).toBeCloseTo(10, 6);
+    expect(hammerOf(60, 1, 7).K).toBe(hammerOf(60, 1, 6).K);
+    expect(hammerOf(60, 1, 4.25).K / hammerOf(60).K).toBeCloseTo(Math.sqrt(10), 6);
+    for (const k of [21, 36, 42]) expect(hammerOf(k, 1, 6).K).toBeCloseTo(hammerOf(k).K, 6);
     /* C7 より上はもともと柔らかくしていない */
     expect(hammerOf(100, 1, 6).K).toBe(hammerOf(100).K);
     /* 打鍵ではハンマーの速さで硬さが決まる */
-    const st = strikeKey(P, { key: 36, v: 6, soft: false, free: () => false }, FS);
-    expect(st.hammer.K).toBe(hammerOf(36, 1, 6).K);
+    const st = strikeKey(P, { key: 60, v: 6, soft: false, free: () => false }, FS);
+    expect(st.hammer.K).toBe(hammerOf(60, 1, 6).K);
   });
   it('響板の低い周波数の放射は 110 Hz より下で −10 dB、1 kHz では弱めない', () => {
     const db = (f: number) => {
@@ -591,5 +601,228 @@ describe('強打の低音（録音との聴き比べで選んだ調整）', () =
     expect(db(20)).toBeCloseTo(-10, 0);
     expect(db(110)).toBeCloseTo(-5, 0);
     expect(Math.abs(db(1000))).toBeLessThan(0.3);
+  });
+});
+
+describe('衝突の間の力から自由振動への切り替わり', () => {
+  it('駒の力は、強さ・ソフトペダル・ペダルを変えても跳ばない', () => {
+    for (const key of [23, 30, 42, 50, 53, 62, 63, 64, 74, 96])
+      for (const [v, soft, pedal] of [
+        [0.5, false, false],
+        [2, false, false],
+        [2, true, true],
+        [6, false, true],
+      ] as const) {
+        const { msg: m, contact: c } = strikeKey(P, { key, v, soft, free: () => pedal, thump: 0 }, FS),
+          n1 = c.n1,
+          f = new Float64Array(n1 + 60);
+        f.set(m.att.subarray(0, f.length));
+        for (let i = 0; i < m.N; i++)
+          for (let t = n1 - 45; t < f.length; t++) {
+            const e = Math.exp((-m.s[i] * t) / FS),
+              a = (m.w[i] * t) / FS;
+            f[t] += e * (m.fr[i] * Math.cos(a) - m.fi[i] * Math.sin(a));
+          }
+        /* 3 階差分を、切り替わる n1 の前後と、そのまわりで比べる */
+        let at = 0,
+          around = 0;
+        for (let t = n1 - 40; t < n1 + 50; t++) {
+          const d = Math.abs(f[t + 1] - 3 * f[t] + 3 * f[t - 1] - f[t - 2]);
+          if (Math.abs(t - n1) <= 2) at = Math.max(at, d);
+          else around = Math.max(around, d);
+        }
+        expect(at / around, `鍵 ${key}、${v} m/s`).toBeLessThan(1.5);
+      }
+  });
+});
+
+describe('接触が計算の上限より長い打鍵', () => {
+  it('最低音をとても弱く打っても力と音が有限の値になる', () => {
+    const { msg: m, contact: c } = strikeKey(P, { key: 21, v: 0.05, soft: true, free: () => false }, FS);
+    expect(c.n1).toBe(Math.ceil(0.012 * FS));
+    expect(m.att.every(Number.isFinite)).toBe(true);
+    const e = new Engine(FS);
+    e.setBoard(boardDesc(P.board));
+    e.strike(m);
+    const y = new Float64Array(128);
+    for (let i = 0; i < 20; i++) e.render(y, 0, 128);
+    expect(y.every(Number.isFinite)).toBe(true);
+  });
+});
+
+describe('低音の弦（録音に合わせた成分と補正）', () => {
+  const hit = (key: number, v = 6) => strikeKey(P, { key, v, soft: false, free: () => false }, FS).msg;
+  /** 角周波数 w の付近（±df Hz）の、打った鍵のモード（大きい順の [大きさ, 減衰率, Hz]） */
+  const near = (m: ReturnType<typeof hit>, f: number, df: number) =>
+    Array.from({ length: m.N }, (_, i) => [Math.hypot(m.fr[i], m.fi[i]), m.s[i], m.w[i] / (2 * Math.PI)])
+      .filter((x) => Math.abs(x[2] - f) < df)
+      .sort((a, b) => b[0] - a[0]);
+
+  it('補正は F♯2 まで全部掛け、E3 から上には掛けない', () => {
+    expect([21, 42, 47, 52, 60, 108].map(bassW)).toEqual([1, 1, 0.5, 0, 0, 0]);
+    expect([21, 30, 33, 36, 60].map(bridgeLoss)).toEqual([5, 5, 3, 1, 1]);
+    expect(bassFilters(52, FS)).toEqual([]);
+    expect(bassFilters(36, FS).length).toBe(6);
+    expect(background(P.keys[60 - KEY_LO].s)).toEqual([0, 0]);
+    expect(phantoms(P.keys[60 - KEY_LO].s, [[], []], 1)).toEqual([]);
+  });
+  it('同じ鍵を重ねて打った音は、1 打ずつの音の和になる（補正は鍵ごとに共有する）', () => {
+    /* 48 は補正が掛かり、力の 2 乗の背景がないプレーン弦 */
+    const m = hit(48, 3),
+      gap = 128 * 20,
+      run = (at: number[]) => {
+        const e = new Engine(FS),
+          y = new Float64Array(128 * 100);
+        e.setBoard(boardDesc(P.board));
+        for (let n = 0; n < y.length; n += 128) {
+          if (at.includes(n)) e.strike({ ...m, att: m.att.slice() });
+          e.render(y, n, 128);
+        }
+        return y;
+      },
+      one = run([0]),
+      two = run([0, gap]);
+    let top = 0,
+      off = 0;
+    for (let i = 0; i < two.length; i++) {
+      top = Math.max(top, Math.abs(two[i]));
+      off = Math.max(off, Math.abs(two[i] - one[i] - (i < gap ? 0 : one[i - gap])));
+    }
+    expect(off / top).toBeLessThan(1e-3);
+  });
+  it('補正のフィルタは 60〜100 Hz を 15 dB 以上強め、1 kHz を変えず、8 kHz を 20 dB 以上弱める', () => {
+    const db = (f: number) => {
+      const z = [Math.cos((2 * Math.PI * f) / FS), -Math.sin((2 * Math.PI * f) / FS)],
+        z2 = [z[0] * z[0] - z[1] * z[1], 2 * z[0] * z[1]];
+      return bassFilters(36, FS).reduce(
+        (t, [b0, b1, b2, a1, a2]) =>
+          t +
+          20 *
+            Math.log10(
+              Math.hypot(b0 + b1 * z[0] + b2 * z2[0], b1 * z[1] + b2 * z2[1]) /
+                Math.hypot(1 + a1 * z[0] + a2 * z2[0], a1 * z[1] + a2 * z2[1]),
+            ),
+        0,
+      );
+    };
+    expect(db(60)).toBeGreaterThan(20);
+    expect(db(100)).toBeGreaterThan(15);
+    expect(Math.abs(db(1000))).toBeLessThan(1.5);
+    expect(db(8000)).toBeLessThan(-20);
+  });
+  it('巻弦の弦だけの減衰は、0.5〜1.6 kHz で録音の範囲（約 4〜14 dB/s）', () => {
+    for (const key of [24, 33, 36]) {
+      const k = P.keys[key - KEY_LO];
+      for (let i = 0; i < k.N; i++) {
+        const f = k.w[0][i] / (2 * Math.PI);
+        if (f < 500 || f > 1600) continue;
+        expect(8.686 * k.sg[0][i]).toBeGreaterThan(1);
+        expect(8.686 * k.sg[0][i]).toBeLessThan(14);
+      }
+    }
+  });
+  it('1 本弦の部分音も、速く減る成分と、少し違う周波数で小さく長く残る成分に分かれる', () => {
+    const m = hit(24),
+      km = P.keys[24 - KEY_LO];
+    for (const n of [10, 15, 20]) {
+      const [a, b] = near(m, km.w[0][n - 1] / (2 * Math.PI), 1.5);
+      expect(b[0] / a[0]).toBeGreaterThan(0.2);
+      expect(b[0] / a[0]).toBeLessThan(1.3);
+      expect(Math.max(a[1], b[1]) / Math.min(a[1], b[1])).toBeGreaterThan(1.3);
+      expect(Math.abs(a[2] - b[2])).toBeGreaterThan(0.05);
+    }
+  });
+  it('ファントム部分音は番号の近い部分音の和の周波数に並び、もとの部分音の和の速さで減る', () => {
+    const s = P.keys[24 - KEY_LO].s,
+      f0 = f0Of(s),
+      /* 同じ大きさの部分音 40 個 */
+      ps = Array.from({ length: 41 }, (_, n) =>
+        n ? { w: 2 * Math.PI * partialHz(s, n), s: 0.1 * n, fr: 1, fi: 0, sd: 1 } : undefined,
+      ),
+      L = phantoms(s, [ps, []], 1),
+      amp = (m: number, n: number) => {
+        const p = L.find((x) => Math.abs(x.w - 2 * Math.PI * (partialHz(s, m) + partialHz(s, n))) < 1e-6);
+        return p ? Math.hypot(p.fr, p.fi) : 0;
+      };
+    expect(L.length).toBeGreaterThan(50);
+    /* 縦のモードより下では、番号の離れた組ほど弱い */
+    expect(amp(8, 9)).toBeGreaterThan(3 * amp(5, 12));
+    const p = L.find((x) => Math.abs(x.w - 2 * Math.PI * 2 * partialHz(s, 20)) < 1e-6);
+    expect(p?.s).toBeCloseTo(4, 9);
+    expect(p?.sd).toBe(2);
+    /* 40 次の部分音より数 f₀ 低い所に出る（非調和性が 1/4 の列になる） */
+    expect(partialHz(s, 40) - 2 * partialHz(s, 20)).toBeGreaterThan(f0);
+    /* 力の 2 乗に比例する */
+    const twice = phantoms(s, [ps.map((x) => x && { ...x, fr: 2 }), []], 1);
+    expect(Math.hypot(twice[0].fr, twice[0].fi) / Math.hypot(L[0].fr, L[0].fi)).toBeCloseTo(4, 9);
+  });
+  it('強打の C1 の音では、ファントム部分音の線がまわりより 10 dB 以上高い（録音は 16〜19 dB）', () => {
+    const y = play(24, 6, 1.2),
+      N = FS,
+      o = Math.round(0.05 * FS),
+      /* ブラックマン窓を掛けた 1 秒の音の、周波数 f の大きさ [dB] */
+      lv = (f: number) => {
+        let r = 0,
+          i = 0;
+        for (let t = 0; t < N; t++) {
+          const u = (2 * Math.PI * t) / N,
+            x = y[o + t] * (0.42 - 0.5 * Math.cos(u) + 0.08 * Math.cos(2 * u)),
+            a = (2 * Math.PI * f * t) / FS;
+          r += x * Math.cos(a);
+          i += x * Math.sin(a);
+        }
+        return 20 * Math.log10(Math.hypot(r, i) + 1e-12);
+      },
+      ws = P.keys[24 - KEY_LO].w[0],
+      hz = (n: number) => ws[n - 1] / (2 * Math.PI),
+      f0 = hz(1),
+      d: number[] = [];
+    for (let m = 16; m <= 26; m += 2) {
+      const f = 2 * hz(m),
+        gap = (g: number) => Math.min(...Array.from(ws, (w) => Math.abs(w / (2 * Math.PI) - g)));
+      if (gap(f) < 6) continue;
+      const bg = [-0.4, -0.28, 0.28, 0.4].map((x) => f + x * f0).filter((g) => gap(g) > 6);
+      if (!bg.length) continue;
+      const q = bg.map(lv).sort((a, b) => a - b);
+      d.push(lv(f) - q[q.length >> 1]);
+    }
+    expect(d.length).toBeGreaterThan(2);
+    d.sort((a, b) => a - b);
+    expect(d[d.length >> 1]).toBeGreaterThan(10);
+  });
+});
+
+describe('部屋ごとの低音の釣り合い', () => {
+  const spec = (v: string, r = 4.5) => {
+    const s = reverbSpec(roomOf(v), r);
+    return { ...s, low: roomLow(s) };
+  };
+  /** インパルス応答の、中心 f のオクターブの平均の大きさ [dB] */
+  function band(v: string, f: number): number {
+    const N = 2 ** 18,
+      re = new Float64Array(N),
+      R = new Float64Array(N),
+      im = new Float64Array(N),
+      rv = new Reverb(48000);
+    re[0] = R[0] = 1;
+    rv.set(spec(v));
+    rv.process(re, R, 0, N);
+    fftArrays(re, im);
+    let e = 0,
+      n = 0;
+    for (let k = Math.ceil((f / Math.SQRT2) * (N / 48000)); k < f * Math.SQRT2 * (N / 48000); k++, n++)
+      e += re[k] ** 2 + im[k] ** 2;
+    return 10 * Math.log10(e / n);
+  }
+  it('残響なしと練習室では補正しない', () => {
+    expect(spec('off').low).toBeUndefined();
+    expect(spec('studio').low).toBeUndefined();
+  });
+  it('ホールと教会の 63 Hz の弱まりは練習室に近く、中音は変えない', () => {
+    const ref = band('studio', 63) - band('studio', 500);
+    for (const v of ['small', 'hall', 'church']) {
+      expect(Math.abs(band(v, 63) - band(v, 500) - ref)).toBeLessThan(2.5);
+      expect(Math.abs(band(v, 500))).toBeLessThan(1.5);
+    }
   });
 });
