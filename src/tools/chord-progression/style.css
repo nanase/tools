@@ -96,7 +96,8 @@
 @media (prefers-reduced-motion:reduce){.cp-memw{transition:none}.cp-memw.hit{transform:none}}
 /*
  * 楽器の絵。カードの高さは変えず、上下の余白を詰めて絵を大きくする。読み終わるまでは線画のアイコンを出す（band-art.ts）。
- * 広い画面では絵を左、名前と音色を右に置く。ミュートのボタンはカードの全体に広げ、音色のボタンをその上に重ねる
+ * 広い画面では絵を左、名前と音色を右に置く。音色のボタンがあるカードは、ミュートのボタンを上の段だけにして重ねず、絵を下へはみ出させる。
+ * そのため、ポインタを載せたときの色とフォーカスの線はカードに付ける
  */
 .cp-inst{position:relative;display:grid;place-items:center;width:66px;height:48px}
 .cp-inst img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;visibility:hidden;user-select:none}
@@ -104,7 +105,12 @@
 .cp-inst.cp-ok .cp-ic{display:none}
 @media (--min-1100){
 .cp-memw{grid-template-columns:min(108px,50%) minmax(0,1fr);grid-template-rows:62px minmax(0,1fr);height:114px}
-.cp-mem{grid-area:1/1/3/3;grid-template-columns:min(94px,50% - 9px) minmax(0,1fr);align-items:center;align-content:center;justify-items:start;gap:8px;padding:0 4px 0 6px}
+.cp-mem{grid-area:1/1/3/3;grid-template-columns:min(94px,50% - 9px) minmax(0,1fr);align-items:center;align-content:start;justify-items:start;gap:8px;min-height:0;padding:8px 4px 0 6px}
+.cp-memw:has(.cp-vb) .cp-mem{grid-area:1/1/2/3}
+.cp-mem:hover{background:none}
+.cp-memw:has(.cp-mem:hover){background:var(--inset)}
+.cp-mem:focus-visible{outline:none}
+.cp-memw:has(.cp-mem:focus-visible){outline:2px solid var(--focus);outline-offset:-4px}
 .cp-inst{width:100%;height:96px}
 .cp-mem .cp-ic{width:72px;height:72px}
 .cp-mem span{align-self:start;padding-top:26px}
