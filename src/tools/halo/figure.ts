@@ -1,5 +1,5 @@
 /**
- * 結晶の中の光路の図: ハロごとに、そのハロへ向かう光線を 1 本探し（CPU の追跡）、結晶と光の通り道を斜めから描く
+ * 結晶の中の光路の図: ハロごとに、そのハロへ向かう光線を 1 本探し（CPU の追跡）、光路の文を作る。絵は draw.ts
  */
 import { minus } from '@lib/num/format';
 import { altaz, CHA_MIN, CZA_MAX, chaAlt, czaAlt, minDev, N550, PAR_MAX, parAz, R22, R46, type V3 } from './labels';
@@ -247,97 +247,8 @@ export function findRay(h: FigHalo, e: number, budget: number, seed: number): Fi
   return null;
 }
 
-const f1 = (v: number) => String(Math.round(v * 10) / 10);
 /** 面の名前 */
 export const faceName = (id: number): string => (id <= 2 ? `底面 ${id}` : id <= 8 ? `側面 ${id}` : `錐面 ${id}`);
-
-/** 図の SVG（viewBox 0 0 560 380）の中身。small は全画面の左下の小さな図（文字を大きく） */
-export function figureSvg(R: FigRay, small = false): string {
-  const cph = -60 * D,
-    cth = 20 * D,
-    cam: V3 = [Math.cos(cth) * Math.cos(cph), Math.cos(cth) * Math.sin(cph), Math.sin(cth)],
-    rt: V3 = [-Math.sin(cph), Math.cos(cph), 0],
-    up: V3 = [cam[1] * rt[2] - cam[2] * rt[1], cam[2] * rt[0] - cam[0] * rt[2], cam[0] * rt[1] - cam[1] * rt[0]],
-    dot = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-  let rad = 0;
-  for (const v of R.verts) rad = Math.max(rad, Math.hypot(v[0], v[1], v[2]));
-  const k = 105 / rad,
-    cx = 280,
-    cy = 190,
-    pr = (v: V3): [number, number] => [cx + k * dot(v, rt), cy - k * dot(v, up)],
-    P2 = (v: V3) => {
-      const p = pr(v);
-      return `${f1(p[0])} ${f1(p[1])}`;
-    };
-  const vis = new Map<number, boolean>(R.faces.map((f) => [f.id, dot(f.n, cam) > 0]));
-  /* 辺: 隣り合う 2 面のどちらかが見えていれば実線、どちらも裏なら破線 */
-  const seen = new Set<string>();
-  let edges = '',
-    hidden = '',
-    faces = '',
-    hit = '';
-  for (const f of R.faces) {
-    const ps = f.poly;
-    if (vis.get(f.id)) faces += `M${ps.map((i) => P2(R.verts[i])).join('L')}Z`;
-    if (R.path.includes(f.id)) hit += `M${ps.map((i) => P2(R.verts[i])).join('L')}Z`;
-    for (let j = 0; j < ps.length; j++) {
-      const a = ps[j],
-        b = ps[(j + 1) % ps.length],
-        key = a < b ? `${a}-${b}` : `${b}-${a}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      const other = R.faces.find((g) => g !== f && g.poly.includes(a) && g.poly.includes(b)),
-        s = `M${P2(R.verts[a])}L${P2(R.verts[b])}`;
-      if (vis.get(f.id) || (other && vis.get(other.id))) edges += s;
-      else hidden += s;
-    }
-  }
-  const hr = rad * 1.45;
-  let hz = '';
-  for (let i = 0; i <= 48; i++) {
-    const t = (i / 48) * 2 * Math.PI;
-    hz += (i ? 'L' : 'M') + P2([hr * Math.cos(t), hr * Math.sin(t), 0]);
-  }
-  const pts = R.pts,
-    p0 = pts[0],
-    pl = pts[pts.length - 1],
-    a0: V3 = [p0[0] - R.inDir[0] * rad * 2.4, p0[1] - R.inDir[1] * rad * 2.4, p0[2] - R.inDir[2] * rad * 2.4],
-    b1: V3 = [pl[0] + R.outDir[0] * rad * 2.6, pl[1] + R.outDir[1] * rad * 2.6, pl[2] + R.outDir[2] * rad * 2.6];
-  let inside = '';
-  for (let i = 1; i < pts.length; i++) inside += `M${P2(pts[i - 1])}L${P2(pts[i])}`;
-  const head = (from: V3, to: V3, sz: number) => {
-    const A = pr(from),
-      B = pr(to),
-      dx = B[0] - A[0],
-      dy = B[1] - A[1],
-      L = Math.hypot(dx, dy) || 1,
-      ux = dx / L,
-      uy = dy / L;
-    return `M${f1(B[0])} ${f1(B[1])}L${f1(B[0] - sz * ux + sz * 0.5 * uy)} ${f1(B[1] - sz * uy - sz * 0.5 * ux)}L${f1(B[0] - sz * ux - sz * 0.5 * uy)} ${f1(B[1] - sz * uy + sz * 0.5 * ux)}Z`;
-  };
-  const mid: V3 = [(a0[0] + p0[0]) / 2, (a0[1] + p0[1]) / 2, (a0[2] + p0[2]) / 2],
-    hs = small ? 22 : 12;
-  let s =
-    `<path class="xhz" d="${hz}"/><path class="xf" d="${faces}"/><path class="xfe" d="${hit}"/>` +
-    `<path class="xh" d="${hidden}"/><path class="xe" d="${edges}"/>` +
-    `<path class="xin" d="M${P2(a0)}L${P2(p0)}"/><path class="xray" d="${inside}"/><path class="xout" d="M${P2(pl)}L${P2(b1)}"/>` +
-    `<path class="xar1" d="${head(a0, mid, hs)}"/><path class="xar" d="${head(pl, b1, hs)}"/>`;
-  /* 面の番号: 見えている面と、光が通った面 */
-  for (const f of R.faces) {
-    if (!(vis.get(f.id) || R.path.includes(f.id)) || (small && !R.path.includes(f.id))) continue;
-    const p = pr(f.c);
-    s += `<text class="xn" x="${f1(p[0])}" y="${f1(p[1] + (small ? 10 : 4))}" text-anchor="middle">${f.id}</text>`;
-  }
-  if (!small) {
-    const A0 = pr(a0),
-      B1 = pr(b1);
-    s +=
-      `<text x="${f1(A0[0])}" y="${f1(A0[1] - 10)}" text-anchor="${A0[0] > 280 ? 'end' : 'start'}">${'光源から'}</text>` +
-      `<text class="xc" x="${f1(B1[0])}" y="${f1(B1[1] + 20)}" text-anchor="${B1[0] > 280 ? 'end' : 'start'}">目へ</text>` +
-      `<text x="14" y="368">破線の円は水平面</text>`;
-  }
-  return s;
-}
 
 /** 光路の文（図の下の説明） */
 export function caption(

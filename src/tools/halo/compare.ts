@@ -19,10 +19,11 @@ const attrOf = (p: Photo) =>
   (p.licenseUrl ? `<a href="${esc(p.licenseUrl)}" rel="noopener">${esc(p.license)}</a>` : esc(p.license)) +
   '。縮めて載せています。';
 
-export function initCompare(): void {
+/** sea は、地平線の下を海にするか。戻り値は、それが変わったときに呼ぶ描き直し */
+export function initCompare(sea: () => boolean): () => void {
   const box = $('#phs'),
     det = box.closest('details');
-  if (!det || !PHOTOS.length) return;
+  if (!det || !PHOTOS.length) return () => {};
   let cur = PHOTOS.find((p) => p.id === stored('photo')) ?? PHOTOS[0];
   box.innerHTML =
     `<div class="chips ph-pick" role="group" aria-label="写真">${PHOTOS.map(
@@ -84,7 +85,7 @@ export function initCompare(): void {
       R.traceRays(1 << 21);
       R.finish();
     }
-    R.draw({ proj: cur.proj, fov: cur.fov, az: cur.az, alt: cur.alt, ev: cur.ev, only: false });
+    R.draw({ proj: cur.proj, fov: cur.fov, az: cur.az, alt: cur.alt, ev: cur.ev, only: false, sea: sea() });
     if (R.rays < target) raf = requestAnimationFrame(frame);
   };
   const kick = () => {
@@ -138,4 +139,5 @@ export function initCompare(): void {
   });
   new ResizeObserver(() => kick()).observe(cv);
   show(cur);
+  return kick;
 }

@@ -14,7 +14,9 @@ import { ParamGroup } from '@lib/ui/param';
 import { addRow, mark } from '@lib/ui/reset';
 import { forget, store, stored } from '@lib/ui/store';
 import { initCompare } from './compare';
-import { caption, FIG, type FigHalo, type FigRay, figOf, figureSvg, findRay } from './figure';
+import { figureSvg } from './draw';
+import { caption, FIG, type FigHalo, type FigRay, figOf, findRay } from './figure';
+import { backdrop } from './flock';
 import {
   CHA_MIN,
   CZA_MAX,
@@ -88,6 +90,10 @@ mode2$.set(mode$.value);
 const proj$ = new Choice<'fish' | 'sky' | 'rect'>($('#p-proj'), () => {
   off = { az: 0, alt: 0 };
   later('view', 'lab');
+});
+const gnd$ = new Choice<'snow' | 'sea'>($('#p-gnd'), () => {
+  later('view');
+  redrawCompare();
 });
 const names$ = new Choice<'on' | 'off'>($('#p-names'), () => later('lab'));
 const hsel$ = new Choice<string>($('#p-hsel'), () => later('fig', 'lab'));
@@ -384,7 +390,15 @@ function frame(): void {
     if (dirty.view || resized) {
       dirty.view = false;
       const v = view();
-      R.draw({ proj: v.proj, fov: v.fov, az: v.az, alt: v.alt, ev: G.get('ev'), only: mode$.value === 'only' });
+      R.draw({
+        proj: v.proj,
+        fov: v.fov,
+        az: v.az,
+        alt: v.alt,
+        ev: G.get('ev'),
+        only: mode$.value === 'only',
+        sea: gnd$.value === 'sea',
+      });
       busy.hidden = true;
     }
     stats();
@@ -501,6 +515,10 @@ function drawLabels(): void {
 
 /* ---------- 光路の図 ---------- */
 const figCache = new Map<string, FigRay | null>();
+/** 描いた図の控え。鍵は、図を決めるすべて（ハロ・高度・太陽と月・大きさ） */
+const svgCache = new Map<string, string>();
+/** いま置いている背景。高度を動かす間はほとんど変わらないので、変わったときだけ入れ替える */
+let back = '';
 function drawFigure(): void {
   const h = figOf(hsel$.value),
     e = elev(),
@@ -519,7 +537,7 @@ function drawFigure(): void {
     xn = $('#xnone');
   if (!R2) {
     /* 図と説明は隠しても場所を残す（光線のない高度へ動かしても下を動かさない）。知らせは図の場所に重ねる */
-    xs.innerHTML = '';
+    $('#xs-f').innerHTML = '';
     xs.style.visibility = 'hidden';
     xn.hidden = false;
     xn.textContent = none ?? `この高度では${name}へ向かう光線を見つけられませんでした`;
@@ -531,7 +549,17 @@ function drawFigure(): void {
     xs.style.visibility = '';
     $('#xcap').style.visibility = '';
     xn.hidden = true;
-    xs.innerHTML = figureSvg(R2, $('#fs').classList.contains('fs-on'));
+    const small = $('#fs').classList.contains('fs-on'),
+      b = small ? '' : backdrop(e, moon());
+    if (b !== back) {
+      back = b;
+      $('#xs-b').innerHTML = b;
+    }
+    const sk = `${key}|${moon()}|${small}`,
+      svg = svgCache.get(sk) ?? figureSvg(R2, h.pop, moon(), small);
+    if (svgCache.size >= 200) svgCache.clear();
+    svgCache.set(sk, svg);
+    $('#xs-f').innerHTML = svg;
     xs.setAttribute('aria-label', `${name}の光の通り道`);
     const c = caption(h, R2, moon());
     txt('#ray-path', c.path);
@@ -619,7 +647,7 @@ proj$.root.addEventListener('click', () => queueMicrotask(updateResults));
 const FS_ROWS: [string[], string][] = [
   [['#p-el', '#p-pre', '#p-pop', '#p-ori', '#p-w', '#p-tilt', '#p-ca'], '#fs-t1'],
   [['#p-tau', '#p-rough'], '#fs-t2'],
-  [['#p-proj', '#p-names', '#p-ev'], '#fs-t3'],
+  [['#p-proj', '#p-gnd', '#p-names', '#p-ev'], '#fs-t3'],
 ];
 initFullscreen({
   root: $('#fs'),
@@ -637,5 +665,5 @@ initFullscreen({
   },
 });
 
-initCompare();
+const redrawCompare = initCompare(() => gnd$.value === 'sea');
 later('scene', 'cloud', 'view', 'fig', 'lab');

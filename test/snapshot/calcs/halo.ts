@@ -3,7 +3,8 @@
  * sky（全天図への足し込み）・figure（光路の図の探索・SVG・文）。乱数は種を渡す Rng を場面の中で作る。
  * compare・photos・render・shader（GPU・描画）と client・params は対象外
  */
-import { caption, FIG, faceName, figOf, figureSvg, findRay } from '../../../src/tools/halo/figure';
+import { figureSvg } from '../../../src/tools/halo/draw';
+import { caption, FIG, faceName, figOf, findRay } from '../../../src/tools/halo/figure';
 import {
   altaz,
   around,
@@ -55,7 +56,7 @@ import {
   traceRay,
 } from '../../../src/tools/halo/trace';
 import { cleaned } from '../calc-util';
-import { r9, roundNums, type Scenes, str } from '../support';
+import { r9, type Scenes } from '../support';
 
 const pop = (o: Partial<Population>): Population => ({
   orient: 'random',
@@ -334,6 +335,46 @@ scenes['figure/findRay'] = () =>
       ];
     }),
   );
+/**
+ * 光路の図の要約: 文字と光の折れ点の位置、氷・光・粒のパスの数と面積・色の平均。
+ * 多角形の始まりの頂点は計算の末尾の桁で変わり、文字列のハッシュは環境で揺れるため、並びによらない数にする
+ */
+function drawn(svg: string) {
+  const num = (d: string) => [...d.matchAll(/-?\d+(?:\.\d+)?/g)].map(Number);
+  const part = (re: RegExp) => {
+    let n = 0,
+      area = 0;
+    const col = [0, 0, 0];
+    for (const [tag] of svg.matchAll(re)) {
+      const fill = tag.match(/ fill="([^"]*)"/)?.[1] ?? '',
+        id = fill.match(/^url\(#(\w+)\)$/)?.[1],
+        grad = id ? (svg.match(new RegExp(`id="${id}".*?</linearGradient>`))?.[0] ?? '') : '',
+        hexes = id ? [...grad.matchAll(/stop-color="(#\w{6})"/g)].map((m) => m[1]) : [fill],
+        rgb = hexes.map((h) => (h[0] === '#' ? [1, 3, 5].map((i) => Number.parseInt(h.slice(i, i + 2), 16)) : num(h)));
+      for (const sub of (tag.match(/ d="([^"]*)"/)?.[1] ?? '').split('M').slice(1)) {
+        const p = num(sub);
+        let a = 0;
+        for (let i = 0; i < p.length; i += 2) a += p[i] * p[(i + 3) % p.length] - p[i + 1] * p[(i + 2) % p.length];
+        a = Math.abs(a) / 2;
+        n++;
+        area += a;
+        for (const c of rgb) for (let k = 0; k < 3; k++) col[k] += (a * c[k]) / rgb.length;
+      }
+    }
+    return { n, area, col: col.map((c) => c / (area || 1)) };
+  };
+  return {
+    texts: [...svg.matchAll(/<text[^>]* x="([^"]*)" y="([^"]*)"[^>]*>([^<]*)</g)].map((m) => [
+      m[3],
+      Number(m[1]),
+      Number(m[2]),
+    ]),
+    rays: [...svg.matchAll(/<path class="(xin|xray|xout|xar1?)" d="([^"]*)"/g)].map((m) => [m[1], ...num(m[2])]),
+    ice: part(/<path d="[^"]*" fill="[^"]*" stroke="[^"]*"\/>/g),
+    light: part(/<path data-i="[^>]*>/g),
+    grains: part(/<path class="xgr"[^>]*>/g),
+  };
+}
 scenes['figure/figureSvg・caption'] = () =>
   Object.fromEntries(
     FIG.map((f) => {
@@ -342,8 +383,8 @@ scenes['figure/figureSvg・caption'] = () =>
       return [
         f.k,
         {
-          svg: str(roundNums(figureSvg(R))),
-          small: str(roundNums(figureSvg(R, true))),
+          svg: drawn(figureSvg(R, f.pop, false)),
+          small: drawn(figureSvg(R, f.pop, false, true)),
           cap: caption(f, R, false),
           moon: caption(f, R, true).text,
         },

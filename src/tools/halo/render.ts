@@ -7,7 +7,18 @@ import { cmf, xyzToRgb } from '@lib/gfx/color';
 import { createFullscreenTriangle, getGL2 } from '@lib/gfx/gl';
 import { discardProgram, programReady, startProgram } from '@lib/gfx/gl-program';
 import { AOD, apparent, groundT, MAX_POP, moonRatio } from './scene';
-import { FULL_VERT, MS_FRAG, MS_H, MS_W, SHOW_FRAG, SKY_FRAG, TRACE_FRAG, TRACE_VERT } from './shader';
+import {
+  FULL_VERT,
+  MS_FRAG,
+  MS_H,
+  MS_W,
+  SHOW_FRAG,
+  SKY_FRAG,
+  TRACE_FRAG,
+  TRACE_VERT,
+  TREE_FRAG,
+  TREE_N,
+} from './shader';
 import { dims, type Orient, type Population } from './trace';
 
 const ORIENT: Record<Orient, number> = { random: 0, plate: 1, column: 2, parry: 3, lowitz: 4 };
@@ -54,6 +65,8 @@ export interface View {
   /** 露出の補正 [EV] */
   ev: number;
   only: boolean;
+  /** 地平線の下を海にする（偽なら雪原） */
+  sea: boolean;
 }
 
 interface Prog {
@@ -82,6 +95,7 @@ export class HaloRenderer {
   private illTex: WebGLTexture;
   private skyFb: WebGLFramebuffer;
   private msTex: WebGLTexture;
+  private treeTex: WebGLTexture;
   private quad: WebGLVertexArrayObject;
   private empty: WebGLVertexArrayObject;
   /** 作った物。準備に失敗したときと、コンストラクタが途中で投げたときに、作ってある分を消す */
@@ -148,12 +162,15 @@ export class HaloRenderer {
       gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, this.illTex, 0);
       gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
       this.msTex = tex(MS_W, MS_H, gl.RGBA16F, gl.LINEAR);
+      this.treeTex = tex(TREE_N, TREE_N, gl.RGBA32F, gl.NEAREST);
+      const treeTmp = tex(TREE_N, TREE_N, gl.RGBA32F, gl.NEAREST);
       const tri = createFullscreenTriangle(gl);
       this.quad = keep(this.made.vaos, tri.vao);
       keep(this.made.bufs, tri.buf);
       this.empty = keep(this.made.vaos, gl.createVertexArray());
       const ms = this.program(FULL_VERT, MS_FRAG);
-      const progs = [this.trace, this.sky, this.show, ms];
+      const tree = this.program(FULL_VERT, TREE_FRAG);
+      const progs = [this.trace, this.sky, this.show, ms, tree];
       /* 1 本が失敗しても、ほかの終わりまで待ってから後始末する（待たずに消すと、まだ作っている途中のものを消す） */
       this.ready = Promise.allSettled(progs.map((pr) => programReady(gl, pr.p))).then((rs) => {
         const ng = rs.find((r): r is PromiseRejectedResult => r.status === 'rejected');
@@ -165,6 +182,7 @@ export class HaloRenderer {
           gl.useProgram(this.trace.p);
           gl.uniform1i(this.loc(this.trace, 'uNB'), 17);
           this.multiScatter(ms);
+          this.trees(tree, treeTmp);
           this.clear();
         } catch (e) {
           this.release();
@@ -211,6 +229,29 @@ export class HaloRenderer {
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.deleteFramebuffer(fb);
+    discardProgram(gl, pr.p);
+  }
+
+  /** 雪原の木の表（木の場所は変わらないので最初に 1 回だけ）。tmp は途中の描き先で、使い終えたら消す */
+  private trees(pr: Prog, tmp: WebGLTexture): void {
+    const gl = this.gl,
+      fb = gl.createFramebuffer(),
+      to = [this.treeTex, tmp, this.treeTex];
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+    gl.viewport(0, 0, TREE_N, TREE_N);
+    gl.useProgram(pr.p);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.uniform1i(this.loc(pr, 'uTree'), 0);
+    gl.bindVertexArray(this.quad);
+    for (let i = 0; i < 3; i++) {
+      gl.bindTexture(gl.TEXTURE_2D, i ? to[i - 1] : null);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, to[i], 0);
+      gl.uniform1i(this.loc(pr, 'uPass'), i);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.deleteFramebuffer(fb);
+    gl.deleteTexture(tmp);
     discardProgram(gl, pr.p);
   }
 
@@ -401,7 +442,11 @@ export class HaloRenderer {
     gl.activeTexture(gl.TEXTURE2);
     gl.bindTexture(gl.TEXTURE_2D, this.illTex);
     gl.uniform1i(this.loc(pr, 'uIll'), 2);
+    gl.activeTexture(gl.TEXTURE3);
+    gl.bindTexture(gl.TEXTURE_2D, this.treeTex);
+    gl.uniform1i(this.loc(pr, 'uTree'), 3);
     gl.uniform1i(this.loc(pr, 'uN'), this.N);
+    gl.uniform1i(this.loc(pr, 'uSea'), Number(v.sea));
     gl.uniform4f(this.loc(pr, 'uView'), v.proj, v.fov * D2R, v.az * D2R, v.alt * D2R);
     gl.uniform1f(this.loc(pr, 'uAspect'), H / W);
     gl.uniform1f(this.loc(pr, 'uElev'), s.elev * D2R);
