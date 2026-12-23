@@ -1,4 +1,4 @@
-/* エンジンのページだけのスタイル（共通は src/styles/site.css） */
+/* エンジンのページだけのスタイル（共通は src/styles/site.css、走行の表示とパッドは src/styles/drive.css） */
 
 /* 枠の並び。スマホは エンジン → 運転 → エンジンとマフラー → トルクと出力 → 筒内の圧力 → 音の波形 → 計算結果 → 式 → 出典。
    PC は上に エンジン（全幅）、左の列に 運転・エンジンとマフラー、右の列に トルクと出力・筒内の圧力・音の波形・計算結果、その下に 式・出典（全幅） */
@@ -8,38 +8,17 @@
   .a-eng{grid-area:eng}
 }
 
-/* 走行の表示: ギア・変速のボタン・速度・走行距離 */
-.drv{display:grid;grid-template-columns:auto auto 1fr 1fr;align-items:center;gap:6px 14px;margin:10px 8px 0;padding:8px 10px;border:1px solid var(--line);border-radius:6px}
-.drv-l{display:block;font-size:11.5px;color:var(--ink-3)}
-.drv b{font:700 24px/1.1 var(--mono);color:var(--ink)}
-.drv-g b{display:inline-block;min-width:1.4em;text-align:center}
-.drv-s{display:flex;gap:4px}
-.drv-s .tg{min-width:40px;justify-content:center}
-.drv .u{margin-left:4px;font:500 12px var(--mono);color:var(--ink-3)}
-.drv[hidden]{display:none}
+.en-aux{display:flex;align-items:center;gap:6px}
 /* 燃料と燃費は、速度と走行距離の下にそろえる */
 .drv-fu{grid-column:3}.drv-fe{grid-column:4}
 /* 4 列は、枠の中身が 309px・枠が 329px 必要で、画面の幅 409px 未満では収まらない（320px・360px では文書が 369px へあふれ、375px・390px では枠の外へ出る）。表にある幅 420px 以下で 2 列に組み直す */
 @media (--max-420){
-  .drv{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px}
+  .a-run .drv{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px}
   .drv-fu,.drv-fe{grid-column:auto}
 }
-/* スロットルのパッド: 押している間だけ、押した位置（右ほど大きく）まで開く。地と塗りは数値欄（.sc）と同じ。右に「固定」 */
-.thr-row{display:flex;align-items:stretch;gap:6px;margin:10px 8px 0}
-.thr-row .thr{flex:1;margin:0}
-.thr-lk{display:inline-flex;align-items:center;gap:6px}
-.thr.brk{height:44px}
-.thr.brk .thr-t{top:13px}
-.thr{position:relative;height:64px;margin:10px 8px 0;border:1px solid var(--line-2);border-radius:6px;background:var(--inset);overflow:hidden;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
-.thr:hover,.thr.on{border-color:var(--ink-3)}
-.thr:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
-.thr-f{position:absolute;top:0;bottom:0;left:0;width:0;background:color-mix(in srgb,var(--ink-2) 22%,transparent);pointer-events:none}
+/* 運転のパネルのスロットルのパッドだけにある、押した位置の線・目盛り・キーの案内（共通は styles/drive.css） */
 .thr-c{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--ink-2);pointer-events:none}
 .thr-k i{position:absolute;bottom:0;width:1px;height:8px;background:var(--ink-3)}
-.thr-l{position:absolute;left:6px;right:6px;bottom:10px;display:flex;justify-content:space-between;font:500 10.5px var(--mono);color:var(--ink-3);pointer-events:none}
-.thr-l b{font-weight:500}
-.thr-t{position:absolute;left:0;right:0;top:12px;text-align:center;font:500 12.5px var(--mono);color:var(--ink-2);pointer-events:none}
-.thr.on .thr-t{color:var(--ink)}
 .thr-h{margin:6px 8px 0;font-size:12px;color:var(--ink-3)}
 kbd{font:500 11px var(--mono);padding:0 4px;border:1px solid var(--line-2);border-radius:3px}
 

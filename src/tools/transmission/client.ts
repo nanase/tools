@@ -11,17 +11,15 @@ import { activates } from '@lib/audio/gesture';
 import { SfxBank } from '@lib/audio/sfx-bank';
 import { dbToAmp } from '@lib/num/db';
 import { initToolPage } from '@lib/page/tool-page';
-import { widthQuery } from '@lib/ui/breakpoints';
 import { Choice } from '@lib/ui/choice';
 import { asleep } from '@lib/ui/device';
 import { $, $$, esc, setText } from '@lib/ui/dom';
+import { bindFloatPanel } from '@lib/ui/float-panel';
 import { frameLoop } from '@lib/ui/frame-loop';
 import { initFullscreen } from '@lib/ui/fullscreen';
 import { reserveHeight } from '@lib/ui/keep-height';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
-import { store } from '@lib/ui/store';
-import { storedBoolean } from '@lib/ui/stored';
 import { onThemeChange } from '@lib/ui/theme';
 import { drawDrum } from './drum';
 import { cfLabel, fmt, type Hit, hitsOf, mpLabel, readColors, type View } from './fig';
@@ -30,7 +28,6 @@ import { clamp, Driver, DT, Model, REC_DT, type Rec, RPM, record, SCENES, type S
 import { drawSection } from './section';
 import { makeSfx, type SfxKind } from './sfx';
 import { drawSide } from './side';
-import { sndNotice } from './snd-notice';
 
 initToolPage();
 
@@ -173,8 +170,8 @@ function toScene(): void {
 }
 const autoBtn = $<HTMLButtonElement>('#tm-auto'),
   lockBtns = $$<HTMLButtonElement>('#tm-lock, #tm-fl-lock'),
-  flBtn = $<HTMLButtonElement>('#tm-flb'),
-  fl = $('#tm-fl');
+  /* 操作盤: 運転のパネルを小さくした窓を右下に浮かべる */
+  fl = bindFloatPanel('tm-fl', { key: 'tm-float', msg: $('#tm-sndmsg') });
 /** 指を離すまで同じ要素で受ける（取れないときは受けないまま続ける） */
 const capture = (el: Element, id: number) => {
   try {
@@ -222,32 +219,17 @@ for (const b of lockBtns)
     for (const x of lockBtns) syncTg(x, S.lock);
     if (!S.lock) m.thr = 0;
   });
-/* 音の知らせは、操作盤が出ている間は操作盤の中に出す（音の枠が画面の外でも見える） */
-const sndNote = sndNotice($('#tm-sndmsg'), $('#tm-fl-sndmsg'), () => !fl.hidden);
-/* 操作盤: 運転の枠を小さくした窓を右下に浮かべる。開閉は保存する（初めは広い画面で開く） */
-function setFloat(on: boolean, save = true): void {
-  fl.hidden = !on;
-  sndNote.sync();
-  flBtn.setAttribute('aria-pressed', String(on));
-  if (save) store('tm-float', on);
-}
-{
-  setFloat(storedBoolean('tm-float') ?? widthQuery('--pc').matches, false);
-}
-flBtn.addEventListener('click', () => setFloat(fl.hasAttribute('hidden')));
-$('#tm-fl-x').addEventListener('click', () => setFloat(false));
 /* 全画面: 3 つの図で画面を埋め、操作盤を右下の浮かぶ枠へ移す。閉じたら操作盤の開閉を元に戻す */
 {
   let flWas = false;
   initFullscreen({
     root: $('.tm-tri'),
     btn: $<HTMLButtonElement>('#tm-fs'),
-    pop: () => [fl],
+    pop: () => [fl.el],
     popTitle: '操作盤',
     change: (on) => {
-      if (on) flWas = !fl.hidden;
-      fl.hidden = on ? false : !flWas;
-      sndNote.sync();
+      if (on) flWas = fl.shown;
+      fl.show(on || flWas);
     },
   });
 }
@@ -671,7 +653,7 @@ let sndBusy = false;
 async function sndOn(): Promise<void> {
   if (S.snd || sndBusy) return;
   sndBusy = true;
-  sndNote.say('');
+  fl.say('');
   /* 効果音の AudioContext も、操作の処理の中で最初の await より前に作って動かす（iPhone の Safari） */
   if (ACtor) {
     sfx ??= new ACtor();
@@ -679,7 +661,7 @@ async function sndOn(): Promise<void> {
   }
   try {
     if (!(await audio.ready())) {
-      sndNote.say('この環境では音を鳴らせません');
+      fl.say('この環境では音を鳴らせません');
       void sfx?.suspend();
       return;
     }

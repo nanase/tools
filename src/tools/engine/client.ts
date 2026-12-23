@@ -14,7 +14,8 @@ import { ampDb, dbToAmp } from '@lib/num/db';
 import { comma } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
-import { $, svgEl, writeHtml } from '@lib/ui/dom';
+import { $, $$, setText, svgEl, writeHtml } from '@lib/ui/dom';
+import { bindFloatPanel } from '@lib/ui/float-panel';
 import { frameLoop } from '@lib/ui/frame-loop';
 import { ParamGroup } from '@lib/ui/param';
 import { DV, SW } from '@lib/ui/scope';
@@ -115,7 +116,8 @@ const setLoad = (v: 'drive' | 'hold') => {
   mode = v;
   /* 使わない項目は隠す: 回転数は回転数固定だけ、勾配・ギアと速度・ブレーキ・積載重量・変速のキーは走行だけ */
   $('#p-n').hidden = v !== 'hold';
-  for (const id of ['#p-slope', '#drv', '#brk', '#g-run', '#h-drv']) $(id).hidden = v !== 'drive';
+  for (const el of $$('#p-slope, #drv, #g-run, #h-drv, [data-pad=brk], #en-fl :is(.drv-g, .drv-s, .drv-v)'))
+    el.hidden = v !== 'drive';
   audio.set({ mode, rpm: rpmSet });
 };
 const loadC = new Choice<'drive' | 'hold'>($('#p-load'), setLoad);
@@ -208,11 +210,12 @@ function rebuild(): void {
 }
 
 /* ---------- 運転 ---------- */
-const runBtn = $('#runBtn'),
-  sndMsg = $('#snd-msg');
+const runBtns = $$('#runBtn, #en-fl-run'),
+  /* 操作盤: 運転のパネルを小さくした窓を右下に浮かべる。ボタンとパッドは運転のパネルと同じ状態を持つ */
+  float = bindFloatPanel('en-fl', { key: 'en-float', msg: $('#snd-msg') });
 function setRun(on: boolean): void {
   running = on;
-  runBtn.setAttribute('aria-pressed', String(on));
+  for (const b of runBtns) b.setAttribute('aria-pressed', String(on));
 }
 /** 掛けている途中（音の準備を待つ間に何度押されても、掛けるのは 1 回） */
 let starting: Promise<boolean> | null = null;
@@ -220,9 +223,9 @@ let starting: Promise<boolean> | null = null;
 function startRun(): Promise<boolean> {
   if (running) return Promise.resolve(true);
   starting ??= (async () => {
-    sndMsg.textContent = '';
+    float.say('');
     if (!(await audio.ready())) {
-      sndMsg.textContent = 'この環境では音を鳴らせません';
+      float.say('この環境では音を鳴らせません');
       return false;
     }
     if (!running) {
@@ -235,15 +238,16 @@ function startRun(): Promise<boolean> {
   });
   return starting;
 }
-runBtn.addEventListener('click', () => {
-  if (running) {
-    audio.stop();
-    setRun(false);
-    stat = null;
-    return;
-  }
-  void startRun();
-});
+for (const b of runBtns)
+  b.addEventListener('click', () => {
+    if (running) {
+      audio.stop();
+      setRun(false);
+      stat = null;
+      return;
+    }
+    void startRun();
+  });
 /** 止まっているとき、スロットルや変速を押したらエンジンを掛ける（利用者の操作のときだけ） */
 const autoRun = (e: Event): Promise<boolean> => (activates(e) ? startRun() : Promise.resolve(running));
 audio.onStat = (m) => {
@@ -253,79 +257,102 @@ audio.onStat = (m) => {
 /* ---------- スロットルのパッド ---------- */
 /* 押している間だけ、押した位置（右ほど大きく）まで開く。離すと「離したときの開き」へ戻る。
    実物のグリップのように、全閉から全開まで 0.15 s、全開から全閉まで 0.1 s かけて動かす（毎フレームの frame で） */
-const thr = $('#thr'),
-  thrF = $('#thr-f'),
-  thrC = $('#thr-c'),
-  thrT = $('#thr-t'),
-  HINT = thrT.textContent ?? '';
+/** 運転のパネルと操作盤のパッド。どれを押しても同じ値を動かし、すべてに同じ開きを出す */
+interface Pad {
+  el: HTMLElement;
+  fill: HTMLElement;
+  name: HTMLElement;
+  /** 押している間だけ名前の代わりに出す数値（操作盤だけ） */
+  num: HTMLElement | null;
+  /** 押していないときの名前 */
+  hint: string;
+}
+const padsOf = (kind: 'thr' | 'brk'): Pad[] =>
+  $$(`[data-pad=${kind}]`).map((el) => {
+    const name = $('.thr-t', el);
+    return {
+      el,
+      fill: $('.thr-f', el),
+      name,
+      num: el.querySelector<HTMLElement>('.thr-v'),
+      hint: name.textContent ?? '',
+    };
+  });
+const thrPads = padsOf('thr'),
+  brkPads = padsOf('brk'),
+  thrC = $('#thr-c');
+const setOn = (pads: Pad[], on: boolean) => {
+  for (const p of pads) p.el.classList.toggle('on', on);
+};
+/** 押した位置（0〜1、右ほど大きい） */
+const at = (el: HTMLElement, e: PointerEvent) => {
+  const r = el.getBoundingClientRect();
+  return Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+};
 let target = 0,
   held = false,
   /** 固定（離しても開きを保つ）と、その開き [%] */
   locked = false,
   lockVal = 0;
-const lockBtn = $('#lockBtn');
-lockBtn.addEventListener('click', () => {
-  locked = !locked;
-  lockVal = locked ? thCur : 0;
-  lockBtn.setAttribute('aria-pressed', String(locked));
-});
+const lockBtns = $$('#lockBtn, #en-fl-lock');
+for (const b of lockBtns)
+  b.addEventListener('click', () => {
+    locked = !locked;
+    lockVal = locked ? thCur : 0;
+    for (const x of lockBtns) x.setAttribute('aria-pressed', String(locked));
+  });
 const press = (v: number) => {
   held = true;
   target = v;
-  thr.classList.add('on');
+  setOn(thrPads, true);
   thrC.hidden = false;
   thrC.style.left = `${v}%`;
 };
 const release = () => {
   if (held && locked) lockVal = target;
   held = false;
-  thr.classList.remove('on');
+  setOn(thrPads, false);
   thrC.hidden = true;
 };
-const at = (e: PointerEvent) => {
-  const r = thr.getBoundingClientRect();
-  return Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * 100;
-};
-thr.addEventListener('pointerdown', (e) => {
-  thr.setPointerCapture(e.pointerId);
-  press(at(e));
-  void autoRun(e);
-});
-thr.addEventListener('pointermove', (e) => {
-  if (held && thr.hasPointerCapture(e.pointerId)) press(at(e));
-});
-/* 指で押したときは、離したときにエンジンを掛ける（lib/audio/gesture.ts） */
-thr.addEventListener('pointerup', (e) => {
-  release();
-  void autoRun(e);
-});
-thr.addEventListener('pointercancel', release);
+for (const { el: thr } of thrPads) {
+  thr.addEventListener('pointerdown', (e) => {
+    thr.setPointerCapture(e.pointerId);
+    press(at(thr, e) * 100);
+    void autoRun(e);
+  });
+  thr.addEventListener('pointermove', (e) => {
+    if (held && thr.hasPointerCapture(e.pointerId)) press(at(thr, e) * 100);
+  });
+  /* 指で押したときは、離したときにエンジンを掛ける（lib/audio/gesture.ts） */
+  thr.addEventListener('pointerup', (e) => {
+    release();
+    void autoRun(e);
+  });
+  thr.addEventListener('pointercancel', release);
+}
 /* ブレーキのパッド: 押している間だけ、押した位置（右ほど強く）でかける */
-const brk = $('#brk'),
-  brkF = $('#brk-f'),
-  brkT = $('#brk-t'),
-  BHINT = brkT.textContent ?? '';
 let brTarget = 0,
   brHeld = false;
-const brAt = (e: PointerEvent) => {
-  const r = brk.getBoundingClientRect();
-  return Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
-};
-brk.addEventListener('pointerdown', (e) => {
-  brk.setPointerCapture(e.pointerId);
+const brPress = (v: number) => {
   brHeld = true;
-  brTarget = brAt(e);
-  brk.classList.add('on');
-});
-brk.addEventListener('pointermove', (e) => {
-  if (brHeld && brk.hasPointerCapture(e.pointerId)) brTarget = brAt(e);
-});
+  brTarget = v;
+  setOn(brkPads, true);
+};
 const brRelease = () => {
   brHeld = false;
-  brk.classList.remove('on');
+  setOn(brkPads, false);
 };
-brk.addEventListener('pointerup', brRelease);
-brk.addEventListener('pointercancel', brRelease);
+for (const { el: brk } of brkPads) {
+  brk.addEventListener('pointerdown', (e) => {
+    brk.setPointerCapture(e.pointerId);
+    brPress(at(brk, e));
+  });
+  brk.addEventListener('pointermove', (e) => {
+    if (brHeld && brk.hasPointerCapture(e.pointerId)) brPress(at(brk, e));
+  });
+  brk.addEventListener('pointerup', brRelease);
+  brk.addEventListener('pointercancel', brRelease);
+}
 /* 変速。止まっているときは、エンジンを掛けてから変速する */
 const shift = (dir: 1 | -1) => {
   if (running && mode === 'drive') audio.shift(dir);
@@ -338,8 +365,7 @@ const shiftBy = (e: Event, dir: 1 | -1) => {
       if (ok) shift(dir);
     });
 };
-$('#upBtn').addEventListener('click', (e) => shiftBy(e, 1));
-$('#dnBtn').addEventListener('click', (e) => shiftBy(e, -1));
+for (const b of $$('[data-ped]')) b.addEventListener('click', (e) => shiftBy(e, b.dataset.ped === '1' ? 1 : -1));
 /* キーボード: Space で全開、1〜9 で 10〜90 %、0 で 100 %（押している間）。入力欄・ボタン・ほかのスライダにいるときは使わない */
 let key = '';
 const keyVal = (e: KeyboardEvent): number | null =>
@@ -351,7 +377,7 @@ document.addEventListener('keydown', (e) => {
     e.ctrlKey ||
     e.metaKey ||
     e.altKey ||
-    (t instanceof Element && t.closest('input,select,textarea,button,summary,[role="slider"]:not(#thr):not(#brk)'))
+    (t instanceof Element && t.closest('input,select,textarea,button,summary,[role="slider"]:not([data-pad])'))
   )
     return;
   if (e.code === 'ArrowUp' || e.code === 'ArrowDown') {
@@ -361,9 +387,7 @@ document.addEventListener('keydown', (e) => {
   }
   if (e.code === 'KeyB') {
     e.preventDefault();
-    brHeld = true;
-    brTarget = 1;
-    brk.classList.add('on');
+    brPress(1);
     return;
   }
   const v = keyVal(e);
@@ -595,13 +619,18 @@ function drawWave(): void {
 const vdM3 = () => (Math.PI / 4) * spec.bore ** 2 * spec.stroke;
 /** ガソリンの密度 [kg/L] */
 const FUEL_RHO = 0.74;
+/** 運転のパネルと操作盤の数値をまとめて替える */
+const setAll = (k: 'gear' | 'kmh' | 'rpm', v: string) => {
+  for (const el of $$(`[data-o=${k}]`)) setText(el, v);
+};
 function showStat(): void {
   const m = running ? stat : null,
     s = m?.s;
   const set = (id: string, h: string) => writeHtml(`#${id}`, h);
   if (!m || !s) {
-    $('#d-g').textContent = 'N';
-    $('#d-v').textContent = '0.0';
+    setAll('gear', 'N');
+    setAll('kmh', '0.0');
+    setAll('rpm', '0');
     $('#d-fu').textContent = '0.000';
     $('#d-fe').textContent = '—';
     for (const id of [
@@ -632,8 +661,9 @@ function showStat(): void {
     P = (T * n * Math.PI) / 30 / 1000;
   const kmh = m.v * 3.6,
     gearT = m.shifting ? '–' : m.gear === 0 ? 'N' : String(m.gear);
-  $('#d-g').textContent = gearT;
-  $('#d-v').textContent = fx(kmh, 1);
+  setAll('gear', gearT);
+  setAll('kmh', fx(kmh, 1));
+  setAll('rpm', grp(n));
   $('#d-d').textContent = fx(m.dist / 1000, 2);
   /* 使った燃料 [L]（ガソリンの密度 0.74 kg/L）と燃費（走行距離 ÷ 使った燃料。少ないうちは出さない） */
   const fuelL = m.fuel / FUEL_RHO;
@@ -686,30 +716,37 @@ const readPipes = (): number[][] => {
   const row = (at: (q: number) => number) => Array.from({ length: PIPE_N + 1 }, (_, k) => at(k / PIPE_N) / 1000);
   return [row((q) => vis.inn.pressureAt(0, q)), ...spec.exhaust.map((_, i) => row((q) => vis.ex.pressureAt(i, q)))];
 };
+/** パッドの塗りと数値を、今の開き v [%] に合わせる */
+function showPad(p: Pad, v: number, said: string): void {
+  p.fill.style.width = `${v}%`;
+  p.el.setAttribute('aria-valuenow', String(Math.round(v)));
+  p.el.setAttribute('aria-valuetext', said);
+  if (p.num) setText(p.num, `${Math.round(v)} %`);
+}
 function frame(dt: number, t: number): void {
   /* スロットル: パッドを押している間はその位置、離したら「離したときの開き」へ */
   const goal = held ? target : locked ? lockVal : 0,
     prev = thCur;
   thCur = goal > thCur ? Math.min(goal, thCur + (100 / 0.15) * dt) : Math.max(goal, thCur - (100 / 0.1) * dt);
-  thrF.style.width = `${thCur}%`;
-  thr.setAttribute('aria-valuenow', String(Math.round(thCur)));
-  thr.setAttribute('aria-valuetext', thCur < 0.5 ? '全閉' : `${Math.round(thCur)} %`);
-  thrT.textContent = locked
-    ? `固定 ${Math.round(held ? target : lockVal)} %`
-    : held || thCur >= 0.5
-      ? `スロットル ${Math.round(thCur)} %`
-      : running
-        ? HINT
-        : '「運転」を押すとエンジンが掛かります';
+  const thP = `${Math.round(thCur)} %`,
+    thOpen = held || thCur >= 0.5;
+  for (const p of thrPads) {
+    showPad(p, thCur, thCur < 0.5 ? '全閉' : thP);
+    /* 操作盤のパッドは狭いので、名前と開きの数値を並べず、始動の案内も出さない */
+    const rest = p.num || running ? p.hint : '「運転」を押すとエンジンが掛かります';
+    if (locked) setText(p.name, `固定 ${Math.round(held ? target : lockVal)} %`);
+    else setText(p.name, thOpen && !p.num ? `スロットル ${thP}` : rest);
+  }
   if (thCur !== prev && running) audio.set({ throttle: thCur / 100 });
   /* ブレーキ: かけるのは 0.1 s、離すのは 0.05 s で全域 */
   const bGoal = brHeld ? brTarget : 0,
     bPrev = brCur;
   brCur = bGoal > brCur ? Math.min(bGoal, brCur + dt / 0.1) : Math.max(bGoal, brCur - dt / 0.05);
-  brkF.style.width = `${brCur * 100}%`;
-  brk.setAttribute('aria-valuenow', String(Math.round(brCur * 100)));
-  brk.setAttribute('aria-valuetext', brCur < 0.005 ? 'なし' : `${Math.round(brCur * 100)} %`);
-  brkT.textContent = brHeld || brCur >= 0.005 ? `ブレーキ ${Math.round(brCur * 100)} %` : BHINT;
+  const brP = `${Math.round(brCur * 100)} %`;
+  for (const p of brkPads) {
+    showPad(p, brCur * 100, brCur < 0.005 ? 'なし' : brP);
+    if (!p.num) setText(p.name, brHeld || brCur >= 0.005 ? `ブレーキ ${brP}` : p.hint);
+  }
   if (brCur !== bPrev && running) audio.set({ brake: brCur });
   /* 図の模型: 音の回転数に合わせ、スローなら 1/slow の速さで進める */
   const reads: number[][][] = [];

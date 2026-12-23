@@ -1,6 +1,6 @@
 /**
  * 残響のページの入口: 部屋（寸法・面の材料・音源と聞き手）→ 鏡像（図はメインスレッド、応答と指標は Worker）
- * → 上から見た部屋の波面と反射の経路・インパルス応答のグラフ・残響時間と指標 → 乾いた音に畳み込んで聞く
+ * → 部屋の波面と反射の経路・インパルス応答のグラフ・残響時間と指標 → 乾いた音に畳み込んで聞く
  */
 
 import { onPick, pickAct } from '@lib/audio/gesture';
@@ -54,6 +54,8 @@ const N_VIEW = 6000;
 type Mut = { dim: Vec3; mat: Record<Face, string>; src: Vec3; rcv: Vec3 };
 const copy = (r: Room): Mut => ({ dim: [...r.dim], mat: { ...r.mat }, src: [...r.src], rcv: [...r.rcv] });
 let room: Mut = copy(presetOf('class').room);
+/** 家具の見せ方: 最後に選んだ部屋の例 */
+let kind = 'class';
 let ac: Acoustics = acoustics(room);
 
 /** 波面を動かす 1 周の長さ [s]: 閉じた部屋は平均自由行程の 5 倍、開いた空間は遠い壁まで往復 */
@@ -122,6 +124,7 @@ function applyPreset(v: string): void {
   const p = PRESETS.find((x) => x.v === v);
   if (!p) return;
   room = copy(p.room);
+  kind = p.v;
   const vals: Record<Key, number> = {
     W: room.dim[0],
     D: room.dim[1],
@@ -229,7 +232,7 @@ function setAspect(): void {
 }
 
 function draw(): void {
-  rv = drawRoom(top, { room, im: IMV, t: S.t, glow: 0.18 * tLoop(room), pick: S.pick, hot: S.hot });
+  rv = drawRoom(top, { room, im: IMV, t: S.t, glow: 0.18 * tLoop(room), pick: S.pick, hot: S.hot, kind, redraw: draw });
   const T = IR ? (zoomCh.value === 'all' ? IR.h.length / IR.fs : earlyT(IR)) : 0.1;
   iv = drawIR(irc, IR, { T, t: S.t, pick: S.pick >= 0 ? IMV.t[S.pick] : null });
   status();
@@ -321,9 +324,9 @@ addEventListener('resize', draw);
 const near = (px: number, py: number, rad: number): 'src' | 'rcv' | null => {
   if (!rv) return null;
   let best: 'src' | 'rcv' | null = null,
-    bd = rad;
+    bd = Math.max(rad, rv.reach);
   for (const k of ['rcv', 'src'] as const) {
-    const d = Math.hypot(rv.X(room[k][0]) - px, rv.Y(room[k][1]) - py);
+    const d = Math.hypot(rv.pt(room[k])[0] - px, rv.pt(room[k])[1] - py);
     if (d < bd) {
       bd = d;
       best = k;
@@ -365,7 +368,7 @@ top.addEventListener('pointermove', (e) => {
     return;
   }
   top.style.cursor = 'grabbing';
-  moveTo(drag, rv.ix(x), rv.iy(y));
+  moveTo(drag, ...rv.at(x, y, room[drag][2]));
 });
 const up = () => {
   if (!drag) return;

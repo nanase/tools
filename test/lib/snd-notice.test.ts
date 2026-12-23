@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { sndNotice } from '../src/tools/transmission/snd-notice';
+import { sndNotice } from '../../src/lib/ui/snd-notice';
 
 /** textContent だけを持つ要素の代わり */
 const el = () => ({ textContent: '' }) as unknown as HTMLElement;

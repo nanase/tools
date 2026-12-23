@@ -1,14 +1,18 @@
 /**
- * 残響のページの図（canvas）: 上から見た部屋（波面・反射の経路・音源と聞き手）と、インパルス応答のグラフ。
+ * 残響のページの図（canvas）: 部屋（波面・反射の経路・音源と聞き手）と、インパルス応答のグラフ。
+ * 部屋は正面の壁を外した立体の模型で、WebGL2 が使えない環境では上から見た線の図にする。
  * 色はページの色の変数から読む
  */
 
 import { pixelRatio, resizeCanvas } from '@lib/gfx/canvas';
+import { parseRgb } from '@lib/gfx/color';
 import { ampDb } from '@lib/num/db';
 import { cssVars, onThemeChange } from '@lib/ui/theme';
 import { fronts, type Images, path } from './image';
 import { EARLY_S } from './ir';
-import { C0, type Face, materialOf, NB, OPEN, type Room } from './room';
+import { C0, type Face, materialOf, NB, OPEN, type Room, type Vec3 } from './room';
+import type { RGB } from './solid';
+import { type Shot, Stage } from './stage';
 
 /** 色（テーマが変わるたびに読み直す） */
 interface Pal {
@@ -24,6 +28,8 @@ interface Pal {
   screen: string;
   sans: string;
   mono: string;
+  /** 暗い配色か */
+  night: boolean;
 }
 let pal: Pal | null = null;
 function colors(): Pal {
@@ -42,6 +48,7 @@ function colors(): Pal {
     screen: v('--screen'),
     sans: v('--sans'),
     mono: v('--mono'),
+    night: v('--rv-night') === '1',
   };
   return pal;
 }
@@ -64,22 +71,16 @@ function fitCanvas(cv: HTMLCanvasElement): number {
   return dpr;
 }
 
-/* ---------- 上から見た部屋 ---------- */
+/* ---------- 部屋 ---------- */
 
 /** 部屋の座標 [m] と canvas の画素の対応 */
 export interface RoomView {
-  k: number;
-  X: (x: number) => number;
-  Y: (y: number) => number;
-  ix: (px: number) => number;
-  iy: (py: number) => number;
-}
-function roomView(W: number, H: number, r: Room, pad: number): RoomView {
-  const [Lx, Ly] = r.dim,
-    k = Math.min((W - 2 * pad) / Lx, (H - 2 * pad) / Ly),
-    ox = (W - Lx * k) / 2,
-    oy = (H + Ly * k) / 2;
-  return { k, X: (x) => ox + x * k, Y: (y) => oy - y * k, ix: (px) => (px - ox) / k, iy: (py) => (oy - py) / k };
+  /** 位置の画素 */
+  pt: (q: Vec3) => [number, number];
+  /** 高さ z の水平面の上で、画素が指す位置 */
+  at: (px: number, py: number, z: number) => [number, number];
+  /** 音源と聞き手の見た目の半径 [画素]（つかめる広さに使う） */
+  reach: number;
 }
 
 /** 壁の描き方: 500 Hz の吸音率で 硬い・中・吸う・開放 */
@@ -104,17 +105,116 @@ export interface RoomDraw {
   pick: number;
   /** つかんでいる点 */
   hot: 'src' | 'rcv' | null;
+  /** 部屋の例（家具の見せ方） */
+  kind: string;
+  /** 描き直しの依頼（模型の準備が済んだとき） */
+  redraw: () => void;
 }
 
+let stage: Stage | null = null;
+
 export function drawRoom(cv: HTMLCanvasElement, o: RoomDraw): RoomView {
+  stage ??= new Stage(o.redraw);
+  return stage.state === 'gone' ? drawFlat(cv, o) : drawModel(cv, o, stage);
+}
+
+/** #rrggbb を 0〜1 の 3 つの数にする */
+const unit = (c: string): RGB => {
+  const [r, g, b] = parseRgb(c);
+  return [r / 255, g / 255, b / 255];
+};
+
+/** 部屋の四方の面の、床の上の両端 */
+const sides = ([Lx, Ly]: Vec3) =>
+  [
+    ['w', 0, 0, 0, Ly],
+    ['e', Lx, 0, Lx, Ly],
+    ['s', 0, 0, Lx, 0],
+    ['n', 0, Ly, Lx, Ly],
+  ] as const;
+
+/** 正面の壁を外した模型と、聞き手の高さの水平面に高さで見せる波面 */
+function drawModel(cv: HTMLCanvasElement, o: RoomDraw, st: Stage): RoomView {
   const dpr = fitCanvas(cv),
     g = cv.getContext('2d') as CanvasRenderingContext2D,
     W = cv.width,
     H = cv.height,
     p = colors(),
     { room: r, im, t } = o,
-    v = roomView(W, H, r, 22 * dpr),
-    [Lx, Ly] = r.dim;
+    [Lx, Ly] = r.dim,
+    shot: Shot = { room: r, kind: o.kind, w: W, h: H, dpr, night: p.night, marks: [unit(p.ch1), unit(p.ch2)] };
+  g.clearRect(0, 0, W, H);
+  const { cam, radius } = st.drawRoom(g, shot),
+    z = r.rcv[2],
+    pt = (q: Vec3) => cam.pt(...q),
+    line = (a: Vec3, b: Vec3) => {
+      g.beginPath();
+      g.moveTo(...pt(a));
+      g.lineTo(...pt(b));
+      g.stroke();
+    };
+  st.drawWaves(g, shot, cam, im, t);
+
+  /* 波面の面と壁の境。線の種類は 硬い・吸う・開放 */
+  g.globalAlpha = 0.6;
+  for (const [f, x1, y1, x2, y2] of sides(r.dim)) {
+    const k = wallKind(r.mat[f]),
+      /* 広い屋外では、舗装の縁と二重に見えないように地面に引く */
+      h = k === 'open' && z * cam.k < 30 * dpr ? 0 : z;
+    g.strokeStyle = k === 'hard' ? p.ink : k === 'open' ? p.ink3 : p.ink2;
+    g.lineWidth = (k === 'hard' ? 1.6 : 1.2) * dpr;
+    g.setLineDash(k === 'soft' ? [5 * dpr, 3 * dpr] : k === 'open' ? [1.5 * dpr, 5 * dpr] : []);
+    line([x1, y1, h], [x2, y2, h]);
+  }
+  g.setLineDash([]);
+  /* 角の縦の線: 波面の面の高さを示す */
+  g.strokeStyle = p.ink2;
+  g.lineWidth = dpr;
+  g.globalAlpha = 0.45;
+  for (const [x, y, a, b] of [
+    [0, 0, 'w', 's'],
+    [Lx, 0, 'e', 's'],
+    [Lx, Ly, 'e', 'n'],
+    [0, Ly, 'w', 'n'],
+  ] as const)
+    if (r.mat[a] !== OPEN || r.mat[b] !== OPEN) line([x, y, z], [x, y, 0]);
+  g.globalAlpha = 1;
+
+  drawPaths(g, o, pt, p, dpr);
+  drawDots(g, o, pt, p, dpr, W, radius);
+  g.font = `${10.5 * dpr}px ${p.mono}`;
+  g.fillStyle = p.ink2;
+  edged(g, sizeText(r), 10 * dpr, H - 9 * dpr, 3 * dpr, p.screen);
+  return { pt, at: cam.at, reach: 1.25 * radius };
+}
+
+/** 模型の柄の上でも読めるように、縁を付けた文字 */
+function edged(g: CanvasRenderingContext2D, s: string, x: number, y: number, w: number, edge: string): void {
+  g.strokeStyle = edge;
+  g.lineWidth = w;
+  g.lineJoin = 'round';
+  g.globalAlpha = 0.85;
+  g.strokeText(s, x, y);
+  g.globalAlpha = 1;
+  g.fillText(s, x, y);
+}
+
+/** 上から見た線の図（WebGL2 が使えない環境） */
+function drawFlat(cv: HTMLCanvasElement, o: RoomDraw): RoomView {
+  const dpr = fitCanvas(cv),
+    g = cv.getContext('2d') as CanvasRenderingContext2D,
+    W = cv.width,
+    H = cv.height,
+    p = colors(),
+    { room: r, im, t } = o,
+    [Lx, Ly] = r.dim,
+    pad = 22 * dpr,
+    k = Math.min((W - 2 * pad) / Lx, (H - 2 * pad) / Ly),
+    ox = (W - Lx * k) / 2,
+    oy = (H + Ly * k) / 2,
+    X = (x: number) => ox + x * k,
+    Y = (y: number) => oy - y * k,
+    pt = (q: Vec3): [number, number] => [X(q[0]), Y(q[1])];
   g.clearRect(0, 0, W, H);
   /* 方眼（1 m か 5 m） */
   const step = Math.max(Lx, Ly) > 25 ? 5 : 1;
@@ -122,12 +222,12 @@ export function drawRoom(cv: HTMLCanvasElement, o: RoomDraw): RoomView {
   g.lineWidth = 1;
   g.beginPath();
   for (let x = 0; x <= Lx + 1e-9; x += step) {
-    g.moveTo(Math.round(v.X(x)) + 0.5, v.Y(0));
-    g.lineTo(Math.round(v.X(x)) + 0.5, v.Y(Ly));
+    g.moveTo(Math.round(X(x)) + 0.5, Y(0));
+    g.lineTo(Math.round(X(x)) + 0.5, Y(Ly));
   }
   for (let y = 0; y <= Ly + 1e-9; y += step) {
-    g.moveTo(v.X(0), Math.round(v.Y(y)) + 0.5);
-    g.lineTo(v.X(Lx), Math.round(v.Y(y)) + 0.5);
+    g.moveTo(X(0), Math.round(Y(y)) + 0.5);
+    g.lineTo(X(Lx), Math.round(Y(y)) + 0.5);
   }
   g.stroke();
 
@@ -135,7 +235,7 @@ export function drawRoom(cv: HTMLCanvasElement, o: RoomDraw): RoomView {
   const R = C0 * t;
   g.save();
   g.beginPath();
-  g.rect(v.X(0), v.Y(Ly), Lx * v.k, Ly * v.k);
+  g.rect(X(0), Y(Ly), Lx * k, Ly * k);
   g.clip();
   for (const f of fronts(r, im, t)) {
     if (f.order > 4) continue;
@@ -145,26 +245,19 @@ export function drawRoom(cv: HTMLCanvasElement, o: RoomDraw): RoomView {
     g.strokeStyle = f.order === 0 ? p.ch1 : p.ch2;
     g.lineWidth = (f.order === 0 ? 2.2 : f.order === 1 ? 1.6 : 1) * dpr;
     g.beginPath();
-    g.arc(v.X(f.x), v.Y(f.y), f.rho * v.k, 0, 2 * Math.PI);
+    g.arc(X(f.x), Y(f.y), f.rho * k, 0, 2 * Math.PI);
     g.stroke();
   }
   g.restore();
   g.globalAlpha = 1;
 
   /* 壁 */
-  const segs: Record<'w' | 'e' | 's' | 'n', [number, number, number, number]> = {
-    w: [0, 0, 0, Ly],
-    e: [Lx, 0, Lx, Ly],
-    s: [0, 0, Lx, 0],
-    n: [0, Ly, Lx, Ly],
-  };
   g.lineCap = 'round';
-  for (const f of ['w', 'e', 's', 'n'] as const) {
-    const k = wallKind(r.mat[f]),
-      [x1, y1, x2, y2] = segs[f];
+  for (const [f, x1, y1, x2, y2] of sides(r.dim)) {
+    const k = wallKind(r.mat[f]);
     g.beginPath();
-    g.moveTo(v.X(x1), v.Y(y1));
-    g.lineTo(v.X(x2), v.Y(y2));
+    g.moveTo(X(x1), Y(y1));
+    g.lineTo(X(x2), Y(y2));
     if (k === 'open') {
       g.strokeStyle = p.grid2;
       g.lineWidth = 1 * dpr;
@@ -179,6 +272,19 @@ export function drawRoom(cv: HTMLCanvasElement, o: RoomDraw): RoomView {
   }
   g.lineCap = 'butt';
 
+  drawPaths(g, o, pt, p, dpr);
+  drawDots(g, o, pt, p, dpr, W);
+
+  /* 寸法 */
+  g.fillStyle = p.ink3;
+  g.font = `${10.5 * dpr}px ${p.mono}`;
+  g.fillText(sizeText(r), X(0), Y(0) + 14 * dpr);
+  return { pt, at: (px, py) => [(px - ox) / k, (oy - py) / k], reach: 0 };
+}
+
+type Pt = (q: Vec3) => [number, number];
+function drawPaths(g: CanvasRenderingContext2D, o: RoomDraw, pt: Pt, p: Pal, dpr: number): void {
+  const { room: r, im, t } = o;
   /* 反射の経路: 届いたばかりの反射（3 回まで）を光らせる。選んだ反射は太く */
   if (o.pick < 0) {
     const show: [number, number][] = [];
@@ -187,18 +293,25 @@ export function drawRoom(cv: HTMLCanvasElement, o: RoomDraw): RoomView {
       if (d < o.glow && im.order[i] <= 3) show.push([i, 1 - d / o.glow]);
     }
     show.sort((a, b) => im.amp[b[0] * NB + 2] - im.amp[a[0] * NB + 2]);
-    for (const [i, f] of show.slice(0, 6)) strokePath(g, v, r, im, i, p.ch2, 0.15 + 0.6 * f, 1.4 * dpr);
-  } else if (o.pick < im.n) strokePath(g, v, r, im, o.pick, p.warn, 1, 2.4 * dpr);
+    for (const [i, f] of show.slice(0, 6)) strokePath(g, pt, r, im, i, p.ch2, 0.15 + 0.6 * f, 1.4 * dpr);
+  } else if (o.pick < im.n) strokePath(g, pt, r, im, o.pick, p.warn, 1, 2.4 * dpr);
+}
 
-  /* 音源と聞き手 */
-  const dot = (q: readonly number[], c: string, lbl: string, hot: boolean) => {
-    const x = v.X(q[0]),
-      y = v.Y(q[1]);
+function drawDots(g: CanvasRenderingContext2D, o: RoomDraw, pt: Pt, p: Pal, dpr: number, W: number, fig = -1): void {
+  const { room: r } = o;
+  const model = fig >= 0,
+    [a, b] = [pt(r.src), pt(r.rcv)],
+    /* 2 つの名前が重なる近さでは、左にある方の名前を左へ出す */
+    close = model && Math.abs(a[1] - b[1]) < 16 * dpr && Math.abs(a[0] - b[0]) < 50 * dpr;
+  /* 音源と聞き手。名前は立体の外に置く */
+  const dot = ([x, y]: [number, number], c: string, lbl: string, hot: boolean, left: boolean) => {
+    const big = fig > 8 * dpr,
+      rad = big ? 1.25 * fig : 6.5 * dpr;
     if (hot) {
       g.fillStyle = c;
-      g.globalAlpha = 0.18;
+      g.globalAlpha = model ? 0.3 : 0.18;
       g.beginPath();
-      g.arc(x, y, 15 * dpr, 0, 2 * Math.PI);
+      g.arc(x, y, rad + 8.5 * dpr, 0, 2 * Math.PI);
       g.fill();
       g.globalAlpha = 1;
     }
@@ -209,26 +322,28 @@ export function drawRoom(cv: HTMLCanvasElement, o: RoomDraw): RoomView {
     g.strokeStyle = p.screen;
     g.lineWidth = 2 * dpr;
     g.stroke();
-    g.font = `700 ${11.5 * dpr}px ${p.sans}`;
+    g.font = `700 ${(model ? 12.5 : 11.5) * dpr}px ${p.sans}`;
     const w = g.measureText(lbl).width,
-      lx = x + 10 * dpr + w > W - 4 * dpr ? x - 10 * dpr - w : x + 10 * dpr;
-    g.fillStyle = c;
-    g.fillText(lbl, lx, y - 8 * dpr);
+      gap = rad + 3.5 * dpr,
+      end = W - 4 * dpr - w,
+      /* 2 つが近いときは左右に分け、離れていれば右へ、右に入らなければ左へ出す */
+      l = left || (!close && x + gap > end) ? x - gap - w : x + gap,
+      lx = Math.min(end, Math.max(4 * dpr, l)),
+      /* 図の端に当たる名前は、もう一方の名前と重ならないように 1 行上げる */
+      ly = Math.max(14 * dpr, y - (big ? 0.6 * rad : 0) - (lx !== l ? 23 : 8) * dpr);
+    if (model) edged(g, lbl, lx, ly, 3.5 * dpr, p.screen);
+    else g.fillText(lbl, lx, ly);
   };
-  dot(r.src, p.ch1, '音源', o.hot === 'src');
-  dot(r.rcv, p.ch2, '聞き手', o.hot === 'rcv');
-
-  /* 寸法 */
-  g.fillStyle = p.ink3;
-  g.font = `${10.5 * dpr}px ${p.mono}`;
-  g.fillText(`${fmtM(Lx)} × ${fmtM(Ly)} m`, v.X(0), v.Y(0) + 14 * dpr);
-  return v;
+  dot(a, p.ch1, '音源', o.hot === 'src', close && a[0] <= b[0]);
+  dot(b, p.ch2, '聞き手', o.hot === 'rcv', close && a[0] > b[0]);
 }
 const fmtM = (x: number) => String(Number(x.toPrecision(3)));
+/** 幅 × 奥行き */
+const sizeText = (r: Room) => `${fmtM(r.dim[0])} × ${fmtM(r.dim[1])} m`;
 
 function strokePath(
   g: CanvasRenderingContext2D,
-  v: RoomView,
+  pt: Pt,
   r: Room,
   im: Images,
   i: number,
@@ -243,14 +358,14 @@ function strokePath(
   g.lineJoin = 'round';
   g.beginPath();
   pts.forEach((q, k) => {
-    if (k) g.lineTo(v.X(q[0]), v.Y(q[1]));
-    else g.moveTo(v.X(q[0]), v.Y(q[1]));
+    if (k) g.lineTo(...pt(q));
+    else g.moveTo(...pt(q));
   });
   g.stroke();
   g.fillStyle = col;
   for (const q of pts.slice(1, -1)) {
     g.beginPath();
-    g.arc(v.X(q[0]), v.Y(q[1]), 2.6 * (lw / 1.4), 0, 2 * Math.PI);
+    g.arc(...pt(q), 2.6 * (lw / 1.4), 0, 2 * Math.PI);
     g.fill();
   }
   g.globalAlpha = 1;
@@ -390,7 +505,7 @@ function irStatic(g: CanvasRenderingContext2D, d: IrData, T: number, W: number, 
   /* 初期反射の帯（直接音から 80 ms） */
   const xe = X(Math.min(T, t0 + EARLY_S));
   g.fillStyle = p.ch2;
-  g.globalAlpha = 0.07;
+  g.globalAlpha = 0.1;
   g.fillRect(X(t0), Tp, xe - X(t0), ph);
   g.globalAlpha = 1;
   g.strokeStyle = p.ink3;
