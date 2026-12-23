@@ -1,17 +1,16 @@
 /**
- * 回路図の SVG と電流の通り道。.astro（ビルド時の最初の図）とブラウザの両方で使う。
+ * 平面の回路図の SVG と、電流の通り道・つまみの範囲。SVG は、WebGL2 で立体の図（scenes.ts）を描けない間に使う。
  * 配線は data-n（電圧の名前）で色を、部品の地は両端の電圧のグラデーションで塗る（flow.ts）。
- * 電流の通り道（枝）は VCC から GND までの折れ線で、同じ線を通る枝の電流は flow.ts で足し合わせる
+ * 電流の通り道（枝）は VCC から GND までの折れ線で、同じ線を通る枝の電流は board/segments.ts で足し合わせる
  */
 import { type Pt, schematicParts } from '@lib/circuit/parts';
+import type { Branch } from './board/segments';
 import type { CirId, Vals } from './circuits';
 
 export type { Pt };
-/** 電流の枝: k は circuits.ts の state().I の名前。p は折れ線の並び（555 の中は描かないので途切れる） */
-export interface Branch {
-  k: string;
-  p: Pt[][];
-}
+
+/** つまみの動く所の役割。値は client.ts が入れる */
+const SLIDER = 'tabindex="0" role="slider" aria-label="可変抵抗のつまみ"';
 /** 図の上でつまみを動かせる可変抵抗 */
 export interface PotHit {
   k: 'pos' | 'cv' | 'vin';
@@ -222,7 +221,7 @@ ${jn([xw, 116], [100, 206], [148, 206], [170, 196])}
 <text class="s-n" x="50" y="174" text-anchor="end">D1</text><text class="s-n" x="152" y="196">D2</text>
 <text class="s-l" x="110" y="176" text-anchor="middle">VR</text><text class="s-v" id="s-r2" x="110" y="191" text-anchor="middle"></text>
 ${lbl(86, 56, `R${sub('1')}`, 's-r1')}${lbl(84, 218, `C${sub('1')}`, 's-c1')}
-<rect class="t5-hit t5-pot" x="74" y="132" width="72" height="26" rx="4"/>
+<rect class="t5-hit t5-pot" x="74" y="132" width="72" height="26" rx="4" ${SLIDER}/>
 ${common({})}`;
   const dcPath: Pt[] = [
     [100, 214],
@@ -285,7 +284,7 @@ function vco(v: Vals): Drawing {
 ${vccSym(306, 234)}${res('vr', 306, 244, 268, 'rail', 'gnd')}${wire('gnd', 'M306 268V272')}
 ${wire('cv', `M254 232V${yw}H296`)}<path class="t5-ln" d="M294 ${yw - 4}L300 ${yw}L294 ${yw + 4}"/>
 <text class="s-v" id="s-cv" x="258" y="${yw < 252 ? yw + 14 : yw - 5}"></text>${jn([306, 272])}
-<rect class="t5-hit t5-pot" x="292" y="238" width="28" height="34" rx="4"/>
+<rect class="t5-hit t5-pot" x="292" y="238" width="28" height="34" rx="4" ${SLIDER}/>
 ${common({ cv: false })}`;
   return {
     svg,
@@ -426,7 +425,7 @@ function schmitt(v: Vals): Drawing {
 ${wire('in', `M108 ${yw}H140V176H158M158 156V196M158 156H180M158 196H180`)}<path class="t5-ln" d="M112 ${yw - 4}L106 ${yw}L112 ${yw + 4}"/>${jn([158, 176])}
 <text class="s-l" x="86" y="120" text-anchor="end">VR</text><text class="s-v" x="86" y="137" text-anchor="end">10 kΩ</text>
 <text class="s-v" id="s-vin" x="114" y="${yw > 60 ? yw - 5 : yw + 15}"></text>
-<rect class="t5-hit t5-pot" x="86" y="46" width="30" height="188" rx="4"/>
+<rect class="t5-hit t5-pot" x="86" y="46" width="30" height="188" rx="4" ${SLIDER}/>
 ${common({})}`;
   return {
     svg,
@@ -465,61 +464,3 @@ export const SHAPE_KEYS: Partial<Record<CirId, (keyof Vals)[]>> = {
   vco: ['cv', 'vcc'],
   schmitt: ['vin', 'vcc'],
 };
-
-/* ---------- 線分の分割と電流の和 ---------- */
-/** 枝の折れ線を、ほかの頂点のある所で切った線分。dir は枝の向きが線分の向き（a → b）と同じなら 1 */
-export interface Seg {
-  a: Pt;
-  b: Pt;
-  len: number;
-  /** [枝の番号, 向き] */
-  of: [number, 1 | -1][];
-}
-
-const onSeg = (p: Pt, a: Pt, b: Pt) => {
-  const cr = (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]);
-  if (Math.abs(cr) > 1e-6) return false;
-  const t =
-    Math.abs(b[0] - a[0]) > Math.abs(b[1] - a[1]) ? (p[0] - a[0]) / (b[0] - a[0]) : (p[1] - a[1]) / (b[1] - a[1]);
-  return t > 1e-9 && t < 1 - 1e-9;
-};
-const key = (p: Pt) => `${p[0]},${p[1]}`;
-
-/** 枝の線をほかの枝の頂点で切りそろえ、同じ線分を通る枝をまとめる */
-export function segments(branches: Branch[]): Seg[] {
-  const pts: Pt[] = [];
-  const seen = new Set<string>();
-  for (const b of branches)
-    for (const line of b.p)
-      for (const p of line)
-        if (!seen.has(key(p))) {
-          seen.add(key(p));
-          pts.push(p);
-        }
-  const map = new Map<string, Seg>();
-  branches.forEach((br, bi) => {
-    for (const line of br.p)
-      for (let i = 0; i + 1 < line.length; i++) {
-        const a = line[i] as Pt,
-          b = line[i + 1] as Pt;
-        const cut = pts
-          .filter((p) => onSeg(p, a, b))
-          .sort((p, q) => Math.hypot(p[0] - a[0], p[1] - a[1]) - Math.hypot(q[0] - a[0], q[1] - a[1]));
-        const chain = [a, ...cut, b];
-        for (let j = 0; j + 1 < chain.length; j++) {
-          const p = chain[j] as Pt,
-            q = chain[j + 1] as Pt;
-          const fwd = key(p) < key(q),
-            k = fwd ? `${key(p)}|${key(q)}` : `${key(q)}|${key(p)}`;
-          let s = map.get(k);
-          if (!s) {
-            const [s0, s1] = fwd ? [p, q] : [q, p];
-            s = { a: s0, b: s1, len: Math.hypot(s1[0] - s0[0], s1[1] - s0[1]), of: [] };
-            map.set(k, s);
-          }
-          s.of.push([bi, fwd ? 1 : -1]);
-        }
-      }
-  });
-  return [...map.values()].filter((s) => s.len > 0.01);
-}

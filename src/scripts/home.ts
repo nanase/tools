@@ -1,8 +1,9 @@
 /**
- * トップの入口: 共通の動き、ツール一覧の絞り込み、一覧とカードの切り替え（一覧はビルド時に HTML で出している）。
+ * トップの入口: 共通の動き、共有のメニュー、ツール一覧の絞り込み、一覧とカードの切り替え（一覧はビルド時に HTML で出している）。
  * 一覧では行にマウスを乗せると、その行のカードを横に浮かべて図柄を動かす
  */
 
+import { initShare } from '@lib/page/share';
 import { initSite } from '@lib/page/site';
 import { $, $$, foldKey } from '@lib/ui/dom';
 import { FADE_IN, fx } from '@lib/ui/motion';
@@ -10,6 +11,7 @@ import { forget, store } from '@lib/ui/store';
 import { drop, play } from './card-motion';
 
 initSite();
+initShare();
 
 const q = $<HTMLInputElement>('#q'),
   box = $('#shelves'),
@@ -34,7 +36,7 @@ function render(): void {
     n += k;
   }
   $('#shelves .empty').hidden = n > 0;
-  $('#count').textContent = `${n} / ${rows.length}`;
+  $('#count').textContent = String(n);
   hidePeek();
 }
 q.addEventListener('input', render);

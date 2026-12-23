@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { ART, LOOP } from '../src/data/card-art';
 import { BD, boardMask } from '../src/tools/wire-heating/board';
-import { airField, linePlume, pointPlume } from '../src/tools/wire-heating/plume';
-import { wireSim } from '../src/tools/wire-heating/sim';
+import { PATH_H, PRESET } from '../src/tools/wire-heating/params';
+import { airField, airGrid, linePlume, type Outline, pointPlume } from '../src/tools/wire-heating/plume';
+import { pathPlumes, wireSim } from '../src/tools/wire-heating/sim';
 import { tOf, uOf } from '../src/tools/wire-heating/time';
 import { acFactor, pathOf, type WireIn } from '../src/tools/wire-heating/wire';
 
@@ -150,6 +151,57 @@ describe('空気', () => {
     expect(f(0, 0)[0]).toBeCloseTo(100, 6);
     const src = Array.from({ length: 20 }, (_, i) => ({ x: 0, y: 0.05 - i * 0.002, dTs: 100, f }));
     expect(airField(src, 0, 0)[0]).toBeLessThanOrEqual(85);
+  });
+  it('横 1 列ずつ求めた温度上昇は、1 点ずつ求めた値と同じ', () => {
+    for (const R of [0.5e-3, { w: 5e-3, h: 35e-6 }] as Outline[])
+      for (const wind of [0, 0.5]) {
+        const pl = linePlume(9.5, 137, 20, wind, R);
+        for (const y of [-0.004, 0, 0.001, 0.02, 0.05]) {
+          const row = pl.row(y);
+          for (let x = -0.02; x <= 0.02; x += 0.001) expect(row(x)).toBe(pl.at(x, y)[0]);
+        }
+      }
+  });
+  /** 見本にない、点が密に集まった経路（図の幅を 1 とした座標） */
+  const zig = (n: number, x0: number, dx: number, y0: number, y1: number) =>
+    Array.from({ length: n }, (_, k): [number, number] => [x0 + k * dx, k % 2 ? y0 : y1]);
+  const DENSE: Record<string, [number, number][]> = {
+    '1 か所に固まる': zig(13, 0.48, 0.004, 0.27, 0.3),
+    真上に重なる: zig(13, 0.5, 0, 0.05, 0.5),
+    左下の隅に固まる: zig(9, 0.01, 0.005, PATH_H - 0.04, PATH_H - 0.01),
+    同じ点が続く: [[0.3, 0.3], ...Array.from({ length: 8 }, (): [number, number] => [0.5, 0.2]), [0.7, 0.3]],
+  };
+  /* 短い線は端子へ熱が逃げて冷えるので、電流を増やして空気が十分に温まる所で比べる */
+  it.each(
+    Object.entries({ ...PRESET, ...DENSE }).flatMap(([name, ctrl]) =>
+      (
+        [
+          [0.01, 120],
+          [0.1, 20],
+          [1, 20],
+        ] as const
+      ).map(([w, I]) => [name, w, I, ctrl] as const),
+    ),
+  )('経路の空気の温度は、小さい寄与を省いても差が 0.05 K 未満: %s、幅 %s m', (_, w, I, ctrl) => {
+    const path = pathOf(
+        ctrl.map(([x, y]) => [x * w, y * w] as [number, number]),
+        120,
+      ),
+      s = wireSim({ ...base, d: 0.5e-3, I, path }),
+      hot = s.frames.reduce((a, b) => (maxOf(b) > maxOf(a) ? b : a)),
+      pl = pathPlumes(path, s.L, s.dx, base.Ta, hot),
+      [nx, ny] = [90, 50],
+      grid = airGrid(pl, w, PATH_H * w, nx, ny);
+    let diff = 0,
+      top = 0;
+    for (let j = 0; j < ny; j++)
+      for (let k = 0; k < nx; k++) {
+        const v = airField(pl, ((k + 0.5) / nx) * w, ((j + 0.5) / ny) * PATH_H * w)[0];
+        diff = Math.max(diff, Math.abs(v - grid[j * nx + k]));
+        top = Math.max(top, v);
+      }
+    expect(top).toBeGreaterThan(5);
+    expect(diff).toBeLessThan(0.05);
   });
 });
 

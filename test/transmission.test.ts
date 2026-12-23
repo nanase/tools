@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ART, LOOP } from '../src/data/card-art';
+import { CNT, DOG_L, MAIN, slideOf } from '../src/tools/transmission/gears';
 import { gearRatio, Model, RPM, record, SPEC } from '../src/tools/transmission/model';
 import { makeSfx } from '../src/tools/transmission/sfx';
 
@@ -143,5 +144,32 @@ describe('ドグの噛み合いの遅れ', () => {
     const r = record('down21');
     expect(r.frames.some((f) => f.wait === 1)).toBe(true);
     expect(r.frames.at(-1)?.gear).toBe(1);
+  });
+});
+
+describe('歯車の横の動き', () => {
+  it('選んだ段のドグだけが隣の空転する歯車に入り、歯車どうしは重ならない', () => {
+    const m = new Model({ base: 1 });
+    for (const [gear, fm, fc, want] of [
+      [0, 0, 0, []],
+      [1, 0, -1, ['C1']],
+      [2, 0, 1, ['C2']],
+      [3, -1, 0, ['M3']],
+      [4, 1, 0, ['M4']],
+    ] as const) {
+      const f = { ...m.snap(), gear, fm, fc },
+        got: string[] = [];
+      for (const list of [MAIN, CNT]) {
+        const sl = list.find((g) => g.kind === 'slide');
+        if (!sl) throw new Error('スライドする歯車がない');
+        const [x0, x1] = sl.x.map((x) => x + slideOf(f, sl.k));
+        for (const g of list) {
+          if (g === sl) continue;
+          expect(x1 <= g.x[0] || x0 >= g.x[1]).toBe(true);
+          if (x1 + DOG_L > g.x[0] && x0 - DOG_L < g.x[1]) got.push(g.k);
+        }
+      }
+      expect(got).toEqual(want);
+    }
   });
 });

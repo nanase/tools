@@ -1,6 +1,6 @@
 ## mode0
-ops 12616  steps c7cfb9768b51  all 568d78262c51
-  lineTo×1553 moveTo×1130 strokeStyle=×993 lineWidth=×989 fillStyle=×940 setLineDash×934 beginPath×899 globalAlpha=×777 stroke×699 fillText×462 font=×424 textAlign=×416 textBaseline=×400 strokeRect×358 restore×312 save×312 fillRect×296 fill×200 arc×156 translate×56 closePath×44 measureText×42 clip×32 lineCap=×32 lineJoin=×32 rect×32 scale×32 rotate×24 clearRect×16 setTransform×16 height=×4 width=×4
+ops 17948  steps a697e4927345  all 38f6b844a1e4
+  beginPath×2131 fillStyle=×2022 lineTo×1763 globalAlpha=×1493 fill×1222 moveTo×1064 lineWidth=×959 strokeStyle=×959 stroke×893 setLineDash×890 roundRect×596 font=×492 fillText×458 textAlign=×458 textBaseline=×442 ellipse×434 fillRect×368 measureText×280 closePath×176 restore×158 save×158 translate×126 lineCap=×120 strokeRect×66 arc×32 clip×32 rect×32 lineJoin=×24 rotate×24 scale×20 addColorStop×16 setTransform×16 clearRect×8 createLinearGradient×8 height=×4 width=×4
 return {
   at: [0, 0.00000153103448, 0.00000854827586, 0.0000185],
   chain: false,
@@ -14,8 +14,8 @@ return {
 }
 
 ## mode1
-ops 12574  steps 316ae48c855c  all e874d6ac50b0
-  lineTo×1547 moveTo×1127 strokeStyle=×990 lineWidth=×986 fillStyle=×938 setLineDash×928 beginPath×894 globalAlpha=×770 stroke×696 fillText×462 font=×424 textAlign=×416 textBaseline=×400 strokeRect×358 restore×312 save×312 fillRect×296 fill×198 arc×154 translate×56 closePath×44 measureText×42 clip×32 lineCap=×32 lineJoin=×32 rect×32 scale×32 rotate×24 clearRect×16 setTransform×16 height=×4 width=×4
+ops 17906  steps c6ccffa71138  all 2508381db2ef
+  beginPath×2126 fillStyle=×2020 lineTo×1757 globalAlpha=×1486 fill×1220 moveTo×1061 lineWidth=×956 strokeStyle=×956 stroke×890 setLineDash×884 roundRect×596 font=×492 fillText×458 textAlign=×458 textBaseline=×442 ellipse×434 fillRect×368 measureText×280 closePath×176 restore×158 save×158 translate×126 lineCap=×120 strokeRect×66 clip×32 rect×32 arc×30 lineJoin=×24 rotate×24 scale×20 addColorStop×16 setTransform×16 clearRect×8 createLinearGradient×8 height=×4 width=×4
 return {
   at: [0, 0.00000153103448, 0.00000854827586, 0.0000185],
   chain: false,
@@ -29,8 +29,8 @@ return {
 }
 
 ## mode2
-ops 12660  steps 50a52018d76e  all c4348f913647
-  lineTo×1555 moveTo×1131 strokeStyle=×998 lineWidth=×994 fillStyle=×947 setLineDash×936 beginPath×899 globalAlpha=×776 stroke×700 fillText×466 font=×428 textAlign=×420 textBaseline=×404 strokeRect×362 restore×312 save×312 fillRect×300 fill×199 arc×155 translate×56 closePath×44 measureText×42 clip×32 lineCap=×32 lineJoin=×32 rect×32 scale×32 rotate×24 clearRect×16 setTransform×16 height=×4 width=×4
+ops 18020  steps b2a2f09b558d  all da459a68f22b
+  beginPath×2143 fillStyle=×2037 lineTo×1765 globalAlpha=×1492 fill×1233 moveTo×1065 lineWidth=×960 strokeStyle=×960 stroke×894 setLineDash×892 roundRect×608 font=×496 fillText×462 textAlign=×462 textBaseline=×446 ellipse×434 fillRect×368 measureText×280 closePath×176 restore×158 save×158 translate×126 lineCap=×120 strokeRect×66 clip×32 rect×32 arc×31 lineJoin=×24 rotate×24 scale×20 addColorStop×16 setTransform×16 clearRect×8 createLinearGradient×8 height=×4 width=×4
 return {
   at: [0, 0.00000153103448, 0.00000854827586, 0.0000185],
   chain: false,
@@ -44,8 +44,8 @@ return {
 }
 
 ## mode3
-ops 12574  steps 1a1060176c46  all 847844f4f260
-  lineTo×1547 moveTo×1127 strokeStyle=×990 lineWidth=×986 fillStyle=×938 setLineDash×928 beginPath×894 globalAlpha=×770 stroke×696 fillText×462 font=×424 textAlign=×416 textBaseline=×400 strokeRect×358 restore×312 save×312 fillRect×296 fill×198 arc×154 translate×56 closePath×44 measureText×42 clip×32 lineCap=×32 lineJoin=×32 rect×32 scale×32 rotate×24 clearRect×16 setTransform×16 height=×4 width=×4
+ops 17906  steps 252177655bd9  all cca71ace511c
+  beginPath×2126 fillStyle=×2020 lineTo×1757 globalAlpha=×1486 fill×1220 moveTo×1061 lineWidth=×956 strokeStyle=×956 stroke×890 setLineDash×884 roundRect×596 font=×492 fillText×458 textAlign=×458 textBaseline=×442 ellipse×434 fillRect×368 measureText×280 closePath×176 restore×158 save×158 translate×126 lineCap=×120 strokeRect×66 clip×32 rect×32 arc×30 lineJoin=×24 rotate×24 scale×20 addColorStop×16 setTransform×16 clearRect×8 createLinearGradient×8 height=×4 width=×4
 return {
   at: [0, 0.00000153103448, 0.00000854827586, 0.0000185],
   chain: false,
@@ -59,8 +59,8 @@ return {
 }
 
 ## both
-ops 13582  steps e1874e03aa91  all 192f6d346804
-  lineTo×1816 moveTo×1300 setLineDash×1116 strokeStyle=×1080 lineWidth=×1074 fillStyle=×1015 beginPath×1000 stroke×792 globalAlpha=×778 fillText×462 font=×424 textAlign=×416 textBaseline=×400 fillRect×363 strokeRect×360 restore×224 save×224 fill×208 arc×160 translate×56 closePath×48 measureText×42 clip×32 lineCap=×32 lineJoin=×32 rect×32 scale×32 rotate×24 clearRect×16 setTransform×16 height=×4 width=×4
+ops 19242  steps 04c1ba5f1930  all 9565751ef8fb
+  beginPath×2236 fillStyle=×2095 lineTo×2048 globalAlpha=×1582 fill×1228 moveTo×1228 setLineDash×1072 lineWidth=×1060 strokeStyle=×1060 stroke×992 roundRect×604 font=×494 fillText×460 textAlign=×460 textBaseline=×444 fillRect×433 ellipse×432 measureText×280 closePath×184 restore×158 save×158 translate×126 lineCap=×120 strokeRect×68 arc×32 clip×32 rect×32 lineJoin=×24 rotate×24 scale×20 addColorStop×16 setTransform×16 clearRect×8 createLinearGradient×8 height=×4 width=×4
 return {
   at: [0, 0.00000153103448, 0.00000854827586, 0.0000185],
   chain: false,
@@ -74,8 +74,8 @@ return {
 }
 
 ## chain
-ops 13712  steps 8629bb6bdd0f  all 6ebc38b167d0
-  lineTo×1533 lineWidth=×1245 strokeStyle=×1245 beginPath×1159 setLineDash×1150 fillStyle=×1090 stroke×983 moveTo×978 globalAlpha=×705 fillText×452 font=×428 textAlign=×420 textBaseline=×404 fill×368 strokeRect×358 arc×320 fillRect×288 restore×112 save×112 measureText×50 closePath×48 translate×48 clip×32 lineCap=×32 lineJoin=×32 rect×32 scale×32 clearRect×16 rotate×16 setTransform×16 height=×4 width=×4
+ops 22348  steps 4f0a154d4d71  all 1ed9dba8dbc1
+  beginPath×2979 fillStyle=×2508 lineTo×2279 fill×1746 globalAlpha=×1533 moveTo×1388 lineWidth=×1303 strokeStyle=×1303 stroke×1233 setLineDash×1146 roundRect×976 ellipse×578 fillText×452 font=×452 textAlign=×452 textBaseline=×436 fillRect×336 closePath×192 measureText×162 restore×160 save×160 lineCap=×136 translate×128 strokeRect×70 lineJoin=×40 arc×32 clip×32 rect×32 scale×32 addColorStop×16 rotate×16 setTransform×16 clearRect×8 createLinearGradient×8 height=×4 width=×4
 return {
   at: [0, 0.00000219310345, 0.0000122448276, 0.0000265],
   chain: true,
@@ -89,8 +89,8 @@ return {
 }
 
 ## chain3
-ops 13944  steps 5ab7649f54c1  all d209de623faf
-  lineTo×1535 strokeStyle=×1274 lineWidth=×1262 setLineDash×1176 beginPath×1159 fillStyle=×1133 stroke×984 moveTo×979 globalAlpha=×704 fillText×467 font=×443 textAlign=×435 textBaseline=×419 strokeRect×386 fill×367 arc×319 fillRect×316 restore×112 save×112 measureText×50 closePath×48 translate×48 clip×32 lineCap=×32 lineJoin=×32 rect×32 scale×32 clearRect×16 rotate×16 setTransform×16 height=×4 width=×4
+ops 22540  steps 7b683a9971c2  all cfc2806386cf
+  beginPath×3007 fillStyle=×2539 lineTo×2281 fill×1773 globalAlpha=×1532 moveTo×1389 lineWidth=×1316 strokeStyle=×1316 stroke×1234 setLineDash×1172 roundRect×1000 ellipse×582 fillText×455 font=×455 textAlign=×455 textBaseline=×439 fillRect×336 closePath×192 measureText×162 restore×160 save×160 lineCap=×136 translate×128 strokeRect×82 lineJoin=×40 clip×32 rect×32 scale×32 arc×31 addColorStop×16 rotate×16 setTransform×16 clearRect×8 createLinearGradient×8 height=×4 width=×4
 return {
   at: [0, 0.00000219310345, 0.0000122448276, 0.0000265],
   chain: true,
@@ -104,8 +104,8 @@ return {
 }
 
 ## fast
-ops 12574  steps 512156110587  all 0c3b38022cf2
-  lineTo×1547 moveTo×1127 strokeStyle=×990 lineWidth=×986 fillStyle=×938 setLineDash×928 beginPath×894 globalAlpha=×770 stroke×696 fillText×462 font=×424 textAlign=×416 textBaseline=×400 strokeRect×358 restore×312 save×312 fillRect×296 fill×198 arc×154 translate×56 closePath×44 measureText×42 clip×32 lineCap=×32 lineJoin=×32 rect×32 scale×32 rotate×24 clearRect×16 setTransform×16 height=×4 width=×4
+ops 17922  steps 5f768bb2ce3f  all 311079a45777
+  beginPath×2130 fillStyle=×2026 lineTo×1757 globalAlpha=×1486 fill×1224 moveTo×1061 lineWidth=×954 strokeStyle=×954 stroke×890 setLineDash×880 roundRect×600 font=×494 fillText×460 textAlign=×460 textBaseline=×444 ellipse×434 fillRect×368 measureText×280 closePath×176 restore×158 save×158 translate×126 lineCap=×120 strokeRect×64 clip×32 rect×32 arc×30 lineJoin=×24 rotate×24 scale×20 addColorStop×16 setTransform×16 clearRect×8 createLinearGradient×8 height=×4 width=×4
 return {
   at: [0, 7.65517241e-8, 4.27413793e-7, 9.25e-7],
   chain: false,

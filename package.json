@@ -27,6 +27,7 @@
     "data:demosaic-scene": "bun scripts/demosaic-scene/render.ts",
     "data:fm-scores": "bun scripts/fm-scores.ts",
     "data:fm-synthesizer-songs": "bun scripts/fm-synthesizer-songs.ts",
+    "data:geyser-regimes": "bun scripts/geyser-regimes.ts",
     "data:handwriting-data": "bun scripts/handwriting-data.ts",
     "data:jupiter-maps": "bun scripts/jupiter-maps.ts",
     "data:jupiter-moons": "bun scripts/jupiter-moons.ts",

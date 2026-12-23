@@ -3,6 +3,8 @@
  * 装置の部品の大きさは倍率 k で変える。振子は台の縁の手前で回り、下へ垂れても台に当たらない。
  * 図を押すと、押した側から振子か台車を押す（onPush）
  */
+
+import { f1, hull, inside, type P2, poly, type V3, View } from '@lib/gfx/view3d';
 import { svgEl } from '@lib/ui/dom';
 import { svgPt } from '@lib/ui/svg-point';
 import {
@@ -23,7 +25,6 @@ import {
   ZR1,
   ZS,
 } from './cart';
-import { f1, hull, inside, type P2, poly, type V3, View } from './view3d';
 
 export interface Geo {
   /** 台車が動ける範囲 [m] */

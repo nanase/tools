@@ -1,7 +1,7 @@
 /**
- * 見出しの共有メニュー（components/ShareMenu.astro の動作）。共有先のリンクと写す本文はビルド時に作り、
+ * 共有のメニュー（components/ShareMenu.astro の動作）。共有先のリンクと写す本文はビルド時に作り、
  * ここではコピーと端末の共有（navigator.share）を受け持つ。
- * 位置と閉じ方は title-pop.ts。initToolPage() が initShare() を呼ぶ
+ * 位置と閉じ方は title-pop.ts。initToolPage() とトップの scripts/home.ts が initShare() を呼ぶ
  */
 import { bindTitlePop } from './title-pop';
 

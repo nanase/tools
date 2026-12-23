@@ -36,7 +36,7 @@ export function readCols(root: Element): void {
 }
 export type G = CanvasRenderingContext2D;
 /** 温度の色（熱画像の配色）。0 = 気温、1 = 目盛りの上限 */
-const HEAT: [number, number[]][] = [
+export const HEAT: [number, number[]][] = [
   [0, [40, 48, 110]],
   [0.22, [96, 40, 150]],
   [0.45, [190, 40, 90]],
@@ -44,16 +44,22 @@ const HEAT: [number, number[]][] = [
   [0.86, [250, 190, 40]],
   [1, [255, 246, 190]],
 ];
-export function heatRGB(u: number): number[] {
+const HEAT_U = Float64Array.from(HEAT, ([u]) => u),
+  HEAT_C = Float64Array.from(HEAT.flatMap(([, c]) => c)),
+  one = new Uint8ClampedArray(3);
+/** 温度の色を画素の列の at 番目から 3 つに書く。升ごとに呼ぶので配列を作らない */
+export function heatTo(out: Uint8ClampedArray, at: number, u: number): void {
   const x = Math.max(0, Math.min(1, u));
-  for (let k = 1; k < HEAT.length; k++)
-    if (x <= HEAT[k][0]) {
-      const [a, A] = HEAT[k - 1],
-        [b, B] = HEAT[k],
-        f = (x - a) / (b - a);
-      return A.map((v, i) => Math.round(v + (B[i] - v) * f));
-    }
-  return HEAT[HEAT.length - 1][1];
+  let k = 1;
+  while (k < HEAT_U.length - 1 && x > HEAT_U[k]) k++;
+  const a = HEAT_U[k - 1],
+    f = (x - a) / (HEAT_U[k] - a),
+    p = k * 3;
+  for (let i = 0; i < 3; i++) out[at + i] = Math.round(HEAT_C[p - 3 + i] + (HEAT_C[p + i] - HEAT_C[p - 3 + i]) * f);
+}
+function heatRGB(u: number): number[] {
+  heatTo(one, 0, u);
+  return [...one];
 }
 export const heat = (u: number): string => `rgb(${heatRGB(u).join(',')})`;
 export const font = (g: G, px: number, w = 500, mono = false) => {
@@ -82,8 +88,8 @@ export function arrow(g: G, x0: number, y0: number, x1: number, y1: number, s = 
   g.fill();
 }
 /** 縁取りした文字（色の上でも読めるように） */
-export function label(g: G, s: string, x: number, y: number): void {
-  g.strokeStyle = COL.screen;
+export function label(g: G, s: string, x: number, y: number, edge = COL.screen): void {
+  g.strokeStyle = edge;
   g.lineWidth = 4;
   g.lineJoin = 'round';
   g.strokeText(s, x, y);
@@ -91,21 +97,31 @@ export function label(g: G, s: string, x: number, y: number): void {
 }
 /** 温度は 0.1 °C 刻み */
 export const fmtC = (T: number): string => `${T.toFixed(1)} °C`;
-/** 温度の色の目盛り（右端に縦） */
-export function colorbar(g: G, x: number, y: number, h: number, lo: number, hi: number): void {
+/** 温度の色の目盛り（右端に縦）。文字と縁の色は、地の色がテーマで変わらない図だけが渡す */
+export function colorbar(
+  g: G,
+  x: number,
+  y: number,
+  h: number,
+  lo: number,
+  hi: number,
+  col = { ink: COL.sink, line: COL.grid2, edge: COL.screen },
+  under = false,
+): void {
   for (let k = 0; k < h; k++) {
     g.fillStyle = heat(1 - k / h);
     g.fillRect(x, y + k, 10, 1.2);
   }
-  g.strokeStyle = COL.grid2;
+  g.strokeStyle = col.line;
   g.lineWidth = 1;
   g.strokeRect(x + 0.5, y + 0.5, 10, h);
   font(g, 13, 500, true);
-  g.fillStyle = COL.sink;
+  g.fillStyle = col.ink;
   g.textAlign = 'right';
   g.textBaseline = 'middle';
-  label(g, fmtC(hi), x - 4, y + 6);
-  label(g, fmtC(lo), x - 4, y + h - 6);
+  label(g, fmtC(hi), x - 4, y + 6, col.edge);
+  if (under) label(g, fmtC(lo), x + 11, y + h + 13, col.edge);
+  else label(g, fmtC(lo), x - 4, y + h - 6, col.edge);
 }
 export interface Box {
   x: number;

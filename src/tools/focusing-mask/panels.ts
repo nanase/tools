@@ -3,19 +3,25 @@
  * グラフ、横から見た光の通り道
  */
 
-import { pixelRatio } from '@lib/gfx/canvas';
 import type { Choice } from '@lib/ui/choice';
 import { $, setHtml as html, setText as txt } from '@lib/ui/dom';
 import { reserveHeight } from '@lib/ui/keep-height';
-import { type MaskKind, rasterize } from './mask';
-import { MASKS, sig, TH0 } from './params';
-import { type Beam, type Curve, fscSvg, gpSvg, niceMax, raySvg, sgn } from './plot';
+import { sectionAt, uppers } from './geometry';
+import { beamsOf } from './light-path';
+import { keyOf } from './mask';
+import { keepLast } from './mask-plate';
+import { maskView } from './mask-view';
+import { MASKS, type ScopeKind, sig, TH0 } from './params';
+import { type Curve, fscSvg, gpSvg, niceMax, sgn } from './plot';
+import { rayView } from './scope-view';
 import { readAt, V } from './state';
-import { allMaskNotes, GP_L1, maskNote, sg3 } from './text';
+import { allMaskNotes, beamNames, GP_L1, maskNote, sg3 } from './text';
 
 /** 入力で決まる図が読むページの状態と、ほかの部分の操作（client.ts が渡す） */
 export interface PanelsCtx {
   gv$: Choice<'both' | 'one'>;
+  /** 望遠鏡の形式 */
+  form(): ScopeKind;
   /** 斜めの格子の角度（度） */
   th(): number;
   /** マスクにする画像を読み込んだか */
@@ -23,33 +29,14 @@ export interface PanelsCtx {
 }
 
 export function createPanels(hooks: PanelsCtx) {
-  const fsc = $<SVGSVGElement>('#fsc'),
+  const ray = rayView($<HTMLCanvasElement>('#ray')),
+    fsc = $<SVGSVGElement>('#fsc'),
     focB = $('#foc-b'),
-    mfc = $<HTMLCanvasElement>('#mf-c');
+    mfc = $<HTMLCanvasElement>('#mf-c'),
+    front = maskView(mfc);
 
-  /** マスクの正面（板は濃い灰色、開いた所は明るい灰色、外は透明） */
   function drawMask(): void {
-    const whole = V.C.kind === 'image' && !!V.C.m.whole,
-      n = Math.round(132 * pixelRatio(2)),
-      a = rasterize(n, V.C.sc, V.C.m),
-      ctx = mfc.getContext('2d');
-    if (!ctx) return;
-    mfc.width = mfc.height = n;
-    const im = ctx.createImageData(n, n);
-    for (let j = 0; j < n; j++)
-      for (let i = 0; i < n; i++) {
-        const x = -1 + ((i + 0.5) * 2) / n,
-          y = 1 - ((j + 0.5) * 2) / n,
-          /* 板: 円い口の外側の縁。開口全体として使う画像は正方形のまま */
-          plate = whole ? 1 : Math.max(0, Math.min(1, (1.06 - Math.hypot(x, y)) * (n / 2) + 0.5)),
-          t = a[j * n + i],
-          q = (j * n + i) * 4;
-        im.data[q] = 0x2b + (0xd5 - 0x2b) * t;
-        im.data[q + 1] = 0x32 + (0xd9 - 0x32) * t;
-        im.data[q + 2] = 0x37 + (0xd3 - 0x37) * t;
-        im.data[q + 3] = 255 * plate;
-      }
-    ctx.putImageData(im, 0, 0);
+    front({ sc: V.C.sc, m: V.C.m, form: hooks.form() });
     html('#mf-d', maskNote(V.C.kind, hooks.hasMaskImage()));
     mfc.setAttribute('aria-label', `${MASKS.find((x) => x[0] === V.C.kind)?.[1] ?? ''}の正面`);
   }
@@ -130,32 +117,22 @@ export function createPanels(hooks: PanelsCtx) {
     );
   }
 
-  /** 横から見た光の通り道: 区画を重心の上下で 2 つに分け、縦の範囲を合わせる */
+  const topsOf = keepLast<boolean[]>();
+  /** 横から見た光の通り道: 区画を重心の上下で 2 色に分け、縦の範囲を光束にする */
   function drawRay(): void {
     const c = V.C,
-      up: Beam = { cls: 'b1', y0: 1, y1: -1 },
-      lo: Beam = { cls: 'b2', y0: 1, y1: -1 };
-    /* 区画が 1 つ（マスクなし・JWST・画像）なら開口の全体を 1 つの光束にする */
-    const one = V.S.length === 1;
-    for (const s of V.S) {
-      if (s.w <= 0) continue;
-      const b = one || s.c[1] >= 0 ? up : lo;
-      b.y0 = Math.min(b.y0, s.y0);
-      b.y1 = Math.max(b.y1, s.y1);
-    }
-    const beams = [up, lo].filter((b) => b.y1 > b.y0);
-    html('#ray', raySvg(beams, (V.dz / c.R) * 60));
-    const T: Record<MaskKind, [string, string]> = {
-      none: ['開口の全体', ''],
-      bahtinov: ['上半分（X 字の光条）', '下半分（中央の光条）'],
-      tri: ['上の区画', '下の区画'],
-      carey: ['上の 2 区画', '下の 2 区画'],
-      hartmann: ['上の穴', '下の 2 つの穴'],
-      scheiner: ['上の穴', '下の穴'],
-      jwst: ['開口の全体', ''],
-      image: ['開口の全体', ''],
-    };
-    const [a, b] = T[c.kind];
+      part = sectionAt(c.sc, c.m),
+      tops = topsOf(keyOf([c.sc, c.m]), () => uppers(c.sc, c.m));
+    ray({
+      form: hooks.form(),
+      sc: c.sc,
+      m: c.m,
+      beams: beamsOf(V.S, tops),
+      tops,
+      upper: (x, y) => tops[part(x, y)],
+      z: Math.max(-1, Math.min(1, V.dz / c.R)),
+    });
+    const [a, b] = beamNames(c.kind, tops);
     txt('#ray-t1', a);
     txt('#ray-t2', b);
     $('#ray-l2').hidden = !b;

@@ -1,35 +1,41 @@
-/* I2C のページ（共通は src/styles/serial-bus.css）。--i2-m2 2 台目のマスタ・--i2-low Low の線 */
-:root{--i2-m2:#7a4fc0;--i2-low:#c3c9c2}
-@media (--dark){:root{--i2-m2:#b48cf0;--i2-low:#39424a}}
-.i2-hB{height:184px}.i2-hO{height:112px}.i2-hZ{height:230px}
+/* I2C のページ（共通は src/styles/serial-bus.css）。--i2-m2 2 台目のマスタ */
+:root{--i2-m2:#7a4fc0}
+@media (--dark){:root{--i2-m2:#b48cf0}}
+.i2-hB{height:250px}.i2-hO{height:112px}.i2-hZ{height:230px}
 .i2-sq{display:inline-block;width:12px;height:12px;border-radius:2px}
 .i2-sq-m{background:var(--bus-m)}.i2-sq-s{background:var(--bus-s)}.i2-sq-m2{background:var(--i2-m2)}
 
 .i2-addr .chip{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono)}
-.i2-f2{fill:var(--ch2)}
 .i2-mk{stroke:none;opacity:.3}.i2-mk.a{fill:var(--ink)}.i2-mk.b{fill:var(--ch1)}.i2-mk.s{fill:var(--bus-s)}.i2-mk.w{fill:var(--warn)}
 
 /* しくみの図の動き（押した図だけが動く。styles/how.css の --how-k）。keyframes には始まりの姿だけを書き、終わりは止まった絵に着く。
    線は左から描き、帯と文字は描く線が通る間に出す（その時は how.ts が部品ごとに --how-e で決める） */
 .i2c-k-sweep{--how-k:i2c-k-sweep;clip-path:inset(-4px)}
 .i2c-k-pop{--how-k:i2c-k-pop}.i2c-k-end{--how-e:linear(0,0 64%,1 65%,1)}
-.i2c-k-lo{--how-k:i2c-k-lo;--how-e:linear(0,0 64%,1 65%,1)}.i2c-k-lof{--how-k:i2c-k-lof;--how-e:linear(0,0 64%,1 65%,1)}.i2c-k-hi{--how-k:i2c-k-hi;--how-e:linear(0,0 64%,1 65%,1);opacity:0}
-.i2c-hi-s{stop-color:var(--ch1)}.i2c-lo-s{stop-color:var(--ch2)}.i2c-k-los{--how-k:i2c-k-los;--how-e:linear(0,0 64%,1 65%,1)}
-@keyframes i2c-k-los{from{stop-color:var(--ch1)}}
-@keyframes i2c-k-lo{from{stroke:var(--ch1)}}
-@keyframes i2c-k-lof{from{fill:var(--ch1)}}
+.i2c-k-hi{--how-k:i2c-k-hi;--how-e:linear(0,0 64%,1 65%,1);opacity:0}
 @keyframes i2c-k-hi{from{opacity:1}}
-.i2c-k-close{--how-k:i2c-k-close;--how-e:var(--how-eml);transform-box:fill-box;transform-origin:50% 0}
 @keyframes i2c-k-sweep{from{clip-path:inset(-4px calc(100% + 4px) -4px -4px)}}
 @keyframes i2c-k-pop{from{opacity:0}}
-/* 左のスイッチと同じくらい開いた形から閉じる */
-@keyframes i2c-k-close{from{transform:rotate(-35deg)}}
 
 @media (--max-620){
-  .i2-hB{height:190px}.i2-hO{height:108px}.i2-hZ{height:210px}
+  .i2-hO{height:108px}.i2-hZ{height:210px}
 }
 /* 狭い幅では位置の欄が細く、時刻（320 µs / 320 µs）の末尾が … で切れる。間を詰めて欄を広げる */
 @media (--max-420){
   #i2c .tp{column-gap:6px;padding-inline:4px}
   #i2c .tp-side{gap:2px;padding-left:6px}
 }
+
+/* しくみの図の立体の部品（色は parts.ts の METAL・LOW・ON と同じ） */
+.i2c-h-path{color:#d8dde0}.i2c-h-tap{color:#2a7288}.i2c-h-on{color:#5fd08a}
+:is(.i2c-h-tap,.i2c-h-path.i2c-h-on,.i2c-h-sda){--how-e:linear(0,0 64%,1 65%,1)}
+.i2c-h-path.i2c-h-on{--how-k:i2c-h-path}.i2c-h-tap{--how-k:i2c-h-tap}
+@keyframes i2c-h-path{from{color:#d8dde0}}
+@keyframes i2c-h-tap{from{color:#52c4dd}}
+.i2-mini .i2c-h-l{stroke:currentColor;stroke-width:3;stroke-linecap:round}.i2-mini .i2c-h-flat{stroke-linecap:butt}
+.i2-mini .i2c-h-sda{stroke:#2a7288;--how-k:i2c-h-sda}
+@keyframes i2c-h-sda{from{stroke:#52c4dd}}
+/* 左のスイッチと同じくらい開いた形から閉じる */
+.i2c-h-close{--how-k:i2c-h-close;--how-e:var(--how-eml);transform-box:fill-box;transform-origin:50% 0}
+@keyframes i2c-h-close{from{transform:rotate(-58deg)}}
+.i2c-h-code{fill:#eef1ee;stroke:none;font:700 7px var(--mono);text-anchor:middle}

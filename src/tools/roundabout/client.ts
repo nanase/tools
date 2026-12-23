@@ -2,6 +2,7 @@
 import { watchGLLoss } from '@lib/gfx/context-loss';
 import { commaJa } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
+import { SceneGL } from '@lib/street/scene-gl';
 import { Choice } from '@lib/ui/choice';
 import { $, $$, setText } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
@@ -18,7 +19,6 @@ import { drawHistory } from './history';
 import { Labels } from './labels';
 import { CAR_KEYS, FLOW_DEFS, flowOf, type PKey, SIZE_DEF } from './params';
 import { QUICK, Scenario, type Stats } from './scenario';
-import { SceneGL } from './scene-gl';
 import { DT } from './traffic';
 import { View } from './view';
 import { type Demand, EXAMPLES, type ExampleId, exampleOf, raised, WHAT_IFS, whatIf } from './whatif';

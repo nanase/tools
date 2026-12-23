@@ -6,6 +6,8 @@
 | --- | --- | --- |
 | 地球の写真 | [earth.jpg](../../../public/tide/earth.jpg) | パブリックドメイン |
 | 月の模様 | [color8.jpg](../../../public/moon/color8.jpg) | パブリックドメイン（月のページと共用） |
+| しくみの図の地球 | [earth-tilt.webp](../../../public/tide/earth-tilt.webp) | パブリックドメイン（earth.jpg から作成） |
+| しくみの図の月 | [moon-tilt.webp](../../../public/tide/moon-tilt.webp) | パブリックドメイン（color8.jpg から作成） |
 
 ページのフッタには次の出典表記を出します。
 
@@ -31,4 +33,13 @@ curl -L -o public/tide/earth.jpg "https://commons.wikimedia.org/wiki/Special:Fil
 
 ## 月の模様
 
-月のページの [SOURCES.md](../moon/SOURCES.md) の「高さと模様の色」にある color8.jpg をそのまま使います。
+月のページの [SOURCES.md](../moon/SOURCES.md) の「高さと模様の色」にある color8.jpg をそのまま使います。写っているのは表側の経度 ±100° だけなので、裏側は縁の近くの模様を折り返して埋めます。
+
+## しくみの図の地球と月
+
+上の 2 枚の写真を、ページの引力の図と同じ計算（`globe.ts` の `drawBall`）で球に貼って書き出した絵です。どちらも赤道の面から 60° の高さで見下ろし、太陽のない図の明るさで描いています。
+
+- 地球: 直径 200 px、経度 0 の向きは 130°
+- 月: 直径 96 px、表側の中心を左（地球の側）へ向ける
+- WebP の品質は 86
+- 作成日: 2026-12-23

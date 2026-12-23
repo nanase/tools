@@ -36,7 +36,7 @@ import {
   TH,
   THR,
 } from '../tools/focusing-mask/params';
-import { FSC, GP, RAY } from '../tools/focusing-mask/plot';
+import { FSC, GP } from '../tools/focusing-mask/plot';
 import Theory from '../tools/focusing-mask/Theory.astro';
 import { longestMaskNote } from '../tools/focusing-mask/text';
 
@@ -127,9 +127,9 @@ const longestNote = longestMaskNote();
           <span class="stag" id="ray-l2"><i class="sw c2" aria-hidden="true"></i><span id="ray-t2"></span></span>
         </div>
         <div class="scope ray">
-          <svg viewBox={`0 0 ${RAY.w} ${RAY.h}`} id="ray" role="img" aria-label="横から見た光の通り道"></svg>
+          <canvas id="ray" role="img" aria-label="横から見た光の通り道"></canvas>
         </div>
-        <p class="note">横方向は、センサの位置のずれを拡大しています。区画ごとの光は焦点で 1 点に集まり、センサが焦点からずれると別々の所に当たります。この当たる所のずれが、光条や穴の像のずれになります。</p>
+        <p class="note">センサの位置のずれは、光の進む向きに拡大しています。丸の中は焦点の付近の拡大です。区画ごとの光は焦点で 1 点に集まり、センサが焦点からずれると別々の所に当たります。このずれが、光条や穴の像のずれになります。</p>
       </Panel>
 
       <Panel hid="hd-scope" title="望遠鏡" class="a-scope">

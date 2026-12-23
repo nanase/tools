@@ -18,7 +18,7 @@ const BASE: Config = {
 /** 1 回の通信を模擬し、配線図・全体の波形・拡大の 3 つを、始め・半ば・終わりの位置で描く */
 function draw(c: Partial<Config>) {
   const s = simulate({ ...BASE, ...c }),
-    bus = canvas(640, 230),
+    bus = canvas(640, 250),
     whole = canvas(640, 150),
     zoom = canvas(640, 250);
   for (const pt of [0, s.dur * 0.2, s.dur * 0.5, s.dur]) {

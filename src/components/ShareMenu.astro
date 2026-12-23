@@ -1,6 +1,6 @@
 ---
 /**
- * 共有のメニュー。見出しの右端のボタン（PageTitle.astro の #shareBtn）で開く。1 ページに 1 つ置く。
+ * 共有のメニュー。ShareButton.astro のボタンで開く。1 ページに 1 つ置く。
  * 上から、共有したときに出る画像とページ名・共有先・コピー・端末の共有。動作は lib/page/share.ts、見た目は site.css の .shr。
  * ロゴは各サービスの規定に従い、公式の色と形のまま 40px で出す（design/site.md の「共有のメニュー」）
  */
@@ -8,21 +8,24 @@ import { shareLinks, shareText } from '@lib/page/share';
 import type { ToolId } from '../data/tools';
 
 interface Props {
-  id: ToolId;
+  /** ツールのページの id。省略するとトップとして、サイト名とサイト全体の画像を出す */
+  id?: ToolId;
   name: string;
   description: string;
 }
 const { id, name, description } = Astro.props;
+/* 題と画像は、head の <title> と og:image（SiteLayout.astro）に合わせる */
 const page = {
-  title: `${name} | Tools + Simulators`,
+  title: id ? `${name} | Tools + Simulators` : name,
   description,
   url: new URL(Astro.url.pathname, Astro.site).href,
 };
 const to = shareLinks(page);
+const image = id ? `og/${id}.png` : 'og.png';
 ---
 <div class="tpop shr" id="shr" popover="auto" role="dialog" aria-label="共有">
   <div class="shr-pv">
-    <img src={`${import.meta.env.BASE_URL}og/${id}.png`} alt="共有したときに出る画像" width="1200" height="630" loading="lazy">
+    <img src={`${import.meta.env.BASE_URL}${image}`} alt="共有したときに出る画像" width="1200" height="630" loading="lazy">
     <p><b>{name}</b><span>{page.url.replace(/^https?:\/\//, '')}</span></p>
   </div>
   <div class="shr-to">

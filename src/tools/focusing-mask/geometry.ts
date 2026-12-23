@@ -103,6 +103,14 @@ function layout(sc: Scope, m: Mask): { part: (u: number, v: number) => number; d
   }
 }
 
+/** 開口の点 (x, y) がどの区画に入るか */
+export function sectionAt(sc: Scope, m: Mask): (x: number, y: number) => number {
+  const { part } = layout(sc, m),
+    c = Math.cos(m.rot),
+    s = Math.sin(m.rot);
+  return (x, y) => part(x * c + y * s, -x * s + y * c);
+}
+
 /** 区画の重心と光条の向き（開口の座標。マスクの回転を含む）。ab を渡すと収差の勾配の平均も求める */
 export function sections(sc: Scope, m: Mask, ab?: Aberr, n = 400): Section[] {
   const { part, dirs } = layout(sc, m),
@@ -144,6 +152,16 @@ export function sections(sc: Scope, m: Mask, ab?: Aberr, n = 400): Section[] {
     y0: a.y0,
     y1: a.y1,
   }));
+}
+
+/**
+ * 光の通り道の図で、区画ごとに上の光束に入れるか。重心が光軸の高さにある区画は上に入れる。
+ * 溝の本数や位置で重心がわずかに動き、色が入れ替わるのを防ぐため、溝のない区画の形で決める。
+ * 区画が 1 つのマスク（マスクなし・JWST・画像）は、開口の全体を 1 つの光束にする
+ */
+export function uppers(sc: Scope, m: Mask): boolean[] {
+  const S = sections(sc, { ...m, duty: 1 }, undefined, 80);
+  return S.map((s) => S.length === 1 || s.c[1] > -2e-3);
 }
 
 /**

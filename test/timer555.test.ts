@@ -54,10 +54,12 @@ describe('555 非安定マルチバイブレータ', () => {
   });
 });
 
+import { segments } from '../src/tools/timer555/board/segments';
 import { CIR, CIRCUITS, ldr, rstV, type Vals, VRST } from '../src/tools/timer555/circuits';
 import { pxPerSec } from '../src/tools/timer555/flow';
 import { PARAMS } from '../src/tools/timer555/params';
-import { drawCircuit, segments } from '../src/tools/timer555/schematic';
+import { sceneOf } from '../src/tools/timer555/scenes';
+import { drawCircuit } from '../src/tools/timer555/schematic';
 import { Sim } from '../src/tools/timer555/sim';
 
 const base = Object.fromEntries(PARAMS.map((d) => [d.k, d.v])) as Vals;
@@ -180,41 +182,47 @@ describe('時間を進める計算', () => {
 });
 
 describe('回路図の電流', () => {
-  it('どの回路も、つながっている点で電流の出入りがつり合う（555 のピンと VCC・GND の端を除く）', () => {
-    for (const c of CIRCUITS) {
-      const v = valsOf(c.id),
-        d = drawCircuit(c.id, v),
-        segs = segments(d.branches);
-      /* 状態を変えて何度か確かめる */
-      for (const [q, vc, power, trig, rst] of [
-        [1, 1.5, true, false, false],
-        [0, 3, true, true, true],
-        [0, 2, false, false, false],
-      ] as const) {
-        const s = new Sim();
-        s.q = q;
-        s.vc = vc;
-        const st = c.state(v, s, { power, trig, rst }),
-          net = new Map<string, number>();
-        for (const g of segs) {
-          let i = 0;
-          for (const [bi, dir] of g.of) i += dir * (st.I[d.branches[bi]?.k as string] ?? 0);
-          const ka = `${g.a[0]},${g.a[1]}`,
-            kb = `${g.b[0]},${g.b[1]}`;
-          net.set(ka, (net.get(ka) ?? 0) - i);
-          net.set(kb, (net.get(kb) ?? 0) + i);
-        }
-        /* 枝の端（VCC・GND・ピン・極板）は出入りが残る。それ以外の点はつり合う */
-        const ends = new Set<string>();
-        for (const b of d.branches)
-          for (const line of b.p) {
-            ends.add(`${line[0]?.[0]},${line[0]?.[1]}`);
-            ends.add(`${line.at(-1)?.[0]},${line.at(-1)?.[1]}`);
+  it.each([
+    ['平面', drawCircuit],
+    ['立体', sceneOf],
+  ] as const)(
+    '%sの図は、どの回路も、つながっている点で電流の出入りがつり合う（555 のピンと VCC・GND の端を除く）',
+    (_, draw) => {
+      for (const c of CIRCUITS) {
+        const v = valsOf(c.id),
+          d = draw(c.id, v),
+          segs = segments(d.branches);
+        /* 状態を変えて何度か確かめる */
+        for (const [q, vc, power, trig, rst] of [
+          [1, 1.5, true, false, false],
+          [0, 3, true, true, true],
+          [0, 2, false, false, false],
+        ] as const) {
+          const s = new Sim();
+          s.q = q;
+          s.vc = vc;
+          const st = c.state(v, s, { power, trig, rst }),
+            net = new Map<string, number>();
+          for (const g of segs) {
+            let i = 0;
+            for (const [bi, dir] of g.of) i += dir * (st.I[d.branches[bi]?.k as string] ?? 0);
+            const ka = `${g.a[0]},${g.a[1]}`,
+              kb = `${g.b[0]},${g.b[1]}`;
+            net.set(ka, (net.get(ka) ?? 0) - i);
+            net.set(kb, (net.get(kb) ?? 0) + i);
           }
-        for (const [k, x] of net) if (!ends.has(k)) expect(Math.abs(x), `${c.id} ${k}`).toBeLessThan(1e-12);
+          /* 枝の端（VCC・GND・ピン・極板）は出入りが残る。それ以外の点はつり合う */
+          const ends = new Set<string>();
+          for (const b of d.branches)
+            for (const line of b.p) {
+              ends.add(`${line[0]?.[0]},${line[0]?.[1]}`);
+              ends.add(`${line.at(-1)?.[0]},${line.at(-1)?.[1]}`);
+            }
+          for (const [k, x] of net) if (!ends.has(k)) expect(Math.abs(x), `${c.id} ${k}`).toBeLessThan(1e-12);
+        }
       }
-    }
-  });
+    },
+  );
 
   it('同じ線を通る枝の電流は足し合わせる', () => {
     const segs = segments([

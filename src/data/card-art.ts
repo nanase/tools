@@ -37,6 +37,7 @@ import * as gb from '@lib/cards/arts/gb';
 import * as gif from '@lib/cards/arts/gif';
 import * as gm from '@lib/cards/arts/gm';
 import * as gt from '@lib/cards/arts/gt';
+import * as gy from '@lib/cards/arts/gy';
 import * as hl from '@lib/cards/arts/hl';
 import * as hp from '@lib/cards/arts/hp';
 import * as hw from '@lib/cards/arts/hw';
@@ -94,6 +95,7 @@ import * as rz from '@lib/cards/arts/rz';
 import * as sa from '@lib/cards/arts/sa';
 import * as se from '@lib/cards/arts/se';
 import * as sf from '@lib/cards/arts/sf';
+import * as sg from '@lib/cards/arts/sg';
 import * as sh from '@lib/cards/arts/sh';
 import * as shp from '@lib/cards/arts/shp';
 import * as sm from '@lib/cards/arts/sm';
@@ -147,6 +149,7 @@ const ARTS = {
   dp,
   nz,
   gt,
+  gy,
   eg,
   pn,
   pa,
@@ -172,6 +175,7 @@ const ARTS = {
   bt,
   dc,
   ra,
+  sg,
   rb,
   ep,
   rx,

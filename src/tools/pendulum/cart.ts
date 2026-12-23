@@ -2,7 +2,7 @@
  * 斜めから見た立体の台車の絵（SVG の文字列）。x は台車の中央の位置、k は部品の大きさの倍率。
  * 手前の板に歯車、天板の下にモータ、奥に丸い軸の軸受け、天板の上におもりと角度のエンコーダ
  */
-import { f1, type P2, poly, type V3, type View } from './view3d';
+import { f1, type P2, poly, type V3, type View } from '@lib/gfx/view3d';
 
 /** 台車の幅、台車と端のブロックの間のゴムの厚さ、端のブロックの幅（k = 1 のとき [m]） */
 export const CW = 0.19;

@@ -19,7 +19,7 @@
 | `components/InputPanel.astro`・`MonitorPanel.astro` | `lib/audio-input/input.ts` | 音声の入力の枠 |
 | `components/RoomPanel.astro` | `lib/audio/room-panel.ts` の `bindRoom` | 楽器のページの残響の枠。聴く位置の値と無効の切り替えは、ページの `ParamGroup` がコールバックで受ける |
 | `components/WavePanel.astro` | `lib/acoustics/wave-view.ts` の `WaveView`、`lib/acoustics/wave-job.ts` の `WaveJobs`・`serveRender` | 楽器のページの音の波形の枠。描く `WaveView` と、Worker で音を作る `WaveJobs` に分ける。直前の音を受け取るページ（ヴァイオリン・トランペット）は `WaveView` だけを使う |
-| `tools/timer555/Schematic.astro` | `tools/timer555/schematic.ts` | ページ専用。ビルド時の最初の図と、ブラウザでの描き直しで同じ関数を使う |
+| `tools/timer555/Schematic.astro` | `tools/timer555/board/rig.ts` の `Rig` | ページ専用。`.astro` はキャンバス・操作する所・視点のボタンの置き場だけを出し、図はブラウザで描く |
 
 ## .astro が持つもの
 
@@ -84,6 +84,7 @@
 | `src/lib/<分野>/` | 分野だけで使う部品の制御（`lib/bus/player.ts`・`lib/music/transport.ts`・`lib/audio-input/input.ts`・`lib/algo/ds-page.ts`・`lib/geo/site.ts`） |
 | `src/lib/page/` | ページ全体に効くもの（`tool-page.ts`・`cite.ts`・`credits.ts`・`chapter-page.ts`） |
 | `src/lib/planet/page/` | 天体のページが共有する日時・描画の部品（`clock.ts` の `PageClock` など） |
+| `src/lib/street/` | ラウンドアバウトと信号つき交差点の立体図。WebGL2 の描画（`scene-gl.ts`）・視点の操作（`view.ts`）・図の上の表示の位置（`overlay.ts`）・色（`colors.css`） |
 | `src/tools/<id>/` | そのページだけの部品。入口の `client.ts`、`params.ts`、`style.css`、`Theory.astro`、`Schematic.astro` など |
 | `src/pages/<id>.astro` | `ToolLayout` の中に部品を並べ、`<script>` で `tools/<id>/client` を読む |
 | `src/gallery/` | 部品の見本のページ。公開するサイトには出ない（[DEVELOPMENT.md](../DEVELOPMENT.md#部品の見本)） |
@@ -125,8 +126,8 @@
 - `Collapsible.astro`・`Panel.astro`・`More.astro`・`PageTitle.astro`・`RelatedTools.astro`
   - 動作は `lib/page/tool-page.ts` の `initToolPage()` が、ページに 1 度だけまとめて受け持つ
   - 部品は `data-fold` などの目印だけを持つ
-- `ShareMenu.astro`
-  - `PageTitle` が置く。相手の `lib/page/share.ts` は、ビルド時に共有先のリンクと写す本文も作る
+- `ShareButton.astro`・`ShareMenu.astro`
+  - ツールのページは `PageTitle`、トップは `pages/index.astro` が 2 つを並べて置く。相手の `lib/page/share.ts` は、ビルド時に共有先のリンクと写す本文も作る
   - 位置と閉じ方は、リセットの確認（`PageTitle` の `#rstq`）と同じ `lib/page/title-pop.ts`
 - `ToolLayout.astro`
   - ツールのページの枠で、`SiteLayout` に `PageTitle`・`RelatedTools`・`Toast` を足す

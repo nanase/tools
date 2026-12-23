@@ -1,5 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { hex } from '../src/lib/bus/format';
+import { ON } from '../src/lib/gfx/board-parts';
+import { drawBoard } from '../src/tools/spi/board';
 import {
   type Config,
   DEVS,
@@ -16,11 +18,9 @@ import {
   VP,
   valAt,
 } from '../src/tools/spi/bus';
-import { busChainCol, busCSCol } from '../src/tools/spi/column';
 import { fmtMargin, fmtUnsure, unsureNote } from '../src/tools/spi/format';
-import { COL } from '../src/tools/spi/paint';
-import { busChain, busCS } from '../src/tools/spi/row';
 import { say } from '../src/tools/spi/story';
+import { busView } from '../src/tools/spi/view';
 
 const base: Config = {
   mode: 0,
@@ -478,46 +478,48 @@ function recorder() {
     get: (o, k) => {
       if (k === 'fillText') return (t: string) => texts.push([t, o.fillStyle]);
       if (k === 'measureText') return () => ({ width: 0 });
+      if (k === 'createLinearGradient') return () => ({ addColorStop: () => {} });
       return k in o ? o[k] : () => {};
     },
   }) as unknown as CanvasRenderingContext2D;
   return { g, texts };
 }
 
+/** 配線図を描く。幅で、横に並べる形と縦に積む形が分かれる */
+const draw = (g: CanvasRenderingContext2D, s: Sim, pt: number, w: number) =>
+  drawBoard(g, w, w < 520 ? 364 : 236, busView(s, pt), { dark: true, sans: 'sans-serif', mono: 'monospace' });
+
 beforeAll(() => {
   vi.stubGlobal('Path2D', class {});
-  for (const k of Object.keys(COL) as (keyof typeof COL)[]) COL[k] = '#000000';
-  COL.warn = '#ff0000';
-  COL.s = '#00ff00';
 });
 afterAll(() => vi.unstubAllGlobals());
 
 describe('配線図の機器のモード', () => {
   it.each([
-    ['横に並べる形', busCS, 640],
-    ['縦に積む形', busCSCol, 400],
-  ] as const)('%s: マスタのモードで読めない機器のモードを赤くする', (_, draw, w) => {
+    ['横に並べる形', 640],
+    ['縦に積む形', 400],
+  ] as const)('%s: マスタのモードで読めない機器のモードを赤くする', (_, w) => {
     for (const mode of [0, 1, 2, 3] as const)
       for (const dest of [0, 1, 2]) {
         const s = run({ mode, dest }),
           { g, texts } = recorder();
-        draw(g, s, 0, w, 260);
+        draw(g, s, 0, w);
         /* 文字はマスタ、機器の順に描く */
-        const red = texts.filter(([t]) => t.startsWith('モード ')).map(([, c]) => c === COL.warn);
+        const red = texts.filter(([t]) => t.startsWith('モード ')).map(([, c]) => c === ON.warn);
         expect(red).toHaveLength(4);
         expect([mode, dest, red[dest + 1]]).toEqual([mode, dest, resultOf(s) !== 'ok']);
       }
   });
   it.each([
-    ['横に並べる形', busChain, 640],
-    ['縦に積む形', busChainCol, 400],
-  ] as const)('デイジーチェーン・%s: LED のモードを出し、マスタのモードで読めないときは赤くする', (_, draw, w) => {
+    ['横に並べる形', 640],
+    ['縦に積む形', 400],
+  ] as const)('デイジーチェーン・%s: LED のモードを出し、マスタのモードで読めないときは赤くする', (_, w) => {
     for (const mode of [0, 1, 2, 3] as const) {
       const s = run({ conn: 'chain', mode }),
         { g, texts } = recorder();
-      draw(g, s, 0, w, 260);
-      /* 文字はマスタ、LED 1・2・3 の順に描く */
-      const red = texts.filter(([t]) => t.startsWith('モード ')).map(([t, c]) => [t, c === COL.warn]);
+      draw(g, s, 0, w);
+      /* 文字はマスタ、LED の並びの順に描く */
+      const red = texts.filter(([t]) => t.startsWith('モード ')).map(([t, c]) => [t, c === ON.warn]);
       expect([mode, red]).toEqual([
         mode,
         [[`モード ${mode}`, false], ...LEDS.map(() => [`モード ${LEDS[0].mode}`, resultOf(s) !== 'ok'])],
@@ -623,37 +625,37 @@ describe('受け取った値が正しくても不定のビットがあるとき'
     expect(fmtUnsure(unsureBits(s))).toBe('1 ビット目が不定');
   });
   it.each([
-    ['横に並べる形', busCS, busChain, 640],
-    ['縦に積む形', busCSCol, busChainCol, 400],
-  ] as const)('%s: 配線図のマスタの受信は、値が違うか不定のビットがあるバイトだけ赤', (_, cs, chain, w) => {
+    ['横に並べる形', 640],
+    ['縦に積む形', 400],
+  ] as const)('%s: 配線図のマスタの受信は、値が違うか不定のビットがあるバイトだけ赤', (_, w) => {
     let red = 0;
     sweep([0.1], [1e6, 20e6], (s) => {
       const { g, texts } = recorder();
-      (s.chain ? chain : cs)(g, s, s.tUp, w, 260);
+      draw(g, s, s.tUp, w);
       const want = s.want.get(0) ?? [],
         dv = s.devs[0],
-        expected = dv.got.map((v, n) => (v !== want[n] || dv.gotBits[n].some((x) => x.why) ? COL.warn : COL.s)),
+        expected = dv.got.map((v, n) => (v !== want[n] || dv.gotBits[n].some((x) => x.why) ? ON.warn : ON.s)),
         hexes = dv.got.map(hex);
       expect([at(s), texts.filter(([t]) => hexes.includes(t)).map(([, col]) => col)]).toEqual([at(s), expected]);
-      red += expected.filter((x) => x === COL.warn).length;
+      red += expected.filter((x) => x === ON.warn).length;
     });
     expect(red).toBeGreaterThan(20);
   });
   it('加速度センサの 1 MHz は、1 バイト目だけ赤で、2 バイト目は緑', () => {
     const s = run({ mode: 0, dest: M3 }),
       { g, texts } = recorder();
-    busCS(g, s, s.tUp, 640, 260);
+    draw(g, s, s.tUp, 640);
     expect(texts.filter(([t]) => s.devs[0].got.map(hex).includes(t))).toEqual([
-      ['0xE5', COL.warn],
-      ['0x0A', COL.s],
+      ['0xE5', ON.warn],
+      ['0x0A', ON.s],
     ]);
   });
   it('正しく受け取れたときの受信は、これまでどおり緑', () => {
     const s = run({ mode: 0, dest: MEM }),
       { g, texts } = recorder();
-    busCS(g, s, s.tUp, 640, 260);
+    draw(g, s, s.tUp, 640);
     const got = s.devs[0].got.map(hex);
-    expect(texts.filter(([t]) => got.includes(t))).toEqual(got.map((t) => [t, COL.s]));
+    expect(texts.filter(([t]) => got.includes(t))).toEqual(got.map((t) => [t, ON.s]));
     expect(unsureBits(s)).toEqual([]);
   });
   it('値が違うバイトがあるときは、不定のビットを理由に挙げない（値の違いが理由）', () => {

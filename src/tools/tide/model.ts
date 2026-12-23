@@ -31,8 +31,13 @@ export interface Sky {
   dra: number;
 }
 
-/** 時刻 ms の月と太陽 */
+let memo: { ms: number; sky: Sky } | null = null;
+/** 時刻 ms の月と太陽。1 フレームの中で同じ時刻を何度も引くので、最後の結果を使い回す */
 export function sky(ms: number): Sky {
+  if (memo?.ms !== ms) memo = { ms, sky: skyAt(ms) };
+  return memo.sky;
+}
+function skyAt(ms: number): Sky {
   const jd = jdOfMs(ms),
     t = centuriesUT(jd),
     n = nutation(t),

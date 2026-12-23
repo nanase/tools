@@ -1,0 +1,225 @@
+/* 間欠泉のページ。断面図は明暗の設定によらず昼の景色なので、図に重ねる部品の色（--gy-*）も変えない。
+   --gy-dim・--gy-track は一覧の淡い文字と目盛りの地で、地図の中の一覧では画面の色に替える */
+:root{--gy-shade:rgb(18 21 24/.72);--gy-ink:#f4f2ec;--gy-yellow:#ffcf4a;--gy-rest:#c9a448;--gy-on-yellow:#15191c;--gy-done:#58b98a;--gy-fail:#d95f49}
+
+/* 断面図。パネルの縁まで広げ、操作・一覧・地図を上に重ねる */
+.gy-stage{position:relative;margin:-12px -14px -14px}
+.gy-fig{position:relative;height:clamp(560px,calc(100vh - 230px),960px);border-radius:0 0 7px 7px;overflow:hidden;background:#5f7f95;isolation:isolate;user-select:none;-webkit-user-select:none}
+.gy-cv,.gy-over{position:absolute;inset:0;display:block;width:100%;height:100%}
+.gy-cv{touch-action:pan-y;cursor:grab}
+.gy-cv:active{cursor:grabbing}
+.gy-cv:focus-visible{outline:2px solid var(--focus);outline-offset:-3px}
+.gy-over{pointer-events:none}
+.gy-fig.nogl :is(.gy-cv,.gy-over,.gy-lb,.gy-hint){visibility:hidden}
+.gy-fig .busy-mark{top:14px;right:56px}
+.gy-msg{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:60px 20px;color:#fff;font-size:14px;line-height:1.8;text-align:center}
+.gy-msg[hidden]{display:none}
+.gy-lb{position:absolute;left:0;top:0;padding:1px 7px;border-radius:4px;background:var(--gy-shade);color:var(--gy-ink);font-size:12px;line-height:18px;white-space:nowrap;opacity:0;pointer-events:none}
+.gy-hint{position:absolute;right:12px;bottom:58px;padding:3px 9px;border-radius:5px;background:var(--gy-shade);color:var(--gy-ink);font-size:12px;pointer-events:none}
+.gy-hint[hidden]{display:none}
+.gy-cap{position:absolute;left:0;top:0;z-index:2;width:252px;margin:0;padding:8px 11px;border-radius:7px;background:var(--gy-yellow);color:var(--gy-on-yellow);font-size:13px;font-weight:600;line-height:1.55;pointer-events:none}
+.gy-cap[hidden]{display:none}
+.gy-fs,.gy-fs:hover{top:12px;right:12px;width:34px;height:34px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);box-shadow:0 1px 4px var(--key-sh)}
+.gy-fs:hover{border-color:var(--ink-3)}
+
+/* 下のボタンの並び。文字の数が変わっても幅が動かないようにする */
+.gy-bar{position:absolute;left:12px;right:12px;bottom:12px;z-index:3;display:flex;align-items:center;gap:8px;pointer-events:none}
+.gy-bar>*,.gy-grp>*{pointer-events:auto}
+.gy-b::after{content:none}
+.gy-b:disabled{color:var(--ink-3);cursor:default}
+.gy-bar .tg{min-height:34px;border-color:var(--line);border-radius:9px;font:600 13px/1.3 var(--sans);white-space:nowrap;box-shadow:0 1px 4px var(--key-sh)}
+.gy-bar .tg:hover{border-color:var(--ink-3)}
+.gy-play{justify-content:center;width:36px;padding:0}
+.gy-play svg{width:14px;height:14px;fill:currentColor}
+.gy-play:not(.gy-paused) .gy-i-go,.gy-paused .gy-i-stop{display:none}
+.gy-back{position:absolute;right:12px;bottom:58px;z-index:2}
+.gy-back[hidden]{display:none}
+.gy-bar .pk-l{top:auto;bottom:calc(100% + 5px)}
+.gy-bar .pk-b{justify-content:space-between}
+.gy-bar .gy-play{justify-content:center}
+.gy-speed .pk-b{min-width:158px;font-variant-numeric:tabular-nums}
+.gy-speed .pk-l{width:250px}
+.gy-range .pk-b{min-width:112px}
+.gy-range .pk-l{width:220px}
+.gy-if .pk-b{min-width:166px}
+.gy-key{display:flex;gap:12px;margin:0 auto 0 0;padding:4px 9px;border-radius:6px;background:var(--gy-shade);color:var(--gy-ink);font-size:12px;line-height:1.5;white-space:nowrap}
+.gy-bar .gy-key{pointer-events:none}
+.gy-key span{display:inline-flex;align-items:center;gap:6px}
+.gy-warmth{width:36px;height:8px;border-radius:2px;background:linear-gradient(90deg,#1a6190,#4d9ea8 45%,#f5b342 80%,#fa5c29)}
+.gy-bubble{width:9px;height:9px;border-radius:50%;background:#fff}
+.gy-grp{display:flex;gap:8px}
+.gy-more{display:none}
+
+/* 左上の一覧。地図を開くと、地図の下に続ける */
+.gy-side{position:absolute;left:12px;top:12px;z-index:2;width:232px;padding:10px 12px 11px;border-radius:8px;background:var(--gy-shade);color:var(--gy-ink);font-size:12px;line-height:1.55;pointer-events:none;--gy-dim:rgb(244 242 236/.74);--gy-track:rgb(255 255 255/.22)}
+.gy-read .gy-side{width:300px}
+.gy-read .gy-list li:last-child em{grid-column:3;min-height:0}
+.gy-list h3{margin:0 0 7px;font-size:13px;line-height:1.55}
+/* 時間を止めている間は、見出しの地を場面の進み具合で塗る */
+.gy-list.gy-stop h3{margin:-2px -5px 5px;padding:2px 5px;border-radius:4px;background:linear-gradient(90deg,var(--gy-yellow) var(--gy-pass),var(--gy-rest) 0);color:var(--gy-on-yellow)}
+.gy-list ol{display:grid;gap:9px;margin:0;padding:0;list-style:none}
+.gy-list li{display:grid;grid-template-columns:20px 1fr auto;gap:0 8px;align-items:baseline}
+.gy-list li>i{grid-row:1/4;align-self:start;box-sizing:border-box;width:20px;height:20px;border:1.5px solid var(--gy-dim);border-radius:50%;font:700 11px/17px var(--sans);text-align:center}
+.gy-list b{font-size:13px}
+.gy-list em{color:var(--gy-dim);font-style:normal;font-variant-numeric:tabular-nums}
+.gy-list li:last-child em{grid-column:2/4;min-height:19px}
+.gy-list li p{display:none;grid-column:2/4;margin:0;color:var(--gy-dim)}
+.gy-warm{grid-column:2/4;height:5px;margin-top:4px;border-radius:3px;background:var(--gy-track);overflow:hidden}
+.gy-warm u{display:block;width:0;height:100%;background:var(--gy-yellow)}
+.gy-list [data-s="now"]>i{border-color:var(--gy-yellow);background:var(--gy-yellow);color:var(--gy-on-yellow)}
+.gy-list [data-s="done"]>i{border-color:var(--gy-done);background:var(--gy-done);color:#10231a}
+.gy-list [data-s="fail"]>i{border-color:var(--gy-fail);background:var(--gy-fail);color:#fff}
+.gy-list :is([data-s="now"],[data-s="fail"]) em{color:inherit;font-weight:700}
+.gy-list [data-s="off"]{opacity:.55}
+.gy-why{display:none}
+.gy-why p{margin:0}
+.gy-why p:empty{display:none}
+.gy-read .gy-list li p{display:block}
+.gy-read .gy-list .gy-why{display:block}
+.gy-list .gy-why p{margin-top:9px;padding-top:8px;border-top:1px solid var(--gy-track)}
+
+.gy-side.gy-wide,.gy-read .gy-side.gy-wide{width:344px;max-height:calc(100% - 66px);padding:0 12px 10px;overflow-y:auto;border-radius:9px;background:var(--surface);color:var(--ink);box-shadow:0 4px 18px rgb(0 0 0/.4);pointer-events:auto;--gy-dim:var(--ink-2);--gy-track:var(--line)}
+.gy-map[hidden]{display:none}
+.gy-mh{display:flex;align-items:center;justify-content:space-between;height:36px;font-size:13.5px;font-weight:700}
+.gy-x{display:grid;place-items:center;width:32px;height:32px;margin-right:-6px;padding:0;border:0;border-radius:6px;background:none;color:var(--ink);cursor:pointer}
+.gy-x:hover{background:var(--inset)}
+.gy-x svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.gy-chart{display:block;width:100%;height:186px;cursor:crosshair;touch-action:none}
+.gy-chart:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.gy-chart.gy-dim{opacity:.4}
+.gy-nt{margin:2px 0 0;color:var(--ink-3);font-size:12px;line-height:1.5}
+.gy-spots{display:flex;margin-top:8px}
+.gy-spots button{flex:auto;height:28px;padding:0 4px;font:500 12.5px/1 var(--sans)}
+.gy-now{margin:0;color:var(--ink-2);font-size:12.5px;line-height:1.65;font-variant-numeric:tabular-nums}
+.gy-now b{margin-right:8px;color:var(--ink);font-size:14px}
+.gy-spots+.gy-now{margin-top:9px}
+.gy-kd{display:none;margin:0;color:var(--ink-2);font-size:12.5px;line-height:1.6}
+.gy-read .gy-kd{display:block}
+.gy-wide .gy-list{margin-top:7px;padding-top:6px;border-top:1px solid var(--line)}
+.gy-wide .gy-list ol{gap:3px}
+.gy-stage .gy-wide .gy-list :is(li p,.gy-why){display:none}
+.gy-wide .gy-list li:last-child em{grid-column:3;min-height:0}
+
+/* 噴出の記録 */
+.gy-clock{color:var(--ink-2);font-size:12.5px;font-variant-numeric:tabular-nums}
+.gy-last{display:flex;gap:18px;margin:0 0 8px;font-size:13px;line-height:1.6}
+.gy-last h3{flex:none;margin:0;font-size:13px;line-height:1.6}
+.gy-facts{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:2px 12px;margin:0}
+.gy-facts div{display:flex;gap:7px;white-space:nowrap}
+.gy-facts dt{color:var(--ink-2)}
+.gy-facts dd{margin:0;font-variant-numeric:tabular-nums}
+.gy-facts span{margin-left:8px;color:var(--ink-3);font-size:12px}
+.gy-log{display:block;width:100%;height:150px}
+.gy-legend{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px 16px;margin-top:6px;color:var(--ink-2);font-size:12px;line-height:1.5}
+.gy-legend span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.gy-l1{width:5px;height:11px;background:var(--accent)}
+.gy-l2{width:16px;border-top:2px solid var(--ch2)}
+
+/* しくみの絵。線と塗りの役割は how.ts の頭にある */
+.gy-how{--gy-water:#3f9fb8;--gy-heat:#e8622c}
+/* 岩を図面の端まで見せる。図面の外は bleed の指定で切り取られる */
+.gy-how svg[viewBox="0 0 160 86"]{overflow:visible}
+.gy-how .gy-rk{fill:color-mix(in srgb,#8b6b4a 42%,var(--screen));fill-rule:evenodd;stroke:color-mix(in srgb,#8b6b4a 70%,var(--ink));stroke-width:1.2;stroke-linejoin:round}
+.gy-how .gy-em{fill:color-mix(in srgb,var(--ink) 10%,var(--screen))}
+.gy-how .gy-wt{fill:var(--gy-water)}
+.gy-how .gy-h1{fill:#8fae86}
+.gy-how .gy-h2{fill:#efb04c}
+.gy-how .gy-h3{fill:var(--gy-heat)}
+.gy-how .gy-ht{fill:var(--gy-heat)}
+.gy-how .gy-ld{fill:none;stroke:var(--gy-yellow);stroke-width:2}
+.gy-how .gy-ar{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.gy-how .gy-bb{fill:rgb(255 255 255/.75);stroke:#fff;stroke-width:.7}
+.gy-how .gy-jt{fill:color-mix(in srgb,var(--gy-water) 55%,#fff)}
+.gy-how .gy-st{fill:color-mix(in srgb,var(--ink) 13%,var(--screen))}
+.gy-how .gy-ax{fill:none;stroke:var(--ink-3);stroke-width:1}
+.gy-how .gy-gd{fill:none;stroke:var(--ink-3);stroke-width:1;stroke-dasharray:2.5 2.5}
+.gy-how .gy-bl{fill:none;stroke:var(--gy-heat);stroke-width:2.2;stroke-linejoin:round}
+.gy-how .gy-old{fill:none;stroke:var(--gy-heat);stroke-width:1.3;stroke-dasharray:3 2.5}
+.gy-how .gy-tp{fill:none;stroke:var(--gy-water);stroke-width:2.2;stroke-linejoin:round}
+.gy-how .gy-ov{fill:color-mix(in srgb,var(--gy-heat) 26%,var(--screen))}
+.gy-how .gy-tx{fill:var(--ink);font:600 9.5px var(--sans)}
+.gy-how .gy-tb{fill:color-mix(in srgb,var(--gy-heat) 78%,var(--ink))}
+.gy-how .gy-tw{fill:color-mix(in srgb,var(--gy-water) 62%,var(--ink))}
+
+.gy-k-fill{--how-k:gy-k-fill;--how-e:linear(0,1 65%,1)}
+@keyframes gy-k-fill{from{transform:translateY(54px)}}
+.gy-k-draw{stroke-dasharray:1;--how-k:gy-k-draw;--how-e:linear(0,1 65%,1)}
+@keyframes gy-k-draw{from{stroke-dashoffset:1}}
+.gy-k-up,.gy-k-h1,.gy-k-h2,.gy-k-h3,.gy-k-show{--how-k:gy-k-show}
+@keyframes gy-k-show{from{opacity:0}}
+.gy-k-up{--how-e:linear(0,1 10%,1)}
+.gy-k-h3{--how-e:linear(0,0 8%,1 26%,1)}
+.gy-k-h2{--how-e:linear(0,0 26%,1 45%,1)}
+.gy-k-h1{--how-e:linear(0,0 45%,1 65%,1)}
+.gy-k-side{--how-k:gy-k-side;--how-e:linear(0,1 20%,1)}
+@keyframes gy-k-side{from{transform:translateX(-22px)}}
+.gy-k-rise{--how-k:gy-k-rise;--how-e:linear(0,0 18%,1 45%,1)}
+@keyframes gy-k-rise{from{transform:translateY(13px)}}
+.gy-k-spl{--how-k:gy-k-spl;--how-e:linear(0,0 42%,1 65%,1)}
+@keyframes gy-k-spl{from{transform:translateY(24px);opacity:0}}
+.gy-k-drop{opacity:0;--how-k:gy-k-drop;--how-e:linear(0,0 42%,1 58%,1)}
+@keyframes gy-k-drop{from{opacity:1}}
+.gy-k-shift{--how-k:gy-k-shift;--how-e:linear(0,0 10%,1 50%,1)}
+@keyframes gy-k-shift{from{transform:translateX(24px)}}
+.gy-k-show{--how-e:linear(0,0 38%,1 62%,1)}
+.gy-k-jet{transform-origin:80px 58px;--how-k:gy-k-jet;--how-e:linear(0,0 5%,1 45%,1)}
+@keyframes gy-k-jet{from{transform:scaleY(0)}}
+.gy-k-st{--how-k:gy-k-st;--how-e:linear(0,0 25%,1 65%,1)}
+@keyframes gy-k-st{from{transform:translate(-14px,10px);opacity:0}}
+
+/* ボタンが 1 列に入らない幅では、右の 5 つを「メニュー」にまとめる。開いた一覧は、まとめた枠に重ねる */
+@media (max-width:1230px){
+  .gy-more{display:flex}
+  .gy-grp{position:absolute;right:0;bottom:42px;display:none;flex-direction:column;gap:6px;width:250px;padding:8px;border-radius:9px;background:var(--surface);box-shadow:0 4px 18px rgb(0 0 0/.4)}
+  .gy-grp.gy-open{display:flex}
+  .gy-grp :is(.pk-b,.tg){width:100%;box-shadow:none}
+  .gy-grp .pk{position:static}
+  .gy-grp .pk-l{left:auto;right:0;bottom:0;width:300px}
+}
+@media (--max-760){
+  .gy-stage{display:flex;flex-direction:column}
+  .gy-fig{height:clamp(480px,78vh,720px);border-radius:0}
+  .gy-side:not(.gy-wide){left:8px;right:50px;top:8px;width:auto;padding:7px 8px}
+  .gy-stage .gy-side:not(.gy-wide) :is(h3,li p,.gy-why){display:none}
+  .gy-side:not(.gy-wide) ol{grid-template-columns:repeat(3,1fr);gap:8px}
+  .gy-side:not(.gy-wide) li{grid-template-columns:18px 1fr;align-content:start;gap:0 6px}
+  .gy-side:not(.gy-wide) li>i{width:18px;height:18px;line-height:15px}
+  .gy-side:not(.gy-wide) b{font-size:11.5px;line-height:1.35;word-break:keep-all}
+  .gy-side:not(.gy-wide) li :is(em,.gy-warm),.gy-side:not(.gy-wide) li:last-child em{grid-column:2/3}
+  .gy-side:not(.gy-wide) em{min-height:15px;font-size:11px;line-height:1.35}
+  .gy-side:not(.gy-wide) li:last-child em{min-height:30px}
+  .gy-stage .gy-side.gy-wide{position:static;order:1;width:auto;max-height:none;padding:4px 14px 12px;border-radius:0;box-shadow:none}
+  .gy-read .gy-under{display:block;order:2;padding:9px 14px 12px;border-top:1px solid var(--line);color:var(--ink-2);font-size:13px;line-height:1.7}
+  .gy-fs,.gy-fs:hover{top:8px;right:8px}
+  .gy-bar{left:8px;right:8px;bottom:8px;flex-wrap:wrap;gap:6px}
+  .gy-bar .pk-b{flex:none;min-height:40px;gap:5px;padding:0 9px}
+  .gy-bar .gy-play{width:40px;padding:0}
+  .gy-speed .pk-b{min-width:98px}
+  .gy-bar::before{content:'';order:-1;flex-basis:100%;margin-top:-6px}
+  .gy-key{order:-2;margin:0}
+  .gy-more{margin-left:auto}
+  .gy-hint{display:none}
+  .gy-back{bottom:60px}
+  .gy-cap{left:8px;right:50px;top:8px;width:auto;background:linear-gradient(90deg,var(--gy-yellow) var(--gy-pass),var(--gy-rest) 0)}
+  .gy-held .gy-side:not(.gy-wide){visibility:hidden}
+  .gy-last{flex-direction:column;gap:2px}
+  .gy-facts{flex:none;grid-template-columns:1fr 1fr}
+  .gy-facts span{display:block;min-height:19px;margin:0}
+  .gy-grp{bottom:48px}
+}
+@media (max-width:374px){
+  .gy-side:not(.gy-wide){padding:6px}
+  .gy-side:not(.gy-wide) ol{gap:4px}
+  .gy-side:not(.gy-wide) li{grid-template-columns:16px 1fr;gap:0 4px}
+  .gy-side:not(.gy-wide) li>i{width:16px;height:16px;font-size:10px;line-height:13px}
+  .gy-side:not(.gy-wide) b{font-size:11px}
+  .gy-bar .pk-b{gap:3px;padding:0 6px;font-size:12px}
+  .gy-bar .gy-play{width:34px}
+  .gy-speed .pk-b{min-width:88px}
+}
+
+/* 全画面: 図を画面いっぱいにする。狭い画面では、開いた地図の分だけ縮める */
+.gy-stage.fs-on{display:flex;flex-direction:column;background:var(--surface)}
+.gy-stage.fs-on .gy-fig{flex:1;height:auto;min-height:0;border-radius:0}
+.gy-stage.fs-on .gy-side.gy-wide{max-height:calc(100% - 66px)}
+@media (--max-760){.gy-stage.fs-on .gy-side.gy-wide{flex:none;max-height:50%}}

@@ -12,7 +12,7 @@ export const ALLOWED: Readonly<Record<string, string>> = {
   colorcode: 'a-es bl bt cc cseq csw ctab ctw elist en erow m-es m-q no nx ok pal pal-h r-hit r-ln r-mk r-no rsvg rz x',
   convolution: 'a-fq a-h a-x ghost neg op',
   counter: 'blur bt bub bx col7 dis dot ha hb hit hp ht ledc mk res seg7 sm tri wv xp xtal',
-  cpu: 'cp-a-cpu cp-a-how cp-a-prog cp-a-snd cp-ah cp-bg cp-bgs cp-bgw cp-big cp-bigl cp-bit cp-blk cp-bsw cp-bt cp-bus cp-busl cp-busn cp-bx cp-cs cp-dot cp-dp cp-dv cp-edm cp-edm2 cp-figw cp-fw cp-grid cp-grp cp-hah cp-hb cp-hbit cp-hbus cp-hg cp-hled cp-hn cp-hrow cp-ht cp-htag cp-htt cp-hw cp-inc cp-irc cp-irk cp-irn cp-lamp cp-lgd cp-ln cp-mini cp-narrow cp-ob cp-obs cp-og cp-opc cp-oph cp-ops cp-plus cp-progs cp-ra cp-rbit cp-rbv cp-rbx cp-rcc cp-rcn cp-row cp-sbar cp-sndl cp-sq cp-sub cp-sw cp-swb cp-swv cp-tag cp-tgb cp-tgd cp-wide cp-wr dash dst fet flash fw na src',
+  cpu: 'cp-a-cpu cp-a-how cp-a-prog cp-a-snd cp-ah cp-bg cp-bgs cp-bgw cp-big cp-bigl cp-blk cp-bsw cp-bt cp-busl cp-busn cp-bx cp-cs cp-dot cp-dp cp-dv cp-edm cp-edm2 cp-figw cp-fw cp-grid cp-grp cp-hah cp-hbus cp-hg cp-hrow cp-ht cp-hw cp-inc cp-irc cp-irn cp-lamp cp-lgd cp-ln cp-mini cp-narrow cp-ob cp-obs cp-og cp-opc cp-oph cp-ops cp-progs cp-ra cp-rbx cp-rcc cp-rcn cp-row cp-sbar cp-sndl cp-sq cp-sub cp-sw cp-tgd cp-wide cp-wr dash dst fet flash fw na src',
   demosaic: 'a-calc a-img cb cen cn ct fB fG fR z',
   dictionary: 'ds-ob ds-st',
   'electric-guitar':
@@ -27,13 +27,13 @@ export const ALLOWED: Readonly<Record<string, string>> = {
   'fm-synthesizer':
     'a-midi a-play a-side alg bd c-e c-w c0 c3 c4 c5 c6 c7 chev fy grp ms-fx ms-ln ms-nm ms-vol muted pick sum',
   'focusing-mask':
-    'a-gp a-mask a-ray a-scope a-star a-view ax ax2 b1 b2 cfz cfz-t cfzb cx dot1 dot2 e1 e2 foc foc-b foc-h fp fsc gp knob knob-l l1 l2 lens ln mf-drop mf-f mf-n mf-t mf-w mfront mj note ov ov-off pan ray sen src-f sv sv-drop sv-fs sv-msg sv-z t1b t1c tri-v trk zoom',
+    'a-gp a-mask a-ray a-scope a-star a-view ax2 cfz cfz-t cfzb cx dot1 dot2 foc foc-b foc-h fsc gp knob knob-l l1 l2 ln mf-drop mf-f mf-n mf-t mf-w mfront mj note ov ov-off pan ray src-f sv sv-drop sv-fs sv-msg sv-z t1b t1c tri-v trk zoom',
   gif: 'big hx-app hx-comment hx-data hx-desc hx-ext hx-gce hx-gct hx-header hx-junk hx-lct hx-lsd hx-mincode hx-sub hx-text hx-trailer k-app k-comment k-data k-desc k-ext k-gce k-gct k-header k-junk k-lct k-lsd k-mincode k-text k-trailer new nw nx',
   guitar:
     'a-body a-chd a-midi a-neck a-pk a-play a-room a-wave band chd chd-keys ck ck-s ckb cnx cnx-e cq cv-seg cv-shape est ky mkp neck nkw ny pbtns pick pl-bar sm stw wd',
   halo: 'a-cloud a-cry a-e a-m a-ph a-ray a-s a-sun a-view add fs-cap fs-map fs-p fs-sec fs-v hls hv hv-msg ld ln nofig ph-meta ph-pair ph-pick ph-sim phs popc round v-rate xar xar1 xc xcap xe xf xfe xh xhz xin xn xnone xout xray xs',
   handwriting: 'ar bar blank diff flash k kl nodata p top',
-  i2c: 'i2-addr i2-f2 i2-hB i2-hO i2-hZ i2-mk i2-sq i2-sq-m i2-sq-m2 i2-sq-s s',
+  i2c: 'i2-addr i2-hB i2-hO i2-hZ i2-mk i2-sq i2-sq-m i2-sq-m2 i2-sq-s s',
   iir: 'a-coef a-fr a-pz a-tm axl bagrid batab c-a c-b ctab iin m1 m2 mk0 msk mskl mul ng ok oob pm presp pz pzf pzw qtab stz tblw uc zm',
   'image-convolution':
     'a-img a-ker a-mag cen dash grp ibar ic-btn ic-mg ic-msg ic-st ic-stage ic-sw kbox kch kmeta kov krow kspec kwrap lbl loupe lsum mc med nc ov-img ov-out ov-scan ov-win px sumline terms z',
@@ -47,7 +47,7 @@ export const ALLOWED: Readonly<Record<string, string>> = {
   'jjy-decoder': 'a-flg a-rx a-wave bn ck fmins rg tc-x',
   jpeg: 'a-blk a-file a-img bas bh bs busy cbar cd eob hts hv i iv iv-st jc mcu mx mxw no o ov p0 pb pic segs segw smooth steps sym symw yc ycc z zg zm zr zw zzm zzs zzw',
   kalman:
-    'a-err a-fl a-tr k-band k-cart k-cross k-dash k-dot-e k-dot-o k-est k-est-f k-lab k-obs k-obs-f k-pri k-pri-f k-rail k-ruler k-sw-band k-sw-pri k-sw-tru k-tick k-tru k-whl ktw phs scn scn-l t-est t-obs t-pri t-tru vd vh',
+    'a-err a-fl a-tr k-band k-cross k-dash k-dot-e k-dot-o k-est k-est-f k-lab k-obs k-obs-f k-pri k-pri-f k-ruler k-sw-band k-sw-pri k-sw-tru k-tru ktw phs scn scn-l t-est t-obs t-pri t-tru vd vh',
   karnaugh: 'dot gb2 k0 k4 k5 k6 k7 lg-gl ov sm v1 v2 warn',
   laplace: 'lap sf',
   lens: 'a-abr a-lens a-map a-rx a-sec a-view ab-t ab-t2 af cr dash fs-map fs-p fs-v gd gl0 ls-ax ls-g ls-ideal ls-ideal-h ls-lab ls-sen ls-sen-i ls-stop ls-tk lsk lsw lv lv-msg mapw ok rx-src rxt rxw s-C s-F s-d s-e s-g s-h s-r seid sp-airy sp-c sp-d sp-f spec stop v-spp wl-c wl-d wl-f',
@@ -89,7 +89,6 @@ export const ALLOWED: Readonly<Record<string, string>> = {
   'rolling-shutter': 'a-cam a-img a-sub ax bar',
   shading: 'a-fur a-lig a-lob a-sph a-trm',
   'shepard-tone': 'i-hold i-resume i-stop levels ring',
-  solar: 'dk ea lt ma o sun ve',
   'solar-eclipse': 'fbar fut hb hc hc2 old sgh sinfo slab slabs smap tile tiles vis',
   sort: 'a-alg au nf rg',
   'spatial-audio': 'ah-l ah-r le pr ri',
@@ -103,7 +102,7 @@ export const ALLOWED: Readonly<Record<string, string>> = {
     'a-chd a-tem ax band bl bt bx dt dv dvl e ear env envw idl k0 k12 kbw lad lamp lbl lc lmp na nf nl nts prs ring rt still z1 z2 za',
   'texture-filter': 'a-fl split',
   thunder: 'a-env busy vh',
-  tide: 'ar k ld mo pt se',
+  tide: 'ar k pt wa wh',
   transmission: 'pow spin stop',
   trumpet:
     'a-blow a-inst a-midi a-play a-room a-wave a-z alt amp c3 cell flat lad lba lbb lbl lbl2 lbs lbv lh lhd lr nm pick pq-1 pq-2 pq-3 pq-4 pq0 pq1 pq2 pq3 pq4 pqk rh sharp skip sm std stp t-ar t-cork t-cup t-dim t-gl t-hl t-hole t-jet t-key t-lip t-off t-pearl t-press t-sel t-sh t-silver t-skin t-thin t-tooth t-tube t-tube2 t-wire t-wire-i tnote trow vf vkey vkeys za zb zc zh zh2 zl zlb zplot',
@@ -116,6 +115,6 @@ export const ALLOWED: Readonly<Record<string, string>> = {
     'a-h8 a-or a-pl a-sl a-st bar bl bx dk done fq h8b h8c h8g hand-only i-go i-st lev mb mi mk note o phs pl2 plf pp run sh-g sl-l sm span st-d st-f st-fl vh w-sw-coi w-sw-f w-sw-h8g w-sw-pn w-sw-pp w-sw-wv wrow wv z',
   'wavelet-denoise': 'a-ab a-pr a-sc bar bl busy cbar cp-only dk key keys phd qz sc2 vh wph wv',
   'white-balance': 'a-cam a-light k',
-  'wire-heating': 'air av dd fh fk fw k lim mx ng',
+  'wire-heating': 'air av dd k lim mx ng',
   'z-transform': 'ax bd box c3 ci dot ds dt eqline fill2 gr hint hk hnd ln ng o ok pole stem trail uc ucf wire zt',
 };

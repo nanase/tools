@@ -11,12 +11,19 @@
 | --- | --- | --- | --- |
 | [dc-motor/](dc-motor/) | DC モータ | 2026-10-08 ごろ | 記録だけ |
 | [dct-dft/](dct-dft/) | DCT と DFT | 2026-10-30 | デザイン 2 回目・下調べ |
-| [geyser/](geyser/) | 間欠泉 | 2026-11-09 | デザイン・カード・模型 |
 | [power-transmission/](power-transmission/) | 送電 | 2026-11-18 | デザイン 1 回目・計算 |
 | [gravitational-lens/](gravitational-lens/) | 重力レンズ | 2026-11-22 | デザイン 1 回目・計算 |
 | [galaxy-collision/](galaxy-collision/) | 銀河の衝突 | 2026-11-22 | デザイン 1 回目・計算 |
 | [roche-tidal/](roche-tidal/) | ロッシュ限界（潮汐） | 2026-11-22 | デザイン 2 回分・計算 |
-| [intersection/](intersection/) | 交差点 | 2026-11-29 | デザイン 4 回分・カード・計算・検査 |
+
+## 廃案を解消したページ
+
+後から別の形で作り直して公開したページである。資料は経緯の記録として残す。
+
+| フォルダ | ページ | 廃案にした日 | 解消した日 | 作り直したページ | 残っているもの |
+| --- | --- | --- | --- | --- | --- |
+| [geyser/](geyser/) | 間欠泉 | 2026-11-09 | 2026-12-23 | [間欠泉](../pages/geyser.md) | デザイン・カード・模型 |
+| [intersection/](intersection/) | 交差点 | 2026-11-29 | 2026-12-23 | [信号つき交差点](../pages/signal-intersection.md)・[ラウンドアバウト](../pages/roundabout.md) | デザイン 4 回分・カード・計算・検査 |
 
 ## 新しく足すとき
 

@@ -22,7 +22,7 @@ import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
 import { onThemeChange } from '@lib/ui/theme';
 import { drawDrum } from './drum';
-import { cfLabel, fmt, type Hit, hitsOf, mpLabel, readColors, type View } from './fig';
+import { cfLabel, fmt, hitsOf, mpLabel, pick, readColors, type View } from './fig';
 import { drawGraph, type GPt } from './graph';
 import { clamp, Driver, DT, Model, REC_DT, type Rec, RPM, record, SCENES, type SceneId, type Snap } from './model';
 import { drawSection } from './section';
@@ -385,11 +385,6 @@ trk.addEventListener('keydown', (e) => {
 /* ---------- 部品名の吹き出し: マウスは乗せる、タッチは押す ---------- */
 const tipAt = new Map<HTMLElement, { x: number; y: number; name: string }>();
 const views = $$('.tm-v');
-const inside = (h: Hit, x: number, y: number) => {
-  if (h.t === 'r') return x >= h.a[0] && x <= h.a[2] && y >= h.a[1] && y <= h.a[3];
-  const d = Math.hypot(x - h.a[0], y - h.a[1]);
-  return d <= h.a[2] && d >= h.a[3];
-};
 for (const v of views) {
   const cv = $<HTMLCanvasElement>('canvas', v),
     tip = $('.tm-tip', v);
@@ -402,9 +397,7 @@ for (const v of views) {
     const r = cv.getBoundingClientRect(),
       x = e.clientX - r.left,
       y = e.clientY - r.top,
-      hs = hitsOf(cv);
-    let h: Hit | undefined;
-    for (let i = hs.length - 1; i >= 0 && !h; i--) if (inside(hs[i], x, y)) h = hs[i];
+      h = pick(cv, x, y);
     if (!h) {
       hide();
       cv.style.cursor = '';
@@ -442,7 +435,7 @@ addEventListener('resize', () => {
 function refreshTips(): void {
   for (const [v, at] of tipAt) {
     const cv = $<HTMLCanvasElement>('canvas', v),
-      h = [...hitsOf(cv)].reverse().find((x) => x.name === at.name),
+      h = hitsOf(cv).findLast((x) => x.name === at.name),
       sp = v.querySelector('.tm-tip span');
     if (h?.sub && sp && sp.textContent !== h.sub) sp.textContent = h.sub;
   }
