@@ -24,7 +24,7 @@ import {
   type Model,
   progressive,
 } from '../src/tools/gif/model';
-import { SPRITE_H, SPRITE_W, soft, sprite } from '../src/tools/gif/samples';
+import { SAMPLES } from '../src/tools/gif/samples';
 
 function noise(n: number, k: number, seed = 3): Uint8Array {
   const r = xorshift32(seed);
@@ -300,16 +300,15 @@ describe('GIF ファイル', () => {
 
 describe('減色', () => {
   it('色が少なければそのまま', () => {
-    const q = quantize(sprite(), SPRITE_W, SPRITE_H, { colors: 256, dither: false });
+    const k = SAMPLES.rocket(),
+      q = quantize(k.rgba, k.w, k.h, { colors: 256, dither: false });
     expect(q.exact).toBe(true);
-    expect(q.colors).toBe(6);
-    expect(q.transparent).toBe(5);
-    expect(Array.from(q.pal.subarray(0, 3))).toEqual([0xe1, 0x4e, 0x38]);
+    expect(q.colors).toBe(8);
+    expect(q.transparent).toBe(7);
+    expect(Array.from(q.pal.subarray(0, 3))).toEqual([0x2f, 0x44, 0x70]);
   });
   it('上限の色数に収まる', () => {
-    const s = soft(),
-      w = 192,
-      h = 128;
+    const { w, h, rgba: s } = SAMPLES.soft();
     for (const colors of [2, 4, 16, 64, 256]) {
       for (const dither of [false, true]) {
         const q = quantize(s, w, h, { colors, dither });
@@ -320,9 +319,7 @@ describe('減色', () => {
     expect(medianCut(s, 16).length).toBe(48);
   });
   it('誤差拡散で LZW の効きが落ちる', () => {
-    const s = soft(),
-      w = 192,
-      h = 128,
+    const { w, h, rgba: s } = SAMPLES.soft(),
       a = encodeLzw(quantize(s, w, h, { colors: 32, dither: false }).idx, 5),
       b = encodeLzw(quantize(s, w, h, { colors: 32, dither: true }).idx, 5);
     expect(b.data.length).toBeGreaterThan(a.data.length);
@@ -330,7 +327,8 @@ describe('減色', () => {
 });
 
 describe('画面の計算', () => {
-  const m = (): Model => fromImage(sprite(), SPRITE_W, SPRITE_H, { colors: 256, dither: false }, 'x');
+  const k = SAMPLES.rocket(),
+    m = (): Model => fromImage(k.rgba, k.w, k.h, { colors: 256, dither: false }, 'x');
 
   it('復号の記録から符号化の記録を作れる', () => {
     const a = noise(30000, 8),
@@ -358,7 +356,7 @@ describe('画面の計算', () => {
     const v = frameView(m(), 0),
       ents = dictAt(v.enc, v.order, v.m, v.enc.n - 1),
       T = buildTree(ents, 1 << v.m, v.colors, 200);
-    expect(T.nodes.length).toBe(ents.length + 6);
+    expect(T.nodes.length).toBe(ents.length + v.colors);
     T.nodes.forEach((n, i) => {
       expect(n.parent).toBeLessThan(i);
       if (n.parent >= 0) expect(n.d).toBe(T.nodes[n.parent].d + 1);

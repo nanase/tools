@@ -29,7 +29,7 @@ export const ALLOWED: Readonly<Record<string, string>> = {
     'a-midi a-play a-side alg bd c-e c-w c0 c3 c4 c5 c6 c7 chev fy grp ms-fx ms-ln ms-nm ms-vol muted pick sum',
   'focusing-mask':
     'a-gp a-mask a-ray a-scope a-star a-view ax ax2 b1 b2 cfz cfz-t cfzb cx dot1 dot2 e1 e2 foc foc-b foc-h fp fsc gp knob knob-l l1 l2 lens ln mf-drop mf-f mf-n mf-t mf-w mfront mj note ov ov-off pan ray sen src-f sv sv-drop sv-fs sv-msg sv-z t1b t1c tri-v trk zoom',
-  gif: 'big e hx-app hx-comment hx-data hx-desc hx-ext hx-gce hx-gct hx-header hx-junk hx-lct hx-lsd hx-mincode hx-sub hx-text hx-trailer k-app k-comment k-data k-desc k-ext k-gce k-gct k-header k-junk k-lct k-lsd k-mincode k-text k-trailer new nw nx tr',
+  gif: 'big hx-app hx-comment hx-data hx-desc hx-ext hx-gce hx-gct hx-header hx-junk hx-lct hx-lsd hx-mincode hx-sub hx-text hx-trailer k-app k-comment k-data k-desc k-ext k-gce k-gct k-header k-junk k-lct k-lsd k-mincode k-text k-trailer new nw nx',
   guitar:
     'a-body a-chd a-midi a-neck a-pk a-play a-room a-wave band chd chd-keys ck ck-s ckb cnx cnx-e cq cv-seg cv-shape est ky mkp neck nkw ny pbtns pick pl-bar sm stw wd',
   halo: 'a-cloud a-cry a-e a-m a-ph a-ray a-s a-sun a-view add fs-cap fs-map fs-p fs-sec fs-v hls hv hv-msg ld ln nofig ph-meta ph-pair ph-pick ph-sim phs popc round v-rate xar xar1 xc xcap xe xf xfe xh xhz xin xn xnone xout xray xs',
