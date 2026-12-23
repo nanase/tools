@@ -1,0 +1,8 @@
+---
+/** よく見かける式のボタン。動作は pickers.ts */
+import { PRESETS } from './parts';
+import { math } from './render';
+---
+<div class="chips bo-pre" id="bo-pre" role="group" aria-label="よく見かける式">
+  {PRESETS.map((p) => <button type="button" class="chip" data-k={p.k} aria-pressed="false" aria-label={p.nm} set:html={math(p.make(), false)} />)}
+</div>

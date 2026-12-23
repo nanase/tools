@@ -10,6 +10,7 @@ export const PREFIX: Readonly<Record<string, string>> = {
   antialias: 'aa',
   'b-tree': 'bt',
   bifurcation: 'bf',
+  'big-o': 'bo',
   'binary-heap': 'hp',
   biquad: 'bq',
   'block-program': 'bp',

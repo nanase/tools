@@ -1033,8 +1033,17 @@ const LIST = [
     t: 'ソート',
     d: 'バーが小さい順に並ぶ様子を音で追ってアルゴリズムを比べます',
     ic: 'so',
-    r: ['binary-heap', 'list-queue-stack', 'clustering', 'red-black-tree'],
+    r: ['binary-heap', 'list-queue-stack', 'big-o', 'red-black-tree'],
     k: 'sort sorting 並べ替え 並び替え 整列 アルゴリズム algorithm バブル bubble シェーカー cocktail shaker コム comb ノーム gnome 奇偶転置 odd-even 選択 selection ヒープ heap スムース smooth サイクル cycle パンケーキ pancake 挿入 insertion 二分挿入 binary シェル shell マージ merge ボトムアップ bottom-up ティム timsort パワー powersort インプレース symmerge クイック quick ピボット pivot 3 分割 three-way デュアルピボット dual-pivot イントロ introsort pdqsort 計数 counting 基数 radix lsd msd アメリカンフラッグ american flag バケット bucket フラッシュ flash ビーズ bead 比較 計算量 安定 stable バイトニック bitonic バッチャー batcher ペアワイズ pairwise ソーティングネットワーク sorting network ストゥージ stooge スロー slow ボゴ bogo ボゾ bozo 音 sound of sorting',
+  },
+  {
+    id: 'big-o',
+    c: 'アルゴリズム',
+    t: '計算量のオーダー',
+    d: '式を組み立てて実行時間の増え方を比べます',
+    ic: 'bo',
+    r: ['sort', 'dictionary', 'binary-heap', 'regex'],
+    k: 'big o notation オーダー記法 ランダウの記号 landau 計算量 時間計算量 time complexity 実行時間 running time 漸近記法 asymptotic 増加 growth 定数時間 constant 対数 log logarithmic 線形 linear 準線形 linearithmic n log n 二乗 quadratic 三乗 cubic 多項式 polynomial 指数 exponential 階乗 factorial 平方根 square root 反復対数 log star iterated logarithm 逆アッカーマン関数 inverse ackermann カラツバ karatsuba シュトラッセン strassen 行列積 matrix multiplication 素因数分解 factoring 素数判定 aks 巡回セールスマン問題 tsp np 困難 3-sat 量子計算 グローバー grover アルゴリズム algorithm グラフ 式 ドラッグ',
   },
   {
     id: 'clustering',
@@ -1123,7 +1132,7 @@ const LIST = [
     t: 'ディクショナリ',
     d: 'キーが表のどこに入るかを方式ごとに比べます',
     ic: 'dc',
-    r: ['red-black-tree', 'b-tree', 'list-queue-stack', 'sort'],
+    r: ['red-black-tree', 'b-tree', 'list-queue-stack', 'big-o'],
     k: 'dictionary dict ディクショナリ 辞書 連想配列 associative array map マップ hash table hashtable hashmap ハッシュテーブル ハッシュ表 ハッシュマップ hash function ハッシュ関数 fnv fnv-1a 衝突 collision バケット bucket スロット slot チェイン法 連鎖法 separate chaining 開番地法 オープンアドレス法 open addressing 線形探査 linear probing 二次探査 quadratic probing ダブルハッシュ double hashing ロビンフッド robin hood カッコウ cuckoo hashing 負荷率 load factor 再ハッシュ rehash 拡張 削除済み tombstone クラスタ clustering python dict java hashmap unordered_map 計算量 オーダー',
   },
 ] as const satisfies readonly ToolDef[];

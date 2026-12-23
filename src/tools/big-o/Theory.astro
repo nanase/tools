@@ -1,0 +1,108 @@
+---
+import Cite from '@components/Cite.astro';
+import Refs from '@components/Refs.astro';
+import type { RefItem } from '@lib/page/cite';
+import { EQ, fracRow, mi, mn, mo, parFixed, row, sub, sup, supRow, symMn } from '@lib/page/mathml';
+import { ALGOS } from './algorithms';
+import { ALGO_REFS, BASE_REFS, CHANGES } from './refs';
+
+// 動作原理と式
+const n = mi('n'),
+  f = mi('f'),
+  g = mi('g'),
+  c = mi('c'),
+  a = mi('a'),
+  b = mi('b'),
+  k = mi('k'),
+  t = mi('t'),
+  R = mi('R'),
+  T = mi('T'),
+  log = mi('log', true),
+  n0 = symMn('n', 0),
+  le = mo('≤'),
+  gap = '<mspace width="0.17em"/>',
+  fn = (h: string, v = n): string => row(h, parFixed(v)),
+  O = (v: string): string => row(mi('O', true), parFixed(v)),
+  lg = sub(log, mn(10)),
+  star = sup(log, mo('*')),
+  A = (p: string, q: string): string => row(mi('A'), parFixed(row(p, mo(','), q)));
+
+/* 出典の番号。同じ書誌は 1 つにまとめる */
+const refs: RefItem[] = [...BASE_REFS],
+  at = new Map<string, number[]>(),
+  all = ALGOS.flatMap((q) => q.a);
+for (const q of all)
+  at.set(
+    q.k,
+    (ALGO_REFS[q.k] ?? []).map((r) => {
+      const i = refs.findIndex((o) => o.src === r.src);
+      if (i < 0) return refs.push({ ...r, for: q.nm });
+      refs[i] = { ...refs[i], for: `${refs[i].for}・${q.nm}` };
+      return i + 1;
+    }),
+  );
+const nameOf = (key: string): string => all.find((q) => q.k === key)?.nm ?? key;
+const groups = ALGOS.map((q) => ({ nm: q.nm, ns: [...new Set(q.a.flatMap((e) => at.get(e.k) ?? []))] }));
+---
+<h3>O 記法の意味</h3>
+<p>ステップの数を <math set:html={fn(f)} /> とします。次の式が成り立つような定数 <math set:html={c} /> と <math set:html={n0} /> があるとき、<math set:html={row(fn(f), EQ, O(fn(g)))} /> と書きます<Cite n={1} />。</p>
+<div class="eqs">
+  <math display="block" set:html={row(fn(f), le, c, gap, fn(g), mo(','), '<mspace width="1em"/>', n, mo('≥'), n0)} />
+</div>
+<p>増え方の上限を表す書き方なので、<math set:html={n} /> ステップで終わる処理を <math set:html={O(sup(n, mn(2)))} /> と書いても誤りではありません。ふつうは成り立つ式のうち、増え方が最も遅いものを書きます。</p>
+
+<h3>時間と最大の n</h3>
+<p>このページでは定数倍を 1 とみなし、<math set:html={O(fn(g))} /> の処理が <math set:html={fn(g)} /> ステップで終わるものとします。1 秒に実行できるステップの数を <math set:html={R} />、制限時間を <math set:html={T} /> とすると、かかる時間 <math set:html={t} /> と制限時間内に終わる条件は、次の式で表せます。</p>
+<div class="eqs">
+  <math display="block" set:html={row(t, EQ, fracRow(fn(g), R), mo(','), '<mspace width="1em"/>', fn(g), le, R, gap, T)} />
+</div>
+<p>条件を満たす最大の <math set:html={n} /> は、探す範囲を半分ずつ狭める二分法で求めます。探す範囲の上限は <math set:html={sup(mn(10), mn(18))} /> です。</p>
+
+<h3>大きな値の計算</h3>
+<p><math set:html={sup(mn(2), n)} /> や <math set:html={row(n, mo('!'))} /> は計算機で表せる大きさをすぐに超えるので、値そのものではなく常用対数で計算します。対数をとると、掛け算は足し算に、累乗は掛け算に変わります。足し算は、大きいほうを <math set:html={a} /> として次の式で求めます。</p>
+<div class="eqs">
+  <math display="block" set:html={row(lg, parFixed(row(a, mo('+'), b)), EQ, lg, gap, a, mo('+'), lg, parFixed(row(mn(1), mo('+'), supRow(mn(10), row(lg, gap, b, mo('−'), lg, gap, a)))))} />
+</div>
+<p>階乗は、スターリングの公式に補正の項を加えた近似で計算します<Cite n={2} />。</p>
+
+<h3>log とゆっくり増える関数</h3>
+<p>底を書かない log の底は 2 です。底を変えても定数倍しか変わらないので、オーダーでは底を区別しません。ただし、<math set:html={supRow(n, row(log, gap, mn(3)))} /> のように log が指数にあるときは、底によって増え方が変わります。<math set:html={row(mi('ln', true), gap, n)} /> は底が <math set:html={mi('e')} /> の log です。</p>
+<div class="eqs">
+  <math display="block" set:html={row(sub(log, b), gap, n, EQ, fracRow(row(log, gap, n), row(log, gap, b)))} />
+</div>
+<p><math set:html={row(sup(log, mn(2)), gap, n)} /> は <math set:html={sup(parFixed(row(log, gap, n)), mn(2))} /> のことで、log を 2 回とる <math set:html={row(log, gap, log, gap, n)} /> とは違います。</p>
+<p>反復対数 <math set:html={row(star, gap, n)} /> は、<math set:html={n} /> の log を何回くり返しとれば 1 以下になるかを表します。<math set:html={n} /> が 65,536 なら 4、<math set:html={sup(mn(2), mn(65536))} /> でも 5 です。</p>
+<p>逆アッカーマン関数 <math set:html={fn(mi('α'))} /> は、<math set:html={row(A(k, k), mo('≥'), n)} /> になる最小の <math set:html={k} /> です。<math set:html={mi('A')} /> はアッカーマン関数です。<math set:html={A(k, k)} /> の値は <math set:html={k} /> が 1 のときから順に 3・7・61 と増え、4 のときは桁数さえ書き表せない大きさになります。細部の違う定義がいくつかあり、このページではこの形を使います。</p>
+
+<h3>式の整理</h3>
+<p>組み立てた式は、次の順に整理して O 記法の式にします。</p>
+<ol>
+  <li>数だけの部分を計算する。例えば <math set:html={supRow(n, row(log, gap, mn(3)))} /> は <math set:html={sup(n, mn(1.585))} /> になる</li>
+  <li>積の因子を底ごとにまとめる。log の中の累乗は定数倍に、積は和に直す</li>
+  <li>定数倍を除く。指数にある定数の項も、定数倍になるので除く</li>
+  <li>和の項を大きな <math set:html={n} /> で比べ、最も速く増える項だけを残す</li>
+</ol>
+<p>項を比べるときは、4 から <math set:html={sup(mn(10), sup(mn(10), mn(300)))} /> までの 13 個の <math set:html={n} /> で値を計算し、差が出た最大の <math set:html={n} /> での大小を使います。数学的な証明ではないので、この範囲より先で大小が入れ替わる式は正しく比べられません。</p>
+
+<h3>アルゴリズムの例の出典</h3>
+<p>式は出典の表記に合わせました。ことわりのない式は、最悪の場合の計算時間を表します。</p>
+<ul>
+  {groups.map((q) => <li>{q.nm}<Cite n={q.ns} /></li>)}
+</ul>
+<p>1 つの式で比べられるように、次の例では出典の式を簡単にしています。</p>
+<div class="tt-w">
+  <table class="tt">
+    <thead><tr><th>例</th><th>変えたところ</th></tr></thead>
+    <tbody>{CHANGES.map(([key, s]) => <tr><th>{nameOf(key)}</th><td class="bo-wrap"><Fragment set:html={s} /><Cite n={at.get(key) ?? []} /></td></tr>)}</tbody>
+  </table>
+</div>
+
+<h3>このツールで決めたこと</h3>
+<ul>
+  <li><math set:html={n} /> とともに増える分母は、1 より小さいときに 1 とみなす。<math set:html={n} /> が小さいときに値が無限に大きくなるのを防ぐ</li>
+  <li>中身か底が 1 以下の log は 0 とみなす</li>
+  <li>並列処理の段数・通信の回数・問い合わせの回数も、ほかの例と同じくステップの数として扱う</li>
+  <li>対数の目盛りに出す「宇宙の年齢」は 138 億年とする</li>
+</ul>
+
+<Refs items={refs} />

@@ -1,0 +1,60 @@
+---
+import Collapsible from '@components/Collapsible.astro';
+import HowSteps from '@components/HowSteps.astro';
+import Panel from '@components/Panel.astro';
+import ParamRow from '@components/ParamRow.astro';
+import Seg from '@components/Seg.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '../tools/big-o/style.css';
+import Editor from '../tools/big-o/Editor.astro';
+import Examples from '../tools/big-o/Examples.astro';
+import { STEPS } from '../tools/big-o/how';
+import Presets from '../tools/big-o/Presets.astro';
+import { PARAMS } from '../tools/big-o/params';
+import Theory from '../tools/big-o/Theory.astro';
+---
+<ToolLayout id="big-o" note="O の中の式をそのままステップの数とみなして計算します。log の底は 2 です。">
+  <Fragment slot="desc">データの数 n を増やしたときに、アルゴリズムのステップの数がどう増えるかを式ごとに比べます。式は、部品を押すかドラッグして組み立てます。</Fragment>
+
+  <div class="tgrid bo-grid">
+    <Panel hid="hd-fig" title="ステップの数の増え方" class="bo-fig" fixed>
+      <Seg slot="aux" id="bo-axis" label="目盛り" choices={[['lin', '等間隔'], ['log', '対数']]} value="lin" />
+      <div class="bo-plot" id="bo-plot"><canvas id="bo-cv" role="img" aria-label="横がデータの数、縦がステップの数のグラフ"></canvas><div class="bo-labs" id="bo-labs"></div></div>
+    </Panel>
+    <Panel hid="hd-list" title="式の比較" class="bo-list">
+      <Fragment slot="aux"><span class="bo-cnt"></span><button type="button" class="tg" id="bo-new">新しい式</button></Fragment>
+      <div class="bo-low">
+        <Presets />
+        <div class="bo-sc">
+          <table class="bo-tb">
+            <thead><tr><th scope="col">式</th><th scope="col">ステップ</th><th scope="col">時間</th><th scope="col">n を倍に<wbr />すると</th><th scope="col"><b id="bo-lim">1 秒</b>で終わる<br />最大の n</th><td></td></tr></thead>
+            {/* 行の数は並べた式の数で変わるので、揺れの検査から外す */}
+            <tbody id="bo-rows" data-shift="ok"></tbody>
+          </table>
+        </div>
+      </div>
+    </Panel>
+    <div class="col bo-side">
+      <Panel hid="hd-ed" title="式の組み立て" class="bo-ed-p"><Editor /></Panel>
+      <Panel hid="hd-set" title="条件" class="bo-cond">
+        <div class="ptab">{PARAMS.map((d) => <ParamRow d={d} />)}</div>
+      </Panel>
+    </div>
+    <Panel hid="hd-lib" title="アルゴリズムの例" class="bo-ex">
+      <span slot="aux" class="bo-cnt"></span>
+      <Examples />
+    </Panel>
+    <Panel hid="hd-how" title="しくみ" class="bo-how">
+      <HowSteps steps={STEPS} />
+    </Panel>
+    <Collapsible hid="hd-thy" title="動作原理と式">
+      <Theory />
+    </Collapsible>
+  </div>
+
+  <Fragment slot="script">
+    <script>
+      import '../tools/big-o/client';
+    </script>
+  </Fragment>
+</ToolLayout>

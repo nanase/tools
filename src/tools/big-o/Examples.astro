@@ -1,0 +1,29 @@
+---
+/** アルゴリズムの例の一覧。動作は pickers.ts */
+import { ALGOS } from './algorithms';
+import { plain } from './order';
+import { math } from './render';
+import { MAX } from './state';
+---
+<p class="bo-note"><i>n</i> が表すものはアルゴリズムごとに違います。定数倍を省いた式で比べるので、実際の速さとは一致しません。同時に比べられる式は {MAX} 件までです。</p>
+<div class="bo-lib" id="bo-lib">
+  {ALGOS.map((g) => (
+    <section aria-label={g.nm}>
+      <h3 class="bo-sub">{g.nm}</h3>
+      <div class="bo-lg">
+        {g.a.map((a) => {
+          const e = a.make(), o = plain(e);
+          return (
+            <button type="button" class="bo-al" data-k={a.k} aria-pressed="false">
+              <span class="bo-am"><Fragment set:html={math(e)} />{o && <span class="bo-ap">≒ <Fragment set:html={math(o, false)} /></span>}</span>
+              <b>{a.nm}</b>
+              <small set:html={a.d.replace(/\bn\b/g, '<i>n</i>')} />
+              <small><i>n</i> は{a.n}</small>
+              {a.c && <small class="bo-of">{a.c}</small>}
+            </button>
+          );
+        })}
+      </div>
+    </section>
+  ))}
+</div>
