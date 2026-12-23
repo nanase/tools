@@ -13,6 +13,7 @@ import type { Choice } from '@lib/ui/choice';
 import { $, $$, setHtml as html, setText as txt } from '@lib/ui/dom';
 import type { OrganAudio } from './audio';
 import type { WindDesc } from './engine';
+import { matOf } from './fig-pipe';
 import { Keys, type Sounding } from './keys';
 import { flueView, geoOf, pipeMsg, reedView, type Tuned } from './model';
 import type { Div } from './score';
@@ -76,7 +77,7 @@ export function createView(c: ViewCtx) {
       dv = divOf(d),
       geo = [];
     for (let k = dv.lo; k <= dv.hi; k++) geo.push((pipesOf(id, k) ?? []).map(geoOf));
-    keys.setRank(d, geo);
+    keys.setRank(d, geo, matOf(id));
     vibrating[d].clear();
   }
   /**

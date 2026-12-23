@@ -1,49 +1,25 @@
 /**
  * 管と鍵盤の図。実際のコンソールと同じく、第 2 手鍵盤・第 1 手鍵盤を上下に重ね、ペダルを一番下に置いて、3 つの鍵盤を
- * 同時に描く（押している鍵は赤）。その上に、鍵盤ごとに 1 列ずつ、表示するストップの管を鍵盤と同じ順に重ねて正面から描く
- * （管の長さと太さは実際に比例させ、図に収まるように列ごとに縮める）。列の鍵盤は左の札で示す。
+ * 同時に描く（押している鍵は赤）。その上に、鍵盤ごとの管をオルガンの正面の形に立てる（管の長さと太さは実際に比例させ、
+ * 図に収まるように鍵盤ごとに縮める）。配置と絵は fig-scene.ts と fig-pipe.ts が受け持つ。
+ * 管は鍵の真上に並ばないので、鍵を指すとその管に、管を指すとその鍵にも印を付ける。
  * 鳴っている管には、管の中の音圧の分布（定在波）を描く。残像は振れる範囲、スローは瞬間の分布。
  * 鍵を押したまま動かすとグリッサンドになる（押し始めた鍵盤の中で。ポインタごとに別々に動く）
  */
 
-import { keySpan } from '@lib/music/keyboard';
 import { isBlack } from '@lib/music/note';
 import { svgEl } from '@lib/ui/dom';
 import { svgPt } from '@lib/ui/svg-point';
+import { bodyPath, footPath, type Mat, type Placed } from './fig-pipe';
+import { keyRect as rectOf, type Scene, sceneOf } from './fig-scene';
 import { type Div, divOf } from './stops';
 
-/** 図の座標: 幅、鍵盤の左右の端（左に鍵盤の札）と風箱の厚さ */
-const W = 1000,
-  KX0 = 46,
-  KX1 = 994,
-  CHEST = 8;
-/** 列の名前の高さと、管の足（口より下）の長さ */
-const TITLE_H = 16,
-  FOOT = 12;
-/** 最も長い管を描く長さ（足を除く）: 広い画面と狭い画面 */
-const LEN_WIDE = 92,
-  LEN_NARROW = 40;
-/** 鍵盤の段: 上端・白鍵の長さ・黒鍵の長さと、管の列の上端・管の足の下端（風箱の上面） */
-function layout(len: number) {
-  const rankH = TITLE_H + len + FOOT + CHEST + 6,
-    y0 = 3 * rankH + 8,
-    row = (div: Div, i: number, y: number, wh: number, bh: number) => ({
-      div,
-      y: y0 + y,
-      wh,
-      bh,
-      top: i * rankH,
-      base: i * rankH + TITLE_H + len + FOOT,
-    });
-  /* 上から第 2 手鍵盤・第 1 手鍵盤・ペダル */
-  const rows = [row('II', 0, 0, 54, 33), row('I', 1, 60, 54, 33), row('P', 2, 128, 58, 30)];
-  return { len, rows, height: y0 + 190, base: rows[rows.length - 1].base };
-}
-let L = layout(LEN_WIDE);
 /** 分布を描く点の数・残像の位相の数・倍音の数 */
 const PTS = 28,
   PHASES = 8,
   HARM = 12;
+/** 弁を閉じてから、鳴っている管の印を消すまでの時間 [s] */
+const OFF_S = 0.08;
 /** 弾いた口から広がる輪 */
 const RIP_S = 0.5,
   RIP_R = 22;
@@ -81,8 +57,14 @@ export interface KeysOpt {
 const el = <K extends keyof SVGElementTagNameMap>(tag: K, cls: string, parent: Element): SVGElementTagNameMap[K] => {
   return svgEl(tag, { class: cls }, parent);
 };
-const rowOf = (d: Div) => L.rows.find((r) => r.div === d) ?? L.rows[0];
 const kk = (d: Div, key: number) => `${d}:${key}`;
+
+/** 1 つの鍵とその管の印 */
+interface Mark {
+  key: SVGRectElement;
+  pipe: SVGPathElement;
+  at: { div: Div; key: number } | null;
+}
 
 /** 鍵盤 1 つの管の列 */
 interface Rank {
@@ -90,40 +72,37 @@ interface Rank {
   /** 鍵盤の範囲（MIDI の番号） */
   lo: number;
   hi: number;
-  /** 管の足の下端 */
-  base: number;
-  /** 鍵ごとの管（ミクスチュアは複数） */
+  /** 鍵ごとの管（ミクスチュアは複数）と、図の中の位置 */
   pipes: PipeGeo[][];
-  scale: number;
-  wscale: number;
+  placed: Placed[][];
+  mat: Mat;
   /** 鳴っている管（鍵 → 列） */
   snd: Map<number, Sounding[]>;
   g: SVGGElement;
   title: SVGTextElement;
 }
 
-/** 鍵の矩形 [x, y, 幅, 高さ]（鍵盤 d の範囲で、白鍵を等しく並べる） */
-function keyRect(d: Div, key: number): [number, number, number, number] {
-  const { lo, hi } = divOf(d),
-    r = rowOf(d),
-    [x, w] = keySpan(lo, hi, key, KX0, KX1, d === 'P' ? 0.5 : 0.58);
-  return [x, r.y, w, isBlack(key) ? r.bh : r.wh];
-}
-
 export class Keys {
+  private sc: Scene = sceneOf(false);
+  private compact = false;
   private readonly ranks: Rank[];
   private exag = 1;
   private mode: 'blur' | 'slow' = 'blur';
   private slow = 50;
   private readonly down = new Set<string>();
   private rips: { x: number; y: number; t0: number }[] = [];
+  private readonly gBack: SVGGElement;
+  private readonly gFront: SVGGElement;
+  private readonly gCore: SVGPathElement;
+  private readonly gFoot: SVGPathElement;
   private readonly gVib: SVGPathElement;
   private readonly gRip: SVGGElement;
   private readonly gKeys: SVGGElement;
   private readonly gLbl: SVGGElement;
-  private readonly keyEls = new Map<string, SVGRectElement>();
-  private readonly hover: SVGRectElement;
-  private readonly cursor: SVGRectElement;
+  private readonly keyEls = new Map<string, SVGGElement>();
+  /** マウスで指している鍵と、矢印キーで選んでいる鍵の印（鍵の矩形と、その鍵の管） */
+  private readonly hover: Mark;
+  private readonly cursor: Mark;
   private raf = 0;
   private cur: { div: Div; key: number } = { div: 'I', key: 60 };
   /** ポインタごとに押している鍵と、押し始めたのが管の図か（なぞる範囲は押し始めた鍵盤の段か、管の図の中だけ） */
@@ -133,34 +112,40 @@ export class Keys {
     readonly svg: SVGSVGElement,
     private readonly opt: KeysOpt,
   ) {
-    svg.setAttribute('viewBox', `0 0 ${W} ${L.height}`);
-    this.ranks = L.rows.map((r) => {
-      const { lo, hi } = divOf(r.div),
-        title = el('text', 'kb-t', svg);
-      title.setAttribute('x', String(KX0));
-      title.setAttribute('y', String(r.top + 12));
+    svg.setAttribute('viewBox', `0 0 ${this.sc.w} ${this.sc.h}`);
+    this.gBack = el('g', 'og-back', svg);
+    const gs = this.sc.rows.map(() => el('g', 'og-st', svg));
+    this.gFront = el('g', 'og-front', svg);
+    this.ranks = this.sc.rows.map((r, i) => {
+      const { lo, hi } = divOf(r.div);
       return {
         div: r.div,
         lo,
         hi,
-        base: r.base,
         pipes: [],
-        scale: 1,
-        wscale: 1,
+        placed: [],
+        mat: 'tin',
         snd: new Map(),
-        g: el('g', 'og-st', svg),
-        title,
+        g: gs[i],
+        title: el('text', 'kb-t', svg),
       };
     });
+    this.gCore = el('path', 'og-core', svg);
+    this.gFoot = el('path', 'og-foot', svg);
     this.gVib = el('path', 'og-v', svg);
     this.gRip = el('g', 'og-rips', svg);
     this.gLbl = el('g', 'og-lbls', svg);
     this.gKeys = el('g', 'og-keys', svg);
-    this.hover = el('rect', 'og-hv', svg);
-    this.cursor = el('rect', 'og-cur', svg);
-    this.hover.style.display = this.cursor.style.display = 'none';
-    this.drawLabels();
-    this.drawKeys();
+    const mark = (cls: string): Mark => ({
+      key: el('rect', cls, svg),
+      pipe: el('path', `${cls} og-mp`, svg),
+      at: null,
+    });
+    this.hover = mark('og-hv');
+    this.cursor = mark('og-cur');
+    this.showMark(this.hover, null);
+    this.showMark(this.cursor, null);
+    this.drawScene();
     this.bind();
   }
 
@@ -168,58 +153,42 @@ export class Keys {
   private rankOf(d: Div): Rank {
     return this.ranks.find((r) => r.div === d) ?? this.ranks[0];
   }
-  /** 鍵の管の中心の x（列の鍵盤の範囲で、半音ごとに等しい間隔） */
-  private px(r: Rank, key: number, slot = 0, n = 1): number {
-    const sp = (KX1 - KX0) / (r.hi - r.lo + 1),
-      x = KX0 + (key - r.lo + 0.5) * sp;
-    return n > 1 ? x + (slot - (n - 1) / 2) * (sp / n) : x;
+  private rowOf(d: Div) {
+    return this.sc.rows.find((r) => r.div === d) ?? this.sc.rows[0];
   }
-  private pw(r: Rank, g: PipeGeo, n: number): number {
-    const sp = (KX1 - KX0) / (r.hi - r.lo + 1);
-    return Math.max(1.2, Math.min((0.86 * sp) / n, g.d * r.wscale));
+  private keyRect(d: Div, key: number): [number, number, number, number] {
+    return rectOf(this.rowOf(d), key);
   }
 
   /* ---------- 設定 ---------- */
   /** 鍵盤 div の列の、鍵ごとの管 */
-  setRank(div: Div, pipes: PipeGeo[][]): void {
+  setRank(div: Div, pipes: PipeGeo[][], mat: Mat): void {
     const r = this.rankOf(div);
     r.pipes = pipes;
+    r.mat = mat;
     r.snd.clear();
-    this.scaleRank(r);
     this.drawStatic(r);
     this.kick();
   }
-  /** 列の管を図に収める縮尺を決める */
-  private scaleRank(r: Rank): void {
-    const all = r.pipes.flat(),
-      lmax = Math.max(0.3, ...all.map((g) => g.l)),
-      dmax = Math.max(1e-3, ...all.map((g) => g.d)),
-      sp = (KX1 - KX0) / (r.hi - r.lo + 1);
-    r.scale = L.len / lmax;
-    r.wscale = (0.86 * sp) / dmax;
-  }
   /** 狭い画面向けに管を短くする・戻す。押している鍵と鳴っている管はそのまま */
   setCompact(on: boolean): void {
-    const len = on ? LEN_NARROW : LEN_WIDE;
-    if (len === L.len) return;
-    L = layout(len);
-    this.svg.setAttribute('viewBox', `0 0 ${W} ${L.height}`);
-    for (const r of this.ranks) {
-      const row = rowOf(r.div);
-      r.base = row.base;
-      r.title.setAttribute('y', String(row.top + 12));
-      this.scaleRank(r);
-      this.drawStatic(r);
-    }
+    if (on === this.compact) return;
+    this.compact = on;
+    this.sc = sceneOf(on);
+    this.svg.setAttribute('viewBox', `0 0 ${this.sc.w} ${this.sc.h}`);
+    for (const r of this.ranks) this.drawStatic(r);
     this.rips = [];
-    this.showRect(this.hover, null);
-    this.showRect(this.cursor, null);
-    this.drawLabels();
-    this.gKeys.replaceChildren();
-    this.keyEls.clear();
-    this.drawKeys();
+    this.showMark(this.hover, null);
+    this.showMark(this.cursor, null);
+    this.drawScene();
     for (const k of this.down) this.keyEls.get(k)?.classList.add('on');
+    this.center();
     this.kick();
+  }
+  /** 狭い画面では、図の中央（2 つの手鍵盤の管と名前）が見える所から始める */
+  private center(): void {
+    const box = this.svg.parentElement;
+    if (box) box.scrollLeft = (box.scrollWidth - box.clientWidth) / 2;
   }
   /** 列の上に書く名前。off なら列を薄くする（鍵盤のストップがすべて切れている） */
   setTitle(div: Div, s: string, off: boolean): void {
@@ -252,7 +221,8 @@ export class Keys {
     if (!s.length) return;
     const r = this.rankOf(div);
     r.snd.set(key, s);
-    if (r.pipes[key - r.lo]?.[0]) this.rips.push({ x: this.px(r, key), y: r.base - FOOT, t0: s[0].t0 });
+    const p = r.placed[key - r.lo]?.[0];
+    if (p) this.rips.push({ x: p.x, y: p.mouth, t0: s[0].t0 });
     this.kick();
   }
   /** 鍵盤 div の列の鍵 key の弁を時刻 t に閉じる */
@@ -270,73 +240,54 @@ export class Keys {
 
   /* ---------- 描画 ---------- */
   private drawStatic(r: Rank): void {
-    const { base } = r,
-      mouth = base - FOOT;
-    let h = '';
-    /* 管を並べる台（風箱）の上面 */
-    h += `<rect class="og-chest" x="${KX0}" y="${base}" width="${KX1 - KX0}" height="${CHEST}"/>`;
-    r.pipes.forEach((ps, i) => {
-      const key = i + r.lo;
-      ps.forEach((g, j) => {
-        const x = this.px(r, key, j, ps.length),
-          w = this.pw(r, g, ps.length),
-          top = mouth - g.l * r.scale;
-        /* 足（円錐）と口 */
-        h += `<path class="og-foot" d="M${(x - w / 2).toFixed(2)} ${mouth}L${(x - 0.6).toFixed(2)} ${base}H${(x + 0.6).toFixed(2)}L${(x + w / 2).toFixed(2)} ${mouth}Z"/>`;
-        if (g.kind === 'cone') {
-          const w0 = Math.max(1, (g.d0 ?? g.d / 8) * r.wscale);
-          h += `<path class="og-pipe rd" d="M${(x - w0 / 2).toFixed(2)} ${mouth}L${(x - w / 2).toFixed(2)} ${top.toFixed(1)}H${(x + w / 2).toFixed(2)}L${(x + w0 / 2).toFixed(2)} ${mouth}Z"/>`;
-        } else {
-          h += `<rect class="og-pipe${g.kind === 'cyl' ? ' rd' : ''}" x="${(x - w / 2).toFixed(2)}" y="${top.toFixed(1)}" width="${w.toFixed(2)}" height="${(g.l * r.scale).toFixed(1)}"/>`;
-          if (g.kind === 'stopped')
-            h += `<rect class="og-cap" x="${(x - w / 2 - 0.6).toFixed(2)}" y="${(top - 2).toFixed(1)}" width="${(w + 1.2).toFixed(2)}" height="3"/>`;
-        }
-        if (g.kind === 'open' || g.kind === 'stopped')
-          h += `<rect class="og-mouth" x="${(x - w * 0.28).toFixed(2)}" y="${mouth - Math.max(1.5, w * 0.22)}" width="${(w * 0.56).toFixed(2)}" height="${Math.max(1.5, w * 0.22).toFixed(2)}"/>`;
-        else
-          h += `<rect class="og-boot" x="${(x - Math.max(1.5, w * 0.35)).toFixed(2)}" y="${mouth - 6}" width="${Math.max(3, w * 0.7).toFixed(2)}" height="6"/>`;
-      });
-    });
-    r.g.innerHTML = h;
+    r.placed = this.sc.place(r.div, r.pipes);
+    r.g.innerHTML = this.sc.rank(r.div, r.placed, r.mat);
+    for (const m of [this.hover, this.cursor]) if (m.at?.div === r.div) this.showMark(m, m.at);
   }
 
-  /** 札（II・I・P）を、管の列の風箱の左（塗る）と鍵盤の左に描く */
-  private drawLabels(): void {
-    const label = (y: number, s: string, on: boolean) =>
-      `<rect class="kb-l${on ? ' on' : ''}" x="8" y="${y - 12}" width="28" height="24" rx="4"/>` +
-      `<text class="kb-lt${on ? ' on' : ''}" x="22" y="${y + 4.5}" text-anchor="middle">${s}</text>`;
+  /** 管のほかの動かない絵と、名前・札・鍵 */
+  private drawScene(): void {
+    const { sc } = this;
+    this.gBack.innerHTML = sc.back();
+    this.gFront.innerHTML = sc.front();
+    const label = ([x, y]: [number, number], s: string, on: boolean) =>
+      `<rect class="kb-l${on ? ' on' : ''}" x="${x - 14}" y="${y - 12}" width="28" height="24" rx="4"/>` +
+      `<text class="kb-lt${on ? ' on' : ''}" x="${x}" y="${y + 4.5}" text-anchor="middle">${s}</text>`;
     let h = '';
-    for (const r of L.rows) {
-      const { short } = divOf(r.div);
-      h += label(r.base - 8, short, true) + label(r.y + r.wh / 2, short, false);
+    for (const r of this.ranks) {
+      const { short } = divOf(r.div),
+        t = sc.title(r.div),
+        tg = sc.tag(r.div);
+      r.title.setAttribute('x', String(t.x));
+      r.title.setAttribute('y', String(t.y));
+      h += label(tg.pipes, short, true) + label(tg.keys, short, false);
     }
     this.gLbl.innerHTML = h;
+    this.gKeys.replaceChildren();
+    this.keyEls.clear();
+    this.drawKeys();
   }
 
   private drawKeys(): void {
-    for (const r of L.rows) {
+    for (const r of this.sc.rows) {
       const { lo, hi } = divOf(r.div),
-        g = el('g', `kb kb-${r.div}`, this.gKeys),
+        g = el('g', `kb og-kb-${r.div}`, this.gKeys),
         order = [];
       for (let k = lo; k <= hi; k++) if (!isBlack(k)) order.push(k);
       for (let k = lo; k <= hi; k++) if (isBlack(k)) order.push(k);
       for (const k of order) {
-        const e = el('rect', isBlack(k) ? 'kk b' : 'kk w', g),
-          [x, y, w, h] = keyRect(r.div, k);
-        e.setAttribute('x', x.toFixed(2));
-        e.setAttribute('y', String(y));
-        e.setAttribute('width', w.toFixed(2));
-        e.setAttribute('height', String(h));
-        e.setAttribute('rx', '2');
+        const e = el('g', isBlack(k) ? 'kk b' : 'kk w', g);
+        e.dataset.k = kk(r.div, k);
+        e.innerHTML = this.sc.key(r.div, k, this.keyRect(r.div, k));
+        if (k % 12 === 0) {
+          const [x, , w] = this.keyRect(r.div, k);
+          e.insertAdjacentHTML(
+            'beforeend',
+            `<text class="kb-n" x="${(x + w / 2).toFixed(1)}" y="${r.y + r.wh - 8}" text-anchor="middle">C${k / 12 - 1}</text>`,
+          );
+        }
         this.keyEls.set(kk(r.div, k), e);
       }
-      let t = '';
-      for (let k = lo; k <= hi; k++) {
-        if (k % 12) continue;
-        const [x, , w] = keyRect(r.div, k);
-        t += `<text class="kb-n" x="${(x + w / 2).toFixed(1)}" y="${r.y + r.wh - 6}" text-anchor="middle">C${k / 12 - 1}</text>`;
-      }
-      g.insertAdjacentHTML('beforeend', t);
     }
   }
 
@@ -347,15 +298,23 @@ export class Keys {
   private frame(): void {
     this.raf = 0;
     const now = this.opt.now();
-    let d = '';
+    let d = '',
+      core = '',
+      foot = '';
     let sounding = false;
     for (const r of this.ranks) {
       for (const [key, list] of r.snd) {
         let alive = false;
         for (const s of list) {
-          const p = this.drawPipe(r, key, s, now, list.length);
+          const p = this.drawPipe(r, key, s, now);
           if (p !== null) {
             d += p;
+            const q = p && r.placed[key - r.lo]?.[s.slot];
+            /* 弁を閉じた管の印は、音圧が見えなくなる前に消す */
+            if (q && now < s.t1 + OFF_S) {
+              core += bodyPath(q);
+              foot += footPath(q, r.mat);
+            }
             alive = true;
           }
         }
@@ -363,6 +322,8 @@ export class Keys {
       }
       if (r.snd.size) sounding = true;
     }
+    this.gCore.setAttribute('d', core);
+    this.gFoot.setAttribute('d', foot);
     this.gVib.setAttribute('d', d);
     this.gVib.classList.toggle('band', this.mode !== 'slow');
     const rip = this.drawRips(now);
@@ -396,18 +357,17 @@ export class Keys {
   }
 
   /** 鳴っている管の path。消えたら null */
-  private drawPipe(r: Rank, key: number, s: Sounding, now: number, n: number): string | null {
-    const g = r.pipes[key - r.lo]?.[s.slot];
-    if (!g) return null;
+  private drawPipe(r: Rank, key: number, s: Sounding, now: number): string | null {
+    const p = r.placed[key - r.lo]?.[s.slot];
+    if (!p) return null;
     const t = now - s.t0;
     if (t < 0) return '';
     const env = (1 - Math.exp(-t / s.rise)) * (now > s.t1 ? Math.exp(-(now - s.t1) / 0.04) : 1);
     if (env < 2e-3 && now > s.t1) return null;
-    const x = this.px(r, key, s.slot, n),
-      w = this.pw(r, g, n),
-      half = Math.max(3, w / 2) * this.exag,
-      bot = r.base - FOOT,
-      len = g.l * r.scale,
+    const { x, w, g, len } = p,
+      /* 細い管では見える幅まで広げる。隣の管に重ならないように、管の太さは超えない */
+      half = Math.max(Math.min(2.4, w / 2), (w + p.w0) * 0.22) * this.exag,
+      bot = p.mouth,
       ys = (j: number) => (bot - (j / PTS) * len).toFixed(1),
       nh = Math.min(HARM, s.amp.length),
       val = (to: number) => {
@@ -446,31 +406,44 @@ export class Keys {
   /* ---------- 操作 ---------- */
   /** 点 (x, y) の鍵（鍵盤の鍵か、列の管） */
   private hit(x: number, y: number): { div: Div; key: number } | null {
-    if (x < KX0 || x > KX1) return null;
-    for (const r of L.rows) {
-      if (y < r.y || y > r.y + r.wh) continue;
+    for (const r of this.sc.rows) {
+      if (y < r.y || y > r.y + r.wh || x < r.x0 || x > r.x1) continue;
       const { lo, hi } = divOf(r.div);
       if (y <= r.y + r.bh)
         for (let k = lo; k <= hi; k++) {
           if (!isBlack(k)) continue;
-          const [bx, , bw] = keyRect(r.div, k);
+          const [bx, , bw] = this.keyRect(r.div, k);
           if (x >= bx && x <= bx + bw) return { div: r.div, key: k };
         }
       for (let k = lo; k <= hi; k++) {
         if (isBlack(k)) continue;
-        const [wx, , ww] = keyRect(r.div, k);
+        const [wx, , ww] = this.keyRect(r.div, k);
         if (x >= wx && x <= wx + ww) return { div: r.div, key: k };
       }
       return null;
     }
-    /* 風箱の上面がすぐ下にある列 */
-    const rk = this.ranks.find((r) => y <= r.base);
-    if (!rk) return null;
-    const sp = (KX1 - KX0) / (rk.hi - rk.lo + 1),
-      k = Math.round((x - KX0) / sp - 0.5) + rk.lo;
-    if (k < rk.lo || k > rk.hi) return null;
-    const g = rk.pipes[k - rk.lo]?.[0];
-    return g && y >= rk.base - FOOT - g.l * rk.scale - 6 ? { div: rk.div, key: k } : null;
+    /* 管: 足の下端から管の先まで。点に最も近い管の鍵 */
+    for (const rk of this.ranks) {
+      const k = this.nearest(rk, x, y);
+      if (k !== null) return { div: rk.div, key: k };
+    }
+    return null;
+  }
+  /** 点 (x, y) にある管の鍵。any なら高さを問わず、最も近い管 */
+  private nearest(r: Rank, x: number, y: number, any = false): number | null {
+    let best: number | null = null,
+      bd = any ? Infinity : 9;
+    r.placed.forEach((ps, i) => {
+      for (const p of ps) {
+        if (!any && (y > p.base || y < p.mouth - p.len - 6)) continue;
+        const d = Math.max(0, Math.abs(x - p.x) - p.w / 2);
+        if (d < bd) {
+          bd = d;
+          best = i + r.lo;
+        }
+      }
+    });
+    return best;
   }
 
   /**
@@ -478,40 +451,38 @@ export class Keys {
    * 左右の端より外は端の鍵）。管の図で押し始めたら、その列の管の並びで探す
    */
   private slide(s: { div: Div; pipe: boolean }, x: number, y: number): number {
-    const { lo, hi } = divOf(s.div),
-      xx = Math.min(KX1 - 0.5, Math.max(KX0 + 0.5, x));
-    if (s.pipe) {
-      const sp = (KX1 - KX0) / (hi - lo + 1);
-      return Math.min(hi, Math.max(lo, Math.round((xx - KX0) / sp - 0.5) + lo));
-    }
-    const r = rowOf(s.div),
+    const { lo, hi } = divOf(s.div);
+    if (s.pipe) return this.nearest(this.rankOf(s.div), x, y, true) ?? lo;
+    const r = this.rowOf(s.div),
+      xx = Math.min(r.x1 - 0.5, Math.max(r.x0 + 0.5, x)),
       yy = Math.min(r.y + r.wh - 0.5, Math.max(r.y + 0.5, y));
     if (yy <= r.y + r.bh)
       for (let k = lo; k <= hi; k++) {
         if (!isBlack(k)) continue;
-        const [bx, , bw] = keyRect(s.div, k);
+        const [bx, , bw] = this.keyRect(s.div, k);
         if (xx >= bx && xx <= bx + bw) return k;
       }
     for (let k = lo; k <= hi; k++) {
       if (isBlack(k)) continue;
-      const [wx, , ww] = keyRect(s.div, k);
+      const [wx, , ww] = this.keyRect(s.div, k);
       if (xx >= wx && xx <= wx + ww) return k;
     }
     return hi;
   }
 
-  private showRect(rc: SVGRectElement, at: { div: Div; key: number } | null): void {
-    if (at === null) {
-      rc.style.display = 'none';
-      return;
-    }
-    const [x, y, w, h] = keyRect(at.div, at.key);
+  private showMark(m: Mark, at: { div: Div; key: number } | null): void {
+    const { key: rc, pipe } = m;
+    m.at = at && { ...at };
+    rc.style.display = pipe.style.display = at ? '' : 'none';
+    if (!at) return;
+    const r = this.rankOf(at.div);
+    pipe.setAttribute('d', (r.placed[at.key - r.lo] ?? []).map((p) => `${bodyPath(p)}${footPath(p, r.mat)}`).join(''));
+    const [x, y, w, h] = this.keyRect(at.div, at.key);
     rc.setAttribute('x', (x + 1).toFixed(1));
     rc.setAttribute('y', String(y + 1));
     rc.setAttribute('width', (w - 2).toFixed(1));
     rc.setAttribute('height', String(h - 2));
     rc.setAttribute('rx', '2');
-    rc.style.display = '';
   }
 
   private bind(): void {
@@ -541,7 +512,7 @@ export class Keys {
       } catch {
         /* 合成したイベントなど、捕まえられないポインタ */
       }
-      this.ptr.set(e.pointerId, { ...k, pipe: p.y <= L.base });
+      this.ptr.set(e.pointerId, { ...k, pipe: p.y <= this.sc.pipesEnd });
       this.opt.onKey(k.div, k.key, true);
     });
     /*
@@ -554,7 +525,7 @@ export class Keys {
         const t = e.changedTouches[0],
           p = t && svgPt(svg, t);
         if (!p) return;
-        if (p.y > L.base && this.hit(p.x, p.y)) e.preventDefault();
+        if (p.y > this.sc.pipesEnd && this.hit(p.x, p.y)) e.preventDefault();
       },
       { passive: false },
     );
@@ -565,7 +536,7 @@ export class Keys {
       if (!s) {
         if (e.pointerType !== 'mouse' || this.ptr.size) return;
         const k = at(e);
-        this.showRect(this.hover, k);
+        this.showMark(this.hover, k);
         svg.style.cursor = k !== null ? 'pointer' : '';
         return;
       }
@@ -581,22 +552,23 @@ export class Keys {
       if (key === s.key) return;
       const old = s.key;
       s.key = key;
+      if (e.pointerType === 'mouse') this.showMark(this.hover, { div: s.div, key });
       this.opt.onKey(s.div, key, true);
       lift(e.pointerId, s.div, old);
     });
-    svg.addEventListener('pointerleave', () => this.showRect(this.hover, null));
-    svg.addEventListener('focus', () => this.showRect(this.cursor, this.cur));
-    svg.addEventListener('blur', () => this.showRect(this.cursor, null));
+    svg.addEventListener('pointerleave', () => this.showMark(this.hover, null));
+    svg.addEventListener('focus', () => this.showMark(this.cursor, this.cur));
+    svg.addEventListener('blur', () => this.showMark(this.cursor, null));
     let held: { div: Div; key: number } | null = null;
     svg.addEventListener('keydown', (e) => {
       const c = this.cur,
-        ri = L.rows.findIndex((r) => r.div === c.div);
+        ri = this.sc.rows.findIndex((r) => r.div === c.div);
       if (e.key === 'ArrowLeft') c.key--;
       else if (e.key === 'ArrowRight') c.key++;
       else if (e.key === 'PageDown') c.key -= 12;
       else if (e.key === 'PageUp') c.key += 12;
-      else if (e.key === 'ArrowUp') c.div = L.rows[Math.max(0, ri - 1)].div;
-      else if (e.key === 'ArrowDown') c.div = L.rows[Math.min(L.rows.length - 1, ri + 1)].div;
+      else if (e.key === 'ArrowUp') c.div = this.sc.rows[Math.max(0, ri - 1)].div;
+      else if (e.key === 'ArrowDown') c.div = this.sc.rows[Math.min(this.sc.rows.length - 1, ri + 1)].div;
       else if (e.key === 'Enter' || e.key === ' ') {
         if (!e.repeat && held === null) {
           held = { ...c };
@@ -606,7 +578,7 @@ export class Keys {
       e.preventDefault();
       const { lo, hi } = divOf(c.div);
       c.key = Math.min(hi, Math.max(lo, c.key));
-      this.showRect(this.cursor, c);
+      this.showMark(this.cursor, c);
     });
     svg.addEventListener('keyup', (e) => {
       if ((e.key === 'Enter' || e.key === ' ') && held !== null) {
