@@ -60,10 +60,9 @@ const SKIP_CLASSES: Record<string, string> = {
   ),
   'mi-leds': 'FM 音源のページだけが書くチャンネルの LED（MidiPanel の外）。全ページの比較で撮る',
   ...Object.fromEntries(
-    ['page', 'swap', 'qf', 'dim', 'filtering', 'filter', 'count', 'views', 'shelf-h', 'empty', 'peek'].map((c) => [
-      c,
-      HOME,
-    ]),
+    ['page', 'swap', 'qf', 'dim', 'filtering', 'filter', 'count', 'count-all', 'views', 'shelf-h', 'empty', 'peek'].map(
+      (c) => [c, HOME],
+    ),
   ),
   ...Object.fromEntries(
     [
