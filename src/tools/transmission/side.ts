@@ -1,6 +1,7 @@
-/** 変速機のページの図: 右から見た図（遠心クラッチと噛み合い） */
+/** 変速機のページの図: 右から見た図（遠心クラッチと噛み合い）。部品を厚みのある板として重ねる */
 
-import { drawCut, SHOE_RP, shoePt, shoeSw } from './cut';
+import { nowS } from '@lib/num/clock';
+import { drawCut, shoeSw, shoes3 } from './cut';
 import {
   type Colors,
   cfLabel,
@@ -11,15 +12,15 @@ import {
   mpLabel,
   rotMark,
   type St,
-  spun,
-  style,
   subOf,
   TAU,
   text,
   type View,
 } from './fig';
 import { type Snap, SPEC } from './model';
+import { circle, edge, lit, mats, motion, type Rgb, sheen, slab } from './solid';
 
+type G = CanvasRenderingContext2D;
 /* ============ 右から見た図: 遠心クラッチと噛み合い ============ */
 const P_E: [number, number] = [0, 0],
   P_M: [number, number] = [-58, 45],
@@ -63,103 +64,179 @@ function meshPhase(phi1: number, z1: number, z2: number, c1: [number, number], c
   const a = Math.atan2(c2[1] - c1[1], c2[0] - c1[0]);
   return -(z1 / z2) * (phi1 - a) + a + Math.PI + Math.PI / z2;
 }
-/** 歯車を残像つきで描く。速すぎるときは歯の帯をぼかした輪にする */
-function gearBlur(
-  c: Fit,
-  C: Colors,
-  cx: number,
-  cy: number,
-  r: number,
-  z: number,
-  phi: number,
-  dphi: number,
-  st: St,
-  blur: boolean,
-): void {
+interface Wheel {
+  cx: number;
+  cy: number;
+  r: number;
+  z: number;
+  phi: number;
+  dphi: number;
+  col: Rgb;
+  /** 厚み [px]・輪の内の半径・ハブの半径・穴の数。ring は中を抜いた輪だけ */
+  d: number;
+  rim: number;
+  hub: number;
+  holes: number;
+  ring?: number;
+}
+function wheel(c: Fit, w: Wheel, now: number, bl: boolean): void {
   const { ctx, X, Y, s } = c,
-    y = style(C, st),
-    m = (2 * r) / z;
-  spun(
+    x = X(w.cx),
+    y = Y(w.cy),
+    m = (2 * w.r) / w.z,
+    rr = (w.r - 1.25 * m) * s,
+    face = sheen(ctx, x, y, w.r * s, w.col),
+    dark = edge(w.col);
+  const inner = w.ring ? w.ring * s : 0;
+  slab(ctx, () => circle(ctx, x, y, rr, inner), w.d, dark, face, 'evenodd');
+  motion(
     ctx,
-    phi,
-    dphi,
-    TAU / z,
-    (ph) => {
-      gearPath(ctx, X, Y, cx, cy, r, z, ph);
-      ctx.fillStyle = y.f;
-      ctx.strokeStyle = y.s;
-      ctx.lineWidth = y.w;
-      ctx.fill();
-      ctx.stroke();
-    },
+    w.phi,
+    w.dphi,
+    TAU / w.z,
+    now,
+    bl,
+    (ph) =>
+      slab(
+        ctx,
+        () => {
+          gearPath(ctx, X, Y, w.cx, w.cy, w.r, w.z, ph);
+          if (inner) {
+            ctx.moveTo(x + inner, y);
+            ctx.arc(x, y, inner, 0, TAU, true);
+          }
+        },
+        w.d,
+        dark,
+        face,
+        'evenodd',
+      ),
     () => {
-      ctx.fillStyle = y.f;
-      ctx.strokeStyle = y.s;
-      ctx.lineWidth = y.w;
-      ctx.beginPath();
-      ctx.arc(X(cx), Y(cy), s * (r - 1.25 * m), 0, TAU);
-      ctx.fill();
-      ctx.stroke();
-      ctx.globalAlpha = 0.45;
-      ctx.lineWidth = s * 2.25 * m;
-      ctx.beginPath();
-      ctx.arc(X(cx), Y(cy), s * (r - 0.12 * m), 0, TAU);
-      ctx.stroke();
+      ctx.globalAlpha = 0.55;
+      slab(ctx, () => circle(ctx, x, y, (w.r + m * 0.9) * s, rr - 1), w.d, dark, lit(w.col, 0.72), 'evenodd');
       ctx.globalAlpha = 1;
     },
-    blur,
   );
+  circle(ctx, x, y, rr, inner);
+  ctx.fillStyle = face;
+  ctx.fill('evenodd');
+  if (!w.ring && w.rim > w.hub + 2) {
+    circle(ctx, x, y, w.rim * s);
+    ctx.fillStyle = edge(w.col);
+    ctx.fill();
+    ctx.save();
+    ctx.clip();
+    circle(ctx, x + 1, y + 1.8, w.rim * s);
+    ctx.fillStyle = lit(w.col, 0.68);
+    ctx.fill();
+    if (w.holes) {
+      const rm = ((w.rim + w.hub) / 2) * s,
+        rh = Math.min((w.rim - w.hub) * 0.32 * s, rm * Math.sin(Math.PI / w.holes) * 0.7);
+      motion(
+        ctx,
+        w.phi,
+        w.dphi,
+        TAU / w.holes,
+        now,
+        bl,
+        (ph) => {
+          ctx.beginPath();
+          for (let k = 0; k < w.holes; k++) {
+            const a = ph + (k * TAU) / w.holes;
+            ctx.moveTo(x + rm * Math.cos(a) + rh, y + rm * Math.sin(a));
+            ctx.arc(x + rm * Math.cos(a), y + rm * Math.sin(a), rh, 0, TAU);
+          }
+          ctx.fillStyle = lit(w.col, 0.34);
+          ctx.fill();
+        },
+        () => {
+          ctx.globalAlpha = 0.4;
+          circle(ctx, x, y, rm + rh, rm - rh);
+          ctx.fillStyle = edge(w.col);
+          ctx.fill('evenodd');
+          ctx.globalAlpha = 1;
+        },
+      );
+    }
+    ctx.restore();
+    slab(ctx, () => circle(ctx, x, y, w.hub * s), w.d * 0.5, dark, lit(w.col, 0.92));
+  }
 }
+/** 部品の下に落ちる影 */
+const shade = (ctx: G, x: number, y: number, r1: number, r0 = 0, a = 0.26) => {
+  circle(ctx, x, y, r1, r0);
+
+  ctx.fillStyle = `rgb(0 0 0 / ${a})`;
+  ctx.fill('evenodd');
+};
 export function drawSide(cv: HTMLCanvasElement, f: Snap, prev: Snap | null, C: Colors, o: View = {}): void {
   const c = fitBox(cv, [-302, -74, 58, 192], 4),
-    { ctx, X, Y, s, hR, hC } = c;
-  const dA = (k: keyof Snap['ang']) => (prev ? f.ang[k] - prev.ang[k] : 0),
+    { ctx, X, Y, s, hR, hC } = c,
+    M = mats(C),
+    now = nowS(),
+    bl = o.blur !== false,
     PW = o.path !== false,
     pw = (st: St): St => (st === 'pow' && !PW ? 'spin' : st),
-    blur = o.blur !== false;
+    dA = (k: keyof Snap['ang']) => (prev ? f.ang[k] - prev.ang[k] : 0);
   const eps = 0.25,
-    cfOn = f.Tcf > eps,
+    cfOn = Math.abs(f.Tcf) > eps,
     owOn = f.Tow < -0.05,
-    mpOn = Math.abs(f.Tmp) > eps;
-  const drumPow = cfOn || owOn || mpOn,
+    mpOn = Math.abs(f.Tmp) > eps,
+    drumPow = cfOn || owOn || mpOn,
     spinD = f.drpm > 5,
     spinE = f.rpm > 5,
-    cfl = cfLabel(f);
-  /* チェーンと後ろのスプロケット（一部） */
-  /* 後ろのスプロケットは実物（ピッチ円の半径 76.8 mm）より小さく描く */
-  /* 前後とも歯の間隔 PCH で描く（実物より小さい）。チェーンの点は歯 2 枚に 1 つ */
+    cfl = cfLabel(f),
+    th = Math.max(2, s * 4);
   const PCH = 8.93,
     PR: [number, number] = [-212, 128],
     rS = (14 * PCH) / TAU,
     rR = (38 * PCH) / TAU,
-    spSt = pw(f.crpm > 2 ? (f.gear > 0 && mpOn ? 'pow' : 'spin') : 'stop');
-  const rwSt = f.v > 0.05 ? spSt : 'stop';
-  gearBlur(c, C, PR[0], PR[1], rR, 38, f.ang.w, dA('w'), rwSt, blur);
-  ctx.fillStyle = style(C, rwSt).f;
-  ctx.strokeStyle = style(C, rwSt).s;
-  ctx.lineWidth = 1.2;
-  ctx.beginPath();
-  ctx.arc(X(PR[0]), Y(PR[1]), s * 10, 0, TAU);
-  ctx.fill();
-  ctx.stroke();
+    spSt = pw(f.crpm > 2 ? (f.gear > 0 && mpOn ? 'pow' : 'spin') : 'stop'),
+    rwSt = f.v > 0.05 ? spSt : 'stop';
+  wheel(
+    c,
+    {
+      cx: PR[0],
+      cy: PR[1],
+      r: rR,
+      z: 38,
+      phi: f.ang.w,
+      dphi: dA('w'),
+      col: M[rwSt],
+      d: th,
+      rim: 44,
+      hub: 12,
+      holes: 6,
+    },
+    now,
+    bl,
+  );
+  slab(ctx, () => circle(ctx, X(PR[0]), Y(PR[1]), s * 5), 1.5, edge(M.spin), lit(M[rwSt], 0.6));
   hC('ドリブンスプロケット 38T', `後輪と一体・${subOf(rwSt, f.wrpm)}`, PR[0], PR[1], rR + 3);
-  {
-    /* 後輪の回転の印と回転数（ドリブンスプロケットの右下の空いた所） */
-    const mx = X(PR[0] + rR * 0.95),
-      my = Y(PR[1] + rR * 0.95);
-    rotMark(ctx, C, mx, my, -f.ang.w, -dA('w'), blur); /* ドリブンスプロケットと同じ向きに回す */
-    text(ctx, '後輪', mx + 16, my - 9, { size: 12, col: C.ink3, C });
-    const num = fmt(f.wrpm);
-    text(ctx, num, mx + 16, my + 8, { size: 15, w: 700, mono: true, C });
-    ctx.font = `700 15px ${C.mono}`;
-    text(ctx, 'rpm', mx + 16 + ctx.measureText(num).width + 4, my + 9, { size: 11, col: C.ink3, C, mono: true });
-  }
-  /* チェーン: 2 つのスプロケットの外側の接線 */
+  /* ドライブスプロケット 14T（いちばん奥） */
+  wheel(
+    c,
+    {
+      cx: P_C[0],
+      cy: P_C[1],
+      r: rS,
+      z: 14,
+      phi: f.ang.c,
+      dphi: dA('c'),
+      col: M[spSt],
+      d: th,
+      rim: 12,
+      hub: 6,
+      holes: 0,
+    },
+    now,
+    bl,
+  );
+  /* チェーン: 外の板と内の板を交互に置く */
   const cdx = PR[0] - P_C[0],
     cdy = PR[1] - P_C[1],
-    D = Math.hypot(cdx, cdy),
     base = Math.atan2(cdy, cdx),
-    al = Math.acos((rS - rR) / D);
+    al = Math.acos((rS - rR) / Math.hypot(cdx, cdy));
   const tg = (sg: number): [[number, number], [number, number]] => {
     const a = base + sg * al;
     return [
@@ -167,68 +244,74 @@ export function drawSide(cv: HTMLCanvasElement, f: Snap, prev: Snap | null, C: C
       [PR[0] + rR * Math.cos(a), PR[1] + rR * Math.sin(a)],
     ];
   };
-  const top = tg(-1);
-  /* 今のギアの組（N なら 1 速の組） */
-  const g = f.gear || 1,
-    pr = SPEC.pairs[g - 1],
-    a = 50,
-    rM = (a * pr.m) / (pr.m + pr.c),
-    rC = (a * pr.c) / (pr.m + pr.c);
-  const prSt = pw(f.gear > 0 && mpOn ? 'pow' : Math.abs(f.mrpm) > 5 || f.crpm > 2 ? 'spin' : 'stop');
-  const phM = -f.ang.m,
-    dM = -dA('m');
-  gearBlur(c, C, P_M[0], P_M[1], rM, pr.m, phM, dM, prSt, blur);
-  gearBlur(c, C, P_C[0], P_C[1], rC, pr.c, meshPhase(phM, pr.m, pr.c, P_M, P_C), (-dM * pr.m) / pr.c, prSt, blur);
-  hC(`カウンターシャフトの ${g} 速ギア ${pr.c}T`, subOf(prSt, f.crpm), P_C[0], P_C[1], rC + 2, rS + 1);
-  hC('ドライブスプロケット 14T', subOf(spSt, f.crpm), P_C[0], P_C[1], rS + 1);
-  hC(`メインシャフトの ${g} 速ギア ${pr.m}T`, subOf(prSt, f.mrpm), P_M[0], P_M[1], rM + 2);
-  /* ドライブスプロケット 14T（車体の左の端で歯車より奥）は輪郭だけ手前に描き、チェーンを巻く */
-  const sy0 = style(C, spSt);
-  spun(
-    ctx,
-    f.ang.c,
-    dA('c'),
-    TAU / 14,
-    (ph) => {
-      gearPath(ctx, X, Y, P_C[0], P_C[1], rS, 14, ph);
-      ctx.strokeStyle = sy0.s;
-      ctx.lineWidth = 1.4;
-      ctx.stroke();
-    },
-    () => {
-      ctx.strokeStyle = sy0.s;
-      ctx.lineWidth = s * 2.2;
-      ctx.beginPath();
-      ctx.arc(X(P_C[0]), Y(P_C[1]), s * rS, 0, TAU);
-      ctx.stroke();
-    },
-    blur,
-  );
-  /* チェーンの輪: 上の直線 → 後ろのスプロケットの奥側 → 下の直線 → 前のスプロケットの奥側 */
-  const loop: [number, number][] = [];
-  const arcPts = (cx: number, cy: number, r: number, a0: number, a1: number) => {
-    const n = Math.max(6, Math.ceil(((a1 - a0) * r) / 3));
-    for (let i = 0; i <= n; i++) {
-      const u = a0 + ((a1 - a0) * i) / n;
-      loop.push([cx + r * Math.cos(u), cy + r * Math.sin(u)]);
-    }
-  };
-  arcPts(PR[0], PR[1], rR, base - al, base + al);
-  arcPts(P_C[0], P_C[1], rS, base + al, base - al + TAU);
+  const loop: [number, number][] = [],
+    arc = (cx: number, cy: number, r: number, a0: number, a1: number) => {
+      const n = Math.max(6, Math.ceil(((a1 - a0) * r) / 3));
+      for (let i = 0; i <= n; i++)
+        loop.push([cx + r * Math.cos(a0 + ((a1 - a0) * i) / n), cy + r * Math.sin(a0 + ((a1 - a0) * i) / n)]);
+    };
+  arc(PR[0], PR[1], rR, base - al, base + al);
+  arc(P_C[0], P_C[1], rS, base + al, base - al + TAU);
   loop.push(loop[0]);
   const cum = [0];
   for (let i = 1; i < loop.length; i++)
     cum.push(cum[i - 1] + Math.hypot(loop[i][0] - loop[i - 1][0], loop[i][1] - loop[i - 1][1]));
-  const total = cum[cum.length - 1];
-  ctx.strokeStyle = spSt === 'pow' ? C.pow : C.ink3;
-  ctx.lineWidth = s * 3.2;
-  ctx.lineJoin = 'round';
-  ctx.beginPath();
-  for (const [i, [x, y]] of loop.entries()) {
-    if (i) ctx.lineTo(X(x), Y(y));
-    else ctx.moveTo(X(x), Y(y));
-  }
-  ctx.stroke();
+  const total = cum[cum.length - 1],
+    cc = M[spSt];
+  let j = 1;
+  const at = (d0: number): [number, number] => {
+    const d = ((d0 % total) + total) % total;
+    if (d < cum[j - 1]) j = 1;
+    while (j < cum.length - 1 && cum[j] < d) j++;
+    const u = (d - cum[j - 1]) / Math.max(1e-9, cum[j] - cum[j - 1]);
+    return [
+      X(loop[j - 1][0] + (loop[j][0] - loop[j - 1][0]) * u),
+      Y(loop[j - 1][1] + (loop[j][1] - loop[j - 1][1]) * u),
+    ];
+  };
+  const band = (dx: number, dy: number, col: string, w: number) => {
+    ctx.beginPath();
+    for (const [x, y] of loop) ctx.lineTo(X(x) + dx, Y(y) + dy);
+    ctx.strokeStyle = col;
+    ctx.lineWidth = w;
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+  };
+  band(1, 2, edge(cc), s * 4.2);
+  band(0, 0, lit(cc, 0.68), s * 4.2);
+  const nL = 2 * Math.round(total / PCH / 2),
+    pit = total / nL;
+  motion(
+    ctx,
+    f.ang.c * rS,
+    dA('c') * rS,
+    2 * PCH,
+    now,
+    bl,
+    (sh) => {
+      const off = ((sh % (2 * pit)) + 2 * pit) % (2 * pit);
+      ctx.beginPath();
+      for (let i = 0; i < nL; i += 2) {
+        ctx.moveTo(...at(off + i * pit));
+        ctx.lineTo(...at(off + (i + 1) * pit));
+      }
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = lit(cc, 1);
+      ctx.lineWidth = s * 4.2;
+      ctx.stroke();
+      ctx.lineCap = 'butt';
+      ctx.beginPath();
+      for (let i = 0; i < nL; i++) {
+        const [x, y] = at(off + i * pit);
+        ctx.moveTo(x + s * 1.1, y);
+        ctx.arc(x, y, s * 1.1, 0, TAU);
+      }
+      ctx.fillStyle = lit(cc, 0.34);
+      ctx.fill();
+    },
+    () => {},
+  );
+  const top = tg(-1);
   hR(
     'チェーン',
     `${(f.v * 3.6).toFixed(1)} km/h`,
@@ -237,260 +320,224 @@ export function drawSide(cv: HTMLCanvasElement, f: Snap, prev: Snap | null, C: C
     top[0][0],
     Math.max(top[0][1], top[1][1]) + 4,
   );
-  const at = (d: number): [number, number] => {
-    let j = 1;
-    while (j < cum.length - 1 && cum[j] < d) j++;
-    const u = (d - cum[j - 1]) / Math.max(1e-9, cum[j] - cum[j - 1]);
-    return [loop[j - 1][0] + (loop[j][0] - loop[j - 1][0]) * u, loop[j - 1][1] + (loop[j][1] - loop[j - 1][1]) * u];
-  };
-  const chain = (sh: number) => {
-    ctx.fillStyle = C.surface;
-    for (let d = ((sh % (2 * PCH)) + 2 * PCH) % (2 * PCH); d < total; d += 2 * PCH) {
-      const [x, y] = at(d);
-      ctx.beginPath();
-      ctx.arc(X(x), Y(y), s * 1.1, 0, TAU);
-      ctx.fill();
-    }
-  };
-  spun(ctx, f.ang.c * rS, dA('c') * rS, 2 * PCH, chain, null, blur);
-  /* クラッチアウター 65T（輪だけ）と 1 次減速 19T */
+  /* 今のギアの組（N なら 1 速の組） */
+  const g = f.gear || 1,
+    pr = SPEC.pairs[g - 1],
+    rM = (50 * pr.m) / (pr.m + pr.c),
+    rC = (50 * pr.c) / (pr.m + pr.c),
+    prSt = pw(f.gear > 0 && mpOn ? 'pow' : Math.abs(f.mrpm) > 5 || f.crpm > 2 ? 'spin' : 'stop'),
+    phM = -f.ang.m,
+    dM = -dA('m');
+  shade(ctx, X(P_C[0]) + 2, Y(P_C[1]) + 4, (rC + 2.5) * s);
+  wheel(
+    c,
+    {
+      cx: P_C[0],
+      cy: P_C[1],
+      r: rC,
+      z: pr.c,
+      phi: meshPhase(phM, pr.m, pr.c, P_M, P_C),
+      dphi: (-dM * pr.m) / pr.c,
+      col: M[prSt],
+      d: th,
+      rim: rC - 5.5,
+      hub: 6.5,
+      holes: 5,
+    },
+    now,
+    bl,
+  );
+  wheel(
+    c,
+    {
+      cx: P_M[0],
+      cy: P_M[1],
+      r: rM,
+      z: pr.m,
+      phi: phM,
+      dphi: dM,
+      col: M[prSt],
+      d: th,
+      rim: rM - 5.5,
+      hub: 6,
+      holes: rM > 18 ? 4 : 0,
+    },
+    now,
+    bl,
+  );
+  for (const q of [P_C, P_M])
+    slab(ctx, () => circle(ctx, X(q[0]), Y(q[1]), s * 4), 1.5, edge(M[prSt]), lit(M[prSt], 1.04));
+  hC(`カウンターシャフトの ${g} 速ギア ${pr.c}T`, subOf(prSt, f.crpm), P_C[0], P_C[1], rC + 2, rS + 1);
+  hC('ドライブスプロケット 14T', subOf(spSt, f.crpm), P_C[0], P_C[1], rS + 1);
+  hC(`メインシャフトの ${g} 速ギア ${pr.m}T`, subOf(prSt, f.mrpm), P_M[0], P_M[1], rM + 2);
+  /* クラッチアウター 65T（輪だけ。中の歯車が見えるように抜く） */
   const phD = f.ang.d,
     phCO = meshPhase(phD, 19, 65, P_E, P_M),
-    coSt = pw(spinD ? (mpOn ? 'pow' : 'spin') : 'stop'),
-    cy = style(C, coSt);
-  const ring = (ph: number) => {
-    gearPath(ctx, X, Y, P_M[0], P_M[1], 56.9, 65, ph);
-    ctx.moveTo(X(P_M[0] + 46), Y(P_M[1]));
-    ctx.arc(X(P_M[0]), Y(P_M[1]), s * 46, 0, TAU, true);
-    ctx.fillStyle = cy.f;
-    ctx.strokeStyle = cy.s;
-    ctx.lineWidth = cy.w;
-    ctx.fill('evenodd');
-    ctx.stroke();
-  };
-  spun(
-    ctx,
-    phCO,
-    (-dA('d') * 19) / 65,
-    TAU / 65,
-    ring,
-    () => {
-      ctx.strokeStyle = cy.s;
-      ctx.fillStyle = cy.f;
-      ctx.lineWidth = s * 11;
-      ctx.globalAlpha = 0.5;
-      ctx.beginPath();
-      ctx.arc(X(P_M[0]), Y(P_M[1]), s * 52, 0, TAU);
-      ctx.stroke();
-      ctx.globalAlpha = 1;
+    coSt = pw(spinD ? (mpOn ? 'pow' : 'spin') : 'stop');
+  shade(ctx, X(P_M[0]) + 3, Y(P_M[1]) + 6, 59 * s, 46 * s, 0.3);
+  wheel(
+    c,
+    {
+      cx: P_M[0],
+      cy: P_M[1],
+      r: 56.9,
+      z: 65,
+      phi: phCO,
+      dphi: (-dA('d') * 19) / 65,
+      col: M[coSt],
+      d: th * 1.2,
+      rim: 0,
+      hub: 0,
+      holes: 0,
+      ring: 46,
     },
-    blur,
+    now,
+    bl,
   );
   hC('クラッチアウター 65T', subOf(coSt, f.drpm / SPEC.p), P_M[0], P_M[1], 59, 45);
-  ctx.setLineDash([4, 3]);
-  ctx.strokeStyle = mpOn && PW ? C.pow : C.ink3;
-  ctx.lineWidth = 1.2;
+  /* 多板クラッチの板の外周（切れているときは色を失う） */
+  const pc = mpOn && PW ? M.pow : M.fric;
+  ctx.setLineDash([s * 9, s * 3.6]);
+  ctx.lineDashOffset = -phCO * s * 41;
   ctx.beginPath();
-  ctx.arc(X(P_M[0]), Y(P_M[1]), s * 40, 0, TAU);
+  ctx.arc(X(P_M[0]), Y(P_M[1]), s * 41.5, 0, TAU);
+  ctx.strokeStyle = lit(pc, 0.86);
+  ctx.lineWidth = s * 3;
   ctx.stroke();
   ctx.setLineDash([]);
+  /* 遠心クラッチの底: 奥の歯車を少し沈める */
+  circle(ctx, X(0), Y(0), s * 47);
+  ctx.fillStyle = C.surface;
+  ctx.globalAlpha = M.dark ? 0.28 : 0.1;
+  ctx.fill();
+  ctx.globalAlpha = 1;
   const pSt = pw(spinD ? (mpOn ? 'pow' : 'spin') : 'stop');
-  gearBlur(c, C, P_E[0], P_E[1], 16.6, 19, phD, dA('d'), pSt, blur);
-  /* 遠心クラッチ: ドラム・シュー 3 個・ばね・ワンウェイのローラー */
+  wheel(
+    c,
+    { cx: 0, cy: 0, r: 16.6, z: 19, phi: phD, dphi: dA('d'), col: M[pSt], d: th, rim: 0, hub: 0, holes: 0 },
+    now,
+    bl,
+  );
   const dSt = pw(spinD ? (drumPow ? 'pow' : 'spin') : 'stop'),
-    dy = style(C, dSt);
-  ctx.strokeStyle = dy.s;
-  ctx.lineWidth = s * 2.6;
-  ctx.beginPath();
-  ctx.arc(X(0), Y(0), s * 48, 0, TAU);
-  ctx.stroke();
-  ctx.lineWidth = 1.4;
-  spun(
+    dc = M[dSt];
+  shade(ctx, X(0) + 3, Y(0) + 6, 51 * s, 45 * s, 0.3);
+  motion(
     ctx,
     f.ang.d,
     dA('d'),
     TAU / 8,
+    now,
+    bl,
     (ph) => {
+      ctx.beginPath();
       for (let k = 0; k < 8; k++) {
-        const t = ph + (k * TAU) / 8;
-        ctx.beginPath();
-        ctx.moveTo(X(49.3 * Math.cos(t)), Y(49.3 * Math.sin(t)));
-        ctx.lineTo(X(53 * Math.cos(t)), Y(53 * Math.sin(t)));
-        ctx.stroke();
+        const a = ph + (k * TAU) / 8;
+        ctx.moveTo(X(48 * Math.cos(a - 0.05)), Y(48 * Math.sin(a - 0.05)));
+        ctx.lineTo(X(53 * Math.cos(a - 0.04)), Y(53 * Math.sin(a - 0.04)));
+        ctx.lineTo(X(53 * Math.cos(a + 0.04)), Y(53 * Math.sin(a + 0.04)));
+        ctx.lineTo(X(48 * Math.cos(a + 0.05)), Y(48 * Math.sin(a + 0.05)));
       }
+      ctx.fillStyle = lit(dc, 0.72);
+      ctx.fill();
     },
     () => {
       ctx.globalAlpha = 0.35;
-      ctx.lineWidth = s * 3.7;
-      ctx.beginPath();
-      ctx.arc(X(0), Y(0), s * 51.2, 0, TAU);
-      ctx.stroke();
+      circle(ctx, X(0), Y(0), s * 53, s * 49);
+      ctx.fillStyle = lit(dc, 0.72);
+      ctx.fill('evenodd');
       ctx.globalAlpha = 1;
     },
-    blur,
+  );
+  slab(
+    ctx,
+    () => circle(ctx, X(0), Y(0), s * 49.8, s * 46.8),
+    th * 1.2,
+    edge(dc),
+    sheen(ctx, X(0), Y(0), s * 50, dc, 0.98),
+    'evenodd',
   );
   hC('遠心クラッチのドラム', subOf(dSt, f.drpm), 0, 0, 54, 46.5);
   const shSt = pw(cfOn ? 'pow' : spinE ? 'spin' : 'stop'),
-    sy = style(C, shSt),
-    sw = shoeSw(f.rpm),
-    rp = SHOE_RP;
-  const shoes = (ph: number) => {
-    for (let k = 0; k < 3; k++) {
-      const t0 = ph + (k * TAU) / 3,
-        pv = [rp * Math.cos(t0), rp * Math.sin(t0)];
-      ctx.save();
-      ctx.translate(X(pv[0]), Y(pv[1]));
-      ctx.rotate(t0 - sw);
-      ctx.beginPath();
-      for (let i = 0; i <= 12; i++) {
-        const u = (i / 12) * 1.55,
-          x = 46.3 * Math.cos(u) - rp,
-          y = 46.3 * Math.sin(u);
-        if (i) ctx.lineTo(s * x, s * y);
-        else ctx.moveTo(s * x, s * y);
-      }
-      for (let i = 12; i >= 0; i--) {
-        const u = (i / 12) * 1.55,
-          x = 39 * Math.cos(u) - rp,
-          y = 39 * Math.sin(u);
-        ctx.lineTo(s * x, s * y);
-      }
-      ctx.closePath();
-      ctx.fillStyle = sy.f;
-      ctx.strokeStyle = sy.s;
-      ctx.lineWidth = sy.w;
-      ctx.fill();
-      ctx.stroke();
-      ctx.beginPath();
-      for (let i = 0; i <= 12; i++) {
-        const u = (i / 12) * 1.55,
-          x = 46.3 * Math.cos(u) - rp,
-          y = 46.3 * Math.sin(u);
-        if (i) ctx.lineTo(s * x, s * y);
-        else ctx.moveTo(s * x, s * y);
-      }
-      ctx.strokeStyle = C.fric;
-      ctx.lineWidth = s * 1.6;
-      ctx.stroke();
-      ctx.restore();
-      ctx.fillStyle = C.ink2;
-      ctx.beginPath();
-      ctx.arc(X(pv[0]), Y(pv[1]), s * 2.2, 0, TAU);
-      ctx.fill();
-      /* ばねはシューの先端と、隣のシューの支点のピンを結ぶ */
-      const q0 = shoePt(t0, sw, 41.5, 1.4),
-        t2 = ph + ((k + 1) * TAU) / 3,
-        q1 = [SHOE_RP * Math.cos(t2), SHOE_RP * Math.sin(t2)];
-      ctx.strokeStyle = C.ink3;
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      for (let i = 0; i <= 10; i++) {
-        const u = i / 10,
-          x = q0[0] + (q1[0] - q0[0]) * u,
-          y = q0[1] + (q1[1] - q0[1]) * u,
-          n = i % 2 ? 1.8 : -1.8,
-          nx = -(q1[1] - q0[1]),
-          ny = q1[0] - q0[0],
-          L = Math.hypot(nx, ny),
-          e = i && i < 10;
-        if (i) ctx.lineTo(X(x + (e ? (n * nx) / L : 0)), Y(y + (e ? (n * ny) / L : 0)));
-        else ctx.moveTo(X(x), Y(y));
-      }
-      ctx.stroke();
-      ctx.fillStyle = C.ink2;
-      ctx.beginPath();
-      ctx.arc(X(q0[0]), Y(q0[1]), s * 1.3, 0, TAU);
-      ctx.fill();
-    }
-    /* 支点のピンはばねの端より手前に描く */
-    ctx.fillStyle = C.ink2;
-    for (let k = 0; k < 3; k++) {
-      const t0 = ph + (k * TAU) / 3;
-      ctx.beginPath();
-      ctx.arc(X(rp * Math.cos(t0)), Y(rp * Math.sin(t0)), s * 2.2, 0, TAU);
-      ctx.fill();
-    }
-  };
-  spun(
+    sw = shoeSw(f.rpm);
+  motion(
     ctx,
     f.ang.e,
     dA('e'),
     TAU / 3,
-    shoes,
+    now,
+    bl,
+    (ph) => shoes3(ctx, X(0), Y(0), s, ph, f.rpm, M[shSt], M, th * 0.9),
     () => {
       ctx.globalAlpha = 0.55;
-      ctx.strokeStyle = sy.s;
-      ctx.lineWidth = s * 7.3;
-      ctx.beginPath();
-      ctx.arc(X(0), Y(0), s * (39 + 3.65 + sw * 30), 0, TAU);
-      ctx.stroke();
+      circle(ctx, X(0), Y(0), s * (45.3 + sw * 20), s * (38.6 + sw * 20));
+      ctx.fillStyle = lit(M[shSt], 0.8);
+      ctx.fill('evenodd');
+      circle(ctx, X(0), Y(0), s * (46 + sw * 9), s * (44.4 + sw * 9));
+      ctx.fillStyle = lit(M.fric, 1);
+      ctx.fill('evenodd');
       ctx.globalAlpha = 1;
-      ctx.strokeStyle = C.fric;
-      ctx.lineWidth = s * 1.6;
-      ctx.beginPath();
-      ctx.arc(X(0), Y(0), s * (45.5 + sw * 9), 0, TAU);
-      ctx.stroke();
     },
-    blur,
   );
   hC('クラッチシュー（3 個）', `${cfl}・遠心力で外へ開く`, 0, 0, 46.5, 36);
-  ctx.fillStyle = style(C, spinE ? 'spin' : 'stop').f;
-  ctx.strokeStyle = C.ink2;
-  ctx.lineWidth = 1.2;
-  ctx.beginPath();
-  ctx.arc(X(0), Y(0), s * 10, 0, TAU);
-  ctx.fill();
-  ctx.stroke();
-  const owSh = owOn && PW;
-  spun(
+  const ec = M[spinE ? 'spin' : 'stop'];
+  motion(
     ctx,
     f.ang.e,
     dA('e'),
     TAU / 6,
+    now,
+    bl,
     (ph) => {
+      ctx.beginPath();
       for (let k = 0; k < 6; k++) {
-        const t = ph + (k * TAU) / 6;
-        ctx.fillStyle = owSh ? C.pow : C.surface;
-        ctx.strokeStyle = owSh ? C.pow : C.ink3;
-        ctx.beginPath();
-        ctx.arc(X(12.5 * Math.cos(t)), Y(12.5 * Math.sin(t)), s * 1.6, 0, TAU);
-        ctx.fill();
-        ctx.stroke();
+        const a = ph + (k * TAU) / 6;
+        ctx.moveTo(X(12.4 * Math.cos(a) + 1.7), Y(12.4 * Math.sin(a)));
+        ctx.arc(X(12.4 * Math.cos(a)), Y(12.4 * Math.sin(a)), s * 1.7, 0, TAU);
       }
+      ctx.fillStyle = owOn && PW ? lit(M.pow, 1.1) : lit(M.pin, 0.95);
+      ctx.fill();
     },
     () => {
-      ctx.strokeStyle = owSh ? C.pow : C.ink3;
-      ctx.lineWidth = s * 3.2;
       ctx.globalAlpha = 0.5;
-      ctx.beginPath();
-      ctx.arc(X(0), Y(0), s * 12.5, 0, TAU);
-      ctx.stroke();
+      circle(ctx, X(0), Y(0), s * 14, s * 11);
+      ctx.fillStyle = owOn && PW ? lit(M.pow, 1) : lit(M.pin, 0.7);
+      ctx.fill('evenodd');
       ctx.globalAlpha = 1;
     },
-    blur,
   );
   hC('ワンウェイクラッチ', owOn ? '伝達・ドラムがクランクを回す' : '空転', 0, 0, 15, 10);
+  slab(ctx, () => circle(ctx, X(0), Y(0), s * 9.6), th, edge(ec), sheen(ctx, X(0), Y(0), 9.6 * s, ec, 1));
   hC('クランク軸（エンジンの力の入口）', `${fmt(f.rpm)} rpm`, 0, 0, 10);
-  ctx.strokeStyle = C.ink;
-  ctx.lineWidth = 2;
-  spun(
+  motion(
     ctx,
     f.ang.e,
     dA('e'),
     TAU,
+    now,
+    bl,
     (ph) => {
       ctx.beginPath();
       ctx.moveTo(X(0), Y(0));
       ctx.lineTo(X(8 * Math.cos(ph)), Y(8 * Math.sin(ph)));
+      ctx.strokeStyle = lit(ec, 0.25);
+      ctx.lineWidth = 2;
       ctx.stroke();
     },
-    null,
-    blur,
+    () => {},
   );
   hC('多板クラッチ', mpLabel(f), P_M[0], P_M[1], 43, 37);
-  /* 遠心クラッチの拡大図（クランクと一緒に回るカメラ） */
-  if (o.cut !== false) drawCut(c, f, prev, C, o);
+  if (o.cut !== false) drawCut(c, f, prev, C, o, M, now);
   if (o.labels !== false) {
+    /* 狭い画面では、札が拡大図の縁とクラッチアウターに重ならない所へずらす */
+    const narrow = c.W < 400;
+    const mx = X(PR[0] + rR * 0.95),
+      my = Y(PR[1] + rR * 0.95);
+    rotMark(ctx, C, mx, my, -f.ang.w, -dA('w'), bl);
+    text(ctx, '後輪', mx + 16, my - 9, { size: 12, col: C.ink3, C });
+    const num = fmt(f.wrpm);
+    text(ctx, num, mx + 16, my + 8, { size: 15, w: 700, mono: true, C });
+    ctx.font = `700 15px ${C.mono}`;
+    text(ctx, 'rpm', mx + 16 + ctx.measureText(num).width + 4, my + 9, { size: 11, col: C.ink3, C, mono: true });
     text(ctx, '↓ エンジンの力', X(4), Y(-62), {
       size: 12,
       w: 700,
@@ -498,18 +545,20 @@ export function drawSide(cv: HTMLCanvasElement, f: Snap, prev: Snap | null, C: C
       col: PW && drumPow && f.Te > 0.3 ? C.pow : C.ink,
       C,
     });
-    text(ctx, '遠心クラッチ', X(-48), Y(-48), { size: 12, col: C.ink2, align: 'right', C });
-    text(ctx, f.gear ? `${f.gear} 速 ${pr.m}/${pr.c}` : f.wait ? '--' : 'N', X(P_C[0] + 40), Y(P_C[1] + 30), {
+    text(ctx, '遠心クラッチ', X(narrow ? -37 : -48), Y(-48), { size: 12, col: C.ink2, align: 'right', C });
+    text(ctx, f.gear ? `${f.gear} 速 ${pr.m}/${pr.c}` : f.wait ? '--' : 'N', X(P_C[0] + 40), Y(P_C[1] + 34), {
       size: 13,
       w: 700,
       col: prSt === 'pow' ? C.pow : C.ink2,
       C,
     });
     ctx.font = `700 13px ${C.sans}`;
-    text(ctx, cfl, Math.min(X(36) + ctx.measureText(cfl).width / 2, c.W - 4), Y(54), {
+    /* 「ワンウェイ（伝達）」は長く、クラッチの下では歯車に重なるので、歯数の下へ置く */
+    const cfY = cfl.startsWith('ワンウェイ') ? Y(P_C[1] + 34) + 18 : Y(narrow ? 99 : 61);
+    text(ctx, cfl, Math.min(X(36) + ctx.measureText(cfl).width / 2, c.W - 4), cfY, {
       size: 13,
       w: 700,
-      col: cfl !== '切断' ? C.pow : C.ink3,
+      col: cfl !== '切断' && drumPow ? C.pow : cfl !== '切断' ? C.ink2 : C.ink3,
       align: 'right',
       C,
     });
