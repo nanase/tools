@@ -7,10 +7,11 @@
 import { bindFileInput, loadImageElement } from '@lib/imgfmt/file';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
-import { $, $$, setHtml as html, setText as txt } from '@lib/ui/dom';
+import { $, setHtml as html, setText as txt } from '@lib/ui/dom';
 import { frameLoop } from '@lib/ui/frame-loop';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
+import { type Bar, barTable, type Layers, layerSize, layers, surface } from './figs';
 import {
   conv2,
   conv2sep,
@@ -288,35 +289,30 @@ function overlay(): void {
   ov.innerHTML = s;
 }
 
-/* ---------- 拡大鏡（窓のまわりの画素と、重ねたカーネルの係数） ---------- */
-interface Mag {
-  key: string;
-  cells: HTMLElement[];
-  kov: HTMLElement;
-  spans: HTMLElement[];
-}
-const MAGS = new WeakMap<HTMLElement, Mag>();
-function magGrid(box: HTMLElement, cs: number, compact: boolean): { m: Mag; sh: number; sv: number; cols: number } {
+/* ---------- 窓に付く小さな拡大鏡 ---------- */
+let loupeKey = '',
+  loupeCells: HTMLElement[] = [];
+/** 窓の中と、まわり 1 画素。升の幅は cs。橙の四角がカーネルの範囲 */
+function magnifier(cs: number): void {
   const k = curK(),
-    lim = compact ? 9 : 7,
-    sh = Math.min(k.w, lim),
-    sv = Math.min(k.h, lim),
+    [r0, c0] = curRC(),
+    sh = Math.min(k.w, 9),
+    sv = Math.min(k.h, 9),
     cols = sh + 2,
     rows = sv + 2,
-    key = `${cols}x${rows}|${cs}|${compact}`;
-  let m = MAGS.get(box);
-  if (!m || m.key !== key) {
+    key = `${cols}x${rows}|${cs}`;
+  if (loupeKey !== key) {
+    loupeKey = key;
     const mg = document.createElement('div');
     mg.className = 'ic-mg';
     mg.style.gridTemplateColumns = `repeat(${cols},${cs}px)`;
-    const cells: HTMLElement[] = [];
+    loupeCells = [];
     for (let i = 0; i < cols * rows; i++) {
       const c = document.createElement('div');
       c.className = 'mc';
       c.style.width = c.style.height = `${cs}px`;
-      if (!compact) c.appendChild(document.createElement('i'));
       mg.appendChild(c);
-      cells.push(c);
+      loupeCells.push(c);
     }
     const kov = document.createElement('div');
     kov.className = 'kov';
@@ -325,65 +321,19 @@ function magGrid(box: HTMLElement, cs: number, compact: boolean): { m: Mag; sh: 
       top: `${1 + (cs + 1)}px`,
       width: `${sh * (cs + 1) - 1}px`,
       height: `${sv * (cs + 1) - 1}px`,
-      gridTemplateColumns: `repeat(${sh},1fr)`,
     });
-    const spans: HTMLElement[] = [];
-    for (let i = 0; i < sh * sv; i++) spans.push(kov.appendChild(document.createElement('span')));
     mg.appendChild(kov);
-    box.querySelector('.ic-mg')?.remove();
-    box.prepend(mg);
-    m = { key, cells, kov, spans };
-    MAGS.set(box, m);
+    loupe.querySelector('.ic-mg')?.remove();
+    loupe.prepend(mg);
   }
-  return { m, sh, sv, cols };
+  loupeCells.forEach((e, n) => {
+    const r = r0 + Math.floor(n / cols) - (sv + 1) / 2,
+      c = c0 + (n % cols) - (sh + 1) / 2;
+    e.style.background = gray(Math.round(Math.min(1, Math.max(0, px(r, c))) * 255));
+    e.classList.toggle('cen', r === r0 && c === c0);
+  });
 }
-function magnifier(box: HTMLElement, cs: number, compact: boolean): void {
-  const k = curK(),
-    sc = scatter(),
-    [r0, c0] = curRC(),
-    { m, sh, sv, cols } = magGrid(box, cs, compact),
-    rows = sv + 2,
-    ox = (k.w - sh) / 2,
-    oy = (k.h - sv) / 2,
-    hx = (sh - 1) / 2 + 1,
-    hy = (sv - 1) / 2 + 1,
-    acc = sc ? accTo(S.q) : null,
-    nums = !compact && cs >= 30;
-  for (let j = 0; j < rows; j++)
-    for (let i = 0; i < cols; i++) {
-      const r = r0 + j - hy,
-        c = c0 + i - hx,
-        cell = m.cells[j * cols + i],
-        inside = r >= 0 && r < H && c >= 0 && c < W;
-      let v: number, b: number;
-      if (acc) {
-        v = inside ? acc[r * W + c] : 0;
-        b = inside ? shade(v) : 128;
-      } else {
-        v = px(r, c);
-        b = Math.round(Math.min(1, Math.max(0, v)) * 255);
-      }
-      cell.style.background = gray(b);
-      cell.classList.toggle('out', !inside);
-      cell.classList.toggle('cen', j === hy && i === hx && !sc);
-      const t = cell.firstElementChild as HTMLElement | null;
-      if (t) {
-        t.hidden = !nums || (sc && !inside);
-        txt(t, nums ? f2(v) : '');
-      }
-    }
-  /* 集めるときはカーネルを 180° 回して重ねる（相関なら回さない）。配るときは形がそのまま（相関なら回す） */
-  m.kov.classList.toggle('rot', !isMedian() && (sc ? S.corr : !S.corr));
-  m.kov.classList.toggle('med', isMedian());
-  const v0 = sc ? px(r0, c0) : 1;
-  for (let j = 0; j < sv; j++)
-    for (let i = 0; i < sh; i++) {
-      const v = k.v[(j + oy) * k.w + i + ox] * v0;
-      html(m.spans[j * sh + i], isMedian() || !nums ? '' : `<b>${fw(sc ? Math.round(v * 1000) / 1000 : v)}</b>`);
-    }
-}
-
-/** 窓に付く小さな拡大鏡。再生中は窓が速く動いて追えないので、止めている間だけ出す */
+/** 再生中は窓が速く動いて追えないので、止めている間だけ出す */
 function placeLoupe(): void {
   const show = !scatter() && !S.play;
   loupe.hidden = !show;
@@ -391,7 +341,7 @@ function placeLoupe(): void {
   const sw = stage.clientWidth,
     sh = stage.clientHeight,
     cs = Math.max(5, Math.min(12, Math.round(sw / 48)));
-  magnifier(loupe, cs, true);
+  magnifier(cs);
   let s = loupe.querySelector<HTMLElement>('.lsum');
   if (!s) {
     s = document.createElement('div');
@@ -408,18 +358,86 @@ function placeLoupe(): void {
   loupe.style.top = `${Math.min(sh - lh - 6, Math.max(6, y > sh / 2 ? y - lh - 14 : y + 14))}px`;
 }
 
-/* ---------- 窓の計算（枠） ---------- */
+/* ---------- 窓の計算 ---------- */
 const magBox = $('#mag');
+/** 画素の板と、その上に浮かせたカーネルの板。板の回転は、畳み込みと相関を切り替えたときだけ動かす。途中で切り替えたら、その角度から折り返す */
+let LAY: Layers | null = null,
+  turnNow = -1,
+  turnTo = -1,
+  turnRaf = 0;
+function layerFig(avail: number): void {
+  const k = curK(),
+    sc = scatter(),
+    [r0, c0] = curRC(),
+    sh = Math.min(k.w, 7),
+    sv = Math.min(k.h, 7),
+    cols = sh + 2,
+    key = `${sh}x${sv}|${avail}`,
+    to = !isMedian() && (sc ? S.corr : !S.corr) ? Math.PI : 0;
+  let L = LAY;
+  if (!L || L.key !== key) {
+    L?.svg.remove();
+    L = LAY = layers(sh, sv, avail, key);
+    magBox.prepend(L.svg);
+    cancelAnimationFrame(turnRaf);
+    turnRaf = 0;
+    turnNow = turnTo = to;
+    L.turn(to);
+  }
+  if (turnTo !== to) {
+    turnTo = to;
+    cancelAnimationFrame(turnRaf);
+    const from = turnNow,
+      t0 = performance.now(),
+      step = (t: number): void => {
+        const x = RM.matches ? 1 : Math.min(1, Math.max(0, (t - t0) / 700)),
+          e = 1 - (1 - x) ** 3;
+        turnNow = x < 1 ? from + (to - from) * e : to;
+        LAY?.turn(turnNow);
+        turnRaf = x < 1 ? requestAnimationFrame(step) : 0;
+      };
+    turnRaf = requestAnimationFrame(step);
+  }
+  const acc = sc ? accTo(S.q) : null,
+    ox = (k.w - sh) / 2,
+    oy = (k.h - sv) / 2,
+    num = (v: number) => (avail < 330 ? f2(v).replace(/^(-?)0\./, '$1.') : f2(v));
+  L.svg.classList.toggle('icv-wl-in', sc);
+  L.cells.forEach((e, n) => {
+    const r = r0 + Math.floor(n / cols) - (sv + 1) / 2,
+      c = c0 + (n % cols) - (sh + 1) / 2,
+      inside = r >= 0 && r < H && c >= 0 && c < W,
+      v = acc ? (inside ? acc[r * W + c] : 0) : px(r, c),
+      b = acc ? (inside ? shade(v) : 128) : Math.round(Math.min(1, Math.max(0, v)) * 255);
+    e.p.style.fill = gray(b);
+    e.t.style.fill = b > 118 ? '#101418' : '#f2f4f5';
+    e.h.style.display = inside ? 'none' : '';
+    txt(e.t, sc && !inside ? '' : num(v));
+  });
+  let mx = 0;
+  for (const v of k.v) mx = Math.max(mx, Math.abs(v));
+  const v0 = sc ? px(r0, c0) : 1;
+  let len = 0;
+  L.plate.forEach((e, n) => {
+    const w = k.v[(Math.floor(n / sh) + oy) * k.w + (n % sh) + ox],
+      v = w * v0;
+    e.p.style.setProperty('--a', `${Math.round(isMedian() ? 0 : (Math.abs(w) / (mx || 1)) * 62)}%`);
+    e.p.classList.toggle('icv-neg', w < 0);
+    const t = isMedian() ? '' : fw(sc ? Math.round(v * 1000) / 1000 : v);
+    len = Math.max(len, t.length);
+    txt(e.t, t);
+  });
+  /* 負の小数（-.055 など）が並ぶときは、隣の数値とつながって見えないよう字間を詰める */
+  L.svg.classList.toggle('icv-wl-tight', len > 4 && sh > 5);
+}
 function windowPanel(): void {
   const k = curK(),
-    cols = Math.min(k.w, 7) + 2,
-    avail = (magBox.clientWidth || 360) - 4,
-    cs = Math.max(20, Math.min(40, Math.floor(avail / cols) - 1));
-  /* 窓の図はカーネルの大きさで 3〜9 段に変わる。この幅でいちばん高くなる段数の高さを取っておく（CSS の --mg-h） */
-  let mgH = 0;
-  for (let n = 3; n <= 9; n++) mgH = Math.max(mgH, n * (Math.max(20, Math.min(40, Math.floor(avail / n) - 1)) + 1) + 3);
-  magBox.style.setProperty('--mg-h', `${mgH}px`);
-  magnifier(magBox, cs, false);
+    avail = Math.min(420, (magBox.clientWidth || 360) - 2);
+  /* 図の高さはカーネルの大きさで変わる。この幅でいちばん高くなるときの高さを取っておく（CSS の --mg-h） */
+  let h0 = 0;
+  for (const n of [1, 3, 5, 7]) h0 = Math.max(h0, layerSize(n, n, avail).h);
+  magBox.style.setProperty('--mg-h', `${Math.ceil(h0)}px`);
+  layerFig(avail);
   let t = magBox.querySelector<HTMLElement>('.terms'),
     s = magBox.querySelector<HTMLElement>('.sumline');
   if (!t || !s) {
@@ -490,6 +508,8 @@ const kgBox = $('#kg'),
   cvH = $<HTMLCanvasElement>('#cv-h'),
   hcap = $('#o-hcap');
 let kgKey = '';
+let bars: Bar[] = [],
+  barH = 0;
 function editK(n: number, v: number): void {
   if (isMedian()) return;
   const base = curK();
@@ -500,66 +520,69 @@ function editK(n: number, v: number): void {
   knCh.set('' as KindName);
   recompute(true);
 }
+/** 係数の升に、上下のドラッグと矢印キーの編集を付ける */
+function bindCell(c: SVGGElement, n: number): void {
+  c.setAttribute('tabindex', '0');
+  c.dataset.n = String(n);
+  c.setAttribute('role', 'spinbutton');
+  let y0: number | null = null,
+    v0 = 0;
+  c.addEventListener('pointerdown', (ev) => {
+    const e = ev as PointerEvent;
+    c.setPointerCapture(e.pointerId);
+    y0 = e.clientY;
+    v0 = curK().v[n];
+  });
+  c.addEventListener('pointermove', (ev) => {
+    const e = ev as PointerEvent;
+    if (y0 != null && Math.abs(e.clientY - y0) > 3) editK(n, v0 + (y0 - e.clientY) / 40);
+  });
+  const up = () => {
+    y0 = null;
+  };
+  c.addEventListener('pointerup', up);
+  c.addEventListener('pointercancel', up);
+  c.addEventListener('keydown', (ev) => {
+    const e = ev as KeyboardEvent;
+    if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+    e.preventDefault();
+    editK(n, curK().v[n] + (e.key === 'ArrowUp' ? 0.125 : -0.125));
+  });
+}
 function kernelGrid(): void {
   const k = curK(),
     sh = Math.min(k.w, 7),
     sv = Math.min(k.h, 7),
     ox = (k.w - sh) / 2,
     oy = (k.h - sv) / 2,
-    small = sh > 5 || ((kgBox.clientWidth || 400) < 330 && sh > 3),
-    key = `${k.w}x${k.h}|${small}`;
+    key = `${k.w}x${k.h}`;
   if (kgKey !== key) {
     kgKey = key;
     kgBox.innerHTML = '';
-    const g = document.createElement('div');
-    g.className = 'kg';
-    g.style.gridTemplateColumns = `repeat(${sh},auto)`;
-    for (let j = 0; j < sv; j++)
-      for (let i = 0; i < sh; i++) {
-        const n = (j + oy) * k.w + i + ox,
-          c = document.createElement('div');
-        c.className = `kc${small ? ' sm' : ''}`;
-        c.tabIndex = 0;
-        c.dataset.n = String(n);
-        c.setAttribute('role', 'spinbutton');
-        let y0: number | null = null,
-          v0 = 0;
-        c.addEventListener('pointerdown', (e) => {
-          c.setPointerCapture(e.pointerId);
-          y0 = e.clientY;
-          v0 = curK().v[n];
-        });
-        c.addEventListener('pointermove', (e) => {
-          if (y0 != null && Math.abs(e.clientY - y0) > 3) editK(n, v0 + (y0 - e.clientY) / 40);
-        });
-        const up = () => {
-          y0 = null;
-        };
-        c.addEventListener('pointerup', up);
-        c.addEventListener('pointercancel', up);
-        c.addEventListener('keydown', (e) => {
-          if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
-          e.preventDefault();
-          editK(n, curK().v[n] + (e.key === 'ArrowUp' ? 0.125 : -0.125));
-        });
-        g.appendChild(c);
-      }
-    kgBox.appendChild(g);
+    ({ bars, hmax: barH } = barTable(kgBox, sh, sv, Math.min(346, kgBox.parentElement?.clientWidth ?? 340)));
+    bars.forEach((e, q) => {
+      bindCell(e.g, (Math.floor(q / sh) + oy) * k.w + (q % sh) + ox);
+    });
   }
   let mx = 0;
   for (const v of k.v) mx = Math.max(mx, Math.abs(v));
-  for (const c of $$('.kc', kgBox)) {
-    const n = Number(c.dataset.n),
-      v = k.v[n],
+  let len = 0;
+  bars.forEach((e) => {
+    const n = Number(e.g.dataset.n),
+      v = isMedian() ? 0 : k.v[n],
       a = Math.abs(v) / (mx || 1);
-    c.style.background = isMedian()
-      ? 'var(--inset)'
-      : `color-mix(in srgb,${v >= 0 ? 'var(--ch1)' : 'var(--ch2)'} ${Math.round(a * 48)}%,var(--surface))`;
-    txt(c, isMedian() ? '·' : fw(v));
-    c.setAttribute('aria-label', `${Math.floor(n / k.w) + 1} 行 ${(n % k.w) + 1} 列`);
-    c.setAttribute('aria-valuenow', String(v));
-    c.toggleAttribute('aria-disabled', isMedian());
-  }
+    e.set(Math.abs(v) < 1e-9 ? 0 : Math.sign(v) * barH * a);
+    e.g.style.setProperty('--a', `${Math.round(18 + 82 * a)}%`);
+    e.g.classList.toggle('icv-zero', Math.abs(v) < 1e-9);
+    e.g.classList.toggle('icv-hi', a > 0.42);
+    const t = isMedian() ? '·' : fw(v);
+    len = Math.max(len, t.length);
+    txt(e.text, t);
+    e.g.setAttribute('aria-label', `${Math.floor(n / k.w) + 1} 行 ${(n % k.w) + 1} 列`);
+    e.g.setAttribute('aria-valuenow', String(v));
+    e.g.toggleAttribute('aria-disabled', isMedian());
+  });
+  kgBox.classList.toggle('icv-kb-tight', len > 4 && sh > 5);
 }
 function kernelUI(): void {
   const k = curK();
@@ -592,18 +615,18 @@ function paintH(): void {
   const g = cvH.getContext('2d');
   if (!g) return;
   const n = 64,
-    id = g.createImageData(n, n),
-    hk = isNC() ? null : kspec(curK(), n);
-  let m = 0;
-  if (hk) for (const v of hk) m = Math.max(m, v);
-  const top = Math.max(1, m);
-  for (let i = 0; i < n * n; i++) {
-    const b = hk ? Math.round(Math.min(1, hk[i] / top) * 255) : 0;
-    id.data[4 * i] = id.data[4 * i + 1] = id.data[4 * i + 2] = b;
-    id.data[4 * i + 3] = 255;
+    hk = isNC() ? null : kspec(curK(), n),
+    r = Math.min(3, devicePixelRatio || 1),
+    w = Math.round(cvH.clientWidth * r),
+    h = Math.round(cvH.clientHeight * r);
+  let top = 1;
+  if (hk) for (const v of hk) top = Math.max(top, v);
+  if (cvH.width !== w || cvH.height !== h) {
+    cvH.width = w;
+    cvH.height = h;
   }
-  g.putImageData(id, 0, 0);
-  txt(hcap, hk ? `周波数特性 |H|（白 = ${top === 1 ? '1' : f2(top)}）` : '|H| なし（非線形）');
+  surface(g, w, h, hk, n, top);
+  txt(hcap, hk ? `周波数特性 |H|（上端 = ${top === 1 ? '1' : f2(top)}）` : '|H| なし（非線形）');
 }
 
 /* ---------- まとめて描く ---------- */
@@ -864,6 +887,7 @@ new ResizeObserver(([e]) => {
     kgKey = '';
     if (ready) {
       kernelGrid();
+      paintH();
       render();
     }
   });

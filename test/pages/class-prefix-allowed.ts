@@ -37,7 +37,7 @@ export const ALLOWED: Readonly<Record<string, string>> = {
   i2c: 'i2-addr i2-f2 i2-hB i2-hO i2-hZ i2-mk i2-sq i2-sq-m i2-sq-m2 i2-sq-s s',
   iir: 'a-coef a-fr a-pz a-tm axl bagrid batab c-a c-b ctab iin m1 m2 mk0 msk mskl mul ng ok oob pm presp pz pzf pzw qtab stz tblw uc zm',
   'image-convolution':
-    'a-img a-ker a-mag cen dash grp ibar ic-btn ic-mg ic-msg ic-st ic-stage ic-sw kbox kc kch kg kmeta kov krow kspec kwrap lbl loupe lsum mc med nc ov-img ov-out ov-scan ov-win px rot sm sumline terms z',
+    'a-img a-ker a-mag cen dash grp ibar ic-btn ic-mg ic-msg ic-st ic-stage ic-sw kbox kch kmeta kov krow kspec kwrap lbl loupe lsum mc med nc ov-img ov-out ov-scan ov-win px sumline terms z',
   'image-corruption':
     'ic-ctl ic-enc ic-er ic-fr ic-gp ic-info ic-iss ic-mark ic-no ic-pos ic-rd ic-root ic-sd ic-se ic-seg ic-sh ic-src ic-srcb ic-srcl ic-st ic-tri',
   'image-optimizer':
