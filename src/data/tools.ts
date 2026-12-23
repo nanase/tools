@@ -55,7 +55,7 @@ const LIST = [
     t: 'タイマIC 555',
     d: 'タイマIC555の応用回路を動かして波形と電流の流れを見ます',
     ic: 'sq',
-    r: ['passive-combination', 'colorcode', 'oscilloscope', 'crystal-oscillator'],
+    r: ['led', 'colorcode', 'oscilloscope', 'crystal-oscillator'],
     k: 'ne555 発振 非安定 単安定 双安定 マルチバイブレータ シュミットトリガ pwm vco cds timer シミュレータ simulator',
   },
   {
@@ -424,8 +424,17 @@ const LIST = [
     t: '抵抗カラーコード',
     d: '4〜6 本帯のカラーコードと抵抗値を相互に求めます',
     ic: 'cc',
-    r: ['passive-combination', 'timer555', 'pcb-coil', 'qr-code'],
+    r: ['led', 'passive-combination', 'timer555', 'qr-code'],
     k: '色帯 color code e系列 許容差 resistor',
+  },
+  {
+    id: 'led',
+    c: '電子回路',
+    t: 'LED',
+    d: '電子が落ちて光になるしくみを色と電圧を変えて確かめます',
+    ic: 'ld',
+    r: ['colorcode', 'timer555', 'color-space', 'passive-combination'],
+    k: 'led 発光ダイオード light emitting diode ダイオード diode 半導体 semiconductor pn接合 pn junction p型 n型 電子 electron 正孔 ホール hole 再結合 recombination バンドギャップ band gap bandgap バンド図 band diagram エネルギー 光子 photon 発光層 活性層 active layer 順方向 逆方向 順電圧 forward voltage vf 電流制限抵抗 抵抗器 resistor 過電流 波長 wavelength 赤外線 infrared 紫外線 ultraviolet 赤色 黄色 緑色 青色 砲弾型 窒化ガリウム gan ingan algainp gaas ショックレー shockley 電圧電流特性 iv curve 電池 回路 circuit シミュレータ simulator webgl',
   },
   {
     id: 'pcb-coil',
@@ -695,7 +704,7 @@ const LIST = [
     t: '色空間',
     d: '画像の色が色空間ごとにどう広がるかを見比べます',
     ic: 'cs',
-    r: ['white-balance', 'prism-lens', 'demosaic', 'jpeg'],
+    r: ['white-balance', 'prism-lens', 'demosaic', 'led'],
     k: 'color space 色空間 カラースペース 色の立体 color solid srgb rgb 立方体 hsv hsb hsl 色相 hue 彩度 saturation chroma 明度 value lightness 円柱 円錐 双円錐 cielab lab l*a*b* lch cielch oklab oklch xyz cie 1931 色度図 chromaticity diagram xy スペクトル軌跡 spectral locus 主波長 dominant wavelength 補色主波長 色域 gamut display p3 dci-p3 白色点 white point d65 ガンマ gamma 線形 linear 色差 delta e ΔE 色票 colorchecker カラーチェッカー ヒストグラム histogram 分布 画素 ピクセル pixel 色の変換 color conversion 16 進 hex カラーコード',
   },
 

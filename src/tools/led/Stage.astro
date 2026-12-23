@@ -1,0 +1,42 @@
+---
+/**
+ * 発光のしくみの図。左が LED と回路、右がチップの中のバンド図で、それぞれに立体の図（WebGL2）と平面の図がある。
+ * どちらを出すかは client.ts が data-dim で決める
+ */
+import Busy from '@components/Busy.astro';
+
+const VIEWS = [
+  {
+    id: 'ld-lamp',
+    label: '机の上に立てた砲弾型の LED。抵抗器と電池につながる',
+    flat: '砲弾型の LED。中央の皿にチップが載り、抵抗器と電池につながる',
+  },
+  {
+    id: 'ld-energy',
+    label: 'LED のバンド図。右の n 型から電子、左の p 型から正孔が中央の発光層へ進み、結びついて光を出す',
+    flat: 'LED のバンド図。右の n 型から電子、左の p 型から正孔が中央の発光層へ進み、結びついて光を出す',
+  },
+];
+---
+<div class="ld-stage" id="ld-stage" data-dim="3">
+  {VIEWS.map((v, i) => (
+    <div class="ld-view" id={v.id}>
+      {i === 0 ? (
+        <div class="ld-flat" role="img" aria-label={v.flat}><div class="ld-art"></div><canvas></canvas></div>
+      ) : (
+        <canvas class="ld-flat" role="img" aria-label={v.flat}></canvas>
+      )}
+      <div class="ld-solid">
+        <canvas class="ld-gl"></canvas>
+        <canvas class="ld-over"></canvas>
+        <div class="ld-turn" tabindex="0" role="group" aria-roledescription="回せる図" aria-label={v.label} aria-describedby="ld-keys"></div>
+        <button type="button" class="ld-back" disabled>視点を戻す</button>
+      </div>
+    </div>
+  ))}
+  <p class="ld-say" id="ld-say" aria-live="polite"></p>
+  <p class="ld-hint" id="ld-hint" aria-hidden="true">ドラッグで回転</p>
+  <p class="sr" id="ld-keys">矢印キーで回転、Home キーで視点を戻す</p>
+  <Busy id="ld-busy" text="読み込み中…" center />
+</div>
+<p class="ld-msg" id="ld-msg" role="status" hidden></p>
