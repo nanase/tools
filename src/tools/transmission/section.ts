@@ -902,21 +902,27 @@ export function drawSection(cv: HTMLCanvasElement, f: Snap, prev: Snap | null, C
     const mesh = MESH_OF[f.gear],
       mg = MAIN.find((g) => g.k === mesh[0]) ?? MAIN[0],
       xm = (mg.x[0] + mg.x[1]) / 2 + (fo[mg.k] ?? 0);
-    /* クランク → シュー → ドラム → ボス → 19T → 65T → かご → 板 → メインシャフト。エンジンブレーキはワンウェイクラッチを通る */
-    const pts: [number, number][] = [
-      [68, -56],
-      [68, 0],
-      ...((owOn
+    /* クランク → シュー → ドラム → ボス → 19T → 65T → かご → 板 → メインシャフト。エンジンブレーキはワンウェイクラッチを通る。
+       どちらも力を伝えていない間（切断のまま惰性で回るとき）は、ドラムのボスから先だけを描く */
+    const crank: [number, number][] = owOn
+      ? [
+          [68, -56],
+          [68, 0],
+          [151.6, 0],
+          [151.6, 12],
+        ]
+      : cfOn
         ? [
-            [151.6, 0],
-            [151.6, 12],
-          ]
-        : [
+            [68, -56],
+            [68, 0],
             [160, 0],
             [160, 48.1],
             [147.8, 48.1],
             [147.8, 12],
-          ]) as [number, number][]),
+          ]
+        : [[147.8, 12]];
+    const pts: [number, number][] = [
+      ...crank,
       [118, 12],
       [118, ROW.m - 44.4],
       [133, ROW.m - 44.4],

@@ -553,7 +553,9 @@ export function drawSide(cv: HTMLCanvasElement, f: Snap, prev: Snap | null, C: C
       C,
     });
     ctx.font = `700 13px ${C.sans}`;
-    text(ctx, cfl, Math.min(X(36) + ctx.measureText(cfl).width / 2, c.W - 4), Y(narrow ? 99 : 61), {
+    /* 「ワンウェイ（伝達）」は長く、クラッチの下では歯車に重なるので、歯数の下へ置く */
+    const cfY = cfl.startsWith('ワンウェイ') ? Y(P_C[1] + 34) + 18 : Y(narrow ? 99 : 61);
+    text(ctx, cfl, Math.min(X(36) + ctx.measureText(cfl).width / 2, c.W - 4), cfY, {
       size: 13,
       w: 700,
       col: cfl !== '切断' && drumPow ? C.pow : cfl !== '切断' ? C.ink2 : C.ink3,

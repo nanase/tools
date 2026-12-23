@@ -125,15 +125,16 @@ export function drawCut(c: Fit, f: Snap, prev: Snap | null, C: Colors, o: View, 
   ctx.roundRect(bx, by, bw, bh, 5);
   ctx.fill();
   ctx.stroke();
-  /* 狭い画面では、上に状態・下に凡例の行を取り、図をその間に収める */
-  const row = bw < 200;
+  /* 上に状態と値の 2 行、下に凡例の 1 行を取り、ドラムの上半分をその間に収める。文字が図に重ならないようにするため */
+  const top = 39,
+    foot = 20;
   ctx.save();
   ctx.beginPath();
-  ctx.rect(bx + 1, by + 1, bw - 2, bh - (row ? 20 : 2));
+  ctx.rect(bx + 1, by + 1, bw - 2, bh - foot);
   ctx.clip();
-  const k = (bh * (row ? 0.51 : 0.62)) / 50,
-    cx = bx + bw * (row ? 0.5 : 0.6),
-    cy = by + bh * (row ? 0.79 : 0.72),
+  const k = Math.min(bh - top - foot, bw * 0.45) / 54.5,
+    cx = bx + bw * 0.5,
+    cy = by + bh - foot,
     PW = o.path !== false,
     cfl = cfLabel(f),
     on = cfl.startsWith('接触'),
@@ -221,7 +222,7 @@ export function drawCut(c: Fit, f: Snap, prev: Snap | null, C: Colors, o: View, 
     t: 'c',
     a: [cx, cy, k * 16, 0],
   });
-  const ta = -Math.PI * 0.95 + (row ? TAU / 3 + 0.35 : 1.2),
+  const ta = -Math.PI * 0.95 + TAU / 3 + 0.35,
     ux = Math.cos(ta),
     uy = Math.sin(ta),
     ax = cx + k * 43 * ux,
@@ -264,24 +265,16 @@ export function drawCut(c: Fit, f: Snap, prev: Snap | null, C: Colors, o: View, 
   text(
     ctx,
     on ? (slip ? `差 ${fmt(f.rpm - f.drpm)} rpm` : '差 0 rpm') : `すき間 ${gap.toFixed(1)} mm`,
-    row ? bx + bw - 8 : bx + 8,
-    by + (row ? 14 : 31),
-    {
-      align: row ? 'right' : 'left',
-      ...T,
-      C: C2,
-      size: row ? 11 : 12,
-      mono: true,
-      col: C.ink2,
-    },
+    bx + 8,
+    by + 31,
+    { ...T, C: C2, size: 12, mono: true, col: C.ink2 },
   );
   const lx = bx + 8,
-    ly = by + bh - (row ? 10 : 26);
+    ly = by + bh - 10;
   for (const [i, [n, col]] of [['遠心力', C.ch1] as const, ['ばね', C.ch2] as const].entries()) {
     ctx.fillStyle = col;
-    const x = lx + (row ? i * 66 : 0),
-      y = ly + (row ? 0 : i * 16);
-    ctx.fillRect(x, y - 1, 12, 3);
-    text(ctx, n, x + 16, y, { ...T, C: C2, size: 11, col: C.ink2 });
+    const x = lx + i * 66;
+    ctx.fillRect(x, ly - 1, 12, 3);
+    text(ctx, n, x + 16, ly, { ...T, C: C2, size: 11, col: C.ink2 });
   }
 }
