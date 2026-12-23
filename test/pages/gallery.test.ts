@@ -19,7 +19,6 @@ const COMPONENTS = join(ROOT, 'src/components');
 const SKIP_COMPONENTS: Record<string, string> = {
   ToolLayout:
     'ツールのページの枠で、data/tools.ts のツールの id が要る。見本は SiteLayout で組み、中の PageTitle・RelatedTools・Toast を並べる',
-  DsPage: 'データ構造のページ全体の枠（styles/ds.css をページが読む）。全ページの比較で撮る',
   DsShapeRow: 'データ構造のページの styles/ds.css で形が付く。全ページの比較で撮る',
 };
 

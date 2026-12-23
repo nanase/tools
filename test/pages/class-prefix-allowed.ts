@@ -9,8 +9,7 @@ export const ALLOWED: Readonly<Record<string, string>> = {
   biquad: 'a-coef a-fr a-imp c-a c-b cbar coef egrp lvl o2 pick ptype s-ah stz',
   'chord-progression': 'below by f hit mu o ro',
   clustering: 'a-d a-m a-st acc cell cen cross dash dash2 dot grp line lo max pen ring ring2 small sq sqa tint top',
-  colorcode:
-    'a-es bl bt cc cseq csw ctab ctw elist en erow m-es m-q no nx ok pal pal-h r-bd r-hit r-ld r-ln r-mk r-no rsvg rz s-sh x',
+  colorcode: 'a-es bl bt cc cseq csw ctab ctw elist en erow m-es m-q no nx ok pal pal-h r-hit r-ln r-mk r-no rsvg rz x',
   convolution: 'a-fq a-h a-x ghost neg op',
   counter: 'blur bt bub bx col7 dis dot ha hb hit hp ht ink ledc mk plate res seg7 sm smj tri wv xp xtal',
   cpu: 'cp-a-cpu cp-a-how cp-a-prog cp-a-snd cp-ah cp-bg cp-bgs cp-bgw cp-big cp-bigl cp-bit cp-blk cp-bsw cp-bt cp-bus cp-busl cp-busn cp-bx cp-cs cp-dot cp-dp cp-dv cp-edm cp-edm2 cp-figw cp-fw cp-grid cp-grp cp-hah cp-hb cp-hbit cp-hbus cp-hg cp-hled cp-hn cp-hrow cp-ht cp-htag cp-htt cp-hw cp-inc cp-irc cp-irk cp-irn cp-lamp cp-lgd cp-ln cp-mini cp-narrow cp-ob cp-obs cp-og cp-opc cp-oph cp-ops cp-plus cp-progs cp-ra cp-rbit cp-rbv cp-rbx cp-rcc cp-rcn cp-row cp-sbar cp-sndl cp-sq cp-sub cp-sw cp-swb cp-swv cp-tag cp-tgb cp-tgd cp-wide cp-wr dash dst fet flash fw na src',
@@ -29,7 +28,7 @@ export const ALLOWED: Readonly<Record<string, string>> = {
     'a-midi a-play a-side alg bd c-e c-w c0 c3 c4 c5 c6 c7 chev fy grp ms-fx ms-ln ms-nm ms-vol muted pick sum',
   'focusing-mask':
     'a-gp a-mask a-ray a-scope a-star a-view ax ax2 b1 b2 cfz cfz-t cfzb cx dot1 dot2 e1 e2 foc foc-b foc-h fp fsc gp knob knob-l l1 l2 lens ln mf-drop mf-f mf-n mf-t mf-w mfront mj note ov ov-off pan ray sen src-f sv sv-drop sv-fs sv-msg sv-z t1b t1c tri-v trk zoom',
-  gif: 'big e hx-app hx-comment hx-data hx-desc hx-ext hx-gce hx-gct hx-header hx-junk hx-lct hx-lsd hx-mincode hx-sub hx-text hx-trailer k-app k-comment k-data k-desc k-ext k-gce k-gct k-header k-junk k-lct k-lsd k-mincode k-text k-trailer new nw nx tr',
+  gif: 'big hx-app hx-comment hx-data hx-desc hx-ext hx-gce hx-gct hx-header hx-junk hx-lct hx-lsd hx-mincode hx-sub hx-text hx-trailer k-app k-comment k-data k-desc k-ext k-gce k-gct k-header k-junk k-lct k-lsd k-mincode k-text k-trailer new nw nx',
   guitar:
     'a-body a-chd a-midi a-neck a-pk a-play a-room a-wave band chd chd-keys ck ck-s ckb cnx cnx-e cq cv-seg cv-shape est ky mkp neck nkw ny pbtns pick pl-bar sm stw wd',
   halo: 'a-cloud a-cry a-e a-m a-ph a-ray a-s a-sun a-view add fs-cap fs-map fs-p fs-sec fs-v hls hv hv-msg ld ln nofig ph-meta ph-pair ph-pick ph-sim phs popc round v-rate xar xar1 xc xcap xe xf xfe xh xhz xin xn xnone xout xray xs',
@@ -37,9 +36,9 @@ export const ALLOWED: Readonly<Record<string, string>> = {
   i2c: 'i2-addr i2-f2 i2-hB i2-hO i2-hZ i2-mk i2-sq i2-sq-m i2-sq-m2 i2-sq-s s',
   iir: 'a-coef a-fr a-pz a-tm axl bagrid batab c-a c-b ctab iin m1 m2 mk0 msk mskl mul ng ok oob pm presp pz pzf pzw qtab stz tblw uc zm',
   'image-convolution':
-    'a-img a-ker a-mag cen dash grp ibar ic-btn ic-mg ic-msg ic-st ic-stage ic-sw kbox kc kch kg kmeta kov krow kspec kwrap lbl loupe lsum mc med nc ov-img ov-out ov-scan ov-win px rot sm sumline terms z',
+    'a-img a-ker a-mag cen dash grp ibar ic-btn ic-mg ic-msg ic-st ic-stage ic-sw kbox kch kmeta kov krow kspec kwrap lbl loupe lsum mc med nc ov-img ov-out ov-scan ov-win px sumline terms z',
   'image-corruption':
-    'ic-ctl ic-enc ic-er ic-fr ic-gp ic-info ic-iss ic-mark ic-no ic-pos ic-rd ic-root ic-sd ic-se ic-seg ic-sh ic-src ic-srcb ic-srcl ic-st ic-tri',
+    'ic-ctl ic-enc ic-er ic-fr ic-gp ic-info ic-iss ic-no ic-pos ic-rd ic-root ic-seg ic-src ic-srcb ic-srcl ic-st ic-tri',
   'image-optimizer':
     'a-cand a-img ax best busy done fail fm gd halo i iv iv-st key lim limt o ov p-jpeg p-png p-webp run smooth two zm zw',
   'image-resize': 'a-i a-m a-st file top',
@@ -51,11 +50,11 @@ export const ALLOWED: Readonly<Record<string, string>> = {
     'a-err a-fl a-tr k-band k-cart k-cross k-dash k-dot-e k-dot-o k-est k-est-f k-lab k-obs k-obs-f k-pri k-pri-f k-rail k-ruler k-sw-band k-sw-pri k-sw-tru k-tick k-tru k-whl ktw phs scn scn-l t-est t-obs t-pri t-tru vd vh',
   karnaugh: 'dot gb2 k0 k4 k5 k6 k7 lg-gl ov sm v1 v2 warn',
   laplace: 'lap sf',
-  lens: 'a-abr a-lens a-map a-rx a-sec a-view ab-t ab-t2 af cr dash far fs-map fs-p fs-v gd gl0 ls-ax ls-g ls-ideal ls-ideal-h ls-lab ls-sen ls-sen-i ls-stop ls-tk lsk lsw lv lv-msg mapw ok rx-src rxt rxw s-C s-F s-d s-e s-g s-h s-r seid sp-airy sp-c sp-d sp-f spec stop v-spp wl-c wl-d wl-f',
+  lens: 'a-abr a-lens a-map a-rx a-sec a-view ab-t ab-t2 af cr dash fs-map fs-p fs-v gd gl0 ls-ax ls-g ls-ideal ls-ideal-h ls-lab ls-sen ls-sen-i ls-stop ls-tk lsk lsw lv lv-msg mapw ok rx-src rxt rxw s-C s-F s-d s-e s-g s-h s-r seid sp-airy sp-c sp-d sp-f spec stop v-spp wl-c wl-d wl-f',
   'logic-gates':
-    'bus bv cf dot gate gb2 hb hi hov ht hzr lb-s ledc lg-a-ckt lg-a-how lg-a-tc lg-a-tt lg-a-use lg-bench lg-ex lg-foot lg-ghit lg-gl lg-hw lg-hz lg-led lg-mini-bench lg-mini-paper lg-note lg-rp lg-rpi lg-stat lg-sw lg-tinfo lg-tip lg-tip-j lg-tip-v lg-uses lg-xtr mid mis ov replay seq swb swv tn warn wr',
+    'bus bv cf dot gate gb2 hb hi hov ht hzr lb-s ledc lg-a-ckt lg-a-how lg-a-tc lg-a-tt lg-a-use lg-bench lg-ex lg-foot lg-ghit lg-gl lg-hw lg-hz lg-led lg-note lg-rp lg-rpi lg-stat lg-sw lg-tinfo lg-tip lg-tip-j lg-tip-v lg-uses lg-xtr mid mis ov replay seq swb swv tn warn wr',
   mandelbrot: 'q',
-  'maxwell-demon': 'ar ax bx c0 ce dr e fh ht i-stop no',
+  'maxwell-demon': 'c0 e i-stop',
   moon: 'a-cal a-moon ag ap apt ax big cal calh dh dot dot3 drk dtrow e earth ecard edl f gr lead legend lh lit ln ln2 ln3 loupe mapbox mbox mfig mhalo mlab mlabs month mt mview note nowbtn nowt orb orb2 orient p pager phrow q rim sea shd sizes sunar tagr tagt tn tri trio3 ts vctl vl vmsg vz x zbox zframe zoomed',
   mp3: 'a-how',
   noise:

@@ -1,7 +1,7 @@
 /**
  * rolling-shutter の計算の固定。motion（題材の寸法・動き・計算結果の 4 つの値・平均の数・点滅の回数）と shader（シェーダの文字列）。
  * 題材 6 つを、走査の速さと露光の長さを変えて通す。シェーダは WebGL で動かせないので、組み立てた文字列の長さとハッシュを固定する。
- * client・paint・params・render・scenes（Canvas に描く絵）は対象外
+ * client・params・render・art・bake（立体と、それを焼いた絵）は対象外
  */
 import {
   BIKE,
@@ -101,7 +101,7 @@ const scenes: Scenes = {
     return {
       all: str(FRAG),
       lines: lines.length,
-      /* 数値を埋め込む行（車体・車輪・ゴルフ・モトクロス・ヘリの定数）は、そのまま固定する */
+      /* 数値を埋め込む行（ゴルフ・モトクロス・ヘリの定数）は、そのまま固定する */
       embedded: lines.filter((l) => /vec[24]\(-?\d/.test(l) && l.includes('.')).map((l) => l.trim()),
     };
   },

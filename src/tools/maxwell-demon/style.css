@@ -58,81 +58,63 @@
 .mxd-rule .tg{justify-content:center;font-family:var(--sans)}
 #mxd .prow{--sw:0px;--uw:56px}
 
-/* きっかけ・しくみ。60 × 54 の絵を図面の大きさに合わせて広げる */
-.mxd-steps .how svg{width:100px;height:90px;overflow:visible}
-.mxd-steps .how svg *{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.mxd-steps .how .w{stroke:var(--screen-ink);stroke-width:3.5;stroke-linecap:butt}
-.mxd-steps .how .bx{stroke:var(--screen-ink);stroke-width:1.5}
-.mxd-steps .how .dr{stroke:var(--ink-3);stroke-width:3}
-.mxd-steps .how .ar,.mxd-steps .how .ax{stroke:var(--ink-2)}
-.mxd-steps .how .tm{stroke:var(--screen-ink)}
-.mxd-steps .how .hd{stroke:var(--mxd-dm)}
-.mxd-steps .how .ht{stroke:var(--warn)}
-.mxd-steps .how .no{stroke:var(--warn)}
-.mxd-steps .how .fa{fill:var(--ch1);stroke:none}
-.mxd-steps .how .fb{fill:var(--ch2);stroke:none}
-.mxd-steps .how .fh{fill:var(--warn);stroke:none}
-.mxd-steps .how .fs{fill:var(--ink-2);stroke:none}
-.mxd-steps .how .c1{fill:var(--ink);stroke:none}
-.mxd-steps .how .c0{fill:none;stroke:var(--ink-2);stroke-width:1.5}
-.mxd-steps .how .ce{fill:var(--line);stroke:none}
-.mxd-steps .how .mxd-tx{fill:var(--ink-2);stroke:none;font:600 7px var(--sans);text-anchor:middle}
+/* きっかけ・しくみ。wall は壁、dark は軸や柱、line は矢印や綱、gold は羽根車 */
+.mxd-steps{
+  --ms-wall:#98a3ab;--ms-dark:#7b868e;--ms-door:#d98f54;--ms-cold:#a9d5e6;--ms-hot:#f5c3a3;--ms-even:#d9ded9;
+  --ms-glass:rgb(255 255 255/.78);--ms-board:#dfe4e4;--ms-empty:#c3cac9;--ms-line:#5a646d;--ms-gold:#d9a93f;--ms-gold-2:#9c7420}
+@media (--dark){.mxd-steps{
+  --ms-wall:#7e8a92;--ms-dark:#4d575e;--ms-door:#eeb27d;--ms-cold:#174a61;--ms-hot:#6d3924;--ms-even:#30383d;
+  --ms-glass:rgb(6 9 11/.7);--ms-board:#2b343a;--ms-empty:#48535a;--ms-line:#b7c0c6;--ms-gold:#e3b957;--ms-gold-2:#8d6a22}}
 
 /* しくみの図の動き（押した図だけが動く。styles/how.css の --how-k）。keyframes には始まりの姿だけを書き、終わりは止まった絵に着く */
-.mxd-k-door{--how-k:mxd-k-door;--how-e:linear(0,0 50%,1 65%,1);transform-box:fill-box;transform-origin:50% 0}
+.mxd-k-up{--how-k:mxd-k-up;--how-e:linear(0,0 50%,1 65%,1)}
+.mxd-k-dn{--how-k:mxd-k-dn;--how-e:linear(0,0 50%,1 65%,1)}
 .mxd-k-tor{--how-k:mxd-k-tor;--how-e:linear(0,1 15%,1)}
 .mxd-k-tol{--how-k:mxd-k-tol;--how-e:linear(0,0 20%,1 50%,1)}
+.mxd-k-even{--how-k:mxd-k-show;--how-e:linear(0,1 60%,1)}
+.mxd-k-gray{--how-k:mxd-k-show}
 .mxd-k-cool{--how-k:mxd-k-cool;transform-box:fill-box;transform-origin:50% 100%}
 .mxd-k-heat{--how-k:mxd-k-heat;transform-box:fill-box;transform-origin:50% 100%}
-.mxd-k-tint{--how-k:mxd-k-tint}
-.mxd-k-rev{--how-k:mxd-k-rev;--how-e:linear(0,1 30%,1);stroke-dasharray:33 33}
+.mxd-k-rev{--how-k:mxd-k-rev;--how-e:linear(0,1 30%,1)}
 .mxd-k-ban{--how-k:mxd-k-ban;--how-e:var(--how-eml);transform-box:fill-box;transform-origin:center}
-.mxd-k-spin{--how-k:mxd-k-spin;--how-e:linear(0,0 35%,1 65%,1);transform-box:fill-box;transform-origin:center}
+.mxd-k-spin{--how-k:mxd-k-spin;--how-e:linear(0,0 35%,1 65%,1)}
+.mxd-k-lift{--how-k:mxd-k-lift;--how-e:linear(0,0 35%,1 65%,1)}
+.mxd-k-rope{--how-k:mxd-k-rope;--how-e:linear(0,0 35%,1 65%,1);transform-box:fill-box;transform-origin:50% 0}
 .mxd-k-rise{--how-k:mxd-k-rise}
-.mxd-k-early{--how-e:linear(0,1 15%,1)}
-.mxd-k-hw{--how-k:mxd-k-hw;--how-e:linear(0,0 15%,1 32%,1);stroke-dasharray:1 1}
-.mxd-k-hh{--how-k:mxd-k-hh;--how-e:linear(0,0 32%,1 35%,1)}
+.mxd-k-early{--how-e:linear(0,1 25%,1)}
 .mxd-k-late{--how-e:var(--how-eml)}
 .mxd-k-come{--how-k:mxd-k-come;--how-e:linear(0,1 30%,1)}
-.mxd-k-judge{--how-k:mxd-k-judge;--how-e:linear(0,0 35%,1 42%,1)}
-.mxd-k-wr{--how-k:mxd-k-wr}
+.mxd-k-ray{--how-k:mxd-k-hide;--how-e:linear(0,0 30%,1 37%,1)}
+.mxd-k-judge{--how-k:mxd-k-show;--how-e:linear(0,0 36%,1 43%,1);opacity:0}
+.mxd-k-wr{--how-k:mxd-k-hide}
 .mxd-k-w1{--how-e:linear(0,0 8%,1 12%,1)}
 .mxd-k-w2{--how-e:linear(0,0 23%,1 27%,1)}
 .mxd-k-w3{--how-e:linear(0,0 38%,1 42%,1)}
 .mxd-k-w4{--how-e:linear(0,0 53%,1 57%,1)}
-.mxd-k-er1{--how-k:mxd-k-er1;--how-e:linear(0,1 30%,1)}
-.mxd-k-er0{--how-k:mxd-k-er0;--how-e:linear(0,1 30%,1)}
-.mxd-steps .how .mxd-k-er0{stroke:transparent;stroke-width:1.5}
-.mxd-k-down{--how-k:mxd-k-down;--how-e:linear(0,0 30%,1 42%,1)}
+.mxd-k-er{--how-k:mxd-k-show;--how-e:linear(0,1 30%,1);opacity:0}
 .mxd-k-bar{--how-k:mxd-k-bar;transform-box:fill-box;transform-origin:50% 100%}
 .mxd-k-b1{--how-e:linear(0,1 20%,1);transform-origin:50% 0}
 .mxd-k-b2{--how-e:linear(0,0 22%,1 42%,1)}
 .mxd-k-b3{--how-e:linear(0,0 45%,1 65%,1)}
-/* 開いた扉を速い分子が左から右へ素早く、次に遅い分子が右から左へゆっくり抜け、扉が閉じる */
-@keyframes mxd-k-door{from{transform:rotate(90deg)}}
-@keyframes mxd-k-tor{from{transform:translate(-28px,-9px)}}
-@keyframes mxd-k-tol{from{transform:translate(18px,-12px)}}
+@keyframes mxd-k-hide{from{opacity:0}}
+@keyframes mxd-k-show{from{opacity:1}}
+/* 開いた扉を速い分子が左から右へ素早く、次に遅い分子が右から左へゆっくり抜け、2 枚の扉が閉じる */
+@keyframes mxd-k-up{from{transform:translateY(-13px)}}
+@keyframes mxd-k-dn{from{transform:translateY(13px)}}
+@keyframes mxd-k-tor{from{transform:translate(-92px,-20px)}}
+@keyframes mxd-k-tol{from{transform:translate(86px,-24px)}}
 /* 同じ温度（同じ高さの灰色）から、左は下がって冷たく、右は上がって熱くなる */
-@keyframes mxd-k-cool{from{transform:scaleY(2.667);fill:var(--ink-3)}}
-@keyframes mxd-k-heat{from{transform:scaleY(.615);fill:var(--ink-3)}}
-@keyframes mxd-k-tint{from{fill:var(--ink-3)}}
-/* 禁じる向きの矢印（長さ 32.7 の 1 本の線）を矢じりの側へ引く */
-@keyframes mxd-k-rev{from{stroke-dashoffset:33px}}
-/* 埋まった記憶（1 は塗り、0 は枠）を空きにしてから、記憶から熱へ向かう矢印が出る */
-@keyframes mxd-k-er1{from{fill:var(--ink)}}
-@keyframes mxd-k-er0{from{fill:transparent;stroke:var(--ink-2)}}
-@keyframes mxd-k-down{from{transform:translateY(-6px);opacity:0}}
+@keyframes mxd-k-cool{from{transform:scaleY(1.85)}}
+@keyframes mxd-k-heat{from{transform:scaleY(.6975)}}
+@keyframes mxd-k-rev{from{transform:scale(.05);opacity:0}}
 @keyframes mxd-k-ban{from{transform:scale(1.4);opacity:0}}
+/* 熱が立ちのぼってから羽根が回り、綱が巻き取られておもりが上がる */
 @keyframes mxd-k-spin{from{transform:rotate(-720deg)}}
-@keyframes mxd-k-rise{from{transform:translateY(6px);opacity:0}}
-/* 熱が立ちのぼり、熱から羽根の中心へ矢印を引いて矢じりを出す（35% まで）。そのあと羽根が回る */
-@keyframes mxd-k-hw{from{stroke-dashoffset:1px}}
-@keyframes mxd-k-hh{from{opacity:0}}
-@keyframes mxd-k-come{from{transform:translateX(-12px);opacity:0}}
-/* 扉に着いてから速さを測り、速い分子の色になる */
-@keyframes mxd-k-judge{from{fill:var(--ink-3)}}
-/* 空きのマスに 1 ビットずつ書く */
-@keyframes mxd-k-wr{from{fill:var(--line);stroke:transparent}}
+@keyframes mxd-k-lift{from{transform:translateY(22px)}}
+@keyframes mxd-k-rope{from{transform:scaleY(2.1)}}
+@keyframes mxd-k-rise{from{transform:translateY(12px);opacity:0}}
+/* 扉に来た分子へ悪魔が線を引いて速さを測ると、速い分子の色になる */
+@keyframes mxd-k-come{from{transform:translateX(-34px);opacity:0}}
 @keyframes mxd-k-bar{from{transform:scaleY(0)}}
 
 @media (--min-900){

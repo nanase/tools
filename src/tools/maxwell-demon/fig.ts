@@ -1,14 +1,13 @@
 /**
- * マクスウェルの悪魔の図: 2 つの部屋と扉・温度の変化・エントロピーの収支・悪魔の記憶。
+ * マクスウェルの悪魔の図: 温度の変化・エントロピーの収支・悪魔の記憶。2 つの部屋と扉の図は box.ts にある。
  * 色はページの CSS 変数から読む（readCols）。キャンバスの大きさは CSS に合わせる
  */
 import { fitContext, pixelRatio } from '@lib/gfx/canvas';
 import { cssVars } from '@lib/ui/theme';
-import { type Demon, type Gas, type Judge, K0, LN2, MS } from './gas';
+import { type Demon, type Gas, K0, LN2 } from './gas';
 import { ROOM_NAME } from './params';
-import type { Door } from './rooms';
 
-const COL = {
+export const COL = {
   screen: '',
   grid: '',
   grid2: '',
@@ -43,7 +42,7 @@ export function readCols(root: Element): void {
 }
 
 /** 描く面を用意する（CSS の大きさに合わせる）。隠れていれば null */
-function surface(c: HTMLCanvasElement): { g: CanvasRenderingContext2D; w: number; h: number } | null {
+export function surface(c: HTMLCanvasElement): { g: CanvasRenderingContext2D; w: number; h: number } | null {
   const w = c.clientWidth,
     h = c.clientHeight;
   if (!w || !h) return null;
@@ -52,7 +51,7 @@ function surface(c: HTMLCanvasElement): { g: CanvasRenderingContext2D; w: number
   g.clearRect(0, 0, w, h);
   return { g, w, h };
 }
-const font = (wt: number, px: number, mono = false) => `${wt} ${px}px ${mono ? COL.mono : COL.sans}`;
+export const font = (wt: number, px: number, mono = false) => `${wt} ${px}px ${mono ? COL.mono : COL.sans}`;
 /** 温度 [K] の表記 */
 export const kelvin = (T: number): number => Math.round(T * K0);
 /** 3.5 × 10⁻¹⁸ のような表記 */
@@ -65,257 +64,6 @@ export function sci(v: number): string {
     .replace('-', '⁻')
     .replace(/\d/g, (d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[+d]);
   return `${(v / 10 ** e).toFixed(1)} × 10${sup}`;
-}
-
-/* ---------- 2 つの部屋と扉 ---------- */
-const BOX_TOP = 40;
-/** 箱の高さを幅から決める（幅 : 高さ = 2 : 1、上に悪魔の欄） */
-export function fitBox(c: HTMLCanvasElement, max: number): void {
-  const want = Math.round(Math.min(max, (c.clientWidth - 20) / 2 + BOX_TOP + 12));
-  if (want > 0 && Math.abs(c.clientHeight - want) > 1) c.style.height = `${want}px`;
-}
-/** 悪魔の顔。lx・ly は見ている向き（−1 左・上、0 正面、1 右・下）、k は大きさの倍率 */
-function demon(g: CanvasRenderingContext2D, x: number, y: number, lx: number, ly = 0, k = 1): void {
-  g.save();
-  g.translate(x, y);
-  if (k !== 1) g.scale(k, k);
-  g.lineWidth = 2;
-  g.lineJoin = 'round';
-  g.strokeStyle = COL.dm;
-  g.fillStyle = COL.screen;
-  g.beginPath();
-  g.moveTo(-7, -6);
-  g.lineTo(-10, -15);
-  g.lineTo(-3, -9);
-  g.moveTo(7, -6);
-  g.lineTo(10, -15);
-  g.lineTo(3, -9);
-  g.stroke();
-  g.beginPath();
-  g.arc(0, 0, 9.5, 0, 2 * Math.PI);
-  g.fill();
-  g.stroke();
-  g.fillStyle = COL.dm;
-  const e = lx * 2.6,
-    ey = ly * 2.6 - 1;
-  g.beginPath();
-  g.arc(-3.4 + e, ey, 1.7, 0, 2 * Math.PI);
-  g.arc(3.4 + e, ey, 1.7, 0, 2 * Math.PI);
-  g.fill();
-  g.beginPath();
-  g.moveTo(-3.5, 4.2);
-  g.quadraticCurveTo(0, 6.5, 3.5, 4.2);
-  g.stroke();
-  g.restore();
-}
-/** 今の判断を図に出しておく時間 */
-const FRESH = 0.45;
-const freshOf = (gas: Gas, d: Demon): Judge | null =>
-  d.last && gas.policy() && gas.t - d.last.t < FRESH && d.last.i < gas.n ? d.last : null;
-/** 判断の文字。右左だけで決める側では速さを書かない */
-function verdict(gas: Gas, L: Judge): string {
-  const p = gas.policy(),
-    v = `${Math.round(L.v * MS)} m/s`,
-    from = `${ROOM_NAME[gas.rooms.layout][L.s]}から`,
-    ok = L.ok ? '通す' : '通さない',
-    bySpeed = p && p[L.s][0] !== p[L.s][1],
-    bySide = p && (p[0][0] !== p[1][0] || p[0][1] !== p[1][1]);
-  if (gas.mode === 'rule' && bySpeed && bySide) return `${from} ${v} → ${ok}`;
-  return bySpeed ? `${v} → ${ok}` : `${from} → ${ok}`;
-}
-type Map1 = (v: number) => number;
-/** 厚みのある仕切り。縁を描いてから中を塗り、継ぎ目の線を消す */
-function drawSolids(g: CanvasRenderingContext2D, gas: Gas, X: Map1, Y: Map1, s: number): void {
-  const { solids, len } = gas.rooms;
-  g.strokeStyle = COL.sink;
-  g.lineWidth = 3;
-  for (const q of solids) g.strokeRect(X(q.x0), Y(q.y0), (q.x1 - q.x0) * s, (q.y1 - q.y0) * s);
-  g.fillStyle = len ? COL.line : COL.sink;
-  for (const q of solids) g.fillRect(X(q.x0) - 0.3, Y(q.y0) - 0.3, (q.x1 - q.x0) * s + 0.6, (q.y1 - q.y0) * s + 0.6);
-}
-/** 扉。端を軸に、分子の進む向きへ開く。通路の中では壁に沿うまで開く */
-function drawDoor(g: CanvasRenderingContext2D, gas: Gas, j: number, X: Map1, Y: Map1, s: number): void {
-  const d = gas.rooms.list[j],
-    L = gas.demons[j].last,
-    dir = gas.policy() && L?.s === 1 ? -1 : 1,
-    dl = 2 * d.hw * s,
-    /* 扉に沿う向きは、横の壁の扉なら下、縦の壁の扉なら右 */
-    tx = d.ny ? 1 : 0,
-    ty = d.ny ? 0 : 1,
-    hx = X(d.x) - tx * d.hw * s,
-    hy = Y(d.y) - ty * d.hw * s,
-    /* 扉が 1 枚だけの仕切りは上へ開く。ほかは箱と隣の扉にかからないよう、扉の幅の中で開く */
-    alone = gas.rooms.layout === 'half' && gas.rooms.doors === 1,
-    [a, b] = !gas.open(j)
-      ? [0, dl]
-      : gas.rooms.len
-        ? [dir * dl * 0.96, 3]
-        : alone
-          ? [dir * dl * 0.3, -dl * 0.32]
-          : [dir * dl * 0.8, dl * 0.45];
-  g.strokeStyle = COL.ink3;
-  g.lineWidth = 3;
-  g.lineCap = 'round';
-  g.beginPath();
-  g.moveTo(hx, hy);
-  g.lineTo(hx + a * d.nx + b * tx, hy + a * d.ny + b * ty);
-  g.stroke();
-  g.lineCap = 'butt';
-}
-/** 悪魔の番号。扉のわきの悪魔・見ている分子・記憶の欄で対になる */
-function tag(g: CanvasRenderingContext2D, j: number, x: number, y: number): void {
-  g.save();
-  g.font = font(700, 12, true);
-  g.textAlign = 'left';
-  g.textBaseline = 'middle';
-  g.lineWidth = 3;
-  g.lineJoin = 'round';
-  g.strokeStyle = COL.screen;
-  g.strokeText(String(j + 1), x, y);
-  g.fillStyle = COL.dm;
-  g.fillText(String(j + 1), x, y);
-  g.restore();
-}
-/** 悪魔の顔を置く所と大きさ。扉の端の壁に立たせ、壁のいちばん短い長さ tail に収まるまで縮める */
-function perch(d: Door, tail: number, X: Map1, Y: Map1, s: number): { x: number; y: number; k: number } {
-  const k = Math.min(1, Math.max(0.55, (tail * s) / 34)),
-    off = d.hw * s + 17 * k;
-  return d.ny ? { x: X(d.x) + off, y: Y(d.y) + 2 * k, k } : { x: X(d.x), y: Y(d.y) + off + 1, k };
-}
-export function drawBox(c: HTMLCanvasElement, gas: Gas): void {
-  const s0 = surface(c);
-  if (!s0) return;
-  const { g, w, h } = s0,
-    pad = 10,
-    bw = Math.min(w - 2 * pad, (h - BOX_TOP - pad) * 2),
-    bh = bw / 2,
-    x0 = (w - bw) / 2,
-    y0 = BOX_TOP,
-    s = bw / 2,
-    X = (v: number) => x0 + v * s,
-    Y = (v: number) => y0 + v * s;
-  g.fillStyle = COL.screen;
-  g.fillRect(x0, y0, bw, bh);
-  /* 分子。数が少ないときは大きく描く */
-  const rr = Math.max(2.2, gas.r * s) * (gas.n <= 4 ? 2.2 : gas.n <= 20 ? 1.4 : 1),
-    rw = Math.max(gas.r, rr / s);
-  for (let i = 0; i < gas.n; i++) {
-    /* 大きく描いた丸が壁と仕切りに食い込まないよう、描く位置だけ内側へ寄せる */
-    const sd = gas.side[i],
-      [lo, hi] = gas.rooms.solids.length ? [0, 2] : [sd, sd + 1],
-      px = gas.pass[i] ? gas.x[i] : Math.min(hi - rw, Math.max(lo + rw, gas.x[i])),
-      py = Math.min(1 - rw, Math.max(rw, gas.y[i]));
-    g.fillStyle = gas.speed(i) > gas.vth ? COL.ch1 : COL.ch2;
-    g.beginPath();
-    g.arc(X(px), Y(py), rr, 0, 2 * Math.PI);
-    g.fill();
-  }
-  /* 壁と仕切り */
-  g.strokeStyle = COL.sink;
-  g.lineWidth = 2;
-  g.strokeRect(x0, y0, bw, bh);
-  const { list, solids, layout, inner, half } = gas.rooms,
-    mx = X(1),
-    names = ROOM_NAME[layout];
-  if (solids.length) drawSolids(g, gas, X, Y, s);
-  else {
-    g.lineWidth = 4;
-    g.lineCap = 'butt';
-    g.beginPath();
-    let from = 0;
-    for (const d of list) {
-      g.moveTo(mx, Y(from));
-      g.lineTo(mx, Y(d.y - d.hw));
-      from = d.y + d.hw;
-    }
-    g.moveTo(mx, Y(from));
-    g.lineTo(mx, Y(1));
-    g.stroke();
-  }
-  for (let j = 0; j < list.length; j++) drawDoor(g, gas, j, X, Y, s);
-  /* 悪魔と今の判断。左右の 2 部屋で扉が 1 枚なら箱の上、ほかは扉のわきの壁に立つ */
-  const fresh = gas.demons.map((d) => freshOf(gas, d)),
-    top = layout === 'half' && list.length === 1;
-  g.strokeStyle = COL.ink;
-  g.lineWidth = 2;
-  fresh.forEach((L, j) => {
-    if (!L) return;
-    const x = X(gas.x[L.i]),
-      y = Y(gas.y[L.i]);
-    g.beginPath();
-    g.arc(x, y, rr + 4, 0, 2 * Math.PI);
-    g.stroke();
-    if (list.length > 1) tag(g, j, x + rr + 7, y - rr - 5);
-  });
-  g.textBaseline = 'middle';
-  const tail = Math.min(...list.map((d) => d.tail));
-  list.forEach((d, j) => {
-    const L = fresh[j],
-      f = L ? (L.s === 0 ? -1 : 1) : 0;
-    if (top) {
-      demon(g, mx, 20, f);
-      return;
-    }
-    /* 扉のわきの悪魔は、悪魔なしなら描かない */
-    if (gas.mode === 'none') return;
-    const q = perch(d, tail, X, Y, s);
-    demon(g, q.x, q.y, f * d.nx, f * d.ny, q.k);
-    if (list.length === 1) return;
-    tag(g, j, q.x + 12 * q.k + 3, q.y);
-  });
-  g.font = font(700, 14);
-  g.textAlign = top ? 'left' : 'center';
-  const at = top ? mx + 18 : w / 2,
-    j = gas.latest(),
-    L = j < 0 ? null : fresh[j];
-  if (gas.mode === 'none') {
-    g.fillStyle = COL.ink3;
-    g.fillText('扉は開いたまま', at, 20);
-  } else if (gas.mode === 'hand') {
-    g.fillStyle = gas.hand ? COL.ink : COL.ink3;
-    g.fillText(gas.hand ? '開いている' : '閉じている', at, 20);
-  } else if (L) {
-    g.fillStyle = COL.ink;
-    if (top && L.s === 0) g.textAlign = 'right';
-    g.fillText(`${list.length > 1 ? `悪魔 ${j + 1}: ` : ''}${verdict(gas, L)}`, top && L.s === 0 ? mx - 18 : at, 20);
-  }
-  /* 部屋ごとの温度と分子の数 */
-  const { N, T } = gas.stats();
-  g.textAlign = 'left';
-  g.textBaseline = 'top';
-  if (inner) {
-    /* 部屋の中に書くと分子が隠れるので、箱の上の左右に出す。狭い幅では上の数値の欄に任せる */
-    if (bw < 480) return;
-    for (const k of [0, 1] as const) {
-      const x = k ? x0 + bw : x0;
-      g.textAlign = k ? 'right' : 'left';
-      g.font = font(700, 15, true);
-      g.fillStyle = COL.ink;
-      g.fillText(`${names[k]} ${N[k] ? `${kelvin(T[k])} K` : '—'}`, x, 2);
-      g.font = font(500, 13);
-      g.fillStyle = COL.ink2;
-      g.fillText(`${N[k]} 個`, x, 20);
-    }
-    return;
-  }
-  for (const k of [0, 1] as const) {
-    /* 仕切りに立つ悪魔の番号に重ねない */
-    const no = k && list.length > 1 ? 18 : 0,
-      tx = (k ? X(1 + half) : x0) + 10 + no,
-      ty = y0 + 8,
-      lab = `${names[k]} ${N[k] ? `${kelvin(T[k])} K` : '—'}`;
-    g.font = font(700, 15, true);
-    const tw = g.measureText(lab).width;
-    g.fillStyle = COL.screen;
-    g.globalAlpha = 0.82;
-    g.fillRect(tx - 4, ty - 3, Math.max(tw, 52) + 8, 38);
-    g.globalAlpha = 1;
-    g.fillStyle = COL.ink;
-    g.fillText(lab, tx, ty);
-    g.font = font(500, 13);
-    g.fillStyle = COL.ink2;
-    g.fillText(`${N[k]} 個`, tx, ty + 19);
-  }
 }
 
 /* ---------- 温度の変化 ---------- */

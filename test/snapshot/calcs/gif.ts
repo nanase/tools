@@ -1,6 +1,6 @@
 /**
  * gif の計算の固定。samples（見本の画素）・quant（減色）・lzw（符号化と復号・辞書）・gif（組み立てと読み取り）・model（画面が使う計算結果）。
- * 画像は 16×16 のドット絵・96×64 の縞・192×128 の写真風の見本と、場面の中で作る小さな画像。
+ * 減色と符号化は、16×16 のロケットと 96×64 のタータンを代表にする。画像は ドット絵 3 種・織物と編み物・192×128 の写真風の見本と、場面の中で作る小さな画像。
  * fig・params・track・file-view・lzw-view・client は描画なので対象外
  */
 
@@ -44,17 +44,7 @@ import {
   progressive,
   stopLabel,
 } from '../../../src/tools/gif/model';
-import {
-  SOFT_H,
-  SOFT_W,
-  SPRITE_H,
-  SPRITE_W,
-  STRIPE_H,
-  STRIPE_W,
-  soft,
-  sprite,
-  stripes,
-} from '../../../src/tools/gif/samples';
+import { type Picture, SAMPLES } from '../../../src/tools/gif/samples';
 import type { Scenes } from '../support';
 
 /** 記録の配列は余裕を持って作られる（余りの長さは実装の都合）ので、使っている n 個だけ取る */
@@ -132,21 +122,21 @@ const bytes3 = (): Uint8Array => encodeGif(spec3()).bytes;
 const bytes1 = (): Uint8Array => encodeGif(spec1()).bytes;
 
 /** 写真風の見本は作るのに時間がかかるので、1 度だけ作って読むだけにする（どの場面も書き換えない） */
-let softCache: Uint8ClampedArray | null = null;
-const softImg = (): Uint8ClampedArray => {
-  softCache ??= soft();
+let softCache: Picture | null = null;
+const soft = (): Picture => {
+  softCache ??= SAMPLES.soft();
   return softCache;
 };
+const softImg = (): Uint8ClampedArray => soft().rgba;
+const { w: SOFT_W, h: SOFT_H } = soft();
+const sprite = (): Uint8ClampedArray => SAMPLES.rocket().rgba;
+const { w: STRIPE_W, h: STRIPE_H } = SAMPLES.tartan();
+const stripes = (): Uint8ClampedArray => SAMPLES.tartan().rgba;
 
 const scenes: Scenes = {};
 
 /* samples */
-scenes['samples/見本'] = () => ({
-  sizes: [SPRITE_W, SPRITE_H, STRIPE_W, STRIPE_H, SOFT_W, SOFT_H],
-  sprite: sprite(),
-  stripes: stripes(),
-  soft: softImg(),
-});
+scenes['samples/見本'] = () => Object.fromEntries(Object.entries({ ...SAMPLES, soft }).map(([id, f]) => [id, f()]));
 
 /* quant */
 scenes['quant/medianCut'] = () => ({
@@ -166,7 +156,7 @@ scenes['quant/quantize ドット絵'] = () =>
       ]),
     ),
   );
-scenes['quant/quantize 縞と写真風'] = () => ({
+scenes['quant/quantize タータンと写真風'] = () => ({
   stripes: quantize(stripes(), STRIPE_W, STRIPE_H, { colors: 4, dither: false }),
   stripes3: quantize(stripes(), STRIPE_W, STRIPE_H, { colors: 3, dither: true }),
   soft16: quantize(softImg(), SOFT_W, SOFT_H, { colors: 16, dither: false }),
@@ -200,7 +190,7 @@ scenes['lzw/encodeLzw 辞書が埋まる'] = () => {
   const e = encodeLzw(pattern(12000, 16, 9), 4);
   return { DICT_MAX, ...enc(e) };
 };
-scenes['lzw/encodeLzw 縞'] = () => {
+scenes['lzw/encodeLzw タータン'] = () => {
   const q = quantize(stripes(), STRIPE_W, STRIPE_H, { colors: 4, dither: false });
   return enc(encodeLzw(q.idx, 2));
 };
@@ -345,7 +335,7 @@ scenes['model/fromImage'] = () => {
   for (const [name, rgba, w, h, colors, dither] of [
     ['ドット絵', sprite(), 16, 16, 16, false],
     ['ドット絵 4 色 拡散', sprite(), 16, 16, 4, true],
-    ['縞', stripes(), STRIPE_W, STRIPE_H, 8, false],
+    ['タータン', stripes(), STRIPE_W, STRIPE_H, 8, false],
   ] as const) {
     const M = fromImage(rgba, w, h, { colors, dither }, name);
     out[name] = { ...M, file: brief(M.file), views: M.views.size };

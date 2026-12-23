@@ -27,7 +27,7 @@ const wash: Scene = {
     ['w4', { after: 3000 }, 'w5', { lb: '3 秒', b: -14 }],
     ['w5', { ev: 'lid' }, 'w0', { lb: 'ふたを開ける', b: 14 }],
   ],
-  vb: '0 0 460 300',
+  vb: '0 -14 460 314',
   evs: [
     { id: 'start', lb: 'スタート' },
     { id: 'lid', lb: 'ふたを開ける' },
@@ -60,7 +60,7 @@ const oven: Scene = {
     ['op', { ev: 'close' }, 'cl', { lb: '閉める', b: 22 }],
     ['cl', { ev: 'start' }, 'ht', { lb: 'スタート' }],
     ['ht', { after: 4000 }, 'dn', { lb: '4 秒', side: 1 }],
-    ['ht', { ev: 'open' }, 'op', { lb: '開ける', b: 0, lx: -30, ly: -14 }],
+    ['ht', { ev: 'open' }, 'op', { lb: '開ける', b: 0 }],
     ['dn', { ev: 'open' }, 'op', { lb: '開ける', side: 1 }],
   ],
   vb: '0 0 460 300',

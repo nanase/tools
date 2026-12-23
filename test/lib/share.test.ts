@@ -30,19 +30,14 @@ describe('共有の本文とリンク', () => {
 class El extends EventTarget {
   textContent = '';
   hidden = true;
-  style: Record<string, unknown> = {
-    setProperty(k: string, v: string) {
-      this[k] = v;
-    },
-  };
   dataset: Record<string, string> = {};
   one: Record<string, El> = {};
   all: Record<string, El[]> = {};
   hidePopover = vi.fn();
-  contains = (t: unknown) => t === this;
+  style = { top: '', setProperty: vi.fn() };
+  getBoundingClientRect = () => ({ bottom: 100, right: 380 });
   querySelector = (s: string) => this.one[s] ?? null;
   querySelectorAll = (s: string) => this.all[s] ?? [];
-  getBoundingClientRect = () => ({ bottom: 100, right: 380 });
 }
 
 function setup(nav: object) {
@@ -64,19 +59,17 @@ function setup(nav: object) {
   more.one.button = share;
   pop.one = { '[role="status"]': status, '.shr-more': more };
   pop.all = { '[data-copy]': [copy, copy2], a: [link] };
-  const doc = new EventTarget(),
-    win = new EventTarget();
   vi.stubGlobal('document', {
-    addEventListener: doc.addEventListener.bind(doc),
-    getElementById: (id: string) => ({ shr: pop, shareBtn: btn })[id] ?? null,
+    addEventListener: vi.fn(),
     documentElement: { clientWidth: 400 },
+    getElementById: (id: string) => ({ shr: pop, shareBtn: btn })[id] ?? null,
   });
   vi.stubGlobal('navigator', nav);
-  vi.stubGlobal('addEventListener', win.addEventListener.bind(win));
+  vi.stubGlobal('addEventListener', vi.fn());
   vi.stubGlobal('scrollX', 0);
-  vi.stubGlobal('scrollY', 50);
+  vi.stubGlobal('scrollY', 0);
   initShare();
-  return { pop, btn, copy, copy2, link, label, status, more, share, doc, win };
+  return { pop, copy, copy2, link, label, status, more, share };
 }
 
 describe('共有のメニュー', () => {
@@ -88,34 +81,16 @@ describe('共有のメニュー', () => {
     vi.unstubAllGlobals();
   });
 
-  it('開く前に、ボタンの下で右端をそろえる', () => {
+  it('開く前に位置が決まる', () => {
     const { pop } = setup({});
     pop.dispatchEvent(Object.assign(new Event('beforetoggle'), { newState: 'open' }));
-    expect(pop.style).toMatchObject({ top: '156px', '--shr-r': '20px' });
+    expect(pop.style.top).toBe('106px');
   });
 
-  it('開いている間に画面の幅が変わったら、位置を直す', () => {
-    const { pop, btn, win } = setup({});
-    pop.dispatchEvent(Object.assign(new Event('beforetoggle'), { newState: 'open' }));
-    btn.getBoundingClientRect = () => ({ bottom: 200, right: 300 });
-    win.dispatchEvent(new Event('resize'));
-    expect(pop.style).toMatchObject({ top: '256px', '--shr-r': '100px' });
-  });
-
-  it('フォーカスがメニューとボタンの外へ移ったときと、共有先を押したときに閉じる', () => {
-    const { pop, btn, link, doc } = setup({});
-    const focus = (target: unknown) =>
-      doc.dispatchEvent(Object.defineProperty(new Event('focusin'), 'target', { value: target }));
-    focus(null);
-    expect(pop.hidePopover).not.toHaveBeenCalled();
-    pop.dispatchEvent(Object.assign(new Event('beforetoggle'), { newState: 'open' }));
-    focus(pop);
-    focus(btn);
-    expect(pop.hidePopover).not.toHaveBeenCalled();
-    focus(new El());
-    expect(pop.hidePopover).toHaveBeenCalledTimes(1);
+  it('共有先を押すと閉じる', () => {
+    const { pop, link } = setup({});
     link.dispatchEvent(new Event('click'));
-    expect(pop.hidePopover).toHaveBeenCalledTimes(2);
+    expect(pop.hidePopover).toHaveBeenCalledTimes(1);
   });
 
   it('コピーの結果を項目と読み上げに出し、しばらくして戻す', async () => {

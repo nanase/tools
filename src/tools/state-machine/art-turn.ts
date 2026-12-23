@@ -47,6 +47,7 @@ const ONE: Record<string, readonly [string, string]> = {
   ar: ['#22d47c', '#3cf09a'],
   mp: ['#16191c', '#0b0c0e'],
   mn: ['#c9d0d6', '#9aa3aa'],
+  stk: ['#7b848b', '#8f989f'],
   hzr: ['#c9362c', '#b8362c'],
   hzl: ['#ff3d2b', '#ff5a48'],
   hzb: ['#e9e7e1', '#a5a9a6'],
@@ -64,7 +65,7 @@ ${P} .tn{fill:var(--am0)}${P} .tn.on{fill:var(--am)}${P} .tnh{fill:var(--amh);di
 ${P} .ar{fill:var(--ar0)}${P} .ar.on{fill:var(--ar)}${P} .mp{fill:var(--mp)}${P} .mn{fill:none;stroke:var(--mn);stroke-width:1.4}${P} .mnd{fill:var(--mn)}
 ${P} .hzt{fill:none;stroke:var(--hzr);stroke-width:1.5;stroke-linejoin:round}${P} .hzt.on{stroke:var(--hzl)}${P} .hzf{fill:var(--hzb)}${P} .hzf.on{fill:#fff1d6}
 ${P} .whl{fill:none;stroke:var(--wh);stroke-width:5.5;stroke-linejoin:round}${P} .whs{stroke:var(--wh);stroke-width:4;stroke-linecap:round}${P} .whc{fill:var(--wh)}
-${P} .stk{stroke:var(--wh);stroke-width:4.5;stroke-linecap:round}${P} .stn{fill:var(--wh)}
+${P} .stk{stroke:var(--stk);stroke-width:4.5;stroke-linecap:round}${P} .stn{fill:var(--stk)}
 ${P} .spo{stroke:var(--spo);stroke-width:2.4}${P} .sgw{fill:var(--sgw)}${P} .sgr{fill:var(--sgr)}${P} .sgt{fill:var(--sgw);font-weight:700}${P} .cpn{fill:var(--mh-x)}${P} .vent{fill:var(--mp)}${P} .scr{fill:var(--scr)}${P} .whp{fill:var(--st-t)}
 ${magCss(P, null)}
 ${P} .hz0{fill:transparent}${P} .fr{fill:none;stroke:none}${P} .hit{cursor:pointer}${P} .hit:focus-visible{outline:none}${P} .hit:focus-visible .fr{stroke:var(--ink);stroke-width:2}`;
@@ -80,7 +81,7 @@ function town(): string {
   s += '<rect class="door" x="44.3" y="1.25" width="1.4" height="2.35"/></g>';
   s += box('hg', -11.7, -40, 0, -11.1, 40, 0.7);
   /* 道路 */
-  s += top('rd', -9, -40, -2, 40) + top('rd', -2, 0, 40, 5);
+  s += top('rd', -9, -40, -2, 40) + top('rd', -2.2, 0, 40, 5);
   /* 歩道（本線の両側。手前は脇道の口で切れる） */
   s += top('sw ft', -11, -40, -9, 40, SWZ) + qX('sw fx', -9, -40, 40, 0, SWZ);
   s +=
@@ -122,7 +123,7 @@ function stopSign(): string {
 /* 本線を通る車（Y に沿って進む）。y は後ろの端 */
 const CLN = 4.4;
 const carY = (k: string, xc: number, fwdMinusY: boolean): string =>
-  carAlongY(W, k, xc, CLN, fwdMinusY, fwdMinusY ? 'tl' : 'hl');
+  carAlongY(W, k, xc, CLN, !fwdMinusY, fwdMinusY ? 'tl' : 'hl');
 
 /* 止まった車（Y 0.4〜2.1、X 1.0〜5.4、−X へ進む。後ろの面 +X と右の側面 +Y が見える） */
 const CAR = { x0: 1.0, x1: 5.4, y0: 0.4, y1: 2.1 };
@@ -165,14 +166,14 @@ function car(): string {
   return s;
 }
 
-/* 運転席（拡大の丸の中）: 運転する人の肩の後ろから前を見た絵（真後ろから 18° 見下ろす平行投影、1 m = 140 px）。
+/* 運転席（拡大の丸の中）: 運転する人の肩の後ろから前を見た絵（真後ろから 18° 見下ろす平行投影、1 m = 124 px）。
    国産の右ハンドル車: ハンドルは右の席の前（Y +0.37）で上の側を前へ 25° 傾ける。ハンドルの軸はカバーに包まれ、
    前へ下がりながらダッシュボードへ入る。ウインカーのレバーは軸の右から出る。メーターはハンドルの奥のひさしの下で、
    ハンドルの上半分の内側から見える。ハザードのスイッチは中央の 2 つの送風口の間 */
 const MG = { cx: 404, cy: 228, r: 66 };
-const CS = 140;
+const CS = 124;
 const EL = (18 * Math.PI) / 180;
-const YC = 0.2,
+const YC = 0.25,
   YOFF = 8;
 const Q = (X: number, Y: number, Z: number): Pt => [
   MG.cx + (Y - YC) * CS,
@@ -330,13 +331,14 @@ const svg = (): string =>
 /* ---------- 動き ---------- */
 /** 場面の動きの値（an.turn に持つ） */
 interface TurnState {
-  /** レバーを倒しておく角度（ハザードの間は前のまま） */
-  hold: number;
   /** レバーの今の角度と、最後に描いた角度 */
   a: number;
   da: number;
   /** 前のコマの点滅の位相（消灯では null）。変わったときにカチと鳴らす */
   lastPh: boolean | null;
+  /** 点滅の種類（消灯・左・右・ハザード）と、点滅を始めた時刻 [ms] */
+  kind: string;
+  t0: number;
 }
 interface Refs {
   L: Element[];
@@ -366,20 +368,27 @@ function bind(svg: SVGSVGElement): Refs {
   return R;
 }
 const st = (k: Kit): TurnState => {
-  if (!k.an.turn) k.an.turn = { hold: 0, a: 0, da: 9, lastPh: null } satisfies TurnState;
+  if (!k.an.turn) k.an.turn = { a: 0, da: 9, lastPh: null, kind: '', t0: 0 } satisfies TurnState;
   return k.an.turn as TurnState;
 };
 
 function frame(svg: SVGSVGElement, s: string, now: number, k: Kit): void {
   const R = cache.get(svg) ?? bind(svg);
   const V = st(k);
-  /* 0.38 秒ごとに点けて消す（状態に入った時から点く）。切り替わるたびにカチ */
-  const ph = Math.floor((now - k.t0) / 380) % 2 === 0;
+  /* 状態の名前は、ハザードの入・切（hz）とレバーの位置（L・R）の組。ハザードの間にレバーを動かしても点滅は途切れない */
+  const haz = s.startsWith('hz'),
+    kind = haz ? 'hz' : s;
+  if (V.kind !== kind) {
+    V.kind = kind;
+    V.t0 = k.t0;
+  }
+  /* 0.38 秒ごとに点けて消す（点滅を始めた時から点く）。切り替わるたびにカチ */
+  const ph = Math.floor((now - V.t0) / 380) % 2 === 0;
   if (s !== 'off' && ph !== V.lastPh) k.sfx.tick(ph);
   V.lastPh = s !== 'off' ? ph : null;
-  const l = (s === 'L' || s === 'hz') && ph,
-    r = (s === 'R' || s === 'hz') && ph,
-    h = s === 'hz' && ph;
+  const l = (s === 'L' || haz) && ph,
+    r = (s === 'R' || haz) && ph,
+    h = haz && ph;
   const sig = `${l}${r}${h}`;
   if (sig !== R.sig) {
     R.sig = sig;
@@ -389,9 +398,9 @@ function frame(svg: SVGSVGElement, s: string, now: number, k: Kit): void {
     R.aR.classList.toggle('on', r);
     for (const e of R.hz) e.classList.toggle('on', h);
   }
-  /* レバー: 左は上、右は下へ倒れる。ハザードの間は倒れたまま、消灯で真ん中へ */
-  if (s !== 'hz') V.hold = s === 'L' ? 0.4 : s === 'R' ? -0.4 : 0;
-  const a = V.a + (V.hold - V.a) * Math.min(1, (k.dt || 16) / 50);
+  /* レバー: 左は上、右は下へ倒れる。ハザードの間も倒れたまま */
+  const hold = s.endsWith('L') ? 0.4 : s.endsWith('R') ? -0.4 : 0;
+  const a = V.a + (hold - V.a) * Math.min(1, (k.dt || 16) / 50);
   V.a = a;
   if (Math.abs(a - V.da) > 0.002) {
     V.da = a;

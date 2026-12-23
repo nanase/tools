@@ -1,17 +1,23 @@
 /* GIF のページだけのスタイル（共通は src/styles/site.css、16 進ダンプは lib/imgfmt/hexdump.css） */
 
 .gf-root{display:grid;gap:18px;padding-top:6px;min-width:0}
+/* 釉薬のタイルの色。目地・目地の溝・影、透過の画素の白磁、辞書の木の金具（影と照り） */
+.gf-root{--gf-mortar:#d9d6cc;--gf-joint:#c3bfb3;--gf-shade:rgb(40 34 24 / .55);--gf-glass:#eef3f1;--gf-glass2:#d3dcda;--gf-rod:#8a6a2c;--gf-rodh:#d9b765}
+@media (--dark){.gf-root{--gf-mortar:#23282b;--gf-joint:#343b3f;--gf-shade:rgb(0 0 0 / .85);--gf-glass:#6b787e;--gf-glass2:#515d64;--gf-rod:#6d5523;--gf-rodh:#b3934a}}
 .gf-root.drop{outline:2px dashed var(--focus);outline-offset:6px}
 .gf-chk{min-width:0;background:var(--inset) repeating-conic-gradient(var(--line) 0 25%,transparent 0 50%) 0 0/12px 12px;line-height:0;border:1px solid var(--line)}
 .gf-chk canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+/* タイルで描いた絵。目地まで絵の中にあるので、市松の地と線は要らない */
+.gf-chk.gf-art{background:none;border-color:transparent}
+.gf-chk.gf-art canvas{image-rendering:auto}
 .gf-rd0{justify-content:start;margin-top:8px}
 .gf-rd0::before,.gf-rd0>.rd{text-align:left}
 
 /* 入力: 見本とファイル */
 .gf-src{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
 .gf-srcl{font-size:13.5px;font-weight:700}
-.gf-srcb{display:inline-flex}
-.gf-seg{display:inline-flex;gap:2px}
+.gf-srcb{display:inline-flex;flex-wrap:wrap}
+.gf-seg{display:contents}
 /* くぼみ・押した見た目はサイトの .seg のまま。字と大きさだけ変える */
 .gf-srcb button{height:28px;padding:0 12px;font:500 12.5px/1 var(--sans);white-space:nowrap}
 @media (pointer:coarse){.gf-srcb button{height:32px}}
@@ -66,17 +72,26 @@
 .gf-swr small{margin-left:4px;font:500 11.5px/1 var(--mono)}
 .gf-lz{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
 @media (--min-760){.gf-lz{grid-template-columns:minmax(0,4fr) minmax(0,8fr);align-items:start}}
-.gf-treew{height:clamp(240px,46vw,460px);overflow:auto;border:1px solid var(--line);background:var(--screen);overscroll-behavior:contain}
+.gf-treew{height:clamp(240px,46vw,460px);overflow:auto;border:1px solid var(--line);background:var(--gf-mortar);overscroll-behavior:contain}
 .gf-treew:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
-.gf-treew svg{display:block;font:500 10px var(--mono)}
-.gf-treew .e{fill:none;stroke:var(--line-2);stroke-width:1}
-.gf-treew .e.on{stroke:var(--ink);stroke-width:2}
-.gf-treew rect{stroke:color-mix(in srgb,var(--ink) 25%,transparent);stroke-width:.75}
-.gf-treew rect.on{stroke:var(--ink);stroke-width:2.2}
-.gf-treew rect.nw{stroke:var(--accent);stroke-width:3}
-.gf-treew rect.tr{fill:var(--inset)}
-.gf-treew text{fill:var(--ink-3);text-anchor:middle}
-.gf-treew text.on{fill:var(--ink);font-weight:700}
+.gf-treew svg{display:block;font:500 10.5px var(--mono)}
+.gf-gl{fill:var(--gf-glass)}.gf-gl2{fill:var(--gf-glass2)}
+/* 金具は影の線に照りの線を重ねる。いまの列と足した項目の道すじは 1 本の太い線にする */
+.gf-rod,.gf-rodh{fill:none;stroke-linejoin:round}
+.gf-rod{stroke:var(--gf-rod);stroke-width:3.4}
+.gf-rodh{stroke:var(--gf-rodh);stroke-width:1.2}
+.gf-rod.on{stroke:var(--ink);stroke-width:4}
+.gf-rod.nw{stroke:var(--accent);stroke-width:4}
+.gf-tile .gf-sh{fill:var(--gf-shade);opacity:.5}
+.gf-tile .gf-bl,.gf-tile .gf-bd{fill:none;stroke-width:2;stroke:rgb(255 255 255 / .42)}
+.gf-tile .gf-bd{stroke:rgb(0 0 0 / .24)}
+.gf-tile .gf-gs{fill:rgb(255 255 255 / .22)}
+.gf-tile .gf-rg{fill:none;stroke:var(--ink);stroke-width:2.6}
+.gf-tile.nw .gf-rg{stroke:var(--accent);stroke-width:3.2}
+.gf-tile text{fill:rgb(0 0 0 / .82);text-anchor:middle}
+.gf-tile text.gf-w{fill:#fff}
+.gf-tile text.gf-g{fill:var(--ink);font-weight:700}
+.gf-tile.on text,.gf-tile.nw text{font-weight:700}
 /* 再生の操作は楽器のページの .tp と同じ形。枠の中では上の線だけ残す */
 .gf-tp{margin-top:14px;padding:12px 0 0;border-bottom:0}
 
@@ -84,10 +99,10 @@
 .gf-ctl{margin-bottom:14px}
 .gf-palb{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
 @media (--min-760){.gf-palb{grid-template-columns:minmax(0,3fr) minmax(0,2fr);align-items:start}}
-.gf-sw{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
-.gf-sw i{display:block;aspect-ratio:1;background:var(--surface);cursor:pointer}
-.gf-sw i.t{background:var(--inset) repeating-conic-gradient(var(--line-2) 0 25%,transparent 0 50%) 0 0/8px 8px}
-.gf-sw i.on{box-shadow:inset 0 0 0 2px var(--ink),inset 0 0 0 3px var(--surface)}
+.gf-sw{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:3px;padding:6px;border-radius:4px;background:var(--gf-mortar);box-shadow:inset 0 1px 3px var(--gf-shade)}
+.gf-sw i{display:block;aspect-ratio:1;border-radius:12%;background:var(--surface);box-shadow:inset 1.5px 1.5px 0 rgb(255 255 255 / .4),inset -1.5px -1.5px 0 rgb(0 0 0 / .26),1px 1.5px 2px var(--gf-shade);cursor:pointer}
+.gf-sw i.t{background:var(--gf-glass) repeating-conic-gradient(var(--gf-glass2) 0 25%,transparent 0 50%) 0 0/8px 8px}
+.gf-sw i.on{box-shadow:0 0 0 2px var(--ink),2px 4px 5px var(--gf-shade);transform:scale(1.12)}
 
 /* インターレース */
 .gf-ilc{display:flex;align-items:center;gap:14px;margin-bottom:12px;font-size:13.5px;font-weight:700}
@@ -97,24 +112,27 @@
 .gf-ilb{display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;max-width:820px;margin:0 auto}
 .gf-ilb figure{min-width:0;margin:0}
 .gf-ilw{position:relative;padding-left:12px}
+/* タイルで描いた絵は、パスの札を絵の中に描く */
+.gf-ilw:has(.gf-art){padding-left:0}
+.gf-ilw:has(.gf-art) #cv-ilb{display:none}
 #cv-ilb{position:absolute;left:0;top:0;width:8px;height:100%;image-rendering:pixelated}
-.gf-ilb figcaption{padding-left:12px}
+.gf-ilb figure:not(:has(.gf-art)) figcaption{padding-left:12px}
 .gf-ch figcaption{margin-top:5px;font:500 12px/1.3 var(--mono);color:var(--ink-2)}
 .gf-ch figcaption b{float:right;color:var(--ink);font-variant-numeric:tabular-nums}
 @media (--max-520){.gf-ch figcaption b{float:none;display:block}}
 
 /* ファイル */
-.gf-strip{display:flex;height:44px;border:1px solid var(--line);overflow:hidden}
-.gf-strip button{display:grid;place-items:center;min-width:1px;padding:0;border:0;border-right:1px solid var(--surface);background:color-mix(in srgb,var(--c) 70%,var(--surface));color:var(--ink);font:700 11px/1 var(--mono);white-space:nowrap;overflow:hidden;cursor:pointer}
-.gf-strip button.on{box-shadow:inset 0 0 0 2px var(--ink)}
+.gf-strip{display:flex;gap:2px;height:52px;padding:5px;border-radius:5px;background:var(--gf-mortar);box-shadow:inset 0 1px 3px var(--gf-shade);overflow:hidden}
+.gf-strip button{display:grid;place-items:center;min-width:1px;padding:0;border:0;border-radius:3px;background:linear-gradient(rgb(255 255 255 / .26),transparent 45%) color-mix(in srgb,var(--c) 82%,var(--surface));box-shadow:inset 0 1.5px 0 rgb(255 255 255 / .45),inset 0 -2px 0 rgb(0 0 0 / .26),1px 2px 2px var(--gf-shade);color:var(--ink);font:700 11px/1 var(--mono);white-space:nowrap;overflow:hidden;cursor:pointer}
+.gf-strip button.on{box-shadow:inset 0 0 0 2px var(--ink),1px 3px 4px var(--gf-shade)}
 .gf-strip button:focus-visible{outline-offset:-2px}
 .k-header{--c:#8f979e}.k-lsd{--c:#9970ab}.k-gct,.k-lct{--c:#c9a227}.k-gce{--c:#d6604d}.k-app,.k-comment,.k-text,.k-ext{--c:#5aae61}.k-desc{--c:#0a8fa8}.k-mincode{--c:#2a64b0}.k-data{--c:#4393c3}.k-trailer{--c:#48505a}.k-junk{--c:#b3123f}
 .gf-bits{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;font:500 12px/1 var(--mono)}
-.gf-by{display:grid;grid-template-columns:repeat(8,1.35em);border:1px solid var(--line)}
-.gf-by span{display:grid;place-items:center;height:1.8em;color:var(--ink-3)}
-.gf-by span.a{background:color-mix(in srgb,var(--ink-3) 18%,transparent)}
-.gf-by span.b{background:color-mix(in srgb,var(--ink-3) 34%,transparent)}
+.gf-by{display:grid;grid-template-columns:repeat(8,1.35em);gap:2px 1px;padding:3px;border-radius:4px;background:var(--gf-mortar);box-shadow:inset 0 1px 2px var(--gf-shade)}
+.gf-by span{display:grid;place-items:center;height:1.8em;border-radius:3px;box-shadow:inset 0 1px 0 rgb(255 255 255 / .3),inset 0 -1.5px 0 rgb(0 0 0 / .22),0 1px 1px var(--gf-shade);color:var(--ink)}
+.gf-by span.a{background:color-mix(in srgb,#4393c3 18%,var(--surface))}
+.gf-by span.b{background:color-mix(in srgb,#4393c3 42%,var(--surface))}
 .gf-by span.on{background:var(--ink);color:var(--surface);font-weight:700}
-.gf-by small{grid-column:1/-1;padding:3px 0;border-top:1px solid var(--line);font-size:10.5px;text-align:center;color:var(--ink-3)}
+.gf-by small{grid-column:1/-1;padding:3px 0;font-size:10.5px;text-align:center;color:var(--ink-2)}
 #hx{margin-top:8px}
-.hx-header{background:color-mix(in srgb,#8f979e 30%,transparent)}.hx-lsd{background:color-mix(in srgb,#9970ab 30%,transparent)}.hx-gct,.hx-lct{background:color-mix(in srgb,#c9a227 30%,transparent)}.hx-gce{background:color-mix(in srgb,#d6604d 30%,transparent)}.hx-app,.hx-comment,.hx-text,.hx-ext{background:color-mix(in srgb,#5aae61 30%,transparent)}.hx-desc{background:color-mix(in srgb,#0a8fa8 30%,transparent)}.hx-mincode{background:color-mix(in srgb,#2a64b0 30%,transparent)}.hx-data{background:color-mix(in srgb,#4393c3 30%,transparent)}.hx-sub{background:color-mix(in srgb,#2a64b0 55%,transparent);font-weight:700}.hx-trailer{background:color-mix(in srgb,#48505a 45%,transparent)}.hx-junk{background:color-mix(in srgb,#b3123f 30%,transparent)}
+.hx-header{background:color-mix(in srgb,#8f979e 30%,transparent)}.hx-lsd{background:color-mix(in srgb,#9970ab 30%,transparent)}.hx-gct,.hx-lct{background:color-mix(in srgb,#c9a227 30%,transparent)}.hx-gce{background:color-mix(in srgb,#d6604d 30%,transparent)}.hx-app,.hx-comment,.hx-text,.hx-ext{background:color-mix(in srgb,#5aae61 30%,transparent)}.hx-desc{background:color-mix(in srgb,#0a8fa8 30%,transparent)}.hx-mincode{background:color-mix(in srgb,#2a64b0 30%,transparent)}.hx-data{background:color-mix(in srgb,#4393c3 18%,transparent)}.hx-sub{background:color-mix(in srgb,#2a64b0 55%,transparent);font-weight:700}.hx-trailer{background:color-mix(in srgb,#48505a 45%,transparent)}.hx-junk{background:color-mix(in srgb,#b3123f 30%,transparent)}

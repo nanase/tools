@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { GND_Y, HOLES, LANDS, TRACES } from '../src/tools/colorcode/board';
 import {
   type Code,
   devTxt,
@@ -152,9 +153,27 @@ describe('表示', () => {
     expect(figLabel(INIT)).toBe('4 本の色帯の抵抗器: 黄、紫、赤、金（4.7 kΩ ±5 %）');
     expect(figLabel(code({ tol: 'no' }))).toBe('3 本の色帯の抵抗器: 黄、紫、赤（4.7 kΩ ±20 %）');
   });
-  it('帯なしは破線の枠で描く', () => {
-    expect(bandsSvg(INIT).match(/<rect /g)).toHaveLength(4);
+  it('色の線を帯の順に並べ、帯なしは破線で囲む', () => {
+    const keys = (c: Code) => [...bandsSvg(c).matchAll(/data-c="(\w+)"/g)].map((m) => m[1]);
+    expect(keys(INIT)).toEqual(['y', 'v', 'r', 'gd']);
+    expect(keys(code({ tol: 'no' }))).toEqual(['y', 'v', 'r']);
+    expect(bandsSvg(INIT)).not.toContain('class="r-no"');
     expect(bandsSvg(code({ tol: 'no' }))).toContain('class="r-no"');
+  });
+  it('基板の配線: 縦・横・45 度だけで曲げ、部品の足はすべて配線につながる', () => {
+    for (const t of TRACES)
+      for (let i = 1; i < t.length; i++) {
+        const dx = Math.abs(t[i][0] - t[i - 1][0]),
+          dy = Math.abs(t[i][1] - t[i - 1][1]);
+        expect(dx === 0 || dy === 0 || Math.abs(dx - dy) < 1e-9, JSON.stringify(t)).toBe(true);
+      }
+    const pts = TRACES.flat().map(String);
+    const legs = [...HOLES, ...LANDS].map(String);
+    for (const p of legs) expect(pts).toContain(p);
+    /* 線の端は、部品の足・グランドの面・図の外のどれかに着く */
+    for (const t of TRACES)
+      for (const p of [t[0], t[t.length - 1]])
+        expect(legs.includes(String(p)) || p[1] <= GND_Y || Math.abs(p[0]) > 250, JSON.stringify(t)).toBe(true);
   });
   it('帯ごとのボタン', () => {
     const h = bandButtons(code({ n: 6, d: [4, 7, 0], m: 1 }), 'm');

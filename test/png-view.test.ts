@@ -5,9 +5,9 @@ import {
   CHART_FILTERS,
   CHART_W,
   chart,
-  ILLUST_H,
-  ILLUST_W,
-  illust,
+  ISLAND_H,
+  ISLAND_W,
+  island,
   SAMPLES,
 } from '../src/lib/imgfmt/png/samples';
 import { distLabel } from '../src/tools/png/ladder';
@@ -65,7 +65,7 @@ describe('行・バイト・画素の対応', () => {
 describe('符号化とファイルの読み取り', () => {
   it('イラストのパレットは深度 4', () => {
     const m = model(
-      encodeModel(illust(), ILLUST_W, ILLUST_H, { colorType: 3, filter: 'adaptive', level: 6, interlace: false }),
+      encodeModel(island(), ISLAND_W, ISLAND_H, { colorType: 3, filter: 'adaptive', level: 6, interlace: false }),
     );
     expect(m.layout.bitDepth).toBe(4);
     expect(m.palette?.length).toBe(16 * 3);
@@ -163,6 +163,7 @@ describe('見本', () => {
       ['photo', false],
       ['screen', true],
       ['illust', true],
+      ['soda', true],
     ]);
   });
 });

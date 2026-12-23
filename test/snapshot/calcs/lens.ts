@@ -1,6 +1,6 @@
 /**
  * lens の計算の固定。glass（硝材）・lenses（レンズデータ）・optics（近軸と実光線の追跡・ザイデル）・analysis（スポット・収差の曲線・瞳の表・被写界深度）・
- * section-light（断面図の光の足し込み）・plot（図の SVG 文字列）・scene（被写体の 3D 空間）・shader（GLSL の文字列）。
+ * section-light（断面図の光の足し込み）・spot-art（点像）・plot・map（図の SVG 文字列）・scene・plaza・world（被写体の 3D 空間）・shader（GLSL の文字列）。
  * 光の画像は数値の列にして固定する。SVG と GLSL は長さ・ハッシュ・先頭で固定する。
  * render（WebGL）・section-view（Canvas）・sky-tex（画像の読み込み）・client・params は対象外（描画・ネットワーク・入力の定義）
  */
@@ -22,6 +22,7 @@ import {
   WAVES,
 } from '../../../src/tools/lens/analysis';
 import { LENSES, lensOf } from '../../../src/tools/lens/lenses';
+import { MAP, mapDynamic, mapLabel, mapStatic } from '../../../src/tools/lens/map';
 import {
   aimChief,
   build,
@@ -45,16 +46,15 @@ import {
   traceFwd,
   traceRev,
 } from '../../../src/tools/lens/optics';
-import { curveSvg, MAP, mapDynamic, mapLabel, mapStatic, sectionSvg, spotSvg } from '../../../src/tools/lens/plot';
+import { PLAZA } from '../../../src/tools/lens/plaza';
+import { curveSvg, sectionSvg, spotSvg } from '../../../src/tools/lens/plot';
 import {
   ALBEDO,
   angRadius,
   BOARDS,
   basis,
   bodyFrame,
-  CYLS,
   EYE,
-  intersect,
   limb,
   type MapId,
   MINN,
@@ -68,10 +68,11 @@ import {
   TEX,
   TOD,
   type V3,
-  WALL,
 } from '../../../src/tools/lens/scene';
 import { profile, type SecLight, SectionTracer } from '../../../src/tools/lens/section-light';
 import { DISPLAY_FRAG, NP, traceFrag, VERT } from '../../../src/tools/lens/shader';
+import { cloud, QUICK, spotPixels } from '../../../src/tools/lens/spot-art';
+import { intersect, worldData } from '../../../src/tools/lens/world';
 import { roundNums, type Scenes, str } from '../support';
 
 /** SVG 文字列: 座標の誤差を丸めてから、長さ・ハッシュ・先頭にする */
@@ -518,7 +519,7 @@ const scenes: Scenes = {
     for (const v of ['single', 'wide'] as const) {
       const st = mk(v, lensOf(v).f0, Infinity, lensOf(v).fno),
         sp = [0, 0.7 * HALF_DIAG, HALF_DIAG].map((h) => spot(st, h, 9)),
-        a = spotSvg(sp, st.Nw),
+        a = spotSvg(sp, st.Nw, (i, half) => `${i}:${half}`),
         c = curveSvg(st);
       out[v] = {
         spot: { svg: svgStr(a.svg), label: a.label, scale: a.scale },
@@ -527,9 +528,17 @@ const scenes: Scenes = {
     }
     return out;
   },
+  'spot-art/点像': () => {
+    const st = mk('dgauss', 50, Infinity, 2);
+    return [0, HALF_DIAG].map((h) => {
+      const L = cloud(st, h, 300),
+        px = spotPixels(L, 100, { ...QUICK, n: 24 });
+      return { n: L.map((o) => o.length / 2), px: [...px].filter((_, i) => i % 4 < 3) };
+    });
+  },
   'plot/spotSvg 届く光なし': () => {
     const st = mk('wide', 28, Infinity, 4),
-      a = spotSvg([spot(st, HALF_DIAG * 3, 5), spot(st, 0, 5), spot(st, 5, 5)], st.Nw);
+      a = spotSvg([spot(st, HALF_DIAG * 3, 5), spot(st, 0, 5), spot(st, 5, 5)], st.Nw, (i, half) => `${i}:${half}`);
     return { svg: svgStr(a.svg), label: a.label, scale: a.scale };
   },
 
@@ -537,8 +546,7 @@ const scenes: Scenes = {
   'scene/配置': () => ({
     EYE,
     boards: BOARDS.map((b) => [Number(b.label), ...b.c, b.r]),
-    cyls: CYLS.map((c) => [c.x, c.z, c.r, c.h, ...c.col, c.band ? 1 : 0]),
-    wall: WALL,
+    plaza: { groups: PLAZA.groups.map((g) => g.length), data: [...worldData(PLAZA)] },
     strings: STRINGS.map((L) => ({
       n: L.length,
       c: L.flatMap((b) => b.c),
@@ -558,7 +566,7 @@ const scenes: Scenes = {
     minn: MINN,
     ringK: RING_K,
     tex: TEX,
-    tod: TOD.map((t) => [t.obj, t.sky, t.lamp, t.town, ...t.hor, ...t.mid, ...t.top, ...t.mnt]),
+    tod: TOD.map((t) => [t.sky, t.lamp, t.town, ...t.hor, ...t.mid, ...t.top, ...t.mnt]),
   }),
   'scene/spheroid mapUv limb': () => {
     const ids: MapId[] = ['moon', 'mars', 'jupiter', 'saturn'];
@@ -599,13 +607,23 @@ const scenes: Scenes = {
       ...rays,
       ...BOARDS.map((b) => b.c.map((v, i) => v - o[i]) as V3),
       ...STRINGS.flatMap((L) => L.slice(0, 3).map((b) => b.c.map((v, i) => v - o[i]) as V3)),
-      ...CYLS.slice(0, 4).map((c) => [c.x, 1, c.z - 0.1] as V3),
+      /* 郵便ポスト・広告塔・店・街灯・木・屋根 */
+      ...(
+        [
+          [-1.49, 1, 7],
+          [1.37, 2, 13],
+          [-3, 5, 26],
+          [-4.3, 3.58, 17],
+          [9.8, 3.2, 27],
+          [-3, 7, 28],
+        ] as V3[]
+      ).map((p) => p.map((v, i) => v - o[i]) as V3),
     ].map((d): V3 => {
       const n = Math.hypot(...d);
       return [d[0] / n, d[1] / n, d[2] / n];
     });
     return {
-      t: dirs.map((d) => intersect(o, d)),
+      t: dirs.map((d) => intersect(PLAZA, o, d)),
       basis: [
         [0, 0],
         [30, 10],

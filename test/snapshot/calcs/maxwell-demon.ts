@@ -24,7 +24,7 @@ const snap = (g: Gas) => ({
   meas: g.meas,
   erased: g.erased,
   erasedAt: g.erasedAt,
-  doorAt: g.doorAt,
+  shutAt: Math.max(...g.demons.map((d) => d.shutAt)),
   open: g.open(),
   doorOpen: g.doorOpen(),
   tape: g.tape.join(''),

@@ -50,7 +50,8 @@ export function drawTime(g: G, sc: Scene, S: Siphon, W: number, H: number): void
   g.textBaseline = 'top';
   for (let t = s0; t <= t1; t += tk * stp) g.fillText(`${Math.round(t / tk)}`, X(t), T + ph + 5);
   g.textAlign = 'left';
-  g.fillText(tu, L + pw + 6, T + ph + 5);
+  /* 右端の目盛りの数字は中央ぞろえで右へはみ出すので、単位はその外側に置く */
+  g.fillText(tu, L + pw + 17, T + ph + 5);
   line2(g, L, Zl(S.zC), L + pw, COL.ch2, [4, 4]);
   line2(g, L, Zl(S.zIn), L + pw, COL.grid2, [4, 4]);
   label(g, '頂上', L + 4, Zl(S.zC) - 8, { size: 12, color: COL.ch2 });

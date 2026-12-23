@@ -94,7 +94,7 @@
 .chip[aria-pressed="true"] .cp-cs{color:inherit;opacity:.8}
 
 /* しくみ */
-.cp-mini{display:block;width:100%;max-width:160px;height:auto;margin:0 auto}
+.cp-mini{display:block;width:100%;max-width:228px;height:auto;margin:0 auto}
 .cp-mini .cp-hb{fill:var(--surface);stroke:var(--ink-3);stroke-width:1.4}
 .cp-mini .cp-ht{font:600 11px var(--sans);fill:var(--ink-2)}
 .cp-mini .cp-hn{font:600 14px var(--mono);fill:var(--ink)}

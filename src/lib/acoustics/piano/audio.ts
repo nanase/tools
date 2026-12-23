@@ -9,6 +9,7 @@ import { IdleSuspend } from '@lib/audio/idle-suspend';
 import { MasterOut } from '@lib/audio/master-out';
 import type { ReverbSpec } from '@lib/audio/reverb';
 import { handheld } from '@lib/ui/device';
+import { roomLow } from './bass';
 import type { BoardDesc } from './engine';
 import { makePiano, type Piano, type PianoSpec, type StringView, strikeKey } from './model';
 import { KEY_LO } from './strings';
@@ -18,6 +19,8 @@ import workletUrl from './worklet.ts?worker&url';
 
 /** 最後の音から止めるまでの時間 [ms] */
 const IDLE_MS = 60000;
+/** リミッタの後ろで下げる量 [dB]（低音の ff が続いてもフルスケールを超えないように） */
+const TRIM = -1;
 /**
  * スマートフォンとタブレットでのサンプリング周波数 [Hz]。48 kHz では計算が間に合わない機器がある（Android の Chrome は
  * 遅れた分を後でまとめて計算し、時計だけが出力より先へ進んで、曲が音のないまま速く進む）。弦のモードは 12 kHz まで
@@ -87,7 +90,7 @@ export class PianoAudio {
   private build(ac: AudioContext): boolean {
     const node = new AudioWorkletNode(ac, 'piano-model', { numberOfInputs: 0, outputChannelCount: [2] });
     /* 音量とリミッタ（ff の和音で割れないように） */
-    this.out = new MasterOut(ac, node, this.db);
+    this.out = new MasterOut(ac, node, this.db, TRIM);
     this.node = node;
     /* ready() を通さずに動き直ることもある（指を離したときの resume など）ので、そのときも数え直す */
     ac.addEventListener('statechange', () => {
@@ -143,8 +146,8 @@ export class PianoAudio {
   }
 
   setRoom(r: ReverbSpec): void {
-    this.room = r;
-    this.post({ type: 'room', r });
+    this.room = { ...r, low: roomLow(r) };
+    this.post({ type: 'room', r: this.room });
   }
 
   /**

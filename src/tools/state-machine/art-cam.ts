@@ -78,6 +78,9 @@ const W = isoAt(150, 250, 9);
 const LW = 8.6,
   LH = 5.8;
 const FL = { u: 4.3, v: 2.5 };
+/* ピントの枠の半分の大きさ（花を囲む）と、角の線の内側の端 */
+const AF = 1.2,
+  AI = 0.75;
 function flower(): string {
   let s = `<rect class="wall" width="${LW}" height="${LH}"/><rect class="tbl" y="4.5" width="${LW}" height="1.3"/>`;
   s += `<path class="stem" d="M${FL.u} ${FL.v}V3.9"/><path class="leaf" d="M${FL.u} 3.55Q${FL.u - 0.75} 3.15 ${FL.u - 1.0} 3.55Q${FL.u - 0.45} 3.8 ${FL.u} 3.7Z"/><path class="leaf" d="M${FL.u} 3.45Q${FL.u + 0.7} 3.05 ${FL.u + 0.95} 3.4Q${FL.u + 0.45} 3.7 ${FL.u} 3.6Z"/>`;
@@ -91,8 +94,9 @@ function flower(): string {
 /* 写す花: レンズの先 32 cm の机の上の鉢植え。花の高さはレンズの軸に近い */
 const VZ = { x: -32, y: LY };
 function vase(): string {
-  const { top, cyl, mX, pt } = W;
-  let s = top('sh', VZ.x - 2.4, VZ.y - 1.9, VZ.x + 2.3, VZ.y + 3.0);
+  const { cyl, mX, pt } = W;
+  const sd = pt(VZ.x, VZ.y + 0.5, 0);
+  let s = `<ellipse class="sh" cx="${f1(sd[0])}" cy="${f1(sd[1])}" rx="${f1(2.5 * Math.sqrt(1.5) * W.s)}" ry="${f1(2.5 * Math.SQRT1_2 * W.s)}"/>`;
   s += cyl('vs', VZ.x, VZ.y, 2.2, 0, 3.4);
   const sc = pt(VZ.x, VZ.y, 3.4);
   s += `<ellipse class="soil" cx="${f1(sc[0])}" cy="${f1(sc[1])}" rx="${f1(1.9 * Math.sqrt(1.5) * W.s)}" ry="${f1(1.9 * Math.SQRT1_2 * W.s)}"/>`;
@@ -135,7 +139,7 @@ function camera(I: Iso, lcd: boolean, k = 1): string {
     s += `<rect class="lcd" x="0.35" y="0.9" width="${LW + 0.5}" height="${LH + 0.5}" rx="0.25"/>`;
     s += `<clipPath id="${ID}lc"><rect x="0.6" y="1.15" width="${LW}" height="${LH}"/></clipPath>`;
     s += `<g clip-path="url(#${ID}lc)"><g transform="translate(0.6 1.15)"><g data-img filter="url(#${ID}bl)">${flower()}</g>`;
-    s += `<path class="afr" data-af vector-effect="non-scaling-stroke" d="M${FL.u - 0.75} ${FL.v - 0.45}V${FL.v - 0.75}H${FL.u - 0.45}M${FL.u + 0.45} ${FL.v - 0.75}H${FL.u + 0.75}V${FL.v - 0.45}M${FL.u + 0.75} ${FL.v + 0.45}V${FL.v + 0.75}H${FL.u + 0.45}M${FL.u - 0.45} ${FL.v + 0.75}H${FL.u - 0.75}V${FL.v + 0.45}"/>`;
+    s += `<path class="afr" data-af vector-effect="non-scaling-stroke" d="M${FL.u - AF} ${FL.v - AI}V${FL.v - AF}H${FL.u - AI}M${FL.u + AI} ${FL.v - AF}H${FL.u + AF}V${FL.v - AI}M${FL.u + AF} ${FL.v + AI}V${FL.v + AF}H${FL.u + AI}M${FL.u - AI} ${FL.v + AF}H${FL.u - AF}V${FL.v + AI}"/>`;
     s += `<circle class="afd" data-ok cx="0.5" cy="${LH - 0.45}" r="0.24"/>`;
     s += `<rect class="lcd" data-bo width="${LW}" height="${LH}"/></g></g>`;
     s += '<circle class="cr fx" cx="11.0" cy="4.1" r="1.05"/><circle class="cb ft" cx="11.0" cy="4.1" r="0.42"/>';
@@ -143,7 +147,13 @@ function camera(I: Iso, lcd: boolean, k = 1): string {
     s += '<rect class="lamp" data-lamp x="11.9" y="6.6" width="0.45" height="0.3" rx="0.08"/></g>';
   }
   /* シャッターボタン（グリップの上。電源の輪の中で上下に動く）。本体の絵では高さと沈みを 2 倍にして見せる */
-  s += `${cyl('mt', SB.x, SB.y, 0.95, B.z1, BZ)}<g data-bt>${cyl('bt', SB.x, SB.y, 0.6, BZ, BZ + BT * k)}</g>`;
+  const [bx, by] = pt(SB.x, SB.y, BZ),
+    bw = 0.6 * Math.sqrt(1.5) * I.s,
+    bh = 0.6 * Math.SQRT1_2 * I.s,
+    cid = `${ID}bc${lcd ? 0 : 1}`;
+  /* 沈んだ分は輪の穴に隠れるよう、輪の上の面より下を切り抜く */
+  s += `<clipPath id="${cid}"><path d="M${f1(bx - bw - 1)} ${f1(by)}A${f1(bw + 1)} ${f1(bh)} 0 0 0 ${f1(bx + bw + 1)} ${f1(by)}V${f1(by - 3 * I.s)}H${f1(bx - bw - 1)}Z"/></clipPath>`;
+  s += `${cyl('mt', SB.x, SB.y, 0.95, B.z1, BZ)}<g clip-path="url(#${cid})"><g data-bt>${cyl('bt', SB.x, SB.y, 0.6, BZ, BZ + BT * k)}</g></g>`;
   return s;
 }
 

@@ -1,7 +1,11 @@
 ---
 import ChoiceRow from '@components/ChoiceRow.astro';
-import DsPage from '@components/DsPage.astro';
+import Collapsible from '@components/Collapsible.astro';
+import LedToggle from '@components/LedToggle.astro';
+import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
+import Seg from '@components/Seg.astro';
+import StepTransport from '@components/StepTransport.astro';
 import ToolLayout from '@components/ToolLayout.astro';
 import '../styles/ds.css';
 import '../tools/dictionary/style.css';
@@ -14,47 +18,93 @@ const name = 'ディクショナリ';
 <ToolLayout id="dictionary">
   <Fragment slot="desc">キーと値の組を入れておき、キーから値を引くデータ構造です。辞書・連想配列とも呼びます。多くはハッシュ関数でキーを表の番号に変え、その場所へ入れます。</Fragment>
 
-  <DsPage id="dc" title="チェイン法" label={name} defs={DEFS} current="chain" matAux="平均と最悪、n = キーの数" avgHead="n = 24 の平均" avgTitle="英単語 24 個で 8 通りのデータを試した 1 回の平均" speed={SPEED} vol={VOL}>
-    <Fragment slot="legend">
-      <span class="stag"><i class="dc-sw" aria-hidden="true"></i>キー</span>
-      <span class="stag"><i class="dc-sw dc-cmp" aria-hidden="true"></i>調べている場所</span>
-      <span class="stag"><i class="dc-sw dc-mov" aria-hidden="true"></i>書いた場所</span>
-      <span class="stag"><i class="dc-sw dc-done" aria-hidden="true"></i>発見</span>
-      <span class="stag"><i class="dc-sw dc-tomb" aria-hidden="true">×</i>削除済み</span>
-      <span class="stag"><i class="dc-sw dc-miss" aria-hidden="true"></i>該当なし</span>
-    </Fragment>
-    <Fragment slot="steps">
-      {STAGES.map(([, t, d], i) => (
-        <button type="button" data-s={i} aria-pressed={i === 0 ? 'true' : 'false'}><b>{i + 1} {t}</b><em></em><span>{d}</span></button>
-      ))}
-    </Fragment>
-    <Fragment slot="str-after">
-      {DEFS.map((d) => <p class="dc-ex" data-for={d.id} hidden={d.id !== 'chain'}><span>利用例</span>{d.ex}</p>)}
-    </Fragment>
-    <ChoiceRow slot="by" k="by" name="比較の対象" choices={[['str', 'データ構造'], ['hash', 'キーとハッシュ関数']]} value="str" />
-    <Fragment slot="data">
-      <ParamRow d={SIZE} />
-      <ChoiceRow k="set" name="キー" choices={SETS.map(([v, t]) => [v, t, v === 'word' ? 'cat・dog・sun …（値は和訳）' : 'k01・k02・k03 …'] as const)} value="word" />
-      <ChoiceRow k="hash" name="ハッシュ関数" choices={HASHES} value="fnv" />
-      <ChoiceRow k="grow" name="表の拡張" sub="あり: 場所 8 から 2 倍ずつ。なし: 初めから大きな表" choices={[['1', 'あり'], ['0', 'なし']]} value="1" />
-    </Fragment>
-    <div slot="ops-before" class="dc-in">
-      <label><span>キー</span><input type="text" id="dc-k" maxlength="8" autocomplete="off" autocapitalize="off" spellcheck="false" title="英小文字と数字 8 文字まで"></label>
-      <label><span>値</span><input type="text" id="dc-v" maxlength="12" autocomplete="off"></label>
+  <div class="tgrid" id="dc" data-mode="one">
+    <Panel hid="hd-fig" title="チェイン法" class="a-fig" fixed>
+      <span slot="aux" class="aux tp-st" id="dc-st" hidden><span class="led" id="dc-led" aria-hidden="true"></span><span id="dc-stT"></span></span>
+      <Seg slot="aux" id="dc-mode" label="表示" choices={[['one', '単独'], ['cmp', '比較'], ['list', '一覧']]} value="one" />
+      <div class="ds-steps" id="dc-steps" role="group" aria-label="工程">
+        {STAGES.map(([, t, d], i) => (
+          <button type="button" data-s={i} aria-pressed={i === 0 ? 'true' : 'false'}><b>{i + 1} {t}</b><span>{d}</span><em></em></button>
+        ))}
+      </div>
+      <div class="scope ds-scr ds-solo"><canvas id="dc-cv" role="img" aria-label={name}></canvas></div>
+      <div class="ds-race" id="dc-race"></div>
+      <div class="dc-lg">
+        <span class="ds-lgl">
+          <span class="stag"><i class="dc-sw" aria-hidden="true"></i>キー</span>
+          <span class="stag"><i class="dc-sw dc-cmp" aria-hidden="true"></i>調べている場所</span>
+          <span class="stag"><i class="dc-sw dc-mov" aria-hidden="true"></i>書いた場所</span>
+          <span class="stag"><i class="dc-sw dc-done" aria-hidden="true"></i>発見</span>
+          <span class="stag"><i class="dc-sw dc-tomb" aria-hidden="true">×</i>削除済み</span>
+          <span class="stag"><i class="dc-sw dc-miss" aria-hidden="true"></i>該当なし</span>
+        </span>
+        <span class="ds-end"><span class="sr" id="dc-say"></span><button type="button" class="prst" id="dc-reset2" hidden>リセット</button></span>
+      </div>
+      <div class="dc-under">
+        {/* 計算結果。比較では下の表に出す */}
+        <dl class="dc-out">
+          <div class="dc-main"><dt>調べた回数</dt><dd><span id="o-p">0</span><small>回</small></dd></div>
+          <div><dt>移動</dt><dd><span id="o-mv">0</span><small>回</small></dd></div>
+          <div class="dc-load" id="dc-load">
+            <dt>負荷率<span>キー <b id="o-n">0</b> / 場所 <b id="o-m">–</b></span></dt>
+            <dd><span id="o-lf">–</span><span class="dc-meter" aria-hidden="true"><i></i><u></u></span><small>上限 <span id="o-lm">–</span></small></dd>
+          </div>
+          <div><dt>調べる回数の平均</dt><dd id="o-mean">–</dd></div>
+          <div><dt>最大</dt><dd id="o-max">–</dd></div>
+          <div><dt>削除済みの印</dt><dd id="o-tb">–</dd></div>
+        </dl>
+        <StepTransport />
+        <div class="dc-set ds-row"><ParamRow d={SPEED} /><ParamRow d={VOL} /><LedToggle id="dc-snd" label="音" on /></div>
+      </div>
+    </Panel>
+
+    <div class="col dc-side">
+      <Panel hid="hd-mat" title="操作と計算量" class="a-mat">
+        <span slot="aux" class="aux">平均と最悪、n = キーの数　* 償却</span>
+        <div class="ds-mx"><table class="ds-mt" id="dc-mx"></table></div>
+      </Panel>
+      <Panel hid="hd-str" title="データ構造" class="a-str">
+        <span slot="aux" class="aux" id="dc-an"></span>
+        <div id="dc-str" class="dc-pick">
+          {DEFS.map((d) => (
+            <div>
+              <button type="button" data-v={d.id} aria-pressed={d.id === 'chain' ? 'true' : 'false'}>{d.name}</button>
+              <p class="dc-ex" data-for={d.id} hidden={d.id !== 'chain'}><span class="sr">利用例</span>{d.ex}</p>
+            </div>
+          ))}
+        </div>
+        <div class="ptab ds-row" id="dc-byw" hidden>
+          <ChoiceRow k="by" name="比較の対象" choices={[['str', 'データ構造'], ['hash', 'キーとハッシュ関数']]} value="str" />
+        </div>
+      </Panel>
+      <Panel hid="hd-ops" title="操作" class="a-ops">
+        <button slot="aux" type="button" class="prst" id="dc-reset" hidden>リセット</button>
+        <div class="dc-in">
+          <label><span>キー</span><input type="text" id="dc-k" maxlength="8" autocomplete="off" autocapitalize="off" spellcheck="false" title="英小文字と数字 8 文字まで"></label>
+          <label><span>値</span><input type="text" id="dc-v" maxlength="12" autocomplete="off"></label>
+        </div>
+        <table class="ds-ot">
+          <thead><tr><th scope="col" colspan="2" class="dc-what">実行と内容</th><th scope="col" class="r">計算量</th><th scope="col" class="r" title="英単語 24 個で 8 通りのデータを試した 1 回の平均">n = 24 の平均</th></tr></thead>
+          <tbody id="dc-ops"></tbody>
+        </table>
+      </Panel>
+      <Panel hid="hd-data" title="データ" class="a-data">
+        <button slot="aux" type="button" class="prst" id="dc-new">新しいデータ</button>
+        <div class="ptab ds-row">
+          <ParamRow d={SIZE} />
+          <ChoiceRow k="set" name="キー" choices={SETS.map(([v, t]) => [v, t, v === 'word' ? 'cat・dog・sun …（値は和訳）' : 'k01・k02・k03 …'] as const)} value="word" />
+          <ChoiceRow k="hash" name="ハッシュ関数" choices={HASHES} value="fnv" />
+          <ChoiceRow k="grow" name="表の拡張" sub="あり: 場所 8 から 2 倍ずつ。なし: 初めから大きな表" choices={[['1', 'あり'], ['0', 'なし']]} value="1" />
+        </div>
+      </Panel>
     </div>
-    <Fragment slot="metrics">
-      <div class="m m-main"><dt>調べた回数</dt><dd><span id="o-p">0</span><span class="u">回</span></dd></div>
-      <div class="m"><dt>移動</dt><dd id="o-mv">0</dd></div>
-      <div class="m"><dt>キー</dt><dd id="o-n">0</dd></div>
-      <div class="m"><dt>場所</dt><dd id="o-m">–</dd></div>
-      <div class="m"><dt>負荷率</dt><dd id="o-lf">–</dd></div>
-      <div class="m"><dt>負荷率の上限</dt><dd id="o-lm">–</dd></div>
-      <div class="m"><dt>調べる回数の平均</dt><dd id="o-mean">–</dd></div>
-      <div class="m"><dt>調べる回数の最大</dt><dd id="o-max">–</dd></div>
-      <div class="m"><dt>削除済みの印</dt><dd id="o-tb">–</dd></div>
-    </Fragment>
-    <Theory slot="theory" />
-  </DsPage>
+
+    <Panel hid="hd-cmp" title="計算結果" class="a-cmp">
+      <div class="ds-rw"><table class="ds-rt" id="dc-rt"></table></div>
+    </Panel>
+
+    <Collapsible hid="hd-thy" title="動作原理と式"><Theory /></Collapsible>
+  </div>
 
   <Fragment slot="script">
     <script>

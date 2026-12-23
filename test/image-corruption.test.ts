@@ -368,6 +368,20 @@ describe('場所', () => {
       expect(o.d.issues).not.toContain('IHDR の値の不正');
     }
   });
+  it('壊した位置のすべてと、区画ごとに抜き出した壊す前のバイトを返す', () => {
+    for (const f of fmts) {
+      const b = makeBase(f, PIC, ENCODE_DEFAULTS),
+        o = outcome(f, b, { ...PLAN, n: 8 }, false),
+        whole = b.e.bytes;
+      expect(o.hits, f).toHaveLength(8);
+      expect(o.hits[0], f).toBe(o.hit);
+      for (const p of o.hits) expect(p >= o.dataStart && p < o.dataEnd, f).toBe(true);
+      expect(o.dataBytes.length, f).toBe(Math.min(1024, o.dataEnd - o.dataStart));
+      expect(o.dataBytes[0], f).toBe(whole[o.dataStart]);
+      expect(o.headBytes[0], f).toBe(whole[0]);
+      expect(o.tailBytes, f).toEqual(whole.slice(o.dataEnd));
+    }
+  });
   it('バイト列はブラウザで開くときだけ返す', () => {
     const b = makeBase('gif', PIC, ENCODE_DEFAULTS);
     expect(outcome('gif', b, PLAN, false).bytes).toBeNull();

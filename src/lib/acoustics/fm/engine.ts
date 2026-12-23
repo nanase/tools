@@ -188,6 +188,8 @@ class Voice {
   sustained = false;
   /** 鍵を離したか（ペダルで延ばしていても true） */
   keyUp = false;
+  /** 曲を止めたときのパートのコントローラ（余韻はこの値のまま鳴らす。null はパートの今の値） */
+  ctl: Pick<PartState, 'cc7' | 'cc10' | 'cc11' | 'bend'> | null = null;
   /** 鳴らす高さ（ノート番号。音色の固定の高さか、移調したノート） */
   readonly pitch: number;
 
@@ -460,6 +462,20 @@ export class Synth {
     }
   }
 
+  /**
+   * 曲を止める: 曲の音を離し、曲が変えたコントローラを既定値へ戻す（MIDI 機器の音は残す）。
+   * 余韻は止めたときのコントローラのまま鳴らす（既定値へ戻すと、小さくしていたパートの余韻が急に大きくなる）
+   */
+  stopSong(): void {
+    for (const v of this.voices) {
+      if (v.src0 !== 0 || v.ctl) continue;
+      const { cc7, cc10, cc11, bend } = this.parts[v.part];
+      v.ctl = { cc7, cc10, cc11, bend };
+    }
+    this.allOff(undefined, 0);
+    for (let k = 0; k < PARTS; k++) this.cc(k, 121, 0);
+  }
+
   /** すべてのパートの音をすぐ消し、ダンパーペダルを戻す（曲の予約は消さない） */
   panic(): void {
     for (const v of this.voices) {
@@ -512,10 +528,10 @@ export class Synth {
           depth = lf.delay > 0 ? Math.min(1, v.age / lf.delay) : 1,
           /* 打楽器は音ごとに、鳴り始めから音色の速さで揺らす（パートの LFO は使わない） */
           w = (k === DRUM_PART ? Math.sin(TAU * lf.rate * v.age) : lfo[k]) * depth,
-          cents = w * lf.vib + (k === DRUM_PART ? 0 : p.bend * BEND_RANGE * 100),
+          cents = w * lf.vib + (k === DRUM_PART ? 0 : (v.ctl ?? p).bend * BEND_RANGE * 100),
           f = noteHz(v.pitch) * 2 ** (cents / 1200),
           am = lf.trem > 0 ? dbToAmp((lf.trem * (w - depth)) / 2) : 1,
-          [gl, gr] = gains[k];
+          [gl, gr] = v.ctl ? partGains({ ...p, ...v.ctl }) : gains[k];
         v.render(TL, TR, len, f / this.sr, am, gl, gr);
       }
       if (!any) continue;

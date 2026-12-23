@@ -117,6 +117,7 @@ import * as vn from '@lib/cards/arts/vn';
 import * as vv from '@lib/cards/arts/vv';
 import * as wb from '@lib/cards/arts/wb';
 import * as wd from '@lib/cards/arts/wd';
+import * as wf from '@lib/cards/arts/wf';
 import * as wh from '@lib/cards/arts/wh';
 import * as wv from '@lib/cards/arts/wv';
 import * as xo from '@lib/cards/arts/xo';
@@ -239,6 +240,7 @@ const ARTS = {
   snw,
   cw,
   ov,
+  wf,
 } satisfies Record<string, ArtModule>;
 
 /** 図柄のキー（data/tools.ts の ic） */

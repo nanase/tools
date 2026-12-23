@@ -11,7 +11,7 @@
 | `components/LedToggle.astro` | `lib/ui/toggle.ts` の `Toggle` | 同上 |
 | `components/ParamRow.astro` | `lib/ui/param.ts` の `ParamGroup` | 同上。行をまとめて受ける |
 | `components/StepTransport.astro` | `lib/ui/step-player.ts` の `StepClock` と `bindStepTransport` | 時計のクラスと、配線の関数 |
-| `components/DsPage.astro` | `lib/algo/ds-page.ts` の `DsPage` | ページの違いを hooks で受けるクラス |
+| データ構造の 4 ページの `.astro` | `lib/algo/ds-page.ts` の `DsPage` | ページの違いを hooks で受けるクラス |
 | `components/Toast.astro` | `lib/ui/toast.ts` の `toast()` | 状態を持たない関数 |
 | `components/FsButton.astro` | `lib/ui/fullscreen.ts` の `initFullscreen` | 要素と設定（`FsOptions`）を渡す関数 |
 | `components/Transport.astro`・`TransportState.astro` | `lib/music/transport.ts` | 楽器のページの演奏の枠 |
@@ -126,6 +126,7 @@
   - 部品は `data-fold` などの目印だけを持つ
 - `ShareMenu.astro`
   - `PageTitle` が置く。相手の `lib/page/share.ts` は、ビルド時に共有先のリンクと写す本文も作る
+  - 位置と閉じ方は、リセットの確認（`PageTitle` の `#rstq`）と同じ `lib/page/title-pop.ts`
 - `ToolLayout.astro`
   - ツールのページの枠で、`SiteLayout` に `PageTitle`・`RelatedTools`・`Toast` を足す
   - ページは `id` を渡し、ページ名は `data/tools.ts` の `t` から引く

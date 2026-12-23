@@ -63,12 +63,6 @@ export const ALLOW: Allow[] = [
     why: '鍵盤の音のずれの数値。黒鍵では鍵の幅をわずかに超える',
   },
   {
-    page: 'image-corruption',
-    kind: 'frame-overflow',
-    selector: '.ic-mark',
-    why: '壊した位置の印。チャンクの境目に重ねて置く',
-  },
-  {
     page: 'png',
     kind: 'text-clip',
     selector: '#strip span',

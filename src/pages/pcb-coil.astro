@@ -1,4 +1,5 @@
 ---
+import Busy from '@components/Busy.astro';
 import ChoiceRow from '@components/ChoiceRow.astro';
 import Collapsible from '@components/Collapsible.astro';
 import Panel from '@components/Panel.astro';
@@ -40,7 +41,9 @@ const row = (ks: string[]) => PARAMS.filter((d) => ks.includes(d.k));
         <Seg slot="aux" id="fview" label="図の見せ方" choices={[['3d', '3D', '斜めから見た立体（ドラッグで回転、ホイールかピンチで拡大縮小）'], ['top', '2D', '表面から見た形（縮尺どおり、寸法つき）']]} value="3d" />
         <div id="v3d">
           <div class="c3w" id="c3w">
+            <canvas class="pcb-c3g" id="c3g" aria-hidden="true"></canvas>
             <svg class="c3d" id="c3d" viewBox="0 0 400 280" role="img" aria-label="コイルの立体図"><g id="c3d-g"></g></svg>
+            <Busy id="c3busy" text="読み込み中…" center />
             <div class="c3b">
               <button type="button" class="tg ib" id="c3cur" aria-pressed="true" aria-label="電流の向きを表示" title="電流の向き（流れる粒）の表示"><svg class="ic-s" viewBox="0 0 24 24" aria-hidden="true"><circle class="dot" cx="4" cy="12" r="1.6"/><circle class="dot" cx="9" cy="12" r="1.6"/><path d="M13 12h8M17 8l4 4-4 4"/></svg></button>
               <button type="button" class="tg ib" id="c3home" aria-label="初期位置に戻す" title="向きと大きさを初めの状態に戻す"><svg class="ic-s" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.07 16A8 8 0 1 0 6.34 6.34L4.5 8.18"/><path d="M4.5 3.68V8.18H9"/></svg></button>
@@ -56,6 +59,8 @@ const row = (ks: string[]) => PARAMS.filter((d) => ks.includes(d.k));
             <span class="stag">LAYERS <b class="hw" id="fg-l" data-ph="6 PARALLEL"></b></span>
           </div>
           <div class="scope">
+            <canvas class="pcb-fgl" id="fg-gl" aria-hidden="true"></canvas>
+            <Busy id="fg-busy" text="読み込み中…" center />
             <svg viewBox="-6 -6 412 252" id="fg-svg" role="img" aria-label="コイルの形">
               <g set:html={gridSvg()} />
               <path class="coil" id="fg-coil"/>

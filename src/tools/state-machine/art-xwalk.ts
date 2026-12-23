@@ -92,8 +92,9 @@ function ground(): string {
   s += '<rect class="sign" x="0" y="0.35" width="52" height="0.55"/>';
   for (let u = 1.5; u < 22; u += 3.2) s += `<rect class="win" x="${u}" y="1.25" width="2.8" height="1.75"/>`;
   s += '<rect class="door" x="11.1" y="1.25" width="1.4" height="2.35"/></g>';
-  /* 植え込み（奥） */
-  s += box('hg', -40, -3.8, 0, 40, -3.15, 0.7);
+  /* 店の出入口（X −0.5〜0.9）へ続く通路と、その両わきの植え込み */
+  s += top('sw ft', -0.75, -5.5, 1.15, -3);
+  s += box('hg', -40, -3.8, 0, -0.75, -3.15, 0.7) + box('hg', 1.15, -3.8, 0, 40, -3.15, 0.7);
   /* 奥の歩道 */
   s += qY('sw fy', 0, -40, 40, 0, SWZ) + top('sw ft', -40, -3, 40, 0, SWZ);
   for (let x = -24; x <= 24; x++) s += seg('jt', pt(x, -3, SWZ), pt(x, 0, SWZ));
@@ -122,7 +123,9 @@ function ground(): string {
 const VH = { xb: -1.1, xf: -0.78, y0: 0.5, y1: 3.1, z0: 4.4, z1: 5.3 };
 function vhead(): string {
   const { xb, xf, y0, y1, z0, z1 } = VH;
-  let s = box('hs', xb, y0, z0, xf, y1, z1);
+  /* 手前の車線へ向けた灯器（−X を向く）と背中合わせ。こちらからは上と横だけが見える */
+  let s = box('hs', xb - 0.38, y0, z0, xb - 0.06, y1, z1);
+  s += box('hs', xb, y0, z0, xf, y1, z1);
   s += `<g transform="${mX(xf, y0, z1)}">`;
   ['g', 'y', 'r'].forEach((c, i) => {
     const u = 0.45 + 0.85 * i;
@@ -185,8 +188,9 @@ function pbox(): string {
   );
 }
 const NP = { x: -0.8, y: 7.6 };
+/* 手前の柱。奥から渡る人へ向けた歩行者用灯器（−Y を向く）は背中が見える */
 const nearPole = (): string =>
-  `${cyl('po', NP.x, NP.y, 0.1, 0, 3.2)}<g class="hit" data-ev="push" aria-hidden="true">${pbox()}</g>`;
+  `${[2.2, 3.2].map((z) => box('hs', PH.x0, 7.12, z, PH.x1, 7.47, z + 0.95)).join('')}${cyl('po', NP.x, NP.y, 0.1, 0, 4.2)}<g class="hit" data-ev="push" aria-hidden="true">${pbox()}</g>`;
 
 /* 拡大の丸（押しボタン箱） */
 const MG = { cx: 438, cy: 259, r: 37, k: 3.0 };
@@ -307,6 +311,8 @@ interface Car {
   slot: number;
   s: number;
   v: number;
+  /** 最後に減速していた（止まっていた）時刻 [s] */
+  tb?: number;
   commit: boolean;
   /** 止まるときの減速 [m/s²] */
   D?: number;
@@ -517,6 +523,8 @@ function frame(svg: SVGSVGElement, s: string, now: number, k: Kit): void {
       if (cs !== 'g' && c.s <= 0 && !c.commit) lim = Math.min(lim, -0.1 - c.s);
       if (pedOn && c.s < XW0) lim = Math.min(lim, c.s <= 0 ? -0.1 - c.s : XW0 - 0.15 - c.s);
       const vt = Math.min(VMAX, Math.sqrt(2 * (c.D || DEC) * Math.max(0, lim)));
+      /* 減速中と停止中だけブレーキランプを点ける（発進して加速する間は消す） */
+      if (vt < c.v - 1e-3 || vt < 0.05) c.tb = W.T;
       c.v = vt < c.v ? vt : Math.min(vt, c.v + ACC * dt);
       c.s += c.v * dt;
     });
@@ -540,7 +548,7 @@ function frame(svg: SVGSVGElement, s: string, now: number, k: Kit): void {
       const x0 = G.x0(c.s);
       el.setAttribute('transform', `translate(${f1(-x0 * CX)} ${f1(x0 * CY)})`);
       if (el.getAttribute('display')) el.removeAttribute('display');
-      const brk = n === 0 && c.v < VMAX - 0.5;
+      const brk = n === 0 && c.tb !== undefined && W.T - c.tb < 0.2;
       if (c.b !== brk) {
         c.b = brk;
         el.classList.toggle('brk', brk);
@@ -600,7 +608,7 @@ function frame(svg: SVGSVGElement, s: string, now: number, k: Kit): void {
     const g = V.g;
     const [px, py] = pt(p.x, p.y, p.y < -0.1 || p.y > 7.1 ? SWZ : 0);
     g.setAttribute('transform', `translate(${f1(px)} ${f1(py)}) scale(1.1)`);
-    const back = p.wait ? p.side === 'N' : p.uy < -0.05;
+    const back = p.wait ? p.side === 'N' : p.uy < 0.05;
     const cls = `pp c${p.col}${back ? ' bk' : ''}`;
     if (V.st !== cls) {
       V.st = cls;

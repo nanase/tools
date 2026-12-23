@@ -112,6 +112,7 @@ export const PREFIX: Readonly<Record<string, string>> = {
   tuner: 'tn',
   violin: 'vn',
   vvvf: 'vv',
+  waveform: 'wf',
   wavelet: 'wl',
   'wavelet-denoise': 'wd',
   'white-balance': 'wb',

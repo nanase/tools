@@ -8,7 +8,7 @@ import { walker, walkerCss } from './parts';
 
 const P = '.sc-door';
 const S = 48;
-const { cx: CX, cy: CY, pt, dd, top, box, mY: mF } = isoAt(222, 232, S);
+const { cx: CX, cy: CY, pt, dd, top, box, qY, mY: mF } = isoAt(222, 232, S);
 
 const MAT: Record<string, readonly [string, string]> = {
   bd: ['#d6d0c3 #c9c2b3 #bcb4a3', '#3a3e44 #33373c #2b2e33'],
@@ -16,6 +16,7 @@ const MAT: Record<string, readonly [string, string]> = {
   sw: ['#dfdbd1 #cfcabe #b7b0a2', '#4a4d50 #404346 #34373a'],
   pt: ['#8fb86b #74a052 #5c8541', '#35513b #2b4531 #223728'],
   sn: ['#3a4148 #2f353b #252a2f', '#272c31 #202428 #191c20'],
+  shf: ['#b59a7a #9c8263 #846c51', '#5c4f41 #4e4337 #41382e'],
 };
 const ONE: Record<string, readonly [string, string]> = {
   bg: ['#dfdbd1', '#2c2f32'],
@@ -26,7 +27,7 @@ const ONE: Record<string, readonly [string, string]> = {
   lfr: ['#5f676e', '#b4bbc1'],
   in: ['#4f565d', '#16191c'],
   inf: ['#8f8a80', '#24272a'],
-  sh: ['#8e7a63', '#4a4036'],
+  injt: ['#7c776e', '#30343a'],
   mat: ['#5d6267', '#1e2124'],
   sign: ['#c8614a', '#8a4636'],
   led0: ['#4a2a28', '#3a2220'],
@@ -41,7 +42,7 @@ const ONE: Record<string, readonly [string, string]> = {
 };
 const CSS = `${palette(P, MAT, ONE)}
 ${P} .bg{fill:var(--bg)}${P} .jt{stroke:var(--jt);stroke-width:.8}${P} .gl{fill:var(--gl)}${P} .gls{fill:var(--gls)}${P} .fr{fill:var(--fr)}${P} .lfr{fill:var(--lfr)}
-${P} .in{fill:var(--in)}${P} .inf{fill:var(--inf)}${P} .shf{fill:var(--sh)}${P} .mat{fill:var(--mat)}${P} .sign{fill:var(--sign)}
+${P} .in{fill:var(--in)}${P} .inf{fill:var(--inf)}${P} .injt{stroke:var(--injt);stroke-width:.8}${['s0', 's1', 's2', 's3'].map((k) => `${P} .g${k}{fill:var(--${k})}`).join('')}${P} .mat{fill:var(--mat)}${P} .sign{fill:var(--sign)}
 ${P} .led{fill:var(--led0)}${P} .led.on{fill:var(--led)}
 ${walkerCss(P)}
 ${P} .hz{fill:transparent}${P} .hit:focus-visible{outline:none}${P} .hit:focus-visible .hz{stroke:var(--ink);stroke-width:1.6;stroke-dasharray:4 3}`;
@@ -59,13 +60,28 @@ function leaf(side: number): string {
   return `<g data-lf="${side}"><rect class="lfr" width="${w}" height="${DH}"/><rect class="gl" x="0.06" y="0.08" width="${f3(w - 0.12)}" height="${f3(DH - 0.22)}"/><path class="gls" d="M0.2 0.5L0.5 0.2H0.62L0.2 0.62ZM0.2 0.86L0.82 0.24V0.34L0.2 0.96Z"/></g>`;
 }
 
+/* 店の中: 床と、奥の商品棚。見下ろす向きなので、開口から見えるのは奥行き 2.1 m までの床と棚の下の段 */
+function shop(): string {
+  let s = top('inf', -4, -3, 3, 0);
+  for (let x = -4; x <= 3; x += 0.5) s += seg('injt', pt(x, -3), pt(x, 0));
+  for (let y = -3; y < 0; y += 0.5) s += seg('injt', pt(-4, y), pt(3, y));
+  s += box('shf', -3.2, -1.7, 0, -1.25, -1.35, 1.5);
+  /* 棚の段ごとの商品（+Y の面） */
+  for (let r = 0; r < 3; r++)
+    for (let i = 0; i < 7; i++) {
+      const x = -1.33 - i * 0.26,
+        z = 0.1 + r * 0.46;
+      s += qY(`gs${(i + r * 2) % 4}`, -1.35, x - 0.2, x, z, z + [0.3, 0.24, 0.34][(i + r) % 3]);
+    }
+  return s;
+}
 function facade(): string {
   let s = '';
   /* 壁の正面（開口の左右と上） */
   s += box('bd', -9, -0.3, 0, 9, 0, WT);
   /* 開口の奥: 店の中の床と、奥の暗がり（開口の形で切り抜く） */
   const op = dd([pt(DW, 0, 0), pt(-DW, 0, 0), pt(-DW, 0, DH), pt(DW, 0, DH)]);
-  s += `<clipPath id="door-op"><path d="${op}"/></clipPath><g clip-path="url(#door-op)"><path class="in" d="${op}"/>${top('inf', -3, -4, 3, 0)}${box('shf', -0.8, -3.6, 0, 0.9, -3.1, 1.5)}<g data-in></g></g>`;
+  s += `<clipPath id="door-op"><path d="${op}"/></clipPath><g clip-path="url(#door-op)"><path class="in" d="${op}"/>${shop()}<g data-in></g></g>`;
   /* 固定のガラス（FIX）と、その外側の飾り窓 */
   for (const b of [DW + 1.15, -DW]) {
     s += `<g transform="${mF(b, 0, DH)}"><rect class="fr" width="1.15" height="${DH}"/><rect class="gl" x="0.06" y="0.08" width="1.03" height="${f3(DH - 0.22)}"/></g>`;
@@ -228,7 +244,8 @@ function frame(svg: SVGSVGElement, s: string, now: number, k: Kit): void {
     R.lf[0].setAttribute('transform', mF(DW + TR * e, LY, DH));
     R.lf[1].setAttribute('transform', mF(0.02 - TR * e, LY, DH));
   }
-  const ledOn = W.T - W.sn < 0.6;
+  /* 起動センサのランプ: 人が扉の前にいる間は点く */
+  const ledOn = W.T - W.sn < 0.6 || W.P.some((p) => p.y > 0);
   if (R.ledOn !== ledOn) {
     R.ledOn = ledOn;
     R.led.classList.toggle('on', ledOn);

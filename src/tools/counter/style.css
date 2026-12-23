@@ -84,7 +84,7 @@
 .ct-blur{width:10px;border-radius:50%;background:color-mix(in srgb,var(--ct-on) 55%,var(--led-off));border:1px solid var(--ct-on)}
 
 /* しくみ */
-.ct-mini{display:block;width:100%;max-width:150px;height:auto;margin:0 auto}
+.ct-mini{display:block;width:100%;max-width:200px;height:auto;margin:0 auto}
 .ct-mini .hw{fill:none;stroke:var(--ink-3);stroke-width:1.8;stroke-linejoin:round}
 .ct-mini .hw.on{stroke:var(--ct-on)}
 .ct-mini .hw.in{stroke:var(--ch2)}

@@ -154,7 +154,7 @@
 
 
 /* しくみ */
-.eg-mini{display:block;width:100%;max-width:220px;height:66px;background:var(--screen);border-radius:4px}
+.eg-mini{display:block;width:100%;max-width:228px;height:auto}
 .eg-mini path{fill:none;stroke-width:2;stroke-linejoin:round}
 .eg-l1{stroke:var(--ch1)}.eg-l2{stroke:var(--ch2)}.eg-l0{stroke:var(--grid-2)}
 .eg-mini .eg-lt{stroke:var(--screen-ink);stroke-width:1;stroke-dasharray:3 3}

@@ -4,12 +4,14 @@
  */
 
 import { bindFileInput, loadImage, saveBytes } from '@lib/imgfmt/file';
+import { interlaceRows } from '@lib/imgfmt/gif/gif';
 import { decodeLzw } from '@lib/imgfmt/gif/lzw';
 import { toRgba } from '@lib/imgfmt/gif/quant';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $, $$ } from '@lib/ui/dom';
 import { onThemeChange } from '@lib/ui/theme';
+import { type Cell, drawTiles } from './board';
 import { drawFile } from './file-view';
 import { type Dir, drawLzw } from './lzw-view';
 import {
@@ -23,8 +25,8 @@ import {
   type Model,
   progressive,
 } from './model';
-import { CHAPTERS, MAX_SIDE } from './params';
-import { SOFT_H, SOFT_W, SPRITE_H, SPRITE_W, STRIPE_H, STRIPE_W, soft, sprite, stripes } from './samples';
+import { CHAPTERS, MAX_SIDE, type SampleId } from './params';
+import { type Picture, SAMPLES } from './samples';
 import { Track } from './track';
 
 initToolPage();
@@ -35,18 +37,14 @@ const cnt = (v: number): string => v.toLocaleString('en');
 const size = (n: number): string =>
   n < 10240 ? `${cnt(n)} B` : n < 1048576 ? `${(n / 1024).toFixed(1)} KB` : `${(n / 1048576).toFixed(1)} MB`;
 
-interface Img {
-  w: number;
-  h: number;
-  rgba: Uint8ClampedArray;
+interface Img extends Picture {
   name: string;
 }
-const DRAW: Record<string, () => Img> = {
-  sprite: () => ({ w: SPRITE_W, h: SPRITE_H, rgba: sprite(), name: 'sprite' }),
-  stripes: () => ({ w: STRIPE_W, h: STRIPE_H, rgba: stripes(), name: 'stripes' }),
-  soft: () => ({ w: SOFT_W, h: SOFT_H, rgba: soft(), name: 'soft' }),
+const smpCache: Partial<Record<SampleId, Img>> = {};
+const sample = (id: SampleId): Img => {
+  smpCache[id] ??= { ...SAMPLES[id](), name: id };
+  return smpCache[id];
 };
-const smpCache: Record<string, Img> = {};
 
 /** 今の画像（GIF ファイルなら null） */
 let img: Img | null = null,
@@ -58,7 +56,7 @@ let img: Img | null = null,
   fileGif: Model | null = null;
 
 const ch$ = new Choice($('#bar'), () => showCh());
-const smp$ = new Choice($('#p-smp'), () => setSample());
+const smp$ = new Choice<SampleId>($('#p-smp'), () => setSample());
 const cl$ = new Choice($('#p-cl'), () => rebuild());
 const di$ = new Choice($('#p-di'), () => rebuild());
 const dir$ = new Choice<Dir>($('#p-dir'), () => drawCh());
@@ -79,9 +77,7 @@ function rebuild(): void {
 }
 function setSample(): void {
   $('#fileBtn').setAttribute('aria-pressed', 'false');
-  const id = smp$.value;
-  smpCache[id] ??= DRAW[id]();
-  img = smpCache[id];
+  img = sample(smp$.value);
   $('#m-file').textContent = '';
   step = 0;
   rebuild();
@@ -180,11 +176,42 @@ function paint(cv: HTMLCanvasElement, rgba: Uint8ClampedArray, w: number, h: num
   );
 }
 
+/** タイルで描く画像の幅と高さの上限 [画素]。これより細かい絵は 1 画素が小さすぎるので、そのまま描く */
+const ART_MAX = 100;
+/**
+ * 画像を釉薬のタイルで描く。描いたら true。
+ * on はタイルを貼り終えたか（下絵なら false、何も描かないなら null）、tabs は行の左に付ける札の色、rim は盤の縁の太さ [升]
+ */
+function paintArt(
+  cv: HTMLCanvasElement,
+  rgba: Uint8ClampedArray,
+  w: number,
+  h: number,
+  on: (x: number, y: number) => boolean | null,
+  o: { rim?: number; tabs?: (y: number) => string; wash?: number } = {},
+): boolean {
+  const art = w <= ART_MAX && h <= ART_MAX;
+  (cv.parentElement as HTMLElement).classList.toggle('gf-art', art);
+  if (!art) return false;
+  const cells: Cell[] = [];
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      const put = on(x, y);
+      if (put === null) continue;
+      const q = (y * w + x) * 4;
+      cells.push({ x, y, rgb: rgba[q + 3] ? [rgba[q], rgba[q + 1], rgba[q + 2]] : null, put });
+    }
+  const cell = w <= 32 ? 26 : 10;
+  drawTiles(cv, { cell, cols: w, rows: h, rim: cell * (o.rim ?? 0.5), tabs: o.tabs, wash: o.wash }, cells);
+  return true;
+}
+
 /* ---------- パレット ---------- */
 function drawPalImg(): void {
   const v = cur(),
     o = toRgba(v.idx, v.pal, v.f.transparent),
     s = hover >= 0 ? hover : pinned;
+  if (paintArt($<HTMLCanvasElement>('#cv-pal'), o, v.f.w, v.f.h, (x, y) => s < 0 || v.idx[y * v.f.w + x] === s)) return;
   /* 選んだ色の画素だけを残す */
   if (s >= 0) for (let i = 0; i < v.idx.length; i++) if (v.idx[i] !== s && o[i * 4 + 3]) o[i * 4 + 3] = 40;
   paint($<HTMLCanvasElement>('#cv-pal'), o, v.f.w, v.f.h);
@@ -268,13 +295,36 @@ function drawIl(): void {
   for (let q = 0; q < d0.n; q++) set(a, q, d0.out[q]);
   const d1 = progressive(il, v.m, w, h);
   for (let q = 0; q < w * h; q++) if (d1.px[q] >= 0) set(b, q, d1.px[q]);
-  paint($<HTMLCanvasElement>('#cv-il0'), a, w, h);
-  paint($<HTMLCanvasElement>('#cv-il1'), b, w, h);
-  const band = $<HTMLCanvasElement>('#cv-ilb');
+  const band = $<HTMLCanvasElement>('#cv-ilb'),
+    passOf = (y: number): number => (y % 8 === 0 ? 0 : y % 8 === 4 ? 1 : y % 4 === 2 ? 2 : 3),
+    /* 行が届く順番。伸ばして見せている画素は、自分の番が届くまで下絵にする */
+    at = new Int32Array(h);
+  interlaceRows(h).forEach((y, k) => {
+    at[y] = k;
+  });
+  /* 札は盤の縁に描く。横に長い絵でも、縮めて見せたときに色が分かる幅を取る */
+  const rim = Math.max(0.9, w * 0.035),
+    art0 = paintArt($<HTMLCanvasElement>('#cv-il0'), a, w, h, (x, y) => (y * w + x < d0.n ? true : null), {
+      rim,
+    }),
+    art1 = paintArt(
+      $<HTMLCanvasElement>('#cv-il1'),
+      b,
+      w,
+      h,
+      (x, y) => (d1.px[y * w + x] < 0 ? null : at[y] * w + x < d1.n),
+      {
+        tabs: (y) => PASS_C[passOf(y)],
+        wash: 0.78,
+        rim,
+      },
+    );
+  if (!art0) paint($<HTMLCanvasElement>('#cv-il0'), a, w, h);
+  if (!art1) paint($<HTMLCanvasElement>('#cv-il1'), b, w, h);
   if (band.height !== h) band.height = h;
   const x = band.getContext('2d') as CanvasRenderingContext2D;
   for (let y = 0; y < h; y++) {
-    x.fillStyle = PASS_C[y % 8 === 0 ? 0 : y % 8 === 4 ? 1 : y % 4 === 2 ? 2 : 3];
+    x.fillStyle = PASS_C[passOf(y)];
     x.fillRect(0, y, 1, 1);
   }
   r.style.setProperty('--p', String(p));
@@ -338,9 +388,10 @@ const goFrame = (d: number): void => {
 $('#fr-prev').addEventListener('click', () => goFrame(-1));
 $('#fr-next').addEventListener('click', () => goFrame(1));
 
-/* 配色が変わったら、格子の印の色を描き直す */
+/* 配色が変わったら、タイルの目地と影を描き直す */
 onThemeChange(() => {
-  if (ch$.value === 'lzw') drawCh();
+  if (ch$.value === 'pal') drawPalImg();
+  else if (ch$.value !== 'file') drawCh();
 });
 
 /* ---------- ファイル ---------- */
@@ -391,8 +442,7 @@ $('#save').addEventListener('click', () => {
 });
 
 /* ---------- 始める ---------- */
-smpCache[smp$.value] ??= DRAW[smp$.value]();
-img = smpCache[smp$.value];
+img = sample(smp$.value);
 step = START_STEP;
 rebuild();
 showCh();

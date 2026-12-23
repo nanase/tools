@@ -7,6 +7,8 @@
  * 大きさにそろえる（部屋や位置を変えても、全体の大きさが大きく変わらないように）
  */
 
+import { coef } from '@lib/dsp/biquad';
+
 /** 空気の音速 [m/s] */
 const C_AIR = 343;
 /** 空気の吸収（強さの減衰率） [1/m]: 4 kHz、20 °C・相対湿度 50 % で 32.8 dB/km（ISO 9613-1）。500 Hz は 1.9 dB/km */
@@ -86,6 +88,8 @@ export interface ReverbSpec {
   pre: number;
   /** 遅延線の長さの目安 [s]（平均自由行程を進む時間） */
   mfpT: number;
+  /** 低音の釣り合い（なければそのまま）: 棚の境目 [Hz] と、直接音・残響音のそれより下の増減 [dB] */
+  low?: { f: number; dir: number; wet: number };
 }
 
 export function reverbSpec(r: Room, dist: number): ReverbSpec {
@@ -134,6 +138,24 @@ export function shelf(g1: number, g2: number, w1: number, w2: number): [number, 
   return [g1 * Math.sqrt(1 - 2 * a * c1 + a * a), a];
 }
 
+/** 低域の棚（双 2 次フィルタ。係数は a0 で割った値） */
+class LowShelf {
+  private readonly c: number[];
+  private z1 = 0;
+  private z2 = 0;
+  constructor(fs: number, f: number, db: number) {
+    const [b0, b1, b2, a0, a1, a2] = coef('lowshelf', fs, f, Math.SQRT1_2, db);
+    this.c = [b0 / a0, b1 / a0, b2 / a0, a1 / a0, a2 / a0];
+  }
+  step(x: number): number {
+    const [b0, b1, b2, a1, a2] = this.c,
+      y = b0 * x + this.z1;
+    this.z1 = b1 * x - a1 * y + this.z2;
+    this.z2 = b2 * x - a2 * y;
+    return y;
+  }
+}
+
 /** ステレオの残響。process で、渡した左右の音（直接音）に残響音を足す */
 export class Reverb {
   private bufs: Float64Array[] = [];
@@ -149,6 +171,8 @@ export class Reverb {
   private gIn = 0;
   private norm = 1;
   private off = true;
+  /** 低音の釣り合いのフィルタ（左・右の直接音と、残響音の入口） */
+  private low: [LowShelf, LowShelf, LowShelf] | null = null;
 
   constructor(readonly fs: number) {}
 
@@ -157,6 +181,7 @@ export class Reverb {
     this.norm = s.norm;
     if (s.off) return;
     const fs = this.fs,
+      { low } = s,
       /* 最も短い線は平均自由行程の 0.6 倍（10〜40 ms） */
       m0 = Math.min(0.04, Math.max(0.01, 0.6 * s.mfpT)) * fs;
     let total = 0;
@@ -185,12 +210,15 @@ export class Reverb {
     if (this.pre.length !== np) this.pre = new Float64Array(np);
     else this.pre.fill(0);
     this.pp = 0;
+    this.low = low
+      ? [new LowShelf(fs, low.f, low.dir), new LowShelf(fs, low.f, low.dir), new LowShelf(fs, low.f, low.wet)]
+      : null;
   }
 
   /** L・R の off から len 標本に残響音を足す（直接音は全体をそろえる大きさにする） */
   process(L: Float32Array | Float64Array, R: Float32Array | Float64Array, off: number, len: number): void {
     if (this.off) return;
-    const { bufs, len: ln, pos, b0, a1, z, x, pre } = this,
+    const { bufs, len: ln, pos, b0, a1, z, x, pre, low } = this,
       np = pre.length,
       g = this.gIn,
       k = 1 / Math.sqrt(N),
@@ -199,7 +227,12 @@ export class Reverb {
     for (let i = off; i < off + len; i++) {
       /* 初期反射までの遅延（左右の和を入れる） */
       const u = pre[this.pp];
-      pre[this.pp] = 0.5 * (L[i] + R[i]);
+      const mono = 0.5 * (L[i] + R[i]);
+      pre[this.pp] = low ? low[2].step(mono) : mono;
+      if (low) {
+        L[i] = low[0].step(L[i]);
+        R[i] = low[1].step(R[i]);
+      }
       this.pp = this.pp + 1 === np ? 0 : this.pp + 1;
       /* 遅延線の出口に低域通過 */
       for (let j = 0; j < N; j++) {

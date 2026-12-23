@@ -236,6 +236,25 @@ describe('音源', () => {
     s.render(L, R, 128, SL, SR2);
     for (let i = 0; i < 128; i++) expect(SL[i]).toBeCloseTo(L[i] * 0.5, 6);
   });
+  it('曲を止めても、音量を絞ったパートの余韻は大きくならない', () => {
+    const s = new Synth(SR, sine({ rr: 2 }), sine());
+    s.cc(0, 11, 40);
+    s.bend(0, -1);
+    s.noteOn(0, 60, 1);
+    s.noteOn(1, 64, 1, 1);
+    const before = peak(s, 0.05);
+    s.parts[1].mute = true;
+    const quiet = peak(s, 0.05);
+    s.stopSong();
+    expect(quiet).toBeLessThan(before);
+    expect(peak(s, 0.05)).toBeLessThanOrEqual(quiet * 1.001);
+    /* パートのコントローラは既定値に戻り、MIDI 機器の音は離さない */
+    expect(s.parts[0]).toMatchObject({ cc7: 100, cc11: 127, bend: 0 });
+    expect(s.voices.map((v) => [v.note, v.released])).toEqual([
+      [60, true],
+      [64, false],
+    ]);
+  });
   it('ハイハットの閉じた音は開いた音を止める', () => {
     const s = new Synth(SR, sine(), sine({ rr: 5 }));
     s.noteOn(DRUM_PART, 46, 1);

@@ -1,6 +1,6 @@
 /**
  * ストップウォッチの絵: 机に置いた電子式のストップウォッチを斜め上から大きく（2026-11-29 の案 c、ユーザーの判断）。
- * 右上の START/STOP でスタート・ストップ、左上の SPLIT/RESET でリセットする。止まっている間は液晶に STOP の印を出す。
+ * 右上の START/STOP でスタート・ストップ、左上の RESET でリセットする。停止の間は液晶に STOP の印を出す。
  * 投影は押しボタン式信号機と同じアイソメトリック 30° を、本体の上の縁が奥を向くように 45° 回した向き。
  * 単位は mm で、u は右、v は手前（下）、z は上
  */
@@ -93,7 +93,7 @@ ${P} .ring{fill:none;stroke:var(--ring);stroke-width:3.4}
 ${P} .dn .bs.fx,${P} .dn .bt.fx{fill:var(--btnd)}${P} .hz{fill:transparent}
 ${P} .hit:focus-visible{outline:none}${P} .hit:focus-visible .fx{stroke:var(--focus,#2a64b0);stroke-width:2}`;
 
-/* ボタン: 上の縁の左右の肩から外へ向く。右上は START/STOP（大きい）、左上は SPLIT/RESET */
+/* ボタン: 上の縁の左右の肩から外へ向く。右上は START/STOP（大きい）、左上は RESET */
 const ZB = H * 0.62;
 interface Btn {
   u: number;
@@ -135,8 +135,9 @@ function lug(): string {
   return `<ellipse class="ring" cx="${f1(x)}" cy="${f1(y)}" rx="${f1(4.5 * KU)}" ry="${f1(4.5 * KV)}"/>`;
 }
 function lanyard(): string {
-  const a = pt(-2, -BH - 9, 0.5),
-    b = pt(-26, -BH - 34, 0.5),
+  /* 輪の穴から出て、輪の向こうの縁を越えて机へ下りる */
+  const a = pt(0, -BH - 5, ZB + 1),
+    b = pt(-8, -BH - 34, ZB),
     c = pt(-58, -BH - 18, 0.5),
     d = pt(-100, -BH - 50, 0.5);
   const p = `M${f1(a[0])} ${f1(a[1])}C${f1(b[0])} ${f1(b[1])} ${f1(c[0])} ${f1(c[1])} ${f1(d[0])} ${f1(d[1])}`;
@@ -190,7 +191,7 @@ function face(): string {
   const tick = (x: number): string => `<path d="M${sx(x, -82)} -82h12L${sx(x, -44) + 3} -44h-9z"/>`;
   s += `<g class="sgo">${dot(-170, -22)}${dot(-170, 40)}${tick(-28)}${tick(116)}${tick(132)}</g>`;
   s += '<text class="mk" data-stop x="-20" y="146">STOP</text>';
-  s += '<text class="lab" x="-170" y="-196">SPLIT/RESET</text><text class="lab" x="170" y="-196">START/STOP</text>';
+  s += '<text class="lab" x="-170" y="-196">RESET</text><text class="lab" x="170" y="-196">START/STOP</text>';
   return s;
 }
 
@@ -199,7 +200,7 @@ function svg(): string {
   for (let k = -6; k < 12; k++) s += `<path class="grain" d="M${-40 + k * 48} 300L${180 + k * 48} -40"/>`;
   const so = outline(64).map(([u, v]) => pt(u + 4, v + 6, 0));
   s += pa('shd', so);
-  s += lanyard() + lug();
+  s += lug() + lanyard();
   s += `<g class="hit" data-ev="reset" role="button" tabindex="0" aria-label="リセット"><g data-br>${button(BR, 'bt')}</g>${hitAt(BR)}</g>`;
   s += `<g class="hit" data-ev="ss" role="button" tabindex="0" aria-label="スタート・ストップ"><g data-bs>${button(BS, 'bt')}</g>${hitAt(BS)}</g>`;
   /* 本体: 側面（上と下の輪郭を包む形）と上の面 */
@@ -294,7 +295,7 @@ function frame(svg: SVGSVGElement, s: string, _now: number, k: Kit): void {
     R.cur[i] = n;
     for (const p of R.dg[i]) p.classList.toggle('on', DIG[n].includes(p.dataset.s ?? ''));
   });
-  const stopped = s !== 'run';
+  const stopped = s === 'st';
   if (stopped !== R.st) {
     R.st = stopped;
     R.fc.classList.toggle('stopped', stopped);

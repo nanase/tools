@@ -1,0 +1,39 @@
+---
+// 楽譜の出典。どちらも Mutopia Project のパブリックドメインの楽譜で、帰属の表示は要らないが出所を書く
+import Fact from '@components/Fact.astro';
+import Source from '@components/Source.astro';
+import Sources from '@components/Sources.astro';
+import { mutopia } from '@lib/page/credits';
+
+const LIST = [
+  {
+    name: 'トルコ行進曲',
+    by: 'モーツァルト',
+    id: 108,
+    who: 'Rune Zedeler・Chris Sawer',
+    base: 'IMSLP',
+    no: 'Mutopia-2015/08/13-108',
+  },
+  {
+    name: 'ジ・エンターテイナー',
+    by: 'ジョプリン',
+    id: 263,
+    who: 'Chris Sawer',
+    base: '1902 年の初版の複製',
+    no: 'Mutopia-2016/11/25-263',
+  },
+];
+---
+<Sources>
+  {LIST.map((x) => (
+    <Source title={x.name} sub={x.by}>
+      <p>音符は <a href={mutopia(x.id)}>Mutopia Project の楽譜</a>から 16 小節分を取り出し、メロディ・伴奏・ベースに分けました。</p>
+      <ul class="tl">
+        <Fact k="入力">{x.who}</Fact>
+        <Fact k="底本">{x.base}</Fact>
+        <Fact k="楽譜の番号">{x.no}</Fact>
+        <Fact k="ライセンス">パブリックドメイン</Fact>
+      </ul>
+    </Source>
+  ))}
+</Sources>

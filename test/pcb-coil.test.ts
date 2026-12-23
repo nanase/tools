@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { formatter, resolve, valueList } from '../src/lib/ui/param-core';
+import { board, camera, EL0, hidden, marks, project } from '../src/tools/pcb-coil/board';
 import {
   ac,
   C0,
@@ -572,5 +573,128 @@ describe('3D', () => {
       return Math.max(...ys) - Math.min(...ys);
     };
     expect(span('2-16') / span('2-08')).toBeGreaterThan(1.9);
+  });
+});
+
+describe('基板の図（WebGL2）', () => {
+  const SHAPE_IDS = ['sq', 'hex', 'oct', 'cir'] as const,
+    make = (id: ShapeId, st: string, conn: 'ser' | 'par' = 'ser', n = 6, w = 0.6, s = 0.6) =>
+      board({ sh: shapeOf(id), n, dout: 40, w, s, st: stackOf(st), conn }),
+    stacks = [1, 2, 4, 6].map((n) => stackFor(n).v),
+    mul = (m: number[], [x, y]: readonly [number, number]) => [m[0] * x + m[2] * y, m[1] * x + m[3] * y];
+
+  it.each(SHAPE_IDS)('%s: 各層の行列は、SVG の図と同じ鏡映を表す', (id) => {
+    const b = make(id, stackFor(6).v),
+      P = spiral(b.k, b.n, b.a0, b.p),
+      { paths } = layerPaths(P, 6, 'ser', b.k, b.p);
+    for (let i = 1; i < 6; i++) {
+      const m = b.mat.slice(i * 4, i * 4 + 4),
+        /* 先頭はビア。奇数番目の層は内側から外側へたどる */
+        want = paths[i].slice(1, P.length + 1),
+        got = (i % 2 ? P.slice().reverse() : P).map((q) => mul(m, q));
+      expect(want).toHaveLength(P.length);
+      for (let j = 0; j < got.length; j += 7) {
+        expect(got[j][0]).toBeCloseTo(want[j][0], 9);
+        expect(got[j][1]).toBeCloseTo(want[j][1], 9);
+      }
+    }
+  });
+
+  it.each(SHAPE_IDS)('%s: 電流の道のりは、ビアを通って次の層へ途切れずに続く', (id) => {
+    const b = make(id, stackFor(6).v);
+    for (let i = 1; i < 6; i++) {
+      const len = (o: number) => Math.hypot(b.link[o + 2] - b.link[o], b.link[o + 3] - b.link[o + 1]),
+        inner = i % 2 === 1,
+        /* つなぎ目での道のり: 内側の端は len、外側の端は 0 */
+        at = (j: number) => b.flow[j * 2 + 1] + b.flow[j * 2] * (inner ? b.len : 0),
+        out = (i - 1) * 8 + 4;
+      expect(b.linkS[(i - 1) * 2 + 1]).toBeCloseTo(at(i - 1), 9);
+      expect(b.linkS[i * 2]).toBeCloseTo(at(i - 1) + len(out), 9);
+      expect(at(i)).toBeCloseTo(b.linkS[i * 2] + len(i * 8), 9);
+    }
+  });
+
+  it('層をつなぐビアは端子の丸と重ならず、基板の内側に収まる', () => {
+    for (const id of SHAPE_IDS)
+      for (const st of stacks)
+        for (const [n, w, s] of [
+          [2, 0.6, 0.6],
+          [14, 0.6, 0.6],
+          [3, 3, 0.5],
+          [2, 5, 0.2],
+          [20, 0.15, 0.15],
+        ]) {
+          const b = make(id, st, 'ser', n, w, s);
+          for (const [x, y] of b.via) {
+            for (const [X, Y] of b.term) expect(Math.hypot(x - X, y - Y)).toBeGreaterThan(b.viaR + b.termR);
+            expect(Math.max(Math.abs(x), Math.abs(y)) + b.viaR).toBeLessThan(b.half);
+          }
+        }
+  });
+
+  it('端子とビアの丸は、隣の巻線に触れない', () => {
+    for (const [w, s] of [
+      [0.5, 0.5],
+      [1, 0.2],
+      [3, 0.5],
+      [0.15, 1],
+    ]) {
+      const b = make('sq', stackFor(2).v, 'par', 5, w, s);
+      for (const r of [b.termR, b.viaR]) {
+        expect(r).toBeLessThan(b.p - b.hw);
+        expect(r).toBeGreaterThan(b.hw);
+      }
+    }
+  });
+
+  it('並列では、外側と内側の端の 2 本のビアが全層を貫く', () => {
+    const b = make('sq', stackFor(4).v, 'par');
+    expect(b.via.map((v) => v.slice(2))).toEqual([
+      [0, 3],
+      [0, 3],
+    ]);
+    expect(b.term.map((t) => t[2])).toEqual([0, 0]);
+  });
+
+  it('手前の板に隠れた端子だけを陰とみなす', () => {
+    const b = make('sq', stackFor(4).v),
+      top = camera(b, { az: 0, el: Math.PI / 2, zoom: 1 }),
+      under = camera(b, { az: 0, el: -Math.PI / 2, zoom: 1 }),
+      [A, B] = b.term.map(([x, y, i]) => [x, y, b.z[i]] as const);
+    expect([hidden(b, top, ...A), hidden(b, top, ...B)]).toEqual([false, true]);
+    expect([hidden(b, under, ...A), hidden(b, under, ...B)]).toEqual([true, false]);
+  });
+
+  it('真横の向きでも、面が消えないようにわずかに傾ける', () => {
+    const b = make('sq', stackFor(2).v),
+      se = (el: number) => camera(b, { az: 0, el, zoom: 1 }).se;
+    expect(se(0)).toBeGreaterThan(0.01);
+    expect(se(-1e-16)).toBeLessThan(-0.01);
+  });
+
+  it('どの向きから見ても、レジストの膜から裏面までが図に収まる', () => {
+    for (const st of stacks)
+      for (let az = 0; az < 6; az += 0.3)
+        for (let el = -1.5; el <= 1.5; el += 0.25) {
+          const b = make('hex', st),
+            c = camera(b, { az, el, zoom: 1 });
+          for (const x of [-b.half, b.half])
+            for (const y of [-b.half, b.half])
+              for (const z of [b.film, b.bottom]) {
+                const [X, Y] = project(c, x, y, z);
+                expect(X > 0 && X < 400 && Y > 0 && Y < 280).toBe(true);
+              }
+        }
+  });
+
+  it('どの形と層数でも、層の名前と端子を書く', () => {
+    for (const id of SHAPE_IDS)
+      for (const st of stacks) {
+        const b = make(id, st),
+          svg = marks(b, camera(b, { az: 0, el: EL0, zoom: 1 }), 40);
+        for (let i = 1; i <= b.nl; i++) expect(svg).toContain(`>L${i}`);
+        expect(svg).toContain('>A</text>');
+        expect(svg).toContain('>B</text>');
+      }
   });
 });

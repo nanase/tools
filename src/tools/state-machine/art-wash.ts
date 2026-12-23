@@ -10,7 +10,7 @@ import { type Kit, q, qa, type Scene } from './kit';
 const P = '.sc-wash',
   ID = 'wash';
 const S = 290;
-const { pt, dd, qX, box, mW, cyl } = isoAt(206, 404, S);
+const { pt, dd, qX, box, mX, mW, cyl } = isoAt(206, 404, S);
 /** 上面に平らな絵を描く行列。u は +Y へ、v は +X へ（正面から読む向き） */
 const mZ = (x: number, y: number, z: number): string => mW([x, y, z], [0, 1, 0], [1, 0, 0]);
 /* 水平な円（半径 1 m）の楕円の半径 [px]。cyl と同じ係数（試作の 1.2247・0.7071 と描く値は変わらない） */
@@ -76,7 +76,8 @@ function room(): string {
   const a = pt(-0.06, -0.12, 0),
     b = pt(-0.06, -0.12, 3);
   s += `<path class="wl fy" d="M0 0H${f1(b[0])}V${f1(a[1])}L0 ${f1(a[1] + (b[0] - 0) * 0.5774)}Z"/>`;
-  /* 洗濯機用の水栓（壁から出る） */
+  /* 洗濯機用の水栓（壁の座金から出る） */
+  s += `<g transform="${mX(-0.06, 0.86, 1.32)}"><circle class="po fx" r="0.055"/><circle class="po ft" r="0.045"/></g>`;
   s += box('po', -0.06, 0.82, 1.3, 0.02, 0.9, 1.34);
   s += box('po', 0.0, 0.84, 1.19, 0.04, 0.88, 1.3);
   s += cyl('po', -0.02, 0.86, 0.04, 1.36, 1.38);
@@ -84,16 +85,16 @@ function room(): string {
 }
 function hose(): string {
   const a = pt(0.02, 0.86, 1.19),
-    b = pt(0.02, 0.5, 1.03);
+    b = pt(0.02, 0.53, 1.04);
   const d = `M${f1(a[0])} ${f1(a[1])}C${f1(a[0])} ${f1(a[1] + 40)} ${f1(b[0] + 30)} ${f1(b[1] - 40)} ${f1(b[0])} ${f1(b[1] - 6)}`;
-  return `<path class="hose" d="${d}"/><path class="hose2" d="${d}" transform="translate(-1.5 -1)"/>${box('hs', 0.0, 0.47, H, 0.045, 0.53, H + 0.03)}`;
+  return `<path class="hose" d="${d}"/><path class="hose2" d="${d}" transform="translate(-1.5 -1)"/>${box('po', 0.0, 0.505, H, 0.045, 0.555, H + 0.04)}`;
 }
 function body(): string {
   let s = box('ap', 0, 0, 0, 0.56, 0.56, H);
   /* 前の面の縁取り（上の段） */
   s += qX('ap fy', 0.56, 0, 0.56, H - 0.012, H);
   /* 蝶番 */
-  for (const y of [0.08, 0.42]) s += box('hs', 0.015, y, H, 0.05, y + 0.06, H + 0.022);
+  for (const y of [0.1, 0.38]) s += box('hs', 0.015, y, H, 0.05, y + 0.06, H + 0.022);
   /* 槽の口のまわりの縁 */
   const [cx, cy] = C0;
   s += `<ellipse class="ap fx" cx="${f1(cx)}" cy="${f1(cy)}" rx="${f1((TC.r + 0.018) * RX)}" ry="${f1((TC.r + 0.018) * RY)}"/>`;
@@ -108,16 +109,16 @@ function panel(): string {
   const steps: readonly (readonly [string, number])[] = [
     ['洗い', 0.175],
     ['すすぎ', 0.255],
-    ['脱水', 0.335],
+    ['脱水', 0.33],
   ];
   steps.forEach(([t, u], i) => {
     s += `<circle class="led" data-led="${i}" cx="${u}" cy="0.036" r="0.011"/><text class="lbl" x="${u}" y="0.092">${t}</text>`;
   });
   /* ふたロックの表示（錠の形） */
   s +=
-    '<rect class="lock" data-k="lock" x="0.392" y="0.05" width="0.034" height="0.03" rx="0.004"/><path class="lockb" data-k="lockb" d="M0.398 0.051V0.04A0.011 0.011 0 0 1 0.42 0.04V0.051"/>';
+    '<rect class="lock" data-k="lock" x="0.382" y="0.05" width="0.034" height="0.03" rx="0.004"/><path class="lockb" data-k="lockb" d="M0.388 0.051V0.04A0.011 0.011 0 0 1 0.41 0.04V0.051"/>';
   s +=
-    '<g class="hit" data-ev="start" role="button" tabindex="0" aria-label="スタート"><circle fill="transparent" cx="0.465" cy="0.06" r="0.06"/><circle class="btn2" cx="0.465" cy="0.066" r="0.036"/><circle class="btn" data-k="btn" cx="0.465" cy="0.06" r="0.033"/><path class="bti" d="M0.454 0.047L0.454 0.073L0.474 0.06Z"/></g>';
+    '<g class="hit" data-ev="start" role="button" tabindex="0" aria-label="スタート"><circle fill="transparent" cx="0.458" cy="0.06" r="0.06"/><circle class="btn2" cx="0.458" cy="0.065" r="0.031"/><circle class="btn" data-k="btn" cx="0.458" cy="0.06" r="0.029"/><path class="bti" d="M0.448 0.048L0.448 0.072L0.467 0.06Z"/></g>';
   return `${s}</g>`;
 }
 /* 槽の中（口の楕円で切り抜く）。壁の穴の段の高さ [m] と 1 段の穴の数 */
@@ -153,8 +154,8 @@ function inside(): string {
   for (const [c, , , , , w, h] of CL)
     s += `<g><path class="c${c}" d="${cp(w, h)}"/><path class="cf" d="M${-w * 0.6} ${h * 0.05}Q${-w * 0.1} ${-h * 0.45} ${w * 0.35} ${h * 0.1}M${w * 0.05} ${h * 0.55}Q${w * 0.4} ${h * 0.2} ${w * 0.7} ${h * 0.3}"/></g>`;
   s += '</g><g data-k="foam"></g>';
-  s +=
-    '<g data-k="jet" display="none"><rect class="wa2" data-k="jr" width="6"/><ellipse class="foam" data-k="js" rx="7" ry="2.6"/></g>';
+  /* 給水口（槽の口の奥の縁）と、落ちる水 */
+  s += `${box('hs', TC.x - TC.r * 0.65 - 0.035, TC.y - TC.r * 0.65 - 0.035, H - 0.03, TC.x - TC.r * 0.65 + 0.015, TC.y - TC.r * 0.65 + 0.015, H - 0.01)}<g data-k="jet" display="none"><rect class="wa2" data-k="jr" width="6"/><ellipse class="foam" data-k="js" rx="7" ry="2.6"/></g>`;
   return `${s}</g>`;
 }
 /** 泡: [中心からの距離, 角度, 半径] */
@@ -208,8 +209,10 @@ const sm = (x: number): number => {
 };
 /** 水位 [m]（槽の口は H） */
 const LV = { empty: 0.55, full: 0.93, low: 0.79 };
+/** ふたが閉まりきるまでの時間 [ms]。給水はその後に始める */
+const LID_MS = 500;
 function level(s: string, t: number): number {
-  if (s === 'w1') return LV.empty + (LV.full - LV.empty) * clampLoWins(t / 2000, 0, 1);
+  if (s === 'w1') return LV.empty + (LV.full - LV.empty) * clampLoWins((t - LID_MS) / (2000 - LID_MS), 0, 1);
   if (s === 'w2') return LV.full;
   if (s === 'w3') {
     if (t < 1000) return LV.full - (LV.full - LV.low) * sm(t / 1000);
@@ -430,7 +433,7 @@ function frame(svg: SVGSVGElement, s: string, now: number, k: Kit): void {
       el.setAttribute('r', String(rr));
     });
   /* 給水口からの水 */
-  const jet = s === 'w1' || (s === 'w3' && t > 1400);
+  const jet = (s === 'w1' && t > LID_MS) || (s === 'w3' && t > 1400);
   R.jet.setAttribute('display', jet ? 'inline' : 'none');
   if (jet) {
     const a = (-3 * Math.PI) / 4;

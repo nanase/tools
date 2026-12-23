@@ -31,15 +31,36 @@
 .dah{fill:var(--screen-ink)}
 .ext{fill:none;stroke:var(--screen-ink);stroke-width:1;stroke-dasharray:2 3;opacity:.7}
 
-/* 3D（斜めから見た図）: 半透明の基板（表面は明るく、裏面は暗い緑）、層ごとに色を少しずつ変えた銅箔、
-   電流の向きに流れる黄色の粒。右上に電流の表示と初期位置のボタン */
+/* WebGL2 で描く真上の図: 緑の基板に金の配線。方眼と寸法は白いシルク印刷にする。配色は明るい配色でも変えない */
+#vtop .scope{position:relative}
+.pcb-fgl,.pcb-c3g{display:none}
+.pcb-gl .pcb-fgl{display:block;position:absolute;inset:6px 4px 2px;width:calc(100% - 8px);height:calc(100% - 8px)}
+.pcb-gl #fg-svg{position:relative}
+.pcb-gl .coil,.pcb-gl .pad{display:none}
+.pcb-gl .scope{--screen:#0d4a2a;--grid:rgb(233 246 236 / .17);--grid-2:rgb(233 246 236 / .42);--screen-ink:#f1f6ee;background:var(--inset)}
+.pcb-gl .dim,.pcb-gl .ext{stroke-width:1.2}
+.pcb-gl .sw{background:#e0a63c}
+
+/* 3D（斜めから見た図）: 層を持ち上げた分解図を WebGL2 で描き、層と端子の名前を SVG で重ねる。
+   右上に電流の表示と初期位置のボタン */
 .c3w{position:relative;border:1px solid var(--line);border-radius:var(--r);background:var(--inset);overflow:hidden}
 .c3d{display:block;width:100%;height:auto;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
 .c3d:active{cursor:grabbing}
+.pcb-gl .pcb-c3g{display:block;position:absolute;inset:0;width:100%;height:100%}
+.pcb-gl .c3d{position:relative}
+.pcb-gl .c3d text{paint-order:stroke;stroke:var(--inset);stroke-width:3.5px;stroke-linejoin:round}
+.pcb-ld{fill:none;stroke:var(--ink-3);stroke-width:1}
+.pcb-tm circle{fill:none;stroke:var(--ink);stroke-width:1.5}
+/* 板の色に紛れないように、丸の下に敷く縁取り */
+.pcb-tm .pcb-hl{stroke:var(--inset);stroke-width:3.5}
+.c3d .pcb-tm text{fill:var(--ink);font-weight:700}
+.pcb-bh{opacity:.7}
+.pcb-bh circle:not(.pcb-hl){stroke-dasharray:2 2}
 .c3b{position:absolute;top:8px;right:8px;display:flex;gap:6px}
 .c3b .tg.ib{justify-content:center;width:32px;min-height:32px;padding:0;background:var(--surface)}
 .c3b .ic-s .dot{fill:currentColor;stroke:none}
 .c3b .tg[aria-pressed="false"]{background:var(--surface)}
+/* WebGL2 を使えないときの立体の図（SVG）: 半透明の基板と、層ごとに色を少しずつ変えた銅箔、電流の向きに流れる黄色の粒 */
 .pcb{stroke:#2f7d44;stroke-width:1;stroke-opacity:.6}
 .pcb.top{fill:#3aa35a;fill-opacity:.22}
 .pcb.bot{fill:#1d5c30;fill-opacity:.3}

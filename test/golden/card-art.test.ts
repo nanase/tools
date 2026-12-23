@@ -123,6 +123,7 @@ const HASH: Record<string, string> = {
   snw: '5f148f080fa0615b',
   cw: '88507f9643900175',
   ov: '6bdfc0952905454c',
+  wf: 'ff4e69409f320c54',
 };
 
 describe('カードの図柄の出力', () => {
