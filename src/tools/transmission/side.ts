@@ -170,7 +170,7 @@ const shade = (ctx: G, x: number, y: number, r1: number, r0 = 0, a = 0.26) => {
   ctx.fill('evenodd');
 };
 export function drawSide(cv: HTMLCanvasElement, f: Snap, prev: Snap | null, C: Colors, o: View = {}): void {
-  const c = fitBox(cv, [-302, -74, 58, 192], 4),
+  const c = fitBox(cv, [-302, -74, 58, 192]),
     { ctx, X, Y, s, hit } = c,
     M = mats(C),
     now = nowS(),

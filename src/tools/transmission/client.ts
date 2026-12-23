@@ -22,7 +22,7 @@ import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
 import { onThemeChange } from '@lib/ui/theme';
 import { drawDrum } from './drum';
-import { cfLabel, fmt, hitsOf, mpLabel, pick, readColors, type View } from './fig';
+import { cfLabel, drawable, fmt, hitsOf, mpLabel, pick, readColors, type View } from './fig';
 import { drawGraph, type GPt } from './graph';
 import { clamp, Driver, DT, Model, REC_DT, type Rec, RPM, record, SCENES, type SceneId, type Snap } from './model';
 import { drawSection } from './section';
@@ -482,9 +482,10 @@ function pedalSound(f: Snap): void {
 function render(f: Snap): void {
   pedalSound(f);
   const o: View = { ...S.view, hl: S.hl };
-  drawSection(cvSec, f, prevSnap, C, o);
-  drawSide(cvSide, f, prevSnap, C, o);
-  drawDrum(cvDrum, f, C, o);
+  /* 大きさのない図は飛ばす。毎フレーム描くので、大きさが決まれば次のフレームで出る */
+  if (drawable(cvSec)) drawSection(cvSec, f, prevSnap, C, o);
+  if (drawable(cvSide)) drawSide(cvSide, f, prevSnap, C, o);
+  if (drawable(cvDrum)) drawDrum(cvDrum, f, C, o);
   prevSnap = f;
   refreshTips();
   /* ドグが噛み合うのを待っている間は、ふつうの N と分けて -- */

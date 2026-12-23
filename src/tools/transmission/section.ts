@@ -77,7 +77,7 @@ const slotPh = (dog: number, slot: number, on: boolean): number => {
 };
 
 export function drawSection(cv: HTMLCanvasElement, f: Snap, prev: Snap | null, C: Colors, o: View = {}): void {
-  const c = fitBox(cv, [-62, -74, 190, 178], 4, cv.clientWidth < 600 ? 1 : 1.2),
+  const c = fitBox(cv, [-62, -74, 190, 178], cv.clientWidth < 600 ? 1 : 1.2),
     { ctx, X, Y, s, sx, hit } = c,
     M = mats(C),
     now = nowS(),
