@@ -1,5 +1,5 @@
+import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
-import { CHART_H, CHART_W, makeChart } from '../src/tools/demosaic/chart';
 import {
   ahdSteps,
   blur,
@@ -21,6 +21,8 @@ import {
   srgbToLab,
   vngPixel,
 } from '../src/tools/demosaic/demosaic';
+import { IMG_H, IMG_W, SRCS } from '../src/tools/demosaic/params';
+import { makeChart } from './helpers/demosaic-chart';
 
 const img = (w: number, h: number, f: (x: number, y: number) => [number, number, number]): Rgb => {
   const o = newRgb(w, h);
@@ -172,26 +174,45 @@ describe('手法ごとの式', () => {
   });
 });
 
-describe('テスト画像での順位', () => {
-  const im = makeChart();
-  const m = mosaic(im, 'RGGB');
-  const s = Object.fromEntries(METHODS.map((k) => [k, score(im, demosaic(m, k)).cpsnr])) as Record<Method, number>;
-  it('テスト画像は 384 × 256', () => {
-    expect([im.w, im.h]).toEqual([CHART_W, CHART_H]);
+/** ページのテスト画像（public/demosaic/<名前>.webp）を読む */
+async function scene(name: string): Promise<Rgb> {
+  const { data, info } = await sharp(`public/demosaic/${name}.webp`)
+    .removeAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  return img(info.width, info.height, (x, y) => {
+    const i = 3 * (y * info.width + x);
+    return [data[i] / 255, data[i + 1] / 255, data[i + 2] / 255];
   });
-  it('最近傍 < バイリニア < MHC、勾配を見る手法はバイリニアより良い', () => {
-    expect(s.nearest).toBeLessThan(s.bilinear);
-    expect(s.bilinear).toBeLessThan(s.mhc);
-    expect(s.ha).toBeGreaterThan(s.bilinear);
-    expect(s.vng).toBeGreaterThan(s.bilinear);
-    expect(s.ahd).toBeGreaterThan(s.bilinear);
-  });
-  it('光学ローパスフィルタを入れるとバイリニアの誤差（元の画像との差）が減る', () => {
-    const lp = blur(im, 0.6);
-    const a = score(lp, demosaic(mosaic(lp, 'RGGB'), 'bilinear')).cpsnr;
-    expect(a).toBeGreaterThan(s.bilinear);
-  });
-});
+}
+
+describe.each(SRCS.filter(([k]) => k !== 'own').map(([k, name]) => [name, k]))(
+  'テスト画像「%s」での順位',
+  async (_, k) => {
+    const im = await scene(k);
+    const m = mosaic(im, 'RGGB');
+    const s = Object.fromEntries(METHODS.map((k) => [k, score(im, demosaic(m, k)).cpsnr])) as Record<Method, number>;
+    it('大きさはページの画像と同じ', () => {
+      expect([im.w, im.h]).toEqual([IMG_W, IMG_H]);
+    });
+    it('最近傍 < バイリニア < MHC < AHD の順に良くなり、差が見える', () => {
+      expect(s.bilinear - s.nearest).toBeGreaterThan(2);
+      expect(s.mhc - s.bilinear).toBeGreaterThan(1.5);
+      expect(s.ahd - s.mhc).toBeGreaterThan(1);
+    });
+    it('勾配を見る手法はどれもバイリニアより良く、AHD が最も良い', () => {
+      for (const k of ['ha', 'vng'] as const) {
+        expect(s[k] - s.bilinear).toBeGreaterThan(1.5);
+        expect(s[k]).toBeLessThan(s.ahd);
+      }
+    });
+    it('光学ローパスフィルタを入れるとバイリニアの誤差（元の画像との差）が減る', () => {
+      const lp = blur(im, 0.6);
+      const a = score(lp, demosaic(mosaic(lp, 'RGGB'), 'bilinear')).cpsnr;
+      expect(a).toBeGreaterThan(s.bilinear);
+    });
+  },
+);
 
 describe('誤差の指標', () => {
   it('同じ画像なら PSNR は無限大、ΔE は 0', () => {

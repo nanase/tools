@@ -1,0 +1,21 @@
+/* 立て看板（左上 800×1100） */
+const F = '"Hiragino Sans","Noto Sans JP",sans-serif';
+g.fillStyle = '#f4f0e4';
+g.fillRect(0, 0, 800, 1100);
+g.fillStyle = '#1436b4';
+g.fillRect(0, 0, 800, 330);
+g.fillStyle = '#ff3020';
+g.font = `800 250px ${F}`;
+g.textAlign = 'center';
+g.fillText('RAW', 400, 255);
+g.fillStyle = '#111';
+g.font = `800 132px ${F}`;
+g.fillText('デモザイク', 400, 500);
+g.font = `700 92px ${F}`;
+g.fillText('Bayer CFA', 400, 650);
+g.fillText('0123456789', 400, 780);
+g.fillStyle = '#d81c14';
+g.fillRect(60, 850, 680, 180);
+g.fillStyle = '#ffe23c';
+g.font = `800 130px ${F}`;
+g.fillText('R・G・B', 400, 988);

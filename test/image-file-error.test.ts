@@ -80,6 +80,9 @@ vi.mock('../src/lib/ui/choice', () => ({
   },
 }));
 
+/** ファイルでない画像のうち、ページを開いたときに選んでいるもの */
+const SCENE = { demosaic: 'street', 'image-convolution': 'chart' } as const;
+
 /** 遅い読み込みの結果が届くまで [ms] */
 const SLOW_MS = 100;
 
@@ -88,6 +91,9 @@ async function openPage(tool: 'demosaic' | 'image-convolution', moon: 'none' | '
   page.clear();
   /** 図の画像にするために描いた画像の名前（古い順） */
   const drawn: string[] = [];
+  /** 読み込みを始めたテスト画像の名前（古い順）と、結果を待っているもの */
+  const asked: string[] = [];
+  const scenes: { name: string; ok: () => void; fail: () => void }[] = [];
   vi.stubGlobal('document', {
     createElement: () => {
       const c = page.fake();
@@ -145,6 +151,14 @@ async function openPage(tool: 'demosaic' | 'image-convolution', moon: 'none' | '
           if (moon === 'late-fail') setTimeout(() => this.onerror?.(), SLOW_MS);
           return;
         }
+        /* デモザイクのテスト画像。届くのは p.scene を呼んだとき */
+        const sc = /\/demosaic\/(\w+)\.webp$/.exec(s)?.[1];
+        if (sc) {
+          this.name = sc;
+          asked.push(sc);
+          scenes.push({ name: sc, ok: () => this.onload?.(), fail: () => this.onerror?.() });
+          return;
+        }
         if (s !== url) return;
         this.name = s;
         const done = () => (/^(slow-)?ok/.test(s) ? this.onload?.() : this.onerror?.());
@@ -177,6 +191,18 @@ async function openPage(tool: 'demosaic' | 'image-convolution', moon: 'none' | '
   };
   return {
     drawn,
+    asked,
+    /** 待っているテスト画像の結果を届ける */
+    scene: (name: string, r: 'ok' | 'fail') => {
+      const i = scenes.findIndex((x) => x.name === name);
+      scenes.splice(i, 1)[0][r]();
+    },
+    /** 読み込み中の印が見えているか */
+    busy: () => !page.el('#cv-busy').hidden,
+    /** 結果の CPSNR の表示 */
+    psnr: (): string => page.el('#s-ps').textContent,
+    /** 押した画素の表示 */
+    spot: (): string => page.el('#o-px').textContent,
     /** 選択の窓を開いた回数 */
     opened: (): number => dialog.mock.calls.length,
     /** 画像の種類で、外から選び直した値 */
@@ -248,7 +274,7 @@ describe.each(['demosaic', 'image-convolution'] as const)('%s の読めない画
     await p.choose('ok.png', 'image/png');
     await p.choose('broken.png', 'image/png');
     expect(p.msg()).not.toBe('');
-    p.press('chart');
+    p.press(SCENE[tool]);
     expect(p.msg()).toBe('');
   });
 });
@@ -270,7 +296,7 @@ describe.each(['demosaic', 'image-convolution'] as const)('%s の手持ちの画
   it('読み込み中に種類を切り替えたら、遅れて届いた画像を表示しない', async () => {
     const p = await openPage(tool);
     await p.choose('slow-ok.png', 'image/png');
-    p.press('chart');
+    p.press(SCENE[tool]);
     await p.wait();
     expect(p.drawn).toEqual([]);
     expect(p.selected()).toBeUndefined();
@@ -279,7 +305,7 @@ describe.each(['demosaic', 'image-convolution'] as const)('%s の手持ちの画
   it('読み込み中に種類を切り替えたら、遅れて届いた失敗を知らせない', async () => {
     const p = await openPage(tool);
     await p.choose('slow.png', 'image/png');
-    p.press('chart');
+    p.press(SCENE[tool]);
     await p.wait();
     expect(p.msg()).toBe('');
   });
@@ -295,7 +321,7 @@ describe.each(['demosaic', 'image-convolution'] as const)('%s の手持ちの画
   it('読み込み中に、選んでいる種類を押し直したら、遅れて届いた画像を表示しない', async () => {
     const p = await openPage(tool);
     await p.choose('slow-ok.png', 'image/png');
-    p.press('chart', true);
+    p.press(SCENE[tool], true);
     await p.wait();
     expect(p.drawn).toEqual([]);
     expect(p.selected()).toBeUndefined();
@@ -304,7 +330,7 @@ describe.each(['demosaic', 'image-convolution'] as const)('%s の手持ちの画
   it('読み込み中に、選んでいる種類を押し直したら、遅れて届いた失敗を知らせない', async () => {
     const p = await openPage(tool);
     await p.choose('slow.png', 'image/png');
-    p.press('chart', true);
+    p.press(SCENE[tool], true);
     await p.wait();
     expect(p.msg()).toBe('');
   });
@@ -313,7 +339,7 @@ describe.each(['demosaic', 'image-convolution'] as const)('%s の手持ちの画
     const p = await openPage(tool);
     await p.choose('broken.png', 'image/png');
     expect(p.msg()).not.toBe('');
-    p.press('chart', true);
+    p.press(SCENE[tool], true);
     expect(p.msg()).toBe('');
   });
 
@@ -324,6 +350,122 @@ describe.each(['demosaic', 'image-convolution'] as const)('%s の手持ちの画
     await p.wait();
     expect(p.drawn).toEqual(['slow-ok.png']);
     expect(p.selected()).toBe('own');
+  });
+});
+
+describe('デモザイクのテスト画像の読み込み', () => {
+  it('開いたときは街角だけを読み、机の上は選んだときに 1 回だけ読む', async () => {
+    const p = await openPage('demosaic');
+    expect(p.asked).toEqual(['street']);
+    p.scene('street', 'ok');
+    expect(p.busy()).toBe(false);
+    p.press('desk');
+    expect(p.busy()).toBe(true);
+    p.scene('desk', 'ok');
+    expect(p.busy()).toBe(false);
+    p.press('street');
+    p.press('desk');
+    expect(p.asked).toEqual(['street', 'desk']);
+  });
+
+  it('画像ごとに、押した画素の位置を覚える', async () => {
+    const p = await openPage('demosaic');
+    p.scene('street', 'ok');
+    expect(p.spot()).toContain('(22, 183)');
+    p.press('desk');
+    p.scene('desk', 'ok');
+    expect(p.spot()).toContain('(49, 192)');
+    p.press('street');
+    expect(p.spot()).toContain('(22, 183)');
+  });
+
+  it('読めなければ前の画像に戻して知らせ、もう一度押すと読み直す', async () => {
+    const p = await openPage('demosaic');
+    p.scene('street', 'ok');
+    p.press('desk');
+    p.scene('desk', 'fail');
+    expect(p.busy()).toBe(false);
+    expect(p.selected()).toBe('street');
+    expect(p.msg()).toContain('テスト画像を読み込めませんでした');
+    p.press('desk');
+    expect(p.msg()).toBe('');
+    p.scene('desk', 'ok');
+    expect(p.selected()).toBe('desk');
+  });
+
+  it('最初の画像を読めないときも、選んでいるボタンを押し直すと読み直す', async () => {
+    const p = await openPage('demosaic');
+    p.scene('street', 'fail');
+    expect(p.msg()).toContain('テスト画像を読み込めませんでした');
+    p.press('street', true);
+    expect(p.asked).toEqual(['street', 'street']);
+    p.scene('street', 'ok');
+    expect(p.busy()).toBe(false);
+  });
+
+  it('続けて選んだら、先の画像が後から届いても最後に選んだ画像が残る', async () => {
+    const p = await openPage('demosaic');
+    p.press('desk');
+    p.scene('desk', 'ok');
+    p.scene('street', 'ok');
+    expect(p.selected()).toBe('desk');
+    expect(p.spot()).toContain('(49, 192)');
+  });
+
+  it('テスト画像の読み込み中にファイルを表示したら、遅れて届いたテスト画像に替えない', async () => {
+    const p = await openPage('demosaic');
+    await p.choose('ok.png', 'image/png');
+    p.scene('street', 'ok');
+    expect(p.selected()).toBe('own');
+  });
+
+  it('先に選んだ画像が届いた後で、選び直した画像を読めなければ、届いた画像を出す', async () => {
+    const p = await openPage('demosaic');
+    p.press('desk');
+    p.scene('street', 'ok');
+    expect(p.busy()).toBe(true);
+    p.scene('desk', 'fail');
+    expect(p.selected()).toBe('street');
+    expect(p.psnr()).not.toBe('');
+    expect(p.msg()).toContain('テスト画像を読み込めませんでした');
+  });
+
+  it('読み込み中に表示中の画像を押し直したら、遅れて届いた画像に替えない', async () => {
+    const p = await openPage('demosaic');
+    p.scene('street', 'ok');
+    p.press('desk');
+    p.press('own');
+    p.press('street', true);
+    expect(p.busy()).toBe(false);
+    p.scene('desk', 'ok');
+    expect(p.selected()).toBe('street');
+    expect(p.spot()).toContain('(22, 183)');
+  });
+
+  it('ファイルを読む間にテスト画像の失敗が届いても、ファイルを表示したら知らせを消す', async () => {
+    const p = await openPage('demosaic');
+    await p.choose('slow-ok.png', 'image/png');
+    p.scene('street', 'fail');
+    expect(p.msg()).not.toBe('');
+    await p.wait();
+    expect(p.selected()).toBe('own');
+    expect(p.msg()).toBe('');
+  });
+
+  it('画像が届く前に並びを変えても、押した画素の色を書き直す', async () => {
+    const p = await openPage('demosaic');
+    expect(p.spot()).toContain('G の画素');
+    page.choices.get(page.el('#p-pat'))?.('GRBG');
+    expect(p.spot()).toContain('B の画素');
+  });
+
+  it('画像が届く前に操作しても落ちない', async () => {
+    const p = await openPage('demosaic');
+    expect(() => {
+      p.pointer();
+      page.choices.get(page.el('#p-m'))?.('vng');
+      page.choices.get(page.el('#p-pat'))?.('BGGR');
+    }).not.toThrow();
   });
 });
 

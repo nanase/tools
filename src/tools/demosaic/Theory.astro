@@ -5,9 +5,8 @@ import Refs from '@components/Refs.astro';
 import { cite } from '@lib/page/cite';
 import { absFixed, fracRow, mi, symRow } from '@lib/page/mathml';
 import type { ToolId } from '../../data/tools';
-import { CHART_H, CHART_W } from './chart';
 import { MHC, VNG_K1, VNG_K2 } from './demosaic';
-import { LP_SIGMA, MED_TIMES } from './params';
+import { IMG_H, IMG_W, LP_SIGMA, MED_TIMES } from './params';
 
 /** ほかのページへのリンク */
 const to = (id: ToolId, t: string) => `<a href="../${id}/">${t}</a>`;
@@ -15,12 +14,12 @@ const m1 = '<mo>−</mo><mn>1</mn>',
   p1 = '<mo>+</mo><mn>1</mn>',
   m2 = '<mo>−</mo><mn>2</mn>',
   p2 = '<mo>+</mo><mn>2</mn>';
-/* ベイヤー配列の 4 × 4（RGGB） */
+/* ベイヤー配列の 4 × 4（RGGB）。くり返しの単位の 2 × 2 ごとに間を空ける */
 const BAYER = Array.from({ length: 16 }, (_, i) => {
   const x = i % 4,
     y = Math.floor(i / 4),
-    c = (y & 1 ? 'GB' : 'RG')[x & 1];
-  return { x, y, c };
+    at = (k: number) => k * 20 + (k >> 1) * 5;
+  return { x: at(x), y: at(y), c: (y & 1 ? 'GB' : 'RG')[x & 1] };
 });
 const KERN = [
   { c: MHC.g, t: 'R・B の画素の G' },
@@ -34,7 +33,7 @@ const kv = (v: number) => (v === 0 ? '' : Number.isInteger(v) ? String(v) : `${v
 <h3>ベイヤー配列</h3>
 <div class="dm-cfa">
   <svg viewBox="0 0 84 84" role="img" aria-label="RGGB の並びの 4 × 4">
-    {BAYER.map(({ x, y, c }) => <g><rect x={2 + x * 20} y={2 + y * 20} width="19" height="19" class={`f${c}`} /><text x={11.5 + x * 20} y={15.5 + y * 20}>{c}</text></g>)}
+    {BAYER.map(({ x, y, c }) => <g><rect x={x} y={y} width="19" height="19" class={`f${c}`} /><text x={x + 9.5} y={y + 13.5}>{c}</text></g>)}
   </svg>
   <ul class="tl">
     <li>2 × 2 の区画に G が 2 つ、R と B が 1 つずつ<Cite n={1} /></li>
@@ -45,9 +44,9 @@ const kv = (v: number) => (v === 0 ? '' : Number.isInteger(v) ? String(v) : `${v
 
 <h3>偽色・ジャギー・ジッパー</h3>
 <ul class="tl">
-  <li>偽色: 細かい縞で R・G・B の推定がずれ、元にない色が出る（ゾーンプレート・布目・柵）</li>
+  <li>偽色: 細かい縞で R・G・B の推定がずれ、元にない色が出る（レコードの溝・織物・奥の柵）</li>
   <li>ジャギー: 斜めの縁が階段になる（文字・斜めの縁）</li>
-  <li>ジッパー: 縁に沿って明暗が 1 画素おきに交互に並ぶ（色の境界）。縁をまたいで平均すると出る<Cite n={2} /></li>
+  <li>ジッパー: 縁に沿って明暗が 1 画素おきに交互に並ぶ（色の境目）。縁をまたいで平均すると出る<Cite n={2} /></li>
   <li>ローパス: センサの前でぼかし、ナイキスト周波数より細かい模様を弱める。偽色は減るが細部も鈍る</li>
 </ul>
 
@@ -130,8 +129,8 @@ const kv = (v: number) => (v === 0 ? '' : Number.isInteger(v) ? String(v) : `${v
 
 <h3>このツールで決めたこと</h3>
 <ul class="tl">
-  <li>画像: {CHART_W} × {CHART_H}。値は sRGB の 0〜1 のままモザイクにする（線形の光に戻さない）</li>
-  <li>テスト画像: 128 × 128 の区画 6 つ。各画素は 4 × 4 の点の平均</li>
+  <li>画像: {IMG_W} × {IMG_H}。値は sRGB の 0〜1 のままモザイクにする（線形の光に戻さない）</li>
+  <li>テスト画像: 立体の場面 2 つを、光の反射を追う計算で描いた絵。各画素は画素の面積の平均</li>
   <li>端: 端の画素を軸に折り返す（色の並びの偶奇が保たれる）。指標は端の 4 画素を除く</li>
   <li>ローパス: 色ごとに σ {LP_SIGMA} 画素のガウスでぼかす。元画像もぼかしたものにする</li>
   <li>VNG の勾配の項: 論文の式が手に入らず、N 方向の式<Cite n={7} /> を 90° ずつ回した。斜めの方向は、中央の斜めの線の 2 組と隣の斜めの線の同じ色の 4 組</li>

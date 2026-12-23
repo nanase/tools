@@ -1,9 +1,8 @@
 /**
- * demosaic の計算の固定。demosaic（モザイク化・6 方式の補間・途中経過・後処理・ぼかし・誤差の指標）と
- * chart（テスト画像の生成）。入力はテスト画像から切り出した 20×20 と、式で作った 16×16。
+ * demosaic の計算の固定。モザイク化・6 方式の補間・途中経過・後処理・ぼかし・誤差の指標。
+ * 入力は式で作った模様から切り出した 20×20 と、式で作った 16×16。
  * client・params・描画は対象外
  */
-import { CHART_H, CHART_W, makeChart, TILE, TILE_NAMES } from '../../../src/tools/demosaic/chart';
 import {
   ahd,
   ahdSteps,
@@ -37,13 +36,14 @@ import {
   vng,
   vngPixel,
 } from '../../../src/tools/demosaic/demosaic';
+import { CHART_W, makeChart, TILE } from '../../helpers/demosaic-chart';
 import type { Scenes } from '../support';
 
-/** テスト画像は読むだけで書き換えない。作るのに時間がかかるので、使うときに 1 度だけ作る */
+/** 模様は読むだけで書き換えない。作るのに時間がかかるので、使うときに 1 度だけ作る */
 let CHART: Rgb | null = null;
 const chart = (): Rgb => (CHART ??= makeChart());
 
-/** テスト画像から w×h を切り出す */
+/** 模様から w×h を切り出す */
 function crop(x0: number, y0: number, w: number, h: number): Rgb {
   const c = chart(),
     o = newRgb(w, h);
@@ -87,19 +87,6 @@ const flat = (o: Rgb): Float32Array => {
 const mos = (im: Rgb, pat: Pattern = 'RGGB'): Mosaic => mosaic(im, pat);
 
 const scenes: Scenes = {};
-
-/* chart */
-scenes['chart/定数'] = () => ({ TILE, CHART_W, CHART_H, TILE_NAMES });
-scenes['chart/makeChart 文字なし'] = () => chart();
-scenes['chart/makeChart 文字の区画を渡す'] = () => {
-  const t = newRgb(TILE, TILE);
-  for (let i = 0; i < t.r.length; i++) {
-    t.r[i] = (i % 7) / 7;
-    t.g[i] = (i % 5) / 5;
-    t.b[i] = (i % 3) / 3;
-  }
-  return makeChart(t);
-};
 
 /* demosaic: 基本の関数 */
 scenes['demosaic/PATTERNS・METHODS'] = () => ({ PATTERNS, METHODS });

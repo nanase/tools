@@ -1,10 +1,10 @@
 /**
- * テスト画像（384 × 256、128 × 128 の区画を 3 × 2）。デモザイクの失敗が出やすい模様を並べる。
+ * デモザイクの計算を試すための模様（384 × 256、128 × 128 の区画を 3 × 2）。失敗が出やすい模様を並べる。
  * 上段: 柵のある風景・ゾーンプレート・ジーメンススター
- * 下段: 色の境界と斜めの縁・文字（呼び出し側で描く）・布目
+ * 下段: 色の境界と斜めの縁・灰色・布目
  * 各画素は 4 × 4 の副画素の平均にする（センサの画素の開口で平均した値）
  */
-import { newRgb, type Rgb } from './demosaic';
+import { newRgb, type Rgb } from '../../src/tools/demosaic/demosaic';
 
 export const TILE = 128;
 export const CHART_W = 3 * TILE;
@@ -114,11 +114,8 @@ const TILES: (TileFn | null)[][] = [
   [edges, null, cloth],
 ];
 
-/**
- * テスト画像を作る。text は文字の区画（下段の中央、128 × 128）で、ブラウザで描いた RGB を渡す。
- * 渡さなければ灰色で埋める
- */
-export function makeChart(text?: Rgb): Rgb {
+/** 模様を作る。下段の中央の区画は灰色で埋める */
+export function makeChart(): Rgb {
   const im = newRgb(CHART_W, CHART_H),
     S = 4;
   for (let ty = 0; ty < 2; ty++)
@@ -128,10 +125,7 @@ export function makeChart(text?: Rgb): Rgb {
         for (let x = 0; x < TILE; x++) {
           const i = (ty * TILE + y) * CHART_W + tx * TILE + x;
           if (!fn) {
-            const j = y * TILE + x;
-            im.r[i] = text ? text.r[j] : 0.5;
-            im.g[i] = text ? text.g[j] : 0.5;
-            im.b[i] = text ? text.b[j] : 0.5;
+            im.r[i] = im.g[i] = im.b[i] = 0.5;
             continue;
           }
           let r = 0,
@@ -151,6 +145,3 @@ export function makeChart(text?: Rgb): Rgb {
     }
   return im;
 }
-
-/** 区画の名前（左上から右へ） */
-export const TILE_NAMES = ['柵', 'ゾーンプレート', 'ジーメンススター', '色の境界', '文字', '布目'] as const;
