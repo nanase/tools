@@ -233,6 +233,40 @@ export const MP_STATIC = (() => {
       .join('L')}Z`,
     lpAir: `M${Q(88, 4.25)}L${Q(88.4, 4.45)}H${f1(XZ(96))}V${f1(YR(-4.45))}H${f1(XZ(88.4))}L${Q(88, -4.25)}Z`,
     recv: recv(1) + recv(-1),
+    /* 立体の図の、歯の外側・歯ぐき・舌 */
+    gum: `M${Q(-23, 16)}H${f1(XZ(-8.4))}V${f1(YR(-15.5))}H${f1(XZ(-23))}Z`,
+    gums:
+      smooth([
+        [-17.4, 9.2],
+        [-14.6, 8.4],
+        [-11.6, 9.6],
+        [-8.9, 9.4],
+        [-8.4, 13],
+        [-9.6, 16.4],
+        [-13.4, 17],
+        [-17.2, 15],
+        [-18.4, 11.6],
+      ]) +
+      smooth([
+        [-18.6, -9.4],
+        [-15.6, -8.2],
+        [-13.2, -10],
+        [-10.8, -9.8],
+        [-10.2, -13],
+        [-11.6, -16.2],
+        [-15, -16.8],
+        [-18.4, -14.8],
+        [-19.6, -11.8],
+      ]),
+    tongue: smooth([
+      [-30, -1.2],
+      [-22, -0.6],
+      [-18.6, -1.6],
+      [-17.2, -3.8],
+      [-17.6, -6.6],
+      [-20, -9.6],
+      [-30, -10, true],
+    ]),
     mouth: `M${Q(-23, 9.5)}H${f1(XZ(3))}V${f1(YR(-9.5))}H${f1(XZ(-23))}Z`,
     teeth:
       smooth([
@@ -261,13 +295,18 @@ export const MP_STATIC = (() => {
   };
 })();
 
+/** 唇の動き: 開き h [mm] のときの、すき間の半分と、先がカップの側へずれる長さ [mm] */
+export const lipMove = (h: number): { g: number; sw: number } => ({
+  g: Math.max(0, h) / 2,
+  sw: Math.max(-0.3, Math.min(1.2, (h - 0.3) * 1.2)),
+});
+
 /** 唇の形: 開き h [mm] と、外への振れ sw [mm]（開くときはカップの側へ） */
 export function lipShapes(
   h: number,
   opening: boolean,
-): { tissue: string; red: string; jet: string; arrow: string; dim: string } {
-  const g = Math.max(0, h) / 2,
-    sw = Math.max(-0.3, Math.min(1.2, (h - 0.3) * 1.2)),
+): { tissue: string; red: string; mouth: string; jet: string; arrow: string; dim: string } {
+  const { g, sw } = lipMove(h),
     zt = 2.2 + sw;
   const cupSide: [number, number, boolean?][] = [
     [zt, g],
@@ -316,14 +355,32 @@ export function lipShapes(
   const mir = (pts: [number, number, boolean?][], dz: number, zMin: number) =>
     pts.map(([z, r, c]) => [z < zMin && !c ? z + dz : z, -r, c] as [number, number, boolean?]);
   const x = XZ(zt + 0.6),
+    /* 口の中は、唇の裏に隠れる所まで（g + 0.8）、唇の先の手前まで塗る */
+    m = f1(YR(g + 0.8)),
+    m2 = f1(YR(-g - 0.8)),
     y1 = YR(g + 1.2),
     y2 = YR(-g - 1.2),
     d = opening ? 1 : -1;
   return {
     tissue: smooth(faceU) + smooth(mir(faceU, -1.8, -8)),
     red: smooth(redU) + smooth(mir(redU, -1.2, -6)),
+    mouth: `M${Q(-23, 9.5)}H${f1(XZ(-3))}V${m}H${f1(XZ(zt - 0.35))}V${m2}H${f1(XZ(-3))}V${f1(YR(-9.5))}H${f1(XZ(-23))}Z`,
     jet: g > 0.05 ? `M${Q(zt - 1, 0)}H${f1(XZ(zt + 7))}` : 'M0 0',
     arrow: `M${P(x - 6 * d, y1 + 4 * d)}L${P(x + 3 * d, y1 - 3)}M${P(x - 6 * d, y2 - 4 * d)}L${P(x + 3 * d, y2 + 3)}`,
     dim: `M${Q(zt + 0.2, g)}H${f1(XZ(zt + 4))}M${Q(zt + 0.2, -g)}H${f1(XZ(zt + 4))}`,
   };
 }
+
+/**
+ * 奥の半分の唇の面にする輪郭（深さ z、軸からの距離 r、動き方）。lipShapes の切り口の、開きもずれも 0 の形。
+ * 動き方は、1 までが先のずれに付いて動く割合、1 を超えた分がすき間に付いて動く割合
+ */
+export const LIP_FACE: readonly (readonly [number, number, number])[] = [
+  [2.2, 0.02, 2],
+  [2.0, 0.7, 2],
+  [1.7, 2.0, 1],
+  [1.6, 3.6, 0.4],
+  [1.0, 5.5, 0],
+  [0.66, 7.4, 0],
+  [0.55, 8.1, 0],
+];
