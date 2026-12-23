@@ -2,7 +2,7 @@
  * ウインカーとハザードの絵: 一時停止の標識のある T 字路の手前で止まった車を後ろ斜め上から（2026-11-29 の案 a、ユーザーの判断）。1 m = 36 px。
  * 運転席は拡大の丸に、運転する人の肩越しに前を見た絵で描く
  */
-import { f1, f3, isoAt, type Pt, palette, seg, type Vec3 } from './iso';
+import { f1, f3, isoAt, type Pt, palette, seg, type Vec3 } from '@lib/gfx/iso';
 import { type Kit, q, qa, type Scene } from './kit';
 import { carAlongY, magCss, magnifier } from './parts';
 

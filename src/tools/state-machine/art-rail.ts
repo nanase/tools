@@ -5,8 +5,9 @@
  * 左側通行なので +X へ進む電車は手前の線路（Y +1.9）、−X へ進む電車は奥の線路（Y −1.9）を通る。
  * +Y へ進む車は X < 0 の車線、−Y へ進む車は X > 0 の車線を通る
  */
+
+import { f1, f3, isoAt, type Pt, palette, type Vec3 } from '@lib/gfx/iso';
 import { parkMillerStep } from '@lib/num/rng';
-import { f1, f3, isoAt, type Pt, palette, type Vec3 } from './iso';
 import { type Kit, q, qa, type Scene } from './kit';
 import { carAlongY, type DepthItem, depthCmp, magCss, magnifier } from './parts';
 

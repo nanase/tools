@@ -1,12 +1,12 @@
 /**
- * 場面の絵の斜め上からの投影（30° のアイソメトリック、1 m = 22 px）と、面を塗り分けた箱・円柱・面の上の絵の補助。
- * 2026-11-28 に押しボタン式信号機の絵の案 b として選ばれた描き方（design/pages/state-machine.md の「場面の絵」）。
+ * 斜め上からの投影（30° のアイソメトリック）と、面を塗り分けた箱・円柱・面の上の絵の補助。SVG の文字列を返す。
+ * ステートマシンの場面の絵（design/pages/state-machine.md の「場面の絵」）とコンセントの電圧の配線図で使う。
  * 格子は X が左下へ、Y が右下へ、Z が上。箱の見える面は上（明るい）・+X の面（中）・+Y の面（暗い）
  */
 
 export type Pt = readonly [number, number];
 
-/** 1 m の大きさ [px] */
+/** iso() での 1 m の大きさ [px] */
 const S = 22;
 export const CX = S * Math.cos(Math.PI / 6);
 export const CY = S / 2;
@@ -27,14 +27,19 @@ export function iso(ox: number, oy: number) {
 
 /**
  * 1 m を s [px] にした投影の補助一式。見せたい物の大きさが場面ごとに違う（改札は 40 px、洗濯機は 290 px）ため、
- * 向きと面の塗り分けは iso と同じにして大きさだけ変える
+ * 向きと面の塗り分けは iso と同じにして大きさだけ変える。
+ * dir が −1 なら左右を反対にする（X が右下へ、Y が左下へ）
  */
-export function isoAt(ox: number, oy: number, s: number) {
+export function isoAt(ox: number, oy: number, s: number, dir: 1 | -1 = 1) {
   const cx = s * Math.cos(Math.PI / 6),
-    cy = s / 2;
-  const pt = (X: number, Y: number, Z = 0): Pt => [ox - (X - Y) * cx, oy + (X + Y) * cy - Z * s];
+    cy = s / 2,
+    dx = dir * cx,
+    dy = dir * cy,
+    /* 円柱の左の面と右の面 */
+    [left, right] = dir > 0 ? ['fx', 'fy'] : ['fy', 'fx'];
+  const pt = (X: number, Y: number, Z = 0): Pt => [ox - (X - Y) * dx, oy + (X + Y) * cy - Z * s];
   /** 向き（m）を画面の上の向き（px）へ */
-  const vec = (X: number, Y: number, Z = 0): Pt => [-(X - Y) * cx, (X + Y) * cy - Z * s];
+  const vec = (X: number, Y: number, Z = 0): Pt => [-(X - Y) * dx, (X + Y) * cy - Z * s];
   /** 水平な面 */
   const top = (cls: string, x0: number, y0: number, x1: number, y1: number, z = 0): string =>
     pa(cls, [pt(x0, y0, z), pt(x1, y0, z), pt(x1, y1, z), pt(x0, y1, z)]);
@@ -47,15 +52,17 @@ export function isoAt(ox: number, oy: number, s: number) {
   /** 箱。m は材質（MAT のキー） */
   const box = (m: string, x0: number, y0: number, z0: number, x1: number, y1: number, z1: number): string =>
     qY(`${m} fy`, y1, x0, x1, z0, z1) + qX(`${m} fx`, x1, y0, y1, z0, z1) + top(`${m} ft`, x0, y0, x1, y1, z1);
-  /** +X を向く面の上に平らな絵を描く行列（単位は m、v は下へ、u は +Y へ） */
-  const mX = (x: number, y: number, z: number): string => {
+  /** +X を向く面の上に平らな絵を描く行列（単位は k [m]、v は下へ、u は画面の右へ） */
+  const mX = (x: number, y: number, z: number, k = 1): string => {
     const [e, f] = pt(x, y, z);
-    return `matrix(${f3(cx)} ${f3(cy)} 0 ${s} ${f1(e)} ${f1(f)})`;
+    return `matrix(${f3(cx * k)} ${f3(dy * k)} 0 ${f3(s * k)} ${f1(e)} ${f1(f)})`;
   };
-  /** +Y を向く面の上に平らな絵を描く行列（u は −X へ） */
+  /** +X を向く面の上で、(x, y, z) から画面の右へ u、下へ v 進んだ点 */
+  const on = (x: number, y: number, z: number, u: number, v: number): Pt => pt(x, y + u * dir, z - v);
+  /** +Y を向く面の上に平らな絵を描く行列（u は画面の右へ） */
   const mY = (x: number, y: number, z: number): string => {
     const [e, f] = pt(x, y, z);
-    return `matrix(${f3(cx)} ${f3(-cy)} 0 ${s} ${f1(e)} ${f1(f)})`;
+    return `matrix(${f3(cx)} ${f3(-dy)} 0 ${s} ${f1(e)} ${f1(f)})`;
   };
   /** 斜めの面にも描ける行列。o は原点、du・dv は u・v の 1 単位ぶんの向き [m] */
   const mW = (o: Vec3, du: Vec3, dv: Vec3): string => {
@@ -64,19 +71,41 @@ export function isoAt(ox: number, oy: number, s: number) {
       b = vec(...dv);
     return `matrix(${f3(a[0])} ${f3(a[1])} ${f3(b[0])} ${f3(b[1])} ${f1(e)} ${f1(f)})`;
   };
+  /** 水平な円の、画面での横と縦の半径 */
+  const round = (r: number): Pt => [Math.sqrt(1.5) * r * s, Math.SQRT1_2 * r * s];
+  /** 立てた円錐台。r0 は下の半径、r1 は上の半径 */
+  const cone = (m: string, x: number, y: number, r0: number, r1: number, z0: number, z1: number): string => {
+    const [px, yb] = pt(x, y, z0),
+      yt = pt(x, y, z1)[1],
+      [w0, h0] = round(r0),
+      [w1, h1] = round(r1);
+    return (
+      `<path class="${m} ${left}" d="M${f1(px - w1)} ${f1(yt)}L${f1(px - w0)} ${f1(yb)}A${f1(w0)} ${f1(h0)} 0 0 0 ${f1(px)} ${f1(yb + h0)}V${f1(yt)}Z"/>` +
+      `<path class="${m} ${right}" d="M${f1(px)} ${f1(yt)}V${f1(yb + h0)}A${f1(w0)} ${f1(h0)} 0 0 0 ${f1(px + w0)} ${f1(yb)}L${f1(px + w1)} ${f1(yt)}Z"/>` +
+      `<ellipse class="${m} ft" cx="${f1(px)}" cy="${f1(yt)}" rx="${f1(w1)}" ry="${f1(h1)}"/>`
+    );
+  };
   /** 立てた円柱 */
   const cyl = (m: string, x: number, y: number, r: number, z0: number, z1: number): string => {
     const [px, yb] = pt(x, y, z0),
       yt = pt(x, y, z1)[1],
-      w = Math.sqrt(1.5) * r * s,
-      h = Math.SQRT1_2 * r * s;
+      [w, h] = round(r);
     return (
-      `<path class="${m} fx" d="M${f1(px - w)} ${f1(yt)}V${f1(yb)}A${f1(w)} ${f1(h)} 0 0 0 ${f1(px)} ${f1(yb + h)}V${f1(yt)}Z"/>` +
-      `<path class="${m} fy" d="M${f1(px)} ${f1(yt)}V${f1(yb + h)}A${f1(w)} ${f1(h)} 0 0 0 ${f1(px + w)} ${f1(yb)}V${f1(yt)}Z"/>` +
+      `<path class="${m} ${left}" d="M${f1(px - w)} ${f1(yt)}V${f1(yb)}A${f1(w)} ${f1(h)} 0 0 0 ${f1(px)} ${f1(yb + h)}V${f1(yt)}Z"/>` +
+      `<path class="${m} ${right}" d="M${f1(px)} ${f1(yt)}V${f1(yb + h)}A${f1(w)} ${f1(h)} 0 0 0 ${f1(px + w)} ${f1(yb)}V${f1(yt)}Z"/>` +
       `<ellipse class="${m} ft" cx="${f1(px)}" cy="${f1(yt)}" rx="${f1(w)}" ry="${f1(h)}"/>`
     );
   };
-  return { s, cx, cy, pt, vec, dd, pa, top, qY, qX, box, mX, mY, mW, cyl };
+  /** 点の列をつないだ、閉じない折れ線の d */
+  const path = (ps: readonly Vec3[]): string =>
+    `M${ps
+      .map((p) =>
+        pt(...p)
+          .map(f1)
+          .join(' '),
+      )
+      .join('L')}`;
+  return { s, dir, cx, cy, pt, vec, dd, pa, top, qY, qX, box, mX, on, mY, mW, cone, cyl, path };
 }
 
 /** 投影の補助一式（iso・isoAt の戻り値） */
@@ -87,7 +116,7 @@ export const seg = (cls: string, a: Pt, b: Pt): string =>
 
 /**
  * 色の変数と、材質の面の塗りの CSS。mat は材質ごとに「上 +X +Y」の 3 色を明るいテーマと暗いテーマで、
- * one は 1 色の変数を明るい・暗いで持つ。セレクタは P（.sc-<場面の id>）の中だけに効く
+ * one は 1 色の変数を明るい・暗いで持つ。P の中だけに効く
  */
 export function palette(
   P: string,

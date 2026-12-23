@@ -3,7 +3,7 @@
  * 場面ごとに違う所（丸の中に何を描くか・印の形・当たり判定の包み方・原点と大きさ）は呼ぶ側に残し、
  * 同じ式で組んでいた所だけをここへまとめる。どの部品も、前の出力と一字も変えない
  */
-import { f1, type Iso, type Pt, seg } from './iso';
+import { f1, type Iso, type Pt, seg } from '@lib/gfx/iso';
 
 /** 拡大の丸: 中心・半径・倍率（倍率は中身を拡大して見せる丸だけ） */
 export interface Lens {

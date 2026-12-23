@@ -2,7 +2,7 @@
  * 自動販売機の絵: 歩道の自動販売機と買う人（2026-11-29 の案 b、ユーザーの判断）。1 m = 52 px。
  * 拡大の丸に投入口の前の手もとを描き、硬貨は手のひらから入れる。機械の正面は +X（左下）を向く
  */
-import { f1, f3, isoAt, type Pt, palette, seg } from './iso';
+import { f1, f3, isoAt, type Pt, palette, seg } from '@lib/gfx/iso';
 import { type Kit, q, qa, type Scene } from './kit';
 import { magCss, magnifier } from './parts';
 

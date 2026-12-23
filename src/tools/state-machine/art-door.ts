@@ -2,7 +2,7 @@
  * 自動ドアの絵: 歩道から見た店の入口（2026-11-28 の案 a、ユーザーの判断）。1 m = 48 px で来る人ごと見せる。
  * 格子は X が左下へ（店の正面に沿う）、Y が右下へ（店から歩道へ）、Z が上。店の正面は Y = 0 の面
  */
-import { f1, f3, isoAt, palette, seg } from './iso';
+import { f1, f3, isoAt, palette, seg } from '@lib/gfx/iso';
 import { type Kit, q, qa, type Scene } from './kit';
 import { walker, walkerCss } from './parts';
 

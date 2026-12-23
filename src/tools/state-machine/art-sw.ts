@@ -4,7 +4,7 @@
  * 投影は押しボタン式信号機と同じアイソメトリック 30° を、本体の上の縁が奥を向くように 45° 回した向き。
  * 単位は mm で、u は右、v は手前（下）、z は上
  */
-import { dd, f1, f3, type Pt, pa, palette } from './iso';
+import { dd, f1, f3, type Pt, pa, palette } from '@lib/gfx/iso';
 import { type Kit, q, qa, type Scene } from './kit';
 import { hull } from './parts';
 

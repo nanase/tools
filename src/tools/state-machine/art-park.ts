@@ -3,7 +3,7 @@
  * 格子は X が左下へ、Y が右下へ、Z が上。車は −Y へ（左上へ）進んで入る。運転席は右（−X の側）なので、
  * 発券機とゲートは車線の −X の側の島に置き、発券口は +X（車の側。こちらから見える）を向ける
  */
-import { f1, isoAt, type Pt, palette, type Vec3 } from './iso';
+import { f1, isoAt, type Pt, palette, type Vec3 } from '@lib/gfx/iso';
 import { type Kit, q, qa, type Scene } from './kit';
 import { carAlongY, type DepthItem, depthCmp, magCss, magnifier } from './parts';
 

@@ -3,7 +3,7 @@
  * 後ろ斜め上から見て（1 cm = 9 px）、シャッターボタンは拡大の丸（1 cm = 40 px）で見せる。
  * 単位は cm。X は左下へ、Y は右下へ、Z は上。レンズは −X（右上）へ向き、背面 +X に液晶、右手側 +Y にグリップがある
  */
-import { f1, f3, type Iso, isoAt, type Pt, palette, seg } from './iso';
+import { f1, f3, type Iso, isoAt, type Pt, palette, seg } from '@lib/gfx/iso';
 import { type Kit, q, qa, type Scene } from './kit';
 import { hull, magCss, magnifier } from './parts';
 
