@@ -1,8 +1,9 @@
 /**
  * timer555 の計算の固定。model（非安定の式と波形の SVG パス）・sim（指数関数で進める時間発展と測定）・
- * circuits（応用回路 9 種の環境・式の時間・各所の電圧と電流）・schematic（回路図の SVG と電流の枝・線分の分割）・
+ * circuits（応用回路 9 種の環境・式の時間・各所の電圧と電流）・schematic（回路図の SVG と電流の枝）・board/segments（枝を線分に分ける）・
  * flow（粒の速さ pxPerSec だけ）。FlowView は DOM を書き換えるクラスなので対象外。client・params も対象外
  */
+import { type Branch, type Seg, segments } from '../../../src/tools/timer555/board/segments';
 import {
   CIR,
   CIRCUITS,
@@ -19,14 +20,7 @@ import {
 } from '../../../src/tools/timer555/circuits';
 import { pxPerSec } from '../../../src/tools/timer555/flow';
 import { type In, solve, steady, wave } from '../../../src/tools/timer555/model';
-import {
-  type Branch,
-  drawCircuit,
-  type Pt,
-  type Seg,
-  SHAPE_KEYS,
-  segments,
-} from '../../../src/tools/timer555/schematic';
+import { drawCircuit, type Pt, SHAPE_KEYS } from '../../../src/tools/timer555/schematic';
 import { Sim } from '../../../src/tools/timer555/sim';
 import { type Scenes, str } from '../support';
 

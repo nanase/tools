@@ -8,10 +8,11 @@
 /* 計算結果の下の「波形から」 */
 .t5-ms{color:var(--ch2)}
 
-/* 回路図の色: --t5-v0 は 0 V、--t5-v1 は VCC（灰 → 黄緑）。--t5-pt は電流の粒、--t5-led は点いた LED */
+/* 平面の回路図（WebGL2 で立体の図を描けない間に使う）と、その凡例の色: --t5-v0 は 0 V、--t5-v1 は VCC（灰 → 黄緑）。--t5-pt は電流の粒、--t5-led は点いた LED */
 :root{--t5-v0:#a3abb1;--t5-v1:#5d9e00;--t5-pt:#ffcc00;--t5-ptk:#5a4300;--t5-led:#f0452a}
 @media (--dark){:root{--t5-v0:#566069;--t5-v1:#a8e04a;--t5-pt:#ffd84a;--t5-ptk:#1d1600;--t5-led:#ff5a3c}}
 
+.t5-fig:not(.t5-flat)>.t5-sch,.t5-flat>.t5-rig{display:none}
 .t5-sch{max-width:600px;user-select:none;-webkit-user-select:none;touch-action:pinch-zoom}
 .t5-w{fill:none;stroke:var(--t5-v0);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .t5-pl{stroke-width:3.2}
@@ -31,6 +32,29 @@
 .t5-pot{cursor:grab}
 .t5-pot:active{cursor:grabbing}
 
+/* 立体の回路図。基板・部品・文字の色はテーマで変えない */
+.t5-rig{position:relative;max-width:600px;margin:0 auto;aspect-ratio:399/300;border-radius:7px;overflow:hidden;background:var(--inset);box-shadow:inset 0 0 0 1px var(--line)}
+.t5-wait{background:#1c3a5e}
+.t5-rig>canvas,.t5-hits{position:absolute;inset:0;width:100%;height:100%}
+.t5-rig>canvas{pointer-events:none}
+.t5-hits{touch-action:none;cursor:grab;border-radius:7px;user-select:none;-webkit-user-select:none}
+.t5-hits:focus-visible{outline:2px solid #ffa56e;outline-offset:-3px}
+.t5-hits.t5-turn{cursor:grabbing}
+.t5-hits .t5-hit:is(:hover,:focus-visible){stroke:#ffa56e}
+.t5-vb{position:absolute;right:8px;bottom:8px;display:flex;gap:4px}
+.t5-vb button{display:grid;place-items:center;min-width:28px;height:28px;padding:0 9px;border:1px solid rgb(255 255 255/.22);border-radius:6px;background:#13263d;color:#e8eef4;font:500 12px/1 var(--sans);cursor:pointer}
+.t5-vb button[aria-label]{padding:0}
+.t5-vb button:hover{background:#0c1a2c}
+.t5-vb button:disabled{display:none}
+.t5-vb svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+/* 右上は、どの回路でも配線の上に空きがある */
+.t5-hint{position:absolute;right:11px;top:7px;margin:0;color:#b9c7d5;font-size:11.5px;line-height:1.3;pointer-events:none;transition:opacity .3s}
+.t5-off{opacity:0}
+.t5-ht1{display:none}
+/* 指では 2 本指で拡大できるので、配線に重なる拡大のボタンを出さない */
+@media (pointer:coarse){.t5-hm,.t5-vb button[aria-label]{display:none}.t5-ht1{display:inline}.t5-hint{font-size:11px;top:4px}}
+.t5-msg{margin:8px 0 0;font-size:12.5px;line-height:1.6;color:var(--ink-2);text-align:center}
+
 /* 再生・速さ・電源 */
 .t5-tp{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:10px}
 .t5-rate{margin-left:auto;font-size:12px;color:var(--ink-3);text-align:right}
@@ -46,5 +70,7 @@
 /* 凡例 */
 .t5-lg{margin-top:6px}
 .t5-lgv{display:inline-block;width:40px;height:5px;margin-right:6px;border-radius:3px;background:linear-gradient(90deg,var(--t5-v0),var(--t5-v1));vertical-align:middle}
+/* 立体の図の配線の色（board/stage.ts の V0・V1） */
+.t5-fig:not(.t5-flat)~.t5-lg .t5-lgv{background:linear-gradient(90deg,#8796a6,#b2e84c)}
 .t5-lgp{display:inline-block;width:8px;height:8px;margin-right:5px;border-radius:50%;background:var(--t5-pt);box-shadow:0 0 0 1px var(--t5-ptk);vertical-align:middle}
 .t5-lgh{color:var(--ink-3)}

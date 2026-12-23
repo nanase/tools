@@ -1767,7 +1767,7 @@
   ],
   btns: ["pw"],
   ids: ["t5g-r1", "t5g-vr", "t5g-c1", "s-r2", "s-r1", "s-c1", "s-vcc", "t5-sw", "t5g-ccv", "t5g-rl", "t5g-led", "led"],
-  len: 5323,
+  len: 5372,
   nets: ["c", "cv", "dis", "gnd", "la", "out", "pl", "pr", "rail", "src"],
   pot: {
     a: 80,
@@ -1788,7 +1788,7 @@
     shared: 16,
     total: 1278.5
   },
-  svg: "5323 chars sha bc43fd9b7f11 \"<path class=\\\"t5-w\\\" data-n=\\\"rail\\\" d=\\\"M54 24H254V90M210 24V90M100 24V40\\\"/>\\n<path c\""
+  svg: "5372 chars sha 0f2bf74d139b \"<path class=\\\"t5-w\\\" data-n=\\\"rail\\\" d=\\\"M54 24H254V90M210 24V90M100 24V40\\\"/>\\n<path c\""
 }
 
 ## schematic/alt 図
@@ -1864,7 +1864,7 @@
     "t5g-led",
     "led"
   ],
-  len: 4993,
+  len: 5042,
   nets: ["c", "cv", "dis", "gnd", "la", "out", "rail", "src"],
   pot: {
     a: 266,
@@ -1885,7 +1885,7 @@
     shared: 11,
     total: 1084.5
   },
-  svg: "4993 chars sha 4cdc49bedacb \"<path class=\\\"t5-w\\\" data-n=\\\"rail\\\" d=\\\"M54 24H254V90M210 24V90M100 24V40\\\"/><path cl\""
+  svg: "5042 chars sha 6fcf93cebb55 \"<path class=\\\"t5-w\\\" data-n=\\\"rail\\\" d=\\\"M54 24H254V90M210 24V90M100 24V40\\\"/><path cl\""
 }
 
 ## schematic/dark 図
@@ -2001,7 +2001,7 @@
   ],
   btns: ["pw"],
   ids: ["t5g-vr", "s-vin", "s-vcc", "t5-sw", "t5g-ccv", "t5g-rl", "t5g-led", "led"],
-  len: 3821,
+  len: 3870,
   nets: ["cv", "gnd", "in", "la", "out", "rail", "src"],
   pot: {
     a: 226,
@@ -2022,7 +2022,7 @@
     shared: 2,
     total: 934.5
   },
-  svg: "3821 chars sha d1c22fee2e91 \"<path class=\\\"t5-w\\\" data-n=\\\"rail\\\" d=\\\"M54 24H254V90M210 24V90M100 24V50\\\"/><linearG\""
+  svg: "3870 chars sha 3c774a76b49b \"<path class=\\\"t5-w\\\" data-n=\\\"rail\\\" d=\\\"M54 24H254V90M210 24V90M100 24V50\\\"/><linearG\""
 }
 
 ## schematic/つまみで変わる図
@@ -2037,7 +2037,7 @@
         b: 140,
         k: "pos"
       },
-      svg: "5317 chars sha 291064dda94d \"<path class=\\\"t5-w\\\" data-n=\\\"rail\\\" d=\\\"M54 24H254V90M210 24V90M100 24V40\\\"/>\\n<path c\""
+      svg: "5366 chars sha 1e06651af3a4 \"<path class=\\\"t5-w\\\" data-n=\\\"rail\\\" d=\\\"M54 24H254V90M210 24V90M100 24V40\\\"/>\\n<path c\""
     },
     {
       branches: 5,
@@ -2047,7 +2047,7 @@
         b: 140,
         k: "pos"
       },
-      svg: "5323 chars sha bc43fd9b7f11 \"<path class=\\\"t5-w\\\" data-n=\\\"rail\\\" d=\\\"M54 24H254V90M210 24V90M100 24V40\\\"/>\\n<path c\""
+      svg: "5372 chars sha 0f2bf74d139b \"<path class=\\\"t5-w\\\" data-n=\\\"rail\\\" d=\\\"M54 24H254V90M210 24V90M100 24V40\\\"/>\\n<path c\""
     },
     {
       branches: 5,
@@ -2057,7 +2057,7 @@
         b: 140,
         k: "pos"
       },
-      svg: "5323 chars sha da5b26e362ef \"<path class=\\\"t5-w\\\" data-n=\\\"rail\\\" d=\\\"M54 24H254V90M210 24V90M100 24V40\\\"/>\\n<path c\""
+      svg: "5372 chars sha 0cc86ae11c47 \"<path class=\\\"t5-w\\\" data-n=\\\"rail\\\" d=\\\"M54 24H254V90M210 24V90M100 24V40\\\"/>\\n<path c\""
     }
   ],
   schmitt: [
@@ -2069,7 +2069,7 @@
         b: 54,
         k: "vin"
       },
-      svg: "3821 chars sha 262ccad5c72e \"<path class=\\\"t5-w\\\" data-n=\\\"rail\\\" d=\\\"M54 24H254V90M210 24V90M100 24V50\\\"/><linearG\""
+      svg: "3870 chars sha e4c2032abc3c \"<path class=\\\"t5-w\\\" data-n=\\\"rail\\\" d=\\\"M54 24H254V90M210 24V90M100 24V50\\\"/><linearG\""
     },
     {
       branches: 2,
@@ -2079,7 +2079,7 @@
         b: 54,
         k: "vin"
       },
-      svg: "3821 chars sha d1c22fee2e91 \"<path class=\\\"t5-w\\\" data-n=\\\"rail\\\" d=\\\"M54 24H254V90M210 24V90M100 24V50\\\"/><linearG\""
+      svg: "3870 chars sha 3c774a76b49b \"<path class=\\\"t5-w\\\" data-n=\\\"rail\\\" d=\\\"M54 24H254V90M210 24V90M100 24V50\\\"/><linearG\""
     },
     {
       branches: 2,
@@ -2089,7 +2089,7 @@
         b: 54,
         k: "vin"
       },
-      svg: "3816 chars sha 600c4b2a4499 \"<path class=\\\"t5-w\\\" data-n=\\\"rail\\\" d=\\\"M54 24H254V90M210 24V90M100 24V50\\\"/><linearG\""
+      svg: "3865 chars sha a87d9c25aaf6 \"<path class=\\\"t5-w\\\" data-n=\\\"rail\\\" d=\\\"M54 24H254V90M210 24V90M100 24V50\\\"/><linearG\""
     },
     {
       branches: 2,
@@ -2099,7 +2099,7 @@
         b: 54,
         k: "vin"
       },
-      svg: "3816 chars sha 600c4b2a4499 \"<path class=\\\"t5-w\\\" data-n=\\\"rail\\\" d=\\\"M54 24H254V90M210 24V90M100 24V50\\\"/><linearG\""
+      svg: "3865 chars sha a87d9c25aaf6 \"<path class=\\\"t5-w\\\" data-n=\\\"rail\\\" d=\\\"M54 24H254V90M210 24V90M100 24V50\\\"/><linearG\""
     }
   ],
   vco: [
@@ -2111,7 +2111,7 @@
         b: 242,
         k: "cv"
       },
-      svg: "4993 chars sha 96260eda458f \"<path class=\\\"t5-w\\\" data-n=\\\"rail\\\" d=\\\"M54 24H254V90M210 24V90M100 24V40\\\"/><path cl\""
+      svg: "5042 chars sha 3e4366158067 \"<path class=\\\"t5-w\\\" data-n=\\\"rail\\\" d=\\\"M54 24H254V90M210 24V90M100 24V40\\\"/><path cl\""
     },
     {
       branches: 6,
@@ -2121,7 +2121,7 @@
         b: 242,
         k: "cv"
       },
-      svg: "4993 chars sha 4cdc49bedacb \"<path class=\\\"t5-w\\\" data-n=\\\"rail\\\" d=\\\"M54 24H254V90M210 24V90M100 24V40\\\"/><path cl\""
+      svg: "5042 chars sha 6fcf93cebb55 \"<path class=\\\"t5-w\\\" data-n=\\\"rail\\\" d=\\\"M54 24H254V90M210 24V90M100 24V40\\\"/><path cl\""
     },
     {
       branches: 6,
@@ -2131,7 +2131,7 @@
         b: 242,
         k: "cv"
       },
-      svg: "4983 chars sha f5d73fe4df99 \"<path class=\\\"t5-w\\\" data-n=\\\"rail\\\" d=\\\"M54 24H254V90M210 24V90M100 24V40\\\"/><path cl\""
+      svg: "5032 chars sha 10c43aaacd0e \"<path class=\\\"t5-w\\\" data-n=\\\"rail\\\" d=\\\"M54 24H254V90M210 24V90M100 24V40\\\"/><path cl\""
     }
   ],
   vcoVcc: {
@@ -2142,7 +2142,7 @@
       b: 242,
       k: "cv"
     },
-    svg: "4993 chars sha 20f031189eaf \"<path class=\\\"t5-w\\\" data-n=\\\"rail\\\" d=\\\"M54 24H254V90M210 24V90M100 24V40\\\"/><path cl\""
+    svg: "5042 chars sha 39641c943cc8 \"<path class=\\\"t5-w\\\" data-n=\\\"rail\\\" d=\\\"M54 24H254V90M210 24V90M100 24V40\\\"/><path cl\""
   }
 }
 
