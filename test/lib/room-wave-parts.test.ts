@@ -30,6 +30,13 @@ describe('楽器のページの残響の枠・波形の枠', () => {
     }
   });
 
+  it('波形の枠を持たないオルゴールも、残響の枠は部品を使う', () => {
+    const s = read('pages/music-box.astro');
+    expect(s).not.toMatch(/hid="hd-room"/);
+    expect(s).toContain('<RoomPanel ');
+    expect(readTool('music-box')).toContain('bindRoom(');
+  });
+
   it('波形の表示（#w-t1・#s-t1）はページで描かず、WaveView に任せる', () => {
     for (const p of PAGES) {
       const s = readTool(p);

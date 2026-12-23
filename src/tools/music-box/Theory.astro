@@ -1,0 +1,102 @@
+---
+import Cite from '@components/Cite.astro';
+import Refs from '@components/Refs.astro';
+import type { RefItem } from '@lib/page/cite';
+import { FULL } from './machine';
+import { BAR_RATIO, FAN_RATIO } from './shapes';
+
+const REFS: readonly RefItem[] = [
+  {
+    for: '音域・ピンの間隔・1 周の時間・同じ音の歯',
+    src: '田代 和夫「オルゴールの編曲」, 日本音響学会誌, Vol.45 No.2, 1989',
+    url: 'https://www.jstage.jst.go.jp/article/jasj/45/2/45_KJ00001455638/_pdf',
+  },
+  {
+    for: '音の波形・減衰・調律の誤差',
+    src: '三柳 満隆 ほか「オルゴール生産工程における曲目の自動認識」, 計測自動制御学会論文集, Vol.19 No.5, 1983',
+    url: 'https://www.jstage.jst.go.jp/article/sicetr1965/19/5/19_5_400/_pdf',
+  },
+  {
+    for: '歯車の歯数・ぜんまい・羽根の働き',
+    src: '松永 泰弘, 渡辺 大地「ゼンマイ式オルゴールの動力で動くオートマタ教材の開発」, 日本産業技術教育学会誌, Vol.65 No.4, 2023',
+    url: 'https://www.jstage.jst.go.jp/article/jjste/65/4/65_289/_pdf',
+  },
+  {
+    for: '片持ち梁の振動数の式',
+    src: 'T. Irvine, Bending Frequencies of Beams, Rods, and Pipes, 2012',
+    url: 'http://www.vibrationdata.com/tutorials2/beam.pdf',
+  },
+  {
+    for: '先端におもりのある梁の、高い振動の比',
+    src: 'H. H. Mabie, C. B. Rogers, Transverse vibrations of double-tapered cantilever beams with end support and with end mass, JASA, Vol.55 No.5, 1974',
+    url: 'https://vtechworks.lib.vt.edu/bitstream/10919/52662/1/1974_Transverse_vibrations_double.pdf',
+  },
+  {
+    for: 'ダンパーの働き',
+    src: '三協精機製作所, US5973240A, 1999',
+    url: 'https://patents.google.com/patent/US5973240A/en',
+  },
+  {
+    for: '歯の寸法・おもりの材料',
+    src: '三協精機製作所, US4676135A, 1987',
+    url: 'https://patents.google.com/patent/US4676135A/en',
+  },
+  {
+    for: '鉛のおもり',
+    src: '名村 義人「小さな楽団 オルゴールの精密機構」, 精密工学会誌, Vol.66 No.9, 2000',
+    url: 'https://www.jstage.jst.go.jp/article/jjspe1986/66/9/66_9_1343/_pdf',
+  },
+  {
+    for: '箱の働き',
+    src: 'Oberlin College, Physics Demonstrations: Music Box',
+    url: 'https://www2.oberlin.edu/physics/catalog/demonstrations/waves/musicbox.html',
+  },
+];
+---
+<h3>歯の長さと音の高さ</h3>
+<p>歯は、根元を固定した細長い板です。長さ <math><mi>L</mi></math>、厚み <math><mi>h</mi></math> の板が揺れる速さは、次の式で決まります<Cite n={4} />。<math><mi>E</mi></math> は鋼の硬さを表すヤング率、<math><mi>ρ</mi></math> は密度です。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>f</mi><mo>=</mo><mfrac><msup><mn>1.875</mn><mn>2</mn></msup><mrow><mn>2</mn><mi>π</mi><msup><mi>L</mi><mn>2</mn></msup></mrow></mfrac><mi>h</mi><msqrt><mfrac><mi>E</mi><mrow><mn>12</mn><mi>ρ</mi></mrow></mfrac></msqrt></mrow></math>
+</div>
+<p>長さを半分にすると、音は 4 倍の高さ（2 オクターブ上）になります。幅は音の高さに関係しません。</p>
+
+<h3>おもりの重さ</h3>
+<p>厚み 0.35 mm の歯だけで 220 Hz のラを出すには、36 mm の長さが要ります。これでは小さな機械に入らないので、短い歯の先におもりを付けます。歯の質量を <math><mi>M</mi></math>、おもりの質量を <math><mi>m</mi></math> とすると、振動数はおおよそ次の値まで下がります<Cite n={4} />。</p>
+<div class="eqs">
+  <math display="block"><mrow><mi>f</mi><mo>≈</mo><mfrac><mn>1</mn><mrow><mn>2</mn><mi>π</mi></mrow></mfrac><msqrt><mfrac><mrow><mn>3</mn><mi>E</mi><mi>I</mi></mrow><mrow><mo stretchy="false">(</mo><mi>m</mi><mo>+</mo><mn>0.2235</mn><mi>M</mi><mo stretchy="false">)</mo><msup><mi>L</mi><mn>3</mn></msup></mrow></mfrac></msqrt></mrow></math>
+</div>
+<p><math><mi>I</mi></math> は断面の形で決まる曲がりにくさで、幅 <math><mi>b</mi></math> の板では <math><mrow><mi>b</mi><msup><mi>h</mi><mn>3</mn></msup><mo>/</mo><mn>12</mn></mrow></math> です。厚みが標準の 0.35 mm のとき、このページの 220 Hz の歯は長さ 20 mm で、歯の約 2 倍の質量（0.1 g）のおもりが付きます。</p>
+
+<h3>音色</h3>
+<p>歯をはじくと、いちばん低い振動と、それより高い振動が同時に起きます。弦では高い振動がほぼ 2 倍、3 倍と並びますが、歯では整数倍になりません。おもりのない歯で 6.27 倍と 17.55 倍、歯と同じ質量のおもりが付くと 10.4 倍と 32.7 倍です<Cite n={5} />。</p>
+<p>高い振動は弱く、早く消えます。そのあとは 1 つの高さの澄んだ音が残ります<Cite n={2} />。</p>
+<p>おもりの付いた歯を、音の高さを変えずに厚くすると、重いおもりが要ります。そのため高い振動はさらに高く、弱くなります。おもりのない高い歯は、長くなるだけで音色は変わりません。ピンが当たる位置を先から離すと、位置によって高い振動の強さが変わります。その振動で動かない点（節）に当たると、ほとんど混じりません。</p>
+
+<h3>残響</h3>
+<p>部屋の中では、オルゴールから直接届く音に、壁や天井で跳ね返った音が重なります。2 つが同じ大きさになる距離が臨界距離 <math><msub><mi>r</mi><mtext>c</mtext></msub></math> で、これより遠いと跳ね返った音のほうが大きくなります。聴く位置を <math><mi>r</mi></math> とすると、直接音に対する残響音の大きさは <math><mrow><mi>r</mi><mo>/</mo><msub><mi>r</mi><mtext>c</mtext></msub></mrow></math> 倍です。聴く位置を変えても、2 つを合わせた大きさはほぼ同じになるようにそろえています。</p>
+
+<h3>回る速さ</h3>
+<p>ぜんまいの筒が 1 周すると、円筒は {BAR_RATIO} 周します。円筒から羽根までは、歯車とウォームの 3 段で回転を速めます<Cite n={3} />。円筒が 1 周する間に羽根が回る数は、歯数の比を掛けて求めます。</p>
+<div class="eqs">
+  <math display="block"><mrow><mfrac><mn>46</mn><mn>8</mn></mfrac><mo>×</mo><mfrac><mn>38</mn><mn>6</mn></mfrac><mo>×</mo><mn>24</mn><mo>=</mo><mn set:html={String(FAN_RATIO)} /></mrow></math>
+</div>
+<p>円筒が 24 秒で 1 周するとき、羽根は 1 秒に約 36 回転します。羽根が受ける空気の抵抗は、速さのほぼ 2 乗に比例して増えます。そのため、ぜんまいの力が少し変わっても速さはあまり変わりません。</p>
+
+<h3>出典</h3>
+<Refs items={REFS} />
+
+<h3>このツールで決めたこと</h3>
+<ul class="tl">
+  <li>歯は 23 本で、選べる音は 220〜2793 Hz<Cite n={1} />。歯車の歯数は 18 本の歯の機械の値を使う<Cite n={3} /></li>
+  <li>1 周の時間は 24 秒を標準とする。23 本の歯の機械の実際の値は約 25 秒<Cite n={1} />。長い曲のために 60 秒まで延ばせるが、60 秒で回る実物は確認していない</li>
+  <li>同じ歯のピンは 6.3° 以上離れていれば鳴るとする。実物では 12〜20° が目安になる<Cite n={1} /></li>
+  <li>ぜんまいは筒の {FULL} 周分まで巻けるとし<Cite n={3} />、ほどけきる直前まで速さをほぼ一定にする。実物は鳴り始めから少しずつ遅くなる<Cite n={1} /></li>
+  <li>次のピンが触れる直前に歯の揺れを止めるダンパー<Cite n={6} />が付いた機種を想定する。小さな機械には、ダンパーのないものもある</li>
+  <li>標準の歯の厚み 0.35 mm、幅 0.82 mm、ピンの高さ、円筒の太さは、高級機の値<Cite n={7} />などを参考に決めた値</li>
+  <li>おもりは鉛とする<Cite n={8} />。ほかの金属を使う機種もある</li>
+  <li>音の減り方は、測定された波形<Cite n={2} />に近い値を選んだ。箱の響きは特定の箱を測ったものではない<Cite n={9} /></li>
+  <li>うなりは、振動数のわずかに違う 2 つの揺れを重ねて作る。深さと速さの標準の値は、このページで決めた</li>
+  <li>調律のずれは、歯ごとに決まった割合で高いほうか低いほうへずらす。図に出す振動数には含めない</li>
+  <li>残響は、部屋の寸法と吸音率から求めた残響時間で作る。部屋の寸法と吸音率は概数</li>
+  <li>歯の揺れは、目に見えるように大きくゆっくり描く</li>
+</ul>

@@ -361,8 +361,17 @@ const LIST = [
     t: 'ピアノのアクション',
     d: '鍵からハンマーまでの機構の動きをスローで追います',
     ic: 'pa',
-    r: ['piano', 'transmission', 'pendulum-clock', 'organ'],
+    r: ['piano', 'transmission', 'pendulum-clock', 'music-box'],
     k: 'piano action grand 機構 アクション 鍵 key ハンマー hammer ウィッペン wippen whippen ジャック jack レペティション repetition lever ナックル knuckle レットオフ let-off escapement エスケープメント ダブルエスケープメント double escapement ドロップ drop バックチェック back check ダンパー damper キャプスタン capstan 整調 regulation 連打 repetition 打弦 多体 multibody 接触 contact スロー slow motion hirschkorn',
+  },
+  {
+    id: 'music-box',
+    c: '楽器',
+    t: 'オルゴール',
+    d: 'ピンを打って作った曲をオルゴールの機械で鳴らします',
+    ic: 'mbx',
+    r: ['piano-action', 'pendulum-clock', 'piano', 'rhythm-machine'],
+    k: 'music box musical box オルゴル 自動演奏 mechanical music 円筒 シリンダ シリンダー cylinder ドラム drum ピン pin 櫛 櫛歯 comb 歯 振動弁 tooth teeth lamella 片持ち梁 cantilever はじく pluck 撥 ぜんまい ゼンマイ mainspring spring 巻きかぎ 調速機 ガバナ governor 羽根 fan fly ウォーム worm 歯車 gear ダンパー damper おもり 鉛 lead 共鳴箱 soundbox 倍音 モード合成 modal synthesis 作曲 編集 打ち込み MIDI ミディ smf 自分の曲 保存 音色 残響 reverb 主よ人の望みの喜びよ バッハ bach きらきら星 twinkle エリーゼのために für elise ベートーヴェン beethoven カノン canon パッヘルベル pachelbel 子守歌 lullaby ブラームス brahms オーディオ audio 音響モデル',
   },
   {
     id: 'violin',
@@ -952,7 +961,7 @@ const LIST = [
     t: '振り子時計',
     d: '置時計の歯車と振り子を歯の当たりまで動かします',
     ic: 'pcl',
-    r: ['transmission', 'piano-action', 'jjy', 'floppy'],
+    r: ['transmission', 'music-box', 'jjy', 'floppy'],
     k: '振り子時計 振子時計 pendulum clock 置時計 置き時計 mantel clock 掛け時計 柱時計 ボンボン時計 機械式時計 mechanical clock 脱進機 escapement アンクル anchor がんぎ車 escape wheel リコイル recoil グラハム graham デッドビート deadbeat ブロコ brocot 振り子 pendulum 振り角 円弧誤差 circular error ゼンマイ mainspring 香箱 barrel 8 日巻き eight-day 輪列 gear train 歯車 時打ち strike 数取り車 count wheel ゴング gong ハンマー 風切り fly 地震 earthquake 物理 physics',
   },
   {
