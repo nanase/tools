@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildRoom } from '../src/tools/reverb/model';
 import { OPEN, PRESETS, type Room, type Vec3 } from '../src/tools/reverb/room';
+import { gridOf } from '../src/tools/reverb/sheet-gl';
 import { FLOATS } from '../src/tools/reverb/solid';
 import { roomCamera, wallsOf } from '../src/tools/reverb/stage';
 
@@ -71,5 +72,15 @@ describe('残響の部屋の図', () => {
       if (x < -th || x > Lx + th || y < -th || y > Ly + th) out++;
     }
     expect(out).toBe(0);
+  });
+
+  it('波面の格子は、細長い部屋でも升目が正方形に近い', () => {
+    for (const [Lx, Ly] of [...DIMS, [4, 60, 3], [20, 50, 18]] as Vec3[]) {
+      const [nx, ny] = gridOf(Lx, Ly),
+        ratio = Lx / nx / (Ly / ny);
+      expect(ratio).toBeGreaterThan(0.8);
+      expect(ratio).toBeLessThan(1.25);
+      expect(nx * ny).toBeLessThan(1.02 * 320 ** 2);
+    }
   });
 });

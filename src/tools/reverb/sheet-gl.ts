@@ -60,6 +60,14 @@ void main(){
 const U = ['f', 'n', 'w', 'm', 'dim', 'z', 'A', 'c1', 'c2', 'base', 'light', 'eye', 'calm'] as const;
 const GRID = 320;
 /**
+ * 格子の横と縦の数。細長い部屋でも升目が正方形に近くなるように分け、数の合計は変えない。
+ * 寸法を動かす間に作り直しが続かないように、比は √2 倍ごとの段階で決める
+ */
+export function gridOf(Lx: number, Ly: number): [number, number] {
+  const k = 2 ** (Math.round(2 * Math.log2(Lx / Ly)) / 4);
+  return [Math.round(GRID * k), Math.round(GRID / k)];
+}
+/**
  * 1 回の反射の高さ（直接音を 1 として）。2 回目からは反射の回数でさらに下げる。
  * 同じ割合で下げると、反射の重なる 1 周の後半が水色で埋まり、1 つずつの波面を追えない
  */
@@ -80,7 +88,9 @@ export class SheetGL {
   private readonly gl: WebGL2RenderingContext;
   private readonly prog: WebGLProgram;
   private at: Partial<Record<(typeof U)[number], WebGLUniformLocation | null>> = {};
-  private readonly count: number;
+  private count = 0;
+  /** 今の格子の横と縦の数 */
+  private grid: [number, number] = [0, 0];
   ready = false;
 
   constructor() {
@@ -92,22 +102,35 @@ export class SheetGL {
     });
     this.gl = gl;
     this.prog = startProgram(gl, VERT, FRAG);
-    const v: number[] = [],
-      ix: number[] = [],
-      n = GRID;
-    for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) v.push(i / n, j / n);
-    /* 奥から手前へ並べ、手前の面が後から重なるようにする */
-    for (let j = n - 1; j >= 0; j--)
-      for (let i = 0; i < n; i++) {
-        const a = j * (n + 1) + i;
-        ix.push(a, a + 1, a + n + 2, a, a + n + 2, a + n + 1);
-      }
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW);
     gl.enableVertexAttribArray(0);
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(ix), gl.STATIC_DRAW);
+  }
+
+  private setGrid(nx: number, ny: number): void {
+    if (this.grid[0] === nx && this.grid[1] === ny) return;
+    this.grid = [nx, ny];
+    const { gl } = this,
+      v = new Float32Array(2 * (nx + 1) * (ny + 1)),
+      ix = new Uint32Array(6 * nx * ny);
+    let k = 0;
+    for (let j = 0; j <= ny; j++)
+      for (let i = 0; i <= nx; i++) {
+        v[k++] = i / nx;
+        v[k++] = j / ny;
+      }
+    k = 0;
+    /* 奥から手前へ並べ、手前の面が後から重なるようにする */
+    for (let j = ny - 1; j >= 0; j--)
+      for (let i = 0; i < nx; i++) {
+        const a = j * (nx + 1) + i,
+          b = a + nx + 1;
+        ix.set([a, a + 1, b + 1, a, b + 1, b], k);
+        k += 6;
+      }
+    gl.bufferData(gl.ARRAY_BUFFER, v, gl.STATIC_DRAW);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, ix, gl.STATIC_DRAW);
     this.count = ix.length;
   }
 
@@ -121,7 +144,9 @@ export class SheetGL {
     const { gl, canvas, at } = this,
       R = C0 * t,
       size = Math.sqrt(r.dim[0] * r.dim[1]),
-      l = Math.hypot(...look.light);
+      l = Math.hypot(...look.light),
+      [nx, ny] = gridOf(r.dim[0], r.dim[1]);
+    this.setGrid(nx, ny);
     if (canvas.width !== W || canvas.height !== H) {
       canvas.width = W;
       canvas.height = H;
@@ -147,7 +172,7 @@ export class SheetGL {
     if (list.length) gl.uniform4fv(at.f ?? null, new Float32Array(list.flat()));
     gl.uniform1i(at.n ?? null, list.length);
     /* 格子より細い波面は縁が崩れるので、格子 2.2 個分より細くしない */
-    gl.uniform1f(at.w ?? null, Math.max(0.011 * size, (2.2 * Math.max(r.dim[0], r.dim[1])) / GRID));
+    gl.uniform1f(at.w ?? null, Math.max(0.011 * size, 2.2 * Math.max(r.dim[0] / nx, r.dim[1] / ny)));
     gl.uniform1f(at.A ?? null, 0.042 * size);
     gl.uniform1f(at.z ?? null, r.rcv[2]);
     gl.uniform1f(at.calm ?? null, look.calmAlpha);
