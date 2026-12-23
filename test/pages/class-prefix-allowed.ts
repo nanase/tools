@@ -39,7 +39,7 @@ export const ALLOWED: Readonly<Record<string, string>> = {
   'image-convolution':
     'a-img a-ker a-mag cen dash grp ibar ic-btn ic-mg ic-msg ic-st ic-stage ic-sw kbox kc kch kg kmeta kov krow kspec kwrap lbl loupe lsum mc med nc ov-img ov-out ov-scan ov-win px rot sm sumline terms z',
   'image-corruption':
-    'ic-ctl ic-enc ic-er ic-fr ic-gp ic-info ic-iss ic-mark ic-no ic-pos ic-rd ic-root ic-sd ic-se ic-seg ic-sh ic-src ic-srcb ic-srcl ic-st ic-tri',
+    'ic-ctl ic-enc ic-er ic-fr ic-gp ic-info ic-iss ic-no ic-pos ic-rd ic-root ic-seg ic-src ic-srcb ic-srcl ic-st ic-tri',
   'image-optimizer':
     'a-cand a-img ax best busy done fail fm gd halo i iv iv-st key lim limt o ov p-jpeg p-png p-webp run smooth two zm zw',
   'image-resize': 'a-i a-m a-st file top',
