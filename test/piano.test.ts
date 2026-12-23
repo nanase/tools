@@ -666,6 +666,30 @@ describe('低音の弦（録音に合わせた成分と補正）', () => {
     expect(background(P.keys[60 - KEY_LO].s)).toEqual([0, 0]);
     expect(phantoms(P.keys[60 - KEY_LO].s, [[], []], 1)).toEqual([]);
   });
+  it('同じ鍵を重ねて打った音は、1 打ずつの音の和になる（補正は鍵ごとに共有する）', () => {
+    /* 48 は補正が掛かり、力の 2 乗の背景がないプレーン弦 */
+    const m = hit(48, 3),
+      gap = 128 * 20,
+      run = (at: number[]) => {
+        const e = new Engine(FS),
+          y = new Float64Array(128 * 100);
+        e.setBoard(boardDesc(P.board));
+        for (let n = 0; n < y.length; n += 128) {
+          if (at.includes(n)) e.strike({ ...m, att: m.att.slice() });
+          e.render(y, n, 128);
+        }
+        return y;
+      },
+      one = run([0]),
+      two = run([0, gap]);
+    let top = 0,
+      off = 0;
+    for (let i = 0; i < two.length; i++) {
+      top = Math.max(top, Math.abs(two[i]));
+      off = Math.max(off, Math.abs(two[i] - one[i] - (i < gap ? 0 : one[i - gap])));
+    }
+    expect(off / top).toBeLessThan(1e-3);
+  });
   it('補正のフィルタは 60〜100 Hz を 15 dB 以上強め、1 kHz を変えず、8 kHz を 20 dB 以上弱める', () => {
     const db = (f: number) => {
       const z = [Math.cos((2 * Math.PI * f) / FS), -Math.sin((2 * Math.PI * f) / FS)],

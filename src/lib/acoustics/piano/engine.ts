@@ -119,14 +119,10 @@ class Voice {
   /** 衝突の間の、自由振動からのずれの力と、読んだ標本の数 */
   private readonly att: Float32Array;
   private pos = 0;
-  /** 低音の弦: 縦振動の背景の係数と高域通過（2 段）、音色の補正 */
-  private readonly bg: number;
-  private readonly bgHp: Biquad[];
-  private readonly eq: Biquad[];
   constructor(
     p: StrikeMsg,
     fs: number,
-    readonly g: readonly number[],
+    readonly bus: Bus,
     damped: (k: number) => boolean,
   ) {
     const N = p.N,
@@ -160,25 +156,16 @@ class Voice {
     }
     this.n = k;
     this.att = p.att;
-    this.bg = p.bg[0];
-    this.bgHp = this.bg > 0 ? [new Biquad(hp2(p.bg[1], fs)), new Biquad(hp2(p.bg[1], fs))] : [];
-    this.eq = bassFilters(p.key, fs).map((c) => new Biquad(c));
   }
   /** まだ鳴っているか */
   get alive(): boolean {
     return this.n > 0 || this.pos < this.att.length;
   }
-  /** モードの和 f[0..len) に衝突の間の力を足し、低音の弦なら背景と補正を加える（tmp は作業用） */
-  shape(f: Float64Array, tmp: Float64Array, len: number): void {
+  /** モードの和 f[0..len) に衝突の間の力を足す */
+  attack(f: Float64Array, len: number): void {
     const m = Math.min(len, this.att.length - this.pos);
     for (let i = 0; i < m; i++) f[i] += this.att[this.pos + i];
     this.pos += Math.max(0, m);
-    if (this.bg > 0) {
-      for (let i = 0; i < len; i++) tmp[i] = this.bg * f[i] * f[i];
-      for (const b of this.bgHp) b.run(tmp, len);
-      for (let i = 0; i < len; i++) f[i] += tmp[i];
-    }
-    for (const b of this.eq) b.run(f, len);
   }
   /** 衝突の間の力を止める */
   cut(): void {
@@ -246,6 +233,54 @@ class Biquad {
     this.z2 = z2;
   }
 }
+
+/**
+ * 同じ鍵・同じ定位の打鍵の力をまとめる所。低音の弦の縦振動の背景と音色の補正（bass.ts）を、まとめた力に 1 回だけ掛ける。
+ * ペダルで低音を重ねると同じ鍵の打鍵が 10 個以上鳴り残るので、打鍵ごとにフィルタを持つと計算の量が 2 倍を超える
+ */
+class Bus {
+  /** このブロックの力の和と、背景のもと（打鍵ごとの力の 2 乗の和） */
+  private readonly f = new Float64Array(128);
+  private readonly sq = new Float64Array(128);
+  /** 背景の係数と高域通過（2 段）、音色の補正 */
+  private readonly bg: number;
+  private readonly bgHp: Biquad[];
+  private readonly eq: Biquad[];
+  readonly key: number;
+  constructor(
+    p: StrikeMsg,
+    readonly pan: number,
+    readonly g: readonly number[],
+    fs: number,
+  ) {
+    this.key = p.key;
+    this.bg = p.bg[0];
+    this.bgHp = this.bg > 0 ? [new Biquad(hp2(p.bg[1], fs)), new Biquad(hp2(p.bg[1], fs))] : [];
+    this.eq = bassFilters(p.key, fs).map((c) => new Biquad(c));
+  }
+  /** 打鍵 1 つの力 x[0..len) を足す */
+  add(x: Float64Array, len: number): void {
+    const { f, sq, bg } = this;
+    for (let i = 0; i < len; i++) f[i] += x[i];
+    if (bg > 0) for (let i = 0; i < len; i++) sq[i] += bg * x[i] * x[i];
+  }
+  /** 背景と補正を掛けて、チャンネルごとの力へ足し、次のブロックのために空にする */
+  flush(ch: readonly { f: Float64Array }[], len: number): void {
+    const { f, sq } = this;
+    if (this.bg > 0) {
+      for (const b of this.bgHp) b.run(sq, len);
+      for (let i = 0; i < len; i++) f[i] += sq[i];
+      sq.fill(0);
+    }
+    for (const b of this.eq) b.run(f, len);
+    ch.forEach((c, n) => {
+      const g = this.g[n];
+      for (let i = 0; i < len; i++) c.f[i] += g * f[i];
+    });
+    f.fill(0);
+  }
+}
+
 /** 2 次のバターワースの低域通過（双 1 次変換） */
 function lp2(f: number, fs: number): number[] {
   const K = Math.tan((Math.PI * f) / fs),
@@ -297,6 +332,8 @@ const HF_L = 128;
 
 export class Engine {
   private voices: Voice[] = [];
+  /** 鳴っている鍵の力をまとめる所（鍵と定位ごと） */
+  private buses: Bus[] = [];
   private nst = 0;
   private sEr = new Float64Array(0);
   private sEi = new Float64Array(0);
@@ -310,7 +347,6 @@ export class Engine {
   private dirG = 0;
   private readonly ch: Chan[];
   private readonly vf = new Float64Array(128);
-  private readonly tmp = new Float64Array(128);
   /** 鍵を押しているか・ペダル */
   private readonly held = new Uint8Array(KEYS);
   private pedal = false;
@@ -377,8 +413,12 @@ export class Engine {
   strike(p: StrikeMsg, pan = keyPan(p.key)): void {
     this.held[p.key - KEY_LO] = 1;
     this.applyDamp(p.key);
-    const g = this.gains(pan);
-    this.voices.push(new Voice(p, this.fs, g, (k) => this.damped(k)));
+    let bus = this.buses.find((b) => b.key === p.key && b.pan === pan);
+    if (!bus) {
+      bus = new Bus(p, pan, this.gains(pan), this.fs);
+      this.buses.push(bus);
+    }
+    this.voices.push(new Voice(p, this.fs, bus, (k) => this.damped(k)));
   }
 
   /** 鍵を離す */
@@ -482,15 +522,15 @@ export class Engine {
         zr[k] = r;
         zi[k] = im;
       }
-      v.shape(vf, this.tmp, len);
-      ch.forEach((c, n) => {
-        const g = v.g[n];
-        for (let i = 0; i < len; i++) c.f[i] += g * vf[i];
-      });
+      v.attack(vf, len);
+      v.bus.add(vf, len);
       v.prune(this.floor);
       total += v.n;
     }
+    for (const b of this.buses) b.flush(ch, len);
     this.voices = this.voices.filter((v) => v.alive);
+    const used = new Set(this.voices.map((v) => v.bus));
+    if (used.size < this.buses.length) this.buses = this.buses.filter((b) => used.has(b));
     /* 多すぎれば消す下限を上げ、余裕があれば戻す */
     if (total > MAX_MODES) this.floor *= 1.25;
     else if (this.floor > FLOOR) this.floor = Math.max(FLOOR, this.floor * 0.98);
