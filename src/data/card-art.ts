@@ -37,6 +37,7 @@ import * as gb from '@lib/cards/arts/gb';
 import * as gif from '@lib/cards/arts/gif';
 import * as gm from '@lib/cards/arts/gm';
 import * as gt from '@lib/cards/arts/gt';
+import * as gy from '@lib/cards/arts/gy';
 import * as hl from '@lib/cards/arts/hl';
 import * as hp from '@lib/cards/arts/hp';
 import * as hw from '@lib/cards/arts/hw';
@@ -147,6 +148,7 @@ const ARTS = {
   dp,
   nz,
   gt,
+  gy,
   eg,
   pn,
   pa,

@@ -34,6 +34,7 @@ export const PREFIX: Readonly<Record<string, string>> = {
   'fm-synth': 'fms',
   'fm-synthesizer': 'fy',
   'focusing-mask': 'fmk',
+  geyser: 'gy',
   gif: 'gf',
   guitar: 'nk',
   halo: 'hl',

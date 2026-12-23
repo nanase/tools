@@ -1,0 +1,124 @@
+---
+import Busy from '@components/Busy.astro';
+import Collapsible from '@components/Collapsible.astro';
+import FsButton from '@components/FsButton.astro';
+import HowSteps from '@components/HowSteps.astro';
+import LedToggle from '@components/LedToggle.astro';
+import Panel from '@components/Panel.astro';
+import PickMenu from '@components/PickMenu.astro';
+import Seg from '@components/Seg.astro';
+import ToolLayout from '@components/ToolLayout.astro';
+import '../tools/geyser/style.css';
+import { CASE_IDS, CASES, CONDITIONS, SPOTS } from '../tools/geyser/cases';
+import { STEPS } from '../tools/geyser/how';
+import { LABELS } from '../tools/geyser/labels';
+import { COLD, HOT } from '../tools/geyser/scene-gl';
+import Theory from '../tools/geyser/Theory.astro';
+
+const RANGES = [
+  { v: 'auto', name: '自動', note: '噴出の間だけ全体' },
+  { v: 'under', name: '地下', note: '縦穴の口から底まで' },
+  { v: 'wide', name: '全体', note: '噴き上がる高さまで' },
+];
+const SPEEDS = [
+  { v: '0', name: '自動', note: '見どころで遅くする' },
+  { v: '1', name: '×1', note: '実際の速さ' },
+  { v: '10', name: '×10', note: '噴出を見るとき' },
+  { v: '60', name: '×60', note: '水が溜まるまでを見るとき' },
+];
+/* 噴出の記録の上の値: [id, 名前] */
+const FACTS = [
+  ['gap', '間隔'],
+  ['length', '噴出の長さ'],
+  ['height', '高さ'],
+  ['out', '出る水'],
+] as const;
+---
+<ToolLayout id="geyser" note="縦穴の形と水の動きを単純にした模型の計算結果です。実際の間欠泉の噴出の時刻や高さの予測には使えません。">
+  <Fragment slot="desc">地面を切った断面で、水が溜まり、温まって噴き上がるまでを確かめられます。地下の熱と水の量は「熱と水の地図」で、縦穴の形などは「もしも」で変えられます。</Fragment>
+
+  <div class="tgrid">
+    <Panel hid="hd-gy" title="間欠泉の断面" class="gy-p" fixed>
+      <div class="gy-stage" id="gy-stage">
+        <div class="gy-fig" id="gy-fig">
+          <canvas class="gy-cv" id="gy-cv" tabindex="0" role="img" aria-label="地面を切って見せた間欠泉。ホイールか + と - のキーで拡大・縮小、ドラッグか矢印キーで移動"></canvas>
+          <canvas class="gy-over" id="gy-over" aria-hidden="true"></canvas>
+          {LABELS.map((l) => <span class="gy-lb">{l.text}</span>)}
+          <Busy id="gy-busy" text="計算中…" />
+          <p class="gy-msg" id="gy-msg" role="status" hidden></p>
+          <p class="gy-cap" id="gy-cap" hidden></p>
+          <span class="gy-hint" id="gy-hint">ホイールで拡大・ドラッグで移動</span>
+          <button type="button" class="pk-b gy-b gy-back" id="gy-back" hidden>元に戻す</button>
+          <FsButton id="gy-fs" class="gy-fs" />
+          <div class="gy-bar" id="gy-bar">
+            <button type="button" class="pk-b gy-b gy-play" id="gy-play" aria-label="一時停止"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="gy-i-stop" d="M3 2h3.6v12H3zM9.4 2H13v12H9.4z" /><path class="gy-i-go" d="M4 2l10 6-10 6z" /></svg></button>
+            <button type="button" class="pk-b gy-b" id="gy-next">次の噴出へ</button>
+            <PickMenu id="gy-speed" class="gy-speed" label="速さ" text="速さ：自動" items={SPEEDS} value="0" />
+            <p class="gy-key"><span><i class="gy-warmth"></i>水温 {COLD}〜{HOT} °C</span><span><i class="gy-bubble"></i>泡</span></p>
+            <button type="button" class="pk-b gy-more" id="gy-more" aria-expanded="false" aria-controls="gy-grp">メニュー</button>
+            <div class="gy-grp" id="gy-grp">
+              <PickMenu id="gy-range" class="gy-range" label="見る範囲" text="範囲：自動" items={RANGES} value="auto" />
+              <PickMenu id="gy-if" class="gy-if" label="もしも" text="もしも：ふだん" items={CASE_IDS.map((v) => ({ v, name: CASES[v].name, note: CASES[v].note }))} value="usual" />
+              <LedToggle id="gy-graph" label="水温と沸点" />
+              <LedToggle id="gy-open" label="熱と水の地図" aria-controls="gy-map" />
+              <LedToggle id="gy-words" label="解説" />
+            </div>
+          </div>
+        </div>
+        <div class="gy-side" id="gy-side">
+          <div class="gy-map" id="gy-map" role="group" aria-label="熱と水の地図" hidden>
+            <div class="gy-mh">熱と水の地図<button type="button" class="gy-x" id="gy-close" aria-label="地図を閉じる"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" /></svg></button></div>
+            <canvas class="gy-chart" id="gy-chart" tabindex="0" role="application" aria-label="流れ込む水の量と地下の熱。矢印キーで点を移動"></canvas>
+            <p class="gy-nt" id="gy-note">点をドラッグして条件を変更。色と時間は噴出の間隔</p>
+            <Seg id="gy-spots" class="gy-spots" label="例" choices={SPOTS.map((s) => [s.v, s.name] as const)} value="geyser" nosave />
+            <p class="gy-now"><b id="gy-kind">間欠泉</b><span id="gy-cond"></span></p>
+            <p class="gy-now" id="gy-diff"></p>
+            <p class="gy-kd" id="gy-kd"></p>
+          </div>
+          <section class="gy-list" id="gy-list" aria-label="噴き上がる条件">
+            <h3>噴き上がる条件</h3>
+            <ol>
+              {CONDITIONS.map(([name, note], i) => (
+                <li>
+                  <i>{i + 1}</i>
+                  <b>{name.split('｜').map((s, k) => <Fragment>{k > 0 && <wbr />}{s}</Fragment>)}</b>
+                  <em></em>
+                  <p>{note}</p>
+                  {i === 1 && <div class="gy-warm"><u></u></div>}
+                </li>
+              ))}
+            </ol>
+            <div class="gy-why"><p></p><p></p></div>
+          </section>
+        </div>
+        <div class="gy-why gy-under"><p></p><p></p></div>
+      </div>
+    </Panel>
+
+    <Panel hid="hd-log" title="噴出の記録">
+      <span slot="aux" class="gy-clock">経過 <span id="gy-clock">0:00:00</span></span>
+      <div class="gy-last">
+        <h3>直前の噴出</h3>
+        <dl class="gy-facts">
+          {FACTS.map(([k, name]) => <div><dt>{name}</dt><dd><b id={`gy-${k}`}>—</b><span id={`gy-${k}-0`}></span></dd></div>)}
+        </dl>
+      </div>
+      <canvas class="gy-log" id="gy-log" role="img" aria-label="噴出の高さと水面の高さの移り変わり"></canvas>
+      <div class="gy-legend"><span><i class="gy-l1"></i>噴出としぶきの高さ m</span><span><i class="gy-l2"></i>水面の高さ m（地表が 0）</span></div>
+    </Panel>
+
+    <Panel hid="hd-how" title="しくみ" class="gy-how">
+      <HowSteps bleed steps={STEPS} />
+    </Panel>
+
+    <Collapsible hid="hd-thy" title="動作原理と式">
+      <Theory />
+    </Collapsible>
+  </div>
+
+  <Fragment slot="script">
+    <script>
+      import '../tools/geyser/client';
+    </script>
+  </Fragment>
+</ToolLayout>

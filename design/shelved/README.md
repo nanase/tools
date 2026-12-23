@@ -11,7 +11,7 @@
 | --- | --- | --- | --- |
 | [dc-motor/](dc-motor/) | DC モータ | 2026-10-08 ごろ | 記録だけ |
 | [dct-dft/](dct-dft/) | DCT と DFT | 2026-10-30 | デザイン 2 回目・下調べ |
-| [geyser/](geyser/) | 間欠泉 | 2026-11-09 | デザイン・カード・模型 |
+| [geyser/](geyser/) | 間欠泉（2026-12-23 に再開して[ページ](../pages/geyser.md)になった） | 2026-11-09 | デザイン・カード・模型 |
 | [power-transmission/](power-transmission/) | 送電 | 2026-11-18 | デザイン 1 回目・計算 |
 | [gravitational-lens/](gravitational-lens/) | 重力レンズ | 2026-11-22 | デザイン 1 回目・計算 |
 | [galaxy-collision/](galaxy-collision/) | 銀河の衝突 | 2026-11-22 | デザイン 1 回目・計算 |

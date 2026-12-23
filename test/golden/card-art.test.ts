@@ -30,6 +30,7 @@ const HASH: Record<string, string> = {
   dp: '681a87a958825a07',
   nz: '8738f2f4e8d8ace8',
   gt: '1101232548949fe4',
+  gy: 'c01cb4ef4dda595b',
   eg: '8bbee0313dada409',
   pn: '8068f6d37463dd5d',
   pa: 'b1d2584308cb4152',
