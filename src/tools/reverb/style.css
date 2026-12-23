@@ -18,6 +18,8 @@
 .scn .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
 
 /* 図 */
+:root{--rv-night:0}
+@media (--dark){:root{--rv-night:1}}
 .rvw{padding:0;overflow:hidden}
 .rvw canvas{display:block;width:100%;height:auto;aspect-ratio:var(--ar,1.5);overflow-anchor:none;-webkit-tap-highlight-color:transparent}
 #rv-top{touch-action:pan-x pan-y;user-select:none;-webkit-user-select:none}
