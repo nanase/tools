@@ -28,7 +28,7 @@ import {
   resample,
   type Win,
 } from './resample';
-import { genChart, genFloor, genPixel, genScene, genText, SAMPLES } from './samples';
+import { type Center, SAMPLES, type Sample } from './samples';
 
 initToolPage();
 
@@ -55,48 +55,69 @@ const scaleText = (s: number): string =>
 const psnrText = (v: number | null): string => (v === null ? '–' : v === Infinity ? '∞' : v.toFixed(1));
 
 /* ---------- 画像 ---------- */
-interface Entry {
-  id: string;
-  n: string;
+interface Entry extends Omit<Sample, 'c'> {
+  c?: Center;
   img?: Img;
-  gen?: () => Img;
+  cv?: HTMLCanvasElement;
+  loading?: boolean;
+  failed?: boolean;
 }
-const images: Entry[] = SAMPLES.map((s) => ({ id: s.id, n: s.n }));
-const GEN: Record<string, () => Img> = {
-  scene: genScene,
-  text: genText,
-  pixel: genPixel,
-  chart: genChart,
-  floor: genFloor,
-};
-for (const e of images) e.gen = GEN[e.id];
+const images: Entry[] = SAMPLES.map((s) => ({ ...s }));
+/** 画像ファイルの見本を読み終える前の代わり。大きさは見本と同じにして、操作と大きさの表示を先に使えるようにする */
+const BLANK = mkImg(768, 512, new Uint8ClampedArray(768 * 512 * 4));
 const entry = (id: string): Entry => images.find((e) => e.id === id) ?? images[0];
+/** 画像ファイルの見本は、選んだときに読む */
+function load(e: Entry): void {
+  if (!e.file || e.img || e.loading) return;
+  e.loading = true;
+  e.failed = false;
+  const el = new Image();
+  el.onload = () => {
+    const cv = document.createElement('canvas');
+    cv.width = el.width;
+    cv.height = el.height;
+    const c = cv.getContext('2d', { willReadFrequently: true }) as CanvasRenderingContext2D;
+    c.drawImage(el, 0, 0);
+    e.img = mkImg(el.width, el.height, c.getImageData(0, 0, el.width, el.height).data);
+    e.loading = false;
+    schedule();
+  };
+  el.onerror = () => {
+    e.loading = false;
+    e.failed = true;
+    if (S.img === e.id) $('#rz-msg').textContent = 'この画像を読み込めませんでした';
+    schedule();
+  };
+  el.src = `${BASE}image-resize/${e.file}.webp`;
+}
 function imgOf(id: string): Img {
   const e = entry(id);
   if (!e.img && e.gen) e.img = e.gen();
-  /* 月面を読み終える前は風景で代える */
-  return e.img ?? imgOf('scene');
+  return e.img ?? BLANK;
 }
-/** 初めの中心と拡大鏡の位置（違いの出る所） */
-const CENTER: Record<string, readonly [number, number, number, number]> = {
-  scene: [610, 300, 590, 286],
-  moon: [128, 96, 128, 96],
-  text: [150, 90, 120, 48],
-  pixel: [28, 30, 14, 24],
-  chart: [240, 128, 300, 128],
-  floor: [384, 250, 384, 250],
+const ready = (id: string): boolean => {
+  const e = entry(id);
+  return !!(e.img || e.gen);
+};
+/** まだ描けない画像で、PSNR の位置に出す文言 */
+const waitText = (id: string): string => {
+  const e = entry(id);
+  return e.loading ? '読み込み中…' : e.failed ? '読み込み失敗' : '';
+};
+/** 初めの中心と拡大鏡の位置。ファイルから開いた画像は真ん中 */
+const centerOf = (id: string): Center => {
+  const { c, img } = entry(id);
+  return c ?? (img ? [img.w / 2, img.h / 2, img.w / 2, img.h / 2] : [0, 0, 0, 0]);
 };
 function srcCanvas(id: string): HTMLCanvasElement {
-  const e = entry(id) as Entry & { cv?: HTMLCanvasElement },
+  const e = entry(id),
     img = imgOf(id);
-  /* 月面を読み終える前は風景の絵を覚えない */
-  if (!e.img) return srcCanvas('scene');
   if (e.cv) return e.cv;
   const k = document.createElement('canvas');
   k.width = img.w;
   k.height = img.h;
   (k.getContext('2d') as CanvasRenderingContext2D).putImageData(new ImageData(img.d, img.w, img.h), 0, 0);
-  e.cv = k;
+  if (e.img) e.cv = k;
   return k;
 }
 
@@ -117,21 +138,19 @@ const S = {
     Array.isArray(savedC) && savedC.length
       ? (savedC as string[]).filter((id) => METHODS.some((x) => x.id === id)).slice(0, CMP_MAX)
       : ['nearest', 'box', 'bilinear', 'bspline', 'mitchell', 'catrom', 'lanczos2', 'lanczos3', 'scale2x'],
-  cx: 610,
-  cy: 300,
-  lx: 590,
-  ly: 286,
+  cx: 0,
+  cy: 0,
+  lx: 0,
+  ly: 0,
   playing: false,
 };
 function resetCenter(): void {
-  const img = imgOf(S.img),
-    c = CENTER[S.img] ?? [img.w / 2, img.h / 2, img.w / 2, img.h / 2];
-  [S.cx, S.cy, S.lx, S.ly] = c;
+  [S.cx, S.cy, S.lx, S.ly] = centerOf(S.img);
 }
 resetCenter();
 const opt = (): { aa: boolean; lin: boolean } => ({ aa: S.aa, lin: S.lin });
-/** 月面を読み終える前の代わりの画像と PSNR を混ぜないよう、大きさも入れる */
-const metricKey = (id: string, img: Img): string => `${id}:${img.w}`;
+/** 正解との PSNR。画像を読み終えるまでは出さない */
+const psnr = (id: string, m: Method): number | null => (ready(id) ? metric(id, imgOf(id), S.s, m, opt()) : null);
 
 /* ---------- 描画の部品 ---------- */
 function sizeCv(cv: HTMLCanvasElement): [number, number] {
@@ -255,7 +274,7 @@ function drawOne(): void {
     oy = (oh - img.h * k) / 2;
   oc.fillStyle = '#000';
   oc.fillRect(0, 0, ow, oh);
-  oc.imageSmoothingEnabled = S.img !== 'pixel';
+  oc.imageSmoothingEnabled = S.img !== 'pixel' || k < 1;
   oc.imageSmoothingQuality = 'high';
   oc.drawImage(srcCanvas(S.img), ox, oy, img.w * k, img.h * k);
   const [W, H] = [mainCv.width, mainCv.height],
@@ -348,7 +367,7 @@ function drawCmp(): void {
       }),
     );
   }
-  const ps = list.map((m) => (S.playing ? null : metric(metricKey(S.img, img), img, S.s, m, opt()))),
+  const ps = list.map((m) => (S.playing ? null : psnr(S.img, m))),
     order = ps.filter((x): x is number => x !== null).sort((a, b) => b - a);
   list.forEach((m, i) => {
     const el = cmpHost.querySelector(`[data-m="${m.id}"]`) as HTMLElement,
@@ -358,7 +377,7 @@ function drawCmp(): void {
     r.textContent = rank ? String(rank) : '';
     r.classList.toggle('top', rank === 1);
     const pv = el.querySelector('.v') as HTMLElement;
-    pv.textContent = ps[i] === null ? '' : `${psnrText(ps[i])} dB`;
+    pv.textContent = ps[i] === null ? waitText(S.img) : `${psnrText(ps[i])} dB`;
     pv.title = '正解との PSNR。拡大は縮めて戻した画像と元の画像、縮小は Lanczos8 の結果との差';
   });
 }
@@ -367,11 +386,10 @@ function drawCmp(): void {
 const listT = $<HTMLTableElement>('#rz-t');
 let listKey = '';
 function drawList(): void {
-  const shown = images.filter((e) => e.img || e.gen),
-    key = shown.map((e) => e.id).join();
+  const key = images.map((e) => e.id).join();
   if (key !== listKey) {
     listKey = key;
-    const cols = shown
+    const cols = images
         .map(
           (i) =>
             `<th scope="col"><button type="button" data-col="${i.id}" title="この画像を比較">${esc(i.n)}</button></th>`,
@@ -379,29 +397,32 @@ function drawList(): void {
         .join(''),
       rows = METHODS.map(
         (m) =>
-          `<tr><th scope="row"><button type="button" data-row="${m.id}" title="この手法を単独で表示">${m.n}</button></th>${shown.map((i) => `<td><button type="button" class="rz-c" data-m="${m.id}" data-i="${i.id}" aria-label="${m.n}と${esc(i.n)}"><canvas></canvas><i></i></button></td>`).join('')}</tr>`,
+          `<tr><th scope="row"><button type="button" data-row="${m.id}" title="この手法を単独で表示">${m.n}</button></th>${images.map((i) => `<td><button type="button" class="rz-c" data-m="${m.id}" data-i="${i.id}" aria-label="${m.n}と${esc(i.n)}"><canvas></canvas><i></i></button></td>`).join('')}</tr>`,
       ).join('');
     listT.innerHTML = `<thead><tr><th></th>${cols}</tr></thead><tbody>${rows}</tbody>`;
   }
   const j: (() => void)[] = [],
-    best: Record<string, number> = {},
-    o = opt();
-  for (const i of shown) {
-    const img = imgOf(i.id);
+    best: Record<string, number> = {};
+  for (const i of images) {
+    if (!ready(i.id)) {
+      for (const el of $$(`[data-i="${i.id}"] i`, listT)) el.textContent = waitText(i.id);
+      continue;
+    }
     j.push(() => {
-      best[i.id] = Math.max(...METHODS.map((m) => metric(metricKey(i.id, img), img, S.s, m, o) ?? -1));
+      best[i.id] = Math.max(...METHODS.map((m) => psnr(i.id, m) ?? -1));
     });
     for (const m of METHODS)
       j.push(() => {
-        const el = listT.querySelector(`[data-m="${m.id}"][data-i="${i.id}"]`) as HTMLElement,
+        const img = imgOf(i.id),
+          el = listT.querySelector(`[data-m="${m.id}"][data-i="${i.id}"]`) as HTMLElement,
           cv = el.querySelector('canvas') as HTMLCanvasElement,
           [W, H] = sizeCv(cv),
           [ow, oh] = outSize(img, S.s),
           /* 小さい画像はマスに収まる整数倍で見せる */
           z = Math.max(1, Math.floor(Math.min(W / ow, H / oh))),
-          c = CENTER[i.id] ?? [img.w / 2, img.h / 2];
+          c = centerOf(i.id);
         drawView(cv, img, S.s, m, c[0], c[1], z);
-        const p = metric(metricKey(i.id, img), img, S.s, m, o),
+        const p = psnr(i.id, m),
           lb = el.querySelector('i') as HTMLElement;
         lb.textContent = psnrText(p);
         lb.classList.toggle('top', p !== null && p >= best[i.id] - 1e-6);
@@ -415,6 +436,7 @@ let raf = 0;
 function render(): void {
   raf = 0;
   barRefresh();
+  $('#rz-busy').hidden = !entry(S.img).loading;
   if (S.mode === 'one') {
     drawOne();
     drawKernel();
@@ -653,18 +675,23 @@ $('#rz-m').addEventListener('click', (e) => {
 const imgHost = $('#rz-i'),
   fileIn = $<HTMLInputElement>('#rz-file');
 function drawThumb(cv: HTMLCanvasElement, id: string): void {
-  const e = entry(id);
-  if (!e.img && !e.gen) return;
-  const img = imgOf(id),
+  const { file } = entry(id),
     c = ctx(cv),
     W = 140,
-    H = 92,
-    k = Math.min(W / img.w, H / img.h);
+    H = 92;
   cv.width = W;
   cv.height = H;
+  if (file) {
+    const el = new Image();
+    el.onload = () => c.drawImage(el, (W - el.width) / 2, (H - el.height) / 2);
+    el.src = `${BASE}image-resize/${file}-s.webp`;
+    return;
+  }
+  const img = imgOf(id),
+    k = Math.min(W / img.w, H / img.h);
   c.fillStyle = '#000';
   c.fillRect(0, 0, W, H);
-  c.imageSmoothingEnabled = id !== 'pixel';
+  c.imageSmoothingEnabled = id !== 'pixel' || k < 1;
   c.imageSmoothingQuality = 'high';
   c.drawImage(srcCanvas(id), (W - img.w * k) / 2, (H - img.h * k) / 2, img.w * k, img.h * k);
 }
@@ -684,6 +711,8 @@ function addFileButton(id: string, name: string): void {
 }
 function pickImage(id: string): void {
   S.img = id;
+  $('#rz-msg').textContent = '';
+  load(entry(id));
   if (SAMPLES.some((x) => x.id === id)) store('rz-i', id);
   resetCenter();
   imgButtons();
@@ -719,21 +748,6 @@ bindFileInput(null, fileIn, [], async (f) => {
       drawThumb(thumbs[i][0], thumbs[i][1]);
       setTimeout(() => next(i + 1), 0);
     };
-  const moon = new Image();
-  moon.onload = () => {
-    const cv = document.createElement('canvas');
-    cv.width = moon.width;
-    cv.height = moon.height;
-    const c = cv.getContext('2d', { willReadFrequently: true }) as CanvasRenderingContext2D;
-    c.drawImage(moon, 0, 0);
-    entry('moon').img = mkImg(moon.width, moon.height, c.getImageData(0, 0, moon.width, moon.height).data);
-    const b = imgHost.querySelector<HTMLButtonElement>('button[data-i="moon"] canvas') as HTMLCanvasElement | null;
-    if (b) drawThumb(b, 'moon');
-    if (S.img === 'moon') resetCenter();
-    listKey = '';
-    schedule();
-  };
-  moon.src = `${BASE}image-convolution/moon.jpg`;
   setTimeout(() => next(0), 0);
 }
 
@@ -757,6 +771,7 @@ function setMode(v: Mode): void {
   $('#rz-list').hidden = v !== 'list';
   /* 一覧の表は全部を描き直すので再生しない */
   if (v === 'list' && bar.playing) barStop();
+  if (v === 'list') for (const e of images) load(e);
   pp.disabled = v === 'list';
   hint();
   chipsRefresh();
@@ -818,7 +833,5 @@ onThemeChange(() => {
 
 imgButtons();
 mountMech($('#rz-how'));
+load(entry(S.img));
 setMode(modeCh.value);
-requestAnimationFrame(() => {
-  $('#rz-busy').hidden = true;
-});

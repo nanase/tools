@@ -1,7 +1,7 @@
 /**
  * image-resize の計算の固定。resample（重みの表・拡大縮小・ドット絵向けの拡大・PSNR）と samples（見本の画像）。
  * 画像は決まった式で作った 16×16 前後と、見本の画像から切り出した小さな範囲。見本の全体は画素のハッシュだけを固定する。
- * client・mech・steps・genText（Canvas に描く文字の見本）は対象外
+ * client・mech・steps、Canvas に描く見本（genNewspaper・genTopo）、画像ファイルの見本は対象外
  */
 import { mulberry32 } from '../../../src/lib/num/rng';
 import {
@@ -21,7 +21,9 @@ import {
   step2x,
   step3x,
 } from '../../../src/tools/image-resize/resample';
-import { genChart, genFloor, genPixel, genScene, SAMPLES } from '../../../src/tools/image-resize/samples';
+import { SAMPLES } from '../../../src/tools/image-resize/samples';
+import { genDusk } from '../../../src/tools/image-resize/samples/dusk';
+import { genTestCard } from '../../../src/tools/image-resize/samples/testcard';
 import type { Scenes } from '../support';
 
 /** 滑らかな模様・斜めの縁・雑音を重ねた RGBA 画像 */
@@ -215,14 +217,12 @@ const scenes: Scenes = {
   },
 
   /* 見本の画像 */
-  'samples/SAMPLES': () => SAMPLES.map((s) => ({ ...s })),
-  'samples/genScene': () => sampleInfo(genScene()),
-  'samples/genPixel': () => {
-    const img = genPixel();
+  'samples/SAMPLES': () => SAMPLES.map(({ id, n, c, file }) => ({ id, n, c, file: file ?? null })),
+  'samples/genDusk': () => {
+    const img = genDusk();
     return { ...sampleInfo(img), all: img.d };
   },
-  'samples/genChart': () => sampleInfo(genChart()),
-  'samples/genFloor': () => sampleInfo(genFloor()),
+  'samples/genTestCard': () => sampleInfo(genTestCard()),
 };
 
 export default scenes;
