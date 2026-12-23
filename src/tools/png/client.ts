@@ -1,5 +1,5 @@
 /**
- * PNG のページの入口: 画像（見本 2 枚・ファイル）→ 符号化かファイルの読み取り（Worker）→
+ * PNG のページの入口: 画像（見本・ファイル）→ 符号化かファイルの読み取り（Worker）→
  * 計算結果、画像と重ねる層、フィルタの比較、行の符号化、ハフマン表、ファイルの構成
  */
 
@@ -349,7 +349,7 @@ function drawBand(): void {
   });
   html(
     '#iv-blg',
-    `左の帯${FC.map((v, i) => `<i style="background:var(${v})"></i>${filterName(i)}`).join('')}${L.interlace ? ' · 列はパス 1〜7' : ''}`,
+    `左の色${FC.map((v, i) => `<i style="background:var(${v})"></i>${filterName(i)}`).join('')}${L.interlace ? ' · 列はパス 1〜7' : ''}`,
   );
 }
 

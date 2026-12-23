@@ -131,18 +131,31 @@ export function makeBase(fmt: Fmt, s: Source, o: EncodeOpts): Base {
 /** 1 形式の結果 */
 export interface Outcome {
   fmt: Fmt;
-  /** 壊す前の大きさ・データの区画（帯に使う） */
+  /** 壊す前の大きさ・データの区画（ファイルの図に使う） */
   size: number;
   dataStart: number;
   dataEnd: number;
   /** 最初に壊した位置とその区画の名前 */
   hit: number;
   part: string;
+  /** 壊した位置のすべて */
+  hits: number[];
+  /** ファイルの図に並べる、壊す前のバイト。区画ごとに等間隔で SHOWN 個まで抜き出す */
+  headBytes: Uint8Array;
+  dataBytes: Uint8Array;
+  tailBytes: Uint8Array;
   d: Decoded;
   /** 崩れた画素の割合（0〜1） */
   ratio: number;
   /** 壊したあとのバイト列（ブラウザで開くときだけ） */
   bytes: Uint8Array | null;
+}
+
+/** 1 区画から抜き出すバイトの数の上限。図のマスの数（最も広いときで約 830）より多くする */
+const SHOWN = 1024;
+function pick(b: Uint8Array, start: number, end: number): Uint8Array {
+  const n = Math.min(SHOWN, end - start);
+  return Uint8Array.from({ length: n }, (_, i) => b[start + Math.floor((i * (end - start)) / n)]);
 }
 
 export function outcome(fmt: Fmt, b: Base, p: Plan, wantBytes: boolean): Outcome {
@@ -158,6 +171,10 @@ export function outcome(fmt: Fmt, b: Base, p: Plan, wantBytes: boolean): Outcome
     dataEnd: dp.end,
     hit,
     part: b.e.parts.find((q) => hit >= q.start && hit < q.end)?.name ?? '',
+    hits: ops.map((q) => q.pos),
+    headBytes: pick(b.e.bytes, 0, dp.start),
+    dataBytes: pick(b.e.bytes, dp.start, dp.end),
+    tailBytes: pick(b.e.bytes, dp.end, b.e.bytes.length),
     d,
     ratio: damage(b.clean, d).ratio,
     bytes: wantBytes ? by : null,

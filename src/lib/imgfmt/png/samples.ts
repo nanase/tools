@@ -1,11 +1,20 @@
 /**
- * PNG のページの見本 4 枚。GIF と画像の破損のページでも使う。どれも画素ごとの式と決まった種の乱数で描き、毎回同じ画素になる。
- * - 試験図: 横 6 段の帯。段ごとに Sub・Up・Paeth・Average・None が効くように作り、最後の段は LZ77 の一致が効く繰り返し
+ * PNG のページの見本 5 枚。画像の破損のページでも使い、写真風は GIF のページでも使う。どれも画素ごとの式と決まった種の乱数で描き、毎回同じ画素になる。
+ * - 試験図: 棚に並ぶ物の 6 段。段ごとに Sub・Up・Paeth・Average・None が効くように作り、最後の段は LZ77 の一致が効く繰り返し
  * - 写真風: 空・山・湖の滑らかな絵にわずかな雑音。PNG が苦手な画像
- * - 画面: 平らな色と同じ部品の繰り返し。色が少なくパレットにでき、一致が長くなる
- * - イラスト: 平らな塗りと透明・半透明の所。16 色で深度 4 のパレットにできる
+ * - 画面: 窓の重なるデスクトップ。平らな 16 色でパレットにでき、一致が長くなる
+ * - 島・ソーダ: 平らな塗りと透明・半透明の所。16 色で深度 4 のパレットにできる
  */
 import { xorshift32 as rng } from '@lib/num/rng';
+import { CHART_H, CHART_W, chart } from './samples/chart';
+import { ISLAND_H, ISLAND_W, island } from './samples/island';
+import { SCREEN_H, SCREEN_W, screen } from './samples/screen';
+import { SODA_H, SODA_W, soda } from './samples/soda';
+
+export * from './samples/chart';
+export * from './samples/island';
+export * from './samples/screen';
+export * from './samples/soda';
 
 /** 決まった種から作る疑似乱数（xorshift、0〜1） */
 const clamp8 = (v: number): number => Math.max(0, Math.min(255, Math.round(v)));
@@ -26,85 +35,6 @@ function valueNoise(seed: number): (x: number, y: number) => number {
       b = h(i, j + 1) + (h(i + 1, j + 1) - h(i, j + 1)) * fx;
     return a + (b - a) * fy;
   };
-}
-
-/* ---------- 試験図 ---------- */
-export const CHART_W = 384;
-export const CHART_H = 288;
-/** 1 段の高さ */
-export const CHART_BAND = 48;
-/** 各段で最も小さくなるフィルタ（最後の段は一致を見せる段なので決めない） */
-export const CHART_FILTERS = [1, 2, 4, 3, 0] as const;
-
-/** 試験図: 段ごとに効くフィルタが違う 6 段の帯 */
-export function chart(): Uint8ClampedArray {
-  const W = CHART_W,
-    B = CHART_BAND,
-    d = new Uint8ClampedArray(W * CHART_H * 4),
-    r = rng(7),
-    set = (x: number, y: number, R: number, G: number, Bl: number): void =>
-      d.set([clamp8(R), clamp8(G), clamp8(Bl), 255], (y * W + x) * 4);
-  /*
-   * 1 段目 Sub: 行ごとに傾きが一定のぎざぎざ（256 で折り返す）。緩い行と急な行を交互に置くので、
-   * 上の行からの予測（Up・Average）は外れ、左からの予測が当たる。Paeth は左を選ぶことが多く、Sub に近い
-   */
-  for (let y = 0; y < B; y++) {
-    const o = r() * 3,
-      s = y % 2 ? [1.9, 1.3, 2.3] : [0.35, 0.25, 0.3];
-    for (let x = 0; x < W; x++)
-      d.set([(o + x * s[0]) & 255, (o + 4 + x * s[1]) & 255, (o + 2 + x * s[2]) & 255, 255], (y * W + x) * 4);
-  }
-  /* 2 段目 Up: 列ごとに色が跳ぶ縦縞。6 行ごとに全体が明るくなる */
-  const col = Array.from({ length: W }, () => [r() * 190, r() * 190, r() * 190]);
-  for (let y = B; y < 2 * B; y++)
-    for (let x = 0; x < W; x++) {
-      const k = Math.floor((y - B) / 6) * 8;
-      set(x, y, col[x][0] + k, col[x][1] + k * 0.5, col[x][2] + 40 - k * 0.5);
-    }
-  /* 3 段目 Paeth: 縦にも横にも傾いた平面（a + b − c がほぼそのまま当たる） */
-  for (let y = 2 * B; y < 3 * B; y++)
-    for (let x = 0; x < W; x++) {
-      const v = y - 2 * B;
-      set(x, y, 20 + x * 0.55 + v * 1.6, 230 - x * 0.4 + v * 0.9, 60 + x * 0.25 + v * 2.4);
-    }
-  /* 4 段目 Average: 滑らかな起伏にわずかな雑音（左と上の平均で雑音がならされる） */
-  for (let y = 3 * B; y < 4 * B; y++)
-    for (let x = 0; x < W; x++) {
-      const v = y - 3 * B,
-        g = 120 + 90 * Math.sin(x / 40) * Math.cos(v / 30),
-        n = (): number => (r() - 0.5) * 10;
-      set(x, y, g + n(), g * 0.7 + 40 + n(), 255 - g + n());
-    }
-  /* 5 段目 None: 黒地にまばらな星（差をとると 1 つの星が 2 か所の差になる） */
-  for (let y = 4 * B; y < 5 * B; y++)
-    for (let x = 0; x < W; x++)
-      if (r() < 0.04) set(x, y, 120 + r() * 135, 120 + r() * 135, 140 + r() * 115);
-      else set(x, y, 0, 0, 0);
-  /* 6 段目 LZ77: 24×24 の模様の繰り返し（同じ並びが 96 画素ごと・24 行ごとに出る） */
-  const SH = [
-    [230, 80, 70],
-    [70, 150, 230],
-    [240, 190, 50],
-    [80, 190, 110],
-  ];
-  for (let y = 5 * B; y < CHART_H; y++)
-    for (let x = 0; x < W; x++) {
-      const v = y - 5 * B,
-        k = (Math.floor(x / 24) + Math.floor(v / 24)) % 4,
-        cx = (x % 24) - 11.5,
-        cy = (v % 24) - 11.5,
-        inS =
-          k === 0
-            ? Math.hypot(cx, cy) < 8
-            : k === 1
-              ? Math.abs(cx) < 7 && Math.abs(cy) < 7
-              : k === 2
-                ? Math.abs(cx) + Math.abs(cy) < 9
-                : Math.abs(cx) < 2.5 || Math.abs(cy) < 2.5;
-      if (inS) set(x, y, SH[k][0], SH[k][1], SH[k][2]);
-      else set(x, y, 244, 242, 236);
-    }
-  return d;
 }
 
 /* ---------- 写真風 ---------- */
@@ -247,212 +177,6 @@ export function sunset(): Uint8ClampedArray {
 
 export const photo = sunset;
 
-/* ---------- 画面 ---------- */
-export const SCREEN_W = 384;
-export const SCREEN_H = 256;
-
-/** 画面: 左に並ぶ項目、上の帯、カード、ボタン、表。文字は幅のばらばらな短い棒で表し、ぼかしがないので色は少ない */
-export function screen(): Uint8ClampedArray {
-  const W = SCREEN_W,
-    H = SCREEN_H,
-    d = new Uint8ClampedArray(W * H * 4);
-  const fill = (x0: number, y0: number, w: number, h: number, c: readonly number[]): void => {
-    for (let y = Math.max(0, y0); y < Math.min(H, y0 + h); y++)
-      for (let x = Math.max(0, x0); x < Math.min(W, x0 + w); x++) d.set([c[0], c[1], c[2], 255], (y * W + x) * 4);
-  };
-  const LINE = [210, 214, 222],
-    TXT = [60, 66, 80],
-    SUB = [140, 146, 158],
-    ACC = [52, 120, 220],
-    WHITE = [255, 255, 255],
-    ICON = [
-      [230, 90, 80],
-      [70, 170, 110],
-      [240, 180, 60],
-      [130, 100, 210],
-    ];
-  /** 文字の代わり: 幅のばらばらな短い棒（1 語ずつ） */
-  const words = (x0: number, y0: number, w: number, c: readonly number[], seed: number): void => {
-    const q = rng(seed);
-    for (let x = x0; ; ) {
-      const n = 6 + Math.floor(q() * 22);
-      if (x + n > x0 + w) break;
-      fill(x, y0, n, 4, c);
-      x += n + 4;
-    }
-  };
-  const box = (x: number, y: number, w: number, h: number, bg: readonly number[]): void => {
-    fill(x, y, w, h, bg);
-    fill(x, y, w, 1, LINE);
-    fill(x, y + h - 1, w, 1, LINE);
-    fill(x, y, 1, h, LINE);
-    fill(x + w - 1, y, 1, h, LINE);
-  };
-  fill(0, 0, W, H, [246, 247, 249]);
-  fill(0, 0, W, 22, [38, 44, 56]);
-  for (let i = 0; i < 3; i++) fill(8 + i * 10, 8, 6, 6, ICON[i]);
-  words(60, 9, 120, [220, 224, 232], 1);
-  /* 左の一覧: 同じ形の項目が 24 行ごとに並ぶ（選んだ 1 つだけ地の色が違う） */
-  fill(0, 22, 112, H - 22, [232, 235, 240]);
-  for (let i = 0; i < 9; i++) {
-    const y = 30 + i * 24;
-    if (i === 2) fill(4, y - 4, 104, 20, [210, 224, 246]);
-    fill(10, y + 1, 6, 3, ICON[i % 4]);
-    fill(10, y + 3, 14, 9, ICON[i % 4]);
-    words(30, y + 2, 70, TXT, 100 + (i % 3));
-    words(30, y + 8, 50, SUB, 200 + (i % 2));
-  }
-  fill(112, 22, 1, H - 22, LINE);
-  /* 同じ部品を繰り返す集計画面。カードと表の棒は同じ色で対応させる */
-  words(126, 34, 110, TXT, 7);
-  words(126, 44, 124, SUB, 306);
-  box(272, 32, 42, 16, WHITE);
-  fill(280, 38, 17, 4, TXT);
-  fill(303, 39, 5, 2, SUB);
-  fill(324, 32, 46, 16, ACC);
-  fill(331, 39, 8, 2, WHITE);
-  fill(334, 36, 2, 8, WHITE);
-  fill(344, 38, 18, 4, WHITE);
-
-  const series = [
-    [7, 12, 9, 19, 15, 24, 21, 28],
-    [15, 23, 28, 16, 9, 18, 22, 14],
-    [10, 9, 17, 13, 22, 26, 20, 24],
-  ];
-  for (let k = 0; k < 3; k++) {
-    const x = 126 + k * 84;
-    box(x, 60, 76, 69, WHITE);
-    fill(x + 7, 68, 7, 7, ICON[k]);
-    words(x + 19, 70, 52, TXT, 400 + k);
-    words(x + 7, 81, 54, SUB, 500 + k);
-    for (let i = 0; i < 8; i++) {
-      const h = series[k][i];
-      fill(x + 7 + i * 8, 121 - h, 6, h, ICON[k]);
-    }
-  }
-  box(126, 141, 244, 102, WHITE);
-  fill(127, 142, 242, 16, [228, 233, 240]);
-  for (const x of [134, 151, 229, 280, 337]) fill(x, 148, x === 134 ? 7 : 22, 4, SUB);
-  for (let i = 0; i < 6; i++) {
-    const y = 158 + i * 14;
-    if (i % 2) fill(127, y, 242, 14, [244, 246, 249]);
-    box(134, y + 3, 8, 8, WHITE);
-    words(151, y + 5, 69, TXT, 600 + i);
-    words(229, y + 5, 44, SUB, 700 + i);
-    fill(280, y + 5, 45, 4, LINE);
-    fill(280, y + 5, 8 + series[i % 3][i], 4, ICON[i % 3]);
-    fill(337, y + 5, 22, 4, ACC);
-  }
-  return d;
-}
-
-/* ---------- イラスト ---------- */
-export const ILLUST_W = 256;
-export const ILLUST_H = 192;
-
-type C = readonly [number, number, number, number];
-const SKY: C = [0, 0, 0, 0];
-const SUN: C = [255, 196, 46, 255];
-const RAY: C = [255, 220, 120, 255];
-const HILL1: C = [92, 170, 76, 255];
-const HILL2: C = [58, 128, 64, 255];
-const WALL: C = [236, 228, 210, 255];
-const ROOF: C = [196, 64, 52, 255];
-const DOOR: C = [110, 72, 40, 255];
-const WIN: C = [120, 196, 236, 255];
-const LINE: C = [32, 36, 40, 255];
-const SHADOW: C = [38, 95, 65, 255];
-const CLOUD: C = [255, 255, 255, 200];
-const LEAF: C = [146, 201, 72, 255];
-// 同じ青の不透明度だけを変え、山が遠ざかるほど背景が透けるようにする。
-const MOUNTAINS: C[] = [
-  [62, 128, 200, 64],
-  [62, 128, 200, 144],
-  [62, 128, 200, 224],
-];
-
-/** 画素 (x, y) の色 */
-function pix(x: number, y: number): C {
-  const cx = x + 0.5,
-    cy = y + 0.5;
-  /* 太陽と光線 */
-  const dx = cx - 52,
-    dy = cy - 44,
-    r = Math.hypot(dx, dy);
-  if (r < 20) return r > 18 ? LINE : SUN;
-  if (r > 24 && r < 34) {
-    const a = Math.atan2(dy, dx) / (Math.PI / 6);
-    if (Math.abs(a - Math.round(a)) < 0.16) return RAY;
-  }
-  /* 雲（半透明の白） */
-  if (
-    cy < 44 &&
-    (Math.hypot(cx - 120, cy - 36) < 12 || Math.hypot(cx - 134, cy - 30) < 15 || Math.hypot(cx - 150, cy - 38) < 11)
-  )
-    return CLOUD;
-  if (
-    cy < 61 &&
-    (Math.hypot(cx - 206, cy - 57) < 8 || Math.hypot(cx - 218, cy - 52) < 12 || Math.hypot(cx - 230, cy - 56) < 8)
-  )
-    return CLOUD;
-
-  /* 切妻の家。軒の下と煙突に影をつける */
-  const roof = Math.abs(cx - 182) - (cy - 76) * 1.25;
-  if (cy < 108 && roof < 1) {
-    if (Math.hypot(cx - 182, cy - 96) < 6) return Math.hypot(cx - 182, cy - 96) < 4 ? WIN : WALL;
-    return roof > -2 || cy >= 106 ? LINE : ROOF;
-  }
-  if (x >= 197 && x < 207 && y >= 76 && y < 100) return y < 79 || x >= 204 ? LINE : DOOR;
-  if (x >= 150 && x < 214 && y >= 108 && y < 154) {
-    if (x === 150 || x === 213 || y === 153) return LINE;
-    if (y < 112) return DOOR;
-    if (x >= 173 && x < 191 && y >= 124) return x >= 186 && x < 189 && y >= 139 && y < 142 ? SUN : DOOR;
-    const u = Math.abs(cx - 182);
-    if (u >= 13 && u < 26 && y >= 118 && y < 134) return Math.floor(u) === 19 || y === 125 || y >= 132 ? LINE : WIN;
-    return WALL;
-  }
-
-  /* 樹冠と幹 */
-  const crown = Math.min(
-    Math.hypot(cx - 62, cy - 103) - 22,
-    Math.hypot(cx - 48, cy - 111) - 17,
-    Math.hypot(cx - 76, cy - 110) - 18,
-  );
-  if (crown < 0) return cy > 115 - (cx - 62) * 0.42 ? HILL2 : cx + cy < 148 ? LEAF : HILL1;
-  if (x >= 57 && x < 67 && y >= 110 && y < 150) return x < 64 ? DOOR : LINE;
-
-  /* 地面を右へ延びる影と、戸口から手前へ広がる小道 */
-  if (
-    ((cx - 76) / 24) ** 2 + ((cy - 151) / 4) ** 2 < 1 ||
-    (cy >= 154 && cy < 161 && cx > 193 + (cy - 154) * 3 && cx < 214 + (cy - 154) * 4)
-  )
-    return SHADOW;
-  if (cy >= 154) {
-    const t = (cy - 154) / 38;
-    if (Math.abs(cx - (182 - 55 * t + 8 * Math.sin(t * 6))) < 9 + 16 * t) return WALL;
-  }
-  if (cy > 166 + 10 * Math.sin(cx / 44)) {
-    // 花の中心を小道と丘の境から離し、花びらが途中で切れないようにする。
-    const u = ((x + (y < 182 ? 0 : 14)) % 30) - 12,
-      v = y - (y < 182 ? 179 : 188);
-    if (Math.abs(u) + Math.abs(v) <= 2 && (x - u < 94 || x - u > 182)) return !u && !v ? SUN : WALL;
-    return HILL2;
-  }
-  if (cy > 132 + 5 * Math.sin(cx / 42)) return HILL1;
-  if (cy > 118 - 10 * Math.sin(cx / 30)) return LEAF;
-  if (cy > 89 + Math.min(Math.abs(cx - 18), Math.abs(cx - 242)) * 0.44) return MOUNTAINS[2];
-  if (cy > 83 + Math.abs(cx - 132) * 0.54) return MOUNTAINS[1];
-  if (cy > 65 + Math.abs(cx - 103) * 0.85) return MOUNTAINS[0];
-  return SKY;
-}
-
-/** イラストの RGBA */
-export function illust(): Uint8ClampedArray {
-  const d = new Uint8ClampedArray(ILLUST_W * ILLUST_H * 4);
-  for (let y = 0; y < ILLUST_H; y++) for (let x = 0; x < ILLUST_W; x++) d.set(pix(x, y), (y * ILLUST_W + x) * 4);
-  return d;
-}
-
 /** 見本の一覧（入力の選択肢と同じ順） */
 export interface Sample {
   id: string;
@@ -466,5 +190,6 @@ export const SAMPLES: readonly Sample[] = [
   { id: 'chart', w: CHART_W, h: CHART_H, draw: chart, at: [100, 120] },
   { id: 'photo', w: PHOTO_W, h: PHOTO_H, draw: photo, at: [150, 230] },
   { id: 'screen', w: SCREEN_W, h: SCREEN_H, draw: screen, at: [80, 30] },
-  { id: 'illust', w: ILLUST_W, h: ILLUST_H, draw: illust, at: [44, 30] },
+  { id: 'illust', w: ISLAND_W, h: ISLAND_H, draw: island, at: [96, 190] },
+  { id: 'soda', w: SODA_W, h: SODA_H, draw: soda, at: [150, 100] },
 ];

@@ -40,16 +40,19 @@ import {
   CHART_H,
   CHART_W,
   chart,
-  ILLUST_H,
-  ILLUST_W,
-  illust,
+  ISLAND_H,
+  ISLAND_W,
+  island,
   PHOTO_H,
   PHOTO_W,
   photo,
   SAMPLES,
   SCREEN_H,
   SCREEN_W,
+  SODA_H,
+  SODA_W,
   screen,
+  soda,
 } from '../../../src/lib/imgfmt/png/samples';
 import {
   emptyTokens,
@@ -1249,14 +1252,27 @@ scenes['ladder/距離の言い換え'] = () => {
 const SMP = (() => {
   let memo: Record<string, Uint8ClampedArray> | null = null;
   return () => {
-    memo ??= { chart: chart(), photo: photo(), screen: screen(), illust: illust() };
+    memo ??= { chart: chart(), photo: photo(), screen: screen(), illust: island(), soda: soda() };
     return memo;
   };
 })();
 scenes['samples/見本の画素'] = () => {
   const draws = SMP();
   return {
-    dims: { CHART_W, CHART_H, CHART_BAND, CHART_FILTERS, PHOTO_W, PHOTO_H, SCREEN_W, SCREEN_H, ILLUST_W, ILLUST_H },
+    dims: {
+      CHART_W,
+      CHART_H,
+      CHART_BAND,
+      CHART_FILTERS,
+      PHOTO_W,
+      PHOTO_H,
+      SCREEN_W,
+      SCREEN_H,
+      ISLAND_W,
+      ISLAND_H,
+      SODA_W,
+      SODA_H,
+    },
     list: SAMPLES.map((s) => row(s.id, s.w, s.h, s.at.join(','), draws[s.id].length === s.w * s.h * 4)),
     draws: Object.fromEntries(
       Object.entries(draws).map(([k, d]) => {
@@ -1277,12 +1293,13 @@ scenes['samples/見本の画素'] = () => {
   };
 };
 scenes['samples/見本を符号化'] = () => {
+  /* ボートと水。透明でない色と、半透明の色の両方がある所 */
   const d = SMP().illust,
     w = 40,
     h = 24,
     crop = new Uint8ClampedArray(w * h * 4);
   for (let y = 0; y < h; y++)
-    crop.set(d.subarray(((y + 40) * ILLUST_W + 30) * 4, ((y + 40) * ILLUST_W + 30 + w) * 4), y * w * 4);
+    crop.set(d.subarray(((y + 205) * ISLAND_W + 180) * 4, ((y + 205) * ISLAND_W + 180 + w) * 4), y * w * 4);
   return Object.fromEntries(
     ([6, 3] as ColorType[]).map((ct) => [
       ct,

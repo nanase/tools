@@ -10,10 +10,11 @@ export const SRCS = [
 
 /** 見本の画像（lib/imgfmt/png/samples の SAMPLES と同じ順） */
 export const SAMPLE_CHOICES = [
-  ['chart', '試験図', '6 段の帯。上から Sub・Up・Paeth・Average・None が効く段と、一致が効く繰り返しの段'],
+  ['chart', '試験図', '棚に並ぶ物の 6 段。上から Sub・Up・Paeth・Average・None が効く段と、一致が効く繰り返しの段'],
   ['photo', '写真風', '滑らかな空と山にわずかな雑音。PNG が苦手な画像'],
-  ['screen', '画面', '平らな色と同じ部品の繰り返し。15 色でパレットにでき、一致が長い'],
-  ['illust', 'イラスト', '平らな塗りと透明・半透明の所。16 色でパレット可'],
+  ['screen', '画面', '窓の重なるデスクトップ。16 色でパレットにでき、一致が長い'],
+  ['illust', '島', '斜め上から見た島の模型。水・雲・影が半透明。16 色でパレット可'],
+  ['soda', 'ソーダ', 'クリームソーダとプリン。ガラス・ソーダ・影が半透明。16 色でパレット可'],
 ] as const;
 
 export const TARGETS = [

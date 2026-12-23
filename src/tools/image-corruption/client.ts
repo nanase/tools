@@ -10,23 +10,28 @@ import {
   CHART_H,
   CHART_W,
   chart,
-  ILLUST_H,
-  ILLUST_W,
-  illust,
+  ISLAND_H,
+  ISLAND_W,
+  island,
   PHOTO_H,
   PHOTO_W,
   photo,
   SCREEN_H,
   SCREEN_W,
+  SODA_H,
+  SODA_W,
   screen,
+  soda,
 } from '@lib/imgfmt/png/samples';
 import { initToolPage } from '@lib/page/tool-page';
 import { Choice } from '@lib/ui/choice';
 import { $ } from '@lib/ui/dom';
 import { latestWorker } from '@lib/ui/latest-worker';
+import { onThemeChange } from '@lib/ui/theme';
 import { ENCODE_DEFAULTS, type EncodeOpts, type Fmt, type Source } from './codec';
 import type { OpKind, Outcome, Place, Plan } from './model';
 import { MAX_SIDE } from './params';
+import { drawStrip } from './strip';
 import { type Job, type Reply, type RunJob, Runner } from './worker';
 
 initToolPage();
@@ -45,9 +50,19 @@ function jpegSample(): Source {
   drawSample(x);
   return { w: SAMPLE_W, h: SAMPLE_H, rgba: x.getImageData(0, 0, SAMPLE_W, SAMPLE_H).data };
 }
+/** 透明・半透明の所を白に重ねる（読み込んだファイルと同じ）。JPEG と GIF は半透明を持てず、市松模様は読めなかった画素に使うため */
+function onWhite(d: Uint8ClampedArray): Uint8ClampedArray {
+  for (let i = 0; i < d.length; i += 4) {
+    const a = d[i + 3] / 255;
+    for (let c = 0; c < 3; c++) d[i + c] = 255 + (d[i + c] - 255) * a;
+    d[i + 3] = 255;
+  }
+  return d;
+}
 const DRAW: Record<string, () => Source> = {
   photo: () => ({ w: PHOTO_W, h: PHOTO_H, rgba: photo() }),
-  illust: () => ({ w: ILLUST_W, h: ILLUST_H, rgba: illust() }),
+  illust: () => ({ w: ISLAND_W, h: ISLAND_H, rgba: onWhite(island()) }),
+  soda: () => ({ w: SODA_W, h: SODA_H, rgba: onWhite(soda()) }),
   screen: () => ({ w: SCREEN_W, h: SCREEN_H, rgba: screen() }),
   chart: () => ({ w: CHART_W, h: CHART_H, rgba: chart() }),
   jpeg: jpegSample,
@@ -229,23 +244,21 @@ function drawOne(o: Outcome, W: number, H: number): void {
   $(`#hit-${f}`).textContent = `${o.part} · 位置 ${hex6(o.hit)}`;
   const iss = $(`#iss-${f}`);
   iss.textContent = iss.title = d.issues.join(' · ');
-  /* ファイルの帯 */
-  const head = $(`#sh-${f}`),
-    data = $(`#sd-${f}`),
-    tail = $(`#st-${f}`),
-    mark = $(`#sm-${f}`);
-  head.textContent = `${cnt(o.dataStart)} B`;
-  data.textContent = `データ ${cnt(o.dataEnd - o.dataStart)} B`;
-  tail.hidden = o.size === o.dataEnd;
-  /* 印を置く区画と、その中の割合 */
-  const inHead = o.hit < o.dataStart,
-    frac = inHead ? o.hit / Math.max(1, o.dataStart) : (o.hit - o.dataStart) / Math.max(1, o.dataEnd - o.dataStart);
-  (inHead ? head : data).append(mark);
-  mark.style.left = `${Math.min(100, frac * 100)}%`;
+  $(`#sh-${f}`).textContent = `${cnt(o.dataStart)} B`;
+  $(`#sd-${f}`).textContent = `データ ${cnt(o.dataEnd - o.dataStart)} B`;
 }
+let shown: Outcome[] = [];
+const drawStrips = (): void => {
+  for (const o of shown) drawStrip($<HTMLCanvasElement>(`#st-${o.fmt}`), o);
+};
 function draw(r: Reply): void {
   for (const o of r.r) drawOne(o, r.w, r.h);
+  shown = r.r;
+  drawStrips();
 }
+onThemeChange(drawStrips);
+/* 図の大きさは中身で変わらないので、通知の中で描き直してもよい */
+new ResizeObserver(drawStrips).observe($('.ic-tri'));
 
 /* ---------- 画像を変える ---------- */
 function setSource(s: Source): void {
