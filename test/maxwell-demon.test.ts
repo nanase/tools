@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { clearOf } from '../src/tools/maxwell-demon/box';
 import { J_PER_BIT, ledger, sci } from '../src/tools/maxwell-demon/fig';
 import { Gas, LN2, lnFact, MS, mb2 } from '../src/tools/maxwell-demon/gas';
 
@@ -191,5 +192,57 @@ describe('消去で出した熱の表記', () => {
     expect(sci(346 * J_PER_BIT)).toBe('9.9 × 10⁻¹⁹');
     expect(sci(3.5e-18)).toBe('3.5 × 10⁻¹⁸');
     expect(sci(0)).toBe('0');
+  });
+});
+
+describe('扉と分子の絵', () => {
+  /** 気体を細かく進め、扉 0 の開き具合を並べる */
+  const trace = (g: Gas, sec: number): number[] => {
+    const out: number[] = [];
+    for (const end = g.t + sec; g.t < end; ) {
+      g.step(1 / 1000);
+      out.push(g.ajar(0));
+    }
+    return out;
+  };
+  const jump = (a: number[]): number => Math.max(...a.slice(1).map((v, i) => Math.abs(v - a[i])));
+
+  it('開いている間に次の分子を通しても、扉は閉じ直さない', () => {
+    const g = new Gas(200, 3);
+    g.mode = 'press';
+    g.gap = 0.4;
+    const a = trace(g, 3);
+    expect(Math.max(...a)).toBe(1);
+    /* 0.025 秒で開くので、1/1000 秒では 0.07 までしか動かない */
+    expect(jump(a)).toBeLessThan(0.07);
+  });
+
+  it('手で開けた扉は、離した時刻から閉じていく', () => {
+    const g = new Gas(20, 3);
+    g.mode = 'hand';
+    for (const held of [0.02, 0.5]) {
+      g.setHand(true);
+      expect(g.ajar(0)).toBe(1);
+      g.run(held);
+      g.setHand(false);
+      expect(g.ajar(0)).toBe(1);
+      const a = trace(g, 0.1);
+      expect(jump(a)).toBeLessThan(0.07);
+      expect(a.at(-1)).toBe(0);
+    }
+  });
+
+  it('仕切りの近くの分子は、板の外で跳ね返り、扉を抜けるときに位置が飛ばない', () => {
+    const r = 0.012,
+      w = 0.041,
+      f = clearOf(r, w);
+    expect(f(r)).toBeCloseTo(w);
+    expect(f(-r)).toBeCloseTo(-w);
+    expect(f(4 * w)).toBeCloseTo(4 * w);
+    const a = Array.from({ length: 801 }, (_, i) => f((i - 400) / 2000));
+    for (let i = 1; i < a.length; i++) {
+      expect(a[i]).toBeGreaterThan(a[i - 1]);
+      expect(a[i] - a[i - 1]).toBeLessThan(0.002);
+    }
   });
 });
