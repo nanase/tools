@@ -20,6 +20,9 @@ const SKIP_COMPONENTS: Record<string, string> = {
   ToolLayout:
     'ツールのページの枠で、data/tools.ts のツールの id が要る。見本は SiteLayout で組み、中の PageTitle・RelatedTools・Toast を並べる',
   DsShapeRow: 'データ構造のページの styles/ds.css で形が付く。全ページの比較で撮る',
+  FloatPanel: '画面の右下に固定で出て、見本のほかの部品に重なる。全ページの比較で撮る',
+  FloatButton: '開閉する FloatPanel と組で使う。全ページの比較で撮る',
+  DriveFloat: 'FloatPanel に運転の操作を入れたもの。全ページの比較で撮る',
 };
 
 const SCRIPT = '見本の script が制御を動かして付ける';

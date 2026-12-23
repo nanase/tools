@@ -1,6 +1,8 @@
 ---
 import ChoiceRow from '@components/ChoiceRow.astro';
 import Collapsible from '@components/Collapsible.astro';
+import DriveFloat from '@components/DriveFloat.astro';
+import FloatButton from '@components/FloatButton.astro';
 import FsButton from '@components/FsButton.astro';
 import HowSteps from '@components/HowSteps.astro';
 import LedToggle from '@components/LedToggle.astro';
@@ -118,7 +120,7 @@ const playIcon =
       <div class="tm-col">
       <Panel hid="hd-run" title="運転">
         <div slot="aux" class="tm-aux">
-          <button type="button" class="tg tm-flb" id="tm-flb" aria-pressed="false" title="操作盤を右下に表示" aria-label="操作盤を右下に表示"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/><rect class="tm-fi" x="8" y="8" width="5" height="4" rx=".6"/></svg></button>
+          <FloatButton for="tm-fl" label="操作盤" />
           <LedToggle id="tm-auto" label="自動運転" />
         </div>
         <div class="drv tm-drv">
@@ -185,24 +187,11 @@ const playIcon =
     </Collapsible>
   </div>
 
-  <div class="tm-fl" id="tm-fl" role="region" aria-label="操作盤" hidden>
-    <div class="tm-fl-h"><LedToggle id="tm-fl-snd" label="音" title="エンジン音の再生" /><LedToggle id="tm-fl-auto" label="自動運転" /><LedToggle id="tm-fl-pause" label="一時停止" title="運転の一時停止（Space）" /><button type="button" class="tm-fl-x" id="tm-fl-x" title="閉じる" aria-label="操作盤を閉じる"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg></button></div>
-    <div class="drv tm-drv tm-fl-drv">
-      <div class="drv-g"><span class="drv-l">ギア</span><b data-o="gear">N</b></div>
-      <div class="drv-s">
-        <button type="button" class="tg" data-ped="-1" title="シフトダウン（↓）" aria-label="シフトダウン">▼</button>
-        <button type="button" class="tg" data-ped="1" title="シフトアップ（↑）" aria-label="シフトアップ">▲</button>
-      </div>
-      <div class="drv-v"><span class="drv-l">速度</span><b data-o="kmh">0.0</b><span class="u">km/h</span></div>
-      <div class="drv-d"><span class="drv-l">エンジン</span><b data-o="rpm">0</b><span class="u">rpm</span></div>
-    </div>
-    <div class="tm-fl-pads">
-      <div class="thr" data-pad="thr" tabindex="0" role="slider" aria-label="スロットル" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="thr-f"></span><span class="thr-t">スロットル</span><span class="thr-v" aria-hidden="true"></span></div>
-      <LedToggle id="tm-fl-lock" label="固定" class="thr-lk" />
-      <div class="thr brk" data-pad="brk" tabindex="0" role="slider" aria-label="ブレーキ" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="thr-f"></span><span class="thr-t">ブレーキ</span><span class="thr-v" aria-hidden="true"></span></div>
-    </div>
-    <p class="msg er snd-msg" id="tm-fl-sndmsg" aria-live="polite"></p>
-  </div>
+  <DriveFloat id="tm-fl">
+    <LedToggle id="tm-fl-snd" label="音" title="エンジン音の再生" />
+    <LedToggle id="tm-fl-auto" label="自動運転" />
+    <LedToggle id="tm-fl-pause" label="一時停止" title="運転の一時停止（Space）" />
+  </DriveFloat>
 
   <Fragment slot="script">
     <script>

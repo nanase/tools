@@ -18,7 +18,7 @@ export const ALLOWED: Readonly<Record<string, string>> = {
   'electric-guitar':
     'a-fret a-how a-midi a-play a-rig a-tone byp g-amb g-drv g-dyn g-fix g-flt g-mod ls-add ls-dragging ls-drop ls-grip ls-st mn-b mn-g mn-l pick pp-del pp-f pp-h pp-in pp-tools pp-x',
   engine:
-    'a-cfg a-eng a-pv a-run a-tq a-wave brk cut-tag drv drv-fe drv-fu drv-g drv-l drv-s eng engw evm evt lb2 nar opl opn pub thr thr-c thr-f thr-h thr-k thr-l thr-lk thr-row thr-t',
+    'a-cfg a-eng a-pv a-run a-tq a-wave cut-tag drv-fe drv-fu eng engw evm evt lb2 nar opl opn pub thr-c thr-h thr-k',
   'expression-parsing': 'a-expr a-met a-rule diff mv o',
   fft: 'act ax ea eb ew fx-h fx-r gr hs im lead me mj ng note nw q re triv tw twd twl vec vl xl zh',
   fir: 'a-coef a-dsg a-fr a-imp a-z c-a c-b cbar coefs hidew ng ptype spec stz wl wx zp zpt zs zsel zsw zu zz',
@@ -104,7 +104,7 @@ export const ALLOWED: Readonly<Record<string, string>> = {
   'texture-filter': 'a-fl split',
   thunder: 'a-env busy vh',
   tide: 'ar k ld mo pt se',
-  transmission: 'brk drv drv-g drv-l drv-s pow spin stop thr thr-f thr-l thr-lk thr-row thr-t thr-v',
+  transmission: 'pow spin stop',
   trumpet:
     'a-blow a-inst a-midi a-play a-room a-wave a-z alt amp c3 cell flat lad lba lbb lbl lbl2 lbs lbv lh lhd lr nm pick pq-1 pq-2 pq-3 pq-4 pq0 pq1 pq2 pq3 pq4 pqk rh sharp skip sm std stp t-ar t-cork t-cup t-dim t-gl t-hl t-hole t-jet t-key t-lip t-off t-pearl t-press t-sel t-sh t-silver t-skin t-thin t-tooth t-tube t-tube2 t-wire t-wire-i tnote trow vf vkey vkeys za zb zc zh zh2 zl zlb zplot',
   tuner:
