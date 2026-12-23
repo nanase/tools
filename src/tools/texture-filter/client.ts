@@ -135,8 +135,8 @@ function fitTo(c: HTMLCanvasElement, k: number): void {
 let dirty = true,
   visible = true;
 const frames = frameLoop(frame, { maxDt: 0.05, from: 'created' });
-new IntersectionObserver(([e]) => {
-  visible = e.isIntersecting;
+new IntersectionObserver((es) => {
+  visible = es[es.length - 1].isIntersecting;
 }).observe(view);
 new ResizeObserver(() => {
   dirty = true;

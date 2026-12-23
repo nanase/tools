@@ -85,7 +85,7 @@ export class AllMoons {
     });
     new IntersectionObserver(
       (es) => {
-        this.visible = es.some((x) => x.isIntersecting);
+        this.visible = es[es.length - 1].isIntersecting;
         if (this.visible) {
           void this.load();
           this.draw();

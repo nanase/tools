@@ -722,7 +722,7 @@ const tilt = $<SVGSVGElement>('#tilt');
 let tiltVisible = false;
 new IntersectionObserver(
   (es) => {
-    tiltVisible = es.some((x) => x.isIntersecting);
+    tiltVisible = es[es.length - 1].isIntersecting;
     if (tiltVisible) {
       void loadTilt();
       clock.later(true);

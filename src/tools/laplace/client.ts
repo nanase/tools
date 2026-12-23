@@ -314,7 +314,7 @@ function chapter(n: number): Ch {
   new MutationObserver(() => redraw(ch)).observe(el, { attributes: true, attributeFilter: ['data-hl'] });
   new IntersectionObserver(
     (es) => {
-      ch.vis = es[0].isIntersecting;
+      ch.vis = es[es.length - 1].isIntersecting;
     },
     { rootMargin: '120px' },
   ).observe(el);

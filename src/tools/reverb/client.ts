@@ -303,7 +303,7 @@ function info(): void {
 /* ---------- 動き ---------- */
 let seen = true;
 new IntersectionObserver((es) => {
-  seen = es.some((e) => e.isIntersecting);
+  seen = es[es.length - 1].isIntersecting;
 }).observe($('.tgrid'));
 const frames = frameLoop(frame, { maxDt: 0.1, from: 'created' });
 function frame(dt: number): void {

@@ -176,7 +176,7 @@ function frame(): void {
   requestAnimationFrame(frame);
 }
 new IntersectionObserver((es) => {
-  visible = es.some((e) => e.isIntersecting);
+  visible = es[es.length - 1].isIntersecting;
 }).observe(stage);
 
 /* ---------- 選んだ部品の設定（トレイと入れ替わる帯） ---------- */

@@ -330,8 +330,8 @@ function fitCanvas(): boolean {
 }
 new ResizeObserver(() => later('view', 'lab')).observe(canvas);
 let visible = true;
-new IntersectionObserver(([e]) => {
-  visible = e.isIntersecting;
+new IntersectionObserver((es) => {
+  visible = es[es.length - 1].isIntersecting;
   if (visible) later();
 }).observe(hv);
 document.addEventListener('visibilitychange', () => {

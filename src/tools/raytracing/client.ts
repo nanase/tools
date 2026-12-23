@@ -449,8 +449,8 @@ new ResizeObserver(() => {
     kick();
   }
 }).observe(cv);
-new IntersectionObserver(([e]) => {
-  visible = e.isIntersecting;
+new IntersectionObserver((es) => {
+  visible = es[es.length - 1].isIntersecting;
   if (visible) kick();
 }).observe(stage);
 document.addEventListener('visibilitychange', () => {
