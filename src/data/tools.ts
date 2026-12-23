@@ -379,8 +379,17 @@ const LIST = [
     t: 'トランペット',
     d: 'トランペットの唇・管・ピストンを物理モデルで計算して鳴らします',
     ic: 'tp',
-    r: ['organ', 'tuner', 'violin', 'temperament'],
+    r: ['organ', 'recorder', 'tuner', 'violin'],
     k: 'trumpet brass lip acoustic physical model 物理モデル 金管 唇 lips マウスピース mouthpiece リードパイプ leadpipe ピストン piston valve 弁 抜差し slide ベル bell 入力インピーダンス input impedance 共鳴 resonance 倍音 自然倍音 harmonic series 導波管 waveguide 伝達行列 transfer matrix 非線形 nonlinear ブラスネス brassiness 衝撃波 shock wave タンギング tonguing スラー slur ビブラート vibrato 残響 reverb 演奏 ヘンデル handel 王宮の花火の音楽 ラ・レジュイサンス メサイア messiah バッハ bach メヌエット minuet グノー gounod アヴェ・マリア ave maria チャイコフスキー tchaikovsky ナポリの踊り 消灯ラッパ taps オーディオ audio 音響モデル',
+  },
+  {
+    id: 'recorder',
+    c: '楽器',
+    t: 'リコーダー',
+    d: 'リコーダーの管と歌口を物理モデルで計算して鳴らします',
+    ic: 'rd',
+    r: ['trumpet', 'organ', 'tuner', 'temperament'],
+    k: 'recorder リコーダー ソプラノリコーダー soprano descant 縦笛 たて笛 ブロックフレーテ blockflote 笛 flute 木管 woodwind acoustic physical model 物理モデル 運指 運指表 指使い 指孔 トーンホール tone hole バロック式 baroque ジャーマン式 german サミング thumbing 歌口 エッジ エッジトーン edge tone ラビューム labium ウィンドウェイ windway 噴流 ジェット jet 息 圧力 breath 共鳴 resonance 倍音 オーバーブロー overblow 音楽の授業 小学校 演奏 midi グリーンスリーブス greensleeves 歓喜の歌 ode to joy きらきら星 twinkle オーディオ audio 音響モデル',
   },
   {
     id: 'svg-theme-checker',
@@ -596,7 +605,7 @@ const LIST = [
     t: 'オルガン',
     d: 'パイプオルガンの管の発音と共鳴を物理モデルで計算して鳴らします',
     ic: 'og',
-    r: ['trumpet', 'piano', 'temperament', 'reverb'],
+    r: ['trumpet', 'recorder', 'piano', 'temperament'],
     k: 'organ pipe organ パイプオルガン acoustic physical model 物理モデル フルー管 flue リード管 reed ジェット jet エッジトーン 共鳴管 resonator ストップ stop レジストレーション registration プリンシパル ゲダクト トランペット 風箱 wind トレモラント tremulant 調律 temperament 教会 残響 reverb 演奏 バッハ bach オーディオ audio 音響モデル',
   },
   {

@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PianoAudio } from '../../src/lib/acoustics/piano/audio';
 import { GuitarAudio } from '../../src/tools/guitar/audio';
 import { OrganAudio } from '../../src/tools/organ/audio';
+import { RecorderAudio } from '../../src/tools/recorder/audio';
 import { TrumpetAudio } from '../../src/tools/trumpet/audio';
 import { ViolinAudio } from '../../src/tools/violin/audio';
 import { stubAudio } from '../helpers/fake-audio';
@@ -27,6 +28,7 @@ const cases = [
   ['ギター', () => new GuitarAudio(), 30000],
   ['オルガン', () => new OrganAudio(), 60000],
   ['トランペット', () => new TrumpetAudio(), 30000],
+  ['リコーダー', () => new RecorderAudio(), 30000],
   ['ヴァイオリン', () => new ViolinAudio(), 30000],
 ] as const;
 

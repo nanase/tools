@@ -7,11 +7,12 @@
  * lips（唇の振動、Trumpet から呼ばれる）・shapes と figure と frame（描画の部品）・params・client・曲の音符のデータそのもの・描画
  */
 
+import { monophonic } from '../../../src/lib/music/midi-file';
 import { noteHz as mtof } from '../../../src/lib/music/note';
 import type { Smf } from '../../../src/lib/music/smf';
 import { air, FINGERINGS, lenOf, profile, radiusAt, SPEC, VALVE_LEN, volumeOf } from '../../../src/tools/trumpet/bore';
 import { CALIB, RES_DEV } from '../../../src/tools/trumpet/calib';
-import { fileSong, monophonic, voiceOf } from '../../../src/tools/trumpet/file';
+import { fileSong, voiceOf } from '../../../src/tools/trumpet/file';
 import { Cascade, Delay, lossFilter, lossK } from '../../../src/tools/trumpet/guide';
 import { CYL_EXTRA, LIPS_T, RAD_FRONT, RAD_SIDE, VALVE_TIME } from '../../../src/tools/trumpet/instrument';
 import { FINGERS, fingering, HIGH, LOW, nameOf, openNote, PARTIALS, semiOf } from '../../../src/tools/trumpet/notes';
