@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { noteHz as mtof } from '../src/lib/music/note';
 import { air, profile, SPEC } from '../src/tools/trumpet/bore';
+import { AIR_POINTS, brassMesh } from '../src/tools/trumpet/brass';
 import { CALIB, RES_DEV } from '../src/tools/trumpet/calib';
 import { Bore } from '../src/tools/trumpet/guide';
 import { Trumpet } from '../src/tools/trumpet/instrument';
+import { lipsMesh } from '../src/tools/trumpet/lips3d';
+import { FLOATS, MAT } from '../src/tools/trumpet/mesh';
 import { FINGERS, fingering, HIGH, LOW } from '../src/tools/trumpet/notes';
 import { dynOfDb, levelOfMarks, performPiece } from '../src/tools/trumpet/perform';
 import { control, Player } from '../src/tools/trumpet/player';
@@ -11,7 +14,8 @@ import { mouthpieceResonance } from '../src/tools/trumpet/plot';
 import { PIECES, pieceOf } from '../src/tools/trumpet/score';
 import { loadScore } from '../src/tools/trumpet/scores/load';
 import type { ScoreNote } from '../src/tools/trumpet/scores/types';
-import { AIR_N, airPoints, airQuads } from '../src/tools/trumpet/side';
+import { AIR_N, airPoints, airQuads, SIDE_VIEW } from '../src/tools/trumpet/side';
+import { SOLID_NUM, SOLID_TEXT, solidKeys } from '../src/tools/trumpet/solid-view';
 import { boreSteps, inputImpedance, peaksOf } from '../src/tools/trumpet/tmm';
 import { cents, FS } from './helpers/audio';
 
@@ -335,5 +339,37 @@ describe('図', () => {
       expect([...els].sort((a, b) => a - b)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8]);
     }
     expect(airPoints().length).toBe(2 * AIR_N.reduce((s, v) => s + v, 0));
+  });
+});
+
+describe('立体の図', () => {
+  it.each([
+    ['全体の図', brassMesh, 100000],
+    ['唇とマウスピース', lipsMesh, 20000],
+  ] as const)('%s の面は数がそろい、気柱の値は読む点の範囲に入る', (_, make, max) => {
+    const { data, index } = make(),
+      n = data.length / FLOATS;
+    expect(n).toBeGreaterThan(1000);
+    expect(n).toBeLessThan(max);
+    expect(index.length % 3).toBe(0);
+    expect(index.every((i) => i < n)).toBe(true);
+    expect(data.every(Number.isFinite)).toBe(true);
+    const at: number[] = [];
+    for (let i = 0; i < data.length; i += FLOATS) if (data[i + 6] === MAT.air) at.push(data[i + 7]);
+    expect(at.length).toBeGreaterThan(0);
+    expect(Math.min(...at)).toBeGreaterThanOrEqual(0);
+    expect(Math.max(...at)).toBeLessThanOrEqual(AIR_POINTS - 1);
+  });
+
+  it('文字は図の中に入り、押したボタンは 19 px 下がる', () => {
+    const [x0, y0, w, h] = SIDE_VIEW.split(' ').map(Number);
+    for (const { x, y } of [...SOLID_TEXT, ...SOLID_NUM]) {
+      expect(x).toBeGreaterThan(x0);
+      expect(x).toBeLessThan(x0 + w);
+      expect(y).toBeGreaterThan(y0);
+      expect(y).toBeLessThan(y0 + h);
+    }
+    const top = (p: number) => Number(solidKeys([p, 0, 0]).caps[0].match(/^M\S+ (\S+?)h/)?.[1]);
+    expect(top(1) - top(0)).toBeCloseTo(19, 6);
   });
 });

@@ -113,3 +113,40 @@
 .vkeys .lbl2{margin-left:14px}
 .vkeys kbd,.tg kbd{margin-left:6px;font:500 10px var(--mono);color:var(--ink-3)}
 .sw.c3{background:var(--accent)}
+
+/* 立体の図: 絵はキャンバス、文字と押せる所は上に重ねた SVG。trp-solid は WebGL2 で描いている間だけ付く（外れたら SVG の図に戻る） */
+.trp-gl,.trp-only{display:none}
+.trp-solid{display:grid}
+.trp-solid>*{grid-area:1/1}
+.trp-solid .trp-only{display:inline}
+.trp-solid .trp-flat{display:none}
+.trp-solid .trp-gl{display:block;width:100%;height:auto;min-width:600px}
+.trp-solid .trp-gl.sm{min-width:0}
+.trp-solid .vf{position:relative}
+.trp-solid .t-key .t-tube2,.trp-solid .t-key .t-pearl{fill:transparent;stroke:none}
+.trp-solid .t-key:hover .t-pearl{stroke:var(--accent);stroke-width:2}
+.trp-solid #f-len{transform:translate(-107.5px,1px)}
+.trp-num.trp-num{fill:#fff6dc;stroke:#4a3308;stroke-width:2.6;paint-order:stroke;stroke-linejoin:round}
+.trp-lead{fill:none;stroke:var(--ink-2);stroke-width:1}
+
+/* 唇の断面の、切り口の塗り。数値は 1 か所にまとめる */
+.trp-solid #mp-cup,.trp-solid #mp-lp{fill:none}
+.trp-solid #mp-pm{transform:translate(294px,-272px)}
+.trp-solid #mp-p{transform:translate(0,11px)}
+.trp-solid #mp-u{transform:translate(0,10px)}
+.trp-solid #mp-h{transform:translate(0,9px)}
+.trp-solid #mp-state{transform:translate(0,8px)}
+.trp-gum{fill:#a85a50}
+.trp-gums{fill:#c97f6e}
+.trp-in{fill:url(#trp-g-mouth)}
+.trp-tongue{fill:#c4736b;stroke:#8e4a45;stroke-width:1}
+.trp-solid #tmp .t-tube{fill:url(#trp-g-cu);stroke:#f4d58c;stroke-width:.8}
+.trp-solid #tmp .t-silver{fill:url(#trp-g-ag);stroke:#eef1f2;stroke-width:.9}
+.trp-solid .t-skin{fill:url(#trp-g-skin);stroke:#f3cdb2;stroke-width:1.2}
+.trp-solid .t-lip{fill:url(#trp-g-lip);stroke:#e59a90;stroke-width:1.2}
+.trp-solid .t-tooth{fill:url(#trp-g-tooth);stroke:#8e846c;stroke-width:.8}
+.trp-solid .t-thin{stroke:var(--ink-2);stroke-width:.9;opacity:.9}
+.trp-solid .t-dim{stroke:var(--ink-2);stroke-width:.7;stroke-dasharray:none}
+.vf .trp-on{fill:#262b2e}
+.vf .trp-onl{fill:#fff}
+@media (--dark){.trp-solid .t-skin,.trp-solid .t-lip,.trp-solid .t-tooth,.trp-gum,.trp-gums,.trp-tongue{filter:brightness(.78)}}

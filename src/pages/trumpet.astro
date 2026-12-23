@@ -25,6 +25,7 @@ import { zGrid } from '../tools/trumpet/plot';
 import { PIECES } from '../tools/trumpet/score';
 import { MP_STATIC, MP_VIEW } from '../tools/trumpet/shapes';
 import { AIR_FILLS, SIDE_ITEMS, SIDE_TEXT, SIDE_VIEW } from '../tools/trumpet/side';
+import { SOLID_NUM, SOLID_TEXT } from '../tools/trumpet/solid-view';
 import Theory from '../tools/trumpet/Theory.astro';
 
 /** はしご の段（高い倍音から） */
@@ -45,13 +46,20 @@ const ROWS = [...PARTIALS].reverse().filter((n) => n <= 8);
         <span class="stag right hw" id="f-note" data-ph="C♯5（記譜 D♯5）· 第 10 倍音 · 1+2+3"></span>
       </div>
       <div class="vw" id="vw-side">
+        <canvas class="trp-gl" id="side-gl" style={`aspect-ratio:${SIDE_VIEW.split(' ').slice(2).join('/')}`} aria-hidden="true"></canvas>
         <svg class="vf" id="tside" viewBox={SIDE_VIEW} role="img" aria-label="横から見たトランペット。管の中の空気を圧力の色で描く。押したピストンの抜差しを空気が通る">
+          <g class="trp-flat">
           {SIDE_ITEMS.map((it) => ('air' in it ? AIR_FILLS.map((f, i) => <path style={`fill:${f}`} id={`air-${it.air}-${i}`}></path>) : <path class={it.cls} d={it.d}></path>))}
           <path class="t-silver" id="k-stems"></path>
+          </g>
           {[0, 1, 2].map((i) => (
             <g class="t-key" id={`k-${i}`} data-i={i}><path class="t-tube2"></path><path class="t-pearl"></path><path class="t-press"></path></g>
           ))}
-          {SIDE_TEXT.map((t) => <text class={t.cls ?? 'lbs'} x={t.x} y={t.y} text-anchor={t.a ?? 'start'} id={t.id}>{t.t}</text>)}
+          {SIDE_TEXT.map((t) => <text class:list={[t.cls ?? 'lbs', { 'trp-flat': !t.id }]} x={t.x} y={t.y} text-anchor={t.a ?? 'start'} id={t.id}>{t.t}</text>)}
+          <g class="trp-only">
+            {SOLID_NUM.map((t) => <text class="lbb trp-num" x={t.x} y={t.y} text-anchor="middle">{t.t}</text>)}
+            {SOLID_TEXT.map((t) => <>{t.lead && <path class="trp-lead" d={t.lead}></path>}<text class="lbs" x={t.x} y={t.y} text-anchor={t.a}>{t.t}</text></>)}
+          </g>
           <text class="lbv" x="0" y="-20" id="f-big"></text>
           <text class="lbs" x="0" y="-4" id="f-sub"></text>
           <text class="lbs" x="0" y="11" id="f-sub2"></text>
@@ -61,23 +69,38 @@ const ROWS = [...PARTIALS].reverse().filter((n) => n <= 8);
       <div class="trow">
         <div>
           <p class="vcap">唇とマウスピース<span>縦の断面</span><span class="stp" id="mp-slow"></span></p>
-          <div class="vw"><svg class="vf sm" id="tmp" viewBox={`0 0 ${MP_VIEW.w} ${MP_VIEW.h}`} role="img" aria-label="口とマウスピースの縦の断面。唇がカップの側へ開いて息が流れ込み、スロートとバックボアを通ってリードパイプへ続く">
-            <path class="pq3" id="mp-mouth" d={MP_STATIC.mouth}></path>
+          <div class="vw">
+            <canvas class="trp-gl sm" id="mp-gl" style={`aspect-ratio:${MP_VIEW.w}/${MP_VIEW.h}`} aria-hidden="true"></canvas>
+            <svg class="vf sm" id="tmp" viewBox={`0 0 ${MP_VIEW.w} ${MP_VIEW.h}`} role="img" aria-label="口とマウスピースの縦の断面。唇がカップの側へ開いて息が流れ込み、スロートとバックボアを通ってリードパイプへ続く">
+            <defs>
+              <linearGradient id="trp-g-ag" x1="0" y1="76" x2="0" y2="224" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#c9ced1"/><stop offset=".42" stop-color="#8f979b"/><stop offset=".58" stop-color="#a9b0b4"/><stop offset="1" stop-color="#757d82"/></linearGradient>
+              <linearGradient id="trp-g-cu" x1="0" y1="110" x2="0" y2="190" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#dcae52" /><stop offset="1" stop-color="#c2913b" /></linearGradient>
+              <linearGradient id="trp-g-skin" x1="0" y1="0" x2="104" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#c07a63"/><stop offset=".62" stop-color="#d9a083"/><stop offset="1" stop-color="#eec3a4"/></linearGradient>
+              <radialGradient id="trp-g-lip" cx="96" cy="150" r="58" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#d9857c"/><stop offset=".55" stop-color="#c0635c"/><stop offset="1" stop-color="#a24c47"/></radialGradient>
+              <linearGradient id="trp-g-tooth" x1="24" y1="0" x2="58" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#cfc7b2"/><stop offset=".7" stop-color="#f3efe2"/><stop offset="1" stop-color="#ddd6c4"/></linearGradient>
+              <linearGradient id="trp-g-mouth" x1="0" y1="98" x2="0" y2="202" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#000" stop-opacity=".34"/><stop offset=".4" stop-color="#000" stop-opacity="0"/><stop offset=".7" stop-color="#000" stop-opacity=".04"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>
+            </defs>
+            <path class="trp-only trp-gum" d={MP_STATIC.gum}></path>
+            <path class="trp-flat pq3" id="mp-mouth" data-c="trp-flat" d={MP_STATIC.mouth}></path>
+            <path class="trp-only pq3" id="mp-mouth3" data-c="trp-only"></path>
+            <path class="trp-only trp-in" id="mp-in"></path>
+            <path class="trp-only trp-tongue" d={MP_STATIC.tongue}></path>
             <path class="pq0" id="mp-cup" d={MP_STATIC.air}></path>
             <path class="pq0" id="mp-lp" d={MP_STATIC.lpAir}></path>
             <path class="t-tube" d={MP_STATIC.recv}></path>
             <path class="t-silver" d={MP_STATIC.metal}></path>
             <path class="t-skin" id="mp-tissue"></path>
             <path class="t-lip" id="mp-red"></path>
+            <path class="trp-only trp-gums" d={MP_STATIC.gums}></path>
             <path class="t-tooth" d={MP_STATIC.teeth}></path>
             <path class="t-jet" id="mp-jet"></path>
             <path class="t-ar" id="mp-arrow"></path>
             <path class="t-dim" id="mp-dim"></path>
             <path class="t-thin" d={MP_STATIC.leads}></path>
-            <text class="lbs" x="78" y="40">唇</text>
-            <text class="lbs" x="36" y="96">歯</text>
-            <text class="lbs" x="108" y="64">リム</text>
-            <text class="lbs" x="124" y="182">カップ</text>
+            <path class="trp-only t-thin" d="M169 55L107 100M124 172L106 259"></path>
+            {[['唇', 78, 40, 74, 124, 'trp-onl'], ['歯', 36, 96, 37, 98, 'trp-on'], ['リム', 108, 64, 172, 58, ''], ['カップ', 124, 182, 92, 271, '']].map(([t, x, y, x3, y3, c]) => (
+              <><text class="lbs trp-flat" x={x} y={y}>{t}</text><text class:list={['lbs trp-only', c]} x={x3} y={y3}>{t}</text></>
+            ))}
             <text class="lbs" x="150" y="248" text-anchor="middle">スロート</text>
             <text class="lbs" x="320" y="248" text-anchor="middle">バックボア</text>
             <text class="lbs" x="482" y="248" text-anchor="middle">シャンク</text>
