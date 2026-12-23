@@ -2,8 +2,9 @@
  * エレベータの絵: かごについていく視点（2026-11-28 の案 b、ユーザーの判断）。1 m = 50 px。
  * かごの手前の 2 面と天井を切って中を見せ、かごは画面に止めたまま昇降路の奥の壁と乗場の戸を上下に流す
  */
+
+import { f1, f3, isoAt, type Pt, palette, seg } from '@lib/gfx/iso';
 import { clamp } from '@lib/num/clamp';
-import { f1, f3, isoAt, type Pt, palette, seg } from './iso';
 import { type Kit, q, qa, type Scene } from './kit';
 import { magCss, magnifier } from './parts';
 

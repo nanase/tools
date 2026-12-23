@@ -67,6 +67,7 @@ import * as nt from '@lib/cards/arts/nt';
 import * as nz from '@lib/cards/arts/nz';
 import * as og from '@lib/cards/arts/og';
 import * as os from '@lib/cards/arts/os';
+import * as ov from '@lib/cards/arts/ov';
 import * as ovs from '@lib/cards/arts/ovs';
 import * as pa from '@lib/cards/arts/pa';
 import * as pc from '@lib/cards/arts/pc';
@@ -238,6 +239,7 @@ const ARTS = {
   ame,
   snw,
   cw,
+  ov,
   wf,
 } satisfies Record<string, ArtModule>;
 

@@ -2,7 +2,7 @@
  * 扇風機の絵: 部屋の隅に立つリビング扇を斜め上から大きく（2026-11-28 の案 a、ユーザーの判断）。1 m = 250 px。
  * ベースの操作部は小さいので拡大の丸で見せ、押せるのも丸の中のボタンにする
  */
-import { f1, f3, isoAt, type Pt, palette, seg } from './iso';
+import { f1, f3, isoAt, type Pt, palette, seg } from '@lib/gfx/iso';
 import { type Kit, q, qa, type Scene } from './kit';
 import { hull, magCss, magnifier } from './parts';
 

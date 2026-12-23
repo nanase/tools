@@ -4,8 +4,9 @@
  * 投影は iso.ts のアイソメトリック（方位 45°・仰角 35°）ではなく、方位 26°（+X から +Y へ）・仰角 25° の平行投影にする。
  * アイソメトリックでは窓の上の枠と操作部に庫内の中央が隠れ、窓から中央のマグが見えないため。原点は本体の奥・左・下の角（棚板の上面）
  */
+
+import { dd, f1, f3, type Pt, pa, palette, type Vec3 } from '@lib/gfx/iso';
 import { clampLoWins } from '@lib/num/clamp';
-import { dd, f1, f3, type Pt, pa, palette, type Vec3 } from './iso';
 import { type Kit, q, type Scene } from './kit';
 
 const P = '.sc-oven',

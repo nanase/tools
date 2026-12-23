@@ -98,10 +98,10 @@
 - `.astro` は、パスカルケースの名詞で付ける（`ChoiceRow`・`StepTransport`）
 - TypeScript のファイルはケバブケースにし、クラスはパスカルケースにする（`step-player.ts` の `StepClock`、`ds-page.ts` の `DsPage`）
 - `.astro` とファイル名は一致しなくてよいが、先頭のコメントで必ず相手を指す
-  - `ChoiceRow.astro` の相手は `choice.ts`、`ParamRow.astro` の相手は `param.ts`、`StepTransport.astro` の相手は `step-player.ts`
+  - `ChoiceRow.astro` の相手は `choice.ts`、`ParamRow.astro` の相手は `param.ts`、`StepTransport.astro` の相手は `step-player.ts`、`PickMenu.astro` の相手は `pick-menu.ts`
 - 配線の関数は `bind` に部品の名前を続ける（`bindStepTransport`・`bindEq`）
 - ページの違いを受ける型は `<クラス名>Hooks`、`<名前>Opts`、`<名前>Options` のどれかにする。揺れているので、足すときは近い部品に合わせる
-- 固定の `id` と CSS のクラスは、部品の短い接頭辞をそろえる（再生バーは `tp-`、日時の選択は `dp`・`dp-`、観測地は `loc-`）
+- 固定の `id` と CSS のクラスは、部品の短い接頭辞をそろえる（再生バーは `tp-`、日時の選択は `dp`・`dp-`、図の上のメニューは `pk`・`pk-`、観測地は `loc-`）
 - ページだけのクラスは、ページの接頭辞で始める（adpcm は `adp-`）。接頭辞の表は `test/pages/class-prefix.ts`
 - 行の `id` は `p-`（行）・`n-`（項目名）・`t-`（吹き出し）・`in-`（入力欄）・`u-`（単位）に `<k>` を続ける
 

@@ -4,8 +4,9 @@
  * 車は青の間だけ流れ、黄で止まりきれない車だけが通り抜ける。人は押しボタン箱の柱の脇で待ち、歩行者 青で渡る。
  * 人が横断歩道にいる間は、どの車も横断歩道に入らない
  */
+
+import { CX, CY, f1, f3, iso, type Pt, palette, seg } from '@lib/gfx/iso';
 import { parkMillerStep } from '@lib/num/rng';
-import { CX, CY, f1, f3, iso, type Pt, palette, seg } from './iso';
 import type { Kit, Scene } from './kit';
 import { type DepthItem, depthCmp, magCss, magnifier, walker, walkerCss } from './parts';
 

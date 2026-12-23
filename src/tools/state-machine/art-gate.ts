@@ -2,7 +2,7 @@
  * 駅の改札の絵: コンコースから見た改札の列（2026-11-28 の案 a、ユーザーの判断）。1 m = 40 px で並ぶ人ごと見せる。
  * 格子は X が左下へ（通路に沿う。入口は +X 側）、Y が右下へ、Z が上
  */
-import { f1, f3, isoAt, type Pt, palette, seg } from './iso';
+import { f1, f3, isoAt, type Pt, palette, seg } from '@lib/gfx/iso';
 import { type Kit, q, qa, type Scene } from './kit';
 import { type DepthItem, depthCmp, magCss, magnifier, walker, walkerCss } from './parts';
 

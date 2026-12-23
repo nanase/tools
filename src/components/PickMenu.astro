@@ -1,0 +1,27 @@
+---
+/**
+ * 押したときだけ開く選択のメニュー（図の上に重ねるボタンと、項目の一覧）。動作は lib/ui/pick-menu.ts の PickMenu
+ * （new PickMenu($('#{id}'), fn)）。見た目は lib/ui/pick-menu.css、置く位置はページの CSS
+ */
+import type { PickItem } from '@lib/ui/pick-menu';
+import '@lib/ui/pick-menu.css';
+
+interface Props {
+  id: string;
+  /** メニューの名前（aria-label） */
+  label: string;
+  /** ボタンの文字。既定は label */
+  text?: string;
+  items: readonly PickItem[];
+  /** 初めに選んでいる値 */
+  value: string;
+  class?: string;
+}
+const { id, label, text = label, items, value, class: cls } = Astro.props;
+---
+<div class:list={['pk', cls]} id={id}>
+  <button type="button" class="pk-b" aria-haspopup="menu" aria-expanded="false" aria-controls={`${id}-l`}>{text}</button>
+  <div class="pk-l" id={`${id}-l`} role="menu" aria-label={label} hidden>
+    {items.map((o) => <button type="button" role="menuitemradio" aria-checked={String(o.v === value) as 'true' | 'false'} tabindex="-1" data-v={o.v}>{o.name}{o.tag && <em>{o.tag}</em>}<small>{o.note}</small></button>)}
+  </div>
+</div>

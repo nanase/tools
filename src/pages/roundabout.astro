@@ -6,6 +6,7 @@ import HowSteps from '@components/HowSteps.astro';
 import LedToggle from '@components/LedToggle.astro';
 import Panel from '@components/Panel.astro';
 import ParamRow from '@components/ParamRow.astro';
+import PickMenu from '@components/PickMenu.astro';
 import Seg from '@components/Seg.astro';
 import ToolLayout from '@components/ToolLayout.astro';
 import '../tools/roundabout/style.css';
@@ -52,12 +53,7 @@ const STATS = [
           <p class="rab-msg" id="rab-msg" role="status" hidden></p>
           {ARM_NAMES.map((n) => <div class="rab-lb rab-arm" hidden>{n}<span>待ち</span><b>0</b><span>台</span></div>)}
           <div class="rab-lb rab-dead" id="rab-dead" hidden>故障</div>
-          <div class="rab-if" id="rab-if">
-            <button type="button" class="rab-ifb" id="rab-ifb" aria-haspopup="menu" aria-expanded="false" aria-controls="rab-ifl">もしも：なし</button>
-            <div class="rab-ifl" id="rab-ifl" role="menu" aria-label="もしも" hidden>
-              {WHAT_IFS.map((w, i) => <button type="button" role="menuitemradio" aria-checked={i ? 'false' : 'true'} tabindex="-1" data-v={w.rule}>{w.name}{w.need && <em>{w.need.tag}</em>}<small>{w.note}</small></button>)}
-            </div>
-          </div>
+          <PickMenu id="rab-if" class="rab-if" label="もしも" text="もしも：なし" items={WHAT_IFS.map((w) => ({ v: w.rule, name: w.name, note: w.note, tag: w.need?.tag }))} value="none" />
           <div class="rab-view" id="rab-view" role="group" aria-label="視点">
             {VIEWS.map(([v, text, label]) => <button type="button" data-v={v} aria-label={label} title={label}>{text}</button>)}
           </div>

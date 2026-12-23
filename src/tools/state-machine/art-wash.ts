@@ -2,8 +2,9 @@
  * 洗濯機の絵: 縦型を斜め上から大きく（2026-11-28 の案 a、ユーザーの判断）。1 m = 290 px。
  * ふたのガラス越しに槽の中（水位・水流・脱水）を見せる。格子は X が左下へ（本体の正面が +X）、Y が右下へ、Z が上
  */
+
+import { f1, f3, isoAt, type Pt, palette } from '@lib/gfx/iso';
 import { clampLoWins } from '@lib/num/clamp';
-import { f1, f3, isoAt, type Pt, palette } from './iso';
 import { type Kit, q, qa, type Scene } from './kit';
 
 const P = '.sc-wash',
