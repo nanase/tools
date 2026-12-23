@@ -1,8 +1,8 @@
 /** 変速機のページの図: 遠心クラッチのシューと、その拡大図（シューの開きとドラム） */
 
-import { type Colors, cfLabel, type Fit, fmt, type St, subOf, TAU, text, type View } from './fig';
+import { type Colors, cfLabel, type Fit, fmt, type St, subOf, TAU, type Trace, text, type View } from './fig';
 import { clamp, type Snap } from './model';
-import { circle, edge, lit, type Mats, motion, type Rgb, sheen, slab } from './solid';
+import { circle, edge, lit, type Mats, motion, polyP, type Rgb, sheen, slab } from './solid';
 
 type G = CanvasRenderingContext2D;
 /** シューの支点の半径 */
@@ -104,8 +104,29 @@ export function shoes3(
   }
 }
 
+/** シュー 3 個の形。floor [px] より下は切り落とす */
+export function shoesP(cx: number, cy: number, k: number, ph: number, rpm: number, floor = Infinity): Trace[] {
+  const sw = shoeSw(rpm);
+  return [0, 1, 2].map((i) => {
+    const line = (r: number) =>
+      Array.from({ length: 15 }, (_, j): [number, number] => {
+        const [x, y] = shoePt(ph + (i * TAU) / 3, sw, r, (j / 14) * 1.55);
+        return [cx + k * x, cy + k * y];
+      });
+    const all = [...line(46.3), ...line(38.2).reverse()];
+    return polyP(
+      all.flatMap(([x, y], j) => {
+        const [x1, y1] = all[(j + 1) % all.length],
+          kept: [number, number][] = y <= floor ? [[x, y]] : [];
+        if (y <= floor !== y1 <= floor) kept.push([x + ((x1 - x) * (floor - y)) / (y1 - y), floor]);
+        return kept;
+      }),
+    );
+  });
+}
+
 export function drawCut(c: Fit, f: Snap, prev: Snap | null, C: Colors, o: View, M: Mats, now: number): void {
-  const { ctx, X, Y, hits } = c,
+  const { ctx, X, Y, hit } = c,
     bx = X(-300),
     by = Y(-72),
     bw = X(-118) - bx,
@@ -125,6 +146,8 @@ export function drawCut(c: Fit, f: Snap, prev: Snap | null, C: Colors, o: View, 
   ctx.roundRect(bx, by, bw, bh, 5);
   ctx.fill();
   ctx.stroke();
+  /* 拡大図の下になる部品を隠す */
+  hit('', '', (g) => g.rect(bx, by, bw, bh));
   /* 上に状態と値の 2 行、下に凡例の 1 行を取り、ドラムの上半分をその間に収める。文字が図に重ならないようにするため */
   const top = 39,
     foot = 20;
@@ -145,6 +168,15 @@ export function drawCut(c: Fit, f: Snap, prev: Snap | null, C: Colors, o: View, 
   const dSt: St = f.drpm > 5 ? (load && PW ? 'pow' : 'spin') : 'stop',
     sSt: St = load && PW ? 'pow' : f.rpm > 5 ? 'spin' : 'stop',
     dc = M[dSt];
+  /** 円環の上半分（図の下の端で切れる） */
+  const half =
+    (r: number, r0: number): Trace =>
+    (g) => {
+      g.moveTo(cx - r, cy);
+      g.arc(cx, cy, r, Math.PI, TAU);
+      g.arc(cx, cy, r0, TAU, Math.PI, true);
+      g.closePath();
+    };
   /* ドラムの底と縁。外の歯のような出っぱりはドラムの回転の印 */
   circle(ctx, cx, cy, k * 48);
   ctx.fillStyle = lit(dc, M.dark ? 0.26 : 0.5);
@@ -184,7 +216,7 @@ export function drawCut(c: Fit, f: Snap, prev: Snap | null, C: Colors, o: View, 
     },
   );
   slab(ctx, () => circle(ctx, cx, cy, k * 51, k * 47.2), 4, edge(dc), sheen(ctx, cx, cy, 50 * k, dc, 0.98), 'evenodd');
-  hits.push({ id: 'drum', name: '遠心クラッチのドラム', sub: subOf(dSt, f.drpm), t: 'c', a: [cx, cy, k * 56, k * 47] });
+  hit('遠心クラッチのドラム', subOf(dSt, f.drpm), half(k * 51, k * 47.2));
   shoes3(ctx, cx, cy, k, -Math.PI * 0.95, f.rpm, M[sSt], M, 5);
   if (slip) {
     /* 滑走: 触れている面に斜線 */
@@ -205,23 +237,11 @@ export function drawCut(c: Fit, f: Snap, prev: Snap | null, C: Colors, o: View, 
     ctx.stroke();
     ctx.restore();
   }
-  hits.push({
-    id: 'shoe',
-    name: 'クラッチシュー（3 個）',
-    sub: `${cfl}・遠心力で外へ開く`,
-    t: 'c',
-    a: [cx, cy, k * 47, k * 36],
-  });
+  hit('クラッチシュー（3 個）', `${cfl}・遠心力で外へ開く`, ...shoesP(cx, cy, k, -Math.PI * 0.95, f.rpm, cy));
   const eCol = M[f.rpm > 5 ? 'spin' : 'stop'];
   slab(ctx, () => circle(ctx, cx, cy, k * 16), 5, edge(eCol), sheen(ctx, cx, cy, 16 * k, eCol));
   slab(ctx, () => circle(ctx, cx, cy, k * 9), 3, edge(eCol), sheen(ctx, cx, cy, 9 * k, eCol, 1.04));
-  hits.push({
-    id: 'crank',
-    name: 'クランク軸（エンジンの力の入口）',
-    sub: `${fmt(f.rpm)} rpm`,
-    t: 'c',
-    a: [cx, cy, k * 16, 0],
-  });
+  hit('クランク軸（エンジンの力の入口）', `${fmt(f.rpm)} rpm`, half(k * 16, 0));
   const ta = -Math.PI * 0.95 + TAU / 3 + 0.35,
     ux = Math.cos(ta),
     uy = Math.sin(ta),
