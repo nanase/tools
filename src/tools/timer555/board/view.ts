@@ -1,6 +1,7 @@
 /** 回路の立体を見る視点。引くと回り、2 本指と Ctrl + ホイールで拡大する */
+
+import type { V3 } from '@lib/gfx/mesh';
 import { clamp } from '@lib/num/clamp';
-import type { V3 } from './mesh';
 
 const RAD = Math.PI / 180;
 /** 最初の向き（方位・仰角）[rad] */

@@ -3,7 +3,7 @@
  * 座標は回路図の座標（x 右・y 手前）で受け取り、W で世界の座標へ移す
  */
 import type { Pt } from '@lib/circuit/parts';
-import { lines, Mesh, type Paint, type V3 } from './mesh';
+import { lines, Mesh, type Paint, type V3 } from '@lib/gfx/mesh';
 import * as part from './parts';
 import type { Branch } from './segments';
 import { type Frame, KY, W } from './view';

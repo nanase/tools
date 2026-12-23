@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { CRYSTALS, type Crystal, XT } from '../src/tools/crystal-oscillator/crystals';
+import { Cutaway } from '../src/tools/crystal-oscillator/cutaway';
 import { admittance, amp, CS, loadCap, MARGIN_OK, probe, solve, TAU } from '../src/tools/crystal-oscillator/model';
+import { type Pack, packOf } from '../src/tools/crystal-oscillator/package';
 import { PARAMS } from '../src/tools/crystal-oscillator/params';
-import { PROBES, SEGS } from '../src/tools/crystal-oscillator/schematic';
+import { PROBES, type Pt, runsOf, YB } from '../src/tools/crystal-oscillator/schematic';
 
 const m16 = XT.m16 as Crystal;
 
@@ -103,8 +105,58 @@ describe('回路図の電流', () => {
     }
   });
 
-  it('粒の通り道の線分は軸に平行で、地点の名前は 5 つ', () => {
-    for (const s of SEGS) expect(s.a[0] === s.b[0] || s.a[1] === s.b[1]).toBe(true);
+  it('粒の通り道の分かれ目で、出入りする電流がつり合う', () => {
+    const runs = runsOf([
+        [300, YB],
+        [150, YB],
+      ]),
+      r = solve(m16, m16.def),
+      same = (a: Pt, b: Pt) => a[0] === b[0] && a[1] === b[1];
+    for (let k = 0; k < 16; k++) {
+      const p = probe(r, m16.def, r.vIn * 0.7, (k / 16) * TAU, true),
+        net = (at: Pt) =>
+          runs.reduce((s, q) => {
+            const [a, b] = [q.pts[0], q.pts.at(-1)] as [Pt, Pt];
+            return s + (same(b, at) ? q.i(p) : 0) - (same(a, at) ? q.i(p) : 0);
+          }, 0);
+      for (const at of [
+        [340, 100],
+        [340, YB],
+        [110, YB],
+      ] as Pt[])
+        expect(net(at), String(at)).toBeCloseTo(0, 12);
+    }
     expect(PROBES).toHaveLength(5);
+  });
+});
+
+describe('水晶の立体', () => {
+  const cut = new Cutaway({ getContext: () => ({ clearRect() {} }) } as unknown as HTMLCanvasElement),
+    shapes = [...new Map(CRYSTALS.map((x) => [packOf(x), x]))] as [Pack, Crystal][];
+
+  it('形は 4 種類。足の先は回路図の線の高さに来て、線は左右の配線の間に収まる', () => {
+    expect(shapes.map(([k]) => k).sort()).toEqual(['can', 'ceramic', 'fork', 'smd']);
+    for (const [k, x] of shapes) {
+      cut.set(x);
+      const { on, under, off, legs } = cut.route(),
+        path = [...on, ...under, ...off];
+      for (const q of [path[0], path.at(-1), legs[0][0], legs[1][0]]) expect(q?.[1], k).toBeCloseTo(YB, 6);
+      for (const [px, py] of path) {
+        expect(px, k).toBeGreaterThan(110);
+        expect(px, k).toBeLessThan(340);
+        expect(py, k).toBeLessThanOrEqual(YB + 1e-6);
+      }
+    }
+  });
+
+  it('粒は足の先では見え、缶や箱の縁の陰では隠れ、板の表でまた見え、板の裏では薄くなる', () => {
+    for (const [k, x] of shapes) {
+      cut.set(x);
+      const { on, under, off } = cut.route(),
+        see = [...cut.trace(on, under, off)],
+        /* 同じ見え方が続く区間 */
+        parts = see.filter((v, i) => v !== see[i - 1]).join('');
+      expect(parts, k).toMatch(under.length ? /^1(01)+(20?|02)1?(01)+$/ : /^1(01)+$/);
+    }
   });
 });
