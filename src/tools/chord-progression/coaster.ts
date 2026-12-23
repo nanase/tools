@@ -6,8 +6,10 @@
  * 駅は押して選び、横へドラッグして並べ替える
  */
 import { pixelRatio } from '@lib/gfx/canvas';
+import { mix } from '@lib/gfx/color';
 import { cssVars } from '@lib/ui/theme';
 import { alpha } from './map';
+import { car, type Line, coaster as woodCoaster } from './rail-art';
 import type { Entry } from './song';
 import { keyTonic, roman } from './theory';
 
@@ -54,6 +56,8 @@ export class Coaster {
   }
   /** 右の端を地図に溶かす幅（文字をその手前に置く） */
   private fadeR = PAD;
+  /** 進行の名前の左の端 */
+  private nameX = 0;
   layout(w: number, h: number, fadeR = PAD): void {
     const dpr = pixelRatio(2);
     this.fadeR = fadeR;
@@ -109,6 +113,18 @@ export class Coaster {
     const n = st.entries.length;
     return k > 0 ? st.entries[k - 1] : st.loop && n > 1 ? st.entries[n - 1] : undefined;
   }
+  /** k 番目の和音で転調するなら、その調。くり返して頭へ戻る所も、調が変わるなら転調とみる */
+  private modTo(st: CoasterState, k: number): Entry['key'] | null {
+    const es = st.entries,
+      e = es[k],
+      last = es[es.length - 1];
+    if (k > 0) return e.c.mod ?? null;
+    return st.loop && es.length > 1 && (last.key.t !== e.key.t || last.key.m !== e.key.m) ? e.key : null;
+  }
+  /** k 番目の和音が、ドミナントからのトニックか（最後から最初へ戻る所も） */
+  private solved(st: CoasterState, k: number): boolean {
+    return this.prevOf(st, k)?.fn === 'D' && st.entries[k].fn === 'T';
+  }
   /** 緊張の高さ t（0〜1）の y */
   private hy(t: number): number {
     const top = 36,
@@ -140,16 +156,37 @@ export class Coaster {
       ctx.textBaseline = 'alphabetic';
       ctx.fillText(here.n, W - this.fadeR, 12);
     }
+    this.nameX = here ? W - this.fadeR - ctx.measureText(here.n).width : W;
     ctx.save();
     ctx.translate(0, TITLE);
     this.scene(st);
     ctx.restore();
   }
+  /** 絵に渡すレールの高さと拍の境目。流れるときに端の骨組みが急に出たり消えたりしないよう、見える範囲の外まで含める */
+  private line(st: CoasterState, items: Item[], V: number, s0: number, ground: number): Line {
+    const first = items[0],
+      last = items[items.length - 1],
+      beat = this.xOf(1, V) - this.xOf(0, V),
+      start = this.xOf(first.b, V),
+      /* くり返さない曲は、頭より左にレールがない */
+      x0 = start > PAD || (first.k === 0 && !st.loop) ? start : PAD - 2 * beat,
+      x1 = Math.min(this.W - PAD + beat, this.xOf(last.b + last.e.beats, V)),
+      y = new Float32Array(Math.max(1, Math.floor(x1 - x0) + 1)),
+      beats: number[] = [],
+      odd: boolean[] = [];
+    for (let i = 0; i < y.length; i++) y[i] = this.yAt(st, items, V, x0 + i);
+    for (let b = Math.floor(s0) - 2; b <= s0 + V + 1; b++) {
+      const x = this.xOf(b - s0, V);
+      if (x < x0 - 0.5 || x > x1 + 0.5) continue;
+      beats.push(x);
+      odd.push(((b % st.beats) + st.beats) % 2 >= 1);
+    }
+    return { x0, y, beats, odd, ground };
+  }
   private scene(st: CoasterState): void {
     const { ctx, W, H } = this,
       ink = css('--ink'),
       ink3 = css('--ink-3'),
-      line = css('--line'),
       surf = css('--surface'),
       lv = css('--cp-lv'),
       dcol = css('--cp-d'),
@@ -160,32 +197,20 @@ export class Coaster {
       { items, V, s0 } = this.view(st),
       sy = H - STRIP - 2;
     if (!items.length) return;
-    const last = items.at(-1) as Item,
-      xa0 = Math.max(PAD, this.xOf(items[0].b, V)),
-      xa1 = Math.min(W - PAD, this.xOf(last.b + last.e.beats, V));
     ctx.save();
     ctx.beginPath();
     ctx.rect(PAD, 0, W - PAD * 2, H);
     ctx.clip();
-    /* 支柱（1 拍ごと）とレール */
-    ctx.strokeStyle = line;
-    ctx.lineWidth = 1;
-    for (let b = Math.ceil(s0); b < s0 + V; b++) {
-      const x = this.xOf(b - s0, V);
-      if (x < xa0 || x > xa1) continue;
-      ctx.beginPath();
-      ctx.moveTo(x, this.yAt(st, items, V, x) + 3);
-      ctx.lineTo(x, sy);
-      ctx.stroke();
-    }
-    ctx.strokeStyle = ink;
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    for (let x = xa0; x <= xa1; x += 2) {
-      const y = this.yAt(st, items, V, x);
-      x === xa0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
-    }
-    ctx.stroke();
+    const w = (n: string) => css(`--cp-w-${n}`);
+    woodCoaster(ctx, this.line(st, items, V, s0, sy), {
+      front: w('front'),
+      back: w('back'),
+      brace: w('brace'),
+      tie: w('tie'),
+      steel: w('steel'),
+    });
+    /* 札と旗は、文字が隠れないように車より手前に描く */
+    const signs: (() => void)[] = [];
     /* 駅 */
     for (const it of items) {
       const { e, k } = it,
@@ -212,13 +237,7 @@ export class Coaster {
       ctx.fillText(roman(e.ch, e.key), xa + 5, sy + STRIP / 2);
       ctx.restore();
       /* 転調する所: 上の端に新しい調の札を立て、駅まで点線で下ろす。くり返して頭へ戻る所も、調が変わるなら転調とみる */
-      const last = st.entries[st.entries.length - 1],
-        to =
-          k > 0
-            ? e.c.mod
-            : st.loop && st.entries.length > 1 && (last.key.t !== e.key.t || last.key.m !== e.key.m)
-              ? e.key
-              : null;
+      const to = this.modTo(st, k);
       if (to) {
         const lb = `転調 ${keyTonic(to)}${to.m === 'min' ? 'm' : ''}`;
         ctx.font = `700 10px ${sans}`;
@@ -233,13 +252,17 @@ export class Coaster {
         ctx.setLineDash([]);
         ctx.fillStyle = sel;
         ctx.fillRect(xa, sy - 1, 3, STRIP - 1);
-        ctx.beginPath();
-        ctx.roundRect(xa, 3, tw, 14, 3);
-        ctx.fill();
-        ctx.fillStyle = surf;
-        ctx.textAlign = 'left';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(lb, xa + 4, 10.5);
+        signs.push(() => {
+          ctx.fillStyle = sel;
+          ctx.beginPath();
+          ctx.roundRect(xa, 3, tw, 14, 3);
+          ctx.fill();
+          ctx.fillStyle = surf;
+          ctx.font = `700 10px ${sans}`;
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(lb, xa + 4, 10.5);
+        });
       }
       /* くり返しで曲の頭へ戻る所（転調の札を立てた所は、その点線と重なるので引かない） */
       if (k === 0 && st.loop && st.entries.length > 1 && !to) {
@@ -253,22 +276,25 @@ export class Coaster {
         ctx.setLineDash([]);
       }
       /* 解決: ドミナントからトニックへ（最後から最初へ戻る所も） */
-      const p = this.prevOf(st, k);
-      if (p && p.fn === 'D' && e.fn === 'T') {
-        const y = this.yAt(st, items, V, xa + 3);
-        ctx.strokeStyle = lv;
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(xa + 3, y - 3);
-        ctx.lineTo(xa + 3, y - 22);
-        ctx.stroke();
-        ctx.fillStyle = lv;
-        ctx.fillRect(xa + 3, y - 22, 28, 13);
-        ctx.fillStyle = surf;
-        ctx.font = `700 10px ${sans}`;
-        ctx.textAlign = 'left';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('解決', xa + 6, y - 15.5);
+      if (this.solved(st, k)) {
+        const rail = this.yAt(st, items, V, xa + 3),
+          /* 旗の上の端。乗っている人より高く立て、転調の札があればその下に置く */
+          y = Math.max(rail - 58, to ? 19 : 0);
+        signs.push(() => {
+          ctx.strokeStyle = lv;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(xa + 3, rail - 3);
+          ctx.lineTo(xa + 3, y);
+          ctx.stroke();
+          ctx.fillStyle = lv;
+          ctx.fillRect(xa + 3, y, 28, 13);
+          ctx.fillStyle = surf;
+          ctx.font = `700 10px ${sans}`;
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('解決', xa + 6, y + 6.5);
+        });
       }
     }
     ctx.restore();
@@ -276,22 +302,23 @@ export class Coaster {
       ctx.fillStyle = sel;
       ctx.fillRect(st.caret - 1.5, sy - 4, 3, STRIP + 4);
     }
-    /* トロッコ */
+    /* トロッコ。前後の車輪をレールに載せる */
     const x = this.xOf(st.cart - s0, V),
       y = this.yAt(st, items, V, x),
-      a = Math.atan2(this.yAt(st, items, V, x + 4) - y, 4);
+      [y0, y1] = [this.yAt(st, items, V, x - 6.5), this.yAt(st, items, V, x + 6.5)];
+    car(ctx, x, (y0 + y1) / 2 - 0.5, Math.atan2(y1 - y0, 13), {
+      front: lv,
+      rim: mix(lv, '#ffffff', 0.45),
+      side: mix(lv, '#000000', 0.38),
+      inside: mix(lv, '#000000', 0.66),
+      wheel: w('wheel'),
+      hub: w('steel'),
+    });
     ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(a);
-    ctx.fillStyle = lv;
     ctx.beginPath();
-    ctx.roundRect(-10, -12, 20, 9, 3);
-    ctx.fill();
-    ctx.fillStyle = ink;
-    ctx.beginPath();
-    ctx.arc(-6, -2.5, 2.6, 0, Math.PI * 2);
-    ctx.arc(6, -2.5, 2.6, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.rect(PAD, 0, W - PAD * 2, H);
+    ctx.clip();
+    for (const f of signs) f();
     ctx.restore();
     /* 急に高くなる所: 上りの手前から上り切った少しあとまで「緊張！」 */
     if (!st.playing) return;
@@ -305,9 +332,15 @@ export class Coaster {
       risen = pv && f < 0.25 && tense(pv, cur.e);
     if (!rising && !risen) return;
     const bw = 46,
-      bh = 18,
-      bx = Math.min(W - PAD - bw, Math.max(PAD, x - 10)),
-      by = Math.max(2, y - 12 - bh - 20);
+      bh = 17,
+      /* 乗っている人の頭の上 */
+      top = y - 29,
+      /* 上り始めか上り切る所に札か旗があれば、上り下りのあいだずっと、それより上の段に出す */
+      [from, to] = rising ? [cur.k, st.entries.indexOf(nx)] : [st.entries.indexOf(pv as Entry), cur.k],
+      busy = [from, to].some((k) => this.modTo(st, k) || this.solved(st, k)),
+      by = Math.max(1 - TITLE, busy ? 1 - TITLE : Math.min(y - 60, top - bh - 5)),
+      /* 右上の進行の名前にかからないようにする */
+      bx = Math.max(PAD, Math.min(this.nameX - 4 - bw, W - PAD - bw, x - 14));
     ctx.fillStyle = surf;
     ctx.strokeStyle = dcol;
     ctx.lineWidth = 1.5;
@@ -317,12 +350,15 @@ export class Coaster {
     ctx.stroke();
     /* 吹き出しの口（トロッコへ向ける） */
     ctx.beginPath();
-    ctx.moveTo(x - 3, by + bh - 0.5);
-    ctx.lineTo(x, Math.min(y - 13, by + bh + 16));
-    ctx.lineTo(x + 4, by + bh - 0.5);
+    const tx = Math.max(bx + 8, Math.min(x + 4, bx + bw - 10)),
+      tipX = tx + 1,
+      tipY = Math.max(by + bh + 3, Math.min(top - 1, by + bh + 16));
+    ctx.moveTo(tx - 3, by + bh - 0.5);
+    ctx.lineTo(tipX, tipY);
+    ctx.lineTo(tx + 4, by + bh - 0.5);
     ctx.fill();
     ctx.stroke();
-    ctx.fillRect(x - 2, by + bh - 2, 5, 2.5);
+    ctx.fillRect(tx - 2, by + bh - 2, 5, 2.5);
     ctx.fillStyle = dcol;
     ctx.font = `700 11px ${sans}`;
     ctx.textAlign = 'left';
