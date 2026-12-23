@@ -51,16 +51,17 @@ H. エクルズ作曲、J. Salmon によるヴァイオリンとピアノの編�
 
 ## 図の画像
 
-全体の図の画像 4 枚・f 字孔の輪郭の点の列・カードの図柄は [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) で公開します。リポジトリの MIT ライセンスは適用しません。f 字孔の形に、CC BY-SA 3.0 の写真の輪郭を使っているためです。
+全体の図の画像 4 枚・f 字孔の輪郭の点の列・カードの図柄・共有画像は [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) で公開します。リポジトリの MIT ライセンスは適用しません。f 字孔の形に、CC BY-SA 3.0 の写真の輪郭を使っているためです。
 
 - 対象
-  - 画像: [bake/top.webp](bake/top.webp)・[bake/top-above.webp](bake/top-above.webp)・[bake/player.webp](bake/player.webp)・[bake/player-above.webp](bake/player-above.webp)
+  - 図の画像: [bake/top.webp](bake/top.webp)・[bake/top-above.webp](bake/top-above.webp)・[bake/player.webp](bake/player.webp)・[bake/player-above.webp](bake/player-above.webp)
   - 点の列: [violin-shapes.ts](../../lib/cards/shared/violin-shapes.ts) の `FHOLE`。同じファイルのほかの形は含まない
   - カードの図柄: [vn.ts](../../lib/cards/arts/vn.ts)
+  - 共有画像: [violin.png](../../../public/og/violin.png)
 - 元の写真: [F-Loch Stradivari Medici](https://commons.wikimedia.org/wiki/File:F-Loch_Stradivari_Medici.png)（Wikimedia Commons）
   - 作者: Matthias.Gruber
   - ライセンス: [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)
-- 変更: 写真の輪郭をなぞって点の列にし、立体の模型とカードの図柄の f 字孔に使った。画像はその模型を計算して描いたもので、写真そのものは入っていない
+- 変更: 写真の輪郭をなぞって点の列にし、立体の模型とカードの図柄の f 字孔に使った。図の画像はその模型を計算して描き、共有画像にはカードの図柄が写っている。どちらの画像にも写真そのものは入っていない
 - 使うとき・再配布するとき: 元の写真の作者・題名・ライセンスと変更したことを書き、同じライセンスで配布する
 
 ### 作り直し
