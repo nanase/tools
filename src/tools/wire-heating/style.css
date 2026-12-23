@@ -28,13 +28,15 @@
 .wh-lg .sw.lim{height:0;background:none;border-top:2px dashed var(--warn)}
 .wh-lg .sw.air{background:linear-gradient(90deg,rgb(96,40,150),rgb(235,100,30),rgb(255,246,190))}
 .wh-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ch2)}
+/* 線の図は場面の色がテーマで変わらないので、凡例も図の矢印と同じ色（bench.ts の SC）と暗い縁にする */
+.wh-sc :is(.sw,.wh-dot){margin-inline:2px;box-shadow:0 0 0 2px #14181b}
+.wh-sc .wh-dot{background:#5fd0e8}.wh-sc .sw.rd{background:#f2c230}.wh-sc .sw.tm{background:#f1f3f1}
 .wh-res .m:first-child{border-top:0;padding-top:2px}
 .wh-res dd small{display:block;font:400 12px/1.3 var(--sans);color:var(--ink-3)}
 .wh-res .ng{color:var(--warn)}
 .wh-mini{display:block;width:100%;max-width:228px;height:auto}
 .wh-mini *{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
-.wh-mini .k{stroke:var(--screen-ink)}.wh-mini .h{stroke:var(--ch1)}.wh-mini .v{stroke:var(--ch2)}.wh-mini .t{stroke-width:1.2}.wh-mini .dd{stroke-dasharray:3 3}
-.wh-mini .fk{fill:var(--screen-ink);stroke:none}.wh-mini .fh{fill:var(--ch1);stroke:none}.wh-mini .fw{fill:var(--warn);stroke:none}.wh-mini .fs{fill:var(--screen);stroke:none}
+.wh-mini .k{stroke:var(--screen-ink)}.wh-mini .h{stroke:var(--ch1)}.wh-mini .t{stroke-width:1.2}.wh-mini .dd{stroke-dasharray:3 3}
 .wh-mini text{fill:var(--screen-ink);stroke:none;font:700 10px/1 var(--mono);text-anchor:middle}
 @media (--max-620){.wh-hBd{height:250px}.wh-hW{height:220px}.wh-hPa{height:300px}.wh-say{font-size:14px}}
 /* しくみの図の動き（押した図だけが動く。styles/how.css の --how-k）。keyframes には始まりの姿だけを書き、終わりは止まった絵に着く */
@@ -42,25 +44,20 @@
 .wh-k-heat{--how-k:wh-k-heat}
 .wh-k-rise{--how-k:wh-k-rise}
 .wh-k-draw{--how-k:wh-k-draw;stroke-dasharray:1 2}
-/* 表皮効果: 一様な塗りの上に、中ほどほど薄くする塗りを重ねていく */
-.wh-mini .wh-skin{fill:url(#wh-skin);stroke:none}.wh-sk-c{stop-color:var(--screen);stop-opacity:.7}.wh-sk-m{stop-color:var(--screen);stop-opacity:.35}.wh-sk-e{stop-color:var(--screen);stop-opacity:0}
+/* 表皮効果: 一様な塗りの上に、中ほどほど暗い塗りを重ねていく */
 .wh-k-fade{--how-k:wh-k-late}
-/* 逃げる熱の矢じりは線を引き終えた所で出す */
-.wh-k-tip{--how-k:wh-k-late;--how-e:linear(0,0 60%,1 65%,1)}
 /* 線が熱くなるほど急に増える */
-.wh-k-ray{--how-k:wh-k-ray;--how-e:linear(0,.04 25%,.2 45%,1 65%,1);transform-box:view-box;transform-origin:75px 33px}
+.wh-k-ray{--how-k:wh-k-ray;--how-e:linear(0,.04 25%,.2 45%,1 65%,1);transform-box:view-box;transform-origin:75px 42px}
 .wh-k-outl{--how-k:wh-k-outl}
 .wh-k-outr{--how-k:wh-k-outr}
 /* 曲線を横に一定の速さで引く（x が 16〜138 を 0〜65% で等速に進むときの線の長さの割合） */
 .wh-k-time{--how-e:linear(0,.05 2.1%,.107 4.8%,.158 7.5%,.215 10.7%,.285 14.9%,.367 20.2%,.46 26.6%,.566 34.1%,.717 44.8%,1 65%,1)}
 .wh-k-late{--how-k:wh-k-late;--how-e:var(--how-eml)}
 .wh-k-warm{--how-k:wh-k-heat;--how-e:linear(0,1 30%,1)}
-/* 基板への広がり: 30〜45% に銅箔の幅（50 / 132.8）から基板いっぱいへ広がり、そのあとに逃げる線を引く */
-.wh-mini .wh-spr{opacity:.3}
+/* 基板への広がり: 30〜45% に銅箔の幅（40 / 128）から基板いっぱいへ広がり、そのあとに逃げる熱の矢印を出す */
 .wh-k-spread{--how-k:wh-k-spread;--how-e:linear(0,0 30%,1 45%,1);transform-box:fill-box;transform-origin:center}
 .wh-k-aft{--how-e:linear(0,0 45%,1 65%,1)}
 /* 溶断: 40% までに熱くなり、42〜50% で切れて火花が出る。真ん中ほど熱い */
-.wh-mini .wh-gl{stroke:url(#wh-glow)}.wh-gl-c{stop-color:var(--ch1)}.wh-gl-e{stop-color:var(--ch1);stop-opacity:.3}
 .wh-k-glow{--how-k:wh-k-heat;--how-e:linear(0,1 40%,1)}
 .wh-k-cutl,.wh-k-cutr{transform-box:fill-box;--how-e:linear(0,0 42%,1 50%,1)}
 .wh-k-cutl{--how-k:wh-k-cutl;transform-origin:left center}
@@ -74,8 +71,16 @@
 @keyframes wh-k-outl{from{transform:translateX(14px);opacity:0}}
 @keyframes wh-k-outr{from{transform:translateX(-14px);opacity:0}}
 @keyframes wh-k-late{from{opacity:0}}
-/* 切れる前は 2 本が真ん中（x = 75）で継がっている: (75 - 14) / (66 - 14) */
-@keyframes wh-k-cutl{from{transform:scaleX(1.173)}}
-@keyframes wh-k-cutr{from{transform:scaleX(1.173)}}
-@keyframes wh-k-spread{from{transform:scaleX(.3765)}}
+/* 切れる前は 2 本が真ん中（x = 75）で継がっている: (75 - 4) / (62 - 4) */
+@keyframes wh-k-cutl{from{transform:scaleX(1.224)}}
+@keyframes wh-k-cutr{from{transform:scaleX(1.224)}}
+@keyframes wh-k-spread{from{transform:scaleX(.3125)}}
 @keyframes wh-k-spark{from{transform:scale(0);opacity:0}}
+/* 立体で描いたしくみの図（how-art.ts）。部品と温度の色は図の中で決め、テーマで変えない */
+.wh-art{display:block;width:100%;max-width:252px;height:auto}
+.wh-art text{fill:var(--screen-ink);font:700 11px/1 var(--mono);text-anchor:middle}
+.wh-k-late2{--how-k:wh-k-late}
+.wh-k-shake{--how-k:wh-k-shake;--how-e:linear(0,1);transform-box:fill-box;transform-origin:center}
+.wh-k-elec{--how-k:wh-k-elec;--how-e:linear(0,1)}
+@keyframes wh-k-shake{0%,8%,16%,24%,32%,40%,48%,56%,64%{transform:translate(1.4px,-.9px)}4%,12%,20%,28%,36%,44%,52%,60%{transform:translate(-1.4px,.9px)}70%{transform:none}}
+@keyframes wh-k-elec{from{transform:translateX(9px)}}

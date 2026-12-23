@@ -1,5 +1,5 @@
 /*
- * 取り込み時に、particles.ts（fig.ts が読む）と board-fig.ts がキャンバスを 1 つずつ（空気の場・基板の升）作る。
+ * 取り込み時に、particles.ts（fig.ts が読む）と board-solid.ts がキャンバスを 1 つずつ（空気の場・基板の升）作る。
  * 作る番号が前の場面の記録に左右されないよう、記録を空にしてから読む（トップレベルの await）。
  * 基板は、時刻の代わりに数える偽の now で 1 歩ずつ進める（実時間に頼らない）。ワーカーの経由はしない
  */
@@ -8,6 +8,8 @@ import { resetLog, type Scenes } from '../support';
 resetLog();
 const fig = await import('../../../src/tools/wire-heating/fig');
 const boardFig = await import('../../../src/tools/wire-heating/board-fig');
+const boardView = await import('../../../src/tools/wire-heating/board-solid');
+const wireView = await import('../../../src/tools/wire-heating/wire-solid');
 const graph = await import('../../../src/tools/wire-heating/graph');
 const pathFig = await import('../../../src/tools/wire-heating/path');
 const section = await import('../../../src/tools/wire-heating/section');
@@ -117,11 +119,11 @@ function lineScene(o: Partial<WireIn>, wopt: Partial<WireOpt> = {}) {
   const ids = pick(s.times.length, 0.15, 0.6, 1);
   for (const [q, i] of ids.entries()) {
     const c = ctxOf(s.times, s.frames, i, lim, q === 1);
-    fig.drawWire(canvas(520, 180), s, c, wo, parts.wire);
+    wireView.drawWire(canvas(520, 180), s, c, wo, parts.wire);
     fig.drawAir(canvas(520, 260), s, c, wo, parts.air);
     graph.drawProf(canvas(420, 160), c, xs, cm ? 'cm' : 'm');
     graph.drawTime(canvas(420, 160), c, s.times, s.frames, null, s.tOff, s.tMelt);
-    section.drawXs(canvas(260, 220), s, c, wo);
+    section.drawXs(canvas(260, 220), s, c, wo, 'cu');
     section.drawBal(canvas(300, 170), s.bal[i]);
   }
   return {
@@ -180,11 +182,12 @@ export default (): Scenes => ({
         const idx = b.idx;
         const lim: [number, string][] = [[BD.tg, 'Tg']];
         const hist = pick(b.times.length, 0.3, 1);
-        const cv = canvas(520, 340);
+        const cv = canvas(520, 340),
+          size = { tcu: V.tcu, tb: V.tb };
         for (const i of hist) {
           const c = ctxOf(b.times, b.frames, i, lim, false, idx);
-          boardFig.drawBoard(cv, b, c, b.Ion[i] ?? 0, 'T', [10, 20]);
-          boardFig.drawBoard(cv, b, c, b.Ion[i] ?? 0, 'J', [10, 20]);
+          boardView.drawBoard(cv, b, c, b.Ion[i] ?? 0, 'T', [10, 20], size);
+          boardView.drawBoard(cv, b, c, b.Ion[i] ?? 0, 'J', [10, 20], size);
           boardFig.drawBprof(canvas(420, 160), b, c);
           graph.drawTime(canvas(420, 160), c, b.times, b.frames, b.idx, b.tOff, b.tOpen);
         }
@@ -194,7 +197,7 @@ export default (): Scenes => ({
           frames: b.times.length,
           t: b.t,
           jmax: boardFig.jMax(b, 12),
-          cell: boardFig.boardCell(cv, 100, 100),
+          cell: boardView.boardCell(cv, 100, 100),
           top: c.top,
         };
       },

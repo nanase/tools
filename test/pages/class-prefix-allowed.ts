@@ -115,6 +115,6 @@ export const ALLOWED: Readonly<Record<string, string>> = {
     'a-h8 a-or a-pl a-sl a-st bar bl bx dk done fq h8b h8c h8g hand-only i-go i-st lev mb mi mk note o phs pl2 plf pp run sh-g sl-l sm span st-d st-f st-fl vh w-sw-coi w-sw-f w-sw-h8g w-sw-pn w-sw-pp w-sw-wv wrow wv z',
   'wavelet-denoise': 'a-ab a-pr a-sc bar bl busy cbar cp-only dk key keys phd qz sc2 vh wph wv',
   'white-balance': 'a-cam a-light k',
-  'wire-heating': 'air av dd fh fk fw k lim mx ng',
+  'wire-heating': 'air av dd k lim mx ng',
   'z-transform': 'ax bd box c3 ci dot ds dt eqline fill2 gr hint hk hnd ln ng o ok pole stem trail uc ucf wire zt',
 };

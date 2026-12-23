@@ -11,8 +11,9 @@ import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
 import { onThemeChange } from '@lib/ui/theme';
 import { BD, type Pattern, T_CAP } from './board';
-import { boardCell, drawBoard, drawBprof, jMax } from './board-fig';
-import { drawAir, drawWire } from './fig';
+import { drawBprof, jMax } from './board-fig';
+import { boardCell, drawBoard } from './board-solid';
+import { drawAir } from './fig';
 import { drawProf, drawTime, timeAt } from './graph';
 import { fmtC, lenText, readCols } from './paint';
 import { PARAMS, PATH_H, type PKey, PRESET } from './params';
@@ -23,6 +24,7 @@ import { type WireSim, wireSim } from './sim';
 import { type TMap, tOf, uOf } from './time';
 import type { BoardRec, Ctx, WireOpt } from './types';
 import { type MatId, PVC, pathOf, type SurfId, type WireIn } from './wire';
+import { drawWire } from './wire-solid';
 import type { BoardChunk, BoardReq } from './worker';
 
 initToolPage();
@@ -410,15 +412,23 @@ function frameAt(r: Rec, t: number): { T: Float32Array; i: number } {
   for (let k = 0; k < A.length; k++) T[k] = A[k] + (B[k] - A[k]) * u;
   return { T, i: u < 0.5 ? lo : hi };
 }
+/** 線の記録の全体の最高。記録は解き直すまで変わらないので、1 回だけ調べる */
+const peaks = new WeakMap<WireSim, number>();
+function wireMax(s: WireSim): number {
+  let m = peaks.get(s);
+  if (m === undefined) {
+    m = Math.max(...s.frames.map((f) => maxOf(f)));
+    peaks.set(s, m);
+  }
+  return m;
+}
 /** 色の目盛りの上限（記録の最高に合わせる） */
 function scaleTop(T: ArrayLike<number>, all = false): number {
   const Ta = val('Ta');
   /* 「今の最高」では今の時刻の最高に合わせる（冷えていく熱の広がりを見るため） */
   if (C.scale === 'now' && !all) return Math.max(Ta + 5, maxOf(T));
   if (C.form === 'board') return Math.max(Ta + 20, ...(S.board?.maxT ?? [Ta]));
-  let m = Ta + 20;
-  for (const f of S.wire?.frames ?? []) for (const v of f) if (v > m) m = v;
-  return m;
+  return Math.max(Ta + 20, S.wire ? wireMax(S.wire) : Ta);
 }
 const meanOf = (T: ArrayLike<number>): number => {
   let m = 0;
@@ -633,7 +643,7 @@ function draw(): void {
   };
   if (C.form === 'board' && S.board) {
     const b = S.board;
-    drawBoard(cv.board, b, c, b.Ion[i] ?? 0, C.view, S.hover);
+    drawBoard(cv.board, b, c, b.Ion[i] ?? 0, C.view, S.hover, { tcu: val('tcu'), tb: val('tb') });
     drawBprof(cv.prof, b, c);
     drawTime(cv.time, c, b.times, b.frames, b.idx, b.tOff, b.tOpen);
   } else if (S.wire) {
@@ -657,7 +667,7 @@ function draw(): void {
       xs = Array.from({ length: s.N }, (_, k) => ((k + 0.5) / s.N) * s.len * (cm ? 100 : 1));
     drawProf(cv.prof, c, xs, cm ? 'cm' : 'm');
     drawTime(cv.time, c, s.times, s.frames, null, s.tOff, s.tMelt);
-    drawXs(cv.xs, s, c, o);
+    drawXs(cv.xs, s, c, o, C.mat);
     drawBal(cv.bal, s.bal[i]);
   }
   const [t, ng] = narr(T, i),
