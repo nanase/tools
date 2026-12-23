@@ -149,29 +149,29 @@
 
 ## net/buildCircuit 全回路の形
 {
-  and: "E11:ed4ecc21c9 D11:2186151c64 W324 H230 top128 cols2 94,190→104,190 bat94,190 J0 O0 L0:097cc295cf",
-  and3: "E13:036fa8a428 D13:39b24083de W474 H230 top128 cols3 94,190→104,190 bat94,190 J0 O0 L0:097cc295cf",
-  buzz: "E18:666bdfa02c D18:83053659d1 W316 H326 top164 cols1 94,286→104,286 bat94,286 J2 O0 L0:66a40c59c0",
-  deco: "E32:dd6a42d942 D29:bbd7c383da W348 H432 top128 cols2 94,392→104,392 bat94,392 J3 O0 L1:4782efbe49",
-  eq: "E39:123f14a673 D33:bdd2d6fc48 W664 H312 top128 cols4 94,272→104,272 bat94,272 J2 O2 L2:2902493e97",
-  full: "E58:ae62fe2358 D53:52daf601f8 W532 H514 top128 cols3 94,474→104,474 bat94,474 J9 O1 L4:711c1ce5b5",
-  half: "E32:65387a4707 D29:6baf968db7 W418 H372 top128 cols2 94,332→104,332 bat94,332 J3 O1 L1:81d3787421",
-  il: "E52:4761ebf973 D52:3176cf7cd0 W474 H610 top164 cols3 94,570→104,570 bat94,570 J10 O0 L1:3f8db649bc",
-  maj: "E27:3b6bf4eda4 D27:1e5cde6a31 W474 H372 top128 cols3 94,332→104,332 bat94,332 J4 O0 L2:f10862046d",
-  mux: "E17:bea71f87f8 D16:dd8bfb8c38 W474 H312 top128 cols3 94,272→104,272 bat94,272 J1 O0 L0:bb62143cfd",
-  nand: "E16:cb4bff7b31 D16:627d997db3 W324 H312 top128 cols2 94,272→104,272 bat94,272 J2 O0 L0:2c3fb2aaec",
-  nor: "E11:02947a3282 D11:fd7b6963ea W324 H230 top128 cols2 94,190→104,190 bat94,190 J0 O0 L0:097cc295cf",
-  not: "E9:ea97d405a3 D9:8ba7a1bd06 W244 H230 top128 cols1 94,190→104,190 bat94,190 J0 O0 L0:097cc295cf",
-  offd: "E16:be471b5a8a D16:f719af4b3a W244 H386 top164 cols1 94,346→104,346 bat94,346 J2 O0 L0:9ebe563cda",
-  or: "E16:63b4911ca2 D16:511ac5009d W324 H312 top128 cols2 94,272→104,272 bat94,272 J2 O0 L0:2c3fb2aaec",
-  or3: "E21:08ed044c72 D21:675a634516 W474 H372 top128 cols3 94,332→104,332 bat94,332 J4 O0 L0:dcf3aa2e9f",
-  parity: "E33:83d1785378 D28:a10ec73b91 W532 H312 top128 cols3 94,272→104,272 bat94,272 J3 O1 L2:792b8c64fd",
-  rst: "E25:8f513f6160 D25:001a383142 W348 H408 top164 cols2 94,368→104,368 bat94,368 J4 O0 L0:73b90b64c2",
-  setp: "E25:493f8def3f D25:b770badf43 W348 H408 top164 cols2 94,368→104,368 bat94,368 J4 O0 L0:43230c3a09",
-  stairs: "E14:b9347d9ed7 D13:5e29812863 W408 H312 top128 cols2 94,272→104,272 bat94,272 J0 O0 L0:097cc295cf",
-  tff: "E45:a413b22a51 D45:397c755f15 W348 H550 top164 cols1 94,510→104,510 bat94,510 J8 O0 L4:0f4315a45e",
-  xnor: "E23:20bb0f15af D20:347927fb3b W418 H312 top128 cols2 94,272→104,272 bat94,272 J1 O1 L1:a95b58c02e",
-  xor: "E23:cd351d38b4 D20:ee29760165 W418 H312 top128 cols2 94,272→104,272 bat94,272 J1 O1 L1:2ae1005ea4"
+  and: "E11:2387b326e2 D11:801c0f32a6 W324 H282 top180 cols2 94,242→104,242 bat94,242 J0 O0 L0:097cc295cf",
+  and3: "E13:9ee8983d22 D13:35d3d2ed15 W474 H282 top180 cols3 94,242→104,242 bat94,242 J0 O0 L0:097cc295cf",
+  buzz: "E18:3f155266c1 D18:b85d19f331 W316 H390 top228 cols1 94,350→104,350 bat94,350 J2 O0 L0:1b6698a8eb",
+  deco: "E32:96af8fbaa3 D29:5f85ea8034 W348 H484 top180 cols2 94,444→104,444 bat94,444 J3 O0 L1:e71a983746",
+  eq: "E39:65d1519d5b D33:ab14760b48 W664 H364 top180 cols4 94,324→104,324 bat94,324 J2 O2 L2:e85b606091",
+  full: "E58:30bec9e8d5 D53:4cdec7b360 W532 H566 top180 cols3 94,526→104,526 bat94,526 J9 O1 L4:6cd7193211",
+  half: "E32:76d913ce9e D29:87bbfe37cb W418 H424 top180 cols2 94,384→104,384 bat94,384 J3 O1 L1:e88396710a",
+  il: "E52:e813793f53 D52:75d34d3129 W474 H742 top228 cols3 94,702→104,702 bat94,702 J10 O0 L1:c2292f37b6",
+  maj: "E27:909a6abf2b D27:16fb43f833 W474 H424 top180 cols3 94,384→104,384 bat94,384 J4 O0 L2:fe0fd8fc8e",
+  mux: "E17:7f1dca0756 D16:7528513113 W474 H364 top180 cols3 94,324→104,324 bat94,324 J1 O0 L0:36bf132796",
+  nand: "E16:1c0974546b D16:3dda68dc52 W324 H364 top180 cols2 94,324→104,324 bat94,324 J2 O0 L0:48e1731287",
+  nor: "E11:a964f196c9 D11:93d0f5861f W324 H282 top180 cols2 94,242→104,242 bat94,242 J0 O0 L0:097cc295cf",
+  not: "E9:1d7eb7c363 D9:ea3a578422 W244 H282 top180 cols1 94,242→104,242 bat94,242 J0 O0 L0:097cc295cf",
+  offd: "E16:9b814d58b7 D16:af235b6cbc W244 H450 top228 cols1 94,410→104,410 bat94,410 J2 O0 L0:32d2f78885",
+  or: "E16:b26f251436 D16:98de7c656f W324 H364 top180 cols2 94,324→104,324 bat94,324 J2 O0 L0:48e1731287",
+  or3: "E21:ec638dc37b D21:3b4b56ce62 W474 H424 top180 cols3 94,384→104,384 bat94,384 J4 O0 L0:abcec6f51f",
+  parity: "E33:2e02c89d0f D28:f5ab18e50c W532 H364 top180 cols3 94,324→104,324 bat94,324 J3 O1 L2:77df7f49ed",
+  rst: "E25:7dbdefeca0 D25:732d9e1c2c W348 H472 top228 cols2 94,432→104,432 bat94,432 J4 O0 L0:aad974afa6",
+  setp: "E25:7fdc6576d4 D25:0653f0b8c8 W348 H472 top228 cols2 94,432→104,432 bat94,432 J4 O0 L0:899a286f8e",
+  stairs: "E14:02849aef9e D13:8c768f09d3 W408 H364 top180 cols2 94,324→104,324 bat94,324 J0 O0 L0:097cc295cf",
+  tff: "E45:b144bd781e D45:c8cf4cf126 W348 H682 top228 cols1 94,642→104,642 bat94,642 J8 O0 L4:19d7b77c9c",
+  xnor: "E23:86d0bcd1bc D20:ea81c902b9 W418 H364 top180 cols2 94,324→104,324 bat94,324 J1 O1 L1:5c812318c8",
+  xor: "E23:25d165cd5a D20:faedc90c4e W418 H364 top180 cols2 94,324→104,324 bat94,324 J1 O1 L1:ff3267f0d1"
 }
 
 ## net/buildCircuit 入力なし・段なしの境目
@@ -187,7 +187,7 @@
 {
   IN_COL: 150,
   IN_ROW: 96,
-  RELAY_BOX: [0, -59, 56, 44]
+  RELAY_BOX: [-14, -124, 84, 106]
 }
 
 ## net/loadsOn 真理値表 基本と組み合わせ
@@ -819,62 +819,62 @@
 
 ## svg/circuitSvg 全回路
 {
-  and: "3566 chars sha dc831944957e \"<svg viewBox=\\\"0 0 324 230\\\" class=\\\"ry-ckt\\\" role=\\\"group\\\" aria-label=\\\"ANDの回路\\\" style\"",
-  and3: "4920 chars sha 3bbc8831968c \"<svg viewBox=\\\"0 0 474 230\\\" class=\\\"ry-ckt\\\" role=\\\"group\\\" aria-label=\\\"3 入力 ANDの回路\\\" \"",
-  buzz: "3287 chars sha 82187a8270a7 \"<svg viewBox=\\\"0 0 316 326\\\" class=\\\"ry-ckt\\\" role=\\\"group\\\" aria-label=\\\"ブザーの回路\\\" style\"",
-  deco: "5857 chars sha be91101eceb8 \"<svg viewBox=\\\"0 0 348 432\\\" class=\\\"ry-ckt\\\" role=\\\"group\\\" aria-label=\\\"デコーダの回路\\\" styl\"",
-  eq: "8521 chars sha 7bd53720459e \"<svg viewBox=\\\"0 0 664 312\\\" class=\\\"ry-ckt\\\" role=\\\"group\\\" aria-label=\\\"一致の回路\\\" style=\"",
-  full: "10206 chars sha b414f9225e41 \"<svg viewBox=\\\"0 0 532 514\\\" class=\\\"ry-ckt\\\" role=\\\"group\\\" aria-label=\\\"全加算器の回路\\\" styl\"",
-  half: "5920 chars sha e379cce4e560 \"<svg viewBox=\\\"0 0 418 372\\\" class=\\\"ry-ckt\\\" role=\\\"group\\\" aria-label=\\\"半加算器の回路\\\" styl\"",
-  il: "8747 chars sha ea09508c4b7b \"<svg viewBox=\\\"0 0 474 610\\\" class=\\\"ry-ckt\\\" role=\\\"group\\\" aria-label=\\\"インターロックの回路\\\" s\"",
-  maj: "6636 chars sha 6cc642fc0a26 \"<svg viewBox=\\\"0 0 474 372\\\" class=\\\"ry-ckt\\\" role=\\\"group\\\" aria-label=\\\"多数決の回路\\\" style\"",
-  mux: "5201 chars sha 011fca38cce4 \"<svg viewBox=\\\"0 0 474 312\\\" class=\\\"ry-ckt\\\" role=\\\"group\\\" aria-label=\\\"マルチプレクサの回路\\\" s\"",
-  nand: "3906 chars sha a16cd445dd7f \"<svg viewBox=\\\"0 0 324 312\\\" class=\\\"ry-ckt\\\" role=\\\"group\\\" aria-label=\\\"NANDの回路\\\" styl\"",
-  nor: "3572 chars sha 1973f6fd3db1 \"<svg viewBox=\\\"0 0 324 230\\\" class=\\\"ry-ckt\\\" role=\\\"group\\\" aria-label=\\\"NORの回路\\\" style\"",
-  not: "2221 chars sha 6eff60b84f84 \"<svg viewBox=\\\"0 0 244 230\\\" class=\\\"ry-ckt\\\" role=\\\"group\\\" aria-label=\\\"NOTの回路\\\" style\"",
-  offd: "3258 chars sha 1b13b587c20d \"<svg viewBox=\\\"0 0 244 386\\\" class=\\\"ry-ckt\\\" role=\\\"group\\\" aria-label=\\\"遅れて切れる回路の回路\\\" \"",
-  or: "3898 chars sha 34fe23c51269 \"<svg viewBox=\\\"0 0 324 312\\\" class=\\\"ry-ckt\\\" role=\\\"group\\\" aria-label=\\\"ORの回路\\\" style=\"",
-  or3: "5484 chars sha 29d82b3f2834 \"<svg viewBox=\\\"0 0 474 372\\\" class=\\\"ry-ckt\\\" role=\\\"group\\\" aria-label=\\\"3 入力 ORの回路\\\" s\"",
-  parity: "6911 chars sha 3772a51c1102 \"<svg viewBox=\\\"0 0 532 312\\\" class=\\\"ry-ckt\\\" role=\\\"group\\\" aria-label=\\\"パリティの回路\\\" styl\"",
-  rst: "4335 chars sha 036b8e95d98f \"<svg viewBox=\\\"0 0 348 408\\\" class=\\\"ry-ckt\\\" role=\\\"group\\\" aria-label=\\\"自己保持の回路\\\" styl\"",
-  setp: "4341 chars sha 111e9ffd44ab \"<svg viewBox=\\\"0 0 348 408\\\" class=\\\"ry-ckt\\\" role=\\\"group\\\" aria-label=\\\"セット優先の自己保持の回路\"",
-  stairs: "3835 chars sha fd2dcef5ea3a \"<svg viewBox=\\\"0 0 408 312\\\" class=\\\"ry-ckt\\\" role=\\\"group\\\" aria-label=\\\"階段の照明の回路\\\" sty\"",
-  tff: "7360 chars sha f658d9bc9ddc \"<svg viewBox=\\\"0 0 348 550\\\" class=\\\"ry-ckt\\\" role=\\\"group\\\" aria-label=\\\"T フリップフロップの回路\"",
-  xnor: "4677 chars sha 8c9c0ebfffde \"<svg viewBox=\\\"0 0 418 312\\\" class=\\\"ry-ckt\\\" role=\\\"group\\\" aria-label=\\\"XNORの回路\\\" styl\"",
-  xor: "4684 chars sha 011250f86d18 \"<svg viewBox=\\\"0 0 418 312\\\" class=\\\"ry-ckt\\\" role=\\\"group\\\" aria-label=\\\"XORの回路\\\" style\""
+  and: "20228 chars sha 9c18c1e86cd3 \"<svg viewBox=\\\"0 0 324 282\\\" class=\\\"ry-ckt\\\" role=\\\"group\\\" aria-label=\\\"ANDの回路\\\" style\"",
+  and3: "29473 chars sha 3faa9366431e \"<svg viewBox=\\\"0 0 474 282\\\" class=\\\"ry-ckt\\\" role=\\\"group\\\" aria-label=\\\"3 入力 ANDの回路\\\" \"",
+  buzz: "12594 chars sha 7f20acf83d2c \"<svg viewBox=\\\"0 0 316 390\\\" class=\\\"ry-ckt\\\" role=\\\"group\\\" aria-label=\\\"ブザーの回路\\\" style\"",
+  deco: "23536 chars sha 695686a72030 \"<svg viewBox=\\\"0 0 348 484\\\" class=\\\"ry-ckt\\\" role=\\\"group\\\" aria-label=\\\"デコーダの回路\\\" styl\"",
+  eq: "41657 chars sha 862358d49348 \"<svg viewBox=\\\"0 0 664 364\\\" class=\\\"ry-ckt\\\" role=\\\"group\\\" aria-label=\\\"一致の回路\\\" style=\"",
+  full: "37020 chars sha fdc9d939dc92 \"<svg viewBox=\\\"0 0 532 566\\\" class=\\\"ry-ckt\\\" role=\\\"group\\\" aria-label=\\\"全加算器の回路\\\" styl\"",
+  half: "23612 chars sha 79e37b8f7b13 \"<svg viewBox=\\\"0 0 418 424\\\" class=\\\"ry-ckt\\\" role=\\\"group\\\" aria-label=\\\"半加算器の回路\\\" styl\"",
+  il: "25989 chars sha e99b2e92b809 \"<svg viewBox=\\\"0 0 474 742\\\" class=\\\"ry-ckt\\\" role=\\\"group\\\" aria-label=\\\"インターロックの回路\\\" s\"",
+  maj: "31884 chars sha 809cee7b9c33 \"<svg viewBox=\\\"0 0 474 424\\\" class=\\\"ry-ckt\\\" role=\\\"group\\\" aria-label=\\\"多数決の回路\\\" style\"",
+  mux: "29795 chars sha 85fb38ad4cb1 \"<svg viewBox=\\\"0 0 474 364\\\" class=\\\"ry-ckt\\\" role=\\\"group\\\" aria-label=\\\"マルチプレクサの回路\\\" s\"",
+  nand: "20568 chars sha 19239792590d \"<svg viewBox=\\\"0 0 324 364\\\" class=\\\"ry-ckt\\\" role=\\\"group\\\" aria-label=\\\"NANDの回路\\\" styl\"",
+  nor: "20234 chars sha b866391d60e8 \"<svg viewBox=\\\"0 0 324 282\\\" class=\\\"ry-ckt\\\" role=\\\"group\\\" aria-label=\\\"NORの回路\\\" style\"",
+  not: "10992 chars sha cd9cb434b6e2 \"<svg viewBox=\\\"0 0 244 282\\\" class=\\\"ry-ckt\\\" role=\\\"group\\\" aria-label=\\\"NOTの回路\\\" style\"",
+  offd: "11248 chars sha 714b0bd1fbc7 \"<svg viewBox=\\\"0 0 244 450\\\" class=\\\"ry-ckt\\\" role=\\\"group\\\" aria-label=\\\"遅れて切れる回路の回路\\\" \"",
+  or: "20560 chars sha 0750a55db7c4 \"<svg viewBox=\\\"0 0 324 364\\\" class=\\\"ry-ckt\\\" role=\\\"group\\\" aria-label=\\\"ORの回路\\\" style=\"",
+  or3: "30037 chars sha a8bf62bf6735 \"<svg viewBox=\\\"0 0 474 424\\\" class=\\\"ry-ckt\\\" role=\\\"group\\\" aria-label=\\\"3 入力 ORの回路\\\" s\"",
+  parity: "32111 chars sha cb07e6a545cf \"<svg viewBox=\\\"0 0 532 364\\\" class=\\\"ry-ckt\\\" role=\\\"group\\\" aria-label=\\\"パリティの回路\\\" styl\"",
+  rst: "13298 chars sha c82e158eeaab \"<svg viewBox=\\\"0 0 348 472\\\" class=\\\"ry-ckt\\\" role=\\\"group\\\" aria-label=\\\"自己保持の回路\\\" styl\"",
+  setp: "13303 chars sha 9cb5848e915c \"<svg viewBox=\\\"0 0 348 472\\\" class=\\\"ry-ckt\\\" role=\\\"group\\\" aria-label=\\\"セット優先の自己保持の回路\"",
+  stairs: "20574 chars sha 3634576f84e7 \"<svg viewBox=\\\"0 0 408 364\\\" class=\\\"ry-ckt\\\" role=\\\"group\\\" aria-label=\\\"階段の照明の回路\\\" sty\"",
+  tff: "23159 chars sha fa074203245d \"<svg viewBox=\\\"0 0 348 682\\\" class=\\\"ry-ckt\\\" role=\\\"group\\\" aria-label=\\\"T フリップフロップの回路\"",
+  xnor: "21681 chars sha 7d535fa9d649 \"<svg viewBox=\\\"0 0 418 364\\\" class=\\\"ry-ckt\\\" role=\\\"group\\\" aria-label=\\\"XNORの回路\\\" styl\"",
+  xor: "21688 chars sha 04ee49d4ac60 \"<svg viewBox=\\\"0 0 418 364\\\" class=\\\"ry-ckt\\\" role=\\\"group\\\" aria-label=\\\"XORの回路\\\" style\""
 }
 
 ## svg/circuitSvg 1 回路の先頭
-"<svg viewBox=\"0 0 348 408\" class=\"ry-ckt\" role=\"group\" aria-label=\"自己保持の回路\" style=\"max-width:376px\"><g transform=\"translate(18 0)\"><g class=\"pkey k-g\" data-key=\"SET\" tabindex=\"0\" role=\"button\" aria-pressed=\"false\" aria-label=\"セット（押している間だけ閉じる）\"><circle cx=\"34\" cy=\"38\" r=\"30\" class=\"hitc\"/><circle cx=\"34\" cy=\"38\" r=\"25\" class=\"pring\"/><circle cx=\"34\" cy=\"38\" r=\"19\" class=\"pcap\"/></g><text x=\"34\" y=\"86\" class=\"kn2\" text-anchor=\"middle\">セット</text></g><g transform=\"translate(168 0)\"><g class=\"pkey k-r\" data-key=\"RST\" tabindex=\"0\" role=\"button\" aria-pressed=\"false\" aria-label=\"リセット（押している間だけ閉じる）\"><circle cx=\"34\" cy=\"38\" r=\"30\" class=\"hitc\"/><circle cx=\"34\" cy=\"38\" r=\"25\" class=\"pring\"/><circle cx=\""
+"<svg viewBox=\"0 0 348 472\" class=\"ry-ckt\" role=\"group\" aria-label=\"自己保持の回路\" style=\"max-width:522px\"><defs><linearGradient id=\"ry-cu\"><stop offset=\"0\" stop-color=\"#a8653a\"/><stop offset=\"0.5\" stop-color=\"#c98552\"/><stop offset=\"0.5\" stop-color=\"#a8653a\"/><stop offset=\"1\" stop-color=\"#7c4522\"/></linearGradient><linearGradient id=\"ry-cu1\"><stop offset=\"0\" stop-color=\"#ee7a34\"/><stop offset=\"0.5\" stop-color=\"#ffa15c\"/><stop offset=\"0.5\" stop-color=\"#ee7a34\"/><stop offset=\"1\" stop-color=\"#c04e12\"/></linearGradient><radialGradient id=\"ry-halo\"><stop offset=\"0\" stop-color=\"#ff9a4880\"/><stop offset=\"0.45\" stop-color=\"#ff8a3c40\"/><stop offset=\"1\" stop-color=\"#ff8a3c00\"/></radialGradient></defs><g tra"
 
 ## svg/flowRuns
 {
   and: {
-    all: "427 chars sha 7116fa52da6c \"[{\\\"e\\\":0,\\\"pts\\\":[[30,128],[50,128]]},{\\\"e\\\":1,\\\"pts\\\":[[50,128],[106,128]]},{\\\"e\\\":2,\\\"pt\"",
+    all: "427 chars sha a0fdac74ba0e \"[{\\\"e\\\":0,\\\"pts\\\":[[30,180],[50,180]]},{\\\"e\\\":1,\\\"pts\\\":[[50,180],[106,180]]},{\\\"e\\\":2,\\\"pt\"",
     caps: 0,
     coils: 0,
     n: 12
   },
   deco: {
-    all: "1371 chars sha fddd930aae88 \"[{\\\"e\\\":0,\\\"pts\\\":[[30,128],[50,128]]},{\\\"e\\\":1,\\\"pts\\\":[[50,128],[94,128]]},{\\\"e\\\":2,\\\"pts\"",
+    all: "1371 chars sha 393188d62c9d \"[{\\\"e\\\":0,\\\"pts\\\":[[30,180],[50,180]]},{\\\"e\\\":1,\\\"pts\\\":[[50,180],[94,180]]},{\\\"e\\\":2,\\\"pts\"",
     caps: 0,
     coils: 0,
     n: 36
   },
   offd: {
-    all: "783 chars sha 7754bbc04dd3 \"[{\\\"e\\\":0,\\\"pts\\\":[[30,164],[50,164]]},{\\\"e\\\":1,\\\"pts\\\":[[50,164],[106,164]]},{\\\"e\\\":2,\\\"pt\"",
+    all: "783 chars sha 6b6437626eec \"[{\\\"e\\\":0,\\\"pts\\\":[[30,228],[50,228]]},{\\\"e\\\":1,\\\"pts\\\":[[50,228],[106,228]]},{\\\"e\\\":2,\\\"pt\"",
     caps: 2,
     coils: 2,
     n: 20
   },
   rst: {
-    all: "971 chars sha 1892d32667f8 \"[{\\\"e\\\":0,\\\"pts\\\":[[30,164],[50,164]]},{\\\"e\\\":1,\\\"pts\\\":[[50,164],[66,164]]},{\\\"e\\\":2,\\\"pts\"",
+    all: "971 chars sha a26783e546ce \"[{\\\"e\\\":0,\\\"pts\\\":[[30,228],[50,228]]},{\\\"e\\\":1,\\\"pts\\\":[[50,228],[66,228]]},{\\\"e\\\":2,\\\"pts\"",
     caps: 0,
     coils: 0,
     n: 27
   },
   xor: {
-    all: "957 chars sha 63e30e39c1b0 \"[{\\\"e\\\":0,\\\"pts\\\":[[30,128],[50,128]]},{\\\"e\\\":1,\\\"pts\\\":[[50,128],[94,128]]},{\\\"e\\\":2,\\\"pts\"",
+    all: "957 chars sha c2ebd2c37135 \"[{\\\"e\\\":0,\\\"pts\\\":[[30,180],[50,180]]},{\\\"e\\\":1,\\\"pts\\\":[[50,180],[94,180]]},{\\\"e\\\":2,\\\"pts\"",
     caps: 0,
     coils: 0,
     n: 24
@@ -908,178 +908,178 @@
   xor: "261 chars sha 2ca4841e55bf \"<span class=\\\"stag\\\"><b>A</b>動作で閉じる接点</span><span class=\\\"stag\\\"><b class=\\\"ov\\\">A</b>\""
 }
 
-## svg/lamp miniRelay armAngle
+## parts/lamp relay armature
 {
-  arm: ["rotate(13 50 9)", "rotate(9.8 50 9)", "rotate(6.5 50 9)", "rotate(0 50 9)"],
-  lamp: ["<g class=\"lamp\"><circle cx=\"10\" cy=\"20\" r=\"12\" class=\"lc\"/><path d=\"M1.6 11.6L18.4 28.4M18.4 11.6L1.6 28.4\" class=\"lx\"/></g>", "<g class=\"lamp\"><circle cx=\"10.123456\" cy=\"20.987654\" r=\"8\" class=\"lc\"/><path d=\"M4.5 15.4L15.7 26.6M15.7 15.4L4.5 26.6\" class=\"lx\"/></g>"],
-  mini: "<g class=\"mr\" data-mr=\"R1\" transform=\"translate(5 7)\"><path class=\"iron\" d=\"M3 40H53V13H48V36H3Z\"/><rect x=\"6\" y=\"17\" width=\"26\" height=\"20\" rx=\"2\" class=\"mcoil\"/><line x1=\"7\" y1=\"20\" x2=\"31\" y2=\"20\" class=\"mw\"/><line x1=\"7\" y1=\"25\" x2=\"31\" y2=\"25\" class=\"mw\"/><line x1=\"7\" y1=\"30\" x2=\"31\" y2=\"30\" class=\"mw\"/><line x1=\"7\" y1=\"35\" x2=\"31\" y2=\"35\" class=\"mw\"/><rect x=\"15\" y=\"12\" width=\"8\" height=\"5\" class=\"iron\"/><g class=\"marm\" transform=\"rotate(13 50 9)\"><rect x=\"9\" y=\"6.5\" width=\"43\" height=\"5\" rx=\"1\" class=\"arm\"/><circle cx=\"50\" cy=\"9\" r=\"2\" class=\"piv\"/></g></g>"
+  arm: ["1492 chars sha 9e8be6be3426 \"<path fill=\\\"#a3adb4\\\" stroke=\\\"#a3adb4\\\" stroke-width=\\\".5\\\" stroke-linejoin=\\\"round\\\" \"", "1500 chars sha 7953d7035a90 \"<path fill=\\\"#a3adb4\\\" stroke=\\\"#a3adb4\\\" stroke-width=\\\".5\\\" stroke-linejoin=\\\"round\\\" \"", "1512 chars sha 16987ffa57c8 \"<path fill=\\\"#a3adb4\\\" stroke=\\\"#a3adb4\\\" stroke-width=\\\".5\\\" stroke-linejoin=\\\"round\\\" \"", "1488 chars sha b623a9e2d463 \"<path fill=\\\"#a3adb4\\\" stroke=\\\"#a3adb4\\\" stroke-width=\\\".5\\\" stroke-linejoin=\\\"round\\\" \""],
+  lamp: "<g class=\"lamp\"><circle cx=\"10\" cy=\"20\" r=\"33.9\" class=\"rl-halo\"/><circle cx=\"10\" cy=\"23\" r=\"14.5\" class=\"rl-rim2\"/><circle cx=\"10\" cy=\"20\" r=\"14.5\" class=\"rl-rim\"/><circle cx=\"10\" cy=\"20\" r=\"11.4\" class=\"lc\"/><path d=\"M10 8.6A11.4 11.4 0 0 0 10 31.4Z\" class=\"rl-gls\"/><path d=\"M2 12L18 28M18 12L2 28\" class=\"lx\"/></g>",
+  relay: "6656 chars sha 2f23bcf1944c \"<g class=\\\"mr\\\" data-mr=\\\"R1\\\" transform=\\\"translate(5 7)\\\"><path class=\\\"rl-sh\\\" d=\\\"M35\""
 }
 
 ## svg/linkEnds
 [
   {
     e: [
-      [186, 128],
-      [186, 188]
+      [186, 180],
+      [186, 240]
     ],
     id: "xor",
     on: [
-      [186, 137],
-      [186, 179]
+      [186, 189],
+      [186, 231]
     ]
   },
   {
     e: [
-      [186, 128],
-      [186, 188]
+      [186, 180],
+      [186, 240]
     ],
     id: "xnor",
     on: [
-      [186, 137],
-      [186, 179]
+      [186, 189],
+      [186, 231]
     ]
   },
   {
     e: [
-      [93.5, 121.7],
-      [93.5, 153]
+      [93.5, 173.7],
+      [93.5, 202]
     ],
     id: "maj",
     on: [
-      [94.5, 128],
-      [94.5, 153]
+      [94.5, 180],
+      [94.5, 202]
     ]
   },
   {
     e: [
-      [165.5, 181.7],
-      [165.5, 213]
+      [165.5, 233.7],
+      [165.5, 262]
     ],
     id: "maj",
     on: [
-      [166.5, 188],
-      [166.5, 213]
+      [166.5, 240],
+      [166.5, 262]
     ]
   },
   {
     e: [
-      [186, 128],
-      [186, 188]
+      [186, 180],
+      [186, 240]
     ],
     id: "half",
     on: [
-      [186, 137],
-      [186, 179]
+      [186, 189],
+      [186, 231]
     ]
   },
   {
     e: [
-      [186, 128],
-      [186, 188]
+      [186, 180],
+      [186, 240]
     ],
     id: "full",
     on: [
-      [186, 137],
-      [186, 179]
+      [186, 189],
+      [186, 231]
     ]
   },
   {
     e: [
-      [300, 128],
-      [300, 188]
+      [300, 180],
+      [300, 240]
     ],
     id: "full",
     on: [
-      [300, 137],
-      [300, 179]
+      [300, 189],
+      [300, 231]
     ]
   },
   {
     e: [
-      [172, 128],
-      [172, 248]
+      [172, 180],
+      [172, 300]
     ],
     id: "deco",
     on: [
-      [172, 137],
-      [172, 257]
+      [172, 189],
+      [172, 309]
     ]
   },
   {
     e: [
-      [186, 128],
-      [186, 188]
+      [186, 180],
+      [186, 240]
     ],
     id: "eq",
     on: [
-      [186, 137],
-      [186, 179]
+      [186, 189],
+      [186, 231]
     ]
   },
   {
     e: [
-      [432, 128],
-      [432, 188]
+      [432, 180],
+      [432, 240]
     ],
     id: "eq",
     on: [
-      [432, 137],
-      [432, 179]
+      [432, 189],
+      [432, 231]
     ]
   },
   {
     e: [
-      [186, 128],
-      [186, 188]
+      [186, 180],
+      [186, 240]
     ],
     id: "parity",
     on: [
-      [186, 137],
-      [186, 179]
+      [186, 189],
+      [186, 231]
     ]
   },
   {
     e: [
-      [300, 128],
-      [300, 188]
+      [300, 180],
+      [300, 240]
     ],
     id: "parity",
     on: [
-      [300, 137],
-      [300, 179]
+      [300, 189],
+      [300, 231]
     ]
   },
   {
     e: [
-      [182.5, 164],
-      [182.5, 271]
+      [182.5, 228],
+      [182.5, 400]
     ],
     id: "il",
     on: [
-      [181.5, 157.7],
-      [181.5, 271]
+      [181.5, 221.7],
+      [181.5, 400]
     ]
   },
   {
     e: [
-      [94.5, 164],
-      [94.5, 189]
+      [94.5, 228],
+      [94.5, 250]
     ],
     id: "tff",
     on: [
-      [93.5, 157.7],
-      [93.5, 189]
+      [93.5, 221.7],
+      [93.5, 250]
     ]
   },
   {
     e: [
-      [93.5, 217.7],
-      [93.5, 271]
+      [93.5, 281.7],
+      [93.5, 400]
     ],
     id: "tff",
     on: [
-      [94.5, 224],
-      [94.5, 271]
+      [94.5, 288],
+      [94.5, 400]
     ]
   }
 ]

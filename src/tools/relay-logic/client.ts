@@ -13,12 +13,13 @@ import { frameLoop } from '@lib/ui/frame-loop';
 import { forget, store } from '@lib/ui/store';
 import { storedString } from '@lib/ui/stored';
 import { ensure, play, setSound, soundOn } from './audio';
-import { DEF, DEFS, type Def } from './circuits';
-import { buildCircuit, type Circuit, conduct, ideal, loadsOn } from './net';
+import { circuitOf, DEF, DEFS, type Def } from './circuits';
+import { type Circuit, conduct, ideal, loadsOn } from './net';
+import { poseRelay } from './parts';
 import { IC_MIN, type RelayEvent } from './relay';
 import { Sim } from './sim';
 import {
-  armAngle,
+  aimBlade,
   bladeAngle,
   type ChartRow,
   ccTip,
@@ -49,12 +50,13 @@ const sel = $<HTMLSelectElement>('#ry-sel'),
 interface Els {
   svg: SVGSVGElement;
   w: (Element | null)[];
-  c: [Extract<Circuit['D'][number], { k: 'c' }>, Element][];
+  /** 接点と、その左右の線 */
+  c: [Extract<Circuit['D'][number], { k: 'c' }>, Element, Element][];
   cc: [Extract<Circuit['D'][number], { k: 'cc' }>, Element][];
-  ld: [Extract<Circuit['D'][number], { k: 'load' }>, Element][];
+  /** 負荷と、その左右の線（コンデンサの枝も） */
+  ld: [Extract<Circuit['D'][number], { k: 'load' }>, Element, Element][];
   mr: SVGGElement[];
   keys: SVGGElement[];
-  cap: Element[];
   /** 同じリレーの接点をつなぐ点線と、両端の接点 */
   lk: [Element, Circuit['D'][number], Circuit['D'][number]][];
   /** 電流の粒: 通り道と粒 */
@@ -87,22 +89,39 @@ function draw(): void {
     svg,
     w: G.E.map((_, i) => svg.querySelector(`[data-w="${i}"]`)),
     c: G.D.flatMap((d) =>
-      d.k === 'c' ? [[d, svg.querySelector(`[data-e="${d.e}"]`) as Element] as const] : [],
+      d.k === 'c'
+        ? [
+            [
+              d,
+              svg.querySelector(`[data-e="${d.e}"]`) as Element,
+              svg.querySelector(`[data-ew="${d.e}"]`) as Element,
+            ] as const,
+          ]
+        : [],
     ) as Els['c'],
     cc: G.D.flatMap((d) =>
       d.k === 'cc' ? [[d, svg.querySelector(`[data-cc="${d.eb}"]`) as Element] as const] : [],
     ) as Els['cc'],
     ld: G.D.flatMap((d) =>
-      d.k === 'load' ? [[d, svg.querySelector(`[data-ld="${d.e}"]`) as Element] as const] : [],
+      d.k === 'load'
+        ? [
+            [
+              d,
+              svg.querySelector(`[data-ld="${d.e}"]`) as Element,
+              svg.querySelector(`[data-ew="${d.e}"]`) as Element,
+            ] as const,
+          ]
+        : [],
     ) as Els['ld'],
     mr: $$<SVGGElement>('[data-mr]', svg),
     keys: $$<SVGGElement>('[data-key]', svg),
-    cap: $$('[data-capr]', svg),
     lk: G.L.map(([i, j], k) => [svg.querySelector(`[data-lk="${k}"]`) as Element, G.D[i], G.D[j]]),
     runs: [],
   };
   const pts = svg.querySelector('.pts') as SVGGElement;
-  for (const r of flowRuns(G)) st.el.runs.push({ ...r, dots: new DotRun(pts, r.pts, GAP, 'pt') });
+  const pts2 = svg.querySelector('.pts2') as SVGGElement;
+  for (const r of flowRuns(G))
+    st.el.runs.push({ ...r, dots: new DotRun(G.E[r.e]?.k === 'c' ? pts2 : pts, r.pts, GAP, 'pt') });
   /* 図は縮めず、枠より広ければ横にスクロールする（文字を 13〜15 px に保つ） */
   svg.style.minWidth = `${G.W}px`;
   $('#ry-lg').innerHTML = legendHtml(def, G);
@@ -110,7 +129,6 @@ function draw(): void {
   bench.scrollLeft = 0;
   paint();
 }
-const rd = (v: number) => Math.round(v * 100) / 100;
 /** 今の状態を図に塗る。dt は粒を進める実際の時間 [秒] */
 function paint(dt = 0): void {
   const el = st.el,
@@ -124,11 +142,15 @@ function paint(dt = 0): void {
     const on = conduct(sim.G, cs);
     st.on = on;
     for (const [i, w] of el.w.entries()) w?.classList.toggle('on', on.has(i));
-    for (const [d, g] of el.c) g.classList.toggle('on', on.has(d.e));
+    for (const [d, g, w] of el.c) {
+      g.classList.toggle('on', on.has(d.e));
+      w.classList.toggle('on', on.has(d.e));
+    }
     for (const [d, g] of el.cc) g.classList.toggle('on', on.has(d.ea) || on.has(d.eb));
-    for (const [d, g] of el.ld) {
+    for (const [d, g, w] of el.ld) {
       const o = on.has(d.e);
       g.classList.toggle('on', o);
+      w.classList.toggle('on', o);
       g.querySelector('.lamp')?.classList.toggle('on', o);
     }
     for (const k of el.keys) {
@@ -154,28 +176,28 @@ function paint(dt = 0): void {
     const r = cs(d.r);
     g.querySelector('.blade')?.setAttribute(
       'transform',
-      `rotate(${bladeAngle(d.t, d.t === 'a' ? r.a : r.b, r.x)} ${d.x + 8} ${d.y})`,
+      `translate(${d.x + 8} ${d.y}) rotate(${bladeAngle(d.t, d.t === 'a' ? r.a : r.b, r.x)})`,
     );
   }
   for (const [d, g] of el.cc) {
     const r = cs(d.r),
-      [x2, y2] = ccTip(d, r.a, r.b, r.x),
       bl = g.querySelector('.blade');
-    bl?.setAttribute('x2', String(x2));
-    bl?.setAttribute('y2', String(y2));
+    if (bl) aimBlade(bl, d.com, ccTip(d, r.a, r.b, r.x));
   }
   for (const m of el.mr) {
     const r = R[m.dataset.mr as string];
     if (!r) continue;
-    m.querySelector('.marm')?.setAttribute('transform', armAngle(rd(r.x)));
+    poseRelay(m, r.x);
     m.classList.toggle('on', r.coil || r.held);
   }
   /* コンデンサの枝は電流の流れる間だけ。放電の間はコイルにも電流 */
-  for (const c of el.cap) {
-    const ic = R[(c as HTMLElement).dataset.capr as string]?.ic ?? 0,
-      g = c.parentElement as HTMLElement | null;
-    c.classList.toggle('on', Math.abs(ic) > IC_MIN);
-    g?.classList.toggle('on', st.on.has(Number(g.dataset.ld)) || ic < -IC_MIN);
+  for (const [d, g, w] of el.ld) {
+    if (d.ld.kind !== 'coilC') continue;
+    const ic = R[d.ld.id]?.ic ?? 0,
+      o = st.on.has(d.e) || ic < -IC_MIN;
+    w.querySelector('.capg')?.classList.toggle('on', Math.abs(ic) > IC_MIN);
+    g.classList.toggle('on', o);
+    w.classList.toggle('on', o);
   }
   for (const [l, a, b] of el.lk) {
     const [[x1, y1], [x2, y2]] = linkEnds(a, b, cs);
@@ -282,7 +304,7 @@ function load(id: string): void {
   const def = DEF[id] ?? DEF[DEF_ID];
   st.def = def;
   st.hist = new Map();
-  st.sim = new Sim(def, buildCircuit(def.rungs, def.ins.length));
+  st.sim = new Sim(def, circuitOf(def));
   st.sim.settle();
   const now = perfNow();
   st.wall0 = now;

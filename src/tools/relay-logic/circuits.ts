@@ -1,5 +1,5 @@
 /** リレーで作る論理回路のサンプル 23 個（基本ゲート 9・組み合わせ回路 8・順序回路 6） */
-import { CH, ca, cb, DECO, type Load, MUX, type Net, P, type Rung, S, WAY3 } from './net';
+import { buildCircuit, CH, type Circuit, ca, cb, DECO, type Load, MUX, type Net, P, type Rung, S, WAY3 } from './net';
 import { IC_MIN, type Relay } from './relay';
 
 /**
@@ -246,3 +246,11 @@ export const lbOf = (def: Def, r: string): string => {
   const q = def.ins.find((x) => x.id === r);
   return q ? (q.rn ?? q.lb) : r;
 };
+
+/** 回路の図と計算の形 */
+export const circuitOf = (d: Def): Circuit =>
+  buildCircuit(
+    d.rungs,
+    d.ins.length,
+    d.ins.some((q) => q.kind === 'rel'),
+  );

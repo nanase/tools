@@ -81,9 +81,9 @@ const ROW = 60;
 const CWD = 56,
   LDW = 56;
 /** コイルの段のリレーの絵の枠（負荷の左端と線の高さからの x・y と、幅・高さ）。コイルの記号の真上に置く */
-export const RELAY_BOX = [0, -59, 56, 44] as const;
+export const RELAY_BOX = [-14, -124, 84, 106] as const;
 /** 絵を置く段の、前の段の最後の行からの間隔の下限 */
-const COIL_GAP = 82;
+const COIL_GAP = 26 - RELAY_BOX[1];
 
 function sz(n: Net): { w: number; h: number } {
   switch (n.k) {
@@ -345,16 +345,21 @@ class Builder {
 /** 入力の行の 1 列の幅と 1 行の高さ */
 export const IN_COL = 150,
   IN_ROW = 96;
+/** リレーを置く入力の行の高さ */
+const REL_ROW = 142;
 
-/** 回路の定義から図と計算の形を作る。nIn は入力の数（上の行に横 1 列に並べる） */
 const hasCoil = (rg: Rung): boolean => rg.loads.some((l) => l.kind !== 'lamp');
 
-export function buildCircuit(rungs: readonly Rung[], nIn: number): Circuit {
+/**
+ * 回路の定義から図と計算の形を作る。nIn は入力の数（上の行に横 1 列に並べる）、rel は入力の行にリレーを置くか。
+ * ページの回路は circuits.ts の circuitOf で作る
+ */
+export function buildCircuit(rungs: readonly Rung[], nIn: number, rel: boolean): Circuit {
   const b = new Builder();
   const cols = nIn;
   /* 初めの段にコイルがあれば、上に置くリレーの絵の分だけ下げる */
   const XL = 30,
-    top = nIn ? (rungs.length && hasCoil(rungs[0]) ? 164 : 128) : 40;
+    top = nIn ? (rel ? REL_ROW : IN_ROW) + (rungs.length && hasCoil(rungs[0]) ? 8 - RELAY_BOX[1] : 38) : 40;
   const wn = Math.max(...rungs.map((r) => sz(r.net).w));
   const XLD = XL + 20 + wn + 24,
     XR = XLD + LDW + 44;
