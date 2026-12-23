@@ -1,6 +1,7 @@
 /** 水晶発振回路のページの入口: 水晶の選択 → 入力 → 計算 → 回路図の動き・地点の札・波形・発振する範囲・計算結果・共振の鋭さ */
 
 import { DotRun, flowSpeed, NetColors } from '@lib/circuit/flow';
+import type { V3 } from '@lib/gfx/mesh';
 import { comma, fmt, fmtR, ro } from '@lib/num/format';
 import { initToolPage } from '@lib/page/tool-page';
 import { $, $$, setHtml, setText, svgEl } from '@lib/ui/dom';
@@ -14,10 +15,11 @@ import { store, stored } from '@lib/ui/store';
 import { storedOneOf, storedString } from '@lib/ui/stored';
 import { onThemeChange } from '@lib/ui/theme';
 import { CRYSTALS, type Crystal, XT } from './crystals';
+import { Cutaway, TRACE } from './cutaway';
 import { drawMap, drawQ, type MapAxis, type MapInfo, mapPick, stateColors } from './fig';
 import { amp, MARGIN_OK, type Parts, type Probe, probe, type Result, STATE_NAME, solve, TAU, VDD } from './model';
 import { type Key, PARAMS, VIEW_PARAMS, type ViewKey } from './params';
-import { BADGE_W, PROBE_NAME, PROBES, type ProbeId, SEGS } from './schematic';
+import { BADGE_W, PROBE_NAME, PROBES, type ProbeId, type Pt, type Run, runsOf, YB } from './schematic';
 
 initToolPage();
 const put = (id: string, s: string) => setHtml(document.getElementById(id), s);
@@ -131,13 +133,16 @@ function changed(restart: boolean): void {
 
 /* ---------- 回路図の値 ---------- */
 const sch = $<SVGSVGElement>('#xo-sch');
+const cutCv = $<HTMLCanvasElement>('#xo-cut');
+const cut = new Cutaway(cutCv);
 function labels(): void {
+  showCut();
   const t = (id: string, s: string) => setText(sch.querySelector(`#${id}`), s);
   t('s-rf', fmt(parts.rf, 'Ω', 3));
   t('s-rd', fmt(parts.rd, 'Ω', 3));
   t('s-c1', fmt(parts.c1, 'F', 3));
   t('s-c2', fmt(parts.c2, 'F', 3));
-  t('s-xt', xt.name.replace(/ (音叉型|AT カット|セラミック発振子)$/, ''));
+  t('s-xt', xt.name.replace(/発振子$/, ''));
   t('s-rm', `Rm ${fmt(xt.rm, 'Ω', 3)}`);
 }
 
@@ -348,7 +353,41 @@ const GAP = 15;
 const pxPerSec = (i: number) => flowSpeed(i, 1e-7, 3);
 const ptsG = svgEl('g');
 sch.insertBefore(ptsG, sch.querySelector('.xo-lead'));
-const runs = SEGS.map((s) => ({ s, dots: new DotRun(ptsG, [s.a, s.b], GAP, 'xo-pt') }));
+let runs: { i: Run['i']; dots: DotRun; see?: Uint8Array }[] = [];
+/** 水晶に合わせて、立体・足までの線・粒の通り道を作り直す */
+let cutOf = '';
+function showCut(): void {
+  if (cutOf === xt.id) return;
+  cutOf = xt.id;
+  cut.set(xt);
+  const { on, under, off, legs } = cut.route(),
+    at = (p: V3) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`,
+    set = (q: string, a: string, v: string) => sch.querySelector(q)?.setAttribute(a, v),
+    [l, r] = legs.map((g) => (g[0] as V3)[0].toFixed(1));
+  set('#xo-wl', 'd', `M110 ${YB}H${l}L${legs[0].map(at).join('L')}`);
+  set('#xo-wr', 'd', `M340 ${YB}H${r}L${legs[1].map(at).join('L')}`);
+  set('#xo-eql', 'd', `M${l} 234L150 248M${r} 234L300 248`);
+  const tip = cut.tip();
+  set('[data-lead="ix"]', 'd', `M282 155L${at(tip)}`);
+  set('.xo-tip', 'cx', tip[0].toFixed(1));
+  set('.xo-tip', 'cy', tip[1].toFixed(1));
+  ptsG.replaceChildren();
+  const from: V3 = [340, YB, Number.POSITIVE_INFINITY],
+    to: V3 = [110, YB, Number.POSITIVE_INFINITY],
+    pts = [...on, ...under, ...off].map(([x, y]): Pt => [x, y]);
+  runs = runsOf(pts).map((s) => ({
+    i: s.i,
+    dots: new DotRun(ptsG, s.pts, GAP, 'xo-pt'),
+    see: s.thru && cut.trace([from, ...on], under, [...off, to]),
+  }));
+}
+/** 水晶の中を通る粒を、縁の陰では隠し、板の裏では薄くする */
+function shade({ ph, gap, len, dots }: DotRun, see: Uint8Array): void {
+  dots.forEach((c, k) => {
+    const s = see[Math.round(((((ph + k * gap) % len) + len) % len) / TRACE)];
+    c.setAttribute('opacity', s === 2 ? '.45' : s ? '1' : '0');
+  });
+}
 
 /* ---------- 地点の札の小さな波形 ---------- */
 const spk = new Map(
@@ -502,7 +541,7 @@ function frame(dt: number): void {
   /* 粒 */
   const pdt = playing ? dt : 0;
   for (const r of runs) {
-    const i = r.s.i(p),
+    const i = r.i(p),
       v = pxPerSec(i) * ptMul;
     if (!v) {
       r.dots.hide();
@@ -510,7 +549,9 @@ function frame(dt: number): void {
     }
     const gap = r.dots.gap;
     r.dots.show((((r.dots.ph + Math.sign(i) * v * pdt) % gap) + gap) % gap);
+    if (r.see) shade(r.dots, r.see);
   }
+  cut.draw(res.vIn > 0 ? (a / res.vIn) * Math.sin(phase) : 0, cutCv.clientWidth, Math.min(2, devicePixelRatio));
   sparks(a, phase, on);
   drawWave(a, phase, on);
   setText($('#xo-rate'), res.st === 0 ? '発振しない' : `起動の ${fmtR(res.ts, 's', 3)} を ${SHOW} 秒で表示`);

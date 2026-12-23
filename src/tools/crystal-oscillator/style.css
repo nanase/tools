@@ -15,14 +15,17 @@
 .xo-use{flex:1 1 120px;min-width:0;font-size:12.5px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* 回路図 */
-.xo-sch{max-width:720px;user-select:none;-webkit-user-select:none}
+.xo-fig{position:relative;max-width:720px;margin:0 auto}
+.xo-sch{position:relative;max-width:none;user-select:none;-webkit-user-select:none}
+/* 水晶の立体は回路図の下に重ねる（位置は cutaway.ts の BOX） */
+.xo-cut{position:absolute;left:calc(100%*112/506);top:calc(100%*148/402);width:calc(100%*226/506);height:calc(100%*140/402)}
 /* 狭い画面では図を縮めすぎず、横にスクロールする */
 .xo-schs{overflow-x:auto;overscroll-behavior-x:contain}
-@media (max-width:599px){.xo-sch{min-width:470px}}
+@media (max-width:599px){.xo-fig{min-width:470px}}
 .xo-w{fill:none;stroke:var(--xo-v0);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .xo-pl{stroke-width:3.4}
+.xo-foot{stroke-linecap:butt}
 .xo-b{stroke:var(--ink);stroke-width:1.4}
-.xo-xb{stroke:var(--ink);stroke-width:1.4}
 .xo-inv{fill:var(--surface);stroke:var(--ink);stroke-width:1.5;stroke-linejoin:round}
 .xo-ln{fill:none;stroke:var(--ink-2);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
 .xo-bw{stroke-width:2.2}
@@ -33,6 +36,8 @@
 .xo-eqb{fill:var(--inset);stroke:var(--ink-3);stroke-width:1;stroke-dasharray:3 3}
 .xo-rm{fill:var(--ink-2)}
 .xo-lead{fill:none;stroke:var(--ink-3);stroke-width:1;stroke-dasharray:2 2}
+.xo-lead[data-lead=ix]{stroke:var(--ink)}
+.xo-tip{fill:var(--ink);stroke:var(--bg);stroke-width:1}
 .xo-pr{cursor:pointer;outline:none}
 .xo-prb{fill:var(--screen);stroke:var(--line-2);stroke-width:1.2}
 .xo-prn{fill:var(--line);stroke:none}
