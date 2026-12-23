@@ -15,6 +15,8 @@ import { frameLoop } from '@lib/ui/frame-loop';
 import { initFullscreen } from '@lib/ui/fullscreen';
 import { RM } from '@lib/ui/motion';
 import { ParamGroup } from '@lib/ui/param';
+import { COURSES, type CourseId } from './course';
+import { courseAlt } from './course/names';
 import { curv, engineAt, speedStep } from './drive';
 import { type Filter, type FilterKind, LEVEL_COLORS, maxReads, NL, TS, usesMip } from './filter';
 import { PITCH, VOL } from './params';
@@ -76,8 +78,7 @@ const eff = (k: number): Filter => {
 const split = (): boolean => (S.step === 0 && S.cmp) || S.step === 3;
 
 /* ---------- 描画の用意 ---------- */
-let R: DriveView | null = null,
-  roadLevels: Uint8ClampedArray[] = [];
+let R: DriveView | null = null;
 /** 文脈を失ったら、描くのをやめて読み込み直しを頼む（戻ったあとの作り直しはしない）。速さと音はそのまま動く */
 const glLoss = watchGLLoss(
   cv,
@@ -93,18 +94,30 @@ const glLoss = watchGLLoss(
 function noGl(e: unknown): void {
   glLoss.fail(e, 'このブラウザでは WebGL2 が使えないため表示できません');
 }
+/** 用意を頼む先。R は、描けるようになってから入れる */
+let gpu: DriveView | null = null;
 try {
-  const r = new DriveView(cv);
-  roadLevels = r.roadLevels;
-  r.ready.then(() => {
-    /* 準備の途中に失っていたら、描かない */
-    if (glLoss.lost) return;
-    R = r;
-    busy.hidden = true;
-    dirty = true;
-  }, noGl);
+  gpu = new DriveView(cv);
 } catch (e) {
   noGl(e);
+}
+/**
+ * コースを替える。用意ができるまでは前のコースを走り続け、できたら速さを保って新しいコースの出だしから走る。
+ * フィルタ・工程・比較の境目は変えない
+ */
+function setCourse(id: CourseId): void {
+  cv.setAttribute('aria-label', courseAlt(id));
+  if (!gpu || glLoss.lost) return;
+  gpu.load(COURSES[id]).then((ok) => {
+    /* 別のコースが選ばれた・準備の途中に失ったときは、描かない */
+    if (!ok || glLoss.lost) return;
+    R = gpu;
+    S.z = 0;
+    S.head = 0;
+    busy.hidden = true;
+    buildPyramid();
+    dirty = true;
+  }, noGl);
 }
 
 /** キャンバスの画素数を表示の大きさの 1/k にする。CSS の画素を単位にして、粗さを端末の画素密度に依らせない */
@@ -206,7 +219,7 @@ for (const b of stepBtns) b.addEventListener('click', () => setStep(Number(b.dat
 let pyrBtns: HTMLButtonElement[] = [];
 function buildPyramid(): void {
   pyr.textContent = '';
-  pyrBtns = roadLevels.map((d, l) => {
+  pyrBtns = (R?.roadLevels ?? []).map((d, l) => {
     const s = TS >> l,
       b = document.createElement('button'),
       c = document.createElement('canvas');
@@ -279,6 +292,14 @@ for (const k of [0, 1]) {
   f.a = Number(aC.value);
   fix();
 }
+
+const courseC = new Choice<CourseId>($('#p-course'), (v) => {
+  /* 保存した値に戻したときは、生成の直後にも呼ばれる。下で選び終えている */
+  if (v === course) return;
+  course = v;
+  setCourse(v);
+});
+let course = courseC.value;
 
 const treeC = new Choice<'1' | '0'>($('#p-tree'), (v) => {
   S.trees = v === '1';
@@ -434,9 +455,9 @@ initFullscreen({
   btn: $<HTMLButtonElement>('#tf-fs'),
   focus: cv,
   popTitle: '設定',
-  pop: () => [$('#tf-aux'), $('#tf-snd'), $('#tf-sets'), [$('#p-px'), $('#p-tree'), $('#p-pitch')]],
+  pop: () => [$('#tf-aux'), $('#tf-snd'), $('#tf-sets'), [$('#p-course'), $('#p-px'), $('#p-tree'), $('#p-pitch')]],
   msg: () => sndMsg,
 });
 
-buildPyramid();
 setMode(modeC.value);
+setCourse(course);

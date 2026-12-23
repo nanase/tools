@@ -26,6 +26,8 @@ interface Spec {
   /** 描画の部品の持ち物と、返事のある呼び出し（既定は何もしない） */
   fields?: Record<string, unknown>;
   methods?: Record<string, () => unknown>;
+  /** 準備を頼む呼び出しの名前（ready の代わりに、これの返す Promise を待つページ） */
+  loads?: string;
   /** 描く部品を作れなくても、知らせを出さずに 2D の円盤で代わるページ（文脈の喪失だけを知らせる） */
   silentNew?: boolean;
   /** 同じ部品の並び（惑星のセル）を持つページ */
@@ -61,6 +63,8 @@ const SPECS: Spec[] = [
     view: '#tf-view',
     async: true,
     draw: 'draw',
+    loads: 'load',
+    choices: { '#p-course': 'coast' },
     fields: { roadLevels: [] },
   },
   {
@@ -303,6 +307,7 @@ async function openPage(s: Spec, fail: Error | null = null) {
           get: (t, k) => {
             if (k in t) return (t as never)[k];
             if (typeof k === 'symbol') return undefined;
+            if (k === s.loads) return () => t.ready.then(() => true);
             if (s.fields && k in s.fields) return s.fields[k];
             const m = s.methods?.[String(k)];
             return (..._a: unknown[]) => {

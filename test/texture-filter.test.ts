@@ -1,17 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
   BIKE_RATIO,
-  bend,
   CAM,
   engineAt,
   LANE_X,
   ROAD_L,
   ROAD_W,
   speedStep,
-  TREE_FAR,
-  TREE_NEAR,
   TREES,
-  treesAhead,
   V_MAX,
 } from '../src/tools/texture-filter/drive';
 import { type Filter, maxReads, mipChain, mipMemory, NL, TS, usesMip } from '../src/tools/texture-filter/filter';
@@ -107,19 +103,7 @@ describe('走る', () => {
     expect(speedStep(30, false, false, 1)).toBe(30);
     expect(speedStep(0, false, false, 1)).toBe(0);
   });
-  it('道は前方の距離の 2 乗で横へずれる', () => {
-    expect(bend(0.002, 100)).toBeCloseTo(10);
-    expect(bend(0.002, 50)).toBeCloseTo(2.5);
-  });
-  it('木は描く範囲の中だけを遠い順に、道の外に並べる', () => {
-    const t = treesAhead(1234, 0);
-    expect(t.length).toBeGreaterThan(10);
-    for (let i = 1; i < t.length; i++) expect(t[i].d).toBeLessThanOrEqual(t[i - 1].d);
-    for (const x of t) {
-      expect(x.d).toBeGreaterThanOrEqual(TREE_NEAR);
-      expect(x.d).toBeLessThanOrEqual(TREE_FAR);
-      expect(Math.abs(x.x + LANE_X)).toBeGreaterThan(5);
-    }
+  it('並木道の木は道の外に並ぶ', () => {
     for (const x of TREES) expect(Math.abs(x.x)).toBeGreaterThanOrEqual(6);
   });
   it('目の高さは 1.2 m', () => {

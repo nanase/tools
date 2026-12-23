@@ -2,11 +2,10 @@
  * texture-filter の計算の固定。drive（道の寸法・速さの変わり方・道の曲がり・木の並び・エンジンの回転数）・
  * filter（ミップマップの組・メモリの倍率・1 画素で読む数）・textures（道路と 2 種の木のテクスチャとそのミップマップ）を通す。
  * ミップマップの組は段ごとに要約し、段 0 は 256 角の全画素の違いをハッシュで見分ける。
- * 対象外: render・shader（WebGL）・client・params・steps・Theory・描画
+ * 対象外: render・shader（WebGL）・course（test/texture-filter-course.test.ts で確かめる）・client・params・steps・Theory・描画
  */
 import {
   BIKE_RATIO,
-  bend,
   CAM,
   curv,
   engineAt,
@@ -15,10 +14,8 @@ import {
   ROAD_W,
   speedStep,
   TREE_FAR,
-  TREE_NEAR,
   TREE_PERIOD,
   TREES,
-  treesAhead,
   V_MAX,
 } from '../../../src/tools/texture-filter/drive';
 import {
@@ -37,7 +34,7 @@ import type { Scenes } from '../support';
 const scenes: Scenes = {};
 
 /* drive */
-scenes['drive/定数'] = () => ({ ROAD_W, ROAD_L, LANE_X, CAM, V_MAX, TREE_PERIOD, TREE_NEAR, TREE_FAR, BIKE_RATIO });
+scenes['drive/定数'] = () => ({ ROAD_W, ROAD_L, LANE_X, CAM, V_MAX, TREE_PERIOD, TREE_FAR, BIKE_RATIO });
 scenes['drive/speedStep'] = () => {
   const run = (v: number, acc: boolean, brk: boolean, n: number) => {
     for (let i = 0; i < n; i++) v = speedStep(v, acc, brk, 1 / 60);
@@ -54,38 +51,8 @@ scenes['drive/speedStep'] = () => {
     止まったまま: speedStep(0, false, true, 1),
   };
 };
-scenes['drive/curv と bend'] = () => ({
-  curv: [0, 50, 100, 260, 500, 1000, 5000, -300].map(curv),
-  bend: [
-    [0.003, 0],
-    [0.003, 50],
-    [-0.003, 100],
-    [0, 200],
-    [0.0055, 260],
-  ].map(([c, d]) => bend(c, d)),
-});
+scenes['drive/curv'] = () => [0, 50, 100, 260, 500, 1000, 5000, -300].map(curv);
 scenes['drive/TREES'] = () => ({ 本数: TREES.length, 木: TREES });
-scenes['drive/treesAhead'] = () => {
-  const out: Record<string, unknown> = {};
-  for (const [z, c] of [
-    [0, 0],
-    [0, 0.003],
-    [137, -0.003],
-    [299.9, 0.001],
-    [300, 0],
-    [1234.5, 0.002],
-    [-50, 0],
-  ] as [number, number][]) {
-    const a = treesAhead(z, c);
-    out[`z ${z} c ${c}`] = {
-      本数: a.length,
-      先頭: a.slice(0, 3),
-      最後: a.slice(-2),
-      遠い順: a.every((t, i) => i === 0 || a[i - 1].d >= t.d),
-    };
-  }
-  return out;
-};
 scenes['drive/engineAt'] = () =>
   [0, 0.5, 2, 5, 8, 12, 16, 20, 25, 30, 35, 40, 45, 50, 56, 70].map((v) => [v, engineAt(v)]);
 

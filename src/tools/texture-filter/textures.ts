@@ -6,11 +6,19 @@ import { lcgAnsiC31Step } from '@lib/num/rng';
 import { ROAD_L, ROAD_W } from './drive';
 import { mipChain, TS } from './filter';
 
-type RGBA = readonly [number, number, number, number];
+export type RGBA = readonly [number, number, number, number];
 
 function make(size: number, alpha: boolean, fn: (x: number, y: number) => RGBA): Uint8ClampedArray[] {
   const L0 = new Uint8ClampedArray(size * size * 4);
-  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) L0.set(fn(x, y), (y * size + x) * 4);
+  for (let y = 0; y < size; y++)
+    for (let x = 0; x < size; x++) {
+      const c = fn(x, y),
+        i = (y * size + x) * 4;
+      L0[i] = c[0];
+      L0[i + 1] = c[1];
+      L0[i + 2] = c[2];
+      L0[i + 3] = c[3];
+    }
   return mipChain(L0, size, alpha);
 }
 
@@ -29,9 +37,9 @@ const CLEAR: RGBA = [40, 110, 45, 0];
 
 /**
  * 道路: 行は進む向き（行 0 が手前）。中央の破線（8 m 引いて 12 m 空ける）・車線の外側の線・縁石（2.5 m ごとに赤と白）・
- * 草（10 m ごとに明るい帯と暗い帯）。アスファルトと草には粒を散らす
+ * 草（10 m ごとに明るい縞と暗い縞）。アスファルトと草には粒を散らす。verge は縁石の外を草の代わりに塗る色
  */
-export function roadLevels(): Uint8ClampedArray[] {
+export function roadLevels(verge?: (x: number, y: number, n: number) => RGBA): Uint8ClampedArray[] {
   const r = rng(9);
   return make(TS, false, (px, py) => {
     const x = ((px + 0.5) / TS) * ROAD_W - ROAD_W / 2,
@@ -52,6 +60,7 @@ export function roadLevels(): Uint8ClampedArray[] {
         v = shade + n * 0.5;
       return Math.floor(y / 2.5) % 2 ? [229 + v, 229 + v, 222 + v, 255] : [205 + v, 44 + v, 38 + v, 255];
     }
+    if (verge) return verge(x, y, n);
     if (ax < 4.55) return [149 + n, 131 + n, 96 + n, 255];
     return y < 10 ? [109 + n, 156 + n, 67 + n, 255] : [86 + n, 136 + n, 60 + n, 255];
   });
