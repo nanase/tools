@@ -12,6 +12,6 @@
   - 机の上（`desk`）: 本、ものさし、レコード、織物、色鉛筆
 
 ```sh
-bun scripts/demosaic-scene/render.ts street street.png 360
+bun run data:demosaic-scene street street.png 360
 cwebp -lossless -m 6 -exact street.png -o public/demosaic/street.webp
 ```
