@@ -1,11 +1,10 @@
 /**
- * 軸のまわりに回した形（抵抗器の本体）を、軸を少し傾けて平行投影で描く補助（DOM に依存しない）。
+ * 軸のまわりに回した形（抵抗器の本体など）を、軸を少し傾けて平行投影で描く補助（DOM に依存しない）。
+ * 抵抗カラーコードと受動素子の組み合わせの図で使う。
  * 位置は軸の上の t（左の端が手前）と、軸のまわりの角度 a [°]（0 が正面、−90 が上、90 が下）で表す
  */
 
-export const f1 = (v: number): string => String(Math.round(v * 10) / 10);
-export type Pt = readonly [number, number];
-export const dd = (ps: readonly Pt[]): string => `M${ps.map((p) => `${f1(p[0])} ${f1(p[1])}`).join('L')}Z`;
+import { dd, type Pt } from './iso';
 
 export interface View {
   /** 軸の中央の画面の位置 */

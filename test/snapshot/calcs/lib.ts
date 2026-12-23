@@ -64,7 +64,6 @@ import {
 import { barStarts, parseSmf } from '../../../src/lib/music/smf';
 import { TempoMap } from '../../../src/lib/music/tempo';
 import {
-  BAND_GRADIENTS,
   COLOR_KEYS,
   COLORS,
   cssOf,
@@ -342,7 +341,6 @@ const scenes: Scenes = {
     css: COLOR_KEYS.map(cssOf),
     COLORS,
     mult: [-3, -2, 0, 3, 9, 11].map((m) => multKey(m) ?? null),
-    BAND_GRADIENTS,
   }),
   'colorcode/encode decode': () => ({
     enc: [

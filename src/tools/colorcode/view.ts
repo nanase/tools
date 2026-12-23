@@ -1,4 +1,5 @@
 /** 抵抗カラーコードの表示の部品（HTML・SVG の文字列。DOM に依存しない） */
+import { f1 } from '@lib/gfx/iso';
 import { COLORS, type ColorKey, cssOf } from '@lib/num/colorcode';
 import { fmt, parts } from '@lib/num/format';
 import { esc } from '@lib/ui/dom';
@@ -20,7 +21,6 @@ import {
   tolSig,
 } from './model';
 import { backSvg, bandsSvg, frontSvg, OUTLINE, spots } from './resistor';
-import { f1 } from './solid';
 
 export { bandsSvg };
 
