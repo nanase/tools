@@ -93,6 +93,9 @@
 .cp-vmenu .cp-ic{width:22px;height:22px}
 .cp-vmenu span{white-space:nowrap}
 @media (--max-560){.cp-band{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.cp-mem{padding:4px 4px 2px}}
+/* カードが狭いと「アコースティックギター」が入らないので、広い画面と同じく「ギター」の前で改行する。2 行でもカードの高さは変えない */
+@media not all and (--min-900){.cp-vb{display:block;padding:0 1px;line-height:1.2;text-align:center}.cp-vb br{display:inline}.cp-vb svg{margin-left:4px;vertical-align:middle}}
+@media (--max-640){.cp-vb{font-size:11px;letter-spacing:-.03em}}
 @media (prefers-reduced-motion:reduce){.cp-memw{transition:none}.cp-memw.hit{transform:none}}
 /*
  * 楽器の絵。カードの高さは変えず、上下の余白を詰めて絵を大きくする。読み終わるまでは線画のアイコンを出す（band-art.ts）。
