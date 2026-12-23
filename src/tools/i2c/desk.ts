@@ -2,8 +2,12 @@
  * 机の上に基板を並べた場面の部品（canvas）: 机・基板・IC の外形・ケーブル・電源の端子・電圧の札。通信の中身には触れない。
  * 正面の少し上から見て、奥へ行くほど狭くする。基板の面の座標は u（左右）と v（奥行き。画面の y と同じ）
  */
+import type { View } from '@lib/gfx/board-parts';
 import { mix } from '@lib/gfx/color';
 import { CHIP, type G, type Pt, poly, round, seg } from './parts';
+
+/* SPI のページと共有する、奥行きの見え方 */
+export { type View, viewOf } from '@lib/gfx/board-parts';
 
 /** 木目の机。大きさとテーマが変わったときだけ描き直す */
 let wood: { cv: HTMLCanvasElement; key: string } | null = null;
@@ -81,14 +85,6 @@ export function tags(
     x -= 6;
   }
 }
-
-/** 面の座標 u・v から画面の x へ */
-export type View = (u: number, v: number) => number;
-/** 奥の縁（v = back）で、幅を far の割合だけ狭める */
-export const viewOf =
-  (w: number, back: number, front: number, far = 0.06): View =>
-  (u, v) =>
-    w / 2 + (u - w / 2) * (1 - (far * (front - v)) / (front - back));
 
 /** 基板の角の形: 直角・丸・丸いえぐり・斜めの切り落とし */
 export type Shape = 'square' | 'round' | 'notch' | 'cut';

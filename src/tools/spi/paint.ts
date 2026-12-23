@@ -42,6 +42,17 @@ export function readCols(root: Element): void {
     sans: v('--sans') || 'sans-serif',
   });
 }
+/** バスの図としくみの図の IC（手前を切った模型）の面の色。テーマで変えない */
+export const IC = {
+  roof: '#4a525a',
+  front: '#2a3036',
+  side: '#1b2024',
+  rim: '#6a747c',
+  well: '#0f1316',
+  floor: '#39424a',
+} as const;
+/** ビットの升の手前の面で、升の色を黒へ寄せる割合 */
+export const CELL_SHADE = 0.38;
 export type G = CanvasRenderingContext2D;
 export const font = (g: G, px: number, w = 500, mono = false) => {
   g.font = `${w} ${px}px ${mono ? COL.mono : COL.sans}`;

@@ -11,11 +11,11 @@ import { $, setHtml as html } from '@lib/ui/dom';
 import { ParamGroup } from '@lib/ui/param';
 import { Toggle } from '@lib/ui/toggle';
 import { type Config, DEVS, type Mode, resultOf, type Sim, simulate } from './bus';
-import { COL_W, colHeight } from './column';
 import { drawBus } from './fig';
 import { fmtMargin, fmtT, unsureNote } from './format';
 import { readCols, sayColor } from './paint';
 import { PARAMS, type PKey } from './params';
+import { COL_W, colHeight } from './plan';
 import { say } from './story';
 import { drawWhole, drawZoom, wholeAt } from './waveform';
 
