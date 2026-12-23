@@ -320,6 +320,27 @@ describe('図と、状態を言う 1 句', () => {
     expect(brief(eu)).toContain('ストーブとテレビで約 400 V を分け合い、テレビが過電圧');
   });
 
+  it('家電が壊れた後に中性線を使う家電がなくなれば、外箱に電圧が出ると言わない', () => {
+    const c = made('us', 'cut');
+    run(c, 6);
+    expect(c.broken).toEqual([true, false, false]);
+    expect(brief(c)).toContain('外箱にも電圧');
+    c.toggle(1);
+    run(c, 3);
+    expect(between(c, 'case', 'ground')).toBeCloseTo(0, 1);
+    expect(brief(c)).toContain('電球が故障');
+    expect(brief(c)).not.toContain('外箱');
+  });
+
+  it('アースがあるときの遮断は、触れている間は「人が触れる前」と言わない', () => {
+    const c = made('jp', 'leak');
+    c.elb = true;
+    c.recheck();
+    expect(brief(c)).toBe('アースへ漏れた電流を見つけ、人が触れる前に遮断');
+    c.touch = true;
+    expect(brief(c)).toBe('アースへ漏れた電流を見つけ、0.1 秒以内に遮断');
+  });
+
   it('どの状態の 1 句も、図の中の 4 行に収まる長さで、句点で終わらない', () => {
     for (const k of KEYS)
       for (const f of FAULTS)
