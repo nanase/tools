@@ -24,6 +24,7 @@
   "fm-synthesizer": { "hues": ["yellow", "cyan"], "html": "c212fc6745a0b7ea", "png": "3e054ec617ee862f" },
   "waveform": { "hues": ["yellow", "cyan"], "html": "c6f5fd0921b50e5a", "png": "d60c68cf4beb6dd1" },
   "noise": { "hues": ["yellow", "cyan"], "html": "c8724d116359e83e", "png": "422b5f66fc5281db" },
+  "cd": { "hues": ["orange", "yellow"], "html": "b9402dafe62b7530", "png": "1336b5124cba2c44" },
   "rhythm-machine": { "hues": ["cyan", "yellow"], "html": "44e81e94e861b669", "png": "d716bdca07cace00" },
   "doppler": { "hues": ["orange", "cyan"], "html": "9e3bdbfe75a9b9d3", "png": "07f18128836c2cfe" },
   "reverb": { "hues": ["orange", "cyan"], "html": "d67fdedf4ea576d3", "png": "44785738dbaf176e" },

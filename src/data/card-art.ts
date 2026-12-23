@@ -16,6 +16,7 @@ import * as bq from '@lib/cards/arts/bq';
 import * as bt from '@lib/cards/arts/bt';
 import * as bx from '@lib/cards/arts/bx';
 import * as cc from '@lib/cards/arts/cc';
+import * as cd from '@lib/cards/arts/cd';
 import * as cp from '@lib/cards/arts/cp';
 import * as cpu from '@lib/cards/arts/cpu';
 import * as crp from '@lib/cards/arts/crp';
@@ -255,6 +256,7 @@ const ARTS = {
   bx,
   fd,
   rd,
+  cd,
 } satisfies Record<string, ArtModule>;
 
 /** 図柄のキー（data/tools.ts の ic） */
