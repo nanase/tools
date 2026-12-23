@@ -6,8 +6,10 @@
  * - ページごとに、描画に関わるファイルを集める
  *   - ページの .astro から import をたどったファイル（TS・Astro・CSS・?url の素材・Worker・import.meta.glob）
  *   - src/tools/<ページ>/ の中で、どのページからもたどれないファイル（ビルドが fs で読むデータなど）
- *   - 全ページに効くファイル（GLOBAL_FILES・ビルドの設定と崩れの検査の道具からたどったもの・public/・
+ *   - 全ページに効くファイル（GLOBAL_FILES・ビルドの設定と崩れの検査の道具からたどったもの・
  *     src/ の中で、どのページからもたどれず、ページのフォルダにもないファイル）
+ *   - public/ のフォルダの素材。上のファイルの中の文字列が指すフォルダを、そのページに入れる（scripts/local-checks-public.ts）。
+ *     どのページも指さないフォルダと、public/ の直下のファイルは、全ページに効くファイルに入れる
  *   - 共有の画像（public/og.png・public/og/）は meta と共有のメニューから指すだけなので、どのページにも入れない。
  *     メニューは開くまで画像を読まず、画像の寸法は属性で決まるので、絵が変わっても配置は変わらない
  *   - 部品の見本（src/gallery/）と、見本からだけたどれるファイルは、どのページにも入れない（見本は崩れの検査で開かない）
@@ -48,6 +50,7 @@ import {
   TOOLS_FILE,
   type ToolsData,
 } from './local-checks-facets';
+import { PUBLIC_CODE, PUBLIC_DIR, type PublicRefs, publicRefs, publicTops } from './local-checks-public';
 
 /** git の 1 つの版のファイル。道筋はリポジトリの直下から / で区切る */
 export interface Tree {
@@ -421,6 +424,54 @@ function artIndexOf(tree: Tree, aliases: [string, string][]): { index: ArtIndex;
   return { index, files };
 }
 
+/** ファイルが指す public/ のフォルダを、中身の blob とフォルダの並びごとに覚えておく */
+const refsCache = new Map<string, PublicRefs>();
+
+/** files の中の文字列が指す public/ の素材。any は、どのフォルダを指すか読めないファイルがあるか */
+function publicUse(
+  tree: Tree,
+  files: Iterable<string>,
+  assets: readonly string[],
+  tops: readonly string[],
+): { hit: Set<string>; any: boolean } {
+  const dirs = new Set<string>();
+  let any = false;
+  for (const f of files) {
+    const oid = tree.oid(f);
+    if (oid === undefined || !PARSED.test(f)) continue;
+    const key = `${f.slice(f.lastIndexOf('.'))}:${oid}:${tops.join()}`;
+    let refs = refsCache.get(key);
+    if (!refs) {
+      refs = publicRefs(f, tree.read(f), tops);
+      refsCache.set(key, refs);
+    }
+    for (const d of refs.dirs) dirs.add(PUBLIC_DIR + d);
+    any ||= refs.any;
+  }
+  return { hit: new Set(assets.filter((a) => [...dirs].some((d) => a.startsWith(d)))), any };
+}
+
+/**
+ * public/ の素材を、own（ページ）・menu（全ページのメニュー）・global（全ページ）に入れる。
+ * - フォルダを指すファイルのあるページ・メニューに入れる。全ページに効くファイルが指すなら global
+ * - どこも指さない素材・直下のファイル・ほかの素材を読みうるファイル（PUBLIC_CODE）は global
+ * - どのフォルダを指すか読めない書き方のあるページには、すべての素材を入れる。その書き方だけでは、素材を指したことにしない
+ */
+function placePublic(tree: Tree, own: Map<string, Set<string>>, menu: Set<string>, global: Set<string>): void {
+  const all = tree.paths().filter((f) => f.startsWith(PUBLIC_DIR) && !UNSEEN.test(f));
+  const isDirAsset = (f: string) => f.slice(PUBLIC_DIR.length).includes('/') && !PUBLIC_CODE.test(f);
+  const assets = all.filter(isDirAsset);
+  const tops = publicTops(assets);
+  // import でじかに読む素材は、すでに集合に入っている
+  const named = new Set(assets.filter((f) => menu.has(f) || [...own.values()].some((s) => s.has(f))));
+  for (const set of [global, menu, ...own.values()]) {
+    const { hit, any } = publicUse(tree, set, assets, tops);
+    for (const f of hit) named.add(f);
+    for (const f of any ? assets : hit) set.add(f);
+  }
+  for (const f of all) if (!named.has(f)) global.add(f);
+}
+
 export function groupsOf(tree: Tree, opts: ScopeOpts = {}): Groups {
   const aliases = aliasesOf(tree.read('tsconfig.json'));
   const pages = pagesOf(tree);
@@ -504,9 +555,7 @@ export function groupsOf(tree: Tree, opts: ScopeOpts = {}): Groups {
   );
   const unreached: string[] = [];
   for (const f of tree.paths()) {
-    if (UNSEEN.test(f)) continue;
-    if (f.startsWith('public/')) global.add(f);
-    else if (f.startsWith('src/') && !typed.has(f) && !DOC.test(f)) {
+    if (f.startsWith('src/') && !typed.has(f) && !DOC.test(f)) {
       // どのページからもたどれない src/ のファイル。ページのフォルダの中ならそのページ（見本が読んでいても入れる。
       // ビルドが fs で読むデータがある）。外なら、見本だけが読むものを除いて、すべてのページ
       const rest = f.slice(TOOLS_DIR.length);
@@ -519,6 +568,7 @@ export function groupsOf(tree: Tree, opts: ScopeOpts = {}): Groups {
       }
     }
   }
+  placePublic(tree, own, menu, global);
   for (const set of own.values()) for (const f of global) set.delete(f);
   return { pages, own, global, menu, unreached, reached, tools, arts, use, menuToolsOk };
 }
